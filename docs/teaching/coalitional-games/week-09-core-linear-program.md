@@ -2,6 +2,8 @@
 
 Asking whether the core is empty is asking whether a system of linear inequalities has a solution, and linear programming duality turns a "no" into a short certificate: a balanced collection of weights on which the coalitions, working part-time, beat the grand coalition. This week states the two programs as Jain and Mahdian write them, in cost orientation, translates them to worths, and proves that a game has a nonempty core exactly when no certificate exists.
 
+**Objectives.** After this week you can write the two linear programs of a cost-sharing game, translate between cost and worth orientation, prove that a game has a nonempty core exactly when no balanced certificate exists, and produce a certificate for an empty core with signed costs.
+
 **Uses.** Weak duality (8.3).
 
 **Sources.** AGT §15.2.1, pp. 387–389: Definition 15.3 (cost core), Example 15.4, Definition 15.5, Theorem 15.6 and its proof with LPs (15.1) and (15.2). OR Proposition 262.1 and its proof, pp. 262–263 (worth orientation, by a separating hyperplane). O. N. Bondareva, *Problemy Kibernetiki* 10 (1963), 119–139, and L. S. Shapley, *Naval Research Logistics Quarterly* 14 (1967), 453–460, as cited in [BondarevaShapley.lean](../../../MathlibExt/GameTheory/BondarevaShapley.lean).
@@ -16,19 +18,19 @@ $$\text{(15.1)}\quad \max \sum_{j \in A} \alpha_j \quad \text{subject to} \quad 
 
 $$\text{(15.2)}\quad \min \sum_{S \subseteq A} \lambda_S\, c(S) \quad \text{subject to} \quad \sum_{S \ni j} \lambda_S = 1 \ \text{for all } j \in A, \quad \lambda_S \ge 0.$$
 
-The constraint for $S = A$ bounds (15.1) by $c(A)$, so the core is nonempty exactly when (15.1) reaches $c(A)$. The feasible points of (15.2) are the balanced collections of Week 8; the variable $\lambda_\varnothing$ multiplies $c(\varnothing) = 0$ and covers nobody, so it can be dropped. AGT then invokes strong LP duality: the two optima are equal (**cited**; this course does not prove LP duality).
+The constraint for $S = A$ bounds (15.1) by $c(A)$, so the core is nonempty exactly when (15.1) reaches $c(A)$. The feasible points of (15.2) are the balanced collections of Week 8; the variable $\lambda_\varnothing$ multiplies $c(\varnothing) = 0$ and covers nobody, so it can be dropped. AGT then invokes strong LP duality: the two optima are equal. ATLAS proves this for every cost game: `MathlibExt.GameTheory.ApproximateCore.costCoreLP_optimum_attained` gives a real number that is the greatest value of (15.1) and the least value of (15.2), so both optima are attained and equal, and `MathlibExt.GameTheory.ApproximateCore.exists_costShares_balancedWeights_total_eq` gives a primal point and a balanced collection with equal objectives (**ATLAS**; [CoreLPOptimum.lean](../../../MathlibExt/GameTheory/CoreLPOptimum.lean)). The course does not prove LP duality in general.
 
 > **Theorem 9.1 (Bondareva–Shapley, worth orientation; ATLAS).** A game $v$ on a finite player set has a core allocation if and only if it is balanced.
 
 This is `MathlibExt.GameTheory.BondarevaShapleyWanted.bondareva_shapley`: `(∃ x, IsCoreAllocation v x) ↔ IsBalanced v` (**ATLAS**). The forward direction is Theorem 8.3; the converse in ATLAS goes through a separation argument, as in OR's proof.
 
-> **Theorem 9.2 (AGT Theorem 15.6, cost orientation; course proof from 9.1).** A cost game $c$ has a nonempty core if and only if $\sum_S \lambda_S c(S) \ge c(A)$ for every balanced collection $\lambda$.
+> **Theorem 9.2 (AGT Theorem 15.6, cost orientation; ATLAS; course proof from 9.1).** A cost game $c$ has a nonempty core if and only if $\sum_S \lambda_S c(S) \ge c(A)$ for every balanced collection $\lambda$.
 
-The translation is negation: $\alpha$ is in the cost core of $c$ if and only if $-\alpha$ is in the worth core of the game $-c$. ATLAS records this as `MathlibExt.GameTheory.ApproximateCore.isGammaCore_one_iff_isCoreAllocation`: $\alpha$ is in the $1$-core of $c$ (`IsGammaCore c 1 α`) exactly when `IsCoreAllocation (-c) (-α)` (**ATLAS**).
+The translation is negation: $\alpha$ is in the cost core of $c$ if and only if $-\alpha$ is in the worth core of the game $-c$. ATLAS records this as `MathlibExt.GameTheory.ApproximateCore.isGammaCore_one_iff_isCoreAllocation`: $\alpha$ is in the $1$-core of $c$ (`IsGammaCore c 1 α`) exactly when `IsCoreAllocation (-c) (-α)` (**ATLAS**). Theorem 9.2 itself is `MathlibExt.GameTheory.ApproximateCore.exists_costCore_iff` ([CoreDualCertificate.lean](../../../MathlibExt/GameTheory/CoreDualCertificate.lean)) (**ATLAS**).
 
-> **Corollary 9.3 (dual certificate; course proof from 9.1).** Exactly one of the following holds: (i) the core of $v$ is nonempty; (ii) there is a balanced collection $\lambda$ with $\sum_S \lambda_S v(S) > v(N)$. In cost orientation, (ii) reads $\sum_S \lambda_S c(S) < c(A)$.
+> **Corollary 9.3 (dual certificate; ATLAS in cost orientation; course proof from 9.1).** Exactly one of the following holds: (i) the core of $v$ is nonempty; (ii) there is a balanced collection $\lambda$ with $\sum_S \lambda_S v(S) > v(N)$. In cost orientation, (ii) reads $\sum_S \lambda_S c(S) < c(A)$.
 
-Corollary 9.3 is a threshold statement. It does not say what the optimum of (15.1) is when the core is empty; that is the strong duality of the two programs, which AGT cites and which the course leaves cited.
+The cost form of Corollary 9.3 is `MathlibExt.GameTheory.ApproximateCore.no_costCore_iff_exists_certificate`: there is no $\alpha$ in the $1$-core exactly when some `IsBalancedWeights w` has $\sum_S w(S)\, c(S) < c(A)$ (**ATLAS**). Corollary 9.3 is a threshold statement: it decides whether the optimum of (15.1) reaches $c(A)$. The value of the optimum when it does not is the strong duality of `costCoreLP_optimum_attained`.
 
 ## Exercises
 
@@ -50,10 +52,17 @@ Corollary 9.3 is a threshold statement. It does not say what the optimum of (15.
 6. $\alpha$ satisfies $\alpha(A) = c(A)$ and $\alpha(S) \le c(S)$ for all $S$ iff $-\alpha$ satisfies $(-\alpha)(A) = (-c)(A)$ and $(-\alpha)(S) \ge (-c)(S)$, i.e. $-\alpha$ is in the worth core of $-c$. By Theorem 9.1 that core is nonempty iff $\sum \lambda_S (-c)(S) \le (-c)(A)$ for every balanced $\lambda$, i.e. iff $\sum \lambda_S c(S) \ge c(A)$.
 7. If (i) holds, Theorem 8.3 rules out (ii). If (i) fails, Theorem 9.1 says $v$ is not balanced, so some $\lambda \ge 0$ with exact coverage has $\sum \lambda_S v(S) > v(N)$; that is (ii). In cost orientation apply this to $-c$ (Solution 6).
 
+## Checked in Lean
+
+- Exercise 4 with $c_1 = c_2 = 2$, $c_{12} = 5$: [CoreDualCertificate.lean](../../../MathlibExtTest/GameTheory/CoreDualCertificate.lean) checks that the singleton cover costs $4 < 5$ and so the cost core is empty, that weak duality bounds a feasible point that does not recover the full cost, and that a negative cost admits a negative charge and no certificate.
+- Strong duality on three agents (singletons and pairs cost $1$, all three cost $2$): [CoreLPOptimum.lean](../../../MathlibExtTest/GameTheory/CoreLPOptimum.lean) checks that the common optimum is $3/2$, attained by equal charges $1/2$ and by the half-pair weights, while the full budget $2$ is infeasible. It also checks a game with no nonnegative feasible charges and the empty agent type.
+- Exercise 5: `rebateCosts` in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean).
+- Exercises 1–3, Theorem 9.2's proof by negation and the worth form of Corollary 9.3 have written proofs only.
+
 ## Boundary mistakes
 
 - **Writing the cost core with lower bounds.** In cost orientation coalitions are bounded **above** by their costs; the worth core has lower bounds.
 - **Assuming nonnegative shares.** (15.1) leaves $\alpha$ unrestricted; Exercise 5 has a negative core share.
 - **Mixing orientations in a certificate.** A worth certificate has $\sum \lambda_S v(S) > v(N)$; a cost certificate has $\sum \lambda_S c(S) < c(A)$.
-- **Claiming the optimum of (15.1) from Corollary 9.3.** The corollary decides whether the optimum equals $c(A)$; the value of the optimum when it does not is strong duality, cited here.
+- **Claiming the optimum of (15.1) from Corollary 9.3.** The corollary decides whether the optimum equals $c(A)$; the value of the optimum when it does not comes from strong duality (`costCoreLP_optimum_attained`), a separate theorem.
 - **Testing only the half-pair collection.** It certifies emptiness for three-player majority-type games; Exercise 263.2 of Week 8 needs different weights.

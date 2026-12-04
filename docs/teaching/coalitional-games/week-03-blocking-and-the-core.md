@@ -2,6 +2,8 @@
 
 A coalition rejects a proposal when it can do better for every one of its members on its own. With transferable payoff that comparison collapses to one inequality between numbers, but only if "better", "on its own" and "coalition" are read the way Osborne and Rubinstein read them. This week proves the collapse and shows what goes wrong with each misreading.
 
+**Objectives.** After this week you can find every coalition that blocks a proposal, build an exact-division witness for it, prove that blocking by a nonempty coalition is the inequality $v(S) > x(S)$, and explain why the empty coalition, weak improvement and tight coalitions must be excluded.
+
 **Uses.** Exact feasibility (2.2), coalitional bounds and efficiency (2.6).
 
 **Sources.** OR Definition 258.2 and the paragraph after it, pp. 258–259; Example 259.1 (three-player majority game); Exercise 261.2 (zero-sum games). Scarf's blocking definition for the library's NTU games: H. E. Scarf, "The Core of an N Person Game," *Econometrica* 35(1) (1967), 50–69, pp. 50–51.
@@ -10,7 +12,7 @@ A coalition rejects a proposal when it can do better for every one of its member
 
 **3.1 Definition (OR 258.2).** The *core* is the set of feasible payoff profiles $x$ for which there is no coalition $S$ and $S$-feasible vector $(y_i)_{i \in S}$ with $y_i > x_i$ for all $i \in S$. We say such an $S$ *blocks* $x$. OR's coalitions are nonempty (Definition 257.1).
 
-> **Theorem 3.2 (course proof).** Let $S$ be nonempty. Then $S$ blocks $x$ if and only if $v(S) > x(S)$. When $v(S) > x(S)$, the vector $y_i = x_i + (v(S) - x(S))/|S|$ is an exact witness: $y(S) = v(S)$ and $y_i > x_i$ for all $i \in S$.
+> **Theorem 3.2 (ATLAS; course proof).** Let $S$ be nonempty. Then $S$ blocks $x$ if and only if $v(S) > x(S)$. When $v(S) > x(S)$, the vector $y_i = x_i + (v(S) - x(S))/|S|$ is an exact witness: $y(S) = v(S)$ and $y_i > x_i$ for all $i \in S$.
 
 > **Corollary 3.3 (course proof).** The core is $\{x : x(N) = v(N),\ x(S) \ge v(S) \text{ for every coalition } S\}$, the feasible coalitionally rational profiles of Week 2.
 
@@ -18,7 +20,7 @@ OR calls this description "obviously equivalent". In ATLAS it is the definition:
 
 **The empty coalition.** Read literally, Definition 3.1 lets $S = \varnothing$ block everything: the empty vector is $\varnothing$-feasible, since $y(\varnothing) = 0 = v(\varnothing)$, and "$y_i > x_i$ for all $i \in \varnothing$" holds vacuously. The restriction to nonempty coalitions is what makes the core nonempty in any game at all. ATLAS's `MathlibExt.GameTheory.NTUGame.Blocks` builds the restriction into the definition, a coalition blocks only if it is nonempty, and `MathlibExt.GameTheory.NTUGame.not_blocks_empty` records that $\varnothing$ never blocks, even when every vector is feasible for it (**ATLAS**).
 
-**Waste-allowing formulations.** ATLAS states blocking for games without transferable payoff, where the TU game enters through the disposal-feasible sets of Week 2. `MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_toNTUGame_iff` says that a finite coalition $S$ blocks $x$ in the embedding exactly when $\sum_{i \in S} x_i < v(S)$, and `MathlibExt.GameTheory.ShapleyValue.CoopGame.mem_core_toNTUGame_iff` that the core of the embedding is the set of $x$ satisfying `IsCoreAllocation` (**ATLAS**). The two formulations give the same core even though the embedding allows the grand coalition to dispose of worth: Proposition 2.6 forces efficiency. Theorem 3.2 is the sharper exact-division statement, in which the improving vector divides $v(S)$ exactly.
+**Waste-allowing formulations.** ATLAS states blocking for games without transferable payoff, where the TU game enters through the disposal-feasible sets of Week 2. `MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_toNTUGame_iff` says that a finite coalition $S$ blocks $x$ in the embedding exactly when $\sum_{i \in S} x_i < v(S)$, and `MathlibExt.GameTheory.ShapleyValue.CoopGame.mem_core_toNTUGame_iff` that the core of the embedding is the set of $x$ satisfying `IsCoreAllocation` (**ATLAS**). The two formulations give the same core even though the embedding allows the grand coalition to dispose of worth: Proposition 2.6 forces efficiency. Theorem 3.2 is the sharper exact-division statement, in which the improving vector divides $v(S)$ exactly: `MathlibExt.GameTheory.ShapleyValue.CoopGame.blocks_iff_exact_division` says that $S$ blocks $x$ in the embedding exactly when $S$ is nonempty and some $y$ has $\sum_{i \in S} y_i = v(S)$ and $x_i < y_i$ for every $i \in S$ ([ExactCoalitionBlocking.lean](../../../MathlibExt/GameTheory/ExactCoalitionBlocking.lean)). With `blocks_toNTUGame_iff` this is Theorem 3.2 (**ATLAS**).
 
 > **Proposition 3.4 (course proof).** The core is the intersection of finitely many closed half-spaces and one hyperplane, so it is a closed convex polyhedron, possibly empty.
 
@@ -45,6 +47,13 @@ OR calls this description "obviously equivalent". In ATLAS it is the definition:
 5. Theorem 3.2: if $S$ blocks with witness $y$, summing $y_i > x_i$ over the nonempty $S$ gives $v(S) = y(S) > x(S)$. Conversely, with $\delta = (v(S) - x(S))/|S| > 0$, $y(S) = x(S) + |S| \delta = v(S)$ and $y_i = x_i + \delta > x_i$. Corollary 3.3: a feasible $x$ is unblocked iff no nonempty $S$ has $v(S) > x(S)$, i.e. iff $x(S) \ge v(S)$ for every nonempty $S$; the empty coalition satisfies $x(\varnothing) = 0 = v(\varnothing)$.
 6. If $x$ is in the core, adding the three pair constraints gives $2x(N) \ge 3\alpha$, i.e. $2 \ge 3\alpha$. Conversely, if $\alpha \le 2/3$, $x = (1/3, 1/3, 1/3)$ gives each pair $2/3 \ge \alpha$, each singleton $1/3 \ge 0$, and $x(N) = 1$.
 7. Let $x$ be in the core of a zero-sum game. For every $S$, $x(S) \ge v(S)$ and $x(N \setminus S) \ge v(N \setminus S) = v(N) - v(S)$. Adding, $v(N) = x(N) \ge v(N)$, so both inequalities are equalities: $v(S) = x(S)$ for every $S$. Then $v(S \cup T) = x(S \cup T) = x(S) + x(T) = v(S) + v(T)$ for disjoint $S, T$, so $v$ is additive, contradicting the hypothesis.
+
+## Checked in Lean
+
+- Theorem 3.2 and the equality case of Exercise 2: [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) builds an exact-division witness with `blocks_iff_exact_division` and checks that a singleton paid exactly its worth does not block.
+- The empty coalition: `MathlibExt.GameTheory.NTUGame.not_blocks_empty`, used in [NontransferableUtility.lean](../../../MathlibExtTest/GameTheory/NontransferableUtility.lean), which also checks that the grand coalition blocks a wasteful profile.
+- Corollary 3.3 is the definition `IsCoreAllocation` together with `mem_core_toNTUGame_iff`.
+- Proposition 3.4, Proposition 3.5 and Exercises 1, 3, 4 and 6 have written proofs only.
 
 ## Boundary mistakes
 

@@ -2,6 +2,8 @@
 
 Let the players walk in one at a time and pay each what she adds to the room. The payments always add up to the worth of the grand coalition, whatever the order and whatever the game. That one telescoping sum is the engine of the next three weeks; this week proves it and shows what one order cannot do.
 
+**Objectives.** After this week you can compute the marginal vector of any order, prove that its prefixes telescope to their own worths and its total to $v(N)$, and show by example that one order need not treat indistinguishable players alike.
+
 **Uses.** Normalization $v(\varnothing) = 0$ (1.2).
 
 **Sources.** OR p. 291, Definition 291.2 and the remark after it that the marginal contributions in any ordering sum to $v(N)$; AGT §15.6.1, p. 403 ("incremental cost sharing").
@@ -12,15 +14,15 @@ Let the players walk in one at a time and pay each what she adds to the room. Th
 
 **4.2 Marginal vectors.** The *marginal vector* of $\pi$ pays $m^\pi_i = v(P_i(\pi) \cup \{i\}) - v(P_i(\pi)) = \Delta_i(P_i(\pi))$. AGT calls this incremental cost sharing: the first player pays her stand-alone cost, the second the increase, and so on.
 
-> **Theorem 4.3 (prefix telescoping; course proof).** For every game $v$, every order $\pi$ and every $0 \le k \le n$,
+> **Theorem 4.3 (prefix telescoping; ATLAS; course proof).** For every game $v$, every order $\pi$ and every $0 \le k \le n$,
 > $$\sum_{j=1}^{k} m^\pi_{\pi(j)} = v(A_k(\pi)).$$
 > In particular $\sum_{i \in N} m^\pi_i = v(N)$, including when $N = \varnothing$.
 
-> **Corollary 4.4 (course proof).** Every marginal vector is a feasible payoff profile in the sense of OR p. 258.
+> **Corollary 4.4 (ATLAS; course proof).** Every marginal vector is a feasible payoff profile in the sense of OR p. 258.
 
 > **Proposition 4.5 (course proof).** If a table $w$ assigns $w(\varnothing) = c$, possibly nonzero, then the marginal payments of an order sum to $w(N) - c$. Adding the same constant to every entry of a table, $\varnothing$ included, leaves every marginal vector unchanged.
 
-ATLAS's [ShapleyRandomOrder.lean](../../../MathlibExt/GameTheory/ShapleyRandomOrder.lean) represents an order as an equivalence `Fin (Fintype.card Player) ≃ Player`, the predecessors of `i` as the players whose position is smaller, and uses them inside the statement of `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginal` (Week 5) (**ATLAS**).
+ATLAS's [ShapleyRandomOrder.lean](../../../MathlibExt/GameTheory/ShapleyRandomOrder.lean) represents an order as an equivalence `e : Fin (Fintype.card Player) ≃ Player`. `MathlibExt.GameTheory.ShapleyValue.predecessors e i` is $P_i$, `MathlibExt.GameTheory.ShapleyValue.orderPrefix e k` is $A_k$, and `MathlibExt.GameTheory.ShapleyValue.marginalVector v e` is $m^\pi$. Theorem 4.3 is `MathlibExt.GameTheory.ShapleyValue.sum_marginalVector_orderPrefix` (for $k \le n$) and Corollary 4.4 is `MathlibExt.GameTheory.ShapleyValue.sum_marginalVector` (**ATLAS**). Proposition 4.5 concerns tables with $w(\varnothing) \ne 0$, which `CoopGame` excludes by its `empty` field.
 
 **What one order cannot do.** One order is efficient but not symmetric: two players who are indistinguishable in the game can receive different payments because they arrived at different times (Exercise 4).
 
@@ -43,6 +45,14 @@ ATLAS's [ShapleyRandomOrder.lean](../../../MathlibExt/GameTheory/ShapleyRandomOr
 5. Order $1, 2$: $m_1 = 7 - 5 = 2$, $m_2 = 10 - 7 = 3$, sum $5$. Order $2, 1$: $m_2 = 1$, $m_1 = 4$, sum $5$. Both sums are $w(N) - w(\varnothing) = 5$, not $w(N) = 10$; Theorem 4.3 assumes $v(\varnothing) = 0$.
 6. Induct on $k$. For $k = 0$ the sum is empty and $v(A_0) = v(\varnothing) = 0$. If the identity holds for $k - 1$, then since $P_{\pi(k)} = A_{k-1}$ and $A_{k-1} \cup \{\pi(k)\} = A_k$, adding $m^\pi_{\pi(k)} = v(A_k) - v(A_{k-1})$ gives $v(A_k)$. At $k = n$, $A_n = N$ and, since $\pi$ is a bijection, $\sum_{j=1}^n m^\pi_{\pi(j)} = \sum_{i \in N} m^\pi_i$. When $n = 0$ both sides are $0$. Corollary 4.4 is the case $k = n$.
 7. The induction of Solution 6 with $A_0$ worth $c$ gives $\sum_{j \le n} m^\pi_{\pi(j)} = w(N) - c$. Adding a constant $d$ to every entry changes each difference $w(A_k) - w(A_{k-1})$ by $d - d = 0$.
+
+## Checked in Lean
+
+[ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) checks:
+
+- Exercise 1: in the two-player complementarity game `pairGame`, the order $1, 2$ pays $(0, 1)$, the order $2, 1$ pays $(1, 0)$, and one order pays the two interchangeable players differently (Exercise 4's point).
+- Theorem 4.3: the total of a marginal vector, both from `sum_marginalVector` and by direct computation; a proper prefix of a three-player order telescoping to its own worth; and the empty player type, where the marginal vector is empty and the grand coalition is worth $0$.
+- Exercises 2, 3 and 5 and Proposition 4.5 have written solutions only.
 
 ## Boundary mistakes
 

@@ -2,9 +2,11 @@
 
 Two partners can earn 3 if the first works alone and lose 1 if the second works alone; together they earn 2. Is the second partner worth anything to the partnership? This week fixes what a coalitional game records, what it deliberately leaves out, and which properties the bare definition does not give you.
 
+**Objectives.** After this week you can write a coalitional game as a worth table with $v(\varnothing) = 0$, recognize additive, cohesive and superadditive games and prove how they relate, and explain what a coalitional game leaves out compared with a strategic game.
+
 **Uses.** Nothing from earlier weeks.
 
-**Sources.** OR §13.1, Definition 257.1 and the discussion on pp. 257–258; Definition 258.1 (cohesive games) and the remark after it. For the contrast with strategic and extensive games: OR Chapter 2 (strategic games), §6.1 (extensive games with perfect information, pp. 89–97) and §8.3 (infinitely repeated games, pp. 136–140).
+**Sources.** OR §13.1, Definition 257.1 and the discussion on pp. 257–258; Definition 258.1 (cohesive games) and the remark after it. For the contrast with strategic and extensive games: OR Chapter 2 (§2.1 strategic games, p. 11; §2.2 Nash equilibrium, p. 14), §6.1 (extensive games with perfect information, pp. 89–97) and §8.3 (infinitely repeated games, pp. 136–140).
 
 ## Lesson
 
@@ -16,7 +18,7 @@ What the definition omits is as important as what it records. A game says what e
 
 **Transferable payoff.** "Transferable" means the members of $S$ may split $v(S)$ in any way, including giving some member a negative amount. If $N = \{1, 2\}$ and $v(N) = 2$, every point of the line $x_1 + x_2 = 2$ is a division, among them $(3, -1)$, $(1, 1)$ and $(10, -8)$. Without transfers a coalition might be able to reach only finitely many payoff profiles; that is the setting of OR §13.5, which this course does not study.
 
-**1.3 Definition (OR 258.1).** A game is *cohesive* if $v(N) \ge \sum_{k=1}^K v(S_k)$ for every partition $\{S_1, \dots, S_K\}$ of $N$. It is *superadditive* if $v(S \cup T) \ge v(S) + v(T)$ for all disjoint $S, T$. OR assumes cohesiveness throughout Chapters 13 and 14 so that forming the grand coalition is optimal, and notes that "the formal analysis is meaningful without the assumption". Superadditivity implies cohesiveness (apply it $K - 1$ times); the converse fails (Exercise 1.4).
+**1.3 Definition (OR 258.1).** A game is *cohesive* if $v(N) \ge \sum_{k=1}^K v(S_k)$ for every partition $\{S_1, \dots, S_K\}$ of $N$. It is *superadditive* if $v(S \cup T) \ge v(S) + v(T)$ for all disjoint $S, T$. OR assumes cohesiveness throughout Chapters 13 and 14 so that forming the grand coalition is optimal, and notes that "the formal analysis is meaningful without the assumption". Superadditivity implies cohesiveness (apply it $K - 1$ times); the converse fails (Exercise 4). ATLAS states Definition 258.1 as `MathlibExt.GameTheory.ShapleyValue.IsCohesive`: the worths of the blocks of every partition of the player set (a `Finpartition`) sum to at most $v(N)$ (**ATLAS**).
 
 **1.4 Additive games.** Given real numbers $a_i$ ($i \in N$), the *additive game* is $v(S) = \sum_{i \in S} a_i$, with $v(\varnothing) = 0$. Then $a_i = v(\{i\})$, so an additive game is determined by its singletons.
 
@@ -41,6 +43,13 @@ What the definition omits is as important as what it records. A game says what e
 4. Take $v(\{1\}) = v(\{2\}) = 1$, $v(\{1, 2\}) = 1$, $v(N) = 2$ and worth 0 for the other coalitions. Superadditivity fails since $v(\{1\}) + v(\{2\}) = 2 > 1 = v(\{1,2\})$. The five partitions of $N$ have sums $1+1+0 = 2$, $v(\{1,2\}) + v(\{3\}) = 1$, $v(\{1,3\}) + v(\{2\}) = 1$, $v(\{2,3\}) + v(\{1\}) = 1$ and $v(N) = 2$, all at most 2.
 5. (i) If $v$ is additive and $S \cap T = \varnothing$, then $\sum_{S \cup T} a_i = \sum_S a_i + \sum_T a_i$. Conversely, set $a_i = v(\{i\})$ and induct on $|S|$: $v(\varnothing) = 0$, and for $i \in S$, $v(S) = v(S \setminus \{i\}) + v(\{i\})$. (ii) For a partition, $\sum_k v(S_k) = \sum_k \sum_{i \in S_k} a_i = \sum_{i \in N} a_i = v(N)$, because each player lies in exactly one block. (iii) If all $a_i \ge 0$ and $S \subseteq T$, then $v(T) - v(S) = \sum_{T \setminus S} a_i \ge 0$. If some $a_i < 0$, then $\varnothing \subseteq \{i\}$ and $v(\{i\}) = a_i < 0 = v(\varnothing)$.
 6. Induct on the number $K$ of blocks. $K = 1$ is $v(N) \ge v(N)$. For $K \ge 2$, superadditivity gives $v(S_1 \cup S_2) \ge v(S_1) + v(S_2)$, and $\{S_1 \cup S_2, S_3, \dots, S_K\}$ is a partition with $K - 1$ blocks, so $v(N) \ge v(S_1 \cup S_2) + \sum_{k \ge 3} v(S_k) \ge \sum_k v(S_k)$.
+
+## Checked in Lean
+
+- Exercise 1: the game `projects` in [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) has worths $3$, $-1$ and $2$, and the same signed game `signedGame` in [ConvexGame.lean](../../../MathlibExtTest/GameTheory/ConvexGame.lean) checks `signedGame.charFun {1} < signedGame.charFun ∅`: normalization does not give monotonicity (1.5).
+- Exercise 1, as a game of dummies: `signedGame` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean) checks the worths $3$ and $-1$ (Week 6 uses it again).
+- Definition 1.3: `IsCohesive` and its closure under sums, `MathlibExt.GameTheory.ShapleyValue.IsCohesive.add`, are in [ShapleyValueAxioms.lean](../../../MathlibExt/GameTheory/ShapleyValueAxioms.lean).
+- Proposition 1.4 and Exercises 4 and 6 have written proofs only.
 
 ## Boundary mistakes
 

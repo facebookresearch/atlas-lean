@@ -2,6 +2,8 @@
 
 Every partition of the players gives the grand coalition a test: can the blocks, working separately, earn more than $N$? A game can pass every partition test and still have an empty core. The missing tests are fractional: let each player split one unit of time among several coalitions. This week shows that fractional tests are always necessary for a nonempty core, and Week 9 shows they are sufficient.
 
+**Objectives.** After this week you can check whether a collection of weights is balanced, compute a fractional schedule's earnings, prove weak duality by interchanging sums, and exhibit a cohesive game that fractional weights show to have an empty core.
+
 **Uses.** Coalition bounds force efficiency (2.6); the core as an inequality system (3.3).
 
 **Sources.** OR §13.3, pp. 262–263 (balanced collections of weights, the time-sharing interpretation, Proposition 262.1 and the first half of its proof); OR Exercise 263.2; AGT Definition 15.5, p. 388; OR Example 260.3, p. 260 (majority game).
@@ -18,11 +20,11 @@ In ATLAS, `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights w` asks for $
 
 OR's definition takes the weights in $[0, 1]$; Lemma 8.2 says the upper bound is automatic once the coalitions are nonempty.
 
-> **Theorem 8.3 (weak duality; course proof).** If $x(S) \ge v(S)$ for every nonempty $S$ and $\lambda$ is a balanced collection, then $\sum_S \lambda_S v(S) \le x(N)$. In particular, a game with a nonempty core is balanced.
+> **Theorem 8.3 (weak duality; ATLAS; course proof).** If $x(S) \ge v(S)$ for every nonempty $S$ and $\lambda$ is a balanced collection, then $\sum_S \lambda_S v(S) \le x(N)$. In particular, a game with a nonempty core is balanced.
 
-The proof interchanges two finite sums and is the first half of OR's proof of Proposition 262.1. It holds for every coalitionally rational $x$, feasible or not, which is what makes it a certificate tool: one $x$ bounds every schedule.
+The proof interchanges two finite sums and is the first half of OR's proof of Proposition 262.1. ATLAS states it in cost orientation as `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights.total_le_weightedCost`: if `IsBalancedWeights w` and $x(S) \le c(S)$ for every $S$, then $x(N) \le \sum_S w(S)\, c(S)$, with no sign condition on $x$ ([CoreDualCertificate.lean](../../../MathlibExt/GameTheory/CoreDualCertificate.lean)). The worth form is the same inequality for $c = -v$ and $-x$ (**ATLAS**). It holds for every coalitionally rational $x$, feasible or not, which is what makes it a certificate tool: one $x$ bounds every schedule.
 
-> **Proposition 8.4 (course proof).** A collection of weights taking only the values $0$ and $1$ is balanced exactly when the coalitions of weight $1$ form a partition of $N$. Consequently a game is cohesive (OR 258.1) exactly when $\sum_S \lambda_S v(S) \le v(N)$ for every $0/1$ balanced collection.
+> **Proposition 8.4 (course proof; one direction ATLAS).** A collection of weights taking only the values $0$ and $1$ is balanced exactly when the coalitions of weight $1$ form a partition of $N$. Consequently a game is cohesive (OR 258.1) exactly when $\sum_S \lambda_S v(S) \le v(N)$ for every $0/1$ balanced collection.
 
 ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator` proves the "partition gives balanced weights" direction, and `MathlibExt.GameTheory.ApproximateCore.IsIntegralBalancedWeights` names the $0/1$ collections (**ATLAS**).
 
@@ -45,6 +47,13 @@ ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator` prov
 4. Player 1 lies in both coalitions, total $2 \ne 1$. Player 2 lies only in $\{1,2\}$, total $1$.
 5. Lemma 8.2: $S$ contains some $i$, and $\lambda_S \le \sum_{T \ni i} \lambda_T = 1$ since the other terms are nonnegative. Theorem 8.3: $\sum_S \lambda_S v(S) \le \sum_S \lambda_S x(S) = \sum_S \lambda_S \sum_{i \in S} x_i = \sum_i x_i \sum_{S \ni i} \lambda_S = \sum_i x_i = x(N)$, using $\lambda_S \ge 0$ in the first step and exchanging the finite sums in the third. For a core element $x(N) = v(N)$.
 6. With $0/1$ weights, $\sum_{S \ni i} \lambda_S = 1$ says that exactly one coalition of weight $1$ contains $i$: the weight-$1$ coalitions are nonempty, pairwise disjoint (a common member would be covered twice) and cover $N$. Conversely a partition covers each player once. Cohesiveness is the balancedness inequality restricted to these collections.
+
+## Checked in Lean
+
+- Exercises 1–2 and 8.5: [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean) proves `isBalancedWeights_halfPairWeights` and `sum_halfPairWeights_mul_majorityGame` (the half-pair schedule earns $3/2$ in $[2; 1, 1, 1]$), and its test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks that weight $1$ on every pair is not balanced.
+- Theorem 8.3 for a feasible but not budget-balanced point: [CoreDualCertificate.lean](../../../MathlibExtTest/GameTheory/CoreDualCertificate.lean).
+- Balanced versus integral weights: `fractionalWeights` and `singletonWeights` in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean).
+- Lemma 8.2, the converse half of Proposition 8.4, and Exercises 3, 4 and 6 have written proofs only.
 
 ## Boundary mistakes
 

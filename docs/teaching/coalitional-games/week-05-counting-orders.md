@@ -2,6 +2,8 @@
 
 Average the marginal vectors of Week 4 over all $n!$ orders and you get the Shapley value. To compute it without listing $n!$ orders, count how many orders give player $i$ a particular set of predecessors. The count is a product of two factorials, and it turns the average into a sum over coalitions.
 
+**Objectives.** After this week you can count the orders with a given predecessor set, derive Shapley's subset formula from the average over orders, compute the Shapley value of a three- or four-player game by either formula, and prove efficiency.
+
 **Uses.** Prefix telescoping (4.3).
 
 **Sources.** OR Definition 291.2, p. 291; AGT §15.6.1, p. 403 (the probability $s!(n-1-s)!/n!$ and the subset formula); AGT Example 15.24, p. 403; OR Example 294.1, p. 294.
@@ -10,9 +12,9 @@ Average the marginal vectors of Week 4 over all $n!$ orders and you get the Shap
 
 **Definition (OR 291.2).** The *Shapley value* is $\varphi_i(v) = \frac{1}{n!} \sum_{\pi} m^\pi_i$, the average over all orders of $i$'s marginal payment.
 
-> **Lemma 5.1 (course proof).** Let $i \notin S$ with $|S| = s$. The number of orders $\pi$ with $P_i(\pi) = S$ is $s!\,(n - 1 - s)!$.
+> **Lemma 5.1 (ATLAS; course proof).** Let $i \notin S$ with $|S| = s$. The number of orders $\pi$ with $P_i(\pi) = S$ is $s!\,(n - 1 - s)!$.
 
-> **Lemma 5.2 (course proof).** If $i \in S$, no order has $P_i(\pi) = S$.
+> **Lemma 5.2 (ATLAS; course proof).** If $i \in S$, no order has $P_i(\pi) = S$.
 
 Lemma 5.2 is not a special case of Lemma 5.1: for $i \in S$ the expression $s!(n-1-s)!$ is positive whenever $s \le n - 1$, but the true count is $0$. The counting formula is stated only for $i \notin S$.
 
@@ -20,7 +22,7 @@ Lemma 5.2 is not a special case of Lemma 5.1: for $i \in S$ the expression $s!(n
 > $$\varphi_i(v) = \sum_{S \subseteq N \setminus \{i\}} \frac{s!\,(n-1-s)!}{n!}\,\bigl(v(S \cup \{i\}) - v(S)\bigr) = \sum_{T \ni i} \frac{(t-1)!\,(n-t)!}{n!}\,\bigl(v(T) - v(T \setminus \{i\})\bigr),$$
 > with $s = |S|$ and $t = |T|$.
 
-The second form substitutes $T = S \cup \{i\}$. ATLAS states it with `MathlibExt.GameTheory.ShapleyValue.shapleyWeight n t` $= (t-1)!\,(n-t)!/n!$, the linear map `MathlibExt.GameTheory.ShapleyValue.shapleyFormula`, and `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_apply` for the sum over $T \ni i$. `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginal` is the equality of the subset sum with the average over all `Fin (Fintype.card Player) ≃ Player` of $v(P \cup \{i\}) - v(P)$, divided by $n!$ (**ATLAS**). The `shapleyWeight` docstring warns that it uses natural-number subtraction and that values outside $1 \le t \le n$, such as `shapleyWeight n 0 = 1`, are not probabilities.
+The second form substitutes $T = S \cup \{i\}$. ATLAS states it with `MathlibExt.GameTheory.ShapleyValue.shapleyWeight n t` $= (t-1)!\,(n-t)!/n!$, the linear map `MathlibExt.GameTheory.ShapleyValue.shapleyFormula`, and `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_apply` for the sum over $T \ni i$. `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginal` is the equality of the subset sum with the average over all `Fin (Fintype.card Player) ≃ Player` of $v(P \cup \{i\}) - v(P)$, divided by $n!$, and `MathlibExt.GameTheory.ShapleyValue.shapleyFormula_eq_average_marginalVector` states it with `marginalVector` (**ATLAS**). Lemmas 5.1 and 5.2 are `MathlibExt.GameTheory.ShapleyValue.card_orders_predecessors_eq` and `MathlibExt.GameTheory.ShapleyValue.card_orders_predecessors_eq_of_mem`: the number of orders `e` with `predecessors e i = S` is `S.card.factorial * (Fintype.card Player - 1 - S.card).factorial` when $i \notin S$ and $0$ when $i \in S$ (**ATLAS**). The `shapleyWeight` docstring warns that it uses natural-number subtraction and that values outside $1 \le t \le n$, such as `shapleyWeight n 0 = 1`, are not probabilities.
 
 > **Corollary 5.4 (course proof).** $\sum_{S \subseteq N \setminus \{i\}} s!\,(n-1-s)!/n! = 1$.
 
@@ -47,6 +49,13 @@ The course proof of 5.5 averages Corollary 4.4 over orders. ATLAS proves the sam
 5. $s!(n - 1 - s)! = 1!\,1! = 1$, but $i$ is never its own predecessor, so the count is $0$.
 6. Lemma 5.1: an order with $P_i(\pi) = S$ puts the players of $S$ in positions $1, \dots, s$, player $i$ in position $s + 1$, and the other $n - 1 - s$ players after it. Conversely each choice of an ordering of $S$ and an ordering of $N \setminus (S \cup \{i\})$ gives one such order. The map is a bijection, so there are $s!\,(n - 1 - s)!$. Lemma 5.2: $i \notin P_i(\pi)$ for every $\pi$.
 7. Group the orders by $P_i(\pi)$: $\sum_\pi m^\pi_i = \sum_{S \subseteq N \setminus \{i\}} \#\{\pi : P_i(\pi) = S\}\,\Delta_i(S)$, and Lemma 5.1 gives the count; Lemma 5.2 shows no other $S$ occurs. Divide by $n!$. Corollary 5.4: apply Theorem 5.3 to the game $v(S) = |S|$, for which every marginal is $1$ and so $\varphi_i = 1$; or count directly, $\sum_{s=0}^{n-1} \binom{n-1}{s} s!(n-1-s)!/n! = n \cdot (n-1)!/n! = 1$. Corollary 5.5: by Corollary 4.4 each marginal vector sums to $v(N)$, so their average does.
+
+## Checked in Lean
+
+- Exercises 1 and 5: [ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) checks that two of the $24$ orders of four players give player $1$ (written `0` there) the predecessor set of two other players, both by Lemma 5.1 and by enumerating all $24$ orders, and that a set containing the player is never its predecessor set although $s!(n-1-s)!$ is positive.
+- Exercise 2: the weights $1/3, 1/6, 1/3$ are checked in [ShapleyValueFormula.lean](../../../MathlibExtTest/GameTheory/ShapleyValueFormula.lean).
+- Theorem 5.3 on a game with only a grand-coalition worth: [ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) computes the three-player value $1/3$ by enumerating orders and, independently, from the subset formula.
+- Corollary 5.4 and Exercises 3 and 4 have written solutions only.
 
 ## Boundary mistakes
 

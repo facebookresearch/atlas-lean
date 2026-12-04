@@ -2,29 +2,35 @@
 
 A committee member with more votes does not always have more power, and a member with votes can have none. In a weighted voting game the Shapley value counts the orders in which a member's arrival turns a losing coalition into a winning one; that count, not the vote count, measures power. This week proves the pivot formula, characterizes zero power, and finds the core of every simple game.
 
+**Objectives.** After this week you can compute Shapley–Shubik power by counting pivots, prove that power is positive exactly when a swing coalition exists, characterize the core of any simple game by its veto players, and show by example that votes and power differ.
+
 **Uses.** The subset formula (5.3), dummies and null players (6.2), and the core as an inequality system (3.3).
 
 **Sources.** OR Exercise 261.1, p. 261 (simple games, veto players and the core); OR Exercise 289.2, p. 289 (weighted majority games); OR Examples 294.1 and 295.3, pp. 294–295; MM §2, pp. 305–306 (weighted majority games, pivots and the raw Shapley–Shubik index); SS (the original power index).
 
 ## Lesson
 
-**12.1 Simple games (OR Exercise 261.1).** A game is *simple* if $v(S) \in \{0, 1\}$ for every $S$ and $v(N) = 1$. Coalitions of worth $1$ are *winning*. A *veto player* belongs to every winning coalition. OR does not require a simple game to be monotone: on $\{1, 2, 3\}$, $v(\{1\}) = 1$, $v(\{1, 2\}) = 0$, $v(N) = 1$ is simple.
+**12.1 Simple games (OR Exercise 261.1).** A game is *simple* if $v(S) \in \{0, 1\}$ for every $S$ and $v(N) = 1$. Coalitions of worth $1$ are *winning*. A *veto player* belongs to every winning coalition. OR does not require a simple game to be monotone: on $\{1, 2, 3\}$, $v(\{1\}) = 1$, $v(\{1, 2\}) = 0$, $v(N) = 1$ is simple. ATLAS's `MathlibExt.GameTheory.SimpleGame.IsSimple` follows OR: every worth is $0$ or $1$ (`IsZeroOne`) and $v(N) = 1$, with no monotonicity; `IsWinning` and `IsVeto` are as above (**ATLAS**; [SimpleGame.lean](../../../MathlibExt/GameTheory/SimpleGame.lean)).
 
-**12.2 Weighted voting games.** Let $w_i \ge 0$ be integers and $q$ an integer with $0 < q \le w(N)$. The game $[q; w]$ has $v(S) = 1$ if $w(S) \ge q$ and $0$ otherwise. This is OR's weighted majority game (Exercise 289.2: $q \in \mathbb{R}$, $w \in \mathbb{R}^N_+$, within OR's simple games) with the two conditions that make it a normalized simple game: $q > 0$ gives $v(\varnothing) = 0$, and $q \le w(N)$ gives $v(N) = 1$. MM's weighted majority games further require $q > w(N)/2$.
+**12.2 Weighted voting games.** Let $w_i \ge 0$ be integers and $q$ an integer with $0 < q \le w(N)$. The game $[q; w]$ has $v(S) = 1$ if $w(S) \ge q$ and $0$ otherwise. This is OR's weighted majority game (Exercise 289.2: $q \in \mathbb{R}$, $w \in \mathbb{R}^N_+$, within OR's simple games) with the two conditions that make it a normalized simple game: $q > 0$ gives $v(\varnothing) = 0$, and $q \le w(N)$ gives $v(N) = 1$. MM's weighted majority games further require $q > w(N)/2$. ATLAS's `MathlibExt.GameTheory.WeightedVoting.weightedGame w q hq` takes natural-number weights `w` and a quota `q` with a proof `hq : 0 < q`; it is simple exactly when $q \le w(N)$ (**ATLAS**; [WeightedVoting.lean](../../../MathlibExt/GameTheory/WeightedVoting.lean)).
 
-> **Proposition 12.3 (course proof).** $[q; w]$ is a monotone simple game.
+> **Proposition 12.3 (ATLAS; course proof).** $[q; w]$ is a monotone simple game.
 
-> **Proposition 12.4 (course proof).** In $[q; w]$, $\Delta_i(S) \in \{0, 1\}$, and $\Delta_i(S) = 1$ exactly when $S$ loses and $S \cup \{i\}$ wins. Call $i$ *pivotal* in an order $\pi$ if $\Delta_i(P_i(\pi)) = 1$, and call $S \not\ni i$ a *swing* for $i$ if $q - w_i \le w(S) < q$.
+> **Proposition 12.4 (ATLAS; course proof).** In $[q; w]$, $\Delta_i(S) \in \{0, 1\}$, and $\Delta_i(S) = 1$ exactly when $S$ loses and $S \cup \{i\}$ wins. Call $i$ *pivotal* in an order $\pi$ if $\Delta_i(P_i(\pi)) = 1$, and call $S \not\ni i$ a *swing* for $i$ if $q - w_i \le w(S) < q$.
 
-> **Theorem 12.5 (course proof).** $\varphi_i([q; w]) = \#\{\pi : i \text{ is pivotal in } \pi\}/n!$. Each order has exactly one pivotal player.
+> **Theorem 12.5 (ATLAS; course proof).** $\varphi_i([q; w]) = \#\{\pi : i \text{ is pivotal in } \pi\}/n!$. Each order has exactly one pivotal player.
 
 This is the *Shapley–Shubik index*; MM call the count the raw Shapley–Shubik index and divide by $n!$.
 
-> **Theorem 12.6 (course proof).** The following are equivalent: (i) $\varphi_i > 0$; (ii) some order makes $i$ pivotal; (iii) $i$ has a swing.
+In ATLAS: Proposition 12.3 is `isZeroOne_weightedGame`, `monotone_weightedGame` and `isSimple_weightedGame_iff`; Proposition 12.4 is `MathlibExt.GameTheory.SimpleGame.IsPivotal` ($v(S) = 0$ and $v(S \cup \{i\}) = 1$) with `marginal_weightedGame` and `isPivotal_weightedGame_coe_iff_of_notMem` (the swing inequality); the first sentence of Theorem 12.5 is `MathlibExt.GameTheory.WeightedVoting.shapleyFormula_weightedGame`, and `MathlibExt.GameTheory.SimpleGame.shapleyFormula_eq_card_pivotalOrders_div` states it for every monotone zero-one game (**ATLAS**). The second sentence, one pivot per order, has a written proof only.
 
-> **Proposition 12.7 (course proof).** A player with $w_i = 0$ is null, so has power $0$. A player with $w_i > 0$ can also have power $0$.
+> **Theorem 12.6 (ATLAS; course proof).** The following are equivalent: (i) $\varphi_i > 0$; (ii) some order makes $i$ pivotal; (iii) $i$ has a swing.
 
-> **Theorem 12.8 (OR Exercise 261.1; course proof).** Let $v$ be a simple game (not necessarily monotone) and $V$ its set of veto players. (a) If $V = \varnothing$ the core is empty. (b) If $V \ne \varnothing$ the core is $\{x \ge 0 : x(N) = 1,\ x_i = 0 \text{ for } i \notin V\}$.
+> **Proposition 12.7 (ATLAS for zero weight; course proof).** A player with $w_i = 0$ is null, so has power $0$. A player with $w_i > 0$ can also have power $0$.
+
+> **Theorem 12.8 (OR Exercise 261.1; ATLAS; course proof).** Let $v$ be a simple game (not necessarily monotone) and $V$ its set of veto players. (a) If $V = \varnothing$ the core is empty. (b) If $V \ne \varnothing$ the core is $\{x \ge 0 : x(N) = 1,\ x_i = 0 \text{ for } i \notin V\}$.
+
+Theorem 12.6 is `MathlibExt.GameTheory.WeightedVoting.shapleyFormula_weightedGame_pos_iff` (some order) and `shapleyFormula_weightedGame_pos_iff_exists_coalition` (some swing), with general forms `MathlibExt.GameTheory.SimpleGame.shapleyFormula_pos_iff` and `shapleyFormula_pos_iff_exists_coalition` for monotone zero-one games. Proposition 12.7's first sentence is `isNullPlayer_weightedGame` and `shapleyFormula_weightedGame_eq_zero`. Theorem 12.8 is `MathlibExt.GameTheory.SimpleGame.isCoreAllocation_iff_veto`, with `exists_isCoreAllocation_iff` (the core is nonempty exactly when there is a veto player), and `isVeto_weightedGame_iff` identifies veto players of $[q; w]$ as those without whom the others weigh less than $q$ (**ATLAS**).
 
 ## Exercises
 
@@ -50,10 +56,18 @@ This is the *Shapley–Shubik index*; MM call the count the raw Shapley–Shubik
 8. (a) For each $i$ pick a winning $S_i \not\ni i$. If $x$ is in the core, singletons give $x_j \ge v(\{j\}) \ge 0$, and $x(S_i) \ge 1 = x(N)$ gives $x(N \setminus S_i) \le 0$, hence $x_i = 0$. Then $x(N) = 0 \ne 1$. (b) The same argument gives $x \ge 0$ and $x_i = 0$ for $i \notin V$, and feasibility gives $x(N) = 1$. Conversely, such an $x$ has $x(S) \ge 0 = v(S)$ for losing $S$, and $x(S) \ge x(V) = 1 = v(S)$ for winning $S$, because every winning $S$ contains $V$.
 9. There are $n = m + 1$ players, and the small parties have weight $1$ each. The large party (weight $m - 1$) is pivotal exactly when its predecessors $P$ satisfy $m - (m - 1) \le w(P) < m$, i.e. $1 \le |P| \le m - 1$: when it is neither first nor last. It is first in $m!$ orders and last in $m!$ orders, so it is pivotal in $(m + 1)! - 2 \cdot m!$ orders, and its power is $1 - 2/(m + 1) = (m - 1)/(m + 1)$.
 
+## Checked in Lean
+
+- Theorem 12.8 without monotonicity: [SimpleGame.lean](../../../MathlibExtTest/GameTheory/SimpleGame.lean) checks a non-monotone simple game whose veto player gets the whole core $(1, 0, 0)$, a two-player dictator (a veto player with core allocation $(1, 0)$, the equal split rejected, positive power for the dictator and none for the other player), and that the zero game is not simple.
+- Proposition 12.7 and Exercises 3–4: [WeightedVoting.lean](../../../MathlibExtTest/GameTheory/WeightedVoting.lean) checks that a weightless player is null with power $0$ and no swing; that with quota equal to the total weight both players have a veto and the core is nonempty; and that with quota above the total weight the game is zero-one and monotone but not simple and every player has power $0$.
+- A vote count is not power: [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks that $[3; 2, 2, 1]$ is $[2; 1, 1, 1]$, so the player with one vote of five has power $1/3$, and that in $[3; 2, 1, 1]$ the player with half the votes has power $2/3$.
+- Exercise 5: Week 13's `isCoreAllocation_vetoGame_iff` and `not_exists_isCoreAllocation_majorityGame`.
+- Exercises 1, 2 and 9, and Proposition 12.7's second sentence, have written solutions only.
+
 ## Boundary mistakes
 
 - **A vote count is not power.** $[4; 2, 2, 1]$ gives a weight-1 player no power; $[4; 1, 2, 1, 0]$ gives a weight-2 player the same power as weight-1 players.
 - **Zero weight versus zero power.** Zero weight implies zero power (null player); the converse fails.
 - **Forgetting the quota conditions.** $q \le 0$ makes the empty coalition win; $q > w(N)$ makes no coalition win. Neither is a normalized simple game.
 - **Assuming simple games are monotone.** OR's definition does not require it; Theorem 12.8 holds without it, Theorem 12.5's "exactly one pivot" uses it.
-- **Citing a general voting library.** The results above are course proofs about $[q; w]$; ATLAS states the decision problem for positive power separately (Week 14).
+- **Mixing the theorem with its complexity.** Theorem 12.6 says when power is positive; how hard that is to decide depends on how $[q; w]$ is written down, and ATLAS states the decision problem separately (Week 14).

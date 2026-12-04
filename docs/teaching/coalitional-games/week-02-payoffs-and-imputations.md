@@ -2,6 +2,8 @@
 
 A payoff profile can fail in two different ways: it can promise more than the grand coalition has, or less. Osborne and Rubinstein's feasibility rules out both; free disposal rules out only the first. This week separates the two, and shows when the inequalities a coalition can enforce make the difference disappear.
 
+**Objectives.** After this week you can distinguish exact feasibility from free disposal, decide whether a game has imputations and describe them, and prove that coalition lower bounds force a disposal-feasible profile to be efficient and individually rational.
+
 **Uses.** Additive games (1.4).
 
 **Sources.** OR p. 258, the paragraph before Definition 258.2 ($S$-feasible payoff vectors and feasible payoff profiles); OR §14.2, p. 278 (imputations). The disposal-feasible sets are the transferable-utility case in L. S. Shapley, "On Balanced Games Without Side Payments," in *Mathematical Programming*, Academic Press (1973), pp. 261–290, §2, as cited in [NontransferableUtility.lean](../../../MathlibExt/GameTheory/NontransferableUtility.lean).
@@ -18,13 +20,13 @@ A payoff profile can fail in two different ways: it can promise more than the gr
 
 > **Proposition 2.5 (course proof).** The set of imputations is nonempty if and only if $\sum_{i \in N} v(\{i\}) \le v(N)$. When $N \ne \varnothing$ and the *surplus* $\sigma = v(N) - \sum_i v(\{i\})$ is positive, it is the set $\{v(\{i\}) + \sigma t_i\}$ with $t \ge 0$, $\sum_i t_i = 1$; when $\sigma = 0$ it is the single profile $x_i = v(\{i\})$.
 
-> **Proposition 2.6 (course proof).** Call $x$ *coalitionally rational* if $x(S) \ge v(S)$ for every nonempty $S$. If $x$ is coalitionally rational, then $x$ is feasible if and only if it is disposal-feasible for $N$.
+> **Proposition 2.6 (ATLAS; course proof).** Call $x$ *coalitionally rational* if $x(S) \ge v(S)$ for every nonempty $S$. If $x$ is coalitionally rational, then $x$ is feasible if and only if it is disposal-feasible for $N$.
 
 This is the content of `MathlibExt.GameTheory.BondarevaShapleyWanted.isCoreAllocation_iff_sum_le` (**ATLAS**): an allocation satisfies $\sum_i x_i = v(N)$ and $v(S) \le x(S)$ for all $S$ exactly when $\sum_i x_i \le v(N)$ and $v(S) \le x(S)$ for all nonempty $S$. The grand coalition's own lower bound supplies the reverse inequality; with no players both sides are $0$.
 
-> **Proposition 2.7 (course proof).** A feasible, coalitionally rational payoff profile is an imputation.
+> **Proposition 2.7 (ATLAS; course proof).** A feasible, coalitionally rational payoff profile is an imputation.
 
-The proof uses only the singleton coalitions. Week 3 shows that the feasible, coalitionally rational profiles are exactly the core, so Proposition 2.7 says the core lies inside the imputations.
+The proof uses only the singleton coalitions. In ATLAS it is `MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation.mem_imputations`: an allocation satisfying `IsCoreAllocation v x` lies in `imputations v` ([ExactCoalitionBlocking.lean](../../../MathlibExt/GameTheory/ExactCoalitionBlocking.lean)) (**ATLAS**). Week 3 shows that the feasible, coalitionally rational profiles are exactly the core, so Proposition 2.7 says the core lies inside the imputations.
 
 **Empty player set.** If $N = \varnothing$ there is exactly one payoff profile, the empty one. Its total is $0 = v(\varnothing) = v(N)$, so it is feasible, an imputation and coalitionally rational. The checked examples in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean) and [NontransferableUtility.lean](../../../MathlibExtTest/GameTheory/NontransferableUtility.lean) include this case.
 
@@ -46,9 +48,15 @@ The proof uses only the singleton coalitions. Week 3 shows that the feasible, co
 5. If $x$ is an imputation, summing $x_i \ge v(\{i\})$ gives $v(N) = x(N) \ge \sum_i v(\{i\})$. Conversely suppose $\sigma \ge 0$. If $N = \varnothing$, the empty profile is the imputation. Otherwise every $x$ with $x_i \ge v(\{i\})$ and $x(N) = v(N)$ can be written $x_i = v(\{i\}) + d_i$ with $d_i \ge 0$ and $\sum d_i = \sigma$. If $\sigma > 0$, put $t_i = d_i / \sigma$; if $\sigma = 0$, every $d_i = 0$. Each such $x$ is an imputation, and $t = (1/n, \dots, 1/n)$ shows the set is nonempty.
 6. Proposition 2.6: a feasible profile is disposal-feasible for $N$. Conversely, if $x(N) \le v(N)$ and $N \ne \varnothing$, coalitional rationality for $S = N$ gives $x(N) \ge v(N)$, so $x(N) = v(N)$; if $N = \varnothing$, $x(N) = 0 = v(N)$. Proposition 2.7: take $S = \{i\}$ in coalitional rationality to get $x_i \ge v(\{i\})$.
 
+## Checked in Lean
+
+- [ExactCoalitionBlocking.lean](../../../MathlibExtTest/GameTheory/ExactCoalitionBlocking.lean) uses the game of Exercise 1 (`projects`). It checks that the signed split $(3, -1)$ is a core allocation, that every core allocation of the game is an imputation (Proposition 2.7), that $(0, 2)$ is efficient (a preimputation) yet blocked by $\{1\}$, that paying nothing is disposal-feasible for the grand coalition but not an exact division (Exercise 3's distinction), and that on an empty player type every profile is an imputation.
+- Proposition 2.6 is `MathlibExt.GameTheory.BondarevaShapleyWanted.isCoreAllocation_iff_sum_le` in [BondarevaShapley.lean](../../../MathlibExt/GameTheory/BondarevaShapley.lean).
+- Proposition 2.5 and Exercises 2–4 have written proofs only.
+
 ## Boundary mistakes
 
 - **Treating "feasible" as "$x(N) \le v(N)$".** In OR it is an equality. With free disposal a profile can be feasible and wasteful, and then $N$ itself objects (Exercise 3).
 - **Forgetting that the grand coalition is a coalition.** Proposition 2.6 works because $S = N$ is among the constraints; drop it and $x = (0, \dots, 0)$ satisfies every constraint of a game with negative worths.
-- **Assuming imputations exist.** They exist only when the singleton worths do not exceed $v(N)$ (Proposition 2.5); cohesive games (OR 258.1) always satisfy this, other games need not.
+- **Assuming imputations exist.** They exist only when the singleton worths do not exceed $v(N)$ (Proposition 2.5); cohesive games (OR 258.1) always satisfy this, which ATLAS records as `MathlibExt.GameTheory.ShapleyValue.IsCohesive.sum_charFun_singleton_le`; other games need not.
 - **Assuming a value is an imputation.** OR's values are feasible by definition (p. 290) but need not be individually rational (Week 6, Exercise 5).

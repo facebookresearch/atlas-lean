@@ -2,6 +2,8 @@
 
 Computing an allocation is the first calculation. The second is checking it against every coalition, and that is the one that decides whether the allocation will be accepted. This capstone runs both calculations on two three-player committees. Work it as a take-home problem set; every answer is a number or a short proof.
 
+**Objectives.** After this week you can carry a weighted voting game from its worth table through pivots, the Shapley value, the core and a balanced certificate, and check a proposed allocation against every coalition before calling it acceptable.
+
 **Uses.** The core as an inequality system (3.3), the subset formula (5.3), weak duality (8.3), the pivot formula (12.5) and the veto core (12.8).
 
 **Sources.** The problems are original. Cross-checks: the first committee is OR Example 294.3 (p. 294) under other names, with OR's Shapley value and core; the second is OR Example 260.3 (p. 260) for $n = 3$; OR Exercise 261.1 (p. 261) for veto players; AGT §15.2.1 (p. 389) for half-pair certificates and §15.6.1 (p. 403) for orders.
@@ -29,7 +31,7 @@ Each player has one vote; a coalition wins with at least $2$.
 
 1. $v(\varnothing) = 0$; $v(\{A\}) = 0$ (weight $2$), $v(\{B\}) = v(\{C\}) = 0$; $v(\{A, B\}) = v(\{A, C\}) = 1$ (weight $3$); $v(\{B, C\}) = 0$ (weight $2 < 3$); $v(N) = 1$. $\{B, C\}$ loses.
 2. $ABC$: $A$ brings weight $2$, $B$ makes $3$: pivot $B$. $ACB$: pivot $C$. $BAC$: $B$ has $1$, $A$ makes $3$: pivot $A$. $BCA$: $B, C$ have $2$, $A$ makes $4$: pivot $A$. $CAB$: pivot $A$. $CBA$: pivot $A$. So $A$ pivots in $4$ orders, $B$ and $C$ in one each, and by Theorem 12.5 $\varphi = (4/6, 1/6, 1/6) = (2/3, 1/6, 1/6)$. $B$'s whole value comes from the single order $ABC$.
-3. Subset formula for $B$: the only coalitions $T \ni B$ with $v(T) - v(T \setminus \{B\}) \ne 0$ are $\{A, B\}$ (marginal $1$, weight $1/6$) and $N$ (marginal $v(N) - v(\{A, C\}) = 0$). So $\varphi_B = 1/6$; likewise $\varphi_C = 1/6$, and efficiency gives $\varphi_A = 2/3$. Dividends: $\alpha_{AB} = \alpha_{AC} = 1$, $\alpha_N = 1 - 1 - 1 - 0 = -1$, all others $0$; $\varphi_A = \tfrac12 + \tfrac12 - \tfrac13 = \tfrac23$, $\varphi_B = \tfrac12 - \tfrac13 = \tfrac16$.
+3. Subset formula for $B$: the coalitions $T \ni B$ are $\{B\}$, $\{A, B\}$, $\{B, C\}$ and $N$, with marginals $v(T) - v(T \setminus \{B\})$ equal to $0$, $1$, $0$ and $v(N) - v(\{A, C\}) = 0$. Only $\{A, B\}$ contributes, with weight $1!\,1!/3! = 1/6$, so $\varphi_B = 1/6$; likewise $\varphi_C = 1/6$, and efficiency gives $\varphi_A = 2/3$. Dividends: $\alpha_{AB} = \alpha_{AC} = 1$, $\alpha_N = 1 - 1 - 1 - 0 = -1$, all others $0$; $\varphi_A = \tfrac12 + \tfrac12 - \tfrac13 = \tfrac23$, $\varphi_B = \tfrac12 - \tfrac13 = \tfrac16$.
 4. Core constraints: $x_A, x_B, x_C \ge 0$, $x_A + x_B \ge 1$, $x_A + x_C \ge 1$, $x_B + x_C \ge 0$, $x_A + x_B + x_C = 1$. From $x_A + x_B \ge 1$ and the total, $x_C \le 0$, so $x_C = 0$; likewise $x_B = 0$, and then $x_A = 1$. Conversely $(1, 0, 0)$ meets every constraint: each winning coalition contains $A$ and gets $1$. This is Theorem 12.8(b) with $V = \{A\}$.
 5. $x(\{A, B\}) = 2/3 + 1/6 = 5/6 < 1$ and $x(\{A, C\}) = 5/6 < 1$: both reject $\varphi$ with gap $1/6$. Theorem 3.2's witness for $\{A, B\}$ is $(2/3 + 1/12, 1/6 + 1/12) = (3/4, 1/4)$, an exact division of $1$ that improves both members. $N$ and $\{B, C\}$ do not reject it.
 6. With weights $(3, 1, 1)$ and quota $3$, $A$ alone wins and $B$, $C$ are null: $v(S) = [A \in S]$. Every order makes $A$ pivotal, $\varphi = (1, 0, 0)$, and the core is $\{(1, 0, 0)\}$. One more vote turned $A$ from a veto player into a dictator, and $B$ and $C$ lost the $1/6$ they had from orders in which they completed a majority.
@@ -48,6 +50,17 @@ Each claim below is false, and the check it fails is named.
 - **"$\{B, C\}$ rejects $\varphi$ in Committee 1."** It is losing: $v(\{B, C\}) = 0 \le 1/3$.
 - **"A blocking coalition only needs to match its payoff."** Equality never blocks (Theorem 3.2); $N$ with $x(N) = v(N)$ does not reject anything.
 
-## Checking your answers in Lean
+## Checked in Lean
 
-Every claim in Solutions 1–9 is a finite statement about public ATLAS definitions: `MathlibExt.GameTheory.ShapleyValue.CoopGame` for the worths, `MathlibExt.GameTheory.ShapleyValue.shapleyFormula` for $\varphi$, `MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation` for the core, and `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights` with `MathlibExt.GameTheory.BondarevaShapleyWanted.bondareva_shapley` for the certificate. A check should state the game as a `CoopGame` on a three-element type and prove the claim from these declarations, as the examples in [ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) and [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean) do for their games.
+Every committee fact above is a theorem about public definitions in [WeightedVotingExamples.lean](../../../MathlibExt/GameTheory/WeightedVotingExamples.lean), where $A, B, C$ are `0, 1, 2` and `vetoGame` is `weightedGame ![2, 1, 1] 3`:
+
+| Solution | Declarations in `MathlibExt.GameTheory.WeightedVotingExamples` |
+| --- | --- |
+| 1 | `vetoGame_charFun`, `vetoGame_charFun_AB`, `vetoGame_charFun_AC`, `vetoGame_charFun_BC` |
+| 2 | `univ_order3` (the six orders are all orders), `pivot_orderABC`, `pivot_orderACB`, `pivot_orderBAC`, `pivot_orderBCA`, `pivot_orderCAB`, `pivot_orderCBA`, `shapleyFormula_vetoGame` |
+| 4 | `isVeto_vetoGame_iff`, `isCoreAllocation_vetoGame_iff` |
+| 5 | `shapleyFormula_vetoGame_rejected_AB`, `shapleyFormula_vetoGame_rejected_AC`, `not_isCoreAllocation_shapleyFormula_vetoGame` |
+| 7 | `majorityGame_charFun`, `majorityGame_charFun_pairs`, `majorityGame_charFun_singleton`, `shapleyFormula_majorityGame` |
+| 8 | `isBalancedWeights_halfPairWeights`, `sum_halfPairWeights_mul_majorityGame`, `not_isBalanced_majorityGame`, `not_exists_isCoreAllocation_majorityGame` |
+
+Solution 3's dividends are `market_mobiusCoeff` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean), on the same worth table. The test file [WeightedVotingExamples.lean](../../../MathlibExtTest/GameTheory/WeightedVotingExamples.lean) checks the mistakes above that concern vote shares, the losing pair $\{B, C\}$, the equal split and unbalanced pair weights. Solutions 6 and 9 have written proofs only.

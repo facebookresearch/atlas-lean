@@ -2,6 +2,8 @@
 
 "Compute the Shapley value" is not one problem. Given a table of $2^n$ worths it is a sum you can do; given a weighted graph it is half a degree; given a quota and binary vote counts, even deciding whether one player has any power at all is NP-complete. This week separates the representations, proves what can be proved by hand, and labels the rest: what is cited from the literature, what ATLAS records as a wanted statement, and what is open.
 
+**Objectives.** After this week you can state a computational question about a game together with its input representation, compute Shapley payoffs of a weighted graph exactly, give a polynomial certificate and a pseudo-polynomial algorithm for positive power, and label each complexity claim as proved, cited, wanted or open.
+
 **Uses.** The subset formula (5.3), positive power and swings (12.6), and the capstone games (Week 13).
 
 **Sources.** AGT §15.6.1, p. 403 and its footnote 4 (the formula has exponentially many terms); DP §1 (graph games), Theorem 1 (p. 259), Lemmas 1–3 and Theorems 2–3 (pp. 259–261); MM §2 (pp. 305–306) and §4, problem SS1 and Theorem 3 with its proof (p. 309); Cook §1, "Problem Statement" (definitions of P, NP and the question); the Clay Mathematics Institute's [Millennium Prize Problems page](https://www.claymath.org/millennium-problems/), consulted 2026-12-04.
@@ -12,18 +14,18 @@
 | --- | --- | --- |
 | **Table** | $v(S)$ for each of the $2^n - 1$ nonempty $S$ | at least $2^n - 1$ numbers |
 | **Oracle** | a procedure answering "what is $v(S)$?" | measured by the number of queries |
-| **Weighted vote** $[q; w]$ | $n$ integer weights and a quota, in binary | about $\sum_i \log_2 w_i + \log_2 q + n$ bits |
+| **Weighted vote** $[q; w]$ | $n$ nonnegative integer weights and a quota, in binary | $\sum_i \ell(w_i) + \ell(q)$ bits, plus separators |
 | **Weighted graph** | integer edge weights $w_{ij}$ on $n$ vertices (DP §1) | polynomial in $n$ and the weights' bit lengths |
 
-The same game can have exponentially different lengths in different representations: a weighted vote or a graph on $n$ players takes polynomially many bits in $n$ and the numbers' bit lengths, while its table has $2^n - 1$ entries. Complexity claims are about a representation, never about "the game".
+Here $\ell(m) = \max(1, \lceil \log_2 (m + 1) \rceil)$ is the number of binary digits of a nonnegative integer $m$; a weight $0$ takes one bit. The same game can have exponentially different lengths in different representations: a weighted vote or a graph on $n$ players takes polynomially many bits in $n$ and the numbers' bit lengths, while its table has $2^n - 1$ entries. Complexity claims are about a representation, never about "the game".
 
 ## What can be proved by hand
 
-> **Proposition 14.1 (course proof).** From a table, all $n$ Shapley payoffs can be computed with $O(n\, 2^n)$ arithmetic operations, polynomially many in the table's length.
+> **Fact 14.1 (course exercise).** From a table, all $n$ Shapley payoffs can be computed with $O(n\, 2^n)$ arithmetic operations, polynomially many in the table's length.
 
-> **Proposition 14.2 (course proof).** In the oracle model, every deterministic algorithm that computes $\varphi_1(v)$ exactly for every game on $N$ queries all $2^n - 1$ nonempty coalitions when run on the zero game.
+> **Fact 14.2 (course exercise).** In the oracle model, every deterministic algorithm that computes $\varphi_1(v)$ exactly for every game on $N$ queries all $2^n - 1$ nonempty coalitions when run on the zero game.
 
-The reason is that every nonempty coalition carries a nonzero coefficient in $\varphi_1$: $w(n, |S|) > 0$ if $1 \in S$ and $-w(n, |S| + 1) < 0$ if $1 \notin S$, where $w$ is the Shapley weight of Week 5. This is a statement about exact computation; the course makes no claim about approximate computation.
+The reason is that every nonempty coalition carries a nonzero coefficient in $\varphi_1$: $w(n, |S|) > 0$ if $1 \in S$ and $-w(n, |S| + 1) < 0$ if $1 \notin S$, where $w$ is the Shapley weight of Week 5. This is a statement about exact computation; the course makes no claim about approximate computation. Facts 14.1 and 14.2 are exercises about the representations, not results the rest of the course depends on.
 
 > **Theorem 14.3 (ATLAS; DP Theorem 1).** In the graph game, $\varphi_i$ is half the total weight of the edges at $i$. Negative weights are allowed.
 
@@ -33,11 +35,13 @@ This is `MathlibExt.GameTheory.GraphGame.WeightedGraph.shapleyFormula_toGame`: `
 
 These are `MathlibExt.GameTheory.GraphGame.WeightedGraph.exists_isCoreAllocation_iff` and `MathlibExt.GameTheory.GraphGame.WeightedGraph.isCoreAllocation_shapleyFormula_iff`, combined in `MathlibExt.GameTheory.GraphGame.WeightedGraph.solution_concepts` (**ATLAS**).
 
-> **Proposition 14.5 (course proof).** Deciding, for $[q; w]$ in binary and a player $i$, whether $\varphi_i > 0$ is in NP: a swing $S$ (Theorem 12.6) is a certificate of $n$ bits, checked by adding at most $n$ binary numbers and comparing with $q - w_i$ and $q$.
+> **Proposition 14.5 (course proof).** Deciding, for $[q; w]$ in binary and a player $i$, whether $\varphi_i > 0$ is in NP: a swing $S$ (Theorem 12.6) is a certificate of $n$ bits, checked by adding at most $n$ of the input numbers and comparing the sum with $q - w_i$ and $q$, in time polynomial in the input length.
 
-> **Proposition 14.6 (course proof).** The same question can be decided in time polynomial in $n$ and $q$, by computing the set of subset sums of the other players' weights below $q$ one player at a time and testing whether one lies in $[q - w_i, q)$.
+That a swing certifies positive power is `MathlibExt.GameTheory.WeightedVoting.shapleyFormula_weightedGame_pos_iff_exists_coalition` (**ATLAS**); the running-time claim has a written proof only.
 
-Proposition 14.6 is *pseudo-polynomial*: $q$ can be exponential in the input's bit length. Enumerating the $n!$ orders, or the $2^{n-1}$ coalitions, is exponential in $n$. Neither is a polynomial-time algorithm for binary input.
+> **Proposition 14.6 (course proof).** The same question can be decided with $O(nq)$ additions and comparisons, and $O(nq\,\ell(q))$ bit operations after reading the input: first discard every other player with $w_j \ge q$, then compute the set of subset sums of the remaining weights below $q$ one player at a time, and test whether one lies in $[q - w_i, q)$.
+
+The discarding step is sound because a swing has total weight below $q$ and weights are nonnegative, so it contains no player with $w_j \ge q$; it also keeps every intermediate sum below $2q$. Proposition 14.6 is *pseudo-polynomial*: $q$ can be as large as $2^{\ell(q)}$, exponential in the input's bit length. Enumerating the $n!$ orders, or the $2^{n-1}$ coalitions, is exponential in $n$. Neither is a polynomial-time algorithm for binary input.
 
 ## What is cited, wanted and open
 
@@ -57,10 +61,10 @@ So the exact frontier for positive power in binary weighted voting games is: NP-
 
 | Representation | Shapley payoffs | Is the core empty? | Does player $i$ have positive power? |
 | --- | --- | --- | --- |
-| Table | $O(n 2^n)$ operations (14.1, course proof) | not treated | by 14.1 |
-| Oracle | needs all $2^n - 1$ queries (14.2, course proof) | not treated | not treated |
+| Table | $O(n 2^n)$ operations (14.1, course exercise) | not treated | by 14.1 |
+| Oracle | needs all $2^n - 1$ queries (14.2, course exercise) | not treated | not treated |
 | Weighted graph | half-degrees (14.3, **ATLAS**) | NP-complete (DP, cited); polynomial with nonnegative weights (DP, cited) | not a voting game |
-| Weighted vote, binary | not treated | not treated | NP-complete even for SS1 (MM, cited; **ATLAS wanted** in another form); pseudo-polynomial (14.6, course proof); in P iff P = NP (14.8, course proof); P vs NP **open** (2026-12-04) |
+| Weighted vote, binary | not treated | not treated | NP-complete even for SS1 (MM, cited; **ATLAS wanted** in another form); swing certificate (12.6, **ATLAS**); pseudo-polynomial (14.6, course proof); in P iff P = NP (14.8, course proof); P vs NP **open** (2026-12-04) |
 
 ## Exercises
 
@@ -69,8 +73,8 @@ So the exact frontier for positive power in binary weighted voting games is: NP-
 3. **(a)** Triangle with $w_{12} = 2$, $w_{13} = 2$, $w_{23} = -1$. Show every cut is nonnegative, so the Shapley payoff is in the core, although the game is not convex (Week 11, Exercise 6).
 4. **(b)** For equal weights $[q; 1, \dots, 1]$ with $1 \le q \le n$, find every player's power. What happens for $q > n$?
 5. **(b)** Apply MM's reduction to the PARTITION instances $(3, 1, 1, 1)$ and $(3, 3, 2)$: write the SS1 instance, check its quota is the strict-majority quota, and decide whether player $n$ has positive power.
-6. **(c)** Prove Propositions 14.5 and 14.6, including the running-time bound of 14.6.
-7. **(c)** Prove Proposition 14.2.
+6. **(c)** Prove Propositions 14.5 and 14.6, including both cost bounds of 14.6.
+7. **(c)** Prove Fact 14.2.
 8. **(c)** Prove Proposition 14.8 from Theorem 14.7 and Cook's definitions. Which direction uses NP-hardness and which uses NP membership?
 9. **(c)** A classmate argues: "Positive power can be decided in $O(nq)$ time, so it is in P, so P = NP by Matsui and Matsui." Find the error.
 
@@ -81,10 +85,17 @@ So the exact frontier for positive power in binary weighted voting games is: NP-
 3. Cuts: $\{1\}$: $4$; $\{2\}$: $2 - 1 = 1$; $\{3\}$: $1$; the other nonempty proper coalitions are complements with the same cut weights. All nonnegative, so $\varphi = (2, 1/2, 1/2)$ is in the core. Not convex: $\Delta_2(\varnothing) = 0 > -1 = \Delta_2(\{3\})$. Theorem 14.4 needs no convexity.
 4. All players are interchangeable, so by SYM and EFF each has power $1/n$. For $q > n$ no coalition wins, $v \equiv 0$, everyone is null with power $0$, and $[q; 1, \dots, 1]$ is not a simple game.
 5. $(3, 1, 1, 1)$: sum $6$; players with weights $3, 1, 1, 1$ and $w_n = 1$; $w(N) = 7$ and $q = 3 + 1 = 4 = \lfloor 7/2 \rfloor + 1$. The swing $\{3\}$ has $q - 1 \le 3 < q$, so player $n$ has positive power, matching the partition $\{3\} \mid \{1, 1, 1\}$. $(3, 3, 2)$: sum $8$, $w(N) = 9$, $q = 5 = \lfloor 9/2 \rfloor + 1$; a swing needs weight exactly $4$ among $\{3, 3, 2\}$, and the subset sums are $0, 2, 3, 5, 6, 8$: no swing, zero power, and no partition.
-6. 14.5: a swing $S \subseteq N \setminus \{i\}$ is a bit vector; checking $q - w_i \le w(S) < q$ takes $n$ additions and two comparisons of numbers of polynomial length. By Theorem 12.6 a swing exists iff $\varphi_i > 0$. 14.6: let $R_0 = \{0\}$ and, for the other players $j$ in turn, $R \leftarrow R \cup \{r + w_j : r \in R,\ r + w_j < q\}$. Each step handles at most $q$ values, so there are at most $nq$ operations on numbers below $2q$. At the end $R$ is the set of subset sums of the others' weights that are below $q$; answer yes iff some $r \in R$ has $r \ge q - w_i$.
+6. 14.5: a swing $S \subseteq N \setminus \{i\}$ is a bit vector; checking $q - w_i \le w(S) < q$ takes at most $n$ additions of input numbers, whose sum has at most $\max_j \ell(w_j) + \ell(n)$ bits, and two comparisons. By Theorem 12.6 a swing exists iff $\varphi_i > 0$. 14.6: discard each $j \ne i$ with $w_j \ge q$; no swing contains such a player. Let $R = \{0\}$ and, for each remaining $j \ne i$ in turn, $R \leftarrow R \cup \{r + w_j : r \in R,\ r + w_j < q\}$. Every $r \in R$ is below $q$ and every remaining $w_j$ is below $q$, so each candidate $r + w_j$ is below $2q$. Each step handles at most $q$ values, so there are at most $nq$ additions and comparisons, each on numbers of at most $\ell(q) + 1$ bits. By induction $R$ is the set of subset sums below $q$ of the players processed so far; at the end, answer yes iff some $r \in R$ has $r \ge q - w_i$.
 7. Let $A$ be such an algorithm and suppose that on the zero game it never queries some nonempty $S$. Let $e_S$ be the game with worth $1$ on $S$ and $0$ elsewhere; it is normalized since $S \ne \varnothing$. On $e_S$, $A$ asks the same first question as on the zero game and gets the same answer, $0$, and by induction it asks the same questions, gets the same answers and returns the same output, $\varphi_1(0) = 0$. But by the subset formula $\varphi_1(e_S)$ is the coefficient of $v(S)$ in $\varphi_1$, which is $w(n, |S|) > 0$ if $1 \in S$ and $-w(n, |S| + 1) < 0$ if $1 \notin S$. So $A$ errs on $e_S$, a contradiction.
 8. If P = NP: SS1 is in NP (MM's certificate, or Proposition 14.5), so it is in P. Conversely, if SS1 is in P, every language $L$ in NP reduces to SS1 by a polynomial-time many-one reduction (NP-hardness, Theorem 14.7); composing the reduction with the algorithm decides $L$ in polynomial time, so NP $\subseteq$ P, and P $\subseteq$ NP always (Cook §1). The first direction uses membership, the second hardness. For the unrestricted question: SS1 is a special case (sort the weights, compute the quota, ask about player $n$), so a polynomial-time algorithm for the unrestricted question would decide SS1; and the unrestricted question is in NP by Proposition 14.5.
 9. $O(nq)$ is polynomial in the *value* $q$, which can be $2^{\text{(number of bits)}}$; polynomial time is measured in the input's length. Proposition 14.6 is consistent with NP-completeness and settles nothing about P versus NP.
+
+## Checked in Lean
+
+- Theorem 14.3 and Theorem 14.4 on two vertices: [WeightedGraphGameTests.lean](../../../MathlibExtTest/GameTheory/WeightedGraphGameTests.lean) checks that a negative edge gives an empty core and Shapley payoffs $-1$ each, and that a positive edge of weight $6$ gives half-degrees $3$ in the core.
+- The certificate of Proposition 14.5 on small games: [WeightedVoting.lean](../../../MathlibExtTest/GameTheory/WeightedVoting.lean) checks a swing witnessing positive power with no order named, and the absence of any swing for a weightless player.
+- The decision problem itself is the **ATLAS wanted** statement above; it has no proof in ATLAS.
+- Facts 14.1–14.2, Propositions 14.5–14.6 (their running times), Proposition 14.8 and Exercises 1–5 and 9 have written proofs only.
 
 ## Boundary mistakes
 
