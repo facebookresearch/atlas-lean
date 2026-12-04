@@ -45,9 +45,7 @@ to `p`; the range proofs are part of the definition, so no measure is
 exposed for invalid probabilities. -/
 noncomputable def bernoulliBool (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Measure Bool :=
   StatMech.bernoulliMeasure (ENNReal.toNNReal (ENNReal.ofReal p))
-    (by
-      have hle : ENNReal.ofReal p ≤ 1 := by simpa using ENNReal.ofReal_le_ofReal hp1
-      exact (ENNReal.toNNReal_le_toNNReal ENNReal.ofReal_ne_top ENNReal.one_ne_top).mpr hle)
+    (Real.toNNReal_le_one.mpr hp1)
 
 /-- the independent branch-choice law on
 `Ω = List Bool -> Bool`, defined directly as the existing Bernoulli
@@ -59,9 +57,7 @@ at this boundary. -/
 noncomputable def law (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : Measure Ω :=
   StatMech.bernoulliProductMeasure (E := List Bool)
     (ENNReal.toNNReal (ENNReal.ofReal p))
-    (by
-      have hle : ENNReal.ofReal p ≤ 1 := by simpa using ENNReal.ofReal_le_ofReal hp1
-      exact (ENNReal.toNNReal_le_toNNReal ENNReal.ofReal_ne_top ENNReal.one_ne_top).mpr hle)
+    (Real.toNNReal_le_one.mpr hp1)
 
 /-- bridge to Mathlib's unit-interval Bernoulli measure. -/
 theorem bernoulliBool_eq_bernoulliMeasure {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -88,8 +84,7 @@ theorem bernoulliBool_isProbabilityMeasure {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p �
 theorem bernoulliBool_apply_true {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     bernoulliBool p hp0 hp1 {true} = ENNReal.ofReal p := by
   unfold bernoulliBool
-  rw [StatMech.bernoulliMeasure_apply_true]
-  exact ENNReal.coe_toNNReal ENNReal.ofReal_ne_top
+  exact StatMech.bernoulliMeasure_apply_true p.toNNReal (Real.toNNReal_le_one.mpr hp1)
 
 theorem bernoulliBool_apply_false {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     bernoulliBool p hp0 hp1 {false} = ENNReal.ofReal (1 - p) := by
@@ -122,9 +117,7 @@ grammar weight interface below it is real-valued. -/
 theorem law_eq_bernoulliProductMeasure {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     law p hp0 hp1 = StatMech.bernoulliProductMeasure (E := List Bool)
       (ENNReal.toNNReal (ENNReal.ofReal p))
-      (by
-        have hle : ENNReal.ofReal p ≤ 1 := by simpa using ENNReal.ofReal_le_ofReal hp1
-        exact (ENNReal.toNNReal_le_toNNReal ENNReal.ofReal_ne_top ENNReal.one_ne_top).mpr hle) := by
+      (Real.toNNReal_le_one.mpr hp1) := by
   rfl
 
 /-! ## finite-address cylinders and their masses -/
@@ -169,21 +162,6 @@ theorem law_mathlib_cylinder {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   rw [law_eq_infinitePi hp0 hp1]
   exact @Measure.infinitePi_cylinder (List Bool) (fun _ => Bool) _ (fun _ => bernoulliBool p hp0 hp1) hInst s S hS
 
-/-- the headline cylinder probability. -/
-theorem law_cylinder {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (s : Finset (List Bool)) (t : List Bool → Bool) :
-    law p hp0 hp1 (cylinder s t) = cylinder_mass p s t := by
-  have hcyl : cylinder s t = (s : Set (List Bool)).pi (fun a => ({t a} : Set Bool)) := by
-    ext ω
-    simp [cylinder, Set.pi, Set.mem_singleton_iff]
-  rw [hcyl, law_pi hp0 hp1 s _ (fun a _ => measurableSet_singleton _)]
-  unfold cylinder_mass
-  apply Finset.prod_congr rfl
-  intro a _
-  cases t a
-  · simp [bernoulliBool_apply_false]
-  · simp [bernoulliBool_apply_true]
-
 /-- `cylinder_mass` is the product of the coordinate singleton
 masses, the bridge between the two formulas above. -/
 theorem cylinder_mass_eq_prod {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (s : Finset (List Bool)) (t : List Bool → Bool) :
@@ -194,6 +172,16 @@ theorem cylinder_mass_eq_prod {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (s : Fin
   cases t a
   · simp [bernoulliBool_apply_false]
   · simp [bernoulliBool_apply_true]
+
+/-- the headline cylinder probability. -/
+theorem law_cylinder {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (s : Finset (List Bool)) (t : List Bool → Bool) :
+    law p hp0 hp1 (cylinder s t) = cylinder_mass p s t := by
+  have hcyl : cylinder s t = (s : Set (List Bool)).pi (fun a => ({t a} : Set Bool)) := by
+    ext ω
+    simp [cylinder, Set.pi, Set.mem_singleton_iff]
+  rw [hcyl, law_pi hp0 hp1 s _ (fun a _ => measurableSet_singleton _),
+    cylinder_mass_eq_prod hp0 hp1]
 
 theorem cylinder_empty (t : List Bool → Bool) :
     cylinder ∅ t = Set.univ := by
@@ -235,18 +223,6 @@ theorem measurableSet_cylinder (s : Finset (List Bool)) (t : List Bool → Bool)
   exact MeasurableSet.biInter (Finset.countable_toSet s) (fun a _ =>
     measurableSet_eq_fun (measurable_pi_apply a) measurable_const)
 
-theorem measurableSet_branchAt (a : List Bool) : MeasurableSet (branchAt a) := by
-  rw [show branchAt a = cylinder {a} (fun _ => true) from by
-    ext ω
-    simp [branchAt, cylinder]]
-  exact measurableSet_cylinder {a} (fun _ => true)
-
-theorem measurableSet_leafAt (a : List Bool) : MeasurableSet (leafAt a) := by
-  rw [show leafAt a = cylinder {a} (fun _ => false) from by
-    ext ω
-    simp [leafAt, cylinder]]
-  exact measurableSet_cylinder {a} (fun _ => false)
-
 theorem branchAt_eq_cylinder (a : List Bool) :
     branchAt a = cylinder {a} (fun _ => true) := by
   ext ω
@@ -256,6 +232,14 @@ theorem leafAt_eq_cylinder (a : List Bool) :
     leafAt a = cylinder {a} (fun _ => false) := by
   ext ω
   simp [leafAt, cylinder]
+
+theorem measurableSet_branchAt (a : List Bool) : MeasurableSet (branchAt a) := by
+  rw [branchAt_eq_cylinder]
+  exact measurableSet_cylinder {a} (fun _ => true)
+
+theorem measurableSet_leafAt (a : List Bool) : MeasurableSet (leafAt a) := by
+  rw [leafAt_eq_cylinder]
+  exact measurableSet_cylinder {a} (fun _ => false)
 
 /-- (nonvacuity, root choice): the root branches with mass `p`. -/
 theorem law_root_branch {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
