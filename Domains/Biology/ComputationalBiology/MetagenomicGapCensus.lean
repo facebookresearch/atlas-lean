@@ -12,6 +12,7 @@ public import MathlibExt.Probability.RandomCircleArcs
 public import Mathlib.Probability.Distributions.Bernoulli
 
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.MeasureTheory.Measure.InclusionExclusion
 
 /-!
 # Gap census for a target genome in metagenomic sequencing
@@ -405,13 +406,17 @@ public section
 /-- **Complete coverage of the target.** For `0 < a < 1`, the probability that the target receives
 at least one read and is completely covered by its reads is
 
-$$1 - (1 - p)^N - \sum_{g = 1}^{N} P(G = g),$$
+$$1 - (1 - p)^N - \sum_{g = 1}^{N} P(G = g).$$
 
-the event that no read comes from the target, of probability $(1 - p)^N$, having $G = 0$.
+This is derived from Corollary 1 of the source, which takes complete coverage to be the event
+$G = 0$, of probability $1 - \sum_{g = 1}^{N} P(G = g)$, and corrects it by subtracting
+$(1 - p)^N$: the event $G = 0$ also holds the samples with no target read, of probability
+$(1 - p)^N$, which have no gap although no part of the target is covered.
 
 Source: M. C. Wendl, K. Kota, G. M. Weinstock and M. Mitreva, *Coverage theories for metagenomic DNA
 sequencing based on a generalization of Stevens' theorem*, Journal of Mathematical Biology 67
-(2013) 1141–1161, Section 2.2, Corollary 1 (complete coverage as `B = 0`). -/
+(2013) 1141–1161, Section 2.2, Corollary 1 (complete coverage as `B = 0`), corrected by the
+probability of the samples with no target read. -/
 theorem measureReal_targetCovered_eq (p : unitInterval) {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     (readLaw N p).real
         {ω | (∃ i, ω.1 i = true) ∧ CoversCircle a (targetReads ω.1) ω.2} =
