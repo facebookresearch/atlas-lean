@@ -53,7 +53,7 @@ In equilibrium, averaging these rates against the stationary distribution gives 
 - A repaired machine is up again immediately, and its failure clock restarts.
 - All failure clocks and repair times are mutually independent.
 
-$X(t)\in S=\{0,1,\dots,N\}$ is the number of machines down, counting the one in repair. So $N-X(t)$ machines are up. The repairer never idles while a machine is down, and the service discipline does not anticipate future repair durations. With these conventions the order of repair does not change the count process.
+$X(t)\in S=\{0,1,\dots,N\}$ is the number of machines down, counting the one in repair. So $N-X(t)$ machines are up. The repairer works whenever at least one machine is down; take the queue to be first come, first served.
 
 **Rate matrix.**
 
@@ -87,6 +87,7 @@ The upward rate holds because the minimum of $N-n$ independent exponential clock
 
 ## Depends on
 
+- [Poisson process](../../point-processes/poisson-processes/is-poisson-process.md): the external clock counts every attempted arrival, including an attempt rejected at capacity.
 - [Rate matrix](../../markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 
 ## Proof depends on
@@ -95,4 +96,5 @@ None.
 
 ## Sources
 
-- D. Gross, J. F. Shortle, J. M. Thompson and C. M. Harris, [*Fundamentals of Queueing Theory*, fourth edition](https://doi.org/10.1002/9781118625651), Wiley, 2008, chapter 2 (finite-capacity and finite-source birth–death queues).
+- R. C. Larson and A. R. Odoni, [*Urban Operations Research*, §4.6.3, “One Operator, Finite Number of Lines”](https://web.mit.edu/urban_or_book/www/book/chapter4/4.6.3.html), figure 4.8: the state is the number in the system, including the customer being served; attempts at capacity are lost without a retry.
+- I. Glaropoulos, [*M/M/m systems with limited number of customers*, exercise 6.6 and figure 1, pp. 1–2](https://www.kth.se/social/upload/50a97814f2765402310e8640/chapter8.pdf#page=1), KTH, 2012. The state counts **working** machines. With $N$ machines and $n$ down, its index is $i=N-n$: failure rate $i\lambda$ and one repair at rate $\mu$ while $n>0$.

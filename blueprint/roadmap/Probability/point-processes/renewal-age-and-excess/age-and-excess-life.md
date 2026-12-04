@@ -42,6 +42,8 @@ $$
 
 The definition of $N(t)$ gives $S_{N(t)} \le t < S_{N(t)+1}$. Therefore $A(t) \in [0, t]$, $Y(t) \in (0, \infty)$, and $L(t) > 0$.
 
+## Remarks
+
 **Path behaviour.** On each interval $[S_{n-1}, S_n)$ with $n \ge 1$, we have $N(t) = n-1$. On that interval $A(t) = t - S_{n-1}$ increases with slope $1$ from $0$, $Y(t) = S_n - t$ decreases with slope $-1$ from $X_n$, and $L(t) = X_n$ is constant.
 
 At a renewal epoch $t = S_n$ with $n \ge 1$:

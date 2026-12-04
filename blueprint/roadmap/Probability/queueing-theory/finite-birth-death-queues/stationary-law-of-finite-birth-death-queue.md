@@ -57,7 +57,7 @@ There is no state-independent offered arrival rate in the finite-source model: t
 
 ## Proof
 
-*Invariant laws.* By the stationary law of a finite birth–death chain (Kelly, Ch. 1, reversibility of birth–death processes; Gross et al., Ch. 2, birth–death steady state), the unique invariant law has the following form:
+*Invariant laws.* By the [stationary law of a finite birth–death chain](../../markov-chains/birth-death-processes/stationary-law-of-a-finite-birth-death-chain.md), the unique invariant law has the following form:
 
 $$
 \pi_n=\pi_0\prod_{j=1}^{n}\frac{\lambda_{j-1}}{\mu_j}
@@ -92,5 +92,6 @@ $$
 
 ## Sources
 
-- D. Gross, J. F. Shortle, J. M. Thompson and C. M. Harris, [*Fundamentals of Queueing Theory*, fourth edition](https://doi.org/10.1002/9781118625651), Wiley, 2008, chapter 2 (finite-capacity and finite-source birth–death queues).
-- R. W. Wolff, [Poisson Arrivals See Time Averages](https://doi.org/10.1287/opre.30.2.223), *Operations Research* 30 (1982), 223–231.
+- A. R. Odoni, [*Queueing Systems: Lecture 2*, PDF p. 3, upper panel](https://ocw.mit.edu/courses/1-203j-logistical-and-transportation-planning-methods-fall-2006/lec6.pdf#page=3), MIT, 2006. The state diagram and two displays give the truncated geometric probabilities and admitted rate $\lambda(1-\pi_K)$. Larson and Odoni, [§4.6.3, equation (4.54) and the two points below it](https://web.mit.edu/urban_or_book/www/book/chapter4/4.6.3.html), also give the uniform case $\rho=1$ and identify $\pi_K$ as the fraction of attempts lost.
+- I. Glaropoulos, [exercise 6.6, figure 1 and equations (2), (5)–(6), p. 2](https://www.kth.se/social/upload/50a97814f2765402310e8640/chapter8.pdf#page=2). Equation (2) gives weights $(\mu/\lambda)^i/i!$ indexed by working machines. Set $i=N-n$ and normalize over **all** $N+1$ states to obtain the masses here. Equation (5) gives the busy probability and (6) averages the failure rate. Multiplying the busy probability by the repair rate gives the departure throughput; the equality to the failure throughput is the adjacent-balance sum in the proof.
+- R. W. Wolff, [Poisson Arrivals See Time Averages](https://doi.org/10.1287/opre.30.2.223), *Operations Research* 30 (1982), 223–231, for the pre-arrival observation in the finite-capacity model only.

@@ -32,7 +32,7 @@ $$
 
 with the convention $\min \emptyset = +\infty$. Then $T_a$ takes values in $\{1,2,\dots\} \cup \{+\infty\}$. Since $S_0 = 0 < a$, the value $T_a = 0$ never occurs. This page does not claim that $T_a < \infty$ almost surely; that recurrence statement is a separate result.
 
-## Basic properties
+## Remarks
 
 These facts follow directly from the definitions, for each integer $n \ge 0$ and each integer $a \ge 1$.
 
@@ -66,9 +66,7 @@ $$
 
 The denominator $2^n$ is never zero. For $n = 0$ there is one path, and $\mathbb{P}(M_0 = 0) = 1$.
 
-## Remarks
-
-The path count in property 3 is the reason the reflection (ballot) argument works. Reflecting a path after $T_a$ is a bijection between path sets, so it preserves probabilities exactly. The distribution of $M_n$ that comes out of this argument belongs on a separate theorem page. The walk is fair; with unequal step probabilities, paths that have different endpoints no longer have equal weight, and the counting identity fails.
+The uniform law on paths explains the reflection argument. Reflecting a path after $T_a$ is a bijection between path sets, so it preserves probabilities exactly. The distribution of $M_n$ that comes out of this argument belongs on a separate theorem page. The walk is fair; with unequal step probabilities, paths that have different endpoints no longer have equal weight, and the counting identity fails.
 
 ## Depends on
 

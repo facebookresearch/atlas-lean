@@ -12,7 +12,7 @@ $$
 
 whose centred process $X-\mu$ obeys the equation in [Ornstein–Uhlenbeck process from a deterministic start](../../ornstein-uhlenbeck-process/ornstein-uhlenbeck-process-from-a-deterministic-start.md).
 
-Fix a step size $h > 0$ and the grid $t_k = kh$ for $k \in \{0, 1, 2, \dots\}$. On a finite horizon $T > 0$, take $h = T/N$ for an integer $N \ge 1$ and restrict $k$ to $\{0, 1, \dots, N\}$.
+Fix a step size $h > 0$ and the grid $t_k = kh$ for $k \in \{0, 1, 2, \dots\}$. On a finite horizon $T > 0$, take $h = T/N$ for an integer $N \ge 1$ and compute grid values up to $k=N$.
 
 ## Definition
 
@@ -42,18 +42,12 @@ $$
 D_{k+1} = a\, D_k + \sigma \sqrt{h}\, Z_k, \qquad D_0 = y - \mu,
 $$
 
-so $(Y_k)$ is a Gaussian AR(1) chain around $\mu$ with coefficient $a = 1 - \theta h$ and innovation variance $\sigma^2 h$. Unrolling the recursion gives, for every $k \ge 1$,
-
-$$
-Y_k = \mu + a^k (y - \mu) + \sigma \sqrt{h} \sum_{j=0}^{k-1} a^{\,k-1-j} Z_j .
-$$
-
-The unrolled sum is a finite linear combination of independent Gaussians, so each $Y_k$ is Gaussian. In particular $\mathbb{E}[Y_k] = \mu + (1 - \theta h)^k (y - \mu)$. The sign and size of $a$ depend on $h$: $a \in (0,1)$ for $0 < \theta h < 1$, $a = 0$ at $\theta h = 1$, $a \in (-1, 0)$ for $1 < \theta h < 2$, $a = -1$ at $\theta h = 2$, and $|a| > 1$ for $\theta h > 2$. No step-size restriction is part of the definition.
+so $(Y_k)$ is a Gaussian AR(1) chain around $\mu$ with coefficient $a = 1 - \theta h$ and innovation variance $\sigma^2 h$. For a horizon $T=Nh$, make $N$ updates, using increments indexed $0\le k<N$. The resulting grid values are indexed $0\le k\le N$.
 
 ## Remarks
 
 - The chain is a time-homogeneous Markov chain on $\mathbb{R}$ with Gaussian transition kernel $N\big(\mu + a(x - \mu), \sigma^2 h\big)$ from state $x$.
-- The exact OU transition over one step has coefficient $e^{-\theta h}$ and variance $\sigma^2 (1 - e^{-2\theta h})/(2\theta)$. The scheme replaces these with $1 - \theta h$ and $\sigma^2 h$, which agree to first order in $h$. This page only defines the scheme and does not quantify the discrepancy.
+- The [finite-step moments](euler-ou-transient-mean-and-variance.md) compare this recursion to the continuous process.
 
 ## Depends on
 
@@ -65,4 +59,4 @@ None.
 
 ## Sources
 
-- D. J. Higham, [An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations](https://doi.org/10.1137/S0036144500378302), *SIAM Review* 43 (2001), section 4 (Euler–Maruyama).
+- D. J. Higham, [“An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations”](https://doi.org/10.1137/S0036144500378302), *SIAM Review* 43 (2001), §4, equation (4.3). Take the linear drift and constant noise coefficient of the scalar Ornstein–Uhlenbeck equation.
