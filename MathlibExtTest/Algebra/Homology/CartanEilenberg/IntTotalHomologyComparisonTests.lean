@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalHomologyComparison
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalCoefficientComparison
+public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalCoefficientComposition
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalLocalizedComparison
 public import MathlibExt.Algebra.Homology.CartanEilenberg.IntTotalComparisonLeftDerived
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
@@ -478,9 +479,106 @@ example [HasDerivedCategory C] [EnoughProjectives C] :
     (model 1 (-3)) (model three (-3)) coefficientProjection (-4) (-3)
     original_zero_below_minus_four (original_zero_below (-3))
 
+/-- The first coefficient projection kills the second inner coordinate in
+the first outer block after composition with the actual doubling functor. -/
+example :
+    (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+        (Functor.whiskerRight coefficientProjection doublingFunctor).app V = 0 := by
+  change (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+    biprod.map (biprod.fst V V ≫ biprod.inl V V)
+      (biprod.fst V V ≫ biprod.inl V V) = 0
+  simp [Category.assoc]
+
+/-- The target coefficient projection retains that same actual coordinate.
+The two whiskered transformations therefore test different composite maps. -/
+example :
+    (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+        (Functor.whiskerLeft doublingFunctor coefficientProjection).app V =
+      biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V) := by
+  change (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+    (biprod.fst (V ⊞ V) (V ⊞ V) ≫ biprod.inl (V ⊞ V) (V ⊞ V)) = _
+  simp [Category.assoc]
+
+/-- The retained coordinate is nonzero over the actual rational module, so
+the two composite projection tests distinguish nonzero maps. -/
+example :
+    (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V) :
+      V ⟶ (V ⊞ V) ⊞ (V ⊞ V)) ≠ 0 := by
+  intro h
+  have hV : (𝟙 V) = 0 := by
+    calc
+      (𝟙 V) = (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+          biprod.fst (V ⊞ V) (V ⊞ V) ≫ biprod.snd V V := by simp [Category.assoc]
+      _ = 0 := by rw [h]; simp
+  have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hV
+  norm_num at hv
+
+/-- The genuine noninvertible source projection commutes with the native
+derived composition map for the two actual doubling functors. -/
+example [HasDerivedCategory C] [EnoughProjectives C] :
+    Functor.whiskerRight coefficientProjection.leftDerivedFunctorMinus
+        doublingFunctor.leftDerivedFunctorMinus ≫
+        doublingFunctor.leftDerivedFunctorMinusComp doublingFunctor =
+      doublingFunctor.leftDerivedFunctorMinusComp doublingFunctor ≫
+        (Functor.whiskerRight coefficientProjection doublingFunctor).leftDerivedFunctorMinus :=
+  Functor.leftDerivedFunctorMinusComp_naturality_source
+    (G := doublingFunctor) coefficientProjection
+
+/-- The genuine noninvertible target projection gives the other native
+composition square, through naturality along the first derived counit. -/
+example [HasDerivedCategory C] [EnoughProjectives C] :
+    Functor.whiskerLeft doublingFunctor.leftDerivedFunctorMinus
+        coefficientProjection.leftDerivedFunctorMinus ≫
+        doublingFunctor.leftDerivedFunctorMinusComp doublingFunctor =
+      doublingFunctor.leftDerivedFunctorMinusComp doublingFunctor ≫
+        (Functor.whiskerLeft doublingFunctor coefficientProjection).leftDerivedFunctorMinus :=
+  Functor.leftDerivedFunctorMinusComp_naturality_target
+    (F := doublingFunctor) coefficientProjection
+
+/-- The actual scalar-three CE total computes the composite coefficient
+functor through the canonical derived composition map and native target counit. -/
+example [HasDerivedCategory C] [EnoughProjectives C] :
+    (doublingFunctor.leftDerivedFunctorMinusComp doublingFunctor).app
+        ((DerivedCategory.Minus.Q C).obj
+          (originalCochainMinus (original (-3)) (-3) (original_zero_below (-3)))) ≫
+        ((model three (-3)).leftDerivedTotalModelIso
+          (doublingFunctor ⋙ doublingFunctor) (-3) (original_zero_below (-3))).hom =
+      doublingFunctor.leftDerivedFunctorMinus.map
+        ((model three (-3)).leftDerivedTotalModelIso
+          doublingFunctor (-3) (original_zero_below (-3))).hom ≫
+        doublingFunctor.leftDerivedFunctorMinusCounit.app
+          (doublingFunctor.mapCochainComplexMinus.obj
+            ((model three (-3)).totalCochainMinus (-3) (original_zero_below (-3)))) :=
+  leftDerivedTotalModelIso_comp_counit doublingFunctor doublingFunctor
+    (model three (-3)) (-3) (original_zero_below (-3))
+
+/-- Two normalized CE models with independent bounds give actual composition
+coherence of their canonical mapped-total comparison through the native
+target counits. -/
+example [HasDerivedCategory C] [EnoughProjectives C] :
+    doublingFunctor.leftDerivedFunctorMinus.map
+        (mappedTotalModelComparisonIso doublingFunctor (model 1 (-3)) (model three (-3))
+          (-4) original_zero_below_minus_four).hom ≫
+        doublingFunctor.leftDerivedFunctorMinusCounit.app
+          (doublingFunctor.mapCochainComplexMinus.obj
+            ((model three (-3)).totalCochainMinus (-3) (original_zero_below (-3)))) =
+      doublingFunctor.leftDerivedFunctorMinusCounit.app
+          (doublingFunctor.mapCochainComplexMinus.obj
+            ((model 1 (-3)).totalCochainMinus (-4) original_zero_below_minus_four)) ≫
+        (mappedTotalModelComparisonIso (doublingFunctor ⋙ doublingFunctor)
+          (model 1 (-3)) (model three (-3)) (-4) original_zero_below_minus_four).hom :=
+  mappedTotalModelComparisonIso_comp_counit doublingFunctor doublingFunctor
+    (model 1 (-3)) (model three (-3)) (-4) (-3)
+    original_zero_below_minus_four (original_zero_below (-3))
+
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.totalHomologyComparisonIso_naturality
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.localizedTotalComparisonIso_naturality
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.localizedTotalComparisonIso_leftDerivedFunctorMinus
 #print axioms CategoryTheory.CartanEilenbergResolutionInt.mappedTotalModelComparisonIso_coefficient_naturality
+
+#print axioms CategoryTheory.Functor.leftDerivedFunctorMinusComp_fac_app
+#print axioms CategoryTheory.Functor.leftDerivedFunctorMinusComp_naturality_source
+#print axioms CategoryTheory.Functor.leftDerivedFunctorMinusComp_naturality_target
+#print axioms CategoryTheory.CartanEilenbergResolutionInt.mappedTotalModelComparisonIso_comp_counit
 
 end MathlibExtTest.CartanEilenbergIntTotalHomologyComparison
