@@ -21747,6 +21747,7 @@
   "WantedExt/Biology/PopulationGenetics/Coalescent/LambdaContemporaneousPosteriorWanted": {"to": "Biology/coalescent-theory/multiple-merger-coalescents", "title": "Site frequency spectrum under Λ-coalescents"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/NestedKingmanCoagulationTransportWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/ResamplingGenealogyKingmanWanted": {"to": "Biology/coalescent-theory/multiple-merger-coalescents", "title": "Kingman limit of Cannings models"},
+  "WantedExt/Biology/SingleCutJoinPairwiseRearrangementWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Counting single cut-and-join sorting scenarios"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/StatisticalGenetics/BernsteinABOWanted": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
