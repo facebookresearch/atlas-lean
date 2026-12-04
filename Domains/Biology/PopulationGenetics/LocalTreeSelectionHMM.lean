@@ -37,10 +37,12 @@ $$P(C \mid X, N) = \prod_{i < i^*} P(C^{\mathrm{der}}_{i+1} \mid C^{\mathrm{der}
 
 where $i^* = \max\{i < K : X_i > 0\}$ (`mutationEpoch`; $0$ when no $X_i$ is positive).
 
-Over $K = n + 1$ epochs, let the trajectory be a Markov chain on a finite set $\sigma$ of
-frequency states (`TrajectoryChain`: the law `init` of $X_0$ and the transition weights
-`trans i` from epoch $i$ to epoch $i + 1$, which in the source depend on $s$). The likelihood of
-$s$ is $P(C \mid s) = \sum_x P(C \mid X = x)\, P(X = x \mid s)$ (`likelihood`). Along a
+Over $K = n + 1$ epochs, the trajectory takes values in a finite set $\sigma$ of frequency states,
+with initial weights `init` for $X_0$ and transition weights `trans i` from epoch $i$ to epoch
+$i + 1$ (`TrajectoryChain`), which in the source depend on $s$. A state path $x$ has the weight
+$P(X = x \mid s)$ (`trajectoryProb`), a probability when `init` and each `trans i y` are
+probability vectors, and the likelihood of $s$ is the weighted sum
+$P(C \mid s) = \sum_x P(C \mid X = x)\, P(X = x \mid s)$ (`likelihood`). Along a
 trajectory on which the allele, once absent going back in time, stays absent, the factor of
 epoch $i < n$ depends only on $X_i$ and on whether $X_{i+1} > 0$ (`treeLikelihood_freqPath_eq`).
 When the chain gives weight $0$ to every other move (`AbsenceAbsorbing`: the allele arises once),
@@ -55,8 +57,9 @@ $P(X_i = y \mid C, s) = b_i(y) f_i(y) / \sum_{y'} b_i(y') f_i(y')$.
   factors.
 * `LineageData.classFactor`, `mutationEpoch`, `treeLikelihood`: the factor of a class on an
   epoch, $i^*$ and $P(C \mid X, N)$.
-* `TrajectoryChain`, `trajectoryProb`, `likelihood`, `posterior`: the trajectory chain,
-  $P(X = x \mid s)$, $P(C \mid s)$ and $P(X_i = y \mid C, s)$.
+* `TrajectoryChain`, `trajectoryProb`, `likelihood`, `posterior`: the initial and transition
+  weights, the path weight $P(X = x \mid s)$, the weighted sum $P(C \mid s)$ and the ratio
+  $P(X_i = y \mid C, s)$.
 * `stepWeight`, `backwardMsg`, `forwardMsg`: the step weights and the messages $b_i$ (computed
   from the present back to epoch $i$) and $f_i$ (from the oldest epoch forward to epoch $i$).
 
@@ -259,28 +262,31 @@ noncomputable def treeLikelihood (D : LineageData) (K : ℕ) (X : ℕ → ℝ) :
 
 /-! ## The hidden Markov model over the trajectory -/
 
-/-- **Markov chain of the frequency trajectory.** On a set $\sigma$ of frequency states, the law
-`init` of the state in epoch $0$ (the present) and the transition weights `trans i y z` from
-state $y$ in epoch $i$ to state $z$ in the older epoch $i + 1$. The source writes the law of
-the trajectory from $X_K = 0$ forward in time, with the transition probabilities
-$P(X_i \mid X_{i+1}, s)$ of a discretized Wright–Fisher model; written from the present, the
-same law has `init` the law of $X_0$ and `trans i y z` the probability of $X_{i+1} = z$ given
-$X_i = y$.
+/-- **Weights of the frequency trajectory.** On a set $\sigma$ of frequency states, the initial
+weight `init y` of each state $y$ in epoch $0$ (the present) and the transition weight
+`trans i y z` from state $y$ in epoch $i$ to state $z$ in the older epoch $i + 1$, arbitrary real
+numbers. When `init` and each `trans i y` are probability vectors, they define a Markov chain:
+`init` is the law of $X_0$ and `trans i y z` is the probability of $X_{i+1} = z$ given
+$X_i = y$. The source writes the law of the trajectory from $X_K = 0$ forward in time, with the
+transition probabilities $P(X_i \mid X_{i+1}, s)$ of a discretized Wright–Fisher model; written
+from the present, the same law has probability vectors `init` and `trans i y`.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, Materials and
 methods, "Marginalizing the hidden allele frequency states" ($P(X \mid s)$), and S1 Text,
 Sections 1.2 and 1.3. -/
 structure TrajectoryChain (σ : Type*) where
-  /-- The law of the state in epoch $0$. -/
+  /-- The initial weight of a state in epoch $0$. -/
   init : σ → ℝ
   /-- The transition weight from a state in epoch $i$ to a state in epoch $i + 1$. -/
   trans : ℕ → σ → σ → ℝ
 
 variable {σ : Type*}
 
-/-- **Probability of a trajectory.** For a trajectory chain $c$ and states
-$x = (x_0, \dots, x_n)$ in the $n + 1$ epochs, $P(X = x \mid s) = \mathrm{init}(x_0)
-\prod_{i < n} \mathrm{trans}_i(x_i, x_{i+1})$ (`pathWeight` of the chain).
+/-- **Weight of a trajectory.** For a trajectory chain $c$ and states $x = (x_0, \dots, x_n)$ in
+the $n + 1$ epochs, the weight
+$P(X = x \mid s) = \mathrm{init}(x_0) \prod_{i < n} \mathrm{trans}_i(x_i, x_{i+1})$
+(`pathWeight` of the chain), a probability when `init` and each `trans i y` are probability
+vectors.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, Materials and
 methods, Eq. (9) ($P(X = x \mid s)$). -/
@@ -300,12 +306,14 @@ noncomputable def freqPath (freq : σ → ℝ) {n : ℕ} (x : Fin (n + 1) → σ
 variable [Fintype σ]
 
 /-- **Likelihood of the selection coefficient given the local tree.** For lineage data $D$,
-state frequencies `freq`, a trajectory chain $c$ and $n + 1$ epochs,
+state frequencies `freq`, a trajectory chain $c$ and $n + 1$ epochs, the weighted sum
 
-$$P(C \mid s) = \sum_{x} P(C \mid X = x)\, P(X = x \mid s),$$
+$$P(C \mid s) = \sum_{x} P(C \mid X = x)\, P(X = x \mid s)$$
 
-the sum over all $|\sigma|^{n+1}$ state paths $x = (x_0, \dots, x_n)$, with
-$P(C \mid X = x)$ = `treeLikelihood D (n + 1) (freqPath freq x)`.
+over all $|\sigma|^{n+1}$ state paths $x = (x_0, \dots, x_n)$, with
+$P(C \mid X = x)$ = `treeLikelihood D (n + 1) (freqPath freq x)` and the trajectory weight
+$P(X = x \mid s)$ = `trajectoryProb c n x`, a probability when `init` and each `trans i y` are
+probability vectors.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, Materials and
 methods, Eq. (9). -/
@@ -318,7 +326,10 @@ frequencies `freq`, a trajectory chain $c$, $n + 1$ epochs, an epoch $i$ and a s
 weight of the state paths with $x_i = y$ divided by the likelihood:
 
 $$P(X_i = y \mid C, s) = \frac{\sum_{x : x_i = y} P(C \mid X = x)\, P(X = x \mid s)}
-  {P(C \mid s)}.$$
+  {P(C \mid s)},$$
+
+with the trajectory weights $P(X = x \mid s)$ (probabilities when `init` and each `trans i y`
+are probability vectors). The value is $0$ when the likelihood is $0$.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, Materials and
 methods, Eq. (10) (left side). -/
@@ -353,10 +364,10 @@ noncomputable def stepWeight (D : LineageData) (freq : σ → ℝ) (c : Trajecto
     else D.classFactor .mix i (freq y)
 
 /-- **Backward message.** For lineage data $D$, state frequencies `freq`, a trajectory chain $c$
-and an epoch $i$, $b_i$ = `forwardVec` of the initial law and the step weights at step $i$: the
-recursion runs backward in time, from the present (epoch $0$) to epoch $i$. The source's $b_i$
-runs the same recursion from $1$ instead of `init`, with $P(X_j = z \mid X_{j+1} = y, s)$ in place
-of `trans j z y`.
+and an epoch $i$, $b_i$ = `forwardVec` of the initial weights and the step weights at step $i$:
+the recursion runs backward in time, from the present (epoch $0$) to epoch $i$. The source's
+$b_i$ runs the same recursion from $1$ instead of `init`, with $P(X_j = z \mid X_{j+1} = y, s)$
+in place of `trans j z y`.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, S1 Text,
 Section 1.3, Eqs. (1)–(2) (the backward recursion for $b_i$). -/
@@ -379,7 +390,8 @@ noncomputable def forwardMsg (D : LineageData) (freq : σ → ℝ) (c : Trajecto
 
 /-! ### The recursions -/
 
-/-- **Start of the backward recursion.** $b_0$ is the law of the state in epoch $0$.
+/-- **Start of the backward recursion.** $b_0$ is `init`, the initial weights of the states in
+epoch $0$.
 
 Source: A. J. Stern, P. R. Wilton and R. Nielsen, PLoS Genet. 15 (2019) e1008384, S1 Text,
 Section 1.3, Eq. (1) (whose recursion starts from $1$ instead; see `backwardMsg`). -/
