@@ -35,31 +35,36 @@ where `J, L ∈ ℝ^{n_x × n_y}` and `K ∈ ℝ^{k × n_y}` are gains, `M = A -
 `ė = M e + N G (f(H x) - f(v))` (`hasDerivWithinAt_error`), and `H x - v = (H - K C) e`
 (`mulVec_sub_innovation`).
 
-Suppose `‖f(H x(t)) - f(v(t))‖_V ≤ ‖(H - K C) e(t)‖_W` for all `t ≥ 0`, where
-`‖a‖_V² = aᵀ V a` and `V`, `W` are weights with `V` positive definite. If `P` is positive definite
-and the algebraic Riccati inequality
+Suppose `‖f(H x(t)) - f(v(t))‖_V² ≤ ‖(H - K C) e(t)‖_W²` for all `t ≥ 0`, where
+`‖a‖_V² = aᵀ V a` and `‖b‖_W² = bᵀ W b`, the weight `V` is positive definite and `W` is any square
+matrix. If `P` is positive definite and the algebraic Riccati inequality
 
   `Mᵀ P + P M + P N G V⁻¹ Gᵀ Nᵀ P + (H - K C)ᵀ W (H - K C) ≺ 0`
 
 holds (`riccatiMatrix`), then `e(t) → 0` (`tendsto_error_of_riccatiMatrix`, the source's
 Theorem 3; with `V = 1` and `W = ℓ² 1` it is Theorem 1, `tendsto_error_of_lipschitz`). The proof
 is a quadratic Lyapunov argument for a linear system driven by a quadratically constrained input
-(`tendsto_zero_of_quadratic_constraint`). With `R = P L` and `S = P J`, the Riccati inequality is
-equivalent to two linear matrix inequalities in `P`, `Q`, `K`, `R`, `S`
-(`neg_riccatiMatrix_inv_mul_posDef_iff`, Corollary 3.1, and
-`neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff`, Corollary 1.1). The hypothesis on `f` holds at
-time `t` when `f` is Lipschitz from `H(X)` (`‖f(H a) - f(H b)‖ ≤ ℓ ‖H (a - b)‖` for `a, b ∈ X`),
-`x(t) ∈ X` and `v(t) ∈ H(X)` (`lipschitz_bound_of_mem`, `weighted_bound_of_mem`): these lemmas need
-`v(t) ∈ H(X)` as well as `x(t) ∈ X`. `riccati_inequality_observer` collects these statements.
+(`tendsto_zero_of_quadratic_constraint`). For positive definite `P`, `V` and `W`, with `J = P⁻¹ S`
+and `L = P⁻¹ R`, the Riccati inequality holds iff some positive definite `Q` satisfies two linear
+matrix inequalities in `P`, `Q`, `K`, `R`, `S` (`neg_riccatiMatrix_inv_mul_posDef_iff`,
+Corollary 3.1); with `V = 1`, `W = ℓ² 1` and `ℓ > 0` this is Corollary 1.1
+(`neg_riccatiMatrix_one_smul_one_inv_mul_posDef_iff`). The source's bound (13),
+`‖f(H x(t)) - f(v(t))‖² ≤ ℓ² ‖(H - K C) e(t)‖²`, holds at time `t` when
+`‖f(H a) - f(H b)‖² ≤ ℓ² ‖H (a - b)‖²` for all `a, b ∈ X`, `x(t) ∈ X` and `v(t) ∈ H(X)`
+(`lipschitz_bound_of_mem`); its weighted form above holds at time `t` when
+`‖f(H a) - f(H b)‖_V² ≤ ‖H (a - b)‖_W²` for all `a, b ∈ X`, `x(t) ∈ X` and `v(t) ∈ H(X)`
+(`weighted_bound_of_mem`). Both lemmas need `v(t) ∈ H(X)` as well as `x(t) ∈ X`.
+`riccati_inequality_observer` collects these statements.
 
 ## Conventions
 
 Vectors are functions `ι → ℝ` on finite index types, so `‖·‖` on them is the sup norm. The
 Euclidean and weighted norms of the source therefore appear squared, as dot products:
-`‖a‖² = a ⬝ᵥ a` and `‖a‖_V² = a ⬝ᵥ V *ᵥ a`, and a bound `‖a‖ ≤ ℓ ‖b‖` with `ℓ ≥ 0` is written
-`a ⬝ᵥ a ≤ ℓ² (b ⬝ᵥ b)`. A matrix `X` is negative definite (`X ≺ 0`) when `-X` is positive definite
-(`(-X).PosDef`) and negative semidefinite when `-X` is positive semidefinite. Solutions are forward
-solutions on `[0, ∞)`, `IsIntegralCurveOn _ _ (Set.Ici 0)`; the theorems do not construct them.
+`‖a‖² = a ⬝ᵥ a`, `‖a‖_V² = a ⬝ᵥ V *ᵥ a` and `‖b‖_W² = b ⬝ᵥ W *ᵥ b`, and a bound `‖a‖ ≤ ℓ ‖b‖`
+with `ℓ ≥ 0` is written `a ⬝ᵥ a ≤ ℓ² (b ⬝ᵥ b)`. A matrix `Y` is negative definite (`Y ≺ 0`) when
+`-Y` is positive definite (`(-Y).PosDef`) and negative semidefinite when `-Y` is positive
+semidefinite. Solutions are forward solutions on `[0, ∞)`, `IsIntegralCurveOn _ _ (Set.Ici 0)`;
+the theorems do not construct them.
 
 ## References
 
@@ -297,7 +302,8 @@ private theorem dotProduct_deriv_le {n p q : Type*} [Fintype n] [Fintype p] [Fin
 Let `e` solve `ė = M e + B w(t)` on `[0, ∞)` (right derivative at `0`), where the input satisfies
 `w(t)ᵀ V w(t) ≤ (Γ e(t))ᵀ W (Γ e(t))` for all `t ≥ 0`. If `P` and `V` are positive definite and
 `Mᵀ P + P M + P B V⁻¹ Bᵀ P + Γᵀ W Γ` is negative definite, then `e(t) → 0` as `t → ∞`. This is the
-argument of Niazi and Johansson (CDC 2022, proofs of Theorems 1 and 3) with `V(e) = eᵀ P e`. -/
+argument of Niazi and Johansson (CDC 2022, proofs of Theorems 1 and 3) with the Lyapunov function
+`eᵀ P e`. -/
 theorem tendsto_zero_of_quadratic_constraint {n p q : Type*} [Fintype n] [Fintype p] [Fintype q]
     [DecidableEq p] {e : ℝ → n → ℝ} {w : ℝ → p → ℝ} (M : Matrix n n ℝ) (B : Matrix n p ℝ)
     (Γ : Matrix q n ℝ) {P : Matrix n n ℝ} {V : Matrix p p ℝ} (W : Matrix q q ℝ)
@@ -616,8 +622,8 @@ matrices, `f : ℝ^k → ℝ^{n_f}` any map, `x` a solution of `ẋ = A x + G f(
 measured output `y = C x`, and `z` a solution on `[0, ∞)` of the observer
 `ż = M z + (M L + J) y + N G f(v)` (`field`), where `J`, `L`, `K` are gains, `M = A - L C A - J C`,
 `N = 1 - L C`, `x̂ = z + L y` (`estimate`), `v = H x̂ + K (y - C x̂)` (`innovation`) and
-`e = x - x̂`. Euclidean norms appear squared: `‖a‖² = a ⬝ᵥ a` and `‖a‖_V² = a ⬝ᵥ V *ᵥ a`; a matrix
-`X` is negative definite when `-X` is positive definite.
+`e = x - x̂`. Euclidean norms appear squared: `‖a‖² = a ⬝ᵥ a`, `‖a‖_V² = a ⬝ᵥ V *ᵥ a` and
+`‖b‖_W² = b ⬝ᵥ W *ᵥ b`; a matrix `Y` is negative definite when `-Y` is positive definite.
 
 1. `ė = M e + N G (f(H x) - f(v))` on `[0, ∞)`.
 2. `H x - v = (H - K C) (x - x̂)` for every `x` and `z`, with `y = C x`.
@@ -630,7 +636,7 @@ measured output `y = C x`, and `z` a solution on `[0, ∞)` of the observer
 6. (Corollary 1.1) For `ℓ > 0`, positive definite `P` and any `K`, `R`, `S`, the matrix of 4 with
    `J = P⁻¹ S` and `L = P⁻¹ R` is negative definite iff some positive definite `Q` satisfies
    `[[sym(P A - R C A - S C) + Q, (P - R C) G], [Gᵀ (P - R C)ᵀ, -1]] ≺ 0` and
-   `[[-Q, (H - K C)ᵀ], [H - K C, -ℓ⁻² 1]] ⪯ 0`, where `sym(Y) = Y + Yᵀ`.
+   `[[-Q, (H - K C)ᵀ], [H - K C, -ℓ⁻² 1]] ⪯ 0`, where `sym(Z) = Z + Zᵀ`.
 7. (Corollary 1.1) For `ℓ > 0`, some positive definite `P` and gains `J`, `L`, `K` make the matrix
    of 4 negative definite iff some `P`, `Q` positive definite and `K`, `R`, `S` satisfy the two
    inequalities of 6.
