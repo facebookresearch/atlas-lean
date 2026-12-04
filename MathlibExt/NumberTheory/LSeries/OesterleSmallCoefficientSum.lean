@@ -122,28 +122,4 @@ theorem sum_reducedFormsCoeffs_le_gaussClassNumber {D : ℤ}
         exact_mod_cast hcard
     _ = (R.card : ℝ) := by simp
 
-/-- **Small coefficients of `ζ_K(s)/ζ(2s)` and the class number**, in reduced-form form. Let `-d`
-be a fundamental discriminant with `d > 4`, let `Q_d^{réd}` be the set of Gauss-reduced forms of
-discriminant `-d`, and let `b_n` be the coefficients of
-$$B(s) = \sum_{q \in Q_d^{\mathrm{réd}}}\Bigl(a(q)^{-s} + \sum_{(m, k) \in \mathbb{Z} \times
-  \mathbb{Z}_{\ge 1},\ \gcd(m, k) = 1} q(m, k)^{-s}\Bigr).$$
-Then `Q_d^{réd}` has exactly `h(-d)` elements, `h(-d)` being the Gauss class number, and for every
-natural number `N ≤ √d/2`, `∑_{n ≤ N} b_n ≤ h(-d)`. When `B(s) = ζ_K(s)/ζ(2s)` for
-`K = ℚ(√-d)` (Oesterlé's (1.3.2)), the second statement is his `∑_{n ≤ √d/2} ν_n ≤ h`.
-
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 and §1.4 b) (p. 312). -/
-theorem oesterle_small_coefficients {d : ℤ} (hd : 4 < d)
-    (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d)) :
-    (reducedFormsOfDiscriminant (-d)).card = gaussClassNumber (-d) ∧
-      ∀ N : ℕ, (N : ℝ) ≤ √(d : ℝ) / 2 →
-        ∑ n ∈ Finset.range (N + 1), reducedFormsCoeffs (reducedFormsOfDiscriminant (-d)) n ≤
-          gaussClassNumber (-d) := by
-  refine ⟨card_reducedFormsOfDiscriminant_of_isFundamental hD, fun N hN => ?_⟩
-  refine sum_reducedFormsCoeffs_le_gaussClassNumber hD (by omega) ?_
-  have habs : |((-d : ℤ) : ℝ)| = (d : ℝ) := by
-    push_cast
-    rw [abs_neg, abs_of_pos (by exact_mod_cast (by omega : (0 : ℤ) < d))]
-  rwa [habs]
-
 end MetaMathlibExt

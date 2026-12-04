@@ -64,3 +64,4 @@
 - [Smooth monotone travelling waves of a logistic equation with sign-changing aggregation diffusivity](negative-diffusion-logistic-travelling-waves.md)
 
 - [Proliferating–quiescent tumour invasion waves](proliferating-quiescent-tumour-invasion-waves/README.md)
+- [Phenotypic segregation across invasion fronts](phenotypic-segregation-across-invasion-fronts/README.md)
