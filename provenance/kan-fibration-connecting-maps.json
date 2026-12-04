@@ -1,0 +1,16 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/ConnectingMap.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/KanConnectingMaps.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18840",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original simplicial-model formalization contributors; original license and author credits retained.",
+  "proof_scope": "Chosen Kan-fibration lifts, strict-fiber pointed simplex representatives, quotient connecting maps in every degree, naturality under the original commutative squares and basepoint equalities, and exactness implications at the base and fiber under the original Kan-base hypothesis.",
+  "validation": "The production module, an unchanged public model-theoretic fiber provider and an importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 20 public declaration type/axiom readbacks, including the provider, use standard axioms only. Original mathematical bodies retained; existing module documentation moved immediately after imports. No whole local build or independent local review."
+}
