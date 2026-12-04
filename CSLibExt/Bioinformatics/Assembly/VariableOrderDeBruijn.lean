@@ -13,6 +13,7 @@ public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.List.DropRight
 
+import CSLibExt.Bioinformatics.Indexing.SuffixArraySearch
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Prod
 
@@ -63,7 +64,7 @@ for any choice function, with the witness `firstMaxlen`). A node is identified w
 
 @[expose] public section
 
-namespace MetaMathlibExt.VariableOrderBOSS
+namespace Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn
 
 open scoped List
 
@@ -85,7 +86,8 @@ instance (r s : List α × α) : Decidable (RowLT r s) :=
 /-- **BOSS matrix of order `K`.** A list `M` of rows `(β, a)` is a BOSS matrix of order `K` when
 every label `β` has length `K` and the rows are strictly increasing for `RowLT`: sorted in the
 right-to-left lexicographic order of their labels, ties broken by the last character. Row `t` of
-the matrix is `M[t]`, counted from `0`.
+the matrix is `M[t]`, counted from `0`. The dummy `$`-padded `(K + 1)`-tuples that the source adds
+are not part of this predicate: theorems that need them assume `HasTargets` or `HasSources`.
 
 Source: C. Boucher, A. Bowe, T. Gagie, S. J. Puglisi and K. Sadakane, *Variable-order de Bruijn
 graphs*, arXiv:1411.2718 (2014), Section 3. -/
@@ -221,51 +223,6 @@ instance (M : List (List α × α)) (u : List α) : Decidable (HasSources M u) :
 
 /-! ### Words and suffixes -/
 
-private theorem prefix_of_lt_or_eq {p a b c : List α} (hpa : p <+: a) (hpc : p <+: c)
-    (hab : a < b ∨ a = b) (hbc : b < c ∨ b = c) : p <+: b := by
-  induction p generalizing a b c with
-  | nil => exact List.nil_prefix
-  | cons x p ih =>
-    obtain ⟨a', rfl, ha'⟩ : ∃ a', a = x :: a' ∧ p <+: a' := by
-      cases a with
-      | nil => exact absurd hpa.length_le (by simp)
-      | cons y a' =>
-        obtain ⟨rfl, h⟩ := List.cons_prefix_cons.mp hpa
-        exact ⟨a', rfl, h⟩
-    obtain ⟨c', rfl, hc'⟩ : ∃ c', c = x :: c' ∧ p <+: c' := by
-      cases c with
-      | nil => exact absurd hpc.length_le (by simp)
-      | cons y c' =>
-        obtain ⟨rfl, h⟩ := List.cons_prefix_cons.mp hpc
-        exact ⟨c', rfl, h⟩
-    cases b with
-    | nil =>
-      rcases hab with h | h
-      · exact absurd h (by simp)
-      · exact absurd h (by simp)
-    | cons y b' =>
-      have hab' : x < y ∨ x = y ∧ (a' < b' ∨ a' = b') := by
-        rcases hab with h | h
-        · rcases List.cons_lt_cons_iff.mp h with h | ⟨h1, h2⟩
-          · exact Or.inl h
-          · exact Or.inr ⟨h1, Or.inl h2⟩
-        · simp only [List.cons.injEq] at h
-          exact Or.inr ⟨h.1, Or.inr h.2⟩
-      have hbc' : y < x ∨ y = x ∧ (b' < c' ∨ b' = c') := by
-        rcases hbc with h | h
-        · rcases List.cons_lt_cons_iff.mp h with h | ⟨h1, h2⟩
-          · exact Or.inl h
-          · exact Or.inr ⟨h1, Or.inl h2⟩
-        · simp only [List.cons.injEq] at h
-          exact Or.inr ⟨h.1, Or.inr h.2⟩
-      rcases hab' with h1 | ⟨rfl, h2⟩
-      · rcases hbc' with h3 | ⟨rfl, _⟩
-        · exact absurd (h1.trans h3) (lt_irrefl _)
-        · exact absurd h1 (lt_irrefl _)
-      · rcases hbc' with h3 | ⟨_, h4⟩
-        · exact absurd h3 (lt_irrefl _)
-        · exact List.cons_prefix_cons.mpr ⟨rfl, ih ha' hc' h2 h4⟩
-
 omit [LinearOrder α] in
 private theorem rtake_eq_of_suffix {u l : List α} (h : u <:+ l) : l.rtake u.length = u := by
   rw [List.rtake]
@@ -298,15 +255,6 @@ private theorem rtake_append_of_le {l₁ l₂ : List α} {k : ℕ} (h : k ≤ l�
     (by simp only [length_rtake', List.length_append]; omega)
 
 omit [LinearOrder α] in
-private theorem rtake_concat_succ' (l : List α) (a : α) {k : ℕ} (h : k ≤ l.length) :
-    (l ++ [a]).rtake (k + 1) = l.rtake k ++ [a] := by
-  obtain ⟨t, ht⟩ := rtake_suffix l k
-  refine eq_of_suffix_of_suffix (rtake_suffix _ _) ⟨t, ?_⟩ ?_
-  · rw [← List.append_assoc, ht]
-  · simp only [length_rtake', List.length_append, List.length_singleton]
-    omega
-
-omit [LinearOrder α] in
 private theorem suffix_of_concat {m l : List α} {a b : α} (h : m ++ [a] <:+ l ++ [b]) :
     m <:+ l := by
   rw [← List.reverse_prefix] at h ⊢
@@ -333,16 +281,16 @@ theorem suffix_of_le_of_le {M : List (List α × α)} (hM : M.Pairwise RowLT) {u
     {i t j : ℕ} (hit : i ≤ t) (htj : t ≤ j) (hj : j < M.length)
     (hi : u <:+ (M[i]'(by omega)).1) (hj' : u <:+ M[j].1) : u <:+ (M[t]'(by omega)).1 := by
   have key : ∀ (p q : ℕ) (hp : p ≤ q) (hq : q < M.length),
-      (M[p]'(by omega)).1.reverse < M[q].1.reverse ∨
-        (M[p]'(by omega)).1.reverse = M[q].1.reverse := by
+      (M[p]'(by omega)).1.reverse ≤ M[q].1.reverse := by
     intro p q hp hq
     rcases hp.lt_or_eq with h | rfl
     · rcases List.pairwise_iff_getElem.mp hM p q (by omega) hq h with h' | ⟨h', _⟩
-      · exact Or.inl h'
-      · exact Or.inr (by rw [h'])
-    · exact Or.inr rfl
+      · exact h'.le
+      · exact (congrArg List.reverse h').le
+    · exact le_rfl
   rw [← List.reverse_prefix] at hi hj' ⊢
-  exact prefix_of_lt_or_eq hi hj' (key i t hit (by omega)) (key t j htj hj)
+  exact Cslib.Bioinformatics.Indexing.SuffixArraySearch.prefix_of_le_of_le
+    (key i t hit (by omega)) (key t j htj hj) hi hj'
 
 /-- **Nodes of every order are intervals of the matrix.** Let `M` be a list of rows that is
 strictly increasing for `RowLT` and let `u` label a node of `M` (`IsNode`). Then there are row
@@ -542,7 +490,7 @@ theorem backward_eq_image_maxlen {K : ℕ} {M : List (List α × α)} (hM : IsBO
     have hlast : u.getLast hne = r.2 := by
       have h1 : (r.1 ++ [r.2]).rtake u.length =
           r.1.rtake (u.length - 1) ++ [r.2] := by
-        have := rtake_concat_succ' r.1 r.2 (k := u.length - 1) (by omega)
+        have := List.rtake_concat_succ r.1 (u.length - 1) r.2
         rwa [Nat.sub_add_cancel hu0] at this
       have hu' : u = r.1.rtake (u.length - 1) ++ [r.2] := hru.symm.trans h1
       rw [List.getLast_congr hne (by simp) hu', List.getLast_append_singleton]
@@ -578,7 +526,7 @@ theorem backward_eq_image_maxlen {K : ℕ} {M : List (List α × α)} (hM : IsBO
         · rw [hr'len, ← htlen, rtake_eq_of_suffix (List.suffix_refl _)]
       · -- `t.1 ++ [t.2]` ends with `w = r.1.rtake u.length ++ [r.2]`
         have hw' : w = r.1.rtake u.length ++ [r.2] := by
-          rw [hw, rtake_concat_succ' _ _ (by omega)]
+          rw [hw, List.rtake_concat_succ]
         have htw : r.1.rtake u.length ++ [r.2] <:+ t.1 ++ [t.2] := by
           rw [← hw']
           refine hwβ.trans ?_
@@ -630,4 +578,4 @@ theorem variableOrder_navigation {K : ℕ} {M : List (List α × α)} (hM : IsBO
   ⟨fun _ ha => forward_eq_bind_maxlen hM hk.le ha hmx, lastchar_eq_bind_maxlen hmx hu hne,
     fun ha hs => backward_eq_image_maxlen hM hne hk ha hs hmx⟩
 
-end MetaMathlibExt.VariableOrderBOSS
+end Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn

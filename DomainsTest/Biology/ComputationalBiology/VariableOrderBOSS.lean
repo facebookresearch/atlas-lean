@@ -24,7 +24,8 @@ that the sentinel hypothesis of the row bound cannot be dropped.
 
 namespace Domains.Biology.ComputationalBiology.VariableOrderBOSS.Test
 
-open MetaMathlibExt.VariableOrderBOSS Cslib.Bioinformatics.Assembly.DeBruijn Symbol
+open Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn
+open Cslib.Bioinformatics.Assembly.DeBruijn Symbol
 
 /-! ### The alphabet -/
 
