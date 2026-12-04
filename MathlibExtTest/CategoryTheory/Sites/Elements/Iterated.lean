@@ -61,8 +61,23 @@ example : (iteratedEquiv p).inverse ⋙ (π B).leftOp =
 example (U : B.Elementsᵒᵖ) : (iteratedEquiv p).unitIso.hom.app U = 𝟙 U :=
   rfl
 
+example (U : B.Elementsᵒᵖ) : (iteratedEquiv p).unitIso.inv.app U = 𝟙 U :=
+  rfl
+
 example (U : ((overEquivPresheaf A).functor.obj (Over.mk p)).Elementsᵒᵖ) :
     ((iteratedEquiv p).counitIso.hom.app U).unop.hom.unop.unop.hom = 𝟙 _ :=
+  rfl
+
+example (U : ((overEquivPresheaf A).functor.obj (Over.mk p)).Elementsᵒᵖ) :
+    ((iteratedEquiv p).counitIso.inv.app U).unop.hom.unop.unop.hom = 𝟙 _ :=
+  rfl
+
+-- The counit at `U` lands in the element `⟨U.unop.val.1, rfl⟩` over `(X, p.app X U.unop.val.1)`.
+example (U : ((overEquivPresheaf A).functor.obj (Over.mk p)).Elementsᵒᵖ) :
+    ((iteratedEquiv p).inverse ⋙ (iteratedEquiv p).functor).obj U =
+      op (((overEquivPresheaf A).functor.obj (Over.mk p)).elementsMk
+        (op (op (A.elementsMk U.unop.obj.unop.unop.obj (p.app _ U.unop.val.1))))
+        ⟨U.unop.val.1, rfl⟩) :=
   rfl
 
 example (U : B.Elementsᵒᵖ) :

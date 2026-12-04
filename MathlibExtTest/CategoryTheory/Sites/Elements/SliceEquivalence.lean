@@ -14,11 +14,16 @@ import MathlibExt.CategoryTheory.Sites.Elements.SliceEquivalence
 # Clients of the sheaf slice equivalence over a site of elements
 
 The abstract clients use an arbitrary site, an arbitrary sheaf of types in an independent value
-universe, the literal unit and counit components and both triangle identities. The separatedness
-client shows that the fibres of a map of sheaves form a sheaf over a base that is only separated.
-The last client uses the topology in which every sieve covers: there, the fibres of the map from
-the constant presheaf `Bool` to the terminal presheaf do not form a sheaf, because
-`isSheaf_fibre_iff` would glue them into a sheaf with two distinct sections.
+universe, the literal unit and counit components and both triangle identities. The last clients
+use the topology in which every sieve covers, on any category with an object, and show that
+neither hypothesis on the base can be dropped:
+
+* the point `true` of the constant presheaf `Bool` has a sheaf as domain, but `Bool` is not
+  separated and its fibre over `false` is empty, so the fibres do not form a sheaf; hence
+  `isSheaf_fibre_of_isSeparated` needs a separated base;
+* the fibres of the map from the constant presheaf `Bool` to the terminal presheaf do not form a
+  sheaf, because `isSheaf_of_isSheaf_fibre` would glue them into a sheaf with two distinct
+  sections.
 -/
 
 set_option autoImplicit false
@@ -83,12 +88,6 @@ end Presheaf
 section Sheaf
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-
--- A separated base suffices for the fibres of a map of sheaves to form a sheaf.
-example (A : Cᵒᵖ ⥤ Type w) (hA : Presieve.IsSeparated J A) (M : Over A)
-    (hM : Presieve.IsSheaf J M.left) :
-    Presieve.IsSheaf (J.elements A) ((overEquivPresheaf A).functor.obj M) :=
-  isSheaf_fibre_of_isSeparated J hA M hM
 
 -- Over a sheaf, sheaves of fibres glue to sheaves, in both directions.
 example (A : Cᵒᵖ ⥤ Type w) (hA : Presieve.IsSheaf J A) (M : Over A)
@@ -203,6 +202,43 @@ private abbrev boolOverUnit : Over (unitPresheaf (C := C)) :=
 private lemma isSheaf_unitPresheaf :
     Presieve.IsSheaf (⊤ : GrothendieckTopology C) (unitPresheaf : Cᵒᵖ ⥤ Type w) :=
   fun _ _ _ _ _ ↦ ⟨PUnit.unit, fun _ _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
+/-- The constant presheaf `Bool`. -/
+private abbrev boolPresheaf : Cᵒᵖ ⥤ Type := (Functor.const Cᵒᵖ).obj Bool
+
+/-- The point `true` of the constant presheaf `Bool`, as an object over it. -/
+private abbrev trueOverBool : Over (boolPresheaf (C := C)) :=
+  Over.mk ((Functor.const Cᵒᵖ).map (TypeCat.ofHom fun _ : PUnit ↦ true))
+
+-- The base `Bool` is not separated for `⊤`: its sections `true` and `false` agree on the empty
+-- sieve.
+example (X : C) : ¬ Presieve.IsSeparated (⊤ : GrothendieckTopology C) (boolPresheaf (C := C)) :=
+  fun h ↦ Bool.noConfusion ((h (⊥ : Sieve X) GrothendieckTopology.top_covering).ext
+    (t₁ := (true : Bool)) (t₂ := false) fun _ _ hf ↦ hf.elim)
+
+-- The domain of `trueOverBool` is a sheaf, but its fibre presheaf is not: the empty sieve covers
+-- the element `false` of `Bool`, and the fibre over `false` is empty.
+example : Presieve.IsSheaf (⊤ : GrothendieckTopology C) (trueOverBool (C := C)).left :=
+  isSheaf_unitPresheaf
+
+private lemma not_isSheaf_fibre_trueOverBool (X : C) :
+    ¬ Presieve.IsSheaf ((⊤ : GrothendieckTopology C).elements boolPresheaf)
+      ((overEquivPresheaf boolPresheaf).functor.obj (trueOverBool (C := C))) := by
+  intro h
+  let U : (boolPresheaf (C := C)).Elementsᵒᵖ := op (boolPresheaf.elementsMk (op X) false)
+  have hbot : (⊥ : Sieve U) ∈ (⊤ : GrothendieckTopology C).elements boolPresheaf U := by
+    rw [GrothendieckTopology.mem_elements_iff]
+    exact GrothendieckTopology.top_covering
+  obtain ⟨t, -, -⟩ := h (⊥ : Sieve U) hbot (fun _ _ hf ↦ hf.elim)
+    (fun _ _ _ _ _ _ _ h₁ _ _ ↦ h₁.elim)
+  exact Bool.noConfusion t.2
+
+-- Hence `isSheaf_fibre_of_isSeparated` fails without its separatedness hypothesis.
+example (X : C) : ¬ ∀ (A : Cᵒᵖ ⥤ Type) (M : Over A),
+    Presieve.IsSheaf (⊤ : GrothendieckTopology C) M.left →
+      Presieve.IsSheaf ((⊤ : GrothendieckTopology C).elements A)
+        ((overEquivPresheaf A).functor.obj M) :=
+  fun h ↦ not_isSheaf_fibre_trueOverBool X (h _ _ isSheaf_unitPresheaf)
 
 -- The fibres of `Bool → PUnit` do not form a sheaf for the element topology of `⊤`: gluing them
 -- with `isSheaf_of_isSheaf_fibre` would make `Bool` a `⊤`-sheaf, with two distinct sections.
