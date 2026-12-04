@@ -490,7 +490,7 @@ private theorem native_identity_prefix_cancel {E : Type*} [Category* E]
 private theorem native_two_iso_cancellations {E : Type*} [Category* E]
     {a b c d e : E} (s : a ⟶ b) (e₁ : c ≅ b) (f : b ⟶ d) (e₂ : e ≅ d) :
     (((s ≫ e₁.inv) ≫ e₁.hom ≫ f ≫ e₂.inv) ≫ e₂.hom) = s ≫ f := by
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
 
 private theorem native_prefix_suffix_id_cancel {E : Type*} [Category* E]
     {a b : E} (f : a ⟶ b) (z : b ⟶ b) (hz : z = 𝟙 b) :
@@ -544,12 +544,13 @@ private theorem homotopyExtendHomologyIso_hom_app (L : CochainComplex B ℕ) (n 
     let c := (HomotopyCategory.homologyFunctorFactors B (up ℕ) n).inv.app L
     have hmap : H.map (𝟙 X) = 𝟙 (H.obj X) := H.map_id X
     have hraw : E.hom.app L = 𝟙 _ ≫ H.map (𝟙 X) ≫ 𝟙 _ ≫ a ≫ b ≫ c := by
-      dsimp only [E, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+      simp only [E, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
         Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
         whiskerRight_app, whiskerLeft_app, Functor.associator_hom_app,
-        Functor.associator_inv_app, X, H, a, b, c,
-        ComplexShape.Embedding.extendFunctor, Functor.comp_obj]
-      rw [hf]
+        Functor.associator_inv_app, HomologicalComplex.extendHomologyFunctorIso_hom_app,
+        hf]
+      dsimp only [X, H, a, b, c, ComplexShape.Embedding.extendFunctor,
+        Functor.comp_obj]
       rfl
     have hreplace := congrArg (fun z => 𝟙 _ ≫ z ≫ 𝟙 _ ≫ a ≫ b ≫ c) hmap
     exact hraw.trans (hreplace.trans (native_identity_prefix_cancel a b c))
@@ -894,7 +895,8 @@ private theorem map_resolutionSingleHom_f_zero (M : A) (I : InjectiveResolution 
       (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).hom
       (HomologicalComplex.extendXIso ((CochainComplex.single₀ A).obj M) embeddingUpNat hf)
       (I.ι.f 0) (I.cocomplex.extendXIso embeddingUpNat hf)
-    dsimp only [CochainComplex.single₀, HomologicalComplex.single] at hcancel ⊢
+    dsimp only [CochainComplex.single₀, CochainComplex.singleFunctor,
+      HomologicalComplex.single] at hcancel ⊢
     simpa only [hNat, Category.id_comp] using hcancel
 
   have hraw : (HomologicalComplex.singleObjXSelf (up ℤ) 0 M).inv ≫
@@ -1241,14 +1243,28 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
     have hsingle : (HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M = 𝟙 _ := rfl
     simp only [Functor.isoWhiskerRight_inv, whiskerRight_app, hsingle]
     exact (F.mapHomotopyCategory (up ℤ)).map_id _
+  have hsingle : (HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M = 𝟙 _ := rfl
+  have hmap := congrArg (F.mapHomotopyCategory (up ℤ)).map hsingle
+  have hmapId : (F.mapHomotopyCategory (up ℤ)).map
+      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) = 𝟙 _ :=
+    hmap.trans ((F.mapHomotopyCategory (up ℤ)).map_id _)
   simp only [hD, Functor.isoWhiskerRight_inv, whiskerRight_app]
   have hComp : F.mapHomotopyCategoryPlusCompι.inv.app
       ((HomotopyCategory.Plus.singleFunctor C 0).obj M) = 𝟙 _ := rfl
-  rw [hComp]
-  dsimp only [HomotopyCategory.Plus.singleFunctor, HomotopyCategory.Plus.singleFunctors,
-    HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors, SingleFunctors.lift,
-    SingleFunctors.postcomp, ObjectProperty.lift, ObjectProperty.ι, Functor.comp_obj]
-  simp only [CategoryTheory.Functor.map_id, Category.assoc, Category.id_comp, Category.comp_id]
+  simp only [hComp]
+  let q := (HomotopyCategory.quotient D (up ℤ)).map
+    ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M)
+  let z := (F.mapHomotopyCategory (up ℤ)).map
+    ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M)
+  have hz : z = 𝟙 _ := hmapId
+  have hfinish := native_prefix_suffix_id_cancel q z hz
+  dsimp only [q, z, HomotopyCategory.Plus.singleFunctor,
+    HomotopyCategory.Plus.singleFunctors, HomotopyCategory.Plus.ι,
+    HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
+    F.mapHomotopyCategoryPlus, SingleFunctors.lift, SingleFunctors.postcomp,
+    ObjectProperty.lift, ObjectProperty.ι, inducedFunctor, CochainComplex.singleFunctor,
+    Functor.comp_obj] at hfinish ⊢
+  simpa only [Category.assoc] using hfinish
 
 private theorem mapSingleQhIso_inv_app_eq (M : C) :
     (mapSingleQhIso F 0).inv.app M =
@@ -1409,7 +1425,9 @@ private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
       HomotopyCategory.Plus.singleFunctors, HomotopyCategory.Plus.quotient,
       HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
       SingleFunctors.lift, SingleFunctors.postcomp, ObjectProperty.lift,
-      CochainComplex.Plus.ι, ObjectProperty.ι, CochainComplex.singleFunctor, Functor.comp_obj] at h ⊢
+      CochainComplex.Plus.ι, CochainComplex.singleFunctor, Functor.comp_obj] at h ⊢
+    simp only [ObjectProperty.ι_obj, ObjectProperty.ι_map] at h ⊢
+    dsimp only [ObjectProperty.ι, inducedFunctor, Functor.comp_map] at h ⊢
     simpa only [Category.assoc] using h
 
   exact hunit.trans hclosed
