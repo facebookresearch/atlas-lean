@@ -35,6 +35,7 @@ Projective and injective objects, resolutions and dimensions, left and right der
 - [Finite linear abelian categories](finite-linear-abelian-categories/README.md)
 - [Five-arrow sequences of δ-functors](five-arrow-sequences-of-functors/README.md)
 - [Homological and cohomological δ-functors](homological-and-cohomological-functors/README.md)
+- [Injective objects in discrete diagram categories](injective-objects-in-discrete-diagram-categories/README.md)
 - [Integer torsion and derived functors](integer-torsion-and-derived-functors/README.md)
 - [Koszul complexes of finite families](koszul-complexes-of-finite-families/README.md)
 - [Koszul complexes of linear functionals](koszul-complexes-of-linear-functionals/README.md)
@@ -64,3 +65,6 @@ Projective and injective objects, resolutions and dimensions, left and right der
 - [Two-term projective resolutions](two-term-projective-resolutions/README.md)
 - [Universal δ-functors](universal-functors/README.md)
 - [Weakly regular Koszul complexes and conormal exterior powers](weakly-regular-koszul-complexes-and-conormal-ext/README.md)
+
+- [Higher extensions and truncation methods](higher-extensions-and-truncation-methods.md)
+- [Derived inverse systems and completion](derived-inverse-systems-and-completion.md)

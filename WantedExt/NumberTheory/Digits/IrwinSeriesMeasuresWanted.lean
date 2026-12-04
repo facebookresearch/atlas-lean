@@ -19,6 +19,8 @@ public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIrwinSumZeroLowe
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresComplementaryMomentRecurrenceProperties
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc
 public import MathlibExt.NumberTheory.Digits.IrwinSeriesOrdinaryMoments
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesComplementaryMoments
+public import MathlibExt.NumberTheory.Digits.IrwinSeriesLeadingLimit
 
 namespace MetaMathlibExt
 
@@ -114,104 +116,6 @@ public theorem_wanted irwinSum_strictAnti_and_tendsto
     (d ≠ 0 → StrictAntiOn (irwinSum b d) (Set.Ici 1)) ∧
     (d = 0 → StrictAnti (irwinSum b d)) ∧
     Tendsto (irwinSum b d) atTop (nhds ((b : ℝ) * Real.log b))
-
-/-- **Prefix sums as complementary-moment series.** Let $b > 1$, let $d < b$ be a digit, let $n$
-be a positive integer, let $k(n)$ be the number of occurrences of $d$ in the base-$b$ expansion
-of $n$, and let $k \ge k(n)$. Write $v_{j;m} = \int_{[0,1)} (1 - x)^m \, d\mu_j(x)$ for the
-complementary moments of the Irwin measure $\mu_j$. Then there is a real number $S$ such that
-the reciprocals $1/N$ of the positive integers $N$ whose base-$b$ expansion begins with that of
-$n$ and contains exactly $k$ occurrences of $d$ have sum $S$, and the series
-$\sum_{m \ge 0} v_{k - k(n);m} / (n+1)^{m+1}$ also has sum $S$. Moreover every term
-$v_{k - k(n);m} / (n+1)^{m+1}$ of this series is positive, and the series is summable.
-
-Positivity plus summability renders the paper's phrase "positive series with geometric
-convergence"; no explicit ratio is asserted.
-
-Source: Jean-François Burnol, *Measures for the Summation of
-Irwin Series*, INTEGERS 26 (2026), Article A11, Corollary 2. -/
-public theorem_wanted leadingReciprocal_hasSum_complementaryMoments
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (k n : ℕ)
-    (hn : 0 < n) (hnk : digitCount b d n ≤ k) :
-    ∃ S : ℝ,
-      HasSum (leadingReciprocalTerm b d k n) S ∧
-      HasSum
-        (fun m : ℕ =>
-          complementaryMoment b d (k - digitCount b d n) m hd /
-            ((n : ℝ) + 1) ^ (m + 1)) S ∧
-      (∀ m : ℕ, 0 <
-        complementaryMoment b d (k - digitCount b d n) m hd /
-          ((n : ℝ) + 1) ^ (m + 1)) ∧
-      Summable (fun m : ℕ =>
-        complementaryMoment b d (k - digitCount b d n) m hd /
-          ((n : ℝ) + 1) ^ (m + 1))
-
-/-- **Local structure of the Irwin measures on half-open intervals.** Let $b > 1$ and $d < b$ be
-natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and
-digit $d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least
-natural number such that $b^l x$ is an integer; let $X$ be a string of $l$ base-$b$ digits, read
-most significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$; and let $j$ be the
-number of occurrences of $d$ in $X$. Let $l' \ge l$ be a natural number, put $j' = j$ if $d > 0$
-and $j' = j + l' - l$ if $d = 0$, and let $k \ge j'$ be a natural number such that, if $d > 0$,
-then $l' = l$ or $j < k$. Then for every set $U \subseteq [x, x + b^{-l'})$, as real numbers,
-$\mu_k(U) = b^{-l'} \mu_{k-j'}(b^{l'} U - b^{l'} x)$, where $b^{l'} U - b^{l'} x$ is the image
-of $U$ under $y \mapsto b^{l'} y - b^{l'} x$.
-
-The paper's Lemma 3 omits the condition that $l' = l$ or $j < k$ when $d > 0$. Without it the
-identity fails at the atom at $x$: for $b = 2$, $d = 1$, $x = 0$, $l = 0$, $l' = 1$, $j = k = 0$
-and $U = \{0\}$ the left side is $2$ and the right side is $1$.
-
-Source: Jean-François Burnol,
-*Measures for the Summation of Irwin Series*, INTEGERS 26 (2026), Article A11,
-Lemma 3. -/
-public theorem_wanted irwinMeasure_halfOpen_deeper_local_mass
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
-    (X : List (Fin b)) (hXlen : X.length = l)
-    (hXval : normalizedStringValue b X = x) (j : ℕ)
-    (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l')
-    (k : ℕ) (hk : (if 0 < d then j else j + l' - l) ≤ k)
-    (hatom : 0 < d → l' = l ∨ j < k)
-    (U : Set ℝ)
-    (hU : U ⊆ Set.Ico x (x + (b : ℝ) ^ (-(l' : ℤ)))) :
-    (irwinMeasure b d k hd U).toReal =
-      (b : ℝ) ^ (-(l' : ℤ)) *
-        (irwinMeasure b d (k - (if 0 < d then j else j + l' - l)) hd
-          (affineScaleSet b l' x U)).toReal
-
-/-- **Masses of intervals under the Irwin measures.** Let $b > 1$ and $d < b$ be natural numbers,
-and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and digit $d$ with
-index $k$; masses below are taken as real numbers. First, for all reals $0 \le t < u \le 1$ and
-every natural number $l'$ such that $b^{l'} t$ and $b^{l'} u$ are integers,
-$\mu_k([t, u)) = bu - bt$ for every $k \ge l'$. Second, for every nonempty interval
-$I \subseteq [0, 1)$, $\mu_k(I)$ tends to $b(\sup I - \inf I)$ as $k \to \infty$.
-
-Source: Jean-François Burnol, *Measures for the
-Summation of Irwin Series*, INTEGERS 26 (2026), Article A11, Proposition 9. -/
-public theorem_wanted irwinMeasure_interval_convergence
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) :
-    (∀ t u : ℝ, t < u → t ∈ Set.Icc (0 : ℝ) 1 → u ∈ Set.Icc (0 : ℝ) 1 →
-      ∀ l' : ℕ,
-        (∃ z : ℤ, (b : ℝ) ^ l' * t = z) →
-        (∃ z : ℤ, (b : ℝ) ^ l' * u = z) →
-        ∀ k : ℕ, l' ≤ k →
-          (irwinMeasure b d k hd (Set.Ico t u)).toReal = b * u - b * t) ∧
-    (∀ I : Set ℝ, I.Nonempty → Set.OrdConnected I → I ⊆ Set.Ico (0 : ℝ) 1 →
-      Tendsto (fun k : ℕ => (irwinMeasure b d k hd I).toReal) atTop
-        (nhds ((b : ℝ) * (sSup I - sInf I))))
-
-/-- **Limit of the prefix-restricted Irwin sums.** Let $b > 1$, let $d < b$ be a digit and let $n$
-be a positive integer. For every $k \ge 0$, the family of reciprocals $1/m$ of the positive
-integers $m$ whose base-$b$ expansion begins with the base-$b$ expansion of $n$ and contains
-exactly $k$ occurrences of $d$ is summable, and its sum tends to $b \log(1 + 1/n)$ as
-$k \to \infty$.
-
-Source: Jean-François Burnol, *Measures for the Summation of Irwin
-Series*, INTEGERS 26 (2026), Article A11, Theorem 3. -/
-public theorem_wanted leadingIrwinSum_tendsto
-    (b d : ℕ) (hb : 1 < b) (hd : d < b) (n : ℕ) (hn : 0 < n) :
-    (∀ k : ℕ, Summable (leadingReciprocalTerm b d k n)) ∧
-    Tendsto (fun k : ℕ => leadingIrwinSum b d k n) atTop
-      (nhds ((b : ℝ) * Real.log (1 + 1 / (n : ℝ))))
 
 end
 
