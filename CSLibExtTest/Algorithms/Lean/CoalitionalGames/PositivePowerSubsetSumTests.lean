@@ -49,12 +49,15 @@ example (i : Fin ([1, 1, 1] : List ℕ).length) :
 /-- Capping `[10; 100, 3, 7]` at the quota gives `[10, 3, 7]`. -/
 example : capWeights [100, 3, 7] 10 = [10, 3, 7] := by decide
 
-/-- Player 1 (weight `3`) has the swing `{2}` (`7 < 10 ≤ 10`), so the capped decision answers
-`true`, by the correctness theorem and the certificate. -/
-example : 0 < shapleyFormula (weightedGame ([100, 3, 7] : List ℕ).get 10 (by norm_num))
-    ⟨1, by decide⟩ := by
+/-- Player 1 (weight `3`) has the swing `{2}` (`7 < 10 ≤ 10`), so it has positive power. -/
+theorem capped_example_pos : 0 < shapleyFormula
+    (weightedGame ([100, 3, 7] : List ℕ).get 10 (by norm_num)) ⟨1, by decide⟩ := by
   rw [shapleyFormula_weightedGame_pos_iff_exists_coalition]
   refine ⟨{⟨2, by decide⟩}, ?_, ?_, ?_⟩ <;> decide
+
+/-- Hence the capped decision answers `true`, by `positivePowerCapped_ret_iff`. -/
+example : (positivePowerCapped [100, 3, 7] 10 ⟨1, by decide⟩).ret = true :=
+  (positivePowerCapped_ret_iff _ _ (by norm_num) _).2 capped_example_pos
 
 /-- Every capped weight of `[10; 100, 3, 7]` is at most the quota. -/
 example : ∀ x ∈ capWeights [100, 3, 7] 10, x ≤ 10 :=
