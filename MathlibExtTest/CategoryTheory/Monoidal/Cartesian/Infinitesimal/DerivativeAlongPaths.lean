@@ -41,10 +41,6 @@ section Paths
 
 variable {U : C}
 
-example {X Y Z : C} [Closed X] (p : 𝟙_ C ⟶ X) (g : Y ⟶ Z) :
-    (ihom X).map g ≫ evalAt p Z = evalAt p Y ≫ g :=
-  map_comp_evalAt p g
-
 example {T : C} (f : U ⟶ R) (p : T ⟶ (ihom (firstOrderInfinitesimals R)).obj U) :
     uncurry (p ≫ (ihom _).map f) = snd _ T ≫ (p ≫ evalAt (zero R) U ≫ f) +
       (fst _ T ≫ ι R) * (snd _ T ≫ p ≫ pathDerivative f) :=
