@@ -923,7 +923,7 @@ theorem totalMap_augmentationBicomplexMap
     simpa only [resolutionZeroRowIso, Category.comp_id] using
       Q.augmentationBicomplexMap_colZero
   simpa only [CartanEilenbergResolutionInt.totalAugmentation,
-    resolutionZeroTotalAugmentation, Category.comp_id] using
+    resolutionZeroTotalAugmentation, resolutionZeroRowIso, Category.comp_id] using
       HomologicalComplex₂.totalAugmentationDownInt_naturality Q.aug
         (resolutionZeroRowIso A).hom Q.aug_vertical_zero
         (resolutionZeroTarget_vertical_zero A) Q.augmentationBicomplexMap (𝟙 A) h
