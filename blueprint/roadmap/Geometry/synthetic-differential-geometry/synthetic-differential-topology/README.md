@@ -8,4 +8,5 @@ which these postulates hold are under [well-adapted models](../well-adapted-mode
 ## Topics
 
 - [Formally étale maps and formal manifolds](formally-etale-maps-and-formal-manifolds/README.md)
+- [Open inclusions and manifolds](open-inclusions-and-manifolds/README.md)
 - [Penon infinitesimals and intrinsic topology](penon-infinitesimals-and-intrinsic-topology/README.md)

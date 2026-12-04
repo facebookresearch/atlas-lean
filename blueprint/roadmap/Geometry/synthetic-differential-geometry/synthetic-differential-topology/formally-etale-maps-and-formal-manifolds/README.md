@@ -2,9 +2,12 @@
 
 Formal openness and external atlases, their coordinate infinitesimals and
 neighbour relations, the chart-creation and overlap lemmas, and the canonical
-relations on formal manifolds. The general restriction-square results and
-coordinate polynomial calculations supply the proof prerequisites explicitly.
-Manifolds for a stronger openness notion and affine combinations are also listed.
+relations on formal manifolds. General restriction-square results and coordinate
+polynomial calculations supply the proof prerequisites explicitly. Manifolds for
+a stronger openness notion and affine combinations are also listed.
+
+Étaleness notions, open inclusions and the neighbour relations of manifolds are
+under [open inclusions and manifolds](../open-inclusions-and-manifolds/README.md).
 
 - [Formally étale maps](formally-etale-map.md)
 - [Composition of D-étale maps](composition-of-d-etale-maps.md)
@@ -27,5 +30,5 @@ Manifolds for a stronger openness notion and affine combinations are also listed
 - [Canonical neighbour relations on formal manifolds](canonical-neighbours-on-formal-manifolds.md)
 - [Formal-manifold monads are locally infinitesimal coordinate spaces](formal-manifold-monads.md)
 - [Maps of formal manifolds preserve neighbour relations](maps-of-formal-manifolds-preserve-neighbours.md)
-- [Manifolds and their neighbour relations](manifold-in-kocks-sense.md)
+- [Manifolds](manifold-in-kocks-sense.md)
 - [Affine combinations of mutual neighbours in a manifold](affine-combinations-in-a-manifold.md)
