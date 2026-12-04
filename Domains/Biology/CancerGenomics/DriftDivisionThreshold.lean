@@ -19,8 +19,8 @@ import Mathlib.Topology.Order.IntermediateValue
 
 A tumour cell lives for a random cycle length `τ ≥ 0` with law `μ`, and therapy kills it at a
 constant rate `m ≥ 0`. A cell that survives its cycle, which it does with probability
-`e^{-m τ}`, divides into two cells. Along a lineage the cells therefore form a Galton–Watson
-process whose offspring number is `0` or `2`, with mean
+`e^{-m τ}`, divides into two cells. With independent cycle lengths, along a lineage the cells
+therefore form a Galton–Watson process whose offspring number is `0` or `2`, with mean
 `⟨a⟩ = 2 ℒμ(m)`, where `ℒμ(m) = ∫ e^{-m τ} dμ(τ)` is the Laplace transform of the cycle-length
 law. For a cycle length that is almost surely positive, `m ↦ 2 ℒμ(m)` is continuous and strictly
 decreasing on `[0, ∞)`, equals `2` at `m = 0` and tends to `0`, so there is a unique extinction
@@ -485,9 +485,12 @@ theorem mean_lineageOffspring (m : ℝ) :
 $\mu$ of the cycle length with $\mu((-\infty, 0]) = 0$ and a death rate $m \ge 0$, the
 Galton–Watson process with offspring law
 $(1 - \mathcal L\mu(m))\,\delta_0 + \mathcal L\mu(m)\,\delta_2$ dies out with probability $1$
-iff $m \ge m_*$. Its mean $2\,\mathcal L\mu(m)$ is below $1$ for $m > m_*$ (subcritical), equal
-to $1$ at $m = m_*$ (critical, where extinction is still almost sure) and above $1$ for
-$m < m_*$ (supercritical, where the extinction probability is less than $1$).
+iff $m \ge m_*$. Its mean $2\,\mathcal L\mu(m)$ is below $1$ for $m > m_*$ (subcritical;
+`extinctionThreshold_lt_iff`), equal to $1$ at $m = m_*$ (critical;
+`meanOffspring_extinctionThreshold`), where extinction is still almost sure, and above $1$ for
+$m < m_*$ (supercritical; `lt_extinctionThreshold_iff`), where the extinction probability is
+less than $1$: it is the least fixed point in $[0, 1]$ of the generating function of the
+offspring law (`isLeast_extinctionProb_binaryOffspring`).
 
 Source: Y. Kozitsky and K. Pilorz, arXiv:2003.09342 (2020), Section 2.2 and Section 3.1,
 Eqs. (3.3) and (3.4), <https://arxiv.org/abs/2003.09342>; the Galton–Watson extinction
