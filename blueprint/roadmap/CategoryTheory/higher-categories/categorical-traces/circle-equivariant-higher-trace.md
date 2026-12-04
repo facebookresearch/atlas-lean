@@ -17,6 +17,12 @@ yields the coherent refinement.
 - [Functorial symmetric monoidal higher trace](functorial-higher-trace.md)
 - [Framed cobordism classification](../cobordism-hypothesis/cobordism-hypothesis-framed.md)
 
+## Proof depends on
+
+- [The universal walking-automorphism trace component is contractible](universal-circle-traces/universal-trace-component.md)
+- [Invariant refinements of a contractible coherent group-space component](universal-circle-traces/invariant-component-lift.md)
+- [Oplax evaluation supplies the full higher universal trace map](universal-circle-traces/coherent-actions-and-source-models/full-higher-oplax-evaluation-bridge.md)
+
 ## Sources
 
 - Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, Higher traces, noncommutative motives, and the categorified Chern character, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [checked edition](https://arxiv.org/pdf/1511.03589v3), Theorem 2.14, Definition 2.13 and Theorem 1.8 paragraph on identity endomorphisms.
