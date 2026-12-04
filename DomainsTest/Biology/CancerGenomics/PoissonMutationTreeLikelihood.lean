@@ -20,7 +20,9 @@ likelihood `p = 12 e^{-13}` and log-likelihood `L = log 12 - 13` for rates `(1, 
 times `(0, 1, 3)` and sampling time `4`; the sign of the likelihood for the infeasible birth order;
 the maximum-likelihood rates `(5/4, 1/3, 1)`, their strict maximality, the zero of `∂L/∂θ_0`
 there, and the expected-rate update `(1/2, 0, 0)` that differs from them; and the optimal
-likelihood `θ_1 e^{-θ_1 h}` of a leaf's subtree. -/
+likelihood `θ_1 e^{-θ_1 h}` of a leaf's subtree. On the one-node tree: the term `θ_0 e^{-θ_0 H}`
+of the root recurrence, the optimal likelihood, an optimal solution (non-vacuity of
+`IsOptimalAt`), and the recurrence of item 1 of the stability statement. -/
 
 @[expose] public section
 
@@ -219,5 +221,85 @@ example (θ : Fin 3 → ℝ) : optimalLikelihood star θ 1 (-1) = 0 := by
 example : IsFeasibleFrom star σ12 0 (fun _ => 0) 4 ∧ likelihood σ12 θ₀ (fun _ => 0) 4 = 0 := by
   refine ⟨⟨rfl, fun i _ => ⟨le_rfl, by norm_num, fun _ _ => le_rfl⟩⟩, ?_⟩
   simp [likelihood, Fin.prod_univ_three, cloneFactor, birthPairs, σ12]
+
+/-! ### The one-node tree -/
+
+/-- The one-node tree: the root `0` alone (non-vacuity of `MutationTree 0`). -/
+def point : MutationTree 0 where
+  parent := fun _ => 0
+  parent_zero := rfl
+  exists_iterate_parent_eq_zero _ := ⟨1, rfl⟩
+
+private lemma children_point : point.children 0 = ∅ := by decide
+
+/-- The term of the root recurrence for the empty ordering at `H ≥ 0` is `θ_0 e^{-θ_0 H}`: the
+root has no children, so its only time is `t_0 = 0`. -/
+theorem rootRecurrence_point (θ : Fin 1 → ℝ) {H : ℝ} (hH : 0 ≤ H) :
+    rootRecurrence point θ [] H = θ 0 * exp (-(θ 0 * H)) := by
+  rw [rootRecurrence]
+  convert csSup_singleton (θ 0 * exp (-(θ 0 * H))) using 2
+  ext x
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, children_point, Finset.prod_empty,
+    mul_one]
+  constructor
+  · rintro ⟨t, ht, -, -, rfl⟩
+    simp [cloneFactor, birthPairs, ht]
+  · rintro rfl
+    exact ⟨fun _ => 0, rfl, fun _ _ => le_rfl, hH, by simp [cloneFactor, birthPairs]⟩
+
+/-- The optimal likelihood of the one-node tree at `H ≥ 0` is `θ_0 e^{-θ_0 H}`. -/
+theorem optimalLikelihood_point (θ : Fin 1 → ℝ) {H : ℝ} (hH : 0 ≤ H) :
+    optimalLikelihood point θ 0 H = θ 0 * exp (-(θ 0 * H)) := by
+  rw [optimalLikelihood]
+  convert csSup_singleton (θ 0 * exp (-(θ 0 * H))) using 2
+  ext x
+  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨σ, t, hσ, ⟨ht, -⟩, rfl⟩
+    have hnil : σ 0 = [] := by
+      rcases hl : σ 0 with _ | ⟨c, l⟩
+      · rfl
+      · have hc := ((hσ 0).2 c).1 (by rw [hl]; simp)
+        rw [children_point] at hc
+        simp at hc
+    rw [subtreeLikelihood, point.subtree_zero, Fin.prod_univ_succ, Fin.prod_univ_zero, mul_one,
+      hnil]
+    simp [cloneFactor, birthPairs, ht]
+  · rintro rfl
+    refine ⟨fun _ => [], fun _ => 0, ?_, ⟨rfl, fun _ _ => ⟨le_rfl, hH, fun _ _ => le_rfl⟩⟩, ?_⟩
+    · unfold IsBirthOrdering IsChildOrdering; decide
+    · rw [subtreeLikelihood, point.subtree_zero, Fin.prod_univ_succ, Fin.prod_univ_zero, mul_one]
+      simp [cloneFactor, birthPairs]
+
+/-- With the empty orderings and the time `t_0 = 0`, the one-node tree is optimal at every
+`H ≥ 0` (non-vacuity of `IsOptimalAt`). -/
+example (θ : Fin 1 → ℝ) {H : ℝ} (hH : 0 ≤ H) :
+    IsOptimalAt point θ 0 H (fun _ => []) (fun _ => 0) := by
+  refine ⟨?_, ⟨rfl, fun _ _ => ⟨le_rfl, hH, fun _ _ => le_rfl⟩⟩, ?_⟩
+  · unfold IsBirthOrdering IsChildOrdering; decide
+  · rw [optimalLikelihood_point θ hH, subtreeLikelihood, point.subtree_zero, Fin.prod_univ_succ,
+      Fin.prod_univ_zero, mul_one]
+    simp [cloneFactor, birthPairs]
+
+/-- The recurrence of item 1 of the stability statement on the one-node tree: the empty list is
+the only ordering of the root's children, and its term of the recurrence is the optimal
+likelihood. -/
+example (θ : Fin 1 → ℝ) {H : ℝ} (hH : 0 ≤ H) :
+    optimalLikelihood point θ 0 H =
+      sSup ((fun σ₀ => rootRecurrence point θ σ₀ H) '' {σ₀ | IsChildOrdering point 0 σ₀}) := by
+  have hs : {σ₀ | IsChildOrdering point 0 σ₀} = {[]} := by
+    ext l
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨-, hl⟩
+      rcases l with _ | ⟨c, l⟩
+      · rfl
+      · have hc := (hl c).1 (by simp)
+        rw [children_point] at hc
+        simp at hc
+    · rintro rfl
+      unfold IsChildOrdering; decide
+  simp only [hs, Set.image_singleton, csSup_singleton]
+  rw [optimalLikelihood_point θ hH, rootRecurrence_point θ hH]
 
 end DomainsTest.Biology.CancerGenomics.PoissonMutationTreeLikelihood

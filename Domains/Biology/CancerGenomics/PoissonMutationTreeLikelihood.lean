@@ -388,7 +388,7 @@ and write `p = likelihood σ θ t H` (Eq. 1) and `L = logLikelihood σ θ t H` (
    vector `θ ≠ θ*` has `L(T | θ, t, H, σ) < L(T | θ*, t, H, σ)`.
 5. **The expected-rate update is not the maximizer.** If `t_i < H` for all `i`, the source's EM
    update `θ_i = d_i / (H - t_i)` (`emRates`, Eq. 4) is smaller than `θ*_i` for every `i`; for a
-   clone with `d_i ≥ 1`, replacing `θ*_i` by it, with positive other rates, lowers `L` strictly
+   clone with `d_i ≥ 1`, replacing `θ*_i` by it, with the other rates at `θ*`, lowers `L` strictly
    (item 4), and for `d_i = 0` it is `0`, outside the positive rates.
 
 Here `d_i` is the length of `σ i`, the out-degree of `i` when `σ` is a birth ordering of the tree
