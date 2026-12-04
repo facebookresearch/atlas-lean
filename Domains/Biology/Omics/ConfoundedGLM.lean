@@ -84,9 +84,10 @@ def naturalParam (B : Matrix (Fin p) (Fin d) ℝ) (Γ : Matrix (Fin p) (Fin r) �
   B *ᵥ x + Γ *ᵥ z
 
 /-- **Projection coefficient of the confounders on the covariates.** `D = S_zx S_xx⁻¹ ∈ ℝ^(r×d)` for
-the second-moment matrices `S_zx = E[z xᵀ]` and `S_xx = E[x xᵀ]`, so that `D x` is the best linear
-predictor of `z` from `x` (`secondMoment_latentResidual`). When `S_xx` is singular, Mathlib's
-inverse is `0`, and so is `D`; the results that use `D` assume `S_xx` invertible.
+the second-moment matrices `S_zx = E[z xᵀ]` and `S_xx = E[x xᵀ]`. When the entries of `x xᵀ` and
+`z xᵀ` are integrable and `S_xx` is invertible, `D x` satisfies the normal equations
+`E[(z - D x) xᵀ] = 0` (`secondMoment_latentResidual`). When `S_xx` is singular, Mathlib's inverse
+is `0`, and so is `D`; the results that use `D` assume `S_xx` invertible.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -95,9 +96,10 @@ noncomputable def projCoef (Szx : Matrix (Fin r) (Fin d) ℝ) (Sxx : Matrix (Fin
     Matrix (Fin r) (Fin d) ℝ :=
   Szx * Sxx⁻¹
 
-/-- **Uncorrelated latent component.** `w = z - D x`, the part of the confounders `z` that the
-covariates `x` do not predict linearly. For the projection coefficient `D = E[z xᵀ] E[x xᵀ]⁻¹` it
-is uncorrelated with `x` (`secondMoment_latentResidual`).
+/-- **Latent component of the confounders.** `w = z - D x`, the part of the confounders `z` that
+the covariates `x` do not predict linearly. For the projection coefficient `D = E[z xᵀ] E[x xᵀ]⁻¹`
+it is orthogonal to `x` (`E[w xᵀ] = 0`) when the entries of `x xᵀ` and `z xᵀ` are integrable and
+`E[x xᵀ]` is invertible (`secondMoment_latentResidual`).
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
@@ -210,7 +212,7 @@ theorem secondMoment_naturalParam (μ : Measure Ω) (B : Matrix (Fin p) (Fin d) 
     (integrable_mulVec_mul μ Γ z x hzx), secondMoment_mulVec_left μ B x x hxx,
     secondMoment_mulVec_left μ Γ z x hzx]
 
-/-- **The latent component is uncorrelated with the covariates.** If the entries of `x xᵀ` and of
+/-- **The latent component is orthogonal to the covariates.** If the entries of `x xᵀ` and of
 `z xᵀ` are integrable and `E[x xᵀ]` is invertible, then `w = z - D x` with the projection
 coefficient `D = E[z xᵀ] E[x xᵀ]⁻¹` satisfies `E[w xᵀ] = 0`.
 
@@ -248,9 +250,11 @@ theorem regressionCoef_naturalParam (μ : Measure Ω) (B : Matrix (Fin p) (Fin d
   rw [secondMoment_naturalParam μ B Γ x z hxx hzx, Matrix.add_mul, Matrix.mul_assoc,
     mul_nonsing_inv _ hS, Matrix.mul_one, projCoef, Matrix.mul_assoc]
 
-/-- **The projected regression coefficient is the projected direct effect.** If moreover `Γᵀ Γ` is
-invertible, `P_Γ^⊥ E[θ xᵀ] E[x xᵀ]⁻¹ = P_Γ^⊥ B` with `P_Γ^⊥ = I - P_Γ`: the part of `B` orthogonal
-to the column space of `Γ` is determined by the second moments of `(x, θ)` and by `P_Γ`.
+/-- **The projected regression coefficient is the projected direct effect.** If the entries of
+`x xᵀ` and of `z xᵀ` are integrable, `E[x xᵀ]` is invertible and `Γᵀ Γ` is invertible, then
+`θ = B x + Γ z` satisfies `P_Γ^⊥ E[θ xᵀ] E[x xᵀ]⁻¹ = P_Γ^⊥ B` with `P_Γ^⊥ = I - P_Γ`
+(`residualMatrix Γ`): the part of `B` orthogonal to the column space of `Γ` is determined by the
+second moments of `(x, θ)` and by `P_Γ`.
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,

@@ -156,10 +156,10 @@ theorem injOn_deriv_logPartition : Set.InjOn (deriv F.logPartition) F.domain :=
 end RegularExpFamily
 
 /-- **Gaussian family with known variance.** For a variance `v > 0`: base measure the centred
-Gaussian law `N(0, v)`, log-partition function `A(θ) = v θ² / 2` and domain `ℝ`. The law with
-natural parameter `θ` is the Gaussian law `N(v θ, v)`, of mean `A'(θ) = v θ`. (Table F1 of the
-source writes this family with sufficient statistic `y / σ`; with sufficient statistic `y`, as
-here, the natural parameter of `N(μ, v)` is `μ / v`.)
+Gaussian law `N(0, v)`, log-partition function `A(θ) = v θ² / 2` and domain `ℝ`, so the law with
+natural parameter `θ` has density `exp(y θ - v θ² / 2)` with respect to `N(0, v)` (`law`).
+(Table F1 of the source writes this family with sufficient statistic `y / σ`; the sufficient
+statistic here is `y`.)
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
 with unmeasured confounders", arXiv:2309.07261v5, Appendix F.1, Table F1. -/
@@ -205,8 +205,8 @@ noncomputable def gaussianFamily (v : ℝ≥0) (hv : v ≠ 0) : RegularExpFamily
     nlinarith [mul_pos (mul_pos hv' (mul_pos ha hb)) hxy']
 
 /-- **Poisson family.** Base measure `∑ₖ δ_k / k!` on the natural numbers, log-partition function
-`A(θ) = e^θ` and domain `ℝ`. The law with natural parameter `θ` is the Poisson law with mean
-`A'(θ) = e^θ`.
+`A(θ) = e^θ` and domain `ℝ`, so the law with natural parameter `θ` has density `exp(y θ - e^θ)`
+with respect to this base measure (`law`).
 
 Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
 models with unmeasured confounders", arXiv:2309.07261v5,
