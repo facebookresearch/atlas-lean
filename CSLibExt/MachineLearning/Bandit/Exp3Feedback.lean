@@ -19,10 +19,14 @@ Corollary 3.2). Under bandit feedback the learner sees only the reward of the ar
 Exp3 replaces the unseen reward vector by the importance-weighted estimate
 `ĝ(a) = x 1[a = I] / p(I)`.
 
+Exp3's exponential weights already make every probability positive; its uniform mixing adds the
+floor `γ / k` (`exp3Prob_ge`), which bounds every estimate by `k / γ` as Auer et al.'s analysis
+needs.
+
 ## Main results
 
-* `sum_mul_importanceWeight`: one round of importance weighting is unbiased for an arm of positive
-  sampling probability; `sum_mul_importanceWeight_of_eq_zero`: an arm that is never sampled has
+* `sum_mul_importanceEstimate`: one round of importance weighting is unbiased for an arm of positive
+  sampling probability; `sum_mul_importanceEstimate_of_eq_zero`: an arm that is never sampled has
   mean estimate `0`, so the estimate is biased exactly when that arm's reward is nonzero.
 * `exp3Prob_zero`: before any observation the Exp3 probabilities are `1 / k` (a real identity for
   every `γ`); `exp3_zero_apply_toReal`: the same for the policy, `γ ∈ (0, 1]`.
@@ -34,11 +38,11 @@ Exp3 replaces the unseen reward vector by the importance-weighted estimate
   feedback along the path that plays arm `0`, yet different realized regrets, so no function of
   the bandit feedback computes the realized regret. Full-information feedback distinguishes them
   (`SameFeedback.xTab_ne_yTab`); a policy that plays arm `1` would, too.
-* `sqrt_mul_log_div_two_le_exp3Bound`: the tuned full-information bound `√(T log k / 2)` is
+* `sqrt_mul_log_div_two_le_two_mul_sqrt`: the tuned full-information bound `√(T log k / 2)` is
   below the tuned Exp3 bound `2 √((e - 1) T k log k)`.
-* `SameFeedback.actionLaw_eq_of_feedback`: on two rounds, two tables that agree on arm `0` in the
-  first round give every policy the same law on the arm sequences that start with arm `0`, even
-  though the second round's play depends on what was observed.
+* `SameFeedback.actionLaw_apply_eq_of_firstReward_eq`: on two rounds, two tables that agree on
+  arm `0` in the first round give every arm sequence starting with arm `0` the same probability
+  under every policy, even though the second round's play depends on what was observed.
 -/
 
 @[expose] public section
@@ -54,27 +58,27 @@ variable {k : ℕ}
 /-! ### Importance weighting -/
 
 /-- The **importance-weighted estimate** of arm `j` when arm `a` was drawn with probability `p a`
-and its reward `x a` observed: `x a / p a` if `a = j`, and `0` otherwise. -/
-noncomputable def importanceWeight (j : Fin k) (x p : Fin k → ℝ) (a : Fin k) : ℝ :=
+and its reward `x a` observed: `x a / p a` if `a = j`, and `0` otherwise. At a draw of probability
+`0` the value is the zero extension `x a / 0 = 0`; it never enters a mean, where it is multiplied
+by `p a = 0`. -/
+noncomputable def importanceEstimate (j : Fin k) (x p : Fin k → ℝ) (a : Fin k) : ℝ :=
   if j = a then x a / p a else 0
 
 /-- **Importance weighting is unbiased** for an arm `j` of positive probability: if arm `a` is
 drawn with probability `p a` and only its reward `x a` is seen, the estimate of arm `j`,
 `x j / p j` when `j` is drawn and `0` otherwise, has mean `x j`. -/
-theorem sum_mul_importanceWeight {p x : Fin k → ℝ} (j : Fin k) (hp : 0 < p j) :
-    ∑ a, p a * importanceWeight j x p a = x j := by
-  simp only [importanceWeight]
+theorem sum_mul_importanceEstimate {p x : Fin k → ℝ} (j : Fin k) (hp : 0 < p j) :
+    ∑ a, p a * importanceEstimate j x p a = x j := by
+  simp only [importanceEstimate]
   rw [Finset.sum_eq_single j (fun b _ hb => by rw [ite_eq_right (fun h => hb h.symm), mul_zero])
     (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl, mul_div_cancel₀ _ hp.ne']
 
 /-- **An arm that is never drawn has mean estimate `0`**: its own term has weight `p j = 0`, and
 every other draw gives it the estimate `0`, so the mean is `0` whatever its reward; the estimate is
-biased exactly when `x j ≠ 0`. Exp3's exponential weights already make
-every probability positive; its uniform mixing adds the floor `γ / k` (`exp3Prob_ge`), which
-bounds every estimate by `k / γ` as Auer et al.'s analysis needs. -/
-theorem sum_mul_importanceWeight_of_eq_zero {p x : Fin k → ℝ} (j : Fin k) (hp : p j = 0) :
-    ∑ a, p a * importanceWeight j x p a = 0 := by
-  simp only [importanceWeight]
+biased exactly when `x j ≠ 0`. -/
+theorem sum_mul_importanceEstimate_of_eq_zero {p x : Fin k → ℝ} (j : Fin k) (hp : p j = 0) :
+    ∑ a, p a * importanceEstimate j x p a = 0 := by
+  simp only [importanceEstimate]
   rw [Finset.sum_eq_single j (fun b _ hb => by rw [ite_eq_right (fun h => hb h.symm), mul_zero])
     (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl, hp, zero_mul]
 
@@ -167,12 +171,12 @@ theorem not_exists_regret_of_feedback :
   rw [pathRegret_yTab, hx] at hy
   norm_num at hy
 
-/-- **Same feedback, same law, over two rounds.** If two two-round tables give arm `0` the same
-first-round reward, every policy gives every arm sequence that starts with arm `0` the same
-probability on both tables: the second round's draw depends on the observed history, and that
-history is the same. -/
-theorem actionLaw_eq_of_feedback (π : Policy 2) (x y : Fin 2 → Fin 2 → ℝ) (h : x 0 0 = y 0 0)
-    (a : Fin 2 → Fin 2) (ha : a 0 = 0) : actionLaw π x a = actionLaw π y a := by
+/-- **Same first observation, same path probabilities, over two rounds.** If two two-round tables
+give arm `0` the same first-round reward, every policy gives every arm sequence that starts with
+arm `0` the same probability on both tables: the second round's draw depends on the observed
+history, and that history is the same. (The second-round rewards on the path may differ.) -/
+theorem actionLaw_apply_eq_of_firstReward_eq (π : Policy 2) (x y : Fin 2 → Fin 2 → ℝ)
+    (h : x 0 0 = y 0 0) (a : Fin 2 → Fin 2) (ha : a 0 = 0) : actionLaw π x a = actionLaw π y a := by
   rw [actionLaw_apply, actionLaw_apply, Fin.prod_univ_two, Fin.prod_univ_two]
   have h0 : Fin.take 0 (Nat.zero_le 2) (history x a) = Fin.take 0 (Nat.zero_le 2) (history y a) :=
     funext fun s => s.elim0
@@ -191,7 +195,7 @@ end SameFeedback
 /-- **The price of bandit feedback, on the bounds**: for `k ≥ 1` arms and every horizon, the tuned
 full-information Hedge bound `√(T log k / 2)` is at most the tuned Exp3 bound
 `2 √((e - 1) T k log k)`. -/
-theorem sqrt_mul_log_div_two_le_exp3Bound (T : ℕ) (hk : 1 ≤ k) :
+theorem sqrt_mul_log_div_two_le_two_mul_sqrt (T : ℕ) (hk : 1 ≤ k) :
     √(T * Real.log k / 2) ≤ 2 * √((Real.exp 1 - 1) * T * k * Real.log k) := by
   have he : 1 ≤ Real.exp 1 - 1 := by
     have := Real.add_one_lt_exp (one_ne_zero (α := ℝ)); linarith
