@@ -1031,9 +1031,11 @@ commit of `main` merged and every digest taken from it, or, when they are too
 many to list, their count, and `--keys-file replies.md` writes the comment that
 names their declarations, in parts of under 60,000 characters (`replies-2.md`
 and on) when one is not enough. It refuses a head that merges cleanly, and a
-digest that the batch and `main` had set alike by the head's own refresh and
-that `main` changes after it, which the batch's merge would take back: make a
-new batch then. `verify` on the new head checks the batch as before, and that
+head or a batch that git cannot merge into `main` in any other file; for a
+refresh of a refresh, also a digest that the batch and `main` had changed alike
+by the head's own refresh and that `main` changes after it, and a tree other
+than the one the head's own merge into `main` gives: make a new batch then.
+`verify` on the new head checks the batch as before, and that
 each refresh is exactly what `refresh` writes, computed by the same function,
 and runs the scoped check on the merge; a batch merged through such a refresh
 counts as merged. **Publishing a refresh:** its first parent is the pull

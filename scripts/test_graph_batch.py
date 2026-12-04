@@ -926,6 +926,22 @@ class RefreshComments(unittest.TestCase):
         with patch.object(batch, "COMMENT_LIMIT", 100), self.assertRaisesRegex(batch.BatchError, "too long"):
             batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
 
+    def test_a_name_too_long_for_any_part_is_refused_wherever_it_sorts(self) -> None:
+        # The review's case: a name too long for a comment of its own, first or last, never makes one past the limit.
+        for name in ("Ext.a_" + "x" * 2000, "Ext.z_" + "x" * 2000):
+            digests = self.digests(300)
+            digests.main[name] = (None, "2" * 16)
+            with self.subTest(first=name < "Ext.taken"), patch.object(batch, "COMMENT_LIMIT", 2000), \
+                    self.assertRaisesRegex(batch.BatchError, "is too long for a comment of 2000 characters"):
+                batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+            # Shorter, it takes a part of its own, under the limit, wherever it sorts.
+            digests.main.pop(name)
+            digests.main[name[:1700]] = (None, "2" * 16)
+            with patch.object(batch, "COMMENT_LIMIT", 2000):
+                comments = batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+            self.assertTrue(all(len(comment) < 2000 for comment in comments), [len(c) for c in comments])
+            self.assertEqual(sum(name[:1700] in comment for comment in comments), 1)
+
     def test_the_description_lists_every_digest_or_points_to_the_comments(self) -> None:
         digests = self.digests(30)
         text = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, comments=1)
@@ -3288,9 +3304,9 @@ class Batches(unittest.TestCase):
                     result = self.tool(command, refreshed)
                     self.assertEqual(result.returncode, 1, result.stdout)
                     self.assertNotIn(f"graph_batch.py refresh {refreshed}", result.stdout)
-                    self.assertIn(f"the batch and main had set the docstring digest of 1 declaration alike by {first}, "
-                                  "which main changes or removes after it: Ext.fields; make a new batch",
-                                  result.stderr)
+                    self.assertIn(f"the batch and main had changed the docstring digest of 1 declaration alike by "
+                                  f"{first}, both setting it or both removing it, which main changes, removes or "
+                                  "restores after it: Ext.fields; make a new batch", result.stderr)
 
     def test_a_refresh_past_the_bound_lists_every_digest_in_its_comment(self) -> None:
         # The review's fixture: 1,050 digests main adds, too many for the description, which names none of them.
@@ -3325,6 +3341,113 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", refreshed)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(all(f"{name}: added {value}\n" in result.stdout for name, value in added.items()))
+
+
+    def test_a_digest_both_removed_that_main_then_restores_stops_a_second_refresh(self) -> None:
+        # The review's case: a digest the batch and main both remove, which main then restores. Merged from the batch
+        # alone the restored digest would be erased, so verify and refresh both refuse.
+        self.add("MathlibExt/Algebra/Groups.lean", "retired")
+        retired = sync.digest("retired holds.")
+        state = self.root / "scripts/wiki-sync.json"
+        state.write_text(json.dumps({"docstrings": dict(sorted({**json.loads(state.read_text())["docstrings"],
+                                                                  "Ext.retired": retired}.items()))},
+                                    indent=0, ensure_ascii=False) + "\n")
+        self.base = self.commit("a documented declaration with a digest and no page")
+        self.lean_only_merges()
+        self.merge(5, lambda: self.remove("MathlibExt/Algebra/Groups.lean", "retired"))
+        through = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        self.assertEqual(self.digests_at(through)["Ext.retired"], retired)
+        self.assertNotIn("Ext.retired", self.digests_at(commit))
+        first = self.digest_pr(9, {"Ext.retired": None, "Ext.cosets": sync.digest("Cosets partition the group.")})
+        refreshed, _ = self.refresh(commit)
+        self.assertNotIn("Ext.retired", self.digests_at(refreshed))
+        self.digest_pr(10, {"Ext.retired": retired, "Ext.cosets_card": sync.digest("cosets_card holds.")})
+        self.assertEqual(self.conflicted("main", refreshed), ["scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn(f"graph_batch.py refresh {refreshed}", result.stdout)
+            self.assertIn(f"the batch and main had changed the docstring digest of 1 declaration alike by {first}, both "
+                          "setting it or both removing it, which main changes, removes or restores after it: "
+                          "Ext.retired; make a new batch", result.stderr)
+
+    def test_a_second_refresh_needs_its_own_head_to_conflict_only_in_the_digests(self) -> None:
+        # The review's case: main renames a folder page the batch extends, and a first refresh follows the rename. Main
+        # then removes the renamed page and writes a new one at its first path: the head no longer merges in that page,
+        # though the batch alone does, so verify and refresh both refuse.
+        commit, _ = self.batch_on_main()
+        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        self.assertIn(f"{folder}/README.md", self.git("diff", "--name-only", f"{commit}^", commit).split())
+
+        def rename() -> None:
+            self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
+            self.cosets()
+
+        self.graph_pr(9, rename)
+        refreshed, _ = self.refresh(commit)
+        self.assertIn("sylow-count.md", self.git("show", f"{refreshed}:{folder}/index.md"))
+
+        def recreate() -> None:
+            (self.root / folder / "index.md").unlink()
+            self.write(f"{folder}/README.md", "# Sylow theorems\n\n" + "".join(
+                f"A longer introduction to the Sylow theorems, line {at}.\n" for at in range(30))
+                + "\n- [Sylow](sylow.md)\n")
+            self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")
+
+        main = self.graph_pr(10, recreate)
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        self.assertNotEqual(self.conflicted(main, refreshed), [])
+        self.assertNotIn("scripts/wiki-sync.json", ", ".join(path for path in self.conflicted(main, refreshed)
+                                                            if path != "scripts/wiki-sync.json"))
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{refreshed} no longer merges cleanly into {main}: git cannot merge ", result.stderr)
+            self.assertIn(f"{folder}/", result.stderr)
+
+    def test_a_second_refresh_needs_the_batch_to_conflict_only_in_the_digests(self) -> None:
+        # Main writes the folder page exactly as the batch extends it, and a first refresh takes it alike; main then
+        # rewrites the batch's lines. The head merges that cleanly, but the batch, from which the refresh is computed,
+        # does not, so verify and refresh both refuse.
+        commit, _ = self.batch_on_main()
+        page = "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md"
+        made = self.git("show", f"{commit}:{page}")
+        self.assertIn("- [Sylow count](sylow-count.md)", made)
+        self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
+        refreshed, _ = self.refresh(commit)
+        main = self.graph_pr(10, lambda: (
+            self.write(page, made.replace("- [Sylow count](sylow-count.md)", "- [Counting Sylow subgroups](sylow-count.md)")
+                       + "\n"), self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")))
+        self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
+        self.assertEqual(self.conflicted(main, commit), [page, "scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"the batch {commit} no longer merges cleanly into {main}: git cannot merge {page}; make a "
+                          "new batch", result.stderr)
+
+    def test_a_second_refresh_must_be_its_heads_own_merge_into_main(self) -> None:
+        # Main writes the folder page exactly as the batch extends it, and a first refresh takes it alike; main then
+        # puts the page back as it was. The head's merge drops the batch's lines, which the batch's own merge would
+        # bring back, so verify and refresh both refuse.
+        commit, through = self.batch_on_main()
+        page = "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md"
+        made, before = self.git("show", f"{commit}:{page}"), self.git("show", f"{through}:{page}")
+        self.assertNotEqual(made, before)
+        self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
+        refreshed, _ = self.refresh(commit)
+        main = self.graph_pr(10, lambda: (self.write(page, before + "\n"),
+                                          self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")))
+        self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"merged into {main}, {refreshed} gives other files than the batch {commit} merged into it: "
+                          f"{page}; make a new batch", result.stderr)
 
     def test_a_clean_merge_is_no_refresh(self) -> None:
         commit, _ = self.batch_on_main()

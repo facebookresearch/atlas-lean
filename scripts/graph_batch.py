@@ -61,8 +61,9 @@ whose second is main's HEAD. Its tree is always the batch's own merge into main,
 writes for the batch and main, scripts/wiki-sync.json merged key by key from the batch's `Graph-sync-through:` commit
 (see refreshed_tree). It prints a description that names the commit of main merged and every digest taken from it, or,
 past BODY_LIMIT, their count, and --keys-file writes the comments that name them (see refresh_comments). It refuses a REV
-that merges cleanly already, any other conflict, and a digest the batch and main had set alike by REV's own merge that
-main changes after it. verify takes such a head too: it checks the batch as above, that each refresh is exactly what
+that merges cleanly already, any other conflict, of REV's or of the batch's, and, for a refresh of a refresh, a digest
+the batch and main had changed alike by REV's own merge that main changes after it, or a tree other than REV's own
+merge into main gives. verify takes such a head too: it checks the batch as above, that each refresh is exactly what
 refresh writes, with the one function refresh uses (see check_refresh), and the merge as the scoped check reads it; and
 a batch merged through such a refresh counts as merged (see merged_batch).
 
@@ -1801,36 +1802,58 @@ def refreshed_tree(head: str, commit: str, through: str, onto: str, since: str) 
     *since* (*through* for the batch). The one function refresh, verify's check of a refresh (check_refresh) and
     verify's merge into a newer main use, so that they cannot disagree. It is always the batch's merge into *onto*:
     `git merge-tree`'s tree, every file merged but scripts/wiki-sync.json, which is merged key by key from *through*,
-    the batch's file and main's (merge_digests), with the merged digests. BatchError, saying why, when *head* merges
-    cleanly into *onto*, needing no refresh; when git cannot merge another file of the batch, two digests conflict, or
-    the merge leaves scripts/taxonomy.json unreadable; and when the batch and main had set a digest alike by *since*
-    that main changes or removes after it, which the batch's merge would take back: a new batch is made then."""
-    clean, tree, conflicted = merge_tree(onto, head)
+    the batch's file and main's (merge_digests), with the merged digests. BatchError, saying why and to make a new
+    batch, unless every rule holds:
+
+    - *head* does not merge cleanly into *onto*, or it would need no refresh, and git cannot merge scripts/wiki-sync.json
+      alone of its files, the pair the push and the merge queue merge;
+    - nor of the batch's, merged into *onto*;
+    - no digest two digests conflict over, and scripts/taxonomy.json readable once merged;
+    - for a refresh of a refresh, no declaration whose digest the batch and main had both changed alike by *since*,
+      both setting it or both removing it, that main changes, removes or restores after it: the batch's merge would
+      take back what main did;
+    - and, for a refresh of a refresh, the tree is the one *head* merged into *onto* gives, with scripts/wiki-sync.json
+      merged key by key from *since*, its merge base: else the push would carry a change that merge does not make."""
+    def refuse(why: str) -> BatchError:
+        return BatchError(f"{why}; make a new batch from a fresh main")
+
+    def listed(paths: list[str]) -> str:
+        return ", ".join(paths[:10]) + (", …" if len(paths) > 10 else "")
+
+    clean, head_tree, conflicted = merge_tree(onto, head)
     if clean:
         raise BatchError(f"{head} merges cleanly into {onto}: it needs no refresh, and a new head would only dismiss "
                          "its approvals")
-    if since != through:
-        texts = blobs([f"{rev}:{DIGESTS_PATH}" for rev in (through, commit, since, onto)])
-        if any(data is None for data in texts.values()):
-            raise BatchError(f"{DIGESTS_PATH} is missing where the batch was made, on it or on main: make a new batch "
-                             "from a fresh main")
-        was, ours, then, now = (digests_of(data, where) for data, where in zip(texts.values(), (
-            "where the batch was made", "on the batch", f"at {since}", "on main")))
-        if changed := sorted(key for key, value in ours.items() if then.get(key) == value != was.get(key)
-                             and now.get(key) != value):
-            raise BatchError(f"the batch and main had set the docstring digest of {len(changed)} declaration"
-                             f"{'s' * (len(changed) != 1)} alike by {since}, which main changes or removes after it: "
-                             f"{', '.join(changed[:10])}{', …' if len(changed) > 10 else ''}; make a new batch from a "
-                             "fresh main")
+    if others := [path for path in conflicted if path != DIGESTS_PATH]:
+        raise refuse(f"{'the batch' if head == commit else head} no longer merges cleanly into {onto}: git cannot merge "
+                     f"{listed(others)}")
+    tree = head_tree
     if head != commit:
         _, tree, conflicted = merge_tree(onto, commit)
-    if others := [path for path in conflicted if path != DIGESTS_PATH]:
-        raise BatchError(f"the batch no longer merges cleanly into {onto}: git cannot merge "
-                         f"{', '.join(others[:10])}{', …' if len(others) > 10 else ''}; make a new batch from a fresh "
-                         "main")
+        if others := [path for path in conflicted if path != DIGESTS_PATH]:
+            raise refuse(f"the batch {commit} no longer merges cleanly into {onto}: git cannot merge {listed(others)}")
+        texts = blobs([f"{rev}:{DIGESTS_PATH}" for rev in (through, commit, since, onto)])
+        if any(data is None for data in texts.values()):
+            raise refuse(f"{DIGESTS_PATH} is missing where the batch was made, on it or on main")
+        was, ours, then, now = (digests_of(data, where) for data, where in zip(texts.values(), (
+            "where the batch was made", "on the batch", f"at {since}", "on main")))
+        if changed := sorted(key for key in was.keys() | ours.keys()
+                             if then.get(key) == ours.get(key) != was.get(key) and now.get(key) != ours.get(key)):
+            raise refuse(f"the batch and main had changed the docstring digest of {len(changed)} declaration"
+                         f"{'s' * (len(changed) != 1)} alike by {since}, both setting it or both removing it, which "
+                         f"main changes, removes or restores after it: {listed(changed)}")
     digests = digest_merge(through, commit, onto)
     tree = tree_with(tree, {DIGESTS_PATH: git("hash-object", "-w", "--stdin", data=digests.data).decode().strip()})
     readable_taxonomy(tree, onto)
+    if head != commit:
+        merged = digest_merge(since, head, onto)
+        actual = tree_with(head_tree, {DIGESTS_PATH: git("hash-object", "-w", "--stdin", data=merged.data)
+                                       .decode().strip()})
+        if actual != tree:
+            differ = sorted(os.fsdecode(path) for path in git("diff-tree", "-r", "-z", "--name-only", "--no-renames",
+                                                              tree, actual).split(b"\0") if path)
+            raise refuse(f"merged into {onto}, {head} gives other files than the batch {commit} merged into it: "
+                         f"{listed(differ)}")
     return tree, digests
 
 
@@ -2969,14 +2992,18 @@ def refresh_comments(commit: str, refreshed: str, onto: str, digests: DigestMerg
     parts: list[list[str]] = [[]]
     size = empty
     for name in names:
+        if empty + len(name) + 1 >= COMMENT_LIMIT:
+            raise BatchError(f"the declaration name {name[:80]}… is too long for a comment of {COMMENT_LIMIT} "
+                             "characters")
         if parts[-1] and size + len(name) + 1 >= COMMENT_LIMIT:
             parts.append([])
             size = empty
         parts[-1].append(name)
         size += len(name) + 1
-    if size >= COMMENT_LIMIT:
-        raise BatchError(f"a declaration's name is too long for a comment of {COMMENT_LIMIT} characters")
-    return [comment(part, at, len(parts)) for at, part in enumerate(parts, 1)]
+    found = [comment(part, at, len(parts)) for at, part in enumerate(parts, 1)]
+    if any(len(text) >= COMMENT_LIMIT for text in found):
+        raise BatchError(f"a comment would hold {COMMENT_LIMIT} characters or more")
+    return found
 
 
 def refresh_description(commit: str, through: str, refreshed: str, onto: str, digests: DigestMerge,
