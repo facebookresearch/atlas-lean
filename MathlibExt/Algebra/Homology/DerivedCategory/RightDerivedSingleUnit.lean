@@ -1254,8 +1254,20 @@ private theorem ι_map_mapHomotopyPlusSingleIso_inv_app_eq (M : C) :
   have hfinish := congrArg (fun z =>
     (HomotopyCategory.quotient D (up ℤ)).map
       ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M) ≫ z) hmapId
-  simp only [hComp, Category.assoc, Category.id_comp, Category.comp_id]
-  exact hfinish.trans (Category.comp_id _)
+  simp only [hComp]
+  let q := (HomotopyCategory.quotient D (up ℤ)).map
+    ((HomologicalComplex.singleMapHomologicalComplex F (up ℤ) 0).inv.app M)
+  have hleft : (𝟙 _ ≫ 𝟙 _) ≫ q = q :=
+    (congrArg (fun z => z ≫ q) (Category.id_comp (𝟙 _))).trans (Category.id_comp q)
+  have hprefix := congrArg (fun z => z ≫
+    (F.mapHomotopyCategory (up ℤ)).map
+      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) ≫ 𝟙 _) hleft
+  have hsuffix : q ≫ (F.mapHomotopyCategory (up ℤ)).map
+      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) ≫ 𝟙 _ =
+    q ≫ (F.mapHomotopyCategory (up ℤ)).map
+      ((HomotopyCategory.Plus.singleFunctorCompιIso C 0).inv.app M) :=
+    (Category.assoc _ _ _).symm.trans (Category.comp_id _)
+  exact hprefix.trans (hsuffix.trans (hfinish.trans (Category.comp_id q)))
 
 private theorem mapSingleQhIso_inv_app_eq (M : C) :
     (mapSingleQhIso F 0).inv.app M =
@@ -1417,8 +1429,8 @@ private theorem actualSingleDerivedUnit_eq_cochain (M : C) :
       HomotopyCategory.singleFunctor, HomotopyCategory.singleFunctors,
       SingleFunctors.lift, SingleFunctors.postcomp, ObjectProperty.lift,
       CochainComplex.Plus.ι, CochainComplex.singleFunctor, Functor.comp_obj] at h ⊢
-    simp only [ObjectProperty.ι_obj, ObjectProperty.ι_map] at h
-    dsimp only [ObjectProperty.ι, inducedFunctor] at h
+    simp only [ObjectProperty.ι_obj, ObjectProperty.ι_map] at h ⊢
+    dsimp only [ObjectProperty.ι, inducedFunctor, Functor.comp_map] at h ⊢
     simpa only [Category.assoc] using h
 
   exact hunit.trans hclosed
