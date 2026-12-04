@@ -19,8 +19,11 @@ public import Mathlib.CategoryTheory.EpiMono
 
 In an abelian category `C`, a chain complex with projective terms maps
 to any augmented complex whose augmentation is a quasi-isomorphism.
-Such maps extending the same resolved-object map are homotopic. The
-target terms need not be projective.
+The target terms need not be projective. The native theorem
+`ChainComplex.projectiveHomotopyOfCompQuasiIso` makes maps extending the same
+resolved-object map homotopic. This module proves that they induce equal homology
+maps after any additive functor, without requiring that functor to preserve
+the target augmentation's quasi-isomorphism.
 -/
 
 @[expose] public section

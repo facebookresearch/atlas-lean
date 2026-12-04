@@ -16,7 +16,6 @@ Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/
 Authors: Markus Himmel, Kim Morrison, Jakob von Raumer, Joël Riou
 -/
 
--- Author: @toskua, Avocado
 module
 
 public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
@@ -101,8 +100,17 @@ private def liftAugmentedFSucc (K L : ChainComplex C ℕ)
     rw [Category.assoc, w, ← Category.assoc, K.d_comp_d, zero_comp]
   exact ⟨(hS n).liftFromProjective t ht, (hS n).liftFromProjective_comp t ht⟩
 
-/-- A projective-term augmented source lifts along an epimorphic, exact
-augmented target, over the specified morphism of augmentation objects. -/
+/-- Let `C` be abelian, let `K,L` be chain complexes indexed by `ℕ`, and let
+`ε : K → Y[0]` and `ρ : L → Z[0]` be augmentations. Assume every `K_n` is
+projective, `ρ₀` is epimorphic, and the rows `L₁ → L₀ → Z` and
+`L_(n+2) → L_(n+1) → L_n` are exact for every `n`.
+
+For `f : Y → Z`, construct the chain map by `ChainComplex.mkHom`. Its degree-zero
+component is `Projective.factorThru (ε₀ ≫ f) ρ₀`. Its degree-one component lifts
+`K.d 1 0 ≫ a₀` through the augmentation row using `h₀.liftFromProjective`; the
+component in degree `n+2` lifts `K.d (n+2) (n+1) ≫ a_(n+1)` through the row `hS n`
+using `liftFromProjective`. These lifts satisfy the chain equations. No
+projectivity of the target terms is required. -/
 @[no_expose]
 def liftToAugmentedExact (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
     (ε : K ⟶ (single₀ C).obj Y) (ρ : L ⟶ (single₀ C).obj Z)
@@ -117,8 +125,12 @@ def liftToAugmentedExact (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
     (liftAugmentedFOne_comm f K L ε ρ hK h₀)
     (fun n p ↦ liftAugmentedFSucc K L hK hS n p.1 p.2.1 p.2.2)
 
-/-- The degree-zero component of the lift composes with the target
-augmentation to the original augmentation followed by `f`. -/
+/-- Let `C` be abelian, let `K,L` be `ℕ`-indexed chain complexes, and let
+`ε : K → Y[0]` and `ρ : L → Z[0]` be augmentations. Suppose every `K_n` is
+projective, `ρ₀` is epimorphic, the augmentation row `L₁ → L₀ → Z` is exact,
+and every row `L_(n+2) → L_(n+1) → L_n` is exact. For any `f : Y → Z`, the
+constructed map `a = liftToAugmentedExact f K L ε ρ hK h₀ hS` satisfies
+`a₀ ≫ ρ₀ = ε₀ ≫ f`. -/
 @[reassoc (attr := simp)]
 theorem liftToAugmentedExact_f_zero_comp (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
     (ε : K ⟶ (single₀ C).obj Y) (ρ : L ⟶ (single₀ C).obj Z)
@@ -131,7 +143,12 @@ theorem liftToAugmentedExact_f_zero_comp (f : Y ⟶ Z) (K L : ChainComplex C ℕ
   rw [liftToAugmentedExact, ChainComplex.mkHom_f_0]
   exact liftAugmentedFZero_comp f K L ε ρ hK
 
-/-- The constructed chain map extends `f` over the two given augmentations. -/
+/-- Let `C` be abelian, let `K,L` be `ℕ`-indexed chain complexes, and let
+`ε : K → Y[0]` and `ρ : L → Z[0]` be augmentations. Assume every `K_n` is
+projective, `ρ₀` is epimorphic, the augmentation row `L₁ → L₀ → Z` is exact,
+and every row `L_(n+2) → L_(n+1) → L_n` is exact. For `f : Y → Z`, the chain
+map `a = liftToAugmentedExact f K L ε ρ hK h₀ hS` satisfies
+`a ≫ ρ = ε ≫ (single₀ C).map f`. -/
 @[reassoc (attr := simp)]
 theorem liftToAugmentedExact_commutes (f : Y ⟶ Z) (K L : ChainComplex C ℕ)
     (ε : K ⟶ (single₀ C).obj Y) (ρ : L ⟶ (single₀ C).obj Z)
@@ -160,15 +177,24 @@ namespace CategoryTheory.ProjectiveResolution
 
 variable {C : Type u} [Category.{v} C] [Abelian C] {Y Z : C}
 
-/-- An augmented projective-term source maps to a projective resolution,
-using only the exactness and epimorphic augmentation of the target. -/
+/-- Let `C` be abelian, let `K` be an `ℕ`-indexed chain complex with projective
+terms, let `ε : K → Y[0]` be an augmentation, and let `Q` be a projective
+resolution of `Z`. For `f : Y → Z`, define the chain map by
+`ChainComplex.liftToAugmentedExact f K Q.complex ε Q.π hK Q.exact₀ Q.exact_succ`.
+The resolution supplies the epimorphism `Q.π₀` and the exact augmentation and
+successor rows; the construction uses these properties, not target-term
+projectivity. No exactness of the source complex is assumed. -/
 @[no_expose]
 def liftFromComplex (f : Y ⟶ Z) (K : ChainComplex C ℕ)
     (ε : K ⟶ (ChainComplex.single₀ C).obj Y) (Q : ProjectiveResolution Z)
     (hK : ∀ n, Projective (K.X n)) : K ⟶ Q.complex :=
   ChainComplex.liftToAugmentedExact f K Q.complex ε Q.π hK Q.exact₀ Q.exact_succ
 
-/-- The degree-zero lift composes with the resolution augmentation to `ε₀ ≫ f`. -/
+/-- Let `C` be abelian, let `K` be an `ℕ`-indexed chain complex with projective
+terms, let `ε : K → Y[0]` be an augmentation, and let `Q` be a projective
+resolution of `Z`. Its augmentation `Q.π₀` is epimorphic and its augmentation
+and successor rows are exact. For `f : Y → Z`, the map
+`a = liftFromComplex f K ε Q hK` satisfies `a₀ ≫ Q.π₀ = ε₀ ≫ f`. -/
 @[reassoc (attr := simp)]
 theorem liftFromComplex_f_zero_comp (f : Y ⟶ Z) (K : ChainComplex C ℕ)
     (ε : K ⟶ (ChainComplex.single₀ C).obj Y) (Q : ProjectiveResolution Z)
@@ -176,7 +202,12 @@ theorem liftFromComplex_f_zero_comp (f : Y ⟶ Z) (K : ChainComplex C ℕ)
     (liftFromComplex f K ε Q hK).f 0 ≫ Q.π.f 0 = ε.f 0 ≫ f :=
   ChainComplex.liftToAugmentedExact_f_zero_comp f K Q.complex ε Q.π hK Q.exact₀ Q.exact_succ
 
-/-- The lifted chain map extends `f` over the given augmentations. -/
+/-- Let `C` be abelian, let `K` be an `ℕ`-indexed chain complex with projective
+terms, let `ε : K → Y[0]` be an augmentation, and let `Q` be a projective
+resolution of `Z`. The target resolution supplies an epimorphic augmentation
+and exact augmentation and successor rows. For `f : Y → Z`, the constructed
+map `a = liftFromComplex f K ε Q hK` satisfies
+`a ≫ Q.π = ε ≫ (ChainComplex.single₀ C).map f`. -/
 @[reassoc (attr := simp)]
 theorem liftFromComplex_commutes (f : Y ⟶ Z) (K : ChainComplex C ℕ)
     (ε : K ⟶ (ChainComplex.single₀ C).obj Y) (Q : ProjectiveResolution Z)
