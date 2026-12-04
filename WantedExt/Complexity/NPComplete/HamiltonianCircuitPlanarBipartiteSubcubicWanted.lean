@@ -21,13 +21,14 @@ on Computing 11 (1982), 676-686, doi:10.1137/0211056.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -49,7 +50,7 @@ Papadimitriou and Szwarcfiter use it as the source problem of their grid-graph r
 in NP is immediate (the circuit is a certificate).
 
 The instance, the graph and the question are those of HAMILTONIAN CIRCUIT
-(`HamiltonianCycleUndirectedWanted`), reused unchanged: a vertex count `n` and an edge list on
+(`HamiltonianCycleUndirectedDefs`), reused unchanged: a vertex count `n` and an edge list on
 `Fin n` (`HamiltonianCycleUndirected.HamiltonianCycleUndirectedInstance`,
 `HamiltonianCycleUndirected.Graph`), the parent's well-formedness
 (`HamiltonianCycleUndirected.WellFormed`: `0 < n` and a simple edge list), and the question
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open Classical in
@@ -87,12 +86,18 @@ noncomputable def hamiltonianCircuitPlanarBipartiteSubcubicDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT ON PLANAR BIPARTITE GRAPHS OF MAXIMUM DEGREE 3 is NP-complete.** Source:
-Garey and Johnson (1979), [GT37]; Akiyama, Nishizeki and Saito (1980). -/
-public theorem_wanted hamiltonianCircuitPlanarBipartiteSubcubic_npComplete :
-    hamiltonianCircuitPlanarBipartiteSubcubicDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitPlanarBipartiteSubcubicDec
+/-- **HAMILTONIAN CIRCUIT ON PLANAR BIPARTITE GRAPHS OF MAXIMUM DEGREE 3 belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitPlanarBipartiteSubcubic_mem_NP :
+    hamiltonianCircuitPlanarBipartiteSubcubicDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT ON PLANAR BIPARTITE GRAPHS OF MAXIMUM DEGREE 3.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Akiyama, Nishizeki and
+Saito (1980). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitPlanarBipartiteSubcubic :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitPlanarBipartiteSubcubicDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitPlanarBipartiteSubcubic

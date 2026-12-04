@@ -19,11 +19,12 @@ one-processor schedule).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 
@@ -44,7 +45,7 @@ because the start times themselves are a certificate of polynomial bit length: m
 earlier never increases late work, so some optimal schedule starts every job by
 `n + ∑_j p_j`, and its total late work is checked with binary arithmetic. A nonpreemptive
 schedule is a one-processor schedule `σ` of start times as in Garey and Johnson's [SS1]
-(`IsOneProcessorSchedule` from `SequencingToMinimizeWeightedTardinessWanted`: one-to-one, and a
+(`IsOneProcessorSchedule` from `SequencingToMinimizeWeightedTardinessDefs`: one-to-one, and a
 job starting later than another starts no earlier than the other's completion); job `j`
 completes at `C_j = σ(j) + p_j`. Idle time is allowed, which does not change the question
 because late work does not decrease when completion times grow. Processing times, due dates
@@ -54,11 +55,9 @@ and `K` are arbitrary nonnegative integers, so every decoded instance is well fo
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the jobs, job `j` being the `j`-th pair `(p_j, d_j)` of processing time and
@@ -97,12 +96,17 @@ noncomputable def totalLateWorkDec :
   | some i => decide (TotalLateWorkFeasible i)
   | none => false
 
-/-- **SINGLE-MACHINE TOTAL LATE WORK is NP-complete.** Source: Potts and Van Wassenhove
-(1992). -/
-public theorem_wanted totalLateWork_npComplete :
-    totalLateWorkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L totalLateWorkDec
+/-- **SINGLE-MACHINE TOTAL LATE WORK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted totalLateWork_mem_NP :
+    totalLateWorkDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SINGLE-MACHINE TOTAL LATE WORK.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Potts and Van Wassenhove (1992). -/
+public theorem_wanted satDec_polyManyOneRed_totalLateWork :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec totalLateWorkDec
 
 end MetaMathlibExt.Complexity.NPComplete.TotalLateWork
