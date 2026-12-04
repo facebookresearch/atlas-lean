@@ -13,11 +13,14 @@ public import MathlibExt.GameTheory.SocialChoice.ArrowUnanimity
 
 /-! # Arrow's theorem with unanimity on identical ballots, for any type of alternatives
 
-Nisan's form of Arrow's theorem: unanimity on identical ballots and independence of irrelevant
-alternatives force the social ranking to equal one fixed voter's whole ballot. Here the
-alternatives may form any type with at least three distinct elements; the electorate is finite.
-It combines `ArrowWanted.isPareto_iff_unanimous_of_isIIA` and
-`ArrowWanted.isDictator_iff_eq_ballot` with
+Arrow's General Possibility Theorem is stated here in Nisan's strict-ranking formulation:
+unanimity on identical ballots and independence of irrelevant alternatives force the social
+ranking to equal one fixed voter's whole ballot. The set of alternatives need not be finite;
+it must contain at least three elements. We also treat an empty electorate, for which unanimity
+is impossible. That boundary case is an extension in this module.
+
+For a nonempty finite electorate, the proof combines `ArrowWanted.isPareto_iff_unanimous_of_isIIA`
+and `ArrowWanted.isDictator_iff_eq_ballot` with
 `ArrowArbitraryAlternatives.arrow_impossibility_arbitrary_alternatives`.
 -/
 
@@ -37,12 +40,15 @@ every profile $p$ of strict total orders on $A$, one per voter. Suppose $F$ sati
 ($F$ returns $r$ whenever every voter submits the same order $r$) and independence of irrelevant
 alternatives (the social comparison of $a$ and $b$ depends only on the voters' comparisons of
 $a$ and $b$). Then $F$ is a dictatorship: some voter $v$ has $F(p) = p_v$ for every profile $p$.
-The electorate need not be assumed nonempty: with no voters, no social welfare function is
-unanimous, so the statement holds vacuously.
+Unlike `ArrowWanted.exists_eq_ballot_of_unanimous_of_isIIA`, this result does not require
+finitely many alternatives or a nonempty electorate. The empty-electorate case is this module's
+extension: no social welfare function can then return every identical ballot unchanged.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in
-*Algorithmic Game Theory* (N. Nisan, T. Roughgarden, É. Tardos, V. V. Vazirani, eds.), Cambridge
-University Press, 2007, Chapter 9, §9.2.3, Definition 9.2 and Theorem 9.3.
+Primary source: K. J. Arrow, *Social Choice and Individual Values*, Wiley (1951; 2nd ed. 1963),
+General Possibility Theorem. For the strict-ranking formulation with whole-ballot unanimity and
+dictatorship, see N. Nisan, "Introduction to mechanism design (for computer scientists)", in
+*Algorithmic Game Theory*, Cambridge University Press (2007), §9.2.3, Definition 9.2 and
+Theorem 9.3.
 -/
 theorem exists_eq_ballot_of_unanimous_of_isIIA_arbitrary
     {Alt : Type u} {Voter : Type v} [Finite Voter]
