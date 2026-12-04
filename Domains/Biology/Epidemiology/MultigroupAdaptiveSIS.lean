@@ -142,13 +142,14 @@ omit [Fintype ι] in
 theorem zero_mem_cube : (0 : ℝ × ℝ × ℝ) ∈ Icc (0 : ℝ × ℝ × ℝ) 1 :=
   ⟨le_rfl, zero_le_one⟩
 
-/-- The argument `(y_i, y_j, ȳ)` of the awareness functions `f^br_ij` and `f^cr_ij` at prevalences
-`y`, where `ȳ = (1/n) ∑_k y_k` is the mean prevalence of the `n` communities. -/
+/-- **Awareness argument of the multigroup adaptive NIMFA model.** The argument `(y_i, y_j, ȳ)`
+of the awareness functions `f^br_ij` and `f^cr_ij` at prevalences `y`, where `ȳ = (1/n) ∑_k y_k` is
+the mean prevalence of the `n` communities. -/
 noncomputable def awareness (y : ι → ℝ) (i j : ι) : ℝ × ℝ × ℝ :=
   (y i, y j, (∑ k, y k) / Fintype.card ι)
 
-/-- A state `(y, z)` of prevalences `y_i` and link densities `z_ij` is **feasible** when every
-`y_i` and every `z_ij` lies in `[0, 1]`. -/
+/-- **Feasible state of the multigroup adaptive NIMFA model.** A state `(y, z)` of prevalences
+`y_i` and link densities `z_ij` is feasible when every `y_i` and every `z_ij` lies in `[0, 1]`. -/
 def IsFeasible (y : ι → ℝ) (z : ι → ι → ℝ) : Prop :=
   (∀ i, y i ∈ Icc (0 : ℝ) 1) ∧ ∀ i j, z i j ∈ Icc (0 : ℝ) 1
 
@@ -156,39 +157,40 @@ namespace Params
 
 variable (p : Params ι)
 
-/-- The right-hand side `-δ_i y_i + (1 - y_i) ∑_j β_ij y_j z_ij` of the prevalence equation of
-community `i` of the multigroup adaptive NIMFA model (Achterberg, Sensi and Sottile 2025,
-Eq. (2)), at prevalences `y` and link densities `z`. -/
+/-- **Prevalence rate of the multigroup adaptive NIMFA model.** The right-hand side
+`-δ_i y_i + (1 - y_i) ∑_j β_ij y_j z_ij` of the prevalence equation of community `i` (Achterberg,
+Sensi and Sottile 2025, Eq. (2)), at prevalences `y` and link densities `z`. -/
 def prevalenceRate (y : ι → ℝ) (z : ι → ι → ℝ) (i : ι) : ℝ :=
   -(p.δ i * y i) + (1 - y i) * ∑ j, p.β i j * y j * z i j
 
-/-- The right-hand side `-ζ_ij z_ij f^br_ij(y_i, y_j, ȳ) + ξ_ij (1 - z_ij) f^cr_ij(y_i, y_j, ȳ)`
-of the equation of the link density `z_ij` of the multigroup adaptive NIMFA model (Achterberg,
-Sensi and Sottile 2025, Eq. (2)), at prevalences `y` and link densities `z`, with
-`ȳ = (1/n) ∑_k y_k`. -/
+/-- **Link-density rate of the multigroup adaptive NIMFA model.** The right-hand side
+`-ζ_ij z_ij f^br_ij(y_i, y_j, ȳ) + ξ_ij (1 - z_ij) f^cr_ij(y_i, y_j, ȳ)` of the equation of the
+link density `z_ij` (Achterberg, Sensi and Sottile 2025, Eq. (2)), at prevalences `y` and link
+densities `z`, with `ȳ = (1/n) ∑_k y_k`. -/
 noncomputable def linkRate (y : ι → ℝ) (z : ι → ι → ℝ) (i j : ι) : ℝ :=
   -(p.ζ i j * z i j * p.fbr i j (awareness y i j)) +
     p.ξ i j * (1 - z i j) * p.fcr i j (awareness y i j)
 
-/-- The link densities of the disease-free equilibrium,
+/-- **Disease-free link densities of the multigroup adaptive NIMFA model.**
 `z^DFE_ij = ξ_ij f^cr_ij(0) / (ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0))` (Achterberg, Sensi and Sottile
 2025, Section 3.2). -/
 noncomputable def zDFE (i j : ι) : ℝ :=
   p.ξ i j * p.fcr i j 0 / (p.ζ i j * p.fbr i j 0 + p.ξ i j * p.fcr i j 0)
 
-/-- The matrix `M_ij = β_ij z^DFE_ij` of new infections at the disease-free equilibrium
-(Achterberg, Sensi and Sottile 2025, Section 3.3). -/
+/-- **Infection matrix of the multigroup adaptive NIMFA model.** The matrix `M_ij = β_ij z^DFE_ij`
+of new infections at the disease-free equilibrium (Achterberg, Sensi and Sottile 2025,
+Section 3.3). -/
 noncomputable def infectionMatrix : Matrix ι ι ℝ :=
   of fun i j => p.β i j * p.zDFE i j
 
-/-- The next-generation matrix `F = (β_ij z^DFE_ij / δ_i)_{i,j}` of the multigroup adaptive NIMFA
-model (Achterberg, Sensi and Sottile 2025, Eq. (4)). -/
+/-- **Next-generation matrix of the multigroup adaptive NIMFA model.**
+`F = (β_ij z^DFE_ij / δ_i)_{i,j}` (Achterberg, Sensi and Sottile 2025, Eq. (4)). -/
 noncomputable def nextGenMatrix : Matrix ι ι ℝ :=
   of fun i j => p.β i j / p.δ i * p.zDFE i j
 
-/-- `(y, z)` is a **solution** of the multigroup adaptive NIMFA model on `[0, ∞)`: the state
-`(y(t), z(t))` is feasible for every `t ≥ 0`, and at every `t ≥ 0` each prevalence `y_i` and each
-link density `z_ij` has right derivative (derivative within `[0, ∞)`) given by
+/-- **Solution of the multigroup adaptive NIMFA model.** `(y, z)` is a solution on `[0, ∞)`: the
+state `(y(t), z(t))` is feasible for every `t ≥ 0`, and at every `t ≥ 0` each prevalence `y_i` and
+each link density `z_ij` has right derivative (derivative within `[0, ∞)`) given by
 `prevalenceRate` and `linkRate` at `(y(t), z(t))`. -/
 structure IsSolution (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ) : Prop where
   /-- The state stays feasible. -/
@@ -200,8 +202,8 @@ structure IsSolution (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ) : 
   hasDerivWithinAt_z : ∀ t, 0 ≤ t → ∀ i j,
     HasDerivWithinAt (fun s => z s i j) (p.linkRate (y t) (z t) i j) (Ici 0) t
 
-/-- `(y, z)` is an **equilibrium** of the multigroup adaptive NIMFA model: a feasible state at
-which every `prevalenceRate` and every `linkRate` vanishes. -/
+/-- **Equilibrium of the multigroup adaptive NIMFA model.** `(y, z)` is an equilibrium: a feasible
+state at which every `prevalenceRate` and every `linkRate` vanishes. -/
 def IsEquilibrium (y : ι → ℝ) (z : ι → ι → ℝ) : Prop :=
   IsFeasible y z ∧ (∀ i, p.prevalenceRate y z i = 0) ∧ ∀ i j, p.linkRate y z i j = 0
 
@@ -251,10 +253,10 @@ theorem isEquilibrium_zero_iff (z : ι → ι → ℝ) : p.IsEquilibrium 0 z ↔
 
 variable [DecidableEq ι]
 
-/-- The basic reproduction number of the multigroup adaptive NIMFA model,
-`R₀ = ρ(M V⁻¹)` (`NextGenerationMatrix.R0`): the spectral radius of the next-generation matrix of
-van den Driessche and Watmough with new infections `M_ij = β_ij z^DFE_ij` (`infectionMatrix`) and
-recoveries `V = diag(δ_i)` (Achterberg, Sensi and Sottile 2025, Section 3.3). -/
+/-- **Basic reproduction number of the multigroup adaptive NIMFA model.** `R₀ = ρ(M V⁻¹)`
+(`NextGenerationMatrix.R0`): the spectral radius of the next-generation matrix of van den Driessche
+and Watmough with new infections `M_ij = β_ij z^DFE_ij` (`infectionMatrix`) and recoveries
+`V = diag(δ_i)` (Achterberg, Sensi and Sottile 2025, Section 3.3). -/
 noncomputable def R0 : ℝ :=
   NextGenerationMatrix.R0 p.infectionMatrix (diagonal p.δ)
 
@@ -359,15 +361,16 @@ theorem prevalenceRate_one (y : ι → ℝ) (i : ι) :
 
 /-! ### Stability notions for the disease-free equilibrium -/
 
-/-- The disease-free equilibrium `(0, z^DFE)` is **Lyapunov stable**: for every `ε > 0` there is
-`η > 0` such that every solution with `‖y(0)‖ < η` and `‖z(0) - z^DFE‖ < η` satisfies
-`‖y(t)‖ < ε` and `‖z(t) - z^DFE‖ < ε` for all `t ≥ 0` (sup norms). -/
+/-- **Lyapunov stability of the disease-free equilibrium of the multigroup adaptive NIMFA
+model.** For every `ε > 0` there is `η > 0` such that every solution with `‖y(0)‖ < η` and
+`‖z(0) - z^DFE‖ < η` satisfies `‖y(t)‖ < ε` and `‖z(t) - z^DFE‖ < ε` for all `t ≥ 0` (sup
+norms). -/
 def IsStableDFE : Prop :=
   ∀ ε > 0, ∃ η > 0, ∀ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z →
     ‖y 0‖ < η → ‖z 0 - p.zDFE‖ < η → ∀ t, 0 ≤ t → ‖y t‖ < ε ∧ ‖z t - p.zDFE‖ < ε
 
-/-- The disease-free equilibrium `(0, z^DFE)` **attracts every solution**: `y(t) → 0` and
-`z(t) → z^DFE` as `t → ∞`. -/
+/-- **Global attraction to the disease-free equilibrium of the multigroup adaptive NIMFA
+model.** Every solution has `y(t) → 0` and `z(t) → z^DFE` as `t → ∞`. -/
 def IsGloballyAttractingDFE : Prop :=
   ∀ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z →
     Tendsto y atTop (𝓝 0) ∧ Tendsto z atTop (𝓝 p.zDFE)
@@ -1589,12 +1592,12 @@ theorem one_lt_R0_of_sum [Nonempty ι]
 
 end Params
 
-/-- **Reproduction number and equilibria of the multigroup adaptive NIMFA model** (Achterberg,
-Sensi and Sottile 2025, Section 3). Let `ι` be a finite nonempty set of `n` communities and `p`
-parameters of the model (`Params`: curing rates `δ_i > 0`; infection rates `β_ij` forming an
-irreducible nonnegative matrix; link-breaking and link-creation rates `ζ_ij, ξ_ij > 0`; awareness
-functions `f^br_ij`, `f^cr_ij` of `(y_i, y_j, ȳ)`, nonnegative on `[0, 1]³`, with
-`ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0`). Let
+/-- **Threshold dynamics and endemic equilibria of the multigroup adaptive NIMFA model**
+(Achterberg, Sensi and Sottile 2025, Section 3). Let `ι` be a finite nonempty set of `n`
+communities and `p` parameters of the model (`Params`: curing rates `δ_i > 0`; infection rates
+`β_ij` forming an irreducible nonnegative matrix; link-breaking and link-creation rates
+`ζ_ij, ξ_ij > 0`; awareness functions `f^br_ij`, `f^cr_ij` of `(y_i, y_j, ȳ)`, nonnegative on
+`[0, 1]³`, with `ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0) > 0`). Let
 `z^DFE_ij = ξ_ij f^cr_ij(0) / (ζ_ij f^br_ij(0) + ξ_ij f^cr_ij(0))`,
 `F = (β_ij z^DFE_ij / δ_i)_{i,j}`, and `R₀ = ρ(M V⁻¹)` with `M_ij = β_ij z^DFE_ij` and
 `V = diag(δ_i)`. Then:

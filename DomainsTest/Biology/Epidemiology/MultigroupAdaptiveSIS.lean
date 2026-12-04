@@ -84,7 +84,8 @@ noncomputable def params (b : ℝ) (hb : 0 < b) : Params (Fin 2) where
   rate_pos := fun _ _ => by simp [fbrSum]
 
 theorem params_mono (b : ℝ) (hb : 0 < b) (i j : Fin 2) :
-    MonotoneOn ((params b hb).fbr i j) (Icc 0 1) ∧ AntitoneOn ((params b hb).fcr i j) (Icc 0 1) := by
+    MonotoneOn ((params b hb).fbr i j) (Icc 0 1) ∧
+      AntitoneOn ((params b hb).fcr i j) (Icc 0 1) := by
   refine ⟨fun x _ x' _ hxx' => ?_, fun _ _ _ _ _ => le_rfl⟩
   obtain ⟨h1, h2, h3⟩ : x.1 ≤ x'.1 ∧ x.2.1 ≤ x'.2.1 ∧ x.2.2 ≤ x'.2.2 :=
     ⟨hxx'.1, hxx'.2.1, hxx'.2.2⟩
