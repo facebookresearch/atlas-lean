@@ -51,12 +51,11 @@ example (s : I × I) : HasLongRunCooperation (1, 1) s 1 := by
   simpa using h
 
 -- Generous Tit-for-Tat `(1, 1/2)` against ALLD cooperates half the time in the long run.
-example (h : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1) :
-    HasLongRunCooperation (1, ⟨1 / 2, h⟩) (0, 0) (1 / 2) := by
-  have h' := hasLongRunCooperation_of_abs_mul_lt_one (s₁ := (1, ⟨1 / 2, h⟩)) (s₂ := (0, 0))
-    (by simp)
-  norm_num at h'
-  exact h'
+example : HasLongRunCooperation (1, ⟨1 / 2, by norm_num, by norm_num⟩) (0, 0) (1 / 2) := by
+  have h := hasLongRunCooperation_of_abs_mul_lt_one
+    (s₁ := (1, ⟨1 / 2, by norm_num, by norm_num⟩)) (s₂ := (0, 0)) (by simp)
+  norm_num at h
+  exact h
 
 -- Tit-for-Tat `(1, 0)` against itself has no long-run cooperation probability: from `CC` both
 -- players cooperate forever, from `DD` both defect forever.
@@ -64,7 +63,8 @@ example : ¬ ∃ c, HasLongRunCooperation (1, 0) (1, 0) c := by
   rintro ⟨c, hc⟩
   let M := markovMatrix ![((1 : I) : ℝ), ((0 : I) : ℝ), ((1 : I) : ℝ), ((0 : I) : ℝ)]
     ![((1 : I) : ℝ), ((0 : I) : ℝ), ((1 : I) : ℝ), ((0 : I) : ℝ)]
-  let w (k : Fin 4) : Fin 4 → ℝ := (Convexity.StdSimplex.single k : Convexity.StdSimplex ℝ _).weights
+  let w (k : Fin 4) : Fin 4 → ℝ :=
+    (Convexity.StdSimplex.single k : Convexity.StdSimplex ℝ _).weights
   have hfix (k : Fin 4) (hk : k = 0 ∨ k = 3) (t : ℕ) : w k ᵥ* M ^ t = w k := by
     induction t with
     | zero => simp
