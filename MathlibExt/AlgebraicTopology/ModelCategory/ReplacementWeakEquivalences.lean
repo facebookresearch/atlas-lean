@@ -6,6 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`MathlibExt/AlgebraicTopology/ModelCategory/FunctorialCofibrantReplacementWeak.lean`
+([ATLAS](https://github.com/facebookresearch/atlas-lean),
+revision `cf9dc0e690eabebfa763b01cf3492e08ef822c88`):
+Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+Licensed under the Apache License, Version 2.0 (see LICENSE in the source tree).
+Author of the source commit: Tsutomu Okano.
+
+The adapted portion is `cofibrantReplacement_map_weakEquivalence`.
+-/
+
 module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.Replacement
@@ -20,8 +33,7 @@ replacement. Naturality and two-out-of-three prove both directions for
 arbitrary original objects, with no cofibrancy or fibrancy assumption on them.
 
 The same conclusions apply to the canonical functors obtained from their
-specified functorial-factorization instances. The cofibrant preservation
-proof is adapted from the Formal-Math development by Tsutomu Okano and Avocado.
+specified functorial-factorization instances.
 -/
 
 @[expose] public section
