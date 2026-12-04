@@ -15,9 +15,10 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 # Revenue optima and dual upper certificates
 
 A finite revenue program optimizes over joint lotteries and signed expected transfers. Its
-attainable objective values are exactly the revenues of feasible direct mechanisms. A certificate
-writes the objective as a linear combination of upper inequalities with nonnegative weights and
-normalization equalities with unrestricted weights. No sign restriction on payments is needed.
+attainable objective values are exactly the weighted payment totals of feasible direct
+mechanisms. With probability weights these totals are expected revenues. A certificate writes
+the objective as a linear combination of upper inequalities with nonnegative multipliers and
+normalization equalities with unrestricted multipliers. No sign restriction on payments is needed.
 
 Compare Cai, Devanur and Weinberg, *A Duality-Based Unified Approach to Bayesian Mechanism Design*,
 [arXiv:1812.01577v1](https://arxiv.org/abs/1812.01577v1), §3, Figs. 1–2. Their dualization of the
@@ -40,7 +41,8 @@ def primalRevenues [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)] (p : ((
 
 variable [Fintype F] [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
 
-/-- Revenues of actual DSIC, ex-post IR direct mechanisms. -/
+/-- The `p`-weighted payment totals of DSIC, ex-post IR direct mechanisms. These are expected
+revenues when the weights are nonnegative and sum to one. -/
 def exPostRevenues (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ) : Set ℝ :=
   {R | ∃ m, IsDominantStrategyIncentiveCompatible (utility v) m ∧ IsExPostIR v m ∧
     expectedRevenue p m = R}
@@ -51,7 +53,9 @@ def bayesRevenues [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F → ℝ)
   {R | ∃ m, IsBayesIncentiveCompatible p hp hp1 (fun i b ↦ utility v i (b i)) m ∧
     IsInterimIR v p m ∧ expectedRevenue p m = R}
 
-/-- DSIC, ex-post IR optimal revenue, defined as the supremum of mechanism revenues. -/
+/-- The supremum of `exPostRevenues v p`, i.e. DSIC, ex-post IR optimal expected revenue when
+`p` is a probability law. See `isLUB_exPostOPT` for conditions under which this is a real
+least upper bound. -/
 def exPostOPT (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ) : ℝ :=
   sSup (exPostRevenues v p)
 
@@ -60,7 +64,7 @@ def bayesOPT [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F → ℝ)
     (p : ((i : ι) → Θ i) → ℝ) (hp : ∀ b, 0 ≤ p b) (hp1 : ∑ b, p b = 1) : ℝ :=
   sSup (bayesRevenues v p hp hp1)
 
-/-- Extraction and reconstruction identify the two ex-post revenue sets, not just their suprema. -/
+/-- The ex-post LP and feasible direct mechanisms attain the same `p`-weighted payment totals. -/
 theorem primalRevenues_exPost (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ) :
     primalRevenues p (ExPostFeasible v) = exPostRevenues v p :=
   Set.ext fun R ↦ exists_exPostFeasible_revenue_iff v p R
@@ -71,7 +75,8 @@ theorem primalRevenues_bayes [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i → F 
     primalRevenues p (BayesFeasible v p) = bayesRevenues v p hp hp1 :=
   Set.ext fun R ↦ exists_bayesFeasible_revenue_iff v p hp hp1 R
 
-/-- The ex-post LP supremum equals DSIC, ex-post IR OPT. -/
+/-- The ex-post LP and feasible direct mechanisms have the same supremum of
+`p`-weighted payment totals. -/
 theorem exPostOPT_eq_sSup (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ) :
     exPostOPT v p = sSup (primalRevenues p (ExPostFeasible v)) := by
   rw [primalRevenues_exPost, exPostOPT]
@@ -215,7 +220,7 @@ theorem objective_le_bound {R : Type*} {lhs : R → (Point Θ F →ₗ[ℝ] ℝ)
 
 end UpperCertificate
 
-/-- An ex-post certificate bounds all feasible points, including randomized mechanisms. -/
+/-- An ex-post certificate bounds the `p`-weighted payment total of every feasible point. -/
 theorem exPost_revenue_le_bound {v : ∀ i, Θ i → F → ℝ} {p : ((i : ι) → Θ i) → ℝ}
     (C : UpperCertificate (ExPostUpperRow.lhs v) (revenueRow p))
     {x : Point Θ F} (hx : ExPostFeasible v x) :
@@ -229,7 +234,8 @@ theorem bayes_revenue_le_bound [∀ i, DecidableEq (Θ i)] {v : ∀ i, Θ i → 
     revenueRow p x ≤ C.bound BayesUpperRow.rhs :=
   C.objective_le_bound _ hx.1 (BayesUpperRow.valid hx)
 
-/-- A feasible ex-post primal point matching a certificate attains mechanism OPT. -/
+/-- If a feasible ex-post point matches a certificate, its weighted payment total is the greatest
+among all feasible direct mechanisms. -/
 theorem exPost_isGreatest_of_certificate {v : ∀ i, Θ i → F → ℝ} {p : ((i : ι) → Θ i) → ℝ}
     (C : UpperCertificate (ExPostUpperRow.lhs v) (revenueRow p))
     {x : Point Θ F} (hx : ExPostFeasible v x) (heq : revenueRow p x = C.bound ExPostUpperRow.rhs) :
@@ -273,7 +279,7 @@ private theorem expectedRevenue_le_of_totalUtility_nonneg (v : ∀ i, Θ i → F
     mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦
       expectedValue_le_sum_abs v i (b i) (m b).1) (hp b)
 
-/-- Ex-post IR and finite valuations bound mechanism revenues from above. -/
+/-- With nonnegative weights, ex-post IR bounds the weighted payment totals from above. -/
 theorem exPostRevenues_bddAbove (v : ∀ i, Θ i → F → ℝ) (p : ((i : ι) → Θ i) → ℝ)
     (hp : ∀ b, 0 ≤ p b) : BddAbove (exPostRevenues v p) := by
   refine ⟨∑ b, p b * ∑ i, ∑ a, |v i (b i) a|, ?_⟩
@@ -314,8 +320,9 @@ private theorem exPostFeasible_nonempty [Nonempty F] [∀ i, Finite (Θ i)]
     simpa [m, utility, Taxation.quasilinearUtility, expectedValue, Finsupp.single_apply,
       mul_ite] using (sub_nonneg.mpr hv)
 
-/-- A nonempty outcome space and nonnegative prior weights give a genuine real ex-post supremum.
-A constant outcome with a sufficient subsidy is feasible even for signed valuations. -/
+/-- With a nonempty outcome space and nonnegative weights, `exPostOPT` is the least upper bound
+of the weighted payment totals. A constant outcome with a sufficient subsidy is feasible even for
+signed valuations. -/
 theorem isLUB_exPostOPT [Nonempty F] (v : ∀ i, Θ i → F → ℝ)
     (p : ((i : ι) → Θ i) → ℝ) (hp : ∀ b, 0 ≤ p b) :
     IsLUB (exPostRevenues v p) (exPostOPT v p) := by
@@ -333,7 +340,8 @@ theorem isLUB_bayesOPT [Nonempty F] [∀ i, DecidableEq (Θ i)] (v : ∀ i, Θ i
   obtain ⟨x, hx⟩ := exPostFeasible_nonempty v
   exact ⟨revenueRow p x, x, bayesFeasible_of_exPostFeasible v p hp hp1 hx, rfl⟩
 
-/-- A certificate upper-bounds the ex-post mechanism supremum even without an attaining point. -/
+/-- With a nonempty outcome space and nonnegative weights, a certificate bounds the ex-post
+weighted payment supremum even without an attaining point. -/
 theorem exPostOPT_le_bound [Nonempty F] {v : ∀ i, Θ i → F → ℝ}
     {p : ((i : ι) → Θ i) → ℝ} (hp : ∀ b, 0 ≤ p b)
     (C : UpperCertificate (ExPostUpperRow.lhs v) (revenueRow p)) :
