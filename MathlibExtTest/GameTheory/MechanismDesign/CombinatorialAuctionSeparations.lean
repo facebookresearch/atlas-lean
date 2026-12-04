@@ -95,6 +95,14 @@ example : ¬ ((5 : ℝ) / 3 + 5 / 3 ≤ subadditiveNotXOS {0, 1}) := by
   simp only [subadditiveNotXOS, c, subadditiveNotXOSNat]
   norm_num
 
+-- A clause bounded by the valuation cannot sum to five on the grand bundle.
+example (w : Fin 3 → ℝ) (hw : ∀ j, 0 ≤ w j)
+    (hdom : ∀ T : Finset (Fin 3), ∑ j ∈ T, w j ≤ subadditiveNotXOS T) : ∑ j, w j ≠ 5 := by
+  intro h
+  apply subadditiveNotXOS_no_support_univ
+  refine ⟨w, hw, hdom, ?_⟩
+  simpa [subadditiveNotXOS, subadditiveNotXOSNat] using h
+
 /-! Example 11.14. -/
 
 -- The intuitive candidate fails: at prices `(2, 2)` the pair-only bidder rejects the pair.
