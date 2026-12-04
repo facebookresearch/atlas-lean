@@ -25,17 +25,19 @@ Under an **impartial pairwise comparison** (IPC) protocol, an agent playing stra
 to `j` at the rate `T x p i j = φ j [p j - p i]₊`, which depends only on `j` and on the payoff
 advantage of `j` over `i`. Smith's protocol, with `φ j ν = min (λ ν) T̄`, is the main example.
 
-For switching rates `φ j` with `φ j 0 = 0`, `φ j > 0` on `(0, ∞)`, values in `[0, T̄]`,
-non-decreasing on `[0, ∞)` and Lipschitz (`IsIPCRates`), this file shows that the protocol is Nash
-stationary and `δ`-passive with the storage and dissipation functions of J. Hofbauer and
+For `n` strategies and switching rates `φ j` with `φ j 0 = 0`, `φ j > 0` on `(0, ∞)`, values in
+`[0, T̄]`, non-decreasing on `[0, ∞)` and Lipschitz (`IsIPCRates`), this file shows that the
+protocol is Nash stationary and `δ`-passive with the storage and dissipation functions (11a)–(11b)
+of the source, which are those of M. J. Fox and J. S. Shamma, building on J. Hofbauer and
 W. H. Sandholm, and that the dissipation function does not decrease when the payoff is scaled by a
-factor `α ≥ 1`. These are the conditions of the source's Remark 4, except that the dissipation
-function is Lipschitz only on bounded sets of payoffs: on all of `𝕏 × ℝⁿ` it is not Lipschitz as
-soon as there are two strategies, since at `p = (0, ν)` it equals `x₁ φ₂(ν) ∫₀^ν φ₂`.
+factor `α ≥ 1`. The dissipation function is Lipschitz only on bounded sets of payoffs. The source's
+Assumption 2 asks for it to be Lipschitz on all of `𝕏 × ℝⁿ`, and its Remark 6 claims this for
+these protocols; it fails as soon as there are two strategies, since at `p = (0, ν)` the
+dissipation function equals `x₁ φ₂(ν) ∫₀^ν φ₂`.
 
 The potential `ipcPotential φ j d = ∫₀^d φ j [s]₊ ds` equals `∫₀^{[d]₊} φ j` when `φ j 0 = 0`;
-writing it with `[s]₊` inside the integral makes it differentiable everywhere, with derivative
-`φ j [d]₊`.
+writing it with `[s]₊` inside the integral makes it differentiable everywhere for continuous rates,
+with derivative `φ j [d]₊`.
 
 ## Main definitions
 
@@ -56,17 +58,21 @@ writing it with `[s]₊` inside the integral makes it differentiable everywhere,
 * `ipcDissipation_le_smul`: condition (10d).
 * `ipcProtocol_conditions`: the protocol takes values in `[0, T̄]`, is Nash stationary and
   `δ`-passive, and satisfies (10d).
-* `isIPCRates_smith`: the rates of Smith's protocol are admissible.
+* `isIPCRates_smith`: for `λ > 0` and `T̄ > 0`, the rates of Smith's protocol are admissible.
 
 ## References
 
 * N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary dynamics*,
   Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.1 (Definition 1), Section 3.3
   (Definition 5, Assumption 2 and Remark 4) and Remark 6.
+* M. J. Fox and J. S. Shamma, *Population games, stable games, and passivity*, Games 4 (2013),
+  561–583 (the storage and dissipation functions).
 * J. Hofbauer and W. H. Sandholm, *Stable games and their dynamics*, J. Econom. Theory 144 (2009),
   1665–1693 (the Lyapunov function of pairwise comparison dynamics).
 * W. H. Sandholm, *Pairwise comparison dynamics and evolutionary foundations for Nash equilibrium*,
   Games 1 (2010), 3–17.
+* W. H. Sandholm, *Population games and deterministic evolutionary dynamics*, in Handbook of Game
+  Theory with Economic Applications, vol. 4, North Holland (2015), Chapter 13, 703–775.
 -/
 
 @[expose] public section
@@ -76,6 +82,7 @@ open scoped NNReal
 
 namespace MathlibExt.GameTheory.ImpartialPairwiseComparison
 
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 
 variable {ι : Type*}
@@ -114,32 +121,37 @@ structure IsIPCRates (φ : ι → ℝ → ℝ) (Tbar : ℝ) : Prop where
   lipschitzWith : ∃ K, ∀ j, LipschitzWith K (φ j)
 
 /-- **Potential of a switching rate.** For switching-rate functions `φ`, a strategy `j` and
-`d : ℝ`, the integral `∫₀^d φ j [s]₊ ds`.
+`d : ℝ`, the integral `∫₀^d φ j [s]₊ ds`. The integral is zero if its integrand is not integrable.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4 (the integrals
-`∫₀^{[p̃ᵢⱼ]₊} φⱼ(ν) dν` in (11a)–(11b)), after J. Hofbauer and W. H. Sandholm (2009). -/
+`∫₀^{[p̃ᵢⱼ]₊} φⱼ(ν) dν` in (11a)–(11b)), after M. J. Fox and J. S. Shamma (2013), building on
+J. Hofbauer and W. H. Sandholm (2009). -/
 noncomputable def ipcPotential (φ : ι → ℝ → ℝ) (j : ι) (d : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..d, φ j (max s 0)
 
 /-- **Storage function of an impartial pairwise comparison protocol.** For switching-rate
 functions `φ`, the function `𝒮(x, p) = ∑ᵢ xᵢ ∑ⱼ ∫₀^{p j - p i} φ j [s]₊ ds` of pairs `(x, p)`.
+Each integral is zero if its integrand is not integrable.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4, (11a), written
-there with the integrals `∫₀^{[p j - p i]₊} φ j`. -/
+there with the integrals `∫₀^{[p j - p i]₊} φ j`, after M. J. Fox and J. S. Shamma (2013), building
+on J. Hofbauer and W. H. Sandholm (2009). -/
 noncomputable def ipcStorage [Fintype ι] (φ : ι → ℝ → ℝ) (z : (ι → ℝ) × (ι → ℝ)) : ℝ :=
   ∑ i, z.1 i * ∑ j, ipcPotential φ j (z.2 j - z.2 i)
 
-/-- **Dissipation function of an impartial pairwise comparison protocol.** For switching-rate
-functions `φ`, the function `𝒫(x, p) = -∑ᵢ Vᵢ(x, p) ∑ⱼ ∫₀^{p j - p i} φ j [s]₊ ds` of pairs
-`(x, p)`, where `V` is the mean dynamic of `ipcProtocol φ`.
+/-- **Dissipation function of an impartial pairwise comparison protocol.** For `n` strategies and
+switching-rate functions `φ`, the function `𝒫(x, p) = -∑ᵢ Vᵢ(x, p) ∑ⱼ ∫₀^{p j - p i} φ j [s]₊ ds`
+of pairs `(x, p)`, where `V` is the mean dynamic of `ipcProtocol φ`. Each integral is zero if its
+integrand is not integrable.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4, (11b), written
-there with the integrals `∫₀^{[p j - p i]₊} φ j`. -/
-noncomputable def ipcDissipation [Fintype ι] [DecidableEq ι] (φ : ι → ℝ → ℝ)
-    (z : (ι → ℝ) × (ι → ℝ)) : ℝ :=
+there with the integrals `∫₀^{[p j - p i]₊} φ j`, after M. J. Fox and J. S. Shamma (2013), building
+on J. Hofbauer and W. H. Sandholm (2009). -/
+noncomputable def ipcDissipation {n : ℕ} (φ : Fin n → ℝ → ℝ)
+    (z : (Fin n → ℝ) × (Fin n → ℝ)) : ℝ :=
   -∑ i, meanDynamic (ipcProtocol φ) z.1 z.2 i * ∑ j, ipcPotential φ j (z.2 j - z.2 i)
 
 /-- **Switching rate of Smith's protocol.** For `λ` and `T̄`, the function `ν ↦ min (λ ν) T̄`.
@@ -289,18 +301,18 @@ end Potential
 
 section Dynamics
 
-variable [Fintype ι] [DecidableEq ι] {φ : ι → ℝ → ℝ} {Tbar : ℝ}
+variable {n : ℕ} {φ : Fin n → ℝ → ℝ} {Tbar : ℝ}
 
 /-- **The dissipation function as a sum of pairwise terms.** For switching-rate functions `φ` and
-`x p : ι → ℝ`, `𝒫(x, p) = ∑ₖ ∑ᵢ xₖ φᵢ [pᵢ - pₖ]₊ (Aₖ - Aᵢ)` with
+`x p : Fin n → ℝ`, `𝒫(x, p) = ∑ₖ ∑ᵢ xₖ φᵢ [pᵢ - pₖ]₊ (Aₖ - Aᵢ)` with
 `Aᵢ = ∑ⱼ ∫₀^{pⱼ - pᵢ} φⱼ [s]₊ ds`.
 
 Source: derived here, after J. Hofbauer and W. H. Sandholm, *Stable games and their dynamics*,
 J. Econom. Theory 144 (2009), the computation of `Ψ̇` for pairwise comparison dynamics. -/
-theorem ipcDissipation_eq (x p : ι → ℝ) :
+theorem ipcDissipation_eq (x p : Fin n → ℝ) :
     ipcDissipation φ (x, p) = ∑ k, ∑ i, x k * φ i (max (p i - p k) 0) *
       (∑ j, ipcPotential φ j (p j - p k) - ∑ j, ipcPotential φ j (p j - p i)) := by
-  have key : ∀ (A : ι → ℝ) (T : ι → ι → ℝ),
+  have key : ∀ (A : Fin n → ℝ) (T : Fin n → Fin n → ℝ),
       -∑ i, (∑ k, x k * T k i - x i * ∑ k, T i k) * A i =
         ∑ k, ∑ i, x k * T k i * (A k - A i) := by
     intro A T
@@ -317,14 +329,13 @@ theorem ipcDissipation_eq (x p : ι → ℝ) :
   simp only [ipcDissipation, meanDynamic_eq, ipcProtocol]
   exact key (fun i => ∑ j, ipcPotential φ j (p j - p i)) (fun k i => φ i (max (p i - p k) 0))
 
-omit [DecidableEq ι] in
 /-- **Pairwise terms of the dissipation function are nonnegative.** For admissible switching rates
 `φ`, `x ≥ 0`, `p` and strategies `k`, `i`, the term `xₖ φᵢ [pᵢ - pₖ]₊ (Aₖ - Aᵢ)` of
 `ipcDissipation_eq` is nonnegative.
 
 Source: derived here, after J. Hofbauer and W. H. Sandholm (2009). -/
-theorem ipcDissipation_term_nonneg (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : ∀ k, 0 ≤ x k)
-    (p : ι → ℝ) (k i : ι) :
+theorem ipcDissipation_term_nonneg (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : ∀ k, 0 ≤ x k)
+    (p : Fin n → ℝ) (k i : Fin n) :
     0 ≤ x k * φ i (max (p i - p k) 0) *
       (∑ j, ipcPotential φ j (p j - p k) - ∑ j, ipcPotential φ j (p j - p i)) := by
   rcases le_or_gt (p i) (p k) with h | h
@@ -338,8 +349,8 @@ theorem ipcDissipation_term_nonneg (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (
 `i`.
 
 Source: derived here, after J. Hofbauer and W. H. Sandholm (2009). -/
-theorem le_of_ipcDissipation_eq_zero (hφ : IsIPCRates φ Tbar) {x p : ι → ℝ} (hx : ∀ k, 0 ≤ x k)
-    (h0 : ipcDissipation φ (x, p) = 0) {k : ι} (hk : 0 < x k) (i : ι) : p i ≤ p k := by
+theorem le_of_ipcDissipation_eq_zero (hφ : IsIPCRates φ Tbar) {x p : Fin n → ℝ} (hx : ∀ k, 0 ≤ x k)
+    (h0 : ipcDissipation φ (x, p) = 0) {k : Fin n} (hk : 0 < x k) (i : Fin n) : p i ≤ p k := by
   by_contra hlt
   push Not at hlt
   rw [ipcDissipation_eq] at h0
@@ -368,7 +379,7 @@ theorem le_of_ipcDissipation_eq_zero (hφ : IsIPCRates φ Tbar) {x p : ι → �
 dynamic of `ipcProtocol φ` vanishes at `(x, p)`.
 
 Source: derived here (standard). -/
-theorem meanDynamic_ipcProtocol_eq_zero (hφ : IsIPCRates φ Tbar) {x p : ι → ℝ}
+theorem meanDynamic_ipcProtocol_eq_zero (hφ : IsIPCRates φ Tbar) {x p : Fin n → ℝ}
     (hx : ∀ k, 0 ≤ x k) (h : ∀ k, 0 < x k → ∀ i, p i ≤ p k) :
     meanDynamic (ipcProtocol φ) x p = 0 := by
   ext i
@@ -391,8 +402,9 @@ vanishes exactly when `x` is a best response to `p`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, after Definition 5, citing
-W. H. Sandholm, *Population Games and Evolutionary Dynamics* (2010), Section 13.5.3; the proof here
-goes through the dissipation function. -/
+W. H. Sandholm, *Population games and deterministic evolutionary dynamics*, Handbook of Game Theory
+with Economic Applications, vol. 4 (2015), Chapter 13, Section 13.5.3; the proof here goes through
+the dissipation function. -/
 theorem isNashStationary_ipcProtocol (hφ : IsIPCRates φ Tbar) :
     IsNashStationary (ipcProtocol φ) := by
   intro x hx p
@@ -403,26 +415,25 @@ theorem isNashStationary_ipcProtocol (hφ : IsIPCRates φ Tbar) :
   · intro hb
     exact meanDynamic_ipcProtocol_eq_zero hφ hx.1 (mem_bestResponses_iff.1 hb).2
 
-omit [DecidableEq ι] in
 /-- **The storage function of an impartial pairwise comparison protocol is nonnegative.** For
 admissible switching rates `φ`, `x ≥ 0` and `p`, `𝒮(x, p) ≥ 0`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4. -/
-theorem ipcStorage_nonneg (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : ∀ k, 0 ≤ x k)
-    (p : ι → ℝ) : 0 ≤ ipcStorage φ (x, p) :=
+theorem ipcStorage_nonneg (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : ∀ k, 0 ≤ x k)
+    (p : Fin n → ℝ) : 0 ≤ ipcStorage φ (x, p) :=
   Finset.sum_nonneg fun i _ =>
     mul_nonneg (hx i) (Finset.sum_nonneg fun j _ => ipcPotential_nonneg hφ j _)
 
-/-- **The storage function of an impartial pairwise comparison protocol vanishes at rest
-points.** For admissible switching rates `φ`, a state `x` in the simplex and a payoff `p`,
+/-- **Storage functions of impartial pairwise comparison protocols vanish at rest points.** For
+admissible switching rates `φ`, a state `x` in the simplex and a payoff `p`,
 `𝒮(x, p) = 0` exactly when the mean dynamic of `ipcProtocol φ` vanishes at `(x, p)`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4 (condition (10b)),
 citing J. Hofbauer and W. H. Sandholm (2009). -/
-theorem ipcStorage_eq_zero_iff (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : x ∈ simplex ι)
-    (p : ι → ℝ) : ipcStorage φ (x, p) = 0 ↔ meanDynamic (ipcProtocol φ) x p = 0 := by
+theorem ipcStorage_eq_zero_iff (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : x ∈ simplex n)
+    (p : Fin n → ℝ) : ipcStorage φ (x, p) = 0 ↔ meanDynamic (ipcProtocol φ) x p = 0 := by
   rw [isNashStationary_ipcProtocol hφ x hx p, mem_bestResponses_iff]
   simp only [ipcStorage]
   constructor
@@ -449,21 +460,21 @@ admissible switching rates `φ`, `x ≥ 0` and `p`, `𝒫(x, p) ≥ 0`.
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4, citing
 J. Hofbauer and W. H. Sandholm (2009). -/
-theorem ipcDissipation_nonneg (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : ∀ k, 0 ≤ x k)
-    (p : ι → ℝ) : 0 ≤ ipcDissipation φ (x, p) := by
+theorem ipcDissipation_nonneg (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : ∀ k, 0 ≤ x k)
+    (p : Fin n → ℝ) : 0 ≤ ipcDissipation φ (x, p) := by
   rw [ipcDissipation_eq]
   exact Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun i _ =>
     ipcDissipation_term_nonneg hφ hx p k i
 
-/-- **The dissipation function of an impartial pairwise comparison protocol vanishes at rest
-points.** For admissible switching rates `φ`, a state `x` in the simplex and a payoff `p`,
+/-- **Dissipation functions of impartial pairwise comparison protocols vanish at rest points.** For
+admissible switching rates `φ`, a state `x` in the simplex and a payoff `p`,
 `𝒫(x, p) = 0` exactly when the mean dynamic of `ipcProtocol φ` vanishes at `(x, p)`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4 (condition (10c)),
 citing J. Hofbauer and W. H. Sandholm (2009). -/
-theorem ipcDissipation_eq_zero_iff (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : x ∈ simplex ι)
-    (p : ι → ℝ) : ipcDissipation φ (x, p) = 0 ↔ meanDynamic (ipcProtocol φ) x p = 0 := by
+theorem ipcDissipation_eq_zero_iff (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : x ∈ simplex n)
+    (p : Fin n → ℝ) : ipcDissipation φ (x, p) = 0 ↔ meanDynamic (ipcProtocol φ) x p = 0 := by
   constructor
   · intro h0
     exact meanDynamic_ipcProtocol_eq_zero hφ hx.1 fun k hk i =>
@@ -471,15 +482,16 @@ theorem ipcDissipation_eq_zero_iff (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (
   · intro hV
     simp [ipcDissipation, hV]
 
-/-- **The dissipation function of an impartial pairwise comparison protocol grows under scaling
-of the payoff.** For admissible switching rates `φ` (non-decreasing on `[0, ∞)`), `x ≥ 0`, `p`
+/-- **Dissipation functions of impartial pairwise comparison protocols grow under payoff scaling.**
+For admissible switching rates `φ` (non-decreasing on `[0, ∞)`), `x ≥ 0`, `p`
 and `α ≥ 1`, `𝒫(x, p) ≤ 𝒫(x, α p)`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.3, Remark 4 (condition (10d),
 "a small modification of the same argument"); the proof is derived here. -/
-theorem ipcDissipation_le_smul (hφ : IsIPCRates φ Tbar) {x : ι → ℝ} (hx : ∀ k, 0 ≤ x k)
-    (p : ι → ℝ) {α : ℝ} (hα : 1 ≤ α) : ipcDissipation φ (x, p) ≤ ipcDissipation φ (x, α • p) := by
+theorem ipcDissipation_le_smul (hφ : IsIPCRates φ Tbar) {x : Fin n → ℝ} (hx : ∀ k, 0 ≤ x k)
+    (p : Fin n → ℝ) {α : ℝ} (hα : 1 ≤ α) :
+    ipcDissipation φ (x, p) ≤ ipcDissipation φ (x, α • p) := by
   rw [ipcDissipation_eq, ipcDissipation_eq]
   refine Finset.sum_le_sum fun k _ => Finset.sum_le_sum fun i _ => ?_
   have hα0 : 0 < α := one_pos.trans_le hα
@@ -513,36 +525,35 @@ end Dynamics
 
 section Passivity
 
-variable [Fintype ι] [DecidableEq ι] {φ : ι → ℝ → ℝ} {Tbar : ℝ}
+variable {n : ℕ} {φ : Fin n → ℝ → ℝ} {Tbar : ℝ}
 
-omit [DecidableEq ι] in
 /-- **Derivative of the storage function of an impartial pairwise comparison protocol.** For
-admissible switching rates `φ` and `x p : ι → ℝ`, the storage function has a Fréchet derivative
+admissible switching rates `φ` and `x p : Fin n → ℝ`, the storage function has a Fréchet derivative
 `D` at `(x, p)` with
 `D (v, u) = ∑ᵢ vᵢ ∑ⱼ ∫₀^{pⱼ - pᵢ} φⱼ [s]₊ ds + ∑ᵢ xᵢ ∑ⱼ φⱼ [pⱼ - pᵢ]₊ (uⱼ - uᵢ)`.
 
 Source: derived here. -/
-theorem hasFDerivAt_ipcStorage (hφ : IsIPCRates φ Tbar) (x p : ι → ℝ) :
-    ∃ D : (ι → ℝ) × (ι → ℝ) →L[ℝ] ℝ, HasFDerivAt (ipcStorage φ) D (x, p) ∧
-      ∀ v u : ι → ℝ, D (v, u) = ∑ i, v i * ∑ j, ipcPotential φ j (p j - p i) +
+theorem hasFDerivAt_ipcStorage (hφ : IsIPCRates φ Tbar) (x p : Fin n → ℝ) :
+    ∃ D : (Fin n → ℝ) × (Fin n → ℝ) →L[ℝ] ℝ, HasFDerivAt (ipcStorage φ) D (x, p) ∧
+      ∀ v u : Fin n → ℝ, D (v, u) = ∑ i, v i * ∑ j, ipcPotential φ j (p j - p i) +
         ∑ i, x i * ∑ j, φ j (max (p j - p i) 0) * (u j - u i) := by
-  let ℓ : ι → ι → (ι → ℝ) × (ι → ℝ) →L[ℝ] ℝ := fun i j =>
-    ((ContinuousLinearMap.proj j : (ι → ℝ) →L[ℝ] ℝ) - ContinuousLinearMap.proj i).comp
-      (ContinuousLinearMap.snd ℝ (ι → ℝ) (ι → ℝ))
-  let c : ι → (ι → ℝ) × (ι → ℝ) →L[ℝ] ℝ := fun i =>
-    (ContinuousLinearMap.proj i).comp (ContinuousLinearMap.fst ℝ (ι → ℝ) (ι → ℝ))
+  let ℓ : Fin n → Fin n → (Fin n → ℝ) × (Fin n → ℝ) →L[ℝ] ℝ := fun i j =>
+    ((ContinuousLinearMap.proj j : (Fin n → ℝ) →L[ℝ] ℝ) - ContinuousLinearMap.proj i).comp
+      (ContinuousLinearMap.snd ℝ (Fin n → ℝ) (Fin n → ℝ))
+  let c : Fin n → (Fin n → ℝ) × (Fin n → ℝ) →L[ℝ] ℝ := fun i =>
+    (ContinuousLinearMap.proj i).comp (ContinuousLinearMap.fst ℝ (Fin n → ℝ) (Fin n → ℝ))
   have hterm : ∀ i, HasFDerivAt
-      (fun z : (ι → ℝ) × (ι → ℝ) => z.1 i * ∑ j, ipcPotential φ j (z.2 j - z.2 i))
+      (fun z : (Fin n → ℝ) × (Fin n → ℝ) => z.1 i * ∑ j, ipcPotential φ j (z.2 j - z.2 i))
       (c i (x, p) • ∑ j, φ j (max (p j - p i) 0) • ℓ i j +
         (∑ j, ipcPotential φ j (p j - p i)) • c i) (x, p) := by
     intro i
     have hj : ∀ j, HasFDerivAt
-        (fun z : (ι → ℝ) × (ι → ℝ) => ipcPotential φ j (z.2 j - z.2 i))
+        (fun z : (Fin n → ℝ) × (Fin n → ℝ) => ipcPotential φ j (z.2 j - z.2 i))
         (φ j (max (p j - p i) 0) • ℓ i j) (x, p) := fun j =>
       (hasDerivAt_ipcPotential hφ j ((ℓ i j) (x, p))).comp_hasFDerivAt (x, p)
         (ℓ i j).hasFDerivAt
     have hsum : HasFDerivAt
-        (fun z : (ι → ℝ) × (ι → ℝ) => ∑ j, ipcPotential φ j (z.2 j - z.2 i))
+        (fun z : (Fin n → ℝ) × (Fin n → ℝ) => ∑ j, ipcPotential φ j (z.2 j - z.2 i))
         (∑ j, φ j (max (p j - p i) 0) • ℓ i j) (x, p) :=
       HasFDerivAt.fun_sum fun j _ => hj j
     exact (c i).hasFDerivAt.mul hsum
@@ -556,18 +567,17 @@ theorem hasFDerivAt_ipcStorage (hφ : IsIPCRates φ Tbar) (x p : ι → ℝ) :
   congr 1
   exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- **The `δ`-passivity identity of an impartial pairwise comparison protocol.** For
-switching-rate functions `φ` and `x p u : ι → ℝ`, with `V` the mean dynamic of `ipcProtocol φ` at
-`(x, p)`,
+/-- **The `δ`-passivity identity of an impartial pairwise comparison protocol.** For switching-rate
+functions `φ` and `x p u : Fin n → ℝ`, with `V` the mean dynamic of `ipcProtocol φ` at `(x, p)`,
 `∑ᵢ Vᵢ ∑ⱼ ∫₀^{pⱼ - pᵢ} φⱼ [s]₊ ds + ∑ᵢ xᵢ ∑ⱼ φⱼ [pⱼ - pᵢ]₊ (uⱼ - uᵢ) = -𝒫(x, p) + u ⬝ᵥ V`.
 
 Source: derived here, after J. Hofbauer and W. H. Sandholm (2009); the cited source states the
 inequality (10a) for this pair in Remark 4. -/
-theorem ipcStorage_passivity (x p u : ι → ℝ) :
+theorem ipcStorage_passivity (x p u : Fin n → ℝ) :
     ∑ i, meanDynamic (ipcProtocol φ) x p i * ∑ j, ipcPotential φ j (p j - p i) +
       ∑ i, x i * ∑ j, φ j (max (p j - p i) 0) * (u j - u i) =
       -ipcDissipation φ (x, p) + u ⬝ᵥ meanDynamic (ipcProtocol φ) x p := by
-  have key : ∀ T : ι → ι → ℝ, ∑ i, x i * ∑ j, T i j * (u j - u i) =
+  have key : ∀ T : Fin n → Fin n → ℝ, ∑ i, x i * ∑ j, T i j * (u j - u i) =
       ∑ k, u k * (∑ j, x j * T j k - x k * ∑ j, T k j) := by
     intro T
     have e1 : ∑ i, x i * ∑ j, T i j * (u j - u i) =
@@ -589,20 +599,20 @@ theorem ipcStorage_passivity (x p u : ι → ℝ) :
 
 /-! ### Lipschitz bounds -/
 
-/-- **The dissipation function of an impartial pairwise comparison protocol is Lipschitz on
-bounded sets of payoffs.** For admissible switching rates `φ` and `r : ℝ`, `𝒫` is Lipschitz on
-`simplex ι ×ˢ closedBall 0 r`.
+/-- **Lipschitz bound for the dissipation of impartial pairwise comparison protocols.** For
+admissible switching rates `φ` and `r : ℝ`, the dissipation function `𝒫` is Lipschitz on
+`simplex n ×ˢ closedBall 0 r`, that is, on bounded sets of payoffs.
 
-Source: derived here. The cited source (N. C. Martins, J. Certório and R. J. La, *Epidemic
-population games and evolutionary dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529,
-Remark 4) asks for `𝒫` Lipschitz on all of `𝕏 × ℝⁿ`, which fails for every such protocol with
-at least two strategies. -/
+Source: derived here. In the cited source (N. C. Martins, J. Certório and R. J. La, *Epidemic
+population games and evolutionary dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529),
+Assumption 2 asks for `𝒫` Lipschitz on all of `𝕏 × ℝⁿ`, which Remark 6 claims for these
+protocols; that fails for every such protocol with at least two strategies. -/
 theorem lipschitzOnWith_ipcDissipation (hφ : IsIPCRates φ Tbar) (r : ℝ) :
-    ∃ K, LipschitzOnWith K (ipcDissipation φ) (simplex ι ×ˢ Metric.closedBall 0 r) := by
-  set B := simplex ι ×ˢ Metric.closedBall (0 : ι → ℝ) r with hB
+    ∃ K, LipschitzOnWith K (ipcDissipation φ) (simplex n ×ˢ Metric.closedBall 0 r) := by
+  set B := simplex n ×ˢ Metric.closedBall (0 : Fin n → ℝ) r with hB
   obtain ⟨Kφ, hKφ⟩ := hφ.lipschitzWith
   -- `LB f`: `f` is Lipschitz and bounded on `B`
-  let LB : ((ι → ℝ) × (ι → ℝ) → ℝ) → Prop := fun f =>
+  let LB : ((Fin n → ℝ) × (Fin n → ℝ) → ℝ) → Prop := fun f =>
     (∃ K, LipschitzOnWith K f B) ∧ ∃ M : ℝ≥0, ∀ z ∈ B, |f z| ≤ M
   have LB_mul : ∀ f g, LB f → LB g → LB fun z => f z * g z := by
     rintro f g ⟨⟨Kf, hf⟩, Mf, hMf⟩ ⟨⟨Kg, hg⟩, Mg, hMg⟩
@@ -617,22 +627,23 @@ theorem lipschitzOnWith_ipcDissipation (hφ : IsIPCRates φ Tbar) (r : ℝ) :
   have LB_neg : ∀ f, LB f → LB fun z => -f z := by
     rintro f ⟨⟨Kf, hf⟩, Mf, hMf⟩
     exact ⟨⟨_, hf.neg⟩, Mf, fun z hz => by rw [abs_neg]; exact hMf z hz⟩
-  have LB_sum : ∀ g : ι → (ι → ℝ) × (ι → ℝ) → ℝ, (∀ i, LB (g i)) → LB fun z => ∑ i, g i z := by
+  have LB_sum : ∀ g : Fin n → (Fin n → ℝ) × (Fin n → ℝ) → ℝ, (∀ i, LB (g i)) →
+      LB fun z => ∑ i, g i z := by
     intro g hg
     choose K hK using fun i => (hg i).1
     choose M hM using fun i => (hg i).2
-    refine ⟨⟨_, LipschitzOnWith.finset_sum Finset.univ fun i _ => hK i⟩, ∑ i, M i,
+    refine ⟨⟨_, LipschitzOnWith.sum Finset.univ fun i _ => hK i⟩, ∑ i, M i,
       fun z hz => ?_⟩
     rw [NNReal.coe_sum]
     exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => hM i z hz)
-  have hfst : ∀ k, LipschitzWith 1 fun z : (ι → ℝ) × (ι → ℝ) => z.1 k := fun k => by
-    have h := (LipschitzWith.eval (α := fun _ : ι => ℝ) k).comp
-      (LipschitzWith.prod_fst (α := ι → ℝ) (β := ι → ℝ))
+  have hfst : ∀ k, LipschitzWith 1 fun z : (Fin n → ℝ) × (Fin n → ℝ) => z.1 k := fun k => by
+    have h := (LipschitzWith.eval (α := fun _ : Fin n => ℝ) k).comp
+      (LipschitzWith.prod_fst (α := Fin n → ℝ) (β := Fin n → ℝ))
     rw [mul_one] at h
     exact h
-  have hsnd : ∀ k, LipschitzWith 1 fun z : (ι → ℝ) × (ι → ℝ) => z.2 k := fun k => by
-    have h := (LipschitzWith.eval (α := fun _ : ι => ℝ) k).comp
-      (LipschitzWith.prod_snd (α := ι → ℝ) (β := ι → ℝ))
+  have hsnd : ∀ k, LipschitzWith 1 fun z : (Fin n → ℝ) × (Fin n → ℝ) => z.2 k := fun k => by
+    have h := (LipschitzWith.eval (α := fun _ : Fin n => ℝ) k).comp
+      (LipschitzWith.prod_snd (α := Fin n → ℝ) (β := Fin n → ℝ))
     rw [mul_one] at h
     exact h
   have LB_x : ∀ k, LB fun z => z.1 k := fun k => ⟨⟨1, (hfst k).lipschitzOnWith⟩, 1, fun z hz => by
@@ -658,7 +669,7 @@ theorem lipschitzOnWith_ipcDissipation (hφ : IsIPCRates φ Tbar) (r : ℝ) :
           _ ≤ 2 * r.toNNReal := by
               have := Real.le_coe_toNNReal r
               linarith⟩
-  have hP : ipcDissipation φ = fun z : (ι → ℝ) × (ι → ℝ) => -∑ i,
+  have hP : ipcDissipation φ = fun z : (Fin n → ℝ) × (Fin n → ℝ) => -∑ i,
       (∑ k, z.1 k * φ i (max (z.2 i - z.2 k) 0) - z.1 i * ∑ k, φ k (max (z.2 k - z.2 i) 0)) *
         ∑ j, ipcPotential φ j (z.2 j - z.2 i) := by
     funext z
@@ -687,10 +698,10 @@ these functions satisfy Assumption 2, which asks for `𝒫` Lipschitz on all of 
 only for `𝒫` Lipschitz on bounded sets of payoffs, and for Lipschitz rates `φ j`, is not stated in
 the cited source. -/
 theorem ipcProtocol_conditions (hφ : IsIPCRates φ Tbar) :
-    (∀ y ∈ simplex ι, ∀ p i j, 0 ≤ ipcProtocol φ y p i j ∧ ipcProtocol φ y p i j ≤ Tbar) ∧
+    (∀ y ∈ simplex n, ∀ p i j, 0 ≤ ipcProtocol φ y p i j ∧ ipcProtocol φ y p i j ≤ Tbar) ∧
       IsNashStationary (ipcProtocol φ) ∧
       IsDeltaPassive (ipcProtocol φ) (ipcStorage φ) (ipcDissipation φ) ∧
-      ∀ y ∈ simplex ι, ∀ p, ∀ α : ℝ, 1 ≤ α →
+      ∀ y ∈ simplex n, ∀ p, ∀ α : ℝ, 1 ≤ α →
         ipcDissipation φ (y, p) ≤ ipcDissipation φ (y, α • p) := by
   refine ⟨fun y _ p i j => ⟨hφ.nonneg j (le_max_right _ _), hφ.le_bound j _ (le_max_right _ _)⟩,
     isNashStationary_ipcProtocol hφ, ?_, fun y hy p α hα => ipcDissipation_le_smul hφ hy.1 p hα⟩

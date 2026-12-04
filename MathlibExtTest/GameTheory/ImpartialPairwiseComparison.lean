@@ -27,6 +27,7 @@ Smith's protocol with `λ = T̄ = 1` on two strategies:
 namespace MathlibExtTest.GameTheory.ImpartialPairwiseComparison
 
 open Set
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 open MathlibExt.GameTheory.ImpartialPairwiseComparison
 
@@ -49,7 +50,7 @@ example (j : Fin 2) : ipcPotential φS j 1 = 1 / 2 := by
 /-- Smith's protocol is Nash stationary and `δ`-passive, and satisfies (10d). -/
 example : IsNashStationary (ipcProtocol φS) ∧
     IsDeltaPassive (ipcProtocol φS) (ipcStorage φS) (ipcDissipation φS) ∧
-    ∀ y ∈ simplex (Fin 2), ∀ p, ∀ α : ℝ, 1 ≤ α →
+    ∀ y ∈ simplex 2, ∀ p, ∀ α : ℝ, 1 ≤ α →
       ipcDissipation φS (y, p) ≤ ipcDissipation φS (y, α • p) :=
   (ipcProtocol_conditions hφS).2
 
@@ -85,14 +86,14 @@ theorem dissipation_right {ν : ℝ} (hν : 0 < ν) : ipcDissipation φS (![0, 1
   simp [Fin.sum_univ_two, rate_zero, max_eq_right (by linarith : -ν ≤ 0)]
 
 /-- The dissipation function of Smith's protocol is not Lipschitz on `𝕏 × ℝ²`. -/
-example : ¬ ∃ K, LipschitzOnWith K (ipcDissipation φS) (simplex (Fin 2) ×ˢ univ) := by
+example : ¬ ∃ K, LipschitzOnWith K (ipcDissipation φS) (simplex 2 ×ˢ univ) := by
   rintro ⟨K, hK⟩
   set ν : ℝ := K + 2 with hνdef
   have hK0 : (0 : ℝ) ≤ K := K.2
   have hν : 1 ≤ ν := by linarith
-  have hx1 : ![(1 : ℝ), 0] ∈ simplex (Fin 2) :=
+  have hx1 : ![(1 : ℝ), 0] ∈ simplex 2 :=
     ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two]⟩
-  have hx2 : ![(0 : ℝ), 1] ∈ simplex (Fin 2) :=
+  have hx2 : ![(0 : ℝ), 1] ∈ simplex 2 :=
     ⟨fun i => by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two]⟩
   have h1 := hK.dist_le_mul (![1, 0], ![0, ν]) ⟨hx1, mem_univ _⟩ (![0, 1], ![0, ν])
     ⟨hx2, mem_univ _⟩

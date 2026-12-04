@@ -39,10 +39,14 @@ with `c̃ ⬝ᵥ y ≤ c*`, where `c̃ i = c i - c ⊤`.
 
 ## Main results
 
-* `Data.exists_unique_isOptimal`: the optimal endemic transmission rate has a unique minimizer.
-* `Data.mem_bestResponses_payoff_iff`: the best responses `y` to the payoff at `q` with
-  `β ⬝ᵥ y = β*` are `x*`, and only for `q ∈ 𝔔*`.
-* `Data.lyapunov_eq_zero_iff`: `𝔼*` is the zero set of `L`.
+* `Data.exists_unique_isOptimal`: for strictly increasing `β`, strictly decreasing `c`, the
+  convexity condition for consecutive strategies and `0 < c* < c̃ 0`, the optimal endemic
+  transmission rate has a unique minimizer.
+* `Data.mem_bestResponses_payoff_iff`: for admissible data, the best responses `y` to the payoff
+  at `q` with `β ⬝ᵥ y = β*` are `x*`, and only for `q ∈ 𝔔*`.
+* `Data.lyapunov_eq_zero_iff`: for admissible data with `σ, γ, ω, υ > 0` and `σ < β 0`, and a
+  Nash stationary, `δ`-passive protocol, `𝔼*` is the zero set of `L` at the states with `I > 0`
+  and `x` in the simplex.
 
 ## Implementation notes
 
@@ -63,6 +67,7 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.EpidemicPopulationGameEDM
 
+open MathlibExt.Analysis.Convex.ConstrainedOptimization
 open MathlibExt.GameTheory.EvolutionaryDynamicsModel
 open Domains.Biology.Epidemiology.EpidemicPopulationGamePBR (Parameters)
 
@@ -71,8 +76,9 @@ variable {n : ℕ}
 /-- **Data of the SIRS epidemic population game with a dynamic payoff mechanism.** For `n`
 strategies: the transmission levels `β i` and intrinsic costs `c i` of the strategies, the
 removal, recovery and immunity-loss rates `σ`, `γ` and `ω` of the SIRS model, the design
-parameters `υ` and `ρ*` of the payoff mechanism, and the cost budget `c*`. The conditions on them
-are collected in `Data.IsAdmissible`.
+parameters `υ` and `ρ*` of the payoff mechanism, and the cost budget `c*`. The conditions on `β`,
+`c`, `c*` and `ρ*` are collected in `Data.IsAdmissible`; the results take the positivity of `σ`,
+`γ`, `ω` and `υ`, and `σ < β 0`, as separate hypotheses.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Sections 1.1 and 1.2 (`β`, `c`, `σ`,
@@ -103,14 +109,14 @@ variable [NeZero n] (D : Data n)
 relative to the last strategy `⊤`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.2 (`c̃ᵢ = cᵢ - cₙ`). -/
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.3 (`c̃ᵢ = cᵢ - cₙ`). -/
 def ctilde : Fin n → ℝ := fun i => D.c i - D.c ⊤
 
 /-- **The constant `η` of the SIRS model.** For the data of the game, `η = ω / (ω + γ)`, with
 Lean's convention `x / 0 = 0`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.2 (`η := ω / (ω + γ)`, with
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.3 (`η := ω / (ω + γ)`, with
 the endemic equilibrium `(I*, R*)`). -/
 noncomputable def η : ℝ := D.ω / (D.ω + D.γ)
 
@@ -122,8 +128,8 @@ Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Definition 2 (the problem (5)) and
 Remark 3 (its minimizer (7)). -/
 def IsOptimal (x : Fin n → ℝ) : Prop :=
-  x ∈ simplex (Fin n) ∧ D.ctilde ⬝ᵥ x ≤ D.cstar ∧
-    ∀ y ∈ simplex (Fin n), D.ctilde ⬝ᵥ y ≤ D.cstar → D.β ⬝ᵥ x ≤ D.β ⬝ᵥ y
+  x ∈ simplex n ∧ D.ctilde ⬝ᵥ x ≤ D.cstar ∧
+    ∀ y ∈ simplex n, D.ctilde ⬝ᵥ y ≤ D.cstar → D.β ⬝ᵥ x ≤ D.β ⬝ᵥ y
 
 open Classical in
 /-- **The optimal population state.** A state attaining the optimal endemic transmission rate
@@ -146,14 +152,14 @@ noncomputable def betaStar : ℝ := D.β ⬝ᵥ D.xstar
 Lean's convention `x / 0 = 0`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.2 (`I* := η (1 - σ / β*)`). -/
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.3 (`I* := η (1 - σ / β*)`). -/
 noncomputable def Istar : ℝ := D.η * (1 - D.σ / D.betaStar)
 
 /-- **Optimal endemic recovered fraction.** For the data of the game, `R* = (1 - η) (1 - σ / β*)`,
 with Lean's convention `x / 0 = 0`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.2
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.3
 (`R* := (1 - η) (1 - σ / β*)`). -/
 noncomputable def Rstar : ℝ := (1 - D.η) * (1 - D.σ / D.betaStar)
 
@@ -236,7 +242,7 @@ convexity condition `(c j - c k) / (β k - β j) < (c i - c j) / (β j - β i)` 
 consecutive strategies `i, j, k`, the budget satisfies `0 < c* < c̃ 0`, and `ρ* > 0`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.2 (the orderings), Definition
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.3 (the orderings), Definition
 2 (the range of `c*`), Assumption 1 (the convexity condition (6)) and Definition 4 (`ρ* > 0`). -/
 structure Data.IsAdmissible [NeZero n] (D : Data n) : Prop where
   /-- The transmission levels are strictly increasing. -/
@@ -268,19 +274,20 @@ namespace Data
 
 variable [NeZero n] (D : Data n)
 
--- The supporting-line argument: if `β k + λ c̃ k ≥ g₀` for every `k`, with equality exactly on
+-- The supporting-line argument: if `β k + λ c̃ k ≥ g₀` for every `k`, for some `λ > 0`, with
+-- equality exactly on
 -- `Sp`, and `x̂` is the only state supported on `Sp` with `c̃ ⬝ᵥ x̂ = c*`, then `x̂` is the unique
 -- state attaining the optimal endemic transmission rate.
 private theorem isOptimal_unique {lam g₀ : ℝ} {Sp : Fin n → Prop} {xh : Fin n → ℝ}
     (hlam : 0 < lam) (hg : ∀ k, g₀ ≤ D.β k + lam * D.ctilde k)
     (hgeq : ∀ k, D.β k + lam * D.ctilde k = g₀ → Sp k)
     (hgeq' : ∀ k, Sp k → D.β k + lam * D.ctilde k = g₀)
-    (hxh : xh ∈ simplex (Fin n)) (hxhc : D.ctilde ⬝ᵥ xh = D.cstar)
+    (hxh : xh ∈ simplex n) (hxhc : D.ctilde ⬝ᵥ xh = D.cstar)
     (hxhSp : ∀ k, ¬ Sp k → xh k = 0)
-    (huniq : ∀ x ∈ simplex (Fin n), (∀ k, ¬ Sp k → x k = 0) → D.ctilde ⬝ᵥ x = D.cstar → x = xh) :
+    (huniq : ∀ x ∈ simplex n, (∀ k, ¬ Sp k → x k = 0) → D.ctilde ⬝ᵥ x = D.cstar → x = xh) :
     D.IsOptimal xh ∧ ∀ x, D.IsOptimal x → x = xh := by
   -- the lower bound `β ⬝ᵥ y ≥ g₀ - λ c̃ ⬝ᵥ y` on the simplex
-  have hlow : ∀ y ∈ simplex (Fin n), g₀ - lam * (D.ctilde ⬝ᵥ y) ≤ D.β ⬝ᵥ y := by
+  have hlow : ∀ y ∈ simplex n, g₀ - lam * (D.ctilde ⬝ᵥ y) ≤ D.β ⬝ᵥ y := by
     intro y hy
     have : ∑ k, y k * (g₀ - lam * D.ctilde k) ≤ ∑ k, y k * D.β k :=
       Finset.sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (by linarith [hg k]) (hy.1 k)
@@ -744,8 +751,9 @@ theorem ctilde_dotProduct_xstar : D.ctilde ⬝ᵥ D.xstar = D.cstar := by
 admissible data, `β 0 < β* < β ⊤`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Remark 3 (`β_{i*} < β* < β_{i*+1}` in
-Case I and `β* = β_{i*}` with `1 < i* < n` in Case II), from which it is derived here. -/
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Appendix A, Step 1 ("by Remark 3, `β*`
+satisfies `β₁ < β* < βₙ`"), from Remark 3 (`β_{i*} < β* < β_{i*+1}` in Case I and `β* = β_{i*}`
+with `1 < i* < n` in Case II). -/
 theorem betaStar_mem_Ioo : D.β 0 < D.betaStar ∧ D.betaStar < D.β ⊤ := by
   have hβ := hD.strictMono_β
   by_cases hII : D.IsCaseII
@@ -788,43 +796,6 @@ dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.4, (13e) (
 theorem payoff_eq (q : ℝ) : D.payoff q = q • D.β + (D.rstar - D.c) := by
   simp only [payoff, add_sub_assoc]
 
-omit [NeZero n] in
--- A state supported on strategies `≥ j` has `β ⬝ᵥ y ≥ β j`.
-private theorem le_dotProduct_of_support (hβ : StrictMono D.β) {y : Fin n → ℝ}
-    (hy : y ∈ simplex (Fin n)) {j : Fin n} (h : ∀ k, 0 < y k → j ≤ k) : D.β j ≤ D.β ⬝ᵥ y := by
-  calc D.β j = ∑ k, y k * D.β j := by rw [← Finset.sum_mul, hy.2, one_mul]
-    _ ≤ ∑ k, D.β k * y k := Finset.sum_le_sum fun k _ => by
-        rcases (hy.1 k).lt_or_eq with hk | hk
-        · rw [mul_comm]; exact mul_le_mul_of_nonneg_right (hβ.monotone (h k hk)) (hy.1 k)
-        · rw [← hk]; simp
-
-omit [NeZero n] in
--- A state supported on strategies `≤ j` has `β ⬝ᵥ y ≤ β j`.
-private theorem dotProduct_le_of_support (hβ : StrictMono D.β) {y : Fin n → ℝ}
-    (hy : y ∈ simplex (Fin n)) {j : Fin n} (h : ∀ k, 0 < y k → k ≤ j) : D.β ⬝ᵥ y ≤ D.β j := by
-  calc ∑ k, D.β k * y k ≤ ∑ k, y k * D.β j := Finset.sum_le_sum fun k _ => by
-        rcases (hy.1 k).lt_or_eq with hk | hk
-        · rw [mul_comm]; exact mul_le_mul_of_nonneg_left (hβ.monotone (h k hk)) (hy.1 k)
-        · rw [← hk]; simp
-    _ = D.β j := by rw [← Finset.sum_mul, hy.2, one_mul]
-
-omit [NeZero n] in
--- A state supported on `{i}` is `e_i`.
-private theorem eq_single_of_support {y : Fin n → ℝ} (hy : y ∈ simplex (Fin n)) {i : Fin n}
-    (h : ∀ k, 0 < y k → k = i) : y = Pi.single i 1 := by
-  have h0 : ∀ k, k ≠ i → y k = 0 := fun k hk =>
-    le_antisymm (not_lt.1 fun hpos => hk (h k hpos)) (hy.1 k)
-  have h1 : y i = 1 := by
-    rw [← hy.2, Fintype.sum_eq_single i fun k hk => h0 k hk]
-  funext k
-  by_cases hk : k = i
-  · subst hk; simp [h1]
-  · simp [hk, h0 k hk]
-
-omit [NeZero n] in
-private theorem dotProduct_single (v : Fin n → ℝ) (i : Fin n) : v ⬝ᵥ Pi.single i 1 = v i := by
-  rw [dotProduct, Fintype.sum_eq_single i fun l hl => by simp [hl], Pi.single_eq_same, mul_one]
-
 variable (D)
 
 section Admissible
@@ -849,7 +820,7 @@ theorem exists_upper_of_mem_bestResponses :
   by_cases hII : D.IsCaseII
   · obtain ⟨i, hic⟩ := hII
     obtain ⟨hi0, hin, hx⟩ := D.xstar_caseII hD hic
-    have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single]
+    have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single_one]
     have hit : i ≠ ⊤ := fun h => by
       have := congrArg Fin.val h; rw [Fin.val_top] at this; omega
     refine ⟨D.β ⊤, hbt, fun a b hb hab y hy => ?_⟩
@@ -878,7 +849,7 @@ theorem exists_upper_of_mem_bestResponses :
         nlinarith
       · simp only [hki, ite_false, ite_true] at hle
         nlinarith
-    rw [eq_single_of_support hys hsupp, dotProduct_single]
+    rw [eq_single_of_support hys hsupp, dotProduct_single_one]
   · obtain ⟨i, j, hij, hj, hi, ha0, ha1, hx⟩ := D.xstar_caseI hD hII
     have hne : i ≠ j := fun h => by rw [h] at hij; omega
     set a0 := (D.cstar - D.ctilde j) / (D.ctilde i - D.ctilde j)
@@ -891,7 +862,7 @@ theorem exists_upper_of_mem_bestResponses :
     have hq : D.qUpper = 0 := by rw [qUpper, ite_eq_right hII]
     rw [hq, mul_zero] at hab
     obtain ⟨hys, hymax⟩ := mem_bestResponses_iff.1 hy
-    refine le_dotProduct_of_support hβ hys fun k hk => ?_
+    refine le_dotProduct_of_support hβ.monotone hys fun k hk => ?_
     by_contra hkj
     push Not at hkj
     have hle := hymax k hk j
@@ -920,7 +891,7 @@ theorem exists_lower_of_mem_bestResponses :
   by_cases hII : D.IsCaseII
   · obtain ⟨i, hic⟩ := hII
     obtain ⟨hi0, hin, hx⟩ := D.xstar_caseII hD hic
-    have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single]
+    have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single_one]
     have hi0' : i ≠ 0 := fun h => by
       have := congrArg Fin.val h; rw [Fin.val_zero] at this; omega
     refine ⟨D.β 0, hb0, fun a b hb hab y hy => ?_⟩
@@ -949,7 +920,7 @@ theorem exists_lower_of_mem_bestResponses :
         nlinarith
       · simp only [hki, ite_false, ite_true] at hle
         nlinarith
-    rw [eq_single_of_support hys hsupp, dotProduct_single]
+    rw [eq_single_of_support hys hsupp, dotProduct_single_one]
   · obtain ⟨i, j, hij, hj, hi, ha0, ha1, hx⟩ := D.xstar_caseI hD hII
     have hne : i ≠ j := fun h => by rw [h] at hij; omega
     set a0 := (D.cstar - D.ctilde j) / (D.ctilde i - D.ctilde j)
@@ -962,7 +933,7 @@ theorem exists_lower_of_mem_bestResponses :
     have hq : D.qLower = 0 := by rw [qLower, ite_eq_right hII]
     rw [hq, mul_zero] at hab
     obtain ⟨hys, hymax⟩ := mem_bestResponses_iff.1 hy
-    refine dotProduct_le_of_support hβ hys fun k hk => ?_
+    refine dotProduct_le_of_support hβ.monotone hys fun k hk => ?_
     by_contra hki
     push Not at hki
     have hle := hymax k hk i
@@ -987,7 +958,7 @@ private theorem payoff_le_caseII {i : Fin n} (hic : D.cstar = D.ctilde i) {q : �
   have hβ := hD.strictMono_β
   have hρ := hD.ρ_pos
   obtain ⟨hi0, hin, hx⟩ := D.xstar_caseII hD hic
-  have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single]
+  have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single_one]
   obtain ⟨hb0, hbt⟩ := D.betaStar_mem_Ioo hD
   rw [hbi] at hb0 hbt
   have hU : D.qUpper = D.ρ / (D.β ⊤ - D.β i) := by rw [qUpper, ite_eq_left ⟨i, hic⟩, hbi]
@@ -1028,10 +999,10 @@ is a best response to the payoff `q β + r* - c` with `β ⬝ᵥ y = β*` exactl
 `q ∈ 𝔔*`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
-dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 3.2 (for the chosen `r*`, `x*`
-is the only best response to `r* - c` with `β ⬝ᵥ x = β*`) and Appendix A (Remark 9 and the
-conclusion that such a pair lies in `{x*} × 𝔔*`), there with `ρ*` valid. The statement for every
-`ρ* > 0` is not stated in the cited source. -/
+dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Appendix A, Step 1, (27)–(29) (the
+set `A*` of such pairs `(x, q)` equals `{x*} × 𝔔*`), there with `ρ*` valid, and Section 3.2 (for
+the chosen `r*`, `x*` is the only best response to `r* - c` with `β ⬝ᵥ x = β*`). The statement for
+every `ρ* > 0` is not stated in the cited source. -/
 theorem mem_bestResponses_payoff_iff {q : ℝ} {y : Fin n → ℝ} :
     (y ∈ bestResponses (D.payoff q) ∧ D.β ⬝ᵥ y = D.betaStar) ↔ (y = D.xstar ∧ q ∈ D.Qstar) := by
   have hβ := hD.strictMono_β
@@ -1057,7 +1028,7 @@ theorem mem_bestResponses_payoff_iff {q : ℝ} {y : Fin n → ℝ} :
     by_cases hII : D.IsCaseII
     · obtain ⟨i, hic⟩ := hII
       obtain ⟨hi0, hin, hx⟩ := D.xstar_caseII hD hic
-      have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single]
+      have hbi : D.betaStar = D.β i := by rw [betaStar, hx, dotProduct_single_one]
       rw [hx]
       -- `y k q (β k - β i) = y k ρ* [k ≠ i]`
       have hterm : ∀ k, y k * (q * (D.β k - D.β i)) = y k * (if k = i then 0 else D.ρ) := by
@@ -1226,13 +1197,14 @@ noncomputable def equilibriumSet : Set (ℝ × ℝ × (Fin n → ℝ) × ℝ) :=
 
 end Data
 
-/-- **Solution of the closed loop of the SIRS epidemic population game with a dynamic payoff
-mechanism.** For a revision protocol `T`, functions `I R q : ℝ → ℝ` and `x : ℝ → Fin n → ℝ`
+/-- **Solution of the SIRS epidemic population game with a dynamic payoff mechanism.** For a
+revision protocol `T`, functions `I R q : ℝ → ℝ` and `x : ℝ → Fin n → ℝ`
 satisfying on `[0, ∞)`, with one-sided derivatives at `0`,
 `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`, `q̇ = G(I, R, 𝓑)` and `ẋ = V(x, p)`, where
 `𝓑 = β ⬝ᵥ x`, `G = (Î - I) + η (log I - log Î) + υ² (β* - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R)` with
 `Î = η (1 - σ / 𝓑)` and `R̂ = (1 - η) (1 - σ / 𝓑)`, `V` is the mean dynamic of `T`, and the payoff
-is `p = q β + r* - c`; and `x(t)` stays in the simplex.
+is `p = q β + r* - c`; and `x(t)` stays in the simplex. The logarithm is `Real.log` (`log 0 = 0`
+and `log (-a) = log a`), and division by `0` gives `0`.
 
 Source: N. C. Martins, J. Certório and R. J. La, *Epidemic population games and evolutionary
 dynamics*, Automatica 153 (2023), 111016; arXiv:2201.10529, Section 1.1 (the model (EDM) and the
@@ -1252,7 +1224,7 @@ structure IsSolution [NeZero n] (D : Data n) (T : (Fin n → ℝ) → (Fin n →
   /-- `ẋ = V(x, p)` with the payoff `p = q β + r* - c`. -/
   population : ∀ t, 0 ≤ t → HasDerivWithinAt x (meanDynamic T (x t) (D.payoff (q t))) (Ici 0) t
   /-- The population state stays in the simplex. -/
-  mem_simplex : ∀ t, 0 ≤ t → x t ∈ simplex (Fin n)
+  mem_simplex : ∀ t, 0 ≤ t → x t ∈ simplex n
 
 namespace Data
 
@@ -1262,10 +1234,10 @@ variable [NeZero n] (D : Data n)
 increasing levels `β` and a state `y` in the simplex, `β 0 ≤ β ⬝ᵥ y ≤ β ⊤`.
 
 Source: derived here (the source's state space (15) records `β₁ ≤ 𝓑 ≤ βₙ`). -/
-theorem dotProduct_mem_Icc (hβ : StrictMono D.β) {y : Fin n → ℝ} (hy : y ∈ simplex (Fin n)) :
+theorem dotProduct_mem_Icc (hβ : StrictMono D.β) {y : Fin n → ℝ} (hy : y ∈ simplex n) :
     D.β 0 ≤ D.β ⬝ᵥ y ∧ D.β ⬝ᵥ y ≤ D.β ⊤ :=
-  ⟨le_dotProduct_of_support hβ hy fun k _ => Fin.zero_le k,
-    dotProduct_le_of_support hβ hy fun _ _ => le_top⟩
+  ⟨le_dotProduct_of_support hβ.monotone hy fun k _ => Fin.zero_le k,
+    dotProduct_le_of_support hβ.monotone hy fun _ _ => le_top⟩
 
 /-- **The epidemic storage function is nonnegative.** For the data of the game with `γ, ω > 0`,
 and `I > 0`, `𝓑 > 0` and `σ < 𝓑`, the epidemic storage function of `Data.toParameters` satisfies
@@ -1304,7 +1276,7 @@ on the state space (15) in the variables `(𝓑 I, 𝓑 R, x, q)`. The statement
 theorem lyapunov_eq_zero_iff (hD : D.IsAdmissible) (hσ : 0 < D.σ) (hγ : 0 < D.γ) (hω : 0 < D.ω)
     (hσβ : D.σ < D.β 0) (hυ : 0 < D.υ) {T : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → Fin n → ℝ}
     {S P : (Fin n → ℝ) × (Fin n → ℝ) → ℝ} (hNS : IsNashStationary T) (hS : IsDeltaPassive T S P)
-    {y : ℝ × ℝ × (Fin n → ℝ) × ℝ} (hI : 0 < y.1) (hx : y.2.2.1 ∈ simplex (Fin n)) :
+    {y : ℝ × ℝ × (Fin n → ℝ) × ℝ} (hI : 0 < y.1) (hx : y.2.2.1 ∈ simplex n) :
     D.lyapunov S y = 0 ↔ y ∈ D.equilibriumSet := by
   obtain ⟨I, R, x, q⟩ := y
   simp only at hI hx
@@ -1396,7 +1368,7 @@ Reading these as the cluster points of `𝒴(t)` as `t → ∞`, and using the v
 all states with `I > 0`, is not stated in the cited source. -/
 def IsAttractingZeroSet (T : (Fin n → ℝ) → (Fin n → ℝ) → Fin n → Fin n → ℝ)
     (S : (Fin n → ℝ) × (Fin n → ℝ) → ℝ) (E : Set (ℝ × ℝ × (Fin n → ℝ) × ℝ)) : Prop :=
-  (∀ y : ℝ × ℝ × (Fin n → ℝ) × ℝ, 0 < y.1 → y.2.2.1 ∈ simplex (Fin n) →
+  (∀ y : ℝ × ℝ × (Fin n → ℝ) × ℝ, 0 < y.1 → y.2.2.1 ∈ simplex n →
     (y ∈ E ↔ D.lyapunov S y = 0)) ∧
   ∀ (I R q : ℝ → ℝ) (x : ℝ → Fin n → ℝ), IsSolution D T I R q x → 0 < I 0 →
     (∃ y ∈ E, MapClusterPt y atTop fun t => (I t, R t, x t, q t)) ∧

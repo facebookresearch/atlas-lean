@@ -33,7 +33,7 @@ example : LipschitzOnWith 2 (fun x : ℝ => x * x) (Set.Icc (-1) 1) := by
 
 /-- `x ↦ ∑ i : Fin 3, x` is Lipschitz with constant `3` on `ℝ`. -/
 example : LipschitzOnWith 3 (fun x : ℝ => ∑ _i : Fin 3, x) Set.univ := by
-  have h := LipschitzOnWith.finset_sum (s := (Set.univ : Set ℝ)) (Finset.univ : Finset (Fin 3))
+  have h := LipschitzOnWith.sum (s := (Set.univ : Set ℝ)) (Finset.univ : Finset (Fin 3))
     (f := fun _ x => x) (K := fun _ => 1) fun i _ => LipschitzWith.id.lipschitzOnWith
   convert h using 1
   simp
