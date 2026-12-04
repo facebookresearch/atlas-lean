@@ -120,7 +120,7 @@ private theorem twoRows_has_reduced_certificate :
     (Matrix.exists_int_maxTropical_dotProduct_iff_of_lastRow_eq_zero (m := 1) twoRows hlast hfract).1 ⟨x, hx⟩
   exact ⟨k, z, hz, hrows 0⟩
 
-/-- A matrix with no columns has no integer image, including when it has only one row. -/
+/-- A matrix with at least one row and no columns has no integer image. -/
 private theorem zeroColumns_has_no_integer_image (A : Matrix (Fin 1) (Fin 0) ℝ) :
     ¬ ∃ x : Fin 0 → ℝ, ∀ i, ∃ q : ℤ,
       (fun j ↦ trop (A i j : WithBot ℝ)) ⬝ᵥ (fun j ↦ trop (x j : WithBot ℝ)) =

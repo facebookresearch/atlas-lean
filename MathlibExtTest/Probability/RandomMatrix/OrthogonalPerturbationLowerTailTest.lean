@@ -12,6 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.Topology.Algebra.Star.Unitary
 import MathlibExt.Probability.RandomMatrix.OrthogonalPerturbationLowerTail
+import MathlibExt.LinearAlgebra.Matrix.OrthogonalCompact
 
 /-! A concrete Haar-probability application and a square-separation control. -/
 
@@ -20,15 +21,7 @@ open scoped Matrix.Norms.L2Operator
 
 private abbrev O2 := Matrix.orthogonalGroup (Fin 2) ℝ
 
-private theorem compactSpace_O2 : CompactSpace O2 := by
-  apply isCompact_iff_compactSpace.mp
-  refine Metric.isCompact_iff_isClosed_bounded.mpr ⟨isClosed_unitary, ?_⟩
-  apply (Metric.isBounded_closedBall (x := 0) (r := 1)).subset
-  intro U hU
-  simpa only [Metric.mem_closedBall, dist_zero_right] using (CStarRing.norm_of_mem_unitary hU).le
-
 private noncomputable def haarO2 : Measure O2 := by
-  letI := compactSpace_O2
   exact Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, by simp⟩
 
 -- The entries 1 and I have equal modulus, but their complex squares have distance 2.
@@ -38,7 +31,6 @@ private theorem exists_positive_threshold : ∃ t : ℝ, 0 < t ∧
     (haarO2 {U | (Matrix.toEuclideanLin
       (Matrix.diagonal (![1, Complex.I] : Fin 2 → ℂ) + U.val.map Complex.ofReal)).singularValues
         1 ≤ t}).toReal ≤ 1 / 2 := by
-  let _ := compactSpace_O2
   obtain ⟨c, C, hc, _, h⟩ := Matrix.orthogonal_perturbation_lower_tail
   let t : ℝ := ((1 / 2 : ℝ) / 4 ^ C) ^ c⁻¹
   have hbase : 0 < (1 / 2 : ℝ) / 4 ^ C := by positivity
