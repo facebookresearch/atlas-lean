@@ -20018,6 +20018,7 @@
   "MathlibExt/NumberTheory/Schatunowsky": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Schatunowsky-type theorems"},
   "MathlibExt/NumberTheory/SchatunowskyGaussian": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Schatunowsky-type theorems"},
   "MathlibExt/NumberTheory/SchatunowskyImaginaryQuadratic": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Schatunowsky-type theorems"},
+  "MathlibExt/NumberTheory/SecondOrderGenFunIntegerValuesExistsSmallSecondOrderMValueOfNeg": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Integer values of recurrence generating functions"},
   "MathlibExt/NumberTheory/SecondOrderGenValue": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Integer values of recurrence generating functions"},
   "MathlibExt/NumberTheory/SecondOrderGenValueFamily": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Integer values of recurrence generating functions"},
   "MathlibExt/NumberTheory/SecondOrderGenValueNeighbors": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Integer values of recurrence generating functions"},
