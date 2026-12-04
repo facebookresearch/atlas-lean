@@ -27,15 +27,16 @@ A population of `N` individuals of three types A, B and C (`0`, `1` and `2`) is 
 the counts `x`), one step of the Moran process chooses an individual to reproduce with probability
 proportional to its fitness and, independently, an individual to die uniformly; the offspring,
 of its parent's type, replaces it. An offspring of type `k` replaces an individual of type `l`
-with probability `p^{kl}(x) = (x_k φ_k / S)(x_l / N)`, `S = ∑_t x_t φ_t` (`replaceProb`), and
-`transition φ N` is the resulting matrix on the states. The monomorphic states absorb, and
-`fixationProb φ N t x` is the probability that type `t` fixes from `x` (`α`, `β` and `γ` for
-`t = 0, 1, 2`). `upProb φ N t x` and `downProb φ N t x` are the probabilities `Z⁺` and `Z⁻` that
-one step raises or lowers the number of individuals of type `t`. The pay-off fitnesses
-`payoffFitness M w N` are the frequency-dependent fitnesses of Ferreira and Neves's (16); all
-results hold for any fitness functions that are positive for every type present in a mixed state
-(`PositiveFitness φ N`), which pay-off fitnesses with positive pay-offs and `0 ≤ w ≤ 1` are
-(`positiveFitness_payoff`).
+with the weight `p^{kl}(x) = (x_k φ_k / S)(x_l / N)`, `S = ∑_t x_t φ_t` (`replaceProb`), and
+`transition φ N` is the resulting matrix on the states, in which the monomorphic states absorb.
+When the fitnesses are positive for every type present in a mixed state (`PositiveFitness φ N`)
+and `N ≠ 0`, it is a stochastic matrix, `fixationProb φ N t x` is the probability that type `t`
+fixes from `x` (`α`, `β` and `γ` for `t = 0, 1, 2`), and `upProb φ N t x` and `downProb φ N t x`
+are the probabilities `Z⁺` and `Z⁻` that one step raises or lowers the number of individuals of
+type `t`. The pay-off fitnesses
+`payoffFitness M w N` are the frequency-dependent fitnesses of Ferreira and Neves's (16). The
+results for general fitness functions assume only `PositiveFitness φ N`, which pay-off fitnesses
+with positive pay-offs and `0 ≤ w ≤ 1` satisfy (`positiveFitness_payoff`).
 
 The comparison with a birth–death chain uses no coupling: under the conditions on `Z⁺` and `Z⁻`,
 the birth–death fixation probability, as a function of the count of type `t`, is subharmonic (or
@@ -56,27 +57,32 @@ proof nor, for the comparison chains of extreme `Z⁺` and `Z⁻`, a large popul
 
 ## Main results
 
-All under `PositiveFitness φ N`, and, where fixation is involved, `N ≠ 0`:
+The results of the first eight items assume `PositiveFitness φ N`:
 
 * `transition_mem_rowStochastic`: `transition φ N` is a stochastic matrix.
-* `existsUnique_fixationProb`: the first-step equations with the boundary values `1` at the
-  monomorphic state of type `t` and `0` where `t` is absent have the unique solution
+* `existsUnique_fixationProb`: for `N ≠ 0`, the first-step equations with the boundary values `1`
+  at the monomorphic state of type `t` and `0` where `t` is absent have the unique solution
   `fixationProb φ N t`.
-* `exists_border_le`: the maximum principle on any set of states.
-* `sum_fixationProb`: the three fixation probabilities add up to `1`.
-* `fixationProb_eq_of_edge`: on an edge of the triangle, `fixationProb` is the fixation
-  probability of a two-strategy Moran process.
-* `bdFixationProb_le_fixationProb`, `fixationProb_le_bdFixationProb`: the coupling bounds.
+* `exists_border_le`: the maximum principle: a function that solves the first-step equations at
+  the interior points of a set `R` of states is, at each point of `R`, at most its value at some
+  border point of `R`.
+* `sum_fixationProb`: for `N ≠ 0`, the three fixation probabilities add up to `1`.
+* `fixationProb_eq_of_edge`: for `N ≠ 0`, on an edge of the triangle, `fixationProb` is the
+  fixation probability of a two-strategy Moran process.
+* `bdFixationProb_le_fixationProb`, `fixationProb_le_bdFixationProb`: for `N ≠ 0`, the coupling
+  bounds by a birth–death chain whose up- and down-step probabilities bound `Z⁺` and `Z⁻`.
 * `upProb_le_upProb_iff`: the extremizing states of `Z⁺` and `Z⁻` coincide.
 * `comparison_bounds`: the bounds by the comparison chains `lowUp`, `lowDown` and `highUp`,
   `highDown`, for every `N ≥ 1`.
 * `moranFixation_le_fixationProb_const`, `fixationProb_le_moranFixation_const`,
-  `fixationProb_bounds_const`: the bounds for frequency-independent fitnesses (for constant
-  fitnesses, positive in the first two, `f > g > h > 0` in the third).
+  `fixationProb_bounds_const`: for `N ≠ 0`, the bounds for frequency-independent fitnesses
+  (positive constants in the first two, `f > g > h > 0` in the third).
 * `tendsto_fixationProb_const`: for constant fitnesses `f > g > h > 0`, the fittest type fixes
   with probability tending to `1` along states whose fraction of A individuals tends to `a > 0`.
 * `positiveFitness_payoff`: pay-off fitnesses with positive pay-offs and `0 ≤ w ≤ 1` are positive.
-* `fixationProb_coupling_bounds`: all of the above for the pay-off fitnesses (16).
+* `fixationProb_coupling_bounds`: the statements above for the pay-off fitnesses (16) with
+  positive pay-offs and `0 ≤ w ≤ 1`, the constant-fitness ones when these fitnesses are
+  constants.
 
 ## References
 
@@ -129,10 +135,11 @@ def moveTo {N : ℕ} (x : State N) (k l : Fin 3) : State N :=
 noncomputable def moveProb (x : Fin 3 → ℕ) : ℝ :=
   ∑ k, ∑ l ∈ univ.erase k, replaceProb φ N x k l
 
-/-- **Transition matrix of the three-strategy Moran process.** On the states `State N`, an
-offspring of type `k` replaces an individual of type `l ≠ k` with probability
-`replaceProb φ N x k l`, and the counts stay as they are with the remaining probability
-`1 - ∑_{k ≠ l} replaceProb φ N x k l`. -/
+/-- **Transition matrix of the three-strategy Moran process.** On the states `State N`, the step
+in which an offspring of type `k` replaces an individual of type `l ≠ k` has the weight
+`replaceProb φ N x k l`, and the counts stay as they are with the remaining weight
+`1 - ∑_{k ≠ l} replaceProb φ N x k l`; when `PositiveFitness φ N` holds, this is a stochastic
+matrix (`transition_mem_rowStochastic`). -/
 noncomputable def transition : Matrix (State N) (State N) ℝ := fun x y =>
   (if y = x then 1 - moveProb φ N x else 0) +
     ∑ k, ∑ l ∈ univ.erase k, if (y : Fin 3 → ℕ) = replace x k l then replaceProb φ N x k l else 0
@@ -142,23 +149,26 @@ noncomputable def transition : Matrix (State N) (State N) ℝ := fun x y =>
 def vertex (k : Fin 3) : State N := ⟨Pi.single k N, by simp⟩
 
 /-- **Fixation probabilities of the three-strategy Moran process.** The limit as `n → ∞` of the
-probability `Pⁿ(x, vertex N k)` that the chain `P = transition φ N` started at `x` is at the
-monomorphic state of type `k` after `n` steps, as a limit of Lean's `limUnder` (which takes a junk
-value when the limit does not exist). When `P` is a stochastic matrix, the state `vertex N k`
-absorbs and the limit exists (`fixationProb_tendsto`), so `fixationProb φ N k x` is the probability
-that type `k` fixes, starting from `x`: `α`, `β` and `γ` for `k = 0, 1, 2`. -/
+entry `Pⁿ(x, vertex N k)` of the `n`-th power of `P = transition φ N`, at the monomorphic state
+`vertex N k` of type `k`, as a limit of Lean's `limUnder` (which takes a junk value when the limit
+does not exist). When `PositiveFitness φ N` holds, `P` is a stochastic matrix in which
+`vertex N k` absorbs, `Pⁿ(x, vertex N k)` is the probability that type `k` has fixed by step `n`,
+and the limit exists (`fixationProb_tendsto`): `fixationProb φ N k x` is then the probability that
+type `k` fixes, starting from `x` (`α`, `β` and `γ` for `k = 0, 1, 2`). -/
 noncomputable def fixationProb (k : Fin 3) (x : State N) : ℝ :=
   limUnder atTop fun n => (transition φ N ^ n) x (vertex N k)
 
-/-- **Up- and down-step probabilities of a type count.** `upProb φ N k x = ∑_{l ≠ k} p^{kl}(x)` is
-the probability that one step raises the number of individuals of type `k`, from counts `x`; for
-`k = 0` it is `Z⁺ = p^{AB} + p^{AC}`. -/
+/-- **Up-step probability of a type count.** `upProb φ N k x = ∑_{l ≠ k} p^{kl}(x)`, the total
+weight of the steps from the counts `x` that raise the number of individuals of type `k`; for
+`k = 0` it is `Z⁺ = p^{AB} + p^{AC}`. When `PositiveFitness φ N` holds and `x` is a state, it is
+the probability that one step raises that number (`sum_filter_transition_up`). -/
 noncomputable def upProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
   ∑ l ∈ univ.erase k, replaceProb φ N x k l
 
-/-- **Down-step probability of a type count.** `downProb φ N k x = ∑_{l ≠ k} p^{lk}(x)` is the
-probability that one step lowers the number of individuals of type `k`, from counts `x`; for
-`k = 0` it is `Z⁻ = p^{BA} + p^{CA}`. -/
+/-- **Down-step probability of a type count.** `downProb φ N k x = ∑_{l ≠ k} p^{lk}(x)`, the total
+weight of the steps from the counts `x` that lower the number of individuals of type `k`; for
+`k = 0` it is `Z⁻ = p^{BA} + p^{CA}`. When `PositiveFitness φ N` holds and `x` is a state, it is
+the probability that one step lowers that number (`sum_filter_transition_down`). -/
 noncomputable def downProb (k : Fin 3) (x : Fin 3 → ℕ) : ℝ :=
   ∑ l ∈ univ.erase k, replaceProb φ N x l k
 
