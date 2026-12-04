@@ -14,7 +14,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Sprays on a microlinear object](spray.md) — `af_66754d70b760e18ca519113e`
+- [Joyal sprays](spray.md) — `af_66754d70b760e18ca519113e`
 - [Partial second-order exponential maps](definitions/partial-exponential-map.md) — `af_faeeac766cb3fc984f8960a5`
 - [Microlinear object](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/microlinear-object.md) — `af_331fe7162e544be2efa3a094`
 - [The general Kock–Lawvere axiom](../../kock-lawvere-axiom/spectra-of-weil-algebras/general-kock-lawvere-axiom.md) — `af_b70fc8ab45a9624bb3a2cc78`

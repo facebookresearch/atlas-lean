@@ -5,7 +5,7 @@ framings and involutivity modulo a subgroup. A curvature condition alone does no
 structure-group reduction.
 
 - [Principal bundles](principal-bundle.md)
-- [Principal connections and connection forms](principal-connection.md)
+- [Principal connections](principal-connection.md)
 - [Flat principal connections](flat-principal-connections.md)
 - [Curvature in a subgroup makes horizontality modulo it involutive](reduction-of-structure-group.md)
 

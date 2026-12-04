@@ -14,7 +14,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Principal connections and connection forms](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [Reflexive symmetric neighbour relations](../../affine-connections/definitions/neighbour-graph.md) — `af_d60c32922eeb71a8750c691e`
 
 ## Proof depends on

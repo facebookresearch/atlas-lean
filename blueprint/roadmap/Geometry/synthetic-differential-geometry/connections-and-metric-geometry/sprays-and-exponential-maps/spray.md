@@ -1,4 +1,4 @@
-# Sprays on a microlinear object
+# Joyal sprays
 
 Work in a cartesian closed category with finite limits and a commutative ring object $R$.
 

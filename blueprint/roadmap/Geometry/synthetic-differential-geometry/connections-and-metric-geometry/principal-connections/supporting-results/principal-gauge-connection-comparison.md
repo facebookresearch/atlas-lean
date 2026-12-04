@@ -16,7 +16,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 ## Depends on
 
 - [The gauge groupoid of a principal bundle](../definitions/gauge-groupoid-of-principal-bundle.md) — `af_e4b99fd977aaa01acd85106f`
-- [Principal connections and connection forms](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 

@@ -20,7 +20,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Principal connections and connection forms](../principal-connections/principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](../principal-connections/principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [The curvature-form map of a principal connection](../principal-connections/definitions/principal-curvature-form.md) — `af_04702f384deb20a5048d7c5a`
 - [Horizontality modulo a subgroup](../principal-connections/definitions/horizontal-modulo-subgroup.md) — `af_c4f9fc4bfb61241029162bce`
 - [Lie subgroups with compatible first monads](../principal-connections/definitions/lie-subgroup-monad-compatibility.md) — `af_32c4a8382d0ff67d25bb47dc`

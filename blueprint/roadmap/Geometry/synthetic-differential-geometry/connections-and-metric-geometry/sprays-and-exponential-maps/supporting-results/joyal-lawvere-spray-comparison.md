@@ -13,7 +13,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Sprays on a microlinear object](../spray.md) — `af_66754d70b760e18ca519113e`
+- [Joyal sprays](../spray.md) — `af_66754d70b760e18ca519113e`
 - [Lawvere sprays](../definitions/lawvere-spray.md) — `af_9be427980888e9398091f2cc`
 - [The three reverse spray-comparison properties](../definitions/spray-comparison-hypotheses.md) — `af_c6ff78b43883cc05b41723eb`
 - [Infinitesimally linear object](../../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/infinitesimally-linear-object.md) — `af_59fa91a72db3219d409346a0`

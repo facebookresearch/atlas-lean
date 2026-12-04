@@ -14,7 +14,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Sprays on a microlinear object](spray.md) — `af_66754d70b760e18ca519113e`
+- [Joyal sprays](spray.md) — `af_66754d70b760e18ca519113e`
 - [Symmetric horizontal connections](../bundle-connections-and-curvature/definitions/symmetric-horizontal-connection.md) — `af_00deda90fd25dc0d7d0b6ca8`
 - [The generalized KL property for finite polynomial loci](../bundle-connections-and-curvature/definitions/mr-generalized-kl.md) — `af_26ff6b3ea55cd7c5a14d697e`
 - [Microlinearity in the MR R-colimit formulation](../bundle-connections-and-curvature/definitions/mr-microlinear-object.md) — `af_32bc9aa84a5c75b1d0982d7c`

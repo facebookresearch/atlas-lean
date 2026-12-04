@@ -13,7 +13,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Principal connections and connection forms](principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [Flat bundle connections](../bundle-connections-and-curvature/definitions/flat-bundle-connection.md) — `af_2e0448400fe49ec0e16dd175`
 - [The connection-form map of a principal connection](definitions/connection-form.md) — `af_b5fe2064a0661cac88464a48`
 - [Closed group-valued one-forms](../affine-connections/definitions/closed-group-one-form.md) — `af_47d74cbb43e3a1065613a89d`

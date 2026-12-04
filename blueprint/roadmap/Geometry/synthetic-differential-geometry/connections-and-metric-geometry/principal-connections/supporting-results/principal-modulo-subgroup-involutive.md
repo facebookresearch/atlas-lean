@@ -15,7 +15,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [The curvature-form map of a principal connection](../definitions/principal-curvature-form.md) — `af_04702f384deb20a5048d7c5a`
 - [Horizontality modulo a subgroup](../definitions/horizontal-modulo-subgroup.md) — `af_c4f9fc4bfb61241029162bce`
 - [Involutive pre-distributions](../../distributions-and-the-frobenius-theorem/definitions/involutive-pre-distribution.md) — `af_b4b723ddf37173d9ae19df08`
-- [Principal connections and connection forms](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [Internal subgroups](../definitions/internal-subgroup.md) — `af_49a1ba298f261163cd7e3ccd`
 
 ## Proof depends on

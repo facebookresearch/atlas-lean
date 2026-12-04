@@ -12,7 +12,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 ## Depends on
 
 - [Framings of a principal bundle](principal-framing.md) — `af_d583dab70e4b82ab955cd32e`
-- [Principal connections and connection forms](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [Division in a principal torsor](torsor-division.md) — `af_b31724b2206f65ac3430f0de`
 
 ## Proof depends on

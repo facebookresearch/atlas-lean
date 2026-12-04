@@ -1,4 +1,4 @@
-# Principal connections and connection forms
+# Principal connections
 
 Work in a category with finite limits; every condition is a condition on morphisms or subobjects.
 

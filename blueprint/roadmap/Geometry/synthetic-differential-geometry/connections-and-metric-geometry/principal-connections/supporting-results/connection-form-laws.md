@@ -15,7 +15,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [The connection-form map of a principal connection](../definitions/connection-form.md) — `af_b5fe2064a0661cac88464a48`
 - [Group-valued one-forms on a neighbour graph](../../affine-connections/definitions/group-one-form.md) — `af_9911612eb0c657ec70c02650`
-- [Principal connections and connection forms](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
+- [Principal connections](../principal-connection.md) — `af_d7ee030f6aa9bcc21f2ce6a0`
 - [Division in a principal torsor](../definitions/torsor-division.md) — `af_b31724b2206f65ac3430f0de`
 
 ## Proof depends on
