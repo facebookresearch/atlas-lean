@@ -6,7 +6,11 @@ exactness hypotheses.
 
 - [Affine connections](affine-connection.md)
 - [Torsion-free connections are symmetric](torsion-free-connection.md)
-- [Flatness and curvature of an affine connection](curvature-of-an-affine-connection.md)
+- [Curvature of an affine connection](curvature-of-an-affine-connection.md)
 - [Framings give flat connections](connection-from-a-framing.md)
 - [Affine connections are linear connections in the tangent bundle](affine-vs-linear-connections.md)
 - [When an affine connection comes from a framing](locally-from-a-framing.md)
+
+- [Definitions](definitions/README.md)
+
+- [Supporting results](supporting-results/README.md)

@@ -1,7 +1,8 @@
 # The Poincaré lemma
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom and,
-with a preorder compatible with its ring structure, the integration axiom; write $I=[0,1]$. For every $n\geq0$, the de Rham cohomology of $R^n$ is that of a one-point space:
+with a preorder compatible with its ring structure, the integration axiom; write $I=[0,1]$.
+For every $n\geq0$, the de Rham cohomology of $R^n$ is that of a one-point space:
 
 $$
 H^q(R^n)\cong\begin{cases}R&q=0,\\0&q\neq0.\end{cases}
@@ -10,6 +11,7 @@ $$
 ## Depends on
 
 - [The de Rham complex of an object](de-rham-complex.md)
+- [The de Rham complex is a contravariantly functorial cochain complex](de-rham-complex-is-functorial.md)
 - [The integration axiom](../../synthetic-calculus-and-integration/the-integration-axiom/integration-axiom.md)
 
 ## Proof depends on

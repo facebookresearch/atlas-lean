@@ -1,7 +1,8 @@
 # The Mayer–Vietoris sequence
 
-Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom. Let $M=U\cup V$ with $U$ and $V$ étale subobjects of $M$, in the sense that every
-$\varphi:D^q\to M$ with $\varphi(0)\in U$ has its image in $U$, and likewise for $V$. Suppose that
+Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom.
+Let $M=U\cup V$ with $U$ and $V$ étale subobjects of $M$ in the sense of Moerdijk and Reyes (§IV.1):
+every $\varphi:D^q\to M$ with $\varphi(0)\in U$ has its image in $U$, and likewise for $V$. Suppose that
 $\{U,V\}$ has a subordinate partition of unity: maps $\rho_U,\rho_V:M\to R$ with
 $\rho_U(x)+\rho_V(x)=1$ and, for every $x\in M$, $x\in U$ or $\rho_U(x)=0$, and $x\in V$ or
 $\rho_V(x)=0$. Then the sequence
@@ -19,14 +20,21 @@ $$
 
 whose connecting map is $d^*[\omega]=[-d(\rho_V\cdot\omega)]$ on $U$ and $[d(\rho_U\cdot\omega)]$ on $V$.
 
+Here $\rho\cdot\mu$ is the product with a function, extended by zero: for an object $X$, an étale
+subobject $W\subseteq X$, a map $\rho:X\to R$ with $x\in W$ or $\rho(x)=0$ for every $x\in X$, and a $q$-form
+$\mu$ on $W$, the $q$-form $\rho\cdot\mu$ on $X$ is given by $(\rho\cdot\mu)(\varphi)=\rho(\varphi(0))\cdot\mu(\varphi)$ if
+$\varphi(0)\in W$ and $0$ if $\rho(\varphi(0))=0$; it is well defined because $W$ is étale. The connecting map
+uses it with $X=U$, $W=U\cap V$ and $\rho=\rho_V|_U$, and with $X=V$, $W=U\cap V$ and $\rho=\rho_U|_V$.
+
 ## Depends on
 
 - [The de Rham complex of an object](de-rham-complex.md)
+- [The de Rham complex is a contravariantly functorial cochain complex](de-rham-complex-is-functorial.md)
 
 ## Proof depends on
 
 ## Sources
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
-  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, the definition of a subordinate partition of unity, Proposition 1.5 and
-  Corollary 1.6.
+  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, étale subobjects, the definition of a subordinate partition of unity, Proposition 1.5
+  with the product $\rho_U\cdot\mu$ defined in its proof, and Corollary 1.6.

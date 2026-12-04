@@ -1,13 +1,16 @@
 # Homotopy invariance of de Rham cohomology
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom and,
-with a preorder compatible with its ring structure, the integration axiom; write $I=[0,1]$. If two maps $f,g:M\to N$ are homotopic, that is $f=F_0$ and $g=F_1$ for some
-$F:I\times M\to N$, then $H^q(f)=H^q(g):H^q(N)\to H^q(M)$ for every $q$. In particular, homotopy
-equivalent objects have isomorphic de Rham cohomology.
+with a preorder compatible with its ring structure, the integration axiom; write $I=[0,1]$.
+Maps $f,g:M\to N$ are **homotopic** if $f=F_0$ and $g=F_1$ for some $F:I\times M\to N$, and $M$ and $N$ are
+**homotopy equivalent** if there are maps $f:M\to N$ and $g:N\to M$ with $g\circ f$ and $f\circ g$
+homotopic to the identities. If $f$ and $g$ are homotopic, then $H^q(f)=H^q(g):H^q(N)\to H^q(M)$ for
+every $q$; in particular, homotopy equivalent objects have isomorphic de Rham cohomology.
 
 ## Depends on
 
 - [The de Rham complex of an object](de-rham-complex.md)
+- [The de Rham complex is a contravariantly functorial cochain complex](de-rham-complex-is-functorial.md)
 - [Closed intervals of the line](../../synthetic-calculus-and-integration/the-integration-axiom/closed-interval.md)
 
 ## Proof depends on
