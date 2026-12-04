@@ -1520,4 +1520,174 @@ private theorem boundary_base_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) 
   exact ⟨hb0, hb1, hex _ hR₀ 0 hb0 le_rfl zero_le_one,
     hex _ (mul_pos hp0 hR₀) 1 hb1 zero_le_one le_rfl⟩
 
+-- Signs at the partial-adherence equilibrium of the model without vaccination
+-- (`β, γ, μ, ξ, c > 0`, `δ ≥ 0`, `0 < p < 1`): `xₘ > 0` iff the payoff difference at `E₀` is
+-- positive, `xₘ < 1` iff the payoff difference at `E₁` is negative, and `xₘ > 0` forces `R₀ > 1`.
+private theorem partial_signs {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
+    (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
+    let xₘ := 1 / (1 - p) * (1 - (γ + μ) / (β * ((1 - p) * (γ + μ) * ξ / c *
+        ((μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ)))))
+    (0 < xₘ ↔ 0 < (1 - p) * ξ * β * ((μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ)))) - c) ∧
+    (xₘ < 1 ↔
+      (1 - p) * ξ * p * β * ((μ + δ) / (μ + δ + γ) * (1 - 1 / (p * (β / (γ + μ))))) - c < 0) ∧
+    (0 < xₘ → 1 < β / (γ + μ)) := by
+  intro xₘ
+  obtain ⟨e1, e2, e3, e4⟩ := partialX_eq_and_payoff hβ hγ hμ hδ hp0 hp1 hξ hc
+  have hq : 0 < 1 - p := by linarith
+  have hγμ : 0 < γ + μ := by linarith
+  have hm : 0 < μ + δ := by linarith
+  have hg : 0 < γ + μ + δ := by linarith
+  have hK : 0 < (1 - p) * (γ + μ) * ξ / c := by positivity
+  have hS₀ : 0 < (γ + μ) / β := by positivity
+  have hd₁ : 0 < (1 - p) * ((1 - p) * (γ + μ) * ξ / c) * (μ + δ) := by positivity
+  have hd₂ : 0 < (γ + μ + δ) * ((γ + μ) / β) := by positivity
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [xₘ]
+    rw [e1, e2, div_pos_iff_of_pos_right hd₁, div_pos_iff_of_pos_right hd₂,
+      mul_pos_iff_of_pos_left hc]
+  · have h1 : xₘ < 1 ↔ 0 < 1 - xₘ := by constructor <;> intro h <;> linarith
+    rw [h1]
+    simp only [xₘ]
+    rw [e3, e4, div_pos_iff_of_pos_right hd₁, neg_lt_zero, div_pos_iff_of_pos_right hd₂,
+      mul_pos_iff_of_pos_left hc]
+  · intro hx
+    simp only [xₘ] at hx
+    rw [e1, div_pos_iff_of_pos_right hd₁] at hx
+    have h1 : 0 < 1 - (γ + μ) / β := by
+      by_contra h
+      push Not at h
+      have : (1 - p) * (γ + μ) * ξ / c * (μ + δ) * (1 - (γ + μ) / β) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (by positivity) h
+      have : 0 < (γ + μ + δ) * ((γ + μ) / β) := hd₂
+      linarith
+    have h2 : (γ + μ) / β < 1 := by linarith
+    rw [div_lt_one hβ] at h2
+    rw [one_lt_div hγμ]
+    exact h2
+
+-- The partial-adherence equilibrium of the model without vaccination (`β, γ, μ, ξ, c > 0`,
+-- `δ ≥ 0`, `0 < p < 1`): its formulas, its existence in the feasible region exactly when
+-- `0 < xₘ < 1`, and, when it exists, its local asymptotic stability for all solutions and the
+-- instability of `E₀` and, if `p R₀ > 1`, of `E₁` for the feasible solutions.
+private theorem partial_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ)
+    (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
+    let Iₘ := (μ + δ) / ((1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ)
+    let Sₘ := (1 - p) * (γ + μ) * ξ / c * Iₘ
+    let xₘ := 1 / (1 - p) * (1 - (γ + μ) / (β * Sₘ))
+    let Ω : Set (ℝ × ℝ × ℝ) :=
+      {X | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧ X.1 + X.2.1 ≤ 1 ∧ 0 ≤ X.2.2 ∧ X.2.2 ≤ 1}
+    (∀ S I x : ℝ, I ≠ 0 → 0 < x → x < 1 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => x) ↔
+        S = Sₘ ∧ I = Iₘ ∧ x = xₘ)) ∧
+    ((∃ S I x : ℝ, 0 < I ∧ 0 < x ∧ x < 1 ∧ (S, I, x) ∈ Ω ∧
+        IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => x)) ↔
+      0 < xₘ ∧ xₘ < 1) ∧
+    (0 < xₘ → xₘ < 1 →
+      ((∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x →
+          (S 0, I 0, x 0) ∈ (univ : Set (ℝ × ℝ × ℝ)) → dist (S 0, I 0, x 0) (Sₘ, Iₘ, xₘ) < η →
+          ∀ t, 0 ≤ t → dist (S t, I t, x t) (Sₘ, Iₘ, xₘ) < ε) ∧
+        ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x →
+          (S 0, I 0, x 0) ∈ (univ : Set (ℝ × ℝ × ℝ)) → dist (S 0, I 0, x 0) (Sₘ, Iₘ, xₘ) < η →
+          Tendsto (fun t => (S t, I t, x t)) atTop (𝓝 (Sₘ, Iₘ, xₘ))) ∧
+      (¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x →
+          (S 0, I 0, x 0) ∈ Ω →
+          dist (S 0, I 0, x 0)
+            (1 / (β / (γ + μ)), (μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ))), 0) < η →
+          ∀ t, 0 ≤ t → dist (S t, I t, x t)
+            (1 / (β / (γ + μ)), (μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ))), 0) < ε) ∧
+      (1 < p * (β / (γ + μ)) →
+        ¬ ∀ ε > 0, ∃ η > 0, ∀ S I x : ℝ → ℝ, IsSolution β γ μ δ p ξ c 0 0 S I x →
+          (S 0, I 0, x 0) ∈ Ω →
+          dist (S 0, I 0, x 0) (1 / (p * (β / (γ + μ))),
+            (μ + δ) / (μ + δ + γ) * (1 - 1 / (p * (β / (γ + μ)))), 1) < η →
+          ∀ t, 0 ≤ t → dist (S t, I t, x t) (1 / (p * (β / (γ + μ))),
+            (μ + δ) / (μ + δ + γ) * (1 - 1 / (p * (β / (γ + μ)))), 1) < ε)) := by
+  intro Iₘ Sₘ xₘ Ω
+  have hq : 0 < 1 - p := by linarith
+  have hγμ : 0 < γ + μ := by linarith
+  have hm : 0 < μ + δ := by linarith
+  have hg : 0 < γ + μ + δ := by linarith
+  have hden : 0 < (1 - p) * (γ + μ) * (μ + δ) * ξ / c + γ + μ + δ := by positivity
+  have hK : 0 < (1 - p) * (γ + μ) * ξ / c := by positivity
+  have hI : 0 < Iₘ := div_pos hm hden
+  have hS : 0 < Sₘ := mul_pos hK hI
+  have hiff : ∀ S I x : ℝ, I ≠ 0 → 0 < x → x < 1 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => x) ↔
+        S = Sₘ ∧ I = Iₘ ∧ x = xₘ) := by
+    intro S I x hI0 hx0 hx1
+    have h := isSolution_const_partial_iff (q := 0) (ν := 0) (S := S) hI0 hx0 hx1 hβ.ne' hc.ne'
+      hξ.ne' hq.ne' hγμ.ne' (by simpa using hden.ne')
+    simp only [sub_zero, mul_one, add_zero] at h
+    rw [h]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, h2, by rw [h3, h1]⟩
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, h2, by rw [h3, h1]⟩
+  obtain ⟨hs1, hs2, hs3⟩ := partial_signs hβ hγ hμ hδ hp0 hp1 hξ hc
+  refine ⟨hiff, ?_, fun hx0 hx1 => ?_⟩
+  · constructor
+    · rintro ⟨S, I, x, hI0, hx0, hx1, -, heq⟩
+      obtain ⟨-, -, rfl⟩ := (hiff S I x hI0.ne' hx0 hx1).1 heq
+      exact ⟨hx0, hx1⟩
+    · rintro ⟨hx0, hx1⟩
+      refine ⟨Sₘ, Iₘ, xₘ, hI, hx0, hx1, ⟨hS.le, hI.le, ?_, hx0.le, hx1.le⟩,
+        (hiff _ _ _ hI.ne' hx0 hx1).2 ⟨rfl, rfl, rfl⟩⟩
+      show (1 - p) * (γ + μ) * ξ / c * Iₘ + Iₘ ≤ 1
+      simp only [Iₘ]
+      rw [← add_one_mul, mul_div_assoc', div_le_one hden]
+      have : (1 - p) * (γ + μ) * ξ / c * (μ + δ) = (1 - p) * (γ + μ) * (μ + δ) * ξ / c := by ring
+      nlinarith
+  · -- local asymptotic stability by linearization
+    have heq := (hiff Sₘ Iₘ xₘ hI.ne' hx0 hx1).2 ⟨rfl, rfl, rfl⟩
+    obtain ⟨-, h2, h3⟩ := isSolution_const_iff.1 heq
+    have hb : 0 < transmissionFactor p xₘ := by
+      simp only [transmissionFactor]; nlinarith
+    have hbS : transmissionFactor p xₘ * β * Sₘ = γ + μ := by
+      have : (transmissionFactor p xₘ * β * Sₘ - (γ + μ)) * Iₘ = 0 := by linarith
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · exact absurd h hI.ne'
+    have hD : (1 - p) * ξ * transmissionFactor p xₘ * β * Iₘ - c = 0 := by
+      rcases mul_eq_zero.1 h3 with h | h
+      · exact absurd h (mul_ne_zero hx0.ne' (by linarith))
+      · exact h
+    have hJ : jacobian β γ μ δ p ξ c 0 Sₘ Iₘ xₘ =
+        !![-(transmissionFactor p xₘ * β * Iₘ) - (μ + δ), -(γ + μ + δ), (1 - p) * β * Sₘ * Iₘ;
+          transmissionFactor p xₘ * β * Iₘ, 0, -((1 - p) * β * Sₘ * Iₘ);
+          0, xₘ * (1 - xₘ) * ((1 - p) * ξ * transmissionFactor p xₘ * β),
+          -(xₘ * (1 - xₘ) * ((1 - p) ^ 2 * ξ * β * Iₘ))] := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [jacobian]
+      · ring
+      · linarith
+      · linarith
+      · exact Or.inr hD
+    have hH : (jacobian β γ μ δ p ξ c 0 Sₘ Iₘ xₘ).IsHurwitz := by
+      rw [hJ]
+      exact isHurwitz_partial (by positivity) hm.le hg (by positivity)
+        (mul_pos (mul_pos hx0 (by linarith)) (by positivity))
+        (mul_pos (mul_pos hx0 (by linarith)) (by positivity))
+    obtain ⟨h1, η, hη, h2⟩ := stable_of_isHurwitz (q := 0) heq hH
+    refine ⟨⟨fun ε hε => (h1 ε hε).imp fun η' hη' => ⟨hη'.1, fun S I x h _ => hη'.2 S I x h⟩,
+      η, hη, fun S I x h _ => h2 S I x h⟩, ?_, fun hpR => ?_⟩
+    · -- `E₀` is unstable
+      have hR := hs3 hx0
+      have hS₀ : 0 < 1 / (β / (γ + μ)) := by positivity
+      have hS₁ : 1 / (β / (γ + μ)) < 1 := by rw [div_lt_one (by positivity)]; exact hR
+      have hθ : 0 < (μ + δ) / (μ + δ + γ) := div_pos hm (by linarith)
+      have hθ1 : (μ + δ) / (μ + δ + γ) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
+      have := mul_le_mul_of_nonneg_right hθ1 (by linarith : (0 : ℝ) ≤ 1 - 1 / (β / (γ + μ)))
+      exact not_stable_of_adherence_grows hβ.le hγ.le hμ.le hδ hp0.le le_rfl zero_le_one le_rfl
+        hS₀.le (mul_pos hθ (by linarith)).le (by linarith) (hs1.1 hx0)
+    · -- `E₁` is unstable
+      have hS₀ : 0 < 1 / (p * (β / (γ + μ))) := by positivity
+      have hS₁ : 1 / (p * (β / (γ + μ))) < 1 := by rw [div_lt_one (by positivity)]; exact hpR
+      have hθ : 0 < (μ + δ) / (μ + δ + γ) := div_pos hm (by linarith)
+      have hθ1 : (μ + δ) / (μ + δ + γ) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
+      have := mul_le_mul_of_nonneg_right hθ1
+        (by linarith : (0 : ℝ) ≤ 1 - 1 / (p * (β / (γ + μ))))
+      exact not_stable_of_adherence_falls hβ.le hγ.le hμ.le hδ hp0.le le_rfl zero_le_one le_rfl
+        hS₀.le (mul_pos hθ (by linarith)).le (by linarith) (hs2.1 hx1)
+
 end Domains.Biology.Epidemiology.NPIAdherence
