@@ -23,4 +23,5 @@
 - [One-symbol update of the unmarked suffix tree](suffix-tree-phase-update.md)
 - [Ukkonen’s linear-time online suffix tree construction](ukkonen-linear-time-suffix-tree.md)
 - [Starting indices from the terminated pointer-pair suffix tree](terminated-suffix-tree-starting-indices.md)
+- [From the terminated pointer-pair tree to the starting-index radix trie](pointer-pair-tree-to-starting-index-radix-trie.md)
 - [Right-language equivalence in a suffix trie](suffix-trie-right-language-equivalence.md)
