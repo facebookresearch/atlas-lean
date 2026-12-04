@@ -15,6 +15,12 @@ public import Mathlib.Algebra.BigOperators.Fin
 
 For two distinct support weights, the IDP necessary condition determines the larger weight.
 Its remainder modulo the smaller weight distinguishes the two possible families.
+
+## References
+
+* Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+  Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+  A60, pp. 1–59, Corollary 1 and Theorem 8.
 -/
 
 namespace MetaMathlibExt
@@ -36,6 +42,13 @@ Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (20
 A60, Corollary 1. -/
 public def SatisfiesSupportIDPNecessary {d : ℕ} (r x : Fin d → ℕ) : Prop :=
   ∀ j, 1 + ∑ i, x i * (r i % r j) = r j
+
+/-- **Evaluate the support condition at a modulus.** If the support necessary condition
+holds, one plus the multiplicity-weighted sum of the remainders modulo `r j` equals `r j`. -/
+public theorem SatisfiesSupportIDPNecessary.sum_mod_eq {d : ℕ} {r x : Fin d → ℕ}
+    (h : SatisfiesSupportIDPNecessary r x) (j : Fin d) :
+    1 + ∑ i, x i * (r i % r j) = r j :=
+  h j
 
 /-- **Classification of two-supported vectors satisfying the necessary condition.** Let
 $r = (r_1, r_2)$ and $x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$. Then

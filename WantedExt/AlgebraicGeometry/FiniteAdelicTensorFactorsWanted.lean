@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactors
 public import MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactorsCompletedPlaceNorm
+public import MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactorsTotalLocalDegree
 
 /-!
 # Finite-extension local factor construction and normalization requests
@@ -29,10 +30,5 @@ open MathlibExt.AlgebraicGeometry.FiniteAdelicTensorFactors
 /-- Split the actual finite tensor algebra into its local Artinian factors. -/
 public def_wanted completedTensorFactors (K E F : Type) [Field K] [Field E] [Field F]
     [Algebra K E] [Algebra K F] [FiniteDimensional K E] : Factorization K E F
-
-/-- Local length times local residue rank sums to the actual field degree. -/
-public theorem_wanted totalLocalDegree (K E F : Type) [Field K] [Field E] [Field F]
-    [Algebra K E] [Algebra K F] [FiniteDimensional K E]
-    (D : Factorization K E F) : totalWeight D = Module.finrank K E
 
 end WantedExt.AlgebraicGeometry.FiniteAdelicTensorFactors

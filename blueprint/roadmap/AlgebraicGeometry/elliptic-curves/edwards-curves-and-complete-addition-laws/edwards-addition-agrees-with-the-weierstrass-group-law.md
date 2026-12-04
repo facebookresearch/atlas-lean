@@ -15,6 +15,7 @@ When $d$ is not a square the Edwards law is complete, and the set of $k$-points 
 ## Depends on
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)
+- [Twisted Edwards addition law](twisted-edwards-addition-law.md)
 
 ## Proof depends on
 

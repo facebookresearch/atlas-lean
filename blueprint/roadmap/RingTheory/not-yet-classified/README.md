@@ -2,12 +2,15 @@
 
 Topics added since this subject's fields were last revised.
 
+- [Adic Associated Graded](adic-associated-graded/README.md)
 - [Adic Completion Maps](adic-completion-maps/README.md)
 - [Adic Rational Ring Models](adic-rational-ring-models/README.md)
+- [Associated Graded](associated-graded/README.md)
 - [Basic](basic/README.md)
 - [Bounded Prisms](bounded-prisms/README.md)
 - [Cartier Lift](cartier-lift/README.md)
 - [Closed Subalgebra](closed-subalgebra/README.md)
+- [Coefficient](coefficient/README.md)
 - [Complete Huber Pair Models](complete-huber-pair-models/README.md)
 - [Complex](complex/README.md)
 - [Cone Ring](cone-ring/README.md)
@@ -41,7 +44,6 @@ Topics added since this subject's fields were last revised.
 - [Hochschild Cochains](hochschild-cochains/README.md)
 - [Hopf Galois](hopf-galois/README.md)
 - [Hopf Ker](hopf-ker/README.md)
-- [Inertia Cyclotomic](inertia-cyclotomic/README.md)
 - [Inertia Fixed Field](inertia-fixed-field/README.md)
 - [Infinite Sum](infinite-sum/README.md)
 - [Integrally Closed](integrally-closed/README.md)
@@ -90,3 +92,9 @@ Topics added since this subject's fields were last revised.
 - [Generic flatness](exists-ne-zero-flat-localization-tensor.md)
 - [Openness of the flat locus](is-open-set-of-flat-localization-at-prim.md)
 - [Local criterion for flatness](flat-of-comap-maximal-ideal-r-tensor-inj.md)
+- [Adjoining an `n`-th root is surjective on spectra](comap-surjective-x-pow-sub-c.md)
+- [Points of a finite free commutative and cocommutative Hopf algebra are killed by its rank](conv-pow-finrank-eq-one-of-is-cocomm.md)
+- [Adic Order](exists-mem-pow-not-mem-pow-succ-of-ne-ze.md)
+- [Length Decomposition](length-eq-sum-prime-spectrum.md)
+- [Functions polynomial of bounded degree along lines are polynomial functions](exists-mv-polynomial-eval-eq-of-forall-l.md)
+- [Existence of algebra maps from multivariate power series into adically complete rings](exists-alg-hom-apply-x-eq.md)

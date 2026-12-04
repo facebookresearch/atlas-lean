@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Functor/ComplexPrecompositionIso.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "f10376e61542bcfd91d43f22252726b83597b6c38063dc3007e617377b5c00c1",
+      "rationale": "Retain exactly the original complexPrecompositionIso declaration, native definition and independent Preadditive/additive hypotheses from MathlibExt/AlgebraicTopology/SimplicialObject/CofacePrecomposition.lean. The authenticated original formal-math source is commit 9a495da20622876d4a72852b4de7e0921e976bc0, whole-file SHA256 f15f2d04c38e6490634f070b275218197ff4a45c9256db61a0ff35956f004827. This new module path is a native homological-complex compatibility extraction; the complete original published file and its other APIs remain preserved at Atlas 4184a69dc20234841bd64c2680a17cc0cbe050cf. The augmented callers retain their original statement and proof tokens; no alternating-complex or coface engine is duplicated."
+    }
+  ]
+}

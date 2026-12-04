@@ -10,3 +10,4 @@
 - [Spectral expansion of the tensor product of rotation maps](tensor-product-of-rotation-maps.md)
 - [Spectral gaps of box products of permutation multigraphs tensorize](box-product-poincare-tensorization.md)
 - [Reingold's transformation step multiplies the spectral gap](reingold-step-spectral-gap-growth.md)
+- [The balanced replacement walk averages the two lifted walks](balanced-replacement-normalized-mul-vec.md)

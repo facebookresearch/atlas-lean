@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.SuccPowStirlingSecond
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
 public import WantedExt.NumberTheory.HyperLeonardoWanted
+public import MathlibExt.Combinatorics.Enumerative.HyperFibonacciRecurrence
 
 /-!
 # Hypersequences of an arbitrary sequence and their weighted sums (Parisse)
@@ -80,65 +81,6 @@ public theorem_wanted fib_add_two_mul_eq_sum_choose {r : ℕ} (hr : 1 ≤ r) (n 
       Nat.fib (n + 2 * r) = ∑ k ∈ range (n + 1), (r + k - 1).choose k * Nat.fib (n - k) +
         ∑ k ∈ range r, (n + k - 1).choose k * Nat.fib (2 * (r - k))
 
-/-- **Recurrence for the hyperfibonacci numbers.** Let $F^{(r)}_n$ denote the hyperfibonacci
-numbers. For all natural numbers $r$ and $n$, $F^{(r)}_0 = 0$, $F^{(r)}_1 = 1$, and
-$F^{(r+1)}_{n+2} = F^{(r+1)}_{n+1} + F^{(r+1)}_n + \binom{n+r+1}{r}$.
-
-Equivalently, for $r \ge 1$, $F^{(r)}_{n+2} = F^{(r)}_{n+1} + F^{(r)}_n + \binom{n+r}{r-1}$, the
-form in which Parisse quotes this result of Cristea, Martinjak and Urbiha.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 4, Equation (2.9) (`integers-2024-A70-thm-4`). -/
-public theorem_wanted hyperFibonacci_recurrence (r n : ℕ) :
-    hyperFibonacci r 0 = 0 ∧ hyperFibonacci r 1 = 1 ∧
-      hyperFibonacci (r + 1) (n + 2) =
-        hyperFibonacci (r + 1) (n + 1) + hyperFibonacci (r + 1) n + (n + r + 1).choose r
-
-/-- **Power-weighted sums of hypersequences.** Let $a$ be a sequence of complex numbers, let
-$a^{(r)}_n$ denote its hypersequence of generation $r$, let
-$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
-power sum, and let $S(j, m)$ denote the Stirling numbers of the second kind. Then for all
-natural numbers $\ell$, $n$ and $r$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{n} k^\ell a^{(r)}_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, a^{(r+m+1)}_n$$
-and
-$$\sum_{k=0}^{n} k^\ell a^{(r)}_k = \sum_{j=0}^{\ell} \binom{\ell}{j}
-\Bigl(\sum_{m=0}^{j} (-1)^m\, m!\, S(j, m)\, a^{(r+m+1)}_n\Bigr) (n + 1)^{\ell-j}.$$
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 9, Equations (3.7) and (3.8)
-(`integers-2024-A70-thm-9`). -/
-public theorem_wanted sum_pow_mul_hypersequence_eq (a : ℕ → ℂ) (ℓ n r : ℕ) :
-    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * hypersequence a r k =
-        ∑ m ∈ range (ℓ + 1),
-          alternatingBinomialPowerSum ℓ m 1 (n + 1) * hypersequence a (r + m + 1) n ∧
-      ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * hypersequence a r k =
-        ∑ j ∈ range (ℓ + 1), (ℓ.choose j : ℂ) *
-          (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
-            hypersequence a (r + m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j)
-
-/-- **Power-weighted sums of a sequence via its hypersequences.** Let $a$ be a sequence of complex
-numbers, let $a^{(r)}_n$ denote its hypersequence of generation $r$, let
-$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
-power sum, and let $S(j, m)$ denote the Stirling numbers of the second kind. Then for all
-natural numbers $\ell$ and $n$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{n} k^\ell a_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, a^{(m+1)}_n$$
-and
-$$\sum_{k=0}^{n} k^\ell a_k = \sum_{j=0}^{\ell} \binom{\ell}{j}
-\Bigl(\sum_{m=0}^{j} (-1)^m\, m!\, S(j, m)\, a^{(m+1)}_n\Bigr) (n + 1)^{\ell-j}.$$
-
-This is the case $r = 0$ of the corresponding identity for $\sum_{k=0}^{n} k^\ell a^{(r)}_k$.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Corollary 3 (`integers-2024-A70-cor-3`). -/
-public theorem_wanted sum_pow_mul_eq (a : ℕ → ℂ) (ℓ n : ℕ) :
-    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * a k =
-        ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 (n + 1) * hypersequence a (m + 1) n ∧
-      ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * a k =
-        ∑ j ∈ range (ℓ + 1), (ℓ.choose j : ℂ) *
-          (∑ m ∈ range (j + 1), (-1) ^ m * (m.factorial : ℂ) * (Nat.stirlingSecond j m : ℂ) *
-            hypersequence a (m + 1) n) * ((n : ℂ) + 1) ^ (ℓ - j)
-
-
 /-- **Derivative and recurrence of the shifted alternating binomial power sums.** Let
 $p_{\ell,m}(x, y) = \sum_{k=0}^{m} (-1)^k \binom{m}{k} (kx + y)^\ell$ and, for a complex number
 $n$, let $c_{\ell,m}(n) = p_{\ell,m}(1, n + 1)$. For natural numbers $\ell, m \ge 1$ and every
@@ -156,39 +98,6 @@ public theorem_wanted carlitzSum_deriv_and_recurrence {ℓ m : ℕ} (hℓ : 1 �
       alternatingBinomialPowerSum ℓ m 1 (n + 1) =
         (m + n + 1) * alternatingBinomialPowerSum (ℓ - 1) m 1 (n + 1) -
           m * alternatingBinomialPowerSum (ℓ - 1) (m - 1) 1 (n + 1)
-
-/-- **Power-weighted sums of Fibonacci numbers.** Let $F_k$ denote the Fibonacci numbers and let
-$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
-power sum. Then for all natural numbers $\ell$ and $n$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{n} k^\ell F_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, F_{n+2(m+1)} -
-\sum_{m=0}^{\ell} p_{\ell,m}(1, 1)\, F_{2(m+1)}.$$
-
-The paper's conjecture on the constant term, stated after this theorem, is not included.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 10, Equation (4.7) (`integers-2024-A70-thm-10`). -/
-public theorem_wanted sum_pow_mul_fib_eq (ℓ n : ℕ) :
-    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * Nat.fib k =
-      ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 (n + 1) * Nat.fib (n + 2 * (m + 1)) -
-        ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 1 * Nat.fib (2 * (m + 1))
-
-/-- **Power-weighted sums of Lucas numbers.** Let $L_k$ denote the Lucas numbers, so $L_0 = 2$,
-$L_1 = 1$ and $L_{k+2} = L_{k+1} + L_k$, and let
-$p_{\ell,m}(x, y) = \sum_{i=0}^{m} (-1)^i \binom{m}{i} (ix + y)^\ell$ be the alternating binomial
-power sum. Then for all natural numbers $\ell$ and $n$, with the convention $0^0 = 1$,
-$$\sum_{k=0}^{n} k^\ell L_k = \sum_{m=0}^{\ell} p_{\ell,m}(1, n + 1)\, L_{n+2(m+1)} -
-\sum_{m=0}^{\ell} p_{\ell,m}(1, 1)\, L_{2(m+1)} + L_0 \cdot 0^\ell.$$
-
-The paper's conjecture on the constant term, stated after this theorem, is not included.
-
-Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted Sums*,
-INTEGERS 24 (2024), Article A70, Theorem 11, Equation (4.9) (`integers-2024-A70-thm-11`). -/
-public theorem_wanted sum_pow_mul_lucas_eq (ℓ n : ℕ) :
-    ∑ k ∈ range (n + 1), (k : ℂ) ^ ℓ * lucasNumber k =
-      ∑ m ∈ range (ℓ + 1),
-          alternatingBinomialPowerSum ℓ m 1 (n + 1) * lucasNumber (n + 2 * (m + 1)) -
-        ∑ m ∈ range (ℓ + 1), alternatingBinomialPowerSum ℓ m 1 1 * lucasNumber (2 * (m + 1)) +
-        lucasNumber 0 * 0 ^ ℓ
 
 end
 

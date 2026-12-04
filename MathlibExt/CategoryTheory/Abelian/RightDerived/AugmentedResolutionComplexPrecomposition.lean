@@ -12,6 +12,7 @@ module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionPrecomposition
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionIso
 public import Mathlib.Algebra.Homology.Additive
+public import MathlibExt.CategoryTheory.Functor.ComplexPrecompositionIso
 
 /-!
 # Augmented cohomology comparison after complex precomposition
@@ -49,9 +50,7 @@ def augmentedComplexPrecompositionProperty (α : P ≅ J ⋙ B) {X : C}
   let : QuasiIso ι := hι
   let : QuasiIso κ := hκ
   HomologicalComplex.homologyMap
-      ((NatIso.mapHomologicalComplex α (ComplexShape.up ℕ)).app I ≪≫
-        ((Functor.mapHomologicalComplexCompIso (Iso.refl (J ⋙ B))
-          (ComplexShape.up ℕ)).app I).symm ≪≫
+      (CosimplicialCup.complexPrecompositionIso J P B α I ≪≫
         (B.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso e).hom n ≫
       B.augmentedResolutionToRightDerivedHom K κ n =
     P.augmentedResolutionToRightDerivedHom I ι n ≫

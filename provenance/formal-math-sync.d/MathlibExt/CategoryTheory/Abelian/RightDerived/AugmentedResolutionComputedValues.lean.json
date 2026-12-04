@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComputedValues.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "59a30c10260cfeb21c2624e34b52c69fc9f515227f10e7ffad9adf0cc3072e2d",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "84502e0a5a8fa1ff7fa40295917001d9e1c43d63e6bccfd98db2590335afdb9e"
+    }
+  ]
+}
