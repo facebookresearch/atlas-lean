@@ -112,7 +112,7 @@ theorem specificDensity_f0 : specificDensity f0 sL = 4 / 5 := by
   rw [selectedCount_f0]
   norm_num
 
-/-- The specific density divides by the length `5`, not by the `4` `k`-mers of `sL`. -/
+/-- The specific density divides by the length `5`, not by the `4` windows of `sL`. -/
 example : specificDensity f0 sL ≠ 1 := by
   rw [specificDensity_f0]
   norm_num
@@ -137,6 +137,12 @@ while `sK` has only `4` `2`-mers. -/
 example : specificDensity g0 sK = 3 / 5 := by
   unfold specificDensity
   rw [selectedCount_g0]
+  norm_num
+
+/-- `particularDensity` divides the same `3` positions by the `4` `2`-mers of `sK`. -/
+example : particularDensity g0 sK = 3 / 4 := by
+  unfold particularDensity
+  rw [show ((range (2 + 1)).image (selPos g0 sK)).card = 3 from selectedCount_g0]
   norm_num
 
 /-- A scheme with `w = 3`, `k = 1` that jumps back: it selects the third `1`-mer of a window
