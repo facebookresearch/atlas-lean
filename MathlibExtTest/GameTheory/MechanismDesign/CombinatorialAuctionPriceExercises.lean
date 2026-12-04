@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionAscending
+import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionGrandBundle
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -22,11 +23,12 @@ Three worked boundaries for item prices.
 
 * **Truthful myopic bidding is not dominant in the ascending auction.** The rule is the
   ascending auction `AscendingAuction.Step` with tick size `ε = 1 / 2`, run under a fixed public
-  schedule: bidder `0` moves first whenever its held bundle is not demanded at its ask prices,
-  otherwise bidder `1` does; the mover takes the first demanded strict superset of its held
-  bundle in the order `{0, 1}`, `{0}`, `{1}`, `∅`. Every move of the schedule is a legal bid of
-  the auction (`scheduleStep_step`), and the schedule stops at terminal states. Bidder `0` is
-  additive with value `5` for each good, bidder `1` is unit demand with value `4`
+  schedule. Try the first bidder, in order `0`, `1`, whose held bundle is not demanded at its
+  ask prices. That bidder takes the first demanded strict superset of its holdings in the order
+  `{0, 1}`, `{0}`, `{1}`, `∅`. If no such bundle exists, the state is unchanged; the schedule
+  does not try the other bidder. Every actual move is a legal bid (`scheduleStep_step`). For
+  arbitrary reports the schedule can stay put even in a nonterminal state. In the worked runs,
+  bidder `0` has additive value `5` per good and bidder `1` is unit demand with value `4`
   (Blumrosen and Nisan, Example 11.32). If bidder `0` bids truthfully it wins both goods at
   price `7 / 2` each, for utility `3`. If it instead bids as if it valued only good `0` at `5`,
   the auction stops after two bids with bidder `0` holding good `0` at price `1 / 2`, for true
@@ -83,20 +85,20 @@ theorem demandedB_iff (w : Fin 2 → Finset (Fin 2) → ℕ) (s : St) (i : Fin 2
   rw [← Finset.sum_div, ← Finset.sum_div]
   constructor <;> intro h <;> linarith
 
-/-- **Tie policy.** The first demanded strict superset of the held bundle in the order
-`{0, 1}`, `{0}`, `{1}`, `∅`. -/
+/-- **Tie policy.** Return the first demanded strict superset of the held bundle in the order
+`{0, 1}`, `{0}`, `{1}`, `∅`, or `none` if there is no such superset. -/
 def pick (w : Fin 2 → Finset (Fin 2) → ℕ) (s : St) (i : Fin 2) : Option (Finset (Fin 2)) :=
   [({0, 1} : Finset (Fin 2)), {0}, {1}, ∅].find? fun D =>
     demandedB w s i D && decide (s.held i ⊆ D) && decide (D ≠ s.held i)
 
-/-- **Priority.** Bidder `0` moves when its held bundle is not demanded, otherwise bidder `1`
-when its held bundle is not demanded; with both held bundles demanded no one moves. -/
+/-- **Priority.** Try the first bidder in order `0`, `1` whose held bundle is not demanded.
+Return `none` if both holdings are demanded or if `pick` fails for the selected bidder. -/
 def move (w : Fin 2 → Finset (Fin 2) → ℕ) (s : St) : Option (Fin 2 × Finset (Fin 2)) :=
   if demandedB w s 0 (s.held 0) then
     if demandedB w s 1 (s.held 1) then none else (pick w s 1).map ((1 : Fin 2), ·)
   else (pick w s 0).map ((0 : Fin 2), ·)
 
-/-- One round of the schedule. -/
+/-- One round executes the selected bid, or leaves the state unchanged if `move` returns `none`. -/
 def next (w : Fin 2 → Finset (Fin 2) → ℕ) (s : St) : St :=
   match move w s with
   | some (i, D) => bid s i D
@@ -140,6 +142,28 @@ theorem isTerminal_of_demandedB (w : Fin 2 → Finset (Fin 2) → ℕ) (s : St)
   fin_cases i
   · exact (demandedB_iff w s 0 _).mp h0
   · exact (demandedB_iff w s 1 _).mp h1
+
+/-- Bidder `0` values only the pair, at `2`; bidder `1` values any bundle containing good `0`
+at `4`. Other bundle values are zero. -/
+private def pairProfile (i : Fin 2) (S : Finset (Fin 2)) : ℕ :=
+  if i = 0 then (if S = univ then 2 else 0) else (if 0 ∈ S then 4 else 0)
+
+/-- After four legal bids, bidder `0` holds good `1` but demands only the empty bundle.
+The bidder has priority but no demanded extension: the schedule stays put without clearing. -/
+example : let s := run pairProfile 4
+    Relation.ReflTransGen (Step (fun i T => (pairProfile i T : ℝ)) (1 / 2)) initial s ∧
+      s.held 0 = {1} ∧ (∀ T, demandedB pairProfile s 0 T = true ↔ T = ∅) ∧
+      ¬ IsTerminal (fun i T => (pairProfile i T : ℝ)) (1 / 2) s ∧
+      pick pairProfile s 0 = none ∧ move pairProfile s = none ∧ next pairProfile s = s := by
+  dsimp only
+  have hm : move pairProfile (run pairProfile 4) = none := by decide +kernel
+  refine ⟨reflTransGen_run _ _ (by decide +kernel), by decide +kernel, by decide +kernel,
+    ?_, by decide +kernel, hm, by simp [next, hm]⟩
+  intro ht
+  have hd := (demandedB_iff pairProfile _ _ _).2 (ht 0)
+  have hn : demandedB pairProfile (run pairProfile 4) 0 ((run pairProfile 4).held 0) = false :=
+    by decide +kernel
+  simp [hn] at hd
 
 /-- **True values.** Bidder `0` is additive with value `5` per good; bidder `1` is unit demand
 with value `4`. -/
@@ -245,10 +269,10 @@ theorem demand_not_shift_invariant :
 
 /-! ### Normalization and free disposal give nonnegative values -/
 
-/-- A normalized monotone valuation is nonnegative. -/
-theorem nonneg_of_normalized_monotone {M : Type*} (v : Finset M → ℝ) (h0 : v ∅ = 0)
-    (hmono : Monotone v) (S : Finset M) : 0 ≤ v S :=
-  h0 ▸ hmono (empty_subset S)
+/-- The library’s nonnegativity result applies to normalized monotone valuations. -/
+example {M : Type*} (v : Finset M → ℝ) (h0 : v ∅ = 0) (hmono : Monotone v) (S : Finset M) :
+    0 ≤ v S :=
+  nonneg_of_monotone hmono h0 S
 
 /-- A normalized valuation worth `-1` on the good. -/
 def negativeGood (S : Finset Unit) : ℝ := if S.Nonempty then -1 else 0
