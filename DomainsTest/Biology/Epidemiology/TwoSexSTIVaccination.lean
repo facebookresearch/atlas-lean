@@ -26,7 +26,7 @@ definitions:
   to a vector with distinct entries;
 * admissibility: `P` and two boundary parameter sets are admissible, and fourteen parameter
   sets, each violating one condition of `Params.Valid`, are not;
-* the feasible region: a member with a zero entry, and three states each failing one condition;
+* the feasible region: a member with a zero entry, and six states each failing one condition;
 * `R_c < 1` for `P` with vaccination and `R₀ > 1` for `P`, with the two halves of Theorem 1
   instantiated.
 -/
@@ -48,7 +48,7 @@ system (1)–(2) (the model it instantiates). -/
 noncomputable def P : Params := ⟨2, 3, 1 / 3, 3 / 4, 6, 11, 7, 13, 17, 19, 23, 29⟩
 
 /-- **Test state with distinct entries.** `(I_f, I_m) = (43, 47)`, `(S_f, V_f) = (53, 59)` and
-`(S_m, V_m) = (61, 67)`; it is not feasible for `P`.
+`(S_m, V_m) = (61, 67)`.
 
 Source: Saldaña, Steindorf, Srivastav, Stollenwerk and Aguiar, J. Math. Biol. 86 (2023), 75,
 system (1) (a state of the model). -/
@@ -194,6 +194,18 @@ example : (Sum.elim ![6, 5] (Sum.elim ![10, 8] ![24, 0]) : Idx → ℝ) ∉ feas
 
 /-- A nonnegative state with the wrong male total is not feasible. -/
 example : (Sum.elim ![5, 6] (Sum.elim ![10, 8] ![24, 0]) : Idx → ℝ) ∉ feasibleRegion P := by
+  norm_num [feasibleRegion, Sum.forall, Fin.forall_fin_two, P]
+
+/-- A nonnegative state with too small a female total is not feasible. -/
+example : (Sum.elim ![4, 5] (Sum.elim ![10, 8] ![24, 0]) : Idx → ℝ) ∉ feasibleRegion P := by
+  norm_num [feasibleRegion, Sum.forall, Fin.forall_fin_two, P]
+
+/-- A nonnegative state with too small a male total is not feasible. -/
+example : (Sum.elim ![5, 4] (Sum.elim ![10, 8] ![24, 0]) : Idx → ℝ) ∉ feasibleRegion P := by
+  norm_num [feasibleRegion, Sum.forall, Fin.forall_fin_two, P]
+
+/-- A state with the right totals but a negative vaccinated entry is not feasible. -/
+example : (Sum.elim ![5, 5] (Sum.elim ![19, -1] ![24, 0]) : Idx → ℝ) ∉ feasibleRegion P := by
   norm_num [feasibleRegion, Sum.forall, Fin.forall_fin_two, P]
 
 /-! ### The disease-free equilibrium and the reproduction numbers -/
