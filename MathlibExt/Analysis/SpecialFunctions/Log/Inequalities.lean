@@ -19,9 +19,10 @@ public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Topology.Order.DenselyOrdered
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
-# Elementary bounds on `Real.log (1 - x)` and `Real.exp (-x)`
+# Elementary logarithmic and exponential bounds
 
 For small nonnegative `x`, the logarithm `log (1 - x)` is squeezed between
 `-x - x ^ 2` and `-x`, and the exponential `exp (-x)` is bounded above by
@@ -30,6 +31,13 @@ For small nonnegative `x`, the logarithm `log (1 - x)` is squeezed between
 specialization of `Real.log_le_sub_one_of_pos`; the exponential bound is
 proved by monotonicity of `t ↦ 1 - t + t ^ 2 - exp (-t)` on `[0, ∞)`,
 using `Real.add_one_le_exp`.
+
+For $x>1$, we also show $\log x < (x-x^{-1})/2$ using `Real.self_lt_sinh_iff`.
+
+## References
+
+* The strict logarithmic bound strengthens the former private `log_le_half_sub_inv` in
+  `MathlibExt.NumberTheory.PrimeCounting.SquarefreeTotient`.
 -/
 
 @[expose] public section
@@ -181,5 +189,11 @@ theorem exp_neg_le_one_sub_add_sq (x : ℝ) (hx : 0 ≤ x) :
   simp only [neg_zero, Real.exp_zero] at hle
   norm_num at hle
   linarith
+
+/-- **Strict upper bound for the logarithm above one.** For every real $x>1$,
+$\log x < (x-x^{-1})/2$. -/
+theorem log_lt_half_sub_inv {x : ℝ} (hx : 1 < x) : log x < (x - x⁻¹) / 2 := by
+  rw [← sinh_log (zero_lt_one.trans hx)]
+  exact self_lt_sinh_iff.mpr (log_pos hx)
 
 end Real
