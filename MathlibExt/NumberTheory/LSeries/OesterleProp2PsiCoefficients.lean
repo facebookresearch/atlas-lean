@@ -145,7 +145,7 @@ private theorem isMultiplicative_toAF (f : ℕ → ℂ) (h1 : f 1 = 1)
 end OesterleProp2PsiCoefficients
 
 open OesterleProp2PsiCoefficients in
-/-- **Oesterlé's condition (C1) for `L(f, s) L(f ⊗ λ, s)`, coefficientwise.** Let `N ≥ 1` and let
+/-- **Oesterlé's condition (C1) for `L(f, s) L(f ⊗ λ, s)`, coefficientwise.** Let
 `a : ℕ → ℂ` satisfy `a 1 = 1`, `a (mn) = a m a n` for coprime `m`, `n`, the recursions
 `a(p^{k+2}) = a_p a(p^{k+1}) - p a(p^k)` for primes `p ∤ N` and `a(p^{k+2}) = a_p a(p^{k+1})` for
 primes `p ∣ N`, with `a_p` real, `|a_p| ≤ 2√p` for `p ∤ N` and `|a_p| ≤ 1` for `p ∣ N`. Then
