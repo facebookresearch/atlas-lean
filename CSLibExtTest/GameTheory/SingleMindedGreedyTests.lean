@@ -1,0 +1,118 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import CSLibExt.GameTheory.SingleMindedGreedy
+
+/-!
+# Greedy single-minded allocation regressions
+
+Every example runs the actual scan over rational bids and is checked by kernel evaluation.
+Disjoint and overlapping triples, a highest bid that loses, a case where ranking by
+`bid / √|request|` differs from ranking by density `bid / |request|`, ties decided by the fixed
+priority, a first blocking winner and the run without a bidder.
+-/
+
+open Cslib.GameTheory.SingleMinded
+
+namespace SingleMindedGreedyTests
+
+/-! ### Disjoint triple: everyone wins -/
+
+private def disjReq : Fin 3 → Finset (Fin 3) := ![{0}, {1}, {2}]
+private def disjBid : Fin 3 → ℚ := ![1, 5, 3]
+
+example : scanOrder disjReq disjBid (List.finRange 3) = [1, 2, 0] := by decide +kernel
+example : winners disjReq disjBid (List.finRange 3) = [1, 2, 0] := by decide +kernel
+example : greedyWelfare disjReq disjBid (List.finRange 3) = 9 := by decide +kernel
+
+/-! ### Overlapping triple: a chain `{0,1}, {1,2}, {2,3}` -/
+
+private def chainReq : Fin 3 → Finset (Fin 4) := ![{0, 1}, {1, 2}, {2, 3}]
+
+/-- The middle request ranks first and blocks both neighbours. -/
+private def chainBid₁ : Fin 3 → ℚ := ![2, 3, 2]
+example : winners chainReq chainBid₁ (List.finRange 3) = [1] := by decide +kernel
+example : greedyWelfare chainReq chainBid₁ (List.finRange 3) = 3 := by decide +kernel
+
+/-- The ends rank first; both win and block the middle. -/
+private def chainBid₃ : Fin 3 → ℚ := ![3, 2, 3]
+example : scanOrder chainReq chainBid₃ (List.finRange 3) = [0, 2, 1] := by decide +kernel
+example : winners chainReq chainBid₃ (List.finRange 3) = [0, 2] := by decide +kernel
+
+/-- The first blocking winner of the rejected middle bidder is the first end. -/
+example : firstBlocker chainReq (scanOrder chainReq chainBid₃ (List.finRange 3)) 1 = some 0 := by
+  decide +kernel
+
+/-! ### The highest bid need not win -/
+
+/-- Bidder `0` bids `10` on all four goods (key `100 / 4 = 25`); bidder `1` bids `6` on one good
+(key `36`), ranks first and blocks it. -/
+private def bigReq : Fin 2 → Finset (Fin 4) := ![{0, 1, 2, 3}, {0}]
+private def bigBid : Fin 2 → ℚ := ![10, 6]
+example : winners bigReq bigBid (List.finRange 2) = [1] := by decide +kernel
+example : greedyWelfare bigReq bigBid (List.finRange 2) = 6 := by decide +kernel
+
+/-! ### Square-root ranking is not density ranking -/
+
+/-- Bidder `0`: bid `3` on one good (density `3`, key `9`). Bidder `1`: bid `5` on two goods
+(density `5/2`, key `25/2`). Density would accept bidder `0`; the LOS ranking accepts `1`. -/
+private def sqReq : Fin 2 → Finset (Fin 2) := ![{0}, {0, 1}]
+private def sqBid : Fin 2 → ℚ := ![3, 5]
+example : winners sqReq sqBid (List.finRange 2) = [1] := by decide +kernel
+example : sqBid 1 / (sqReq 1).card < sqBid 0 / (sqReq 0).card := by decide +kernel
+example : Outranks sqReq sqBid 1 0 ∧ ¬Outranks sqReq sqBid 0 1 := by decide +kernel
+
+/-- The comparison is the integer cross-multiplication `b₀|b₀| · |S₁|` vs `b₁|b₁| · |S₀|`. -/
+example : rankKey sqReq sqBid 0 ≤ rankKey sqReq sqBid 1 ↔ (3 * 3 * 2 : ℚ) ≤ 5 * 5 * 1 := by
+  rw [rankKey_le_rankKey_iff_mul (by decide) (by decide)]
+  simp [sqReq, sqBid]
+
+/-! ### Ties follow the fixed priority -/
+
+/-- Two bidders with equal keys `2` (bid `2` on two goods each) and overlapping requests: the
+one earlier in `order` wins. -/
+private def tieReq : Fin 2 → Finset (Fin 3) := ![{0, 1}, {1, 2}]
+private def tieBid : Fin 2 → ℚ := ![2, 2]
+example : winners tieReq tieBid [0, 1] = [0] := by decide +kernel
+example : winners tieReq tieBid [1, 0] = [1] := by decide +kernel
+
+/-! ### Course example: whole bundle `6` against singletons `4`, `4` -/
+
+/-- Goods `a, b`; bidder `0` bids `6` on `{a, b}` (key `18`), bidders `1, 2` bid `4` on `{a}`
+and `{b}` (key `16`). The whole bundle wins. -/
+private def capReq : Fin 3 → Finset (Fin 2) := ![{0, 1}, {0}, {1}]
+private def capBid : Fin 3 → ℚ := ![6, 4, 4]
+example : winners capReq capBid (List.finRange 3) = [0] := by decide +kernel
+example : greedyWelfare capReq capBid (List.finRange 3) = 6 := by decide +kernel
+example : allocation capReq capBid (List.finRange 3) 1 = ∅ := by decide +kernel
+example : allocation capReq capBid (List.finRange 3) 0 = {0, 1} := by decide +kernel
+
+/-- Run without the whole-bundle bidder: both singletons win. -/
+example : winners capReq capBid ((List.finRange 3).erase 0) = [1, 2] := by decide +kernel
+
+/-- Removing bidder `0` deletes it from the scan order, as `scanOrder_erase` proves in general. -/
+example : scanOrder capReq capBid ((List.finRange 3).erase 0) =
+    (scanOrder capReq capBid (List.finRange 3)).erase 0 :=
+  scanOrder_erase capReq capBid (List.nodup_finRange 3) 0
+
+/-! ### Welfare decomposition and the empty market -/
+
+/-- One unit bid `9` at price `2`: welfare `9`, utility `7`, revenue `2`. -/
+example : welfare (fun _ : Fin 1 => (9 : ℚ)) Finset.univ =
+    ∑ i : Fin 1, ((fun _ => (9 : ℚ)) i - (fun _ => (2 : ℚ)) i) + ∑ _i : Fin 1, (2 : ℚ) :=
+  welfare_eq_sum_utility_add_revenue _ (fun _ => 2) _
+
+example : welfare (fun _ : Fin 1 => (9 : ℚ)) Finset.univ = 9 := by decide +kernel
+
+/-- No bidders: no winners and zero welfare, with no division by zero. -/
+example : winners (fun _ : Fin 0 => (∅ : Finset (Fin 1))) (fun _ => (0 : ℚ)) [] = [] := rfl
+example : greedyWelfare (fun _ : Fin 0 => (∅ : Finset (Fin 1))) (fun _ => (0 : ℚ)) [] = 0 := rfl
+
+end SingleMindedGreedyTests
