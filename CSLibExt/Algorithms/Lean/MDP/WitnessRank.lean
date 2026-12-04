@@ -848,6 +848,163 @@ theorem IsBellmanDominated.witnessedMisfit_mem_witnessMatrices
     · nlinarith
   exact ⟨hfin, hmem, exists_witnessRank_eq ⟨_, hmem⟩ β⟩
 
+section PerContextExample
+
+-- The example below: contexts `0, 1` on the first level and `2, 3` on the second, horizon `1`.
+private def perContextLevel : Fin 4 → Fin (1 + 1) := fun i => if (i : ℕ) < 2 then 0 else 1
+
+-- The uniform initial distribution on the contexts `0` and `1`.
+private noncomputable def perContextInit : PMF (Fin 4) :=
+  PMF.ofFintype ![2⁻¹, 2⁻¹, 0, 0] (by simp [Fin.sum_univ_four, ENNReal.inv_two_add_inv_two])
+
+-- A model with one action, zero rewards and deterministic transitions `x ↦ next x`.
+private noncomputable def perContextModel (next : Fin 4 → Fin 4)
+    (hnext : ∀ i : Fin 4, (i : ℕ) < 2 → 2 ≤ (next i : ℕ)) :
+    ContextualDecisionProcess (Fin 4) Unit perContextLevel where
+  init := perContextInit
+  trans x _ := PMF.pure (next x)
+  reward _ _ := Measure.dirac 0
+  isProbabilityMeasure_reward _ _ := inferInstance
+  ae_reward_mem_Icc _ _ := (ae_dirac_iff measurableSet_Icc).mpr ⟨le_rfl, zero_le_one⟩
+  level_eq_zero_of_mem_support_init x hx := by
+    simp only [perContextInit, PMF.support_ofFintype, Function.mem_support] at hx
+    fin_cases x <;> simp_all [perContextLevel]
+  level_eq_succ_of_mem_support_trans x a x' hx hx' := by
+    rw [PMF.support_pure, Set.mem_singleton_iff] at hx'
+    subst hx'
+    have hx2 : (x : ℕ) < 2 := by
+      by_contra hx2
+      simp [perContextLevel, hx2] at hx
+    have := hnext x hx2
+    simp [perContextLevel, hx2, show ¬ ((next x : ℕ) < 2) by omega]
+
+-- The candidate moves `0 ↦ 2` and `1 ↦ 3`; the true model moves `0 ↦ 3` and `1 ↦ 2`.
+private noncomputable def perContextCandidate :
+    ContextualDecisionProcess (Fin 4) Unit perContextLevel :=
+  perContextModel ![2, 3, 2, 2] (by decide)
+
+private noncomputable def perContextTrue :
+    ContextualDecisionProcess (Fin 4) Unit perContextLevel :=
+  perContextModel ![3, 2, 2, 2] (by decide)
+
+-- The test function `f(x, a, r, x') = 1` if `x' = 2` and `-1` otherwise.
+private def perContextTest : Fin 4 × Unit × ℝ × Fin 4 → ℝ := fun p => if p.2.2.2 = 2 then 1 else -1
+
+private theorem stepLaw_perContextModel (next : Fin 4 → Fin 4) (hnext) (x : Fin 4) :
+    (perContextModel next hnext).stepLaw x () = Measure.dirac ((0 : ℝ), next x) := by
+  simp [ContextualDecisionProcess.stepLaw, perContextModel, PMF.toMeasure_pure,
+    Measure.dirac_prod_dirac]
+
+private theorem misfitAt_perContextTest (x : Fin 4) :
+    misfitAt perContextTrue perContextCandidate (fun _ => ()) perContextTest x =
+      (if (![2, 3, 2, 2] : Fin 4 → Fin 4) x = 2 then 1 else -1) -
+        (if (![3, 2, 2, 2] : Fin 4 → Fin 4) x = 2 then 1 else -1) := by
+  simp only [misfitAt, perContextTrue, perContextCandidate, stepLaw_perContextModel]
+  rw [integral_dirac, integral_dirac]
+  rfl
+
+private theorem integral_perContextInit (f : Fin 4 → ℝ) :
+    ∫ x, f x ∂perContextInit.toMeasure = (f 0 + f 1) / 2 := by
+  rw [PMF.integral_eq_sum]
+  simp [perContextInit, Fin.sum_univ_four, ENNReal.toReal_inv]
+  ring
+
+private theorem contextLaw_perContextTrue (π : Fin 4 → Unit) :
+    perContextTrue.contextLaw π 0 = perContextInit := rfl
+
+private theorem iSup_misfitAt_perContextTest (x : Fin 4) :
+    ⨆ f : ({perContextTest, -perContextTest} : Set (Fin 4 × Unit × ℝ × Fin 4 → ℝ)),
+        misfitAt perContextTrue perContextCandidate (fun _ => ()) f x =
+      |misfitAt perContextTrue perContextCandidate (fun _ => ()) perContextTest x| := by
+  set c := misfitAt perContextTrue perContextCandidate (fun _ => ()) perContextTest x
+  have hneg : misfitAt perContextTrue perContextCandidate (fun _ => ()) (-perContextTest) x =
+      -c := misfitAt_neg _ _ _ _ _
+  have hval : ∀ f : ({perContextTest, -perContextTest} : Set (Fin 4 × Unit × ℝ × Fin 4 → ℝ)),
+      misfitAt perContextTrue perContextCandidate (fun _ => ()) f x ≤ |c| := by
+    rintro ⟨f, hf⟩
+    rcases hf with rfl | hf
+    · exact le_abs_self c
+    · rw [Set.mem_singleton_iff] at hf
+      subst hf
+      rw [hneg]
+      exact neg_le_abs c
+  have hbdd : BddAbove (Set.range fun f : ({perContextTest, -perContextTest} :
+      Set (Fin 4 × Unit × ℝ × Fin 4 → ℝ)) =>
+        misfitAt perContextTrue perContextCandidate (fun _ => ()) f x) := by
+    refine ⟨|c|, ?_⟩
+    rintro _ ⟨f, rfl⟩
+    exact hval f
+  refine le_antisymm (ciSup_le hval) ?_
+  rcases le_total 0 c with hc | hc
+  · rw [abs_of_nonneg hc]
+    exact le_ciSup hbdd ⟨perContextTest, Set.mem_insert _ _⟩
+  · rw [abs_of_nonpos hc]
+    exact le_ciSup_of_le hbdd ⟨-perContextTest, Set.mem_insert_of_mem _ rfl⟩ hneg.ge
+
+/-- **The witnessed model misfit can be smaller than the average of per-context suprema.** There
+is a contextual decision process with horizon $1$, contexts $0, 1$ on the first level and $2, 3$
+on the second, one action, the uniform initial distribution on $\{0, 1\}$ and zero rewards, with
+a true model $M^\star$ moving $0 \mapsto 3$ and $1 \mapsto 2$ and a candidate $M'$ moving
+$0 \mapsto 2$ and $1 \mapsto 3$, and the finite symmetric class $\mathcal{F} = \{f, -f\}$ of
+measurable test functions bounded by $1$, where $f(x, a, r, x') = 1$ if $x' = 2$ and $-1$
+otherwise, such that at step $0$ the witnessed model misfit is $\mathcal{W} = 0$ while the
+average over $x_0 \sim P_0$ of the per-context suprema
+$\sup_{f \in \mathcal{F}} \big( \mathbb{E}_{M'_{x_0, a_0}} f - \mathbb{E}_{M^\star_{x_0, a_0}}
+f \big)$ is $2$: the difference for $f$ is $2$ at the context $0$ and $-2$ at the context $1$.
+
+Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
+Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
+Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 3 and the discussion of
+Eq. (2); derived here. -/
+theorem exists_witnessedMisfit_lt_avgPerContextMisfit :
+    ∃ (level : Fin 4 → Fin (1 + 1)) (Mstar M' : ContextualDecisionProcess (Fin 4) Unit level)
+      (𝓕 : Set (Fin 4 × Unit × ℝ × Fin 4 → ℝ)), 𝓕.Finite ∧ (∀ f ∈ 𝓕, -f ∈ 𝓕) ∧
+      (∀ f ∈ 𝓕, Measurable f ∧ ∀ z, |f z| ≤ 1) ∧
+      witnessedMisfit Mstar (fun _ => ()) (fun _ => ()) M' 0 𝓕 = 0 ∧
+      avgPerContextMisfit Mstar (fun _ => ()) (fun _ => ()) M' 0 𝓕 = 2 := by
+  have h0 : ∫ x, misfitAt perContextTrue perContextCandidate (fun _ => ()) perContextTest x
+      ∂(perContextTrue.contextLaw (fun _ => ()) 0).toMeasure = 0 := by
+    rw [contextLaw_perContextTrue, integral_perContextInit, misfitAt_perContextTest,
+      misfitAt_perContextTest]
+    norm_num
+  have h0' : ∫ x, misfitAt perContextTrue perContextCandidate (fun _ => ()) (-perContextTest) x
+      ∂(perContextTrue.contextLaw (fun _ => ()) 0).toMeasure = 0 := by
+    simp only [misfitAt_neg, integral_neg, h0, neg_zero]
+  have hmeas : Measurable perContextTest :=
+    (Measurable.of_discrete (f := fun y : Fin 4 => if y = 2 then (1 : ℝ) else -1)).comp
+      (measurable_snd.comp (measurable_snd.comp measurable_snd))
+  have hbd : ∀ z, |perContextTest z| ≤ 1 := fun z => by
+    simp only [perContextTest]
+    split_ifs <;> norm_num
+  refine ⟨perContextLevel, perContextTrue, perContextCandidate,
+    {perContextTest, -perContextTest}, (Set.finite_singleton _).insert _, ?_, ?_, ?_, ?_⟩
+  · intro f hf
+    rcases hf with rfl | hf
+    · exact Set.mem_insert_of_mem _ rfl
+    · rw [Set.mem_singleton_iff] at hf
+      subst hf
+      rw [neg_neg]
+      exact Set.mem_insert _ _
+  · intro f hf
+    rcases hf with rfl | hf
+    · exact ⟨hmeas, hbd⟩
+    · rw [Set.mem_singleton_iff] at hf
+      subst hf
+      exact ⟨hmeas.neg, fun z => by simpa using hbd z⟩
+  · refine le_antisymm (iSup₂_le fun f hf => ?_)
+      (le_iSup₂_of_le perContextTest (Set.mem_insert _ _) (by rw [h0, EReal.coe_zero]))
+    rcases hf with rfl | hf
+    · rw [h0, EReal.coe_zero]
+    · rw [Set.mem_singleton_iff] at hf
+      subst hf
+      rw [h0', EReal.coe_zero]
+  · rw [avgPerContextMisfit, contextLaw_perContextTrue, integral_perContextInit,
+      iSup_misfitAt_perContextTest, iSup_misfitAt_perContextTest, misfitAt_perContextTest,
+      misfitAt_perContextTest]
+    norm_num
+
+end PerContextExample
+
 end Witness
 
 end Cslib.Algorithms.Lean.MarkovDecision
