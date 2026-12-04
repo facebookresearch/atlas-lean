@@ -39,6 +39,10 @@ example : nbBlockLogLik 2 2 3 1 ≠ 3 * log (2 / 3) + 4 * log (1 / 3) := by
   intro h'
   linarith
 
+/-- `θ = 1`, `N = 2`, `S = 3`, `μ = 1`: both ratios are `1/2`. -/
+example : nbBlockLogLik 1 2 3 1 = 3 * log (1 / 2) + 2 * log (1 / 2) := by
+  norm_num [nbBlockLogLik]
+
 /-! ### `nbProfileLogLik` -/
 
 /-- `θ = 2`, `N = 2`, `S = 3`: the mean `3/2` gives `3 log (3/7) + 4 log (4/7)`. -/
@@ -87,6 +91,13 @@ example : nbLikelihood 2 (1 / 2) ({0, 1} : Finset ℕ) id = 512 / 3125 := by
   rw [nbLikelihood, prod_pair (by norm_num)]
   simp only [id, negBinomialReal, ascPochhammer_zero, ascPochhammer_one, Polynomial.eval_one,
     Polynomial.eval_X, Nat.factorial_zero, Nat.factorial_one, rpow_two]
+  norm_num
+
+/-- Size `1` and mean `1`: `NB(0) NB(1) = (1/2) (1/4) = 1/8`. -/
+example : nbLikelihood 1 1 ({0, 1} : Finset ℕ) id = 1 / 8 := by
+  rw [nbLikelihood, prod_pair (by norm_num)]
+  simp only [id, negBinomialReal, ascPochhammer_zero, ascPochhammer_one, Polynomial.eval_one,
+    Polynomial.eval_X, Nat.factorial_zero, Nat.factorial_one, rpow_one]
   norm_num
 
 /-- A positive count has likelihood `0` at the mean `0`. -/
