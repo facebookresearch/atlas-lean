@@ -14,9 +14,12 @@ which sends a point to evaluation at that point, is an isomorphism.
 
 ## Depends on
 
-- [Maps into an affine scheme are determined by their action on functions](affine-schemes-are-determined-by-functions.md)
+- [The comprehensive axiom](comprehensive-axiom.md)
+- [Finitely presented algebras and their spectra](spec-of-a-finitely-presented-algebra.md)
 
 ## Proof depends on
+
+- [Maps into an affine scheme are determined by their action on functions](affine-schemes-are-determined-by-functions.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ The affine combination on the left is a neighbour of $x_0$, hence lies in $M$.
 
 ## Depends on
 
-- [Kock–Lawvere vector spaces and the KL axiom scheme](kl-axiom-scheme.md)
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](kl-axiom-scheme.md)
 - [Mutual neighbours and the spaces D̃(m, n)](mutual-neighbours-and-d-tilde.md)
 - [The neighbour relations of a vector space](neighbour-relation.md)
 

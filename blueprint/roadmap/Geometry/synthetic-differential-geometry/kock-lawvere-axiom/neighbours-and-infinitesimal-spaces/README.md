@@ -11,5 +11,5 @@ neighbours that every map preserves.
 - [The neighbour relations of a vector space](neighbour-relation.md)
 - [Mutual neighbours and the spaces D̃(m, n)](mutual-neighbours-and-d-tilde.md)
 - [The Weil algebras of the spaces D̃(p, q)](d-tilde-basis.md)
-- [Kock–Lawvere vector spaces and the KL axiom scheme](kl-axiom-scheme.md)
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](kl-axiom-scheme.md)
 - [Maps preserve affine combinations of mutual neighbours](affine-combinations-of-neighbours.md)
