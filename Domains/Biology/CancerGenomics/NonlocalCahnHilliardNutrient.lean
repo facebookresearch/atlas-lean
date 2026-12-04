@@ -51,7 +51,8 @@ zero dissipation.
   continuity with values in `L²(Ω)` on `[0, T]` (the space `C_w([0, T]; H)` of the source).
 * The dual norm of `(H¹(Ω))′` is taken over smooth test functions with `H¹(Ω)` norm at most `1`.
 * Integrals are Lebesgue integrals, `0` when the integrand is not integrable. `IsWeakSolution`
-  requires every integrand of its weak formulation to be integrable.
+  requires the fluxes and the source term to be integrable on `(0, T) × Ω` and `φ(t)`, `σ(t)` to
+  lie in `L²(Ω)`, so that on a bounded `Ω` every integrand of its weak formulation is integrable.
 
 ## References
 
