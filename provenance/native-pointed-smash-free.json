@@ -1,0 +1,19 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Monoidal/Pointed/Free.lean",
+    "MathlibExt/CategoryTheory/Monoidal/PushoutProductFunctor.lean",
+    "MathlibExt/Topology/Category/PointedCGWH/Smash.lean",
+    "MathlibExt/Topology/Category/PointedCGWH/Closed.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/Topology/PointedCGWHSmashFree.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18702",
+  "public_sources": [
+    "N. P. Strickland, The category of CGWH spaces, notes on pointed spaces and smash products.",
+    "S. Mac Lane, Categories for the Working Mathematician, Chapter VII."
+  ],
+  "source_credit": "Original topological and pointed-monoidal formalization contributors; existing Meta license blocks and author credits retained.",
+  "proof_scope": "Native pointed CGWH wedge/smash quotient, its exact collapse criterion, selected symmetric and closed structures; strong monoidality of freely adjoining a point and the canonical mapped pushout-product Arrow isomorphism.",
+  "validation": "Four production modules and the importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 16 full public type and axiom readbacks use standard axioms only; actual public split smash parents are authenticated. No whole local build or independent local review."
+}
