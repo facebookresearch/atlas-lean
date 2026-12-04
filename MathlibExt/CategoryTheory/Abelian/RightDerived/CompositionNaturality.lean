@@ -60,7 +60,8 @@ theorem rightDerivedCompIsoOfPreservesHomology_hom_app
   let B := (HomologicalComplex.mapHomologyFunctorIso (c := ComplexShape.up ℕ) n U).app K
   have he : (F.rightDerivedCompIso U n).app X = J ≪≫ B ≪≫ (U.mapIso I).symm := by
     apply Iso.ext
-    simpa only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Category.assoc] using
+    simpa only [Iso.trans_hom, Iso.symm_hom, Iso.symm_inv, Functor.mapIso_inv,
+      Category.assoc] using
       rightDerivedCompIsoOfPreservesHomology_inv_app F U n X
   change ((F.rightDerivedCompIso U n).app X).inv = _
   rw [he]

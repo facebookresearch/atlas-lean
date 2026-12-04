@@ -45,15 +45,17 @@ private abbrev Z : C := ModuleCat.of ℤ ℤ
 
 private def doubledModules : C ⥤ C where
   obj M := @ModuleCat.of ℤ inferInstance (M × M) inferInstance Prod.instModule
-  map f := ModuleCat.ofHom (f.hom.prodMap f.hom)
+  map {X Y} f :=
+    @ModuleCat.ofHom ℤ inferInstance (X × X) (Y × Y) inferInstance Prod.instModule
+      inferInstance Prod.instModule (f.hom.prodMap f.hom)
   map_id M := by
     apply ModuleCat.hom_ext
-    apply LinearMap.ext
+    apply DFunLike.ext
     intro x
     rfl
   map_comp f g := by
     apply ModuleCat.hom_ext
-    apply LinearMap.ext
+    apply DFunLike.ext
     intro x
     rfl
 
@@ -61,19 +63,21 @@ private instance doubledModules_additive : doubledModules.Additive where
   map_add := by
     intro M N f g
     apply ModuleCat.hom_ext
-    apply LinearMap.ext
+    apply DFunLike.ext
     intro x
     rfl
 
 private def doubledHomEquiv (M N : C) :
     (doubledModules.obj M ⟶ N) ≃ (M ⟶ doubledModules.obj N) where
-  toFun f := ModuleCat.ofHom
+  toFun f := @ModuleCat.ofHom ℤ inferInstance M (N × N) inferInstance M.isModule
+    inferInstance Prod.instModule
     ((f.hom.comp (LinearMap.inl ℤ M M)).prod (f.hom.comp (LinearMap.inr ℤ M M)))
-  invFun g := ModuleCat.ofHom
+  invFun g := @ModuleCat.ofHom ℤ inferInstance (M × M) N inferInstance Prod.instModule
+    inferInstance N.isModule
     (((LinearMap.fst ℤ N N).comp g.hom).coprod ((LinearMap.snd ℤ N N).comp g.hom))
   left_inv f := by
     apply ModuleCat.hom_ext
-    apply LinearMap.ext
+    apply DFunLike.ext
     intro x
     rcases x with ⟨x, y⟩
     change f.hom (x, 0) + f.hom (0, y) = f.hom (x, y)
@@ -82,7 +86,7 @@ private def doubledHomEquiv (M N : C) :
     rw [← map_add, hp]
   right_inv g := by
     apply ModuleCat.hom_ext
-    apply LinearMap.ext
+    apply DFunLike.ext
     intro x
     change ((g.hom x).1 + (g.hom 0).2, (g.hom 0).1 + (g.hom x).2) = g.hom x
     apply Prod.ext <;> simp only [map_zero, add_zero, zero_add]
@@ -93,13 +97,13 @@ private def doubledAdjunction : doubledModules ⊣ doubledModules :=
       homEquiv_naturality_left_symm := by
         intro M' M N f g
         apply ModuleCat.hom_ext
-        apply LinearMap.ext
+        apply DFunLike.ext
         intro x
         rfl
       homEquiv_naturality_right := by
         intro M N N' f g
         apply ModuleCat.hom_ext
-        apply LinearMap.ext
+        apply DFunLike.ext
         intro x
         rfl }
 
