@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquare
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
+public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 
 namespace MetaMathlibExt
 
@@ -100,26 +101,6 @@ public theorem_wanted squareSet_constants_evenSquare (n : ℕ) (hn : 2 ≤ n)
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 4 ∧
       weightedConsecutiveConstant n (squareSet n) = 4
 
-/-- **Square-weighted zero-sum free unit pairs lift to odd prime powers.** Let $p$ be an odd
-prime, let $r \ge 1$, and let $x_1, x_2$ be units of $\mathbb{Z}_{p^r}$. Write $S(m)$ for the set
-of nonzero squares in $\mathbb{Z}_m$, and say that a sequence $(y_i)$ in $\mathbb{Z}_m$ has an
-$A$-weighted zero-sum subsequence when there are a non-empty set $J$ of indices and weights
-$a_j \in A$ for $j \in J$ with $\sum_{j \in J} a_j y_j = 0$. If the reduction
-$(\bar x_1, \bar x_2)$ of $(x_1, x_2)$ modulo $p$ has no $S(p)$-weighted zero-sum subsequence,
-then $(x_1, x_2)$ has no $S(p^r)$-weighted zero-sum subsequence.
-
-The paper states the hypothesis with $Q_p$, the set of nonzero quadratic residues modulo $p$,
-which equals $S(p)$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 18. -/
-public theorem_wanted no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
-    (hp : p.Prime) (hpOdd : Odd p) (hr : 0 < r) (S : Fin 2 → ZMod (p ^ r))
-    (hunit : ∀ i, IsUnit (S i))
-    (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
-      (fun i => (ZMod.cast (S i) : ZMod p))) :
-    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S
-
 /-- **Square-weighted Davenport constant for an even 2-adic valuation of at least two.** Let
 $n \ge 2$ be a natural number whose exponent $v_2(n)$ of $2$ is even and at least $2$. Write
 $S(n)$ for the set of nonzero squares in $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and
@@ -150,16 +131,6 @@ public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
       weightedConsecutiveConstant n (squareSet n) = 3
-
-/-- **Consecutive square-weighted constant of an odd power of two is at most two.** For every
-odd natural number $r$, the consecutive $S(2^r)$-weighted zero-sum constant satisfies
-$C_{S(2^r)} \le 2$, where $S(2^r)$ is the set of nonzero squares of $\mathbb{Z}/2^r\mathbb{Z}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 23. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_odd_twoPower_le_two (r : ℕ)
-    (hrOdd : Odd r) :
-    weightedConsecutiveConstant (2 ^ r) (squareSet (2 ^ r)) ≤ 2
 
 /-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
 natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum

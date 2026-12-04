@@ -17,6 +17,7 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.NumberTheory.CommaSequence
 public import MathlibExt.NumberTheory.Digits.CommaDangerFinal
+public import MathlibExt.NumberTheory.Digits.CommaDangerIntervalCount
 public import MathlibExt.NumberTheory.Digits.CommaNotReachShift
 
 namespace MetaMathlibExt
@@ -32,91 +33,6 @@ public theorem_wanted commaSequence_terminates_of_base_le_633
     (b v : ℕ) (hb1 : 3 ≤ b) (hb2 : b ≤ 633) (hv : 0 < v) :
     IsCommaTerminating b v
 
-/-- The sum `∑ S_b(d, u)` of the arithmetic-progression cycle
-`S_b(d, u) = ⟨((m d - u) mod b) b + d : 0 ≤ m < b / gcd(b, d)⟩` of comma differences.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, display (3). -/
-public def commaCycleSum (b d u : ℕ) : ℕ :=
-  ∑ m ∈ Finset.range (b / Nat.gcd b d), (((((m * d : ℕ) : ℤ) - u) % b).toNat * b + d)
-
-/-- Characteristic value: `S_{10}(1, 3) = 460`. In the source this is the sum of the cycle of
-differences `71, 81, 91, 1, 11, …, 61` of the base-`10` comma sequence from `997 = 1 · 10³ - 3`,
-which is not proved here.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.1 and display (3). -/
-public theorem commaCycleSum_ten_one_three : commaCycleSum 10 1 3 = 460 := by
-  decide
-
-/-- The comma map `(d, u, k) → (d', u', k')` as a relation: starting from `d b^k - u`, the comma
-sequence reaches `d' b^{k'} - u'`, the final value of the next danger interval
-`[d' b^{k'} - b², d' b^{k'})` (final: terminal, or its successor is at least `d' b^{k'}`), where
-`(d', k') = (d + 1, k)` if `d < b - 1` and `(1, k + 1)` otherwise.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.3. -/
-public def commaIntervalStep (b d u k u' : ℕ) : Prop :=
-  let top := if d < b - 1 then (d + 1) * b ^ k else b ^ (k + 1)
-  0 < u' ∧ u' ≤ b ^ 2 ∧ Relation.ReflTransGen (IsCommaSucc b) (d * b ^ k - u) (top - u') ∧
-    (IsCommaTerminal b (top - u') ∨ ∀ m, IsCommaSucc b (top - u') m → top ≤ m)
-
-/-- Characteristic property: a comma-map image `u'` satisfies `0 < u' ≤ b²`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.3. -/
-public theorem commaIntervalStep_bounds {b d u k u' : ℕ} (h : commaIntervalStep b d u k u') :
-    0 < u' ∧ u' ≤ b ^ 2 :=
-  ⟨h.1, h.2.1⟩
-
-/-- The edge relation of the finite digraph `G_b'`. Vertices are `(d, u, κ)` with `1 ≤ d < b`,
-`u ∈ U(b, d)` and `κ < L(b)`, where `L(b)` is the lcm, over `1 ≤ d < b` and
-`u ∈ U(b, d) ∪ {0}`, of the eventual period `l(d, u)` of `k ↦ b^k mod ∑ S_b(d, u)`; there is an
-edge `(d, u, κ) → (d', u', κ')` when `d'` and `κ'` are the next digit and residue and
-`(d, u, k) → (d', u', k')` is a comma-map step for all sufficiently large `k ≡ κ (mod L(b))`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-display (5) and the definition of `G_b'` in Section 3.4. -/
-public def commaReducedGraphEdge (b : ℕ) (v w : ℕ × ℕ × ℕ) : Prop :=
-  let l : ℕ → ℕ → ℕ := fun d u => sInf {p | 0 < p ∧ ∃ k₀, ∀ k ≥ k₀,
-    b ^ k % commaCycleSum b d u = b ^ (k + p) % commaCycleSum b d u}
-  let L : ℕ :=
-    ((Finset.Ico 1 b).sigma fun d => insert 0 (commaDangerFinalSet b d)).lcm fun p => l p.1 p.2
-  let valid : ℕ × ℕ × ℕ → Prop := fun x =>
-    1 ≤ x.1 ∧ x.1 < b ∧ x.2.1 ∈ commaDangerFinalSet b x.1 ∧ x.2.2 < L
-  valid v ∧ valid w ∧ w.1 = (if v.1 < b - 1 then v.1 + 1 else 1) ∧
-    w.2.2 = (if v.1 < b - 1 then v.2.2 else (v.2.2 + 1) % L) ∧
-    ∃ K, ∀ k ≥ K, k % L = v.2.2 → commaIntervalStep b v.1 v.2.1 k w.2.1
-
-/-- Characteristic property: an edge of `G_b'` leaves a vertex `(d, u, κ)` with `1 ≤ d < b` and
-`u ∈ U(b, d)`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5, Section 3.4. -/
-public theorem commaReducedGraphEdge_source {b : ℕ} {v w : ℕ × ℕ × ℕ}
-    (h : commaReducedGraphEdge b v w) :
-    1 ≤ v.1 ∧ v.1 < b ∧ v.2.1 ∈ commaDangerFinalSet b v.1 :=
-  ⟨h.1.1, h.1.2.1, h.1.2.2.1⟩
-
-open Classical in
-/-- For `b ≥ 2` and `m ≥ 3`, the number `D(b)` of initial values in the danger interval
-`[b^m - b², b^m)` whose base-`b` comma sequence never reaches `b^m` is independent of `m` and has
-generating function `∑ D(b) t^b = (1 - t)⁻¹ (∑_{n ≥ 1} t^{n(n+3)/2} / (1 - t^n) - t²)`; stated
-through the coefficient of `t^b`: `D(b) + 1 = #{(n, j) : n ≥ 1, j ≥ 0, n(n + 3)/2 + j n ≤ b}`. The
-source states Theorem 2 for `m ≥ 2`, but it fails at `m = 2`: in base `3` the values `3` and `4` of
-`[0, 9)` never reach `9` (from `3` the sequence is `3, 4`, and `4` has no comma successor), while
-`D(3) = 1`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Theorem 2 (`jis-2025-25.5.5-thm-2`). -/
-public theorem_wanted commaDangerInterval_card_not_reach (b m : ℕ) (hb : 2 ≤ b) (hm : 3 ≤ m) :
-    ((Finset.Ico (b ^ m - b ^ 2) (b ^ m)).filter fun v =>
-        ∀ t, Relation.ReflTransGen (IsCommaSucc b) v t → t < b ^ m).card + 1 =
-      ((Finset.Icc 1 b ×ˢ Finset.range (b + 1)).filter fun p =>
-        p.1 * (p.1 + 3) / 2 + p.2 * p.1 ≤ b).card
-
 /-- For each base `b ≥ 2` there are `L(b) > 0` and a threshold `K` such that, for `1 ≤ d < b`,
 `0 < u ≤ b²` and `k ≥ K`, the comma map `(d, u, k) → (d', u', k')` depends on `k` only through
 `k mod L(b)`.
@@ -127,15 +43,6 @@ Proposition 8 (`jis-2025-25.5.5-prop-8`). -/
 public theorem_wanted commaIntervalStep_eventually_periodic (b : ℕ) (hb : 2 ≤ b) :
     ∃ L, 0 < L ∧ ∃ K, ∀ d u u' k k₂, 1 ≤ d → d < b → 0 < u → u ≤ b ^ 2 → K ≤ k → K ≤ k₂ →
       k % L = k₂ % L → (commaIntervalStep b d u k u' ↔ commaIntervalStep b d u k₂ u')
-
-/-- For `b ≥ 2`, `G_b'` has in- and out-degree at most `1`.
-
-Source: Robert Dougherty-Bliss and Natalya Ter-Saakov, *The Comma Sequence is Finite in Other
-Bases*, Journal of Integer Sequences 28 (2025), Article 25.5.5,
-Lemma 10 (`jis-2025-25.5.5-lem-10`). -/
-public theorem_wanted commaReducedGraphEdge_degree_le_one (b : ℕ) (hb : 2 ≤ b) :
-    (∀ v w w', commaReducedGraphEdge b v w → commaReducedGraphEdge b v w' → w = w') ∧
-      ∀ v v' w, commaReducedGraphEdge b v w → commaReducedGraphEdge b v' w → v = v'
 
 /-- For `b ≥ 2`, all base-`b` comma sequences with positive initial values terminate if and only if
 `G_b'` has no cycle.

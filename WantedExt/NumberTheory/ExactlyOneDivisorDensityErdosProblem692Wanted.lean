@@ -22,8 +22,8 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.NumberTheory.ExactlyOneDivisorDensity
 
 /-!
-Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006981 (`EP-692`), dataset ulamai/UnsolvedMath v1.8.0.
+Source: T. F. Bloom, Erdős Problems, Problem #692, https://www.erdosproblems.com/692.
+UnsolvedMath record UM-30006981 (`EP-692`), dataset ulamai/UnsolvedMath v1.8.0.
 
 `(n, m)` is the open interval `{n + 1, …, m - 1}`. `δ₁(n, m)` is the natural density, the limit
 (`Filter.limUnder`) of the proportion of `x < N` in the set, which exists because the set is

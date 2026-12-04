@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.ModularSchurNumberTwo
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrimePowerLowerBound
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberThree
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberFour
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberFive
 
 /-!
 # Wanted results on modular Schur numbers
@@ -29,18 +30,6 @@ Further statements from *Modular Generalizations of Schur Numbers*.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Congruence upper bound for modular Schur numbers.** Let $m$, $k$, $l$ and $a$ be natural
-numbers with $k \ge 1$, $l \ge 1$ and $1 \le a \le m - 1$, and let $d = \gcd(a, m)$. If
-$l \equiv 1 \pmod{m/d}$, then the generalized Schur number $S_m(k, l)$ modulo $m$ satisfies
-$S_m(k, l) < a$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 3
-(`integers-2025-A62-cor-3`). -/
-public theorem_wanted modularSchurNumber_lt_of_modEq (m k l a : ℕ) (hk : 0 < k) (hl : 0 < l)
-    (ha : 0 < a) (ham : a ≤ m - 1) (hla : l ≡ 1 [MOD m / Nat.gcd a m]) :
-    modularSchurNumber m k l < a
 
 
 
@@ -64,21 +53,6 @@ public theorem_wanted modularSchurNumber_six (k l : ℕ) (hk : 0 < k) (hl : 0 < 
         ((k = 2 ∧ (l ≡ 0 [MOD 6] ∨ l ≡ 2 [MOD 6]) ∧ 6 ≤ l) → modularSchurNumber 6 k l = 3) ∧
         ((k = 2 ∧ l = 2) → modularSchurNumber 6 k l = 4) ∧
         ((3 ≤ k ∧ (l ≡ 0 [MOD 6] ∨ l ≡ 2 [MOD 6])) → modularSchurNumber 6 k l = 5))
-
-/-- **Modular Schur numbers modulo 5.** Let $k$ and $l$ be positive integers and let $S_5(k, l)$
-be the generalized Schur number modulo $5$. If $l \equiv 1 \pmod 5$, then $S_5(k, l) = 0$.
-Otherwise $S_5(1, l) = 1$; if $k \in \{2, 3\}$ and $l \ne 2$, then $S_5(k, l) = k$; and if
-$k \in \{2, 3\}$ and $l = 2$, or if $k \ge 4$, then $S_5(k, l) = 4$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 9
-(`integers-2025-A62-thm-9`). -/
-public theorem_wanted modularSchurNumber_five (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
-    (l ≡ 1 [MOD 5] → modularSchurNumber 5 k l = 0) ∧
-      (¬ l ≡ 1 [MOD 5] →
-        (k = 1 → modularSchurNumber 5 k l = 1) ∧
-        (((k = 2 ∨ k = 3) ∧ l ≠ 2) → modularSchurNumber 5 k l = k) ∧
-        ((((k = 2 ∨ k = 3) ∧ l = 2) ∨ 4 ≤ k) → modularSchurNumber 5 k l = 4))
 
 /-- **Modular Schur numbers modulo 7.** Let $k$ and $l$ be positive integers and let $S_7(k, l)$
 be the generalized Schur number modulo $7$. If $l \equiv 1 \pmod 7$, then $S_7(k, l) = 0$.

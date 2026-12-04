@@ -202,24 +202,6 @@ public theorem_wanted sigmaOdd_eq_sum_nColor_distinctTotalParts_mul_signed (m : 
             ∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Even s.card), s.card : ℕ) : ℤ) *
           ∑ s ∈ nColorPartitions (m - k), (-1 : ℤ) ^ s.card
 
-/-- **Generating function for the number of parts in n-color partitions into odd parts.** For
-$i \ge 0$ let $Q(O, i)$ be the total number of parts, counted with multiplicity, over the
-$n$-color partitions of $i$ into odd parts (every part has odd size). Then in the ring
-$\mathbb{Q}[[q]]$ of formal power series, with infinite sums and products taken coefficientwise,
-$$
-\sum_{m \ge 0} \frac{(2m+1)\,q^{2m+1}}{1 - q^{2m+1}} =
-\prod_{m \ge 0} (1 - q^{2m+1})^{2m+1} \sum_{i \ge 0} Q(O, i)\, q^i.
-$$
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 9 (`integers-2025-A94-thm-9`). -/
-public theorem_wanted nColor_oddPartitionParts_generatingFunction :
-    ∑' m : ℕ, ((2 * m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (2 * m + 1) * (1 - X ^ (2 * m + 1))⁻¹ =
-      (∏' m : ℕ, (1 - X ^ (2 * m + 1)) ^ (2 * m + 1) : ℚ⟦X⟧) *
-        PowerSeries.mk fun n =>
-          ((∑ s ∈ (nColorPartitions n).filter (fun s => ∀ p ∈ s, Odd p.1), s.card : ℕ) : ℚ)
-
-
 /-- **Parts of n-color partitions into odd parts, by parity of the number of parts.** For
 $i \ge 0$ let $U_o(i)$ (resp. $U_e(i)$) be the total number of parts, counted with multiplicity,
 over the $n$-color partitions of $i$ into odd parts (every part has odd size) that have an odd

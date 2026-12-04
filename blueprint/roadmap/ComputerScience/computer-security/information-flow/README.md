@@ -13,7 +13,6 @@
 - [Run cases for observational determinism](observationally-deterministic-iff.md)
 - [Scheduler restriction preserves observational determinism](restrict.md)
 - [Restricting the entry comparisons preserves observational determinism](mono.md)
-- [Termination-insensitive noninterference for programs with output](termination-insensitive-noninterference.md)
 - [Characterization by the next output](termination-insensitive-noninterference-2.md)
 - [Read bounds for security typing](poset-reads.md)
 - [IMP command security typing over a partial order](poset-cmd-secure.md)
