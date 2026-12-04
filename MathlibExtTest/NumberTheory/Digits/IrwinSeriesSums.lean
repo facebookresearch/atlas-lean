@@ -54,7 +54,13 @@ private theorem binaryOrd_rec : OrdinaryMomentRecurrence 2 1 binaryOrd := by
         have hp : (2 : ℝ) ≤ (2 : ℝ) ^ (m + 1) := by
           simpa using pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) (Nat.le_add_left 1 m)
         linarith
-      simp only [binaryOrd, hsum, zero_add, Nat.add_sub_cancel, Nat.cast_one, one_pow, mul_one]
+      have hrhs : (∑ i ∈ Finset.range (m + 1),
+          (Nat.choose m i : ℝ) * ((1 : ℕ) : ℝ) ^ i * binaryOrd (j + 1 - 1) (m - i)) =
+          ∑ i ∈ Finset.range (m + 1), (Nat.choose m i : ℝ) * binaryOrd j (m - i) := by
+        refine Finset.sum_congr rfl fun i _ => by simp
+      rw [hsum, zero_add, hrhs]
+      simp only [Nat.cast_ofNat]
+      rw [binaryOrd]
       exact mul_div_cancel₀ _ hc
 
 private theorem irwinSum_two_one_zero_eq : irwinSum 2 1 0 = 0 := by
@@ -64,8 +70,8 @@ private theorem irwinSum_two_one_zero_eq : irwinSum 2 1 0 = 0 := by
   have hcnt : ¬ digitCount 2 1 1 ≤ 0 := by decide
   simp only [Nat.sub_self, pow_zero, pow_one, Finset.Ico_self, Finset.sum_empty, sub_zero,
     hIco, Finset.sum_singleton, hcnt, ↓reduceIte, mul_zero, ite_self] at hord
-  exact (tendsto_nhds_unique ((orderedHasSum_iff _ _).1 hord)
-    (by simp only [Finset.sum_const_zero]; exact tendsto_const_nhds)).symm
+  exact tendsto_nhds_unique ((orderedHasSum_iff _ _).1 hord)
+    (by simp only [Finset.sum_const_zero]; exact tendsto_const_nhds)
 
 private theorem irwinSum_two_one_one_pos : 0 < irwinSum 2 1 1 := by
   have h := irwinSum_strictAnti_and_tendsto 2 1 (by decide) (by decide)
@@ -76,8 +82,8 @@ private theorem irwinSum_two_one_one_pos : 0 < irwinSum 2 1 1 := by
   by_cases hN0 : N = 0
   · subst hN0
     exact hpos
-  · exact hpos.trans (h.1 (by decide) (le_rfl : (1 : ℕ) ∈ Set.Ici 1)
-      (by omega : N + 1 ∈ Set.Ici 1) (by omega))
+  · exact hpos.trans (h.1 (by decide) (Set.mem_Ici.mpr le_rfl)
+      (Set.mem_Ici.mpr (by omega)) (by omega))
 
 -- Positive test: Theorem 1 evaluates `irwinSum 2 1 0 = 0`.
 example : irwinSum 2 1 0 = 0 := irwinSum_two_one_zero_eq
@@ -122,7 +128,7 @@ example :
   have h2 := irwinSum_strictAnti_and_tendsto 10 3 (by decide) (by decide)
   have h3 := irwinSum_strictAnti_and_tendsto 2 1 (by decide) (by decide)
   refine ⟨h1.2.1 rfl (by decide : 0 < 2), ?_, by simpa only [Nat.cast_ofNat] using h3.2.2⟩
-  exact h2.1 (by decide) (le_rfl : (1 : ℕ) ∈ Set.Ici 1) (by decide : (2 : ℕ) ∈ Set.Ici 1)
+  exact h2.1 (by decide) (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (by decide))
     (by decide : 1 < 2)
 
 -- Negative test: when `d ≠ 0`, monotonicity fails at `k = 0` (`1 ≤ k` cannot be dropped).
