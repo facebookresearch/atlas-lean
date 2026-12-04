@@ -29,7 +29,6 @@ import Mathlib.Tactic.NormNum
 
 open Matrix Filter Topology
 open Domains.Biology.Ecology.RockPaperScissors
-open WantedExt.Biology.Ecology.RockPaperScissorsWanted
 open MathlibExt.Biology.Dynamics
 
 namespace DomainsTest.Biology.Ecology.RockPaperScissorsStability
@@ -59,7 +58,7 @@ example : ![1 / 3, 1 / 3, 1 / 3] ⬝ᵥ (rpsMatrix ![1, 1, 1] ![2, 2, 2] *ᵥ ![
   norm_num [rpsMatrix, mulVec, dotProduct, Fin.sum_univ_three]
 
 example : IsGloballyStable (rpsMatrix ![1, 1, 1] ![2, 2, 2]) ![1 / 3, 1 / 3, 1 / 3] ∧
-    WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.IsAsymptoticallyStable
+    Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable
       (rpsMatrix ![1, 1, 1] ![2, 2, 2]) ![1 / 3, 1 / 3, 1 / 3] := by
   have h := zeeman_tfae ![1, 1, 1] ![2, 2, 2] ones_pos (fun i => by fin_cases i <;> norm_num) _
     barycenter_interior rest_two
@@ -86,7 +85,7 @@ example : ![1 / 3, 1 / 3, 1 / 3] ⬝ᵥ (rpsMatrix ![1, 1, 1] ![1, 1, 1] *ᵥ ![
   norm_num [rpsMatrix, mulVec, dotProduct, Fin.sum_univ_three]
 
 example : ¬ IsGloballyStable (rpsMatrix ![1, 1, 1] ![1, 1, 1]) ![1 / 3, 1 / 3, 1 / 3] ∧
-    ¬ WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.IsAsymptoticallyStable
+    ¬ Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable
       (rpsMatrix ![1, 1, 1] ![1, 1, 1]) ![1 / 3, 1 / 3, 1 / 3] := by
   have h := zeeman_tfae ![1, 1, 1] ![1, 1, 1] ones_pos ones_pos _ barycenter_interior rest_one
   have hdet : (rpsMatrix ![1, 1, 1] ![1, 1, 1]).det = 0 := by
@@ -112,7 +111,7 @@ example : ![1 / 3, 1 / 3, 1 / 3] ⬝ᵥ
   norm_num [rpsMatrix, mulVec, dotProduct, Fin.sum_univ_three]
 
 example : ¬ IsGloballyStable (rpsMatrix ![1, 1, 1] ![1 / 2, 1 / 2, 1 / 2]) ![1 / 3, 1 / 3, 1 / 3] ∧
-    ¬ WantedExt.Biology.Ecology.BoundaryESSStabilityWanted.IsAsymptoticallyStable
+    ¬ Domains.Biology.Ecology.BoundaryESSStability.IsAsymptoticallyStable
       (rpsMatrix ![1, 1, 1] ![1 / 2, 1 / 2, 1 / 2]) ![1 / 3, 1 / 3, 1 / 3] := by
   have h := zeeman_tfae ![1, 1, 1] ![1 / 2, 1 / 2, 1 / 2] ones_pos
     (fun i => by fin_cases i <;> norm_num) _ barycenter_interior rest_half
