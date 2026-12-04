@@ -32,7 +32,10 @@ changes, and `p = 1 / (1 + δ)` as the probability that this change is a divisio
 expected number `m_k` of these passengers when the process, conditioned on non-extinction, starts
 with `k` cells, they write `m_1 = u_1 + m_2` and `m_k = u_k + p m_{k+1} + (1 - p) m_{k-1}` for
 `k ≥ 2` (Eqs. (40)–(41)), with `m_k → 0` as `k → ∞`, and solve these equations for `m_1`
-(Eqs. (42)–(44)).
+(Eqs. (42)–(44)), their expected number for a tumour grown from one cell. For `k ≥ 2` the
+equations use the probabilities `p` and `1 - p` that the process without conditioning next
+divides or loses a cell, so, when `δ > 0`, they are not the first-step equations of the process
+conditioned on non-extinction, and the theorems below take them as a hypothesis.
 
 `IsFirstStepSolution u δ S m` states these equations and this limit for `m : ℕ → ℝ`, for any set
 `S`. For `0 ≤ δ < 1`, when `∑_z μ_z(S)` converges, they have a solution
@@ -87,7 +90,10 @@ first-step equations for the passengers whose eventual fraction lies in `S` when
 for every natural `k ≥ 2`, and `m k → 0` as `k → ∞`; `m 0` does not enter. The source writes
 these equations for `S = (α, 1)`, the subclonal passengers above `α`, with `m k` the expected
 number of these passengers when the process conditioned on non-extinction starts with `k` cells,
-and uses the same reasoning for `S = {1}`, the clonal passengers. -/
+uses the same reasoning for `S = {1}`, the clonal passengers, and takes `m 1` as its expected
+number. For `k ≥ 2` the equations use the probabilities `p` and `1 - p` that the process without
+conditioning next divides or loses a cell, so, when `δ > 0`, they are not the first-step
+equations of the process conditioned on non-extinction. -/
 def IsFirstStepSolution (u δ : ℝ) (S : Set ℝ) (m : ℕ → ℝ) : Prop :=
   m 1 = u * (1 - δ) * (fractionLaw 1 δ).real S + m 2 ∧
   (∀ k, 2 ≤ k → m k = u * (1 - δ) / (1 + δ) * (fractionLaw k δ).real S +
@@ -279,18 +285,19 @@ cell divide at rate `b` and die at rate `d`, with `0 ≤ d < b`, let `δ = d / b
 (for `0 ≤ u ≤ 1`, the probability that a division gives a new passenger). Write
 `μ_z = fractionLaw z δ`, the law, in the large-time model, of the eventual cell fraction of a
 passenger with a surviving lineage that arose beside `z ≥ 1` other cells
-(`PassengerMutationFraction.eventual_passenger_fraction`), `p = 1 / (1 + δ)` and
-`q = 1 - α (1 - δ)`. For a set `S` of cell fractions, `IsFirstStepSolution u δ S m` states the
-source's equations for the expected number of passengers whose eventual fraction lies in `S`,
-conditioned on non-extinction: `m 1 = u (1 - δ) μ_1(S) + m 2`,
-`m k = u (1 - δ) / (1 + δ) μ_k(S) + p m (k + 1) + (1 - p) m (k - 1)` for `k ≥ 2`, and `m k → 0` as
-`k → ∞`; the source's expected number is `m 1`. The series below run over the numbers
-`z = 1, 2, …` of other cells.
+(`PassengerMutationFraction.eventual_passenger_fraction`), and `p = 1 / (1 + δ)`. For a set `S`
+of cell fractions, `IsFirstStepSolution u δ S m` states the source's equations for the expected
+number of passengers whose eventual fraction lies in `S`, conditioned on non-extinction:
+`m 1 = u (1 - δ) μ_1(S) + m 2`, `m k = u (1 - δ) / (1 + δ) μ_k(S) + p m (k + 1) + (1 - p) m (k - 1)`
+for `k ≥ 2`, and `m k → 0` as `k → ∞`; the source's expected number is `m 1`. For `k ≥ 2` the
+equations use the probabilities `p` and `1 - p` that the process without conditioning next divides
+or loses a cell, so, when `δ > 0`, they are not the first-step equations of the conditioned
+process. The series below run over the numbers `z = 1, 2, …` of other cells.
 
 * For every set `S` such that `∑_{z ≥ 1} μ_z(S)` converges, the equations have a solution, and
   every solution has `m 1 = ∑_{z ≥ 1} u μ_z(S)`.
-* **Subclonal passengers.** For `0 < α < 1`: `μ_z((α, 1)) = q^z - δ^z` for every natural `z`, the
-  equations for `S = (α, 1)` have a solution, and every solution has
+* **Subclonal passengers.** For `0 < α < 1` and `q = 1 - α (1 - δ)`: `μ_z((α, 1)) = q^z - δ^z`
+  for every natural `z`, the equations for `S = (α, 1)` have a solution, and every solution has
   `m 1 = ∑_{z ≥ 1} u (q^z - δ^z) = u (1 - α) / ((1 - δ) α)`.
 * **Clonal passengers.** `μ_z({1}) = δ^z` for every natural `z`, the equations for `S = {1}` have
   a solution, and every solution has `m 1 = ∑_{z ≥ 1} u δ^z = δ u / (1 - δ)`.
