@@ -138,10 +138,11 @@ theorem tensorSubmodule_mul_le
       simp only [map_add, add_mul]
       exact Submodule.add_mem _ hx hz
 
-variable [Invertible (2 : R)]
+variable [GradedAlgebra (AlgHom.id R R).parityPiece]
 
-/-- Tensor augmentation from two native grading-preserving scalar maps. It is the
-native graded lift `a ⊗ b ↦ f a * g b`, into the identity-parity scalar algebra. -/
+/-- Tensor augmentation from two native grading-preserving scalar maps over a
+commutative ring `R` with caller-supplied identity-parity eigenspace grading.
+It is the native graded lift `a ⊗ b ↦ f a * g b`; no inverse of two is required. -/
 def tensorAugmentation
     (f : p.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece)
     (g : q.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece) : T →ₐ[R] R :=
@@ -151,7 +152,9 @@ def tensorAugmentation
     simpa only [mul_comm i j] using
       (SuperAlgebra.ofCommRing R R).mul_comm_of_mem hfa hgb)
 
-/-- The scalar tensor augmentation has the product formula on pure tensors. -/
+/-- Over a commutative ring `R` with caller-supplied factor and scalar
+identity-parity eigenspace gradings, tensor augmentation sends a pure tensor
+`a ⊗ b` to `f a * g b`; no inverse of two is required. -/
 @[simp]
 theorem tensorAugmentation_tmul
     (f : p.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece)

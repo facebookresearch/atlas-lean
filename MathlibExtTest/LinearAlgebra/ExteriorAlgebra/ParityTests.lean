@@ -23,18 +23,20 @@ open scoped TensorProduct
 
 namespace MathlibExtTest.ExteriorParity
 
-variable (R : Type*) [CommRing R] [Invertible (2 : R)]
+variable (R : Type*) [CommRing R]
 
 abbrev V := Fin 2 → R
 abbrev E := ExteriorAlgebra R (V R)
 
 def theta (i : Fin 2) : E R := (Pi.basisFun R (Fin 2)).ExteriorAlgebra {i}
 
+def superData : SuperAlgebra R (E R) := ExteriorAlgebra.paritySuperAlgebra
+
+variable [Invertible (2 : R)]
+
 lemma cancel_two (x : E R) (hx : (2 : R) • x = 0) : x = 0 := by
   have h := congrArg (fun y : E R ↦ (⅟ (2 : R)) • y) hx
   simpa only [smul_smul, invOf_mul_self, one_smul, smul_zero] using h
-
-def superData : SuperAlgebra R (E R) := ExteriorAlgebra.paritySuperAlgebra (cancel_two R)
 
 local notation "p" => SuperAlgebra.parity (superData R)
 local notation "T" => GradedTensorProduct R (AlgHom.parityPiece p) (AlgHom.parityPiece p)
@@ -44,6 +46,7 @@ local instance : GradedAlgebra (P).parityPiece :=
   (P).parityPieceGrading (GradedTensorProduct.parity_involutive p p
     (superData R).involutive (superData R).involutive)
 
+omit [Invertible (2 : R)] in
 lemma theta_odd (i : Fin 2) : p (theta R i) = -theta R i := by
   change CliffordAlgebra.involute ((Pi.basisFun R (Fin 2)).ExteriorAlgebra {i}) =
     -((Pi.basisFun R (Fin 2)).ExteriorAlgebra {i})
@@ -205,8 +208,8 @@ example (x : T) : GradedTensorProduct.parityComponent p p 1 1 x * (theta R 0 ᵍ
 
 example : (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) * ((1 : E R) ᵍ⊗ₜ[R] theta R 1) =
     -(((1 : E R) ᵍ⊗ₜ[R] theta R 1 : T) * (theta R 0 ᵍ⊗ₜ[R] (1 : E R))) :=
-  (GradedTensorProduct.superAlgebra (superData R) (superData R)
-    (tensorCancel R)).odd_anticomm _ _ (leftOdd R) (rightOdd R)
+  (GradedTensorProduct.superAlgebra (superData R) (superData R)).odd_anticomm
+    _ _ (leftOdd R) (rightOdd R)
 
 example : GradedTensorProduct.parityIncludeLeft p p (theta R 0) =
     (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) := rfl
@@ -228,6 +231,23 @@ example : ((GradedTensorProduct.parityHomEquiv p p (superData R)).symm
   change (1 : E R) * theta R 1 = theta R 1
   exact one_mul _
 
+example (h : (P).parityPiece →ₐᵍ[R] (p).parityPiece) :
+    GradedTensorProduct.parityLift p p (superData R)
+      (h.comp (GradedTensorProduct.parityIncludeLeft p p))
+      (h.comp (GradedTensorProduct.parityIncludeRight p p)) = h :=
+  (GradedTensorProduct.parityHomEquiv p p (superData R)).apply_symm_apply h
+
+example : ((GradedTensorProduct.parityHomEquiv p p (superData R))
+    ((GradedTensorProduct.parityHomEquiv p p (superData R)).symm
+      (GradedTensorProduct.parityLift p p (superData R)
+        (AlgHom.toParityGradedHom p p p (fun _ ↦ rfl))
+        (GradedAlgHom.id R (p).parityPiece))))
+      (theta R 0 ᵍ⊗ₜ[R] theta R 1 : T) = -(theta R 0 * theta R 1) := by
+  rw [(GradedTensorProduct.parityHomEquiv p p (superData R)).apply_symm_apply,
+    GradedTensorProduct.parityLift_tmul]
+  change p (theta R 0) * theta R 1 = -(theta R 0 * theta R 1)
+  rw [theta_odd, neg_mul]
+
 example : P (P ((theta R 0) ᵍ⊗ₜ[R] (theta R 1) : T)) =
     (theta R 0) ᵍ⊗ₜ[R] (theta R 1) :=
   GradedTensorProduct.parity_involutive p p (superData R).involutive
@@ -239,11 +259,8 @@ example : GradedTensorProduct.parityComponent p p 0 0 (1 : T) +
         GradedTensorProduct.parityComponent p p 1 0 (1 : T)) = 1 :=
   GradedTensorProduct.parityComponent_sum p p _
 
-example : (GradedTensorProduct.superAlgebra (superData R) (superData R)
-    (fun x hx ↦ by
-      have h := congrArg (fun y : T ↦ (⅟ (2 : R)) • y) hx
-      simpa only [smul_smul, invOf_mul_self, one_smul, smul_zero] using h)).parity
-        (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) =
+example : (GradedTensorProduct.superAlgebra (superData R) (superData R)).parity
+    (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) =
       -(theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) := by
   change P (theta R 0 ᵍ⊗ₜ[R] (1 : E R) : T) = _
   rw [GradedTensorProduct.parity_tmul, theta_odd, map_one]
@@ -260,5 +277,25 @@ example : theta ℝ 0 * theta ℝ 1 = -(theta ℝ 1 * theta ℝ 0) :=
 
 example : theta ℂ 0 * theta ℂ 1 = -(theta ℂ 1 * theta ℂ 0) :=
   (superData ℂ).odd_anticomm _ _ (theta_odd ℂ 0) (theta_odd ℂ 1)
+
+-- The nontrivial characteristic-two exterior algebra uses its native even/odd
+-- grading, not a direct-sum decomposition of its coincident parity eigenspaces.
+def charTwoSuper : SuperAlgebra (ZMod 2) (E (ZMod 2)) := ExteriorAlgebra.paritySuperAlgebra
+
+example : (charTwoSuper).parity (theta (ZMod 2) 0) = -theta (ZMod 2) 0 :=
+  theta_odd (ZMod 2) 0
+
+example : theta (ZMod 2) 0 * theta (ZMod 2) 1 ≠ 0 := theta_product_ne_zero (ZMod 2)
+
+example : theta (ZMod 2) 0 * theta (ZMod 2) 1 =
+    -(theta (ZMod 2) 1 * theta (ZMod 2) 0) :=
+  (charTwoSuper).odd_anticomm _ _ (theta_odd (ZMod 2) 0) (theta_odd (ZMod 2) 1)
+
+example : ¬ (∀ x : E (ZMod 2), (2 : ZMod 2) • x = 0 → x = 0) := by
+  intro h
+  have hz : (1 : E (ZMod 2)) = 0 := h 1 (by
+    rw [show (2 : ZMod 2) = 0 from rfl, zero_smul])
+  have hscalar := congrArg ExteriorAlgebra.algebraMapInv hz
+  norm_num at hscalar
 
 end MathlibExtTest.ExteriorParity

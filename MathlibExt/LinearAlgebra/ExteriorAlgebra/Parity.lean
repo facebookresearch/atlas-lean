@@ -109,40 +109,58 @@ instance parityGrading [Invertible (2 : R)] :
       ExteriorAlgebra R M →ₐ[R] ExteriorAlgebra R M).parityPiece :=
   AlgHom.parityPieceGrading _ CliffordAlgebra.involute_involutive
 
-/-- Superalgebra data on the native exterior algebra of any `R`-module, using
-the native grade involution. Two must be cancellable in the exterior algebra;
-no field, finite basis, or inverse of two is required. -/
-def paritySuperAlgebra
-    (cancel_two : ∀ x : ExteriorAlgebra R M, (2 : R) • x = 0 → x = 0) :
-    SuperAlgebra R (ExteriorAlgebra R M) where
-  parity := CliffordAlgebra.involute
-  involutive := CliffordAlgebra.involute_involutive
-  even_central x hx y := by
-    have hxe : x ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 0 := by
-      rw [CliffordAlgebra.evenOdd_eq_parityPiece _ cancel_two 0,
-        AlgHom.mem_parityPiece_zero]
-      exact hx
-    induction y using DirectSum.Decomposition.inductionOn
-        (CliffordAlgebra.evenOdd (0 : QuadraticForm R M)) with
-    | zero => simp
-    | homogeneous b =>
+local notation "G" => CliffordAlgebra.evenOdd (0 : QuadraticForm R M)
+local notation "P" => (CliffordAlgebra.involute :
+  ExteriorAlgebra R M →ₐ[R] ExteriorAlgebra R M)
+
+private theorem mul_evenOdd_right (x : ExteriorAlgebra R M) {j : ZMod 2} (y : G j) :
+    x * (y : ExteriorAlgebra R M) =
+      (y : ExteriorAlgebra R M) * (if j = 0 then x else P x) := by
+  induction x using DirectSum.Decomposition.inductionOn G with
+  | zero => simp
+  | homogeneous a =>
+      rename_i i
+      have h : (a : ExteriorAlgebra R M) * (y : ExteriorAlgebra R M) =
+          (-1 : ℤˣ) ^ (j * i) • ((y : ExteriorAlgebra R M) * (a : ExteriorAlgebra R M)) := by
         simpa using CliffordAlgebra.map_mul_map_of_isOrtho_of_mem_evenOdd
           (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
           (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
-          (fun _ _ ↦ QuadraticMap.IsOrtho.all _ _) x b hxe b.property
-    | add y z hy hz => simp only [mul_add, add_mul, hy, hz]
+          (fun _ _ ↦ QuadraticMap.IsOrtho.all _ _) a y a.property y.property
+      rcases ZMod.eq_zero_or_one i with rfl | rfl <;>
+        rcases ZMod.eq_zero_or_one j with rfl | rfl
+      · simpa using h
+      · simpa [CliffordAlgebra.involute_eq_of_mem_even a.property] using h
+      · simpa using h
+      · simpa [CliffordAlgebra.involute_eq_of_mem_odd a.property] using h
+  | add x z hx hz =>
+      split_ifs at hx hz ⊢ <;> simp only [add_mul, mul_add, map_add, hx, hz]
+
+private theorem mul_eq_evenOdd_twist (x y : ExteriorAlgebra R M) :
+    x * y = GradedAlgebra.proj G 0 y * x + GradedAlgebra.proj G 1 y * P x := by
+  conv_lhs => rw [← GradedAlgebra.proj_zero_add_proj_one G y, mul_add]
+  exact congrArg₂ (· + ·)
+    (mul_evenOdd_right x (DirectSum.decompose G y 0))
+    (mul_evenOdd_right x (DirectSum.decompose G y 1))
+
+private theorem involute_eq_evenOdd_proj_sub (y : ExteriorAlgebra R M) :
+    P y = GradedAlgebra.proj G 0 y - GradedAlgebra.proj G 1 y := by
+  conv_lhs => rw [← GradedAlgebra.proj_zero_add_proj_one G y, map_add]
+  simp only [GradedAlgebra.proj_apply]
+  rw [CliffordAlgebra.involute_eq_of_mem_even (DirectSum.decompose G y 0).property,
+    CliffordAlgebra.involute_eq_of_mem_odd (DirectSum.decompose G y 1).property]
+  simp only [sub_eq_add_neg]
+
+/-- Superalgebra data on the native exterior algebra of any module over a
+commutative ring `R`, using the native grade involution. Its fixed elements are
+central and its negated elements anticommute; no cancellation of two, inverse
+of two, field or basis is required, including in characteristic two. -/
+def paritySuperAlgebra : SuperAlgebra R (ExteriorAlgebra R M) where
+  parity := CliffordAlgebra.involute
+  involutive := CliffordAlgebra.involute_involutive
+  even_central x hx y := by
+    rw [mul_eq_evenOdd_twist, hx, ← add_mul, GradedAlgebra.proj_zero_add_proj_one]
   odd_anticomm x y hx hy := by
-    have hxo : x ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 1 := by
-      rw [CliffordAlgebra.evenOdd_eq_parityPiece _ cancel_two 1,
-        AlgHom.mem_parityPiece_one]
-      exact hx
-    have hyo : y ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 1 := by
-      rw [CliffordAlgebra.evenOdd_eq_parityPiece _ cancel_two 1,
-        AlgHom.mem_parityPiece_one]
-      exact hy
-    simpa using CliffordAlgebra.map_mul_map_of_isOrtho_of_mem_evenOdd
-      (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
-      (QuadraticMap.Isometry.id (0 : QuadraticForm R M))
-      (fun _ _ ↦ QuadraticMap.IsOrtho.all _ _) x y hxo hyo
+    rw [mul_eq_evenOdd_twist, hx, mul_neg, ← sub_eq_add_neg, ← sub_mul,
+      ← involute_eq_evenOdd_proj_sub, hy, neg_mul]
 
 end ExteriorAlgebra
