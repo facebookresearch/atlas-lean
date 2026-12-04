@@ -105,7 +105,7 @@ private lemma theta_one_two_formula {x : ℂ} (hx : ‖x‖ < 1) :
   have h₁' : ramanujanThetaRaw x (x ^ 2) * qPochhammerInfRaw x x =
       qPochhammerInfRaw (x ^ 2) (x ^ 2) * qPochhammerInfRaw (x ^ 6) (x ^ 6) *
         qPochhammerInfRaw (x ^ 3) (x ^ 6) ^ 2 := by
-    rw [← mul_div_assoc, eq_div_iff n₂] at h₁
+    rw [← mul_div_assoc, div_eq_iff n₂] at h₁
     linear_combination h₁
   rw [eq_div_iff (mul_ne_zero n₁ n₆), hsplit₃]
   linear_combination qPochhammerInfRaw (x ^ 6) (x ^ 6) * h₁'
@@ -238,6 +238,7 @@ private lemma psi_neg_sq_identity {q : ℂ} (hq : ‖q‖ < 1) :
         f 3 ^ 2 * f 12 ^ 2 * f 18 ^ 9 - f 6 ^ 3 * f 9 ^ 6 * f 12 * f 36 ^ 3) := by
     dsimp only [X, A₁, B₁, C₂, D₂]
     field_simp
+    ring
   rw [hmain, mul_zero] at hmul
   exact (mul_eq_zero.mp hmul.symm).resolve_left n₁₈
 
@@ -547,8 +548,9 @@ private lemma expand_three_numSeries :
 
 private lemma euler_cube_eq_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k ^ 3 = expand k hk jacobiCubeSeries := by
-  rw [← Nat.mul_one k, ← expand_qEulerProduct k 1 hk one_ne_zero, ← map_pow,
-    qEulerProduct_one, pentagonalSeries_pow_three]
+  have hexp : 𝔣 k = expand k hk (𝔣 1) := by
+    simpa only [Nat.mul_one] using (expand_qEulerProduct k 1 hk one_ne_zero).symm
+  rw [hexp, ← map_pow, qEulerProduct_one, pentagonalSeries_pow_three]
 
 private lemma right_eq_zero_of_sq_add_sq {p : ℕ} [Fact p.Prime]
     (hp8 : p % 8 = 3 ∨ p % 8 = 7) {a b : ZMod p} (h : a ^ 2 + b ^ 2 = 0) : b = 0 := by
@@ -760,8 +762,7 @@ public theorem generalizedCubicPartitionCount_prime_three_seven_mod_eight {p : �
     have h3 : 3 ∣ (p - 1) * (p + 1) := by
       have hp3 : p % 3 ≠ 0 := by
         intro h0
-        have hle : p ≤ 3 := Nat.le_of_dvd (by decide) (Nat.dvd_iff_mod_eq_zero.mpr h0)
-        omega
+        rcases hp.eq_one_or_self_of_dvd 3 (Nat.dvd_iff_mod_eq_zero.mpr h0) with h | h <;> omega
       rcases (by omega : p % 3 = 1 ∨ p % 3 = 2) with h | h
       · exact dvd_mul_of_dvd_left (Nat.dvd_iff_mod_eq_zero.mpr (by omega)) (p + 1)
       · exact dvd_mul_of_dvd_right (Nat.dvd_iff_mod_eq_zero.mpr (by omega)) (p - 1)
