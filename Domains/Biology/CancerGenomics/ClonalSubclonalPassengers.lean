@@ -34,8 +34,7 @@ with `k` cells, they write `m_1 = u_1 + m_2` and `m_k = u_k + p m_{k+1} + (1 - p
 `k ≥ 2` (Eqs. (40)–(41)), with `m_k → 0` as `k → ∞`, and solve these equations for `m_1`
 (Eqs. (42)–(44)), their expected number for a tumour grown from one cell. For `k ≥ 2` the
 equations use the probabilities `p` and `1 - p` that the process without conditioning next
-divides or loses a cell, so, when `δ > 0`, they are not the first-step equations of the process
-conditioned on non-extinction, and the theorems below take them as a hypothesis.
+divides or loses a cell, and the theorems below take them as a hypothesis.
 
 `IsFirstStepSolution u δ S m` states these equations and this limit for `m : ℕ → ℝ`, for any set
 `S`. For `0 ≤ δ < 1`, when `∑_z μ_z(S)` converges, they have a solution
@@ -92,8 +91,7 @@ these equations for `S = (α, 1)`, the subclonal passengers above `α`, with `m 
 number of these passengers when the process conditioned on non-extinction starts with `k` cells,
 uses the same reasoning for `S = {1}`, the clonal passengers, and takes `m 1` as its expected
 number. For `k ≥ 2` the equations use the probabilities `p` and `1 - p` that the process without
-conditioning next divides or loses a cell, so, when `δ > 0`, they are not the first-step
-equations of the process conditioned on non-extinction. -/
+conditioning next divides or loses a cell. -/
 def IsFirstStepSolution (u δ : ℝ) (S : Set ℝ) (m : ℕ → ℝ) : Prop :=
   m 1 = u * (1 - δ) * (fractionLaw 1 δ).real S + m 2 ∧
   (∀ k, 2 ≤ k → m k = u * (1 - δ) / (1 + δ) * (fractionLaw k δ).real S +
@@ -291,8 +289,7 @@ number of passengers whose eventual fraction lies in `S`, conditioned on non-ext
 `m 1 = u (1 - δ) μ_1(S) + m 2`, `m k = u (1 - δ) / (1 + δ) μ_k(S) + p m (k + 1) + (1 - p) m (k - 1)`
 for `k ≥ 2`, and `m k → 0` as `k → ∞`; the source's expected number is `m 1`. For `k ≥ 2` the
 equations use the probabilities `p` and `1 - p` that the process without conditioning next divides
-or loses a cell, so, when `δ > 0`, they are not the first-step equations of the conditioned
-process. The series below run over the numbers `z = 1, 2, …` of other cells.
+or loses a cell. The series below run over the numbers `z = 1, 2, …` of other cells.
 
 * For every set `S` such that `∑_{z ≥ 1} μ_z(S)` converges, the equations have a solution, and
   every solution has `m 1 = ∑_{z ≥ 1} u μ_z(S)`.
