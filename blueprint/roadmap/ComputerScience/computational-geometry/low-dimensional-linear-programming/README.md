@@ -17,4 +17,3 @@ Randomized incremental algorithms for linear programming in fixed dimension and 
 - [Feasible](feasible.md)
 - [Is Minimum](is-minimum.md)
 - [A Seidel-type algorithm for violator spaces](a-seidel-type-algorithm-for-violator-spaces.md)
-- [Violator Space](violator-space-2.md)

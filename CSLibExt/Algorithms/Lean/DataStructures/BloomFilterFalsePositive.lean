@@ -440,6 +440,38 @@ theorem expApprox_optimal {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ 
   rw [this]
   exact div_le_div_of_nonneg_right (by linarith) hr0.le
 
+-- The minimiser of `expApprox_optimal` is the only one: on real `κ > 0`, the approximation takes
+-- its minimum value only at `κ = (m / n) log 2`.
+theorem eq_of_expApprox_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ)
+    (heq : expApprox m n κ = expApprox m n (m / n * Real.log 2)) :
+    κ = m / n * Real.log 2 := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  set t : ℝ := Real.exp (-κ * n / m) with ht
+  have ht0 : 0 < t := Real.exp_pos _
+  have ht1 : t < 1 := by
+    rw [ht, Real.exp_lt_one_iff]
+    have : 0 < κ * n / m := by positivity
+    linarith [show -κ * n / m = -(κ * n / m) by ring]
+  have hlogt : Real.log t = -κ * n / m := by rw [ht, Real.log_exp]
+  rw [expApprox_at_optimum hm hn, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 1 / 2), one_div,
+    Real.log_inv, expApprox, ← ht, Real.rpow_def_of_pos (by linarith), Real.exp_eq_exp] at heq
+  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := by
+    have hκ' : κ = -Real.log t * m / n := by
+      rw [hlogt]
+      field_simp
+    rw [hκ'] at heq
+    have h2 : Real.log (1 - t) * (-Real.log t * m / n) * (n / m) =
+        -Real.log 2 * (m / n * Real.log 2) * (n / m) := by rw [heq]
+    field_simp at h2
+    linarith
+  have hhalf : t = 1 / 2 := (log_mul_log_one_sub_eq_iff ht0 ht1).1 hprod
+  have hlog : -κ * n / m = -Real.log 2 := by
+    rw [← hlogt, hhalf, one_div, Real.log_inv]
+  field_simp at hlog
+  field_simp
+  linarith
+
 end OptimalK
 
 end Cslib.Algorithms.Lean.BloomFilter

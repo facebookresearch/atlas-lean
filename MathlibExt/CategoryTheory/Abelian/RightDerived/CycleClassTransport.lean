@@ -56,7 +56,7 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_cycleClass
     let K := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let T := (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex
     let U := AddCommGrpCat.uliftFunctor.{t, s}
-    ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+    ((F.rightDerivedCompIso U q).symm.app Y).inv
         ((NatTrans.rightDerived α q).app Y
           ((R.isoRightDerivedObj P q).inv ((T.sc q).homologyπ (hP.cyclesIso.inv c)))) =
       U.map (R.isoRightDerivedObj F q).inv
@@ -76,7 +76,7 @@ theorem rightDerivedCompIsoOfPreservesHomology_inv_cycleClass
       (ULift.up ((K.sc q).homologyπ ((K.sc q).abCyclesIso.inv z)) :
         U.obj (K.sc q).homology) :=
     ShortComplex.ulift_homologyMap_eq_of_middle_eq.{s, t} (K.sc q) (T.sc q) hP φ c z hmiddle
-  have hComp : ((F.rightDerivedCompIsoOfPreservesHomology U q).app Y).inv
+  have hComp : ((F.rightDerivedCompIso U q).symm.app Y).inv
         ((NatTrans.rightDerived α q).app Y ((R.isoRightDerivedObj P q).inv a)) =
       U.map (R.isoRightDerivedObj F q).inv
         (M.hom (HomologicalComplex.homologyMap β q a)) :=

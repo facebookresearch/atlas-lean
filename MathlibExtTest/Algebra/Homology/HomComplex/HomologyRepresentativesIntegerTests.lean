@@ -8,8 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Category.ModuleCat.Basic
+import Mathlib.Algebra.Category.ModuleCat.Limits
 import MathlibExt.Algebra.Homology.HomComplex.HomologyRepresentatives
 import MathlibExt.Algebra.Homology.HomologicalComplex.ConeBoundary
+import MathlibExt.Algebra.Homology.ShortComplex.CycleClassProjection
 import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 import Mathlib.Tactic.NormNum
@@ -59,10 +62,10 @@ private lemma zero_differential {L : CochainComplex C ℤ}
 
 private lemma class_injective (L : CochainComplex C ℤ) (q : ℤ)
     (hL : ∀ i j, L.d i j = 0) :
-    Function.Injective (originalCycleClassMap U L q) := by
+    Function.Injective (cocycleClassMap U L q) := by
   intro z w h
   have hc := congrArg (homologyAddEquiv U L q) h
-  rw [homologyAddEquiv_originalCycleClass, homologyAddEquiv_originalCycleClass] at hc
+  rw [homologyAddEquiv_cocycleClassMap, homologyAddEquiv_cocycleClassMap] at hc
   have hb := (CohomologyClass.mk_eq_mk_iff z w).mp hc
   rw [mem_coboundaries_iff (z - w) (q - 1) (by omega)] at hb
   obtain ⟨a, ha⟩ := hb
@@ -86,12 +89,12 @@ private lemma cochain_nonzero : z.val ≠ 0 := by
   change (1 : ℤ) = 0 at hv
   norm_num at hv
 
-private abbrev c := originalCycleClassMap U V 1 z
+private abbrev c := cocycleClassMap U V 1 z
 
 private lemma class_nonzero : c ≠ 0 := by
   intro h
   have hz : z = 0 := (class_injective V 1 dV)
-    (h.trans (map_zero (originalCycleClassMap U V 1).hom).symm)
+    (h.trans (map_zero (cocycleClassMap U V 1).hom).symm)
   exact cochain_nonzero (congrArg Subtype.val hz)
 
 example : z.val ≠ 0 := cochain_nonzero
@@ -102,7 +105,7 @@ example : (DerivedCoyoneda.mappedComplexIsoHomSingle Z V).hom.f 1 e₁.inv = z.v
   DerivedCoyoneda.mappedComplexIsoHomSingle_hom_apply Z V 1 e₁.inv
 
 example : homologyShiftedHomEquiv U V 1 c = z.shiftedHom :=
-  homologyShiftedHomEquiv_originalCycleClass U V 1 z
+  homologyShiftedHomEquiv_cocycleClassMap U V 1 z
 
 example : homologyShiftedHomEquiv U V 1 c ≠ 0 := by
   intro h
@@ -126,21 +129,21 @@ example : (DerivedCoyoneda.homSingleShiftIso Z V 1).hom.f 0
   DerivedCoyoneda.homSingleShiftIso_hom_fromSingle Z V 1 0 e₁.inv
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
-    (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
-  have h := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
+    (cocycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
+  have h := DerivedCoyoneda.homSingleShiftHomologyIso_cocycleClassMap Z V 1 0 shifted
   have hu : shifted.rightUnshift (0 + 1) rfl = z := shifted_unshift
-  have hr : originalCycleClassMap U V (0 + 1) (shifted.rightUnshift (0 + 1) rfl) = c :=
-    congrArg (fun x : Cocycle U V 1 => originalCycleClassMap U V 1 x) hu
+  have hr : cocycleClassMap U V (0 + 1) (shifted.rightUnshift (0 + 1) rfl) = c :=
+    congrArg (fun x : Cocycle U V 1 => cocycleClassMap U V 1 x) hu
   exact h.trans hr
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
-    (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) ≠ 0 := by
+    (cocycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) ≠ 0 := by
   have hc : (DerivedCoyoneda.homSingleShiftHomologyIso Z V 1 0).hom
-      (originalCycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
-    have h := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass Z V 1 0 shifted
+      (cocycleClassMap U (V⟦(1 : ℤ)⟧) 0 shifted) = c := by
+    have h := DerivedCoyoneda.homSingleShiftHomologyIso_cocycleClassMap Z V 1 0 shifted
     have hu : shifted.rightUnshift (0 + 1) rfl = z := shifted_unshift
-    have hr : originalCycleClassMap U V (0 + 1) (shifted.rightUnshift (0 + 1) rfl) = c :=
-      congrArg (fun x : Cocycle U V 1 => originalCycleClassMap U V 1 x) hu
+    have hr : cocycleClassMap U V (0 + 1) (shifted.rightUnshift (0 + 1) rfl) = c :=
+      congrArg (fun x : Cocycle U V 1 => cocycleClassMap U V 1 x) hu
     exact h.trans hr
   exact fun h => class_nonzero (hc.symm.trans h)
 
@@ -209,23 +212,23 @@ private lemma boundary_cocycle :
         (CochainComplex.mappingCone.liftCochain_fst (F := U) (G := B) (K := U)
           S.f A.val β (by omega))
 
-private abbrev Γclass := originalCycleClassMap U W (-1) Γ
-private abbrev negativeClass := originalCycleClassMap U U 0 (-A)
-private abbrev positiveClass := originalCycleClassMap U U 0 A
+private abbrev Γclass := cocycleClassMap U W (-1) Γ
+private abbrev negativeClass := cocycleClassMap U U 0 (-A)
+private abbrev positiveClass := cocycleClassMap U U 0 A
 
 private lemma shifted_boundary_class :
     (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
       (HomologicalComplex.homologyMap
-        (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) = negativeClass := by
-  have hp := originalCycleClassMap_postcomp Z (T.mor₃ : W ⟶ U⟦(1 : ℤ)⟧) (-1) Γ
-  have hs := DerivedCoyoneda.homSingleShiftHomologyIso_originalCycleClass
+        (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) = negativeClass := by
+  have hp := cocycleClassMap_postcomp Z (T.mor₃ : W ⟶ U⟦(1 : ℤ)⟧) (-1) Γ
+  have hs := DerivedCoyoneda.homSingleShiftHomologyIso_cocycleClassMap
     Z U 1 (-1) (Γ.postcomp T.mor₃)
   have hb : (Γ.postcomp T.mor₃).rightUnshift (-1 + 1) rfl = -A := boundary_cocycle
-  have hr : originalCycleClassMap U U (-1 + 1)
+  have hr : cocycleClassMap U U (-1 + 1)
       ((Γ.postcomp T.mor₃).rightUnshift (-1 + 1) rfl) = negativeClass :=
-    congrArg (fun x : Cocycle U U 0 => originalCycleClassMap U U 0 x) hb
+    congrArg (fun x : Cocycle U U 0 => cocycleClassMap U U 0 x) hb
   have hu : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
-      (originalCycleClassMap U (U⟦(1 : ℤ)⟧) (-1) (Γ.postcomp T.mor₃)) =
+      (cocycleClassMap U (U⟦(1 : ℤ)⟧) (-1) (Γ.postcomp T.mor₃)) =
         negativeClass := hs.trans hr
   exact (congrArg (fun x =>
     (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom x) hp).trans hu
@@ -245,12 +248,12 @@ private lemma sign_classes_differ : negativeClass ≠ positiveClass := by
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
     (HomologicalComplex.homologyMap
-      (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) = negativeClass :=
+      (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) = negativeClass :=
   shifted_boundary_class
 
 example : (DerivedCoyoneda.homSingleShiftHomologyIso Z U 1 (-1)).hom
     (HomologicalComplex.homologyMap
-      (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) ≠ positiveClass := by
+      (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) ≠ positiveClass := by
   rw [shifted_boundary_class]
   exact sign_classes_differ
 
@@ -262,7 +265,7 @@ example : homologyShiftedHomEquiv U U 0 negativeClass =
   have h := DerivedCoyoneda.homSingleShiftHomology_boundary Z T (-1) Γclass
   have hx : (DerivedCoyoneda.homSingleShiftHomologyIso Z T.obj₁ 1 (-1)).hom
       (HomologicalComplex.homologyMap
-        (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) =
+        (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) =
           negativeClass := by
     simpa only [T, CochainComplex.mappingCone.triangle_obj₁] using! shifted_boundary_class
   rw [hx] at h
@@ -405,7 +408,7 @@ private lemma decoded_native_boundary :
       (CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by omega)).hom.app U ≫ decode =
         (-2 : ℤ) • 𝟙 Z := by
   have h := congrArg (fun f => coneClassMap ≫ f ≫ decode)
-    (CochainComplex.mappingCone.native_boundary_of_shortExact hS (-1))
+    (CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso hS (-1))
   have hn : coneClassMap ≫ HomologicalComplex.homologyMap T.mor₃ (-1) ≫
       (CochainComplex.ShiftSequence.shiftIso C 1 (-1) 0 (by omega)).hom.app U ≫ decode =
         coneClassMap ≫ HomologicalComplex.homologyMap P (-1) ≫
@@ -450,7 +453,7 @@ example : HomologicalComplex.homologyMap
     HomologicalComplex.homologyMap
       ((F.mapHomologicalComplex (.up ℤ)).map P) (-1) ≫
         (CochainComplex.mappingCone.degreewiseSplit_map_shortExact F S σ).δ (-1) 0 rfl :=
-  CochainComplex.mappingCone.mapped_native_boundary F S σ (-1)
+  CochainComplex.mappingCone.homologyMap_map_triangle_mor₃_comp_shiftIso F S σ (-1)
 
 -- A second input class is formed directly in the mapped Coyoneda complex.
 private abbrev FZ := preadditiveCoyoneda.obj (Opposite.op Z)
@@ -510,8 +513,8 @@ private lemma forward_class : HomologicalComplex.homologyMap θ.hom (-1) mappedI
     apply (cancel_mono R.iCycles).mp
     simpa only [ShortComplex.liftCycles_i, Category.assoc] using! forward_cochains
   have hclass : mappedClassMap ≫ HomologicalComplex.homologyMap θ.hom (-1) =
-      gammaMultiple ≫ originalCycleClassMap U W (-1) := by
-    rw [originalCycleClassMap_eq]
+      gammaMultiple ≫ cocycleClassMap U W (-1) := by
+    rw [cocycleClassMap_eq]
     simpa only [R, cochainForget, Category.assoc] using!
       h.trans (congrArg (fun f => f ≫ HCone.homologyπ (-1)) hl)
   have hx := ConcreteCategory.congr_hom hclass (1 : ℤ)
@@ -519,11 +522,11 @@ private lemma forward_class : HomologicalComplex.homologyMap θ.hom (-1) mappedI
     _ = (mappedClassMap ≫ HomologicalComplex.homologyMap θ.hom (-1)) (1 : ℤ) :=
       (ConcreteCategory.comp_apply mappedClassMap
         (HomologicalComplex.homologyMap θ.hom (-1)) (1 : ℤ)).symm
-    _ = (gammaMultiple ≫ originalCycleClassMap U W (-1)) (1 : ℤ) := hx
-    _ = originalCycleClassMap U W (-1) (gammaMultiple (1 : ℤ)) :=
-      ConcreteCategory.comp_apply gammaMultiple (originalCycleClassMap U W (-1)) (1 : ℤ)
+    _ = (gammaMultiple ≫ cocycleClassMap U W (-1)) (1 : ℤ) := hx
+    _ = cocycleClassMap U W (-1) (gammaMultiple (1 : ℤ)) :=
+      ConcreteCategory.comp_apply gammaMultiple (cocycleClassMap U W (-1)) (1 : ℤ)
     _ = Γclass := by
-      change originalCycleClassMap U W (-1) ((1 : ℤ) • Γ) = _
+      change cocycleClassMap U W (-1) ((1 : ℤ) • Γ) = _
       rw [one_zsmul]
 
 example : homologyShiftedHomEquiv U U 0
@@ -543,7 +546,7 @@ example : homologyShiftedHomEquiv U U 0
   have hb := DerivedCoyoneda.homSingleShiftHomology_boundary Z T (-1) Γclass
   have hc : (DerivedCoyoneda.homSingleShiftHomologyIso Z T.obj₁ 1 (-1)).hom
       (HomologicalComplex.homologyMap
-        (DerivedCoyoneda.homComplexPostcompSingle Z T.mor₃) (-1) Γclass) =
+        (map (𝟙 ((CochainComplex.singleFunctor C 0).obj Z)) T.mor₃) (-1) Γclass) =
           negativeClass := by
     simpa only [T, CochainComplex.mappingCone.triangle_obj₁] using! shifted_boundary_class
   rw [hc] at hb
@@ -583,5 +586,128 @@ example : IsZero (extended.X₁.X (-1)) ∧ IsZero (extended.X₂.X (-1)) ∧
 example : offImage.r = 0 ∧ offImage.s = 0 := by
   exact ⟨(NatS.X₂.isZero_extend_X e (-1) outside).eq_of_src _ _,
     (NatS.X₃.isZero_extend_X e (-1) outside).eq_of_src _ _⟩
+
+
+-- The same nonzero split diagram is now evaluated at e(0), independently of its splitting maps.
+private abbrev imageDiagram : ShortComplex C :=
+  extended.map (HomologicalComplex.eval C (.up ℤ) (e.f 0))
+private abbrev imageSplit : imageDiagram.Splitting :=
+  HomologicalComplex.extendDiagramSplitting NatS NatSplits e (e.f 0)
+private abbrev imageLeft : imageDiagram.X₁ ≅ NatU.X 0 := NatU.extendXIso e rfl
+private abbrev imageMiddle : imageDiagram.X₂ ≅ (NatU ⊞ NatU).X 0 :=
+  (NatU ⊞ NatU).extendXIso e rfl
+private abbrev imageCompare : imageDiagram ≅ NatS.map (HomologicalComplex.eval C (.up ℕ) 0) :=
+  NatS.mapNatIso (e.extendFunctorCompEvalIso C (rfl : e.f 0 = e.f 0))
+private abbrev natCoordinate : NatU.X 0 ≅ Z :=
+  HomologicalComplex.singleObjXSelf (.up ℕ) 0 Z
+private abbrev natUnit : Z ⟶ NatU.X 0 := natCoordinate.inv
+private abbrev rawImageLeft : Z ⟶ imageDiagram.X₂ :=
+  natUnit ≫ (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫ imageMiddle.inv
+private abbrev rawImageSection : Z ⟶ imageDiagram.X₃ := natUnit ≫ imageLeft.inv
+
+private lemma imageSplit_formula : imageSplit = (NatSplits 0).ofIso imageCompare.symm := by
+  classical
+  let h : ∃ n : ℕ, e.f n = e.f 0 := ⟨0, rfl⟩
+  have hindex : ∀ (n : ℕ) (hn : e.f n = e.f 0),
+      (NatSplits n).ofIso (NatS.mapNatIso (e.extendFunctorCompEvalIso C hn)).symm =
+        (NatSplits 0).ofIso imageCompare.symm := by
+    intro n hn
+    have hn0 : n = 0 := e.injective_f hn
+    subst n
+    rfl
+  dsimp only [imageSplit]
+  unfold HomologicalComplex.extendDiagramSplitting
+  simp only [dif_pos h]
+  exact hindex (Classical.choose h) (Classical.choose_spec h)
+
+private lemma image_r : imageSplit.r ≫ imageLeft.hom =
+    imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := by
+  have hr : imageSplit.r = imageMiddle.hom ≫
+      (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫ imageLeft.inv := by
+    rw [imageSplit_formula]
+    rfl
+  let t := imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0
+  have hc : (imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 ≫
+      imageLeft.inv) ≫ imageLeft.hom = t :=
+    (congrArg (fun m => m ≫ imageLeft.hom)
+      (Category.assoc imageMiddle.hom _ imageLeft.inv).symm).trans
+        ((Category.assoc t imageLeft.inv imageLeft.hom).trans
+          ((congrArg (fun m => t ≫ m) imageLeft.inv_hom_id).trans (Category.comp_id t)))
+  exact (congrArg (fun m => m ≫ imageLeft.hom) hr).trans hc
+
+private lemma image_s : imageSplit.s ≫ imageMiddle.hom =
+    imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 := by
+  have hs : imageSplit.s = imageLeft.hom ≫
+      (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫ imageMiddle.inv := by
+    rw [imageSplit_formula]
+    rfl
+  let t := imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0
+  have hc : (imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+      imageMiddle.inv) ≫ imageMiddle.hom = t :=
+    (congrArg (fun m => m ≫ imageMiddle.hom)
+      (Category.assoc imageLeft.hom _ imageMiddle.inv).symm).trans
+        ((Category.assoc t imageMiddle.inv imageMiddle.hom).trans
+          ((congrArg (fun m => t ≫ m) imageMiddle.inv_hom_id).trans (Category.comp_id t)))
+  exact (congrArg (fun m => m ≫ imageMiddle.hom) hs).trans hc
+
+example : imageSplit.r ≫ imageLeft.hom =
+    imageMiddle.hom ≫ (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 := image_r
+
+example : imageSplit.s ≫ imageMiddle.hom =
+    imageLeft.hom ≫ (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 := image_s
+
+private lemma rawImageLeft_value :
+    (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom ≫ natCoordinate.hom).hom (1 : ℤ) =
+      (1 : ℤ) := by
+  have hr := congrArg (fun m => rawImageLeft ≫ m) image_r
+  have hb : (biprod.inl : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+      (biprod.fst : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
+    by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+      HomologicalComplex.congr_hom (biprod.inl_fst (X := NatU) (Y := NatU)) 0
+  have h : rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom = natUnit := by
+    simpa only [rawImageLeft, Category.assoc, Iso.inv_hom_id_assoc, hb,
+      Category.comp_id] using hr
+  have hunit : (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom) ≫
+      natCoordinate.hom = 𝟙 Z :=
+    (congrArg (fun m => m ≫ natCoordinate.hom) h).trans natCoordinate.inv_hom_id
+  simpa only [Category.assoc, ConcreteCategory.id_apply] using
+    ConcreteCategory.congr_hom hunit (1 : ℤ)
+
+private lemma rawImageSection_value :
+    (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 ≫ natCoordinate.hom).hom (1 : ℤ) =
+        (1 : ℤ) := by
+  have hs := congrArg (fun m => rawImageSection ≫ m ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0) image_s
+  have hb : (biprod.inr : NatU ⟶ NatU ⊞ NatU).f 0 ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = 𝟙 (NatU.X 0) :=
+    by simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+      HomologicalComplex.congr_hom (biprod.inr_snd (X := NatU) (Y := NatU)) 0
+  have hleft : rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 =
+        natUnit ≫ imageLeft.inv ≫ imageLeft.hom := by
+    simpa only [rawImageSection, Category.assoc, hb, Category.comp_id] using hs
+  have hcancel : natUnit ≫ imageLeft.inv ≫ imageLeft.hom = natUnit :=
+    (congrArg (fun m => natUnit ≫ m) imageLeft.inv_hom_id).trans
+      (Category.comp_id natUnit)
+  have h : rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 = natUnit := hleft.trans hcancel
+  have hunit : (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0) ≫ natCoordinate.hom = 𝟙 Z :=
+    (congrArg (fun m => m ≫ natCoordinate.hom) h).trans natCoordinate.inv_hom_id
+  simpa only [Category.assoc, ConcreteCategory.id_apply] using
+    ConcreteCategory.congr_hom hunit (1 : ℤ)
+
+example : (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom ≫ natCoordinate.hom).hom
+      (1 : ℤ) = (1 : ℤ) ∧
+    (rawImageLeft ≫ imageSplit.r ≫ imageLeft.hom ≫ natCoordinate.hom).hom (1 : ℤ) ≠ 0 := by
+  exact ⟨rawImageLeft_value, by rw [rawImageLeft_value]; norm_num⟩
+
+example : (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+    (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 ≫ natCoordinate.hom).hom
+      (1 : ℤ) = (1 : ℤ) ∧
+    (rawImageSection ≫ imageSplit.s ≫ imageMiddle.hom ≫
+      (biprod.snd : NatU ⊞ NatU ⟶ NatU).f 0 ≫ natCoordinate.hom).hom (1 : ℤ) ≠ 0 := by
+  exact ⟨rawImageSection_value, by rw [rawImageSection_value]; norm_num⟩
 
 end HomologyRepresentativesIntegerTests

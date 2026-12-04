@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Polynomial.FiniteFreeAdditiveConvolution
+public import MathlibExt.Algebra.Polynomial.FiniteFreeAdditiveConvolutionSignedPermutation
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.UnitaryGroup
@@ -20,8 +21,7 @@ import Batteries.Util.ProofWanted
 /-!
 # Expected characteristic polynomials and finite free additive convolution
 
-The expected characteristic polynomial identity for both Haar-random unitary matrices and
-uniformly random signed permutation matrices.
+The Haar expectation identity. This module also re-exports the signed-permutation formula.
 
 ## References
 
@@ -53,22 +53,5 @@ public theorem_wanted finiteFreeAdditiveConvolution_charpoly_coeff_haar {d : ℕ
       ∫ U : Matrix.unitaryGroup (Fin d) ℂ,
         let Q : Matrix (Fin d) (Fin d) ℂ := U
         (A + Q * B * Qᴴ).charpoly.coeff k ∂μ
-
-/-- **Finite free additive convolution as a signed-permutation average.** For complex matrices
-$A$ and $B$ of size $d$, the finite free additive convolution of their characteristic polynomials
-is the average of the characteristic polynomials of $A + QBQ^*$ over signed permutation matrices
-$Q$. The average is coefficientwise over independent uniform diagonal signs and a uniform
-permutation.
-
-Source: Marcus, Spielman, and Srivastava, [arXiv:1504.00350v2](https://arxiv.org/abs/1504.00350v2),
-Theorem 2.10 and Lemma 2.6. -/
-public theorem_wanted finiteFreeAdditiveConvolution_charpoly_coeff_signedPerm {d : ℕ}
-    (A B : Matrix (Fin d) (Fin d) ℂ) (k : ℕ) :
-    (finiteFreeAdditiveConvolution d A.charpoly B.charpoly).coeff k =
-      (∑ s : (Fin d → Bool) × Equiv.Perm (Fin d),
-        let Q : Matrix (Fin d) (Fin d) ℂ :=
-          Matrix.diagonal (fun i ↦ if s.1 i then 1 else -1) * s.2.permMatrix ℂ
-        (A + Q * B * Qᴴ).charpoly.coeff k) /
-        (Fintype.card ((Fin d → Bool) × Equiv.Perm (Fin d)) : ℂ)
 
 end Polynomial

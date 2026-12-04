@@ -13,7 +13,7 @@ Let $\sigma>0$, $\theta\ge0$ and $\nu_0+\nu_1=1$ with $\nu_0,\nu_1\ge0$, and let
 
 ## Proof depends on
 
-- [Convergence to equilibrium for irreducible non-explosive countable chains with an invariant law](convergence-to-equilibrium-for-irreducible-nonex.md)
+- [Invariant laws and positive recurrence for countable continuous-time chains](positive-recurrence-and-invariance-for-countable-ctmcs.md)
 - [Normalized balance weights of a birth–death rate sequence](../../birth-death-processes/birth-death-balance-weights.md)
 
 ## Expansion
@@ -22,7 +22,7 @@ A full proof page must establish the following.
 
 - Item 1 by the Lyapunov criterion of the [non-explosion criteria](non-explosion-criteria-and-kolmogorov-equations.md) with $V(n)=n+1$: the only upward jump has size one and rate $(n+1)\sigma$, so $\sum_mq(n,m)V(m)\le\sigma V(n)$.
 - Irreducibility: upward rates are positive because $\sigma>0$, and $q(n,n-1)\ge n(n+1)>0$ for $n\ge1$.
-- Positive recurrence and existence of $\rho$: for instance by a drift (Foster–Lyapunov) bound, since the downward rate grows quadratically while the upward rate grows linearly, or by the stochastic domination of $L$ by the ancestral selection graph line count minus one, which is positive recurrent; then uniqueness of $\rho$ from [convergence to equilibrium for irreducible non-explosive chains](convergence-to-equilibrium-for-irreducible-nonex.md).
+- Positive recurrence and existence of $\rho$: for instance by a drift (Foster–Lyapunov) bound, since the downward rate grows quadratically while the upward rate grows linearly, or by the stochastic domination of $L$ by the ancestral selection graph line count minus one, which is positive recurrent; then uniqueness of $\rho$ from [invariant laws and positive recurrence for countable continuous-time chains](positive-recurrence-and-invariance-for-countable-ctmcs.md).
 - In the special case $\theta\nu_0=0$ the chain is a birth–death chain with birth rates $(n+1)\sigma$ and death rates $n(n+1)+n\theta\nu_1$, and $\rho$ is given by its [normalized balance weights](../../birth-death-processes/birth-death-balance-weights.md).
 - The boundary case $\sigma=0$ lies outside the statement: then $0$ is absorbing, every state leads to it, and $\delta_0$ is the unique stationary law, but the chain is not irreducible.
 
