@@ -654,7 +654,8 @@
     {"slug": "channel-simulation", "title": "Channel simulation", "description": "Simulating a noisy channel with shared randomness and auxiliary random variables, including one-shot channel simulation and the functional representation lemma.", "msc": ["94A24", "94A15"], "subfields": []},
     {"slug": "error-correcting-codes", "title": "Error-correcting codes", "description": "Codes that detect or correct transmission errors, including linear codes, Hamming and Reed–Solomon codes, cyclic redundancy checks, and the Hamming-space geometry used to bound them.", "msc": ["94B05", "94B15", "94B35", "94B65"], "subfields": []},
     {"slug": "channel-coding", "title": "Channel coding", "description": "Reliable transmission over noisy channels: channel capacity, Shannon's noisy-channel coding theorem, and its weak and strong converses.", "msc": ["94A24", "94A40"], "subfields": []},
-    {"slug": "signal-processing", "title": "Signal processing and detection", "description": "Discrete and continuous signals and linear time-invariant systems, sampling and reconstruction, filtering and frequency response, quantization, modulation and detection.", "msc": ["94A12", "94A13", "94A14", "94A20"], "subfields": []}
+    {"slug": "signal-processing", "title": "Signal processing and detection", "description": "Discrete and continuous signals and linear time-invariant systems, sampling and reconstruction, filtering and frequency response, quantization, modulation and detection.", "msc": ["94A12", "94A13", "94A14", "94A20"], "subfields": []},
+    {"slug": "quantitative-linguistics", "title": "Quantitative linguistics", "description": "Measurement of human language: acoustic landmarks, phonological contrasts, word and phrase structure, and word frequencies in sampled texts.", "msc": ["91F20"], "subfields": []}
    ]
   },
   "LinearAlgebra": {
@@ -2287,6 +2288,7 @@
   "WantedExt/Physics/UniformlyChargedBallWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
   "WantedExt/Probability/AbsoluteSpectralGapWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
+  "WantedExt/Probability/MarkovChainDynkinWanted": {"to": "Probability/markov-chains", "title": "Markov and strong Markov properties"},
   "WantedExt/Probability/AffineMinimumMeanSquareErrorWanted": {"to": "Probability/foundations", "title": "Conditional expectation as the best predictor"},
   "WantedExt/NumberTheory/ShortEgyptianFractionsWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/Cyclotomic/SevenPidWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Fermat: prime exponents"},
