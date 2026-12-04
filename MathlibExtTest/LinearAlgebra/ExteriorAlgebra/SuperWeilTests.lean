@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.NormNum
 
-/-! Exterior algebras as super-Weil algebras. The augmentation kills the native odd piece. The
+/-! Exterior algebras as super-Weil algebras. The augmentation kills the odd piece. The
 augmentation bound holds over `ℤ` for the non-free module `ZMod 3`, spanned by one element. Over
 `ℚ`, the exterior algebra on two odd generators has order two, attained by the nonzero product of
 the generators; over `ZMod 2` the realization needs no grading of parity eigenspaces. -/
@@ -31,7 +31,7 @@ example (r : R) (m : M) :
   rw [ExteriorAlgebra.algebraMapInv_involute, map_add, ExteriorAlgebra.algebraMapInv_ι, add_zero,
     AlgHom.commutes, Algebra.algebraMap_self_apply]
 
--- The augmentation kills the native odd piece; the even element `1` shows the restriction.
+-- The augmentation kills the odd piece; the even element `1` shows the restriction.
 example {x : ExteriorAlgebra R M} (hx : x ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 1) :
     ExteriorAlgebra.algebraMapInv x = 0 :=
   ExteriorAlgebra.algebraMapInv_eq_zero_of_mem_evenOdd_one hx
@@ -101,7 +101,7 @@ example : (W).super.parity (theta 0 * theta 1) = theta 0 * theta 1 := by
 
 local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
 
--- In characteristic two the realization uses the native parity data, with no eigenspace grading.
+-- In characteristic two the realization uses the grade involution, with no eigenspace grading.
 example : SuperWeilAlgebra (ZMod 2) (ExteriorAlgebra (ZMod 2) (Fin 2 → ZMod 2)) :=
   ExteriorAlgebra.superWeilAlgebra (ZMod 2) (Fin 2 → ZMod 2)
 

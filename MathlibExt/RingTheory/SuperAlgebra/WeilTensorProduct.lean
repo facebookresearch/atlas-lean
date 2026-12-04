@@ -13,9 +13,9 @@ public import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # Koszul tensor products of super-Weil algebras
 
-For arbitrary native `ZMod 2` gradings, the tensor augmentation of two graded scalar maps is
+For arbitrary `ZMod 2` gradings, the tensor augmentation of two graded scalar maps is
 invariant under tensor parity. Let `W` and `W'` be super-Weil algebras on `A` and `B` over a
-field `k` whose parity eigenspaces carry supplied gradings. Their native Koszul tensor product
+field `k` whose parity eigenspaces carry supplied gradings. Their Koszul tensor product
 `W.super.parity.parityPiece ᵍ⊗[k] W'.super.parity.parityPiece` is a super-Weil algebra
 `W.tensorProduct W'`, with factorwise parity, augmentation
 `a ⊗ b ↦ W.augmentation a * W'.augmentation b` and order `W.order + W'.order`. The bound on
@@ -38,7 +38,7 @@ variable {B : Type w} [Ring B] [Algebra R B]
 variable (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B)
 variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 
-/-- Over a commutative ring `R`, for arbitrary native `ZMod 2` gradings `𝒜` and `ℬ`, the tensor
+/-- Over a commutative ring `R`, for arbitrary `ZMod 2` gradings `𝒜` and `ℬ`, the tensor
 augmentation `a ⊗ b ↦ f a * g b` of two graded maps to the trivial scalar grading is invariant
 under tensor parity `a ⊗ b ↦ gradeInvolution 𝒜 a ⊗ gradeInvolution ℬ b`, in every
 characteristic. -/
@@ -67,13 +67,10 @@ variable (W : SuperWeilAlgebra k A) (W' : SuperWeilAlgebra k B)
 variable [GradedAlgebra W.super.parity.parityPiece] [GradedAlgebra W'.super.parity.parityPiece]
 
 /-- The Koszul tensor product of super-Weil algebras `W` on `A` and `W'` on `B` over a field `k`,
-given supplied gradings of the parity eigenspaces of `W` and `W'`. Its carrier is the native graded
-tensor product of the two eigenspace gradings, finite over `k`, with the factorwise parity and
-supercommutativity laws of `GradedTensorProduct.superCommAlgebra`. Its augmentation sends `a ⊗ b`
-to `W.augmentation a * W'.augmentation b` (`GradedTensorProduct.tensorAugmentation` of the
-augmentations as maps to the trivial scalar grading), and its order is `W.order + W'.order`:
-every ordered product of `W.order + W'.order + 1` augmentation-zero elements is zero. The
-supplied gradings force `A` and `B` to be two-torsion-free. -/
+for supplied gradings of the parity eigenspaces of `W` and `W'`. Its carrier is the graded tensor
+product `W.super.parity.parityPiece ᵍ⊗[k] W'.super.parity.parityPiece`, with the factorwise
+parity of `GradedTensorProduct.superCommAlgebra`; its augmentation sends `a ⊗ b` to
+`W.augmentation a * W'.augmentation b`; and its order is `W.order + W'.order`. -/
 def tensorProduct :
     SuperWeilAlgebra k (W.super.parity.parityPiece ᵍ⊗[k] W'.super.parity.parityPiece) where
   super := GradedTensorProduct.superCommAlgebra _ _

@@ -16,8 +16,9 @@ import Mathlib.Tactic.NormNum
 
 /-! Koszul tensor products of super-Weil algebras of different orders and parities: the dual
 numbers (order one, an even nilpotent) and the exterior algebra on two odd generators (order two).
-Their tensor product has order three, attained by a nonzero product of three augmentation-zero
-elements, so the order sum is exact. Iterated and mixed-universe products are also built. -/
+Their tensor product has stored order three, and a nonzero product of three augmentation-zero
+elements shows that this bound is attained for this pair. Iterated and mixed-universe products
+are also built. -/
 
 noncomputable section
 
@@ -154,7 +155,7 @@ lemma sharp_prod :
     Matrix.cons_val_zero, Matrix.cons_val_succ]
   rw [h1, GradedTensorProduct.tmul_one_mul_one_tmul]
 
--- The order three is exact: this ordered product of three kernel elements is nonzero.
+-- The bound is attained here: this ordered product of three kernel elements is nonzero.
 example : (List.ofFn sharp).prod ≠ 0 := by
   rw [sharp_prod]
   exact tmul_ne_zero eps_ne_zero theta_mul_ne_zero

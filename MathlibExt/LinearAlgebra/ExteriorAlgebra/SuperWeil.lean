@@ -19,9 +19,14 @@ If a module `M` over a commutative ring is spanned by a finite family `g : ι �
 `ExteriorAlgebra.algebraMapInv` is zero, since the exterior powers of `M` above degree
 `Nat.card ι` vanish. The augmentation kills every generator, is invariant under the grade
 involution (`ExteriorAlgebra.algebraMapInv_ι`, `ExteriorAlgebra.algebraMapInv_involute`), and
-vanishes on the native odd piece `CliffordAlgebra.evenOdd 0 1` in every characteristic. Over a
-field, the exterior algebra of a finite-dimensional space is therefore a super-Weil algebra of
-order `Module.finrank k V`.
+vanishes on the odd piece `CliffordAlgebra.evenOdd 0 1` in every characteristic. Over a field,
+the exterior algebra of a finite-dimensional space is therefore a super-Weil algebra of order
+`Module.finrank k V`, generalizing the Grassmann algebras of Balduzzi–Carmeli–Fioresi.
+
+## References
+
+* L. Balduzzi, C. Carmeli, R. Fioresi, *A comparison of the functors of points of
+  supermanifolds*, J. Algebra Appl. 12 (2013), 1250152, Example 3.5 (arXiv:0902.1824).
 -/
 
 @[expose] public section
@@ -35,7 +40,7 @@ namespace ExteriorAlgebra
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 
 /-- The scalar-part augmentation `algebraMapInv` of an exterior algebra over a commutative ring
-vanishes on the native odd piece `CliffordAlgebra.evenOdd 0 1` of its even/odd grading. No
+vanishes on the odd piece `CliffordAlgebra.evenOdd 0 1` of its even/odd grading. No
 cancellation or inverse of two is assumed, so this holds in characteristic two. -/
 theorem algebraMapInv_eq_zero_of_mem_evenOdd_one {x : ExteriorAlgebra R M}
     (hx : x ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 1) : algebraMapInv x = 0 := by
@@ -136,11 +141,10 @@ theorem ker_algebraMapInv_pow_eq_bot {ι : Type w} [Finite ι] (g : ι → M)
 variable (k : Type u) [Field k] (V : Type v) [AddCommGroup V] [Module k V] [FiniteDimensional k V]
 
 /-- The exterior algebra of a finite-dimensional vector space `V` over a field `k` as a
-super-Weil algebra: its parity is the grade involution (`paritySuperCommAlgebra`), its
-augmentation is the scalar part `algebraMapInv`, and its order is `Module.finrank k V`, so that
-every ordered product of `Module.finrank k V + 1` elements with zero scalar part is zero. In
-characteristic two the parity eigenspaces coincide, and the native grading is
-`CliffordAlgebra.evenOdd 0`. -/
+super-Weil algebra, with parity `CliffordAlgebra.involute` (`paritySuperCommAlgebra`),
+augmentation `algebraMapInv` and order `Module.finrank k V`. For `k = ℝ` or `ℂ` and
+`V = Fin q → k`, this is the Grassmann algebra of Balduzzi–Carmeli–Fioresi, *A comparison of the
+functors of points of supermanifolds*, Example 3.5. -/
 def superWeilAlgebra : SuperWeilAlgebra k (ExteriorAlgebra k V) where
   super := paritySuperCommAlgebra
   augmentation := algebraMapInv
