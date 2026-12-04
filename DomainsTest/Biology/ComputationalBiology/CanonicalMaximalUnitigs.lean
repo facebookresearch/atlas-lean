@@ -29,6 +29,7 @@ open Domains.Biology.ComputationalBiology.CanonicalMaximalUnitigs
 
 -- Overlapping occurrences count separately, and so do repeated reads.
 example : occ [0, 0] ({[0, 0, 0], [0, 0], [1, 0]} : Multiset (List (Fin 2))) = 3 := by decide
+example : occ [0, 0] ({[0, 0, 0, 0]} : Multiset (List (Fin 2))) = 3 := by decide
 example : occ [0, 1] ({[0, 1], [0, 1], [1, 1]} : Multiset (List (Fin 2))) = 2 := by decide
 example : occ [0, 1, 1] ({[0, 1]} : Multiset (List (Fin 2))) = 0 := by decide
 
@@ -57,11 +58,22 @@ example : solidKmers 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) = {[0, 0, 1]
   decide
 example : solidKmers 3 2 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) = {[0, 0, 1]} := by
   decide
+-- A `k`-mer above the threshold stays solid, and `000` reaches the threshold `3` in one read.
+example : solidKmers 3 1 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) =
+    {[0, 0, 1], [0, 1, 1]} := by
+  decide
+example : solidKmers 3 3 ({[0, 0, 0, 0, 0], [0, 0, 1]} : Multiset (List (Fin 2))) =
+    {[0, 0, 0]} := by
+  decide
 
 /-! ### Maximal unitigs without reverse complements, `k = 3` -/
 
 -- The path `00 → 01 → 11` is one maximal unitig.
 example : IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) {[0, 0, 1, 1]} := by
+  decide
+-- A repeated read changes no unitig.
+example : IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1], [0, 0, 1, 1]} : Multiset (List (Fin 2)))
+    {[0, 0, 1, 1]} := by
   decide
 -- A read shorter than `k` contributes no `3`-mer.
 example : IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1], [1, 0]} : Multiset (List (Fin 2)))
@@ -75,9 +87,9 @@ example : IsMaximalUnitigSet 3 2 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fi
 example : IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1], [1, 0, 1]} : Multiset (List (Fin 2)))
     {[0, 0, 1], [1, 0, 1], [0, 1, 1]} := by
   decide
--- Fails only condition 0: the string `[1]` is too short.
+-- Fails only condition 0: the string `[1, 0]` is one letter shorter than `k`.
 example : ¬IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 2)))
-    {[0, 0, 1, 1], [1]} := by
+    {[0, 0, 1, 1], [1, 0]} := by
   decide
 -- Fail only condition 1, in each direction and with threshold `2`.
 example : ¬IsMaximalUnitigSet 3 1 ({[0, 0, 1]} : Multiset (List (Fin 2))) {[0, 0, 1, 1]} := by
@@ -109,6 +121,10 @@ example : IsCanonicalMaximalUnitigSet Fin.rev 3 1 ({[0, 0, 1, 1]} : Multiset (Li
 example : IsCanonicalMaximalUnitigSet Fin.rev 3 2
     ({[0, 0, 1, 1], [2, 2, 3, 3]} : Multiset (List (Fin 4))) {[0, 0, 1, 1]} := by
   decide
+-- The read CCA adds the `3`-mer CCA once, below the threshold `2`, so AACC still ends at CC.
+example : IsCanonicalMaximalUnitigSet Fin.rev 3 2
+    ({[0, 0, 1, 1], [2, 2, 3, 3], [1, 1, 0]} : Multiset (List (Fin 4))) {[0, 0, 1, 1]} := by
+  decide
 -- In ACAGT, AC and its reverse complement GT occur only at the ends; the read CT is shorter than
 -- `k` and contributes no `3`-mer.
 example : IsCanonicalMaximalUnitigSet Fin.rev 3 1 ({[0, 1, 0, 2, 3]} : Multiset (List (Fin 4)))
@@ -125,9 +141,9 @@ example : ¬IsCanonicalMaximalUnitigSet Fin.rev 3 1 ({[0, 1, 2, 3]} : Multiset (
 example : ¬IsCanonicalMaximalUnitigSet Fin.rev 3 1
     ({[0, 0, 1], [2, 3, 3]} : Multiset (List (Fin 4))) {[0, 0, 1], [2, 3, 3]} := by
   decide
--- Fails only condition 0: the string C is too short.
+-- Fails only condition 0: the string CA is one letter shorter than `k`.
 example : ¬IsCanonicalMaximalUnitigSet Fin.rev 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 4)))
-    {[0, 0, 1, 1], [1]} := by
+    {[0, 0, 1, 1], [1, 0]} := by
   decide
 -- Fail only condition 1.
 example : ¬IsCanonicalMaximalUnitigSet Fin.rev 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 4)))
