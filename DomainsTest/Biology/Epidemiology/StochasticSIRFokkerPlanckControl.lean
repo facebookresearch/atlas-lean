@@ -27,21 +27,27 @@ disc `B = B(0, 1)` of `ℝ²` (area `π`).
   a constant control in the box is admissible for `M = 0` on `[0, 1]`, and so is a control equal
   to it on `[0, 1]` and leaving the box outside; the constant `(0, 0, 1/2)` is not admissible;
   the vaccination step from `0` to `1/4` at `t = 1/2` is admissible for `M = 1/4` but not for
-  `M = 1/8`.
+  `M = 1/8`; raising both `η` and `v` by `1/4` is admissible for `M = 1/4` (the bound is on each
+  component), while the `α` step by `1/2` is not admissible for `M = 1/4` nor the `η` step by
+  `1/4` for `M = 1/8`; controls leaving the box only at `t = 0` or only at `t = 1`, or taking the
+  vaccination value `1/4` only at `t = 0` or only at `t = 1` (for `M = 1/8`), are not admissible.
 * `IsStateSolution`: the zero density is a state of every model; with birth rate `1/2`, the
   other rates `0`, the ramp control `(t, 2t, 3t)` and `σ_S² = S - v S² + 3`, `σ_I² = 5 - η I²`,
   the constant `1` is a state on `B` for `T = 1`, the drift flux `F f` balancing the diffusive
   flux `½ (∂ⱼσⱼ²) f` at every time; the constant `1` with initial density `0` is not a state, by
   conservation of mass (`integral_eq_integral_initial`).
 * `cost`: on `B` with `T = 2`, `J = 2 + 6π` for `ℓ(w) = α`, `K = 3`, `G = 0`, `f(t) = t` and
-  `U(t) = (t, 0, 0)`, and `J = 10π` for `ℓ = K = 0`, `G = 5` and `f = 1`.
+  `U(t) = (t, 0, 0)`, `J = 10π` for `ℓ = K = 0`, `G = 5` and `f = 1`, and `J = 8π/3` for
+  `ℓ = K = 0`, `G(x, t) = t` and `f(t) = t`.
 * `hamiltonian`: on the disc `B((0, 1), 1/2)` (area `π/4`), with birth rate `2`, the other rates
   `0`, `σ_S² = 2 + η`, `σ_I² = 4`, `ℓ(w) = η + v`, `f = 2`, `∇q = (1/(2 - S), -3/I)`,
   `(∂₁²q, ∂₂²q) = (1, 2)` and `w = (0, 1/3, 1)`, `H = 4/3 - 43π/12`.
 * `IsAdjointSolution`: `q(t) = 5t - 13` is an adjoint state of `G = 5`, `K = 3` on `[0, 2]` for
-  every model, noise and control; `q = S` is a stationary adjoint state of the model with birth
-  rate `3` and the other rates `0`, the vaccination ramp `v = t`, `G = 3 - t S`, `K = -S` and no
-  noise; `q(t) = (1 + t) S` is an adjoint state of the same model with zero control,
+  every model, noise and control, also with the direction field equal to `1` at time `0` and to
+  `0` at every other time (the weak form reads `Dq` only at times in `(t, T)`); `q = S` is a
+  stationary adjoint state of the model with birth rate `3` and the other rates `0`, the
+  vaccination ramp `v = t`, `G = 3 - t S`, `K = -S` and no noise; `q(t) = (1 + t) S` is an
+  adjoint state of the same model with zero control,
   `G = S + 3 (1 + t)` and `K = -2S` on `[0, 1]`; a bump `φ` supported in `B̄(0, 1/2)` is a
   stationary adjoint state of the rates `(2, 1/2, 4, 1/3)`, the ramp control `(t, 2t, 3t)` and
   `σ_S² = S - v S² + 3`, `σ_I² = 5 - η I²`, with `G = F · ∇φ + ½ ∑ⱼ σⱼ² ∂ⱼ²φ` and `K = -φ`. The
@@ -910,5 +916,156 @@ theorem isAdjointSolution_growingCoord :
       ring
     rw [e1, e2]
     ring
+
+/-! ### Review additions -/
+
+/-- The running cost of the time-dependent penalty `G(x, t) = t` and density `f(t) = t` on `B`
+over `[0, 2]`, with `ℓ = K = 0`: `J = π ∫₀² t² dt = 8π/3`. -/
+theorem cost_running_time :
+    cost (fun _ => 0) (fun _ => 0) (fun t _ => t) (Metric.ball 0 1) 2 (fun t _ => t)
+      (fun _ => 0) = 8 / 3 * Real.pi := by
+  have hprod : volume.restrict (cylinder 2 (Metric.ball (0 : E 2) 1)) =
+      (volume.restrict (Ioo (0 : ℝ) 2)).prod (volume.restrict (Metric.ball (0 : E 2) 1)) := by
+    rw [cylinder, Measure.volume_eq_prod, Measure.prod_restrict]
+  have hI : ∫ t in Ioo (0 : ℝ) 2, t * t = 8 / 3 := by
+    rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (by norm_num)]
+    simp only [← sq, integral_pow]
+    norm_num
+  have hF := integral_prod_mul (μ := volume.restrict (Ioo (0 : ℝ) 2))
+    (ν := volume.restrict (Metric.ball (0 : E 2) 1)) (fun t : ℝ => t * t) (fun _ : E 2 => (1 : ℝ))
+  simp only [mul_one] at hF
+  simp only [cost, integral_zero, zero_mul, zero_add]
+  rw [hprod, hF, hI, setIntegral_const, volume_real_ball, smul_eq_mul, mul_one]
+
+/-- The step `0 → 1/4` at `t = 1/2` has total variation `1/4` on `[0, 1]`. -/
+private theorem eVariationOn_step :
+    eVariationOn (fun t : ℝ => if t ≤ 1 / 2 then (0 : ℝ) else 1 / 4) (Icc 0 1) =
+      ENNReal.ofReal (1 / 4) := by
+  have hmono : MonotoneOn (fun t : ℝ => if t ≤ 1 / 2 then (0 : ℝ) else 1 / 4) (Icc 0 1) := by
+    intro s _ t _ hst
+    by_cases hs : s ≤ 1 / 2
+    · by_cases ht : t ≤ 1 / 2
+      · norm_num [hs, ht]
+      · norm_num [hs, ht]
+    · have ht : ¬ t ≤ 1 / 2 := fun ht => hs (hst.trans ht)
+      norm_num [hs, ht]
+  have h := hmono.eVariationOn_eq (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1)
+    (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
+  rw [inter_self] at h
+  rw [h]
+  norm_num
+
+/-- The control raising both `η` and `v` from `0` to `1/4` at `t = 1/2`. -/
+noncomputable def twoStepControl (t : ℝ) : Fin 3 → ℝ :=
+  ![0, if t ≤ 1 / 2 then 0 else 1 / 4, if t ≤ 1 / 2 then 0 else 1 / 4]
+
+/-- Each component of `twoStepControl` has total variation `1/4`, so it is admissible for
+`M = 1/4` although the variations sum to `1/2`. -/
+theorem twoStepControl_mem_admissibleControls :
+    twoStepControl ∈ admissibleControls 1 ub₁ (1 / 4) := by
+  refine ⟨fun t _ => fun i => ?_, fun i => ?_⟩
+  · fin_cases i
+    · norm_num [twoStepControl, ub₁]
+    · simp only [twoStepControl, ub₁]
+      split_ifs <;> norm_num
+    · simp only [twoStepControl, ub₁]
+      split_ifs <;> norm_num
+  · fin_cases i
+    · rw [eVariationOn.constant_on]
+      · exact zero_le
+      · rintro _ ⟨_, _, rfl⟩ _ ⟨_, _, rfl⟩
+        rfl
+    · simp only [twoStepControl, Fin.reduceFinMk, Fin.isValue, Matrix.cons_val_one,
+        Matrix.cons_val_zero]
+      exact eVariationOn_step.le
+    · simp only [twoStepControl, Fin.reduceFinMk, Matrix.cons_val_two, Matrix.tail_cons,
+        Matrix.head_cons]
+      exact eVariationOn_step.le
+
+/-- The infectivity step `α = 0` on `[0, 1/2]`, `α = 1/2` after, in the box on `[0, 1]`. -/
+noncomputable def alphaStep (t : ℝ) : Fin 3 → ℝ := ![if t ≤ 1 / 2 then 0 else 1 / 2, 0, 0]
+
+/-- `alphaStep` stays in the box but its `α` component varies by `1/2 > 1/4`. -/
+theorem alphaStep_not_mem_admissibleControls :
+    alphaStep ∉ admissibleControls 1 ub₁ (1 / 4) := fun h => by
+  have h1 := eVariationOn.edist_le (fun t => alphaStep t 0) (s := Icc 0 1)
+    (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1) (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
+  have h2 := h1.trans (h.2 0)
+  simp only [alphaStep, Matrix.cons_val_zero] at h2
+  norm_num [edist_dist, Real.dist_eq] at h2
+
+/-- The removal step `η = 0` on `[0, 1/2]`, `η = 1/4` after, in the box on `[0, 1]`. -/
+noncomputable def etaStep (t : ℝ) : Fin 3 → ℝ := ![0, if t ≤ 1 / 2 then 0 else 1 / 4, 0]
+
+/-- `etaStep` stays in the box but its `η` component varies by `1/4 > 1/8`. -/
+theorem etaStep_not_mem_admissibleControls :
+    etaStep ∉ admissibleControls 1 ub₁ (1 / 8) := fun h => by
+  have h1 := eVariationOn.edist_le (fun t => etaStep t 1) (s := Icc 0 1)
+    (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1) (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
+  have h2 := h1.trans (h.2 1)
+  simp only [etaStep, Matrix.cons_val_one, Matrix.cons_val_zero] at h2
+  norm_num [edist_dist, Real.dist_eq] at h2
+
+/-- A control leaving the box only at `t = 0` is not admissible. -/
+theorem leaveAtZero_not_mem_admissibleControls :
+    (fun t : ℝ => if t = 0 then (![2, 0, 0] : Fin 3 → ℝ) else 0) ∉ admissibleControls 1 ub₁ 5 :=
+  fun h => by
+    have := (h.1 0 ⟨le_rfl, zero_le_one⟩ 0).2
+    norm_num [ub₁] at this
+
+/-- A control leaving the box only at `t = T = 1` is not admissible. -/
+theorem leaveAtOne_not_mem_admissibleControls :
+    (fun t : ℝ => if t = 1 then (![2, 0, 0] : Fin 3 → ℝ) else 0) ∉ admissibleControls 1 ub₁ 5 :=
+  fun h => by
+    have := (h.1 1 ⟨zero_le_one, le_rfl⟩ 0).2
+    norm_num [ub₁] at this
+
+/-- A vaccination value `1/4` only at `t = 0` counts in the variation on `[0, 1]`. -/
+theorem jumpAtZero_not_mem_admissibleControls :
+    (fun t : ℝ => (![0, 0, if t = 0 then 1 / 4 else 0] : Fin 3 → ℝ)) ∉
+      admissibleControls 1 ub₁ (1 / 8) := fun h => by
+  have h1 := eVariationOn.edist_le (fun t : ℝ => (![0, 0, if t = 0 then 1 / 4 else 0] :
+      Fin 3 → ℝ) 2) (s := Icc 0 1)
+    (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1) (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
+  have h2 := h1.trans (h.2 2)
+  simp only [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h2
+  norm_num [edist_dist, Real.dist_eq] at h2
+
+/-- A vaccination value `1/4` only at `t = T = 1` counts in the variation on `[0, 1]`. -/
+theorem jumpAtOne_not_mem_admissibleControls :
+    (fun t : ℝ => (![0, 0, if t = 1 then 1 / 4 else 0] : Fin 3 → ℝ)) ∉
+      admissibleControls 1 ub₁ (1 / 8) := fun h => by
+  have h1 := eVariationOn.edist_le (fun t : ℝ => (![0, 0, if t = 1 then 1 / 4 else 0] :
+      Fin 3 → ℝ) 2) (s := Icc 0 1)
+    (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1) (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1)
+  have h2 := h1.trans (h.2 2)
+  simp only [Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h2
+  norm_num [edist_dist, Real.dist_eq] at h2
+
+/-- The direction field equal to `1` at time `0` and to `0` at every other time. -/
+noncomputable def junkDq (_ : Fin 2) (τ : ℝ) (_ : E 2) : ℝ := if τ = 0 then 1 else 0
+
+/-- The adjoint profile `q(t) = 5 t - 13` of `isAdjointSolution_affine`, with a direction field
+that differs from `0` only at time `0`: the weak form reads `Dq` only at times in `(t, T)`. -/
+theorem isAdjointSolution_affine_junk (P : Params) (σsq : E 2 → (Fin 3 → ℝ) → Fin 2 → ℝ)
+    (U : ℝ → Fin 3 → ℝ) :
+    IsAdjointSolution P σsq (Metric.ball 0 1) 2 U (fun _ => 3) (fun _ _ => 5)
+      (fun t _ => -13 + 5 * t) junkDq 0 := by
+  obtain ⟨hK, hC, hq, -, hD2, hae, hweak⟩ := isAdjointSolution_affine P σsq U
+  have hQm : MeasurableSet (cylinder 2 (Metric.ball (0 : E 2) 1)) :=
+    measurableSet_Ioo.prod measurableSet_ball
+  refine ⟨hK, hC, hq, fun j => ?_, hD2, ?_, fun ψ hψ t ht => ?_⟩
+  · refine MemLp.zero.ae_eq (ae_restrict_of_forall_mem hQm fun z hz => ?_)
+    change (0 : ℝ) = junkDq j z.1 z.2
+    simp [junkDq, hz.1.1.ne']
+  · filter_upwards [hae, ae_restrict_mem measurableSet_Ioo] with t ht htI j
+    have e : junkDq j t = 0 := funext fun _ => by simp [junkDq, htI.1.ne']
+    rw [e]
+    exact ht j
+  · rw [hweak ψ hψ t ht]
+    congr 1
+    refine setIntegral_congr_fun measurableSet_Ioo fun τ hτ => ?_
+    have hτ0 : τ ≠ 0 := (lt_of_le_of_lt ht.1 hτ.1).ne'
+    simp [junkDq, hτ0]
 
 end DomainsTest.Biology.Epidemiology.StochasticSIRFokkerPlanckControl

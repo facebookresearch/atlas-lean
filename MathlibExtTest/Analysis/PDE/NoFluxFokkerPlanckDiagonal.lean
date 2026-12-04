@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import Mathlib.MeasureTheory.Integral.Prod
 public import MathlibExt.Analysis.PDE.NoFluxFokkerPlanckDiagonal
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-! Tests for weak solutions of no-flux Fokker–Planck problems with diagonal diffusion, on the
@@ -42,6 +43,10 @@ unit disc `B = B(0, 1)` of `ℝ²`.
 * The constant `1` with initial density `0` is not a weak solution for any coefficients
   (`not_isDiagonalNoFluxWeakSolution_one`), by conservation of mass
   (`integral_eq_integral_initial`).
+* With the constant coefficients `a = (2, 0)` and no drift, the profile `1 + t h` is not a weak
+  solution on `[0, 1]`: for a test function `ψ` equal to `x₁` near the support of `w`, its weak
+  form at `t = 1` and `t = 1/2` forces `∫_B h ψ = 0`, while `∫_B h ψ = ∫_B w > 0`
+  (`not_isDiagonalNoFluxWeakSolution_diffusive`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -548,5 +553,141 @@ theorem isDiagonalNoFluxWeakSolution_transport :
     rw [show (fun x => (1 + t * hW x) * ψ x) = fun x => ψ x + t * (hW x * ψ x) from
       funext fun x => by ring, integral_add hψi (hhψi.const_mul t), integral_const_mul]
     ring
+
+/-! ### A time-dependent profile with diffusion that is not a weak solution -/
+
+private theorem isTestFunctionOn_partialDeriv {Ω : Set (E 2)} {ψ : E 2 → ℝ}
+    (hψ : IsTestFunctionOn Ω ψ) (j : Fin 2) : IsTestFunctionOn Ω (partialDeriv j ψ) :=
+  ⟨(hψ.1.fderiv_right (m := ∞) le_rfl).clm_apply contDiff_const,
+    hψ.2.1.fderiv_apply (𝕜 := ℝ) _,
+    (tsupport_fderiv_apply_subset ℝ _).trans hψ.2.2⟩
+
+/-- A test function on the unit disc equal to `x₁` on `B(0, 5/8)`. -/
+private theorem exists_coord_test_ball : ∃ ψ : E 2 → ℝ,
+    IsTestFunctionOn (Metric.ball (0 : E 2) 1) ψ ∧
+      ∀ x ∈ Metric.ball (0 : E 2) (5 / 8), partialDeriv 0 ψ x = 1 := by
+  let φ : ContDiffBump (0 : E 2) := ⟨5 / 8, 3 / 4, by norm_num, by norm_num⟩
+  refine ⟨fun x => x 0 * φ x, ⟨(EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).contDiff.mul
+    φ.contDiff, φ.hasCompactSupport.mul_left, ?_⟩, fun x hx => ?_⟩
+  · refine (tsupport_mul_subset_right).trans ?_
+    rw [φ.tsupport_eq]
+    exact Metric.closedBall_subset_ball (by norm_num)
+  · have hev : (fun y : E 2 => y 0 * φ y) =ᶠ[𝓝 x] fun y => y 0 := by
+      filter_upwards [Metric.isOpen_ball.mem_nhds hx] with y hy
+      rw [φ.one_of_mem_closedBall (Metric.ball_subset_closedBall hy), mul_one]
+    have h : HasFDerivAt (fun y : E 2 => y 0) (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)) x :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 2)).hasFDerivAt
+    simp [partialDeriv, hev.fderiv_eq, h.fderiv]
+
+/-- With the constant coefficients `a = (2, 0)` and no drift, the profile `1 + t h` is not a weak
+solution on `[0, 1]`: for the test function `ψ` equal to `x₁` near the support of `w`, its weak
+form at `t = 1` and `t = 1/2` forces `∫_B h ψ = 0`, while `∫_B h ψ = ∫_B w > 0`. -/
+theorem not_isDiagonalNoFluxWeakSolution_diffusive :
+    ¬ IsDiagonalNoFluxWeakSolution (Metric.ball (0 : E 2) 1) 1 (fun _ _ => ![2, 0])
+      (fun _ _ => 0) (fun _ => 1) (fun t x => 1 + t * hW x) := fun h => by
+  obtain ⟨-, -, -, Df, -, hwd, hweak⟩ := h
+  obtain ⟨ψ, hψ, hψ1⟩ := exists_coord_test_ball
+  have hψu : IsTestFunctionOn univ ψ := ⟨hψ.1, hψ.2.1, subset_univ _⟩
+  have hdψ := isTestFunctionOn_partialDeriv hψ 0
+  have hddψ := isTestFunctionOn_partialDeriv hdψ 0
+  have hψi : Integrable ψ (volume.restrict (Metric.ball (0 : E 2) 1)) :=
+    (hψ.1.continuous.integrable_of_hasCompactSupport hψ.2.1).integrableOn
+  have hhψi : Integrable (fun x => hW x * ψ x) (volume.restrict (Metric.ball (0 : E 2) 1)) :=
+    ((contDiff_hW.continuous.mul hψ.1.continuous).integrable_of_hasCompactSupport
+      hψ.2.1.mul_left).integrableOn
+  have hddi : Integrable (partialDeriv 0 (partialDeriv 0 ψ))
+      (volume.restrict (Metric.ball (0 : E 2) 1)) :=
+    (hddψ.1.continuous.integrable_of_hasCompactSupport hddψ.2.1).integrableOn
+  have hhddi : Integrable (fun x => hW x * partialDeriv 0 (partialDeriv 0 ψ) x)
+      (volume.restrict (Metric.ball (0 : E 2) 1)) :=
+    ((contDiff_hW.continuous.mul hddψ.1.continuous).integrable_of_hasCompactSupport
+      hddψ.2.1.mul_left).integrableOn
+  have hzero : ∫ x in Metric.ball (0 : E 2) 1, partialDeriv 0 (partialDeriv 0 ψ) x = 0 := by
+    have := setIntegral_mul_partialDeriv (g := fun _ : E 2 => (1 : ℝ)) contDiff_const hdψ 0
+    simpa [partialDeriv_const] using this
+  -- `X = ∫_B h ∂₁²ψ` and `Y = ∫_B h ψ`
+  have hτ : ∀ τ : ℝ, IsWeakDerivOn (Metric.ball (0 : E 2) 1) (Pi.single 0 1)
+      (fun x => 1 + τ * hW x) (Df 0 τ) →
+      (∫ x in Metric.ball (0 : E 2) 1, ∑ j : Fin 2, (((![2, 0] : Fin 2 → ℝ) j * Df j τ x +
+        partialDeriv j (fun _ : E 2 => (![2, 0] : Fin 2 → ℝ) j) x * (1 + τ * hW x)) / 2 -
+          (0 : E 2) j * (1 + τ * hW x)) * partialDeriv j ψ x) =
+        -(τ * ∫ x in Metric.ball (0 : E 2) 1, hW x * partialDeriv 0 (partialDeriv 0 ψ) x) := by
+    intro τ hwτ
+    have hw := hwτ.2.2 (partialDeriv 0 ψ) hdψ
+    have hsum : (∑ i, (Pi.single 0 1 : Fin 2 → ℕ) i) = 1 := by simp
+    rw [mixedDeriv_single, hsum, pow_one, neg_one_mul] at hw
+    have hsplit : ∫ x in Metric.ball (0 : E 2) 1,
+        (1 + τ * hW x) * partialDeriv 0 (partialDeriv 0 ψ) x =
+          (∫ x in Metric.ball (0 : E 2) 1, partialDeriv 0 (partialDeriv 0 ψ) x) +
+            τ * ∫ x in Metric.ball (0 : E 2) 1, hW x * partialDeriv 0 (partialDeriv 0 ψ) x := by
+      rw [show (fun x => (1 + τ * hW x) * partialDeriv 0 (partialDeriv 0 ψ) x) = fun x =>
+          partialDeriv 0 (partialDeriv 0 ψ) x + τ * (hW x * partialDeriv 0 (partialDeriv 0 ψ) x)
+          from funext fun x => by ring, integral_add hddi (hhddi.const_mul τ), integral_const_mul]
+    have hsimp : (∫ x in Metric.ball (0 : E 2) 1, ∑ j : Fin 2, (((![2, 0] : Fin 2 → ℝ) j *
+        Df j τ x + partialDeriv j (fun _ : E 2 => (![2, 0] : Fin 2 → ℝ) j) x *
+          (1 + τ * hW x)) / 2 - (0 : E 2) j * (1 + τ * hW x)) * partialDeriv j ψ x) =
+        ∫ x in Metric.ball (0 : E 2) 1, Df 0 τ x * partialDeriv 0 ψ x := by
+      refine integral_congr_ae (ae_of_all _ fun x => ?_)
+      simp [Fin.sum_univ_two, partialDeriv_const]
+    rw [hsimp]
+    linarith [hw, hsplit, hzero]
+  have hae : ∀ t ∈ Icc (0 : ℝ) 1, ∀ᵐ τ ∂volume, τ ∈ Ioo 0 t →
+      (∫ x in Metric.ball (0 : E 2) 1, ∑ j : Fin 2, (((![2, 0] : Fin 2 → ℝ) j * Df j τ x +
+        partialDeriv j (fun _ : E 2 => (![2, 0] : Fin 2 → ℝ) j) x * (1 + τ * hW x)) / 2 -
+          (0 : E 2) j * (1 + τ * hW x)) * partialDeriv j ψ x) =
+        -(τ * ∫ x in Metric.ball (0 : E 2) 1, hW x * partialDeriv 0 (partialDeriv 0 ψ) x) := by
+    intro t ht
+    filter_upwards [(ae_restrict_iff' measurableSet_Ioo).1 hwd] with τ hτ' hτt
+    exact hτ τ (hτ' ⟨hτt.1, lt_of_lt_of_le hτt.2 ht.2⟩ 0)
+  have hkey : ∀ t ∈ Icc (0 : ℝ) 1, t * ∫ x in Metric.ball (0 : E 2) 1, hW x * ψ x =
+      t ^ 2 / 2 * ∫ x in Metric.ball (0 : E 2) 1, hW x * partialDeriv 0 (partialDeriv 0 ψ) x := by
+    intro t ht
+    have key := hweak ψ hψu t ht
+    rw [setIntegral_congr_ae measurableSet_Ioo (hae t ht)] at key
+    have hint : ∫ τ in Ioo (0 : ℝ) t,
+        -(τ * ∫ x in Metric.ball (0 : E 2) 1, hW x * partialDeriv 0 (partialDeriv 0 ψ) x) =
+          -(t ^ 2 / 2 *
+            ∫ x in Metric.ball (0 : E 2) 1, hW x * partialDeriv 0 (partialDeriv 0 ψ) x) := by
+      rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le ht.1,
+        intervalIntegral.integral_neg, intervalIntegral.integral_mul_const, integral_id]
+      ring
+    rw [hint] at key
+    have hL : ∫ x in Metric.ball (0 : E 2) 1, (1 + t * hW x) * ψ x =
+        (∫ x in Metric.ball (0 : E 2) 1, ψ x) + t * ∫ x in Metric.ball (0 : E 2) 1, hW x * ψ x := by
+      rw [show (fun x => (1 + t * hW x) * ψ x) = fun x => ψ x + t * (hW x * ψ x) from
+        funext fun x => by ring, integral_add hψi (hhψi.const_mul t), integral_const_mul]
+    simp only [one_mul] at key
+    linarith [key, hL]
+  have h1 := hkey 1 ⟨zero_le_one, le_rfl⟩
+  have h2 := hkey (1 / 2) ⟨by norm_num, by norm_num⟩
+  have hY0 : ∫ x in Metric.ball (0 : E 2) 1, hW x * ψ x = 0 := by nlinarith [h1, h2]
+  -- `∫_B h ψ = ∫_B w`
+  have hwz : ∀ x, x ∉ Metric.ball (0 : E 2) (5 / 8) → wW x = 0 := fun x hx => by
+    have : x ∉ Function.support bumpB := by
+      rw [bumpB.support_eq]
+      exact fun h' => hx (Metric.ball_subset_ball (by norm_num [bumpB]) h')
+    simp [wW, Function.notMem_support.mp this]
+  have hY : ∫ x in Metric.ball (0 : E 2) 1, hW x * ψ x =
+      ∫ x in Metric.ball (0 : E 2) 1, wW x := by
+    have hibp := setIntegral_mul_partialDeriv (hψ.1.of_le (by simp)) wW_test 0
+    have e1 : ∫ x in Metric.ball (0 : E 2) 1, hW x * ψ x =
+        -∫ x in Metric.ball (0 : E 2) 1, ψ x * partialDeriv 0 wW x := by
+      rw [← integral_neg]
+      exact integral_congr_ae (ae_of_all _ fun x => by simp only [hW]; ring)
+    rw [e1, hibp, neg_neg]
+    exact integral_congr_ae (ae_of_all _ fun x => by
+      by_cases hx : x ∈ Metric.ball (0 : E 2) (5 / 8)
+      · simp [hψ1 x hx]
+      · simp [hwz x hx])
+  have hpos : 0 < ∫ x in Metric.ball (0 : E 2) 1, wW x := by
+    obtain ⟨hC, -⟩ := Classical.choose_spec exists_bound_partialDeriv_bumpB
+    have hc : 0 < cW := by
+      rw [cW]
+      positivity
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => hwz x fun h' =>
+      hx (Metric.ball_subset_ball (by norm_num) h'))]
+    simp only [wW, integral_const_mul]
+    exact mul_pos hc bumpB.integral_pos
+  linarith [hY0, hY, hpos]
 
 end MathlibExtTest.Analysis.PDE.NoFluxFokkerPlanckDiagonal

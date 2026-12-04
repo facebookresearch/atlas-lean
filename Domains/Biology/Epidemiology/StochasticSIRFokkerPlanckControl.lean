@@ -18,7 +18,8 @@ Parkinson and Roy control the SIR model with birth rate `b`, death rate `δ`, in
 and recovery rate `γ` through three time-dependent controls `u = (α, η, v)`: a reduction `α` of
 infectivity, an extra removal rate `η` of infecteds and a vaccination rate `v` of susceptibles.
 With Itô noise of intensities `σ_S`, `σ_I` depending on `(S, I)` and the controls, the density
-`f(x, t)` of `X = (S, I)` on a bounded domain `Ω ⊆ ℝ²` solves the Fokker–Planck equation
+`f(x, t)` of `X = (S, I)` on a bounded domain `Ω ⊆ ℝ²` that is positively invariant for the
+noisy system solves the Fokker–Planck equation
 `∂ₜf + ∇ · (F(x, u) f) = ½ ∑ⱼ ∂ⱼ²(σⱼ²(x, u) f)` with zero-flux boundary condition, and the
 controls are chosen to minimize `J(f, u) = ∫₀ᵀ ℓ(u) + ∫_Ω K f(T) + ∫₀ᵀ ∫_Ω G f`. This module
 defines the model, the admissible controls, the states, the cost, the adjoint states and the
