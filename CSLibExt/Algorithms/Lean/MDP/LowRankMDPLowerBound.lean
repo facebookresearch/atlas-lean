@@ -18,8 +18,8 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 Proposition 5 of Agarwal, Kakade, Krishnamurthy and Sun: for every algorithm that collects `n`
 episodes, with `2 n ≤ M`, some low-rank MDP of dimension `2` and horizon `2`, with `M` states at its
 first stage, makes the policy that the algorithm outputs at least `1/8`-suboptimal with probability
-at least `1/8`. So without finite classes that contain the embeddings (`IsRealizable`), the number
-of episodes that an algorithm needs grows with the number of states.
+at least `1/8`. So without finite classes that contain the embeddings (`IsLowRankRealizable`), the
+number of episodes that an algorithm needs grows with the number of states.
 
 The processes of the construction have finitely many states. A two-stage episodic process is given
 by the probability mass functions `P₀` of the state `x₁` of stage `1`, reached from the starting

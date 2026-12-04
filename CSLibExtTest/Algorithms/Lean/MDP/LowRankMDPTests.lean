@@ -374,13 +374,13 @@ example : ¬ IsUniformlyAccurateModel K₀ false false (fun _ => φ₀)
 
 -- The classes `{φ₀}` and `{μ₀}` realize the process with `T₀` at both stages, which is so a
 -- low-rank MDP of dimension `2`; without a second embedding, the empty class does not.
-theorem realizable₀ : IsRealizable K₀ {φ₀} {μ₀} :=
+theorem realizable₀ : IsLowRankRealizable K₀ {φ₀} {μ₀} :=
   ⟨fun _ xa => inferInstanceAs (IsProbabilityMeasure (T₀ xa)), finite_singleton _,
     finite_singleton _, fun _ => ⟨φ₀, rfl, μ₀, rfl, isLowRankDecomposition₀⟩⟩
 
 example : IsLowRankMDP K₀ 2 := realizable₀.isLowRankMDP
 
-example : ¬ IsRealizable K₀ {φ₀} (∅ : Set (Fin 2 → SignedMeasure Bool)) := fun h => by
+example : ¬ IsLowRankRealizable K₀ {φ₀} (∅ : Set (Fin 2 → SignedMeasure Bool)) := fun h => by
   obtain ⟨_, _, μ, hμ, _⟩ := h.2.2.2 0
   exact hμ
 
