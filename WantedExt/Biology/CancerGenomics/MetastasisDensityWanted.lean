@@ -42,11 +42,12 @@ open Domains.Biology.CancerGenomics.MetastasisDensity
 `G(x, θ) = (a x log (θ / x), c x - d θ x ^ (2 / 3))` with `a > 0`, `0 < d < c`, on
 `Ω = (1, b)²`, `b = (c / d) ^ (3 / 2)`, with outward normal `ν` on `Γ = ∂Ω`, arc length `dσ`, and
 forward flow `Φ_τ(σ)`. Assume the hypotheses (9): `β` bounded, measurable and nonnegative, `N`
-Lipschitz and nonnegative on `Γ` with `∫_Γ N dσ = 1` and support compact in `Γ \ {(b, b)}`
-(`Data`). Consider `∂_t ρ + div (G ρ) = 0` in `Ω`, `-G · ν ρ(t, σ) = N(σ) ∫_Ω β ρ(t) + f(t, σ)`
-on `Γ`, `ρ(0) = ρ⁰`, with weak solutions in `C([0, ∞); L¹(Ω))` (`IsWeakSolution`), and the
-operator `A V = -div (G V)` with domain `{V ∈ W^div(Ω) | -G · ν γ(V) = N ∫_Ω β V}`
-(`IsGeneratorPair`) and its adjoint `A*` (`IsAdjointPair`).
+measurable, Lipschitz and nonnegative on `Γ` with `∫_Γ N dσ = 1` and support compact in
+`Γ \ {(b, b)}` (`Data`). Consider `∂_t ρ + div (G ρ) = 0` in `Ω`,
+`-G · ν ρ(t, σ) = N(σ) ∫_Ω β ρ(t) + f(t, σ)` on `Γ`, `ρ(0) = ρ⁰`, with weak solutions in
+`C([0, ∞); L¹(Ω))` (`IsWeakSolution`), and the operator `A V = -div (G V)` with domain
+`{V ∈ W^div(Ω) | -G · ν γ(V) = N ∫_Ω β V}` (`IsGeneratorPair`) and its adjoint `A*`
+(`IsAdjointPair`).
 
 1. **Well-posedness.** For `ρ⁰ ∈ L¹(Ω)` and `f ∈ L¹((0, ∞) × Γ)` there is exactly one weak
    solution. There is a strongly continuous semigroup `e^{tA}` on `L¹(Ω)` with generator `A`

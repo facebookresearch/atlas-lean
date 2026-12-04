@@ -14,8 +14,8 @@ public import Domains.Biology.CancerGenomics.HahnfeldtAngiogenesis
 # Tests for the Hahnfeldt field on the angiogenic square
 
 A concrete instance `a = 1`, `c = 4`, `d = 1` (side `b = (4 / 1) ^ (3 / 2) = 8`) exercises the side
-of the square, the stationary corner, the inflow on each side, the divergence, the corner
-linearization and the flow.
+of the square, the stationary corner, the inflow on each side, the divergence, the Jacobian, the
+corner linearization and the flow.
 -/
 
 open Real Set
@@ -162,6 +162,33 @@ example : ¬ ∃ v : ℝ × ℝ, v ≠ 0 ∧ p₀.cornerLinearization v = (0 : �
   rw [p₀.cornerLinearization_eigenvalue_iff]
   have h := p₀.cornerEigenvalue_neg
   rintro (h0 | h0) <;> linarith [h.1, h.2]
+
+/-! ### The Jacobian -/
+
+theorem eight_rpow_neg_one_third : (8 : ℝ) ^ (-(1 : ℝ) / 3) = 1 / 2 := by
+  rw [show (8 : ℝ) = 2 ^ (3 : ℝ) by norm_num, ← Real.rpow_mul (by norm_num),
+    show (3 : ℝ) * (-(1 : ℝ) / 3) = -1 by norm_num, Real.rpow_neg_one]
+  norm_num
+
+/-- At the corner `(8, 8)` the Jacobian matrix is `[[-1, 1], [4 / 3, -4]]`. -/
+example : p₀.jacobian (8, 8) (1, 0) = (-1, 4 / 3) ∧ p₀.jacobian (8, 8) (0, 1) = (1, -4) := by
+  simp only [Params.jacobian_apply, eight_rpow_neg_one_third, eight_rpow_two_thirds]
+  norm_num [p₀]
+
+/-- At the stationary corner the Jacobian is the corner linearization. -/
+example : p₀.jacobian (8, 8) = p₀.cornerLinearization := by
+  refine ContinuousLinearMap.ext fun v => ?_
+  simp only [Params.jacobian_apply, Params.cornerLinearization_apply, eight_rpow_neg_one_third,
+    eight_rpow_two_thirds, Prod.mk.injEq]
+  norm_num [p₀]
+
+/-- Away from the corner the Jacobian differs: at `(1, 1)` it is `[[-1, 1], [10 / 3, -1]]`. -/
+example : p₀.jacobian (1, 1) (1, 0) = (-1, 10 / 3) ∧ p₀.jacobian (1, 1) (0, 1) = (1, -1) := by
+  simp only [Params.jacobian_apply]
+  norm_num [p₀]
+
+/-- `G` has derivative `p₀.jacobian (1, 1)` at `(1, 1)`. -/
+example : HasFDerivAt p₀.G (p₀.jacobian (1, 1)) (1, 1) := p₀.hasFDerivAt_G one_pos one_pos
 
 /-! ### The flow -/
 

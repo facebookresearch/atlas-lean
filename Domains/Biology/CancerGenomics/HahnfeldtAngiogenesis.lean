@@ -267,7 +267,8 @@ theorem isCompact_boundary : IsCompact p.boundary :=
 theorem closedSquare_subset_pos {z : ℝ × ℝ} (hz : z ∈ p.closedSquare) : 0 < z.1 ∧ 0 < z.2 :=
   ⟨one_pos.trans_le hz.1.1, one_pos.trans_le hz.2.1⟩
 
-/-- **The boundary of the square is its four open sides and four corners.** -/
+/-- **Boundary points off the corners lie on the open sides.** Every point of `Γ` other than its
+four corners lies on one of the four open sides `Γ₁`, …, `Γ₄`. -/
 theorem mem_edges_of_mem_boundary {σ : ℝ × ℝ} (hσ : σ ∈ p.boundary)
     (hc : σ ∉ ({(1, 1), (1, p.b), (p.b, 1), (p.b, p.b)} : Set (ℝ × ℝ))) :
     σ ∈ p.edge₁ ∪ p.edge₂ ∪ p.edge₃ ∪ p.edge₄ := by
@@ -301,8 +302,8 @@ theorem mem_edges_of_mem_boundary {σ : ℝ × ℝ} (hσ : σ ∈ p.boundary)
 
 /-! ### Inward pointing of the field on the boundary -/
 
-/-- **Inflow through the left side.** On `Γ₁ = {1} × (1, b)`, `ν = (-1, 0)` and
-`-G · ν = a log θ`. -/
+/-- **Inflow through the left side.** On `Γ₁ = {1} × (1, b)`, where `ν = (-1, 0)` by the
+definition of `Params.outwardNormal`, `-G · ν = a log θ`. -/
 theorem inflowSpeed_of_mem_edge₁ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₁) :
     p.inflowSpeed σ = p.a * Real.log σ.2 := by
   obtain ⟨x, θ⟩ := σ
@@ -311,8 +312,8 @@ theorem inflowSpeed_of_mem_edge₁ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₁) :
   subst hx
   simp [inflowSpeed, outwardNormal, G]
 
-/-- **Inflow through the top side.** On `Γ₂ = (1, b) × {b}`, `ν = (0, 1)` and
-`-G · ν = d b x ^ (2 / 3) - c x`. -/
+/-- **Inflow through the top side.** On `Γ₂ = (1, b) × {b}`, where `ν = (0, 1)` by the
+definition of `Params.outwardNormal`, `-G · ν = d b x ^ (2 / 3) - c x`. -/
 theorem inflowSpeed_of_mem_edge₂ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₂) :
     p.inflowSpeed σ = p.d * p.b * σ.1 ^ ((2 : ℝ) / 3) - p.c * σ.1 := by
   obtain ⟨x, θ⟩ := σ
@@ -325,8 +326,8 @@ theorem inflowSpeed_of_mem_edge₂ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₂) :
   simp only [inflowSpeed, outwardNormal, G, h1, h2, h3, ite_false]
   ring
 
-/-- **Inflow through the right side.** On `Γ₃ = {b} × (1, b)`, `ν = (1, 0)` and
-`-G · ν = -a b log (θ / b)`. -/
+/-- **Inflow through the right side.** On `Γ₃ = {b} × (1, b)`, where `ν = (1, 0)` by the
+definition of `Params.outwardNormal`, `-G · ν = -a b log (θ / b)`. -/
 theorem inflowSpeed_of_mem_edge₃ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₃) :
     p.inflowSpeed σ = -(p.a * p.b * Real.log (σ.2 / p.b)) := by
   obtain ⟨x, θ⟩ := σ
@@ -337,8 +338,8 @@ theorem inflowSpeed_of_mem_edge₃ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₃) :
   simp only [inflowSpeed, outwardNormal, G, h3, ite_false, ite_true]
   ring
 
-/-- **Inflow through the bottom side.** On `Γ₄ = (1, b) × {1}`, `ν = (0, -1)` and
-`-G · ν = c x - d x ^ (2 / 3)`. -/
+/-- **Inflow through the bottom side.** On `Γ₄ = (1, b) × {1}`, where `ν = (0, -1)` by the
+definition of `Params.outwardNormal`, `-G · ν = c x - d x ^ (2 / 3)`. -/
 theorem inflowSpeed_of_mem_edge₄ {σ : ℝ × ℝ} (hσ : σ ∈ p.edge₄) :
     p.inflowSpeed σ = p.c * σ.1 - p.d * σ.1 ^ ((2 : ℝ) / 3) := by
   obtain ⟨x, θ⟩ := σ
@@ -358,7 +359,7 @@ private theorem mul_rpow_split {x : ℝ} (hx : 0 < x) :
   rw [← Real.rpow_add hx]; norm_num
 
 /-- **The Hahnfeldt field points strictly inward on the sides of the square.** At every point
-`σ` of `Γ` other than the four corners, `-G(σ) · ν(σ) > 0`: the whole boundary is an inflow
+`σ` of `Γ` other than the four corners, `-G(σ) · ν(σ) > 0`: every open side of `Γ` is an inflow
 boundary. (At the corner `(b, b)` the field vanishes, `Params.G_corner`.)
 
 Source: S. Benzekry, arXiv:1009.2863 (2010), Section 2.1 (the field points inward along `Γ*`) and
@@ -500,9 +501,9 @@ noncomputable def cornerEigenvalueFast : ℝ := (-(p.a + p.c) - √p.cornerDiscr
 noncomputable def cornerEigenvalueSlow : ℝ := (-(p.a + p.c) + √p.cornerDiscriminant) / 2
 
 /-- **Spectrum of the linearization at `(b, b)`.** A real `μ` is an eigenvalue of the
-linearization `[[-a, a], [c / 3, -c]]` of `G` at the stationary corner exactly when it is a root
-of `μ² + (a + c) μ + (2 / 3) a c`, i.e. one of
-`μ± = (-(a + c) ± √(a² + c² - (2 / 3) a c)) / 2`. -/
+linearization `[[-a, a], [c / 3, -c]]` of `G` at the stationary corner exactly when `μ = μ₊` or
+`μ = μ₋`, i.e. one of the roots `μ± = (-(a + c) ± √(a² + c² - (2 / 3) a c)) / 2` of
+`μ² + (a + c) μ + (2 / 3) a c`. -/
 theorem cornerLinearization_eigenvalue_iff (μ : ℝ) :
     (∃ v : ℝ × ℝ, v ≠ 0 ∧ p.cornerLinearization v = μ • v) ↔
       μ = p.cornerEigenvalueSlow ∨ μ = p.cornerEigenvalueFast := by
