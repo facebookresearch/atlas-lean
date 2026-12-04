@@ -23,14 +23,15 @@ surplus `v(N) − v({0}) − v({1})` (`shapleyFormula_fin_two`). So the Shapley 
 rational exactly when that surplus is nonnegative
 (`shapleyFormula_individuallyRational_fin_two_iff`).
 
-The game `subadditivePair` has standalone worths `1` and `1` and grand worth `0`. Its Shapley
+The game `subadditivePair`, a small example constructed here, has standalone worths `1` and `1`
+and grand worth `0`. Its Shapley
 value is `(0, 0)`, below each standalone worth, and its core is empty: the singleton weights are
 balanced and give the positive gap `1 + 1 > 0`. Efficiency makes the value feasible, not stable.
 
 ## References
 
 * Martin J. Osborne and Ariel Rubinstein, *A Course in Game Theory*, MIT Press (1994),
-  Definition 291.2 and p. 290 (a value need not be an imputation).
+  Definition 291.2.
 * L. S. Shapley, "A Value for n-Person Games", *Contributions to the Theory of Games II*,
   Annals of Mathematics Studies 28, Princeton University Press (1953), 307–317.
 -/
@@ -163,8 +164,8 @@ theorem not_exists_isCoreAllocation_subadditivePair :
   absurd ((isBalanced_iff_forall_isBalancedWeights _).1 ((bondareva_shapley _).1 h) _
     isBalancedWeights_singletons) (not_le.mpr subadditivePair_balancedGap)
 
-/-- **Some game has a Shapley value that is not individually rational** (the first half of
-Proposition 6.5 of the course). -/
+/-- **Some game has a Shapley value that is not individually rational**: in `subadditivePair`,
+player `0` receives less than its standalone worth. -/
 theorem exists_shapleyFormula_lt_charFun_singleton :
     ∃ (v : CoopGame (Fin 2)) (i : Fin 2), shapleyFormula v i < v.charFun {i} :=
   ⟨subadditivePair, 0, shapleyFormula_subadditivePair_lt 0⟩
