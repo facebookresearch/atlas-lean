@@ -85,8 +85,9 @@ theorem product_factor_word (s t : Bool) (n : ℕ)
     product R A B (wordInclusion R A B s 0 x)
       (wordInclusion R A B t n y) =
         prepend R A B s t n (x ⊗ₜ[R] y) := by
-  rw [product_word]
-  exact factorAction_word R A B s t n x y
+  have h := product_word R A B s 0 (show W s 0 from x)
+    (wordInclusion R A B t n y)
+  exact h.trans (factorAction_word R A B s t n x y)
 
 /-- Bilinearity uses the given coefficient scalar action on both literal direct-sum inputs. -/
 theorem product_smul_left (c : R) (x y : D) :
