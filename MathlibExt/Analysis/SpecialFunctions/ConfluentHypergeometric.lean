@@ -28,7 +28,7 @@ coefficients are the generalized hypergeometric coefficients
 `generalizedHypergeometricCoefficient {a} {b} n` of `MathlibExt`, and on real arguments it is
 the complex `generalizedHypergeometricValue {a} {b} z` (`ofReal_confluentHypergeometric`).
 
-For `0 < a` and `0 < c` the series is the Euler integral
+For `0 < a` and `0 < c`, `M(a, a + c, z)` is given by Euler's integral
 
   `∫₀¹ e^{z x} x ^ (a - 1) (1 - x) ^ (c - 1) dx = Γ(a) Γ(c) / Γ(a + c) · M(a, a + c, z)`,
 
