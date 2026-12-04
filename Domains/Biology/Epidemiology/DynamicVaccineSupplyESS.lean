@@ -824,146 +824,52 @@ private theorem contDiffAt_field_zero {y : Fin 3 → ℝ} (hη : y 2 ≠ 0)
   · change ContDiffAt ℝ 1 (fun z : Fin 3 → ℝ => (P.b - P.d) / rate P (z 0) (z 1) - z 2) y
     exact (contDiffAt_const.div hR hϱ).sub (contDiffAt_apply ℝ (fun _ : Fin 3 => ℝ) 2 y)
 
+-- The rates as rates of the premature-vaccine game without excess deaths, with `ν = ν_b`. On the
+-- face `ψ = 0` the field of a response that vanishes there is that game's field of the
+-- non-vaccinating response.
+private def toPrematureParams (P : Params) : PrematureVaccineESS.Params :=
+  ⟨P.lam, P.r, P.b, P.d, 0, P.νb⟩
+
+-- For `λ > 0` and a response `q` with `q(θ, 0) = 0`, the field of `q` agrees on the face `ψ = 0`
+-- with the premature-vaccine game's field of the non-vaccinating response for
+-- `toPrematureParams P`.
+private theorem field_eq_premature_of_psi_eq_zero (hlam : 0 < P.lam) {q : ℝ → ℝ → ℝ}
+    (hq : ∀ θ, q θ 0 = 0) {y : Fin 3 → ℝ} (hy1 : y 1 = 0) :
+    field P q y = PrematureVaccineESS.field (toPrematureParams P) (fun _ _ => 0) y := by
+  have hrate : PrematureVaccineESS.rate ⟨P.lam, P.r, P.b, P.d, 0, P.νb⟩ (y 0) (y 1) =
+      rate P (y 0) (y 1) := by
+    simp only [PrematureVaccineESS.rate, rate, avail, hy1]
+    ring
+  funext i
+  fin_cases i
+  · change field P q y 0 = PrematureVaccineESS.field (toPrematureParams P) (fun _ _ => 0) y 0
+    rw [field_zero hlam]
+    simp only [PrematureVaccineESS.field, Matrix.cons_val_zero, toPrematureParams]
+    rw [hrate]
+    ring
+  · change field P q y 1 = PrematureVaccineESS.field (toPrematureParams P) (fun _ _ => 0) y 1
+    rw [field_one]
+    simp only [PrematureVaccineESS.field, Matrix.cons_val_one, Matrix.cons_val_zero,
+      toPrematureParams, hy1, hq]
+    ring
+  · change field P q y 2 = PrematureVaccineESS.field (toPrematureParams P) (fun _ _ => 0) y 2
+    rw [field_two]
+    simp only [PrematureVaccineESS.field, toPrematureParams]
+    rw [hrate]
+    simp
+
 -- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), when `ρ > 1`, no
--- state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`: forward solutions
--- trapped in the boxes `[θ₁, 1 - 1 / ρ] × {0} × [η₁, η₂]`, which start as close to it as wanted,
--- keep `θ ≥ θ₁` (`exists_forward_solution_in_Icc`).
+-- state `(0, 0, η)` is an attractor of a response that vanishes at `ψ = 0`
+-- (`PrematureVaccineESS.not_isAttractorOf_origin`, through `field_eq_premature_of_psi_eq_zero`).
 private theorem not_isAttractor_origin (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d)
-    (hbd : P.d < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hρ1 : 1 < rho P) {q : ℝ → ℝ → ℝ}
+    (hbd : P.d < P.b) (hνb : 0 < P.νb) (hρ1 : 1 < rho P) {q : ℝ → ℝ → ℝ}
     (hq : ∀ θ, q θ 0 = 0) {x : Fin 3 → ℝ} (hx0 : x 0 = 0) (hx1 : x 1 = 0) :
     ¬ IsAttractorOf (field P q) x := by
-  rintro ⟨hreg, h0, -, δ, hδ, hatt⟩
-  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
-  have hbd' : 0 < P.b - P.d := by linarith
-  have hbdpos : 0 < P.b + P.d := by linarith
-  obtain ⟨-, -, h3⟩ := field_eq_zero_cases hlam hr hd hbd hνb hνe hreg h0
-  rw [hx0, hx1] at h3
-  -- the box
-  set θ₂ := 1 - 1 / rho P with hθ₂
-  have hρinv : 1 / rho P < 1 := by rw [div_lt_one hρ]; exact hρ1
-  have hρinv0 : 0 < 1 / rho P := by positivity
-  have hθ₂pos : 0 < θ₂ := by linarith
-  set θ₁ := min (δ / 2) (θ₂ / 2) with hθ₁
-  have hθ₁pos : 0 < θ₁ := lt_min (by linarith) (by linarith)
-  have hθ₁δ : θ₁ < δ := (min_le_left _ _).trans_lt (by linarith)
-  have hθ₁θ₂ : θ₁ ≤ θ₂ := (min_le_right _ _).trans (by linarith)
-  set R := P.b + P.d + P.lam + P.νb + P.r with hR
-  have hRge : P.b + P.d ≤ R := by linarith
-  have hRpos : 0 < R := by linarith
-  set η₁ := (P.b - P.d) / R with hη₁
-  set η₂ := (P.b - P.d) / (P.b + P.d) with hη₂
-  have hη₁pos : 0 < η₁ := div_pos hbd' hRpos
-  have hη₁₂ : η₁ ≤ η₂ := div_le_div_of_nonneg_left hbd'.le hbdpos hRge
-  have hrate : ∀ θ, 0 ≤ θ → θ ≤ 1 → P.b + P.d ≤ rate P θ 0 ∧ rate P θ 0 ≤ R := by
-    intro θ h0θ h1θ
-    simp only [rate, avail, mul_zero, add_zero, sub_zero, hR]
-    have h4 : 0 ≤ θ * (1 - θ) := mul_nonneg h0θ (by linarith)
-    have h5 : θ * (1 - θ) ≤ 1 := by nlinarith
-    have e1 : P.lam * θ * (1 - θ) ≤ P.lam := by
-      have := mul_le_mul_of_nonneg_left h5 hlam.le
-      nlinarith
-    have e2 : P.νb * (1 - θ) ≤ P.νb := by nlinarith
-    have e3 : P.r * θ ≤ P.r := by nlinarith
-    constructor <;> nlinarith [mul_nonneg hlam.le h4, mul_nonneg hνb.le (sub_nonneg.2 h1θ),
-      mul_nonneg hr h0θ]
-  have hx2 : x 2 = (P.b - P.d) / rate P 0 0 := h3
-  have hr00 := hrate 0 le_rfl zero_le_one
-  have hx2lo : η₁ ≤ x 2 := by
-    rw [hx2]
-    exact div_le_div_of_nonneg_left hbd'.le (by linarith) hr00.2
-  have hx2hi : x 2 ≤ η₂ := by
-    rw [hx2]
-    exact div_le_div_of_nonneg_left hbd'.le hbdpos hr00.1
-  let lo : Fin 3 → ℝ := ![θ₁, 0, η₁]
-  let hi : Fin 3 → ℝ := ![θ₂, 0, η₂]
-  have hlohi : lo ≤ hi := by
-    intro i
-    fin_cases i
-    · exact hθ₁θ₂
-    · exact le_rfl
-    · exact hη₁₂
-  -- on the box `ψ = 0`, `θ ∈ [θ₁, θ₂]` and `η ∈ [η₁, η₂]`
-  have hbox : ∀ y ∈ Icc lo hi, y 1 = 0 ∧ θ₁ ≤ y 0 ∧ y 0 ≤ θ₂ ∧ η₁ ≤ y 2 ∧ y 2 ≤ η₂ := by
-    intro y hy
-    exact ⟨le_antisymm (hy.2 1) (hy.1 1), hy.1 0, hy.2 0, hy.1 2, hy.2 2⟩
-  have hϱbox : ∀ y ∈ Icc lo hi, P.b + P.d ≤ rate P (y 0) (y 1) ∧ rate P (y 0) (y 1) ≤ R := by
-    intro y hy
-    obtain ⟨hy1, hy0, hy0', -, -⟩ := hbox y hy
-    rw [hy1]
-    exact hrate (y 0) (by linarith) (by linarith)
-  -- the field of `q` equals that of the constant response `0` on the box
-  have hEq : EqOn (field P fun _ _ => 0) (field P q) (Icc lo hi) := by
-    intro y hy
-    have hy1 := (hbox y hy).1
-    simp only [field, hy1, hq]
-  have hcd : ContDiffOn ℝ 1 (field P fun _ _ => 0) (Icc lo hi) := by
-    intro y hy
-    obtain ⟨-, -, -, hy2, -⟩ := hbox y hy
-    exact (contDiffAt_field_zero (by linarith) (by linarith [(hϱbox y hy).1])).contDiffWithinAt
-  obtain ⟨K, hK⟩ := hcd.exists_lipschitzOnWith one_ne_zero (convex_Icc lo hi) isCompact_Icc
-  have hKq : LipschitzOnWith K (field P q) (Icc lo hi) := by
-    intro a ha c hc
-    rw [← hEq ha, ← hEq hc]
-    exact hK ha hc
-  -- the field points into the box on its faces
-  have hin : ∀ y ∈ Icc lo hi, ∀ i,
-      (y i = lo i → 0 ≤ field P q y i) ∧ (y i = hi i → field P q y i ≤ 0) := by
-    intro y hy i
-    obtain ⟨hy1, hy0, hy0', hy2, -⟩ := hbox y hy
-    have hϱ := hϱbox y hy
-    have hk : 0 < y 2 * rate P (y 0) (y 1) := mul_pos (by linarith) (by linarith)
-    have hk0 : 0 < y 2 * rate P (y 0) 0 := hy1 ▸ hk
-    fin_cases i
-    · rw [show (⟨0, by norm_num⟩ : Fin 3) = 0 from rfl, field_zero hlam, hy1]
-      refine ⟨fun h => div_nonneg (mul_nonneg (by linarith) ?_) hk0.le, fun h => ?_⟩
-      · have : 1 / rho P ≤ 1 - y 0 := by
-          have : y 0 = θ₁ := h
-          linarith
-        have h' : 1 / rho P * P.lam ≤ (1 - y 0) * P.lam := mul_le_mul_of_nonneg_right this hlam.le
-        linarith
-      · have hy0e : y 0 = θ₂ := h
-        have : (1 - y 0 - 0) * P.lam - P.r - P.b = 0 := by rw [hy0e, hθ₂]; linarith
-        rw [this, mul_zero, zero_div]
-    · rw [show (⟨1, by norm_num⟩ : Fin 3) = 1 from rfl, field_one, hy1, hq]
-      simp
-    · rw [show (⟨2, by norm_num⟩ : Fin 3) = 2 from rfl, field_two]
-      refine ⟨fun h => ?_, fun h => ?_⟩
-      · have hy2e : y 2 = η₁ := h
-        rw [hy2e, sub_nonneg]
-        exact div_le_div_of_nonneg_left hbd'.le (by linarith) hϱ.2
-      · have hy2e : y 2 = η₂ := h
-        rw [hy2e, sub_nonpos]
-        exact div_le_div_of_nonneg_left hbd'.le hbdpos hϱ.1
-  -- the trapped solution from `(θ₁, 0, η)`
-  let x₀ : Fin 3 → ℝ := ![θ₁, 0, x 2]
-  have hx₀ : x₀ ∈ Icc lo hi := by
-    refine ⟨fun i => ?_, fun i => ?_⟩ <;> fin_cases i
-    · exact le_rfl
-    · exact le_rfl
-    · exact hx2lo
-    · exact hθ₁θ₂
-    · exact le_rfl
-    · exact hx2hi
-  obtain ⟨γ, hγ0, hγbox, hγ⟩ :=
-    MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc hlohi hKq hin 0 hx₀
-  have hγsol : ∀ t, 0 ≤ t → HasDerivAt γ (field P q (γ t)) t := fun t ht => hγ t ht
-  have hγreg : γ 0 ∈ region := by
-    rw [hγ0]
-    exact ⟨hθ₁pos.le, le_rfl, by simp only [x₀]; norm_num; linarith, by
-      simp only [x₀]; norm_num; linarith⟩
-  have hγdist : dist (γ 0) x < δ := by
-    rw [hγ0, dist_pi_lt_iff hδ]
-    intro i
-    fin_cases i
-    · simp [x₀, hx0, abs_of_pos hθ₁pos, hθ₁δ]
-    · simp [x₀, hx1, hδ]
-    · simp [x₀, hδ]
-  have hlim := tendsto_pi_nhds.1 (hatt γ hγsol hγreg hγdist) 0
-  rw [hx0] at hlim
-  have hge : θ₁ ≤ 0 :=
-    ge_of_tendsto hlim ((eventually_ge_atTop 0).mono fun t ht => (hbox _ (hγbox t ht)).2.1)
-  linarith
-
+  have hρ : PrematureVaccineESS.rho (toPrematureParams P) = rho P := by
+    simp [PrematureVaccineESS.rho, rho, toPrematureParams]
+  exact PrematureVaccineESS.not_isAttractorOf_origin (P := toPrematureParams P) hlam hr hd hbd hνb
+    rfl (by rw [hρ]; exact hρ1) (fun y hy1 => field_eq_premature_of_psi_eq_zero hlam hq hy1)
+    hx0 hx1
 
 -- The triangle `θ, ψ ≥ 0`, `θ + ψ ≤ 1` of infected and vaccinated fractions.
 def triangle : Set (ℝ × ℝ) := {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ 1}
@@ -1495,55 +1401,6 @@ private theorem mem_box_of_rho_eq_one (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 
   rw [heq]
   exact hγ'B t ht
 
--- A function `u` with `u' = w - u` on `[0, ∞)`, where `w → L`, tends to `L`: from a time `T` on
--- where `|w - L| < ε / 2`, `u - L - ε / 2` and `L - ε / 2 - u` decay like `e^{-(t - T)}`
--- (`le_exp_mul_of_hasDerivWithinAt_Ici`).
-private theorem tendsto_of_hasDerivAt_sub {u w : ℝ → ℝ} {L : ℝ}
-    (hu : ∀ t, 0 ≤ t → HasDerivAt u (w t - u t) t) (hw : Tendsto w atTop (𝓝 L)) :
-    Tendsto u atTop (𝓝 L) := by
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨T₁, hT₁⟩ := Metric.tendsto_atTop.1 hw (ε / 2) (by positivity)
-  set T := max T₁ 0 with hT
-  have hT0 : 0 ≤ T := le_max_right _ _
-  have hwT : ∀ s, 0 ≤ s → |w (T + s) - L| < ε / 2 := fun s hs => by
-    have := hT₁ (T + s) (by linarith [le_max_left T₁ 0])
-    rwa [Real.dist_eq] at this
-  have hderiv : ∀ s, 0 ≤ s → HasDerivAt (fun s => u (T + s)) (w (T + s) - u (T + s)) s :=
-    fun s hs => (hu (T + s) (by linarith)).comp_const_add T s
-  -- the upper and lower estimates
-  have hup : ∀ s, 0 ≤ s →
-      u (T + s) - L - ε / 2 ≤ Real.exp (-1 * s) * (u (T + 0) - L - ε / 2) := fun s hs =>
-    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => u (T + s) - L - ε / 2)
-      (u' := fun s => w (T + s) - u (T + s))
-      (fun s hs => (((hderiv s hs).sub_const L).sub_const (ε / 2)).hasDerivWithinAt)
-      (fun s hs => by have := (abs_lt.1 (hwT s hs)).2; linarith) hs
-  have hlo : ∀ s, 0 ≤ s →
-      L - ε / 2 - u (T + s) ≤ Real.exp (-1 * s) * (L - ε / 2 - u (T + 0)) := fun s hs =>
-    le_exp_mul_of_hasDerivWithinAt_Ici (u := fun s => L - ε / 2 - u (T + s))
-      (u' := fun s => -(w (T + s) - u (T + s)))
-      (fun s hs => ((hderiv s hs).const_sub (L - ε / 2)).hasDerivWithinAt)
-      (fun s hs => by have := (abs_lt.1 (hwT s hs)).1; linarith) hs
-  -- `e^{-s} c → 0`
-  have hexp : ∀ c : ℝ, ∀ᶠ s in atTop, Real.exp (-1 * s) * c < ε / 2 := by
-    intro c
-    have : Tendsto (fun s : ℝ => Real.exp (-1 * s) * c) atTop (𝓝 0) := by
-      have h := (Real.tendsto_exp_neg_atTop_nhds_zero.mul_const c)
-      simp only [zero_mul] at h
-      exact h.congr fun s => by ring_nf
-    exact this.eventually (gt_mem_nhds (by positivity))
-  obtain ⟨S, hS⟩ := (eventually_atTop.1 ((hexp (u (T + 0) - L - ε / 2)).and
-    (hexp (L - ε / 2 - u (T + 0)))))
-  refine ⟨T + max S 0, fun t ht => ?_⟩
-  have hs : 0 ≤ t - T := by linarith [le_max_right S 0]
-  have hsS : S ≤ t - T := by linarith [le_max_left S 0]
-  have h1 := hup (t - T) hs
-  have h2 := hlo (t - T) hs
-  obtain ⟨h3, h4⟩ := hS (t - T) hsS
-  rw [show T + (t - T) = t by ring] at h1 h2
-  rw [Real.dist_eq, abs_lt]
-  constructor <;> linarith
-
 -- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), when `ρ = 1`, a
 -- forward solution of the field of the non-vaccinating response that stays in a box
 -- `[0, a] × [0, a] × [η* - e, η* + e]` with `a ≤ 1/2` and `0 < e < η*` tends to `(0, 0, η*)`:
@@ -1680,9 +1537,9 @@ private theorem tendsto_of_mem_box (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 �
     rw [hval] at h
     exact h
   have hη : Tendsto (fun t => γ t 2) atTop (𝓝 (etaStar P)) :=
-    tendsto_of_hasDerivAt_sub (fun t ht => by
+    tendsto_of_hasDerivAt_mul_sub one_pos (fun t ht => by
       have := hd2 t ht
-      rwa [hFdef, field_two] at this) hg
+      rwa [hFdef, field_two, ← one_mul ((P.b - P.d) / rate P (γ t 0) (γ t 1) - γ t 2)] at this) hg
   rw [tendsto_pi_nhds]
   intro i
   fin_cases i
@@ -2180,7 +2037,7 @@ theorem isESSS_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd :
   · rw [hq0, mul_zero, zero_mul, zero_sub, neg_eq_zero] at h2
     have hx1 : x 1 = 0 := (mul_eq_zero.1 h2).resolve_left hb.ne'
     rcases hA with hx0 | hA
-    · exact absurd hatt (not_isAttractor_origin hlam hr hd hbd hνb hνe hρ1
+    · exact absurd hatt (not_isAttractor_origin hlam hr hd hbd hνb hρ1
         (fun θ => by simp [response]) hx0 hx1)
     · rw [hx1] at hA
       have hx0 := hθnv _ hA
