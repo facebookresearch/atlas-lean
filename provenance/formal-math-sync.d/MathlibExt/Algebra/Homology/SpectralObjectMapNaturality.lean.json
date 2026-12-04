@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/SpectralObjectMapNaturality.lean", "published_sha256": "7ffe0eaedd45cfd47934e9d91d9747819eeda7c0ca19c31de920ece9c802a4d9", "rationale": "ATLAS adds its copyright notice and documents naturality between the actual diagram-induced and spectral-object-induced E maps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "d52941e401dc2bbf8d5f4f5427b23007a0c1ae2ccfd25cc3667855735570841e"}
+  ]
+}

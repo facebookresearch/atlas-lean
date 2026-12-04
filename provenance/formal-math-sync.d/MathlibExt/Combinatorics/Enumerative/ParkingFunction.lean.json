@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ParkingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00bcf77317323ffd69bf3bddade3590c26fc4c6b2fd960e3ac4bfd567976466e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Expose the threshold criterion for a prepended preference using the standard Mathlib cardinality lemma. Also: Expose the upper-tail cardinality characterization of parking functions as a documented lemma. Also: Format the new public docstrings with mathematical titles and notation. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "bdd463ca5bd0144968182142514d0ca0937ec8fe61ae4e7ccc73c048900eb698"}
+  ]
+}
