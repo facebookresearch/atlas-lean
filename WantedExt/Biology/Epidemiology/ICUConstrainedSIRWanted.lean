@@ -35,7 +35,8 @@ values in `[0, uMax]`). For every initial state `(s₀, i₀)` of the triangle
 `i' = (β - u) s i - γ i` has a trajectory on `[0, ∞)` in the Carathéodory sense (`IsSolution`)
 with `s(0) = s₀` and `i(0) = i₀`.
 Source: L. Freddi and D. Goreac, *Infinite horizon optimal control of a SIR epidemic under an
-ICU constraint*, arXiv:2306.10513, Theorem 2.1. -/
+ICU constraint*, Journal of Convex Analysis 31(2) (2024), 525–562; preprint arXiv:2306.10513,
+Theorem 2.1. -/
 theorem_wanted exists_isSolution {β γ uMax : ℝ} {u : ℝ → ℝ} (hγ : 0 < γ) (huβ : uMax < β)
     (hu : IsAdmissible uMax u) {x : ℝ × ℝ} (hx : x ∈ triangle) :
     ∃ s i : ℝ → ℝ, IsSolution β γ u s i ∧ s 0 = x.1 ∧ i 0 = x.2
