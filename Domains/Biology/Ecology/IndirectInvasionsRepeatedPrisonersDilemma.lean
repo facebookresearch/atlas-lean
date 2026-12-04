@@ -69,8 +69,9 @@ infinitely many levels of cooperation (for `(T - R) / (T - P) < δ < 1`).
 * J. García and M. van Veelen, "No Strategy Can Win in the Repeated Prisoner's Dilemma: Linking
   Game Theory and Computer Simulations", Frontiers in Robotics and AI 5 (2018) 102, Section 2.2
   (the equilibrium notions, their results for the repeated prisoner's dilemma, and Figure 1),
-  Section 3.1 (the strategy set and `T > R > P > S`) and Section 5.1 (the sets `SW`, `SE`, `SB`
-  and indirect invasions); <https://doi.org/10.3389/frobt.2018.00102>.
+  Section 3.1 (the strategy set and `T > R > P > S`), Section 3.3 and Figure 3A (tit-for-tat,
+  always-cooperate and always-defect) and Section 5.1 (the sets `SW`, `SE`, `SB` and indirect
+  invasions); <https://doi.org/10.3389/frobt.2018.00102>.
 -/
 
 @[expose] public section
@@ -746,19 +747,13 @@ theorem allD_coop_ne_one (t : ℕ) (h : Fin t → Fin 4) : allD.coop t h ≠ 1 :
   rw [allD, Ne, ofAction_coop_eq_one_iff]
   exact id
 
-/- An outcome read from the co-player's side has the co-player cooperating exactly when the
-outcome has player I cooperating. -/
-private theorem swap_eq_zero_or_two_iff' (o : Fin 4) :
-    (Equiv.swap 1 2 o = 0 ∨ Equiv.swap 1 2 o = 2) ↔ (o = 0 ∨ o = 1) := by
-  fin_cases o <;> decide
-
 /- Against tit-for-tat, tit-for-tat cooperates in round `t + 1` exactly when its co-player
 cooperated in round `t`. -/
 theorem tft_coop_play_succ_eq_one_iff (σ : Strategy) (t : ℕ) :
     tft.coop (t + 1) (Equiv.swap 1 2 ∘ fun i : Fin (t + 1) => play σ tft i) = 1 ↔
       (play σ tft t = 0 ∨ play σ tft t = 1) := by
   rw [tft_coop_succ_eq_one_iff]
-  simp only [Function.comp_apply, Fin.val_last, swap_eq_zero_or_two_iff']
+  simp only [Function.comp_apply, Fin.val_last, swap_eq_zero_or_two_iff]
 
 /- Normalized discounted sum of a stream that is `a` in round `0` and `b` afterwards. -/
 private theorem discounted_first_then {δ a b : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :

@@ -115,7 +115,7 @@ def CanInvade (E : X → X → ℝ) (s t : X) : Prop :=
 /-- **Neutrally stable strategy of a symmetric game.** In the symmetric two-player game in which
 `E a b` is the payoff of the strategy `a` against the strategy `b`, the strategy `s` is neutrally
 stable when every strategy `t` is unable to invade `s` (`UnableToInvade E s t`) or is a neutral
-mutant of `s` (`IsNeutralMutant E s t`). -/
+mutant of `s` (`IsNeutralMutant E s t`) (García and van Veelen 2018, Section 2.2). -/
 def IsNeutrallyStable (E : X → X → ℝ) (s : X) : Prop :=
   ∀ t, UnableToInvade E s t ∨ IsNeutralMutant E s t
 
@@ -123,7 +123,8 @@ def IsNeutrallyStable (E : X → X → ℝ) (s : X) : Prop :=
 game in which `E a b` is the payoff of the strategy `a` against the strategy `b`, the strategy `s`
 is robust against indirect invasions when it is neutrally stable and no strategy can invade
 (`CanInvade`) any strategy `s'` reached from `s` by a finite chain `s = s₀, s₁, …, sₙ = s'`,
-`n ≥ 0`, in which each `sᵢ₊₁` is a neutral mutant of `sᵢ` (`IsNeutralMutant`). -/
+`n ≥ 0`, in which each `sᵢ₊₁` is a neutral mutant of `sᵢ` (`IsNeutralMutant`) (García and van
+Veelen 2018, Sections 2.2 and 5.1). -/
 def IsRobustAgainstIndirectInvasions (E : X → X → ℝ) (s : X) : Prop :=
   IsNeutrallyStable E s ∧
     ∀ s', Relation.ReflTransGen (IsNeutralMutant E) s s' → ∀ t, ¬ CanInvade E s' t
