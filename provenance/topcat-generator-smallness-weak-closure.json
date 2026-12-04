@@ -1,0 +1,33 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatGenerators.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/TopCatRealizedCellClosedEmbedding.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatGeneratorPresentability.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatGeneratorFilteredFactorization.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatGeneratorStageEq.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatGeneratorSmallObjectInputs.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornRelativeCellSmallness.lean",
+    "MathlibExt/Topology/Category/TopCat/Embedding/TopCatHornCoproductClosedT1.lean",
+    "MathlibExt/Topology/Category/TopCat/Colimits/TopCatSingularClosedSequentialColimit.lean",
+    "MathlibExt/Topology/Category/TopCat/Colimits/TopCatSingularClosedTransfiniteColimit.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHornSequentialSmallObject.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatWeakHomotopyEquivalence.lean",
+    "MathlibExt/Topology/Homotopy/TopCat/Singular/SingularKanPolymorphic.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatHomotopyEquivWeakHomotopy.lean",
+    "MathlibExt/Topology/Category/TopCat/Colimits/TopCatSingularClosedSequentialPreserves.lean",
+    "MathlibExt/Topology/Category/TopCat/Colimits/TopCatSingularClosedTransfinitePreserves.lean",
+    "MathlibExt/Topology/Category/TopCat/Colimits/TopCatSingularClosedTransfiniteContinuous.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/LegacyTopCat/TopCatWeakHomotopyTransfiniteClosed.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/TopCatSmallnessWeakClosure.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18876",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 2.4."
+  ],
+  "source_credit": "Original topological and simplicial-model formalization contributors; existing licenses/authors retained, repository license headers supplied where absent.",
+  "proof_scope": "Realized boundary/horn generator cardinal bounds and small-object classifications, closed-T1 horn-cell embeddings, singular sequential/transfinite colimit preservation, homotopy-equivalence weak membership, and closed-T1 transfinite weak closure with the original Kan-closure requirement. General cardinal-ordinal results retain universe u; sequential classification retains its original TopCat universe zero.",
+  "validation": "Eighteen production modules, one unchanged public provider and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 62 public declaration type/axiom readbacks use standard axioms only. The client specifies the original cardinal universe and underlying-type presentability; first two failed clients remain private archived snapshots. No whole local build or independent local review."
+}
