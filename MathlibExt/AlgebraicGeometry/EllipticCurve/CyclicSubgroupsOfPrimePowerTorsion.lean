@@ -77,19 +77,11 @@ theorem natCard_isAddCyclic_addSubgroup_eq_dedekindPsi {ℓ : ℕ} (hℓ : ℓ.P
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   have hn : ℓ ^ (k + 1) ≠ 0 := pow_ne_zero _ hℓ.ne_zero
   have hord := natCard_addOrderOf_eq_prime_pow (K := K) W hℓ hℓK k
-  have : Finite {P : (Affine.baseChange W K).Point // addOrderOf P = ℓ ^ (k + 1)} := by
-    have hcard := card_torsion_of_isAlgClosed (K := K) W (natCast_pow_ne_zero hℓK (k + 1))
-    have : Finite (Submodule.torsionBy ℤ (Affine.baseChange W K).Point
-        ((ℓ ^ (k + 1) : ℕ) : ℤ)) :=
-      Nat.finite_of_card_ne_zero (by rw [hcard]; exact pow_ne_zero _ hn)
-    refine Finite.of_injective (fun P => (⟨P.1, ?_⟩ : Submodule.torsionBy ℤ
-      (Affine.baseChange W K).Point ((ℓ ^ (k + 1) : ℕ) : ℤ))) ?_
-    · have h0 := addOrderOf_nsmul_eq_zero P.1
-      rw [P.2] at h0
-      rw [Submodule.mem_torsionBy_iff, natCast_zsmul]
-      exact h0
-    · intro P Q h
-      exact Subtype.ext (Subtype.mk.inj h)
+  have : Finite {P : (Affine.baseChange W K).Point // addOrderOf P = ℓ ^ (k + 1)} :=
+    Nat.finite_of_card_ne_zero (by
+      rw [hord]
+      exact Nat.sub_ne_zero_of_lt (Nat.pow_lt_pow_left
+        (Nat.pow_lt_pow_right hℓ.one_lt (Nat.lt_succ_self k)) two_ne_zero))
   have key := AddSubgroup.natCard_isAddCyclic_mul_totient
     (G := (Affine.baseChange W K).Point) hn
   rw [hord, Nat.totient_prime_pow hℓ (Nat.succ_pos k)] at key
