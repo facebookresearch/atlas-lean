@@ -93,13 +93,15 @@ theorem IsIncentiveCompatibleOn.congr {Q₁ P₁ Q₂ P₂ : ℝ → ℝ} {a b :
 /-- **Payment equivalence for allocation rules agreeing on the value interval.** Two
 single-parameter mechanisms that are incentive compatible on `[a, b]`, whose allocation rules
 agree on `[a, b]` and whose lowest value `a` gets the same utility, charge the same payment at
-every value in `[a, b]` (by Myerson's envelope formula, Lemma 2, (4.3)). The allocation rules need
-not agree outside `[a, b]`. For interim rules `interimAlloc μ pₖ i` and `interimPayment μ xₖ i`
-this gives the same interim payment functions. -/
+every value in `[a, b]`. The allocation rules need not agree outside `[a, b]`. For interim rules
+`interimAlloc μ pₖ i` and `interimPayment μ xₖ i` this gives the same interim payment
+functions. -/
 theorem payment_eqOn_of_allocation_eqOn {Q₁ P₁ Q₂ P₂ : ℝ → ℝ} {a b : ℝ}
     (h₁ : IsIncentiveCompatibleOn Q₁ P₁ a b) (h₂ : IsIncentiveCompatibleOn Q₂ P₂ a b)
     (hQ : EqOn Q₁ Q₂ (Icc a b)) (hU : truthfulUtility Q₁ P₁ a = truthfulUtility Q₂ P₂ a) :
     EqOn P₁ P₂ (Icc a b) := by
+  -- Myerson's envelope formula (Myerson 1978, Lemma 2, (4.3)), applied to the second auction's
+  -- payments paired with the first auction's allocation rule.
   intro t ht
   have ha : a ∈ Icc a b := ⟨le_rfl, ht.1.trans ht.2⟩
   have h₂' : IsIncentiveCompatibleOn Q₁ P₂ a b := h₂.congr hQ.symm fun _ _ => rfl
@@ -173,13 +175,8 @@ every `[a i, b i]`, their interim assignments agree on every `[a i, b i]`, and e
 lowest type gets the same interim utility in both. As economic side conditions both payment rules
 are integrable jointly and at every legal own-report slice. Then the two auctions raise the same
 expected revenue, even when their ex-post allocation rules differ. Single-item feasibility
-`∑ i, pₖ t i ≤ 1` is not needed; in particular the theorem covers feasible single-item auctions,
-as in the tests.
-
-The measurability and `[0, 1]` hypotheses on `p₁` qualify the statement, and the slice
-integrability hypotheses `hxs₁`, `hxs₂` are carried for the model as in
-`integral_sum_payment_eq`; none of them is used by the proof, which is
-`integral_sum_payment_sub_eq_of_interimAlloc_eqOn`. -/
+`∑ i, pₖ t i ≤ 1` is not needed; in particular the theorem covers feasible single-item
+auctions. -/
 theorem integral_sum_payment_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype ι] [DecidableEq ι]
     (f : ι → ℝ → ℝ) (a b : ι → ℝ) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
@@ -205,6 +202,9 @@ theorem integral_sum_payment_eq_of_interimAlloc_eqOn {ι : Type*} [Fintype ι] [
         (interimPayment (Measure.pi (valueLaw f a b)) x₂ i) (a i)) :
     ∫ t, ∑ i, x₁ t i ∂(Measure.pi (valueLaw f a b)) =
       ∫ t, ∑ i, x₂ t i ∂(Measure.pi (valueLaw f a b)) := by
+  -- The measurability and `[0, 1]` hypotheses on `p₁` qualify the statement and are not needed
+  -- here; the slice hypotheses `hxs₁`, `hxs₂` are only passed on, as `integral_sum_payment_eq`
+  -- carries them for the model.
   have h := integral_sum_payment_sub_eq_of_interimAlloc_eqOn f a b hab hfc hfpos hf1 hpm₂ hp₂
     hx₁ hx₂ hxs₁ hxs₂ hIC₁ hIC₂ hQ
   simp only [hU, sub_self] at h
