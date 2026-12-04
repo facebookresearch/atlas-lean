@@ -28,10 +28,9 @@ form a cake partition. If both assignments are bijective, the result is again a 
 every agent is happiest with its own first-stage piece; in the second stage `r` is happiest
 with its own piece, `j` values all second-stage pieces equally, and `0` prefers its own piece to
 `j`'s; and `0` values `r`'s two pieces together at most as much as its own first-stage piece.
-The last hypothesis is what replaces second-stage envy-freeness for `0` towards `r`: agent `0`
-may envy `r`'s second-stage piece, but `r`'s first-stage piece together with all of the second
-stage is worth no more to `0` than `0`'s own first-stage piece. No hypothesis here mentions a
-protocol step; the protocol file discharges each of them from its selection rules.
+Thus `0` may envy `r`'s second-stage piece by itself. The bound compares `0`'s first-stage
+piece with the two pieces actually assigned to `r`, not with all the trimmings. The protocol
+file derives these inequalities from the selection rules.
 
 ## References
 
