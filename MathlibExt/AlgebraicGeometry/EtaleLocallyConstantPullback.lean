@@ -54,9 +54,9 @@ def locallyConstantPushforwardIso :
     (pullbackIsoPushforwardInv α).symm.app _ ≪≫ (constantSheafPullbackIso α.hom).app _ ≪≫
       Etale.constantSheafIsoLocallyConstantModule Y Scalar M
 
-/-- `locallyConstantPushforwardIso` is the composite of the direct image of the inverse of
-`constantSheafIsoLocallyConstantModule` on `X`, the inverse of `pullbackIsoPushforwardInv`,
-`constantSheafPullbackIso` and `constantSheafIsoLocallyConstantModule` on `Y`. -/
+-- `locallyConstantPushforwardIso` is the composite of the direct image of the inverse of
+-- `constantSheafIsoLocallyConstantModule` on `X`, the inverse of `pullbackIsoPushforwardInv`,
+-- `constantSheafPullbackIso` and `constantSheafIsoLocallyConstantModule` on `Y`.
 theorem locallyConstantPushforwardIso_hom :
     (locallyConstantPushforwardIso α M).hom =
       (pushforward α.inv).map (Etale.constantSheafIsoLocallyConstantModule X Scalar M).inv ≫
