@@ -21,8 +21,9 @@ are nonempty), and the part of the trace before that occurrence is the player's 
 
 Player `i` has perfect recall when every occurrence of one information set has the same own
 past: whenever two traces (possibly of the same terminal history) meet `h`, their prefixes
-before `h` agree. We record the unique such prefix as `ownPrefix` and derive that no
-information set of `i` is met twice along one terminal history.
+before `h` agree. We record such a prefix as `ownPrefix`, show that under perfect recall it is
+the prefix before every occurrence of `h`, and derive that no information set of `i` is met
+twice along one terminal history.
 
 ## Main definitions
 
@@ -105,8 +106,7 @@ def PerfectRecall [DecidableEq ι] (t : ExtensiveFormGame ι I A) (i : ι) : Pro
 
 open Classical in
 /-- The own past of player `i` leading to information set `h`: the trace prefix before some
-occurrence of `h`, or `[]` if `h` never occurs. Under perfect recall it does not depend on the
-occurrence. -/
+occurrence of `h`, or `[]` if `h` never occurs. -/
 noncomputable def ownPrefix [DecidableEq ι] (t : ExtensiveFormGame ι I A) (i : ι) (h : I i) :
     List (OwnMove A i) :=
   if hx : ∃ p, ∃ (l : t.Leaf) (q : List (OwnMove A i)) (a : A i h),
@@ -169,8 +169,8 @@ inductive OccursAfter (i : ι) (h : I i) :
       OccursAfter i h (next a) p → OccursAfter i h (.decision j h' next) (ownMove i j h' a ++ p)
 
 omit [DecidableEq ι] in
-/-- With nonempty action types, every tree has a terminal history. Chance laws are probability
-mass functions, so their outcome types are nonempty. -/
+/-- If every information set has a nonempty action type, every tree has a terminal history. No
+hypothesis is needed at chance nodes. -/
 theorem nonempty_leaf [∀ i h, Nonempty (A i h)] :
     ∀ t : ExtensiveFormGame ι I A, Nonempty t.Leaf
   | .terminal _ => ⟨PUnit.unit⟩

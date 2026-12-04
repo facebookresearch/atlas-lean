@@ -15,7 +15,8 @@ import Mathlib.Tactic
 
 * A hidden fair coin followed by one decision at a common information set: two different chance
   histories share one personal trace, and the player has perfect recall.
-* Forgetting one's own first choice violates perfect recall.
+* Forgetting one's own first choice violates perfect recall, and then mixed to behavior fails:
+  no behavior strategy has the terminal-history law of the fair lottery between AA and BB.
 * A fair lottery on the plans AA and BB and independent fair choices at two mutually exclusive
   information sets induce the same terminal-history law but different laws on complete plans.
 * Boundary: at an information set met twice on one path (absent-mindedness), independent visits
@@ -192,6 +193,63 @@ example : ∃ β : BehaviorStrategy Act (), ∀ π : ∀ i, PureStrategy Act i,
     splitCoin.mixedDistribution (Function.update (fun j => PMF.pure (π j)) () lottery) =
       splitCoin.behaviorDistribution (Function.update (pureBehavior π) () β) :=
   (kuhn_realizationEquivalence splitCoin () splitCoin_perfectRecall).1 lottery
+
+/-! ### Without perfect recall, mixed to behavior fails -/
+
+/-- In the forgetful game the lottery on AA/BB plays both moves alike: the second move agrees
+with the first with probability `1/2` each way, and never differs from it. -/
+theorem seqMass_lottery_pair (a b : Bool) :
+    seqMass lottery [⟨false, a⟩, ⟨true, b⟩] = if a = b then 2⁻¹ else 0 := by
+  rw [seqMass, lottery, PMF.toOuterMeasure_map_apply]
+  by_cases hab : a = b
+  · subst hab
+    have : constPlan ⁻¹' {s | Consistent s [⟨false, a⟩, ⟨true, a⟩]} = {a} := by
+      ext c
+      simp [constPlan, Consistent]
+    rw [this, PMF.toOuterMeasure_apply_singleton, fair_apply, ite_eq_left rfl]
+  · have : constPlan ⁻¹' {s | Consistent s [⟨false, a⟩, ⟨true, b⟩]} = ∅ := by
+      ext c
+      simp only [constPlan, Consistent, Set.mem_preimage, Set.mem_ofPred_eq, List.mem_cons,
+        List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, Set.mem_empty_iff_false,
+        iff_false, not_and]
+      rintro rfl
+      exact hab
+    rw [this, MeasureTheory.measure_empty, ite_eq_right hab]
+
+/-- In the forgetful game only chance and the player move, so the others contribute factor `1`. -/
+theorem forgetful_otherReach (π : ∀ i, PureStrategy Act i) (l : forgetful.Leaf) :
+    forgetful.otherReach () (pureBehavior π) l = 1 := by
+  change TwoLeaf at l
+  obtain ⟨a, b, ⟨⟩⟩ := l
+  simp [forgetful, otherReach]
+
+/-- **Mixed to behavior fails without perfect recall.** In the forgetful game, no behavior
+strategy has the terminal-history law of the fair lottery between the complete plans AA and BB:
+a behavior strategy draws its two moves independently, so it cannot put probability `1/2` on
+both AA and BB and none on AB. -/
+theorem forgetful_lottery_ne_behaviorDistribution (π : ∀ i, PureStrategy Act i)
+    (β : BehaviorStrategy Act ()) :
+    (lottery.bind fun s => forgetful.pureDistribution (Function.update π () s)) ≠
+      forgetful.behaviorDistribution (Function.update (pureBehavior π) () β) := by
+  intro h
+  have key (a b : Bool) : (if a = b then (2⁻¹ : ENNReal) else 0) = β false a * β true b := by
+    obtain ⟨l, hl⟩ : ∃ l : forgetful.Leaf, l = ((⟨a, b, PUnit.unit⟩ : TwoLeaf) : forgetful.Leaf) :=
+      ⟨_, rfl⟩
+    have := DFunLike.congr_fun h l
+    rw [bind_pureDistribution_update_apply, behaviorDistribution_update_apply,
+      forgetful_otherReach, hl, forgetful_trace, seqMass_lottery_pair, one_mul, one_mul] at this
+    simpa [ownReach] using this
+  have hne : (2⁻¹ : ENNReal) ≠ 0 := by simp
+  rcases mul_eq_zero.1 (key true false).symm with h0 | h0
+  · exact hne (by simpa [h0] using key true true)
+  · exact hne (by simpa [h0] using key false false)
+
+/-- So the forgetful player's lottery has no realization-equivalent behavior strategy. -/
+theorem not_exists_behavior_forgetful_lottery :
+    ¬ ∃ β : BehaviorStrategy Act (), ∀ π : ∀ i, PureStrategy Act i,
+      (lottery.bind fun s => forgetful.pureDistribution (Function.update π () s)) =
+        forgetful.behaviorDistribution (Function.update (pureBehavior π) () β) :=
+  fun ⟨β, hβ⟩ => forgetful_lottery_ne_behaviorDistribution (fun _ _ => false) β (hβ _)
 
 /-! ### Boundary: an information set met twice -/
 

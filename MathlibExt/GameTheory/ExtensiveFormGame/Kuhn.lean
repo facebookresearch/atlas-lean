@@ -15,9 +15,11 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 # Kuhn's theorem on realization equivalence
 
 Let player `i` have perfect recall in a finite extensive-form game with arbitrary chance laws.
-Mixed and behavior strategies of `i` are realization equivalent: each strategy of one kind has
-a strategy of the other kind which, against every profile of pure plans of the other players,
-induces exactly the same probability distribution on terminal histories.
+Call a mixed and a behavior strategy of `i` *realization equivalent* when, against every profile
+of pure plans of the other players, they induce the same probability distribution on terminal
+histories. This is the notion of Osborne and Rubinstein: it quantifies over the others' pure
+plans, not over their mixed or behavior strategies. Each strategy of one kind has a realization
+equivalent strategy of the other kind.
 
 * From behavior to mixed, `behaviorToMixed` draws every information set independently, so the
   probability of a complete plan is the product of its local probabilities. This uses only that
@@ -157,9 +159,10 @@ theorem seqMass_behaviorToMixed (β : BehaviorStrategy A i) {T : List (OwnMove A
 
 variable [DecidableEq ι]
 
-/-- **Kuhn, behavior to mixed.** Under perfect recall, the product mixed strategy of a behavior
-strategy induces the same terminal-history law against every profile of pure plans of the
-others. -/
+/-- **Kuhn, behavior to mixed.** If player `i` has perfect recall and has finitely many
+information sets and actions, then for every behavior strategy `β` of `i` and every profile `π`
+of pure plans of the other players, the product mixed strategy `behaviorToMixed β` and `β`
+induce the same distribution on terminal histories. -/
 theorem behaviorDistribution_eq_bind_behaviorToMixed (t : ExtensiveFormGame ι I A)
     (hr : t.PerfectRecall i) (β : BehaviorStrategy A i) (π : ∀ i, PureStrategy A i) :
     t.behaviorDistribution (Function.update (pureBehavior π) i β) =
@@ -169,8 +172,10 @@ theorem behaviorDistribution_eq_bind_behaviorToMixed (t : ExtensiveFormGame ι I
 
 end BehaviorToMixed
 
-/-- Every behavior strategy of a player with perfect recall and finitely many information sets
-and actions has a realization-equivalent mixed strategy, chosen before the others' pure plans. -/
+/-- If player `i` has perfect recall and finitely many information sets and actions, then for
+every behavior strategy `β` of `i` there is a mixed strategy `μ` of `i` such that, against every
+profile `π` of pure plans of the other players, `μ` and `β` induce the same distribution on
+terminal histories. The mixed strategy does not depend on `π`. -/
 theorem exists_mixed_realizationEquivalent [DecidableEq ι] {i : ι} [Finite (I i)]
     [∀ h, Finite (A i h)] (t : ExtensiveFormGame ι I A) (hr : t.PerfectRecall i)
     (β : BehaviorStrategy A i) :
@@ -252,9 +257,10 @@ theorem ownReach_mixedToBehavior (t : ExtensiveFormGame ι I A) (μ : MixedStrat
     · rw [mixedToBehavior_apply t μ ν (hp ▸ hμ), hp,
         ENNReal.mul_div_cancel hμ (ne_top_of_le_ne_top ENNReal.one_ne_top (seqMass_le_one μ T))]
 
-/-- **Kuhn, mixed to behavior.** Under perfect recall, the conditional own-sequence behavior
-strategy of a mixed strategy, with any fallback on null own pasts, induces the same
-terminal-history law against every profile of pure plans of the others. -/
+/-- **Kuhn, mixed to behavior.** If player `i` has perfect recall, then for every mixed strategy
+`μ` of `i`, every fallback behavior strategy `ν` and every profile `π` of pure plans of the other
+players, `μ` and the conditional own-sequence behavior strategy `mixedToBehavior t i μ ν` induce
+the same distribution on terminal histories. -/
 theorem bind_eq_behaviorDistribution_mixedToBehavior (t : ExtensiveFormGame ι I A)
     (hr : t.PerfectRecall i) (μ : MixedStrategy A i) (ν : BehaviorStrategy A i)
     (π : ∀ i, PureStrategy A i) :
@@ -263,8 +269,10 @@ theorem bind_eq_behaviorDistribution_mixedToBehavior (t : ExtensiveFormGame ι I
   bind_pureDistribution_update_eq_behaviorDistribution t i μ _
     (fun _ => (ownReach_mixedToBehavior t μ ν fun _ _ _ _ hs => hr.ownPrefix_eq hs).symm) π
 
-/-- Every mixed strategy of a player with perfect recall and nonempty action sets has a
-realization-equivalent behavior strategy, chosen before the others' pure plans. -/
+/-- If player `i` has perfect recall and every information set of `i` has a nonempty action
+type, then for every mixed strategy `μ` of `i` there is a behavior strategy `β` of `i` such that,
+against every profile `π` of pure plans of the other players, `μ` and `β` induce the same
+distribution on terminal histories. The behavior strategy does not depend on `π`. -/
 theorem exists_behavior_realizationEquivalent [∀ h, Nonempty (A i h)]
     (t : ExtensiveFormGame ι I A) (hr : t.PerfectRecall i) (μ : MixedStrategy A i) :
     ∃ β : BehaviorStrategy A i, ∀ π : ∀ i, PureStrategy A i,
@@ -317,10 +325,13 @@ theorem mixedDistribution_update_pure (t : ExtensiveFormGame ι I A) (i : ι)
   rw [mixedDistribution, mixedProfileDistribution_update_pure, PMF.bind_map]
   rfl
 
-/-- **Kuhn's realization equivalence** in terms of the Atlas mixed and behavior laws: for a
-player with perfect recall and nonempty action sets, every mixed strategy has a behavior
-strategy and every behavior strategy has a mixed strategy, each chosen before the others' pure
-plans, with identical terminal-history laws against all of them. -/
+/-- **Kuhn's realization equivalence** in terms of the Atlas mixed and behavior laws. Suppose
+there are finitely many players, information sets and actions, every action type is nonempty,
+and player `i` has perfect recall. Then every mixed strategy of `i` has a behavior strategy, and
+every behavior strategy of `i` has a mixed strategy, chosen before the others' plans, such that
+against every profile `π` of pure plans of the other players (played as degenerate mixed
+strategies in `mixedDistribution`) the two induce the same distribution on terminal
+histories. -/
 theorem kuhn_realizationEquivalence [∀ i h, Nonempty (A i h)] (t : ExtensiveFormGame ι I A)
     (i : ι) (hr : t.PerfectRecall i) :
     (∀ μ : MixedStrategy A i, ∃ β : BehaviorStrategy A i, ∀ π : ∀ i, PureStrategy A i,

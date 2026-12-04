@@ -60,18 +60,18 @@ noncomputable def reach (σ : ∀ i, BehaviorStrategy A i) :
   | .chance law next, l => law l.1 * reach σ (next l.1) l.2
   | .decision i h next, l => σ i h l.1 * reach σ (next l.1) l.2
 
-theorem map_sigmaMk_apply_self {α : Type*} {β : α → Type*} (a : α) (q : PMF (β a))
+private theorem map_sigmaMk_apply_self {α : Type*} {β : α → Type*} (a : α) (q : PMF (β a))
     (x : β a) : (q.map (Sigma.mk a)) ⟨a, x⟩ = q x := by
   rw [PMF.map_apply, tsum_eq_single x, ite_eq_left rfl]
   intro y hy
   rw [ite_eq_right fun h => hy (eq_of_heq (Sigma.mk.inj h).2).symm]
 
-theorem map_sigmaMk_apply_of_ne {α : Type*} {β : α → Type*} {a b : α} (hab : b ≠ a)
+private theorem map_sigmaMk_apply_of_ne {α : Type*} {β : α → Type*} {a b : α} (hab : b ≠ a)
     (q : PMF (β b)) (x : β a) : (q.map (Sigma.mk b)) ⟨a, x⟩ = 0 := by
   rw [PMF.map_apply]
   exact tsum_eq_zero_iff.2 fun y => ite_eq_right fun h => hab (Sigma.mk.inj h).1.symm
 
-theorem bind_map_sigmaMk_apply {α : Type*} {β : α → Type*} (p : PMF α)
+private theorem bind_map_sigmaMk_apply {α : Type*} {β : α → Type*} (p : PMF α)
     (f : ∀ a, PMF (β a)) (a : α) (x : β a) :
     (p.bind fun b => (f b).map (Sigma.mk b)) ⟨a, x⟩ = p a * f a x := by
   rw [PMF.bind_apply, tsum_eq_single a, map_sigmaMk_apply_self]
@@ -209,7 +209,10 @@ theorem otherReach_congr (i : ι) {σ σ' : ∀ i, BehaviorStrategy A i}
     · simp only [otherReach, hj, ↓reduceIte, otherReach_congr i hσ (next a) l]
     · simp only [otherReach, hj, ↓reduceIte, hσ j hj, otherReach_congr i hσ (next a) l]
 
-/-- Behavior play of `i` against pure plans of the others. -/
+/-- Behavior play of `i` against pure plans `π` of the others: a terminal history `l` has
+probability `otherReach i (pureBehavior π) l * ownReach β (trace i l)`, the product of the chance
+probabilities and the indicators of the others' plans along `l`, times the probabilities that `β`
+gives the moves of `i` along `l`. -/
 theorem behaviorDistribution_update_apply (t : ExtensiveFormGame ι I A) (i : ι)
     (β : BehaviorStrategy A i) (π : ∀ i, PureStrategy A i) (l : t.Leaf) :
     t.behaviorDistribution (Function.update (pureBehavior π) i β) l =
