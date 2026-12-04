@@ -18,8 +18,9 @@ public import Mathlib.Topology.UniformSpace.UniformConvergence
 Proposition 1 of Baar, Coquille, Mayer, Hölzel, Rogava, Tüting and Bovier states that, for a
 joint realization of the individual-based immunotherapy model at all scales `K`, the rescaled
 abundances converge almost surely, uniformly on every interval `[0, T]`, to the solution of the
-quadratic system of the large-population limit. The model, the system, its global existence and
-uniqueness of solutions, and the same limit in probability are proved in
+quadratic system of the large-population limit. The model, the system, uniqueness of its solutions,
+global existence of nonnegative solutions when the birth-reducing competition kernel and the initial
+abundances are nonnegative, and the same limit in probability are proved in
 `Domains.Biology.CancerGenomics.StochasticImmunotherapy`. The joint realization is Kurtz's random
 time-change representation driven by one family of unit-rate Poisson processes shared by all
 scales `K`.
