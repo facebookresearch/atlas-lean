@@ -16,8 +16,10 @@ public import Domains.Biology.Omics.ChromosomeConformationMetricFiltering
 # NP-hardness of consistent path filtering
 
 Theorem 1 and Corollary 1 of Duggal et al. for the Consistent-$k$-Paths problem of
-`Domains.Biology.Omics.ChromosomeConformationMetricFiltering`: for every $k \ge 2$ the problem is
-NP-hard, and it remains NP-hard when every reward is $1$.
+`Domains.Biology.Omics.ChromosomeConformationMetricFiltering`: for every function $\kappa$ on the
+natural numbers with $\kappa(n) \ge 2$ whenever $n \ge 3$, the problem with $k = \kappa(n)$ on
+graphs with $n$ vertices is NP-hard, and it remains NP-hard when every reward is $1$. The constant
+functions $\kappa = k$ with $k \ge 2$ and the function $\kappa(n) = n - 1$ (ConsP) qualify.
 
 An optimization problem is NP-hard here through its threshold decision version: given a graph
 whose edges carry natural-number lengths and positive natural-number rewards, and a threshold

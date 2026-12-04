@@ -11,6 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.Approximation.PrimalDualSetCover
 public import MathlibExt.Combinatorics.SimpleGraph.PathConsistency
 public import MathlibExt.Computability.BinaryNatEncoding
+import CSLibExt.Algorithms.Lean.Approximation.HypergraphThresholdVertexCover
 import MathlibExt.Combinatorics.Optimization.SetCoverRounding
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
@@ -340,6 +341,7 @@ theorem exists_isMin_fractionalCover_consTCover (hr : ∀ e, 0 ≤ r e) :
     exact hmin y hy.1 hy.2
   exact hleast.csInf_eq.symm
 
+open Cslib.Algorithms.Lean.Approximation.HypergraphThresholdVertexCover in
 /-- **LP rounding for ConsT is a $3$-approximation** (Duggal et al., set-cover-based algorithm).
 Let $G$ be a graph on a finite vertex type with edge set $E$, let $d$ be a length on the unordered
 pairs of vertices and let $r$ be a reward with $r(e) \ge 0$ for every unordered pair $e$. Let $x$
@@ -366,19 +368,66 @@ theorem lpRounding_consTCover [DecidableRel G.Adj] (hr : ∀ e, 0 ≤ r e) {x : 
           3 * (consTCover G d r).cost F) ∧
       (consTCover G d r).cost (univ.filter fun e => 1 ≤ 3 * x e) ≤
         3 * (consTCover G d r).optimum := by
+  -- The cover is the vertex cover of the hypergraph whose edges are the sets `A t` of pairs
+  -- whose set contains the violated triangle `t`; each edge has three vertices.
+  set A : {t : Finset V // IsViolatedTriangle G d t} → Finset (Sym2 V) :=
+    fun t => univ.filter fun e => t ∈ (consTCover G d r).family e with hA
+  set E : Finset (Finset (Sym2 V)) := univ.image A with hE
+  have hcovE : ∀ F : Finset (Sym2 V), (consTCover G d r).Covers F ↔ IsVertexCover E F := by
+    intro F
+    constructor
+    · intro h e he
+      obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp he
+      obtain ⟨j, hjF, hj⟩ := h t
+      exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj⟩, hjF⟩
+    · intro h t
+      obtain ⟨j, hj, hjF⟩ := h (A t) (Finset.mem_image_of_mem A (Finset.mem_univ t))
+      exact ⟨j, hjF, (Finset.mem_filter.mp hj).2⟩
+  -- Capping `x` at `1` gives an optimal fractional cover of the hypergraph.
+  set x' : Sym2 V → ℝ := fun e => min (x e) 1 with hx'
+  have hfrac : IsFractionalCover E x' := by
+    refine ⟨fun e => ⟨le_min (hx.1 e) zero_le_one, min_le_right _ _⟩, ?_⟩
+    intro e he
+    obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp he
+    by_cases h : ∃ j ∈ A t, 1 ≤ x j
+    · obtain ⟨j, hj, hxj⟩ := h
+      calc (1 : ℝ) = x' j := (min_eq_right hxj).symm
+        _ ≤ ∑ i ∈ A t, x' i :=
+          Finset.single_le_sum (f := x') (fun i _ => le_min (hx.1 i) zero_le_one) hj
+    · simp only [not_exists, not_and, not_le] at h
+      calc (1 : ℝ) ≤ ∑ i ∈ A t, x i := hx.2 t
+        _ = ∑ i ∈ A t, x' i := Finset.sum_congr rfl fun i hi => (min_eq_left (h i hi).le).symm
+  have hopt : IsOptimalFractionalCover E r x' := by
+    refine ⟨hfrac, fun y hy => ?_⟩
+    have hyc : (consTCover G d r).FractionalCover y :=
+      ⟨fun j => (hy.1 j).1, fun t => hy.2 (A t) (Finset.mem_image_of_mem A (Finset.mem_univ t))⟩
+    calc dotProduct r x' = ∑ e, r e * x' e := rfl
+      _ ≤ ∑ e, r e * x e :=
+          Finset.sum_le_sum fun e _ => mul_le_mul_of_nonneg_left (min_le_left _ _) (hr e)
+      _ ≤ ∑ e, r e * y e := hmin y hyc
+      _ = dotProduct r y := rfl
+  -- Threshold rounding of `x'` at `1 / 3` keeps exactly the pairs with `3 x_e ≥ 1`.
+  have hthr : thresholdSet x' 3 = univ.filter fun e => 1 ≤ 3 * x e := by
+    ext e
+    simp only [thresholdSet, Finset.mem_filter, Finset.mem_univ, true_and, hx', Nat.cast_ofNat]
+    constructor
+    · intro h
+      have := h.trans (min_le_left _ _)
+      linarith
+    · intro h
+      exact le_min (by linarith) (by norm_num)
   have hcov : (consTCover G d r).Covers (univ.filter fun e => 1 ≤ 3 * x e) := by
-    intro t
-    obtain ⟨e, he, hxe⟩ :=
-      MathlibExt.Combinatorics.Optimization.SetCoverRounding.exists_mem_of_fractionalCover
-        (consTCover G d r).family 3 (fun t => (card_filter_mem_family_consTCover t).le) x hx.2 t
-    exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ e, by simpa using hxe⟩, he⟩
+    rw [← hthr]
+    refine (hcovE _).mpr (thresholdSet_isVertexCover (by norm_num) (fun e he => ?_) hfrac)
+    obtain ⟨t, -, rfl⟩ := Finset.mem_image.mp he
+    exact (card_filter_mem_family_consTCover t).le
   have hle : ∀ F, (consTCover G d r).Covers F →
       (consTCover G d r).cost (univ.filter fun e => 1 ≤ 3 * x e) ≤
         3 * (consTCover G d r).cost F := by
     intro F hF
-    have := MathlibExt.Combinatorics.Optimization.SetCoverRounding.sum_rounding_le_of_isMinOn
-      (consTCover G d r).family 3 r hr x hx.1 (fun y hy0 hy => hmin y ⟨hy0, hy⟩) F hF
-    simpa [cost_consTCover] using this
+    have := thresholdSet_le_any_cover (k := 3) (by norm_num) hr hopt ((hcovE F).mp hF)
+    rw [hthr] at this
+    simpa [coverWeight, cost_consTCover] using this
   refine ⟨hcov, (covers_consTCover_iff _).mp hcov, hle, ?_⟩
   have hne : ({v | ∃ I : Finset (Sym2 V), (consTCover G d r).Covers I ∧
       v = (consTCover G d r).cost I} : Set ℝ).Nonempty :=

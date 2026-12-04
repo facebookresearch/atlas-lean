@@ -370,4 +370,39 @@ example : consistentPathsUnitDec (fun _ => 2)
   exact ⟨decide_eq_true ⟨by unfold CPInstance.WellFormed; decide, feasible_two⟩,
     decide_eq_false fun h => not_feasible_three h.2⟩
 
+/-- A quadruple whose two ends coincide is malformed: the smaller end must come strictly first. -/
+example : ¬ CPInstance.WellFormed (3, [(1, 1, 5, 1)], 0) := by
+  unfold CPInstance.WellFormed
+  decide
+
+/-- With $\kappa(n) = n - 2$, the triangle on $3$ vertices needs only $1$-consistency, so reward
+$3$ is feasible. -/
+example : CPInstance.Feasible (fun n => n - 2) (3, L₃, 3) := feasible_three_one
+
+/-- With $\kappa(n) = n - 2$ and a fourth, isolated vertex, $2$-consistency is required, so reward
+$3$ is not feasible. -/
+example : ¬ CPInstance.Feasible (fun n => n - 2) (4, L₃, 3) := fun h => not_feasible_three h
+
+open Classical in
+/-- The decision problems read $\kappa$ at the number of vertices: with $\kappa(n) = n - 2$ they
+accept the triangle on $3$ vertices with threshold $3$, and reject the same edges on $4$
+vertices. -/
+example : consistentPathsDec (fun n => n - 2)
+      (BitstringEncoding.bitEncode ((3, L₃, 3) : CPInstance)) = true ∧
+    consistentPathsDec (fun n => n - 2)
+      (BitstringEncoding.bitEncode ((4, L₃, 3) : CPInstance)) = false ∧
+    consistentPathsUnitDec (fun n => n - 2)
+      (BitstringEncoding.bitEncode ((3, [(0, 1, 5), (0, 2, 1), (1, 2, 1)], 3) : CPUnitInstance)) =
+      true := by
+  simp only [consistentPathsDec, consistentPathsUnitDec, BitstringEncoding.bitDecode_bitEncode]
+  have e3 : CPUnitInstance.toInstance (3, [(0, 1, 5), (0, 2, 1), (1, 2, 1)], 3) = (3, L₃, 3) := rfl
+  rw [e3]
+  exact ⟨decide_eq_true ⟨by unfold CPInstance.WellFormed; decide, feasible_three_one⟩,
+    decide_eq_false fun h => not_feasible_three h.2,
+    decide_eq_true ⟨by unfold CPInstance.WellFormed; decide, feasible_three_one⟩⟩
+
+/-- The empty bitstring decodes to no instance, and both decision problems reject it. -/
+example (κ : ℕ → ℕ) : consistentPathsDec κ [] = false ∧ consistentPathsUnitDec κ [] = false :=
+  ⟨rfl, rfl⟩
+
 end DomainsTest.Biology.Omics.ChromosomeConformationMetricFiltering
