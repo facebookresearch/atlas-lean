@@ -23,26 +23,34 @@ when no action of `i` in the whole original game has a larger expected payoff. A
 supported on the opponents' actions in the family, and an action is *rationalizable* when it lies
 in a self-justifying family (Osborne and Rubinstein, Definition 55.1).
 
-The first part is order theory for a monotone operator `F` on families of finite sets:
-the deletion sequence `X₀ = ⊤`, `Xₙ₊₁ = Xₙ ⊓ F Xₙ` is decreasing, it stops changing after at most
-`∑ i, (|S i| - 1)` rounds when `F` keeps families nonempty, and its limit is the greatest
-post-fixed point `OrderHom.gfp F`. Instantiating `F` with best replies to supported beliefs
-gives iterated elimination of never-best replies: its limit is the set of rationalizable actions,
-it is nonempty for every player, and it is reached within the round bound.
+The first part is order theory for a monotone operator `F` on families of action sets: the
+deletion sequence `X₀ = ⊤`, `Xₙ₊₁ = Xₙ ⊓ F Xₙ` is decreasing. Suppose that every action type is
+nonempty and that `F` sends every family of nonempty sets to a family of nonempty sets;
+monotonicity alone does not suffice, and neither does the second condition when some action type
+is empty, since it then holds vacuously. Then every `Xₙ` has nonempty components. If moreover there
+are finitely many players and every action type is finite, then with `N = ∑ i, (|S i| - 1)` the
+transition from index `N` to index `N + 1` deletes nothing, and `X_N` is the greatest post-fixed
+point `OrderHom.gfp F`. Instantiating `F` with best replies to supported beliefs in a game, whose
+action sets are nonempty and which has these properties, gives iterated elimination of never-best
+replies: its limit is the set of rationalizable actions, it is nonempty for every player, and it
+is reached within the round bound.
 
-The second part concerns arbitrary legal schedules of strict deletion by mixed strategies.
-Each step deletes one or more surviving actions; every deleted action must be strictly dominated,
-against every surviving opponent profile, by a mixture supported on its owner's surviving actions.
-One-at-a-time, simultaneous and arbitrary batch deletions are special cases. Each schedule keeps
-every self-justifying family, keeps every player's survivor set nonempty, and has at most
-`∑ i, (|S i| - 1)` steps. A best reply among all original actions to a belief supported on a
-reachable state is never deleted, so on a reachable state a best reply among surviving own actions
-is a best reply among all actions (`isBestResponseToBelief_of_reflTransGen`). Hence a terminal
-reachable state in which every survivor is a best reply among survivors is exactly the set of
-rationalizable actions. The finite alternative of Osborne and Rubinstein, Lemma 60.1, imported from
+The second part concerns legal schedules of strict deletion by mixed strategies started from the
+whole game. Each step deletes one or more surviving actions; every deleted action must be strictly
+dominated, against every surviving opponent profile, by a mixture supported on its owner's
+surviving actions. One-at-a-time, simultaneous and arbitrary batch deletions are special cases.
+Each schedule from the whole game keeps every self-justifying family, keeps every player's survivor
+set nonempty, and has at most `∑ i, (|S i| - 1)` steps. A best reply among all original actions to
+a belief supported on a state reachable from the whole game survives in that state, so on such a
+state a best reply among surviving own actions is a best reply among all actions
+(`isBestResponseToBelief_of_reflTransGen`). Hence a terminal state reachable from the whole game,
+in which every survivor is a best reply among survivors, is exactly the set of rationalizable
+actions. The finite alternative of Osborne and Rubinstein, Lemma 60.1, imported from
 `MathlibExt.GameTheory.BestReplyAlternative`, says that an undominated survivor of a terminal
-state is such a best reply; hence all terminal states agree with the rationalizable family and with
-the limit of never-best-reply elimination (Proposition 61.2).
+state is such a best reply; hence all terminal states reachable from the whole game agree with the
+rationalizable family and with the limit of never-best-reply elimination (Proposition 61.2).
+Terminality alone is not enough: a terminal state that cannot be reached from the whole game can
+differ from the rationalizable family.
 
 ## References
 
@@ -67,11 +75,14 @@ section Count
 
 variable [Fintype ι]
 
-/-- The total number of actions in a family of action sets. -/
+/-- The sum over players of the cardinalities `Set.ncard (X i)` of their survivor sets. Since
+`Set.ncard` assigns `0` to an infinite set, an infinite survivor set contributes zero; the count is
+the total number of surviving actions when every survivor set is finite, for instance when every
+action type is finite. -/
 noncomputable def survivorCount (X : ∀ i, Set (S i)) : ℕ :=
   ∑ i, (X i).ncard
 
-/-- A strictly smaller family has strictly fewer actions. -/
+/-- With finite action types, a strictly smaller family has a strictly smaller count. -/
 theorem survivorCount_lt_survivorCount [∀ i, Finite (S i)] {X Y : ∀ i, Set (S i)} (h : X < Y) :
     survivorCount X < survivorCount Y := by
   obtain ⟨i, hi⟩ : ∃ i, X i ≠ Y i := by
@@ -84,14 +95,15 @@ theorem survivorCount_lt_survivorCount [∀ i, Finite (S i)] {X Y : ∀ i, Set (
   · exact ⟨i, Finset.mem_univ _,
       Set.ncard_lt_ncard (Set.ssubset_iff_subset_ne.mpr ⟨h.le i, hi⟩)⟩
 
-/-- A family of nonempty sets has at least one action per player. -/
+/-- With finite action types, a family of nonempty sets counts at least one action per
+player. -/
 theorem card_le_survivorCount [∀ i, Finite (S i)] {X : ∀ i, Set (S i)} (h : ∀ i, (X i).Nonempty) :
     Fintype.card ι ≤ survivorCount X := by
   unfold survivorCount
   calc Fintype.card ι = ∑ _i : ι, 1 := by simp
     _ ≤ ∑ i, (X i).ncard := Finset.sum_le_sum fun i _ ↦ (Set.ncard_pos).mpr (h i)
 
-/-- A family has at most as many actions as the whole game. -/
+/-- With finite action types, a family counts at most as many actions as the whole game. -/
 theorem survivorCount_le [∀ i, Fintype (S i)] (X : ∀ i, Set (S i)) :
     survivorCount X ≤ ∑ i, Fintype.card (S i) := by
   unfold survivorCount
@@ -99,8 +111,9 @@ theorem survivorCount_le [∀ i, Fintype (S i)] (X : ∀ i, Set (S i)) :
   calc (X i).ncard ≤ (Set.univ : Set (S i)).ncard := Set.ncard_le_ncard (Set.subset_univ _)
     _ = Fintype.card (S i) := by rw [Set.ncard_univ, Nat.card_eq_fintype_card]
 
-/-- **Strict round bound.** A chain of `n` strict shrinkings of families that ends in a family of
-nonempty sets has `n ≤ ∑ i, (|S i| - 1)`. -/
+/-- **Strict round bound.** With finitely many players and finite nonempty action types, a chain
+of `n` strict shrinkings of families that ends in a family of nonempty sets has
+`n ≤ ∑ i, (|S i| - 1)`. -/
 theorem length_le_sum_card_sub_one [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
     (Y : ℕ → ∀ i, Set (S i)) (n : ℕ)
     (hstep : ∀ k < n, Y (k + 1) < Y k) (hne : ∀ i, (Y n i).Nonempty) :
@@ -171,8 +184,9 @@ theorem deletionIter_add_eq {k : ℕ} (h : deletionIter F (k + 1) = deletionIter
   | succ m ih =>
     rw [← Nat.add_assoc, deletionIter_succ_eq, ih, ← deletionIter_succ_eq, h]
 
-/-- If `F` sends families of nonempty sets to families of nonempty sets, every round leaves each
-player at least one action. -/
+/-- If every action type is nonempty and the monotone operator `F` sends every family of nonempty
+sets to a family of nonempty sets, every round leaves each player at least one action. No finiteness
+is needed. -/
 theorem deletionIter_nonempty [∀ i, Nonempty (S i)]
     (hF : ∀ X : ∀ i, Set (S i), (∀ i, (X i).Nonempty) → ∀ i, (F X i).Nonempty) (n : ℕ) (i : ι) :
     (deletionIter F n i).Nonempty := by
@@ -186,7 +200,10 @@ variable [Fintype ι] [∀ i, Fintype (S i)] [∀ i, Nonempty (S i)]
   (hF : ∀ X : ∀ i, Set (S i), (∀ i, (X i).Nonempty) → ∀ i, (F X i).Nonempty)
 include hF
 
-/-- **Stabilization within the round bound.** Round `∑ i, (|S i| - 1)` deletes nothing. -/
+/-- **Stabilization within the round bound.** Assume finitely many players and finite nonempty
+action types, and that the monotone operator `F` sends every family of nonempty sets to a family of
+nonempty sets. With `N = ∑ i, (|S i| - 1)`, the transition from index `N` to index `N + 1` deletes
+nothing. -/
 theorem deletionIter_succ_sum_eq :
     deletionIter F ((∑ i, (Fintype.card (S i) - 1)) + 1) =
       deletionIter F (∑ i, (Fintype.card (S i) - 1)) := by
@@ -204,21 +221,27 @@ theorem deletionIter_succ_sum_eq :
     (deletionIter_nonempty F hF (N + 1))
   omega
 
-/-- Every round from `∑ i, (|S i| - 1)` on has the same survivors. -/
+/-- Assume finitely many players and finite nonempty action types, and that the monotone operator
+`F` sends every family of nonempty sets to a family of nonempty sets. With `N = ∑ i, (|S i| - 1)`,
+every index `m ≥ N` has the same survivors as index `N`. -/
 theorem deletionIter_eq_of_le {m : ℕ} (hm : ∑ i, (Fintype.card (S i) - 1) ≤ m) :
     deletionIter F m = deletionIter F (∑ i, (Fintype.card (S i) - 1)) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
   exact deletionIter_add_eq F (deletionIter_succ_sum_eq F hF) d
 
-/-- Only rounds before `∑ i, (|S i| - 1)` can delete an action. -/
+/-- Assume finitely many players and finite nonempty action types, and that the monotone operator
+`F` sends every family of nonempty sets to a family of nonempty sets. With `N = ∑ i, (|S i| - 1)`,
+only a transition from an index `k < N` to `k + 1` can delete an action. -/
 theorem lt_of_deletionIter_succ_ne {k : ℕ} (h : deletionIter F (k + 1) ≠ deletionIter F k) :
     k < ∑ i, (Fintype.card (S i) - 1) := by
   by_contra hk
   push Not at hk
   exact h ((deletionIter_eq_of_le F hF (by omega)).trans (deletionIter_eq_of_le F hF hk).symm)
 
-/-- **The limit is the greatest post-fixed point.** After `∑ i, (|S i| - 1)` rounds the
-survivors are `OrderHom.gfp F`, the supremum of all families `X` with `X ≤ F X`. -/
+/-- **The limit is the greatest post-fixed point.** Assume finitely many players and finite nonempty
+action types, and that the monotone operator `F` sends every family of nonempty sets to a family of
+nonempty sets. With `N = ∑ i, (|S i| - 1)`, the survivors at index `N` are `OrderHom.gfp F`, the
+supremum of all families `X` with `X ≤ F X`. -/
 theorem deletionIter_sum_eq_gfp :
     deletionIter F (∑ i, (Fintype.card (S i) - 1)) = OrderHom.gfp F := by
   refine le_antisymm (OrderHom.le_gfp F (le_of_eq ?_))
@@ -297,8 +320,8 @@ theorem exists_isBestResponseToBelief (G : StrategicGame ι S) (i : ι)
     Finset.univ_nonempty
   exact ⟨a, fun b _ ↦ ha b (Finset.mem_univ b)⟩
 
-/-- If every opponent set is nonempty, every player has a best reply to a belief supported on
-them. -/
+/-- If every player's set in `X` is nonempty, every player has a best reply to a belief supported
+on the opponents' sets. -/
 theorem bestReplySet_nonempty (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (hX : ∀ j, (X j).Nonempty) (i : ι) : (G.bestReplySet X i).Nonempty := by
   let τ : OpponentProfile S i := fun j ↦ (hX j.1).some
@@ -384,14 +407,6 @@ theorem sum_weights_mul_le {α : Type*} [Fintype α] (q : StdSimplex ℝ α) (f 
         · exact mul_le_mul_of_nonneg_left (h b hb) (q.weights_nonneg b)
     _ = c := by rw [← Finset.sum_mul, q.total_of_fintype, one_mul]
 
-theorem exists_weights_ne_zero {α : Type*} [Finite α] (q : StdSimplex ℝ α) :
-    ∃ x, q.weights x ≠ 0 := by
-  have := Fintype.ofFinite α
-  by_contra h
-  push Not at h
-  have := q.total_of_fintype
-  simp [h] at this
-
 /-- **A strictly dominated action is never a best reply** (easy half of Osborne and Rubinstein,
 Lemma 60.1). If a mixture, with any support, strictly beats `a` at every profile whose opponents'
 actions lie in `X`, then against every joint belief supported on `X` some pure action earns
@@ -416,7 +431,8 @@ theorem exists_beliefPayoff_lt_of_isStrictlyDominatedByMixed (G : StrategicGame 
     exact Finset.sum_congr rfl fun τ _ ↦ Finset.sum_congr rfl fun b _ ↦ by simp only [u]; ring
   have hpos : G.beliefPayoff i μ a < ∑ b, q.weights b * G.beliefPayoff i μ b := by
     rw [hswap, ← sub_pos, beliefPayoff, ← Finset.sum_sub_distrib]
-    obtain ⟨τ₀, hτ₀⟩ := exists_weights_ne_zero μ
+    obtain ⟨τ₀, hτ₀⟩ := μ.support_weights_nonempty
+    rw [Finsupp.mem_support_iff] at hτ₀
     refine Finset.sum_pos' (fun τ _ ↦ ?_) ⟨τ₀, Finset.mem_univ _, ?_⟩
     · by_cases hτ : μ.weights τ = 0
       · simp [hτ]
@@ -482,7 +498,9 @@ structure IsStrictDeletionStep (G : StrategicGame ι S) (X Y : ∀ j, Set (S j))
   ne : Y ≠ X
   dominated : ∀ i, ∀ a ∈ X i, a ∉ Y i → G.IsStrictlyDominatedIn X i a
 
-/-- A state is terminal when no surviving action is strictly dominated in the restricted game. -/
+/-- A state is terminal when no surviving action is strictly dominated in the restricted game.
+Terminality alone does not identify the rationalizable family: the results below concern terminal
+states reachable by legal steps from the whole game. -/
 def IsStrictDeletionTerminal (G : StrategicGame ι S) (X : ∀ j, Set (S j)) : Prop :=
   ∀ i, ∀ a ∈ X i, ¬ G.IsStrictlyDominatedIn X i a
 
@@ -530,7 +548,7 @@ theorem IsSelfJustifying.le_of_isStrictDeletionStep {G : StrategicGame ι S}
   exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hdom
     (fun τ hτ j ↦ hZX j.1 (hμ τ hτ j)) hbest
 
-/-- Every legal schedule keeps every rationalizable action. -/
+/-- Every legal schedule started from the whole game keeps every rationalizable action. -/
 theorem rationalizableSet_le_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) : G.rationalizableSet ≤ X := by
   induction h with
@@ -538,9 +556,11 @@ theorem rationalizableSet_le_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j
   | tail _ hstep ih =>
     exact G.isSelfJustifying_rationalizableSet.le_of_isStrictDeletionStep ih hstep
 
-/-- A legal step never deletes every action of a player: against any surviving opponent profile,
-a surviving action with the largest payoff cannot be strictly beaten by a mixture of surviving
-actions. -/
+/-- If every player's current survivor set is nonempty, a legal step leaves every player's
+survivor set nonempty: against a surviving profile of the opponents, a surviving action with the
+largest payoff cannot be strictly beaten by a mixture of surviving actions. The hypothesis is
+needed: if some opponent has no survivor, there is no admissible opponent profile, and every
+surviving action is strictly dominated vacuously. -/
 theorem IsStrictDeletionStep.nonempty {G : StrategicGame ι S} {X Y : ∀ j, Set (S j)}
     (hstep : G.IsStrictDeletionStep X Y) (hX : ∀ j, (X j).Nonempty) (i : ι) :
     (Y i).Nonempty := by
@@ -555,7 +575,8 @@ theorem IsStrictDeletionStep.nonempty {G : StrategicGame ι S} {X Y : ∀ j, Set
   exact G.not_isStrictlyDominatedIn_of_forall_le σ (fun j _ ↦ hσ j)
     (fun b hb ↦ hamax b ((Set.Finite.mem_toFinset _).mpr hb)) (hstep.dominated i a haX haY)
 
-/-- Every state reached by a legal schedule leaves each player at least one action. -/
+/-- Every state reachable by legal steps from the whole game leaves each player at least one
+action. -/
 theorem nonempty_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) (i : ι) : (X i).Nonempty := by
   induction h generalizing i with
@@ -593,7 +614,7 @@ theorem exists_reflTransGen_isStrictDeletionTerminal (G : StrategicGame ι S)
       exact ⟨Z, Relation.ReflTransGen.head hY hZ, hterm⟩
 
 /-- **Finite restriction lemma.** A best reply among all original actions to a belief supported
-on a state reached by a legal schedule is never deleted along that schedule. -/
+on a state reachable by legal steps from the whole game survives in that state. -/
 theorem mem_of_reflTransGen_of_isBestResponseToBelief (G : StrategicGame ι S)
     {X : ∀ j, Set (S j)} (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι}
     {μ : StdSimplex ℝ (OpponentProfile S i)} (hμ : IsBeliefWithin μ X) {b : S i}
@@ -611,8 +632,8 @@ theorem mem_of_reflTransGen_of_isBestResponseToBelief (G : StrategicGame ι S)
     exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hdom
       (fun τ hτ j ↦ (hXW.trans hstep.le) j.1 (hμ τ hτ j)) hb
 
-/-- On a state reached by a legal schedule, a best reply among the surviving own actions to a
-belief supported on the survivors is a best reply among all original actions. -/
+/-- On a state reachable by legal steps from the whole game, a best reply among the surviving own
+actions to a belief supported on the survivors is a best reply among all original actions. -/
 theorem isBestResponseToBelief_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι}
     {μ : StdSimplex ℝ (OpponentProfile S i)} (hμ : IsBeliefWithin μ X) {a : S i}
@@ -622,10 +643,10 @@ theorem isBestResponseToBelief_of_reflTransGen (G : StrategicGame ι S) {X : ∀
   exact fun c _ ↦ (hb c (Set.mem_univ c)).trans
     (ha b (G.mem_of_reflTransGen_of_isBestResponseToBelief h hμ hb))
 
-/-- If every survivor of a reached state is a best reply among survivors to a belief supported on
-the survivors, then the state is exactly the set of rationalizable actions. Terminal states of
-legal schedules have this property by the finite alternative of Osborne and Rubinstein,
-Lemma 60.1. -/
+/-- Let `X` be reachable by legal steps from the whole game. If every survivor of `X` is a best
+reply among survivors to a belief supported on the survivors, then `X` is exactly the set of
+rationalizable actions. Terminal states have this property by the finite alternative of Osborne
+and Rubinstein, Lemma 60.1. -/
 theorem eq_rationalizableSet_of_reflTransGen (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
     (hbr : ∀ i, ∀ a ∈ X i, ∃ μ : StdSimplex ℝ (OpponentProfile S i),
@@ -651,9 +672,9 @@ theorem isStrictlyDominatedIn_of_isStrictlyDominatedByMixed_of_reflTransGen
   exact G.not_isBestResponseToBelief_of_isStrictlyDominatedByMixed hq hμ
     (G.isBestResponseToBelief_of_reflTransGen h hμ hbest)
 
-/-- On a state reached by a legal schedule, strict dominance of a survivor by a mixture with
-unrestricted own support is equivalent to strict dominance by a mixture supported on the surviving
-own actions, against the same opponent profiles. -/
+/-- On a state reachable by legal steps from the whole game, strict dominance of a survivor by a
+mixture with unrestricted own support is equivalent to strict dominance by a mixture supported on
+the surviving own actions, against the same opponent profiles. -/
 theorem isStrictlyDominatedIn_iff_exists_isStrictlyDominatedByMixed_of_reflTransGen
     (G : StrategicGame ι S) {X : ∀ j, Set (S j)}
     (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X) {i : ι} {a : S i} (ha : a ∈ X i) :
@@ -692,8 +713,8 @@ theorem eq_of_isStrictDeletionTerminal (G : StrategicGame ι S) {X Y : ∀ j, Se
   (G.eq_rationalizableSet_of_isStrictDeletionTerminal hX hX').trans
     (G.eq_rationalizableSet_of_isStrictDeletionTerminal hY hY').symm
 
-/-- Every terminal state of strict deletion by mixtures equals the survivors of iterated
-elimination of never-best replies after `∑ i, (|S i| - 1)` rounds. -/
+/-- Every terminal state reachable by legal strict deletions from the whole game equals the
+survivors of iterated elimination of never-best replies after `∑ i, (|S i| - 1)` rounds. -/
 theorem eq_neverBestReplyIter_of_isStrictDeletionTerminal (G : StrategicGame ι S)
     {X : ∀ j, Set (S j)} (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
     (hX : G.IsStrictDeletionTerminal X) :
@@ -710,8 +731,9 @@ theorem reflTransGen_rationalizableSet (G : StrategicGame ι S) :
   rw [← G.eq_rationalizableSet_of_isStrictDeletionTerminal hX hterm]
   exact ⟨hX, hterm⟩
 
-/-- An action is rationalizable exactly when it survives some, equivalently every, terminal legal
-schedule of strict deletion by mixtures. -/
+/-- An action is rationalizable exactly when it belongs to every terminal state reachable by legal
+strict deletions from the whole game. Such states exist and all coincide, so one of them
+suffices. -/
 theorem isRationalizable_iff_forall_isStrictDeletionTerminal (G : StrategicGame ι S) {i : ι}
     {a : S i} :
     G.IsRationalizable i a ↔ ∀ X : ∀ j, Set (S j),

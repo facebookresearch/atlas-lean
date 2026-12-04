@@ -291,10 +291,41 @@ example : G.neverBestReplyIter 3 = X3 := by
 /-- The schedule has three steps, which is exactly the bound `∑ i, (|A i| - 1)`. -/
 example : ∑ i, (Fintype.card (A i) - 1) = 3 := by decide
 
-/-- Every terminal schedule, in any order and with any batches, ends at `{M} × {R}`. -/
+/-- Every terminal state reachable by legal steps from the whole game, whatever the order and
+the batches, is `{M} × {R}`. -/
 example {X : ∀ i, Set (A i)} (h : Relation.ReflTransGen G.IsStrictDeletionStep ⊤ X)
     (hX : G.IsStrictDeletionTerminal X) : X = X3 :=
   G.eq_of_isStrictDeletionTerminal h hX reach3 terminal3
+
+/-! ### Survivor counts along the schedule
+
+The counts `5, 4, 3, 2` drop by one at each of the three steps. -/
+
+theorem ncard_univ_A0 : (Set.univ : Set (A 0)).ncard = 3 := by
+  rw [Set.ncard_univ, Nat.card_eq_fintype_card]; rfl
+
+theorem ncard_univ_A1 : (Set.univ : Set (A 1)).ncard = 2 := by
+  rw [Set.ncard_univ, Nat.card_eq_fintype_card]; rfl
+
+theorem survivorCount_X0 : FiniteRationalizability.survivorCount X0 = 5 := by
+  simp only [FiniteRationalizability.survivorCount, Fin.sum_univ_two]
+  change (Set.univ : Set (A 0)).ncard + (Set.univ : Set (A 1)).ncard = 5
+  rw [ncard_univ_A0, ncard_univ_A1]
+
+theorem survivorCount_X1 : FiniteRationalizability.survivorCount X1 = 4 := by
+  simp only [FiniteRationalizability.survivorCount, Fin.sum_univ_two]
+  change ({T, M} : Set (A 0)).ncard + (Set.univ : Set (A 1)).ncard = 4
+  rw [Set.ncard_pair T_ne_M, ncard_univ_A1]
+
+theorem survivorCount_X2 : FiniteRationalizability.survivorCount X2 = 3 := by
+  simp only [FiniteRationalizability.survivorCount, Fin.sum_univ_two]
+  change ({T, M} : Set (A 0)).ncard + ({R} : Set (A 1)).ncard = 3
+  rw [Set.ncard_pair T_ne_M, Set.ncard_singleton]
+
+theorem survivorCount_X3 : FiniteRationalizability.survivorCount X3 = 2 := by
+  simp only [FiniteRationalizability.survivorCount, Fin.sum_univ_two]
+  change ({M} : Set (A 0)).ncard + ({R} : Set (A 1)).ncard = 2
+  rw [Set.ncard_singleton, Set.ncard_singleton]
 
 /-! ### Best replies must range over all original actions -/
 
@@ -524,5 +555,236 @@ theorem mid_not_bestReply_independent (p : StdSimplex ℝ (S3 1)) (r : StdSimple
     rw [hab] at hN
     nlinarith [sq_nonneg (2 * a - 1)]
   · nlinarith
+
+/-! ### Boundaries of the hypotheses
+
+Each example shows that a hypothesis of a library theorem cannot be dropped. -/
+
+open Classical in
+/-- One player with actions `false` and `true`: `badF X = {true}` if `false ∈ X`, and `∅`
+otherwise. It is monotone but does not keep nonempty families nonempty. -/
+noncomputable def badF : (∀ _ : Unit, Set Bool) →o (∀ _ : Unit, Set Bool) where
+  toFun X _ := if false ∈ X () then {true} else ∅
+  monotone' X Y h u := by
+    by_cases hx : false ∈ X ()
+    · have hy : false ∈ Y () := h () hx
+      simp only [hx, hy, ↓reduceIte, le_refl]
+    · simp only [hx, ↓reduceIte]
+      exact Set.empty_subset _
+
+open Classical in
+theorem badF_apply (X : ∀ _ : Unit, Set Bool) (u : Unit) :
+    badF X u = if false ∈ X () then {true} else ∅ := rfl
+
+theorem badF_not_keeps_nonempty : badF (fun _ ↦ {true}) () = ∅ := by
+  rw [badF_apply]
+  simp
+
+theorem deletionIter_badF_one : FiniteRationalizability.deletionIter badF 1 = fun _ ↦ {true} := by
+  rw [FiniteRationalizability.deletionIter_succ_eq]
+  funext u
+  rw [badF_apply]
+  simp
+
+theorem deletionIter_badF_two : FiniteRationalizability.deletionIter badF 2 = fun _ ↦ ∅ := by
+  rw [FiniteRationalizability.deletionIter_succ_eq, deletionIter_badF_one]
+  funext u
+  rw [badF_apply]
+  simp
+
+/-- For `badF` the round bound `∑ i, (|S i| - 1)` is `1`. -/
+example : ∑ _u : Unit, (Fintype.card Bool - 1) = 1 := by decide
+
+/-- Without the nonemptiness hypothesis the transition from index `1` to index `2` still deletes an
+action, so `deletionIter_succ_sum_eq` needs it. -/
+example :
+    FiniteRationalizability.deletionIter badF 2 ≠ FiniteRationalizability.deletionIter badF 1 := by
+  rw [deletionIter_badF_one, deletionIter_badF_two]
+  intro h
+  have := congrFun h ()
+  exact Set.singleton_ne_empty true this.symm
+
+/-- ... and the survivors at index `1` are not the greatest post-fixed point, so
+`deletionIter_sum_eq_gfp` needs it too. -/
+example : FiniteRationalizability.deletionIter badF 1 ≠ OrderHom.gfp badF := by
+  have hfalse : false ∉ OrderHom.gfp badF () := by
+    intro hf
+    have h1 : false ∈ badF (OrderHom.gfp badF) () := (OrderHom.map_gfp badF).ge () hf
+    rw [badF_apply] at h1
+    simp [hf] at h1
+  have hgfp : OrderHom.gfp badF () = ∅ := by
+    apply Set.eq_empty_of_forall_notMem
+    intro b hb
+    have h1 : b ∈ badF (OrderHom.gfp badF) () := (OrderHom.map_gfp badF).ge () hb
+    rw [badF_apply] at h1
+    simp only [hfalse, ↓reduceIte] at h1
+    exact Set.notMem_empty b h1
+  rw [deletionIter_badF_one]
+  intro h
+  have := congrFun h ()
+  rw [hgfp] at this
+  exact Set.singleton_ne_empty true this
+
+/-- A single legal step from a family with an empty survivor set can empty another player: the
+row `T` is strictly dominated vacuously, as no column survives. So `IsStrictDeletionStep.nonempty`
+needs every current survivor set to be nonempty. -/
+theorem step_from_empty_column :
+    G.IsStrictDeletionStep (fam {T} ∅) (fam ∅ ∅) ∧ ¬ (fam ∅ ∅ 0 : Set (A 0)).Nonempty := by
+  refine ⟨⟨fun i ↦ ?_, fun h ↦ ?_, fun i ↦ ?_⟩, fun ⟨_, h⟩ ↦ h⟩
+  · match i with
+    | 0 => exact Set.empty_subset _
+    | 1 => exact le_rfl
+  · have hT : T ∈ fam ∅ ∅ 0 := by rw [h]; exact rfl
+    exact hT
+  · match i with
+    | 0 =>
+      intro a ha _
+      rw [show a = T from ha]
+      refine ⟨StdSimplex.single T, fun b hb ↦ ?_, fun σ hσ ↦ ?_⟩
+      · have : b = T := by
+          by_contra hne
+          exact hb (by simp [StdSimplex.weights_single, Ne.symm hne])
+        exact this
+      · exact absurd (hσ 1 (by decide)) (Set.notMem_empty _)
+    | 1 =>
+      intro a ha
+      exact absurd ha (Set.notMem_empty _)
+
+/-- Such a family is not reachable from the whole game. -/
+example : ¬ Relation.ReflTransGen G.IsStrictDeletionStep ⊤ (fam {T} ∅) := fun h ↦
+  (Set.not_nonempty_empty) (G.nonempty_of_reflTransGen h 1)
+
+/-! ### Initially empty action types
+
+With the action types `Fin 0` and `Fin 3`, no family has nonempty components, so the hypothesis
+that `F` keeps families of nonempty sets nonempty holds vacuously for every operator. The monotone
+operator that removes each player's least survivor still deletes at the transition from index
+`N = (0 - 1) + (3 - 1) = 2` to index `3`, and already index `0` has an empty component. So the
+nonemptiness and stabilization theorems need nonempty action types. -/
+
+/-- Action types with an empty first type. -/
+def E : Fin 2 → Type
+  | 0 => Fin 0
+  | 1 => Fin 3
+
+instance instFintypeE : ∀ i, Fintype (E i)
+  | 0 => inferInstanceAs (Fintype (Fin 0))
+  | 1 => inferInstanceAs (Fintype (Fin 3))
+
+instance instLinearOrderE : ∀ i, LinearOrder (E i)
+  | 0 => inferInstanceAs (LinearOrder (Fin 0))
+  | 1 => inferInstanceAs (LinearOrder (Fin 3))
+
+/-- Keep exactly the survivors that lie above another survivor of the same player. -/
+def dropMin : (∀ i, Set (E i)) →o (∀ i, Set (E i)) where
+  toFun X i := {a | a ∈ X i ∧ ∃ b ∈ X i, b < a}
+  monotone' _ _ h i _ ha := ⟨h i ha.1, ha.2.elim fun b hb ↦ ⟨b, h i hb.1, hb.2⟩⟩
+
+theorem not_nonempty_E0 : ¬ Nonempty (E 0) := fun ⟨x⟩ ↦ (x : Fin 0).elim0
+
+/-- The nonemptiness-preservation hypothesis holds vacuously. -/
+theorem dropMin_keeps_nonempty :
+    ∀ X : ∀ i, Set (E i), (∀ i, (X i).Nonempty) → ∀ i, (dropMin X i).Nonempty :=
+  fun _ h ↦ (not_nonempty_E0 ⟨(h 0).some⟩).elim
+
+theorem sum_card_E_sub_one : ∑ i, (Fintype.card (E i) - 1) = 2 := by decide
+
+theorem le_val_of_mem_deletionIter_dropMin (n : ℕ) (a : Fin 3)
+    (ha : (a : E 1) ∈ FiniteRationalizability.deletionIter dropMin n 1) : n ≤ a.val := by
+  induction n generalizing a with
+  | zero => exact Nat.zero_le _
+  | succ n ih =>
+    rw [FiniteRationalizability.deletionIter_succ_eq] at ha
+    obtain ⟨-, b, hb, hba⟩ := ha
+    have h1 := ih b hb
+    have h2 : (b : Fin 3) < a := hba
+    have h3 := Fin.lt_def.mp h2
+    omega
+
+theorem mem_deletionIter_dropMin_one (a : Fin 3) (ha : 0 < a.val) :
+    (a : E 1) ∈ FiniteRationalizability.deletionIter dropMin 1 1 := by
+  rw [FiniteRationalizability.deletionIter_succ_eq]
+  exact ⟨Set.mem_univ _, (0 : Fin 3), Set.mem_univ _, Fin.lt_def.mpr ha⟩
+
+theorem two_mem_deletionIter_dropMin_two :
+    ((2 : Fin 3) : E 1) ∈ FiniteRationalizability.deletionIter dropMin 2 1 := by
+  rw [FiniteRationalizability.deletionIter_succ_eq]
+  exact ⟨mem_deletionIter_dropMin_one 2 (by decide), (1 : Fin 3),
+    mem_deletionIter_dropMin_one 1 (by decide), Fin.lt_def.mpr (by decide)⟩
+
+/-- With an empty action type the transition from index `N` to index `N + 1` still deletes an
+action, although `dropMin` is monotone and keeps nonempty families nonempty (vacuously): so
+`deletionIter_succ_sum_eq` needs nonempty action types. -/
+theorem dropMin_transition_deletes :
+    FiniteRationalizability.deletionIter dropMin ((∑ i, (Fintype.card (E i) - 1)) + 1) ≠
+      FiniteRationalizability.deletionIter dropMin (∑ i, (Fintype.card (E i) - 1)) := by
+  rw [sum_card_E_sub_one]
+  intro h
+  have h2 := two_mem_deletionIter_dropMin_two
+  rw [← h] at h2
+  have := le_val_of_mem_deletionIter_dropMin 3 2 h2
+  omega
+
+/-- Already the starting family has an empty component, so `deletionIter_nonempty` needs
+nonempty action types too. -/
+theorem dropMin_iter_zero_empty :
+    ¬ (FiniteRationalizability.deletionIter dropMin 0 0).Nonempty :=
+  fun ⟨x, _⟩ ↦ (x : Fin 0).elim0
+
+/-- The constant game on the same action sets: every payoff is `0`. -/
+def Gk : StrategicGame (Fin 2) A where
+  payoff _ _ := 0
+  strategy_nonempty i := match i with
+    | 0 => ⟨T⟩
+    | 1 => ⟨L⟩
+
+/-- In the constant game every action is rationalizable. -/
+theorem Gk_isSelfJustifying_top : Gk.IsSelfJustifying ⊤ := by
+  intro i a _
+  refine ⟨StdSimplex.single (fun j ↦ (Gk.strategy_nonempty j.1).some), fun _ _ _ ↦ trivial,
+    fun b _ ↦ ?_⟩
+  simp [beliefPayoff, Gk]
+
+/-- The restriction `{T} × {L}` is terminal in the constant game. -/
+theorem Gk_terminal_TL : Gk.IsStrictDeletionTerminal (fam {T} {L}) := by
+  have hne : ∀ j, (fam {T} {L} j).Nonempty
+    | 0 => ⟨T, rfl⟩
+    | 1 => ⟨L, rfl⟩
+  intro i
+  match i with
+  | 0 =>
+    intro a ha
+    rw [show a = T from ha]
+    exact Gk.not_isStrictlyDominatedIn_of_eq_singleton hne rfl
+  | 1 =>
+    intro a ha
+    rw [show a = L from ha]
+    exact Gk.not_isStrictlyDominatedIn_of_eq_singleton hne rfl
+
+/-- Terminality alone does not identify the rationalizable family: `{T} × {L}` is terminal but
+misses the rationalizable row `M`. -/
+theorem Gk_terminal_ne_rationalizableSet : fam {T} {L} ≠ Gk.rationalizableSet := by
+  intro h
+  have hM : M ∈ Gk.rationalizableSet 0 := Gk_isSelfJustifying_top.le_rationalizableSet 0 trivial
+  rw [← h] at hM
+  exact T_ne_M (show M = T from hM).symm
+
+/-- Hence that terminal state is not reachable from the whole game, which is why
+`eq_rationalizableSet_of_isStrictDeletionTerminal` assumes reachability. -/
+example : ¬ Relation.ReflTransGen Gk.IsStrictDeletionStep ⊤ (fam {T} {L}) := fun h ↦
+  Gk_terminal_ne_rationalizableSet
+    (Gk.eq_rationalizableSet_of_isStrictDeletionTerminal h Gk_terminal_TL)
+
+/-- `survivorCount` uses `Set.ncard`, which assigns `0` to an infinite set: with one player whose
+actions are the natural numbers, the whole game counts `0`. -/
+theorem survivorCount_univ_nat :
+    FiniteRationalizability.survivorCount (S := fun _ : Unit ↦ ℕ) (fun _ ↦ Set.univ) = 0 := by
+  simp [FiniteRationalizability.survivorCount, Set.Infinite.ncard Set.infinite_univ]
+
+/-- So `card_le_survivorCount` needs finite action types: a nonempty survivor set may count `0`. -/
+example : ¬ Fintype.card Unit ≤
+    FiniteRationalizability.survivorCount (S := fun _ : Unit ↦ ℕ) (fun _ ↦ Set.univ) := by
+  rw [survivorCount_univ_nat]
+  simp
 
 end FiniteRationalizabilityTest
