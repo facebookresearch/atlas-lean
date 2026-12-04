@@ -61,7 +61,8 @@ open MathlibExt.Economics.Screening
 def ProbabilityMenu (m : Menu) : Prop :=
   0 ≤ m.qL ∧ m.qL ≤ 1 ∧ 0 ≤ m.qH ∧ m.qH ≤ 1
 
-/-- Expected charge `p_L t_L + p_H t_H` under the type probabilities `p_L` and `p_H`. -/
+/-- Weighted charge `p_L t_L + p_H t_H`. It is expected revenue when both weights are
+nonnegative and sum to one. -/
 def revenueAt (pL pH : ℝ) (m : Menu) : ℝ :=
   pL * m.tL + pH * m.tH
 
