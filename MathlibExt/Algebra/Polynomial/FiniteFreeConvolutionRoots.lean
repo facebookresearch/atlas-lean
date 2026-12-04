@@ -48,8 +48,10 @@ variable {K : Type*} [Field K] [CharZero K]
 private lemma cast_factorial_ne_zero (n : ℕ) : (n.factorial : K) ≠ 0 := by
   exact Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
 
-/-- The differential form of the symmetric finite free additive convolution. The second
-polynomial supplies the coefficients of a constant-coefficient differential operator. -/
+/-- **Differential form of finite free additive convolution.** Over a characteristic-zero field,
+for `p` of degree at most `d` and arbitrary `q`, the convolution at degree `d` is the sum over
+`0 ≤ i ≤ d` of the `i`th derivative of `p` multiplied by `(d - i)! / d!` times the coefficient
+of `X ^ (d - i)` in `q`. The zeroth derivative is `p` itself. -/
 public theorem finiteFreeAdditiveConvolution_eq_sum_derivative {d : ℕ} {p : K[X]}
     (hp : p.natDegree ≤ d) (q : K[X]) :
     finiteFreeAdditiveConvolution d p q =
@@ -293,8 +295,9 @@ private lemma multiset_sum_eq_indexed {α β : Type*} [AddCommMonoid β]
       rw [← List.sum_ofFn]
       exact congrArg List.sum (List.ofFn_getElem_eq_map s.toList f).symm
 
--- For a point above all the zeros, the reciprocal logarithmic derivative moves the point
--- down by at least its height above the real axis after normalization by the degree bound.
+-- Suppose `p` has no root in the open upper half-plane and `deg p ≤ n + 1`.
+-- If `z.im > 0` and `p′(z) ≠ 0`, then `z - (n + 1) * p(z) / p′(z)` has nonpositive
+-- imaginary part. This gives the contradiction when the slot value `w` is in the upper half-plane.
 private lemma upper_splitSlot {n : ℕ} {p : ℂ[X]} (hd : p.natDegree ≤ n + 1)
     (hp : ∀ z : ℂ, 0 < z.im → p.eval z ≠ 0) {w : ℂ} (hw : 0 < w.im) :
     ∀ z : ℂ, 0 < z.im → (splitSlot n w p).eval z ≠ 0 := by
@@ -679,13 +682,15 @@ private theorem maxRealRoot_lt_transform (hp : p.Monic) (hr : p.IsRealRooted)
     p.maxRealRoot < (finiteFreeRootTransform α p).maxRealRoot :=
   (lt_add_of_pos_right _ hα).trans_le (maxRealRoot_transform_mem_Icc hp hr hd hα).1
 
-/-- The largest transform root is at most the old maximum plus the degree times `α`. -/
+/-- For a monic real-rooted polynomial of positive degree and `α > 0`, the largest root
+of `p - α * p′` is at most the largest root of `p` plus its degree times `α`. -/
 private theorem maxRealRoot_transform_le (hp : p.Monic) (hr : p.IsRealRooted)
     (hd : 0 < p.natDegree) (hα : 0 < α) :
     (finiteFreeRootTransform α p).maxRealRoot ≤ p.maxRealRoot + (p.natDegree : ℝ) * α :=
   (maxRealRoot_transform_mem_Icc hp hr hd hα).2
 
-/-- The logarithmic derivative of `p` equals `1/α` at the largest transform root. -/
+/-- For a monic real-rooted polynomial `p` of positive degree and `α > 0`, the logarithmic
+derivative of `p` equals `1/α` at the largest root of `p - α * p′`. -/
 private theorem rootBarrier_maxRealRoot_transform (hp : p.Monic) (hr : p.IsRealRooted)
     (hd : 0 < p.natDegree) (hα : 0 < α) :
     p.rootBarrier (finiteFreeRootTransform α p).maxRealRoot = α⁻¹ := by
@@ -1326,7 +1331,8 @@ private theorem inv_sum_inv_le_gap {n : ℕ} {a : Fin n → ℝ} {b : ℝ} (hb :
   exact (inv_le_inv₀ hb (inv_pos.mpr (ha i))).mpr hi
 
 /-- Among gap polynomials in a closed positive box with fixed reciprocal sum and `F ≤ 0`,
-there is one with minimal gap sum, provided there is one such polynomial at all. -/
+a minimizer of the gap sum exists if the feasible set is nonempty and applying `F` to the gap
+polynomial is continuous in the gap coordinates. -/
 private theorem exists_gapPolynomial_minimizer {n : ℕ} {l r b t : ℝ} (hl : 0 < l)
     {F : ℂ[X] → ℝ} (hF : Continuous (fun a : Fin n → ℝ ↦ F (gapPolynomial t a)))
     {a₀ : Fin n → ℝ} (ha₀ : ∀ i, a₀ i ∈ Set.Icc l r) (hb₀ : ∑ i, (a₀ i)⁻¹ = b)
