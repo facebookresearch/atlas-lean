@@ -23,7 +23,7 @@ open MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP
 open MathlibExt.Analysis.Convex
 open Matrix
 
-namespace MathlibExtTest.FiniteSynthesisLP
+namespace MathlibExtTest.GameTheory.MechanismDesign.FiniteSynthesisLP
 
 /-! ### One buyer: values 1 (type 0) and 3 (type 1) for the sale outcome 1 -/
 
@@ -367,11 +367,51 @@ example : ¬ IsDSIC auction winQ firstPriceT := by unfold IsDSIC; decide +kernel
 example : (matrix dsicReq auction *ᵥ encode winQ secondPriceT)
     (.inr (.inr (.inr (.inl ⟨1, fun _ => 1, 0⟩)))) = 0 := by decide +kernel
 
-/-- Signed weights of zero total are not a null prior fiber: the weighted truthful utility can
-be negative even when the deviation utilities vanish identically. -/
-example : (∑ b : Bool, (if b then -1 else 1 : ℚ)) = 0 ∧
-    ¬ (∑ b : Bool, (if b then -1 else 1 : ℚ) * 0) ≤
-      ∑ b : Bool, (if b then -1 else 1 : ℚ) * (if b then 1 else 0) := by
-  norm_num [Fintype.sum_bool]
+/-! ### Nonnegative zero marginals use the actual instance and row APIs -/
 
-end MathlibExtTest.FiniteSynthesisLP
+/-- A normalized nonnegative prior with zero mass on bidder 0's low type. -/
+def auctionNull : Instance (Fin 2) T2 (Fin 3) ℚ :=
+  { auction with prior := fun r => if r 0 = 1 then 1 / 2 else 0 }
+
+example : ∀ r ∈ fiber (Θ := T2) 0 0, auctionNull.prior r = 0 :=
+  prior_eq_zero_of_zero_marginal auctionNull 0 0 (by decide +kernel) (by decide +kernel)
+
+example (Q : Profile T2 → Fin 3 → ℚ) (t : Profile T2 → Fin 2 → ℚ) :
+    (∑ r ∈ fiber (Θ := T2) 0 0,
+      auctionNull.prior r * utility auctionNull Q t 0 0 (Function.update r 0 1)) = 0 ∧
+    (∑ r ∈ fiber (Θ := T2) 0 0, auctionNull.prior r * utility auctionNull Q t 0 0 r) = 0 ∧
+    (∑ r ∈ fiber (Θ := T2) 0 0, auctionNull.prior r * auctionNull.outside 0 0) = 0 :=
+  bic_row_of_zero_marginal auctionNull Q t 0 0 1 (by decide +kernel) (by decide +kernel)
+
+example : rowCoeff bayesReq auctionNull
+    (.inr (.inr (.inr (.inr (.inr (.inl ⟨0, 0, 1⟩)))))) = 0 :=
+  rowCoeff_bic_of_zero_marginal bayesReq auctionNull 0 0 1
+    (by decide +kernel) (by decide +kernel)
+
+/-! ### Signed cancellation is not a zero-weight fiber -/
+
+/-- Two signed weights cancel in bidder 0's low-type fiber. This is not a probability prior. -/
+def auctionSigned : Instance (Fin 2) T2 (Fin 3) ℚ :=
+  { auction with prior := fun r => if r 0 = 0 then (if r 1 = 0 then 1 else -1) else 0 }
+
+/-- No sale at any report, so every outcome row is a valid point mass. -/
+def cancelQ : Profile T2 → Fin 3 → ℚ := fun _ o => if o = 0 then 1 else 0
+
+/-- Bidder 0 gets a subsidy only at report `(0, 1)`; reporting high removes it. -/
+def cancelT : Profile T2 → Fin 2 → ℚ := fun r i =>
+  if i = 0 ∧ r 0 = 0 ∧ r 1 = 1 then -1 else 0
+
+def bicOnlyReq : Requirements := ⟨false, false, true, false⟩
+
+/-- Zero signed marginal does not erase the true-type BIC row: its value is `1 > 0`, so the
+semantic BIC predicate and the compiled program both reject this otherwise normalized rule. -/
+example :
+    (∑ r ∈ fiber (Θ := T2) 0 0, auctionSigned.prior r) = 0 ∧
+      ¬ IsBIC auctionSigned cancelQ cancelT ∧
+      (matrix bicOnlyReq auctionSigned *ᵥ encode cancelQ cancelT)
+        (.inr (.inr (.inr (.inr (.inr (.inl ⟨0, 0, 1⟩)))))) = 1 ∧
+      ¬ IsLPFeasible bicOnlyReq auctionSigned (encode cancelQ cancelT) := by
+  unfold IsBIC
+  decide +kernel
+
+end MathlibExtTest.GameTheory.MechanismDesign.FiniteSynthesisLP
