@@ -77,6 +77,7 @@ which need not sum to one over `j`.
 @[expose] public section
 
 open Finset MathlibExt.Probability.FiniteDist ProbabilityTheory.FiniteMixtureEM
+open Convexity.StdSimplex
 
 namespace Domains.Biology.Transcriptomics.FragmentReassignment
 
@@ -322,7 +323,7 @@ estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e10
 (`x_ij = 0` if `f_i` does not align to `t_j`). -/
 theorem eStep_eq_zero_of_notMem [Fintype κ] {i : ι} {j : κ} (hj : j ∉ D.aligned i)
     (π θ : κ → ℝ) : D.eStep π θ i j = 0 := by
-  simp [eStep, responsibility, weight, D.q_eq_zero_of_notMem i j hj]
+  simp [eStep, responsibility_apply, weight, D.q_eq_zero_of_notMem i j hj]
 
 /-- **A uniquely aligned fragment is assigned to its transcript.** If `D.aligned i = {j}` and
 `D.fragmentLik π θ i ≠ 0`, then `D.eStep π θ i j = 1`.
@@ -341,16 +342,16 @@ theorem eStep_eq_one_of_aligned_eq_singleton [Fintype κ] {π θ : κ → ℝ} {
   exact responsibility_eq_one _ (hsum ▸ hi) h0
 
 private theorem piStep_eq_proportions [Fintype ι] [Fintype κ] (x : ι → κ → ℝ) :
-    D.piStep x = proportions fun j => ∑ i, x i j + D.a j := by
+    D.piStep x = normalizeWeightsOrZero fun j => ∑ i, x i j + D.a j := by
   funext j
-  simp only [piStep, proportions]
+  simp only [piStep, normalizeWeightsOrZero_eq_div]
   rw [sum_add_distrib, sum_comm]
 
 private theorem thetaStep_eq_proportions [Fintype ι] [Fintype κ] {x : ι → κ → ℝ}
     (hrow : ∀ i, ∑ j, x i j = 1) :
-    D.thetaStep x = proportions fun j => ∑ i, x i j * D.y i + D.b j := by
+    D.thetaStep x = normalizeWeightsOrZero fun j => ∑ i, x i j * D.y i + D.b j := by
   funext j
-  simp only [thetaStep, proportions]
+  simp only [thetaStep, normalizeWeightsOrZero_eq_div]
   rw [sum_add_distrib, sum_comm]
   congr 2
   refine sum_congr rfl fun i _ => ?_
@@ -370,7 +371,8 @@ reassignment by EM", M-step display for `π̂_j`. -/
 theorem isDist_piStep [Fintype ι] [Fintype κ] {x : ι → κ → ℝ} (hx : ∀ i j, 0 ≤ x i j)
     (hpos : 0 < ∑ i, ∑ k, x i k + ∑ k, D.a k) : IsDist (D.piStep x) := by
   rw [piStep_eq_proportions]
-  refine isDist_proportions (fun j => add_nonneg (sum_nonneg fun i _ => hx i j) (D.a_nonneg j)) ?_
+  refine isDist_normalizeWeightsOrZero
+    (fun j => add_nonneg (sum_nonneg fun i _ => hx i j) (D.a_nonneg j)) ?_
   rwa [sum_add_distrib, sum_comm]
 
 /-- **The reassignment-weight update is a probability vector.** If `x i j ≥ 0` for every `i`,
@@ -385,7 +387,7 @@ theorem isDist_thetaStep [Fintype ι] [Fintype κ] {x : ι → κ → ℝ} (hx :
     (hrow : ∀ i, ∑ j, x i j = 1) (hpos : 0 < ∑ i, (D.y i : ℝ) + ∑ k, D.b k) :
     IsDist (D.thetaStep x) := by
   rw [D.thetaStep_eq_proportions hrow]
-  refine isDist_proportions (fun j => add_nonneg
+  refine isDist_normalizeWeightsOrZero (fun j => add_nonneg
     (sum_nonneg fun i _ => mul_nonneg (hx i j) (Nat.cast_nonneg _)) (D.b_nonneg j)) ?_
   rw [sum_add_distrib, sum_comm]
   convert hpos using 2
@@ -437,9 +439,9 @@ theorem mObjective_le [Fintype ι] [Fintype κ] {x : ι → κ → ℝ} (hx : �
     D.mObjective x π θ ≤ D.mObjective x (D.piStep x) (D.thetaStep x) := by
   rw [D.mObjective_eq, D.mObjective_eq, D.piStep_eq_proportions, D.thetaStep_eq_proportions hrow]
   exact add_le_add
-    (sum_mul_log_le_sum_mul_log_proportions
+    (sum_mul_log_le_sum_mul_log_normalizeWeightsOrZero
       (fun j => add_nonneg (sum_nonneg fun i _ => hx i j) (D.a_nonneg j)) hπ fun j _ => hπ0 j)
-    (sum_mul_log_le_sum_mul_log_proportions
+    (sum_mul_log_le_sum_mul_log_normalizeWeightsOrZero
       (fun j => add_nonneg (sum_nonneg fun i _ => mul_nonneg (hx i j) (Nat.cast_nonneg _))
         (D.b_nonneg j)) hθ fun j _ => hθ0 j)
 
@@ -514,16 +516,15 @@ theorem penalizedLik_le_penalizedLik_emStep [Fintype ι] [Fintype κ] {π θ : �
     add_nonneg (sum_nonneg fun i _ => hx i j) (D.a_nonneg j)
   have hB : ∀ j, 0 ≤ ∑ i, x i j * D.y i + D.b j := fun j =>
     add_nonneg (sum_nonneg fun i _ => mul_nonneg (hx i j) (Nat.cast_nonneg _)) (D.b_nonneg j)
-  have e1 : (D.emStep (π, θ)).1 = proportions fun j => ∑ i, x i j + D.a j :=
+  have e1 : (D.emStep (π, θ)).1 = normalizeWeightsOrZero fun j => ∑ i, x i j + D.a j :=
     D.piStep_eq_proportions x
-  have e2 : (D.emStep (π, θ)).2 = proportions fun j => ∑ i, x i j * D.y i + D.b j :=
+  have e2 : (D.emStep (π, θ)).2 = normalizeWeightsOrZero fun j => ∑ i, x i j * D.y i + D.b j :=
     D.thetaStep_eq_proportions fun i => D.sum_eStep (hS i)
   rw [e1, e2]
-  exact mul_le_mul (prod_rpow_le_prod_proportions_rpow hA hπ)
-    (prod_rpow_le_prod_proportions_rpow hB hθ)
+  exact mul_le_mul (prod_rpow_le_prod_normalizeWeightsOrZero_rpow hA hπ)
+    (prod_rpow_le_prod_normalizeWeightsOrZero_rpow hB hθ)
     (prod_nonneg fun j _ => Real.rpow_nonneg (hθ.1 j) _)
-    (prod_nonneg fun j _ => Real.rpow_nonneg (div_nonneg (hA j)
-      (sum_nonneg fun k _ => hA k)) _)
+    (prod_nonneg fun j _ => Real.rpow_nonneg (normalizeWeightsOrZero_nonneg hA j) _)
 
 private theorem log_rpow_of_ne_zero {x a : ℝ} (hx : 0 ≤ x) (h : x ^ a ≠ 0) :
     Real.log (x ^ a) = a * Real.log x := by

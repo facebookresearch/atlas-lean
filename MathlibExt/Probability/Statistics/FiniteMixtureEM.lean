@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import MathlibExt.Analysis.Convex.NormalizeWeightsOrZero
 public import MathlibExt.Probability.FiniteDist
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Analysis.MeanInequalities
@@ -26,21 +27,25 @@ pseudo-counts.
 ## Main definitions
 
 * `responsibility w i j`: the E-step weight `w i j / ∑ k, w i k`, which is `0` when the row sum
-  `∑ k, w i k` is `0`.
-* `proportions A j`: the normalized vector `A j / ∑ k, A k`, which is `0` when `∑ k, A k = 0`.
+  `∑ k, w i k` is `0`; it is `Convexity.StdSimplex.normalizeWeightsOrZero (w i) j`.
+
+The M-step normalizes with `Convexity.StdSimplex.normalizeWeightsOrZero`, and Gibbs' inequality is
+`Convexity.StdSimplex.prod_rpow_le_prod_rpow_normalizeWeights`.
 
 ## Main results
 
-* `responsibility_nonneg`: for nonnegative weights the responsibilities are nonnegative.
+* `responsibility_apply`: `responsibility w i j = w i j / ∑ k, w i k`.
+  `responsibility_nonneg`: for nonnegative weights the responsibilities are nonnegative.
   `sum_responsibility`: for an observation whose row sum is nonzero they sum to one.
   `responsibility_eq_one`: if only the weight of `j` is nonzero, the responsibility of `j` is
   one. `responsibility_of_eq_const_mul`: if `w i j = c * v j` for every `j` with `c ≠ 0`, the
   responsibilities of observation `i` are `v j / ∑ k, v k`.
-* `isDist_proportions`: for nonnegative `A` with positive total, `proportions A` is a probability
-  vector. `prod_rpow_le_prod_proportions_rpow` (**Gibbs' inequality, product form**): for
-  nonnegative `A` and every probability vector `p`, `∏ j, p j ^ A j ≤ ∏ j, proportions A j ^ A j`.
-  `sum_mul_log_le_sum_mul_log_proportions`: its logarithmic form
-  `∑ j, A j * log (p j) ≤ ∑ j, A j * log (proportions A j)`, for nonnegative `A` and a
+* `isDist_normalizeWeightsOrZero`: for nonnegative `A` with positive total,
+  `normalizeWeightsOrZero A` is a probability vector.
+  `prod_rpow_le_prod_normalizeWeightsOrZero_rpow`: Gibbs' inequality
+  `prod_rpow_le_prod_rpow_normalizeWeights` with the zero-total convention.
+  `sum_mul_log_le_sum_mul_log_normalizeWeightsOrZero`: its logarithmic form
+  `∑ j, A j * log (p j) ≤ ∑ j, A j * log (normalizeWeightsOrZero A j)`, for nonnegative `A` and a
   probability vector `p` with `p j > 0` wherever `A j > 0`.
 * `prod_prod_rpow_responsibility_pos`: for nonnegative weights,
   `∏ i, ∏ j, w i j ^ responsibility w i j > 0`. `prod_sum_mul_prod_prod_rpow_le`
@@ -67,7 +72,7 @@ a zero coordinate of a probability vector needs no special case: `0 ^ 0 = 1` and
 
 @[expose] public section
 
-open Finset MathlibExt.Probability.FiniteDist
+open Finset MathlibExt.Probability.FiniteDist Convexity.StdSimplex
 
 namespace ProbabilityTheory.FiniteMixtureEM
 
@@ -76,25 +81,26 @@ variable {ι κ : Type*}
 /-- **Responsibilities of a nonnegative finite mixture.** For weights `w : ι → κ → ℝ` over a
 finite type `κ`, the responsibility of component `j` for observation `i` is
 $$r_{ij} = \frac{w_{ij}}{\sum_{k} w_{ik}}.$$
-When the row sum `∑ k, w i k` is `0`, Lean's convention `x / 0 = 0` makes it `0`.
+It is the normalization `normalizeWeightsOrZero (w i)` of the row `w i`, which is `0` when the
+row sum `∑ k, w i k` is `0`.
 
 Source: M. L. Bendall et al., *Telescope: Characterization of the retrotranscriptome by accurate
 estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e1006453,
 <https://doi.org/10.1371/journal.pcbi.1006453>, Methods, "Parameter estimation and fragment
 reassignment by EM", E-step display for `E[x_ij]`. -/
 noncomputable def responsibility [Fintype κ] (w : ι → κ → ℝ) (i : ι) (j : κ) : ℝ :=
-  w i j / ∑ k, w i k
+  normalizeWeightsOrZero (w i) j
 
-/-- **Normalized proportions.** For `A : κ → ℝ` over a finite type `κ`,
-$$\operatorname{proportions}(A)_j = \frac{A_j}{\sum_k A_k}.$$
-When `∑ k, A k = 0`, Lean's convention `x / 0 = 0` makes every coordinate `0`.
+/-- **Responsibilities as quotients.** For every `i` and `j`,
+`responsibility w i j = w i j / ∑ k, w i k`, with Lean's convention `x / 0 = 0`.
 
 Source: M. L. Bendall et al., *Telescope: Characterization of the retrotranscriptome by accurate
 estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e1006453,
 <https://doi.org/10.1371/journal.pcbi.1006453>, Methods, "Parameter estimation and fragment
-reassignment by EM", M-step display for the MAP estimates of `π` and `θ`. -/
-noncomputable def proportions [Fintype κ] (A : κ → ℝ) (j : κ) : ℝ :=
-  A j / ∑ k, A k
+reassignment by EM", E-step display for `E[x_ij]`. -/
+theorem responsibility_apply [Fintype κ] (w : ι → κ → ℝ) (i : ι) (j : κ) :
+    responsibility w i j = w i j / ∑ k, w i k :=
+  normalizeWeightsOrZero_eq_div (w i) j
 
 /-- **Nonnegativity of responsibilities.** If every weight `w i j` is nonnegative, then every
 responsibility `responsibility w i j` is nonnegative.
@@ -105,7 +111,7 @@ estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e10
 reassignment by EM", E-step display. -/
 theorem responsibility_nonneg [Fintype κ] {w : ι → κ → ℝ} (hw : ∀ i j, 0 ≤ w i j) (i : ι)
     (j : κ) : 0 ≤ responsibility w i j :=
-  div_nonneg (hw i j) (sum_nonneg fun k _ => hw i k)
+  normalizeWeightsOrZero_nonneg (hw i) j
 
 /-- **Responsibilities sum to one.** If the row sum `∑ k, w i k` of observation `i` is nonzero,
 then `∑ j, responsibility w i j = 1`.
@@ -115,9 +121,8 @@ estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e10
 <https://doi.org/10.1371/journal.pcbi.1006453>, Methods, "Fragment reassignment mixture model"
 (`∑_j x_ij = 1`) and "Parameter estimation and fragment reassignment by EM", E-step display. -/
 theorem sum_responsibility [Fintype κ] (w : ι → κ → ℝ) {i : ι} (hi : ∑ k, w i k ≠ 0) :
-    ∑ j, responsibility w i j = 1 := by
-  simp only [responsibility]
-  rw [← sum_div, div_self hi]
+    ∑ j, responsibility w i j = 1 :=
+  sum_normalizeWeightsOrZero hi
 
 /-- **Responsibility of a single contributing component.** If `w i j ≠ 0` and `w i k = 0` for
 every `k ≠ j`, then `responsibility w i j = 1`.
@@ -130,7 +135,7 @@ theorem responsibility_eq_one [Fintype κ] (w : ι → κ → ℝ) {i : ι} {j :
     (h0 : ∀ k, k ≠ j → w i k = 0) : responsibility w i j = 1 := by
   have hsum : ∑ k, w i k = w i j :=
     sum_eq_single j (fun k _ hk => h0 k hk) (fun h => absurd (mem_univ j) h)
-  rw [responsibility, hsum, div_self hj]
+  rw [responsibility_apply, hsum, div_self hj]
 
 /-- **Responsibilities of proportional weights.** If `c ≠ 0` and `w i j = c * v j` for every
 `j`, then `responsibility w i j = v j / ∑ k, v k` for every `j`.
@@ -142,21 +147,19 @@ reassignment by EM", E-step display. -/
 theorem responsibility_of_eq_const_mul [Fintype κ] (w : ι → κ → ℝ) (v : κ → ℝ) {i : ι} {c : ℝ}
     (hc : c ≠ 0) (h : ∀ j, w i j = c * v j) (j : κ) :
     responsibility w i j = v j / ∑ k, v k := by
-  simp only [responsibility, h, ← mul_sum]
+  simp only [responsibility_apply, h, ← mul_sum]
   exact mul_div_mul_left _ _ hc
 
-/-- **Normalized proportions form a probability vector.** If `A j ≥ 0` for every `j` and
-`∑ j, A j > 0`, then `proportions A` is a probability vector.
+/-- **Normalized weights form a probability vector.** If `A j ≥ 0` for every `j` and
+`∑ j, A j > 0`, then `normalizeWeightsOrZero A` is a probability vector.
 
 Source: M. L. Bendall et al., *Telescope: Characterization of the retrotranscriptome by accurate
 estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e1006453,
 <https://doi.org/10.1371/journal.pcbi.1006453>, Methods, "Parameter estimation and fragment
 reassignment by EM", M-step display. -/
-theorem isDist_proportions [Fintype κ] {A : κ → ℝ} (hA : ∀ j, 0 ≤ A j) (hpos : 0 < ∑ j, A j) :
-    IsDist (proportions A) := by
-  refine ⟨fun j => div_nonneg (hA j) hpos.le, ?_⟩
-  simp only [proportions]
-  rw [← sum_div, div_self hpos.ne']
+theorem isDist_normalizeWeightsOrZero [Fintype κ] {A : κ → ℝ} (hA : ∀ j, 0 ≤ A j)
+    (hpos : 0 < ∑ j, A j) : IsDist (normalizeWeightsOrZero A) :=
+  ⟨normalizeWeightsOrZero_nonneg hA, sum_normalizeWeightsOrZero hpos.ne'⟩
 
 private theorem rpow_self_pos {x : ℝ} (a : ℝ) (h : 0 < a → 0 < x) (ha : 0 ≤ a) :
     0 < x ^ a := by
@@ -165,63 +168,25 @@ private theorem rpow_self_pos {x : ℝ} (a : ℝ) (h : 0 < a → 0 < x) (ha : 0 
     exact one_pos
   · exact Real.rpow_pos_of_pos (h h0) a
 
-private theorem prod_rpow_comm (s : Finset κ) (f : κ → ℝ) (hf : ∀ j ∈ s, 0 ≤ f j) (r : ℝ) :
-    (∏ j ∈ s, f j) ^ r = ∏ j ∈ s, f j ^ r := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [prod_insert ha, prod_insert ha,
-      Real.mul_rpow (hf a (mem_insert_self a s))
-        (prod_nonneg fun j hj => hf j (mem_insert_of_mem hj)),
-      ih fun j hj => hf j (mem_insert_of_mem hj)]
-
-/-- **Gibbs' inequality, product form.** If `A j ≥ 0` for every `j` and `p` is a probability
-vector, then
-$$\prod_j p_j^{A_j} \le \prod_j \operatorname{proportions}(A)_j^{A_j}.$$
-Real powers follow Lean's convention `0 ^ 0 = 1`.
+/-- **Gibbs' inequality with the zero-total convention.** If `A j ≥ 0` for every `j` and `p` is a
+probability vector, then
+$$\prod_j p_j^{A_j} \le \prod_j \operatorname{normalizeWeightsOrZero}(A)_j^{A_j}.$$
+This is `Convexity.StdSimplex.prod_rpow_le_prod_rpow_normalizeWeights` for `A` with positive total;
+when every `A j` is `0` both sides are `1`.
 
 Source: M. L. Bendall et al., *Telescope: Characterization of the retrotranscriptome by accurate
 estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e1006453,
 <https://doi.org/10.1371/journal.pcbi.1006453>, Methods, "Parameter estimation and fragment
 reassignment by EM", M-step display for the MAP estimates. -/
-theorem prod_rpow_le_prod_proportions_rpow [Fintype κ] {A p : κ → ℝ} (hA : ∀ j, 0 ≤ A j)
-    (hp : IsDist p) : ∏ j, p j ^ A j ≤ ∏ j, proportions A j ^ A j := by
+theorem prod_rpow_le_prod_normalizeWeightsOrZero_rpow [Fintype κ] {A p : κ → ℝ}
+    (hA : ∀ j, 0 ≤ A j) (hp : IsDist p) :
+    ∏ j, p j ^ A j ≤ ∏ j, normalizeWeightsOrZero A j ^ A j := by
   rcases (sum_nonneg fun j (_ : j ∈ univ) => hA j).eq_or_lt with h0 | hpos
   · have hz : ∀ j, A j = 0 := fun j =>
       (sum_eq_zero_iff_of_nonneg fun j _ => hA j).1 h0.symm j (mem_univ j)
     simp [hz]
-  set W := ∑ j, A j with hW
-  have hv : ∀ j, 0 ≤ proportions A j := fun j => div_nonneg (hA j) hpos.le
-  have hv1 : ∑ j, proportions A j = 1 := (isDist_proportions hA hpos).2
-  have hvv : ∀ j, 0 < proportions A j ^ proportions A j := fun j =>
-    rpow_self_pos _ (fun h => h) (hv j)
-  have hsum : ∑ j, proportions A j * (p j / proportions A j) ≤ 1 := by
-    calc ∑ j, proportions A j * (p j / proportions A j) ≤ ∑ j, p j := by
-          refine sum_le_sum fun j _ => ?_
-          rcases (hv j).eq_or_lt with h | h
-          · rw [← h, zero_mul]
-            exact hp.1 j
-          · rw [mul_div_cancel₀ _ h.ne']
-      _ = 1 := hp.2
-  have hamgm : ∏ j, (p j / proportions A j) ^ proportions A j
-      ≤ ∑ j, proportions A j * (p j / proportions A j) :=
-    Real.geom_mean_le_arith_mean_weighted univ _ _ (fun j _ => hv j) hv1
-      (fun j _ => div_nonneg (hp.1 j) (hv j))
-  have hdiv : ∏ j, (p j / proportions A j) ^ proportions A j
-      = (∏ j, p j ^ proportions A j) / ∏ j, proportions A j ^ proportions A j := by
-    rw [← prod_div_distrib]
-    exact prod_congr rfl fun j _ => Real.div_rpow (hp.1 j) (hv j) _
-  have hle := hamgm.trans hsum
-  rw [hdiv, div_le_one (prod_pos fun j _ => hvv j)] at hle
-  have hpow : ∀ q : κ → ℝ, (∀ j, 0 ≤ q j) →
-      ∏ j, q j ^ A j = (∏ j, q j ^ proportions A j) ^ W := by
-    intro q hq
-    rw [prod_rpow_comm _ _ (fun j _ => Real.rpow_nonneg (hq j) _)]
-    refine prod_congr rfl fun j _ => ?_
-    rw [← Real.rpow_mul (hq j), proportions, ← hW, div_mul_cancel₀ _ hpos.ne']
-  rw [hpow p hp.1, hpow _ hv]
-  exact Real.rpow_le_rpow (prod_nonneg fun j _ => Real.rpow_nonneg (hp.1 j) _) hle hpos.le
+  simpa only [normalizeWeightsOrZero_eq_div, normalizeWeights_of_pos hpos] using
+    prod_rpow_le_prod_rpow_normalizeWeights hA hp.1 hp.2
 
 private theorem log_rpow_eq {x a : ℝ} (h : 0 < x ∨ a = 0) :
     Real.log (x ^ a) = a * Real.log x := by
@@ -231,21 +196,21 @@ private theorem log_rpow_eq {x a : ℝ} (h : 0 < x ∨ a = 0) :
 
 /-- **Gibbs' inequality, logarithmic form.** If `A j ≥ 0` for every `j`, `p` is a probability
 vector and `p j > 0` whenever `A j > 0`, then
-$$\sum_j A_j \log p_j \le \sum_j A_j \log \operatorname{proportions}(A)_j.$$
+$$\sum_j A_j \log p_j \le \sum_j A_j \log \operatorname{normalizeWeightsOrZero}(A)_j.$$
 
 Source: M. L. Bendall et al., *Telescope: Characterization of the retrotranscriptome by accurate
 estimation of transposable element expression*, PLoS Comput. Biol. 15 (2019) e1006453,
 <https://doi.org/10.1371/journal.pcbi.1006453>, Methods, "Parameter estimation and fragment
 reassignment by EM", M-step display for the MAP estimates. -/
-theorem sum_mul_log_le_sum_mul_log_proportions [Fintype κ] {A p : κ → ℝ} (hA : ∀ j, 0 ≤ A j)
-    (hp : IsDist p) (hpos : ∀ j, 0 < A j → 0 < p j) :
-    ∑ j, A j * Real.log (p j) ≤ ∑ j, A j * Real.log (proportions A j) := by
-  have hv : ∀ j, 0 ≤ proportions A j := fun j =>
-    div_nonneg (hA j) (sum_nonneg fun k _ => hA k)
-  have hvpos : ∀ j, 0 < A j → 0 < proportions A j := fun j h =>
-    div_pos h (h.trans_le (single_le_sum (fun k _ => hA k) (mem_univ j)))
+theorem sum_mul_log_le_sum_mul_log_normalizeWeightsOrZero [Fintype κ] {A p : κ → ℝ}
+    (hA : ∀ j, 0 ≤ A j) (hp : IsDist p) (hpos : ∀ j, 0 < A j → 0 < p j) :
+    ∑ j, A j * Real.log (p j) ≤ ∑ j, A j * Real.log (normalizeWeightsOrZero A j) := by
+  have hvpos : ∀ j, 0 < A j → 0 < normalizeWeightsOrZero A j := fun j h => by
+    rw [normalizeWeightsOrZero_eq_div]
+    exact div_pos h (h.trans_le (single_le_sum (fun k _ => hA k) (mem_univ j)))
   have hp' : ∀ j, 0 < p j ^ A j := fun j => rpow_self_pos _ (hpos j) (hA j)
-  have hv' : ∀ j, 0 < proportions A j ^ A j := fun j => rpow_self_pos _ (hvpos j) (hA j)
+  have hv' : ∀ j, 0 < normalizeWeightsOrZero A j ^ A j := fun j =>
+    rpow_self_pos _ (hvpos j) (hA j)
   have hor : ∀ (x : κ → ℝ), (∀ j, 0 < A j → 0 < x j) → ∀ j, 0 < x j ∨ A j = 0 := by
     intro x hx j
     rcases (hA j).eq_or_lt with h | h
@@ -254,10 +219,11 @@ theorem sum_mul_log_le_sum_mul_log_proportions [Fintype κ] {A p : κ → ℝ} (
   calc ∑ j, A j * Real.log (p j) = ∑ j, Real.log (p j ^ A j) :=
         sum_congr rfl fun j _ => (log_rpow_eq (hor p hpos j)).symm
     _ = Real.log (∏ j, p j ^ A j) := (Real.log_prod (fun j _ => (hp' j).ne')).symm
-    _ ≤ Real.log (∏ j, proportions A j ^ A j) :=
-        Real.log_le_log (prod_pos fun j _ => hp' j) (prod_rpow_le_prod_proportions_rpow hA hp)
-    _ = ∑ j, Real.log (proportions A j ^ A j) := Real.log_prod (fun j _ => (hv' j).ne')
-    _ = ∑ j, A j * Real.log (proportions A j) :=
+    _ ≤ Real.log (∏ j, normalizeWeightsOrZero A j ^ A j) :=
+        Real.log_le_log (prod_pos fun j _ => hp' j)
+          (prod_rpow_le_prod_normalizeWeightsOrZero_rpow hA hp)
+    _ = ∑ j, Real.log (normalizeWeightsOrZero A j ^ A j) := Real.log_prod (fun j _ => (hv' j).ne')
+    _ = ∑ j, A j * Real.log (normalizeWeightsOrZero A j) :=
         sum_congr rfl fun j _ => log_rpow_eq (hor _ hvpos j)
 
 /-- **Positivity of the responsibility-weighted geometric product.** If every weight `w i j` is
@@ -272,7 +238,7 @@ theorem prod_prod_rpow_responsibility_pos [Fintype ι] [Fintype κ] {w : ι → 
     (hw : ∀ i j, 0 ≤ w i j) : 0 < ∏ i, ∏ j, w i j ^ responsibility w i j :=
   prod_pos fun i _ => prod_pos fun j _ => by
     rcases (hw i j).eq_or_lt with h | h
-    · rw [responsibility, ← h, zero_div, Real.rpow_zero]
+    · rw [responsibility_apply, ← h, zero_div, Real.rpow_zero]
       exact one_pos
     · exact Real.rpow_pos_of_pos h _
 
@@ -325,6 +291,7 @@ theorem prod_sum_mul_prod_prod_rpow_le [Fintype ι] [Fintype κ] {w w' : ι → 
     (hw : ∀ i j, 0 ≤ w i j) (hw' : ∀ i j, 0 ≤ w' i j) :
     (∏ i, ∑ j, w i j) * ∏ i, ∏ j, w' i j ^ responsibility w i j
       ≤ (∏ i, ∑ j, w' i j) * ∏ i, ∏ j, w i j ^ responsibility w i j := by
+  simp only [responsibility_apply]
   rw [← prod_mul_distrib, ← prod_mul_distrib]
   exact prod_le_prod₀ (fun i _ => mul_nonneg (sum_nonneg fun j _ => hw i j)
     (prod_nonneg fun j _ => Real.rpow_nonneg (hw' i j) _))

@@ -70,6 +70,24 @@ example : D3.y 0 ≠ 1 := by
 example : D3.uniqueCount 1 = 1 ∧ D3.uniqueCount 0 = 0 ∧ D3.uniqueCount 2 = 0 := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
+/-- A fragment with no alignment is not ambiguous and is unique for no transcript: fragment `0`
+aligns nowhere and fragment `1` only to `t_0`. -/
+noncomputable def D0 : ReassignmentData (Fin 2) (Fin 2) where
+  q := ![![0, 0], ![1, 0]]
+  aligned := ![∅, {0}]
+  a := 0
+  b := 0
+  q_nonneg i j := by fin_cases i <;> fin_cases j <;> norm_num
+  q_eq_zero_of_notMem i j h := by fin_cases i <;> fin_cases j <;> simp_all
+  a_nonneg _ := le_rfl
+  b_nonneg _ := le_rfl
+
+example : D0.y 0 = 0 := by
+  simp [ReassignmentData.y, D0]
+
+example : D0.uniqueCount 0 = 1 ∧ D0.uniqueCount 1 = 0 := by
+  refine ⟨?_, ?_⟩ <;> decide
+
 /-! ### Weights, likelihood factors and the complete-data likelihood -/
 
 /-- `π_0 θ_0 q_20 = (1/4)(1/2)(1/2)`: the ambiguous fragment carries the `θ` factor. -/
@@ -113,7 +131,7 @@ example : D3.completeLik π0 θ0 ![![0, 0, 0], ![0, 0, 0], ![2, 0, 0]] = 1 / 256
 theorem eStep_eq : D3.eStep π0 θ0 = x1 := by
   funext i j
   fin_cases i <;> fin_cases j <;>
-    simp [ReassignmentData.eStep, responsibility, ReassignmentData.weight, ReassignmentData.y,
+    simp [ReassignmentData.eStep, responsibility_apply, ReassignmentData.weight, ReassignmentData.y,
       D3, π0, θ0, x1, Fin.sum_univ_three] <;> norm_num
 
 /-- The responsibility uses the fragment's own row: `4/5`, not `1/2` (equal split) or `1/16`. -/
@@ -127,12 +145,13 @@ theorem piStep_x1 : D3.piStep x1 = ![3 / 10, 5 / 18, 19 / 45] := by
   funext j
   fin_cases j <;> simp [ReassignmentData.piStep, D3, x1, Fin.sum_univ_three] <;> norm_num
 
-/-- `θ̂ = (4/5, 2/3 + 1, 1/3 + 1/5 + 1) / 4`: only the ambiguous fragments `1` and `2` count. -/
+/-- Fragments `1` and `2` are ambiguous and fragment `0` is not: `∑ i, y i = 2`. -/
 theorem sum_y : ∑ i, (D3.y i : ℝ) = 2 := by
   rw [Fin.sum_univ_three]
   simp [ReassignmentData.y, D3]
   norm_num
 
+/-- `θ̂ = (4/5, 2/3 + 1, 1/3 + 1/5 + 1) / 4`: only the ambiguous fragments `1` and `2` count. -/
 theorem thetaStep_x1 : D3.thetaStep x1 = ![1 / 5, 5 / 12, 23 / 60] := by
   funext j
   rw [ReassignmentData.thetaStep, sum_y]
