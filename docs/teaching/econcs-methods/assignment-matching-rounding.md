@@ -18,7 +18,7 @@ These three weeks ask when a linear program over a combinatorial structure has a
 
 - `doublyStochastic` and `mem_doublyStochastic_iff_sum` ([Mathlib source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/DoublyStochasticMatrix.lean)): $X \in$ `doublyStochastic R n` exactly when every entry is nonnegative, every row sums to $1$ and every column sums to $1$.
 - `doublyStochastic_eq_convexHull_permMatrix` and `extremePoints_doublyStochastic` ([Mathlib source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Birkhoff.lean)): the doubly stochastic matrices are the convex hull of the permutation matrices, and the permutation matrices are exactly its extreme points.
-- In `MathlibExt.Combinatorics.SquareAssignment` ([source](../../../MathlibExt/Combinatorics/SquareAssignment.lean)): `assignmentValue v X` $= \sum_i \sum_j v_{ij} X_{ij}$, `permValue v σ` $= \sum_i v_{i\,\sigma(i)}$ (agent $i$ gets job $\sigma(i)$), `exists_perm_assignmentValue_le`, `exists_perm_le_assignmentValue`, `exists_permMatrix_isMaxOn`, `exists_permMatrix_isMinOn` and `assignmentValue_le_of_forall_permValue_le`.
+- In `MathlibExt.Combinatorics.SquareAssignment` ([source](../../../MathlibExt/Combinatorics/SquareAssignment.lean)): `assignmentValue v X` $= \sum_i \sum_j v_{ij} X_{ij}$, `permValue v σ` $= \sum_i v_{i\,\sigma(i)}$ (agent $i$ gets job $\sigma(i)$), `exists_perm_assignmentValue_le`, `exists_permMatrix_isMaxOn`, `exists_permMatrix_isMinOn` and `assignmentValue_le_of_forall_permValue_le`.
 
 ### Lesson
 
@@ -28,7 +28,7 @@ These three weeks ask when a linear program over a combinatorial structure has a
 
 $$\sum_{i,j} v_{ij} X_{ij} = \sum_\sigma \lambda_\sigma \sum_i v_{i\,\sigma(i)} \le \max_\sigma \sum_i v_{i\,\sigma(i)}.$$
 
-A weighted average never exceeds its largest term. This is `exists_perm_assignmentValue_le`: for *every* doubly stochastic $X$ and *every* real valuation matrix, some permutation is at least as good. Nothing is assumed about optimality of $X$, and negative valuations are allowed. Reversing the inequality gives the cost version, `exists_perm_le_assignmentValue`, and applying it to a best permutation gives `exists_permMatrix_isMaxOn`: the linear program's maximum is attained at a permutation matrix.
+The existing Atlas lemma [`MetaMathlibExt.exists_perm_sum_le_of_mem_doublyStochastic`](../../../MathlibExt/Analysis/Matrix/TraceEigenvalues.lean) uses this decomposition to prove the cost inequality: some permutation costs no more than the fractional assignment. Apply it to the negated valuations for the welfare inequality. A weighted average never exceeds its largest term. This is `exists_perm_assignmentValue_le`: for *every* doubly stochastic $X$ and *every* real valuation matrix, some permutation is at least as good. Nothing is assumed about optimality of $X$, and negative valuations are allowed. Choosing a best permutation over the finite set of permutations then gives `exists_permMatrix_isMaxOn`: the linear program's maximum is attained at a permutation matrix.
 
 *Worked: two agents, two jobs.* Valuations (rows are agents, columns are jobs)
 
