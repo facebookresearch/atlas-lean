@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/KanComplex/FundamentalGroupoid.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/KanComplex/PtSimplexEquiv.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/KanComplex/HomotopyGroup.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/HomotopyGroupMap.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexW.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexWRetract.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/KanHomotopyGroups.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18792",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original Mathlib and simplicial-model formalization contributors; Joel Riou and other original license/author credits retained.",
+  "proof_scope": "Kan fundamental-groupoid comparison, pointed-simplex equivalence structures, all-degree based homotopy groups and maps, positive-degree group operations, and structural Kan weak-equivalence identity/composition/postcomposition/retract closure.",
+  "validation": "Six production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 98 exact full public type/axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
