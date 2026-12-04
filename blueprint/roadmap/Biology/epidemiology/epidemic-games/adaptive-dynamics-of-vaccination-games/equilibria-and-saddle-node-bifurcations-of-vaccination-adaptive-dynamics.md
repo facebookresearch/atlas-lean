@@ -4,7 +4,7 @@
 
 $$E(P,p)=-rP-\pi(p)\,(1-P),$$
 
-where $0<r<1$ is the relative risk of vaccination versus infection, and $\pi(p)$ is the probability that an unvaccinated individual is eventually infected at uptake $p$: $\pi$ is smooth and non-increasing on $[0,1]$, $\pi(0)=1$, $\pi(p)>0$ for $p<p^\ast$ and $\pi(p)=0$ for $p\ge p^\ast$, the herd-immunity threshold. (The source lists $0<\pi(p)<1$ on all of $[0,1]$ among its assumptions; that contradicts $\pi(0)=1$ and $\pi=0$ beyond $p^\ast$, and the page keeps the part of it that is consistent with them, $\pi>0$ below $p^\ast$.) If a fraction $\epsilon\in[0,1]$ of the population plays $P$ and the rest plays $Q$, then $p=\epsilon P+(1-\epsilon)Q$, and the adaptive dynamics $\dot P=\partial_PE(P,\epsilon P+(1-\epsilon)Q)\big|_{P=Q}$ is the scalar ODE
+where $0<r<1$ is the relative risk of vaccination versus infection, and $\pi(p)$ is the probability that an unvaccinated individual is eventually infected at uptake $p$: $\pi$ is smooth and non-increasing on $[0,1]$, $\pi(0)=1$, $\pi(p)>0$ for $p<p^\ast$ and $\pi(p)=0$ for $p\ge p^\ast$, the herd-immunity threshold. (The source lists $0<\pi(p)<1$ on all of $[0,1]$ among its assumptions; that contradicts $\pi(0)=1$ and $\pi=0$ beyond $p^\ast$. The page keeps its part $\pi>0$ below $p^\ast$ and drops $\pi<1$, which no clause uses.) If a fraction $\epsilon\in[0,1]$ of the population plays $P$ and the rest plays $Q$, then $p=\epsilon P+(1-\epsilon)Q$, and the adaptive dynamics $\dot P=\partial_PE(P,\epsilon P+(1-\epsilon)Q)\big|_{P=Q}$ is the scalar ODE
 
 $$\dot P=f(P):=\pi(P)-r-\epsilon\,\pi'(P)\,(1-P).$$
 
@@ -13,16 +13,16 @@ $$\dot P=f(P):=\pi(P)-r-\epsilon\,\pi'(P)\,(1-P).$$
 1. There is at least one equilibrium in $(0,p^\ast)$, since $f(0)=(1-r)-\epsilon\pi'(0)>0$ and $f(1)=-r<0$.
 2. If $\pi$ is convex, there is a unique equilibrium $P_0$; it is stable, no individual gains by deviating from it in the payoff (2.3) of the source, $E\bigl(P,\epsilon P+(1-\epsilon)P_0\bigr)\le E(P_0,P_0)$ for every $P\in[0,1]$ (the source's "Nash"), it is decreasing in $r$ and increasing in $\epsilon$, and
 
-$$P_0\in\bigl[\pi^{-1}(r),\ p^\ast\bigr),$$
+    $$P_0\in\bigl[\pi^{-1}(r),\ p^\ast\bigr),$$
 
-where $\pi^{-1}(r)$ is the point $x\in[0,1]$ with $\pi(x)=r$.
+    where $\pi^{-1}(r)$ is the point $x\in[0,1]$ with $\pi(x)=r$.
 
-(The source's upper bound also involves $(\pi')^{-1}\bigl(\frac{1-r}{\epsilon}\bigr)$, but $\pi'\le0$ never takes the positive value $\frac{1-r}{\epsilon}$, so that term is undefined and is dropped here.)
+    (The source's upper bound also involves $(\pi')^{-1}\bigl(\frac{1-r}{\epsilon}\bigr)$, but $\pi'\le0$ never takes the positive value $\frac{1-r}{\epsilon}$, so that term is undefined and is dropped here.)
 
 3. For general $\pi$, if all equilibria are non-degenerate, their number is odd and they alternate between stable and unstable, starting with a stable one at the lowest uptake.
 4. As $r$ or $\epsilon$ varies, bifurcations occur only at degenerate equilibria ($f'(P)=0$). The bifurcation diagram in $r$ is the graph of $P\mapsto\pi(P)-\epsilon\pi'(P)(1-P)$ rotated by $\pi/2$ and cut off at the levels $0$ and $1$; at the uptakes $P$ with $\pi'(P)\neq0$, the diagram in $\epsilon$ is likewise the rotated graph of $P\mapsto\frac{\pi(P)-r}{\pi'(P)(1-P)}$ cut off at $0$ and $1$.
 
-For convex $\pi$, as $r\to0$ the equilibrium $P_0$ tends to $p^\ast$, and for $\epsilon=0$, where $P_0=\pi^{-1}(r)$, it tends to $0$ as $r\to1$; so no bounds on $P_0$ independent of $r$ and $\epsilon$ hold.
+For convex $\pi$, as $r\to0$ the equilibrium $P_0$ tends to $p^\ast$, and for $\epsilon=0$, where $P_0=\pi^{-1}(r)$, it tends to $0$ as $r\to1$; so $0<P_0<p^\ast$, and $0$ and $p^\ast$ are the best bounds on $P_0$ independent of $r$ and $\epsilon$: if $a\le P_0\le b$ for every $r\in(0,1)$ and $\epsilon\in[0,1]$, then $a\le0$ and $p^\ast\le b$ (the source's Remark 3.2, with Theorem 3.1).
 
 ## Remarks
 
@@ -42,7 +42,7 @@ The source calls the unique equilibrium a Nash equilibrium: "When an equilibrium
 
 ## Expansion
 
-Equilibria solve $\pi(P)-r=\epsilon\pi'(P)(1-P)$. The left side decreases from $1-r$ at $P=0$ to $-r$ beyond $p^\ast$; the right side is non-positive and vanishes beyond $p^\ast$, so the graphs cross in $(0,p^\ast)$. Convexity of $\pi$ makes $f$ strictly decreasing ($f'=(1+\epsilon)\pi'-\epsilon\pi''(1-P)<0$ where $\pi'<0$), giving uniqueness and stability; implicit differentiation of $f(P_0;r,\epsilon)=0$ gives the monotonicity in $r$ and $\epsilon$, and evaluating the sign of $f$ at the endpoints of the stated interval localizes $P_0$. For general $\pi$, $f$ is positive at $0$ and negative at $1$, so its simple zeros alternate in the sign of $f'$, i.e. between stable and unstable, and their number is odd. Since $f$ depends affinely on $r$ (and on $\epsilon$), a parameter change can only shift the graph, so equilibria are born or destroyed only at tangencies, that is at degenerate equilibria, and solving $f=0$ for the parameter (for $\epsilon$, where $\pi'\neq0$) gives the bifurcation curves as rotated graphs.
+Equilibria solve $\pi(P)-r=\epsilon\pi'(P)(1-P)$. The left side decreases from $1-r$ at $P=0$ to $-r$ beyond $p^\ast$; the right side is non-positive and vanishes beyond $p^\ast$, so the graphs cross in $(0,p^\ast)$. Convexity of $\pi$ makes $f$ strictly decreasing ($f'=(1+\epsilon)\pi'-\epsilon\pi''(1-P)<0$ where $\pi'<0$), giving uniqueness and stability; implicit differentiation of $f(P_0;r,\epsilon)=0$ gives the monotonicity in $r$ and $\epsilon$, and evaluating the sign of $f$ at the endpoints of the stated interval localizes $P_0$. For general $\pi$, $f$ is positive at $0$ and negative at $1$, so its simple zeros alternate in the sign of $f'$, i.e. between stable and unstable, and their number is odd. Since $f$ depends affinely on $r$ (and on $\epsilon$), a parameter change can only shift the graph, so equilibria are born or destroyed only at tangencies, that is at degenerate equilibria, and solving $f=0$ for the parameter (for $\epsilon$, where $\pi'\neq0$) gives the bifurcation curves as rotated graphs. Since $\pi(0)=1>r$, $\pi^{-1}(r)>0$, so item 2 gives $0<P_0<p^\ast$; and if $a\le P_0\le b$ for every $r$ and $\epsilon$, letting $r\to0$ gives $p^\ast\le b$, and letting $r\to1$ at $\epsilon=0$ gives $a\le0$.
 
 ## Sources
 
