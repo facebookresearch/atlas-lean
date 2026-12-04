@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.MaximalInRange
 public import MathlibExt.GameTheory.MechanismDesign.RandomizedTruthfulness
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import MathlibExt.Probability.FiniteProbability
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -27,18 +28,23 @@ laws of `D`. It then samples an outcome from that law. Laws are probability mass
 `∑ a, (μ a).toReal * φ a`. The expected welfare of a law is derived from the welfare of each
 outcome; it is not a separate primitive.
 
-The *expected Groves payment* of agent `i` is `h i v - E_{L v}[∑_{j ≠ i} v j]`. It is also
-the expectation of the realized Groves payment `h i v - ∑_{j ≠ i} v j a` of the sampled outcome
-`a`. A risk-neutral quasilinear agent with true valuation `v i` then gets expected utility
-`E_{L v'}[welfare v] - h i v` after reporting the profile `v'`. The law chosen after a deviation
-is in the same fixed range `D`, so truthful reporting maximizes expected utility.
+The *expected Groves payment* of agent `i` for a pivot term `h` is
+`h i v - E_{L v}[∑_{j ≠ i} v j]`. It is also the expectation of the realized Groves payment
+`h i v - ∑_{j ≠ i} v j a` of the sampled outcome `a`. When `h` does not depend on agent `i`'s
+own report (`VCG.IndependentOfOwn h`), a risk-neutral quasilinear agent with true valuation `v i`
+gets expected utility `E_{L v'}[welfare v] - h i v` under any unilateral deviation
+`v' = Function.update v i w` holding the other reports fixed. Because `L` is MIDR, `L v`
+maximizes expected welfare at `v` over the fixed range `D` and `L v'` belongs to `D`, so
+truthful reporting maximizes expected utility.
 
-The bridge to `RandomizedMechanism` (a law on deterministic rules with payments) asks for two
-things. First, the sampled outcome at each report profile has the MIDR law. Second, there is an
-outcome-dependent payment `q`: every rule in the support charges `q` of the outcome it samples.
-The mean of `q` under the outcome law must be the expected Groves payment. That equality holds
-after averaging over the outcome law; a fixed seed's realized charge need not equal it. The
-mechanism is then truthful in expectation (`RandomizedMechanism.IsTruthfulInExpectation`).
+The bridge to `RandomizedMechanism` (a law on deterministic rules with payments) asks for an
+MIDR rule `L`, an own-report-independent pivot `h` (`VCG.IndependentOfOwn h`), and two
+implementation conditions. First, the sampled outcome at each report profile has the MIDR law.
+Second, there is an outcome-dependent payment `q`: every rule in the support charges `q` of the
+outcome it samples, and the mean of `q` under the outcome law equals the expected Groves payment
+for `h`. That equality holds after averaging over the outcome law; a fixed seed's realized charge
+need not equal it. The mechanism is then truthful in expectation
+(`RandomizedMechanism.IsTruthfulInExpectation`).
 
 Truthfulness in expectation does not give universal truthfulness. In the fair report-switched
 coin, the outcome is a fair coin over `{false, true}` at every report, so every report has the
@@ -49,11 +55,13 @@ alone and which charges nothing, is universally truthful.
 
 ## Main results
 
-* `expectedUtility_truthful`: MIDR with expected Groves payments gives truthful reporting at
-  least the expected utility of any unilateral deviation, for a risk-neutral agent.
+* `expectedUtility_truthful`: MIDR with expected Groves payments and own-report-independent
+  pivot terms gives truthful reporting at least the expected utility of any unilateral deviation,
+  for a risk-neutral agent.
 * `isTruthfulInExpectation_of_payments`, `isTruthfulInExpectation_realizedGroves`,
   `isTruthfulInExpectation_expectedGroves`: bridges to
-  `RandomizedMechanism.IsTruthfulInExpectation` with realized or expected Groves payments.
+  `RandomizedMechanism.IsTruthfulInExpectation` with realized or expected Groves payments and
+  own-report-independent pivots.
 * `sampled_mem_of_support_subset`: a range of laws supported on feasible outcomes makes every
   sampled outcome feasible.
 * `isMaximalInDistributionalRange_pure`: an MIR rule is MIDR over the point-mass laws of its
@@ -85,14 +93,8 @@ variable {A : Type*} [Fintype A]
 /-- **Expectation under a finite law.** `E_μ[φ] = ∑ a, μ(a) φ(a)`. -/
 noncomputable def expectation (μ : PMF A) (φ : A → ℝ) : ℝ := ∑ a, (μ a).toReal * φ a
 
-/-- **Normalization.** The real masses of a law sum to `1`. -/
-theorem sum_toReal (μ : PMF A) : ∑ a, (μ a).toReal = 1 := by
-  have h := μ.tsum_coe
-  rw [tsum_fintype] at h
-  rw [← ENNReal.toReal_sum fun a _ ↦ μ.apply_ne_top a, h, ENNReal.toReal_one]
-
 theorem expectation_const (μ : PMF A) (c : ℝ) : expectation μ (fun _ ↦ c) = c := by
-  rw [expectation, ← sum_mul, sum_toReal, one_mul]
+  rw [expectation, ← sum_mul, Probability.FiniteProbability.sum_toReal_eq_one, one_mul]
 
 theorem expectation_add (μ : PMF A) (φ ψ : A → ℝ) :
     expectation μ (fun a ↦ φ a + ψ a) = expectation μ φ + expectation μ ψ := by
@@ -169,8 +171,9 @@ every law of `D` (Dughmi 2011, §2.2). -/
 def IsMaximalInDistributionalRange (D : Set (PMF A)) (L : (ι → A → ℝ) → D) : Prop :=
   ∀ (v : ι → A → ℝ) (μ : D), expectedWelfare v (μ : PMF A) ≤ expectedWelfare v (L v : PMF A)
 
-/-- **The deviation step.** The law chosen at any report profile `v'` is in the fixed range,
-so its expected welfare under the true profile `v` is at most that of the law chosen at `v`. -/
+/-- **Welfare bound against other report profiles.** For an MIDR rule, `L v` maximizes expected
+welfare at `v` over `D`; since `L v'` belongs to `D`, its expected welfare at `v` is at most
+that of `L v`. -/
 theorem IsMaximalInDistributionalRange.expectedWelfare_le {D : Set (PMF A)}
     {L : (ι → A → ℝ) → D} (hL : IsMaximalInDistributionalRange D L) (v v' : ι → A → ℝ) :
     expectedWelfare v (L v' : PMF A) ≤ expectedWelfare v (L v : PMF A) :=
@@ -257,11 +260,12 @@ theorem hasExpectedUtility_of_payments
   · rw [PMF.mem_support_iff, not_not] at hg
     simp [hg]
 
-/-- **MIDR randomized mechanisms are truthful in expectation.** Suppose the outcome sampled
-at every report profile has the MIDR law, and every rule in the support charges the
-outcome-dependent payment `q r i` of the outcome it samples. Suppose also that the mean of
-`q r i` under the outcome law `L r` is the expected Groves payment. Then the randomized
-mechanism is truthful in expectation for quasilinear agents. -/
+/-- **MIDR randomized mechanisms are truthful in expectation.** Suppose `L` is MIDR over `D`,
+the pivot terms `h` do not depend on an agent's own report (`VCG.IndependentOfOwn h`), the
+outcome sampled by `M` at every report profile `r` has law `L r`, every rule in the support of
+`M` charges the outcome-dependent payment `q r i` of the outcome it samples, and the mean of
+`q r i` under `L r` equals the expected Groves payment for `h`. Then `M` is truthful in
+expectation for quasilinear agents. -/
 theorem isTruthfulInExpectation_of_payments {D : Set (PMF A)} {L : (ι → A → ℝ) → D}
     (hL : IsMaximalInDistributionalRange D L) {h : ι → (ι → A → ℝ) → ℝ}
     (hh : VCG.IndependentOfOwn h)
@@ -276,8 +280,11 @@ theorem isTruthfulInExpectation_of_payments {D : Set (PMF A)} {L : (ι → A →
   simp only [hlaw, hq]
   exact expectedUtility_truthful hL hh i θ t
 
-/-- **Realized Groves payments.** Each rule in the support charges the Groves payment of the
-outcome it samples. -/
+/-- **Truthfulness in expectation with realized Groves payments.** If `L` is MIDR over `D`, the
+pivot `h` is independent of the agent's own report, the outcome marginal of `M` at every report
+profile `r` equals `L r`, and every rule in the support of `M` charges each agent the realized
+Groves payment `h i r - VCG.othersWelfare r i (g r).1` of the sampled outcome, then `M` is
+truthful in expectation for quasilinear utility. -/
 theorem isTruthfulInExpectation_realizedGroves {D : Set (PMF A)} {L : (ι → A → ℝ) → D}
     (hL : IsMaximalInDistributionalRange D L) {h : ι → (ι → A → ℝ) → ℝ}
     (hh : VCG.IndependentOfOwn h)
@@ -288,8 +295,11 @@ theorem isTruthfulInExpectation_realizedGroves {D : Set (PMF A)} {L : (ι → A 
   isTruthfulInExpectation_of_payments hL hh M hlaw (fun r i a ↦ h i r - VCG.othersWelfare r i a)
     hpay fun r i ↦ expectation_realizedGroves (fun u ↦ (L u : PMF A)) h r i
 
-/-- **Expected Groves payments.** Each rule in the support charges the expected Groves payment,
-whatever outcome it samples. -/
+/-- **Truthfulness in expectation with expected Groves payments.** If `L` is MIDR over `D`, the
+pivot `h` is independent of the agent's own report, the outcome marginal of `M` at every report
+profile `r` equals `L r`, and every rule in the support of `M` charges the expected Groves
+payment vector `expectedGrovesPayment L h r` regardless of the sampled outcome, then `M` is
+truthful in expectation for quasilinear utility. -/
 theorem isTruthfulInExpectation_expectedGroves {D : Set (PMF A)} {L : (ι → A → ℝ) → D}
     (hL : IsMaximalInDistributionalRange D L) {h : ι → (ι → A → ℝ) → ℝ}
     (hh : VCG.IndependentOfOwn h)
@@ -303,9 +313,9 @@ theorem isTruthfulInExpectation_expectedGroves {D : Set (PMF A)} {L : (ι → A 
     (fun g hg r i ↦ by rw [hpay g hg r]) fun r i ↦ expectation_const _ _
 
 omit [Fintype ι] [Fintype A] [DecidableEq ι] in
-/-- **Sampled outcomes are feasible.** If every law of the range is supported on the feasible
-set `F` and the randomized mechanism samples the MIDR law, every rule in its support chooses a
-feasible outcome at every report profile. -/
+/-- **Sampled outcomes are feasible.** If every law in `D` is supported on the feasible set `F`
+and the outcome marginal of `M` at every report profile `r` equals `L r`, then every rule in the
+support of `M` chooses a feasible outcome at every report profile. -/
 theorem sampled_mem_of_support_subset {D : Set (PMF A)} {L : (ι → A → ℝ) → D} {F : Set A}
     (hD : ∀ μ ∈ D, μ.support ⊆ F) (M : RandomizedMechanism (fun _ : ι ↦ A → ℝ) (A × (ι → ℝ)))
     (hlaw : ∀ r, M.map (fun g ↦ (g r).1) = L r) {g : (ι → A → ℝ) → A × (ι → ℝ)}
@@ -394,7 +404,9 @@ theorem coinRule_mem_support (c : Bool) : coinRule c ∈ fairCoinMechanism.suppo
   rw [fairCoinMechanism, PMF.support_map]
   exact ⟨c, by simp [fairLaw], rfl⟩
 
-/-- **Truthful in expectation but not universally truthful.** -/
+/-- **Not universally truthful.** The fair report-switched coin is not universally truthful
+(paired with `fairCoin_isTruthfulInExpectation`, this separates truthfulness in expectation from
+universal truthfulness). -/
 theorem fairCoin_not_isUniversallyTruthful :
     ¬ fairCoinMechanism.IsUniversallyTruthful (Taxation.quasilinearUtility (fun _ θ ↦ θ)) := by
   intro hu
