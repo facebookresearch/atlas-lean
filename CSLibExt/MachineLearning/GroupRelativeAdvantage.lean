@@ -35,7 +35,9 @@ family through its coercion `⇑κ`.
 ## Main statements
 
 * `populationAdvantage_eq_div_sqrt_integral`: for an a.e.-measurable reward, Mathlib's variance in
-  `populationAdvantage` is the integral `∫ (r x y' - μ)² ∂α x`.
+  `populationAdvantage` is the Bochner integral `∫ (r x y' - μ)² ∂α x`, an identity of totalized
+  values: both are `0` when that integrand is not integrable. For a probability measure and a
+  square-integrable reward, both are the ordinary variance of the reward.
 * `groupAdvantage_eq_populationAdvantage_empirical`: for a measurable reward, the group estimate is
   the population advantage of the empirical distribution `(1 / G) ∑ j, δ_{y j}` of the responses,
   so `r̄` and `s²` are the plug-in counterparts of the population mean and variance.
@@ -51,8 +53,12 @@ family through its coercion `⇑κ`.
   `sub_div_sqrt_sampleVarUnbiased_eq_mul_groupAdvantage_zero` gives the factor `√((G - 1) / G)`
   for `ε = 0` and `s > 0`.
 * `integral_populationAdvantage`, `integral_populationAdvantage_sq`: for an integrable reward under
-  a probability measure the population advantage has mean `0`, and for an a.e.-measurable reward
-  and `ε ≥ 0` its second moment is `σ² / (σ² + ε)`.
+  a probability measure the population advantage has mean `0`. For an a.e.-measurable reward and
+  `ε ≥ 0`, the Bochner integral of its square is `σ² / (σ² + ε)`, an identity of totalized values:
+  when `(r x y' - μ)²` is not integrable, as for a reward with finite mean and infinite variance,
+  `σ²` is `0` and so is that integral, while for `ε > 0` the square of the advantage is not
+  integrable either. For a probability measure and a square-integrable reward it is the ordinary
+  second moment `σ² / (σ² + ε)`, with `0 / 0 = 0` when `σ² = ε = 0`.
 
 ## References
 
@@ -107,14 +113,16 @@ lemma populationAdvantage_def (α : X → Measure Y) (r : X → Y → ℝ) (ε :
   rfl
 
 -- For `r x` a.e.-measurable against `α x`, as for the measurable rewards of GRPO, Mathlib's
--- variance is the integral `∫ (r(x, y') - μ_{α,r}(x))² dα x (y')`.
+-- variance is the Bochner integral `∫ (r(x, y') - μ_{α,r}(x))² dα x (y')`, an identity of
+-- totalized values: both are `0` when that integrand is not integrable. For a probability measure
+-- and a square-integrable reward, both are the ordinary variance of the reward.
 theorem populationAdvantage_eq_div_sqrt_integral (α : X → Measure Y) (r : X → Y → ℝ) (ε : ℝ)
     (x : X) (hr : AEMeasurable (r x) (α x)) (y : Y) :
     populationAdvantage α r ε x y =
       (r x y - ∫ y', r x y' ∂α x) / √(∫ y', (r x y' - ∫ y'', r x y'' ∂α x) ^ 2 ∂α x + ε) := by
   rw [populationAdvantage_def, variance_eq_integral hr]
 
--- Under a probability measure the population advantage has mean `0`.
+-- For an integrable reward under a probability measure, the population advantage has mean `0`.
 theorem integral_populationAdvantage (α : X → Measure Y) (r : X → Y → ℝ) (ε : ℝ) (x : X)
     [IsProbabilityMeasure (α x)] (hr : Integrable (r x) (α x)) :
     ∫ y, populationAdvantage α r ε x y ∂α x = 0 := by
@@ -122,7 +130,11 @@ theorem integral_populationAdvantage (α : X → Measure Y) (r : X → Y → ℝ
   rw [integral_div, integral_sub hr (integrable_const _)]
   simp
 
--- For `ε ≥ 0` the second moment of the population advantage is `σ² / (σ² + ε)`.
+-- For an a.e.-measurable reward and `ε ≥ 0`, the Bochner integral of the squared population
+-- advantage is `σ² / (σ² + ε)`, an identity of totalized values: when `(r x y' - μ)²` is not
+-- integrable, `σ²` is `0` and so is that integral, while for `ε > 0` its integrand is not
+-- integrable either. For a probability measure and a square-integrable reward it is the ordinary
+-- second moment, with `0 / 0 = 0` when `σ² = ε = 0`.
 theorem integral_populationAdvantage_sq (α : X → Measure Y) (r : X → Y → ℝ) {ε : ℝ} (x : X)
     (hr : AEMeasurable (r x) (α x)) (hε : 0 ≤ ε) :
     ∫ y, populationAdvantage α r ε x y ^ 2 ∂α x =
