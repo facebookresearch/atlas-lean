@@ -23,4 +23,4 @@ binomial digit criterion and finite-group transfer duality: source argument chec
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.2, p.355 (arXiv v2 §6.2); Strickland1998 Lemma8.10, arXiv v1 p16..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.2, p.355 (arXiv v2 §6.2); Strickland1998 Lemma8.10, arXiv v1 printed p12..
