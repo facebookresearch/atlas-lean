@@ -70,11 +70,11 @@ private noncomputable def sampler : RandomizedMechanism (fun _ : Fin 2 ↦ Bool 
   realizedMechanism menu lawRule (fun _ _ ↦ 0)
 
 -- The constructed mechanism is truthful in expectation; nothing about it is assumed.
-example : sampler.IsTruthfulInExpectation MaximalInRange.utility :=
+example : sampler.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   realizedMechanism_isTruthfulInExpectation lawRule_midr (fun _ _ _ ↦ rfl)
 
 example : (expectedMechanism menu lawRule (fun _ _ ↦ 0)).IsTruthfulInExpectation
-    MaximalInRange.utility :=
+    (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   expectedMechanism_isTruthfulInExpectation lawRule_midr (fun _ _ _ ↦ rfl)
 
 -- Agent 0 values `true` at 1; agent 1 values `false` at 3. Agent 0's lie values `true` at 10.
@@ -119,7 +119,7 @@ private theorem sampler_pay (r : Fin 2 → Bool → ℝ) :
 
 -- Agent 0's expected utility, computed from the sampler: 2 for the truth, 1 for the lie
 -- (its true value 1 of `true`, not the reported 10).
-example : sampler.HasExpectedUtility MaximalInRange.utility 0 (truth 0) truth 2 := by
+example : sampler.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) 0 (truth 0) truth 2 := by
   have h := hasExpectedUtility_of_payments sampler 0 (truth 0) truth
     (fun a ↦ 0 - VCG.othersWelfare truth 0 a) (sampler_pay truth)
   rw [sampler, realizedMechanism_law, truth_law, expectation_fairLaw, expectation_fairLaw,
@@ -128,7 +128,7 @@ example : sampler.HasExpectedUtility MaximalInRange.utility 0 (truth 0) truth 2 
   convert h using 1
   norm_num [truth]
 
-example : sampler.HasExpectedUtility MaximalInRange.utility 0 (truth 0)
+example : sampler.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) 0 (truth 0)
     (Function.update truth 0 lie) 1 := by
   have h := hasExpectedUtility_of_payments sampler 0 (truth 0) (Function.update truth 0 lie)
     (fun a ↦ 0 - VCG.othersWelfare (Function.update truth 0 lie) 0 a) (sampler_pay _)
@@ -141,14 +141,14 @@ example : sampler.HasExpectedUtility MaximalInRange.utility 0 (truth 0)
 /-! ### The argmax sampler for any finite nonempty menu -/
 
 example : (argmaxMechanism menu (fun (_ : Fin 2) _ ↦ (0 : ℝ))).IsTruthfulInExpectation
-    MaximalInRange.utility :=
+    (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   argmaxMechanism_isTruthfulInExpectation menu (fun _ _ _ ↦ rfl)
 
 -- A three-entry menu of point masses over three outcomes, with constant pivot terms.
 private noncomputable def menu3 (k : Fin 3) : PMF (Fin 3) := PMF.pure k
 
 example : (argmaxMechanism menu3 (fun (_ : Fin 2) _ ↦ (5 : ℝ))).IsTruthfulInExpectation
-    MaximalInRange.utility :=
+    (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   argmaxMechanism_isTruthfulInExpectation menu3 (fun _ _ _ ↦ rfl)
 
 -- The argmax rule picks a law of largest expected welfare at the truthful profile.
