@@ -21,3 +21,4 @@ $\varepsilon 2^{-k}$, gives the result.
 ## Statements
 
 - [Egorov's theorem on the real line under integrable domination](exists-measure-lt-tendsto-uniformly-on-c.md)
+- [Egorov’s theorem for finite measures](egorov-finite-measure.md)
