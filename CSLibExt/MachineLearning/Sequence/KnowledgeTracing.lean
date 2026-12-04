@@ -11,7 +11,6 @@ module
 public import CSLibExt.MachineLearning.Sequence.HiddenMarkovFilter
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Bayesian knowledge tracing as a no-forgetting HMM
