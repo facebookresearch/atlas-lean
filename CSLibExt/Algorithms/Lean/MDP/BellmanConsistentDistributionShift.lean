@@ -402,7 +402,7 @@ theorem bellmanConsistentDistributionShift_occupancyPMF_le_singlePolicyConcentra
 
 /-! ## The coefficient can be far below the density ratio -/
 
-/-- **The Bellman-consistent coefficient can stay at most 1 while the density ratio is unbounded.**
+/-- **The Bellman-consistent coefficient can stay at most 1 as the density ratio grows.**
 There are a Markov decision process $M$ with two states, one action, rewards in $[0, 1]$ and
 transition probabilities, a stochastic policy $\pi$ and a function
 $f : S \times A \to [0, V_{\max}]$, where $\gamma = 1/2$ and $V_{\max} = 1 / (1 - \gamma) = 2$, with
