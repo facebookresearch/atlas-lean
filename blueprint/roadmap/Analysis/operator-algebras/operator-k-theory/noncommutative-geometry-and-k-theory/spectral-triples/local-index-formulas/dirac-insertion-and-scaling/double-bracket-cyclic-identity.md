@@ -1,8 +1,10 @@
 # Cyclic invariance of the graded double bracket
 
 In the even double-bracket setting, for $p\ge1$,
+
 $$\langle\langle X_0,\ldots,X_p\rangle\rangle_z
 =\langle\langle X_p,X_0,\ldots,X_{p-1}\rangle\rangle_z$$
+
 as meromorphic functions. The rotation carries the corresponding degrees with the operators; there is no additional sign in this identity.
 
 ## Proof sketch

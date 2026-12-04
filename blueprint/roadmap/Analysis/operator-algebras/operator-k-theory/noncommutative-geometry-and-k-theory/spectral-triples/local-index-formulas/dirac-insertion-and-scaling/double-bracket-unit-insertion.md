@@ -1,8 +1,10 @@
 # The unit shift in the graded double bracket
 
 In the even double-bracket setting, for $p\ge0$,
+
 $$\sum_{j=0}^{p}\langle\langle X_0,\ldots,X_j,I,X_{j+1},\ldots,X_p\rangle\rangle_z
 =\langle\langle X_0,\ldots,X_p\rangle\rangle_{z+1}.$$
+
 The inserted identity has degree zero. Equivalently, inserting $I$ at argument $z-1$ recovers the original double bracket at argument $z$.
 
 ## Proof sketch

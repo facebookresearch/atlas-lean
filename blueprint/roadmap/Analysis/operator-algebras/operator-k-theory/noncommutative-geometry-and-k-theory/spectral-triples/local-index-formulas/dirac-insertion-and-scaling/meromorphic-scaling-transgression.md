@@ -1,7 +1,9 @@
 # The scaling identity for the residue cochain
 
 For every even $p\ge2$,
+
 $$b\Theta_{p-1}+B\Theta_{p+1}=2s\Psi_p$$
+
 as meromorphic cochains. At the degree-zero endpoint the statement is $B\Theta_1=2s\Psi_0$, with no negative-degree term. The functions $\Psi_p$ and $\Theta_r$ use their specified arguments $s-p/2$ and $s-(r+1)/2$ and the normalized $b,B$ convention.
 
 ## Proof sketch
