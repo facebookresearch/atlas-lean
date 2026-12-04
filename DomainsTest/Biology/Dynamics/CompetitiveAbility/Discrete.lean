@@ -18,7 +18,9 @@ import Mathlib.Tactic
   strategy of the two-species game, and a profile of two uniform strategies is an equilibrium
   point;
 * **even `M`**: for `M = 2` the point mass at the ability `1/2` is an equilibrium strategy,
-  although it is not uniform;
+  although it is not uniform, and so is its sum with the uniform strategy; for `M = 4` the
+  weights `(1, 0, 2, 0, 1)` have mean ability `1/2` but are no equilibrium strategy, as they are
+  not constant on the even indices;
 * **odd `M`**: for `M = 1` the strategy with weights `(2, 1)` (mean ability `1/3`) is a strategy
   but no equilibrium strategy;
 * **`M = 0`**: the single ability is `0 / 0 = 0`, and the strategy `(1)` of mean ability `0` is an
@@ -60,13 +62,54 @@ lemma pointMass_isStrategy : IsStrategy (![0, 1, 0] : Fin (2 + 1) → ℝ) ∧
 
 /-- For `M = 2`, the point mass at the ability `1/2` is an equilibrium strategy of the game of
 two species, although it is not uniform. -/
-example : IsEquilibriumStrategy 2 2 (![0, 1, 0] : Fin (2 + 1) → ℝ) := by
+lemma pointMass_isEquilibriumStrategy :
+    IsEquilibriumStrategy 2 2 (![0, 1, 0] : Fin (2 + 1) → ℝ) := by
   refine ((equilibriumStrategies_characterization (n := 2) le_rfl).2.1 2 ⟨1, rfl⟩ (by norm_num)
     _).mpr ⟨pointMass_isStrategy.1, pointMass_isStrategy.2, fun j h ↦ ?_, fun j h ↦ ?_⟩
   · have hj : j ≤ 1 := by omega
     interval_cases j <;> rfl
   · obtain rfl : j = 0 := by omega
     rfl
+
+/-- For `M = 2`, the uniform strategy is an equilibrium strategy of the game of two species, by
+the even case of the characterization. -/
+lemma uniform_two_isEquilibriumStrategy :
+    IsEquilibriumStrategy 2 2 (fun _ : Fin (2 + 1) ↦ (1 : ℝ)) := by
+  have hmca : mca (fun _ : Fin (2 + 1) ↦ (1 : ℝ)) = 1 / 2 := by
+    simp [mca, ability, abundance, Fin.sum_univ_three]
+    norm_num
+  exact ((equilibriumStrategies_characterization (n := 2) le_rfl).2.1 2 ⟨1, rfl⟩ (by norm_num)
+    _).mpr ⟨isStrategy_const one_pos, hmca, fun _ _ ↦ rfl, fun _ _ ↦ rfl⟩
+
+/-- For `M = 2`, the sum of the point mass at `1/2` and the uniform strategy is an equilibrium
+strategy of the game of two species. -/
+example : IsEquilibriumStrategy 2 2
+    (∑ i, (![![0, 1, 0], fun _ ↦ 1] : Fin 2 → Fin (2 + 1) → ℝ) i) := by
+  refine ((equilibriumStrategies_characterization (n := 2) le_rfl).2.2.2.1 2).1 Finset.univ
+    ⟨0, Finset.mem_univ _⟩ _ fun i _ ↦ ?_
+  fin_cases i
+  · exact pointMass_isEquilibriumStrategy
+  · exact uniform_two_isEquilibriumStrategy
+
+/-- For `M = 4`, the weights `(1, 0, 2, 0, 1)` form a strategy of mean ability `1/2`. -/
+lemma oneZeroTwo_isStrategy : IsStrategy (![1, 0, 2, 0, 1] : Fin (4 + 1) → ℝ) ∧
+    mca (![1, 0, 2, 0, 1] : Fin (4 + 1) → ℝ) = 1 / 2 := by
+  have hab : abundance (![1, 0, 2, 0, 1] : Fin (4 + 1) → ℝ) = 4 := by
+    simp [abundance, Fin.sum_univ_five]
+    norm_num
+  have hmca : mca (![1, 0, 2, 0, 1] : Fin (4 + 1) → ℝ) = 1 / 2 := by
+    simp [mca, hab, ability, Fin.sum_univ_five]
+    norm_num
+  refine ⟨⟨fun j ↦ ?_, by rw [hab]; norm_num, hmca.le⟩, hmca⟩
+  fin_cases j <;> norm_num
+
+/-- For `M = 4`, the weights `(1, 0, 2, 0, 1)` are no equilibrium strategy of the game of two
+species, although their mean ability is `1/2`: they differ at the abilities `x_0` and `x_2`. -/
+example : ¬ IsEquilibriumStrategy 4 2 (![1, 0, 2, 0, 1] : Fin (4 + 1) → ℝ) := by
+  rw [(equilibriumStrategies_characterization (n := 2) le_rfl).2.1 4 ⟨2, rfl⟩ (by norm_num)]
+  rintro ⟨-, -, h0, -⟩
+  have := h0 1 (by norm_num)
+  norm_num at this
 
 /-- For `M = 1`, the weights `(2, 1)` (mean ability `1/3`) form a strategy. -/
 example : IsStrategy (![2, 1] : Fin (1 + 1) → ℝ) := by

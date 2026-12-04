@@ -36,8 +36,9 @@ ability `x_0 = 0`, and every strategy is then an equilibrium strategy
 The proofs go through `MathlibExt.GameTheory.PopulationContest`: for `n ≥ 2` species, a profile
 is an equilibrium point exactly when, for every species, no strategy beats the pooled strategy of
 the other species and the species' own strategy breaks even against it; and the strategies that
-no strategy beats are, in the discrete model, those of mean ability `1 / 2` with
-`B(x_{j+2}) = B(x_j)` for every `j + 2 ≤ M`, and, in the continuous model, the constants.
+no strategy beats are, in the discrete model with `M ≠ 0`, those of mean ability `1 / 2` with
+`B(x_{j+2}) = B(x_j)` for every `j + 2 ≤ M` (with `M = 0`, every strategy), and, in the continuous
+model, the constants.
 
 ## Main results
 
@@ -57,8 +58,8 @@ namespace Domains.Biology.Dynamics.CompetitiveAbility
 
 open MathlibExt.GameTheory
 
-/-- **Uniform distributions are the equilibria of the competitive-ability games.** In the
-games of `n ≥ 2` species:
+/-- **Equilibrium strategies of the competitive-ability games.** In the games of `n ≥ 2`
+species:
 1. in the discrete model with abilities `x_j = j / M` and `M` odd, a map `B` on the abilities is
    an equilibrium strategy if and only if it has the same positive value at every ability;
 2. in the discrete model with `M` even and `M ≠ 0`, `B` is an equilibrium strategy if and only
@@ -111,7 +112,7 @@ theorem equilibriumStrategies_characterization {n : ℕ} (hn : 2 ≤ n) :
   · intro ι s hs B hB
     simp only [Discrete.isEquilibriumStrategy_iff_contest] at hB ⊢
     exact PopulationContest.IsEquilibriumStrategy.sum Discrete.strategies_add_mem
-      Discrete.abundanceₗ_pos Discrete.advₗ_self (Discrete.balanced M)
+      Discrete.abundanceₗ_pos Discrete.advₗ_isAlt (Discrete.balanced M)
       Discrete.isUnbeatable_iff hn hs hB
   · intro σ hσ
     exact (Discrete.isNash_iff_balanced hn σ).mpr fun k ↦
@@ -121,7 +122,7 @@ theorem equilibriumStrategies_characterization {n : ℕ} (hn : 2 ≤ n) :
   · intro ι s hs f hf
     simp only [Continuous.isEquilibriumStrategy_iff_contest] at hf ⊢
     exact PopulationContest.IsEquilibriumStrategy.sum Continuous.strategies_add_mem
-      Continuous.abundanceₗ_pos Continuous.advₗ_self Continuous.constants
+      Continuous.abundanceₗ_pos Continuous.advₗ_isAlt Continuous.constants
       Continuous.isUnbeatable_iff hn hs hf
   · intro σ hσ
     exact (Continuous.isNash_iff_constants hn σ).mpr fun k ↦
