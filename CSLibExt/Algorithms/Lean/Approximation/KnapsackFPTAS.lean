@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.Approximation.KnapsackFPTASProfitDP
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.KnapsackProfitDP
 public import CSLibExt.Algorithms.Lean.Approximation.KnapsackScaling
 public import MathlibExt.Computability.BinaryNatEncoding
 public import Mathlib.Algebra.Order.Floor.Semifield
@@ -64,9 +64,14 @@ runs on the word RAM of `ProfitDP`:
   instance alone. `length_encodeInput` gives its length $L$.
 * `approx_operands_lt`: the item weights and values, the capacity, $a$, $b$, $M$, $c$, $d$ and
   every rounding product $v_i c$ are below $2^L$, and so is `ProfitDP.wordBound` of the rounded
-  profits, which bounds every number `solveCore` handles (`ProfitDP.solveCore_operands_le`). So
-  words of $L$ bits suffice for the whole run, and `approx_time_le_length` bounds the number of
-  instructions by $106 L^3 / \varepsilon + 1$: polynomial in the input length and in
+  profits.
+* `approx_run_width_lt`: every intermediate maximum of `maxFit` is below $2^L$, and the run of
+  `ProfitDP.solveCore` on the loaded arrays and the rounded profit array is `RunWithin`
+  $2^L - 1$ (from `ProfitDP.solveCore_run_bounds`): every index into an array and every value it
+  stores, reads, compares or computes is below $2^L$. With the rounding products and quotients
+  of `approx_operands_lt`, words of $L$ bits suffice for the whole run of `approx`, in the
+  memory model of separately indexed arrays of `ProfitDP`. `approx_time_le_length` bounds the
+  number of instructions by $106 L^3 / \varepsilon + 1$: polynomial in the input length and in
   $1 / \varepsilon$.
 
 The cost unit is the word-RAM instruction of `ProfitDP`; no bit-level machine is modelled.
@@ -814,11 +819,10 @@ private theorem profitTotal_le_sq {ε : ℚ} (items : List Item) (W : Nat) :
 are below $2^L$: (1) every item weight and value (the contents of the arrays read in every run,
 also when $M = 0$); (2) the capacity; (3) the numerator $a$ and the denominator $b$ (for
 $\varepsilon > 0$); (4) the largest fitting value $M$; (5) the products $c = n b$ and $d = a M$;
-(6) every rounding product $v_i c$; (7) `ProfitDP.wordBound` of the rounded profits, which by
-`ProfitDP.solveCore_operands_le` bounds every row and profit index, the counter $P' + 1$, every
-cell address, every partial sum, every table entry and candidate, and every partial sum of the
-reported value. Every loop counter of `loadItems`, `maxFit` and `roundAll` is at most
-$n \le $ `wordBound`. -/
+(6) every rounding product $v_i c$ (each quotient $\lfloor v_i c / d \rfloor$ is at most its
+product); (7) `ProfitDP.wordBound` of the rounded profits, which is at least $n + 1$ and so
+bounds every loop counter of `loadItems`, `maxFit` and `roundAll`. `approx_run_width_lt`
+derives the bounds for the run of `ProfitDP.solveCore` from (7). -/
 theorem approx_operands_lt {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat) :
     let L := (encodeInput ε items W).length
     (∀ k < items.length, itemWeight items k < 2 ^ L ∧ itemValue items k < 2 ^ L) ∧
@@ -890,6 +894,40 @@ theorem approx_operands_lt {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Na
   have hpos : 0 < 2 ^ (L - 3) := Nat.two_pow_pos _
   simp only [wordBound]
   omega
+
+theorem fitMaxN_mono (W : Nat) (items : List Item) {k m : Nat} (h : k ≤ m) :
+    fitMaxN W items k ≤ fitMaxN W items m := by
+  induction m with
+  | zero => rw [Nat.le_zero.mp h]
+  | succ m ih =>
+      rcases Nat.lt_or_ge k (m + 1) with hlt | hge
+      · refine (ih (by omega)).trans ?_
+        simp only [fitMaxN]
+        split <;> omega
+      · rw [show k = m + 1 by omega]
+
+/-- **The run of `approx` on $L$-bit words.** Let $L$ be the length of `encodeInput`, and
+$0 < \varepsilon$. Every intermediate maximum of `maxFit` is below $2^L$, and the run of
+`ProfitDP.solveCore` on the loaded weight and value arrays and the rounded profit array that
+`approx` writes is `RunWithin` $2^L - 1$: every index into an array, the profit sums, the item
+data and profits read, every cell of the computed table and every candidate formed from it,
+every intermediate result of the scan, the state of the reconstruction at every row, and the
+reported value are below $2^L$. When $M > 0$, `approx` runs `solveCore` on exactly these arrays
+(`approx_ret_of_ne_zero`). -/
+theorem approx_run_width_lt {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat) :
+    let L := (encodeInput ε items W).length
+    let ws := (loadItems #[] #[] items).ret.1
+    let vs := (loadItems #[] #[] items).ret.2
+    let ps := (roundAll ws vs W (ws.size * ε.den) (ε.num.toNat * fitMax W items) ws.size).ret
+    (∀ k ≤ items.length, fitMaxN W items k < 2 ^ L) ∧ RunWithin ws ps vs W (2 ^ L - 1) := by
+  intro L ws vs ps
+  obtain ⟨-, -, -, -, hM, -, -, -, hB⟩ := approx_operands_lt hε items W
+  refine ⟨fun k hk => lt_of_le_of_lt (fitMaxN_mono W items hk) hM, ?_⟩
+  have hrun := solveCore_run_bounds items ws ps vs W (loadItems_size items)
+    (loadItems_weight items) (loadItems_value items)
+  have hpr : (fun i => ps[i]?.getD 0) = roundedAt ε items W := roundAll_profit_size items W
+  rw [hpr] at hrun
+  exact hrun.mono (Nat.le_sub_one_of_lt hB)
 
 /-- **Instruction count in terms of the input length.** For $0 < \varepsilon \le 1$, with $L$
 the length of `encodeInput`, `approx` executes at most $106 L^3 / \varepsilon + 1$ word-RAM

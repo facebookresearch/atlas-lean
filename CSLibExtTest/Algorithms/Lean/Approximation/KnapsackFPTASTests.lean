@@ -41,7 +41,8 @@ optimum is `6`, so the hypothesis `0 < ε` of `approx_correct` cannot be dropped
 `ε = 5` (where the guarantee is vacuous) still return feasible sets; capacity `0` with a
 zero-weight item of positive value has `M > 0`; values of size `2 ^ 70` are handled exactly;
 the empty input, only zero values, and nothing fitting return the empty set. The last section
-gives named solutions of the week-10 exercises of the course notes.
+checks how rounding changes the chosen set within the guarantee, and when a natural-number
+divisor suffices.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.Approximation.KnapsackFPTAS
@@ -137,6 +138,30 @@ example : ProfitDP.wordBound (roundedAt (1 / 2) three 4) three 4 = 74 := by deci
 example : ProfitDP.wordBound (roundedAt (1 / 2) three 4) three 4 <
     2 ^ (encodeInput (1 / 2) three 4).length :=
   (approx_operands_lt (by norm_num) three 4).2.2.2.2.2.2.2.2
+
+/-- The rounded profit array that `approx` writes for `three` at `ε = 1/2` is `#[6, 3, 3]`, and
+the run of `solveCore` on it is within `2 ^ 65 - 1`; its largest table cell is `7`. -/
+example : (roundAll (ProfitDP.loadItems #[] #[] three).ret.1
+    (ProfitDP.loadItems #[] #[] three).ret.2 4
+    ((ProfitDP.loadItems #[] #[] three).ret.1.size * (1 / 2 : ℚ).den)
+    ((1 / 2 : ℚ).num.toNat * fitMax 4 three) (ProfitDP.loadItems #[] #[] three).ret.1.size).ret =
+    #[6, 3, 3] := by
+  decide +kernel
+
+example : ProfitDP.RunWithin (ProfitDP.loadItems #[] #[] three).ret.1
+    (roundAll (ProfitDP.loadItems #[] #[] three).ret.1 (ProfitDP.loadItems #[] #[] three).ret.2 4
+      ((ProfitDP.loadItems #[] #[] three).ret.1.size * (1 / 2 : ℚ).den)
+      ((1 / 2 : ℚ).num.toNat * fitMax 4 three) (ProfitDP.loadItems #[] #[] three).ret.1.size).ret
+    (ProfitDP.loadItems #[] #[] three).ret.2 4 (2 ^ (encodeInput (1 / 2) three 4).length - 1) :=
+  (approx_run_width_lt (by norm_num) three 4).2
+
+example : ((ProfitDP.buildTable #[3, 2, 2] #[6, 3, 3] 12 3).ret[3]?.getD #[])[12]?.getD none =
+    some 7 := by
+  decide +kernel
+
+/-- Every intermediate maximum of `maxFit` is below `2 ^ 65`. -/
+example : ∀ k ≤ three.length, fitMaxN 4 three k < 2 ^ (encodeInput (1 / 2) three 4).length :=
+  (approx_run_width_lt (by norm_num) three 4).1
 
 /-! ### `ε = 1/10`: scale below one -/
 
@@ -281,35 +306,35 @@ example (ε : ℚ) (hε : 0 < ε) (hε1 : ε ≤ 1) (items : List Item) (W : Nat
     ((approx ε items W).time : ℚ) ≤ 106 * ((encodeInput ε items W).length : ℚ) ^ 3 / ε + 1 :=
   approx_time_le_length hε hε1 items W
 
-/-! ### Week 10 exercises -/
+/-! ### Rounding changes the choice within the guarantee -/
 
 /-- The instance `(3, 50), (4, 60), (5, 70), (2, 33), (6, 85)`. -/
 def five : List Item := [⟨3, 50⟩, ⟨4, 60⟩, ⟨5, 70⟩, ⟨2, 33⟩, ⟨6, 85⟩]
 
-/-- **Exercise 1.** At `ε = 1/2` and capacity `10`: `n = 5`, `M = 85`, rounded profits
-`5, 7, 8, 3, 10` with total `33 ≤ n² / ε = 50`. -/
-theorem five_rounded :
+/-- At `ε = 1/2` and capacity `10`: `n = 5`, `M = 85`, rounded profits `5, 7, 8, 3, 10` with
+total `33 ≤ n² / ε = 50`. -/
+theorem fiveItems_rounded_profits :
     fitMax 10 five = 85 ∧ five.map (scaledProfit (1 / 2) 5 10 85) = [5, 7, 8, 3, 10] ∧
       ProfitDP.profitTotal (roundedAt (1 / 2) five 10) five.length = 33 := by
   decide +kernel
 
-/-- **Exercise 1.** The scheme returns items `2` and `5` (positions `1` and `4`), of true value
+/-- **Rounding changes the choice.** The scheme returns positions `1` and `4`, of true value
 `145`; the optimum is `153`; the loss `8` is within `ε · OPT = 76.5`. -/
-theorem five_approx :
+theorem fiveItems_approx_loses_eight :
     (approx (1 / 2) five 10).ret.chosen.image Fin.val = ({1, 4} : Finset ℕ) ∧
       (approx (1 / 2) five 10).ret.value = 145 ∧
       optVal (fun i => (five.get i).weight) (fun i => (five.get i).value) 10 = 153 := by
   decide +kernel
 
-theorem five_loss_le : ((153 - 145 : ℕ) : ℚ) ≤ (1 / 2) * 153 := by norm_num
+theorem fiveItems_loss_le_eps_opt : ((153 - 145 : ℕ) : ℚ) ≤ (1 / 2) * 153 := by norm_num
 
 /-- Three items `(1, 1)`. -/
 def units : List Item := [⟨1, 1⟩, ⟨1, 1⟩, ⟨1, 1⟩]
 
-/-- **Exercise 2(a).** For three `(1, 1)` items, capacity `2` and `ε = 1/2`, the natural divisor
-`⌊ε M / n⌋₊ = ⌊1/6⌋₊` is `0`, so every rounded value `v / 0` is `0` and the empty set is
-rounded-optimal; its value `0` is below `(1 - ε) · OPT = 1`. -/
-theorem units_natural_divisor :
+/-- **A natural-number divisor can be zero.** For three `(1, 1)` items, capacity `2` and `ε = 1/2`,
+the natural divisor `⌊ε M / n⌋₊ = ⌊1/6⌋₊` is `0`, so every rounded value `v / 0` is `0` and the
+empty set is rounded-optimal; its value `0` is below `(1 - ε) · OPT = 1`. -/
+theorem natural_floor_divisor_loses_everything :
     ⌊(1 / 2 : ℚ) * (fitMax 2 units : ℚ) / units.length⌋₊ = 0 ∧
       (∀ T : Finset (Fin units.length), Feasible units 2 T →
         ∑ i ∈ T, (units.get i).value / 0 ≤
@@ -323,9 +348,9 @@ theorem units_natural_divisor :
   · simp only [totalValue, Finset.sum_empty, Nat.cast_zero]
     norm_num
 
-/-- **Exercise 2(a).** The exact scheme instead enlarges the values when the scale `1/6` is
-below `1`: each rounded profit is `6`, and it returns two items, the optimum. -/
-theorem units_approx :
+/-- **A scale below one enlarges the profits.** The exact scheme instead enlarges the values when
+the scale `1/6` is below `1`: each rounded profit is `6`, and it returns two items, the optimum. -/
+theorem scale_below_one_enlarges_profits :
     units.map (scaledProfit (1 / 2) 3 2 1) = [6, 6, 6] ∧
       (approx (1 / 2) units 2).ret.value = 2 := by
   decide +kernel
@@ -333,26 +358,27 @@ theorem units_approx :
 /-- Items `(10, 100), (1, 1)`. -/
 def heavyLight : List Item := [⟨10, 100⟩, ⟨1, 1⟩]
 
-/-- **Exercise 2(b).** With capacity `5`, `ε = 1/2` and `M = 100` taken over all items, the only
-feasible item rounds to `⌊1 · 2 · 2 / (1 · 100)⌋ = 0`, and the profit table on those profits
-returns value `0`, below `(1 - ε) · OPT = 1/2`. With the filter, `M = 1` and the scheme returns
-the feasible item. -/
-theorem heavyLight_unfiltered :
+/-- **The largest value must be taken over the items that fit.** With capacity `5`, `ε = 1/2` and `M
+= 100` taken over all items, the only feasible item rounds to `⌊1 · 2 · 2 / (1 · 100)⌋ = 0`, and the
+profit table on those profits returns value `0`, below `(1 - ε) · OPT = 1/2`. With the filter, `M =
+1` and the scheme returns the feasible item. -/
+theorem largest_value_over_unfit_items_rounds_to_zero :
     scaledProfit (1 / 2) 2 5 100 ⟨1, 1⟩ = 0 ∧
       (ProfitDP.solveCore heavyLight #[10, 1] #[0, 0] #[100, 1] 5 rfl).ret.value = 0 ∧
       optVal (fun i => (heavyLight.get i).weight) (fun i => (heavyLight.get i).value) 5 = 1 ∧
       fitMax 5 heavyLight = 1 ∧ (approx (1 / 2) heavyLight 5).ret.value = 1 := by
   decide +kernel
 
-/-- **Exercise 2(c).** Rounding leaves the weights and the capacity unchanged, so the
-capacity-indexed program costs the same on the rounded instance. -/
-theorem knapsack_solve_time_rounded (ε : ℚ) (items : List Item) (W : Nat) :
+/-- **Rounding keeps the capacity cost.** Rounding leaves the weights and the capacity unchanged, so
+the capacity-indexed program costs the same on the rounded instance. -/
+theorem rounding_keeps_capacity_cost (ε : ℚ) (items : List Item) (W : Nat) :
     (Knapsack.solve (items.map fun x =>
         ⟨x.weight, scaledProfit ε items.length W (fitMax W items) x⟩) W).time =
       (Knapsack.solve items W).time := by
   rw [Knapsack.solve_time, Knapsack.solve_time, List.length_map]
 
-/-- **Exercise 3.** If $\varepsilon M / n \ge 1$, then every feasible set $S$ that is optimal for
+/-- **A natural-number divisor suffices when the scale is at least one.** If
+$\varepsilon M / n \ge 1$, then every feasible set $S$ that is optimal for
 the values rounded down by the natural divisor $K = \lfloor \varepsilon M / n \rfloor$ satisfies
 $(1 - \varepsilon)\,\mathrm{OPT} \le v(S)$, by `optVal_le_add_of_scaledOpt`. -/
 theorem natural_divisor_guarantee {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat)
@@ -383,9 +409,9 @@ theorem natural_divisor_guarantee {ε : ℚ} (hε : 0 < ε) (items : List Item) 
     mul_le_mul_of_nonneg_left (by exact_mod_cast hM) hε.le
   linarith
 
-/-- **Exercise 3.** In the same situation every rounded value of an item that fits is at most
-$2 n / \varepsilon$, because $\lfloor x \rfloor \ge x / 2$ for $x \ge 1$; so the profit table
-stays of size $O(n^3 / \varepsilon)$. -/
+/-- **The natural-number divisor keeps the table small.** In the same situation every rounded value
+of an item that fits is at most $2 n / \varepsilon$, because $\lfloor x \rfloor \ge x / 2$ for $x
+\ge 1$; so the profit table stays of size $O(n^3 / \varepsilon)$. -/
 theorem natural_divisor_rounded_le {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat)
     (hscale : 1 ≤ ε * (fitMax W items : ℚ) / items.length) (i : Fin items.length)
     (hi : (items.get i).weight ≤ W) :
