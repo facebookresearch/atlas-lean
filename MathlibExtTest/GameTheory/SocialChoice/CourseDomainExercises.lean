@@ -41,8 +41,10 @@ labeled rankings `Label.order` of `CyclicRankAggregation`.
   `not_isCondorcetDomain_of_cyclic_triple`. On nine alternatives (guide alternative `k` is
   `k - 1 : Fin 9`): `256` single-peaked rankings
   (`card_singlePeaked_nine`) forming a Condorcet domain (`exists_condorcetDomain_nine_ncard`;
-  a lower bound only), any two rankings form a Condorcet domain (`pair_domain_nine`), and three
-  rankings with a cyclic pattern on `0, 1, 2` rule a domain out (`not_isCondorcetDomain_cyc9`).
+  a lower bound only). Any two rankings form a Condorcet domain (`pair_domain_nine`). The
+  three specific rankings `cycOrder9 0`, `cycOrder9 1`, `cycOrder9 2` witness the cyclic-triple
+  obstruction (`not_isCondorcetDomain_cyc9`). The general theorem places no restrictions on how
+  the ballots rank the other alternatives.
 -/
 
 set_option autoImplicit false
@@ -277,8 +279,9 @@ theorem cycOrder9_lt (k : Fin 3) (a b : Fin 9) :
     (cycOrder9 k).lt a b ↔ cycRank9 k a < cycRank9 k b :=
   Iff.rfl
 
-/-- **Exercise 14.3(c).** A domain of nine-alternative rankings containing three rankings whose
-restrictions to `0, 1, 2` are `abc`, `bca`, `cab` is not a Condorcet domain. -/
+/-- **A concrete nine-alternative obstruction.** A domain containing each of the three specific
+rankings `cycOrder9 0`, `cycOrder9 1` and `cycOrder9 2` is not a Condorcet domain. Their
+restrictions to `0, 1, 2` cycle; all three put the remaining six alternatives below that triple. -/
 theorem not_isCondorcetDomain_cyc9 {D : Set (StrictTotalOrder (Fin 9))}
     (hD : ∀ k, cycOrder9 k ∈ D) : ¬ IsCondorcetDomain D :=
   not_isCondorcetDomain_of_cyclic_triple (a := 0) (b := 1) (c := 2) (hD 0) (hD 1) (hD 2)
