@@ -604,8 +604,8 @@ theorem bitMechanismT_ret (I : BInstance n m) (hI : I.WellFormed) (θ : Fin n) :
   simp only [bitMechanismT, TimeM.ret_bind, TimeM.ret_pure]
   exact ⟨h1, by rw [h2]; rfl⟩
 
-/-- **Decision correctness at the bit level.** On a well-formed binary instance, the
-bit-level procedure returns the decision of Theorem 3 for the denoted rational instance. -/
+/-- For any well-formed binary instance, the returned Boolean equals `samdDecide` on the
+denoted rationals: it compares the threshold with the weighted score of the row maximizers. -/
 theorem bitDecideT_ret (I : BInstance n m) (hI : I.WellFormed) :
     (bitDecideT I).ret = samdDecide I.toInstance := by
   have hr := bitRowsT_ret I hI
