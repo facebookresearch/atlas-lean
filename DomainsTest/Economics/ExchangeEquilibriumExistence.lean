@@ -24,9 +24,9 @@ that is desirable at zero prices, so a strictly positive price clears both marke
 `E3` has budget-exhausting but discontinuous demand and no equilibrium.
 
 The two-consumer `symmetricEconomy` has the same aggregate excess demand as `E1` on the simplex.
-It tests uniqueness, rejection of an incorrect price, and both unconditional existence theorems.
-For the existing `E2`, only the free-disposal theorem applies: good 1 is in excess supply at
-its unique zero price and the desirability hypothesis for exact clearing fails. -/
+It tests uniqueness and rejects an incorrect price; both existence theorems apply with their
+hypotheses discharged. For `E2`, only the free-disposal theorem applies. At its unique equilibrium
+price `(1, 0)`, good 1 is free and in excess supply, so desirability for exact clearing fails. -/
 
 @[expose] public section
 
