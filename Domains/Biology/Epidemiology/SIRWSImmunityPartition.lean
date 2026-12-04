@@ -1551,9 +1551,22 @@ private lemma eventually_stabilityFunction_ne {p : Params} (hp : p.Admissible) (
 
 /-- **Equilibria, forward bifurcation and Routh–Hurwitz stability of the SIRWS model with an
 asymmetric immunity partition** (Opoku-Sarkodie, Bartha, Polner and Röst, Section 2 and
-Theorem 2.1). Let `p` be admissible parameters, `R₀ = R0 p = β / (γ + μ)`, `ξ₀ = (1, 0, 0)`,
+Theorem 2.1). Let `p` be admissible parameters: `β, γ, μ, κ, ν > 0` and `α > 1`
+(`Params.Admissible`). Let `ω = α / (α - 1)`, `R₀ = R0 p = β / (γ + μ)`, `ξ₀ = (1, 0, 0)` and
 `ξ₊ = endemicEquilibrium p`, and call a state `(S, I, R)` feasible when `S, I, R ≥ 0` and
 `S + I + R ≤ 1`. Write `p_b` for `p` with `β = b`, and `p^a` for `p` with `α = a`.
+
+A state is `x : Fin 3 → ℝ` with `x 0 = S`, `x 1 = I` and `x 2 = R`, and an equilibrium is a zero of
+`vectorField p`, the right-hand side of `S' = -β I S + ω κ W + μ (1 - S)`,
+`I' = β I S - (γ + μ) I` and `R' = γ I - α κ R + ν β I W - μ R` with `W = 1 - S - I - R`: the
+SIRWS model on the plane `S + I + R + W = 1`, the source's system (3). The linearization at a state
+is the matrix of the derivative of `vectorField p` there; a state is linearly stable when every
+complex eigenvalue of the linearization has negative real part, and linearly unstable when some
+eigenvalue has positive real part. `endemicEquilibrium p` is the state `(S*, I*, R*)` with `S*` and
+`I*` given by the formulas of item 2 and `R* = ((ω κ + μ) (1 - S*) - (γ + μ + ω κ) I*) / (ω κ)`
+(in Lean the square root of a negative number is `0`), and `stabilityFunction p = a₁ a₂ - a₃`,
+where `λ³ + a₁ λ² + a₂ λ + a₃` is the characteristic polynomial of the linearization at
+`endemicEquilibrium p`.
 
 1. *Reproduction number.* `R₀` is the spectral radius of the next-generation matrix `F V⁻¹` with
    `F = (β)` and `V = (γ + μ)`.
