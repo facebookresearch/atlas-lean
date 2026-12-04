@@ -22,3 +22,5 @@ Categories of modules and finitely generated modules over a ring: abelian and mo
 - [The actual tensor monad on right modules](the-actual-tensor-monad-on-right-modules/README.md)
 - [ULift comparisons for induced modules](ulift-comparisons-for-induced-modules/README.md)
 - [Universe lifts preserve module preorder colimits](ulift-direct-limit-cocone-is-colimit.md)
+
+- [The ordinary module tensor category](ordinary-module-tensor-category/README.md)

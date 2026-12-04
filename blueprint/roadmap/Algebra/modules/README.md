@@ -18,3 +18,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Simple and semisimple modules](simple-and-semisimple-modules/README.md)
 
 - [Graded modules](graded-modules/README.md)
+
+- [Graded modules with full ring coefficients](graded-module-constructions/README.md)

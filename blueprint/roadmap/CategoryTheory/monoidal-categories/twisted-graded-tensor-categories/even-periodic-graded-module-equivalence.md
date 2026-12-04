@@ -13,9 +13,12 @@ Multiplication by the invertible degree-two line reconstructs $M_{2r}=M_0\otimes
 - [E-infinity realization of Lubin–Tate theory](../../../Topology/algebraic-topology/chromatic-homotopy-theory/morava-theories-and-descent/morava-theory-constructions/spectral-realizations-and-actions/morava-e-infinity-realization.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 
-## Expansion
+## Proof depends on
 
-arbitrary commutative E0-module category and graded coefficient-ring module datum: Algebra/modules/graded-modules/graded-module.md is field-scoped and is not used; root canonical constructor admission required.
+- [Ordinary full-ring additive tensor category](../../../Algebra/categories-of-algebraic-structures/modules/ordinary-module-tensor-category/module-category-additive-tensor.md)
+- [Full graded module datum](../../../Algebra/modules/graded-module-constructions/graded-module-over-commutative-base.md)
+- [Inverse parity reconstruction](../../../Algebra/modules/graded-module-constructions/periodic-graded-module-reconstruction.md)
+- [Balanced tensor and Koszul parity comparison](../../../Algebra/modules/graded-module-constructions/periodic-graded-tensor-parity-comparison.md)
 
 ## Sources
 
