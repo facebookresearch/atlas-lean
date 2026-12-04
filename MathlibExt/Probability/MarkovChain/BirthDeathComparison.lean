@@ -240,10 +240,8 @@ theorem matrix_last_last : matrix a b N (Fin.last N) (Fin.last N) = 1 := by
   rw [matrix_apply, prob_last h.up_last h.down_last]
   simp
 
-/-- **Boundary values of the fixation probability.** If
-`BirthDeathChain.IsAbsorbingChain a b N` holds, the fixation probability at `N` is `1` from `N`.
-
-Source: derived here. -/
+-- Boundary values of the fixation probability. If
+-- `BirthDeathChain.IsAbsorbingChain a b N` holds, the fixation probability at `N` is `1` from `N`.
 theorem fixationProb_self : fixationProb a b N N = 1 := by
   have := fixationProb_coe (a := a) (b := b) (Fin.last N)
   rw [Fin.val_last] at this
