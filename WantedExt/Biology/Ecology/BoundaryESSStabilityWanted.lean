@@ -22,9 +22,10 @@ hypercycle is asymptotically stable but not an ESS.
 The related interior-ESS development lives in `Domains.Biology.Dynamics.ReplicatorStability`.
 The global-attraction result `IsESS.tendsto_of_pos` is proved in
 `Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos`, where `simplex`, `replicatorField`,
-`IsReplicatorSolution` and `IsESS` are defined. The linear-stability result
-`IsRegularESS.re_lt_zero` is proved in `Domains.Biology.Ecology.BoundaryESSStabilityReLtZero`,
-where `replicatorJacobian` and `IsRegularESS` are defined. The local-superiority
+`IsReplicatorSolution`, `IsESS` and `IsAsymptoticallyStable` are defined. The linear-stability
+result `IsRegularESS.re_lt_zero` is proved in
+`Domains.Biology.Ecology.BoundaryESSStabilityReLtZero`, where `replicatorJacobian` and
+`IsRegularESS` are defined. The local-superiority
 characterization `isESS_iff_isLocallySuperior` is proved in
 `Domains.Biology.Ecology.BoundaryESSStabilityIsESSIffIsLocallySuperior`, where
 `IsLocallySuperior` is defined; this module states the remaining general boundary-ESS results.
@@ -55,19 +56,6 @@ namespace WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
 open Matrix Filter Topology
 
 variable {ι : Type*} [Fintype ι]
-
-/-- `p` is **asymptotically stable** for the replicator dynamics of `A` on `Δ`: `p ∈ Δ`; every
-state of `Δ` has a forward solution; `p` is Lyapunov stable (for every `ε > 0` there is `δ > 0` such
-that every solution starting in `Δ` within `δ` of `p` stays within `ε` of `p` for all `t ≥ 0`);
-and `p` is locally attracting (there is `δ > 0` such that every solution starting in `Δ` within
-`δ` of `p` converges to `p`). -/
-def IsAsymptoticallyStable (A : Matrix ι ι ℝ) (p : ι → ℝ) : Prop :=
-  p ∈ simplex ι ∧
-  (∀ x₀ ∈ simplex ι, ∃ x : ℝ → ι → ℝ, x 0 = x₀ ∧ IsReplicatorSolution A x) ∧
-  (∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x → x 0 ∈ simplex ι →
-      ‖x 0 - p‖ < δ → ∀ t, 0 ≤ t → ‖x t - p‖ < ε) ∧
-  ∃ δ > 0, ∀ x : ℝ → ι → ℝ, IsReplicatorSolution A x → x 0 ∈ simplex ι →
-    ‖x 0 - p‖ < δ → Tendsto x atTop (𝓝 p)
 
 /-- **Every ESS is asymptotically stable** (Hofbauer, Schuster and Sigmund 1979). For every
 payoff matrix `A` and every ESS `p` of `A`, interior or on the boundary of `Δ`, `p` is
