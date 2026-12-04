@@ -319,11 +319,11 @@ public theorem hitsWalks_forbiddenWordSet (a : α) {d w : ℕ} (hdw : d ≤ w) :
 
 /-- **A walk of `w - d` vertices avoids the forbidden-word set.** For distinct letters `a ≠ b` and
 `1 ≤ d ≤ w`, some walk of `w - d` vertices of the de Bruijn graph of order `w` avoids
-`forbiddenWordSet a d w`: the windows of `b ^ (w - d) a ^ d b ^ (w - d - 1)`.
+`forbiddenWordSet a d w`.
 
 Source: H. Zheng, C. Kingsford, G. Marçais, "Lower density selection schemes via small universal
 hitting sets with short remaining path length", *Journal of Computational Biology* 28(4) (2021)
-395–409, Section 3.2.1, Lemma 2 and its proof (`S = 1^{w-d} 0^d 1^{w-d-1}`).
+395–409, Section 3.2.1, Lemma 2 and its proof.
 https://doi.org/10.1089/cmb.2020.0432 -/
 public theorem not_hitsWalks_forbiddenWordSet {a b : α} (hab : b ≠ a) {d w : ℕ} (hd : 1 ≤ d)
     (hdw : d ≤ w) : ¬ HitsWalks (forbiddenWordSet a d w) (w - d) := by

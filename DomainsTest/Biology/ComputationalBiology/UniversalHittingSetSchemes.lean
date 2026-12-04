@@ -17,8 +17,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for selection-scheme contexts and Mykkeltveit sets
 
-Concrete checks, by unfolding the definitions, of the contexts selecting a new position for a
-binary selection scheme with window `2`, the root of unity `r = e^{2πi/w}`, the modified
+Concrete checks, by unfolding the definitions, of the contexts selecting a new position for
+binary selection schemes with windows `2` and `3`, the root of unity `r = e^{2πi/w}`, the modified
 Mykkeltveit embedding, rotations and successors of words, and Mykkeltveit sets of binary words
 of length `2`, where `r = -1` and `P(x₀ x₁) = x₁ - x₀`.
 -/
@@ -56,6 +56,25 @@ example : ![true, false, false] ∈ newContexts selFirstTrue := by
   intro i hi
   obtain rfl : i = 0 := by omega
   decide +revert
+
+/-- A binary selection scheme with window `3`: the position of the first `true`, else `2`. -/
+def selFirstTrue3 : (Fin 3 → Bool) → Fin 3 := fun W =>
+  if W 0 = true then 0 else if W 1 = true then 1 else 2
+
+/-- In `01000` the windows select positions `1`, `1` and `4`: the last selection is new, although
+the first one is repeated. -/
+example : ![false, true, false, false, false] ∈ newContexts selFirstTrue3 := by
+  intro i hi
+  have h : i = 0 ∨ i = 1 := by omega
+  rcases h with rfl | rfl <;> decide +revert
+
+/-- In `00010` the windows select positions `2`, `3` and `3`: the last selection is not new,
+although the first one is not repeated. -/
+example : ![false, false, false, true, false] ∉ newContexts selFirstTrue3 := by
+  intro h
+  have := h 1 (by norm_num)
+  revert this
+  decide
 
 /-! ### Roots of unity and the embedding -/
 
@@ -116,6 +135,17 @@ example : successor (![0, 1, 2] : Fin 3 → Fin 3) 2 = ![1, 2, 2] := by
   fin_cases i <;> rfl
 
 example : successor (![0, 1, 2] : Fin 3 → Fin 3) 2 ≠ ![1, 2, 0] := by
+  intro h
+  have := congrFun h 2
+  revert this
+  decide
+
+/-- With the letter `1`, which differs from both `x₀` and `x₂`, the successor ends with `1`. -/
+example : successor (![0, 1, 2] : Fin 3 → Fin 3) 1 = ![1, 2, 1] := by
+  funext i
+  fin_cases i <;> rfl
+
+example : successor (![0, 1, 2] : Fin 3 → Fin 3) 1 ≠ ![1, 2, 2] := by
   intro h
   have := congrFun h 2
   revert this

@@ -99,6 +99,12 @@ theorem not_hitsWalks_A : ¬ HitsWalks A 1 := by
   obtain ⟨i, hi⟩ := h (fun _ => ![true, false]) (fun i hi => absurd hi (by omega))
   simp [A] at hi
 
+/-- The empty walk has no vertex, so no set meets every walk of `0` vertices. -/
+example : ¬ HitsWalks A 0 := by
+  intro h
+  obtain ⟨i, -⟩ := h Fin.elim0 (fun i hi => absurd hi (by omega))
+  exact i.elim0
+
 /-! ### Relative size -/
 
 theorem ncard_A : A.ncard = 3 := by
@@ -120,6 +126,11 @@ example : IsRelativeSizeUHS A (3 / 4) 2 := ⟨relativeSize_A, hitsWalks_A⟩
 example : ¬ IsRelativeSizeUHS A (3 / 4) 1 := fun h => not_hitsWalks_A h.2
 
 example : ¬ IsRelativeSizeUHS A (1 / 2) 2 := fun h => by
+  have := h.1
+  rw [relativeSize_A] at this
+  norm_num at this
+
+example : ¬ IsRelativeSizeUHS A 1 2 := fun h => by
   have := h.1
   rw [relativeSize_A] at this
   norm_num at this
