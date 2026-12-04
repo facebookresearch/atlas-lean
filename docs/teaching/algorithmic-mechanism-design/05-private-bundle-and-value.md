@@ -10,7 +10,9 @@
 
 ## Lesson
 
-Fix the other reports; the mechanism is then a predicate `wins S b`. A winner receives exactly its *reported* request; its gross value is the true value only when that award contains the *true* request. A loser pays zero; a winner pays the infimum of the nonnegative winning bids for its reported request. If winning after enlarging the request implied nothing about the smaller one, a bidder could buy a superset more cheaply. Bundle monotonicity (shrinking a nonempty request keeps a winner winning) makes the smaller request's critical price no higher, and that closes the gap.
+Fix the other reports. The true request `T` is nonempty, and winning bids are restricted to nonnegative bids. A winner receives exactly the *reported* request `S` and pays its critical price; a loser receives nothing and pays zero. For `W` the winning bids for `T`, truthful utility is `v · 1{v ∈ W}` minus the critical payment at `v`. The valuation has free disposal for `v ≥ 0`: a larger award cannot hurt the bidder. A signed value need not have that property.
+
+Bid monotonicity makes every bid strictly above the cutoff win when the request can win at all. Bundle monotonicity makes a nonempty subrequest no more expensive than a larger request that can win. With the stated award and payment rules, these conditions suffice for truthfulness over both reports. Monotone allocation alone does not suffice: if every nonnegative bid gets its request but pays its bid, a bidder worth `2` gains by reporting `1` for the same bundle.
 
 **Library results** (namespace `MathlibExt.GameTheory.MechanismDesign.SingleMinded`).
 
