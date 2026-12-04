@@ -20,9 +20,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Linear contracts with binary outcomes
 
-With finitely many actions, suppose outcome `0` (failure) has reward zero and outcome `1`
-(success) has nonnegative reward. Given a nonnegative wage and any weak best response to it,
-some share in `[0, 1]` earns at least as much for the principal at a favorable best response.
+Suppose there are finitely many actions and exactly two observable outcomes. Failure (outcome `0`)
+has reward zero, and success (outcome `1`) has nonnegative reward. Given a nonnegative wage and
+any weak best response to it, some share in `[0, 1]` earns at least as much for the principal at
+a favorable best response.
 If the action set is nonempty, one share attains the optimum over all nonnegative wages.
 Three outcomes can separate the two classes:
 observably different signals with the same reward can be paid differently by a wage
@@ -54,18 +55,19 @@ theorem payment_linearWage {A O : Type*} [Fintype O] (M : Model A O) (α : ℝ) 
   simp only [Model.payment, expectedUtility, linearWage, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-/-- With outcome `0` denoting failure and `1` success, the expected wage at action `a` equals
-`w 0 + p * (w 1 - w 0)`, where `p` is the probability of success under `a`. -/
+/-- With exactly two observable outcomes, outcome `0` denoting failure and `1` success, the
+expected wage at action `a` equals `w 0 + p * (w 1 - w 0)`, where `p` is its success probability. -/
 theorem payment_fin_two {A : Type*} (M : Model A (Fin 2)) (w : Fin 2 → ℝ) (a : A) :
     M.payment w a = w 0 + (M.law a).weights 1 * (w 1 - w 0) := by
   rw [Model.payment, expectedUtility, Fin.sum_univ_two]
   have h := (M.law a).total_fin_two
   nlinarith only [congrArg (fun x : ℝ => w 0 * x) h]
 
-/-- Suppose there are finitely many actions, outcome `0` has reward zero, and outcome `1` has
-nonnegative reward. For every limited-liability wage and every weak best response to it, some
-share in `[0, 1]` earns at least as much profit at a principal-favorable best response to that
-share. The comparison does not assume participation or a zero-cost action.
+/-- Suppose there are finitely many actions and exactly two observable outcomes: failure (`0`)
+with reward zero and success (`1`) with nonnegative reward. For every limited-liability wage and
+every weak best response to it, some share in `[0, 1]` earns at least as much profit at a
+principal-favorable best response to that share. Neither participation nor a zero-cost action is
+assumed.
 
 Source: *Combinatorial Contracts*, Observation 2.1 and Appendix A; *Algorithmic Contract
 Theory: A Survey*, Proposition 3.9 and its proof. -/
@@ -163,8 +165,9 @@ theorem exists_optimal_bounded_share {A O : Type*} [Finite A] [Nonempty A] [Fint
     hmax (Set.mem_iUnion.mpr ⟨b, β, (mem_feasible b β).mpr ⟨hβ, hb⟩, rfl⟩)
   exact ⟨α, hαI, a, ⟨ha, hle α hαI⟩, hle⟩
 
-/-- On a finite nonempty action set, suppose failure (outcome `0`) has reward zero and success
-(outcome `1`) has nonnegative reward. Some share in `[0, 1]` satisfies limited liability and,
+/-- Suppose there is a finite nonempty action set and exactly two observable outcomes:
+failure (outcome `0`) with reward zero and success (outcome `1`) with nonnegative reward.
+Some share in `[0, 1]` satisfies limited liability and,
 at a principal-favorable best response, earns at least the profit of every nonnegative wage
 schedule at every weak best response to it.
 
