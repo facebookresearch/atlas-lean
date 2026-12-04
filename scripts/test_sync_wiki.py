@@ -97,6 +97,7 @@ class Vault(unittest.TestCase):
             patch.object(wiki, "VAULT", vault),
             patch.object(wiki, "ROADMAP", vault / "roadmap"),
             patch.object(wiki, "PAGE_MAP", vault / "pages.json"),
+            patch.object(wiki, "TAXONOMY", self.tmp / "scripts" / "taxonomy.json"),
             patch.object(sync, "LINKS", vault / "links"),
             patch.object(sync, "STATE", self.tmp / "wiki-sync.json"),
             patch.object(sync, "checkout_problem", lambda: None),
