@@ -26,6 +26,9 @@ All examples use the input `a = 3`, the rate `b = 2`, the fraction `θ = 1/3` an
   input `0`: it is constant on `(0, τ)`;
 * the constant `1` (no jump), the function `(2/3)^(⌈t/τ⌉₊ - 1)` (equal to `1` on `(-∞, τ]`, so no
   jump at `t = 0`) and the indicator of `(τ/2, τ)` (not left-continuous at `τ`) are not pulsed.
+* `w` changed to `5` before `0` is still pulsed (left continuity is asked only at the pulse times
+  `(k + 1) τ`), and `e^{-2t}`, which solves `u' = -2 u` but does not jump at `0`, is not a solution
+  with input `0`.
 -/
 
 @[expose] public section
@@ -218,6 +221,32 @@ theorem not_isPulsed_indicator :
     filter_upwards [Ioo_mem_nhdsLT (show log 2 / 2 < log 2 by linarith)] with s hs
     exact Set.indicator_of_mem hs _
   have := tendsto_nhds_unique (h1.congr' hev) tendsto_const_nhds
+  norm_num at this
+
+
+/-- `w` changed to `5` before `0` is still pulsed: left continuity is asked only at the pulse
+times `(k + 1) τ`, so the values before `0` are free. -/
+theorem isPulsed_w_history : IsPulsed (1 / 3) (log 2) (fun t => if t < 0 then 5 else w t) := by
+  have hτ := log_two_pos'
+  have heq : ∀ t : ℝ, 0 ≤ t → (if t < 0 then (5 : ℝ) else w t) = w t :=
+    fun t ht => by simp [not_lt.2 ht]
+  refine ⟨fun k => ?_, fun k => ?_⟩
+  · have hpos : 0 < ((k : ℝ) + 1) * log 2 := mul_pos (by positivity) hτ
+    refine (isSolution_w.pulsed.left k).congr_of_eventuallyEq ?_ (heq _ hpos.le)
+    filter_upwards [Ioc_mem_nhdsLE hpos] with s hs using heq s hs.1.le
+  · have hk : 0 ≤ (k : ℝ) * log 2 := mul_nonneg (Nat.cast_nonneg k) hτ.le
+    rw [heq _ hk]
+    refine (isSolution_w.pulsed.jump k).congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with s hs using (heq s (hk.trans (le_of_lt hs))).symm
+
+/-- `e^{-2t}` solves `u' = -2 u` between the pulses but does not jump at `t = 0`, so it is not a
+solution of the impulsive equation with input `0`. -/
+theorem not_isSolution_exp_neg_two_mul :
+    ¬ IsSolution 0 2 (1 / 3) (log 2) (fun t => exp (-2 * t)) := by
+  intro h
+  have h0 := h.pulsed.jump 0
+  have := tendsto_nhds_unique h0
+    (((by fun_prop : Continuous fun t : ℝ => exp (-2 * t)).tendsto _).mono_left nhdsWithin_le_nhds)
   norm_num at this
 
 end MathlibExtTest.Analysis.ODE.ImpulsiveLinear

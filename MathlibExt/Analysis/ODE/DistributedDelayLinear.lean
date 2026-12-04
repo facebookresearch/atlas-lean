@@ -26,9 +26,10 @@ A *delay kernel* on `[0, h]` (`IsDelayKernel`) is an integrable function `f ≥ 
   `y'(t) = -a₁ y(t) + a₂ ∫₀ʰ f(s) y(t - s) ds`, `t > 0`,
 
 whose solutions (`IsSolution`) are continuous paths `y : ℝ → ℝ`; their values for `t ≤ 0` are
-the history. The trivial solution is globally asymptotically stable (Lyapunov stable, in the
-sense of `MathlibExt.Dynamics.DelayEquilibriumStability.IsLyapunovStable`, and attracting every
-solution) exactly when `a₂ < a₁` (`isGloballyAsymptoticallyStable_iff`, Beretta and Takeuchi).
+the history. For `a₁ > 0`, `a₂ ≥ 0` and `h > 0`, the trivial solution is globally asymptotically
+stable (Lyapunov stable, in the sense of
+`MathlibExt.Dynamics.DelayEquilibriumStability.IsLyapunovStable`, and attracting every solution)
+exactly when `a₂ < a₁` (`isGloballyAsymptoticallyStable_iff`, Beretta and Takeuchi).
 For `0 ≤ a₂ < a₁` a solution never exceeds the largest absolute value of its history on
 `[-h, 0]` (`abs_le_of_abs_le_history`), and the converse rests on `isSolution_exp`: `e^{λt}` is a
 solution whenever `λ + a₁ = a₂ ∫₀ʰ f(s) e^{-λs} ds`.
@@ -44,8 +45,8 @@ with a distributed incubation delay.
 
 ## Main results
 
-* `eventually_le_of_le_delay`: the comparison for differential inequalities with `a₂ < a₁`.
-* `abs_le_of_abs_le_history`: solutions are bounded by their history when `a₂ < a₁`.
+* `eventually_le_of_le_delay`: the comparison for differential inequalities with `0 ≤ a₂ < a₁`.
+* `abs_le_of_abs_le_history`: solutions are bounded by their history when `0 ≤ a₂ < a₁`.
 * `isSolution_exp`: `e^{λt}` is a solution when `λ + a₁ = a₂ ∫₀ʰ f(s) e^{-λs} ds`.
 * `isGloballyAsymptoticallyStable_iff`: Lemma 2 of Gao, Teng, Nieto and Torres (2007), after
   Beretta and Takeuchi.
@@ -289,7 +290,7 @@ private theorem lt_of_abs_le_history (ha₂ : 0 ≤ a₂) (ha : a₂ < a₁) (hh
     exact (div_pos_of_neg_of_neg h1 h2).le
   linarith
 
-/-- **Boundedness by the history.** If `a₂ < a₁` and `|y(s)| ≤ M` on `[-h, 0]`, every solution
+/-- **Boundedness by the history.** If `0 ≤ a₂ < a₁` and `|y(s)| ≤ M` on `[-h, 0]`, every solution
 satisfies `|y(t)| ≤ M` for `t ≥ 0`.
 
 Source: S. Gao, Z. Teng, J. J. Nieto and A. Torres, "Analysis of an SIR epidemic model with
