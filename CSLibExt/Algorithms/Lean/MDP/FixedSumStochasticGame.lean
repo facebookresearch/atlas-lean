@@ -8,12 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.MDP.HistoryPolicy
+public import CSLibExt.Algorithms.Lean.MDP.EpsilonHorizon
 public import MathlibExt.GameTheory.StrategicGame
+public import MathlibExt.InformationTheory.MutualInformation
 public import Mathlib.Data.PNat.Find
 public import Mathlib.Order.LiminfLimsup
 
 import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
+import MathlibExt.Probability.ProbabilityMassFunction.SeparationDistance
 
 /-!
 # Fixed-sum stochastic games
@@ -35,7 +37,9 @@ policy `π` and an adversary policy `ρ`:
 
 * `averageValue G s π ρ T`, written `U(s, π, ρ, T)`: the expected average of the agent's payoffs
   over the first `T` steps, under the law (`HistoryPolicy.law` of `toMDP`) of the play from `s` in
-  which, after each history, the two players draw their actions independently from their policies;
+  which, after each history, the two players draw their actions independently from their policies
+  (`InformationTheory.prodJoint`): the `T`-step return `HistoryPolicy.truncatedDiscountedValue`
+  of `toMDP` with discount `1`, divided by `T`;
 * `guaranteedValue G s π T`, written `U(s, π, T)`: the infimum of `U(s, π, ρ, T)` over the
   adversary policies `ρ`;
 * `longRunValue G s π`, written `U(s, π)`: the lower limit of `U(s, π, T)` as `T → ∞`;
@@ -45,7 +49,7 @@ policy `π` and an adversary policy `ρ`:
   `returnMixingTime G hε π` is the least `T` with `π ∈ Π(ε, T)`, the adversarial `ε`-return
   mixing time of `π`;
 * `optValue G ε T s`, written `Opt(Π(ε, T))` from `s`: the supremum of `U(s, π, T)` over
-  `π ∈ Π(ε, T)`.
+  `π ∈ Π(ε, T)`, which is `0` when `Π(ε, T)` is empty.
 
 ## Main results
 
@@ -64,8 +68,8 @@ policy `π` and an adversary policy `ρ`:
   history-dependent policy that `π` induces (`mdpPolicy`) in the MDP of the agent's payoffs and
   transitions under the adversary's action (`agentMDP`).
 * `exists_policy_ofMDP`: a stochastic MDP with finitely many states and actions and payoffs in
-  `[0, rmax]` is the agent's MDP of the game `ofMDP`, whose adversary has the single action `()`,
-  and each of its history-dependent policies with every action available is induced by an agent
+  `[0, rmax]` is the agent's MDP of the game `ofMDP`, whose adversary has a single action, and
+  each of its history-dependent policies with every action available is induced by an agent
   policy, whose guaranteed values are its average expected payoffs.
 
 ## Other results
@@ -78,7 +82,11 @@ adversary has an action, `U(s, π, T)`, `U(s, π)` and `U(π)` (`guaranteedValue
 `value_le_rmax` when there is a state); `U(s, π, T) ≤ U(s, π, ρ, T)`
 (`guaranteedValue_le_averageValue`) and `U(π) ≤ U(s, π)` (`value_le_longRunValue`), with equality
 at some state when there is one (`exists_longRunValue_eq_value`); the sets `Π(ε, T)` grow with `T`
-(`mixingPolicies_mono`); and, when both players have an action, `stageGame G s` is the stage game
+(`mixingPolicies_mono`), and for `ε > 0` the mixing time is the least `T` with `π ∈ Π(ε, T)`
+(`returnMixingTime_mem`, `returnMixingTime_le`); `Opt(Π(ε, T))` from `s` is nonnegative
+(`optValue_nonneg`), at least `U(s, π, T)` for every `π ∈ Π(ε, T)` when the adversary has an
+action (`guaranteedValue_le_optValue`), and at most `rmax` when both players have an action
+(`optValue_le_rmax`); and, when both players have an action, `stageGame G s` is the stage game
 in the state `s` as a strategic-form game (`MathlibExt.GameTheory.StrategicGame`), whose two
 payoffs have a constant sum (`stageGame_fixedSum`).
 
@@ -86,11 +94,14 @@ payoffs have a constant sum (`stageGame_fixedSum`).
 
 The source gives both players the action set `{a₁, …, a_k}`. Here the agent's actions `A` and the
 adversary's actions `B` may differ, `B = A` being the source's case: an MDP is a game whose
-adversary has a single action, while its agent may have several. Infima and suprema are `⨅` and
-`⨆` in `ℝ`, which are `0` for an empty family, and the lower limit is `Filter.liminf`. States
-and actions lie in `Type`, as histories record real payoffs and `MarkovDecision.History` takes
-its two types in one universe; the law of the play is that of the sequences of states and joint
-actions, the payoffs being functions of them.
+adversary has a single action, while its agent may have several. The two players draw their
+actions independently given the history, which the source does not state. The source leaves the
+start state of `Opt(Π(ε, T))` unspecified; here it is an argument, and `Opt(Π(ε, T))` is the
+supremum of the guaranteed values over `Π(ε, T)`. Infima and suprema are
+`⨅` and `⨆` in `ℝ`, which are `0` for an empty family, and the lower limit is `Filter.liminf`.
+States and actions lie in one universe, as `MarkovDecision.History` takes its two types in one
+universe. The law of the play is that of the sequences of states and joint actions, the payoffs
+being functions of them.
 
 ## References
 
@@ -107,6 +118,8 @@ set_option autoImplicit false
 open Filter
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
+
+universe u
 
 /-- **Fixed-sum two-player stochastic game.** A fixed-sum two-player stochastic game on a finite
 set $S$ of states, in which the agent chooses its actions in a set $A$ and the adversary in a set
@@ -130,7 +143,7 @@ Source: Brafman and Tennenholtz (2002), Definition 1 (Section 2.1, p. 216), with
 $\{1, \dots, N\}$, one action set $\{a_1, \dots, a_k\}$ for both players (here $B = A$) and
 $P_M(s, s', a, b)$ for $P(s, (a, b), s')$, and the payoffs normalized to $[0, R_{\max}]$
 (p. 217). -/
-structure FixedSumStochasticGame (S A B : Type) [Fintype S] extends MDP S (A × B) ℝ where
+structure FixedSumStochasticGame (S A B : Type u) [Fintype S] extends MDP S (A × B) ℝ where
   /-- The adversary's payoff `adversaryReward s (a, b)` in the state `s` when the agent plays `a`
   and the adversary plays `b`. -/
   adversaryReward : S → A × B → ℝ
@@ -158,7 +171,7 @@ pairs $(((a_i, b_i), (x_i, y_i)), s_{i+1})$; a history of length $0$ is a state.
 
 Source: Brafman and Tennenholtz (2002), p. 217, where the histories of length $t$ form
 $(S \times A^2 \times R)^t \times S$. -/
-abbrev History (S A B : Type) (t : ℕ) : Type :=
+abbrev History (S A B : Type u) (t : ℕ) : Type u :=
   MarkovDecision.History S ((A × B) × (ℝ × ℝ)) t
 
 /-- **Policy in a fixed-sum stochastic game.** In a two-player stochastic game with states in
@@ -167,14 +180,14 @@ $X$ maps every history, of every length $t$, to a probability distribution on $X
 agent's policies are those with $X = A$, and the adversary's those with $X = B$.
 
 Source: Brafman and Tennenholtz (2002), p. 217. -/
-abbrev Policy (S A B X : Type) : Type :=
+abbrev Policy (S A B X : Type u) : Type u :=
   (t : ℕ) → History S A B t → PMF X
 
-variable {S A B : Type} [Fintype S] (G : FixedSumStochasticGame S A B)
+variable {S A B : Type u} [Fintype S] (G : FixedSumStochasticGame S A B)
 
 -- The action sets of the two players of a stage game: the agent is `false`, with the actions
 -- `A`, and the adversary is `true`, with the actions `B`.
-abbrev stageActions (A B : Type) : Bool → Type := fun p => cond p B A
+abbrev stageActions (A B : Type u) : Bool → Type u := fun p => cond p B A
 
 -- The stage game in the state `s`, as a strategic-form game: the agent (`false`) receives
 -- `G.reward s (a, b)` and the adversary (`true`) receives `G.adversaryReward s (a, b)`.
@@ -210,31 +223,18 @@ private theorem forgetPayoffs_withPayoffs :
     rw [forgetPayoffs_withPayoffs t h.1]
 
 -- The history-dependent policy of the process of states and joint actions: after a history, the
--- agent and the adversary draw their actions independently, from what their policies give at the
--- history with its payoffs recorded.
+-- agent and the adversary draw their actions independently (the product law `prodJoint`), from
+-- what their policies give at the history with its payoffs recorded.
 noncomputable def jointPolicy (π : Policy S A B A) (ρ : Policy S A B B) :
     HistoryPolicy (fun _ : S => (Set.univ : Set (A × B))) where
-  actionLaw t h := (π t (G.withPayoffs t h)).bind fun a => (ρ t (G.withPayoffs t h)).map (a, ·)
+  actionLaw t h := InformationTheory.prodJoint (π t (G.withPayoffs t h)) (ρ t (G.withPayoffs t h))
   available_mass _ _ _ hab := (hab (Set.mem_univ _)).elim
 
-theorem jointPolicy_actionLaw_apply (π : Policy S A B A) (ρ : Policy S A B B) (t : ℕ)
-    (h : MarkovDecision.History S (A × B) t) (a : A) (b : B) :
-    (G.jointPolicy π ρ).actionLaw t h (a, b) =
-      π t (G.withPayoffs t h) a * ρ t (G.withPayoffs t h) b := by
-  change ((π t (G.withPayoffs t h)).bind fun a => (ρ t (G.withPayoffs t h)).map (a, ·)) (a, b) = _
-  rw [PMF.bind_apply, tsum_eq_single a]
-  · rw [PMF.map_apply, tsum_eq_single b]
-    · simp
-    · intro b' hb'
-      simp [Ne.symm hb']
-  · intro a' ha'
-    rw [PMF.map_apply]
-    simp [Ne.symm ha']
-
--- The agent's total payoff over the steps of a sequence of states and joint actions.
-def totalReward : (t : ℕ) → MarkovDecision.History S (A × B) t → ℝ
-  | 0, _ => 0
-  | t + 1, h => totalReward t h.1 + G.reward (History.last t h.1) h.2.1
+private theorem jointPolicy_actionLaw (π : Policy S A B A) (ρ : Policy S A B B) (t : ℕ)
+    (h : MarkovDecision.History S (A × B) t) :
+    (G.jointPolicy π ρ).actionLaw t h =
+      InformationTheory.prodJoint (π t (G.withPayoffs t h)) (ρ t (G.withPayoffs t h)) :=
+  rfl
 
 variable [Fintype A] [Fintype B] [DecidableEq S]
 
@@ -244,20 +244,21 @@ and transition probabilities $P$. For a start state $s$, an agent policy $\pi$, 
 policy $\rho$ and a horizon $T \ge 1$, the value $U(s, \pi, \rho, T)$ is the expected average of
 the agent's payoffs over the first $T$ steps:
 
-$$U(s, \pi, \rho, T) = \sum_{h} \mathbb{P}(h) \, \frac{1}{T} \sum_{i < T} r(s_i, (a_i, b_i)),$$
+$$U(s, \pi, \rho, T) = \frac{1}{T} \sum_{h} \mathbb{P}(h) \sum_{i < T} r(s_i, (a_i, b_i)),$$
 
 the sum running over the sequences
 $h = (s_0, (a_0, b_0), s_1, \dots, (a_{T-1}, b_{T-1}), s_T)$ of states and joint actions, where
 $\mathbb{P}$ is the law (`HistoryPolicy.law` of `toMDP`) of the play from $s_0 = s$ in which, at
-each step $i$, the agent and the adversary draw $a_i$ and $b_i$ independently, from $\pi$ and
-$\rho$ at the history of the first $i$ steps with their payoffs recorded, and the next state
-$s_{i+1}$ is drawn from $P(s_i, (a_i, b_i), \cdot)$.
+each step $i$, the agent and the adversary draw $a_i$ and $b_i$ independently
+(`InformationTheory.prodJoint`), from $\pi$ and $\rho$ at the history of the first $i$ steps
+with their payoffs recorded, and the next state $s_{i+1}$ is drawn from
+$P(s_i, (a_i, b_i), \cdot)$. That is, $U(s, \pi, \rho, T)$ is the $T$-step return
+`HistoryPolicy.truncatedDiscountedValue` of `toMDP` with discount $1$, divided by $T$.
 
-Source: Brafman and Tennenholtz (2002), p. 217. -/
+Source: Brafman and Tennenholtz (2002), p. 217; that the two players draw their actions
+independently is a convention of this definition, which the source does not state. -/
 noncomputable def averageValue (s : S) (π : Policy S A B A) (ρ : Policy S A B B) (T : ℕ+) : ℝ :=
-  ∑ h : MarkovDecision.History S (A × B) T,
-    (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s T h).toReal *
-      (G.totalReward T h / (T : ℕ))
+  HistoryPolicy.truncatedDiscountedValue G.toMDP G.stochastic (G.jointPolicy π ρ) s 1 T / (T : ℕ)
 
 /-- **Guaranteed T-step value in a fixed-sum stochastic game.** Let $G$ be a fixed-sum
 stochastic game with finitely many states, agent actions and adversary actions. For a start state
@@ -303,79 +304,53 @@ def mixingPolicies (ε : ℝ) (T : ℕ+) : Set (Policy S A B A) :=
 
 /-! ### Values -/
 
-theorem sum_law_toReal (π : Policy S A B A) (ρ : Policy S A B B) (s : S) (t : ℕ) :
-    ∑ h : MarkovDecision.History S (A × B) t,
-      (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s t h).toReal = 1 :=
-  (isRowStochastic_ofPMF fun _ : Unit =>
-    HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s t).2 ()
-
 omit [Fintype A] [Fintype B] [DecidableEq S] in
-theorem totalReward_nonneg : ∀ (t : ℕ) (h : MarkovDecision.History S (A × B) t),
-    0 ≤ G.totalReward t h
+private theorem discountedReturn_one_nonneg :
+    ∀ (t : ℕ) (h : MarkovDecision.History S (A × B) t),
+      0 ≤ History.discountedReturn G.toMDP 1 t h
   | 0, _ => le_rfl
-  | t + 1, h => add_nonneg (totalReward_nonneg t h.1) (G.reward_mem _ _).1
+  | t + 1, h => by
+    rw [History.discountedReturn, one_pow, one_mul]
+    exact add_nonneg (discountedReturn_one_nonneg t h.1) (G.reward_mem _ _).1
 
 omit [Fintype A] [Fintype B] [DecidableEq S] in
-theorem totalReward_le : ∀ (t : ℕ) (h : MarkovDecision.History S (A × B) t),
-    G.totalReward t h ≤ t * G.rmax
-  | 0, _ => by simp [totalReward]
+private theorem discountedReturn_one_le :
+    ∀ (t : ℕ) (h : MarkovDecision.History S (A × B) t),
+      History.discountedReturn G.toMDP 1 t h ≤ t * G.rmax
+  | 0, _ => by simp [History.discountedReturn]
   | t + 1, h => by
-    have h1 := totalReward_le t h.1
+    have h1 := discountedReturn_one_le t h.1
     have h2 := (G.reward_mem (History.last t h.1) h.2.1).2
-    simp only [totalReward]
+    rw [History.discountedReturn, one_pow, one_mul]
     push_cast
     linarith
 
 theorem averageValue_nonneg (s : S) (π : Policy S A B A) (ρ : Policy S A B B) (T : ℕ+) :
     0 ≤ G.averageValue s π ρ T :=
-  Finset.sum_nonneg fun _ _ => mul_nonneg ENNReal.toReal_nonneg
-    (div_nonneg (G.totalReward_nonneg _ _) (Nat.cast_nonneg _))
+  div_nonneg (Finset.sum_nonneg fun _ _ =>
+    mul_nonneg ENNReal.toReal_nonneg (G.discountedReturn_one_nonneg _ _)) (Nat.cast_nonneg _)
 
 theorem averageValue_le_rmax (s : S) (π : Policy S A B A) (ρ : Policy S A B B) (T : ℕ+) :
     G.averageValue s π ρ T ≤ G.rmax := by
   have hT : (0 : ℝ) < ((T : ℕ) : ℝ) := by exact_mod_cast T.pos
-  calc G.averageValue s π ρ T
-      ≤ ∑ h : MarkovDecision.History S (A × B) T,
-          (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s T h).toReal * G.rmax := by
-        refine Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
-        rw [div_le_iff₀ hT]
-        linarith [G.totalReward_le T h]
-    _ = G.rmax := by rw [← Finset.sum_mul, G.sum_law_toReal, one_mul]
-
-theorem averageValue_eq_div (s : S) (π : Policy S A B A) (ρ : Policy S A B B) (T : ℕ+) :
-    G.averageValue s π ρ T =
-      (∑ h : MarkovDecision.History S (A × B) T,
+  rw [averageValue, div_le_iff₀ hT, HistoryPolicy.truncatedDiscountedValue]
+  calc ∑ h : MarkovDecision.History S (A × B) T,
         (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s T h).toReal *
-          G.totalReward T h) / (T : ℕ) := by
-  rw [averageValue, Finset.sum_div]
-  exact Finset.sum_congr rfl fun h _ => (mul_div_assoc _ _ _).symm
-
-theorem sum_law_mul_totalReward (π : Policy S A B A) (ρ : Policy S A B B) (s₀ : S) :
-    ∀ T : ℕ, ∑ h : MarkovDecision.History S (A × B) T,
-        (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ T h).toReal *
-          G.totalReward T h =
-      ∑ t ∈ Finset.range T,
-        HistoryPolicy.expectedReward G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ t
-  | 0 => by simp [totalReward]
-  | T + 1 => by
-    rw [Finset.sum_range_succ, ← sum_law_mul_totalReward π ρ s₀ T]
-    unfold HistoryPolicy.expectedReward
-    change ∑ p : MarkovDecision.History S (A × B) T × ((A × B) × S),
-        (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ (T + 1) p).toReal *
-          (G.totalReward T p.1 + G.reward (History.last T p.1) p.2.1) = _
-    simp only [mul_add, Finset.sum_add_distrib]
-    congr 1
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    dsimp only
-    rw [← Finset.sum_mul, HistoryPolicy.sum_law_succ_toReal]
+          History.discountedReturn G.toMDP 1 T h
+      ≤ ∑ h : MarkovDecision.History S (A × B) T,
+          (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s T h).toReal *
+            ((T : ℕ) * G.rmax) :=
+        Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left (G.discountedReturn_one_le T h)
+          ENNReal.toReal_nonneg
+    _ = G.rmax * (T : ℕ) := by rw [← Finset.sum_mul, MetaMathlibExt.pmfReal_sum, one_mul, mul_comm]
 
 theorem averageValue_eq_sum_expectedReward (s : S) (π : Policy S A B A) (ρ : Policy S A B B)
     (T : ℕ+) :
     G.averageValue s π ρ T =
       (∑ t ∈ Finset.range T,
         HistoryPolicy.expectedReward G.toMDP G.stochastic (G.jointPolicy π ρ) s t) / (T : ℕ) := by
-  rw [averageValue_eq_div, sum_law_mul_totalReward]
+  rw [averageValue, HistoryPolicy.truncatedDiscountedValue_eq_sum]
+  simp only [one_pow, one_mul]
 
 theorem guaranteedValue_nonneg (s : S) (π : Policy S A B A) (T : ℕ+) :
     0 ≤ G.guaranteedValue s π T :=
@@ -424,58 +399,57 @@ private noncomputable def stepValue (π : Policy S A B A) (t : ℕ)
     (G.reward (History.last t h) (a, b) +
       ∑ s', G.prob (History.last t h) (a, b) s' * W (h, (a, b), s'))
 
-omit [Fintype A] [Fintype B] [DecidableEq S] in
-private theorem sum_toReal_pmf {X : Type} [Fintype X] (q : PMF X) : ∑ x, (q x).toReal = 1 :=
-  (isRowStochastic_ofPMF fun _ : Unit => q).2 ()
-
 omit [DecidableEq S] in
 private theorem sum_actionLaw_step (π : Policy S A B A) (ρ : Policy S A B B) (t : ℕ)
     (x : MarkovDecision.History S (A × B) t)
     (W : MarkovDecision.History S (A × B) (t + 1) → ℝ) :
     ∑ ab, ((G.jointPolicy π ρ).actionLaw t x ab).toReal *
         ∑ s', G.prob (History.last t x) ab s' *
-          (G.totalReward (t + 1) (x, ab, s') + W (x, ab, s')) =
-      G.totalReward t x + ∑ b, (ρ t (G.withPayoffs t x) b).toReal * G.stepValue π t W x b := by
+          (History.discountedReturn G.toMDP 1 (t + 1) (x, ab, s') + W (x, ab, s')) =
+      History.discountedReturn G.toMDP 1 t x +
+        ∑ b, (ρ t (G.withPayoffs t x) b).toReal * G.stepValue π t W x b := by
   have hrow : ∀ ab, ∑ s', G.prob (History.last t x) ab s' *
-      (G.totalReward (t + 1) (x, ab, s') + W (x, ab, s')) =
-      G.totalReward t x + (G.reward (History.last t x) ab +
+      (History.discountedReturn G.toMDP 1 (t + 1) (x, ab, s') + W (x, ab, s')) =
+      History.discountedReturn G.toMDP 1 t x + (G.reward (History.last t x) ab +
         ∑ s', G.prob (History.last t x) ab s' * W (x, ab, s')) := by
     intro ab
-    simp only [totalReward, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
-      G.stochastic.2, one_mul]
+    simp only [History.discountedReturn, one_pow, one_mul, mul_add, Finset.sum_add_distrib,
+      ← Finset.sum_mul, G.stochastic.2]
     ring
   calc ∑ ab, ((G.jointPolicy π ρ).actionLaw t x ab).toReal *
         ∑ s', G.prob (History.last t x) ab s' *
-          (G.totalReward (t + 1) (x, ab, s') + W (x, ab, s'))
+          (History.discountedReturn G.toMDP 1 (t + 1) (x, ab, s') + W (x, ab, s'))
       = ∑ ab, ((G.jointPolicy π ρ).actionLaw t x ab).toReal *
-          (G.totalReward t x + (G.reward (History.last t x) ab +
+          (History.discountedReturn G.toMDP 1 t x + (G.reward (History.last t x) ab +
             ∑ s', G.prob (History.last t x) ab s' * W (x, ab, s'))) :=
         Finset.sum_congr rfl fun ab _ => by rw [hrow ab]
-    _ = (∑ ab, ((G.jointPolicy π ρ).actionLaw t x ab).toReal) * G.totalReward t x +
+    _ = (∑ ab, ((G.jointPolicy π ρ).actionLaw t x ab).toReal) *
+            History.discountedReturn G.toMDP 1 t x +
           ∑ ab, ((G.jointPolicy π ρ).actionLaw t x ab).toReal *
             (G.reward (History.last t x) ab +
               ∑ s', G.prob (History.last t x) ab s' * W (x, ab, s')) := by
         rw [Finset.sum_mul, ← Finset.sum_add_distrib]
         exact Finset.sum_congr rfl fun ab _ => by ring
     _ = _ := by
-        rw [sum_toReal_pmf, one_mul, Fintype.sum_prod_type, Finset.sum_comm]
+        rw [MetaMathlibExt.pmfReal_sum, one_mul, Fintype.sum_prod_type, Finset.sum_comm]
         refine congrArg _ (Finset.sum_congr rfl fun b _ => ?_)
         rw [stepValue, Finset.mul_sum]
         refine Finset.sum_congr rfl fun a _ => ?_
-        rw [jointPolicy_actionLaw_apply, ENNReal.toReal_mul]
+        rw [jointPolicy_actionLaw, InformationTheory.prodJoint_apply, ENNReal.toReal_mul]
         ring
 
 private theorem sum_law_succ_step (π : Policy S A B A) (ρ : Policy S A B B) (s₀ : S) (k : ℕ)
     (W : MarkovDecision.History S (A × B) (k + 1) → ℝ) :
     ∑ h : MarkovDecision.History S (A × B) (k + 1),
         (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ (k + 1) h).toReal *
-          (G.totalReward (k + 1) h + W h) =
+          (History.discountedReturn G.toMDP 1 (k + 1) h + W h) =
       ∑ x : MarkovDecision.History S (A × B) k,
         (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ k x).toReal *
-          (G.totalReward k x + ∑ b, (ρ k (G.withPayoffs k x) b).toReal *
+          (History.discountedReturn G.toMDP 1 k x + ∑ b, (ρ k (G.withPayoffs k x) b).toReal *
             G.stepValue π k W x b) := by
   refine (HistoryPolicy.sum_law_succ_mul G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ k
-    (fun x ab s' => G.totalReward (k + 1) (x, ab, s') + W (x, ab, s'))).trans ?_
+    (fun x ab s' => History.discountedReturn G.toMDP 1 (k + 1) (x, ab, s') +
+      W (x, ab, s'))).trans ?_
   exact Finset.sum_congr rfl fun x _ => by rw [G.sum_actionLaw_step]
 
 private theorem law_zero_toReal (π : Policy S A B A) (ρ : Policy S A B B) (s₀ : S)
@@ -525,7 +499,7 @@ private theorem minRemaining_le_sum_step (π : Policy S A B A) (ρ : Policy S A 
       = ∑ b, (ρ k (G.withPayoffs k x) b).toReal *
           Finset.univ.inf' Finset.univ_nonempty
             (G.stepValue π k (G.minRemaining π n (k + 1)) x) := by
-        rw [← Finset.sum_mul, sum_toReal_pmf, one_mul]
+        rw [← Finset.sum_mul, MetaMathlibExt.pmfReal_sum, one_mul]
     _ ≤ _ := Finset.sum_le_sum fun b _ => mul_le_mul_of_nonneg_left
         (Finset.inf'_le _ (Finset.mem_univ b)) ENNReal.toReal_nonneg
 
@@ -547,10 +521,11 @@ private theorem minRemaining_le_sum_law (π : Policy S A B A) (ρ : Policy S A B
     ∀ k ≤ T, G.minRemaining π T 0 s₀ ≤
       ∑ x : MarkovDecision.History S (A × B) k,
         (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π ρ) s₀ k x).toReal *
-          (G.totalReward k x + G.minRemaining π (T - k) k x)
+          (History.discountedReturn G.toMDP 1 k x + G.minRemaining π (T - k) k x)
   | 0, _ => by
     rw [Finset.sum_eq_single (s₀ : MarkovDecision.History S (A × B) 0)]
-    · rw [G.law_zero_toReal, ite_eq_left rfl, one_mul, totalReward, zero_add, Nat.sub_zero]
+    · rw [G.law_zero_toReal, ite_eq_left rfl, one_mul, History.discountedReturn, zero_add,
+        Nat.sub_zero]
     · intro x _ hx
       rw [G.law_zero_toReal, ite_eq_right hx, zero_mul]
     · exact fun h => absurd (Finset.mem_univ _) h
@@ -564,10 +539,11 @@ private theorem minRemaining_eq_sum_law_bestResponse (π : Policy S A B A) (s₀
     ∀ k ≤ T, G.minRemaining π T 0 s₀ =
       ∑ x : MarkovDecision.History S (A × B) k,
         (HistoryPolicy.law G.toMDP G.stochastic (G.jointPolicy π (G.bestResponse π T)) s₀ k
-          x).toReal * (G.totalReward k x + G.minRemaining π (T - k) k x)
+          x).toReal * (History.discountedReturn G.toMDP 1 k x + G.minRemaining π (T - k) k x)
   | 0, _ => by
     rw [Finset.sum_eq_single (s₀ : MarkovDecision.History S (A × B) 0)]
-    · rw [G.law_zero_toReal, ite_eq_left rfl, one_mul, totalReward, zero_add, Nat.sub_zero]
+    · rw [G.law_zero_toReal, ite_eq_left rfl, one_mul, History.discountedReturn, zero_add,
+        Nat.sub_zero]
     · intro x _ hx
       rw [G.law_zero_toReal, ite_eq_right hx, zero_mul]
     · exact fun h => absurd (Finset.mem_univ _) h
@@ -579,7 +555,8 @@ private theorem minRemaining_eq_sum_law_bestResponse (π : Policy S A B A) (s₀
 private theorem averageValue_bestResponse_le (s : S) (π : Policy S A B A) (T : ℕ+)
     (ρ : Policy S A B B) :
     G.averageValue s π (G.bestResponse π T) T ≤ G.averageValue s π ρ T := by
-  rw [averageValue_eq_div, averageValue_eq_div]
+  rw [averageValue, averageValue, HistoryPolicy.truncatedDiscountedValue,
+    HistoryPolicy.truncatedDiscountedValue]
   refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
   have h1 := G.minRemaining_eq_sum_law_bestResponse π s T T le_rfl
   have h2 := G.minRemaining_le_sum_law π ρ s T T le_rfl
@@ -592,11 +569,11 @@ actions, of which the adversary has at least one. For every start state $s$, age
 and horizon $T \ge 1$, some deterministic adversary policy $\rho$, one whose distribution after
 every history is a point mass, minimizes the $T$-step value: $U(s, \pi, \rho, T) \le
 U(s, \pi, \rho', T)$ for every adversary policy $\rho'$. So the guaranteed value $U(s, \pi, T)$,
-the infimum of these values, is the minimum $U(s, \pi, \rho, T)$.
+the infimum of these values, is the minimum $U(s, \pi, \rho, T)$. The proof is backward induction
+on the adversary's actions over the remaining steps.
 
 Source: Brafman and Tennenholtz (2002), p. 217, writes the guaranteed value as a minimum over the
-adversary's policies; no source read here states that the minimum is attained. The proof is
-backward induction on the adversary's actions over the remaining steps. -/
+adversary's policies; the source does not show that the minimum is attained. -/
 theorem exists_deterministic_minimizer (s : S) (π : Policy S A B A) (T : ℕ+) :
     ∃ ρ : Policy S A B B, (∀ t h, ∃ b, ρ t h = PMF.pure b) ∧
       G.guaranteedValue s π T = G.averageValue s π ρ T ∧
@@ -617,7 +594,7 @@ $t \ge T$, $U(s, \pi, \rho, t) > U(\pi) - \varepsilon$. So the least such $T$, t
 $\varepsilon$-return mixing time `returnMixingTime` of $\pi$, exists.
 
 Source: Brafman and Tennenholtz (2002), Section 2.2, p. 217, defines $\Pi(\varepsilon, T)$ and the
-mixing time as the smallest such $T$; no source read here states that one exists. -/
+mixing time as the smallest such $T$; the source does not show that one exists. -/
 theorem exists_mem_mixingPolicies {ε : ℝ} (hε : 0 < ε) (π : Policy S A B A) :
     ∃ T : ℕ+, π ∈ G.mixingPolicies ε T := by
   have hev : ∀ s : S, ∀ᶠ T : ℕ+ in atTop, G.value π - ε < G.guaranteedValue s π T := fun s =>
@@ -660,8 +637,11 @@ $\mathrm{Opt}(\Pi(\varepsilon, T))$ from $s$ is the supremum of the guaranteed $
 $U(s, \pi, T)$ (`guaranteedValue`) over the agent policies $\pi \in \Pi(\varepsilon, T)$, the set
 `mixingPolicies` (`⨆` in `ℝ`, which is $0$ when $\Pi(\varepsilon, T)$ is empty).
 
-Source: Brafman and Tennenholtz (2002), Section 2.2, p. 217, which leaves the start state
-unspecified. -/
+Source: Brafman and Tennenholtz (2002), Section 2.2, p. 217, which writes
+$\mathrm{Opt}(\Pi(\varepsilon, T))$ for the optimal expected $T$-step undiscounted average
+return from among the policies in $\Pi(\varepsilon, T)$ and leaves the start state unspecified;
+reading it as the supremum of the guaranteed values from a given start state, with the value $0$
+on an empty set, is a convention of this definition. -/
 noncomputable def optValue (ε : ℝ) (T : ℕ+) (s : S) : ℝ :=
   ⨆ π : G.mixingPolicies ε T, G.guaranteedValue s π T
 
@@ -685,7 +665,7 @@ end FixedSumStochasticGame
 
 namespace FixedSumStochasticGame
 
-variable {S A B : Type} [Fintype S] (G : FixedSumStochasticGame S A B)
+variable {S A B : Type u} [Fintype S] (G : FixedSumStochasticGame S A B)
 
 -- The states and agent actions of a sequence of states and joint actions.
 private def dropAdversary :
@@ -768,8 +748,8 @@ private theorem law_withDefault_toReal (π : Policy S A B A) (ρ : Policy S A B 
       (HistoryPolicy.law G.agentMDP G.agentMDP_stochastic (G.mdpPolicy π) s₀ (t + 1)
         (h.1, h.2.1, h.2.2)).toReal
     rw [HistoryPolicy.law_toReal_apply_succ, HistoryPolicy.law_toReal_apply_succ,
-      law_withDefault_toReal π ρ s₀ t h.1, last_withDefault, jointPolicy_actionLaw_apply,
-      pmf_apply_of_unique _ default, mul_one]
+      law_withDefault_toReal π ρ s₀ t h.1, last_withDefault, jointPolicy_actionLaw,
+      InformationTheory.prodJoint_apply, pmf_apply_of_unique _ default, mul_one]
     rfl
 
 private theorem expectedReward_jointPolicy (π : Policy S A B A) (ρ : Policy S A B B) (s₀ : S)
@@ -828,10 +808,10 @@ theorem guaranteedValue_eq_agentMDP (s : S) (π : Policy S A B A) (T : ℕ+) :
 end SingleAdversaryAction
 
 -- The fixed-sum stochastic game of an MDP whose payoffs lie in `[0, rmax]`: the adversary has the
--- single action `()`, which changes neither the payoffs nor the transitions, and receives `rmax`
--- minus the agent's payoff.
+-- single action `PUnit.unit`, which changes neither the payoffs nor the transitions, and receives
+-- `rmax` minus the agent's payoff.
 def ofMDP (M : MDP S A ℝ) (hM : M.Stochastic) (rmax : ℝ)
-    (hr : ∀ s a, M.reward s a ∈ Set.Icc 0 rmax) : FixedSumStochasticGame S A Unit where
+    (hr : ∀ s a, M.reward s a ∈ Set.Icc 0 rmax) : FixedSumStochasticGame S A PUnit where
   reward s ab := M.reward s ab.1
   prob s ab s' := M.prob s ab.1 s'
   adversaryReward s ab := rmax - M.reward s ab.1
@@ -844,7 +824,7 @@ def ofMDP (M : MDP S A ℝ) (hM : M.Stochastic) (rmax : ℝ)
 /-- **Every Markov decision process is a fixed-sum stochastic game with one adversary action.**
 Let $M$ be a Markov decision process with finitely many states and actions, nonnegative transition
 probabilities summing to $1$ from each state under each action, and payoffs in $[0, R]$. Let $G$
-be the fixed-sum stochastic game `ofMDP` whose adversary has the single action `()`: the agent
+be the fixed-sum stochastic game `ofMDP` whose adversary has a single action: the agent
 receives the payoff of $M$, the adversary receives $R$ minus it, and the transitions are those of
 $M$. Then the Markov decision process of the agent in $G$ (`agentMDP`) is $M$, and every
 history-dependent policy $\sigma$ of $M$ with every action available is the policy `mdpPolicy`
@@ -859,9 +839,9 @@ theorem exists_policy_ofMDP [Fintype A] [DecidableEq S] (M : MDP S A ℝ) (hM : 
     (rmax : ℝ) (hr : ∀ s a, M.reward s a ∈ Set.Icc 0 rmax)
     (σ : HistoryPolicy (fun _ : S => (Set.univ : Set A))) :
     (ofMDP M hM rmax hr).agentMDP = M ∧
-      ∃ π : Policy S A Unit A, (ofMDP M hM rmax hr).mdpPolicy π = σ ∧
+      ∃ π : Policy S A PUnit A, (ofMDP M hM rmax hr).mdpPolicy π = σ ∧
         ∀ (s : S) (T : ℕ+),
-          (∀ ρ : Policy S A Unit Unit, (ofMDP M hM rmax hr).averageValue s π ρ T =
+          (∀ ρ : Policy S A PUnit PUnit, (ofMDP M hM rmax hr).averageValue s π ρ T =
             (ofMDP M hM rmax hr).guaranteedValue s π T) ∧
           (ofMDP M hM rmax hr).guaranteedValue s π T =
             (∑ t ∈ Finset.range T, HistoryPolicy.expectedReward M hM σ s t) / (T : ℕ) := by
