@@ -113,7 +113,7 @@ example (y : ℝ → ℝ) (hy : IsSolution (1 / 2) 0 (1 / 2) 0 y) : y 0 ≤ 1 :=
   obtain ⟨-, -, -, -, -, h, -⟩ :=
     equilibria_and_convergence (s := 1 / 2) (γ := 0) (u := 1 / 2) (by norm_num) le_rfl
       (by norm_num)
-  exact (h rfl (by norm_num)).2.2.2 rfl y hy
+  exact (h rfl (by norm_num)).2.2.2.2 rfl y hy
 
 -- For `γ = s = 0`, a solution on `[0, ∞)` exists from `5`, outside `[0, 1]`.
 example : ∃ y, IsSolution 0 0 1 0 y ∧ y 0 = 5 := by
