@@ -18,7 +18,7 @@ extension with pullback along the faithfully flat torsor, proving faithfulness.
 
 ## Proof depends on
 
-- [A compact spectral unit reconstructs its module category](../../../../../../../CategoryTheory/monoidal-categories/derived-morita-theory/stable-linear-categories/compact-unit-spectral-morita.md)
+- [A compact spectral unit reconstructs its module category](../../../../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/stable-linear-categories/compact-unit-spectral-morita.md)
 
 ## Sources
 

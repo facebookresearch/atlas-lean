@@ -17,7 +17,7 @@ symmetric coherence. The universal characterization makes Ind symmetric monoidal
 - [Exact functors extend uniquely through stable Ind-completion](exact-functor-ind-extension.md)
 - [Stable Infinity Category](../../../../Topology/not-yet-classified/stable-infinity-category-models/stable-infinity-category.md)
 - [Is Exact](../../../../Topology/not-yet-classified/stable-infinity-category-models/is-exact.md)
-- [Presentably symmetric monoidal infinity-category](../../../monoidal-categories/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
+- [Presentably symmetric monoidal infinity-category](../../../monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/presentably-symmetric-monoidal-infinity-category.md)
 
 ## Sources
 
