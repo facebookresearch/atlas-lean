@@ -16,7 +16,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 ## Depends on
 
 - [Linear connections on internal module bundles](../../bundle-connections-and-curvature/definitions/linear-bundle-connection.md) — `af_b0ba6ecee26674603e6b4a8c`
-- [Internal module bundles](../../bundle-connections-and-curvature/definitions/module-bundle.md) — `af_b4d804a57bd009c9da846774`
+- [Vector bundles](../../../microlinearity-and-tangent-bundles/tangent-bundles/vector-bundle.md) — `af_50d8703416edff22c00a113d`
 - [Modules satisfying the vector form of the Kock–Lawvere axiom](../../../kock-lawvere-axiom/modules-satisfying-the-kock-lawvere-axiom/kock-lawvere-axiom-for-modules.md) — `af_e78a0873e1d61f1aae82b665`
 - [Section one-jets of a bundle](section-one-jet.md) — `af_099fecd27615fe6c80c44b4f`
 - [Tangent bundle M^D](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-bundle.md) — `af_71bc491daaa635f4b9d9f914`

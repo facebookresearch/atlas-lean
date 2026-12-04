@@ -14,7 +14,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Internal module bundles](../../bundle-connections-and-curvature/definitions/module-bundle.md) — `af_b4d804a57bd009c9da846774`
+- [Vector bundles](../../../microlinearity-and-tangent-bundles/tangent-bundles/vector-bundle.md) — `af_50d8703416edff22c00a113d`
 - [The neighbour relations of a manifold](../../../synthetic-differential-topology/open-inclusions-and-manifolds/neighbour-relations-of-a-manifold.md) — `af_dc92adaa07dd3433fde5ea25`
 
 ## Proof depends on

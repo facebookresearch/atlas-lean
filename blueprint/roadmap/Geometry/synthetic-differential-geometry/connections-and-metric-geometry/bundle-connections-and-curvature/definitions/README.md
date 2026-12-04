@@ -1,6 +1,6 @@
 # Definitions
 
-- [Internal module bundles](module-bundle.md)
+- [Internal module bundle terminology](module-bundle.md)
 - [Linear connections on internal module bundles](linear-bundle-connection.md)
 - [Flat bundle connections](flat-bundle-connection.md)
 - [Finite polynomial infinitesimal loci](mr-infinitesimal-locus.md)

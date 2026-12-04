@@ -16,7 +16,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Internal module bundles](../../bundle-connections-and-curvature/definitions/module-bundle.md) — `af_b4d804a57bd009c9da846774`
+- [Vector bundles](../../../microlinearity-and-tangent-bundles/tangent-bundles/vector-bundle.md) — `af_50d8703416edff22c00a113d`
 
 ## Proof depends on
 
