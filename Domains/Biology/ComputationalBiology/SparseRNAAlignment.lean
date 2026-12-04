@@ -228,9 +228,11 @@ def regionScore (Sstr : ℕ × ℕ → ℕ × ℕ → ℤ) (Sseq : List α → L
 /-- **Optimal score given a matched pair.** $M[p, p']$ for base pairs $p = (l, r)$ and
 $p' = (l', r')$: the substitution score $S_{str}(p, p')$ plus the optimal score of the regions
 $a[l + 1 .. r - 1]$ and $b[l' + 1 .. r' - 1]$ strictly inside them. By
-`isGreatest_matchedScore`, for base pairs $p \in P_A$ and $p' \in P_B$ of secondary structures and
-a sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$, this is the optimal score of the
-alignments of the regions closed by $p$ and $p'$ that match $p$ with $p'$.
+`isGreatest_matchedScore`, for base pairs $p \in P_A$ and $p' \in P_B$ of a secondary structure
+$P_A$ of $a$ and a secondary structure $P_B$ of $b$ (`IsStructure`, for any pairing rules and
+minimum loop sizes) and a sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$, this is
+the optimal score of the alignments of the regions closed by $p$ and $p'$ that match $p$ with
+$p'$.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
@@ -252,12 +254,16 @@ def IsSuperadditive (Sseq : List α → List α → ℤ) : Prop :=
   ∀ u u' v v' : List α, Sseq u u' + Sseq v v' ≤ Sseq (u ++ v) (u' ++ v')
 
 /-- **Dominated matching.** The matching of base pairs $p$ and $p'$ is dominated when some
-pseudo base pairs $\chi = (l_\chi, r_\chi)$ strictly inside $p$ and $\chi'$ strictly inside
-$p'$ satisfy $M[p_\beta, p_{\beta'}] + M[p_\chi, p_{\chi'}] + M[p_\delta, p_{\delta'}] \ge
-M[p, p']$, where $p_\beta = (l(p), l_\chi - 1)$ and $p_\delta = (r_\chi + 1, r(p))$ (likewise
-in $b$) and pseudo pairs are scored by `regionScore`. By `isDominated_of_matchedScore_le`, for
-secondary structures and a sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$, an inner
-matched pair $(\chi, \chi')$ scored by `matchedScore` dominates only when these pseudo pairs do.
+pseudo base pairs $\chi = (l_\chi, r_\chi)$ strictly inside $p$ and
+$\chi' = (l_{\chi'}, r_{\chi'})$ strictly inside $p'$, with $l_\chi \le r_\chi$ and
+$l_{\chi'} \le r_{\chi'}$, satisfy
+$M[p_\beta, p_{\beta'}] + M[p_\chi, p_{\chi'}] + M[p_\delta, p_{\delta'}] \ge M[p, p']$, where
+$p_\beta = (l(p), l_\chi - 1)$ and $p_\delta = (r_\chi + 1, r(p))$ (likewise in $b$) and pseudo
+pairs are scored by `regionScore`. By `isDominated_of_matchedScore_le`, for a secondary
+structure $P_A$ of $a$ and a secondary structure $P_B$ of $b$ (`IsStructure`, for any pairing
+rules and minimum loop sizes) and a sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$,
+an inner matched pair $(\chi, \chi')$ scored by `matchedScore` dominates only when these pseudo
+pairs do.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
@@ -283,7 +289,7 @@ def IsOPM (Sstr : ℕ × ℕ → ℕ × ℕ → ℤ) (Sseq : List α → List α
 
 /-- **Detection test for optimal pair matchings.** The matching of $p = (l, r)$ and
 $p' = (l', r')$ passes the test when $M[\bar p, \bar p'] \le M[p, p']$, where
-$M[\bar p, \bar p']$, the score of the pseudo pairs one position outside $p$ and $p'$, is the
+$M[\bar p, \bar p']$, the score of the pseudo pairs at the positions of $p$ and $p'$, is the
 unrestricted optimal score of the regions $a[l .. r]$ and $b[l' .. r']$.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
@@ -321,10 +327,11 @@ private theorem affineScoreAux_append_ge (σ : α → α → ℤ) {o e : ℤ} (h
       obtain ⟨_ | x, _ | y⟩ := c <;> simp only [List.cons_append, affineScoreAux] <;> omega
 
 /-- **Affine-gap alignment scores are superadditive.** For a substitution score $\sigma$, a
-gap-open cost $o$ and a gap-extend cost $e$ with $o \le e$, the optimal affine-gap alignment
-score $G$ satisfies $G(u, u') + G(v, v') \le G(u v, u' v')$: concatenating optimal alignments of
-the parts gives an alignment of the concatenations, and a gap run crossing the junction pays
-one opening instead of two.
+gap-open score $o$ and a gap-extend score $e$, which are added to the alignment score, with
+$o \le e$ (so opening a gap is penalized at least as much as extending one), the optimal
+affine-gap alignment score $G$ satisfies $G(u, u') + G(v, v') \le G(u v, u' v')$: concatenating
+optimal alignments of the parts gives an alignment of the concatenations, and a gap run crossing
+the junction pays one opening instead of two.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
@@ -514,8 +521,6 @@ private theorem cuts_insert {In : Finset ((ℕ × ℕ) × (ℕ × ℕ))} {p p' :
     Finset.sort_singleton, Finset.sort_singleton]
   simp
 
-private theorem ne_of_fst_ne {u v : ℕ × ℕ} (h : u.1 ≠ v.1) : u ≠ v := fun e => h (e ▸ rfl)
-
 /-! ### Alignments -/
 
 private theorem wf_of_isStructure {β : Type*} {pair : β → β → Prop} {m : ℕ} {l : List β}
@@ -664,7 +669,7 @@ theorem regionScore_add_le (hS : IsSuperadditive Sseq) {s u t s' u' t' : ℕ} (h
     have hx' := r₁ x hx
     have hy' := r₂ y hy
     unfold InRegion at hx' hy'
-    exact ⟨ne_of_fst_ne (by omega), ne_of_fst_ne (by omega),
+    exact ⟨ne_of_apply_ne Prod.fst (by omega), ne_of_apply_ne Prod.fst (by omega),
       Or.inr (Or.inr (Or.inl ⟨by unfold Before; omega, by unfold Before; omega⟩))⟩
   have hmem : 𝒜₁ ∪ 𝒜₂ ∈ regionAlignments PA PB s t s' t' := by
     refine mem_regionAlignments.2 ⟨union_isStructureAlignment (mem_regionAlignments.1 h₁).1
@@ -733,7 +738,8 @@ theorem add_le_add_of_dominated (hS : IsSuperadditive Sseq) {ps ps' p p' q q' : 
   linarith
 
 /-- **Matched score is the constrained optimum.** For base pairs $p = (l, r) \in P_A$ and
-$p' = (l', r') \in P_B$ of secondary structures and a sequence score with
+$p' = (l', r') \in P_B$ of a secondary structure $P_A$ of $a$ and a secondary structure $P_B$ of
+$b$ (`IsStructure`, for any pairing rules and minimum loop sizes) and a sequence score with
 $S_{seq}(\varepsilon, \varepsilon) = 0$, $M[p, p']$ is the largest score of an alignment of the
 regions $a[l .. r]$ and $b[l' .. r']$ that matches $p$ with $p'$.
 
@@ -782,7 +788,7 @@ theorem isGreatest_matchedScore (h0 : Sseq [] [] = 0) {pairA pairB : α → α �
       have := hIn'.2 y hy
       unfold InRegion at this
       dsimp only
-      exact ⟨ne_of_fst_ne (by omega), ne_of_fst_ne (by omega),
+      exact ⟨ne_of_apply_ne Prod.fst (by omega), ne_of_apply_ne Prod.fst (by omega),
         Or.inr (Or.inl ⟨by unfold Encloses; omega, by unfold Encloses; omega⟩)⟩
     · intro x hx
       rcases Finset.mem_insert.1 hx with rfl | hx
@@ -823,10 +829,11 @@ theorem isGreatest_matchedScore (h0 : Sseq [] [] = 0) {pairA pairB : α → α �
     linarith [score_le_regionScore (Sstr := Sstr) (Sseq := Sseq) (a := a) (b := b) hIn]
 
 /-- **Matched optimum is at most the free optimum.** For base pairs $p \in P_A$ and
-$p' \in P_B$ of secondary structures and a sequence score with
+$p' \in P_B$ of a secondary structure $P_A$ of $a$ and a secondary structure $P_B$ of $b$
+(`IsStructure`, for any pairing rules and minimum loop sizes) and a sequence score with
 $S_{seq}(\varepsilon, \varepsilon) = 0$, $M[p, p']$ is at most the unrestricted optimal score
-$M[\bar p, \bar p']$ of the regions $a[l(p) .. r(p)]$ and $b[l(p') .. r(p')]$; so the detection
-test `IsKept` holds exactly when the two are equal.
+$M[\bar p, \bar p']$ of the regions $a[l(p) .. r(p)]$ and $b[l(p') .. r(p')]$, which implies, by
+unfolding `IsKept`, that the detection test `IsKept` holds exactly when the two are equal.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
@@ -841,9 +848,10 @@ theorem matchedScore_le_regionScore (h0 : Sseq [] [] = 0) {pairA pairB : α → 
   rw [← e]
   exact score_le_regionScore h𝒜
 
-/-- **Domination through matched pairs.** For base pairs of secondary structures and a sequence
-score with $S_{seq}(\varepsilon, \varepsilon) = 0$: if base pairs $\chi \in P_A$ strictly inside
-$p$ and $\chi' \in P_B$ strictly inside $p'$ satisfy
+/-- **Domination through matched pairs.** For a secondary structure $P_A$ of $a$ and a secondary
+structure $P_B$ of $b$ (`IsStructure`, for any pairing rules and minimum loop sizes) and a
+sequence score with $S_{seq}(\varepsilon, \varepsilon) = 0$: if base pairs $\chi \in P_A$
+strictly inside $p$ and $\chi' \in P_B$ strictly inside $p'$ satisfy
 $M[p_\beta, p_{\beta'}] + M[\chi, \chi'] + M[p_\delta, p_{\delta'}] \ge M[p, p']$ with the
 matched score $M[\chi, \chi']$, then the matching of $p$ and $p'$ is dominated, through the
 pseudo pairs at the positions of $\chi$ and $\chi'$.
@@ -866,7 +874,9 @@ theorem isDominated_of_matchedScore_le (h0 : Sseq [] [] = 0) {pairA pairB : α �
 
 /-- **Kept matchings are dominated at most with equality.** For a superadditive sequence score,
 if the matching of $p$ and $p'$ passes the detection test, $M[\bar p, \bar p'] \le M[p, p']$,
-then every pseudo pair $\chi$ strictly inside $p$ and $\chi'$ strictly inside $p'$ satisfies
+then all pseudo pairs $\chi = (l_\chi, r_\chi)$ strictly inside $p$ and
+$\chi' = (l_{\chi'}, r_{\chi'})$ strictly inside $p'$, with $l_\chi \le r_\chi$ and
+$l_{\chi'} \le r_{\chi'}$, satisfy
 $M[p_\beta, p_{\beta'}] + M[p_\chi, p_{\chi'}] + M[p_\delta, p_{\delta'}] \le M[p, p']$: the
 condition of Lemma 1 can hold only with equality.
 
@@ -890,11 +900,12 @@ theorem le_matchedScore_of_isKept (hS : IsSuperadditive Sseq) {p p' q q' : ℕ �
   unfold IsKept at hk
   linarith
 
-/-- **Optimal alignments use only kept matchings.** For a superadditive sequence score and
-secondary structures, every matched pair $(p, p')$ of an optimal alignment of two regions
-passes the detection test $M[\bar p, \bar p'] \le M[p, p']$. Otherwise replacing the matched
-pairs inside $p$ and $p'$, with $(p, p')$ itself, by an optimal alignment of the regions they
-close would raise the score.
+/-- **Optimal alignments use only kept matchings.** For a superadditive sequence score, a
+secondary structure $P_A$ of $a$ and a secondary structure $P_B$ of $b$ (`IsStructure`, for any
+pairing rules and minimum loop sizes), every matched pair $(p, p')$ of an optimal alignment of
+two regions passes the detection test $M[\bar p, \bar p'] \le M[p, p']$. Otherwise replacing the
+matched pairs inside $p$ and $p'$, with $(p, p')$ itself, by an optimal alignment of the regions
+they close would raise the score.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
@@ -987,11 +998,11 @@ theorem isKept_of_mem_of_score_eq (hS : IsSuperadditive Sseq) {pairA pairB : α 
     have wx := hOutW x hx
     rcases hOutC x hx with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
       simp only [Encloses, Before] at h₁ h₂
-    · exact ⟨ne_of_fst_ne (by omega), ne_of_fst_ne (by omega),
+    · exact ⟨ne_of_apply_ne Prod.fst (by omega), ne_of_apply_ne Prod.fst (by omega),
         Or.inr (Or.inl ⟨by unfold Encloses; omega, by unfold Encloses; omega⟩)⟩
-    · exact ⟨ne_of_fst_ne (by omega), ne_of_fst_ne (by omega),
+    · exact ⟨ne_of_apply_ne Prod.fst (by omega), ne_of_apply_ne Prod.fst (by omega),
         Or.inr (Or.inr (Or.inl ⟨by unfold Before; omega, by unfold Before; omega⟩))⟩
-    · exact ⟨ne_of_fst_ne (by omega), ne_of_fst_ne (by omega),
+    · exact ⟨ne_of_apply_ne Prod.fst (by omega), ne_of_apply_ne Prod.fst (by omega),
         Or.inr (Or.inr (Or.inr ⟨by unfold Before; omega, by unfold Before; omega⟩))⟩
   have hOutSub : Out ⊆ 𝒜 := by
     rw [hOut]
@@ -1138,10 +1149,12 @@ theorem isKept_of_mem_of_score_eq (hS : IsSuperadditive Sseq) {pairA pairB : α 
   rw [hscoreN, ← hopt, hscoreA] at b₂
   linarith
 
-/-- **Restricting to kept matchings is exact.** For a superadditive sequence score and secondary
-structures, $M[s, t; s', t']$ is also the largest score of an alignment of the two regions all
-of whose matched pairs pass the detection test $M[\bar p, \bar p'] \le M[p, p']$: restricting
-the matchings to those that pass it loses no optimal alignment.
+/-- **Restricting to kept matchings is exact.** For a superadditive sequence score, a secondary
+structure $P_A$ of $a$ and a secondary structure $P_B$ of $b$ (`IsStructure`, for any pairing
+rules and minimum loop sizes), $M[s, t; s', t']$ is also the largest score of an alignment of
+the two regions all of whose matched pairs pass the detection test
+$M[\bar p, \bar p'] \le M[p, p']$: restricting the matchings to those that pass it loses no
+optimal alignment.
 
 Source: C. Zhong and S. Zhang, "Efficient alignment of RNA secondary structures using sparse
 dynamic programming", BMC Bioinformatics 14 (2013), article 269, doi:10.1186/1471-2105-14-269,
