@@ -200,4 +200,38 @@ example : ¬ MathlibExt.Analysis.ODE.IsLyapunovStable P₀.field P₀.iee :=
     (by norm_num [P₀]) (by norm_num [P₀]) (by norm_num [P₀])
     (by norm_num [Params.betaStar, P₀])
 
+/-- `0` is excluded from the opinionated roots even where the Lean value `f₂(0)` vanishes: for
+`β̄ = 3/20`, `f₂(0) = -u_0 / k_p + δ / β̄ - 1 = -1 + 2 - 1 = 0` (`artanh 0 / 0 = 0`). -/
+example : (P₀.withBeta (3 / 20)).rootFunction 0 = 0 ∧
+    (0 : ℝ) ∉ (P₀.withBeta (3 / 20)).opinionatedRoots := by
+  refine ⟨?_, fun h => h.2.1 rfl⟩
+  norm_num [Params.rootFunction, Params.opinionNullcline, Params.withBeta, P₀]
+
+/-- `1` is excluded from the opinionated roots even where the Lean value `f₂(1)` vanishes
+(`artanh 1 = 0` in Lean): for `β̄ = 21/340`, `f₂(1) = -(k_x + u_0) / k_p + δ / (2 β̄) - 1 = 0`. -/
+example : (P₀.withBeta (21 / 340)).rootFunction 1 = 0 ∧
+    (1 : ℝ) ∉ (P₀.withBeta (21 / 340)).opinionatedRoots := by
+  refine ⟨?_, fun h => lt_irrefl _ h.1.2⟩
+  norm_num [Params.rootFunction, Params.opinionNullcline, Params.withBeta, P₀, Real.artanh]
+
+/-- A point where `f₂ < 0` is not a root: for `β̄ = 3`, `artanh (1/2) ≤ 2/3` gives
+`f₂(1/2) ≤ (4/3 - 31/40) / (7/10) + 1/15 - 1 < 0`. -/
+example : (P₀.withBeta 3).rootFunction (1 / 2) < 0 ∧
+    (1 / 2 : ℝ) ∉ (P₀.withBeta 3).opinionatedRoots := by
+  have h := artanh_le_div_one_sub_sq (x := 1 / 2) (by norm_num) (by norm_num)
+  have hlt : (P₀.withBeta 3).rootFunction (1 / 2) < 0 := by
+    simp only [Params.rootFunction, Params.opinionNullcline, Params.withBeta, P₀]
+    norm_num at h ⊢
+    linarith
+  exact ⟨hlt, fun hm => hlt.ne hm.2.2⟩
+
+/-- The opinion rate reads the prevalence through the urgency and divides by `τ_x = 3`: for `Q₀`,
+`u(1/2, 1/2) = 2 · 1/2 + 0 + 1/2 = 3/2`, so `ẋ(1/2, 1/2) = (-1/2 + tanh (3/4)) / 3`. -/
+example : Q₀.opinionRate (1 / 2) (1 / 2) = (-(1 / 2) + tanh (3 / 4)) / 3 := by
+  norm_num [Params.opinionRate, Params.urgency, Q₀]
+
+/-- `β̄*` with `k_p ≠ u_0`: for `u_0 = 1/2`, `β̄* = (3/10)(7/10) / (7/10 - 1 + 1/2) = 21/20`. -/
+example : ({ P₀ with u0 := 1 / 2 } : Params).betaStar = 21 / 20 := by
+  norm_num [Params.betaStar, P₀]
+
 end DomainsTest.Biology.Epidemiology.OpinionDrivenSIS
