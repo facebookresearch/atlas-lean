@@ -18,3 +18,5 @@ Full arbitrary-target smash nilpotence, the BP quotient tower, and the mod-p end
 - [Inverting v_n kills the next BP height quotient](bp-vn-inversion-kills-next-height.md)
 - [Every finite Morava height is orthogonal to HFp](finite-height-morava-k-hfp-orthogonality.md)
 - [Distinct Morava heights including infinity are orthogonal](morava-height-smash-orthogonality.md)
+
+- [Finite B(n) comparison proof suppliers](b-n-proof-suppliers/README.md)
