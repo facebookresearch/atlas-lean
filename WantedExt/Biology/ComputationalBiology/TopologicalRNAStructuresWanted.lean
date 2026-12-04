@@ -15,13 +15,11 @@ arc-length `λ` by their bivariate generating function `𝐃_g(x, y) = ∑ d_g(n
 
 * the genus-`0` functional equation `(x²y)^r 𝐃_0² - 𝐁 𝐃_0 + 𝐀 = 0` for `λ ≥ 1` and `r ≥ 1`
   (Theorem 5, equation (3));
-* for `g ≥ 1`, the Harer–Zagier form of the chord-diagram series `𝐂_g` (Theorem 2), the
-  integrality of the coefficients `κ_g(n)` (Theorem 3; their positivity is
-  `TopologicalRNAStructures.kappa_pos`) and the Huang–Reidys form of the shape series `𝐒_g`
-  (Theorem 4);
+* for `g ≥ 1`, the Huang–Reidys form of the shape series `𝐒_g` (Theorem 4);
 * for `g, λ, r ≥ 1` with `λ ≤ r + 1`: the shape decomposition
   `𝐃_g = 𝐃_0 𝐒_g(w) = (𝐀 / 𝐁) 𝐂_g(z)` with `w = (x²y)^r 𝐃_0² / (1 - x²y - (x²y)^r (𝐃_0² - 1))`
-  and `z = (x²y)^r 𝐀 / 𝐁²` (Theorem 7 and Corollary 2), the singular expansion of `𝐃_g` at
+  and `z = (x²y)^r 𝐀 / 𝐁²`, where `𝐂_g` is `MetaMathlibExt.HarerZagier.chordSeries g`
+  (Theorem 7 and Corollary 2), the singular expansion of `𝐃_g` at
   `ρ(y)` with exponent `-(6g - 1)/2` and the coefficient asymptotics
   `[xⁿ] 𝐃_g(x, y) = c_g(y) n^{(6g-3)/2} ρ(y)^{-n} (1 + O(n⁻¹))` (Theorem 8), and the central
   limit theorem with speed `O(n^{-1/2})` for the number of arcs of a uniformly random genus-`g`
@@ -34,14 +32,14 @@ uniformly for `y` in a complex neighbourhood of `1`. The speed of convergence in
 limit theorem is a bound `K / √n` on `|P(Y*_{g,n} < t) - Φ(t)|` that holds for all real `t` and
 all large `n`, where `Φ` is the distribution function of the standard Gaussian law.
 
+The Harer–Zagier form of `𝐂_g` and the integrality of the coefficients `κ_g(n)` (Theorems 2
+and 3) are stated in `WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
+
 Sources: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Sections 2–4 and 9, Theorems 2–5 and 7–9, Corollary 2, equations (2),
+arXiv:1606.06956 (2016), Sections 2–4 and 9, Theorems 4, 5 and 7–9, Corollary 2, equations
 (3), (7) and (9)–(13); C. Barrett, T. J. X. Li and C. M. Reidys, *RNA secondary structures
-having a compatible sequence of certain nucleotide ratios*, J. Comput. Biol. (2016); J. Harer
-and D. Zagier, *The Euler characteristic of the moduli space of curves*, Invent. Math. 85
-(1986); F. Huang and C. M. Reidys, *Shapes of topological RNA structures*, Math. Biosci. 270
-(2015); T. J. X. Li and C. M. Reidys, *A combinatorial interpretation of the `κ*_g(n)`
-coefficients*, arXiv:1406.3162 (2014).
+having a compatible sequence of certain nucleotide ratios*, J. Comput. Biol. (2016); F. Huang
+and C. M. Reidys, *Shapes of topological RNA structures*, Math. Biosci. 270 (2015).
 -/
 module
 
@@ -56,7 +54,8 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 
 namespace WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted
 
-open Domains.Biology.ComputationalBiology.TopologicalRNAStructures Filter Topology
+open Domains.Biology.ComputationalBiology.TopologicalRNAStructures MetaMathlibExt.HarerZagier
+  Filter Topology
 
 /-- **Genus-0 functional equation** (Li–Reidys 2016, Theorem 5, equation (3)): for `λ ≥ 1` and
 `r ≥ 1`, the genus-`0` generating function `𝐃_0 = genFun 0 λ r` satisfies
@@ -71,27 +70,6 @@ public theorem_wanted genFun_zero_functional_equation {lam r : ℕ} (hlam : 1 �
     ((arcMonomial ^ r : MvPolynomial (Fin 2) ℚ) : MvPowerSeries (Fin 2) ℚ) * genFun 0 lam r ^ 2 -
         (polyB lam r : MvPowerSeries (Fin 2) ℚ) * genFun 0 lam r +
           (polyA r : MvPowerSeries (Fin 2) ℚ) = 0
-
-/-- **Linear chord diagrams are counted by the Harer–Zagier series** (Li–Reidys 2016,
-Theorem 2): for `g ≥ 1`,
-the generating function of linear chord diagrams of genus `g` is
-`𝐂_g(x) = ∑_{n=2g}^{3g-1} κ_g(n) xⁿ / (1 - 4x)^{n + 1/2}`, that is
-`chordSeries g = chordFormula g`.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 2, attributed there to J. Harer and D. Zagier, *The Euler
-characteristic of the moduli space of curves*, Invent. Math. 85 (1986). -/
-public theorem_wanted chordSeries_eq_chordFormula {g : ℕ} (hg : 1 ≤ g) :
-    chordSeries g = chordFormula g
-
-/-- **The coefficients `κ_g(n)` are integers** (Li–Reidys 2016, Theorem 3): for all `g` and `n`,
-`κ_g(n)` is a natural number.
-
-Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
-arXiv:1606.06956 (2016), Theorem 3, attributed there to T. J. X. Li and C. M. Reidys, *A
-combinatorial interpretation of the `κ*_g(n)` coefficients*, arXiv:1406.3162 (2014). -/
-public theorem_wanted exists_nat_kappa_eq (g n : ℕ) :
-    ∃ k : ℕ, kappa g n = k
 
 /-- **Shapes are counted by the Huang–Reidys polynomial** (Li–Reidys 2016, Theorem 4): for
 `g ≥ 1`, the
@@ -115,7 +93,8 @@ and
   `𝐃_g = (𝐀 / 𝐁) 𝐂_g((x²y)^r 𝐀 / 𝐁²)`,
 
 where `𝐒_g` and `𝐂_g` are the generating functions of shapes and of linear chord diagrams of
-genus `g`, substituted by `PowerSeries.subst`.
+genus `g` (`shapeSeries g` and `MetaMathlibExt.HarerZagier.chordSeries g`), substituted by
+`PowerSeries.subst`.
 
 Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
 arXiv:1606.06956 (2016), Theorem 7, equation (7), and Corollary 2, equation (9). -/

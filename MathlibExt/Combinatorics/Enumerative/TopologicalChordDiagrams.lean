@@ -1,0 +1,312 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Nat.Choose.Central
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.Enumerative.LinearChordBubbles
+public import MathlibExt.Combinatorics.Enumerative.Stirling
+
+/-!
+# Genus of partial chord diagrams and the Harer–Zagier series
+
+A partial chord diagram on `n` vertices `0, …, n - 1`, laid out on a line, is an involution
+`σ` of `Fin n`: a vertex `i < σ i` carries the chord `(i, σ i)` and a fixed point is unpaired.
+Contracting the line to one disk turns the diagram into a one-vertex fatgraph whose boundary
+components are the cycles of `γ ∘ σ`, where `γ = finRotate n` is the cyclic successor map.
+`PartialChordDiagram.boundaryCount` counts these cycles by their least elements, which
+`PartialChordDiagram.boundaryCount_eq_cycleQuotientCount` identifies with
+`MetaMathlibExt.cycleQuotientCount`, and `PartialChordDiagram.genus` reads the genus off Euler's
+formula `2 - 2g = 1 - (number of chords) + (number of boundary components)`.
+
+`HarerZagier.chordCount g m` is the number `c_g(m)` of linear chord diagrams of genus `g` with `m`
+chords (`MetaMathlibExt.IsLinearChordDiagram`), `HarerZagier.chordSeries g` its generating
+function `𝐂_g(x)`, `HarerZagier.kappa g n` the coefficients `κ_g(n)` of the Li–Reidys recursion,
+and `HarerZagier.chordFormula g` the Harer–Zagier form
+`∑_{n=2g}^{3g-1} κ_g(n) xⁿ / (1 - 4x)^{n+1/2}`.
+The closed form of `𝐂_g` and the integrality of `κ_g(n)` are stated in
+`WantedExt.Combinatorics.Enumerative.TopologicalChordDiagramsWanted`.
+
+## Main results
+
+* `PartialChordDiagram.arcCount_le`: a diagram on `n` vertices has at most `n` chords.
+* `PartialChordDiagram.boundaryCount_eq_cycleQuotientCount`: the boundary count is the number of
+  cycles of `γ ∘ σ`, fixed points included.
+* `HarerZagier.kappa_eq_zero_of_lt`, `HarerZagier.kappa_eq_zero_of_le`,
+  `HarerZagier.kappa_nonneg` and `HarerZagier.kappa_pos`: `κ_g(n)` is `0` for `n < 2g` and for
+  `n ≥ 3g`, is nonnegative, and is positive for `g ≥ 1` and `2g ≤ n < 3g`.
+
+## References
+
+* T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*, arXiv:1606.06956
+  (2016), Section 2 and Theorems 2 and 3.
+* J. Harer and D. Zagier, *The Euler characteristic of the moduli space of curves*,
+  Invent. Math. 85 (1986).
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt
+
+open Finset
+
+/-- **Partial chord diagram on `n` vertices** (Li–Reidys 2016, Section 2): an involution `σ` of
+the vertices `Fin n = {0, …, n - 1}` of a line. A vertex `i` with `i < σ i` carries the chord
+`(i, σ i)` and a vertex with `σ i = i` is unpaired. Vertices are numbered from `0`; the source
+numbers them `1, …, n`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (diagrams). -/
+abbrev PartialChordDiagram (n : ℕ) : Type := {σ : Equiv.Perm (Fin n) // σ * σ = 1}
+
+namespace PartialChordDiagram
+
+variable {n : ℕ}
+
+/-- **Number of chords of a partial chord diagram**: the number of vertices `i` with `i < σ i`,
+one for each chord `(i, σ i)`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2. -/
+def arcCount (σ : PartialChordDiagram n) : ℕ :=
+  (univ.filter fun i => i < σ.1 i).card
+
+/-- **Boundary permutation of a partial chord diagram**: `γ ∘ σ`, where `γ = finRotate n` sends
+`i` to `i + 1` for `i < n - 1` and `n - 1` to `0`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (the fatgraph of a diagram). -/
+def boundaryPerm (σ : PartialChordDiagram n) : Equiv.Perm (Fin n) :=
+  finRotate n * σ.1
+
+/-- **Number of boundary components of a partial chord diagram**: the number of vertices `i`
+with `i ≤ π ^ k i` for every `k < n`, where `π = σ.boundaryPerm`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (the number `r` of boundary components). -/
+def boundaryCount (σ : PartialChordDiagram n) : ℕ :=
+  (univ.filter fun i => ∀ k < n, i ≤ (σ.boundaryPerm ^ k) i).card
+
+/-- **Genus of a partial chord diagram** (Li–Reidys 2016, Section 2):
+`(σ.arcCount + 1 - σ.boundaryCount) / 2` in natural-number arithmetic: the source's
+`g = 1 - χ / 2` with `χ = v - e + r`, read with the line contracted to one disk, `v = 1`,
+`e = σ.arcCount` and `r = σ.boundaryCount`. On `0` vertices both counts are `0` and the genus is
+`0`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2. -/
+def genus (σ : PartialChordDiagram n) : ℕ :=
+  (σ.arcCount + 1 - σ.boundaryCount) / 2
+
+/-- **A partial chord diagram has at most as many chords as vertices**: `σ.arcCount ≤ n`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2. -/
+theorem arcCount_le (σ : PartialChordDiagram n) : σ.arcCount ≤ n :=
+  (card_filter_le _ _).trans (by simp)
+
+private theorem forall_pow_le_iff (π : Equiv.Perm (Fin n)) (i : Fin n) :
+    (∀ k < n, i ≤ (π ^ k) i) ↔ ∀ j, π.SameCycle i j → i ≤ j := by
+  constructor
+  · intro h j hj
+    by_cases hi : i ∈ π.support
+    · obtain ⟨k, hk, rfl⟩ := hj.exists_pow_eq_of_mem_support hi
+      exact h k (lt_of_lt_of_le hk ((card_le_univ _).trans (by simp)))
+    · exact le_of_eq (hj.eq_of_left (Equiv.Perm.notMem_support.mp hi))
+  · intro h k _
+    exact h _ ⟨k, by simp⟩
+
+private theorem card_least_eq_cycleQuotientCount (π : Equiv.Perm (Fin n)) :
+    (univ.filter fun i => ∀ j, π.SameCycle i j → i ≤ j).card = cycleQuotientCount π := by
+  classical
+  let P : Fin n → Prop := fun i => ∀ j, π.SameCycle i j → i ≤ j
+  let f : {i // P i} → Quotient (Equiv.Perm.SameCycle.setoid π) := fun i => ⟦i.1⟧
+  have hf : Function.Bijective f := by
+    constructor
+    · rintro ⟨i, hi⟩ ⟨j, hj⟩ h
+      have hij : π.SameCycle i j := Quotient.exact h
+      exact Subtype.ext (le_antisymm (hi j hij) (hj i hij.symm))
+    · intro q
+      induction q using Quotient.inductionOn with
+      | h x =>
+        let s := univ.filter fun j => π.SameCycle x j
+        have hs : s.Nonempty := ⟨x, mem_filter.mpr ⟨mem_univ _, Equiv.Perm.SameCycle.refl _ _⟩⟩
+        have hm : s.min' hs ∈ s := min'_mem s hs
+        have hxm : π.SameCycle x (s.min' hs) := by simpa [s] using hm
+        refine ⟨⟨s.min' hs, fun j hj => min'_le s j (by simpa [s] using hxm.trans hj)⟩, ?_⟩
+        exact Quotient.sound hxm.symm
+  rw [cycleQuotientCount, ← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_eq_fintype_card,
+    Fintype.card_subtype]
+
+/-- **Boundary components are the cycles of the boundary permutation**: for every partial chord
+diagram `σ`, `σ.boundaryCount` is the number of cycles of `σ.boundaryPerm`, fixed points counted
+as cycles, that is `cycleQuotientCount σ.boundaryPerm`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (boundary components of the fatgraph of a diagram). -/
+theorem boundaryCount_eq_cycleQuotientCount (σ : PartialChordDiagram n) :
+    σ.boundaryCount = cycleQuotientCount σ.boundaryPerm := by
+  rw [boundaryCount, ← card_least_eq_cycleQuotientCount]
+  simp_rw [forall_pow_le_iff]
+
+end PartialChordDiagram
+
+namespace HarerZagier
+
+/-- **Number `c_g(m)` of linear chord diagrams of genus `g` with `m` chords** (Li–Reidys 2016,
+Section 2): the number of partial chord diagrams `σ` on `2m` vertices with
+`MetaMathlibExt.IsLinearChordDiagram m σ` and `σ.genus = g`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 (the numbers `c_g(n)`). -/
+def chordCount (g m : ℕ) : ℕ :=
+  (univ.filter fun σ : PartialChordDiagram (2 * m) =>
+    IsLinearChordDiagram m σ.1 ∧ σ.genus = g).card
+
+/-- **Chord-diagram generating function `𝐂_g(x)`** (Li–Reidys 2016, Section 2):
+`∑_m c_g(m) xᵐ`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Section 2 and Theorem 2. -/
+def chordSeries (g : ℕ) : PowerSeries ℚ :=
+  PowerSeries.mk fun m => (chordCount g m : ℚ)
+
+/-- **Coefficients `κ_g(n)`** (Li–Reidys 2016, Theorem 3, equation (2)): `κ_0(n) = 0`;
+`κ_1(n)` is `1` for `n = 2` and `0` otherwise; and for `g ≥ 2`, in `ℚ`, `(n + 1) κ_g(n)` is
+`(n - 1)(2n - 1)(2n - 3) κ_{g-1}(n - 2)` plus `2(2n - 1)(2n - 3)(2n - 5) κ_{g-1}(n - 3)`, where a
+term whose index `n - 2` or `n - 3` is negative is `0`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorem 3, equation (2). -/
+def kappa : ℕ → ℕ → ℚ
+  | 0, _ => 0
+  | 1, n => if n = 2 then 1 else 0
+  | g + 2, n =>
+    ((if 2 ≤ n then ((n : ℚ) - 1) * (2 * n - 1) * (2 * n - 3) * kappa (g + 1) (n - 2) else 0) +
+      (if 3 ≤ n then 2 * (2 * (n : ℚ) - 1) * (2 * n - 3) * (2 * n - 5) * kappa (g + 1) (n - 3)
+        else 0)) / (n + 1)
+
+/-- **Central binomial series** `∑_k C(2k, k) xᵏ`, used here for the source's
+`(1 - 4x)^{-1/2}`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorems 2 and 5. -/
+def centralBinomSeries : PowerSeries ℚ :=
+  PowerSeries.mk fun k => (k.centralBinom : ℚ)
+
+/-- **Harer–Zagier series** (Li–Reidys 2016, Theorem 2):
+`∑_{n=2g}^{3g-1} κ_g(n) xⁿ (1 - 4x)^{-(n + 1/2)}`, where `(1 - 4x)^{-(n + 1/2)}` is read as the
+`(2n + 1)`-st power of `centralBinomSeries`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorem 2. -/
+noncomputable def chordFormula (g : ℕ) : PowerSeries ℚ :=
+  ∑ n ∈ Ico (2 * g) (3 * g),
+    PowerSeries.C (kappa g n) * PowerSeries.X ^ n * centralBinomSeries ^ (2 * n + 1)
+
+/-- **`κ_g(n)` vanishes for `n < 2g`**: for all `g` and `n` with `n < 2g`, `κ_g(n) = 0`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorem 3. -/
+theorem kappa_eq_zero_of_lt : ∀ {g n : ℕ}, n < 2 * g → kappa g n = 0
+  | 0, _, _ => rfl
+  | 1, n, h => by
+    simp only [kappa]
+    exact ite_eq_right_iff.mpr fun h' => absurd h' (by omega)
+  | g + 2, n, h => by
+    have h1 : n - 2 < 2 * (g + 1) := by omega
+    have h2 : n - 3 < 2 * (g + 1) := by omega
+    rw [kappa, kappa_eq_zero_of_lt h1, kappa_eq_zero_of_lt h2]
+    simp
+
+/-- **`κ_g(n)` vanishes for `n ≥ 3g`**: for all `g` and `n` with `3g ≤ n`, `κ_g(n) = 0`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorem 3. -/
+theorem kappa_eq_zero_of_le : ∀ {g n : ℕ}, 3 * g ≤ n → kappa g n = 0
+  | 0, _, _ => rfl
+  | 1, n, h => by
+    simp only [kappa]
+    exact ite_eq_right_iff.mpr fun h' => absurd h' (by omega)
+  | g + 2, n, h => by
+    have h1 : 3 * (g + 1) ≤ n - 2 := by omega
+    have h2 : 3 * (g + 1) ≤ n - 3 := by omega
+    rw [kappa, kappa_eq_zero_of_le h1, kappa_eq_zero_of_le h2]
+    simp
+
+/-- **`κ_g(n)` is nonnegative**: for all `g` and `n`, `0 ≤ κ_g(n)`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorem 3. -/
+theorem kappa_nonneg : ∀ (g n : ℕ), 0 ≤ kappa g n
+  | 0, _ => le_rfl
+  | 1, n => by
+    simp only [kappa]
+    split_ifs <;> norm_num
+  | g + 2, n => by
+    have h1 := kappa_nonneg (g + 1) (n - 2)
+    have h2 := kappa_nonneg (g + 1) (n - 3)
+    rw [kappa]
+    apply div_nonneg ?_ (by positivity)
+    apply add_nonneg
+    · split_ifs with h
+      · have : (2 : ℚ) ≤ n := by exact_mod_cast h
+        have a : (0 : ℚ) ≤ (n : ℚ) - 1 := by linarith
+        have b : (0 : ℚ) ≤ 2 * (n : ℚ) - 1 := by linarith
+        have c : (0 : ℚ) ≤ 2 * (n : ℚ) - 3 := by linarith
+        exact mul_nonneg (mul_nonneg (mul_nonneg a b) c) h1
+      · exact le_rfl
+    · split_ifs with h
+      · have : (3 : ℚ) ≤ n := by exact_mod_cast h
+        have b : (0 : ℚ) ≤ 2 * (n : ℚ) - 1 := by linarith
+        have c : (0 : ℚ) ≤ 2 * (n : ℚ) - 3 := by linarith
+        have d : (0 : ℚ) ≤ 2 * (n : ℚ) - 5 := by linarith
+        exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) b) c) d) h2
+      · exact le_rfl
+
+/-- **`κ_g(n)` is positive in its range** (Li–Reidys 2016, Theorem 3): for `g ≥ 1` and
+`2g ≤ n < 3g`, `0 < κ_g(n)`.
+
+Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
+arXiv:1606.06956 (2016), Theorem 3. -/
+theorem kappa_pos : ∀ {g n : ℕ}, 1 ≤ g → 2 * g ≤ n → n < 3 * g → 0 < kappa g n
+  | 0, _, h, _, _ => absurd h (by norm_num)
+  | 1, n, _, h1, h2 => by
+    have : n = 2 := by omega
+    subst this
+    simp [kappa]
+  | g + 2, n, _, h1, h2 => by
+    have n1 := kappa_nonneg (g + 1) (n - 2)
+    have n2 := kappa_nonneg (g + 1) (n - 3)
+    have hn : (3 : ℚ) ≤ n := by exact_mod_cast (show 3 ≤ n by omega)
+    have a : (0 : ℚ) < (n : ℚ) - 1 := by linarith
+    have b : (0 : ℚ) < 2 * (n : ℚ) - 1 := by linarith
+    have c : (0 : ℚ) < 2 * (n : ℚ) - 3 := by linarith
+    have d : (0 : ℚ) < 2 * (n : ℚ) - 5 := by linarith
+    have p1 : (0 : ℚ) < ((n : ℚ) - 1) * (2 * n - 1) * (2 * n - 3) := by positivity
+    have p2 : (0 : ℚ) < 2 * (2 * (n : ℚ) - 1) * (2 * n - 3) * (2 * n - 5) := by positivity
+    rw [kappa]
+    simp only [show 2 ≤ n by omega, show 3 ≤ n by omega, ↓reduceIte]
+    apply div_pos ?_ (by positivity)
+    rcases (show (n ≤ 3 * (g + 1) + 1 ∧ 2 * (g + 1) ≤ n - 2) ∨ 2 * (g + 1) + 3 ≤ n by omega) with
+      ⟨h3, h4⟩ | h3
+    · have p := kappa_pos (g := g + 1) (n := n - 2) (by omega) h4 (by omega)
+      have := mul_pos p1 p
+      have := mul_nonneg p2.le n2
+      linarith
+    · have p := kappa_pos (g := g + 1) (n := n - 3) (by omega) (by omega) (by omega)
+      have := mul_nonneg p1.le n1
+      have := mul_pos p2 p
+      linarith
+
+end HarerZagier
+
+end MetaMathlibExt
