@@ -1,0 +1,184 @@
+{
+  "schema": "ordinary-aa-bar-compatibility-source/v1",
+  "scope": "The actual ordinary structured two-sided bar, its all-degree simplicial carrier comparison, and its augmentation over the original relative tensor.",
+  "attribution": "Original mathematical module bodies and source author lines are retained. The hashes record original source and Atlas postimages without asserting a shared upstream pin.",
+  "module_body_hash_definition": "SHA-256 of the file starting at the module declaration.",
+  "qualification": {
+    "lean": "4.36.0",
+    "production_modules": 15,
+    "public_clients": 1,
+    "exact_postimages": 16,
+    "declaration_readbacks": 36,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "dependency_pr": "https://github.com/facebookresearch/atlas-lean/pull/18006",
+    "compiler": "Shared bounded SDK36 compiler: one thread, 8192 MiB, kernel checking, hasSorry rejected, warnings treated as errors.",
+    "full_build": "Delegated to Atlas CI.",
+    "new_source_compilation": "Twelve affected production receivers and the original public client requalified on the corrected canonical Comap parent; three exact-source unaffected producer receipts retained."
+  },
+  "sources": [
+    {
+      "path": "MathlibExt/CategoryTheory/Functor/OriginalPointwiseTensor.lean",
+      "original_source_sha256": "a25443a78b116f852a2a16bc3dc336cd2836df13efc0806b2342514b275794de",
+      "original_module_body_sha256": "a8ff3a07ff5d4e4841e6b15c737c21ccce2e0d784bf7fdb340c021f1ab9256f8",
+      "published_sha256": "621d5c1e3ed3de023ffc31c63b83e2b5c29ff26d725fb0a2b38ace69af5e5609",
+      "published_module_body_sha256": "a8ff3a07ff5d4e4841e6b15c737c21ccce2e0d784bf7fdb340c021f1ab9256f8",
+      "lean_lines": 84,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/RightFreeMonadReadbacks.lean",
+      "original_source_sha256": "7ea0d6880d757a18c82bfd0f262c0d483cb22551c651f80dbd01acb9a8529cd2",
+      "original_module_body_sha256": "6c58508d26951e2d6324e2b913a13aea2fb7db1b1f48523099299b752d58fd79",
+      "published_sha256": "4b99fafc151c6c07eceb29227effc34b59721c4a477c02633703581d7bab5762",
+      "published_module_body_sha256": "6c58508d26951e2d6324e2b913a13aea2fb7db1b1f48523099299b752d58fd79",
+      "lean_lines": 71,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/OuterTensor.lean",
+      "original_source_sha256": "bd39bcee864d35dcec9ac405e60508ff6bbf78a82c1240db8b3eb7ae52a340ff",
+      "original_module_body_sha256": "686a8ad26611fa534d7fdd1cd185bc3dab3fabf06c61f0f7aaf16cdde0ab909d",
+      "published_sha256": "2c83b4c9f8e2903733bcdeb44c9e11ee12bdf96c173286dbfb040df9a4c1c865",
+      "published_module_body_sha256": "686a8ad26611fa534d7fdd1cd185bc3dab3fabf06c61f0f7aaf16cdde0ab909d",
+      "lean_lines": 182,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarModules.lean",
+      "original_source_sha256": "c8bf2ecf49081b165a5c831acb7d3a6b7663c4451efb20a5db3aabecfe7f1638",
+      "original_module_body_sha256": "c79f6b57bc56be9aa23ca56e3a92e8a5353b89fdb1e33a95025013a119fecd07",
+      "published_sha256": "bacee35232bcc5a94a7da1d3a050ba4829bef699e3665c2b3d473acac8694caa",
+      "published_module_body_sha256": "b571801eecbd3c868aba30f50bf4f67c521f970046f1a695c05edb0cfedc8270",
+      "lean_lines": 175,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained with the canonical adjLeftModule producer import; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareStrictBar.lean",
+      "original_source_sha256": "d40492a50f810cd57a1f891a5ef5e8075479e949003afe24cabdd72f3e1a615d",
+      "original_module_body_sha256": "f0215024c29e48fe5dfb3f4c9eeed5ebf827d2286d01b21e32c36a361356a1d4",
+      "published_sha256": "39540f198154e2a5e57e01dada0ea3f7ef6369d82adc9d877627c5a7fa089554",
+      "published_module_body_sha256": "f0215024c29e48fe5dfb3f4c9eeed5ebf827d2286d01b21e32c36a361356a1d4",
+      "lean_lines": 220,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarOuterPowerMaps.lean",
+      "original_source_sha256": "52bfa8b3a49f458dd5b696b1cdd2e1f6bc39a88a44e87492a7e1f88dbcf13a6e",
+      "original_module_body_sha256": "a931880f29d284820827aba1d0ff64671c0f6879f9ab18134e880ecba985a80f",
+      "published_sha256": "625c5ac6f4350ce3c0a13c219d9c1bd8c22561674c5cf59b492510c380ec1f74",
+      "published_module_body_sha256": "a931880f29d284820827aba1d0ff64671c0f6879f9ab18134e880ecba985a80f",
+      "lean_lines": 118,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/BarUnitWhiskering.lean",
+      "original_source_sha256": "dc968b87974cbab3f67027fa607f7017199707afcf553248e219845f32512264",
+      "original_module_body_sha256": "e4f54368ad78b6e5a0a20dd585c8edf32c778f94d08d4728ce36fb4aed4293fc",
+      "published_sha256": "dc968b87974cbab3f67027fa607f7017199707afcf553248e219845f32512264",
+      "published_module_body_sha256": "e4f54368ad78b6e5a0a20dd585c8edf32c778f94d08d4728ce36fb4aed4293fc",
+      "lean_lines": 44,
+      "original_author_lines": [],
+      "adaptation": "Original source bytes retained unchanged."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarCarrierGrouping.lean",
+      "original_source_sha256": "2e315d69ba117eea8af6c3827ad018b0c41513b108277238131f1dc93bdbf009",
+      "original_module_body_sha256": "3f89463857c4765e453966d3cbd3f28db4a747e284a95a3eb5fe0c9dae6ade0b",
+      "published_sha256": "3070ae1c1effa7a3a077834a1e3f1286012a971443a7e4e3a33e549f74c5d170",
+      "published_module_body_sha256": "3f89463857c4765e453966d3cbd3f28db4a747e284a95a3eb5fe0c9dae6ade0b",
+      "lean_lines": 228,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarCarrierUnits.lean",
+      "original_source_sha256": "41de028a15fa6dd3c1a9d26c8883790ef6661bfd6a344e6d54ad839ad61bbc5e",
+      "original_module_body_sha256": "8937e9a72136871f9186970604e5a9d70cfbf78936901f56d76e55dcf7603375",
+      "published_sha256": "031518f08ba00cff79ad43da658d5852c875df44a6c763fd041ead3da386a439",
+      "published_module_body_sha256": "8937e9a72136871f9186970604e5a9d70cfbf78936901f56d76e55dcf7603375",
+      "lean_lines": 58,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarCarrierDegeneracies.lean",
+      "original_source_sha256": "a0141476ae0dbcd541bc047dbeec8ec8bb85ed7f7e7d4b4b433fc978bc812538",
+      "original_module_body_sha256": "98deca8c1fb8b1c8d9a3ce3b149da0cd5dbd2093e35f1713a6688bff2bbed461",
+      "published_sha256": "96ac1ee6e2aee2ed43fa350ae13cf0dbcda1f5edf65932da70d586c97a24f7ba",
+      "published_module_body_sha256": "98deca8c1fb8b1c8d9a3ce3b149da0cd5dbd2093e35f1713a6688bff2bbed461",
+      "lean_lines": 179,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarCarrierMultiplications.lean",
+      "original_source_sha256": "a4a457322641600b41a2c692970cb77dc143f36b0107f50ff665b0484fefe639",
+      "original_module_body_sha256": "a54a70a05bf61ff7fd030cc65098a24e5efa5478fd5833f59c16a5acc82f69b1",
+      "published_sha256": "b5584e3be9fc81f1018795406c4070f43e493c35f1dad40365625adfaaac780a",
+      "published_module_body_sha256": "a54a70a05bf61ff7fd030cc65098a24e5efa5478fd5833f59c16a5acc82f69b1",
+      "lean_lines": 243,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarMonoidalCoefficients.lean",
+      "original_source_sha256": "3d4e0a6c1082272e3b5712ae3f25e04f61b3580eb759e7f6d6170dffb8967dc0",
+      "original_module_body_sha256": "57c021ed411355f035170ca14ecc7f14c55f9162a66d9cf54f7780b56cde8e04",
+      "published_sha256": "af73a385ec294fe3701476b62cf54c1b7bfa66416801852a3bf49563e0f0c7cf",
+      "published_module_body_sha256": "57c021ed411355f035170ca14ecc7f14c55f9162a66d9cf54f7780b56cde8e04",
+      "lean_lines": 184,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarCarrierEndpointFaces.lean",
+      "original_source_sha256": "d65cb1da8fb6aa65d7b8b6e7586d7cab1dd115cbd252ee563244269bf365daaa",
+      "original_module_body_sha256": "121723a7e91c4b3d31beeaffe866d667911a1e098d001d12e10804da861c9b59",
+      "published_sha256": "8c3b16de69ad256030494fd3f991fcffba39d9d55725e3dfb34ce53b65680c0c",
+      "published_module_body_sha256": "121723a7e91c4b3d31beeaffe866d667911a1e098d001d12e10804da861c9b59",
+      "lean_lines": 177,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarSimplicialComparison.lean",
+      "original_source_sha256": "3cb77e46a146f8ce79d78b3f7c896fb260762ba662dd3ea39ea011d2a15d629f",
+      "original_module_body_sha256": "1649f45d2558e05a3f3cfb27dbc916dc992c9b9e74d484844149cade8a9bdee4",
+      "published_sha256": "5afa4e4267ad6191202ca7caa3b2100923f4a7b8c11a2d43ec143123dca51f30",
+      "published_module_body_sha256": "1649f45d2558e05a3f3cfb27dbc916dc992c9b9e74d484844149cade8a9bdee4",
+      "lean_lines": 163,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/BareBarAugmentationComparison.lean",
+      "original_source_sha256": "bc717b7483a5b03dd79cb441e7755e7c31a29895d13c1932ac6c9b065a02813d",
+      "original_module_body_sha256": "247e1e23e8fcfc8e4fd4255682246277cb8553ddf0493ed5340eb636fe062c77",
+      "published_sha256": "1ac95f294141cb7d9e167287f9726aacbfdb620df5c7ab6b1675ced2d4533e1b",
+      "published_module_body_sha256": "247e1e23e8fcfc8e4fd4255682246277cb8553ddf0493ed5340eb636fe062c77",
+      "lean_lines": 192,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained; standard Meta header normalized."
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Monoidal/Bimod/BareBarComparison.lean",
+      "original_source_sha256": "3617faec233a1f0f9f7cc3a0750867441ff49e66353fdb8e701dba9489f5ead1",
+      "original_module_body_sha256": "6f8c928782ee75639f040d8a8f5aacd7b408c197f97846e6c4ac9bc325d17c4f",
+      "published_sha256": "3617faec233a1f0f9f7cc3a0750867441ff49e66353fdb8e701dba9489f5ead1",
+      "published_module_body_sha256": "6f8c928782ee75639f040d8a8f5aacd7b408c197f97846e6c4ac9bc325d17c4f",
+      "lean_lines": 79,
+      "original_author_lines": [],
+      "adaptation": "Original source bytes retained unchanged."
+    }
+  ]
+}
