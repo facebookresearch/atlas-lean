@@ -850,7 +850,8 @@ summand `(n,0)` in total degree `n`, and is zero on every other summand. -/
 def resolutionZeroTotalAugmentation (A : ChainComplex C ℤ)
     [(resolutionZeroTarget A).HasTotal (ComplexShape.down ℤ)] :
     (resolutionZeroTarget A).total (ComplexShape.down ℤ) ⟶ A :=
-  (resolutionZeroTarget A).totalAugmentationDownInt A (resolutionZeroRowIso A).hom
+  (resolutionZeroTarget A).totalAugmentationDownInt A
+    (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 A).hom
     (by
       intro p
       exact CategoryTheory.CartanEilenbergResolutionInt.resolutionZeroTarget_vertical_zero A p)
