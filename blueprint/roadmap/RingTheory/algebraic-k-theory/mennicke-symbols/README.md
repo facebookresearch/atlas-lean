@@ -35,3 +35,5 @@ Relative elementary operations on unimodular pairs lead to group-valued symbols 
 - [The image of a Dedekind Mennicke symbol is an abelian subgroup](mennicke-symbol-image-is-abelian-subgroup.md)
 
 - [Unit-ideal Mennicke vanishing passes to any localization](unit-ideal-mennicke-vanishing-localizes.md)
+
+- [Arithmetic Mennicke vanishing](arithmetic-vanishing/README.md)
