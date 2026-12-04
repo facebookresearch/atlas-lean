@@ -33,8 +33,10 @@ and `d_min ≤ dᵢ ≤ d_max`, with `0 < d_min < d_max`. Write `φ₀ r = α₀
 `d̄₀(N) = (-α₀ N + √((α₀ N)² + 4 β₀ N γ_OAR)) / (2 β₀ δ N)`, the equal dose with
 `N φ₀ (d̄₀ N) = γ_OAR`.
 
-The exact identity `E_T = β_T / (β₀ δ²) · E_OAR + β_T ω_δ ∑ dᵢ` reduces `(P₁)` on the budget
-surface to maximizing (`ω_δ > 0`) or minimizing (`ω_δ < 0`) the total dose.
+The exact identity `E_T = β_T / (β₀ δ²) · E_OAR + β_T ω_δ ∑ dᵢ` (`tumorEffect_eq`) implies that
+on the budget surface `E_OAR = γ_OAR` the tumor effect is an affine function of the total dose,
+increasing when `ω_δ > 0` and decreasing when `ω_δ < 0`. This reduces `(P₁)` on the budget surface
+to maximizing (`ω_δ > 0`) or minimizing (`ω_δ < 0`) the total dose.
 
 ## Conventions
 
@@ -52,8 +54,9 @@ surface to maximizing (`ω_δ > 0`) or minimizing (`ω_δ < 0`) the total dose.
   most `N d̄₀(N)`, with equality only for the equal schedule (Theorem 4).
 * `isOptimal_iff_of_floor_eq`: if `⌊λ₀⌋ = ⌊ρ₀⌋` and `ρ₀ ≥ 2`, the unique solution is
   `⌊λ₀⌋` fractions at `d_max` (Theorem 6).
-* `isOptimal_iff_of_omega_eq_zero`, `isOptimal_equalDose_of_omega_eq_zero`: the case
-  `ω_δ = 0` (Proposition 3).
+* `isOptimal_of_omega_eq_zero`, `isOptimal_iff_of_omega_eq_zero`,
+  `isOptimal_equalDose_of_omega_eq_zero`: the case `ω_δ = 0` (Proposition 3); every feasible
+  treatment that exhausts the budget is optimal, with no condition on `⌊λ₀⌋` and `⌊ρ₀⌋`.
 * `isOptimal_iff_of_omega_pos`: if `⌊λ₀⌋ < ⌊ρ₀⌋` and `ω_δ > 0`, the unique solution is
   hyperfractionation, `⌊ρ₀⌋` fractions of `d̄₀(⌊ρ₀⌋)` (Theorem 7).
 * `tumorEffect_le_hypoSchedule`: for `ω_δ < 0` and `N φ₀ d_min ≤ γ_OAR ≤ N φ₀ d_max`, the
@@ -151,13 +154,13 @@ Source: Fernández and Fernández, arXiv:2102.08237, (5). -/
 noncomputable def lambda0 : ℝ := max 1 (P.γ / P.phi0 P.dmax)
 
 /-- **Number of fractions at minimal dose that fit the budget.** `ρ₀ = γ_OAR / φ₀ d_min`, where
-`φ₀ r = α₀ δ r + β₀ δ² r²`: no feasible treatment has more than `ρ₀` fractions.
+`φ₀ r = α₀ δ r + β₀ δ² r²`: the number of fractions at `d_min` whose OAR effect is `γ_OAR`.
 
 Source: Fernández and Fernández, arXiv:2102.08237, (6). -/
 noncomputable def rho0 : ℝ := P.γ / P.phi0 P.dmin
 
 /-- **Hyper- versus hypofractionation discriminant.** `ω_δ = α_T / β_T - α₀ / (β₀ δ)`, the tumor
-`α/β` ratio minus the effective OAR ratio; its sign decides between hyper- and hypofractionation.
+`α/β` ratio minus the effective OAR ratio `α₀ / (β₀ δ)`.
 
 Source: Fernández and Fernández, arXiv:2102.08237, (9). -/
 noncomputable def omega : ℝ := P.αT / P.βT - P.α0 / (P.β0 * P.δ)
@@ -186,7 +189,7 @@ def IsOptimal (N : ℕ) (d : Fin N → ℝ) : Prop :=
   P.Feasible N d ∧ ∀ (M : ℕ) (e : Fin M → ℝ), P.Feasible M e → P.tumorEffect M e ≤ P.tumorEffect N d
 
 /-- **Nonnegative inverse of the per-fraction OAR effect.** `(-α₀ + √(α₀² + 4 β₀ u)) / (2 β₀ δ)`,
-the positive root `r` of `φ₀ r = u` for `u ≥ 0`, where `φ₀ r = α₀ δ r + β₀ δ² r²`.
+the nonnegative root `r` of `φ₀ r = u` for `u ≥ 0`, where `φ₀ r = α₀ δ r + β₀ δ² r²`.
 
 Source: Fernández and Fernández, arXiv:2102.08237, (24) and Table 1. -/
 noncomputable def phi0Inv (u : ℝ) : ℝ :=
@@ -338,9 +341,7 @@ private lemma sum_const_fin (N : ℕ) (c : ℝ) : ∑ _i : Fin N, c = N * c := b
   simp [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 /-- **Tumor effect through the OAR effect.** For every treatment,
-`E_T(N, d) = β_T / (β₀ δ²) · E_OAR(N, d) + β_T ω_δ ∑ dᵢ`, where `ω_δ = α_T / β_T - α₀ / (β₀ δ)`. On
-the budget surface `E_OAR = γ_OAR` the tumor effect is therefore an affine function of the total
-dose, increasing when `ω_δ > 0` and decreasing when `ω_δ < 0`.
+`E_T(N, d) = β_T / (β₀ δ²) · E_OAR(N, d) + β_T ω_δ ∑ dᵢ`, where `ω_δ = α_T / β_T - α₀ / (β₀ δ)`.
 
 Source: Fernández and Fernández, arXiv:2102.08237, (8)–(9). -/
 theorem tumorEffect_eq (N : ℕ) (d : Fin N → ℝ) :
@@ -647,6 +648,21 @@ theorem isOptimal_iff_of_omega_pos (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊) 
 
 /-! ### Proposition 3: `ω_δ = 0` -/
 
+/-- **Exhausting the budget suffices for optimality when `ω_δ = 0`.** Let
+`ω_δ = α_T / β_T - α₀ / (β₀ δ)`. If `ω_δ = 0`, every treatment `(N, d)` with `N ≥ 1`,
+`d_min ≤ dᵢ ≤ d_max` and `E_OAR(N, d) = α₀ δ ∑ dᵢ + β₀ δ² ∑ dᵢ² = γ_OAR` solves the healing problem
+`(P₁)` (maximize `E_T(N, d) = α_T ∑ dᵢ + β_T ∑ dᵢ²` over `N ≥ 1` and doses `d` with
+`E_OAR(N, d) ≤ γ_OAR` and `d_min ≤ dᵢ ≤ d_max`). No condition on `⌊λ₀⌋` and `⌊ρ₀⌋` is needed.
+
+Source: Fernández and Fernández, arXiv:2102.08237, Proposition 3 and (8)–(9). -/
+theorem isOptimal_of_omega_eq_zero (hω : P.omega = 0) {N : ℕ} {d : Fin N → ℝ}
+    (hf : P.Feasible N d) (heq : P.oarEffect N d = P.γ) : P.IsOptimal N d := by
+  have hc : 0 < P.βT / (P.β0 * P.δ ^ 2) := div_pos P.βT_pos P.b_pos
+  refine ⟨hf, fun M e h => ?_⟩
+  rw [P.tumorEffect_eq, P.tumorEffect_eq, hω, heq]
+  simp only [mul_zero, zero_mul, add_zero]
+  exact mul_le_mul_of_nonneg_left h.2.2 hc.le
+
 /-- **Budget-exhausting treatments are optimal when `ω_δ = 0`.** Let
 `λ₀ = max 1 (γ_OAR / φ₀ d_max)`, `ρ₀ = γ_OAR / φ₀ d_min` and `ω_δ = α_T / β_T - α₀ / (β₀ δ)`, where
 `φ₀ r = α₀ δ r + β₀ δ² r²`. If `⌊λ₀⌋ < ⌊ρ₀⌋` and `ω_δ = 0`, a treatment `(N, d)` solves the healing
@@ -671,9 +687,7 @@ theorem isOptimal_iff_of_omega_eq_zero (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋�
     rw [hE, hE, hoar] at this
     exact le_of_mul_le_mul_left this hc
   · rintro ⟨hf, heq⟩
-    refine ⟨hf, fun M e h => ?_⟩
-    rw [hE, hE, heq]
-    exact mul_le_mul_of_nonneg_left h.2.2 hc.le
+    exact P.isOptimal_of_omega_eq_zero hω hf heq
 
 /-- **Equal budget-exhausting schedules are optimal when `ω_δ = 0`.** Let
 `λ₀ = max 1 (γ_OAR / φ₀ d_max)`, `ρ₀ = γ_OAR / φ₀ d_min` and `ω_δ = α_T / β_T - α₀ / (β₀ δ)`, where
@@ -694,11 +708,7 @@ theorem isOptimal_equalDose_of_omega_eq_zero (hω : P.omega = 0) {N : ℕ}
       (le_max_right _ _).trans ((Nat.le_ceil _).trans (Nat.cast_le.2 hN1))
     exact (div_le_iff₀ (P.phi0_pos P.dmax_pos)).1 this
   obtain ⟨hfeas, hoar⟩ := P.feasible_equalDose hN h1 h2
-  have hc : 0 < P.βT / (P.β0 * P.δ ^ 2) := div_pos P.βT_pos P.b_pos
-  refine ⟨hfeas, fun M e h => ?_⟩
-  rw [P.tumorEffect_eq, P.tumorEffect_eq, hω, hoar]
-  simp only [mul_zero, zero_mul, add_zero]
-  exact mul_le_mul_of_nonneg_left h.2.2 hc.le
+  exact P.isOptimal_of_omega_eq_zero hω hfeas hoar
 
 /-! ### Theorems 5 and 8: `ω_δ < 0`, hypofractionation -/
 
@@ -917,9 +927,10 @@ theorem intermediateDose_eq_dmax {N : ℕ}
 `E_T = α_T ∑ dᵢ + β_T ∑ dᵢ²` at most that of `hypoSchedule N`:
 `K = ⌊(N φ₀ d_max - γ_OAR) / (φ₀ d_max - φ₀ d_min)⌋` (`minDoseCount N`) doses `d_min`, one dose `d*`
 with `φ₀ d* = γ_OAR - K φ₀ d_min - (N - K - 1) φ₀ d_max` (`intermediateDose N`) and `N - K - 1`
-doses `d_max`, all `d_min` when `K ≥ N`. With `M = N` the schedule solves the healing problem with
-`N` fractions fixed; for `M > N` this is the monotonicity in `N` behind the hypofractionation
-theorem.
+doses `d_max`, all `d_min` when `K ≥ N`. With `M = N` this bounds every feasible treatment of `N`
+fractions; the feasibility of `hypoSchedule N` is not part of this statement
+(`feasible_hypoSchedule` proves it for `N = ⌈λ₀⌉`). For `M > N` it is the monotonicity in `N`
+behind the hypofractionation theorem.
 
 Source: Fernández and Fernández, arXiv:2102.08237, Theorem 5 with Proposition 1 ii), and Appendix 1,
 (43). -/
@@ -1091,14 +1102,14 @@ theorem isOptimal_floor_of_omega_neg (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊
 
 /-- **Hypofractionation when the tumor `α/β` ratio is small.** Let `λ₀ = max 1 (γ_OAR / φ₀ d_max)`,
 `ρ₀ = γ_OAR / φ₀ d_min` and `ω_δ = α_T / β_T - α₀ / (β₀ δ)`, where `φ₀ r = α₀ δ r + β₀ δ² r²`. If
-`⌊λ₀⌋ < ⌊ρ₀⌋` and `ω_δ < 0`, a solution of the healing problem `(P₁)` (maximize
+`⌊λ₀⌋ < ⌊ρ₀⌋` and `ω_δ < 0`, then either `⌊λ₀⌋` fractions at `d_max` or the `⌈λ₀⌉`-fraction
+schedule `hypoSchedule ⌈λ₀⌉` solves the healing problem `(P₁)` (maximize
 `E_T(N, d) = α_T ∑ dᵢ + β_T ∑ dᵢ²` over `N ≥ 1` and doses `d` with
-`E_OAR(N, d) = α₀ δ ∑ dᵢ + β₀ δ² ∑ dᵢ² ≤ γ_OAR` and `d_min ≤ dᵢ ≤ d_max`) is either `⌊λ₀⌋` fractions
-at `d_max` or the `⌈λ₀⌉`-fraction schedule `hypoSchedule ⌈λ₀⌉`, with `N = ⌈λ₀⌉` and
-`K = ⌊(N φ₀ d_max - γ_OAR) / (φ₀ d_max - φ₀ d_min)⌋` (`minDoseCount N`) doses `d_min`, one dose `d*`
-with `φ₀ d* = γ_OAR - K φ₀ d_min - (N - K - 1) φ₀ d_max` (`intermediateDose N`) and `N - K - 1`
-doses `d_max`, all `d_min` when `K ≥ N`. The source's hypothesis `ρ₀ ≥ 2` follows from
-`⌊λ₀⌋ < ⌊ρ₀⌋`.
+`E_OAR(N, d) = α₀ δ ∑ dᵢ + β₀ δ² ∑ dᵢ² ≤ γ_OAR` and `d_min ≤ dᵢ ≤ d_max`). With `N = ⌈λ₀⌉`, that
+schedule has `K = ⌊(N φ₀ d_max - γ_OAR) / (φ₀ d_max - φ₀ d_min)⌋` (`minDoseCount N`) doses
+`d_min`, one dose `d*` with `φ₀ d* = γ_OAR - K φ₀ d_min - (N - K - 1) φ₀ d_max`
+(`intermediateDose N`) and `N - K - 1` doses `d_max`, all `d_min` when `K ≥ N`. The source's
+hypothesis `ρ₀ ≥ 2` follows from `⌊λ₀⌋ < ⌊ρ₀⌋`.
 
 Source: Fernández and Fernández, arXiv:2102.08237, Theorem 8. -/
 theorem isOptimal_floor_or_hypoSchedule_of_omega_neg (hfl : ⌊P.lambda0⌋₊ < ⌊P.rho0⌋₊)
