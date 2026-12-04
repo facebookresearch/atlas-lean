@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Algebra.Module.Equiv.Defs
 
 /-!
-# Representing bilinear maps through a symmetric nondegenerate pairing
+# Representing bilinear maps through a symmetric perfect pairing
 
 Let `pairing : V ≃ₗ[K] (V →ₗ[K] K)` be a symmetric perfect pairing on a vector space `V`,
 that is, an isomorphism onto the full algebraic dual `V →ₗ[K] K` with `pairing v w = pairing w v`.
