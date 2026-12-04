@@ -16,7 +16,6 @@ noncomputable section
 universe u w v
 
 open CategoryTheory
-open AlgebraicGeometry.Scheme.DerivedSections
 
 namespace SmallEtaleDerivedSectionsVerticalTruncationTests
 
