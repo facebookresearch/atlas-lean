@@ -23,10 +23,11 @@ are contact rates, the constants `1/4` and `2` are not, and neither is a non-mea
 with values in `[1/2, 1]`. State space: the corners `(0, 0)` and `(7/10, 3/10)` belong to it, and
 four points each violating one inequality do not. Trajectories: explicit trajectories of the
 contact rate `0` (`S` constant, `I` exponentially decaying), from `S = 0` and from `I = 0`, and the
-conservation of `S + I - (1/4) log S` along the contact rate `1`. Admissible set: `(3/5, 0)` and
-`(2/5, 3/10)` belong to it, `(7/10, 3/10)` (above the barrier, from `log (7/5) < 2/5`) and
-`(-1/10, 0)` do not. Robust set: `(1/5, 3/10)` and `(3/5, 0)` belong to it, `(2/5, 3/10)` (above
-the barrier of the robust set, from `log (8/5) < 3/5`) and `(-1/10, 0)` do not. -/
+conservation of `S + I - (1/4) log S` along the contact rate `1`, also at `βmax = 2`. Admissible
+set: `(3/5, 0)` and `(2/5, 3/10)` belong to it, `(7/10, 3/10)` (above the barrier, from
+`log (7/5) < 2/5`) and `(-1/10, 0)` do not. Robust set: `(1/5, 3/10)` and `(3/5, 0)` belong to it,
+`(2/5, 3/10)` (above the barrier of the robust set, from `log (8/5) < 3/5`) and `(-1/10, 0)` do not.
+-/
 
 @[expose] public section
 
