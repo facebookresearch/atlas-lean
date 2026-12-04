@@ -253,4 +253,20 @@ example :
     (u := 1 / 4) (by norm_num) (by norm_num)
   simpa using h
 
+/-- Generator `2` is in the target database `{0, 2}` and peptide `1` scores higher, but peptide `1`
+lies outside the target database, so there is no score-ordering error. -/
+example : ¬ IsScoreOrderingError ({0, 2} : Finset (Fin 3)) scores 2 := by
+  rintro ⟨-, p', hp', hlt⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp'
+  rcases hp' with rfl | rfl <;> norm_num [scores] at hlt
+
+/-- With the negative scores `(-1, -5, -3)` the best score is `-1`. -/
+example : bestScore Finset.univ univ_nonempty3 (fun i => -scores i) = -1 := by
+  rw [bestScore]
+  refine le_antisymm (Finset.sup'_le _ _ fun i _ => ?_) ?_
+  · fin_cases i <;> norm_num [scores]
+  · have h := Finset.le_sup' (fun i => -scores i) (Finset.mem_univ (0 : Fin 3))
+    norm_num [scores] at h
+    exact h
+
 end DomainsTest.Biology.Omics.TargetDecoyPValue
