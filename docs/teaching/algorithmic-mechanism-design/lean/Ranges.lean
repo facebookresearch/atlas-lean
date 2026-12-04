@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRangeSampler
+import MathlibExt.Probability.FiniteProbability
 import Mathlib.Tactic.NormNum
 
 set_option autoImplicit false
@@ -39,7 +40,8 @@ theorem ex11_1_expectations :
   norm_num [θ]
 
 /-- Normalization is built in: the fair coin's masses sum to one. -/
-theorem ex11_1_normalized : ∑ a, (fairLaw a).toReal = 1 := sum_toReal fairLaw
+theorem ex11_1_normalized : ∑ a, (fairLaw a).toReal = 1 :=
+  MathlibExt.Probability.FiniteProbability.sum_toReal_eq_one fairLaw
 
 /-- **Exercise 11.2 (prove).** Every finite nonempty menu has a sampler that is truthful in
 expectation with realized Groves payments, here with zero pivots and two agents. -/
