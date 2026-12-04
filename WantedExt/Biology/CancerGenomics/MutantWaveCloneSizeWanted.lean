@@ -107,10 +107,11 @@ public theorem_wanted integral_simpsonIndex {Ω : Type*} {mΩ : MeasurableSpace 
     (hα1 : α < 1) {X : ℕ → Ω → ℝ} (hX : IsPowerLawPoissonPoints (fun _ => C) α X P) :
     ∫ ω, (∑' i, X i ω ^ 2) / (∑' i, X i ω) ^ 2 ∂P = 1 - α
 
-/-- **Almost-sure limits of the mutant waves (Theorem 7).** Let the rates satisfy `Rates.Valid`
-(`b_k ≥ 0`, `λ_k > 0`, `k ↦ λ_k` strictly increasing, `u_k > 0` for `k ≥ 1`), and let the
-type-0 population be `Z_0^*(t) = V_0 e^{λ_0 t}` for all real `t` with `V_0` exponential of rate
-`λ_0 / a_0` (the law `waveLaw (expMeasure (λ_0 / a_0))`). Then there are limits `V k` with
+/-- **Almost-sure limits of the mutant waves, with the conditional structure of the first wave
+(Theorem 7, k = 1).** Let the rates satisfy `Rates.Valid` (`b_k ≥ 0`, `λ_k > 0`, `k ↦ λ_k`
+strictly increasing, `u_k > 0` for `k ≥ 1`), and let the type-0 population be
+`Z_0^*(t) = V_0 e^{λ_0 t}` for all real `t` with `V_0` exponential of rate `λ_0 / a_0` (the law
+`waveLaw (expMeasure (λ_0 / a_0))`). Then there are limits `V k` with
 `e^{-λ_k t} Z_k^*(t) → V k` almost surely for every `k`, and there are random points
 `X 0 > X 1 > ⋯` such that
 
