@@ -28,18 +28,22 @@ zero and one are known (`princessRosesHelper_equiv_nimHeap_zero_iff`,
 `V` of sorted triples that Theorem 13 lists for the value two: no triple of `V` has value zero or
 one, no legal move joins two triples of `V`, and from every other sorted triple of value neither
 zero nor one some legal move leads into `V`. On `U` that move is chosen by the parities of `x`,
-`y`, `z` and by `y + z - x` modulo 8, with other moves near the diagonal and near `z = x + y`; on
-`R` and `D` by the parities; and on `L` by the parity of `y` and by `y + 2z - 2x` modulo 4.
+`y`, `z` and by `y + z - x` modulo 8, except for some triples with `y ≤ x + 2`, with
+`z + 2 = x + y`, or with `y = z` (`x`, `y`, `z` odd and `y + z - x ≡ 7 (mod 8)`); on `R` and `D`
+by the parities; and on `L` by the parity of `y`, by `y + 2z - 2x` modulo 4 and by whether
+`x < y`.
 
 ## Main results
 
 * `MetaMathlibExt.princessRosesHelper_equiv_nimHeap_two_iff_of_mem_U`: for `x ≤ y ≤ z` in `U`,
   the positions of P&R Helper equivalent to `*2`.
 
-The value-two criteria on `R`, `L` and `D` are public, as
+## Implementation notes
+
+The value-two criteria on `R`, `L` and `D`,
 `MetaMathlibExt.princessRosesHelper_equiv_nimHeap_two_iff_of_mem_R`, `…_of_mem_L` and
-`…_of_mem_D`, for the parts of Theorem 13 about the other values: a position in one region can
-have options in another.
+`…_of_mem_D`, are public for the parts of Theorem 13 about the other values, since a position in
+one region can have options in another.
 
 ## References
 
@@ -272,9 +276,11 @@ private theorem valueOne_facts {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z) (hU
     Prod.mk.injEq] at h1
   simpa only [not_or] using h1
 
--- In `U`, the move depends on the parities of `x`, `y`, `z` and on `y + z - x` modulo 8; each
--- lemma below treats one parity pattern. The facts taken from `h1` and `h2` exclude the triples
--- of value one or two that the conditions of a branch would otherwise allow.
+-- In `U`, the move depends on the parities of `x`, `y`, `z` and on `y + z - x` modulo 8, except
+-- for some triples with `y ≤ x + 2`, with `z + 2 = x + y`, or with `y = z` (`x`, `y`, `z` odd and
+-- `y + z - x ≡ 7 (mod 8)`); each lemma below treats one parity pattern. The facts taken from `h1`
+-- and `h2` exclude the triples of value one or two that the conditions of a branch would
+-- otherwise allow.
 
 private theorem exists_valueTwo_of_mem_U_EEO {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hUR : z < x + y) (hU : y ≤ 2 * x + 1) (hx : x % 2 = 0) (hy : y % 2 = 0) (hz : z % 2 = 1)
@@ -284,22 +290,22 @@ private theorem exists_valueTwo_of_mem_U_EEO {x y z : ℕ} (hxy : x ≤ y) (hyz 
     hs | hs | hs
   · -- Only `[x, x, x + 1]` with `x ≡ 0 (mod 4)` remains.
     have := (valueOne_facts hxy hyz hUR h1).2.2.2.2
-    exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_b (by omega)⟩
   · by_cases hd : y = x ∧ z = x + 1 ∧ x ≠ 2
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_two_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_a (by omega)⟩
     by_cases hL : z + 1 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_L (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₂ (by omega)⟩
   · by_cases hd : y = x ∧ z = x + 1
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_two_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_a (by omega)⟩
     have := mt valueTwo_g₁ h2
     have := mt valueTwo_g₃ h2
-    exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_i₆ (by omega)⟩
 
 private theorem exists_valueTwo_of_mem_U_EOE {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -311,11 +317,11 @@ private theorem exists_valueTwo_of_mem_U_EOE {x y z : ℕ} (hxy : x ≤ y) (hyz 
   · have := (valueOne_facts hxy hyz hUR h1).2.2.2.2
     omega
   · have := mt valueTwo_e h2
-    exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_i₂ (by omega)⟩
   · have := mt valueTwo_e h2
     have := mt valueTwo_g₂ h2
-    exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_i₆ (by omega)⟩
 
 private theorem exists_valueTwo_of_mem_U_EOO {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -325,29 +331,29 @@ private theorem exists_valueTwo_of_mem_U_EOO {x y z : ℕ} (hxy : x ≤ y) (hyz 
   rcases (by omega : (y + z - x) % 8 = 0 ∨ (y + z - x) % 8 = 2 ∨ (y + z - x) % 8 = 4 ∨
       (y + z - x) % 8 = 6) with hs | hs | hs | hs
   · by_cases h₁ : y = x + 1 ∧ z = x + 3
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_e (by omega)⟩
     by_cases h₂ : y = x + 1
     · have := mt valueTwo_c h2
-      exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+      exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_g₁ (by omega)⟩
     by_cases h₃ : z + 2 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_g₃ (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_i₆ (by omega)⟩
   · have := mt valueTwo_i₂ h2
     have := (valueOne_facts hxy hyz hUR h1).2.2.2.1
     omega
   · by_cases hL : z + 2 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_L (by omega)⟩
     · have := mt valueTwo_c h2
-      exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+      exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_i₂ (by omega)⟩
   · have := mt valueTwo_i₆ h2
     have := (valueOne_facts hxy hyz hUR h1).2.2.2.1
-    exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
       (by omega), valueTwo_h (by omega)⟩
 
 private theorem exists_valueTwo_of_mem_U_OEE {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -358,28 +364,28 @@ private theorem exists_valueTwo_of_mem_U_OEE {x y z : ℕ} (hxy : x ≤ y) (hyz 
     hs | hs | hs
   · -- Only `[x, x + 1, x + 1]` with `x ≡ 3 (mod 4)` remains.
     have := (valueOne_facts hxy hyz hUR h1).2.2.2.2
-    exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_b (by omega)⟩
   · by_cases h₁ : y = x + 1 ∧ z = x + 1 ∧ x ≠ 1
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_a (by omega)⟩
     by_cases hL : z + 1 = x + y
     · by_cases hD : y = 2 * x
-      · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_D (by omega)⟩
-      · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_L (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₂ (by omega)⟩
   · by_cases h₁ : y = x + 1 ∧ z = x + 1
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_a (by omega)⟩
     by_cases h₂ : y = x + 1 ∧ z = x + 5
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₆ (by omega)⟩
     have := mt valueTwo_g₂ h2
     have := mt valueTwo_g₃ h2
-    exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_i₆ (by omega)⟩
 
 private theorem exists_valueTwo_of_mem_U_OEO {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -390,28 +396,28 @@ private theorem exists_valueTwo_of_mem_U_OEO {x y z : ℕ} (hxy : x ≤ y) (hyz 
       (y + z - x) % 8 = 6) with hs | hs | hs | hs
   · by_cases h₁ : y = x + 1 ∧ z ≠ x + 4
     · by_cases h₂ : z = x + 2
-      · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_e (by omega)⟩
-      · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_g₂ (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₆ (by omega)⟩
   · have := mt valueTwo_i₂ h2
-    exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_b (by omega)⟩
   · by_cases h₁ : y = x + 1 ∧ z = x + 2
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_e (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₂ (by omega)⟩
   · by_cases h₁ : z + 2 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_g₃ (by omega)⟩
     have := mt valueTwo_i₆ h2
     by_cases h₂ : z ≤ x + 2
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_b (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_h (by omega)⟩
 
 private theorem exists_valueTwo_of_mem_U_OOE {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -422,21 +428,21 @@ private theorem exists_valueTwo_of_mem_U_OOE {x y z : ℕ} (hxy : x ≤ y) (hyz 
       (y + z - x) % 8 = 6) with hs | hs | hs | hs
   · by_cases h₁ : y = x
     · by_cases h₂ : z = x + 3
-      · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_d (by omega)⟩
       · have := mt valueTwo_b h2
-        exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+        exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_g₁ (by omega)⟩
     by_cases h₂ : z + 2 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_g₃ (by omega)⟩
     by_cases h₃ : y = x + 2 ∧ z = x + 5
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₆ (by omega)⟩
     by_cases h₄ : y = x + 2 ∧ x + 5 < z
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_g₂ (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_i₆ (by omega)⟩
   · have := mt valueTwo_i₂ h2
     have := (valueOne_facts hxy hyz hUR h1).2.2.1
@@ -444,19 +450,20 @@ private theorem exists_valueTwo_of_mem_U_OOE {x y z : ℕ} (hxy : x ≤ y) (hyz 
   · by_cases h₁ : y = x
     · have := mt valueTwo_b h2
       have := mt valueTwo_h h2
-      exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+      exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_d (by omega)⟩
     by_cases hL : z + 2 = x + y
     · by_cases hD : y = 2 * x + 1
-      · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+      · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
           (by omega), valueTwo_D (by omega)⟩
-      · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+      · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
           (by omega), valueTwo_L (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_i₂ (by omega)⟩
   · have := mt valueTwo_i₆ h2
     have := (valueOne_facts hxy hyz hUR h1).2.2.1
-    exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega), valueTwo_g₂ (by omega)⟩
+    exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
+      valueTwo_g₂ (by omega)⟩
 
 private theorem exists_valueTwo_of_mem_U_OOO {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hUR : z < x + y) (hU : y ≤ 2 * x + 1) (hx : x % 2 = 1) (hy : y % 2 = 1) (hz : z % 2 = 1)
@@ -471,20 +478,20 @@ private theorem exists_valueTwo_of_mem_U_OOO {x y z : ℕ} (hxy : x ≤ y) (hyz 
     omega
   · by_cases h₁ : x < y
     · have := mt valueTwo_f h2
-      exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz h₁,
+      exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz h₁,
         valueTwo_i₂ (by omega)⟩
     · have := (valueOne_facts hxy hyz hUR h1).2.1
       have := mt valueTwo_d h2
-      exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+      exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₂ (by omega)⟩
   · by_cases h₁ : y < z
     · have := mt valueTwo_d h2
       have := mt valueTwo_g₁ h2
-      exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz h₁,
+      exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz h₁,
         valueTwo_i₆ (by omega)⟩
     · have := (valueOne_facts hxy hyz hUR h1).2.1
       have := mt valueTwo_f h2
-      exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+      exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_i₆ (by omega)⟩
 
 -- In `R`, the move depends only on the parities; its result lies in `R`, in `D` or, from
@@ -502,42 +509,42 @@ private theorem exists_valueTwo_of_mem_R {x y z : ℕ} (hxy : x ≤ y) (hyz : y 
   · -- `[E, E, O]`
     by_cases hU : y = 2 * x + 2
     · by_cases hD : z + 1 = x + y
-      · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_D (by omega)⟩
       rcases (by omega : (y + z - x) % 8 = 3 ∨ (y + z - x) % 8 = 7) with hs | hs
-      · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_i₂ (by omega)⟩
-      · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+      · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
           valueTwo_i₆ (by omega)⟩
     by_cases hD : z + 1 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_D (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_R (by omega)⟩
   · -- `[E, O, E]`
-    exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_R (by omega)⟩
   · omega
   · -- `[O, E, E]`
     by_cases hD : z + 1 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_D (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_R (by omega)⟩
   · -- `[O, E, O]`
-    exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_two_mem hxy hyz (by omega)
+    exact ⟨_, _, _, sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz (by omega)
       (by omega), valueTwo_R (by omega)⟩
   · -- `[O, O, E]`
     by_cases hD : z + 2 < x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_R (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
         (by omega), valueTwo_D (by omega)⟩
   · -- `[O, O, O]`
     by_cases hD : z + 1 = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_D (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_R (by omega)⟩
 
 -- In `L`, the move depends on the parity of `y`, on `y + 2z - 2x` modulo 4 and on whether `x < y`;
@@ -550,16 +557,18 @@ private theorem exists_valueTwo_of_mem_L {x y z : ℕ} (hxy : x ≤ y) (hyz : y 
   rcases Nat.mod_two_eq_zero_or_one y with hy | hy
   · rcases (by omega : (y + 2 * z) % 4 = (2 * x) % 4 ∨ (y + 2 * z) % 4 = (2 * x + 2) % 4) with
       ht | ht
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_zero_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_L (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_one_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_L (by omega)⟩
   · by_cases h₁ : x < y
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega) h₁,
+    · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega) h₁,
         valueTwo_L (by omega)⟩
     by_cases h₃ : x = 1
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega), valueTwo_D (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega), valueTwo_L (by omega)⟩
+    · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
+        valueTwo_D (by omega)⟩
+    · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
+        valueTwo_L (by omega)⟩
 
 -- In `D`, the move depends only on the parities.
 private theorem exists_valueTwo_of_mem_D {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
@@ -574,18 +583,19 @@ private theorem exists_valueTwo_of_mem_D {x y z : ℕ} (hxy : x ≤ y) (hyz : y 
   · omega
   · -- `[E, O, E]`
     by_cases hR : z = x + y
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_R (by omega)⟩
-    · exact ⟨_, _, _, princessRosesHelper_sub_zero_sub_zero_sub_one_mem hxy hyz (by omega),
+    · exact ⟨_, _, _, sub_zero_sub_zero_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
         valueTwo_D (by omega)⟩
   · omega
-  · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_one_mem hxy hyz (by omega),
+  · exact ⟨_, _, _, sub_one_sub_one_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega),
       valueTwo_D (by omega)⟩
-  · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_one_sub_two_mem hxy hyz (by omega)
+  · exact ⟨_, _, _, sub_one_sub_one_sub_two_mem_princessRosesHelperMoves hxy hyz (by omega)
       (by omega), valueTwo_D (by omega)⟩
-  · exact ⟨_, _, _, princessRosesHelper_sub_one_sub_two_sub_one_mem hxy hyz (by omega)
+  · exact ⟨_, _, _, sub_one_sub_two_sub_one_mem_princessRosesHelperMoves hxy hyz (by omega)
       (by omega), valueTwo_D (by omega)⟩
-  · exact ⟨_, _, _, princessRosesHelper_sub_one_mem hxy hyz (by omega), valueTwo_D (by omega)⟩
+  · exact ⟨_, _, _, sub_one_sub_zero_sub_zero_mem_princessRosesHelperMoves hxy hyz (by omega),
+      valueTwo_D (by omega)⟩
 
 -- From a sorted triple that is not all even and has neither value one nor value two, a legal move
 -- reaches value two.
