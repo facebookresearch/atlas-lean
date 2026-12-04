@@ -89,8 +89,8 @@ lineage tends to `0`.
   conditional distribution `ProbabilityTheory.condDistrib`.
 * The explicit choices come from the concavity of `c ↦ log (c x_a + (1 - c) x_b)`: tangent lines
   decide the maximizers, Fatou's lemma handles the endpoints, and a measurable growth-optimal
-  behavior is the supremum of the rationals `c` at which the conditional expectation of
-  `(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive.
+  behavior is the supremum of the rationals `c ∈ (0, 1)` at which the conditional expectation of
+  `(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive, or `0` if there is none.
 * The river–plateau example is the two-environment Kelly bet-hedging model with the diagonal
   fitness matrix `c • 1`, whose Kelly fraction is the probability of the first state
   (`Domains.Biology.Ecology.KellyBetHedging.growthRate_two_le_kellyFraction`).
@@ -1699,6 +1699,33 @@ the set of maximizers over `[0, 1]` of the conditional expected log fitness
   growth rate `-∞`; and among the former behaviors, `f = p` alone has the largest limit, so `p` is
   the growth-optimal constant behavior over all of `[0, 1]`.
 
+The hypotheses, compared with the source's Assumptions 1–4 (STAR Methods, "Binary choice model"
+and "Stationary environments"):
+
+* the states `s_t = T^[t] x` are stationary and ergodic, as in Assumption 4, with values in any
+  measurable space and no moment condition, where Assumption 1 asks for finite second moments of
+  the state;
+* the offspring numbers of generation `t` are `xa (s_t, ω t)` and `xb (s_t, ω t)`, for a noise
+  `ω t` that is i.i.d. over generations and independent of the states, so that given the states
+  they are i.i.d. over generations and shared by the whole generation, as in Assumption 2;
+* the information observed in generation `t` is `S (s_t)`, for any measurable `S` with values in
+  any measurable space, and a behavior is any measurable `f` with values in `[0, 1]`, as in
+  Assumption 3;
+* the offspring numbers are positive almost surely, and `log x_a` and `log x_b` are integrable.
+  Assumption 1 asks instead for finite second moments of `(x_a, x_b)` and of
+  `log (f x_a + (1 - f) x_b)` for every `f ∈ [0, 1]`, marginally and given each state. Its cases
+  `f = 1` and `f = 0` give finite second moments of `log x_a` and `log x_b`, hence these
+  hypotheses, a finite moment of `log x_a` presupposing `x_a > 0` almost surely; no moment of
+  `x_a` or `x_b`, marginal or conditional, is assumed here. Integrable `log x_a` and `log x_b`
+  make `log (f x_a + (1 - f) x_b)` integrable for every `f ∈ [0, 1]`.
+
+The conventions: the conditional expectations `E[x_b / x_a | s]` and `E[x_a / x_b | s]` are taken
+in `[0, ∞]`, so they may be infinite; the middle case of the explicit choices is the set of all
+the roots in `[0, 1]`; and in the probability-matching example, which these hypotheses exclude
+since `x_a` or `x_b` is `0` there, the behavior `0` when `p > 0` and the behavior `1` when `p < 1`
+are described by the extinction of their lineages rather than by a value of `log 0`, and the limit
+`p log (f c) + (1 - p) log ((1 - f) c)` of the other constant behaviors reads with `0 log 0 = 0`.
+
 Source: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian heuristics and finite memory",
 iScience 24(8) (2021), 102853: the growth rate and the selection of the behavior with the largest
 growth rate, equation (1) and the paragraph after it, and STAR Methods, Assumptions 1–4 and
@@ -1707,16 +1734,13 @@ and STAR Methods, the text before Proposition 2, Proposition 2 and equations (17
 reduction with no information, STAR Methods, Proposition 1 and equations (14)–(16), which the
 source introduces as "the following result (Brennan and Lo, 2011)": T. J. Brennan and A. W. Lo,
 "The origin of behavior", Quarterly Journal of Finance 1(1) (2011), 55–108; probability
-matching, the river–plateau example after Proposition 1. The source assumes finite second moments
-of the offspring numbers and of the log fitness (Assumption 1); here the logarithms of the
-offspring numbers are only integrable, which those moments imply, and they force the offspring
-numbers to be positive almost surely. Not stated in the cited source: the restriction to almost
-every `s` of the necessary condition (the source states the conditional maximization for every
-value of the information), and the extinction of the choices `0` and `1` in the river–plateau
-example, here the precise form of their growth rate `-∞`. The equivalence of growth optimality
-with conditional maximization for almost every `s`, the existence of a growth-optimal behavior, the
-properties of the explicit choices and the case of generations that are not identically
-distributed are `isGrowthOptimal_iff_ae_isMaxOn`, `exists_growth_optimal_behavior`,
+matching, the river–plateau example after Proposition 1. Not stated in the cited source: the
+restriction to almost every `s` of the necessary condition (the source states the conditional
+maximization for every value of the information), and the extinction of the choices `0` and `1` in
+the river–plateau example, here the precise form of their growth rate `-∞`. The equivalence of
+growth optimality with conditional maximization for almost every `s`, the existence of a
+growth-optimal behavior, the properties of the explicit choices and the case of generations that are
+not identically distributed are `isGrowthOptimal_iff_ae_isMaxOn`, `exists_growth_optimal_behavior`,
 `ae_growthOptimalChoices_properties`, `time_averaged_maximizers` and
 `independent_generations_log_growth`. -/
 theorem lo_zhang_growth_optimal_behavior
@@ -1862,12 +1886,13 @@ variable {Ω 𝒮 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒮] {μ : Mea
   [IsProbabilityMeasure μ] {S : Ω → 𝒮} {xa xb : Ω → ℝ}
 
 /-- **Growth optimality is conditional maximization for almost every information.** Let `μ` be a
-probability measure on `Ω`, `S : Ω → 𝒮` the observed information and `xa, xb : Ω → ℝ` the offspring
-numbers of the actions `a` and `b`, measurable, positive almost everywhere and with integrable
-logarithms. A measurable `f : 𝒮 → ℝ` with values in `[0, 1]` satisfies `α(g) ≤ α(f)` for every
-such `g` (`growthRate` under `μ`) if and only if, for `μ.map S`-almost every `s`, `f s` maximizes
-over `[0, 1]` the conditional expected log fitness `logFitnessIntegral (κ s)`, where `κ s` is the
-conditional law `condDistrib` of `(xa, xb)` given `S = s`.
+probability measure on `Ω`, `S : Ω → 𝒮` the observed information, measurable, and
+`xa, xb : Ω → ℝ` the offspring numbers of the actions `a` and `b`, measurable, positive almost
+everywhere and with integrable logarithms. A measurable `f : 𝒮 → ℝ` with values in `[0, 1]`
+satisfies `α(g) ≤ α(f)` for every such `g` (`growthRate` under `μ`) if and only if, for
+`μ.map S`-almost every `s`, `f s` maximizes over `[0, 1]` the conditional expected log fitness
+`logFitnessIntegral (κ s)`, where `κ s` is the conditional law `condDistrib` of `(xa, xb)` given
+`S = s`.
 
 Derived here, not the source's: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
 heuristics and finite memory", iScience 24(8) (2021), 102853, STAR Methods, the text before
@@ -1886,16 +1911,16 @@ theorem isGrowthOptimal_iff_ae_isMaxOn (hS : Measurable S) (hxa : Measurable xa)
     fun hmax _ hg hg01 => growthRate_le_of_ae_isMaxOn hS hxa hxb hpos h1 h2 hf hf01 hg hg01 hmax⟩
 
 /-- **A growth-optimal behavior exists.** Let `μ` be a probability measure on `Ω`, `S : Ω → 𝒮` the
-observed information and `xa, xb : Ω → ℝ` the offspring numbers of the actions `a` and `b`,
-measurable, positive almost everywhere and with integrable logarithms. Some measurable
+observed information, measurable, and `xa, xb : Ω → ℝ` the offspring numbers of the actions `a`
+and `b`, measurable, positive almost everywhere and with integrable logarithms. Some measurable
 `f : 𝒮 → ℝ` with values in `[0, 1]` satisfies `α(g) ≤ α(f)` for every such `g` (`growthRate`
 under `μ`).
 
 Derived here, not the source's: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
 heuristics and finite memory", iScience 24(8) (2021), 102853, STAR Methods, Proposition 2, describe
 the growth-optimal behavior without proving that a measurable one exists; here it is the supremum
-of the rationals `c` at which the conditional expectation of
-`(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive. -/
+of the rationals `c ∈ (0, 1)` at which the conditional expectation of
+`(x_a - x_b) / (c x_a + (1 - c) x_b)` is positive, or `0` if there is none. -/
 theorem exists_growth_optimal_behavior (hS : Measurable S) (hxa : Measurable xa)
     (hxb : Measurable xb) (hpos : ∀ᵐ ω ∂μ, 0 < xa ω ∧ 0 < xb ω)
     (h1 : Integrable (fun ω => Real.log (xa ω)) μ) (h2 : Integrable (fun ω => Real.log (xb ω)) μ) :
@@ -1907,13 +1932,13 @@ theorem exists_growth_optimal_behavior (hS : Measurable S) (hxa : Measurable xa)
     growthRate_le_of_ae_isMaxOn hS hxa hxb hpos h1 h2 hf hf01 hg hg01 hmax⟩
 
 /-- **Properties of the explicit growth-optimal choices.** Let `μ` be a probability measure on `Ω`,
-`S : Ω → 𝒮` the observed information and `xa, xb : Ω → ℝ` the offspring numbers of the actions `a`
-and `b`, measurable, positive almost everywhere and with integrable logarithms, and let `κ s` be the
-conditional law `condDistrib` of `(xa, xb)` given `S = s`. For `μ.map S`-almost every `s`, the
-maximizers over `[0, 1]` of `logFitnessIntegral (κ s)` form the set `growthOptimalChoices (κ s)`;
-this set is nonempty; it has at most one point when `κ s {y | y.1 ≠ y.2} ≠ 0`; and the conditions
-of its cases `{1}` and `{0}`, `E[x_b / x_a | s] < 1` and `E[x_a / x_b | s] < 1` (lower integrals
-against `κ s`), never hold together.
+`S : Ω → 𝒮` the observed information, measurable, and `xa, xb : Ω → ℝ` the offspring numbers of the
+actions `a` and `b`, measurable, positive almost everywhere and with integrable logarithms, and let
+`κ s` be the conditional law `condDistrib` of `(xa, xb)` given `S = s`. For `μ.map S`-almost
+every `s`, the maximizers over `[0, 1]` of `logFitnessIntegral (κ s)` form the set
+`growthOptimalChoices (κ s)`; this set is nonempty; it has at most one point when
+`κ s {y | y.1 ≠ y.2} ≠ 0`; and the conditions of its cases `{1}` and `{0}`, `E[x_b / x_a | s] < 1`
+and `E[x_a / x_b | s] < 1` (lower integrals against `κ s`), never hold together.
 
 Source of the first clause: A. W. Lo and R. Zhang, "The evolutionary origin of Bayesian
 heuristics and finite memory", iScience 24(8) (2021), 102853, equations (2) and (3) and STAR
