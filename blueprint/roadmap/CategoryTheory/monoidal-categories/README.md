@@ -4,8 +4,6 @@ Monoidal categories equip a category with a tensor product and unit object, with
 
 ## Further constructions and comparisons
 
-- [Ring object in a cartesian monoidal category](ring-object.md)
-- [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
 - [Monoidal closed category](monoidal-closed-category.md)
 
 - [Internal modules and scalar extension](internal-modules-and-scalar-extension/README.md)
@@ -23,10 +21,8 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [The relational model of symmetric trace](the-relational-model-of-symmetric-trace/README.md)
 - [Verification functors and feedback invariants](verification-functors-and-feedback-invariants/README.md)
 - [Fusion categories](fusion-categories/README.md)
-- [Group objects](group-objects/README.md)
 - [Initial maps and the pushout-product](initial-maps-and-the-pushout-product/README.md)
 - [Tensor inverses are unique up to isomorphism in braided categories](nonempty-iso-of-tensor-iso-tensor-unit.md)
-- [The hom-equivalence of an adjunction with monoidal right adjoint is multiplicative](hom-equiv-mul.md)
 - [Categories of partitions](categories-of-partitions/README.md)
 
 - [Monoidal categories: a graduate reading guide](curriculum/README.md)
@@ -34,3 +30,4 @@ Monoidal categories equip a category with a tensor product and unit object, with
 
 
 - [Higher algebra](higher-algebra/README.md)
+- [Cartesian monoidal categories and algebra objects](cartesian-monoidal-categories-and-algebra-objects/README.md)
