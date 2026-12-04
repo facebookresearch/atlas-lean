@@ -496,12 +496,12 @@ private lemma extinctionProb_negBinomialMeasure_mem_Ioo {r : ℕ} (hr : 1 ≤ r)
 /-- **Fractional-linear comparison for negative-binomial offspring** (Bürger 2026, Theorem 4.6,
 with the parametrization (4.22)–(4.23)). Let `r ≥ 2` be a natural number and `μ > 1`, and let
 `q` be the extinction probability of the Galton–Watson process whose offspring law is the negative
-binomial law `negBinomialMeasure r μ` with size `r` and mean `μ`; on `[-1, 1]` its generating
-function is `φ x = (p / (1 - (1 - p) x)) ^ r` with `p = r / (r + μ)`, so that `μ = r (1 - p) / p`.
-Then `q = ζ ^ r` for some `ζ ∈ (0, 1)` with `p = ζ (1 - ζ ^ r) / (1 - ζ ^ (r + 1))`, and the
-fractional-linear function `φ_FL = fracLinearMatch q γ` with value `q` and slope
-`γ = extinctionRate (negBinomialMeasure r μ)` at `q` satisfies `φ_FL x ≤ φ x` for every
-`x ∈ [0, q]`, with equality iff `x = q`. -/
+binomial law `negBinomialMeasure r μ` with size `r` and mean `μ` (`mean_negBinomialMeasure`); on
+`[-1, 1]` its generating function is `φ x = (p / (1 - (1 - p) x)) ^ r` with `p = r / (r + μ)`
+(`pgf_negBinomialMeasure`), so that `μ = r (1 - p) / p`. Then `q = ζ ^ r` for some `ζ ∈ (0, 1)`
+with `p = ζ (1 - ζ ^ r) / (1 - ζ ^ (r + 1))`, and the fractional-linear function
+`φ_FL = fracLinearMatch q γ` with value `q` and slope `γ = extinctionRate (negBinomialMeasure r μ)`
+at `q` satisfies `φ_FL x ≤ φ x` for every `x ∈ [0, q]`, with equality iff `x = q`. -/
 theorem fracLinearMatch_le_pgf_negBinomialMeasure {r : ℕ} (hr : 2 ≤ r) {μ : ℝ} (hμ : 1 < μ) :
     (∃ ζ ∈ Ioo (0 : ℝ) 1, extinctionProb (negBinomialMeasure r μ) = ζ ^ r ∧
       (r : ℝ) / (r + μ) = ζ * (1 - ζ ^ r) / (1 - ζ ^ (r + 1))) ∧
@@ -1114,10 +1114,11 @@ private lemma extinctionRate_poissonMeasure {m : NNReal}
 
 /-- **Fractional-linear comparison for Poisson offspring** (Bürger 2026, Theorem 4.1). Let
 `m > 1` and let `q` be the extinction probability of the Galton–Watson process with Poisson
-offspring law of mean `m` (Mathlib's `poissonMeasure m`), whose generating function is
-`φ x = exp (m (x - 1))`. Then the fractional-linear function `φ_FL = fracLinearMatch q γ` with value
-`q` and slope `γ = extinctionRate (poissonMeasure m)` at `q` satisfies `φ_FL x ≤ φ x` for every
-`x ∈ [0, 1]`, with equality only at `x = q` and `x = 1`. -/
+offspring law of mean `m` (Mathlib's `poissonMeasure m`, whose mean is `m` by
+`MathlibExt.Biology.PopulationGenetics.Haldane.mean_poissonMeasure`), whose generating function is
+`φ x = exp (m (x - 1))` (`pgf_poissonMeasure'`). Then the fractional-linear function
+`φ_FL = fracLinearMatch q γ` with value `q` and slope `γ = extinctionRate (poissonMeasure m)` at `q`
+satisfies `φ_FL x ≤ φ x` for every `x ∈ [0, 1]`, with equality only at `x = q` and `x = 1`. -/
 theorem fracLinearMatch_le_pgf_poissonMeasure {m : NNReal} (hm : 1 < m) {x : ℝ}
     (hx : x ∈ Icc (0 : ℝ) 1) :
     fracLinearMatch (extinctionProb (poissonMeasure m)) (extinctionRate (poissonMeasure m)) x ≤
