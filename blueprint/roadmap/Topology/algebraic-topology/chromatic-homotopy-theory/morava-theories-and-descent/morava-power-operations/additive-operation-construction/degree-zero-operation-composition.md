@@ -1,10 +1,37 @@
-# Composition and weights of natural operations
+# The right-action product and weights of operations
 
-For f,g∈P represented by coefficient maps f̃,g̃:E*→T(E*), operation composition f∘g is represented by E*→^g̃T(E*)→^{Tf̃}TT(E*)→^μT(E*). Composition is left-additive: (f+g)∘h=f∘h+g∘h. If f has weight a and g weight b, f∘g has weight ab.
+For $f,g\in P$, let $F_f,F_g:T(E_*)\to T(E_*)$ be the free
+$T$-algebra endomorphisms with those generator images. Define the product
+$fg$ using $F_f\circ F_g$. Its generator is the composite
+
+$$
+E_*\xrightarrow{\widetilde g}T(E_*)
+\xrightarrow{T\widetilde f}TT(E_*)\xrightarrow{\mu}T(E_*).
+$$
+
+The right action on a $T$-algebra satisfies
+$x\cdot(fg)=(x\cdot f)\cdot g$: the corresponding natural operation
+applies $g$ after $f$. For arbitrary operations the product is additive
+in the second factor,
+
+$$f(g+h)=fg+fh.$$
+
+On the subset $\Gamma$ of additive operations it is additive in both
+factors and defines the associative ring product compatible with right
+$\Gamma$-modules. Weight-$a$ and weight-$b$ operations have product of
+weight $ab$.
 
 ## Proof sketch
 
-Evaluate the displayed maps on the free generator and then on an arbitrary T-algebra element; the result is f applied to g of that element. Addition on represented elements is pointwise addition, giving left distributivity. The monad weight law T_aT_b→T_ab gives the weight assertion.
+Under the free-algebra adjunction the generator image of
+$F_f\circ F_g$ is $\mu T(\widetilde f)\widetilde g$. An element
+$x$ is a map $b:T(E_*)\to B$, and its right action is precomposition;
+thus $bF_fF_g$ is the stated iterated action. The map
+$\mu T(\widetilde f)$ is $E_*$-linear, proving additivity in the second
+factor. If $g$ is additive, its primitive identity also splits
+substitution of $f+h$, giving additivity in the first factor on
+$\Gamma$. Associativity and the unit follow from free-endomorphism
+composition. The weight comparison uses $T_bT_a\to T_{ba}$.
 
 ## Depends on
 
@@ -14,4 +41,4 @@ Evaluate the displayed maps on the free generator and then on an arbitrary T-alg
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.1, p.354 (arXiv v2 §6.1)..
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, §6.1, p. 354, the displayed $\mu T(\widetilde f)\widetilde g$ formula; §5.2, pp. 351–352, for the right-module convention. This states the free-endomorphism product. The natural-endomorphism product has the opposite order under the representing-object correspondence.
