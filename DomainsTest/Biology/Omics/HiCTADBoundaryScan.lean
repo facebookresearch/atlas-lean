@@ -193,6 +193,19 @@ example : maxScanStatistic x₁ 3 0 1 = 135 / 4 := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
   rcases hy with rfl | rfl | rfl <;> norm_num
 
+/-- A negative `σ2` enters through `1 / (2σ2)`: `Z̃ = Z_2 = -27/4` with `ξ = 1` and `σ2 = -1`. -/
+example : maxScanStatistic x₁ 3 1 (-1) = -27 / 4 := by
+  have h : Set.Ioc 1 (3 - 1) = {2} := by
+    ext k
+    simp only [Set.mem_Ioc, Set.mem_singleton_iff]
+    omega
+  have hz : scanStatistic x₁ 3 2 (-1) = -27 / 4 := by
+    obtain ⟨-, -, -, c4, -, c6, -, c8, -⟩ := cards
+    obtain ⟨-, -, s3, s4, s5⟩ := sums_x₁
+    rw [scanStatistic, c4, c6, c8, s3, s4, s5]
+    norm_num
+  rw [maxScanStatistic, h, Set.image_singleton, hz, csSup_singleton]
+
 /-- An empty range of boundaries gives `Z̃ = 0`. -/
 example : maxScanStatistic x₁ 3 2 1 = 0 := by
   have h : Set.Ioc 2 (3 - 2) = ∅ := by
@@ -245,6 +258,19 @@ example : limitScan (fun D => D.indicator (fun _ => (1 : ℝ)) ((1 : ℝ) / 4, (
     (1 / 3) = 5 / 4 := by
   obtain ⟨-, -, h3, -, -, h7, h8⟩ := mem_facts
   simp only [limitScan, Set.indicator, h3, h7, h8, ↓reduceIte]
+  norm_num
+
+/-- The limiting regions stay in the unit triangle: points with a negative coordinate, with a
+coordinate above `1`, or below the diagonal are excluded, and `R̃` excludes `Ã₁`. -/
+example : ((-1 : ℝ) / 4, (1 : ℝ) / 4) ∉ limitTriangle ∧
+    ((1 : ℝ) / 4, (5 : ℝ) / 4) ∉ limitTriangle ∧
+    ((-1 : ℝ) / 4, (1 : ℝ) / 4) ∉ limitFirstDomain (1 / 2) ∧
+    ((1 : ℝ) / 2, (1 : ℝ) / 4) ∉ limitFirstDomain (1 / 2) ∧
+    ((3 : ℝ) / 4, (5 : ℝ) / 4) ∉ limitSecondDomain (1 / 2) ∧
+    ((7 : ℝ) / 8, (3 : ℝ) / 4) ∉ limitSecondDomain (1 / 2) ∧
+    ((1 : ℝ) / 4, (1 : ℝ) / 4) ∉ limitCrossRect (1 / 2) := by
+  simp only [limitTriangle, limitFirstDomain, limitSecondDomain, limitCrossRect, Set.mem_sdiff,
+    Set.mem_ofPred_eq]
   norm_num
 
 end DomainsTest.Biology.Omics.HiCTADBoundaryScan
