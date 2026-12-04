@@ -28,9 +28,9 @@ graph has `13` vertices, `16` arcs and `5` source–sink paths; the forked graph
 and `20` arcs. A variant `11001` gives the path through `110`, `100` and `001`.
 
 The covering program is checked on the forked graph of this example (three path flows of values
-`2 / 5`, `1 / 3` and `1 / 3`, and solutions that miss a demand or split a commodity) and on the
-diamond digraph `0 → 1 → 3`, `0 → 2 → 3` (feasibility, each failing constraint, the objective,
-optimality and the estimated frequencies).
+`2 / 5`, `1 / 3` and `1 / 3`, a solution that misses a demand and one that splits a commodity)
+and on the diamond digraph `0 → 1 → 3`, `0 → 2 → 3` (feasibility, each failing constraint, the
+objective, optimality and the estimated frequencies).
 -/
 
 @[expose] public section
@@ -405,6 +405,11 @@ example : eraseForks [b 0 [1, 1, 0], fk 0 [1, 0], fk 1 [0, 0], .base .sink] =
     [v 0 [1, 1, 0], .sink] := by
   decide
 
+-- Deleting the forks keeps repeated vertices.
+example : eraseForks [b 0 [1, 1, 0], fk 0 [1, 0], b 0 [1, 1, 0]] =
+    [v 0 [1, 1, 0], v 0 [1, 1, 0]] := by
+  decide
+
 -- A list that skips a fork is no path of the forked graph.
 example : ¬ (forkedGraph A 3).IsPathBetween (.base .source) (.base .sink)
     [.base .source, b 0 [1, 1, 0], b 1 [1, 0, 0], fk 1 [0, 0], b 2 [0, 0, 1], .base .sink] := by
@@ -532,6 +537,12 @@ example : coverCost (forkedGraph A 3) (.base .source) gH = 16 / 15 := by decide 
 -- With `1 / 3` along the first path, the arc from `110` (frequency `2 / 5`) is not covered.
 example : ¬ IsCovering (forkedGraph A 3) (.base .source) (.base .sink) (forkedDemand A 3) 3
     ![pathFlow _ P₁ (1 / 3), pathFlow _ P₂ (1 / 3), pathFlow _ P₃ (1 / 3)] fH := by
+  decide +kernel
+
+-- One commodity along both paths through the fork of `10` leaves the source twice.
+example : ¬ IsCovering (forkedGraph A 3) (.base .source) (.base .sink) (forkedDemand A 3) 2
+    ![fun e => pathFlow _ P₁ (2 / 5 : ℚ) e + pathFlow _ P₂ (1 / 3) e, pathFlow _ P₃ (1 / 3)]
+    ![fun e => pathFlow _ P₁ (1 : ℚ) e + pathFlow _ P₂ 1 e, pathFlow _ P₃ 1] := by
   decide +kernel
 
 end CSLibExtTest.Bioinformatics.Assembly.ForkedReadGraph

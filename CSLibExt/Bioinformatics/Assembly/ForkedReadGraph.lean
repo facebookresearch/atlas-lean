@@ -79,14 +79,16 @@ elsewhere.
   constraints is `0` or, for a path `P` from `s` to `t` and some `0 < c ≤ 1`, the flow `pathFlow H
   P c`; `IsCovering.forked_eq_zero_or_eq_pathFlow` is the case of the forked read graph.
 * `isCovering_pathFlow`, `coverCost_pathFlow`, `IsOptimalCovering.coverCost_le`: conversely, `k`
-  weighted source–sink paths whose weights cover the demands solve the constraints with cost the
-  total weight, so an optimal solution costs at most that total.
+  source–sink paths with weights in `[0, 1]` whose path flows cover the demands solve the
+  constraints, and when `s ≠ t` their cost is the total weight, so an optimal solution costs at
+  most that total.
 * `IsCovering.readFrequency_le`: in a solution of the covering constraints on the forked read
   graph, the flow out of a read with an arc to the next amplicon, summed over the commodities, is
   at least its frequency, and so is the flow into a read with an arc from the previous amplicon.
 * `sum_variantFrequency`, `variantFrequency_nonneg`, `variantFrequency_le_one`,
   `variantFrequency_pathFlow`: the estimated frequencies add up to `1` when the cost is nonzero,
-  lie in `[0, 1]` for nonnegative flows, and for path flows are the weights divided by their sum.
+  lie in `[0, 1]` for nonnegative flows, and, when `s ≠ t`, for path flows are the weights divided
+  by their sum.
 
 ## Notes
 
