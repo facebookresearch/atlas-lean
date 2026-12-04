@@ -42,9 +42,9 @@ McAvoy, Chatterjee and Nowak (2020).
 The proof follows the source's Appendix, in the setting above: a connected graph with a proper
 coloring, green nodes of degree `k_G`, red nodes of degree `k_R` and positive fitness values. With
 `ζ_x = ζ_G` on green and `ζ_x = ζ_R` on red nodes, the product `ζ^S = ∏_{x ∈ S} ζ_x` over the
-mutant set `S` solves the first-step equations of the process: by `BirthDeathMoran.sum_transitionMatrix_mul_eq_of_sum_cut` it is enough that every edge
-leaving `S` contributes zero, which is the source's Eq. (17) for the random walk of a biregular
-graph. By `BirthDeathMoran.fixationProbFrom_eq_of_harmonic` the fixation probability from `S` is
+mutant set `S` solves the first-step equations of the process: by
+`BirthDeathMoran.sum_transitionMatrix_mul_eq_of_sum_cut` it is enough that every edge leaving `S`
+contributes zero, which is the source's Eq. (17) for the random walk of a biregular graph. By `BirthDeathMoran.fixationProbFrom_eq_of_harmonic` the fixation probability from `S` is
 then `(1 - ζ^S) / (1 - ζ^V)` whenever `ζ^V ≠ 1` (`fixationProbFrom_eq_prod`, the source's
 Eq. (16)), and averaging over the singletons gives the formula; `ζ^V = ζ_G ^ N_G * ζ_R ^ N_R ≠ 1`
 when `a_G a_R ≠ b_G b_R`. When `a_G a_R = b_G b_R` and `k_G` and `k_R` are positive,
