@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/SpectralObject/AbutmentFiltration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c991ff427a7dfbf59ab48a65f5f3c7608ef434b6496d0314d3683f361bd44c84", "rationale": "ATLAS adds its copyright notice to the original restriction-kernel filtration, ordered associated graded and its actual induced maps.", "upstream_commit": "c61a9e819319f9ed30f2b8182c6af3c9f3db49ee", "upstream_sha256": "0dbfb4c792e0b0472c7b7fb55320e97d241d726f9a088fff38127139d5ada82b"}
+  ]
+}
