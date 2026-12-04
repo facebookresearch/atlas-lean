@@ -9,11 +9,15 @@ The coherent nerve and rigidification form a Quillen equivalence between the Ber
 - [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
-- [Simplicial categories and coherent nerve presentations](../../../../Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations.md)
+- [Simplicial categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/simplicial-category.md)
+- [Coherent realization and nerve adjunction](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-realization-nerve-adjunction.md)
+- [Bergner/Joyal Quillen comparison](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/model-structures-and-fibrations/bergner-joyal-quillen-equivalence.md)
+- [Coherent nerves with Kan mapping objects are quasi-categories](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-is-quasi-category.md)
+- [Coherent-nerve mapping-space comparison](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/coherent-nerve-and-enrichment/coherent-nerve-mapping-comparison.md)
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
 - [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
-- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
-- [Quasicategory](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/kan-complex.md)
+- [Quasicategory](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 - [Quillen equivalence](../../../../Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion

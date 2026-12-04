@@ -33,7 +33,8 @@ semicontinuity and faithfulness of a C-star weight.
 ## Depends on
 
 - [Extended positive weights](../../../not-yet-classified/weight/weight.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [The nonnegative self-adjoint square root](../../../operator-theory/spectral-theory/unbounded-spectral-theory/nonnegative-self-adjoint-square-root.md)
+- [The bounded measurable spectral star representation](../../../operator-theory/spectral-theory/unbounded-spectral-theory/bounded-borel-functional-calculus.md)
 - [Polar decomposition of closed operators](../../../operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md)
 - [Closed partial linear maps](../../../operator-theory/spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md)
 - [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)

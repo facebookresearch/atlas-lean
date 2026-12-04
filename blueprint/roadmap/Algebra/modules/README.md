@@ -18,3 +18,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Modules over product rings](modules-over-product-rings/README.md)
 - [Simple and semisimple modules](simple-and-semisimple-modules/README.md)
 - [Simultaneous eventual vanishing of a finite family](zero-exact-finite-family.md)
+
+- [Graded modules](graded-modules/README.md)

@@ -11,3 +11,11 @@ approximation `G` of $BH$, there is a morphism from the smash product of the aff
 $K(R(i), 2i)$ with the geometric classifying space of `G` to $K(R(ni), 2ni)$ in the motivic
 homotopy category whose restriction to every stage of `G` satisfies the finite power normalization
 on that stage and on every affine free quotient over it.
+
+## Construction
+
+Use affine Jouanolou replacements for the regular free-locus quotients, form the finite-stage power just constructed and descend it by its equivariant naturality. Codimension growth and eventual constancy in each weight identify the colimit classifying-space operation.
+
+## Sources
+
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), §5 after Lemma 5.5, Lemma 5.7; §6 Proposition 6.1 and Corollary 6.2.

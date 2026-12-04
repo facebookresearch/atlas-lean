@@ -26,5 +26,5 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Weighted shifts and invariant projections](weighted-shifts-and-invariant-projections/README.md)
 - [Norm estimates, stability and cohomology](norm-estimates-stability-and-cohomology/README.md)
 
-- [C-star algebra](cstar-foundations/README.md)
+- [C*-algebra structure](cstar-algebra-structure/README.md)
 - [Operator K-theory and Hilbert-module constructions](operator-k-theory/README.md)
