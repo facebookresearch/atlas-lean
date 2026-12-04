@@ -377,4 +377,57 @@ example : ∃ K, B₀.δmax / B₀.vmin < K ∧ K < (1 - B₀.dmax) / B₀.vmax 
   (exists_gain_window_one_lt_reproductionRatio B₀ (by norm_num [B₀]) (by norm_num [B₀])
     (by norm_num) (by norm_num [B₀])).2
 
+/-! ## Additional checks of the random model -/
+
+/-- Day `k` of the random trajectory reads the rates of day `k`: for deterministic rates that
+change between days, it is the deterministic trajectory computed above. -/
+example : randomTrajectory (fun k (_ : Unit) => δs k) (fun k _ => vs k) (fun k _ => ds k)
+    (1 / 2) 100 10 2 () = ⟨3943 / 40, 51 / 10, 59 / 10, 17 / 40⟩ :=
+  trajectory_s_two
+
+/-- A control effectiveness above its range bound breaks the noise model. -/
+example : ¬ IsUncertainNoise (Measure.dirac ()) B₀ (fun _ _ => 1 / 10) (fun _ _ => 81 / 100)
+    (fun _ _ => 1 / 20) := fun hn => by
+  obtain ⟨_, -, h, -⟩ := (hn.ae_mem 0).exists
+  norm_num [B₀] at h
+
+/-- A control effectiveness below its range bound breaks the noise model. -/
+example : ¬ IsUncertainNoise (Measure.dirac ()) B₀ (fun _ _ => 1 / 10) (fun _ _ => 49 / 100)
+    (fun _ _ => 1 / 20) := fun hn => by
+  obtain ⟨_, -, h, -⟩ := (hn.ae_mem 0).exists
+  norm_num [B₀] at h
+
+/-- A death rate above its range bound, though below `1`, breaks the noise model. -/
+example : ¬ IsUncertainNoise (Measure.dirac ()) B₀ (fun _ _ => 1 / 10) (fun _ _ => 1 / 2)
+    (fun _ _ => 3 / 50) := fun hn => by
+  obtain ⟨_, -, -, h⟩ := (hn.ae_mem 0).exists
+  norm_num [B₀] at h
+
+/-- The independence within a day is asked on every day: the two rates of day `0` read the
+coins `0` and `1`, but both rates of day `1` read coin `2`; the ranges, the identical laws and
+the independence over days hold. -/
+example : ¬ IsUncertainNoise (Measure.infinitePi fun _ : ℕ => coin) B₀
+    (fun k ω => δc k (ω (2 * k)))
+    (fun k ω => if ω (if k = 0 then 1 else 2 * k) then 4 / 5 else 1 / 2) (fun _ _ => 1 / 20) :=
+    fun hn => by
+  have hind : IndepFun (fun ω : ℕ → Bool => δc 1 (ω 2))
+      (fun ω : ℕ → Bool => if ω 2 then (4 / 5 : ℝ) else 1 / 2)
+      (Measure.infinitePi fun _ : ℕ => coin) :=
+    (hn.iIndepFun_rates 1).indepFun (show (0 : Fin 3) ≠ 1 by decide)
+  have hA : (fun ω : ℕ → Bool => δc 1 (ω 2)) ⁻¹' {1 / 10} = (fun ω => ω 2) ⁻¹' {true} := by
+    ext ω
+    cases h : ω 2 <;> norm_num [δc, h]
+  have hB : (fun ω : ℕ → Bool => if ω 2 then (4 / 5 : ℝ) else 1 / 2) ⁻¹' {4 / 5} =
+      (fun ω => ω 2) ⁻¹' {true} := by
+    ext ω
+    cases h : ω 2 <;> norm_num [h]
+  have hP : (Measure.infinitePi fun _ : ℕ => coin) ((fun ω => ω 2) ⁻¹' {true}) = 2⁻¹ := by
+    rw [← Measure.map_apply (measurable_pi_apply 2) (measurableSet_singleton true)]
+    change ((Measure.infinitePi fun _ : ℕ => coin).map (Function.eval 2)) {true} = 2⁻¹
+    rw [Measure.infinitePi_map_eval, coin_true]
+  have h := hind.measure_inter_preimage_eq_mul _ _ (measurableSet_singleton (1 / 10 : ℝ))
+    (measurableSet_singleton (4 / 5 : ℝ))
+  rw [hA, hB, Set.inter_self, hP] at h
+  exact half_ne_half_mul_half h
+
 end DomainsTest.Biology.Epidemiology.UncertainSIRDFeedback
