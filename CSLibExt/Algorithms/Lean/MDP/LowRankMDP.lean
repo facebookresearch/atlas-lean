@@ -71,8 +71,8 @@ the number of states, is `exists_lowRankMDP_suboptimal` of
 * The source does not say how it normalizes the total variation norm in Eq. (1).
   `IsUniformlyAccurateModel` uses `sup_B |σ(B) - P(B)|` over the measurable sets `B`, which needs no
   condition on the model's transition `σ` in Lemma 1. Mathlib's `VectorMeasure.etvDist`, the total
-  variation of `σ - P`, bounds it, and is twice it when `σ` and `P` are probability measures
-  (`iSup_eNorm_sum_sub_le_etvDist`), so the condition with `etvDist` implies it
+  variation of `σ - P`, bounds it, and is twice it when `P` is a probability measure and `σ` has
+  total mass one (`iSup_eNorm_sum_sub_le_etvDist`), so the condition with `etvDist` implies it
   (`IsUniformlyAccurateModel.of_lintegral_etvDist_le`).
 * Expectations over `(x_h, a_h)` are lower Lebesgue integrals `∫⁻` of functions with values in
   `[0, ∞]`, against `stateActionLaw`. They need no measurability of the model's embeddings, which
