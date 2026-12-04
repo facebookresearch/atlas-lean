@@ -13,12 +13,13 @@ import CSLibExt.Algorithms.Lean.Approximation.MaxSatRounding
 import MathlibExt.Computability.BinaryNatEncoding
 
 /-!
-# Worked exercises: feasible outputs and approximation factors
+# Worked exercises: input length, feasible outputs, and approximation factors
 
 For minimization the guaranteed upper bound is a multiple of the minimum; for maximization
 one seeks a lower bound relative to the maximum. An expected guarantee need not hold on each draw.
-Sources: Cormen, Leiserson, Rivest and Stein, *Introduction to Algorithms*, third edition,
-§35.1; Williamson and Shmoys, *The Design of Approximation Algorithms*, §§5.1, 5.4–5.5.
+Sources: Dasgupta, Papadimitriou and Vazirani, *Algorithms*, §6.4; Cormen, Leiserson, Rivest and
+Stein, *Introduction to Algorithms*, third edition, §35.1; Williamson and Shmoys,
+*The Design of Approximation Algorithms*, §§5.1, 5.4.
 -/
 
 namespace CSLibExtTest.Algorithms.Approximation.Guarantees
@@ -57,6 +58,13 @@ example : clauseSatProb (fun _ => 1 / 4) (fun _ => by norm_num)
 
 -- Duplicating a literal does not make a second independent trial.
 example (a : ℕ → Bool) : CNFClause.Satisfies a [(0, true), (0, true)] ↔ a 0 = true := by
+  simp
+
+-- On the two equally likely values of this single variable, exactly one satisfies the clause.
+-- Counting the two literal occurrences as independent trials would instead predict 3/4.
+open Classical in
+example : (∑ b : Bool, if CNFClause.Satisfies (fun _ => b) [(0, true), (0, true)] then
+    (1 / 2 : ℚ) else 0) = 1 / 2 := by
   simp
 
 -- Under a fair bit, a positive unit clause has expected score 1/2, but the false draw scores zero.
