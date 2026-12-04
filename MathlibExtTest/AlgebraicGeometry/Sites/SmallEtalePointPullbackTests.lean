@@ -34,54 +34,54 @@ namespace MathlibExtTest.SmallEtalePointPullback
 variable {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
   (f : X ⟶ Y) (s : Spec (.of Ω) ⟶ X)
 
-private abbrev M.{u, w} := AddCommGrpCat.of (ULift.{max u w} ℤ)
-private abbrev L.{u, w} := smallEtaleInverseImageAbelian.{u, w} f
-private abbrev Φ.{u, w} := coefficientPointSmallEtale.{u, w} s
-private abbrev Ψ.{u, w} := coefficientPointSmallEtale.{u, w} (s ≫ f)
-private abbrev F.{u, w} := (Ψ.{u, w} f s).skyscraperSheaf M.{u, w}
-private def three.{u, w} : M.{u, w} ⟶ M.{u, w} := (3 : ℤ) • 𝟙 M.{u, w}
-private def two.{u, w} : M.{u, w} ⟶ M.{u, w} := (2 : ℤ) • 𝟙 M.{u, w}
+private abbrev M := AddCommGrpCat.of (ULift.{max u w} ℤ)
+private abbrev L := smallEtaleInverseImageAbelian.{u, w} f
+private abbrev Φ := coefficientPointSmallEtale.{u, w} s
+private abbrev Ψ := coefficientPointSmallEtale.{u, w} (s ≫ f)
+private abbrev F := (Ψ.{u, w} f s).skyscraperSheaf M.{u, w}
+private def three : M.{u, w} ⟶ M.{u, w} := (3 : ℤ) • 𝟙 M.{u, w}
+private def two : M.{u, w} ⟶ M.{u, w} := (2 : ℤ) • 𝟙 M.{u, w}
 
-private def rawOne.{u, w} (V : Y.Etale) : M.{u, w} ⟶ (F.{u, w} f s).obj.obj (op V) :=
+private def rawOne (V : Y.Etale) : M.{u, w} ⟶ (F.{u, w} f s).obj.obj (op V) :=
   Pi.lift (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ 𝟙 M.{u, w})
 
-private def rawThree.{u, w} (V : Y.Etale) : M.{u, w} ⟶ (F.{u, w} f s).obj.obj (op V) :=
+private def rawThree (V : Y.Etale) : M.{u, w} ⟶ (F.{u, w} f s).obj.obj (op V) :=
   rawOne.{u, w} f s V ≫ ((Ψ.{u, w} f s).skyscraperSheafFunctor.map three.{u, w}).hom.app (op V)
 
-private def sourceReader.{u, w} : (Ψ.{u, w} f s).sheafFiber.obj (F.{u, w} f s) ⟶ M.{u, w} :=
+private def sourceReader : (Ψ.{u, w} f s).sheafFiber.obj (F.{u, w} f s) ⟶ M.{u, w} :=
   (Ψ.{u, w} f s).skyscraperSheafAdjunction.counit.app M.{u, w}
 
-private def independentReader.{u, w} : (Φ.{u, w} s).sheafFiber.obj ((L.{u, w} f).obj (F.{u, w} f s)) ⟶ M.{u, w} :=
+private def independentReader : (Φ.{u, w} s).sheafFiber.obj ((L.{u, w} f).obj (F.{u, w} f s)) ⟶ M.{u, w} :=
   (Φ.{u, w} s).sheafFiber.map (smallEtaleSkyscraperInverseImageMap.{u, w} f s M.{u, w}) ≫
     (Φ.{u, w} s).skyscraperSheafAdjunction.counit.app M.{u, w}
 
-private def rawSourceClass.{u, w} (V : Y.Etale)
+private def rawSourceClass (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     M.{u, w} ⟶ (Ψ.{u, w} f s).sheafFiber.obj (F.{u, w} f s) :=
   rawThree.{u, w} f s V ≫ (Ψ.{u, w} f s).toPresheafFiber V
     ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) (F.{u, w} f s).obj
 
-private def rawUnitClass.{u, w} (V : Y.Etale)
+private def rawUnitClass (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     M.{u, w} ⟶ (Φ.{u, w} s).sheafFiber.obj ((L.{u, w} f).obj (F.{u, w} f s)) :=
   rawThree.{u, w} f s V ≫ ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app
     (F.{u, w} f s)).hom.app (op V) ≫ (Φ.{u, w} s).toPresheafFiber
       ((smallEtaleBaseChange f).obj V) x ((L.{u, w} f).obj (F.{u, w} f s)).obj
 
-private theorem raw_three_projection.{u, w} (V : Y.Etale) (x : (Ψ.{u, w} f s).fiber.obj V) :
+private theorem raw_three_projection (V : Y.Etale) (x : (Ψ.{u, w} f s).fiber.obj V) :
     rawThree.{u, w} f s V ≫ Pi.π (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ M.{u, w}) x = three.{u, w} := by
   change Pi.lift (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ 𝟙 M.{u, w}) ≫
     Pi.map (fun (_ : (Ψ.{u, w} f s).fiber.obj V) ↦ three.{u, w}) ≫ Pi.π _ x = three.{u, w}
   rw [Pi.map_π, ← Category.assoc, Pi.lift_π, Category.id_comp]
 
-private theorem source_class_reader.{u, w} (V : Y.Etale)
+private theorem source_class_reader (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     rawSourceClass.{u, w} f s V x ≫ sourceReader.{u, w} f s = three.{u, w} := by
   dsimp only [rawSourceClass.{u, w}, sourceReader.{u, w}]
   rw [Category.assoc, (Ψ.{u, w} f s).toPresheafFiber_skyscraperSheafAdjunction_counit]
   exact raw_three_projection.{u, w} f s V _
 
-private theorem unit_cocone_reader.{u, w} (V : Y.Etale)
+private theorem unit_cocone_reader (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app (F.{u, w} f s)).hom.app (op V) ≫
         (Φ.{u, w} s).toPresheafFiber ((smallEtaleBaseChange f).obj V) x
@@ -111,7 +111,7 @@ private theorem unit_cocone_reader.{u, w} (V : Y.Etale)
       (Φ.{u, w} s).toPresheafFiber_skyscraperSheafAdjunction_counit]
   rw [hr, ← Category.assoc, hu, smallEtaleSkyscraperDirectImageIso_inv_app_π.{u, (max u w) + 1, max u w, w}]
 
-private theorem unit_class_reader.{u, w} (V : Y.Etale)
+private theorem unit_class_reader (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     rawUnitClass.{u, w} f s V x ≫ independentReader.{u, w} f s = three.{u, w} := by
   dsimp only [rawUnitClass.{u, w}]
@@ -119,7 +119,7 @@ private theorem unit_class_reader.{u, w} (V : Y.Etale)
   rw [unit_cocone_reader.{u, w}]
   exact raw_three_projection.{u, w} f s V _
 
-private theorem actual_stalk_unit.{u, w} (V : Y.Etale)
+private theorem actual_stalk_unit (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     rawUnitClass.{u, w} f s V x ≫ (smallEtaleInverseImageStalkIso.{u, w} f s).hom.app
         (F.{u, w} f s) = rawSourceClass.{u, w} f s V x := by
@@ -127,16 +127,16 @@ private theorem actual_stalk_unit.{u, w} (V : Y.Etale)
   simp only [Category.assoc]
   rw [smallEtaleInverseImageStalkIso_toPresheafFiber]
 
-private def sourceTwoRoute.{u, w} (V : Y.Etale)
+private def sourceTwoRoute (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :=
   two.{u, w} ≫ rawUnitClass.{u, w} f s V x
 
-private def targetTwoRoute.{u, w} (V : Y.Etale)
+private def targetTwoRoute (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :=
   rawUnitClass.{u, w} f s V x ≫ (Φ.{u, w} s).sheafFiber.map
     ((L.{u, w} f).map ((2 : ℤ) • 𝟙 (F.{u, w} f s)))
 
-private theorem actual_naturality.{u, w} (V : Y.Etale)
+private theorem actual_naturality (V : Y.Etale)
     (x : (Φ.{u, w} s).fiber.obj ((smallEtaleBaseChange f).obj V)) :
     sourceTwoRoute.{u, w} f s V x = targetTwoRoute.{u, w} f s V x := by
   let σ : F.{u, w} f s ⟶ F.{u, w} f s := (2 : ℤ) • 𝟙 (F.{u, w} f s)
@@ -168,13 +168,13 @@ private theorem actual_naturality.{u, w} (V : Y.Etale)
       simpa only [Category.assoc] using congrArg (fun k ↦ k ≫ a ≫ t) hraw
     _ = sourceTwoRoute.{u, w} f s V x := rfl
 
-private def read.{u, w} (q : M.{u, w} ⟶ M.{u, w}) : ℤ := (q.hom (ULift.up (1 : ℤ))).down
+private def read (q : M.{u, w} ⟶ M.{u, w}) : ℤ := (q.hom (ULift.up (1 : ℤ))).down
 
-private theorem three_value.{u, w} : read.{u, w} three.{u, w} = 3 := by
+private theorem three_value : read.{u, w} three.{u, w} = 3 := by
   change (3 : ℤ) • (1 : ℤ) = 3
   norm_num
 
-private theorem two_three_value.{u, w} : read.{u, w} (two.{u, w} ≫ three.{u, w}) = 6 := by
+private theorem two_three_value : read.{u, w} (two.{u, w} ≫ three.{u, w}) = 6 := by
   change (3 : ℤ) • ((2 : ℤ) • (1 : ℤ)) = 6
   norm_num
 
