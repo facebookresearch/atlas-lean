@@ -130,7 +130,8 @@ least half the revenue of any price vector in expectation; here no sign conditio
 
 Solution. A singleton at `x` is credited exactly what it pays under `q` when `x ∈ S`, which
 happens on half the cuts (`sum_localShare_single_mul_two`); the averaging step
-`revenue_le_mul_expectedRevenue_of_credit` needs no sign condition on `q`. With edges the factor-4 proof needs `q ≥ 0` to split an edge's payment between
+`revenue_le_mul_expectedRevenue_of_credit` needs no sign condition on `q`. With edges, the
+factor-4 proof needs `q ≥ 0` to split an edge's payment between
 its endpoints. -/
 
 theorem revenue_le_two_mul_expectedRevenue_of_singletons {V : Type*} [DecidableEq V]
