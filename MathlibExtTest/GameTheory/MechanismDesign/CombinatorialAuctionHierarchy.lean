@@ -59,6 +59,13 @@ example : ∃ w : Fin 3 → ℝ, (∀ j, 0 ≤ w j) ∧ (∀ T, ∑ j ∈ T, w j
   refine ⟨w, hw0, hwle, hweq.trans h6, ?_⟩
   simpa [h3] using hwle {2}
 
+/-- A clause may be tight on one singleton without vanishing on the other goods. Here the
+original additive weights support `{0}` and still give good `2` positive weight. -/
+example : (∀ T, ∑ j ∈ T, weights j ≤ additive T) ∧
+    (∑ j ∈ ({0} : Finset (Fin 3)), weights j) = additive {0} ∧
+      (2 : Fin 3) ∉ ({0} : Finset (Fin 3)) ∧ 0 < weights 2 := by
+  exact ⟨fun _ => le_rfl, rfl, by decide, by norm_num [weights]⟩
+
 /-! ### Normalization is needed for XOS -/
 
 /-- Shifting by a constant changes no demand, so `1 + additive` is monotone gross substitutes
