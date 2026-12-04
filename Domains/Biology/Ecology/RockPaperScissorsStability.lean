@@ -13,6 +13,7 @@ public import Domains.Biology.Dynamics.ReplicatorStability
 public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
 public import Domains.Biology.Ecology.RockPaperScissors
+import MathlibExt.Analysis.Convex.ConstrainedOptimization
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -37,7 +38,7 @@ proves these equivalences for the solutions on `[0, ∞)` of the library's repli
 ## Main definitions
 
 * `IsGloballyStable A z`: `z` is a globally stable rest point (Hofbauer and Sigmund 2003, §2.2).
-* `lyapunovFunction a b`: a Lyapunov function `V` of the rock–paper–scissors game.
+* `lyapunovFunction a b`: the function `V` of the implementation notes.
 
 ## Main results
 
@@ -52,8 +53,9 @@ proves these equivalences for the solutions on `[0, ∞)` of the library's repli
 ## Implementation notes
 
 The power product `∏ xᵢ ^ zᵢ` changes along interior solutions at the rate `zᵀ A x - xᵀ A x`
-(Hofbauer and Sigmund 2003, (5)), which for some of these games takes both signs near `z`; the
-tests give one with `det A > 0`. Instead, for all real `a` and `b`, the weights
+(Hofbauer and Sigmund 2003, (5)), which for some of these games takes both signs: the tests give a
+game with `det A > 0` and two interior points where it is `1/64` and `-1/64`. Instead, for all
+real `a` and `b`, the weights
 `u = (b₂ b₃ + a₂ b₃ + a₂ a₃, b₃ b₁ + a₃ b₁ + a₃ a₁, b₁ b₂ + a₁ b₂ + a₁ a₂)` satisfy
 `bᵢ uᵢ - aᵢ₊₁ uᵢ₊₁ = det A` (indices mod 3), so the game `B = A diag(u)` has `Bᵢⱼ + Bⱼᵢ = det A`
 for `i ≠ j`. For `aᵢ, bᵢ > 0`, `T(x) = (xᵢ / uᵢ)ᵢ / ∑ⱼ xⱼ / uⱼ` and `n = restWeight a b`, the
@@ -69,7 +71,7 @@ here.
 ## References
 
 * E. C. Zeeman, *Population dynamics from game theory*, in *Global Theory of Dynamical Systems*,
-  Lecture Notes in Math. 819, Springer (1980), 471–497.
+  Lecture Notes in Math. 819, Springer (1980).
 * J. Hofbauer and K. Sigmund, *Evolutionary game dynamics*, Bull. Amer. Math. Soc. (N.S.) 40
   (2003), 479–519, doi:10.1090/S0273-0979-03-00988-1, §2.2, §2.4 and Theorem 2.
 -/
@@ -98,7 +100,8 @@ noncomputable def lyapunovPoint (a b x : Fin 3 → ℝ) : Fin 3 → ℝ :=
 `x`, the value `V(x) = ∑ᵢ wᵢ (log wᵢ - log T(x)ᵢ)` (`Replicator.relEntropy w (T x)`), where
 `T(y)ᵢ = (yᵢ / uᵢ) / ∑ⱼ yⱼ / uⱼ` for the weights
 `u = (b₂ b₃ + a₂ b₃ + a₂ a₃, b₃ b₁ + a₃ b₁ + a₃ a₁, b₁ b₂ + a₁ b₂ + a₁ a₂)`, and `w = T(n)` for
-`n = restWeight a b`. Here `y / 0 = 0`, `log 0 = 0` and `log y = log |y|`.
+`n = restWeight a b`, with Lean indices `0, 1, 2` for strategies `1, 2, 3`. Here `y / 0 = 0`,
+`log 0 = 0` and `log y = log |y|`.
 
 Source: derived here. -/
 noncomputable def lyapunovFunction (a b x : Fin 3 → ℝ) : ℝ :=
@@ -223,7 +226,7 @@ lemma lyapunovFunction_nonneg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) {x : F
   · rw [hxz, lyapunovFunction_restWeight_div ha hb]
   · exact (lyapunovFunction_pos ha hb hx hx1 hxz).le
 
--- For `aᵢ, bᵢ > 0`, `T` is continuous where `∑ⱼ xⱼ / uⱼ ≠ 0`.
+-- For all real `a` and `b`, `T` is continuous where `∑ⱼ xⱼ / uⱼ ≠ 0`.
 lemma continuousOn_lyapunovPoint :
     ContinuousOn (lyapunovPoint a b) {x | ∑ j, x j / lyapunovWeight a b j ≠ 0} := by
   refine continuousOn_pi.2 fun i => ?_
@@ -238,6 +241,7 @@ lemma continuousOn_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) 
     (continuousOn_lyapunovPoint.mono fun _ hx => (sum_div_lyapunovWeight_pos ha hb hx).ne')
     fun _ hx i => (lyapunovPoint_pos ha hb hx i).ne'
 
+-- For `aᵢ, bᵢ > 0`, `V` is continuous at every point of the positive orthant.
 lemma continuousAt_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) {x : Fin 3 → ℝ}
     (hx : ∀ i, 0 < x i) : ContinuousAt (lyapunovFunction a b) x := by
   refine (continuousOn_lyapunovFunction ha hb).continuousAt (IsOpen.mem_nhds ?_ hx)
@@ -315,9 +319,9 @@ theorem hasDerivAt_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
       (-((rpsMatrix a b).det / 2 * (∑ j, x t j / lyapunovWeight a b j) *
         ∑ i, (lyapunovPoint a b (x t) i - lyapunovPoint a b (restWeight a b) i) ^ 2)) t := by
   have hu := lyapunovWeight_pos ha hb
-  set u := lyapunovWeight a b with hu_def
-  set w := lyapunovPoint a b (restWeight a b) with hw_def
-  set m := Replicator.meanFitness (fun y => rpsMatrix a b *ᵥ y) (x t) with hm_def
+  set u := lyapunovWeight a b
+  set w := lyapunovPoint a b (restWeight a b)
+  set m := Replicator.meanFitness (fun y => rpsMatrix a b *ᵥ y) (x t)
   have hxd : ∀ i, HasDerivAt (fun s => x s i) (x t i * ((rpsMatrix a b *ᵥ x t) i - m)) t :=
     fun i => hx.hasDerivAt i t ht
   have hS : HasDerivAt (fun s => ∑ j, x s j / u j)
@@ -442,28 +446,6 @@ private lemma monotoneOn_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 <
     (mul_nonpos_of_nonpos_of_nonneg (div_nonpos_of_nonpos_of_nonneg hdet zero_le_two) hS.le) hQ
   linarith
 
--- The simplex `S₃` is compact.
-private lemma isCompact_simplex : IsCompact {y : Fin 3 → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} := by
-  refine (isCompact_closedBall (0 : Fin 3 → ℝ) 1).of_isClosed_subset ?_ fun y hy => ?_
-  · have h1 : IsClosed {y : Fin 3 → ℝ | ∀ i, 0 ≤ y i} := by
-      rw [ofPred_forall]
-      exact isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)
-    exact h1.inter
-      (isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const)
-  · rw [Metric.mem_closedBall, dist_zero_right]
-    refine (pi_norm_le_iff_of_nonneg zero_le_one).2 fun i => ?_
-    rw [Real.norm_eq_abs, abs_of_nonneg (hy.1 i), ← hy.2]
-    exact Finset.single_le_sum (fun j _ => hy.1 j) (Finset.mem_univ i)
-
--- A function continuous on a compact set and positive on it has a positive lower bound there.
-private lemma exists_pos_le_of_isCompact {K : Set (Fin 3 → ℝ)} (hK : IsCompact K)
-    {F : (Fin 3 → ℝ) → ℝ} (hF : ContinuousOn F K) (hpos : ∀ y ∈ K, 0 < F y) :
-    ∃ m > 0, ∀ y ∈ K, m ≤ F y := by
-  rcases K.eq_empty_or_nonempty with hK0 | hne
-  · exact ⟨1, one_pos, fun y hy => absurd (hK0 ▸ hy) (notMem_empty y)⟩
-  · obtain ⟨y₀, hy₀, hmin⟩ := hK.exists_isMinOn hne hF
-    exact ⟨F y₀, hpos y₀ hy₀, fun y hy => hmin hy⟩
-
 -- An interior point of `S₃` has a ball around it in the positive orthant.
 private lemma exists_ball_pos {z : Fin 3 → ℝ} (hz : ∀ i, 0 < z i) :
     ∃ r > 0, ∀ y : Fin 3 → ℝ, ‖y - z‖ < r → ∀ i, 0 < y i := by
@@ -486,15 +468,15 @@ private lemma lyapunovStable_of_det_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b
     rw [hzeq]
     exact lyapunovFunction_restWeight_div ha hb
   obtain ⟨r, hr, hrz⟩ := exists_ball_pos hz.1
-  set e := min ε (r / 2) with he_def
+  set e := min ε (r / 2)
   have he : 0 < e := lt_min hε (half_pos hr)
   have hball : ∀ y : Fin 3 → ℝ, ‖y - z‖ ≤ e → ∀ i, 0 < y i := fun y hy =>
     hrz y (hy.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hr)))
   -- `V` has a positive lower bound `m` on the sphere `‖y - z‖ = e` of `S₃`.
   have hK : IsCompact ({y : Fin 3 → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} ∩ {y | ‖y - z‖ = e}) :=
-    isCompact_simplex.inter_right
+    (MathlibExt.Analysis.Convex.ConstrainedOptimization.isCompact_simplex 3).inter_right
       (isClosed_eq (continuous_id.sub continuous_const).norm continuous_const)
-  obtain ⟨m, hm, hmV⟩ := exists_pos_le_of_isCompact hK
+  obtain ⟨m, hm, hmV⟩ := hK.exists_forall_le'
     ((continuousOn_lyapunovFunction ha hb).mono fun y hy => hball y hy.2.le) fun y hy =>
       lyapunovFunction_pos ha hb (hball y hy.2.le) hy.1.2 fun h => by
         have hye : ‖y - z‖ = e := hy.2
@@ -549,9 +531,9 @@ theorem tendsto_of_det_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     by_contra hno
     push Not at hno
     have hK : IsCompact ({y : Fin 3 → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} ∩ {y | ρ ≤ ‖y - z‖}) :=
-      isCompact_simplex.inter_right
+      (MathlibExt.Analysis.Convex.ConstrainedOptimization.isCompact_simplex 3).inter_right
         (isClosed_le continuous_const (continuous_id.sub continuous_const).norm)
-    obtain ⟨η, hη, hηK⟩ := exists_pos_le_of_isCompact hK
+    obtain ⟨η, hη, hηK⟩ := hK.exists_forall_le'
       ((continuousOn_lyapunovRate ha hb).mono inter_subset_left) fun y hy =>
         lyapunovRate_pos ha hb hdet hy.1.1 hy.1.2 fun h => by
           have hyρ : ρ ≤ ‖y - z‖ := hy.2
@@ -613,7 +595,7 @@ theorem not_tendsto_of_det_nonpos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
 -- Every interior point `z` of `S₃` has interior points `x₀ ≠ z` arbitrarily close to it.
 private lemma exists_near {z : Fin 3 → ℝ} (hz : InInterior z) {δ : ℝ} (hδ : 0 < δ) :
     ∃ x₀ : Fin 3 → ℝ, InInterior x₀ ∧ x₀ ≠ z ∧ ‖x₀ - z‖ < δ := by
-  set s := min δ 1 / 2 with hs_def
+  set s := min δ 1 / 2
   have hs0 : 0 < s := half_pos (lt_min hδ one_pos)
   have hs1 : s < 1 := (half_lt_self (lt_min hδ one_pos)).trans_le (min_le_right _ _)
   have hsδ : s < δ := (half_lt_self (lt_min hδ one_pos)).trans_le (min_le_left _ _)
