@@ -203,7 +203,8 @@ adversary chooses them, and the next states $x^k_{h+1}$ are the ones the environ
 an episodic Markov decision process draws from its transition kernel at $(x^k_h, a^k_h)$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
-with Linear Function Approximation*, arXiv:1907.05388v2, Section 2 (the protocol) and Algorithm 1, lines 1–8. -/
+with Linear Function Approximation*, arXiv:1907.05388v2, Section 2 (the protocol) and
+Algorithm 1, lines 1–8. -/
 def IsRun (K : ℕ) : Prop :=
   ∀ k < K, ∀ h < H, ∀ b : A,
     qValue φ r lam β ω k h ((ω k h).1, b) ≤ qValue φ r lam β ω k h (ω k h)
@@ -221,7 +222,10 @@ theorem gramMatrix_eq (k h : ℕ) :
       designMatrix (fun τ => (φ (ω τ h)).ofLp) k + lam • 1 := by
   rw [designMatrix_transpose_mul, gramMatrix, add_comm]
 
-theorem gramMatrix_posDef {lam : ℝ} (hlam : 0 < lam) (k h : ℕ) : (gramMatrix φ lam ω k h).PosDef := by
+omit [Fintype ι] in
+theorem gramMatrix_posDef [Finite ι] {lam : ℝ} (hlam : 0 < lam) (k h : ℕ) :
+    (gramMatrix φ lam ω k h).PosDef := by
+  have := Fintype.ofFinite ι
   rw [gramMatrix_eq]
   exact posDef_ridge _ hlam
 
@@ -628,8 +632,8 @@ It returns its memory and the actions it chose. The states and the actions taken
 $\omega$, as the environment reveals them.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
-with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1 and the remark after Theorem 3.1 (storage and the
-Sherman–Morrison formula). -/
+with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1 and the remark after
+Theorem 3.1 (storage and the Sherman–Morrison formula). -/
 noncomputable def runT (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A → ℝ) (lam : ℝ)
     (β : ℕ → ℝ) (ω : ℕ → ℕ → S × A) : ℕ → TimeM ℕ (Store A ι × (ℕ → ℕ → A))
   | 0 => do
@@ -776,7 +780,8 @@ theorem runT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A �
       · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, Function.update_of_ne hτ.ne]
         exact hrew τ hτ h
       · simp [episodeT, h.2]
-    · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, stagesT, stepT, featuresT, ite_eq_left hh]
+    · simp only [episodeT, TimeM.ret_bind, TimeM.ret_pure, stagesT, stepT, featuresT,
+        ite_eq_left hh]
       rw [updateT_ret _ _ 0 (rls (fun τ => (φ (ω τ h)).ofLp) (fun _ => 0) 0 (lam⁻¹ • 1) K).1,
         hinv h hh]
       rfl
@@ -884,14 +889,16 @@ theorem runT_spec [Nonempty ι] (φ : S × A → EuclideanSpace ℝ ι) (r : Fin
       IsRun φ r lam β (run φ r lam β init env) K ∧ (∀ k, (run φ r lam β init env k 0).1 = init k) ∧
       (∀ k h, (run φ r lam β init env k (h + 1)).1 = env k h (run φ r lam β init env k h)) ∧
       (0 < lam → ∀ k < K, ∀ h < H,
-        (runT φ r lam β (run φ r lam β init env) K).ret.2 k h = (run φ r lam β init env k h).2) := by
+        (runT φ r lam β (run φ r lam β init env) K).ret.2 k h =
+          (run φ r lam β init env k h).2) := by
   have hd : 1 ≤ Fintype.card ι := Fintype.card_pos
   have hn : 1 ≤ Fintype.card A := Fintype.card_pos
   obtain ⟨hfeat, hact, hrew, hinv, hgreedy⟩ := runT_ret φ r lam β ω K
   have hgr : 0 < lam → ∀ k < K, ∀ h < H, (runT φ r lam β ω K).ret.2 k h =
       greedy fun b => qValue φ r lam β ω k h ((ω k h).1, b) := hgreedy
   refine ⟨runT_time φ r lam β ω K, fun k h => stepCost_le hd hn H k h, ?_,
-    fun hlam => ⟨fun h hh => ⟨hinv h hh, (hinv h hh).trans (rls_snd_eq_gramMatrix_inv φ hlam ω K h _)⟩,
+    fun hlam => ⟨fun h hh =>
+      ⟨hinv h hh, (hinv h hh).trans (rls_snd_eq_gramMatrix_inv φ hlam ω K h _)⟩,
       hgr hlam, fun hω k hk h hh b => ?_⟩, hfeat, hact, hrew, storage_le hd hn H K,
     fun init env => ⟨isRun_run φ r lam β init env K, run_init φ r lam β init env,
       run_succ φ r lam β init env, fun hlam k hk h hh => ?_⟩⟩

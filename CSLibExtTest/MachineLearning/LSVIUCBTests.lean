@@ -220,8 +220,9 @@ theorem gram₂_one_inv (h : ℕ) : (gramMatrix φ₂ 1 ω₁ 1 h)⁻¹ = !![16 
   norm_num
 
 -- The bonus terms: `(φᵀ Λ⁻¹ φ)^{1/2}` is `3/5` for `true` and `1` for `false`.
-theorem sqrt₂ (b : Bool) : √((φ₂ ((), b)).ofLp ⬝ᵥ ((gramMatrix φ₂ 1 ω₁ 1 0)⁻¹ *ᵥ (φ₂ ((), b)).ofLp)) =
-    if b then 3 / 5 else 1 := by
+theorem sqrt₂ (b : Bool) :
+    √((φ₂ ((), b)).ofLp ⬝ᵥ ((gramMatrix φ₂ 1 ω₁ 1 0)⁻¹ *ᵥ (φ₂ ((), b)).ofLp)) =
+      if b then 3 / 5 else 1 := by
   have hq : (φ₂ ((), b)).ofLp ⬝ᵥ ((gramMatrix φ₂ 1 ω₁ 1 0)⁻¹ *ᵥ (φ₂ ((), b)).ofLp) =
       (if b then 3 / 5 else 1) ^ 2 := by
     rw [gram₂_one_inv]
