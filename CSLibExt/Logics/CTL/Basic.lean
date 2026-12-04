@@ -195,6 +195,29 @@ A serial system has no deadlocked states, and every maximal path in it is infini
 def Serial (lts : LTS State Label) : Prop :=
   ∀ s, ∃ label t, lts.Tr s label t
 
+/-- **Infinite runs inside an invariant.** Let $P$ be a predicate on the states of a labelled
+transition system such that every state satisfying $P$ has a successor, under some label, that
+also satisfies $P$. Then every state $s$ satisfying $P$ starts an infinite run
+$s = s_0, s_1, s_2, \dots$ with $P(s_i)$ for every $i$.
+
+The run iterates a chosen successor function on the states satisfying $P$, so it uses the axiom
+of choice. -/
+private theorem exists_omegaRun_of_invariant {P : State → Prop}
+    (hP : ∀ x, P x → ∃ label t, lts.Tr x label t ∧ P t) {s : State} (hs : P s) :
+    ∃ ss, ss 0 = s ∧ lts.OmegaRun ss ∧ ∀ i, P (ss i) := by
+  have hsucc : ∀ x : {x : State // P x},
+      ∃ y : {x : State // P x}, ∃ label, lts.Tr x.1 label y.1 := by
+    rintro ⟨x, hx⟩
+    obtain ⟨label, t, hstep, ht⟩ := hP x hx
+    exact ⟨⟨t, ht⟩, label, hstep⟩
+  choose next lab hlab using hsucc
+  refine ⟨fun n => (next^[n] ⟨s, hs⟩).1, rfl, ?_, fun i => (next^[i] ⟨s, hs⟩).2⟩
+  intro i
+  refine ⟨lab (next^[i] ⟨s, hs⟩), ?_⟩
+  change lts.Tr (next^[i] ⟨s, hs⟩).1 _ (next^[i + 1] ⟨s, hs⟩).1
+  rw [Function.iterate_succ_apply']
+  exact hlab _
+
 /-- **Finite runs extend to infinite runs in serial systems.** In a serial labelled transition
 system, if $s_0, s_1, s_2, \dots$ is a finite run of length $k$, then there is an infinite run
 $s'_0, s'_1, s'_2, \dots$ with $s'_i = s_i$ for every $i \le k$.
@@ -203,31 +226,24 @@ The extension iterates a chosen successor function from $s_k$, so it uses the ax
 theorem exists_omegaRun_extending_of_serial (hser : Serial lts)
     {ss : ℕ → State} {k : ℕ} (hrun : lts.FiniteRun ss k) :
     ∃ ss', (∀ i, i ≤ k → ss' i = ss i) ∧ lts.OmegaRun ss' := by
-  have hsucc : ∀ x : State, ∃ y, ∃ label, lts.Tr x label y := by
-    intro x
+  have hsucc : ∀ x : State, True → ∃ label t, lts.Tr x label t ∧ True := by
+    intro x _
     obtain ⟨label, t, hstep⟩ := hser x
-    exact ⟨t, label, hstep⟩
-  obtain ⟨next, hnext⟩ : ∃ f : State → State,
-      ∀ x, ∃ label, lts.Tr x label (f x) :=
-    ⟨fun x => Classical.choose (hsucc x),
-      fun x => Classical.choose_spec (hsucc x)⟩
-  obtain ⟨lab, hlab⟩ : ∃ g : State → Label,
-      ∀ x, lts.Tr x (g x) (next x) :=
-    ⟨fun x => Classical.choose (hnext x),
-      fun x => Classical.choose_spec (hnext x)⟩
+    exact ⟨label, t, hstep, trivial⟩
+  obtain ⟨tail, htail0, htailrun, -⟩ :=
+    exists_omegaRun_of_invariant hsucc (s := ss k) trivial
   let ss' : ℕ → State :=
-    fun i => if i < k then ss i else next^[i - k] (ss k)
+    fun i => if i < k then ss i else tail (i - k)
   have hagree : ∀ i, i ≤ k → ss' i = ss i := by
     intro i hi
-    change (if i < k then ss i else next^[i - k] (ss k)) = ss i
+    change (if i < k then ss i else tail (i - k)) = ss i
     by_cases hik : i < k
     · simp [hik]
     · have hik' : i = k := by omega
-      simp [hik']
-  have htail : ∀ i, k ≤ i → ss' i = next^[i - k] (ss k) := by
+      simp [hik', htail0]
+  have htail : ∀ i, k ≤ i → ss' i = tail (i - k) := by
     intro i hi
-    change (if i < k then ss i else next^[i - k] (ss k)) =
-      next^[i - k] (ss k)
+    change (if i < k then ss i else tail (i - k)) = tail (i - k)
     have hik : ¬i < k := by omega
     simp [hik]
   refine ⟨ss', hagree, ?_⟩
@@ -236,10 +252,9 @@ theorem exists_omegaRun_extending_of_serial (hser : Serial lts)
   · rw [hagree i (by omega), hagree (i + 1) (by omega)]
     exact hrun i hik
   · rw [htail i (by omega), htail (i + 1) (by omega)]
-    refine ⟨lab (next^[i - k] (ss k)), ?_⟩
     have hidx : i + 1 - k = (i - k) + 1 := by omega
-    rw [hidx, Function.iterate_succ_apply']
-    exact hlab _
+    rw [hidx]
+    exact htailrun (i - k)
 
 namespace Satisfies
 
@@ -337,6 +352,17 @@ theorem existsFinally_iff :
   · rintro ⟨ss, k, h0, hrun, hφ⟩
     exact ⟨ss, k, h0, hrun, hφ, fun _ _ => trivial⟩
 
+/-- **Prepending a state to a finite run.** If $s_0, s_1, s_2, \dots$ is a finite run of length
+$k$ and there is a transition from $s$ to $s_0$ with some label, then $s, s_0, s_1, \dots$ is a
+finite run of length $k + 1$. -/
+private theorem finiteRun_cons {label : Label} {ss : ℕ → State} {k : ℕ}
+    (hstep : lts.Tr s label (ss 0)) (hrun : lts.FiniteRun ss k) :
+    lts.FiniteRun (fun i => match i with | 0 => s | i + 1 => ss i) (k + 1) := by
+  intro i hi
+  cases i with
+  | zero => exact ⟨label, hstep⟩
+  | succ i => exact hrun i (by omega)
+
 /-- **One-step expansion of $\mathrm{EU}$.** Let $\varphi$ and $\psi$ be CTL formulas and $s$ a
 state of a labelled transition system with a valuation of the atoms. Then $s$ satisfies
 $\mathrm{E}[\varphi \mathbin{\mathrm{U}} \psi]$ if and only if either $s$ satisfies $\psi$, or
@@ -372,17 +398,9 @@ theorem existsUntil_expansion :
     · refine ⟨fun _ => s, 0, rfl, LTS.finiteRun_zero, hψ, ?_⟩
       intro j hj
       exact (Nat.not_lt_zero j hj).elim
-    · refine ⟨fun i => match i with | 0 => s | i + 1 => ss i, k + 1,
-        rfl, ?_, ?_, ?_⟩
-      · intro i hi
-        cases i with
-        | zero =>
-            refine ⟨label, ?_⟩
-            change lts.Tr s label (ss 0)
-            rw [h0]
-            exact hstep
-        | succ i =>
-            exact hrun i (by omega)
+    · rw [← h0] at hstep
+      refine ⟨fun i => match i with | 0 => s | i + 1 => ss i, k + 1,
+        rfl, finiteRun_cons hstep hrun, ?_, ?_⟩
       · change Satisfies lts valuation (ss k) ψ
         exact hψ
       · intro j hj
@@ -637,15 +655,10 @@ theorem existsGlobally_expansion :
     exact ⟨Semantics.shiftSeq ss 1, rfl,
       LTS.omegaRun_shift hrun 1, fun i => hall (i + 1)⟩
   · rintro ⟨hφs, label, next, hstep, ss, h0, hrun, hall⟩
+    rw [← h0] at hstep
     refine ⟨fun i => match i with | 0 => s | i + 1 => ss i, rfl, ?_, ?_⟩
     · intro i
-      cases i with
-      | zero =>
-          refine ⟨label, ?_⟩
-          change lts.Tr s label (ss 0)
-          rw [h0]
-          exact hstep
-      | succ i => exact hrun i
+      exact finiteRun_cons hstep (LTS.omegaRun_finiteRun (k := i) hrun) i (by omega)
     · intro i
       cases i with
       | zero => exact hφs
@@ -781,33 +794,9 @@ theorem existsGlobally_eq_gfp (φ : Formula Atom) :
         rw [OrderHom.map_gfp]
         exact hx
       exact hmem
-    have hsucc : ∀ x : {x : State //
-        (existsGloballyOrderHom lts valuation φ).gfp x},
-        ∃ y : {x : State //
-          (existsGloballyOrderHom lts valuation φ).gfp x},
-          ∃ label, lts.Tr x.1 label y.1 := by
-      rintro ⟨x, hx⟩
-      obtain ⟨-, label, t, hstep, ht⟩ := hfix x hx
-      exact ⟨⟨t, ht⟩, label, hstep⟩
-    obtain ⟨next, hnext⟩ : ∃ f : {x : State //
-        (existsGloballyOrderHom lts valuation φ).gfp x} →
-          {x : State // (existsGloballyOrderHom lts valuation φ).gfp x},
-          ∀ x, ∃ label, lts.Tr x.1 label (f x).1 :=
-      ⟨fun x => Classical.choose (hsucc x),
-        fun x => Classical.choose_spec (hsucc x)⟩
-    obtain ⟨lab, hlab⟩ : ∃ g : {x : State //
-        (existsGloballyOrderHom lts valuation φ).gfp x} → Label,
-          ∀ x, lts.Tr x.1 (g x) (next x).1 :=
-      ⟨fun x => Classical.choose (hnext x),
-        fun x => Classical.choose_spec (hnext x)⟩
-    refine ⟨fun n => (next^[n] ⟨s, hs⟩).1, rfl, ?_, ?_⟩
-    · intro i
-      refine ⟨lab (next^[i] ⟨s, hs⟩), ?_⟩
-      change lts.Tr (next^[i] ⟨s, hs⟩).1 _ (next^[i + 1] ⟨s, hs⟩).1
-      rw [Function.iterate_succ_apply']
-      exact hlab _
-    · intro i
-      exact (hfix _ (next^[i] ⟨s, hs⟩).2).1
+    obtain ⟨ss, h0, hrun, hall⟩ :=
+      exists_omegaRun_of_invariant (fun x hx => (hfix x hx).2) hs
+    exact ⟨ss, h0, hrun, fun i => (hfix _ (hall i)).1⟩
 
 end Satisfies
 

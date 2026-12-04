@@ -242,7 +242,7 @@ The inverse of the symmetric comparison, from `((F ⋙ U).rightDerived n).obj Y`
 `U.obj ((F.rightDerived n).obj Y)`, satisfies
 ```
 (F.rightDerivedCompIso U n).symm.inv.app Y =
-  (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫ U.map (R.isoRightDerivedObj F n).inv.
+  (R.isoRightDerivedObj (F ⋙ U) n).hom ≫ B.hom ≫ U.map (R.isoRightDerivedObj F n).inv
 ```
 The ordered maps first compare the composite derived functor with homology on the
 chosen resolution, then use the homology-preservation isomorphism for `U`, and finally
