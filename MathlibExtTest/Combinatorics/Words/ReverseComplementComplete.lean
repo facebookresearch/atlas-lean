@@ -121,9 +121,6 @@ example : minLength not 2 = 3 := by
 
 /-! ### Main theorems -/
 
-example : (palindromes (Fin.rev : Fin 4 → Fin 4) 3).card = 0 :=
-  card_palindromes_odd (fun a h => by fin_cases a <;> simp_all) 1
-
 example : (palindromes (Fin.rev : Fin 4 → Fin 4) 4).card = 16 :=
   card_palindromes_even Fin.rev_involutive 2
 

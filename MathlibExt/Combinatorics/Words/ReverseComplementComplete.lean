@@ -28,8 +28,7 @@ every word of length `k` or its reverse complement is one of its windows.
 
 When `c` is an involution without fixed points:
 
-* `card_palindromes_odd`, `card_palindromes_even`: there is no palindrome of odd length, and
-  there are `|α| ^ m` palindromes of length `2 * m`.
+* `card_palindromes_even`: there are `|α| ^ m` palindromes of length `2 * m`.
 * `card_pow_add_card_palindromes_le`: an RC complete sequence of order `k` with `t` windows has
   `|α| ^ k + P ≤ 2 * t`, where `P` is the number of palindromes of length `k`.
 * `two_mul_eq_card_pow_iff`: an RC complete sequence has `2 * t = |α| ^ k` exactly when the
@@ -169,24 +168,6 @@ theorem windows_rcSeq (c : α → α) (k t : ℕ) (u : ℕ → α) :
       List.length_map, List.length_range]
     exact factor_rcSeq c u hi
 
-/-- **No palindrome of odd length.** For a finite alphabet `α` with decidable equality, a letter
-map `c : α → α` that fixes no letter, and a natural number `m`, no word of length `2 * m + 1`
-equals its reverse complement.
-
-Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 3.1, proof of
-Proposition 1. -/
-theorem card_palindromes_odd [Fintype α] [DecidableEq α] {c : α → α} (hf : ∀ a, c a ≠ a)
-    (m : ℕ) : (palindromes c (2 * m + 1)).card = 0 := by
-  rw [Finset.card_eq_zero, palindromes, Finset.filter_eq_empty_iff]
-  intro x _ hx
-  have h := congrFun hx ⟨m, by omega⟩
-  have hr : (Fin.rev ⟨m, by omega⟩ : Fin (2 * m + 1)) = ⟨m, by omega⟩ := by
-    ext
-    simp only [Fin.val_rev]
-    omega
-  simp only [rc, hr] at h
-  exact hf _ h
-
 /-- The palindrome of length `2 * m` whose first half is `y`. -/
 private def mkPal (c : α → α) {m : ℕ} (y : Fin m → α) : Fin (2 * m) → α := fun j =>
   if h : (j : ℕ) < m then y ⟨j, h⟩ else c (y ⟨2 * m - 1 - j, by have := j.isLt; omega⟩)
@@ -288,11 +269,11 @@ private theorem nodup_of_length_le_card_toFinset [DecidableEq α] (l : List α)
   exact List.nodup_dedup l
 
 /-- **The sequences that attain the bound are the covering pairs of paths.** Let `α` be a finite
-alphabet with decidable equality, `c : α → α` an involution, `k` and `t` natural numbers and
-`u : ℕ → α` such that the sequence with `t` windows of length `k` read off `u` is
-reverse-complement complete. Then `2 * t = |α| ^ k` exactly when the windows of the sequence and
-the windows of its reverse complement, two paths in the de Bruijn graph of order `k - 1`, form
-together a list without repetition that contains every word of length `k`.
+alphabet, `c : α → α` an involution, `k` and `t` natural numbers and `u : ℕ → α` such that the
+sequence with `t` windows of length `k` read off `u` is reverse-complement complete. Then
+`2 * t = |α| ^ k` exactly when the windows of the sequence and the windows of its reverse
+complement, two paths in the de Bruijn graph of order `k - 1`, form together a list without
+repetition that contains every word of length `k`.
 
 Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 3.2,
 Theorem 1. -/

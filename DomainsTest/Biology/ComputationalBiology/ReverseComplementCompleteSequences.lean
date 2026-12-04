@@ -14,8 +14,9 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Tests for optimal reverse-complement-complete DNA sequences
 
-Concrete checks over the DNA bases: reverse complements and palindromes of DNA words, RC complete
-DNA sequences of orders `1` and `2` with positive and negative examples, and `optimalLength`
+Concrete checks over the DNA bases `A, C, G, T`, encoded as `0, 1, 2, 3 : Fin 4` with the
+complement `dnaComplement`: reverse complements and palindromes of DNA words, RC complete DNA
+sequences of orders `1` and `2` with positive and negative examples, and `optimalLength`
 evaluated directly and through the main theorems.
 -/
 
@@ -25,55 +26,56 @@ namespace DomainsTest.Biology.ComputationalBiology.ReverseComplementCompleteSequ
 
 open Domains.Biology.ComputationalBiology.ReverseComplementCompleteSequences
 open MetaMathlibExt.ReverseComplement InfiniteWord
-open Domains.Biology.ComputationalBiology.ArrayDNASynthesis (Base)
-
-private instance : Fintype Base := ⟨{.A, .C, .G, .T}, fun b => by cases b <;> simp⟩
+open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (dnaComplement)
 
 /-! ### Reverse complements of DNA words -/
 
-example : rc Base.complement ![.T, .T, .C, .G] = ![.C, .G, .A, .A] := by decide
+-- `TTCG` has reverse complement `CGAA`.
+example : rc dnaComplement ![3, 3, 1, 2] = ![1, 2, 0, 0] := by decide
 
-example : rc Base.complement ![.A, .C, .G, .T] = ![.A, .C, .G, .T] := by decide
+-- `ACGT` is its own reverse complement, `AAGT` is not.
+example : rc dnaComplement ![0, 1, 2, 3] = ![0, 1, 2, 3] := by decide
 
-example : rc Base.complement ![.A, .A, .G, .T] ≠ ![.A, .A, .G, .T] := by decide
+example : rc dnaComplement ![0, 0, 2, 3] ≠ ![0, 0, 2, 3] := by decide
 
 /-! ### RC complete DNA sequences -/
 
-/-- **Test DNA sequence `AACAGCCGATA`.** The DNA sequence `AACAGCCGATA`, read with `10` windows
-of length `2`; positions from `11` on hold `A`.
+/-- **Test DNA sequence `AACAGCCGATA`.** The DNA sequence `AACAGCCGATA`, encoded as
+`0, 0, 1, 0, 2, 1, 1, 2, 0, 3, 0`, read with `10` windows of length `2`; positions from `11` on
+hold `A`.
 
 Source: Orenstein and Shamir (2013), doi:10.1093/bioinformatics/btt230, Section 2 (definition of
 an RC complete sequence). -/
-def s10 : ℕ → Base := fun n => [Base.A, .A, .C, .A, .G, .C, .C, .G, .A, .T, .A].getD n .A
+def s10 : ℕ → Fin 4 := fun n => ([0, 0, 1, 0, 2, 1, 1, 2, 0, 3, 0] : List (Fin 4)).getD n 0
 
-example : IsRCComplete Base.complement 2 10 s10 := by
+example : IsRCComplete dnaComplement 2 10 s10 := by
   unfold IsRCComplete
   decide
 
-example : ¬ IsRCComplete Base.complement 2 9 s10 := by
+example : ¬ IsRCComplete dnaComplement 2 9 s10 := by
   unfold IsRCComplete
   decide
 
-example : IsRCComplete Base.complement 1 2 fun n => if n = 0 then Base.A else .C := by
+example : IsRCComplete dnaComplement 1 2 fun n => if n = 0 then (0 : Fin 4) else 1 := by
   unfold IsRCComplete
   decide
 
-example : ¬ IsRCComplete Base.complement 1 2 fun _ => Base.A := by
+example : ¬ IsRCComplete dnaComplement 1 2 fun _ => (0 : Fin 4) := by
   unfold IsRCComplete
   decide
 
 /-! ### `optimalLength` -/
 
 example : optimalLength 1 ≤ 2 :=
-  Nat.sInf_le ⟨fun n => if n = 0 then Base.A else .C, by unfold IsRCComplete; decide⟩
+  Nat.sInf_le ⟨fun n => if n = 0 then (0 : Fin 4) else 1, by unfold IsRCComplete; decide⟩
 
 example : optimalLength 1 ≠ 0 := by
   rw [optimalLength, minLength, Ne, Nat.sInf_eq_zero]
   rintro (⟨u, hu⟩ | he)
-  · obtain ⟨i, hi, -⟩ := hu ![.A]
+  · obtain ⟨i, hi, -⟩ := hu ![0]
     exact Nat.not_lt_zero i hi
   · exact (Set.eq_empty_iff_forall_notMem.1 he) 2
-      ⟨fun n => if n = 0 then Base.A else .C, by unfold IsRCComplete; decide⟩
+      ⟨fun n => if n = 0 then (0 : Fin 4) else 1, by unfold IsRCComplete; decide⟩
 
 example : optimalLength 2 ≤ 10 := Nat.sInf_le ⟨s10, by unfold IsRCComplete; decide⟩
 
@@ -100,11 +102,12 @@ example : 136 < optimalLength 4 := by
 
 /-! ### Lower bounds and palindrome counts -/
 
-example : Nat.card {x : Fin 2 → Base // rc Base.complement x = x} = 4 :=
+example : Nat.card {x : Fin 2 → Fin 4 // rc dnaComplement x = x} = 4 :=
   natCard_palindromes_even 1
 
-example : Nat.card {x : Fin 3 → Base // rc Base.complement x = x} = 0 :=
-  natCard_palindromes_odd 1
+example : (palindromes dnaComplement 2).card = 4 := by decide
+
+example : (palindromes dnaComplement 3).card = 0 := by decide
 
 example : 4 ^ 2 + 4 ≤ 2 * 10 := by
   have := four_pow_add_le_two_mul (k := 2) (t := 10) (u := s10) (by unfold IsRCComplete; decide)
@@ -119,7 +122,7 @@ example : ¬ (2 * 10 = 4 ^ 2) := fun h =>
     (by decide)
 
 example : 2 * 2 = 4 ^ 1 :=
-  (two_mul_eq_four_pow_iff (u := fun n => if n = 0 then Base.A else .C)
+  (two_mul_eq_four_pow_iff (u := fun n => if n = 0 then (0 : Fin 4) else 1)
     (by unfold IsRCComplete; decide)).2 (by decide)
 
 end DomainsTest.Biology.ComputationalBiology.ReverseComplementCompleteSequences
