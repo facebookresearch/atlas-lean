@@ -1,0 +1,463 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Algorithms.Lean.MDP.LinearBellmanClosure
+public import CSLibExt.Algorithms.Lean.MDP.LinearMixtureMDP
+public import CSLibExt.Algorithms.Lean.MDP.StochasticQBellman
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+
+/-!
+# Pessimistic value iteration
+
+This file formalizes the offline episodic setting and the meta-algorithm PEVI (pessimistic value
+iteration) of Jin, Yang and Wang. The episodic Markov decision process is a
+`CountableEpisodicMDP S A H` with a finite type of states `S` (`[Fintype S]`) and a finite type of
+actions `A`: at each stage `h : Fin H` a reward `M.reward h x a ∈ [0, 1]` and transition
+probabilities `M.trans h x a : PMF S`. The Markov decision process of stage `h` is
+`MDP.ofPMF (M.reward h) (M.trans h)`, and its undiscounted Q-value `qValue … 1 f x a` is the
+Bellman backup `(𝔹_h f)(x, a) = r_h(x, a) + ∑_{x'} P_h(x' | x, a) f(x')`. Policies are families
+`π : Fin H → StochasticPolicy S A` of stochastic policies, and the inner product
+`⟨Q(x, ·), π(· | x)⟩_A` is `StochasticPolicy.expect π Q x = ∑ a, π(a | x) Q(x, a)`.
+Stages are numbered from `0`: stage `h : Fin H` is the stage `h + 1` of the numbering `1, …, H`,
+values are indexed by `Fin (H + 1)`, and `Fin.last H` is the stage `H + 1` that follows the last.
+
+## Main definitions
+
+* `CountableEpisodicMDP.stochValue M π h x`: the value `V^π_h(x)` of a policy `π`, defined by the
+  backward recursion `V^π_{H+1} = 0`, `V^π_h(x) = ∑ a, π_h(a | x) (𝔹_h V^π_{h+1})(x, a)`.
+* `CountableEpisodicMDP.subOpt M π x`: the suboptimality `SubOpt(π; x) = sup_{π'} V^{π'}_1(x) -
+  V^π_1(x)`.
+* `CountableEpisodicMDP.IsCompliant M P x a r`: random variables `x`, `a`, `r` on a measure space
+  `(Ω, P)`, the states, actions and rewards of `K` trajectories, form a dataset compliant with `M`
+  (Definition 2.1 of Jin, Yang and Wang): for every step `h` and trajectory `τ`, conditional on
+  the pairs `(x^j_h, a^j_h)`, `j ≤ τ`, and `(r^j_h, x^j_{h+1})`, `j < τ`, the pair
+  `(r^τ_h, x^τ_{h+1})` has the law of `(r_h(s_h, a_h), s_{h+1})` in `M` given
+  `(s_h, a_h) = (x^τ_h, a^τ_h)`. Nothing is required of the actions.
+* `CountableEpisodicMDP.IsUncertaintyQuantifier M P ξ V backup Γ`: for `ξ ∈ (0, 1)`, the
+  penalties `Γ_h` bound the errors `|(𝔹̂_h V̂_{h+1})(x, a) - (𝔹_h V̂_{h+1})(x, a)|` of the
+  estimated backups at every state, action and stage on an event of `P`-measure at least `1 - ξ`
+  (Definition 4.1).
+* `IsPessimisticValueIteration est pen V Q π`: `V`, `Q` and `π` are the estimates and the
+  policies of a run of Algorithm 1: `V̂_{H+1} = 0` and, for `h = H, …, 1`,
+  `Q̂_h = min{𝔹̂_h V̂_{h+1} - Γ_h, H - h + 1}⁺`, `π̂_h(· | x)` maximizes
+  `⟨Q̂_h(x, ·), π_h(· | x)⟩_A` and `V̂_h(x) = ⟨Q̂_h(x, ·), π̂_h(· | x)⟩_A`. Its output
+  `Pess(D)` is `π`. The estimated backups `est` and the penalties `pen` are those the algorithm
+  builds from the dataset, which enters only through them.
+
+## Main results
+
+* `CountableEpisodicMDP.exists_stochValue_eq_iSup`: when there is an action, some policy `π⋆` is
+  optimal: `V^π_h(x) ≤ V^{π⋆}_h(x)` for all `π`, `h` and `x`. So `V^{π⋆}_h(x)` is the optimal
+  value `V⋆_h(x) = sup_π V^π_h(x)`, `V⋆_{H+1} = 0`, and
+  `SubOpt(π; x) = V^{π⋆}_1(x) - V^π_1(x)`.
+* `exists_isPessimisticValueIteration`: when there are finitely many actions and at least one,
+  every choice of estimated backups and penalties has a run of the algorithm whose policies are
+  point masses on actions maximizing `Q̂_h(x, ·)`; so the maximization has a solution at every
+  stage and state, and the algorithm is defined.
+
+## Other results
+
+* `CountableEpisodicMDP.stochValue_last` and `CountableEpisodicMDP.stochValue_castSucc`: the
+  recursion that defines `stochValue`.
+* `CountableEpisodicMDP.measurableSet_uncertaintyEvent`: the event `E` of the uncertainty
+  quantifier, `CountableEpisodicMDP.uncertaintyEvent`, is measurable when the estimates, the
+  estimated backups and the penalties are measurable functions on `Ω`.
+
+## Implementation notes
+
+The values are defined by their backward recursion, the Bellman equation that Jin, Yang and Wang
+derive from their definition as expected sums of rewards along the trajectory a policy generates.
+With finitely many states and actions every function of the state is measurable, and
+`measurableSet_uncertaintyEvent` shows that the event `E` is measurable as soon as the estimates
+are measurable functions of the data, which the measurability remarks of the source's analysis
+require. The dataset is given by random variables on a measure space, the setting of conditional
+expectations (`MeasureTheory.condExp`); the state `x^τ_{H+1}` after the last action is part of
+the data, since the compliance condition at step `H` refers to it.
+
+## References
+
+* Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, Proceedings of
+  the 38th International Conference on Machine Learning, PMLR 139:5084–5096 (2021);
+  arXiv:2012.15085v3. Section 2.1 (the episodic MDP, the values (2.1), the Bellman operator (2.4),
+  the optimal policy and values (2.5) and the suboptimality (2.6)), Section 2.2 (Definition 2.1
+  and Assumption 2.2) and Section 4.1 (Definition 4.1 and Algorithm 1), with the same numbers in
+  both versions.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+open MeasureTheory
+
+namespace Cslib.Algorithms.Lean.MarkovDecision
+
+variable {S A : Type*} {H : ℕ}
+
+namespace Simplex.StochasticPolicy
+
+-- The average of `Q(x, ·)` under the point mass at `σ x` is `Q(x, σ x)`.
+private theorem expect_ofDet [Fintype A] (σ : S → A) (Q : S × A → ℝ) (x : S) :
+    (ofDet σ).expect Q x = Q (x, σ x) := by
+  classical
+  simp [expect, ofDet_prob]
+
+-- An average of `Q(x, ·)` is at most any upper bound of `Q(x, ·)`.
+private theorem expect_le_of_forall_le [Fintype A] (π : StochasticPolicy S A) {Q : S × A → ℝ}
+    {x : S} {c : ℝ} (hQ : ∀ a, Q (x, a) ≤ c) : π.expect Q x ≤ c :=
+  calc π.expect Q x = ∑ a, π.prob x a * Q (x, a) := rfl
+    _ ≤ ∑ a, π.prob x a * c :=
+      Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (hQ a) (π.prob_nonneg x a)
+    _ = c := by rw [← Finset.sum_mul, π.sum_prob, one_mul]
+
+-- Averages under a fixed policy are monotone in the averaged function.
+private theorem expect_mono [Fintype A] (π : StochasticPolicy S A) {Q Q' : S × A → ℝ} {x : S}
+    (hQ : ∀ a, Q (x, a) ≤ Q' (x, a)) : π.expect Q x ≤ π.expect Q' x :=
+  Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_left (hQ a) (π.prob_nonneg x a)
+
+end Simplex.StochasticPolicy
+
+open Simplex Simplex.StochasticPolicy
+
+namespace CountableEpisodicMDP
+
+/-! ### Values, optimal policies and suboptimality -/
+
+section Value
+
+variable [Fintype S] [Fintype A]
+
+/-- **Value of a stochastic policy in an episodic MDP.** Let $M$ be an episodic Markov decision
+process with a finite set of states $S$, a finite set of actions $A$ and horizon $H$, with rewards
+$r_h(x, a) \in [0, 1]$ and transition probabilities $P_h(x' \mid x, a)$ at the stages
+$h = 1, \ldots, H$, and let $\pi = (\pi_h)_{h=1}^{H}$ be a stochastic Markov policy, which gives
+each stage $h$ and state $x$ a probability vector $\pi_h(\cdot \mid x)$ on $A$. The values
+$V^\pi_h : S \to \mathbb{R}$ of $\pi$, for $h = 1, \ldots, H + 1$, are defined backwards by
+$V^\pi_{H+1} = 0$ and
+
+$$V^\pi_h(x) = \sum_{a \in A} \pi_h(a \mid x)\, (\mathbb{B}_h V^\pi_{h+1})(x, a),$$
+
+where $(\mathbb{B}_h f)(x, a) = r_h(x, a) + \sum_{x' \in S} P_h(x' \mid x, a)\, f(x')$ is the
+Bellman operator of stage $h$, the undiscounted Q-value of the Markov decision process of that
+stage. The stages are numbered from $0$: `stochValue M π h` is $V^\pi_{h+1}$, and `Fin.last H` is
+the stage $H + 1$.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, which defines $V^\pi_h(x)$ as the expected
+sum $\mathbb{E}_\pi[\sum_{i=h}^{H} r_i(s_i, a_i) \mid s_h = x]$ along the trajectory that $\pi$
+generates (equation (2.1)) and derives this recursion from it, with the Bellman operator of
+equation (2.4); here the recursion is the definition. -/
+noncomputable def stochValue (M : CountableEpisodicMDP S A H)
+    (π : Fin H → StochasticPolicy S A) : Fin (H + 1) → S → ℝ :=
+  Fin.reverseInduction (motive := fun _ => S → ℝ) (fun _ => 0) fun h V =>
+    (π h).expect fun p => qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 V p.1 p.2
+
+/-- **Suboptimality of a stochastic policy in an episodic MDP.** Let $M$ be an episodic Markov
+decision process with a finite set of states, a finite set of actions and horizon $H$, with
+rewards $r_h(x, a) \in [0, 1]$ and transition probabilities $P_h(x' \mid x, a)$, and let
+$V^\pi_h$ be the values of its stochastic Markov policies $\pi$ (`stochValue`). The suboptimality
+of a policy $\pi$ from the state $x$ is
+
+$$\mathrm{SubOpt}(\pi; x) = \sup_{\pi'} V^{\pi'}_1(x) - V^\pi_1(x),$$
+
+the supremum running over all stochastic Markov policies $\pi'$: the optimal value from $x$ at the
+first stage minus the value of $\pi$ there.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, equation (2.6), which writes
+$\mathrm{SubOpt}(\pi; x) = V^{\pi^*}_1(x) - V^\pi_1(x)$ for the optimal policy $\pi^*$. -/
+noncomputable def subOpt (M : CountableEpisodicMDP S A H) (π : Fin H → StochasticPolicy S A)
+    (x : S) : ℝ :=
+  (⨆ π' : Fin H → StochasticPolicy S A, M.stochValue π' 0 x) - M.stochValue π 0 x
+
+variable (M : CountableEpisodicMDP S A H)
+
+@[simp] theorem stochValue_last (π : Fin H → StochasticPolicy S A) (x : S) :
+    M.stochValue π (Fin.last H) x = 0 := by
+  simp [stochValue]
+
+theorem stochValue_castSucc (π : Fin H → StochasticPolicy S A) (h : Fin H) (x : S) :
+    M.stochValue π h.castSucc x = (π h).expect
+      (fun p => qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 (M.stochValue π h.succ) p.1 p.2)
+        x := by
+  simp [stochValue]
+
+section Optimal
+
+variable [Nonempty A]
+
+-- The backward recursion of the Bellman optimality operators of the stages, from `0` at
+-- stage `H`.
+private noncomputable def optValue : Fin (H + 1) → S → ℝ :=
+  Fin.reverseInduction (motive := fun _ => S → ℝ) (fun _ => 0) fun h W =>
+    bellman (MDP.ofPMF (M.reward h) (M.trans h)) 1 W
+
+-- The policy that plays, at stage `h`, the point mass at the greedy action against `optValue`
+-- at stage `h + 1`.
+private noncomputable def optPolicy : Fin H → StochasticPolicy S A := fun h =>
+  ofDet (greedy (MDP.ofPMF (M.reward h) (M.trans h)) 1 (optValue M h.succ))
+
+private theorem optValue_last : optValue M (Fin.last H) = fun _ => 0 := by
+  simp [optValue]
+
+private theorem optValue_castSucc (h : Fin H) :
+    optValue M h.castSucc =
+      bellman (MDP.ofPMF (M.reward h) (M.trans h)) 1 (optValue M h.succ) := by
+  simp [optValue]
+
+private theorem stochValue_optPolicy (h : Fin (H + 1)) :
+    M.stochValue (optPolicy M) h = optValue M h := by
+  induction h using Fin.reverseInduction with
+  | last => funext x; simp [optValue_last]
+  | cast h ih =>
+    funext x
+    rw [stochValue_castSucc, optPolicy, expect_ofDet, ih, optValue_castSucc, qValue_greedy]
+
+private theorem stochValue_le_optValue (π : Fin H → StochasticPolicy S A) (h : Fin (H + 1))
+    (x : S) : M.stochValue π h x ≤ optValue M h x := by
+  induction h using Fin.reverseInduction generalizing x with
+  | last => simp [optValue_last]
+  | cast h ih =>
+    rw [stochValue_castSucc, optValue_castSucc]
+    refine ((π h).expect_mono (Q' := fun p =>
+        qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 (optValue M h.succ) p.1 p.2) fun a =>
+      qValue_mono (MDP.stochastic_ofPMF (M.reward h) (M.trans h)) zero_le_one ih x a).trans ?_
+    exact (π h).expect_le_of_forall_le fun a => Finset.le_sup' _ (Finset.mem_univ a)
+
+/-- **Optimal stochastic policies of a finite episodic MDP.** Let $M$ be an episodic Markov
+decision process with a finite set of states $S$, a finite nonempty set of actions $A$ and horizon
+$H$, with rewards $r_h(x, a) \in [0, 1]$ and transition probabilities $P_h(x' \mid x, a)$, and let
+$V^\pi_h$ be the values of its stochastic Markov policies $\pi$ (`stochValue`). Then some
+stochastic Markov policy $\pi^*$ is optimal: $V^\pi_h(x) \le V^{\pi^*}_h(x)$ for every policy
+$\pi$, stage $h = 1, \ldots, H + 1$ and state $x$. So $V^{\pi^*}_h(x)$ is the optimal value
+$V^*_h(x) = \sup_\pi V^\pi_h(x)$ for every stage $h$ and state $x$, $V^*_{H+1} = 0$, and the
+suboptimality of every policy $\pi$ from every state $x$ is
+$\mathrm{SubOpt}(\pi; x) = V^{\pi^*}_1(x) - V^\pi_1(x)$. The stages are numbered from $0$, as in
+`stochValue`.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.1, which writes $\pi^*$ and $V^*_h$ for the
+optimal policy and value functions, with $V^*_{H+1} = 0$ (above equation (2.5)), and
+$\mathrm{SubOpt}(\pi; x) = V^{\pi^*}_1(x) - V^\pi_1(x)$ (equation (2.6)); it does not prove that
+an optimal policy exists. -/
+theorem exists_stochValue_eq_iSup :
+    ∃ πstar : Fin H → StochasticPolicy S A,
+      (∀ π h x, M.stochValue π h x ≤ M.stochValue πstar h x) ∧
+      (∀ h x, M.stochValue πstar h x = ⨆ π, M.stochValue π h x) ∧
+      (∀ x, ⨆ π : Fin H → StochasticPolicy S A, M.stochValue π (Fin.last H) x = 0) ∧
+      ∀ π x, M.subOpt π x = M.stochValue πstar 0 x - M.stochValue π 0 x := by
+  have hle : ∀ π h x, M.stochValue π h x ≤ M.stochValue (optPolicy M) h x := fun π h x => by
+    rw [stochValue_optPolicy]; exact stochValue_le_optValue M π h x
+  have hsup : ∀ h x, M.stochValue (optPolicy M) h x = ⨆ π, M.stochValue π h x := fun h x =>
+    le_antisymm (le_ciSup ⟨_, by rintro _ ⟨π, rfl⟩; exact hle π h x⟩ (optPolicy M))
+      (haveI : Nonempty (Fin H → StochasticPolicy S A) := ⟨optPolicy M⟩
+       ciSup_le fun π => hle π h x)
+  refine ⟨optPolicy M, hle, hsup, fun x => ?_, fun π x => ?_⟩
+  · rw [← hsup, stochValue_last]
+  · rw [subOpt, ← hsup]
+
+end Optimal
+
+end Value
+
+/-! ### Compliant datasets -/
+
+section Compliance
+
+variable [Countable S] [Finite A] [MeasurableSpace S] [MeasurableSingletonClass S]
+  [MeasurableSpace A] [MeasurableSingletonClass A] {Ω : Type*} [MeasurableSpace Ω] {K : ℕ}
+
+/-- **Dataset compliant with an episodic MDP.** Let $M$ be an episodic Markov decision process
+with a countable set of states $S$, a finite set of actions $A$ and horizon $H$, with rewards
+$r_h(x, a) \in [0, 1]$ and transition probabilities $P_h(\cdot \mid x, a)$ at the stages
+$h = 1, \ldots, H$, every set of states and every set of actions being measurable. A dataset of
+$K$ trajectories is given by maps on a measure space $(\Omega, P)$: states
+$x^\tau_h : \Omega \to S$ for $h = 1, \ldots, H + 1$, and actions $a^\tau_h : \Omega \to A$ and
+real rewards $r^\tau_h : \Omega \to \mathbb{R}$ for $h = 1, \ldots, H$, for each trajectory
+$\tau = 1, \ldots, K$. It is compliant with
+$M$ if, for every step $h \le H$, every trajectory $\tau \le K$ and every measurable set
+$B \subseteq \mathbb{R} \times S$,
+
+$$P\big[(r^\tau_h, x^\tau_{h+1}) \in B \bigm| \mathcal{F}^\tau_h\big] = \big(\delta_{r_h(x^\tau_h,
+a^\tau_h)} \otimes P_h(\cdot \mid x^\tau_h, a^\tau_h)\big)(B) \quad P\text{-almost everywhere},$$
+
+where $\mathcal{F}^\tau_h$ is the $\sigma$-algebra generated by the pairs $(x^j_h, a^j_h)$ with
+$j \le \tau$ and $(r^j_h, x^j_{h+1})$ with $j < \tau$, and the left side is the conditional
+expectation of the indicator of the event given $\mathcal{F}^\tau_h$: conditional on these
+pairs, $(r^\tau_h, x^\tau_{h+1})$ has the law of $(r_h(s_h, a_h), s_{h+1})$ in $M$ given
+$(s_h, a_h) = (x^\tau_h, a^\tau_h)$. Nothing is required of the actions. The conditional
+expectation is Mathlib's `condExp`, which is $0$ unless $\mathcal{F}^\tau_h$ is contained in the
+$\sigma$-algebra of $\Omega$, $P$ is $\sigma$-finite on it and the indicator is integrable; for
+measurable data and a probability measure $P$ it is the conditional probability. Trajectories and
+steps are numbered from $0$: `x τ h` is $x^{\tau+1}_{h+1}$; the state $x^\tau_{H+1}$ after the
+last action is part of the data, since the condition at step $H$ refers to it.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 2.2: Definition 2.1, equation (2.7), asks
+$P_{\mathcal D}(r^\tau_h = r', x^\tau_{h+1} = x' \mid \{(x^j_h, a^j_h)\}_{j=1}^{\tau},
+\{(r^j_h, x^j_{h+1})\}_{j=1}^{\tau-1}) = P(r_h(s_h, a_h) = r', s_{h+1} = x' \mid s_h = x^\tau_h,
+a_h = a^\tau_h)$ for all $r' \in [0, 1]$ and $x' \in S$, and Assumption 2.2 and the discussion
+after it note that the actions may be chosen arbitrarily, even adaptively. -/
+def IsCompliant (M : CountableEpisodicMDP S A H) (P : Measure Ω)
+    (x : Fin K → Fin (H + 1) → Ω → S) (a : Fin K → Fin H → Ω → A)
+    (r : Fin K → Fin H → Ω → ℝ) : Prop :=
+  ∀ (h : Fin H) (τ : Fin K) (B : Set (ℝ × S)), MeasurableSet B →
+    P[{ω | (r τ h ω, x τ h.succ ω) ∈ B}.indicator (1 : Ω → ℝ) |
+        MeasurableSpace.comap (fun ω =>
+          ((fun j : {j : Fin K // j ≤ τ} => (x j h.castSucc ω, a j h ω)),
+            fun j : {j : Fin K // j < τ} => (r j h ω, x j h.succ ω))) inferInstance] =ᵐ[P]
+      fun ω => ((Measure.dirac (M.reward h (x τ h.castSucc ω) (a τ h ω))).prod
+        (M.trans h (x τ h.castSucc ω) (a τ h ω)).toMeasure B).toReal
+
+end Compliance
+
+/-! ### Uncertainty quantifiers -/
+
+section Uncertainty
+
+variable [Fintype S] [Fintype A] {Ω : Type*} [MeasurableSpace Ω]
+
+-- The event `E` of an uncertainty quantifier: at every stage, state and action, the penalty
+-- bounds the error of the estimated backup of the estimate at the next stage.
+def uncertaintyEvent (M : CountableEpisodicMDP S A H) (V : Ω → Fin (H + 1) → S → ℝ)
+    (backup Γ : Ω → Fin H → S → A → ℝ) : Set Ω :=
+  {ω | ∀ h x a,
+    |backup ω h x a - qValue (MDP.ofPMF (M.reward h) (M.trans h)) 1 (V ω h.succ) x a| ≤ Γ ω h x a}
+
+/-- **Uncertainty quantifier of estimated Bellman backups in an episodic MDP.** Let $M$ be an
+episodic Markov decision process with a finite set of states $S$, a finite set of actions $A$ and
+horizon $H$, with rewards $r_h(x, a) \in [0, 1]$, transition probabilities $P_h(x' \mid x, a)$ and
+Bellman operators $(\mathbb{B}_h f)(x, a) = r_h(x, a) + \sum_{x'} P_h(x' \mid x, a)\, f(x')$. Let
+$P$ be a measure on a measurable space $\Omega$ and, for each $\omega \in \Omega$ and stage
+$h = 1, \ldots, H$, let $\widehat V_{h+1}(\omega) : S \to \mathbb{R}$ be an estimate,
+$(\widehat{\mathbb{B}}_h \widehat V_{h+1})(\omega) : S \times A \to \mathbb{R}$ an estimated
+backup and $\Gamma_h(\omega) : S \times A \to \mathbb{R}$ a penalty, as an algorithm builds them
+from the data. For $\xi \in \mathbb{R}$, the penalties form a $\xi$-uncertainty quantifier with
+respect to $P$ if $\xi \in (0, 1)$ and the event
+
+$$\mathcal{E} = \big\{\omega : |(\widehat{\mathbb{B}}_h \widehat V_{h+1})(\omega)(x, a) -
+(\mathbb{B}_h \widehat V_{h+1}(\omega))(x, a)| \le \Gamma_h(\omega)(x, a)
+\text{ for all } x \in S,\ a \in A,\ h = 1, \ldots, H\big\}$$
+
+satisfies $P(\mathcal{E}) \ge 1 - \xi$. Here $P(\mathcal{E})$ is the outer measure, defined also
+when $\mathcal{E}$ is not measurable. The stages are numbered from $0$: `V ω h.succ` is the
+estimate at the stage after the stage `h : Fin H`.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 4.1, Definition 4.1, with $P$ the joint
+distribution $P_{\mathcal D}$ of the data collecting process. -/
+def IsUncertaintyQuantifier (M : CountableEpisodicMDP S A H) (P : Measure Ω) (ξ : ℝ)
+    (V : Ω → Fin (H + 1) → S → ℝ) (backup Γ : Ω → Fin H → S → A → ℝ) : Prop :=
+  ξ ∈ Set.Ioo 0 1 ∧ ENNReal.ofReal (1 - ξ) ≤ P (uncertaintyEvent M V backup Γ)
+
+theorem measurableSet_uncertaintyEvent (M : CountableEpisodicMDP S A H)
+    {V : Ω → Fin (H + 1) → S → ℝ} {backup Γ : Ω → Fin H → S → A → ℝ}
+    (hV : ∀ h x, Measurable fun ω => V ω h x) (hB : ∀ h x a, Measurable fun ω => backup ω h x a)
+    (hΓ : ∀ h x a, Measurable fun ω => Γ ω h x a) :
+    MeasurableSet (uncertaintyEvent M V backup Γ) := by
+  simp only [uncertaintyEvent, Set.ofPred_forall]
+  refine MeasurableSet.iInter fun h => MeasurableSet.iInter fun x => MeasurableSet.iInter fun a =>
+    measurableSet_le (continuous_abs.measurable.comp ((hB h x a).sub ?_)) (hΓ h x a)
+  simp only [qValue]
+  exact measurable_const.add (measurable_const.mul
+    (Finset.measurable_sum _ fun s' _ => measurable_const.mul (hV h.succ s')))
+
+end Uncertainty
+
+end CountableEpisodicMDP
+
+/-! ### Pessimistic value iteration -/
+
+section Algorithm
+
+variable [Fintype A]
+
+/-- **Run of pessimistic value iteration.** Let $S$ be a set of states, $A$ a finite set of
+actions and $H \in \mathbb{N}$ a horizon. For each stage $h = 1, \ldots, H$, let
+$\widehat{\mathbb{B}}_h$ send every function $f : S \to \mathbb{R}$ to an estimated Bellman backup
+$\widehat{\mathbb{B}}_h f : S \times A \to \mathbb{R}$ and $\Gamma_h$ send it to a penalty
+$\Gamma_h(f) : S \times A \to \mathbb{R}$, both built from the dataset $\mathcal{D}$, which enters
+only through them; a penalty built from the dataset alone is a constant map. Functions
+$\widehat V_h : S \to \mathbb{R}$ for $h = 1, \ldots, H + 1$, functions
+$\widehat Q_h : S \times A \to \mathbb{R}$ and stochastic policies $\hat\pi_h$ for
+$h = 1, \ldots, H$ form a run of pessimistic value iteration if $\widehat V_{H+1} = 0$ and, for
+$h = H, H - 1, \ldots, 1$, with
+$\overline Q_h = \widehat{\mathbb{B}}_h \widehat V_{h+1} - \Gamma_h(\widehat V_{h+1})$:
+$\widehat Q_h(x, a) = \min\{\overline Q_h(x, a), H - h + 1\}^+$, where $y^+ = \max(y, 0)$; at
+every state $x$, the distribution $\hat\pi_h(\cdot \mid x)$ maximizes
+$\langle \widehat Q_h(x, \cdot), \pi_h(\cdot \mid x) \rangle_A
+= \sum_{a \in A} \pi_h(a \mid x)\, \widehat Q_h(x, a)$ over all stochastic policies $\pi_h$; and
+$\widehat V_h(x) = \langle \widehat Q_h(x, \cdot), \hat\pi_h(\cdot \mid x) \rangle_A$. The output
+of the run is $\mathrm{Pess}(\mathcal{D}) = (\hat\pi_h)_{h=1}^{H}$. The stages are numbered from
+$0$: the stage `h : Fin H` is the stage $h + 1$, where the cap $H - (h + 1) + 1$ is `H - h`, and
+`Fin.last H` is the stage $H + 1$.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 4.1, Algorithm 1 (PEVI), which constructs
+$\widehat{\mathbb{B}}_h \widehat V_{h+1}$ and $\Gamma_h$ from the dataset at each step. -/
+structure IsPessimisticValueIteration (est pen : Fin H → (S → ℝ) → S → A → ℝ)
+    (V : Fin (H + 1) → S → ℝ) (Q : Fin H → S → A → ℝ) (π : Fin H → StochasticPolicy S A) :
+    Prop where
+  /-- The estimate after the last stage is `0`. -/
+  value_last : ∀ x, V (Fin.last H) x = 0
+  /-- `Q h` is the penalized estimated backup of `V h.succ`, truncated to `[0, H - h]`. -/
+  qfun_eq : ∀ h x a,
+    Q h x a = max (min (est h (V h.succ) x a - pen h (V h.succ) x a) ((H : ℝ) - (h : ℕ))) 0
+  /-- At every state, `π h` maximizes the average of `Q h` over stochastic policies. -/
+  expect_le : ∀ h x (π' : StochasticPolicy S A),
+    π'.expect (fun p => Q h p.1 p.2) x ≤ (π h).expect (fun p => Q h p.1 p.2) x
+  /-- `V h.castSucc` is the average of `Q h` under `π h`. -/
+  value_castSucc : ∀ h x, V h.castSucc x = (π h).expect (fun p => Q h p.1 p.2) x
+
+/-- **Point masses on maximizing actions give a run of pessimistic value iteration.** Let $S$ be a
+set of states, $A$ a finite nonempty set of actions and $H \in \mathbb{N}$, and for each stage
+$h = 1, \ldots, H$ let $\widehat{\mathbb{B}}_h$ and $\Gamma_h$ send every function
+$f : S \to \mathbb{R}$ to an estimated backup and a penalty $S \times A \to \mathbb{R}$, as in a
+run of pessimistic value iteration (`IsPessimisticValueIteration`). Then there are estimates
+$\widehat V_h$, functions $\widehat Q_h$ and actions $g_h(x) \in A$ maximizing
+$\widehat Q_h(x, \cdot)$, so that $\widehat Q_h(x, b) \le \widehat Q_h(x, g_h(x))$ for every stage
+$h$, state $x$ and action $b$, such that $\widehat V$, $\widehat Q$ and the policies whose
+$\hat\pi_h(\cdot \mid x)$ is the point mass at $g_h(x)$ form a run of pessimistic value iteration.
+So the maximization in the algorithm has a solution at every stage and state, a point mass on an
+action maximizing $\widehat Q_h(x, \cdot)$, and the algorithm is defined.
+
+Source: Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021,
+PMLR 139:5084–5096; arXiv:2012.15085v3, Section 4.1, Algorithm 1, which writes the maximization
+without discussing whether it has a solution; no source read here states this result. -/
+theorem exists_isPessimisticValueIteration [Nonempty A]
+    (est pen : Fin H → (S → ℝ) → S → A → ℝ) :
+    ∃ (V : Fin (H + 1) → S → ℝ) (Q : Fin H → S → A → ℝ) (g : Fin H → S → A),
+      (∀ h x b, Q h x b ≤ Q h x (g h x)) ∧
+      IsPessimisticValueIteration est pen V Q fun h => ofDet (g h) := by
+  classical
+  let T : Fin H → (S → ℝ) → S → A → ℝ := fun h W x a =>
+    max (min (est h W x a - pen h W x a) ((H : ℝ) - (h : ℕ))) 0
+  let V : Fin (H + 1) → S → ℝ := Fin.reverseInduction (motive := fun _ => S → ℝ) (fun _ => 0)
+    fun h W x => Finset.univ.sup' Finset.univ_nonempty (T h W x)
+  have hV : ∀ h x, V h.castSucc x = Finset.univ.sup' Finset.univ_nonempty (T h (V h.succ) x) :=
+    fun h x => by simp [V]
+  have hg : ∀ h x, ∃ b, Finset.univ.sup' Finset.univ_nonempty (T h (V h.succ) x) =
+      T h (V h.succ) x b := fun h x => by
+    obtain ⟨b, -, hb⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (T h (V h.succ) x)
+    exact ⟨b, hb⟩
+  choose g hg using hg
+  have hmax : ∀ h x b, T h (V h.succ) x b ≤ T h (V h.succ) x (g h x) := fun h x b =>
+    (hg h x) ▸ Finset.le_sup' _ (Finset.mem_univ b)
+  refine ⟨V, fun h => T h (V h.succ), g, hmax, fun x => by simp [V], fun h x a => rfl,
+    fun h x π' => ?_, fun h x => ?_⟩
+  · rw [expect_ofDet]
+    exact π'.expect_le_of_forall_le fun b => hmax h x b
+  · rw [expect_ofDet, hV, hg]
+
+end Algorithm
+
+end Cslib.Algorithms.Lean.MarkovDecision
