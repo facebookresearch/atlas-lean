@@ -27,7 +27,10 @@ such diagrams model RNA secondary structures (Gil and Lopez 2023):
 
 A diagram is symmetric (`IsSymmetric`) when it equals its mirror image, the partition obtained
 by replacing each point `i` by `n - 1 - i` in every block. This file defines the four counts
-of these diagrams and of their symmetric elements on `n` nodes.
+of these diagrams and of their symmetric elements on `n` nodes. The arc diagrams of the same
+paper whose arcs may cross, with crossings and of Bell type, are in
+`MathlibExt.Combinatorics.Enumerative.SymmetricArcDiagrams`; the noncrossing ones among them are
+the two families above.
 
 ## Main definitions
 

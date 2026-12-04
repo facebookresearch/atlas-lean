@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.RNA.PartitionFunction
 public import MathlibExt.Combinatorics.Enumerative.MotzkinHumpPeakHeight
 public import MathlibExt.Combinatorics.Enumerative.MotzkinNumber
+public import MathlibExt.Combinatorics.Enumerative.SymmetricArcDiagrams
 public import MathlibExt.Combinatorics.Enumerative.SymmetricNoncrossingArcDiagrams
 public import Mathlib.Data.Nat.Digits.Defs
 
@@ -23,7 +24,10 @@ diagrams of Motzkin type, from J. B. Gil and L. E. Lopez, *Enumeration of symmet
 diagrams*, Involve 16(1) (2023), 107–126, Sections 2 and 4, over the counts of
 `MathlibExt.Combinatorics.Enumerative.SymmetricNoncrossingArcDiagrams`: `S_n`
 (`secondaryStructureCount`), `R_n` (`symmetricSecondaryStructureCount`), `M_n`
-(`motzkinDiagramCount`) and `L_n` (`symmetricMotzkinDiagramCount`). Waterman's recursion is
+(`motzkinDiagramCount`) and `L_n` (`symmetricMotzkinDiagramCount`). The involutions with no
+transposition `(i, i + 1)` are the arc diagrams with crossings
+`MetaMathlibExt.ArcDiagram.crossingDiagrams`, and their symmetric elements are
+`MetaMathlibExt.ArcDiagram.symmetricCrossingDiagrams`. Waterman's recursion is
 `Cslib.Bioinformatics.RNA.PartitionFunction.watermanNumber` with minimum hairpin `1`, the
 Motzkin numbers are `MetaMathlibExt.motzkinNumber`, and a Motzkin path with `n` steps is a word
 `p : Fin n → Fin 3` with `MetaMathlibExt.IsMotzkinPrefix n 0 p` (steps `0 = D`, `1 = F`,
@@ -44,10 +48,11 @@ Motzkin paths, Theorems 4.2, 4.4 and 4.6). Write `S_n`, `R_n`, `M_n` and `L_n` f
 `symmetricMotzkinDiagramCount n`.
 
 1. For every `n`, the simple RNA secondary structures on `n` nodes correspond bijectively to the
-involutions `σ` of `{0, …, n - 1}` that avoid the pattern `3412` (there are no positions
-`a < b < c < d` with `σ c < σ d < σ a < σ b`) and have no transposition `(i, i + 1)`, the block
-of each node `i` being `{i, σ i}`; such a structure is symmetric if and only if `σ` equals its
-reverse complement `i ↦ n - 1 - σ (n - 1 - i)`.
+involutions `σ` of `{0, …, n - 1}` with no transposition `(i, i + 1)`
+(`ArcDiagram.crossingDiagrams n`) that avoid the pattern `3412` (there are no positions
+`a < b < c < d` with `σ c < σ d < σ a < σ b`), the block of each node `i` being `{i, σ i}`; such
+a structure is symmetric if and only if `σ` equals its reverse complement
+`i ↦ n - 1 - σ (n - 1 - i)` (`ArcDiagram.symmetricCrossingDiagrams n`).
 2. `S_1, …, S_7` are `1, 1, 2, 4, 8, 17, 37`; `S_0 = S_1 = S_2 = 1` and
 `S_n = S_{n-1} + ∑_{j=3}^{n} S_{j-2} S_{n-j}` for every `n ≥ 3` (Waterman's recursion), so
 `S_n = watermanNumber 1 n` for every `n`.
@@ -69,11 +74,10 @@ digits whose digits sum to `n`: the numbers `k` with `3^{n-1} ≤ k < 3^n` whose
 digits sum to `n`. -/
 public theorem_wanted symmetricArcDiagram_enumeration :
     (∀ n, ∃ e : {P : NoncrossingPartition n // P.IsMatching ∧ P.SeparatesAdjacent} ≃
-        {σ : Equiv.Perm (Fin n) // σ * σ = 1 ∧
-          (¬ ∃ a b c d : Fin n, a < b ∧ b < c ∧ c < d ∧ σ c < σ d ∧ σ d < σ a ∧ σ a < σ b) ∧
-          ∀ i : Fin n, ((σ i : Fin n) : ℕ) ≠ i + 1},
+        {σ : Fin n → Fin n // σ ∈ ArcDiagram.crossingDiagrams n ∧
+          ¬ ∃ a b c d : Fin n, a < b ∧ b < c ∧ c < d ∧ σ c < σ d ∧ σ d < σ a ∧ σ a < σ b},
         ∀ P, (∀ i, P.1.block i = {i, (e P).1 i}) ∧
-          (P.1.IsSymmetric ↔ Fin.revPerm * (e P).1 * Fin.revPerm = (e P).1)) ∧
+          (P.1.IsSymmetric ↔ (e P).1 ∈ ArcDiagram.symmetricCrossingDiagrams n)) ∧
     (List.range 7).map (fun n => secondaryStructureCount (n + 1)) = [1, 1, 2, 4, 8, 17, 37] ∧
     secondaryStructureCount 0 = 1 ∧ secondaryStructureCount 1 = 1 ∧
     secondaryStructureCount 2 = 1 ∧
