@@ -1,0 +1,19 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/FundamentalGroupoidAction.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/RealizationWeakEquivalence.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/KanComplexWTwoOfThree.lean",
+    "MathlibExt/AlgebraicTopology/SimplicialSet/ModelCategory/FundamentalGroupoidPiOne.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/KanGroupoidAction.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18803",
+  "public_sources": [
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I.",
+    "M. Hovey, Model Categories, Section 3.2."
+  ],
+  "source_credit": "Original simplicial-model formalization contributors; the first-homotopy-group comparison credits Joel Riou’s topcat-model-category development in its source documentation. All original license and author notices retained.",
+  "proof_scope": "All-degree fundamental-groupoid basepoint transport, identity/composition/inverse and naturality with explicit basepoint equalities; Kan weak-equivalence precomposition cancellation/two-of-three, left-map two-of-six and realization transport; connected-component and first-homotopy-group characterization of fundamental-groupoid equivalences.",
+  "validation": "Four production modules and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats. All 49 exact public declaration/structure-field type and axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
