@@ -61,8 +61,8 @@ lemma toSheafify_comp_map_comp_sheafificationIso_inv {P : X.Etaleᵒᵖ ⥤ Modu
   rw [← sheafifyMap.eq_def, ← toSheafify_naturality_assoc, toSheafify_sheafifyLift,
     Category.comp_id]
 
--- The isomorphism `constantSheafIsoLocallyConstantModule` restricts to the inclusion of the
--- constant presheaf.
+-- The isomorphism `constantSheafIsoLocallyConstantModule` restricts to the canonical map from the
+-- constant presheaf, sending a value to its constant function.
 @[reassoc]
 lemma toSheafify_comp_constantSheafIsoLocallyConstantModule_hom :
     toSheafify X.smallEtaleTopology _ ≫ (constantSheafIsoLocallyConstantModule X R M).hom.hom =

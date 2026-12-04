@@ -54,6 +54,19 @@ example (U : Cᵒᵖ) (p : T.P.obj.obj U) (m : M.obj.obj U) :
 
 /-- `diff` inverts the action at a base point. -/
 example (U : Cᵒᵖ) (p₀ q : T.P.obj.obj U) : T.act U p₀ (T.diff U p₀ q) = q :=
-  T.act_diff U p₀ q
+  Equiv.ofBijective_apply_symm_apply _ (T.bijective U p₀) q
+
+/-- Restriction sends the class of `(m, [p])` to the class of `(m|_V, [p|_V])`. -/
+example {U V : Cᵒᵖ} (f : U ⟶ V) (m : M.obj.obj U) (p : T.P.obj.obj U) :
+    (T.extensionPresheaf.map f).hom (Submodule.Quotient.mk (m, Finsupp.single p 1) : T.Sections U) =
+      Submodule.Quotient.mk ((M.obj.map f).hom m, Finsupp.single (T.P.obj.map f p) 1) := by
+  change (Submodule.Quotient.mk (T.restrict f (m, Finsupp.single p 1)) : T.Sections V) = _
+  simp [SheafTorsor.restrict]
+
+/-- The retraction at `p₀` sends `(m, r [p₀ · n])` to `m + r • n`. -/
+example (U : Cᵒᵖ) (p₀ : T.P.obj.obj U) (m n : M.obj.obj U) (r : R) :
+    T.retraction U p₀ (m, Finsupp.single (T.act U p₀ n) r) = m + r • n := by
+  simp [SheafTorsor.retraction, SheafTorsor.diff, Finsupp.linearCombination_single,
+    Equiv.ofBijective_symm_apply_apply]
 
 end MathlibExtTest.CategoryTheory.Sites.SheafTorsorExtensionPresheaf
