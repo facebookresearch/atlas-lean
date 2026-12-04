@@ -400,7 +400,7 @@ example {I₀ β₀ : ℝ} (hI₀ : 0 < I₀) : ∃ ε₀ > 0, ∃ C κ : ℝ, 0
       rw [endemicInfected_monodSlowFlow, one_mul,
         (hasDerivAt_monod (by linarith [exp_pos (-(2 * τ))])).deriv]
       have : 0 < (1 + exp (-(2 * τ))) ^ 2 := by positivity
-      exact div_neg_of_neg_of_pos (by norm_num) this) hI₀
+      exact div_neg_of_neg_of_pos (by norm_num) this) β₀ hI₀
   refine ⟨ε₀, hε₀, C, κ, hκ, fun ε hε => ?_⟩
   obtain ⟨⟨S, I, β, hsol, hS0, hI0, hβ0⟩, hbd⟩ := hT ε hε
   refine ⟨S, I, β, hsol, hS0, hI0, hβ0, fun τ hτ => ?_⟩

@@ -21,6 +21,7 @@ import MathlibExt.Analysis.ODE.LaSalle
 import MathlibExt.Analysis.ODE.CompactSublevel
 import MathlibExt.Analysis.ODE.LinearizedStability
 import MathlibExt.Analysis.ODE.TubeBootstrap
+import MathlibExt.Analysis.ODE.ScalarAutonomous
 import Domains.Biology.Epidemiology.BehavioralFeedbackSIR.Basic
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Algebra.Order.Monovary
@@ -87,7 +88,7 @@ In the rescaled variables `S̃ = ε S`, `c̃ = c / ε` and the slow time `τ = �
   contact rate tends to `γ / cs` for every `u > 0`, and the contact rate after a step of `u` from
   a steady state depends only on the ratio of the new to the old value of `u`; (5)
   `u = h⁻¹(g(γ / cs)) / I*` puts the endemic level at `I* > 0`.
-* `tikhonov_approximation`: item (3) on its own.
+* `tikhonov_approximation`: item (3) on its own, for any sign of `γ`.
 
 ## Proofs
 
@@ -539,25 +540,6 @@ private lemma isSolution_of_logSolution {x : ℝ → ℝ × ℝ}
     have := (hasFDerivAt_snd (𝕜 := ℝ) (p := x t)).comp_hasDerivAt t (hx t ht)
     simpa [logField, Function.comp_def] using this
 
-/-- Forward uniqueness for a locally Lipschitz autonomous field on `ℝ × ℝ`. -/
-private lemma eq_of_locallyLipschitz {F : ℝ × ℝ → ℝ × ℝ} (hF : LocallyLipschitz F)
-    {X Y : ℝ → ℝ × ℝ} (hX : ∀ t, 0 ≤ t → HasDerivAt X (F (X t)) t)
-    (hY : ∀ t, 0 ≤ t → HasDerivAt Y (F (Y t)) t) (h0 : X 0 = Y 0) :
-    ∀ t, 0 ≤ t → X t = Y t := by
-  intro T hT
-  have hXc : ContinuousOn X (Icc 0 T) := fun t ht => (hX t ht.1).continuousAt.continuousWithinAt
-  have hYc : ContinuousOn Y (Icc 0 T) := fun t ht => (hY t ht.1).continuousAt.continuousWithinAt
-  set K := X '' Icc 0 T ∪ Y '' Icc 0 T
-  have hK : IsCompact K :=
-    (isCompact_Icc.image_of_continuousOn hXc).union (isCompact_Icc.image_of_continuousOn hYc)
-  obtain ⟨L, hL⟩ := (hF.locallyLipschitzOn (s := K)).exists_lipschitzOnWith_of_compact hK
-  have := ODE_solution_unique_of_mem_Icc_right (v := fun _ => F) (s := fun _ => K) (K := L)
-    (fun _ _ => hL) hXc (fun t ht => (hX t ht.1).hasDerivWithinAt)
-    (fun t ht => Or.inl ⟨t, Ico_subset_Icc_self ht, rfl⟩) hYc
-    (fun t ht => (hY t ht.1).hasDerivWithinAt)
-    (fun t ht => Or.inr ⟨t, Ico_subset_Icc_self ht, rfl⟩) h0
-  exact this ⟨hT, le_rfl⟩
-
 /-- The infectives of a solution with `I(0) > 0` stay positive, as
 `I(t) = I(0) e^{∫₀ᵗ (cs β - γ)}`. -/
 private lemma IsSolution.infected_pos {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
@@ -593,12 +575,13 @@ private lemma isSolution_unique (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h
     (h₂ : IsSolution g h cs γ α u I' β') (hI0 : 0 < I 0) (hI : I 0 = I' 0) (hβ : β 0 = β' 0) :
     ∀ t, 0 ≤ t → I t = I' t ∧ β t = β' t := by
   have hI0' : 0 < I' 0 := hI ▸ hI0
-  have key := eq_of_locallyLipschitz
+  have key := MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn
     (contDiff_logField (cs := cs) (γ := γ) (α := α) hg hh hu).locallyLipschitz
-    (hasDerivAt_log_of_isSolution h₁ hI0) (hasDerivAt_log_of_isSolution h₂ hI0')
+    (fun t ht => (hasDerivAt_log_of_isSolution h₁ hI0 t ht).hasDerivWithinAt)
+    (fun t ht => (hasDerivAt_log_of_isSolution h₂ hI0' t ht).hasDerivWithinAt)
     (by rw [hI, hβ])
   intro t ht
-  have hk := Prod.ext_iff.1 (key t ht)
+  have hk := Prod.ext_iff.1 (key (mem_Ici.2 ht))
   simp only at hk
   refine ⟨?_, hk.2⟩
   rw [← exp_log (h₁.infected_pos hI0 t ht), ← exp_log (h₂.infected_pos hI0' t ht), hk.1]
@@ -3487,16 +3470,16 @@ private lemma exists_isFullSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ
 /-! ### The Tikhonov approximation -/
 
 /-- **Tikhonov approximation of the adaptive-contact-rate SIR model on a finite window.** Let
-`c, γ, α, u > 0`, let `g : ℝ → ℝ` be `C¹` and strictly increasing on `ℝ`, and let `h : ℝ → ℝ` be
-`C¹` and strictly decreasing on `[0, ∞)`. Let `T > 0` and let `S̄` solve the reduced slow equation
-`S̄' = -c β_e S̄ I_e` on `[0, T]` (derivatives within `[0, T]`), where at `cs = c S̄`,
-`β_e = γ / cs` and `I_e = h⁻¹(g(γ / cs)) / u` (`endemicInfected`), and suppose that for every
-`τ ∈ [0, T]`: `S̄(τ) > 0`, (A4) holds at `cs = c S̄(τ)` (`g(γ / cs)` lies in the interior of
-`h '' [0, ∞)`), `g'(γ / cs) > 0` and `h'(u I_e) < 0`. Then for every `I₀ > 0` and `β₀` there are
-`ε₀ > 0`, `C` and `κ > 0` such that for every `ε ∈ (0, ε₀)` the full model in slow time
-(`IsFullSolution`: `S̃' = -c β S̃ I`, `ε I' = (c S̃ β - γ) I`, `ε β' = -α (g(β) - h(u I))`) has a
-solution on `[0, T]` with initial state `(S̄(0), I₀, β₀)`, and every such solution satisfies, for
-every `τ ∈ [0, T]`, `|S̃(τ) - S̄(τ)| ≤ C ε` and
+`c, α, u > 0`, let `γ` be any real number, let `g : ℝ → ℝ` be `C¹` and strictly increasing on `ℝ`,
+and let `h : ℝ → ℝ` be `C¹` and strictly decreasing on `[0, ∞)`. Let `T > 0` and let `S̄` solve
+the reduced slow equation `S̄' = -c β_e S̄ I_e` on `[0, T]` (derivatives within `[0, T]`), where
+at `cs = c S̄`, `β_e = γ / cs` and `I_e = h⁻¹(g(γ / cs)) / u` (`endemicInfected`), and suppose
+that for every `τ ∈ [0, T]`: `S̄(τ) > 0`, (A4) holds at `cs = c S̄(τ)` (`g(γ / cs)` lies in the
+interior of `h '' [0, ∞)`), `g'(γ / cs) > 0` and `h'(u I_e) < 0`. Then for every `I₀ > 0` and
+every `β₀` there are `ε₀ > 0`, `C` and `κ > 0` such that for every `ε ∈ (0, ε₀)` the full model
+in slow time (`IsFullSolution`: `S̃' = -c β S̃ I`, `ε I' = (c S̃ β - γ) I`,
+`ε β' = -α (g(β) - h(u I))`) has a solution on `[0, T]` with initial state `(S̄(0), I₀, β₀)`, and
+every such solution satisfies, for every `τ ∈ [0, T]`, `|S̃(τ) - S̄(τ)| ≤ C ε` and
 `dist ((I(τ), β(τ)), (I_e, β_e)) ≤ C (e^{-κ τ / ε} + ε)` (maximum distance), with `(I_e, β_e)`
 taken at `cs = c S̄(τ)`. This bounds only the distance from the quasi-steady state, and `ε₀`, `C`
 and `κ` depend on `(I₀, β₀)`; it does not compare `(I, β)` with a solution of the reduced model
@@ -3519,7 +3502,7 @@ theorem tikhonov_approximation {c : ℝ} (hc : 0 < c) (hα : 0 < α) (hu : 0 < u
     (hA4 : ∀ τ ∈ Icc 0 T, g (γ / (c * Sbar τ)) ∈ interior (h '' Ici 0))
     (hg' : ∀ τ ∈ Icc 0 T, 0 < deriv g (γ / (c * Sbar τ)))
     (hh' : ∀ τ ∈ Icc 0 T, deriv h (u * endemicInfected g h (c * Sbar τ) γ u) < 0)
-    {I₀ β₀ : ℝ} (hI₀ : 0 < I₀) :
+    {I₀ : ℝ} (β₀ : ℝ) (hI₀ : 0 < I₀) :
     ∃ ε₀ > 0, ∃ C κ : ℝ, 0 < κ ∧ ∀ ε ∈ Ioo 0 ε₀,
       (∃ S I β : ℝ → ℝ, IsFullSolution g h c γ α u ε T S I β ∧ S 0 = Sbar 0 ∧ I 0 = I₀ ∧
         β 0 = β₀) ∧
@@ -3528,7 +3511,7 @@ theorem tikhonov_approximation {c : ℝ} (hc : 0 < c) (hα : 0 < α) (hu : 0 < u
           dist (I τ, β τ) (endemicInfected g h (c * Sbar τ) γ u, γ / (c * Sbar τ)) ≤
             C * (exp (-(κ * τ / ε)) + ε) := by
   obtain ⟨ε₀, hε₀, C, κ, B, hκ, hbd⟩ := tikhonov_bounds hc hα hu hg hh hmono hanti hT hSbar hpos
-    hA4 hg' hh' hI₀
+    hA4 hg' hh' (β₀ := β₀) hI₀
   refine ⟨ε₀, hε₀, C, κ, hκ, fun ε hε => ⟨?_, fun S I β hsol hS0 hI0 hβ0 τ hτ =>
     ⟨(hbd ε hε T ⟨hT.le, le_rfl⟩ S I β hsol hS0 hI0 hβ0 τ hτ).1,
       (hbd ε hε T ⟨hT.le, le_rfl⟩ S I β hsol hS0 hI0 hβ0 τ hτ).2.1⟩⟩⟩
@@ -3659,7 +3642,7 @@ theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu 
             dist (I τ, β τ) (endemicInfected g h (c * Sbar τ) γ u, γ / (c * Sbar τ)) ≤
               C * (exp (-(κ * τ / ε)) + ε)) := by
   refine ⟨?_, ?_, fun c T hc hT Sbar hSbar hpos hA4 hg' hh' I₀ β₀ hI₀ =>
-    tikhonov_approximation hc hα hu hg hh hmono hanti hT hSbar hpos hA4 hg' hh' hI₀⟩
+    tikhonov_approximation hc hα hu hg hh hmono hanti hT hSbar hpos hA4 hg' hh' β₀ hI₀⟩
   · -- item 1
     rintro ⟨Ie, βe, hIe, hfe⟩ βd hfd
     have hfe0 := congr_fun hfe 0
