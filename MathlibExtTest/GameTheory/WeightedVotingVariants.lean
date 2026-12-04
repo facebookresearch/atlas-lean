@@ -129,8 +129,8 @@ example (x : Fin 3 → ℝ) : ¬ IsCoreAllocation majorityGame x := by
   linarith
 
 -- Integral balanced weights, i.e. partitions, never exceed `v(N)` in `[2; 1, 1, 1]`: a partition of
--- three players has at most one block of two or more. Only the fractional half-pair weights detect
--- the empty core.
+-- three players has at most one block of two or more. A fractional family is needed to detect the
+-- empty core; the half-pair weights are one such family, and the next example is another.
 example (w : Finset (Fin 3) → ℝ) (hw : IsIntegralBalancedWeights w) :
     ∑ S : Finset (Fin 3), w S * majorityGame.charFun ↑S ≤ majorityGame.charFun Set.univ := by
   have hN : majorityGame.charFun Set.univ = 1 := by
@@ -175,3 +175,41 @@ example (w : Finset (Fin 3) → ℝ) (hw : IsIntegralBalancedWeights w) :
       linarith
     exact_mod_cast Nat.lt_succ_iff.mp (by exact_mod_cast this)
   exact_mod_cast this
+
+-- Another fractional certificate: weight `1/4` on each pair and `1/2` on the grand coalition. Each
+-- player lies in two pairs and the grand coalition, `1/4 + 1/4 + 1/2 = 1`, and the weighted worth
+-- is `3/4 + 1/2 = 5/4 > 1`.
+example : ¬ IsBalanced majorityGame := by
+  let w : Finset (Fin 3) → ℝ := fun S =>
+    if S.card = 2 then 1 / 4 else if S.card = 3 then 1 / 2 else 0
+  have hw : IsBalancedWeights w := by
+    refine ⟨by simp [w], fun S => by simp only [w]; split_ifs <;> norm_num, fun j => ?_⟩
+    have h2 : ((univ.filter (j ∈ ·)).filter fun S : Finset (Fin 3) => S.card = 2).card = 2 := by
+      revert j
+      decide
+    have h3 : ((univ.filter (j ∈ ·)).filter fun S : Finset (Fin 3) => S.card = 3).card = 1 := by
+      revert j
+      decide
+    have hsplit : ∀ S : Finset (Fin 3), w S =
+        (if S.card = 2 then 1 / 4 else 0) + (if S.card = 3 then 1 / 2 else 0) := by
+      intro S
+      simp only [w]
+      split_ifs <;> first | omega | norm_num
+    rw [sum_congr rfl fun S _ => hsplit S, sum_add_distrib, ← sum_filter, ← sum_filter,
+      sum_const, sum_const, h2, h3]
+    norm_num
+  have hgap : ∑ S : Finset (Fin 3), w S * majorityGame.charFun ↑S = 5 / 4 := by
+    have hterm (S : Finset (Fin 3)) : w S * majorityGame.charFun ↑S =
+        (if S.card = 2 then 1 / 4 else 0) + (if S.card = 3 then 1 / 2 else 0) := by
+      rw [majorityGame_charFun]
+      simp only [w]
+      split_ifs <;> first | omega | norm_num
+    have h2 : (univ.filter fun S : Finset (Fin 3) => S.card = 2).card = 3 := by decide
+    have h3 : (univ.filter fun S : Finset (Fin 3) => S.card = 3).card = 1 := by decide
+    rw [sum_congr rfl fun S _ => hterm S, sum_add_distrib, ← sum_filter, ← sum_filter,
+      sum_const, sum_const, h2, h3]
+    norm_num
+  intro h
+  have := (isBalanced_iff_forall_isBalancedWeights _).1 h w hw
+  rw [hgap, ← coe_univ, majorityGame_charFun] at this
+  norm_num at this
