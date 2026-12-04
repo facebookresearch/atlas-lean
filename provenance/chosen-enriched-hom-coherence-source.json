@@ -2,16 +2,40 @@
   "schema": "atlas-chosen-enriched-hom-coherence-source/v1",
   "source_files": [
     {
-      "module": "MathlibExt.CategoryTheory.Enriched.HomFamilyTransport",
-      "path": "MathlibExt/CategoryTheory/Enriched/HomFamilyTransport.lean",
-      "sha256": "10a5aafab65a6ef8e2e8afb9e073c03c59855aaf7065a20e0bc228893b64d557",
-      "lines": 173
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.BifibrantEnrichedHomComparison",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/BifibrantEnrichedHomComparison.lean",
+      "sha256": "198bae70194462eee1f820c73484e918d455f56d995cb92b75aa13a125b695b7",
+      "lines": 163
     },
     {
-      "module": "MathlibExt.CategoryTheory.Enriched.BivariantHomChange",
-      "path": "MathlibExt/CategoryTheory/Enriched/BivariantHomChange.lean",
-      "sha256": "c044ae7e6e818b0ab11bbd68a9c7d6ad7e5550da55d704933d699d9807421d3d",
-      "lines": 125
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.BrownSourceFunctor",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/BrownSourceFunctor.lean",
+      "sha256": "585180d2661ee4799727f651375147f958069abba6ce84b7930b8fc8d8ec99b6",
+      "lines": 77
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenDerivedEnrichedComposition",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenDerivedEnrichedComposition.lean",
+      "sha256": "d1a1636b77ac1a6d29dcb744d78b0ccee5ef2fdd72fcc4fe8f400253a2d1afd5",
+      "lines": 147
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocalization",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedHomLocalization.lean",
+      "sha256": "9870fc9b98994f10aa9d4546c99f7c64d521905f3e956d5b9ae70262896629ca",
+      "lines": 239
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedHomClassesFromAdjunctions",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedHomClassesFromAdjunctions.lean",
+      "sha256": "b65d33db4a3235890c8b8f3ace89b85717ca800e5a276fed82cfe18e7614d5f9",
+      "lines": 77
+    },
+    {
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceIso",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceIso.lean",
+      "sha256": "2b06a87e91ae3f819d4d3c83c2d8b1b36c1ad5d16ae0439273765851dbd31788",
+      "lines": 123
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ProjectedEnrichedHomChange",
@@ -20,59 +44,35 @@
       "lines": 76
     },
     {
-      "module": "MathlibExt.AlgebraicTopology.ModelCategory.BifibrantEnrichedHomComparison",
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/BifibrantEnrichedHomComparison.lean",
-      "sha256": "198bae70194462eee1f820c73484e918d455f56d995cb92b75aa13a125b695b7",
-      "lines": 163
-    },
-    {
-      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedReplacementChoiceIso",
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedReplacementChoiceIso.lean",
-      "sha256": "0f88c08d8cb9f74f710ad1276e0b602996b0a6f17acca196e3c3c0ab1fd46ec6",
-      "lines": 212
-    },
-    {
-      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenDerivedEnrichedComposition",
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenDerivedEnrichedComposition.lean",
-      "sha256": "ebd428b8e59bb667fdf4dfd2410b18d8f7ce963d657dfe07137017f0abe7b02c",
-      "lines": 161
-    },
-    {
-      "module": "MathlibExt.AlgebraicTopology.ModelCategory.DerivedEnrichedChoiceCoherence",
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/DerivedEnrichedChoiceCoherence.lean",
-      "sha256": "2f5b27f2dfbaa7f83bac0c2ac921951490e4d93efb7e4e25cddd7b13ea07bd41",
-      "lines": 151
+      "module": "MathlibExt.AlgebraicTopology.ModelCategory.QuillenAdjunction",
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/QuillenAdjunction.lean",
+      "sha256": "acf026571af08b56c5563b7fd3320c1ab5f75f112a4aeb01f03a6423278fc27d",
+      "lines": 398
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ReplacementEnrichedHomMap",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReplacementEnrichedHomMap.lean",
-      "sha256": "115094a1291fac81ac107b20e916980db76b36ca48c2ccb284d4a22a8b122da7",
-      "lines": 178
+      "sha256": "7aba5b078e360adf34600a1005ed7489baa7f95dbec6c5b67222b248b4f15712",
+      "lines": 66
     },
     {
-      "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocalization",
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedHomLocalization.lean",
-      "sha256": "106102b9a45199aa5b22fa393d367a76800f71376e7b8f2bafc5ac750d561a77",
-      "lines": 273
+      "module": "MathlibExt.CategoryTheory.Enriched.BivariantHomChange",
+      "path": "MathlibExt/CategoryTheory/Enriched/BivariantHomChange.lean",
+      "sha256": "f9e2c09ac01a277454f59f07013b4e4c9a40f1f62ce5ff2de6518b9ebea745fd",
+      "lines": 69
     },
     {
-      "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedHomClassesFromAdjunctions",
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/EnrichedHomClassesFromAdjunctions.lean",
-      "sha256": "e35e69196878bf53d0ec56e4a5ac836efc56fe7d78632fb13c588fa6bf21be93",
-      "lines": 102
+      "module": "MathlibExt.CategoryTheory.Enriched.HomTransport",
+      "path": "MathlibExt/CategoryTheory/Enriched/HomTransport.lean",
+      "sha256": "95e4922e702eb58b650fab6f08af8517cf99c4847c7b448bbdb182abe77dd9c4",
+      "lines": 209
     }
   ],
-  "semantic_client": {
-    "path": "MathlibExtTest/CategoryTheory/Enriched/HomFamilyTransportNoninitialTest.lean",
-    "sha256": "5f16bdf0e725031ebb8ed069de2b470af40e42a3afbfb56ba772a5639215b439",
-    "lines": 106,
-    "meaning": "Noninitial ZMod-2 full Hom; translation changes identity, composition and comparison and preserves the comparison unit equation."
-  },
   "credits": {
     "brown_factorization_argument": "Tsutomu Okano and Avocado",
     "existing_file_copyright_notices_retained": true
   },
-  "mathematical_scope": "Hom-family isomorphism transport, bivariant maps, compatible chosen Q/R Hom localization and enriched replacement-choice coherence.",
+  "mathematical_scope": "Full enriched Hom changes, chosen Q/R Hom bifunctor localization and its replacement-choice natural isomorphism; an enrichment for each individual choice using the existing Hom transport. No intrinsic enriched choice coherence is claimed.",
   "requirements": [
     "Enriched ordinary source category over a monoidal value model category",
     "Original separate cofibrant/fibrant replacement records",
@@ -85,22 +85,38 @@
     "strict_kernel_checks": true,
     "no_sorry": true,
     "warnings_as_errors": true,
-    "checked_api_declarations": 54,
+    "lean_threads": 1,
+    "heap_limit_mib": 8192,
+    "compiled_production_cone_modules": 13,
+    "checked_api_axiom_sets": 16,
     "axioms": [
-      "propext",
       "Classical.choice",
-      "Quot.sound"
+      "Quot.sound",
+      "propext"
     ],
-    "new_checked_current_Main_binding": true,
-    "unchanged_native_providers_reused_without_replay": true,
-    "semantic_client_qualified": true,
-    "full_repository_build_performed": false,
-    "local_independent_review_performed": false
+    "semantic_clients_checked": 2,
+    "full_repository_build_performed": false
   },
   "separate_remaining": [
     "Native model/tensor/cotensor SM7 producer",
-    "Canonical monoidal Ho(V) and its actual lax monoidal weak projection",
-    "Recognition of ordinary unit-components as the canonical Ho(C) morphisms",
-    "Native iterated-stabilization and independent-shift presentation claims"
+    "Lax monoidality of the weak projection for the derived monoidal value category",
+    "Recognition of ordinary unit-components as the canonical source localization morphisms",
+    "Enriched comparison between independently constructed choices and its intrinsic coherence"
+  ],
+  "semantic_clients": [
+    {
+      "module": "MathlibExtTest.AlgebraicTopology.ModelCategory.DerivedEnrichedHom",
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/DerivedEnrichedHom.lean",
+      "sha256": "27806a613bd3e22d5963da66c4bb0f33664e1388e171e7baa1085484da9c418b",
+      "lines": 181,
+      "meaning": "Combined imports; PointsetData compatibility, localized generator actions, actual comparison paths, independent localized identity representative for a changed counit, chosen unit and composition."
+    },
+    {
+      "module": "MathlibExtTest.CategoryTheory.Enriched.HomFamilyTransportNoninitialTest",
+      "path": "MathlibExtTest/CategoryTheory/Enriched/HomFamilyTransportNoninitialTest.lean",
+      "sha256": "e53ae96f57cd0375a52e91616c5b5d9b4f2801885239166450ab04a1604d8dfa",
+      "lines": 113,
+      "meaning": "Noninitial ZMod-2 Hom; translation changes identity, composition and comparison, which recovers the original unit."
+    }
   ]
 }

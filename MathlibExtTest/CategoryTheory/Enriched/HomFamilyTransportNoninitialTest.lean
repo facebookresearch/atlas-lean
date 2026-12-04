@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.Enriched.HomFamilyTransport
+public import MathlibExt.CategoryTheory.Enriched.HomTransport
 public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 public import Mathlib.CategoryTheory.Limits.Types.Colimits
 public import Mathlib.CategoryTheory.SingleObj
@@ -48,7 +48,8 @@ private def theta (X Y : Index) : family X Y ≅ (X ⟶[Type] Y) :=
 
 @[instance_reducible]
 private def transported : EnrichedCategory (Type) Index :=
-  Enriched.HomFamilyTransport.transport family theta
+  EnrichedHomTransport.enrichedCategoryOnOriginalObjects family
+    (fun X Y => (theta X Y).symm)
 
 private theorem flip_ne_one : flip ≠ (1 : FlipGroup) := by decide
 
@@ -90,15 +91,21 @@ private theorem multiplication_changes :
 private def originalTheta (X Y : Index) : family X Y ≅ (X ⟶[Type] Y) :=
   Iso.refl _
 
+private def comparison :=
+  EnrichedHomTransport.comparisonFunctor family (fun X Y => (theta X Y).symm)
+    family originalTheta
+
+private def comparisonMap (X Y : Index) : FlipGroup ⟶ FlipGroup :=
+  @EnrichedFunctor.map (Type) _ _ Index transported Index
+    (EnrichedHomTransport.enrichedCategoryOnOriginalObjects family originalTheta) comparison X Y
+
 private theorem comparison_changes_one :
-    (Enriched.HomFamilyTransport.comparison family theta family originalTheta star star)
-      (1 : FlipGroup) = flip := by
+    comparisonMap star star (1 : FlipGroup) = flip := by
   change flip * 1 = flip
   exact mul_one _
 
 private theorem comparison_unit_value :
-    ((Enriched.HomFamilyTransport.identity family theta star) ≫
-      Enriched.HomFamilyTransport.comparison family theta family originalTheta star star)
+    ((@eId (Type) _ _ Index transported star) ≫ comparisonMap star star)
       PUnit.unit = (1 : FlipGroup) := by
   change flip * (flip⁻¹ * 1) = 1
   simp
