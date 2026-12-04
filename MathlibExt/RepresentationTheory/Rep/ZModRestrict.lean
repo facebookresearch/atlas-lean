@@ -47,8 +47,9 @@ the carrier and G-action. The case n=0 is included.
 Res(A) is the ℤ-linear representation on the additive group
 of A, using the original G-action and integer scalar action. -/
 noncomputable def zmodRestrictInt (n : ℕ) (A : Rep.{v} (ZMod n) G) :
-    Rep ℤ G :=
-  Rep.of (Rep.toZMod 0 A.ρ)
+    Rep ℤ G := by
+  letI : Module (ZMod 0) A := (show Module ℤ A from inferInstance)
+  exact Rep.of (Rep.toZMod 0 A.ρ)
 
 /-- Let n∈ℕ, G a group in universe u and A a ZMod n-representation
 with carrier universe v. The scalar restriction Res(A) to ℤ keeps
@@ -66,8 +67,9 @@ For g∈G and x in the coefficient carrier, the action satisfies
 @[simp]
 theorem zmodRestrictInt_action (n : ℕ) (A : Rep.{v} (ZMod n) G)
     (g : G) (x : zmodRestrictInt n A) :
-    (zmodRestrictInt n A).ρ g x = A.ρ g x :=
-  Rep.toZMod_apply 0 A.ρ g x
+    (zmodRestrictInt n A).ρ g x = A.ρ g x := by
+  letI : Module (ZMod 0) A := (show Module ℤ A from inferInstance)
+  exact Rep.toZMod_apply 0 A.ρ g x
 
 /-- Let n∈ℕ, G a group in universe u and A a ZMod n-representation
 with carrier universe v. The scalar restriction Res(A) to ℤ keeps

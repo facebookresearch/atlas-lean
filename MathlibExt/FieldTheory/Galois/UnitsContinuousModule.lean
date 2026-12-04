@@ -455,7 +455,7 @@ This is the lifted additive unit module of L, regarded as a Gal(L′/K′)-modul
 continuous restriction induced by e. -/
 abbrev sourceModule (e : FieldMap K L K' L') :
     DiscreteAbelianAction.{b, max u (max v (max a (max b w)))} Gal(L'/K') :=
-  (restrictModules (restrictContinuous e)).obj
+  (DiscreteAbelianAction.res (restrictContinuous e)).obj
     (moduleObj.{u, v, max a (max b w)} K L)
 
 /-- The target unit module for an extension embedding.
@@ -473,10 +473,11 @@ units with the Galois action on target units, by the automorphism restriction eq
 def coefficientEquivariant (e : FieldMap K L K' L') :
     DiscreteAbelianAction.EquivariantAddHom (sourceModule.{u, v, w, a, b} e)
       (targetModule.{u, v, w, a, b} e) :=
-  ⟨coefficientAddHom.{u, v, w, a, b} e, fun h x => by
-    apply ULift.ext
-    apply Units.ext
-    exact restrictHom_comm e h (down.{u, v, max a (max b w)} K L x).val⟩
+  { __ := coefficientAddHom.{u, v, w, a, b} e
+    map_smul' := fun h x => by
+      apply ULift.ext
+      apply Units.ext
+      exact restrictHom_comm e h (down.{u, v, max a (max b w)} K L x).val }
 
 /-- The continuous equivariant unit coefficient morphism.
 
@@ -707,9 +708,9 @@ identity field embedding with its target unit module. This isomorphism is the id
 elements. -/
 def coefficientIdentitySourceIso : sourceModule.{u, v, w, u, v} (id K L) ≅
     targetModule.{u, v, w, u, v} (id K L) :=
-  (restrictModulesCongr _ _ (restrictContinuous_id (K := K) (L := L))).app
+  (DiscreteAbelianAction.resCongr _ _ (restrictContinuous_id (K := K) (L := L))).app
       (moduleObj.{u, v, max u (max v w)} K L) ≪≫
-    restrictModulesId.app (moduleObj.{u, v, max u (max v w)} K L)
+    DiscreteAbelianAction.resId.app (moduleObj.{u, v, max u (max v w)} K L)
 
 /-- The bundled coefficient map for identity embeddings.
 
@@ -728,11 +729,11 @@ isomorphic to the source for e restricted along the Galois map for f. This compa
 preserves coefficient elements. -/
 def coefficientCompositionSourceIso (f : FieldMap K' L' K'' L'') (e : FieldMap K L K' L') :
     sourceModule.{u, v, max a (max b w), c, d} (comp f e) ≅
-      (restrictModules (restrictContinuous f)).obj
+      (DiscreteAbelianAction.res (restrictContinuous f)).obj
         (sourceModule.{u, v, max c (max d w), a, b} e) :=
-  (restrictModulesCongr _ _ (restrictContinuous_comp f e)).app
+  (DiscreteAbelianAction.resCongr _ _ (restrictContinuous_comp f e)).app
       (moduleObj.{u, v, max a (max b (max c (max d w)))} K L) ≪≫
-    (restrictModulesComp (restrictContinuous e) (restrictContinuous f)).app
+    (DiscreteAbelianAction.resComp (restrictContinuous e) (restrictContinuous f)).app
       (moduleObj.{u, v, max a (max b (max c (max d w)))} K L)
 
 /-- Composition of bundled unit coefficient morphisms.
@@ -741,7 +742,7 @@ After the canonical source comparison, the restriction of the coefficient morphi
 followed by the coefficient morphism for f equals the coefficient morphism for f ∘ e. -/
 theorem coefficientMap_comp (f : FieldMap K' L' K'' L'') (e : FieldMap K L K' L') :
     (coefficientCompositionSourceIso.{u, v, w, a, b, c, d} f e).hom ≫
-        (restrictModules (restrictContinuous f)).map
+        (DiscreteAbelianAction.res (restrictContinuous f)).map
           (coefficientMap.{u, v, max c (max d w), a, b} e) ≫
         coefficientMap.{a, b, max u (max v w), c, d} f =
       coefficientMap.{u, v, max a (max b w), c, d} (comp f e) := by
@@ -1033,7 +1034,7 @@ composite. -/
     [Field K''] [Field L''] [Algebra K'' L''] [IsGalois K'' L'']
     (f : FieldMap K' L' K'' L'') (e : FieldMap K L K' L'),
     (FieldMap.coefficientCompositionSourceIso.{u, v, w, a, b, c, d} f e).hom ≫
-        (restrictModules (FieldMap.restrictContinuous f)).map
+        (DiscreteAbelianAction.res (FieldMap.restrictContinuous f)).map
           (FieldMap.coefficientMap.{u, v, max c (max d w), a, b} e) ≫
         FieldMap.coefficientMap.{a, b, max u (max v w), c, d} f =
       FieldMap.coefficientMap.{u, v, max a (max b w), c, d} (FieldMap.comp f e)
