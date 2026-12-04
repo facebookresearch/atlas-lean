@@ -21,3 +21,13 @@ Algebraic field extensions and closures: minimal polynomials, separable and pure
 - [Every field has an algebraic closure](algebraic-closure-existence.md)
 - [Every polynomial over a field has a splitting field](splitting-field-existence.md)
 - [Separable extension](separable-extension.md)
+
+## Additional statements
+
+- [Finitely many algebraic elements generate a finite extension](finite-algebraic-adjoin.md)
+
+- [Normal closures of field extensions](normal-closures/README.md)
+
+- [Perfect and purely inseparable closures](perfect-closures/README.md)
+
+- [Prime-to-ell field extensions](prime-to-ell-extensions/README.md)
