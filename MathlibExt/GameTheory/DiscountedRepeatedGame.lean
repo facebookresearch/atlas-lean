@@ -65,14 +65,17 @@ def IsSubgamePerfect [DecidableEq ι] (G : StrategicGame ι A) (δ : ℝ) (σ : 
   ∀ (h : History A) (i : ι) (f : History A → A i),
     value G δ (deviate σ i f) h i ≤ value G δ σ h i
 
-/-- Compare a single change of action followed by the prescribed continuation at the history
-that the change actually produces. -/
+/-- At every public history, for every player and alternative action, taking that action once
+and then resuming the prescribed policy at the resulting history gives the player no more
+than following the policy from the original history. -/
 def OneShot [DecidableEq ι] (G : StrategicGame ι A) (δ : ℝ) (σ : Policy A) : Prop :=
   ∀ (h : History A) (i : ι) (a : A i),
     let b := Function.update (σ h) i a
     (1 - δ) * G.payoff i b + δ * value G δ σ (b :: h) i ≤ value G δ σ h i
 
-/-- The first payoff and the discounted continuation add up to the normalized series. -/
+/-- If `0 ≤ δ < 1` and `|G.payoff i a| ≤ M` for every joint action `a`, player `i`'s value
+at `h` is the weighted current payoff `(1 - δ) * G.payoff i (σ h)` plus `δ` times that
+player's value after the joint move `σ h`. -/
 theorem value_rec (G : StrategicGame ι A) {δ M : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1)
     (σ : Policy A) (h : History A) (i : ι) (hb : ∀ a, |G.payoff i a| ≤ M) :
     value G δ σ h i = (1 - δ) * G.payoff i (σ h) + δ * value G δ σ (σ h :: h) i := by
@@ -89,7 +92,8 @@ theorem value_rec (G : StrategicGame ι A) {δ M : ℝ} (hδ : 0 ≤ δ) (h1 : �
   rw [hsum.tsum_eq_zero_add, pow_zero, one_mul, tsum_congr ht, tsum_mul_left]
   ring
 
-/-- A uniform bound on stage payoffs is also a bound on normalized continuation values. -/
+/-- For `0 ≤ δ < 1`, if `|G.payoff i a| ≤ M` for every joint action `a`, player `i`'s
+normalized continuation payoff has absolute value at most `M` after every history. -/
 theorem abs_value_le (G : StrategicGame ι A) {δ M : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1)
     (σ : Policy A) (h : History A) (i : ι) (hb : ∀ a, |G.payoff i a| ≤ M) :
     |value G δ σ h i| ≤ M := by
@@ -120,7 +124,8 @@ private theorem value_eq_of_length (G : StrategicGame ι A) (δ : ℝ) {σ τ : 
   congr 1
   exact tsum_congr fun n => congrArg (fun b => δ ^ n * G.payoff i b) (same_play_of_length heq n)
 
-/-- A full-continuation equilibrium passes every one-period comparison. -/
+/-- For `0 ≤ δ < 1`, if `|G.payoff i a| ≤ M` for every player `i` and joint action `a`,
+a subgame-perfect policy passes the one-shot test at every public history. -/
 theorem IsSubgamePerfect.oneShot [DecidableEq ι] {G : StrategicGame ι A} {δ M : ℝ}
     (hδ : 0 ≤ δ) (h1 : δ < 1) (hb : ∀ i a, |G.payoff i a| ≤ M) {σ : Policy A}
     (hs : IsSubgamePerfect G δ σ) : OneShot G δ σ := by
@@ -174,9 +179,9 @@ theorem isSubgamePerfect_iff_oneShot [DecidableEq ι] (G : StrategicGame ι A) {
     (fun n => gain_bound hδ h1 hb hs i f n h))
   linarith
 
-/-- If the realized stage payoffs of two continuations agree up to date `n`, their
-normalized values differ by at most `2 M δⁿ`. This gives continuity at infinity even
-when the two profiles differ at every following date. -/
+/-- Suppose `0 ≤ δ < 1` and `|G.payoff i a| ≤ M` for every joint action `a`. If player `i`'s
+realized payoffs from the two continuations agree at every date `t < n`, the absolute
+difference between that player's normalized values is at most `2 * M * δ ^ n`. -/
 theorem abs_value_sub_le_of_prefix (G : StrategicGame ι A) {δ M : ℝ} (hδ : 0 ≤ δ) (h1 : δ < 1)
     (σ τ : Policy A) (h k : History A) (i : ι) (hb : ∀ a, |G.payoff i a| ≤ M) (n : ℕ)
     (heq : ∀ t < n, G.payoff i (σ (historyAt σ h t)) = G.payoff i (τ (historyAt τ k t))) :
