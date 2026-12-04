@@ -71,7 +71,7 @@ theorem welfareChoice_eq_left {ι A : Type*} [Fintype ι] {a b : A} {v : ι → 
     (h : welfare v b ≤ welfare v a) : welfareChoice a b v = a :=
   ite_eq_left h
 
-/-- **The second alternative wins only with strictly larger welfare.** If `a` has strictly less
+/-- **The second alternative wins when its welfare is strictly larger.** If `a` has strictly less
 welfare than `b`, the choice is `b`. -/
 theorem welfareChoice_eq_right {ι A : Type*} [Fintype ι] {a b : A} {v : ι → A → ℝ}
     (h : welfare v a < welfare v b) : welfareChoice a b v = b :=
