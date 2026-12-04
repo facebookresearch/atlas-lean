@@ -2,6 +2,8 @@
 
 Distribution-free and semiparametric methods: empirical distribution functions (Glivenko–Cantelli), U-statistics, the Kaplan–Meier estimator, Cox partial likelihood and the log-rank test, and design-based causal inference with potential outcomes. Reliability and monitoring: failure probabilities and their Monte Carlo estimates, failure events of systems whose components follow damage paths, with the physics-of-failure models of fracture, Paris-law fatigue crack growth and Palmgren–Miner damage, margins of safety and shaft sizing, failure probabilities given a monitored reading, and annual losses from Poisson occurrence models. Park and Pham's theorem on when the supremum of a positive empirical process over a finite family of nonnegative functions is large compared with its expectation is under [suprema of selector and empirical processes](../high-dimensional-probability/suprema-of-selector-and-empirical-processes/README.md) in High-dimensional and geometric probability.
 
+Start with the undergraduate [reading path from empirical distributions to ranks, signs and smoothing](distribution-freeness-of-ranks/signs-ranks-and-smoothing/README.md) for a five-pair sign test and a contrasting density-estimation lab.
+
 - [Aalen–Johansen estimator and multi-state models](aalen-johansen-estimator-and-multi-state-models/README.md)
 - [Censored survival data](censored-survival-data/README.md)
 - [Competing risks](competing-risks/README.md)
