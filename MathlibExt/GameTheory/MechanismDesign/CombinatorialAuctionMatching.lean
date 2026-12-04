@@ -11,14 +11,13 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Fold
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Set.Pairwise.Basic
 public import Mathlib.Order.Bounds.Defs
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Set.Finite.Lemmas
-import Mathlib.Tactic.Linarith
 
 /-!
 # Unit-demand welfare is weighted bipartite matching
@@ -38,15 +37,15 @@ each item to at most one bidder. Its weight is the sum of the weights of the mat
 * `matchingWeight_le_unitDemandWelfare`: conversely a matching is itself a feasible allocation,
   and its unit-demand welfare is at least its weight; equality holds when the matched weights are
   nonnegative (`matchingWeight_eq_unitDemandWelfare`).
-* `isGreatest_unitDemandWelfare_iff`, `exists_isGreatest_unitDemandWelfare`: the maximum
-  unit-demand welfare over feasible allocations exists and equals the maximum weight of a
-  matching.
+* `isGreatest_unitDemandWelfare_iff` equates the two notions of maximum. With finitely many
+  bidders and items, `exists_isGreatest_unitDemandWelfare` shows this maximum is attained.
 
 ## References
 
 * Blumrosen and Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory* (2007),
-  Definition 11.17 and §11.7.1.
-* T. Roughgarden, CS364A lecture notes, Stanford, Fall 2013, Lecture 8, §§1–2.
+  Definition 11.17 (unit-demand valuations).
+* T. Roughgarden, CS364B, Winter 2014, Lecture 2, “Unit-Demand Bidders and Walrasian
+  Equilibria”, [§1.2](https://timroughgarden.org/w14/l/l22.pdf) (weighted matching).
 -/
 
 @[expose] public section
@@ -86,16 +85,16 @@ theorem le_unitDemand_of_mem (w : M → ℝ) {S : Finset M} {j : M} (hj : j ∈ 
 
 /-- **Singleton bundles.** A single item is worth its weight, or `0` if the weight is
 negative. -/
-theorem unitDemand_singleton [DecidableEq M] (w : M → ℝ) (j : M) :
+theorem unitDemand_singleton (w : M → ℝ) (j : M) :
     unitDemand w {j} = max (w j) 0 := fold_singleton
 
 /-- **Free disposal.** A unit-demand valuation is monotone. -/
 theorem unitDemand_mono (w : M → ℝ) : Monotone (unitDemand w) := fun _ T hST =>
   unitDemand_le_iff.2 ⟨unitDemand_nonneg w T, fun _ hj => le_unitDemand_of_mem w (hST hj)⟩
 
-/-- **One item suffices.** Every bundle contains at most one item whose weight, summed over
-that subset, is the unit-demand value: a best item if some item has positive weight, nothing
-otherwise. -/
+/-- **One item suffices.** Each bundle `S` has a subset `T` of at most one item whose total
+weight equals the unit-demand value of `S`. Take a singleton containing any best item if some
+item has positive weight; otherwise take the empty set. -/
 theorem exists_subset_card_le_one_sum_eq (w : M → ℝ) (S : Finset M) :
     ∃ T ⊆ S, #T ≤ 1 ∧ ∑ j ∈ T, w j = unitDemand w S := by
   classical
@@ -151,17 +150,18 @@ def unitDemandWelfare [Fintype ι] (w : ι → M → ℝ) (A : ι → Finset M) 
   ∑ i, unitDemand (w i) (A i)
 
 /-- **The empty allocation.** Giving every bidder nothing is feasible. -/
-theorem pairwiseDisjoint_empty : Set.univ.PairwiseDisjoint (fun _ : ι => (∅ : Finset M)) :=
+theorem pairwiseDisjoint_const_empty : Set.univ.PairwiseDisjoint (fun _ : ι => (∅ : Finset M)) :=
   fun _ _ _ _ _ => disjoint_empty_left _
 
 /-- **The empty matching.** -/
 theorem isMatching_empty : IsMatching (fun _ : ι => (∅ : Finset M)) :=
-  ⟨pairwiseDisjoint_empty, fun _ => by simp⟩
+  ⟨pairwiseDisjoint_const_empty, fun _ => by simp⟩
 
 /-- **From allocations to matchings.** Every feasible allocation of disjoint bundles can be
 thinned to a matching, keeping at most one item of each bidder's bundle, whose weight equals the
 unit-demand welfare of the allocation. Empty bundles, zero weights and negative weights are
-allowed. Source: Blumrosen and Nisan (2007), §11.7.1. -/
+allowed. Source: Roughgarden, CS364B, Winter 2014, Lecture 2, §1.2, with a zero outside
+option for nonpositive weights. -/
 theorem exists_isMatching_subset_eq [Fintype ι] (w : ι → M → ℝ) {A : ι → Finset M}
     (hA : Set.univ.PairwiseDisjoint A) :
     ∃ B : ι → Finset M, IsMatching B ∧ (∀ i, B i ⊆ A i) ∧
@@ -181,19 +181,12 @@ theorem matchingWeight_eq_unitDemandWelfare [Fintype ι] (w : ι → M → ℝ) 
     matchingWeight w B = unitDemandWelfare w B :=
   Finset.sum_congr rfl fun i _ => sum_eq_unitDemand_of_card_le_one (w i) (hB.2 i) (hw i)
 
-/-- **Attainable unit-demand welfare values.** -/
-def unitDemandWelfareValues [Fintype ι] (w : ι → M → ℝ) : Set ℝ :=
-  {x | ∃ A : ι → Finset M, Set.univ.PairwiseDisjoint A ∧ unitDemandWelfare w A = x}
-
-/-- **Attainable matching weights.** -/
-def matchingWeightValues [Fintype ι] (w : ι → M → ℝ) : Set ℝ :=
-  {x | ∃ B : ι → Finset M, IsMatching B ∧ matchingWeight w B = x}
-
 /-- **The two optimization problems have the same optimum.** A real number is the maximum
 unit-demand welfare over feasible allocations if and only if it is the maximum weight of a
 matching. -/
 theorem isGreatest_unitDemandWelfare_iff [Fintype ι] (w : ι → M → ℝ) (x : ℝ) :
-    IsGreatest (unitDemandWelfareValues w) x ↔ IsGreatest (matchingWeightValues w) x := by
+    IsGreatest (unitDemandWelfare w '' {A | Set.univ.PairwiseDisjoint A}) x ↔
+      IsGreatest (matchingWeight w '' {B | IsMatching B}) x := by
   constructor
   · rintro ⟨⟨A, hA, rfl⟩, hub⟩
     obtain ⟨B, hB, -, hBw⟩ := exists_isMatching_subset_eq w hA
@@ -211,17 +204,20 @@ theorem isGreatest_unitDemandWelfare_iff [Fintype ι] (w : ι → M → ℝ) (x 
 
 /-- **Finite optimum.** With finitely many bidders and items, some feasible allocation maximizes
 unit-demand welfare (the empty allocation shows the feasible set is nonempty). -/
-theorem exists_isGreatest_unitDemandWelfare [Fintype ι] [Fintype M] (w : ι → M → ℝ) :
-    ∃ x, IsGreatest (unitDemandWelfareValues w) x := by
+theorem exists_isGreatest_unitDemandWelfare [Fintype ι] [Finite M] (w : ι → M → ℝ) :
+    ∃ x, IsGreatest (unitDemandWelfare w '' {A | Set.univ.PairwiseDisjoint A}) x := by
   classical
+  let _ := Fintype.ofFinite M
   obtain ⟨A, hA, hmax⟩ := Set.exists_max_image {A : ι → Finset M | Set.univ.PairwiseDisjoint A}
     (unitDemandWelfare w) ((Set.toFinite Set.univ).subset (Set.subset_univ _))
-    ⟨_, pairwiseDisjoint_empty⟩
+    ⟨_, pairwiseDisjoint_const_empty⟩
   exact ⟨_, ⟨A, hA, rfl⟩, by rintro _ ⟨C, hC, rfl⟩; exact hmax C hC⟩
 
-/-- **A maximum-weight matching exists**, and its weight is the maximum unit-demand welfare. -/
-theorem exists_isGreatest_matchingWeight [Fintype ι] [Fintype M] (w : ι → M → ℝ) :
-    ∃ x, IsGreatest (unitDemandWelfareValues w) x ∧ IsGreatest (matchingWeightValues w) x := by
+/-- **A maximum-weight matching exists** for finite bidders and goods, and its weight is the
+maximum unit-demand welfare. -/
+theorem exists_isGreatest_matchingWeight [Fintype ι] [Finite M] (w : ι → M → ℝ) :
+    ∃ x, IsGreatest (unitDemandWelfare w '' {A | Set.univ.PairwiseDisjoint A}) x ∧
+      IsGreatest (matchingWeight w '' {B | IsMatching B}) x := by
   obtain ⟨x, hx⟩ := exists_isGreatest_unitDemandWelfare w
   exact ⟨x, hx, (isGreatest_unitDemandWelfare_iff w x).1 hx⟩
 
