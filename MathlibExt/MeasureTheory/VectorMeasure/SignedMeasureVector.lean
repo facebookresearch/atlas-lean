@@ -13,25 +13,41 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.VectorMeasure.Decomposition.Jordan
 public import Mathlib.MeasureTheory.VectorMeasure.Integral
 public import Mathlib.MeasureTheory.VectorMeasure.TotalVariation
-import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.VectorMeasure.Variation.SignedMeasure
 import MathlibExt.MeasureTheory.VectorMeasure.RegularVariation
 
 /-!
 # Vectors of signed measures: linear images, integrals and the supremum over events
 
-For a finite family `μ : ι → SignedMeasure S` of signed measures, read as a vector of signed
-measures, and a linear map `L` of Euclidean spaces, `SignedMeasure.mapVector L μ` is the vector of
-signed measures whose values at a set are `L` applied to those of `μ` (`mapVector_apply`), and the
-vector of its integrals of a function is `L` applied to that of `μ` (`integral_mapVector`).
+A finite family `μ : ι → SignedMeasure S` of signed measures on a measurable space `S` is read as a
+vector of signed measures, with the vector `μ(B) = (μ^{(i)}(B))_i` of values at a set `B`. For a
+linear map `L` of Euclidean spaces, `SignedMeasure.mapVector L μ` is the vector of signed measures
+whose values at every set are `L` applied to those of `μ`, and for a measurable `g` with values in
+`[0, 1]`, the vector of its integrals of `g` is `L` applied to that of `μ`.
 
-For a measurable `g` with values in `[0, 1]`, the integral of `g` against a signed measure `ν` is at
-most `sup_B |ν(B)|` in absolute value, the supremum over the measurable sets
-(`eNorm_integral_le_iSup`). That supremum for `ν = σ - τ` is bounded by Mathlib's total variation
-distance `VectorMeasure.etvDist σ τ`, the total variation of `σ - τ`, and is half of it when `σ` and
-`τ` have the same total mass (`iSup_eNorm_sub_le_etvDist`, `two_mul_iSup_eNorm_sub_eq_etvDist`).
-`iSup_eNorm_sum_sub_le_etvDist` and `eNorm_inner_sub_integral_le` state these facts for a linear
-combination `∑ i, c i • μ i` against a finite measure.
+For such a `g`, the integral of `g` against a signed measure `ν` is at most `sup_B |ν(B)|` in
+absolute value, the supremum over the measurable sets. That supremum for `ν = σ - τ` is bounded by
+Mathlib's total variation distance `VectorMeasure.etvDist σ τ`, the total variation of `σ - τ`, and
+is half of it when `σ` and `τ` have the same total mass.
+
+## Main definitions
+
+* `SignedMeasure.mapVector L μ`: the image of a vector `μ` of signed measures under a linear
+  map `L`.
+
+## Main results
+
+* `SignedMeasure.mapVector_apply`: the values of `mapVector L μ` at a set are `L` applied to those
+  of `μ`.
+* `SignedMeasure.integral_mapVector`: for a measurable `g` with values in `[0, 1]`, the integrals of
+  `g` against `mapVector L μ` are `L` applied to those against `μ`.
+* `SignedMeasure.eNorm_integral_le_iSup`: for such a `g`, `|∫ g dν| ≤ sup_B |ν(B)|`.
+* `SignedMeasure.iSup_eNorm_sub_le_etvDist`: `sup_B |σ(B) - τ(B)| ≤ etvDist σ τ`.
+* `SignedMeasure.two_mul_iSup_eNorm_sub_eq_etvDist`: `2 sup_B |σ(B) - τ(B)| = etvDist σ τ` when
+  `σ` and `τ` have the same total mass.
+* `SignedMeasure.iSup_eNorm_sum_sub_le_etvDist` and `SignedMeasure.eNorm_inner_sub_integral_le`:
+  the last three facts for a linear combination `∑ i, c i • μ i` of signed measures against a
+  finite measure `P`.
 -/
 
 @[expose] public section
@@ -48,32 +64,23 @@ variable {S ι κ : Type*} [MeasurableSpace S]
 /-! ### Integrals of functions with values in `[0, 1]` -/
 
 -- A measurable function with values in `[0, 1]` is integrable against every signed measure.
-theorem integrable_of_mem_Icc (ν : SignedMeasure S) {g : S → ℝ} (hg : Measurable g)
+private theorem integrable_of_mem_Icc (ν : SignedMeasure S) {g : S → ℝ} (hg : Measurable g)
     (hg01 : ∀ x, g x ∈ Icc (0 : ℝ) 1) : ν.Integrable g := by
   have := SignedMeasure.isFiniteMeasure_variation ν
-  refine Integrable.of_bound hg.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun x => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (hg01 x).1]
-  exact (hg01 x).2
+  exact Integrable.of_mem_Icc 0 1 hg.aemeasurable (Filter.Eventually.of_forall hg01)
 
 -- The integral of a measurable `g` with values in `[0, 1]` against `∑ i, c i • μ i` is
 -- `∑ i, c i * ∫ g dμ i`.
-theorem integral_sum_smul [Fintype ι] (μ : ι → SignedMeasure S) (c : ι → ℝ) {g : S → ℝ}
+private theorem integral_sum_smul [Fintype ι] (μ : ι → SignedMeasure S) (c : ι → ℝ) {g : S → ℝ}
     (hg : Measurable g) (hg01 : ∀ x, g x ∈ Icc (0 : ℝ) 1) :
     ∫ᵛ x, g x ∂<•(∑ i, c i • μ i) = ∑ i, c i * ∫ᵛ x, g x ∂<•μ i := by
   rw [VectorMeasure.integral_finsetSum_vectorMeasure fun i _ =>
     integrable_of_mem_Icc (c i • μ i) hg hg01]
   simp [VectorMeasure.integral_smul_vectorMeasure]
 
--- A measurable `g` with values in `[0, 1]` is integrable against every finite measure.
-private theorem integrable_of_mem_Icc' (m : Measure S) [IsFiniteMeasure m] {g : S → ℝ}
-    (hg : Measurable g) (hg01 : ∀ x, g x ∈ Icc (0 : ℝ) 1) : Integrable g m := by
-  refine Integrable.of_bound hg.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun x => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (hg01 x).1]
-  exact (hg01 x).2
-
 -- For a measurable `g` with values in `[0, 1]`, the integral against a signed measure is the
 -- difference of the integrals against the two parts of its Jordan decomposition.
-theorem integral_eq_posPart_sub_negPart (ν : SignedMeasure S) {g : S → ℝ}
+private theorem integral_eq_posPart_sub_negPart (ν : SignedMeasure S) {g : S → ℝ}
     (hg : Measurable g) (hg01 : ∀ x, g x ∈ Icc (0 : ℝ) 1) :
     ∫ᵛ x, g x ∂<•ν = ∫ x, g x ∂ν.toJordanDecomposition.posPart -
       ∫ x, g x ∂ν.toJordanDecomposition.negPart := by
@@ -81,12 +88,24 @@ theorem integral_eq_posPart_sub_negPart (ν : SignedMeasure S) {g : S → ℝ}
   rw [JordanDecomposition.toSignedMeasure, VectorMeasure.integral_sub_vectorMeasure,
     VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
   · simpa [VectorMeasure.Integrable, Measure.variation_toSignedMeasure] using
-      integrable_of_mem_Icc' ν.toJordanDecomposition.posPart hg hg01
+      Integrable.of_mem_Icc 0 1 hg.aemeasurable (Filter.Eventually.of_forall hg01)
+        (μ := ν.toJordanDecomposition.posPart)
   · simpa [VectorMeasure.Integrable, Measure.variation_toSignedMeasure] using
-      integrable_of_mem_Icc' ν.toJordanDecomposition.negPart hg hg01
+      Integrable.of_mem_Icc 0 1 hg.aemeasurable (Filter.Eventually.of_forall hg01)
+        (μ := ν.toJordanDecomposition.negPart)
 
--- For a measurable `g` with values in `[0, 1]`, `|∫ g dν| ≤ sup_B |ν(B)|`, the supremum over the
--- measurable sets: by a Hahn decomposition `(i, iᶜ)`, `ν(iᶜ) ≤ ∫ g dν ≤ ν(i)`.
+/-- **Integral of a function with values between 0 and 1 against a signed measure.** Let $\nu$ be
+a signed measure on a measurable space $S$ and $g : S \to [0, 1]$ a measurable function. Then
+
+$$
+\Big\lvert \int_S g \, d\nu \Big\rvert \le \sup_B \lvert \nu(B) \rvert ,
+$$
+
+the supremum over the measurable sets $B \subseteq S$, both sides in $[0, \infty]$, where the
+integral is Mathlib's integral against a vector measure.
+
+Source: derived here from a Hahn decomposition $(P, P^c)$ of $\nu$, which gives
+$\nu(P^c) \le \int_S g \, d\nu \le \nu(P)$. -/
 theorem eNorm_integral_le_iSup (ν : SignedMeasure S) {g : S → ℝ} (hg : Measurable g)
     (hg01 : ∀ x, g x ∈ Icc (0 : ℝ) 1) :
     ‖∫ᵛ x, g x ∂<•ν‖ₑ ≤ ⨆ (B : Set S) (_ : MeasurableSet B), ‖ν B‖ₑ := by
@@ -100,7 +119,8 @@ theorem eNorm_integral_le_iSup (ν : SignedMeasure S) {g : S → ℝ} (hg : Meas
       0 ≤ ∫ x, g x ∂m ∧ ∫ x, g x ∂m ≤ m.real univ := fun m _ =>
     ⟨integral_nonneg fun x => (hg01 x).1, by
       calc ∫ x, g x ∂m ≤ ∫ _x, (1 : ℝ) ∂m :=
-            integral_mono (integrable_of_mem_Icc' m hg hg01) (integrable_const 1)
+            integral_mono (Integrable.of_mem_Icc 0 1 hg.aemeasurable
+              (Filter.Eventually.of_forall hg01)) (integrable_const 1)
               fun x => (hg01 x).2
         _ = m.real univ := by simp⟩
   obtain ⟨hp0, hp1⟩ := hbound ν.toJordanDecomposition.posPart inferInstance
@@ -126,15 +146,39 @@ theorem eNorm_integral_le_iSup (ν : SignedMeasure S) {g : S → ℝ} (hg : Meas
 
 /-! ### The supremum over events and the total variation distance -/
 
--- `sup_B |σ(B) - τ(B)| ≤ etvDist σ τ`, Mathlib's total variation distance.
+/-- **The supremum over events is at most the total variation distance.** Let $\sigma$ and $\tau$
+be signed measures on a measurable space $S$. Then
+
+$$
+\sup_B \lvert \sigma(B) - \tau(B) \rvert \le \lvert \sigma - \tau \rvert(S),
+$$
+
+the supremum over the measurable sets $B \subseteq S$, where $\lvert \sigma - \tau \rvert$ is the
+total variation of $\sigma - \tau$, so that the right side is Mathlib's total variation distance
+`VectorMeasure.etvDist` of $\sigma$ and $\tau$; both sides are in $[0, \infty]$.
+
+Source: derived here from $\lvert (\sigma - \tau)(B) \rvert \le \lvert \sigma - \tau \rvert(B)$
+for every measurable set $B$. -/
 theorem iSup_eNorm_sub_le_etvDist (σ τ : SignedMeasure S) :
     ⨆ (B : Set S) (_ : MeasurableSet B), ‖σ B - τ B‖ₑ ≤ VectorMeasure.etvDist σ τ :=
   iSup₂_le fun B _ => by
     rw [VectorMeasure.etvDist, ← sub_apply]
     exact (VectorMeasure.eNorm_measure_le_variation _ B).trans (measure_mono (subset_univ B))
 
--- When the total masses agree, `2 sup_B |σ(B) - τ(B)| = etvDist σ τ`: a Hahn decomposition
--- `(i, iᶜ)` of `σ - τ` gives `etvDist σ τ = (σ - τ)(i) - (σ - τ)(iᶜ) = 2 (σ - τ)(i)`.
+/-- **The total variation distance is twice the supremum over events.** Let $\sigma$ and $\tau$ be
+signed measures on a measurable space $S$ with the same total mass, $\sigma(S) = \tau(S)$. Then
+
+$$
+2 \sup_B \lvert \sigma(B) - \tau(B) \rvert = \lvert \sigma - \tau \rvert(S),
+$$
+
+the supremum over the measurable sets $B \subseteq S$, where $\lvert \sigma - \tau \rvert(S)$, the
+total variation of $\sigma - \tau$, is Mathlib's total variation distance `VectorMeasure.etvDist`
+of $\sigma$ and $\tau$; both sides are in $[0, \infty]$.
+
+Source: derived here from a Hahn decomposition $(P, P^c)$ of $\sigma - \tau$: the total variation is
+$(\sigma - \tau)(P) - (\sigma - \tau)(P^c)$, which is $2 (\sigma - \tau)(P)$ as the total masses
+agree, and the supremum is $(\sigma - \tau)(P)$. -/
 theorem two_mul_iSup_eNorm_sub_eq_etvDist (σ τ : SignedMeasure S) (h : σ univ = τ univ) :
     2 * ⨆ (B : Set S) (_ : MeasurableSet B), ‖σ B - τ B‖ₑ = VectorMeasure.etvDist σ τ := by
   set ν := σ - τ with hν
@@ -173,14 +217,32 @@ theorem two_mul_iSup_eNorm_sub_eq_etvDist (σ τ : SignedMeasure S) (h : σ univ
 
 /-! ### Linear combinations against a finite measure -/
 
+end MeasureTheory.SignedMeasure
+
 -- The inner product of `ℝ^ι` as a sum of coordinate products.
-private theorem inner_eq_sum_mul [Fintype ι] (x y : EuclideanSpace ℝ ι) :
+theorem EuclideanSpace.real_inner_eq_sum_mul {ι : Type*} [Fintype ι] (x y : EuclideanSpace ℝ ι) :
     ⟪x, y⟫_ℝ = ∑ i, x i * y i := by
   simp [PiLp.inner_apply, mul_comm]
 
--- For a finite measure `P`, Mathlib's total variation distance `etvDist` between
--- `∑ i, c i • μ i` and `P` bounds `sup_B |∑ i, c i μ^{(i)}(B) - P(B)|`, and is twice it when `P`
--- is a probability measure and `∑ i, c i • μ i` has total mass one.
+namespace MeasureTheory.SignedMeasure
+
+variable {S ι κ : Type*} [MeasurableSpace S]
+
+/-- **Total variation distance from a combination of signed measures to a finite measure.** Let $S$
+be a measurable space, $\iota$ a finite type, $\mu = (\mu^{(i)})_{i \in \iota}$ signed measures on
+$S$, $c \in \mathbb{R}^\iota$, and $P$ a finite measure on $S$, and let
+$\sigma = \sum_i c_i \, \mu^{(i)}$. Then
+
+$$
+\sup_B \Big\lvert \sum_i c_i \, \mu^{(i)}(B) - P(B) \Big\rvert \le \lvert \sigma - P \rvert(S),
+$$
+
+the supremum over the measurable sets $B \subseteq S$, where $\lvert \sigma - P \rvert(S)$ is
+Mathlib's total variation distance `VectorMeasure.etvDist` of $\sigma$ and $P$, read as a signed
+measure; and if $P$ is a probability measure and $\sum_i c_i \, \mu^{(i)}(S) = 1$, then twice the
+supremum is $\lvert \sigma - P \rvert(S)$. Both sides are in $[0, \infty]$.
+
+Source: derived here from `iSup_eNorm_sub_le_etvDist` and `two_mul_iSup_eNorm_sub_eq_etvDist`. -/
 theorem iSup_eNorm_sum_sub_le_etvDist [Fintype ι] (P : Measure S) [IsFiniteMeasure P]
     (c : EuclideanSpace ℝ ι) (μ : ι → SignedMeasure S) :
     (⨆ (B : Set S) (_ : MeasurableSet B), ‖∑ i, c i * μ i B - P.real B‖ₑ) ≤
@@ -198,9 +260,24 @@ theorem iSup_eNorm_sum_sub_le_etvDist [Fintype ι] (P : Measure S) [IsFiniteMeas
   rw [hsup, two_mul_iSup_eNorm_sub_eq_etvDist]
   simp [Measure.toSignedMeasure_apply_measurable MeasurableSet.univ, hc]
 
--- For a finite measure `P` and a measurable `V` with values in `[0, 1]`, with
--- `θ = (∫ V dμ^{(i)})_i`, the integral `⟪θ, c⟫` of `V` against `∑ i, c i • μ i` differs from
--- `∫ V dP` by at most `sup_B |∑ i, c i μ^{(i)}(B) - P(B)|`.
+/-- **Integral of a function against a combination of signed measures and against a measure.** Let
+$S$ be a measurable space, $\iota$ a finite type, $\mu = (\mu^{(i)})_{i \in \iota}$ signed measures
+on $S$, $c \in \mathbb{R}^\iota$, $P$ a finite measure on $S$ and $V : S \to [0, 1]$ a measurable
+function, and let $\theta = (\int_S V \, d\mu^{(i)})_{i \in \iota}$, so that
+$\langle \theta, c \rangle$ is the integral of $V$ against $\sum_i c_i \, \mu^{(i)}$. Then
+
+$$
+\Big\lvert \langle \theta, c \rangle - \int_S V \, dP \Big\rvert
+  \le \sup_B \Big\lvert \sum_i c_i \, \mu^{(i)}(B) - P(B) \Big\rvert ,
+$$
+
+the supremum over the measurable sets $B \subseteq S$, both sides in $[0, \infty]$.
+
+Source: A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and
+Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Appendix A.1, the step of the proof
+of Lemma 1 that bounds, for $V$ with values in $[0, 1]$, the difference of the expectations of $V$
+under a model's transition and under the true one by their total variation distance, which the
+source does not normalize; derived here from `eNorm_integral_le_iSup`. -/
 theorem eNorm_inner_sub_integral_le [Fintype ι] (P : Measure S) [IsFiniteMeasure P]
     (c : EuclideanSpace ℝ ι) (μ : ι → SignedMeasure S) {V : S → ℝ} (hV : Measurable V)
     (hV01 : ∀ x, V x ∈ Icc (0 : ℝ) 1) :
@@ -213,7 +290,7 @@ theorem eNorm_inner_sub_integral_le [Fintype ι] (P : Measure S) [IsFiniteMeasur
       ∫ x, V x ∂P = ∫ᵛ x, V x ∂<•ν := by
     rw [hν, VectorMeasure.integral_sub_vectorMeasure (integrable_of_mem_Icc _ hV hV01)
       (integrable_of_mem_Icc _ hV hV01), integral_sum_smul μ c hV hV01,
-      VectorMeasure.integral_toSignedMeasure, inner_eq_sum_mul]
+      VectorMeasure.integral_toSignedMeasure, EuclideanSpace.real_inner_eq_sum_mul]
     simp [mul_comm]
   rw [heq]
   exact (eNorm_integral_le_iSup ν hV hV01).trans (iSup₂_mono fun B hB => by rw [hνB B hB])
@@ -228,14 +305,32 @@ private theorem apply_eq_sum_single [Fintype ι] [DecidableEq ι]
   conv_lhs => rw [← (EuclideanSpace.basisFun ι ℝ).sum_repr v]
   simp [map_sum, map_smul, mul_comm]
 
--- The image `L μ` of a vector `μ` of signed measures under a linear map `L` of Euclidean spaces:
--- `(L μ)^{(k)} = ∑ j, (L e_j)_k μ^{(j)}`, so that `(L μ)(B) = L(μ(B))` (`mapVector_apply`).
+/-- **Image of a vector of signed measures under a linear map.** Let $S$ be a measurable space,
+$\iota$ a finite type and $\kappa$ a type, let $\mu = (\mu^{(j)})_{j \in \iota}$ be signed measures
+on $S$, and let $L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map of Euclidean spaces.
+The image of $\mu$ under $L$ is the family $L\mu = ((L\mu)^{(k)})_{k \in \kappa}$ of the signed
+measures
+
+$$
+(L\mu)^{(k)} = \sum_{j \in \iota} (L e_j)_k \, \mu^{(j)},
+$$
+
+where the $e_j$ are the standard basis vectors of $\mathbb{R}^\iota$.
+
+Source: standard; it is the action of the matrix of $L$ on a vector of signed measures. -/
 noncomputable def mapVector [Fintype ι] [DecidableEq ι]
     (L : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ κ) (μ : ι → SignedMeasure S) :
     κ → SignedMeasure S :=
   fun k => ∑ j, L (EuclideanSpace.single j 1) k • μ j
 
--- The vector of values of `L μ` at a set is `L` applied to that of `μ`.
+/-- **Values of the image of a vector of signed measures.** Let $\mu = (\mu^{(j)})_{j \in \iota}$ be
+signed measures on a measurable space $S$, for a finite type $\iota$, and let
+$L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map of Euclidean spaces. For every set
+$B \subseteq S$ and every $k \in \kappa$, the signed measure $(L\mu)^{(k)}$ of `mapVector` gives
+$B$ the value $\big(L(\mu(B))\big)_k$, where $\mu(B) = (\mu^{(j)}(B))_{j \in \iota}$: the vector of
+values of $L\mu$ at $B$ is $L$ applied to that of $\mu$.
+
+Source: derived here from the definition and the linearity of $L$. -/
 theorem mapVector_apply [Fintype ι] [DecidableEq ι]
     (L : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ κ) (μ : ι → SignedMeasure S) (k : κ)
     (B : Set S) : mapVector L μ k B = L (WithLp.toLp 2 fun j => μ j B) k := by
@@ -250,8 +345,21 @@ theorem mapVector_neg_id [Fintype ι] [DecidableEq ι] (μ : ι → SignedMeasur
   rw [mapVector_apply]
   simp
 
--- For a measurable `g` with values in `[0, 1]`, the vector of integrals of `g` against `L μ` is
--- `L` applied to the vector of integrals against `μ`.
+/-- **Integrals against the image of a vector of signed measures.** Let
+$\mu = (\mu^{(j)})_{j \in \iota}$ be signed measures on a measurable space $S$, for a finite type
+$\iota$, let $L : \mathbb{R}^\iota \to \mathbb{R}^\kappa$ be a linear map of Euclidean spaces, and
+let $g : S \to [0, 1]$ be measurable. Then the vector of the integrals of $g$ against the signed
+measures $(L\mu)^{(k)}$ of `mapVector` is $L$ applied to the vector of the integrals of $g$ against
+the $\mu^{(j)}$:
+
+$$
+\Big( \int_S g \, d(L\mu)^{(k)} \Big)_{k \in \kappa}
+  = L\Big( \Big( \int_S g \, d\mu^{(j)} \Big)_{j \in \iota} \Big),
+$$
+
+the integrals being Mathlib's integrals against vector measures.
+
+Source: derived here from the linearity of the integral in the measure. -/
 theorem integral_mapVector [Fintype ι] [DecidableEq ι]
     (L : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ κ) (μ : ι → SignedMeasure S) {g : S → ℝ}
     (hg : Measurable g) (hg01 : ∀ x, g x ∈ Icc (0 : ℝ) 1) :
