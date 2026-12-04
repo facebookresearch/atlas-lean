@@ -16,6 +16,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [Framings of a neighbour manifold](framing.md) — `af_bc235db143df9385e676c6b4`
 - [Simplicial differential forms](../../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/simplicial-differential-form.md) — `af_58128bcf9b0b41caff44782a`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 

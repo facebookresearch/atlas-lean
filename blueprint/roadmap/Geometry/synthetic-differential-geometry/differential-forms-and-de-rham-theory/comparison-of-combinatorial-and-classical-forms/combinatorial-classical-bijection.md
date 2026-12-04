@@ -22,6 +22,7 @@ $(d_1,\dots,d_k)\in D^k$.
 - [The logarithm of a neighbour](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/logarithm-of-a-neighbour.md)
 - [Simplicial differential forms](../combinatorial-differential-forms/simplicial-differential-form.md)
 - [Whisker differential forms](../combinatorial-differential-forms/whisker-differential-form.md)
+- [Simplicial, whisker and cubical forms correspond](../combinatorial-differential-forms/simplicial-whisker-cubical-correspondence.md)
 - [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md)
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md)
 
@@ -30,7 +31,7 @@ $(d_1,\dots,d_k)\in D^k$.
 - [The log–exp bijection between first neighbours and tangent vectors](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 - [The principal part of the logarithm in coordinates](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/principal-part-of-the-logarithm.md)
 - [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md)
-- [Classical forms are fibrewise multilinear and alternating](../classical-differential-forms/forms-are-multilinear-alternating.md)
+- [Classical forms on a manifold are multilinear](../classical-differential-forms/classical-forms-on-a-manifold-are-multilinear.md)
 
 ## Sources
 

@@ -20,6 +20,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Modules satisfying the vector form of the Kock–Lawvere axiom](../../../kock-lawvere-axiom/modules-satisfying-the-kock-lawvere-axiom/kock-lawvere-axiom-for-modules.md) — `af_e78a0873e1d61f1aae82b665`
 - [Section one-jets of a bundle](section-one-jet.md) — `af_099fecd27615fe6c80c44b4f`
 - [Tangent bundle M^D](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-bundle.md) — `af_71bc491daaa635f4b9d9f914`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 

@@ -1,23 +1,21 @@
 # Local exactness principle for vector-valued one-forms
 
-Work in a ringed topos $(\mathcal E,R)$ with a commutative $\mathbb Q$-algebra object $R$ satisfying
-the KL axioms for $D_k(V)$ and $\widetilde D(m,n)$. Manifolds use the specified openness and
-finite-free chart structures. $M_k(x)$ is the $k$th monad, and $\sim$ means first-order
-neighbouring.
+Work in a ringed topos with a neighbour graph and chosen opens.
 
-For a KL vector space $V$, the local vector-valued exactness principle says
-that every closed simplicial $V$-valued one-form on every relevant open
-$U\subseteq M$ has, on an open cover, maps $f_i:U_i\to V$ with
-$\omega(x,y)=f_i(y)-f_i(x)$. Closed means
-$\omega(x,y)+\omega(y,z)=\omega(x,z)$ on infinitesimal triangles.
+For an internal $R$-module $V$, the local vector-valued exactness principle
+requires that every normalized map $\omega:N_U\to V$ with
+$\omega(x,y)+\omega(y,z)=\omega(x,z)$ on neighbour triangles have, on an
+open cover of $U$, primitives $f_i$ with $\omega(x,y)=f_i(y)-f_i(x)$.
+This is the additive-group instance of local exactness; no KL axiom is
+needed merely to define the property.
 
 All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
-- [Simplicial differential forms](../../../differential-forms-and-de-rham-theory/combinatorial-differential-forms/simplicial-differential-form.md) — `af_58128bcf9b0b41caff44782a`
-- [The simplicial coboundary of cochains](../../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-of-a-form.md) — `af_5c1f4937f0c2143491a53f03`
-- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
+- [Vector bundles](../../../microlinearity-and-tangent-bundles/tangent-bundles/vector-bundle.md) — `af_50d8703416edff22c00a113d`
+- [Reflexive symmetric neighbour relations](neighbour-graph.md) — `af_d60c32922eeb71a8750c691e`
+- [Étaleness notions and open inclusions](../../../synthetic-differential-topology/open-inclusions-and-manifolds/etaleness-notion.md) — `af_78b157f142fe8dbca9fae1d9`
 
 ## Proof depends on
 

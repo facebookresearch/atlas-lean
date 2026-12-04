@@ -16,6 +16,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [First-monad transport of an affine connection](../definitions/affine-transport-maps.md) — `af_9f074a2f2ebf86caf2d9c0ec`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 
 ## Proof depends on
 

@@ -20,6 +20,7 @@ $n$-forms, the kernel of $d$, modulo the exact $n$-forms, the image of $d$, whic
 
 - [Differential forms on microcubes](../classical-differential-forms/microcube-forms.md)
 - [The coboundary of forms on microcubes](../classical-differential-forms/exterior-derivative.md)
+- [The exterior derivative of forms on microcubes squares to zero](exterior-derivative-squares-to-zero-on-microcube-forms.md)
 - [The Kock–Lawvere axiom](../../kock-lawvere-axiom/the-kock-lawvere-axiom/kock-lawvere-axiom.md)
 - [Elementary topos](../../../../CategoryTheory/topos-theory/elementary-toposes/is-topos.md)
 

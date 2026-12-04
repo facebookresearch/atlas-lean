@@ -17,9 +17,10 @@ $\int_g\omega:=\int_{[0,1]\times\dots\times[0,1]}g^*(\omega)$, extended linearly
 
 - [Top-degree forms on open subsets of R^k](../combinatorial-differential-forms/forms-on-open-subsets-of-r-k.md)
 - [The volume form on R^k](../combinatorial-differential-forms/volume-form.md)
+- [The product of a combinatorial form with a function](../combinatorial-differential-forms/product-of-a-form-with-a-function.md)
 - [Cubical differential forms](../combinatorial-differential-forms/cubical-differential-form.md)
 - [Singular cubes and their boundary](../combinatorial-differential-forms/singular-cubes.md)
-- [Pullback of combinatorial forms commutes with the coboundary](../coboundary-and-wedge-products/pullback-of-forms.md)
+- [Pullbacks of combinatorial forms](../combinatorial-differential-forms/pullbacks-of-combinatorial-forms.md)
 - [The integration axiom for entire functions](../../synthetic-calculus-and-integration/the-integration-axiom/integration-axiom-for-entire-functions.md)
 - [Rules for scalar integrals of entire functions](../../synthetic-calculus-and-integration/the-integration-axiom/scalar-integrals.md)
 

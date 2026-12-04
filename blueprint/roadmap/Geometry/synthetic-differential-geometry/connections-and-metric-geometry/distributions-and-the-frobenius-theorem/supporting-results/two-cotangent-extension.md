@@ -18,6 +18,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Simplicial two-cotangents at a point](../definitions/two-cotangent.md) — `af_f1f4de692b03757885333a56`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 - [Combinatorial cotangents](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/combinatorial-cotangent.md) — `af_b1e630904a6b87579a54ab21`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 
 ## Proof depends on
 

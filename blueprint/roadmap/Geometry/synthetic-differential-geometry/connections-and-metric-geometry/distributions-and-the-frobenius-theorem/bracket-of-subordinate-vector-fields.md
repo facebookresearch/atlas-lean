@@ -19,6 +19,7 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Vector fields subordinate to a pre-distribution](definitions/subordinate-vector-field.md) — `af_275be199b0477ffbd9657a46`
 - [Lie bracket of vector fields](../../microlinearity-and-tangent-bundles/lie-bracket-of-vector-fields/lie-bracket-of-vector-fields.md) — `af_e1b5ba40b816d9e1b929a08e`
 - [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
+- [Manifolds](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
 
 ## Proof depends on
 

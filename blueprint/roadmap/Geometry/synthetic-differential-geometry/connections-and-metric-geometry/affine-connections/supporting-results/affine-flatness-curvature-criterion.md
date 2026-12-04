@@ -15,6 +15,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 
 - [Flat affine connections](../definitions/flat-affine-connection.md) — `af_3cd0bd74112c74878fb9c862`
 - [Curvature of an affine connection](../curvature-of-an-affine-connection.md) — `af_dfbd0ff620430fd9326bc5ba`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 

@@ -22,6 +22,8 @@ All laws and assertions are uniform in generalized elements and parameters.
 - [Symmetric affine connections](../definitions/symmetric-affine-connection.md) — `af_ee390c807eb2a6e39fe64985`
 - [The simplicial coboundary of cochains](../../../differential-forms-and-de-rham-theory/coboundary-and-wedge-products/coboundary-of-a-form.md) — `af_5c1f4937f0c2143491a53f03`
 - [Canonical affine combinations in a manifold](../definitions/canonical-manifold-affine-combination.md) — `af_57ce216238c2399b05e08f57`
+- [Manifolds](../../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/manifold-in-kocks-sense.md) — `af_1d738b31d69c078d8a1c655c`
+- [Kock–Lawvere vector spaces and the KL axioms for D_k(V) and D̃(m, n)](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/kl-axiom-scheme.md) — `af_a7c1fe4389931c37eebc8adb`
 
 ## Proof depends on
 
