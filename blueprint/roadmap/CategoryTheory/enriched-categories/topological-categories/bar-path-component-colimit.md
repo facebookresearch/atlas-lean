@@ -23,7 +23,8 @@ Apply May's exact Lemma 11.11 to the bar simplicial space: components of its rea
 
 - [Kification preserves paths](../../../Topology/compactness/compactly-generated-spaces/kification-preserves-paths.md)
 - [Path components k product](../../../Topology/compactness/compactly-generated-spaces/path-components-k-product.md)
-- [Simplicial topological realization](../../../Topology/simplicial-homotopy-theory/quasi-category-foundations/classical-space-models/topological-realization/simplicial-topological-realization.md)
+- [Compactly generated simplicial realization](../../../Topology/compactness/compactly-generated-spaces/compactly-generated-simplicial-realization.md)
+- [Path components of a simplicial Hausdorff realization](../../../Topology/compactness/compactly-generated-spaces/simplicial-realization-path-components.md)
 
 ## Sources
 

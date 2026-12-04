@@ -21,3 +21,4 @@ Compact Hausdorff probe topologies, k-products and mapping spaces in a fixed uni
 - [Path components preserve k-products](path-components-k-product.md)
 - [Realization in compactly generated spaces](compactly-generated-simplicial-realization.md)
 - [Compact Hausdorff probes in a fixed universe](compact-hausdorff-probe-universe-comparison.md)
+- [Path components of a simplicial Hausdorff realization](simplicial-realization-path-components.md)
