@@ -1,0 +1,28 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/HomotopyCategory/Comparison.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/QuillenOrdinaryHoHom.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedRecognition.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Existence.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/RelativeSmallness.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/ConventionalReplacementConstruction.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/StructuredReplacementComparisons.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/StructuredGeneratedReplacementConstruction.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/RightTransfer.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/RightTransfer/OriginalRank.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalSourceReplacementComparisons.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/DerivedAdjunctionCoherence.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/DerivedAdjunctionCoherence.lean",
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalStructuredReplacements.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18561",
+  "proof_scope": "Original fixed-cardinal source generation constructs the target model and complete structured replacement comparisons; the full chosen-derived Hom functions retain both original replacements and compositor/unit/counit maps. Source and target ranks remain independent.",
+  "public_sources": [
+    "M. Hovey, Model Categories (1999), Chapter 1.",
+    "D. Quillen, Homotopical Algebra (1967), Chapter I.",
+    "S. Schwede and B. Shipley, Algebras and modules in monoidal model categories, Lemma A.3, https://arxiv.org/abs/math/9801082"
+  ],
+  "validation": "Focused Lean4.36 source/client checks with one thread, 8 GiB and 200k heartbeats; all 189 checked full declaration types use only standard axioms."
+}
