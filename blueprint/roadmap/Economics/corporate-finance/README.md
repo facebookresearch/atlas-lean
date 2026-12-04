@@ -16,6 +16,7 @@ Valuation of firms and their securities: dividend discount and Gordon growth mod
 - [Managerial discretion and leverage](managerial-discretion-and-leverage/README.md)
 - [Maturity mismatch and bailout interest rates](maturity-mismatch-and-bailout-rates/README.md)
 - [Modigliani–Miller theorems](modigliani-miller-theorems/README.md)
+- [Quantitative insurance and risk financing](insurance-and-risk-financing/README.md): which losses the firm transfers and how it funds those it retains.
 - [Real options](real-options/README.md)
 - [Retained earnings and the value of growth](retained-earnings-and-the-value-of-growth/README.md)
 - [Bibliography: corporate finance, banking and financial contracts, 2001–2026](bibliography-2001-2026-corporate.md)
