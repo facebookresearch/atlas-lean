@@ -16,3 +16,8 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [Spectrum of compact operators](spectrum-of-compact-operators/README.md)
 - [Regularization of ill-posed linear equations](regularization-of-ill-posed-linear-equations/README.md)
 - [The kernel of a compact operator on a nonseparable Hilbert space is nonseparable](not-separable-space-ker-of-is-compact-op.md)
+
+## Further results
+
+- [The Schatten-parametrix trace formula for the index](fedosov-schatten-parametrix-index.md)
+- [The odd trace of a compact projection difference](projection-pair-odd-trace-index.md)

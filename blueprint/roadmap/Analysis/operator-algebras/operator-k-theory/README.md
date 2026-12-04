@@ -97,3 +97,6 @@ results concern special cases.
 - [Isometry of bidual inclusion in a maximal tensor](maximal-tensor-bidual-inclusion.md)
 - [Maximal and spatial compact stabilization agree](compact-stabilization-tensor-comparison.md)
 - [Operator K-groups of a genuinely graded C*-algebra](graded-operator-k-groups.md)
+
+- [The scalar-first unitization carrier](unitization-carrier.md)
+- [The star-preserving lift out of a unitization](unitization-star-lift.md)
