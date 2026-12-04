@@ -53,7 +53,7 @@ namespace CofibrantReplacementData
 
 variable (d : CofibrantReplacementData (C := C))
 
-/-- The chosen cofibrant replacement preserves and reflects every weak equivalence. -/
+/-- For any arrow `f` of `C`, `d.Q.map f` is a weak equivalence iff `f` is. -/
 theorem q_map_weak_iff {X Y : C} (f : X ⟶ Y) :
     weakEquivalences C (d.Q.map f) ↔ weakEquivalences C f := by
   constructor
@@ -70,7 +70,7 @@ namespace FibrantReplacementData
 
 variable (d : FibrantReplacementData (C := C))
 
-/-- The chosen fibrant replacement preserves and reflects every weak equivalence. -/
+/-- For any arrow `f` of `C`, `d.R.map f` is a weak equivalence iff `f` is. -/
 theorem r_map_weak_iff {X Y : C} (f : X ⟶ Y) :
     weakEquivalences C (d.R.map f) ↔ weakEquivalences C f := by
   constructor
@@ -87,7 +87,8 @@ section CofibrantReplacement
 
 variable [HasFunctorialFactorization (cofibrations C) (trivialFibrations C)]
 
-/-- Canonical functorial cofibrant replacement sends every weak map to a weak map. -/
+/-- For a weak equivalence `f`, the arrow `(cofibrantReplacement (C := C)).map f` is a weak
+equivalence. -/
 theorem cofibrantReplacement_map_weakEquivalence {X Y : C} (f : X ⟶ Y)
     [WeakEquivalence f] : WeakEquivalence ((cofibrantReplacement (C := C)).map f) := by
   let Q := cofibrantReplacement (C := C)
@@ -100,7 +101,8 @@ theorem cofibrantReplacement_map_weakEquivalence {X Y : C} (f : X ⟶ Y)
     infer_instance
   exact (weakEquivalence_postcomp_iff (Q.map f) (q.app Y)).mp h
 
-/-- A map is weak exactly when its canonical cofibrant replacement is weak. -/
+/-- For any arrow `f` of `C`, `(cofibrantReplacement (C := C)).map f` is a weak equivalence iff
+`f` is. -/
 theorem cofibrantReplacement_map_weakEquivalence_iff {X Y : C} (f : X ⟶ Y) :
     WeakEquivalence ((cofibrantReplacement (C := C)).map f) ↔ WeakEquivalence f := by
   constructor
@@ -125,7 +127,8 @@ section FibrantReplacement
 
 variable [HasFunctorialFactorization (trivialCofibrations C) (fibrations C)]
 
-/-- Canonical functorial fibrant replacement sends every weak map to a weak map. -/
+/-- For a weak equivalence `f`, the arrow `(fibrantReplacement (C := C)).map f` is a weak
+equivalence. -/
 theorem fibrantReplacement_map_weakEquivalence {X Y : C} (f : X ⟶ Y)
     [WeakEquivalence f] : WeakEquivalence ((fibrantReplacement (C := C)).map f) := by
   let R := fibrantReplacement (C := C)
@@ -138,7 +141,8 @@ theorem fibrantReplacement_map_weakEquivalence {X Y : C} (f : X ⟶ Y)
     infer_instance
   exact (weakEquivalence_precomp_iff (r.app X) (R.map f)).mp h
 
-/-- A map is weak exactly when its canonical fibrant replacement is weak. -/
+/-- For any arrow `f` of `C`, `(fibrantReplacement (C := C)).map f` is a weak equivalence iff
+`f` is. -/
 theorem fibrantReplacement_map_weakEquivalence_iff {X Y : C} (f : X ⟶ Y) :
     WeakEquivalence ((fibrantReplacement (C := C)).map f) ↔ WeakEquivalence f := by
   constructor

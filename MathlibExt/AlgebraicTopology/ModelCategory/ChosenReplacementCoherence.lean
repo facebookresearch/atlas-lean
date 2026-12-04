@@ -38,7 +38,8 @@ variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {D : Type uD} [Category.{vD} D] [ModelCategory D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
 
-/-- The two original Q paths are left homotopic without fibrancy of the original object. -/
+/-- The maps `q.Q.map (q.q.app X)` and `q.q.app (q.Q.obj X)` from `q.Q.obj (q.Q.obj X)` to
+`q.Q.obj X` are left homotopic, without any fibrancy hypothesis on `X`. -/
 theorem q_iterate_leftHomotopy (q : CofibrantReplacementData (C := C)) (X : C) :
     LeftHomotopyRel (q.Q.map (q.q.app X)) (q.q.app (q.Q.obj X)) := by
   let f : q.Q.obj (q.Q.obj X) ⟶ q.Q.obj X := q.Q.map (q.q.app X)
@@ -64,7 +65,8 @@ theorem q_iterate_leftHomotopy (q : CofibrantReplacementData (C := C)) (X : C) :
   · have h := congrArg (fun k => coprod.inr ≫ k) sq.fac_left
     simpa only [P.inr_i_assoc, coprod.inr_desc, Category.assoc] using h
 
-/-- The two original R paths are right homotopic without cofibrancy of the original object. -/
+/-- The maps `r.R.map (r.r.app Y)` and `r.r.app (r.R.obj Y)` from `r.R.obj Y` to `r.R.obj
+(r.R.obj Y)` are right homotopic, without any cofibrancy hypothesis on `Y`. -/
 theorem r_iterate_rightHomotopy (r : FibrantReplacementData (C := D)) (Y : D) :
     RightHomotopyRel (r.R.map (r.r.app Y)) (r.r.app (r.R.obj Y)) := by
   let f : r.R.obj Y ⟶ r.R.obj (r.R.obj Y) := r.R.map (r.r.app Y)
@@ -90,7 +92,8 @@ theorem r_iterate_rightHomotopy (r : FibrantReplacementData (C := D)) (Y : D) :
     simpa only [Category.assoc, P.p_snd, prod.lift_snd] using h
 
 include adj in
-/-- A left Quillen image identifies every left homotopy with a cofibrant source. -/
+/-- If `f` and `g` are left homotopic with cofibrant source, then `(projection D).map (L.map f)
+= (projection D).map (L.map g)`. -/
 theorem left_image_eq {X : C} [IsCofibrant X] {Y : C} {f g : X ⟶ Y}
     (h : LeftHomotopyRel f g) :
     (projection D).map (L.map f) = (projection D).map (L.map g) := by
@@ -115,7 +118,8 @@ theorem left_image_eq {X : C} [IsCofibrant X] {Y : C} {f g : X ⟶ Y}
     _ = _ := congrArg (fun k => (projection D).map (L.map k)) h.h₁
 
 include adj in
-/-- A right Quillen image identifies every right homotopy with a fibrant target. -/
+/-- If `f` and `g` are right homotopic with fibrant target, then `(projection C).map (R.map f) =
+(projection C).map (R.map g)`. -/
 theorem right_image_eq {X : D} {Y : D} [IsFibrant Y] {f g : X ⟶ Y}
     (h : RightHomotopyRel f g) :
     (projection C).map (R.map f) = (projection C).map (R.map g) := by
@@ -139,7 +143,8 @@ theorem right_image_eq {X : D} {Y : D} [IsFibrant Y] {f g : X ⟶ Y}
       simp only [Functor.map_comp]
     _ = _ := congrArg (fun k => (projection C).map (R.map k)) h.h₁
 
-/-- The original source q map has the same derived image as the Q comparison component. -/
+/-- The image `(left adj q).map ((projection C).map (q.q.app X))` equals `(leftComparison adj
+q).app (q.Q.obj X)`. -/
 theorem left_map_q (q : CofibrantReplacementData (C := C)) (X : C) :
     (left adj q).map ((projection C).map (q.q.app X)) =
       (leftComparison adj q).app (q.Q.obj X) := by
@@ -153,7 +158,8 @@ theorem left_map_q (q : CofibrantReplacementData (C := C)) (X : C) :
       (leftComparison adj q).app (q.Q.obj X) := (leftComparison_app adj q (q.Q.obj X)).symm
   exact h₀.trans (h₁.trans h₂)
 
-/-- The original target r map has the same derived image as the R comparison component. -/
+/-- The image `(right adj r).map ((projection D).map (r.r.app Y))` equals `(rightComparison adj
+r).app (r.R.obj Y)`. -/
 theorem right_map_r (r : FibrantReplacementData (C := D)) (Y : D) :
     (right adj r).map ((projection D).map (r.r.app Y)) =
       (rightComparison adj r).app (r.R.obj Y) := by
@@ -167,24 +173,28 @@ theorem right_map_r (r : FibrantReplacementData (C := D)) (Y : D) :
       (rightComparison adj r).app (r.R.obj Y) := (rightComparison_app adj r (r.R.obj Y)).symm
   exact h₀.trans (h₁.trans h₂)
 
-/-- The canonical localization inverts the original source replacement map. -/
+/-- The isomorphism from the localization image of `q.Q.obj X` to that of `X` with hom
+`(projection C).map (q.q.app X)`. -/
 def sourceReplacementIso (q : CofibrantReplacementData (C := C)) (X : C) :
     (projection C).obj (q.Q.obj X) ≅ (projection C).obj X := by
   let : IsIso ((projection C).map (q.q.app X)) :=
     Localization.inverts (projection C) (weakEquivalences C) _ (q.q_trivialFibration X).2
   exact asIso ((projection C).map (q.q.app X))
 
-/-- The canonical localization inverts the original target replacement map. -/
+/-- The isomorphism from the localization image of `Y` to that of `r.R.obj Y` with hom
+`(projection D).map (r.r.app Y)`. -/
 def targetReplacementIso (r : FibrantReplacementData (C := D)) (Y : D) :
     (projection D).obj Y ≅ (projection D).obj (r.R.obj Y) := by
   let : IsIso ((projection D).map (r.r.app Y)) :=
     Localization.inverts (projection D) (weakEquivalences D) _ (r.r_trivialCofibration Y).2
   exact asIso ((projection D).map (r.r.app Y))
 
+/-- The hom of `sourceReplacementIso q X` is `(projection C).map (q.q.app X)`. -/
 @[simp]
 theorem sourceReplacementIso_hom (q : CofibrantReplacementData (C := C)) (X : C) :
     (sourceReplacementIso q X).hom = (projection C).map (q.q.app X) := rfl
 
+/-- The hom of `targetReplacementIso r Y` is `(projection D).map (r.r.app Y)`. -/
 @[simp]
 theorem targetReplacementIso_hom (r : FibrantReplacementData (C := D)) (Y : D) :
     (targetReplacementIso r Y).hom = (projection D).map (r.r.app Y) := rfl
@@ -192,7 +202,8 @@ theorem targetReplacementIso_hom (r : FibrantReplacementData (C := D)) (Y : D) :
 variable (q : CofibrantReplacementData (C := C))
   (r : FibrantReplacementData (C := D))
 
-/-- Precomposing the derived unit with its original q retains the full original unit word. -/
+/-- Precompose the chosen derived unit at the image of `X` with `(projection C).map (q.q.app X)`
+to get `(projection C).map (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X))))`. -/
 theorem unit_q_original_word (X : C) :
     (projection C).map (q.q.app X) ≫
         (chosenAdjunction adj q r).unit.app ((projection C).obj X) =
@@ -225,7 +236,9 @@ theorem unit_q_original_word (X : C) :
     ((projection C).map_comp _ _).symm
   exact h₀.trans (h₁.trans (h₂.trans (h₃.trans h₄)))
 
-/-- Postcomposing the derived counit with the original r retains the complete counit word. -/
+/-- Postcompose the chosen derived counit at the image of `Y` with `(projection D).map (r.r.app
+Y)` to get `(projection D).map (L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj
+Y))`. -/
 theorem counit_r_original_word (Y : D) :
     (chosenAdjunction adj q r).counit.app ((projection D).obj Y) ≫
         (projection D).map (r.r.app Y) =
@@ -258,7 +271,8 @@ theorem counit_r_original_word (Y : D) :
     ((projection D).map_comp _ _).symm
   exact h₀.trans (h₁.trans (h₂.trans (h₃.trans h₄)))
 
-/-- On arbitrary source objects the same derived unit uses the inverse of the original q. -/
+/-- The chosen derived unit at the image of `X` is `(sourceReplacementIso q X).inv` followed by
+`(projection C).map (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X))))`. -/
 theorem unit_original_inverse (X : C) :
     (chosenAdjunction adj q r).unit.app ((projection C).obj X) =
       (sourceReplacementIso q X).inv ≫ (projection C).map
@@ -271,7 +285,8 @@ theorem unit_original_inverse (X : C) :
     _ = i.inv ≫ (i.hom ≫ eta) := Category.assoc _ _ _
     _ = _ := congrArg (fun k => i.inv ≫ k) (unit_q_original_word adj q r X)
 
-/-- On arbitrary target objects the same derived counit uses the inverse of the original r. -/
+/-- The chosen derived counit at the image of `Y` is `(projection D).map (L.map (q.q.app (R.obj
+(r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y))` followed by `(targetReplacementIso r Y).inv`. -/
 theorem counit_original_inverse (Y : D) :
     (chosenAdjunction adj q r).counit.app ((projection D).obj Y) =
       (projection D).map

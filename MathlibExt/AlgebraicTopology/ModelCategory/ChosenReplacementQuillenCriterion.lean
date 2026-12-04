@@ -41,17 +41,17 @@ variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) [adj.IsQuillenAdjunction]
   (q : CofibrantReplacementData (C := C)) (r : FibrantReplacementData (C := D))
 
-/-- For every `X : C` and `Y : D`, the composites
-`adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))` and
-`L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)`
-are weak equivalences in `C` and `D`, respectively. -/
+/-- For all `X : C` and `Y : D`, respectively, `adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj
+(q.Q.obj X)))` and `L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)` are weak
+equivalences. -/
 def OriginalWords : Prop :=
   (∀ X : C, weakEquivalences C
     (adj.unit.app (q.Q.obj X) ≫ R.map (r.r.app (L.obj (q.Q.obj X))))) ∧
   (∀ Y : D, weakEquivalences D
     (L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)))
 
-/-- The same derived unit is invertible exactly when its original Q/R word is weak. -/
+/-- The chosen derived unit at the image of `X` is invertible iff `adj.unit.app (q.Q.obj X) ≫
+R.map (r.r.app (L.obj (q.Q.obj X)))` is weak in `C`. -/
 theorem unit_isIso_iff_original_word_weak (X : C) :
     IsIso ((chosenAdjunction adj q r).unit.app ((projection C).obj X)) ↔
       weakEquivalences C
@@ -70,7 +70,8 @@ theorem unit_isIso_iff_original_word_weak (X : C) :
     (weakEquivalence_iff_isIso_map_of_isLocalization (projection C) w).symm
   exact h₀.trans (h₁.trans h₂)
 
-/-- The same derived counit is invertible exactly when its original Q/R word is weak. -/
+/-- The chosen derived counit at the image of `Y` is invertible iff `L.map (q.q.app (R.obj
+(r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)` is weak in `D`. -/
 theorem counit_isIso_iff_original_word_weak (Y : D) :
     IsIso ((chosenAdjunction adj q r).counit.app ((projection D).obj Y)) ↔
       weakEquivalences D
@@ -89,7 +90,8 @@ theorem counit_isIso_iff_original_word_weak (Y : D) :
     (weakEquivalence_iff_isIso_map_of_isLocalization (projection D) w).symm
   exact h₀.trans (h₁.trans h₂)
 
-/-- The full derived unit is invertible exactly when every original unit word is weak. -/
+/-- The chosen derived unit is an isomorphism of functors iff `adj.unit.app (q.Q.obj X) ≫ R.map
+(r.r.app (L.obj (q.Q.obj X)))` is weak for every `X : C`. -/
 theorem unit_isIso_iff_original_words :
     IsIso (chosenAdjunction adj q r).unit ↔
       ∀ X : C, weakEquivalences C
@@ -108,7 +110,8 @@ theorem unit_isIso_iff_original_words :
         ((projection C).objObjPreimageIso A)).mp hi
     exact NatIso.isIso_of_isIso_app (chosenAdjunction adj q r).unit
 
-/-- The full derived counit is invertible exactly when every original counit word is weak. -/
+/-- The chosen derived counit is an isomorphism of functors iff `L.map (q.q.app (R.obj (r.R.obj
+Y))) ≫ adj.counit.app (r.R.obj Y)` is weak for every `Y : D`. -/
 theorem counit_isIso_iff_original_words :
     IsIso (chosenAdjunction adj q r).counit ↔
       ∀ Y : D, weakEquivalences D
@@ -127,21 +130,23 @@ theorem counit_isIso_iff_original_words :
         ((projection D).objObjPreimageIso A)).mp hi
     exact NatIso.isIso_of_isIso_app (chosenAdjunction adj q r).counit
 
-/-- The original word tests imply that the constructed full Hom function detects isomorphisms. -/
+/-- If `OriginalWords adj q r` holds, then `((chosenAdjunction adj q r).homEquiv X Y) f` is an
+isomorphism iff `f` is, for all localized objects `X`, `Y` and arrows `f : (left adj q).obj X ⟶
+Y`. -/
 theorem homEquiv_isIso_iff (h : OriginalWords adj q r)
     (X : (weakEquivalences C).Localization) (Y : (weakEquivalences D).Localization)
     (f : (left adj q).obj X ⟶ Y) :
-    IsIso (homEquiv adj q r X Y f) ↔ IsIso f := by
+    IsIso ((chosenAdjunction adj q r).homEquiv X Y f) ↔ IsIso f := by
   let : IsIso (chosenAdjunction adj q r).unit :=
     (unit_isIso_iff_original_words adj q r).mpr h.1
   let : IsIso (chosenAdjunction adj q r).counit :=
     (counit_isIso_iff_original_words adj q r).mpr h.2
   let : (right adj r).IsEquivalence :=
     (chosenAdjunction adj q r).toEquivalence.isEquivalence_inverse
-  have he : homEquiv adj q r X Y f =
+  have he : (chosenAdjunction adj q r).homEquiv X Y f =
       (chosenAdjunction adj q r).unit.app X ≫ (right adj r).map f :=
     (chosenAdjunction adj q r).homEquiv_unit X Y f
-  have h₀ : IsIso (homEquiv adj q r X Y f) ↔
+  have h₀ : IsIso ((chosenAdjunction adj q r).homEquiv X Y f) ↔
       IsIso ((chosenAdjunction adj q r).unit.app X ≫ (right adj r).map f) :=
     ⟨fun h => he ▸ h, fun h => he.symm ▸ h⟩
   have h₁ : IsIso ((chosenAdjunction adj q r).unit.app X ≫ (right adj r).map f) ↔
@@ -149,7 +154,9 @@ theorem homEquiv_isIso_iff (h : OriginalWords adj q r)
     isIso_comp_left_iff ((chosenAdjunction adj q r).unit.app X) ((right adj r).map f)
   exact h₀.trans (h₁.trans (isIso_iff_of_reflects_iso f (right adj r)))
 
-/-- The original Hovey test is equivalent to the two complete original replacement words. -/
+/-- The adjunction `adj` is a Quillen equivalence iff the unit composite `adj.unit.app (q.Q.obj
+X) ≫ R.map (r.r.app (L.obj (q.Q.obj X)))` is weak for every `X : C` and the counit composite
+`L.map (q.q.app (R.obj (r.R.obj Y))) ≫ adj.counit.app (r.R.obj Y)` is weak for every `Y : D`. -/
 theorem isQuillenEquivalence_iff_original_words :
     adj.IsQuillenEquivalence ↔ OriginalWords adj q r := by
   constructor
@@ -193,11 +200,11 @@ theorem isQuillenEquivalence_iff_original_words :
         IsIso ((leftComparison adj q).app X ≫ (projection D).map f) :=
       (isIso_comp_left_iff ((leftComparison adj q).app X) ((projection D).map f)).symm
     have h₂ : IsIso ((leftComparison adj q).app X ≫ (projection D).map f) ↔
-        IsIso (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)
+        IsIso ((chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
           ((leftComparison adj q).app X ≫ (projection D).map f)) :=
       (homEquiv_isIso_iff adj q r h _ _ _).symm
     have h₃ :
-        IsIso (homEquiv adj q r ((projection C).obj X) ((projection D).obj Y)
+        IsIso ((chosenAdjunction adj q r).homEquiv ((projection C).obj X) ((projection D).obj Y)
           ((leftComparison adj q).app X ≫ (projection D).map f)) ↔
         IsIso ((projection C).map (adj.homEquiv X Y f) ≫ (rightComparison adj r).app Y) :=
       ⟨fun h => he ▸ h, fun h => he.symm ▸ h⟩
@@ -210,7 +217,8 @@ theorem isQuillenEquivalence_iff_original_words :
       (weakEquivalence_iff_isIso_map_of_isLocalization (projection C) _).symm
     exact h₀.trans (h₁.trans (h₂.trans (h₃.trans (h₄.trans h₅))))
 
-/-- The original Quillen test is equivalent to invertibility of this exact derived unit/counit. -/
+/-- The adjunction `adj` is a Quillen equivalence iff the unit and counit of `chosenAdjunction
+adj q r` are both isomorphisms of functors. -/
 theorem isQuillenEquivalence_iff_derived_unit_counit :
     adj.IsQuillenEquivalence ↔
       IsIso (chosenAdjunction adj q r).unit ∧ IsIso (chosenAdjunction adj q r).counit :=
@@ -219,8 +227,8 @@ theorem isQuillenEquivalence_iff_derived_unit_counit :
       (counit_isIso_iff_original_words adj q r).symm)
 
 include q in
-/-- The original Quillen test is equivalent to the chosen derived right functor being an
-equivalence; the unit and counit are the constructed original maps. -/
+/-- The adjunction `adj` is a Quillen equivalence iff `right adj r` is an equivalence of
+categories. -/
 theorem isQuillenEquivalence_iff_derived_right :
     adj.IsQuillenEquivalence ↔ (right adj r).IsEquivalence := by
   constructor
