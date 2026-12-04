@@ -39,7 +39,7 @@ assumption that an ambient tensor product or colimit exists.
 
 ## Depends on
 
-- [Commutative ring object](../../../../CategoryTheory/monoidal-categories/commutative-ring-object.md)
+- [Commutative ring object](../../../../CategoryTheory/monoidal-categories/cartesian-monoidal-categories-and-algebra-objects/commutative-ring-object.md)
 - [Finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
 - [First-order infinitesimals](../the-kock-lawvere-axiom/first-order-infinitesimals.md)
 
