@@ -42,3 +42,5 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [Chromatic localization and calculation](chromatic-localization-and-calculation/README.md)
 - [Morava theories and descent](morava-theories-and-descent/README.md)
 - [Nilpotence and periodicity](nilpotence-and-periodicity/README.md)
+
+- [Height zero k theory](height-zero-k-theory/README.md)

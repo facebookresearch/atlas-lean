@@ -37,3 +37,10 @@ The statements below develop morava power operations.
 - [Actual residue-module locality](residue-module-locality/README.md)
 
 - [Relative residue and Morava localization](residue-morava-class-comparison/README.md)
+
+- [Coherent permutation action models](permutation-action-models/README.md)
+- [Permutation transfer and Sylow proof inputs](permutation-theory-support/README.md)
+- [Rational Hopf and weight models](rational-hopf-models/README.md)
+- [Rational primitive reconstruction proofs](rational-hopf-proof/README.md)
+
+- [Cyclic Morava cochain proof inputs](cyclic-cochain-proof/README.md)

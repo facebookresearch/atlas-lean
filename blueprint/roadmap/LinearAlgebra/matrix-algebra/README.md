@@ -9,3 +9,5 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [Stable matrix algebra and finite-stage products](stable-matrix-algebra-and-finite-stage-products/README.md)
 - [Stable matrix modules](stable-matrix-modules/README.md)
 - [Rank-one coefficient matrices](rank-one-coefficient-matrices/README.md)
+
+- [General matrix constructions](general-matrix-constructions/README.md)

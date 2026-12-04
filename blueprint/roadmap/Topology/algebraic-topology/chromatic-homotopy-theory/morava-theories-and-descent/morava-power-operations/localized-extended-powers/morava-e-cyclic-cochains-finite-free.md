@@ -2,13 +2,15 @@
 
 For the constant coefficient action, $C^*(BC_p;E)$ is a finite-free $E$-module of rank $p^n$, concentrated in even homotopy. With an orientation coordinate $x$,
 
-$$E^0BC_p\cong E_0[[x]]/([p]_F(x)).$$
+$$
+E^0BC_p\cong E_0[[x]]/([p]_F(x)).
+$$
 
 The quotient has basis $1,x,\ldots,x^{p^n-1}$ over $E_0$.
 
 ## Proof sketch
 
-The sphere bundle of the $p$th tensor power of the universal complex line has homotopy type $BC_p$. The oriented Thom cofiber sequence gives multiplication by the $p$-series on $E^0BS^1=E_0[[x]]$. The series reduces to a unit multiple of $x^{p^n}$ modulo the maximal ideal and is regular. Weierstrass division gives the stated finite-free basis and the odd group vanishes. Lifting the basis to $E$-module maps realizes a finite-free cochain model.
+Use the actual projective-infinity and dual-tautological line-power Thom/cofiber model to obtain the Gysin sequence, with the canonical complex orientation and its matching fiber normalization. The opposite tautological convention changes the coordinate by the formal inverse [-1]_F. The p-series has regular linear coefficient p; its residue order is p^n with a unit leading coefficient, without a coordinate normalization assumption. The quotient is finite free by the named distinguished-series coefficient theorem. Lift its basis to E-module maps from E and assemble the finite wedge equivalence as in the finite-free Hom comparison. This retains the ordinary cochain function module and constant coefficient action.
 
 ## Depends on
 
@@ -18,10 +20,12 @@ The sphere bundle of the $p$th tensor power of the universal complex line has ho
 ## Proof depends on
 
 - [Thom isomorphism for complex bundles](../../../../complex-oriented-cohomology/thom-isomorphism.md)
+- [The distinguished p-series coefficient quotient](../cyclic-cochain-proof/p-series-distinguished-coefficient-quotient.md)
+- [The actual cyclic E-cochain Gysin computation](../cyclic-cochain-proof/cyclic-cochain-gysin-computation.md)
 
 ## Expansion
 
-E-cohomology of CP∞, oriented Gysin/Thom cofiber and Weierstrass division exact inputs: source equations checked; generic algebra/Thom support may remain held until current admission.
+Complete the actual rank-one Thom-cell/classifier, universal dual-line orientation transport, Witt/Lubin–Tate p-regularity, and complete-Noetherian Weierstrass preparation/division models in the named prerequisites. The broader Thom/MU and all-complete-base subgroup claims are not substituted for those inputs.
 
 ## Sources
 
