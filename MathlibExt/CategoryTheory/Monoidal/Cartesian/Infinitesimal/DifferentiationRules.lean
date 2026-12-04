@@ -79,7 +79,8 @@ theorem derivative_sub (f h : U ⟶ R) :
     derivative u (f - h) = derivative u f - derivative u h := by
   rw [sub_eq_add_neg, derivative_add, derivative_neg, ← sub_eq_add_neg]
 
-/-- Under the Kock–Lawvere axiom, the product rule: `(f h)' = f' h + f h'`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the product rule:
+`(f h)' = f' h + f h'`. -/
 theorem derivative_mul [Mono u] (f h : U ⟶ R) :
     derivative u (f * h) = derivative u f * h + f * derivative u h := by
   rw [derivative, MonObj.comp_mul, slopeOf_mul, lift_zero_comp_translate_assoc,
@@ -119,9 +120,9 @@ theorem derivative_id : derivative (𝟙 R) (𝟙 R) = 1 :=
 
 variable {V : C} {v : V ⟶ R} [IsInvariantUnderInfinitesimals v]
 
-/-- Under the Kock–Lawvere axiom, for `g : V ⟶ U`, translating in `V` and then applying `g` is
-translating in `U` by the infinitesimal scaled by the derivative of `g ≫ u`:
-`g (y + d) = g y + d * (g ≫ u)' y`, an equality of morphisms `V ⊗ D ⟶ U`. -/
+/-- Under the Kock–Lawvere axiom, for monomorphisms `u` and `v` and `g : V ⟶ U`, translating in `V`
+and then applying `g` is translating in `U` by the infinitesimal scaled by the derivative of
+`g ≫ u`: `g (y + d) = g y + d * (g ≫ u)' y`, an equality of morphisms `V ⊗ D ⟶ U`. -/
 theorem translate_comp_eq_lift_comp_translate [Mono u] [Mono v] (g : V ⟶ U) :
     translate v ≫ g = lift (fst V _ ≫ g) ((fst V (firstOrderInfinitesimals R) ≫
       derivative v (g ≫ u)) • snd V (firstOrderInfinitesimals R)) ≫ translate u := by
@@ -129,8 +130,8 @@ theorem translate_comp_eq_lift_comp_translate [Mono u] [Mono v] (g : V ⟶ U) :
   rw [Category.assoc, translate_comp_eq, Category.assoc, lift_comp_translate_comp,
     Category.assoc, firstOrderInfinitesimals.smul_comp_ι, mul_comm]
 
-/-- Under the Kock–Lawvere axiom, the chain rule: for `g : V ⟶ U` and `f : U ⟶ R`,
-`(g ≫ f)' = (g ≫ f') * (g ≫ u)'`. -/
+/-- Under the Kock–Lawvere axiom, the chain rule for monomorphisms `u` and `v`: for `g : V ⟶ U` and
+`f : U ⟶ R`, `(g ≫ f)' = (g ≫ f') * (g ≫ u)'`. -/
 theorem derivative_comp [Mono u] [Mono v] (g : V ⟶ U) (f : U ⟶ R) :
     derivative v (g ≫ f) = (g ≫ derivative u f) * derivative v (g ≫ u) := by
   apply derivative_eq
@@ -154,7 +155,8 @@ theorem familyDerivative_add (F G : T ⊗ U ⟶ R) :
   rw [familyDerivative, AddMonObj.comp_add, AddMonObj.comp_add, slopeOf_add]
   rfl
 
-/-- Under the Kock–Lawvere axiom, the product rule for families: `∂(F G) = ∂F G + F ∂G`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the product rule for families:
+`∂(F G) = ∂F G + F ∂G`. -/
 theorem familyDerivative_mul [Mono u] (F G : T ⊗ U ⟶ R) :
     familyDerivative u (F * G) = familyDerivative u F * G + F * familyDerivative u G := by
   simp only [familyDerivative, MonObj.comp_mul, slopeOf_mul,
@@ -187,10 +189,10 @@ theorem familyDerivative_snd_comp_self : familyDerivative u (snd T U ≫ u) = 1 
 
 variable {V : C} {v : V ⟶ R} [IsInvariantUnderInfinitesimals v]
 
-/-- Under the Kock–Lawvere axiom, for a family of maps `g : T ⊗ V ⟶ U`, translating `y` in `V` and
-then applying `g` is translating in `U` by the infinitesimal scaled by `∂(g ≫ u)`:
-`g (t, y + d) = g (t, y) + d * ∂(g ≫ u) (t, y)`, an equality of morphisms `(T ⊗ V) ⊗ D ⟶ T ⊗ U` over
-`T`. -/
+/-- Under the Kock–Lawvere axiom, for monomorphisms `u` and `v` and a family of maps
+`g : T ⊗ V ⟶ U`, translating `y` in `V` and then applying `g` is translating in `U` by the
+infinitesimal scaled by `∂(g ≫ u)`: `g (t, y + d) = g (t, y) + d * ∂(g ≫ u) (t, y)`, an equality of
+morphisms `(T ⊗ V) ⊗ D ⟶ T ⊗ U` over `T`. -/
 theorem associator_comp_translate_comp_lift_eq [Mono u] [Mono v] (g : T ⊗ V ⟶ U) :
     (α_ T V _).hom ≫ (T ◁ translate v) ≫ lift (fst T V) g =
       lift (fst _ (firstOrderInfinitesimals R) ≫ lift (fst T V) g)
@@ -209,8 +211,8 @@ theorem associator_comp_translate_comp_lift_eq [Mono u] [Mono v] (g : T ⊗ V �
     rw [associator_comp_translate_comp_eq (u := v) (g ≫ u), reassoc_of% h₁,
       lift_comp_translate_comp, firstOrderInfinitesimals.smul_comp_ι, Category.assoc, mul_comm]
 
-/-- Under the Kock–Lawvere axiom, the chain rule for families: for `g : T ⊗ V ⟶ U` and
-`F : T ⊗ U ⟶ R`, `∂(F (t, g (t, y))) = ∂F (t, g (t, y)) * ∂(g ≫ u)`. -/
+/-- Under the Kock–Lawvere axiom, the chain rule for families, for monomorphisms `u` and `v`: for
+`g : T ⊗ V ⟶ U` and `F : T ⊗ U ⟶ R`, `∂(F (t, g (t, y))) = ∂F (t, g (t, y)) * ∂(g ≫ u)`. -/
 theorem familyDerivative_lift_comp [Mono u] [Mono v] (g : T ⊗ V ⟶ U) (F : T ⊗ U ⟶ R) :
     familyDerivative v (lift (fst T V) g ≫ F) =
       (lift (fst T V) g ≫ familyDerivative u F) * familyDerivative v (g ≫ u) := by
@@ -239,8 +241,8 @@ def fstCompRingHom (T U : C) : (T ⟶ R) →+* (T ⊗ U ⟶ R) where
   map_zero' := AddMonObj.comp_zero _
   map_add' := AddMonObj.comp_add _
 
-/-- Under the Kock–Lawvere axiom, the derivation `F ↦ familyDerivative u F` of the ring
-`T ⊗ U ⟶ R` over the ring `T ⟶ R` of functions of the parameters, which acts through
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the derivation `F ↦ familyDerivative u F`
+of the ring `T ⊗ U ⟶ R` over the ring `T ⟶ R` of functions of the parameters, which acts through
 `fstCompRingHom R T U`, `r ↦ fst T U ≫ r`. -/
 def familyDerivation (T : C) :
     letI := (fstCompRingHom R T U).toAlgebra
@@ -256,8 +258,9 @@ def familyDerivation (T : C) :
       rw [LinearMap.coe_mk, AddHom.coe_mk, familyDerivative_mul, smul_eq_mul, smul_eq_mul]
       ring
 
-/-- Under the Kock–Lawvere axiom, the derivation `familyDerivation u T`, for the algebra structure
-given by `fstCompRingHom R T U`, sends a family `F` to `familyDerivative u F`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the derivation `familyDerivation u T`, for
+the algebra structure given by `fstCompRingHom R T U`, sends a family `F` to
+`familyDerivative u F`. -/
 theorem familyDerivation_apply {T : C} (F : T ⊗ U ⟶ R) :
     letI := (fstCompRingHom R T U).toAlgebra
     familyDerivation u T F = familyDerivative u F :=
@@ -273,9 +276,9 @@ def toUnitCompRingHom (U : C) : (𝟙_ C ⟶ R) →+* (U ⟶ R) where
   map_zero' := AddMonObj.comp_zero _
   map_add' := AddMonObj.comp_add _
 
-/-- Under the Kock–Lawvere axiom, the derivation `f ↦ derivative u f` of the ring `U ⟶ R` over the
-ring `𝟙_ C ⟶ R` of scalars, which acts by the constant functions `toUnitCompRingHom R U`,
-`r ↦ toUnit U ≫ r`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the derivation `f ↦ derivative u f` of the
+ring `U ⟶ R` over the ring `𝟙_ C ⟶ R` of scalars, which acts by the constant functions
+`toUnitCompRingHom R U`, `r ↦ toUnit U ≫ r`. -/
 def derivation :
     letI := (toUnitCompRingHom R U).toAlgebra
     Derivation (𝟙_ C ⟶ R) (U ⟶ R) (U ⟶ R) :=
@@ -290,8 +293,8 @@ def derivation :
       rw [LinearMap.coe_mk, AddHom.coe_mk, derivative_mul, smul_eq_mul, smul_eq_mul]
       ring
 
-/-- Under the Kock–Lawvere axiom, the derivation `derivation u`, for the algebra structure given by
-`toUnitCompRingHom R U`, sends `f` to `derivative u f`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the derivation `derivation u`, for the
+algebra structure given by `toUnitCompRingHom R U`, sends `f` to `derivative u f`. -/
 theorem derivation_apply (f : U ⟶ R) :
     letI := (toUnitCompRingHom R U).toAlgebra
     derivation u f = derivative u f :=

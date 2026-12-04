@@ -72,7 +72,7 @@ class IsInvariantUnderInfinitesimals (u : U ⟶ R) : Prop where
 
 variable (u : U ⟶ R) [IsInvariantUnderInfinitesimals u]
 
-/-- The translation `U ⊗ D ⟶ U`, `(x, d) ↦ x + d`, of an object `u : U ⟶ R` invariant under
+/-- The translation `U ⊗ D ⟶ U`, `(x, d) ↦ x + d`, of a morphism `u : U ⟶ R` invariant under
 addition of first-order infinitesimals: a chosen factorization of `fst ≫ u + snd ≫ ι` through
 `u`. -/
 def translate : U ⊗ firstOrderInfinitesimals R ⟶ U :=
@@ -244,7 +244,7 @@ def derivative (f : U ⟶ R) : U ⟶ R :=
 
 variable {u}
 
-/-- Under the Kock–Lawvere axiom, the defining identity of the derivative:
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the defining identity of the derivative:
 `f (x + d) = f x + d * f' x`, as an equality of morphisms `U ⊗ D ⟶ R`. -/
 theorem translate_comp_eq [Mono u] (f : U ⟶ R) :
     translate u ≫ f = fst U _ ≫ f +
@@ -252,15 +252,16 @@ theorem translate_comp_eq [Mono u] (f : U ⟶ R) :
   conv_lhs => rw [← fst_comp_add_slopeOf (translate u ≫ f)]
   rw [lift_zero_comp_translate_assoc, derivative]
 
-/-- Under the Kock–Lawvere axiom, the derivative is the unique morphism `g : U ⟶ R` with
-`f (x + d) = f x + d * g x`. -/
+/-- Under the Kock–Lawvere axiom, any morphism `g : U ⟶ R` with `f (x + d) = f x + d * g x`, along
+the chosen translation and as an equality of morphisms `U ⊗ D ⟶ R`, is the derivative
+`derivative u f`. -/
 theorem derivative_eq {f g : U ⟶ R}
     (h : translate u ≫ f = fst U _ ≫ f +
       (snd U _ ≫ firstOrderInfinitesimals.ι R) * (fst U _ ≫ g)) : derivative u f = g :=
   slopeOf_eq h.symm
 
-/-- Under the Kock–Lawvere axiom, the defining identity at generalized elements `x : T ⟶ U` and
-`d : T ⟶ D`: `f (x + d) = f x + d * f' x`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the defining identity at generalized
+elements `x : T ⟶ U` and `d : T ⟶ D`: `f (x + d) = f x + d * f' x`. -/
 theorem lift_comp_translate_comp_eq [Mono u] {T : C} (f : U ⟶ R) (x : T ⟶ U)
     (d : T ⟶ firstOrderInfinitesimals R) :
     lift x d ≫ translate u ≫ f =
@@ -282,7 +283,7 @@ theorem derivative_eq_transposeTranslate (f : U ⟶ R) :
     ← curry_natural_right, Category.assoc]
 
 omit [KockLawvere R] in
-/-- The infinitesimal path `τ_U x` passes through `x` at `0_D`. -/
+/-- For a monomorphism `u`, the infinitesimal path `τ_U x` passes through `x` at `0_D`. -/
 @[reassoc (attr := simp)]
 theorem transposeTranslate_comp_evalAt [Mono u] :
     transposeTranslate u ≫ evalAt (firstOrderInfinitesimals.zero R) U = 𝟙 U := by
@@ -291,7 +292,7 @@ theorem transposeTranslate_comp_evalAt [Mono u] :
   ext <;> simp
 
 /-- Under the Kock–Lawvere axiom, the derivative of `f` restricts along precomposition with every
-`q : T ⟶ U`: `(x, d) ↦ f (q t + d)` has slope `q ≫ f'`. -/
+`q : T ⟶ U`: `(t, d) ↦ f (q t + d)` has slope `q ≫ f'`. -/
 theorem comp_derivative {T : C} (q : T ⟶ U) (f : U ⟶ R) :
     q ≫ derivative u f = slopeOf ((q ▷ _) ≫ translate u ≫ f) :=
   comp_slopeOf q _
@@ -304,7 +305,7 @@ def familyDerivative {T : C} (F : T ⊗ U ⟶ R) : T ⊗ U ⟶ R :=
   slopeOf ((α_ T U _).hom ≫ (T ◁ translate u) ≫ F)
 
 omit [Closed (firstOrderInfinitesimals R)] [KockLawvere R] in
-/-- Translation by `0_D` in the variable of a family is the identity. -/
+/-- For a monomorphism `u`, translation by `0_D` in the variable of a family is the identity. -/
 @[reassoc (attr := simp)]
 theorem lift_zero_comp_associator_comp_whiskerLeft_translate [Mono u] {T : C} :
     lift (𝟙 (T ⊗ U)) (toUnit _ ≫ firstOrderInfinitesimals.zero R) ≫ (α_ T U _).hom ≫
@@ -318,16 +319,18 @@ theorem lift_zero_comp_associator_comp_whiskerLeft_translate [Mono u] {T : C} :
       ← Category.assoc, h, Category.assoc, lift_zero_comp_translate, Category.comp_id,
       Category.id_comp]
 
-/-- Under the Kock–Lawvere axiom, the defining identity of the derivative of a family:
-`F (t, x + d) = F (t, x) + d * ∂F (t, x)`, an equality of morphisms `(T ⊗ U) ⊗ D ⟶ R`. -/
+/-- Under the Kock–Lawvere axiom, for a monomorphism `u`, the defining identity of the derivative of
+a family: `F (t, x + d) = F (t, x) + d * ∂F (t, x)`, an equality of morphisms
+`(T ⊗ U) ⊗ D ⟶ R`. -/
 theorem associator_comp_translate_comp_eq [Mono u] {T : C} (F : T ⊗ U ⟶ R) :
     (α_ T U _).hom ≫ (T ◁ translate u) ≫ F = fst _ _ ≫ F +
       (snd _ _ ≫ firstOrderInfinitesimals.ι R) * (fst _ _ ≫ familyDerivative u F) := by
   conv_lhs => rw [← fst_comp_add_slopeOf ((α_ T U _).hom ≫ (T ◁ translate u) ≫ F)]
   rw [lift_zero_comp_associator_comp_whiskerLeft_translate_assoc, familyDerivative]
 
-/-- Under the Kock–Lawvere axiom, the derivative of a family is the unique `G : T ⊗ U ⟶ R` with
-`F (t, x + d) = F (t, x) + d * G (t, x)`. -/
+/-- Under the Kock–Lawvere axiom, any `G : T ⊗ U ⟶ R` with `F (t, x + d) = F (t, x) + d * G (t, x)`,
+along the chosen translation and as an equality of morphisms `(T ⊗ U) ⊗ D ⟶ R`, is the derivative
+`familyDerivative u F` of the family. -/
 theorem familyDerivative_eq {T : C} {F G : T ⊗ U ⟶ R}
     (h : (α_ T U _).hom ≫ (T ◁ translate u) ≫ F = fst _ _ ≫ F +
       (snd _ _ ≫ firstOrderInfinitesimals.ι R) * (fst _ _ ≫ G)) : familyDerivative u F = G :=
