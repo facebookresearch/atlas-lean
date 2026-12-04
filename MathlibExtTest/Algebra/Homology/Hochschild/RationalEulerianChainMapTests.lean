@@ -144,22 +144,22 @@ private lemma weight_two : E 2 w = (1 / 2 : ℚ) • (w - v) := by
   rw [component]
   exact top_word
 private lemma one_coordinates :
-    (evaluate 0 1 (E 1 w), evaluate 1 0 (E 1 w)) = (1 / 2, 1 / 2 : ℚ) := by
+    (evaluate 0 1 (E 1 w), evaluate 1 0 (E 1 w)) = ((1 / 2 : ℚ), (1 / 2 : ℚ)) := by
   rw [weight_one]
   simp [map_smul, map_add, evaluate_word, entry, eL, eR, smul_eq_mul]
 private lemma two_coordinates :
-    (evaluate 0 1 (E 2 w), evaluate 1 0 (E 2 w)) = (1 / 2, -1 / 2 : ℚ) := by
+    (evaluate 0 1 (E 2 w), evaluate 1 0 (E 2 w)) = ((1 / 2 : ℚ), (-1 / 2 : ℚ)) := by
   rw [weight_two]
   simp [map_smul, map_sub, evaluate_word, entry, eL, eR, smul_eq_mul]
 
-example : (evaluate 0 1 w, evaluate 1 0 w) = (1, 0 : ℚ) := by
+example : (evaluate 0 1 w, evaluate 1 0 w) = ((1 : ℚ), (0 : ℚ)) := by
   simp [evaluate_word, entry, eL, eR]
 example : Λ w = (3 : ℚ) • w - v := convolution_word
 example : E 1 w = (1 / 2 : ℚ) • (w + v) := weight_one
 example : E 2 w = (1 / 2 : ℚ) • (w - v) := weight_two
-example : (evaluate 0 1 (E 1 w), evaluate 1 0 (E 1 w)) = (1 / 2, 1 / 2 : ℚ) :=
+example : (evaluate 0 1 (E 1 w), evaluate 1 0 (E 1 w)) = ((1 / 2 : ℚ), (1 / 2 : ℚ)) :=
   one_coordinates
-example : (evaluate 0 1 (E 2 w), evaluate 1 0 (E 2 w)) = (1 / 2, -1 / 2 : ℚ) :=
+example : (evaluate 0 1 (E 2 w), evaluate 1 0 (E 2 w)) = ((1 / 2 : ℚ), (-1 / 2 : ℚ)) :=
   two_coordinates
 example : E 1 w ≠ E 2 w := by
   intro h
