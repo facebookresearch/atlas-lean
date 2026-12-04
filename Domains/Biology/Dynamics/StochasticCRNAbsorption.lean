@@ -13,7 +13,42 @@ public import Domains.Biology.Dynamics.StochasticCRNRegeneration
 /-!
 # Absorption of stochastic reaction networks: a Foster–Lyapunov criterion
 
-Scratch version.
+A stochastic reaction network `M` (`StochasticCRNNonExplosion.StochasticCRN`) reaches a state
+`o` almost surely from every initial state when there is a level `L : ℕ^S → ℕ` with finite
+sublevel sets such that
+
+* at every state other than `o`, some reaction of positive propensity lowers the level, and
+* at every state of level at least `m`, the level does not grow in mean: `M.generator L ≤ 0`.
+
+When `o` is absorbing, the path of the chain then almost surely reaches `o` at a finite time and
+stays there.
+
+## Main results
+
+* `hitProb_eq_one_of_drift`: under these conditions, the jump chain reaches `o` with probability
+  one from every initial state (`StochasticCRNRegeneration.hitProb`).
+* `ae_exists_forall_path_eq`: if the jump chain started at `x₀` reaches an absorbing state with
+  probability one, the path started at `x₀` is almost surely that state from some time on.
+
+## Proof outline
+
+The hitting probabilities `h` of `o` satisfy the first-step equations off `o`
+(`StochasticCRNRegeneration.hitProb_eq`), so `g = 1 - h` takes values in `[0, 1]`, vanishes at
+`o` and is harmonic off `o` for the jump kernel. A maximum principle shows that `g = 0`. Let `c`
+be the maximum of `g` on the finite set `{L ≤ m} ∪ {o}`. For `ε > 0`, the function `g - ε L`
+cannot exceed `c`: at a maximizer outside that set, harmonicity of `g` and the drift condition
+make the mean of `g - ε L` after one jump at least its value, so it keeps its maximum along a
+jump that lowers `L`, which cannot go on forever. Letting `ε → 0` gives `g ≤ c`, and the same
+descent from a maximizer of `g` gives `c = 0`. For the path: once the jump chain is at an
+absorbing state it stays there, since the jump kernel there is the point mass; the holding times
+there are the unit-rate clocks, whose sums tend to `∞`, so the jump times do too.
+
+## References
+
+* F. G. Foster, *On the stochastic matrices associated with certain queuing processes*, Ann.
+  Math. Statist. 24 (1953), 355–360 (drift criteria).
+* J. R. Norris, *Markov Chains*, Cambridge University Press (1997), §1.3 (hitting
+  probabilities) and §2.6 (jump chain and holding times).
 -/
 
 @[expose] public section
@@ -30,8 +65,8 @@ section MaximumPrinciple
 
 variable {X ι : Type*} [Fintype ι] {o : X} {next : X → ι → X} {w : X → ι → ℝ} {L : X → ℕ}
 
-/-- If `f ≤ W` everywhere and `W ≤ ∑ᵢ wᵢ f(nextᵢ)` at a state where the weights are a
-probability vector, then `f(nextᵢ) = W` for every move of positive weight. -/
+-- If `f ≤ W` everywhere and `W ≤ ∑ᵢ wᵢ f(nextᵢ)` at a state where the weights are a probability
+-- vector, then `f(nextᵢ) = W` for every move of positive weight.
 private theorem eq_of_le_average (hw0 : ∀ x i, 0 ≤ w x i) {x : X} (hw1 : ∑ i, w x i = 1)
     {f : X → ℝ} {W : ℝ} (hf : ∀ y, f y ≤ W) (hW : W ≤ ∑ i, w x i * f (next x i)) {i : ι}
     (hi : 0 < w x i) : f (next x i) = W := by
@@ -46,9 +81,9 @@ private theorem eq_of_le_average (hw0 : ∀ x i, 0 ≤ w x i) {x : X} (hw1 : ∑
   have := (mul_eq_zero.1 this).resolve_left hi.ne'
   linarith
 
-/-- **Descent.** If `f ≤ W` everywhere and every state where `f = W` is not `o` and has the
-sub-mean property `W ≤ ∑ᵢ wᵢ f(nextᵢ)`, then, since some move of positive weight lowers `L`,
-`f` never reaches `W`. -/
+-- Descent: if `f ≤ W` everywhere and every state where `f = W` is not `o` and has the sub-mean
+-- property `W ≤ ∑ᵢ wᵢ f(nextᵢ)`, then, since some move of positive weight lowers `L`, `f` never
+-- reaches `W`.
 private theorem ne_of_descent (hw0 : ∀ x i, 0 ≤ w x i) (hw1 : ∀ x, x ≠ o → ∑ i, w x i = 1)
     (hdown : ∀ x, x ≠ o → ∃ i, 0 < w x i ∧ L (next x i) < L x) {f : X → ℝ} {W : ℝ}
     (hf : ∀ y, f y ≤ W) (hsub : ∀ x, f x = W → x ≠ o ∧ W ≤ ∑ i, w x i * f (next x i))
@@ -62,11 +97,10 @@ private theorem ne_of_descent (hw0 : ∀ x i, 0 ≤ w x i) (hw1 : ∀ x, x ≠ o
     obtain ⟨i, hi, hLi⟩ := hdown x hxo
     exact ih _ (hx ▸ hLi) (next x i) rfl (eq_of_le_average hw0 (hw1 x hxo) hf hW hi)
 
-/-- **A maximum principle.** Let the moves `nextᵢ` from each state `x ≠ o` have weights
-`wᵢ(x)` forming a probability vector, some move of positive weight lowering the level `L`, whose
-sublevel sets are finite, and let the level be a supermartingale, `∑ᵢ wᵢ(x) L(nextᵢ x) ≤ L x`,
-at every level `≥ m`. Then every `g` with `0 ≤ g ≤ 1`, `g o = 0` and `g x = ∑ᵢ wᵢ(x) g(nextᵢ x)`
-for `x ≠ o` vanishes. -/
+-- A maximum principle: let the moves `nextᵢ` from each state `x ≠ o` have weights `wᵢ(x)`
+-- forming a probability vector, some move of positive weight lowering the level `L`, whose
+-- sublevel sets are finite, and let `∑ᵢ wᵢ(x) L(nextᵢ x) ≤ L x` at every level `≥ m`. Then every
+-- `g` with `0 ≤ g ≤ 1`, `g o = 0` and `g x = ∑ᵢ wᵢ(x) g(nextᵢ x)` for `x ≠ o` vanishes.
 private theorem eq_zero_of_harmonic (hw0 : ∀ x i, 0 ≤ w x i)
     (hw1 : ∀ x, x ≠ o → ∑ i, w x i = 1) (hL : ∀ n, {x | L x ≤ n}.Finite)
     (hdown : ∀ x, x ≠ o → ∃ i, 0 < w x i ∧ L (next x i) < L x) {m : ℕ}
@@ -86,7 +120,7 @@ private theorem eq_zero_of_harmonic (hw0 : ∀ x i, 0 ≤ w x i)
   have hstep1 : ∀ ε : ℝ, 0 < ε → ∀ y, g y - ε * L y ≤ c := by
     intro ε hε
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨y₀, hy₀⟩ := hcon
     set f : X → ℝ := fun y => g y - ε * L y with hfdef
     -- the states with `f > c` lie in a finite sublevel set of `L`
@@ -129,7 +163,7 @@ private theorem eq_zero_of_harmonic (hw0 : ∀ x i, 0 ≤ w x i)
   -- step 2: `g ≤ c`
   have hgle : ∀ y, g y ≤ c := fun y => by
     by_contra h
-    push_neg at h
+    push Not at h
     have hpos : 0 < g y - c := by linarith
     have := hstep1 ((g y - c) / (2 * ((L y : ℝ) + 1))) (by positivity) y
     have hL0 : (0 : ℝ) ≤ L y := Nat.cast_nonneg _
@@ -151,20 +185,31 @@ end MaximumPrinciple
 
 variable {S ρ : Type*} [Fintype S] [Fintype ρ]
 
+omit [Fintype S] in
 open scoped Classical in
-theorem tsum_jumpPMF_mul (M : StochasticCRN S ρ) {x : S → ℕ} (hx : M.totalRate x ≠ 0)
+-- The `M.jumpPMF x`-average of `h` at a state with positive total propensity, as a finite sum
+-- over the reactions.
+private theorem tsum_jumpPMF_mul (M : StochasticCRN S ρ) {x : S → ℕ} (hx : M.totalRate x ≠ 0)
     (h : (S → ℕ) → ℝ≥0∞) :
     ∑' y, M.jumpPMF x y * h y =
       ∑ r, ENNReal.ofReal (M.propensity r x / M.totalRate x) * h (M.jump r x) := by
-  rw [StochasticCRN.jumpPMF, dif_neg hx]
+  rw [StochasticCRN.jumpPMF, dite_eq_right hx]
   simp only [PMF.map_apply]
   simp_rw [← ENNReal.tsum_mul_right]
-  rw [ENNReal.tsum_comm, tsum_fintype]
+  rw [tsum_comm, tsum_fintype]
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [tsum_eq_single (M.jump r x) fun y hy => by simp [hy]]
   simp [StochasticCRN.reactionPMF]
 
-/-- **Almost-sure absorption of a stochastic reaction network (Foster–Lyapunov).** -/
+/-- **Foster–Lyapunov criterion for absorption in a stochastic reaction network.** Let `o` be a
+state of a stochastic reaction network `M` and `L : ℕ^S → ℕ` a level with finite sublevel sets,
+such that at every state `x ≠ o` some reaction of positive propensity lowers `L`, and
+`M.generator L x ≤ 0` at every state `x` with `m ≤ L x`. Then from every state `x` the jump chain
+of `M` reaches `o` with probability one: `hitProb M.jumpPMF o x = 1`.
+
+Source: derived here, by a maximum principle for the hitting probabilities, which solve the
+first-step equations (J. R. Norris, *Markov Chains*, 1997, §1.3), with a drift condition in the
+manner of F. G. Foster, Ann. Math. Statist. 24 (1953), 355–360. -/
 theorem hitProb_eq_one_of_drift (M : StochasticCRN S ρ) {o : S → ℕ} (L : (S → ℕ) → ℕ)
     (hL : ∀ n, {x | L x ≤ n}.Finite)
     (hdown : ∀ x, x ≠ o → ∃ r, 0 < M.propensity r x ∧ L (M.jump r x) < L x) {m : ℕ}
@@ -221,7 +266,13 @@ theorem hitProb_eq_one_of_drift (M : StochasticCRN S ρ) {o : S → ℕ} (L : (S
   change h x = 1
   rw [← ENNReal.ofReal_toReal (hne x), this, ENNReal.ofReal_one]
 
-/-- **Absorption of the path.** -/
+/-- **An absorbing state reached almost surely traps the path.** If `o` is an absorbing state of
+a stochastic reaction network `M` (total propensity `0`) and the jump chain started at `x₀`
+reaches `o` with probability one, then almost surely the path of `M` started at `x₀` equals `o`
+at every time from some finite time on.
+
+Source: derived here, from the jump–hold construction of the chain (J. R. Norris, *Markov
+Chains*, 1997, §2.6). -/
 theorem ae_exists_forall_path_eq (M : StochasticCRN S ρ) {o x₀ : S → ℕ}
     (ho : M.totalRate o = 0) (h : hitProb M.jumpPMF o x₀ = 1) :
     ∀ᵐ ω ∂M.inputMeasure, ∃ t₀, ∀ t, t₀ ≤ t → M.path x₀ ω t = o := by
@@ -292,7 +343,7 @@ theorem ae_exists_forall_path_eq (M : StochasticCRN S ρ) {o x₀ : S → ℕ}
   obtain ⟨k, hk1, hk2⟩ := exists_jumpTime_le_lt hT ht0
   have hkn : n ≤ k := by
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have := jumpTime_mono (x := x₀) hq hE (Nat.succ_le_of_lt hlt)
     linarith
   rw [StochasticCRN.path, JumpHold.path_eq_ctmcJumpChain hq hE hk1 hk2, hstay k hkn]
