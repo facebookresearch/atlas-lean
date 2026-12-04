@@ -60,6 +60,28 @@ lemma openEdge_indicator (e : E) (ω : ConfigSpace E) :
   · rw [ite_eq_left (show ω ∈ openEdge e from h), ite_eq_left h]
   · rw [ite_eq_right (show ω ∉ openEdge e from h), ite_eq_right h]
 
+lemma prob_inter_openEdge (p : ℝ) (A : Set (ConfigSpace E)) (e : E) :
+    prob p (A ∩ openEdge e)
+    = p * ∑ ω, A.indicator (fun _ => (1 : ℝ)) ω * weightOff p e ω *
+        (if ω e then (1 : ℝ) else 0) := by
+  unfold prob
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro ω _
+  rw [configWeight_eq p e ω]
+  unfold edgeWeight
+  classical
+  by_cases h : ω e
+  · have hmem : ω ∈ A ∩ openEdge e ↔ ω ∈ A := by simp [openEdge, h]
+    rw [Set.indicator_apply, Set.indicator_apply]
+    by_cases hA : ω ∈ A
+    · simp [hA, (hmem.mpr hA), h]
+    · have : ω ∉ A ∩ openEdge e := fun hc => hA hc.1
+      simp [hA, this, h]
+  · have hnotmem : ω ∉ A ∩ openEdge e := fun hc => h hc.2
+    rw [Set.indicator_of_notMem hnotmem]
+    simp [h]
+
 lemma sum_weightOff_true_eta (p : ℝ) (e : E) :
     ∑ η : {j : E // j ≠ e} → Bool,
       weightOff p e ((Equiv.funSplitAt e Bool).symm (true, η)) = 1 := by
@@ -108,38 +130,10 @@ lemma sum_weightOff_filter (p : ℝ) (e : E) :
   exact sum_weightOff_true_eta p e
 
 lemma prob_openEdge (p : ℝ) (e : E) : prob p (openEdge e) = p := by
-  unfold prob
-  have step : ∀ ω : ConfigSpace E,
-      (openEdge e).indicator (fun _ => (1 : ℝ)) ω * configWeight p ω
-      = p * (if ω e then weightOff p e ω else 0) := by
-    intro ω
-    rw [openEdge_indicator, configWeight_eq p e ω]
-    unfold edgeWeight
-    by_cases h : ω e <;> simp [h]
-  simp_rw [step]
-  rw [← Finset.mul_sum, sum_weightOff_filter]; ring
-
-lemma prob_inter_openEdge (p : ℝ) (A : Set (ConfigSpace E)) (e : E) :
-    prob p (A ∩ openEdge e)
-    = p * ∑ ω, A.indicator (fun _ => (1 : ℝ)) ω * weightOff p e ω *
-        (if ω e then (1 : ℝ) else 0) := by
-  unfold prob
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro ω _
-  rw [configWeight_eq p e ω]
-  unfold edgeWeight
-  classical
-  by_cases h : ω e
-  · have hmem : ω ∈ A ∩ openEdge e ↔ ω ∈ A := by simp [openEdge, h]
-    rw [Set.indicator_apply, Set.indicator_apply]
-    by_cases hA : ω ∈ A
-    · simp [hA, (hmem.mpr hA), h]
-    · have : ω ∉ A ∩ openEdge e := fun hc => hA hc.1
-      simp [hA, this, h]
-  · have hnotmem : ω ∉ A ∩ openEdge e := fun hc => h hc.2
-    rw [Set.indicator_of_notMem hnotmem]
-    simp [h]
+  have h := prob_inter_openEdge p Set.univ e
+  rw [Set.univ_inter] at h
+  rw [h]
+  simp [sum_weightOff_filter]
 
 lemma prob_decompose (p : ℝ) (A : Set (ConfigSpace E)) (e : E) :
     prob p A
@@ -215,33 +209,19 @@ theorem cov_ge_influence {p ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 2)
     ε * (1 - ε) * influence p A e
       ≤ prob p (A ∩ openEdge e) - prob p (openEdge e) * prob p A := by
   rw [cov_eq p A hA e]
-  unfold influence
-  have hp0 : 0 ≤ p := le_trans hε0.le hpl
-  have hp1 : p ≤ 1 := by linarith
-  have hpiv : 0 ≤ pivotalProb p A e := pivotalProb_nonneg hp0 hp1 A e
+  have hpiv : 0 ≤ influence p A e := influence_nonneg (by linarith) (by linarith) A e
   have hfac : ε * (1 - ε) ≤ p * (1 - p) := by nlinarith [hε0, hpl, hpr]
-  nlinarith [hpiv, hfac]
+  exact mul_le_mul_of_nonneg_right hfac hpiv
 
 theorem deriv_ge_total_influence {p ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1 / 2)
     (hpl : ε ≤ p) (hpr : p ≤ 1 - ε)
     (A : Set (ConfigSpace E)) (hA : IsIncreasing A) :
     ε * (1 - ε) * ∑ e, influence p A e ≤ deriv (fun p => prob p A) p := by
-  rw [deriv_prob_eq_sum_pivotalProb A hA p]
-  have hp0 : 0 ≤ p := le_trans hε0.le hpl
-  have hp1 : p ≤ 1 := by linarith
-  unfold influence
-  rw [Finset.mul_sum]
-  calc ∑ e, ε * (1 - ε) * pivotalProb p A e
-      ≤ ∑ e, p * (1 - p) * pivotalProb p A e := by
-        refine Finset.sum_le_sum (fun e _ => ?_)
-        have hfac : ε * (1 - ε) ≤ p * (1 - p) := by nlinarith [hε0, hpl, hpr]
-        have hpiv := pivotalProb_nonneg hp0 hp1 A e
-        nlinarith [hfac, hpiv]
-    _ ≤ ∑ e, pivotalProb p A e := by
-        refine Finset.sum_le_sum (fun e _ => ?_)
-        have hpiv := pivotalProb_nonneg hp0 hp1 A e
-        have hle1 : p * (1 - p) ≤ 1 := by nlinarith [hp0, hp1]
-        nlinarith [hle1, hpiv]
+  rw [deriv_prob_eq_sum_pivotalProb A hA p, Finset.mul_sum]
+  refine Finset.sum_le_sum (fun e _ => ?_)
+  have hpiv : 0 ≤ influence p A e := influence_nonneg (by linarith) (by linarith) A e
+  have hle1 : ε * (1 - ε) ≤ 1 := by nlinarith [hε0, hε1]
+  exact mul_le_of_le_one_left hpiv hle1
 
 theorem deriv_eq_total_influence (p : ℝ) (A : Set (ConfigSpace E)) (hA : IsIncreasing A) :
     deriv (fun p => prob p A) p = ∑ e, influence p A e := by
