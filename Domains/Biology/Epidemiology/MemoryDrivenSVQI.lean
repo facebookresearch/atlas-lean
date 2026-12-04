@@ -57,7 +57,8 @@ For admissible parameters and a memory kernel `f` with window `τ`:
   Fig. 4.
 * `IsSolution.nonneg`, `IsSolution.mapsTo_feasibleRegion`, `IsSolution.total_le_max`: a solution
   with nonnegative history on `[-τ, 0]` stays nonnegative, one with history in `Γ` stays in `Γ`,
-  and the total population of a solution with `I(0) ≥ 0` stays below `max (N(0)) (b / μ)`.
+  and the total population of a solution with `I(0) ≥ 0` is at most `max (N(0)) (b / μ)` at
+  every `t ≥ 0`.
 * `isLyapunovStable_dfe`, `IsSolution.tendsto_dfe`, `isLocallyAsymptoticallyStable_dfe`: for
   `R₀ ≤ 1`, `E⁰` is Lyapunov stable and attracts every solution with nonnegative history on
   `[-τ, 0]`.
@@ -65,8 +66,9 @@ For admissible parameters and a memory kernel `f` with window `τ`:
   leave a fixed neighborhood of `E⁰`, and `E⁰` is not Lyapunov stable once nonnegative constant
   histories extend to solutions.
 * `integral_uniformKernel_mul_cexp`: the Laplace transform of the uniform kernel;
-  `crossingFun_eq_zero_iff`: with `P₂(i w) ≠ 0`, `K(w²) = 0` iff `i w` is a root exactly at the
-  delays `T* + 2 n π / w`; `charFun_conj`: the characteristic function commutes with conjugation.
+  `crossingFun_eq_zero_iff`: for `w, L > 0` with `P₂(i w) ≠ 0`, `K(w²) = 0` iff there is
+  `T* > 0` such that, for `T > 0`, `i w` is a root exactly when `T = T* + 2 n π / w` with
+  `n ∈ ℕ`; `charFun_conj`: the characteristic function commutes with conjugation.
 
 ## Implementation notes
 
@@ -82,7 +84,7 @@ Existence and uniqueness of solutions (Theorem 1), the stability of the endemic 
 
 * M. Bouziane, S. Bercisse, A. Chekroun and S. Girel, *How delay, isolation and vaccination shape
   epidemic waves: a bifurcation approach in mathematical epidemiology*, arXiv:2603.24107v1 (2026),
-  Sections 2–4 and 6, Theorems 1–4, Proposition 7 and Figs. 2–4; published in J. Appl. Math.
+  Sections 2–4 and 6, Theorems 1–4, Proposition 7 and Fig. 4; published in J. Appl. Math.
   Comput. 72 (2026), no. 3, 112.
 -/
 
@@ -237,7 +239,6 @@ noncomputable def endemicState (P : Params) (I : ℝ) : Fin 4 → ℝ :=
         ((1 + P.α * I) * (P.σ * P.q₁ * I + P.σ * P.β * I + (P.lam + P.μ)) + P.δ)),
     I]
 
-
 section Equilibria
 
 variable {P : Params}
@@ -327,7 +328,6 @@ theorem endemicCubic_eval (hP : P.Admissible) (I : ℝ) :
   simp only [endemicCubic, reproductionNumber, eval_add, eval_mul, eval_C, eval_pow, eval_X]
   field_simp
   ring
-
 
 private theorem endemicState_identities (hP : P.Admissible) {I : ℝ} (hI : 0 ≤ I) :
     endemicState P I 0 * (P.β *
@@ -2081,7 +2081,6 @@ theorem isMemoryKernel_uniformKernel {T L : ℝ} (hT : 0 ≤ T) (hL : 0 < L) :
     rw [this, setIntegral_const, Real.volume_real_Ioo_of_le (by linarith), smul_eq_mul]
     field_simp
     ring
-
 
 /-- **Laplace transform of the uniform kernel.** For `T ≥ 0`, `L > 0` and `ζ ≠ 0`,
 `∫₀^(T + L) f(a) e^(-ζ a) da = (1 - e^(-ζ L)) / (ζ L) · e^(-ζ T)`.

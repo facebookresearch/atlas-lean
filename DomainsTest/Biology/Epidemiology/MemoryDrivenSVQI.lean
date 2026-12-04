@@ -16,8 +16,9 @@ public import Domains.Biology.Epidemiology.MemoryDrivenSVQI
 Concrete checks of `Domains.Biology.Epidemiology.MemoryDrivenSVQI`, unfolding the definitions:
 
 * `Params.Admissible`: `P₁` (`b = 5`, `β = 3`, `μ = 1/2`, `γ = 4`, `ρ = 2`, `λ = 7/2`, `σ = 1/3`,
-  `q₁ = 6`, `q₂ = 5/2`, `δ = 9`, `α = 3/2`) and `P₁` with `σ = 0` are admissible; moving one
-  parameter of `P₁` to `0`, or `σ` to `-1/2` or `1`, breaks admissibility.
+  `q₁ = 6`, `q₂ = 5/2`, `δ = 9`, `α = 3/2`), `P₁` with `σ = 0` and the parameters of Fig. 4 with
+  `q₁ = 1/7`, `q₂ = 1/9`, `δ = 1/11` and `α = 1/13`, every value below `1`, are admissible; moving
+  one parameter of `P₁` to `0`, or `σ` to `-1/2` or `1`, breaks admissibility.
 * `memory`, `IsMemoryKernel`: the memory of `3 + s` at `t = 5` is `22/3` through `f₁(s) = 2 s`
   on `[0, 1]` and `20/3` through `g₂(s) = s / 2` on `[0, 2]`, two memory kernels; `3/2 - s` on
   `[0, 2]`, the constant `-1` on the window `-1`, and `4 - 6 s`, `2 s` with the value `-1` at
@@ -155,6 +156,12 @@ example : P₁.Admissible := by constructor <;> norm_num [P₁]
 
 /-- The boundary value `σ = 0` is admissible. -/
 example : ({ P₁ with σ := 0 } : Params).Admissible := by constructor <;> norm_num [P₁]
+
+/-- Admissible parameters all below `1`: those of Fig. 4 with `q₁ = 1/7`, `q₂ = 1/9`, `δ = 1/11`
+and `α = 1/13`. -/
+example : ({ threeEquilibriaParams with q₁ := 1 / 7, q₂ := 1 / 9, δ := 1 / 11, α := 1 / 13 } :
+    Params).Admissible := by
+  constructor <;> norm_num [threeEquilibriaParams]
 
 example : ¬ ({ P₁ with b := 0 } : Params).Admissible := fun h => by simpa using h.b_pos
 example : ¬ ({ P₁ with β := 0 } : Params).Admissible := fun h => by simpa using h.β_pos
