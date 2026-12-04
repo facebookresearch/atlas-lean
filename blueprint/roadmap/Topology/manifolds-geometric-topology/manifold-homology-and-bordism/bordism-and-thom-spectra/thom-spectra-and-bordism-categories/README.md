@@ -10,3 +10,6 @@ The statements below develop thom spectra and bordism categories.
 - [The normal-bundle Thom collapse](normal-thom-collapse.md)
 - [The stable Spin classifying space](stable-spin-classifying-space.md)
 - [The unoriented bordism spectrum](unoriented-bordism-spectrum.md)
+
+- [Classifying spaces and connected covers](classifying-spaces-and-connected-covers/README.md)
+- [Ordinary thom classes and bundles](ordinary-thom-classes-and-bundles/README.md)
