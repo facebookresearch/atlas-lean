@@ -33,3 +33,5 @@ The statements below develop morava power operations.
 - [Spectral Lazard theorem](spectral-lazard-proof/README.md)
 
 - [Residue-local module dual detection](complete-module-dual-detection/README.md)
+
+- [Actual residue-module locality](residue-module-locality/README.md)
