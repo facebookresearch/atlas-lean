@@ -51,10 +51,10 @@ open Domains.Biology.CancerGenomics.ExponentialPopulationSFS
 namespace WantedExt.Biology.CancerGenomics.ExponentialPopulationSFSWanted
 
 /-- **Almost-sure limits of the site frequency spectrum at a fixed time and at a fixed size.**
-Let `a > 0` be the death rate, `ν > 0` the mutation rate and `u` an offspring law with mean
-`m = offspringMean u > 1` and finite third moment (`∑_k k³ u_k` summable), and let
-`λ = growthRate a u = a (m - 1)`. Then for `noiseLaw u`-almost every `ω` that survives
-(`Survives a ω`):
+Let `a > 0` be the rate of the exponential lifetimes, `ν > 0` the mutation rate and `u` an
+offspring law with mean `m = offspringMean u > 1` and finite third moment (`∑_k k³ u_k`
+summable), and let `λ = growthRate a u = a (m - 1)`. Then for `noiseLaw u`-almost every `ω`
+that survives (`Survives a ω`):
 
 1. `e^{-λ t} Z(t)` converges to `Y = martingaleLimit a u ω` as `t → ∞`;
 2. for every `j ≥ 1`, `e^{-λ t} S_j(t) → ν Y c_j` as `t → ∞`, where
@@ -82,9 +82,10 @@ public theorem_wanted sfs_limits {a ν : ℝ} {u : PMF ℕ} (ha : 0 < a) (hν : 
           (𝓝 (ν * burdenConstant (growthRate a u) (sizeProb a u)))
 
 /-- **The hitting time of a large size is the deterministic approximation up to `o(1)`.** Let
-`a > 0` be the death rate and `u` an offspring law with mean `m = offspringMean u > 1` and
-finite third moment (`∑_k k³ u_k` summable), and let `λ = growthRate a u = a (m - 1)` and
-`Y = martingaleLimit a u ω`. Then for `noiseLaw u`-almost every `ω` that survives,
+`a > 0` be the rate of the exponential lifetimes and `u` an offspring law with mean
+`m = offspringMean u > 1` and finite third moment (`∑_k k³ u_k` summable), and let
+`λ = growthRate a u = a (m - 1)` and `Y = martingaleLimit a u ω`. Then for `noiseLaw u`-almost
+every `ω` that survives,
 `τ_N - λ⁻¹ ln(N / Y) → 0` as `N → ∞`, where `λ⁻¹ ln(N / Y)` is the time `t_N` at which
 `Y e^{λ t} = N`.
 
@@ -97,9 +98,10 @@ public theorem_wanted hittingTime_sub_log_tendsto {a : ℝ} {u : PMF ℕ} (ha : 
           hittingTime a ω N - Real.log (N / martingaleLimit a u ω) / growthRate a u) atTop
         (𝓝 0)
 
-/-- **Explicit limits for the birth–death process.** Let `a > 0` be the death rate, `ν > 0` the
-mutation rate and `u` a birth–death offspring law, `u_0 + u_2 = 1` with `u_0 < u_2`; let
-`p = u_0 / u_2`, `q = 1 - p` and `λ = growthRate a u`. Then:
+/-- **Explicit limits for the birth–death process.** Let `a > 0` be the rate of the
+exponential lifetimes, `ν > 0` the mutation rate and `u` a birth–death offspring law,
+`u_0 + u_2 = 1` with `u_0 < u_2`; let `p = u_0 / u_2`, `q = 1 - p` and `λ = growthRate a u`.
+Then:
 
 1. the extinction probability `P(Ω_∞ᶜ)` under `noiseLaw u` is `p`;
 2. conditioned on survival, `Y = martingaleLimit a u` has the exponential law of rate `q`

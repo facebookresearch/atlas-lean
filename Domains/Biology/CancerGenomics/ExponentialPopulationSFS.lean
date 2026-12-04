@@ -85,8 +85,8 @@ stated in `WantedExt.Biology.CancerGenomics.ExponentialPopulationSFSWanted`.
 * `bdSfsConstant_zero`, `bdBurdenConstant_zero`: the pure-birth (Yule) values `1 / (j (j + 1))`
   and `1`.
 * `singletonFraction_eq`, `strictAntiOn_singletonFraction`, `singletonFraction_mem_Ioc`: the
-  ratio of the singleton and total limits is `φ₁(p)`, strictly decreasing on `[0, 1]` and with
-  values in `(0, 1/2]` on `[0, 1)`.
+  ratio of the constants of the singleton and total limits is `φ₁(p)`, strictly decreasing on
+  `[0, 1]` and with values in `(0, 1/2]` on `[0, 1)`.
 * `extinctionEstimate_singletonFraction`, `tendsto_extinctionEstimate`,
   `tendsto_rateEstimate`: `p̂` inverts `φ₁`, and observed proportions and burdens converging to
   the birth–death limits make `p̂` converge to `p` and the burden divided by `ψ(p̂)` converge to
@@ -511,7 +511,7 @@ theorem bdSfsConstant_zero (j : ℕ) : bdSfsConstant 0 j = 1 / ((j : ℝ) * (j +
   rw [bdSfsConstant, tsum_eq_single 0 (fun k hk ↦ by simp [hk])]
   simp
 
-/-- **The pure-birth burden factor.** `ψ(0) = 1`, so the pure-birth burden limit is `ν / λ`.
+/-- **The pure-birth burden factor.** `ψ(0) = 1`.
 
 Source: E. B. Gunnarsson, K. Leder and X. Zhang, Stoch. Process. Appl. 182 (2025) 104565,
 arXiv:2307.03346, Corollary 1, Eqs. (16)–(17). -/
@@ -698,7 +698,8 @@ theorem singletonFraction_one : singletonFraction 1 = 0 := by
   simp [singletonFraction]
 
 /-- **The singleton proportion function is strictly decreasing.** `φ₁ = singletonFraction` is
-strictly decreasing on `[0, 1]` (with its values `φ₁(0) = 1/2` and `φ₁(1) = 0`).
+strictly decreasing on `[0, 1]`, where `φ₁(0) = 1/2` by definition and `φ₁(1) = 0`
+(`singletonFraction_one`).
 
 Source: E. B. Gunnarsson, K. Leder and X. Zhang, Stoch. Process. Appl. 182 (2025) 104565,
 arXiv:2307.03346, Section 5 and Section 6.10. -/
@@ -813,8 +814,9 @@ private lemma bdBurdenConstant_pos {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) :
 
 /-- **Consistency of the burden-based rate estimate.** Let `0 ≤ p < 1` and `κ ∈ ℝ`, and let the
 observations `x` and `m` converge along a filter `l` to `φ₁(p)` and to `κ ψ(p)`, with
-`ψ = bdBurdenConstant`. Then `m / ψ(p̂(x))` converges to `κ`. With `m = M(τ_N) / N` and the
-birth–death limit `M(τ_N) / N → (ν / λ) ψ(p)`, this is the source's estimate of `ν / λ`.
+`ψ = bdBurdenConstant`. Then `m / ψ(p̂(x))` converges to `κ`. With `m = M(τ_N) / N`, this is
+the source's estimate of `ν / λ` once `M(τ_N) / N → (ν / λ) ψ(p)`, a limit stated, not proved,
+in `WantedExt.Biology.CancerGenomics.ExponentialPopulationSFSWanted.birthDeath_limits`.
 
 Source: E. B. Gunnarsson, K. Leder and X. Zhang, Stoch. Process. Appl. 182 (2025) 104565,
 arXiv:2307.03346, Section 5, with Corollary 1, Eqs. (16)–(17). -/
