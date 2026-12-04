@@ -12,7 +12,10 @@ public import MathlibExt.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Data.NNRat.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import Mathlib.Data.Nat.Periodic
+import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.IntervalCases
 
@@ -21,18 +24,19 @@ import Mathlib.Tactic.IntervalCases
 
 Following Ellis-Monaghan, McDowell, Moffatt and Pangborn, an edge-indexed multigraph (no loops,
 parallel edges allowed) carries turning costs: a non-negative rational number `w v {e, f}` for
-each vertex `v` and each unordered pair of edges. A closed indexed walk determines, at each vertex
-`v`, the set of unordered pairs of consecutive edges meeting at `v` (its transition system at
-`v`), and its turning cost is the sum of `w v {e, f}` over these consecutive pairs, read
-cyclically.
+each vertex `v` and each unordered pair of edges. The turns of a closed indexed walk are its
+consecutive pairs of edges, read cyclically, each with the vertex where they meet; its turn pairs
+at `v` are the unordered pairs of the turns at `v`, and its turning cost is the sum of
+`w v {e, f}` over its turns. For an Eulerian circuit, the turn pairs at each vertex `v` form a
+transition system at `v`: every edge incident with `v` lies in exactly one of them.
 
 Main definitions:
 
 * `EdgeIndexedMultigraph.IsPairing`, `EdgeIndexedMultigraph.IsTransitionSystem`: pairings and
   transition systems at a vertex;
 * `EdgeIndexedMultigraph.IndexedWalk.turns`, `IndexedWalk.transitionSystem`,
-  `IndexedWalk.turningCost`: the consecutive edge pairs of a walk, its transition systems and its
-  turning cost;
+  `IndexedWalk.turningCost`: the turns of a walk, its turn pairs at a vertex and its turning
+  cost;
 * `EdgeIndexedMultigraph.IsOptimalEulerianCircuit`: an Eulerian circuit of minimum turning cost;
 * `EdgeIndexedMultigraph.subdivideTwice`, `EdgeIndexedMultigraph.lineWeight`,
   `EdgeIndexedMultigraph.tourWeight`: the multigraph obtained by subdividing every edge twice, the
@@ -41,10 +45,10 @@ Main definitions:
 Main results, for an edge-indexed multigraph `M` with turning costs `w`:
 
 * `isTransitionSystem_transitionSystem`: for an Eulerian closed indexed walk `C`, at every vertex
-  `v` the set of consecutive pairs of `C` at `v` is a transition system at `v`: a set of pairings
-  at `v` in which every edge incident with `v` lies in exactly one pairing;
+  `v` the turn pairs of `C` at `v` form a transition system at `v`: a set of pairings at `v` in
+  which every edge incident with `v` lies in exactly one pairing;
 * `turningCost_eq_sum_transitionSystem`: if moreover `M` has finitely many vertices, the turning
-  cost of `C` is the sum over all vertices `v` of the costs of the pairings of `C` at `v`;
+  cost of `C` is the sum over all vertices `v` of the costs of the turn pairs of `C` at `v`;
 * `subdivideTwice_ends_injective`: the twice-subdivided multigraph has no parallel edges;
 * `exists_isHamiltonianCycle_of_isEulerian`: if `M` has at least one edge, every Eulerian closed
   indexed walk of `M` yields a Hamiltonian cycle of the line graph of the twice-subdivided
@@ -81,7 +85,10 @@ abbrev TurningCosts (V E : Type*) : Type _ := V → Sym2 E → ℚ≥0
 variable (M : EdgeIndexedMultigraph V E)
 
 /-- **Eulerian multigraph.** An edge-indexed multigraph is Eulerian when its underlying simple graph
-is connected (in particular it has a vertex) and every vertex has even degree.
+is connected (in particular it has a vertex) and every vertex has even degree. The degree of a
+vertex is the number of edges incident with it, taken to be $0$ when there are infinitely many, so
+for a multigraph with infinitely many edges the condition is not the source's notion of an Eulerian
+graph, whose graphs are finite.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
@@ -122,9 +129,10 @@ complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Sec
 def turns {u v : V} (p : M.IndexedWalk u v) : List (V × Sym2 E) :=
   p.support.tail.zip ((p.edges.zip (p.edges.rotate 1)).map fun ef => s(ef.1, ef.2))
 
-/-- **Transition system determined by an indexed walk.** For an indexed walk $p$ and a vertex $x$,
-the transition system of $p$ at $x$ is the finite set of the unordered pairs $\{e_i, e_{i+1}\}$ over
-the turns $(v_i, \{e_i, e_{i+1}\})$ of $p$ with $v_i = x$.
+/-- **Turn pairs of an indexed walk at a vertex.** For an indexed walk $p$ and a vertex $x$, the
+turn pairs of $p$ at $x$ form the finite set of the unordered pairs $\{e_i, e_{i+1}\}$ over the
+turns $(v_i, \{e_i, e_{i+1}\})$ of $p$ with $v_i = x$. For an Eulerian circuit $C$ the source writes
+$T_C(x)$ for this set.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
@@ -226,19 +234,6 @@ def tourWeight [DecidableEq V] (w : TurningCosts V E) {a b : M.HalfEdge ⊕ E}
 
 section Machinery
 
-private theorem getD_eq_getElem' {β : Type*} (l : List β) (d : β) {i : ℕ} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-private theorem periodic_mod {β : Type*} {N : ℕ} {f : ℕ → β} (hf : ∀ i, f (i + N) = f i)
-    (i : ℕ) : f i = f (i % N) := by
-  conv_lhs => rw [← Nat.mod_add_div i N]
-  generalize i / N = q
-  induction q with
-  | zero => simp
-  | succ q ih => rw [Nat.mul_succ, ← Nat.add_assoc, hf, ih]
-
 private theorem sum_range_shift {N : ℕ} {φ : ℕ → ℚ≥0} (hφ : ∀ i, φ (i + N) = φ i) (t : ℕ) :
     ∑ i ∈ Finset.range N, φ (t + i) = ∑ i ∈ Finset.range N, φ i := by
   induction t with
@@ -265,16 +260,6 @@ private theorem sum_range_three_mul (g : ℕ → ℚ≥0) (m : ℕ) :
       Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ]
     ring
 
-private theorem eq_of_mod_eq {N a b : ℕ} (ha : 1 ≤ a) (haN : a ≤ N) (hb : 1 ≤ b)
-    (hbN : b ≤ N) (h : a % N = b % N) : a = b := by
-  rcases Nat.lt_or_ge a N with ha' | ha' <;> rcases Nat.lt_or_ge b N with hb' | hb'
-  · rwa [Nat.mod_eq_of_lt ha', Nat.mod_eq_of_lt hb'] at h
-  · rw [Nat.mod_eq_of_lt ha', show b = N by omega, Nat.mod_self] at h
-    omega
-  · rw [Nat.mod_eq_of_lt hb', show a = N by omega, Nat.mod_self] at h
-    omega
-  · omega
-
 private structure CycleSeq {α : Type*} (G : SimpleGraph α) (N : ℕ) (f : ℕ → α) : Prop where
   three_le : 3 ≤ N
   periodic : ∀ i, f (i + N) = f i
@@ -285,7 +270,7 @@ private structure CycleSeq {α : Type*} (G : SimpleGraph α) (N : ℕ) (f : ℕ 
 private theorem CycleSeq.eq_iff {α : Type*} {G : SimpleGraph α} {N : ℕ} {f : ℕ → α}
     (hf : CycleSeq G N f) (i j : ℕ) : f i = f j ↔ i % N = j % N := by
   have hN : 0 < N := by have := hf.three_le; omega
-  rw [periodic_mod hf.periodic i, periodic_mod hf.periodic j]
+  rw [← Function.Periodic.map_mod_nat hf.periodic i, ← Function.Periodic.map_mod_nat hf.periodic j]
   constructor
   · exact hf.inj _ _ (Nat.mod_lt _ hN) (Nat.mod_lt _ hN)
   · intro h
@@ -380,7 +365,8 @@ private theorem CycleSeq.exists_isHamiltonianCycle {α : Type*} [DecidableEq α]
         intro i hi k hk hik
         simp only [Set.mem_ofPred_eq, hQlen] at hi hk
         rw [hQv i hi, hQv k hk, hf.eq_iff] at hik
-        have := eq_of_mod_eq (by omega) (by omega) (by omega) (by omega) hik
+        have := Nat.mod_injOn_Ico 1 N (by simp only [Finset.coe_Ico, Set.mem_Ico]; omega)
+          (by simp only [Finset.coe_Ico, Set.mem_Ico]; omega) hik
         omega
       · intro hmem
         rw [Walk.mk_mem_edges_iff_exists] at hmem
@@ -442,7 +428,6 @@ private theorem cycleSeq_of_isHamiltonianCycle {α : Type*} [DecidableEq α] {G 
     rw [Finset.mem_range] at hi
     rw [hsucc, Nat.mod_eq_of_lt hi]
 
-
 section Circuits
 
 variable {M}
@@ -463,7 +448,8 @@ private theorem CircuitSeq.x_ne_succ {m : ℕ} {x : ℕ → V} {e : ℕ → E}
 
 private theorem CircuitSeq.e_eq_iff {m : ℕ} {x : ℕ → V} {e : ℕ → E}
     (hc : CircuitSeq M m x e) (i j : ℕ) : e i = e j ↔ i % m = j % m := by
-  rw [periodic_mod hc.e_periodic i, periodic_mod hc.e_periodic j]
+  rw [← Function.Periodic.map_mod_nat hc.e_periodic i,
+    ← Function.Periodic.map_mod_nat hc.e_periodic j]
   constructor
   · exact hc.inj _ _ (Nat.mod_lt _ hc.pos) (Nat.mod_lt _ hc.pos)
   · intro h
@@ -707,7 +693,6 @@ private theorem CircuitSeq.sum_lineWeight [DecidableEq V] (w : TurningCosts V E)
   simp
 
 end Circuits2
-
 
 section Shape
 
@@ -959,23 +944,16 @@ private theorem turns_eq {u v : V} (p : M.IndexedWalk u v) (d : E) :
     have hj' : (j + 1) % p.edges.length < p.edges.length := Nat.mod_lt _ (by omega)
     simp only [turns, List.getElem_zip, List.getElem_map, List.getElem_tail, List.getElem_rotate,
       List.getElem_range]
-    rw [getD_eq_getElem' p.support u (show j + 1 < p.support.length by omega),
-      getD_eq_getElem' p.edges d hj, getD_eq_getElem' p.edges d hj']
-
-private theorem sum_map_range (g : ℕ → ℚ≥0) (n : ℕ) :
-    ((List.range n).map g).sum = ∑ j ∈ Finset.range n, g j := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
+    rw [List.getD_eq_getElem p.support u (show j + 1 < p.support.length by omega),
+      List.getD_eq_getElem p.edges d hj, List.getD_eq_getElem p.edges d hj']
 
 private theorem turningCost_eq_sum (w : TurningCosts V E) {u v : V} (p : M.IndexedWalk u v)
     (d : E) : p.turningCost w = ∑ j ∈ Finset.range p.edges.length,
       w (p.support.getD (j + 1) u)
         s(p.edges.getD j d, p.edges.getD ((j + 1) % p.edges.length) d) := by
   rw [turningCost, turns_eq p d, List.map_map]
-  exact sum_map_range _ _
+  rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range]
+  rfl
 
 end IndexedWalk
 
@@ -1011,13 +989,13 @@ private theorem circuitSeq_of_isEulerian {u : V} {p : M.IndexedWalk u u} (hp : p
     rw [IndexedWalk.ends_getD p d u _ (Nat.mod_lt _ hne), hsupp]
   · intro i j hi hj hij
     simp only [Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at hij
-    rw [getD_eq_getElem' _ _ hi, getD_eq_getElem' _ _ hj] at hij
+    rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at hij
     exact (List.Nodup.getElem_inj_iff (hp.1 : p.edges.Nodup)).mp hij
   · intro f
     obtain ⟨j, hj, hjf⟩ := List.mem_iff_getElem.mp (hp.2 f)
     refine ⟨j, hj, ?_⟩
     simp only [Nat.mod_eq_of_lt hj]
-    rw [getD_eq_getElem' _ _ hj, hjf]
+    rw [List.getD_eq_getElem _ _ hj, hjf]
 
 private theorem turningCost_eq_of_circuit (w : TurningCosts V E) {u : V} (p : M.IndexedWalk u u)
     (d : E) :
@@ -1079,7 +1057,7 @@ private theorem walkFrom_support (x : ℕ → V) (e : ℕ → E)
 
 private theorem getD_map_range {α : Type*} (g : ℕ → α) (n i : ℕ) (d : α) (hi : i < n) :
     ((List.range n).map g).getD i d = g i := by
-  rw [getD_eq_getElem' _ _ (by simpa using hi)]
+  rw [List.getD_eq_getElem _ _ (by simpa using hi)]
   simp
 
 private theorem CircuitSeq.walk {m : ℕ} {x : ℕ → V} {e : ℕ → E} (hc : CircuitSeq M m x e) :
@@ -1105,7 +1083,7 @@ private theorem CircuitSeq.walk {m : ℕ} {x : ℕ → V} {e : ℕ → E} (hc : 
     rw [getD_map_range _ (m + 1) (j + 1) (x 0) (by omega), getD_map_range _ m j (e 0) hj,
       getD_map_range _ m ((j + 1) % m) (e 0) (Nat.mod_lt _ hc.pos)]
     simp only [Nat.zero_add]
-    rw [← periodic_mod hc.e_periodic]
+    rw [Function.Periodic.map_mod_nat hc.e_periodic]
 
 end Walks
 
@@ -1189,8 +1167,6 @@ theorem exists_isOptimalEulerianCircuit_of_isHamiltonianCycle [DecidableEq V] [D
   rw [hcost, ← hw]
   exact hmin b H' hH'
 
-
-
 section Transitions
 
 variable {M}
@@ -1225,8 +1201,8 @@ private theorem mem_transitionSystem_iff [DecidableEq V] [DecidableEq E] {u : V}
 
 /-- **An Eulerian circuit determines a transition system at every vertex.** Let $M$ be an
 edge-indexed multigraph and let $C$ be a closed indexed walk of $M$ that is Eulerian. For every
-vertex $v$, the transition system of $C$ at $v$ is a transition system at $v$: each of its elements
-is a pairing at $v$, and every edge incident with $v$ belongs to exactly one of them.
+vertex $v$, the turn pairs of $C$ at $v$ form a transition system at $v$: each of them is a pairing
+at $v$, and every edge incident with $v$ belongs to exactly one of them.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
@@ -1265,9 +1241,11 @@ theorem isTransitionSystem_transitionSystem [DecidableEq V] [DecidableEq E] {u :
       have hj'1 : (j' + 1) % m = j₀ % m := by
         rw [hj', Nat.mod_add_mod, show j₀ + m - 1 + 1 = j₀ + m by omega, Nat.add_mod_right]
       have hxj : x (j' + 1) = x j₀ := by
-        rw [periodic_mod hc.x_periodic (j' + 1), hj'1, ← periodic_mod hc.x_periodic]
+        rw [← Function.Periodic.map_mod_nat hc.x_periodic (j' + 1), hj'1,
+          Function.Periodic.map_mod_nat hc.x_periodic]
       have hej : e (j' + 1) = e j₀ := by
-        rw [periodic_mod hc.e_periodic (j' + 1), hj'1, ← periodic_mod hc.e_periodic]
+        rw [← Function.Periodic.map_mod_nat hc.e_periodic (j' + 1), hj'1,
+          Function.Periodic.map_mod_nat hc.e_periodic]
       refine ⟨s(e j', e (j' + 1)), ⟨(hmem _).mpr ⟨j', hlt _, by rw [hxj, hv], rfl⟩, ?_⟩, ?_⟩
       · rw [hej]
         exact Sym2.mem_mk_right _ _
@@ -1294,8 +1272,8 @@ theorem isTransitionSystem_transitionSystem [DecidableEq V] [DecidableEq E] {u :
           rw [h]
         · exfalso
           have hxj : x (j + 1) = x j₀ := by
-            rw [periodic_mod hc.x_periodic (j + 1), (hc.e_eq_iff _ _).mp h.symm,
-              ← periodic_mod hc.x_periodic]
+            rw [← Function.Periodic.map_mod_nat hc.x_periodic (j + 1), (hc.e_eq_iff _ _).mp h.symm,
+              Function.Periodic.map_mod_nat hc.x_periodic]
           exact hc.x_ne_succ j₀ ((hxj.symm.trans hjv).trans hv)
 
 private theorem CircuitSeq.turn_inj {m : ℕ} {x : ℕ → V} {e : ℕ → E} (hc : CircuitSeq M m x e)
@@ -1340,7 +1318,7 @@ private theorem nodup_turns {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) 
 /-- **Turning cost as a sum over transition systems.** Let $M$ be an edge-indexed multigraph with
 finitely many vertices, let $w$ be turning costs on $M$, and let $C$ be a closed indexed walk of $M$
 that is Eulerian. Then the turning cost of $C$ is $\sum_v \sum_{\{e, f\} \in T_C(v)} w_v(e, f)$,
-where $T_C(v)$ is the transition system of $C$ at $v$.
+where $T_C(v)$ is the set of turn pairs of $C$ at $v$.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.SimpleGraph.EulerianTurningCostDecision
+public import CSLibExt.Complexity.NPComplete.EulerianTurningCostDecision
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -18,15 +18,18 @@ import Mathlib.Tactic.NormNum
 
 open scoped NNRat
 
-namespace MathlibExtTest.EulerianTurningCostDecision
+namespace CSLibExtTest.EulerianTurningCostDecision
 
 open SimpleGraph SimpleGraph.EdgeIndexedMultigraph MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
 
 instance (i : TurningCostInstance) : Decidable i.EdgesValid :=
   inferInstanceAs (Decidable (∀ p ∈ i.2.1, p.1 < i.1 ∧ p.2 < i.1 ∧ p.1 ≠ p.2))
 
 instance (i : TurningCostInstance) : Decidable i.WellFormed :=
-  inferInstanceAs (Decidable (i.EdgesValid ∧ (∀ c ∈ i.2.2.1, 0 < c.2.2.2.2) ∧ 0 < i.2.2.2.2))
+  inferInstanceAs (Decidable (i.EdgesValid ∧
+    (i.2.2.1.map fun c => (c.1, min c.2.1 c.2.2.1, max c.2.1 c.2.2.1)).Nodup ∧
+    (∀ c ∈ i.2.2.1, 0 < c.2.2.2.2) ∧ 0 < i.2.2.2.2))
 
 instance (i : TurningCostInstance) : Decidable i.IsZeroOne :=
   inferInstanceAs (Decidable ((∀ c ∈ i.2.2.1, c.2.2.2.1 = 0 ∨ c.2.2.2.1 = c.2.2.2.2) ∧
@@ -40,11 +43,9 @@ instance (i : PlaneTurningCostInstance) : Decidable i.IsRotationSystem :=
 instance (i : PlaneTurningCostInstance) : Decidable i.IsFourRegular :=
   inferInstanceAs (Decidable (∀ v < i.1.1, (i.rotation v).length = 4))
 
-instance (i : PlaneTurningCostInstance) : Decidable i.IsPlane :=
-  inferInstanceAs (Decidable (i.IsRotationSystem ∧ i.1.1 + i.numFaces = i.1.2.1.length + 2))
-
 instance (i : PlaneTurningCostInstance) (v k k' : ℕ) : Decidable (i.AdjacentAt v k k') :=
-  inferInstanceAs (Decidable (i.next v k = k' ∨ i.next v k' = k))
+  inferInstanceAs (Decidable (k ∈ i.rotation v ∧ k' ∈ i.rotation v ∧
+    (i.next v k = k' ∨ i.next v k' = k)))
 
 /-- Two vertices, two parallel edges, the pairing `{0, 1}` at vertex `0` costs `1`, bound `1`. -/
 abbrev inst2 : TurningCostInstance := (2, [(0, 1), (0, 1)], [(0, 0, 1, 1, 1)], 1, 1)
@@ -89,6 +90,14 @@ theorem inst2_wellFormed : inst2.WellFormed := by decide
 theorem inst0_wellFormed : inst0.WellFormed := by decide
 
 example : ¬ TurningCostInstance.WellFormed (2, [(0, 1)], [], 0, 0) := by decide
+
+example : ¬ TurningCostInstance.WellFormed
+    (2, [(0, 1), (0, 1)], [(0, 0, 1, 0, 1), (0, 1, 0, 2, 1)], 0, 1) := by
+  decide
+
+example : TurningCostInstance.WellFormed
+    (2, [(0, 1), (0, 1)], [(0, 0, 1, 0, 1), (1, 1, 0, 2, 1)], 0, 1) := by
+  decide
 
 example : ¬ instLoop.WellFormed := by decide
 
@@ -176,10 +185,9 @@ example : ¬ instNine.MaxDegreeLeEight := by
     decide
   omega
 
-theorem inst_eulerian (i : TurningCostInstance) (h : i.EdgesValid) (h2 : i.1 = 2)
-    (hadj : (i.multigraph h).underlying.Adj ⟨0, by omega⟩ ⟨1, by omega⟩)
-    (heven : ∀ v, Even ((i.multigraph h).degree v)) : (i.multigraph h).IsEulerianGraph := by
-  refine ⟨?_, heven⟩
+theorem inst_connected (i : TurningCostInstance) (h : i.EdgesValid) (h2 : i.1 = 2)
+    (hadj : (i.multigraph h).underlying.Adj ⟨0, by omega⟩ ⟨1, by omega⟩) :
+    (i.multigraph h).underlying.Connected := by
   rw [SimpleGraph.connected_iff]
   refine ⟨fun u v => ?_, ⟨⟨0, by omega⟩⟩⟩
   have hu : u = ⟨0, by omega⟩ ∨ u = ⟨1, by omega⟩ := by
@@ -195,6 +203,11 @@ theorem inst_eulerian (i : TurningCostInstance) (h : i.EdgesValid) (h2 : i.1 = 2
   · exact hadj.reachable
   · exact hadj.symm.reachable
   · exact SimpleGraph.Reachable.refl _
+
+theorem inst_eulerian (i : TurningCostInstance) (h : i.EdgesValid) (h2 : i.1 = 2)
+    (hadj : (i.multigraph h).underlying.Adj ⟨0, by omega⟩ ⟨1, by omega⟩)
+    (heven : ∀ v, Even ((i.multigraph h).degree v)) : (i.multigraph h).IsEulerianGraph :=
+  ⟨inst_connected i h h2 hadj, heven⟩
 
 theorem inst2_circuit_ends (k : Fin 2) :
     (inst2.multigraph inst2_valid).ends k = s(0, 1) := by
@@ -351,19 +364,65 @@ example : quadPlane.numFaces = 4 := by decide
 
 example : quadTorus.numFaces = 2 := by decide
 
-theorem quadPlane_isPlane : quadPlane.IsPlane := by decide
+theorem quadPlane_valid : quadPlane.1.EdgesValid := by decide
 
-theorem quadTorus_not_isPlane : ¬ quadTorus.IsPlane := by decide
+theorem quadPlane_isConnectedPlane : quadPlane.IsConnectedPlane :=
+  ⟨by decide, by decide, ⟨quadPlane_valid, inst_connected _ _ rfl
+    ((quadPlane.1.multigraph quadPlane_valid).underlying_adj.mpr ⟨0, by decide⟩)⟩, by decide⟩
+
+theorem quadTorus_not_isConnectedPlane : ¬ quadTorus.IsConnectedPlane :=
+  fun h => absurd h.2.2.2 (by decide)
+
+/-- `quadPlane` and `quadTorus` side by side, on vertices `0, 1` and `2, 3`. -/
+abbrev quadUnion : PlaneTurningCostInstance :=
+  ((4, [(0, 1), (0, 1), (0, 1), (0, 1), (2, 3), (2, 3), (2, 3), (2, 3)], [], 0, 1),
+    [[0, 1, 2, 3], [3, 2, 1, 0], [4, 5, 6, 7], [4, 5, 6, 7]])
+
+example : quadUnion.numFaces = 6 := by decide
+
+example : quadUnion.IsRotationSystem ∧ quadUnion.IsFourRegular ∧
+    quadUnion.1.1 + quadUnion.numFaces = quadUnion.1.2.1.length + 2 := by
+  decide
+
+theorem quadUnion_valid : quadUnion.1.EdgesValid := by decide
+
+theorem quadUnion_ends_side : ∀ (e : Fin 8) (x y : Fin 4),
+    (quadUnion.1.multigraph quadUnion_valid).ends e = s(x, y) → (x.val < 2 ↔ y.val < 2) := by
+  decide
+
+theorem quadUnion_not_isConnectedPlane : ¬ quadUnion.IsConnectedPlane := by
+  rintro ⟨-, -, ⟨h, hc⟩, -⟩
+  obtain rfl : h = quadUnion_valid := rfl
+  obtain ⟨w⟩ := hc.preconnected 0 2
+  have key : ∀ (u v : Fin 4) (p : (quadUnion.1.multigraph quadUnion_valid).underlying.Walk u v),
+      u.val < 2 → v.val < 2 := by
+    intro u v p
+    induction p with
+    | nil => exact id
+    | cons hadj p ih =>
+      intro hu
+      obtain ⟨e, he⟩ := (quadUnion.1.multigraph quadUnion_valid).underlying_adj.mp hadj
+      exact ih ((quadUnion_ends_side e _ _ he).mp hu)
+  exact absurd (key _ _ w (by decide)) (by decide)
+
+/-- A triangle, with the two edges at each vertex in its rotation. -/
+abbrev tri : PlaneTurningCostInstance :=
+  ((3, [(0, 1), (1, 2), (2, 0)], [], 0, 1), [[0, 2], [0, 1], [1, 2]])
+
+example : tri.IsRotationSystem := by decide
+
+example : tri.next 0 1 = 2 := by decide
+
+example : ¬ tri.AdjacentAt 0 1 2 := by decide
+
+example : tri.AdjacentAt 0 0 2 ∧ tri.AdjacentAt 0 2 0 := by decide
 
 example : quadPlane.AdjacentAt 0 0 1 := by decide
 
 example : ¬ quadPlane.AdjacentAt 0 0 2 := by decide
 
-theorem quadPlane_valid : quadPlane.1.EdgesValid := by decide
-
 instance (v : Fin 2) : DecidablePred fun e => (quadPlane.1.multigraph quadPlane_valid).Inc v e :=
   fun e => inferInstanceAs (Decidable (v ∈ (quadPlane.1.multigraph quadPlane_valid).ends e))
-
 
 theorem quadPlane_ends (k : Fin 4) : (quadPlane.1.multigraph quadPlane_valid).ends k = s(0, 1) := by
   fin_cases k <;> decide
@@ -388,7 +447,7 @@ example : ¬ ∀ t ∈ quadCrossing.turns,
 theorem quadPlane_isYes : quadPlane.IsYes := by
   refine ⟨by decide, inst_eulerian _ _ rfl
     ((quadPlane.1.multigraph quadPlane_valid).underlying_adj.mpr ⟨0, by decide⟩) fun v => ?_,
-    quadPlane_isPlane, quadPlane_fourRegular, 0, quadATrail, ?_, by decide, ?_⟩
+    quadPlane_isConnectedPlane, quadPlane_fourRegular, 0, quadATrail, ?_, by decide, ?_⟩
   · rw [← (quadPlane.1.multigraph quadPlane_valid).filter_inc_card v]
     fin_cases v <;> decide
   · rw [IndexedWalk.isEulerian_iff, IndexedWalk.isTrail_iff]
@@ -399,7 +458,7 @@ theorem quadPlane_isYes : quadPlane.IsYes := by
     simp [TurningCostInstance.costs, TurningCostInstance.pairCost, TurningCostInstance.bound,
       quadPlane]
 
-example : ¬ quadTorus.IsYes := fun h => quadTorus_not_isPlane h.2.2.1
+example : ¬ quadTorus.IsYes := fun h => quadTorus_not_isConnectedPlane h.2.2.1
 
 /-- `quadPlane` with cost `1` on the four pairings consecutive at vertex `0` and bound `0`. -/
 abbrev quadCross : PlaneTurningCostInstance :=
@@ -445,6 +504,6 @@ example : planeATrailTurningCostDec (bitEncode quadPlane) = true := by
 
 example : planeATrailTurningCostDec (bitEncode quadTorus) = false := by
   simp only [planeATrailTurningCostDec, bitDecode_bitEncode, decide_eq_false_iff_not]
-  exact fun h => quadTorus_not_isPlane h.2.2.1
+  exact fun h => quadTorus_not_isConnectedPlane h.2.2.1
 
-end MathlibExtTest.EulerianTurningCostDecision
+end CSLibExtTest.EulerianTurningCostDecision
