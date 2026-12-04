@@ -14,7 +14,8 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 /-! # Checks for the largest and second-largest values
 
 A tie for the top counts twice; a single value has no second; at an atom the strict and the
-ordinary distribution functions of the largest value differ; the second-order bound applies to
+ordinary distribution functions of the largest value differ; a negative threshold breaks the
+product formula for the clamped second value; the second-order bound applies to
 arbitrary, nonidentical marginal values; and the product formulas need independence.
 -/
 
@@ -77,6 +78,20 @@ example : sameBit {b | highestBid b < 1 / 2} = 1 / 2 := by
   simp only [sameBit, FunLike.coe_add, Pi.add_apply, FunLike.coe_smul, Pi.smul_apply, Measure.dirac_apply' _ hm,
     Set.indicator, Set.mem_ofPred_eq, h0, h1, ite_true, ite_false]
   norm_num
+
+-- Negative threshold control: for two values equal to `-2`, both marginal distribution
+-- functions are `1` at `t = -1`, so the independent formula gives `1`; but the clamped
+-- second-largest value is `0`, so `P(secondHighestBid ≤ -1) = 0`. The product formula
+-- `pi_secondHighestBid_le` and its interpretations need `t ≥ 0`.
+example : Measure.pi (fun _ : Fin 2 => Measure.dirac (-2 : ℝ)) {b | secondHighestBid b ≤ -1} = 0 ∧
+    (∏ _i : Fin 2, Measure.dirac (-2 : ℝ) (Set.Iic (-1))) +
+      ∑ i : Fin 2, Measure.dirac (-2 : ℝ) (Set.Ioi (-1)) *
+        ∏ _j ∈ Finset.univ.erase i, Measure.dirac (-2 : ℝ) (Set.Iic (-1)) = 1 := by
+  constructor
+  · exact measure_mono_null (fun b (hb : secondHighestBid b ≤ -1) =>
+      absurd hb (not_le.2 (by linarith [secondHighestBid_nonneg b]))) measure_empty
+  · norm_num [Measure.dirac_apply' _ measurableSet_Iic, Measure.dirac_apply' _ measurableSet_Ioi,
+      Set.indicator]
 
 -- The second-order bound with three different marginal values.
 example : (1 / 2 : ℝ) * (1 - Real.log (1 / 2)) ≤
