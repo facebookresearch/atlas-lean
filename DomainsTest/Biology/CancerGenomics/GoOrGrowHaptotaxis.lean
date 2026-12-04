@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -27,7 +28,7 @@ ball of `ℝ¹`:
 * the unit ball with defining function `‖x‖² - 1` is a bounded smooth domain;
 * unit parameters, the constant diffusivity `1`, constant initial data `1` with the constant
   approximating families `1`, `C₂ = 1` and `θ = 3` satisfy every hypothesis of the deferred
-  global existence statement, with `A = L = 1`;
+  global existence statement, with `A = L = 1` and `B = |Ω| = 2`;
 * the spatially constant steady state `(m, p, v) = (1/2, 1/2, 0)` is a global weak solution for
   unit parameters and constant diffusivity;
 * the constant steady state `(1/4, 1/4, 1/4)` is a classical solution of the regularized
@@ -199,6 +200,37 @@ theorem pBound_one : pBound P₁ ball1 (fun _ _ => 1) = 1 := by
 /-- For the constant family `1`, `L = 1`. -/
 theorem vBound_one : vBound ball1 (fun _ _ => 1) = 1 := by
   simp [vBound, initialSup_one]
+
+/-- The unit ball of `ℝ¹` has Lebesgue measure `2`. -/
+theorem volume_ball1 : (volume ball1).toReal = 2 := by
+  have hg : Real.Gamma ((1 : ℝ) / 2 + 1) = √Real.pi / 2 := by
+    rw [Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
+    ring
+  have hs : 0 < √Real.pi := Real.sqrt_pos.2 Real.pi_pos
+  rw [ball1_eq, EuclideanSpace.volume_ball (Fin 1) 0 1]
+  simp only [Fintype.card_fin, ENNReal.ofReal_one, one_mul, pow_one, Nat.cast_one]
+  rw [hg, ENNReal.toReal_ofReal (by positivity)]
+  field_simp
+
+theorem integral_one_ball1 : ∫ _ in ball1, (1 : ℝ) = 2 := by
+  rw [setIntegral_const, smul_eq_mul, mul_one]
+  exact volume_ball1
+
+/-- For the constant family `1`, the supremum of the initial masses is `|Ω| = 2`. -/
+theorem initialMassSup_one : initialMassSup ball1 (fun _ _ => (1 : ℝ)) = 2 := by
+  have h : {y | ∃ ε ∈ Ioo (0 : ℝ) 1, ∫ x in ball1, (fun _ _ => (1 : ℝ)) ε x = y} = {2} := by
+    ext y
+    constructor
+    · rintro ⟨_, _, rfl⟩
+      exact integral_one_ball1
+    · rintro rfl
+      exact ⟨1 / 2, ⟨by norm_num, by norm_num⟩, integral_one_ball1⟩
+  rw [initialMassSup, h, csSup_singleton]
+
+/-- For unit parameters and the constant families `1`, `B = max {2, λA|Ω|/γ} = 2`. -/
+theorem massBound_one : massBound P₁ ball1 (fun _ _ => 1) (fun _ _ => 1) = 2 := by
+  rw [massBound, initialMassSup_one, pBound_one, volume_ball1]
+  norm_num [P₁]
 
 /-- Every hypothesis of the deferred global existence statement holds for the unit ball of
 `ℝ¹`, unit parameters, the constant diffusivity `1`, constant data `1` with constant

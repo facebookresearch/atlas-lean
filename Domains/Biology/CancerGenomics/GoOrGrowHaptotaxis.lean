@@ -279,8 +279,8 @@ whose norms are integrable over `(0, T)`); `p, v ∈ L^∞(Q)`; `D(m, p, v) ∈ 
 are weak gradients `Gm` of `√(1 + m)`, `Gp` of `p` and `Gv` of `v` in the sense of `MemL2H1`,
 with `√m Gpᵢ, √m Gvᵢ ∈ L²(Q)`, such that every test function `φ` (`IsTestFunction`) satisfies
 
-* `-∫_Q m ∂ₜφ - ∫_Ω m₀ φ(·, 0) = -2∫_Q D(m,p,v) √(1+m) Gm·∇φ + ∫_Q c₁ v/(1+v) m Gv·∇φ
-  - ∫_Q c₂ m Gp·∇φ + ∫_Q (λp - γm) φ`,
+* `-∫_Q m ∂ₜφ - ∫_Ω m₀ φ(·, 0) = -2∫_Q D(m,p,v) √(1+m) Gm·∇φ + ∫_Q c₁ v/(1+v) m Gv·∇φ` -
+  `∫_Q c₂ m Gp·∇φ + ∫_Q (λp - γm) φ`,
 * `-∫_Q p ∂ₜφ - ∫_Ω p₀ φ(·, 0) = ∫_Q (μp(1 - (m+p) - η₁v) - λp + γm) φ`,
 * `-∫_Q v ∂ₜφ - ∫_Ω v₀ φ(·, 0) = ∫_Q (-αmv - βpv + μ_v v(1-v)) φ`,
 
