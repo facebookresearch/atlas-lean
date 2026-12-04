@@ -17,4 +17,3 @@ public import MathlibExt.NumberTheory.LSeries.OesterleSmallCoefficientSum
 @[expose] public section
 
 #check @MetaMathlibExt.sum_reducedFormsCoeffs_le_gaussClassNumber
-#check @MetaMathlibExt.oesterle_small_coefficients

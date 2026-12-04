@@ -17,17 +17,18 @@ public import MathlibExt.NumberTheory.QuadraticForms.ReducedFormsCoefficients
 For a fundamental discriminant `-d` with `d > 4`,
 `1 ≤ ∑_{q ∈ Q_d^{réd}} a(q)^{-1} ≤ (1 + h/U)(1 + V^{-1})/(1 - V^{-1}) ∏_{p ∈ P(d)} (1 + 1/p)`
 (`MetaMathlibExt.OesterleFundamentalIdentity.sum_inv_reducedForms_first_le`).
+
+It also states the values of the Kronecker symbol at a prime
+(`MetaMathlibExt.kroneckerSym_prime_cases`).
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt
-namespace OesterleFundamentalIdentity
 
-open Finset
-
--- The Kronecker symbol at a prime: `χ_D(p) = 0 ↔ p ∣ D`, and `χ_D(p) ∈ {0, -1, 1}`.
-private lemma kroneckerSym_prime_cases {D : ℤ} {p : ℕ} (hp : p.Prime) :
+/-- **The Kronecker symbol at a prime.** For an integer `D` and a prime `p`, `χ_D(p) = 0` exactly
+when `p ∣ D`, and `χ_D(p)` is `1` whenever it is neither `0` nor `-1`. -/
+theorem kroneckerSym_prime_cases {D : ℤ} {p : ℕ} (hp : p.Prime) :
     (kroneckerSym D p = 0 ↔ (p : ℤ) ∣ D) ∧
       (kroneckerSym D p ≠ 0 → kroneckerSym D p ≠ -1 → kroneckerSym D p = 1) := by
   rw [kroneckerSym_prime D p hp]
@@ -50,6 +51,10 @@ private lemma kroneckerSym_prime_cases {D : ℤ} {p : ℕ} (hp : p.Prime) :
         (fun h => h0 ((legendreSym.eq_zero_iff p D).2 h)) with h | h
     · exact h
     · exact absurd h hm
+
+namespace OesterleFundamentalIdentity
+
+open Finset
 
 -- The local factor `∑_k ν(p^k) p^{-k}` at a prime, by the value of `χ_D(p)`.
 private lemma hasSum_nu_div_pow {D : ℤ} (hD : IsFundamentalDiscriminant D) {p : ℕ}
@@ -120,36 +125,12 @@ private lemma prod_one_add_inv_mono {s t : Finset ℕ} (hst : s ⊆ t) :
   have h0 : 0 ≤ ∏ p ∈ s, (1 + 1 / (p : ℝ)) := prod_nonneg fun p _ => by positivity
   nlinarith
 
--- The coefficient `b_0` of the reduced-forms series vanishes (public helper, also used by the
--- closing inequalities).
-lemma reducedFormsCoeffs_zero (D : ℤ) :
-    reducedFormsCoeffs (reducedFormsOfDiscriminant D) 0 = 0 := by
-  unfold reducedFormsCoeffs reducedFormsFirstCoeffs
-  have h1 : ∀ q ∈ reducedFormsOfDiscriminant D, (if q.1 = ((0 : ℕ) : ℤ) then (1 : ℝ) else 0) = 0 :=
-    fun q hq => by
-      have := (GaussClassNumberTotient.mem_reducedForms.1 hq).1.1
-      have hne : q.1 ≠ ((0 : ℕ) : ℤ) := by push_cast; omega
-      simp only [hne, ↓reduceIte]
-  have h2 : ∀ q ∈ reducedFormsOfDiscriminant D, (Nat.card {p : ℤ × ℤ //
-      0 < p.2 ∧ IsCoprime p.1 p.2 ∧ binaryFormValue q p.1 p.2 = ((0 : ℕ) : ℤ)} : ℝ) = 0 := by
-    intro q hq
-    have hr := (GaussClassNumberTotient.mem_reducedForms.1 hq).1
-    rw [Nat.cast_eq_zero, Nat.card_eq_zero]
-    left
-    refine ⟨fun ⟨p, hp, _, hv⟩ => ?_⟩
-    have h := hr.le_eval_of_ne_zero (m := p.1) (n := p.2) hp.ne'
-    have ha := hr.1
-    have hac := hr.2.2.2.1
-    unfold binaryFormValue at hv
-    push_cast at hv
-    omega
-  rw [sum_eq_zero h1, sum_eq_zero h2, add_zero]
-
 /-- **The sum of the inverse first coefficients.** Let `-d` be a fundamental discriminant with
 `d > 4`, `h = h(-d)` its class number, `Q_d^{réd}` the set of Gauss-reduced forms
 `q = (a, b, c)` of discriminant `-d` and `a(q) = a`, `U = (√d/2)^{1/m}` Oesterlé's parameter
-(`oesterleU`), `V = (d/4)^{1/h}` and `P(d)` the set of primes dividing `d` other than the largest
-one. Then `1 ≤ ∑_{q ∈ Q_d^{réd}} a(q)^{-1} ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)` with
+(`oesterleU`), with `m = oesterleM h` (the least integer `m ≥ 1` with `m² + m ≥ h/2` when `h ≠ 4`,
+and `m = 3/2` when `h = 4`), `V = (d/4)^{1/h}` and `P(d)` the set of primes dividing `d` other than
+the largest one. Then `1 ≤ ∑_{q ∈ Q_d^{réd}} a(q)^{-1} ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)` with
 `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})` (Oesterlé's (3.5.1)).
 
 The principal form has `a = 1`. The forms with `a(q)` having a prime factor `≥ U` number at most

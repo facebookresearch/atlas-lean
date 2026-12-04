@@ -10,7 +10,7 @@ elements. In a discretized expression matrix with rows $R$ and columns $C$, an *
 
 $$O\Big(\max\big(|R|^2|C|^{1+e}|\Sigma|^e,\ |R||C|^{2+e}|\Sigma|^e\big)\Big),$$
 
-which is $O(|R|^2|C|^{1+e}|\Sigma|^e)$ when $|R| \gg |C|$; for $e = 0$ the exact algorithm runs in $O(|R||C|)$. The same bound holds when missing values are treated as errors and when anticorrelated patterns are included; shifting patterns by up to $K$ symbols multiplies it by $K$.
+which is $O(|R|^2|C|^{1+e}|\Sigma|^e)$ when $|R| \gg |C|$. The same bound holds when missing values are treated as errors and when anticorrelated patterns are included; shifting patterns by up to $K$ symbols multiplies it by $K$.
 
 ## Expansion
 
