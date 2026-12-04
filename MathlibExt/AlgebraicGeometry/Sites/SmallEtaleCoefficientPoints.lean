@@ -69,10 +69,20 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
   exact
     { fiber := smallEtaleCoefficientFiber.{u, w} s
       isCofiltered := inferInstance
-      initiallySmall :=
-        initiallySmall_of_essentiallySmall_weakly_initial_objectProperty
-          (Functor.Elements.precomp (AffineEtale.Spec S)
-            (smallEtaleCoefficientFiber.{u, w} s)).essImage (fun x ↦ by
+      initiallySmall := by
+        let affineElements := Functor.Elements.precomp (AffineEtale.Spec S)
+          (smallEtaleCoefficientFiber.{u, w} s)
+        haveI : EssentiallySmall.{max u w}
+            ((AffineEtale.Spec S) ⋙ (smallEtaleCoefficientFiber.{u, w} s)).Elements :=
+          inferInstance
+        haveI : ObjectProperty.EssentiallySmall.{max u w} affineElements.essImage :=
+          inferInstance
+        haveI : LocallySmall.{max u w}
+            (smallEtaleCoefficientFiber.{u, w} s).Elements := locallySmall_max
+        haveI : EssentiallySmall.{max u w} affineElements.essImage.FullSubcategory :=
+          inferInstance
+        have hP : ∀ x, ∃ y, affineElements.essImage y ∧ Nonempty (y ⟶ x) := by
+          intro x
           induction x with
           | @mk X x =>
             cases X with
@@ -92,7 +102,13 @@ def coefficientPointSmallEtale.{w} {S : Scheme.{u}} {Ω : Type u}
                     (ULift.up (Over.homMk y')), ⟨Iso.refl _⟩⟩,
                 ⟨⟨MorphismProperty.Over.homMk j rfl (by trivial), by
                   apply ULift.ext
-                  cat_disch⟩⟩⟩)
+                  cat_disch⟩⟩⟩
+        haveI : Functor.Initial affineElements.essImage.ι := by
+          apply Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful
+          intro x
+          obtain ⟨y, hy, h⟩ := hP x
+          exact ⟨⟨y, hy⟩, h⟩
+        exact initiallySmall_of_initial_of_essentiallySmall affineElements.essImage.ι
       jointly_surjective R hR x := by
         obtain ⟨Y, f, hf, y, hy⟩ :=
           (pointSmallEtale s).jointly_surjective R hR x.down

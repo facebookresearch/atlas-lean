@@ -163,13 +163,15 @@ private theorem actual_unit_path :
   exact h.trans unit_three
 
 private theorem through_value : outputChart.hom.hom throughClass = (3 : ℚ) := by
-  have h : H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh)) ≫
-      outputChart.hom = (3 : ℤ) • inputChart.hom := by
-    rw [actual_unit_path, Functor.map_zsmul]
+  have h₁ : H₀.map baselineIso.hom ≫ outputChart.hom = inputChart.hom := by
     dsimp only [outputChart]
     rw [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
-      Preadditive.zsmul_comp, ← Category.assoc, ← H₀.map_comp,
-      baselineIso.hom_inv_id, H₀.map_id inputObject, Category.id_comp]
+      ← Category.assoc, ← H₀.map_comp, baselineIso.hom_inv_id,
+      H₀.map_id inputObject]
+    exact Category.id_comp inputChart.hom
+  have h : H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh)) ≫
+      outputChart.hom = (3 : ℤ) • inputChart.hom := by
+    rw [actual_unit_path, Functor.map_zsmul, Preadditive.zsmul_comp, h₁]
   change (H₀.map (η.app Kh ≫ comparison.app (DerivedCategory.Qh.obj Kh)) ≫
     outputChart.hom).hom inputClass = (3 : ℚ)
   rw [h]
