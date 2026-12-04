@@ -93,9 +93,12 @@ theorem derivative_toUnit_comp (r : 𝟙_ C ⟶ R) : derivative u (toUnit U ≫ 
 
 /-- The scalar rule: `(r f)' = r f'` for a scalar `r : 𝟙_ C ⟶ R`, constant on `U`. -/
 @[simp]
-theorem derivative_toUnit_comp_mul [Mono u] (r : 𝟙_ C ⟶ R) (f : U ⟶ R) :
+theorem derivative_toUnit_comp_mul (r : 𝟙_ C ⟶ R) (f : U ⟶ R) :
     derivative u ((toUnit U ≫ r) * f) = (toUnit U ≫ r) * derivative u f := by
-  rw [derivative_mul, derivative_toUnit_comp, zero_mul, zero_add]
+  have key : translate u ≫ toUnit U ≫ r = fst U (firstOrderInfinitesimals R) ≫ (toUnit U ≫ r) := by
+    rw [← Category.assoc, toUnit_unique (translate u ≫ toUnit U)
+      (fst U (firstOrderInfinitesimals R) ≫ toUnit U), Category.assoc]
+  rw [derivative, MonObj.comp_mul, key, slopeOf_fst_comp_mul, derivative]
 
 /-- The derivative of the one morphism is zero. -/
 @[simp]
@@ -166,12 +169,16 @@ theorem familyDerivative_fst_comp (r : T ⟶ R) : familyDerivative u (fst T U �
 /-- The scalar rule for families: for a scalar `r : T ⟶ R` that depends on the parameters but not
 on the differentiated variable, `∂((fst ≫ r) F) = (fst ≫ r) ∂F`. -/
 @[simp]
-theorem familyDerivative_fst_comp_mul [Mono u] (r : T ⟶ R) (F : T ⊗ U ⟶ R) :
+theorem familyDerivative_fst_comp_mul (r : T ⟶ R) (F : T ⊗ U ⟶ R) :
     familyDerivative u ((fst T U ≫ r) * F) = (fst T U ≫ r) * familyDerivative u F := by
-  rw [familyDerivative_mul, familyDerivative_fst_comp, zero_mul, zero_add]
+  have key : (α_ T U (firstOrderInfinitesimals R)).hom ≫ (T ◁ translate u) ≫ fst T U ≫ r =
+      fst (T ⊗ U) (firstOrderInfinitesimals R) ≫ (fst T U ≫ r) := by
+    simp
+  rw [familyDerivative, MonObj.comp_mul, MonObj.comp_mul, key, slopeOf_fst_comp_mul,
+    familyDerivative]
 
 /-- The family `(t, x) ↦ u x` has derivative `1`. -/
-theorem familyDerivative_snd_comp_self [Mono u] : familyDerivative u (snd T U ≫ u) = 1 := by
+theorem familyDerivative_snd_comp_self : familyDerivative u (snd T U ≫ u) = 1 := by
   rw [familyDerivative_snd_comp, derivative_self, MonObj.comp_one]
 
 variable {V : C} {v : V ⟶ R} [IsInvariantUnderInfinitesimals v]
@@ -244,6 +251,8 @@ def familyDerivation (T : C) :
       rw [LinearMap.coe_mk, AddHom.coe_mk, familyDerivative_mul, smul_eq_mul, smul_eq_mul]
       ring
 
+/-- The derivation `familyDerivation u T`, for the algebra structure given by
+`fstCompRingHom R T U`, sends a family `F` to `familyDerivative u F`. -/
 theorem familyDerivation_apply {T : C} (F : T ⊗ U ⟶ R) :
     letI := (fstCompRingHom R T U).toAlgebra
     familyDerivation u T F = familyDerivative u F :=
@@ -275,6 +284,8 @@ def derivation :
       rw [LinearMap.coe_mk, AddHom.coe_mk, derivative_mul, smul_eq_mul, smul_eq_mul]
       ring
 
+/-- The derivation `derivation u`, for the algebra structure given by `toUnitCompRingHom R U`,
+sends `f` to `derivative u f`. -/
 theorem derivation_apply (f : U ⟶ R) :
     letI := (toUnitCompRingHom R U).toAlgebra
     derivation u f = derivative u f :=

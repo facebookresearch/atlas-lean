@@ -20,9 +20,10 @@ first-order infinitesimals `D` with a closed structure.
 
 * The derivative of `f : U ⟶ R` along infinitesimal paths is
   `KockLawvere.pathDerivative f = (ihom D).map f ≫ slope R : U^D ⟶ R`: for every family of paths
-  `p : T ⟶ U^D`, `f (p t d) = f (p t 0_D) + d * pathDerivative f (p t)`. For a subobject `u`
-  invariant under addition of `D`, the derivative is `τ_U ≫ pathDerivative f`.
-* For a subobject `u : U ⟶ R` invariant under addition of `D` with a closed structure on `U`, the
+  `p : T ⟶ U^D`, `f (p t d) = f (p t 0_D) + d * pathDerivative f (p t)`. For a morphism `u`
+  invariant under addition of `D`, the derivative along its chosen translation is
+  `τ_U ≫ pathDerivative f`.
+* For a morphism `u : U ⟶ R` invariant under addition of `D`, with a closed structure on `U`, the
   internal derivative `KockLawvere.internalDerivative u : R^U ⊗ U ⟶ R`, `(f, x) ↦ f' x`, is uniform
   in the function and its parameters: `f (x + d) = f x + d * internalDerivative u (f, x)` for all
   generalized elements, and it computes `derivative u f` and every `familyDerivative u F`.
@@ -100,8 +101,8 @@ theorem comp_slope_eq {T : C} {X : T ⟶ (ihom (firstOrderInfinitesimals R)).obj
     uncurry_injective (h.trans (uncurry_lift_comp_affineMap a g).symm)
   rw [hX, Category.assoc, affineMap_comp_slope, lift_snd]
 
-/-- On a subobject invariant under addition of `D`, the derivative is the derivative along the
-paths `d ↦ x + d`: `f' = τ_U ≫ pathDerivative f`. -/
+/-- For a morphism `u` invariant under addition of `D`, the derivative along its chosen
+translation is the derivative along the paths `d ↦ x + d`: `f' = τ_U ≫ pathDerivative f`. -/
 theorem derivative_eq_transposeTranslate_comp_pathDerivative (u : U ⟶ R)
     [IsInvariantUnderInfinitesimals u] (f : U ⟶ R) :
     derivative u f = transposeTranslate u ≫ pathDerivative f :=
@@ -126,8 +127,9 @@ theorem lift_comp_uncurry {T : C} (y : T ⟶ U) (f : T ⟶ (ihom U).obj R) :
   ext <;> simp
 
 /-- Under the Kock–Lawvere axiom, the internal derivative `(ihom U).obj R ⊗ U ⟶ R`,
-`(f, x) ↦ f' x`, of a subobject `u : U ⟶ R` invariant under addition of `D` with a closed
-structure on `U`: the derivative `familyDerivative u` of the evaluation
+`(f, x) ↦ f' x`, of a morphism `u : U ⟶ R` invariant under addition of `D` (a subobject when `u`
+is a monomorphism), along its chosen translation, with a closed structure on `U`: the derivative
+`familyDerivative u` of the evaluation
 `lift (snd _ _) (fst _ _) ≫ uncurry (𝟙 _)`, `(f, x) ↦ f x`. -/
 def internalDerivative : (ihom U).obj R ⊗ U ⟶ R :=
   familyDerivative u
@@ -171,7 +173,7 @@ theorem internalDerivative_eq {Φ : (ihom U).obj R ⊗ U ⟶ R}
 
 /-- The internal derivative computes the derivative of every family `F : T ⊗ U ⟶ R`, through its
 transpose `curry ((β_ U T).hom ≫ F) : T ⟶ (ihom U).obj R`. -/
-theorem whiskerRight_comp_internalDerivative [Mono u] {T : C} (F : T ⊗ U ⟶ R) :
+theorem whiskerRight_comp_internalDerivative {T : C} (F : T ⊗ U ⟶ R) :
     (curry ((β_ U T).hom ≫ F) ▷ U) ≫ internalDerivative u = familyDerivative u F := by
   rw [internalDerivative, ← familyDerivative_whiskerRight_comp]
   congr 1
@@ -183,7 +185,7 @@ theorem whiskerRight_comp_internalDerivative [Mono u] {T : C} (F : T ⊗ U ⟶ R
 
 /-- The internal derivative at a global function `curry' f`, for `f : U ⟶ R`, is the derivative
 of `f`. -/
-theorem lift_curry'_comp_internalDerivative [Mono u] (f : U ⟶ R) :
+theorem lift_curry'_comp_internalDerivative (f : U ⟶ R) :
     lift (toUnit U ≫ curry' f) (𝟙 U) ≫ internalDerivative u = derivative u f := by
   have hq : curry ((β_ U (𝟙_ C)).hom ≫ snd (𝟙_ C) U ≫ f) = curry' f := by
     rw [curry', braiding_hom_snd_assoc, rightUnitor_hom]
@@ -313,8 +315,8 @@ variable (u) [IsInvariantUnderInfinitesimals u]
 
 omit [KockLawvere R] [HasPullback ((ihom (firstOrderInfinitesimals R)).map u)
   (transposeTranslate (𝟙 R))] in
-/-- For a subobject invariant under addition of `D`, the paths `d ↦ x + d` in `U` and in `R`
-agree: `τ_U ≫ (ihom D).map u = u ≫ τ_R`. -/
+/-- For a morphism `u` invariant under addition of `D`, the paths `d ↦ x + d` in `U`, along the
+chosen translation, and in `R` agree: `τ_U ≫ (ihom D).map u = u ≫ τ_R`. -/
 theorem transposeTranslate_comp_map :
     transposeTranslate u ≫ (ihom (firstOrderInfinitesimals R)).map u =
       u ≫ transposeTranslate (𝟙 R) := by
@@ -323,7 +325,8 @@ theorem transposeTranslate_comp_map :
   rw [Category.assoc, translate_comp, translate_id]
   simp [AddMonObj.comp_add]
 
-/-- For a subobject invariant under addition of `D`, the inclusion `U ⟶ U_D`, `x ↦ (τ_U x, u x)`. -/
+/-- For a morphism `u` invariant under addition of `D`, the comparison `U ⟶ U_D`,
+`x ↦ (τ_U x, u x)`; for a monomorphism it is the inclusion of `U` in `U_D`. -/
 def toPullbackTransposeTranslate :
     U ⟶ pullback ((ihom (firstOrderInfinitesimals R)).map u) (transposeTranslate (𝟙 R)) :=
   pullback.lift (transposeTranslate u) u (transposeTranslate_comp_map u)
@@ -336,8 +339,8 @@ theorem toPullbackTransposeTranslate_comp_basePoint [Mono u] :
   rw [toPullbackTransposeTranslate, basePoint, pullback.lift_fst_assoc,
     transposeTranslate_comp_evalAt]
 
-/-- For a subobject invariant under addition of `D`, the derivative on `U_D` restricts to the
-derivative on `U`. -/
+/-- For a morphism `u` invariant under addition of `D`, the derivative on `U_D` restricts along
+`U ⟶ U_D` to the derivative along the chosen translation of `u`. -/
 @[reassoc (attr := simp)]
 theorem toPullbackTransposeTranslate_comp_derivativeOn (f : U ⟶ R) :
     toPullbackTransposeTranslate u ≫ derivativeOn u f = derivative u f := by
