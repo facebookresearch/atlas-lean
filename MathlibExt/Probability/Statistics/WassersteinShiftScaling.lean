@@ -95,8 +95,9 @@ convolution `conv` of probability measures and `W_p` for the Wasserstein distanc
   `R` is independent of `V`, `W_p(P.map (R + γ U), P.map (R + γ V)) ≤ |γ| · W_p(ν, μ)`.
 
 No moment assumption is made; on laws with finite `p`-th moments both sides are finite. The
-product is that of `[0, ∞]`, where `0 · ∞ = 0`. For `0 ≤ γ ≤ 1` the factor `|γ|` is `γ`. The two
-items are also the theorems `wasserstein_conv_map_mul_le` and `wasserstein_map_add_mul_le`.
+product is that of `[0, ∞]`, where `0 · ∞ = 0`. For `0 ≤ γ ≤ 1` the factor `|γ|` is `γ`. The first
+item is also the theorem `wasserstein_conv_map_mul_le`; the second holds whatever the law of `R`,
+as the theorem `wasserstein_map_add_mul_le` states for random variables with any laws.
 
 Source: M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement
 Learning*, ICML 2017 (arXiv:1707.06887v1). Their Section 3.2 states properties (P1),
