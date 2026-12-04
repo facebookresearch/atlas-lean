@@ -51,6 +51,17 @@ example (y z : ℕ) (hxy : 5 ≤ y) (hyz : y ≤ z) (hpy : ¬ 7 ∣ y) :
     (by exact_mod_cast h) hpy).2.1
   omega
 
+-- Independently check the two concrete witnesses using closed arithmetic.
+example : (2 + 3) / 4 ≤ (1 : ℕ) ∧ 1 ≤ (2 + 1) / 2 ∧
+    ∃ d : ℕ, d = 1 ∧ 0 < d ∧ d ∣ 1 ^ 2 ∧ d ≤ 1 ∧ (4 * 1 - 2 : ℤ) ∣ d + 1 ∧
+      (4 * 1 - 2 : ℤ) * 2 = 2 * (1 + d) ∧ (4 * 1 - 2 : ℤ) * d * 2 = 2 * 1 * (1 + d) :=
+  ⟨by decide, by decide, 1, by decide⟩
+
+example : (19 + 3) / 4 ≤ (6 : ℕ) ∧ 6 ≤ (19 + 1) / 2 ∧
+    ∃ d : ℕ, d = 4 ∧ 0 < d ∧ d ∣ 6 ^ 2 ∧ d ≤ 6 ∧ (4 * 6 - 19 : ℤ) ∣ d + 6 ∧
+      (4 * 6 - 19 : ℤ) * 38 = 19 * (6 + d) ∧ (4 * 6 - 19 : ℤ) * d * 57 = 19 * 6 * (6 + d) :=
+  ⟨by decide, by decide, 4, by decide⟩
+
 -- At p = 2 the two larger denominators coincide and the divisor attains d = x.
 example : ∃ d : ℕ, d = 1 ∧ 0 < d ∧ d ∣ 1 ^ 2 ∧ d ≤ 1 := by
   obtain ⟨-, -, d, hd0, hd, hdx, -, hy, -⟩ := erdosStraus_typeII_exists_dvd_sq
