@@ -21,3 +21,5 @@ The statements below develop infinity kan extensions.
 - [Relative left Kan extension along a full subcategory](relative-left-kan-extension.md)
 - [Relative left Kan extensions are computed by transported fibre colimits](pointwise-relative-left-kan-extension.md)
 - [Representables generate presheaves under small colimits](presheaves-generated-by-representables.md)
+
+- [Filtered categories and cofinality](filtered-cofinality/README.md)
