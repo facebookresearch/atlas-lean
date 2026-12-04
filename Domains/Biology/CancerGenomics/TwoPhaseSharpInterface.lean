@@ -361,8 +361,8 @@ $\mathbb P\mu \cdot e_j = (\mathbb P\mu)_j$:
 
 * $[v] \cdot \nu = 0$ and $[p] = \beta \gamma \kappa$;
 * $[\mathbb P\mu] = 0$ and $[N_{,\sigma}(\varphi, \sigma)] = 0$;
-* $\beta \gamma \kappa = [\mathbb P\mu \cdot \varphi - N(\varphi, \sigma)
-  + \sigma \cdot N_{,\sigma}(\varphi, \sigma)]$;
+* $\beta \gamma \kappa = [\mathbb P\mu \cdot \varphi - N(\varphi, \sigma) +
+  \sigma \cdot N_{,\sigma}(\varphi, \sigma)]$;
 * $(-\mathcal V + v_{\mathrm{lo}} \cdot \nu)(e_j - e_i)
   = [C(\varphi, \sigma)\nabla(\mathbb P\mu)]\,\nu$;
 * $(-\mathcal V + v_{\mathrm{lo}} \cdot \nu)[\sigma] = [D(\varphi, \sigma)\nabla N_{,\sigma}]\,\nu$.
