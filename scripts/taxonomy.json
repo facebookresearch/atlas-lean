@@ -21815,6 +21815,7 @@
   "WantedExt/Biology/ComputationalBiology/NoCommonMechanismParsimonyWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/ComputationalBiology/PatternOccurrenceMomentsWanted": {"to": "Combinatorics/combinatorics-on-words", "title": "String correlations and pattern occurrences"},
   "WantedExt/Biology/ComputationalBiology/PhylogeneticTreeSpaceWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
+  "WantedExt/Biology/SuperDeltaOracleWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Pairwise-difference normalization for differential expression"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
   "WantedExt/Combinatorics/AccessibleSetsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
