@@ -6,13 +6,12 @@ presented. In a presentation B = C∞(ℝⁿ)/I, choose a smooth representative
 f of b. Then
 
 $$
- B\{b^{-1}\}\cong C^\infty(\mathbb R^{n+1})/(I\circ\pi,t f-1),
+ B\{b^{-1}\}\cong C^\infty(\mathbb R^{n+1})/(I\circ\pi,\ t\cdot(f\circ\pi)-1),
 $$
 
-where π: ℝⁿ⁺¹ → ℝⁿ is projection and t is the last coordinate. Thus one
-adds one generator and one relation to a finite presentation. No analogous
-finite-generation claim is made for localization at an arbitrary infinite
-subset.
+where π: ℝⁿ⁺¹ → ℝⁿ is projection to the first n coordinates and t is the
+last coordinate. Thus one adds one generator and one relation to a finite
+presentation.
 
 ## Depends on
 

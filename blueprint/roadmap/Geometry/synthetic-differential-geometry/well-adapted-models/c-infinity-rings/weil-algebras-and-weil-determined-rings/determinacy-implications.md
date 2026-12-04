@@ -8,10 +8,11 @@ $$
 $$
 
 The first implication uses ℝ itself as a Weil algebra. For the second,
-every homomorphism q: B → W has center p: B → W → ℝ. If p(b) ≠ 0 then
-q(b) is invertible in W. Hence q factors uniquely through the germ algebra
-Bₚ. If every germ of a vanishes, every Weil-valued image of a vanishes;
-W-determination then gives a = 0.
+every homomorphism q: B → W into a Weil algebra has center
+p: B → W → ℝ. If f ∈ B and p(f) ≠ 0, then q(f) is invertible in W.
+Hence q factors uniquely through the germ algebra Bₚ. So if every germ
+of b ∈ B is zero, every Weil-valued image of b is zero, and
+W-determination gives b = 0.
 
 ## Depends on
 
