@@ -1449,4 +1449,75 @@ private theorem boundary_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < β) 
       field_simp
     rw [e1, e2]
 
+-- The endemic equilibria with `x = 0` and `x = 1` of the model without vaccination
+-- (`β, γ, μ, p > 0`, `δ ≥ 0`): their formulas, and their existence in the feasible region with
+-- `I > 0` exactly when `R₀ > 1`, respectively `p R₀ > 1`.
+private theorem boundary_base_clauses {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) :
+    (∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => 0) ↔
+        S = 1 / (β / (γ + μ)) ∧ I = (μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ))))) ∧
+    (∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => 1) ↔
+        S = 1 / (p * (β / (γ + μ))) ∧
+          I = (μ + δ) / (μ + δ + γ) * (1 - 1 / (p * (β / (γ + μ)))))) ∧
+    ((∃ S I : ℝ, 0 < I ∧ (S, I, (0 : ℝ)) ∈ {X : ℝ × ℝ × ℝ | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧
+        X.1 + X.2.1 ≤ 1 ∧ 0 ≤ X.2.2 ∧ X.2.2 ≤ 1} ∧
+        IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => 0)) ↔
+      1 < β / (γ + μ)) ∧
+    ((∃ S I : ℝ, 0 < I ∧ (S, I, (1 : ℝ)) ∈ {X : ℝ × ℝ × ℝ | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧
+        X.1 + X.2.1 ≤ 1 ∧ 0 ≤ X.2.2 ∧ X.2.2 ≤ 1} ∧
+        IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => 1)) ↔
+      1 < p * (β / (γ + μ))) := by
+  obtain ⟨h0, h1⟩ := boundary_clauses (ξ := ξ) (c := c) (q := 0) (ν := 0) hβ hγ hμ hδ hp0
+  have hγμ : 0 < γ + μ := by linarith
+  have hm : 0 < μ + δ := by linarith
+  have hg : 0 < μ + δ + γ := by linarith
+  have hθ : 0 < (μ + δ) / (μ + δ + γ) := div_pos hm hg
+  have hθ1 : (μ + δ) / (μ + δ + γ) ≤ 1 := by rw [div_le_one hg]; linarith
+  have e : ∀ R : ℝ, (μ * (1 - 0) + δ - (μ + 0 + δ) / R) / (γ + μ + δ) =
+      (μ + δ) / (μ + δ + γ) * (1 - 1 / R) := fun R => by
+    field_simp
+    ring
+  have hR₀ : 0 < β / (γ + μ) := div_pos hβ hγμ
+  -- existence of an endemic equilibrium `(1 / R, θ (1 - 1 / R), x)` for `R > 0`
+  have hex : ∀ R : ℝ, 0 < R → ∀ x : ℝ, (∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => x) ↔
+        S = 1 / R ∧ I = (μ + δ) / (μ + δ + γ) * (1 - 1 / R))) → 0 ≤ x → x ≤ 1 →
+      ((∃ S I : ℝ, 0 < I ∧ (S, I, x) ∈ {X : ℝ × ℝ × ℝ | 0 ≤ X.1 ∧ 0 ≤ X.2.1 ∧
+        X.1 + X.2.1 ≤ 1 ∧ 0 ≤ X.2.2 ∧ X.2.2 ≤ 1} ∧
+        IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => x)) ↔ 1 < R) := by
+    intro R hR x hiff hx0 hx1
+    constructor
+    · rintro ⟨S, I, hI, -, heq⟩
+      obtain ⟨-, hIeq⟩ := (hiff S I hI.ne').1 heq
+      have : 0 < 1 - 1 / R := by
+        by_contra h
+        push Not at h
+        have : (μ + δ) / (μ + δ + γ) * (1 - 1 / R) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hθ.le h
+        linarith
+      have : 1 / R < 1 := by linarith
+      rwa [div_lt_one hR] at this
+    · intro hR1
+      have hS : 0 < 1 / R := by positivity
+      have hS1 : 1 / R < 1 := by rw [div_lt_one hR]; exact hR1
+      have hI : 0 < (μ + δ) / (μ + δ + γ) * (1 - 1 / R) := mul_pos hθ (by linarith)
+      refine ⟨1 / R, (μ + δ) / (μ + δ + γ) * (1 - 1 / R), hI, ⟨hS.le, hI.le, ?_, hx0, hx1⟩,
+        (hiff _ _ hI.ne').2 ⟨rfl, rfl⟩⟩
+      have : (μ + δ) / (μ + δ + γ) * (1 - 1 / R) ≤ 1 * (1 - 1 / R) :=
+        mul_le_mul_of_nonneg_right hθ1 (by linarith)
+      simp only
+      linarith
+  have hb0 : ∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => 0) ↔
+        S = 1 / (β / (γ + μ)) ∧ I = (μ + δ) / (μ + δ + γ) * (1 - 1 / (β / (γ + μ)))) :=
+    fun S I hI => by rw [h0 S I hI, e]
+  have hb1 : ∀ S I : ℝ, I ≠ 0 →
+      (IsSolution β γ μ δ p ξ c 0 0 (fun _ => S) (fun _ => I) (fun _ => 1) ↔
+        S = 1 / (p * (β / (γ + μ))) ∧
+          I = (μ + δ) / (μ + δ + γ) * (1 - 1 / (p * (β / (γ + μ))))) :=
+    fun S I hI => by rw [h1 S I hI, e]
+  exact ⟨hb0, hb1, hex _ hR₀ 0 hb0 le_rfl zero_le_one,
+    hex _ (mul_pos hp0 hR₀) 1 hb1 zero_le_one le_rfl⟩
+
 end Domains.Biology.Epidemiology.NPIAdherence
