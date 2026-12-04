@@ -59,15 +59,4 @@ theorem_wanted logb_le_complexityL_le (l n : ℕ) (hl : 1 < l)
     Real.logb l n ≤ (complexityL l n : ℝ) ∧
       (complexityL l n : ℝ) ≤ l * Real.logb l n - 1
 
-/-- **Bounds for the 2-complexity of $2^m \cdot 6^r$ when $8 \le r \le 9$.** Write $\|n\|_2$ for
-the $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $8 \le r \le 9$, one has
-$m + 3r - 1 \le \|2^m \cdot 6^r\|_2 \le m + 3r$.
-
-Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
-Integers", Proposition 5 and Theorem 2. -/
-theorem_wanted complexityL_two_pow_mul_six_pow_bounds
-    (m r : ℕ) (hr1 : 8 ≤ r) (hr2 : r ≤ 9) :
-    m + 3 * r - 1 ≤ complexityL 2 (2 ^ m * 6 ^ r) ∧
-      complexityL 2 (2 ^ m * 6 ^ r) ≤ m + 3 * r
-
 end MathlibExt.NumberTheory.TwoComplexityWanted

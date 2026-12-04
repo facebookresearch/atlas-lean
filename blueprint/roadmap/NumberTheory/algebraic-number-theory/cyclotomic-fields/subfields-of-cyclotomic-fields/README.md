@@ -5,3 +5,4 @@
 - [Characterization of the degree-$s$ subfield of the $p$-th cyclotomic field](eq-intermediate-field-of-finrank-iff.md)
 - [Two cyclotomic subfields whose levels have lcm $m$ generate the $m$-th cyclotomic field](sup-eq-top-of-lcm-eq.md)
 - [A field strictly above one cyclotomic subfield meets the other](inf-ne-bot-of-lt-of-lcm-eq.md)
+- [Kronecker–Weber theorem](kronecker-weber-theorem.md)

@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.BridgeTorchParityInterpolation
 public import MathlibExt.Combinatorics.BridgeTorchReturnInequality
 public import MathlibExt.Combinatorics.BridgeTorchStar
 public import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
+public import MathlibExt.Combinatorics.BridgeTorchThreeLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
 public import MathlibExt.Combinatorics.BridgeTorchTwo
 public import MathlibExt.Combinatorics.RefinedBridgeScheduleLowerBound
@@ -125,17 +126,6 @@ public theorem_wanted exists_optimal_schedule_three_fastest_returns (n : ℕ) (h
     ∃ σ, IsBridgeSchedule 3 n σ ∧ scheduleCost σ = bridgeTime 3 n ∧
       ∀ (i : ℕ) (hi : i < σ.length), Odd i →
         ∃ p, σ[i] = {p} ∧ ∀ q ∈ rightBank n (σ.take i), p ≤ q
-
-/-- **Lower bound for capacity-three schedules.** Let $n \ge 7$. Every bridge schedule of
-capacity $3$ for the $n$ people $1, \dots, n$ (person $i$ crossing in time $i$) has total cost at
-least $V(n) = n^2/6 + 2n - 11/2$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 17 (`jis-2026-26.5.6-prop-17`). -/
-public theorem_wanted scheduleCost_three_lower_bound (n : ℕ) (hn : 7 ≤ n)
-    (σ : List (Finset ℕ)) (hσ : IsBridgeSchedule 3 n σ) :
-    (n : ℝ) ^ 2 / 6 + 2 * n - 11 / 2 ≤ scheduleCost σ
 
 /-- **Closed form for capacity three.** Let $T_3(n)$ be the optimal crossing time of $n$ people
 with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. For every

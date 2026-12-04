@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Intervals
 public import MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits
 
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -35,6 +37,10 @@ at the start of the integer stream. The modified indicator `δ₀` has period `�
 sum to one unless `p` or `τ_D` divides `i`, when both values are zero. The paper assumes
 an odd prime; the proof also covers `p = 2`, when `d = 1`.
 
+For Proposition 2, the same hypotheses give the average of `δ₀` over `τ_D * p` terms.
+Reflection reduces twice the sum to the count of indices divisible by neither modulus;
+those moduli are coprime because `τ_D` divides `d` and `d` divides `p - 1`.
+
 ## References
 
 * Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
@@ -42,6 +48,8 @@ an odd prime; the proof also covers `p = 2`, when `d = 1`.
   Article A78, pp. 1–28, Equation (1), Definition 7, Lemmas 3 and 4, and Example 5 (Table 2).
   Proposition 1 (pp. 12–13) uses the complement argument from the paper.
   Theorem 3 (pp. 13–14) uses Corollary 2 and the same reflection identities.
+  Proposition 2 (p. 14) applies those identities to compute the average.
+  <https://math.colgate.edu/~integers/aa78/aa78.pdf>
   The proof uses Lemma 3 as `basePDigit_towerTau_neg_one_eq_zero_iff` from
   `MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits`.
 -/
@@ -562,6 +570,118 @@ public theorem higherANumberDelta_periodicity (p d : ℕ) [Fact p.Prime] (hd : d
     · rw [higherANumberDeltaZero_eq_of_not_dvd hp,
         higherANumberDeltaZero_eq_of_not_dvd (hnot i hi hp)]
       exact href.2.1 i (hlt i hi hp) hp (h.resolve_right hp)
+
+-- Count the surviving indices by inclusion–exclusion on the two divisibility conditions.
+open Finset in
+private theorem card_filter_not_dvd_add (a b : ℕ) (ha : 0 < a) (hb : 0 < b)
+    (hc : a.Coprime b) :
+    ((range (a * b)).filter (fun i => ¬ a ∣ i + 1 ∧ ¬ b ∣ i + 1)).card + a + b = a * b + 1 := by
+  let s := range (a * b)
+  let A := s.filter (fun i => a ∣ i + 1)
+  let B := s.filter (fun i => b ∣ i + 1)
+  have hA : A.card = b := by
+    dsimp only [A, s]
+    rw [Nat.card_multiples, Nat.mul_div_cancel_left _ ha]
+  have hB : B.card = a := by
+    dsimp only [B, s]
+    rw [Nat.card_multiples, Nat.mul_div_cancel _ hb]
+  have hAB : (A ∩ B).card = 1 := by
+    have he : A ∩ B = s.filter (fun i => a * b ∣ i + 1) := by
+      ext i
+      simp only [A, B, mem_inter, mem_filter]
+      constructor
+      · rintro ⟨⟨hi, hia⟩, _, hib⟩
+        exact ⟨hi, hc.mul_dvd_of_dvd_of_dvd hia hib⟩
+      · rintro ⟨hi, hd⟩
+        exact ⟨⟨hi, (dvd_mul_right a b).trans hd⟩, hi, (dvd_mul_left b a).trans hd⟩
+    rw [he, show s = range (a * b) from rfl, Nat.card_multiples, Nat.div_self (Nat.mul_pos ha hb)]
+  have hunion := card_union_add_card_inter A B
+  have hsub : A ∪ B ⊆ s := union_subset (filter_subset _ _) (filter_subset _ _)
+  have hcompl := card_sdiff_add_card_eq_card hsub
+  have he : s \ (A ∪ B) = s.filter (fun i => ¬ a ∣ i + 1 ∧ ¬ b ∣ i + 1) := by
+    ext i
+    simp only [A, B, mem_sdiff, mem_union, mem_filter]
+    tauto
+  rw [hA, hB, hAB] at hunion
+  rw [he, show s.card = a * b by simp [s]] at hcompl
+  dsimp only [s] at hcompl
+  omega
+
+open Finset in
+/-- **Average of the indicator $\delta_0$.** Let $p$ be a prime, let $d$ be a natural number
+dividing $p - 1$, let $\tau_D$ be the denominator of $(p + 1)/d$ in lowest terms, and let
+$\delta_0$ be the variant of the rounding indicator for $p$ and $d$. Then
+$$\frac{1}{\tau_D p} \sum_{i=1}^{\tau_D p} \delta_0(i) =
+\frac{1}{2} \left(1 - \frac{1}{p}\right) \left(1 - \frac{1}{\tau_D}\right).$$
+
+Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
+*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
+Proposition 2 (`integers-2026-A78-prop-2`). -/
+public theorem higherANumberDeltaZero_average (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
+    (∑ i ∈ Icc 1 (tauDen p d * p), (higherANumberDeltaZero p d i : ℚ)) / (tauDen p d * p) =
+      1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ))
+    := by
+  have hp : p.Prime := Fact.out
+  have hpred : 0 < p - 1 := Nat.sub_pos_of_lt hp.one_lt
+  have hd0 : d ≠ 0 := ne_zero_of_dvd_ne_zero hpred.ne' hd
+  let D := tauDen p d
+  let L := D * p
+  have hD : D ∣ d := (towerTau_mul_integral_iff p d d).mp ⟨(p : ℤ) + 1, by
+    rw [towerTau_eq, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hd0)]
+    simp⟩
+  have hDpos : 0 < D := Nat.pos_of_ne_zero (ne_zero_of_dvd_ne_zero hd0 hD)
+  have hcop : D.Coprime p := (hp.coprime_iff_not_dvd.mpr fun h => by
+    have hle := Nat.le_of_dvd hpred (h.trans (hD.trans hd))
+    omega).symm
+  let f (i : ℕ) : ℚ := higherANumberDeltaZero p d i
+  let good (i : ℕ) : Prop := ¬ D ∣ i + 1 ∧ ¬ p ∣ i + 1
+  let : DecidablePred good := fun i => inferInstanceAs (Decidable (¬ D ∣ i + 1 ∧ ¬ p ∣ i + 1))
+  have hzero : f 0 = 0 := by simp [f, higherANumberDeltaZero_zero]
+  have hlast : f L = 0 := by
+    dsimp only [f]
+    rw [higherANumberDeltaZero_eq_zero_of_dvd (show p ∣ L from dvd_mul_left p D), Nat.cast_zero]
+  have hshift : ∑ i ∈ range L, f (i + 1) = ∑ i ∈ range L, f i := by
+    rw [← add_zero (∑ i ∈ range L, f (i + 1)), ← hzero, ← sum_range_succ',
+      sum_range_succ, hlast, add_zero]
+  have hreflect : ∑ i ∈ range L, f (L - (i + 1)) = ∑ i ∈ range L, f (i + 1) := by
+    calc
+      _ = ∑ i ∈ range L, f (L - 1 - i) := by
+        refine sum_congr rfl fun i _ => congrArg f (by omega)
+      _ = _ := (sum_range_reflect f L).trans hshift.symm
+  obtain ⟨_, _, hpair, hvanish⟩ := higherANumberDelta_periodicity p d hd
+  have hpoint (i : ℕ) (hi : i ∈ range L) :
+      f (i + 1) + f (L - (i + 1)) = if good i then 1 else 0 := by
+    have hi' : i + 1 ≤ L := Nat.succ_le_of_lt (mem_range.mp hi)
+    by_cases hg : good i
+    · rw [ite_eq_left hg]
+      dsimp only [f, L, D]
+      exact_mod_cast hpair (i + 1) hi' hg.1 hg.2
+    · rw [ite_eq_right hg]
+      have hbad : D ∣ i + 1 ∨ p ∣ i + 1 := by
+        by_contra hn
+        exact hg (not_or.mp hn)
+      obtain ⟨h₁, h₂⟩ := hvanish (i + 1) hi' hbad
+      simp [f, L, D, h₁, h₂]
+  have hdouble : (∑ i ∈ range L, f (i + 1)) + (∑ i ∈ range L, f (i + 1)) =
+      ((range L).filter good).card := by
+    calc
+      _ = (∑ i ∈ range L, f (i + 1)) + (∑ i ∈ range L, f (L - (i + 1))) :=
+        congrArg ((∑ i ∈ range L, f (i + 1)) + ·) hreflect.symm
+      _ = _ := by
+        rw [← sum_add_distrib, sum_congr rfl hpoint, ← sum_filter]
+        simp
+  have hcount : (((range L).filter good).card : ℚ) + D + p = (D : ℚ) * p + 1 := by
+    exact_mod_cast card_filter_not_dvd_add D p hDpos hp.pos hcop
+  have htotal : (∑ i ∈ Icc 1 L, f i) = ((D : ℚ) - 1) * (p - 1) / 2 := by
+    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
+    simp only [Nat.add_sub_cancel, Nat.add_comm 1]
+    linarith only [hdouble, hcount]
+  change (∑ i ∈ Icc 1 L, f i) / ((D : ℚ) * p) = _
+  rw [htotal]
+  have hDq : (D : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hDpos.ne'
+  have hpq : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  change _ = 1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (D : ℚ))
+  field_simp [hDq, hpq]
 
 end
 

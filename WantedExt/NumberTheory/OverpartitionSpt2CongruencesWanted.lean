@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInvers
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPhiDissection
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
+public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 /-!
 # Congruences for `spt2‾(n)` (statements)
@@ -135,26 +136,6 @@ public theorem_wanted overpartitionSpt2_prime_congruence
     (p k m : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p)
     (hp8 : p % 8 = 5 ∨ p % 8 = 7) (hm : ¬p ∣ m) :
     overpartitionSpt2 (32 * p ^ (2 * k + 1) * m + 24 * p ^ (2 * k + 2)) % 4 = 0
-
-
-/--
-**2-dissection of the reciprocal square of Euler's product.** Let $q$ be a complex number with
-$|q| < 1$, and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$
-be the raw infinite q-Pochhammer product. Then
-$$\frac{1}{f_1^2} = \frac{f_8^5}{f_2^5 f_{16}^2} + 2q \frac{f_4^2 f_{16}^2}{f_2^5 f_8}.$$
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1.
--/
-public theorem_wanted qPochhammer_two_dissection_inverse_square (q : ℂ) (hq : ‖q‖ < 1) :
-    1 / qPochhammerInfRaw q q ^ 2 =
-      qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
-          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
-            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) +
-        2 * q * qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 *
-            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 /
-          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
-            qPochhammerInfRaw (q ^ 8) (q ^ 8))
 
 /--
 **The 3-dissection of $f_1^3$ for complex $q$.** Let $q$ be a complex number with $|q| < 1$, and
