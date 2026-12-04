@@ -1,6 +1,6 @@
 # Frontier: exact equilibria of rational bimatrix games
 
-This page records an open question as of 4 December 2026. It states the question with its encoding and quantifiers, separates what is known from what the course proves, and assumes no conjecture.
+As of 4 December 2026, the [game-theory overview](../../README.md) lists exact bimatrix equilibrium search as an open question. The distinction between finding and verifying an equilibrium depends on how the input and output are encoded.
 
 ## The question
 
@@ -10,7 +10,7 @@ This page records an open question as of 4 December 2026. It states the question
 
 **Question.** Is there one deterministic algorithm that, on *every* input, outputs *some* exact rational Nash equilibrium in time bounded by a polynomial in $L$?
 
-## What the course proves
+## Existence, certificates and verification
 
 - **Existence.** Every input has a Nash equilibrium (week 7), since both action sets are nonempty.
 - **A short rational equilibrium exists.** An equilibrium solves the support system of its own supports (week 11). That system's solution set is a nonempty closed polytope with rational data, so by the rational-vertex lemma of week 11 it has a rational solution whose numerators and denominators have bit length polynomial in $L$, and that solution is again an equilibrium. Its supports are contained in the original ones and may be smaller: the lemma produces *an* equilibrium, not one with prescribed supports.
@@ -18,7 +18,7 @@ This page records an open question as of 4 December 2026. It states the question
 - **Exact verification.** Given $(A, B)$ and a candidate rational pair $(x, y)$, checking that $x$ and $y$ are probability vectors and that the support condition above holds takes a number of rational additions, multiplications and comparisons polynomial in $m$ and $n$, on numbers whose bit length is polynomial in $L$ plus the bit length of the candidate. So verification is polynomial in the length of the input *and the candidate together*. Combined with the previous point, a correct answer of polynomial length always exists and can be checked in polynomial time.
 - **Conditional search.** Under an exact feasibility oracle, support enumeration returns a witness iff an equilibrium exists (week 11). The oracle's laws are hypotheses of that theorem; it is not an algorithm for the oracle and gives no time bound, and it examines up to $(2^m - 1)(2^n - 1)$ support pairs.
 
-Neither short witnesses nor efficient verification settle whether there is a polynomial-time search algorithm. In particular, these two facts alone do not place the problem in PPAD. The polynomial bit bound in week 11 and the verification-time bound here are mathematical arguments in the text. The Lean results linked below check a supplied rational witness and cast it to a real equilibrium; they do not prove those complexity bounds.
+Neither short witnesses nor efficient verification settle whether there is a polynomial-time search algorithm. In particular, these two facts alone do not place the problem in PPAD. Casting a feasible rational witness to the reals preserves its equilibrium inequalities. The size bound needs a different argument: week 11 bounds the determinants of an active system at a rational vertex.
 
 ## What is known from the literature
 
@@ -26,8 +26,6 @@ Neither short witnesses nor efficient verification settle whether there is a pol
 - **PPAD-hardness** is due to Chen, Deng and Teng: their Theorem 1.1 (arXiv:0704.1678) states that the problem BIMATRIX, as encoded in their paper, is PPAD-complete.
 - **Consequence.** With polynomial-time reductions in both directions, a deterministic polynomial-time algorithm for the question exists if and only if every problem in PPAD has a deterministic polynomial-time algorithm: "if" uses membership, "only if" uses hardness. Whether every problem in PPAD can be solved in polynomial time is not known, and PPAD-completeness does not settle it. The question is therefore open, and equivalent to that open question.
 - **A tractable class.** When $B = -A$ (zero-sum), equilibria are pairs of optimal solutions of the two linear programs of week 10, and linear programs with rational data can be solved in time polynomial in their bit length; see [zero-sum value as a linear program](../von-neumann-s-minimax-theorem/zero-sum-value-as-a-linear-program.md) and the sources cited there.
-
-This page makes no other claims about special classes or about the status of the question.
 
 ## Related open questions
 
@@ -44,6 +42,4 @@ The [approximate version](../polynomial-time-approximate-nash-equilibria-in-bima
 - [Exact rational Nash equilibria of bimatrix games are polynomially verifiable](../bimatrix-games-and-the-lemke-howson-algorithm/bimatrix-polyhedral-theory/exact-rational-nash-equilibria-of-bimatrix-games-are-polynomially-verifiable.md), [polynomial-time verification of (approximate) equilibria](../polynomial-time-verification-of-equilibria.md), [equilibrium search problems](../equilibrium-search-problems.md), [equilibrium search is total and polynomially verifiable](../equilibrium-search-is-total-and-polynomially-verifiable.md), [explicit encoding and size of finite games](../explicit-encoding-and-size-of-finite-games.md).
 - Lean names: `MathlibExt.GameTheory.SupportEnumeration.SupportSystem.ratCast`, `MathlibExt.GameTheory.SupportEnumeration.SupportSystem.exists_isBimatrixNash`, `MathlibExt.GameTheory.ExplicitBimatrix.size`.
 
-### Read the Lean proofs
-
-- [What Lean checks about a rational witness](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/GameTheory/SupportEnumeration.lean#L90): `SupportSystem.ratCast`, `SupportSystem.exists_isBimatrixNash`.
+- [`SupportSystem.ratCast`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/SupportEnumeration.lean#L90), [`SupportSystem.exists_isBimatrixNash`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/SupportEnumeration.lean#L119).

@@ -103,7 +103,3 @@ Fully mixed guess, $p = \Pr(T)$, $q = \Pr(L)$. Row indifference: $2q = 1 - q$, s
 - [Best-response (support) condition](../best-response-condition.md), [indifference on the support](../mixed-equilibrium-support-condition/pure-expected-payoff-eq.md), and [pure deviations suffice](../nash-s-theorem/pure-deviations-suffice-for-mixed-nash-equilibrium.md).
 - [Best response condition for bimatrix games](../bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash-iff.md) and [support characterization of mixed best responses](../nash-s-theorem/support-characterization-of-mixed-best-responses.md).
 - Lean names: `MathlibExt.GameTheory.MixedNashExistence.isMixedNash_iff_support`, `MathlibExt.GameTheory.MixedNashExistence.IsMixedNash.pureExpectedPayoff_eq`, `MathlibExt.GameTheory.MixedNashExistence.isMixedNash_iff_forall_pureExpectedPayoff_le`, `MathlibExt.GameTheory.LemkeHowsonWanted.isBimatrixNash_iff`.
-
-### Read the Lean proofs
-
-- [An unplayed tie versus a profitable outside deviation](https://github.com/facebookresearch/atlas-lean/blob/13b3fd8ad309916c89c2567415ce36b6df2f934b/MathlibExtTest/GameTheory/StrategicFormExercises/SupportVerification.lean#L99): `supportGame_tie_isMixedNash`, `supportGame_profitable_deviation`, `supportGame_not_isMixedNash`.
