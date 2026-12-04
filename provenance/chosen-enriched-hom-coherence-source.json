@@ -22,8 +22,8 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ChosenEnrichedHomLocalization",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ChosenEnrichedHomLocalization.lean",
-      "sha256": "9870fc9b98994f10aa9d4546c99f7c64d521905f3e956d5b9ae70262896629ca",
-      "lines": 239
+      "sha256": "e1c8067855d50235eea3ce66bd43893f45dd034176a3727743bd7be8bd7ff74b",
+      "lines": 244
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.EnrichedHomClassesFromAdjunctions",
@@ -46,8 +46,8 @@
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.ProjectedEnrichedHomChange",
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/ProjectedEnrichedHomChange.lean",
-      "sha256": "69d0637b157564e47cec302c307b03d86d431c408daad2bfd8a48aafcaa174f0",
-      "lines": 76
+      "sha256": "a02034bcd786d4bea8ba07d5e7625008edf80756efa517b5d5776bc238b69202",
+      "lines": 80
     },
     {
       "module": "MathlibExt.AlgebraicTopology.ModelCategory.QuillenAdjunction",
