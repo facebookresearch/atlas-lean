@@ -43,15 +43,17 @@ and boosting moves `W` to `R` at rate `ν β I`:
 
 The source eliminates `W = 1 - S - I - R` (Section 2, system (3)); `vectorField p` is the
 right-hand side of the reduced system for `(S, I, R)`, on states `x : Fin 3 → ℝ` with `x 0 = S`,
-`x 1 = I` and `x 2 = R`. The basic reproduction number is `R₀ = β / (γ + μ)` (`R0`), the spectral
-radius of the next-generation matrix of the model (`nextGenerationMatrix_R0_eq`).
+`x 1 = I` and `x 2 = R`. The basic reproduction number is `R₀ = β / (γ + μ)` (`R0`); for admissible
+parameters it is the spectral radius of the next-generation matrix of the model
+(`nextGenerationMatrix_R0_eq`).
 
 **Stability.** The source calls an equilibrium locally asymptotically stable when every eigenvalue
-of the Jacobian matrix there has negative real part (Section 2.2), and unstable when an eigenvalue
-has positive real part (Section 2.1); these are `IsLinearlyStable` and `IsLinearlyUnstable`, on the
-matrix of the derivative of `vectorField p` (`linearization`). Every solution defined on `[0, ∞)`
-that starts close enough to a linearly stable equilibrium converges to it exponentially, by
-Lyapunov's indirect method (`IsLinearlyStable.exists_decay`).
+of the Jacobian matrix there has negative real part (Section 2.2), and it calls the disease-free
+equilibrium unstable when an eigenvalue there has positive real part (Section 2.1); these are
+`IsLinearlyStable` and `IsLinearlyUnstable`, on the matrix of the derivative of `vectorField p`
+(`linearization`). Every solution defined on `[0, ∞)` that starts close enough to a linearly stable
+equilibrium converges to it exponentially, by Lyapunov's indirect method
+(`IsLinearlyStable.exists_decay`).
 
 **Results.** `equilibria_and_routhHurwitz_stability` states the source's results of Section 2: the
 disease-free equilibrium `(1, 0, 0)` is the only equilibrium with `I = 0` and, for `R₀ ≤ 1`, the
@@ -66,8 +68,8 @@ the equilibrium is linearly stable iff `y = a₁ a₂ - a₃ > 0` (`stabilityFun
 unstable if `y < 0`, and where `y = 0` the eigenvalues are `-a₁` and the simple pair `±i√a₂`.
 As a function of `α`, `y` depends on `α` only through `η = κ (α + ω) = κ α² / (α - 1) ≥ 4 κ`, so
 swapping the full and waning immunity periods (`α ↦ α / (α - 1)`) changes neither the
-characteristic polynomial nor `y`, and `α = 2` is a local extremum of `y` for `R₀ > 1`
-(Section 2.2.1).
+characteristic polynomial nor `y` (Section 2.2.1). For `R₀ > 1`, `α = 2` is a strict local
+extremum of `y`; the source's Section 2.2.1 shows that it is a local extremum.
 
 ## Main results
 
@@ -94,11 +96,11 @@ namespace Domains.Biology.Epidemiology.SIRWSImmunityPartition
 
 /-! ### The model -/
 
-/-- **Parameters of the SIRWS model with an asymmetric immunity partition.** `β` is the
-transmission rate, `γ` the recovery rate, `μ` the birth and death rate, `1 / κ` the total immune
-period, `1 / (α κ)` the full-immunity period and `ν` the boosting coefficient: a person with waning
-immunity is boosted back to full immunity at rate `ν β I`. The waning period is `1 / (ω κ)` with
-`ω = α / (α - 1)` (`omega`). -/
+-- The parameters of the SIRWS model with an asymmetric immunity partition: `β` is the
+-- transmission rate, `γ` the recovery rate, `μ` the birth and death rate, `1 / κ` the total
+-- immune period, `1 / (α κ)` the full-immunity period and `ν` the boosting coefficient: a person
+-- with waning immunity is boosted back to full immunity at rate `ν β I`. The waning period is
+-- `1 / (ω κ)` with `ω = α / (α - 1)` (`omega`).
 structure Params where
   β : ℝ  -- the transmission rate
   γ : ℝ  -- the recovery rate
@@ -107,8 +109,8 @@ structure Params where
   α : ℝ  -- the full-immunity rate is `α κ`
   ν : ℝ  -- the boosting coefficient
 
-/-- **Admissible parameters of the SIRWS model.** The rates `β, γ, μ, κ` and the boosting
-coefficient `ν` are positive, and `α > 1`, as the source assumes (Section 1.1). -/
+-- Admissible parameters: the rates `β, γ, μ, κ` and the boosting coefficient `ν` are positive, and
+-- `α > 1`, as in the source (`α > 1` in Section 1.1, `ν > 0` in Section 2.2).
 structure Params.Admissible (p : Params) : Prop where
   β_pos : 0 < p.β
   γ_pos : 0 < p.γ
@@ -122,19 +124,18 @@ structure Params.Admissible (p : Params) : Prop where
 -- immune period `1 / κ` (`inv_add_inv_omega`), the source's Eq. (2).
 noncomputable def omega (p : Params) : ℝ := p.α / (p.α - 1)
 
-/-- **Vector field of the reduced SIRWS model.** At the state `x` with `x 0 = S`, `x 1 = I`,
-`x 2 = R`, and with `W = 1 - S - I - R` and `ω = omega p`, the right-hand side of
-`S' = -β I S + ω κ W + μ (1 - S)`, `I' = β I S - (γ + μ) I` and
-`R' = γ I - α κ R + ν β I W - μ R`: the first three equations of the SIRWS model on the plane
-`S + I + R + W = 1`. -/
+-- The vector field of the reduced SIRWS model: at the state `x` with `x 0 = S`, `x 1 = I`,
+-- `x 2 = R`, and with `W = 1 - S - I - R` and `ω = omega p`, the right-hand side of
+-- `S' = -β I S + ω κ W + μ (1 - S)`, `I' = β I S - (γ + μ) I` and
+-- `R' = γ I - α κ R + ν β I W - μ R`, the source's system (3).
 noncomputable def vectorField (p : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-p.β * x 1 * x 0 + omega p * p.κ * (1 - x 0 - x 1 - x 2) + p.μ * (1 - x 0),
     p.β * x 1 * x 0 - (p.γ + p.μ) * x 1,
     p.γ * x 1 - p.α * p.κ * x 2 + p.ν * p.β * x 1 * (1 - x 0 - x 1 - x 2) - p.μ * x 2]
 
-/-- **Basic reproduction number of the SIRWS model.** `R₀ = β / (γ + μ)`. For admissible parameters
-it is the spectral radius of the next-generation matrix `F V⁻¹` with `F = (β)` and `V = (γ + μ)`
-(`nextGenerationMatrix_R0_eq`). -/
+-- The basic reproduction number `R₀ = β / (γ + μ)`. For admissible parameters it is the spectral
+-- radius of the next-generation matrix `F V⁻¹` with `F = (β)` and `V = (γ + μ)`
+-- (`nextGenerationMatrix_R0_eq`).
 noncomputable def R0 (p : Params) : ℝ := p.β / (p.γ + p.μ)
 
 -- The source's constants `c₁ = μ (β - (γ + μ))`, `c₂ = (γ + μ) (α κ + ω κ) + μ (γ + μ) + α ω κ²`
@@ -151,11 +152,9 @@ noncomputable def c₃ (p : Params) : ℝ := 4 * p.γ * (p.β - (p.γ + p.μ)) *
 noncomputable def endemicInfected (p : Params) : ℝ :=
   (√((c₁ p * p.ν + c₂ p) ^ 2 + c₃ p * p.ν) + c₁ p * p.ν - c₂ p) / (2 * p.β * p.ν * (p.γ + p.μ))
 
-/-- **Endemic equilibrium of the SIRWS model.** The state `(S*, I*, R*)` with `S* = (γ + μ) / β`,
-`I* = (√((c₁ ν + c₂)² + c₃ ν) + c₁ ν - c₂) / (2 β ν (γ + μ))`, where `c₁ = μ (β - (γ + μ))`,
-`c₂ = (γ + μ) (α κ + ω κ) + μ (γ + μ) + α ω κ²` and `c₃ = 4 γ (β - (γ + μ)) α ω κ²` with
-`ω = omega p`, and `R* = ((ω κ + μ) (1 - S*) - (γ + μ + ω κ) I*) / (ω κ)`, as in the source's
-Eqs. (5), (7) and (4a). In Lean the square root of a negative number is `0`. -/
+-- The endemic equilibrium: the state `(S*, I*, R*)` with `S* = (γ + μ) / β`,
+-- `I* = endemicInfected p` and `R* = ((ω κ + μ) (1 - S*) - (γ + μ + ω κ) I*) / (ω κ)`, as in the
+-- source's Eqs. (5), (7) and (4a). In Lean the square root of a negative number is `0`.
 noncomputable def endemicEquilibrium (p : Params) : Fin 3 → ℝ :=
   ![(p.γ + p.μ) / p.β, endemicInfected p,
     ((omega p * p.κ + p.μ) * (1 - (p.γ + p.μ) / p.β) -
@@ -165,23 +164,21 @@ noncomputable def endemicEquilibrium (p : Params) : Fin 3 → ℝ :=
 noncomputable def linearization (p : Params) (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ (vectorField p) x : (Fin 3 → ℝ) →ₗ[ℝ] Fin 3 → ℝ)
 
-/-- **Linear stability of a state of the SIRWS model.** Every complex eigenvalue of the
-linearization of `vectorField p` at `x`, the matrix of its derivative there, has negative real
-part. The source calls an equilibrium with this property locally asymptotically stable
-(Section 2.2). -/
+-- Linear stability of a state: every complex eigenvalue of the linearization of `vectorField p` at
+-- `x`, the matrix of its derivative there, has negative real part. The source calls an
+-- equilibrium with this property locally asymptotically stable (Section 2.2).
 def IsLinearlyStable (p : Params) (x : Fin 3 → ℝ) : Prop := (linearization p x).IsHurwitz
 
-/-- **Linear instability of a state of the SIRWS model.** Some complex eigenvalue of the
-linearization of `vectorField p` at `x`, the matrix of its derivative there, has positive real
-part. The source calls the disease-free equilibrium unstable when it has such an eigenvalue
-(Section 2.1). -/
+-- Linear instability of a state: some complex eigenvalue of the linearization of `vectorField p`
+-- at `x` has positive real part. The source calls the disease-free equilibrium unstable when it has
+-- such an eigenvalue (Section 2.1).
 def IsLinearlyUnstable (p : Params) (x : Fin 3 → ℝ) : Prop :=
   ∃ z ∈ spectrum ℂ ((linearization p x).map (algebraMap ℝ ℂ)), 0 < z.re
 
-/-- **Routh–Hurwitz function of the SIRWS model.** `y = a₁ a₂ - a₃`, where `λ³ + a₁ λ² + a₂ λ + a₃`
-is the characteristic polynomial of the linearization of `vectorField p` at the endemic equilibrium
-`endemicEquilibrium p`. As a function of `α`, with the other parameters fixed, it is the source's
-`y_ν(α)` (Eq. (11)). -/
+-- The Routh–Hurwitz function `y = a₁ a₂ - a₃`, where `λ³ + a₁ λ² + a₂ λ + a₃` is the
+-- characteristic polynomial of the linearization of `vectorField p` at `endemicEquilibrium p`. For
+-- `R₀ > 1`, where the source defines `y_ν(α)` (Eq. (11)), it is that function of `α`, with the
+-- other parameters fixed.
 noncomputable def stabilityFunction (p : Params) : ℝ :=
   (linearization p (endemicEquilibrium p)).charpoly.coeff 2 *
       (linearization p (endemicEquilibrium p)).charpoly.coeff 1 -
@@ -1221,25 +1218,25 @@ private lemma analyticAt_sqrt {v : ℝ} (hv : 0 < v) : AnalyticAt ℝ Real.sqrt 
   filter_upwards [lt_mem_nhds hs] with t ht
   exact (Real.sqrt_sq ht.le).symm
 
--- For `R₀ > 1`, `ŷ` is analytic at `η = 4 κ`.
-private lemma analyticAt_hatY {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
-    AnalyticAt ℝ (hatY p) (4 * p.κ) := by
+-- For `R₀ > 1`, `ŷ` is analytic at every `t > 0`.
+private lemma analyticAt_hatY {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {t₀ : ℝ}
+    (ht₀ : 0 < t₀) : AnalyticAt ℝ (hatY p) t₀ := by
   obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
   have hd : 0 < p.β - (p.γ + p.μ) := by linarith [(one_lt_R0_iff hp).1 h]
-  have hD : 0 < (c₁ p * p.ν + hatC₂ p (4 * p.κ)) ^ 2 + hatC₃ p (4 * p.κ) * p.ν := by
+  have hD : 0 < (c₁ p * p.ν + hatC₂ p t₀) ^ 2 + hatC₃ p t₀ * p.ν := by
     unfold c₁ hatC₂ hatC₃
     positivity
-  have hf : AnalyticAt ℝ (fun t => (c₁ p * p.ν + hatC₂ p t) ^ 2 + hatC₃ p t * p.ν) (4 * p.κ) := by
+  have hf : AnalyticAt ℝ (fun t => (c₁ p * p.ν + hatC₂ p t) ^ 2 + hatC₃ p t * p.ν) t₀ := by
     unfold hatC₂ hatC₃
     fun_prop
   have hs : AnalyticAt ℝ (fun t => √((c₁ p * p.ν + hatC₂ p t) ^ 2 + hatC₃ p t * p.ν))
-      (4 * p.κ) :=
+      t₀ :=
     AnalyticAt.comp (g := Real.sqrt)
       (f := fun t => (c₁ p * p.ν + hatC₂ p t) ^ 2 + hatC₃ p t * p.ν) (analyticAt_sqrt hD) hf
-  have hc₂ : AnalyticAt ℝ (fun t => hatC₂ p t) (4 * p.κ) := by
+  have hc₂ : AnalyticAt ℝ (fun t => hatC₂ p t) t₀ := by
     unfold hatC₂
     fun_prop
-  have hI : AnalyticAt ℝ (hatI p) (4 * p.κ) := by
+  have hI : AnalyticAt ℝ (hatI p) t₀ := by
     have h := ((hs.add (analyticAt_const (v := c₁ p * p.ν))).sub hc₂).div_const
       (c := 2 * p.ν * (p.γ + p.μ))
     exact h
@@ -1398,11 +1395,157 @@ private lemma isLocalExtr_stabilityFunction {p : Params} (hp : p.Admissible) (h 
     exact (eta_facts p.κ hp.κ_pos ha).2.2.1
   have hg : AnalyticAt ℝ (hatY p) (e 2) := by
     rw [he2]
-    exact analyticAt_hatY hp h
+    exact analyticAt_hatY hp h (by linarith [hp.κ_pos])
   apply (isLocalExtr_comp hg hcont hmin).congr
   filter_upwards [lt_mem_nhds (show (1 : ℝ) < 2 by norm_num)] with a ha
   rw [stabilityFunction_eq_hatY (admissible_withα hp ha), eta_withα p ha]
   rfl
+
+/-! ### The extremum at the symmetric partition is strict -/
+
+-- `y` is not constant near `α = 2`: as a function of `η` it is analytic on `(0, ∞)`, and it is at
+-- least `(μ + κ) η² - O(η)` on the range `[4 κ, ∞)` of `η`, so it is not constant on `(0, ∞)`, and
+-- by the isolated zeros of `ŷ - ŷ(4 κ)` it differs from `ŷ(4 κ)` near `4 κ`, except at `4 κ`.
+
+-- For `a > 1` and `R₀ > 1`: `0 < Î(η(a)) < β`, as `Î = β I*` and `0 < I* < 1`.
+private lemma hatI_eta_mem {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {a : ℝ} (ha : 1 < a) :
+    0 < hatI p (p.κ * a ^ 2 / (a - 1)) ∧ hatI p (p.κ * a ^ 2 / (a - 1)) < p.β := by
+  have hpa := admissible_withα hp ha
+  have hR0 : 1 < R0 { p with α := a } := h
+  obtain ⟨-, hI, hR, hW⟩ := endemic_facts hpa hR0
+  obtain ⟨hIeq, -⟩ := hat_eq hpa
+  rw [eta_withα p ha] at hIeq
+  have e : hatI p (p.κ * a ^ 2 / (a - 1)) = p.β * endemicInfected { p with α := a } := hIeq.symm
+  have hS : 0 < (p.γ + p.μ) / p.β := div_pos (add_pos hp.γ_pos hp.μ_pos) hp.β_pos
+  have hW' : endemicWaning { p with α := a } = 1 - (p.γ + p.μ) / p.β -
+      endemicInfected { p with α := a } - endemicEquilibrium { p with α := a } 2 := rfl
+  have hI1 : endemicInfected { p with α := a } < 1 := by linarith
+  have hI' : 0 < endemicInfected { p with α := a } := hI
+  rw [e]
+  exact ⟨mul_pos hp.β_pos hI', by nlinarith [hp.β_pos]⟩
+
+-- For `R₀ > 1`, `t > 0` and `0 < Î(t) ≤ β`:
+-- `ŷ(t) ≥ (μ + κ) t² - β (γ + μ + κ) t - β (2 ν β (γ + μ) + (γ + μ) μ)`.
+private lemma hatY_ge {p : Params} (hp : p.Admissible) (h : 1 < R0 p) {t : ℝ} (ht : 0 < t)
+    (hI : 0 < hatI p t) (hIβ : hatI p t ≤ p.β) :
+    (p.μ + p.κ) * t ^ 2 - p.β * (p.γ + p.μ + p.κ) * t -
+      p.β * (2 * p.ν * p.β * (p.γ + p.μ) + (p.γ + p.μ) * p.μ) ≤ hatY p t := by
+  obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
+  have hd : 0 < p.β - (p.γ + p.μ) := by linarith [(one_lt_R0_iff hp).1 h]
+  have e1 : hatA₁ p t = t + (hatI p t * (1 + p.ν) + 2 * p.μ) := by rw [hatA₁]; ring
+  have e2 : hatA₂ p t = (hatI p t + p.μ + p.κ) * t +
+      (hatI p t * (p.γ + 2 * p.μ + p.μ * p.ν + p.ν * hatI p t) + p.μ ^ 2) := by
+    rw [hatA₂]; ring
+  have hX : 0 ≤ hatI p t * (1 + p.ν) + 2 * p.μ := by positivity
+  have hY : 0 ≤ hatI p t * (p.γ + 2 * p.μ + p.μ * p.ν + p.ν * hatI p t) + p.μ ^ 2 := by positivity
+  have hZ : 0 ≤ hatI p t + p.μ + p.κ := by positivity
+  have h12 : (hatI p t + p.μ + p.κ) * t ^ 2 ≤ hatA₁ p t * hatA₂ p t := by
+    rw [e1, e2]
+    nlinarith [mul_nonneg ht.le hY, mul_nonneg (mul_nonneg hX hZ) ht.le, mul_nonneg hX hY]
+  -- `â₃ = Î Q(Î)` with `Q(Î) ≤ Q'(β)`, `Q'(β) ≥ 0`.
+  set Q' := 2 * p.ν * p.β * (p.γ + p.μ) + (p.γ + p.μ) * p.μ + (p.γ + p.μ + p.κ) * t with hQ'
+  have hQ : 2 * p.ν * hatI p t * (p.γ + p.μ) - p.ν * p.μ * (p.β - (p.γ + p.μ)) +
+      (p.γ + p.μ) * (p.μ + t) + p.κ * t ≤ Q' := by
+    have h1 : 2 * p.ν * hatI p t * (p.γ + p.μ) ≤ 2 * p.ν * p.β * (p.γ + p.μ) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hIβ (by positivity)) (by positivity)
+    have h2 : 0 ≤ p.ν * p.μ * (p.β - (p.γ + p.μ)) := by positivity
+    rw [hQ']
+    nlinarith
+  have hQ'0 : 0 ≤ Q' := by rw [hQ']; positivity
+  have h3 : hatA₃ p t ≤ p.β * Q' := by
+    have e3 : hatA₃ p t = hatI p t * (2 * p.ν * hatI p t * (p.γ + p.μ) -
+        p.ν * p.μ * (p.β - (p.γ + p.μ)) + (p.γ + p.μ) * (p.μ + t) + p.κ * t) := by
+      rw [hatA₃]
+    rw [e3]
+    calc _ ≤ hatI p t * Q' := mul_le_mul_of_nonneg_left hQ hI.le
+      _ ≤ p.β * Q' := mul_le_mul_of_nonneg_right hIβ hQ'0
+  have hIt : 0 ≤ hatI p t * t ^ 2 := by positivity
+  rw [hatY]
+  rw [hQ'] at h3
+  nlinarith
+
+-- For `R₀ > 1`, `ŷ` takes a value other than `ŷ(4 κ)` at some `t > 0`.
+private lemma exists_hatY_ne {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
+    ∃ t, 0 < t ∧ hatY p t ≠ hatY p (4 * p.κ) := by
+  obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
+  have hm : 0 < p.μ + p.κ := by positivity
+  have hB : 0 ≤ p.β * (p.γ + p.μ + p.κ) := by positivity
+  have hC : 0 ≤ p.β * (2 * p.ν * p.β * (p.γ + p.μ) + (p.γ + p.μ) * p.μ) := by positivity
+  obtain ⟨K, hK⟩ : ∃ K, K = p.β * (p.γ + p.μ + p.κ) +
+      p.β * (2 * p.ν * p.β * (p.γ + p.μ) + (p.γ + p.μ) * p.μ) + |hatY p (4 * p.κ)| + 1 := ⟨_, rfl⟩
+  have hK0 : 0 < K := by rw [hK]; positivity
+  obtain ⟨t₀, ht₀⟩ : ∃ t₀, t₀ = 4 * p.κ + 1 + K / (p.μ + p.κ) := ⟨_, rfl⟩
+  have hKm : 0 ≤ K / (p.μ + p.κ) := by positivity
+  have h4 : 4 * p.κ ≤ t₀ := by linarith
+  have h1 : 1 ≤ t₀ := by linarith
+  have hpos : 0 < t₀ := by linarith
+  obtain ⟨a, ha, hat⟩ : t₀ ∈ (fun a => p.κ * a ^ 2 / (a - 1)) '' Ioi 1 := by
+    rw [image_eta p.κ hκ]
+    exact h4
+  have ha' : 1 < a := ha
+  have hat' : p.κ * a ^ 2 / (a - 1) = t₀ := hat
+  obtain ⟨hI, hIβ⟩ := hatI_eta_mem hp h ha'
+  rw [hat'] at hI hIβ
+  have hge := hatY_ge hp h hpos hI hIβ.le
+  refine ⟨t₀, hpos, ne_of_gt ?_⟩
+  have h2 : K ≤ (p.μ + p.κ) * t₀ := by
+    have : K / (p.μ + p.κ) ≤ t₀ := by linarith
+    rw [div_le_iff₀ hm] at this
+    linarith
+  have h3 : K * t₀ ≤ (p.μ + p.κ) * t₀ ^ 2 := by nlinarith
+  have h5 : (p.β * (2 * p.ν * p.β * (p.γ + p.μ) + (p.γ + p.μ) * p.μ) +
+      |hatY p (4 * p.κ)| + 1) * 1 ≤ (p.β * (2 * p.ν * p.β * (p.γ + p.μ) + (p.γ + p.μ) * p.μ) +
+      |hatY p (4 * p.κ)| + 1) * t₀ := mul_le_mul_of_nonneg_left h1 (by positivity)
+  have hc := le_abs_self (hatY p (4 * p.κ))
+  rw [hK] at h3
+  nlinarith
+
+-- For `R₀ > 1`, `ŷ - ŷ(4 κ)` has no zero in a punctured neighborhood of `4 κ`: by the isolated
+-- zeros of the analytic `ŷ`, as `ŷ` is analytic on `(0, ∞)` and not constant there.
+private lemma eventually_ne_hatY {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
+    ∀ᶠ t in 𝓝[≠] (4 * p.κ), hatY p t ≠ hatY p (4 * p.κ) := by
+  have hκ4 : 0 < 4 * p.κ := by linarith [hp.κ_pos]
+  have hg : AnalyticAt ℝ (fun t => hatY p t - hatY p (4 * p.κ)) (4 * p.κ) :=
+    (analyticAt_hatY hp h hκ4).sub analyticAt_const
+  rcases hg.eventually_eq_zero_or_eventually_ne_zero with h0 | hne
+  · exfalso
+    obtain ⟨t₀, ht₀, hne⟩ := exists_hatY_ne hp h
+    have hon : AnalyticOnNhd ℝ (hatY p) (Ioi 0) := fun t ht => analyticAt_hatY hp h ht
+    have heq := hon.eqOn_of_preconnected_of_eventuallyEq
+      (analyticOnNhd_const (v := hatY p (4 * p.κ))) isPreconnected_Ioi
+      (show 4 * p.κ ∈ Ioi (0 : ℝ) from hκ4) (h0.mono fun t ht => sub_eq_zero.1 ht)
+    exact hne (heq ht₀)
+  · exact hne.mono fun t ht => sub_ne_zero.1 ht
+
+-- For `R₀ > 1`, `y(α) ≠ y(2)` for every `α ≠ 2` close enough to `2`.
+private lemma eventually_stabilityFunction_ne {p : Params} (hp : p.Admissible) (h : 1 < R0 p) :
+    ∀ᶠ a in 𝓝[≠] (2 : ℝ),
+      stabilityFunction { p with α := a } ≠ stabilityFunction { p with α := 2 } := by
+  set e : ℝ → ℝ := fun a => p.κ * a ^ 2 / (a - 1) with he
+  have he2 : e 2 = 4 * p.κ := by
+    simp only [he]
+    norm_num
+    ring
+  have hcont : ContinuousAt e 2 := by
+    simp only [he]
+    exact ContinuousAt.div (by fun_prop) (by fun_prop) (by norm_num)
+  have h12 : ∀ᶠ a in 𝓝 (2 : ℝ), 1 < a := lt_mem_nhds (by norm_num)
+  have htend : Tendsto e (𝓝[≠] 2) (𝓝[≠] (4 * p.κ)) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, ?_⟩
+    · rw [← he2]
+      exact hcont.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [nhdsWithin_le_nhds h12, self_mem_nhdsWithin] with a ha ha2
+      intro heq
+      exact ha2 (((eta_facts p.κ hp.κ_pos ha).2.2.2).1 heq)
+  have hy2 : stabilityFunction { p with α := 2 } = hatY p (4 * p.κ) := by
+    rw [stabilityFunction_eq_hatY (admissible_withα hp one_lt_two), eta_withα p one_lt_two]
+    rw [← he2]
+    rfl
+  filter_upwards [htend.eventually (eventually_ne_hatY hp h), nhdsWithin_le_nhds h12]
+    with a ha ha1
+  rw [stabilityFunction_eq_hatY (admissible_withα hp ha1), eta_withα p ha1, hy2]
+  exact ha
 
 /-! ### The main theorem -/
 
@@ -1437,7 +1580,8 @@ Theorem 2.1). Let `p` be admissible parameters, `R₀ = R0 p = β / (γ + μ)`, 
    `(2, ∞)`; for `a > 1`, the waning factor of `p^(a / (a - 1))` is `a`, the characteristic
    polynomials of the linearizations at the endemic equilibria of `p^a` and `p^(a / (a - 1))` are
    equal, and so are their values of `stabilityFunction` and their linear stability. If `R₀ > 1`,
-   `a = 2` is a local extremum of `a ↦ stabilityFunction p^a`. -/
+   `a = 2` is a strict local extremum of `a ↦ stabilityFunction p^a`: a local extremum, with
+   `stabilityFunction p^a ≠ stabilityFunction p^2` for every `a ≠ 2` close enough to `2`. -/
 theorem equilibria_and_routhHurwitz_stability (p : Params) (hp : p.Admissible) :
     MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0
       (p.β • (1 : Matrix (Fin 1) (Fin 1) ℝ)) ((p.γ + p.μ) • 1) = R0 p ∧
@@ -1490,7 +1634,9 @@ theorem equilibria_and_routhHurwitz_stability (p : Params) (hp : p.Admissible) :
       (IsLinearlyStable { p with α := a / (a - 1) }
           (endemicEquilibrium { p with α := a / (a - 1) }) ↔
         IsLinearlyStable { p with α := a } (endemicEquilibrium { p with α := a }))) ∧
-    (1 < R0 p → IsLocalExtr (fun a => stabilityFunction { p with α := a }) 2) := by
+    (1 < R0 p → IsLocalExtr (fun a => stabilityFunction { p with α := a }) 2 ∧
+      ∀ᶠ a in 𝓝[≠] (2 : ℝ),
+        stabilityFunction { p with α := a } ≠ stabilityFunction { p with α := 2 }) := by
   obtain ⟨hβ, hγ, hμ, hκ, hα, hν⟩ := hp.facts
   -- The swap `α ↦ α / (α - 1)` keeps `η`, hence the characteristic polynomial.
   have hswap : ∀ a : ℝ, 1 < a →
@@ -1511,7 +1657,7 @@ theorem equilibria_and_routhHurwitz_stability (p : Params) (hp : p.Admissible) :
     tendsto_endemicEquilibrium_withβ hp, eventually_isLinearlyStable_withβ hp,
     eventually_isLinearlyUnstable_withβ hp, fun h => ?_, fun a ha => ?_, image_eta p.κ hκ,
     ⟨hatY p, fun a ha => ?_⟩, continuousOn_stabilityFunction hp, bijOn_swap, fun a ha => ?_,
-    isLocalExtr_stabilityFunction hp⟩
+    fun h => ⟨isLocalExtr_stabilityFunction hp h, eventually_stabilityFunction_ne hp h⟩⟩
   · -- the endemic equilibrium
     obtain ⟨hx, hI, hR, hW⟩ := endemic_facts hp h
     refine ⟨hx, rfl, rfl, (by change 0 < (p.γ + p.μ) / p.β; positivity), hI, hR, ?_,
