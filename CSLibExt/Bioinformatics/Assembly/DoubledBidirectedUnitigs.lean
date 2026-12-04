@@ -1216,9 +1216,8 @@ theorem mk_mem_edges_iff (hc : Function.Involutive c) (hf : ∀ a, c a ≠ a) {k
   refine ⟨H.mk_edges x y, fun hx hy => ?_⟩
   rw [H.toggle_signed ((rc_mem_doubled hc).2 hy), rc_rc hc, ← H.toggle_signed hx, Sym2.eq_swap]
 
-/-- **Spelling of the walk map.** For an involutive complement `c`, the bidirected walk `F_W(w)`
-spells the same string as the list of words `w`, since `orient(signed c x) = x` for every word `x`
-(`BidirectedDeBruijn.decode_signed`).
+/-- **Spelling of the walk map.** For an involutive complement `c` and any list of words `w`, the
+list of vertex sides `F_W(w)` has the same spelling as `w`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
