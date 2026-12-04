@@ -11,3 +11,21 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
 
 - [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)
+
+- [The two de Rham differential constructions agree](native-de-rham-differential-comparison.md)
+
+- [The differential basis of a polynomial algebra](polynomial-kaehler-differential-basis.md)
+
+- [Localization of the differential module](localization-kaehler-differentials.md)
+
+- [Absolute differentials of perfect characteristic-p algebras](perfect-characteristic-p-differentials-vanish.md)
+
+- [Absolute forms on localized polynomial algebras over a perfect field](perfect-base-localized-polynomial-form-basis.md)
+
+- [Absolute differential forms of a hypersurface quotient](hypersurface-absolute-differential-quotient.md)
+
+- [Formal etaleness by unique square-zero lifting](formal-etale-square-zero-lifting.md)
+
+- [Etale algebras](etale-algebra.md)
+
+- [The square Jacobian etale criterion](square-jacobian-etale-criterion.md)
