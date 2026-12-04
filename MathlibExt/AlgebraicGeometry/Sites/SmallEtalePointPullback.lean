@@ -87,7 +87,7 @@ def smallEtaleSkyscraperDirectImageIso.{w} {X Y : Scheme.{u}} {Ω : Type u}
     (NatIso.op (smallEtaleCoefficientFiberIso.{u, w} f s)).symm productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   exact (FF.whiskeringRight A).preimageIso
-    ((Functor.flipFunctor Y.Etaleᵒᵖ A A).mapIso E)
+    ((CategoryTheory.flipFunctor Y.Etaleᵒᵖ A A).mapIso E)
 
 /-- The direct-image skyscraper comparison reindexes a product coordinate
 by the actual geometric-fiber equivalence. -/
@@ -109,7 +109,7 @@ theorem smallEtaleSkyscraperDirectImageIso_hom_app_π.{w}
     (NatIso.op (smallEtaleCoefficientFiberIso.{u, w} f s)).symm productFunctor
   let FF := fullyFaithfulSheafToPresheaf Y.smallEtaleTopology A
   have h := (FF.whiskeringRight A).map_preimage
-    ((Functor.flipFunctor Y.Etaleᵒᵖ A A).mapIso E).hom
+    ((CategoryTheory.flipFunctor Y.Etaleᵒᵖ A A).mapIso E).hom
   have hV := NatTrans.congr_app (NatTrans.congr_app h M) (op V)
   change ((smallEtaleSkyscraperDirectImageIso.{u, uA, vA, w} f s A).hom.app M).hom.app (op V) =
     Pi.map' ((smallEtaleCoefficientFiberIso.{u, w} f s).inv.app V) (fun _ ↦ 𝟙 M) at hV
@@ -203,11 +203,14 @@ theorem smallEtaleSkyscraperInverseImageMap_naturality.{w}
         smallEtaleSkyscraperInverseImageMap.{u, w} f s N =
       smallEtaleSkyscraperInverseImageMap.{u, w} f s M ≫
         (coefficientPointSmallEtale.{u, w} s).skyscraperSheafFunctor.map g := by
-  apply ((smallEtaleInverseImageAbelianAdj.{u, w} f).homEquiv _ _).injective
-  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
-  simp only [smallEtaleSkyscraperInverseImageMap, Equiv.apply_symm_apply]
-  exact (smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
-    f s AddCommGrpCat.{max u w}).inv.naturality g
+  dsimp only [smallEtaleSkyscraperInverseImageMap]
+  let q := smallEtaleSkyscraperDirectImageIso.{u, (max u w) + 1, max u w, w}
+    f s AddCommGrpCat.{max u w}
+  exact (smallEtaleInverseImageAbelianAdj.{u, w} f).homEquiv_naturality_right_square
+    ((coefficientPointSmallEtale.{u, w} (s ≫ f)).skyscraperSheafFunctor.map g)
+    (q.inv.app N) (q.inv.app M)
+    ((coefficientPointSmallEtale.{u, w} s).skyscraperSheafFunctor.map g)
+    (q.inv.naturality g)
 
 /-- Inverse image followed by the geometric stalk is left adjoint to the
 skyscraper at the image point, through the actual direct-image comparison. -/
@@ -283,11 +286,21 @@ theorem smallEtaleInverseImageStalkIso_toPresheafFiber.{w}
     (smallEtaleInverseImageStalkAdj.{u, w} f s) c F
   change ((a.comp b).ofNatIsoRight q).homEquiv F (Ψ.sheafFiber.obj F)
     (e.hom.app F) = c.unit.app F at h
-  rw [Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv,
-    Equiv.trans_apply] at h
+  have htransport := Adjunction.homEquiv_ofNatIsoRight_apply (a.comp b) q
+    (X := F) (Y := Ψ.sheafFiber.obj F) (e.hom.app F)
+  have hcomp := congrFun
+    (congrArg Equiv.toFun
+      (congrFun (congrFun (Adjunction.comp_homEquiv a b) F) (Ψ.sheafFiber.obj F)))
+    (e.hom.app F)
   have hh : a.homEquiv F _ (b.homEquiv (L.obj F) _ (e.hom.app F)) ≫
       q.hom.app (Ψ.sheafFiber.obj F) = c.unit.app F := by
-    exact h
+    calc
+      _ = (a.comp b).homEquiv F (Ψ.sheafFiber.obj F) (e.hom.app F) ≫
+          q.hom.app (Ψ.sheafFiber.obj F) :=
+        congrArg (fun k ↦ k ≫ q.hom.app (Ψ.sheafFiber.obj F)) hcomp.symm
+      _ = ((a.comp b).ofNatIsoRight q).homEquiv F (Ψ.sheafFiber.obj F)
+          (e.hom.app F) := htransport.symm
+      _ = _ := h
   change (a.unit.app F ≫ (smallEtaleDirectImageAbelian.{u, w} f).map
     (b.homEquiv (L.obj F) _ (e.hom.app F))) ≫
       q.hom.app (Ψ.sheafFiber.obj F) = c.unit.app F at hh
