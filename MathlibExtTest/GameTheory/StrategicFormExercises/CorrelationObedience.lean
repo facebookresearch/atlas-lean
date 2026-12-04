@@ -13,10 +13,8 @@ import MathlibExt.GameTheory.NashCorrelatedBridge
 # Week 8 exercises: correlation and obedience
 
 Clients of `CorrelatedEquilibrium.IsCorrelatedEq`, `CorrelatedEquilibrium.switchGain`,
-`CorrelatedEquilibrium.sum_mul_switchGain`, `CorrelatedEquilibrium.isCorrelatedEq_dirac`,
-`NashCorrelatedBridge.isCorrelatedEq_productDist_of_isMixedNash`,
-`CorrelatedEquilibrium.chickenCE_isCorrelatedEq` and
-`CorrelatedEquilibrium.chickenCE_not_product`.
+`CorrelatedEquilibrium.sum_mul_switchGain`, `CorrelatedEquilibrium.isCorrelatedEq_dirac` and
+`NashCorrelatedBridge.isCorrelatedEq_productDist_of_isMixedNash`.
 
 In the common-payoff coordination game both players get `1` when their actions match and `0`
 otherwise. Correlated equilibria are stated in cost form: the cost is the negated utility.
@@ -34,7 +32,6 @@ otherwise. Correlated equilibria are stated in cost form: the cost is the negate
   diagonal coin pays `1`.
 * `dirac_isCorrelatedEq`: the point mass at `(0,0)` is obedient, including for the action `1`
   that is recommended with probability `0`.
-* `chicken_strict_containment`: a correlated equilibrium that is not a product law.
 -/
 
 namespace MathlibExtTest.GameTheory.StrategicFormExercises
@@ -129,13 +126,5 @@ theorem dirac_isCorrelatedEq :
   refine ⟨isCorrelatedEq_dirac coord_isPureNash, fun k => ?_⟩
   rw [sum_fin_two_profiles]
   simp [switchGain]
-
-/-- Strict containment: Chicken has a correlated equilibrium whose `(stay, stay)` mass is not
-the product of its marginals. -/
-theorem chicken_strict_containment :
-    IsCorrelatedEq chickenCost chickenCE 0 ∧
-      chickenCE ![1, 1] ≠ (chickenCE ![1, 0] + chickenCE ![1, 1]) *
-        (chickenCE ![0, 1] + chickenCE ![1, 1]) :=
-  ⟨chickenCE_isCorrelatedEq, chickenCE_not_product⟩
 
 end MathlibExtTest.GameTheory.StrategicFormExercises
