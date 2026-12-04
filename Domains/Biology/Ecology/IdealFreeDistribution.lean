@@ -9,8 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.AsymmetricESS
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Order.Monotone.Defs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
