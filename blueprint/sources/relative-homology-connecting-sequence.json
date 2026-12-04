@@ -1,0 +1,583 @@
+{
+  "scope": "14 existing native constructions/theorems and20 planned full construction/proof clauses; includes the indexed complex of the entire relative sequence. No new Lean implementation or duplicate singular functor.",
+  "parent": "3235d3be5bbcffa5c07dc39876363a647d4f18bc",
+  "mathlib_pin": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Lean": "4.36.0",
+  "primary_source": [
+    {
+      "citation": "Allen Hatcher, Algebraic Topology, Cambridge University Press (2002)",
+      "url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
+      "locator": "Section2.1 pp.116–117, full lifting definition and proof of Theorem2.16; pp.117–118, relative class formula, naturality of pair maps and degree-zero termination.",
+      "settlement": "Published book; the full construction and all six exactness chases were read. Native comparison uses the checked positive δ_eq formula and exact source definitions."
+    }
+  ],
+  "native_records": [
+    {
+      "id": "af_ce9d09cda7f3018c10725eaa",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/connecting-morphism.md",
+      "declaration": "CategoryTheory.ShortComplex.ShortExact.δ",
+      "module": "Mathlib.Algebra.Homology.HomologySequence",
+      "source_path": "Mathlib/Algebra/Homology/HomologySequence.lean",
+      "source_line": 279,
+      "source_sha256": "9404989c970318a4432d38298b9478c1b486af82de97ccdb5895e3bfed794650",
+      "compiled_signature": "CategoryTheory.ShortComplex.ShortExact.δ.{v_1, u_1, u_2} {C : Type u_1} {ι : Type u_2}\n  [CategoryTheory.Category.{v_1, u_1} C] [CategoryTheory.Abelian C] {c : ComplexShape ι}\n  {S : CategoryTheory.ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (i j : ι) (hij : c.Rel i j) :\n  S.X₃.homology i ⟶ S.X₁.homology j",
+      "compiled_kind": "definition",
+      "compiled_proposition": false
+    },
+    {
+      "id": "af_ea040f5e70db81329e6f73f6",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/connecting-morphism-lifting-formula.md",
+      "declaration": "CategoryTheory.ShortComplex.ShortExact.δ_eq",
+      "module": "Mathlib.Algebra.Homology.HomologySequence",
+      "source_path": "Mathlib/Algebra/Homology/HomologySequence.lean",
+      "source_line": 320,
+      "source_sha256": "9404989c970318a4432d38298b9478c1b486af82de97ccdb5895e3bfed794650",
+      "compiled_signature": "CategoryTheory.ShortComplex.ShortExact.δ_eq.{v_1, u_1, u_2} {C : Type u_1} {ι : Type u_2}\n  [CategoryTheory.Category.{v_1, u_1} C] [CategoryTheory.Abelian C] {c : ComplexShape ι}\n  {S : CategoryTheory.ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (i j : ι) (hij : c.Rel i j) {A : C}\n  (x₃ : A ⟶ S.X₃.X i) (hx₃ : CategoryTheory.CategoryStruct.comp x₃ (S.X₃.d i j) = 0) (x₂ : A ⟶ S.X₂.X i)\n  (hx₂ : CategoryTheory.CategoryStruct.comp x₂ (S.g.f i) = x₃) (x₁ : A ⟶ S.X₁.X j)\n  (hx₁ : CategoryTheory.CategoryStruct.comp x₁ (S.f.f j) = CategoryTheory.CategoryStruct.comp x₂ (S.X₂.d i j)) (k : ι)\n  (hk : c.next j = k) :\n  CategoryTheory.CategoryStruct.comp (S.X₃.liftCycles x₃ j ⋯ hx₃)\n      (CategoryTheory.CategoryStruct.comp (S.X₃.homologyπ i) (hS.δ i j hij)) =\n    CategoryTheory.CategoryStruct.comp (S.X₁.liftCycles x₁ k hk ⋯) (S.X₁.homologyπ j)",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_738b281eb0ff63477b4a479d",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/quotient-homology-then-boundary-zero.md",
+      "declaration": "CategoryTheory.ShortComplex.ShortExact.comp_δ",
+      "module": "Mathlib.Algebra.Homology.HomologySequence",
+      "source_path": "Mathlib/Algebra/Homology/HomologySequence.lean",
+      "source_line": 286,
+      "source_sha256": "9404989c970318a4432d38298b9478c1b486af82de97ccdb5895e3bfed794650",
+      "compiled_signature": "CategoryTheory.ShortComplex.ShortExact.comp_δ.{v_1, u_1, u_2} {C : Type u_1} {ι : Type u_2}\n  [CategoryTheory.Category.{v_1, u_1} C] [CategoryTheory.Abelian C] {c : ComplexShape ι}\n  {S : CategoryTheory.ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (i j : ι) (hij : c.Rel i j) :\n  CategoryTheory.CategoryStruct.comp (HomologicalComplex.homologyMap S.g i) (hS.δ i j hij) = 0",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_9a02003fbd308c9ef5554a7e",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/boundary-then-inclusion-homology-zero.md",
+      "declaration": "CategoryTheory.ShortComplex.ShortExact.δ_comp",
+      "module": "Mathlib.Algebra.Homology.HomologySequence",
+      "source_path": "Mathlib/Algebra/Homology/HomologySequence.lean",
+      "source_line": 282,
+      "source_sha256": "9404989c970318a4432d38298b9478c1b486af82de97ccdb5895e3bfed794650",
+      "compiled_signature": "CategoryTheory.ShortComplex.ShortExact.δ_comp.{v_1, u_1, u_2} {C : Type u_1} {ι : Type u_2}\n  [CategoryTheory.Category.{v_1, u_1} C] [CategoryTheory.Abelian C] {c : ComplexShape ι}\n  {S : CategoryTheory.ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (i j : ι) (hij : c.Rel i j) :\n  CategoryTheory.CategoryStruct.comp (hS.δ i j hij) (HomologicalComplex.homologyMap S.f j) = 0",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_af1837b393b5d2c9b369416f",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-naturality/connecting-morphism-naturality.md",
+      "declaration": "HomologicalComplex.HomologySequence.δ_naturality",
+      "module": "Mathlib.Algebra.Homology.HomologySequenceLemmas",
+      "source_path": "Mathlib/Algebra/Homology/HomologySequenceLemmas.lean",
+      "source_line": 55,
+      "source_sha256": "66d32fffa720bc10263e13bcbe42286afefc8378b9667b925f87ea0b7a6c4d77",
+      "compiled_signature": "HomologicalComplex.HomologySequence.δ_naturality.{v_1, u_1, u_2} {C : Type u_1} {ι : Type u_2}\n  [CategoryTheory.Category.{v_1, u_1} C] [CategoryTheory.Abelian C] {c : ComplexShape ι}\n  {S₁ S₂ : CategoryTheory.ShortComplex (HomologicalComplex C c)} (φ : S₁ ⟶ S₂) (hS₁ : S₁.ShortExact)\n  (hS₂ : S₂.ShortExact) (i j : ι) (hij : c.Rel i j) :\n  CategoryTheory.CategoryStruct.comp (hS₁.δ i j hij) (HomologicalComplex.homologyMap φ.τ₁ j) =\n    CategoryTheory.CategoryStruct.comp (HomologicalComplex.homologyMap φ.τ₃ i) (hS₂.δ i j hij)",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_50f601d4ef86961a81749b89",
+      "path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/exactness-and-element-lifting/abelian-exactness-element-criterion.md",
+      "declaration": "CategoryTheory.ShortComplex.ab_exact_iff",
+      "module": "Mathlib.Algebra.Homology.ShortComplex.Ab",
+      "source_path": "Mathlib/Algebra/Homology/ShortComplex/Ab.lean",
+      "source_line": 105,
+      "source_sha256": "198a8bb160fe19f87015d5548783b5d45781f70321923a9f7a1d59bfb1e57c5c",
+      "compiled_signature": "CategoryTheory.ShortComplex.ab_exact_iff.{u} (S : CategoryTheory.ShortComplex Ab) :\n  S.Exact ↔\n    ∀ (x₂ : ↑S.X₂),\n      (CategoryTheory.ConcreteCategory.hom S.g) x₂ = 0 → ∃ x₁, (CategoryTheory.ConcreteCategory.hom S.f) x₁ = x₂",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_d3d34e1093ecb97c80603185",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/pair-short-exact-family/singular-pair-short-complex-functor.md",
+      "declaration": "AlgebraicTopology.singularPairShortComplexFunctor",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 104,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.singularPairShortComplexFunctor.{w, v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C) :\n  CategoryTheory.Functor TopPair (CategoryTheory.ShortComplex (ChainComplex C ℕ))",
+      "compiled_kind": "def",
+      "compiled_proposition": false
+    },
+    {
+      "id": "af_e6d5b5bd3f4adf1935a4cda9",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/pair-short-exact-family/singular-pair-short-complex-short-exact.md",
+      "declaration": "AlgebraicTopology.singularPairShortComplex_shortExact",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 108,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.singularPairShortComplex_shortExact.{w, v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C) (P : TopPair) :\n  ((AlgebraicTopology.singularPairShortComplexFunctor C R).obj P).ShortExact",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_a41d2cd0d77d3378e9d8c81a",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-connecting-boundary/relative-singular-boundary.md",
+      "declaration": "AlgebraicTopology.relativeSingularBoundary",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 118,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.relativeSingularBoundary.{w, v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C) (n : ℕ) :\n  AlgebraicTopology.relativeSingularHomologyFunctor C R (n + 1) ⟶\n    TopPair.proj₂.comp ((AlgebraicTopology.singularHomologyFunctor C n).obj R)",
+      "compiled_kind": "def",
+      "compiled_proposition": false
+    },
+    {
+      "id": "af_3ee2c47c4a162355c0f70d07",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-to-relative-homology-map.md",
+      "declaration": "AlgebraicTopology.singularHomologyPairQuotientMap",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 170,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.singularHomologyPairQuotientMap.{w, v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C) (P : TopPair) (n : ℕ) :\n  ((AlgebraicTopology.singularHomologyFunctor C n).obj R).obj TopPair.fst ⟶\n    (AlgebraicTopology.relativeSingularHomologyFunctor C R n).obj P",
+      "compiled_kind": "def",
+      "compiled_proposition": false
+    },
+    {
+      "id": "af_2d0f3af72b27b5f72d080ec4",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-relative-map-through-empty-pair.md",
+      "declaration": "AlgebraicTopology.singularHomologyPairQuotientMap_eq_app_comp_j",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 178,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.singularHomologyPairQuotientMap_eq_app_comp_j.{w, v, u} (C : Type u)\n  [CategoryTheory.Category.{v, u} C] [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C)\n  (P : TopPair) (n : ℕ) :\n  AlgebraicTopology.singularHomologyPairQuotientMap C R P n =\n    CategoryTheory.CategoryStruct.comp ((AlgebraicTopology.singularHomologyEmptyPairIso C R n).hom.app TopPair.fst)\n      ((AlgebraicTopology.relativeSingularHomologyFunctor C R n).map P.j)",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_c8f657e106a4a62907082ae8",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-relative-homology-map-naturality.md",
+      "declaration": "AlgebraicTopology.singularHomologyPairQuotientMap_naturality",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 227,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.singularHomologyPairQuotientMap_naturality.{w, v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C) (n : ℕ) {P Q : TopPair} (F : P ⟶ Q) :\n  CategoryTheory.CategoryStruct.comp (AlgebraicTopology.singularHomologyPairQuotientMap C R P n)\n      ((AlgebraicTopology.relativeSingularHomologyFunctor C R n).map F) =\n    CategoryTheory.CategoryStruct.comp (((AlgebraicTopology.singularHomologyFunctor C n).obj R).map (TopPair.Hom.fst F))\n      (AlgebraicTopology.singularHomologyPairQuotientMap C R Q n)",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_8aa65d900c3baf4dc463cae0",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/subspace-to-relative-homology-zero.md",
+      "declaration": "AlgebraicTopology.singularHomologyMap_snd_comp_singularHomologyPairQuotientMap",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 206,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.singularHomologyMap_snd_comp_singularHomologyPairQuotientMap.{w, v, u} (C : Type u)\n  [CategoryTheory.Category.{v, u} C] [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C)\n  (P : TopPair) (n : ℕ) :\n  CategoryTheory.CategoryStruct.comp (((AlgebraicTopology.singularHomologyFunctor C n).obj R).map TopPair.map)\n      (AlgebraicTopology.singularHomologyPairQuotientMap C R P n) =\n    0",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    },
+    {
+      "id": "af_3c3321c2750e17f2f610770f",
+      "path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/empty-space-singular-chains/empty-space-singular-chain-complex-zero.md",
+      "declaration": "AlgebraicTopology.isZero_singularChainFunctor_of_isEmpty",
+      "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
+      "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+      "source_line": 132,
+      "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
+      "compiled_signature": "AlgebraicTopology.isZero_singularChainFunctor_of_isEmpty.{w, v, u} (C : Type u) [CategoryTheory.Category.{v, u} C]\n  [CategoryTheory.Abelian C] [CategoryTheory.Limits.HasCoproducts C] (R : C) (Z : TopCat) [IsEmpty ↑Z] :\n  CategoryTheory.Limits.IsZero (((AlgebraicTopology.singularChainComplexFunctor C).obj R).obj Z)",
+      "compiled_kind": "theorem",
+      "compiled_proposition": true
+    }
+  ],
+  "source_equivalence": {
+    "compiled_project_source": "b8e127e3e6aba2ea38cb25eae05ba068aeade2e1",
+    "current_project_files": [
+      {
+        "path": "MathlibExt/AlgebraicTopology/SingularHomology/Subspace/Basic.lean",
+        "source_sha256": "5a6242e2a8a3aa36d93f8740331ca052bdfb41cefa1727b094efb83f6aed7d46"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/SingularHomology/SmallChains.lean",
+        "source_sha256": "a2ed5ea87b76fbeddd567c733130a78498a1965ffb8c05c0faabf26c4fd447f3"
+      },
+      {
+        "path": "MathlibExt/Topology/Category/TopCat/Subspace.lean",
+        "source_sha256": "612ac9f623ab6ec961ff5cbaad52da3e8c356fe3b302a4d17eeb1a95e4cd99fa"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
+        "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37"
+      },
+      {
+        "path": "MathlibExt/Algebra/Homology/ShortComplex/CokernelSequence.lean",
+        "source_sha256": "88f7bae04f2cc13c1624b1212a10752c62589116164f20cf1ebc0b9d12ecf94d"
+      },
+      {
+        "path": "MathlibExt/Algebra/Homology/HomologySequenceFunctor.lean",
+        "source_sha256": "e6e46179868d297e27a54ebd3c96a5ad273d482bd1ee4311bb2c21a4ee22e8ea"
+      },
+      {
+        "path": "MathlibExt/Algebra/Homology/ShortComplex/ShortExactSequences.lean",
+        "source_sha256": "b401874679b2ec23584610d8c53172a4abacc5062a6ff863db596fb0b4986925"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/ComposableArrows/Edge.lean",
+        "source_sha256": "7053bdddd3b06f3c7913a3857349b868a3fbf50f4f7c6eb0d093a4eb52f2db61"
+      },
+      {
+        "path": "MathlibExt/Algebra/Homology/ExactSequence.lean",
+        "source_sha256": "45c1d7d50febca70f2fd8ebf869b64a042b9f99c4d8402359ef86bf7cef5faee"
+      },
+      {
+        "path": "MathlibExt/CategoryTheory/ComposableArrows/Opposite.lean",
+        "source_sha256": "e95d210eae5f94119239f9d9719b92fe2c85087ff942bbaa0689eafffbf130e5"
+      },
+      {
+        "path": "MathlibExt/Topology/Category/TopPair.lean",
+        "source_sha256": "89723dea4bc2eef8e6a196491bb235a4f8ed8f458a424f4f80c931f26375ce15"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/SingularSet/Simplex.lean",
+        "source_sha256": "f31c64f62f78f86b75854b6cb08a1d396218589761703bd9785cdf5ae8a081fa"
+      },
+      {
+        "path": "MathlibExt/AlgebraicTopology/SingularHomology/Integral.lean",
+        "source_sha256": "e011a4db8daf47f14fcaf5a06a8a0f2a26031ac721e64a27d83f8e8261bacb17"
+      }
+    ],
+    "all_byte_identical": true
+  },
+  "compiled_evidence": {
+    "Mathlib": {
+      "run": 47207692248,
+      "artifact": 15784433080,
+      "form": "actual compiled nodes/signatures, six targets; not a raw dump"
+    },
+    "project": {
+      "run": 47263170966,
+      "artifact": 15811084583,
+      "form": "actual mixed raw v2 dump, eight targets",
+      "constants": 839857
+    }
+  },
+  "sign_convention": "Positive: δ[z]=[a] when db=i(a), certified by the native δ_eq morphism formula and Hatcher pp116–117.",
+  "index_convention": "Nonnegative complexes. Native boundary is H_(n+1)(relative)→H_n(subspace); next(0)=0 has zero outgoing differential. Entire sequence uses indices3n,3n+1,3n+2.",
+  "empty_convention": "Native second space is PEmpty; literal empty subtype is canonically pair-isomorphic, not definitionally equal.",
+  "planned_statements": [
+    {
+      "id": "af_fadd0b09140e0a1e95d5e333",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-pair-short-exact-model.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/pair-short-exact-family/singular-pair-short-complex-functor.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/pair-short-exact-family/singular-pair-short-complex-short-exact.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-cokernel-sequences/cokernel-sequence-short-exact.md"
+      ]
+    },
+    {
+      "id": "af_114286074170d4e291befc8d",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/exactness-and-element-lifting/abelian-exactness-element-criterion.md"
+      ]
+    },
+    {
+      "id": "af_c7009a41924ecc7007be5fd2",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md"
+      ]
+    },
+    {
+      "id": "af_a09c1818d30d5415672d2e96",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-lift-independence.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_2468c07d8a950c54681639d6",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-representative-independence.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-lift-independence.md"
+      ]
+    },
+    {
+      "id": "af_d8cf9b783427b28fa9014893",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-homomorphism.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-lift-independence.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-representative-independence.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_1677518d1face239dbec74e3",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/native-relative-boundary-positive-class-formula.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-pair-short-exact-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-homomorphism.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-connecting-boundary/relative-singular-boundary.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/connecting-morphism-lifting-formula.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-exact-six-term-homology-sequences/nat-trans-of-family.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-subspace-image-model.md"
+      ]
+    },
+    {
+      "id": "af_b465f011ee10f9711fa39cd8",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-quotient-homology-lifts-to-subspace.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md"
+      ]
+    },
+    {
+      "id": "af_069121e589601e134cf0ce16",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-connecting-map-lifts-to-ambient-cycle.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-homomorphism.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_984ea551295b6fbd82ba91c1",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-inclusion-homology-comes-from-boundary.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-homomorphism.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/lifted-boundary-is-cycle.md"
+      ]
+    },
+    {
+      "id": "af_99e6c035c4cf2bd87b6a616e",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/degree-zero-quotient-homology-surjective.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md"
+      ]
+    },
+    {
+      "id": "af_66df4d386f956430f6da9c66",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-relative-degree-zero-exact-tail.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-pair-short-exact-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-quotient-homology-lifts-to-subspace.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/degree-zero-quotient-homology-surjective.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/exactness-and-element-lifting/abelian-exactness-element-criterion.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/subspace-to-relative-homology-zero.md"
+      ]
+    },
+    {
+      "id": "af_d78e780069cb041ff9b9e5fe",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/absolute-relative-quotient-class-dictionary.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-to-relative-homology-map.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-relative-map-through-empty-pair.md"
+      ]
+    },
+    {
+      "id": "af_e5ac901b4745622c1a1632bc",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-map-naturality.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/quotient-cycle-lifting.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-homomorphism.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-lift-independence.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-representative-independence.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-naturality/connecting-morphism-naturality.md"
+      ]
+    },
+    {
+      "id": "af_ee9d947f7d9ece381403d750",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/subspace-homology-map-pair-naturality.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-map-from-components.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md"
+      ],
+      "proof_depends_on": []
+    },
+    {
+      "id": "af_6981c782ea48bcf5cbc01737",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/native-six-term-relative-segment-class-comparison.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-pair-short-exact-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/native-relative-boundary-positive-class-formula.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/absolute-relative-quotient-class-dictionary.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-exact-six-term-homology-sequences/exact-sequence-functor-of-family.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md"
+      ]
+    },
+    {
+      "id": "af_d005fa9a9d0afbc298e4351e",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/empty-space-integral-homology-zero.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/empty-space-singular-chains/empty-space-singular-chain-complex-zero.md"
+      ]
+    },
+    {
+      "id": "af_48e5558de609d9969be8b5af",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/empty-pair-relative-sequence-reduction.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/empty-space-integral-homology-zero.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/empty-pair-absolute-homology-isomorphism.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-relative-map-through-empty-pair.md",
+        "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-map-from-components.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/native-relative-boundary-positive-class-formula.md"
+      ]
+    },
+    {
+      "id": "af_3835752e44486be5c4bb0e9d",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/full-relative-sequence-complex.md",
+      "kind": "def",
+      "depends_on": [
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/chain-complex.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-connecting-boundary/relative-singular-boundary.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-to-relative-homology-map.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/subspace-to-relative-homology-zero.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/quotient-homology-then-boundary-zero.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/boundary-then-inclusion-homology-zero.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/subspace-homology-map-pair-naturality.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-relative-homology-map-naturality.md"
+      ]
+    },
+    {
+      "id": "af_cc478c259f81198bb408217f",
+      "path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/native-full-relative-homology-sequence-comparison.md",
+      "kind": "theorem",
+      "depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/full-relative-sequence-complex.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/native-six-term-relative-segment-class-comparison.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/integral-relative-degree-zero-exact-tail.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/connecting-class-map-naturality.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/subspace-homology-map-pair-naturality.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/empty-pair-relative-sequence-reduction.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-connecting-boundary/relative-singular-boundary.md"
+      ],
+      "proof_depends_on": [
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-quotient-homology-lifts-to-subspace.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-connecting-map-lifts-to-ambient-cycle.md",
+        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/relative-boundary-and-sequence-comparisons/kernel-inclusion-homology-comes-from-boundary.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/quotient-homology-then-boundary-zero.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-sequences-of-short-exact-complexes/connecting-morphism-construction/boundary-then-inclusion-homology-zero.md",
+        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/absolute-to-relative-homology/absolute-relative-homology-map-naturality.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/exactness-and-element-lifting/abelian-exactness-element-criterion.md",
+        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md"
+      ]
+    }
+  ],
+  "imported_completion": {
+    "id": "af_7185bd87c64df5a7666373a6",
+    "seed": {
+      "source": "mathgraph",
+      "node": "mg_85715196e977830b34f79d98",
+      "revision": "d263b19cf597f3586b7ef7b070c3d855f18cf5b8"
+    },
+    "resolved_keys": [
+      {
+        "key": "short-exact-sequence-chain-complexes",
+        "kind": "proof",
+        "reason": "mathematical-comparison-not-expanded"
+      },
+      {
+        "key": "exact-sequence-groups",
+        "kind": "statement",
+        "reason": "mathematical-comparison-not-expanded"
+      }
+    ],
+    "full_main_statement_preserved": true
+  },
+  "reused_canonical_pages": {
+    "basis": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md",
+    "boundary_model": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-boundary-model.md",
+    "space_map": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
+    "subspace_image": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-subspace-image-model.md",
+    "pair_image": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md",
+    "homology_model": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md",
+    "relative_coker_model": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
+    "map_dictionary": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-homology-map-dictionary.md",
+    "relative_chain_functor": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/relative-chain-functor.md",
+    "chain_quotient": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/absolute-to-relative-chain-map.md",
+    "relative_homology_functor": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/relative-homology-functor.md",
+    "empty_iso": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/empty-pair-absolute-homology-isomorphism.md",
+    "pair": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/topological-pair.md",
+    "pair_map": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-map-from-components.md",
+    "short_exact_complex": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/short-exact-sequence-chain-complexes.md",
+    "chain_complex": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/chain-complex.md",
+    "homology_group": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/canonical-cycles-image-and-homology-sequences/chain-complex-methods/homology-group-chain-complex.md",
+    "pointed_exact": "blueprint/roadmap/CategoryTheory/examples-of-categories/pointed-sets/exact-sequence-of-pointed-sets.md",
+    "six_term_exact": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md",
+    "six_term_family": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-exact-six-term-homology-sequences/exact-sequence-functor-of-family.md",
+    "boundary_family": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-exact-six-term-homology-sequences/nat-trans-of-family.md",
+    "coker_sequence_short_exact": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-cokernel-sequences/cokernel-sequence-short-exact.md"
+  },
+  "protected_scopes": [
+    "af_2927b6d9400701971c6b0089",
+    "af_e26fa587161133d5000dbcac"
+  ]
+}

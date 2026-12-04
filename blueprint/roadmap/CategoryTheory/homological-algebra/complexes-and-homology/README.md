@@ -95,3 +95,5 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Homology of a complex in a given degree](homology-of-a-complex-in-a-given-degree/README.md)
 
 - [Limits and colimits of complexes](limits-and-colimits-of-complexes/README.md)
+
+- [Homology sequences of short exact complexes](homology-sequences-of-short-exact-complexes/README.md)
