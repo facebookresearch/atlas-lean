@@ -254,8 +254,7 @@ private lemma same_augmentation : a ≫ Q.π = b ≫ Q.π := by
       (n + 1) (by omega)).eq_of_tgt _ _
 
 private abbrev H : Homotopy a b :=
-  projectiveAugmentedExactComparisonHomotopy Q.π
-    Q_projective a b same_augmentation
+  ChainComplex.projectiveHomotopyOfCompQuasiIso Q.π inferInstance a b same_augmentation
 
 private abbrev H₀ : Z ⟶ Projective.syzygies quotient := H.hom 0 1
 
