@@ -493,8 +493,8 @@ example : (List.range 7).filter (fun j => decide (IsClosedOptimal V₃ 6 j)) =
     [0, 1, 2, 3, 4, 5, 6] := by
   decide +kernel
 
--- Fourth fixture: finite junk below the diagonal and past the end of the sequence, which the
--- recursions and the band never read.
+-- Fourth fixture: finite junk below the diagonal and past the end of the sequence. The recursions
+-- read it only at entries outside the sequence (`j < i` or `j ≥ 4`); the band never reads it.
 unseal mfe in
 example : (List.range 6).map (mfe V₄ 0) =
     [0, 0, -3, -3, -10, ⊤] := by
@@ -1038,6 +1038,12 @@ example : ¬ IsTiling 0 5 [(0, 0), (1, 4)] := by
   simp [IsTiling]
 
 example : ¬ IsTiling 0 5 [(0, 3), (4, 2), (3, 5)] := by
+  simp [IsTiling]
+
+example : ¬ IsTiling 0 5 [(0, 5), (6, 5)] := by
+  simp [IsTiling]
+
+example : ¬ IsTiling 5 3 [(5, 3)] := by
   simp [IsTiling]
 
 /-- A loop energy model whose energies record their positions: `hairpin i j = 10 i + j`,
