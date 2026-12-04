@@ -13,9 +13,10 @@ public import Mathlib.Topology.Maps.Proper.Basic
 /-!
 # Properness of partial-action maps via filters
 
-Let `D ⊆ G × X` be closed and `act : D → X`. The map `φ d = (act d, d.2) : D → X × X` is proper if
-and only if every nontrivial filter on `D` along which `d.2` and `act d` converge has a nontrivial
-refinement along which the `G`-coordinate `d.1` converges. This is the partial-action analogue of
+Let `D ⊆ G × X` be closed and `act : D → X`. The map `φ d = (act d, d.2) : D → X × X`
+is proper if and only if every nontrivial filter on `D` along which `d.2` and `act d`
+converge has a nontrivial refinement along which the `G`-coordinate `d.1` converges.
+This is the partial-action analogue of
 `properSMul_iff_continuousSMul_ultrafilter_tendsto` for group actions.
 
 ## Main declarations
@@ -27,9 +28,9 @@ refinement along which the `G`-coordinate `d.1` converges. This is the partial-a
 
 open Filter Set Topology
 
-/-- For a closed `D ⊆ G × X` with `X` a T2 space and `φ d = (act d, d.2)` continuous, `φ` is proper if and only if every
-nontrivial filter along which `d.2` and `act d` converge has a nontrivial refinement along which the
-`G`-coordinate converges. -/
+/-- For a closed `D ⊆ G × X` with `X` a T2 space and `φ d = (act d, d.2)` continuous,
+`φ` is proper if and only if every nontrivial filter along which `d.2` and `act d`
+converge has a nontrivial refinement along which the `G`-coordinate converges. -/
 theorem isProperMap_partialActionMap_iff
     {G X : Type*} [TopologicalSpace G] [TopologicalSpace X]
     [T2Space X]
