@@ -101,12 +101,9 @@ private theorem target_not_injective : ¬ Injective B := by
   have hv : b.hom (triple.hom (1 : ℤ)) = reduction.hom (1 : ℤ) := by
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using
       congrArg (fun f : Z ⟶ B => f.hom (1 : ℤ)) hs
-  have hb : b.hom (3 : ℤ) = (1 : ZMod 3) := by
-    calc
-      b.hom (3 : ℤ) = b.hom (triple.hom (1 : ℤ)) :=
-        congrArg b.hom triple_one.symm
-      _ = reduction.hom (1 : ℤ) := hv
-      _ = (1 : ZMod 3) := reduction_one
+  have hb : b.hom (3 : ℤ) = (1 : ZMod 3) :=
+    Eq.trans (α := B) (congrArg (fun z : ℤ => b.hom z) triple_one.symm)
+      (Eq.trans (α := B) hv reduction_one)
   have hz : b.hom ((3 : ℤ) • (1 : ℤ)) = 0 :=
     (b.hom.toAddMonoidHom.map_zsmul (3 : ℤ) (1 : ℤ)).trans (triple_kills (b.hom 1))
   have hz' : b.hom (3 : ℤ) = 0 := by
