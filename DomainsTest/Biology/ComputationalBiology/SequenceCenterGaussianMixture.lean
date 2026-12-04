@@ -384,4 +384,69 @@ example : clusterPosterior 1 Ds x1 1 1 2 1 4 {0} = 0 := by
   rw [clusterPosterior, smul_apply, Measure.sum_apply _ (measurableSet_singleton 0)]
   simp
 
+/-! ## Hyperparameter and likelihood checks -/
+
+/-- With two weights and concentration `2`, the product of the weights has prior mean `1/5`, that
+is `γ / (2 (2 γ + 1))`; the concentration `1` would give `1/6`. -/
+example : ∫⁻ w, ENNReal.ofReal (w 0) * ENNReal.ofReal (w 1) ∂weightPrior 1 2 =
+    ENNReal.ofReal (1 / 5) := by
+  have h := congrArg (fun μ : Measure (Fin 2 → ℝ) => μ univ)
+    (withDensity_prod_pow_dirichletMeasure (α := fun _ : Fin 2 => (2 : ℝ)) (fun _ => two_pos)
+      (fun _ => 1))
+  have hP : IsProbabilityMeasure
+      (dirichletMeasure fun i : Fin 2 => (2 : ℝ) + ((fun _ : Fin 2 => (1 : ℕ)) i : ℝ)) :=
+    isProbabilityMeasure_dirichletMeasure fun _ => by positivity
+  simp only [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, smul_apply,
+    measure_univ, smul_eq_mul, mul_one, pow_one] at h
+  have hw : ∀ w : Fin 2 → ℝ,
+      ∏ i, ENNReal.ofReal (w i) = ENNReal.ofReal (w 0) * ENNReal.ofReal (w 1) := fun w =>
+    Fin.prod_univ_two _
+  simp only [hw] at h
+  rw [weightPrior, h]
+  congr 1
+  have g2 : Gamma 2 = 1 := by
+    rw [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial]; norm_num
+  have g3 : Gamma 3 = 2 := by
+    rw [show (3 : ℝ) = (2 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial]; norm_num [Nat.factorial]
+  have g4 : Gamma 4 = 6 := by
+    rw [show (4 : ℝ) = (3 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial]; norm_num [Nat.factorial]
+  have g6 : Gamma 6 = 120 := by
+    rw [show (6 : ℝ) = (5 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial]; norm_num [Nat.factorial]
+  simp only [multiBeta, Nat.cast_one]
+  norm_num [g2, g3, g4, g6]
+
+/-- The variance prior of one cluster with shape `3` and rate `2` is the truncated inverse-gamma
+law with shape `3` and rate `2`, in this order. -/
+example (s : Set ℝ) :
+    varPrior 1 3 2 1 2 (univ.pi fun _ => s) = truncInvGammaMeasure 3 2 1 2 s := by
+  have := isProbabilityMeasure_truncInvGammaMeasure (a := 3) (r := 2) (by norm_num) two_pos
+    one_pos one_lt_two
+  rw [varPrior, Measure.pi_pi, Fin.prod_univ_one]
+
+/-- The joint prior passes the concentration `5` to the weight prior and the shape `3` and rate `2`
+to the variance prior. -/
+example (s t : Set (Fin 2 → ℝ)) (u : Set (Fin 2 → Fin 3)) :
+    prior 3 1 5 3 2 1 2 (s ×ˢ (t ×ˢ u)) =
+      weightPrior 1 5 s * (varPrior 2 3 2 1 2 t * centerPrior 3 2 u) := by
+  have hP : IsProbabilityMeasure (truncInvGammaMeasure 3 2 1 2) :=
+    isProbabilityMeasure_truncInvGammaMeasure (by norm_num) two_pos one_pos one_lt_two
+  have hW : IsProbabilityMeasure (weightPrior 1 5) :=
+    isProbabilityMeasure_dirichletMeasure fun _ => by norm_num
+  have hV : IsProbabilityMeasure (varPrior 2 3 2 1 2) := by
+    unfold varPrior
+    infer_instance
+  have hC : IsProbabilityMeasure (centerPrior 3 2) :=
+    isProbabilityMeasure_centerPrior (by norm_num)
+  rw [prior, Measure.prod_prod, Measure.prod_prod]
+
+/-- The posterior given one cluster weights the prior by the likelihood: the variances at most `2`
+get `(evidence)⁻¹ ∫ f(5; 5, σ²)` over that set, not their prior mass. -/
+example : paramPosterior Ds x1 0 1 1 2 1 4 {θ | θ.2.1 0 ≤ 2} =
+    (evidence Ds x1 0 1 1 2 1 4)⁻¹ *
+      ∫⁻ θ in {θ | θ.2.1 0 ≤ 2}, ENNReal.ofReal (likelihood Ds x1 θ) ∂prior 1 0 1 1 2 1 4 := by
+  have hs : MeasurableSet {θ : (Fin 1 → ℝ) × (Fin 1 → ℝ) × (Fin 1 → Fin 1) | θ.2.1 0 ≤ 2} :=
+    measurableSet_le ((measurable_pi_apply 0).comp (measurable_fst.comp measurable_snd))
+      measurable_const
+  rw [paramPosterior, smul_apply, withDensity_apply _ hs, smul_eq_mul]
+
 end DomainsTest.Biology.ComputationalBiology.SequenceCenterGaussianMixture

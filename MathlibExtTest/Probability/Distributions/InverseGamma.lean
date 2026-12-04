@@ -175,4 +175,9 @@ example : IsProbabilityMeasure (truncInvGammaMeasure 1 2 1 2) ∧
   ⟨isProbabilityMeasure_truncInvGammaMeasure one_pos two_pos one_pos one_lt_two,
     ae_mem_truncInvGammaMeasure 1 2 1 2⟩
 
+/-- Direct unfolding with shape `3`: the inverse-gamma mass of `[1, ∞)` is the gamma mass of
+`(0, 1]` for the same shape `3` and rate `2`. -/
+example : invGammaMeasure 3 2 (Ici 1) = gammaMeasure 3 2 (Ioc 0 1) := by
+  rw [invGammaMeasure, Measure.map_apply measurable_inv measurableSet_Ici, preimage_inv_Ici_one]
+
 end MathlibExtTest.Probability.Distributions.InverseGamma
