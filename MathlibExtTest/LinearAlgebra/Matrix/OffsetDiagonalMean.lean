@@ -26,8 +26,10 @@ entries:
   `0, 1` and `5, 0` and classes `0, 1`, the block means at `(0, 1)` and `(1, 0)` are `1` and `5`.
 * `![1, -1, 0, 0]` and `![1, 0, -1, 0]` have centered inner product `1` and sample correlation
   `1 / 2`; over `{0, 2}` the centered inner product of `![1, -1, 0, 0]` and `![2, 0, 1, 0]` is
-  `1 / 2`. Phasing `![1, -1, 0, 0]` by `![-1, 0, 1, 0]` negates it, and by `![1, 0, -1, 0]` keeps
-  it.
+  `1 / 2`. Phasing `![1, -1, 0, 0]` by `![-1, 0, 1, 0]` negates it, and by `![1, 0, -1, 0]` or
+  by `![0, 0, 1, -1]` (centered inner product `0`) keeps it.
+* For the non-symmetric matrix with rows `2, 1` and `3, 2`, dividing by offset means gives `3`
+  at `(1, 0)`.
 -/
 
 @[expose] public section
@@ -203,5 +205,21 @@ example : phaseBy Finset.univ ![(-1 : ℝ), 0, 1, 0] ![1, -1, 0, 0] = ![-1, 1, 0
 example : phaseBy Finset.univ ![(1 : ℝ), 0, -1, 0] ![1, -1, 0, 0] = ![1, -1, 0, 0] := by
   simp only [phaseBy, centeredInner_test]
   norm_num
+
+/-- Phasing `![1, -1, 0, 0]` by `![0, 0, 1, -1]` (centered inner product `0`) keeps it: only a
+negative centered inner product flips the sign. -/
+example : phaseBy Finset.univ ![(0 : ℝ), 0, 1, -1] ![1, -1, 0, 0] = ![1, -1, 0, 0] := by
+  have h : centeredInner Finset.univ ![(1 : ℝ), -1, 0, 0] ![0, 0, 1, -1] = 0 := by
+    simp [centeredInner, Finset.expect_eq_sum_div_card, Fin.sum_univ_four]
+  simp only [phaseBy, h, le_refl, ite_true]
+
+/-- For the non-symmetric matrix with rows `2, 1` and `3, 2`, the entry `3` at `(1, 0)` is divided
+by the offset mean `1` at offset `1`, read on the pair `(0, 1)`. -/
+example : divOffsetMean !![(2 : ℝ), 1; 3, 2] Finset.univ 1 0 = 3 := by
+  have hp : offsetPairs (Finset.univ : Finset (Fin 2)) 1 = {(0, 1)} := by decide
+  have h : ((0 : Fin 2) : ℤ) - ((1 : Fin 2) : ℤ) = -1 := by decide
+  simp only [divOffsetMean, Matrix.of_apply, h]
+  rw [show (-1 : ℤ).natAbs = 1 from rfl, offsetMean, hp]
+  simp
 
 end MetaMathlibExtTest.OffsetDiagonalMean

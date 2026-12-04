@@ -31,11 +31,13 @@ Every definition is evaluated by unfolding it on small contact maps:
   eigenvectors `![1, 1]` (eigenvalue `2`) and `![1, -1]` (eigenvalue `0`). With the phasing track
   `![0, 3]`, `![-1, 1]` is a compartment profile, `![1, -1]` (wrong sign) and `![0, 1]` (not an
   eigenvector) are not; in the family `![1, 1], ![1, -1]` the selected profile is `![-1, 1]`,
-  the phased second member, and not the phased first member `![1, 1]`.
+  the phased second member, and not the phased first member `![1, 1]`; families with a zero
+  member or with the non-eigenvector `![0, 1]` select no profile, and `0` is not a profile.
 * `contactsAsym` (rows `2, 1` and `3, 2`) has observed-over-expected map with rows `1, 1` and
   `3, 1`, so with classes `0, 1` the saddle is `1` at `(0, 1)` and `3` at `(1, 0)`.
 * With the track `![1, 0, -1, 0]`, the family `![1, 1, -1, -1], ![1, -1, 0, 0]` (absolute
-  correlations `1 / √2` and `1 / 2`) is in phasing order and the reversed family is not.
+  correlations `1 / √2` and `1 / 2`) is in phasing order and the reversed family is not; so is
+  the family whose first member is negated (correlation `-1 / √2`).
 -/
 
 @[expose] public section
@@ -478,5 +480,45 @@ example : saddle contacts4 valid4 classes4 0 1 = 21 / 16 := by
   rw [show (1 : ℤ).natAbs = 1 from rfl, show (2 : ℤ).natAbs = 2 from rfl,
     show (-2 : ℤ).natAbs = 2 from rfl, show (-1 : ℤ).natAbs = 1 from rfl, e1, e2]
   norm_num [contacts4]
+
+/-- A family with a zero member has no selected profile, although `0` satisfies the eigenvector
+equation of every matrix. -/
+example : ¬ IsPhasedCompartmentProfile contacts2 Finset.univ track2 ![![1, -1], 0] ![-1, 1] := by
+  rintro ⟨hu, -⟩
+  exact (hu 1).1 (by simp)
+
+/-- A family with a member that is not an eigenvector has no selected profile: `![0, 1]` is not an
+eigenvector of the all-ones map, although its absolute correlation `1` with the track ties with
+that of `![1, -1]`. -/
+example :
+    ¬ IsPhasedCompartmentProfile contacts2 Finset.univ track2 ![![1, -1], ![0, 1]] ![-1, 1] := by
+  rintro ⟨hu, -⟩
+  obtain ⟨-, μ, he⟩ := hu 1
+  rw [oe2] at he
+  have h0 := congrFun he 0
+  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h0
+
+/-- The zero vector is not a compartment profile, although it satisfies the eigenvector equation. -/
+example : ¬ IsCisCompartmentProfile contacts2 Finset.univ track2 0 := by
+  rintro ⟨v, μ, hv, -, hx⟩
+  rcases phaseBy_eq_or_eq_neg Finset.univ v track2 with h | h <;> rw [h] at hx
+  · exact hv hx.symm
+  · exact hv (neg_eq_zero.mp hx.symm)
+
+/-- With the negatively correlated first member `![-1, -1, 1, 1]` (correlation `-1 / √2`), the
+family is still in phasing order: the order compares absolute correlations. -/
+example : IsPhasingOrder Finset.univ track4 ![![-1, -1, 1, 1], ![1, -1, 0, 0]] := by
+  have hneg : setCorrelation Finset.univ ![(-1 : ℝ), -1, 1, 1] track4 = -(2 / (2 * √2)) := by
+    rw [show ![(-1 : ℝ), -1, 1, 1] = -![1, 1, -1, -1] by ext i; fin_cases i <;> simp,
+      setCorrelation_neg_left, corr4_wide]
+  intro a b hab
+  fin_cases a <;> fin_cases b
+  · exact le_rfl
+  · change |setCorrelation Finset.univ ![(1 : ℝ), -1, 0, 0] track4| ≤
+      |setCorrelation Finset.univ ![(-1 : ℝ), -1, 1, 1] track4|
+    rw [corr4_narrow, hneg, abs_neg, abs_of_pos (by norm_num), abs_of_pos (by positivity)]
+    exact half_lt_corr4_wide.le
+  · exact absurd hab (by decide)
+  · exact le_rfl
 
 end DomainsTest.Biology.Omics.HiCContactMapSummaries

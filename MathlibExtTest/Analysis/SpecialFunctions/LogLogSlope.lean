@@ -20,7 +20,8 @@ mistakes give different values:
   at `2` it is `1`, because `Real.log` takes absolute values.
 * `logKernelSmooth` with the kernel `2 + u`, positions `1` and `e` and values `3` and `6` at `1`
   is `4` (the unweighted mean is `9 / 2`, and the reversed difference `log x - log s` gives
-  `24 / 5`); with a kernel that vanishes everywhere it is `0`.
+  `24 / 5`); at `e` it is `21 / 5`, so it depends on `log s`; with a kernel that vanishes
+  everywhere it is `0`.
 -/
 
 @[expose] public section
@@ -100,5 +101,12 @@ example : logKernelSmooth (fun u => 2 + u) Finset.univ testPositions testValues 
 /-- With total weight `0` the smoothed value is Lean's `0`. -/
 example : logKernelSmooth (fun _ => 0) Finset.univ testPositions testValues 5 = 0 := by
   simp [logKernelSmooth]
+
+/-- At `e` the weights are `3` at position `1` and `2` at position `e`, so the smoothed value is
+`(3 * 3 + 2 * 6) / 5 = 21 / 5`; a kernel that ignored `log s` would give `4` again. -/
+example : logKernelSmooth (fun u => 2 + u) Finset.univ testPositions testValues (Real.exp 1) =
+    21 / 5 := by
+  simp [logKernelSmooth, testPositions, testValues, Fin.sum_univ_two]
+  norm_num
 
 end MetaMathlibExtTest.LogLogSlope

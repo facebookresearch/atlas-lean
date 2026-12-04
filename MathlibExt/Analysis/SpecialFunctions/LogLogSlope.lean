@@ -10,6 +10,7 @@ module
 public import MathlibExt.Analysis.ScalarCalculus
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.Calculus.LogDeriv
 
 /-!
 # Slopes on log–log axes and kernel smoothing in log space
@@ -45,6 +46,8 @@ curve does not change when every value is multiplied by the same nonzero constan
 
 * `MetaMathlibExt.logLogSlope_eq_of_hasDerivAt`: for `0 < s`, `f s ≠ 0` and a derivative `f'` of
   `f` at `s`, the slope is `s * f' / f s`.
+* `MetaMathlibExt.logLogSlope_eq_mul_logDeriv`: for `0 < s`, `f` differentiable at `s` and
+  `f s ≠ 0`, the slope is `s * logDeriv f s` (Mathlib's logarithmic derivative).
 * `MetaMathlibExt.logLogSlope_const_mul_rpow`: for `0 < c` the power law `c * t ^ α` has slope
   `α` at every `s`.
 * `MetaMathlibExt.logLogSlope_const_mul`: for `c ≠ 0` and `f` nonvanishing on `(0, ∞)`,
@@ -52,6 +55,8 @@ curve does not change when every value is multiplied by the same nonzero constan
 * `MetaMathlibExt.logLogSlope_eq_iff_eq_mul_rpow`: for `f` positive and differentiable on
   `(0, ∞)`, the slope is `α` at every `0 < s` if and only if `f s = f 1 * s ^ α` for every
   `0 < s`.
+* `MetaMathlibExt.logKernelSmooth_eq_centerMass`: the smoothed value is Mathlib's
+  `Finset.centerMass` of the values with the kernel weights.
 * `MetaMathlibExt.logKernelSmooth_const`: with nonzero total weight at `s`, smoothing constant
   values gives the constant.
 * `MetaMathlibExt.logKernelSmooth_const_mul`: multiplying the values by `c` multiplies the
@@ -86,7 +91,7 @@ where the function is not differentiable.
 
 Source: Open2C (N. Abdennur et al.), "Cooltools: enabling high-resolution Hi-C analysis in
 Python", PLoS Comput. Biol. 20 (2024) e1012067, Results, "Contacts-vs-distance & expected",
-paragraphs 1–2 (the derivative of `P(s)` on log–log axes). -/
+paragraphs 1–2 (the shape of `P(s)`, quantified with its derivative). -/
 noncomputable def logLogSlope (f : ℝ → ℝ) (s : ℝ) : ℝ :=
   deriv (fun u => Real.log (f (Real.exp u))) (Real.log s)
 
@@ -115,6 +120,15 @@ Source: Open2C (N. Abdennur et al.), PLoS Comput. Biol. 20 (2024) e1012067, Resu
 theorem logLogSlope_eq_of_hasDerivAt {f : ℝ → ℝ} {f' s : ℝ} (hs : 0 < s)
     (hf : HasDerivAt f f' s) (hfs : f s ≠ 0) : logLogSlope f s = s * f' / f s :=
   (hasDerivAt_log_comp_exp hs hf hfs).deriv
+
+/-- **Log–log slope and the logarithmic derivative.** If `0 < s`, `f` is differentiable at `s` and
+`f s ≠ 0`, then `logLogSlope f s = s * logDeriv f s`, with Mathlib's `logDeriv f s = f' s / f s`.
+
+Source: Open2C (N. Abdennur et al.), PLoS Comput. Biol. 20 (2024) e1012067, Results,
+"Contacts-vs-distance & expected", paragraph 1 (the derivative of `P(s)`). -/
+theorem logLogSlope_eq_mul_logDeriv {f : ℝ → ℝ} {s : ℝ} (hs : 0 < s)
+    (hf : DifferentiableAt ℝ f s) (hfs : f s ≠ 0) : logLogSlope f s = s * logDeriv f s := by
+  rw [logLogSlope_eq_of_hasDerivAt hs hf.hasDerivAt hfs, logDeriv_apply, mul_div_assoc]
 
 /-- **The log–log slope sees only positive arguments.** If `f t = g t` for every `0 < t`, then
 `logLogSlope f s = logLogSlope g s` for every `s`.
@@ -212,8 +226,9 @@ theorem logLogSlope_eq_iff_eq_mul_rpow {f : ℝ → ℝ} {α : ℝ} (hpos : ∀ 
 positions `x : ι → ℝ` and values `y : ι → ℝ`, the smoothed value at `s` is the kernel-weighted
 average of the values, with weights `K (log s - log (x i))`:
 `logKernelSmooth K T x y s = (∑ i ∈ T, K (log s - log (x i)) * y i) / W`, where
-`W = ∑ i ∈ T, K (log s - log (x i))`. Lean conventions: `log` is `Real.log`, and the quotient is
-`0` when `W = 0`.
+`W = ∑ i ∈ T, K (log s - log (x i))`; this is Mathlib's center of mass `Finset.centerMass` of
+the values with these weights (`logKernelSmooth_eq_centerMass`). Lean conventions: `log` is
+`Real.log`, and the quotient is `0` when `W = 0`.
 
 Source: Open2C (N. Abdennur et al.), PLoS Comput. Biol. 20 (2024) e1012067, Results,
 "Contacts-vs-distance & expected", paragraph 2 (`P(s)` curves smoothed in log space). -/
@@ -225,29 +240,37 @@ section Smooth
 
 variable {ι : Type*} (K : ℝ → ℝ) (T : Finset ι) (x y : ι → ℝ)
 
+/-- **Log-space smoothing is a center of mass.** `logKernelSmooth K T x y s` is Mathlib's
+`Finset.centerMass` of the values `y i`, `i ∈ T`, with the weights `K (log s - log (x i))`.
+
+Source: Open2C (N. Abdennur et al.), PLoS Comput. Biol. 20 (2024) e1012067, Results,
+"Contacts-vs-distance & expected", paragraph 2 (`P(s)` curves smoothed in log space). -/
+theorem logKernelSmooth_eq_centerMass (s : ℝ) :
+    logKernelSmooth K T x y s = T.centerMass (fun i => K (Real.log s - Real.log (x i))) y := by
+  simp only [logKernelSmooth, Finset.centerMass, smul_eq_mul, div_eq_inv_mul]
+
 /-- **Log-space smoothing reproduces constants.** If the total weight
-`∑ i ∈ T, K (log s - log (x i))` is not `0`, smoothing the constant values `c` gives `c` at `s`.
+`∑ i ∈ T, K (log s - log (x i))` is not `0`, smoothing the constant values `c` gives `c` at `s`
+(Mathlib's `Finset.centerMass_const`).
 
 Source: Open2C (N. Abdennur et al.), PLoS Comput. Biol. 20 (2024) e1012067, Results,
 "Contacts-vs-distance & expected", paragraph 2 (`P(s)` curves smoothed in log space). -/
 theorem logKernelSmooth_const (c : ℝ) {s : ℝ}
     (hW : ∑ i ∈ T, K (Real.log s - Real.log (x i)) ≠ 0) :
     logKernelSmooth K T x (fun _ => c) s = c := by
-  unfold logKernelSmooth
-  rw [← Finset.sum_mul]
-  exact mul_div_cancel_left₀ c hW
+  rw [logKernelSmooth_eq_centerMass]
+  exact Finset.centerMass_const hW c
 
 /-- **Log-space smoothing commutes with scaling.** Multiplying every value by `c` multiplies the
-smoothed value by `c`: `logKernelSmooth K T x (fun i => c * y i) s = c * logKernelSmooth K T x y s`.
+smoothed value by `c` (Mathlib's `Finset.centerMass_smul`):
+`logKernelSmooth K T x (fun i => c * y i) s = c * logKernelSmooth K T x y s`.
 
 Source: Open2C (N. Abdennur et al.), PLoS Comput. Biol. 20 (2024) e1012067, Results,
 "Contacts-vs-distance & expected", paragraph 2 (`P(s)` curves smoothed in log space). -/
 theorem logKernelSmooth_const_mul (c s : ℝ) :
     logKernelSmooth K T x (fun i => c * y i) s = c * logKernelSmooth K T x y s := by
-  unfold logKernelSmooth
-  rw [← mul_div_assoc, Finset.mul_sum]
-  congr 1
-  exact Finset.sum_congr rfl fun _ _ => by ring
+  simpa only [logKernelSmooth_eq_centerMass, smul_eq_mul] using
+    Finset.centerMass_smul (w := fun i => K (Real.log s - Real.log (x i))) c T y
 
 variable {K T x y}
 
