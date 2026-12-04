@@ -105,7 +105,7 @@ example (i : Fin 3) : rowVal uniform i = 1 ∧ colVal uniform i = 1 := by
 
 example : 3 * 50 + 1 ≤
     rowScore (counts fpCol 50) (fpRow 50) + colScore (counts fpRow 50) (fpCol 50) :=
-  (invariant isFictitiousPlay_fp 50 (by norm_num)).2
+  (cycleInvariant_counts_and_bestScoreSum_ge isFictitiousPlay_fp 50 (by norm_num)).2
 
 /-! ## Quiz: cycling actions with a stationary empirical limit
 
@@ -162,4 +162,5 @@ end ShapleyFictitiousPlayQuiz
 #print axioms one_eighteenth_lt_dist_product
 #print axioms jointCount_eq_zero_of_outcome_eq_C
 #print axioms exists_isFictitiousPlay
-#print axioms invariant
+#print axioms cycleInvariant_counts_and_bestScoreSum_ge
+#print axioms cycleInvariant_bump_and_paySum_eq_three
