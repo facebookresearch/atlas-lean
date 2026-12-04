@@ -26,8 +26,10 @@ public import Mathlib.Tactic
 * Two explicit solutions of the two-class model: one without transmission
   (`xa = e^{-3t}`, `xs = e^{-3t} - e^{-5t}` with `ε = 2`, `r_a = 1`, `r_s = 5`) and one where
   location `0` is infected by the symptomatic class of location `1`
-  (`s₀ = exp(e^{-t} - 1)`, `xa₀ = 1 - s₀`, `xs₁ = e^{-t}`); constant susceptibles with
-  asymptomatic transmission are not a solution.
+  (`s₀ = exp(e^{-t} - 1)`, `xa₀ = 1 - s₀`, `xs₁ = e^{-t}`). Three triples with asymptomatic
+  transmission are not solutions: constant susceptibles, constant susceptibles beside a balanced
+  asymptomatic class, where only the susceptible equation fails, and `s = e^{-2t}` beside a
+  constant asymptomatic class, where only the asymptomatic equation fails.
 * The decay certificate and its converse for `A = !![0, 1; 1, 0]`, `β = 1` and `γ = 2` (resp.
   `γ = 1/2`).
 -/
@@ -179,6 +181,24 @@ example : ¬ IsCovidSolution (1 : Matrix (Fin 1) (Fin 1) ℝ) 2 0 0 0 0 (fun _ =
     (fun _ => ![1]) (fun _ => ![0]) := by
   intro h
   have h1 := (h.hasDerivAt_s 0 le_rfl).unique (hasDerivAt_const (0 : ℝ) (![1] : Fin 1 → ℝ))
+  have h2 := congrFun h1 0
+  simp [mulVec, dotProduct] at h2
+
+-- With `r_a = 2` the asymptomatic class is balanced (`xa' = 1 · 2 · 1 - 2 · 1 = 0`), so only the
+-- susceptible equation fails: transmission by the asymptomatic class must lower `s`.
+example : ¬ IsCovidSolution (1 : Matrix (Fin 1) (Fin 1) ℝ) 2 0 0 2 0 (fun _ => ![1])
+    (fun _ => ![1]) (fun _ => ![0]) := by
+  intro h
+  have h1 := (h.hasDerivAt_s 0 le_rfl).unique (hasDerivAt_const (0 : ℝ) (![1] : Fin 1 → ℝ))
+  have h2 := congrFun h1 0
+  simp [mulVec, dotProduct] at h2
+
+-- Here `s = e^{-2t}` solves the susceptible equation, so only the asymptomatic equation fails:
+-- transmission by the asymptomatic class must raise `xa` at rate `s · 2 · xa = 2` at `t = 0`.
+example : ¬ IsCovidSolution (1 : Matrix (Fin 1) (Fin 1) ℝ) 2 0 0 0 0 (fun t => ![exp (-2 * t)])
+    (fun _ => ![1]) (fun _ => ![0]) := by
+  intro h
+  have h1 := (h.hasDerivAt_xa 0 le_rfl).unique (hasDerivAt_const (0 : ℝ) (![1] : Fin 1 → ℝ))
   have h2 := congrFun h1 0
   simp [mulVec, dotProduct] at h2
 

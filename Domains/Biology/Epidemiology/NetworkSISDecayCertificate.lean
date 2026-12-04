@@ -194,14 +194,6 @@ private theorem exists_pos_col_of_isIrreducible {A : Matrix ι ι ℝ} (hA : A.I
 
 /-! ### The decay-rate certificate for the network SIS model -/
 
-omit [DecidableEq ι] in
-/-- Along a solution, the weighted total `v ⬝ x` has derivative `v ⬝ F(x)`. -/
-private theorem hasDerivAt_dotProduct {C : Matrix ι ι ℝ} {e : ι → ℝ} {x : ℝ → ι → ℝ}
-    (hx : LevinsNetwork.IsSolution C e x) (v : ι → ℝ) {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt (fun s => v ⬝ᵥ x s) (v ⬝ᵥ LevinsNetwork.field C e (x t)) t := by
-  simp only [dotProduct]
-  exact HasDerivAt.fun_sum fun i _ => (hasDerivAt_pi.1 (hx.hasDerivAt t ht) i).const_mul (v i)
-
 /-- **Network SIS decay along a nonnegative left eigenvector.** Let `A` be a mixing matrix with
 nonnegative entries on a finite index type, `β ≥ 0` a transmission rate and `γ ≥ 0` a recovery rate.
 Let `v` have nonnegative entries with `vᵀ (β A - γ I) = r vᵀ`, and let `r ≤ -α`. Then every solution
@@ -361,7 +353,8 @@ theorem exists_not_decay_of_lt_re [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.I
     simp only [LevinsNetwork.field, smul_mulVec, mulVec_smul, Pi.smul_apply, smul_eq_mul, hAwi,
       hlam_def]
     ring
-  have hL := hasDerivAt_dotProduct hx v le_rfl
+  have hL : HasDerivAt (fun s => v ⬝ᵥ x s)
+      (v ⬝ᵥ LevinsNetwork.field (β • A) (fun _ => γ) (x 0)) 0 := hx.hasDerivAt_sum v le_rfl
   have hE : HasDerivAt (fun t => exp (-(α * t)) * v ⬝ᵥ x 0) (-α * v ⬝ᵥ x 0) 0 := by
     simpa using (((hasDerivAt_id (0 : ℝ)).const_mul α).neg.exp).mul_const (v ⬝ᵥ x 0)
   have hD : 0 < v ⬝ᵥ LevinsNetwork.field (β • A) (fun _ => γ) (x 0) - -α * v ⬝ᵥ x 0 := by
