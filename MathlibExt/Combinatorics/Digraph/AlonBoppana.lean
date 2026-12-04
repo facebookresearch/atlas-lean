@@ -534,7 +534,8 @@ private lemma order_bound_of_trace {n k m r p : ℕ} (hk : 0 < k)
 universe u
 
 /-- A uniform upper bound on the order of weakly connected, `k`-regular, `r`-normal
-digraphs of period `m` and nontrivial spectral radius at most `√k - ε`.
+digraphs of period `m` and nontrivial spectral radius at most `√k - ε`, where `k > 0`,
+`m > 0`, and `ε` is a fixed positive gap (`0 < ε`).
 This is the bounded-order form of Parzanchevski's Alon–Boppana theorem. -/
 theorem exists_card_le_of_isRNormal {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
     (r : ℕ) {ε : ℝ} (hε : 0 < ε) :
