@@ -13,8 +13,9 @@ import Domains.Biology.Epidemiology.PresymptomaticMeanFieldGame
 /-!
 # Tests for the presymptomatic-spread epidemic mean-field game
 
-The agent parameters `λ^{SA} = 2`, `λ^{AI} = λ^{IR} = λ^{ID} = 1`, `γ = 1`, `φ(r) = 0`, `φ(d) = 2`
-give `φ̄(i) = 1 > 0`, `φ̄(a) = 1/2` and `β^crit = α` for `λ^{SA} φ̄(a) = 1`. With `α = 1/2`: below
+The agent parameters `λ^{SA} = 2`, `λ^{AI} = λ^{IR} = λ^{ID} = 1`, `η = λ^{AR} = 0`, `c^h(a) = 0`,
+`c^h(i) = 1`, `γ = 1`, `φ(r) = 0`, `φ(d) = 2` give `φ̄(i) = 1 > 0`, `φ̄(a) = 1/2` and
+`β^crit = α` for `λ^{SA} φ̄(a) = 1`. With `α = 1/2`: below
 the threshold (`β = 1/4`) full activity of a susceptible is optimal with value `-1/6`, above it
 (`β = 3/4`) isolation is optimal with value `0` and the optimal activity vanishes almost
 everywhere, and at the threshold (`β = 1/2`) the half-active stationary law is optimal too.
@@ -22,6 +23,13 @@ Infected agents isolate with values `1/2` and `1`. A population of two attribute
 isolating equilibrium. Also concrete values of `generator`, `isolatingLaw`, `cost` and
 `IsStateActivityLaw` for an agent recovered at time `0`, whose cost is `φ(r)`, also for
 `φ(r) = 5`.
+
+With a baseline rate and recovery without symptoms (`η = λ^{AR} = 1`, so `φ̄(a) = 1/3` and
+`β̄^crit = 3 α`): below the critical level (`β̄ = 1/2`, `α = 1/2`) full activity is optimal with
+value `1/18`, above it (`β̄ = 1/2`, `α = 1/10`) isolation is optimal with value `1/6`; under a
+time-varying activity `β` infected agents have the stationary values `φ̄(a) = 1/3` and
+`φ̄(i) = 1`, and the value function in `s` is continuous; every equilibrium of two attributes
+has `β = 0` almost everywhere, and `β = 0` is one.
 -/
 
 open MeasureTheory Set
@@ -30,16 +38,22 @@ namespace DomainsTest.Biology.Epidemiology.PresymptomaticMeanFieldGame
 
 open Domains.Biology.Epidemiology.PresymptomaticMeanFieldGame
 
--- Agent parameters `λ^{SA} = 2`, `λ^{AI} = λ^{IR} = λ^{ID} = 1`, `γ = 1`, `φ(r) = 0`, `φ(d) = 2`.
+-- Agent parameters `λ^{SA} = 2`, `λ^{AI} = λ^{IR} = λ^{ID} = 1`, `η = λ^{AR} = 0`, `c^h(a) = 0`,
+-- `c^h(i) = 1`, `γ = 1`, `φ(r) = 0`, `φ(d) = 2`.
 noncomputable def params : AgentParams where
   rateSA := 2
+  baselineRate := 0
   rateAI := 1
+  rateAR := 0
   rateIR := 1
   rateID := 1
+  healthCost := fun x => if x = .i then 1 else 0
   discount := 1
   terminalCost := fun x => if x = .d then 2 else 0
   rateSA_nonneg := by norm_num
+  baselineRate_nonneg := le_rfl
   rateAI_nonneg := by norm_num
+  rateAR_nonneg := le_rfl
   rateIR_nonneg := by norm_num
   rateID_nonneg := by norm_num
   discount_pos := by norm_num
@@ -47,11 +61,11 @@ noncomputable def params : AgentParams where
 /-- The values of isolated infected agents: `φ̄(i) = (1 + 0 + 2) / 3 = 1` and
 `φ̄(a) = φ̄(i) / 2 = 1/2`. -/
 example : phiBarI params = 1 ∧ phiBarA params = 1 / 2 := by
-  norm_num [phiBarI, phiBarA, healthCost, params]
+  norm_num [phiBarI, phiBarA, params]
 
 -- `κ = λ^{SA} β φ̄(a) = β` for these parameters.
 theorem kappa_eq (β : ℝ) : params.rateSA * β * phiBarA params = β := by
-  norm_num [phiBarI, phiBarA, healthCost, params]
+  norm_num [phiBarI, phiBarA, params]
   ring
 
 /-- `β^crit = α / (λ^{SA} φ̄(a)) = α`: `β = 1/4` is below the threshold for `α = 1/2`. -/
@@ -64,7 +78,7 @@ example : (1 / 4 : ℝ) < 1 / 2 / (params.rateSA * phiBarA params) := by
 value `(1/4 - 1/2) / (2 · 1/4 + 1) = -1/6`. -/
 example : IsOptimalFrom params (fun _ => 1 / 4) (fun _ => 1 / 2) (isolatingLaw 1)
     (Pi.single .s 1) (-1 / 6) := by
-  have h := ((isolation_threshold_and_equilibrium params (β := 1 / 4) (α := 1 / 2)
+  have h := ((isolation_threshold_and_equilibrium params rfl (β := 1 / 4) (α := 1 / 2)
     (by norm_num) (by norm_num)).2.1 (by rw [kappa_eq]; norm_num)).1
   rw [kappa_eq] at h
   convert h using 1
@@ -77,7 +91,7 @@ example : IsOptimalFrom params (fun _ => 3 / 4) (fun _ => 1 / 2) (isolatingLaw 0
     ∀ ρ μ, IsStateActivityLaw params (fun _ => 3 / 4) ρ μ → ρ 0 = Pi.single .s 1 →
       cost params (fun _ => 1 / 2) ρ μ = 0 →
       ∀ᵐ t ∂volume.restrict (Ioi 0), μ t .s = 0 := by
-  have h := (isolation_threshold_and_equilibrium params (β := 3 / 4) (α := 1 / 2)
+  have h := (isolation_threshold_and_equilibrium params rfl (β := 3 / 4) (α := 1 / 2)
     (by norm_num) (by norm_num)).2.2.1 (by rw [kappa_eq]; norm_num)
   refine ⟨h.1, fun ρ μ hl h0 hc => ?_⟩
   filter_upwards [h.2.1 ρ μ hl h0 hc] with t ht
@@ -92,7 +106,7 @@ example : ∃ ρ, IsStateActivityLaw params (fun _ => 1 / 2) ρ
     (by norm_num) (by norm_num) (by norm_num) (p₀ := Pi.single .s 1)
     fun x => by by_cases hx : x = .s <;> simp [hx]
   refine ⟨ρ, hl, h0, ?_⟩
-  have h := (isolation_threshold_and_equilibrium params (β := 1 / 2) (α := 1 / 2)
+  have h := (isolation_threshold_and_equilibrium params rfl (β := 1 / 2) (α := 1 / 2)
     (by norm_num) (by norm_num)).2.2.1 (by rw [kappa_eq])
   exact h.2.2 (by rw [kappa_eq]) ρ _ hl h0
     (Filter.Eventually.of_forall fun t => by simp [isolatingLaw])
@@ -103,22 +117,27 @@ example : IsOptimalFrom params (fun _ => 1 / 4) (fun _ => 1 / 2) (isolatingLaw 0
       (Pi.single .a 1) (1 / 2) ∧
     IsOptimalFrom params (fun _ => 1 / 4) (fun _ => 1 / 2) (isolatingLaw 0)
       (Pi.single .i 1) 1 := by
-  have h := (isolation_threshold_and_equilibrium params (β := 1 / 4) (α := 1 / 2)
+  have h := (isolation_threshold_and_equilibrium params rfl (β := 1 / 4) (α := 1 / 2)
     (by norm_num) (by norm_num)).1
-  have hA : phiBarA params = 1 / 2 := by norm_num [phiBarI, phiBarA, healthCost, params]
-  have hI : phiBarI params = 1 := by norm_num [phiBarI, healthCost, params]
+  have hA : phiBarA params = 1 / 2 := by norm_num [phiBarI, phiBarA, params]
+  have hI : phiBarI params = 1 := by norm_num [phiBarI, params]
   exact ⟨hA ▸ h.1, hI ▸ h.2.1⟩
 
 -- A second attribute, with slower recovery.
 noncomputable def params₂ : AgentParams where
   rateSA := 2
+  baselineRate := 0
   rateAI := 1
+  rateAR := 0
   rateIR := 1 / 2
   rateID := 1
+  healthCost := fun x => if x = .i then 1 else 0
   discount := 1
   terminalCost := fun _ => 0
   rateSA_nonneg := by norm_num
+  baselineRate_nonneg := le_rfl
   rateAI_nonneg := by norm_num
+  rateAR_nonneg := le_rfl
   rateIR_nonneg := by norm_num
   rateID_nonneg := by norm_num
   discount_pos := by norm_num
@@ -134,9 +153,10 @@ example : ∃ ρ : Bool → ℝ → AgentState → ℝ,
       (fun _ => isolatingLaw 1) ρ (fun _ => 0)
       (fun t => ∑ θ, 1 / 2 * ((if θ then (1 : ℝ) else 1 / 2) + ρ θ t .r)) ∧
     ∀ θ t, 0 ≤ t → ρ θ t .s = if θ then 1 else 1 / 2 := by
-  obtain ⟨ρ, h0, hmfe, -, hs⟩ := (isolation_threshold_and_equilibrium params (β := 0) (α := 0)
-    le_rfl (by norm_num)).2.2.2.2 Bool (fun _ => 1 / 2) (fun _ => by norm_num)
+  obtain ⟨ρ, h0, hmfe, -, hs⟩ := (isolation_threshold_and_equilibrium params rfl (β := 0)
+    (α := 0) le_rfl (by norm_num)).2.2.2.2 Bool (fun _ => 1 / 2) (fun _ => by norm_num)
     (by norm_num) (fun θ => if θ then params else params₂)
+    (fun θ => by cases θ <;> rfl)
     (fun θ x => if θ then (if x = .s then 1 else 0)
       else (if x = .s ∨ x = .i then 1 / 2 else 0))
     (fun θ x => by cases θ <;> cases x <;> norm_num)
@@ -181,5 +201,103 @@ noncomputable def paramsR : AgentParams := { params with terminalCost := fun x =
 /-- With `φ(r) = 5`, the cost of an agent recovered at time `0` is `5`, the term `ρ₀(r) φ(r)`. -/
 example (β α : ℝ → ℝ) : cost paramsR α recovered (fun _ _ => 0) = 5 := by
   rw [(recovered_law paramsR β α).2]; simp [paramsR]
+
+-- Agent parameters with a baseline rate and recovery without symptoms: `λ^{SA} = 2`,
+-- `η = λ^{AI} = λ^{AR} = λ^{IR} = λ^{ID} = 1`, `c^h(a) = 0`, `c^h(i) = 1`, `γ = 1`, `φ(r) = 0`,
+-- `φ(d) = 2`.
+noncomputable def paramsη : AgentParams where
+  rateSA := 2
+  baselineRate := 1
+  rateAI := 1
+  rateAR := 1
+  rateIR := 1
+  rateID := 1
+  healthCost := fun x => if x = .i then 1 else 0
+  discount := 1
+  terminalCost := fun x => if x = .d then 2 else 0
+  rateSA_nonneg := by norm_num
+  baselineRate_nonneg := by norm_num
+  rateAI_nonneg := by norm_num
+  rateAR_nonneg := by norm_num
+  rateIR_nonneg := by norm_num
+  rateID_nonneg := by norm_num
+  discount_pos := by norm_num
+
+-- `φ̄(i) = (1 + 0 + 2) / 3 = 1` and `φ̄(a) = (0 + 1 + 0) / 3 = 1/3`.
+theorem phiBar_paramsη : phiBarI paramsη = 1 ∧ phiBarA paramsη = 1 / 3 := by
+  constructor <;> norm_num [phiBarI, phiBarA, paramsη]
+
+/-- `β̄^crit = α / (λ^{SA} φ̄(a)) (1 + η / γ) = 3 α`: `β̄ = 1/2` is below it for `α = 1/2`, and
+above it for `α = 1/10`. -/
+example : (1 / 2 : ℝ) < 1 / 2 / (paramsη.rateSA * phiBarA paramsη) *
+      (1 + paramsη.baselineRate / paramsη.discount) ∧
+    ¬ (1 / 2 : ℝ) < 1 / 10 / (paramsη.rateSA * phiBarA paramsη) *
+      (1 + paramsη.baselineRate / paramsη.discount) := by
+  rw [phiBar_paramsη.2]; norm_num [paramsη]
+
+/-- Below the critical level (`β̄ = 1/2`, `α = 1/2`), full activity of a susceptible is optimal,
+with value `((1 + 1) / 3 - 1/2) / 3 = 1/18`, which is the value function at every time. -/
+example : IsOptimalFrom paramsη (fun _ => 1 / 2) (fun _ => 1 / 2) (isolatingLaw 1)
+      (Pi.single .s 1) (1 / 18) ∧
+    ∀ t, valueFunction paramsη (fun _ => 1 / 2) (1 / 2) .s t = 1 / 18 := by
+  have h := ((critical_transmission_level paramsη (α := 1 / 2) (by norm_num)).2.1 (1 / 2)
+    (by norm_num)).1 (by rw [phiBar_paramsη.2]; norm_num [paramsη])
+  have hv : ((paramsη.rateSA * (1 / 2) + paramsη.baselineRate) * phiBarA paramsη - 1 / 2) /
+      (paramsη.rateSA * (1 / 2) + paramsη.discount + paramsη.baselineRate) = 1 / 18 := by
+    rw [phiBar_paramsη.2]; norm_num [paramsη]
+  rw [hv] at h
+  exact ⟨h.1, h.2.1⟩
+
+/-- Above the critical level (`β̄ = 1/2`, `α = 1/10`), isolation of a susceptible is optimal,
+with value `η φ̄(a) / (γ + η) = 1/6`. -/
+example : IsOptimalFrom paramsη (fun _ => 1 / 2) (fun _ => 1 / 10) (isolatingLaw 0)
+      (Pi.single .s 1) (1 / 6) := by
+  have h := ((critical_transmission_level paramsη (α := 1 / 10) (by norm_num)).2.1 (1 / 2)
+    (by norm_num)).2.1 (by rw [phiBar_paramsη.2]; norm_num [paramsη])
+  have hv : paramsη.baselineRate * phiBarA paramsη /
+      (paramsη.discount + paramsη.baselineRate) = 1 / 6 := by
+    rw [phiBar_paramsη.2]; norm_num [paramsη]
+  rw [hv] at h
+  exact h.1
+
+-- An infectious activity that is `1` up to time `1` and `0` afterwards.
+noncomputable def stepActivity : ℝ → ℝ := Set.indicator (Set.Iio 1) fun _ => 1
+
+theorem stepActivity_spec : Measurable stepActivity ∧
+    ∀ t, 0 ≤ t → 0 ≤ stepActivity t ∧ stepActivity t ≤ 1 := by
+  refine ⟨measurable_const.indicator measurableSet_Iio, fun t _ => ?_⟩
+  unfold stepActivity
+  by_cases ht : t ∈ Set.Iio 1 <;> simp [ht]
+
+/-- Under the time-varying activity `stepActivity` and `α = 1/2`, infected agents have the
+stationary values `v_t(a) = φ̄(a) = 1/3` and `v_t(i) = φ̄(i) = 1` at `t = 1/2`, and the value
+function in `s` is continuous on `[0, ∞)`. -/
+example : valueFunction paramsη stepActivity (1 / 2) .a (1 / 2) = 1 / 3 ∧
+    valueFunction paramsη stepActivity (1 / 2) .i (1 / 2) = 1 ∧
+    ContinuousOn (valueFunction paramsη stepActivity (1 / 2) .s) (Ici 0) := by
+  have h := (critical_transmission_level paramsη (α := 1 / 2) (by norm_num)).1 stepActivity
+    stepActivity_spec.1 stepActivity_spec.2
+  refine ⟨?_, ?_, h.2.1⟩
+  · rw [(h.1 (1 / 2) (by norm_num)).2.2.1, phiBar_paramsη.2]
+  · rw [(h.1 (1 / 2) (by norm_num)).2.2.2.1, phiBar_paramsη.1]
+
+/-- Every equilibrium of two attributes for the reward `α = 1/2` has `β = 0` almost everywhere,
+and isolating infected agents with fully active susceptibles, with `β = 0`, is one from any
+initial weights. -/
+example (ψ ρ : Bool → ℝ → AgentState → ℝ) (β : ℝ → ℝ)
+    (h : IsEquilibriumForReward (fun _ => 1 / 2) (fun θ => if θ then paramsη else params₂) ψ ρ
+      β (fun _ => 1 / 2)) :
+    (∀ᵐ t ∂volume.restrict (Ioi 0), β t = 0) ∧
+    ∃ ρ' : Bool → ℝ → AgentState → ℝ, (∀ θ, ρ' θ 0 = Pi.single .s 1) ∧
+      IsEquilibriumForReward (fun _ => 1 / 2) (fun θ => if θ then paramsη else params₂)
+        (fun _ => isolatingLaw 1) ρ' (fun _ => 0) (fun _ => 1 / 2) := by
+  have hc := (critical_transmission_level paramsη (α := 1 / 2) (by norm_num)).2.2 Bool
+    (fun _ => 1 / 2) (fun θ => if θ then paramsη else params₂)
+  refine ⟨hc.1 ψ ρ β h, ?_⟩
+  obtain ⟨ρ', h0, hmfe, -⟩ := hc.2 (fun _ => Pi.single .s 1)
+    (fun _ x => by by_cases hx : x = .s <;> simp [hx])
+  have : (if (0 : ℝ) ≤ 1 / 2 then 1 else 0 : ℝ) = 1 := by norm_num
+  rw [this] at hmfe
+  exact ⟨ρ', h0, hmfe⟩
 
 end DomainsTest.Biology.Epidemiology.PresymptomaticMeanFieldGame
