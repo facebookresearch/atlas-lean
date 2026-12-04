@@ -183,9 +183,8 @@ def stub(path: str, page: bytes, bundle: str | None = None) -> bytes:
 
     Its note shows only if the page has not opened after two seconds; the loader replaces it with what went wrong if
     opening fails. The loader comes after the note, so that a slow download of the loader cannot hold back the note.
-    It leaves out the tags HTML lets a page omit and fits in one 512-byte block of the Pages archive unless its title
-    or its depth is unusually long: each page under mathlib/ and roadmap/ has one, so every byte over a block costs a
-    block per page.
+    It omits optional HTML tags to save space. Tar rounds each stub's payload up to a multiple of 512 bytes;
+    the title, relative loader path and bundle reference can push it into a second block.
     """
     found = TITLE.search(page)
     title = found.group(1).decode("utf-8", errors="replace").strip() if found else ""

@@ -1382,7 +1382,8 @@ On GitHub Pages, these pages and the map need JavaScript and a browser with
 `DecompressionStream`, which every major browser has had since 2023, to open.
 Without them, and for search engines that do not run JavaScript, a page is the
 small page, whose note, shown after two seconds, says that it is stored
-compressed (the small page usually fits in one 512-byte block of the
-archive); the theme's layout for readers without JavaScript (see
-[Page chrome](#page-chrome)) remains in the full site, which stays the
-`blueprint-site-full` artifact.
+compressed. Tar counts the small page's contents in whole 512-byte blocks,
+separately from its header. The title, path to the loader and bundle reference
+can take the page past the first block. The theme's layout for readers without
+JavaScript (see [Page chrome](#page-chrome)) remains in the full site, which
+stays the `blueprint-site-full` artifact.
