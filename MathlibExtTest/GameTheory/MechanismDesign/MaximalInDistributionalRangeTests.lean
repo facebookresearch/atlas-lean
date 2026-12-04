@@ -1,0 +1,245 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+
+namespace MathlibExtTest.GameTheory.MechanismDesign.MaximalInDistributionalRange
+
+open MathlibExt.GameTheory.MechanismDesign
+open MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange
+
+/-! ### Normalization -/
+
+example : ∑ a, (fairLaw a).toReal = 1 := sum_toReal fairLaw
+
+example (a : Bool) : (fairLaw a).toReal = 1 / 2 := fairLaw_apply a
+
+-- Unit weights on both outcomes sum to 2, so they are not the masses of any law.
+example : ¬ ∃ μ : PMF Bool, ∀ a, (μ a).toReal = 1 := by
+  rintro ⟨μ, hμ⟩
+  have h := sum_toReal μ
+  simp only [hμ, Finset.sum_const, Finset.card_univ, Fintype.card_bool] at h
+  norm_num at h
+
+example : expectation fairLaw (fun a ↦ if a then (4 : ℝ) else 0) = 2 := by
+  rw [expectation_fairLaw]
+  norm_num
+
+/-! ### A two-law range with two agents -/
+
+private noncomputable def range : Set (PMF Bool) := {fairLaw, PMF.pure true}
+
+private theorem fair_mem : fairLaw ∈ range := Or.inl rfl
+
+private theorem pure_mem : PMF.pure true ∈ range := Or.inr rfl
+
+-- The welfare test that both the law rule and the seeded rules use.
+private def prefersTrue (v : Fin 2 → Bool → ℝ) : Prop :=
+  expectedWelfare v fairLaw ≤ expectedWelfare v (PMF.pure true)
+
+private noncomputable def lawRule (v : Fin 2 → Bool → ℝ) : range := by
+  classical
+  exact if prefersTrue v then ⟨PMF.pure true, pure_mem⟩ else ⟨fairLaw, fair_mem⟩
+
+private theorem lawRule_midr : IsMaximalInDistributionalRange range lawRule := by
+  classical
+  rintro v ⟨μ, hμ | hμ⟩ <;> subst hμ <;> by_cases hp : prefersTrue v <;>
+    simp only [lawRule, hp, ite_true, ite_false] <;> first | exact le_rfl | exact hp |
+      exact le_of_lt (lt_of_not_ge hp)
+
+-- Seed `c` is a fair coin; when the law rule picks the point mass, the seed is ignored.
+-- Payments are realized Groves payments with zero pivot terms.
+private noncomputable def seedRule (c : Bool) (r : Fin 2 → Bool → ℝ) : Bool × (Fin 2 → ℝ) := by
+  classical
+  exact ((if prefersTrue r then true else c),
+    fun i ↦ 0 - VCG.othersWelfare r i (if prefersTrue r then true else c))
+
+private noncomputable def seeded : RandomizedMechanism (fun _ : Fin 2 ↦ Bool → ℝ)
+    (Bool × (Fin 2 → ℝ)) :=
+  fairLaw.map seedRule
+
+private theorem seeded_law (r : Fin 2 → Bool → ℝ) :
+    seeded.map (fun g ↦ (g r).1) = lawRule r := by
+  classical
+  rw [seeded, PMF.map_comp]
+  by_cases hp : prefersTrue r
+  · have he : (fun g : (Fin 2 → Bool → ℝ) → Bool × (Fin 2 → ℝ) ↦ (g r).1) ∘ seedRule =
+        Function.const Bool true := by
+      funext c
+      simp [seedRule, hp]
+    rw [he, PMF.map_const]
+    simp [lawRule, hp]
+  · have he : (fun g : (Fin 2 → Bool → ℝ) → Bool × (Fin 2 → ℝ) ↦ (g r).1) ∘ seedRule = id := by
+      funext c
+      simp [seedRule, hp]
+    rw [he, PMF.map_id]
+    simp [lawRule, hp]
+
+-- The general bridge: the seeded randomized mechanism is truthful in expectation.
+private theorem seeded_truthful : seeded.IsTruthfulInExpectation MaximalInRange.utility :=
+  isTruthfulInExpectation_realizedGroves lawRule_midr (h := fun _ _ ↦ 0) (fun _ _ _ ↦ rfl)
+    seeded seeded_law (by
+      intro g hg r i
+      rw [seeded, PMF.support_map] at hg
+      obtain ⟨c, -, rfl⟩ := hg
+      rfl)
+
+example : seeded.IsTruthfulInExpectation MaximalInRange.utility := seeded_truthful
+
+-- Agent 0 values `true` at 1; agent 1 values `false` at 3.
+private def truth (i : Fin 2) (a : Bool) : ℝ :=
+  if i = 0 then (if a then 1 else 0) else (if a then 0 else 3)
+
+-- Agent 0 overstates `true` at 10.
+private def lie : Bool → ℝ := fun a ↦ if a then 10 else 0
+
+private theorem truth_law : (lawRule truth : PMF Bool) = fairLaw := by
+  classical
+  have hn : ¬ prefersTrue truth := by
+    simp only [prefersTrue, expectedWelfare, expectation_fairLaw, expectation_pure]
+    norm_num [VCG.welfare, truth, Fin.sum_univ_two]
+  simp [lawRule, hn]
+
+private theorem lie_law : (lawRule (Function.update truth 0 lie) : PMF Bool) = PMF.pure true := by
+  classical
+  have hp : prefersTrue (Function.update truth 0 lie) := by
+    simp only [prefersTrue, expectedWelfare, expectation_fairLaw, expectation_pure]
+    norm_num [VCG.welfare, truth, lie, Fin.sum_univ_two, Function.update]
+  simp [lawRule, hp]
+
+private theorem others_zero (r : Fin 2 → Bool → ℝ) (a : Bool) :
+    VCG.othersWelfare r 0 a = r 1 a := by
+  have he : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
+  simp [VCG.othersWelfare, he]
+
+-- Truthful expected utility of agent 0: E[1·true] + E[3·false] = 1/2 + 3/2 = 2.
+private theorem truth_utility :
+    expectedUtility (fun u ↦ (lawRule u : PMF Bool)) (fun _ _ ↦ 0) 0 (truth 0) truth = 2 := by
+  simp only [expectedUtility, expectedGrovesPayment, expectedOthersWelfare, truth_law,
+    expectation_fairLaw, others_zero]
+  norm_num [truth]
+
+-- After the lie, the law is the point mass on `true`; the true value of agent 0 is still 1
+-- (not the reported 10), and agent 1's true value of `true` is 0.
+private theorem lie_utility :
+    expectedUtility (fun u ↦ (lawRule u : PMF Bool)) (fun _ _ ↦ 0) 0 (truth 0)
+      (Function.update truth 0 lie) = 1 := by
+  simp only [expectedUtility, expectedGrovesPayment, expectedOthersWelfare, lie_law,
+    expectation_pure, others_zero]
+  norm_num [truth, Function.update]
+
+example : expectedUtility (fun u ↦ (lawRule u : PMF Bool)) (fun _ _ ↦ 0) 0 (truth 0)
+      (Function.update truth 0 lie) ≤
+    expectedUtility (fun u ↦ (lawRule u : PMF Bool)) (fun _ _ ↦ 0) 0 (truth 0) truth :=
+  expectedUtility_truthful lawRule_midr (fun _ _ _ ↦ rfl) 0 truth lie
+
+-- The same numbers come out of the randomized mechanism's own expectation.
+example : seeded.HasExpectedUtility MaximalInRange.utility 0 (truth 0)
+    (Function.update truth 0 lie) 1 := by
+  have h := hasExpectedUtility_of_payments seeded 0 (truth 0) (Function.update truth 0 lie)
+    (fun a ↦ 0 - VCG.othersWelfare (Function.update truth 0 lie) 0 a) (by
+      intro g hg
+      rw [seeded, PMF.support_map] at hg
+      obtain ⟨c, -, rfl⟩ := hg
+      rfl)
+  rw [seeded_law, lie_law, expectation_pure, expectation_pure, others_zero] at h
+  convert h using 1
+  norm_num [truth, Function.update]
+
+-- Feasibility: if the feasible set were `{true}`, the fair law would violate it; with both
+-- outcomes feasible, every sampled outcome of every seed is feasible.
+example : ¬ fairLaw.support ⊆ {true} := by
+  intro h
+  have hf : false ∈ fairLaw.support := by simp [fairLaw]
+  simpa using h hf
+
+example {g : (Fin 2 → Bool → ℝ) → Bool × (Fin 2 → ℝ)} (hg : g ∈ seeded.support)
+    (r : Fin 2 → Bool → ℝ) : (g r).1 ∈ (Set.univ : Set Bool) :=
+  sampled_mem_of_support_subset (fun _ _ ↦ Set.subset_univ _) seeded seeded_law hg r
+
+/-! ### Point masses recover MIR -/
+
+private def pointRange : Set Bool := Set.univ
+
+private noncomputable def pointRule (v : Fin 2 → Bool → ℝ) : pointRange := by
+  classical
+  exact if VCG.welfare v false ≤ VCG.welfare v true then ⟨true, trivial⟩ else ⟨false, trivial⟩
+
+private theorem pointRule_mir : MaximalInRange.IsMaximalInRange pointRange pointRule := by
+  classical
+  rintro v ⟨a, -⟩
+  by_cases hp : VCG.welfare v false ≤ VCG.welfare v true <;> cases a <;>
+    simp only [pointRule, hp, ite_true, ite_false] <;>
+    first | exact le_rfl | exact le_of_lt (lt_of_not_ge hp)
+
+example : IsMaximalInDistributionalRange (PMF.pure '' pointRange)
+    (fun v ↦ ⟨PMF.pure (pointRule v : Bool), (pointRule v : Bool), (pointRule v).2, rfl⟩) :=
+  isMaximalInDistributionalRange_pure pointRule_mir
+
+example (v : Fin 2 → Bool → ℝ) (i : Fin 2) :
+    expectedGrovesPayment (fun u ↦ PMF.pure (pointRule u : Bool)) (fun _ _ ↦ 0) v i =
+      VCG.grovesPayment (fun u ↦ (pointRule u : Bool)) (fun _ _ ↦ 0) v i :=
+  expectedGrovesPayment_pure _ _ v i
+
+/-! ### The fair report-switched coin -/
+
+-- Each report gives the true type `highTrue` expected utility 1/2.
+example : fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
+    (MaximalInRange.highTrue ()) MaximalInRange.highTrue (1 / 2) := by
+  convert fairCoin_hasExpectedUtility (MaximalInRange.highTrue ()) MaximalInRange.highTrue
+    using 1
+  norm_num [MaximalInRange.highTrue]
+
+example : fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
+    (MaximalInRange.highTrue ()) (Function.update MaximalInRange.highTrue () fun _ ↦ 0)
+    (1 / 2) := by
+  convert fairCoin_hasExpectedUtility (MaximalInRange.highTrue ())
+    (Function.update MaximalInRange.highTrue () fun _ ↦ 0) using 1
+  norm_num [MaximalInRange.highTrue]
+
+-- The expectation after the lie uses the true type: it is not the zero valuation's 0.
+example : ¬ fairCoinMechanism.HasExpectedUtility MaximalInRange.utility ()
+    (MaximalInRange.highTrue ()) (Function.update MaximalInRange.highTrue () fun _ ↦ 0) 0 := by
+  intro h
+  have h' := fairCoin_hasExpectedUtility (MaximalInRange.highTrue ())
+    (Function.update MaximalInRange.highTrue () fun _ ↦ 0)
+  have he := h.unique h'
+  norm_num [MaximalInRange.highTrue] at he
+
+example (r : Unit → Bool → ℝ) : fairCoinMechanism.map (fun g ↦ (g r).1) = fairLaw :=
+  fairCoin_law r
+
+-- Both seeds are realized with positive probability.
+example : coinRule false ∈ fairCoinMechanism.support := coinRule_mem_support false
+
+example : coinRule true ∈ fairCoinMechanism.support := coinRule_mem_support true
+
+-- Seed `true`: truth gives the poor outcome `false`, the lie gives the good outcome `true`.
+example : (coinRule true MaximalInRange.highTrue).1 = false := by
+  norm_num [coinRule, MaximalInRange.highTrue]
+
+example : (coinRule true (Function.update MaximalInRange.highTrue () fun _ ↦ 0)).1 = true := by
+  simp [coinRule]
+
+-- Seed `false` rewards the truth instead.
+example : (coinRule false MaximalInRange.highTrue).1 = true := by
+  norm_num [coinRule, MaximalInRange.highTrue]
+
+example : fairCoinMechanism.IsTruthfulInExpectation MaximalInRange.utility :=
+  fairCoin_isTruthfulInExpectation
+
+example : ¬ fairCoinMechanism.IsUniversallyTruthful MaximalInRange.utility :=
+  fairCoin_not_isUniversallyTruthful
+
+end MathlibExtTest.GameTheory.MechanismDesign.MaximalInDistributionalRange
