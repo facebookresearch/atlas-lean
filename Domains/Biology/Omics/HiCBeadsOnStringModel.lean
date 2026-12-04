@@ -41,9 +41,11 @@ of the counts, the product over the pairs `i < j` of the Poisson laws.
 * `contactCountLaw_of_dist_eq_mul`: for pairwise distinct bead positions, multiplying every
   distance by `r > 0` and replacing `β₀` by `β₀ - β₁ log r` leaves the law unchanged, so the counts
   determine the configuration at most up to similarity transformations.
-* `not_exists_dist_of_contactCountLaw`: for `n ≥ 2` loci, no map from laws of the counts to
-  distance matrices recovers the pairwise distances of every configuration with pairwise distinct
-  bead positions, whatever the coefficients: the absolute scale is not determined by the law.
+* `not_exists_dist_of_contactCountLaw`: for `n ≥ 2` loci and every coefficient vector `β`, no map
+  from laws of the counts to distance matrices recovers the pairwise distances of every
+  configuration with pairwise distinct bead positions from its law under `β.rescale c` for every
+  `c > 0`: even with `β₁` and the feature coefficients known, the intercept and the absolute scale
+  are not determined by the law.
 
 ## References
 
@@ -174,19 +176,20 @@ theorem contactCountLaw_of_dist_eq_mul (F : LocusFeatures n) (β : Coefficients)
   funext p
   rw [contactRate_of_dist_eq_mul F β hr h (hx.ne (ne_of_lt p.2))]
 
-/-- **The Hi-C counts do not determine the absolute scale.** For `n ≥ 2` loci and all features
-`F`, there is no map `D` from laws on `LocusPair n → ℕ` to distance matrices with
-`D (contactCountLaw F β x) i j = dist (x i) (x j)` for every coefficient vector `β`, every
-configuration `x` with pairwise distinct bead positions and all loci `i`, `j`.
+/-- **The Hi-C counts do not determine the absolute scale.** For `n ≥ 2` loci, all features `F`
+and every coefficient vector `β`, there is no map `D` from laws on `LocusPair n → ℕ` to distance
+matrices with `D (contactCountLaw F (β.rescale c) x) i j = dist (x i) (x j)` for every `c > 0`,
+every configuration `x` with pairwise distinct bead positions and all loci `i`, `j`: even with
+`β₁`, `βenz`, `βgcc` and `βmap` known, the counts cannot tell the intercept from the scale.
 
 Source: M. Hu, K. Deng, Z. Qin, J. Dixon, S. Selvaraj, J. Fang, B. Ren and J. S. Liu, "Bayesian
 inference of spatial organizations of chromosomes", PLoS Computational Biology 9 (2013) e1002893,
 Text S1, Section 1.4, "Normalization of the scale", and Figure S2C–D (the scale is adjusted
 against FISH distances). -/
-theorem not_exists_dist_of_contactCountLaw (hn : 2 ≤ n) (F : LocusFeatures n) :
+theorem not_exists_dist_of_contactCountLaw (hn : 2 ≤ n) (F : LocusFeatures n) (β : Coefficients) :
     ¬ ∃ D : Measure (LocusPair n → ℕ) → Fin n → Fin n → ℝ,
-      ∀ (β : Coefficients) (x : Configuration n), Function.Injective x →
-        D (contactCountLaw F β x) = fun i j => dist (x i) (x j) := by
+      ∀ c : ℝ, 0 < c → ∀ x : Configuration n, Function.Injective x →
+        D (contactCountLaw F (β.rescale c) x) = fun i j => dist (x i) (x j) := by
   rintro ⟨D, hD⟩
   set e : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1 with he_def
   have he : ‖e‖ = 1 := by simp [he_def]
@@ -203,10 +206,13 @@ theorem not_exists_dist_of_contactCountLaw (hn : 2 ≤ n) (F : LocusFeatures n) 
     (smul_right_injective (EuclideanSpace ℝ (Fin 3)) two_ne_zero).comp hx
   have hxy : ∀ i j, dist (y i) (y j) = 2 * dist (x i) (x j) := fun i j => by
     rw [hy_def, dist_smul₀, Real.norm_two]
-  set β : Coefficients := ⟨0, 0, 0, 0, 0⟩
-  have hlaw := contactCountLaw_of_dist_eq_mul F β two_pos hx hxy
-  have h1 := hD (β.rescale 2) y hy
-  rw [hlaw, hD β x hx] at h1
+  have hone : β.rescale 1 = β := by
+    cases β
+    simp [Coefficients.rescale]
+  have h1 := hD 2 two_pos y hy
+  have h0 := hD 1 one_pos x hx
+  rw [hone] at h0
+  rw [contactCountLaw_of_dist_eq_mul F β two_pos hx hxy, h0] at h1
   have h01 := congrFun (congrFun h1 ⟨0, by omega⟩) ⟨1, by omega⟩
   rw [hxy] at h01
   have hd : dist (x ⟨0, by omega⟩) (x ⟨1, by omega⟩) = 1 := by
