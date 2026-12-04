@@ -35,8 +35,9 @@ reference player's signal.
   source. If `R` is strictly proper on full-support reports and the model is stochastically
   relevant, every false announcement is strictly worse than the truth at every type, against
   truthful others, and truthful reporting is a Bayesian Nash equilibrium.
-* `SignalModel.mrz_prop1_of_isStrictlyProper`, `SignalModel.mrz_prop1_logRule`: the same for any
-  strictly proper rule, and for the original real logarithmic rule.
+* `SignalModel.isBayesNash_truthful_and_condInterim_lt_of_isStrictlyProper`,
+  `SignalModel.isBayesNash_truthful_and_condInterim_lt_logRule`: the same for any strictly proper
+  rule, and for the original real logarithmic rule.
 * `SignalModel.forall_condInterim_deviate_lt_iff`: with such a rule, strict incentives at every
   type are equivalent to stochastic relevance.
 * `SignalModel.condInterim_deviate_eq_of_peerPosterior_eq`: two signals with equal peer
@@ -219,8 +220,8 @@ theorem isBayesNash_truthful (ρ : PeerAssignment ι) {R : ScoringRule S}
 /-- **Proposition 1 for strictly proper rules.** For a strictly proper scoring rule and a
 stochastically relevant model, truthful reporting is a Bayesian Nash equilibrium, and every
 false announcement at every signal is strictly worse than the truth. -/
-theorem mrz_prop1_of_isStrictlyProper (ρ : PeerAssignment ι) {R : ScoringRule S}
-    (hR : IsStrictlyProper S R) (hrel : M.StochasticallyRelevant) :
+theorem isBayesNash_truthful_and_condInterim_lt_of_isStrictlyProper (ρ : PeerAssignment ι)
+    {R : ScoringRule S} (hR : IsStrictlyProper S R) (hrel : M.StochasticallyRelevant) :
     (M.game ρ R).IsBayesNash truthful ∧
       ∀ (i : ι) (c a : S), a ≠ c →
         (M.game ρ R).condInterim (Function.update truthful i (fun _ => a)) i c <
@@ -232,7 +233,8 @@ theorem mrz_prop1_of_isStrictlyProper (ρ : PeerAssignment ι) {R : ScoringRule 
 positive likelihoods keep away from zero reports, truthful reporting is a Bayesian Nash
 equilibrium of a stochastically relevant model, and every false announcement is strictly
 worse. -/
-theorem mrz_prop1_logRule (ρ : PeerAssignment ι) (hrel : M.StochasticallyRelevant) :
+theorem isBayesNash_truthful_and_condInterim_lt_logRule (ρ : PeerAssignment ι)
+    (hrel : M.StochasticallyRelevant) :
     (M.game ρ (ProperScoring.logRule S)).IsBayesNash truthful ∧
       ∀ (i : ι) (c a : S), a ≠ c →
         (M.game ρ (ProperScoring.logRule S)).condInterim
