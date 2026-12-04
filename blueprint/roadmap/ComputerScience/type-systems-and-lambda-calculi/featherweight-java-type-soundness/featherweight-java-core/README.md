@@ -44,7 +44,7 @@
 - [Small-step reduction of Featherweight Java](step.md)
 - [Left-to-right reduction of argument lists](args-step.md)
 - [Multi-step reduction](steps.md)
-- [Superclass chains are bounded by the table size](supers-length-le.md)
+- [The superclass chain is at most one longer than the class table](supers-length-le.md)
 - [The root class has no fields](fields-object.md)
 - [Fields of a class extend those of its superclass](fields-step.md)
 - [Method type lookup finds a locally declared method](mtype-step-some.md)

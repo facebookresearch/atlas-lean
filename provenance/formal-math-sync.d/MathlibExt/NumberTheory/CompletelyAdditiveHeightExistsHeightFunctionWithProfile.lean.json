@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CompletelyAdditiveHeightExistsHeightFunctionWithProfile.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "53885323efaf7a19d20dcf5ff40a9d3879afc1fb772a5f8287fc396e4c757b70", "rationale": "Move and prove the polynomial-profile inversion and the corresponding canonical prime-height formula, preserving the statement and docstring. Also: Prove the prime-harmonic asymptotic and its real-cutoff order using the polynomial profile inversion. Also: Reuse the pinned Mathlib prime number theorem at real cutoffs and the unscaled power-over-log limit."}
+  ]
+}

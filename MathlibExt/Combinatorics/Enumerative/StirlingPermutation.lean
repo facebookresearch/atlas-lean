@@ -11,6 +11,21 @@ module
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Data.Fintype.Fin
 
+/-!
+# Stirling permutations
+
+A word of length `2 * n` is a Stirling permutation of order `n` when each letter from
+`1` through `n` occurs exactly twice, there are no other letters, and every letter between
+two equal letters is strictly greater than them.
+
+## References
+
+* Laura Colmenarejo, Jennifer Elder, Kimberly J. Harry, Dorian Smith, Aleyah Dawkins,
+  Pamela E. Harris, Selvi Kara, and Bridget Eileen Tenner,
+  *On the Lucky and Displacement Statistics of Stirling Permutations*,
+  Journal of Integer Sequences 27 (2024), Article 24.6.7, pp. 1–24, Definition 4 (p. 3).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt
@@ -35,6 +50,24 @@ instance instDecidableIsStirlingPermutation (n : ℕ) (w : Fin (2 * n) → ℕ) 
     Decidable (IsStirlingPermutation n w) := by
   unfold IsStirlingPermutation
   infer_instance
+
+/-- **Alphabet bound for a Stirling permutation.** Every letter of a Stirling permutation of
+order `n` lies in the interval `[1, n]`. -/
+theorem IsStirlingPermutation.letter_mem_Icc {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) (i : Fin (2 * n)) : w i ∈ Finset.Icc 1 n :=
+  hw.1 i
+
+/-- **Stirling permutation from list counts.** A word of length `2 * n` is a Stirling
+permutation of order `n` if all its letters lie in `[1, n]`, each letter in `[1, n]` has
+list count two, and every letter strictly between equal entries is greater than them. -/
+theorem IsStirlingPermutation.of_count_ofFn {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hmem : ∀ i, w i ∈ Finset.Icc 1 n)
+    (hcount : ∀ v ∈ Finset.Icc 1 n, (List.ofFn w).count v = 2)
+    (hbetween : ∀ ⦃i j k⦄, i < j → j < k → w i = w k → w i < w j) :
+    IsStirlingPermutation n w := by
+  refine ⟨hmem, fun v hv => by simpa only [List.count_ofFn] using hcount v hv, ?_⟩
+  intro v _ i j k hij hjk hi hk
+  exact hi ▸ hbetween hij hjk (hi.trans hk.symm)
 
 /-- **Letter multiplicities in a Stirling permutation.** If `w` is a Stirling permutation of
 order `n`, then `List.ofFn w` contains each letter in `[1, n]` twice and no other letters. -/

@@ -24,5 +24,5 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 
 ## Related topics
 
-- [Logic of bunched implications](../../proof-theory/logic-of-bunched-implications.md): the logic whose provability is shown undecidable here.
+- [Logic of bunched implications](../../proof-theory/bunched-implications-foundations/README.md): the logic whose provability is shown undecidable here.
 - [Substructural sequent calculi beyond classical linear logic](../../proof-theory/substructural-calculi-beyond-classical-linear-logic.md): sequent calculi that restrict the structural rules, and the proof theory of the calculi whose decision problems are studied here.
