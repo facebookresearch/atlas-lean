@@ -48,8 +48,7 @@ variable {α : Type*} {L : ℕ} {A B p q v : List α}
 
 /-- **Windows of a word.** For a window length `L` and a word `s`, `windows L s` lists the
 factors `(s.drop i).take L` of `s` for `i < |s| + 1 - L`, in order of the starting position `i`;
-each entry has length `L`, there are `|s| + 1 - L` of them, and the list is empty when
-`|s| < L`.
+there are `|s| + 1 - L` of them, and the list is empty when `|s| < L`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
 sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
@@ -60,11 +59,12 @@ def windows (L : ℕ) (s : List α) : List (List α) :=
 
 /-- **Number of windows of a word.** A word `s` has `|s| + 1 - L` windows of length `L`: one for
 each starting position `t` with `t + L ≤ |s|`, truncated subtraction giving `0` when `|s| < L`.
+This count is the number of starting positions at which a read of length `L` fits in `s`.
 
 Source: G. Bresler, M. Bresler and D. Tse, *Optimal assembly for high throughput shotgun
-sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Lower bounds", subsection
-"Coverage bound", where reads of length `L` of a sequence of length `G` start at one of
-`G - L + 1` positions. -/
+sequencing*, BMC Bioinformatics 14 (Suppl 5) (2013), S18, Section "Problem statement", where `N`
+noiseless reads of a fixed length `L` are drawn uniformly and independently from a sequence of
+length `G`. -/
 @[simp] theorem length_windows (L : ℕ) (s : List α) :
     (windows L s).length = s.length + 1 - L := by
   simp [windows]
@@ -84,29 +84,6 @@ private theorem windows_cons (L : ℕ) (a : α) (s : List α) :
   · have h₁ : s.length + 1 + 1 - L = 0 := by omega
     have h₂ : s.length + 1 - L = 0 := by omega
     simp [windows, h₁, h₂, Nat.not_le.2 h]
-
-/-- Windows starting inside `p` see only the first `L - 1` letters of what follows `p`. -/
-private theorem windows_append_left (hL : 1 ≤ L) (hq : L - 1 ≤ q.length) :
-    windows L (p ++ q) = windows L (p ++ q.take (L - 1)) ++ windows L q := by
-  induction p with
-  | nil =>
-      have h : (q.take (L - 1)).length < L := by rw [List.length_take]; omega
-      simp [windows_eq_nil h]
-  | cons a p ih =>
-      have hhead : (a :: (p ++ q)).take L = (a :: (p ++ q.take (L - 1))).take L := by
-        have h₁ : a :: (p ++ q) = (a :: p) ++ q := rfl
-        have h₂ : a :: (p ++ q.take (L - 1)) = (a :: p) ++ q.take (L - 1) := rfl
-        have hmin : min (L - (a :: p).length) (L - 1) = L - (a :: p).length := by
-          simp only [List.length_cons]; omega
-        rw [h₁, h₂, List.take_append, List.take_append, List.take_take, hmin]
-      have hc₁ : L ≤ (p ++ q).length + 1 := by rw [List.length_append]; omega
-      have hc₂ : L ≤ (p ++ q.take (L - 1)).length + 1 := by
-        rw [List.length_append, List.length_take]; omega
-      simp only [List.cons_append]
-      rw [windows_cons, windows_cons]
-      simp only [hc₁, hc₂, ↓reduceIte]
-      rw [ih, hhead]
-      simp
 
 /-- Windows starting inside `q`, or straddling the junction, see only the last `L - 1` letters
 of `p`. -/
