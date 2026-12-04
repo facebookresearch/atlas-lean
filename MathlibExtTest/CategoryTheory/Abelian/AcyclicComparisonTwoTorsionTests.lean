@@ -88,11 +88,13 @@ private instance : Mono inclusion :=
     intro x y h
     fin_cases x <;> fin_cases y
     · rfl
-    · have h' : (0 : ZMod 4) = 2 := by
-        simpa only [map_zero, inclusion_one] using h
+    · change inclusion.hom (0 : ZMod 2) = inclusion.hom (1 : ZMod 2) at h
+      have h' : (0 : ZMod 4) = 2 :=
+        inclusion.hom.map_zero.symm.trans (h.trans inclusion_one)
       exact False.elim ((by decide : (0 : ZMod 4) ≠ 2) h')
-    · have h' : (2 : ZMod 4) = 0 := by
-        simpa only [map_zero, inclusion_one] using h
+    · change inclusion.hom (1 : ZMod 2) = inclusion.hom (0 : ZMod 2) at h
+      have h' : (2 : ZMod 4) = 0 :=
+        inclusion_one.symm.trans (h.trans inclusion.hom.map_zero)
       exact False.elim ((by decide : (2 : ZMod 4) ≠ 0) h')
     · rfl)
 
@@ -103,15 +105,16 @@ private def S : ShortComplex C := ShortComplex.mk inclusion quotient (by
   ext x
   change quotient.hom (inclusion.hom x) = (0 : ZMod 2)
   fin_cases x
-  · simp only [map_zero]
-  · rw [inclusion_one, quotient_two])
+  · change quotient.hom (inclusion.hom (0 : ZMod 2)) = 0
+    exact (congrArg quotient.hom inclusion.hom.map_zero).trans quotient.hom.map_zero
+  · change quotient.hom (inclusion.hom (1 : ZMod 2)) = 0
+    exact (congrArg quotient.hom inclusion_one).trans quotient_two)
 
 private theorem hS : S.ShortExact where
   exact := by
     rw [S.exact_iff_of_hasForget]
+    change ∀ x : ZMod 4, quotient.hom x = 0 → ∃ y : ZMod 2, inclusion.hom y = x
     intro x hx
-    change quotient.hom x = 0 at hx
-    change ∃ y : ZMod 2, inclusion.hom y = x
     fin_cases x
     · exact ⟨0, inclusion.hom.map_zero⟩
     · exact False.elim ((by decide : (1 : ZMod 2) ≠ 0) (quotient_one.symm.trans hx))
@@ -257,7 +260,8 @@ example : boundaryClass ≠ 0 := higher_boundary_nonzero
 
 example : (-δ) identityClass = boundaryClass := by
   have hs := F.rightDerivedConnecting_sign_of_twoTorsion sequence hN 0
-  have he : -δ = δ := by simpa only [zero_add, pow_one, neg_one_zsmul, δ] using hs
+  change ((-1 : ℤ) ^ (0 + 1)) • δ = δ at hs
+  have he : -δ = δ := by simpa only [zero_add, pow_one, neg_one_zsmul] using hs
   exact congrArg (fun f => f identityClass) he
 
 example :

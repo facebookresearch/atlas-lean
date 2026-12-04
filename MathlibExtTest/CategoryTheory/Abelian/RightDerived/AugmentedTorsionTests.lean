@@ -76,20 +76,19 @@ private instance : Mono triple := by
   have hh : (3 : ℤ) * x = 3 * y := by simpa [triple] using h
   exact mul_left_cancel₀ (by decide : (3 : ℤ) ≠ 0) hh
 
-private def reduction : Z ⟶ B where
-  hom :=
-    { toFun := fun z => (z : ZMod 3)
-      map_add' := by intro x y; exact Int.cast_add x y
-      map_smul' := by
-        intro r z
-        change ((r * z : ℤ) : ZMod 3) = (r : ZMod 3) * (z : ZMod 3)
-        exact Int.cast_mul r z }
+private def reduction : Z ⟶ B := ModuleCat.ofHom
+  { toFun := fun z => (z : ZMod 3)
+    map_add' := by intro x y; exact Int.cast_add x y
+    map_smul' := by
+      intro r z
+      change ((r * z : ℤ) : ZMod 3) = (r : ZMod 3) * (z : ZMod 3)
+      exact Int.cast_mul r z }
 
 private lemma reduction_one : reduction.hom (1 : ℤ) = (1 : ZMod 3) := rfl
 
 private lemma triple_kills (x : B) : (3 : ℤ) • x = 0 := by
-  change (3 : ℤ) • (x : ZMod 3) = 0
-  rw [zsmul_eq_mul, show ((3 : ℤ) : ZMod 3) = 0 by decide, zero_mul]
+  change ((3 : ℤ) : ZMod 3) * (x : ZMod 3) = 0
+  rw [show ((3 : ℤ) : ZMod 3) = 0 by decide, zero_mul]
 
 private theorem target_not_injective : ¬ Injective B := by
   intro hI
@@ -106,7 +105,7 @@ private theorem target_not_injective : ¬ Injective B := by
       _ = reduction.hom (1 : ℤ) := hv
       _ = (1 : ZMod 3) := reduction_one
   have hz : b.hom ((3 : ℤ) • (1 : ℤ)) = 0 :=
-    (b.hom.map_zsmul (3 : ℤ) (1 : ℤ)).trans (triple_kills (b.hom 1))
+    (b.hom.map_smul (3 : ℤ) (1 : ℤ)).trans (triple_kills (b.hom 1))
   have hz' : b.hom (3 : ℤ) = 0 := by
     simpa only [smul_eq_mul, mul_one] using hz
   exact (by decide : (0 : ZMod 3) ≠ 1) (hz'.symm.trans hb)
@@ -186,14 +185,14 @@ example : derivedTwo ≠ 0 := by
 example : (3 : ℤ) • classTwo = 0 := by
   calc
     (3 : ℤ) • classTwo = classMap.hom ((3 : ℤ) • (2 : ZMod 3)) :=
-      (classMap.hom.map_zsmul _ _).symm
+      (classMap.hom.map_smul _ _).symm
     _ = classMap.hom 0 := congrArg classMap.hom (triple_kills _)
     _ = 0 := classMap.hom.map_zero
 
 example : (3 : ℤ) • derivedTwo = 0 := by
   calc
     (3 : ℤ) • derivedTwo = (comparison.hom.comp classMap.hom) ((3 : ℤ) • (2 : ZMod 3)) :=
-      ((comparison.hom.comp classMap.hom).map_zsmul _ _).symm
+      ((comparison.hom.comp classMap.hom).map_smul _ _).symm
     _ = (comparison.hom.comp classMap.hom) 0 :=
       congrArg (comparison.hom.comp classMap.hom) (triple_kills _)
     _ = 0 := (comparison.hom.comp classMap.hom).map_zero
@@ -333,7 +332,7 @@ example : (3 : ℤ) • directionalPoint = 0 := by
   calc
     (3 : ℤ) • directionalPoint =
         ((U ⋙ F).toRightDerivedZero.app S).hom ((3 : ℤ) • (2 : ZMod 3)) :=
-      (((U ⋙ F).toRightDerivedZero.app S).hom.map_zsmul (3 : ℤ) (2 : ZMod 3)).symm
+      (((U ⋙ F).toRightDerivedZero.app S).hom.map_smul (3 : ℤ) (2 : ZMod 3)).symm
     _ = ((U ⋙ F).toRightDerivedZero.app S).hom 0 :=
       congrArg ((U ⋙ F).toRightDerivedZero.app S).hom (triple_kills _)
     _ = 0 := ((U ⋙ F).toRightDerivedZero.app S).hom.map_zero
