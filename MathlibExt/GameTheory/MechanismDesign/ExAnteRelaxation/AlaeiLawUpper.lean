@@ -12,13 +12,13 @@ public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.AlaeiProgra
 public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.GeneralAuction
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FunProp
 
 @[expose] public section
 
 /-! # The sharp ex ante bound for arbitrary regular laws
 
-Bidders have independent values with arbitrary probability laws `μ i` on `[0, ∞)`: atoms and unbounded support are allowed whenever raw regularity holds. Regularity is `SingleItemPricing.IsRegular`, concavity on
+Bidders have independent values with probability laws `μ i` on `[0, ∞)`. Atoms and unbounded
+support are allowed when raw regularity holds: `SingleItemPricing.IsRegular` means concavity on
 `(0, 1]` of the raw curve `R q = q P(q)` with `P(q) = sup {v | q ≤ μ [v, ∞)}` (ties accept).
 Anonymous pricing at `p` earns the actual expectation `∫ anonymousReceipt p d(∏ μ)`.
 
@@ -184,5 +184,22 @@ theorem integral_sum_payment_le_alaeiRho_mul_law (ν : ι → Measure ℝ)
   exact (integral_sum_payment_le_exAnteRevenue_raw ν h0 hpm hp hfeas hx hIC hIR
     (fun i => (hreg i).concaveOn_Icc (h0 i)) hbdd).trans
     (exAnteRevenue_revenueCurve_le_alaeiRho_mul ν h0 hreg hM)
+
+/-- If payments are integrable at every legal report, the interim incentive and participation
+conditions compare actual expected payments for all types in `[0, ∞)`. -/
+theorem integral_sum_payment_le_alaeiRho_mul_law_of_slices (ν : ι → Measure ℝ)
+    [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
+    {p x : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
+    (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
+    (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi ν))
+    (_hxs : MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.HasIntegrableReportSlices
+      (Measure.pi ν) x (fun _ => Ici 0))
+    (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
+      (interimPayment (Measure.pi ν) x i) 0 b)
+    (hIR : ∀ i, 0 ≤ truthfulUtility (interimAlloc (Measure.pi ν) p i)
+      (interimPayment (Measure.pi ν) x i) 0)
+    {M : ℝ} (hM : ∀ r, 0 < r → ∫ v, anonymousReceipt r v ∂Measure.pi ν ≤ M) :
+    ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤ alaeiRho * M :=
+  integral_sum_payment_le_alaeiRho_mul_law ν h0 hreg hpm hp hfeas hx hIC hIR hM
 
 end MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
