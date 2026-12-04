@@ -35,6 +35,9 @@ Concrete checks of every definition of
   `14`, and with `σ² = 0` (a Dirac random effect at `0`), dates `(-2, -5)` and the intercept and
   slope that give log-odds `ln 3` and `-ln 2`, it gives the event "counts `(5, 2)`" probability
   `7/72`.
+* The non-diagonal covariance structure `K' = [[2, 3], [3, 5]]` with `σ² = 7`: covariance `21`
+  of the two coordinates of the random effect law, and, under the model's law, the Gaussian law
+  `N(0, 35)` of the second coordinate of the random effect.
 * The variance share `varianceShare 3 5 7 = 45/52`.
 -/
 
@@ -284,6 +287,33 @@ example : (mixedModelLaw n t K (Real.log 3 + 2 * Real.log 6 / 3) (Real.log 6 / 3
     sigmoid_neg_log_two]
   simp [n, y, Nat.choose]
   norm_num
+
+/-- **A non-diagonal covariance structure.** `K' = [[2, 3], [3, 5]]`, which is `Bᵀ B` for
+`B = [[1, 1], [1, 2]]`.
+
+Source: A. Akbari, A. Perry, A. R. Barton et al., "Ancient DNA reveals pervasive directional
+selection across West Eurasia", Nature 654 (2026), Methods, Eq. (1). -/
+noncomputable def K' : Matrix (Fin 2) (Fin 2) ℝ := !![2, 3; 3, 5]
+
+private theorem posSemidef_smul_K' : ((7 : ℝ) • K').PosSemidef := by
+  have h : K' = (!![1, 1; 1, 2] : Matrix (Fin 2) (Fin 2) ℝ)ᴴ * !![1, 1; 1, 2] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [K', Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+  rw [h]
+  exact (posSemidef_conjTranspose_mul_self _).smul (by norm_num)
+
+example : cov[fun x => x 0, fun x => x 1; randomEffectLaw 7 K'] = 21 := by
+  rw [randomEffectLaw, covariance_eval_multivariateGaussian posSemidef_smul_K']
+  norm_num [K']
+
+example : (mixedModelLaw n t K' 2 3 7).map (fun z => z.1 1) = gaussianReal 0 35 := by
+  rw [show (fun z : EuclideanSpace ℝ (Fin 2) × (Fin 2 → ℕ) => z.1 1) =
+      (fun x : EuclideanSpace ℝ (Fin 2) => x 1) ∘ Prod.fst from rfl,
+    ← Measure.map_map (by fun_prop) measurable_fst, ← Measure.fst, mixedModelLaw,
+    Measure.fst_compProd, randomEffectLaw,
+    (measurePreserving_eval_multivariateGaussian posSemidef_smul_K').map_eq]
+  congr 1
+  norm_num [K']
 
 example : varianceShare 3 5 7 = 45 / 52 := by
   norm_num [varianceShare]
