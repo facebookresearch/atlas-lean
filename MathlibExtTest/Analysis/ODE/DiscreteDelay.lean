@@ -15,8 +15,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! Tests for delay differential equations with discrete delays: the first two steps of the
 method of steps for `y'(t) = -y(t - 1)` with history `1`, the exponential solution of
-`y' = -y` (a vanishing delay), the sign lemma, and the two lemmas on quasi-periodic functions,
-each with hypotheses satisfied by a concrete function. -/
+`y' = -y` (a vanishing delay), the sign lemma, the exponential bounds for a concrete
+quasi-periodic function, and the characteristic equation determining the exponent of a
+quasi-periodic solution, with and without a delay. -/
 
 open Set Real
 
@@ -133,21 +134,35 @@ example : ∃ m M, 0 < m ∧ ∀ t, 0 ≤ t →
     rw [hsin, exp_add, one_mul]
     ring
 
-/-- The characteristic equation for `p(t) = e^{t}`, which solves `p' = -p + 2 p(t - 0)` and has
-`p(s + 1) = e p(s)`: it gives `1 + 1 = 2 e^{0}`. -/
-example : (1 : ℝ) + 1 = 2 * exp (-(1 * 0)) :=
-  add_one_eq_mul_exp_of_add_period one_pos le_rfl (by fun_prop) (fun s _ => (exp_pos s).ne')
-    (fun s _ => by rw [exp_add, one_mul, mul_comm]) (fun t _ => by
-      convert (hasDerivAt_exp t).hasDerivWithinAt using 1
-      simp only [sub_zero]
-      ring)
+/-- **The exponent is determined.** A nowhere-zero solution of `p'(t) = -p(t) + 2 p(t - 0)` with
+`p(s + 1) = e^γ p(s)` has `γ = 1` (as `p(t) = e^t` does). -/
+example {p : ℝ → ℝ} {γ : ℝ} (hp : ContinuousOn p (Ici 0)) (hne : ∀ s, 0 ≤ s → p s ≠ 0)
+    (hper : ∀ s, 0 ≤ s → p (s + 1) = exp (γ * 1) * p s)
+    (hd : ∀ t, 0 ≤ t → HasDerivWithinAt p (-p t + 2 * p (t - 0)) (Ici t) t) : γ = 1 := by
+  have h := add_one_eq_mul_exp_of_add_period one_pos le_rfl hp hne hper hd
+  simp only [mul_zero, neg_zero, exp_zero, mul_one] at h
+  linarith
 
-/-- The characteristic equation for a constant solution of `p'(t) = -p(t) + p(t - 3)`: with
-period `1` and `γ = 0` it gives `0 + 1 = 1 · e^{0}`. -/
-example : (0 : ℝ) + 1 = 1 * exp (-(0 * 3)) :=
-  add_one_eq_mul_exp_of_add_period (p := fun _ => (1 : ℝ)) one_pos (by norm_num)
-    continuousOn_const (fun _ _ => one_ne_zero) (fun s _ => by simp) (fun t _ => by
-      convert hasDerivWithinAt_const t (Ici t) (1 : ℝ) using 1
-      ring)
+/-- **With a positive delay.** A nowhere-zero solution of `p'(t) = -p(t) + p(t - 1)` with
+`p(s + 1) = e^γ p(s)` has `γ = 0`, the only real root of `γ + 1 = e^{-γ}` (as a nonzero constant
+does). -/
+example {p : ℝ → ℝ} {γ : ℝ} (hp : ContinuousOn p (Ici 0)) (hne : ∀ s, 0 ≤ s → p s ≠ 0)
+    (hper : ∀ s, 0 ≤ s → p (s + 1) = exp (γ * 1) * p s)
+    (hd : ∀ t, 1 ≤ t → HasDerivWithinAt p (-p t + 1 * p (t - 1)) (Ici t) t) : γ = 0 := by
+  have h := add_one_eq_mul_exp_of_add_period one_pos zero_le_one hp hne hper hd
+  rw [one_mul, mul_one] at h
+  rcases lt_trichotomy γ 0 with hγ | hγ | hγ
+  · have : 1 < exp (-γ) := Real.one_lt_exp_iff.2 (by linarith)
+    linarith
+  · exact hγ
+  · have : exp (-γ) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+    linarith
+
+/-- The hypotheses of the previous example hold for the constant `1`. -/
+example : ContinuousOn (fun _ : ℝ => (1 : ℝ)) (Ici 0) ∧
+    (∀ s : ℝ, 0 ≤ s → (fun _ : ℝ => (1 : ℝ)) (s + 1) = exp (0 * 1) * (fun _ : ℝ => (1 : ℝ)) s) ∧
+    ∀ t : ℝ, 1 ≤ t → HasDerivWithinAt (fun _ : ℝ => (1 : ℝ)) (-1 + 1 * 1) (Ici t) t :=
+  ⟨continuousOn_const, fun _ _ => by simp, fun t _ => by
+    simpa using hasDerivWithinAt_const t (Ici t) (1 : ℝ)⟩
 
 end MathlibExtTest.Analysis.ODE.DiscreteDelay

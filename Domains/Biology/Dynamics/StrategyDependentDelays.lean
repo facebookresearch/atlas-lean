@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Domains.Biology.Dynamics.Replicator
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import MathlibExt.Analysis.SpecialFunctions.LambertWFunction
+public import MathlibExt.Analysis.SpecialFunctions.LambertWPrincipalBranch
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -46,19 +46,21 @@ with history `x = φ_x`, `p = φ_p` on `[-τ_M, 0]`, `τ_M = max τ_C τ_D`.
 ## Main definitions
 
 * `IsSolution`: solutions `(x, p)` of the system with a given history.
-* `stationaryFunction`: the function `F` whose zeros are the stationary frequencies.
+* `stationaryFunction`: the stationary-state function `F` of equation (13) of the source.
 * `growthRate`: the growth rate `λ(x) = (τ_C - τ_D)⁻¹ log (U_C(x) / U_D(x))`.
 * `IsStationaryFrequency`: the frequencies that some solution keeps for all `t ≥ 0`.
 
 ## Main results
 
-* `isSolution_of_population`: for `τ_C ≥ 0`, populations solving
-  `p_i' = -p_i + p_i(t - τ_i) U_i(t - τ_i)` with `p_C + p_D ≠ 0` give a solution `(p_C / p, p)`.
+* `isSolution_of_population`: for `τ_C ≥ 0`, populations `p_C`, `p_D` continuous on `[-τ_M, ∞)`,
+  with `p_C + p_D ≠ 0` there and right derivatives `p_i' = -p_i + p_i(t - τ_i) U_i(t - τ_i)` at
+  every `t ≥ 0`, give a solution `(p_C / p, p)`.
 * `wellPosed`: for nonnegative payoffs and delays and a continuous history with `0 ≤ φ_x ≤ 1`,
   `φ_p ≥ 0` and `φ_p(0) > 0`, there is a solution, it has `0 ≤ x ≤ 1` and `p > 0` for `t ≥ 0`, and
   every solution with that history agrees with it on `[-τ_M, ∞)`.
 * `isSolution_stationary`: for `τ_C ≠ τ_D`, if `F(x̄) = 0` and `U_C(x̄), U_D(x̄) > 0`, then
-  `x ≡ x̄`, `p(t) = p₀ e^{λ(x̄) t}` is a solution for every `p₀ ≠ 0`.
+  `x ≡ x̄`, `p(t) = p₀ e^{λ(x̄) t}` is a solution for every `p₀ ≠ 0`, with the same formulas as
+  history.
 * `IsSolution.stationary`, `isStationaryFrequency_iff`: for `τ_C, τ_D ≥ 0`, `τ_C ≠ τ_D` and
   `x̄ ∈ (0, 1)` with `U_C(x̄), U_D(x̄) > 0`, `x̄` is a stationary frequency iff `F(x̄) = 0`, and the
   population of every solution with frequency `x̄` lies between two multiples of `e^{λ(x̄) t}`, so
@@ -67,23 +69,26 @@ with history `x = φ_x`, `p = φ_p` on `[-τ_M, 0]`, `τ_M = max τ_C τ_D`.
   `x̄ ∈ (0, 1)` with `U_C(x̄) ≥ 0` is stationary iff `(x̄, 1 - x̄)` is a rest point of the
   replicator dynamics of the game, that is, when `b - d + c - a ≠ 0`, iff
   `x̄ = (b - d) / (b - d + c - a)`.
-* `stationaryFunction_examples`: for unequal delays, a zero of `F` can stop being one when the
-  delays change or when a constant is added to a column of the payoff matrix, which moves no
-  interior rest point of the replicator dynamics.
+* `stationaryFunction_examples`: for one game with unequal delays, a zero of `F` stops being one
+  when the delays change and when a constant is added to a column of the payoff matrix, which
+  moves no interior rest point of the replicator dynamics.
 * `stagHunt_stationaryFrequency`, `stagHunt_one_lt_of_growthRate_pos`: for the stag hunt
   `!![a, 0; β a, β a]` with `a, β > 0` and delays `τ_C ≥ 0`, `τ_D > 0`, `τ_C ≠ τ_D`, the only
   positive zero of `F` is
-  `(τ_D a β^{τ_C / (τ_C - τ_D)} / W_p(τ_D β a e^{τ_D}))^{(τ_C - τ_D) / τ_D}`; for `β ≤ 1` and
-  `τ_D ≥ 0`, a positive growth rate at a positive zero of `F` needs `a β > 1`, so `a > 1`.
+  `(τ_D a β^{τ_C / (τ_C - τ_D)} / W_p(τ_D β a e^{τ_D}))^{(τ_C - τ_D) / τ_D}`, with `W_p` the
+  principal branch `lambertW` of the Lambert function; for `0 < β ≤ 1`, `τ_D ≥ 0` and
+  `τ_C ≠ τ_D`, a positive growth rate at a positive zero of `F` needs `a β > 1`, so `a > 1`.
 
 ## Implementation notes
 
 The populations `(p_C, p_D) = (x p, (1 - x) p)` solve a delay differential equation whose
-right-hand side, extended from the nonnegative quadrant by positive parts, is globally Lipschitz;
-`MathlibExt.Analysis.ODE.DiscreteDelay` gives its well-posedness by the method of steps. Every
-solution keeps `0 ≤ x ≤ 1` and `p > 0`, step by step, so it is a solution of that equation. At a
-stationary frequency `x̄ ∈ (0, 1)`, the frequency equation forces
-`p(t - τ_C) U_C(x̄) = p(t - τ_D) U_D(x̄)`, so `e^{-λ t} p(t)` is periodic with period
+right-hand side, extended from the nonnegative quadrant by positive parts, is globally Lipschitz
+for any payoffs; `MathlibExt.Analysis.ODE.DiscreteDelay` gives its well-posedness by the method of
+steps. For nonnegative payoffs and delays and a history with `0 ≤ φ_x ≤ 1` and `φ_p ≥ 0`, every
+solution keeps `0 ≤ x ≤ 1` and `p > 0` for `t ≥ 0`, step by step, so it is a solution of that
+equation. For delays `τ_C, τ_D ≥ 0` with `τ_C ≠ τ_D` and a stationary frequency `x̄ ∈ (0, 1)`
+with `U_C(x̄), U_D(x̄) > 0`, the frequency equation forces `p(t - τ_C) U_C(x̄) = p(t - τ_D) U_D(x̄)`
+for `t ≥ τ_M`, so `e^{-λ t} p(t)`, with `λ = λ(x̄)`, is periodic on `[0, ∞)` with period
 `|τ_C - τ_D|`, and averaging the population equation over a period gives `F(x̄) = 0`
 (`MathlibExt.Analysis.ODE.DiscreteDelay.add_one_eq_mul_exp_of_add_period`).
 
@@ -100,6 +105,7 @@ open Set Filter Function
 open scoped Topology NNReal Matrix
 
 open MathlibExt.Biology.Dynamics
+open MetaMathlibExt (lambertW lambertW_mul_exp)
 
 namespace Domains.Biology.Dynamics.StrategyDependentDelays
 
@@ -119,8 +125,8 @@ def payoff (u v x : ℝ) : ℝ := u * x + v * (1 - x)
 `  - (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D)) x(t)) / p(t)` and
 `p'(t) = -p(t) + x(t - τ_C) p(t - τ_C) U_C(x(t - τ_C))`
 `  + (1 - x(t - τ_D)) p(t - τ_D) U_D(x(t - τ_D))`,
-with `U_C = payoff a b` and `U_D = payoff c d`. No sign is imposed on the history; the intended
-delays are `τ_C, τ_D ≥ 0`.
+with `U_C(y) = a y + b (1 - y)` and `U_D(y) = c y + d (1 - y)`. No sign is imposed on the
+history; the intended delays are `τ_C, τ_D ≥ 0`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, equations (5), (7) and
 (8). -/
@@ -338,15 +344,6 @@ private theorem continuous_popField (a b c d : ℝ) :
 
 /-! ### Every solution keeps `0 ≤ x ≤ 1` and `p > 0` -/
 
--- A step `h > 0` at most every positive delay.
-private theorem exists_step (τC τD : ℝ) :
-    ∃ h > 0, (τC ≤ 0 ∨ h ≤ τC) ∧ (τD ≤ 0 ∨ h ≤ τD) := by
-  rcases le_or_gt τC 0 with hC | hC <;> rcases le_or_gt τD 0 with hD | hD
-  · exact ⟨1, one_pos, Or.inl hC, Or.inl hD⟩
-  · exact ⟨τD, hD, Or.inl hC, Or.inr le_rfl⟩
-  · exact ⟨τC, hC, Or.inr le_rfl, Or.inl hD⟩
-  · exact ⟨min τC τD, lt_min hC hD, Or.inr (min_le_left _ _), Or.inr (min_le_right _ _)⟩
-
 section Solution
 
 variable {a b c d τC τD : ℝ} {φx φp x p : ℝ → ℝ}
@@ -386,8 +383,9 @@ theorem IsSolution.hasDerivWithinAt_popD (h : IsSolution a b c d τC τD φx φp
 /-- **Frequency form of the population equations with strategy-dependent delays.** Let `τ_C ≥ 0`,
 let `p_C` and `p_D` be continuous on `[-τ_M, ∞)` with `p = p_C + p_D ≠ 0` there, and let them
 have, at every `t ≥ 0`, right derivatives `p_C'(t) = -p_C(t) + p_C(t - τ_C) U_C(x(t - τ_C))` and
-`p_D'(t) = -p_D(t) + p_D(t - τ_D) U_D(x(t - τ_D))`, where `x = p_C / p`. Then the frequency
-`x = p_C / p` and the size `p` solve the system, with history `(x, p)` on `[-τ_M, 0]`.
+`p_D'(t) = -p_D(t) + p_D(t - τ_D) U_D(x(t - τ_D))`, where `x = p_C / p`,
+`U_C(y) = a y + b (1 - y)` and `U_D(y) = c y + d (1 - y)`. Then the frequency `x = p_C / p` and
+the size `p` solve the system, with history `(x, p)` on `[-τ_M, 0]`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.A, equations (4)–(7). -/
 theorem isSolution_of_population {pC pD : ℝ → ℝ} (hCc : ContinuousOn pC (Ici (-max τC τD)))
@@ -431,7 +429,9 @@ theorem IsSolution.mem_Icc_and_pos (h : IsSolution a b c d τC τD φx φp x p) 
   have hr0 : 0 ≤ r := le_max_of_le_left hτC
   have hφp0 : 0 ≤ φp 0 := hφp 0 ⟨by linarith, le_rfl⟩
   have hpos : ∀ s, 0 ≤ s → 0 < p s := fun s hs => h.size_pos hτC hφp0 hs
-  obtain ⟨k, hk, hkC, hkD⟩ := exists_step τC τD
+  obtain ⟨k, hk, hkτ⟩ := exists_step (![τC, τD] : Fin 2 → ℝ)
+  have hkC : τC ≤ 0 ∨ k ≤ τC := by simpa using hkτ 0
+  have hkD : τD ≤ 0 ∨ k ≤ τD := by simpa using hkτ 1
   -- Continuity of `x` and of the populations on `[0, ∞)`.
   have hxc : ContinuousOn x (Ici 0) := h.continuousOn_freq.mono fun s hs => by
     simp only [mem_Ici] at hs ⊢; linarith
@@ -777,11 +777,12 @@ end WellPosed
 /-! ### Stationary frequencies -/
 
 /-- **Stationary-state function of the replicator dynamics with strategy-dependent delays.** For
-payoffs `a, b, c, d` and delays `τ_C, τ_D`, with `U_C = payoff a b` and `U_D = payoff c d`,
+payoffs `a, b, c, d` and delays `τ_C, τ_D`, with `U_C(x) = a x + b (1 - x)` and
+`U_D(x) = c x + d (1 - x)`, it is
 `F(x) = (τ_C - τ_D)⁻¹ log (U_C(x) / U_D(x)) + 1 - U_D(x) ^ (τ_C / (τ_C - τ_D)) /`
-`U_C(x) ^ (τ_D / (τ_C - τ_D))`, defined for all real arguments with Lean's `1 / 0 = 0`,
-`Real.log` and real powers `Real.rpow`; the formula of the source is the case `τ_C ≠ τ_D`,
-`U_C(x), U_D(x) > 0`.
+`U_C(x) ^ (τ_D / (τ_C - τ_D))`. It is defined for all real arguments, with Lean's conventions
+`y / 0 = 0`, `Real.log 0 = 0` and `Real.log y = Real.log |y|`, and Lean's real powers
+(`Real.rpow`); the formula of the source is the case `τ_C ≠ τ_D` and `U_C(x), U_D(x) > 0`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.B, equation (13). -/
 noncomputable def stationaryFunction (a b c d τC τD x : ℝ) : ℝ :=
@@ -790,8 +791,10 @@ noncomputable def stationaryFunction (a b c d τC τD x : ℝ) : ℝ :=
 
 /-- **Growth rate at a frequency under strategy-dependent delays.** For payoffs `a, b, c, d` and
 delays `τ_C, τ_D`, the growth rate at the frequency `x` is
-`λ(x) = (τ_C - τ_D)⁻¹ log (U_C(x) / U_D(x))`, with `U_C = payoff a b`, `U_D = payoff c d`, Lean's
-`Real.log` and `1 / 0 = 0`.
+`λ(x) = (τ_C - τ_D)⁻¹ log (U_C(x) / U_D(x))`, with `U_C(x) = a x + b (1 - x)` and
+`U_D(x) = c x + d (1 - x)`. It is defined for all real arguments, with Lean's conventions
+`y / 0 = 0`, `Real.log 0 = 0` and `Real.log y = Real.log |y|`; the formula of the source is the
+case `τ_C ≠ τ_D` and `U_C(x), U_D(x) > 0`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.B, Proposition 2. -/
 noncomputable def growthRate (a b c d τC τD x : ℝ) : ℝ :=
@@ -847,10 +850,11 @@ theorem stationaryFunction_eq (hτ : τC ≠ τD) {x : ℝ} (hC : 0 < payoff a b
   rw [stationaryFunction, rpow_div_rpow_eq hτ hC hD, growthRate]
 
 /-- **Exponential solutions at a zero of the stationary-state function.** Let `τ_C ≠ τ_D`, and let
-`xbar` have positive payoffs `U_C(xbar), U_D(xbar) > 0` and `F(xbar) = 0`, with growth rate
-`λ = (τ_C - τ_D)⁻¹ log (U_C(xbar) / U_D(xbar))`. Then for every `p₀ ≠ 0` the functions
-`x(t) = xbar` and `p(t) = p₀ e^{λ t}` solve the system, with the history given by the same formulas
-on `[-τ_M, 0]`.
+`xbar` have positive payoffs `U_C(xbar) = a xbar + b (1 - xbar) > 0` and
+`U_D(xbar) = c xbar + d (1 - xbar) > 0` and be a zero of the stationary-state function `F`
+(`stationaryFunction`), with growth rate `λ = (τ_C - τ_D)⁻¹ log (U_C(xbar) / U_D(xbar))`. Then for
+every `p₀ ≠ 0` the functions `x(t) = xbar` and `p(t) = p₀ e^{λ t}` solve the system, with the
+history given by the same formulas on `[-τ_M, 0]`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.B, Proposition 2. -/
 theorem isSolution_stationary (hτ : τC ≠ τD) {xbar p₀ : ℝ} (hC : 0 < payoff a b xbar)
@@ -910,8 +914,10 @@ theorem IsSolution.balance {φx φp x p : ℝ → ℝ} (h : IsSolution a b c d �
 
 /-- **Stationary frequencies are zeros of `F`, and populations there grow at the rate `λ`.** Let
 `τ_C, τ_D ≥ 0` with `τ_C ≠ τ_D`, and let `xbar ∈ (0, 1)` have positive payoffs
-`U_C(xbar), U_D(xbar) > 0`. If a solution (for any history) has frequency `x(t) = xbar` for every
-`t ≥ 0`, then `F(xbar) = 0`, and with `λ = λ(xbar)` there are `m > 0` and `M` with
+`U_C(xbar) = a xbar + b (1 - xbar) > 0` and `U_D(xbar) = c xbar + d (1 - xbar) > 0`. If a solution
+(for any history) has frequency `x(t) = xbar` for every `t ≥ 0`, then `F(xbar) = 0` for the
+stationary-state function `F` (`stationaryFunction`), and with the growth rate
+`λ = (τ_C - τ_D)⁻¹ log (U_C(xbar) / U_D(xbar))` (`growthRate`) there are `m > 0` and `M` with
 `m e^{λ t} ≤ |p(t)| ≤ M e^{λ t}` for every `t ≥ 0`. In particular `|p(t)| → ∞` (exponential
 growth) when `λ > 0`, and `p(t) → 0` (extinction) when `λ < 0`.
 
@@ -987,8 +993,9 @@ theorem IsSolution.stationary {φx φp x p : ℝ → ℝ} (h : IsSolution a b c 
 
 /-- **Interior stationary frequencies are the zeros of the stationary-state function.** Let
 `τ_C, τ_D ≥ 0` with `τ_C ≠ τ_D`, and let `xbar ∈ (0, 1)` have positive payoffs
-`U_C(xbar), U_D(xbar) > 0` (as it does for positive payoffs `a, b, c, d`). Then `xbar` is a
-stationary frequency if and only if `F(xbar) = 0`.
+`U_C(xbar) = a xbar + b (1 - xbar) > 0` and `U_D(xbar) = c xbar + d (1 - xbar) > 0` (as it does
+for positive payoffs `a, b, c, d`). Then `xbar` is a stationary frequency if and only if
+`F(xbar) = 0` for the stationary-state function `F` (`stationaryFunction`).
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.B, equations (10)–(13) and
 Proposition 2. -/
@@ -1079,15 +1086,15 @@ theorem payoff_eq_iff {xbar : ℝ} (hden : b - d + c - a ≠ 0) :
   constructor <;> intro h <;> linear_combination -h
 
 /-- **Equal delays: stationary frequencies are the mixed equilibrium.** Let `τ_C = τ_D = τ ≥ 0`
-(`τ = 0` is the model without delays), and let `xbar ∈ (0, 1)` with `U_C(xbar) ≥ 0` (as for
-nonnegative payoffs). Then `xbar` is a stationary frequency if and only if the state
-`(xbar, 1 - xbar)` is a rest point of the replicator dynamics `y_i' = y_i (f_i(y) - f̄(y))` with
-fitness `f(y) = A y`, `A = !![a, b; c, d]`. If moreover `b - d + c - a ≠ 0`, this holds if and only
-if `xbar = (b - d) / (b - d + c - a)`, the mixed Nash equilibrium. Neither condition involves `τ`.
+(`τ = 0` is the model without delays), and let `xbar ∈ (0, 1)` with
+`U_C(xbar) = a xbar + b (1 - xbar) ≥ 0` (as for nonnegative payoffs). Then `xbar` is a stationary
+frequency if and only if the state `(xbar, 1 - xbar)` is a rest point of the replicator dynamics
+`y_i' = y_i (f_i(y) - f̄(y))` with fitness `f(y) = A y`, `A = !![a, b; c, d]`. If moreover
+`b - d + c - a ≠ 0`, this holds if and only if `xbar = (b - d) / (b - d + c - a)`, the mixed Nash
+equilibrium. Neither condition involves `τ`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section II.B, equation (12) and the
-mixed equilibrium `x*` for `τ_C = τ_D`; interior rest points of the replicator dynamics are
-equalizers (P. D. Taylor and L. B. Jonker, Math. Biosci. 40 (1978) 145–156). -/
+mixed equilibrium `x*` for `τ_C = τ_D`. -/
 theorem isStationaryFrequency_iff_isRestPoint {τ xbar : ℝ} (hτ : 0 ≤ τ) (hx : xbar ∈ Ioo 0 1)
     (hU : 0 ≤ payoff a b xbar) :
     (IsStationaryFrequency a b c d τ τ xbar ↔
@@ -1097,12 +1104,12 @@ theorem isStationaryFrequency_iff_isRestPoint {τ xbar : ℝ} (hτ : 0 ≤ τ) (
   rw [isStationaryFrequency_iff_payoff_eq hτ hx hU, isRestPoint_iff_payoff_eq hx]
   exact ⟨Iff.rfl, fun hden => payoff_eq_iff hden⟩
 
-/-- **Stationary frequencies under strategy-dependent delays move with the delays and with column
-shifts.** For the payoffs `a = 3e`, `b = e`, `c = 1`, `d = 3` (`e = exp 1`), the frequency `1/2`
-is a zero of the stationary-state function `F` for the delays `(τ_C, τ_D) = (1, 0)` but not for
-`(2, 0)`, and it is no longer a zero for `(1, 0)` once `2` is added to the first column of the
-payoff matrix (`a = 3e + 2`, `c = 3`). In contrast, adding a constant `k` to the first column of
-any payoff matrix changes no interior rest point of the replicator dynamics without delays.
+/-- **Zeros of `F` depend on the delays and on column shifts.** For the payoffs `a = 3e`, `b = e`,
+`c = 1`, `d = 3` (`e = exp 1`), the frequency `1/2` is a zero of the stationary-state function `F`
+(`stationaryFunction`) for the delays `(τ_C, τ_D) = (1, 0)` but not for `(2, 0)`, and it is no
+longer a zero for `(1, 0)` once `2` is added to the first column of the payoff matrix
+(`a = 3e + 2`, `c = 3`). In contrast, adding a constant `k` to the first column of any payoff
+matrix changes no interior rest point of the replicator dynamics without delays.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Appendix, Section 1 (stationary states
 depend on the delays, and adding a constant to a column of the payoff matrix changes them, unlike
@@ -1161,19 +1168,11 @@ theorem payoff_stagHunt_C (x : ℝ) : payoff a 0 x = a * x := by unfold payoff; 
 
 theorem payoff_stagHunt_D (x : ℝ) : payoff (β * a) (β * a) x = β * a := by unfold payoff; ring
 
-/-- **Stationary frequency of the stag hunt with strategy-dependent delays.** Consider the stag
-hunt with payoffs `a, 0` to `C` and `β a, β a` to `D`, where `a > 0` and `β > 0`, and delays
-`τ_C ≥ 0`, `τ_D > 0` with `τ_C ≠ τ_D`. There is exactly one `w > -1` with
-`w e^w = τ_D β a e^{τ_D}`, the principal branch `W_p(τ_D β a e^{τ_D})` of the Lambert function,
-and for it `x̄ = (τ_D a β^{τ_C / (τ_C - τ_D)} / w)^{(τ_C - τ_D) / τ_D}` is positive, solves
-`F(x̄) = 0`, and is the only positive zero of `F`. When `x̄ < 1` it is a stationary frequency.
-
-Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section III.A, equations (14) and
-(17). -/
-theorem stagHunt_stationaryFrequency (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ τC) (hτD : 0 < τD)
-    (hτ : τC ≠ τD) :
-    ∃! w : ℝ, -1 < w ∧ MetaMathlibExt.lambertMap w = τD * β * a * Real.exp τD ∧
-      0 < stagHuntFrequency a β τC τD w ∧
+-- The stag-hunt frequency for any `w` with `w e^w = τ_D β a e^{τ_D}`: positive, a zero of `F`,
+-- the only positive one, and a stationary frequency when below `1`.
+private theorem stagHunt_of_mul_exp {w : ℝ} (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ τC)
+    (hτD : 0 < τD) (hτ : τC ≠ τD) (hwz' : w * Real.exp w = τD * β * a * Real.exp τD) :
+    0 < stagHuntFrequency a β τC τD w ∧
       stationaryFunction a 0 (β * a) (β * a) τC τD (stagHuntFrequency a β τC τD w) = 0 ∧
       (∀ y, 0 < y → stationaryFunction a 0 (β * a) (β * a) τC τD y = 0 →
         y = stagHuntFrequency a β τC τD w) ∧
@@ -1182,9 +1181,6 @@ theorem stagHunt_stationaryFrequency (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ �
   have hs : τC - τD ≠ 0 := sub_ne_zero.2 hτ
   set z := τD * β * a * Real.exp τD with hz
   have hz0 : 0 < z := by positivity
-  obtain ⟨⟨w, hw1⟩, hwz, huniq⟩ := MetaMathlibExt.existsUnique_lambertMap_preimage z
-    (by linarith [Real.exp_pos (-1)])
-  have hwz' : w * Real.exp w = z := by rw [← MetaMathlibExt.lambertMap_apply]; exact hwz
   have hw : 0 < w := by
     by_contra hneg
     push Not at hneg
@@ -1257,16 +1253,34 @@ theorem stagHunt_stationaryFrequency (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ �
       have := mul_left_cancel₀ (one_div_ne_zero hs) heq
       linarith
     exact Real.log_injOn_pos (mem_Ioi.2 hy) (mem_Ioi.2 hxpos) hlog
-  refine ⟨w, ⟨hw1, hwz, hxpos, hFx, hunique, fun hlt => ?_⟩, fun w' hw' => ?_⟩
-  · exact (isStationaryFrequency_iff hτC hτD.le hτ ⟨hxpos, hlt⟩ (hCp xbar hxpos) (hDp xbar)).2 hFx
-  · have := huniq ⟨w', hw'.1⟩ hw'.2.1
-    exact congrArg Subtype.val this
+  exact ⟨hxpos, hFx, hunique, fun hlt =>
+    (isStationaryFrequency_iff hτC hτD.le hτ ⟨hxpos, hlt⟩ (hCp xbar hxpos) (hDp xbar)).2 hFx⟩
+
+/-- **Stag-hunt stationary frequency through the principal Lambert branch.** Consider the stag hunt
+with payoffs `a, 0` to `C` and `β a, β a` to `D`, where `a > 0` and `β > 0`, and delays `τ_C ≥ 0`
+and `τ_D > 0` with `τ_C ≠ τ_D`. Let `W_p` be the principal branch of the Lambert function
+(`lambertW`) and `x̄ = (τ_D a β^{τ_C / (τ_C - τ_D)} / W_p(τ_D β a e^{τ_D}))^{(τ_C - τ_D) / τ_D}`.
+Then `x̄ > 0`, `x̄` is a zero of the stationary-state function `F` (`stationaryFunction`), it is
+the only positive zero of `F`, and when `x̄ < 1` it is a stationary frequency.
+
+Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section III.A, equations (14) and
+(17). -/
+theorem stagHunt_stationaryFrequency (ha : 0 < a) (hβ : 0 < β) (hτC : 0 ≤ τC) (hτD : 0 < τD)
+    (hτ : τC ≠ τD) :
+    let xbar := stagHuntFrequency a β τC τD (lambertW (τD * β * a * Real.exp τD))
+    0 < xbar ∧ stationaryFunction a 0 (β * a) (β * a) τC τD xbar = 0 ∧
+      (∀ y, 0 < y → stationaryFunction a 0 (β * a) (β * a) τC τD y = 0 → y = xbar) ∧
+      (xbar < 1 → IsStationaryFrequency a 0 (β * a) (β * a) τC τD xbar) := by
+  have hz : -Real.exp (-1) ≤ τD * β * a * Real.exp τD := by
+    have : 0 < τD * β * a * Real.exp τD := by positivity
+    linarith [Real.exp_pos (-1)]
+  exact stagHunt_of_mul_exp ha hβ hτC hτD hτ (lambertW_mul_exp hz)
 
 /-- **A growing stag-hunt population at an interior stationary state needs `a > 1`.** In the stag
 hunt with payoffs `a, 0` to `C` and `β a, β a` to `D`, where `a > 0` and `0 < β ≤ 1`, and delays
-with `τ_D ≥ 0` and `τ_C ≠ τ_D`, let `x̄ > 0` be a zero of `F` (for `τ_C ≥ 0` and `x̄ < 1`, exactly
-an interior stationary frequency) with positive growth rate `λ(x̄) > 0`. Then `a β > 1`, and so
-`a > 1`.
+with `τ_D ≥ 0` and `τ_C ≠ τ_D`, let `x̄ > 0` be a zero of the stationary-state function `F`
+(`stationaryFunction`; for `τ_C ≥ 0` and `x̄ < 1`, exactly an interior stationary frequency) with
+positive growth rate `λ(x̄) > 0` (`growthRate`). Then `a β > 1`, and so `a > 1`.
 
 Source: J. Miękisz and M. Bodnar, arXiv:2102.03823 (2021), Section III.A, the inequality (16)
 and the case `τ_C < τ_D` after it. -/
