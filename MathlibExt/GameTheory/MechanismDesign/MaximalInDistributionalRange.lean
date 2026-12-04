@@ -246,14 +246,14 @@ utility is the expectation of `θ - q` under the law of the sampled outcome. -/
 theorem hasExpectedUtility_of_payments
     (M : RandomizedMechanism (fun _ : ι ↦ A → ℝ) (A × (ι → ℝ))) (i : ι) (θ : A → ℝ)
     (r : ι → A → ℝ) (q : A → ℝ) (hpay : ∀ g ∈ M.support, (g r).2 i = q (g r).1) :
-    M.HasExpectedUtility MaximalInRange.utility i θ r
+    M.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) i θ r
       (expectation (M.map fun g ↦ (g r).1) θ - expectation (M.map fun g ↦ (g r).1) q) := by
   rw [← expectation_sub]
   unfold RandomizedMechanism.HasExpectedUtility
   convert hasSum_map M (fun g ↦ (g r).1) (fun a ↦ θ a - q a) using 1
   funext g
   by_cases hg : g ∈ M.support
-  · simp [MaximalInRange.utility, hpay g hg]
+  · simp [Taxation.quasilinearUtility, hpay g hg]
   · rw [PMF.mem_support_iff, not_not] at hg
     simp [hg]
 
@@ -269,7 +269,7 @@ theorem isTruthfulInExpectation_of_payments {D : Set (PMF A)} {L : (ι → A →
     (hlaw : ∀ r, M.map (fun g ↦ (g r).1) = L r) (q : (ι → A → ℝ) → ι → A → ℝ)
     (hpay : ∀ g ∈ M.support, ∀ r i, (g r).2 i = q r i (g r).1)
     (hq : ∀ r i, expectation (L r) (q r i) = expectedGrovesPayment (fun u ↦ (L u : PMF A)) h r i) :
-    M.IsTruthfulInExpectation MaximalInRange.utility := by
+    M.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) := by
   intro i θ t
   refine ⟨_, _, hasExpectedUtility_of_payments M i (θ i) _ _ fun g hg ↦ hpay g hg _ i,
     hasExpectedUtility_of_payments M i (θ i) _ _ fun g hg ↦ hpay g hg _ i, ?_⟩
@@ -284,7 +284,7 @@ theorem isTruthfulInExpectation_realizedGroves {D : Set (PMF A)} {L : (ι → A 
     (M : RandomizedMechanism (fun _ : ι ↦ A → ℝ) (A × (ι → ℝ)))
     (hlaw : ∀ r, M.map (fun g ↦ (g r).1) = L r)
     (hpay : ∀ g ∈ M.support, ∀ r i, (g r).2 i = h i r - VCG.othersWelfare r i (g r).1) :
-    M.IsTruthfulInExpectation MaximalInRange.utility :=
+    M.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_of_payments hL hh M hlaw (fun r i a ↦ h i r - VCG.othersWelfare r i a)
     hpay fun r i ↦ expectation_realizedGroves (fun u ↦ (L u : PMF A)) h r i
 
@@ -297,7 +297,7 @@ theorem isTruthfulInExpectation_expectedGroves {D : Set (PMF A)} {L : (ι → A 
     (hlaw : ∀ r, M.map (fun g ↦ (g r).1) = L r)
     (hpay : ∀ g ∈ M.support, ∀ r,
       (g r).2 = expectedGrovesPayment (fun u ↦ (L u : PMF A)) h r) :
-    M.IsTruthfulInExpectation MaximalInRange.utility :=
+    M.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_of_payments hL hh M hlaw
     (fun r i _ ↦ expectedGrovesPayment (fun u ↦ (L u : PMF A)) h r i)
     (fun g hg r i ↦ by rw [hpay g hg r]) fun r i ↦ expectation_const _ _
@@ -362,7 +362,7 @@ theorem expectation_fairLaw (φ : Bool → ℝ) : expectation fairLaw φ = (φ f
 /-- **The same expected utility for every report.** Whatever the agent reports, its expected
 utility under its true valuation `θ` is `(θ false + θ true) / 2`. -/
 theorem fairCoin_hasExpectedUtility (θ : Bool → ℝ) (r : Unit → Bool → ℝ) :
-    fairCoinMechanism.HasExpectedUtility MaximalInRange.utility () θ r
+    fairCoinMechanism.HasExpectedUtility (Taxation.quasilinearUtility (fun _ θ ↦ θ)) () θ r
       ((θ false + θ true) / 2) := by
   have h := hasExpectedUtility_of_payments fairCoinMechanism () θ r (fun _ ↦ 0) (by
     intro g hg
@@ -372,7 +372,7 @@ theorem fairCoin_hasExpectedUtility (θ : Bool → ℝ) (r : Unit → Bool → �
   rwa [fairCoin_law, expectation_const, sub_zero, expectation_fairLaw] at h
 
 theorem fairCoin_isTruthfulInExpectation :
-    fairCoinMechanism.IsTruthfulInExpectation MaximalInRange.utility :=
+    fairCoinMechanism.IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
   isTruthfulInExpectation_realizedGroves fairCoin_isMaximalInDistributionalRange
     (h := fun _ _ ↦ 0) (fun _ _ _ ↦ rfl) fairCoinMechanism fairCoin_law (by
       intro g hg r i
@@ -383,11 +383,12 @@ theorem fairCoin_isTruthfulInExpectation :
 /-- **A realization that rewards a lie.** For the seed `true`, the agent with true valuation
 `highTrue` gets utility `0` from the truth and `1` from reporting the zero valuation. -/
 theorem coinRule_true_profitable_lie :
-    MaximalInRange.utility () (MaximalInRange.highTrue ())
-        (coinRule true MaximalInRange.highTrue) = 0 ∧
-      MaximalInRange.utility () (MaximalInRange.highTrue ())
+    Taxation.quasilinearUtility (V := fun _ : Unit ↦ Bool → ℝ) (fun _ θ ↦ θ) ()
+        (MaximalInRange.highTrue ()) (coinRule true MaximalInRange.highTrue) = 0 ∧
+      Taxation.quasilinearUtility (V := fun _ : Unit ↦ Bool → ℝ) (fun _ θ ↦ θ) ()
+        (MaximalInRange.highTrue ())
         (coinRule true (Function.update MaximalInRange.highTrue () fun _ ↦ 0)) = 1 := by
-  norm_num [MaximalInRange.utility, MaximalInRange.highTrue, coinRule]
+  norm_num [Taxation.quasilinearUtility, MaximalInRange.highTrue, coinRule]
 
 theorem coinRule_mem_support (c : Bool) : coinRule c ∈ fairCoinMechanism.support := by
   rw [fairCoinMechanism, PMF.support_map]
@@ -395,7 +396,7 @@ theorem coinRule_mem_support (c : Bool) : coinRule c ∈ fairCoinMechanism.suppo
 
 /-- **Truthful in expectation but not universally truthful.** -/
 theorem fairCoin_not_isUniversallyTruthful :
-    ¬ fairCoinMechanism.IsUniversallyTruthful MaximalInRange.utility := by
+    ¬ fairCoinMechanism.IsUniversallyTruthful (Taxation.quasilinearUtility (fun _ θ ↦ θ)) := by
   intro hu
   have h := hu _ (coinRule_mem_support true) () MaximalInRange.highTrue fun _ ↦ 0
   have h2 := coinRule_true_profitable_lie
