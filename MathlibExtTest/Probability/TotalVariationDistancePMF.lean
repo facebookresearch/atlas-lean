@@ -28,7 +28,7 @@ namespace MathlibExtTest.Probability.TotalVariationDistancePMF
 
 /-- Two distinct point masses are at total variation norm `2`. -/
 example : tvDist (PMF.pure true).toMeasure (PMF.pure false).toMeasure = 2 := by
-  rw [tvDist_toMeasure_eq_tsum_abs_sub, tsum_fintype, Fintype.sum_bool]
+  rw [(tvDist_toMeasure_eq_tsum_abs_sub _ _).2, tsum_fintype, Fintype.sum_bool]
   simp [PMF.pure_apply]
   norm_num
 
@@ -36,7 +36,7 @@ example : tvDist (PMF.pure true).toMeasure (PMF.pure false).toMeasure = 2 := by
 example : tvDist (PMF.ofFintype (fun _ : Bool => 2⁻¹)
       (by rw [Fintype.sum_bool, ENNReal.inv_two_add_inv_two])).toMeasure
     (PMF.pure true).toMeasure = 1 := by
-  rw [tvDist_toMeasure_eq_tsum_abs_sub, tsum_fintype, Fintype.sum_bool]
+  rw [(tvDist_toMeasure_eq_tsum_abs_sub _ _).2, tsum_fintype, Fintype.sum_bool]
   simp [PMF.pure_apply]
   norm_num
 
