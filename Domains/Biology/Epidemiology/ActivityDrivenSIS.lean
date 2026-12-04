@@ -89,7 +89,7 @@ Under the hypotheses of `dbmf_threshold`:
   a class with no nodes).
 * Equilibria are those in the box, and Lyapunov stability of `0` is relative to the box: in the
   test file's example with `ρ(F) = 1`, orbits from negative states near `0` reach norm `1`, and
-  in its example with an equilibrium outside the box, the map has three equilibria in `ℝ²`.
+  in its example with an equilibrium outside the box, the map also fixes `(-5, 5/2)`.
   `β ≤ 1` is not assumed.
 
 ## References

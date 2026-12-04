@@ -40,7 +40,7 @@ Witnesses for `dbmf_threshold`, all on `n = 3` nodes:
 * an equilibrium outside the box: classes of degrees `1` and `2` with fractions `1/2` and `1/2`,
   `π = 1`, `β = 1/9` and `δ = 1/4` satisfy every hypothesis and the extra condition (`7/12 ≤ 1`
   and `5/6 ≤ 1`), with `ρ(F) ≥ 25/24 > 1`; besides `0` and the endemic equilibrium in the box,
-  the map fixes `(-5, 5/2)`, so it has three equilibria in `ℝ²`.
+  the map fixes `(-5, 5/2)`, so it has at least three equilibria in `ℝ²`.
 -/
 
 open Filter Set Matrix
@@ -453,7 +453,8 @@ private theorem dbmfOutside_one_lt_rho :
 /-- These parameters satisfy every hypothesis of `dbmf_threshold`, with
 `β n (d_avg + d_max) / (n - 1) = 7/12`, and have `ρ(F) > 1`, so the theorem gives an endemic
 equilibrium `xs` in `(0, 1)²`; the extra condition holds (`δ + 7/12 = 5/6 ≤ 1`); and the map also
-fixes `0` and `(-5, 5/2)`, which is outside the box. So the map has three equilibria in `ℝ²`. -/
+fixes `0` and `(-5, 5/2)`, which is outside the box. So the map has at least three equilibria
+in `ℝ²`. -/
 example : ∃ xs : Fin 2 → ℝ, (∀ d, 0 < xs d ∧ xs d < 1) ∧ dbmfOutside.dbmfMap xs = xs ∧
     dbmfOutside.dbmfMap 0 = 0 ∧ dbmfOutside.dbmfMap ![-5, 5 / 2] = ![-5, 5 / 2] ∧
     ![(-5 : ℝ), 5 / 2] ∉ Icc (0 : Fin 2 → ℝ) 1 ∧
