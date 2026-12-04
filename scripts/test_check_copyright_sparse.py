@@ -32,6 +32,7 @@ GIT_BIN = shutil.which("git")
 GIT = ["git", "--no-replace-objects", "-c", "protocol.allow=never", "-c", "core.hooksPath=/dev/null",
        "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false"]
 STRICT_GIT = GIT[:1] + ["--no-lazy-fetch"] + GIT[1:]
+REFUSED = "skip-worktree file absent from the working tree; its index entry could not be read as UTF-8 text"
 BODY = "import Mathlib\n\ndef x : Nat := 1\n"
 APACHE = "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0.\n-/\n"
 NETWORK = ("curl", "wget", "ssh", "scp", "nc")
@@ -45,6 +46,22 @@ def load_script():
 
 
 CC = load_script()
+
+
+def git_has_no_lazy_fetch() -> bool:
+    """Whether the git these tests use knows --no-lazy-fetch (a local probe that runs no command)."""
+    if not GIT_BIN:
+        return False
+    env = {"PATH": "/usr/bin:/bin", "HOME": tempfile.gettempdir(), "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
+           "GIT_CONFIG_GLOBAL": os.devnull, "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1"}
+    return subprocess.run([GIT_BIN, "--no-lazy-fetch", "version"], env=env, capture_output=True,
+                          timeout=20).returncode == 0
+
+
+# On a Git without --no-lazy-fetch the check refuses to read left-out files from the index, by design.
+# The tests that read such files then assert that refusal (assert_refused) instead of the content checks,
+# which only a Git with the option can make.
+GIT_HAS_NO_LAZY_FETCH = git_has_no_lazy_fetch()
 META = CC.META + "\n" + BODY
 
 
@@ -113,6 +130,20 @@ class SparseCopyrightTest(unittest.TestCase):
         return subprocess.run([sys.executable, "-I", "-B", str(SCRIPT), *args], cwd=self.repo, env=self.env,
                               capture_output=True, text=True, timeout=60)
 
+    def assert_refused(self, done: subprocess.CompletedProcess, hidden: list[str], listed: int,
+                       index_before: str) -> None:
+        """The check refused, nonzero, to read each left-out file, said so and counted it, wrote no
+        index and materialized nothing. It claims nothing about their content."""
+        self.assertEqual(done.returncode, 1, done.stderr)
+        for path in hidden:
+            self.assertIn(f"FAIL [copyright]: {path}: {REFUSED}\n", done.stderr)
+            self.assertFalse((self.repo / path).exists(), path)
+        self.assertIn(f"note [copyright]: {listed} file(s) listed ({len(hidden)} could not be read from the index).\n",
+                      done.stderr)
+        self.assertNotIn("(skip-worktree, read from the index)", done.stderr)
+        self.assertNotIn("skip-worktree file(s) read from the index", done.stderr + done.stdout)
+        self.assertEqual(self.index_digest(), index_before)
+
     def index_digest(self) -> str:
         return hashlib.sha256((self.repo / ".git" / "index").read_bytes()).hexdigest()
 
@@ -127,7 +158,10 @@ class SparseCopyrightTest(unittest.TestCase):
         self.git("sparse-checkout", "set", "--no-cone", "/*", "!/B/")
         self.assertFalse((self.repo / "B").exists())
         self.assertIn("S B/b.lean", self.git("ls-files", "-t"))
+        before = self.index_digest()
         done = self.check("--all")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            return self.assert_refused(done, ["B/b.lean", "B/c.lean"], 3, before)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout,
                          "ok [copyright]: 3 file(s) checked (2 skip-worktree file(s) read from the index).\n")
@@ -136,16 +170,22 @@ class SparseCopyrightTest(unittest.TestCase):
         self.commit({"A/a.lean": META, "B/b.lean": META})
         self.hide("B/b.lean")
         self.write("A/a.lean", BODY)
+        before = self.index_digest()
         done = self.check("--all")
         self.assertEqual(done.returncode, 1)
         self.assertIn("FAIL [copyright]: A/a.lean: missing copyright header\n", done.stderr)
+        if not GIT_HAS_NO_LAZY_FETCH:
+            return self.assert_refused(done, ["B/b.lean"], 2, before)
         self.assertIn("note [copyright]: 2 file(s) listed (1 skip-worktree file(s) read from the index).",
                       done.stderr)
 
     def test_hidden_bad_header_fails_from_index(self) -> None:
         self.commit({"A/a.lean": META, "B/b.lean": "/-! module doc -/\n" + BODY})
         self.hide("B/b.lean")
+        before = self.index_digest()
         done = self.check("--all")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            return self.assert_refused(done, ["B/b.lean"], 2, before)
         self.assertEqual(done.returncode, 1)
         self.assertIn("FAIL [copyright]: B/b.lean: missing copyright header (skip-worktree, read from the index)",
                       done.stderr)
@@ -154,7 +194,10 @@ class SparseCopyrightTest(unittest.TestCase):
         altered = CC.META.replace("All rights reserved.\n", "") + "\n" + BODY
         self.commit({"B/b.lean": altered})
         self.hide("B/b.lean")
+        before = self.index_digest()
         done = self.check("--all")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            return self.assert_refused(done, ["B/b.lean"], 1, before)
         self.assertEqual(done.returncode, 1)
         self.assertIn("B/b.lean: Meta copyright header differs from the standard text", done.stderr)
 
@@ -184,6 +227,11 @@ class SparseCopyrightTest(unittest.TestCase):
         self.git("add", "A/new.lean")
         before = self.index_digest()
         done = self.check("--all", "--fix")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            self.assert_refused(done, ["B/b.lean", "B/c.lean"], 4, before)
+            self.assertTrue((self.repo / "A" / "new.lean").read_text().startswith(CC.META))
+            self.assertEqual(self.git("show", ":B/c.lean"), (APACHE + "\n" + BODY).strip())
+            return
         self.assertEqual(done.returncode, 1)
         self.assertIn("B/b.lean: missing copyright header (skip-worktree, read from the index)", done.stderr)
         self.assertFalse((self.repo / "B" / "b.lean").exists())
@@ -320,7 +368,16 @@ class SparseCopyrightTest(unittest.TestCase):
         crlf = META.replace("\n", "\r\n")
         self.commit({"A/v.lean": crlf, "B/h.lean": crlf})
         self.hide("B/h.lean")
+        before = self.index_digest()
         done = self.check("--all")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            self.assert_refused(done, ["B/h.lean"], 2, before)
+            self.assertEqual((self.repo / "A" / "v.lean").read_bytes(), crlf.encode())
+            strict = subprocess.run(STRICT_GIT + ["cat-file", "blob", ":B/h.lean"], cwd=self.repo, env=self.env,
+                                    capture_output=True, timeout=60)
+            self.assertNotEqual(strict.returncode, 0)
+            self.assertEqual(strict.stdout, b"")
+            return
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout,
                          "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
@@ -336,7 +393,10 @@ class SparseCopyrightTest(unittest.TestCase):
         self.hide("B/b.lean")
         self.git("update-index", "--skip-worktree", "--", "B/lost.lean")
         (self.repo / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+        before = self.index_digest()
         done = self.check("--all")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            return self.assert_refused(done, ["B/b.lean", "B/lost.lean"], 2, before)
         self.assertEqual(done.returncode, 1)
         self.assertIn("B/lost.lean: skip-worktree file absent from the working tree; "
                       "its index entry could not be read as UTF-8 text\n", done.stderr)
@@ -451,7 +511,10 @@ class SparseCopyrightTest(unittest.TestCase):
         self.hide("B/b.lean")
         self.git("config", "protocol.file.allow", "always")
         self.env["GIT_ALLOW_PROTOCOL"] = "file:http"
+        before = self.index_digest()
         done = self.check("--all")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            return self.assert_refused(done, ["B/b.lean"], 2, before)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(done.stdout,
                          "ok [copyright]: 2 file(s) checked (1 skip-worktree file(s) read from the index).\n")
@@ -528,6 +591,10 @@ class SparseCopyrightTest(unittest.TestCase):
         self.assertFalse((self.repo / "B").exists())
         before = self.index_digest()
         done = self.check("--all", "--fix")
+        if not GIT_HAS_NO_LAZY_FETCH:
+            self.assert_refused(done, ["B/b.lean", "B/c.lean"], 3, before)
+            self.assertFalse((self.repo / "B").exists())
+            return
         self.assertEqual(done.returncode, 1)
         self.assertIn("B/c.lean: missing copyright header (skip-worktree, read from the index)", done.stderr)
         self.assertIn("note [copyright]: 3 file(s) listed (2 skip-worktree file(s) read from the index).",
