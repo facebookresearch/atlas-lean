@@ -1,0 +1,53 @@
+# Week 13. Capstone: acceptance is a second calculation
+
+Computing an allocation is the first calculation. The second is checking it against every coalition, and that is the one that decides whether the allocation will be accepted. This capstone runs both calculations on two three-player committees. Work it as a take-home problem set; every answer is a number or a short proof.
+
+**Uses.** The core as an inequality system (3.3), the subset formula (5.3), weak duality (8.3), the pivot formula (12.5) and the veto core (12.8).
+
+**Sources.** The problems are original. Cross-checks: the first committee is OR Example 294.3 (p. 294) under other names, with OR's Shapley value and core; the second is OR Example 260.3 (p. 260) for $n = 3$; OR Exercise 261.1 (p. 261) for veto players; AGT §15.2.1 (p. 389) for half-pair certificates and §15.6.1 (p. 403) for orders.
+
+## Committee 1: $[3; 2, 1, 1]$
+
+Players $A$, $B$, $C$ have $2$, $1$, $1$ votes; a coalition wins with at least $3$.
+
+1. **(a)** Write the worth of every coalition, including $\varnothing$. Which two-player coalition loses?
+2. **(a)** List the six orders $ABC, ACB, BAC, BCA, CAB, CBA$ and the pivot of each. Compute $\varphi$.
+3. **(a)** Recompute $\varphi$ with the subset formula and with the dividends.
+4. **(b)** Prove that $x$ is a core allocation if and only if $x = (1, 0, 0)$.
+5. **(b)** Name every winning coalition that rejects $\varphi$, with the size of its gap.
+6. **(c)** Raise $A$'s weight to $3$. Recompute the worths, $\varphi$ and the core, and explain what changed.
+
+## Committee 2: $[2; 1, 1, 1]$
+
+Each player has one vote; a coalition wins with at least $2$.
+
+7. **(a)** Write every worth and compute $\varphi$.
+8. **(b)** Show that the weights $\lambda_{AB} = \lambda_{AC} = \lambda_{BC} = 1/2$ are balanced, compute $\sum_S \lambda_S v(S)$, and conclude that the core is empty. Show that no partition of $\{A, B, C\}$ certifies this.
+9. **(c)** Without using balanced weights, prove the core is empty directly from three coalition constraints, and explain why that argument is Theorem 8.3 in disguise.
+
+## Solutions
+
+1. $v(\varnothing) = 0$; $v(\{A\}) = 0$ (weight $2$), $v(\{B\}) = v(\{C\}) = 0$; $v(\{A, B\}) = v(\{A, C\}) = 1$ (weight $3$); $v(\{B, C\}) = 0$ (weight $2 < 3$); $v(N) = 1$. $\{B, C\}$ loses.
+2. $ABC$: $A$ brings weight $2$, $B$ makes $3$: pivot $B$. $ACB$: pivot $C$. $BAC$: $B$ has $1$, $A$ makes $3$: pivot $A$. $BCA$: $B, C$ have $2$, $A$ makes $4$: pivot $A$. $CAB$: pivot $A$. $CBA$: pivot $A$. So $A$ pivots in $4$ orders, $B$ and $C$ in one each, and by Theorem 12.5 $\varphi = (4/6, 1/6, 1/6) = (2/3, 1/6, 1/6)$. $B$'s whole value comes from the single order $ABC$.
+3. Subset formula for $B$: the only coalitions $T \ni B$ with $v(T) - v(T \setminus \{B\}) \ne 0$ are $\{A, B\}$ (marginal $1$, weight $1/6$) and $N$ (marginal $v(N) - v(\{A, C\}) = 0$). So $\varphi_B = 1/6$; likewise $\varphi_C = 1/6$, and efficiency gives $\varphi_A = 2/3$. Dividends: $\alpha_{AB} = \alpha_{AC} = 1$, $\alpha_N = 1 - 1 - 1 - 0 = -1$, all others $0$; $\varphi_A = \tfrac12 + \tfrac12 - \tfrac13 = \tfrac23$, $\varphi_B = \tfrac12 - \tfrac13 = \tfrac16$.
+4. Core constraints: $x_A, x_B, x_C \ge 0$, $x_A + x_B \ge 1$, $x_A + x_C \ge 1$, $x_B + x_C \ge 0$, $x_A + x_B + x_C = 1$. From $x_A + x_B \ge 1$ and the total, $x_C \le 0$, so $x_C = 0$; likewise $x_B = 0$, and then $x_A = 1$. Conversely $(1, 0, 0)$ meets every constraint: each winning coalition contains $A$ and gets $1$. This is Theorem 12.8(b) with $V = \{A\}$.
+5. $x(\{A, B\}) = 2/3 + 1/6 = 5/6 < 1$ and $x(\{A, C\}) = 5/6 < 1$: both reject $\varphi$ with gap $1/6$. Theorem 3.2's witness for $\{A, B\}$ is $(2/3 + 1/12, 1/6 + 1/12) = (3/4, 1/4)$, an exact division of $1$ that improves both members. $N$ and $\{B, C\}$ do not reject it.
+6. With weights $(3, 1, 1)$ and quota $3$, $A$ alone wins and $B$, $C$ are null: $v(S) = [A \in S]$. Every order makes $A$ pivotal, $\varphi = (1, 0, 0)$, and the core is $\{(1, 0, 0)\}$. One more vote turned $A$ from a veto player into a dictator, and $B$ and $C$ lost the $1/6$ they had from orders in which they completed a majority.
+7. $v = 0$ on $\varnothing$ and singletons, $1$ on each pair and on $N$. All three players are interchangeable, so $\varphi = (1/3, 1/3, 1/3)$.
+8. Each player lies in two pairs, $1/2 + 1/2 = 1$, so the weights are balanced; $\sum \lambda_S v(S) = 3/2 > 1 = v(N)$. By Theorem 8.3 (or Corollary 9.3) the core is empty. Partitions: $\{N\}$ gives $1$; a pair and a singleton give $1$; three singletons give $0$. None exceeds $v(N)$.
+9. A core allocation would satisfy $x_A + x_B \ge 1$, $x_A + x_C \ge 1$, $x_B + x_C \ge 1$; adding them gives $2(x_A + x_B + x_C) \ge 3$, contradicting $x(N) = 1$. Adding the three constraints and dividing by $2$ is exactly multiplying each by $\lambda_S = 1/2$ and summing, the interchange of sums in Theorem 8.3.
+
+## Mistakes that fail a check
+
+Each claim below is false, and the check it fails is named.
+
+- **"$\varphi = (2/3, 1/6, 1/6)$ is a core allocation."** It fails the coalition bound for $S = \{A, B\}$ in `MathlibExt.GameTheory.BondarevaShapleyWanted.isCoreAllocation_iff_sum_le`: $v(\{A, B\}) = 1 > 5/6$.
+- **"The core of Committee 1 is empty, since the fair allocation is rejected."** $(1, 0, 0)$ satisfies every constraint (Solution 4).
+- **"$B$ and $C$ have one vote each and $A$ two, so power is $(1/2, 1/4, 1/4)$."** Pivot counting gives $(2/3, 1/6, 1/6)$; a vote share is not power (Week 12).
+- **"Committee 2 is cohesive, so its core is nonempty."** Cohesiveness checks partitions only; the half-pair weights violate balancedness, and Theorem 9.1 (`bondareva_shapley`) needs every balanced collection.
+- **"$\{B, C\}$ rejects $\varphi$ in Committee 1."** It is losing: $v(\{B, C\}) = 0 \le 1/3$.
+- **"A blocking coalition only needs to match its payoff."** Equality never blocks (Theorem 3.2); $N$ with $x(N) = v(N)$ does not reject anything.
+
+## Checking your answers in Lean
+
+Every claim in Solutions 1–9 is a finite statement about public ATLAS definitions: `MathlibExt.GameTheory.ShapleyValue.CoopGame` for the worths, `MathlibExt.GameTheory.ShapleyValue.shapleyFormula` for $\varphi$, `MathlibExt.GameTheory.BondarevaShapleyWanted.IsCoreAllocation` for the core, and `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights` with `MathlibExt.GameTheory.BondarevaShapleyWanted.bondareva_shapley` for the certificate. A check should state the game as a `CoopGame` on a three-element type and prove the claim from these declarations, as the examples in [ShapleyRandomOrder.lean](../../../MathlibExtTest/GameTheory/ShapleyRandomOrder.lean) and [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean) do for their games.

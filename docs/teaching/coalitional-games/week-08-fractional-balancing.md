@@ -1,0 +1,54 @@
+# Week 8. Fractional balancing
+
+Every partition of the players gives the grand coalition a test: can the blocks, working separately, earn more than $N$? A game can pass every partition test and still have an empty core. The missing tests are fractional: let each player split one unit of time among several coalitions. This week shows that fractional tests are always necessary for a nonempty core, and Week 9 shows they are sufficient.
+
+**Uses.** Coalition bounds force efficiency (2.6); the core as an inequality system (3.3).
+
+**Sources.** OR §13.3, pp. 262–263 (balanced collections of weights, the time-sharing interpretation, Proposition 262.1 and the first half of its proof); OR Exercise 263.2; AGT Definition 15.5, p. 388; OR Example 260.3, p. 260 (majority game).
+
+## Lesson
+
+**8.1 Definition (OR p. 262; AGT 15.5).** A *balanced collection of weights* assigns $\lambda_S \ge 0$ to each nonempty coalition $S$ so that $\sum_{S \ni i} \lambda_S = 1$ for every player $i$. A game is *balanced* if $\sum_S \lambda_S v(S) \le v(N)$ for every balanced collection.
+
+OR's interpretation: each player has one unit of time to divide among the coalitions containing her; $S$ can be active for a fraction $\lambda_S$ of the time only if all its members are, and then earns $\lambda_S v(S)$. A game is balanced when no feasible schedule earns more than $v(N)$.
+
+In ATLAS, `MathlibExt.GameTheory.ApproximateCore.IsBalancedWeights w` asks for $w(\varnothing) = 0$, $w(S) \ge 0$ and coverage $\sum_{S \ni j} w(S) = 1$; `MathlibExt.GameTheory.BondarevaShapleyWanted.IsBalanced v` quantifies over nonnegative weights on all coalitions, the empty one included; and `MathlibExt.GameTheory.ApproximateCore.isBalanced_iff_forall_isBalancedWeights` shows that the empty coalition's weight makes no difference, since $v(\varnothing) = 0$ (**ATLAS**).
+
+> **Lemma 8.2 (course proof).** In a balanced collection every $\lambda_S \le 1$.
+
+OR's definition takes the weights in $[0, 1]$; Lemma 8.2 says the upper bound is automatic once the coalitions are nonempty.
+
+> **Theorem 8.3 (weak duality; course proof).** If $x(S) \ge v(S)$ for every nonempty $S$ and $\lambda$ is a balanced collection, then $\sum_S \lambda_S v(S) \le x(N)$. In particular, a game with a nonempty core is balanced.
+
+The proof interchanges two finite sums and is the first half of OR's proof of Proposition 262.1. It holds for every coalitionally rational $x$, feasible or not, which is what makes it a certificate tool: one $x$ bounds every schedule.
+
+> **Proposition 8.4 (course proof).** A collection of weights taking only the values $0$ and $1$ is balanced exactly when the coalitions of weight $1$ form a partition of $N$. Consequently a game is cohesive (OR 258.1) exactly when $\sum_S \lambda_S v(S) \le v(N)$ for every $0/1$ balanced collection.
+
+ATLAS's `MathlibExt.GameTheory.ApproximateCore.isBalancedWeights_indicator` proves the "partition gives balanced weights" direction, and `MathlibExt.GameTheory.ApproximateCore.IsIntegralBalancedWeights` names the $0/1$ collections (**ATLAS**).
+
+**8.5 Partitions are not enough.** In the majority game $[2; 1, 1, 1]$ (OR Example 260.3 with $n = 3$) every partition passes, so the game is cohesive, but the three pairs with weight $1/2$ each earn $3/2 > 1 = v(N)$. The checked examples `fractionalWeights` (balanced, not integral) and `singletonWeights` (integral) in [ApproximateCore.lean](../../../MathlibExtTest/GameTheory/ApproximateCore.lean) separate the two notions.
+
+## Exercises
+
+1. **(a)** For $n = 3$, check that $\lambda_{\{i\}} = 1$ for each $i$ and $\lambda_S = 1/2$ for each pair are balanced collections (OR p. 262).
+2. **(a)** For $[2; 1, 1, 1]$ evaluate $\sum_S \lambda_S v(S)$ for both collections of Exercise 1, and check every partition.
+3. **(b)** OR Exercise 263.2: $N = \{1, 2, 3, 4\}$, $v(N) = 1$, $v(S) = 3/4$ for $S \in \{\{1,2\}, \{1,3\}, \{1,4\}, \{2,3,4\}\}$, and $v(S) = 0$ otherwise. Find a balanced collection supported on those four coalitions and conclude that the core is empty.
+4. **(b)** Show that $\lambda_{\{1,2\}} = \lambda_{\{1\}} = 1$, all others $0$, is not balanced for $n = 2$, and say which coverage equation fails.
+5. **(c)** Prove Lemma 8.2 and Theorem 8.3.
+6. **(c)** Prove Proposition 8.4.
+
+## Solutions
+
+1. Singletons: each player lies in exactly one singleton, weight $1$. Pairs: each player lies in exactly two pairs, $1/2 + 1/2 = 1$.
+2. Singletons: $0$. Pairs: $3 \cdot \tfrac12 \cdot 1 = \tfrac32 > 1$. The partitions are $\{N\}$ (sum $1$), $\{\text{pair}, \text{singleton}\}$ (sum $1$) and three singletons (sum $0$), all at most $1$.
+3. Coverage: player 1 gives $\lambda_{12} + \lambda_{13} + \lambda_{14} = 1$; players 2, 3, 4 give $\lambda_{1j} + \lambda_{234} = 1$. So $\lambda_{12} = \lambda_{13} = \lambda_{14} = 1 - \lambda_{234}$ and $3(1 - \lambda_{234}) = 1$: $\lambda_{234} = 2/3$, the others $1/3$. Then $\sum \lambda_S v(S) = \tfrac34(3 \cdot \tfrac13 + \tfrac23) = \tfrac54 > 1$, so the game is not balanced and by Theorem 8.3 its core is empty.
+4. Player 1 lies in both coalitions, total $2 \ne 1$. Player 2 lies only in $\{1,2\}$, total $1$.
+5. Lemma 8.2: $S$ contains some $i$, and $\lambda_S \le \sum_{T \ni i} \lambda_T = 1$ since the other terms are nonnegative. Theorem 8.3: $\sum_S \lambda_S v(S) \le \sum_S \lambda_S x(S) = \sum_S \lambda_S \sum_{i \in S} x_i = \sum_i x_i \sum_{S \ni i} \lambda_S = \sum_i x_i = x(N)$, using $\lambda_S \ge 0$ in the first step and exchanging the finite sums in the third. For a core element $x(N) = v(N)$.
+6. With $0/1$ weights, $\sum_{S \ni i} \lambda_S = 1$ says that exactly one coalition of weight $1$ contains $i$: the weight-$1$ coalitions are nonempty, pairwise disjoint (a common member would be covered twice) and cover $N$. Conversely a partition covers each player once. Cohesiveness is the balancedness inequality restricted to these collections.
+
+## Boundary mistakes
+
+- **Certifying a nonempty core with partitions.** $[2; 1, 1, 1]$ passes every partition and has an empty core.
+- **Forgetting that $\lambda$ ranges over nonempty coalitions.** A weight on $\varnothing$ covers nobody; it is harmless only because $v(\varnothing) = 0$.
+- **Using $\lambda$ with $\sum_{S \ni i} \lambda_S \le 1$.** Sub-covers are not balanced, and allowing them changes the theorem: with one player and $v(\{1\}) = -1$, the all-zero sub-cover earns $0 > -1 = v(N)$, yet $x_1 = -1$ is in the core.
+- **Reading weak duality as the whole theorem.** Theorem 8.3 is the easy direction; the converse needs separation or LP duality (Week 9).

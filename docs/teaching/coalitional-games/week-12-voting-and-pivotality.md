@@ -1,0 +1,59 @@
+# Week 12. Voting and pivotality
+
+A committee member with more votes does not always have more power, and a member with votes can have none. In a weighted voting game the Shapley value counts the orders in which a member's arrival turns a losing coalition into a winning one; that count, not the vote count, measures power. This week proves the pivot formula, characterizes zero power, and finds the core of every simple game.
+
+**Uses.** The subset formula (5.3), dummies and null players (6.2), and the core as an inequality system (3.3).
+
+**Sources.** OR Exercise 261.1, p. 261 (simple games, veto players and the core); OR Exercise 289.2, p. 289 (weighted majority games); OR Examples 294.1 and 295.3, pp. 294–295; MM §2, pp. 305–306 (weighted majority games, pivots and the raw Shapley–Shubik index); SS (the original power index).
+
+## Lesson
+
+**12.1 Simple games (OR Exercise 261.1).** A game is *simple* if $v(S) \in \{0, 1\}$ for every $S$ and $v(N) = 1$. Coalitions of worth $1$ are *winning*. A *veto player* belongs to every winning coalition. OR does not require a simple game to be monotone: on $\{1, 2, 3\}$, $v(\{1\}) = 1$, $v(\{1, 2\}) = 0$, $v(N) = 1$ is simple.
+
+**12.2 Weighted voting games.** Let $w_i \ge 0$ be integers and $q$ an integer with $0 < q \le w(N)$. The game $[q; w]$ has $v(S) = 1$ if $w(S) \ge q$ and $0$ otherwise. This is OR's weighted majority game (Exercise 289.2: $q \in \mathbb{R}$, $w \in \mathbb{R}^N_+$, within OR's simple games) with the two conditions that make it a normalized simple game: $q > 0$ gives $v(\varnothing) = 0$, and $q \le w(N)$ gives $v(N) = 1$. MM's weighted majority games further require $q > w(N)/2$.
+
+> **Proposition 12.3 (course proof).** $[q; w]$ is a monotone simple game.
+
+> **Proposition 12.4 (course proof).** In $[q; w]$, $\Delta_i(S) \in \{0, 1\}$, and $\Delta_i(S) = 1$ exactly when $S$ loses and $S \cup \{i\}$ wins. Call $i$ *pivotal* in an order $\pi$ if $\Delta_i(P_i(\pi)) = 1$, and call $S \not\ni i$ a *swing* for $i$ if $q - w_i \le w(S) < q$.
+
+> **Theorem 12.5 (course proof).** $\varphi_i([q; w]) = \#\{\pi : i \text{ is pivotal in } \pi\}/n!$. Each order has exactly one pivotal player.
+
+This is the *Shapley–Shubik index*; MM call the count the raw Shapley–Shubik index and divide by $n!$.
+
+> **Theorem 12.6 (course proof).** The following are equivalent: (i) $\varphi_i > 0$; (ii) some order makes $i$ pivotal; (iii) $i$ has a swing.
+
+> **Proposition 12.7 (course proof).** A player with $w_i = 0$ is null, so has power $0$. A player with $w_i > 0$ can also have power $0$.
+
+> **Theorem 12.8 (OR Exercise 261.1; course proof).** Let $v$ be a simple game (not necessarily monotone) and $V$ its set of veto players. (a) If $V = \varnothing$ the core is empty. (b) If $V \ne \varnothing$ the core is $\{x \ge 0 : x(N) = 1,\ x_i = 0 \text{ for } i \notin V\}$.
+
+## Exercises
+
+1. **(a)** For $[4; 2, 2, 1]$ list the winning coalitions, the pivot of each order, and $\varphi$.
+2. **(a)** OR Example 295.3: one party with $m - 1$ seats and $m$ parties with one seat each, quota $m$. Compute the large party's power for $m = 3$ and compare with OR Example 294.1.
+3. **(a)** In $[4; 1, 2, 1, 0]$ (quota equal to the total weight), compute every player's power.
+4. **(b)** Show that $[q; w]$ fails normalization when $q \le 0$ and is not simple when $q > w(N)$. What is every player's power in $[5; 1, 1, 1]$?
+5. **(b)** Find the core of $[3; 2, 1, 1]$ and of $[2; 1, 1, 1]$ from Theorem 12.8.
+6. **(c)** Prove Propositions 12.3 and 12.4 and Theorem 12.5.
+7. **(c)** Prove Theorem 12.6 and Proposition 12.7.
+8. **(c)** Prove Theorem 12.8.
+9. **(c)** Prove OR's formula $(m - 1)/(m + 1)$ for Example 295.3.
+
+## Solutions
+
+1. Weights $(2, 2, 1)$, quota $4$: the winning coalitions are $\{1, 2\}$ and $N$. In every order the pivot is whichever of players 1 and 2 arrives second, since weight $4$ is reached exactly then and not before. Each of the orders $(1, 2, 3), (1, 3, 2), (3, 1, 2)$ makes 2 pivotal and the other three make 1 pivotal, so $\varphi = (1/2, 1/2, 0)$. Player 3 has a vote and no power: a swing would need $3 \le w(S) < 4$ with $S \subseteq \{1, 2\}$, but $w(S) \in \{0, 2, 4\}$.
+2. $m = 3$: $[3; 2, 1, 1, 1]$. The large party is pivotal unless it is first (weight $2 < 3$) or last (the others already have $3$): $24 - 2 \cdot 6 = 12$ orders, power $1/2 = (m - 1)/(m + 1)$. This is OR Example 294.1 with the large party relabeled.
+3. The winning coalitions are $\{1, 2, 3\}$ and $N$: player 4 has weight $0$ and is null. Among players 1, 2, 3 the pivot is whichever arrives last, so by symmetry each has power $1/3$: $\varphi = (1/3, 1/3, 1/3, 0)$, although player 2 has twice the weight of 1 and 3.
+4. If $q \le 0$ then $w(\varnothing) = 0 \ge q$ makes $\varnothing$ winning. If $q > w(N)$ then $v(N) = 0$. In $[5; 1, 1, 1]$ no coalition wins, $v \equiv 0$, every player is null and has power $0$; the game is not simple in OR's sense.
+5. $[3; 2, 1, 1]$: player $A$ (weight 2) is in every winning coalition ($\{B, C\}$ has weight $2 < 3$), and $B$, $C$ are not ($\{A, C\}$ and $\{A, B\}$ win). So $V = \{A\}$ and the core is $\{(1, 0, 0)\}$. $[2; 1, 1, 1]$: every pair wins, so no player is in every winning coalition; the core is empty.
+6. Proposition 12.3: $q > 0$ gives $v(\varnothing) = 0$; $q \le w(N)$ gives $v(N) = 1$; if $S \subseteq T$ then $w(S) \le w(T)$ because weights are nonnegative, so $v(S) \le v(T)$. Proposition 12.4: by monotonicity $\Delta_i(S) = v(S \cup \{i\}) - v(S) \in \{0, 1\}$, and it is $1$ exactly when $v(S) = 0$ and $v(S \cup \{i\}) = 1$. Theorem 12.5: by Definition 291.2, $\varphi_i = \frac{1}{n!}\sum_\pi \Delta_i(P_i(\pi))$, and each term is $1$ or $0$ according to whether $i$ is pivotal. In each order the prefix worths go from $v(\varnothing) = 0$ to $v(N) = 1$ and never decrease, so they jump from $0$ to $1$ exactly once.
+7. Theorem 12.6: (i)$\Leftrightarrow$(ii) by Theorem 12.5. (ii)$\Rightarrow$(iii): the predecessor set of $i$ in such an order loses and wins once $i$ joins, i.e. $w(S) < q \le w(S) + w_i$. (iii)$\Rightarrow$(ii): list $S$ first in any order, then $i$, then the rest; $i$ is pivotal. Proposition 12.7: if $w_i = 0$ then $w(S \cup \{i\}) = w(S)$, so $i$ is null and $\varphi_i = 0$ by Theorem 6.4. Exercise 1 has a player with weight $1$ and power $0$.
+8. (a) For each $i$ pick a winning $S_i \not\ni i$. If $x$ is in the core, singletons give $x_j \ge v(\{j\}) \ge 0$, and $x(S_i) \ge 1 = x(N)$ gives $x(N \setminus S_i) \le 0$, hence $x_i = 0$. Then $x(N) = 0 \ne 1$. (b) The same argument gives $x \ge 0$ and $x_i = 0$ for $i \notin V$, and feasibility gives $x(N) = 1$. Conversely, such an $x$ has $x(S) \ge 0 = v(S)$ for losing $S$, and $x(S) \ge x(V) = 1 = v(S)$ for winning $S$, because every winning $S$ contains $V$.
+9. There are $n = m + 1$ players, and the small parties have weight $1$ each. The large party (weight $m - 1$) is pivotal exactly when its predecessors $P$ satisfy $m - (m - 1) \le w(P) < m$, i.e. $1 \le |P| \le m - 1$: when it is neither first nor last. It is first in $m!$ orders and last in $m!$ orders, so it is pivotal in $(m + 1)! - 2 \cdot m!$ orders, and its power is $1 - 2/(m + 1) = (m - 1)/(m + 1)$.
+
+## Boundary mistakes
+
+- **A vote count is not power.** $[4; 2, 2, 1]$ gives a weight-1 player no power; $[4; 1, 2, 1, 0]$ gives a weight-2 player the same power as weight-1 players.
+- **Zero weight versus zero power.** Zero weight implies zero power (null player); the converse fails.
+- **Forgetting the quota conditions.** $q \le 0$ makes the empty coalition win; $q > w(N)$ makes no coalition win. Neither is a normalized simple game.
+- **Assuming simple games are monotone.** OR's definition does not require it; Theorem 12.8 holds without it, Theorem 12.5's "exactly one pivot" uses it.
+- **Citing a general voting library.** The results above are course proofs about $[q; w]$; ATLAS states the decision problem for positive power separately (Week 14).
