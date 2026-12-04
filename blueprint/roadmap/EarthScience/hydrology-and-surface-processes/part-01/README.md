@@ -15,3 +15,4 @@
 - [Streeter–Phelps oxygen deficit](streeter-phelps-oxygen-deficit/README.md)
 - [Steady diffusive hillslope](steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](agricultural-water-and-nutrient-budgets/README.md)
+- [Limnology and freshwater monitoring](limnology-and-freshwater-monitoring/README.md)
