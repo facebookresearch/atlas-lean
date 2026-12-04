@@ -1601,4 +1601,308 @@ theorem isESSS_one_endemic (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) 
   · rw [hq1]
     exact bestResponses_eq_one hnegε
 
+-- Under the standing hypotheses (`λ, ν_b > 0`, `ν_e ≥ 0`, `r, d ≥ 0`, `b > d`), when `ρ > 1`, an
+-- ESSS of a follow-the-crowd response `π(β)`, `β ≥ 0`, has the limit `(θ*_nv, 0)` with `h_i > 0`,
+-- the limit `(0, ψ*_e)` with `h_v < 0` and `ν_e ≥ b ρ - ν_b / θ*_nv`, or the limit `(θ*_o, ψ*_o)`
+-- with `θ*_o > 0`, `h^o_v < 0` and `ν_e < b ρ - ν_b / θ*_nv`.
+theorem isESSS_cases (hlam : 0 < P.lam) (hr : 0 ≤ P.r) (hd : 0 ≤ P.d) (hbd : P.d < P.b)
+    (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hρ1 : 1 < rho P) {k : ℕ} {β : ℝ} (hβ : 0 ≤ β)
+    {x : Fin 3 → ℝ} (h : IsESSS P C k (fc β) x) :
+    (x 0 = thetaNV P ∧ x 1 = 0 ∧ 0 < hI P C k ∧ fc β (x 0) (x 1) = 0) ∨
+      (x 0 = 0 ∧ x 1 = psiE P ∧ hV P C k < 0 ∧ threshold P ≤ P.νe ∧ fc β (x 0) (x 1) = 1) ∨
+      (x 0 = thetaO P ∧ x 1 = psiO P ∧ 0 < thetaO P ∧ hVo P C k < 0 ∧ P.νe < threshold P ∧
+        fc β (x 0) (x 1) = 1) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  obtain ⟨hatt, hbest, -⟩ := h
+  have hreg := hatt.1
+  obtain ⟨hx0n, hx1n, hx01, -⟩ := hreg
+  obtain ⟨hA, h2, -⟩ := field_eq_zero_cases hlam hr hd hbd hνb hνe hatt.1 hatt.2.1
+  have hlam' : P.lam ≠ 0 := hlam.ne'
+  have hrb : P.r + P.b ≠ 0 := by linarith
+  have hθnv : ∀ θ, (1 - θ - 0) * P.lam - P.r - P.b = 0 → θ = thetaNV P := by
+    intro θ hθ
+    simp only [thetaNV, rho, one_div_div]
+    field_simp
+    linarith
+  rcases eq_of_bestResponses_eq_singleton hbest with ⟨hq0, hpos⟩ | ⟨hq1, hneg⟩
+  · rw [hq0, mul_zero, zero_mul, zero_sub, neg_eq_zero] at h2
+    have hx1 : x 1 = 0 := (mul_eq_zero.1 h2).resolve_left hb.ne'
+    rcases hA with hx0 | hA
+    · exact absurd hatt (not_isAttractor_origin hlam hr hd hbd hνb hνe hρ1
+        (fun θ => by simp [response]) hx0 hx1)
+    · rw [hx1] at hA
+      have hx0 := hθnv _ hA
+      refine Or.inl ⟨hx0, hx1, ?_, hq0⟩
+      have e : hI P C k = incentive P C k (x 0) (x 1) := by rw [hI, hx0, hx1]
+      rw [e]
+      exact hpos
+  · rw [hq1, mul_one] at h2
+    by_cases hx0 : x 0 = 0
+    · rw [hx0, sub_zero] at h2
+      have hx1 : x 1 = psiE P := by
+        obtain ⟨hlt, hgt⟩ := sign_of_lt_psiE (P := P) hb hνb hνe hx1n
+        rcases lt_trichotomy (x 1) (psiE P) with h' | h' | h'
+        · have := hlt h'; linarith
+        · exact h'
+        · have := hgt h'; linarith
+      refine Or.inr (Or.inl ⟨hx0, hx1, ?_, ?_, hq1⟩)
+      · have e : hV P C k = incentive P C k (x 0) (x 1) := by rw [hV, hx0, hx1]
+        rw [e]
+        exact hneg
+      · by_contra hT
+        push Not at hT
+        have hψθ := ((threshold_iff (P := P) hb hνb hνe hρ1).2).1 hT
+        exact not_isAttractor_theta_zero hlam hr hd hbd hνb hνe hρ1 hψθ (fc_mem_Icc hβ)
+          (lipschitzWith_fc hβ).lipschitzOnWith hx0 hatt
+    · have hA' := hA.resolve_left hx0
+      have hφ : 1 - x 0 - x 1 = 1 / rho P := by
+        have : (1 - x 0 - x 1) * P.lam = 1 / rho P * P.lam := by rw [hρl]; linarith
+        exact mul_right_cancel₀ hlam' this
+      rw [hφ] at h2
+      have hψeq : x 1 * (P.b * rho P - P.νe) = P.νb := by
+        unfold avail at h2
+        field_simp at h2
+        linarith
+      have hden : P.b * rho P - P.νe ≠ 0 := by
+        intro h0; rw [h0, mul_zero] at hψeq; linarith
+      have hx1 : x 1 = psiO P := by
+        simp only [psiO]; field_simp; linarith
+      have hx0' : x 0 = thetaO P := by
+        simp only [thetaO, thetaNV, ← hx1]; linarith
+      have hθpos : 0 < thetaO P := by
+        rw [← hx0']; exact lt_of_le_of_ne hx0n (Ne.symm hx0)
+      have hψpos : 0 < psiO P := by
+        rw [← hx1]
+        rcases hx1n.eq_or_lt with h' | h'
+        · rw [← h', zero_mul] at hψeq; linarith
+        · exact h'
+      refine Or.inr (Or.inr ⟨hx0', hx1, hθpos, ?_, ?_, hq1⟩)
+      · have e : hVo P C k = incentive P C k (x 0) (x 1) := by rw [hVo, hx0', hx1]
+        rw [e]
+        exact hneg
+      · exact (psiO_thetaO_pos_iff (P := P) hb hνb hρ1).1 ⟨hψpos, hθpos⟩
+
+/-! ### The number of vaccinated influencers -/
+
+-- For `c_{v_2}, c̄_{v_2} > 0` and `ψ ≥ 0`, the net cost of vaccinating is antitone in `k` when
+-- `c_f` is monotone.
+theorem incentive_antitone (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {θ ψ : ℝ} (hψ : 0 ≤ ψ)
+    (hcf : Monotone C.cf) : Antitone fun k => incentive P C k θ ψ := by
+  intro k k' hkk'
+  have hS := PrematureVaccineESS.sideEffectCost_pos (C := toPrematureCosts C) hcv2 hcvBar hψ
+  have hdiv : (k : ℝ) / C.M ≤ (k' : ℝ) / C.M :=
+    div_le_div_of_nonneg_right (Nat.cast_le.2 hkk') (Nat.cast_nonneg _)
+  have := hcf hkk'
+  simp only [incentive]
+  nlinarith
+
+-- For `c_{v_2}, c̄_{v_2} > 0` and `ψ ≥ 0`, the net cost of vaccinating is strictly antitone in `k`
+-- when `c_f` is strictly monotone.
+theorem incentive_strictAnti (hcv2 : 0 < C.cv2) (hcvBar : 0 < C.cvBar) {θ ψ : ℝ} (hψ : 0 ≤ ψ)
+    (hcf : StrictMono C.cf) : StrictAnti fun k => incentive P C k θ ψ := by
+  intro k k' hkk'
+  have hS := PrematureVaccineESS.sideEffectCost_pos (C := toPrematureCosts C) hcv2 hcvBar hψ
+  have hdiv : (k : ℝ) / C.M ≤ (k' : ℝ) / C.M :=
+    div_le_div_of_nonneg_right (Nat.cast_le.2 hkk'.le) (Nat.cast_nonneg _)
+  have := hcf hkk'
+  simp only [incentive]
+  nlinarith
+
+/-- **Complete eradication in the vaccination game with dynamic vaccine availability.** When `k`
+influencers are vaccinated, complete eradication holds when every ESSS (`IsESSS`) of a
+follow-the-crowd response `min {β ψ, 1}` with `β ≥ 0` has a limit state with infected fraction
+`θ = 0` (no ESSS is endemic) and some such ESSS has a limit state with `θ = 0` (an ESSS is
+eradicating).
+
+Source: V. Singh and V. Kavitha, "Stochastic vaccination game among influencers, leader and
+public", arXiv:2304.02380v2 (2023), Section 3.1, "Complete Eradication" (the event `E`: no
+attractor with a non-zero infected fraction is evolutionarily stable, and some vaccine-response
+leading to the eradicating attractor is). -/
+def CompleteEradication (P : Params) (C : Costs) (k : ℕ) : Prop :=
+  (∀ β, 0 ≤ β → ∀ x, IsESSS P C k (fc β) x → x 0 = 0) ∧
+    ∃ β, 0 ≤ β ∧ ∃ x, IsESSS P C k (fc β) x ∧ x 0 = 0
+
+/-! ### The theorem -/
+
+/-- **Evolutionarily stable vaccination limits under dynamic vaccine availability.** Let the
+rates satisfy `λ > 0`, `r, d ≥ 0`, `b > d`, `ν_b > 0` and `ν_e ≥ 0`, and the costs
+`c_{v_2}, c̄_{v_2} > 0`. Write `ρ = λ / (r + b)`, `θ*_nv = 1 - 1 / ρ`, `ψ*_e` for the source's
+`(-(b + ν_b - ν_e) + √((b + ν_b - ν_e)² + 4 ν_e ν_b)) / (2 ν_e)` if `ν_e > 0` and
+`ν_b / (b + ν_b)` if `ν_e = 0`, `ψ*_o = ν_b / (b ρ - ν_e)`, `θ*_o = θ*_nv - ψ*_o`,
+`T = b ρ - ν_b / θ*_nv`, and, when `k` influencers are vaccinated, `h` for the net cost of
+vaccinating (`incentive`), `h_i = h(θ*_nv, 0)`, `h_v = h(0, ψ*_e)` and `h^o_v = h(θ*_o, ψ*_o)`.
+ESSS (`IsESSS`) are taken among the follow-the-crowd responses `π(β) = min {β ψ, 1}` (`fc β`)
+with `β ≥ 0`, and the limit of an ESSS is its state `x = (θ, ψ, η)`, with equilibrium response
+`q* = π(β)(θ, ψ)`. For every `k`:
+
+1. If `ρ < 1` and `h(0, 0) > 0`, then `π(0)` is an ESSS with `q* = 0` and limit `(0, 0)`.
+
+Assume now `ρ > 1`.
+
+2. If `h_i > 0`, then `π(0)` is an ESSS with `q* = 0` and limit `(θ*_nv, 0)`.
+3. If `h_v < 0` and `ν_e > T`, some `π(β)` is an ESSS with `q* = 1` and limit `(0, ψ*_e)`.
+4. If `h^o_v < 0` and `ν_e < T`, some `π(β)` is an ESSS with `q* = 1` and limit
+   `(θ*_o, ψ*_o)`.
+5. If `ν_e ≠ T`, `h_i ≤ 0`, not both `h_v < 0` and `ν_e > T`, and not both `h^o_v < 0` and
+   `ν_e < T`, then no `π(β)` is an ESSS.
+6. There are never both an eradicating ESSS (limit with `θ = 0`) and a co-occurring ESSS
+   (`q* = 1` and limit with `θ > 0`).
+7. If `ν_e ≠ T`, complete eradication (`CompleteEradication`) holds iff `h_i ≤ 0`, `h_v < 0` and
+   `ν_e > T`.
+8. Assume `ν_e > T`, `c_i > 0`, `M ≥ 1`, `c_{v_1} < c_f(M)` and `c_f` monotone. Then `h_i` and
+   `h_v` are antitone in `k`, and strictly antitone if `c_f` is strictly monotone;
+   `h_i(M) < h_v(M) < 0`; and the least `k̄` with `h_v(k̄) < 0` and `h_i(k̄) ≤ 0` exists, is at
+   most `M`, and complete eradication holds iff `k ≥ k̄`.
+
+Source: V. Singh and V. Kavitha, "Stochastic vaccination game among influencers, leader and
+public", arXiv:2304.02380v2 (2023), Section 3: ODE (2), Lemmas 1 and 2 with Table 1 (the
+attractors), Definition 1 (ESSS), Eqs. (4) and (6) (`h`, `h_i`, `h_v`, `h^o_v`), and Section 3.1:
+Lemma 3 (items 1–5), the remark that the eradicating and co-occurring conditions are mutually
+exclusive (item 6), Eq. (7) and the paragraph "Complete Eradication" (item 7), and Theorem 1 with
+assumption A.1 (item 8), for the follow-the-crowd responses `ϖ(ψ) = min {1, β ψ}` of Section 3.
+Footnote 4 of Section 3.1 excludes `ν_e = T` (items 5 and 7). The sign conditions on the rates
+and costs are implicit in the source. Not stated in the cited source: `h(0, 0) > 0` and `ρ < 1`
+instead of `ρ ≤ 1` in item 1 (for `h(0, 0) < 0` the best response at `(0, 0)` is `1`, and at
+`ρ = 1` the equilibrium is not hyperbolic), the strict versus non-strict readings of "increasing"
+and "decrease" in item 8, and `c_i > 0` and `M ≥ 1` there. -/
+theorem esss_classification (P : Params) (C : Costs) (hlam : 0 < P.lam) (hr : 0 ≤ P.r)
+    (hd : 0 ≤ P.d) (hbd : P.d < P.b) (hνb : 0 < P.νb) (hνe : 0 ≤ P.νe) (hcv2 : 0 < C.cv2)
+    (hcvBar : 0 < C.cvBar) :
+    (∀ k, rho P < 1 → 0 < incentive P C k 0 0 →
+      ∃ x : Fin 3 → ℝ, x 0 = 0 ∧ x 1 = 0 ∧ IsESSS P C k (fc 0) x ∧ fc 0 (x 0) (x 1) = 0) ∧
+    (1 < rho P →
+      (∀ k, 0 < hI P C k → ∃ x : Fin 3 → ℝ, x 0 = thetaNV P ∧ x 1 = 0 ∧
+        IsESSS P C k (fc 0) x ∧ fc 0 (x 0) (x 1) = 0) ∧
+      (∀ k, hV P C k < 0 → threshold P < P.νe → ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ, x 0 = 0 ∧
+        x 1 = psiE P ∧ IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1) ∧
+      (∀ k, hVo P C k < 0 → P.νe < threshold P → ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ,
+        x 0 = thetaO P ∧ x 1 = psiO P ∧ IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1) ∧
+      (∀ k, P.νe ≠ threshold P → hI P C k ≤ 0 → ¬ (hV P C k < 0 ∧ threshold P < P.νe) →
+        ¬ (hVo P C k < 0 ∧ P.νe < threshold P) → ∀ β, 0 ≤ β → ∀ x, ¬ IsESSS P C k (fc β) x) ∧
+      (∀ k, ¬ ((∃ β, 0 ≤ β ∧ ∃ x, IsESSS P C k (fc β) x ∧ x 0 = 0) ∧
+        ∃ β, 0 ≤ β ∧ ∃ x, IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1 ∧ 0 < x 0)) ∧
+      (∀ k, P.νe ≠ threshold P →
+        (CompleteEradication P C k ↔ hI P C k ≤ 0 ∧ hV P C k < 0 ∧ threshold P < P.νe)) ∧
+      (threshold P < P.νe → 0 < C.ci → 0 < C.M → C.cv1 < C.cf C.M → Monotone C.cf →
+        Antitone (hI P C) ∧ Antitone (hV P C) ∧
+        (StrictMono C.cf → StrictAnti (hI P C) ∧ StrictAnti (hV P C)) ∧
+        hI P C C.M < hV P C C.M ∧ hV P C C.M < 0 ∧
+        ∃ kbar, kbar ≤ C.M ∧ (hV P C kbar < 0 ∧ hI P C kbar ≤ 0) ∧
+          (∀ k < kbar, ¬ (hV P C k < 0 ∧ hI P C k ≤ 0)) ∧
+          ∀ k, CompleteEradication P C k ↔ kbar ≤ k)) := by
+  obtain ⟨hb, hρ, hρl⟩ := std_facts hlam hr hd hbd
+  obtain ⟨-, hψEpos, hψE1⟩ := psiE_spec (P := P) hb hνb hνe
+  refine ⟨fun k hρ1 hh => ⟨freeState (P := P) 0, rfl, psiEc_zero,
+    isESSS_zero_free hlam hr hd hbd hνb hνe hcv2 hcvBar k hρ1 hh, by simp [response]⟩,
+    fun hρ1 => ?_⟩
+  have hρinv0 : 0 < 1 / rho P := by positivity
+  have hρinv : 1 / rho P < 1 := by rw [div_lt_one hρ]; exact hρ1
+  have hθnv : 0 < thetaNV P := by simp only [thetaNV]; linarith
+  -- items 2 and 3 as reusable facts
+  have item2 : ∀ k, 0 < hI P C k → ∃ x : Fin 3 → ℝ, x 0 = thetaNV P ∧ x 1 = 0 ∧
+      IsESSS P C k (fc 0) x ∧ fc 0 (x 0) (x 1) = 0 := fun k hhi =>
+    ⟨endemicState (P := P) 0, by simp [endemicState, psiOc_zero],
+      by simp [endemicState, psiOc_zero],
+      isESSS_zero_endemic hlam hr hd hbd hνb hνe hcv2 hcvBar k hρ1 hhi, by simp [response]⟩
+  have item3 : ∀ k, hV P C k < 0 → threshold P < P.νe → ∃ β, 0 ≤ β ∧ ∃ x : Fin 3 → ℝ,
+      x 0 = 0 ∧ x 1 = psiE P ∧ IsESSS P C k (fc β) x ∧ fc β (x 0) (x 1) = 1 := by
+    intro k hhv hT
+    have hθψ := ((threshold_iff (P := P) hb hνb hνe hρ1).1).1 hT
+    have hA : (1 - psiE P) * P.lam - P.r - P.b < 0 := by
+      have : (1 - psiE P) * P.lam < 1 / rho P * P.lam := by
+        apply mul_lt_mul_of_pos_right _ hlam; simp only [thetaNV] at hθψ; linarith
+      linarith
+    have hβ : 1 < 2 / psiE P * psiE P := by rw [div_mul_cancel₀ _ hψEpos.ne']; norm_num
+    have hx1 : freeState (P := P) 1 1 = psiE P := (psiE_eq hb hνb hνe).symm
+    refine ⟨2 / psiE P, by positivity, freeState (P := P) 1, rfl, hx1,
+      isESSS_one_free hlam hr hd hbd hνb hνe hcv2 hcvBar k hβ hA hhv, ?_⟩
+    show min (2 / psiE P * freeState (P := P) 1 1) 1 = 1
+    rw [hx1]; exact min_eq_right hβ.le
+  -- item 7 as a reusable fact
+  have item7 : ∀ k, P.νe ≠ threshold P →
+      (CompleteEradication P C k ↔ hI P C k ≤ 0 ∧ hV P C k < 0 ∧ threshold P < P.νe) := by
+    intro k hT
+    constructor
+    · rintro ⟨hall, β, hβ, x, hx, hx0⟩
+      have hhi : hI P C k ≤ 0 := by
+        by_contra hpos
+        push Not at hpos
+        obtain ⟨y, hy0, -, hy, -⟩ := item2 k hpos
+        have := hall 0 le_rfl y hy
+        linarith
+      rcases isESSS_cases hlam hr hd hbd hνb hνe hρ1 hβ hx with
+        ⟨h0, -⟩ | ⟨-, -, hhv, hle, -⟩ | ⟨h0, -, hθ, -⟩
+      · rw [hx0] at h0; linarith
+      · exact ⟨hhi, hhv, lt_of_le_of_ne hle (Ne.symm hT)⟩
+      · rw [hx0] at h0; linarith
+    · rintro ⟨hhi, hhv, hT'⟩
+      refine ⟨fun β hβ x hx => ?_, ?_⟩
+      · rcases isESSS_cases hlam hr hd hbd hνb hνe hρ1 hβ hx with
+          ⟨-, -, hpos, -⟩ | ⟨h0, -⟩ | ⟨-, -, -, -, hlt, -⟩
+        · linarith
+        · exact h0
+        · linarith
+      · obtain ⟨β, hβ, x, hx0, -, hx, -⟩ := item3 k hhv hT'
+        exact ⟨β, hβ, x, hx, hx0⟩
+  refine ⟨item2, item3, ?_, ?_, ?_, item7, ?_⟩
+  · -- item 4
+    intro k hhvo hT
+    obtain ⟨hψO, hθO⟩ := (psiO_thetaO_pos_iff (P := P) hb hνb hρ1).2 hT
+    obtain ⟨hx0, hx1⟩ := endemicState_one (P := P)
+    have hβ : 1 < 2 / psiO P * psiO P := by rw [div_mul_cancel₀ _ hψO.ne']; norm_num
+    refine ⟨2 / psiO P, by positivity, endemicState (P := P) 1, hx0, hx1,
+      isESSS_one_endemic hlam hr hd hbd hνb hνe hcv2 hcvBar k hρ1 hT hβ hhvo, ?_⟩
+    show min (2 / psiO P * endemicState (P := P) 1 1) 1 = 1
+    rw [hx1]; exact min_eq_right hβ.le
+  · -- item 5
+    intro k hT hhi hnv hno β hβ x hx
+    rcases isESSS_cases hlam hr hd hbd hνb hνe hρ1 hβ hx with
+      ⟨-, -, hpos, -⟩ | ⟨-, -, hhv, hle, -⟩ | ⟨-, -, -, hhvo, hlt, -⟩
+    · linarith
+    · exact hnv ⟨hhv, lt_of_le_of_ne hle (Ne.symm hT)⟩
+    · exact hno ⟨hhvo, hlt⟩
+  · -- item 6
+    rintro k ⟨⟨β, hβ, x, hx, hx0⟩, β', hβ', x', hx', hq', hx'0⟩
+    have hle : threshold P ≤ P.νe := by
+      rcases isESSS_cases hlam hr hd hbd hνb hνe hρ1 hβ hx with
+        ⟨h0, -⟩ | ⟨-, -, -, hle, -⟩ | ⟨h0, -, hθ, -⟩
+      · rw [hx0] at h0; linarith
+      · exact hle
+      · rw [hx0] at h0; linarith
+    rcases isESSS_cases hlam hr hd hbd hνb hνe hρ1 hβ' hx' with
+      ⟨-, -, -, hq0⟩ | ⟨h0, -⟩ | ⟨-, -, -, -, hlt, -⟩
+    · rw [hq'] at hq0; norm_num at hq0
+    · linarith
+    · linarith
+  · -- item 8
+    intro hT hci hM hA1 hcf
+    have hψE0 : 0 ≤ psiE P := hψEpos.le
+    have hanti_i : Antitone (hI P C) := incentive_antitone hcv2 hcvBar le_rfl hcf
+    have hanti_v : Antitone (hV P C) := incentive_antitone hcv2 hcvBar hψE0 hcf
+    have hMne : (C.M : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hM.ne'
+    have hvM : hV P C C.M = C.cv1 - C.cf C.M := by
+      simp [hV, incentive, infectionProb, hMne]
+    have hip : 0 < infectionProb P (thetaNV P) 0 := by
+      unfold infectionProb avail
+      have : 0 < P.lam * thetaNV P := mul_pos hlam hθnv
+      apply div_pos this; simp only [mul_zero, add_zero]; linarith
+    have hiM : hI P C C.M = C.cv1 - infectionProb P (thetaNV P) 0 * C.ci - C.cf C.M := by
+      simp [hI, incentive, hMne]
+    have hvneg : hV P C C.M < 0 := by rw [hvM]; linarith
+    have hivM : hI P C C.M < hV P C C.M := by
+      rw [hiM, hvM]; have := mul_pos hip hci; linarith
+    classical
+    have hex : ∃ k, hV P C k < 0 ∧ hI P C k ≤ 0 := ⟨C.M, hvneg, by linarith⟩
+    refine ⟨hanti_i, hanti_v, fun hs => ⟨incentive_strictAnti hcv2 hcvBar le_rfl hs,
+      incentive_strictAnti hcv2 hcvBar hψE0 hs⟩, hivM, hvneg, Nat.find hex,
+      Nat.find_min' hex ⟨hvneg, by linarith⟩, Nat.find_spec hex,
+      fun k hk => Nat.find_min hex hk, fun k => ?_⟩
+    rw [item7 k (ne_of_gt hT)]
+    constructor
+    · rintro ⟨hhi, hhv, -⟩
+      exact Nat.find_min' hex ⟨hhv, hhi⟩
+    · intro hk
+      obtain ⟨hv, hi⟩ := Nat.find_spec hex
+      exact ⟨(hanti_i hk).trans hi, lt_of_le_of_lt (hanti_v hk) hv, hT⟩
+
 end Domains.Biology.Epidemiology.DynamicVaccineSupplyESS
