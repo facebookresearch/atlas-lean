@@ -26,6 +26,8 @@ One state, actions `Bool`, the fair-coin behavior policy and the target policy t
 * over the dataset of both, `w_1 = w_2 = 2`, the plain estimates average to `5` and the weighted
   ones to `5/2`; for the weighted trajectory-wise estimate this is the average of the returns
   weighted by the cumulative ratios, `(4 * 5/2 + 0 * 5/2) / (4 + 0)`;
+* over the dataset of two copies of the second trajectory, `w₁ = 2` and `w₂ = 0`: the weighted
+  trajectory-wise estimate is `0`, as `x / 0 = 0`, and the weighted step-wise estimate is `1`;
 * the recursion `V⁰ = 0`, `V¹ = 2 * 3 = 6`, `V² = 2 * (1 + 1/2 * 6) = 8` ends at the step-wise
   estimate.
 
@@ -163,6 +165,31 @@ ratios: `(4 * (5/2) + 0 * (5/2)) / (4 + 0) = 5/2`. -/
 example : (2 : ℝ)⁻¹ * ∑ i, trajectoryWIS (1 / 2) alwaysTrue coin D i = 5 / 2 := by
   rw [Fin.sum_univ_two, trajectoryWIS_zero, trajectoryWIS_one]
   norm_num
+
+/-! ### A zero normaliser -/
+
+-- Two copies of the second trajectory: `w₁ = 2` but `w₂ = 0`, so the weighted trajectory-wise
+-- estimate is `0` (`x / 0 = 0`), while the weighted step-wise estimate keeps its first term, `1`.
+private def D₂ : Fin 2 → Trajectory Unit Bool 2 := ![τ₂, τ₂]
+
+private theorem D₂_apply (i : Fin 2) : D₂ i = τ₂ := by
+  fin_cases i <;> rfl
+
+private theorem avgCumRatio_D₂_one : avgCumRatio alwaysTrue coin D₂ 1 = 2 := by
+  rw [avgCumRatio, Fin.sum_univ_two, D₂_apply, D₂_apply, cumRatio_τ₂_one]
+  norm_num
+
+private theorem avgCumRatio_D₂_two : avgCumRatio alwaysTrue coin D₂ 2 = 0 := by
+  rw [avgCumRatio, Fin.sum_univ_two, D₂_apply, D₂_apply, cumRatio_τ₂_two]
+  norm_num
+
+example (i : Fin 2) : trajectoryWIS (1 / 2) alwaysTrue coin D₂ i = 0 := by
+  rw [trajectoryWIS, avgCumRatio_D₂_two, div_zero, zero_mul]
+
+example (i : Fin 2) : stepWIS (1 / 2) alwaysTrue coin D₂ i = 1 := by
+  simp only [stepWIS, Fin.sum_univ_two, Fin.val_zero, Fin.val_one, zero_add, one_add_one_eq_two,
+    avgCumRatio_D₂_one, avgCumRatio_D₂_two, D₂_apply, cumRatio_τ₂_one, cumRatio_τ₂_two]
+  simp [τ₂]
 
 /-! ### The recursion -/
 
