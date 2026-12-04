@@ -10,6 +10,7 @@ Utilities such as Cobb–Douglas or logarithmic ones are concave and upper semic
 
 - [Existence of Walrasian equilibrium in a production economy](existence-of-walrasian-equilibrium-in-a-production-economy.md)
 - [Production economy and Walrasian equilibrium](production-economy-and-walrasian-equilibrium.md)
+- [Equivalent conditions on production](equivalent-conditions-on-production.md)
 - [Strong survivability gives strict feasibility](strong-survivability-gives-strict-feasibility.md)
 - [The production economy is bounded](the-production-economy-is-bounded.md)
 - [Solvability of bounded functional variational inequalities](solvability-of-bounded-functional-variational-inequalities.md)
@@ -19,4 +20,4 @@ Utilities such as Cobb–Douglas or logarithmic ones are concave and upper semic
 
 ## Sources
 
-- A. Jofré, R. T. Rockafellar and R. J-B. Wets, "Variational inequalities and economic equilibrium", *Mathematics of Operations Research* 32(1):32–50, 2007, <https://doi.org/10.1287/moor.1060.0233>: Sections 2–5 (the model, Definitions 1–2, Propositions 1–2, Theorem 1, Assumptions (A1)–(A6), Proposition 4 and Theorems 2–3) and Sections 6–7 (the proof of Theorem 3). Locators are to the published article, read from the copy on the second author's university page, pages 34–49.
+- A. Jofré, R. T. Rockafellar and R. J-B. Wets, "Variational inequalities and economic equilibrium", *Mathematics of Operations Research* 32(1):32–50, 2007, <https://doi.org/10.1287/moor.1060.0233>: Sections 2–5 (the model, Definitions 1–2, Propositions 1–2, Theorem 1, Assumptions (A1)–(A6), Propositions 3–4 and Theorems 2–3) and Sections 6–7 (the proof of Theorem 3). Locators are to the published article, read from the copy on the second author's university page, pages 34–49.
