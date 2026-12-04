@@ -21,6 +21,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Function.Iterate
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -55,15 +56,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An edge `(k, c)`: flat (`k = 0`), a tab of shape `c` (`k = 1`), or a pocket of shape `c`
-(`k = 2`). -/
+/-- An edge `(k, c)`: a pair of naturals, read as flat (`k = 0`), a tab of shape `c`
+(`k = 1`), or a pocket of shape `c` (`k = 2`). The type also holds a tag `k ≥ 3`, which `Fits`
+never matches, and a flat edge still carries a shape `c`, which `Fits` ignores; tags at most
+`2` belong to `WellFormed`. -/
 abbrev Edge := ℕ × ℕ
 
 /-- A piece: its top, right, bottom and left edges. -/
@@ -115,11 +116,17 @@ noncomputable def jigsawPuzzleDec :
   | some i => decide (WellFormed i ∧ JigsawPuzzleFeasible i)
   | none => false
 
-/-- **JIGSAW PUZZLE is NP-complete.** Source: Demaine and Demaine (2007), Corollary 2. -/
-public theorem_wanted jigsawPuzzle_npComplete :
-    jigsawPuzzleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L jigsawPuzzleDec
+/-- **JIGSAW PUZZLE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted jigsawPuzzle_mem_NP :
+    jigsawPuzzleDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to JIGSAW PUZZLE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Demaine and Demaine (2007), Corollary 2. -/
+public theorem_wanted satDec_polyManyOneRed_jigsawPuzzle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec jigsawPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.JigsawPuzzle

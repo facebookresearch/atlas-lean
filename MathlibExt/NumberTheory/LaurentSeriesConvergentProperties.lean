@@ -23,7 +23,7 @@ noncomputable section
 
 variable {K : Type*} [Field K]
 
-namespace laurentConvergent_properties
+namespace LaurentConvergent
 
 open HahnSeries
 
@@ -158,7 +158,14 @@ private theorem determinant (n : ℕ) :
     simp only [laurentConvNum, laurentConvDen]
     ring
 
-private theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
+/-- **Successive Laurent convergent denominators.** Let $K$ be a field and let
+$\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
+$P_n / Q_n$, using the notation of Chaichana, Chitmung, and Laohakosol (INTEGERS 26, Article A57):
+$P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
+Let $v$ be the Laurent series order. For each $n \ge 0$, $Q_n \ne 0$, $Q_{n+1} \ne 0$,
+$v(Q_{n+1}) < v(Q_n)$, and $v(Q_{n+1}) = v(b_{n+1}) + v(Q_n)$. In Lean,
+$Q_n$ is `laurentConvDen α (n + 1)` and $b_{n+1}$ is `laurentPartialQuotient α (n + 1)`. -/
+public theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
     Q (n + 1) ≠ 0 ∧ Q (n + 2) ≠ 0 ∧ (Q (n + 2)).order < (Q (n + 1)).order ∧
       (Q (n + 2)).order = (b (n + 1)).order + (Q (n + 1)).order := by
   have hneg (i : ℕ) : (b (i + 1)).order < 0 := by
@@ -168,7 +175,7 @@ private theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
     intro hz
     simpa [hz] using hneg i
   induction n with
-  | zero => simp [laurentConvDen, hbn, hneg]
+  | zero => simp [(laurentConv_one α).2, (laurentConv_two α).2, hbn, hneg]
   | succ n ih =>
     obtain ⟨hprev, hq, hlt, _⟩ := ih
     have hb := hneg (n + 1)
@@ -179,8 +186,8 @@ private theorem denominator_step (hα : LaurentIsIrrational α) (n : ℕ) :
         ← order_eq_orderTop_of_ne_zero hprev, WithTop.coe_lt_coe, hmul]
       omega
     have hadd := orderTop_add_eq_left hlt'
+    rw [← (laurentConv_succ_succ α (n + 1)).2] at hadd
     have hnz : Q (n + 3) ≠ 0 := orderTop_ne_top.mp (hadd.trans_ne hlt'.ne_top)
-    change (Q (n + 3)).orderTop = _ at hadd
     rw [← order_eq_orderTop_of_ne_zero hnz,
       ← order_eq_orderTop_of_ne_zero (mul_ne_zero hb' hq), WithTop.coe_eq_coe] at hadd
     rw [hmul] at hadd
@@ -211,10 +218,19 @@ private theorem residual_step (hα : LaurentIsIrrational α) (n : ℕ) :
         ring
       _ = _ := by rw [hprev]; ring
 
-private theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
-    E n ≠ 0 ∧ (E n).order = -(Q (n + 1)).order := by
+/-- **Order of a Laurent convergent residual.** Let $K$ be a field and let
+$\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
+$P_n / Q_n$, using the notation of Chaichana, Chitmung, and Laohakosol (INTEGERS 26, Article A57):
+$P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$.
+Let $v$ be the Laurent series order. For each $n \ge -1$, $Q_n \alpha - P_n \ne 0$ and
+$v(Q_n \alpha - P_n) = -v(Q_{n+1})$. At $n=-1$ this reads $v(-1)=0=-v(Q_0)$.
+The residual at Lean index `k` is `laurentConvDen α k * α - laurentConvNum α k`, corresponding
+to $n=k-1$ in their notation. -/
+public theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
+    (Q n * α - P n) ≠ 0 ∧ (Q n * α - P n).order = -(Q (n + 1)).order := by
+  change E n ≠ 0 ∧ (E n).order = _
   induction n with
-  | zero => simp [residual, laurentConvNum, laurentConvDen]
+  | zero => simp [residual, (laurentConv_zero α).1, (laurentConv_zero α).2, (laurentConv_one α).2]
   | succ n ih =>
     obtain ⟨hneg, heq⟩ := quotient_orders hα n
     have ha : A (n + 1) ≠ 0 := by
@@ -226,9 +242,56 @@ private theorem residual_order (hα : LaurentIsIrrational α) (n : ℕ) :
       ih.2, (denominator_step α hα n).2.2.2, heq]
     omega
 
-end laurentConvergent_properties
+end LaurentConvergent
 
-open laurentConvergent_properties HahnSeries in
+/-- **Laurent convergent numerators are polynomial.** Every shifted
+convergent numerator of a Laurent series belongs to the image of the polynomial embedding. -/
+public theorem exists_polyToLaurentInv_eq_laurentConvNum (α : LaurentSeries K) (n : ℕ) :
+    ∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n := by
+  have h2 : ∀ n : ℕ, (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α n) ∧
+      (∃ P : Polynomial K, polyToLaurentInv P = laurentConvNum α (n + 1)) := by
+    intro n
+    induction n with
+    | zero =>
+      constructor
+      · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_zero α).1]⟩
+      · obtain ⟨B, hB⟩ := LaurentConvergent.exists_polyPart α
+        exact ⟨B, by rw [(laurentConv_one α).1, (laurentPartialQuotient_zero α).1]; exact hB⟩
+    | succ n ih =>
+      obtain ⟨⟨P0, hP0⟩, ⟨P1, hP1⟩⟩ := ih
+      constructor
+      · exact ⟨P1, hP1⟩
+      · obtain ⟨B, hB⟩ :=
+          LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
+        refine ⟨B * P1 + P0, ?_⟩
+        rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hP1, hP0,
+          (laurentConv_succ_succ α n).1, laurentPartialQuotient]
+  exact (h2 n).1
+
+/-- **Laurent convergent denominators are polynomial.** Every shifted
+convergent denominator of a Laurent series belongs to the image of the polynomial embedding. -/
+public theorem exists_polyToLaurentInv_eq_laurentConvDen (α : LaurentSeries K) (n : ℕ) :
+    ∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n := by
+  have h2 : ∀ n : ℕ, (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α n) ∧
+      (∃ Q : Polynomial K, polyToLaurentInv Q = laurentConvDen α (n + 1)) := by
+    intro n
+    induction n with
+    | zero =>
+      constructor
+      · exact ⟨0, by rw [polyToLaurentInv_zero, (laurentConv_zero α).2]⟩
+      · exact ⟨1, by rw [polyToLaurentInv_one, (laurentConv_one α).2]⟩
+    | succ n ih =>
+      obtain ⟨⟨Q0, hQ0⟩, ⟨Q1, hQ1⟩⟩ := ih
+      constructor
+      · exact ⟨Q1, hQ1⟩
+      · obtain ⟨B, hB⟩ :=
+          LaurentConvergent.exists_polyPart (laurentCompleteQuotient α (n + 1))
+        refine ⟨B * Q1 + Q0, ?_⟩
+        rw [polyToLaurentInv_add, polyToLaurentInv_mul, hB, hQ1, hQ0,
+          (laurentConv_succ_succ α n).2, laurentPartialQuotient]
+  exact (h2 n).1
+
+open LaurentConvergent HahnSeries in
 /-- **Basic properties of the convergents of a Laurent series.** Let $K$ be a field and let
 $\alpha \in K((x^{-1}))$ be irrational, with partial quotients $b_0, b_1, \dots$ and convergents
 $P_n / Q_n$, where $P_{-1} = 1$, $Q_{-1} = 0$, $P_0 = b_0$, $Q_0 = 1$,
@@ -282,13 +345,13 @@ public theorem laurentConvergent_properties (α : LaurentSeries K)
     obtain ⟨he, ho⟩ := residual_order α hα (n + 1)
     obtain ⟨hq, _, _, hd⟩ := denominator_step α hα n
     have h : α - laurentConvNum α (n + 1) / laurentConvDen α (n + 1) =
-        residual α (n + 1) * (laurentConvDen α (n + 1))⁻¹ := by
-      rw [laurentConvergent_properties.residual, sub_mul, mul_comm _ α, mul_assoc,
+        (laurentConvDen α (n + 1) * α - laurentConvNum α (n + 1)) *
+          (laurentConvDen α (n + 1))⁻¹ := by
+      rw [sub_mul, mul_comm _ α, mul_assoc,
         mul_inv_cancel₀ hq, mul_one, div_eq_mul_inv]
     rw [h, order_mul he (inv_ne_zero hq), ho, order_inv _ hq, hd]
     omega
   · intro n _
-    change (residual α (n + 1)).order < (residual α (n + 2)).order
     rw [(residual_order α hα (n + 1)).2, (residual_order α hα (n + 2)).2, neg_lt_neg_iff]
     exact (denominator_step α hα (n + 1)).2.2.1
 
