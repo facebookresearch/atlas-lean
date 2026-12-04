@@ -106,6 +106,21 @@ noncomputable def compUliftYonedaRestrictionIso (hF : F.FullyFaithful) :
   letI := hF.isIso_uliftYonedaComparison.{w}
   (asIso (F.uliftYonedaComparison.{w})).symm
 
+/-- For `hF : F.FullyFaithful`, represented object `X` and probe `Y : Cᵒᵖ`, the forward
+component of `compUliftYonedaRestrictionIso` maps `ULift.up g`, for
+`g : F.obj Y.unop ⟶ F.obj X`, to `ULift.up (hF.preimage g)`.
+Both sides take values in the common universe `Type (max v₁ v₂ w)`. -/
+@[simp]
+theorem compUliftYonedaRestrictionIso_hom_app_app (hF : F.FullyFaithful)
+    (X : C) (Y : Cᵒᵖ) (g : F.obj Y.unop ⟶ F.obj X) :
+    (((hF.compUliftYonedaRestrictionIso.{w}).hom.app X).app Y) (ULift.up g) =
+      ULift.up (hF.preimage g) := by
+  have h := congrArg (fun a ↦ (a.app Y) (ULift.up (hF.preimage g)))
+    ((hF.compUliftYonedaRestrictionIso.{w}).inv_hom_id_app X)
+  change (((hF.compUliftYonedaRestrictionIso.{w}).hom.app X).app Y)
+      (ULift.up (F.map (hF.preimage g))) = ULift.up (hF.preimage g) at h
+  simpa only [hF.map_preimage] using h
+
 /-- The inverse equation is
 `(hF.compUliftYonedaRestrictionIso).inv = F.uliftYonedaComparison`, whose point maps are
 `ULift.up f ↦ ULift.up (F.map f)`. -/
