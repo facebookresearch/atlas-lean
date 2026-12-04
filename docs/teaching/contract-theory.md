@@ -17,6 +17,7 @@ Solution files, relative to the repository root:
 - [`DomainsTest/Economics/BinaryContracts.lean`](../../DomainsTest/Economics/BinaryContracts.lean): Week 7
 - [`DomainsTest/Economics/ScreeningOptimality.lean`](../../DomainsTest/Economics/ScreeningOptimality.lean): Weeks 9–11
 - [`DomainsTest/Economics/AdditiveContracts.lean`](../../DomainsTest/Economics/AdditiveContracts.lean): Weeks 12–13
+- [Unrestricted-wage exercise](../../DomainsTest/Economics/OptimalAdditiveContract.lean): Week 13
 - [`DomainsTest/Economics/TeamContracts.lean`](../../DomainsTest/Economics/TeamContracts.lean): Week 14
 
 ## Conventions
@@ -47,7 +48,7 @@ Solution files, relative to the repository root:
 2. A weakly IC target can fail to be `Selected`: the principal prefers a tied rival. Never assume that a weakly IC target wins an exogenous tie.
 3. Weak acceptance: the observable-effort contract leaves the agent exactly at the outside option.
 4. The implementability obstruction needs a strictly cheaper mixture. An equal-cost mixture leaves the target weakly, but not strictly, implementable.
-5. Threshold rules use ≥. An action at its threshold can be dropped without hurting the agent, so best replies are not unique.
+5. Threshold rules use ≥. An action at its threshold can be dropped without hurting the agent, so best replies need not be unique.
 6. A favorable equilibrium can exist even when no contract guarantees work in every equilibrium.
 
 ### Input cost model
@@ -112,8 +113,8 @@ Solutions: [`ContractPreferences.lean`](../../DomainsTest/Economics/ContractPref
 
 **Lesson.**
 - **Theorem (finite Jensen).** Let u be concave on a convex wealth domain, and let a lottery have finite normalized weights and values in that domain. Then Σ p_i u(x_i) ≤ u(Σ p_i x_i).
-- **Fair full insurance.** It replaces wealth by its mean in every state, so it weakly dominates no insurance.
-- **Theorem (certainty equivalent).** Let u be continuous and strictly increasing on a closed interval I that contains the lottery's values. Then there is exactly one c ∈ I with u(c) = EU.
+- **Actuarially fair full insurance.** With concave utility and complete access to fairly priced indemnities whose resulting wealth is in the utility domain, full insurance replaces wealth by its mean in every state. It weakly dominates any such indemnity, including no insurance.
+- **Theorem (certainty equivalent).** Let u be continuous and strictly increasing on a closed bounded interval I = [a,b] that contains the lottery's values. Then there is exactly one c ∈ I with u(c) = EU.
   - Existence uses the intermediate value theorem.
   - Uniqueness uses strict monotonicity.
 - **Square root.** It is strictly increasing and strictly concave on [0, ∞) (`sqrt_preferences`).
@@ -225,9 +226,9 @@ Source: Dütting, Feldman and Talgam-Cohen, [*Algorithmic Contract Theory: A Sur
 
    Then use Theorem 4.3 for actions x and y with the same law:
    - P(w,x) = P(w,y) for every w, so x is a best response only if c_x ≤ c_y.
-   - With c_x < c_y, the action y is never a best response.
+   - With c_x < c_y, the action y is never a best response (`exercise04_sameLaw_higherCost_not_bestResponse` in the extensions client).
    - With equal costs, x and y have equal agent utility and equal profit under every wage. So x is a best response iff y is, and x is selected iff y is: both or neither. A third action can still beat both, as can another tied best response with higher profit.
-   - Only if x and y are the only actions are both always selected. Then the selected action is not unique, but the selected profit is determined.
+   - If x and y are the only actions, both are always selected. Then the selected action is not unique, but the selected profit is determined.
 
 3. *(Break: weak IC does not mean selected.)*
    (a) At wage (0, 2), is low effort a best response, and is it selected?
@@ -236,7 +237,7 @@ Source: Dütting, Feldman and Talgam-Cohen, [*Algorithmic Contract Theory: A Sur
    - (a) Low is a best response with utility ½, but its profit ½ < 3/2, so it is not selected (`favorable_boundary`).
    - (b) No. High would earn the principal more, but it is not a best response, hence not selected (`not_selected_at_zero`).
 
-Solutions: [`HiddenAction.lean`](../../DomainsTest/Economics/HiddenAction.lean). The equal-law equivalence and its numeric specialization are checked examples in [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean).
+Solutions: [`HiddenAction.lean`](../../DomainsTest/Economics/HiddenAction.lean). The equal-law equivalence and the two-schedule revealed-preference example are checked in [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean).
 
 ---
 
@@ -337,7 +338,7 @@ Solutions: [`ImplementableAction.lean`](../../DomainsTest/Economics/Implementabl
   - Suppose a tied best response j earned more.
   - The wage is feasible for j's program, so j's profit is at most j's own optimum, which is at most the winner's. Contradiction.
 
-In the Week 8 project, this procedure gives the optimum 3/2 at the wage (0, 2) (`optimal_hidden`).
+In the Week 8 project, the global upper bound is 3/2 (`optimal_hidden`). At (0, 2), high and low are both best responses. High attains the bound under principal-favorable selection; low yields only 1/2.
 
 **Exercises.**
 
@@ -403,16 +404,16 @@ No zero-cost action is needed.
 - **Failure-heavy (w₁ < w₀).** Take α = 0. A response b₀ selected at zero wage has minimal cost.
   - Comparing a with b₀ under w gives (w₀ − w₁)(f(b₀) − f(a)) ≥ c(a) − c(b₀) ≥ 0, so f(b₀) ≥ f(a).
   - Hence r·f(b₀) ≥ r·f(a) − P(w,a).
-- **Spread above r** (including r = 0). Profit under w is at most 0, which is at most r·f(b₀).
+- **Zero success reward or excessive spread.** If r = 0 then every nonnegative wage yields profit at most zero, and the zero wage attains zero. If r > 0 and the spread exceeds r, profit under w is also at most zero, whereas the zero wage yields nonnegative profit.
 
-**Theorem 7.2.** On a finite nonempty action set, some share in [0,1] attains the best linear profit against every weak best response to every share. This holds for any finite outcome space and is proved by compactness (`exists_optimal_bounded_share`). With binary outcomes, Theorem 7.1 makes that share optimal among *all* limited-liability contracts (`exists_optimal_linear_contract`).
+**Theorem 7.2.** On a finite nonempty action set, there exist a share α* in [0,1] and a principal-favored best response b* at α* such that profit(α,a) ≤ profit(α*,b*) for every share α in [0,1] and every weak best response a to α. This holds for any finite outcome space and is proved by compactness (`exists_optimal_bounded_share`). With binary outcomes, Theorem 7.1 makes that share optimal among *all* limited-liability contracts (`exists_optimal_linear_contract`).
 
 **Exercises.** Use the Week 8 project (r = 4) unless stated otherwise. Wages are written (failure, success).
 
 1. *(Compute dominance.)*
    *Solution.*
    - **Failure-heavy (1, 0).** Low is selected with profit 1 − ¾ = ¼. Zero wage selects low with profit 1.
-   - **(1, 3), spread exactly 2.** Low and high tie, and low is a weak best response, but favorable selection picks high, with profit 3 − 5/2 = ½. The share ½ earns 3/2.
+   - **(1, 3), spread exactly 2.** Low and high tie, and low is a weak best response, but favorable selection picks high, with profit 3 − 5/2 = ½. With the high action selected, the share ½ earns 3/2; choosing low at the same tie earns only ½.
    - **Spread 5 > r: (0, 5).** High is selected and loses money: 3 − 15/4 = −¾.
    - **Equal wages (1, 1) with equal costs 0 and 0.** Low is a weak best response but not selected.
    - **Zero reward, r = 0.** The flat wage (1, 1) earns −1 with low, below the profit 0 of the share 0.
@@ -453,10 +454,10 @@ Solutions: [`BinaryContracts.lean`](../../DomainsTest/Economics/BinaryContracts.
 - Costs 0 and 1; rewards 0 and 4; so R_low = 1 and R_high = 3.
 - `bonus b` pays 0 on failure and b on success.
 
-**General derivation first.** Let the success probabilities be p_L < p_H and the cost gap c > 0.
+**General derivation first.** Let 0 ≤ p_L < p_H ≤ 1 be the success probabilities. Low effort costs zero, and high effort costs c ≥ 0. The coincident zero-cost boundary is included.
 - A wage (w₀, w₁) makes high a best response iff w₁ − w₀ ≥ c/(p_H − p_L).
 - Strict implementation needs strict inequality.
-- The minimum payment is p_H·c/(p_H − p_L), attained at w₀ = 0.
+- Among limited-liability wages that **weakly** implement high effort, the minimum expected payment is p_H·c/(p_H − p_L), attained with w₀ = 0 and the threshold spread. Strict implementation needs a strictly larger spread; the weak minimum is then an infimum, not an attained minimum.
 
 **Checks.**
 - **Thresholds.** High is weakly IC iff b ≥ 2 (`high_weak_iff`) and strictly IC iff b > 2 (`high_strict_iff`).
@@ -464,7 +465,7 @@ Solutions: [`BinaryContracts.lean`](../../DomainsTest/Economics/BinaryContracts.
 - **b = 5/2.** High is strict and selected, with profit 9/8 (`strict_bonus`).
 - **b = 0.** Low is strict with profit 1 (`zero_bonus`).
 - **Observable effort.** A sure 1 earns 2, but does not make high a best response (`observable_high`).
-- **Optimum.** No limited-liability contract, including one that pays on failure, earns more than 3/2 from any best response (`optimal_hidden`). The contract `bonus 2` attains 3/2.
+- **Optimum.** No limited-liability contract, including one that pays on failure, earns more than 3/2 from any best response (`optimal_hidden`). The contract `bonus 2` attains 3/2 **if high effort is selected**. Low effort also satisfies weak IC and gives profit ½. At success bonuses just above two, high is strict and profit approaches 3/2 from below.
 
 **Exercises.**
 
@@ -549,7 +550,7 @@ Solutions: [`ScreeningOptimality.lean`](../../DomainsTest/Economics/ScreeningOpt
 - **Theorem 10.1.** Low-type participation and high-type IC imply U_H ≥ θ_H·q_L − t_L = U_L + (θ_H − θ_L)q_L ≥ (θ_H − θ_L)q_L.
 - **Theorem 10.2.** At the second-best menu both constraints bind, so U_H = (θ_H − θ_L)q_L.
 
-**Exercises.** Probabilities ½ and ½.
+**Exercises.** Use the one-period model of Week 11: a type-θ buyer values quality q at θq, the seller pays q²/2, and the low and high probabilities are both ½. In the served regime the candidate low quality is θ_L − (p_H/p_L)(θ_H − θ_L).
 
 1. *(Compute.)* Types 2 and 3: find the high type's rent at the second best.
    *Solution.* q_L = 2 − 1 = 1, so the rent is 1·1 = 1.
@@ -657,7 +658,7 @@ Outside the region, the untruncated candidate has q_L < 0 and is infeasible. Thi
 - agentUtility(α, S) = Σ_{i∈S}(αw_i − c_i).
 - The threshold bundle S_α = {i : αw_i ≥ c_i} is a best response. Every best response omits each i with αw_i < c_i.
 - For α ≤ 1, S_α is selected.
-- An action exactly at its threshold can be removed and the result is still a best response, so best replies are not unique.
+- A threshold item can be removed from the canonical bundle without changing utility; consequently the best response need not be unique.
 - Every best response participates at 0, by comparison with the empty bundle.
 
 **Exercises.**
@@ -689,7 +690,7 @@ Solutions: [`AdditiveContracts.lean`](../../DomainsTest/Economics/AdditiveContra
 
 **Declarations.** In `Domains.Economics.AdditiveContracts.Model`:
 - `candidates`, `mem_candidates`, `candidates_length_le`, `candidate_feasible`, `exists_candidate_profit_ge`
-- `shareProfit_eq`, `optimalShare`, `optimalShare_best_candidate`, `optimalShare_selected`, `optimalShare_maximizes`
+- `shareProfit_eq`, `optimalShare`, `optimalShare_best_candidate`, `optimalShare_earliest_maximizer`, `optimalShare_selected`, `optimalShare_maximizes`
 - `profitItemEvaluations_eq`, `profitItemEvaluations_le`
 - `ratCast`, `ratCast_optimalShare_maximizes`
 - `toHiddenAction`, `ratCast_optimalShare_hiddenAction`
@@ -709,9 +710,9 @@ The best candidate beats every share in [0,1] together with every best response 
 The procedure:
 - uses exact rationals;
 - scores each candidate with n item evaluations, at most n(n + 1) in total;
-- returns its best score.
+- returns the first candidate with maximal score. This is a tie between commissions in a list, not a tie between the agent’s best responses.
 
-Its rational output also beats every *real* share, and every real share posted as a wage in the binary hidden-action model, with the empty bundle as the zero-cost option.
+Its rational output weakly beats every real linear share in [0,1], including when such a share is posted as an outcome wage in the binary hidden-action model. The empty bundle costs zero.
 
 **Theorem 13.2 (`optimalShare_unrestricted`, in `Domains.Economics.OptimalAdditiveContract`).**
 - The computed share selects a principal-favorable bundle in the binary hidden-action model.
@@ -731,7 +732,7 @@ This is one decision maker choosing several actions. It is not a game among seve
    - There are 3·2 = 6 item evaluations.
    *Checked:* `exercise_twoItems_search`.
 
-2. *(Prove.)* Show that no real share, whether used directly or posted as a binary wage, earns more than 3/8.
+2. *(Prove.)* Show that no real linear share in [0,1], whether used directly or posted as a binary wage, earns more than 3/8.
    *Solution.* Apply `ratCast_optimalShare_maximizes` and `ratCast_optimalShare_hiddenAction`.
    *Checked:* `exercise_twoItems_real_optimum`, `exercise_twoItems_binary_optimum`.
 
@@ -746,6 +747,10 @@ This is one decision maker choosing several actions. It is not a game among seve
    - (a) The only candidate is 0. Even α = 1 selects ∅, and profit is 0 (`exercise_all_out_of_range`).
    - (b) The candidates are [0, ½, ½, 1]. At ½ the bundle is {0, 1} with profit ½·½ = ¼. The endpoint scores 0. The optimal share is ½, with 12 item evaluations (`exercise_repeated_and_endpoint`).
    - (c) The candidates are [0], the optimal share is 0, and there are 0 evaluations (`exercise_no_items`).
+
+4. *(Break uniqueness of the best share.)* Keep weights (½, ¼) but set both costs to ⅛. The candidates are [0, ¼, ½] and their profits are [0, 3/8, 3/8]. The algorithm returns ¼, the first maximizing candidate (`exercise_equal_profit_first_candidate`).
+
+Solutions: [exact search and share ties](../../DomainsTest/Economics/AdditiveContracts.lean) and [comparison with every nonnegative binary wage](../../DomainsTest/Economics/OptimalAdditiveContract.lean).
 
 ---
 
@@ -783,7 +788,7 @@ This is one decision maker choosing several actions. It is not a game among seve
    - (a) The bonuses are 0 and ¼ ÷ ½ = ½, so the profile is Nash. Profit is ½·(1 − ½) = ¼ (`additive_singleton_bonus_solution`, `additive_singleton_nash_and_profit_solution`).
    - A failure wage raises the required success wage one-for-one: w(success) ≥ ½ + w(failure) (`additive_failure_wage_solution`).
    - (b) The ratios are ½ and ½, so profit is (1 − 1)·7/10 = 0 (`additive_full_team_profit_solution`).
-   - *Contrast:* one agent controlling both actions as a bundle (Week 12) needs only the share ½. Both thresholds equal ½, so profit is ½·7/10 = 7/20. The team pays the *sum* of the ratios; the bundle pays only the largest.
+   - *Contrast:* one agent controlling both actions as a bundle (Week 12) needs only the share ½. Both thresholds equal ½, so the agent is indifferent among all four bundles. With ties broken in the principal’s favor both actions are taken, yielding profit ½·7/10 = 7/20. The team pays the *sum* of the ratios; the bundle pays only the largest.
 
 2. *(Prove: favorable equilibrium versus all equilibria.)*
    *Setting.* AND technology: success 1 iff both agents work, each at cost ¼.
