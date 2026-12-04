@@ -117,33 +117,78 @@ namespace Parameters
 
 variable (P : Parameters n)
 
--- `σ = γ + θ`.
+/-- **Removal rate of the SIRS model.** For parameters `P`, `σ = γ + θ`, the sum of the recovery
+rate `γ` and the birth rate `θ`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B
+(`σ := γ + θ` in the model (EPGa,b)). -/
 def σ : ℝ := P.γ + P.θ
 
--- `ω = ψ + θ`.
+/-- **Rate of return to susceptibility in the SIRS model.** For parameters `P`, `ω = ψ + θ`, the
+sum of the rate `ψ` of waning immunity and the birth rate `θ`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B
+(`ω := ψ + θ` in the model (EPGa,b)). -/
 def ω : ℝ := P.ψ + P.θ
 
--- `η = ω / (ω + γ)` (with `x / 0 = 0`).
+/-- **The constant `η` of the payoff mechanism.** For parameters `P`, `η = ω / (ω + γ)`, with
+Lean's convention `x / 0 = 0`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (12a)–(12b) (`η = ω / (ω + γ)`). -/
 noncomputable def η : ℝ := P.ω / (P.ω + P.γ)
 
--- The target endemic infectious fraction `Ī = η (1 - σ / β̄)`.
+/-- **Target endemic infectious fraction.** For parameters `P`, `Ī = η (1 - σ / β̄)`, with Lean's
+convention `x / 0 = 0`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (12a)–(12b) (`Ī = η (1 - σ / β̄)`). -/
 noncomputable def Ibar : ℝ := P.η * (1 - P.σ / P.βbar)
 
--- The reference endemic infectious fraction `Î = η (1 - σ / 𝓑)` at the mean rate `𝓑`.
+/-- **Reference endemic infectious fraction.** For parameters `P` and a transmission rate `𝓑`,
+`Î(𝓑) = η (1 - σ / 𝓑)`, with Lean's convention `x / 0 = 0`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (12a)–(12b) (`Î = η (1 - σ / 𝓑)`). -/
 noncomputable def Ihat (B : ℝ) : ℝ := P.η * (1 - P.σ / B)
 
--- The reference endemic recovered fraction `R̂ = (1 - η) (1 - σ / 𝓑)`.
+/-- **Reference endemic recovered fraction.** For parameters `P` and a transmission rate `𝓑`,
+`R̂(𝓑) = (1 - η) (1 - σ / 𝓑)`, with Lean's convention `x / 0 = 0`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (12a)–(12b) (`R̂ = (1 - η) (1 - σ / 𝓑)`). -/
 noncomputable def Rhat (B : ℝ) : ℝ := (1 - P.η) * (1 - P.σ / B)
 
--- The cost differentials `c̃ᵢ(I) = cᵢ(I) - cₙ(I)`, with `n` the last strategy `⊤`.
+/-- **Cost differentials.** For parameters `P` with at least one strategy and an infectious
+fraction `I`, `c̃ᵢ(I) = cᵢ(I) - cₙ(I)`, with `n` the last strategy `⊤`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-C, (8).
+-/
 def ctilde [NeZero n] (I : ℝ) : Fin n → ℝ := fun i => P.c I i - P.c I ⊤
 
--- The reward `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)` of the payoff mechanism.
+/-- **Reward of the payoff mechanism.** For parameters `P` with at least one strategy, an
+infectious fraction `I` and a planner state `q`, the reward `r = q β⃗ + r̄ + c̃(I) - c̃(Ī)`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+(12b). -/
 noncomputable def reward [NeZero n] (I q : ℝ) : Fin n → ℝ :=
   q • P.β + P.rbar + P.ctilde I - P.ctilde P.Ibar
 
--- The rate `G = κ ((Î - I) + η (log I - log Î) + υ² (β̄ - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R))`
--- of the planner's state.
+/-- **Rate of the planner's state.** For parameters `P`, fractions `I`, `R` and a transmission rate
+`𝓑`, `G = κ ((Î - I) + η (log I - log Î) + υ² (β̄ - 𝓑) + (𝓑 / γ) (R - R̂) (1 - η - R))`, with
+`Î = Î(𝓑)` and `R̂ = R̂(𝓑)`. The logarithm is `Real.log` (`log 0 = 0` and `log (-a) = log a`).
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+(12a). -/
 noncomputable def plannerRate (I R B : ℝ) : ℝ :=
   P.κ * ((P.Ihat B - I) + P.η * (Real.log I - Real.log (P.Ihat B)) + P.υ ^ 2 * (P.βbar - B) +
     B / P.γ * (R - P.Rhat B) * (1 - P.η - R))
@@ -182,7 +227,12 @@ namespace Parameters
 
 variable (P : Parameters n)
 
--- The constant part `p₀ = r̄ - c̃(Ī)` of the payoff.
+/-- **Constant part of the payoff.** For parameters `P` with at least one strategy, the vector
+`p₀ = r̄ - c̃(Ī)`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B, Lemma
+2 (the choice `C(q β⃗ + r̄ - c̃(Ī))`). -/
 noncomputable def payoffBase [NeZero n] : Fin n → ℝ := P.rbar - P.ctilde P.Ibar
 
 -- The epidemic part of the storage function, in the scaled variables `𝓘 = 𝓑 I`, `𝓡 = 𝓑 R`:
@@ -196,8 +246,16 @@ end Parameters
 
 variable {P : Parameters n}
 
--- The payoff `r - c(I)` is `q β⃗ + p₀` up to a common shift, so for an admissible perturbation it
--- has the same choice.
+/-- **The payoff of the closed loop and `q β⃗ + p₀` have the same choice.** For parameters `P` with
+at least one strategy, an admissible perturbation `Q` with choice `C = choice Q`, an infectious
+fraction `I` and a planner state `q`, `C(r - c(I)) = C(q β⃗ + p₀)`, where
+`r = q β⃗ + r̄ + c̃(I) - c̃(Ī)` and `p₀ = r̄ - c̃(Ī)`: the two payoffs differ by `-cₙ(I)` in every
+entry.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (13) (adding an equal value to each entry of the payoff vector does not affect the results),
+and Appendix B, which writes the choice as `C(q β⃗ + r̄ - c̃(Ī))`. -/
 theorem choice_payoff [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissiblePerturbation Q)
     (I q : ℝ) : choice Q (P.reward I q - P.c I) = choice Q (q • P.β + P.payoffBase) := by
   have h : P.reward I q - P.c I = fun i => (q • P.β + P.payoffBase) i + -P.c I ⊤ := by
@@ -250,8 +308,17 @@ private theorem hasDerivWithinAt_epgStorage {I R B : ℝ → ℝ} {Bdot : ℝ} {
   field_simp
   ring
 
--- The equilibrium planner state: for an admissible perturbation, if `β⃗ᵢ < β̄ < β⃗ⱼ` for some
--- `i, j`, then `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄`.
+/-- **The equilibrium planner state exists.** For parameters `P` with at least one strategy, an
+admissible perturbation `Q` with choice `C = choice Q`, and `β⃗ᵢ < β̄ < β⃗ⱼ` for some strategies
+`i` and `j`, the map `q ↦ β⃗ ⬝ᵥ C(q β⃗ + p₀)` is strictly increasing and takes the value `β̄` at
+some `q̄`, where `p₀ = r̄ - c̃(Ī)`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix B, Lemma
+2 (the map is increasing) and Part 3 (by Lemma 2 there is `q̄` with
+`β̄ = β⃗' C(q̄ β⃗ + r̄ - c̃(Ī))`), stated there for `β⃗₁ < ⋯ < β⃗ₙ` and `β̄ ∈ (σ, β⃗ₙ)`. The
+condition `β⃗ᵢ < β̄` for some `i`, without which `q̄` need not exist, is not stated in the cited
+source. -/
 theorem exists_qbar_of [NeZero n] {Q : (Fin n → ℝ) → ℝ} (hQ : IsAdmissiblePerturbation Q)
     (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j) :
     StrictMono (fun q' : ℝ => P.β ⬝ᵥ choice Q (q' • P.β + P.payoffBase)) ∧
@@ -1259,7 +1326,24 @@ open MathlibExt.Analysis.ODE.BarrierDissipation
 
 variable {n : ℕ} [NeZero n]
 
--- The global convergence theorem: item 1 of `convergence_and_local_rate`, under its hypotheses.
+/-- **Global convergence of the SIRS epidemic population game under perturbed best responses.** Let
+`C = choice Q` be the choice function of an admissible perturbation `Q`, and let the parameters
+satisfy `β⃗ᵢ > 0` for all `i`, `γ > 0`, `ω > 0`, `κ > 0`, `υ > 0` and `β⃗ᵢ < β̄ < β⃗ⱼ` for some
+strategies `i` and `j`. For every solution of the closed loop (`IsSolution`) with `I(0) > 0`,
+`x(0)` in the simplex and `𝓑(t) ≥ 𝓑_min` for all `t ≥ 0`, for some `𝓑_min > σ`, the equation
+`β⃗ ⬝ᵥ C(q̄ β⃗ + p₀) = β̄` has a unique solution `q̄`, and `q(t) → q̄`, `𝓑(t) → β̄`,
+`I(t) → η (1 - σ / β̄)`, `R(t) → (1 - η) (1 - σ / β̄)` and `x(t) → C(q̄ β⃗ + p₀)`, where
+`p₀ = r̄ - c̃(Ī)`. This is item 1 of
+`Domains.Biology.Epidemiology.EpidemicPopulationGamePBR.convergence_and_local_rate`.
+
+Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Theorem 1, with
+the proof in Appendix B. The source takes `β⃗₁ < ⋯ < β⃗ₙ` and `c₁ > ⋯ > cₙ` (Section I-C), `r̄ ≥ 0`
+(Section III), `σ < 𝓑_min < β̄ < β⃗ₙ` (Theorem 1), and initial states with `I(0) ∈ (0, 1]` and
+`R(0) ∈ [0, 1 - I(0)]` (Section I-C). Not stated in the cited source: the condition `β⃗ᵢ < β̄` for
+some `i`, without which `q̄` need not exist; the explicit sign conditions `γ > 0` and `ω > 0`; the
+reading of steepness with the gradient along the simplex; and dropping the orderings, the continuity
+of `c`, `r̄ ≥ 0`, the bound `𝓑_min < β̄`, `I(0) ≤ 1` and the conditions on `R(0)`. -/
 theorem tendsto_of_isSolution {P : Parameters n} {Q : (Fin n → ℝ) → ℝ}
     (hQ : IsAdmissiblePerturbation Q) (hβ : ∀ i, 0 < P.β i) (hγ : 0 < P.γ) (hω : 0 < P.ω)
     (hκ : 0 < P.κ) (hυ : 0 < P.υ) (hlo : ∃ i, P.β i < P.βbar) (hhi : ∃ j, P.βbar < P.β j)

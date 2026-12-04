@@ -67,9 +67,10 @@ For an admissible perturbation `Q` with choice function `C = choice Q`:
 Moreover:
 
 * `isAdmissiblePerturbation_entropy`, `choice_entropy`: for `μ > 0` the entropy perturbation
-  `Q z = μ ∑ zᵢ log zᵢ` is admissible, and its choice, the logit rule, is the softmax of `p / μ`;
-  `hasDerivAt_dotProduct_softmax` (for `μ ≠ 0`) and `exists_lipschitz_softmax` give the
-  derivative and a local Lipschitz bound of the softmax choice along a ramp `q ↦ q β + p₀`.
+  `Q z = μ ∑ zᵢ log zᵢ` is admissible, and its choice, the logit rule, is the softmax of `p / μ`.
+  The derivative and a local Lipschitz bound of the softmax along a line `q ↦ q β + p₀` are
+  `Real.hasDerivAt_dotProduct_softmax` and `Real.exists_lipschitz_softmax` in
+  `MathlibExt/Analysis/SpecialFunctions/LogSumExp.lean`.
 * `exists_mem_simplexInterior_lt_dotProduct`: `b < v ⬝ᵥ z` for some `z ∈ int 𝕏` when `b < v j`
   for some `j`.
 
@@ -163,6 +164,10 @@ noncomputable def storage (Q : (ι → ℝ) → ℝ) (x p : ι → ℝ) : ℝ :=
 
 /-! ### The simplex -/
 
+/-- **The relative interior of the simplex is convex.** For a finite type `ι`, the set
+`simplexInterior ι` of vectors `z : ι → ℝ` with positive coordinates summing to `1` is convex.
+
+Source: derived here (standard). -/
 theorem convex_simplexInterior : Convex ℝ (simplexInterior ι) := by
   intro x hx y hy a b ha hb hab
   refine ⟨fun i => ?_, ?_⟩
@@ -534,9 +539,9 @@ private theorem eq_of_isMax (hQ : IsAdmissiblePerturbation Q) {p y y' : ι → �
   simp only [smul_eq_mul] at hs
   linarith
 
-/-- **Perturbed best responses are well defined.** For an admissible perturbation `Q` and every
-payoff vector `p`, the choice `choice Q p` lies in the relative interior of the simplex and
-maximizes the perturbed payoff `z ↦ z ⬝ᵥ p - Q z` over it.
+/-- **Perturbed best responses are well defined.** For a nonempty finite set of strategies `ι`, an
+admissible perturbation `Q` and every payoff vector `p`, the choice `choice Q p` lies in the
+relative interior of the simplex and maximizes the perturbed payoff `z ↦ z ⬝ᵥ p - Q z` over it.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section I-B,
@@ -628,8 +633,9 @@ theorem continuous_choice (hQ : IsAdmissiblePerturbation Q) : Continuous (choice
 same constant `c` to every payoff does not change the choice.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Remark 1
-(adding an equal value to each entry of the payoff vector does not affect the results). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (13) (adding an equal value to each entry of the payoff vector does not affect the
+results). -/
 theorem choice_add_const (hQ : IsAdmissiblePerturbation Q) (p : ι → ℝ) (c : ℝ) :
     choice Q (fun i => p i + c) = choice Q p := by
   have hshift : ∀ z ∈ simplexInterior ι, z ⬝ᵥ (fun i => p i + c) = z ⬝ᵥ p + c := by
@@ -809,8 +815,9 @@ perturbation `Q`, a vector `x` with coordinates summing to `1` and a constant `c
 `S(x, p + c) = S(x, p)`.
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Remark 1
-(adding an equal value to each entry of the payoff vector does not affect the results). -/
+best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Section III,
+after (13) (adding an equal value to each entry of the payoff vector does not affect the
+results). -/
 theorem storage_add_const (hQ : IsAdmissiblePerturbation Q) {x : ι → ℝ} (hx : ∑ i, x i = 1)
     (p : ι → ℝ) (c : ℝ) : storage Q x (fun i => p i + c) = storage Q x p := by
   have hshift : ∀ z : ι → ℝ, ∑ i, z i = 1 → z ⬝ᵥ (fun i => p i + c) = z ⬝ᵥ p + c := by
@@ -1094,87 +1101,5 @@ theorem choice_entropy (hμ : 0 < μ) (p : ι → ℝ) :
   linarith
 
 end Entropy
-
-/-! ### The logit choice along a ramp -/
-
-section Ramp
-
-variable [Nonempty ι]
-
-/-- **Derivative of the mean of a vector under the logit choice along a ramp.** For vectors
-`β p₀ : ι → ℝ` and `μ ≠ 0`, the function `q ↦ β ⬝ᵥ softmax ((q β + p₀) / μ)` has derivative
-`(∑ i, βᵢ² sᵢ - (∑ i, βᵢ sᵢ)²) / μ` at every `q`, where `s = softmax ((q β + p₀) / μ)`.
-
-Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
-best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Appendix C,
-which uses this derivative at the equilibrium planner state `q̄`, as `β⃗' d` with
-`dᵢ = x̄ᵢ (β⃗ᵢ - β̄) / μ`, in the linearization of the closed loop; the formula at every `q` is not
-stated in the cited source. -/
-theorem hasDerivAt_dotProduct_softmax (β p₀ : ι → ℝ) {μ : ℝ} (hμ : μ ≠ 0) (q : ℝ) :
-    HasDerivAt (fun q' : ℝ => β ⬝ᵥ Real.softmax (fun i => (q' * β i + p₀ i) / μ))
-      ((∑ i, β i ^ 2 * Real.softmax (fun i => (q * β i + p₀ i) / μ) i -
-        (∑ i, β i * Real.softmax (fun i => (q * β i + p₀ i) / μ) i) ^ 2) / μ) q := by
-  set e : ℝ → ι → ℝ := fun q' i => Real.exp ((q' * β i + p₀ i) / μ) with he
-  have hD : ∀ q', 0 < ∑ j, e q' j := fun q' =>
-    Finset.sum_pos (fun j _ => Real.exp_pos _) Finset.univ_nonempty
-  have hei : ∀ i, HasDerivAt (fun q' => e q' i) (β i / μ * e q i) q := by
-    intro i
-    have h1 : HasDerivAt (fun q' : ℝ => (q' * β i + p₀ i) / μ) (β i / μ) q := by
-      have := (((hasDerivAt_id q).mul_const (β i)).add_const (p₀ i)).div_const μ
-      simpa using this
-    have := h1.exp
-    convert this using 1
-    simp only [e]; ring
-  have hN : HasDerivAt (fun q' => ∑ i, β i * e q' i) (∑ i, β i * (β i / μ * e q i)) q :=
-    HasDerivAt.fun_sum fun i _ => (hei i).const_mul (β i)
-  have hDd : HasDerivAt (fun q' => ∑ j, e q' j) (∑ j, β j / μ * e q j) q :=
-    HasDerivAt.fun_sum fun j _ => hei j
-  have hquot := hN.div hDd (hD q).ne'
-  have hfun : (fun q' : ℝ => β ⬝ᵥ Real.softmax (fun i => (q' * β i + p₀ i) / μ)) =
-      fun q' => (∑ i, β i * e q' i) / ∑ j, e q' j := by
-    ext q'
-    simp only [dotProduct, Real.softmax, e, Finset.sum_div, mul_div_assoc]
-  rw [hfun]
-  convert hquot using 1
-  have hD0 := (hD q).ne'
-  simp only [Real.softmax]
-  set D := ∑ j, e q j with hDdef
-  have s1 : ∑ x, β x ^ 2 * (e q x / D) = (∑ x, β x ^ 2 * e q x) / D := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  have s2 : ∑ x, β x * (e q x / D) = (∑ x, β x * e q x) / D := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  have s3 : ∑ x, β x * (β x / μ * e q x) = (∑ x, β x ^ 2 * e q x) / μ := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  have s4 : ∑ x, β x / μ * e q x = (∑ x, β x * e q x) / μ := by
-    rw [Finset.sum_div]; exact Finset.sum_congr rfl fun x _ => by ring
-  change (∑ x, β x ^ 2 * (e q x / D) - (∑ x, β x * (e q x / D)) ^ 2) / μ =
-    ((∑ x, β x * (β x / μ * e q x)) * D - (∑ x, β x * e q x) * ∑ x, β x / μ * e q x) / D ^ 2
-  rw [s1, s2, s3, s4]
-  field_simp
-
-/-- **The logit choice along a ramp is locally Lipschitz.** For vectors `β p₀ : ι → ℝ` and reals
-`μ, q₀`, there are `K ≥ 0` and `ρ > 0` such that the softmax choices
-`s(q) = softmax ((q β + p₀) / μ)` satisfy `‖s(q) - s(q₀)‖ ≤ K |q - q₀|` whenever `|q - q₀| < ρ`.
-
-Source: derived here; not stated in the cited source. -/
-theorem exists_lipschitz_softmax (β p₀ : ι → ℝ) (μ q₀ : ℝ) :
-    ∃ K ρ : ℝ, 0 ≤ K ∧ 0 < ρ ∧ ∀ q, |q - q₀| < ρ →
-      ‖Real.softmax (fun i => (q * β i + p₀ i) / μ) -
-        Real.softmax (fun i => (q₀ * β i + p₀ i) / μ)‖ ≤ K * |q - q₀| := by
-  have hc : ContDiff ℝ 1 fun q : ℝ => Real.softmax (fun i => (q * β i + p₀ i) / μ) := by
-    refine contDiff_pi.2 fun i => ?_
-    simp only [Real.softmax]
-    refine (Real.contDiff_exp.comp (by fun_prop)).div
-      (ContDiff.sum fun j _ => Real.contDiff_exp.comp (by fun_prop)) fun q => ?_
-    exact (Finset.sum_pos (fun j _ => Real.exp_pos _) Finset.univ_nonempty).ne'
-  obtain ⟨K, U, hU, hK⟩ := hc.contDiffAt.exists_lipschitzOnWith (x := q₀)
-  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
-  refine ⟨K, ρ, K.2, hρ, fun q hq => ?_⟩
-  have h1 : q ∈ U := hball (by rwa [Metric.mem_ball, Real.dist_eq])
-  have h2 : q₀ ∈ U := hball (Metric.mem_ball_self hρ)
-  have := hK.dist_le_mul q h1 q₀ h2
-  rwa [dist_eq_norm, Real.dist_eq] at this
-
-end Ramp
 
 end MathlibExt.GameTheory.PerturbedBestResponse

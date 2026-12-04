@@ -30,7 +30,7 @@ equilibrium is locally exponentially stable when the constant `υ` is small.
 * `convergence_and_local_rate`: under the conditions above, the global convergence of every
   solution with `I(0) > 0`, `x(0)` in the simplex and `𝓑 ≥ 𝓑_min > σ`, its consequences for a
   feasible (in particular an optimal) design with costs continuous at its `I*`, including the
-  limit of the long-run average reward, and the local exponential stability of the equilibrium
+  limit of the average reward, and the local exponential stability of the equilibrium
   for the logit rule, `σ < β̄` and small `υ`.
 
 ## References
@@ -121,7 +121,7 @@ private theorem tendsto_of_isFeasible {P : Parameters n} {Q : (Fin n → ℝ) �
     have h3 := ((h2.add_const P.rbar).add h1).sub_const (P.ctilde P.Ibar)
     rw [zero_add, hIbar, add_sub_cancel_right, hrbar] at h3
     exact h3.congr fun t => by simp only [Parameters.reward, hrbar, hIbar]
-  -- the long-run average reward `r ⬝ᵥ x → r* ⬝ᵥ C(r* - c̃(I*))`
+  -- the average reward `r ⬝ᵥ x` tends to `r* ⬝ᵥ C(r* - c̃(I*))`
   have hdot : Continuous fun w : (Fin n → ℝ) × (Fin n → ℝ) => w.1 ⬝ᵥ w.2 :=
     continuous_fst.dotProduct continuous_snd
   exact ⟨by rw [← hβbar]; exact hB', hI, hr,
@@ -147,8 +147,8 @@ the closed loop `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`,
    transmission rate problem with budget `c*` (`IsFeasible`; in particular if it attains the
    optimal rate), `r̄ = r*`, `β̄ = β*`, `υ > 0`, the costs `c` are continuous at `I*`, and a
    solution has `I(0) > 0`, `x(0) ∈ 𝕏` and `𝓑(t) ≥ 𝓑_min > σ` for all `t ≥ 0`, then
-   `𝓑(t) → β*`, `I(t) → I*`, the reward `r(t) → r*`, the long-run average reward
-   `r(t) ⬝ᵥ x(t) → r* ⬝ᵥ C(r* - c̃(I*))`, and `r* ⬝ᵥ C(r* - c̃(I*)) ≤ c*`.
+   `𝓑(t) → β*`, `I(t) → I*`, the reward `r(t) → r*`, the average reward `r(t) ⬝ᵥ x(t)` tends
+   to `r* ⬝ᵥ C(r* - c̃(I*))`, and `r* ⬝ᵥ C(r* - c̃(I*)) ≤ c*`.
 3. **Local rate for the logit rule.** Let `Q z = μ ∑ zᵢ log zᵢ` with `μ > 0`, whose choice is the
    logit rule. If `σ < β̄` and `β⃗ᵢ < β̄ < β⃗ⱼ` for some `i` and `j`, there are `q̄` with
    `β̄ = β⃗ ⬝ᵥ C(q̄ β⃗ + r̄ - c̃(Ī))` and `υ₀ > 0` such that, for every `υ ∈ (0, υ₀)` (the other
@@ -160,8 +160,8 @@ the closed loop `İ = (𝓑 (1 - I - R) - σ) I`, `Ṙ = γ I - ω R`,
 
 Source: S. Park, J. Certório, N. C. Martins and R. J. La, *Epidemic population games and perturbed
 best response dynamics*, IEEE Trans. Automat. Control 70 (2025); arXiv:2401.15475, Theorem 1
-(item 1), Corollary 1 and Remark 3 (2) (item 2, whose limit of the long-run average reward is
-stated in Section III-A before Corollary 1), and Proposition 1 (item 3), with proofs in
+(item 1), Corollary 1 and Remark 3 (2) (item 2, whose limit of the average reward is stated in
+Section III-A before Corollary 1), and Proposition 1 (item 3), with proofs in
 Appendices B and C. The source takes `β⃗₁ < ⋯ < β⃗ₙ` and `c₁ > ⋯ > cₙ` (Section I-C), `r̄ ≥ 0`
 (Section III), `c* > 0` (Definition 1), `σ < 𝓑_min < β̄ < β⃗ₙ` (Theorem 1), and initial states
 with `I(0) ∈ (0, 1]` and `R(0) ∈ [0, 1 - I(0)]` (Section I-C). Not stated in the cited source:
