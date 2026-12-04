@@ -20,7 +20,8 @@ the threshold (`β = 1/4`) full activity of a susceptible is optimal with value 
 everywhere, and at the threshold (`β = 1/2`) the half-active stationary law is optimal too.
 Infected agents isolate with values `1/2` and `1`. A population of two attributes has the
 isolating equilibrium. Also concrete values of `generator`, `isolatingLaw`, `cost` and
-`IsStateActivityLaw` for an agent recovered at time `0`.
+`IsStateActivityLaw` for an agent recovered at time `0`, whose cost is `φ(r)`, also for
+`φ(r) = 5`.
 -/
 
 open MeasureTheory Set
@@ -70,7 +71,7 @@ example : IsOptimalFrom params (fun _ => 1 / 4) (fun _ => 1 / 2) (isolatingLaw 1
   norm_num [params]
 
 /-- Above the threshold (`β = 3/4`, `α = 1/2`), isolation of a susceptible is optimal with
-value `0`, and every optimal law from `s` has zero activity almost everywhere. -/
+value `0`, and every optimal law from `s` has zero susceptible activity almost everywhere. -/
 example : IsOptimalFrom params (fun _ => 3 / 4) (fun _ => 1 / 2) (isolatingLaw 0)
       (Pi.single .s 1) 0 ∧
     ∀ ρ μ, IsStateActivityLaw params (fun _ => 3 / 4) ρ μ → ρ 0 = Pi.single .s 1 →
@@ -160,13 +161,25 @@ example : isolatingLaw (1 / 3) 5 .s = 1 / 3 ∧ isolatingLaw (1 / 3) 5 .i = 0 �
 -- The weights of an agent recovered at time `0`, with no activity.
 def recovered : ℝ → AgentState → ℝ := fun _ x => if x = .r then 1 else 0
 
-/-- An agent recovered at time `0` has a state–activity law under any mean field, and its cost is
-the terminal cost `φ(r)`. -/
-example (β α : ℝ → ℝ) :
-    IsStateActivityLaw params β recovered (fun _ _ => 0) ∧
-      cost params α recovered (fun _ _ => 0) = params.terminalCost .r := by
+-- An agent recovered at time `0` has a state–activity law under any mean field, and its cost is
+-- the terminal cost `φ(r)`.
+theorem recovered_law (m : AgentParams) (β α : ℝ → ℝ) :
+    IsStateActivityLaw m β recovered (fun _ _ => 0) ∧
+      cost m α recovered (fun _ _ => 0) = m.terminalCost .r := by
   refine ⟨⟨fun x => continuousOn_const, fun x => measurable_const, fun _ _ _ => le_rfl,
     fun _ _ x => by unfold recovered; split_ifs <;> norm_num, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩ <;>
     simp [recovered, cost]
+
+/-- For the parameters above, the cost of an agent recovered at time `0` is `φ(r) = 0`. -/
+example (β α : ℝ → ℝ) : cost params α recovered (fun _ _ => 0) = 0 := by
+  rw [(recovered_law params β α).2]; simp [params]
+
+-- The parameters above with the terminal cost `φ(r) = 5`.
+noncomputable def paramsR : AgentParams := { params with terminalCost := fun x =>
+  if x = .r then 5 else if x = .d then 2 else 0 }
+
+/-- With `φ(r) = 5`, the cost of an agent recovered at time `0` is `5`, the term `ρ₀(r) φ(r)`. -/
+example (β α : ℝ → ℝ) : cost paramsR α recovered (fun _ _ => 0) = 5 := by
+  rw [(recovered_law paramsR β α).2]; simp [paramsR]
 
 end DomainsTest.Biology.Epidemiology.PresymptomaticMeanFieldGame

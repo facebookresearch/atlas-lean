@@ -34,19 +34,26 @@ in `{r, d}`, where `α_t` is the average activity of the population.
 
 ## Encoding
 
-The chain is described by its law. For a control, the state weights `ρ_t(x)` and the activity
-weights `μ_t(x)` (in the source's notation, the marginal `ρ_t(x)` of the joint law `ρ_t(x, u)` of
-`(X_t, U_t)` and `μ_t(x) = ∫₀¹ u ρ_t(x, u) du`) satisfy the forward equations (2a)–(2b) of the
-source and `0 ≤ μ ≤ ρ` (`IsStateActivityLaw`), and the cost `J` is an integral of these weights
-(`cost`). A control enters the law and the cost only through `μ`, so the optimisation runs over
-all state–activity laws, Markov or not; the source's admissible controls (fully observed:
-adapted to `σ(X_t)`, that is feedback laws `U_t = u(t, X_t)`) give the laws with
-`μ_t(x) = u(t, x) ρ_t(x)`.
+The chain is described by its law. For a control and initial weights summing to `1`, the state
+weights `ρ_t(x)` are the marginal of the source's joint law `ρ_t(x, u)` of `(X_t, U_t)` and the
+activity weights are `μ_t(x) = ∫₀¹ u ρ_t(x, u) du`; a feedback law `U_t = u(t, X_t)` has
+`μ_t(x) = u(t, x) ρ_t(x)`. That the weights of a control solve the forward equations (2a)–(2b),
+with `0 ≤ μ ≤ ρ` (`IsStateActivityLaw`), and that its cost `J` is the integral `cost` of its
+weights, are taken from the source as the model; neither is derived here from a chain built on a
+probability space. In `cost`, the running cost `c(x, u; α) = c^h(x) + c^a(x) u - α u` is integrated
+against the weights of `s`, `a` and `i`, and the terminal cost `e^{-γT} φ(X_T)` against the
+discounted absorption fluxes `λ^{IR} ρ_t(i)` into `r` and `λ^{ID} ρ_t(i)` into `d`, and as `φ(x)`
+for initial weight in an absorbing state `x` (`T = 0`). A control enters the law and the cost only
+through `μ`, so the optimisation runs over all state–activity laws, Markov or not; the source's
+admissible controls (fully observed: adapted to `σ(X_t)`, that is feedback laws) give the laws
+with `μ_t(x) = u(t, x) ρ_t(x)`.
 A feedback law is optimal from an initial law, with a value (`IsOptimalFrom`), when its laws
 attain the least cost of all state–activity laws from that initial law. A mean-field equilibrium
-(`IsMeanFieldEquilibrium`) follows the source's Definition 1, restricted to feedback laws: each
-attribute's feedback law is optimal given `(β, α)`, and `(β, α)` is the average activity of the
-infectious agents and of the population under the population flows of those laws.
+(`IsMeanFieldEquilibrium`) follows the source's Definition 1, restricted to feedback laws, but
+asks each attribute's feedback law to be optimal given `(β, α)` from every initial law, not only
+from the population's own: this is stricter than Definition 1, and implies it. `(β, α)` are the
+`p`-weighted activities of the infectious agents and of the population under the population
+flows of those laws.
 
 ## Main definitions
 
@@ -64,8 +71,9 @@ infectious agents and of the population under the population flows of those laws
   `κ = λ^{SA} β φ̄(a)`, a susceptible agent is fully active, with value
   `(κ - α) / (λ^{SA} β + γ)`, if `κ < α`, and isolates, with value `0`, if `α ≤ κ`; the optimal
   activity is unique almost everywhere except for a susceptible agent at `κ = α`, where every
-  activity is optimal; and `κ < α` is `β < β^crit = α / (λ^{SA} φ̄(a))` when
-  `λ^{SA} φ̄(a) > 0`. For any initial distribution of a finite population of attributes,
+  activity of a susceptible agent whose infected states isolate is optimal; and `κ < α` is
+  `β < β^crit = α / (λ^{SA} φ̄(a))` when `λ^{SA} φ̄(a) > 0`. For any initial distributions of
+  finitely many attributes,
   isolating infected agents and fully active susceptibles form a mean-field equilibrium with
   `β = 0`, a constant susceptible fraction and `α_t = ∑_θ p(θ) (ρ_0(s; θ) + ρ_t(r; θ))`.
 
@@ -176,10 +184,8 @@ activity weights `μ t x` on the states `x ∈ {s, a, i, r, d}` form a state–a
 measurable, and the forward equations hold in integrated form:
 `ρ_t(s) = ρ_0(s) - ∫₀ᵗ λ^{SA} β μ(s)`, `ρ_t(a) = ρ_0(a) + ∫₀ᵗ (λ^{SA} β μ(s) - λ^{AI} ρ(a))`,
 `ρ_t(i) = ρ_0(i) + ∫₀ᵗ (λ^{AI} ρ(a) - (λ^{IR} + λ^{ID}) ρ(i))`, `ρ_t(r) = ρ_0(r) + ∫₀ᵗ λ^{IR} ρ(i)`
-and `ρ_t(d) = ρ_0(d) + ∫₀ᵗ λ^{ID} ρ(i)`. In the source's notation, `ρ_t(x)` is the marginal of
-the joint law `ρ_t(x, u)` of the state and the activity `U_t ∈ [0, 1]`, and
-`μ_t(x) = ∫₀¹ u ρ_t(x, u) du`; a feedback law `U_t = u(t, X_t)` has `μ_t(x) = u(t, x) ρ_t(x)`.
-The definition takes any real data, and an interval integral of a non-integrable function is `0`.
+and `ρ_t(d) = ρ_0(d) + ∫₀ᵗ λ^{ID} ρ(i)`. The definition takes any real data, and an interval
+integral of a non-integrable function is `0`.
 
 Source: Olmez et al., arXiv:2111.10422v1, Section II.B, equations (2a)–(2b), with the
 transition graph of Fig. 1 and the notation of (1a)–(1b). -/
@@ -189,9 +195,9 @@ structure IsStateActivityLaw (m : AgentParams) (β : ℝ → ℝ) (ρ μ : ℝ �
   continuousOn : ∀ x, ContinuousOn (fun t => ρ t x) (Ici 0)
   /-- Each activity weight is measurable. -/
   measurable : ∀ x, Measurable fun t => μ t x
-  /-- The activity weights are nonnegative. -/
+  /-- The activity weights are nonnegative for `t ≥ 0`. -/
   activity_nonneg : ∀ t, 0 ≤ t → ∀ x, 0 ≤ μ t x
-  /-- The activity weights are at most the state weights. -/
+  /-- The activity weights are at most the state weights for `t ≥ 0`. -/
   activity_le : ∀ t, 0 ≤ t → ∀ x, μ t x ≤ ρ t x
   /-- The susceptible equation. -/
   s_eq : ∀ t, 0 ≤ t → ρ t .s = ρ 0 .s - ∫ τ in (0 : ℝ)..t, m.rateSA * β τ * μ τ .s
@@ -208,16 +214,10 @@ structure IsStateActivityLaw (m : AgentParams) (β : ℝ → ℝ) (ρ μ : ℝ �
 
 /-- **Discounted cost of a state–activity law in the presymptomatic-spread mean-field game.**
 For agent parameters `m`, an activity-reward process `α` and state and activity weights `ρ`,
-`μ`, the cost is
-`∫_{(0,∞)} e^{-γt} (∑_{x ∈ {s,a,i}} (c^h(x) ρ_t(x) + (c^a(x) - α_t) μ_t(x)) + κ ρ_t(i)) dt`
-`+ ρ_0(r) φ(r) + ρ_0(d) φ(d)` with `κ = λ^{IR} φ(r) + λ^{ID} φ(d)`, the health costs
+`μ`, the cost is `∫_{(0,∞)} e^{-γt} (∑_{x ∈ {s,a,i}} (c^h(x) ρ_t(x) + (c^a(x) - α_t) μ_t(x))`
+`+ (λ^{IR} φ(r) + λ^{ID} φ(d)) ρ_t(i)) dt + ρ_0(r) φ(r) + ρ_0(d) φ(d)`, with the health costs
 `c^h(s) = c^h(a) = 0`, `c^h(i) = 1` and the altruistic costs `c^a(s) = 0`, `c^a(a) = c^a(i) = 1`.
-It encodes the source's cost `J(U; β, α) = E(∫_0^T e^{-γt} c(X_t, U_t; α_t) dt + e^{-γT} φ(X_T))`,
-with `c(x, u; α) = c^h(x) + c^a(x) u - α u` and `T` the absorption time in `{r, d}`: the running
-cost is integrated against the weights of `s`, `a` and `i`, and the terminal cost enters through
-the absorption fluxes `λ^{IR} ρ_t(i)` into `r` and `λ^{ID} ρ_t(i)` into `d`, and as `φ(x)` for
-initial weight in an absorbing state `x` (`T = 0`). The integral over `(0, ∞)` is the Bochner
-integral, `0` when the integrand is not integrable.
+The integral over `(0, ∞)` is the Bochner integral, `0` when the integrand is not integrable.
 
 Source: Olmez et al., arXiv:2111.10422v1, Section II.A and Fig. 1(b) (the cost `J`, the running
 cost `c`, the cost table and the stopping time `T`). -/
@@ -243,7 +243,8 @@ private theorem integrableOn_disc {γ C : ℝ} (hγ : 0 < γ) {f : ℝ → ℝ}
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   simpa [Real.norm_eq_abs] using hb t (le_of_lt ht)
 
--- Laplace identity for an integral equation `h t = C + ∫₀ᵗ g`.
+-- Laplace identity for `h t = C + ∫₀ᵗ g` (`t ≥ 0`), with `g` interval integrable, `e^{-γt} g` and
+-- `e^{-γt} h` integrable on `(0, ∞)` and `e^{-γt} h t → 0`: `γ L[h] = C + L[g]`.
 private theorem disc_eq_of_integral {γ C : ℝ} {g h : ℝ → ℝ}
     (hg : ∀ t, 0 ≤ t → IntervalIntegrable g volume 0 t)
     (hgi : IntegrableOn (fun t => Real.exp (-(γ * t)) * g t) (Ioi 0))
@@ -377,7 +378,7 @@ namespace IsStateActivityLaw
 
 variable {m : AgentParams} {β : ℝ → ℝ} {ρ μ : ℝ → AgentState → ℝ}
 
--- The state weights are nonnegative.
+-- The state weights are nonnegative for `t ≥ 0`.
 theorem nonneg (h : IsStateActivityLaw m β ρ μ) {t : ℝ} (ht : 0 ≤ t) (x : AgentState) :
     0 ≤ ρ t x :=
   (h.activity_nonneg t ht x).trans (h.activity_le t ht x)
@@ -403,7 +404,7 @@ private theorem intervalIntegrable_flux (h : IsStateActivityLaw m β ρ μ) (hβ
     exact mul_le_mul (mul_le_mul_of_nonneg_left h1 (abs_nonneg _)) h2 (abs_nonneg _)
       (mul_nonneg (abs_nonneg _) ((abs_nonneg _).trans h1))
 
--- The total weight is conserved.
+-- For `β` measurable and bounded on `[0, ∞)`, the total weight is conserved for `t ≥ 0`.
 theorem sum_eq (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
     (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) {t : ℝ} (ht : 0 ≤ t) : ∑ x, ρ t x = ∑ x, ρ 0 x := by
   have hf := h.intervalIntegrable_flux hβ hβb ht
@@ -418,7 +419,8 @@ theorem sum_eq (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : �
     h.d_eq t ht, intervalIntegral.integral_sub hf ha, intervalIntegral.integral_sub ha hi, hsplit]
   ring
 
--- Each state weight is at most the initial total weight.
+-- For `β` measurable and bounded on `[0, ∞)` and `t ≥ 0`, each state weight is at most the
+-- initial total weight.
 theorem le_sum (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
     (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) {t : ℝ} (ht : 0 ≤ t) (x : AgentState) :
     ρ t x ≤ ∑ y, ρ 0 y := by
@@ -471,7 +473,8 @@ private theorem integrableOn_flux (h : IsStateActivityLaw m β ρ μ) (hβ : Mea
     IntegrableOn (fun t => Real.exp (-(m.discount * t)) * (β t * μ t .s)) (Ioi 0) :=
   h.integrableOn_disc_mu hβ hβb .s hβ hβb
 
--- Discounted (Laplace) form of the susceptible equation.
+-- For `β` measurable and bounded on `[0, ∞)`: the discounted (Laplace) form of the susceptible
+-- equation.
 private theorem disc_s (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
     (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) :
     m.discount * disc m.discount (fun t => ρ t .s) =
@@ -490,7 +493,8 @@ private theorem disc_s (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β)
   rw [this, disc_const_mul]
   ring
 
--- Discounted (Laplace) form of the presymptomatic equation.
+-- For `β` measurable and bounded on `[0, ∞)`: the discounted (Laplace) form of the presymptomatic
+-- equation.
 private theorem disc_a (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
     (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) :
     m.discount * disc m.discount (fun t => ρ t .a) =
@@ -515,7 +519,8 @@ private theorem disc_a (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β)
   rw [this, hg]
   ring
 
--- Discounted (Laplace) form of the symptomatic equation.
+-- For `β` measurable and bounded on `[0, ∞)`: the discounted (Laplace) form of the symptomatic
+-- equation.
 private theorem disc_i (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
     (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) :
     m.discount * disc m.discount (fun t => ρ t .i) =
@@ -541,7 +546,7 @@ private theorem disc_i (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β)
   rw [this, hg]
   ring
 
--- Cost identity.
+-- For `β` and `α` measurable and bounded on `[0, ∞)`: the cost identity.
 private theorem cost_eq (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
     (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) {α : ℝ → ℝ} (hα : Measurable α) {A : ℝ}
     (hαb : ∀ t, 0 ≤ t → |α t| ≤ A) :
@@ -656,7 +661,7 @@ def generator (m : AgentParams) (b : ℝ) : Matrix AgentState AgentState ℝ := 
   | .i, .d => m.rateID
   | _, _ => 0
 
--- The generator is a rate matrix.
+-- The generator is a rate matrix for `b ≥ 0`.
 theorem isRateMatrix_generator (m : AgentParams) {b : ℝ} (hb : 0 ≤ b) :
     IsRateMatrix (generator m b) where
   nonneg_of_ne := by
@@ -684,8 +689,9 @@ private theorem hasDerivAt_vecMul_ctmcTransition (Q : Matrix AgentState AgentSta
   rw [Matrix.vecMul_vecMul]
   simpa only [Matrix.vecMul, dotProduct] using hsum
 
--- The stationary feedback law `isolatingLaw c` under a constant mean field has a state–activity
--- law from any nonnegative initial weights: the weights `p₀ ᵥ* exp (t Q)` of the chain.
+-- For `β ≥ 0` and `c ∈ [0, 1]`, the stationary feedback law `isolatingLaw c` under the constant
+-- mean field `β` has a state–activity law from any nonnegative initial weights: the weights
+-- `p₀ ᵥ* exp (t Q)` of the chain.
 theorem exists_law_isolatingLaw (m : AgentParams) {β c : ℝ} (hβ : 0 ≤ β) (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
     {p₀ : AgentState → ℝ} (hp₀ : ∀ x, 0 ≤ p₀ x) :
     ∃ ρ, IsStateActivityLaw m (fun _ => β) ρ (fun t x => isolatingLaw c t x * ρ t x) ∧
@@ -758,9 +764,27 @@ private theorem disc_congr {γ : ℝ} {f g : ℝ → ℝ} (hfg : ∀ t, 0 ≤ t 
   unfold disc
   exact setIntegral_congr_fun measurableSet_Ioi fun t ht => by rw [hfg t (le_of_lt ht)]
 
-private theorem disc_eq_zero {γ : ℝ} {f : ℝ → ℝ} (hf : ∀ t, 0 ≤ t → f t = 0) : disc γ f = 0 := by
+private theorem disc_eq_zero_of_ae {γ : ℝ} {f : ℝ → ℝ}
+    (hf : ∀ᵐ t ∂volume.restrict (Ioi 0), f t = 0) : disc γ f = 0 := by
   unfold disc
-  exact setIntegral_eq_zero_of_forall_eq_zero fun t ht => by rw [hf t (le_of_lt ht), mul_zero]
+  exact integral_eq_zero_of_ae (by filter_upwards [hf] with t ht; simp [ht])
+
+-- For `β` measurable and bounded on `[0, ∞)`: if the discounted activity of the infected states
+-- vanishes, they are inactive almost everywhere.
+private theorem IsStateActivityLaw.ae_isolated {m : AgentParams} {β : ℝ → ℝ}
+    {ρ μ : ℝ → AgentState → ℝ} (h : IsStateActivityLaw m β ρ μ) (hβ : Measurable β) {B : ℝ}
+    (hβb : ∀ t, 0 ≤ t → |β t| ≤ B) (hz : disc m.discount (fun t => μ t .a + μ t .i) = 0) :
+    ∀ᵐ t ∂volume.restrict (Ioi 0), μ t .a = 0 ∧ μ t .i = 0 := by
+  have hint : ∀ x, IntegrableOn (fun t => Real.exp (-(m.discount * t)) * μ t x) (Ioi 0) :=
+    fun x => (h.integrableOn_disc_mu hβ hβb x (c := fun _ => 1) measurable_const (C := 1)
+      (fun _ _ => by simp)).congr_fun (fun t _ => by simp) measurableSet_Ioi
+  have hae := ae_eq_zero_of_disc_eq_zero
+    (fun t ht => add_nonneg (h.activity_nonneg t ht _) (h.activity_nonneg t ht _))
+    (integrableOn_disc_add (hint .a) (hint .i)) hz
+  filter_upwards [hae, ae_restrict_mem measurableSet_Ioi] with t ht ht0
+  have h1 := h.activity_nonneg t (le_of_lt ht0) .a
+  have h2 := h.activity_nonneg t (le_of_lt ht0) .i
+  constructor <;> linarith
 
 theorem isFeedbackLaw_isolatingLaw {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) :
     IsFeedbackLaw (isolatingLaw c) where
@@ -779,7 +803,7 @@ private theorem integrableOn_mu {β : ℝ → ℝ} (h : IsStateActivityLaw m β 
     (fun _ _ => by simp)).congr_fun (fun t _ => by simp) measurableSet_Ioi
 
 -- With no initial susceptible weight and a constant mean field `β ≥ 0`, the susceptible weight
--- and activity vanish.
+-- and activity vanish for `t ≥ 0`.
 private theorem s_eq_zero {β : ℝ} (hβ : 0 ≤ β) (h : IsStateActivityLaw m (fun _ => β) ρ μ)
     (h0 : ρ 0 .s = 0) {t : ℝ} (ht : 0 ≤ t) : ρ t .s = 0 ∧ μ t .s = 0 := by
   have h1 := h.s_eq t ht
@@ -804,7 +828,7 @@ private theorem cost_eq_const {β α : ℝ} (h : IsStateActivityLaw m (fun _ => 
   congr 2
   exact disc_congr fun t _ => by ring
 
--- Under a constant mean field `β ≥ 0`: `(γ + λ β) D(μ_s) ≤ ρ₀(s)`.
+-- Under a constant mean field `β`: `(γ + λ^{SA} β) L[μ(s)] ≤ ρ₀(s)`.
 private theorem disc_mu_s_le {β : ℝ} (h : IsStateActivityLaw m (fun _ => β) ρ μ) :
     (m.discount + m.rateSA * β) * disc m.discount (fun t => μ t .s) ≤ ρ 0 .s := by
   have hs := h.disc_s measurable_const (B := |β|) (fun _ _ => le_rfl)
@@ -833,8 +857,10 @@ private theorem isOptimalFrom_of {m : AgentParams} {β α : ℝ → ℝ} {u : �
   · rintro J ⟨ρ, μ, hρ, h0, rfl⟩
     exact hlow ρ μ hρ h0
 
--- From an infected state: isolation is optimal, with value `φ̄(a)` or `φ̄(i)`, and every optimal
--- law isolates almost everywhere when `α < 1`.
+-- From any nonnegative initial law `p₀` with no susceptible weight, under a constant mean field
+-- `β ≥ 0`, `α ≤ 1`: isolation is optimal, with value
+-- `φ̄(a) p₀(a) + φ̄(i) p₀(i) + φ(r) p₀(r) + φ(d) p₀(d)`, and every optimal law isolates almost
+-- everywhere when `α < 1`.
 private theorem infected_isolate (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β) (hα : α ≤ 1)
     (p₀ : AgentState → ℝ) (hp₀ : ∀ x, 0 ≤ p₀ x) (hs : p₀ .s = 0) :
     IsOptimalFrom m (fun _ => β) (fun _ => α) (isolatingLaw 0) p₀
@@ -849,8 +875,9 @@ private theorem infected_isolate (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β
         (phiBarA m * p₀ .a + phiBarI m * p₀ .i + p₀ .r * m.terminalCost .r +
           p₀ .d * m.terminalCost .d) := by
     intro ρ μ h h0
-    rw [h.cost_eq_const, disc_eq_zero (f := fun t => μ t .s)
-      (fun t ht => (h.s_eq_zero hβ (by rw [h0, hs]) ht).2), h0]
+    rw [h.cost_eq_const, disc_eq_zero_of_ae (f := fun t => μ t .s)
+      ((ae_restrict_mem measurableSet_Ioi).mono fun t ht =>
+        (h.s_eq_zero hβ (by rw [h0, hs]) (le_of_lt ht)).2), h0]
     ring
   have hY : ∀ ρ μ, IsStateActivityLaw m (fun _ => β) ρ μ →
       0 ≤ disc m.discount (fun t => μ t .a + μ t .i) := fun ρ μ h =>
@@ -859,7 +886,7 @@ private theorem infected_isolate (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β
   · obtain ⟨ρ, h, h0, -⟩ := exists_law_isolatingLaw m hβ le_rfl zero_le_one hp₀
     exact ⟨ρ, h, h0⟩
   · intro ρ h h0
-    rw [key ρ _ h h0, disc_eq_zero (fun t _ => by simp [isolatingLaw])]
+    rw [key ρ _ h h0, disc_eq_zero_of_ae (Eventually.of_forall fun t => by simp [isolatingLaw])]
     ring
   · intro ρ μ h h0
     rw [key ρ μ h h0]
@@ -869,19 +896,7 @@ private theorem infected_isolate (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β
     have hz : disc m.discount (fun t => μ t .a + μ t .i) = 0 := by
       have : (1 - α) * disc m.discount (fun t => μ t .a + μ t .i) = 0 := by linarith
       exact (mul_eq_zero.1 this).resolve_left (by linarith)
-    have hae := ae_eq_zero_of_disc_eq_zero
-      (fun t ht => add_nonneg (h.activity_nonneg t ht _) (h.activity_nonneg t ht _))
-      (integrableOn_disc_add (h.integrableOn_mu measurable_const (B := |β|) (fun _ _ => le_rfl) .a)
-        (h.integrableOn_mu measurable_const (B := |β|) (fun _ _ => le_rfl) .i)) hz
-    filter_upwards [hae, ae_restrict_mem measurableSet_Ioi] with t ht ht0
-    have h1 := h.activity_nonneg t (le_of_lt ht0) .a
-    have h2 := h.activity_nonneg t (le_of_lt ht0) .i
-    constructor <;> linarith
-
-private theorem disc_eq_zero_of_ae {γ : ℝ} {f : ℝ → ℝ}
-    (hf : ∀ᵐ t ∂volume.restrict (Ioi 0), f t = 0) : disc γ f = 0 := by
-  unfold disc
-  exact integral_eq_zero_of_ae (by filter_upwards [hf] with t ht; simp [ht])
+    exact h.ae_isolated measurable_const (B := |β|) (fun _ _ => le_rfl) hz
 
 -- From the susceptible state under a constant mean field `β ≥ 0`, `α ≤ 1`: the threshold.
 private theorem susceptible_threshold (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β) (hα : α ≤ 1) :
@@ -928,14 +943,7 @@ private theorem susceptible_threshold (m : AgentParams) {β α : ℝ} (hβ : 0 �
       disc m.discount (fun t => μ t .a + μ t .i) = 0 →
       ∀ᵐ t ∂volume.restrict (Ioi 0), μ t .a = 0 ∧ μ t .i = 0 := by
     intro ρ μ h hz
-    have hae := ae_eq_zero_of_disc_eq_zero
-      (fun t ht => add_nonneg (h.activity_nonneg t ht _) (h.activity_nonneg t ht _))
-      (integrableOn_disc_add (h.integrableOn_mu measurable_const hB .a)
-        (h.integrableOn_mu measurable_const hB .i)) hz
-    filter_upwards [hae, ae_restrict_mem measurableSet_Ioi] with t ht ht0
-    have h1 := h.activity_nonneg t (le_of_lt ht0) .a
-    have h2 := h.activity_nonneg t (le_of_lt ht0) .i
-    constructor <;> linarith
+    exact h.ae_isolated measurable_const hB hz
   refine ⟨fun hlt => ⟨isOptimalFrom_of (isFeedbackLaw_isolatingLaw zero_le_one le_rfl) ?_ ?_ ?_,
     ?_⟩, fun hle => ⟨isOptimalFrom_of (isFeedbackLaw_isolatingLaw le_rfl zero_le_one) ?_ ?_ ?_,
     ?_, ?_⟩⟩
@@ -951,7 +959,7 @@ private theorem susceptible_threshold (m : AgentParams) {β α : ℝ} (hβ : 0 �
         disc m.discount (fun t => ρ t .s) := disc_congr fun t _ => by simp [isolatingLaw]
     have e3 : disc m.discount
         (fun t => isolatingLaw 1 t .a * ρ t .a + isolatingLaw 1 t .i * ρ t .i) = 0 :=
-      disc_eq_zero fun t _ => by simp [isolatingLaw]
+      disc_eq_zero_of_ae (Eventually.of_forall fun t => by simp [isolatingLaw])
     rw [e1, h0] at hs
     simp only [Pi.single_eq_same] at hs
     rw [key ρ _ h h0, e2, e3]
@@ -1008,8 +1016,8 @@ private theorem susceptible_threshold (m : AgentParams) {β α : ℝ} (hβ : 0 �
       (p₀ := Pi.single .s 1) fun x => by by_cases hx : x = .s <;> simp [hx]
     exact ⟨ρ, h, h0⟩
   · intro ρ h h0
-    rw [key ρ _ h h0, disc_eq_zero (fun t _ => by simp [isolatingLaw]),
-      disc_eq_zero (fun t _ => by simp [isolatingLaw])]
+    rw [key ρ _ h h0, disc_eq_zero_of_ae (Eventually.of_forall fun t => by simp [isolatingLaw]),
+      disc_eq_zero_of_ae (Eventually.of_forall fun t => by simp [isolatingLaw])]
     ring
   · intro ρ μ h h0
     rw [key ρ μ h h0]
@@ -1045,8 +1053,9 @@ private theorem susceptible_threshold (m : AgentParams) {β α : ℝ} (hβ : 0 �
 
 /-! ### The fully observed mean-field equilibrium -/
 
--- With no infectious activity (`β = 0`) and an activity reward `0 ≤ α t ≤ 1`, being active when
--- susceptible and isolating when infected is optimal from any nonnegative initial weights.
+-- With no infectious activity (`β = 0`) and a measurable activity reward `0 ≤ α t ≤ 1`, being
+-- active when susceptible and isolating when infected is optimal from any nonnegative initial
+-- weights.
 private theorem isOptimalFrom_noInfection (m : AgentParams) {α : ℝ → ℝ} (hα : Measurable α)
     (hα0 : ∀ t, 0 ≤ t → 0 ≤ α t) (hα1 : ∀ t, 0 ≤ t → α t ≤ 1) {p₀ : AgentState → ℝ}
     (hp₀ : ∀ x, 0 ≤ p₀ x) :
@@ -1073,8 +1082,8 @@ private theorem isOptimalFrom_noInfection (m : AgentParams) {α : ℝ → ℝ} (
     exact ⟨ρ, h, h0⟩
   · intro ρ h h0
     rw [h.cost_eq measurable_const hB hα hA, h0,
-      disc_eq_zero (f := fun t => (1 - α t) * (isolatingLaw 1 t .a * ρ t .a +
-        isolatingLaw 1 t .i * ρ t .i)) (fun t _ => by simp [isolatingLaw])]
+      disc_eq_zero_of_ae (f := fun t => (1 - α t) * (isolatingLaw 1 t .a * ρ t .a +
+        isolatingLaw 1 t .i * ρ t .i)) (Eventually.of_forall fun t => by simp [isolatingLaw])]
     congr 1
     rw [add_zero]
     exact disc_congr fun t ht => by
@@ -1101,11 +1110,12 @@ private theorem isOptimalFrom_noInfection (m : AgentParams) {α : ℝ → ℝ} (
 /-- **Mean-field equilibrium of the presymptomatic-spread epidemic game.** For a finite set `Θ` of
 agent attributes with weights `p θ`, agent parameters `m θ`, feedback laws `ψ θ`, state weights
 `ρ θ` and mean-field processes `β`, `α`: for every `θ`, `ρ θ` with the activity weights
-`ψ_t(x; θ) ρ_t(x; θ)` is a state–activity law under `β`; for `t ≥ 0`,
-`β_t = ∑_θ p(θ) ∑_{x ∈ {a, i}} ψ_t(x; θ) ρ_t(x; θ)` and
+`ψ_t(x; θ) ρ_t(x; θ)` is a state–activity law under `β`; for `t ≥ 0`, `β_t` and `α_t` are the
+`p`-weighted activities `β_t = ∑_θ p(θ) ∑_{x ∈ {a, i}} ψ_t(x; θ) ρ_t(x; θ)` and
 `α_t = ∑_θ p(θ) (ρ_t(r; θ) + ∑_{x ∈ {s, a, i}} ψ_t(x; θ) ρ_t(x; θ))`; and for every `θ` and every
 initial weight vector `p₀` (nonnegative, summing to `1`), `ψ θ` is optimal from `p₀` with some
-value (`IsOptimalFrom`) for `m θ`, `β` and `α`.
+value (`IsOptimalFrom`) for `m θ`, `β` and `α`. Optimality from every initial law, not only from
+the population's own, makes this stricter than the source's Definition 1.
 
 Source: Olmez et al., arXiv:2111.10422v1, Section II.C (Definition 1: a fixed point
 `Ξ(Ψ(β, α)) = (β, α)`, with `Ξ` given by (1)–(2) and restricted to feedback laws in Remark 2) and
@@ -1114,16 +1124,16 @@ structure IsMeanFieldEquilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ) (
     (ψ : Θ → ℝ → AgentState → ℝ) (ρ : Θ → ℝ → AgentState → ℝ) (β α : ℝ → ℝ) : Prop where
   /-- The population flow of each attribute. -/
   law : ∀ θ, IsStateActivityLaw (m θ) β (ρ θ) (fun t x => ψ θ t x * ρ θ t x)
-  /-- The average activity of infectious agents. -/
+  /-- The `p`-weighted activity of infectious agents. -/
   beta_eq : ∀ t, 0 ≤ t → β t = ∑ θ, prob θ * (ψ θ t .a * ρ θ t .a + ψ θ t .i * ρ θ t .i)
-  /-- The average activity of the population, the recovered counted as active. -/
+  /-- The `p`-weighted activity of the population, the recovered counted as active. -/
   alpha_eq : ∀ t, 0 ≤ t → α t = ∑ θ, prob θ *
     (ρ θ t .r + (ψ θ t .s * ρ θ t .s + ψ θ t .a * ρ θ t .a + ψ θ t .i * ρ θ t .i))
   /-- Each attribute's feedback law is optimal from every initial law. -/
   optimal : ∀ θ (p₀ : AgentState → ℝ), (∀ x, 0 ≤ p₀ x) → ∑ x, p₀ x = 1 →
     ∃ v, IsOptimalFrom (m θ) β α (ψ θ) p₀ v
 
--- Proposition 2.
+-- Proposition 2 of the source: the isolating equilibrium.
 private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ → ℝ)
     (hprob : ∀ θ, 0 ≤ prob θ) (hsum : ∑ θ, prob θ = 1) (m : Θ → AgentParams)
     (ρ₀ : Θ → AgentState → ℝ) (hρ₀ : ∀ θ x, 0 ≤ ρ₀ θ x) (hρ₀1 : ∀ θ, ∑ x, ρ₀ θ x = 1) :
@@ -1165,14 +1175,14 @@ private theorem fully_observed_equilibrium {Θ : Type*} [Fintype Θ] (prob : Θ 
             Finset.sum_le_sum fun θ _ => mul_le_mul_of_nonneg_left (hsr θ t ht) (hprob θ)
         _ = 1 := by simp [hsum]
 
--- The page's threshold `β^crit = α / (λ^{SA} φ̄(a))` when `λ^{SA} φ̄(a) > 0`.
+-- The threshold `β^crit = α / (λ^{SA} φ̄(a))` when `λ^{SA} φ̄(a) > 0`.
 theorem lt_crit_iff (m : AgentParams) {β α : ℝ} (h : 0 < m.rateSA * phiBarA m) :
     β < α / (m.rateSA * phiBarA m) ↔ m.rateSA * β * phiBarA m < α := by
   rw [lt_div_iff₀ h]
   constructor <;> intro hh <;> linarith [show β * (m.rateSA * phiBarA m) =
     m.rateSA * β * phiBarA m by ring]
 
-/-! ### The page's statement -/
+/-! ### Propositions 1 and 2 -/
 
 /-- **Threshold activity and isolating equilibrium in the presymptomatic-spread mean-field game.**
 Let `m` be agent parameters (rates `λ^{SA}`, `λ^{AI}`, `λ^{IR}`, `λ^{ID} ≥ 0`, discount `γ > 0`,
@@ -1198,12 +1208,17 @@ terminal cost `φ`), `φ̄(i) = (1 + λ^{IR} φ(r) + λ^{ID} φ(d)) / (γ + λ^{
    `α_t = ∑_θ p(θ) (ρ₀(s; θ) + ρ_t(r; θ))`, is a mean-field equilibrium
    (`IsMeanFieldEquilibrium`), and `ρ_t(s; θ) = ρ₀(s; θ)` for all `t ≥ 0`.
 
-Source: Olmez et al., arXiv:2111.10422v1: Section III.A (infected agents isolate, with values
-`φ̄(i)` and `φ̄(a)`), Proposition 1 and its proof in Appendix A (items 2 and 3, under
-`φ̄(i) > 0`), Remark 4 (`β^crit`) and Proposition 2 in Section III.B (item 5). The
-almost-everywhere uniqueness clauses, the optimality of every activity at `α = κ`, and the
-statement without the source's `φ̄(i) > 0`, `α > 0` and `β < 1`: standard; not stated in the
-cited source. -/
+Source: Olmez et al., arXiv:2111.10422v1: Section III.A (the optimal action of an infected agent
+is `U^opt = 0`, with values `φ̄(i)` and `φ̄(a)`), Proposition 1 (items 2 and 3 under
+`φ̄(i) > 0`: the optimal control of a susceptible agent is `U^opt = 1`, resp. `0`, with its
+value; the source takes the optimal control to be unique, Section III.A and Remark 2),
+Remark 4 (`β^crit`) and Proposition 2 in Section III.B (item 5). The source checks only that
+these controls attain the values: its Appendix A treats `β̄ < β^crit` and `β̄ > β^crit` by
+checking stationary solutions of the HJB equation, and Proposition 1's form of the threshold,
+`β̄ < ᾱ / (λ^{SA} φ̄(a))`, needs `λ^{SA} φ̄(a) > 0`. Standard; not stated in the cited source:
+the almost-everywhere form of the uniqueness and its proof, the failure of uniqueness at
+`α = κ`, where every activity of a susceptible agent that isolates its infected states is
+optimal, and the statement without the source's `φ̄(i) > 0`, `α > 0` and `β < 1`. -/
 theorem isolation_threshold_and_equilibrium (m : AgentParams) {β α : ℝ} (hβ : 0 ≤ β)
     (hα : α < 1) :
     (IsOptimalFrom m (fun _ => β) (fun _ => α) (isolatingLaw 0) (Pi.single .a 1) (phiBarA m) ∧
