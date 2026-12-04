@@ -32,4 +32,5 @@
 
 - [Strong law for finite irreducible Markov chains, including periodic chains](strong-law-for-additive-functionals-of-finite-ir.md)
 
-- [Bridge between finite-chain encodings](bridge-between-finite-chain-encodings.md)
+- [Stochastic matrices from finite kernels](stochastic-matrices-from-finite-kernels.md)
+- [Matrix powers of finite Markov kernels](matrix-powers-of-finite-markov-kernels.md)
