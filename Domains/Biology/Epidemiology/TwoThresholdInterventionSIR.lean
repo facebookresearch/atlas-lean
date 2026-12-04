@@ -279,7 +279,8 @@ theorem det_jacobian_endemic_sub {R₀ : ℝ} (ρ : ℝ) (hR₀ : R₀ ≠ 0) (z
   ring
 
 /-- **Focus criterion at the endemic equilibrium.** For `R₀ ≠ 0` and `ρ > 0`, the linearization at
-`E` has no real eigenvalue, the defining property of a focus, exactly when `ρ R₀² < 4 (R₀ - 1)`.
+`E` has no real eigenvalue exactly when `ρ R₀² < 4 (R₀ - 1)`. Its trace `-ρ R₀` is nonzero
+(`trace_jacobian_endemic`), which rules out a center, so non-real eigenvalues make `E` a focus.
 
 Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
 to intervention policy*, arXiv:2103.07989 (2021), Section 2.1, focus condition (4). -/
@@ -313,7 +314,8 @@ theorem jacobian_infectionFree_mulVec_unstable (R₀ ρ : ℝ) :
 
 /-- **The infection-free equilibrium has a stable direction.** The Jacobian at `(0, 1)` has the
 eigenvalue `-ρ`, negative for `ρ > 0`, with eigenvector `(0, 1)`; with
-`jacobian_infectionFree_mulVec_unstable`, `(0, 1)` is a saddle for `R₀ > 1`.
+`jacobian_infectionFree_mulVec_unstable`, for `R₀ > 1` and `ρ > 0` the linearization at `(0, 1)` has
+eigenvalues of opposite signs (a saddle).
 
 Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
 to intervention policy*, arXiv:2103.07989 (2021), Section 2.3, saddle (0, 1) of the switched
@@ -1327,10 +1329,9 @@ theorem tendsto_int (p : Policy) (h : p.Inat < endemicInfected p.R₀int p.ρ) :
   exact hsol'.tendsto_endemic hR p.ρ_pos hI0 hS0
 
 /-- **Every endemic equilibrium of the switched system is stable.** For every endemic equilibrium
-`x` of the switched system there is a relay state `r` (`false` at `E_nat`, `true` at `E_int`)
-such that `x` with relay state `r` is an equilibrium, every solution started in relay state `r`
-close to `x` stays close to `x`, and every solution started in relay state `r` close enough to
-`x` converges to `x`.
+`x` of the switched system there is a relay state `r` such that `x` with relay state `r` is an
+equilibrium, every solution started in relay state `r` close to `x` stays close to `x`, and every
+solution started in relay state `r` close enough to `x` converges to `x`.
 
 Source: Dmitrii Rachinskii and Samiha Rouf, *Dynamics of SIR model with heterogeneous response
 to intervention policy*, arXiv:2103.07989 (2021), Section 2.3, Proposition 1. -/
