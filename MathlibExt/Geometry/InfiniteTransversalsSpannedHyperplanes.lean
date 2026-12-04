@@ -143,7 +143,7 @@ private theorem span_eq_top_of_subset (hP : affineSpan ℝ P = ⊤) {S : Flat d}
     (h : P ⊆ S) : S = ⊤ := top_unique (hP ▸ affineSpan_le.2 h)
 
 /-- A flat of dimension less than `d` misses some point of a spanning set `P`. -/
-private theorem exists_mem_not_mem_of_dim_lt (hP : affineSpan ℝ P = ⊤) {T : Flat d}
+private theorem exists_mem_notMem_of_dim_lt (hP : affineSpan ℝ P = ⊤) {T : Flat d}
     (hT : dim T < d) : ∃ x ∈ P, x ∉ T := by
   by_contra! h
   simp [span_eq_top_of_subset hP h, dim_top] at hT
@@ -170,7 +170,7 @@ private theorem exists_spanned_separating (hP : affineSpan ℝ P = ⊤)
   change z ∉ S at hz
   by_cases h : dim S + 1 = d
   · exact ⟨⟨S, isHyperplane_of_dim hS h, Q, hQ, rfl⟩, le_rfl, hz⟩
-  obtain ⟨x, hxP, hx⟩ := exists_mem_not_mem_of_dim_lt hP (extend_dim_lt_and_sub_lt hS hz h).1
+  obtain ⟨x, hxP, hx⟩ := exists_mem_notMem_of_dim_lt hP (extend_dim_lt_and_sub_lt hS hz h).1
   have hxS : x ∉ S := fun hh ↦ hx (le_extend S z hh)
   have hz' : z ∉ extendFlat S x := fun hh ↦
     hx (extend_eq hS hxS hz hh ▸ mem_extend S x)
@@ -207,8 +207,8 @@ private theorem positive_hyperplane [Finite P] {A : Type*} [Fintype A]
   have helim {T : Flat d} (hT : T ∈ E) : ∃ x : P, x.val ∉ S ∧ extendFlat S x.val = T := by
     obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hT
     exact ⟨x, (Finset.mem_filter.mp hx).2, rfl⟩
-  obtain ⟨x, hxP, hx⟩ := exists_mem_not_mem_of_dim_lt hP hproper
-  obtain ⟨y, hyP, hy⟩ := exists_mem_not_mem_of_dim_lt hP (extend_dim_lt_and_sub_lt hS hx h).1
+  obtain ⟨x, hxP, hx⟩ := exists_mem_notMem_of_dim_lt hP hproper
+  obtain ⟨y, hyP, hy⟩ := exists_mem_notMem_of_dim_lt hP (extend_dim_lt_and_sub_lt hS hx h).1
   have hyS : y ∉ S := fun hh ↦ hy (le_extend S _ hh)
   have hcard : 1 < E.card := Finset.one_lt_card.mpr
     ⟨_, hmem ⟨x, hxP⟩ hx, _, hmem ⟨y, hyP⟩ hyS, fun he ↦ hy (he ▸ mem_extend S _)⟩
