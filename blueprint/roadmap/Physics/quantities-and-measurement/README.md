@@ -15,3 +15,7 @@ Physical quantities and their dimensions in the International System of Quantiti
 - [Spectral and diffraction observables](spectral-and-diffraction-observables/README.md)
 - [Colorimetry](colorimetry/README.md)
 - [Radiation metrology](radiation-metrology/README.md)
+
+## Reading guide
+
+- [Biomedical measurement: what does a sampled trace identify?](biomedical-measurement-reading-guide.md)
