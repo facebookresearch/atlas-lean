@@ -74,7 +74,7 @@ example : exampleRates.volumeSource 1 1 1 = 14 / 3 := by
   norm_num [Rates.volumeSource, exampleRates]
 
 /-- The growth terms do not balance when `p + q + a = 2 ≠ N = 3`: their sum is
-`η² h (N - 2) = 14 / 3`. -/
+`η² h (N - 2) = 5`. -/
 example : exampleRates.proliferatingGrowth 1 1 0 1 1 0 + exampleRates.quiescentGrowth 1 1 0 1 1 0 +
     exampleRates.deadGrowth 1 1 0 1 1 0 = 5 := by
   rw [Rates.growth_sum]

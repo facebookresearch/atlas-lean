@@ -206,8 +206,7 @@ end Rates
 /-! ## Velocity fields on the fixed ball -/
 
 /-- **Radial velocity on the fixed ball.** For a radius `η` and a volume source `H(ρ)` on the unit
-ball, `u(ρ) = η² ρ⁻² ∫₀^ρ s² H(s) ds`, the solution of `ρ⁻² ∂_ρ(ρ² u) = η² H`, `u(0) = 0`. At
-`ρ = 0` the formula gives `0` (Lean's `0⁻¹ = 0`), the boundary value `u(0) = 0`.
+ball, `u(ρ) = η² ρ⁻² ∫₀^ρ s² H(s) ds`. At `ρ = 0` the formula gives `0` (Lean's `0⁻¹ = 0`).
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Section 3, equations (24)–(25) and (41). -/
@@ -327,7 +326,7 @@ theorem hasDerivAt_radius {R η τ : ℝ → ℝ} {U t : ℝ} (hRη : ∀ s, R s
 /-- **Noise exponent.** For noise coefficients `k₀(ρ), …, k_m(ρ)` (`k : Fin (m + 1) → ℝ → ℝ`) and
 a sample path `B(τ) = (B₀(τ), …, B_m(τ))` of the driving Brownian motions,
 `X(ρ, τ) = ∑ᵢ kᵢ(ρ) Bᵢ(τ)`. A field `Y` with multiplicative noise `Y ∑ᵢ kᵢ dBᵢ` is written
-`Y = e^{X} 𝔜`, which turns its stochastic equation into a random equation for `𝔜` along the path.
+`Y = e^{X} 𝔜`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Lemmas 3.1 and 3.2 and their proofs in the Appendix. -/
@@ -335,8 +334,7 @@ def noiseExponent {m : ℕ} (k : Fin (m + 1) → ℝ → ℝ) (B : ℝ → Fin (
   ∑ i, k i ρ * B τ i
 
 /-- **Itô correction of independent multiplicative noise.** `(1/2) ∑ᵢ kᵢ(ρ)²` for noise
-coefficients `k₀, …, k_m` and independent Brownian motions `B₀, …, B_m`: the drift that the
-transformation `Y = e^{∑ᵢ kᵢ Bᵢ} 𝔜` removes, from `d⟨∑ᵢ kᵢ Bᵢ⟩ = ∑ᵢ kᵢ² dτ`.
+coefficients `k₀, …, k_m` and independent Brownian motions `B₀, …, B_m`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, proofs of Lemmas 3.1 and 3.2 in the Appendix, equation (A7). -/
@@ -575,7 +573,7 @@ the set of `v ∈ C[0, T]` with `v' ∈ Lᵖ[0, T]`, `v(0) = 0` and `lo ≤ v �
 nutrient supply `c̄` (`𝒞¹_ad`, bounds `l₃*`, `l₃**`) and the boundary drug supply `w̄` (`𝒲¹_ad`,
 bounds `l₄*`, `l₄**`); the source takes `p > 5`. A continuous function with derivative in `Lᵖ` is
 encoded as an absolutely continuous function on `[0, T]` whose almost-everywhere derivative is in
-`Lᵖ[0, T]`, which is the Sobolev space `W^{1,p}(0, T)`.
+`Lᵖ[0, T]`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Section 4, equations (55)–(56). -/
@@ -645,7 +643,7 @@ structure CostData where
   + ∫₀ᵀ ((c̄ - r₃*)² + (w̄ - r₄*)²) dτ`
 for proliferating and quiescent densities `p`, `q`, interior controls `u₁`, `u₂` and boundary
 controls `c̄`, `w̄`, with the weights and targets of `W`; the integrals are Lebesgue integrals
-(`0` for a non-integrable integrand, which does not occur for continuous data).
+(`0` for a non-integrable integrand).
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Section 4, cost functional `J` before equation (53). -/
@@ -724,9 +722,10 @@ theorem iterate_le_of_double_integral {M : ℕ → ℝ → ℝ} {K T C : ℝ} (h
       _ ≤ K * (C * q ^ n * (T ^ 2 / 2)) := mul_le_mul_of_nonneg_left houter hK
       _ = C * q ^ (n + 1) := by simp only [q, pow_succ]; ring
 
-/-- **Iterates vanish on a short horizon.** Under the hypotheses of the iterated double-integral
-estimate, if moreover every `M_n` is nonnegative on `[0, T]` and `K T² < 2`, then
-`M_n(t) → 0` as `n → ∞` for every `t ∈ [0, T]`.
+/-- **Iterates vanish on a short horizon.** Let `M₀, M₁, …` be continuous and nonnegative on
+`[0, T]` with `M₀ ≤ C` there, `0 ≤ C`, `0 ≤ K`, `0 ≤ T`,
+`M_{n+1}(t) ≤ K ∫ₜᵀ ∫₀ˢ M_n(ξ) dξ ds` for `t ∈ [0, T]`, and `K T² < 2`. Then `M_n(t) → 0` as
+`n → ∞` for every `t ∈ [0, T]`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Lemma 2.1 and its proof. -/
@@ -971,8 +970,7 @@ def HolderParabolic {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F] 
 /-- **Parabolic Hölder space `C^{2+α, 1+α/2}`.** A function `f(x, t)` on `E × ℝ` is twice
 continuously differentiable in `x` and differentiable in `t`, and `f`, its spatial derivatives
 `D_x f`, `D_x² f` and its time derivative `∂_t f` satisfy the parabolic Hölder condition of
-exponent `α` on `S`. Derivatives are taken of `f` on the whole space, which by extension is no
-restriction for a closed cylinder `S`.
+exponent `α` on `S`. Derivatives are taken of `f` on the whole space.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Definition 2.1 with `k = 1`. -/
@@ -1011,7 +1009,7 @@ def radialLaplacian (Y : ℝ → ℝ → ℝ) (ρ τ : ℝ) : ℝ :=
 /-- **Radial anisotropic Sobolev space `W^{2,1}_p` on the unit ball.** A function `Y(ρ, τ)` such
 that `(x, τ) ↦ Y(|x|, τ)` lies in `W^{2,1}_p(Q¹_T)`, `Q¹_T = {|x| < 1} × (0, T]`, written in polar
 coordinates (volume element `ρ² dρ dτ` up to `4π`): `Y` and `∂_ρ Y` are continuous on
-`[0, 1] × [0, T]` (which `p > 5` guarantees by the anisotropic embedding theorem), `∂_ρ Y` is
+`[0, 1] × [0, T]`, `∂_ρ Y` is
 absolutely continuous in `ρ` for almost every `τ` and `Y` absolutely continuous in `τ` for almost
 every `ρ` (the absolutely continuous representative on lines), and the second spatial derivatives
 `∂_ρ² Y`, `ρ⁻¹ ∂_ρ Y` and the time derivative `∂_τ Y` lie in `Lᵖ(ρ² dρ dτ)`.
@@ -1036,7 +1034,7 @@ sample path, `Y` solves `dY = (D ρ⁻² ∂_ρ(ρ² ∂_ρ Y) + F) dτ + Y ∑�
 `τ₀ = T` for a terminal value), in the sense used by the source: `Y = e^{X} 𝔜` with
 `X = ∑ᵢ kᵢ Bᵢ`, where `𝔜 = e^{-X} Y` lies in the radial `W^{2,1}_p` space and, almost everywhere
 on `[0, 1] × [0, T]`, `∂_τ 𝔜 = e^{-X} (D ρ⁻² ∂_ρ(ρ² ∂_ρ Y) + F) - κ 𝔜` with the Itô correction
-`κ = (1/2) ∑ᵢ kᵢ²` (Itô's product rule turns the stochastic equation into this one).
+`κ = (1/2) ∑ᵢ kᵢ²`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Lemma 3.1 and its proof in the Appendix. -/
@@ -1092,8 +1090,8 @@ Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 27
 arXiv:2307.09574, Section 4, equation (67). -/
 def source (S : State) (ρ τ : ℝ) : ℝ := M.volumeSource (S.c ρ τ) (S.p ρ τ) (S.a ρ τ)
 
-/-- **Radial velocity of a state.** `u(ρ, τ) = η(τ)² ρ⁻² ∫₀^ρ s² h(s, τ) ds`, the solution of
-`ρ⁻² ∂_ρ(ρ² u) = η² h`, `u(0, τ) = 0`, for the volume source `h` of the state `S`.
+/-- **Radial velocity of a state.** `u(ρ, τ) = η(τ)² ρ⁻² ∫₀^ρ s² h(s, τ) ds` for the
+volume source `h` of the state `S` (`0` at `ρ = 0`, Lean's `0⁻¹ = 0`).
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Section 4, equation (67). -/
@@ -1285,9 +1283,10 @@ def radiusForcing (S : State) (Z : Adjoint) (τ : ℝ) : ℝ :=
       partialAt M.growthQ (argsAt S ρ τ) 0 * Z.zq ρ τ +
       partialAt M.growthA (argsAt S ρ τ) 0 * Z.za ρ τ)
 
-/-- **Divergence of the transport velocity.** `ρ⁻² ∂_ρ(ρ² v*) = η*² h - 3 u*(1, τ)` for
-`v* = u* - ρ u*(1, τ)` with `ρ⁻² ∂_ρ(ρ² u*) = η*² h`, written in this closed form, which is also
-its continuous value at `ρ = 0`.
+/-- **Divergence of the transport velocity.** `η*² h - 3 u*(1, τ)`, the expression used for the
+coefficient `ρ⁻² ∂_ρ(ρ² v*)` of `z_p`, `z_q`, `z_a` in the adjoint transport equations, with the
+radius `η*`, the volume source `h` and the radial velocity `u*` of the state `S`, and
+`v* = u* - ρ u*(1, τ)`.
 
 Source: S. Esmaili, M. R. Eslahchi, D. F. M. Torres, *Optimization* 73 (2024) 2745–2789,
 arXiv:2307.09574, Section 4.1, equations (76)–(81), with equation (67). -/
