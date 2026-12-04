@@ -208,15 +208,26 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
     have hShiftLa : (𝟙 (Q.obj (CochainComplex.mappingCone (G.map a))))⟦(1 : ℤ)⟧' =
         𝟙 ((Q.obj (CochainComplex.mappingCone (G.map a)))⟦(1 : ℤ)⟧) :=
       (shiftFunctor (HomotopyCategory C (ComplexShape.up ℤ)) (1 : ℤ)).map_id _
-    simpa [F, G, η, τ, Triangle.homMk,
-      CategoryTheory.Triangulated.SpectralObject.δ,
-      CategoryTheory.Triangulated.SpectralObject.precomp,
-      horizontalCompleteFiltrationTriangulatedSpectralObject,
-      HomotopyCategory.spectralObjectMappingCone,
-      horizontalCompleteFiltrationMappingConeNatTrans,
-      CochainComplex.mappingCone.map_id, CategoryTheory.Functor.map_id,
-      hIdKa, hIdKb, hIdLa, hIdLb, hShiftKa, hShiftLa,
-      Category.id_comp, Category.comp_id, Category.assoc] using h
+    change
+      (Q.map (CochainComplex.mappingCone.map (F.map b) (F.map b) (𝟙 _) (𝟙 _)
+          (by simp only [Category.id_comp, Category.comp_id])) ≫
+        (Q.mapTriangle.obj (CochainComplex.mappingConeCompTriangle (F.map a) (F.map b))).mor₃ ≫
+          (Q.map (CochainComplex.mappingCone.map (F.map a) (F.map a) (𝟙 _) (𝟙 _)
+            (by simp only [Category.id_comp, Category.comp_id])))⟦(1 : ℤ)⟧') ≫
+        (Q.map ((horizontalCompleteFiltrationMappingConeNatTrans f).app (mk₁ a)))⟦(1 : ℤ)⟧' =
+      Q.map ((horizontalCompleteFiltrationMappingConeNatTrans f).app (mk₁ b)) ≫
+        (Q.map (CochainComplex.mappingCone.map (G.map b) (G.map b) (𝟙 _) (𝟙 _)
+            (by simp only [Category.id_comp, Category.comp_id])) ≫
+          (Q.mapTriangle.obj
+            (CochainComplex.mappingConeCompTriangle (G.map a) (G.map b))).mor₃ ≫
+            (Q.map (CochainComplex.mappingCone.map (G.map a) (G.map a) (𝟙 _) (𝟙 _)
+              (by simp only [Category.id_comp, Category.comp_id])))⟦(1 : ℤ)⟧')
+    rw [CochainComplex.mappingCone.map_id, CochainComplex.mappingCone.map_id,
+      CochainComplex.mappingCone.map_id, CochainComplex.mappingCone.map_id]
+    erw [hIdKb, hIdKa, hIdLb, hIdLa, hShiftKa, hShiftLa,
+      Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id]
+    simpa only [F, G, η, τ, Triangle.homMk,
+      horizontalCompleteFiltrationMappingConeNatTrans, Category.assoc] using h
 
 @[simp]
 theorem horizontalCompleteFiltrationTriangulatedSpectralObjectMap_hom_app
