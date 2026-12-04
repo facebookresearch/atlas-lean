@@ -109,18 +109,23 @@ theorem sum_incrementalCost_orders : ∀ i : Fin 3,
 /-- **The Shapley cost shares are `(23/6, 11/6, 7/3)`** (Jain and Mahdian, Example 15.24): the
 average over the six orders of the incremental costs. -/
 theorem shapleyFormula_facilityCost : shapleyFormula facilityCost = ![23 / 6, 11 / 6, 7 / 3] := by
-  have hmarg (e : Order3) (i : Fin 3) : marginalVector facilityCost e i =
-      ((facilityCostNat (insert i (predecessors e i)) - facilityCostNat (predecessors e i) :
-        ℕ) : ℝ) := by
-    rw [marginalVector, facilityCost_charFun_coe, facilityCost_charFun_coe,
+  have hmarg (e : Order3) (i : Fin 3) :
+      facilityCost.charFun ↑(insert i (predecessors e i)) -
+          facilityCost.charFun ↑(predecessors e i) =
+        ((facilityCostNat (insert i (predecessors e i)) - facilityCostNat (predecessors e i) :
+          ℕ) : ℝ) := by
+    rw [facilityCost_charFun_coe, facilityCost_charFun_coe,
       Nat.cast_sub (facilityCostNat_mono _ _ (subset_insert _ _))]
   have hfact : ((Fintype.card (Fin 3)).factorial : ℝ) = 6 := by
     simp [Nat.factorial]
   funext i
-  rw [shapleyFormula_eq_average_marginalVector, hfact]
-  simp only [hmarg]
-  rw [← Nat.cast_sum, univ_order3, sum_incrementalCost_orders]
-  fin_cases i <;> norm_num
+  have hsum : (∑ e : Order3, ((facilityCostNat (insert i (predecessors e i)) -
+      facilityCostNat (predecessors e i) : ℕ) : ℝ)) / 6 = ![23 / 6, 11 / 6, 7 / 3] i := by
+    rw [← Nat.cast_sum, univ_order3, sum_incrementalCost_orders]
+    fin_cases i <;> norm_num
+  rw [shapleyFormula_eq_average_marginal, hfact, ← hsum]
+  congr 1
+  exact sum_congr rfl fun e _ => hmarg e i
 
 /-- **The Shapley shares charge `{b, c}` more than its cost**: `11/6 + 7/3 = 25/6 > 4`. -/
 theorem facilityCost_charFun_bc_lt_shapleyFormula :
