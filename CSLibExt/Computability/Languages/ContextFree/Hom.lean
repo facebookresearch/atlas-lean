@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Languages.ContextFree.Basic
+import Cslib.Computability.Languages.LanguageHom
 
 /-!
 # Context-free languages under word-valued homomorphisms
@@ -58,11 +59,6 @@ private noncomputable abbrev homGrammar (φ : T → List T') (g : ContextFreeGra
   initial := g.initial
   rules := g.rules.image (expandRule φ)
 
-/-- The homomorphic image of a concatenation `L * M` is the concatenation of the images. -/
-private theorem homImageLang_mul (φ : T → List T') (L M : Language T) :
-    homImageLang φ (L * M) = homImageLang φ L * homImageLang φ M :=
-  Set.image_image2_distrib fun x₁ x₂ => by simp
-
 private theorem evalForm_expandForm (φ : T → List T') (u : List (Symbol T g.NT)) :
     evalForm (fun A => homImageLang φ (languageFrom g A))
         (expandForm φ u) =
@@ -75,15 +71,17 @@ private theorem evalForm_expandForm (φ : T → List T') (u : List (Symbol T g.N
       rw [show expandForm φ (Symbol.terminal (N := g.NT) a :: u) =
           (φ a).map Symbol.terminal ++ expandForm φ u from rfl, evalForm_append,
         evalForm_map_terminal, ih]
-      have hImage : homImageLang φ ({[a]} : Language T) = {φ a} := by
-        change (fun w : List T => (w.map φ).flatten) '' ({[a]} : Set (List T)) = {φ a}
-        simp
-      rw [evalForm_cons, evalSymbol_terminal, homImageLang_mul, hImage]
+      rw [evalForm_cons, evalSymbol_terminal]
+      change _ = Language.image (Language.Hom.lift φ) ({[a]} * _)
+      rw [Language.image_mul, Language.image_singleton, Language.Hom.lift_eq_flatMap,
+        List.flatMap_singleton]
+      rfl
     | nonterminal A =>
       rw [show expandForm φ (Symbol.nonterminal (T := T) A :: u) =
           Symbol.nonterminal (T := T') A :: expandForm φ u from rfl]
       simp only [evalForm_cons, evalSymbol_nonterminal, ih]
-      exact (homImageLang_mul φ (languageFrom g A) (evalForm (languageFrom g) u)).symm
+      exact (Language.image_mul (Language.Hom.lift φ) (languageFrom g A)
+        (evalForm (languageFrom g) u)).symm
 
 private theorem isValuation_homGrammar (φ : T → List T') :
     IsValuation (homGrammar φ g)
