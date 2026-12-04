@@ -78,7 +78,8 @@ lemma mul_sum_geometricMass_ge (n : ℕ) {p : ℝ} (hp : 0 ≤ p) :
     · have hc : p * geometricMass i ≤ 1 :=
         (mul_le_mul_of_nonneg_right h (geometricMass_pos i).le).trans_eq
           (geometricHigh_mul_geometricMass i)
-      simp only [E, ite_eq_left h, hb, min_eq_right (show 2 * (p * geometricMass i) ≤ 2 by linarith),
+      simp only [E, ite_eq_left h, hb,
+        min_eq_right (show 2 * (p * geometricMass i) ≤ 2 by linarith),
         min_eq_right (show p * geometricMass i ≤ 2 by linarith)]
       linarith
     · rw [ite_eq_right h, mul_zero, sub_nonneg]

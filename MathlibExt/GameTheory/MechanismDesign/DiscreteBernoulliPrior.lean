@@ -69,8 +69,8 @@ noncomputable def reciprocalBernoulliPrior (h : ℝ) (hh : 1 < h) : FiniteValueP
   value i := if i = 0 then 0 else h
   strictMono_value := by
     intro i j hij
+    have hpos : 0 < h := zero_lt_one.trans hh
     fin_cases i <;> fin_cases j <;> simp_all
-    exact zero_lt_one.trans hh
   mass i := if i = 0 then 1 - h⁻¹ else h⁻¹
   mass_pos := by
     intro i
