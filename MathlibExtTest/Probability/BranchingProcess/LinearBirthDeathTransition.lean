@@ -15,7 +15,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 `t = 1`, Kendall's law from one individual is `1/2, 1/4, 1/8, …`, two founders die out with
 probability `α² = 1/4` and leave one survivor with probability `1/4`, the law has total mass `1`
 and survival mass `3/4`; at `b = 2`, `d = 1`, `t = ln 2` (`e^{(b-d)t} = 2`), the extinction
-probability is `1/3`, `p(1 → 1) = 2/9`, and three founders have mean size `3 · 2 = 6`. -/
+probability is `1/3`, `p(1 → 1) = 2/9`, three founders have mean size `3 · 2 = 6`, and the
+conditioned size of Eq. (2) is `Ñ = 1 · 2 / (1 - 1/3) = 3` from one founder and `0` from none. -/
 
 public section
 
@@ -76,5 +77,17 @@ example : HasSum (fun y : ℕ ↦ (y : ℝ) * transitionProb 2 1 (log 2) 3 y) 6 
   have h := hasSum_mul_transitionProb (b := 2) (d := 1) (t := log 2) (by norm_num) (by norm_num)
     (log_nonneg (by norm_num)) 3
   rwa [growth_exp, show ((3 : ℕ) : ℝ) * 2 = 6 by norm_num] at h
+
+-- Eq. (2) from one founder, with distinct `(b, d, t, x) = (2, 1, ln 2, 1)`:
+-- `Ñ = x e^{(b-d)t} / (1 - p(1 → 0)) = 1 · 2 / (1 - 1/3) = 3`.
+example : conditionedSize 2 1 (log 2) 1 = 3 := by
+  have h0 := transitionProb_one_zero_of_ne (b := 2) (d := 1) (t := log 2) (by norm_num)
+  rw [growth_exp] at h0
+  rw [conditionedSize, growth_exp, h0]
+  norm_num
+
+-- With no founders (`x = 0`) the conditioned size is `0`.
+example : conditionedSize 2 1 (log 2) 0 = 0 := by
+  simp [conditionedSize]
 
 end MathlibExtTest.Probability.BranchingProcess.LinearBirthDeathTransition
