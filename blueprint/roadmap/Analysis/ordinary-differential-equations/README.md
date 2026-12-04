@@ -36,3 +36,7 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Traveling front of the Fisher–KPP equation](is-front.md)
 
 - [Gronwall inequality](gronwall-inequality/README.md)
+
+## Further constructions and comparisons
+
+- [Linear systems](linear-systems/README.md)
