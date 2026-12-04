@@ -27,7 +27,7 @@ In Atlas, `ExchangeEconomy.IsFeasible E x` is exactly `(∀ i, 0 ≤ x i) ∧ �
 
 **Compute.** With endowments (1,0) and (0,1), compare no trade and a complete swap. **Explain.** At (1,2), can the first agent afford the swap? **Boundary.** Give a nonnegative but infeasible assignment.
 
-Both allocations sum to (1,1); neither requires disposal. After the swap the first agent needs a bundle worth 2 but owns only 1 in value. Giving each agent (1,1) yields nonnegative bundles, but aggregate consumption is (2,2) against supply (1,1): individual nonnegativity cannot repair that.
+Both allocations sum to (1,1); neither requires disposal. After the swap the first agent needs a bundle worth 2 at prices (1,2) but owns only 1 in value. At prices (1,1), with utility `x₁+x₂` for both agents, the same swap **is** an equilibrium: each bundle spends its owner's income of 1, no affordable bundle gives utility above 1, and both markets clear. Giving each agent (1,1) yields nonnegative bundles, but aggregate consumption is (2,2) against supply (1,1).
 
 
 ## Week 2. Budgets at interior and boundary prices
