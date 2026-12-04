@@ -41,7 +41,7 @@ The containment is strict: some correlated equilibria are not products (worked e
 
 ### Correlated equilibria and repeated play
 
-Correlated equilibria are also what simple learning procedures produce in repeated play: the empirical distribution of play over $T$ rounds is a correlated $\varepsilon$-equilibrium exactly when every conditional regret is at most $T\varepsilon$ (Hart and Mas-Colell 2000, §3). This course uses that theorem as a pointer; the dynamics are not developed here.
+For $\varepsilon \ge 0$, $\psi$ is a **correlated $\varepsilon$-equilibrium** if every unconditional obedience sum above is at most $\varepsilon$ instead of 0; $\varepsilon = 0$ is a correlated equilibrium. Correlated equilibria are also what simple learning procedures produce in repeated play. If play over rounds $1, \dots, T$ is $s^1, \dots, s^T$, the empirical distribution puts weight $\tfrac1T$ on each round's profile, and the cumulative conditional regret of player $i$ for replacing $j$ by $k$ is $\sum_{t \le T :\ s^t_i = j} [u_i(k, s^t_{-i}) - u_i(s^t)]$. The empirical distribution is a correlated $\varepsilon$-equilibrium exactly when every cumulative conditional regret is at most $T\varepsilon$, equivalently when every time-averaged regret, as Hart and Mas-Colell normalize it in §3, is at most $\varepsilon$. This course uses that theorem as a pointer; the dynamics are not developed here.
 
 ## Worked example: Chicken
 

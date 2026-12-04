@@ -24,7 +24,7 @@ After this unit you can:
 
 **Brouwer's theorem.** If $K$ is a nonempty compact convex subset of a finite-dimensional real normed space and $f : K \to K$ is continuous, then $f$ has a fixed point.
 
-The set of mixed profiles $K = \prod_i \Delta(A_i)$, viewed inside $\prod_i \mathbb{R}^{A_i}$, is compact (a product of closed bounded sets), convex (a product of convex sets), and nonempty because each $A_i$ is nonempty (week 5, C2).
+The set of mixed profiles $K = \prod_i \Delta(A_i)$, viewed inside $\prod_i \mathbb{R}^{A_i}$, is compact (a closed and bounded subset of the finite-dimensional space $\prod_i \mathbb{R}^{A_i}$), convex (a product of convex sets), and nonempty because each $A_i$ is nonempty (week 5, C2).
 
 ### Nash's gain map
 
@@ -51,7 +51,7 @@ Row gets 1 when the actions match and −1 otherwise; column gets the opposite. 
 Row: $U(H) = q - (1 - q) = 2q - 1$, $U(T) = 1 - 2q$. Column: $U(H) = -p + (1 - p) = 1 - 2p$, $U(T) = 2p - 1$.
 
 - If $q > \tfrac12$, row's unique best reply is H, so $p = 1$; then column's best reply is T, so $q = 0$, a contradiction. If $q < \tfrac12$, then $p = 0$, column plays H, $q = 1$, a contradiction. So $q = \tfrac12$.
-- Symmetrically, $p > \tfrac12$ forces $q = 1$ and $p < \tfrac12$ forces $q = 0$, both contradicting $q = \tfrac12$. So $p = \tfrac12$.
+- Similarly, if $p > \tfrac12$ then column's unique best reply is T (it earns $2p - 1 > 0 > 1 - 2p$), forcing $q = 0$; if $p < \tfrac12$ then column's unique best reply is H, forcing $q = 1$. Both contradict $q = \tfrac12$, so $p = \tfrac12$.
 - At $p = q = \tfrac12$ both players are indifferent, so it is an equilibrium (support condition).
 
 So matching pennies has exactly one equilibrium: both players mix half-half, with expected payoff 0 each. It has no pure equilibrium (week 1, C2).

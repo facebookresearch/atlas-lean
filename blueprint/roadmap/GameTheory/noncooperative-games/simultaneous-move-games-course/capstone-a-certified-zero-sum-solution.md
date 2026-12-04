@@ -16,7 +16,7 @@ After this unit you can:
 
 ## Prerequisites
 
-- Week 6 (support condition), week 9 (minimax, saddle points, value), week 10 (certificates), week 11 (support systems).
+- Weeks 5–7: product payoffs, the support condition, and equilibrium existence. Week 9: minimax and saddle points; week 10: certificates; week 11: support systems.
 
 ## Lesson
 
@@ -59,7 +59,7 @@ Equal bounds $t = w = \tfrac23$: by week 10 both strategies are optimal and $v(A
 
 ### Step 5: the convention checks
 
-- **$A$ versus $-A$.** The column player's *utility* is $-A$; her *best reply* minimizes $A$. Using $A$ as her utility would make her maximize row's payoff and would turn the game into common-payoff coordination, with the different equilibrium set of week 9, B3.
+- **$A$ versus $-A$.** The column player's *utility* is $-A$; her *best reply* minimizes $A$. Using $A$ as the column player's utility makes both players maximize the same payoff. Exercise C1 below finds three equilibria for that game: $(T,L)$, $(B,R)$, and the mixed pair $p=q=\tfrac13$.
 - **Order of probabilities.** $(\tfrac13, \tfrac23)$ is $(\Pr(T), \Pr(B))$ and $(\Pr(L), \Pr(R))$. Reversing gives $p = (\tfrac23, \tfrac13)$, against which L costs $\tfrac43$ and R costs $\tfrac13$: column would play R, so it is not an equilibrium.
 - **Independence.** The equilibrium is the product law: (T, L) $\tfrac19$, (T, R) $\tfrac29$, (B, L) $\tfrac29$, (B, R) $\tfrac49$; expected payoff $2 \cdot \tfrac19 + 1 \cdot \tfrac49 = \tfrac23$.
 - **Both off-support inequalities.** With full supports there are none; at any candidate with a pure player (Step 3) it is an off-support inequality that fails.
@@ -104,7 +104,7 @@ Exactly one pair is feasible, agreeing with uniqueness.
 
 **C1.** With common payoff $A$, each player is indifferent at $p = q = \tfrac13$ (row: $2q = 1 - q$; column: $2p = 1 - p$), so it is an equilibrium with payoff $\tfrac23$. But (T, L) (payoff 2) and (B, R) (payoff 1) are also equilibria: no deviation from either helps either player. Three equilibria with three different payoffs: there is no single value.
 
-**C2.** Write the entries $a_{ij}$ with rows T, B and columns L, R. Suppose an equilibrium has row playing T for sure. Column's mixture is supported on the columns minimizing row T, and T is a best reply to it.
+**C2.** An equilibrium exists by the minimax theorem (week 9). Write the entries $a_{ij}$ with rows T, B and columns L, R. Suppose an equilibrium has row playing T for sure. Column's mixture is supported on the columns minimizing row T, and T is a best reply to it.
 - If column plays a single column $j$, then $a_{Tj}$ is the minimum of row T and, since T is a best reply to $j$, the maximum of column $j$: a pure saddle.
 - If column mixes strictly, both entries of row T equal its minimum $m$, and T being a best reply means $m \ge q\, a_{BL} + (1 - q)\, a_{BR}$, so some $a_{Bj} \le m$. Then $a_{Tj} = m$ is the minimum of row T and the maximum of column $j$: a pure saddle.
 

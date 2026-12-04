@@ -85,7 +85,7 @@ $A = (3 \ \ -1)$: row has one action, column chooses between two and minimizes. 
 
 **B2.** Column 2 gives 0 in every row and column 1 gives 1, so column's unique optimal strategy is $q = (0, 1)$, and the value is 0. Against $q$ every row strategy earns 0, and every $p$ guarantees $\min(1, 0) = 0$: every $p \in \Delta_2$ is optimal. The value is unique, the row player's optimal strategies are not.
 
-**B3.** Row's equilibrium payoffs are 2, 1 and $\tfrac23$, so no single number works. If the column player minimizes row's payoff, against T she would play R (row gets 0), but the column player's own utility at (T, R) is 0 while L gives her 1: not a best reply.
+**B3.** The three equilibria have $(p,q)=(1,1),(0,0),(\tfrac23,\tfrac13)$ and row payoffs $2,1,\tfrac23$. None has column minimizing row's payoff. Against $p=1$ the minimizing column is R; against $p=0$ it is L. Against $p=\tfrac23$, row earns $2pq+(1-p)(1-q)=\tfrac13+q$, minimized at $q=0$, not $\tfrac13$. More sharply, treating row's matrix as zero-sum gives the saddle $p=q=\tfrac13$: $2p=1-p$ and $2q=1-q$. But against that $p$, column's *actual* utilities are $\tfrac13$ from L and $\tfrac43$ from R. Mixing is not a best reply.
 
 **C1.** From the saddle inequalities, $p_1^{\mathsf T} A q_2 \le p_2^{\mathsf T} A q_2 = v$ (row's inequality at $(p_2, q_2)$) and $p_1^{\mathsf T} A q_2 \ge p_1^{\mathsf T} A q_1 = v$ (column's at $(p_1, q_1)$), so $p_1^{\mathsf T} A q_2 = v$. Then for all $p$: $p^{\mathsf T} A q_2 \le v = p_1^{\mathsf T} A q_2$, and for all $q$: $p_1^{\mathsf T} A q \ge v = p_1^{\mathsf T} A q_2$.
 
@@ -104,4 +104,4 @@ $A = (3 \ \ -1)$: row has one action, column chooses between two and minimizes. 
 ### Read the Lean proofs
 
 - [Attainment of the saddle and the minimax equality](https://github.com/facebookresearch/atlas-lean/blob/39bc79506044a00eb2e6a91913b029a4ea64e956/MathlibExt/GameTheory/ZeroSumMinimax.lean#L71): `matrixGame_exists_isSaddlePointOn`, `matrixGame_minimax`.
-- [Solving one row, first against a minimizer and then against a maximizer](https://github.com/facebookresearch/atlas-lean/blob/dea1964922e0752c82685ccb772cf9a5a71e9e4c/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L166): `matrixGameValue_oneRow`, `isMinimaxStrategy_oneRow_iff`, `oneRow_zeroSumPair_not_isBimatrixNash`.
+- [Solving one row, first against a minimizer and then against a maximizer](https://github.com/facebookresearch/atlas-lean/blob/f8afb06aba00ca9c473b477f0b281694e0503212/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L166): `matrixGameValue_oneRow`, `isMinimaxStrategy_oneRow_iff`, `oneRow_zeroSumPair_not_isBimatrixNash`.

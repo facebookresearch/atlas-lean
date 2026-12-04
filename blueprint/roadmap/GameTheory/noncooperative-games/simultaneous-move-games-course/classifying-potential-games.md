@@ -35,7 +35,7 @@ Exact implies ordinal implies generalized ordinal. An ordinal potential preserve
 
 A **unilateral path** is a sequence of profiles in which consecutive profiles form unilateral pairs. Its **path integral** $I(\gamma)$ is the sum over steps of the mover's utility change. If $\Phi$ is an exact potential, $I(\gamma) = \Phi(\text{end}) - \Phi(\text{start})$ by telescoping, so $I(\gamma) = 0$ for every closed path.
 
-**Theorem (four-cycle criterion).** A game with finitely many players and finite action sets has an exact potential iff for every two distinct players $i \ne j$, every profile and every $a, a' \in A_i$, $b, b' \in A_j$, the closed path
+**Theorem (four-cycle criterion).** A game with finitely many players and arbitrary nonempty action sets has an exact potential iff for every two distinct players $i \ne j$, every profile and every $a, a' \in A_i$, $b, b' \in A_j$, the closed path
 $(a, b) \to (a', b) \to (a', b') \to (a, b') \to (a, b)$ (others fixed) has path integral 0. (Monderer and Shapley, Corollary 2.9.)
 
 *Proof for two players.* Necessity is telescoping. For sufficiency fix $(a_0, b_0)$ and define
@@ -44,7 +44,9 @@ the integral along the path that first moves player 1 to $a$, then player 2 to $
 $\Phi(a', b) - \Phi(a, b) = u_1(a', b_0) - u_1(a, b_0) + u_2(a', b) - u_2(a', b_0) - u_2(a, b) + u_2(a, b_0)$.
 The four-cycle $(a, b_0) \to (a', b_0) \to (a', b) \to (a, b) \to (a, b_0)$ has integral
 $[u_1(a', b_0) - u_1(a, b_0)] + [u_2(a', b) - u_2(a', b_0)] + [u_1(a, b) - u_1(a', b)] + [u_2(a, b_0) - u_2(a, b)] = 0$,
-which rearranges to $\Phi(a', b) - \Phi(a, b) = u_1(a', b) - u_1(a, b)$. ∎ For more players, the same construction moves the players one at a time in a fixed order, and four-cycles let one reorder any two consecutive moves; Monderer and Shapley prove it in general (Theorem 2.8 and Corollary 2.9, with Appendix B, (B.4)).
+which rearranges to $\Phi(a', b) - \Phi(a, b) = u_1(a', b) - u_1(a, b)$.
+
+*Any finite number of players.* Fix a base profile $o$ and an order of the players. To define $\Phi(s)$, start at $o$, set each player's coordinate to its value at $s$ in that order, and sum the movers' utility changes. Swapping adjacent moves by distinct players changes the sum by the integral around the corresponding four-corner rectangle, which is zero. Any order can be obtained by adjacent swaps, so all give the same $\Phi(s)$. For a deviation from $s$ to $s'=(a'_i,s_{-i})$, use an order with player $i$ last. The two paths agree up to the last move, so subtracting their integrals gives exactly $u_i(s')-u_i(s)$. This proves sufficiency for all unilateral deviations; necessity was telescoping. Only the **player set** needs to be finite: choosing and changing one action does not require the action set to be finite. This is the rectangle argument of Monderer and Shapley, Theorem 2.8 and Corollary 2.9 (Appendix B, (B.4)). ∎
 
 An equivalent description: a game has an exact potential iff each $u_i$ is a common function $P$ plus a term $d_i$ that does not depend on player $i$'s own action (a coordination game plus a dummy game).
 
@@ -52,16 +54,16 @@ An equivalent description: a game has an exact potential iff each $u_i$ is a com
 
 A **weak improvement cycle** is a closed unilateral path in which every step weakly improves the mover's utility and at least one step strictly improves it.
 
-**Theorem (finite ordinal characterization).** A finite game has an ordinal potential iff it has no weak improvement cycle. (Voorneveld and Norde 1997; Tilburg FEW 734 (1996), §4, Theorem 4.1, stated there for countable strategy sets; we use the finite case.)
+**Theorem (finite ordinal characterization).** A finite game has an ordinal potential iff it has no weak improvement cycle. (Voorneveld and Norde 1997; Tilburg FEW 734 (1996), §4, Theorem 4.1, stated there for a countable **space of profiles**; we use the finite case.)
 
 *Proof.* Necessity: along a weak step, $u_i(s') \ge u_i(s)$ means "not $u_i(s) > u_i(s')$", so by the ordinal property "not $\Phi(s) > \Phi(s')$", i.e. $\Phi(s') \ge \Phi(s)$; along a strict step $\Phi$ strictly increases. Around a cycle with a strict step, $\Phi$ would strictly increase back to its starting value: impossible.
-Sufficiency: write $x \preceq y$ if a path of weak improvements leads from $x$ to $y$ (the empty path included), and $x \prec y$ if $x \preceq y$ but not $y \preceq x$. Define $\Phi(x) = |\{z : z \prec x\}|$. For a unilateral pair with $u_i(y) > u_i(x)$: $x \preceq y$, and $y \preceq x$ would close a weak improvement cycle through a strict step, so $x \prec y$. If $z \prec x$ then $z \preceq y$, and $y \preceq z$ would give $x \preceq z$; so $z \prec y$. Thus $\{z \prec x\} \cup \{x\} \subseteq \{z \prec y\}$ and $\Phi(y) > \Phi(x)$. For a tie $u_i(y) = u_i(x)$ the step is a weak improvement both ways, so $x \preceq y \preceq x$, the two sets coincide and $\Phi(y) = \Phi(x)$. Every unilateral pair is a strict improvement one way or a tie, so $\Phi$ is an ordinal potential. ∎
+Sufficiency: write $x \preceq y$ if a path of weak improvements leads from $x$ to $y$ (the empty path included), and $x \prec y$ if $x \preceq y$ but not $y \preceq x$. Define $\Phi(x) = |\{z : z \prec x\}|$. For a unilateral pair with $u_i(y) > u_i(x)$: $x \preceq y$, and $y \preceq x$ would close a weak improvement cycle through a strict step, so $x \prec y$. If $z \prec x$ then $z \preceq y$, and $y \preceq z$ would give $x \preceq z$; so $z \prec y$. Thus $\{z : z \prec x\}\cup\{x\}\subseteq\{z : z\prec y\}$, and $x\not\prec x$ by definition. The finite set counted at $y$ is strictly larger, so $\Phi(y)>\Phi(x)$. For a tie $u_i(y) = u_i(x)$ the step is a weak improvement both ways, so $x \preceq y \preceq x$, the two sets coincide and $\Phi(y) = \Phi(x)$. Every unilateral pair is a strict improvement one way or a tie, so $\Phi$ is an ordinal potential. ∎
 
 The finite rank function used here does not extend as it stands to uncountable strategy sets; Voorneveld and Norde need an extra order condition there, and this course stays with finite games.
 
 ### Generalized ordinal potentials and strict acyclicity
 
-A **strict improvement cycle** is a closed unilateral path in which every step strictly improves the mover. A finite game has a generalized ordinal potential iff it has no strict improvement cycle (Monderer and Shapley, Lemma 2.5, together with week 13). Since a strict cycle is a weak one, every ordinal potential game is strictly acyclic. The converse fails because of ties (exercise C2). Without ties the converse holds: in a finite game with no unilateral ties, strict acyclicity gives an ordinal potential, since then every unilateral pair is a strict improvement one way.
+A **strict improvement cycle** is a closed unilateral path in which every step strictly improves the mover. A finite game has a generalized ordinal potential iff it has no strict improvement cycle (Monderer and Shapley, Lemma 2.5, together with week 13). Since a strict cycle is a weak one, every ordinal potential game is strictly acyclic. The converse fails because of ties (exercise C2). Without ties the converse holds: in a finite game with no unilateral ties, strict acyclicity gives an ordinal potential, since then every unilateral pair of distinct profiles is a strict improvement in one direction.
 
 ## Worked example: two four-cycles
 
