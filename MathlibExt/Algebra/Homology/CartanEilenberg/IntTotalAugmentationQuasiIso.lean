@@ -417,12 +417,24 @@ private theorem boundedTotalXInverseLeg_at_range
       (boundedSignedCellIso K b p q).inv ≫
         ((boundedSignedBicomplexFunctor b).obj K).ιTotal
           (ComplexShape.down ℕ) p q n hpq := by
+  have h (r s : ℕ) (hr : r = p) (hs : s = q)
+      (h₁ : b + (p : ℤ) = b + (r : ℤ)) (h₂ : (q : ℤ) = (s : ℤ))
+      (h₃ : r + s = n) :
+      (K.XXIsoOfEq C (ComplexShape.down ℤ) (ComplexShape.down ℤ) h₁ h₂).hom ≫
+          (boundedSignedCellIso K b r s).inv ≫
+          ((boundedSignedBicomplexFunctor b).obj K).ιTotal
+            (ComplexShape.down ℕ) r s n h₃ =
+        (boundedSignedCellIso K b p q).inv ≫
+          ((boundedSignedBicomplexFunctor b).obj K).ιTotal
+            (ComplexShape.down ℕ) p q n hpq := by
+    subst r s
+    rw [HomologicalComplex₂.XXIsoOfEq_rfl, Iso.refl_hom]
+    exact Category.id_comp _
   unfold boundedTotalXInverseLeg
   rw [dite_eq_right (by omega : ¬ b + (p : ℤ) < b),
     dite_eq_right (by omega : ¬ (q : ℤ) < 0)]
-  simp only [show b + (p : ℤ) - b = (p : ℤ) by omega,
-    Int.toNat_natCast, HomologicalComplex₂.XXIsoOfEq_rfl,
-    Iso.refl_hom, Category.id_comp]
+  exact h (b + (p : ℤ) - b).toNat (q : ℤ).toNat
+    (by omega) (by omega) (by omega) (by omega) (by omega)
 
 private def boundedTotalXInverse
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ))
