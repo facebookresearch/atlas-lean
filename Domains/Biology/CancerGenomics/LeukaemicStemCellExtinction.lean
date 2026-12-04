@@ -317,8 +317,7 @@ private theorem exists_conjugate {ρ b : ℝ} (hρ : 0 < ρ) (hb : 0 < b) (hne :
 
 /-- The conjugate rate `b*` of a division rate `b` for maturation speed `ρd`: a chosen root `z` of
 `z * exp (-z / ρd) = b * exp (-b / ρd)` with `z > 0` and `z ≠ b` if one exists, and `b` otherwise.
-For `ρd > 0` and `b > 0`, `conjugateRate_spec` and `conjugateRate_unique` show that it is the
-unique such root when `b ≠ ρd`, and `conjugateRate_self` that it is `ρd` when `b = ρd`. -/
+-/
 noncomputable def conjugateRate (ρd b : ℝ) : ℝ :=
   open Classical in
   if h : ∃ z, 0 < z ∧ z ≠ b ∧ z * Real.exp (-z / ρd) = b * Real.exp (-b / ρd) then h.choose
