@@ -199,8 +199,6 @@ theorem boundaryCount_eq_cycleQuotientCount (σ : PartialChordDiagram n) :
 /-- **The genus of a partial chord diagram is its genus as a set partition**: for every partial
 chord diagram `σ`, `σ.genus = MetaMathlibExt.setPartitionGenus σ.1`, the genus of the involution
 `σ` read as the set partition whose blocks are its cycles (its chords and unpaired vertices).
-With `a = σ.arcCount` the involution has `n - a` cycles and `σ⁻¹ = σ`, so both sides are
-`(a + 1 - σ.boundaryCount) / 2`.
 
 Source: T. J. X. Li and C. M. Reidys, *Statistics of topological RNA structures*,
 arXiv:1606.06956 (2016), Section 2 (the genus of a diagram); R. Coquereaux and J.-B. Zuber,
@@ -208,6 +206,8 @@ arXiv:1606.06956 (2016), Section 2 (the genus of a diagram); R. Coquereaux and J
 Article 24.2.6, Section 2.4 (the genus of a set partition). -/
 theorem genus_eq_setPartitionGenus (σ : PartialChordDiagram n) :
     σ.genus = setPartitionGenus σ.1 := by
+  -- With `a = σ.arcCount` the involution has `n - a` cycles and `σ⁻¹ = σ`, so both sides are
+  -- `(a + 1 - σ.boundaryCount) / 2`.
   have hσσ (i : Fin n) : σ.1 (σ.1 i) = i := by
     rw [← Equiv.Perm.mul_apply, σ.2, Equiv.Perm.one_apply]
   have hleast : σ.1.partition.parts.card = #{i | i ≤ σ.1 i} := by
