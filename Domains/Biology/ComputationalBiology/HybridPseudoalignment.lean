@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Bioinformatics.Assembly.BidirectedDeBruijn
 public import CSLibExt.Bioinformatics.Assembly.CompactedDeBruijn
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Set.Lattice.Indexed
@@ -20,13 +21,14 @@ import Mathlib.Data.List.TakeDrop
 Alanko, Vuohtoniemi, Mäklin and Puglisi (2023) index a database of reference sequences
 `R₁, …, Rₙ` for pseudoalignment in Themisto. Here the database is a colored database `D`: a list
 of sequences, each paired with its color, the index of the reference it belongs to. A reference
-with its reverse complement (`referenceDatabase`), or a reference made of several disjoint
-sequences, gives several entries of one color. The node-centric de Bruijn graph of order `k` of
-`D` has the distinct `k`-mers of the sequences of `D` as nodes (`nodes`) and the edges `u → v`
-with `u[2..k] = v[1..k-1]` (`deBruijnAdj` of the base `CompactedDeBruijn` module, with its
+with its reverse complement (`referenceDatabase`; the reverse complement `rc` of the base
+`BidirectedDeBruijn` module reverses a word and complements each letter), or a reference made of
+several disjoint sequences, gives several entries of one color. The node-centric de Bruijn graph of
+order `k` of `D` has the distinct `k`-mers of the sequences of `D` as nodes (`nodes`) and the edges
+`u → v` with `u[2..k] = v[1..k-1]` (`deBruijnAdj` of the base `CompactedDeBruijn` module, with its
 `outDeg` and `inDeg`); the `k`-mers of a sequence are its length-`k` windows in order of position
-(`kmers` of the base `DeBruijn` module). The color set `S(x)` of a `k`-mer `x` is the set of
-colors of the sequences that contain it (`colorSet`).
+(`kmers` of the base `DeBruijn` module). The color set `S(x)` of a `k`-mer `x` is the set of colors
+of the sequences that contain it (`colorSet`).
 
 For a query `Q` with `n` `k`-mers (counted with repetitions) and a threshold `τ`, the threshold
 method reports `Rᵢ` when at least `τ · n` of them lie in `Rᵢ` (`ThresholdReports`), the intersection
@@ -76,6 +78,7 @@ namespace Domains.Biology.ComputationalBiology.HybridPseudoalignment
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers kmerEdge)
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn (deBruijnAdj outDeg inDeg)
+open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (rc rc_rc mem_kmers_iff)
 
 variable {α ι : Type*}
 
@@ -113,55 +116,26 @@ private theorem tail_window {k p : ℕ} {s : List α} (hp : p + 1 + k ≤ s.leng
   simp only [kmerEdge]
   rw [List.dropLast_take hd, List.tail_take_eq_take_tail, List.tail_drop]
 
-private theorem mem_kmers_iff {k : ℕ} {s x : List α} :
-    x ∈ kmers k s ↔ x.length = k ∧ x <:+: s := by
-  rw [mem_kmers_iff_window]
-  constructor
-  · rintro ⟨p, hp, rfl⟩
-    refine ⟨by simp only [List.length_take, List.length_drop]; omega, ?_⟩
-    exact (List.take_prefix k _).isInfix.trans (List.drop_suffix p s).isInfix
-  · rintro ⟨hx, l₁, l₂, rfl⟩
-    refine ⟨l₁.length, by simp only [List.length_append]; omega, ?_⟩
-    rw [List.append_assoc, List.drop_left, ← hx, List.take_left]
-
 /-! ### Reverse complements -/
 
-/-- **Reverse complement.** `reverseComplement comp s` reverses `s` and replaces each letter `a`
-by its complement `comp a`.
-
-Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
-k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
-Bioinformatics 39 (Supplement 1) (2023) i260–i269, Section 3.3 (color sets contain the colors of
-reverse complements). -/
-def reverseComplement (comp : α → α) (s : List α) : List α :=
-  (s.map comp).reverse
-
-private theorem reverseComplement_reverseComplement {comp : α → α}
-    (hc : Function.Involutive comp) (s : List α) :
-    reverseComplement comp (reverseComplement comp s) = s := by
-  simp [reverseComplement, List.map_reverse, hc.comp_self]
-
-private theorem IsInfix.reverseComplement {comp : α → α} {x s : List α} (h : x <:+: s) :
-    reverseComplement comp x <:+: reverseComplement comp s :=
+private theorem IsInfix.rc {comp : α → α} {x s : List α} (h : x <:+: s) :
+    rc comp x <:+: rc comp s :=
   List.reverse_infix.2 (h.map comp)
 
 /-- **`k`-mers of a reverse complement.** For an involutive complement, `x` is a `k`-mer of the
-reverse complement of `s` exactly when the reverse complement of `x` is a `k`-mer of `s`.
+reverse complement `rc comp s` of `s` exactly when `rc comp x` is a `k`-mer of `s`.
 
 Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
 k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
 Bioinformatics 39 (Supplement 1) (2023) i260–i269, Section 3.3. -/
-theorem mem_kmers_reverseComplement {comp : α → α} (hc : Function.Involutive comp) {k : ℕ}
-    {s x : List α} :
-    x ∈ kmers k (reverseComplement comp s) ↔ reverseComplement comp x ∈ kmers k s := by
+theorem mem_kmers_rc {comp : α → α} (hc : Function.Involutive comp) {k : ℕ} {s x : List α} :
+    x ∈ kmers k (rc comp s) ↔ rc comp x ∈ kmers k s := by
   simp only [mem_kmers_iff]
-  have hlen : (reverseComplement comp x).length = x.length := by simp [reverseComplement]
+  have hlen : (rc comp x).length = x.length := by simp [rc]
   rw [hlen]
   refine and_congr_right fun _ => ⟨fun h => ?_, fun h => ?_⟩
-  · simpa only [reverseComplement_reverseComplement hc] using
-      IsInfix.reverseComplement (comp := comp) h
-  · simpa only [reverseComplement_reverseComplement hc] using
-      IsInfix.reverseComplement (comp := comp) h
+  · simpa only [rc_rc hc] using IsInfix.rc (comp := comp) h
+  · simpa only [rc_rc hc] using IsInfix.rc (comp := comp) h
 
 variable [DecidableEq α]
 
@@ -351,14 +325,14 @@ instance [DecidableEq ι] {𝕜 : Type*} [Semiring 𝕜] [LE 𝕜] [DecidableLE 
 
 /-- **Colored database of references with reverse complements.** For references
 `R : Fin n → List α`, `referenceDatabase comp R` lists each reference `R i` and its reverse
-complement, both with color `i`.
+complement `rc comp (R i)`, both with color `i`.
 
 Source: J. N. Alanko, J. Vuohtoniemi, T. Mäklin and S. J. Puglisi, *Themisto: a scalable colored
 k-mer index for sensitive pseudoalignment against hundreds of thousands of bacterial genomes*,
 Bioinformatics 39 (Supplement 1) (2023) i260–i269, Section 3.3 (the proof of Lemma 1 adds the
 reverse complements to the references). -/
 def referenceDatabase {n : ℕ} (comp : α → α) (R : Fin n → List α) : List (Fin n × List α) :=
-  (List.finRange n).flatMap fun i => [(i, R i), (i, reverseComplement comp (R i))]
+  (List.finRange n).flatMap fun i => [(i, R i), (i, rc comp (R i))]
 
 /-! ### Basic facts -/
 
@@ -756,8 +730,8 @@ the colors of the reverse complement of `x`). -/
 theorem mem_colorSet_referenceDatabase {n k : ℕ} {comp : α → α} (hc : Function.Involutive comp)
     {R : Fin n → List α} {x : List α} {i : Fin n} :
     i ∈ colorSet k (referenceDatabase comp R) x ↔
-      x ∈ kmers k (R i) ∨ reverseComplement comp x ∈ kmers k (R i) := by
-  rw [mem_colorSet, ← mem_kmers_reverseComplement hc]
+      x ∈ kmers k (R i) ∨ rc comp x ∈ kmers k (R i) := by
+  rw [mem_colorSet, ← mem_kmers_rc hc]
   simp only [referenceDatabase, List.mem_flatMap, List.mem_finRange, true_and, List.mem_cons,
     List.not_mem_nil, or_false, Prod.mk.injEq]
   constructor

@@ -21,9 +21,11 @@ Concrete positive and negative examples for every definition of
   `TTGCTATCTGA` (color `1`) and `ACGTACTATCACTT` (color `2`), without reverse complements, with
   `k = 5`: the de Bruijn graph has `19` nodes, and its key `k`-mers are `TTTGC` (by Case 1),
   `ATCAC`, `TCTGA` and `CACTT` (by Case 2), `GCTAT` and `ACTAT` (by Case 3) and `CTATC` (by
-  Case 4);
+  Case 4), while the word `AAAAA`, no node, is no key `k`-mer;
 * the strings `AACGTT` and `GACGTA` with `k = 3`, where the merge `ACG` (in-degree `2`,
   out-degree `1`) is no key `k`-mer and the branch `CGT` (in-degree `1`, out-degree `2`) is one;
+* the strings `ACGT` and `CGTA` with `k = 3`, where `CGT` is the last `k`-mer of one and the first
+  of the other, a key `k`-mer by Case 2 only;
 * forward walks to key `k`-mers in the first graph, and lists that fail exactly one of the four
   conditions of such a walk;
 * the query `GTGCTATCACT`, whose `7` `k`-mers include `6` found in the database, of which `5`, `3`
@@ -31,7 +33,9 @@ Concrete positive and negative examples for every definition of
   methods differ at `τ = 5/6`; the query `TGTTTGCTAA`, whose last `k`-mer lies in no reference,
   so that the intersection method and the hybrid method with `τ = 1` report color `0` while the
   threshold method with `τ = 1` does not; the query `CTATCTATC`, whose `k`-mer `CTATC` counts
-  twice; and the query `TTTGCTATC`, whose first `k`-mer lies only in the reference of color `0`;
+  twice; the query `TTTGCTATC`, whose first `k`-mer lies only in the reference of color `0`; and
+  the query `AAAAA`, whose only `k`-mer lies in no reference, so that the intersection method
+  reports every color;
 * the references `AACG` and `CGTA` with their reverse complements and `k = 3`, where `ACG` lies
   in the first reference and in the reverse complement of the second.
 -/
@@ -41,6 +45,7 @@ Concrete positive and negative examples for every definition of
 namespace DomainsTest.Biology.ComputationalBiology.HybridPseudoalignment
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
+open Cslib.Bioinformatics.Assembly.BidirectedDeBruijn (rc)
 open Domains.Biology.ComputationalBiology.HybridPseudoalignment
 
 /-- Nucleotides for the examples. -/
@@ -175,6 +180,12 @@ example : ¬IsKeyKmer 5 fig2 [T, C, A, C, T] := by decide
 
 example : ¬IsKeyKmer 5 fig2 [A, C, G, T, A] := by decide
 
+-- A word that is not a node is no key `k`-mer.
+example : ¬IsKeyKmer 5 fig2 [A, A, A, A, A] := by decide
+
+-- `CGT` is the last `k`-mer of `ACGT` and the first of `CGTA`, a key `k`-mer by Case 2 only.
+example : IsKeyKmer 3 [((0 : Fin 2), [A, C, G, T]), (1, [C, G, T, A])] [C, G, T] := by decide
+
 example : keyKmers 5 fig2 =
     {[T, T, T, G, C], [A, T, C, A, C], [T, C, T, G, A], [C, A, C, T, T],
       [G, C, T, A, T], [A, C, T, A, T], [C, T, A, T, C]} := by
@@ -221,6 +232,17 @@ example : ¬IsWalkToKey 5 fig2
 
 -- The walk stops before a key `k`-mer.
 example : ¬IsWalkToKey 5 fig2 [[T, G, T, T, T], [G, T, T, T, G]] := by decide
+
+-- The walk passes the key `k`-mer `GCTAT` just before it stops.
+example : ¬IsWalkToKey 5 fig2
+    [[T, T, G, C, T], [T, G, C, T, A], [G, C, T, A, T], [C, T, A, T, C]] := by
+  decide
+
+-- The first `k`-mer `TGTTT` is no key `k`-mer, so a walk cannot stop there.
+example : ¬IsWalkToKey 5 fig2 [[T, G, T, T, T]] := by decide
+
+-- `ATTTG → TTTGC` overlaps, but `ATTTG` is no node.
+example : ¬IsWalkToKey 5 fig2 [[A, T, T, T, G], [T, T, T, G, C]] := by decide
 
 /-! ### `foundKmers` and `hitCount` -/
 
@@ -301,14 +323,17 @@ example : IntersectionReports 5 fig2 q₄ 0 := by decide
 
 example : ¬IntersectionReports 5 fig2 q₄ 1 := by decide
 
-/-! ### `reverseComplement` and `referenceDatabase` -/
+-- No `k`-mer of `AAAAA` lies in a reference, so the intersection method reports every color.
+example : IntersectionReports 5 fig2 [A, A, A, A, A] 0 := by decide
+
+/-! ### `rc` and `referenceDatabase` -/
 
 /-- The references `AACG` and `CGTA`. -/
 def refs : Fin 2 → List Nuc
   | 0 => [A, A, C, G]
   | 1 => [C, G, T, A]
 
-example : reverseComplement Nuc.comp [A, A, C, G] = [C, G, T, T] := by decide
+example : rc Nuc.comp [A, A, C, G] = [C, G, T, T] := by decide
 
 example : referenceDatabase Nuc.comp refs =
     [(0, [A, A, C, G]), (0, [C, G, T, T]), (1, [C, G, T, A]), (1, [T, A, C, G])] := by
