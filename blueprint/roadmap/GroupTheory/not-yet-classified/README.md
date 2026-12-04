@@ -11,4 +11,7 @@ Topics added since this subject's fields were last revised.
 - [Integral Root Coinvariants](integral-root-coinvariants/README.md)
 - [Mazur Admissible](mazur-admissible/README.md)
 - [Perfect Normal Closure](perfect-normal-closure/README.md)
+- [PPrimary Modules Finite PGroup](pprimary-modules-finite-pgroup/README.md)
+- [Simple Modules Pro PGroup](simple-modules-pro-pgroup/README.md)
 - [Sum](sum/README.md)
+- [Class size times centralizer order, for every group](mk-set-of-is-conj-mul-mk-centralizer.md)

@@ -14,3 +14,7 @@ Membership, reachability, corner and nonnegativity problems for finitely generat
 - [Vector reachability is undecidable for six 3 × 3 integer matrices](vector-reachability-for-six-3x3-matrices.md)
 - [Membership of kI₄ is undecidable for twelve 4 × 4 integer matrices](membership-of-ki4-for-twelve-4x4-matrices.md)
 - [Whether a matrix semigroup contains a nonnegative matrix is undecidable](nonnegative-membership-is-undecidable.md)
+- [Generated Semigroup le iff](generated-semigroup-le-iff.md)
+- [Generated Semigroup eq srange](generated-semigroup-eq-srange.md)
+- [Mem generated Semigroup iff](mem-generated-semigroup-iff.md)
+- [Generated Semigroup eq bot of is Empty](generated-semigroup-eq-bot-of-is-empty.md)

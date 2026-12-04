@@ -77,6 +77,32 @@ example : Set.ncard {O : Set (Fin 2 → ZMod 2) | ∃ a, (∑ i, a i) = 0 ∧
   rw [← card_traceZero_conjClasses (ZMod 2) (GaloisField 2 2) 2 (GaloisField.finrank 2 (by decide))]
   exact card_quadratic_traceZero_orbits
 
+-- The trace-zero elements are 0 and 1, both fixed by every automorphism.
+private theorem card_quadratic_traceZero_full_orbits :
+    Set.ncard {z : GaloisField 2 2 | Algebra.trace (ZMod 2) (GaloisField 2 2) z = 0 ∧
+        (Set.range (fun σ : GaloisField 2 2 ≃ₐ[ZMod 2] GaloisField 2 2 => σ z)).ncard = 2} = 0 := by
+  rw [Set.ncard_eq_zero]
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  rintro z ⟨hz, hcard⟩
+  rcases (trace_zero_iff_zero_or_one z).mp hz with rfl | rfl <;> simp at hcard
+
+-- A zero-sum binary pair has equal entries, so the one-step rotation fixes it.
+example : Set.ncard {a : Fin 2 → ZMod 2 | (∑ i, a i) = 0 ∧
+    ∀ l, 0 < l → l < 2 → a ∘ ⇑(finRotate 2 ^ l) ≠ a} = 0 := by
+  have hfixed : ∀ a : Fin 2 → ZMod 2, a 0 + a 1 = 0 → a ∘ ⇑(finRotate 2) = a := by decide
+  rw [Set.ncard_eq_zero]
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  rintro a ⟨hsum, hperiod⟩
+  exact hperiod 1 (by decide) (by decide) (by
+    simpa only [pow_one] using hfixed a (by simpa only [Fin.sum_univ_two] using hsum))
+
+-- The public theorem transports the independently computed count to aperiodic binary pairs.
+example : Set.ncard {a : Fin 2 → ZMod 2 | (∑ i, a i) = 0 ∧
+    ∀ l, 0 < l → l < 2 → a ∘ ⇑(finRotate 2 ^ l) ≠ a} = 0 := by
+  let := Fintype.ofFinite (GaloisField 2 2)
+  rw [← card_traceZero_size_eq (ZMod 2) (GaloisField 2 2) 2 (GaloisField.finrank 2 (by decide))]
+  exact card_quadratic_traceZero_full_orbits
+
 local notation "e₀" => (![1, 0] : Fin 2 → ZMod 2)
 local notation "e₁" => (![0, 1] : Fin 2 → ZMod 2)
 
