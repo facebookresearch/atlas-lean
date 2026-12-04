@@ -52,7 +52,7 @@ stable equilibrium where `K_v(w) ≠ 0`, every solution defined on `[0, ∞)` th
 to it converges to it exponentially, by Lyapunov's indirect method
 (`IsLinearlyStable.exists_decay`).
 
-**The Hopf bifurcation.** By `hopf_oscillations`, for `N > 1` the Routh–Hurwitz quantity
+**The Hopf bifurcation.** By `hopf_oscillations`, for `N ≠ 1` the Routh–Hurwitz quantity
 `a₂ a₁ - a₀` of the characteristic polynomial `λ³ + a₂ λ² + a₁ λ + a₀` at the partial-engagement
 equilibrium `E05` has the sign of `f(rc / rd)`, `f(x) = x² - B x + C`; at a simple root of `f` the
 linearization at `E05` has the simple pure imaginary pair `±iω`, `ω = √(r b νL (1 - 1/N))`, and the
@@ -681,13 +681,28 @@ private lemma charP_pos {p : Params} (hp : p.Admissible) : 0 < charP p := by
   unfold charP
   positivity
 
--- The characteristic polynomial of the Jacobian at `E05`, for `N > 1`.
-private lemma charpoly_interior {p : Params} (hp : p.Admissible) (hN : 1 < offspringNumber p) :
+-- `1 - 1/N ≠ 0` for `N ≠ 1`.
+lemma one_sub_inv_ne_zero {p : Params} (hp : p.Admissible) (hN : offspringNumber p ≠ 1) :
+    1 - 1 / offspringNumber p ≠ 0 := by
+  have hN0 := (offspringNumber_pos hp).ne'
+  intro h
+  apply hN
+  field_simp at h
+  linarith
+
+-- `K_v(w⋆) ≠ 0` for `N ≠ 1`.
+lemma carryingCapacity_interiorEquilibrium_ne_zero {p : Params} (hp : p.Admissible)
+    (hN : offspringNumber p ≠ 1) : carryingCapacity p (interiorEquilibrium p 2) ≠ 0 := by
+  obtain ⟨-, -, hνL, -, hμA, -, -, -, hrc, hrd, hm⟩ := hp.facts
+  rw [carryingCapacity_interiorEquilibrium hp]
+  exact div_ne_zero (by positivity) (mul_ne_zero (by positivity) (one_sub_inv_ne_zero hp hN))
+
+-- The characteristic polynomial of the Jacobian at `E05`, for `N ≠ 1`.
+private lemma charpoly_interior {p : Params} (hp : p.Admissible) (hN : offspringNumber p ≠ 1) :
     (jacobian p (interiorEquilibrium p)).charpoly =
       X ^ 3 + C (charA2 p) * X ^ 2 + C (charA1 p) * X + C (charA0 p) := by
   obtain ⟨hr, hb, hνL, hμL, hμA, hKmin, hKlt, hk, hrc, hrd, hm⟩ := hp.facts
-  have hs := (one_sub_inv_pos_iff hp).2 hN
-  have hs' : 1 - 1 / offspringNumber p ≠ 0 := hs.ne'
+  have hs' : 1 - 1 / offspringNumber p ≠ 0 := one_sub_inv_ne_zero hp hN
   have hN0 := (offspringNumber_pos hp).ne'
   have hKd : p.Kmax - p.Kmin ≠ 0 := by linarith
   have hK := carryingCapacity_interiorEquilibrium hp
@@ -723,18 +738,14 @@ private lemma charpoly_interior {p : Params} (hp : p.Admissible) (hN : 1 < offsp
   simp only [map_neg, map_add, map_sub, map_mul, C_0]
   ring
 
-private lemma linCharpoly_interior {p : Params} (hp : p.Admissible) (hN : 1 < offspringNumber p) :
+private lemma linCharpoly_interior {p : Params} (hp : p.Admissible) (hN : offspringNumber p ≠ 1) :
     linCharpoly (vectorField p) (interiorEquilibrium p) =
       X ^ 3 + C (charA2 p : ℂ) * X ^ 2 + C (charA1 p : ℂ) * X + C (charA0 p : ℂ) := by
-  have hK : carryingCapacity p (interiorEquilibrium p 2) ≠ 0 := by
-    obtain ⟨-, -, hνL, -, hμA, -, -, -, hrc, hrd, hm⟩ := hp.facts
-    have hs := (one_sub_inv_pos_iff hp).2 hN
-    rw [carryingCapacity_interiorEquilibrium hp]
-    positivity
-  rw [linCharpoly_vectorField p hK, charpoly_interior hp hN]
+  rw [linCharpoly_vectorField p (carryingCapacity_interiorEquilibrium_ne_zero hp hN),
+    charpoly_interior hp hN]
   simp [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow]
 
-private lemma isRoot_interior_iff {p : Params} (hp : p.Admissible) (hN : 1 < offspringNumber p)
+private lemma isRoot_interior_iff {p : Params} (hp : p.Admissible) (hN : offspringNumber p ≠ 1)
     (z : ℂ) : (linCharpoly (vectorField p) (interiorEquilibrium p)).IsRoot z ↔
       z ^ 3 + (charA2 p : ℂ) * z ^ 2 + (charA1 p : ℂ) * z + (charA0 p : ℂ) = 0 := by
   rw [linCharpoly_interior hp hN]
@@ -880,7 +891,7 @@ private lemma isLinearlyStable_interior {p : Params} (hp : p.Admissible)
     have hP := charP_pos hp
     nlinarith [mul_pos hP hf]
   intro z hz
-  rw [isRoot_interior_iff hp hN] at hz
+  rw [isRoot_interior_iff hp hN.ne'] at hz
   exact (MetaMathlibExt.routhHurwitzCubic_iff (charA0 p) (charA1 p) (charA2 p)).2
     ⟨ha2, ha0, hlt⟩ z hz
 
@@ -1187,7 +1198,7 @@ private lemma hopf_imitationRate {p : Params} (hp : p.Admissible) (hN : 1 < offs
           (charA0 { p with k := κ } : ℂ) = 0 := by
     filter_upwards [hpos] with κ hκ z
     have hN' : 1 < offspringNumber { p with k := κ } := hN
-    have h := isRoot_interior_iff (hp.with_k hκ) hN' z
+    have h := isRoot_interior_iff (hp.with_k hκ) hN'.ne' z
     have e2 : charA2 { p with k := κ } = charA2 p := rfl
     have e1 : charA1 { p with k := κ } = charA1 p := rfl
     have eE : interiorEquilibrium { p with k := κ } = interiorEquilibrium p := rfl
@@ -1197,7 +1208,7 @@ private lemma hopf_imitationRate {p : Params} (hp : p.Admissible) (hN : 1 < offs
   have hpoly : linCharpoly (vectorField { p with k := p.k }) (interiorEquilibrium p) =
       X ^ 3 + C (charA2 p : ℂ) * X ^ 2 + C (charA1 p : ℂ) * X +
         C (((fun κ => charA0 { p with k := κ }) p.k : ℝ) : ℂ) :=
-    linCharpoly_interior hp hN
+    linCharpoly_interior hp hN.ne'
   have heq : ∀ᶠ κ in 𝓝 p.k, vectorField { p with k := κ } (interiorEquilibrium p) = 0 := by
     filter_upwards [hpos] with κ hκ
     have hN' : 1 < offspringNumber { p with k := κ } := hN
@@ -1263,7 +1274,7 @@ private lemma hopf_cost {p : Params} (hp : p.Admissible) (hN : 1 < offspringNumb
           (charA0 { p with rc := c } : ℂ) = 0 := by
     filter_upwards [hpos] with c hc z
     have hN' : 1 < offspringNumber { p with rc := c } := hN
-    have h := isRoot_interior_iff (hp.with_rc hc) hN' z
+    have h := isRoot_interior_iff (hp.with_rc hc) hN'.ne' z
     have e2 : charA2 { p with rc := c } = charA2 p := rfl
     have e1 : charA1 { p with rc := c } = charA1 p := rfl
     rw [e2, e1] at h
@@ -1273,7 +1284,7 @@ private lemma hopf_cost {p : Params} (hp : p.Admissible) (hN : 1 < offspringNumb
       (interiorEquilibrium { p with rc := p.rc }) =
       X ^ 3 + C (charA2 p : ℂ) * X ^ 2 + C (charA1 p : ℂ) * X +
         C (((fun c => charA0 { p with rc := c }) p.rc : ℝ) : ℂ) :=
-    linCharpoly_interior hp hN
+    linCharpoly_interior hp hN.ne'
   have heq : ∀ᶠ c in 𝓝 p.rc,
       vectorField { p with rc := c } (interiorEquilibrium { p with rc := c }) = 0 := by
     filter_upwards [hpos] with c hc
@@ -1345,7 +1356,7 @@ parameters, `N = offspringNumber p`, `α = alpha p`, `x = rc / rd`, `B = quadrat
    `[0, ∞) × [0, ∞) × [0, 1]` iff `N > 1` and `α Kmin (1 - 1/N) ≤ x ≤ α Kmax (1 - 1/N)`, and an
    equilibrium with positive mosquito components and `0 < w < 1` iff `N > 1` and
    `α Kmin (1 - 1/N) < x < α Kmax (1 - 1/N)`; every equilibrium with `0 < w < 1` is `E05`.
-3. *Stability and Hopf bifurcation.* For `N > 1`, with `λ³ + a₂ λ² + a₁ λ + a₀` the characteristic
+3. *Stability and Hopf bifurcation.* For `N ≠ 1`, with `λ³ + a₂ λ² + a₁ λ + a₀` the characteristic
    polynomial of the Jacobian matrix of the model at `E05`, the Routh–Hurwitz quantity
    `a₂ a₁ - a₀` has the sign of `f(x)`. If `B² < 4 C`, `E05` is linearly stable for
    `α Kmin (1 - 1/N) < x < α Kmax (1 - 1/N)`. If `B² ≥ 4 C`, the roots of `f` are
@@ -1392,7 +1403,7 @@ theorem hopf_oscillations (p : Params) (hp : p.Admissible) :
       1 < offspringNumber p ∧ alpha p * p.Kmin * (1 - 1 / offspringNumber p) < p.rc / p.rd ∧
         p.rc / p.rd < alpha p * p.Kmax * (1 - 1 / offspringNumber p)) ∧
     (∀ y : Fin 3 → ℝ, vectorField p y = 0 → 0 < y 2 → y 2 < 1 → y = interiorEquilibrium p) ∧
-    (1 < offspringNumber p →
+    (offspringNumber p ≠ 1 →
       let χ := (LinearMap.toMatrix' (fderiv ℝ (vectorField p) (interiorEquilibrium p) :
         (Fin 3 → ℝ) →ₗ[ℝ] Fin 3 → ℝ)).charpoly
       SignType.sign (χ.coeff 2 * χ.coeff 1 - χ.coeff 0) =
@@ -1474,7 +1485,7 @@ theorem hopf_oscillations (p : Params) (hp : p.Admissible) :
       exact ⟨vectorField_interiorEquilibrium hp h.1, hE0, hE1, h0, h1⟩
   · -- the sign of the Routh–Hurwitz quantity
     intro hN χ
-    have hK := (carryingCapacity_interiorEquilibrium_pos hp hN).ne'
+    have hK := carryingCapacity_interiorEquilibrium_ne_zero hp hN
     have hχ : χ = X ^ 3 + C (charA2 p) * X ^ 2 + C (charA1 p) * X + C (charA0 p) := by
       change (LinearMap.toMatrix' (fderiv ℝ (vectorField p) (interiorEquilibrium p) :
         (Fin 3 → ℝ) →ₗ[ℝ] Fin 3 → ℝ)).charpoly = _
@@ -1540,9 +1551,9 @@ theorem hopf_oscillations (p : Params) (hp : p.Admissible) :
     have hin : 0 < interiorEquilibrium p 0 ∧ 0 < interiorEquilibrium p 1 ∧
         0 < interiorEquilibrium p 2 ∧ interiorEquilibrium p 2 < 1 := ⟨hE0, hE1, hw0, hw1⟩
     refine ⟨Real.sqrt_pos.2 ha1, ha2, fun z => ?_, ?_, hk1, hc1, fun hH => ⟨?_, ?_⟩⟩
-    · rw [linCharpoly_interior hp hN]
+    · rw [linCharpoly_interior hp hN.ne']
       exact hroots z
-    · rw [linCharpoly_interior hp hN]
+    · rw [linCharpoly_interior hp hN.ne']
       exact hmult
     · exact periodic_upgrade hin (q := fun κ => { p with k := κ }) hk
         (fun κ hκ => hp.with_k (by linarith [(abs_lt.1 hκ).1])) (hk2 hH)

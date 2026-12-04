@@ -240,4 +240,84 @@ example (y : Fin 3 → ℝ) (hy : vectorField hopfParams y = 0) (h0 : 0 < y 2) (
   rw [← interiorEquilibrium_hopfParams]
   exact (hopf_oscillations hopfParams hopfParams_admissible).2.2.2.1 y hy h0 h1
 
+/-! ### The hypothesis `N > 1` of the `E03` and Hopf clauses is needed -/
+
+/-- With `b = 1`, `N = 1/2`: the state `mosquitoEquilibrium p Kmax 0 = (-3, -3/2, 0)` satisfies
+`rc / rd = 3/10 > α Kmax (1 - 1/N) = -1/2` but is linearly unstable, so the `E03` clause needs
+`N > 1`. -/
+example :
+    alpha { hopfParams with b := 1 } * 3 * (1 - 1 / offspringNumber { hopfParams with b := 1 }) <
+      (3 / 10 : ℝ) / 1 ∧
+    IsLinearlyUnstable { hopfParams with b := 1 }
+      (mosquitoEquilibrium { hopfParams with b := 1 } 3 0) := by
+  have hp : ({ hopfParams with b := 1 } : Params).Admissible := by
+    constructor <;> norm_num [hopfParams]
+  have hN : offspringNumber { hopfParams with b := 1 } = 1 / 2 := by
+    norm_num [offspringNumber, hopfParams]
+  refine ⟨by rw [hN]; norm_num [alpha, hopfParams], ?_⟩
+  have hK : carryingCapacity { hopfParams with b := 1 } 0 = 3 := by
+    norm_num [carryingCapacity, hopfParams]
+  obtain ⟨-, -, hγ⟩ := jacobian_mosquitoEquilibrium hp hK (by norm_num)
+  refine isLinearlyUnstable_of_boundary_of_neg _
+    (by change carryingCapacity _ 0 ≠ 0; rw [hK]; norm_num)
+    (by change (0 : ℝ) * (1 - 0) = 0; ring) ?_
+  rw [hγ, hN]
+  norm_num [hopfParams]
+
+/-- Parameters with `N = 1/2 < 1`, `B = -4`, `C = -5`, `B² - 4 C = 36 > 0` and `rc / rd = 1`, the
+larger of `α (Kmax + Kmin)/2 (1 - 1/N) ± √(B² - 4 C)/2`. -/
+noncomputable def lowParams : Params where
+  r := 1 / 2
+  b := 1
+  νL := 1 / 4
+  μL := 1 / 4
+  μA := 1 / 2
+  Kmax := 3
+  Kmin := 1
+  k := 3 / 16
+  rc := 1
+  rd := 1
+  m := 2
+
+lemma lowParams_admissible : lowParams.Admissible := by
+  constructor <;> norm_num [lowParams]
+
+lemma offspringNumber_lowParams : offspringNumber lowParams = 1 / 2 := by
+  norm_num [offspringNumber, lowParams]
+
+/-- The hypotheses of the Hopf clause other than `N > 1` hold for `lowParams`. -/
+example : offspringNumber lowParams < 1 ∧ 4 * quadraticC lowParams < quadraticB lowParams ^ 2 ∧
+    lowParams.rc / lowParams.rd = alpha lowParams * (lowParams.Kmax + lowParams.Kmin) / 2 *
+        (1 - 1 / offspringNumber lowParams) +
+      √(quadraticB lowParams ^ 2 - 4 * quadraticC lowParams) / 2 := by
+  have hα : alpha lowParams = 1 := by norm_num [alpha, lowParams]
+  have hB : quadraticB lowParams = -4 := by
+    rw [quadraticB, hα, offspringNumber_lowParams]; norm_num [lowParams]
+  have hC : quadraticC lowParams = -5 := by
+    rw [quadraticC, hα, offspringNumber_lowParams]; norm_num [lowParams]
+  have hsq : √(quadraticB lowParams ^ 2 - 4 * quadraticC lowParams) = 6 := by
+    rw [hB, hC, show ((-4 : ℝ) ^ 2 - 4 * -5) = 6 ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
+  refine ⟨by rw [offspringNumber_lowParams]; norm_num, by rw [hB, hC]; norm_num, ?_⟩
+  rw [hsq, hα, offspringNumber_lowParams]
+  norm_num [lowParams]
+
+/-- **No Hopf bifurcation without `N > 1`.** For `lowParams`, `E05 = (1, 1/2, 2)` lies outside the
+state space and no eigenvalue of the linearization there is on the imaginary axis. -/
+example : interiorEquilibrium lowParams = ![1, 1 / 2, 2] ∧ ∀ y : ℝ,
+    ¬ (linCharpoly (vectorField lowParams) (interiorEquilibrium lowParams)).IsRoot
+      ((y : ℂ) * Complex.I) := by
+  have hE : interiorEquilibrium lowParams = ![1, 1 / 2, 2] := by
+    rw [interiorEquilibrium, offspringNumber_lowParams]
+    funext i
+    fin_cases i <;> norm_num [lowParams]
+  refine ⟨hE, fun y hy => ?_⟩
+  rw [hE] at hy
+  have hK : carryingCapacity lowParams ((![1, 1 / 2, 2] : Fin 3 → ℝ) 2) ≠ 0 := by
+    norm_num [carryingCapacity, lowParams]
+  rw [isRoot_linCharpoly_iff lowParams hK] at hy
+  have hre := congrArg Complex.re hy
+  norm_num [jacobian, carryingCapacity, lowParams] at hre
+  nlinarith [sq_nonneg y]
+
 end DomainsTest.Biology.Epidemiology.BreedingSiteControlGame
