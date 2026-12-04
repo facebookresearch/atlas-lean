@@ -40,13 +40,13 @@ used as it is: this file adds no new checking procedure, only the instance and i
 
 * `SingleBuyerLP.rows_iff`: for a nonnegative real vector, the compiled rows hold exactly when
   the decoded mechanism is feasible, individually rational and incentive compatible.
-* `SingleBuyerLP.objective_dotProduct`: the compiled objective is the expected charge.
+* `SingleBuyerLP.objective_dotProduct`: the compiled objective is the weighted charge.
 * `SingleBuyerLP.decode_encode`, `SingleBuyerLP.encode_rows`: every feasible, individually rational
   and incentive-compatible real mechanism, including one with negative charges, is represented
   by a nonnegative feasible vector with the same value.
 * `SingleBuyerLP.primal_sound`: a rational vector that satisfies the rows decodes to a
   feasible, individually rational, incentive-compatible mechanism.
-* `SingleBuyerLP.revenue_le_dual`: a dual-feasible real vector bounds the expected charge of
+* `SingleBuyerLP.revenue_le_dual`: a dual-feasible real vector bounds the weighted charge of
   every feasible, individually rational, incentive-compatible real mechanism.
 * `SingleBuyerLP.sound_of_checks`: acceptance with gap budget `ε` gives a decoded mechanism
   within `ε` of every real competitor, and `SingleBuyerLP.optimal_of_checks` the exact
@@ -97,7 +97,8 @@ def IndividuallyRational (v : Fin k → ℝ) (M : Mechanism k) : Prop :=
 def IncentiveCompatible (v : Fin k → ℝ) (M : Mechanism k) : Prop :=
   ∀ i j, M.utility v i j ≤ M.utility v i i
 
-/-- Expected charge `∑ i, p i * charge i` under the weights `p`. -/
+/-- The weighted charge `∑ i, p i * charge i`; this is expected revenue when the weights are
+nonnegative and sum to one. -/
 def revenue (p : Fin k → ℝ) (M : Mechanism k) : ℝ :=
   ∑ i, p i * M.charge i
 
@@ -266,7 +267,7 @@ theorem rows_iff (v : Fin k → ℚ) (z : Fin (numCols k) → ℝ) (hz : ∀ c, 
   · rintro ⟨hfeas, hir, hic⟩
     exact ⟨fun j => (hfeas j).2, hir, hic⟩
 
-/-- **Objective semantics.** The compiled objective is the decoded expected charge. -/
+/-- **Objective semantics.** The compiled objective is the decoded weighted charge. -/
 theorem objective_dotProduct (p : Fin k → ℚ) (z : Fin (numCols k) → ℝ) :
     dotProduct (fun c => (objective p c : ℝ)) z = (decode z).revenue (fun i => (p i : ℝ)) := by
   simp only [dotProduct, objective]
@@ -355,7 +356,7 @@ theorem primal_sound (v : Fin k → ℚ) (x : Fin (numCols k) → ℚ) (hx : ∀
     (RingHom.map_mulVec (Rat.castHom ℝ) (matrix v) x r).symm]
   exact Rat.cast_le.mpr (hAx r)
 
-/-- **Dual bound.** A nonnegative real dual vector covering the objective bounds the expected
+/-- **Dual bound.** A nonnegative real dual vector covering the objective bounds the weighted
 charge of every feasible, individually rational, incentive-compatible real mechanism, charges
 of either sign included. -/
 theorem revenue_le_dual (v p : Fin k → ℚ) (y : Fin (numRows k) → ℝ) (hy : ∀ r, 0 ≤ y r)
@@ -370,9 +371,9 @@ theorem revenue_le_dual (v p : Fin k → ℚ) (y : Fin (numRows k) → ℝ) (hy 
 
 /-- **Gap soundness.** If the checker accepts `x` and `y` with budget `ε` on the compiled
 program, the decoded mechanism is feasible, individually rational and incentive compatible,
-its expected charge is at most the dual value and at least the dual value minus `ε`, and every
+its weighted charge is at most the dual value and at least the dual value minus `ε`, and every
 feasible, individually rational, incentive-compatible real mechanism, charges of either sign
-included, earns at most `ε` more. -/
+included, has weighted charge at most `ε` larger. -/
 theorem sound_of_checks (v p : Fin k → ℚ) (x : Fin (numCols k) → ℚ)
     (y : Fin (numRows k) → ℚ) (ε : ℚ) (h : checks v p x y ε = true) :
     (decode fun c => (x c : ℝ)).Feasible ∧
@@ -396,7 +397,7 @@ theorem sound_of_checks (v p : Fin k → ℚ) (x : Fin (numCols k) → ℚ)
 
 /-- **Exact optimality.** If the checker accepts `x` and `y` at zero gap on the compiled
 program, the decoded mechanism is feasible, individually rational and incentive compatible,
-its expected charge equals the dual value, and it earns at least as much as every feasible,
+its weighted charge equals the dual value and is at least the weighted charge of every feasible,
 individually rational, incentive-compatible real mechanism, charges of either sign
 included. -/
 theorem optimal_of_checks (v p : Fin k → ℚ) (x : Fin (numCols k) → ℚ)
