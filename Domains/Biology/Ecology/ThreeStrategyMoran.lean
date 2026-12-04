@@ -1478,4 +1478,140 @@ theorem fixationProb_bounds_const {f g h : ℝ} (hh : 0 < h) (hgh : h < g) (hfg 
     rwa [moranFixation_eq_zpow (hne hg hgh.ne)] at this
 
 
+-- For `r > 1`, the two-strategy fixation probability from `i` is at least `1 - r⁻¹ ^ i`.
+theorem one_sub_pow_le_moranFixation {r : ℝ} (hr : 1 < r) (hN : N ≠ 0) (i : ℕ) :
+    1 - r⁻¹ ^ i ≤ Moran.moranFixation r N i := by
+  have hρ0 : 0 ≤ r⁻¹ := inv_nonneg.mpr (zero_le_one.trans hr.le)
+  have hρ1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
+  have hden : 0 < 1 - r⁻¹ ^ N := sub_pos.mpr (pow_lt_one₀ hρ0 hρ1 hN)
+  have hden1 : 1 - r⁻¹ ^ N ≤ 1 := by linarith [pow_nonneg hρ0 N]
+  have hnum : 0 ≤ 1 - r⁻¹ ^ i := sub_nonneg.mpr (pow_le_one₀ hρ0 hρ1.le)
+  rw [Moran.moranFixation, ite_eq_right hr.ne']
+  exact le_div_self hnum hden hden1
+
+/-- **The fittest type fixes in large populations.** Let the types A, B and C have the constant
+fitnesses `f > g > h > 0`, and for each population size `N` let `x N` be a state whose fraction
+`(x N) 0 / N` of A individuals tends to `a > 0`. Then, as `N → ∞`, the fixation probability of A
+from `x N` tends to `1`, and those of B and C tend to `0`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Corollary 1, for the states `([N x], [N y])`; derived here, for any states with these fractions,
+from `moranFixation_le_fixationProb_const` and `sum_fixationProb`. -/
+theorem tendsto_fixationProb_const {f g h : ℝ} (hh : 0 < h) (hgh : h < g) (hfg : g < f) {a : ℝ}
+    (ha : 0 < a) (x : (N : ℕ) → State N)
+    (hx : Tendsto (fun N : ℕ => ((x N).1 0 : ℝ) / N) atTop (𝓝 a)) :
+    Tendsto (fun N => fixationProb (constFitness ![f, g, h]) N 0 (x N)) atTop (𝓝 1) ∧
+      Tendsto (fun N => fixationProb (constFitness ![f, g, h]) N 1 (x N)) atTop (𝓝 0) ∧
+      Tendsto (fun N => fixationProb (constFitness ![f, g, h]) N 2 (x N)) atTop (𝓝 0) := by
+  have hg : 0 < g := hh.trans hgh
+  have hf : 0 < f := hg.trans hfg
+  have hc : ∀ k, 0 < (![f, g, h] : Fin 3 → ℝ) k := by
+    intro k; fin_cases k <;> simp [hf, hg, hh]
+  -- the number of A individuals tends to infinity
+  have hiR : Tendsto (fun N : ℕ => ((x N).1 0 : ℝ)) atTop atTop := by
+    refine (Filter.Tendsto.pos_mul_atTop ha hx tendsto_natCast_atTop_atTop).congr' ?_
+    filter_upwards [eventually_ne_atTop 0] with N hN
+    have : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
+    field_simp
+  have hi : Tendsto (fun N => (x N).1 0) atTop atTop := tendsto_natCast_atTop_iff.mp hiR
+  have hpow : Tendsto (fun N => (g / f) ^ ((x N).1 0)) atTop (𝓝 0) :=
+    (tendsto_pow_atTop_nhds_zero_of_lt_one (div_pos hg hf).le ((div_lt_one hf).mpr hfg)).comp hi
+  have hlow : ∀ᶠ N in atTop,
+      1 - (g / f) ^ ((x N).1 0) ≤ fixationProb (constFitness ![f, g, h]) N 0 (x N) := by
+    filter_upwards [eventually_ne_atTop 0] with N hN
+    have h1 := moranFixation_le_fixationProb_const hc hN (k := 0) (l := 1)
+      (by intro m hm; fin_cases m <;> simp [hgh.le] at hm ⊢) (x N)
+    have h2 := one_sub_pow_le_moranFixation (r := f / g) ((one_lt_div hg).mpr hfg) hN ((x N).1 0)
+    rw [inv_div] at h2
+    exact h2.trans h1
+  have hA : Tendsto (fun N => fixationProb (constFitness ![f, g, h]) N 0 (x N)) atTop (𝓝 1) := by
+    have hlim : Tendsto (fun N => 1 - (g / f) ^ ((x N).1 0)) atTop (𝓝 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hpow
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds hlow
+      (Eventually.of_forall fun N => fixationProb_le_one (positiveFitness_const hc) 0 (x N))
+  have hsum : ∀ᶠ N in atTop, fixationProb (constFitness ![f, g, h]) N 0 (x N) +
+      fixationProb (constFitness ![f, g, h]) N 1 (x N) +
+      fixationProb (constFitness ![f, g, h]) N 2 (x N) = 1 := by
+    filter_upwards [eventually_ne_atTop 0] with N hN
+    exact sum_fixationProb (positiveFitness_const hc) hN (x N)
+  have h1A : Tendsto (fun N => 1 - fixationProb (constFitness ![f, g, h]) N 0 (x N)) atTop
+      (𝓝 0) := by
+    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hA
+  refine ⟨hA, ?_, ?_⟩
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1A
+      (Eventually.of_forall fun N => fixationProb_nonneg (positiveFitness_const hc) 1 (x N)) ?_
+    filter_upwards [hsum] with N hN
+    linarith [fixationProb_nonneg (positiveFitness_const hc) 2 (x N)]
+  · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1A
+      (Eventually.of_forall fun N => fixationProb_nonneg (positiveFitness_const hc) 2 (x N)) ?_
+    filter_upwards [hsum] with N hN
+    linarith [fixationProb_nonneg (positiveFitness_const hc) 1 (x N)]
+
+/-! ### Pay-off fitnesses -/
+
+/-- **Pay-off fitnesses of the three-strategy Moran process.** For a pay-off matrix `M` (`M k l`
+is the reward of an individual of type `k` from an interaction with one of type `l`), a selection
+intensity `w` and a population of `N` individuals, the fitness of type `k` at the counts `x` is
+`1 - w + w ∑_l M k l (x l - δ_{kl}) / (N - 1)`, with `δ_{kl} = 1` if `l = k` and `0` otherwise:
+for the types A, B and C (`k = 0, 1, 2`) at the state `(i, j)`, the fitnesses `f_{ij}`, `g_{ij}`
+and `h_{ij}` of Ferreira and Neves's (16). Lean's division gives the value `1 - w` for `N = 1`. -/
+noncomputable def payoffFitness (M : Matrix (Fin 3) (Fin 3) ℝ) (w : ℝ) (N : ℕ) :
+    Fin 3 → (Fin 3 → ℕ) → ℝ :=
+  fun k x => 1 - w + w * (∑ l, M k l * ((x l : ℝ) - if l = k then 1 else 0)) / ((N : ℝ) - 1)
+
+/-- **Pay-off fitnesses are positive.** If all pay-offs `M k l` are positive and `0 ≤ w ≤ 1`, the
+pay-off fitnesses satisfy `PositiveFitness (payoffFitness M w N) N`: every type present in a mixed
+state has positive fitness.
+
+Source: derived here. -/
+theorem positiveFitness_payoff {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : ∀ k l, 0 < M k l) {w : ℝ}
+    (hw0 : 0 ≤ w) (hw1 : w ≤ 1) : PositiveFitness (payoffFitness M w N) N := by
+  intro x k l hkl hk hl
+  have hkl' : x.1 k + x.1 l ≤ N :=
+    calc x.1 k + x.1 l = ∑ m ∈ {k, l}, x.1 m := (sum_pair hkl).symm
+      _ ≤ ∑ m, x.1 m := sum_le_sum_of_subset (subset_univ _)
+      _ = N := x.2
+  have hN : (2 : ℝ) ≤ N := by exact_mod_cast (by omega : 2 ≤ N)
+  have hQ : 0 < ∑ m, M k m * ((x.1 m : ℝ) - if m = k then 1 else 0) := by
+    have hnn : ∀ m ∈ univ, 0 ≤ M k m * ((x.1 m : ℝ) - if m = k then 1 else 0) := by
+      intro m _
+      refine mul_nonneg (hM k m).le ?_
+      split_ifs with hmk
+      · subst hmk
+        have : (1 : ℝ) ≤ x.1 m := by exact_mod_cast hk
+        linarith
+      · simp
+    refine lt_of_lt_of_le ?_ (single_le_sum hnn (mem_univ l))
+    have : (0 : ℝ) < x.1 l := by exact_mod_cast hl
+    simpa [Ne.symm hkl] using mul_pos (hM k l) this
+  simp only [payoffFitness]
+  rcases hw0.eq_or_lt with hw | hw
+  · subst hw; simp
+  · have : 0 < w * (∑ m, M k m * ((x.1 m : ℝ) - if m = k then 1 else 0)) / ((N : ℝ) - 1) :=
+      div_pos (mul_pos hw hQ) (by linarith)
+    linarith
+
+-- The chain depends on the fitness functions only through their values at the states.
+theorem transition_congr {φ ψ : Fin 3 → (Fin 3 → ℕ) → ℝ} (h : ∀ x : State N, ∀ k, φ k x = ψ k x) :
+    transition φ N = transition ψ N := by
+  funext x y
+  simp only [transition, moveProb, replaceProb, totalFitness, h x]
+
+theorem fixationProb_congr {φ ψ : Fin 3 → (Fin 3 → ℕ) → ℝ}
+    (h : ∀ x : State N, ∀ k, φ k x = ψ k x) : fixationProb φ N = fixationProb ψ N := by
+  funext k x
+  simp only [fixationProb, transition_congr h]
+
+theorem fixationProb_payoff_of_const {M : Matrix (Fin 3) (Fin 3) ℝ} {w f g h : ℝ}
+    (hc : ∀ x : State N, payoffFitness M w N 0 x = f ∧ payoffFitness M w N 1 x = g ∧
+      payoffFitness M w N 2 x = h) :
+    fixationProb (payoffFitness M w N) N = fixationProb (constFitness ![f, g, h]) N :=
+  fixationProb_congr fun x k => by
+    obtain ⟨h0, h1, h2⟩ := hc x
+    fin_cases k
+    · exact h0
+    · exact h1
+    · exact h2
+
+
 end Domains.Biology.Ecology.ThreeStrategyMoran
