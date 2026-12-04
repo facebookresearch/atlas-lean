@@ -19,17 +19,17 @@ $$
 \mathcal{F} = \begin{pmatrix} 0 & \beta\theta S_0 & \beta S_0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{pmatrix}, \qquad \mathcal{V} = \begin{pmatrix} \sigma & 0 & 0 \\ -\sigma(1 - \rho) & \epsilon_A + \gamma_A & 0 \\ -\sigma\rho & 0 & \gamma_I + d_I + \epsilon_I \end{pmatrix},
 $$
 
-and the control reproduction number is
+and the control reproduction number, with $r$ the spectral radius, is
 
 $$
-\mathcal{R}_c^0 = \rho(\mathcal{F}\mathcal{V}^{-1}) = \Big(\frac{\beta\theta(1 - \rho)}{\epsilon_A + \gamma_A} + \frac{\beta\rho}{\gamma_I + d_I + \epsilon_I}\Big) S_0 .
+\mathcal{R}_c^0 = r(\mathcal{F}\mathcal{V}^{-1}) = \Big(\frac{\beta\theta(1 - \rho)}{\epsilon_A + \gamma_A} + \frac{\beta\rho}{\gamma_I + d_I + \epsilon_I}\Big) S_0 .
 $$
 
 Replacing $S_0$ by $S(t)$ gives the effective control reproduction number $\mathcal{R}_c(t)$.
 
 ## Remarks
 
-The source assumes that "(1) All coefficients involved in the model are positive constants" (Section 2), which makes every rate and coefficient of the model positive and gives $0 < \rho < 1$; it leaves implicit that the initial susceptible population $S_0$, at which it evaluates its control reproduction number (Equation (2.2)), is positive.
+The source assumes that "(1) All coefficients involved in the model are positive constants" (Section 2.1), which makes every rate and coefficient of the model positive and gives $0 < \rho < 1$; it leaves implicit that the initial susceptible population $S_0$, at which it evaluates its control reproduction number (Equation (2.2)), is positive.
 
 ## Expansion
 
@@ -43,5 +43,5 @@ Derived here, not stated in the source: $\mathcal{R}_c(t)$ is proportional to $S
 
 ## Sources
 
-- Jiwei Jia, Jian Ding, Siyu Liu and Guidong Liao, "Modeling the Control of COVID-19: Impact of Policy Interventions and Meteorological Factors", arXiv (2020), Section 2 (model and control reproduction number), <https://doi.org/10.48550/arXiv.2003.02985>.
+- Jiwei Jia, Jian Ding, Siyu Liu, Guidong Liao, Jingzhi Li, Ben Duan, Guoqing Wang and Ran Zhang, "Modeling the control of COVID-19: impact of policy interventions and meteorological factors", Electronic Journal of Differential Equations 2020 (2020), No. 23, 1–24, Section 2.1: assumption (1) (p. 4), the model (2.1) and the control reproduction number (2.2) (p. 5), the matrices $F$ and $V$ and the effective control reproduction number (2.3) (p. 6), <https://doi.org/10.58997/ejde.2020.23>. Its Section 2.1 is Section 2.1 of the arXiv version, arXiv:2003.02985, with the same assumption and equations.
 - P. van den Driessche and J. Watmough, "Reproduction numbers and sub-threshold endemic equilibria for compartmental models of disease transmission", Mathematical Biosciences 180 (2002), 29–48, <https://doi.org/10.1016/S0025-5564(02)00108-6>.
