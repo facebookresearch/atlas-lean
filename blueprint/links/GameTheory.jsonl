@@ -2467,3 +2467,19 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/mixed-equilibrium-support-condition/pure-expected-payoff.md"}], "id": "af_8fd9e250bd942edaa806917d", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MixedNashExistence.pureExpectedPayoff"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash-iff.md"}], "id": "af_54375ce5e95a31fe737dac82", "object": [{"location": {"declaration": "MathlibExt.GameTheory.LemkeHowsonWanted.isBimatrixNash_iff"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/extensive-form-repeated-and-bayesian-games/README.md"}], "id": "af_2dafab05f6356c0c5ec83c4d"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/README.md"}], "id": "af_f9f67775e133f681f1874cbb"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/payoff-tables-and-best-replies.md"}], "id": "af_e2e95a2f2a03a9624162b82f"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/strict-and-weak-dominance.md"}], "id": "af_d752f2ddec4be7eaaf3ad774"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/iterated-deletion.md"}], "id": "af_5c2d44fff54c0d05595a71bf"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/rationalizability.md"}], "id": "af_1fdb10528c7409f45e2d2d1f"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/independent-mixtures-and-expected-payoffs.md"}], "id": "af_0ce4000b5c59dfcd3d8b22b0"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/verifying-mixed-equilibria-by-supports.md"}], "id": "af_43562e65d78818dbc52c5cd3"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/existence-of-mixed-equilibria.md"}], "id": "af_a358da48b916a58c6e47a189"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/correlation-and-obedience.md"}], "id": "af_615c69f662ba638af2ba9a2e"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/two-player-zero-sum-games.md"}], "id": "af_dccf80670ea2d5d8623a3991"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/primal-and-dual-certificates.md"}], "id": "af_0787f36c1b37d5a0a1ef7c5b"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/support-enumeration-for-bimatrix-games.md"}], "id": "af_76f12a869b6d5d604698f7e5"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/classifying-potential-games.md"}], "id": "af_3efb6b46753a89050c4facea"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/improvement-paths-and-congestion.md"}], "id": "af_4a3ad00586a62bdcfeee0bc6"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/capstone-a-certified-zero-sum-solution.md"}], "id": "af_46721c318b17e63e65119c0f"}
+{"subject": [{"type": "generic", "uri": "../roadmap/GameTheory/noncooperative-games/simultaneous-move-games-course/frontier-exact-equilibria-of-rational-bimatrix-games.md"}], "id": "af_f090faf9a39fc971b2f84abc"}

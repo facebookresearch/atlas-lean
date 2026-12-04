@@ -50,6 +50,29 @@ example : maxWelfare competing = 3 := by
     refine le_trans (le_of_eq ?_) (welfare_le_maxWelfare competing A)
     simp [A, competing, Fin.sum_univ_two]
 
+/-- With strict competing bids, winner determination gives the good to the higher bidder. -/
+example : (allocate competing).bundle 0 = {0} := by
+  let best : Allocation (Fin 2) (Fin 1) :=
+    ⟨![{0}, ∅], by
+      intro i _ j _ hij
+      fin_cases i <;> fin_cases j <;> simp_all [Function.onFun]⟩
+  have hbest : allocate competing = best := by
+    apply allocate_eq_of_unique
+    intro B hB
+    have hw : (3 : ℝ) ≤ competing 0 (B.bundle 0) + competing 1 (B.bundle 1) := by
+      simpa [Fin.sum_univ_two, best, competing] using hB
+    have hwin : (0 : Fin 1) ∈ B.bundle 0 := by
+      by_contra hn
+      by_cases hother : (0 : Fin 1) ∈ B.bundle 1 <;> norm_num [competing, hn, hother] at hw
+    have hlose : (0 : Fin 1) ∉ B.bundle 1 := B.notMem_of_mem (by decide) hwin
+    apply Allocation.ext
+    funext i
+    ext j
+    fin_cases j
+    fin_cases i <;> simp [best, hwin, hlose]
+  rw [hbest]
+  rfl
+
 /-- Two bidders want different items, worth `3` and `2`. -/
 private noncomputable def separate (i : Fin 2) (S : Finset (Fin 2)) : ℝ :=
   if i ∈ S then ![3, 2] i else 0
@@ -94,5 +117,16 @@ example (A : Allocation (Fin 3) (Fin 2)) :
     (A.clear 0).bundle 0 = ∅ ∧ (A.clear 0).bundle 1 = A.bundle 1 ∧
       (A.clear 0).bundle 2 = A.bundle 2 :=
   ⟨A.clear_bundle_self 0, A.clear_bundle_of_ne (by decide), A.clear_bundle_of_ne (by decide)⟩
+
+/-- Restriction followed by extension removes just the absent bidder's bundle. -/
+example (A : Allocation (Fin 3) (Fin 2)) (i : Fin 3) :
+    Allocation.extend i (A.restrict i) = A.clear i := by
+  apply Allocation.ext
+  funext j
+  by_cases hj : j = i
+  · subst j
+    simp
+  · rw [Allocation.extend_bundle_of_ne _ _ hj, Allocation.clear_bundle_of_ne _ hj]
+    rfl
 
 end MathlibExtTest.GameTheory.MechanismDesign.CombinatorialAuctionAllocation
