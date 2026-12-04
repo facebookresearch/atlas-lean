@@ -6,7 +6,7 @@
 
 **Uses.** The subset formula (5.3), positive power and swings (12.6), and the capstone games (Week 13).
 
-**Sources.** AGT §15.6.1, p. 403 and its footnote 4 (the formula has exponentially many terms); DP §1 (graph games), Theorem 1 (p. 259), Lemmas 1–3 and Theorems 2–3 (pp. 259–261); MM, journal version (*Theoretical Computer Science* 263, 2001): §2 (pp. 305–306) and §4, problem SS1 (p. 308) and Theorem 3 with its proof (p. 309); Cook §1, "Problem Statement" (definitions of P and NP, $\mathrm{P} \subseteq \mathrm{NP}$, and the question, pp. 1–2) and §2, Definitions 3–4 and Proposition 1 (polynomial-time many-one reducibility, NP-completeness, and "if $L$ is NP-complete and $L \in \mathrm{P}$, then P = NP", pp. 4–5); the Clay Mathematics Institute's [Millennium Prize Problems page](https://www.claymath.org/millennium-problems/), consulted 2026-12-04.
+**Sources.** AGT §15.6.1, p. 403 and its footnote 4 (the formula has exponentially many terms; an informal remark: the oracle model, the query bound of Fact 14.2 and its tightness, and the operation count of Fact 14.1 are derived in this course); DP §1 (graph games), Theorem 1 (p. 259), Lemmas 1–3 and Theorems 2–3 (pp. 259–261); MM, journal version (*Theoretical Computer Science* 263, 2001): §2 (pp. 305–306) and §4, problem SS1 (p. 308) and Theorem 3 with its proof (p. 309); Cook §1, "Problem Statement" (definitions of P and NP, $\mathrm{P} \subseteq \mathrm{NP}$, and the question, pp. 1–2) and §2, Definitions 3–4 and Proposition 1 (polynomial-time many-one reducibility, NP-completeness, and "if $L$ is NP-complete and $L \in \mathrm{P}$, then P = NP", pp. 4–5); the Clay Mathematics Institute's [Millennium Prize Problems page](https://www.claymath.org/millennium-problems/), consulted 2026-12-04.
 
 ## Four representations of a game
 
@@ -21,7 +21,7 @@ Here $\ell(m) = \max(1, \lceil \log_2 (m + 1) \rceil)$ is the number of binary d
 
 ## What can be proved by hand
 
-> **Fact 14.1 (ATLAS, as a unit-cost event count; course exercise, Exercise 10).** From a table, all $n$ Shapley payoffs can be computed with $O(n\, 2^n)$ arithmetic operations, polynomially many in the table's length.
+> **Fact 14.1 (ATLAS, as a declared operation charge; course exercise, Exercise 10).** From a table, all $n$ Shapley payoffs can be computed with $O(n\, 2^n)$ arithmetic operations, polynomially many in the table's length.
 
 > **Fact 14.2 (ATLAS; course exercise, Exercise 7).** In the oracle model, every deterministic algorithm that computes $\varphi_1(v)$ exactly for every game on $N$ queries all $2^n - 1$ nonempty coalitions when run on the zero game.
 
