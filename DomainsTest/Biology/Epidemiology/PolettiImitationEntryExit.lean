@@ -436,7 +436,7 @@ theorem isSlowLimitSolution_expArc (P : Params) {b : ℝ} (hb : b = 0 ∨ b = 1)
       (by simp only [infectedRate, htr, expArc, id, Pi.neg_apply]; ring)
   constraint t _ := by rcases hb with rfl | rfl <;> simp
 
-/-- **Positive integrand, positive entry–exit integral.** A positive integrand on `(0, s)` gives a
+/-- **Positive integrand, positive entry–exit integral.** A positive integrand on `(0, ∞)` gives a
 positive entry–exit integral. -/
 theorem entryExitAltered_pos {P : Params} {I : ℝ → ℝ} (hI : Continuous I)
     (h : ∀ t, 0 < t → 0 < payoffGap P (I t)) {s : ℝ} (hs : 0 < s) :
