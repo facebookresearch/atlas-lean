@@ -19,9 +19,10 @@ import Mathlib.Tactic.NormNum
 
 Graded exercises for divide and choose on the cake `[0, 1]` (Procaccia, *Cake Cutting
 Algorithms*, Handbook of Computational Social Choice, Cambridge University Press, 2016,
-§13.2 for proportionality and envy-freeness, §13.3 for cut and choose). Every exercise runs
-the library protocol `MathlibExt.GameTheory.FairDivision.RobertsonWebb.cutAndChoose` on an
-explicit input and checks the outcome with exact rational values.
+§13.2 for proportionality and envy-freeness, §13.3 for cut and choose). The strict-choice and
+tied-choice exercises run the library protocol on explicit valuations and check the exact values.
+The other exercises determine the cutter's plateau, compare allocations, and show why a point
+mass cannot be passed to the protocol.
 
 ## The input
 
@@ -241,9 +242,8 @@ theorem strictChooser_Ioc : strictChooser.measure.real (Ioc (1 / 4) 1) = 5 / 8 :
   norm_num [max_def, min_def]
 
 theorem strictChooser_eval_zero_quarter : strictChooser.eval 0 (1 / 4) = 3 / 8 := by
-  change (twoPiece (1 / 2) 0 1 1 0 (1 / 2)).real _ = _
-  rw [twoPiece_real_Ioc]
-  norm_num [max_def, min_def]
+  rw [← strictChooser.measureReal_Icc]
+  exact strictChooser_Icc
 
 theorem tieChooser_Icc : tieChooser.measure.real (Icc 0 (1 / 4)) = 1 / 2 := by
   change (twoPiece 4 0 (1 / 8) 1 (1 / 2) 1).real _ = _
@@ -256,9 +256,8 @@ theorem tieChooser_Ioc : tieChooser.measure.real (Ioc (1 / 4) 1) = 1 / 2 := by
   norm_num [max_def, min_def]
 
 theorem tieChooser_eval_zero_quarter : tieChooser.eval 0 (1 / 4) = 1 / 2 := by
-  change (twoPiece 4 0 (1 / 8) 1 (1 / 2) 1).real _ = _
-  rw [twoPiece_real_Ioc]
-  norm_num [max_def, min_def]
+  rw [← tieChooser.measureReal_Icc]
+  exact tieChooser_Icc
 
 /-! ### Exercise 10.2: a strict chooser -/
 
