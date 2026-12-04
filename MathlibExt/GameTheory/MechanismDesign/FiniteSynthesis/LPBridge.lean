@@ -55,7 +55,9 @@ noncomputable def Model.data (m : Model T O) : FiniteSynthesisLP.Instance I T O 
   outcomeWeight r o := m.prior.weights r * m.benefit r o
   chargeWeight r i := m.prior.weights r * m.chargeWeight r i
 
-/-- Economic feasibility uses Atlas's incentive predicates directly, not matrix feasibility. -/
+/-- A rule must give every forbidden outcome probability zero at every report, even if all four
+flags are off. It must satisfy dominant-strategy IC, ex-post IR, Bayesian IC and interim IR
+whenever their respective flags are on. Participation uses outside utility zero. -/
 def Admissible (req : FiniteSynthesisLP.Requirements) (m : Model T O) (f : Rule T O) : Prop :=
   Respects (fun r o => m.allowed r o = true) f ∧
   (req.dsic = true → IsDominantStrategyIncentiveCompatible (payoff m.value) f) ∧
@@ -79,8 +81,8 @@ private theorem fiber_eq (m : Model T O) (f : Reports T → Contract I O) (i : I
   change _ = m.prior.weights r * payoff m.value i (r i) (f r)
   rw [(mem_filter.mp hr).2]
 
-/-- A semantic rule satisfies precisely the enabled economic rows. This equivalence assumes
-neither the incentive predicates nor an LP witness. -/
+/-- A direct rule is admissible if and only if its lottery-weight and signed-charge tables
+satisfy the feasibility conditions of the compiled instance with the same requirements. -/
 theorem admissible_iff (req : FiniteSynthesisLP.Requirements) (m : Model T O) (f : Rule T O) :
     Admissible req m f ↔ FiniteSynthesisLP.IsFeasibleRule req m.data
       (fun r => (f r).1.weights) (fun r => (f r).2) := by
@@ -118,7 +120,8 @@ theorem admissible_iff (req : FiniteSynthesisLP.Requirements) (m : Model T O) (f
       fun e => hir.1 (h.exPostIR e), fun e => hbi.1 (h.bic e), fun e => hii.1 (h.interimIR e)⟩
 
 omit [∀ i, DecidableEq (T i)] in
-/-- The prior occurs exactly once in the objective compiled from the economic model. -/
+/-- For every direct rule, the compiled objective on its lottery weights and signed charges
+equals the designer's expected payoff under the joint prior. No feasibility hypothesis is needed. -/
 theorem objective_eq (m : Model T O) (f : Rule T O) :
     FiniteSynthesisLP.objective m.data (fun r => (f r).1.weights) (fun r => (f r).2) =
       objective m.prior m.benefit m.chargeWeight f := by
@@ -156,7 +159,7 @@ theorem exists_rule_of_point {req : FiniteSynthesisLP.Requirements} (m : Model T
     exact ho.symm
 
 /-- **Completeness.** Every admissible real semantic mechanism gives a feasible matrix point
-with the same coordinates and objective. The charge is not assumed to be nonnegative. -/
+with the same decoded lottery weights, net charges and objective value. Charges may be negative. -/
 theorem exists_point_of_rule {req : FiniteSynthesisLP.Requirements} (m : Model T O)
     {f : Rule T O} (hf : Admissible req m f) :
     ∃ x : FiniteSynthesisLP.Col T O → ℝ, FiniteSynthesisLP.IsLPFeasible req m.data x ∧
