@@ -27,13 +27,15 @@ sum below `q` is in that interval exactly when some sum is. (For `q = 0` the pro
 
 ## Main results
 
-* `positivePower_ret_iff`: the answer is `true` exactly when the Shapley–Shubik power of `i`, the
-  library's `shapleyFormula` of `weightedGame`, is positive. The proof combines CSLib's
-  `exactSubsetSum_optimal` with the library's positive-swing equivalence
+* `positivePower_ret_iff`: for a quota `q > 0`, the answer is `true` exactly when the
+  Shapley–Shubik power of `i`, the library's `shapleyFormula` of `weightedGame`, is positive. The
+  proof combines CSLib's `exactSubsetSum_optimal` with the library's positive-swing equivalence
   `shapleyFormula_weightedGame_pos_iff_exists_coalition`.
-* `positivePower_time_le`: at most `2 n + 3 + (7 n + 1) · min(q, ∑ w + 1)` counted events, from
-  CSLib's `exactSubsetSum_time_le_numeric`; `positivePower_time_le_mul`: at most
-  `2 n + 3 + (7 n + 1) q`, polynomial in `n` and the **value** `q`.
+* `positivePower_time`: for every quota, the counted events are exactly `i + 1` countdown steps,
+  the subset-sum events and two final events.
+* `positivePower_time_le`: for a quota `q > 0`, at most `2 n + 3 + (7 n + 1) · min(q, ∑ w + 1)`
+  counted events, from CSLib's `exactSubsetSum_time_le_numeric`; `positivePower_time_le_mul`: for
+  `q > 0`, at most `2 n + 3 + (7 n + 1) q`, polynomial in `n` and the **value** `q`.
 * `positivePower_time_ge_powers_of_two`: on `[2 ^ k; 1, 1, 2, 4, …, 2 ^ (k - 1)]`, asking about
   the first player, this implementation makes at least `2 ^ k - 1` counted events.
 

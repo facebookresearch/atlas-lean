@@ -24,17 +24,18 @@ comparison per weight, and then runs `positivePowerAt` on the list that the capp
 
 ## Main results
 
-* `positivePowerCapped_ret`: capping does not change the answer, so `positivePowerCapped` also
-  decides positive Shapley–Shubik power (`positivePowerCapped_ret_iff`).
-* `positivePowerCapped_time`: its counted events split exactly into `n` capping comparisons,
-  `i + 1` countdown steps removing `i`, the subset-sum events and one final addition and
-  comparison.
+* `positivePowerCapped_ret`: for a quota `q > 0`, capping does not change the answer, so
+  `positivePowerCapped` also decides positive Shapley–Shubik power
+  (`positivePowerCapped_ret_iff`).
+* `positivePowerCapped_time`: for every quota, its counted events split exactly into `n` capping
+  comparisons, `i + 1` countdown steps removing `i`, the subset-sum events and one final addition
+  and comparison.
 * `capped_operands_lt`: for a quota `q > 0`, after capping every number the subset-sum phase
   forms is below `2 q`: every capped weight is at most `q`, every entry of every saved list of
   sums is at most `q - 1`, every shifted entry `z + xₖ` and the final sum `r + wᵢ'` are below
   `2 q`, and so is the target `q - 1`. For `q = 0` the saved sum `0` is not below `2 q`
   (`not_capped_operands_lt_of_quota_zero`).
-* `bitCharge_le`: the bit-charge bound below.
+* `bitCharge_le`: for a quota `q > 0`, the bit-charge bound below.
 
 ## Bit model
 
@@ -56,7 +57,8 @@ So, for a list of length `n` and a quota `q`, each countdown step costs `size n`
 subset-sum or final event costs `size (2 q)`, whatever that event's operands are, while each
 capping comparison costs `size wⱼ + size q`, which depends on the weight `wⱼ` compared. Following
 a list cell, reading an entry, allocating a cell and the address arithmetic behind them are not
-charged, nor is anything outside the counted events. The total `bitCharge` is at most
+charged, nor is anything outside the counted events. For a quota `q > 0` the total `bitCharge`
+is at most
 
 `∑ⱼ size wⱼ + n · size q + n · size n + (n + 3 + (7 n + 1) q) · size (2 q)`  (`bitCharge_le`).
 
