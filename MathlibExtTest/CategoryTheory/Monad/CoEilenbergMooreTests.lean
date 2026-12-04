@@ -19,7 +19,8 @@ Tests cover independent carrier universes, noncommuting transformations, parity 
 for the environment comonad, both directions of strong base-change squares, and the unit
 and counit components of lifted adjunctions. A shift by a non-involutive automorphism of the
 identity functor on `SingleObj (Multiplicative ℤ)` distinguishes forward and inverse
-square components.
+square components. A tagged carrier tests explicit split-equalizer creation through a
+non-identity forgetful isomorphism, including the transported cone legs.
 -/
 
 open CategoryTheory
@@ -558,3 +559,112 @@ example : ((liftAdjunction monadAdjunction).counit.app algebra).f =
     Multiplicative.ofAdd (-1 : ℤ) := rfl
 
 end CoEilenbergMooreTests.CarrierTwist
+
+namespace CoEilenbergMooreTests.CosplitCreation
+
+open CategoryTheory.Comonad Limits
+
+private abbrev G := Comonad.id Type
+
+private def boolCoalgebra : G.Coalgebra where
+  A := Bool
+  a := 𝟙 _
+
+-- This carrier is not definitionally the forgetful functor: its objects carry a unit tag.
+private def taggedCarrier : G.Coalgebra ⥤ Type where
+  obj A := PUnit × A.A
+  map f := ↾fun p => (p.1, f.f p.2)
+
+private def taggedPresentation : EilenbergMooreCopresentation taggedCarrier where
+  comonad := G
+  equivalence := CategoryTheory.Equivalence.refl
+  forgetIso := NatIso.ofComponents
+    (fun A =>
+      { hom := ↾fun x => (PUnit.unit, x)
+        inv := ↾fun p => p.2
+        hom_inv_id := by ext x; rfl
+        inv_hom_id := by
+          ext p
+          rcases p with ⟨⟨⟩, x⟩
+          rfl })
+    (by intro A B f; ext x; rfl)
+
+example : taggedPresentation.forgetIso.hom.app boolCoalgebra true =
+    (PUnit.unit, true) := rfl
+
+example : taggedPresentation.forgetIso.inv.app boolCoalgebra (PUnit.unit, true) = true := rfl
+
+private def resetFalse : boolCoalgebra ⟶ boolCoalgebra where
+  f := ↾fun _ => false
+  h := rfl
+
+private def keep : boolCoalgebra ⟶ boolCoalgebra := 𝟙 _
+
+-- The parallel maps really differ, and their equalizer is a proper singleton.
+example : resetFalse ≠ keep := by
+  intro h
+  have h' : false = true := congrArg (fun f : boolCoalgebra ⟶ boolCoalgebra => f.f true) h
+  cases h'
+
+private def carrierι : PUnit ⟶ taggedCarrier.obj boolCoalgebra :=
+  ↾fun _ => (PUnit.unit, false)
+
+private def splitCarrierEqualizer :
+    IsSplitEqualizer (taggedCarrier.map resetFalse) (taggedCarrier.map keep) carrierι where
+  leftRetraction := ↾fun _ => PUnit.unit
+  rightRetraction := 𝟙 _
+  condition := by ext x; rfl
+  ι_leftRetraction := by ext x
+  bottom_rightRetraction := by ext p; rfl
+  top_rightRetraction := by
+    ext p
+    rcases p with ⟨⟨⟩, x⟩
+    rfl
+
+-- No cosplitness hypothesis is assumed: both retractions and their four laws are supplied.
+private instance : taggedCarrier.IsCosplitPair resetFalse keep where
+  splittable := ⟨PUnit, carrierι, ⟨splitCarrierEqualizer⟩⟩
+
+private def pair := parallelPair resetFalse keep
+
+private def carrierCone : Cone (pair ⋙ taggedCarrier) :=
+  (Cone.postcompose (diagramIsoParallelPair (pair ⋙ taggedCarrier)).inv).obj
+    splitCarrierEqualizer.asFork
+
+private def carrierIsLimit : IsLimit carrierCone :=
+  (IsLimit.postcomposeInvEquiv (diagramIsoParallelPair (pair ⋙ taggedCarrier))
+    splitCarrierEqualizer.asFork).symm splitCarrierEqualizer.isEqualizer
+
+-- Use this copresentation's creation result, rather than another source of equalizers.
+private def created : LiftsToLimit pair taggedCarrier carrierCone carrierIsLimit := by
+  letI : CreatesLimit pair taggedCarrier :=
+    taggedPresentation.createsCosplitEqualizer resetFalse keep
+  exact liftsToLimitOfCreates pair taggedCarrier carrierCone carrierIsLimit
+
+example : IsLimit created.liftedCone := created.makesLimit
+
+-- The returned cone's carrier is identified with the explicit singleton equalizer. Along
+-- the inverse point isomorphism, both legs are the expected inclusion (unit,false).
+private theorem createdCarrier_zero :
+    taggedCarrier.map (created.liftedCone.π.app WalkingParallelPair.zero)
+      (created.validLift.inv.hom PUnit.unit) = (PUnit.unit, false) := by
+  have h := created.validLift.inv.w WalkingParallelPair.zero
+  exact congrArg (fun f : PUnit ⟶ taggedCarrier.obj boolCoalgebra => f PUnit.unit) h
+
+example :
+    taggedCarrier.map (created.liftedCone.π.app WalkingParallelPair.one)
+      (created.validLift.inv.hom PUnit.unit) = (PUnit.unit, false) := by
+  have h := created.validLift.inv.w WalkingParallelPair.one
+  exact congrArg (fun f : PUnit ⟶ taggedCarrier.obj boolCoalgebra => f PUnit.unit) h
+
+-- Removing the tag through the chosen forgetIso recovers the actual coalgebra cone leg.
+example : (created.liftedCone.π.app WalkingParallelPair.zero).f
+    (taggedPresentation.forgetIso.inv.app created.liftedCone.pt
+      (created.validLift.inv.hom PUnit.unit)) = false :=
+  congrArg Prod.snd createdCarrier_zero
+
+example : created.validLift.hom.hom (created.validLift.inv.hom PUnit.unit) = PUnit.unit :=
+  congrArg (fun f : PUnit ⟶ PUnit => f PUnit.unit)
+    (congrArg ConeMorphism.hom created.validLift.inv_hom_id)
+
+end CoEilenbergMooreTests.CosplitCreation
