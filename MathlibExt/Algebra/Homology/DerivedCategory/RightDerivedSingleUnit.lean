@@ -495,7 +495,7 @@ private theorem native_two_iso_cancellations {E : Type*} [Category* E]
 private theorem native_prefix_suffix_id_cancel {E : Type*} [Category* E]
     {a b : E} (f : a ⟶ b) (z : b ⟶ b) (hz : z = 𝟙 b) :
     (((((𝟙 a ≫ 𝟙 a) ≫ f) ≫ 𝟙 b) ≫ 𝟙 b) ≫ 𝟙 b) ≫ z = f := by
-  subst hz
+  subst z
   simp only [Category.id_comp, Category.comp_id]
 
 omit [EnoughInjectives A] [HasDerivedCategory A] [HasDerivedCategory B] in
