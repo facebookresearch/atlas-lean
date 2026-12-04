@@ -12,7 +12,7 @@ Prerequisites:
 
 - [Expected site frequency spectrum under the Poisson random field](expected-sfs.md)
 - [Sawyer–Hartl Poisson random field density](prf-density.md)
-- [Occupation-time formula and mean absorption time with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-and-mean-absorption-time.md)
+- [Occupation-time formula for the Wright–Fisher diffusion with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md)
 - [Poisson point process with finite intensity](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
 - [Exponential interarrivals give a Poisson process](../../../../Probability/point-processes/poisson-processes/is-poisson-process-count.md)
 
