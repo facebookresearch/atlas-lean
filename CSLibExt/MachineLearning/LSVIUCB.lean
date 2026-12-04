@@ -42,9 +42,9 @@ process.
 * `IsRun φ r lam β ω K`: `ω` is a run of LSVI-UCB for `K` episodes, its actions greedy for the
   values `Q^k_h`.
 * `runT φ r lam β ω K`: LSVI-UCB in Cslib's cost monad `TimeM`, replaying `ω`, with
-  Sherman–Morrison updates of the inverse Gram matrices and a finite memory: `H` matrices, `H`
-  weight vectors and one record per episode of the feature vectors of all actions at the visited
-  states, the actions taken and the rewards.
+  Sherman–Morrison updates of its matrices (the inverse Gram matrices when `λ > 0`) and a finite
+  memory: `H` matrices, `H` weight vectors and one record per episode of the feature vectors of all
+  actions at the visited states, the actions taken and the rewards.
 
 ## Main results
 
@@ -57,8 +57,8 @@ process.
 * `runT_spec`: the exact operation count of `runT`; for `d ≥ 1` and `|A| ≥ 1`, at most
   `25 d² |A| (k + 1)` for step `h` of episode `k` and `1 + 25 d² |A| K T` for `K` episodes
   (`T = KH`), whatever the states; the memory's matrices are the Sherman–Morrison iterates, and
-  for `λ > 0` the inverse Gram matrices, and the program chooses the greedy actions; after `K`
-  episodes the memory holds `K` records and `H d² + H d + K H (|A| d + 2)` cells, at most
+  for `λ > 0` they are the inverse Gram matrices and the program chooses the greedy actions; after
+  `K` episodes the memory holds `K` records and `H d² + H d + K H (|A| d + 2)` cells, at most
   `3 (d² H + d |A| T)` for `d ≥ 1` and `|A| ≥ 1`; and runs exist for all initial states and
   transitions (`run`).
 
@@ -73,7 +73,7 @@ a vector, `2d` for adding a multiple of a vector to a running sum; the maximum a
 choice among `|A|` computed values cost those computations and `|A| - 1` comparisons. The program
 computes at the stages `h < H` only. Space is the number of cells of the program's memory, one per
 stored real number and per stored action (`Store.cells`), counted from the memory the program
-returns: `H d²` for the inverse Gram matrices, `H d` for the weights and `H (|A| d + 2)` for each
+returns: `H d²` for the matrices, `H d` for the weights and `H (|A| d + 2)` for each
 record. The transient values of a step (a running sum, a matrix-vector product) are not counted.
 The counts are of operations and cells, not of bits or wall time.
 
@@ -90,7 +90,7 @@ The counts are of operations and cells, not of bits or wall time.
   Gram matrices (`rls_snd_eq_inv`). The ridge facts use `ridge`, `ridgeEstimate`,
   `ridge_le_ridgeEstimate`, `eq_ridgeEstimate_of_ridge_le` and `designMatrix`
   (`CSLibExt.MachineLearning.Regression`).
-* `run`, which builds a run for given initial states and transitions, has no page of its own;
+* `run`, which builds a run for given initial states and transitions, is undocumented;
   `runT_spec` states what it does.
 * `TimeM` binds values of a single universe, so the program takes actions and feature indices in
   `Type`.
@@ -477,10 +477,11 @@ open Cslib.Algorithms.Lean MathlibExt.Analysis.Control.RecursiveLeastSquares
 -- `Type` here.
 variable {S : Type*} {A ι : Type} [Fintype ι] [DecidableEq ι] {H : ℕ}
 
--- The memory of the program, finite data: `invs h` is the current inverse Gram matrix of stage
--- `h < H`, `weights h` the weights of stage `h` from the last sweep, and `records` holds one record
--- per past episode, which gives at each stage `h < H` the feature vectors of all actions at the
--- state, the action taken and the reward received.
+-- The memory of the program, finite data: `invs h` is the current matrix of stage `h < H`, the
+-- Sherman–Morrison iterate (the inverse Gram matrix when `λ > 0`), `weights h` the weights of
+-- stage `h` from the last sweep, and `records` holds one record per past episode, which gives at
+-- each stage `h < H` the feature vectors of all actions at the state, the action taken and the
+-- reward received.
 structure Store (A ι : Type) (H : ℕ) where
   invs : Fin H → Matrix ι ι ℝ
   weights : Fin H → ι → ℝ
@@ -566,8 +567,8 @@ theorem updateT_ret (M : Matrix ι ι ℝ) (v : ι → ℝ) (y : ℝ) (θ : ι �
 variable [Fintype A] [Nonempty A]
 
 -- Reading the memory, which costs nothing: the record of episode `τ` (zeros for an episode with no
--- record), and in it the features, the action and the reward of stage `h`, and the inverse Gram
--- matrix of stage `h` (`0` for `h ≥ H`).
+-- record), and in it the features, the action and the reward of stage `h`, and the matrix of stage
+-- `h` (`0` for `h ≥ H`).
 noncomputable def Store.record (st : Store A ι H) (τ : ℕ) : Fin H → (A → ι → ℝ) × A × ℝ :=
   st.records.getD τ fun _ => (0, Classical.arbitrary A, 0)
 
@@ -623,8 +624,8 @@ noncomputable def sweepT (st : Store A ι H) (c : ℝ) (k h : ℕ) : TimeM ℕ (
 termination_by H - h
 
 -- Step `h` of episode `k` after the sweep: the features of the actions at the current state, the
--- greedy action, and the Sherman–Morrison update of the inverse Gram matrix of stage `h` with the
--- feature vector of the action taken.
+-- greedy action, and the Sherman–Morrison update of the matrix of stage `h` with the feature
+-- vector of the action taken.
 noncomputable def stepT (φ : S × A → EuclideanSpace ℝ ι) (ω : ℕ → ℕ → S × A) (st : Store A ι H)
     (c : ℝ) (k : ℕ) (wts : ℕ → ι → ℝ) (h : ℕ) :
     TimeM ℕ ((A → ι → ℝ) × A × Matrix ι ι ℝ) := do
@@ -667,10 +668,9 @@ episode $k$:
 3. it keeps the weights $w_h$ and appends the record of episode $k$.
 
 It returns its memory and the actions it chose. The program replays $\omega$: it takes the states
-and the actions from $\omega$, whatever actions it chooses, so it runs LSVI-UCB exactly when the
-actions of $\omega$ are the ones it chooses. Lean's conventions apply: $\lambda^{-1} = 0$ for
-$\lambda = 0$, the square root of a negative number is $0$, and $(1 + v^{\mathsf T} M_h v)^{-1} = 0$
-when $1 + v^{\mathsf T} M_h v = 0$.
+and the actions from $\omega$, whatever actions it chooses. Lean's conventions apply:
+$\lambda^{-1} = 0$ for $\lambda = 0$, the square root of a negative number is $0$, and
+$(1 + v^{\mathsf T} M_h v)^{-1} = 0$ when $1 + v^{\mathsf T} M_h v = 0$.
 
 Source: C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning
 with Linear Function Approximation*, arXiv:1907.05388v2, Algorithm 1 and the remark after
@@ -778,7 +778,7 @@ theorem sweepT_ret (φ : S × A → EuclideanSpace ℝ ι) (r : Fin H → S × A
 termination_by H - h
 
 omit [Fintype A] [Nonempty A] in
--- The inverse Gram matrices maintained by Sherman–Morrison updates are the iterates of recursive
+-- The matrices maintained by Sherman–Morrison updates from `λ⁻¹ I` are the iterates of recursive
 -- least squares, which are the inverses of the Gram matrices when `λ > 0`.
 theorem rls_snd_eq_gramMatrix_inv (φ : S × A → EuclideanSpace ℝ ι) {lam : ℝ} (hlam : 0 < lam)
     (ω : ℕ → ℕ → S × A) (k h : ℕ) (y : ℕ → ℝ) :
@@ -911,8 +911,9 @@ states and rewards, and bookkeeping are free, and vector operations cost their s
 a vector). Let $d = |\iota|$ be the dimension of the features, $n = |A| \ge 1$ the number of
 actions, $H$ the horizon, $\lambda \in \mathbb{R}$, $(\beta_k)_k$ bonus multipliers, $\omega$ a
 history, $\omega(k, h) = (x^k_h, a^k_h)$, and $K$ a number of episodes, and replay $\omega$ for $K$
-episodes with LSVI-UCB with Sherman–Morrison updates of the inverse Gram matrices (`runT`), whose
-memory holds $H$ matrices of size $d \times d$, $H$ weight vectors and one record per episode.
+episodes with LSVI-UCB with Sherman–Morrison updates of its matrices, started at $\lambda^{-1} I$
+(`runT`), whose memory holds $H$ matrices of size $d \times d$, $H$ weight vectors and one record
+per episode.
 
 1. The run performs $1 + \sum_{k < K} \sum_{h < H} c(k, h)$ operations, where
    $c(k, h) = k (t_h + 2d) + 2d^2 + n + n e + (n - 1) + u$ is the cost of step $h$ of episode $k$:
@@ -926,10 +927,10 @@ memory holds $H$ matrices of size $d \times d$, $H$ weight vectors and one recor
    episodes $k < K$, and the run costs at most $1 + 25 d^2 n K T$ operations, with $T = KH$ steps.
    The bounds do not involve the states.
 3. After $K$ episodes its matrix of stage $h < H$ is the iterate of the recursive least-squares
-   (Sherman–Morrison) updates from $\lambda^{-1} I$. If $\lambda > 0$, it equals
-   $(\Lambda^K_h)^{-1}$; for $K \ge 1$ the weights in the memory are those of episode $K - 1$; at
+   (Sherman–Morrison) updates from $\lambda^{-1} I$. If $\lambda > 0$, then this matrix equals
+   $(\Lambda^K_h)^{-1}$, for $K \ge 1$ the weights in the memory are those of episode $K - 1$, at
    stage $h < H$ of episode $k < K$ the run chooses the greedy action (`greedy`, the first
-   maximizer in a fixed enumeration of the actions) for $Q^k_h$ at $x^k_h$; and a history whose
+   maximizer in a fixed enumeration of the actions) for $Q^k_h$ at $x^k_h$, and a history whose
    actions are the ones it chooses is a run of LSVI-UCB.
 4. After $K$ episodes its memory holds $K$ records, which give, at the stages $h < H$ of the
    episodes $\tau < K$, the feature vectors $\phi(x^\tau_h, b)$ of all actions $b$, the actions
