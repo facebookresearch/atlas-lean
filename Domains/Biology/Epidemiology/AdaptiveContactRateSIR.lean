@@ -58,7 +58,7 @@ noncomputable def vectorField (g h : ℝ → ℝ) (cs γ α u : ℝ) (x : Fin 2 
 
 -- The Jacobian matrix of `vectorField` at the state `(I, β)`.
 noncomputable def jacobian (g h : ℝ → ℝ) (cs γ α u I β : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![cs * β - γ, cs * I; α * u * deriv h (u * I), -(α * deriv g β)]
+  !![cs * β - γ, cs * I; α * u * derivWithin h (Ici 0) (u * I), -(α * deriv g β)]
 
 variable {g h : ℝ → ℝ} {cs γ α u : ℝ}
 
@@ -87,29 +87,19 @@ private lemma invFunOn_spec (hanti : StrictAntiOn h (Ici 0))
 
 /-! ### The fields -/
 
-/-- The reduced field in the coordinates `(I, β)`. -/
-private noncomputable def field (g h : ℝ → ℝ) (cs γ α u : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
-  ((cs * x.2 - γ) * x.1, -α * (g x.2 - h (u * x.1)))
-
 /-- The reduced field in the coordinates `(log I, β)`. -/
 private noncomputable def logField (g h : ℝ → ℝ) (cs γ α u : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (cs * x.2 - γ, -α * (g x.2 - h (u * exp x.1)))
 
-private lemma contDiff_field (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) :
-    ContDiff ℝ 1 (field g h cs γ α u) := by
-  unfold field
-  have h1 : ContDiff ℝ 1 fun x : ℝ × ℝ => g x.2 := hg.comp contDiff_snd
-  have h2 : ContDiff ℝ 1 fun x : ℝ × ℝ => h (u * x.1) :=
-    hh.comp (contDiff_const.mul contDiff_fst)
-  exact (((contDiff_const.mul contDiff_snd).sub contDiff_const).mul contDiff_fst).prodMk
-    (contDiff_const.mul (h1.sub h2))
-
-private lemma contDiff_logField (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) :
-    ContDiff ℝ 1 (logField g h cs γ α u) := by
+private lemma contDiff_logField (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
+    (hu : 0 < u) : ContDiff ℝ 1 (logField g h cs γ α u) := by
   unfold logField
   have h1 : ContDiff ℝ 1 fun x : ℝ × ℝ => g x.2 := hg.comp contDiff_snd
-  have h2 : ContDiff ℝ 1 fun x : ℝ × ℝ => h (u * exp x.1) :=
-    hh.comp (contDiff_const.mul (contDiff_exp.comp contDiff_fst))
+  have h2 : ContDiff ℝ 1 fun x : ℝ × ℝ => h (u * exp x.1) := by
+    rw [contDiff_iff_contDiffAt]
+    intro x
+    exact (hh.contDiffAt (Ici_mem_nhds (by positivity : 0 < u * exp x.1))).comp x
+      (contDiff_const.mul (contDiff_exp.comp contDiff_fst)).contDiffAt
   exact ((contDiff_const.mul contDiff_snd).sub contDiff_const).prodMk
     (contDiff_const.mul (h1.sub h2))
 
@@ -124,21 +114,22 @@ private noncomputable def lyapPhi (h : ℝ → ℝ) (u J : ℝ) (p : ℝ) : ℝ 
 private noncomputable def lyap (h : ℝ → ℝ) (cs γ α u J : ℝ) (x : ℝ × ℝ) : ℝ :=
   lyapPhi h u J x.1 + cs / (2 * α) * (x.2 - γ / cs) ^ 2
 
-private lemma continuous_phiIntegrand (hh : ContDiff ℝ 1 h) (u J : ℝ) :
+private lemma continuous_phiIntegrand (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu : 0 ≤ u) (J : ℝ) :
     Continuous fun q : ℝ => h J - h (u * exp q) :=
-  continuous_const.sub (hh.continuous.comp (continuous_const.mul continuous_exp))
+  continuous_const.sub (hh.continuousOn.comp_continuous (by fun_prop)
+    fun q => mem_Ici.2 (by positivity))
 
-private lemma hasDerivAt_lyapPhi (hh : ContDiff ℝ 1 h) (u J p : ℝ) :
+private lemma hasDerivAt_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (J p : ℝ) :
     HasDerivAt (lyapPhi h u J) (h J - h (u * exp p)) p :=
-  ((continuous_phiIntegrand hh u J).integral_hasStrictDerivAt _ p).hasDerivAt
+  ((continuous_phiIntegrand hh hu0 J).integral_hasStrictDerivAt _ p).hasDerivAt
 
-private lemma deriv_lyapPhi (hh : ContDiff ℝ 1 h) (u J : ℝ) :
+private lemma deriv_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (J : ℝ) :
     deriv (lyapPhi h u J) = fun p => h J - h (u * exp p) :=
-  funext fun p => (hasDerivAt_lyapPhi hh u J p).deriv
+  funext fun p => (hasDerivAt_lyapPhi hh hu0 J p).deriv
 
-private lemma differentiable_lyapPhi (hh : ContDiff ℝ 1 h) (u J : ℝ) :
+private lemma differentiable_lyapPhi (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) (J : ℝ) :
     Differentiable ℝ (lyapPhi h u J) :=
-  fun p => (hasDerivAt_lyapPhi hh u J p).differentiableAt
+  fun p => (hasDerivAt_lyapPhi hh hu0 J p).differentiableAt
 
 private lemma lyapPhi_log (u J : ℝ) : lyapPhi h u J (log (J / u)) = 0 := by
   simp [lyapPhi]
@@ -172,23 +163,23 @@ private lemma phiIntegrand_neg (hanti : StrictAntiOn h (Ici 0)) (hu : 0 < u) {J 
   have := hanti (mem_Ici.2 (by positivity)) (mem_Ici.2 hJ.le) hlt
   linarith
 
-private lemma lyapPhi_strictMonoOn (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma lyapPhi_strictMonoOn (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) : StrictMonoOn (lyapPhi h u J) (Ici (log (J / u))) := by
   refine strictMonoOn_of_deriv_pos (convex_Ici _)
-    (differentiable_lyapPhi hh u J).continuous.continuousOn fun q hq => ?_
+    (differentiable_lyapPhi hh hu.le J).continuous.continuousOn fun q hq => ?_
   rw [interior_Ici] at hq
-  rw [deriv_lyapPhi hh]
+  rw [deriv_lyapPhi hh hu.le]
   exact phiIntegrand_pos hanti hu hJ hq
 
-private lemma lyapPhi_strictAntiOn (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma lyapPhi_strictAntiOn (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) : StrictAntiOn (lyapPhi h u J) (Iic (log (J / u))) := by
   refine strictAntiOn_of_deriv_neg (convex_Iic _)
-    (differentiable_lyapPhi hh u J).continuous.continuousOn fun q hq => ?_
+    (differentiable_lyapPhi hh hu.le J).continuous.continuousOn fun q hq => ?_
   rw [interior_Iic] at hq
-  rw [deriv_lyapPhi hh]
+  rw [deriv_lyapPhi hh hu.le]
   exact phiIntegrand_neg hanti hu hJ hq
 
-private lemma lyapPhi_pos (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma lyapPhi_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {p : ℝ} (hp : p ≠ log (J / u)) : 0 < lyapPhi h u J p := by
   rcases lt_or_gt_of_ne hp with hp | hp
   · have := lyapPhi_strictAntiOn hh hanti hu hJ (mem_Iic.2 hp.le) (mem_Iic.2 le_rfl) hp
@@ -196,14 +187,14 @@ private lemma lyapPhi_pos (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0
   · have := lyapPhi_strictMonoOn hh hanti hu hJ (mem_Ici.2 le_rfl) (mem_Ici.2 hp.le) hp
     rwa [lyapPhi_log] at this
 
-private lemma lyapPhi_nonneg (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma lyapPhi_nonneg (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (p : ℝ) : 0 ≤ lyapPhi h u J p := by
   by_cases hp : p = log (J / u)
   · rw [hp, lyapPhi_log]
   · exact (lyapPhi_pos hh hanti hu hJ hp).le
 
 /-- Coercivity of `Φ`: it grows at least linearly away from `log (J / u)`. -/
-private lemma lyapPhi_coercive (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma lyapPhi_coercive (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) :
     ∃ m > 0, ∀ p, m * (|p - log (J / u)| - 1) ≤ lyapPhi h u J p := by
   set pe := log (J / u)
@@ -211,7 +202,7 @@ private lemma lyapPhi_coercive (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (
   have hφp : 0 < φ (pe + 1) := phiIntegrand_pos hanti hu hJ (by linarith)
   have hφn : φ (pe - 1) < 0 := phiIntegrand_neg hanti hu hJ (by linarith)
   have hmono := phiIntegrand_monotone hanti hu J
-  have hdiff := differentiable_lyapPhi hh u J
+  have hdiff := differentiable_lyapPhi hh hu.le J
   refine ⟨min (φ (pe + 1)) (-φ (pe - 1)), lt_min hφp (by linarith), fun p => ?_⟩
   set m := min (φ (pe + 1)) (-φ (pe - 1))
   have hm1 : m ≤ φ (pe + 1) := min_le_left _ _
@@ -228,7 +219,7 @@ private lemma lyapPhi_coercive (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (
       nlinarith
     · intro q hq
       rw [interior_Ici] at hq
-      rw [deriv_lyapPhi hh]
+      rw [deriv_lyapPhi hh hu.le]
       exact hmono (le_of_lt hq)
   · rcases le_total p (pe - 1) with hp' | hp'
     · -- left branch
@@ -241,7 +232,7 @@ private lemma lyapPhi_coercive (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (
         nlinarith
       · intro q hq
         rw [interior_Iic] at hq
-        rw [deriv_lyapPhi hh]
+        rw [deriv_lyapPhi hh hu.le]
         exact hmono (le_of_lt hq)
     · -- middle: the left side is nonpositive
       have habs : |p - pe| ≤ 1 := abs_le.2 ⟨by linarith, by linarith⟩
@@ -253,20 +244,21 @@ private noncomputable def lyapDeriv (h : ℝ → ℝ) (cs γ α u J : ℝ) (x : 
   (h J - h (u * exp x.1)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
     (cs / (2 * α) * (2 * (x.2 - γ / cs))) • ContinuousLinearMap.snd ℝ ℝ ℝ
 
-private lemma hasFDerivAt_lyap (hh : ContDiff ℝ 1 h) {J : ℝ} (x : ℝ × ℝ) :
+private lemma hasFDerivAt_lyap (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) {J : ℝ}
+    (x : ℝ × ℝ) :
     HasFDerivAt (lyap h cs γ α u J) (lyapDeriv h cs γ α u J x) x := by
   have h1 : HasFDerivAt (fun y : ℝ × ℝ => lyapPhi h u J y.1)
       ((h J - h (u * exp x.1)) • ContinuousLinearMap.fst ℝ ℝ ℝ) x :=
-    (hasDerivAt_lyapPhi hh u J x.1).comp_hasFDerivAt x hasFDerivAt_fst
+    (hasDerivAt_lyapPhi hh hu0 J x.1).comp_hasFDerivAt x hasFDerivAt_fst
   have hd : HasDerivAt (fun z : ℝ => cs / (2 * α) * (z - γ / cs) ^ 2)
       (cs / (2 * α) * (2 * (x.2 - γ / cs))) x.2 := by
     have := (((hasDerivAt_id x.2).sub_const (γ / cs)).pow 2).const_mul (cs / (2 * α))
     convert this using 1 <;> simp
   exact h1.add (hd.comp_hasFDerivAt x hasFDerivAt_snd)
 
-private lemma differentiable_lyap (hh : ContDiff ℝ 1 h) {J : ℝ} :
+private lemma differentiable_lyap (hh : ContDiffOn ℝ 1 h (Ici 0)) (hu0 : 0 ≤ u) {J : ℝ} :
     Differentiable ℝ (lyap h cs γ α u J) :=
-  fun x => (hasFDerivAt_lyap hh x).differentiableAt
+  fun x => (hasFDerivAt_lyap hh hu0 x).differentiableAt
 
 /-- The orbital derivative of `W`: `Ẇ = -cs (β - γ / cs) (g(β) - g(γ / cs))`. -/
 private lemma lyapDeriv_logField (hcs : cs ≠ 0) (hα : α ≠ 0) {J : ℝ} (hJe : h J = g (γ / cs))
@@ -311,14 +303,14 @@ private lemma lyapDeriv_logField_eq_zero_iff (hmono : StrictMono g) (hcs : 0 < c
     rw [h0]
     ring
 
-private lemma lyap_nonneg (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs)
+private lemma lyap_nonneg (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs)
     (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (x : ℝ × ℝ) :
     0 ≤ lyap h cs γ α u J x := by
   unfold lyap
   have := lyapPhi_nonneg hh hanti hu hJ x.1
   positivity
 
-private lemma lyap_pos (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs)
+private lemma lyap_pos (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs)
     (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {x : ℝ × ℝ}
     (hx : x ≠ (log (J / u), γ / cs)) : 0 < lyap h cs γ α u J x := by
   unfold lyap
@@ -337,12 +329,12 @@ private lemma lyap_pos (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0)) 
 private lemma lyap_eq (u J : ℝ) : lyap h cs γ α u J (log (J / u), γ / cs) = 0 := by
   simp [lyap, lyapPhi_log]
 
-private lemma isCompact_lyap_sublevel (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma isCompact_lyap_sublevel (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (c : ℝ) :
     IsCompact {x : ℝ × ℝ | lyap h cs γ α u J x ≤ c} := by
   obtain ⟨m, hm, hcoer⟩ := lyapPhi_coercive hh hanti hu hJ
   set pe := log (J / u)
-  have hcont : Continuous (lyap h cs γ α u J) := (differentiable_lyap hh).continuous
+  have hcont : Continuous (lyap h cs γ α u J) := (differentiable_lyap hh hu.le).continuous
   have hbox : {x : ℝ × ℝ | lyap h cs γ α u J x ≤ c} ⊆
       Icc (pe - (1 + c / m)) (pe + (1 + c / m)) ×ˢ
         Icc (γ / cs - (1 + 2 * α * c / cs)) (γ / cs + (1 + 2 * α * c / cs)) := by
@@ -376,7 +368,7 @@ private lemma isCompact_lyap_sublevel (hh : ContDiff ℝ 1 h) (hanti : StrictAnt
 /-! ### Well-posedness -/
 
 /-- Global forward existence in the coordinates `(log I, β)`, inside a sublevel set of `W`. -/
-private lemma exists_logSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) (hmono : StrictMono g)
+private lemma exists_logSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
     (hJ : 0 < J) (hJe : h J = g (γ / cs)) {c : ℝ} {y₀ : ℝ × ℝ}
     (hc : lyap h cs γ α u J y₀ ≤ c) :
@@ -384,9 +376,9 @@ private lemma exists_logSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
       ∀ t, 0 ≤ t → HasDerivAt x (logField g h cs γ α u (x t)) t := by
   obtain ⟨x, hx0, hxc, hxd⟩ :=
     MathlibExt.Analysis.ODE.exists_forward_solution_of_compact_sublevel_nonpos
-      (contDiff_logField hg hh).locallyLipschitz (differentiable_lyap hh)
+      (contDiff_logField hg hh hu).locallyLipschitz (differentiable_lyap hh hu.le)
       (isCompact_lyap_sublevel hh hanti hcs hα hu hJ c) 0 hc fun y => by
-        rw [(hasFDerivAt_lyap hh y).fderiv]
+        rw [(hasFDerivAt_lyap hh hu.le y).fderiv]
         exact lyapDeriv_logField_nonpos hmono hcs hα hJe y
   exact ⟨x, hx0, fun t ht => hxc t ht, fun t ht => hxd t ht⟩
 
@@ -424,24 +416,81 @@ private lemma eq_of_locallyLipschitz {F : ℝ × ℝ → ℝ × ℝ} (hF : Local
     (fun t ht => Or.inr ⟨t, Ico_subset_Icc_self ht, rfl⟩) h0
   exact this ⟨hT, le_rfl⟩
 
-/-- Two solutions of the model with the same initial state agree for `t ≥ 0`. -/
-private lemma isSolution_unique (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) {I β I' β' : ℝ → ℝ}
-    (h₁ : IsSolution g h cs γ α u I β) (h₂ : IsSolution g h cs γ α u I' β') (hI : I 0 = I' 0)
-    (hβ : β 0 = β' 0) : ∀ t, 0 ≤ t → I t = I' t ∧ β t = β' t := by
-  have key := eq_of_locallyLipschitz (contDiff_field (cs := cs) (γ := γ) (α := α) (u := u)
-    hg hh).locallyLipschitz (X := fun t => (I t, β t)) (Y := fun t => (I' t, β' t))
-    (fun t ht => (h₁.hasDerivAt_infected t ht).prodMk (h₁.hasDerivAt_contactRate t ht))
-    (fun t ht => (h₂.hasDerivAt_infected t ht).prodMk (h₂.hasDerivAt_contactRate t ht))
+/-- The infectives of a solution keep the sign of `I(0) > 0`: a zero at `t₁` would force `I = 0` on
+`[0, t₁]` by backward uniqueness for the linear equation `I' = (cs β - γ) I`. -/
+private lemma IsSolution.infected_pos {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
+    (hI0 : 0 < I 0) : ∀ t, 0 ≤ t → 0 < I t := by
+  have hcI : ∀ t, ContinuousOn I (Icc 0 t) := fun t s hs =>
+    (hsol.hasDerivAt_infected s hs.1).continuousAt.continuousWithinAt
+  have hne : ∀ t, 0 ≤ t → I t ≠ 0 := by
+    intro t₁ ht₁ hz
+    have hcβ : ContinuousOn β (Icc 0 t₁) := fun s hs =>
+      (hsol.hasDerivAt_contactRate s hs.1).continuousAt.continuousWithinAt
+    obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
+      ((continuousOn_const.mul hcβ).sub continuousOn_const : ContinuousOn (fun s => cs * β s - γ)
+        (Icc 0 t₁))
+    have hlip : ∀ t ∈ Ioc 0 t₁, LipschitzOnWith (Real.toNNReal M)
+        (fun y => (cs * β t - γ) * y) univ := by
+      intro t ht
+      refine LipschitzOnWith.of_dist_le_mul fun x _ y _ => ?_
+      rw [Real.dist_eq, Real.dist_eq, ← mul_sub, abs_mul]
+      have h1 : |cs * β t - γ| ≤ M := by
+        have := hM t (Ioc_subset_Icc_self ht)
+        rwa [Real.norm_eq_abs] at this
+      exact mul_le_mul_of_nonneg_right (h1.trans (Real.le_coe_toNNReal M)) (abs_nonneg _)
+    have key := ODE_solution_unique_of_mem_Icc_left (v := fun t y => (cs * β t - γ) * y)
+      (s := fun _ => univ) (g := fun _ => (0 : ℝ)) hlip (hcI t₁)
+      (fun t ht => (hsol.hasDerivAt_infected t (le_of_lt ht.1)).hasDerivWithinAt)
+      (fun _ _ => trivial) continuousOn_const
+      (fun t _ => by simpa using hasDerivWithinAt_const t (Iic t) (0 : ℝ))
+      (fun _ _ => trivial) hz
+    have := key ⟨le_rfl, ht₁⟩
+    simp only at this
+    linarith
+  intro t ht
+  by_contra hneg
+  push Not at hneg
+  obtain ⟨s, hs, hs0⟩ := intermediate_value_Icc' ht (hcI t) ⟨hneg, hI0.le⟩
+  exact hne s hs.1 hs0
+
+/-- While `I > 0`, the pair `(log I, β)` solves the reduced model in the coordinates
+`(log I, β)`. -/
+private lemma hasDerivAt_log_of_isSolution {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β)
+    (hI0 : 0 < I 0) :
+    ∀ t, 0 ≤ t → HasDerivAt (fun s => (log (I s), β s))
+      (logField g h cs γ α u (log (I t), β t)) t := by
+  intro t ht
+  have hpos := hsol.infected_pos hI0 t ht
+  have h1 : HasDerivAt (fun s => log (I s)) (cs * β t - γ) t := by
+    have := (hsol.hasDerivAt_infected t ht).log hpos.ne'
+    convert this using 1
+    field_simp
+  convert h1.prodMk (hsol.hasDerivAt_contactRate t ht) using 1
+  simp [logField, exp_log hpos]
+
+/-- Two solutions of the model with the same initial state, with `I(0) > 0`, agree for
+`t ≥ 0`. -/
+private lemma isSolution_unique (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
+    (hu : 0 < u) {I β I' β' : ℝ → ℝ} (h₁ : IsSolution g h cs γ α u I β)
+    (h₂ : IsSolution g h cs γ α u I' β') (hI0 : 0 < I 0) (hI : I 0 = I' 0) (hβ : β 0 = β' 0) :
+    ∀ t, 0 ≤ t → I t = I' t ∧ β t = β' t := by
+  have hI0' : 0 < I' 0 := hI ▸ hI0
+  have key := eq_of_locallyLipschitz
+    (contDiff_logField (cs := cs) (γ := γ) (α := α) hg hh hu).locallyLipschitz
+    (hasDerivAt_log_of_isSolution h₁ hI0) (hasDerivAt_log_of_isSolution h₂ hI0')
     (by rw [hI, hβ])
   intro t ht
-  exact Prod.ext_iff.1 (key t ht)
+  have hk := Prod.ext_iff.1 (key t ht)
+  simp only at hk
+  refine ⟨?_, hk.2⟩
+  rw [← exp_log (h₁.infected_pos hI0 t ht), ← exp_log (h₂.infected_pos hI0' t ht), hk.1]
 
 /-- A solution of the model with `I(0) > 0` is the image of the solution in the coordinates
 `(log I, β)`: `I(t) = e^{p(t)}`, and `W(p(t), β(t)) ≤ W(p(0), β(0))`. -/
-private lemma exists_logSolution_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
-    (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
-    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {I β : ℝ → ℝ}
-    (hsol : IsSolution g h cs γ α u I β) (hI0 : 0 < I 0) :
+private lemma exists_logSolution_of_isSolution (hg : ContDiff ℝ 1 g)
+    (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0))
+    (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs))
+    {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β) (hI0 : 0 < I 0) :
     ∃ x : ℝ → ℝ × ℝ, x 0 = (log (I 0), β 0) ∧
       (∀ t, 0 ≤ t → lyap h cs γ α u J (x t) ≤ lyap h cs γ α u J (log (I 0), β 0)) ∧
       (∀ t, 0 ≤ t → HasDerivAt x (logField g h cs γ α u (x t)) t) ∧
@@ -449,14 +498,14 @@ private lemma exists_logSolution_of_isSolution (hg : ContDiff ℝ 1 g) (hh : Con
   obtain ⟨x, hx0, hxc, hxd⟩ := exists_logSolution hg hh hmono hanti hcs hα hu hJ hJe le_rfl
     (y₀ := (log (I 0), β 0))
   refine ⟨x, hx0, hxc, hxd, ?_⟩
-  exact isSolution_unique hg hh hsol (isSolution_of_logSolution hxd)
+  exact isSolution_unique hg hh hu hsol (isSolution_of_logSolution hxd) hI0
     (by simp [hx0, exp_log hI0]) (by simp [hx0])
 
 /-! ### Global asymptotic stability -/
 
 /-- LaSalle's principle in the coordinates `(log I, β)`: every forward solution in a sublevel set
 of `W` tends to `(log (J / u), γ / cs)`. -/
-private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {x : ℝ → ℝ × ℝ} {c : ℝ}
     (hxc : ∀ t, 0 ≤ t → lyap h cs γ α u J (x t) ≤ c)
@@ -465,14 +514,14 @@ private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h
   set K := {y : ℝ × ℝ | lyap h cs γ α u J y ≤ c}
   have hK : IsCompact K := isCompact_lyap_sublevel hh hanti hcs hα hu hJ c
   obtain ⟨L, hL⟩ := ((contDiff_logField (cs := cs) (γ := γ) (α := α) (u := u)
-    hg hh).locallyLipschitz.locallyLipschitzOn (s := K)).exists_lipschitzOnWith_of_compact hK
+    hg hh hu).locallyLipschitz.locallyLipschitzOn (s := K)).exists_lipschitzOnWith_of_compact hK
   have hinv : MathlibExt.Analysis.ODE.IsForwardInvariant (logField g h cs γ α u) K := by
     intro y hy
     obtain ⟨φ, hφ0, hφc, hφd⟩ := exists_logSolution hg hh hmono hanti hcs hα hu hJ hJe hy
     exact ⟨φ, fun t ht => (hφd t ht).hasDerivWithinAt, hφ0, hφc⟩
   refine MathlibExt.Analysis.ODE.tendsto_of_lasalle hK hL hinv
     (fun t ht => (hxd t ht).hasDerivWithinAt) hxc (V' := lyapDeriv h cs γ α u J)
-    (fun y _ => hasFDerivAt_lyap hh y) (fun y _ => lyapDeriv_logField_nonpos hmono hcs hα hJe y)
+    (fun y _ => hasFDerivAt_lyap hh hu.le y) (fun y _ => lyapDeriv_logField_nonpos hmono hcs hα hJe y)
     ?_
   intro y hy
   obtain ⟨A, ⟨hAZ, hAinv⟩, hyA⟩ := hy
@@ -502,14 +551,14 @@ private lemma logSolution_tendsto (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h
   exact Prod.ext hp (hβ 0 le_rfl)
 
 /-- Lyapunov stability of the equilibrium in the coordinates `(log I, β)`. -/
-private lemma logSolution_stable (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h (Ici 0))
+private lemma logSolution_stable (hh : ContDiffOn ℝ 1 h (Ici 0)) (hanti : StrictAntiOn h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJ : 0 < J) {r : ℝ} (hr : 0 < r) :
     ∃ δ > 0, ∀ x : ℝ → ℝ × ℝ, ContinuousOn x (Ici 0) →
       (∀ t, 0 ≤ t → lyap h cs γ α u J (x t) ≤ lyap h cs γ α u J (x 0)) →
       dist (x 0) (log (J / u), γ / cs) < δ → ∀ t, 0 ≤ t → dist (x t) (log (J / u), γ / cs) < r := by
   set ye : ℝ × ℝ := (log (J / u), γ / cs)
   set W := lyap h cs γ α u J
-  have hWc : Continuous W := (differentiable_lyap hh).continuous
+  have hWc : Continuous W := (differentiable_lyap hh hu.le).continuous
   have hS : IsCompact (Metric.sphere ye (r / 2)) := isCompact_sphere _ _
   have hSne : (Metric.sphere ye (r / 2)).Nonempty := by
     refine ⟨(ye.1 + r / 2, ye.2), ?_⟩
@@ -539,7 +588,7 @@ private lemma logSolution_stable (hh : ContDiff ℝ 1 h) (hanti : StrictAntiOn h
   linarith
 
 /-- Every solution with `I(0) > 0` tends to the endemic state `(J / u, γ / cs)`. -/
-private lemma tendsto_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+private lemma tendsto_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {I β : ℝ → ℝ}
     (hsol : IsSolution g h cs γ α u I β) (hI0 : 0 < I 0) :
@@ -557,7 +606,7 @@ private lemma tendsto_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1
   simp [h1, h2]
 
 /-- Lyapunov stability of the endemic state `(J / u, γ / cs)`. -/
-private lemma stable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+private lemma stable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
     (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) :
     ∀ ε > 0, ∃ δ > 0, ∀ I β : ℝ → ℝ, IsSolution g h cs γ α u I β →
@@ -596,32 +645,44 @@ private lemma stable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 
 
 /-! ### Linearization -/
 
--- The field `vectorField` is differentiable with Jacobian matrix `jacobian`.
-private lemma hasFDerivAt_vectorField {I β : ℝ} (hg : DifferentiableAt ℝ g β)
-    (hh : DifferentiableAt ℝ h (u * I)) :
-    HasFDerivAt (vectorField g h cs γ α u)
-      (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian g h cs γ α u I β))) ![I, β] := by
-  have hX := hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 2) (![I, β] : Fin 2 → ℝ)
-  have hB := hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 2) (![I, β] : Fin 2 → ℝ)
-  apply hasFDerivAt_pi'.2
+-- On the half-space `I ≥ 0`, the field `vectorField` has the Jacobian matrix `jacobian`.
+private lemma hasFDerivWithinAt_vectorField (hu : 0 ≤ u) {I β : ℝ} (hg : DifferentiableAt ℝ g β)
+    (hh : DifferentiableWithinAt ℝ h (Ici 0) (u * I)) :
+    HasFDerivWithinAt (vectorField g h cs γ α u)
+      (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian g h cs γ α u I β)))
+      {x | 0 ≤ x 0} ![I, β] := by
+  have hX := (hasFDerivAt_apply (𝕜 := ℝ) (0 : Fin 2) (![I, β] : Fin 2 → ℝ)).hasFDerivWithinAt
+    (s := {x : Fin 2 → ℝ | 0 ≤ x 0})
+  have hB := (hasFDerivAt_apply (𝕜 := ℝ) (1 : Fin 2) (![I, β] : Fin 2 → ℝ)).hasFDerivWithinAt
+    (s := {x : Fin 2 → ℝ | 0 ≤ x 0})
+  apply hasFDerivWithinAt_pi'.2
   intro i
   fin_cases i
-  · change HasFDerivAt (fun x => vectorField g h cs γ α u x 0) _ _
+  · change HasFDerivWithinAt (fun x => vectorField g h cs γ α u x 0) _ _ _
     simp only [vectorField, Matrix.cons_val_zero]
     convert ((hB.const_mul cs).sub_const γ).mul hX using 1
     ext v
     simp [jacobian, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_two]
     ring
-  · change HasFDerivAt (fun x => vectorField g h cs γ α u x 1) _ _
+  · change HasFDerivWithinAt (fun x => vectorField g h cs γ α u x 1) _ _ _
     simp only [vectorField, Matrix.cons_val_one, Matrix.cons_val_zero]
-    have hg' := hg.hasDerivAt.comp_hasFDerivAt (![I, β] : Fin 2 → ℝ) hB
-    have hh' := hh.hasDerivAt.comp_hasFDerivAt (![I, β] : Fin 2 → ℝ) (hX.const_mul u)
+    have hg' := hg.hasDerivAt.comp_hasFDerivWithinAt (![I, β] : Fin 2 → ℝ) hB
+    have hh' := hh.hasDerivWithinAt.comp_hasFDerivWithinAt (![I, β] : Fin 2 → ℝ)
+      (hX.const_mul u) (fun x (hx : 0 ≤ x 0) => mem_Ici.2 (mul_nonneg hu hx))
     have key := (hg'.sub hh').const_mul (-α)
     simp only [Function.comp_def] at key
     convert key using 1
     ext v
     simp [jacobian, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_two]
     ring
+
+-- At a state with `I > 0`, `vectorField` is differentiable with Jacobian matrix `jacobian`.
+private lemma hasFDerivAt_vectorField (hu : 0 < u) {I β : ℝ} (hI : 0 < I)
+    (hg : DifferentiableAt ℝ g β) (hh : DifferentiableWithinAt ℝ h (Ici 0) (u * I)) :
+    HasFDerivAt (vectorField g h cs γ α u)
+      (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian g h cs γ α u I β))) ![I, β] :=
+  (hasFDerivWithinAt_vectorField hu.le hg hh).hasFDerivAt
+    ((continuous_apply 0).continuousAt.preimage_mem_nhds (Ici_mem_nhds (by simpa using hI)))
 
 private lemma norm_vec_two (a b : ℝ) : ‖(![a, b] : Fin 2 → ℝ)‖ = max |a| |b| := by
   apply le_antisymm
@@ -647,7 +708,7 @@ private lemma hasDerivAt_vec_of_isSolution {I β : ℝ → ℝ} (hsol : IsSoluti
 
 /-- Local exponential stability of the endemic state `(J / u, γ / cs)` when `g'(γ / cs) > 0` and
 `h'(J) < 0`. -/
-private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
+private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
     (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ} (hJe : h J = g (γ / cs))
     (hg' : 0 < deriv g (γ / cs)) (hh' : deriv h J < 0) (hJ : 0 < J) :
     ∃ δ C μ : ℝ, 0 < δ ∧ 0 < C ∧ 0 < μ ∧ ∀ I β : ℝ → ℝ, IsSolution g h cs γ α u I β →
@@ -660,16 +721,17 @@ private lemma exponentiallyStable_of_isSolution (hg : ContDiff ℝ 1 g) (hh : Co
     fin_cases i
     · simp [vectorField, mul_div_cancel₀ γ hcs.ne']
     · simp [vectorField, huJ, hJe]
-  have hfA := hasFDerivAt_vectorField (cs := cs) (γ := γ) (α := α) (u := u) (I := J / u)
-    (β := γ / cs) (hg.differentiable one_ne_zero (γ / cs))
-    (hh.differentiable one_ne_zero (u * (J / u)))
+  have hfA := hasFDerivAt_vectorField (cs := cs) (γ := γ) (α := α) (I := J / u)
+    (β := γ / cs) hu (div_pos hJ hu) (hg.differentiable one_ne_zero (γ / cs))
+    ((hh.differentiableOn one_ne_zero) _ (mem_Ici.2 (by positivity)))
   set A := jacobian g h cs γ α u (J / u) (γ / cs)
   have hA : A.IsHurwitz := by
     rw [MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos]
     have htr : A.trace = -(α * deriv g (γ / cs)) := by
       simp [A, jacobian, Matrix.trace_fin_two, mul_div_cancel₀ γ hcs.ne']
     have hdet : A.det = -(cs * (J / u) * (α * u * deriv h J)) := by
-      simp [A, jacobian, Matrix.det_fin_two, mul_div_cancel₀ γ hcs.ne', huJ]
+      simp [A, jacobian, Matrix.det_fin_two, mul_div_cancel₀ γ hcs.ne', huJ,
+        derivWithin_of_mem_nhds (Ici_mem_nhds hJ)]
     rw [htr, hdet]
     constructor
     · have := mul_pos hα hg'
@@ -718,7 +780,7 @@ private lemma infected_ge_exp {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ 
   exact h2
 
 /-- Existence of a solution through every state with `I > 0`. -/
-private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) (hmono : StrictMono g)
+private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α) (hu : 0 < u) {J : ℝ}
     (hJ : 0 < J) (hJe : h J = g (γ / cs)) {I₀ β₀ : ℝ} (hI₀ : 0 < I₀) :
     ∃ I β : ℝ → ℝ, IsSolution g h cs γ α u I β ∧ I 0 = I₀ ∧ β 0 = β₀ := by
@@ -726,31 +788,24 @@ private lemma exists_isSolution (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) 
     (y₀ := (log I₀, β₀))
   exact ⟨_, _, isSolution_of_logSolution hxd, by simp [hx0, exp_log hI₀], by simp [hx0]⟩
 
-/-- Escape from the disease-free state `(0, βd)`: with `κ = (cs βd - γ) / 2` and
-`r = κ / cs`, every solution with `I(0) > 0` grows at least like `I(0) e^{κ t}` while it stays
-within `r` of `(0, βd)`, and it leaves that neighbourhood. -/
-private lemma diseaseFree_escape (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
-    (hmono : StrictMono g) (hanti : StrictAntiOn h (Ici 0)) (hcs : 0 < cs) (hα : 0 < α)
-    (hu : 0 < u) {J : ℝ} (hJ : 0 < J) (hJe : h J = g (γ / cs)) {βd : ℝ} (hd : g βd = h 0)
-    {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β) (hI0 : 0 < I 0) :
-    (∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ (cs * βd - γ) / (2 * cs)) →
-      I 0 * exp ((cs * βd - γ) / 2 * T) ≤ I T) ∧
-    ∃ t, 0 ≤ t ∧ (cs * βd - γ) / (2 * cs) < dist (I t, β t) (0, βd) := by
-  have hlam := diseaseFree_rate_pos hmono hanti hcs hJ hJe hd
-  set r := (cs * βd - γ) / (2 * cs) with hr
-  set κ := (cs * βd - γ) / 2 with hκ
-  have hκpos : 0 < κ := by positivity
-  have hrpos : 0 < r := by positivity
-  obtain ⟨x, -, -, -, hrep⟩ :=
-    exists_logSolution_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe hsol hI0
-  have hpos : ∀ t, 0 ≤ t → 0 < I t := fun t ht => by rw [(hrep t ht).1]; exact exp_pos _
+/-- Escape from the disease-free state `(0, βd)`: for `0 < κ < cs βd - γ` and
+`r = (cs βd - γ - κ) / cs`, every solution with `I(0) > 0` grows at least like `I(0) e^{κ t}` while
+it stays within `r` of `(0, βd)`, and it leaves that neighbourhood. -/
+private lemma diseaseFree_escape (hcs : 0 < cs) {βd κ : ℝ} (hκ0 : 0 < κ)
+    (hκ : κ < cs * βd - γ) {I β : ℝ → ℝ} (hsol : IsSolution g h cs γ α u I β) (hI0 : 0 < I 0) :
+    (∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ (cs * βd - γ - κ) / cs) →
+      I 0 * exp (κ * T) ≤ I T) ∧
+    ∃ t, 0 ≤ t ∧ (cs * βd - γ - κ) / cs < dist (I t, β t) (0, βd) := by
+  set r := (cs * βd - γ - κ) / cs with hr
+  have hrpos : 0 < r := div_pos (by linarith) hcs
+  have hpos := hsol.infected_pos hI0
   have hgrow : ∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ r) →
       I 0 * exp (κ * T) ≤ I T := by
     intro T hT hball
     refine infected_ge_exp hsol hpos hT fun t ht => ?_
     have h1 : dist (β t) βd ≤ r := le_trans (le_max_right _ _) (hball t ht)
     rw [Real.dist_eq, abs_le] at h1
-    have h2 : cs * r = κ := by rw [hr, hκ]; field_simp
+    have h2 : cs * r = cs * βd - γ - κ := by rw [hr]; field_simp
     nlinarith
   refine ⟨hgrow, ?_⟩
   by_contra hcon
@@ -795,45 +850,49 @@ private lemma isSolution_rescale {u₁ u₂ : ℝ} (hu₂ : u₂ ≠ 0) {I β : 
 
 /-- Fold-change detection: the contact rate after a step `u₁ ↦ q u₁` from the steady state of
 `u₁` is the same as after a step `u₂ ↦ q u₂` from the steady state of `u₂`. -/
-private lemma contactRate_eq_of_foldChange (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h)
-    {u₁ u₂ q : ℝ} (hu₁ : u₁ ≠ 0) (hu₂ : u₂ ≠ 0) (hq : q ≠ 0) {I₁ β₁ I₂ β₂ : ℝ → ℝ}
+private lemma contactRate_eq_of_foldChange (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0))
+    (hJ : 0 < Function.invFunOn h (Ici 0) (g (γ / cs))) {u₁ u₂ q : ℝ} (hu₁ : 0 < u₁)
+    (hu₂ : 0 < u₂) (hq : 0 < q) {I₁ β₁ I₂ β₂ : ℝ → ℝ}
     (h₁ : IsSolution g h cs γ α (q * u₁) I₁ β₁) (h₂ : IsSolution g h cs γ α (q * u₂) I₂ β₂)
     (hI₁ : I₁ 0 = endemicInfected g h cs γ u₁) (hI₂ : I₂ 0 = endemicInfected g h cs γ u₂)
     (hβ : β₁ 0 = β₂ 0) : ∀ t, 0 ≤ t → β₁ t = β₂ t := by
-  have hs := isSolution_rescale (mul_ne_zero hq hu₂) h₁
-  have key := isSolution_unique hg hh hs h₂ (by
+  have hs := isSolution_rescale (mul_pos hq hu₂).ne' h₁
+  have hinit : q * u₁ / (q * u₂) * I₁ 0 = I₂ 0 := by
     simp only [hI₁, hI₂, endemicInfected]
-    field_simp) hβ
+    field_simp
+  have hpos : 0 < q * u₁ / (q * u₂) * I₁ 0 := by
+    rw [hinit, hI₂, endemicInfected]
+    positivity
+  have key := isSolution_unique hg hh (mul_pos hq hu₂) hs h₂ hpos hinit hβ
   exact fun t ht => (key t ht).2
 
 /-! ### The page -/
 
 /-- **Stability, adaptation and set point of the reduced adaptive-contact-rate SIR model.** -/
 theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu : 0 < u)
-    (hg : ContDiff ℝ 1 g) (hh : ContDiff ℝ 1 h) (hmono : StrictMono g)
+    (hg : ContDiff ℝ 1 g) (hh : ContDiffOn ℝ 1 h (Ici 0)) (hmono : StrictMono g)
     (hanti : StrictAntiOn h (Ici 0)) :
-    -- 1. the disease-free state, when an endemic steady state exists
     ((∃ I β, 0 < I ∧ vectorField g h cs γ α u ![I, β] = 0) →
       ∀ βd, vectorField g h cs γ α u ![0, βd] = 0 →
-        HasFDerivAt (vectorField g h cs γ α u)
+        HasFDerivWithinAt (vectorField g h cs γ α u)
           (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian g h cs γ α u 0 βd)))
-          ![0, βd] ∧
+          {x | 0 ≤ x 0} ![0, βd] ∧
         0 < cs * βd - γ ∧
         ((cs * βd - γ : ℝ) : ℂ) ∈ spectrum ℂ ((jacobian g h cs γ α u 0 βd).map (algebraMap ℝ ℂ)) ∧
-        (∀ I β, IsSolution g h cs γ α u I β → 0 < I 0 →
-          (∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ (cs * βd - γ) / (2 * cs)) →
-            I 0 * exp ((cs * βd - γ) / 2 * T) ≤ I T) ∧
-          ∃ t, 0 ≤ t ∧ (cs * βd - γ) / (2 * cs) < dist (I t, β t) (0, βd)) ∧
-        ∀ δ > 0, ∃ I β, IsSolution g h cs γ α u I β ∧ dist (I 0, β 0) (0, βd) < δ ∧
-          ∃ t, 0 ≤ t ∧ (cs * βd - γ) / (2 * cs) < dist (I t, β t) (0, βd)) ∧
-    -- 2, 4 and 5, under (A4)
+        ∀ κ, 0 < κ → κ < cs * βd - γ →
+          (∀ I β, IsSolution g h cs γ α u I β → 0 < I 0 →
+            (∀ T, 0 ≤ T → (∀ t ∈ Icc 0 T, dist (I t, β t) (0, βd) ≤ (cs * βd - γ - κ) / cs) →
+              I 0 * exp (κ * T) ≤ I T) ∧
+            ∃ t, 0 ≤ t ∧ (cs * βd - γ - κ) / cs < dist (I t, β t) (0, βd)) ∧
+          ∀ δ > 0, ∃ I β, IsSolution g h cs γ α u I β ∧ dist (I 0, β 0) (0, βd) < δ ∧
+            ∃ t, 0 ≤ t ∧ (cs * βd - γ - κ) / cs < dist (I t, β t) (0, βd)) ∧
     (g (γ / cs) ∈ interior (h '' Ici 0) →
       0 < endemicInfected g h cs γ u ∧ 0 < γ / cs ∧
       h (u * endemicInfected g h cs γ u) = g (γ / cs) ∧
       (∀ I β, 0 < I →
         (vectorField g h cs γ α u ![I, β] = 0 ↔ I = endemicInfected g h cs γ u ∧ β = γ / cs)) ∧
       (∀ I₀ β₀, 0 < I₀ → ∃ I β, IsSolution g h cs γ α u I β ∧ I 0 = I₀ ∧ β 0 = β₀) ∧
-      (∀ I β I' β', IsSolution g h cs γ α u I β → IsSolution g h cs γ α u I' β' →
+      (∀ I β I' β', IsSolution g h cs γ α u I β → IsSolution g h cs γ α u I' β' → 0 < I 0 →
         I 0 = I' 0 → β 0 = β' 0 → ∀ t, 0 ≤ t → I t = I' t ∧ β t = β' t) ∧
       (∀ I β, IsSolution g h cs γ α u I β → 0 < I 0 → ∀ t, 0 ≤ t → 0 < I t) ∧
       (∀ ε > 0, ∃ δ > 0, ∀ I β, IsSolution g h cs γ α u I β →
@@ -860,7 +919,8 @@ theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu 
     have hfe0 := congr_fun hfe 0
     have hfe1 := congr_fun hfe 1
     have hfd1 := congr_fun hfd 1
-    simp only [vectorField, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply] at hfe0 hfe1 hfd1
+    simp only [vectorField, Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply]
+      at hfe0 hfe1 hfd1
     have hβe : βe = γ / cs := by
       rcases mul_eq_zero.1 hfe0 with h1 | h1
       · field_simp; linarith
@@ -876,14 +936,14 @@ theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu 
       · exact absurd h1 (by linarith)
       · linarith
     rw [mul_zero] at hd
-    refine ⟨hasFDerivAt_vectorField (hg.differentiable one_ne_zero _)
-      (hh.differentiable one_ne_zero _), diseaseFree_rate_pos hmono hanti hcs hJ hJe hd,
-      mem_spectrum_jacobian_diseaseFree βd,
-      fun I β hsol hI0 => diseaseFree_escape hg hh hmono hanti hcs hα hu hJ hJe hd hsol hI0,
-      fun δ hδ => ?_⟩
+    refine ⟨hasFDerivWithinAt_vectorField hu.le (hg.differentiable one_ne_zero _)
+      ((hh.differentiableOn one_ne_zero) _ (mem_Ici.2 (by simp))),
+      diseaseFree_rate_pos hmono hanti hcs hJ hJe hd, mem_spectrum_jacobian_diseaseFree βd,
+      fun κ hκ0 hκ => ⟨fun I β hsol hI0 => diseaseFree_escape hcs hκ0 hκ hsol hI0,
+        fun δ hδ => ?_⟩⟩
     obtain ⟨I, β, hsol, hI0, hβ0⟩ := exists_isSolution hg hh hmono hanti hcs hα hu hJ hJe
       (I₀ := min (δ / 2) 1) (β₀ := βd) (lt_min (half_pos hδ) one_pos)
-    refine ⟨I, β, hsol, ?_, (diseaseFree_escape hg hh hmono hanti hcs hα hu hJ hJe hd hsol
+    refine ⟨I, β, hsol, ?_, (diseaseFree_escape hcs hκ0 hκ hsol
       (by rw [hI0]; exact lt_min (half_pos hδ) one_pos)).2⟩
     rw [Prod.dist_eq, hI0, hβ0, dist_self, Real.dist_eq, sub_zero,
       abs_of_pos (lt_min (half_pos hδ) one_pos)]
@@ -923,13 +983,10 @@ theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu 
         · simp [vectorField, huIe, hJe]
     · intro I₀ β₀ hI₀
       exact exists_isSolution hg hh hmono hanti hcs hα hu hJ hJe hI₀
-    · intro I β I' β' h₁ h₂ hI hβ
-      exact isSolution_unique hg hh h₁ h₂ hI hβ
-    · intro I β hsol hI0 t ht
-      obtain ⟨x, -, -, -, hrep⟩ :=
-        exists_logSolution_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe hsol hI0
-      rw [(hrep t ht).1]
-      exact exp_pos _
+    · intro I β I' β' h₁ h₂ hI0 hI hβ
+      exact isSolution_unique hg hh hu h₁ h₂ hI0 hI hβ
+    · intro I β hsol hI0
+      exact hsol.infected_pos hI0
     · rw [hIe]
       exact stable_of_isSolution hg hh hmono hanti hcs hα hu hJ hJe
     · intro I β hsol hI0
@@ -943,8 +1000,7 @@ theorem contactRate_regulation (hcs : 0 < cs) (hγ : 0 < γ) (hα : 0 < α) (hu 
       exact (continuous_snd.tendsto _).comp
         (tendsto_of_isSolution hg hh hmono hanti hcs hα hu' hJ hJe hsol hI0)
     · intro u₁ u₂ q hu₁ hu₂ hq I₁ β₁ I₂ β₂ h₁ h₂ hI₁ hβ₁ hI₂ hβ₂
-      exact contactRate_eq_of_foldChange hg hh hu₁.ne' hu₂.ne' hq.ne' h₁ h₂ hI₁ hI₂
-        (by rw [hβ₁, hβ₂])
+      exact contactRate_eq_of_foldChange hg hh hJ hu₁ hu₂ hq h₁ h₂ hI₁ hI₂ (by rw [hβ₁, hβ₂])
     · intro Istar hIstar
       refine ⟨by positivity, ?_⟩
       simp only [endemicInfected, ← hJdef]
