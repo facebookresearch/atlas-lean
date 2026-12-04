@@ -158,7 +158,7 @@ structure IsSolution (g h : ℝ → ℝ) (cs γ α u : ℝ) (I β : ℝ → ℝ)
 parameter `u`, a time-scale ratio `ε` and a horizon `T`, the functions `(S, I, β)` satisfy
 `S' = -c β S I`, `I' = (c S β - γ) I / ε` and `β' = -α (g(β) - h(u I)) / ε` at every
 `τ ∈ [0, T]`, with derivatives within `[0, T]` (one-sided at the ends); the quotients by `ε`
-follow `x / 0 = 0`. Here `S`, `c` and `τ` are rescaled: for the susceptible fraction `S₀`, the
+follow `x / 0 = 0`. Here `S`, `c` and `τ` are rescaled: for the number of susceptibles `S₀`, the
 infection coefficient `c₀` and the time `t` of the original model, `S = ε S₀`, `c = c₀ / ε` and
 `τ = ε t`.
 
