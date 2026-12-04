@@ -2961,3 +2961,8 @@
 {"id": "af_faf2c04e8e96f7df79f550ff", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/formal-power-series/formal-group-cocycles/two-cocycle-coboundary-faithful-flatness.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_28ca932c3bd718103ee6d19c", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/local-rings/adic-completion-scalars-inverse-limits-and-local/regular-completion-localization-pullback.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/milnor-symbols/README.md"}], "id": "af_59d02c93514108d9b6a69c39"}
+{"id":"af_daa14c9527071caa0ebcc95d","extensions":{"org.atlas-wiki":{"kind":"theorem"}},"subject":[{"type":"generic","uri":"../roadmap/RingTheory/formal-power-series/honda-field-extension-coefficient-faithful-flatness.md"}]}
+{"id":"af_ca8501b53f9ec9ec0d868f0b","extensions":{"org.atlas-wiki":{"kind":"def"}},"subject":[{"type":"generic","uri":"../roadmap/RingTheory/formal-power-series/perfect-field-height-n-formal-group-category.md"}]}
+{"id":"af_1e84531b6898becc4ce45f1d","extensions":{"org.atlas-wiki":{"kind":"theorem"}},"subject":[{"type":"generic","uri":"../roadmap/RingTheory/formal-power-series/strictly-henselian-finite-height-formal-group-isomorphism.md"}]}
+{"id":"af_89a867e8ccbd7ddf59b0a5eb","subject":[{"type":"generic","uri":"../roadmap/RingTheory/local-rings/henselization/README.md"}]}
+{"id":"af_6f82c940ffba4282fc38fc35","extensions":{"org.atlas-wiki":{"kind":"def"}},"subject":[{"type":"generic","uri":"../roadmap/RingTheory/local-rings/henselization/strictly-henselian-local-ring.md"}]}

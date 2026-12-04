@@ -10,3 +10,5 @@ The statements below develop spectral algebra.
 ## Further constructions and comparisons
 
 - [Galois and module descent](galois-and-module-descent/README.md)
+
+- [Spherical witt vectors](spherical-witt-vectors/README.md)

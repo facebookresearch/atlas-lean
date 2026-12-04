@@ -23,3 +23,13 @@ The statements below develop exact categories and s constructions.
 - [Raw split-exact sequences admit sufficiently large kappa approximation](raw-split-exact-kappa-approximation.md)
 - [Waldhausen additivity before Morita normalization](raw-waldhausen-additivity.md)
 - [Waldhausen fibration for a change of weak equivalences](waldhausen-fibration-theorem.md)
+
+- [Labels and enough cofibrations in a Waldhausen infinity-category](labeled-waldhausen-infinity-category.md)
+- [Native Waldhausen infinity-category K-theory](waldhausen-infinity-k-theory.md)
+- [Native Waldhausen infinity-category additivity](waldhausen-infinity-additivity.md)
+- [One-step Waldhausen infinity-category filtrations](one-step-waldhausen-infinity-filtration.md)
+- [Stable K agrees with native maximal Waldhausen K](waldhausen-infinity-stable-k-comparison.md)
+- [T-truncation gives the maximal K-space fibration](bounded-t-truncation-k-fibration.md)
+- [The labeled Waldhausen infinity-category fibration theorem](waldhausen-infinity-fibration-theorem.md)
+- [The opposite heart gives the nonmaximal truncation fibration](opposite-heart-truncation-k-fibration.md)
+- [Waldhausen infinity-categories](waldhausen-infinity-category.md)
