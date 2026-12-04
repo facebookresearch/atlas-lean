@@ -29,7 +29,69 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 /-!
 # Coupled SIRS–replicator model of adherence to a non-pharmaceutical intervention
 
-Draft.
+Saad-Roy and Traulsen couple an SIRS epidemic in a population of constant size with the
+replicator dynamics of adherence to a symmetric non-pharmaceutical intervention (NPI). `S` and `I`
+are the susceptible and infected fractions, `R = 1 - S - I` the recovered (and vaccinated) one, and
+`x` the share of adherers. Adherence multiplies the transmission risk by `p` for each adhering party
+in an encounter, so transmission is scaled by `b(x) = p x + (1 - x)`; with perceived risk `ξ` and
+cost `c`, non-adherers earn `π_N = -β I ξ (1 - x) - p β I ξ x` and adherers `π_A = p π_N - c`. With
+vaccination of a fraction `q` of births and of susceptibles at rate `ν` (`q = ν = 0` without
+vaccination), the model is
+
+  `S' = μ (1 - q) - b(x) β S I - (μ + ν) S + δ (1 - S - I)`,
+  `I' = b(x) β S I - (γ + μ) I`,
+  `x' = x (1 - x) (π_A - π_N)`.
+
+The last equation is the two-strategy replicator equation of the symmetric game with payoff matrix
+`[[-β I ξ, -p β I ξ], [-p β I ξ - c, -p² β I ξ - c]]`, whose mean payoff is
+`π̄ = (1 - x) π_N + x π_A`: `x (π_A - π̄) = x (1 - x) (π_A - π_N)`.
+
+## Main definitions
+
+* `IsSolution`: solutions of the model for `t ≥ 0`, with the factor `transmissionFactor` and the
+  payoffs `payoffNonadherent`, `payoffAdherent` (the last three undocumented).
+
+## Main results
+
+* `exists_isSolution`: solutions starting in the feasible region
+  `S, I ≥ 0`, `S + I ≤ 1`, `0 ≤ x ≤ 1` exist and stay in it.
+* `coupled_sirs_replicator_npi_adherence`: the replicator form of the adherence equation, the
+  equilibria of the model with and without vaccination, and their stability: the disease-free
+  equilibria and the threshold `R₀ = β / (γ + μ)` (`R₀ S⁰` with vaccination); the endemic
+  equilibria with no and with full adherence; the partial-adherence equilibrium, which exists iff
+  `0 < xₘ < 1`, depends on `c` and `ξ` only through `c / ξ`, and is then locally asymptotically
+  stable while the other two endemic equilibria are unstable; and, for `R₀ > 1`, the stability of
+  the no-adherence equilibrium exactly when `c / ξ` is at least
+  `(R₀ - 1) (1 - p) (γ + μ) (μ + δ) / (γ + μ + δ)`, i.e. when `xₘ ≤ 0`.
+
+## Implementation notes
+
+States are triples `(S, I, x)` with the sup distance of `ℝ × ℝ × ℝ`. A state `E` is Lyapunov
+stable for the solutions starting in a set `D` if solutions that start in `D` close enough to `E`
+stay within any given distance of `E` for all `t ≥ 0`, and attracts them if those that start close
+enough tend to `E`. Locally asymptotically stable means both for all solutions; unstable means not
+Lyapunov stable for the solutions starting in the feasible region, the model's state space. The
+statements are written out in full in `coupled_sirs_replicator_npi_adherence`.
+
+Local asymptotic stability is Lyapunov's indirect method,
+`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`, with the
+Jacobian shown Hurwitz by the strict Routh–Hurwitz test for cubics,
+`MetaMathlibExt.routhHurwitzCubic_iff`. Instability is shown by escape: near the equilibrium, the
+infected fraction, the adherence share or its complement grows exponentially along solutions that
+start in the feasible region, which `exists_isSolution` provides. At the threshold the no-adherence
+equilibrium `(S₀, I₀, 0)` is not hyperbolic, and its stability for `c / ξ` at or above the
+threshold comes from the Lyapunov function
+`W = (S + I - S₀ - I₀)² / 2 + γ (I - I₀)² / (2 β I₀) + γ S₀ x / (ξ β)`, whose derivative near the
+equilibrium on the side `x ≥ 0` is at most `-((μ + δ) (S + I - S₀ - I₀)² + γ (I - I₀)² / 2 + κ x²)`
+for some `κ > 0`. Existence uses `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` for a
+field on the box `[0, 1]³` that agrees with the model where `S + I ≤ 1`, a region the solutions
+do not leave.
+
+## References
+
+* C. M. Saad-Roy and A. Traulsen, "Dynamics in a behavioral–epidemiological model for individual
+  adherence to a nonpharmaceutical intervention", Proc. Natl. Acad. Sci. USA 120 (2023)
+  e2311584120.
 -/
 
 @[expose] public section
@@ -48,7 +110,25 @@ def payoffNonadherent (β ξ p I x : ℝ) : ℝ := -(β * I * ξ * (1 - x)) - p 
 -- The payoff `π_A = p π_N - c` of an adherer.
 def payoffAdherent (β ξ p c I x : ℝ) : ℝ := p * payoffNonadherent β ξ p I x - c
 
-/-- **Coupled SIRS–replicator model of NPI adherence.** Draft. -/
+/-- **Solutions of the coupled SIRS–replicator adherence model.**
+`IsSolution β γ μ δ p ξ c q ν S I x` says that the susceptible fraction `S`, the infected fraction
+`I` and the adherence share `x` (with `R = 1 - S - I` the recovered and vaccinated fraction) have,
+at every time `t ≥ 0`, the two-sided derivatives
+
+  `S' = μ (1 - q) - b(x) β S I - (μ + ν) S + δ (1 - S - I)`,
+  `I' = b(x) β S I - (γ + μ) I`,
+  `x' = x (1 - x) (π_A - π_N)`,
+
+where `b(x) = p x + (1 - x)` (`transmissionFactor`), `π_N = -β I ξ (1 - x) - p β I ξ x`
+(`payoffNonadherent`) and `π_A = p π_N - c` (`payoffAdherent`). Here `β` is the transmission rate,
+`γ` the recovery rate, `μ` the birth and death rate, `δ` the rate of waning immunity, `p` the
+factor by which each adhering party in an encounter multiplies transmission, `ξ` the perceived risk
+of infection and `c` the cost of adherence; a fraction `q` of births is vaccinated and susceptibles
+are vaccinated at rate `ν`, and `q = ν = 0` is the model without vaccination. The parameters are
+arbitrary real numbers, and no initial condition or range of values is imposed.
+
+Source: C. M. Saad-Roy and A. Traulsen, Proc. Natl. Acad. Sci. USA 120 (2023) e2311584120, Model
+(eqs. 1–3 and the payoffs) and Materials and Methods B (eqs. 7–10, with `R = 1 - S - I`). -/
 structure IsSolution (β γ μ δ p ξ c q ν : ℝ) (S I x : ℝ → ℝ) : Prop where
   /-- Births enter `S`, susceptibles are infected at rate `b(x) β I`, die or are vaccinated at
   rate `μ + ν`, and recovered hosts lose immunity at rate `δ`. -/
@@ -297,7 +377,13 @@ private theorem locallyLipschitz_boxField (β γ μ δ p ξ c q ν : ℝ) :
   rw [heq]
   exact hH.locallyLipschitz.comp hφ
 
-/-- **Feasible solutions of the coupled SIRS–replicator adherence model.** Draft. -/
+/-- **Feasible solutions of the coupled SIRS–replicator adherence model.** For
+`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1` and any real `ξ, c`, every initial state with
+`S₀, I₀ ≥ 0`, `S₀ + I₀ ≤ 1` and `0 ≤ x₀ ≤ 1` is the value at `t = 0` of a solution of the model
+(`IsSolution`) that stays in this feasible region for all `t ≥ 0`.
+
+Source: standard; not stated in the main text of the cited source (C. M. Saad-Roy and A. Traulsen,
+Proc. Natl. Acad. Sci. USA 120 (2023) e2311584120). -/
 theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hμ : 0 ≤ μ)
     (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hν : 0 ≤ ν) {S₀ I₀ x₀ : ℝ}
     (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1) (hx₀ : 0 ≤ x₀) (hx₁ : x₀ ≤ 1) :
@@ -1834,7 +1920,59 @@ private theorem replicator_clauses (β ξ p c : ℝ) :
 
 /-! ### The main theorem -/
 
-/-- **Equilibria and stability of the coupled SIRS–replicator adherence model.** Draft. -/
+/-- **Equilibria and stability of the coupled SIRS–replicator adherence model.** Let
+`β, γ, μ > 0`, `δ ≥ 0`, `0 < p < 1`, `ξ > 0`, `c > 0` and `R₀ = β / (γ + μ)`, and let `Ω` be the
+feasible region `S, I ≥ 0`, `S + I ≤ 1`, `0 ≤ x ≤ 1`. An equilibrium is a state `(S, I, x)` whose
+constant path solves the model (`IsSolution`). Distances are sup distances of triples. A state `E`
+is Lyapunov stable for the solutions starting in a set `D` if for every `ε > 0` there is `η > 0`
+such that every solution with `(S 0, I 0, x 0)` in `D` within `η` of `E` stays within `ε` of `E`
+for all `t ≥ 0`; it attracts them if for some `η > 0` every such solution that starts within `η`
+of `E` tends to `E`; it is locally asymptotically stable if both hold for all solutions, and
+unstable if it is not Lyapunov stable for the solutions starting in `Ω`. Without vaccination
+(`q = ν = 0`):
+
+* at every state, `x (1 - x) (π_A - π_N) = x (π_A - π̄)`, where `π̄` is the mean payoff of the
+  symmetric game with payoff matrix `[[-β I ξ, -p β I ξ], [-p β I ξ - c, -p² β I ξ - c]]` (rows: a
+  non-adherer and an adherer, columns: their partner) at the strategy frequencies `(1 - x, x)`,
+  and, for each fixed `I`, a function `x` solves `ẋ = x (1 - x) (π_A - π_N)` at every `t ≥ 0` iff
+  `(1 - x, x)` solves the replicator equation of this game;
+* the equilibria with `I = 0` are exactly `(1, 0, 0)` and `(1, 0, 1)`; the first is locally
+  asymptotically stable if `R₀ < 1` and unstable if `R₀ > 1`, and the second is unstable;
+* for `I ≠ 0`, `(S, I, 0)` is an equilibrium iff `S = 1 / R₀` and
+  `I = (μ + δ) / (μ + δ + γ) (1 - 1 / R₀)`, and `(S, I, 1)` is one iff `S = 1 / (p R₀)` and
+  `I = (μ + δ) / (μ + δ + γ) (1 - 1 / (p R₀))`; an equilibrium `(S, I, 0)` in `Ω` with `I > 0`
+  exists iff `R₀ > 1`, and one `(S, I, 1)` iff `p R₀ > 1`;
+* for `I ≠ 0` and `0 < x < 1`, `(S, I, x)` is an equilibrium iff it is `(Sₘ, Iₘ, xₘ)`, where
+  `Iₘ = (μ + δ) / ((1 - p) (γ + μ) (μ + δ) ξ / c + γ + μ + δ)`, `Sₘ = (1 - p) (γ + μ) ξ / c · Iₘ`
+  and `xₘ = (1 / (1 - p)) (1 - (γ + μ) / (β Sₘ))`; there is an equilibrium in `Ω` with `I > 0` and
+  `0 < x < 1` iff `0 < xₘ < 1`; the formulas for `Sₘ`, `Iₘ` and `xₘ` take equal values at any two
+  real pairs `(c, ξ)` with equal `c / ξ` (with `a / 0 = 0`); and if `0 < xₘ < 1`, then
+  `(Sₘ, Iₘ, xₘ)` is locally asymptotically stable,
+  `E₀ = (1 / R₀, (μ + δ) / (μ + δ + γ) (1 - 1 / R₀), 0)` is unstable, and, if `p R₀ > 1`, so is
+  `E₁ = (1 / (p R₀), (μ + δ) / (μ + δ + γ) (1 - 1 / (p R₀)), 1)`;
+* if `R₀ > 1`, then `E₀` is Lyapunov stable for the solutions starting in `Ω` iff
+  `c / ξ ≥ (R₀ - 1) (1 - p) (γ + μ) (μ + δ) / (γ + μ + δ)`; in that case it also attracts them;
+  and this inequality holds iff `xₘ ≤ 0`.
+
+With vaccination, for `0 ≤ q ≤ 1` and `ν ≥ 0`, let `S⁰ = (μ (1 - q) + δ) / (μ + ν + δ)`. The
+equilibria with `I = 0` are exactly `(S⁰, 0, 0)` and `(S⁰, 0, 1)`; the first is locally
+asymptotically stable if `R₀ S⁰ < 1` and unstable if `R₀ S⁰ > 1`, and the second is unstable. For
+`I ≠ 0`, `(S, I, 0)` is an equilibrium iff `S = 1 / R₀` and
+`I = (μ (1 - q) + δ - (μ + ν + δ) / R₀) / (γ + μ + δ)`, `(S, I, 1)` is one iff the same holds with
+`p R₀` in place of `R₀`, and, for `0 < x < 1`, `(S, I, x)` is one iff
+`I = (μ (1 - q) + δ) / ((1 - p) (γ + μ) (μ + ν + δ) ξ / c + γ + μ + δ)`,
+`S = (1 - p) (γ + μ) ξ / c · I` and `x = (1 / (1 - p)) (1 - (γ + μ) / (β S))`.
+
+Source: C. M. Saad-Roy and A. Traulsen, "Dynamics in a behavioral–epidemiological model for
+individual adherence to a nonpharmaceutical intervention", Proc. Natl. Acad. Sci. USA 120 (2023)
+e2311584120: the model, the payoff matrix and the replicator equation as the rule of social
+learning (Model, eqs. 1–3); the equilibria `(1, 0, 0)`, `(1, 0, 1)`, `E₀`, `E₁` and
+`(Sₘ, Iₘ, xₘ)`, the stability of the first and the instability of the second, the dependence on
+`c / ξ` only, the existence condition `0 < xₘ < 1`, the nonexistence of `E₁` for `p R₀ < 1`, and the
+local stability of `(Sₘ, Iₘ, xₘ)` together with the instability of `E₀` and `E₁` when it exists
+(Materials and Methods A, eqs. 4–6); the value of `c / ξ` at which `xₘ = 0` (caption of
+Fig. 4); and the vaccination model, `S⁰`, the reproduction number `R₀ S⁰` and the endemic
+equilibria with vaccination (Materials and Methods B, eqs. 7–13). -/
 theorem coupled_sirs_replicator_npi_adherence {β γ μ δ p ξ c : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hp0 : 0 < p) (hp1 : p < 1) (hξ : 0 < ξ) (hc : 0 < c) :
     let R₀ := β / (γ + μ)
