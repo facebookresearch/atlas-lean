@@ -8,6 +8,8 @@ Start with the [static multiplexer](../../../TheoryOfComputation/circuit-complex
 
 ## From words to instructions
 
-1. [A rising-edge register with reset and enable](reset-enable-register.md): specify what the storage element samples and which control takes priority.
-2. [Instruction step of a three-bit accumulator](accumulator-instruction-step.md): describe what an observer sees, without choosing gates.
-3. [A three-bit datapath realizes the accumulator trace](accumulator-trace.md): draw the feedback path, calculate a short trace and explain agreement beyond that trace.
+First specify what the register samples. Then describe the instruction without choosing gates. Finally, follow the feedback path, calculate a short trace and justify agreement beyond that trace.
+
+- [A rising-edge register with reset and enable](reset-enable-register.md)
+- [Instruction step of a three-bit accumulator](accumulator-instruction-step.md)
+- [A three-bit datapath realizes the accumulator trace](accumulator-trace.md)
