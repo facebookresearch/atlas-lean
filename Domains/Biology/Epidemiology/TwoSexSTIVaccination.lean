@@ -913,8 +913,8 @@ theorem dfe_locallyExponentiallyStable (hp : p.Valid) (huf : 0 ≤ uf) (hum : 0 
           uninfectedBlock_isHurwitz hp.dm_pos hp.θm_nonneg hum⟩⟩
 
 -- The quadratic form `W = b₀ γ_m u² + 2 a₀ b₀ u v + a₀ γ_f v²` along `u' = a v - γ_f u`,
--- `v' = b u - γ_m v`: with `a₀ b₀ > γ_f γ_m` and `a, b` close to `a₀, b₀`, its derivative is at
--- least `m (u² + v²)`.
+-- `v' = b u - γ_m v`: with `a₀, b₀ > 0`, `γ_f, γ_m ≥ 0`, `a₀ b₀ ≥ γ_f γ_m`, `a, b` close to
+-- `a₀, b₀` and `m ≤ min a₀ b₀ * (a₀ * b₀ - γ_f * γ_m)`, its derivative is at least `m (u² + v²)`.
 private theorem le_deriv_quadratic {u v a b a0 b0 γf γm m ηa ηb : ℝ} (ha0 : 0 < a0)
     (hb0 : 0 < b0) (hγf : 0 ≤ γf) (hγm : 0 ≤ γm) (hD : 0 ≤ a0 * b0 - γf * γm)
     (hm : m ≤ min a0 b0 * (a0 * b0 - γf * γm)) (hDa : |a - a0| ≤ ηa) (hDb : |b - b0| ≤ ηb)
@@ -969,8 +969,8 @@ private theorem le_deriv_quadratic {u v a b a0 b0 γf γm m ηa ηb : ℝ} (ha0 
   linarith [mul_le_mul_of_nonneg_right h3 hS, mul_le_mul_of_nonneg_right h1 (sq_nonneg u),
     mul_le_mul_of_nonneg_right h2 (sq_nonneg v)]
 
--- `|β (S + (1 - ε) V) / N - β (S₀ + (1 - ε) V₀) / N| ≤ 2 (β / N) r` when `S`, `V` are within `r`
--- of `S₀`, `V₀` and `ε ∈ [0, 1]`.
+-- `|β (S + (1 - ε) V) / N - β (S₀ + (1 - ε) V₀) / N| ≤ 2 (β / N) r` when `β ≥ 0`, `N > 0`,
+-- `S`, `V` are within `r` of `S₀`, `V₀` and `ε ∈ [0, 1]`.
 private theorem abs_rate_sub_le {β N ε S V S0 V0 r : ℝ} (hβ : 0 ≤ β) (hN : 0 < N)
     (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) (hS : |S - S0| ≤ r) (hV : |V - V0| ≤ r) :
     |β * (S + (1 - ε) * V) / N - β * (S0 + (1 - ε) * V0) / N| ≤ 2 * (β / N) * r := by
@@ -985,7 +985,7 @@ private theorem abs_rate_sub_le {β N ε S V S0 V0 r : ℝ} (hβ : 0 ≤ β) (hN
 
 
 -- A function `W` with `W(0) > 0` whose derivative on `[0, ∞)` is at least `m S ≥ 0` while
--- `W ≤ K S` there grows at least linearly, so it cannot stay bounded.
+-- `W ≤ K S` there, for `m, K > 0`, grows at least linearly, so it cannot stay bounded.
 private theorem growth_contradiction {W S : ℝ → ℝ} {m Kw B : ℝ} (hm : 0 < m) (hKw : 0 < Kw)
     (hW0 : 0 < W 0) (hS : ∀ t, 0 ≤ S t)
     (hd : ∀ t, 0 ≤ t → ∃ w, HasDerivAt W w t ∧ m * S t ≤ w)
