@@ -1,8 +1,8 @@
 # Week 11. Shapley allocations inside and outside the core
 
-The Shapley value is an average of marginal vectors, and the core is convex. So whenever every marginal vector is in the core, so is the Shapley value. The converse fails badly: the core can be nonempty, even a single point, and the Shapley value can still sit outside it. This week proves the positive result, works through two published counterexamples, and contrasts them with a class of games in which the converse does hold.
+The Shapley value is an average of marginal vectors, and the core is convex. Two statements follow, and they should not be confused. (A) If every marginal vector is in the core, so is the Shapley value. (B) A nonempty core need not contain the Shapley value: the core can be nonempty, even a single point, and the Shapley value can sit outside it. This week proves (A) for convex games, refutes "nonempty core, so the Shapley value is in it" with two published examples, and contrasts them with graph games, where that implication does hold although not every marginal vector is in the core.
 
-**Objectives.** After this week you can prove that the Shapley value of a convex game is a core allocation, decide for each order whether its marginal vector is in the core, and use three published examples to refute "a nonempty core contains the Shapley value".
+**Objectives.** After this week you can prove that the Shapley value of a convex game is a core allocation, decide for each order whether its marginal vector is in the core, use two published counterexamples to refute "a nonempty core contains the Shapley value", and explain why graph games satisfy that implication without satisfying the hypothesis of (A).
 
 **Uses.** The subset formula as an average (5.3), Bondareva–Shapley (9.1), marginal vectors of convex games (10.3).
 
@@ -20,7 +20,7 @@ Proof idea: $\varphi(v) = \frac{1}{n!} \sum_\pi m^\pi$ (Definition 291.2), each 
 
 1. **AGT Example 15.24.** The facility location cost game of Example 15.2 has a nonempty core (Example 15.4), but $\varphi = (23/6, 11/6, 7/3)$ charges $\{b, c\}$ a total of $25/6 > 4 = c(\{b, c\})$.
 2. **OR Example 294.3.** On $\{1, 2, 3\}$ let $v(N) = v(\{1, 2\}) = v(\{1, 3\}) = 1$ and $v(S) = 0$ otherwise. The core is $\{(1, 0, 0)\}$ and $\varphi = (2/3, 1/6, 1/6)$. This is the voting game $[3; 2, 1, 1]$ of the Week 13 capstone, where ATLAS proves both facts: `MathlibExt.GameTheory.WeightedVotingExamples.isCoreAllocation_vetoGame_iff` and `MathlibExt.GameTheory.WeightedVotingExamples.not_isCoreAllocation_shapleyFormula_vetoGame` (**ATLAS**).
-**A contrasting positive case: graph games.** In the graph game of a weighted graph, the worth of a coalition is the total weight of the edges with both endpoints in it (DP §1). ATLAS proves that the Shapley payoff of each vertex is half its weighted degree (`MathlibExt.GameTheory.GraphGame.WeightedGraph.shapleyFormula_toGame`) and that it lies in the core exactly when every cut has nonnegative weight (`MathlibExt.GameTheory.GraphGame.WeightedGraph.isCoreAllocation_shapleyFormula_iff`), which is also exactly when the core is nonempty (`MathlibExt.GameTheory.GraphGame.WeightedGraph.exists_isCoreAllocation_iff`) (**ATLAS**; DP Theorem 1, Lemmas 1–2). Here "nonempty core, so Shapley is in it" is true, a special property of this class. Week 14 shows that deciding whether *some* cut is negative is NP-complete, so deciding whether *every* cut is nonnegative is coNP-complete.
+**A contrasting positive case: graph games.** In the graph game of a weighted graph, the worth of a coalition is the total weight of the edges with both endpoints in it (DP §1). ATLAS proves that the Shapley payoff of each vertex is half its weighted degree (`MathlibExt.GameTheory.GraphGame.WeightedGraph.shapleyFormula_toGame`) and that it lies in the core exactly when every cut has nonnegative weight (`MathlibExt.GameTheory.GraphGame.WeightedGraph.isCoreAllocation_shapleyFormula_iff`), which is also exactly when the core is nonempty (`MathlibExt.GameTheory.GraphGame.WeightedGraph.exists_isCoreAllocation_iff`) (**ATLAS**; DP Theorem 1, Lemmas 1–2). Here "nonempty core, so Shapley is in it" is true, a special property of this class. It does not come from (A): in the triangle with $w_{12} = 2$, $w_{13} = 2$, $w_{23} = -1$, every cut is nonnegative and the Shapley payoff $(2, 1/2, 1/2)$ is in the core, but the order $1, 2, 3$ pays $(0, 2, 1)$, which $\{1, 3\}$ blocks ($v(\{1, 3\}) = 2 > 1$). Week 14 shows that deciding whether *some* cut is negative is NP-complete, so deciding whether *every* cut is nonnegative is coNP-complete.
 
 > **Proposition 11.2 (course proof).** A graph game with nonnegative edge weights is convex.
 
@@ -32,6 +32,7 @@ Proof idea: $\varphi(v) = \frac{1}{n!} \sum_\pi m^\pi$ (Definition 291.2), each 
 4. **(b)** In the game of Exercise 3, compute the marginal vector of the order $1, 2, 3$ and of the order $2, 1, 3$. Which is in the core? Is their average?
 5. **(c)** Prove Theorem 11.1.
 6. **(c)** Prove Proposition 11.2, and give a graph with one negative edge whose game is not convex.
+7. **(b)** For the triangle with $w_{12} = 2$, $w_{13} = 2$, $w_{23} = -1$, compute all six marginal vectors, decide which are in the core, and check that their average, the half-degree payoff, is.
 
 ## Solutions
 
@@ -41,13 +42,14 @@ Proof idea: $\varphi(v) = \frac{1}{n!} \sum_\pi m^\pi$ (Definition 291.2), each 
 4. Order $1, 2, 3$: $(0, 1, 0)$, rejected by $\{1, 3\}$. Order $2, 1, 3$: $(1, 0, 0)$, the core point. Their average $(1/2, 1/2, 0)$ is rejected by $\{1, 3\}$ ($1/2 < 1$).
 5. Each $m^\pi$ satisfies $m^\pi(N) = v(N)$ and $m^\pi(S) \ge v(S)$ (Theorem 10.3). Averaging preserves an equality and weak inequalities with nonnegative weights $1/n!$ summing to $1$, so $\varphi(N) = v(N)$ and $\varphi(S) \ge v(S)$.
 6. In a graph game $\Delta_i(S) = \sum_{j \in S} w_{ij}$ for $i \notin S$, which increases with $S$ when all $w_{ij} \ge 0$; apply Theorem 10.2. With $w_{12} = 2$, $w_{13} = 2$, $w_{23} = -1$: $\Delta_2(\varnothing) = 0 > -1 = \Delta_2(\{3\})$, so the game is not convex. (Week 14 shows its cuts are all nonnegative, so its Shapley value is nevertheless in the core.)
+7. Worths: singletons $0$, $v(\{1,2\}) = v(\{1,3\}) = 2$, $v(\{2,3\}) = -1$, $v(N) = 3$. Orders: $123 \mapsto (0, 2, 1)$, $132 \mapsto (0, 1, 2)$, $213 \mapsto (2, 0, 1)$, $231 \mapsto (4, 0, -1)$, $312 \mapsto (2, 1, 0)$, $321 \mapsto (4, -1, 0)$, written as payoffs to players $1, 2, 3$. The core requires $x_1 + x_2 \ge 2$, $x_1 + x_3 \ge 2$, $x_2 + x_3 \ge -1$, $x \ge 0$ and $x(N) = 3$. $(0, 2, 1)$ fails at $\{1, 3\}$ and $(0, 1, 2)$ at $\{1, 2\}$; $(2, 0, 1)$ and $(2, 1, 0)$ are in the core; $(4, 0, -1)$ and $(4, -1, 0)$ fail at a singleton. The average is $(12/6, 3/6, 3/6) = (2, 1/2, 1/2)$, the half-degree payoff, which is in the core.
 
 ## Checked in Lean
 
 - Theorem 11.1 on the two-player complementarity game: [ConvexGame.lean](../../../MathlibExtTest/GameTheory/ConvexGame.lean) checks that its Shapley value $(1/2, 1/2)$, computed from the subset formula, is a core allocation, while one order alone pays $(0, 1)$.
 - Counterexample 2: the Week 13 declarations above, and `shapleyFormula_market` in [ShapleyValueAxioms.lean](../../../MathlibExtTest/GameTheory/ShapleyValueAxioms.lean), which computes the same value for OR's worth table.
 - The positive case: [WeightedGraphGameTests.lean](../../../MathlibExtTest/GameTheory/WeightedGraphGameTests.lean) checks a two-vertex graph with a negative edge (empty core, Shapley payoffs $-1$ each) and one with a positive edge (half-degrees in the core).
-- Proposition 11.2, AGT Example 15.24 and Exercises 1, 2 and 4 have written solutions only.
+- Proposition 11.2, AGT Example 15.24 and Exercises 1, 2, 4 and 7 have written solutions only.
 
 ## Boundary mistakes
 
