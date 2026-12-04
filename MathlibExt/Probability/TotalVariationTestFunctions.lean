@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Decomposition.Hahn
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import MathlibExt.Probability.TotalVariationDistance
 import MathlibExt.InformationTheory.MeasurePinsker
 
@@ -30,6 +31,10 @@ For probability measures `μ` and `ν` on a measurable space, write
   function equal to `-1` on `s` and to `1` off `s`, written `1 - 2 · 1_s`, attains this bound.
 * `isGreatest_integral_sub_integral`: so `2 TV(μ, ν)` is the greatest value of
   `∫ g dμ - ∫ g dν` over these test functions.
+* `tsum_singleton_sub_eq_zero_and_two_mul_totalVariationDist_eq_two`: the sum
+  `∑ x, |μ{x} - ν{x}|` of the differences of point masses, which is `2 TV(μ, ν)` for discrete
+  laws, does not give it for laws without atoms: for the uniform laws on `[0, 1]` and `[1, 2]` it
+  is `0`, while `2 TV = 2`.
 
 `2 TV(μ, ν)` is Mathlib's `tvDist μ ν` for probability measures
 (`MathlibExt.InformationTheory.MeasurePinsker.tvDist_eq_two_mul_totalVariationDist`).
@@ -155,5 +160,52 @@ theorem isGreatest_integral_sub_integral [IsProbabilityMeasure μ] [IsProbabilit
     · by_cases hω : ω ∈ s <;> norm_num [hω]
   · rintro d ⟨g, hg, hg1, rfl⟩
     exact integral_sub_integral_le_two_mul_totalVariationDist hg hg1
+
+/-- **Point masses miss the total variation between laws without atoms.** For the uniform laws
+$\mu$ on $[0, 1]$ and $\nu$ on $[1, 2]$, Lebesgue measure restricted to these intervals, every
+point of $\mathbb{R}$ has mass $0$ under both, so
+$$
+\sum_{x \in \mathbb{R}} |\mu(\{x\}) - \nu(\{x\})| = 0,
+$$
+while $2 \sup_B |\mu(B) - \nu(B)| = 2$, the supremum over measurable sets $B \subseteq \mathbb{R}$
+(attained at $B = [0, 1]$).
+
+Source: derived here; W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford,
+*Model-based RL in Contextual Decision Processes: PAC bounds and Exponential Improvements over
+Model-free Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, footnote 7, writes the
+total variation of discrete laws as the sum of the differences of point masses. -/
+theorem tsum_singleton_sub_eq_zero_and_two_mul_totalVariationDist_eq_two :
+    (∑' x : ℝ, |(volume.restrict (Set.Icc (0 : ℝ) 1)).real {x} -
+        (volume.restrict (Set.Icc (1 : ℝ) 2)).real {x}|) = 0 ∧
+      2 * totalVariationDist (volume.restrict (Set.Icc (0 : ℝ) 1))
+        (volume.restrict (Set.Icc (1 : ℝ) 2)) = 2 := by
+  refine ⟨by simp [Measure.real], ?_⟩
+  have h1 : (volume.restrict (Set.Icc (0 : ℝ) 1)).real (Set.Icc 0 1) = 1 := by
+    simp [Measure.real, Measure.restrict_apply measurableSet_Icc, Real.volume_Icc]
+  have h2 : (volume.restrict (Set.Icc (1 : ℝ) 2)).real (Set.Icc 0 1) = 0 := by
+    rw [Measure.real, Measure.restrict_apply measurableSet_Icc]
+    have hinter : Set.Icc (0 : ℝ) 1 ∩ Set.Icc 1 2 = {1} := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_Icc, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨⟨_, h⟩, ⟨h', _⟩⟩
+        linarith
+      · rintro rfl
+        norm_num
+    simp [hinter]
+  have : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
+    ⟨by simp [Measure.restrict_apply MeasurableSet.univ, Real.volume_Icc]⟩
+  have : IsProbabilityMeasure (volume.restrict (Set.Icc (1 : ℝ) 2)) :=
+    ⟨by
+      simp [Measure.restrict_apply MeasurableSet.univ, Real.volume_Icc]
+      norm_num⟩
+  have hle := totalVariationDist_le_one (μ := volume.restrict (Set.Icc (0 : ℝ) 1))
+    (ν := volume.restrict (Set.Icc (1 : ℝ) 2))
+  have hge := MathlibExt.InformationTheory.MeasurePinsker.abs_sub_le_totalVariationDist
+    (μ := volume.restrict (Set.Icc (0 : ℝ) 1)) (ν := volume.restrict (Set.Icc (1 : ℝ) 2))
+    (measurableSet_Icc (a := (0 : ℝ)) (b := 1))
+  rw [h1, h2] at hge
+  norm_num at hge
+  linarith
 
 end MathlibExt.Probability.TotalVariationDistance

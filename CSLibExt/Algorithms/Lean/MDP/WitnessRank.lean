@@ -522,18 +522,17 @@ with the average Bellman error and the witnessed model misfit taken at $\pi = \p
 $\pi' = \pi_{M'}$. The witness rank is
 $$
 \mathrm{W}(\kappa, \beta, \mathcal{M}, \mathcal{F}, h) =
-\min_{B \in \mathcal{N}_{\kappa,h}} \operatorname{rank}(B, \beta)
+\inf_{B \in \mathcal{N}_{\kappa,h}} \operatorname{rank}(B, \beta)
 \in \mathbb{N} \cup \{\infty\},
 $$
-the least factorization rank with row-norm products at most $\beta$
-(`Matrix.boundedFactorizationRank`) of a matrix of $\mathcal{N}_{\kappa,h}$; it is taken as an
-infimum in $\mathbb{N} \cup \{\infty\}$, which is $\infty$ when $\mathcal{N}_{\kappa,h}$ is
-empty.
+the infimum in $\mathbb{N} \cup \{\infty\}$ of the factorization ranks with row-norm products
+at most $\beta$ (`Matrix.boundedFactorizationRank`) of the matrices of
+$\mathcal{N}_{\kappa,h}$, which is $\infty$ when $\mathcal{N}_{\kappa,h}$ is empty.
 
 Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in
 Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free
-Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 5, for
-$\kappa \in (0, 1]$ and $h \in [H]$ numbered $h + 1$. -/
+Approaches*, COLT 2019, PMLR 99:2898–2933; arXiv:1811.08540v3, Definition 5, which writes the
+infimum as a minimum, for $\kappa \in (0, 1]$ and $h \in [H]$ numbered $h + 1$. -/
 noncomputable def witnessRank (Mstar : ContextualDecisionProcess X A level)
     (pol : ContextualDecisionProcess X A level → X → A)
     (𝓜 : Finset (ContextualDecisionProcess X A level)) (𝓕 : Set (X × A × ℝ × X → ℝ))
@@ -614,10 +613,10 @@ theorem witnessedMisfit_nonneg {𝓕 : Set (X × A × ℝ × X → ℝ)} (hsymm 
     rw [hneg]
     exact neg_nonneg.mpr hnonpos
 
-/-- **Witnessed model misfit for all test functions bounded by one is an average total
-variation.** Let $M^\star$ (the true model) and $M'$ be models of a contextual decision process
-on a countable set of contexts $\mathcal{X}$ with measurable singletons and a countable set of
-actions $\mathcal{A}$ with measurable singletons, let $\pi, \pi' : \mathcal{X} \to \mathcal{A}$
+/-- **Witnessed model misfit for all test functions bounded by one.** Let $M^\star$ (the true
+model) and $M'$ be models of a contextual decision process on a countable set of contexts
+$\mathcal{X}$ with measurable singletons and a countable set of actions $\mathcal{A}$ with
+measurable singletons, let $\pi, \pi' : \mathcal{X} \to \mathcal{A}$
 be deterministic policies and $h \in \mathbb{N}$. For the class $\mathcal{F}$ of all measurable
 functions $f : \mathcal{X} \times \mathcal{A} \times \mathbb{R} \times \mathcal{X} \to
 \mathbb{R}$ with $|f| \le 1$, the witnessed model misfit and the average over $x_h \sim \pi$ of
@@ -862,11 +861,11 @@ theorem avgBellmanError_self [MeasurableSingletonClass X] [Countable X] [Finite 
     (f := fun p => p.2.2.1 + Mstar.optValue p.2.2.2) fun _ _ _ _ _ => rfl]
   simp [misfitAt_self]
 
-/-- **The average Bellman error is dominated when the test class contains the value test
-function.** Let $M^\star$ (the true model) and $M'$ be models of a contextual decision process
-with horizon $H$ on a countable set of contexts $\mathcal{X}$ with measurable singletons and a
-finite set of actions $\mathcal{A}$, let $\pi : \mathcal{X} \to \mathcal{A}$ be a deterministic
-policy and $\pi'$ an optimal policy of $M'$, and let $h < H$. If the set $\mathcal{F}$ of test
+/-- **Average Bellman error dominated through the value test function.** Let $M^\star$ (the true
+model) and $M'$ be models of a contextual decision process with horizon $H$ on a countable set of
+contexts $\mathcal{X}$ with measurable singletons and a finite set of actions $\mathcal{A}$, let
+$\pi : \mathcal{X} \to \mathcal{A}$ be a deterministic policy and $\pi'$ an optimal policy of
+$M'$, and let $h < H$. If the set $\mathcal{F}$ of test
 functions contains a function $f$ with $f(x, a, r, x') = r + V_{M'}(x')$ for all contexts
 $x, x'$, actions $a$ and rewards $r \in [0, 1]$ (for instance
 $(x, a, r, x') \mapsto r + V_{M'}(x')$ itself), then
