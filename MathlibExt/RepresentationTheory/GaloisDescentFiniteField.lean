@@ -87,10 +87,10 @@ end TensorProduct.BaseChange
 attribute [local instance] TensorProduct.Algebra.module TensorProduct.Algebra.isScalarTower_left in
 /-- **Descent of a Galois-stable semisimple module over a finite field.** Let `k` be a finite
 field, `K/k` a finite Galois extension, `A` a `k`-algebra, `V` an `A`-module with a commuting
-`K`-vector space structure of finite dimension over `K`, semisimple as a `K ⊗[k] A`-module, and `P`
-a `K ⊗[k] A`-submodule of `V` such that for every `a ∈ A` the characteristic polynomial over `K` of
-`1 ⊗ a` on `P` has coefficients in `k`. Then `P ≅ K ⊗[k] V₀` for an `A`-module `V₀` of finite
-dimension over `k`.
+`K`-vector space structure of finite dimension over `K`, the two inducing the same `k`-action,
+semisimple as a `K ⊗[k] A`-module, and `P` a `K ⊗[k] A`-submodule of `V` such that for every
+`a ∈ A` the characteristic polynomial over `K` of `1 ⊗ a` on `P` has coefficients in `k`. Then
+`P ≅ K ⊗[k] V₀` for an `A`-module `V₀` of finite dimension over `k`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
 (1974), 507–530, the proof of Lemme 6.13, p. 523, which attributes the descent to the triviality
