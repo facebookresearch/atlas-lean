@@ -1,0 +1,381 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Dynamics.Replicator
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
+import MathlibExt.Analysis.ODE.LinearizedStability
+import MathlibExt.Analysis.ODE.LyapunovStability
+import MathlibExt.Analysis.ODE.RectangularInvariant
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.SpecialFunctions.Exp
+
+/-!
+# Coupled SIRS–replicator model of adherence to a non-pharmaceutical intervention
+
+Draft.
+-/
+
+@[expose] public section
+
+open Set Filter Topology Real
+open scoped Matrix
+
+namespace Domains.Biology.Epidemiology.NPIAdherence
+
+-- The factor `b(x) = p x + (1 - x)` by which an adherence share `x` scales transmission.
+def transmissionFactor (p x : ℝ) : ℝ := p * x + (1 - x)
+
+-- The payoff `π_N = -β I ξ (1 - x) - p β I ξ x` of a non-adherer.
+def payoffNonadherent (β ξ p I x : ℝ) : ℝ := -(β * I * ξ * (1 - x)) - p * β * I * ξ * x
+
+-- The payoff `π_A = p π_N - c` of an adherer.
+def payoffAdherent (β ξ p c I x : ℝ) : ℝ := p * payoffNonadherent β ξ p I x - c
+
+/-- **Coupled SIRS–replicator model of NPI adherence.** Draft. -/
+structure IsSolution (β γ μ δ p ξ c q ν : ℝ) (S I x : ℝ → ℝ) : Prop where
+  /-- Births enter `S`, susceptibles are infected at rate `b(x) β I`, die or are vaccinated at
+  rate `μ + ν`, and recovered hosts lose immunity at rate `δ`. -/
+  hasDerivAt_susceptible : ∀ t, 0 ≤ t → HasDerivAt S
+    (μ * (1 - q) - transmissionFactor p (x t) * β * S t * I t - (μ + ν) * S t +
+      δ * (1 - S t - I t)) t
+  /-- Infected hosts are infected at rate `b(x) β S I` and leave at rate `γ + μ`. -/
+  hasDerivAt_infected : ∀ t, 0 ≤ t → HasDerivAt I
+    (transmissionFactor p (x t) * β * S t * I t - (γ + μ) * I t) t
+  /-- The adherence share follows `ẋ = x (1 - x) (π_A - π_N)`. -/
+  hasDerivAt_adherence : ∀ t, 0 ≤ t → HasDerivAt x
+    (x t * (1 - x t) *
+      (payoffAdherent β ξ p c (I t) (x t) - payoffNonadherent β ξ p (I t) (x t))) t
+
+/-! ### Equilibria -/
+
+-- The payoff difference is `π_A - π_N = (1 - p) ξ b(x) β I - c`.
+private theorem payoff_sub (β ξ p c I x : ℝ) :
+    payoffAdherent β ξ p c I x - payoffNonadherent β ξ p I x =
+      (1 - p) * ξ * transmissionFactor p x * β * I - c := by
+  simp only [payoffAdherent, payoffNonadherent, transmissionFactor]
+  ring
+
+-- A constant triple is a solution exactly when the three right-hand sides vanish there.
+private theorem isSolution_const_iff {β γ μ δ p ξ c q ν S I x : ℝ} :
+    IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => x) ↔
+      μ * (1 - q) - transmissionFactor p x * β * S * I - (μ + ν) * S + δ * (1 - S - I) = 0 ∧
+      transmissionFactor p x * β * S * I - (γ + μ) * I = 0 ∧
+      x * (1 - x) * ((1 - p) * ξ * transmissionFactor p x * β * I - c) = 0 := by
+  constructor
+  · intro h
+    refine ⟨((h.hasDerivAt_susceptible 0 le_rfl).unique (hasDerivAt_const 0 S)),
+      ((h.hasDerivAt_infected 0 le_rfl).unique (hasDerivAt_const 0 I)), ?_⟩
+    have := (h.hasDerivAt_adherence 0 le_rfl).unique (hasDerivAt_const 0 x)
+    rwa [payoff_sub] at this
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩
+    · rw [h1]; exact hasDerivAt_const t S
+    · rw [h2]; exact hasDerivAt_const t I
+    · rw [payoff_sub, h3]; exact hasDerivAt_const t x
+
+-- With no infection, the equilibria are the disease-free states `(S⁰, 0, 0)` and `(S⁰, 0, 1)`,
+-- `S⁰ = (μ (1 - q) + δ) / (μ + ν + δ)`, for any real parameters with `μ + ν + δ ≠ 0`, `c ≠ 0`.
+private theorem isSolution_const_diseaseFree_iff {β γ μ δ p ξ c q ν S x : ℝ}
+    (hk : μ + ν + δ ≠ 0) (hc : c ≠ 0) :
+    IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => 0) (fun _ => x) ↔
+      S = (μ * (1 - q) + δ) / (μ + ν + δ) ∧ (x = 0 ∨ x = 1) := by
+  rw [isSolution_const_iff]
+  constructor
+  · rintro ⟨h1, -, h3⟩
+    refine ⟨by rw [eq_div_iff hk]; linarith, ?_⟩
+    have h3' : x * (1 - x) * c = 0 := by linarith
+    rcases mul_eq_zero.1 h3' with h | h
+    · rcases mul_eq_zero.1 h with h | h
+      · exact Or.inl h
+      · exact Or.inr (by linarith)
+    · exact absurd h hc
+  · rintro ⟨hS, hx⟩
+    refine ⟨?_, by ring, ?_⟩
+    · rw [hS]; field_simp; ring
+    · rcases hx with rfl | rfl <;> ring
+
+-- With `x = 0` and `I ≠ 0` (real parameters, `β ≠ 0`, `γ + μ + δ ≠ 0`), the equilibria have
+-- `S = (γ + μ) / β` and `I = (μ (1 - q) + δ - (μ + ν + δ) S) / (γ + μ + δ)`.
+private theorem isSolution_const_noAdherence_iff {β γ μ δ p ξ c q ν S I : ℝ} (hI : I ≠ 0)
+    (hβ : β ≠ 0) (hg : γ + μ + δ ≠ 0) :
+    IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => 0) ↔
+      S = (γ + μ) / β ∧
+        I = (μ * (1 - q) + δ - (μ + ν + δ) * ((γ + μ) / β)) / (γ + μ + δ) := by
+  rw [isSolution_const_iff]
+  simp only [transmissionFactor, mul_zero, zero_add, sub_zero, one_mul, zero_mul, and_true]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hS : β * S = γ + μ := by
+      have : (β * S - (γ + μ)) * I = 0 := by linarith
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · exact absurd h hI
+    have hS' : S = (γ + μ) / β := by rw [eq_div_iff hβ]; linarith
+    refine ⟨hS', ?_⟩
+    rw [← hS', eq_div_iff hg]
+    have : β * S * I = (γ + μ) * I := by rw [hS]
+    linarith
+  · rintro ⟨hS, hI'⟩
+    have hS2 : β * S = γ + μ := by rw [hS]; field_simp
+    have hI2 : (γ + μ + δ) * I = μ * (1 - q) + δ - (μ + ν + δ) * S := by
+      rw [hI', ← hS]; field_simp
+    constructor
+    · have : β * S * I = (γ + μ) * I := by rw [hS2]
+      linarith
+    · rw [hS2]; ring
+
+-- With `x = 1` and `I ≠ 0` (real parameters, `p, β ≠ 0`, `γ + μ + δ ≠ 0`), the equilibria have
+-- `S = (γ + μ) / (p β)` and `I = (μ (1 - q) + δ - (μ + ν + δ) S) / (γ + μ + δ)`.
+private theorem isSolution_const_fullAdherence_iff {β γ μ δ p ξ c q ν S I : ℝ} (hI : I ≠ 0)
+    (hp : p ≠ 0) (hβ' : β ≠ 0) (hg : γ + μ + δ ≠ 0) :
+    IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => 1) ↔
+      S = (γ + μ) / (p * β) ∧
+        I = (μ * (1 - q) + δ - (μ + ν + δ) * ((γ + μ) / (p * β))) / (γ + μ + δ) := by
+  rw [isSolution_const_iff]
+  simp only [transmissionFactor, mul_one, sub_self, add_zero, mul_zero, zero_mul, and_true]
+  have hβ : p * β ≠ 0 := mul_ne_zero hp hβ'
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hS : p * β * S = γ + μ := by
+      have : (p * β * S - (γ + μ)) * I = 0 := by linarith
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · exact absurd h hI
+    have hS' : S = (γ + μ) / (p * β) := by rw [eq_div_iff hβ]; linarith
+    refine ⟨hS', ?_⟩
+    rw [← hS', eq_div_iff hg]
+    have : p * β * S * I = (γ + μ) * I := by rw [hS]
+    linarith
+  · rintro ⟨hS, hI'⟩
+    have hS2 : p * β * S = γ + μ := by rw [hS]; field_simp
+    have hI2 : (γ + μ + δ) * I = μ * (1 - q) + δ - (μ + ν + δ) * S := by
+      rw [hI', ← hS]; field_simp
+    constructor
+    · have : p * β * S * I = (γ + μ) * I := by rw [hS2]
+      linarith
+    · rw [hS2]; ring
+
+-- With `0 < x < 1` and `I ≠ 0`, for `β, c, ξ ≠ 0`, `p ≠ 1`, `γ + μ ≠ 0` and a nonzero
+-- denominator, the equilibria are the partial-adherence state `(Sₘ, Iₘ, xₘ)`.
+private theorem isSolution_const_partial_iff {β γ μ δ p ξ c q ν S I x : ℝ} (hI : I ≠ 0)
+    (hx0 : 0 < x) (hx1 : x < 1) (hβ : β ≠ 0) (hc : c ≠ 0) (hξ : ξ ≠ 0) (hp : 1 - p ≠ 0)
+    (hγμ : γ + μ ≠ 0)
+    (hden : (1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ ≠ 0) :
+    IsSolution β γ μ δ p ξ c q ν (fun _ => S) (fun _ => I) (fun _ => x) ↔
+      S = (1 - p) * (γ + μ) * ξ / c *
+          ((μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ)) ∧
+        I = (μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ) ∧
+        x = 1 / (1 - p) * (1 - (γ + μ) / (β * S)) := by
+  rw [isSolution_const_iff]
+  have hx : x * (1 - x) ≠ 0 := mul_ne_zero hx0.ne' (by linarith)
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    have hbS : transmissionFactor p x * β * S = γ + μ := by
+      have : (transmissionFactor p x * β * S - (γ + μ)) * I = 0 := by linarith
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · exact absurd h hI
+    have hD : (1 - p) * ξ * transmissionFactor p x * β * I = c := by
+      rcases mul_eq_zero.1 h3 with h | h
+      · exact absurd h hx
+      · linarith
+    have hSc : S * c = (1 - p) * (γ + μ) * ξ * I := by
+      rw [← hD, ← hbS]; ring
+    have hS : S = (1 - p) * (γ + μ) * ξ / c * I := by
+      field_simp; linarith
+    have hIeq : I = (μ * (1 - q) + δ) / ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ) := by
+      rw [eq_div_iff hden]
+      have h1' : μ * (1 - q) - (γ + μ) * I - (μ + ν) * S + δ * (1 - S - I) = 0 := by
+        have : transmissionFactor p x * β * S * I = (γ + μ) * I := by rw [hbS]
+        linarith
+      rw [hS] at h1'
+      field_simp at h1' ⊢
+      linarith
+    have hβS : β * S ≠ 0 := by
+      intro h0
+      apply hγμ
+      rw [← hbS, mul_assoc, h0, mul_zero]
+    refine ⟨by rw [hS, hIeq], hIeq, ?_⟩
+    have hb : transmissionFactor p x = (γ + μ) / (β * S) := by
+      rw [eq_div_iff hβS]; linarith
+    have h1x : 1 - (γ + μ) / (β * S) = (1 - p) * x := by
+      rw [← hb, transmissionFactor]; ring
+    rw [h1x]
+    field_simp
+  · rintro ⟨hS, hIeq, hxeq⟩
+    have hK : (1 - p) * (γ + μ) * ξ / c ≠ 0 := by
+      have := mul_ne_zero (mul_ne_zero hp hγμ) hξ
+      exact div_ne_zero this hc
+    have hS' : S = (1 - p) * (γ + μ) * ξ / c * I := by rw [hS, hIeq]
+    have hSne : S ≠ 0 := by rw [hS']; exact mul_ne_zero hK hI
+    have hβS : β * S ≠ 0 := mul_ne_zero hβ hSne
+    have hb : transmissionFactor p x * β * S = γ + μ := by
+      have h1x : transmissionFactor p x = 1 - (1 - p) * x := by
+        rw [transmissionFactor]; ring
+      have h2x : (1 - p) * x = 1 - (γ + μ) / (β * S) := by
+        rw [hxeq]; field_simp
+      rw [h1x, h2x]
+      field_simp
+      ring
+    have hID : I * ((1 - p) * (γ + μ) * (μ + ν + δ) * ξ / c + γ + μ + δ) = μ * (1 - q) + δ := by
+      rw [hIeq]; exact div_mul_cancel₀ _ hden
+    have hI2 : (γ + μ + δ) * I = μ * (1 - q) + δ - (μ + ν + δ) * S := by
+      rw [hS']; linear_combination hID
+    refine ⟨?_, ?_, ?_⟩
+    · have : transmissionFactor p x * β * S * I = (γ + μ) * I := by rw [hb]
+      linarith
+    · have : transmissionFactor p x * β * S * I = (γ + μ) * I := by rw [hb]
+      linarith
+    · have hD : (1 - p) * ξ * transmissionFactor p x * β * I - c = 0 := by
+        have h' : (1 - p) * ξ * transmissionFactor p x * β * I * S =
+            (1 - p) * ξ * (γ + μ) * I := by rw [← hb]; ring
+        have hSc : S * c = (1 - p) * (γ + μ) * ξ * I := by rw [hS']; field_simp
+        have : ((1 - p) * ξ * transmissionFactor p x * β * I - c) * S = 0 := by
+          linear_combination h' - hSc
+        rcases mul_eq_zero.1 this with h | h
+        · exact h
+        · exact absurd h hSne
+      rw [hD, mul_zero]
+
+/-! ### Feasible solutions -/
+
+-- Proof-only: the model's field on `Fin 3 → ℝ` (coordinates `S, I, x`) with `S` replaced by
+-- `min S (1 - I)` in the two infection terms; it agrees with the model's field where
+-- `S + I ≤ 1`.
+private def boxField (β γ μ δ p ξ c q ν : ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![μ * (1 - q) - transmissionFactor p (X 2) * β * min (X 0) (1 - X 1) * X 1 - (μ + ν) * X 0 +
+      δ * (1 - X 0 - X 1),
+    transmissionFactor p (X 2) * β * min (X 0) (1 - X 1) * X 1 - (γ + μ) * X 1,
+    X 2 * (1 - X 2) * ((1 - p) * ξ * transmissionFactor p (X 2) * β * X 1 - c)]
+
+-- The box field is locally Lipschitz, for any real parameters.
+private theorem locallyLipschitz_boxField (β γ μ δ p ξ c q ν : ℝ) :
+    LocallyLipschitz (boxField β γ μ δ p ξ c q ν) := by
+  let H : (Fin 3 → ℝ) × ℝ → Fin 3 → ℝ := fun Y =>
+    ![μ * (1 - q) - transmissionFactor p (Y.1 2) * β * Y.2 * Y.1 1 - (μ + ν) * Y.1 0 +
+        δ * (1 - Y.1 0 - Y.1 1),
+      transmissionFactor p (Y.1 2) * β * Y.2 * Y.1 1 - (γ + μ) * Y.1 1,
+      Y.1 2 * (1 - Y.1 2) * ((1 - p) * ξ * transmissionFactor p (Y.1 2) * β * Y.1 1 - c)]
+  have hH : ContDiff ℝ 1 H := by
+    refine contDiff_pi.2 fun i => ?_
+    fin_cases i
+    · show ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ => μ * (1 - q) -
+        (p * Y.1 2 + (1 - Y.1 2)) * β * Y.2 * Y.1 1 - (μ + ν) * Y.1 0 + δ * (1 - Y.1 0 - Y.1 1)
+      fun_prop
+    · show ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ =>
+        (p * Y.1 2 + (1 - Y.1 2)) * β * Y.2 * Y.1 1 - (γ + μ) * Y.1 1
+      fun_prop
+    · show ContDiff ℝ 1 fun Y : (Fin 3 → ℝ) × ℝ =>
+        Y.1 2 * (1 - Y.1 2) * ((1 - p) * ξ * (p * Y.1 2 + (1 - Y.1 2)) * β * Y.1 1 - c)
+      fun_prop
+  have hφ : LocallyLipschitz fun X : Fin 3 → ℝ => (X, min (X 0) (1 - X 1)) :=
+    LocallyLipschitz.id.prodMk
+      ((LipschitzWith.eval (α := fun _ : Fin 3 => ℝ) 0).min
+        ((LipschitzWith.const (1 : ℝ)).sub
+          (LipschitzWith.eval (α := fun _ : Fin 3 => ℝ) 1))).locallyLipschitz
+  have heq : boxField β γ μ δ p ξ c q ν =
+      H ∘ fun X : Fin 3 → ℝ => (X, min (X 0) (1 - X 1)) := by
+    funext X i
+    fin_cases i <;> rfl
+  rw [heq]
+  exact hH.locallyLipschitz.comp hφ
+
+/-- **Feasible solutions of the coupled SIRS–replicator adherence model.** Draft. -/
+theorem exists_isSolution {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hμ : 0 ≤ μ)
+    (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hν : 0 ≤ ν) {S₀ I₀ x₀ : ℝ}
+    (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1) (hx₀ : 0 ≤ x₀) (hx₁ : x₀ ≤ 1) :
+    ∃ S I x : ℝ → ℝ, S 0 = S₀ ∧ I 0 = I₀ ∧ x 0 = x₀ ∧ IsSolution β γ μ δ p ξ c q ν S I x ∧
+      ∀ t, 0 ≤ t → 0 ≤ S t ∧ 0 ≤ I t ∧ S t + I t ≤ 1 ∧ 0 ≤ x t ∧ x t ≤ 1 := by
+  set G := boxField β γ μ δ p ξ c q ν with hG
+  obtain ⟨K, hK⟩ := (locallyLipschitz_boxField β γ μ δ p ξ c q ν).locallyLipschitzOn
+    |>.exists_lipschitzOnWith_of_compact (isCompact_Icc (a := (0 : Fin 3 → ℝ)) (b := 1))
+  have hb : ∀ y : ℝ, 0 ≤ y → y ≤ 1 → 0 ≤ transmissionFactor p y := fun y hy0 hy1 => by
+    simp only [transmissionFactor]; nlinarith
+  have hin : ∀ y ∈ Icc (0 : Fin 3 → ℝ) 1, ∀ i,
+      (y i = (0 : Fin 3 → ℝ) i → 0 ≤ G y i) ∧ (y i = (1 : Fin 3 → ℝ) i → G y i ≤ 0) := by
+    intro y hy i
+    have h0 : ∀ j, 0 ≤ y j := fun j => hy.1 j
+    have h1 : ∀ j, y j ≤ 1 := fun j => hy.2 j
+    have hb2 := hb (y 2) (h0 2) (h1 2)
+    fin_cases i
+    · show (y 0 = 0 → 0 ≤ G y 0) ∧ (y 0 = 1 → G y 0 ≤ 0)
+      refine ⟨fun hy0 => ?_, fun hy0 => ?_⟩
+      · have hmin : min (y 0) (1 - y 1) = 0 := by
+          rw [hy0]; exact min_eq_left (by linarith [h1 1])
+        simp only [hG, boxField, Matrix.cons_val_zero]
+        rw [hmin, hy0]
+        nlinarith [h1 1]
+      · have hmin : min (y 0) (1 - y 1) = 1 - y 1 := by
+          rw [hy0]; exact min_eq_right (by linarith [h0 1])
+        simp only [hG, boxField, Matrix.cons_val_zero]
+        rw [hmin, hy0]
+        nlinarith [mul_nonneg (mul_nonneg hb2 hβ) (mul_nonneg (sub_nonneg.2 (h1 1)) (h0 1)),
+          h0 1, mul_nonneg hμ hq0]
+    · show (y 1 = 0 → 0 ≤ G y 1) ∧ (y 1 = 1 → G y 1 ≤ 0)
+      refine ⟨fun hy1 => ?_, fun hy1 => ?_⟩
+      · simp [hG, boxField, hy1]
+      · have hmin : min (y 0) (1 - y 1) = 0 := by
+          rw [hy1, sub_self]; exact min_eq_right (h0 0)
+        simp only [hG, boxField, Matrix.cons_val_one, Matrix.cons_val_zero]
+        rw [hmin, hy1]
+        nlinarith
+    · show (y 2 = 0 → 0 ≤ G y 2) ∧ (y 2 = 1 → G y 2 ≤ 0)
+      refine ⟨fun hy2 => ?_, fun hy2 => ?_⟩
+      · simp [hG, boxField, hy2]
+      · simp [hG, boxField, hy2]
+  have hmem : ![S₀, I₀, x₀] ∈ Icc (0 : Fin 3 → ℝ) 1 := by
+    refine ⟨fun i => ?_, fun i => ?_⟩ <;> fin_cases i <;> simp <;> linarith
+  obtain ⟨X, hX0, hXbox, hX⟩ :=
+    MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc zero_le_one hK hin 0 hmem
+  have hcomp : ∀ t, 0 ≤ t → ∀ i, HasDerivAt (fun s => X s i) (G (X t) i) t :=
+    fun t ht i => hasDerivAt_pi.1 (hX t ht) i
+  have hbox : ∀ t, 0 ≤ t → ∀ i, 0 ≤ X t i ∧ X t i ≤ 1 :=
+    fun t ht i => ⟨(hXbox t ht).1 i, (hXbox t ht).2 i⟩
+  -- `M = 1 - S - I` satisfies `M' ≥ -(μ + ν + δ) M`, so it stays nonnegative.
+  have hM : ∀ t, 0 ≤ t → X t 0 + X t 1 ≤ 1 := by
+    intro t ht
+    have hu : ∀ s, 0 ≤ s → HasDerivWithinAt (fun r => X r 0 + X r 1 - 1)
+        (G (X s) 0 + G (X s) 1) (Ici 0) s := fun s hs =>
+      (((hcomp s hs 0).add (hcomp s hs 1)).sub_const 1).hasDerivWithinAt
+    have hle := le_exp_mul_of_hasDerivWithinAt_Ici
+      (a := μ + ν + δ) hu (fun s hs => by
+        have h1 := hbox s hs 1
+        simp only [hG, boxField, Matrix.cons_val_zero, Matrix.cons_val_one]
+        nlinarith [mul_nonneg hμ hq0, mul_nonneg hν (sub_nonneg.2 h1.2), mul_nonneg hγ h1.1]) ht
+    have h0 : X 0 0 + X 0 1 - 1 ≤ 0 := by
+      rw [hX0]; simp; linarith
+    have := mul_nonpos_of_nonneg_of_nonpos (exp_pos (-(μ + ν + δ) * t)).le h0
+    linarith
+  refine ⟨fun t => X t 0, fun t => X t 1, fun t => X t 2, by simp [hX0], by simp [hX0],
+    by simp [hX0], ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩,
+    fun t ht => ⟨(hbox t ht 0).1, (hbox t ht 1).1, hM t ht, (hbox t ht 2).1, (hbox t ht 2).2⟩⟩
+  · have hmin : min (X t 0) (1 - X t 1) = X t 0 := min_eq_left (by linarith [hM t ht])
+    have := hcomp t ht 0
+    simp only [hG, boxField, Matrix.cons_val_zero, hmin] at this
+    exact this
+  · have hmin : min (X t 0) (1 - X t 1) = X t 0 := min_eq_left (by linarith [hM t ht])
+    have := hcomp t ht 1
+    simp only [hG, boxField, Matrix.cons_val_one, Matrix.cons_val_zero, hmin] at this
+    exact this
+  · have := hcomp t ht 2
+    simp only [hG, boxField] at this
+    rw [payoff_sub]
+    simpa using this
+
+end Domains.Biology.Epidemiology.NPIAdherence
