@@ -190,7 +190,6 @@ public theorem isGenFrobeniusNumber_triangularTriple (n s : ℕ)
     have hBz : (Nat.sqrt s : ℤ) * Nat.sqrt s + Nat.sqrt s = B := by
       change (r0 : ℤ) * r0 + r0 = B
       dsimp [B]
-      push_cast
     by_cases he : Even n
     · have hx : triangularFrobeniusX n r0 i = i := by
         simp only [triangularFrobeniusX, ite_eq_left he, ite_eq_left hik]

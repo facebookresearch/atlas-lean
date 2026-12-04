@@ -38,7 +38,7 @@ example : IsGenFrobeniusNumber (triangularTriple 2) 0 17 := by
   have hsq : Nat.sqrt 0 = 0 := by decide +kernel
   have hδ : (Nat.sqrt 0 : ℤ) * Nat.sqrt 0 + Nat.sqrt 0 ≤ (0 : ℕ) := by decide +kernel
   have hev : Even 2 := by decide
-  simp only [hδ, hev, ite_true, ite_false] at eq
+  simp only [hδ, hev, ite_true] at eq
   rw [hsq] at eq
   norm_num at eq
   have hg1 : g = 17 := by omega
