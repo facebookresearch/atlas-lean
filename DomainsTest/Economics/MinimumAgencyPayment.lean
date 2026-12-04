@@ -155,4 +155,28 @@ example : ∃ (a : Bool) (w : Bool → ℝ),
     norm_num [technology, wage] at h ⊢
     exact h
 
+-- Without finitely many actions the profit supremum need not be attained. An action is its
+-- success probability in [0,1); effort is free, success pays one, and failure pays zero.
+private noncomputable def improving : Model (Set.Ico (0 : ℝ) 1) Bool where
+  law a := mix a.val a.property.1 a.property.2.le (.single true) (.single false)
+  cost _ := 0
+  cost_nonneg _ := le_rfl
+  reward o := if o then 1 else 0
+
+example (a : Set.Ico (0 : ℝ) 1) (w : Bool → ℝ) (hw : Model.LimitedLiability w) :
+    ∃ j, improving.BestResponse (fun _ => 0) j ∧
+      improving.profit w a < improving.profit (fun _ => 0) j := by
+  let j : Set.Ico (0 : ℝ) 1 := ⟨(a.val + 1) / 2, by
+    constructor <;> linarith [a.property.1, a.property.2]⟩
+  refine ⟨j, ?_, ?_⟩
+  · intro k
+    simp only [Model.agentUtility, Model.payment_const]
+    exact le_rfl
+  · have gross (k : Set.Ico (0 : ℝ) 1) : improving.payment improving.reward k = k.val := by
+      simp [Model.payment, improving, expectedUtility_mix, expectedUtility_single]
+    have hn := improving.payment_nonneg hw a
+    rw [Model.profit, Model.profit, gross, gross, Model.payment_const]
+    change a.val - improving.payment w a < (a.val + 1) / 2 - 0
+    linarith [a.property.2]
+
 end DomainsTest.Economics.MinimumAgencyPayment
