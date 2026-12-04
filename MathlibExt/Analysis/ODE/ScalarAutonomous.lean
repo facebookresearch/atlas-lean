@@ -28,9 +28,9 @@ Let `F : ℝ → ℝ` be locally Lipschitz. A solution of the autonomous equatio
 `[0, ∞)` is an integral curve `IsIntegralCurveOn x (fun _ => F) (Ici 0)`: at every `t ≥ 0` it has
 the derivative `F (x t)` within `[0, ∞)`, so the derivative at `0` is one-sided. This file
 proves that such a solution moves monotonically to the zero of `F` towards which `F` pushes it,
-that none starts above a point `a` with `F y ≥ c (y - a)²` for every `y > a`, and the stability
-notions of `MathlibExt.Dynamics.EquilibriumStability` that follow from the sign of `F` around a
-zero, for the solution relation `fun x => IsIntegralCurveOn x (fun _ => F) (Ici 0)`.
+that none starts above a point `a` with `F y ≥ c (y - a)²` for every `y > a`, for some `c > 0`,
+and the stability notions of `MathlibExt.Dynamics.EquilibriumStability` that follow from the sign
+of `F` around a zero, for the solution relation `fun x => IsIntegralCurveOn x (fun _ => F) (Ici 0)`.
 
 ## Main results
 
