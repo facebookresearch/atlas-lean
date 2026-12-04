@@ -16,8 +16,9 @@ import Mathlib.RingTheory.Ideal.NatInt
 
 The pair `(9, 19)` meets the hypotheses of `sylver_four_pair_bounds`, and `(7, 13)` shows that
 the hypothesis `7 < q` cannot be dropped. The P-positions `{4, 19, 9}` and `{4, 13, 7}` are
-checked by hand: every legal move has a reply that leaves a P-position from
-`isSylverPPosition_four_odd_pair_even`, or leaves `2` and `3` generated.
+checked by hand. Naming `1` loses, and naming `5` in `{4, 19, 9}` generates the same submonoid as
+the N-position `{4, 5}`; every other legal move has a reply that leaves `2` and `3` generated or
+leaves the submonoid of a P-position from `isSylverPPosition_four_odd_pair_even`.
 -/
 
 open MetaMathlibExt
