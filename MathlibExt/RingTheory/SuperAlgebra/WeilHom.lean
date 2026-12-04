@@ -50,6 +50,7 @@ namespace Hom
 
 variable {W : SuperWeilAlgebra k A} {W' : SuperWeilAlgebra k B} {W'' : SuperWeilAlgebra k C}
 
+/-- A super-Weil morphism is applied through its underlying function. -/
 instance : FunLike (W.Hom W') A B where
   coe f := f.toFun
   coe_injective f g h := by
@@ -57,6 +58,7 @@ instance : FunLike (W.Hom W') A B where
     rcases g with ⟨⟨⟨⟨⟨_, _⟩, _⟩, _, _⟩, _⟩, _, _⟩
     congr
 
+/-- A super-Weil morphism is a `k`-algebra map. -/
 instance : AlgHomClass (W.Hom W') k A B where
   map_mul f := f.map_mul'
   map_one f := f.map_one'
@@ -113,17 +115,16 @@ theorem comp_apply (g : W'.Hom W'') (f : W.Hom W') (x : A) : g.comp f x = g (f x
 
 section TensorMap
 
-variable [GradedAlgebra (AlgHom.id k k).parityPiece]
 variable {A' : Type y} [Ring A'] [Algebra k A'] {B' : Type z} [Ring B'] [Algebra k B']
 variable {V : SuperWeilAlgebra k A'} {V' : SuperWeilAlgebra k B'}
 variable [GradedAlgebra W.super.parity.parityPiece] [GradedAlgebra W'.super.parity.parityPiece]
 variable [GradedAlgebra V.super.parity.parityPiece] [GradedAlgebra V'.super.parity.parityPiece]
 
 /-- The Koszul tensor product of super-Weil morphisms `f : W → W'` and `g : V → V'`, whose
-carriers lie in independent universes, for the supplied parity gradings of the four algebras and
-the identity-parity grading of `k`: the morphism `W.tensorProduct V → W'.tensorProduct V'` whose
-algebra map is `GradedTensorProduct.map` of `f` and `g` regarded as graded algebra maps, sending
-`a ⊗ b` to `f a ⊗ g b`. -/
+carriers lie in independent universes, for the supplied parity eigenspace gradings of the four
+algebras: the morphism `W.tensorProduct V → W'.tensorProduct V'` whose algebra map is
+`GradedTensorProduct.map` of `f` and `g` regarded as graded algebra maps, sending `a ⊗ b` to
+`f a ⊗ g b`. -/
 def tensorMap (f : W.Hom W') (g : V.Hom V') : (W.tensorProduct V).Hom (W'.tensorProduct V') where
   toAlgHom := GradedTensorProduct.map
     (AlgHom.toParityGradedHom _ _ f.toAlgHom f.map_parity)
@@ -175,7 +176,6 @@ end Hom
 
 section TensorMapComp
 
-variable [GradedAlgebra (AlgHom.id k k).parityPiece]
 variable {A' : Type y} [Ring A'] [Algebra k A'] {B' : Type z} [Ring B'] [Algebra k B']
 variable {C' : Type*} [Ring C'] [Algebra k C']
 variable {W : SuperWeilAlgebra k A} {W' : SuperWeilAlgebra k B} {W'' : SuperWeilAlgebra k C}
@@ -222,6 +222,7 @@ open CategoryTheory
 
 variable {k : Type u} [Field k]
 
+/-- A bundled super-Weil algebra is regarded as its carrier type. -/
 instance : CoeSort (SuperWeilAlgCat.{v} k) (Type v) := ⟨carrier⟩
 
 /-- The bundled super-Weil algebra with carrier `A` and super-Weil data `W`. -/

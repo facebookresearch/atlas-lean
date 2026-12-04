@@ -123,7 +123,7 @@ instance : Module.Finite ℚ D := by
   infer_instance
 
 def dual : SuperWeilAlgebra ℚ D where
-  super := SuperAlgebra.ofCommRing ℚ D
+  super := SuperCommAlgebra.ofCommRing ℚ D
   augmentation := TrivSqZeroExt.fstHom ℚ ℚ ℚ
   augmentation_parity _ := rfl
   moduleFinite := inferInstance

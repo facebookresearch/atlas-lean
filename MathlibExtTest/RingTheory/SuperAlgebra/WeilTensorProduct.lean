@@ -28,15 +28,14 @@ namespace MathlibExtTest.SuperWeilTensorProduct
 section Generic
 
 variable {R A B : Type*} [CommRing R] [Ring A] [Ring B] [Algebra R A] [Algebra R B]
-variable (p : A →ₐ[R] A) (q : B →ₐ[R] B)
-variable [GradedAlgebra p.parityPiece] [GradedAlgebra q.parityPiece]
-variable [GradedAlgebra (AlgHom.id R R).parityPiece]
+variable (𝒜 : ZMod 2 → Submodule R A) (ℬ : ZMod 2 → Submodule R B)
+variable [GradedAlgebra 𝒜] [GradedAlgebra ℬ]
 
-example (f : p.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece)
-    (g : q.parityPiece →ₐᵍ[R] (AlgHom.id R R).parityPiece) (x : p.parityPiece ᵍ⊗[R] q.parityPiece) :
-    GradedTensorProduct.tensorAugmentation p q f g (GradedTensorProduct.parity p q x) =
-      GradedTensorProduct.tensorAugmentation p q f g x :=
-  GradedTensorProduct.tensorAugmentation_parity p q f g x
+example (f : 𝒜 →ₐᵍ[R] GradedAlgebra.trivialGrading R R)
+    (g : ℬ →ₐᵍ[R] GradedAlgebra.trivialGrading R R) (x : 𝒜 ᵍ⊗[R] ℬ) :
+    GradedTensorProduct.tensorAugmentation 𝒜 ℬ f g (GradedTensorProduct.parity 𝒜 ℬ x) =
+      GradedTensorProduct.tensorAugmentation 𝒜 ℬ f g x :=
+  GradedTensorProduct.tensorAugmentation_parity 𝒜 ℬ f g x
 
 end Generic
 
@@ -66,7 +65,7 @@ lemma dual_kernel_product (x : Fin 2 → D) (hx : ∀ i, TrivSqZeroExt.fstHom �
   ext <;> simp [TrivSqZeroExt.fst_mul, TrivSqZeroExt.snd_mul, h0, h1]
 
 def dual : SuperWeilAlgebra ℚ D where
-  super := SuperAlgebra.ofCommRing ℚ D
+  super := SuperCommAlgebra.ofCommRing ℚ D
   augmentation := TrivSqZeroExt.fstHom ℚ ℚ ℚ
   augmentation_parity _ := rfl
   moduleFinite := inferInstance
@@ -90,7 +89,7 @@ def theta (i : Fin 2) : E := (Pi.basisFun ℚ (Fin 2)).ExteriorAlgebra {i}
 lemma theta_odd (i : Fin 2) : CliffordAlgebra.involute (theta i) = -theta i := by
   change CliffordAlgebra.involute ((Pi.basisFun ℚ (Fin 2)).ExteriorAlgebra {i}) =
     -((Pi.basisFun ℚ (Fin 2)).ExteriorAlgebra {i})
-  simpa only [Finset.card_singleton, pow_one, Units.neg_smul, one_smul] using
+  simpa only [Finset.card_singleton, pow_one, neg_smul, one_smul] using
     ExteriorAlgebra.involute_basis (Pi.basisFun ℚ (Fin 2)) {i}
 
 lemma theta_mul_ne_zero : theta 0 * theta 1 ≠ 0 := by

@@ -37,9 +37,10 @@ variable [GradedAlgebra 𝒜] [GradedAlgebra 𝒜'] [GradedAlgebra 𝒜'']
 variable [GradedAlgebra ℬ] [GradedAlgebra ℬ'] [GradedAlgebra ℬ'']
 
 /-- The graded tensor product of graded algebra maps `f : 𝒜 →ₐᵍ[R] 𝒜'` and `g : ℬ →ₐᵍ[R] ℬ'`
-over a commutative ring `R`, all four gradings having the same index `ι`: the `R`-algebra map
-`𝒜 ᵍ⊗[R] ℬ →ₐ[R] 𝒜' ᵍ⊗[R] ℬ'` lifting `a ↦ f a ⊗ 1` and `b ↦ 1 ⊗ g b`, which sends `a ⊗ b` to
-`f a ⊗ g b`. -/
+over a commutative ring `R`. All four gradings have the same index `ι`, a commutative semiring
+with decidable equality acting on signs through `Module ι (Additive ℤˣ)`, as for Mathlib's graded
+tensor product. It is the `R`-algebra map `𝒜 ᵍ⊗[R] ℬ →ₐ[R] 𝒜' ᵍ⊗[R] ℬ'` lifting `a ↦ f a ⊗ 1`
+and `b ↦ 1 ⊗ g b`, which sends `a ⊗ b` to `f a ⊗ g b`. -/
 def map (f : 𝒜 →ₐᵍ[R] 𝒜') (g : ℬ →ₐᵍ[R] ℬ') : (𝒜 ᵍ⊗[R] ℬ) →ₐ[R] (𝒜' ᵍ⊗[R] ℬ') :=
   lift 𝒜 ℬ ((includeLeft 𝒜' ℬ').comp f.toAlgHom) ((includeRight 𝒜' ℬ').comp g.toAlgHom)
     fun _ _ a b ↦ ((liftEquiv 𝒜' ℬ').symm (AlgHom.id R (𝒜' ᵍ⊗[R] ℬ'))).property

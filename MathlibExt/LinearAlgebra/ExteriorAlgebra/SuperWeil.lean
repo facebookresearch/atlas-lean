@@ -10,8 +10,6 @@ module
 public import MathlibExt.LinearAlgebra.ExteriorAlgebra.Coalgebra
 public import MathlibExt.LinearAlgebra.ExteriorAlgebra.Parity
 public import MathlibExt.RingTheory.SuperAlgebra.WeilAlgebra
-public import Mathlib.LinearAlgebra.ExteriorPower.Basic
-public import Mathlib.LinearAlgebra.Dimension.Free
 
 /-!
 # Exterior algebras as finite super-Weil algebras
@@ -19,8 +17,9 @@ public import Mathlib.LinearAlgebra.Dimension.Free
 If a module `M` over a commutative ring is spanned by a finite family `g : ι → M`, the
 `(Nat.card ι + 1)`st power of the kernel of the scalar-part augmentation
 `ExteriorAlgebra.algebraMapInv` is zero, since the exterior powers of `M` above degree
-`Nat.card ι` vanish. The augmentation kills every generator and is invariant under the grade
-involution (`ExteriorAlgebra.algebraMapInv_ι`, `ExteriorAlgebra.algebraMapInv_involute`). Over a
+`Nat.card ι` vanish. The augmentation kills every generator, is invariant under the grade
+involution (`ExteriorAlgebra.algebraMapInv_ι`, `ExteriorAlgebra.algebraMapInv_involute`), and
+vanishes on the native odd piece `CliffordAlgebra.evenOdd 0 1` in every characteristic. Over a
 field, the exterior algebra of a finite-dimensional space is therefore a super-Weil algebra of
 order `Module.finrank k V`.
 -/
@@ -34,6 +33,21 @@ universe u v w
 namespace ExteriorAlgebra
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
+
+/-- The scalar-part augmentation `algebraMapInv` of an exterior algebra over a commutative ring
+vanishes on the native odd piece `CliffordAlgebra.evenOdd 0 1` of its even/odd grading. No
+cancellation or inverse of two is assumed, so this holds in characteristic two. -/
+theorem algebraMapInv_eq_zero_of_mem_evenOdd_one {x : ExteriorAlgebra R M}
+    (hx : x ∈ CliffordAlgebra.evenOdd (0 : QuadraticForm R M) 1) : algebraMapInv x = 0 := by
+  induction x, hx using CliffordAlgebra.evenOdd_induction with
+  | range_ι_pow v hv =>
+      rw [show (1 : ZMod 2).val = 1 from rfl, pow_one] at hv
+      obtain ⟨m, rfl⟩ := hv
+      exact algebraMapInv_ι R M m
+  | add x y hx hy ihx ihy => rw [map_add, ihx, ihy, add_zero]
+  | ι_mul_ι_mul m₁ m₂ x hx ih =>
+      change algebraMapInv (ι R m₁ * ι R m₂ * x) = 0
+      rw [map_mul, map_mul, algebraMapInv_ι R M m₁, zero_mul, zero_mul]
 
 /-- The elements of exterior degree at least `d`: the supremum of the exterior powers
 `⋀[R]^(d + i) M`. -/
@@ -122,11 +136,13 @@ theorem ker_algebraMapInv_pow_eq_bot {ι : Type w} [Finite ι] (g : ι → M)
 variable (k : Type u) [Field k] (V : Type v) [AddCommGroup V] [Module k V] [FiniteDimensional k V]
 
 /-- The exterior algebra of a finite-dimensional vector space `V` over a field `k` as a
-super-Weil algebra: its parity is the grade involution (`paritySuperAlgebra`), its augmentation is
-the scalar part `algebraMapInv`, and its order is `Module.finrank k V`, so that every ordered
-product of `Module.finrank k V + 1` elements with zero scalar part is zero. -/
+super-Weil algebra: its parity is the grade involution (`paritySuperCommAlgebra`), its
+augmentation is the scalar part `algebraMapInv`, and its order is `Module.finrank k V`, so that
+every ordered product of `Module.finrank k V + 1` elements with zero scalar part is zero. In
+characteristic two the parity eigenspaces coincide, and the native grading is
+`CliffordAlgebra.evenOdd 0`. -/
 def superWeilAlgebra : SuperWeilAlgebra k (ExteriorAlgebra k V) where
-  super := paritySuperAlgebra
+  super := paritySuperCommAlgebra
   augmentation := algebraMapInv
   augmentation_parity := algebraMapInv_involute k V
   moduleFinite := Module.Finite.of_basis (Module.finBasis k V).ExteriorAlgebra
