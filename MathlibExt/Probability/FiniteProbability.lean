@@ -506,6 +506,18 @@ lemma sampleVarUnbiased_eq_sum_div {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     sampleVarUnbiased x = (∑ i, (x i - sampleMean x) ^ 2) / ((Fintype.card ι : ℝ) - 1) :=
   rfl
 
+-- The divide-by-`(n - 1)` variance is `n / (n - 1)` times the divide-by-`n` one, for every `n`:
+-- for `n ≤ 1` both sides are `0`.
+lemma sampleVarUnbiased_eq_mul_sampleVar {ι : Type*} [Fintype ι] (x : ι → ℝ) :
+    sampleVarUnbiased x = Fintype.card ι / (Fintype.card ι - 1) * sampleVar x := by
+  rw [sampleVarUnbiased_eq_sum_div, sampleVar]
+  rcases eq_or_ne (Fintype.card ι : ℝ) 0 with hG | hG
+  · have : IsEmpty ι := Fintype.card_eq_zero_iff.mp (by exact_mod_cast hG)
+    simp
+  · rw [div_mul_eq_mul_div]
+    congr 1
+    field_simp
+
 lemma card_mul_sampleMean {ι : Type*} [Fintype ι] (x : ι → ℝ) :
     (Fintype.card ι : ℝ) * sampleMean x = ∑ i, x i := by
   rw [sampleMean_eq_sum_div, ← Fintype.expect_eq_sum_div_card, Fintype.card_mul_expect]

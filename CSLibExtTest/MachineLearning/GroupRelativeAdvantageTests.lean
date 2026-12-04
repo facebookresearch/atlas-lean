@@ -15,8 +15,9 @@ public import CSLibExt.MachineLearning.GroupRelativeAdvantage
 
 * The group of rewards `1, 0` has mean `1/2` and empirical variance `1/4` with divisor `G = 2`.
   With `ε = 3/4` the normalizer is `√(1/4 + 3/4) = 1` and the estimates are `1/2` and `-1/2`; with
-  `ε = 0` they are `1` and `-1`. With the divisor `G - 1 = 1` the variance is `1/2` and the
-  estimate of the first response for `ε = 0` is `√(1/2)`, the factor `√((G - 1) / G)`.
+  `ε = 0` they are `1` and `-1`. With the divisor `G - 1 = 1` the variance is `1/2`, and the
+  estimate of the first response for `ε = 0`, the sample z-score, is `√(1/2)`, the factor
+  `√((G - 1) / G)` times its estimate `1`.
 * A group of equal rewards has estimates `0` for every `ε`, `ε = 0` included.
 * Under a Dirac measure at `y₀` the population advantage is `(r x y - r x y₀) / √ε`.
 * Under the fair coin on `Bool`, the empirical distribution of the group `true, false`, the reward
@@ -30,7 +31,7 @@ namespace Cslib.MachineLearning.GroupRelativeAdvantageTests
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 open MathlibExt.Probability.FiniteProbability (sampleMean sampleVar sampleVarUnbiased
-  sampleVar_eq_zero_iff)
+  sampleVar_eq_zero_iff sampleZScore)
 open Cslib.MachineLearning.GroupRelativeAdvantage
 
 /-- The rewards `1, 0` of a group of two responses. -/
@@ -71,10 +72,10 @@ example : groupAdvantage r₂ 0 1 = -1 := by
 example (ε : ℝ) : groupAdvantage r₂ ε 0 + groupAdvantage r₂ ε 1 = 0 := by
   simpa [Fin.sum_univ_two] using sum_groupAdvantage r₂ ε
 
--- With the divisor `G - 1`, the estimate for `ε = 0` is `√((G - 1) / G) = √(1 / 2)` times `1`.
-example : (r₂ 0 - sampleMean r₂) / √(sampleVarUnbiased r₂) = √(1 / 2) := by
-  rw [sub_div_sqrt_sampleVarUnbiased_eq_mul_groupAdvantage_zero r₂ (by rw [sampleVar_r₂]; norm_num),
-    groupAdvantage_r₂_zero]
+-- With the divisor `G - 1`, the estimate for `ε = 0`, the sample z-score, is
+-- `√((G - 1) / G) = √(1 / 2)` times `1`.
+example : sampleZScore r₂ 0 = √(1 / 2) := by
+  rw [sampleZScore_eq_mul_groupAdvantage_zero, groupAdvantage_r₂_zero]
   norm_num
 
 -- A group of equal rewards has empirical variance `0` and estimates `0`, also for `ε = 0`.
