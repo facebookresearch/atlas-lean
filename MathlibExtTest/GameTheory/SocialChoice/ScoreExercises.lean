@@ -10,12 +10,12 @@ module
 public import MathlibExt.GameTheory.SocialChoice.GreedyManipulation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
 
 /-! # From a score to a winner
 
-Three voters submit `ABC`, two submit `BCA`. Plurality and Borda both use the same ranks,
-but assign different weights and elect different candidates. Source: Zwicker (2016), §§2.2–2.4.
+In this exercise three voters submit `ABC`, two submit `BCA`. Plurality and Borda both use the
+same ranks, but assign different weights and elect different candidates. The rules and axioms
+follow Zwicker, *Handbook of Computational Social Choice* (2016), §§2.2–2.4.
 -/
 
 namespace MathlibExtTest.GameTheory.SocialChoice.ScoreExercises
@@ -24,7 +24,7 @@ open MathlibExt.GameTheory.SocialChoice
 open ArrowWanted (Profile)
 
 /-- An integer score on a nonempty finite set of alternatives always has a winner. -/
-public theorem exists_score_winner {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
+private theorem exists_score_winner {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
     (score : X → ℤ) : (winners score).Nonempty := by
   classical
   obtain ⟨x, _, hx⟩ := Finset.exists_max_image Finset.univ score Finset.univ_nonempty
@@ -69,14 +69,28 @@ example : winners (fun _ : Fin 3 => (4 : ℤ)) = Finset.univ := by
   ext x
   simp [winners]
 
-/-- A fixed-priority choice from the tied set `{A,B}` cannot commute with swapping `A` and `B`.
-The set of co-winners is neutral; a deterministic choice *from that set alone* need not be. -/
-public theorem no_neutral_choice_from_binary_tie (choose : Finset Bool → Bool) :
-    ¬ (∀ s, s.Nonempty → choose (s.image (!·)) = !(choose s)) := by
-  intro hn
-  have image_all : (Finset.univ : Finset Bool).image (!·) = Finset.univ := by decide
-  have h := hn Finset.univ Finset.univ_nonempty
-  rw [image_all] at h
-  exact Bool.not_ne_self _ h.symm
+/-- Two voters submit opposite strict ballots on two alternatives. Swapping candidates has the
+same effect on this profile as swapping voters. A deterministic winner rule that is anonymous
+therefore cannot be neutral: neither candidate is fixed by the candidate swap. This is a
+profile-level impossibility even without a Pareto requirement. Source: Zwicker, §2.3. -/
+public theorem binary_anonymous_not_neutral (F : (Bool → Bool) → Bool)
+    (hAnon : ∀ p : Bool → Bool, F (fun i => p (!i)) = F p) :
+    ¬ ∀ p : Bool → Bool, F (fun i => !(p i)) = !(F p) := by
+  intro hNeutral
+  let split : Bool → Bool := id
+  have hSwap : (fun i => split (!i)) = fun i => !(split i) := rfl
+  have fixed := (hAnon split).symm.trans ((congrArg F hSwap).trans (hNeutral split))
+  exact Bool.not_ne_self _ fixed.symm
+
+-- Fixed priority picks A (false) on a tie. Even when the names on both ballots switch,
+-- the rule picks A again, not the relabeled winner B.
+private def priorityA (p : Bool → Bool) : Bool := p false && p true
+
+example : (∀ p : Bool → Bool, priorityA (fun i => p (!i)) = priorityA p) ∧
+    (priorityA id = false ∧ priorityA (fun i => !i) ≠ !(priorityA id)) := by
+  constructor
+  · intro p
+    exact Bool.and_comm _ _
+  · decide
 
 end MathlibExtTest.GameTheory.SocialChoice.ScoreExercises
