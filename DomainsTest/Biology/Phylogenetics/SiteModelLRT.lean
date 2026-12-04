@@ -18,7 +18,8 @@ Codon data on two codon states with unequal frequencies `1/4, 3/4`:
 
 * `CodonModelData.siteLik` unfolds to the column likelihood of the Goldman–Yang matrix; on a
   one-leaf tree it is the frequency of the observed codon (`3/4`, not `1/4`), and on a cherry with
-  branches of length `0` it is `3/4` for agreeing leaves and `0` for disagreeing ones.
+  branches of length `0`, for agreeing leaves it is the frequency of the shared codon (`3/4` when
+  both leaves show codon `1`), and `0` for disagreeing ones.
 * `CodonModelData.IsAdmissible` holds for the one-leaf data and fails for each violated clause
   alone (a branch of length `0`, a negative frequency, frequencies summing to `1/2`, `κ < 0`).
 * `SiteModel.siteLik` of M0, M1a, M2a, M7 and M8 at concrete parameters, with unequal class
@@ -74,7 +75,8 @@ example (ω : ℝ) : leafData.siteLik ω (fun _ => 1) = 3 / 4 := by
   rw [leafData_siteLik]
   rfl
 
-/-- On a cherry with branches of length `0`, agreeing leaves have likelihood `3/4`. -/
+/-- On a cherry with branches of length `0`, agreeing leaves showing codon `1` have likelihood
+`3/4`. -/
 example (ω : ℝ) : cherryData.siteLik ω ![1, 1] = 3 / 4 := by
   simp [CodonModelData.siteLik, BranchLengthTree.columnLik, BranchLengthTree.toTree, cherryData,
     FelsensteinPruning.likelihood_eq_sum_prune, FelsensteinPruning.prune, Pi.single_apply,
