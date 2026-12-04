@@ -130,12 +130,14 @@ arbitrary real numbers, and no initial condition or range of values is imposed.
 Source: C. M. Saad-Roy and A. Traulsen, Proc. Natl. Acad. Sci. USA 120 (2023) e2311584120, Model
 (eqs. 1–3 and the payoffs) and Materials and Methods B (eqs. 7–10, with `R = 1 - S - I`). -/
 structure IsSolution (β γ μ δ p ξ c q ν : ℝ) (S I x : ℝ → ℝ) : Prop where
-  /-- Births enter `S`, susceptibles are infected at rate `b(x) β I`, die or are vaccinated at
-  rate `μ + ν`, and recovered hosts lose immunity at rate `δ`. -/
+  /-- Unvaccinated births `μ (1 - q)` enter `S`; susceptibles are infected at per-capita rate
+  `b(x) β I` and die or are vaccinated at rate `μ + ν`; recovered hosts lose immunity at rate
+  `δ`. -/
   hasDerivAt_susceptible : ∀ t, 0 ≤ t → HasDerivAt S
     (μ * (1 - q) - transmissionFactor p (x t) * β * S t * I t - (μ + ν) * S t +
       δ * (1 - S t - I t)) t
-  /-- Infected hosts are infected at rate `b(x) β S I` and leave at rate `γ + μ`. -/
+  /-- New infections occur at rate `b(x) β S I`; infected hosts recover or die at per-capita
+  rate `γ + μ`. -/
   hasDerivAt_infected : ∀ t, 0 ≤ t → HasDerivAt I
     (transmissionFactor p (x t) * β * S t * I t - (γ + μ) * I t) t
   /-- The adherence share follows `ẋ = x (1 - x) (π_A - π_N)`. -/
@@ -252,8 +254,10 @@ private theorem isSolution_const_fullAdherence_iff {β γ μ δ p ξ c q ν S I 
       linarith
     · rw [hS2]; ring
 
--- With `0 < x < 1` and `I ≠ 0`, for `β, c, ξ ≠ 0`, `p ≠ 1`, `γ + μ ≠ 0` and a nonzero
--- denominator, the equilibria are the partial-adherence state `(Sₘ, Iₘ, xₘ)`.
+-- For real parameters with `β, c, ξ, 1 - p, γ + μ ≠ 0` and a nonzero denominator `d` below, and
+-- for `I ≠ 0` and `0 < x < 1`, `(S, I, x)` is an equilibrium iff `I = (μ (1 - q) + δ) / d`,
+-- `S = (1 - p) (γ + μ) ξ / c · I` and `x = (1 - (γ + μ) / (β S)) / (1 - p)`, where
+-- `d = (1 - p) (γ + μ) (μ + ν + δ) ξ / c + γ + μ + δ`.
 private theorem isSolution_const_partial_iff {β γ μ δ p ξ c q ν S I x : ℝ} (hI : I ≠ 0)
     (hx0 : 0 < x) (hx1 : x < 1) (hβ : β ≠ 0) (hc : c ≠ 0) (hξ : ξ ≠ 0) (hp : 1 - p ≠ 0)
     (hγμ : γ + μ ≠ 0)
@@ -615,9 +619,9 @@ private theorem stable_of_isHurwitz {β γ μ δ p ξ c q ν S₀ I₀ x₀ : �
     filter_upwards [eventually_ge_atTop 0] with t ht
     exact key S I x h h0 t ht
 
--- Proof-only: a real upper triangular `3 × 3` matrix (zero `(0, 2)`, `(1, 2)` entries) with
--- negative diagonal entries `d₁, d₂, d₃` is Hurwitz.
-private theorem isHurwitz_triangular {d₁ d₂ d₃ u : ℝ} (h₁ : d₁ < 0) (h₂ : d₂ < 0) (h₃ : d₃ < 0) :
+-- Proof-only: the matrix `[[d₁, u, 0], [0, d₂, 0], [0, 0, d₃]]` (the shape of the Jacobian at a
+-- disease-free equilibrium) with `d₁, d₂, d₃ < 0` is Hurwitz.
+private theorem isHurwitz_diseaseFree {d₁ d₂ d₃ u : ℝ} (h₁ : d₁ < 0) (h₂ : d₂ < 0) (h₃ : d₃ < 0) :
     (!![d₁, u, 0; 0, d₂, 0; 0, 0, d₃] : Matrix (Fin 3) (Fin 3) ℝ).IsHurwitz := by
   apply isHurwitz_of_routhHurwitz <;>
     simp only [Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
@@ -699,10 +703,10 @@ private theorem abs_sub_le_dist (a b c a' b' c' : ℝ) :
   exact ⟨le_max_left _ _, (le_max_left _ _).trans (le_max_right _ _),
     (le_max_right _ _).trans (le_max_right _ _)⟩
 
--- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`): if `(S₀, I₀)` is feasible and the
--- payoff difference `(1 - p) ξ β I₀ - c` of the point `(S₀, I₀, 0)` is positive, adherence grows
--- near it, so `(S₀, I₀, 0)` is not Lyapunov stable for the solutions starting in the feasible
--- region.
+-- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`, any real `ξ, c`): if `S₀, I₀ ≥ 0`,
+-- `S₀ + I₀ ≤ 1` and the payoff difference `(1 - p) ξ β I₀ - c` of the point `(S₀, I₀, 0)` is
+-- positive, adherence grows near it, so `(S₀, I₀, 0)` is not Lyapunov stable for the solutions
+-- starting in the feasible region.
 private theorem not_stable_of_adherence_grows {β γ μ δ p ξ c q ν S₀ I₀ : ℝ} (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (hν : 0 ≤ ν) (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1)
@@ -744,10 +748,10 @@ private theorem not_stable_of_adherence_grows {β γ μ δ p ξ c q ν S₀ I₀
     rw [payoff_sub]
     nlinarith [mul_nonneg hxt0 (sub_nonneg.2 hxr.le)]
 
--- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`): if `(S₀, I₀)` is feasible and the
--- payoff difference `(1 - p) ξ p β I₀ - c` of the point `(S₀, I₀, 1)` is negative, adherence
--- falls near it, so `(S₀, I₀, 1)` is not Lyapunov stable for the solutions starting in the
--- feasible region.
+-- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`, any real `ξ, c`): if `S₀, I₀ ≥ 0`,
+-- `S₀ + I₀ ≤ 1` and the payoff difference `(1 - p) ξ p β I₀ - c` of the point `(S₀, I₀, 1)` is
+-- negative, adherence falls near it, so `(S₀, I₀, 1)` is not Lyapunov stable for the solutions
+-- starting in the feasible region.
 private theorem not_stable_of_adherence_falls {β γ μ δ p ξ c q ν S₀ I₀ : ℝ} (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (hν : 0 ≤ ν) (hS₀ : 0 ≤ S₀) (hI₀ : 0 ≤ I₀) (hSI₀ : S₀ + I₀ ≤ 1)
@@ -793,9 +797,9 @@ private theorem not_stable_of_adherence_falls {β γ μ δ p ξ c q ν S₀ I₀
     rw [payoff_sub]
     nlinarith [mul_nonneg (sub_nonneg.2 hxt1) (by linarith : (0 : ℝ) ≤ x t - 1 / 2)]
 
--- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`): if `0 < S₀ ≤ 1` and the infection
--- growth rate `β S₀ - (γ + μ)` at `(S₀, 0, 0)` is positive, infection grows near it, so
--- `(S₀, 0, 0)` is not Lyapunov stable for the solutions starting in the feasible region.
+-- Proof-only (`β, γ, μ, δ, ν ≥ 0`, `p ≥ 0`, `0 ≤ q ≤ 1`, any real `ξ, c`): if `0 < S₀ ≤ 1` and
+-- the infection growth rate `β S₀ - (γ + μ)` at `(S₀, 0, 0)` is positive, infection grows near
+-- it, so `(S₀, 0, 0)` is not Lyapunov stable for the solutions starting in the feasible region.
 private theorem not_stable_of_infection_grows {β γ μ δ p ξ c q ν S₀ : ℝ} (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hp : 0 ≤ p) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     (hν : 0 ≤ ν) (hS₀ : 0 < S₀) (hS₁ : S₀ ≤ 1) (hR : 0 < β * S₀ - (γ + μ)) :
@@ -929,7 +933,8 @@ private theorem lyapDeriv_eq {β γ μ δ p ξ c S₀ I₀ S I x : ℝ} (hβ : �
 -- Bound on the derivative of `lyap` near `(S₀, I₀, 0)` on the side `x ≥ 0`: for `β, γ, ξ > 0`,
 -- `0 ≤ p ≤ 1`, `0 < S₀ ≤ 1`, `I₀ > 0`, an equilibrium as in `lyapDeriv_eq`, a payoff difference
 -- `(1 - p) ξ β I₀ - c ≤ 0` there, `|S - S₀|, |I - I₀| ≤ r`, `0 ≤ x ≤ r` and `r` at most
--- `1 / 2`, `I₀ / 2`, `I₀ / (6 + I₀)` and `(1 - p)² S₀ I₀ / 12`.
+-- `1 / 2`, `I₀ / 2`, `I₀ / (6 + I₀)` and `(1 - p)² S₀ I₀ / 12`, the derivative is at most
+-- `-((μ + δ) (S + I - S₀ - I₀)² + γ (I - I₀)² / 2 + γ (1 - p)² S₀ I₀ x² / 8)`.
 private theorem lyapDeriv_le {β γ μ δ p ξ c S₀ I₀ S I x r : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
     (hξ : 0 < ξ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hS₀ : 0 < S₀) (hS₁ : S₀ ≤ 1) (hI₀ : 0 < I₀)
     (hE : β * S₀ = γ + μ) (hN₀ : (μ + δ) * (1 - S₀ - I₀) = γ * I₀)
@@ -1034,8 +1039,8 @@ private theorem lyapDeriv_le {β γ μ δ p ξ c S₀ I₀ S I x r : ℝ} (hβ :
       γ * r * x ^ 2 = γ * r * (3 / I₀ + 1 / 2) * v ^ 2 + 3 / 2 * (γ * r) * x ^ 2 := by ring
   linarith
 
--- Lower bound on `lyap` (any real `S, I, x`), for `β, I₀ > 0`, `γ ≥ 0`, with
--- `c₀ = min (1 / 4) (γ / (2 β I₀) / 3)`.
+-- Lower bound on `lyap` (any real `S, I, x`), for `β, I₀ > 0`, `γ ≥ 0`:
+-- `lyap ≥ c₀ ((S - S₀)² + (I - I₀)²) + γ S₀ x / (ξ β)` with `c₀ = min (1 / 4) (γ / (2 β I₀) / 3)`.
 private theorem lyap_ge {β γ ξ S₀ I₀ S I x : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) (hI₀ : 0 < I₀) :
     min (1 / 4) (γ / (2 * β * I₀) / 3) * ((S - S₀) ^ 2 + (I - I₀) ^ 2) +
         γ * S₀ / (ξ * β) * x ≤ lyap β γ ξ S₀ I₀ S I x := by
@@ -1131,6 +1136,7 @@ private structure NoAdherenceHyp (β γ μ δ p ξ c S₀ I₀ : ℝ) : Prop whe
 private noncomputable def trapRadius (p S₀ I₀ : ℝ) : ℝ :=
   min (1 / 2) (min (I₀ / 2) (min (I₀ / (6 + I₀)) ((1 - p) ^ 2 * S₀ * I₀ / 12)))
 
+-- `trapRadius` is positive for `p < 1`, `S₀ > 0` and `I₀ > 0`.
 private theorem trapRadius_pos {p S₀ I₀ : ℝ} (hp : p < 1) (hS₀ : 0 < S₀) (hI₀ : 0 < I₀) :
     0 < trapRadius p S₀ I₀ := by
   have : 0 < 1 - p := by linarith
@@ -1138,7 +1144,8 @@ private theorem trapRadius_pos {p S₀ I₀ : ℝ} (hp : p < 1) (hS₀ : 0 < S�
   refine lt_min (by norm_num) (lt_min (by linarith) (lt_min (by positivity) (by positivity)))
 
 -- Under `NoAdherenceHyp`, at a point within sup distance `< trapRadius` of `(S₀, I₀, 0)` with
--- `x ≥ 0`, the derivative of `lyap` is at most `-((μ + δ) n² + γ v² / 2 + c₂ x²)`.
+-- `x ≥ 0`, the derivative of `lyap` is at most
+-- `-((μ + δ) (S + I - S₀ - I₀)² + γ (I - I₀)² / 2 + γ (1 - p)² S₀ I₀ x² / 8)`.
 private theorem lyapDeriv_le_of_dist {β γ μ δ p ξ c S₀ I₀ S I x : ℝ}
     (H : NoAdherenceHyp β γ μ δ p ξ c S₀ I₀) (hx : 0 ≤ x)
     (hd : dist (S, I, x) (S₀, I₀, 0) < trapRadius p S₀ I₀) :
@@ -1159,7 +1166,8 @@ private theorem lyapDeriv_le_of_dist {β γ μ δ p ξ c S₀ I₀ S I x : ℝ}
 
 -- Trap: under `NoAdherenceHyp`, for `0 < ε ≤ trapRadius`, a solution of the model without
 -- vaccination with `x(0) ≥ 0` that starts within `ε` of `(S₀, I₀, 0)` with
--- `lyap < min (c₀ ε²) (κ ε)` stays within `ε` of `(S₀, I₀, 0)` for all `t ≥ 0`.
+-- `lyap < min (c₀ ε²) (κ ε)`, where `c₀ = min (1 / 4) (γ / (2 β I₀) / 3)` and
+-- `κ = γ S₀ / (ξ β)`, stays within `ε` of `(S₀, I₀, 0)` for all `t ≥ 0`.
 private theorem trap {β γ μ δ p ξ c S₀ I₀ ε : ℝ} (H : NoAdherenceHyp β γ μ δ p ξ c S₀ I₀)
     (hε : 0 < ε) (hεr : ε ≤ trapRadius p S₀ I₀) {S I x : ℝ → ℝ}
     (hsol : IsSolution β γ μ δ p ξ c 0 0 S I x) (hx0 : 0 ≤ x 0)
@@ -1495,7 +1503,7 @@ private theorem diseaseFree_clauses {β γ μ δ p ξ c q ν : ℝ} (hβ : 0 < �
       rw [this, div_lt_one hγμ] at hR
       linarith
     have hH : (jacobian β γ μ δ p ξ c ν Sf 0 0).IsHurwitz := by
-      rw [hJ]; exact isHurwitz_triangular (by linarith) hneg (by linarith)
+      rw [hJ]; exact isHurwitz_diseaseFree (by linarith) hneg (by linarith)
     obtain ⟨h1, η, hη, h2⟩ := stable_of_isHurwitz (q := q) heq hH
     exact ⟨fun ε hε => (h1 ε hε).imp fun η' hη' => ⟨hη'.1, fun S I x h _ => hη'.2 S I x h⟩,
       η, hη, fun S I x h _ => h2 S I x h⟩
