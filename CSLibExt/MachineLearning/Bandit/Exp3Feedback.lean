@@ -19,12 +19,15 @@ Corollary 3.2). Under bandit feedback the learner sees only the reward of the ar
 Exp3 replaces the unseen reward vector by the importance-weighted estimate
 `ĝ(a) = x 1[a = I] / p(I)`.
 
-Exp3's exponential weights already make every probability positive; its uniform mixing adds the
-floor `γ / k` (`exp3Prob_ge`), which bounds every estimate by `k / γ` as Auer et al.'s analysis
-needs.
+For `γ ∈ (0, 1]`, Exp3's exponential weights already make every probability positive; its
+uniform mixing adds the floor `γ / k` (`exp3Prob_ge`), which, for rewards in `[0, 1]`, bounds
+every estimate by `k / γ` as Auer et al.'s analysis needs. The weighted sums below are algebraic
+identities for any vector `p`; they are means when `p` is a probability vector.
 
 ## Main results
 
+* `exp3Est_succ`: Exp3's estimated cumulative rewards add one `importanceEstimate` per round (a
+  raw identity for every real `γ`; for `γ ∈ (0, 1]` the probabilities are the policy's).
 * `sum_mul_importanceEstimate`: one round of importance weighting is unbiased for an arm of positive
   sampling probability; `sum_mul_importanceEstimate_of_eq_zero`: an arm that is never sampled has
   mean estimate `0`, so the estimate is biased exactly when that arm's reward is nonzero.
@@ -40,9 +43,10 @@ needs.
   (`SameFeedback.xTab_ne_yTab`); a policy that plays arm `1` would, too.
 * `sqrt_mul_log_div_two_le_two_mul_sqrt`: the tuned full-information bound `√(T log k / 2)` is
   below the tuned Exp3 bound `2 √((e - 1) T k log k)`.
-* `SameFeedback.actionLaw_apply_eq_of_firstReward_eq`: on two rounds, two tables that agree on
-  arm `0` in the first round give every arm sequence starting with arm `0` the same probability
-  under every policy, even though the second round's play depends on what was observed.
+* `SameFeedback.actionLaw_apply_eq_of_firstReward_eq`: for any number of arms, two two-round
+  tables that agree on arm `j` in the first round give every arm sequence starting with arm `j`
+  the same probability under every policy, even though the second round's play depends on what
+  was observed.
 -/
 
 @[expose] public section
@@ -82,6 +86,18 @@ theorem sum_mul_importanceEstimate_of_eq_zero {p x : Fin k → ℝ} (j : Fin k) 
   rw [Finset.sum_eq_single j (fun b _ hb => by rw [ite_eq_right (fun h => hb h.symm), mul_zero])
     (fun h => absurd (Finset.mem_univ j) h), ite_eq_left rfl, hp, zero_mul]
 
+/-- **Exp3's estimate is importance weighting**: for every real `γ`, each round adds to the
+estimated cumulative reward of arm `j` the importance-weighted estimate of `j`
+(`importanceEstimate`) for the arm drawn in that round, its observed reward, and the vector
+`exp3Prob γ` at the start of the round. For `γ ∈ (0, 1]` that vector is Exp3's sampling
+distribution (`exp3_apply_toReal`). -/
+theorem exp3Est_succ (γ : ℝ) {t : ℕ} (h : Fin (t + 1) → Fin k × ℝ) (j : Fin k) :
+    exp3Est γ (t + 1) h j = exp3Est γ t (Fin.init h) j +
+      importanceEstimate j (fun _ => (h (Fin.last t)).2) (exp3Prob γ (exp3Est γ t (Fin.init h)))
+        (h (Fin.last t)).1 := by
+  simp only [exp3Est, importanceEstimate]
+  split_ifs with hj <;> simp [hj]
+
 /-- Before any observation the Exp3 probabilities are `1 / k`, for every real `γ`. -/
 theorem exp3Prob_zero [NeZero k] (γ : ℝ) (a : Fin k) : exp3Prob γ 0 a = 1 / k := by
   have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne k)
@@ -119,10 +135,10 @@ noncomputable def pathRegret [NeZero k] {T : ℕ} (x : Fin T → Fin k → ℝ) 
 
 namespace SameFeedback
 
-/-- A one-round table: arm `0` pays `1 / 2`, arm `1` pays `0`. -/
+/-- A one-round, two-armed table: arm `0` pays `1 / 2`, arm `1` pays `0`. -/
 noncomputable def xTab : Fin 1 → Fin 2 → ℝ := fun _ => ![1 / 2, 0]
 
-/-- A one-round table: arm `0` pays `1 / 2`, arm `1` pays `1`. -/
+/-- A one-round, two-armed table: arm `0` pays `1 / 2`, arm `1` pays `1`. -/
 noncomputable def yTab : Fin 1 → Fin 2 → ℝ := fun _ => ![1 / 2, 1]
 
 /-- Playing arm `0`. -/
@@ -147,6 +163,7 @@ theorem actionLaw_xTab_eq_yTab (π : Policy 2) : actionLaw π xTab = actionLaw �
     exact s.elim0
   simp only [actionLaw, h]
 
+/-- On `xTab`, playing arm `0` has realized regret `0`: arm `0` is the best arm. -/
 theorem pathRegret_xTab : pathRegret xTab playZero = 0 := by
   have : univ.sup' univ_nonempty (fun i ↦ ∑ t, xTab t i) = 1 / 2 :=
     le_antisymm (sup'_le _ _ fun i _ => by fin_cases i <;> norm_num [xTab])
@@ -154,6 +171,7 @@ theorem pathRegret_xTab : pathRegret xTab playZero = 0 := by
   simp only [pathRegret, this]
   simp [xTab, playZero]
 
+/-- On `yTab`, playing arm `0` has realized regret `1 / 2`: arm `1` pays `1`. -/
 theorem pathRegret_yTab : pathRegret yTab playZero = 1 / 2 := by
   have : univ.sup' univ_nonempty (fun i ↦ ∑ t, yTab t i) = 1 :=
     le_antisymm (sup'_le _ _ fun i _ => by fin_cases i <;> norm_num [yTab])
@@ -162,8 +180,9 @@ theorem pathRegret_yTab : pathRegret yTab playZero = 1 / 2 := by
   simp [yTab, playZero]
   norm_num
 
-/-- **The realized regret is not a function of the bandit feedback**: no rule that reads the
-history of play can report the realized regret on both tables. -/
+/-- **The realized regret is not a function of the bandit feedback**: on the two one-round,
+two-armed tables `xTab` and `yTab`, no rule that reads the history of playing arm `0` can report
+the realized regret on both. -/
 theorem not_exists_regret_of_feedback :
     ¬∃ f : (Fin 1 → Fin 2 × ℝ) → ℝ, f (history xTab playZero) = pathRegret xTab playZero ∧
       f (history yTab playZero) = pathRegret yTab playZero := by
@@ -172,12 +191,13 @@ theorem not_exists_regret_of_feedback :
   rw [pathRegret_yTab, hx] at hy
   norm_num at hy
 
-/-- **Same first observation, same path probabilities, over two rounds.** If two two-round tables
-give arm `0` the same first-round reward, every policy gives every arm sequence that starts with
-arm `0` the same probability on both tables: the second round's draw depends on the observed
-history, and that history is the same. (The second-round rewards on the path may differ.) -/
-theorem actionLaw_apply_eq_of_firstReward_eq (π : Policy 2) (x y : Fin 2 → Fin 2 → ℝ)
-    (h : x 0 0 = y 0 0) (a : Fin 2 → Fin 2) (ha : a 0 = 0) : actionLaw π x a = actionLaw π y a := by
+/-- **Same first observation, same path probabilities, over two rounds.** For any number `k` of
+arms and two two-round reward tables `x` and `y` that give arm `j` the same first-round reward,
+every policy gives every arm sequence that starts with arm `j` the same probability on both
+tables: the second round's draw depends on the observed history, and that history is the same.
+(The second-round rewards on the path may differ.) -/
+theorem actionLaw_apply_eq_of_firstReward_eq (π : Policy k) (x y : Fin 2 → Fin k → ℝ) (j : Fin k)
+    (h : x 0 j = y 0 j) (a : Fin 2 → Fin k) (ha : a 0 = j) : actionLaw π x a = actionLaw π y a := by
   rw [actionLaw_apply, actionLaw_apply, Fin.prod_univ_two, Fin.prod_univ_two]
   have h0 : Fin.take 0 (Nat.zero_le 2) (history x a) = Fin.take 0 (Nat.zero_le 2) (history y a) :=
     funext fun s => s.elim0
