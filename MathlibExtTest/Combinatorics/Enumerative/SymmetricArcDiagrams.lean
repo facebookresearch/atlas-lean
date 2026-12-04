@@ -34,8 +34,8 @@ example : (![2, 3, 0, 1] : Fin 4 → Fin 4) ∈ crossingDiagrams 4 := by
 example : (![1, 0] : Fin 2 → Fin 2) ∉ crossingDiagrams 2 := by
   simp only [crossingDiagrams, mem_filter, mem_univ, true_and]; decide
 
--- A three-cycle is not an involution.
-example : (![1, 2, 0] : Fin 3 → Fin 3) ∉ crossingDiagrams 3 := by
+-- A three-cycle with no arc between adjacent nodes is still not an involution.
+example : (![2, 0, 1] : Fin 3 → Fin 3) ∉ crossingDiagrams 3 := by
   simp only [crossingDiagrams, mem_filter, mem_univ, true_and]; decide
 
 -- Isolated nodes are the fixed points.
@@ -129,6 +129,9 @@ example : symmetricCrossingTotal 3 = 2 := by
   exact h
 example : symmetricCrossingTotal 3 ≠ 3 := by decide
 
+-- `Q_4 = 3`, while `P_4 = 5`.
+example : symmetricCrossingTotal 4 = 3 := by decide
+
 /-! ### Diagrams of Bell type -/
 
 /-- **Eight-node partition with four blocks.** The partition `1368 | 2 | 47 | 5` of the nodes
@@ -144,6 +147,13 @@ def example8 : Fin 8 → Fin 8 → Bool := fun i j =>
 example : example8 ∈ bellDiagrams 8 := by
   simp only [bellDiagrams, mem_filter, mem_univ, true_and]; decide
 example : (blocks example8).card = 4 := by decide
+
+-- The blocks `1368` and `47` are classes (nodes `0, 2, 5, 7` and `3, 6` of `Fin 8`); the
+-- mirror `25` of `47` and a proper part of `1368` are not.
+example : ({0, 2, 5, 7} : Finset (Fin 8)) ∈ blocks example8 := by decide
+example : ({3, 6} : Finset (Fin 8)) ∈ blocks example8 := by decide
+example : ({1, 4} : Finset (Fin 8)) ∉ blocks example8 := by decide
+example : ({0, 2, 5} : Finset (Fin 8)) ∉ blocks example8 := by decide
 example : example8 ∉ symmetricBellDiagrams 8 := by
   simp only [symmetricBellDiagrams, bellDiagrams, mem_filter, mem_univ, true_and]; decide
 
