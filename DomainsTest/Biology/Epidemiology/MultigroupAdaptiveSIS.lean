@@ -35,7 +35,7 @@ awareness `1` (`params b`):
 * the awareness functions of `params b` are twice continuously differentiable on `[0, 1]³`, so for
   `b = 1` the main theorem shows that the disease-free equilibrium is not Lyapunov stable; and for
   every `b > 0`, every feasible state is the initial state of a solution (the field is polynomial
-  and points inward on the feasible box).
+  and points inward on the feasible box), so `Params.not_isStableDFE` shows it too for `b = 1`.
 
 Positive link creation cannot be dropped from `Params.exists_endemic_of_sum` and
 `Params.exists_endemic_of_one_lt_R0`, so the source's Theorem 5 and its Conjecture 6 are false as
@@ -266,6 +266,12 @@ theorem params_exists_solution (b : ℝ) (hb : 0 < b) (y₀ : Fin 2 → ℝ) (z�
     simp [hx0, hx₀]
   · funext i j
     simp [hx0, hx₀]
+
+/-- For `b = 1` (`R₀ = 2`), `Params.not_isStableDFE` gives the instability from the existence of
+solutions, with no regularity of the awareness functions used. -/
+example : ¬ (params 1 one_pos).IsStableDFE :=
+  (params 1 one_pos).not_isStableDFE (by rw [params_R0]; norm_num)
+    (params_exists_solution 1 one_pos)
 
 /-- The awareness functions of `params b` are twice continuously differentiable on `[0, 1]³`. -/
 theorem params_contDiffOn (b : ℝ) (hb : 0 < b) (i j : Fin 2) :

@@ -55,8 +55,7 @@ vanishes.
   `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))` (`Params.R0_homogeneous`);
 * if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1` and `R₀ = ρ((β_ij / δ_i))`, the
   reproduction number of NIMFA on the static network (`Params.zDFE_eq_one_of_fbr_zero`,
-  `Params.nextGenMatrix_of_fbr_zero`; it is also the persistence number `ρ(β V⁻¹)` of the static
-  network);
+  `Params.nextGenMatrix_of_fbr_zero`);
 * if every `f^br_ij` is non-decreasing and every `f^cr_ij` non-increasing on `[0, 1]³`, both
   continuous at `0` within `[0, 1]³`, and `R₀ < 1`, the disease-free equilibrium is Lyapunov
   stable and attracts every solution (`Params.isStableDFE_and_isGloballyAttractingDFE`);
@@ -72,6 +71,8 @@ Not part of that statement, each a declaration of its own:
 * `Params.exists_escape` (derived here): if `R₀ > 1`, there is `ε > 0` such that every solution
   with every initial prevalence positive leaves the `ε`-neighbourhood of the disease-free
   equilibrium;
+* `Params.not_isStableDFE` (derived here): if `R₀ > 1` and every feasible state starts a
+  solution, the disease-free equilibrium is not Lyapunov stable;
 * `Params.exists_endemic_of_sum` (derived here): if the awareness functions are continuous on
   `[0, 1]³`, every `f^cr_ij` is positive there, and the minimum row sum or the minimum column sum
   of `F` exceeds `1`, then there is an equilibrium with every prevalence positive. The source's
@@ -101,7 +102,7 @@ the equilibrium link densities, maps that compact convex set into itself, and Br
 * M. A. Achterberg, M. Sensi and S. Sottile, *A minimal model for multigroup adaptive SIS
   epidemics*, Chaos 35 (2025) 033127, https://doi.org/10.1063/5.0246228; numbering of
   arXiv:2407.17639v3: Section 2, Eq. (2) (the model); Section 3, the disease-free equilibrium,
-  Eqs. (3)–(4) (`R₀` and `F`), Theorem 2, Corollary 4 and Theorem 5.
+  Eqs. (3)–(4) (`R₀` and `F`), Theorem 2, Corollary 4, Theorem 5 and Conjecture 6.
 * P. van den Driessche and J. Watmough, *Reproduction numbers and sub-threshold endemic
   equilibria for compartmental models of disease transmission*, Math. Biosci. 180 (2002) 29–48.
 -/
@@ -1017,8 +1018,8 @@ every community `i` has `‖y(t)‖ ≥ ε` or `‖z(t) - z^DFE‖ ≥ ε` (sup 
 No regularity of the awareness functions is assumed.
 
 Derived here, not stated in the source: Corollary 4 of M. A. Achterberg, M. Sensi and S.
-Sottile, Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), states only that the
-disease-free equilibrium is locally unstable when `R₀ > 1`. -/
+Sottile, Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), states that "the DFE is
+locally (hence, globally) unstable when `R₀ > 1`"; it does not state this uniform escape. -/
 theorem exists_escape [Nonempty ι] (hR : 1 < p.R0) :
     ∃ ε > 0, ∀ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z → (∀ i, 0 < y 0 i) →
       ∃ t, 0 ≤ t ∧ (ε ≤ ‖y t‖ ∨ ε ≤ ‖z t - p.zDFE‖) := by
@@ -1172,9 +1173,19 @@ theorem exists_escape [Nonempty ι] (hR : 1 < p.R0) :
   rw [mul_comm] at hexp
   linarith
 
--- If every feasible initial state starts some solution, the escape of `exists_escape` makes the
--- disease-free equilibrium not Lyapunov stable.
-private theorem not_isStableDFE [Nonempty ι] (hR : 1 < p.R0)
+/-- **Instability of the disease-free equilibrium of the multigroup adaptive NIMFA model when
+`R₀ > 1` and solutions exist.** Let `p` be parameters of the model (`Params`) with at least one
+community, with `R₀ = ρ(M V⁻¹)` (`Params.R0`) exceeding `1`, and suppose that every feasible state
+`(y₀, z₀)` (`IsFeasible`) is the initial state of some solution (`Params.IsSolution`). Then the
+disease-free equilibrium is not Lyapunov stable (`Params.IsStableDFE`). No regularity of the
+awareness functions is assumed; the proof uses the uniform escape of `Params.exists_escape`.
+
+Derived here, not stated in the source: Corollary 4 of M. A. Achterberg, M. Sensi and S.
+Sottile, Chaos 35 (2025) 033127 (numbering of arXiv:2407.17639v3), states that "the DFE is
+locally (hence, globally) unstable when `R₀ > 1`", for the source's model; this form, with the
+existence of solutions as a hypothesis in place of twice continuously differentiable awareness
+functions (item 6 of `reproductionNumber_and_equilibria`), is ours. -/
+theorem not_isStableDFE [Nonempty ι] (hR : 1 < p.R0)
     (hex : ∀ (y₀ : ι → ℝ) (z₀ : ι → ι → ℝ), IsFeasible y₀ z₀ →
       ∃ (y : ℝ → ι → ℝ) (z : ℝ → ι → ι → ℝ), p.IsSolution y z ∧ y 0 = y₀ ∧ z 0 = z₀) :
     ¬ p.IsStableDFE := by
@@ -1762,18 +1773,18 @@ communities and `p` parameters of the model (`Params`: curing rates `δ_i > 0`; 
 3. if `δ_i = δ`, `β_ij = β`, `ζ_ij = ζ`, `ξ_ij = ξ`, `f^br_ij = f^br` and `f^cr_ij = f^cr` for all
    `i, j`, then `R₀ = n (β / δ) ξ f^cr(0) / (ζ f^br(0) + ξ f^cr(0))`;
 4. if `f^br_ij(0) = 0` for all `i, j`, then every `z^DFE_ij = 1` and `R₀ = ρ((β_ij / δ_i)_{i,j})`,
-   the reproduction number of NIMFA on the static network (also its persistence number
-   `LevinsNetwork.persistenceNumber β δ`);
+   the reproduction number of NIMFA on the static network;
 5. (after their Theorem 2) if every `f^br_ij` is non-decreasing and every `f^cr_ij`
    non-increasing on `[0, 1]³` for the componentwise order, every `f^br_ij` and every `f^cr_ij` is
    continuous at `0` within `[0, 1]³`, and `R₀ < 1`, then the disease-free equilibrium
    `(0, z^DFE)` is Lyapunov stable (`Params.IsStableDFE`) and every solution tends to it
    (`Params.IsGloballyAttractingDFE`);
-6. (their Corollary 4) if `R₀ > 1` and every `f^br_ij` and every `f^cr_ij` is twice
+6. (after their Corollary 4) if `R₀ > 1` and every `f^br_ij` and every `f^cr_ij` is twice
    continuously differentiable on `[0, 1]³` (`ContDiffOn ℝ 2` on the cube, where the awareness
    functions are used), the disease-free equilibrium is not Lyapunov stable. The proof starts a
    solution at every feasible state: the right-hand side is then Lipschitz on the feasible box and
-   points into it on its faces (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`).
+   points into it on its faces (`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`), so
+   `Params.not_isStableDFE` applies.
 
 Solutions (`Params.IsSolution`) are trajectories in the feasible region `[0, 1]^{n + n²}`,
 differentiable at every `t > 0` and right-differentiable at `0`, with derivative given by the
