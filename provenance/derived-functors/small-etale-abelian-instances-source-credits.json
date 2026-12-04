@@ -1,0 +1,14 @@
+{
+  "description": "The common coefficient instances are extracted once from the existing small-etale MathlibExt provider.",
+  "files": [
+    {
+      "path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleAbelianSheafInstances.lean",
+      "published_sha256": "7bcff68c7ad6a8579bc4e2d072cc950e80c827e700515da63aac5621585ed040",
+      "classification": "native-construction extraction with canonical Scheme namespace",
+      "source_repository": "https://github.com/facebookresearch/atlas-lean",
+      "source_commit": "5ae9d149358b772bf40a7a66d5f6d70a7b963e29",
+      "source_path": "MathlibExt/AlgebraicGeometry/Sites/SmallEtaleCoefficientSections.lean",
+      "source_sha256": "cd10cda568d8d67fe6f957b53aa5dd3cc4ebc5918592b3bba2804ca81e8d6a8b"
+    }
+  ]
+}

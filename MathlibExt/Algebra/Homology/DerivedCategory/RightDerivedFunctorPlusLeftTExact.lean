@@ -7,13 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Released under Apache 2.0 license.
+Portions of this file are adapted from:
 
-The lower-bound argument is adapted from the proof of
-`isGE_rightDerivedFunctorPlus_obj` in AxiomMath/Stacks,
-`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Leray.lean`, revision
-ea58435651f8d008abd1b5ec5e534e75a56957bb.
+`StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Leray.lean`
+(AxiomMath/Stacks, https://github.com/AxiomMath/Stacks,
+revision ea58435651f8d008abd1b5ec5e534e75a56957bb):
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The source files carry no individual author or copyright notice.
+Modification notice: retain the lower-bound argument through an injective model and its derived unit, using the stated independent category and localization universes.
 -/
+
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
@@ -22,10 +25,16 @@ public import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
 /-!
 # Left t-exactness of the bounded-below right-derived functor
 
-An additive functor between abelian categories has a left t-exact bounded-below
-right-derived functor whenever its source has enough injectives. The proof uses
-an injective replacement with the same lower bound and the actual derived unit
-on that replacement. No acyclicity or exactness of the original functor is needed.
+For an additive functor between abelian categories whose source has enough
+injectives, `R⁺F` sends `D^{≥n}` into `D^{≥n}` for every integer `n`.
+An injective model with that lower bound computes the derived image.
+
+## References
+
+* C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10,
+  "The Derived Category".
+* The Stacks Project, "Derived Categories", revision
+  `a04446e57ec1fbc252a871afcec7752fb2807b14`.
 -/
 
 @[expose] public section
@@ -40,24 +49,24 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [Abelian C] [Abelian D] [HasDerivedCategory.{w₁} C] [HasDerivedCategory.{w₂} D]
   [EnoughInjectives C] (F : C ⥤ D) [F.Additive]
 
-/-- The native bounded-below right-derived functor preserves every lower
-cohomological bound. -/
+/-- `R⁺F` sends complexes whose cohomology vanishes below `n` to complexes
+with the same vanishing bound. -/
 theorem rightDerivedFunctorPlus_obj_isGE (X : DerivedCategory.Plus C) (n : ℤ)
     [X.IsGE n] : (F.rightDerivedFunctorPlus.obj X).IsGE n := by
   obtain ⟨L, hL, ⟨e⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso X n
-  letI := hL
+  haveI := hL
   let I := (InjectiveObject.ι C).mapCochainComplexPlus.obj L
-  letI hFI : (F.mapCochainComplexPlus.obj I).obj.IsStrictlyGE n := by
+  haveI hFI : (F.mapCochainComplexPlus.obj I).obj.IsStrictlyGE n := by
     dsimp [I, Functor.mapCochainComplexPlus]
     infer_instance
-  letI hQFI : (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n := by
+  haveI hQFI : (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n := by
     rw [← DerivedCategory.Plus.isGE_ι_obj_iff]
     change (DerivedCategory.Q.obj (F.mapCochainComplexPlus.obj I).obj).IsGE n
     infer_instance
-  letI hunit : IsIso (F.rightDerivedFunctorPlusUnit.app I) := by
+  haveI hunit : IsIso (F.rightDerivedFunctorPlusUnit.app I) := by
     dsimp only [I]
     infer_instance
-  letI hUnitSource : DerivedCategory.Plus.TStructure.t.IsGE
+  haveI hUnitSource : DerivedCategory.Plus.TStructure.t.IsGE
       ((F.mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q).obj I) n := by
     change (DerivedCategory.Plus.Q.obj (F.mapCochainComplexPlus.obj I)).IsGE n
     exact hQFI
@@ -76,7 +85,7 @@ theorem isZero_rightDerivedFunctorPlus_homology_of_lt (X : DerivedCategory.Plus 
     (n i : ℤ) [X.IsGE n] (hi : i < n) :
     IsZero ((DerivedCategory.Plus.homologyFunctor D i).obj
       (F.rightDerivedFunctorPlus.obj X)) := by
-  letI := F.rightDerivedFunctorPlus_obj_isGE X n
+  haveI := F.rightDerivedFunctorPlus_obj_isGE X n
   exact DerivedCategory.Plus.isZero_homology_of_isGE _ n i hi
 
 end CategoryTheory.Functor

@@ -1,11 +1,11 @@
 /-
-Author: @toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-The native right-derived transformation interface used here is from
-Mathlib/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlus.lean.
-Copyright (c) 2026 Joël Riou. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusModelComparison
@@ -13,9 +13,17 @@ public import MathlibExt.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlu
 /-!
 # Naturality of bounded-below derived-model comparisons
 
-The comparison is natural for actual maps of injective models lying over a
-cochain map. A natural transformation of coefficient functors gives the
-corresponding square through the native right-derived transformation.
+A commuting square of injective-model augmentations gives a commuting
+square of their right-derived comparisons. A natural transformation of
+additive coefficient functors intertwines the same comparisons through
+its right-derived transformation.
+
+## References
+
+* C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10,
+  "The Derived Category".
+* The Stacks Project, "Derived Categories", revision
+  `a04446e57ec1fbc252a871afcec7752fb2807b14`.
 -/
 
 @[expose] public section
@@ -33,8 +41,7 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
   {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]
   (F : C ⥤ D) [F.Additive]
 
-/-- A commuting square of actual augmentations gives the naturality square of derived
-model comparisons. -/
+/-- A commuting square of model augmentations induces a commuting square of derived-model comparisons. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelIso_naturality
     {K L : CochainComplex.Plus C}
@@ -47,7 +54,7 @@ theorem rightDerivedFunctorPlusModelIso_naturality
         (F.rightDerivedFunctorPlusModelIso S).hom =
       (F.rightDerivedFunctorPlusModelIso R).hom ≫
         F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map f) := by
-  letI : IsIso (DerivedCategory.Plus.Q.map S.w) :=
+  haveI : IsIso (DerivedCategory.Plus.Q.map S.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) S.w S.hw
   apply (cancel_mono (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map S.w))).1
   have hd := congrArg
@@ -67,7 +74,7 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
   {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]
   {F G : C ⥤ D} [F.Additive] [G.Additive]
 
-/-- Coefficient transformations commute with the actual injective-model comparison. -/
+/-- A natural transformation of additive functors intertwines their injective-model comparisons. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusModelIso_naturality (τ : F ⟶ G)
     {K : CochainComplex.Plus C}
@@ -77,7 +84,7 @@ theorem rightDerivedFunctorPlusModelIso_naturality (τ : F ⟶ G)
       DerivedCategory.Plus.Q.map (τ.mapCochainComplexPlus.app
           ((InjectiveObject.ι C).mapCochainComplexPlus.obj R.X₁)) ≫
         (G.rightDerivedFunctorPlusModelIso R).hom := by
-  letI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
+  haveI : IsIso (DerivedCategory.Plus.Q.map R.w) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C) R.w R.hw
   apply (cancel_mono (G.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map R.w))).1
   have hτ := τ.rightDerivedFunctorPlus.naturality (DerivedCategory.Plus.Q.map R.w)

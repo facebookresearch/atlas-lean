@@ -1,13 +1,9 @@
 /-
-Copyright (c) 2026 Toskua. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-The bounded-below derived-functor construction is supplied by
-`Mathlib/Algebra/Homology/DerivedCategory/RightDerivedFunctorPlus.lean`:
-Copyright (c) 2026 Joël Riou. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Joël Riou
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
 module
@@ -20,14 +16,25 @@ public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
 meta import Lean.Elab.Tactic.Omega
 
 /-!
-# Right-derived lower truncation maps
+# Right-derived lower truncation maps and cohomology edges
 
-An additive functor between abelian categories with enough injectives in the source has
-the canonical bounded-below right derived functor. Applying this actual derived functor
-to the standard lower-truncation projection gives a natural map on derived objects and
-on each cohomology object. The right derived functor preserves lower cohomological bounds:
-an injective replacement can be chosen with the same lower bound, and its termwise image
-has that bound too.
+The lower-truncation projection `K → τ^{≥n}K` gives natural maps after
+applying `R⁺F` and after taking cohomology. The inclusion
+`H^n(K)[-n] → τ^{≥n}K` induces an isomorphism on degree-`n` cohomology
+of the right-derived images, since `R⁺F` preserves lower cohomological bounds.
+
+For a left exact `F`, the degree-zero unit identifies the right-derived
+cohomology of a single cohomology object with `F(H^n(K))`. Together these
+maps give `H^n(R⁺F(K)) → F(H^n(K))`. This is the vertical, or derived-index-zero,
+edge of the cohomological spectral sequence: the vertical index is the
+cohomology degree of `K`.
+
+## References
+
+* C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10,
+  "The Derived Category".
+* The Stacks Project, "Derived Categories", revision
+  `a04446e57ec1fbc252a871afcec7752fb2807b14`.
 -/
 
 @[expose] public section
@@ -42,9 +49,8 @@ namespace DerivedCategory.Plus
 
 variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
 
-/-- The actual map from the degree-`n` single object `H^n(K)[-n]` to `τ≥n K`.
-It is the inverse canonical singleton comparison followed by the truncation of the
-standard upper-truncation inclusion. -/
+/-- The inclusion `H^n(K)[-n] → τ^{≥n}K` is obtained from the one-step truncation
+comparison and the upper-truncation inclusion. -/
 def homologyToTruncGE (n : ℤ) :
     homologyFunctor C n ⋙ singleFunctor C n ⟶ TStructure.t.truncGE n :=
   (truncGELTIsoHomologyFunctorCompSingleFunctor n).inv ≫
@@ -63,7 +69,7 @@ theorem homologyToTruncGE_app (n : ℤ) (K : Plus C) :
       ((truncGELTIsoHomologyFunctorCompSingleFunctor n).inv.app K ≫
         (TStructure.t.truncGE n).map ((TStructure.t.truncLTι (n + 1)).app K)))
 
-/-- The canonical singleton inclusion respects the actual cohomology map of every input map. -/
+/-- The inclusion of the single cohomology object is natural in `K`. -/
 @[reassoc]
 theorem homologyToTruncGE_naturality (n : ℤ) {K L : Plus C} (f : K ⟶ L) :
     (singleFunctor C n).map ((homologyFunctor C n).map f) ≫
@@ -71,16 +77,16 @@ theorem homologyToTruncGE_naturality (n : ℤ) {K L : Plus C} (f : K ⟶ L) :
       (homologyToTruncGE (C := C) n).app K ≫ (TStructure.t.truncGE n).map f :=
   (homologyToTruncGE (C := C) n).naturality f
 
-/-- The actual singleton inclusion induces an isomorphism on the retained cohomology. -/
+/-- The inclusion of `H^n(K)[-n]` induces an isomorphism on degree-`n` cohomology. -/
 theorem homologyToTruncGE_isIso_homologyMap (n : ℤ) (K : Plus C) :
     IsIso ((homologyFunctor C n).map ((homologyToTruncGE (C := C) n).app K)) := by
   let u := (TStructure.t.truncLTι (n + 1)).app K
   have hLT : IsIso ((homologyFunctor C n).map u) :=
     isIso_homologyMap_truncLTι_app (n + 1) n (by omega) K
-  letI := hLT
+  haveI := hLT
   have hGE : IsIso ((homologyFunctor C n).map ((TStructure.t.truncGE n).map u)) :=
     (NatIso.isIso_map_iff (truncGECompHomologyFunctorIso n n le_rfl) u).1 hLT
-  letI := hGE
+  haveI := hGE
   rw [homologyToTruncGE_app, Functor.map_comp]
   infer_instance
 
@@ -92,35 +98,25 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasDerivedCategory.{wC} C]
   {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
   [EnoughInjectives C] (F : C ⥤ D) [F.Additive]
 
-/-- The actual right derived functor followed after lower truncation of its input. -/
+/-- `R⁺F` applied to the lower truncation `τ^{≥n}`. -/
 abbrev rightDerivedFunctorPlusTruncGE (n : ℤ) :
     DerivedCategory.Plus C ⥤ DerivedCategory.Plus D :=
   (DerivedCategory.Plus.TStructure.t (C := C)).truncGE n ⋙ F.rightDerivedFunctorPlus
 
-/-- Apply the actual bounded-below right derived functor to the canonical projection
-`K ⟶ τ≥n K`. -/
+/-- The image under `R⁺F` of the lower-truncation projection `K → τ^{≥n}K`. -/
 def rightDerivedFunctorPlusVerticalTruncation (n : ℤ) :
-    F.rightDerivedFunctorPlus ⟶ F.rightDerivedFunctorPlusTruncGE n where
-  app K := F.rightDerivedFunctorPlus.map
-    (((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ n).app K)
-  naturality {K L} f :=
-    (F.rightDerivedFunctorPlus.map_comp f
-      (((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ n).app L)).symm.trans
-      ((F.rightDerivedFunctorPlus.congr_map
-        (((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ n).naturality f)).trans
-        (F.rightDerivedFunctorPlus.map_comp
-          (((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ n).app K)
-          (((DerivedCategory.Plus.TStructure.t (C := C)).truncGE n).map f)))
+    F.rightDerivedFunctorPlus ⟶ F.rightDerivedFunctorPlusTruncGE n :=
+  whiskerRight ((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ n)
+    F.rightDerivedFunctorPlus
 
-/-- The component is the image of the standard truncation projection, with no replacement
-map supplied by the caller. -/
+/-- The component is `R⁺F` applied to the lower-truncation projection. -/
 @[simp]
 theorem rightDerivedFunctorPlusVerticalTruncation_app (n : ℤ) (K : DerivedCategory.Plus C) :
     (F.rightDerivedFunctorPlusVerticalTruncation n).app K =
       F.rightDerivedFunctorPlus.map
         (((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ n).app K) := rfl
 
-/-- The actual lower-truncation maps commute with every input morphism. -/
+/-- The lower-truncation maps are natural in the input derived object. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusVerticalTruncation_naturality (n : ℤ)
     {K L : DerivedCategory.Plus C} (f : K ⟶ L) :
@@ -130,15 +126,14 @@ theorem rightDerivedFunctorPlusVerticalTruncation_naturality (n : ℤ)
           (((DerivedCategory.Plus.TStructure.t (C := C)).truncGE n).map f) :=
   (F.rightDerivedFunctorPlusVerticalTruncation n).naturality f
 
-/-- Cohomology of the actual lower-truncation map. -/
+/-- Degree-`q` cohomology of the lower-truncation map after applying `R⁺F`. -/
 def rightDerivedFunctorPlusVerticalTruncationHomology (n q : ℤ) :
     F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D q ⟶
       F.rightDerivedFunctorPlusTruncGE n ⋙ DerivedCategory.Plus.homologyFunctor D q :=
   whiskerRight (F.rightDerivedFunctorPlusVerticalTruncation n)
     (DerivedCategory.Plus.homologyFunctor D q)
 
-/-- Cohomology in degree `n` of the actual right derived functor on an object placed
-in degree `n`. -/
+/-- Degree-`n` right-derived cohomology of an object placed in degree `n`. -/
 abbrev rightDerivedFunctorPlusSingleHomology (n : ℤ) : C ⥤ D :=
   (DerivedCategory.Plus.singleFunctor C n ⋙ F.rightDerivedFunctorPlus) ⋙
     DerivedCategory.Plus.homologyFunctor D n
@@ -163,9 +158,9 @@ theorem rightDerivedFunctorPlusSingleHomologyIsoZero_naturality (n : ℤ)
         (F.rightDerivedFunctorPlusSingleHomology 0).map f :=
   (F.rightDerivedFunctorPlusSingleHomologyIsoZero n).hom.naturality f
 
-/-- If a degree-`n` object maps to an object concentrated in degrees at least `n` and
-induces an isomorphism in degree `n`, its actual right-derived map does so too. The cone
-lies in degrees at least `n + 1`, and the right derived functor preserves that bound. -/
+/-- If a degree-`n` object maps to an object with cohomology in degrees at least `n`
+and induces an isomorphism in degree `n`, applying `R⁺F` retains that isomorphism.
+The cone has cohomology in degrees at least `n + 1`. -/
 theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
     (n : ℤ) {X Y : DerivedCategory.Plus C} [X.IsGE n] [X.IsLE n] [Y.IsGE n]
     (f : X ⟶ Y) [IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)] :
@@ -184,18 +179,18 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
       · exact (DerivedCategory.Plus.ι.obj Y).isZero_of_isGE n i hin |>.eq_of_src _ _
       · have hie : i = n := by omega
         subst i
-        letI : IsIso ((DerivedCategory.homologyFunctor C n).map TC.mor₁) := by
+        haveI : IsIso ((DerivedCategory.homologyFunctor C n).map TC.mor₁) := by
           change IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)
           infer_instance
         apply (cancel_epi ((DerivedCategory.homologyFunctor C n).map TC.mor₁)).1
-        simpa only [← Functor.map_comp, Pretriangulated.comp_distTriang_mor_zero₁₂ TC hTC,
+        simp only [← Functor.map_comp, Pretriangulated.comp_distTriang_mor_zero₁₂ TC hTC,
           Functor.map_zero, comp_zero]
     · by_cases hi₁ : i + 1 = n
       · let P (q : ℤ) := IsIso ((DerivedCategory.homologyFunctor C q).map TC.mor₁)
         have hP : P n := by
           change IsIso ((DerivedCategory.Plus.homologyFunctor C n).map f)
           infer_instance
-        letI : IsIso ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁) :=
+        haveI : IsIso ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁) :=
           Eq.mpr (congrArg P hi₁) hP
         apply (cancel_mono ((DerivedCategory.homologyFunctor C (i + 1)).map TC.mor₁)).1
         simpa only [zero_comp] using
@@ -205,9 +200,9 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
         · have hni : n < i + 1 := by omega
           exact (DerivedCategory.Plus.ι.obj X).isZero_of_isLE n (i + 1) hni |>.eq_of_tgt _ _
   have hZPlus : Z.IsGE (n + 1) := (DerivedCategory.Plus.isGE_ι_obj_iff Z (n + 1)).1 hZ
-  letI := hZPlus
+  haveI := hZPlus
   have hRZ := F.rightDerivedFunctorPlus_obj_isGE Z (n + 1)
-  letI := hRZ
+  haveI := hRZ
   let R := F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι
   let TD := R.mapTriangle.obj T
   have hTD : TD ∈ distTriang (DerivedCategory D) := R.map_distinguished T hT
@@ -217,18 +212,17 @@ theorem rightDerivedFunctorPlus_isIso_homologyMap_from_single
   have hZeroPrev : IsZero ((DerivedCategory.homologyFunctor D (n - 1)).obj TD.obj₃) :=
     (DerivedCategory.Plus.ι.obj (F.rightDerivedFunctorPlus.obj Z)).isZero_of_isGE
       (n + 1) (n - 1) (by omega)
-  letI : Epi ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
+  haveI : Epi ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
     (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff TD hTD n).2
       (hZero.eq_of_tgt _ _)
-  letI : Mono ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
+  haveI : Mono ((DerivedCategory.homologyFunctor D n).map TD.mor₁) :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff TD hTD (n - 1) n (by omega)).2
       (hZeroPrev.eq_of_src _ _)
   change IsIso ((DerivedCategory.homologyFunctor D n).map TD.mor₁)
   exact isIso_of_mono_of_epi _
 
-/-- The actual degree-`n` comparison from the single cohomology object to the good lower
-truncation, after applying the native right derived functor. Its inverse is earned from
-the real map and left t-exactness, rather than supplied by the caller. -/
+/-- Applying `R⁺F` to `H^n(K)[-n] → τ^{≥n}K` induces an isomorphism
+on degree-`n` cohomology. -/
 def rightDerivedFunctorPlusSingleToTruncGEHomologyIso (n : ℤ) (K : DerivedCategory.Plus C) :
     (F.rightDerivedFunctorPlusSingleHomology n).obj
         ((DerivedCategory.Plus.homologyFunctor C n).obj K) ≅
@@ -251,8 +245,8 @@ def rightDerivedFunctorPlusSingleToTruncGEHomologyIso (n : ℤ) (K : DerivedCate
     F.rightDerivedFunctorPlus_isIso_homologyMap_from_single n u
   exact asIso ((DerivedCategory.Plus.homologyFunctor D n).map (F.rightDerivedFunctorPlus.map u))
 
-/-- The forward comparison is exactly cohomology of the native derived image of the
-canonical single-cohomology inclusion. -/
+/-- The comparison map is degree-`n` cohomology of `R⁺F` applied to the
+single-cohomology inclusion. -/
 @[simp]
 theorem rightDerivedFunctorPlusSingleToTruncGEHomologyIso_hom
     (n : ℤ) (K : DerivedCategory.Plus C) :
@@ -261,7 +255,7 @@ theorem rightDerivedFunctorPlusSingleToTruncGEHomologyIso_hom
         (F.rightDerivedFunctorPlus.map
           ((DerivedCategory.Plus.homologyToTruncGE (C := C) n).app K)) := rfl
 
-/-- The earned degree-`n` comparison is natural in the input derived object. -/
+/-- The degree-`n` cohomology comparison is natural in the input derived object. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusSingleToTruncGEHomologyIso_naturality
     (n : ℤ) {K L : DerivedCategory.Plus C} (f : K ⟶ L) :
@@ -281,9 +275,8 @@ theorem rightDerivedFunctorPlusSingleToTruncGEHomologyIso_naturality
     ((P.congr_map ((DerivedCategory.Plus.homologyToTruncGE n).naturality f)).trans
       (P.map_comp _ _))
 
-/-- The vertical truncation construction, before identifying the degree-zero derived
-functor with the underived left-exact functor. Its target is the genuine shifted single
-cohomology object, and the inverse comparison is the inverse of the actual map above. -/
+/-- The edge from `H^n(R⁺F(K))` to `H^n(R⁺F(H^n(K)[-n]))` factors
+through the lower truncation of `K`. -/
 def rightDerivedFunctorPlusVerticalEdgeToSingle (n : ℤ) (K : DerivedCategory.Plus C) :
     (DerivedCategory.Plus.homologyFunctor D n).obj (F.rightDerivedFunctorPlus.obj K) ⟶
       (F.rightDerivedFunctorPlusSingleHomology n).obj
@@ -292,8 +285,8 @@ def rightDerivedFunctorPlusVerticalEdgeToSingle (n : ℤ) (K : DerivedCategory.P
       ((F.rightDerivedFunctorPlusVerticalTruncation n).app K) ≫
     (F.rightDerivedFunctorPlusSingleToTruncGEHomologyIso n K).inv
 
-/-- Composing the constructed vertical map with its actual single-to-truncation comparison
-recovers cohomology of the original truncation projection. -/
+/-- Composing the edge with the single-to-truncation comparison gives
+cohomology of `R⁺F` applied to the truncation projection. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusVerticalEdgeToSingle_comp
     (n : ℤ) (K : DerivedCategory.Plus C) :
@@ -304,8 +297,7 @@ theorem rightDerivedFunctorPlusVerticalEdgeToSingle_comp
   simp only [rightDerivedFunctorPlusVerticalEdgeToSingle, Category.assoc,
     Iso.inv_hom_id, Category.comp_id]
 
-/-- The constructed vertical map, including the inverse of the actual degree-`n`
-comparison, respects every input morphism. -/
+/-- The edge to the derived single cohomology object is natural in `K`. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusVerticalEdgeToSingle_naturality
     (n : ℤ) {K L : DerivedCategory.Plus C} (f : K ⟶ L) :
@@ -357,10 +349,8 @@ def rightDerivedFunctorPlusSingleHomologyIsoSelf (n : ℤ) :
       (DerivedCategory.Plus.homologyFunctor D 0) ≪≫
         F.rightDerivedFunctorPlusSingleZeroIso ≪≫ F.rightDerivedZeroIsoSelf
 
-/-- The actual vertical truncation construction for a left-exact functor:
-`H^n(R⁺F(K)) ⟶ F(H^n(K))`. It is built from the actual map `K ⟶ τ≥n K`, the inverse
-of the actual degree-`n` single-to-truncation comparison, and the normalized degree-zero
-ordinary right-derived identification. -/
+/-- For a left exact functor, the vertical cohomology edge is
+`H^n(R⁺F(K)) → F(H^n(K))`. -/
 def rightDerivedFunctorPlusVerticalEdge (n : ℤ) (K : DerivedCategory.Plus C) :
     (DerivedCategory.Plus.homologyFunctor D n).obj (F.rightDerivedFunctorPlus.obj K) ⟶
       F.obj ((DerivedCategory.Plus.homologyFunctor C n).obj K) :=
@@ -368,8 +358,8 @@ def rightDerivedFunctorPlusVerticalEdge (n : ℤ) (K : DerivedCategory.Plus C) :
     (F.rightDerivedFunctorPlusSingleHomologyIsoSelf n).hom.app
       ((DerivedCategory.Plus.homologyFunctor C n).obj K)
 
-/-- The construction uses the image of the original truncation projection followed by
-the inverse of the earned single-object comparison and the ordinary degree-zero map. -/
+/-- The cohomology edge factors through the lower truncation and the
+unit-normalized single-object comparison. -/
 theorem rightDerivedFunctorPlusVerticalEdge_eq (n : ℤ) (K : DerivedCategory.Plus C) :
     F.rightDerivedFunctorPlusVerticalEdge n K =
       (DerivedCategory.Plus.homologyFunctor D n).map
@@ -380,8 +370,7 @@ theorem rightDerivedFunctorPlusVerticalEdge_eq (n : ℤ) (K : DerivedCategory.Pl
   unfold rightDerivedFunctorPlusVerticalEdge rightDerivedFunctorPlusVerticalEdgeToSingle
   exact Category.assoc _ _ _
 
-/-- The constructed vertical map is natural in the input derived object, as an equality
-of the actual morphisms. -/
+/-- The vertical cohomology edge is natural in the input derived object. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusVerticalEdge_naturality
     (n : ℤ) {K L : DerivedCategory.Plus C} (f : K ⟶ L) :
