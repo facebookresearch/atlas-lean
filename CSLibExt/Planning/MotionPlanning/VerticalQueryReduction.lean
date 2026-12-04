@@ -37,22 +37,24 @@ vertex of the outer triangle when `0 < S` and `0 < δ`. -/
 def triA (S δ : ℝ) : plane := !₂[-3 * S - 2 * δ, -2 * S]
 
 /-- DEFINITIONAL: the point `(3 * S, -2 * S)`, the bottom-right vertex
-of the outer triangle when `0 < S`. -/
+of the outer triangle when `0 < S` and `0 < δ`. -/
 def triC (S : ℝ) : plane := !₂[3 * S, -2 * S]
 
 /-- DEFINITIONAL: the point `(-3 * S - δ, 4 * S)`, the apex vertex of
 the outer triangle when `0 < S` and `0 < δ`. -/
 def triD (S δ : ℝ) : plane := !₂[-3 * S - δ, 4 * S]
 
-/-- DEFINITIONAL: the closed outer triangle as an intersection of three
-closed half-planes: above the bottom edge, left of the right edge, and
-right of the left edge. -/
+/-- DEFINITIONAL: the intersection of the three closed half-planes
+given by the weak inequalities below; the closed outer triangle when
+`0 < S` and `0 < δ`. -/
 def outerTriRegion (S δ : ℝ) : Set plane :=
   {p | -2 * S ≤ p 1 ∧
     6 * S * p 0 + (6 * S + δ) * p 1 ≤ 6 * S ^ 2 - 2 * S * δ ∧
     -6 * S * p 0 + δ * p 1 ≤ 18 * S ^ 2 + 10 * S * δ}
 
-/-- DEFINITIONAL: the open outer triangle via strict inequalities. -/
+/-- DEFINITIONAL: the intersection of the three open half-planes
+given by the strict inequalities below; the open outer triangle when
+`0 < S` and `0 < δ`. -/
 def outerTriInterior (S δ : ℝ) : Set plane :=
   {p | -2 * S < p 1 ∧
     6 * S * p 0 + (6 * S + δ) * p 1 < 6 * S ^ 2 - 2 * S * δ ∧
