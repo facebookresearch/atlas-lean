@@ -33,9 +33,10 @@ one error, with the solid words those that are `4`-mers of `t` (`solidOf t`):
 
 The other tests: the windows of `rRep`; the `k`-counts of `AC`, `CA` and `ACA` in the reads
 `ACAC, ACAC, GAC` and the thresholds `4` and `5`; the tail regions `[0, 1]` of `TGTCCTCAT` and
-`[4, 5]` of `GATCAGCTG`; the bound `e + k ≤ |r|` on `ACG` with `k = 2`, for a solidity predicate
-that accepts the empty word; windows preserved only by their offset from the end; and non-vacuity
-of `CausedBy` for KEC's solidity `IsSolid` with the reads `t, t, t, r`.
+`[4, 5]` of `GATCAGCTG`, and the interval `[1, 1]` of `TGTCCTCAT`, which is not maximal; the bound
+`e + k ≤ |r|` on `ACG` with `k = 2`, for a solidity predicate that accepts the empty word; windows
+preserved only by their offset from the end; and non-vacuity of `CausedBy` for KEC's solidity
+`IsSolid` with the reads `t, t, t, r`.
 -/
 
 @[expose] public section
@@ -44,6 +45,7 @@ namespace DomainsTest.Biology.ComputationalBiology.ErrorRegionSignatures
 
 open Domains.Biology.ComputationalBiology.ErrorRegionSignatures
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
+open Domains.Biology.ComputationalBiology.UniqueLmerAbundance (lmer)
 
 /-- The letter `A`. -/
 abbrev A : Fin 4 := 0
@@ -103,9 +105,9 @@ abbrev rAmb : List (Fin 4) := [A, A, A, A, C, C, A, A, A, A]
 
 /-! ### Windows, `k`-counts and solidity -/
 
-example : kmerAt 4 rRep 3 = [A, G, C, C] := by decide
-example : kmerAt 4 rRep 10 = [A, A] := by decide
-example : (kmers 4 rRep)[3]? = some (kmerAt 4 rRep 3) := by decide
+example : lmer 4 rRep 3 = [A, G, C, C] := by decide
+example : lmer 4 rRep 10 = [A, A] := by decide
+example : (kmers 4 rRep)[3]? = some (lmer 4 rRep 3) := by decide
 
 /-- The reads `ACAC`, `ACAC` and `GAC`. -/
 abbrev reads₀ : Multiset (List (Fin 4)) := ↑[[A, C, A, C], [A, C, A, C], [G, A, C]]
@@ -140,6 +142,11 @@ example : ¬ IsErrorRegion (solidOf tRep) 4 rRep 8 7 := by decide
 `GATCAGCAG`). -/
 example : IsErrorRegion (solidOf [T, T, T, C, C, T, C, A, T]) 4 [T, G, T, C, C, T, C, A, T] 0 1 ∧
     IsErrorRegion (solidOf [G, A, T, C, A, G, C, A, G]) 4 [G, A, T, C, A, G, C, T, G] 4 5 := by
+  decide
+
+/-- `[1, 1]` of `TGTCCTCAT` is not an error region: the window at `0` before it is weak too. -/
+example :
+    ¬ IsErrorRegion (solidOf [T, T, T, C, C, T, C, A, T]) 4 [T, G, T, C, C, T, C, A, T] 1 1 := by
   decide
 
 /-- The solid words `[]` and `AC`. -/
