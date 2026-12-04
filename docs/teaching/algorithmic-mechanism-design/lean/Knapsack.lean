@@ -17,9 +17,9 @@ set_option relaxedAutoImplicit false
 /-!
 # Weeks 9–10: knapsack, exact and approximate
 
-Checked solutions for weeks 9 and 10. The exact allocation runs the verified dynamic program
-through `Auction.winners`; the approximate one runs the literal greedy rule. Both are evaluated
-by `decide`, so every number is computed by the library code.
+Checked solutions for weeks 9 and 10. Concrete allocations run the exact dynamic program or the
+approximate greedy rule. The cost and critical-bid exercises also use the solver's cost and
+threshold theorems; the utility exercises check the signed payoffs from winning and losing reports.
 -/
 
 namespace AlgorithmicMechanismDesign.Knapsack
