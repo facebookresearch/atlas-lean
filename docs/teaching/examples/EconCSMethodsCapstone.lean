@@ -12,7 +12,8 @@ import CSLibExtTest.Algorithms.Lean.Greedy.GreedyMatroidCharacterizationTests
 import MathlibExtTest.Combinatorics.MatchingPolytopeTriangle
 import MathlibExtTest.Combinatorics.SquareAssignment
 import DomainsTest.Economics.ExchangeEquilibriumClients
-import DomainsTest.Economics.ResourcePriceCertificate
+import MathlibExt.Analysis.Convex.RationalLPOptimality
+import MathlibExtTest.Analysis.Convex.RationalLPCertificate
 
 /-!
 # Mathematical methods for economics and computation: capstone
@@ -33,7 +34,7 @@ open CSLibExtTest.Algorithms.Lean.Greedy.GreedyMatroidCharacterizationTests
 open MathlibExtTest.Combinatorics.MatchingPolytopeTriangle
 open MathlibExt.Combinatorics.MatchingPolytopeWanted
 open MathlibExtTest.Combinatorics.SquareAssignment
-open DomainsTest.Economics.ResourcePriceCertificate
+open MathlibExtTest.Analysis.Convex.RationalLPCertificate.ResourcePrices
 open DomainsTest.Economics.ExchangeEquilibriumClients
 
 -- The list is c,a,b, where c=0. Printing only these three weights is not an optimality proof.
@@ -92,6 +93,18 @@ example {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) (c : Fi
       ⟨y, hy, hd⟩ ⟨c ⬝ᵥ x, weak⟩
   exact le_antisymm ((hmin x' hx' (fun i => by simpa using hp' i)).trans
     (heq.ge.trans (hmax y' hy' hd'))) (weak y hy hd)
+
+-- Certificate existence, rather than a supplied certificate. The only row is 2x ≤ 1.
+example : ∃ x y, MathlibExt.Analysis.Convex.RationalLPCertificate.checksLPGap 1 1
+    (fun _ _ => 2) (fun _ => 1) (fun _ => 1) x y 0 = true := by
+  apply MathlibExt.Analysis.Convex.RationalLPCertificate.exists_checksLPGap_zero
+  · refine ⟨0, le_rfl, fun i => ?_⟩
+    simp
+  · refine ⟨1/2, fun z _ hz => ?_⟩
+    have h := hz 0
+    change (∑ j : Fin 1, ((2 : ℚ) : ℝ) * z j) ≤ ((1 : ℚ) : ℝ) at h
+    norm_num [dotProduct] at h ⊢
+    linarith
 
 -- Run the triangle's incidence-matrix certificate as well as the graph proofs above.
 private def triangleRows : Matrix (Fin 3) (Fin 3) ℚ := ![![1, 0, 1], ![1, 1, 0], ![0, 1, 1]]
