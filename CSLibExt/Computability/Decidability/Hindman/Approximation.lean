@@ -24,7 +24,7 @@ set_option linter.privateModule false
 
 Private proof machinery for arXiv:2206.06859v6, Sections 2-3: binary endpoints,
 request coloring, program approximations, and least-unused priority assignment.
-This proof machinery is promoted from this repository's FormalizedPapers module
+This proof machinery is promoted from the upstream FormalizedPapers module
 `FormalizedPapers.Computability.Liao2023.Hindman.Approximation`.
 -/
 

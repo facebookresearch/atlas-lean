@@ -273,7 +273,7 @@ theorem verifies_checksum (ws : List Nat) (h : Words16 ws) :
   unfold normalize
   split <;> exact ⟨by omega, by omega⟩
 
-/-- A candidate 16-bit field verifies iff its value plus the ordinary data sum is a nonzero
+/-- A candidate 16-bit field verifies against a list of 16-bit words iff its value plus the ordinary data sum is a nonzero
 multiple of `0xFFFF`. Both zero representations verify for a nonzero data sum divisible by `0xFFFF`. -/
 theorem verifies_field_iff (ws : List Nat) (h : Words16 ws) (c : Nat) (hc : c < 65536) :
     verifies (c :: ws) = true ↔
@@ -296,7 +296,7 @@ private theorem words16_replace {pre post : List Nat} {m : Nat} (h : Words16 (pr
   · exact hm'
   · exact h w (by simp [hw])
 
-/-- For a list of 16-bit words, the RFC 1624 update agrees with the recomputed checksum when the new ordinary sum is nonzero. -/
+/-- For a list of 16-bit words, with the replacement word also fitting in 16 bits, the RFC 1624 update agrees with the recomputed checksum when the new ordinary sum is nonzero. -/
 theorem updateChecksum_eq_checksum (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536)
     (hne : (pre ++ m' :: post).sum ≠ 0) :
@@ -316,7 +316,7 @@ theorem updateChecksum_eq_checksum (pre post : List Nat) (m m' : Nat)
     normalize_eq_of_ne_zero _ _ (by unfold complement; omega) (by omega) (by omega) (by unfold complement; omega)
   rw [this]
 
-/-- For an all-zero replacement list of 16-bit words, the RFC 1624 update returns positive zero while
+/-- For an all-zero replacement list of 16-bit words, with the replacement word also fitting in 16 bits, the RFC 1624 update returns positive zero while
 recomputation returns negative zero (`0xFFFF`). -/
 theorem updateChecksum_all_zero (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536)
@@ -339,7 +339,7 @@ theorem updateChecksum_all_zero (pre post : List Nat) (m m' : Nat)
   refine ⟨by unfold complement; omega, by unfold complement; omega⟩
 
 /-- For lists of 16-bit words, the legacy RFC 1141 update agrees with a nonzero recomputed checksum. If recomputation
-gives positive zero, the update gives negative zero except in the stated degenerate case. -/
+gives positive zero, the update gives negative zero except when the old checksum and old word are zero and the new word is `65535`. -/
 theorem updateChecksumLegacy_vs_checksum (pre post : List Nat) (m m' : Nat)
     (h : Words16 (pre ++ m :: post)) (hm' : m' < 65536) :
     (checksum (pre ++ m' :: post) ≠ 0 →

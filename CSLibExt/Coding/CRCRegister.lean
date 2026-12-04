@@ -148,8 +148,8 @@ theorem crcBit_lt {w P c : Nat} (hP : P < 2 ^ w) (hc : c < 2 ^ w) : crcBit P c <
   · exact Nat.xor_lt_two_pow (by omega) hP
   · omega
 
-/-- Bits above the register's width leave after enough steps: `n` steps take a value below
-`2^(w + n)` below `2^w`, when the generator and starting value are below `2^w`. -/
+/-- Bits above the register's width leave after enough steps: starting from `x < 2 ^ (w + n)`,
+`n` steps take the value below `2^w`, when the generator satisfies `P < 2^w`. -/
 theorem crcBits_lt_of_lt {w n P x : Nat} (hP : P < 2 ^ w) (hx : x < 2 ^ (w + n)) :
     crcBits P n x < 2 ^ w := by
   induction n generalizing x with
