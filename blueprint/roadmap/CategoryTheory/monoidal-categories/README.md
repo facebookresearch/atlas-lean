@@ -2,6 +2,10 @@
 
 Monoidal categories equip a category with a tensor product and unit object, with braided and symmetric variants governing how tensor factors may be exchanged.
 
+- [Ring object in a cartesian monoidal category](ring-object.md)
+- [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
+- [Monoidal closed category](monoidal-closed-category.md)
+
 - [Coherence of pairings under compatible comparison maps](coherence-of-pairings-under-compatible-compariso/README.md)
 - [Extending traced functors along Int](extending-traced-functors-along-int/README.md)
 - [Preorders and monotone relations](preorders-and-monotone-relations/README.md)
