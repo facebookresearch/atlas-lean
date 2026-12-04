@@ -95,7 +95,7 @@ theorem gnsStateFunctional_bound (x : f.GNS) :
 
 /-- The extended coefficient functional has operator norm at most one. -/
 theorem gnsStateFunctional_norm_le : ‖f.gnsStateFunctional hf‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound zero_le_one
+  refine (f.gnsStateFunctional hf).opNorm_le_bound (M := (1 : ℝ)) zero_le_one ?_
   intro x
   simpa only [one_mul] using f.gnsStateFunctional_bound hf x
 
@@ -153,7 +153,9 @@ theorem gnsStateEmbedding_norm_le (a : A) :
 theorem gnsStateVector_norm : ‖f.gnsStateVector hf‖ = 1 := by
   have hnorm : ‖((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ ≤
       ‖f.gnsStateVector hf‖ := by
-    apply ContinuousLinearMap.opNorm_le_bound (norm_nonneg _)
+    refine (((PositiveContinuousLinearMap.ofClass f : A →P[ℂ] ℂ) :
+      A →L[ℂ] ℂ)).opNorm_le_bound (M := ‖f.gnsStateVector hf‖)
+        (norm_nonneg (f.gnsStateVector hf)) ?_
     intro a
     change ‖f a‖ ≤ ‖f.gnsStateVector hf‖ * ‖a‖
     rw [← gnsStateVector_inner_coe f hf a]

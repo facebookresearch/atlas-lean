@@ -87,13 +87,21 @@ def symm (f : NonUnitalAlgEquiv R A B) : NonUnitalAlgEquiv R B A where
     apply f.toAddEquiv.injective
     change f.toAddEquiv (f.toAddEquiv.symm (x * y)) =
       f.toAddEquiv (f.toAddEquiv.symm x * f.toAddEquiv.symm y)
-    rw [f.toAddEquiv.apply_symm_apply, f.map_mul',
-      f.toAddEquiv.apply_symm_apply, f.toAddEquiv.apply_symm_apply]
+    rw [f.toAddEquiv.apply_symm_apply]
+    change x * y = f.toFun (f.toAddEquiv.symm x * f.toAddEquiv.symm y)
+    rw [f.map_mul']
+    change x * y = f.toAddEquiv (f.toAddEquiv.symm x) *
+      f.toAddEquiv (f.toAddEquiv.symm y)
+    rw [f.toAddEquiv.apply_symm_apply, f.toAddEquiv.apply_symm_apply]
   map_smul' r x := by
     apply f.toAddEquiv.injective
     change f.toAddEquiv (f.toAddEquiv.symm (r • x)) =
       f.toAddEquiv (r • f.toAddEquiv.symm x)
-    rw [f.toAddEquiv.apply_symm_apply, f.map_smul', f.toAddEquiv.apply_symm_apply]
+    rw [f.toAddEquiv.apply_symm_apply]
+    change r • x = f.toFun (r • f.toAddEquiv.symm x)
+    rw [f.map_smul']
+    change r • x = r • f.toAddEquiv (f.toAddEquiv.symm x)
+    rw [f.toAddEquiv.apply_symm_apply]
 
 @[simp] theorem symm_apply_apply (f : NonUnitalAlgEquiv R A B) (a : A) :
     f.symm (f a) = a := f.toAddEquiv.symm_apply_apply a

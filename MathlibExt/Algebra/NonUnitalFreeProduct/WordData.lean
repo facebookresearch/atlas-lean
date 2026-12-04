@@ -47,28 +47,44 @@ def Factor (_R : Type uR) (A : Type uA) (B : Type uB) (s : Bool) :
 @[instance_reducible] def factorNonUnitalRing (s : Bool) :
     NonUnitalRing (Factor R A B s) := by
   cases s <;> dsimp [Factor] <;> infer_instance
-instance factorRingInst (s : Bool) : NonUnitalRing (Factor R A B s) :=
-  factorNonUnitalRing R A B s
 
 /-- The given selected coefficient module dictionary, with no new scalar action. -/
 @[instance_reducible] def factorModule (s : Bool) :
+    letI : NonUnitalRing (Factor R A B s) := factorNonUnitalRing R A B s
     Module R (Factor R A B s) := by
-  cases s <;> dsimp [Factor] <;> infer_instance
-instance factorModuleInst (s : Bool) : Module R (Factor R A B s) :=
-  factorModule R A B s
+  cases s
+  · exact ULift.module' (R := R) (M := A)
+  · exact ULift.module' (R := R) (M := B)
 
 /-- Original factor multiplication respects the existing coefficient scalar tower. -/
 @[instance_reducible] def factorScalarTower (s : Bool) :
+    letI : NonUnitalRing (Factor R A B s) := factorNonUnitalRing R A B s
+    letI : Module R (Factor R A B s) := factorModule R A B s
     IsScalarTower R (Factor R A B s) (Factor R A B s) := by
-  cases s <;> dsimp [Factor] <;> infer_instance
-instance factorScalarTowerInst (s : Bool) : IsScalarTower R (Factor R A B s)
-    (Factor R A B s) := factorScalarTower R A B s
+  cases s <;> constructor <;> intro r x y <;> apply ULift.ext
+  · change (r • x.down) * y.down = r • (x.down * y.down)
+    exact smul_mul_assoc r x.down y.down
+  · change (r • x.down) * y.down = r • (x.down * y.down)
+    exact smul_mul_assoc r x.down y.down
 
 /-- The factor scalar action commutes with multiplication. -/
 @[instance_reducible] def factorSMulComm (s : Bool) :
+    letI : NonUnitalRing (Factor R A B s) := factorNonUnitalRing R A B s
+    letI : Module R (Factor R A B s) := factorModule R A B s
     SMulCommClass R (Factor R A B s) (Factor R A B s) := by
-  cases s <;> dsimp [Factor] <;> infer_instance
-instance factorSMulCommInst (s : Bool) : SMulCommClass R (Factor R A B s)
+  cases s <;> constructor <;> intro r x y <;> apply ULift.ext
+  · change r • (x.down * y.down) = x.down * (r • y.down)
+    exact (mul_smul_comm r x.down y.down).symm
+  · change r • (x.down * y.down) = x.down * (r • y.down)
+    exact (mul_smul_comm r x.down y.down).symm
+
+@[reducible] instance factorRingInst (s : Bool) : NonUnitalRing (Factor R A B s) :=
+  factorNonUnitalRing R A B s
+@[reducible] instance factorModuleInst (s : Bool) : Module R (Factor R A B s) :=
+  factorModule R A B s
+@[reducible] instance factorScalarTowerInst (s : Bool) : IsScalarTower R (Factor R A B s)
+    (Factor R A B s) := factorScalarTower R A B s
+@[reducible] instance factorSMulCommInst (s : Bool) : SMulCommClass R (Factor R A B s)
     (Factor R A B s) := factorSMulComm R A B s
 
 /-- Build each nonempty right-nested tensor and its actual inherited module data together. -/
@@ -104,14 +120,18 @@ def wordInclusion (s : Bool) (n : ℕ) :
 
 /-- The first factor A is the length-one false-side summand. -/
 def leftLinear :
-    A →ₗ[R] Carrier R A B :=
-  (wordInclusion R A B false 0).comp
-    (ULift.moduleEquiv : ULift.{uB} A ≃ₗ[R] A).symm.toLinearMap
+    A →ₗ[R] Carrier R A B := by
+  let e : A ≃ₗ[R] Word R A B false 0 := by
+    change A ≃ₗ[R] ULift.{uB} A
+    exact (ULift.moduleEquiv : ULift.{uB} A ≃ₗ[R] A).symm
+  exact (wordInclusion R A B false 0).comp e.toLinearMap
 /-- The second factor B is the length-one true-side summand. -/
 def rightLinear :
-    B →ₗ[R] Carrier R A B :=
-  (wordInclusion R A B true 0).comp
-    (ULift.moduleEquiv : ULift.{uA} B ≃ₗ[R] B).symm.toLinearMap
+    B →ₗ[R] Carrier R A B := by
+  let e : B ≃ₗ[R] Word R A B true 0 := by
+    change B ≃ₗ[R] ULift.{uA} B
+    exact (ULift.moduleEquiv : ULift.{uA} B ≃ₗ[R] B).symm
+  exact (wordInclusion R A B true 0).comp e.toLinearMap
 
 /-- The algebraic same-factor multiplication, with the order preserved. -/
 def factorProduct (s : Bool) :
@@ -144,8 +164,11 @@ theorem prependSame_tmul (s : Bool) (n : ℕ)
     (x y : Factor R A B s) (z : Word R A B (!s) n) :
     prependSame R A B s (n+1) (x ⊗ₜ[R] (y ⊗ₜ[R] z)) =
       (x*y) ⊗ₜ[R] z := by
-  rw [prependSame,LinearMap.comp_apply,TensorProduct.assoc_symm_tmul,
-    TensorProduct.map_tmul,factorProduct_tmul,LinearMap.id_apply]
+  change TensorProduct.map (factorProduct R A B s) LinearMap.id
+    ((TensorProduct.assoc R (Factor R A B s) (Factor R A B s)
+      (Word R A B (!s) n)).symm (x ⊗ₜ[R] (y ⊗ₜ[R] z))) = (x * y) ⊗ₜ[R] z
+  rw [TensorProduct.assoc_symm_tmul, TensorProduct.map_tmul,
+    factorProduct_tmul, LinearMap.id_apply]
 
 /-- Different-side concatenation adds the given new factor without reduction. -/
 def prependOther (s : Bool) (n : ℕ) :
@@ -172,13 +195,13 @@ theorem prepend_same (s : Bool) (n : ℕ)
     (x : Factor R A B s) (y : Word R A B s n) :
     prepend R A B s s n (x ⊗ₜ[R] y) =
       wordInclusion R A B s n (prependSame R A B s n (x ⊗ₜ[R] y)) := by
-  simp only [prepend,dif_pos rfl,LinearMap.comp_apply]
+  simp [prepend] <;> rfl
 
 /-- Opposite-side normalization keeps the exact new tensor and length. -/
 theorem prepend_other (s : Bool) (n : ℕ)
     (x : Factor R A B s) (y : Word R A B (!s) n) :
     prepend R A B s (!s) n (x ⊗ₜ[R] y) =
       wordInclusion R A B s (n+1) (x ⊗ₜ[R] y) := by
-  cases s <;> simp [prepend,prependOther]
+  cases s <;> simp [prepend, prependOther] <;> rfl
 
 end Algebra.NonUnitalFreeProduct

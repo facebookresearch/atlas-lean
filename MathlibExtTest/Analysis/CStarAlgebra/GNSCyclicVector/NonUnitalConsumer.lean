@@ -86,7 +86,9 @@ private lemma norm_delta_zero : ‖delta 0‖ = 1 := by
 private lemma norm_evalState :
     ‖((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) : A →L[ℂ] ℂ)‖ = 1 := by
   apply le_antisymm
-  · refine ContinuousLinearMap.opNorm_le_bound zero_le_one fun a => ?_
+  · refine (((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
+      A →L[ℂ] ℂ)).opNorm_le_bound (M := (1 : ℝ)) zero_le_one ?_
+    intro a
     simpa only [one_mul] using BoundedContinuousFunction.norm_coe_le_norm a.toBCF 0
   · have h := ((PositiveContinuousLinearMap.ofClass evalState : A →P[ℂ] ℂ) :
       A →L[ℂ] ℂ).le_opNorm (delta 0)
