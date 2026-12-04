@@ -8,7 +8,9 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Tumour purity, ploidy and copy-ratio algebra](tumour-purity-ploidy-and-copy-ratio-algebra/README.md)
 - [Detection power for somatic mutations](detection-power-for-somatic-mutations/README.md)
 - [Cancer cell fraction estimation](cancer-cell-fraction-estimation/README.md)
+- [Chromosome partition to distinct spindle poles](chromosome-partition-to-distinct-spindle-poles/README.md)
 - [Saturation power for cancer gene discovery](saturation-power-for-cancer-gene-discovery/README.md)
+- [Three-class quasispecies equilibria](three-class-quasispecies-equilibria/README.md)
 
 - [Tumour phylogenies and copy-number evolution](tumour-phylogenies-and-copy-number-evolution/README.md)
 
@@ -25,3 +27,8 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Phenotype-structured models of tumour evolution](phenotype-structured-models-of-tumour-evolution/README.md)
 - [Phenotypic switching in tumours](phenotypic-switching-in-tumours/README.md)
 - [Random segregation of extrachromosomal DNA](random-segregation-of-extrachromosomal-dna/README.md)
+- [Read-depth mixtures](read-depth-mixtures/README.md)
+
+## Further mathematical reading
+
+- [Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies](cancer-genomics-reading-guide.md)

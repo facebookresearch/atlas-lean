@@ -66,4 +66,64 @@ example {n : ℕ} (hn : 2 ≤ n) :
     C D.leadingCoeff * (D.roots.map fun r => X - C r).prod = D :=
   (derangementCyclePolynomial_real_roots hn).eq_prod_roots.symm
 
+-- To enumerate concrete derangements, count nontrivial cycles; there are no singleton cycles.
+private theorem count_derangements_by_cycleType (n k : ℕ) : kPermFixedPointCount n k 0 =
+    (Finset.univ.filter fun σ : Equiv.Perm (Fin n) =>
+      σ.cycleType.card = k ∧ ∀ x, σ x ≠ x).card := by
+  rw [kPermFixedPointCount_zero_eq_card_filter]
+  congr 1
+  apply Finset.filter_congr
+  intro σ _
+  by_cases h : ∀ x, σ x ≠ x
+  · have hzero : Fintype.card (Function.fixedPoints σ) = 0 :=
+      Fintype.card_eq_zero_iff.mpr ⟨fun x => h x.val x.property⟩
+    simp [cycleQuotientCount_eq, hzero, h]
+  · simp [h]
+
+-- The three transpositions are the permutations of three points with two cycles.
+-- Each has one fixed point, so the polynomial is `3 * X` and its only root is `0`.
+example :
+    let P : ℝ[X] := ∑ j ∈ Finset.range (2 + 1), C (kPermFixedPointCount 3 2 j : ℝ) * X ^ j
+    P.roots = {0} := by
+  intro P
+  have h0 : kPermFixedPointCount 3 2 0 = 0 := by
+    rw [count_derangements_by_cycleType, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro σ _ ⟨hc, hder⟩
+    have hs : σ.support = Finset.univ := by
+      ext x
+      simp [Equiv.Perm.mem_support, hder x]
+    have hthree : σ.IsThreeCycle := card_support_eq_three_iff.mp (by simp [hs])
+    simp [hthree.cycleType] at hc
+  have h1 : kPermFixedPointCount 3 2 1 = 3 := by
+    have hd : kPermFixedPointCount 2 1 0 = 1 := by
+      rw [count_derangements_by_cycleType, Finset.card_eq_one_iff_existsUnique]
+      let τ : Equiv.Perm (Fin 2) := Equiv.swap 0 1
+      have hτ : ∀ x, τ x ≠ x := by decide
+      have hc : τ.IsCycle := Equiv.Perm.isCycle_swap (by decide : (0 : Fin 2) ≠ 1)
+      refine ⟨τ, by simp [Equiv.Perm.card_cycleType_eq_one, hc, hτ], ?_⟩
+      intro σ hσ
+      have hder := (Finset.mem_filter.mp hσ).2.2
+      ext x
+      have ha : (σ x).val ≠ x.val := fun h => hder x (Fin.ext h)
+      have hb : (τ x).val ≠ x.val := fun h => hτ x (Fin.ext h)
+      omega
+    rw [kPermFixedPointCount_eq_choose_mul_derangement (by decide)]
+    norm_num [hd]
+  have h2 : kPermFixedPointCount 3 2 2 = 0 := by
+    have hd : kPermFixedPointCount 1 0 0 = 0 := by
+      rw [count_derangements_by_cycleType, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      intro σ _ ⟨_, hder⟩
+      exact hder 0 (Subsingleton.elim _ _)
+    rw [kPermFixedPointCount_eq_choose_mul_derangement (by decide)]
+    norm_num [hd]
+  have hP : P = C 3 * X := by
+    simp [P, Finset.sum_range_succ, h0, h1, h2, map_ofNat]
+  rw [hP, roots_C_mul _ (by norm_num), roots_X]
+
+-- The public theorem supplies a real-root count with multiplicity.
+example {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+    let P : ℝ[X] := ∑ j ∈ Finset.range (k + 1), C (kPermFixedPointCount n k j : ℝ) * X ^ j
+    Multiset.card P.roots = P.natDegree :=
+  splits_iff_card_roots.mp (kPermFixedPointPolynomial_real_roots hk hkn)
+
 end MathlibExtTest.Combinatorics.Enumerative.FixedPointsKPermutationsDerangementPolynomial
