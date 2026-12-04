@@ -25,7 +25,8 @@ transcripts. Its *AS code* numbers the variable sites `1, …, g` from 5' to 3',
 transcript's structure as the concatenation of the numbers and type symbols of the sites it uses
 (`0` when it uses none), and joins the two structures with a comma, ordered by their first site.
 This module formalizes these definitions of Sammeth, Foissac and Guigó and proves that the code
-is a complete invariant of an event.
+is a complete invariant of the relative structure of an event: its site types and the transcript
+of each site, up to exchanging the transcripts.
 
 ## Lean conventions
 
@@ -582,9 +583,11 @@ private theorem isVariable_of_extended {lo hi s : Site} {S T : List Site}
     or_false] at h
   tauto
 
-/-- **The AS code is a complete invariant of an event.** Let `run₁` be an AS event of transcripts
-`S₁` and `T₁` (with virtual sites `lo₁`, `hi₁` and flanks `b₁`, `e₁`), and let `run₂` be an AS
-event of transcripts `S₂` and `T₂` (with virtual sites `lo₂`, `hi₂` and flanks `b₂`, `e₂`). Then
+/-- **Complete invariant of the relative structure of an alternative splicing event.** The AS code
+is a complete invariant of the relative structure of an event: its site types and the transcript of
+each site, up to exchanging the transcripts. Let `run₁` be an AS event of transcripts `S₁` and `T₁`
+(with virtual sites `lo₁`, `hi₁` and flanks `b₁`, `e₁`), and let `run₂` be an AS event of
+transcripts `S₂` and `T₂` (with virtual sites `lo₂`, `hi₂` and flanks `b₂`, `e₂`). Then
 `asCode S₁ T₁ run₁ = asCode S₂ T₂ run₂` exactly when the two runs have the same list of site types
 and the list of memberships `s ∈ S₁` along `run₁` equals either the list of memberships `s ∈ S₂`
 along `run₂` or the list of memberships `s ∈ T₂` along `run₂`, the second case being the first
