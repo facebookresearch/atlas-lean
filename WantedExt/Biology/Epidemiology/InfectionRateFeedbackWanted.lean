@@ -15,10 +15,11 @@ public import Domains.Biology.Epidemiology.InfectionRateFeedback
 # Stability of restriction feedback on infections and hospital occupancy
 
 The models, their equilibria and the characteristic-equation statements are in
-`Domains.Biology.Epidemiology.InfectionRateFeedback`. This file records the stability
-statements for the nonlinear controlled systems of Galante, Ravazzi, Garetto and Leonardi,
-which rest on the principles of linearized stability for delay and ordinary differential
-equations, and the instability half of the shifted-exponential critical delay.
+`Domains.Biology.Epidemiology.InfectionRateFeedback` or among the existing declarations named in its
+overview. This file records the stability statements for the nonlinear controlled systems of
+Galante, Ravazzi, Garetto and Leonardi, which rest on the principles of linearized stability for
+delay and ordinary differential equations, and the instability half of the shifted-exponential
+critical delay.
 
 * `delayedFeedback_locallyStable`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0`, `d > 0` and
   `γ d < π / 2`, the equilibrium `Ĩ⋆ = R₀ λ_C / σ` of the delayed feedback equation is locally
