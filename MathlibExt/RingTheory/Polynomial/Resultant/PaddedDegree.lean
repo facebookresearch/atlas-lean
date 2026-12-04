@@ -16,7 +16,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 The product formulas allow upper bounds on the factor degrees, including strict bounds.
 Over a field, a nonzero resultant at valid bounds with positive total size gives coprimality.
 
-Adapted from the repository's formalization of Amotz Oppenheim and Mark Shusterman,
+Adapted from the upstream formalization of Amotz Oppenheim and Mark Shusterman,
 *Squarefree polynomials with prescribed coefficients* (2017), arXiv:1707.06528v1.
 -/
 
