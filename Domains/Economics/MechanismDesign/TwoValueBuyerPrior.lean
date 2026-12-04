@@ -34,7 +34,7 @@ namespace MathlibExt.Economics.TwoValueBuyer
 
 open MathlibExt.Economics.Screening
 
-/-- The low participation and high incentive constraints bound the expected charge by
+/-- The low participation and high incentive constraints bound the weighted charge by
 `(1 - 3 p) q_L + 3 p q_H`. -/
 theorem revenueAt_le_linear (p : ℝ) (hp0 : 0 ≤ p) (m : Menu)
     (hir : IndividuallyRational 1 3 m) (hic : IncentiveCompatible 1 3 m) :
@@ -47,9 +47,8 @@ theorem revenueAt_le_linear (p : ℝ) (hp0 : 0 ≤ p) (m : Menu)
   simp only [revenueAt]
   nlinarith
 
-/-- **Bound under every prior.** For every `p ≥ 0`, in particular every prior `(1 - p, p)`,
-every individually rational, incentive-compatible menu with probabilities in `[0, 1]` and
-arbitrary real charges earns at most `max 1 (3 p)`. -/
+/-- With weights `(1 - p, p)` and `p ≥ 0`, every feasible IR and IC menu has weighted charge
+at most `max 1 (3 p)`. For `p ≤ 1` the weights are probabilities. -/
 theorem revenueAt_le_max (p : ℝ) (hp0 : 0 ≤ p) (m : Menu) (hm : ProbabilityMenu m)
     (hir : IndividuallyRational 1 3 m) (hic : IncentiveCompatible 1 3 m) :
     revenueAt (1 - p) p m ≤ max 1 (3 * p) := by
@@ -67,10 +66,9 @@ theorem revenueAt_le_max (p : ℝ) (hp0 : 0 ≤ p) (m : Menu) (hm : ProbabilityM
 noncomputable def thresholdMenu (p : ℝ) : Menu :=
   if p ≤ 1 / 3 then postedOne else postedThree
 
-/-- **Threshold optimality.** For every `p ≥ 0`, in particular every prior, the threshold
-posted price has probabilities in `[0, 1]`, is individually rational and incentive compatible,
-earns `max 1 (3 p)`, and no individually rational, incentive-compatible menu with probabilities
-in `[0, 1]` earns more. -/
+/-- **Threshold optimality.** For every `p ≥ 0` the threshold price is feasible, IR and IC,
+and maximizes the weighted charge at `max 1 (3 p)`. For `p ≤ 1` this is optimal expected
+revenue. -/
 theorem thresholdMenu_optimal (p : ℝ) (hp0 : 0 ≤ p) :
     ProbabilityMenu (thresholdMenu p) ∧ IndividuallyRational 1 3 (thresholdMenu p) ∧
       IncentiveCompatible 1 3 (thresholdMenu p) ∧
