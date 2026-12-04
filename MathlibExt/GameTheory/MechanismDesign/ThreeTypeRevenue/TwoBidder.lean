@@ -39,7 +39,7 @@ def highBit (t : SecondType) : Item → Bool
   | .first => t.1
   | .second => t.2
 
-/-- Singleton value of the second buyer, on its actual support. -/
+/-- Singleton value of the second buyer: `1/32` if the item's bit is high, `0` otherwise. -/
 noncomputable def secondValue (t : SecondType) (j : Item) : ℝ := indicator (highBit t j) / 32
 
 /-- Product mass of the second buyer's two fair bits. -/
@@ -102,7 +102,7 @@ abbrev Reports : Bidder → Type
 def leftover (t : BuyerType) (coin : Bool) (j : Item) : Bool :=
   !(gets .lottery (chosen t) coin j)
 
-/-- The posted price of each leftover item. -/
+/-- The posted price `1/64` of each leftover item. -/
 noncomputable def leftoverPrice : ℝ := 1 / 64
 
 /-- Acceptance of a leftover offer, by availability and the bidder's reported bit. -/
@@ -250,9 +250,12 @@ theorem mean_leftoverCount : average (fun t ↦ coinMean (leftoverCount t)) = 5 
   rw [average_eq]
   norm_num [coinMean, leftoverCount, leftover, gets, chosen, indicator]
 
-/-- For a fixed first report and coin, each available item sells with probability `1/2`. -/
+/-- For a fixed first report and coin, the second buyer's expected payment is the number of
+leftover items divided by `128`. -/
 theorem mean_leftoverPayment (t : BuyerType) (coin : Bool) :
     secondAverage (fun s ↦ (physical t s coin).2 .second) = leftoverCount t coin / 128 := by
+  -- Each leftover item is accepted exactly when its own fair bit is high, with probability
+  -- `1/2`, and then costs `1/64`.
   rw [secondAverage_eq]
   cases h₁ : leftover t coin .first <;> cases h₂ : leftover t coin .second <;>
     norm_num [physical, leftoverPayment, leftoverCount, leftoverPrice, accepts, highBit,
@@ -281,7 +284,8 @@ theorem physical_first_revenue :
   simp only [jointAverage, h, secondAverage_eq, revenue, average_eq, menuRule, menuOutcome]
   ring
 
-/-- The actual seller revenue takes the sum of the two realized payments at each outcome. -/
+/-- Expected seller revenue: the sum of the two realized payments, averaged over both buyers'
+types and the mechanism coin. -/
 noncomputable def physicalRevenue : ℝ :=
   jointAverage (fun t s ↦ coinMean (fun c ↦ (physical t s c).2 .first + (physical t s c).2 .second))
 
