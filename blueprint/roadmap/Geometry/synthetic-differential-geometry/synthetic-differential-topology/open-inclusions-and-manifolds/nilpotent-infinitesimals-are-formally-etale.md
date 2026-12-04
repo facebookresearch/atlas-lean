@@ -14,6 +14,7 @@ formally étale.
 
 ## Proof depends on
 
+- [Finite products of D-étale maps](finite-products-of-d-etale-maps.md)
 - [Basepoint-zero maps from Weil spectra have nilpotent values](../../kock-lawvere-axiom/spectra-of-weil-algebras/maps-from-weil-spectra-have-nilpotent-values.md)
 
 ## Sources

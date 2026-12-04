@@ -3,8 +3,12 @@
 Let $\mathcal E$ be a topos and $R$ a commutative ring object containing $\mathbb Q$, regarded as a
 $\mathbb Q$-algebra object, and fix an étaleness notion contained in the class of formally étale maps.
 Let $V$ be a finite-dimensional vector space and $U\subseteq V$ an open subobject. Then $U$ is stable
-under the neighbour relations of $V$: for every $k\geq1$, $x\in U$ and $y\sim_kx$ imply $y\in U$. In
-Kock's terminology, open subobjects are formally open.
+under the neighbour relations of $V$: for every $k\geq1$, $x\in U$ and $y\sim_kx$ imply $y\in U$.
+
+In *Synthetic Geometry of Manifolds*, §§1.4–2.1, this neighbour-stability condition
+is called *formally open*. For the monic formally étale usage, see
+[Formally open subobjects](../formally-etale-maps-and-formal-manifolds/formally-open-subobject.md).
+The terminology alone does not identify the two predicates in an arbitrary setting.
 
 ## Depends on
 
