@@ -14,8 +14,9 @@ import MathlibExt.GameTheory.CoordinationReplicator
 
 The example game is the weak-selection coordination game `B = [[11/10, 9/10], [9/10, 13/10]]`, the
 image of `[[1, 0], [0, 2]]` under `b ↦ 9/10 + b / 5`. The tests check that the four pure profiles
-and the mixed profile `((2/3, 1/3), (2/3, 1/3))` are fixed points; the pure profiles on the
-diagonal are strict Nash equilibria. -/
+and the mixed profile `((2/3, 1/3), (2/3, 1/3))` are fixed points, that `(e₀, e₀)` is a weakly
+stable Nash equilibrium at which the tangent Jacobian and the chart Jacobian are `9/11` times the
+identity, and that `(e₀, e₁)` is not a Nash equilibrium. -/
 
 namespace MathlibExtTest.GameTheory.CoordinationReplicator
 
@@ -251,6 +252,63 @@ example (r : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2))
   isWeaklyStable_of_isLinearlyStable hfix (payoff_profileVec_pos B_pos r) hstab
 
 /-! ### Charts and profiles -/
+
+-- `chartLin` drops the coordinate `0` of each player.
+example : chartLin (0 : Fin 2) (0 : Fin 2) ((![1, 2], ![3, 4]) : (Fin 2 → ℝ) × (Fin 2 → ℝ)) =
+    (fun _ => 2, fun _ => 4) := by
+  refine Prod.ext (funext fun i => ?_) (funext fun j => ?_)
+  · obtain ⟨i, hi⟩ := i
+    fin_cases i
+    · exact absurd rfl hi
+    · rfl
+  · obtain ⟨j, hj⟩ := j
+    fin_cases j
+    · exact absurd rfl hj
+    · rfl
+
+-- `extendSumZero` restores the dropped coordinate as minus the sum of the others.
+example : extendSumZero (0 : Fin 3) (fun i => ((i.1 : ℕ) : ℝ)) = ![-3, 1, 2] := by
+  have h := Fintype.sum_eq_add_sum_subtype_ne (fun k : Fin 3 => ((k : ℕ) : ℝ)) 0
+  simp only [Fin.sum_univ_three] at h
+  funext k
+  fin_cases k
+  · simp [extendSumZero]
+    norm_num at h
+    linarith
+  · simp [extendSumZero]
+  · simp [extendSumZero]
+
+-- `chartInvLin` restores both dropped coordinates.
+example : chartInvLin (0 : Fin 2) (0 : Fin 2) (fun _ => 3, fun _ => -1) =
+    ((![-3, 3], ![1, -1]) : (Fin 2 → ℝ) × (Fin 2 → ℝ)) := by
+  refine Prod.ext (funext fun i => ?_) (funext fun j => ?_)
+  · fin_cases i <;> simp [chartInvLin, extendSumZero]
+  · fin_cases j <;> simp [chartInvLin, extendSumZero]
+
+-- On the tangent space, the inverse chart undoes the chart.
+example : chartInvLin (0 : Fin 2) (0 : Fin 2)
+    (chartLin 0 0 ((![1, -1], ![2, -2]) : (Fin 2 → ℝ) × (Fin 2 → ℝ))) = (![1, -1], ![2, -2]) :=
+  chartInvLin_chartLin (by rw [mem_tangentSpace]; norm_num [Fin.sum_univ_two]) 0 0
+
+-- The chart Jacobian at `(e₀, e₀)`, in the chart that drops the coordinate `0` of each player,
+-- is `9/11` times the identity, as the tangent Jacobian is.
+example : chartJacobian B (profileVec (e 0, e 0)) 0 0 = (9 / 11 : ℝ) • 1 := by
+  have hP : payoff B (profileVec (e 0, e 0)) ≠ 0 := (payoff_profileVec_pos B_pos _).ne'
+  refine LinearMap.ext fun a => ?_
+  have h := congrArg (fun f : Module.End ℝ (tangentSpace (Fin 2) (Fin 2)) =>
+    ((f ⟨chartInvLin 0 0 a, chartInvLin_mem 0 0 a⟩ : tangentSpace (Fin 2) (Fin 2)) :
+      (Fin 2 → ℝ) × (Fin 2 → ℝ))) tangentJacobian_e0
+  simp only [tangentJacobian_apply hP] at h
+  simp only [chartJacobian, LinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.coe_coe,
+    h]
+  simp [chartLin_chartInvLin]
+
+-- In the chart that drops the coordinate `1` of each player, the chart Jacobian at `(e₀, e₀)` has
+-- the characteristic polynomial of the tangent Jacobian.
+example : (chartJacobian B (profileVec (e 0, e 0)) 1 1).charpoly =
+    (tangentJacobian B (profileVec (e 0, e 0))).charpoly :=
+  charpoly_chartJacobian (payoff_profileVec_pos B_pos _).ne' 1 1
+
 
 -- The chart that drops the first coordinate of each player separates profiles.
 example (w w' : StdSimplex ℝ (Fin 2) × StdSimplex ℝ (Fin 2))
