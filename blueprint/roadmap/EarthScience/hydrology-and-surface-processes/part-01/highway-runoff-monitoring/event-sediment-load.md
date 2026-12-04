@@ -10,7 +10,7 @@ $$
 
 ## Accounting over subintervals
 
-**Remark.** For a finite partition of $[a,b]$ into disjoint time intervals, let $V_i$ be the integral of discharge on interval $i$. On each interval with $V_i>0$, let $c_i$ be the interval sediment mass divided by $V_i$. Then $M=\sum_{i:V_i>0} c_i V_i$: the integral is additive over the partition, and a zero-volume interval carries no mass since its nonnegative discharge vanishes almost everywhere. No concentration reading is needed for a dry interval. If the whole period is dry, its load is zero.
+**Remark.** For a finite partition of $[a,b]$ into disjoint time intervals, let $V_i$ be the integral of discharge on interval $i$. On each interval with $V_i>0$, let $c_i$ be the interval sediment mass divided by $V_i$. Then $M=\sum_{i:V_i>0} c_i V_i$: write the integrand as the finite sum of its interval restrictions extended by zero and apply integral additivity, and a zero-volume interval carries no mass since its nonnegative discharge vanishes almost everywhere. No concentration reading is needed for a dry interval. If the whole period is dry, its load is zero.
 
 ## From samples to a mass estimate
 
@@ -24,7 +24,8 @@ None.
 
 ## Proof depends on
 
-None.
+- [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
 
 ## Sources
 
