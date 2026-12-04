@@ -18,6 +18,9 @@ Choose a free graded E*-resolution of π*M of finite length n; free terms may ha
 
 ## Proof depends on
 
+- [Finite-length free graded coefficient resolutions](../free-completion-tower-proof/finite-length-free-coefficient-resolution.md)
+- [The free coefficient-resolution cofiber tower](../free-completion-tower-proof/free-coefficient-resolution-cofiber-tower.md)
+- [The finite localized free-tower spectral sequence](../free-completion-tower-proof/finite-localized-free-tower-spectral-sequence.md)
 - [Derived completion on flat or finite modules](derived-completion-flat-and-finite.md)
 
 ## Expansion
