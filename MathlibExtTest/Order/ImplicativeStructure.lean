@@ -54,6 +54,43 @@ private theorem sets_least {X : Type*} (a b : Set X) :
   rw [← sets_app a b]
   exact (sets X).isLeast_app a b
 
+-- Boolean implication on the two-element lattice; application gives meet.
+private def boolImp : ImplicativeStructure Bool where
+  imp b c := if b then c else true
+  imp_antitone c := by
+    intro a b h
+    cases a <;> cases b <;> simp_all [boolImp]
+  imp_sInf b s := by
+    cases b with
+    | false =>
+      simp only [boolImp, if_false]
+      apply eq_top_iff.mpr
+      apply le_sInf
+      rintro y ⟨c, hc, rfl⟩
+      simp [boolImp]
+    | true =>
+      simp [boolImp, Set.image_id]
+
+private theorem boolImp_app (a b : Bool) : boolImp.app a b = (a && b) := by
+  show sInf {c : Bool | a ≤ boolImp.imp b c} = a && b
+  cases a <;> cases b
+  · have hset : {c : Bool | false ≤ boolImp.imp false c} = Set.univ := by
+      ext c
+      simp [boolImp]
+    rw [hset, sInf_univ]
+  · have hset : {c : Bool | false ≤ boolImp.imp true c} = Set.univ := by
+      ext c
+      simp [boolImp]
+    rw [hset, sInf_univ]
+  · have hset : {c : Bool | true ≤ boolImp.imp false c} = Set.univ := by
+      ext c
+      simp [boolImp]
+    rw [hset, sInf_univ]
+  · have hset : {c : Bool | true ≤ boolImp.imp true c} = {true} := by
+      ext c
+      cases c <;> simp [boolImp]
+    rw [hset, sInf_singleton]
+
 private def rightProjection : ImplicativeStructure Prop where
   imp _ c := c
   imp_antitone _ _ _ _ := le_rfl
