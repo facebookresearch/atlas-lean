@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.GroupTheory.Finiteness
-public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.BaumslagSolitarPresentation
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.GroupTheory.SemidirectProduct
 import Mathlib.Tactic.Linarith
@@ -48,8 +48,7 @@ namespace MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2Wa
 /-- **The Baumslag–Solitar group BS(1, n).** For a natural number $n$, $\mathrm{BS}(1, n)$ is the
 group with presentation $\langle a, b \mid b a b^{-1} = a^n \rangle$. -/
 abbrev BS1 (n : ℕ) : Type :=
-  PresentedGroup ({FreeGroup.of 1 * FreeGroup.of 0 * (FreeGroup.of 1)⁻¹ * (FreeGroup.of 0 ^ n)⁻¹} :
-    Set (FreeGroup (Fin 2)))
+  PresentedGroup {MetaMathlibExt.BaumslagSolitar.relator 1 n 0 1}
 
 /-- **Separable subgroup.** A subgroup $H$ of a group $G$ is separable when for every element
 $x \in G$ with $x \notin H$ there are a finite group $F$ and a group homomorphism
@@ -253,9 +252,10 @@ private theorem bs_relation (n : ℕ) :
       (PresentedGroup.of 0) ^ n * PresentedGroup.of 1 := by
   apply eq_mul_of_mul_inv_eq
   have h := PresentedGroup.mk_eq_mk_of_mul_inv_mem
-    (x := FreeGroup.of (1 : Fin 2) * FreeGroup.of 0 * (FreeGroup.of 1)⁻¹)
+    (rels := {MetaMathlibExt.BaumslagSolitar.relator 1 n 0 1})
+    (x := FreeGroup.of (1 : Fin 2) * FreeGroup.of 0 ^ (1 : ℕ) * (FreeGroup.of 1)⁻¹)
     (y := FreeGroup.of 0 ^ n) (Set.mem_singleton _)
-  simpa only [map_mul, map_inv, map_pow, PresentedGroup.of] using h
+  simpa only [map_mul, map_inv, map_pow, pow_one, PresentedGroup.of] using h
 
 -- The base generator of the presented group acts as a nonidentity translation on ℚ.
 private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 0 : BS1 n) ≠ 1 := by

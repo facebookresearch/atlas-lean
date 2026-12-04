@@ -6,3 +6,7 @@
 - [Eigenvalue effective size of structured populations](eigenvalue-effective-size-of-structured-populations/README.md)
 - [Effective Count](effective-count.md)
 - [Fitted Variance](fitted-variance.md)
+
+## Further mathematical reading
+
+- [What a leading eigenvalue detects in population structure](population-structure-reading-guide.md)

@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.Motifs.PWM
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.MaximumSubarray
+public import MathlibExt.Probability.TimeSeries.ReflectedWalk
 
 /-!
 # Maximal segment score of a single iid score sequence
@@ -105,9 +106,7 @@ open Real Finset
 where `S_k = x₀ + ⋯ + x_{k-1}` and `S₀ = 0`: the largest sum of a (possibly empty) prefix
 (`sum_le_walkMax_of_prefix`, `exists_prefix_sum_eq_walkMax`). Computed by the first-step
 recursion `walkMax (a :: l) = max 0 (a + walkMax l)`. -/
-def walkMax : List ℝ → ℝ
-  | [] => 0
-  | a :: l => max 0 (a + walkMax l)
+def walkMax : List ℝ → ℝ := ProbabilityTheory.ReflectedWalk.prefixMax
 
 @[simp] theorem walkMax_nil : walkMax [] = 0 := rfl
 
@@ -179,7 +178,7 @@ private theorem maxSegScore_foldl_and_cons (l : List ℝ) :
 /-- The **Lindley (reflected) walk** `W₀ = 0`, `W_{k+1} = max 0 (W_k + x_k)`, run over the whole
 list. `lindley_eq_walkMax_reverse`: `Wₙ = max_{i ≤ n} (Sₙ - S_i)`, the walk maximum of the
 reversed list. -/
-def lindley (l : List ℝ) : ℝ := l.foldl (fun w a => max 0 (w + a)) 0
+def lindley (l : List ℝ) : ℝ := ProbabilityTheory.ReflectedWalk.endpoint l
 
 @[simp] theorem maxSegScore_nil : maxSegScore [] = 0 := rfl
 
@@ -188,25 +187,12 @@ theorem maxSegScore_cons (a : ℝ) (l : List ℝ) :
   (maxSegScore_foldl_and_cons l).2 a
 
 /-- Every prefix sum is at most the walk maximum. -/
-theorem sum_le_walkMax_of_prefix {s l : List ℝ} (h : s <+: l) : s.sum ≤ walkMax l := by
-  induction l generalizing s with
-  | nil => rw [List.prefix_nil.1 h]; rfl
-  | cons a l ih =>
-      rcases List.prefix_cons_iff.1 h with rfl | ⟨t, rfl, ht⟩
-      · exact walkMax_nonneg _
-      · rw [List.sum_cons, walkMax_cons]
-        exact le_max_of_le_right (by linarith [ih ht])
+theorem sum_le_walkMax_of_prefix {s l : List ℝ} (h : s <+: l) : s.sum ≤ walkMax l :=
+  ProbabilityTheory.ReflectedWalk.sum_le_prefixMax_of_prefix h
 
 /-- Some prefix attains the walk maximum. -/
-theorem exists_prefix_sum_eq_walkMax (l : List ℝ) : ∃ s, s <+: l ∧ s.sum = walkMax l := by
-  induction l with
-  | nil => exact ⟨[], List.prefix_rfl, rfl⟩
-  | cons a l ih =>
-      obtain ⟨s, hs, hsum⟩ := ih
-      rcases le_total 0 (a + walkMax l) with h | h
-      · exact ⟨a :: s, List.prefix_cons_iff.2 (Or.inr ⟨s, rfl, hs⟩), by
-          rw [List.sum_cons, hsum, walkMax_cons, max_eq_right h]⟩
-      · exact ⟨[], List.nil_prefix, by rw [walkMax_cons, max_eq_left h]; rfl⟩
+theorem exists_prefix_sum_eq_walkMax (l : List ℝ) : ∃ s, s <+: l ∧ s.sum = walkMax l :=
+  ProbabilityTheory.ReflectedWalk.exists_prefix_sum_eq_prefixMax l
 
 theorem sum_le_walkMax (l : List ℝ) : l.sum ≤ walkMax l :=
   sum_le_walkMax_of_prefix List.prefix_rfl
@@ -284,17 +270,13 @@ theorem walkMax_append (u v : List ℝ) :
       rw [List.cons_append, walkMax_cons, ih, walkMax_cons, List.sum_cons, ← max_add_add_left,
         max_assoc, add_assoc]
 
-theorem lindley_concat (l : List ℝ) (a : ℝ) : lindley (l ++ [a]) = max 0 (lindley l + a) := by
-  simp [lindley, List.foldl_append]
+theorem lindley_concat (l : List ℝ) (a : ℝ) : lindley (l ++ [a]) = max 0 (lindley l + a) :=
+  ProbabilityTheory.ReflectedWalk.endpoint_concat l a
 
 /-- **Lindley duality**: the reflected walk after `n` steps, `Wₙ = max_{i ≤ n} (Sₙ - S_i)`, is the
 walk maximum of the time-reversed scores. -/
-theorem lindley_eq_walkMax_reverse (l : List ℝ) : lindley l = walkMax l.reverse := by
-  induction l using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton l a ih =>
-      rw [lindley_concat, ih, List.reverse_append, List.reverse_singleton, List.singleton_append,
-        walkMax_cons, add_comm]
+theorem lindley_eq_walkMax_reverse (l : List ℝ) : lindley l = walkMax l.reverse :=
+  ProbabilityTheory.ReflectedWalk.endpoint_eq_prefixMax_reverse l
 
 theorem maxSegScore_reverse (l : List ℝ) : maxSegScore l.reverse = maxSegScore l := by
   refine maxSegScore_eq_of_forall (fun s hs => ?_) ?_

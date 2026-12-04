@@ -1,8 +1,8 @@
 # Weakly reversible, linear-form deficiency zero: complex balancing
 
-Let $N$ be a [chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $N$ be a [chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and finite reaction set $\rho$. Suppose that $N$ is
-[weakly reversible](../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md): for every reaction
+[weakly reversible](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md): for every reaction
 $r$ there is a directed path of reactions, possibly of length zero, from $\mathrm{prod}(r)$ back to
 $\mathrm{src}(r)$. Suppose also that $N$ has deficiency zero in the
 [linear form](deficiency-eq-zero-iff.md): whenever $\alpha \in \mathbb{R}^\rho$ satisfies
@@ -15,10 +15,10 @@ Then for every choice of rate constants $k_r > 0$ there is $c \in \mathbb{R}_{>0
 [complex balanced](is-complex-balanced.md) for $k$. By
 [Complex-balanced states are equilibria](mass-action-field-eq-zero-of-is-complex.md), such a $c$ is
 an equilibrium of the
-[mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md).
+[mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md).
 
 By [Deficiency zero in linear form](deficiency-eq-zero-iff.md), the linear condition is equivalent
-to [deficiency](../../../../Dynamics/smooth-dynamics/deficiency.md) $\delta = 0$; the form of the
+to [deficiency](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md) $\delta = 0$; the form of the
 theorem with $\delta = 0$ is
 [Horn–Feinberg: complex balancing for every choice of rate constants](exists-pos-is-complex-balanced.md).
 

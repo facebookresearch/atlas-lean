@@ -12,5 +12,4 @@
 - [Dual](dual.md)
 - [All Place Pullback](all-place-pullback.md)
 - [Pullback](pullback.md)
-- [Admissible](admissible.md)
 - [Height Limit](height-limit.md)
