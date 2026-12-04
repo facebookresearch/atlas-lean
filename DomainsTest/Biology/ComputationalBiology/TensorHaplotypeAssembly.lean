@@ -92,14 +92,34 @@ example : ∃ x : ℝ, x = 2 ∧
     show (2 : ℝ) ≤ (mecScore threeReads V : ℝ)
     exact_mod_cast h2 V
 
-/-- Statement 4 for a single read and haplotype: from `V̄ = 0`, the projected gradient step
-with `C = 1` does not increase `f`. -/
+/-- Statement 4 on one round of the alternation (non-vacuity), with one read showing allele `0`
+at one site, two haplotypes and `C = 1`: `U` assigns the read to haplotype `1`, and `V̄` has the
+entry `1 / 2` for haplotype `0` in row `(0, 0)` and `0` elsewhere. Then `U'`, which assigns the
+read to haplotype `0`, minimizes `f(·, V̄)` over the matrices `X` whose rows are standard basis
+vectors, since `f(X, V̄)` is `1 / 8` when `X` assigns the read to haplotype `0` and `1 / 2` when
+it assigns it to haplotype `1`, and the projected gradient step at `U'` gives
+`f(U', V̄') ≤ f(U, V̄)`. -/
 example : let R : Fin 1 → Fin 1 → Option (Fin 4) := fun _ _ => some 0
-    let U : Matrix (Fin 1) (Fin 1) ℝ := of fun _ _ => 1
-    let W : Matrix (Fin 1 × Fin 4) (Fin 1) ℝ := 0
-    let G := -((mask R (readMatrix R - U * Wᵀ))ᵀ * U)
-    let α := 1 * (∑ e, ∑ p, G e p ^ 2) / ∑ i, ∑ e, mask R (U * Gᵀ) i e ^ 2
-    objective R U (of fun e p => max 0 (min 1 ((W - α • G) e p))) ≤ objective R U W := by
-  intro R U W
-  exact (mecScore_lowRankFactorization R).2.2.2.2 U
-    (fun i => ⟨0, by ext p; fin_cases p; simp [U]⟩) W 1 ⟨one_pos, one_lt_two⟩
+    let U : Matrix (Fin 1) (Fin 2) ℝ := of fun _ => Pi.single 1 1
+    let W : Matrix (Fin 1 × Fin 4) (Fin 2) ℝ :=
+      of fun e p => if e = (0, 0) ∧ p = 0 then 1 / 2 else 0
+    let U' : Matrix (Fin 1) (Fin 2) ℝ := of fun _ => Pi.single 0 1
+    let G := -((mask R (readMatrix R - U' * Wᵀ))ᵀ * U')
+    let α := 1 * (∑ e, ∑ p, G e p ^ 2) / ∑ i, ∑ e, mask R (U' * Gᵀ) i e ^ 2
+    objective R U' (of fun e p => max 0 (min 1 ((W - α • G) e p))) ≤ objective R U W := by
+  intro R U W U'
+  have hf : ∀ X : Matrix (Fin 1) (Fin 2) ℝ, ∀ p, X 0 = Pi.single p 1 →
+      objective R X W = (1 / 2) * (1 - if p = 0 then 1 / 2 else 0) ^ 2 := by
+    intro X p hp
+    simp only [objective, Fintype.sum_prod_type, Fin.sum_univ_one, Fin.sum_univ_two,
+      Fin.sum_univ_four, mask, readMatrix, Matrix.mul_apply, transpose_apply, Matrix.sub_apply,
+      of_apply, hp, R, W]
+    fin_cases p <;> norm_num [Pi.single_apply]
+  have hU' : objective R U' W = 1 / 8 := by
+    rw [hf U' 0 rfl]
+    norm_num
+  refine (mecScore_lowRankFactorization R).2.2.2.2 U (fun _ => ⟨1, rfl⟩) W U'
+    (fun _ => ⟨0, rfl⟩) (isMinOn_iff.2 fun X hX => ?_) 1 ⟨one_pos, one_lt_two⟩
+  obtain ⟨p, hp⟩ := hX 0
+  rw [hU', hf X p hp]
+  split_ifs <;> norm_num
