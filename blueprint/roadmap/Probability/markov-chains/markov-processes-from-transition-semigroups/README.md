@@ -18,6 +18,7 @@
 - [Path measure is the projective limit of the finite Markov laws](is-projective-limit-path-measure.md)
 - [Finite projections of the Markov path measure](map-restrict-path-measure.md)
 - [Ordered finite projections of the Markov path measure](map-ordered-path-measure.md)
+- [Markov path measure with a prescribed initial law](path-measure-with-an-initial-law.md)
 - [Representation of positive unital operators by Markov kernels](exists-markov-kernel-of-positive-linear.md)
 - [Positive operators on $C(E)$ are given by Markov kernels](exists-markov-kernel-of-positive-operato.md)
 - [Markov kernel of a positive unital operator](markov-kernel-of-positive-operator.md)
