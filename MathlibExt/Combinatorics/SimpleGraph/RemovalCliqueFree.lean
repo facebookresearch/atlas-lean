@@ -23,7 +23,7 @@ with forbidden subgraphs* (arXiv:math/0405001v1, Section 5, p. 7). They cite B. 
 *Modern Graph Theory*, Graduate Texts in Mathematics 184, Springer-Verlag, New York (1998),
 Theorem 33, p. 132, for a proof.
 
-The Lean proof is promoted from this repository's FormalizedPapers formalization,
+The Lean proof is promoted from an earlier FormalizedPapers formalization,
 `BollobasNikiforov2004.DegreePowers.exists_cliqueFree_subgraph_of_free` in
 `FormalizedPapers.Combinatorics.BollobasNikiforov2004.DegreePowers.Main`.
 -/

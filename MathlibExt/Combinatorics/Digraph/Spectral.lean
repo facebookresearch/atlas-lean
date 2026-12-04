@@ -24,7 +24,7 @@ eigenspaces. For a regular digraph of positive degree, the compression is a rest
 An `r`-normal digraph admits a spanning orthogonal decomposition into invariant blocks of
 dimension at most `r`.
 
-Promoted from this repository's FormalizedPapers formalization of O. Parzanchevski,
+Promoted from an earlier FormalizedPapers formalization of O. Parzanchevski,
 *Ramanujan graphs and digraphs*, arXiv:1804.08028v4, Section 2, including Definitions 2.2–2.3.
 -/
 

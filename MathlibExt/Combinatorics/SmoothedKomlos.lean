@@ -23,7 +23,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 The discrepancy of a column-admissible matrix after independent Gaussian perturbation is at most
 `1 / d` with probability tending to one in the regime of the smoothed Komlós theorem.
 
-The proof is promoted from this repository's FormalizedPapers formalization in
+The proof is promoted from an earlier FormalizedPapers formalization in
 `FormalizedPapers.Combinatorics.BansalEtAl2022.SmoothedKomlos.Discrepancy` of Theorem 1.1 of
 Bansal, Jiang, Meka, Singla and Sinha, *Smoothed analysis of the Komlós conjecture*
 (arXiv:2204.11427v1). It applies a second-moment estimate to a weighted count of successful

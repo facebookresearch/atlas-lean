@@ -21,7 +21,7 @@ The proof uses a minimum cut among subsets of a prescribed size. The odd- and ev
 arguments use this cut to find an initial profile whose opinion 1 spreads by asynchronous
 updates to at least half the vertices and then stabilizes.
 
-Promoted from this repository's FormalizedPapers formalization of Auletta, Caragiannis,
+Promoted from an earlier FormalizedPapers formalization of Auletta, Caragiannis,
 Ferraioli, Galdi, and Persiano, *Minority Becomes Majority in Social Networks*
 (arXiv:1402.4050v4, Theorem 2).
 -/

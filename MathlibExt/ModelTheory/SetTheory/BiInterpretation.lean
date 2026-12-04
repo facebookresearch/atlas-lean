@@ -20,7 +20,7 @@ import Mathlib.ModelTheory.Satisfiability
 Zermelo set theory has well-founded bi-interpretable, nonisomorphic models and logically
 distinct bi-interpretable extensions. In any model of ZF, bounding the singleton chains in
 transitive sets gives a definable inner model of Z containing all internal ordinals and
-failing replacement. The proof was promoted from this repository's FormalizedPapers
+failing replacement. The proof was promoted from an earlier FormalizedPapers
 formalization of Freire and Hamkins, *Bi-interpretation in weak set theories*, Theorem 23.
 -/
 

@@ -18,7 +18,7 @@ has a common vertex. When adding a set to the family, move the previous common
 vertex to a closest vertex of the added set.
 
 The result is promoted from the private theorem `finite_tree_helly` in this
-repository's FormalizedPapers formalization of Chudnovsky, E S, and Lokshtanov,
+an earlier FormalizedPapers formalization of Chudnovsky, E S, and Lokshtanov,
 *(Treewidth, Clique)-Boundedness and Poly-logarithmic Tree-Independence*
 (arXiv:2510.15074v1).
 -/

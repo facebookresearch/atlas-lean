@@ -19,7 +19,7 @@ import all MathlibExt.Combinatorics.Tiling.PeriodicZ2.WeakPeriodicity
 
 Bhattacharya's periodic tiling theorem for a single finite translational tile of `ℤ × ℤ`.
 
-The proof is adapted from the repository's formalization in
+The proof is adapted from an earlier formalization in
 `FormalizedPapers/Combinatorics/Bhattacharya2016/PeriodicTilings/Existence.lean`. See
 [Siddhartha Bhattacharya, *Periodicity and decidability of tilings of Z²*](https://arxiv.org/abs/1602.05738v1),
 Theorem 1.1.

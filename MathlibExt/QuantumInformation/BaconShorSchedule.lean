@@ -21,7 +21,7 @@ The round pattern uses Figs. 2 and 4 in the original numbering and starts at rou
 For every square of side at least two, the schedule provides detector coverage in every
 eight-round window. The matrices act on computational basis states indexed by bitstrings.
 
-The schedule and its combinatorial proof are adapted from this repository's formalization of
+The schedule and its combinatorial proof are adapted from an earlier formalization of
 M. S. Alam, J. Chen, and T. R. Scruby's paper *Bacon-Shor Board Games* (arXiv:2504.02749),
 `FormalizedPapers/QuantumInformation/AlamEtAl2025/BaconShorBoardGames`. The producer of the
 supplied legacy Lean material is unknown.

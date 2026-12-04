@@ -16,7 +16,7 @@ import Mathlib.Order.Prod.Lex.Basic
 /-!
 # A congruence for partitions with exactly two part sizes
 
-The proof is adapted from the repository's formalization of Sittinon Jirattikansakul,
+The proof is adapted from an earlier formalization of Sittinon Jirattikansakul,
 Teeradej Kittipassorn, Kraiwich Kongsiri, Nitipon Moonwichit, and Kirati Sriamorn,
 *Congruences via Partitions with Exactly Two Part Sizes* (2026),
 [arXiv:2604.25394v1](https://arxiv.org/abs/2604.25394v1).

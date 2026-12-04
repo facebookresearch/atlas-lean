@@ -24,7 +24,7 @@ Its cost sums edge lengths. The level of a vertex counts its neighbors
 to the right minus its neighbors to the left. A thistle has a neighbor
 on each side.
 
-The result for maximum arrangements is promoted from this repository's
+The result for maximum arrangements is promoted from an earlier
 FormalizedPapers formalization of Lluís Alemany-Puig, Juan Luis Esteban, and
 Ramon Ferrer-i-Cancho, *Maximum linear arrangement: exact algorithms for
 specific classes of graphs and approximation algorithms*, arXiv:2312.04487v6,

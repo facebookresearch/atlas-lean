@@ -25,7 +25,7 @@ the allowed edges on which the dual inequalities are tight. For a complete
 matrix of nonnegative integer costs on `Fin n`, casting the certificate to
 rational numbers gives the inputs to Atlas's `assignment_optimal_of_dual`.
 
-This proof is promoted from the private lemma `integer_assignment_dual` in this repository's
+This proof is promoted from the private lemma `integer_assignment_dual` in an earlier
 FormalizedPapers formalization of J. A. Grochow's *Monotone Projection Lower Bounds from
 Extended Formulation Lower Bounds* (arXiv:1510.08417v4). The formalization uses the lemma
 to derive assignment cuts in its proof of the paper's Theorem 4.2.

@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 # Parity of transversals of Latin squares
 
 The proof is promoted from `FormalizedPapers.Combinatorics.BestWanless2019.TransversalParity`,
-this repository’s FormalizedPapers formalization of Theorem 13 in “Parity of transversals of
+an earlier FormalizedPapers formalization of Theorem 13 in “Parity of transversals of
 Latin squares” by Darcy Best and Ian M. Wanless (arXiv:1912.11230v1).
 The original declaration is `FormalizedPapers.BestWanless2019.four_dvd_latin_transversal_count`.
 A Latin square of order congruent to two modulo four has a number of transversals divisible by four.

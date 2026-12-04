@@ -18,7 +18,7 @@ A transitive orientation of a graph and a transitive orientation of its compleme
 give a strict total order on the vertices. In a finite graph, an automorphism that preserves
 both orientations fixes every vertex.
 
-The proof is promoted from this repository's FormalizedPapers formalization of Pavel Klavík
+The proof is promoted from an earlier FormalizedPapers formalization of Pavel Klavík
 and Peter Zeman, *Automorphism Groups of Comparability Graphs*, Lemma 4.1 (arXiv:1506.05064v1),
 in `FormalizedPapers.Combinatorics.KlavikZeman2015.OrientationPairs.Main`.
 -/

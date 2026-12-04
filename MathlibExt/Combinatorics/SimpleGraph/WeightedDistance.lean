@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 A walk's weight is the sum of its nonnegative edge weights, with multiplicity.
 The weighted distance is the infimum of these sums and is infinite on unreachable pairs.
 
-Promoted from this repository's FormalizedPapers formalization of Duan and Ren's
+Promoted from an earlier FormalizedPapers formalization of Duan and Ren's
 *Maintaining Exact Distances under Multiple Edge Failures*. The triangle inequality
 uses the infimum argument from the formalization of Bodwin, Dinitz and Nazari's
 *Epic Fail: Emulators can tolerate polynomially many edge faults for free*.

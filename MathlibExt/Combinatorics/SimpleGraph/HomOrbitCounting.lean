@@ -19,7 +19,7 @@ Inclusion–exclusion counts homomorphisms sending at least one vertex of a pres
 given vertex. Intersections of the root conditions count homomorphisms from graphs obtained by
 identifying independent subsets.
 
-The proof is promoted from this repository's FormalizedPapers formalization
+The proof is promoted from an earlier FormalizedPapers formalization
 `FormalizedPapers.Combinatorics.PaulPenaSeshadhri2022.OrbitCounting.Main` of Lemma 19 of
 Daniel Paul-Pena and C. Seshadhri, *A Dichotomy Theorem for Linear Time Homomorphism Orbit
 Counting in Bounded Degeneracy Graphs*, arXiv:2211.08605v2.

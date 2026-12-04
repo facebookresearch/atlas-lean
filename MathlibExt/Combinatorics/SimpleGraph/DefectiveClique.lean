@@ -15,7 +15,7 @@ public import Mathlib.Data.Set.Card
 # Common neighbors in defective cliques
 
 The proof of Lemma 4.1 of Lijun Chang, *Maximum Defective Clique Computation: Improved Time
-Complexities and Practical Performance* (arXiv:2403.07561v1), is promoted from this repository's
+Complexities and Practical Performance* (arXiv:2403.07561v1), is promoted from an earlier
 FormalizedPapers formalization in `FormalizedPapers.Combinatorics.Chang2024.DefectiveClique.Main`.
 -/
 

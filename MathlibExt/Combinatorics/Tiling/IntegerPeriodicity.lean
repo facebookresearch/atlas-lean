@@ -19,7 +19,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 # Periodicity of exact multiple tilings of the integers
 
 A nonempty finite family of integer offsets with constant translate count forces the translation
-set to be periodic. The proof is adapted from the repository's formalization of Melvyn B.
+set to be periodic. The proof is adapted from an earlier formalization of Melvyn B.
 Nathanson, *Linear forms and complementing sets of integers* (2008), arXiv:0801.0001v1 [math.NT].
 -/
 

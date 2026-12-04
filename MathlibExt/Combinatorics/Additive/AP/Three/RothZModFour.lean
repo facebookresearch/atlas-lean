@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 /-!
 # Roth's theorem in `(ℤ/4ℤ)ⁿ`
 
-The proofs of the two bounds are promoted from this repository's FormalizedPapers formalization in
+The proofs of the two bounds are promoted from an earlier FormalizedPapers formalization in
 `FormalizedPapers.Combinatorics.Sanders2008.RothZ4.Main`. That formalization uses a
 Croot–Lev–Pach-type polynomial-method bound and averages over random affine maps to obtain a
 polynomial lower bound on the normalized progression count. This implies Sanders's

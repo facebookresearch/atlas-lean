@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 Elsholtz, Hunter, Proske and Sauermann, *Improving Behrend's construction: Sets without
 arithmetic progressions in integers and over finite fields*, [arXiv:2406.12290v1](https://arxiv.org/abs/2406.12290v1), Theorem 1.1.
 
-The proof is copied from the repository's formalization of Theorem 1.1 in
+The proof is copied from an earlier formalization of Theorem 1.1 in
 `FormalizedPapers/Combinatorics/ElsholtzHunterProskeSauermann2024/ImprovedBehrend/IntegerBound.lean`.
 It uses the paper's polygon and energy inequality with a radix-power torus embedding.
 -/

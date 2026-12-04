@@ -24,7 +24,7 @@ nontrivial spectral radius is at most `√k - ε` for a fixed positive `ε`. Dig
 with at most one arc for each ordered pair. Weak connectivity is connectivity of
 `Digraph.toSimpleGraphInclusive`.
 
-Promoted from this repository's FormalizedPapers formalization of O. Parzanchevski,
+Promoted from an earlier FormalizedPapers formalization of O. Parzanchevski,
 *Ramanujan graphs and digraphs*, arXiv:1804.08028v4, Theorem 4.3.
 -/
 

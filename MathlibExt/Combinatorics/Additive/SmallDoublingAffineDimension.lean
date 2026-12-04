@@ -30,7 +30,7 @@ This is Theorem 1.11 of Ben Green, Freddie Manners and Terence Tao,
 *Sumsets and entropy revisited* (arXiv:2306.13403v1), with the explicit dimension
 constant in the remark following it. The binary covering bound is an explicit hypothesis.
 
-The proof is promoted from this repository's FormalizedPapers formalization,
+The proof is promoted from an earlier FormalizedPapers formalization,
 `FormalizedPapers.Combinatorics.GreenMannersTao2023.SumsetsEntropy.Dimension`.
 -/
 

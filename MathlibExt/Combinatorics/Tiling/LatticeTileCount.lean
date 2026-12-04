@@ -25,7 +25,7 @@ The lower bound counts choices of representatives of residue classes. For the up
 tiles of low density are counted directly. Every tile of higher density is a maximal
 independent set of the conflict graph associated to a small set of translations.
 
-The proof is promoted from this repository's FormalizedPapers formalization of Theorem 1 of
+The proof is promoted from an earlier FormalizedPapers formalization of Theorem 1 of
 Itai Benjamini, Gady Kozma and Elad Tzalik, *The number of tiles of ℤ^d*, arXiv:2303.07956v2,
 in `FormalizedPapers.Combinatorics.BenjaminiKozmaTzalik2023.NumberOfTiles.NumberOfTiles`.
 -/

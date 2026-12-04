@@ -17,7 +17,7 @@ Two adjacent branch swaps and a local transfer of a one-sided internal node gene
 equivalence relation on ordered full ternary trees. The right comb is a representative of each
 equivalence class, and the number of internal nodes classifies the classes.
 
-The combinatorial proof follows this repository's formalization of Alexander Yu. Vlasov's
+The combinatorial proof follows an earlier formalization of Alexander Yu. Vlasov's
 paper *Mutual transformations of arbitrary ternary qubit trees by Clifford gates*,
 arXiv:2404.16693v3, Section 3, in
 `FormalizedPapers/QuantumInformation/Vlasov2024/TernaryQubitTrees/CliffordMoves.lean`.
