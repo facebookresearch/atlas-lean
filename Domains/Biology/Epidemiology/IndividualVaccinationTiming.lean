@@ -105,8 +105,8 @@ private lemma supported_at_zero (R : Risk) {μ : Measure ℝ≥0} [IsFiniteMeasu
     exact Finset.mem_singleton.mpr (R.increasing.injective (ht.trans R.initial.symm))
   simpa using Measure.ae_mem_finset_iff.mp hs
 
-/-- When the cost threshold is strict on the no-vaccination side, no other law attains
-its cost (Appendix C, Theorem 2a). This includes `i ≤ v`. -/
+/-- If `0 < i` and `i*q < v`, never vaccinating costs strictly less in (4) than any law `μ`
+of mass at most one with `μ ≠ 0` (Appendix C, Theorem 2a). This includes `i ≤ v`. -/
 theorem never_unique (R : Risk) {i v : ℝ} (hi : 0 < i) (h : i * R.q < v)
     {μ : Measure ℝ≥0} (hm : Admissible μ) (hne : μ ≠ 0) :
     cost R i v 0 < cost R i v μ := by
@@ -146,8 +146,9 @@ theorem tie_cost (R : Risk) {i v : ℝ} (hi : 0 < i) (h : i * R.q = v)
   · rintro ⟨a, -, rfl⟩
     simp [cost_atom, hz, h]
 
-/-- On the other strict side, the unit atom at zero uniquely minimizes (4)
-(Appendix C, Theorem 2b). Both delaying and leaving some mass unscheduled cost strictly more. -/
+/-- If `0 < i` and `v < i*q`, the unit atom `δ₀` at zero costs strictly less in (4) than any
+law `μ` of mass at most one with `μ ≠ δ₀` (Appendix C, Theorem 2b). Both delaying and
+leaving some mass unscheduled cost strictly more. -/
 theorem immediate_unique (R : Risk) {i v : ℝ} (hi : 0 < i) (h : v < i * R.q)
     {μ : Measure ℝ≥0} (hm : Admissible μ) (hne : μ ≠ Measure.dirac 0) :
     cost R i v (Measure.dirac 0) < cost R i v μ := by
@@ -644,9 +645,10 @@ private lemma stopped_eq_of_optimal (K : Capacity) {θ : ℝ≥0} (hθ : 0 < θ)
     rw [eqend μ hμ, eqend _ (stopped_ae_le K θ), he]
 
 /-- For `0 < i`, `0 < v` and `v < i*q`, the unique residual-risk crossing `θ` is
-positive. The stopped law is right-derivative admissible, and an admissible `μ` minimizes
-(4) over that class if and only if `μ = stopped K θ`. This is a variant of Theorem 1c: the
-CDF can have a corner at `θ`, unlike a law differentiable in the literal sense of (21). -/
+positive. The stopped law is right-derivative admissible, and a right-derivative admissible
+(`BoundedLaw`) measure `μ` minimizes (4) over that class if and only if `μ = stopped K θ`.
+This is a variant of Theorem 1c: the CDF can have a corner at `θ`, unlike a law
+differentiable in the literal sense of (21). -/
 theorem bounded_optimum (R : Risk) (K : Capacity) {i v : ℝ} (hi : 0 < i) (hv : 0 < v)
     (h : v < i * R.q) : ∃ θ : ℝ≥0, 0 < θ ∧ (∀ t, residual R t = v / i ↔ t = θ) ∧
       BoundedLaw K.u K.S (stopped K θ) ∧ ∀ μ, BoundedLaw K.u K.S μ →
