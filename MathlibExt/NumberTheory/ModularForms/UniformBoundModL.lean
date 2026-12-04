@@ -282,17 +282,17 @@ theorem exists_card_range_le (hCheb : ChebotarevDensity) {N : ℕ} [NeZero N]
     (hX : ∀ η > 0, ∃ X : Set ℕ, UpperDensityLE X η ∧
       ∃ Y : Finset R, ∀ p : ℕ, p.Prime → ¬p ∣ N → p ∉ X → a p ∈ Y)
     (L : Set ℕ) (hL : ∀ ℓ ∈ L, ℓ.Prime) (ρ : ∀ ℓ : ℕ, GQ →* GL (Fin 2) (ZMod ℓ))
-    (r : ∀ ℓ : ℕ, R →+* ZMod ℓ)
+    (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)
     (hss : ∀ ℓ ∈ L, IsSemisimpleModule (MonoidAlgebra (ZMod ℓ) GQ)
       (Representation.asModule ((Matrix.GeneralLinearGroup.stdRep (Fin 2) (ZMod ℓ)).comp (ρ ℓ))))
     (hopen : ∀ ℓ ∈ L, IsOpen ((ρ ℓ).ker : Set GQ))
-    (hfrob : ∀ ℓ ∈ L, ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
+    (hfrob : ∀ ℓ (hℓ : ℓ ∈ L), ∀ p : ℕ, p.Prime → ¬p ∣ N * ℓ →
       ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
         𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
           (ρ ℓ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).charpolyRev =
-            (frobPoly (a p) (e p)).map (r ℓ)) :
+            (frobPoly (a p) (e p)).map (r ℓ hℓ)) :
     ∃ A : ℝ, ∀ ℓ ∈ L, (Nat.card (ρ ℓ).range : ℝ) ≤ A := by
   obtain ⟨A, hA⟩ := exists_card_range_le_uniform hCheb a e he hX
-  exact ⟨A, hA L hL ρ (fun ℓ _ ↦ r ℓ) hss hopen hfrob⟩
+  exact ⟨A, hA L hL ρ r hss hopen hfrob⟩
 
 end MetaMathlibExt.UniformBoundModL
