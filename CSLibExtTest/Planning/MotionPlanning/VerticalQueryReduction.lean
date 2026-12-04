@@ -126,8 +126,8 @@ total, both queries free. -/
 theorem exists_boundedWorkspace_hole2 :
     ∃ W : Workspace, W.holes = [hole2Poly] ∧ W.GeneralPosition ∧
       W.vertexCount = 6 ∧ !₂[0, 0] ∈ W.freeSpace ∧
-      !₂[10, 10] ∈ W.freeSpace := by
-  exact exists_boundedWorkspace hole2_obstaclesDisjoint hole2_obstaclesGP
+      !₂[10, 10] ∈ W.freeSpace :=
+  exists_boundedWorkspace hole2_obstaclesDisjoint hole2_obstaclesGP
     zero_mem_planeFree_hole2 far_mem_planeFree_hole2
 
 /-- The two queries are joined in the whole-plane free space by two
@@ -200,8 +200,8 @@ theorem exists_reachable_hole2_shape :
           (VerticalDecomposition.verticalTrapDecomp W hGPW).carrier cG →
         (JoinedIn (planeFree [hole2Poly]) !₂[0, 0] !₂[10, 10] ↔
           (VerticalDecomposition.verticalTrapDecomp
-            W hGPW).incidenceGraph.Reachable cI cG) := by
-  exact exists_workspace_reachable_iff (qI := !₂[0, 0]) (qG := !₂[10, 10])
+            W hGPW).incidenceGraph.Reachable cI cG) :=
+  exists_workspace_reachable_iff (qI := !₂[0, 0]) (qG := !₂[10, 10])
     hole2_obstaclesDisjoint hole2_obstaclesGP
 
 #print axioms mem_holeUnion_singleton
