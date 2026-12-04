@@ -23,6 +23,7 @@ public import Mathlib.CategoryTheory.Action.Continuous
 public import Mathlib.CategoryTheory.Action.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Topology.Basic
 public import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
+public import Mathlib.GroupTheory.GroupAction.Hom
 
 /-!
 # Discrete continuous actions on abelian groups
@@ -162,26 +163,28 @@ def addHomContinuousLinearMap (X Y : TopModuleCat.{v} ℤ) [DiscreteTopology X]
     (X Y : TopModuleCat.{v} ℤ) [DiscreteTopology X] (f : X →+ Y) (x : X) :
     addHomContinuousLinearMap X Y f x = f x := rfl
 
-/-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
-abelian groups in coefficient universe v, independent of u. This set consists of additive maps f
-between the underlying groups satisfying f(g•x)=g•f(x) for every g∈G and x∈X. -/
+/-- Let G be a monoid in universe u with a topology, and let X,Y be discrete continuous G-actions
+on abelian groups in coefficient universe v, independent of u. These are equivariant additive
+homomorphisms between the underlying groups, bundled with the given G-actions. -/
 abbrev EquivariantAddHom (X Y : DiscreteAbelianAction.{u, v} G) :=
-  {f : underlying X →+ underlying Y // ∀ (g : G) (x : underlying X), f (g • x) = g • f x}
+  underlying X →+[G] underlying Y
 
 /-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. Given an additive f:X→Y satisfying
 f(g•x)=g•f(x), this construction makes it a categorical morphism. Its integer linearity follows
 from additivity and continuity from the discrete source. -/
 def ofAddHom {X Y : DiscreteAbelianAction.{u, v} G}
-    (f : EquivariantAddHom X Y) : X ⟶ Y :=
+    (f : underlying X →+[G] underlying Y) : X ⟶ Y :=
   ObjectProperty.homMk (ObjectProperty.homMk
-    { hom := TopModuleCat.ofHom (addHomContinuousLinearMap (underlying X) (underlying Y) f.1)
+    { hom := TopModuleCat.ofHom
+        (addHomContinuousLinearMap (underlying X) (underlying Y) f.toAddMonoidHom)
       comm := fun g => by
         ext x
-        exact f.2 g x })
+        exact f.map_smul' g x })
 
 @[simp] lemma homToAdd_ofAddHom {X Y : DiscreteAbelianAction.{u, v} G}
-    (f : EquivariantAddHom X Y) : homToAdd (ofAddHom f) = f.1 := rfl
+    (f : underlying X →+[G] underlying Y) :
+    homToAdd (ofAddHom f) = f.toAddMonoidHom := rfl
 
 /-- Let G be a monoid in universe u with a topology, and let X be a discrete continuous G-action on
 abelian groups in coefficient universe v, independent of u. For f:X→Y, g∈G and x∈X, the
@@ -197,15 +200,18 @@ abelian groups in coefficient universe v, independent of u. There is a bijection
 morphisms X→Y and additive maps of the underlying groups with f(g•x)=g•f(x). The two directions
 retain the same carrier functions. -/
 def homEquiv (X Y : DiscreteAbelianAction.{u, v} G) :
-    (X ⟶ Y) ≃ EquivariantAddHom X Y where
-  toFun f := ⟨homToAdd f, homToAdd_equivariant f⟩
+    (X ⟶ Y) ≃ (underlying X →+[G] underlying Y) where
+  toFun f :=
+    { __ := homToAdd f
+      map_smul' := homToAdd_equivariant f }
   invFun := ofAddHom
   left_inv f := by
     apply (forget G).map_injective
     ext x
     rfl
   right_inv f := by
-    apply Subtype.ext
+    apply DFunLike.ext
+    intro x
     rfl
 
 section Objects
@@ -258,14 +264,16 @@ def isoOfBijective {X Y : DiscreteAbelianAction.{u, v} G}
     (f : X ⟶ Y) (h : Function.Bijective (homToAdd f)) : X ≅ Y := by
   let e : underlying X ≃+ underlying Y :=
     { __ := homToAdd f, __ := Equiv.ofBijective (homToAdd f) h }
-  let inverse : EquivariantAddHom Y X := ⟨e.symm.toAddMonoidHom, by
-    intro g y
-    apply e.injective
-    change e (e.symm (g • y)) = e (g • e.symm y)
-    rw [e.apply_symm_apply]
-    change g • y = homToAdd f (g • e.symm y)
-    rw [homToAdd_equivariant]
-    exact congrArg (fun z => g • z) (e.apply_symm_apply y).symm⟩
+  let inverse : underlying Y →+[G] underlying X :=
+    { __ := e.symm.toAddMonoidHom
+      map_smul' := by
+        intro g y
+        apply e.injective
+        change e (e.symm (g • y)) = e (g • e.symm y)
+        rw [e.apply_symm_apply]
+        change g • y = homToAdd f (g • e.symm y)
+        rw [homToAdd_equivariant]
+        exact congrArg (fun z => g • z) (e.apply_symm_apply y).symm }
   exact
     { hom := f
       inv := ofAddHom inverse
@@ -294,8 +302,8 @@ and action again gives an object canonically isomorphic to X. The forward and in
 maps are identities. -/
 def ofUnderlyingIso (X : DiscreteAbelianAction.{u, v} G) :
     of G (underlying X) ≅ X where
-  hom := ofAddHom ⟨AddMonoidHom.id _, fun _ _ => rfl⟩
-  inv := ofAddHom ⟨AddMonoidHom.id _, fun _ _ => rfl⟩
+  hom := ofAddHom { __ := AddMonoidHom.id _, map_smul' := fun _ _ => rfl }
+  inv := ofAddHom { __ := AddMonoidHom.id _, map_smul' := fun _ _ => rfl }
   hom_inv_id := by
     apply (forget G).map_injective
     ext x
