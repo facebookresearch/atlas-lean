@@ -17,6 +17,25 @@ import Mathlib.Algebra.Order.Star.Int
 import MathlibExt.NumberTheory.BinetClosedForm
 import MathlibExt.NumberTheory.Recurrences.HoradamGeneralizedCatalanIdentity
 
+/-!
+# Identities for generalized Fibonacci sequences
+
+These results concern second-order sequences with recurrence $W_{k+2} = p W_{k+1} + W_k$.
+For the companion Binet formula, $p$ is real, the sequence is indexed by the integers, and the
+sum of the two Binet terms (with the companion signs) equals $W_{j+1} + W_{j-1}$ at every
+integer index $j$. The identity also holds at $p = 0$, which the source excludes.
+
+## References
+
+- Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences
+  27 (2024), Article 24.6.2, Lemma 13 and equations (65)–(67), p. 24.
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf#page=24
+- Abdelhak Taane, Ihab-Eddine Djellas, and Mohammed Mekkaoui,
+  *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*,
+  Journal of Integer Sequences 29 (2026), Article 26.2.5, preliminary results.
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Djellas/djellas7.tex
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt
@@ -316,5 +335,53 @@ theorem generalizedFibonacci_binet_cassini_and_ratio_limit (p a b : ℤ) (W F : 
   · simpa using generalizedFibonacci_tendsto_ratio (p : ℝ) hpR (fun j : ℕ => W j)
       (by simpa [hW0] using ha)
       (by simpa [hW1] using hb) hV
+
+/-- **Companion Binet formula for generalized Fibonacci sequences.** Let $p$ be a real number and
+let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for every integer $j$. Put
+$\sigma = (p + \sqrt{p^2 + 4})/2$ and $\tau = (p - \sqrt{p^2 + 4})/2$. Then for every integer
+$j$,
+$$
+(W_1 - W_0 \tau) \sigma^j + (W_1 - W_0 \sigma) \tau^j = W_{j+1} + W_{j-1}.
+$$
+
+Here $A = W_1 - W_0 \tau$ and $B = W_1 - W_0 \sigma$ are the Binet constants of $W$, so that
+$W_j = (A \sigma^j - B \tau^j)/(\sigma - \tau)$.
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Lemma 13
+(`jis-2024-24.6.2-lem-13`). -/
+public theorem generalizedFibonacci_binet_add_eq_add
+    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (σ τ : ℝ)
+    (hσ : σ = (p + √(p ^ 2 + 4)) / 2) (hτ : τ = (p - √(p ^ 2 + 4)) / 2) (j : ℤ) :
+    (W 1 - W 0 * τ) * σ ^ j + (W 1 - W 0 * σ) * τ ^ j = W (j + 1) + W (j - 1) := by
+  have hsum : σ + τ = p := by rw [hσ, hτ]; ring
+  have hprod : σ * τ = -1 := by
+    rw [hσ, hτ]
+    linear_combination -(Real.sq_sqrt (by positivity : 0 ≤ p ^ 2 + 4)) / 4
+  have hσ₀ : σ ≠ 0 := fun h => by simp [h] at hprod
+  have hτ₀ : τ ≠ 0 := fun h => by simp [h] at hprod
+  have hσ₂ : σ ^ 2 = p * σ + 1 := by linear_combination σ * hsum - hprod
+  have hτ₂ : τ ^ 2 = p * τ + 1 := by linear_combination τ * hsum - hprod
+  have pow_rec (r : ℝ) (hr₀ : r ≠ 0) (hr₂ : r ^ 2 = p * r + 1) (i : ℤ) :
+      r ^ (i + 2) = p * r ^ (i + 1) + r ^ i := by
+    rw [zpow_add₀ hr₀ i 2, zpow_add_one₀ hr₀, zpow_ofNat, hr₂]
+    ring
+  refine seq_eq_of_rec_aux
+    (fun i => (W 1 - W 0 * τ) * σ ^ i + (W 1 - W 0 * σ) * τ ^ i)
+    (fun i => W (i + 1) + W (i - 1)) p ?_ ?_ ?_ ?_ j
+  · intro i
+    rw [pow_rec σ hσ₀ hσ₂, pow_rec τ hτ₀ hτ₂]
+    ring
+  · intro i
+    rw [show i + 2 + 1 = i + 1 + 2 by omega, hW (i + 1),
+      show i + 2 - 1 = i - 1 + 2 by omega, hW (i - 1),
+      show i - 1 + 1 = i + 1 - 1 by omega]
+    ring
+  · have hm := hW (-1)
+    norm_num at hm ⊢
+    linear_combination hm - W 0 * hsum
+  · have hp := hW 0
+    norm_num at hp ⊢
+    linear_combination W 1 * hsum - 2 * W 0 * hprod - hp
 
 end MetaMathlibExt

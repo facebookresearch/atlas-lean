@@ -43,7 +43,8 @@ namespace PowerSeries
 variable {R : Type*} [CommRing R]
 
 /-- **The complete homogeneous symmetric polynomial of degree `r` in two variables**, evaluated
-at `α` and `β`: `h_r(α, β) = ∑_{i + j = r} α ^ i β ^ j`. -/
+at `α` and `β`: for a commutative ring `R`, `r : ℕ` and `α β : R`,
+`h_r(α, β) = ∑_{i + j = r} α ^ i β ^ j`, the sum running over pairs of natural numbers. -/
 def completeHomogeneousTwo (r : ℕ) (α β : R) : R :=
   ∑ x ∈ Finset.antidiagonal r, α ^ x.1 * β ^ x.2
 

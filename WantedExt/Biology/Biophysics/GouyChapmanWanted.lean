@@ -46,6 +46,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Biophysics.GouyChapman
 public import Domains.Biology.Biophysics.GouyChapmanRescaling
+public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
 
 @[expose] public section
 
@@ -87,31 +88,6 @@ public theorem_wanted existsUnique_charge (h : ℝ) :
         -Φ' 0 = h) ∧
       ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → -Φ' 0 = h →
         ∀ X, 0 ≤ X → Φ X = gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) X
-
-/-- **The potential–`g`–charge bridge** (Tokmakoff, Section 6.7, made two-sided): `Φ₀ ↦ tanh(Φ₀/4)`
-maps `ℝ` into `(-1, 1)` with two-sided inverse `g ↦ 2 ln((1 + g)/(1 - g))` (`= 4 artanh g`);
-`g ↦ 4g/(1 - g²)` maps `(-1, 1)` onto `ℝ` with two-sided inverse `h ↦ h/(2 + √(4 + h²))`, which
-maps `ℝ` into `(-1, 1)`; and `4 tanh(Φ₀/4)/(1 - tanh²(Φ₀/4)) = 2 sinh(Φ₀/2)` for every real `Φ₀`.
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem_wanted potential_g_charge_bridge :
-    (∀ Φ₀ : ℝ, Real.tanh (Φ₀ / 4) ∈ Ioo (-1) 1 ∧
-        2 * Real.log ((1 + Real.tanh (Φ₀ / 4)) / (1 - Real.tanh (Φ₀ / 4))) = Φ₀) ∧
-      (∀ g ∈ Ioo (-1 : ℝ) 1, Real.tanh (2 * Real.log ((1 + g) / (1 - g)) / 4) = g) ∧
-      (∀ h : ℝ, h / (2 + Real.sqrt (4 + h ^ 2)) ∈ Ioo (-1) 1 ∧
-        4 * (h / (2 + Real.sqrt (4 + h ^ 2))) / (1 - (h / (2 + Real.sqrt (4 + h ^ 2))) ^ 2) = h) ∧
-      (∀ g ∈ Ioo (-1 : ℝ) 1, 4 * g / (1 - g ^ 2) / (2 + Real.sqrt (4 + (4 * g / (1 - g ^ 2)) ^ 2))
-        = g) ∧
-      ∀ Φ₀ : ℝ, 4 * Real.tanh (Φ₀ / 4) / (1 - Real.tanh (Φ₀ / 4) ^ 2) = 2 * Real.sinh (Φ₀ / 2)
-
-/-- **Surface-potential identities** (Tokmakoff, Section 6.7, corrected reading): for every real
-`Φ₀` and `g = tanh(Φ₀/4)`, `exp(-Φ₀/2) = (1 - g)/(1 + g)`; and for every `g > 0`,
-`(1 - g)/(1 + g) = -tanh(ln g / 2)`. (The printed chain equals `exp(-Φ₀/2)`, not `g`.)
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem_wanted surface_potential_identities :
-    (∀ Φ₀ : ℝ, Real.exp (-Φ₀ / 2) = (1 - Real.tanh (Φ₀ / 4)) / (1 + Real.tanh (Φ₀ / 4))) ∧
-      ∀ g : ℝ, 0 < g → (1 - g) / (1 + g) = -Real.tanh (Real.log g / 2)
 
 
 /-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`

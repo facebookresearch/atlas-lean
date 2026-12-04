@@ -16,8 +16,8 @@ so $Z^{\top}AZ$ is computed once per permutation and only the SNP-dependent bloc
 
 ## Depends on
 
-- [Variance components of the linear mixed model](../../bolt-lmm-mixed-model-association/model.md)
-- [Generalized least-squares estimator](../../bolt-lmm-mixed-model-association/gls.md)
+- [Variance components of the linear mixed model](../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/model.md)
+- [Generalized least-squares estimator](../../mixed-models-and-correction-for-confounding/bolt-lmm-mixed-model-association/gls.md)
 
 ## Expansion
 

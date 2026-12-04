@@ -1,6 +1,7 @@
 # Word problem for groups
 
 - [Solvable word problem](word-problem-solvable.md)
+- [Primitive recursiveness of free-group word reduction](primrec-free-group-reduce.md)
 - [Uniform word problem for finitely presented residually finite groups](word-problem-finitely-presented-residually-finite.md)
 - [Kourovka 4.3: finitely presented groups with a law and unsolvable word problem](exists-finitely-presented-law-unsolvable.md)
 - [A finitely presented group with a non-trivial law and unsolvable word problem](exists-finitely-presented-law-unsolvable-2.md)
