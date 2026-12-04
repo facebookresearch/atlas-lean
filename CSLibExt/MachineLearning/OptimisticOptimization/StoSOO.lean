@@ -39,6 +39,11 @@ node of largest average.
 * `StoSOO.State`, `StoSOO.step`: the state of StoSOO between two steps (the tree, the position in
   the current sweep, `v_max` and the nodes evaluated), and one step, at one depth of a sweep.
 * `StoSOO.IsRun`: the runs of StoSOO, for the rewards of its evaluations and a rule to break ties.
+* `StoSOO.width`, `StoSOO.eps`: the confidence width `(log (n k / δ) / (2 u)) ^ (1/2)` of an
+  average of `u` rewards, and `ε`, the width for `u = k`.
+* `StoSOO.Accurate`: the estimates are accurate for a function `f`, every average within the
+  width of its count of the value of `f`.
+* `StoSOO.sweepStart`: the steps at which the sweeps of StoSOO start.
 
 ## Main statements
 
@@ -48,6 +53,9 @@ node of largest average.
 * `StoSOO.isExplorationTree_tree`: the tree of StoSOO is an exploration tree at every step.
 * `StoSOO.expanded_nonempty`: after `k + 1` evaluations the tree has an expanded node, so this
   condition of `IsRun` follows from `k + 1 ≤ n`.
+* `StoSOO.state_add_of_level_eq_zero`, `StoSOO.state_add_top_add_two`: a sweep that starts at the
+  level `0` visits the depths `0, …, top` in order, one per step, and the next sweep starts
+  `top + 2` steps after it, with `v_max = 0` and the largest depth `min (depth T) H`.
 
 ## Conventions
 
@@ -531,6 +539,124 @@ theorem expanded_nonempty (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieR
   · obtain ⟨a, ha⟩ := Set.nonempty_of_ncard_ne_zero
       ((ht.ncard_expandedNodes P.branching_pos).symm ▸ htpos.ne')
     exact ⟨a, mem_expanded.2 ha⟩
+
+
+/-! ### Confidence widths and accurate estimates -/
+
+/- The confidence width `(log (n k / δ) / (2 u)) ^ (1/2)`, a real power, of an average of `u`
+rewards: the term that `bValue` adds to the average at a point with `u ≥ 1` evaluations. -/
+noncomputable def width (k n : ℕ) (δ : ℝ) (u : ℕ) : ℝ :=
+  Real.rpow (Real.log (n * k / δ) / (2 * u)) (1 / 2)
+
+/- The width `ε = (log (n k / δ) / (2 k)) ^ (1/2)` of an average of `k` rewards, the one at the
+center of an expanded node. -/
+noncomputable def eps (k n : ℕ) (δ : ℝ) : ℝ := width k n δ k
+
+/- The width is the square root `√(log (n k / δ) / (2 u))`, for all `k`, `n`, `δ` and `u`. -/
+theorem width_eq_sqrt (k n : ℕ) (δ : ℝ) (u : ℕ) :
+    width k n δ u = √(Real.log (n * k / δ) / (2 * u)) := by
+  rw [width, Real.rpow_eq_pow, ← Real.sqrt_eq_rpow]
+
+theorem width_nonneg (k n : ℕ) (δ : ℝ) (u : ℕ) : 0 ≤ width k n δ u := by
+  rw [width_eq_sqrt]
+  exact Real.sqrt_nonneg _
+
+/- The b-value of a node whose center has been evaluated is the average there plus the width of
+its count. -/
+theorem bValue_eq_of_count_ne_zero {P : HierarchicalPartition X K} {k n : ℕ} {δ : ℝ} {y : ℕ → I}
+    {ev : List (Node K)} {a : Node K} (h : count P ev (point P a) ≠ 0) :
+    bValue P k n δ y ev a =
+      ((mean P ev y (point P a) + width k n δ (count P ev (point P a)) : ℝ) : EReal) := by
+  simp only [bValue, h, ↓reduceIte, width]
+
+/- The estimates after the evaluations at the nodes of the list `ev`, with rewards `y`, are
+accurate for a function `f : X → ℝ`, with the parameters `k`, `n` and `δ` of the widths: at every
+point `x` evaluated at least once, the average of the rewards there is within the width of its
+count of `f x`. -/
+def Accurate (P : HierarchicalPartition X K) (k n : ℕ) (δ : ℝ) (f : X → ℝ) (y : ℕ → I)
+    (ev : List (Node K)) : Prop :=
+  ∀ x, count P ev x ≠ 0 → |mean P ev y x - f x| ≤ width k n δ (count P ev x)
+
+open Classical in
+/- The count at a point is the number of nodes of the list whose center is that point. -/
+theorem count_eq_countP (P : HierarchicalPartition X K) (ev : List (Node K)) (x : X) :
+    count P ev x = ev.countP fun a ↦ point P a = x := by
+  induction ev with
+  | nil => simp [count_nil]
+  | cons a ev ih =>
+    rw [count_cons, ih, List.countP_cons, Nat.add_comm]
+    simp only [decide_eq_true_eq]
+
+open Classical in
+theorem count_append_singleton (P : HierarchicalPartition X K) (ev : List (Node K)) (a : Node K)
+    (x : X) : count P (ev ++ [a]) x = count P ev x + if point P a = x then 1 else 0 := by
+  simp only [count_eq_countP, List.countP_append, List.countP_singleton, decide_eq_true_eq]
+
+/-! ### Sweeps -/
+
+/- Past the last depth `top` of a sweep, a step starts a new sweep: the level `0`, the largest
+depth `min (depth T) H` for the current tree `T`, `v_max = 0`, and no action. -/
+theorem step_of_top_lt (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) {s : State K} (h : s.top < s.level) :
+    step P k H τ b s = (⟨s.tree, 0, min (depth (s.tree : Set (Node K))) H, 0, s.evals⟩, none) := by
+  simp only [step, h, ↓reduceIte]
+
+/- At a depth `level ≤ top`, a step moves to the next depth and keeps the largest depth `top`. -/
+theorem step_level_top (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) {s : State K} (h : s.level ≤ s.top) :
+    (step P k H τ b s).1.level = s.level + 1 ∧ (step P k H τ b s).1.top = s.top := by
+  unfold step
+  simp only [not_lt.2 h, ↓reduceIte]
+  split_ifs <;> exact ⟨rfl, rfl⟩
+
+/- The steps at which the sweeps of StoSOO start: the step `0`, and, after the start `j` of a
+sweep, the step `j + top + 2`, with `top` the largest depth of that sweep. -/
+noncomputable def sweepStart (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) : ℕ → ℕ
+  | 0 => 0
+  | s + 1 => sweepStart P k H τ b s + (state P k H τ b (sweepStart P k H τ b s)).top + 2
+
+/- In a sweep that starts at the step `j`, where the level is `0`, the level after `i` more steps
+is `i`, and the largest depth is that of the start, for every `i ≤ top + 1`. -/
+theorem state_add_of_level_eq_zero (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) {j : ℕ} (hj : (state P k H τ b j).level = 0) :
+    ∀ i ≤ (state P k H τ b j).top + 1, (state P k H τ b (j + i)).level = i ∧
+      (state P k H τ b (j + i)).top = (state P k H τ b j).top
+  | 0, _ => ⟨hj, rfl⟩
+  | i + 1, hi => by
+    obtain ⟨h1, h2⟩ := state_add_of_level_eq_zero P k H τ b hj i (by omega)
+    rw [← add_assoc, state_succ]
+    obtain ⟨h3, h4⟩ := step_level_top P k H τ b (s := state P k H τ b (j + i)) (by omega)
+    exact ⟨by rw [h3, h1], by rw [h4, h2]⟩
+
+/- In a sweep that starts at the step `j`, where the level is `0`, the step `j + top + 1` starts
+the next sweep: at the step `j + top + 2`, the level is `0`, `v_max = 0`, the largest depth is
+`min (depth T) H` for the tree `T`, and the tree and the evaluations are those of the step
+`j + top + 1`. -/
+theorem state_add_top_add_two (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) {j : ℕ} (hj : (state P k H τ b j).level = 0) :
+    state P k H τ b (j + (state P k H τ b j).top + 2) =
+      ⟨(state P k H τ b (j + (state P k H τ b j).top + 1)).tree, 0,
+        min (depth ((state P k H τ b (j + (state P k H τ b j).top + 1)).tree : Set (Node K))) H, 0,
+        (state P k H τ b (j + (state P k H τ b j).top + 1)).evals⟩ := by
+  obtain ⟨h1, h2⟩ := state_add_of_level_eq_zero P k H τ b hj ((state P k H τ b j).top + 1) le_rfl
+  rw [← add_assoc] at h1 h2
+  rw [show j + (state P k H τ b j).top + 2 = j + (state P k H τ b j).top + 1 + 1 by omega,
+    state_succ, step_of_top_lt P k H τ b (by omega)]
+
+/- A sweep starts at the level `0`. -/
+theorem level_sweepStart (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) :
+    ∀ s, (state P k H τ b (sweepStart P k H τ b s)).level = 0
+  | 0 => rfl
+  | s + 1 => by
+    rw [sweepStart, state_add_top_add_two P k H τ b (level_sweepStart P k H τ b s)]
+
+theorem lt_sweepStart_succ (P : HierarchicalPartition X K) (k H : ℕ) (τ : TieRule K)
+    (b : List (Node K) → Node K → EReal) (s : ℕ) :
+    sweepStart P k H τ b s < sweepStart P k H τ b (s + 1) := by
+  rw [sweepStart]
+  omega
 
 end StoSOO
 
