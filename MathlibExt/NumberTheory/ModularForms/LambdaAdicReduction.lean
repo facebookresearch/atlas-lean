@@ -36,6 +36,8 @@ open CongruenceSubgroup ModularFormClass Matrix.GeneralLinearGroup
 
 namespace MetaMathlibExt.DeligneSerre67
 
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 open CongruentForms
 
 /-- The hypothesis `Deligne61`. For every `N` with `NeZero N`, every `k ≥ 2`, every Dirichlet

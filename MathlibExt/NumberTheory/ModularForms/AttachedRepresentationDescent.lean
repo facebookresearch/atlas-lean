@@ -34,6 +34,8 @@ open CongruenceSubgroup ModularFormClass Polynomial Matrix.GeneralLinearGroup
 
 namespace MetaMathlibExt.DeligneSerre67
 
+local notation "GQ" => (AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ)
+
 open CongruentForms
 
 -- The map `GL_n(F) → GL_n(K)` induced by an injective ring map is injective.

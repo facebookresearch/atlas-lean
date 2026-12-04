@@ -16,7 +16,7 @@ A meridian is always a geodesic when traversed in arclength. A circle of latitud
 - [Geodesic equations and Clairaut’s relation](clairaut.md)
 - [Bending along the two coordinate curves](principal-bends.md)
 - [Geodesic velocity curves in Euclidean space](../../riemannian-geometry/geodesic-flow/is-geodesic-velocity-curve-vector-space.md) (on the flat cover of the cylinder)
-- [The fundamental group of the circle is infinite cyclic](../../../Topology/algebraic-topology/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md) (for the two winding numbers of the torus)
+- [The fundamental group of the circle is infinite cyclic](../../../Topology/algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md) (for the two winding numbers of the torus)
 
 ## Sources
 

@@ -23,3 +23,7 @@ Almost-sure behaviour of sums of independent variables: strong and weak laws of 
 - [Variance of the sample mean](variance-sample-mean.md)
 
 - [Variance of the sample mean under pairwise independence](variance-sample-mean-of-pairwise.md)
+
+- [Nonnegative covariance for observations monotone in the same direction](covariance-nonneg-of-same-monotonicity.md)
+
+- [Variance comparison for paired and independent sample means](variance-common-random-numbers-compariso.md)
