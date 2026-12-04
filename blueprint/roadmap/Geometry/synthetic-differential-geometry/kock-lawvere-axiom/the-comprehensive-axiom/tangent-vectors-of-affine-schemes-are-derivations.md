@@ -10,10 +10,10 @@ M^D\;\cong\;\operatorname{hom}_{R\text{-}\mathrm{Alg}}\bigl(R^M,R[\epsilon]\bigr
 $$
 
 obtained from the case $X=D$ of the isomorphism $M^X\cong\operatorname{hom}_{R\text{-}\mathrm{Alg}}(R^M,R^X)$
-and the isomorphism $R^D\cong R[\epsilon]$ given by the Kock–Lawvere axiom. Consequently, for a
-point $m$ of $M$, the tangent vectors to $M$ at $m$, the maps $t:D\to M$ with $t(0)=m$, correspond
-to the $R$-derivations $R^M\to R$ relative to the $R$-algebra map $\mathrm{ev}_m:R^M\to R$, that is,
-to the $R$-linear maps $\delta:R^M\to R$ with
+and the isomorphism $R^D\cong R[\epsilon]$ given by the Kock–Lawvere axiom; here $M^D$ is the tangent
+bundle of $M$. Consequently, for a point $m$ of $M$, the tangent space $T_mM$ corresponds bijectively
+to the object of $R$-derivations $R^M\to R$ relative to the $R$-algebra map $\mathrm{ev}_m:R^M\to R$,
+that is, to the $R$-linear maps $\delta:R^M\to R$ with
 $\delta(fg)=\delta(f)\,g(m)+f(m)\,\delta(g)$.
 
 ## Depends on
@@ -22,6 +22,7 @@ $\delta(fg)=\delta(f)\,g(m)+f(m)\,\delta(g)$.
 - [Finitely presented algebras and their spectra](spec-of-a-finitely-presented-algebra.md)
 - [The comprehensive axiom implies the general Kock–Lawvere axiom](comprehensive-axiom-implies-general-kock-lawvere.md)
 - [Under the axiom, R^D is the algebra of dual numbers](../the-kock-lawvere-axiom/dual-numbers-and-the-kock-lawvere-axiom.md)
+- [Tangent bundle M^D](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-bundle.md)
 
 ## Proof depends on
 

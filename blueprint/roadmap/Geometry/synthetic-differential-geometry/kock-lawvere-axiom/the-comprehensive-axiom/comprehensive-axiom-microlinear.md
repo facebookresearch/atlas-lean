@@ -1,17 +1,18 @@
 # The comprehensive axiom makes the line microlinear
 
-Let $k$ be a field, let $\mathcal E$ be a cartesian closed category with finite limits, and let $R$
-be a commutative $k$-algebra object satisfying the comprehensive axiom (Axiom $2_k$). Then $R$ is
-microlinear: since Axiom $2_k$ implies the general Kock–Lawvere axiom, $R$ perceives every finite
-limit diagram of Weil algebras over $k$, through $\operatorname{Spec}_R$, as a limit.
+Let $k$ be a field, let $\mathcal E$ be a cartesian closed category with finite limits, and let $R$ be
+a commutative $k$-algebra object satisfying the comprehensive axiom (Axiom $2_k$). Then $R$ is
+microlinear.
 
 ## Depends on
 
-- [The comprehensive axiom implies the general Kock–Lawvere axiom](comprehensive-axiom-implies-general-kock-lawvere.md)
-- [The general Kock–Lawvere axiom makes the line microlinear](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/the-line-is-microlinear.md)
+- [The comprehensive axiom](comprehensive-axiom.md)
 - [Microlinear object](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/microlinear-object.md)
 
 ## Proof depends on
+
+- [The comprehensive axiom implies the general Kock–Lawvere axiom](comprehensive-axiom-implies-general-kock-lawvere.md)
+- [The general Kock–Lawvere axiom makes the line microlinear](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/the-line-is-microlinear.md)
 
 ## Sources
 
