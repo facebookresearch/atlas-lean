@@ -21,7 +21,8 @@ explicit paths and incompatible pairs refuted by a search over all lists of at m
 different source-to-sink paths), incompatible arc sets and their failures, the arcs crossing each
 gap computed from the definition, the positions of the source and the sink, maximality for every
 gap `0 < i < 4` and its failure for the empty gap `i = 0` and for a non-maximal set, the
-`s`-`t` path condition and its failure, and arcs on source-to-sink paths.
+`s`-`t` path condition and its failure, and arcs on source-to-sink paths. In the directed
+`2`-cycle, the two arcs lie on the closed walk `[0, 1, 0]` but on no directed path.
 -/
 
 @[expose] public section
@@ -271,5 +272,22 @@ example : ¬ IsSTDAG diamond 1 3 := by
   have := idOrder_isTopologicalOrder.le_of_reflTransGen (h.reach_source 0)
   revert this
   decide
+
+/-- The directed `2`-cycle `0 → 1 → 0`. -/
+def twoCycle : Digraph (Fin 2) := ⟨fun a b => a ≠ b⟩
+
+/-- In the `2`-cycle the arcs `0 → 1` and `1 → 0` are incompatible: a directed path repeats no
+vertex, so it has at most two vertices, although the walk `[0, 1, 0]` contains both arcs. -/
+example : ¬ twoCycle.ArcsCompatible (0, 1) (1, 0) := by
+  rintro ⟨p, ⟨-, hnd⟩, he, hf⟩
+  have hlen : p.length < 3 := by
+    have := hnd.length_le_card
+    rw [Fintype.card_fin] at this
+    omega
+  have key : ∀ k : Fin 3, ∀ v : Fin k → Fin 2,
+      ¬ ([0, 1] <:+: List.ofFn v ∧ [1, 0] <:+: List.ofFn v) := by decide +kernel
+  have hp := key ⟨p.length, hlen⟩ p.get
+  rw [List.ofFn_get] at hp
+  exact hp ⟨he, hf⟩
 
 end MathlibExtTest.Combinatorics.Digraph.IncompatibleArcs

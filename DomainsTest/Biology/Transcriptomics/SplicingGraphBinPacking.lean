@@ -26,7 +26,9 @@ not an `s`-`t` DAG. Packing instances: two bins of capacities `4, 3` with three 
 of sizes `1, 2`, where the identity map is optimal (objective `0`) and the swap is not
 (objective `2`); and one bin of capacity `3` with two items of sizes `1, 2`, where the
 linearized objective with products on `j ≤ k` and zeros on `j > k` agrees with the quadratic
-objective. Every definition is checked by unfolding, with positive and negative instances.
+objective. Every definition is checked by unfolding, with positive and negative instances,
+including a matrix and linearized points that fail exactly one clause, an optimum of positive
+objective, and infeasible points of objective `0` that are not optimal.
 -/
 
 @[expose] public section
@@ -339,5 +341,82 @@ example : ¬ IsOptimalLinearized (fun _ => 1) cap₂ size₂ xSwap fun i j k => 
     simp only [linearObjective, xSwap, xId, assignmentMatrix, Fin.sum_univ_succ, cap₂,
       size₂] at this
     norm_num at this
+
+/-- A junction with one read is an arc. -/
+example : (junctionGraph cycleCounts).Adj 0 1 := by
+  change 0 < cycleCounts 0 1
+  decide
+
+/-- Item `2` is in no bin; the entries are `0` or `1` and every bin holds an item. -/
+example : ¬ IsPackingAssignment (fun _ => 1) (![![1, 0, 0], ![0, 1, 0]] : Fin 2 → Fin 3 → ℝ) :=
+  fun h => by
+    have := h.2.1 2
+    simp [Fin.sum_univ_two] at this
+
+/-- Only the `0`-`1` clause on `y` fails. -/
+example : ¬ IsLinearizedAssignment (fun _ => 0) (assignmentMatrix (fun _ : Fin 2 => (0 : Fin 2)))
+    (fun i _ _ => if i = 0 then 1 else -1 / 2) := fun h => by
+  rcases (h.2 1 0 0 le_rfl).1 with h0 | h0 <;> norm_num at h0
+
+/-- Only `y i j k ≤ x i j` fails, at `(1, 0, 1)`. -/
+example : ¬ IsLinearizedAssignment (fun _ => 1) xId
+    (fun i j k => if i = 1 ∧ j = 0 ∧ k = 1 then 1 else xId i j * xId i k) := fun h => by
+  have := (h.2 1 0 1 (by decide)).2.1
+  simp [xId, assignmentMatrix] at this
+  norm_num at this
+
+/-- Only `y i j k ≤ x i k` fails, at `(0, 0, 1)`. -/
+example : ¬ IsLinearizedAssignment (fun _ => 1) xId
+    (fun i j k => if i = 0 ∧ j = 0 ∧ k = 1 then 1 else xId i j * xId i k) := fun h => by
+  have := (h.2 0 0 1 (by decide)).2.2.1
+  simp [xId, assignmentMatrix] at this
+  norm_num at this
+
+/-- Only the diagonal entry `(0, 0, 0)` fails. -/
+example : ¬ IsLinearizedAssignment (fun _ => 1) xOne
+    (fun i j k => if j = 0 ∧ k = 0 then 0 else xOne i j * xOne i k) := fun h => by
+  have := (h.2 0 0 0 le_rfl).2.2.2
+  simp [xOne, assignmentMatrix] at this
+  norm_num at this
+
+/-- Only the assignment clause fails. -/
+example : ¬ IsLinearizedAssignment (fun _ => 1) (0 : Fin 2 → Fin 2 → ℝ) 0 := fun h => by
+  have := h.1.2.1 0
+  simp at this
+
+/-- An optimum with positive objective. -/
+example : IsOptimalPacking (fun _ => 1) (![0] : Fin 1 → ℝ) (![1] : Fin 1 → ℝ) ![![1]] := by
+  refine ⟨⟨fun i j => ?_, fun j => ?_, fun i => ?_⟩, fun xx hxx => ?_⟩
+  · fin_cases i; fin_cases j; simp
+  · fin_cases j; simp
+  · fin_cases i; simp
+  · have h1 : xx 0 0 = 1 := by simpa using hxx.2.1 0
+    simp [packingObjective, h1]
+
+/-- An infeasible matrix of objective `0` is not optimal. -/
+example : ¬ IsOptimalPacking (fun _ => 1) cap₂ size₂ (![![1, 0], ![2, 0]] : Fin 2 → Fin 2 → ℝ) :=
+  fun h => by
+    rcases h.1.1 1 0 with h0 | h0 <;> norm_num at h0
+
+/-- An infeasible pair of linear objective `0` is not optimal. -/
+example : ¬ IsOptimalLinearized (fun _ => 1) (![0] : Fin 1 → ℝ) (![1] : Fin 1 → ℝ) ![![1]] 0 :=
+  fun h => by
+    have := (h.1.2 0 0 0 le_rfl).2.2.2
+    norm_num at this
+
+/-- A direct optimum of the linearized program. -/
+example : IsOptimalLinearized (fun _ => 1) (![0] : Fin 1 → ℝ) (![1] : Fin 1 → ℝ) ![![1]]
+    fun _ _ _ => 1 := by
+  refine ⟨⟨⟨fun i j => ?_, fun j => ?_, fun i => ?_⟩, fun i j k _ => ?_⟩, fun xx yy h => ?_⟩
+  · fin_cases i; fin_cases j; simp
+  · fin_cases j; simp
+  · fin_cases i; simp
+  · fin_cases i; fin_cases j; fin_cases k; norm_num
+  · have h1 : xx 0 0 = 1 := by simpa using h.1.2.1 0
+    obtain ⟨-, h2, -, h3⟩ := h.2 0 0 0 le_rfl
+    rw [h1] at h2 h3
+    norm_num at h3
+    have hy : yy 0 0 0 = 1 := le_antisymm h2 h3
+    simp [linearObjective, hy]
 
 end DomainsTest.Biology.Transcriptomics.SplicingGraphBinPacking
