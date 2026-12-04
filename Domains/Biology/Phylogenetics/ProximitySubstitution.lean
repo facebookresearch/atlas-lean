@@ -43,7 +43,10 @@ window (`backgroundProb`) is the same expression with background base frequencie
 of every column of `w`. On a rooted binary tree with branch lengths, the column probability is
 Felsenstein's likelihood `BranchLengthTree.columnLik` of the chain with generator
 `mutationRate w i γ` and root distribution `w i`; pruning computes it with the matrices `T_i` on
-the branches (`pruningTree`), and on the star phylogeny it is `columnProb`.
+the branches (`pruningTree`), and on the star phylogeny it is `columnProb`. Unlike the convention of
+the Biology domain README, where branch lengths are expected substitutions per site, a branch length
+here is a duration at the mutation rate `γ`: `γ t` is the expected number of mutation events on a
+branch of length `t`, and an event may redraw the same base.
 
 Every algebraic identity holds for all real proximities; the probabilistic reading needs
 `0 ≤ q ≤ 1`, which `proximity_mem_Ioc` gives for `γ ≥ 0` and `t ≥ 0`.
@@ -194,10 +197,9 @@ theorem transition_zero (w : Fin ℓ → B → ℝ) (i : Fin ℓ) (a b : B) :
     transition w i 0 a b = w i a := by
   simp [transition_apply]
 
-/-- **The mutation process has the proximity transition probabilities.** For a probability
-vector `w i`, the transition function `exp (t • mutationRate w i γ)` of the mutation process
-moves from base `b` to base `a` over a time `t` with probability `T_i(a | b; e^{-γ t})`, for all
-real `γ` and `t`.
+/-- **The mutation process has the proximity transition probabilities.** For weights `w i` summing
+to `1`, the entry from `b` to `a` of `exp (t • mutationRate w i γ)` is `T_i(a | b; e^{-γ t})` for
+all real `γ` and `t`.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
 Methods, "Derivation of P(W|w) under the evolutionary model", Eq. (17). -/
@@ -216,7 +218,7 @@ theorem transition_nonneg {w : Fin ℓ → B → ℝ} {i : Fin ℓ} (hw0 : ∀ a
     (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (a b : B) : 0 ≤ transition w i q a b :=
   stickyKernel_nonneg hw0 hq0 hq1 b a
 
-/-- **Transition probabilities from a base sum to one.** For a probability vector `w i`,
+/-- **Transition probabilities from a base sum to one.** For weights `w i` summing to `1`,
 `∑ a, T_i(a | b; q) = 1` for every real `q`.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
@@ -225,7 +227,7 @@ theorem sum_transition [Fintype B] {w : Fin ℓ → B → ℝ} {i : Fin ℓ} (hw
     (q : ℝ) (b : B) : ∑ a, transition w i q a b = 1 :=
   sum_stickyKernel hw q b
 
-/-- **Composition of proximities.** For a probability vector `w i`, a branch of proximity `q₁`
+/-- **Composition of proximities.** For weights `w i` summing to `1`, a branch of proximity `q₁`
 followed by one of proximity `q₂` is a branch of proximity `q₁ q₂`:
 `∑ c, T_i(a | c; q₂) T_i(c | b; q₁) = T_i(a | b; q₁ q₂)`, so inserting an intermediate ancestor
 multiplies proximities.
@@ -240,9 +242,9 @@ theorem sum_transition_mul_transition [Fintype B] {w : Fin ℓ → B → ℝ} {i
   rw [transition, ← h]
   exact Finset.sum_congr rfl fun c _ => mul_comm _ _
 
-/-- **Stationarity of the weight matrix.** For a probability vector `w i`, a base drawn from
-`w i` at the start of a branch is distributed as `w i` at its end:
-`∑ b, T_i(a | b; q) w i b = w i a` for every real `q`.
+/-- **Stationarity of the weight matrix.** For weights `w i` summing to `1`, a base drawn from `w i`
+at the start of a branch is distributed as `w i` at its end: `∑ b, T_i(a | b; q) w i b = w i a` for
+every real `q`.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
 Methods, "Derivation of P(W|w) under the evolutionary model", Eq. (17), with the start base drawn
@@ -291,8 +293,8 @@ theorem columnProb_eq [Fintype B] (w : Fin ℓ → B → ℝ) (i : Fin ℓ) {N :
       ∑ a, w i a * ∏ j, (q j * (if s j = a then 1 else 0) + (1 - q j) * w i (s j)) := by
   simp only [columnProb, transition_apply]
 
-/-- **Column probabilities sum to one.** For a probability vector `w i`, the column
-probabilities of all `|B| ^ N` columns sum to `1`, for all real proximities.
+/-- **Column probabilities sum to one.** For weights `w i` summing to `1`, the column probabilities
+of all `|B| ^ N` columns sum to `1`, for all real proximities.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
 Methods, "Derivation of P(W|w) under the evolutionary model", Eq. (19). -/
@@ -317,8 +319,8 @@ noncomputable def windowProb [Fintype B] (w : Fin ℓ → B → ℝ) {N : ℕ} (
     (W : Fin ℓ → Fin N → B) : ℝ :=
   ∏ i, columnProb w i q (W i)
 
-/-- **Window probabilities sum to one.** When every column of `w` is a probability vector, the
-probabilities of all windows of width `ℓ` sum to `1`.
+/-- **Window probabilities sum to one.** When every column of `w` sums to `1`, the probabilities of
+all windows of width `ℓ` sum to `1`.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
 Methods, "Derivation of P(W|w) under the evolutionary model", Eq. (20). -/
@@ -328,9 +330,9 @@ theorem sum_windowProb [Fintype B] {w : Fin ℓ → B → ℝ} (hw : ∀ i, ∑ 
   rw [← Fintype.prod_sum fun i s => columnProb w i q s]
   simp [sum_columnProb (hw _)]
 
-/-- **A window of one sequence.** When every column of `w` is a probability vector, a window of
-a single sequence `s` has probability `∏ i, w i (s i)` (`PWM.siteLik`), whatever its proximity:
-the ancestral base is drawn from `w i` and the base at the leaf is again distributed as `w i`.
+/-- **A window of one sequence.** When every column of `w` sums to `1`, a window of a single
+sequence `s` has probability `∏ i, w i (s i)` (`PWM.siteLik`), whatever its proximity: the ancestral
+base is drawn from `w i` and the base at the leaf is again distributed as `w i`.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Results,
 "Incorporating Phylogeny", Eqs. (3) and (4). -/
@@ -390,9 +392,9 @@ noncomputable def pruningTree {L : Type*} (w : Fin ℓ → B → ℝ) (i : Fin �
     .node (fun x y => transition w i (proximity γ a) y x) (pruningTree w i γ l)
       (fun x y => transition w i (proximity γ b) y x) (pruningTree w i γ r)
 
-/-- **The mutation process prunes with the proximity matrices.** For a probability vector
-`w i`, the pruning tree of the chain with generator `mutationRate w i γ` on a tree with branch
-lengths is `pruningTree w i γ`: each branch of length `t` carries `T_i(· | ·; e^{-γ t})`.
+/-- **The mutation process prunes with the proximity matrices.** For weights `w i` summing to `1`,
+the pruning tree of the chain with generator `mutationRate w i γ` on a tree with branch lengths is
+`pruningTree w i γ`: each branch of length `t` carries `T_i(· | ·; e^{-γ t})`.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
 Methods, "General phylogenies". -/
@@ -405,10 +407,11 @@ theorem toTree_mutationRate [Fintype B] {w : Fin ℓ → B → ℝ} {i : Fin ℓ
       toTree_mutationRate hw γ r]
     congr 1 <;> funext x y <;> exact ctmcTransition_mutationRate hw γ _ y x
 
-/-- **Column probability on a tree by pruning.** For a probability vector `w i`, the probability
-of the bases `c` at the leaves of a tree with branch lengths, under the mutation process at
-position `i` with the root base drawn from `w i` (Felsenstein's likelihood
-`BranchLengthTree.columnLik`), is `∑ a, w i a * prune obs (pruningTree w i γ T) a`: Felsenstein's
+/-- **Column probability on a tree by pruning.** For weights `w i` summing to `1`, the probability
+of the bases `c` at the leaves of a tree `T` with branch lengths, under the mutation process of rate
+`γ` at position `i` with the root base drawn from `w i` (Felsenstein's likelihood
+`BranchLengthTree.columnLik`), is `∑ a, w i a * prune obs (pruningTree w i γ T) a` with the leaf
+data `obs l = Pi.single (c l) 1`, the indicator vector of the base `c l` at leaf `l`: Felsenstein's
 pruning recursion with the matrices `T_i` on the branches.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
@@ -434,10 +437,10 @@ private theorem prune_starTree [Fintype B] {w : Fin ℓ → B → ℝ} {i : Fin 
     simp [starTree, BranchLengthTree.toTree, FelsensteinPruning.prune,
       ctmcTransition_mutationRate hw, Pi.single_apply, Matrix.one_apply]
 
-/-- **The star-phylogeny formula is Felsenstein's likelihood.** For a probability vector `w i`,
+/-- **The star-phylogeny formula is Felsenstein's likelihood.** For weights `w i` summing to `1`,
 the probability of the bases `c (lab j)` at the leaves of the star phylogeny with branch lengths
-`t j` under the mutation process at position `i`, with the ancestral base drawn from `w i`, is
-the column probability with the proximities `e^{-γ t j}` of the branches.
+`t j` under the mutation process at position `i`, with the ancestral base drawn from `w i`, is the
+column probability with the proximities `e^{-γ t j}` of the branches.
 
 Source: Siddharthan, Siggia and van Nimwegen (2005), doi:10.1371/journal.pcbi.0010067, Materials and
 Methods, "Derivation of P(W|w) under the evolutionary model", Eq. (19), and "General phylogenies".
