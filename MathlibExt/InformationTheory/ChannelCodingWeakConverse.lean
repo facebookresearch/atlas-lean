@@ -429,6 +429,18 @@ private theorem fiber1_toReal {α₀ α₁ β₀ β₁ : Type*} [Fintype α₀] 
     _ = ((p.map Prod.snd) a).toReal * ((W₁ a) b).toReal := by
         rw [PMF.toReal_map_snd_apply]; ring
 
+/-- For an input law `q` and a channel `W` on finite alphabets, the mutual information of their
+joint law is the sum over inputs `a` and outputs `b` of
+`q a W a b log (q a W a b / (q a ∑ a', q a' W a' b))`, divided by `log 2`. -/
+private theorem finiteMutualInformation_bind_eq_sum {α β : Type*} [Fintype α] [Fintype β]
+    (q : PMF α) (W : α → PMF β) :
+    finiteMutualInformation (q.bind fun a => (W a).map (Prod.mk a)) =
+      (∑ a, ∑ b, (q a).toReal * ((W a) b).toReal *
+        Real.log ((q a).toReal * ((W a) b).toReal /
+          ((q a).toReal * ∑ a', (q a').toReal * ((W a') b).toReal))) / Real.log 2 := by
+  rw [mutualInfo_sum]
+  simp only [Fintype.sum_prod_type, bind_joint_apply_toReal, bind_fst_toReal, bind_snd_toReal]
+
 /-- Tensorization for two blocks: the mutual information of a two-block joint law is at most
 the sum of the mutual informations of its two coordinate laws. -/
 private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ → PMF β₀)
@@ -463,58 +475,22 @@ private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ �
         Real.log ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
           (((p.map Prod.fst) a).toReal *
             (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal)))) / Real.log 2 := by
-    rw [mutualInfo_sum]
+    rw [finiteMutualInformation_bind_eq_sum]
     congr 1
-    calc ∑ s, (((p.map Prod.fst).bind fun a => (W₀ a).map (Prod.mk a)) s).toReal *
-          Real.log ((((p.map Prod.fst).bind fun a => (W₀ a).map (Prod.mk a)) s).toReal /
-            (((((p.map Prod.fst).bind fun a => (W₀ a).map (Prod.mk a)).map Prod.fst) s.1).toReal *
-              ((((p.map Prod.fst).bind fun a => (W₀ a).map (Prod.mk a)).map Prod.snd) s.2).toReal))
-        = ∑ a, ∑ b, (((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) *
-            Real.log ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-              (((p.map Prod.fst) a).toReal *
-                (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) := by
-          simp only [Fintype.sum_prod_type, bind_joint_apply_toReal, bind_fst_toReal,
-            bind_snd_toReal]
-      _ = ∑ a, ∑ b, ∑ x₁, ∑ y₁, joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-            Real.log ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-              (((p.map Prod.fst) a).toReal *
-                (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) := by
-          refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-          rw [← fiber0_toReal p W₀ W₁]
-          simp_rw [Finset.sum_mul]
-      _ = ∑ a, ∑ x₁, ∑ b, ∑ y₁, joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-            Real.log ((((p.map Prod.fst) a).toReal * ((W₀ a) b).toReal) /
-              (((p.map Prod.fst) a).toReal *
-                (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal))) := hswap0 _
+    refine (Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_).trans (hswap0 _)
+    rw [← fiber0_toReal p W₀ W₁]
+    simp_rw [Finset.sum_mul]
   have h1eq : finiteMutualInformation
       ((p.map Prod.snd).bind fun a => (W₁ a).map (Prod.mk a)) =
       (∑ a, ∑ x₁, ∑ b, ∑ y₁, joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
         Real.log ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
           (((p.map Prod.snd) x₁).toReal *
             (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal)))) / Real.log 2 := by
-    rw [mutualInfo_sum]
+    rw [finiteMutualInformation_bind_eq_sum]
     congr 1
-    calc ∑ s, (((p.map Prod.snd).bind fun a => (W₁ a).map (Prod.mk a)) s).toReal *
-          Real.log ((((p.map Prod.snd).bind fun a => (W₁ a).map (Prod.mk a)) s).toReal /
-            (((((p.map Prod.snd).bind fun a => (W₁ a).map (Prod.mk a)).map Prod.fst) s.1).toReal *
-              ((((p.map Prod.snd).bind fun a => (W₁ a).map (Prod.mk a)).map Prod.snd) s.2).toReal))
-        = ∑ a₁, ∑ b₁, (((p.map Prod.snd) a₁).toReal * ((W₁ a₁) b₁).toReal) *
-            Real.log ((((p.map Prod.snd) a₁).toReal * ((W₁ a₁) b₁).toReal) /
-              (((p.map Prod.snd) a₁).toReal *
-                (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') b₁).toReal))) := by
-          simp only [Fintype.sum_prod_type, bind_joint_apply_toReal, bind_fst_toReal,
-            bind_snd_toReal]
-      _ = ∑ a₁, ∑ b₁, ∑ x₀, ∑ y₀, joint2Atom p W₀ W₁ ((x₀, a₁), (y₀, b₁)) *
-            Real.log ((((p.map Prod.snd) a₁).toReal * ((W₁ a₁) b₁).toReal) /
-              (((p.map Prod.snd) a₁).toReal *
-                (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') b₁).toReal))) := by
-          refine Finset.sum_congr rfl fun a₁ _ => Finset.sum_congr rfl fun b₁ _ => ?_
-          rw [← fiber1_toReal p W₀ W₁]
-          simp_rw [Finset.sum_mul]
-      _ = ∑ a, ∑ x₁, ∑ b, ∑ y₁, joint2Atom p W₀ W₁ ((a, x₁), (b, y₁)) *
-            Real.log ((((p.map Prod.snd) x₁).toReal * ((W₁ x₁) y₁).toReal) /
-              (((p.map Prod.snd) x₁).toReal *
-                (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal))) := hswap1 _
+    refine (Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_).trans (hswap1 _)
+    rw [← fiber1_toReal p W₀ W₁]
+    simp_rw [Finset.sum_mul]
   rw [hJeq, h0eq, h1eq, ← add_div]
   refine (div_le_div_iff_of_pos_right (Real.log_pos one_lt_two)).mpr ?_
   -- Pointwise log identity, on the support of the joint law.
@@ -685,31 +661,19 @@ private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ �
     · exact le_antisymm ((hle1 y.1 y.2).trans h1.le) ENNReal.toReal_nonneg
   have hsumY : ∑ y : β₀ × β₁, (((joint2PMF p W₀ W₁).map Prod.snd) y).toReal = 1 :=
     MathlibExt.InformationTheory.GallagerExponent.sum_toReal_eq_one _
-  have hsumY0 : ∑ b : β₀, (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal) = 1 := by
-    calc ∑ b : β₀, (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') b).toReal)
-        = ∑ a', ((p.map Prod.fst) a').toReal * (∑ b, ((W₀ a') b).toReal) := by
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun a' _ => (Finset.mul_sum _ _ _).symm
-      _ = ∑ a', ((p.map Prod.fst) a').toReal :=
-          Finset.sum_congr rfl fun a' _ => by
-            rw [MathlibExt.InformationTheory.GallagerExponent.sum_toReal_eq_one, mul_one]
-      _ = 1 := MathlibExt.InformationTheory.GallagerExponent.sum_toReal_eq_one _
-  have hsumY1 : ∑ y₁ : β₁, (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal) = 1 := by
-    calc ∑ y₁ : β₁, (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y₁).toReal)
-        = ∑ a', ((p.map Prod.snd) a').toReal * (∑ y₁, ((W₁ a') y₁).toReal) := by
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun a' _ => (Finset.mul_sum _ _ _).symm
-      _ = ∑ a', ((p.map Prod.snd) a').toReal :=
-          Finset.sum_congr rfl fun a' _ => by
-            rw [MathlibExt.InformationTheory.GallagerExponent.sum_toReal_eq_one, mul_one]
-      _ = 1 := MathlibExt.InformationTheory.GallagerExponent.sum_toReal_eq_one _
   have hsumR : ∑ y : β₀ × β₁,
       (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') y.1).toReal) *
         (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y.2).toReal) = 1 := by
     rw [Fintype.sum_prod_type]
     change (∑ x : β₀, ∑ y : β₁, (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') x).toReal) *
         (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y).toReal)) = 1
-    rw [← Fintype.sum_mul_sum, hsumY0, hsumY1, mul_one]
+    have h0 := MathlibExt.InformationTheory.GallagerExponent.sum_gallagerInner_zero_rpow
+      (p.map Prod.fst) W₀
+    have h1 := MathlibExt.InformationTheory.GallagerExponent.sum_gallagerInner_zero_rpow
+      (p.map Prod.snd) W₁
+    simp only [add_zero, Real.rpow_one,
+      MathlibExt.InformationTheory.GallagerExponent.gallagerInner_zero] at h0 h1
+    rw [← Fintype.sum_mul_sum, h0, h1, mul_one]
   have hreorder : ∀ (F : α₀ → α₁ → β₀ → β₁ → ℝ),
       (∑ a, ∑ x₁, ∑ b, ∑ y₁, F a x₁ b y₁) = ∑ b, ∑ y₁, ∑ a, ∑ x₁, F a x₁ b y₁ := by
     intro F
@@ -849,9 +813,8 @@ private theorem finiteMutualInformation_bind_map_eq {δ α β : Type*} [Finite �
       · intro x _ hx; exact ite_eq_right (Ne.symm hx)
       · intro hcon; simp at hcon
     exact hsingle.symm
-  rw [mutualInfo_sum, mutualInfo_sum]
+  rw [finiteMutualInformation_bind_eq_sum, finiteMutualInformation_bind_eq_sum]
   congr 1
-  simp only [Fintype.sum_prod_type, bind_joint_apply_toReal, bind_fst_toReal, bind_snd_toReal]
   simp only [hY]
   have hgroup : ∀ (F : δ → ℝ), (∑ d, F d) =
       ∑ a, ∑ d, if h d = a then F d else 0 := by
