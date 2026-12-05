@@ -38,8 +38,8 @@ example : Equiv (princessRosesHelper (8, 8, 9)) (nimHeap 3) ∧
     exact (princessRosesHelper_equiv_nimHeap_three_iff_of_mem_U _ _ _ (by decide) (by decide)
       (by decide)).2 (by decide)
 
--- Positions of `U` without value three: `[4, 4, 5]`, `[3, 4, 4]` and `[5, 6, 7]` are the members
--- of the families (b)–(d) that those cases exclude, `[8, 9, 14]` is excluded from (g) as
+-- Positions of `U` without value three: `[4, 4, 5]`, `[3, 4, 4]` and `[5, 6, 7]` are examples of
+-- excluded members of the families (b)–(d), `[8, 9, 14]` is excluded from (g) as
 -- `y + z - x ≡ 7 (mod 8)`, `z > x + 4` and `y ≤ x + 2`, and `[5, 8, 12]` as
 -- `y + z - x ≡ 7 (mod 8)`, `y ≤ 2x` and `x + y - z ≤ 3`.
 example : ¬ Equiv (princessRosesHelper (4, 4, 5)) (nimHeap 3) ∧

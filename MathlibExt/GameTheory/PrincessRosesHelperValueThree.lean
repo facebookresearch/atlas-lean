@@ -284,7 +284,10 @@ private theorem not_valueThree_of_mem_moves {x y z x' y' z' : ℕ} (hxy : x ≤ 
     simpa only [Nat.add_sub_cancel] using
       not_valueThree_of_add_zero_add_zero_add_one (by omega) (by omega) h
 
-/-! ### From every other sorted triple, a move reaches value three -/
+/-! ### Reaching value three
+
+From a sorted triple outside `ValueThree` of value neither zero, one nor two, a move reaches
+`ValueThree`. -/
 
 -- The residues used to choose a move, proved apart from the facts of each branch.
 private theorem mod_eight_cases_of_odd {s : ℕ} (h : s % 2 = 1) :
@@ -623,8 +626,8 @@ private theorem exists_valueThree_of_mem_R {x y z : ℕ} (hxy : x ≤ y) (hyz : 
   · clear h1e h2 hA
     omega
 
--- In `L`, the move depends on `y + 2z - 2x` modulo 4; its result lies in `L`, or in `D` when
--- `y = 2x`.
+-- In `L`, the move depends on `y + 2z - 2x` modulo 4; its result lies in `L` or, only when
+-- `y = 2x`, in `D`.
 private theorem exists_valueThree_of_mem_L {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hLD : x + y ≤ z) (hL : y ≤ 2 * x) (hA : 0 < x % 2 + y % 2 + z % 2)
     (h1 : ¬ (x % 2 = 0 ∧ y % 2 = 0 ∧ z % 2 = 1)) (h2 : ¬ ((y + 2 * z - 2 * x) % 4 = 3))
