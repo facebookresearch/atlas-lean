@@ -47,8 +47,8 @@ private theorem feasible_iff (V : List (List Bool)) (hV : V.length = 3) (p k : â
 /-- Two voters approve only candidate `0`; one bribe may let candidate `1` catch up. -/
 private abbrev yes : ApprovalBriberyInstance := (2, [[true, false], [true, false]], 1, 1)
 
-/-- Three voters approve only candidate `0`; after one bribe `0` keeps two approvals and `1`
-has at most one. -/
+/-- Three voters approve only candidate `0`; after at most one bribe `0` keeps at least two
+approvals and `1` has at most one. -/
 private abbrev no : ApprovalBriberyInstance :=
   (2, [[true, false], [true, false], [true, false]], 1, 1)
 

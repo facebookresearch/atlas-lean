@@ -11,7 +11,6 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Myerson–Satterthwaite theorem](myerson-satterthwaite.md)
 - [Bilateral trade](bilateral-trade/README.md)
 - [Screening with two types](screening-with-two-types/README.md)
-- [Bilateral trade impossibility (dominant-strategy form)](bilateral-trade-impossibility.md)
 - [Characterization of proper scoring rules](characterization-of-proper-scoring-rules.md)
 - [Scoring rules and properness for finite outcomes](remaining-clauses-of-scoring-rules-and-properness.md)
 - [Combinatorial Agency and Rational Cryptography](contracts-and-rational-cryptography/README.md)
@@ -25,8 +24,14 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Online Mechanism Design](online-mechanism-design/README.md)
 - [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
-- [Standard Proper Scoring Rules](standard-scoring-rules/README.md)
-- [Truthful Scheduling and Budget-Constrained Auctions](truthful-scheduling-and-budgets/README.md)
+- [Standard scoring rules](standard-scoring-rules/README.md)
+- [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
+
+## Study simple versus optimal mechanisms
+
+- **[Graduate course: simple versus optimal mechanisms](https://github.com/facebookresearch/atlas-lean/blob/39b2cb182adcf1c5f253e84d84aeba3eea208fdd/docs/teaching/simple-versus-optimal-mechanisms/README.md).** Fifteen lessons on selling one item to bidders with independent values: how much revenue anonymous pricing, sequential posted pricing and the second-price auction with an anonymous reserve can lose against the optimal auction. Start with [Myerson's lemma](myerson-s-lemma-and-revenue-equivalence/README.md) and [optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md); the [Bulow–Klemperer theorem](single-parameter-auctions/bulow-klemperer-theorem.md) compares a known prior with one more bidder, and the last lesson takes up the open question of [triangular extremality](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md).
+
+These are teaching links. Only the prerequisites in each page's dependency sections determine the mathematical graph.
 
 ## Related topics
 
@@ -40,3 +45,12 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 
 - [Menu-size complexity of revenue approximation](menu-size-complexity-of-revenue-approximation.md)
 - [Optimal prophet-secretary ratio](optimal-prophet-secretary-ratio.md)
+- [Triangular extremality for the optimal auction versus the anonymous reserve](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md)
+
+- [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)
+
+- [Proper scoring rules](proper-scoring-rules/README.md)
+
+- [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
+
+- [The taxation principle](the-taxation-principle/README.md)

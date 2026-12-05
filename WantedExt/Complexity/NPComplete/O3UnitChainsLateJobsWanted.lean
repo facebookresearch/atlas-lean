@@ -21,6 +21,7 @@ doi:10.1016/S0377-2217(02)00767-1 (abstract only; the full text was not availabl
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,11 +78,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Some unit-time three-machine open-shop schedule obeying the chain arcs has at most `K` late
@@ -100,12 +99,18 @@ noncomputable def o3UnitChainsLateJobsDec :
   | some i => decide (WellFormed i ∧ O3UnitChainsLateJobsFeasible i)
   | none => false
 
-/-- **OPEN SHOP `O3|p_ij=1;chains|ΣU_i` is NP-complete.** Source: Brucker and Knust's
-classification (strongly NP-hard), citing Timkovsky (2003). -/
-public theorem_wanted o3UnitChainsLateJobs_npComplete :
-    o3UnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L o3UnitChainsLateJobsDec
+/-- **OPEN SHOP `O3|p_ij=1;chains|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted o3UnitChainsLateJobs_mem_NP :
+    o3UnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP `O3|p_ij=1;chains|ΣU_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Timkovsky (2003). -/
+public theorem_wanted satDec_polyManyOneRed_o3UnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec o3UnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.O3UnitChainsLateJobs

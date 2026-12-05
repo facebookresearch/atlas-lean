@@ -40,6 +40,9 @@ error rate (FWER) is the probability of this event.
   bounded count is valid unconditionally.
 * `falseDiscoveryProportion_nonneg`, `falseDiscoveryProportion_le_one`, `fdp_eq_sum`.
 * `valid_measureReal_le`: the real-valued form of validity.
+* `isValidPValue_iff_forall_mem_Ioo`: for a probability measure or the zero measure, validity for
+  every `t ∈ [0, 1]` is equivalent to validity for every `ε ∈ (0, 1)`, the condition that defines a
+  p-variable in Vovk and Wang (2020), Eq. (4).
 * `stepUpIndex`: the step-up index for a fixed threshold sequence `c`, with `stepUpIndex_le`,
   `stepUpIndex_le_numBelow`, `le_stepUpIndex`, `numBelow_stepUpIndex`, `stepUpIndex_eq_sup`.
 * `numBelow_update_le`, `numBelow_update_eq`, `stepUp_leave_one_out`: replacing one p-value by `0`
@@ -51,6 +54,9 @@ error rate (FWER) is the probability of this event.
 
 * E. L. Lehmann and J. P. Romano, *Testing Statistical Hypotheses*, 3rd ed., Springer (2005),
   §3.3 (p-values) and §9.1 (multiple testing).
+* V. Vovk and R. Wang, *Combining p-values via averaging*, Biometrika 107 (2020),
+  <https://doi.org/10.1093/biomet/asaa027>, Eq. (4) (p-variables); numbering of the preprint
+  <https://arxiv.org/abs/1212.4966>, version 5.
 -/
 
 @[expose] public section
@@ -195,6 +201,29 @@ theorem valid_measureReal_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X : Ω → ℝ} (hX : IsValidPValue μ X) {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     μ.real {ω | X ω ≤ t} ≤ t :=
   ENNReal.toReal_le_of_le_ofReal ht₀ (hX t ⟨ht₀, ht₁⟩)
+
+/-- **Valid p-values: the open unit interval suffices.** Let $\mu$ be a probability measure or
+the zero measure. A real random variable $X$ is a valid p-value under $\mu$, that is
+$\mu(X \le t) \le t$ for every $t \in [0, 1]$, if and only if
+$\mu(X \le \varepsilon) \le \varepsilon$ for every $\varepsilon \in (0, 1)$: the defining
+condition (4) of a p-variable in Vovk and Wang (2020). -/
+theorem isValidPValue_iff_forall_mem_Ioo {μ : Measure Ω} [IsZeroOrProbabilityMeasure μ]
+    {X : Ω → ℝ} :
+    IsValidPValue μ X ↔ ∀ ε ∈ Set.Ioo (0 : ℝ) 1, μ {ω | X ω ≤ ε} ≤ ENNReal.ofReal ε := by
+  refine ⟨fun h ε hε => h ε (Set.Ioo_subset_Icc_self hε), fun h t ht => ?_⟩
+  rcases ht.2.eq_or_lt with rfl | ht1
+  · simpa using prob_le_one
+  rcases ht.1.eq_or_lt with rfl | ht0
+  · rw [ENNReal.ofReal_zero]
+    refine ENNReal.le_of_forall_pos_le_add fun δ hδ _ => ?_
+    have hε : min (δ : ℝ) (1 / 2) ∈ Set.Ioo (0 : ℝ) 1 :=
+      ⟨lt_min (by exact_mod_cast hδ) (by norm_num), (min_le_right _ _).trans_lt (by norm_num)⟩
+    calc μ {ω | X ω ≤ 0} ≤ μ {ω | X ω ≤ min (δ : ℝ) (1 / 2)} :=
+          measure_mono fun ω (hω : X ω ≤ 0) => hω.trans hε.1.le
+      _ ≤ ENNReal.ofReal (min (δ : ℝ) (1 / 2)) := h _ hε
+      _ ≤ ENNReal.ofReal δ := ENNReal.ofReal_le_ofReal (min_le_left _ _)
+      _ = 0 + δ := by rw [ENNReal.ofReal_coe_nnreal, zero_add]
+  · exact h t ⟨ht0, ht1⟩
 
 /-- The FDP as a sum over true nulls of the per-hypothesis contributions
 `1[i ∈ R] / max |R| 1`. -/

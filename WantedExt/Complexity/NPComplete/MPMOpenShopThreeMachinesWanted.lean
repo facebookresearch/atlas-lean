@@ -23,6 +23,7 @@ and Sahni (1976).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -74,11 +75,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Some MPM open-shop schedule on the three machines (`σ` start times, `a` machines, operation
@@ -96,13 +95,19 @@ noncomputable def mpmOpenShopThreeMachinesDec :
   | some i => decide (WellFormed i ∧ MPMOpenShopThreeMachinesFeasible i)
   | none => false
 
-/-- **MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max) is NP-complete.** Source: Garey and Johnson
-(1979), [SS14]; Gonzalez and Sahni (1976) (`O3||C_max`, the special case `μ_j = {M_j}`); Brucker
-(2007), Chapter 10 (model); Brucker and Knust's classification. -/
-public theorem_wanted mpmOpenShopThreeMachines_npComplete :
-    mpmOpenShopThreeMachinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmOpenShopThreeMachinesDec
+/-- **MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted mpmOpenShopThreeMachines_mem_NP :
+    mpmOpenShopThreeMachinesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max).** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS14]; Gonzalez and Sahni (1976)
+(`O3||C_max`, the special case `μ_j = {M_j}`); Brucker (2007), Chapter 10 (model); Brucker and
+Knust's classification. -/
+public theorem_wanted satDec_polyManyOneRed_mpmOpenShopThreeMachines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmOpenShopThreeMachinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopThreeMachines

@@ -19,6 +19,7 @@ Operations Research Letters 1 (1982), 194-197, doi:10.1016/0167-6377(82)90039-6.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -60,18 +61,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `euclideanLineCoverDec` in `Cslib.Complexity.NP`,
+and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
+`euclideanLineCoverDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
 /-- A line `a x + b y = c`, given by its integer coefficients `(a, b, c)` in positive/negative-part
-form. -/
+form. The raw type is any triple of natural pairs, each pair `(p, q)` read as the integer `p - q`
+(`toInt`). It includes triples with `a = b = 0`, whose point set (`lineSet`) is empty
+(`0 x + 0 y = 1`) or the whole plane (`0 x + 0 y = 0`); `WellFormed` excludes them. -/
 abbrev Line := (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)
 
-/-- An instance: the lines and the number of points `K`. -/
+/-- An instance: the lines and the number of points `K`. The raw type is any list of lines and
+any `K`: a line may have `a = b = 0`, two entries may have the same point set (also with
+proportional coefficients, as `x + y = 1` and `2 x + 2 y = 2`), and `K` may be `0`; `WellFormed`
+asks for `(a, b) ≠ (0, 0)` on every line, pairwise distinct point sets and `0 < K`. -/
 abbrev EuclideanLineCoverInstance := List Line × ℕ
 
 /-- The point set `{(x, y) ∈ ℝ² | a x + b y = c}` of a line. -/
@@ -96,11 +103,17 @@ noncomputable def euclideanLineCoverDec :
   | some i => decide (WellFormed i ∧ EuclideanLineCoverFeasible i)
   | none => false
 
-/-- **EUCLIDEAN LINE COVER is NP-complete.** Source: Megiddo and Tamir (1982); Johnson (1982). -/
-public theorem_wanted euclideanLineCover_npComplete :
-    euclideanLineCoverDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L euclideanLineCoverDec
+/-- **EUCLIDEAN LINE COVER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted euclideanLineCover_mem_NP :
+    euclideanLineCoverDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EUCLIDEAN LINE COVER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Megiddo and Tamir (1982); Johnson (1982). -/
+public theorem_wanted satDec_polyManyOneRed_euclideanLineCover :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec euclideanLineCoverDec
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanLineCover

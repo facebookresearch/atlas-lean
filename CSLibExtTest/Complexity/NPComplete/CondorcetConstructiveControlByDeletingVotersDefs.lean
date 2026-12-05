@@ -42,7 +42,7 @@ private abbrev votes : List (List ℕ) := [[0, 1, 2], [0, 2, 1], [1, 2, 0], [2, 
 /-- Deleting up to two votes. -/
 private abbrev yes : CondorcetConstructiveControlByDeletingVotersInstance := (3, votes, 0, 2)
 
-/-- Deleting at most one vote leaves four, of which `0` beats `1` in at most two. -/
+/-- Deleting at most one vote leaves at least four, of which `0` beats `1` in at most two. -/
 private abbrev no : CondorcetConstructiveControlByDeletingVotersInstance := (3, votes, 0, 1)
 
 /-- The decision problem accepts `yes`, deleting `1 2 0` and `1 0 2`. -/

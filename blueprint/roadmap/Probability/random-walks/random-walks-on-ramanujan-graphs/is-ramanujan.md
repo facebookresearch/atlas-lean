@@ -1,0 +1,7 @@
+# Ramanujan graph (spectral radius of the regular tree)
+
+Let $G$ be a simple graph, $d \in \mathbb{N}$ and $o$ a vertex, and let $W_n(o, o)$ be the [number of closed walks](walk-count.md) of length $n$ at $o$, read as $0$ when there are infinitely many. Then $G$ is Ramanujan of degree $d$ (seen from $o$) if
+
+$$\limsup_{n \to \infty} \Big( \frac{W_n(o, o)}{d^n} \Big)^{1/n} = \frac{2\sqrt{d - 1}}{d},$$
+
+with division by zero read as $0$, $\sqrt{x} = 0$ for $x < 0$, and the $\limsup$ of a sequence that is not bounded above read as $0$. The definition is this equality alone; it does not require $G$ to be regular. For $d \ge 2$ the right side is the spectral radius of the $d$-regular tree (R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected and updated paperback edition, version of 19 August 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Proposition 7.35 with $b = d - 1$; the fact is not proved here), and if moreover $G$ is $d$-regular, $W_n(o, o)/d^n$ is the probability that simple random walk from $o$ is back at $o$ at time $n$. The comparison fails for small $d$: for $d = 1$ the right side is $0$, so the equality holds exactly when the $\limsup$ is $0$, in particular whenever $(W_n(o, o))^{1/n}$ is unbounded above, while the one-edge $1$-regular tree has even-time return probability $1$ and spectral radius $1$ and does not satisfy it; for $d = 0$ both sides are computed with division by zero and the ratios vanish at every positive $n$.
