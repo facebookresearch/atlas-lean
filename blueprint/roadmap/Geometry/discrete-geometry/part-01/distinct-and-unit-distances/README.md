@@ -2,6 +2,7 @@
 
 - [Multiplicity of a distance](distance-multiplicity.md)
 - [Number of unit distances](unit-dist-num.md)
+- [Ordered and unordered unit-distance counts](ordered-and-unordered-unit-distance-counts.md)
 - [Distance set of a finite point set](distance-set.md)
 - [Number of distinct distances](distinct-distances.md)
 - [Minimum number of distinct distances](minimal-distinct-distances.md)
@@ -33,5 +34,7 @@
 - [Bhowmick's theorem on rich distances](conjecture-holds-2.md)
 
 - [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
+
+- [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
 
 - [Power saving over the four-thirds planar unit-distance bound](power-saving-unit-distance-bound.md)
