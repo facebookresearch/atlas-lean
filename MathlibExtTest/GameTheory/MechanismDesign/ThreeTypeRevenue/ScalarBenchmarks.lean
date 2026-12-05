@@ -97,9 +97,18 @@ private theorem signal_ir : signalAuction.IR itemBidValue bitValue := by
 example : average (fun t ↦ indicator (signal t)) = 1 / 2 := by
   norm_num [average_eq, signal, indicator]
 
--- The fixed-rival bound holds under the marginal law, but not under this permitted coupling.
+-- For each fixed rival bit, the bound holds under the first buyer's marginal law (the payment is
+-- `3/2` for either bit). Averaging those bounds as if the rival were independent fails under this
+-- coupling: with the signal as the rival's report, the payment is `2`.
 example (b : Bool) : average (fun t ↦ signalAuction.pay (firstItemBid .first t) b .first) ≤ 3 / 2 :=
   item_slice_le signalAuction signal_dsic signal_ir .first b
+
+example (b : Bool) :
+    average (fun t ↦ signalAuction.pay (firstItemBid .first t) b .first) = 3 / 2 := by
+  cases b <;> norm_num [average_eq, signalAuction, firstItemBid, indicator, sells]
+
+example : average (fun t ↦ signalAuction.pay (firstItemBid .first t) (signal t) .first) = 2 := by
+  norm_num [average_eq, signalAuction, firstItemBid, signal, indicator, sells]
 
 example : (3 : ℝ) / 2 <
     average (fun t ↦ signalAuction.pay (firstItemBid .first t) (signal t) .first) := by

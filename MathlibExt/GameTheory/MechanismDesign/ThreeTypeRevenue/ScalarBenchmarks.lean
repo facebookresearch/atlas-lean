@@ -94,7 +94,7 @@ inductive ItemBid where
   | zero | two | three
   deriving DecidableEq
 
-/-- Interpret an item report of bidder one as a scalar value. -/
+/-- The first bidder's scalar item value: `zero`, `two` and `three` mean `0`, `2` and `3`. -/
 noncomputable def itemBidValue : ItemBid → ℝ
   | .zero => 0
   | .two => 2
@@ -111,7 +111,8 @@ theorem itemBidValue_firstItemBid (j : Item) (t : BuyerType) :
     itemBidValue (firstItemBid j t) = value t j := by
   cases j <;> cases t <;> rfl
 
-/-- The second buyer's scalar report on one item is a single bit. -/
+/-- The second bidder's scalar item value: a report of `false` means `0`, and `true` means
+`1/32`. -/
 noncomputable def bitValue (b : Bool) : ℝ := indicator b / 32
 
 /-- A benchmark component for one item takes only the item bids. -/
@@ -122,7 +123,7 @@ def firstBundleBid : BuyerType → Bool
   | .high => true
   | _ => false
 
-/-- Interpret the first buyer's scalar bundle bid. -/
+/-- The first bidder's scalar bundle value: a report of `false` means `2`, and `true` means `6`. -/
 noncomputable def firstBundleValue (b : Bool) : ℝ := if b then 6 else 2
 
 /-- The first buyer's scalar bundle bid is its sum of singleton values. -/
@@ -135,7 +136,7 @@ In particular `(false,true)` and `(true,false)` give the same bid. -/
 def secondBundleBid (s : SecondType) : Fin 3 :=
   if s.1 then (if s.2 then 2 else 1) else (if s.2 then 1 else 0)
 
-/-- Interpret the second buyer's scalar bundle bid. -/
+/-- The second bidder's scalar bundle value: a count `n` of high coordinates means `n/32`. -/
 noncomputable def secondBundleValue (n : Fin 3) : ℝ := (n.val : ℝ) / 32
 
 /-- Only the sum of the singleton values is passed to the bundle benchmark. -/
@@ -172,8 +173,9 @@ private theorem jointAverage_snd (f : SecondType → ℝ) :
   simp only [jointAverage, average_eq]
   ring
 
-/-- The fixed-rival scalar bound on the actual singleton support: masses `1/4,1/4,1/2`
-on `0,2,3`. Use IR at `0,2`, the deviation from `3` to `2`, and capacity at `3`. -/
+/-- For every DSIC and IR item auction and every fixed rival report, the first bidder's expected
+payment under its own marginal law, masses `1/4, 1/4, 1/2` on values `0, 2, 3`, is at most `3/2`.
+The proof uses IR at `0` and `2`, the deviation from `3` to `2`, and capacity at `3`. -/
 theorem item_slice_le (M : ItemAuction) (hic : M.DSIC itemBidValue bitValue)
     (hir : M.IR itemBidValue bitValue) (j : Item) (rival : Bool) :
     average (fun t ↦ M.pay (firstItemBid j t) rival .first) ≤ 3 / 2 := by
@@ -185,8 +187,9 @@ theorem item_slice_le (M : ItemAuction) (hic : M.DSIC itemBidValue bitValue)
   rw [average_eq]
   cases j <;> simp only [firstItemBid] <;> linarith only [h₀, h₂, h₃, hcap]
 
-/-- The fixed-rival scalar bound on the actual bundle support: equal mass on `2,6`.
-Use IR at `2`, the deviation from `6` to `2`, and feasibility of both quantities. -/
+/-- For every DSIC and IR bundle auction and every fixed rival report, the first bidder's expected
+payment under its own marginal law, equal masses on bundle values `2` and `6`, is at most `3`.
+The proof uses IR at `2`, the deviation from `6` to `2`, and feasibility at both reports. -/
 theorem bundle_slice_le (M : BundleAuction) (hic : M.DSIC firstBundleValue secondBundleValue)
     (hir : M.IR firstBundleValue secondBundleValue) (rival : Fin 3) :
     average (fun t ↦ M.pay (firstBundleBid t) rival .first) ≤ 3 := by
@@ -201,7 +204,9 @@ theorem bundle_slice_le (M : BundleAuction) (hic : M.DSIC firstBundleValue secon
   simp only [firstBundleBid]
   linarith only [h₂, h₆, hcap, hnonneg]
 
-/-- The independent buyer law preserves the singleton bound after averaging over rival reports. -/
+/-- For every DSIC and IR item auction, the first bidder's expected payment for that item, over
+both independent buyers' types, is at most `3/2`. Independence lets the fixed-rival bound
+`item_slice_le` be averaged over the rival's reports. -/
 theorem item_first_le (j : Item) (M : ItemAuction) (hic : M.DSIC itemBidValue bitValue)
     (hir : M.IR itemBidValue bitValue) :
     jointAverage (fun t s ↦ M.pay (firstItemBid j t) (highBit s j) .first) ≤ 3 / 2 := by
@@ -211,7 +216,9 @@ theorem item_first_le (j : Item) (M : ItemAuction) (hic : M.DSIC itemBidValue bi
       secondAverage_mono (fun s ↦ item_slice_le M hic hir j (highBit s j))
     _ = _ := by norm_num [secondAverage_eq]
 
-/-- The independent buyer law preserves the bundle bound after averaging over rival reports. -/
+/-- For every DSIC and IR bundle auction, the first bidder's expected payment, over both
+independent buyers' types, is at most `3`. Independence lets the fixed-rival bound
+`bundle_slice_le` be averaged over the rival's reports. -/
 theorem bundle_first_le (M : BundleAuction) (hic : M.DSIC firstBundleValue secondBundleValue)
     (hir : M.IR firstBundleValue secondBundleValue) :
     jointAverage (fun t s ↦ M.pay (firstBundleBid t) (secondBundleBid s) .first) ≤ 3 := by
@@ -253,7 +260,8 @@ noncomputable def itemAuctionRevenue (j : Item) (M : ItemAuction) : ℝ :=
   jointAverage (fun t s ↦ M.pay (firstItemBid j t) (highBit s j) .first +
     M.pay (firstItemBid j t) (highBit s j) .second)
 
-/-- Expected revenue of all-separate sales. Both components are separately DSIC and IR. -/
+/-- Sum of the two item auctions' expected revenues. Membership in the separate-sale benchmark
+additionally requires each auction to be DSIC and IR. -/
 noncomputable def separateAuctionRevenue (M : Item → ItemAuction) : ℝ :=
   itemAuctionRevenue .first (M .first) + itemAuctionRevenue .second (M .second)
 
@@ -351,7 +359,8 @@ theorem bundleAuctionRevenue_le_brev (M : BundleAuction)
     (hir : M.IR firstBundleValue secondBundleValue) : bundleAuctionRevenue M ≤ brev :=
   le_csSup ⟨97 / 32, bundleRevenueSet_le⟩ ⟨M, hic, hir, rfl⟩
 
-/-- The physical mechanism earns strictly more than the common upper bound for both benchmarks. -/
+/-- The physical mechanism's revenue exceeds the common benchmark bound `97/32` by exactly
+`101/1024`. -/
 theorem physical_gap : physicalRevenue - 97 / 32 = 101 / 1024 := by
   rw [physical_revenue]
   norm_num
