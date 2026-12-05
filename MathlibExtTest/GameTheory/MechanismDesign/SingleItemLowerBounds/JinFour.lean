@@ -31,15 +31,15 @@ example : ENNReal.ofReal (215 / 100) * anonymousReserveBenchmark jinFourLaws <
   refine lt_of_le_of_lt ?_ jinFour_benchmark_gap.2.1
   exact mul_le_mul' (ENNReal.ofReal_le_ofReal (by norm_num)) le_rfl
 
--- The offers' limit value rounds to the published `2.1596`, but is not that decimal; it is not
--- identified with the optimum here. The candidate reserve `v₁` rounds to `1.0000`.
+-- `jinFourSPM` rounds to the published `2.1596`, but is not that decimal; it is not identified
+-- with the optimum here. The candidate reserve `v₁` rounds to `1.0000`.
 example : |jinFourSPM - 21596 / 10000| < 5 / 100000 := by
   have h := jinFourSPM_mem; rw [abs_lt]; constructor <;> linarith [h.1, h.2]
 
 example : jinFourSPM ≠ 21596 / 10000 := by norm_num [jinFourSPM]
 
--- The limit value is the source's expression `1 + Σ_{i=1}^{3} vᵢ qᵢ ∏_{j=1}^{i-1} (1 - qⱼ)` at
--- the published tops and quantiles.
+-- `jinFourSPM` is the source's expression `1 + Σ_{i=1}^{3} vᵢ qᵢ ∏_{j=1}^{i-1} (1 - qⱼ)` at the
+-- published tops and quantiles.
 example : jinFourSPM = 1 + 1157 / 625 * (1459 / 5000) +
     97 / 100 * (3069 / 5000) * (1 - 1459 / 5000) +
       7231 / 10000 * 1 * (1 - 1459 / 5000) * (1 - 3069 / 5000) := by
@@ -48,7 +48,7 @@ example : jinFourSPM = 1 + 1157 / 625 * (1459 / 5000) +
 example : |∫ b, reserveReceipt (1157 / 625) b ∂Measure.pi jinFourLaws - 1| < 5 / 100000 := by
   rw [jinFour_reserveRevenue_v₁, abs_lt]; constructor <;> norm_num
 
--- The offer vector with first price `N` earns `N / (N + 1)` of the limit: with `N = 1` the whole
+-- The offer vector with first price `N` earns `N / (N + 1)` of `jinFourSPM`: with `N = 1` the whole
 -- sequence earns half the value, and with `N = 3` it earns the exact rational
 -- `3 / 4 · jinFourSPM` (the revenue of all four offers, not of the first offer alone).
 example : sequentialPostedPriceRevenue jinFourLaws 1 (jinFourOffers 1) = jinFourSPM / 2 := by
@@ -89,7 +89,7 @@ example : gridCheck 240 445 1 (fun m => jinFourCdfQ false ((m : ℚ) / 240))
     (fun m => jinFourCdfQ true ((m : ℚ) / 240)) = false := by decide +kernel
 
 -- Endpoints: with first price `N = 0` the first buyer takes the item at price `0`, so the whole
--- sequence earns `0`, still below the limit.
+-- sequence earns `0`, still below `jinFourSPM`.
 example : sequentialPostedPriceRevenue jinFourLaws 1 (jinFourOffers 0) = 0 := by
   rw [jinFour_offerRevenue le_rfl]; simp
 
@@ -106,10 +106,44 @@ example : ∫ b, reserveReceipt (445 / 240) b ∂Measure.pi jinFourLaws ≤ 501 
 example : ∫ b, reserveReceipt (446 / 240) b ∂Measure.pi jinFourLaws ≤ 501 / 500 :=
   jinFour_reserveRevenue_le (by norm_num)
 
--- No member of the exhibited family reaches the limit value (here `N = 10⁶`); this is about the
+-- No member of the exhibited family reaches `jinFourSPM` (here `N = 10⁶`); this is about the
 -- family `(N, v₁, v₂, v₃)` only, not about the sequential posted-price benchmark.
 example : sequentialPostedPriceRevenue jinFourLaws 1 (jinFourOffers 1000000) < jinFourSPM :=
   jinFour_offerRevenue_lt (by norm_num)
+
+-- The rational distribution functions against the actual laws. At nonnegative rational points
+-- they are the closed and strict distribution functions (`jinFour_real_cdf`). For the limiting
+-- buyer `TRI(∞)` both are `1/2` at `t = 1`, as its own law gives; at buyer `1`'s top `1.8512` the
+-- closed value is `1` and the strict one `1 - 0.2918`, so they differ at the atom.
+example : (jinFourLaws 0).real (Iic ((1 : ℚ) : ℝ)) = (jinFourCdfQ false 1 0 : ℝ) ∧
+    (jinFourLaws 0).real (Iio ((1 : ℚ) : ℝ)) = (jinFourCdfQ true 1 0 : ℝ) ∧
+    triangularInfLaw.real (Iic (1 : ℝ)) = 1 / 2 ∧ jinFourCdfQ false 1 0 = 1 / 2 ∧
+    jinFourCdfQ true 1 0 = 1 / 2 := by
+  refine ⟨jinFour_real_cdf false zero_le_one 0, jinFour_real_cdf true zero_le_one 0, ?_,
+    by norm_num [jinFourCdfQ], by norm_num [jinFourCdfQ]⟩
+  rw [triangularInfLaw_real_Iic zero_le_one]; norm_num
+
+example : (jinFourLaws 1).real (Iic ((1157 / 625 : ℚ) : ℝ)) = 1 ∧
+    (jinFourLaws 1).real (Iio ((1157 / 625 : ℚ) : ℝ)) = 3541 / 5000 := by
+  have hc : (jinFourLaws 1).real (Iic ((1157 / 625 : ℚ) : ℝ)) =
+      (jinFourCdfQ false (1157 / 625) 1 : ℝ) := jinFour_real_cdf false (by norm_num) 1
+  have hs : (jinFourLaws 1).real (Iio ((1157 / 625 : ℚ) : ℝ)) =
+      (jinFourCdfQ true (1157 / 625) 1 : ℝ) := jinFour_real_cdf true (by norm_num) 1
+  rw [hc, hs]
+  constructor <;> norm_num [jinFourCdfQ]
+
+-- A wrong value: at the atom the strict entry is not `1`, which a closed table would give.
+example : jinFourCdfQ true (1157 / 625) 1 ≠ 1 := by norm_num [jinFourCdfQ]
+
+-- Outside `t ≥ 0` the table need not agree with the laws: at `t = -1/2` buyer `0`'s closed and
+-- strict entries are `-1`, while both actual probabilities are `0`.
+example : jinFourCdfQ false (-1 / 2) 0 = -1 ∧ jinFourCdfQ true (-1 / 2) 0 = -1 ∧
+    (jinFourLaws 0).real (Iic (-1 / 2 : ℝ)) = 0 ∧ (jinFourLaws 0).real (Iio (-1 / 2 : ℝ)) = 0 := by
+  refine ⟨by norm_num [jinFourCdfQ], by norm_num [jinFourCdfQ], ?_, ?_⟩
+  · change triangularInfLaw.real (Iic (-1 / 2 : ℝ)) = 0
+    exact triangularInfLaw_real_Iic_of_neg (by norm_num)
+  · change triangularInfLaw.real (Iio (-1 / 2 : ℝ)) = 0
+    exact triangularInfLaw_real_Iio_of_nonpos (by norm_num)
 
 /-! ## Axioms -/
 
