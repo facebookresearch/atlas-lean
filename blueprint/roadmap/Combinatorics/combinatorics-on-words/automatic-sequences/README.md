@@ -9,4 +9,5 @@ $k$-automatic and $k$-regular sequences, Cobham's theorem and kernels, meta-auto
 - [Meta-automatic sequences](meta-automatic-sequences/README.md)
 - [Irvine's conjecture on Kimberling's word](irvine-s-conjecture-on-kimberling-s-word/README.md)
 - [Tribonacci representations and the Trithoff array](tribonacci-representations-and-the-trithoff-arra/README.md)
+- [The left seed image at a multiple of the period](iterate-left-seed.md)
 - [Signed value of a left-seed admissible path](of-neg-offset.md)
