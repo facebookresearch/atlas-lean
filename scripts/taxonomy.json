@@ -2376,6 +2376,7 @@
   "CSLibExt/Algorithms/Lean/Approximation/SetCover": {"to": "ComputerScience/approximation-algorithms", "title": "Greedy set cover"},
   "CSLibExt/Algorithms/Lean/Approximation/SetCoverPartitionGadget": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "CSLibExt/Algorithms/Lean/Approximation/TerminalSteinerMST": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
+  "CSLibExt/Algorithms/Lean/Approximation/UniformSparsestCut": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Graph partitioning and balanced cuts"},
   "CSLibExt/Algorithms/Lean/Approximation/UnrelatedMachinesRounding": {"to": "ComputerScience/approximation-algorithms", "title": "Scheduling unrelated parallel machines"},
   "CSLibExt/Algorithms/Lean/Approximation/VertexCover": {"to": "ComputerScience/approximation-algorithms", "title": "Vertex cover 2-approximation"},
   "CSLibExt/Algorithms/Lean/Approximation/WeightedSetCover": {"to": "ComputerScience/approximation-algorithms", "title": "Greedy set cover"},
