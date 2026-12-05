@@ -11,6 +11,8 @@ module
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
 public import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import MathlibExt.Analysis.ODE.DiscreteDelay
+import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
 
 /-!
 # Long-genome limit of Eigen's quasispecies model
@@ -21,7 +23,7 @@ Draft: finite model.
 @[expose] public section
 
 open Filter Topology
-open scoped Matrix
+open scoped Matrix lp
 
 namespace Domains.Biology.Dynamics.QuasispeciesLongGenome
 
@@ -827,5 +829,128 @@ theorem moran_fixed_iff_isStationaryProb (hf0 : ∀ k, 0 < f k) (hlim : Tendsto 
     rw [infiniteField, ← hk, sub_self]
   · rintro ⟨-, -, hf⟩ k
     rw [eq_div_iff hmean.ne', ← sub_eq_zero.1 (hf k)]
+
+/-- **Solutions of the infinite quasispecies system.** For fitnesses `f : ℕ → ℝ` and a real `a`,
+a map `y` from `ℝ` to the space `ℓ¹` of absolutely summable real sequences solves the infinite
+class system when, at every time `t ≥ 0`, it is differentiable in the `ℓ¹` norm with derivative
+the sequence
+`(∑_{i=0}^{k} yᵢ(t) f(i) e^{-a} a^{k-i} / (k-i)! - yₖ(t) ∑_{i ≥ 0} yᵢ(t) f(i))ₖ`, the series
+`∑_{i ≥ 0} yᵢ(t) f(i)` read as `0` when it does not converge absolutely. -/
+def IsInfiniteSolution (f : ℕ → ℝ) (a : ℝ) (y : ℝ → ℓ¹(ℕ, ℝ)) : Prop :=
+  ∀ t, 0 ≤ t → ∃ v : ℓ¹(ℕ, ℝ), HasDerivAt y v t ∧ ⇑v = infiniteField f a ⇑(y t)
+
+-- Elements of `ℓ¹` are absolutely summable, with norm the sum of the absolute values.
+private theorem summable_norm_lp (z : ℓ¹(ℕ, ℝ)) : Summable fun i => ‖z i‖ := by
+  simpa using (lp.memℓp z).summable (by norm_num : 0 < (1 : ENNReal).toReal)
+
+private theorem norm_lp_eq_tsum (z : ℓ¹(ℕ, ℝ)) : ‖z‖ = ∑' i, ‖z i‖ := by
+  rw [lp.norm_eq_tsum_rpow (by norm_num : 0 < (1 : ENNReal).toReal)]
+  simp
+
+private theorem summable_norm_mul_lp {B : ℝ} (hB : ∀ k, |f k| ≤ B) (z : ℓ¹(ℕ, ℝ)) :
+    Summable fun i => ‖z i * f i‖ :=
+  ((summable_norm_lp z).mul_right B).of_nonneg_of_le (fun _ => norm_nonneg _) fun i => by
+    rw [norm_mul, Real.norm_eq_abs (f i)]
+    exact mul_le_mul_of_nonneg_left (hB i) (norm_nonneg _)
+
+private theorem summable_mul_lp {B : ℝ} (hB : ∀ k, |f k| ≤ B) (z : ℓ¹(ℕ, ℝ)) :
+    Summable fun i => z i * f i :=
+  (summable_norm_mul_lp hB z).of_norm
+
+-- The pairing `z ↦ ∑ zᵢ f(i)` of `ℓ¹` with a bounded `f`, as a continuous linear functional.
+private noncomputable def pairing (f : ℕ → ℝ) (B : ℝ) (hB : ∀ k, |f k| ≤ B) :
+    ℓ¹(ℕ, ℝ) →L[ℝ] ℝ :=
+  LinearMap.mkContinuous
+    { toFun := fun z => ∑' i, z i * f i
+      map_add' := fun z w => by
+        simp only [lp.coeFn_add, Pi.add_apply, add_mul]
+        exact (summable_mul_lp hB z).tsum_add (summable_mul_lp hB w)
+      map_smul' := fun c z => by
+        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, mul_assoc, RingHom.id_apply]
+        exact tsum_mul_left }
+    B fun z => by
+      change ‖∑' i, z i * f i‖ ≤ B * ‖z‖
+      rw [norm_lp_eq_tsum, ← tsum_mul_left]
+      refine (norm_tsum_le_tsum_norm (summable_norm_mul_lp hB z)).trans ?_
+      refine (summable_norm_mul_lp hB z).tsum_le_tsum (fun i => ?_)
+        ((summable_norm_lp z).mul_left B)
+      rw [norm_mul, Real.norm_eq_abs (f i), mul_comm]
+      exact mul_le_mul_of_nonneg_right (hB i) (norm_nonneg _)
+
+private theorem pairing_apply {B : ℝ} (hB : ∀ k, |f k| ≤ B) (z : ℓ¹(ℕ, ℝ)) :
+    pairing f B hB z = ∑' i, z i * f i := rfl
+
+/-- **The set `E` is positively invariant for the infinite quasispecies system.** Let `a ≥ 0`, let
+`f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`, and let `y` solve the infinite class system.
+If `y(0)` has nonnegative entries with `∑ₖ yₖ(0) = 1`, then for every `t ≥ 0` the entries of
+`y(t)` are nonnegative and `∑ₖ yₖ(t) = 1`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Section 2 (the paragraph after Proposition 2.2), which states it for `a > 0`
+and fitnesses with a strict maximum at `0`. -/
+theorem isInfiniteSolution_mem_E (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteSolution f a y)
+    (h0 : ∀ k, 0 ≤ y 0 k) (h1 : ∑' k, y 0 k = 1) {t : ℝ} (ht : 0 ≤ t) :
+    (∀ k, 0 ≤ y t k) ∧ ∑' k, y t k = 1 := by
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  set P := pairing f B hB with hP
+  choose! v hv hvf using hy
+  have hφc : ContinuousOn (fun s => P (y s)) (Set.Ici 0) := fun s hs =>
+    (P.continuous.continuousAt.comp (hv s hs).continuousAt).continuousWithinAt
+  have hcoord : ∀ k s, 0 ≤ s → HasDerivAt (fun s => y s k) (infiniteField f a (y s) k) s := by
+    intro k s hs
+    have h := (lp.evalCLM ℝ (fun _ : ℕ => ℝ) 1 k).hasFDerivAt.comp_hasDerivAt s (hv s hs)
+    rw [← congrFun (hvf s hs) k]
+    exact h
+  have hpw : ∀ m : ℕ, 0 ≤ Real.exp (-a) * a ^ m / m.factorial := fun m => by positivity
+  have hnonneg : ∀ k s, 0 ≤ s → 0 ≤ y s k := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro s hs
+      set c : ℝ → ℝ := fun r => f k * Real.exp (-a) - P (y (max r 0)) with hc_def
+      have hc : Continuous c := continuous_const.sub
+        (hφc.comp_continuous (continuous_id.max continuous_const) fun r => le_max_right r 0)
+      refine MathlibExt.Analysis.ODE.DiscreteDelay.nonneg_of_hasDerivWithinAt_eq_mul_add
+        (u := fun r => y r k) (c := c) (A := fun r => ∑ i ∈ Finset.range k,
+          y r i * f i * (Real.exp (-a) * a ^ (k - i) / (k - i).factorial)) (t₀ := 0) (t₁ := s)
+        hc (fun r hr => (hcoord k r hr.1).continuousAt.continuousWithinAt) (fun r hr => ?_)
+        (fun r hr => Finset.sum_nonneg fun i hi => mul_nonneg (mul_nonneg
+          (ih i (Finset.mem_range.1 hi) r hr.1) (hf0 i).le) (hpw _)) (h0 k) s ⟨hs, le_rfl⟩
+      have h := (hcoord k r hr.1).hasDerivWithinAt (s := Set.Ici r)
+      convert h using 1
+      simp only [hc_def, max_eq_left hr.1, infiniteField, Finset.sum_range_succ, Nat.sub_self,
+        pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, mul_one, hP, pairing_apply]
+      ring
+  refine ⟨fun k => hnonneg k t ht, ?_⟩
+  have hsum : ∀ s, 0 ≤ s → HasDerivAt (fun s => ∑' k, y s k)
+      (P (y s) - P (y s) * ∑' k, y s k) s := by
+    intro s hs
+    have h := (lp.tsumCLM (α := ℕ) (𝕜 := ℝ) (E := ℝ)).hasFDerivAt.comp_hasDerivAt s (hv s hs)
+    have hfun : (⇑(lp.tsumCLM (α := ℕ) (𝕜 := ℝ) (E := ℝ)) ∘ y) = fun s => ∑' k, y s k := rfl
+    have hval : lp.tsumCLM (α := ℕ) (𝕜 := ℝ) (E := ℝ) (v s) = ∑' k, v s k := rfl
+    rw [hfun, hval, hvf s hs] at h
+    convert h using 1
+    have hconv := hasSum_conv_poisson (g := fun i => y s i * f i)
+      (summable_norm_mul_lp hB (y s)) a
+    have hys := (summable_norm_lp (y s)).of_norm
+    have hfield : (fun k => infiniteField f a (y s) k) = fun k =>
+        ∑ i ∈ Finset.range (k + 1), y s i * f i *
+          (Real.exp (-a) * a ^ (k - i) / (k - i).factorial) - y s k * P (y s) := by
+      funext k
+      rw [infiniteField, hP, pairing_apply]
+    rw [show (infiniteField f a ⇑(y s)) = fun k => infiniteField f a (y s) k from rfl, hfield,
+      (hconv.summable).tsum_sub (hys.mul_right _), hconv.tsum_eq, tsum_mul_right,
+      ← pairing_apply hB]
+    ring
+  obtain ⟨Φ, -, hΦ⟩ := MetaMathlibExt.Matrix.exists_hasDerivAt_of_continuousOn_Ici hφc
+  have key := MathlibExt.Analysis.ODE.eqOn_Icc_of_hasDerivWithinAt_linear (a := 0) (b := t)
+    (A := Φ) (c := fun s => P (y s)) (k := fun s => P (y s)) (f := fun s => ∑' k, y s k)
+    (g := fun _ => (1 : ℝ)) (fun s hs => (hΦ s hs.1).hasDerivWithinAt)
+    (fun s hs => (hsum s hs.1).hasDerivWithinAt)
+    (fun s _ => by
+      convert hasDerivWithinAt_const s (Set.Icc 0 t) (1 : ℝ) using 1
+      ring) h1
+  exact key ⟨ht, le_rfl⟩
 
 end Domains.Biology.Dynamics.QuasispeciesLongGenome

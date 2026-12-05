@@ -36,6 +36,8 @@ Perron vector.
 
 * `IsSupportIrreducible.transpose`: irreducibility of the support passes to the transpose;
   `isSupportIrreducible_of_pos`: a matrix with positive entries has irreducible support.
+* `exists_hasDerivAt_of_continuousOn_Ici`: an antiderivative on `[0, ∞)`, used for the
+  integrating factor of the flow.
 * `IsSupportIrreducible.eq_of_vecMul_eq_smul`: a vector with nonnegative entries summing to one
   that is a left eigenvector of `W`, for any eigenvalue `μ`, has `μ = r` and equals `u / ∑ᵢ uᵢ`.
 * `sum_eq_one_of_hasDerivAt_vecMul_sub`: for any real square matrix, the normalized linear flow
@@ -121,8 +123,13 @@ theorem IsSupportIrreducible.eq_of_vecMul_eq_smul [Nonempty ι] (hirr : IsSuppor
 
 /-! ### The continuous-time flow -/
 
--- A function continuous on `[0, ∞)` has an antiderivative there that vanishes at `0`.
-private theorem exists_hasDerivAt_Ici {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ici 0)) :
+omit [Fintype ι] in
+/-- **An antiderivative on `[0, ∞)`.** A real function `g` continuous on `[0, ∞)` has an
+antiderivative `G : ℝ → ℝ` with `G 0 = 0` and `G'(t) = g t` (a two-sided derivative) at every
+`t ≥ 0`.
+
+Source: derived here (integrate `s ↦ g (max s 0)`, which is continuous on `ℝ`). -/
+theorem exists_hasDerivAt_of_continuousOn_Ici {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ici 0)) :
     ∃ G : ℝ → ℝ, G 0 = 0 ∧ ∀ t, 0 ≤ t → HasDerivAt G (g t) t := by
   set c : ℝ → ℝ := fun s => g (max s 0) with hc_def
   have hc : Continuous c :=
@@ -155,7 +162,7 @@ theorem sum_eq_one_of_hasDerivAt_vecMul_sub {x : ℝ → ι → ℝ}
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (x t ᵥ* W - (∑ k, (x t ᵥ* W) k) • x t) t)
     (hx1 : ∑ i, x 0 i = 1) {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
   set φ : ℝ → ℝ := fun s => ∑ k, (x s ᵥ* W) k with hφ_def
-  obtain ⟨Φ, -, hΦ⟩ := exists_hasDerivAt_Ici (continuousOn_sum_vecMul hx)
+  obtain ⟨Φ, -, hΦ⟩ := exists_hasDerivAt_of_continuousOn_Ici (continuousOn_sum_vecMul hx)
   have hsd : ∀ s, 0 ≤ s → HasDerivAt (fun s => ∑ i, x s i) (φ s - φ s * ∑ i, x s i) s := by
     intro s hs0
     have h := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (hasDerivAt_pi.1 (hx s hs0)) i
@@ -186,7 +193,7 @@ theorem IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub [Nonempty ι]
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) :
     Tendsto x atTop (𝓝 ((∑ i, u i)⁻¹ • u)) := by
   set φ : ℝ → ℝ := fun s => ∑ k, (x s ᵥ* W) k with hφ_def
-  obtain ⟨Φ, hΦ0, hΦ⟩ := exists_hasDerivAt_Ici (continuousOn_sum_vecMul hx)
+  obtain ⟨Φ, hΦ0, hΦ⟩ := exists_hasDerivAt_of_continuousOn_Ici (continuousOn_sum_vecMul hx)
   set z : ℝ → ι → ℝ := fun s => Real.exp (Φ s) • x s with hz_def
   have hz : ∀ t, 0 ≤ t → HasDerivAt z (Wᵀ *ᵥ z t) t := by
     intro t ht
