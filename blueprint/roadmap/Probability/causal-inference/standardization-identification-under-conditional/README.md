@@ -66,7 +66,7 @@ Let $q=P(Y(1)=1\mid X=1)$. Keep consistency and exchangeability on supported com
 - [Supported risk sum and missing arm mass](supported-risk-sum-and-missing-arm-mass.md)
 - [Bounds on one intervention risk without overlap](one-arm-risk-bounds-without-overlap.md)
 
-The first page computes two quantities from the observed table. The second gives the smallest and largest risk under one fixed intervention. Its expansion applies the arm bounds to the reminder contrast and shows why a single law can realize each value in the example.
+The first page computes two quantities from the observed table. The second uses them to bound the risk under one fixed intervention. Its expansion constructs laws that attain the endpoints and then applies the bounds to the reminder contrast.
 
 ## Sources and further reading
 
