@@ -12,3 +12,4 @@ Enrichment of a single gene set across a large library of whole-genome rankings 
 - [Positive affine invariance of normalized enrichment](recovery-enrichment-nes-affine.md)
 - [Enrichment reporting threshold](recovery-enrichment-report-iff.md)
 - [Leading-edge target selection on a recovery curve](leading-edge-target-selection-on-a-recovery-curve.md)
+- [Leading edge at a jump of the recovery curve](leading-edge-spec.md)

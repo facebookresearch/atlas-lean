@@ -7,7 +7,7 @@ chord-current generating function [`Q`](q.md) satisfies `H(-α) = H(α) + 𝒜·
 `H(-α) - H(α) = ∑_l 𝒜_l α_l` where finite.
 
 This is the chord-current analogue of equation (73) of Andrieux and Gaspard (2007), which is stated
-there for grouped currents. It follows from the [symmetry `Q(λ) = Q(𝒜 - λ)`](q-symm.md) of their
+there for grouped currents. It follows from the [symmetry `Q(λ) = Q(𝒜 - λ)`](../fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md) of their
 equation (39) by the Legendre transform of their equation (72). It is an identity for the transform
 of `Q` and makes no statement about probabilities.
 
@@ -20,7 +20,7 @@ of `Q` and makes no statement about probabilities.
 
 ## Proof depends on
 
-- [Existence and symmetry of the current generating function](q-symm.md)
+- [Fluctuation theorem for currents via Schnakenberg cycles](../fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md)
 - [`H` as a supremum](h-eq-i-sup.md)
 
 ## Sources

@@ -15,7 +15,10 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 - [Empirical Bayes and Tweedie's formula](empirical-bayes-and-tweedie-s-formula/README.md)
 - [Gamma–Poisson counts and empirical-Bayes shrinkage](gamma-poisson-counts-and-empirical-bayes-shrinka/README.md)
 - [Gaussian observation laws](gaussian-observation-laws/README.md)
+- [Hierarchical Dirichlet process](hierarchical-dirichlet-process/README.md)
 - [The GEM and Poisson–Dirichlet laws on sequences](the-gem-and-poisson-dirichlet-laws-on-sequences/README.md)
 
 - [The posterior predictive distribution](posterior-predictive-distribution.md)
+- [Posterior predictive tail area](posterior-predictive-tail-area.md)
 - [Bayesian filtering equations](bayesian-filtering-equations.md)
+- [Karhunen–Loève expansion of a Gaussian random series](karhunen-loeve-expansion-of-a-gaussian-random-series.md)

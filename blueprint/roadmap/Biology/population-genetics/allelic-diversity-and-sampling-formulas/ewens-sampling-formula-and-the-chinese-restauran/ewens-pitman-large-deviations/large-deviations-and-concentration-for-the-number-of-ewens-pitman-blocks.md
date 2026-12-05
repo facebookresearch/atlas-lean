@@ -18,6 +18,11 @@ $$c_n(\alpha,\theta) = \frac{\Gamma(n)\,\Gamma(\theta + 1)}{\Gamma(\theta/\alpha
 
 for $\theta = 0$ the prefactor $P_n c_n/\alpha$ reduces to $1/\alpha$. The prefactor grows at most polynomially in $n$, so the bound has the exact LDP exponent.
 
+## Depends on
+
+- [Large deviation principle for a sequence of measures](../../../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md)
+- [Good rate function](../../../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md)
+
 ## Proof depends on
 
 - [Gärtner–Ellis theorem (differentiable case)](../../../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md)
