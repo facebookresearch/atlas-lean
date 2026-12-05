@@ -207,6 +207,10 @@ vector `y` is a maximum expected gain estimator if `y ∈ 𝒴` and `y` maximize
 distribution `p(θ | D)`, the weighted gain is the expected gain `E_{θ ∼ π}[G(θ, z)]`. The
 definition does not require the maximizer to be unique.
 
+The source's version: Hamada et al. take a probability distribution `p(θ | D)` on `𝒴` and a gain
+`G : 𝒴 × 𝒴 → ℝ⁺`, and maximize `∫ G(θ, y) p(θ | D) dθ` over `y ∈ 𝒴` (Assumption 1, Definitions 2
+and 3).
+
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450, Definition 3. -/
 def IsMaximumExpectedGainEstimator (π : (ι → Bool) → ℝ) (G : (ι → Bool) → (ι → Bool) → ℝ)
@@ -220,7 +224,11 @@ vectors. A binary vector `y` is a γ-centroid estimator if it is a maximum expec
 `G_γ(θ, y) = γ · TP(θ, y) + TN(θ, y) = ∑_i (γ [θ i = 1] [y i = 1] + [θ i = 0] [y i = 0])`,
 where `TP(θ, y)` is the number of coordinates `i` with `θ i = y i = 1` and `TN(θ, y)` the number
 with `θ i = y i = 0`: `y ∈ 𝒴` and `y` maximizes `z ↦ ∑_θ π(θ) G_γ(θ, z)` over `𝒴`. The definition
-accepts every real `γ`; the source takes `γ ≥ 0` and calls the case `γ = 1` the centroid estimator.
+accepts every real `γ` and real weights `π`.
+
+The source's version: Hamada et al. define the γ-centroid estimator for a fixed `γ ≥ 0` and a
+probability distribution `p(θ | D)` on `𝒴` (Definition 7); the case `γ = 1` is the centroid
+estimator (Definition 5).
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450, Definitions 4, 5 and 7. -/
@@ -463,6 +471,10 @@ vectors:
    `θ ∉ 𝒴_F`), and every `γ` with `0 < γ ≤ 1`, the consensus estimator `ŷ`, with `ŷ i = 1` exactly
    when `p_i > 1 / (γ + 1)`, lies in `𝒴_F` and is a γ-centroid estimator over `𝒴_F`; if moreover
    no `p_i` equals `1 / (γ + 1)`, it is the only γ-centroid estimator over `𝒴_F`.
+
+The source's version: Hamada et al. take `p(θ | D)` to be a probability distribution on `𝒴`
+(Assumption 1), `γ ≥ 0` (Definition 7) and, in Corollary 1, `0 ≤ γ ≤ 1`; here items 0–2 do not
+need `π` to be supported on `𝒴`, and the formula of item 2 holds for every real `γ`.
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450: item 0 from the remarks after Definitions 3 and 5
