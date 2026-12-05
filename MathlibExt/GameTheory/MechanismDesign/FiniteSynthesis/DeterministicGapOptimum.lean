@@ -14,12 +14,18 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Global payment-free optimum for the two-type gap instance
+# Payment-free optimum for the two-type gap instance
 
-On the two-type, three-outcome payment-free instance `DeterministicGap.table`,
-`DeterministicGap.strict_gap` shows that every truthful deterministic rule has value at most `1/2`
-while offering `B` to the low type and `(A + C) / 2` to the high type achieves `3/4`. This module
-establishes the exact optimum over all truthful, payment-free real lottery rules: `5/6`.
+On the two-type, three-outcome table `DeterministicGap.table` under its uniform prior, every
+truthful payment-free deterministic rule has value at most `1/2`
+(`DeterministicGap.objective_le_half`, with the same optimum from the exact search,
+`DeterministicGap.optPaymentFree_table`). Offering `B` to the low type and `(A + C) / 2` to the
+high type, without charges, achieves `3/4` (`DeterministicGap.lottery_objective`), strictly more
+than every feasible binary payment-free rule (`DeterministicGap.strict_gap`). This module
+establishes the exact optimum over all truthful, payment-free real lottery rules on this table and
+prior: `5/6`, so the `3/4` lottery improves strictly on payment-free deterministic rules but is not
+optimal. Rules with charges are not covered; a deterministic rule with charges reaches `1` (see
+the mirrored tests).
 
 Offering `B` to the low type and `(2/3) A + (1/3) C` to the high type is payment-free,
 dominant-strategy incentive compatible, and individually rational against the zero outside option,
@@ -31,7 +37,7 @@ dominant-strategy incentive compatible real rule, the low type's incentive const
 `(a + b') / 2` is at most `5/6` (`objective_le_five_sixths`, `optimalLottery_isOptimal`). Because
 all valuations in `table` are nonnegative, every payment-free rule automatically satisfies
 participation against the zero outside option (`participatesAt_table_of_paymentFree`), so the
-global optimum is `5/6` with or without that participation constraint.
+payment-free optimum is `5/6` with or without that participation constraint.
 
 ## References
 
@@ -88,8 +94,9 @@ theorem optimalLottery_objective (w : Reports Types → Unit → ℝ) :
     RationalTable.scoreR, table]
   norm_num
 
-/-- **Global upper bound.** Every payment-free, dominant-strategy incentive compatible real
-lottery rule on `table` has objective at most `5/6`, for arbitrary transfer weights `w`. -/
+/-- **Payment-free upper bound.** Every payment-free, dominant-strategy incentive compatible real
+lottery rule on `table` has objective at most `5/6` under its uniform prior, for arbitrary
+transfer weights `w`. -/
 theorem objective_le_five_sixths {f : Rule Types (Fin 3)} (hpf : IsPaymentFree f)
     (hdsic : IsDominantStrategyIncentiveCompatible (payoff table.valueR) f)
     (w : Reports Types → Unit → ℝ) :
@@ -120,9 +127,10 @@ theorem objective_le_five_sixths {f : Rule Types (Fin 3)} (hpf : IsPaymentFree f
   rw [hobj]
   linarith
 
-/-- **Global payment-free optimum.** On `table`, `optimalLottery` is payment-free and feasible,
-attains objective `5/6`, and maximizes the objective over all feasible payment-free real lottery
-rules, both with the zero outside option and with no participation constraint. -/
+/-- **Payment-free optimum.** On `table` under its uniform prior, `optimalLottery` is
+payment-free and feasible, attains objective `5/6`, and maximizes the objective over all feasible
+payment-free real lottery rules, both with the zero outside option and with no participation
+constraint. -/
 theorem optimalLottery_isOptimal (w : Reports Types → Unit → ℝ) :
     IsPaymentFree optimalLottery ∧
       Feasible table.allowR table.valueR table.outsideR optimalLottery ∧
@@ -139,7 +147,8 @@ theorem optimalLottery_isOptimal (w : Reports Types → Unit → ℝ) :
     rw [optimalLottery_objective]
     exact objective_le_five_sixths hpf hf.2.1 w
 
-/-- The `3/4` lottery of `DeterministicGap` is strictly suboptimal relative to `optimalLottery`. -/
+/-- Among payment-free rules, the `3/4` lottery of `DeterministicGap` is strictly suboptimal
+relative to `optimalLottery`. -/
 theorem lottery_lt_optimalLottery (w : Reports Types → Unit → ℝ) :
     objective prior table.scoreR w lottery < objective prior table.scoreR w optimalLottery := by
   rw [lottery_objective, optimalLottery_objective]
