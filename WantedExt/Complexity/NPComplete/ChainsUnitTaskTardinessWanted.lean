@@ -23,16 +23,13 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/ (single machine problems:
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitTaskTardiness
-
-open PrecedenceUnitTaskTardiness (PrecedenceUnitTaskTardinessInstance Prec
-  PrecedenceUnitTaskTardinessFeasible)
-open SequencingToMinimizeWeightedTardiness (Task)
 
 /-!
 # SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times is NP-complete
@@ -46,7 +43,7 @@ start) whose total tardiness `∑ⱼ Tⱼ`, with `Tⱼ = max{0, Cⱼ - dⱼ}` fo
 is at most `K`?
 
 This is `1|chains, pⱼ = 1|∑ Tⱼ` (Leung and Young 1990), the restriction of
-`1|prec, pⱼ = 1|∑ Tⱼ` (`WantedExt.Complexity.NPComplete.PrecedenceUnitTaskTardinessWanted`) to
+`1|prec, pⱼ = 1|∑ Tⱼ` (`CSLibExt.Complexity.NPComplete.PrecedenceUnitTaskTardinessDefs`) to
 chain-like precedence relations. The instance type, the precedence relation `Prec` (the listed
 pairs `(t, t')` with `t → t'`), that module's well-formedness condition (unit lengths and unit
 weights, positive due dates and positive `K` as in Garey and Johnson's [SS5], listed pairs that
@@ -65,19 +62,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times is NP-complete.**
-Source: Leung and Young (1990) (NP-hardness); Lenstra and Rinnooy Kan (1980). -/
-public theorem_wanted chainsUnitTaskTardiness_npComplete :
-    chainsUnitTaskTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsUnitTaskTardinessDec
+/-- **SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsUnitTaskTardiness_mem_NP :
+    chainsUnitTaskTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SINGLE-MACHINE TOTAL TARDINESS with chains and unit processing times.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Leung and Young (1990) (NP-hardness); Lenstra and Rinnooy
+Kan (1980). -/
+public theorem_wanted satDec_polyManyOneRed_chainsUnitTaskTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsUnitTaskTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitTaskTardiness

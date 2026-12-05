@@ -6,8 +6,47 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessDefs
+
+/-!
 # TWO PARALLEL MACHINES, UNIT CHAINS, TOTAL TARDINESS `P2|chains;p_i=1|ΣT_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorUnitChainsTotalTardinessWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: two identical parallel machines, each processing at most one job at a time; jobs
+`1, …, n`, each with processing time `p_i = 1` and a due date `d_i ∈ ℤ₀⁺`; a precedence relation
+`→` on the jobs that is chain-like (each job has at most one immediate predecessor and at most
+one immediate successor), where `i → j` means that `j` cannot start before `i` is completed; and
+a bound `K ∈ ℤ₀⁺`. QUESTION: is there a schedule with total tardiness `∑_i T_i ≤ K`, where
+`T_i = max(0, C_i - d_i)` for the completion time `C_i` of job `i`?
+
+Brucker and Knust record `P2|chains;p_i=1|ΣT_i` as minimal NP-hard in the strong sense,
+justified by the single-machine problem `1|chains;p_i=1|ΣT_i`, which Leung and Young prove
+NP-hard in the strong sense.
+
+Encoding. The jobs, due dates, precedence relation and bound are an instance of
+`1|chains;p_j=1|ΣT_j` (`ChainsUnitTaskTardinessDefs`): jobs are listed one per entry as
+`(l, w, d)` triples with length and weight `1`, and the pairs `(t, t')` with `t → t'` name jobs and
+form a strict partial order that is chain-like (`IsChainLike`). That module's well-formedness also
+asks for positive due dates and `0 < K` (from Garey and Johnson's [SS5]), which this problem does
+not, so its remaining conditions are stated here. Its tardiness sum (over the late jobs,
+`(σ(t) + l(t) - d(t)) · w(t)`) is reused as well. The schedule gives each job a start time `σ(t)`;
+at every time at most two jobs are in process (two identical machines; with unit jobs this is
+exactly when machines can be assigned), and `t → t'` implies `σ(t) + 1 ≤ σ(t')`. Integer start times
+lose no generality for unit jobs without release dates. Membership in NP is the certificate
+argument: moving every job that starts after an idle time slot one unit earlier keeps the
+constraints and increases no completion time, so start times below `n` suffice and are checked in
+polynomial time. Binary encoding of all numbers (the problem is NP-hard in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*,
@@ -18,11 +57,6 @@ J. Y.-T. Leung and G. H. Young, "Minimizing total tardiness on a single machine 
 precedence constraints", ORSA Journal on Computing 2 (1990), 346-352,
 doi:10.1287/ijoc.2.4.346 (`1|chains, p_j = 1|ΣT_j` is NP-hard in the strong sense).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessDefs
 
 @[expose] public section
 

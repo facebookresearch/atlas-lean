@@ -6,17 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PRECEDENCE-CONSTRAINED MULTIPROCESSOR SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PrecedenceMultiprocessorSchedulingWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+Jobs with processing times and precedence constraints, `m` identical machines, and a deadline
+`D`. The question is whether there are start times and a machine assignment meeting all
+precedence constraints and the deadline, with no machine running two jobs at once (same-machine
+non-overlap).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), PRECEDENCE-CONSTRAINED
 MULTIPROCESSOR SCHEDULING; J. D. Ullman, "NP-complete scheduling problems" (1975).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

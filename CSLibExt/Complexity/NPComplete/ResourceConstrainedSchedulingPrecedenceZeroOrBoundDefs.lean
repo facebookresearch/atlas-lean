@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs
+
+/-!
 # RESOURCE CONSTRAINED SCHEDULING with precedence and 0-or-B requirements: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundWanted` use,
+moved here from that module so that their proofs can import them from `CSLibExt`.
+`ConcurrentTaskSchedulingThreeProcessorsDefs` and
+`ResourceConstrainedSchedulingForestPrecedenceDefs` build on them.
+
+The problem RESOURCE CONSTRAINED SCHEDULING
+(`MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling`) with a partial order `<`
+on the tasks added, in the case `m = 2`, `r = 1`, each resource requirement either `0` or `B_1`,
+and `<` arbitrary. INSTANCE: a set `T` of tasks, each having length `l(t) = 1`, `m = 2`
+processors, `r = 1` resource with bound `B_1 ∈ ℤ⁺`, a resource requirement `R_1(t) ∈ {0, B_1}`
+for each task `t`, a partial order `<` on `T`, and an overall deadline `D ∈ ℤ⁺`. QUESTION: is
+there an `m`-processor schedule `σ` for `T` that meets the overall deadline `D`, obeys the
+precedence constraints (`t < t'` implies `σ(t') ≥ σ(t) + l(t) = σ(t) + 1`, as in PRECEDENCE
+CONSTRAINED SCHEDULING, [SS9]) and obeys the resource constraints, i.e., such that for all
+`u ≥ 0`, if `S(u)` is the set of all `t ∈ T` for which `σ(t) ≤ u < σ(t) + l(t)`, then for each
+resource `i` the sum of `R_i(t)` over all `t ∈ S(u)` is at most `B_i`?
+
+An instance is a RESOURCE CONSTRAINED SCHEDULING instance (the numbers `m` and `r`, the bounds,
+one requirement row per task, and `D`; tasks are `Fin n`, resources `Fin r`) together with the
+list of the pairs `(t, t')` with `t < t'`, required to name tasks and to form a strict order
+(Mathlib's `IsStrictOrder`: irreflexive and transitive), as in
+`MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling`. The schedule, `S(u)`
+(`running`), the requirements (`req`) and the bounds (`bound`) are those of
+`ResourceConstrainedScheduling`. `PrecedenceWellFormed` and `PrecedenceFeasible` state the
+problem with a partial order for arbitrary `m` and `r`; `WellFormed` adds `m = 2`, `r = 1` and
+`R_1(t) ∈ {0, B_1}`. Numbers use the binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +55,6 @@ B_i, the problem is NP-complete for m = 2, r = 1, and < arbitrary [Ullman, 1976]
 J. D. Ullman, "Complexity of sequencing problems", in E. G. Coffman, Jr. (ed.), *Computer and
 Job/Shop Scheduling Theory*, John Wiley & Sons, New York (1976), 139-164.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs
 
 @[expose] public section
 

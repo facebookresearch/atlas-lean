@@ -6,8 +6,29 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RESOURCE-CONSTRAINED PROJECT SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.RCPSPWanted` use, moved here from that module so that their proofs
+can import them from `CSLibExt`. `FiveProcessorTaskSizeMakespanDefs` builds on them.
+
+Jobs with durations and resource demands, precedence constraints, a single renewable resource
+capacity, and a deadline `D`. The question is whether there are start times meeting all
+precedence constraints and the deadline, with the total resource demand of simultaneously
+active jobs never exceeding the capacity (checked by forbidding an active subset of demand
+exceeding capacity at each time). NP-hardness follows from bin packing: items become unit-
+duration jobs with demand equal to item size, no precedence, resource capacity equal to bin
+capacity, and makespan bound equal to the number of bins.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BIN PACKING; J.
@@ -15,10 +36,6 @@ Blazewicz, J. K. Lenstra, and A. H. G. Rinnooy Kan, "Scheduling subject to resou
 constraints: classification and complexity", Discrete Applied Mathematics 5 (1983), 11-24
 (classification).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

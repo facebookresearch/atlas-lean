@@ -1,5 +1,7 @@
 # Item response models
 
+- [Fisher information of the two-parameter logistic model](item-information/README.md)
+- [Score and response law of the two-parameter logistic model](item-score/README.md)
 - [Existence and uniqueness of maximum-likelihood item difficulties in the Rasch model](rasch-maximum-likelihood-existence.md)
 - [Existence of the maximum-likelihood ability estimate in the two-parameter logistic model](ability-estimation.md)
 - [Item response models with a continuous latent trait](continuous-latent-trait-models.md)
@@ -8,6 +10,10 @@
 - [Two-parameter logistic model](two-parameter-logistic-model.md)
 - [The Rasch model is the two-parameter logistic model with unit discriminations](rasch-model-is-the-2pl-with-unit-discriminations.md)
 - [Item response theory: Rasch sufficiency, 2PL affine maps, graded response](item-response-theory-rasch-sufficiency-2pl-affin/README.md)
+- [Response PMF](response-pmf.md)
+- [Response Kernel](response-kernel.md)
+- [Joint Law](joint-law.md)
+- [Response Law](response-law.md)
 - [Joint Law marginals](joint-law-marginals.md)
 - [Response Law real singleton](response-law-real-singleton.md)
 - [Response Law eq finite mixture](response-law-eq-finite-mixture.md)
@@ -15,3 +21,7 @@
 - [Response PMF eq rasch](response-pmf-eq-rasch.md)
 - [Two PLAbility Log Likelihood](two-plability-log-likelihood.md)
 - [Two PLAbility Score](two-plability-score.md)
+- [Two PLAbility Log Likelihood has Deriv At](two-plability-log-likelihood-has-deriv-a.md)
+- [Two PLAbility Score has Deriv At](two-plability-score-has-deriv-at.md)
+- [Reliability and generalizability](reliability-and-generalizability/README.md)
+- [Scales of measurement](scales-of-measurement/README.md)

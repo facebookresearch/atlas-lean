@@ -24,6 +24,7 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 1 (notati
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsDefs
 
@@ -31,7 +32,6 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
 
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorScheduling (Task)
 open MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors
   (toMultiprocessorScheduling)
 open MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan
@@ -52,7 +52,7 @@ This is `Qm||Σw_iU_i` in the notation of Brucker's *Scheduling Algorithms* and 
 Brucker-Knust classification. A schedule gives each job `i` a machine `μ(i)` and a start time
 `S(i) ≥ 0`; then `C_i = S(i) + p_i / s_{μ(i)}`, and two different jobs on the same machine
 occupy disjoint intervals `[S(i), C_i)`. The schedule model (`completion`, `IsNonOverlapping`)
-and the base well-formedness are those of `UniformMachinesReleaseMakespanWanted`
+and the base well-formedness are those of `UniformMachinesReleaseMakespanDefs`
 (`Qm|r_i|C_max`), with the due dates in place of the release dates; due dates, weights and `K`
 are positive, as in Garey and Johnson's [SS3]. NP membership: a certificate is the machine of
 each job and the job order on each machine; running the jobs of each machine back to back from
@@ -69,20 +69,27 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
-/-- **UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), is
-NP-complete for every fixed number `m ≥ 1` of machines.** Source: Garey and Johnson (1979),
-[SS3]; Karp (1972); Brucker and Knust, class "Parallel machine problems without preemption". -/
-public theorem_wanted uniformMachinesWeightedLateJobs_npComplete (m : ℕ) (hm : 1 ≤ m) :
-    uniformMachinesWeightedLateJobsDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (uniformMachinesWeightedLateJobsDec m)
+/-- **UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Qm||Σw_iU_i`), belongs
+to NP for every fixed number `m ≥ 1` of machines.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted uniformMachinesWeightedLateJobs_mem_NP (m : ℕ) (hm : 1 ≤ m) :
+    uniformMachinesWeightedLateJobsDec m ∈ Cslib.Complexity.NP
+
+/-- **PARTITION reduces to UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs
+(`Qm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS3]; Karp (1972); Brucker and
+Knust, class "Parallel machine problems without preemption". -/
+public theorem_wanted partitionDec_polyManyOneRed_uniformMachinesWeightedLateJobs (m : ℕ)
+    (hm : 1 ≤ m) :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec
+      (uniformMachinesWeightedLateJobsDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs

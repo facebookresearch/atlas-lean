@@ -6,8 +6,51 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactorsDefs
+public import Mathlib.Algebra.Order.Field.Rat
+
+/-!
 # UNIFORM PARALLEL MACHINE SCHEDULING with release dates (`Qm|r_i|C_max`): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UniformMachinesReleaseMakespanWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`. `UniformMachinesWeightedCompletionDefs`
+and `UniformMachinesWeightedLateJobsDefs` build on them.
+
+For a fixed number `m ≥ 2` of machines (`m` is not part of the instance): INSTANCE: `m` uniform
+parallel machines `M_1, …, M_m` with positive rational speeds `s_1, …, s_m`, each processing at
+most one job at a time; jobs `1, …, n`, job `i` with a processing time `p_i ∈ ℤ⁺` and a release
+date `r_i ∈ ℤ₀⁺`; and an integer bound `K`. Job `i` is processed without interruption on one
+machine `M_k`, which takes `p_i / s_k` time units, and cannot start before `r_i`.
+QUESTION: is there a feasible schedule whose makespan `max_i C_i` is at most `K`, where `C_i` is
+the completion time of job `i`?
+
+This is `Qm|r_i|C_max` in the notation of Brucker's *Scheduling Algorithms* and of the
+Brucker-Knust classification. A schedule gives each job `i` a machine `μ(i)` and a start time
+`S(i) ≥ r_i`; then `C_i = S(i) + p_i / s_{μ(i)}`, and two different jobs on the same machine
+occupy disjoint intervals `[S(i), C_i)`. Start times are rational, since processing times
+`p_i / s_k` are. NP membership: a certificate is the machine of each job and the job order on
+each machine; starting each job as early as possible in that order gives start times that are
+sums of release dates and processing times, of size polynomial in the input. NP-hardness: with
+`m = 2`, both speeds `1` and all release dates `0` this is `P2||C_max`, to which Lenstra,
+Rinnooy Kan and Brucker (1977, Theorem 3(a)) reduce PARTITION (all processing times positive);
+for `m ≥ 3`, giving the other `m - 2` machines speed `1 / (K + 1)` keeps that reduction correct,
+since a job of positive processing time on one of them completes after time `K`. Binary
+encoding of all numbers: for fixed `m` the problem is solvable in pseudo-polynomial time (Lawler
+et al.), so it is NP-complete only in the ordinary sense.
+
+The processing times, the speeds and the bound `K` form a `MultiprocessorSchedulingSpeedFactors`
+instance (whose speed `(a, b)` stands for `a / b`, and whose `m` is the number of listed speeds);
+this module uses its job type, processing times and speeds, but not its well-formedness, which
+normalizes the speeds (`s_1 = 1`, `s_k ≥ 1`); here a speed is any positive rational.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück,
@@ -22,12 +65,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [SS8] MULTIPROCESSOR SCHEDULING 
 remains NP-complete for `m = 2`);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 1 (notation).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactorsDefs
-public import Mathlib.Algebra.Order.Field.Rat
 
 @[expose] public section
 

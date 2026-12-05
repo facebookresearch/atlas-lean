@@ -24,6 +24,7 @@ J. K. Lenstra.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeParallelMachinesWeightedCompletionDefs
 
@@ -51,8 +52,8 @@ Johnson record as "NP-complete in the strong sense for m arbitrary" (Lageweg and
 Brucker and Knust list `PMPM||Σw_iC_i` as minimal NP-hard in the strong sense.
 
 The instance, its schedules and the question are those of `PMPM2||Σw_iC_i`
-(`MultipurposeParallelTwoMachinesWeightedCompletionWanted`) with `m` arbitrary, as
-`PMPM||C_max` (`MultipurposeParallelMachinesMakespanWanted`) is `PMPM2||C_max` with `m`
+(`MultipurposeParallelTwoMachinesWeightedCompletionDefs`) with `m` arbitrary, as
+`PMPM||C_max` (`MultipurposeParallelMachinesMakespanDefs`) is `PMPM2||C_max` with `m`
 arbitrary: an instance is an MPM job-shop instance in which every job is one operation
 `(pᵢ, μᵢ)`, its bound component being `K`, together with the weights, one per job, listed in job
 order; `WellFormed` is the well-formedness of `PMPM||C_max` (`m ≥ 1`, machine sets nonempty and
@@ -73,20 +74,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`PMPM||Σw_iC_i` is NP-complete.** Source: Garey and Johnson (1979), [SS13] (Lageweg and
-Lenstra, 1977), via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Chapter 10; Brucker and Knust,
+/-- **`PMPM||Σw_iC_i` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelMachinesWeightedCompletion_mem_NP :
+    multipurposeParallelMachinesWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `PMPM||Σw_iC_i`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS13] (Lageweg and Lenstra,
+1977), via the case `μᵢ = {M₁, …, M_m}`; Brucker (2007), Chapter 10; Brucker and Knust,
 *Complexity results for scheduling problems*. -/
-public theorem_wanted multipurposeParallelMachinesWeightedCompletion_npComplete :
-    multipurposeParallelMachinesWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelMachinesWeightedCompletionDec
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelMachinesWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelMachinesWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesWeightedCompletion

@@ -19,6 +19,7 @@ constraints", SIAM Journal on Computing 4 (1975), 397-411, doi:10.1137/0204035.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs
 
@@ -37,7 +38,7 @@ that meets the overall deadline `D` and obeys the resource constraint, i.e., suc
 `R_1(t)` over all `t ∈ S(u)` is at most `B_1`?
 
 This is the restriction of RESOURCE CONSTRAINED SCHEDULING
-(`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingWanted`) to `m = 3` and `r = 1`.
+(`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs`) to `m = 3` and `r = 1`.
 The instance type, the parent well-formedness condition and the question are that module's
 (`ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance`,
 `ResourceConstrainedScheduling.WellFormed`,
@@ -48,19 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **RESOURCE CONSTRAINED SCHEDULING is NP-complete for one resource and three processors.**
-Source: Garey and Johnson (1979), [SS10], comment; Garey and Johnson (1975). -/
-public theorem_wanted threeProcessorOneResourceScheduling_npComplete :
-    threeProcessorOneResourceSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeProcessorOneResourceSchedulingDec
+/-- **RESOURCE CONSTRAINED SCHEDULING belongs to NP for one resource and three processors.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeProcessorOneResourceScheduling_mem_NP :
+    threeProcessorOneResourceSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING for one resource and three processors.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS10], comment; Garey and
+Johnson (1975). -/
+public theorem_wanted satDec_polyManyOneRed_threeProcessorOneResourceScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeProcessorOneResourceSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOneResourceScheduling

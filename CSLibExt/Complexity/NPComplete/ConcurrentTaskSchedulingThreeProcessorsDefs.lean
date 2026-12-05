@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs
+
+/-!
 # CONCURRENT TASK SCHEDULING ON THREE PROCESSORS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `m = 3` identical processors, a set `T` of tasks, each with execution time `1` (a
+concurrent UET task system) and a degree of concurrency `q(t) ∈ {1, 2}`, a partial order `<` on
+`T` (precedence constraints), and a deadline `D ∈ ℤ⁺`. QUESTION: is there a schedule of length
+at most `D`, i.e. a start time `σ(t) ∈ ℤ₀⁺` for each task such that `σ(t) + 1 ≤ D`, `t < t'`
+implies `σ(t) + 1 ≤ σ(t')`, and at every time step the degrees of the tasks executing sum to at
+most `3`?
+
+A task of degree `q` requires `q` of the identical processors during each step of its execution,
+so the processors act as one resource with bound `m` and the degree is the task's requirement.
+The problem is therefore RESOURCE CONSTRAINED SCHEDULING with a partial order
+(`PrecedenceResourceSchedulingInstance`, `PrecedenceWellFormed` and `PrecedenceFeasible` of
+`ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs`, unit tasks as in [SS10] and
+precedence as in [SS9]) with `m = 3` processors, `r = 1` resource of bound `B_1 = 3`, and every
+requirement `R_1(t) = q(t) ∈ {1, 2}`. That model also bounds the number of running tasks by
+`m`; with every requirement at least `1` this follows from the resource bound, so it adds no
+constraint. Lloyd also solves the case `m = 2` in polynomial time. Numbers use the binary
+encoding (they are bounded by the input size up to the deadline, so the problem is NP-complete
+in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 E. L. Lloyd, "Concurrent task systems", Operations Research 29 (1981), 189-201,
@@ -22,11 +55,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the The
 NP-Completeness*, W. H. Freeman (1979), problems [SS9] PRECEDENCE CONSTRAINED SCHEDULING (every
 degree `1`) and [SS10] RESOURCE CONSTRAINED SCHEDULING (the model with precedence used here).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs
 
 @[expose] public section
 

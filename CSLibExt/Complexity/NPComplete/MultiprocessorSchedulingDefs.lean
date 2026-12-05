@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Defs
+
+/-!
 # MULTIPROCESSOR SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorSchedulingWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`. `MultiprocessorSchedulingSpeedFactorsDefs`,
+`MultiprocessorSchedulingTwoProcessorsDefs` and `ParallelFixedMachinesReleaseDatesMakespanDefs`
+build on them.
+
+INSTANCE: a set `T` of tasks, a number `m ∈ ℤ⁺` of processors, a length `l(t) ∈ ℤ⁺` for each
+`t ∈ T`, and a deadline `D ∈ ℤ⁺`. QUESTION: is there an `m`-processor schedule for `T` that
+meets the overall deadline `D`, i.e., a function `σ : T → ℤ₀⁺` such that, for all `u ≥ 0`, the
+number of tasks `t ∈ T` for which `σ(t) ≤ u < σ(t) + l(t)` is no more than `m` and such that,
+for all `t ∈ T`, `σ(t) + l(t) ≤ D`?
+
+The tasks are `Fin n`, one per listed length. Binary encoding of all numbers (the problem is
+NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +44,6 @@ J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine sche
 problems", Annals of Discrete Mathematics 1 (1977), 343-362,
 doi:10.1016/S0167-5060(08)70743-X, Theorem 3(a).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Defs
 
 @[expose] public section
 

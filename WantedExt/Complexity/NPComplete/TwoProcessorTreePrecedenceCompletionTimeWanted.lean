@@ -21,6 +21,7 @@ R. Sethi, "On the complexity of mean flow time scheduling", Mathematics of Opera
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeDefs
 
@@ -42,7 +43,7 @@ that obeys the precedence constraints (`t < t'` implies `σ(t) + l(t) ≤ σ(t')
 sum, over all `t ∈ T`, of `(σ(t) + l(t)) · w(t)` is no more than `K`?
 
 This adds precedence constraints to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted`): an instance
+(`CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs`): an instance
 is that problem's instance (`toParent`) plus the list of pairs `(t, t')` with `t < t'`. Its
 well-formedness condition, the tasks running at each time (`running`), task lengths and the
 weighted completion time are reused unchanged. The precedence constraint is the source's
@@ -56,22 +57,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open SchedulingToMinimizeWeightedCompletionTime
   (SchedulingToMinimizeWeightedCompletionTimeInstance running taskLength weightedCompletionTime)
 
-/-- **TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME is
-NP-complete.** Source: Garey and Johnson (1979), [SS13], comment; Sethi (1977). -/
-public theorem_wanted twoProcessorTreePrecedenceCompletionTime_npComplete :
-    twoProcessorTreePrecedenceCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorTreePrecedenceCompletionTimeDec
+/-- **TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME belongs to NP.**
+A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorTreePrecedenceCompletionTime_mem_NP :
+    twoProcessorTreePrecedenceCompletionTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME.**
+The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS13], comment; Sethi (1977). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorTreePrecedenceCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorTreePrecedenceCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime

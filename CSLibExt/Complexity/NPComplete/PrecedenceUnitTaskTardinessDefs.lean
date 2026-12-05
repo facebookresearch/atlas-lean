@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Order.Defs.Unbundled
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+
+/-!
 # SEQUENCING TO MINIMIZE WEIGHTED TARDINESS with precedence constraints and unit tasks: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PrecedenceUnitTaskTardinessWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`. `ChainsUnitTaskTardinessDefs` builds on them.
+
+# NP-complete
+
+INSTANCE: a set `T` of tasks, a partial order `<` on `T`, for each task `t ∈ T` a length
+`l(t) = 1`, a weight `w(t) = 1` and a deadline `d(t) ∈ ℤ⁺`, and a positive integer `K`.
+QUESTION: is there a one-processor schedule `σ` for `T` that obeys the precedence constraints
+(`t < t'` implies `σ(t) + l(t) ≤ σ(t')`) such that the sum, taken over all `t ∈ T` satisfying
+`σ(t) + l(t) > d(t)`, of `(σ(t) + l(t) - d(t)) · w(t)` is `K` or less?
+
+This is SEQUENCING TO MINIMIZE WEIGHTED TARDINESS ([SS5]) with precedence constraints added and
+all lengths and weights equal to `1` (`1|prec, pⱼ = 1|∑ Tⱼ`, the case Lenstra and Rinnooy Kan
+prove). The [SS5] instance (tasks as `(l(t), w(t), d(t))` triples and the bound `K`), its
+well-formedness, the task accessors and the one-processor schedule predicate are reused from
+`SequencingToMinimizeWeightedTardinessDefs`. The partial order is given by the list of its
+pairs `(t, t')` with `t < t'`, required to be a strict order (Mathlib's `IsStrictOrder`:
+irreflexive and transitive). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,14 +51,6 @@ J. K. Lenstra and A. H. G. Rinnooy Kan, "Complexity of scheduling under preceden
 constraints", Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22
 (`1|prec, pⱼ = 1|∑ Tⱼ`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Defs
-public import Mathlib.Order.Defs.Unbundled
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 

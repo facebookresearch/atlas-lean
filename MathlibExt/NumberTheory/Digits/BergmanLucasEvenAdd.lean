@@ -12,8 +12,8 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
-import MathlibExt.NumberTheory.ChurchBicknellFibonacciConvolution
 import MathlibExt.NumberTheory.Digits.BasePhiConjugate
+import MathlibExt.NumberTheory.Digits.BasePhiLucasPowers
 public import MathlibExt.NumberTheory.LucasSequence
 
 /-!
@@ -22,7 +22,25 @@ public import MathlibExt.NumberTheory.LucasSequence
 The Bergman expansion of $L_{2n} + k$ is obtained from the Bergman expansion of $k$ by
 adjoining the positions $2n$ and $-2n$ whenever $k \le L_{2n-1}$; the proof bounds the
 lowest position of a Bergman expansion through its conjugate golden ratio sum and uses
-uniqueness of Bergman expansions.
+uniqueness of Bergman expansions. Here $n \ge 1$ and $k$ is a natural number.
+
+For $n \ge 1$, the three Bergman expansions of $L_{2n}-1$, $L_{2n}$ and $L_{2n}+1$ have
+identical negative parts. The proof constructs the three supports and uses uniqueness:
+the sum of the odd positive powers below $2n$ telescopes to $\varphi^{2n}-1$.
+
+## References
+
+* F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24 (2024),
+  Article A24, pp. 1–28, Lemma 8 (Trident Splitting), p. 19, and equations (2)–(3), p. 5.
+  https://math.colgate.edu/~integers/y24/y24.pdf
+* F. Michel Dekking, *How to Add Two Natural Numbers in Base Phi*, The Fibonacci Quarterly
+  59 (2021), no. 1, pp. 19–22. Page 22 gives the support of $L_{2n}-1$.
+  https://www.mathstat.dal.ca/FQ/Papers/59-1/dekking04182020.pdf
+* Michel Dekking and Ad van Loon, *Counting Base Phi Representations*, The Fibonacci Quarterly
+  62 (2024), no. 2, pp. 112–124, Theorem 5.2 I, p. 122, citing the preceding paper.
+  https://www.mathstat.dal.ca/FQ/Papers/62-2/dekking11102023.pdf
+* The proof reuses `BasePhiLucasPowers.pair_value` from `BasePhiLucasPowers` and
+  `BasePhiRepresentations.pow_add_prev` from `BasePhiRepresentations`.
 -/
 
 open scoped goldenRatio
@@ -32,125 +50,7 @@ namespace MetaMathlibExt
 namespace bergman_lucas_even_add
 
 open BasePhiConjugate
-
-private theorem pow_add_prev (i : ℤ) : φ ^ i + φ ^ (i - 1) = φ ^ (i + 1) := by
-  rw [show i = (i - 1) + 1 by omega, show i - 1 + 1 - 1 = i - 1 by omega,
-    show i - 1 + 1 + 1 = (i - 1) + 2 by omega, zpow_add₀ Real.goldenRatio_ne_zero,
-    zpow_add₀ Real.goldenRatio_ne_zero (i - 1) 2, zpow_one, zpow_ofNat, Real.goldenRatio_sq]
-  ring
-
-private theorem value_insert {S : Finset ℤ} {i : ℤ} (hi : i ∉ S) :
-    basePhiValue (insert i S) = φ ^ i + basePhiValue S :=
-  Finset.sum_insert hi
-
-private theorem value_lt_of_spacing (S : Finset ℤ) (g : ℤ) (hg : g = 1 ∨ g = 2)
-    (hgap : ∀ i ∈ S, ∀ j ∈ S, i < j → i + g ≤ j) (k : ℤ) (hk : ∀ i ∈ S, i < k) :
-    basePhiValue S < φ ^ (k + 2 - g) := by
-  induction S using Finset.strongInductionOn generalizing k
-  rename_i S ih
-  by_cases hS : S.Nonempty
-  · let m := S.max' hS
-    have hm : m ∈ S := Finset.max'_mem _ _
-    have hrest := ih (S.erase m) (Finset.erase_ssubset hm)
-      (fun i hi j hj hij => hgap i (Finset.mem_of_mem_erase hi) j
-        (Finset.mem_of_mem_erase hj) hij) (m + 1 - g) (by
-      intro i hi
-      have hiS := Finset.mem_of_mem_erase hi
-      have him : i < m :=
-        lt_of_le_of_ne (Finset.le_max' S i hiS) (Finset.ne_of_mem_erase hi)
-      have := hgap i hiS m hm him
-      omega)
-    have heq : basePhiValue S = φ ^ m + basePhiValue (S.erase m) := by
-      rw [← value_insert (Finset.notMem_erase m S), Finset.insert_erase hm]
-    have hm' := hk m hm
-    rw [heq]
-    rcases hg with rfl | rfl
-    · have h₁ : m + 1 - 1 + 2 - 1 = m + 1 := by omega
-      rw [h₁] at hrest
-      calc
-        _ < φ ^ (m + 1) + φ ^ m := by linarith
-        _ = φ ^ (m + 2) := by
-          simpa only [show m + 1 - 1 = m by omega, show m + 1 + 1 = m + 2 by omega]
-            using pow_add_prev (m + 1)
-        _ ≤ _ := zpow_le_zpow_right₀ Real.one_lt_goldenRatio.le (by omega)
-    · have h₂ : m + 1 - 2 + 2 - 2 = m - 1 := by omega
-      rw [h₂] at hrest
-      calc
-        _ < φ ^ m + φ ^ (m - 1) := by linarith
-        _ = φ ^ (m + 1) := pow_add_prev m
-        _ ≤ _ := zpow_le_zpow_right₀ Real.one_lt_goldenRatio.le (by omega)
-  · rw [Finset.not_nonempty_iff_eq_empty.mp hS, basePhiValue_empty]
-    exact zpow_pos Real.goldenRatio_pos _
-
-private theorem bergman_value_lt {S : Finset ℤ} (hS : IsBergmanExpansion S)
-    {k : ℤ} (hk : ∀ i ∈ S, i < k) : basePhiValue S < φ ^ k := by
-  simpa using value_lt_of_spacing S 2 (Or.inr rfl) (by
-    intro i hi j hj hij
-    have hn := hS i hi
-    by_contra! h
-    obtain rfl : j = i + 1 := by omega
-    exact hn hj) k hk
-
-private theorem value_pow_le_of_mem {S : Finset ℤ} {i : ℤ} (hi : i ∈ S) :
-    φ ^ i ≤ basePhiValue S :=
-  Finset.single_le_sum (fun j _ => (zpow_pos Real.goldenRatio_pos j).le) hi
-
-private theorem bergman_eq_of_value_eq {S T : Finset ℤ}
-    (hS : IsBergmanExpansion S) (hT : IsBergmanExpansion T)
-    (hval : basePhiValue S = basePhiValue T) : S = T := by
-  classical
-  by_contra hne
-  let D := (S \ T) ∪ (T \ S)
-  have hD : D.Nonempty := by
-    by_contra h
-    apply hne
-    ext i
-    have hni : i ∉ D := fun hi => h ⟨i, hi⟩
-    simp only [D, Finset.mem_union, Finset.mem_sdiff] at hni
-    tauto
-  let k := D.max' hD
-  have hk : k ∈ D := Finset.max'_mem _ _
-  have hdiff : basePhiValue (S \ T) = basePhiValue (T \ S) := by
-    have hs := Finset.sum_sdiff (s₁ := S ∩ T) (s₂ := S) (f := fun i : ℤ => φ ^ i)
-      Finset.inter_subset_left
-    have ht := Finset.sum_sdiff (s₁ := S ∩ T) (s₂ := T) (f := fun i : ℤ => φ ^ i)
-      Finset.inter_subset_right
-    rw [Finset.sdiff_inter_self_left] at hs
-    rw [Finset.sdiff_inter_self_right] at ht
-    unfold basePhiValue at *
-    linarith
-  have impossible {A B : Finset ℤ} (hAB : A ∪ B = D)
-      (hA : k ∈ A) (hB : k ∉ B) (hBerg : IsBergmanExpansion B)
-      (hval : basePhiValue A = basePhiValue B) : False := by
-    have hlt := bergman_value_lt hBerg (k := k) (by
-      intro i hi
-      have hle := Finset.le_max' D i (hAB ▸ Finset.mem_union_right A hi)
-      exact lt_of_le_of_ne hle fun h => hB (h ▸ hi))
-    exact hlt.not_ge (hval ▸ value_pow_le_of_mem hA)
-  rcases Finset.mem_union.mp hk with h | h
-  · exact impossible rfl h (fun h' => (Finset.mem_sdiff.mp h').2 (Finset.mem_sdiff.mp h).1)
-      (fun i hi hj => hT i (Finset.mem_sdiff.mp hi).1 (Finset.mem_sdiff.mp hj).1) hdiff
-  · exact impossible (Finset.union_comm ..) h
-      (fun h' => (Finset.mem_sdiff.mp h').2 (Finset.mem_sdiff.mp h).1)
-      (fun i hi hj => hS i (Finset.mem_sdiff.mp hi).1 (Finset.mem_sdiff.mp hj).1) hdiff.symm
-
-private theorem lucas_lt_pow {n : ℕ} (hn : 1 ≤ n) :
-    (lucasNumber (2 * n - 1) : ℝ) < φ ^ ((2 * n - 1 : ℕ) : ℤ) := by
-  rw [← cb_lucas_binet, ← zpow_natCast φ, ← zpow_natCast ψ]
-  have hψneg : ψ ^ ((2 * n - 1 : ℕ) : ℤ) < 0 := by
-    have hexp : ((2 * n - 1 : ℕ) : ℤ) = 2 * ((n : ℤ) - 1) + 1 := by
-      rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega, Nat.cast_add, Nat.cast_mul,
-        Nat.cast_sub hn]
-      push_cast
-      ring
-    rw [hexp, zpow_add₀ Real.goldenConj_ne_zero, zpow_mul, zpow_one]
-    have hsq : (0:ℝ) < ψ ^ (2 : ℤ) := by
-      rw [zpow_ofNat, pow_two]
-      exact mul_pos_of_neg_of_neg Real.goldenConj_neg Real.goldenConj_neg
-    have hpow : (0:ℝ) < (ψ ^ (2 : ℤ)) ^ ((n : ℤ) - 1) := zpow_pos hsq _
-    have := mul_neg_of_pos_of_neg hpow Real.goldenConj_neg
-    exact this
-  linarith
+open BasePhiRepresentations (value_pow_le_of_mem)
 
 private theorem upper_bound {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
     (hk : k ≤ lucasNumber (2 * n - 1)) (hSk : basePhiValue S = k) :
@@ -172,7 +72,8 @@ private theorem upper_bound {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
     rw [← hSk]
     exact value_pow_le_of_mem hi
   have h2 : (k : ℝ) ≤ (lucasNumber (2 * n - 1) : ℝ) := by exact_mod_cast hk
-  have h3 := lucas_lt_pow hn
+  have h3 := BasePhiLucasPowers.lucas_odd_lt (n - 1)
+  rw [show 2 * (n - 1) + 1 = 2 * n - 1 by omega] at h3
   linarith
 
 private theorem min_ge {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
@@ -236,7 +137,8 @@ private theorem min_ge {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
       rw [zpow_add₀ Real.goldenRatio_ne_zero, zpow_neg_one, mul_comm]
     linarith
   have h2 : (k : ℝ) ≤ (lucasNumber (2 * n - 1) : ℝ) := by exact_mod_cast hk
-  have h3 := lucas_lt_pow hn
+  have h3 := BasePhiLucasPowers.lucas_odd_lt (n - 1)
+  rw [show 2 * (n - 1) + 1 = 2 * n - 1 by omega] at h3
   have hexp2 : ((2 * n - 1 : ℕ) : ℤ) = (2 : ℤ) * (n : ℤ) - 1 := by
     rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega, Nat.cast_add, Nat.cast_mul,
       Nat.cast_sub hn]
@@ -257,16 +159,6 @@ private theorem lower_bound {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
   · rw [Finset.not_nonempty_iff_eq_empty] at hne
     rw [hne] at hi
     simp at hi
-
-private theorem pair_value (n : ℕ) :
-    φ ^ (2 * (n : ℤ)) + φ ^ (-(2 * (n : ℤ))) = (lucasNumber (2 * n) : ℝ) := by
-  have hcast : ((2 * n : ℕ) : ℤ) = 2 * (n : ℤ) := by push_cast; ring
-  have hev : Even (2 * (n : ℤ)) := by
-    use (n : ℤ)
-    ring
-  rw [← cb_lucas_binet, ← zpow_natCast φ, ← zpow_natCast ψ, hcast]
-  congr 1
-  exact (even_pow_eq hev).symm
 
 end bergman_lucas_even_add
 
@@ -302,9 +194,8 @@ public theorem bergman_lucas_even_add (n k : ℕ) (hn : 1 ≤ n)
     have hnotA' : (2 : ℤ) * (n : ℤ) ∉ insert (-(2 * (n : ℤ))) S := by
       simp only [Finset.mem_insert, not_or]
       exact ⟨by omega, hnotA⟩
-    rw [bergman_lucas_even_add.value_insert hnotA',
-      bergman_lucas_even_add.value_insert hnotB, hSk, ← add_assoc,
-      bergman_lucas_even_add.pair_value, hTN]
+    rw [basePhiValue_eq_sum, Finset.sum_insert hnotA', Finset.sum_insert hnotB,
+      ← basePhiValue_eq_sum S, hSk, ← add_assoc, BasePhiLucasPowers.pair_value, hTN]
     norm_cast
   have hberg : IsBergmanExpansion
       (insert (2 * (n : ℤ)) (insert (-(2 * (n : ℤ))) S)) := by
@@ -333,8 +224,100 @@ public theorem bergman_lucas_even_add (n k : ℕ) (hn : 1 ≤ n)
         have := hlb _ hmem
         omega
       · exact hS i hiS
-  have heq := bergman_lucas_even_add.bergman_eq_of_value_eq hberg hT hval
+  have heq := BasePhiRepresentations.bergman_eq_of_value_eq hberg hT hval
   exact heq.symm
 
+
+private theorem sum_odd_goldenRatio_powers (n : ℕ) :
+    ∑ i ∈ Finset.range n, φ ^ (2 * (i : ℤ) + 1) = φ ^ (2 * (n : ℤ)) - 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih]
+    have h := BasePhiRepresentations.pow_add_prev (2 * (n : ℤ) + 1)
+    rw [show 2 * (n : ℤ) + 1 - 1 = 2 * (n : ℤ) by omega,
+      show 2 * (n : ℤ) + 1 + 1 = 2 * ((n + 1 : ℕ) : ℤ) by push_cast; omega] at h
+    linarith
+
+/-- **Trident splitting at an even Lucas number.** Let $n \ge 1$ and let $L_{2n}$ be the $2n$-th
+Lucas number. If $S_1$, $S_2$ and $S_3$ are base phi expansions of $L_{2n} - 1$, $L_{2n}$ and
+$L_{2n} + 1$ respectively, each given as the set of positions of its digits $1$, then the
+negative positions $i < 0$ of $S_1$, of $S_2$ and of $S_3$ are the same.
+
+In the paper's terms, the last number $L_{2n} - 1$ of the Lucas interval $\Lambda_{2n-1}$ and the
+first two numbers $L_{2n}$, $L_{2n} + 1$ of $\Lambda_{2n}$ form a trident: three consecutive
+numbers $N$, $N + 1$, $N + 2$ with $\beta^-(N) = \beta^-(N+1) = \beta^-(N+2)$, where $\beta^-$ is
+the negative part of the base phi expansion.
+
+Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
+(2024), Article A24, Lemma 8 (`integers-2024-A24-lem-8`). -/
+public theorem basePhi_trident_splitting (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ : Finset ℤ)
+    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n) - 1) S₁)
+    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n)) S₂)
+    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n) + 1) S₃) :
+    S₁.filter (· < 0) = S₂.filter (· < 0) ∧ S₂.filter (· < 0) = S₃.filter (· < 0) := by
+  let a : ℤ := 2 * (n : ℤ)
+  let O : Finset ℤ := (Finset.range n).image fun i : ℕ => 2 * (i : ℤ) + 1
+  have ha : 2 ≤ a := by dsimp [a]; omega
+  have hnot : -a ∉ O := by
+    simp only [O, Finset.mem_image, Finset.mem_range]
+    rintro ⟨i, _, hi⟩
+    omega
+  have hsum : ∑ i ∈ O, φ ^ i = φ ^ a - 1 := by
+    have hinj : Function.Injective (fun i : ℕ => 2 * (i : ℤ) + 1) := by
+      intro i j h
+      change 2 * (i : ℤ) + 1 = 2 * (j : ℤ) + 1 at h
+      omega
+    dsimp only [O]
+    rw [Finset.sum_image (fun _ _ _ _ h => hinj h)]
+    exact sum_odd_goldenRatio_powers n
+  have hpair : φ ^ a + φ ^ (-a) = (lucasNumber (2 * n) : ℝ) :=
+    BasePhiLucasPowers.pair_value n
+  have hpos : 1 ≤ lucasNumber (2 * n) := by
+    have h : (0 : ℝ) < lucasNumber (2 * n) := by
+      rw [← hpair]
+      exact add_pos (zpow_pos Real.goldenRatio_pos _) (zpow_pos Real.goldenRatio_pos _)
+    exact Nat.succ_le_of_lt (by exact_mod_cast h)
+  have hs₁ : S₁ = insert (-a) O := by
+    refine (IsBasePhiExpansion.iff_eq_of_bergman_value ?_ ?_).mp h₁
+    · apply isBergmanExpansion_iff.mpr
+      intro i hi hj
+      simp only [Finset.mem_insert, O, Finset.mem_image, Finset.mem_range] at hi hj
+      rcases hi with hi | ⟨p, _, hp⟩ <;> rcases hj with hj | ⟨q, _, hq⟩ <;> omega
+    · rw [Nat.cast_sub hpos, Nat.cast_one, basePhiValue_eq_sum, Finset.sum_insert hnot, hsum]
+      linarith
+  have hs₂ : S₂ = {a, -a} := by
+    refine (IsBasePhiExpansion.iff_eq_of_bergman_value ?_ ?_).mp h₂
+    · apply isBergmanExpansion_iff.mpr
+      intro i hi hj
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
+      omega
+    · rw [basePhiValue_eq_sum, Finset.sum_insert (by simp; omega), Finset.sum_singleton, hpair]
+  have hs₃ : S₃ = {a, 0, -a} := by
+    refine (IsBasePhiExpansion.iff_eq_of_bergman_value ?_ ?_).mp h₃
+    · apply isBergmanExpansion_iff.mpr
+      intro i hi hj
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
+      omega
+    · rw [basePhiValue_eq_sum, Finset.sum_insert (by simp; omega),
+        Finset.sum_insert (by simp; omega), Finset.sum_singleton, zpow_zero, Nat.cast_add,
+        Nat.cast_one]
+      linarith
+  have hneg : (insert (-a) O).filter (· < 0) = {-a} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton, O,
+      Finset.mem_image, Finset.mem_range]
+    constructor
+    · rintro ⟨hi | ⟨j, _, hj⟩, hlt⟩
+      · exact hi
+      · omega
+    · rintro rfl
+      exact ⟨Or.inl rfl, by omega⟩
+  have hsingle : ({-a} : Finset ℤ).filter (· < 0) = {-a} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_singleton]
+    exact ⟨And.left, fun h => ⟨h, by omega⟩⟩
+  rw [hs₁, hs₂, hs₃, hneg]
+  simp [Finset.filter_insert, show ¬ a < 0 by omega, hsingle]
 
 end MetaMathlibExt

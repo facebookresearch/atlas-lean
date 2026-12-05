@@ -15,5 +15,7 @@ Digit sums and products, Niven, happy, Kaprekar, Keith numbers, comma sequences,
 - [Prodigious numbers](prodigious-numbers/README.md)
 - [Repetend tables](repetend-tables/README.md)
 - [Walking to infinity on primes](walking-to-infinity-on-primes/README.md)
+- [Base digits after division by a power of the base](digits-div-pow.md)
+- [Comma successors in a danger interval](is-comma-succ-iff-near-pow.md)
 - [Grundman's bound on consecutive Niven numbers](grundman-consecutive-niven-bound.md)
 - [Tu–Deng conjecture](tu-deng-conjecture-holds.md)

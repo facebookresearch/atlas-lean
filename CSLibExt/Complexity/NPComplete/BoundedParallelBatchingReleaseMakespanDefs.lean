@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingReleaseCompletionDefs
+
+/-!
 # BOUNDED PARALLEL-BATCHING MAKESPAN WITH RELEASE DATES (1|p-batch;r_i;b<n|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.BoundedParallelBatchingReleaseMakespanWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a batch capacity `b ∈ ℤ⁺`; jobs `1, …, n` with `b < n`, each with a processing time
+`p_j ∈ ℤ⁺` and a release date `r_j ∈ ℤ₀⁺`; and a bound `K ∈ ℤ⁺`.
+QUESTION: is there a parallel-batching schedule on one machine, with at most `b` jobs in every
+batch and no job started before its release date, whose makespan `max_j C_j` is at most `K`,
+where `C_j` is the completion time of job `j`?
+
+The instance, its well-formedness (`0 < b < n`, positive processing times, positive `K`) and the
+parallel-batching schedule are those of `BoundedParallelBatchingReleaseCompletionDefs`
+(`1|p-batch;r_i;b<n|ΣC_i`), reused unchanged: the jobs are partitioned into batches of at most
+`b` jobs processed one after another, all jobs of a batch start together and complete together,
+the processing time of a batch is the largest processing time of its jobs, job `j` is in batch
+`B j`, batch `k` starts at `S k` (`IsBatchSequence`), and `completion` gives `C_j`. Only the
+objective differs.
+
+Brucker et al. (1998) prove the problem strongly NP-hard, even for `b = 2`; Brucker and Knust
+list it as minimal NP-hard in the strong sense. Membership in NP: the batch assignment and the
+start times form a certificate, and the earliest start times are at most `max_j r_j + ∑_j p_j`.
+Binary encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, A. Gladky, H. Hoogeveen, M. Y. Kovalyov, C. N. Potts, T. Tautenhahn and
@@ -17,11 +50,6 @@ strongly NP-hard, even for `b = 2`);
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, class `bat_p` (parallel
 batching), entry `1|p-batch;r_i;b<n|C_max`: minimal NP-hard in the strong sense.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingReleaseCompletionDefs
 
 @[expose] public section
 

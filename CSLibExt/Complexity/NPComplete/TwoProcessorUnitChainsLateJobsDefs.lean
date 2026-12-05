@@ -6,8 +6,47 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TardyTasksUnitChainsDefs
+
+/-!
 # TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorUnitChainsLateJobsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: two identical parallel machines, each processing at most one job at a time; jobs
+`1, …, n`, each with processing time `p_i = 1` and a due date `d_i ∈ ℤ₀⁺`; a precedence relation
+`→` on the jobs that is chain-like (each job has at most one immediate predecessor and at most
+one immediate successor), where `i → j` means that `j` cannot start before `i` is completed; and
+a bound `K ∈ ℤ₀⁺`. QUESTION: is there a schedule in which at most `K` jobs are late
+(`C_i > d_i` for the completion time `C_i` of job `i`)?
+
+Brucker and Knust record `P2|chains;p_i=1|ΣU_i` as minimal NP-hard in the strong sense,
+justified by the single-machine problem `1|chains;p_i=1|ΣU_i`, which Lenstra and Rinnooy Kan
+prove NP-hard in the strong sense (Theorem 1).
+
+Encoding. The jobs, due dates, precedence relation and bound are an instance of
+`1|chains;p_j=1|ΣU_j` (`TardyTasksUnitChainsDefs`, Garey and Johnson's [SS2] with unit lengths and
+chains): due dates listed one per job, and the pairs `(t, t')` with `t → t'`, which name jobs and
+form a strict partial order whose every job has at most one immediate predecessor and at most one
+immediate successor (`ImmediatePredecessor`). That module's well-formedness also asks for positive
+due dates and `0 < K ≤ n` (from [SS2]), which this problem does not, so its remaining conditions are
+stated here. The schedule gives each job a start time `σ(t)`, so `C_t = σ(t) + 1`; at every time at
+most two jobs start (two identical machines; with unit jobs this is exactly when machines can be
+assigned), and `t → t'` implies `σ(t) + 1 ≤ σ(t')`. Integer start times lose no generality for unit
+jobs without release dates. Membership in NP is the certificate argument: moving every job that
+starts after an idle time slot one unit earlier keeps the constraints and makes no job late that was
+not, so start times below `n` suffice and are checked in polynomial time. Binary encoding of all
+numbers (the problem is NP-hard in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*,
@@ -18,11 +57,6 @@ J. K. Lenstra and A. H. G. Rinnooy Kan, "Complexity results for scheduling chain
 machine", European Journal of Operational Research 4 (1980), 270-275,
 doi:10.1016/0377-2217(80)90111-3, Theorem 1 (`1|chains, p_j = 1|ΣU_j`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TardyTasksUnitChainsDefs
 
 @[expose] public section
 

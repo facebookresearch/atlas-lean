@@ -28,8 +28,6 @@ public import CSLibExt.Complexity.NPComplete.OneRegisterCodeGenerationSharedLeaf
 
 namespace MetaMathlibExt.Complexity.NPComplete.OneRegisterCodeGenerationSharedLeafArcs
 
-open CodeGenerationOnAOneRegisterMachine (Graph)
-
 /-!
 # CODE GENERATION ON A ONE-REGISTER MACHINE (shared vertices have arcs only to leaves) is
 # NP-complete
@@ -37,7 +35,7 @@ open CodeGenerationOnAOneRegisterMachine (Graph)
 The restriction of CODE GENERATION ON A ONE-REGISTER MACHINE to directed acyclic graphs in which
 every vertex of in-degree larger than one (a shared subexpression) has arcs only to leaves
 (vertices of out-degree `0`). The instance type, the base well-formedness, the machine and the
-question are those of `CodeGenerationOnAOneRegisterMachineWanted`, reused unchanged; this module
+question are those of `CodeGenerationOnAOneRegisterMachineDefs`, reused unchanged; this module
 adds only the restriction to `WellFormed`.
 
 Encoding: the instance is decoded from a bitstring with the repository's

@@ -33,8 +33,6 @@ public import CSLibExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTard
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTardyTaskWeight
 
-open WeightedTardyJobs (WeightedTardyJobsInstance WeightedTardy)
-
 /-!
 # CONSTRAINED SEQUENCING TO MINIMIZE TARDY TASK WEIGHT is NP-complete
 

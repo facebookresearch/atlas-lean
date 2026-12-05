@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Data.Fintype.Card
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipleChoiceSchedulingWithinIntervalsWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a number `m` of processors, a set `T` of tasks, a common task length `l`, and, for each
+task `t ∈ T`, a collection `C(t) = {[aᵢ(t), bᵢ(t)] : 1 ≤ i ≤ k(t)}` of permissible scheduling
+intervals, with integer endpoints and `0 ≤ aᵢ(t) ≤ bᵢ(t) - l`.
+QUESTION: is there an `m`-processor nonpreemptive schedule for `T` that places each task in one
+of its permissible intervals, i.e., a function `s : T → ℤ` assigning each task a non-negative
+starting time such that (a) at every time `u`, at most `m` tasks `t` have `s(t) ≤ u < s(t) + l`,
+and (b) for each `t ∈ T` there is an `i` with `aᵢ(t) ≤ s(t) ≤ bᵢ(t) - l`?
+
+The tasks are `Fin |T|`, task `t` being the `t`-th list of intervals `(aᵢ(t), bᵢ(t))`; starting
+times and endpoints are natural numbers (the source's are non-negative integers). Condition (a)
+is checked at every natural time `u`: starting times are integers, so the set of tasks running at
+a real time `u ≥ 0` is the set running at `⌊u⌋`. Johnson prints condition (a) "for all times
+`u > 0`"; over real times this is the same as every natural time, because a real `u ∈ (0, 1)`
+sees exactly the tasks running at time `0`. Condition (b) reads `aᵢ(t) ≤ s(t)` and
+`s(t) + l ≤ bᵢ(t)`. Simons and Sipser prove the problem NP-complete in the strong sense, already for
+every fixed `m ≥ 1`; numbers use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 4 (1983), 189-203,
@@ -16,11 +47,6 @@ problem, credited to Simons and Sipser, transformation from 3SAT);
 B. Simons and M. Sipser, "On scheduling unit-length jobs with multiple release time/deadline
 intervals", Operations Research 32 (1984), 80-88, doi:10.1287/opre.32.1.80.
 -/
-module
-
-public import Mathlib.Data.Fintype.Card
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

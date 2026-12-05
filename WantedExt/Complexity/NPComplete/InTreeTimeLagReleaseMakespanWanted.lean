@@ -27,8 +27,6 @@ public import CSLibExt.Complexity.NPComplete.InTreeTimeLagReleaseMakespanDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.InTreeTimeLagReleaseMakespan
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-
 /-!
 # IN-TREE TIME LAGS WITH RELEASE DATES (1|intree(l); pᵢ = 1; rᵢ|C_max) is NP-complete
 

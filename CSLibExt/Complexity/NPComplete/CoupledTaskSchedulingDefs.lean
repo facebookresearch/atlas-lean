@@ -6,17 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # COUPLED-TASK SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CoupledTaskSchedulingWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+The problem `1 | (a_j, L_j, b_j) | C_max` of Orman and Potts (1997). A coupled-task job `j`
+consists of two operations that must be processed on a single machine in a fixed order: a
+first operation of length `a_j`, and a second operation of length `b_j` that starts exactly
+`L_j` time units after the first one completes. The machine processes at most one operation at
+a time; operations of other jobs may be processed during the delay `L_j`. Given a bound `K`,
+the question is whether there is a schedule of all jobs with makespan at most `K`.
+
+Operation lengths `a_j`, `b_j` are positive integers and delays `L_j` are nonnegative
+integers, all in binary encoding. Orman and Potts prove the problem strongly NP-hard, already
+for special cases in which two of the three parameters are common to all jobs; NP membership
+holds because start times bounded by `K` form a polynomial-size certificate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. J. Orman and C. N. Potts, "On the complexity of coupled-task scheduling", Discrete Applied
 Mathematics 72 (1997), 141-154, doi:10.1016/S0166-218X(96)00041-8.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

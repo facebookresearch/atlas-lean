@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
+
+/-!
 # RESOURCE CONSTRAINED SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs`, `ThreeProcessorOneResourceSchedulingDefs`
+and `ThreeProcessorUnitResourceSchedulingDefs` build on them.
+
+INSTANCE: a set `T` of tasks, each having length `l(t) = 1`, a number `m ∈ ℤ⁺` of processors, a
+number `r ∈ ℤ⁺` of resources, resource bounds `B_i ∈ ℤ⁺` (`1 ≤ i ≤ r`), a resource requirement
+`R_i(t)` with `0 ≤ R_i(t) ≤ B_i` for each task `t` and resource `i`, and an overall deadline
+`D ∈ ℤ⁺`. QUESTION: is there an `m`-processor schedule `σ` for `T` that meets the overall deadline
+`D` and obeys the resource constraints, i.e., such that for all `u ≥ 0`, if `S(u)` is the set of
+all `t ∈ T` for which `σ(t) ≤ u < σ(t) + l(t)`, then for each resource `i` the sum of `R_i(t)` over
+all `t ∈ S(u)` is at most `B_i`?
+
+An `m`-processor schedule is a start time `σ(t) ∈ ℤ₀⁺` for each task such that at every time `u`
+at most `m` tasks run (`|S(u)| ≤ m`); it meets the deadline when `σ(t) + l(t) ≤ D` for all `t`.
+Tasks are `Fin n`, one per row of the requirement table; resources are `Fin r`. Binary encoding
+of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +46,6 @@ SCHEDULING;
 M. R. Garey and D. S. Johnson, "Complexity results for multiprocessor scheduling under resource
 constraints", SIAM Journal on Computing 4 (1975), 397-411, doi:10.1137/0204035.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Basic
 
 @[expose] public section
 

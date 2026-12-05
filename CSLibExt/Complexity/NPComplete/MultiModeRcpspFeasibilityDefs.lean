@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+
+/-!
 # MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiModeRcpspFeasibilityWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `K ≥ 2` nonrenewable resources with availabilities `R_1, …, R_K`, and activities
+`1, …, J`, each with a nonempty finite set of execution modes; mode `m` of activity `j`
+consumes `r_{jmk}` units of resource `k`.
+QUESTION: is there a mode assignment `μ` (one mode `μ(j)` per activity) whose total
+consumption `∑_j r_{j μ(j) k}` of every resource `k` is at most `R_k`?
+
+This is the mode-assignment problem of the multi-mode resource-constrained project scheduling
+problem (MRCPSP); Kolisch and Drexl prove it NP-complete when there are at least two
+nonrenewable resources (as recorded by Hartmann, Section 3.3). The MRCPSP assumes without loss
+of generality that every mode's renewable requests are within the per-period availabilities
+(Hartmann, Section 2), so every mode assignment meeting the nonrenewable availabilities extends
+to a feasible schedule; mode durations, precedence relations and renewable resources therefore
+do not enter the question and are omitted. With a single nonrenewable
+resource the problem is polynomial (choose the cheapest mode of every activity), so `K ≥ 2`
+is part of the instance class. Resources and modes are numbered from `0` below.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 R. Kolisch and A. Drexl, "Local search for nonpreemptive multi-mode resource-constrained
@@ -15,12 +46,6 @@ project scheduling", IIE Transactions 29 (1997), 987-999, doi:10.1080/0740817970
 S. Hartmann, "Project scheduling with multiple modes: a genetic algorithm", Annals of
 Operations Research 102 (2001), 111-135, doi:10.1023/A:1010902015091, Sections 2 and 3.3.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Basic
 
 @[expose] public section
 

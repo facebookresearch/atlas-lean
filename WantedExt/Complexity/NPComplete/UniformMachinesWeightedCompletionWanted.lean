@@ -28,6 +28,7 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 1 (notati
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedCompletionDefs
 
@@ -35,7 +36,6 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedCompletionDe
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedCompletion
 
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorScheduling (Task)
 open MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors
   (MultiprocessorSchedulingSpeedFactorsInstance toMultiprocessorScheduling)
 open MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan
@@ -56,7 +56,7 @@ This is `Qm||Σw_iC_i` in the notation of Brucker's *Scheduling Algorithms* and 
 Brucker-Knust classification. A schedule gives each job `i` a machine `μ(i)` and a start time
 `S(i) ≥ 0`; then `C_i = S(i) + p_i / s_{μ(i)}`, and two different jobs on the same machine
 occupy disjoint intervals `[S(i), C_i)`. The schedule model (`completion`, `IsNonOverlapping`)
-and the well-formedness conditions are those of `UniformMachinesReleaseMakespanWanted`
+and the well-formedness conditions are those of `UniformMachinesReleaseMakespanDefs`
 (`Qm|r_i|C_max`), with the weights in place of the release dates; weights and `K` are
 positive, as in Garey and Johnson's [SS13]. NP membership: a certificate is the machine of each
 job and the job order on each machine; running the jobs of each machine back to back from time
@@ -73,21 +73,26 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), is
-NP-complete for every fixed number `m ≥ 2` of machines.** Source: Brucker and Knust, class
-"Parallel machine problems without preemption"; Lenstra, Rinnooy Kan and Brucker (1977),
-Theorem 3(b); Bruno, Coffman and Sethi (1974); Garey and Johnson (1979), [SS13]. -/
-public theorem_wanted uniformMachinesWeightedCompletion_npComplete (m : ℕ) (hm : 2 ≤ m) :
-    uniformMachinesWeightedCompletionDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (uniformMachinesWeightedCompletionDec m)
+/-- **UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), belongs
+to NP for every fixed number `m ≥ 2` of machines.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted uniformMachinesWeightedCompletion_mem_NP (m : ℕ) (hm : 2 ≤ m) :
+    uniformMachinesWeightedCompletionDec m ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time
+(`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust, class "Parallel machine problems without
+preemption"; Lenstra, Rinnooy Kan and Brucker (1977), Theorem 3(b); Bruno, Coffman and Sethi
+(1974); Garey and Johnson (1979), [SS13]. -/
+public theorem_wanted satDec_polyManyOneRed_uniformMachinesWeightedCompletion (m : ℕ) (hm : 2 ≤ m) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (uniformMachinesWeightedCompletionDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedCompletion

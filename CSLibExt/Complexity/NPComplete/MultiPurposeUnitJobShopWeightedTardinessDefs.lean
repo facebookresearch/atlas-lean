@@ -6,8 +6,47 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
+
+/-!
 # MULTIPURPOSE-MACHINE JOB SHOP JMPM2|p_ij=1|Σw_iT_i: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiPurposeUnitJobShopWeightedTardinessWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `m = 2` machines `M₁, M₂`; jobs, each a chain of `n_j ≥ 1` unit-time operations
+`O_{j1}, …, O_{jn_j}`, where each operation `O_{jk}` has a nonempty set `μ_{jk} ⊆ {M₁, M₂}` of
+eligible machines and is processed on exactly one machine of `μ_{jk}`; for each job `j` a due date
+`d_j ∈ ℤ₀⁺` and a weight `w_j ∈ ℤ₀⁺`; and a bound `K ∈ ℤ₀⁺`. Each machine processes at most one
+operation at a time, and `O_{j,k+1}` cannot start before `O_{jk}` is completed. QUESTION: is there a
+schedule whose total weighted tardiness `Σ_j w_j max(0, C_j - d_j)` is at most `K`, where `C_j` is
+the completion time of job `j` (of its last operation)?
+
+This is the job shop with multi-purpose machines (MPM) of Brucker (2004), Chapter 10, as stated in
+`MultiPurposeJobShopThreeJobsDefs` (instance, operations, eligible machine sets, schedules and
+`MPMWellFormed` are reused from there), with `m = 2` machines, every operation of length `1`, and
+the total weighted tardiness criterion. Brucker and Knust's classification lists
+`JMPM2|p_ij=1|Σw_iT_i` as minimal NP-hard in the strong sense, citing Timkovsky (1998), who reduces
+scheduling problems on `m` identical parallel machines to `m`-machine unit-time job shops for a
+class of criteria that includes the total weighted tardiness. The dedicated-machine job shop
+`J2|p_ij=1|Σw_iT_i` is the special case in which every `μ_{jk}` is a single machine. The model puts
+no condition on the machine sets of consecutive operations of a job.
+
+The last component `K` of the reused instance is the bound on the total weighted tardiness; the
+instance adds one pair `(d_j, w_j)` per job. Start times are natural numbers, which does not change
+the answer (see `MultiPurposeJobShopThreeJobsDefs`). Operations are listed one by one, so the
+instance size counts every operation (the cited hardness is in the strong sense). Binary encoding of
+all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. G. Timkovsky, "Is a unit-time job shop not easier than identical parallel machines?",
@@ -18,12 +57,6 @@ machines: `JMPM2|p_ij=1|Σw_iT_i`, minimal NP-hard in the strong sense, Timkovsk
 P. Brucker, *Scheduling Algorithms*, 4th ed., Springer (2004), Chapter 10 (the MPM job shop
 model).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 
 @[expose] public section
 

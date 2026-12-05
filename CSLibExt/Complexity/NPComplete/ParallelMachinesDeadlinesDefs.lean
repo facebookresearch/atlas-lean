@@ -6,17 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PARALLEL MACHINES WITH DEADLINES: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ParallelMachinesDeadlinesWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+Jobs with processing times and deadlines, and a number `m` of identical parallel machines. The
+question is whether there are start times and machine assignments so that every job completes
+by its deadline and no machine runs two jobs at once.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), PARALLEL MACHINE
 SCHEDULING WITH DEADLINES.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

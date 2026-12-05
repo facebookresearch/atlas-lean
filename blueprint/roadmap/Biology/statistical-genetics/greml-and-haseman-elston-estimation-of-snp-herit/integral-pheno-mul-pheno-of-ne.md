@@ -1,10 +1,10 @@
 # Haseman–Elston identity for distinct individuals
 
-Take an [LD-score model](../ld-score-regression/model.md) with heritability $h^2$ on a measure
+Take an [LD-score model](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md) with heritability $h^2$ on a measure
 space $(\Omega, \mu)$: square-integrable effects $\beta_k$ and noise terms $\varepsilon_i$ with
 $\int \beta \beta^\top d\mu = (h^2/M)\, I$, $\int \varepsilon \varepsilon^\top d\mu = (1 - h^2)\, I$
 and $\int \beta \varepsilon^\top d\mu = 0$. Then for every real $N \times M$ genotype matrix $X$,
-the [phenotypes](../ld-score-regression/pheno.md) of two distinct individuals $i \ne j$ satisfy
+the [phenotypes](../ld-score-regression-and-summary-statistics/ld-score-regression/pheno.md) of two distinct individuals $i \ne j$ satisfy
 
 $$\int y_i\, y_j \, d\mu = h^2 A_{ij},$$
 

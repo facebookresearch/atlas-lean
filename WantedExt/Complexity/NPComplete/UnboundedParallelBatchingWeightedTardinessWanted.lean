@@ -19,6 +19,7 @@ batching), entry `1|p-batch|Σw_iT_i`: minimal NP-hard in the ordinary sense.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardinessDefs
 
@@ -39,7 +40,7 @@ QUESTION: is there a parallel-batching schedule on one machine, with no bound on
 jobs in a batch, whose total weighted tardiness `∑_j w_j max{0, C_j - d_j}` is at most `K`,
 where `C_j` is the completion time of job `j`?
 
-This is `1|p-batch;r_i|Σw_iT_i` (`UnboundedParallelBatchingReleaseWeightedTardinessWanted`)
+This is `1|p-batch;r_i|Σw_iT_i` (`UnboundedParallelBatchingReleaseWeightedTardinessDefs`)
 with every release date `0`: that module's instance (jobs as quadruples `(p_j, r_j, d_j, w_j)`
 and the bound `K`), well-formedness (positive processing times) and question are reused, and
 `WellFormed` adds `r_j = 0` for every job, so the release condition holds for every schedule.
@@ -55,19 +56,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (`1|p-batch|Σw_iT_i`) is NP-complete.**
-Source: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
-public theorem_wanted unboundedParallelBatchingWeightedTardiness_npComplete :
-    unboundedParallelBatchingWeightedTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unboundedParallelBatchingWeightedTardinessDec
+/-- **UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (`1|p-batch|Σw_iT_i`) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unboundedParallelBatchingWeightedTardiness_mem_NP :
+    unboundedParallelBatchingWeightedTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (`1|p-batch|Σw_iT_i`).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker et al. (1998); Brucker and Knust, class bat_p. -/
+public theorem_wanted satDec_polyManyOneRed_unboundedParallelBatchingWeightedTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unboundedParallelBatchingWeightedTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardiness
