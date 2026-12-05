@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FlattenedStirlingCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "771197e5b1ea1ca531197fb02d07cd283a0825ca7fd53c13ca8bd7f1768220f4", "rationale": "Moved the binomial–Stirling formula from WantedExt/Combinatorics/Enumerative/FlattenedStirlingPermutationsWanted.lean when it was proved, preserving its name, statement, and docstring. The proof counts signed partitions via normalized minimum labels and the landed type B bijection."}
+  ]
+}
