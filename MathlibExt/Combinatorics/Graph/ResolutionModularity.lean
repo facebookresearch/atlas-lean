@@ -110,10 +110,12 @@ theorem score_eq_sum_blocks [Fintype L] [DecidableEq L] (G : Network V)
 theorem score_const [DecidableEq L] (G : Network V) (γ : {q : ℚ // 0 < q}) (a : L) :
     G.score γ (fun _ => a) = 1 - γ.val := by
   have hD : G.mass ≠ 0 := ne_of_gt G.positive
-  simp only [score, if_pos rfl]
-  rw [rectangle_excess]
-  change (G.mass - γ.val / G.mass * G.mass * G.mass) / G.mass = 1 - γ.val
-  field_simp [hD] <;> ring
+  calc
+    G.score γ (fun _ => a) = (∑ i : V, ∑ j : V, G.excess γ i j) / G.mass := by
+      simp [score]
+    _ = (G.mass - γ.val / G.mass * G.mass * G.mass) / G.mass :=
+      congrArg (fun z : ℚ => z / G.mass) (rectangle_excess G γ univ univ)
+    _ = 1 - γ.val := by field_simp [hD] <;> ring
 
 /-- The singleton partition retains the diagonal weights, not just the null penalty. -/
 theorem score_singletons [DecidableEq V] (G : Network V) (γ : {q : ℚ // 0 < q}) :
@@ -123,12 +125,22 @@ theorem score_singletons [DecidableEq V] (G : Network V) (γ : {q : ℚ // 0 < q
 
 /-- At a fixed partition, increasing resolution cannot increase modularity. Only the
 within-block null term varies; neither the weights nor the degrees change. -/
-theorem score_antitone [Fintype L] [DecidableEq L] (G : Network V) (c : V → L) :
+theorem score_antitone [DecidableEq L] (G : Network V) (c : V → L) :
     Antitone (fun γ : {q : ℚ // 0 < q} => G.score γ c) := by
   intro γ δ h
-  rw [G.score_eq_sum_blocks δ c, G.score_eq_sum_blocks γ c]
-  exact sum_le_sum fun a _ => sub_le_sub_left
-    (mul_le_mul_of_nonneg_right (show γ.val ≤ δ.val from h) (sq_nonneg _)) _
+  have hD : 0 ≤ G.mass := le_of_lt G.positive
+  have hd (i : V) : 0 ≤ G.degree i := sum_nonneg fun j _ => G.nonneg i j
+  have hcoef : γ.val / G.mass ≤ δ.val / G.mass :=
+    div_le_div_of_nonneg_right (show γ.val ≤ δ.val from h) hD
+  change G.score δ c ≤ G.score γ c
+  unfold score
+  refine div_le_div_of_nonneg_right ?_ hD
+  refine sum_le_sum fun i _ => sum_le_sum fun j _ => ?_
+  have hpair : G.excess δ i j ≤ G.excess γ i j := sub_le_sub_left
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcoef (hd i)) (hd j)) _
+  by_cases hij : c i = c j
+  · simpa [hij] using hpair
+  · simp [hij]
 
 private theorem between_comm (G : Network V) (s t : Finset V) : G.between s t = G.between t s := by
   unfold between
