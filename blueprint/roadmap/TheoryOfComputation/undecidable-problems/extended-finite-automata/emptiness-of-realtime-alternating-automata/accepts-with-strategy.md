@@ -1,5 +1,6 @@
-# Accepts With Strategy
+# PAFA acceptance with a strategy
 
-The initial configuration is `(startU, startE)` with no previous
+Acceptance of the marked input under a
+strategy from the initial configuration `(startU, startE)` with no previous
 communications. Existential transitions occur on communication after a
 universal input step; there is no initial existential transition.

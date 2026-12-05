@@ -1,3 +1,4 @@
-# Is Empty
+# Emptiness of a BAFA
 
-The emptiness question for a blind alternating finite automaton.
+The language of the automaton is empty: no input is
+accepted with any certificate.
