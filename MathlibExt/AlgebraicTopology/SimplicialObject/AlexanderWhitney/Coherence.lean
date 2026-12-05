@@ -46,20 +46,20 @@ theorem frontInclusion_zero_right (n : ℕ) :
   ext i
   simp [frontInclusion, SimplexCategory.subinterval]
 
+/-- Applying a simplicial object `X` to opposites turns a factorization `f ≫ g = k` in
+`SimplexCategory` into the factorization `X.map g.op ≫ X.map f.op = X.map k.op`. -/
+private lemma map_op_comp_of_comp_eq (X : SimplicialObject C) {a b c : SimplexCategory}
+    {f : a ⟶ b} {g : b ⟶ c} {k : a ⟶ c} (h : f ≫ g = k) :
+    X.map g.op ≫ X.map f.op = X.map k.op := by
+  rw [← X.map_comp, ← op_comp, h]
+
 @[reassoc]
 theorem frontFace_assoc (X : SimplicialObject C) (p q r n : ℕ)
     (h : p + q + r = n) :
     frontFace X (show (p + q) + r = n by omega) ≫
         frontFace X (show p + q = p + q by rfl) =
-      frontFace X (show p + (q + r) = n by omega) := by
-  have hInc := frontInclusion_assoc p q r n h
-  have hOp :
-      (frontInclusion (p + q) r n (by omega)).op ≫
-          (frontInclusion p q (p + q) rfl).op =
-        (frontInclusion p (q + r) n (by omega)).op := by
-    simpa only [CategoryTheory.op_comp] using congrArg Quiver.Hom.op hInc
-  have hMap := congrArg X.map hOp
-  simpa only [frontFace, Functor.map_comp] using hMap
+      frontFace X (show p + (q + r) = n by omega) :=
+  map_op_comp_of_comp_eq X (frontInclusion_assoc p q r n h)
 
 @[reassoc]
 theorem middleFace_assoc (X : SimplicialObject C) (p q r n : ℕ)
@@ -67,32 +67,17 @@ theorem middleFace_assoc (X : SimplicialObject C) (p q r n : ℕ)
     frontFace X (show (p + q) + r = n by omega) ≫
         backFace X (show p + q = p + q by rfl) =
       backFace X (show p + (q + r) = n by omega) ≫
-        frontFace X (show q + r = q + r by rfl) := by
-  have hInc := middleInclusion_assoc p q r n h
-  have hOp :
-      (frontInclusion (p + q) r n (by omega)).op ≫
-          (backInclusion p q (p + q) rfl).op =
-        (backInclusion p (q + r) n (by omega)).op ≫
-          (frontInclusion q r (q + r) rfl).op := by
-    simpa only [CategoryTheory.op_comp] using congrArg Quiver.Hom.op hInc
-  have hMap := congrArg X.map hOp
-  simpa only [frontFace, backFace, backInclusion, SimplicialObject.δ₀Iter, Functor.map_comp]
-    using hMap
+        frontFace X (show q + r = q + r by rfl) :=
+  (map_op_comp_of_comp_eq X (middleInclusion_assoc p q r n h)).trans
+    (map_op_comp_of_comp_eq X rfl).symm
 
 @[reassoc]
 theorem backFace_assoc (X : SimplicialObject C) (p q r n : ℕ)
     (h : p + q + r = n) :
     backFace X (show p + (q + r) = n by omega) ≫
         backFace X (show q + r = q + r by rfl) =
-      backFace X (show (p + q) + r = n by omega) := by
-  have hInc := backInclusion_assoc p q r n h
-  have hOp :
-      (backInclusion p (q + r) n (by omega)).op ≫
-          (backInclusion q r (q + r) rfl).op =
-        (backInclusion (p + q) r n (by omega)).op := by
-    simpa only [CategoryTheory.op_comp] using congrArg Quiver.Hom.op hInc
-  have hMap := congrArg X.map hOp
-  simpa only [backFace, backInclusion, SimplicialObject.δ₀Iter, Functor.map_comp] using hMap
+      backFace X (show (p + q) + r = n by omega) :=
+  map_op_comp_of_comp_eq X (backInclusion_assoc p q r n h)
 
 @[simp]
 theorem frontFace_zero_right (X : SimplicialObject C) (n : ℕ) :

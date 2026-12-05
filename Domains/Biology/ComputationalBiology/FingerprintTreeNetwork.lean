@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.InformationTheory.DependenceForestLaw
+public import MathlibExt.Probability.FiniteTransport
+public import MathlibExt.Probability.TwoByTwoMargins
 
 /-!
 # Covariance-matched joint tables on a fingerprint tree network
@@ -45,8 +47,12 @@ joint law is its `tableLaw` (`MathlibExt/InformationTheory/DependenceForestLaw.l
   joint law of a tree network is a probability law whose marginals are the `p_i`, whose law on
   each edge is the clamped table, and which factorizes as above with its own marginals.
 
-The facts about one pair are also `clamped_pair_tables`, with no universe to fix. Their proofs
-go through that interval, onto which the clamp projects the target `c + p p'`. The laws of the
+The facts about one pair are also `clamped_pair_tables`, with no universe to fix. A pair table
+is a coupling of the Bernoulli weight vectors `(p, 1 - p)` and `(p', 1 - p')`
+(`isPairTable_iff_isCoupling`, for `MathlibExt.Probability.FiniteTransport.IsCoupling`), and the
+interval is the real half of `MetaMathlibExt.two_by_two_cell_bounds` for the rows `p, 1 - p` and
+the columns `p', 1 - p'`. The proofs for one pair go through that interval, onto which the clamp
+projects the target `c + p p'`. The laws of the
 network come from `InformationTheory.DependenceForest.sum_mul_tableLaw` and its companions.
 
 ## References
@@ -83,7 +89,10 @@ noncomputable def clampedTable (p p' c : ℝ) (a b : Bool) : ℝ :=
 /-- **Pair tables of a fingerprint tree network with given marginals.** For reals `p` and `p'`, a
 table `q : Bool → Bool → ℝ` is a pair table with marginals `p` and `p'` when its four entries lie
 in `[0, 1]` and sum to `1`, `q true true + q true false = p` and `q true true + q false true = p'`;
-`q a b` is its entry at the values `a` and `b`, with `true` for `1`.
+`q a b` is its entry at the values `a` and `b`, with `true` for `1`. Compare
+`MathlibExt.Probability.FiniteTransport.IsCoupling` of the weight vectors
+`b ↦ if b then p else 1 - p` and `b ↦ if b then p' else 1 - p'`, and
+`MetaMathlibExt.two_by_two_cell_bounds`.
 
 Source: M. Ludwig, K. Dührkop and S. Böcker, "Bayesian networks for mass spectrometric metabolite
 identification via molecular fingerprints", Bioinformatics 34 (2018), i333–i340, Section 3,
@@ -127,15 +136,54 @@ private theorem clampedTable_false_false :
   simp only [clampedTable]
   ring
 
--- The entry `q₁₁` of a pair table lies in the interval `[max 0 (p + p' - 1), min p p']`.
+-- A pair table with marginals `p` and `p'` is a coupling of the Bernoulli weight vectors
+-- `(p, 1 - p)` and `(p', 1 - p')`, and conversely.
+theorem isPairTable_iff_isCoupling (p p' : ℝ) (q : Bool → Bool → ℝ) :
+    IsPairTable p p' q ↔ MathlibExt.Probability.FiniteTransport.IsCoupling
+      (fun b ↦ if b then p else 1 - p) (fun b ↦ if b then p' else 1 - p') q := by
+  constructor
+  · rintro ⟨h01, hs, h1, h2⟩
+    simp only [Fintype.sum_bool] at hs
+    refine ⟨fun a b ↦ (h01 a b).1, fun a ↦ ?_, fun b ↦ ?_⟩
+    · cases a <;> simp only [Fintype.sum_bool, Bool.false_eq_true, ↓reduceIte] <;> linarith
+    · cases b <;> simp only [Fintype.sum_bool, Bool.false_eq_true, ↓reduceIte] <;> linarith
+  · rintro ⟨h0, hrow, hcol⟩
+    have r₁ := hrow true
+    have r₀ := hrow false
+    have c₁ := hcol true
+    simp only [Fintype.sum_bool, Bool.false_eq_true, ↓reduceIte] at r₁ r₀ c₁
+    refine ⟨fun a b ↦ ⟨h0 a b, ?_⟩, ?_, r₁, c₁⟩
+    · have := h0 true true
+      have := h0 true false
+      have := h0 false true
+      have := h0 false false
+      cases a <;> cases b <;> linarith
+    · simp only [Fintype.sum_bool]
+      linarith
+
+-- The row and column sums of a pair table, as `MetaMathlibExt.two_by_two_cell_bounds` takes them.
+private theorem sums_of_isPairTable {q : Bool → Bool → ℝ} (hq : IsPairTable p p' q) :
+    q true true + q true false = p ∧ q false true + q false false = 1 - p ∧
+      q true true + q false true = p' ∧ q true false + q false false = 1 - p' := by
+  obtain ⟨-, hrow, hcol⟩ := (isPairTable_iff_isCoupling p p' q).mp hq
+  have r₁ := hrow true
+  have r₀ := hrow false
+  have c₁ := hcol true
+  have c₀ := hcol false
+  simp only [Fintype.sum_bool, Bool.false_eq_true, ↓reduceIte] at r₁ r₀ c₁ c₀
+  exact ⟨r₁, r₀, c₁, c₀⟩
+
+-- The entry `q₁₁` of a pair table lies in the interval `[max 0 (p + p' - 1), min p p']`: the real
+-- half of `MetaMathlibExt.two_by_two_cell_bounds`, for the rows `p, 1 - p` and the columns
+-- `p', 1 - p'`.
 private theorem bounds_of_isPairTable {q : Bool → Bool → ℝ} (hq : IsPairTable p p' q) :
     max 0 (p + p' - 1) ≤ q true true ∧ q true true ≤ min p p' := by
-  obtain ⟨h01, hsum, h1, h2⟩ := hq
-  simp only [Fintype.sum_bool] at hsum
-  have := (h01 true false).1
-  have := (h01 false true).1
-  have := (h01 false false).1
-  exact ⟨max_le (h01 true true).1 (by linarith), le_min (by linarith) (by linarith)⟩
+  have h0 := ((isPairTable_iff_isCoupling p p' q).mp hq).1
+  obtain ⟨r₁, r₀, c₁, c₀⟩ := sums_of_isPairTable hq
+  have h := (MetaMathlibExt.two_by_two_cell_bounds.2 (r₁ := p) (r₂ := 1 - p) (c₁ := p')
+    (c₂ := 1 - p') (x := q true true) (by ring)).mp
+    ⟨q true false, q false true, q false false, h0 _ _, h0 _ _, h0 _ _, h0 _ _, r₁, r₀, c₁, c₀⟩
+  rwa [show p + p' - (p + (1 - p)) = p + p' - 1 by ring] at h
 
 -- The clamped entry `q₁₁` lies in the same interval.
 private theorem bounds_clampedTable (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.Icc (0 : ℝ) 1) :
@@ -200,21 +248,23 @@ private theorem existsUnique_of_sums (t : ℝ) : ∃! q : Bool → Bool → ℝ,
     · ring
 
 -- A table with the prescribed sums is a pair table exactly when its entry `q₁₁` lies in
--- `[max 0 (p + p' - 1), min p p']`.
-private theorem isPairTable_iff (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.Icc (0 : ℝ) 1)
-    (q : Bool → Bool → ℝ) :
+-- `[max 0 (p + p' - 1), min p p']`: by `MetaMathlibExt.two_by_two_cell_bounds`, whose witnesses
+-- the prescribed sums force to be the other three entries, and `isPairTable_iff_isCoupling`.
+private theorem isPairTable_iff (q : Bool → Bool → ℝ) :
     IsPairTable p p' q ↔
       (∑ a, ∑ b, q a b = 1 ∧ q true true + q true false = p ∧ q true true + q false true = p') ∧
         max 0 (p + p' - 1) ≤ q true true ∧ q true true ≤ min p p' := by
   refine ⟨fun hq ↦ ⟨hq.2, bounds_of_isPairTable hq⟩, ?_⟩
-  rintro ⟨⟨hs, h1, h2⟩, hL, hU⟩
-  refine ⟨fun a b ↦ ?_, hs, h1, h2⟩
+  rintro ⟨⟨hs, h1, h2⟩, hb⟩
+  rw [show p + p' - 1 = p + p' - (p + (1 - p)) by ring] at hb
+  obtain ⟨y, z, w, hx, hy, hz, hw, e₁, e₂, e₃, e₄⟩ :=
+    (MetaMathlibExt.two_by_two_cell_bounds.2 (r₁ := p) (r₂ := 1 - p) (c₁ := p') (c₂ := 1 - p')
+      (x := q true true) (by ring)).mpr hb
   simp only [Fintype.sum_bool] at hs
-  obtain ⟨hL₀, hL₁⟩ := max_le_iff.mp hL
-  obtain ⟨hU₀, hU₁⟩ := le_min_iff.mp hU
-  obtain ⟨hp0, hp1⟩ := hp
-  obtain ⟨hp'0, hp'1⟩ := hp'
-  cases a <;> cases b <;> constructor <;> linarith
+  refine (isPairTable_iff_isCoupling p p' q).mpr ⟨fun a b ↦ ?_, fun a ↦ ?_, fun b ↦ ?_⟩
+  · cases a <;> cases b <;> linarith
+  · cases a <;> simp only [Fintype.sum_bool, Bool.false_eq_true, ↓reduceIte] <;> linarith
+  · cases b <;> simp only [Fintype.sum_bool, Bool.false_eq_true, ↓reduceIte] <;> linarith
 
 -- The clauses of `covariance_matched_joint_tables` for one pair: for every `t`, exactly one table
 -- with the prescribed sums has `q₁₁ = t`; such a table is a pair table exactly when `q₁₁` lies in
@@ -264,7 +314,7 @@ theorem clamped_pair_tables (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp' : p' ∈ Set.I
         exact (by linarith : -(U - t) ≤ -(q true true - t)).trans (neg_le_abs _)
       · rw [hinside h h', sub_self, abs_zero]
         exact abs_nonneg _
-  refine ⟨fun t ↦ existsUnique_of_sums t, isPairTable_iff hp hp',
+  refine ⟨fun t ↦ existsUnique_of_sums t, isPairTable_iff,
     isPairTable_clampedTable hp hp', fun hlt q hq' ↦ ?_, fun hgt q hq' ↦ ?_, hclosest, ?_⟩
   · have hUt : U ≤ t := by
       by_contra h
