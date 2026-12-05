@@ -96,7 +96,8 @@ example (w : Finset (Fin 1) → ℝ) :
 private noncomputable def negative (_ : Fin 1) (S : Finset (Fin 1)) : ℝ :=
   if (0 : Fin 1) ∈ S then -2 else -1
 
-/-- Without a nonnegative outside option, the truthful VCG utility is negative. -/
+/-- In this one-bidder market every bundle has negative value, so truthful VCG utility is
+negative even though the bidder can receive the empty bundle. -/
 example : negative 0 ((allocate negative).bundle 0) - vcgPayment negative 0 < 0 := by
   have h1 : negative 0 ((allocate negative).bundle 0) ≤ -1 := by
     unfold negative

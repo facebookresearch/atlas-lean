@@ -10,8 +10,6 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionAllocation
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionDemand
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
@@ -21,11 +19,11 @@ import Mathlib.Tactic.NormNum
 /-!
 # Exercises for weeks 1–6 of the graduate combinatorial auctions course
 
-General results and small worked markets from the exercise set for bundles, demand and winner
-determination.
+Worked markets for bundles, demand and winner determination. The general demand and allocation
+lemmas used here are in the production modules.
 
-* Week 1: a normalized monotone valuation is nonnegative, neither hypothesis can be dropped, and
-  the three-good coverage valuation of Exercise 1.1 with its table and marginal values.
+* Week 1: the three-good coverage valuation of Exercise 1.1, its table and marginal values, and
+  a monotone negative valuation showing why normalization matters.
 * Week 2: demand is unchanged by adding a constant to the valuation and by scaling valuation and
   prices by the same positive factor (Exercise 2.2); a demand answer does not determine the
   optimal surplus, and a tied singleton has two legal answers; item prices cannot leave every
@@ -45,16 +43,6 @@ open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
 
 /-! ### Week 1: bundles and free disposal -/
-
-/-- **Normalized monotone valuations are nonnegative** (Exercise 1.2). -/
-theorem nonneg_of_monotone {M : Type*} {v : Finset M → ℝ} (hv : Monotone v) (h0 : v ∅ = 0)
-    (S : Finset M) : 0 ≤ v S :=
-  h0 ▸ hv (Finset.empty_subset S)
-
-/-- **Normalization alone does not give nonnegativity** (Exercise 1.3). -/
-theorem exists_normalized_neg :
-    ∃ v : Finset (Fin 1) → ℝ, v ∅ = 0 ∧ v {0} < 0 :=
-  ⟨fun S => if S = ∅ then 0 else -1, by simp, by norm_num⟩
 
 /-- **Monotonicity alone does not give nonnegativity** (Exercise 1.3). -/
 theorem exists_monotone_neg :
@@ -92,32 +80,12 @@ theorem coverage_diminishing :
 
 /-! ### Week 2: demand and queries -/
 
-section Demand
-
-variable {M : Type*}
-
-/-- **Adding a constant to the valuation leaves demand unchanged** (Exercise 2.2). -/
-theorem demand_add_const (v : Finset M → ℝ) (c : ℝ) (p : M → ℝ) :
-    demand (fun S => v S + c) p = demand v p := by
-  ext S
-  simp only [demand, Set.mem_ofPred_eq]
-  exact forall_congr' fun T => by constructor <;> intro h <;> linarith
-
-/-- **Scaling valuation and prices by the same positive factor leaves demand unchanged**
-(Exercise 2.2). -/
-theorem demand_smul (v : Finset M → ℝ) (p : M → ℝ) {r : ℝ} (hr : 0 < r) :
-    demand (fun S => r * v S) (fun j => r * p j) = demand v p := by
-  ext S
-  simp only [demand, Set.mem_ofPred_eq, ← Finset.mul_sum, ← mul_sub]
-  exact forall_congr' fun T =>
-    ⟨fun h => le_of_mul_le_mul_left h hr, fun h => mul_le_mul_of_nonneg_left h hr.le⟩
-
-/-- **Demand is invariant under positive affine maps of the surplus** (Exercise 2.2). -/
-theorem demand_affine (v : Finset M → ℝ) (p : M → ℝ) {r : ℝ} (hr : 0 < r) (c : ℝ) :
-    demand (fun S => r * v S + c) (fun j => r * p j) = demand v p := by
-  rw [demand_add_const (fun S => r * v S) c, demand_smul v p hr]
-
-end Demand
+-- A positive rescaling and a shift change the surplus numbers but not which bundles tie.
+example (p : Fin 3 → ℝ) :
+    demand (fun S => 2 * (coverage S : ℝ) - 1) (fun j => 2 * p j) =
+      demand (fun S => (coverage S : ℝ)) p := by
+  simpa only [sub_eq_add_neg] using
+    demand_affine (fun S => (coverage S : ℝ)) p (by norm_num : (0 : ℝ) < 2) (-1)
 
 /-- **A tied singleton has two legal answers** (Exercise 2.1). One good worth `2` at price `2`:
 both the empty bundle and the good are demanded. -/
@@ -205,83 +173,7 @@ theorem not_item_prices_zero_surplus :
     Finset.sum_singleton] at ha hb hab
   linarith
 
-/-- **The bundle tariff leaves every bundle at surplus zero.** -/
-theorem bundle_tariff_zero_surplus (S : Finset (Fin 2)) : pairValue S - pairValue S = 0 :=
-  sub_self _
-
 /-! ### Week 6: winner determination -/
-
-namespace Allocation
-
-variable {ι M : Type*} [Fintype ι] [Fintype M] [DecidableEq ι] [DecidableEq M]
-
-open Classical in
-/-- The owner of good `j` in the allocation `A`, or `none` if `j` is unallocated. -/
-noncomputable def owner (A : Allocation ι M) (j : M) : Option ι :=
-  if h : ∃ i, j ∈ A.bundle i then some (Classical.choose h) else none
-
-omit [Fintype M] in
-/-- **The owner map determines membership.** -/
-theorem owner_eq_some_iff (A : Allocation ι M) (j : M) (i : ι) :
-    owner A j = some i ↔ j ∈ A.bundle i := by
-  classical
-  unfold owner
-  constructor
-  · intro h
-    split_ifs at h with hex
-    rw [← Option.some_injective _ h]
-    exact Classical.choose_spec hex
-  · intro hj
-    have hex : ∃ i, j ∈ A.bundle i := ⟨i, hj⟩
-    split_ifs
-    congr 1
-    by_contra hne
-    exact A.notMem_of_mem hne (Classical.choose_spec hex) hj
-
-/-- The allocation whose bundle for bidder `i` is the set of goods `f` sends to `i`. -/
-def ofOwner (f : M → Option ι) : Allocation ι M :=
-  ⟨fun i => Finset.univ.filter fun j => f j = some i, by
-    intro i _ k _ hik
-    simp only [Function.onFun]
-    rw [Finset.disjoint_left]
-    intro j hi hk
-    simp only [Finset.mem_filter] at hi hk
-    exact hik (Option.some_injective _ (hi.2.symm.trans hk.2))⟩
-
-omit [Fintype ι] [DecidableEq M] in
-theorem mem_ofOwner (f : M → Option ι) (i : ι) (j : M) : j ∈ (ofOwner f).bundle i ↔ f j = some i := by
-  simp [ofOwner]
-
-/-- **Allocations as owner maps** (Exercise 6.2). A feasible allocation is the same as a map
-sending each good to the bidder holding it, or to `none` if it is unallocated. -/
-noncomputable def equivOwner : Allocation ι M ≃ (M → Option ι) where
-  toFun A := owner A
-  invFun := ofOwner
-  left_inv A := by
-    ext i j
-    rw [mem_ofOwner, owner_eq_some_iff]
-  right_inv f := by
-    funext j
-    show owner (ofOwner f) j = f j
-    cases hf : owner (ofOwner f) j with
-    | none =>
-      cases hfj : f j with
-      | none => rfl
-      | some i =>
-        have := (owner_eq_some_iff (ofOwner f) j i).2 ((mem_ofOwner f i j).2 hfj)
-        rw [hf] at this
-        simp at this
-    | some i =>
-      have := (mem_ofOwner f i j).1 ((owner_eq_some_iff (ofOwner f) j i).1 hf)
-      exact this.symm
-
-end Allocation
-
-/-- **Counting feasible allocations** (Exercise 6.2). With `n` bidders and `m` goods there are
-exactly `(n + 1) ^ m` feasible allocations. -/
-theorem card_allocation (ι M : Type*) [Fintype ι] [DecidableEq ι] [Fintype M] [DecidableEq M] :
-    Fintype.card (Allocation ι M) = (Fintype.card ι + 1) ^ Fintype.card M := by
-  rw [Fintype.card_congr Allocation.equivOwner, Fintype.card_fun, Fintype.card_option]
 
 /-- **Two bidders and two goods give nine allocations.** -/
 theorem card_allocation_two_two : Fintype.card (Allocation (Fin 2) (Fin 2)) = 9 := by
@@ -308,7 +200,7 @@ theorem maxWelfare_dislike : maxWelfare dislike = 0 := by
     simp [dislike]
 
 /-- **The total assignment is worse.** Giving the good to the bidder has welfare `-1`. -/
-theorem dislike_total : dislike 0 {0} = -1 := by
+example : dislike 0 {0} = -1 := by
   simp [dislike]
 
 end MathlibExtTest.GameTheory.MechanismDesign.CombinatorialAuctionEarlyExercises
