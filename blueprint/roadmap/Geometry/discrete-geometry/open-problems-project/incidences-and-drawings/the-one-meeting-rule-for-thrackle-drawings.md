@@ -6,6 +6,8 @@ For edges sharing a vertex, their one meeting is already accounted for: they can
 
 ## Depends on
 
+- [Plane arc](../../../../GraphTheory/not-yet-classified/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md): each edge runs along a simple arc. The smoothness and tangent conditions constrain how those arcs meet.
+
 A finite simple graph specifies which pairs of vertices are joined. Its edge arcs belong to the drawing, not to the abstract graph.
 
 ## Proof depends on
