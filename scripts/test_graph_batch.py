@@ -1535,7 +1535,8 @@ class Batches(unittest.TestCase):
         bodies.write_text(json.dumps({number: {"body": value, "html": rendered(value)} if isinstance(value, str)
                                       else value for number, value in self.bodies.items()}))
         self.addCleanup(bodies.unlink, True)
-        extra = ["--bodies", str(bodies)] if args[0] in ("make", "verify") else []
+        extra = (["--bodies", str(bodies)] if args[0] in ("make", "verify")
+                 and not any(arg.startswith("--refresh-of") for arg in args) else [])
         script = [sys.executable, str(self.root / "scripts" / "graph_batch.py")]
         if setup:
             script = [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import graph_batch as batch; "
@@ -4051,6 +4052,67 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("does not find the batch's wiki exactly the sync's", result.stderr)
 
+
+    def test_a_refresh_is_checked_alone_with_refresh_of(self) -> None:
+        # verify --refresh-of checks a refresh, and a refresh of a refresh, of the batch it names, from the main the
+        # last refresh merges and from a newer one, without checking the batch itself again, and says so.
+        commit, through = self.batch_on_main()
+        first = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        of = f"--refresh-of={commit}"
+        result = self.tool("verify", refreshed, of)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{refreshed} refreshes the batch {commit}, from {self.base} up to {through}, with main at "
+                      f"{first}, exactly as refresh writes each. The scoped check from {first} finds nothing that the "
+                      f"refresh {refreshed} breaks.", result.stdout)
+        self.assertIn(f"NOT VERIFIED HERE: the batch {commit} itself.", result.stdout)
+        self.assertIn(f"A full `python3 scripts/graph_batch.py verify {commit}`, run once from a checkout of {through} "
+                      "or of any main, must be on record.", result.stdout)
+        self.assertIn("- 1 digests taken from `main`: 1 added", result.stdout)
+        self.assertNotIn("What the batch does", result.stdout)
+        # From a newer main it does not merge into: the merge refresh would write, checked.
+        second = self.graph_pr(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        result = self.tool("verify", refreshed, of)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"It does not merge cleanly into {second}; merged as refresh would merge it, it takes 2 "
+                      "docstring digests and 0 placements from main: its pull request merges once refreshed (`python3 "
+                      f"scripts/graph_batch.py refresh {refreshed}`). The scoped check from {second} finds nothing "
+                      f"that the merge of {refreshed} into {second} breaks.", result.stdout)
+        again, _ = self.refresh(refreshed)
+        result = self.tool("verify", again, of)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes the batch {commit}, from {self.base} up to {through}, with main at {second}, "
+                      "after 1 earlier refreshes, exactly as refresh writes each.", result.stdout)
+
+    def test_refresh_of_refuses_what_is_no_refresh_of_that_batch(self) -> None:
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        message = self.git("log", "-1", "--format=%B", refreshed)
+        self.git("switch", "-q", "--detach", refreshed)
+        state = self.root / "scripts/wiki-sync.json"
+        state.write_text(state.read_text().replace(json.loads(state.read_text())["docstrings"]["Ext.cosets"], "f" * 16))
+        self.git("add", "-A")
+        tree = self.git("write-tree")
+        self.git("switch", "-q", "--discard-changes", "main")
+        flipped = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m", message)
+        edited = self.git("commit-tree", self.git("rev-parse", f"{refreshed}^{{tree}}"), "-p", commit, "-p", main, "-m",
+                          message.rstrip("\n") + "\n\nOne more line.\n")
+        cases = ((refreshed, f"--refresh-of={through}", f"{refreshed} refreshes the batch {commit}, not {through}"),
+                 (commit, f"--refresh-of={commit}", f"{commit} is the batch itself: --refresh-of checks only a refresh "
+                                                    "of it; verify the batch in full, without --refresh-of"),
+                 (through, f"--refresh-of={commit}", f"{through} is no refresh of a batch of this checkout's main"),
+                 (refreshed, f"--refresh-of={commit[:12]}", "--refresh-of takes the full commit name of the batch"),
+                 (flipped, f"--refresh-of={commit}", f"{flipped} is not the refresh of the batch {commit} with main at "
+                                                     f"{main} that refresh writes: scripts/wiki-sync.json differs"),
+                 (edited, f"--refresh-of={commit}", f"{edited} is not the refresh of the batch {commit} with main at "
+                                                    f"{main} that refresh writes: its message differs"))
+        for head, of, said in cases:
+            with self.subTest(said=said):
+                result = self.tool("verify", head, of)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(said, result.stderr)
+                self.assertNotIn("NOT VERIFIED HERE", result.stdout)
 
     def digest_pr(self, number: int, digests: dict) -> str:
         """Merge a pull request that sets the docstring digests *digests* in scripts/wiki-sync.json, None to remove one,
