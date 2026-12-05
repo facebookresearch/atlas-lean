@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Algebra.Central.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.RingTheory.SimpleRing.Basic
 import Mathlib.Algebra.Azumaya.Defs
 import Mathlib.Algebra.Central.Basic
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -33,8 +35,13 @@ open TensorProduct
 
 namespace MathlibExt.Algebra.Central.SkolemNoether
 
-/-- `A ⊗[k] B` is simple when `A` is central simple over `k` and `B` is simple. -/
-private theorem tensor_simple_of_central_simple
+/-- **The tensor product of a central simple algebra and a simple algebra is simple.** Let `k` be
+a field, `A` a central simple `k`-algebra (simple, with center `k`) and `B` a simple `k`-algebra.
+Then `A ⊗[k] B` is a simple ring. In particular `A ⊗[k] L` is simple for every field extension `L`
+of `k`.
+
+Milne, *Class Field Theory*, version 4.03, Chapter IV, Proposition 2.6 and Proposition 2.15. -/
+theorem isSimpleRing_tensorProduct
     {k : Type*} {A : Type*} {B : Type*} [Field k]
     [Ring A] [Algebra k A] [IsSimpleRing A] [Algebra.IsCentral k A]
     [Ring B] [Algebra k B] [IsSimpleRing B] :
@@ -57,7 +64,7 @@ private theorem tensor_simple_of_central_simple
   by_cases hI : I = ⊥
   · exact Or.inl hI
   · right
-    obtain ⟨z, hzI, hz0⟩ := SetLike.exists_of_lt (bot_lt_iff_ne_bot.mpr hI)
+    obtain ⟨z, hzI, hz0⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hI)
     have hz : z ≠ 0 := fun h => hz0 ((TwoSidedIdeal.mem_bot _).mpr h)
     obtain ⟨d, hd⟩ := TensorProduct.eq_repr_basis_right e z
     have H : ∃ n : ℕ, ∃ y : A ⊗[k] B, ∃ s : Finset (Module.Free.ChooseBasisIndex k B),
@@ -275,7 +282,7 @@ private theorem mulLeftRight_bijective_of_central_simple
     {k : Type*} {A : Type*} [Field k] [Ring A] [Algebra k A]
     [FiniteDimensional k A] [Algebra.IsCentral k A] [IsSimpleRing A] :
     Function.Bijective (AlgHom.mulLeftRight k A) := by
-  have : IsSimpleRing (A ⊗[k] Aᵐᵒᵖ) := tensor_simple_of_central_simple
+  have : IsSimpleRing (A ⊗[k] Aᵐᵒᵖ) := isSimpleRing_tensorProduct
   have : Nontrivial (Module.End k A) := by
     obtain ⟨a0, ha0⟩ := exists_ne (0 : A)
     refine ⟨1, 0, fun h => ha0 ?_⟩

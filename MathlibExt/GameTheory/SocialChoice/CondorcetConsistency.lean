@@ -437,31 +437,6 @@ theorem isKemenyRanking_top_of_isCondorcetWinner {Alt Voter : Type*}
     (majorityPrefers_iff_netPreference_pos P a c).mp (ha c hca)
   have hle : kemenyScore P r ≤ kemenyScore P s := hr s
   omega
-private theorem lt_of_kendallTau_eq_zero {Alt : Type*} [Fintype Alt]
-    [DecidableEq Alt] {u v : MathlibExt.Order.StrictTotalOrder Alt}
-    (h : kendallTau u v = 0) {x y : Alt} (huxy : u.lt x y) :
-    v.lt x y := by
-  by_contra hvxy
-  have hne : x ≠ y := by rintro rfl; exact u.irrefl _ huxy
-  rcases v.total hne with h1 | h2
-  · exact hvxy h1
-  · have hmem : (x, y) ∈ (Finset.univ ×ˢ Finset.univ).filter
-        (fun p => u.lt p.1 p.2 ∧ v.lt p.2 p.1) := by
-      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
-        true_and]
-      exact ⟨huxy, h2⟩
-    have hpos : 0 < (((Finset.univ ×ˢ Finset.univ).filter
-        (fun p => u.lt p.1 p.2 ∧ v.lt p.2 p.1))).card :=
-      Finset.card_pos.mpr ⟨(x, y), hmem⟩
-    have hzero : (((Finset.univ ×ˢ Finset.univ).filter
-        (fun p => u.lt p.1 p.2 ∧ v.lt p.2 p.1))).card = 0 := h
-    omega
-private theorem lt_iff_of_kendallTau_eq_zero {Alt : Type*} [Fintype Alt]
-    [DecidableEq Alt] {u v : MathlibExt.Order.StrictTotalOrder Alt}
-    (h : kendallTau u v = 0) (x y : Alt) :
-    u.lt x y ↔ v.lt x y := by
-  have h' : kendallTau v u = 0 := (kendallTau_comm u v).symm.trans h
-  exact ⟨lt_of_kendallTau_eq_zero h, lt_of_kendallTau_eq_zero h'⟩
 /-- **Dodgson is Condorcet-consistent**: the Condorcet winner has Dodgson
 score `0`, and every other alternative has positive Dodgson score. -/
 theorem dodgsonScore_eq_zero_iff {Alt Voter : Type*} [Fintype Alt]
@@ -487,13 +462,7 @@ theorem dodgsonScore_eq_zero_iff {Alt Voter : Type*} [Fintype Alt]
       have hsum : ∑ i, kendallTau (P i) (Q.1 i) = 0 := hdist
       intro i
       exact Finset.sum_eq_zero_iff.mp hsum i (Finset.mem_univ i)
-    have hPt : ∀ i x y, (P i).lt x y ↔ (Q.1 i).lt x y :=
-      fun i x y => lt_iff_of_kendallTau_eq_zero (hzero i) x y
-    have hPQ : P = Q.1 := by
-      funext i
-      apply MathlibExt.Order.StrictTotalOrder.ext
-      funext x y
-      exact propext (hPt i x y)
+    have hPQ : P = Q.1 := funext fun i => kendallTau_eq_zero_iff.mp (hzero i)
     rw [hPQ]
     exact Q.2
   · intro ha
