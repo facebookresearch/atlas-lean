@@ -1,0 +1,24 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/CompactlyGenerated/FiniteRealization.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedGenerators.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedModelClasses.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedSmallObject.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedModelStructure.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/CompactlyGeneratedModelConstruction.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18896",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/19384"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Theorem 2.1.19 and Section 2.4.",
+    "P. G. Goerss and J. F. Jardine, Simplicial Homotopy Theory, Chapter I."
+  ],
+  "source_credit": "Original topological and simplicial-model formalization contributors; existing licenses/authors retained, repository license headers supplied where absent.",
+  "proof_scope": "Finite realizations as compactly generated spaces, internal realized boundary/horn generators at the original generator cardinal with universes u and v, inverse-image cofibration/fibration/weak-equivalence classes, both small-object packages, the trivial-fibration equality and horn acyclicity discharged from proved TopCat and Kan-complex results, the opt-in boundary-generated ModelCategory on CompactlyGenerated via two-family Kan recognition, and fixed-cardinal cofibrant-generation data.",
+  "validation": "The adapted native construction and its original importing client passed bounded Lean 4.36 kernel checks against the exact canonical recognition provider. No full local build.",
+  "recognition_provider_commit": "9efbfc372decb7f5e09a0cb69ce9eb1b430862bc"
+}
