@@ -12,7 +12,11 @@ The probability mass function on the finite permutation group, its finite total-
 
 ## Depends on
 
-- [Weighted permutation averages and four-row power means](weighted-four-row-permutation-average.md)
+- [Weighted permutation average](weighted-four-row-permutation-average.md)
+- [Uniform](weighted-permutation-averages-and-four-row-power/uniform.md)
+- [Total Variation](weighted-permutation-averages-and-four-row-power/total-variation.md)
+- [Uniform Marginals](weighted-permutation-averages-and-four-row-power/uniform-marginals.md)
+- [Row Power Mean](weighted-permutation-averages-and-four-row-power/row-power-mean.md)
 
 ## Expansion
 
