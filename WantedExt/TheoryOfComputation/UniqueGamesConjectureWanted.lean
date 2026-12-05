@@ -17,7 +17,6 @@ Conference on Computational Complexity_, 2010,
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 
@@ -36,7 +35,8 @@ For every `ε, δ > 0` there is a label-set size `n = n(ε, δ)` such that it is
 `NP`-hard to tell unique games whose optimum is at least `1 - ε` apart from
 those whose optimum is at most `δ`. The game, its satisfaction predicate and
 its optimum are `IsUniqueGame`, `ugEdgeSat` / `ugSatCount` and `ugOpt` below;
-the conjecture itself is `unique_games_conjecture`.
+the conjecture itself is the proposition `uniqueGamesConjecture`, which is open,
+so it is stated as a definition rather than as a theorem.
 
 The page's remarks (failure at `ε = 0` by label propagation, the `1 / n`
 random-labelling bound, the necessary `n ≥ 1 / δ`, and the regular undirected
@@ -78,9 +78,9 @@ def ugSatCount (n V : ℕ) (E : List (ℕ × ℕ × List ℕ)) (L : Fin V → Fi
 
 /-- **Optimum of a unique game.** The largest fraction of edges satisfied by a
 labelling: the maximum, over all labellings `L : Fin V → Fin n`, of the
-satisfied-edge count divided by the number of edges. The maximum of the empty
-image (possible only for degenerate parameters, never for the valid nonempty
-games of the conjecture) is `0`.
+satisfied-edge count divided by the number of edges. The image is empty
+exactly when there is no labelling, that is, when `n = 0 < V`, and then the
+optimum is `0`.
 
 Source: S. Khot, "On the Unique Games Conjecture", _Proceedings of the 25th
 IEEE Conference on Computational Complexity_, 2010, Section 2.4
@@ -89,9 +89,9 @@ noncomputable def ugOpt (n V : ℕ) (E : List (ℕ × ℕ × List ℕ)) : ℚ :=
   ((Finset.univ : Finset (Fin V → Fin n)).image
     (fun L => (ugSatCount n V E L : ℚ) / (E.length : ℚ))).max.getD 0
 
-/-- **The Unique Games Conjecture (Khot, 2002).** For every `ε, δ > 0` there is
-`n = n(ε, δ)` such that, on unique games with label set `[n]`, it is `NP`-hard
-to distinguish optimum at least `1 - ε` from optimum at most `δ`: every
+/-- **The Unique Games Conjecture (Khot, 2002).** The proposition that for every
+`ε, δ > 0` there is `n = n(ε, δ)` such that, on unique games with label set
+`[n]`, it is `NP`-hard to distinguish optimum at least `1 - ε` from optimum at most `δ`: every
 canonical-`NP` decision problem reduces in polynomial time to bitstrings that
 decode (under the canonical bitstring decoding) to a valid nonempty unique
 game with `n` labels whose optimum is at least `1 - ε` on yes-instances and at
@@ -106,20 +106,20 @@ Source: S. Khot, "On the Unique Games Conjecture", _Proceedings of the 25th
 IEEE Conference on Computational Complexity_, 2010,
 `https://cs.nyu.edu/~khot/papers/UGCSurvey.pdf`, Section 2.4 (the
 conjecture). -/
-public theorem_wanted unique_games_conjecture :
-    ∀ ε δ : ℚ, 0 < ε → 0 < δ → ∃ n : ℕ,
-      ∀ A : DecisionProblem, A ∈ NP →
-        ∃ reduce : List Bool → List Bool, IsPolyTime reduce ∧
-          ∀ x : List Bool,
-            (A x = true →
-              ∃ V : ℕ, ∃ E : List (ℕ × ℕ × List ℕ),
-                MetaMathlibExt.BitstringEncoding.bitDecode
-                  (α := ℕ × List (ℕ × ℕ × List ℕ)) (reduce x) = some (V, E) ∧
-                IsUniqueGame n V E ∧ E ≠ [] ∧ 1 - ε ≤ ugOpt n V E) ∧
-            (A x = false →
-              ∃ V : ℕ, ∃ E : List (ℕ × ℕ × List ℕ),
-                MetaMathlibExt.BitstringEncoding.bitDecode
-                  (α := ℕ × List (ℕ × ℕ × List ℕ)) (reduce x) = some (V, E) ∧
-                IsUniqueGame n V E ∧ E ≠ [] ∧ ugOpt n V E ≤ δ)
+def uniqueGamesConjecture : Prop :=
+  ∀ ε δ : ℚ, 0 < ε → 0 < δ → ∃ n : ℕ,
+    ∀ A : DecisionProblem, A ∈ NP →
+      ∃ reduce : List Bool → List Bool, IsPolyTime reduce ∧
+        ∀ x : List Bool,
+          (A x = true →
+            ∃ V : ℕ, ∃ E : List (ℕ × ℕ × List ℕ),
+              MetaMathlibExt.BitstringEncoding.bitDecode
+                (α := ℕ × List (ℕ × ℕ × List ℕ)) (reduce x) = some (V, E) ∧
+              IsUniqueGame n V E ∧ E ≠ [] ∧ 1 - ε ≤ ugOpt n V E) ∧
+          (A x = false →
+            ∃ V : ℕ, ∃ E : List (ℕ × ℕ × List ℕ),
+              MetaMathlibExt.BitstringEncoding.bitDecode
+                (α := ℕ × List (ℕ × ℕ × List ℕ)) (reduce x) = some (V, E) ∧
+              IsUniqueGame n V E ∧ E ≠ [] ∧ ugOpt n V E ≤ δ)
 
 end MetaMathlibExt.Complexity.KeyTheorems.UniqueGamesConjecture

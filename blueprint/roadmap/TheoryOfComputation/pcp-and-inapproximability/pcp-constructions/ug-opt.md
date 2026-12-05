@@ -2,9 +2,9 @@
 
 The largest fraction of edges satisfied by a
 labelling: the maximum, over all labellings `L : Fin V → Fin n`, of the
-satisfied-edge count divided by the number of edges. The maximum of the empty
-image (possible only for degenerate parameters, never for the valid nonempty
-games of the conjecture) is `0`.
+satisfied-edge count divided by the number of edges. The image is empty
+exactly when there is no labelling, that is, when `n = 0 < V`, and then the
+optimum is `0`.
 
 ## Sources
 
