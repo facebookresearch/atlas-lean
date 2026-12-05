@@ -9,8 +9,6 @@ frequency spectrum under multiple mergers.
 - [Cannings models](cannings-models/README.md)
 - [Kingman limit of Cannings models](kingman-limit-of-cannings-models/README.md)
 - [Merger rates and Beta-coalescents](merger-rates-and-beta-coalescents/README.md)
-- [Minimal clade size in the Bolthausen–Sznitman coalescent](minimal-clade-size-in-the-bolthausen-sznitman-co/README.md)
-- [Site frequency spectrum of the Bolthausen–Sznitman coalescent](site-frequency-spectrum-of-the-bolthausen-sznitm/README.md)
 - [Site frequency spectrum under Λ-coalescents](site-frequency-spectrum-under-coalescents/README.md)
 - [Speed of coming down from infinity](speed-of-coming-down-from-infinity/README.md)
 - [Λ-coalescent limits of Cannings models](coalescent-limits-of-cannings-models/README.md)
