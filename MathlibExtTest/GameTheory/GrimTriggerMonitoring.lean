@@ -44,9 +44,9 @@ theorem observeZero_not_implements :
 
 /-- Even for the player who did not defect, no rule on the signals of the one-player monitor
 reproduces grim trigger. -/
-theorem observeZero_not_implementsAt_zero :
+theorem observeZero_not_exists_signal_rule_eq_grim_zero :
     ¬ ∃ f : List Bool → Bool, ∀ h, f (signals (fun b : PDJoint => b 0) h) = grim h 0 :=
-  not_implementsAt _ 1 rfl 0
+  not_exists_signal_rule_eq_grim _ 1 rfl 0
 
 /-- The parity monitor separates mutual cooperation from each unilateral defection. -/
 theorem parity_allCoop_ne (i : Fin 2) :

@@ -12,15 +12,15 @@ public import MathlibExt.GameTheory.GrimTriggerEquilibrium
 import Mathlib.Tactic.FinCases
 
 /-!
-# Grim trigger needs a monitor that sees unilateral defection
+# When deterministic public signals implement grim trigger
 
 Grim trigger (`GrimTriggerEquilibrium.grim`) is defined on histories of joint actions of the
 prisoner's dilemma between players `0` and `1` (`Fin 2`). Every player cooperates (`true`)
 exactly while nobody has ever defected.
-Suppose the players observe only a public signal of each date's joint action, given by a
-monitoring map `m`. A profile that uses only the public signals is a map from signal histories
-to joint actions. It implements grim trigger if, after every history of joint actions, it
-prescribes the action grim trigger prescribes there.
+Suppose both players observe the same signal after each date. A deterministic monitoring map
+`m` assigns that signal to the joint action. A profile that uses only the public signals is a
+map from signal histories to joint actions. It implements grim trigger if, after every history
+of joint actions, it prescribes the same action as grim trigger for each player.
 
 If `m` sends mutual cooperation and a unilateral defection by some player `i` to the same
 signal, no such profile exists. The histories `[allCoop]` and `[defectAlone i]` are nonempty
@@ -36,10 +36,10 @@ one-bit signal that only reports whether both players cooperated both qualify.
 
 * `GrimTriggerMonitoring.exists_histories_signal_eq`: two nonempty histories with the same
   public signals at which grim trigger prescribes different actions to each player.
-* `GrimTriggerMonitoring.not_implementsAt`, `GrimTriggerMonitoring.not_implements`: under a
-  monitor that merges mutual cooperation with a unilateral defection, no signal-measurable
-  rule reproduces grim trigger's action for any single player, and no signal-measurable
-  profile implements grim trigger.
+* `GrimTriggerMonitoring.not_exists_signal_rule_eq_grim`, `GrimTriggerMonitoring.not_implements`:
+  under a monitor that merges mutual cooperation with a unilateral defection, no rule on public
+  signals reproduces grim trigger's action for any single player, and no profile on public
+  signals implements grim trigger.
 * `GrimTriggerMonitoring.implements_id`, `GrimTriggerMonitoring.implements_bothCooperated`:
   perfect monitoring and the one-bit "both cooperated" signal implement grim trigger.
 * `GrimTriggerMonitoring.exists_implements_iff`: grim trigger is implementable on public signal
@@ -47,8 +47,18 @@ one-bit signal that only reports whether both players cooperated both qualify.
 
 ## References
 
-* M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press (1994), Chapter 8:
-  the repeated-game model there assumes that every player observes all past action profiles.
+* D. Abreu, D. Pearce and E. Stacchetti, “Toward a Theory of Discounted Repeated Games with
+  Imperfect Monitoring,” *Econometrica* 58(5) (1990), 1041–1063: opponents' actions are hidden;
+  public strategies depend on the history of publicly observed signals.
+* G. J. Mailath and L. Samuelson, *Repeated Games and Reputations: Long-Run Relationships*,
+  Oxford University Press (2006), §7.1 (p. 225) for the public monitoring model, §7.1.3
+  (p. 228) for public strategies, and §7.2 (p. 232) for a repeated prisoner's dilemma.
+* M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press (1994), Chapter 8,
+  for the contrasting case of perfect monitoring of action profiles.
+
+The sources above give the settings. The criterion `exists_implements_iff` is derived here for
+this deterministic monitor: it characterizes the actions a public strategy can reproduce, not
+equilibrium under noisy signals.
 -/
 
 @[expose] public section
@@ -130,7 +140,7 @@ theorem exists_histories_signal_eq {σ : Type*} (m : PDJoint → σ) (i : Fin 2)
 /-- **No signal-measurable rule reproduces one player's grim action.** If the monitor merges
 mutual cooperation with some unilateral defection, then for every player `j` (deviator or
 not) no rule on public signal histories gives `j`'s grim-trigger action after every history. -/
-theorem not_implementsAt {σ : Type*} (m : PDJoint → σ) (i : Fin 2)
+theorem not_exists_signal_rule_eq_grim {σ : Type*} (m : PDJoint → σ) (i : Fin 2)
     (hm : m allCoop = m (defectAlone i)) (j : Fin 2) :
     ¬ ∃ f : List σ → Bool, ∀ h : PDHistory, f (signals m h) = grim h j := by
   rintro ⟨f, hf⟩
@@ -142,7 +152,7 @@ defection, no profile on public signal histories implements grim trigger. -/
 theorem not_implements {σ : Type*} (m : PDJoint → σ) (i : Fin 2)
     (hm : m allCoop = m (defectAlone i)) : ¬ ∃ τ : List σ → PDJoint, Implements m τ := by
   rintro ⟨τ, hτ⟩
-  exact not_implementsAt m i hm 0 ⟨fun s => τ s 0, fun h => hτ h 0⟩
+  exact not_exists_signal_rule_eq_grim m i hm 0 ⟨fun s => τ s 0, fun h => hτ h 0⟩
 
 /-- **Perfect monitoring implements grim trigger**, by grim trigger itself. -/
 theorem implements_id : Implements id grim := by
