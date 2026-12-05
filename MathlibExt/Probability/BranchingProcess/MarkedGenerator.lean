@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Multiset
-public import Mathlib.Data.NNReal.Basic
+public import Mathlib.Basic.NNReal.Basic
 public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -53,6 +53,9 @@ def sumAtoms [AddCommMonoid V] (f : ℕ × E → V) (η : Config E) : V := (η.m
 @[simp] theorem sumAtoms_zero [AddCommMonoid V] (f : ℕ × E → V) : sumAtoms f 0 = 0 := by
   simp [sumAtoms]
 
+@[simp] theorem sumAtoms_singleton [AddCommMonoid V] (f : ℕ × E → V) (p : ℕ × E) :
+    sumAtoms f {p} = f p := by simp [sumAtoms]
+
 @[simp] theorem sumAtoms_cons [AddCommMonoid V] (f : ℕ × E → V) (p : ℕ × E) (η : Config E) :
     sumAtoms f (p ::ₘ η) = f p + sumAtoms f η := by simp [sumAtoms]
 
@@ -75,8 +78,7 @@ theorem abs_sumAtoms_le {f : ℕ × E → ℝ} {K : ℝ} (hf : ∀ p, |f p| ≤ 
   induction η using Multiset.induction_on with
   | empty => simp
   | cons a η ih =>
-    simp only [sumAtoms_cons, Multiset.card_cons, Nat.cast_succ, Nat.cast_add, Nat.cast_one, add_mul,
-      one_mul]
+    simp only [sumAtoms_cons, Multiset.card_cons, Nat.cast_succ, add_mul, one_mul]
     exact (abs_add_le _ _).trans ((add_le_add (hf a) ih).trans_eq (add_comm ..))
 
 /-- The configuration generator, with rates frozen at one time. The sum is over occurrences,
@@ -129,7 +131,7 @@ theorem drift_succ (A : (E → ℝ) → E → ℝ) (hA : A (fun _ => 0) = fun _ 
       atGen m (fun x => 2 * (b x : ℝ) * θ x) p := by
   obtain ⟨k, x⟩ := p
   by_cases hk : k = m + 1
-  · subst k; simp [drift, atGen, hA]
+  · subst k; simp [drift, atGen]
   · by_cases hm : k = m
     · subst k; simp [drift, atGen, hA]
     · simp [drift, atGen, hA, hk, hm]

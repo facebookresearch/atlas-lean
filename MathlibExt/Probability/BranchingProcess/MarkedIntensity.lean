@@ -99,6 +99,7 @@ theorem isFiniteMeasure_intensity (P : Measure Ω) (X : Ω → Config E) (m : �
     _ ≤ _ := lintegral_mono fun ω => hcount (X ω)
     _ < ∞ := hN
 
+omit [MeasurableSpace E] in
 private lemma nonneg_atoms (m : ℕ) {θ : E → ℝ} (hθ : ∀ x, 0 ≤ θ x) (η : Config E) :
     0 ≤ sumAtoms (atGen m θ) η := by
   induction η using Multiset.induction_on with
@@ -107,6 +108,7 @@ private lemma nonneg_atoms (m : ℕ) {θ : E → ℝ} (hθ : ∀ x, 0 ≤ θ x) 
     rw [sumAtoms_cons]
     exact add_nonneg (by by_cases h : p.1 = m <;> simp [atGen, h, hθ]) ih
 
+omit [MeasurableSpace E] in
 private lemma ofReal_atoms (m : ℕ) {θ : E → ℝ} (hθ : ∀ x, 0 ≤ θ x) (η : Config E) :
     ENNReal.ofReal (sumAtoms (atGen m θ) η) =
       sumAtoms (atGen m (fun x => ENNReal.ofReal (θ x))) η := by
@@ -123,42 +125,62 @@ private theorem integral_intensity_nonneg (P : Measure Ω) (X : Ω → Config E)
     (hj : Integrable (fun ω => sumAtoms (atGen m θ) (X ω)) P) :
     ∫ x, θ x ∂(intensity P X m) = moment P X (atGen m θ) := by
   have hn' : ∀ ω, 0 ≤ sumAtoms (atGen m θ) (X ω) := fun ω => nonneg_atoms m hn (X ω)
-  have h := lintegral_intensity P X m hX (ENNReal.measurable_ofReal.comp hm)
-  simp_rw [← ofReal_atoms m hn] at h
-  rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ hn),
-    ← ofReal_integral_eq_lintegral_ofReal hj (ae_of_all _ hn')] at h
-  simpa only [ENNReal.toReal_ofReal (integral_nonneg hn), ENNReal.toReal_ofReal (integral_nonneg hn'),
-    moment] using congrArg ENNReal.toReal h
+  have h : ENNReal.ofReal (∫ x, θ x ∂(intensity P X m)) =
+      ENNReal.ofReal (moment P X (atGen m θ)) := calc
+    _ = ∫⁻ x, ENNReal.ofReal (θ x) ∂(intensity P X m) :=
+      ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ hn)
+    _ = ∫⁻ ω, sumAtoms (atGen m (fun x => ENNReal.ofReal (θ x))) (X ω) ∂P :=
+      lintegral_intensity P X m hX (g := fun x => ENNReal.ofReal (θ x))
+        (ENNReal.measurable_ofReal.comp hm)
+    _ = ∫⁻ ω, ENNReal.ofReal (sumAtoms (atGen m θ) (X ω)) ∂P :=
+      lintegral_congr_ae (ae_of_all _ fun ω => (ofReal_atoms m hn (X ω)).symm)
+    _ = _ := (ofReal_integral_eq_lintegral_ofReal hj (ae_of_all _ hn')).symm
+  have hleft : 0 ≤ ∫ x, θ x ∂(intensity P X m) := integral_nonneg hn
+  have hright : 0 ≤ moment P X (atGen m θ) := integral_nonneg hn'
+  simpa only [ENNReal.toReal_ofReal hleft, ENNReal.toReal_ofReal hright] using
+    congrArg ENNReal.toReal h
 
 /-- A bounded signed test of the intensity is its first-moment functional. The measurable
 observables and mean size justify subtracting the same constant from two nonnegative tests. -/
 theorem integral_intensity (P : Measure Ω) (X : Ω → Config E) (m : ℕ)
     (hX : AEMeasurable (fun ω => empirical m (X ω)) P) [IsFiniteMeasure (intensity P X m)]
     (hN : Integrable (fun ω => ((X ω).card : ℝ)) P)
-    (hobs : ∀ g : E → ℝ, Measurable g → AEStronglyMeasurable (fun ω => sumAtoms (atGen m g) (X ω)) P)
+    (hobs : ∀ g : E → ℝ, Measurable g →
+      AEStronglyMeasurable (fun ω => sumAtoms (atGen m g) (X ω)) P)
     {θ : E → ℝ} (hm : Measurable θ) {K : ℝ} (hK : 0 ≤ K) (hb : ∀ x, |θ x| ≤ K) :
     ∫ x, θ x ∂(intensity P X m) = moment P X (atGen m θ) := by
-  have hi : Integrable θ (intensity P X m) := Integrable.of_bound hm.aestronglyMeasurable K
-    (ae_of_all _ fun x => by simpa [Real.norm_eq_abs] using hb x)
+  have bounded (g : E → ℝ) (hg : Measurable g) {C : ℝ} (h : ∀ x, |g x| ≤ C) :
+      Integrable g (intensity P X m) :=
+    (integrable_const (μ := intensity P X m) C).mono' hg.aestronglyMeasurable
+      (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using h x)
+  have hi := bounded θ hm hb
   have hint (g : E → ℝ) (hg : Measurable g) (C : ℝ) (hC : 0 ≤ C) (h : ∀ x, |g x| ≤ C) :
       Integrable (fun ω => sumAtoms (atGen m g) (X ω)) P := by
     refine integrable_sumAtoms (f := atGen m g) (C := C) hN ?_ (hobs g hg)
     intro p; by_cases hp : p.1 = m <;> simp [atGen, hp, h, hC]
   have it := hint θ hm K hK hb
   have ic := hint (fun _ => K) measurable_const K hK (fun _ => (abs_of_nonneg hK).le)
-  have hc := integral_intensity_nonneg P X m hX measurable_const (fun _ => hK) (integrable_const K) ic
+  have hc : (∫ _, K ∂(intensity P X m)) = moment P X (atGen m (fun _ => K)) :=
+    integral_intensity_nonneg P X m hX (θ := fun _ => K) measurable_const (fun _ => hK)
+      (integrable_const K) ic
   have ha : atGen m (fun x => θ x + K) = fun p => atGen m θ p + atGen m (fun _ => K) p := by
     funext p; by_cases hp : p.1 = m <;> simp [atGen, hp]
   have ha' (η : Config E) : sumAtoms (atGen m (fun x => θ x + K)) η =
       sumAtoms (atGen m θ) η + sumAtoms (atGen m (fun _ => K)) η := by rw [ha, sumAtoms_add]
-  have hj : Integrable (fun ω => sumAtoms (atGen m (fun x => θ x + K)) (X ω)) P := by
-    simpa only [ha'] using it.add ic
   have hshift (x : E) : 0 ≤ θ x + K := by linarith [(abs_le.mp (hb x)).1]
-  have hs := integral_intensity_nonneg P X m hX (hm.add measurable_const) hshift
-    (hi.add (integrable_const K)) hj
-  unfold moment at hs hc ⊢
-  simp_rw [ha'] at hs
-  rw [integral_add hi (integrable_const K), integral_add it ic] at hs
-  linarith
+  have hsBound (x : E) : |θ x + K| ≤ K + K :=
+    (abs_add_le _ _).trans (add_le_add (hb x) (abs_of_nonneg hK).le)
+  have hsMeas : Measurable (fun x => θ x + K) := hm.add measurable_const
+  have hs := integral_intensity_nonneg P X m hX (θ := fun x => θ x + K) hsMeas hshift
+    (bounded _ hsMeas hsBound) (hint _ hsMeas _ (add_nonneg hK hK) hsBound)
+  have hsum : (∫ x, θ x ∂(intensity P X m)) + (∫ _, K ∂(intensity P X m)) =
+      moment P X (atGen m θ) + moment P X (atGen m (fun _ => K)) := calc
+    _ = ∫ x, θ x + K ∂(intensity P X m) := (integral_add hi (integrable_const K)).symm
+    _ = moment P X (atGen m (fun x => θ x + K)) := hs
+    _ = ∫ ω, sumAtoms (atGen m θ) (X ω) + sumAtoms (atGen m (fun _ => K)) (X ω) ∂P :=
+      integral_congr_ae (ae_of_all _ fun ω => ha' (X ω))
+    _ = _ := integral_add it ic
+  rw [hc] at hsum
+  exact add_right_cancel hsum
 
 end MathlibExt.Probability.MarkedBranching
