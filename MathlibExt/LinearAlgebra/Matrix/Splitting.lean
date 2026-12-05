@@ -44,11 +44,5 @@ variable {A : Matrix ι ι K} (s : Splitting A)
 /-- The iteration matrix of a splitting is the product `M⁻¹ N`. -/
 noncomputable def iterationMatrix : Matrix ι ι K := s.left⁻¹ * s.right
 
-/-- The iteration matrix also has the residual-correction form `I - M⁻¹ A`. -/
-theorem iterationMatrix_eq : s.iterationMatrix = 1 - s.left⁻¹ * A := by
-  obtain ⟨M, N, hM, rfl⟩ := s
-  change M⁻¹ * N = 1 - M⁻¹ * (M - N)
-  rw [mul_sub, M.nonsing_inv_mul hM, sub_sub_cancel]
-
 end Splitting
 end Matrix

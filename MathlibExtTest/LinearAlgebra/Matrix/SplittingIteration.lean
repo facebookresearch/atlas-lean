@@ -81,15 +81,16 @@ example (z : Fin 1 → ℂ) :
   constructor
   · apply (singular.isFixedPt_iff_residual_eq_zero 0 z).mpr
     simp
-  · simp [isFixedPt_iff, funext_iff, Complex.I_ne_zero.symm]
+  · rw [singular.isFixedPt_iff_residual_eq_zero]
+    simp [funext_iff, Complex.I_ne_zero]
 
 /-- When `N = 0`, each sweep returns `M⁻¹ b`, regardless of the starting vector. Here
 `M = A = I` and `b = [i]`, so all iterates after the first sweep and their limit equal `b`. -/
 theorem limit_after_one_step {u : ℕ → Fin 1 → ℂ} {z : Fin 1 → ℂ}
     (hu : ∀ k, u (k + 1) = ![Complex.I]) (hz : Tendsto u atTop (𝓝 z)) : z = ![Complex.I] := by
   let s : (1 : Matrix (Fin 1) (Fin 1) ℂ).Splitting := ⟨1, 0, by simp, by simp⟩
-  have h := s.mulVec_limit (b := ![Complex.I]) (u := u) (x := z) (fun k ↦ by
-    simpa [step, iterationMatrix, s] using hu k) hz
+  have h := mulVec_eq_of_tendsto_splittingStep s.sub_eq.symm s.isUnit_left_det
+    (b := ![Complex.I]) (u := u) (x := z) (fun k ↦ by simpa [splittingStep, s] using hu k) hz
   simpa using h
 
 end SplittingIterationTest
