@@ -1,0 +1,17 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CompletedComparisonStageMap.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedRawFrontStages.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedRawFrontSubcomplex.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedRawFrontLater.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/CellularNestedRawFrontStagesClient.lean",
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/CellularNestedRawFrontSubcomplexClient.lean",
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/CellularNestedRawFrontLaterClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19791",
+  "source_credit": "Extends the original Formal-Math nested completion comparison. The original licensing and attribution are retained.",
+  "adaptation": "New stagewise readbacks and subcomplex packaging of the original nested fronts, with the literal later complementary history. These paths are absent at the current Formal-Math sync pin.",
+  "validation": "Focused Lean 4.36 producer and importing checks. Twenty-one declaration axiom readbacks use only standard Lean axioms."
+}
