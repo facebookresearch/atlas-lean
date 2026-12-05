@@ -162,8 +162,10 @@ lemma toTensor_surjective : Function.Surjective (toTensor (k := k) (R := R)) := 
 end CotangentSpaceKaehler
 
 open CotangentSpaceKaehler in
--- The cotangent space of a local `k`-algebra `R` with residue field `k` is the fibre
--- `κ ⊗_R Ω_{R/k}` of its Kähler differentials, by `[m] ↦ 1 ⊗ dm`.
+/-- If the structure map `k → κ` of a local `k`-algebra `R` to its residue field `κ` is
+surjective, then the cotangent space `𝔪/𝔪²` of `R` is isomorphic, as an `R`-module, to the fibre
+`κ ⊗_R Ω_{R/k}` of the Kähler differentials of `R` over `k` at the closed point, by the map
+sending the class of `m ∈ 𝔪` to `1 ⊗ dm`. -/
 def cotangentSpaceEquivTensorKaehler (hres : Function.Surjective (algebraMap k (ResidueField R))) :
     CotangentSpace R ≃ₗ[R] ResidueField R ⊗[R] Ω[R⁄k] :=
   LinearEquiv.ofBijective toTensor
@@ -175,7 +177,10 @@ theorem cotangentSpaceEquivTensorKaehler_toCotangent
       1 ⊗ₜ D k R (m : R) :=
   CotangentSpaceKaehler.toTensor_toCotangent (k := k) m
 
--- The dimension of the cotangent space over `k` is the dimension of `κ ⊗_R Ω_{R/k}` over `κ`.
+/-- If the structure map `k → κ` of a local `k`-algebra `R` to its residue field `κ` is
+surjective, then `Module.finrank k (𝔪/𝔪²)`, the dimension over `k` of the cotangent space of `R`,
+equals `Module.finrank κ (κ ⊗_R Ω_{R/k})`, the dimension over `κ` of the fibre of the Kähler
+differentials of `R` over `k`; each `finrank` is `0` for an infinite-dimensional space. -/
 theorem finrank_cotangentSpace_eq_finrank_tensorKaehler
     (hres : Function.Surjective (algebraMap k (ResidueField R))) :
     Module.finrank k (CotangentSpace R) =
