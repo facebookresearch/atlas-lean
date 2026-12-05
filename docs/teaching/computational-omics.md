@@ -5,7 +5,7 @@
 
 ## Reuse and formalization ledger
 
-The two courses share one [Blueprint topic](../../blueprint/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/computational-omics/README.md). The unit pages give the hypotheses, derivations, reading and exercises. **Checked** below means a named declaration in the stated import, not a Markdown explanation. **Planned** means a later proof or definition; **empirical** marks questions about observations, not propositions awaiting proof.
+The two courses share one [Blueprint topic](../../blueprint/roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/genomic-data-analysis/computational-omics/README.md). The unit pages give the hypotheses, derivations, reading and exercises. On the pages for pooling, coordinate storage and confounding, the opening statement is what the cited source gives. Each **Expansion** derives the count-table identity or design calculation used in the courses; these exercises are targets for later work, not independently sourced theorems. **Checked** below means a named declaration in the stated import, not a Markdown explanation. **Planned** means a later proof or definition; **empirical** marks questions about observations, not propositions awaiting proof.
 
 | Unit | Checked components and remaining work |
 | --- | --- |

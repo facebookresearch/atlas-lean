@@ -8,6 +8,8 @@ $$
  B_{uj}=\sum_{i:s(i)=u} C_{ij},\qquad T_u=\sum_{j\in J} B_{uj}.
 $$
 
+## Measurement remark
+
 An empty group has zero counts, not an observed zero concentration. Keep a separate flag for an unmeasured specimen or feature; a missing value is not a count of zero.
 
 ## Idea and exercise
