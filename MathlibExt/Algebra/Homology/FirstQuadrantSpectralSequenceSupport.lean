@@ -120,6 +120,7 @@ noncomputable instance horizontalCompleteFiltrationCochainDiagram_map_mono
   apply (ComplexShape.embeddingDownNat.homEquiv X
     (K.partialTotalEIntFiltration.obj i)).injective
   apply Subtype.ext
+  dsimp only [ComplexShape.Embedding.homEquiv]
   apply (cancel_mono (K.partialTotalEIntFiltration.map (homOfLE h))).1
   simpa only [ComplexShape.Embedding.homRestrict_comp_extendMap] using
     congrArg (fun φ => ComplexShape.embeddingDownNat.homRestrict φ) hEq
