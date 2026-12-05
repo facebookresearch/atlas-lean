@@ -81,6 +81,10 @@ private def restrictEquiv {R T : Type*} (k : ℕ) (σ : Equiv.Perm T) (hσ : Fun
 
 end rectangularGrid_f_even
 
+/-- In `Fin (n + 1)`, the map $x \mapsto -1 - x$ is the reversal `Fin.rev`. -/
+private theorem neg_one_sub_eq_rev {n : ℕ} (x : Fin (n + 1)) : -1 - x = x.rev := by
+  rw [← Fin.last_sub, show (-1 : Fin (n + 1)) = Fin.last n from Fin.ext Fin.coe_neg_one]
+
 /-- **Rectangular-grid tilings fixed by the reflection $f$, $n$ even.** Let $n$ and $m$ be
 positive integers with $n$ even, let $T$ be a finite set of tiles and let $\sigma$ be a
 permutation of $T$ with $\sigma^2 = 1$. Let $f$ be the reflection of
@@ -96,12 +100,10 @@ public theorem rectangularGrid_f_even {T : Type*} [Fintype T] [DecidableEq T]
     fixedTilingCount (cellF n m) σ = Fintype.card T ^ (n * m / 2) := by
   have htiles : Function.Involutive σ := fun t => by
     simpa [sq] using DFunLike.congr_fun hσ t
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
-  have hrev (x : Fin n.succ) : -1 - x = x.rev := by
-    rw [← Fin.last_sub, show (-1 : Fin n.succ) = Fin.last n from Fin.ext Fin.coe_neg_one]
-  change Fintype.card {F : Fin n.succ × ZMod m → T //
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (NeZero.ne n)
+  change Fintype.card {F : Fin (n + 1) × ZMod m → T //
     ∀ c, F (-1 - c.1, c.2) = σ (F c)} = _
-  simp_rw [hrev]
+  simp_rw [neg_one_sub_eq_rev]
   obtain ⟨k, hk⟩ := heven
   rw [hk, Fintype.card_congr (rectangularGrid_f_even.restrictEquiv k σ htiles),
     Fintype.card_fun, Fintype.card_prod, Fintype.card_fin, ZMod.card, ← two_mul,
@@ -113,10 +115,7 @@ namespace rectangularGrid_f_odd
 private def restrictEquiv {R T : Type*} (k : ℕ) (σ : Equiv.Perm T) (hσ : Function.Involutive σ) :
     {F : Fin (2 * k + 1) × R → T // ∀ c, F (-1 - c.1, c.2) = σ (F c)} ≃
       ((Fin k × R → T) × (R → {d : T // σ d = d})) := by
-  have hrev (x : Fin (2 * k + 1)) : -1 - x = x.rev := by
-    rw [← Fin.last_sub, show (-1 : Fin (2 * k + 1)) = Fin.last (2 * k) from
-      Fin.ext (Fin.coe_neg_one)]
-  simp only [Prod.forall, hrev]
+  simp only [Prod.forall, neg_one_sub_eq_rev]
   let left (i : Fin k) : Fin (2 * k + 1) := ⟨i.val, by omega⟩
   let mid : Fin (2 * k + 1) := ⟨k, by omega⟩
   have hmid : mid.rev = mid := Fin.ext (by dsimp [Fin.rev, mid]; omega)

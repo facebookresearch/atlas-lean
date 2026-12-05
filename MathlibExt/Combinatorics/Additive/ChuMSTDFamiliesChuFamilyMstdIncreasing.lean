@@ -352,50 +352,6 @@ private theorem Along_A2 (k : ℕ) (x : ℤ) (hx : x ∈ Along k) (hmod : x % 4 
   · omega
   · exact Ashort_A2 k x hx hmod
 
-private theorem neg_mem_sub (A : Finset ℤ) (d : ℤ) (hd : d ∈ A - A) : -d ∈ A - A := by
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp hd
-  exact Finset.mem_sub.mpr ⟨b, hb, a, ha, by omega⟩
-
-private theorem absent6 (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
-    (hA0 : ∀ x ∈ A, x % 4 = 0 → x = 0 ∨ x = 4 ∨ x = 4 * (k : ℤ) + 8 ∨
-      x = 8 * (k : ℤ) + 16 ∨ x = 8 * (k : ℤ) + 20)
-    (hA2 : ∀ x ∈ A, x % 4 = 2 → x = 2 ∨ x = 8 * (k : ℤ) + 18)
-    (hno3 : ∀ x ∈ A, x % 4 ≠ 3)
-    (i : ℕ) (hi : i < k) : (6 : ℤ) + 4 * (i : ℤ) ∉ A - A := by
-  intro hcon
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp hcon
-  have hcases : (a % 4 = 0 ∧ b % 4 = 2) ∨ (a % 4 = 2 ∧ b % 4 = 0) := by
-    have h1 := hno3 a ha
-    have h2 := hno3 b hb
-    omega
-  rcases hcases with ⟨ha0, hb2⟩ | ⟨ha2, hb0⟩
-  · have haE := hA0 a ha ha0
-    have hbE := hA2 b hb hb2
-    rcases haE with rfl | rfl | rfl | rfl | rfl <;> rcases hbE with rfl | rfl <;> omega
-  · have haE := hA2 a ha ha2
-    have hbE := hA0 b hb hb0
-    rcases haE with rfl | rfl <;> rcases hbE with rfl | rfl | rfl | rfl | rfl <;> omega
-
-private theorem absent8k (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
-    (hA0 : ∀ x ∈ A, x % 4 = 0 → x = 0 ∨ x = 4 ∨ x = 4 * (k : ℤ) + 8 ∨
-      x = 8 * (k : ℤ) + 16 ∨ x = 8 * (k : ℤ) + 20)
-    (hA2 : ∀ x ∈ A, x % 4 = 2 → x = 2 ∨ x = 8 * (k : ℤ) + 18)
-    (hno3 : ∀ x ∈ A, x % 4 ≠ 3)
-    (i : ℕ) (hi : i < k) : 8 * (k : ℤ) + 10 - 4 * (i : ℤ) ∉ A - A := by
-  intro hcon
-  obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp hcon
-  have hcases : (a % 4 = 0 ∧ b % 4 = 2) ∨ (a % 4 = 2 ∧ b % 4 = 0) := by
-    have h1 := hno3 a ha
-    have h2 := hno3 b hb
-    omega
-  rcases hcases with ⟨ha0, hb2⟩ | ⟨ha2, hb0⟩
-  · have haE := hA0 a ha ha0
-    have hbE := hA2 b hb hb2
-    rcases haE with rfl | rfl | rfl | rfl | rfl <;> rcases hbE with rfl | rfl <;> omega
-  · have haE := hA2 a ha ha2
-    have hbE := hA0 b hb hb0
-    rcases haE with rfl | rfl <;> rcases hbE with rfl | rfl | rfl | rfl | rfl <;> omega
-
 private abbrev dPos1 (k : ℕ) : Finset ℤ :=
   (Finset.range k).image (fun i : ℕ => (6 : ℤ) + 4 * (i : ℤ))
 
@@ -409,6 +365,39 @@ private abbrev dNeg2 (k : ℕ) : Finset ℤ :=
   (Finset.range k).image (fun i : ℕ => -(8 * (k : ℤ) + 10 - 4 * (i : ℤ)))
 
 private abbrev missD (k : ℕ) : Finset ℤ := dPos1 k ∪ dPos2 k ∪ dNeg1 k ∪ dNeg2 k
+
+/-- Let `k > 0`, and suppose no element of `A` is `≡ 3 (mod 4)`, the elements of `A` that are
+`≡ 0 (mod 4)` lie in `{0, 4, 4k + 8, 8k + 16, 8k + 20}`, and those that are `≡ 2 (mod 4)` lie in
+`{2, 8k + 18}`. Then for every `N ≥ 8k + 10`, the differences `±(6 + 4i)` and `±(8k + 10 - 4i)`
+with `i < k` (the set `missD k`) lie in `[-N, N]` and are not in `A - A`. -/
+private theorem missD_subset_of_residues (k : ℕ) (hk : 0 < k) (A : Finset ℤ) (N : ℤ)
+    (hN : 8 * (k : ℤ) + 10 ≤ N)
+    (hA0 : ∀ x ∈ A, x % 4 = 0 → x = 0 ∨ x = 4 ∨ x = 4 * (k : ℤ) + 8 ∨
+      x = 8 * (k : ℤ) + 16 ∨ x = 8 * (k : ℤ) + 20)
+    (hA2 : ∀ x ∈ A, x % 4 = 2 → x = 2 ∨ x = 8 * (k : ℤ) + 18)
+    (hno3 : ∀ x ∈ A, x % 4 ≠ 3) :
+    missD k ⊆ Finset.Icc (-N) N \ (A - A) := by
+  intro x hx
+  simp only [missD, Finset.mem_union, dPos1, dPos2, dNeg1, dNeg2, Finset.mem_image,
+    Finset.mem_range] at hx
+  obtain ⟨i, hi, hx⟩ : ∃ i < k, x = 6 + 4 * (i : ℤ) ∨ x = 8 * (k : ℤ) + 10 - 4 * (i : ℤ) ∨
+      x = -(6 + 4 * (i : ℤ)) ∨ x = -(8 * (k : ℤ) + 10 - 4 * (i : ℤ)) := by
+    rcases hx with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩ <;>
+      exact ⟨i, hi, by omega⟩
+  rw [Finset.mem_sdiff, Finset.mem_Icc]
+  refine ⟨⟨by omega, by omega⟩, fun hcon => ?_⟩
+  obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp hcon
+  have hcases : (a % 4 = 0 ∧ b % 4 = 2) ∨ (a % 4 = 2 ∧ b % 4 = 0) := by
+    have h1 := hno3 a ha
+    have h2 := hno3 b hb
+    omega
+  rcases hcases with ⟨ha0, hb2⟩ | ⟨ha2, hb0⟩
+  · have haE := hA0 a ha ha0
+    have hbE := hA2 b hb hb2
+    rcases haE with rfl | rfl | rfl | rfl | rfl <;> rcases hbE with rfl | rfl <;> omega
+  · have haE := hA2 a ha ha2
+    have hbE := hA0 b hb hb0
+    rcases haE with rfl | rfl <;> rcases hbE with rfl | rfl | rfl | rfl | rfl <;> omega
 
 private theorem disj12 (k : ℕ) : Disjoint (dPos1 k) (dPos2 k) := by
   rw [Finset.disjoint_left]
@@ -571,53 +560,15 @@ private theorem card_missS0 (k : ℕ) (hk : 0 < k) : (missS0 k).card ≤ 4 * k -
 
 private theorem missD_subset_short (k : ℕ) (hk : 0 < k) :
     missD k ⊆ Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) \
-      (Ashort k - Ashort k) := by
-  intro x hx
-  simp only [missD, Finset.mem_union, dPos1, dPos2, dNeg1, dNeg2, Finset.mem_image,
-    Finset.mem_range] at hx
-  rw [Finset.mem_sdiff, Finset.mem_Icc]
-  rcases hx with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    exact absent6 k hk (Ashort k) (Ashort_A0 k) (Ashort_A2 k) (Ashort_no3 k) i hi
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    exact absent8k k hk (Ashort k) (Ashort_A0 k) (Ashort_A2 k) (Ashort_no3 k) i hi
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    have h := absent6 k hk (Ashort k) (Ashort_A0 k) (Ashort_A2 k) (Ashort_no3 k) i hi
-    intro hcon
-    have h2 := neg_mem_sub _ _ hcon
-    rw [neg_neg] at h2
-    exact h h2
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    have h := absent8k k hk (Ashort k) (Ashort_A0 k) (Ashort_A2 k) (Ashort_no3 k) i hi
-    intro hcon
-    have h2 := neg_mem_sub _ _ hcon
-    rw [neg_neg] at h2
-    exact h h2
+      (Ashort k - Ashort k) :=
+  missD_subset_of_residues k hk (Ashort k) (8 * (k : ℤ) + 20) (by omega)
+    (Ashort_A0 k) (Ashort_A2 k) (Ashort_no3 k)
 
 private theorem missD_subset_long (k : ℕ) (hk : 0 < k) :
     missD k ⊆ Finset.Icc (-(8 * (k : ℤ) + 21)) (8 * (k : ℤ) + 21) \
-      (Along k - Along k) := by
-  intro x hx
-  simp only [missD, Finset.mem_union, dPos1, dPos2, dNeg1, dNeg2, Finset.mem_image,
-    Finset.mem_range] at hx
-  rw [Finset.mem_sdiff, Finset.mem_Icc]
-  rcases hx with ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    exact absent6 k hk (Along k) (Along_A0 k) (Along_A2 k) (Along_no3 k) i hi
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    exact absent8k k hk (Along k) (Along_A0 k) (Along_A2 k) (Along_no3 k) i hi
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    have h := absent6 k hk (Along k) (Along_A0 k) (Along_A2 k) (Along_no3 k) i hi
-    intro hcon
-    have h2 := neg_mem_sub _ _ hcon
-    rw [neg_neg] at h2
-    exact h h2
-  · refine ⟨⟨by omega, by omega⟩, ?_⟩
-    have h := absent8k k hk (Along k) (Along_A0 k) (Along_A2 k) (Along_no3 k) i hi
-    intro hcon
-    have h2 := neg_mem_sub _ _ hcon
-    rw [neg_neg] at h2
-    exact h h2
+      (Along k - Along k) :=
+  missD_subset_of_residues k hk (Along k) (8 * (k : ℤ) + 21) (by omega)
+    (Along_A0 k) (Along_A2 k) (Along_no3 k)
 
 private theorem sub_subset_Icc_short (k : ℕ) (hk : 0 < k) :
     Ashort k - Ashort k ⊆ Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) := by
@@ -889,23 +840,21 @@ private theorem cover_common (k : ℕ) (hk : 0 < k) (A : Finset ℤ)
       subst hseq
       exact add_mem h17 h18 (by omega)
 
+/-- Let `A - A ⊆ [-N, N]`, and let `M` be a set of integers of `[-N, N]` that are not in `A - A`.
+If fewer than `|M|` integers of `[0, 2N]` are missing from `A + A`, then `|A - A| < |A + A|`;
+both intervals have `(2 * N + 1).toNat` elements. -/
+private theorem card_sub_lt_card_add_of_missing (A M : Finset ℤ) (N : ℤ)
+    (hsub : A - A ⊆ Finset.Icc (-N) N) (hM : M ⊆ Finset.Icc (-N) N \ (A - A))
+    (hmiss : (Finset.Icc 0 (2 * N) \ (A + A)).card < M.card) :
+    (A - A).card < (A + A).card := by
+  have hMcard := Finset.card_le_card hM
+  have hD := Finset.card_sdiff_add_card_eq_card hsub
+  have hS := Finset.card_le_card_sdiff_add_card (s := Finset.Icc 0 (2 * N)) (t := A + A)
+  rw [Int.card_Icc] at hD hS
+  omega
+
 private theorem assembly_short (k : ℕ) (hk : 0 < k) :
     (Ashort k - Ashort k).card < (Ashort k + Ashort k).card := by
-  have hDI := sub_subset_Icc_short k hk
-  have hIcard : (Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20)).card
-      = (2 * (8 * (k : ℤ) + 20) + 1).toNat := by
-    rw [Int.card_Icc]
-    congr 1
-    omega
-  have hJcard : (Finset.Icc 0 (2 * (8 * (k : ℤ) + 20))).card
-      = (2 * (8 * (k : ℤ) + 20) + 1).toNat := by
-    rw [Int.card_Icc]
-    congr 1
-  have hDge : 4 * k ≤ (Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) \
-      (Ashort k - Ashort k)).card := by
-    have h := Finset.card_le_card (missD_subset_short k hk)
-    rw [card_missD] at h
-    exact h
   have hSM : Finset.Icc 0 (2 * (8 * (k : ℤ) + 20)) \ (Ashort k + Ashort k)
       ⊆ missS0 k ∪ {16 * (k : ℤ) + 39} := by
     intro s hs
@@ -932,52 +881,11 @@ private theorem assembly_short (k : ℕ) (hk : 0 < k) :
     have hc := card_missS0 k hk
     rw [Finset.card_singleton] at hu
     omega
-  have hDD : Disjoint (Ashort k - Ashort k)
-      (Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) \
-        (Ashort k - Ashort k)) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    exact (Finset.mem_sdiff.mp hx2).2 hx1
-  have hDU : (Ashort k - Ashort k) ∪
-      (Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) \
-        (Ashort k - Ashort k))
-      ⊆ Finset.Icc (-(8 * (k : ℤ) + 20)) (8 * (k : ℤ) + 20) := by
-    intro x hx
-    rcases Finset.mem_union.mp hx with h | h
-    · exact hDI h
-    · exact (Finset.mem_sdiff.mp h).1
-  have hDcard := Finset.card_le_card hDU
-  rw [Finset.card_union_of_disjoint hDD] at hDcard
-  have hSU : Finset.Icc 0 (2 * (8 * (k : ℤ) + 20)) ⊆ (Ashort k + Ashort k) ∪
-      (Finset.Icc 0 (2 * (8 * (k : ℤ) + 20)) \ (Ashort k + Ashort k)) := by
-    intro x hx
-    by_cases h : x ∈ Ashort k + Ashort k
-    · exact Finset.mem_union.mpr (Or.inl h)
-    · exact Finset.mem_union.mpr (Or.inr (Finset.mem_sdiff.mpr ⟨hx, h⟩))
-  have hScard : (Finset.Icc 0 (2 * (8 * (k : ℤ) + 20))).card
-      ≤ (Ashort k + Ashort k).card
-        + (Finset.Icc 0 (2 * (8 * (k : ℤ) + 20)) \
-          (Ashort k + Ashort k)).card :=
-    le_trans (Finset.card_le_card hSU) (Finset.card_union_le _ _)
-  omega
+  exact card_sub_lt_card_add_of_missing (Ashort k) (missD k) (8 * (k : ℤ) + 20)
+    (sub_subset_Icc_short k hk) (missD_subset_short k hk) (by rw [card_missD]; omega)
 
 private theorem assembly_long (k : ℕ) (hk : 0 < k) :
     (Along k - Along k).card < (Along k + Along k).card := by
-  have hDI := sub_subset_Icc_long k hk
-  have hIcard : (Finset.Icc (-(8 * (k : ℤ) + 21)) (8 * (k : ℤ) + 21)).card
-      = (2 * (8 * (k : ℤ) + 21) + 1).toNat := by
-    rw [Int.card_Icc]
-    congr 1
-    omega
-  have hJcard : (Finset.Icc 0 (2 * (8 * (k : ℤ) + 21))).card
-      = (2 * (8 * (k : ℤ) + 21) + 1).toNat := by
-    rw [Int.card_Icc]
-    congr 1
-  have hDge : 4 * k ≤ (Finset.Icc (-(8 * (k : ℤ) + 21)) (8 * (k : ℤ) + 21) \
-      (Along k - Along k)).card := by
-    have h := Finset.card_le_card (missD_subset_long k hk)
-    rw [card_missD] at h
-    exact h
   have hSM : Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) \ (Along k + Along k)
       ⊆ missS0 k := by
     intro s hs
@@ -1020,34 +928,8 @@ private theorem assembly_long (k : ℕ) (hk : 0 < k) :
     have h := Finset.card_le_card hSM
     have hc := card_missS0 k hk
     omega
-  have hDD : Disjoint (Along k - Along k)
-      (Finset.Icc (-(8 * (k : ℤ) + 21)) (8 * (k : ℤ) + 21) \
-        (Along k - Along k)) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    exact (Finset.mem_sdiff.mp hx2).2 hx1
-  have hDU : (Along k - Along k) ∪
-      (Finset.Icc (-(8 * (k : ℤ) + 21)) (8 * (k : ℤ) + 21) \
-        (Along k - Along k))
-      ⊆ Finset.Icc (-(8 * (k : ℤ) + 21)) (8 * (k : ℤ) + 21) := by
-    intro x hx
-    rcases Finset.mem_union.mp hx with h | h
-    · exact hDI h
-    · exact (Finset.mem_sdiff.mp h).1
-  have hDcard := Finset.card_le_card hDU
-  rw [Finset.card_union_of_disjoint hDD] at hDcard
-  have hSU : Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) ⊆ (Along k + Along k) ∪
-      (Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) \ (Along k + Along k)) := by
-    intro x hx
-    by_cases h : x ∈ Along k + Along k
-    · exact Finset.mem_union.mpr (Or.inl h)
-    · exact Finset.mem_union.mpr (Or.inr (Finset.mem_sdiff.mpr ⟨hx, h⟩))
-  have hScard : (Finset.Icc 0 (2 * (8 * (k : ℤ) + 21))).card
-      ≤ (Along k + Along k).card
-        + (Finset.Icc 0 (2 * (8 * (k : ℤ) + 21)) \
-          (Along k + Along k)).card :=
-    le_trans (Finset.card_le_card hSU) (Finset.card_union_le _ _)
-  omega
+  exact card_sub_lt_card_add_of_missing (Along k) (missD k) (8 * (k : ℤ) + 21)
+    (sub_subset_Icc_long k hk) (missD_subset_long k hk) (by rw [card_missD]; omega)
 
 /-- **MSTD sets with $M^k$ before $M^{k+1}$ (Theorem 3).** Let $k$ be a positive integer, let
 $M^n$ denote the block $1, 4, \dots, 4, 3$ with $n$ fours, and let $M_1$ be one of the

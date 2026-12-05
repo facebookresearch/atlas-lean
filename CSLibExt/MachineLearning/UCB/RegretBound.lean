@@ -172,22 +172,24 @@ theorem iIndepFun_sub_entry (j : Fin k) (μ : ℝ) :
 
 variable {ν}
 
-/- If the centred reward of every arm is `1`-subgaussian under its law, then under the law of the
-stacks every centred entry `x m j - μ_j` is `1`-subgaussian. -/
-theorem hasSubgaussianMGF_entry_sub
-    (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i)) (m : ℕ) (j : Fin k) :
-    HasSubgaussianMGF (fun x : ℕ → Fin k → ℝ ↦ x m j - ν.mean j) 1 (stackLaw ν) := by
+/- If the centred reward of every arm has a sub-Gaussian moment-generating function with
+parameter `c` under its law, then so has every centred entry `x m j - μ_j` under the law of the
+stacks. -/
+theorem hasSubgaussianMGF_entry_sub {c : ℝ≥0}
+    (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) c (ν.law i)) (m : ℕ) (j : Fin k) :
+    HasSubgaussianMGF (fun x : ℕ → Fin k → ℝ ↦ x m j - ν.mean j) c (stackLaw ν) := by
   have h := hν j
   rw [← map_stack_apply ν m j] at h
   have hm : Measurable fun x : ℕ → Fin k → ℝ ↦ x m j :=
     (measurable_pi_apply j).comp (measurable_pi_apply m)
   exact HasSubgaussianMGF.of_map hm.aemeasurable h
 
-/- If the centred reward of every arm is `1`-subgaussian under its law, then under the law of the
-stacks every entry `μ_j - x m j` is `1`-subgaussian. -/
-theorem hasSubgaussianMGF_sub_entry
-    (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) 1 (ν.law i)) (m : ℕ) (j : Fin k) :
-    HasSubgaussianMGF (fun x : ℕ → Fin k → ℝ ↦ ν.mean j - x m j) 1 (stackLaw ν) :=
+/- If the centred reward of every arm has a sub-Gaussian moment-generating function with
+parameter `c` under its law, then so has every entry `μ_j - x m j` under the law of the
+stacks. -/
+theorem hasSubgaussianMGF_sub_entry {c : ℝ≥0}
+    (hν : ∀ i, HasSubgaussianMGF (fun r ↦ r - ν.mean i) c (ν.law i)) (m : ℕ) (j : Fin k) :
+    HasSubgaussianMGF (fun x : ℕ → Fin k → ℝ ↦ ν.mean j - x m j) c (stackLaw ν) :=
   (hasSubgaussianMGF_entry_sub hν m j).neg.congr (ae_of_all _ fun x ↦ by simp)
 
 theorem sum_range_sub (r : ℕ → ℝ) (μ : ℝ) (s : ℕ) :

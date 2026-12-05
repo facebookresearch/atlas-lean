@@ -410,19 +410,28 @@ private theorem encode_decode {n k : ℕ} (e : Fin n ↪o Fin (2 * n)) (h : Good
   change i.val + (downs e i.rev.rev + 1 - 1) = (e i).val
   simp [downs, index_le e i]
 
+/-- Functions `α` and `β` satisfying `Good k` with equal paths `word (encode _)` are equal. -/
+private theorem eq_of_word_encode_eq {n k : ℕ} {α β : Fin n → ℕ} {h : Good k α} {h' : Good k β}
+    (hw : word (encode h) = word (encode h')) : α = β := by
+  simpa only [decode_encode] using congrArg decode (word_injective hw)
+
+/-- For `1 ≤ n`, every `k`-Dyck path `p` of semilength `n` is `word (encode h)` for some
+embedding `e` and some proof `h` that `decode e` satisfies `Good k`. -/
+private theorem exists_encode {n k : ℕ} (hn : 1 ≤ n) {p : Fin (2 * n) → Bool}
+    (hp : IsKDyckPath n k p) : ∃ e, ∃ h : Good k (decode e), word (encode h) = p := by
+  obtain ⟨e, rfl⟩ := exists_word hp
+  exact ⟨e, good_decode hn e hp, by rw [encode_decode]⟩
+
 private theorem card_kDyckPath {n k : ℕ} (hn : 1 ≤ n) :
     descendingNaplesCount n k = (Finset.univ.filter (IsKDyckPath n k)).card := by
   change (parkingSet n k).card = _
   apply Finset.card_bij (fun α hα => word (encode (mem_parkingSet.mp hα)))
   · intro α hα
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, word_encode (mem_parkingSet.mp hα)⟩
-  · intro α hα β hβ heq
-    have he := congrArg decode (word_injective heq)
-    simpa only [decode_encode] using he
+  · exact fun _ _ _ _ heq => eq_of_word_encode_eq heq
   · intro p hp
-    obtain ⟨e, rfl⟩ := exists_word (Finset.mem_filter.mp hp).2
-    have hg := good_decode hn e (Finset.mem_filter.mp hp).2
-    exact ⟨decode e, mem_parkingSet.mpr hg, congrArg word (encode_decode e _)⟩
+    obtain ⟨e, h, rfl⟩ := exists_encode hn (Finset.mem_filter.mp hp).2
+    exact ⟨decode e, mem_parkingSet.mpr h, rfl⟩
 
 private abbrev DecreasingParking (n : ℕ) :=
   {f : Fin n → Fin n // IsParkingFunction n f ∧ Antitone f}
@@ -462,24 +471,13 @@ private noncomputable def classicalParkingPathEquiv {n : ℕ} (hn : 1 ≤ n) :
     DecreasingParking n ≃ {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p} := by
   refine Equiv.ofBijective classicalParkingPath ⟨?_, ?_⟩
   · intro f g h
-    have hw := congrArg Subtype.val h
-    change word (encode ((good_zero_iff_parking f.1 f.2.2).mpr f.2.1)) =
-      word (encode ((good_zero_iff_parking g.1 g.2.2).mpr g.2.1)) at hw
-    have hd := congrArg decode (word_injective hw)
-    rw [decode_encode, decode_encode] at hd
+    have hd := eq_of_word_encode_eq (congrArg Subtype.val h)
     exact Subtype.ext (funext fun i => Fin.ext (by have := congrFun hd i; omega))
   · rintro ⟨p, hp⟩
-    obtain ⟨e, rfl⟩ := exists_word hp
-    have hg := good_decode hn e hp
+    obtain ⟨e, hg, rfl⟩ := exists_encode hn hp
     let f (i : Fin n) : Fin n := ⟨downs e i.rev, Nat.lt_of_succ_le (hg.valid i).2⟩
-    have hdec : (fun i => (f i).val + 1) = decode e := rfl
-    have hgood : Good 0 (fun i => (f i).val + 1) := hdec ▸ hg
-    have ha : Antitone f := fun _ _ h => by
-      have hh := hgood.anti h
-      exact Fin.le_def.mpr (Nat.succ_le_succ_iff.mp hh)
-    refine ⟨⟨f, (good_zero_iff_parking f ha).mp hgood, ha⟩, Subtype.ext ?_⟩
-    have he : encode hgood = e := encode_decode e hg
-    exact congrArg word he
+    have ha : Antitone f := fun _ _ h => Fin.le_def.mpr (Nat.le_of_succ_le_succ (hg.anti h))
+    exact ⟨⟨f, (good_zero_iff_parking f ha).mp hg, ha⟩, rfl⟩
 
 private lemma word_column_iff {n : ℕ} (e : Fin n ↪o Fin (2 * n)) (j : ℕ) :
     (∃ t : Fin (2 * n), word e t = true ∧

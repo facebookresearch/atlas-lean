@@ -43,7 +43,8 @@
 
 - [Every solution of the time-changed neutral martingale problem is a time-changed Wright–Fisher diffusion](characterization-every-solution-of-the-time-chan.md)
 - [Deterministic clock change for martingale problems](deterministic-clock-change-for-martingale-proble.md)
-- [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](doob-h-transform-process-conditioned-on-fixation.md)
+- [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](conditioned-on-fixation-martingale-problem.md)
+- [Occupation times and mean absorption time conditioned on fixation](occupation-times-conditioned-on-fixation.md)
 - [Localized h-transform for a nonnegative harmonic function: conditioning on fixation](localized-h-transform-for-nonnegative-harmonic-h.md)
 - [Time-changed neutral diffusion under deterministic population-size change: construction and fixation](time-changed-neutral-diffusion-under-determinist.md)
 - [Time-inhomogeneous martingale problem](time-inhomogeneous-martingale-problem.md)
