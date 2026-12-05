@@ -44,8 +44,8 @@ of `MathlibExt.InformationTheory.EntropyReduction`, in bits.
 ## References
 
 * T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
-  Theory*, arXiv:1909.05744 (2019), published in Algorithms for Molecular Biology 15 (2020),
-  article 15: Sections 2.2–2.4 and 4.1, Appendices F and G.
+  Theory*, arXiv:1909.05744 (2019): Sections 2.2–2.4 and 4.1, Appendices F and G; published in
+  Algorithms for Molecular Biology 15 (2020), article 15.
 * J. S. McCaskill, *The equilibrium partition function and base pair binding probabilities for
   RNA secondary structure*, Biopolymers 29 (1990), 1105–1119.
 -/
@@ -76,9 +76,8 @@ probability law on the secondary structures of $s$ that gives the structure $P$ 
 $$\frac{\prod_{(a, b) \in P} w(a, b)}{\sum_{Q} \prod_{(a, b) \in Q} w(a, b)},$$
 the sum running over all secondary structures $Q$ of $s$.
 
-Source: J. S. McCaskill, *The equilibrium partition function and base pair binding probabilities
-for RNA secondary structure*, Biopolymers 29 (1990), 1105–1119 (structure weights multiplicative
-over base pairs). -/
+Source: derived here from the structure weights `PartitionFunction.weight` of the additive
+base-pair energy model of `Cslib.Bioinformatics.RNA.PartitionFunction`. -/
 noncomputable def productWeightLaw (w : ℕ → ℕ → ℝ) (hw : ∀ i j, 0 ≤ w i j) :
     PMF (structures pair m s) :=
   PMF.ofFintype
@@ -89,6 +88,16 @@ noncomputable def productWeightLaw (w : ℕ → ℕ → ℝ) (hw : ∀ i j, 0 �
     rw [← ENNReal.ofReal_sum_of_nonneg fun P _ ↦ div_nonneg (hwt _) (by linarith),
       ← Finset.sum_div, Finset.sum_coe_sort (structures pair m s) (fun Q ↦ weight w Q),
       div_self (by linarith), ENNReal.ofReal_one])
+
+-- The query of `(i, j)` answers `1` with the total probability of the structures containing
+-- `(i, j)`.
+theorem toReal_map_basePairQuery (p : PMF (structures pair m s)) (i j : ℕ) :
+    ((p.map (basePairQuery pair m s i j)) true).toReal =
+      ∑ P : structures pair m s with (i, j) ∈ P.1, (p P).toReal := by
+  classical
+  rw [PMF.toReal_map_apply_of_fintype, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun P _ ↦ ?_
+  by_cases h : (i, j) ∈ (P : Finset (ℕ × ℕ)) <;> simp [basePairQuery, h]
 
 -- The probability of a structure under the product-weight law.
 theorem productWeightLaw_apply (w : ℕ → ℕ → ℝ) (hw : ∀ i j, 0 ≤ w i j)
@@ -142,11 +151,13 @@ block of probability $0$); $H(\Omega \mid X_{i,j})$ for the conditional entropy
 (`featureConditionalEntropy`); and $R(\Omega, X_{i,j}) = H(\Omega) - H(\Omega \mid X_{i,j})$ for
 the entropy reduction (`entropyReduction`). Then:
 
-0. for nonnegative base-pair weights $w$ and the product-weight law (`productWeightLaw`), $p_{i,j}$
-   is McCaskill's base-pair probability $P(i, j)$ (`pairProb`) for all $i, j$; for Boltzmann
-   weights $w(i, j) = e^{-e(i, j)/RT}$ that law gives each structure $P$ its Boltzmann probability
-   $e^{-E(P)/RT} / Z$, where $E(P) = \sum_{(a, b) \in P} e(a, b)$ (`energy`) and $Z$ is the
-   partition function (`partitionFunction`);
+0. (base-pair probabilities) $p_{i,j} = \sum_{P \ni (i, j)} p(P)$, the total probability of the
+   structures that contain $(i, j)$; for nonnegative base-pair weights $w$ and the product-weight
+   law (`productWeightLaw`), $p_{i,j}$ is McCaskill's base-pair probability $P(i, j)$
+   (`pairProb`) for all $i, j$; and for Boltzmann weights $w(i, j) = e^{-e(i, j)/RT}$ that law
+   gives each structure $P$ its Boltzmann probability $e^{-E(P)/RT} / Z$, where
+   $E(P) = \sum_{(a, b) \in P} e(a, b)$ (`energy`) and $Z$ is the partition function
+   (`partitionFunction`);
 1. (distinguished structure) for $0 \le E \le 1$, $f(E)$ (`distinguishedBound E`) is the only
    $q \in [1/2, 1]$ with $-q \log_2 q - (1 - q) \log_2 (1 - q) = E$; moreover $f(1) = 0.5$,
    $0.8999 < f(0.469) < 0.9$ and $0.95 < f(0.286) < 0.9501$; and if $H(\Omega) \le 1$, some
@@ -156,10 +167,9 @@ the entropy reduction (`entropyReduction`). Then:
    $R(\Omega, X_{i,j}) = H(X_{i,j}) = -p_{i,j} \log_2 p_{i,j} - (1 - p_{i,j}) \log_2 (1 - p_{i,j})$,
    with $0 \log_2 0 = 0$;
 3. (maximum-entropy query) if the pair $(i_0, j_0)$ maximizes $H(X_{i,j})$ over all pairs of
-   positions, then for all $i, j$,
-   $|\mathbb P(\Omega_0^{i_0,j_0}) - \mathbb P(\Omega_1^{i_0,j_0})| \le
-   |\mathbb P(\Omega_0^{i,j}) - \mathbb P(\Omega_1^{i,j})|$ and
-   $R(\Omega, X_{i_0,j_0}) \ge R(\Omega, X_{i,j})$.
+   positions, then for all $i, j$, with
+   $D_{i,j} = \lvert \mathbb P(\Omega_0^{i,j}) - \mathbb P(\Omega_1^{i,j}) \rvert$, we have
+   $D_{i_0,j_0} \le D_{i,j}$ and $R(\Omega, X_{i_0,j_0}) \ge R(\Omega, X_{i,j})$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Sections 2.2 and 2.3 (structure ensemble, base-pair
@@ -183,6 +193,8 @@ theorem maxEntropy_basePairQueries :
       (0.8999 < distinguishedBound 0.469 ∧ distinguishedBound 0.469 < 0.9) ∧
       (0.95 < distinguishedBound 0.286 ∧ distinguishedBound 0.286 < 0.9501) ∧
       ∀ p : PMF (structures pair m s),
+        (∀ i j : ℕ, ((p.map (basePairQuery pair m s i j)) true).toReal =
+          ∑ P : structures pair m s with (i, j) ∈ P.1, (p P).toReal) ∧
         (shannonEntropy p ≤ 1 → ∃ P, distinguishedBound (shannonEntropy p) ≤ (p P).toReal) ∧
         (∀ i j : ℕ,
           featureConditionalEntropy p (basePairQuery pair m s i j) =
@@ -209,8 +221,9 @@ theorem maxEntropy_basePairQueries :
               entropyReduction p (basePairQuery pair m s i₀ j₀) := by
   obtain ⟨hone, h469, h286⟩ := distinguishedBound_examples
   refine ⟨basePairQuery_productWeightLaw pair m s, productWeightLaw_boltzmann pair m s,
-    fun E hE₀ hE₁ ↦ ?_, hone, h469, h286, fun p ↦ ⟨exists_distinguishedBound_le p,
-      fun i j ↦ entropyReduction_bool p _, fun i₀ j₀ hmax i j ↦ ?_⟩⟩
+    fun E hE₀ hE₁ ↦ ?_, hone, h469, h286, fun p ↦ ⟨toReal_map_basePairQuery pair m s p,
+      exists_distinguishedBound_le p, fun i j ↦ entropyReduction_bool p _,
+      fun i₀ j₀ hmax i j ↦ ?_⟩⟩
   · obtain ⟨hmem, hval, huniq⟩ := distinguishedBound_spec hE₀ hE₁
     rw [one_div]
     refine ⟨hmem, by rwa [← binEntropy_div_log_two], fun q hq hqE ↦ huniq q hq ?_⟩

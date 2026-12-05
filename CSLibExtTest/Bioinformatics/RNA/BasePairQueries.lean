@@ -158,6 +158,15 @@ theorem query12_Ω₁ : ((Ω₁.map (basePairQuery pairB 0 s₃ 1 2)) true).toRe
   rw [Ω₁, (maxEntropy_basePairQueries pairB 0 s₃).1, (pairProb_wt 2 1).2]
   norm_num
 
+/-- The same probability as the total probability of the structures containing `(0, 1)`: only
+`{(0, 1)}`, of probability `2/4`. -/
+example : ((Ω₁.map (basePairQuery pairB 0 s₃ 0 1)) true).toReal = 1 / 2 := by
+  rw [((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).1 0 1, Finset.sum_filter]
+  simp only [Ω₁_apply]
+  rw [sum_structures_s₃ fun Q ↦ if (0, 1) ∈ Q then weight (wt 2 1) Q / (1 + 2 + 1) else 0]
+  obtain ⟨-, h1, -⟩ := weight_wt (2 : ℝ) 1
+  norm_num [h1]
+
 /-- The structural entropy of `(1/4, 1/2, 1/4)` is `3/2` bits. -/
 theorem shannonEntropy_Ω₁ : shannonEntropy Ω₁ = 3 / 2 := by
   rw [shannonEntropy]
@@ -166,8 +175,8 @@ theorem shannonEntropy_Ω₁ : shannonEntropy Ω₁ = 3 / 2 := by
   obtain ⟨h0, h1, h2⟩ := weight_wt (2 : ℝ) 1
   rw [h0, h1, h2]
   norm_num [negMulLog]
-  rw [show (1 / 4 : ℝ) = (2 ^ 2)⁻¹ by norm_num, log_inv, log_pow, show (1 / 2 : ℝ) = 2⁻¹ by norm_num,
-    log_inv]
+  rw [show (1 / 4 : ℝ) = (2 ^ 2)⁻¹ by norm_num, log_inv, log_pow,
+    show (1 / 2 : ℝ) = 2⁻¹ by norm_num, log_inv]
   field_simp
   ring
 
@@ -215,7 +224,7 @@ theorem entropyReduction_01_Ω₁ :
 /-- The stating theorem gives the same value: `R(Ω, X₀₁) = h₂(1/2) = 1`. -/
 example : entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 0 1) =
     -(1 / 2) * logb 2 (1 / 2) - (1 - 1 / 2) * logb 2 (1 - 1 / 2) := by
-  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.1 0 1
+  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2.1 0 1
   rw [h2, h3, query01_Ω₁]
 
 -- Every base-pair query has entropy at most one bit, the entropy of the query of `(0, 1)`.
@@ -234,11 +243,11 @@ example : |((Ω₁.map (basePairQuery pairB 0 s₃ 0 1)) false).toReal -
         ((Ω₁.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal| ∧
     entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 1 2) ≤
       entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 0 1) :=
-  ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2 0 1 query01_max 1 2
+  ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2.2 0 1 query01_max 1 2
 
 /-- The query of `(1, 2)` is not a maximum-entropy query: `R(Ω, X₁₂) = h₂(1/4) < 1`. -/
 example : entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 1 2) < 1 := by
-  obtain ⟨-, h2, -⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.1 1 2
+  obtain ⟨-, h2, -⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2.1 1 2
   rw [h2, shannonEntropy_eq_binEntropy_div_log_two, query12_Ω₁, div_lt_one (log_pos one_lt_two)]
   exact binEntropy_lt_log_two.mpr (by norm_num)
 
@@ -268,7 +277,7 @@ theorem shannonEntropy_Ω₂ : shannonEntropy Ω₂ = 1 := by
 example : (∃ P, (1 / 2 : ℝ) ≤ (Ω₂ P).toReal) ∧
     ∀ P : structures pairB 0 s₃, (Ω₂ P).toReal ≤ 1 / 2 := by
   obtain ⟨-, -, -, hone, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
-  obtain ⟨P, hP⟩ := (hlaw Ω₂).1 shannonEntropy_Ω₂.le
+  obtain ⟨P, hP⟩ := (hlaw Ω₂).2.1 shannonEntropy_Ω₂.le
   rw [shannonEntropy_Ω₂, hone] at hP
   refine ⟨⟨P, by linarith⟩, fun Q ↦ ?_⟩
   rw [Ω₂_apply]
@@ -287,7 +296,7 @@ example : ((Ω₂.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal = 0 ∧
   have hp : ((Ω₂.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal = 0 := by
     rw [Ω₂, (maxEntropy_basePairQueries pairB 0 s₃).1, (pairProb_wt 1 0).2]
     norm_num
-  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₂).2.1 1 2
+  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₂).2.2.1 1 2
   refine ⟨hp, by rw [h2, h3, hp]; simp, ?_⟩
   rw [blockEntropy, hp]
   simp
@@ -332,7 +341,7 @@ example : ∃ P : structures pairB 0 s₃,
     distinguishedBound (shannonEntropy Ω₃) ≤ (Ω₃ P).toReal ∧
       (P : Finset (ℕ × ℕ)) = {(0, 1)} ∧ (Ω₃ P).toReal = 7 / 8 := by
   obtain ⟨-, -, hspec, -, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
-  obtain ⟨P, hP⟩ := (hlaw Ω₃).1 shannonEntropy_Ω₃_le
+  obtain ⟨P, hP⟩ := (hlaw Ω₃).2.1 shannonEntropy_Ω₃_le
   have hhalf : 1 / 2 ≤ (Ω₃ P).toReal :=
     ((hspec _ (shannonEntropy_nonneg _) shannonEntropy_Ω₃_le).1.1).trans hP
   obtain ⟨h0, h1, h2⟩ := weight_wt (14 : ℝ) 1

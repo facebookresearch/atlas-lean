@@ -25,8 +25,9 @@ all in bits. A *bit query* is a feature with values in `Bool`, read as `0` (`fal
 ## Main definitions
 
 * `blockEntropy p X b`: the entropy `H(Ω_b)` of the renormalized law on the block `{X = b}`,
-  with the convention `x / 0 = 0`, so that a block of probability `0` has entropy `0`. Such a
-  block has weight `0` in `H(Ω | X)`, so the convention changes no value of `H(Ω | X)`.
+  with the convention `x / 0 = 0`, so that a block of probability `0` has entropy `0`
+  (`blockEntropy_eq_zero_of_toReal_map_eq_zero`). Such a block has weight `0` in `H(Ω | X)`, so
+  the convention changes no value of `H(Ω | X)`.
 * `featureConditionalEntropy p X` and `entropyReduction p X`: `H(Ω | X)` and `R(Ω, X)`.
 * `distinguishedBound E`: a point `q ∈ [1/2, 1]` with `h₂(q) = E`, where `h₂` is the binary
   entropy in bits; for `0 ≤ E ≤ 1` it exists and is unique (`distinguishedBound_spec`).
@@ -41,10 +42,13 @@ all in bits. A *bit query* is a feature with values in `Bool`, read as `0` (`fal
 * `entropyReduction_bool`: for a bit query with `p₁ = P(X = 1)`,
   `H(Ω | X) = (1 - p₁) H(Ω₀) + p₁ H(Ω₁)` and
   `R(Ω, X) = H(X) = -p₁ log₂ p₁ - (1 - p₁) log₂ (1 - p₁)`.
-* `maxEntropyQuery_optimal`: a bit query of maximum entropy within a family splits `Ω` into the
-  two blocks of the closest probabilities and has the largest entropy reduction.
+* `maxEntropyQuery_optimal`: among the bit queries of a family, one of maximum entropy has the
+  smallest difference `|P(Ω₀) - P(Ω₁)|` between the probabilities of its two blocks and the
+  largest entropy reduction.
 * `negLogb_le_shannonEntropy`: if every outcome has probability at most `M`, then
   `-log₂ M ≤ H(Ω)`.
+* `distinguishedBound_spec`: for `0 ≤ E ≤ 1`, `distinguishedBound E` is the only `q ∈ [1/2, 1]`
+  with `h₂(q) = E`.
 * `exists_distinguishedBound_le`: if `H(Ω) ≤ 1`, some outcome has probability at least
   `distinguishedBound (H(Ω))`.
 * `distinguishedBound_examples`: `distinguishedBound 1 = 1/2`,
@@ -53,8 +57,9 @@ all in bits. A *bit query* is a feature with values in `Bool`, read as `0` (`fal
 ## References
 
 * T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
-  Theory*, arXiv:1909.05744 (2019), published in Algorithms for Molecular Biology 15 (2020),
-  article 15: Section 2.3 (bit queries), Section 4.1 (Propositions 1–3), Appendices F and G.
+  Theory*, arXiv:1909.05744 (2019): Section 2.3 (bit queries), Section 4.1 (Propositions 1–3),
+  Appendices F and G (proofs); published in Algorithms for Molecular Biology 15 (2020),
+  article 15.
 -/
 
 @[expose] public section
@@ -89,13 +94,18 @@ $q_b = \sum_{a : X(a) = b} p(a)$ be the probability that $X = b$. The entropy in
 $\Omega_b = \{a : X(a) = b\}$ is the Shannon entropy of the renormalized law
 $a \mapsto p(a) / q_b$ on it,
 $$H(\Omega_b) = -\sum_{a : X(a) = b} \frac{p(a)}{q_b} \log_2 \frac{p(a)}{q_b},$$
-where a term with $p(a) = 0$ is $0$ and $x / 0 = 0$, so that a block of probability $0$ has
-entropy $0$.
+with the conventions $x / 0 = 0$ and $0 \log_2 0 = 0$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 2.3 and Appendix G (the induced spaces $\Omega_i$). -/
 noncomputable def blockEntropy (p : PMF α) (X : α → β) (b : β) : ℝ :=
   (∑ a with X a = b, negMulLog ((p a).toReal / ((p.map X) b).toReal)) / log 2
+
+-- A block of probability `0` has entropy `0`.
+theorem blockEntropy_eq_zero_of_toReal_map_eq_zero (p : PMF α) (X : α → β) {b : β}
+    (hb : ((p.map X) b).toReal = 0) : blockEntropy p X b = 0 := by
+  rw [blockEntropy, hb]
+  simp
 
 theorem blockEntropy_nonneg (p : PMF α) (X : α → β) (b : β) : 0 ≤ blockEntropy p X b := by
   refine div_nonneg (Finset.sum_nonneg fun a ha ↦ ?_) (log_nonneg one_le_two)
@@ -150,8 +160,8 @@ conditional entropy $H(\Omega \mid X) = \sum_b q_b H(\Omega_b)$ of $p$ given $X$
 conditional entropy $-\sum_{b, a} r(b, a) \log_2 (r(b, a) / r_X(b))$ of the joint law $r$ of
 $(X(\omega), \omega)$ under $p$, whose first marginal $r_X$ is the law of $X$.
 
-Source: derived here; T. J. X. Li and C. M. Reidys, arXiv:1909.05744 (2019), Appendix G,
-compute both sides in the proof of Proposition 2. -/
+Source: derived here; the proof of Proposition 2 in T. J. X. Li and C. M. Reidys,
+arXiv:1909.05744 (2019), Appendix G, rewrites $H(\Omega \mid X)$ in this form. -/
 theorem featureConditionalEntropy_eq_finiteConditionalEntropy (p : PMF α) (X : α → β) :
     featureConditionalEntropy p X = finiteConditionalEntropy (p.map fun a ↦ (X a, a)) := by
   have hfst : (p.map fun a ↦ (X a, a)).map Prod.fst = p.map X := by
@@ -196,14 +206,12 @@ theorem entropyReduction_eq_shannonEntropy_map (p : PMF α) (X : α → β) :
 
 end Feature
 
-/-- **A function of the outcome has no more entropy than the outcome.** For a probability mass
-function $p$ on a finite type $\alpha$ and a map $X : \alpha \to \beta$ to a finite type, the
-Shannon entropy of the law of $X$ is at most that of $p$, both in bits:
-$H(X) \le H(\Omega)$.
+/-- **A feature has no more entropy than the outcome.** For a probability mass function $p$ on a
+finite type $\alpha$ and a map $X : \alpha \to \beta$ to a finite type, the Shannon entropy of the
+law of $X$ is at most that of $p$, both in bits: $H(X) \le H(\Omega)$.
 
 Source: derived here from `entropyReduction_eq_shannonEntropy_map`, since
-$H(\Omega) - H(X) = H(\Omega \mid X) \ge 0$; T. M. Cover and J. A. Thomas, *Elements of
-Information Theory*, 2nd ed., Wiley, 2006, Problem 2.4. -/
+$H(\Omega) - H(X) = H(\Omega \mid X) \ge 0$. -/
 theorem shannonEntropy_map_le [Fintype β] (p : PMF α) (X : α → β) :
     shannonEntropy (p.map X) ≤ shannonEntropy p := by
   classical
@@ -222,7 +230,7 @@ private theorem toReal_false_eq_one_sub (r : PMF Bool) :
   rw [Fintype.sum_bool] at h
   linarith
 
-/-- Binary entropy in bits: `h(x) / log 2 = -x log₂ x - (1 - x) log₂ (1 - x)`. -/
+-- Binary entropy in bits: `h(x) / log 2 = -x log₂ x - (1 - x) log₂ (1 - x)`.
 theorem binEntropy_div_log_two (x : ℝ) :
     binEntropy x / log 2 = -x * logb 2 x - (1 - x) * logb 2 (1 - x) := by
   rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog, negMulLog, logb, logb]
@@ -250,8 +258,7 @@ theorem entropyReduction_bool (p : PMF α) (X : α → Bool) :
     ring
   · rw [shannonEntropy_eq_binEntropy_div_log_two, binEntropy_div_log_two]
 
-/-- Binary entropy and balance: for `x, y ∈ [0, 1]`, if `h(x) ≤ h(y)` then
-`|1 - 2y| ≤ |1 - 2x|`. -/
+-- Binary entropy and balance: for `x, y ∈ [0, 1]`, if `h(x) ≤ h(y)` then `|1 - 2y| ≤ |1 - 2x|`.
 theorem abs_one_sub_two_mul_le_of_binEntropy_le {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
     (hy : y ∈ Set.Icc (0 : ℝ) 1) (h : binEntropy x ≤ binEntropy y) :
     |1 - 2 * y| ≤ |1 - 2 * x| := by
@@ -273,11 +280,10 @@ theorem abs_one_sub_two_mul_le_of_binEntropy_le {x y : ℝ} (hx : x ∈ Set.Icc 
 /-- **A maximum-entropy bit query is optimal.** Let $p$ be a probability mass function on a finite
 type $\alpha$, let $(X_i)_{i \in \iota}$ be a family of bit queries $X_i : \alpha \to \mathrm{Bool}$
 and let $i_0$ maximize the Shannon entropy $H(X_i)$ of the law of $X_i$ over $\iota$. Write
-$\Omega_0^i$ and $\Omega_1^i$ for the blocks $\{X_i = 0\}$ and $\{X_i = 1\}$. Then for every
-$i \in \iota$,
-$$\bigl|\mathbb P(\Omega_0^{i_0}) - \mathbb P(\Omega_1^{i_0})\bigr| \le
-  \bigl|\mathbb P(\Omega_0^{i}) - \mathbb P(\Omega_1^{i})\bigr| \quad\text{and}\quad
-  R(\Omega, X_{i_0}) \ge R(\Omega, X_i).$$
+$\Omega_0^i$ and $\Omega_1^i$ for the blocks $\{X_i = 0\}$ and $\{X_i = 1\}$, and
+$D_i = \lvert \mathbb P(\Omega_0^i) - \mathbb P(\Omega_1^i) \rvert$ for the difference of their
+probabilities. Then for every $i \in \iota$, $D_{i_0} \le D_i$ and
+$R(\Omega, X_{i_0}) \ge R(\Omega, X_i)$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 4.1, Proposition 3, proved in Appendix G. -/
@@ -301,8 +307,8 @@ end Bool
 
 /-! ### Distinguished outcomes -/
 
-/-- **Min-entropy bound.** Let $p$ be a probability mass function on a finite type $\alpha$ and
-let $M$ be a real number with $p(a) \le M$ for every $a \in \alpha$. Then
+/-- **Min-entropy bound for a finite law.** Let $p$ be a probability mass function on a finite
+type $\alpha$ and let $M$ be a real number with $p(a) \le M$ for every $a \in \alpha$. Then
 $-\log_2 M \le H(\Omega)$, where $H(\Omega)$ is the Shannon entropy of $p$ in bits.
 
 Source: derived here, as $-\log_2 p(a) \ge -\log_2 M$ for every outcome $a$ of positive
