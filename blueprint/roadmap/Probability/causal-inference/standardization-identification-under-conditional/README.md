@@ -64,9 +64,9 @@ Let $q=P(Y(1)=1\mid X=1)$. Keep consistency and exchangeability on supported com
 ## From the example to a general result
 
 - [Supported risk sum and missing arm mass](supported-risk-sum-and-missing-arm-mass.md)
-- [Sharp risk differences without full overlap](sharp-risk-differences-without-overlap.md)
+- [Bounds on one intervention risk without overlap](one-arm-risk-bounds-without-overlap.md)
 
-The first page gives the finite-table calculation; the second characterizes exactly which effects are compatible with the observed table under consistency and conditional exchangeability. With full overlap the interval collapses to the ordinary standardized difference. In the modified example the width is one half because the stratum missing an arm has half the target population's mass.
+The first page computes two quantities from the observed table. The second gives the smallest and largest risk under one fixed intervention. Its expansion applies the arm bounds to the reminder contrast and shows why a single law can realize each value in the example.
 
 ## Sources and further reading
 
