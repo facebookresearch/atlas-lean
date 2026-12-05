@@ -6,6 +6,7 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Collinear block detection](collinear-block-detection/README.md)
 - [Double-cut-and-join distance](double-cut-and-join-distance/README.md)
 - [Greedy sorting by reversals](greedy-sorting-by-reversals/README.md)
+- [Maximum likelihood rearrangement distance](maximum-likelihood-rearrangement-distance/README.md)
 - [Signed reversal distance](signed-reversal-distance/README.md)
 - [Sorting by transpositions](sorting-by-transpositions/README.md)
 - [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)

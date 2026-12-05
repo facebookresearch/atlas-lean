@@ -148,32 +148,33 @@ private theorem chord_le_inverse_min {r t : ℕ} (ht : 0 < t) (htr : t < r) :
       exact (inv_le_inv₀ (hlo.trans_le hle) hlo).2 hle
     _ = _ := by field_simp
 
+/-- If `g` is injective on `S` with values in `[1, m]`, then `∑ t ∈ S, (g t)⁻¹ ≤ harmonic m`. -/
+private theorem sum_inv_le_harmonic_of_injOn {S : Finset ℕ} {g : ℕ → ℕ} {m : ℕ}
+    (hinj : Set.InjOn g S) (hg : ∀ t ∈ S, g t ∈ Icc 1 m) :
+    ∑ t ∈ S, ((g t : ℕ) : ℝ)⁻¹ ≤ (harmonic m : ℝ) := by
+  have hH : ∑ t ∈ Icc 1 m, ((t : ℕ) : ℝ)⁻¹ = (harmonic m : ℝ) := by
+    simp [harmonic_eq_sum_Icc]
+  rw [← hH, ← sum_image (f := fun t : ℕ ↦ (t : ℝ)⁻¹) hinj]
+  apply sum_le_sum_of_subset_of_nonneg (image_subset_iff.mpr hg)
+  intro t _ _
+  exact inv_nonneg.mpr (Nat.cast_nonneg t)
+
 private theorem sum_inv_min_le (r : ℕ) :
     (∑ t ∈ Ico 1 r, (↑(min t (r - t)) : ℝ)⁻¹) ≤ 2 * (harmonic (r / 2) : ℝ) := by
   let m := r / 2
   let left := (Ico 1 r).filter (· ≤ m)
   let right := (Ico 1 r).filter (fun t ↦ ¬ t ≤ m)
-  let f (t : ℕ) := (t : ℝ)⁻¹
-  have hH : ∑ t ∈ Ico 1 (m + 1), f t = (harmonic m : ℝ) := by
-    rw [sum_Ico_eq_sum_range, show m + 1 - 1 = m by omega, harmonic, Rat.cast_sum]
-    refine sum_congr rfl fun t _ ↦ ?_
-    simp [f, Nat.add_comm t 1]
   have hleft : ∑ t ∈ left, (↑(min t (r - t)) : ℝ)⁻¹ ≤ (harmonic m : ℝ) := by
-    rw [← hH]
     calc
-      _ = ∑ t ∈ left, f t := by
+      _ = ∑ t ∈ left, ((t : ℕ) : ℝ)⁻¹ := by
         refine sum_congr rfl fun t ht ↦ ?_
         have hh := (mem_filter.mp ht).2
         rw [min_eq_left (by dsimp [m] at hh; omega)]
       _ ≤ _ := by
-        apply sum_le_sum_of_subset_of_nonneg
-        · intro t ht
-          have h := mem_filter.mp ht
-          exact mem_Ico.mpr ⟨(mem_Ico.mp h.1).1, Nat.lt_succ_of_le h.2⟩
-        · intro t _ _
-          exact inv_nonneg.mpr (Nat.cast_nonneg t)
+        refine sum_inv_le_harmonic_of_injOn (g := fun t ↦ t) (Set.injOn_id _) fun t ht ↦ ?_
+        have h := mem_filter.mp ht
+        exact mem_Icc.mpr ⟨(mem_Ico.mp h.1).1, h.2⟩
   have hright : ∑ t ∈ right, (↑(min t (r - t)) : ℝ)⁻¹ ≤ (harmonic m : ℝ) := by
-    rw [← hH]
     have hinj : Set.InjOn (fun t : ℕ ↦ r - t) right := by
       intro a ha b hb h
       have ha' := (mem_Ico.mp (mem_filter.mp ha).1).2
@@ -181,21 +182,16 @@ private theorem sum_inv_min_le (r : ℕ) :
       change r - a = r - b at h
       omega
     calc
-      _ = ∑ t ∈ right, f (r - t) := by
+      _ = ∑ t ∈ right, ((r - t : ℕ) : ℝ)⁻¹ := by
         refine sum_congr rfl fun t ht ↦ ?_
         have hh := (mem_filter.mp ht).2
         rw [min_eq_right (by dsimp [m] at hh; omega)]
-      _ = ∑ t ∈ right.image (fun t : ℕ ↦ r - t), f t := (sum_image hinj).symm
       _ ≤ _ := by
-        apply sum_le_sum_of_subset_of_nonneg
-        · intro t ht
-          obtain ⟨j, hj, rfl⟩ := mem_image.mp ht
-          have hh := mem_filter.mp hj
-          have hjr := (mem_Ico.mp hh.1).2
-          dsimp [m] at hh ⊢
-          exact mem_Ico.mpr ⟨by omega, by omega⟩
-        · intro t _ _
-          exact inv_nonneg.mpr (Nat.cast_nonneg t)
+        refine sum_inv_le_harmonic_of_injOn hinj fun t ht ↦ ?_
+        have hh := mem_filter.mp ht
+        have htr := (mem_Ico.mp hh.1).2
+        dsimp [m] at hh ⊢
+        exact mem_Icc.mpr ⟨by omega, by omega⟩
   rw [← sum_filter_add_sum_filter_not (s := Ico 1 r) (p := (· ≤ m))]
   change (∑ t ∈ left, (↑(min t (r - t)) : ℝ)⁻¹) +
       (∑ t ∈ right, (↑(min t (r - t)) : ℝ)⁻¹) ≤ _

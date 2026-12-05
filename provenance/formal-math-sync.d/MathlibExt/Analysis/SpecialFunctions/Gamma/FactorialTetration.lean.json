@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/SpecialFunctions/Gamma/FactorialTetration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "533b4a5a63d6cc9ff31932a757ba235053a6d3bc71426ee42aa6520614603a65", "rationale": "Prove the iterated-factorial tetration statement from WantedExt/Analysis/ExponentialVersusFactorialWanted.lean and preserve its declaration name and article link."}
+  ]
+}
