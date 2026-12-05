@@ -42,6 +42,8 @@
 
 ## Median-based estimators robust to invalid instruments
 
+- [Simple Median](simple-median.md)
+- [Simple Median MREstimator](simple-median-mrestimator.md)
 - [Simple median Mendelian randomization estimator](simple-median-mr-estimator.md)
 - [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
 - [Consistency of the weighted median MR estimator under a valid-weight margin](weighted-median-mr-consistency-under-a-valid-weight-margin.md)

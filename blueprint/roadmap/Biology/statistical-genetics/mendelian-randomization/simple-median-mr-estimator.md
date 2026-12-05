@@ -11,7 +11,9 @@ strictly more than $J/2$ genetic variants are valid instrumental variables (so t
 converge in probability to the true causal effect $\beta$), then $\hat\beta_{\mathrm{M}} \xrightarrow{p} \beta$
 whatever the estimates of the remaining, invalid variants do.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ratio estimate of a single SNP](ratio-estimate.md)
 
