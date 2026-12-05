@@ -1416,15 +1416,15 @@ theorem positiveFitness_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) :
 
 -- For relative fitness `r > 0`, the up- and down-step probabilities of the two-strategy Moran
 -- process are nonnegative and add up to at most `1` at every `i ≤ N`.
-theorem moran_le {r : ℝ} (hr : 0 < r) :
+private theorem moran_le {r : ℝ} (hr : 0 < r) :
     ∀ i ≤ N, 0 ≤ Moran.moranUp r N i ∧ 0 ≤ Moran.moranDown r N i ∧
       Moran.moranUp r N i + Moran.moranDown r N i ≤ 1 := fun _ hi =>
   ⟨Moran.moranUp_nonneg hr hi, Moran.moranDown_nonneg hr hi,
     Moran.moranUp_add_moranDown_le_one hr hi⟩
 
-theorem moranUp_zero (r : ℝ) : Moran.moranUp r N 0 = 0 := by simp [Moran.moranUp]
+private theorem moranUp_zero (r : ℝ) : Moran.moranUp r N 0 = 0 := by simp [Moran.moranUp]
 
-theorem moranDown_self (r : ℝ) : Moran.moranDown r N N = 0 := by simp [Moran.moranDown]
+private theorem moranDown_self (r : ℝ) : Moran.moranDown r N N = 0 := by simp [Moran.moranDown]
 
 -- For `r > 0`, `N ≠ 0` and `i ≤ N`, the fixation probability of the birth–death chain of the
 -- two-strategy Moran process is `moranFixation r N i`.
