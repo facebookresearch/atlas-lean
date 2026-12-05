@@ -1,8 +1,6 @@
 # SDP Optimality and Approximation Resistance
 
 - [Generalized constraint satisfaction problems with payoff functions](generalized-csp.md)
-- [Small-set expansion instances](sseinstance.md)
-- [Graph of a small-set expansion instance](sse-graph.md)
 - [YES instances of small-set expansion](sseyes-inst.md)
 - [NO instances of small-set expansion](sseno-inst.md)
 - [YES bitstrings of small-set expansion](sseyes.md)

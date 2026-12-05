@@ -1,8 +1,11 @@
 # NO instances of small-set expansion
 
-A `d`-regular instance with `d ≥ 1` on a nonempty
-vertex set in which every vertex set `S` of measure `|S| / |V| = δ` has edge expansion `Φ(S)`
-at least `1 - η`.
+An instance `(n, E)`, a vertex count `n` with a list
+`E` of pairs of natural numbers, is a NO instance when `n ≥ 1`, its graph
+`Cslib.Complexity.Karp.edgeGraph n E` is `d`-regular for some `d ≥ 1`, and every nonempty vertex
+subset `S` of measure `|S| / n = δ` has edge expansion `Φ(S)` at least `1 - η`. When no
+nonempty subset has measure `δ` (for instance when `δ = 0`), the last condition holds
+vacuously.
 
 ## Sources
 
