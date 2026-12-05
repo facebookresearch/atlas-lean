@@ -6,7 +6,9 @@
 2. **From material laws to a star.** The [stellar structure guide](physics-stellar-structure.md) maps course topics to equilibrium, transport and compact-remnant models and distinguishes inputs from predictions.
 3. **From light to a galaxy.** The [galaxies and radiation guide](physics-galaxies-and-radiation.md) identifies what radiative transfer and gravitational models add to the measured light and velocities.
 
-The [astrophysics graph](../../blueprint/roadmap/Physics/astrophysics/README.md) is the reading order for the new articles. They are planned statements for eventual reuse in `PhyslibExt`, not new Lean proofs. Each guide labels existing results separately from narrower examples and later targets. A course syllabus provides scope; the cited articles and notes supply the actual model or theorem.
+## One-semester course
+
+[**Reading an unresolved sky: syllabus and worked problems**](physics-astrophysical-inference.md) starts with what reaches the detector and ends with the masses that the observations leave undetermined. Use the [double-lined binary lab](physics-spectroscopic-binary-lab.md) to test the circular model first on four synthetic spectra, then on a published velocity series. The [astrophysics graph](../../blueprint/roadmap/Physics/astrophysics/README.md) and the two crosswalks above supply the models; the syllabus distinguishes proofs, deferred statements, model predictions and data.
 
 ## Reusing the existing libraries
 
