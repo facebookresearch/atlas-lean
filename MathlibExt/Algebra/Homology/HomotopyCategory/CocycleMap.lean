@@ -61,7 +61,8 @@ theorem equivHomShift_symm_map (z : Cocycle K L n) (F : C ⥤ D) [F.Additive] :
     equivHomShift.symm (z.map F) =
       ShiftedHom.map (equivHomShift.symm z) (F.mapHomologicalComplex (ComplexShape.up ℤ)) := by
   ext p
-  simp [equivHomShift_symm_apply, map, ShiftedHom.map]
+  simp [equivHomShift_symm_apply, map, ShiftedHom.map, Cochain.rightShift,
+    CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq, Functor.map_comp]
 
 /-- Componentwise mapping commutes with precomposition by an actual
 map of complexes. -/
@@ -103,7 +104,8 @@ theorem fromSingleMk_map (f : X ⟶ K.X q) (h : p + n = q)
   simp [map, Cocycle.precomp, Cocycle.mk, Cochain.fromSingleEquiv,
     Cochain.comp_v, Cochain.ofHom_v,
     CategoryTheory.Functor.mapCochainComplexSingleFunctor,
-    HomologicalComplex.singleMapHomologicalComplex]
+    HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
+    CategoryTheory.Category.assoc (obj := D), ← Functor.map_comp]
 
 end Single
 

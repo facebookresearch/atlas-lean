@@ -41,15 +41,19 @@ theorem exists_desc_homotopy {K L J : CochainComplex C ℤ}
     DerivedCategory.Q.map f ≫ e.inv.app J
   obtain ⟨g, hg⟩ := (Qh_map_bijective (Q.obj L) J).surjective a
   obtain ⟨g, rfl⟩ := Q.map_surjective g
-  have hq := e.hom.naturality q
-  have hf := e.hom.naturality f
+  have hq : DerivedCategory.Qh.map (Q.map q) ≫ e.hom.app L =
+      e.hom.app K ≫ DerivedCategory.Q.map q := by
+    simpa only [Functor.comp_map] using e.hom.naturality q
+  have hf : DerivedCategory.Qh.map (Q.map f) ≫ e.hom.app J =
+      e.hom.app K ≫ DerivedCategory.Q.map f := by
+    simpa only [Functor.comp_map] using e.hom.naturality f
   have h : DerivedCategory.Qh.map (Q.map (q ≫ g)) =
       DerivedCategory.Qh.map (Q.map f) := by
     rw [Q.map_comp, DerivedCategory.Qh.map_comp, hg]
     change DerivedCategory.Qh.map (Q.map q) ≫
       (e.hom.app L ≫ inv (DerivedCategory.Q.map q) ≫
         DerivedCategory.Q.map f ≫ e.inv.app J) = _
-    rw [← Category.assoc, hq]
+    rw [← CategoryTheory.Category.assoc (obj := DerivedCategory C), hq]
     simp only [Category.assoc, IsIso.hom_inv_id_assoc]
     have htail := congrArg (fun m ↦ m ≫ e.inv.app J) hf
     simpa only [Category.assoc, e.hom_inv_id_app, Category.comp_id] using htail.symm

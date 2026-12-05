@@ -52,7 +52,7 @@ def extZeroRepresentedIso
 represented additive functor, independently of the category's Hom
 universe. -/
 def rightDerivedRepresentedIso (n : ℕ) : G.rightDerived n ≅ extFunctorObj.{w} Z n :=
-  (e.rightDerived n).symm ≪≫ rightDerivedExtZeroIso.{w} Z n
+  (CategoryTheory.NatIso.rightDerived e n).symm ≪≫ rightDerivedExtZeroIso.{w} Z n
 
 /-- A literal cocycle in a supplied injective resolution gives a class
 through its actual kernel, homology projection and coefficient map. -/
@@ -75,7 +75,7 @@ theorem rightDerivedRepresentedIso_inv_extMk_of_resolution {Y : C}
       representedResolutionClassOfResolution.{w} Z G e I n f hf := by
   let K := ExtZeroResolution.mappedCocomplex.{w} Z I
   let x := ExtZeroResolution.cycleOfHom.{w} Z I n f hf
-  change (e.rightDerived n).hom.app Y
+  change (CategoryTheory.NatIso.rightDerived e n).hom.app Y
     ((rightDerivedExtZeroIso.{w} Z n).inv.app Y (I.extMk f (n + 1) rfl hf)) = _
   rw [show (rightDerivedExtZeroIso.{w} Z n).inv.app Y =
       (ExtZeroResolution.rightDerivedObjIso.{w} Z I n).inv from
@@ -147,7 +147,7 @@ theorem rightDerivedRepresentedIso_inv_extMk {Y : C} (n : ℕ)
   let I := injectiveResolution Y
   let K := ExtZeroResolution.mappedCocomplex.{w} Z I
   let x := ExtZeroResolution.cycleOfHom.{w} Z I n f hf
-  change (e.rightDerived n).hom.app Y
+  change (CategoryTheory.NatIso.rightDerived e n).hom.app Y
       ((ExtZeroResolution.rightDerivedObjIso.{w} Z I n).inv
         (I.extMk f (n + 1) rfl hf)) = _
   rw [ExtZeroResolution.rightDerivedObjIso_inv_extMk,

@@ -40,6 +40,8 @@ theorem sectionsComparison_leftAdjointUniq :
   apply Eq.symm
   apply a₁.sectionsComparison_unique a₂ L e.inv
   intro X
+  simp only [NatTrans.comp_app, Functor.leftUnitor_inv_app, Functor.whiskerRight_app,
+    Functor.associator_hom_app, Category.id_comp, Category.comp_id]
   change c₂.map (Γ.map (adj.unit.app X)) ≫ a₂.counit.app (L.obj X) =
     e.inv.app (Γ.obj X) ≫ L.map (a₁.counit.app X)
   apply (cancel_epi (e.hom.app (Γ.obj X))).1

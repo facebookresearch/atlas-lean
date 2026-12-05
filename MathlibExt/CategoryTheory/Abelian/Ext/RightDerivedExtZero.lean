@@ -45,29 +45,31 @@ abbrev mappedCocomplex : CochainComplex AddCommGrpCat.{w} ℕ :=
 /-- Degree-zero postcomposition becomes ordinary composition under the
 native additive Hom equivalence. -/
 theorem addEquiv₀_postcomp {A B : C} (g : A ⟶ B) (x : Ext.{w} Z A 0) :
-    Ext.addEquiv₀ (x.comp (Ext.mk₀ g) (add_zero 0)) = Ext.addEquiv₀ x ≫ g := by
-  apply (Ext.mk₀_bijective Z B).injective
-  rw [Ext.mk₀_addEquiv₀_apply, ← Ext.mk₀_comp_mk₀, Ext.mk₀_addEquiv₀_apply]
+    Ext.addEquiv₀.{w} (x.comp (Ext.mk₀.{w} g) (add_zero 0)) = Ext.addEquiv₀.{w} x ≫ g := by
+  apply (Ext.mk₀_bijective.{w} Z B).injective
+  rw [Ext.mk₀_addEquiv₀_apply.{w}, ← Ext.mk₀_comp_mk₀, Ext.mk₀_addEquiv₀_apply.{w}]
 
 /-- The actual resolution morphism represented by a small Ext cycle. -/
 def cycleHom (n : ℕ) (x : ((mappedCocomplex.{w} Z I).sc n).g.hom.ker) :
-    Z ⟶ I.cocomplex.X n := Ext.addEquiv₀ x.val
+    Z ⟶ I.cocomplex.X n := Ext.addEquiv₀.{w} x.val
 
 /-- A small degree-zero Ext cycle is a genuine resolution cocycle. -/
 theorem cycleHom_condition (n : ℕ)
     (x : ((mappedCocomplex.{w} Z I).sc n).g.hom.ker) :
     cycleHom.{w} Z I n x ≫ I.cocomplex.d n (n + 1) = 0 := by
   have hx : x.val.comp
-      (Ext.mk₀ (I.cocomplex.d n ((ComplexShape.up ℕ).next n))) (add_zero 0) = 0 :=
+      (Ext.mk₀.{w} (I.cocomplex.d n ((ComplexShape.up ℕ).next n))) (add_zero 0) = 0 :=
     x.property
   have h : cycleHom.{w} Z I n x ≫
       I.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := by
-    apply (Ext.mk₀_eq_zero_iff _).1
-    rw [← Ext.mk₀_comp_mk₀, Ext.mk₀_addEquiv₀_apply]
-    exact hx
+    change Ext.addEquiv₀.{w} x.val ≫
+      I.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0
+    exact (addEquiv₀_postcomp.{w} Z
+      (I.cocomplex.d n ((ComplexShape.up ℕ).next n)) x.val).symm.trans
+        (by simp only [hx, map_zero])
   have hn : (ComplexShape.up ℕ).next n = n + 1 :=
     ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
-  simpa only [hn] using h
+  exact hn ▸ h
 
 /-- The actual projection from small cycles to native Ext. -/
 def cycleToExt (n : ℕ) :
@@ -77,14 +79,15 @@ def cycleToExt (n : ℕ) :
     { toFun x := I.extMk (cycleHom.{w} Z I n x) (n + 1) rfl
         (cycleHom_condition.{w} Z I n x)
       map_zero' := by
-        change I.extMk (Ext.addEquiv₀ (0 : Ext.{w} Z (I.cocomplex.X n) 0)) _ _ _ = 0
-        rw [map_zero]
-        exact I.extMk_zero _ _
+        change I.extMk (Ext.addEquiv₀.{w} (0 : Ext.{w} Z (I.cocomplex.X n) 0)) _ _ _ = 0
+        simpa only [(Ext.addEquiv₀.{w} (X := Z) (Y := I.cocomplex.X n)).map_zero] using
+          I.extMk_zero (X := Z) (n + 1) rfl
       map_add' x y := by
-        change I.extMk (Ext.addEquiv₀ (x.val + y.val)) _ _ _ =
-          I.extMk (Ext.addEquiv₀ x.val) _ _ _ + I.extMk (Ext.addEquiv₀ y.val) _ _ _
-        rw [map_add]
-        exact (I.add_extMk _ _ _ _ _ _).symm }
+        change I.extMk (Ext.addEquiv₀.{w} (x.val + y.val)) _ _ _ =
+          I.extMk (Ext.addEquiv₀.{w} x.val) _ _ _ + I.extMk (Ext.addEquiv₀.{w} y.val) _ _ _
+        simpa only [(Ext.addEquiv₀.{w} (X := Z) (Y := I.cocomplex.X n)).map_add] using
+          (I.add_extMk (Ext.addEquiv₀.{w} x.val) (Ext.addEquiv₀.{w} y.val) (n + 1) rfl
+            (cycleHom_condition.{w} Z I n x) (cycleHom_condition.{w} Z I n y)).symm }
 
 private theorem extMk_zero_eq_zero (f : Z ⟶ I.cocomplex.X 0)
     (hf : f ≫ I.cocomplex.d 0 1 = 0) (hz : I.extMk f 1 rfl hf = 0) : f = 0 := by
@@ -108,7 +111,7 @@ private theorem extMk_zero_eq_zero (f : Z ⟶ I.cocomplex.X 0)
 composition with the original resolution differential. -/
 theorem cycleHom_abToCycles (n : ℕ) (x : ((mappedCocomplex.{w} Z I).sc n).X₁) :
     cycleHom.{w} Z I n (((mappedCocomplex.{w} Z I).sc n).abToCycles x) =
-      Ext.addEquiv₀ x ≫ I.cocomplex.d ((ComplexShape.up ℕ).prev n) n :=
+      Ext.addEquiv₀.{w} x ≫ I.cocomplex.d ((ComplexShape.up ℕ).prev n) n :=
   addEquiv₀_postcomp.{w} Z _ x
 
 /-- Every incoming boundary has zero native Ext class. -/
@@ -137,9 +140,10 @@ theorem abToCycles_cycleToExt (n : ℕ) :
         rw [ComplexShape.prev_eq' _ (ComplexShape.up_mk n (n + 1) rfl)]
       change I.extMk
         (cycleHom.{w} Z I (n + 1) (((mappedCocomplex.{w} Z I).sc (n + 1)).abToCycles x))
-        (n + 2) rfl _ = 0
+        (n + 2) rfl (cycleHom_condition.{w} Z I (n + 1)
+          (((mappedCocomplex.{w} Z I).sc (n + 1)).abToCycles x)) = 0
       apply (I.extMk_eq_zero_iff _ _ _ _ ((ComplexShape.up ℕ).prev (n + 1)) hp).2
-      exact ⟨Ext.addEquiv₀ x, (cycleHom_abToCycles.{w} Z I (n + 1) x).symm⟩
+      exact ⟨Ext.addEquiv₀.{w} x, (cycleHom_abToCycles.{w} Z I (n + 1) x).symm⟩
 
 /-- Every native Ext class has an actual small cycle in the
 Ext-zero complex of the supplied resolution. -/
@@ -149,16 +153,16 @@ theorem cycleToExt_surjective (n : ℕ) : Function.Surjective (cycleToExt.{w} Z 
   have hn : (ComplexShape.up ℕ).next n = n + 1 :=
     ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
   have hdefault : f ≫ I.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := by
-    simpa only [hn] using hf
-  have hx : ((mappedCocomplex.{w} Z I).sc n).g (Ext.mk₀ f) = 0 := by
-    change (Ext.mk₀ f).comp
-      (Ext.mk₀ (I.cocomplex.d n ((ComplexShape.up ℕ).next n))) (add_zero 0) = 0
+    exact hn.symm ▸ hf
+  have hx : ((mappedCocomplex.{w} Z I).sc n).g (Ext.mk₀.{w} f) = 0 := by
+    change (Ext.mk₀.{w} f).comp
+      (Ext.mk₀.{w} (I.cocomplex.d n ((ComplexShape.up ℕ).next n))) (add_zero 0) = 0
     rw [Ext.mk₀_comp_mk₀, hdefault, Ext.mk₀_zero]
-  let x : ((mappedCocomplex.{w} Z I).sc n).g.hom.ker := ⟨Ext.mk₀ f, hx⟩
+  let x : ((mappedCocomplex.{w} Z I).sc n).g.hom.ker := ⟨Ext.mk₀.{w} f, hx⟩
   refine ⟨x, ?_⟩
   have hc : cycleHom.{w} Z I n x = f := by
-    change Ext.addEquiv₀ (Ext.mk₀ f) = f
-    exact Ext.addEquiv₀.apply_symm_apply f
+    change Ext.addEquiv₀.{w} (Ext.mk₀.{w} f) = f
+    exact Ext.addEquiv₀.{w}.apply_symm_apply f
   change I.extMk (cycleHom.{w} Z I n x) (n + 1) rfl _ = e
   simpa only [hc] using hfe
 
@@ -174,8 +178,8 @@ theorem cycleToExt_kernel (n : ℕ)
       have hc : cycleHom.{w} Z I 0 x = 0 :=
         extMk_zero_eq_zero.{w} Z I _ (cycleHom_condition.{w} Z I 0 x) hx
       have hv : x.val = 0 := by
-        rw [← Ext.mk₀_addEquiv₀_apply x.val]
-        change Ext.mk₀ (cycleHom.{w} Z I 0 x) = 0
+        rw [← Ext.mk₀_addEquiv₀_apply.{w} x.val]
+        change Ext.mk₀.{w} (cycleHom.{w} Z I 0 x) = 0
         rw [hc, Ext.mk₀_zero]
       refine ⟨0, ?_⟩
       apply Subtype.ext
@@ -187,13 +191,13 @@ theorem cycleToExt_kernel (n : ℕ)
       obtain ⟨a, ha⟩ := (I.extMk_eq_zero_iff _ (n + 2) rfl
         (cycleHom_condition.{w} Z I (n + 1) x)
         ((ComplexShape.up ℕ).prev (n + 1)) hp).1 hx
-      refine ⟨Ext.mk₀ a, ?_⟩
+      refine ⟨Ext.mk₀.{w} a, ?_⟩
       apply Subtype.ext
-      change (Ext.mk₀ a).comp
-        (Ext.mk₀ (I.cocomplex.d ((ComplexShape.up ℕ).prev (n + 1)) (n + 1)))
+      change (Ext.mk₀.{w} a).comp
+        (Ext.mk₀.{w} (I.cocomplex.d ((ComplexShape.up ℕ).prev (n + 1)) (n + 1)))
         (add_zero 0) = x.val
       rw [Ext.mk₀_comp_mk₀, ha]
-      exact Ext.mk₀_addEquiv₀_apply x.val
+      exact Ext.mk₀_addEquiv₀_apply.{w} x.val
 
 /-- The actual small cycles and native Ext form an exact sequence. -/
 def cycleSequence (n : ℕ) : ShortComplex AddCommGrpCat.{w} :=
@@ -209,8 +213,9 @@ theorem cycleSequence_exact (n : ℕ) : (cycleSequence.{w} Z I n).Exact :=
 def cycleToExt_isCokernel (n : ℕ) :
     IsColimit (CokernelCofork.ofπ (cycleToExt.{w} Z I n)
       (abToCycles_cycleToExt.{w} Z I n)) := by
-  haveI : Epi (cycleToExt.{w} Z I n) :=
-    (AddCommGrpCat.epi_iff_surjective _).2 (cycleToExt_surjective.{w} Z I n)
+  haveI : Epi (cycleSequence.{w} Z I n).g := by
+    change Epi (cycleToExt.{w} Z I n)
+    exact (AddCommGrpCat.epi_iff_surjective _).2 (cycleToExt_surjective.{w} Z I n)
   exact (cycleSequence_exact.{w} Z I n).gIsCokernel
 
 /-- Native kernel data and the actual Ext cokernel give homology data for
@@ -218,6 +223,7 @@ small degree-zero Ext applied to the supplied resolution. -/
 def homologyData (n : ℕ) : ((mappedCocomplex.{w} Z I).sc n).LeftHomologyData := by
   let S := (mappedCocomplex.{w} Z I).sc n
   let h := S.abLeftHomologyData
+  have hf' : h.f' = AddCommGrpCat.ofHom S.abToCycles := S.abLeftHomologyData_f'
   exact
     { K := h.K
       H := AddCommGrpCat.of (Ext.{w} Z Y n)
@@ -226,11 +232,11 @@ def homologyData (n : ℕ) : ((mappedCocomplex.{w} Z I).sc n).LeftHomologyData :
       wi := h.wi
       hi := h.hi
       wπ := by
-        simpa only [ShortComplex.abLeftHomologyData_f'] using
-          abToCycles_cycleToExt.{w} Z I n
+        change h.f' ≫ cycleToExt.{w} Z I n = 0
+        exact (congrArg (fun k => k ≫ cycleToExt.{w} Z I n) hf').trans
+          (abToCycles_cycleToExt.{w} Z I n)
       hπ := by
-        simpa only [ShortComplex.abLeftHomologyData_f'] using
-          cycleToExt_isCokernel.{w} Z I n }
+        simpa only [hf'] using cycleToExt_isCokernel.{w} Z I n }
 
 /-- The small resolution comparison uses the native abelian-group
 kernel chart for its cycles. -/
@@ -249,13 +255,13 @@ def rightDerivedObjIso (n : ℕ) :
 def cycleOfHom (n : ℕ) (f : Z ⟶ I.cocomplex.X n)
     (hf : f ≫ I.cocomplex.d n (n + 1) = 0) :
     ((mappedCocomplex.{w} Z I).sc n).g.hom.ker := by
-  refine ⟨Ext.mk₀ f, ?_⟩
+  refine ⟨Ext.mk₀.{w} f, ?_⟩
   have hn : (ComplexShape.up ℕ).next n = n + 1 :=
     ComplexShape.next_eq' _ (ComplexShape.up_mk _ _ rfl)
   have hd : f ≫ I.cocomplex.d n ((ComplexShape.up ℕ).next n) = 0 := by
-    simpa only [hn] using hf
-  change (Ext.mk₀ f).comp
-    (Ext.mk₀ (I.cocomplex.d n ((ComplexShape.up ℕ).next n))) (add_zero 0) = 0
+    exact hn.symm ▸ hf
+  change (Ext.mk₀.{w} f).comp
+    (Ext.mk₀.{w} (I.cocomplex.d n ((ComplexShape.up ℕ).next n))) (add_zero 0) = 0
   rw [Ext.mk₀_comp_mk₀, hd, Ext.mk₀_zero]
 
 /-- The cycle projection retains the literal native resolution Ext class. -/
@@ -263,10 +269,11 @@ theorem cycleToExt_cycleOfHom (n : ℕ) (f : Z ⟶ I.cocomplex.X n)
     (hf : f ≫ I.cocomplex.d n (n + 1) = 0) :
     cycleToExt.{w} Z I n (cycleOfHom.{w} Z I n f hf) = I.extMk f (n + 1) rfl hf := by
   have h : cycleHom.{w} Z I n (cycleOfHom.{w} Z I n f hf) = f := by
-    change Ext.addEquiv₀ (Ext.mk₀ f) = f
-    exact Ext.addEquiv₀.apply_symm_apply f
-  change I.extMk (cycleHom.{w} Z I n (cycleOfHom.{w} Z I n f hf)) (n + 1) rfl _ = _
-  rw [h]
+    change Ext.addEquiv₀.{w} (Ext.mk₀.{w} f) = f
+    exact Ext.addEquiv₀.{w}.apply_symm_apply f
+  change I.extMk (cycleHom.{w} Z I n (cycleOfHom.{w} Z I n f hf)) (n + 1) rfl
+    (cycleHom_condition.{w} Z I n (cycleOfHom.{w} Z I n f hf)) = _
+  simpa only [h] using (rfl : I.extMk f (n + 1) rfl hf = I.extMk f (n + 1) rfl hf)
 
 /-- The inverse derived-to-Ext comparison reads the same raw resolution
 cycle through the native homology projection and resolution comparison. -/
@@ -325,7 +332,7 @@ def resolutionHomologyMapData (n : ℕ) :
     ShortComplex.LeftHomologyMapData (resolutionShortComplexMap.{w} Z I J φ n)
       (homologyData.{w} Z I n) (homologyData.{w} Z J n) where
   φK := resolutionCyclesMap.{w} Z I J φ n
-  φH := AddCommGrpCat.ofHom ((Ext.mk₀ f).postcomp Z (add_zero n))
+  φH := AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n))
   commi := by
     apply AddCommGrpCat.ext
     intro x
@@ -340,7 +347,7 @@ def resolutionHomologyMapData (n : ℕ) :
     apply AddCommGrpCat.ext
     intro x
     change (I.extMk (cycleHom.{w} Z I n x) (n + 1) rfl _).comp
-      (Ext.mk₀ f) (add_zero n) =
+      (Ext.mk₀.{w} f) (add_zero n) =
         J.extMk (cycleHom.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x))
           (n + 1) rfl _
     rw [cycleHom_resolutionCyclesMap]
@@ -351,8 +358,13 @@ resolution-to-Ext comparison. -/
 theorem rightDerivedObjIso_naturality (n : ℕ) :
     ((functor.{w} Z).rightDerived n).map f ≫ (rightDerivedObjIso.{w} Z J n).hom =
       (rightDerivedObjIso.{w} Z I n).hom ≫
-        AddCommGrpCat.ofHom ((Ext.mk₀ f).postcomp Z (add_zero n)) := by
+        AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n)) := by
   let G := functor.{w} Z
+  let φ : InjectiveResolution.Hom I J f :=
+    { hom := InjectiveResolution.desc f J I
+      ι_f_zero_comp_hom_f_zero := by
+        simpa only [CochainComplex.single₀_map_f_zero] using
+          InjectiveResolution.desc_commutes_zero f J I }
   let θ := resolutionShortComplexMap.{w} Z I J φ n
   have hmap := Functor.rightDerived_map_eq G n f φ.hom φ.ι_comp_hom
   have hhom := ShortComplex.LeftHomologyMapData.homologyMap_comm θ
@@ -384,8 +396,7 @@ def rightDerivedExtZeroIso (Z : C) (n : ℕ) :
   NatIso.ofComponents
     (fun Y ↦ ExtZeroResolution.rightDerivedObjIso.{w} Z (injectiveResolution Y) n)
     (fun {Y Y'} f ↦ ExtZeroResolution.rightDerivedObjIso_naturality.{w} Z
-      (injectiveResolution Y) (injectiveResolution Y')
-      (InjectiveResolution.descHom f (injectiveResolution Y) (injectiveResolution Y')) n)
+      (injectiveResolution Y) (injectiveResolution Y') (f := f) n)
 
 /-- The canonical small Ext comparison can be computed on any supplied
 injective resolution. The resolution lift preserves its augmentation;
@@ -395,9 +406,8 @@ theorem rightDerivedExtZeroIso_app_eq_resolution (Z : C) {Y : C}
     (rightDerivedExtZeroIso.{w} Z n).app Y =
       ExtZeroResolution.rightDerivedObjIso.{w} Z I n := by
   have h := ExtZeroResolution.rightDerivedObjIso_naturality.{w} Z I
-    (injectiveResolution Y)
-    (InjectiveResolution.descHom (𝟙 Y) I (injectiveResolution Y)) n
-  have hId : AddCommGrpCat.ofHom ((Ext.mk₀ (𝟙 Y)).postcomp Z (add_zero n)) =
+    (injectiveResolution Y) (f := 𝟙 Y) n
+  have hId : AddCommGrpCat.ofHom ((Ext.mk₀.{w} (𝟙 Y)).postcomp Z (add_zero n)) =
       𝟙 (AddCommGrpCat.of (Ext.{w} Z Y n)) := by
     ext x
     exact Ext.comp_mk₀_id x

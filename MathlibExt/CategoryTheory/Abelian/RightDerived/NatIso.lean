@@ -107,7 +107,7 @@ is the literal mapped coefficient isomorphism followed by homology. -/
 theorem rightDerived_hom_app_isoRightDerivedObj (e : F ≅ G)
     {Y : C} (I : InjectiveResolution Y) (n : ℕ) :
     letI := Functor.additive_of_iso e
-    (e.rightDerived n).hom.app Y ≫ (I.isoRightDerivedObj G n).hom =
+    (CategoryTheory.NatIso.rightDerived e n).hom.app Y ≫ (I.isoRightDerivedObj G n).hom =
       (I.isoRightDerivedObj F n).hom ≫
         (HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n).map
           ((e.hom.mapHomologicalComplex (ComplexShape.up ℕ)).app I.cocomplex) := by
@@ -123,7 +123,7 @@ resolution complex. -/
 theorem isoRightDerivedObj_inv_rightDerived_hom_app (e : F ≅ G)
     {Y : C} (I : InjectiveResolution Y) (n : ℕ) :
     letI := Functor.additive_of_iso e
-    (I.isoRightDerivedObj F n).inv ≫ (e.rightDerived n).hom.app Y =
+    (I.isoRightDerivedObj F n).inv ≫ (CategoryTheory.NatIso.rightDerived e n).hom.app Y =
       (HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n).map
           ((e.hom.mapHomologicalComplex (ComplexShape.up ℕ)).app I.cocomplex) ≫
         (I.isoRightDerivedObj G n).inv := by
