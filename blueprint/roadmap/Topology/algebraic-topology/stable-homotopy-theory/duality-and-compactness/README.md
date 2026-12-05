@@ -10,3 +10,5 @@ The statements below develop duality and compactness.
 - [The derived function spectrum](function-spectrum.md)
 
 ## Further constructions and comparisons
+
+- [Compact Lie dualizing spectra and norms](compact-lie-dualizing-norms/README.md)
