@@ -2840,15 +2840,6 @@
       "upstream_sha256": "10e41e02ca360d6c5353c089e57991790434c76d550cae75a6268460ac749c17"
     },
     {
-      "path": "MathlibExt/Algebra/Homology/HomologicalComplex/ConeBoundary.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "5a389046a7fa6fc67892178434f81d3fb26521b156ab8ac73db07d6c602e52a2",
-      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "3a80b1ccc6a723bade0b3cc8c61065d8f9276479b2aa4504f84f6465f0bc267a"
-    },
-    {
       "path": "MathlibExt/Algebra/Homology/HomologicalComplex/CyclesComplex.lean",
       "backport": "not-needed",
       "disposition": "diverged",

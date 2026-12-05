@@ -42,11 +42,6 @@ variable (T : C ⥤ D) [T.Additive] [T.PreservesInjectiveObjects] [T.PreservesHo
 variable (B : D ⥤ A) [B.Additive] [PreservesFiniteLimits B]
 variable {P : C ⥤ A} [P.Additive] [PreservesFiniteLimits P] (α : P ≅ T ⋙ B)
 
-/-- Let `C,A` be abelian, with injective resolutions in `C`, and
-`P : C → A` additive and preserving finite limits. The degree-zero
-part of its right-derived delta-functor is canonically isomorphic to `P`. -/
-def precompSourceZeroIso : P.rightDerivedDeltaFunctor.T 0 ≅ P := P.rightDerivedZeroIsoSelf
-
 /-- Let `C,D,A` be abelian, with injective resolutions in `D`,
 `T : C → D` additive and preserving finite limits and finite colimits,
 and `B : D → A` additive and preserving finite limits. The degree-zero
@@ -65,7 +60,7 @@ and `P : C → A` additive and preserving finite limits. Fix
 isomorphism satisfies `e_derived,0 ≫ e_target,0 = e_source,0 ≫ α`. -/
 theorem precompDeltaIsoOfIso_zero_normalization :
     CohomologicalDeltaFunctor.Hom.app (precompDeltaIsoOfIso T B α).hom 0 ≫
-        (precompTargetZeroIso T B).hom = (precompSourceZeroIso (P := P)).hom ≫ α.hom := by
+        (precompTargetZeroIso T B).hom = P.rightDerivedZeroIsoSelf.hom ≫ α.hom := by
   apply NatTrans.ext
   funext X
   change (Functor.rightDerivedPrecompIsoOfIso T B α 0).hom.app X ≫
@@ -84,14 +79,14 @@ theorem precompDeltaIsoOfIso_normalizedExtension :
     (precompDeltaIsoOfIso T B α).hom =
       CohomologicalDeltaFunctor.normalizedExtension P.rightDerivedDeltaFunctor
         (CohomologicalDeltaFunctor.precompose T (precompShortExact T) B.rightDerivedDeltaFunctor)
-        P.isUniversal_rightDerivedDeltaFunctor (precompSourceZeroIso (P := P))
+        P.isUniversal_rightDerivedDeltaFunctor P.rightDerivedZeroIsoSelf
         (precompTargetZeroIso T B) α.hom := by
   apply CohomologicalDeltaFunctor.hom_eq_of_app_zero _ P.isUniversal_rightDerivedDeltaFunctor _
   apply (cancel_mono (precompTargetZeroIso T B).hom).1
   exact (precompDeltaIsoOfIso_zero_normalization T B α).trans
     (CohomologicalDeltaFunctor.normalizedExtension_normalization _ _
       P.isUniversal_rightDerivedDeltaFunctor
-      (precompSourceZeroIso (P := P)) (precompTargetZeroIso T B) α.hom).symm
+      P.rightDerivedZeroIsoSelf (precompTargetZeroIso T B) α.hom).symm
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`,
 `T : C → D` additive and preserving injectives, homology, finite limits
@@ -103,7 +98,7 @@ theorem precompDeltaIsoOfIso_unique
     (f : P.rightDerivedDeltaFunctor ⟶
       CohomologicalDeltaFunctor.precompose T (precompShortExact T) B.rightDerivedDeltaFunctor)
     (h₀ : CohomologicalDeltaFunctor.Hom.app f 0 ≫ (precompTargetZeroIso T B).hom =
-      (precompSourceZeroIso (P := P)).hom ≫ α.hom) :
+      P.rightDerivedZeroIsoSelf.hom ≫ α.hom) :
     f = (precompDeltaIsoOfIso T B α).hom := by
   apply CohomologicalDeltaFunctor.hom_eq_of_app_zero _ P.isUniversal_rightDerivedDeltaFunctor _
   apply (cancel_mono (precompTargetZeroIso T B).hom).1
