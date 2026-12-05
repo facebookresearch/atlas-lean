@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingCategoryEquivalence.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingCategoryEquivalenceClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19433",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "G. M. Kelly, Basic Concepts of Enriched Category Theory, Sections 1.3 and 1.6.",
+    "M. Hovey, Model Categories, Theorem 4.3.2."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the ordinary point functor and replacement-choice enriched comparison.",
+  "proof_scope": "For pointed CGWH spaces: from bijective ordinary point maps, the equivalence of the pointed homotopy category with the ordinary category underlying the derived self-enrichment, identity on objects with inverse sending a point to its unique ordinary preimage and identity unit and counit components; its instances for the actual and iterated/horn pairs; the equivalence of the two underlying categories through the underlying functors of the enriched comparison and its exact inverse with identity unit and counit components; the iterated/horn equivalence as the actual one followed by the comparison, and the literal relation of the inverses on maps.",
+  "validation": "One production module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on the merge of #19433, #18593 and #19505 with the closed, point and choice candidate. Fifteen declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
