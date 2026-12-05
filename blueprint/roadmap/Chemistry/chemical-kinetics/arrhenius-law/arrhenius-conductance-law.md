@@ -26,7 +26,7 @@ Use the same conductance unit (for example, S) for $G$ and $G_0$, kelvins for $T
   has [derivative $-E_a/k_B$ in $u = 1/T$](has-deriv-within-at-log-inv-of-eq-on.md) on $[1/T_2, 1/T_1]$, and for
   $G_0, k_B > 0$ the law's values at two distinct positive temperatures
   [recover $E_a$](recover-activation-energy.md) from the secant slope in $1/T$;
-- for $G_0, k_B > 0$ the conductance [increases strictly with $T$ when $E_a > 0$](arrhenius-conductance-strict-mono-on.md),
+- for $G_0, k_B > 0$, on positive temperatures the conductance [increases strictly with $T$ when $E_a > 0$](arrhenius-conductance-strict-mono-on.md),
   is [constant when $E_a = 0$](arrhenius-conductance-zero-energy.md) and
   [decreases strictly when $E_a < 0$](arrhenius-conductance-strict-anti-on.md);
 - a fixed geometric factor [rescales the prefactor](scale-arrhenius-conductance.md), so a conductivity version

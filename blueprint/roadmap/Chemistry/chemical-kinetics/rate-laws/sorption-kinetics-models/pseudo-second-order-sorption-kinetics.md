@@ -20,8 +20,8 @@ are stated on their own pages:
 - the uptake [starts at zero](../pso-uptake-zero.md) with
   [initial slope $k_2q_e^2$](../has-deriv-at-pso-uptake-zero.md), and
   [satisfies the rate law wherever $1 + k_2q_et \ne 0$](../has-deriv-at-pso-uptake.md);
-- for $q_e, k_2 > 0$ it is the [unique solution from $q_0 = 0$ among those staying below
-  $q_e$](../pso-uptake-unique.md) for $t \ge 0$, [stays nonnegative and below $q_e$](../pso-uptake-bounds.md),
+- on the half-line $t\geq 0$, with $q_e,k_2>0$, it is the [unique solution from $q_0 = 0$ among those staying below
+  $q_e$](../pso-uptake-unique.md), [stays nonnegative and below $q_e$](../pso-uptake-bounds.md),
   [increases strictly](../pso-uptake-strict-mono-on.md), [tends to $q_e$](../tendsto-pso-uptake.md) and
   [reaches $q_e/2$ at $t = 1/(k_2q_e)$](../pso-uptake-half-time.md);
 - for $q_e, k_2, t > 0$ an observation $q$ equals the uptake exactly when $q \ne 0$ and
@@ -34,8 +34,7 @@ are stated on their own pages:
 Undergraduate level. In the source both $q_e$ and $k_2$ are computed from the slope and intercept of $t/q_t$
 against $t$, so the $q_e$ of a pseudo-second-order fit is a fitted plateau of the model curve: the stationary value
 at which the rate vanishes, approached without being reached at any finite time. Better pseudo-second-order fits are
-commonly read as chemisorption-limited uptake in frameworks; the fit alone does not establish the mechanism. As a
-function of time the uptake is also a [Michaelis–Menten saturation curve](../pso-uptake-eq-mm-rate.md), a rational
+commonly read as chemisorption-limited uptake in frameworks; the fit alone does not establish the mechanism. For $k_2q_e\ne0$, as a function of time the uptake is also a [Michaelis–Menten saturation curve](../pso-uptake-eq-mm-rate.md), a rational
 identity that identifies no mechanism.
 
 ## Sources
