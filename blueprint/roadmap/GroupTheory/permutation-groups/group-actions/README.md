@@ -10,6 +10,7 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [Transitive action](transitive-action.md)
 - [A group action is a homomorphism to the symmetric group](action-as-homomorphism-to-symmetric-group.md)
 - [The kernel of the action on cosets is the normal core](kernel-of-action-on-cosets-is-normal-core.md)
+- [Burnside marks of finite groups](finite-burnside-marks/README.md)
 
 ## In Mathlib
 
