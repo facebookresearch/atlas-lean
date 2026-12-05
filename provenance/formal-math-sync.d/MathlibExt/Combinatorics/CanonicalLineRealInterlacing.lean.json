@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/CanonicalLineRealInterlacing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "061d3a01087957d0ceab32ab29d5f0b988bdedf4978044e527423519266af116", "rationale": "Prove Kölbl’s Proposition 3 on fixed-degree limits of real interlacing, using the unchanged definitions and theorem statement from WantedExt/Combinatorics/CanonicalLineEhrhartWanted.lean."}
+  ]
+}
