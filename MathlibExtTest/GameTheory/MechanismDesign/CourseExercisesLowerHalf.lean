@@ -45,9 +45,9 @@ The examples use the tables, deviations and constraints from weeks 2, 4, 5, 6 an
   the nearest hundredth gives the outcome weights `(0.65, 0.35)` (still a lottery) and the charge
   `1.06`; the high type's utility becomes `−1/100`, so ex-post participation fails, and the high
   type now gains by reporting `L`.
-* Exercise 7.4, over the reals: every real rule of the week-7 instance (any lotteries, any
-  charges) scores at most `1`, and the real rule `L ↦ B`, `H ↦ A` with charges `0` and `1` is
-  feasible, scores `1` and is optimal among all real feasible rules (exact dual certificate).
+* Exercise 7.4, over the reals: every real lottery rule of the week-7 instance (any charges, with
+  or without DSIC or IR) scores at most `1`, and the real rule `L ↦ B`, `H ↦ A` with charges `0`
+  and `1` is feasible, scores `1` and is optimal among all real feasible rules (exact certificate).
 -/
 
 @[expose] public section
@@ -73,10 +73,7 @@ theorem threeUtility_eq_deviation (s j : Fin 3) :
     threeUtility s j =
       utility threeBuyer CourseExercisesCompiler.threeQ CourseExercisesCompiler.threeT 0
         ((fun _ => s : Profile ThreeTypes) 0) (Function.update (fun _ => s) 0 j) := by
-  have : Function.update (fun _ => s : Profile ThreeTypes) 0 j = fun _ => j := by
-    funext i
-    rw [Fin.fin_one_eq_zero i, Function.update_self]
-  rw [this]
+  rw [Function.update_eq_const_of_subsingleton]
   rfl
 
 /-- **Week 2 independent problem.** Besides the ties `1 → 2` and `2 → 3`, the four other cross
@@ -312,9 +309,8 @@ theorem profile_T1_eq (r : Profile T1) : r = fun _ => r 0 := by
   rw [Fin.fin_one_eq_zero i]
 
 theorem update_T1 (r : Profile T1) (i : Fin 1) (θ : Fin 2) :
-    Function.update r i θ = fun _ => θ := by
-  funext j
-  rw [Fin.fin_one_eq_zero j, Fin.fin_one_eq_zero i, Function.update_self]
+    Function.update r i θ = fun _ => θ :=
+  Function.update_eq_const_of_subsingleton i θ r
 
 /-- The buyer's utility is value of a sale times the sale weight, minus the charge. -/
 theorem utility_buyerR (Q : Profile T1 → Fin 2 → ℝ) (t : Profile T1 → Fin 1 → ℝ) (θ : Fin 2)
@@ -483,7 +479,7 @@ theorem ex7_4_score_le_one {K : Type} [Field K] [LinearOrder K] [IsStrictOrdered
   norm_num
   linarith
 
-/-! The attainer, certified over all real rules by the general compiler and checker. -/
+/-! The attainer, certified among all real feasible rules by the general compiler and checker. -/
 
 def eRgap : Row T1 (Fin 3) ≃ Fin (FinEnum.card (Row T1 (Fin 3))) := FinEnum.equiv
 def eCgap : Col T1 (Fin 3) ≃ Fin (FinEnum.card (Col T1 (Fin 3))) := FinEnum.equiv
@@ -521,7 +517,9 @@ theorem realPoint_gap_T : decodeT (realPoint eCgap xGap) = fun r i => (chargeT 0
 `t_L = 0`, `t_H = 1` is feasible (a lottery at every report, dominant-strategy incentive
 compatible and ex-post individually rational), has score `1`, and maximizes the score among all
 real feasible rules (real lotteries and signed real charges). With `ex7_4_score_le_one`, `1` is
-also the largest score of any real rule, feasible or not. -/
+also the largest score of any real lottery rule with arbitrary charges, whether or not it
+satisfies DSIC or IR. That bound needs lottery rows: `objective` also accepts raw outcome weights,
+and doubling `detQ` gives score `2`. -/
 theorem ex7_4_real_attainer :
     IsOptimalRule dsicIR (gapK ℝ) (fun r o => (detQ r o : ℝ)) (fun r i => (chargeT 0 1 r i : ℝ)) ∧
       objective (gapK ℝ) (fun r o => (detQ r o : ℝ)) (fun r i => (chargeT 0 1 r i : ℝ)) = 1 := by
