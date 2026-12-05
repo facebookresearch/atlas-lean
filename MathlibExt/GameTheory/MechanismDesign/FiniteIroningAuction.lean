@@ -32,9 +32,9 @@ single-buyer ironing results of `FiniteIroning` to the canonical incentive notio
   utilities of the lowest types, with equality when each bidder's adjacent downward constraints
   bind and its interim allocation pools.
 * The ironed auction awards the item to the bidder with the highest positive ironed virtual
-  value, breaking ties toward the lowest index, and charges Myerson payments. It is
-  dominant-strategy incentive compatible and individually rational, the lowest index gets
-  utility zero, and its expected revenue is at least that of every Bayesian
+  value, breaking ties toward the lowest bidder index, and charges Myerson payments. It is
+  dominant-strategy incentive compatible and individually rational, each bidder gets utility
+  zero at its lowest value index, and its expected revenue is at least that of every Bayesian
   incentive-compatible mechanism with feasible allocations and interim-individually-rational
   lowest types.
 
@@ -45,7 +45,7 @@ single-buyer ironing results of `FiniteIroning` to the canonical incentive notio
   parts (6.9) with the ironing inequality (6.12) and the pooling equality (6.13), and
   `revenue_le_revenue_ironedAuction` to the Theorem of §6 (p. 69) with its pointwise
   maximization (6.11). Myerson splits ties uniformly; the ironed auction here breaks them toward
-  the lowest index.
+  the lowest bidder index.
 * J. D. Hartline, *Mechanism Design and Approximation*, Chapter 3: the ironed revenue curve and
   its slopes, the ironed virtual values (Definition 3.3.8, p. 80).
 -/
@@ -295,7 +295,9 @@ theorem interimUtility_update (f : (∀ j, Fin (n j + 1)) → (Fin N → ℝ) ×
   rw [Finset.sum_congr rfl e, ← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2]
   rfl
 
-/-- The truthful interim utility in the same form. -/
+/-- The truthful interim utility of bidder `i` at its own index `k` under the product prior,
+unnormalized: the mass of `k` times the difference between `k`'s value times its interim
+allocation and its interim payment, `mₖ (vₖ Qᵢ(k) - Tᵢ(k))`. -/
 theorem interimUtility_eq (f : (∀ j, Fin (n j + 1)) → (Fin N → ℝ) × (Fin N → ℝ))
     (i : Fin N) (k : Fin (n i + 1)) :
     MechanismDesign.interimUtility (productMass P) (fun i θ ↦ bidderUtility P i (θ i)) i k f =
@@ -343,7 +345,9 @@ theorem sum_productMass_mul_payment (f : (∀ j, Fin (n j + 1)) → (Fin N → �
       ∑ i, ∑ k, (P i).mass k * finiteInterimPayment P f i k :=
   sum_productMass_mul_sum P fun θ i ↦ (f θ).2 i
 
-/-- Expected score-weighted allocation by bidder and own index. -/
+/-- **Expected score-weighted allocation.** For scores `g i k`, the expected sum over bidders of
+score times allocation equals the sum over bidders `i` and own indices `k` of the mass of `k` times
+`g i k` times bidder `i`'s interim allocation at `k`. -/
 theorem sum_productMass_mul_score (f : (∀ j, Fin (n j + 1)) → (Fin N → ℝ) × (Fin N → ℝ))
     (g : ∀ i, Fin (n i + 1) → ℝ) :
     ∑ θ, productMass P θ * ∑ i, g i (θ i) * (f θ).1 i =
@@ -407,7 +411,8 @@ variable {N : ℕ} {n : Fin N → ℕ} (P : ∀ i, FiniteValuePrior (n i))
 
 /-- The allocation of the score auction at a profile of listed-value indices: the score winner
 (`SingleItemOptimalAuction.scoreWinAlloc`) of the scores `j ↦ bar j (θ j)`. The highest positive
-score wins, ties go to the lowest index, and the item is withheld when no score is positive. -/
+score wins, ties go to the lowest bidder index, and the item is withheld when no score is
+positive. -/
 noncomputable def finiteScoreAlloc (θ : ∀ j, Fin (n j + 1)) (i : Fin N) : ℝ :=
   scoreWinAlloc (fun j ↦ bar j (θ j)) i
 
@@ -453,8 +458,11 @@ theorem finiteScoreAlloc_update_eq_of_eq {θ : ∀ j, Fin (n j + 1)} {i : Fin N}
 
 variable (bar)
 
-/-- Myerson payments of the score auction: the winner's value minus the information rents
-`∑_{l < θᵢ} (v_{l+1} - v_l) xᵢ(l, θ₋ᵢ)` of its lower indices. -/
+/-- Myerson payments of the score auction: bidder `i` pays its reported value times its own
+allocation, minus the information rents `∑_{l < θᵢ} (v_{l+1} - v_l) xᵢ(l, θ₋ᵢ)` over its lower
+value indices. Every bidder is charged, winner or not. With nondecreasing scores a bidder that does
+not win pays zero; for nonmonotone scores a bidder that does not win can be paid, even on a
+profile with no winner. -/
 noncomputable def finiteScorePayment (θ : ∀ j, Fin (n j + 1)) (i : Fin N) : ℝ :=
   (P i).value (θ i) * finiteScoreAlloc bar θ i -
     ∑ l ∈ univ.filter (fun l : Fin (n i) ↦ l.castSucc < θ i),
@@ -521,14 +529,15 @@ theorem bidderUtility_finiteScoreMechanism_nonneg (θ : ∀ j, Fin (n j + 1)) (i
     (sub_nonneg.mpr ((P i).strictMono_value (Fin.castSucc_lt_succ (i := l))).le)
     (finiteScoreAlloc_nonneg _ _)
 
-/-- **Zero utility at the lowest index.** -/
+/-- **Zero utility at the lowest value index.** A bidder whose own value index is `0` gets
+utility zero. -/
 theorem bidderUtility_finiteScoreMechanism_zero (θ : ∀ j, Fin (n j + 1)) (i : Fin N)
     (h0 : θ i = 0) : bidderUtility P i (θ i) (finiteScoreMechanism P bar θ) = 0 := by
   rw [bidderUtility_finiteScoreMechanism, h0]
   exact Finset.sum_eq_zero fun l hl ↦ absurd (mem_filter.mp hl).2 (Fin.not_lt_zero _)
 
-/-- The score auction's interim utilities at adjacent indices differ by the value gap times
-the lower interim allocation. -/
+/-- The score auction's interim utilities at adjacent value indices of a bidder differ by the
+value gap times the lower interim allocation. -/
 theorem finiteScoreMechanism_interim_binding (i : Fin N) (m : Fin (n i)) :
     (P i).value m.succ * finiteInterimAlloc P (finiteScoreMechanism P bar) i m.succ -
         finiteInterimPayment P (finiteScoreMechanism P bar) i m.succ =
@@ -559,7 +568,8 @@ theorem finiteScoreMechanism_interim_binding (i : Fin N) (m : Fin (n i)) :
   simp only [finiteScoreMechanism]
   ring
 
-/-- Equal scores at adjacent indices give equal interim allocations. -/
+/-- Any two value indices of a bidder with equal scores, adjacent or not, have equal interim
+allocations. -/
 theorem finiteInterimAlloc_finiteScoreMechanism_eq (i : Fin N) {k k' : Fin (n i + 1)}
     (h : bar i k = bar i k') :
     finiteInterimAlloc P (finiteScoreMechanism P bar) i k =
