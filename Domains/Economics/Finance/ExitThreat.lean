@@ -37,9 +37,10 @@ so that `P₂` is the firm value.
 of `δ̃` at which the manager acts, and the large shareholder's trade after each value of `ã`),
 `ExitModel.IsEquilibrium` is the Bayesian Nash equilibrium with the large shareholder, ties
 going to acting and to selling, and `ExitModel.IsBenchmarkEquilibrium` is the equilibrium
-without her. `ExitModel.agencyCost` is `E(δ̃ ã)` in Model B and `E(δ̃ (1 - ã))` in Model G,
-and `ExitModel.IsDisciplining` says that a strategy has a lower agency cost than the
-equilibrium without the large shareholder.
+without her. `ExitModel.agencyCost` is `∫_act δ dμ` in Model B and `∫_{actᶜ} δ dμ` in Model G,
+which are `E(δ̃ ã)` and `E(δ̃ (1 - ã))` when `act` is measurable, and
+`ExitModel.IsDisciplining` says that a strategy has a lower agency cost than the equilibrium
+without the large shareholder.
 
 ## Main definitions
 
@@ -173,31 +174,32 @@ after observing `ã = d`, where `d = true` means that the manager acted. -/
 -- rule sells, and `θ`, the probability of a liquidity shock, otherwise.
 def saleProb (sell : Bool → Bool) (d : Bool) : ℝ := if sell d then 1 else m.θ
 
--- `Pr(ã = d)`.
+-- `p₁ = μ(act)` and `p₀ = μ(actᶜ)`: `Pr(ã = d)` when `act` is measurable.
 def actionProb (act : Set ℝ) : Bool → ℝ
   | true => m.μ.real act
   | false => m.μ.real actᶜ
 
--- `E(ã δ̃; ã = d)`, the expectation of `ã δ̃` on the event `ã = d`.
+-- `G₁ = ∫_act δ dμ` and `G₀ = 0`: the expectation of `ã δ̃` on the event `ã = d` when `act` is
+-- measurable.
 def actionGain (act : Set ℝ) : Bool → ℝ
   | true => ∫ x in act, x ∂m.μ
   | false => 0
 
--- `Pr(sale) = q₁ Pr(ã = 1) + q₀ Pr(ã = 0)`.
+-- `Pr(sale) = q₁ p₁ + q₀ p₀`, the probability of a sale when `act` is measurable.
 def saleMass (act : Set ℝ) (sell : Bool → Bool) : ℝ :=
   m.saleProb sell true * m.actionProb act true + m.saleProb sell false * m.actionProb act false
 
--- `Pr(no sale) = (1 - q₁) Pr(ã = 1) + (1 - q₀) Pr(ã = 0)`.
+-- `Pr(no sale) = (1 - q₁) p₁ + (1 - q₀) p₀`, the probability of no sale when `act` is measurable.
 def holdMass (act : Set ℝ) (sell : Bool → Bool) : ℝ :=
   (1 - m.saleProb sell true) * m.actionProb act true +
     (1 - m.saleProb sell false) * m.actionProb act false
 
--- `E_s = E(ã δ̃ | sale) = q₁ E(ã δ̃; ã = 1) / Pr(sale)`.
+-- `E_s = q₁ G₁ / Pr(sale)`: `E(ã δ̃ | sale)` when `act` is measurable.
 def expectSale (act : Set ℝ) (sell : Bool → Bool) : ℝ :=
   m.saleProb sell true * m.actionGain act true / m.saleMass act sell
 
--- `E_ns = E(ã δ̃ | no sale) = (1 - q₁) E(ã δ̃; ã = 1) / Pr(no sale)`, read as `0` when
--- `Pr(no sale) = 0`.
+-- `E_ns = (1 - q₁) G₁ / Pr(no sale)`, read as `0` when `Pr(no sale) = 0`: `E(ã δ̃ | no sale)`
+-- when `act` is measurable and `Pr(no sale) > 0`.
 def expectHold (act : Set ℝ) (sell : Bool → Bool) : ℝ :=
   (1 - m.saleProb sell true) * m.actionGain act true / m.holdMass act sell
 
@@ -219,7 +221,7 @@ def expectedPrice (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool) (d 
 def payoff (P : AgencyProblem) (π δ : ℝ) (d : Bool) : ℝ :=
   m.ω₁ * π + m.ω₂ * (m.ν + P.sign * (if d then δ else 0)) - P.sign * (if d then m.β else 0)
 
--- `E(V; ã = d)` for the firm's value `V = ν + s ã δ̃`.
+-- `ν p_d + s G_d`: `E(V; ã = d)` for the firm's value `V = ν + s ã δ̃` when `act` is measurable.
 def valueOn (P : AgencyProblem) (act : Set ℝ) (d : Bool) : ℝ :=
   m.ν * m.actionProb act d + P.sign * m.actionGain act d
 
@@ -228,18 +230,22 @@ agency problem `P`, let `s = -1` in Model B and `s = 1` in Model G, so that the 
 `V = ν + s ã δ̃`. The manager acts exactly when `δ̃ ∈ act`. When not forced to sell, the large
 shareholder sells after observing `ã = d` exactly when `sell d`, where `d = true` means that the
 manager acted. Let `q_d = 1` if `sell d` and `q_d = θ` otherwise, `p₁ = μ(act)`,
-`p₀ = μ(actᶜ)` and `G = ∫_act δ dμ = E(ã δ̃)`. The probability of a sale is
-`q₁ p₁ + q₀ p₀`, that of no sale is `(1 - q₁) p₁ + (1 - q₀) p₀`, the market's expectations of
-`ã δ̃` are `E_s = q₁ G / Pr(sale)` after a sale and `E_ns = (1 - q₁) G / Pr(no sale)` after no
-sale, with `E_ns` read as `0` when `Pr(no sale) = 0`, and the period-1 price is `ν + s E_s`
-after a sale and `ν + s E_ns` after no sale. The profile is an equilibrium when
+`p₀ = μ(actᶜ)`, `G₁ = ∫_act δ dμ`, `G₀ = 0`, `Pr(sale) = q₁ p₁ + q₀ p₀`,
+`Pr(no sale) = (1 - q₁) p₁ + (1 - q₀) p₀`, `E_s = q₁ G₁ / Pr(sale)` and
+`E_ns = (1 - q₁) G₁ / Pr(no sale)`, with `E_ns` read as `0` when `Pr(no sale) = 0`. When `act`
+is measurable, `p_d = Pr(ã = d)`, `G₁ = E(ã δ̃)`, `Pr(sale)` and `Pr(no sale)` are the
+probabilities of a sale and of no sale, `E_s` and `E_ns` are the market's expectations of `ã δ̃`
+after a sale and after no sale, and `ν p_d + s G_d = E(V; ã = d)`. The period-1 price is
+`ν + s E_s` after a sale and `ν + s E_ns` after no sale. The profile is an equilibrium when
 * for every real `δ`, `δ ∈ act` exactly when `U(δ, 0) ≤ U(δ, 1)`, where
   `U(δ, d) = ω₁ π_d + ω₂ (ν + s d δ) - s d β` and
   `π_d = q_d (ν + s E_s) + (1 - q_d) (ν + s E_ns)`, so that ties go to acting;
-* for each `d`, `sell d` exactly when `E(V; ã = d) ≤ (ν + s E_s) Pr(ã = d)`, so that ties go
-  to selling.
+* for each `d`, `sell d` exactly when `ν p_d + s G_d ≤ (ν + s E_s) p_d`, so that ties go to
+  selling.
 
-When `Pr(ã = d) > 0` the second clause reads `E(V | ã = d) ≤ ν + s E_s`.
+When `act` is measurable and `Pr(ã = d) > 0` the second clause reads
+`E(V | ã = d) ≤ ν + s E_s`. The first clause asks for optimality at every real `δ`; Admati and
+Pfleiderer require it for every realization of `δ̃`.
 
 Admati and Pfleiderer's version: when not forced to sell, "L chooses to sell her shares if the
 expected value of the firm given all her information is smaller than P₁, the price at which she
@@ -250,7 +256,7 @@ require restrictions on out-of-equilibrium beliefs. This is not necessary when �
 this case exit always occurs with positive probability."
 
 Correction: two conventions settle the events of probability zero. (1) After an observation
-`ã = d` with `Pr(ã = d) = 0` she sells, as the second clause is then `0 ≤ 0`. (2) When
+`ã = d` with `p_d = 0` she sells, as the second clause is then `0 ≤ 0`. (2) When
 `Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`. They fix her trade
 and the price after events of probability zero, restrictions of the kind footnote 9 calls
 unnecessary when `θ > 0`; they are a correction, since no sale can have probability zero
@@ -264,15 +270,16 @@ def IsEquilibrium (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool) : P
       m.payoff P (m.expectedPrice P act sell true) δ true) ∧
     ∀ d, sell d = true ↔ m.valueOn P act d ≤ m.priceSale P act sell * m.actionProb act d
 
--- The period-1 price without the large shareholder, `E(V) = ν + s E(ã δ̃)`.
+-- The period-1 price without the large shareholder, `ν + s ∫_act δ dμ`: `E(V)` when `act` is
+-- measurable.
 def benchmarkPrice (P : AgencyProblem) (act : Set ℝ) : ℝ :=
   m.ν + P.sign * ∫ x in act, x ∂m.μ
 
 /-- **Equilibrium of the exit model without the large shareholder.** In the exit model `m` with
 agency problem `P`, let `s = -1` in Model B and `s = 1` in Model G. Without the large
-shareholder nothing is public in period 1, so the period-1 price is
-`P₁ = E(V) = ν + s ∫_act δ dμ` whatever the manager does. The manager's strategy `act` is an
-equilibrium when, for every real `δ`, `δ ∈ act` exactly when `U(δ, 0) ≤ U(δ, 1)`, where
+shareholder nothing is public in period 1, so the period-1 price is `P₁ = ν + s ∫_act δ dμ`
+whatever the manager does; it is `E(V)` when `act` is measurable. The manager's strategy `act`
+is an equilibrium when, for every real `δ`, `δ ∈ act` exactly when `U(δ, 0) ≤ U(δ, 1)`, where
 `U(δ, d) = ω₁ P₁ + ω₂ (ν + s d δ) - s d β`, so that ties go to acting. Admati and Pfleiderer
 require this for every realization of `δ̃`.
 
@@ -283,8 +290,8 @@ def IsBenchmarkEquilibrium (P : AgencyProblem) (act : Set ℝ) : Prop :=
     m.payoff P (m.benchmarkPrice P act) δ false ≤ m.payoff P (m.benchmarkPrice P act) δ true
 
 /-- **Agency cost in the exit model.** For the manager's strategy `act`, the set of realizations
-of `δ̃` at which he acts: `∫_act δ dμ = E(δ̃ ã)` in Model B and
-`∫_{actᶜ} δ dμ = E(δ̃ (1 - ã))` in Model G.
+of `δ̃` at which he acts: `∫_act δ dμ` in Model B and `∫_{actᶜ} δ dμ` in Model G. When `act` is
+measurable these are `E(δ̃ ã)` and `E(δ̃ (1 - ã))`.
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1. -/
@@ -422,8 +429,8 @@ theorem valueOn_le_iff (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool
     ring
   rw [← sub_nonneg, h, sub_nonneg]
 
--- The price after a sale is the expected firm value given a sale:
--- `P₁(sale) Pr(sale) = q₁ E(V; ã = 1) + q₀ E(V; ã = 0)`.
+-- `P₁(sale) Pr(sale) = q₁ (ν p₁ + s G₁) + q₀ (ν p₀ + s G₀)`: when `act` is measurable, the price
+-- after a sale is the expected firm value given a sale.
 theorem priceSale_mul_saleMass (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool)
     (h : m.saleMass act sell ≠ 0) :
     m.priceSale P act sell * m.saleMass act sell =
@@ -434,8 +441,9 @@ theorem priceSale_mul_saleMass (P : AgencyProblem) (act : Set ℝ) (sell : Bool 
   simp only [saleMass]
   ring
 
--- The price after no sale is the expected firm value given no sale, when no sale has positive
--- probability: `P₁(no sale) Pr(no sale) = (1 - q₁) E(V; ã = 1) + (1 - q₀) E(V; ã = 0)`.
+-- `P₁(no sale) Pr(no sale) = (1 - q₁) (ν p₁ + s G₁) + (1 - q₀) (ν p₀ + s G₀)` when
+-- `Pr(no sale) ≠ 0`: when `act` is measurable, the price after no sale is then the expected firm
+-- value given no sale.
 theorem priceHold_mul_holdMass (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool)
     (h : m.holdMass act sell ≠ 0) :
     m.priceHold P act sell * m.holdMass act sell =
