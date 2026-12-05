@@ -15,7 +15,19 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Bounds for the log CDF of a finite triangular grid -/
+/-! # Per-cell estimates for the log CDF of a finite triangular grid
+
+Four inequalities for comparing a finite triangular grid with its continuum expression, one cell
+or one log term at a time. With `L(v, d) = triangularLogTerm v d = log(1 + (exp d - 1)/v)`:
+
+* `div_le_triangularLogTerm`: `d / v ≤ L(v, d)` for `v ≥ 1` and every real `d`;
+* `triangularLogTerm_le`: `L(v, d) ≤ exp D · d / v` for `v > 0` and `0 ≤ d ≤ D`;
+* `Q_sub_le_R_sub_le`: `a (Q a - Q b) ≤ R a - R b ≤ b (Q a - Q b)` for `1 < a ≤ b`;
+* `R_sub_le_of_ge`: `R v - R w ≤ (2 / (a² - 1)) (w - v)` for `1 < a ≤ v ≤ w`.
+
+Each bounds a single log term or the change of `R` over a single interval. None of them sums the
+errors over a grid, and this module proves no convergence result for the grid objective.
+-/
 
 @[expose] public section
 
@@ -23,7 +35,9 @@ open Real Set Filter Topology Finset
 
 namespace MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
 
-/-- Jensen's inequality compares the log-CDF increment to the linearized increment. -/
+/-- For `v ≥ 1` and every real `d`, `d / v ≤ triangularLogTerm v d = log(1 + (exp d - 1)/v)`.
+The restriction on `v` is needed: at `v = 1/2` and `d = log 2` the left side is `log 4` and the
+right side is `log 3`. -/
 lemma div_le_triangularLogTerm {v d : ℝ} (hv : 1 ≤ v) : d / v ≤ triangularLogTerm v d := by
   have hv0 : 0 < v := zero_lt_one.trans_le hv
   have hs : v⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hv
@@ -40,7 +54,8 @@ lemma div_le_triangularLogTerm {v d : ℝ} (hv : 1 ≤ v) : d / v ≤ triangular
   have hlog := Real.strictMonoOn_log.monotoneOn (Real.exp_pos (d / v)) hpos h
   simpa [triangularLogTerm, Real.log_exp] using hlog
 
-/-- A uniform bound for the exponential error on a finite collection of increments. -/
+/-- For `v > 0` and `0 ≤ d ≤ D`, `triangularLogTerm v d ≤ exp D * (d / v)`. This bounds one log
+term; the same factor `exp D` serves every increment `d ∈ [0, D]`. -/
 lemma triangularLogTerm_le {v d D : ℝ} (hv : 0 < v) (hd : 0 ≤ d) (hD : d ≤ D) :
     triangularLogTerm v d ≤ Real.exp D * (d / v) := by
   have he : 0 ≤ Real.exp d - 1 := sub_nonneg.mpr (Real.one_le_exp_iff.mpr hd)
@@ -61,7 +76,8 @@ lemma triangularLogTerm_le {v d D : ℝ} (hv : 0 < v) (hd : 0 ≤ d) (hD : d ≤
       rw [mul_div_assoc]
       exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hD) (div_nonneg hd hv.le)
 
-/-- Compare the change of `R` over a cell with the change of `Q`, using `R' = p Q'`. -/
+/-- For `1 < a ≤ b`, the drop of `R` over `[a, b]` lies between the endpoint multiples of the drop
+of `Q`: `a * (Q a - Q b) ≤ R a - R b` and `R a - R b ≤ b * (Q a - Q b)`. -/
 lemma Q_sub_le_R_sub_le {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
     a * (Q a - Q b) ≤ R a - R b ∧ R a - R b ≤ b * (Q a - Q b) := by
   have hd (c : ℝ) {x : ℝ} (hx : 1 < x) :
@@ -87,7 +103,9 @@ lemma Q_sub_le_R_sub_le {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
   · linarith [hl ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab]
   · linarith [hu ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab]
 
-/-- An explicit uniform derivative bound for `R` on any tail bounded away from `1`. -/
+/-- For `1 < a ≤ v ≤ w`, the drop of `R` between the prices `v` and `w` is at most
+`(2 / (a ^ 2 - 1)) * (w - v)`. This is a bound on a finite difference of `R`, uniform over prices
+at least `a`. -/
 lemma R_sub_le_of_ge {a v w : ℝ} (ha : 1 < a) (hav : a ≤ v) (hvw : v ≤ w) :
     R v - R w ≤ (2 / (a ^ 2 - 1)) * (w - v) := by
   let c : ℝ := 2 / (a ^ 2 - 1)
