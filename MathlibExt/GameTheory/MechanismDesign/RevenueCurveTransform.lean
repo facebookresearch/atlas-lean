@@ -24,8 +24,10 @@ satisfies `0 ≤ a < 1`.
 
 * **Tailoring.** `tailor r a q = min (r q) (r(a)(1 - q)/(1 - a))` equals `r` on `[0, a]` and the
   chord from `(a, r(a))` to `(1, 0)` on `[a, 1]`. It is concave, continuous when `r` is, keeps
-  `r(0)` and lies below `r`, so with `r(0) ≥ 0` no price sells with larger probability
-  (`tailor_sellQuantile_le`). If moreover `r(0) ≥ 0` and `∂₊r ≤ κ` on `[a, 1)` for some `κ ≥ 0`,
+  `r(0)` and lies below `r`. With `r(0) ≥ 0`, the supremum of the selling quantiles does not
+  increase at any price (`tailor_sellQuantile_le`); it need not be attained. For `r` continuous
+  on `[0, 1]`, `valueLaw_real_Ici` identifies these suprema with sale probabilities. Independently
+  of continuity, if `r(0) ≥ 0` and `∂₊r ≤ κ` on `[a, 1)` for some `κ ≥ 0`,
   then `Pr[∂₊r(U) ≥ x]` is unchanged for every `x > κ` (`virtualLaw_tailor_real_Ici`).
 * **Chopping.** If `r` is also nondecreasing on `[0, a]`, then `chop r a` equals `r - r(0)` on
   `[0, a]` and the line from `(a, r(a) - r(0))` to `(1, 0)` on `[a, 1]`. It is concave, continuous
@@ -57,10 +59,11 @@ private lemma nonneg_of_concave (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0
   simp only [smul_eq_mul, mul_zero, mul_one, zero_add] at this
   nlinarith [mul_nonneg (by linarith [hq.2] : (0 : ℝ) ≤ 1 - q) h0, mul_nonneg hq.1 h1]
 
-/-- The chord of `r` from `(a, r a)` to `(1, 0)`. -/
+/-- The affine function `q ↦ r(a)(1 - q)/(1 - a)`. For `a ≠ 1` it takes the values `r(a)` at
+`a` and `0` at `1`; for `a = 1` it is identically zero. -/
 noncomputable def chord (r : ℝ → ℝ) (a q : ℝ) : ℝ := r a * (1 - q) / (1 - a)
 
-/-- Tailoring at `a`: the minimum of `r` and its chord from `(a, r(a))` to `(1, 0)`. For a
+/-- Tailoring at `a`: the pointwise minimum of `r(q)` and `r(a)(1 - q)/(1 - a)`. For a
 concave `r` with `r(1) ≥ 0` and `0 ≤ a < 1` this is `r` on `[0, a]` and the chord on `[a, 1]`
 (`tailor_eq_of_le`, `tailor_eq_of_ge`). It is the edit in the proof of Lemma 2 of Jin, Lu, Qi,
 Tang and Xiao, arXiv:1811.00763. -/
@@ -132,7 +135,8 @@ lemma tailor_one (hr : ConcaveOn ℝ (Icc 0 1) r) (h1 : 0 ≤ r 1) (ha0 : 0 ≤ 
     tailor r a 1 = 0 := by
   rw [tailor_eq_of_ge hr h1 ha0 ha1 ha1.le le_rfl]; simp [chord]
 
-/-- The chord from `(a, r(a))` to `(1, 0)` is concave on `[0, 1]`. -/
+/-- For every real cut `a`, the affine function `q ↦ r(a)(1 - q)/(1 - a)` is concave on `[0, 1]`.
+At `a = 1` it is the zero function. -/
 lemma concaveOn_chord (a : ℝ) : ConcaveOn ℝ (Icc 0 1) (chord r a) := by
   refine ⟨convex_Icc 0 1, fun x _ y _ s t _ _ hst => le_of_eq ?_⟩
   simp only [chord, smul_eq_mul]
@@ -151,15 +155,17 @@ theorem continuousOn_tailor (hc : ContinuousOn r (Icc 0 1)) (a : ℝ) :
   ContinuousOn.inf hc
     ((continuous_const.mul (continuous_const.sub continuous_id)).div_const _).continuousOn
 
-/-- If `s ≤ r` on `[0, 1]` and `s(0) ≥ 0`, then at every price the largest quantile that `s`
-sells is at most the one that `r` sells. -/
+/-- If `s ≤ r` on `[0, 1]` and `s(0) ≥ 0`, then for every real price `p`, the supremum of the
+quantiles `q ∈ [0, 1]` with `p q ≤ s(q)` is at most the supremum for `r`. Neither supremum is
+required to be attained. -/
 theorem sellQuantile_mono {s : ℝ → ℝ} (h0 : 0 ≤ s 0)
     (hle : ∀ q ∈ Icc (0 : ℝ) 1, s q ≤ r q) (p : ℝ) : sellQuantile s p ≤ sellQuantile r p :=
   csSup_le_csSup (bddAbove_sellSet p) ⟨0, zero_mem_sellSet h0 p⟩
     (fun q hq => ⟨hq.1, le_trans hq.2 (hle q hq.1)⟩)
 
-/-- For a concave `r` with `r(0), r(1) ≥ 0` and `0 ≤ a < 1`, tailoring at `a` does not raise the
-largest quantile sold at any price. -/
+/-- For a concave `r` on `[0, 1]` with `r(0), r(1) ≥ 0` and `0 ≤ a < 1`, tailoring at `a` does
+not raise the supremum of the selling quantiles at any real price. This comparison does not
+require a largest selling quantile to exist. -/
 theorem tailor_sellQuantile_le (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
     (ha0 : 0 ≤ a) (ha1 : a < 1) (p : ℝ) :
     sellQuantile (tailor r a) p ≤ sellQuantile r p :=
@@ -169,7 +175,8 @@ private lemma rightSlope_eq_of_eventuallyEq {f g : ℝ → ℝ} {u : ℝ} (h : f
     (hu : f u = g u) : rightSlope f u = rightSlope g u :=
   h.derivWithin_eq hu
 
-/-- The chord from `(a, r(a))` to `(1, 0)` has right derivative `-r(a)/(1 - a)` everywhere. -/
+/-- For any real `a` and `u`, the right derivative of `q ↦ r(a)(1 - q)/(1 - a)` at `u` is
+`-r(a)/(1 - a)`, including the zero slope of the zero function when `a = 1`. -/
 lemma rightSlope_chord (u : ℝ) : rightSlope (chord r a) u = -r a / (1 - a) := by
   have h : HasDerivAt (fun q => r a * (1 - q) / (1 - a)) (r a * (-1) / (1 - a)) u :=
     (((hasDerivAt_id' u).const_sub 1).const_mul (r a)).div_const (1 - a)
