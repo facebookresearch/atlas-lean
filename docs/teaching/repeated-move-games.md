@@ -22,3 +22,12 @@ Use this guide with the week’s lesson, which gives the game or loss sequence. 
 | 12. Zero-sum saddle gaps | [`externalRegret`](../../MathlibExt/GameTheory/Regret.lean#L127), [`avgStrategy`](../../MathlibExt/Probability/LearningTheory/NoRegretEquilibrium.lean#L54) | [Compare the averaged gap after six and eight rounds with the last-profile gap.](../../MathlibExtTest/GameTheory/MatrixGameCycling.lean#L44-L67) |
 | 13. The continuous-time limit | [`update`](../../CSLibExt/MachineLearning/Hedge.lean#L70), [`IsSolution`](../../Domains/Biology/Dynamics/Replicator.lean#L65) | [Calculate the derivative at zero, then replace the learning rate h by 3h.](../../DomainsTest/Biology/Dynamics/ReplicatorExpStep.lean#L93-L106) |
 | 14. Recommendation audit | [`IsCoarseCorrelatedEq`](../../MathlibExt/GameTheory/NoRegretDynamics.lean#L81), [`IsCorrelatedEq`](../../MathlibExt/GameTheory/CorrelatedEquilibrium.lean#L82), [`IsSwitchingCorrelatedEq`](../../MathlibExt/GameTheory/ApproximateCorrelatedSmoothness.lean#L47) | [Find the three least tolerances for the same diagonal law. Which deviations does each rule out?](examples/RepeatedMoveGames.lean#L24-L62) |
+
+## Run the capstone
+
+From the repository root, build the imports and check the three error thresholds:
+
+```sh
+lake build MathlibExtTest.GameTheory.CyclicRecommendation MathlibExt.GameTheory.ApproximateCorrelatedSmoothness
+lake env lean docs/teaching/examples/RepeatedMoveGames.lean
+```
