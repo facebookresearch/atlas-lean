@@ -67,32 +67,31 @@ private theorem translate_fibre_card_le (n r j : ℕ) :
     simp only [Finset.mem_insert, Finset.mem_singleton]
     omega
 
+/-- If `|k - r| < m` for every `k ∈ [1, n]`, then `∑_{k=1}^{n} g |k - r| ≤ 2 ∑_{j < m} g j` for
+`g ≥ 0`. -/
+private theorem sum_translate_le_of_lt (n r m : ℕ) (g : ℕ → ℝ) (hg : ∀ j, 0 ≤ g j)
+    (hm : ∀ k, 1 ≤ k → k ≤ n → ((k : ℤ) - (r : ℤ)).natAbs < m) :
+    ∑ k ∈ Finset.Icc 1 n, g ((k : ℤ) - (r : ℤ)).natAbs
+      ≤ 2 * ∑ j ∈ Finset.range m, g j := by
+  apply sum_reindex_le_card_smul (Finset.Icc 1 n)
+    (fun k => ((k : ℤ) - (r : ℤ)).natAbs) g hg (Finset.range m) ?_ 2 ?_
+  · intro k hk
+    rw [Finset.mem_Icc] at hk
+    exact Finset.mem_range.2 (hm k hk.1 hk.2)
+  · intro j _; exact translate_fibre_card_le n r j
+
 /-- `∑_{k=1}^{n} g |k - r| ≤ 2 ∑_{j=0}^{n} g j` for `r ≤ n` and `g ≥ 0`. -/
 theorem sum_translate_le (n r : ℕ) (hr : r ≤ n) (g : ℕ → ℝ) (hg : ∀ j, 0 ≤ g j) :
     ∑ k ∈ Finset.Icc 1 n, g ((k : ℤ) - (r : ℤ)).natAbs
-      ≤ 2 * ∑ j ∈ Finset.range (n + 1), g j := by
-  apply sum_reindex_le_card_smul (Finset.Icc 1 n)
-    (fun k => ((k : ℤ) - (r : ℤ)).natAbs) g hg (Finset.range (n + 1)) ?_ 2 ?_
-  · intro k hk
-    rw [Finset.mem_Icc] at hk
-    simp only [Finset.mem_range]
-    have : ((k : ℤ) - (r : ℤ)).natAbs ≤ n := by omega
-    omega
-  · intro j _; exact translate_fibre_card_le n r j
+      ≤ 2 * ∑ j ∈ Finset.range (n + 1), g j :=
+  sum_translate_le_of_lt n r (n + 1) g hg (fun k _ _ => by omega)
 
 /-- `∑_{k=1}^{n} g |k - r| ≤ 2 ∑_{j=0}^{n-1} g j` for `1 ≤ r ≤ n` and `g ≥ 0`. -/
 theorem sum_translate_le_range (n r : ℕ) (hr1 : 1 ≤ r) (hrn : r ≤ n) (g : ℕ → ℝ)
     (hg : ∀ j, 0 ≤ g j) :
     ∑ k ∈ Finset.Icc 1 n, g ((k : ℤ) - (r : ℤ)).natAbs
-      ≤ 2 * ∑ j ∈ Finset.range n, g j := by
-  apply sum_reindex_le_card_smul (Finset.Icc 1 n)
-    (fun k => ((k : ℤ) - (r : ℤ)).natAbs) g hg (Finset.range n) ?_ 2 ?_
-  · intro k hk
-    rw [Finset.mem_Icc] at hk
-    simp only [Finset.mem_range]
-    have : ((k : ℤ) - (r : ℤ)).natAbs ≤ n - 1 := by omega
-    omega
-  · intro j _; exact translate_fibre_card_le n r j
+      ≤ 2 * ∑ j ∈ Finset.range n, g j :=
+  sum_translate_le_of_lt n r n g hg (fun k _ _ => by omega)
 
 /-- `2 S u ≤ 2 sup_{x ∈ Λ} S x` for `u ∈ Λ`. -/
 theorem sum_le_two_mul_sup' {α : Type*} (Λ : Finset α) (hne : Λ.Nonempty)
@@ -100,23 +99,26 @@ theorem sum_le_two_mul_sup' {α : Type*} (Λ : Finset α) (hne : Λ.Nonempty)
     2 * S u ≤ 2 * Λ.sup' hne S :=
   mul_le_mul_of_nonneg_left (Finset.le_sup' S hu) (by norm_num)
 
+/-- If `Λ` is nonempty, `u ∈ Λ`, `q k ≤ μ u |k - r|` for all `k`, and
+`∑_{k=1}^{n} μ u |k - r| ≤ 2 ∑_{j ∈ T} μ u j`, then
+`∑_{k=1}^{n} q k ≤ 2 sup_{x ∈ Λ} ∑_{j ∈ T} μ x j`. -/
+private theorem revealment_sum_bound_of_translate {α : Type*} (Λ : Finset α)
+    (hne : Λ.Nonempty) (μ : α → ℕ → ℝ) (n r : ℕ) (T : Finset ℕ) (u : α) (hu : u ∈ Λ) (q : ℕ → ℝ)
+    (hcomp : ∀ k, q k ≤ μ u ((k : ℤ) - (r : ℤ)).natAbs)
+    (hT : ∑ k ∈ Finset.Icc 1 n, μ u ((k : ℤ) - (r : ℤ)).natAbs ≤ 2 * ∑ j ∈ T, μ u j) :
+    ∑ k ∈ Finset.Icc 1 n, q k ≤ 2 * Λ.sup' hne (fun x => ∑ j ∈ T, μ x j) :=
+  (Finset.sum_le_sum (fun k _ => hcomp k)).trans
+    (hT.trans (sum_le_two_mul_sup' Λ hne (fun x => ∑ j ∈ T, μ x j) u hu))
+
 /-- If `q k ≤ μ u |k - r|`, then `∑_{k=1}^{n} q k ≤ 2 sup_{x ∈ Λ} ∑_{j ≤ n} μ x j`. -/
 theorem revealment_sum_bound {α : Type*} (Λ : Finset α) (hne : Λ.Nonempty)
     (μ : α → ℕ → ℝ) (hμ : ∀ x j, 0 ≤ μ x j) (n r : ℕ) (hr : r ≤ n)
     (u : α) (hu : u ∈ Λ) (q : ℕ → ℝ)
     (hcomp : ∀ k, q k ≤ μ u ((k : ℤ) - (r : ℤ)).natAbs) :
     ∑ k ∈ Finset.Icc 1 n, q k
-      ≤ 2 * Λ.sup' hne (fun x => ∑ j ∈ Finset.range (n + 1), μ x j) := by
-  have hA : ∑ k ∈ Finset.Icc 1 n, q k
-      ≤ ∑ k ∈ Finset.Icc 1 n, μ u ((k : ℤ) - (r : ℤ)).natAbs :=
-    Finset.sum_le_sum (fun k _ => hcomp k)
-  have hB : ∑ k ∈ Finset.Icc 1 n, μ u ((k : ℤ) - (r : ℤ)).natAbs
-      ≤ 2 * ∑ j ∈ Finset.range (n + 1), μ u j :=
-    sum_translate_le n r hr (μ u) (hμ u)
-  have hC : 2 * ∑ j ∈ Finset.range (n + 1), μ u j
       ≤ 2 * Λ.sup' hne (fun x => ∑ j ∈ Finset.range (n + 1), μ x j) :=
-    sum_le_two_mul_sup' Λ hne (fun x => ∑ j ∈ Finset.range (n + 1), μ x j) u hu
-  exact hA.trans (hB.trans hC)
+  revealment_sum_bound_of_translate Λ hne μ n r (Finset.range (n + 1)) u hu q hcomp
+    (sum_translate_le n r hr (μ u) (hμ u))
 
 /-- Variant of `revealment_sum_bound` with `1 ≤ r` and the sum over `j < n`. -/
 theorem revealment_sum_bound_range {α : Type*} (Λ : Finset α) (hne : Λ.Nonempty)
@@ -124,17 +126,9 @@ theorem revealment_sum_bound_range {α : Type*} (Λ : Finset α) (hne : Λ.Nonem
     (u : α) (hu : u ∈ Λ) (q : ℕ → ℝ)
     (hcomp : ∀ k, q k ≤ μ u ((k : ℤ) - (r : ℤ)).natAbs) :
     ∑ k ∈ Finset.Icc 1 n, q k
-      ≤ 2 * Λ.sup' hne (fun x => ∑ j ∈ Finset.range n, μ x j) := by
-  have hA : ∑ k ∈ Finset.Icc 1 n, q k
-      ≤ ∑ k ∈ Finset.Icc 1 n, μ u ((k : ℤ) - (r : ℤ)).natAbs :=
-    Finset.sum_le_sum (fun k _ => hcomp k)
-  have hB : ∑ k ∈ Finset.Icc 1 n, μ u ((k : ℤ) - (r : ℤ)).natAbs
-      ≤ 2 * ∑ j ∈ Finset.range n, μ u j :=
-    sum_translate_le_range n r hr1 hrn (μ u) (hμ u)
-  have hC : 2 * ∑ j ∈ Finset.range n, μ u j
       ≤ 2 * Λ.sup' hne (fun x => ∑ j ∈ Finset.range n, μ x j) :=
-    sum_le_two_mul_sup' Λ hne (fun x => ∑ j ∈ Finset.range n, μ x j) u hu
-  exact hA.trans (hB.trans hC)
+  revealment_sum_bound_of_translate Λ hne μ n r (Finset.range n) u hu q hcomp
+    (sum_translate_le_range n r hr1 hrn (μ u) (hμ u))
 
 /-- Two-endpoint version: for an edge with endpoints `u`, `v`, the summed revealment is at most `4
 sup_{x ∈ Λ} ∑_{j ≤ n} μ x j`. -/

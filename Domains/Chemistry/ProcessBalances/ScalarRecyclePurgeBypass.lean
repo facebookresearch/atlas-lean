@@ -26,9 +26,14 @@ to the downstream mixer; its total need not equal the total sent to the unit.
 ## References
 
 * *Introduction to Chemical Engineering Processes*, Wikibooks,
-  [How to Analyze a Recycle System][recycle], “Differences between Recycle and
-  non-Recycle systems” and “Degree of Freedom Analysis of Recycle Systems”
-  (nonselective splitting and overall steady balances).
+  [How to Analyze a Recycle System][recycle]: “Differences between Recycle and
+  non-Recycle systems” (balances on the splitting and the recombination points), with
+  its subsections “Assumptions at the Splitting Point” (the split streams have equal
+  composition, and the split ratio is a common further specification) and
+  “Assumptions at the Recombination Point”, and the section “Suggested Solving Method”
+  (start from overall system balances). The chapter covers neither purge nor bypass:
+  the purge, the bypass and the closed forms, such as the loop flow `f₀ / (1 - r)`,
+  the case `r = 1` and the mixture composition as a convex combination, are derived here.
 
 [recycle]: https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System
 -/
@@ -56,10 +61,15 @@ namespace Domains.Chemistry.ProcessBalances
   with weights given by their shares of the outlet total. Zero-total inlets
   are omitted and are not assigned a composition.
 
-Source for the process balances: *Introduction to Chemical Engineering Processes*,
-Wikibooks, [How to Analyze a Recycle System](https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System),
-“Differences between Recycle and non-Recycle systems” and “Degree of Freedom Analysis of Recycle
-Systems”. -/
+Source for the splitting, recombination and overall balances: *Introduction to Chemical
+Engineering Processes*, Wikibooks,
+[How to Analyze a Recycle System](https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System),
+“Differences between Recycle and non-Recycle systems”, with its subsections “Assumptions at the
+Splitting Point” (split streams have equal composition; the split ratio is often specified) and
+“Assumptions at the Recombination Point”, and the section “Suggested Solving Method” (start from
+overall system balances). The chapter covers neither purge nor bypass: the purge, the bypass and
+the closed forms above (`f₀ / (1 - r)`, the case `r = 1`, the purge values and the mixture
+composition as a convex combination) are derived here. -/
 public theorem scalar_recycle_purge_bypass :
     (∀ f₀ r f : ℝ, 0 ≤ f₀ → 0 ≤ r → r < 1 →
       (f = f₀ + r * f ↔ f = f₀ / (1 - r))) ∧

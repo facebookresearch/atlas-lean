@@ -9,15 +9,26 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.TrinomialCoefficient
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.RingTheory.PowerSeries.Substitution
+import MathlibExt.Combinatorics.Enumerative.RiordanArraySum
+import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Ring.GeomSum
-import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
 # Weighted trinomial diagonals
+
+For `n > 0` and an arbitrary rational formal power series `f`, Otmani's Theorem 32 expresses
+the general weighted diagonal sum as the coefficient of degree `2 * n` in a prefactor
+times a substitution into `f`. Riordan summation (`riordan_array_sum_eq_coeff_subst`)
+expands the substituted series, and the rational-series trinomial formula
+(`trinomialCoefficient_eq_coeff`) evaluates the resulting coefficient terms. Lemma 31
+(`trinomialCoefficient_absorption`) combines the shifted terms to recover the weight
+`n / (n - k)`.
 
 We encode the signed diagonal in powers of `P = X - X ^ 2 + X ^ 3`.
 Differentiation accounts for the weight, and the resulting geometric sum is evaluated by
@@ -27,6 +38,8 @@ The coefficients of `X * P' / (1 - P)` match every third positive-index term of 
 -/
 
 namespace MetaMathlibExt
+
+section
 
 open Polynomial
 open scoped BigOperators PowerSeries
@@ -345,5 +358,155 @@ public theorem two_pow_mul_sum_trinomialCoefficient_diagonal_weighted (l : ℕ �
     show n - k + k = n by omega] at hc
   rw [hc, ← mul_div_assoc]
   ring
+
+end
+
+open PowerSeries
+
+-- The two shifted terms of Otmani's Lemma 31. When `k < d` the formal
+-- product is a polynomial of degree at most `2 * s + 1`, not a term at index zero.
+private theorem coeff_diagonal_shift (s k d : ℕ) (hd : d ≤ 2) :
+    coeff (2 * (s + 1)) ((1 - X + X ^ 2) ^ s * (X ^ (2 - d) * (1 - X) ^ d) *
+      (1 - X)⁻¹ * (X * (1 - X)⁻¹) ^ k : PowerSeries ℚ) =
+      if d ≤ k then (trinomialCoefficient s (k - d) : ℚ) else 0 := by
+  let B : PowerSeries ℚ := 1 - X
+  let A : PowerSeries ℚ := 1 - X + X ^ 2
+  let Y : PowerSeries ℚ := X * B⁻¹
+  have hB : B * B⁻¹ = 1 := PowerSeries.mul_inv_cancel B (by simp [B])
+  have hBY : B * Y = X := by
+    calc B * Y = (B * B⁻¹) * X := by dsimp only [Y]; ac_rfl
+      _ = X := by rw [hB, one_mul]
+  change coeff (2 * (s + 1)) (A ^ s * (X ^ (2 - d) * B ^ d) * B⁻¹ * Y ^ k) = _
+  by_cases h : d ≤ k
+  · have hdY : B ^ d * Y ^ k = X ^ d * Y ^ (k - d) := by
+      rw [show Y ^ k = Y ^ d * Y ^ (k - d) by rw [← pow_add, Nat.add_sub_of_le h],
+        ← mul_assoc, ← mul_pow, hBY]
+    rw [ite_eq_left h, show A ^ s * (X ^ (2 - d) * B ^ d) * B⁻¹ * Y ^ k =
+        (X ^ (2 - d) * X ^ d) * (A ^ s * B⁻¹ * Y ^ (k - d)) by
+      calc
+        _ = X ^ (2 - d) * (A ^ s * B⁻¹) * (B ^ d * Y ^ k) := by ac_rfl
+        _ = _ := by rw [hdY]; ac_rfl,
+      ← pow_add, Nat.sub_add_cancel hd, show 2 * (s + 1) = 2 * s + 2 by omega,
+      coeff_X_pow_mul]
+    exact (trinomialCoefficient_eq_coeff s (k - d)).symm
+  · rw [ite_eq_right h]
+    have hcancel : B ^ d * B⁻¹ * Y ^ k = B ^ (d - (k + 1)) * X ^ k := by
+      calc
+        _ = B ^ (d - (k + 1)) * (B * B⁻¹) * (B ^ k * Y ^ k) := by
+          rw [show B ^ d = B ^ (d - (k + 1)) * B * B ^ k by
+            rw [← pow_succ, ← pow_add]; congr 1; omega]
+          ac_rfl
+        _ = _ := by rw [hB, mul_one, ← mul_pow, hBY]
+    let a : Polynomial ℚ := 1 - Polynomial.X + Polynomial.X ^ 2
+    let b : Polynomial ℚ := 1 - Polynomial.X
+    rw [show A ^ s * (X ^ (2 - d) * B ^ d) * B⁻¹ * Y ^ k =
+        ((a ^ s * Polynomial.X ^ (2 - d + k) * b ^ (d - (k + 1)) : Polynomial ℚ) :
+          PowerSeries ℚ) by
+      calc
+        _ = A ^ s * X ^ (2 - d) * (B ^ d * B⁻¹ * Y ^ k) := by ac_rfl
+        _ = _ := by rw [hcancel]; simp [a, b, A, B, pow_add]; ac_rfl,
+      Polynomial.coeff_coe]
+    have ha : a.natDegree ≤ 2 := by
+      apply Polynomial.natDegree_add_le_of_degree_le
+      · exact (Polynomial.natDegree_sub_le _ _).trans (by simp)
+      · simp
+    have hb : b.natDegree ≤ 1 := (Polynomial.natDegree_sub_le _ _).trans (by simp)
+    apply Polynomial.coeff_eq_zero_of_natDegree_lt
+    calc
+      _ ≤ s * 2 + (2 - d + k) + (d - (k + 1)) * 1 :=
+        Polynomial.natDegree_mul_le_of_le
+          (Polynomial.natDegree_mul_le_of_le (Polynomial.natDegree_pow_le_of_le s ha)
+            (Polynomial.natDegree_X_pow_le _))
+          (Polynomial.natDegree_pow_le_of_le _ hb)
+      _ < _ := by omega
+
+private theorem coeff_diagonal_kernel (s k : ℕ) :
+    coeff (2 * (s + 1)) ((1 - X + X ^ 2) ^ s * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
+      (X * (1 - X)⁻¹) ^ k : PowerSeries ℚ) =
+      (trinomialCoefficient (s + 1) k : ℚ) +
+        ((if 1 ≤ k then (trinomialCoefficient s (k - 1) : ℚ) else 0) +
+        2 * (if 2 ≤ k then (trinomialCoefficient s (k - 2) : ℚ) else 0)) := by
+  let A : PowerSeries ℚ := 1 - X + X ^ 2
+  let B : PowerSeries ℚ := 1 - X
+  let Y : PowerSeries ℚ := X * B⁻¹
+  change coeff (2 * (s + 1)) (A ^ s * (3 - 4 * X + 2 * X ^ 2) * B⁻¹ * Y ^ k) = _
+  calc
+    _ = coeff (2 * (s + 1)) (A ^ (s + 1) * B⁻¹ * Y ^ k +
+        (A ^ s * (X ^ (2 - 1) * B ^ 1) * B⁻¹ * Y ^ k +
+          C 2 * (A ^ s * (X ^ (2 - 2) * B ^ 2) * B⁻¹ * Y ^ k))) := by
+      congr 1
+      rw [pow_succ A s]
+      simp only [map_ofNat, pow_one, Nat.reduceSub, pow_zero, one_mul]
+      dsimp only [A, B]
+      ring
+    _ = _ := by
+      rw [map_add, map_add, coeff_C_mul, coeff_diagonal_shift _ _ _ (by decide),
+        coeff_diagonal_shift _ _ _ (by decide)]
+      rw [trinomialCoefficient_eq_coeff (s + 1) k]
+
+/-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
+$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
+$[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
+integer $n > 0$ and every formal power series $f \in \mathbb{Q}[[t]]$
+$$\sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} f_k =
+[t^{2n}]\, \frac{(1-t+t^2)^{n-1}(3-4t+2t^2)}{1-t}\,
+f\!\left(\frac{t^3}{(1-t+t^2)(1-t)}\right).$$
+
+Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
+Integer Sequences 28 (2025), Article 25.3.5, Theorem 32 (`jis-2025-25.3.5-thm-32`). -/
+public theorem sum_trinomialCoefficient_diagonal_weighted (n : ℕ) (hn : 0 < n)
+    (f : PowerSeries ℚ) :
+    ∑ k ∈ Finset.range (2 * n / 3 + 1),
+        (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * coeff k f =
+      coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
+        f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹)) := by
+  let A : PowerSeries ℚ := 1 - X + X ^ 2
+  let B : PowerSeries ℚ := 1 - X
+  let P : PowerSeries ℚ := 3 - 4 * X + 2 * X ^ 2
+  let W := A ^ (n - 1) * P * B⁻¹
+  let G : PowerSeries ℚ := X ^ 3 * (A * B)⁻¹
+  change _ = coeff (2 * n) (W * f.subst G)
+  have hA : A * A⁻¹ = 1 := PowerSeries.mul_inv_cancel A (by simp [A])
+  have hG : constantCoeff G = 0 := by simp [G]
+  rw [← riordan_array_sum_eq_coeff_subst W G f hG]
+  refine (Finset.sum_congr rfl ?_).trans (Finset.sum_subset ?_ ?_)
+  · intro k hk
+    have hk' := Finset.mem_range.mp hk
+    have hm : 0 < n - k := by omega
+    -- Remove `k` factors of `A` and shift the coefficient by `2 * k`.
+    have hWG : W * G ^ k = X ^ (2 * k) * (A ^ (n - k - 1) * P * B⁻¹ * (X * B⁻¹) ^ k) := by
+      have hAk : A ^ k * A⁻¹ ^ k = 1 := by rw [← mul_pow, hA, one_pow]
+      dsimp only [W, G]
+      rw [PowerSeries.mul_inv_rev, mul_pow, mul_pow, ← pow_mul,
+        show 3 * k = 2 * k + k by omega, pow_add,
+        show n - 1 = n - k - 1 + k by omega, pow_add]
+      calc
+        _ = X ^ (2 * k) * (A ^ (n - k - 1) * P * B⁻¹ * (X * B⁻¹) ^ k) *
+            (A ^ k * A⁻¹ ^ k) := by rw [mul_pow (_ : PowerSeries ℚ) _ k]; ring
+        _ = _ := by rw [hAk, mul_one]
+    rw [hWG, show 2 * n = 2 * (n - k) + 2 * k by omega, coeff_X_pow_mul]
+    have hs : n - k - 1 + 1 = n - k := by omega
+    have hc := coeff_diagonal_kernel (n - k - 1) k
+    rw [hs] at hc
+    change coeff (2 * (n - k)) (A ^ (n - k - 1) * P * B⁻¹ * (X * B⁻¹) ^ k) = _ at hc
+    rw [hc, ← trinomialCoefficient_absorption (n - k) k hm]
+    congr 1
+    have hmQ : ((n - k : ℕ) : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
+    have hnQ : (n : ℚ) = ((n - k : ℕ) : ℚ) + (k : ℚ) := by
+      exact_mod_cast (show n = n - k + k by omega)
+    rw [hnQ, mul_add, add_div, mul_div_assoc, div_self hmQ, mul_one]
+    ring
+  · intro k hk
+    simp only [Finset.mem_range] at hk ⊢
+    omega
+  · intro k _ hk
+    have hG₃ : (X : PowerSeries ℚ) ^ 3 ∣ G := dvd_mul_right _ _
+    have hdiv : (X : PowerSeries ℚ) ^ (3 * k) ∣ W * G ^ k := by
+      rw [pow_mul, mul_comm W]
+      exact (pow_dvd_pow_of_dvd hG₃ k).trans (dvd_mul_right _ _)
+    have hk' : 2 * n < 3 * k := by
+      simp only [Finset.mem_range] at hk
+      omega
+    rw [PowerSeries.X_pow_dvd_iff.mp hdiv (2 * n) hk', zero_mul]
 
 end MetaMathlibExt
