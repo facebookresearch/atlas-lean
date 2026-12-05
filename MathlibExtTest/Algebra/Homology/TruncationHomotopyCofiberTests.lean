@@ -84,15 +84,19 @@ example : (K.d 1 0).hom (1 : ℚ) = (1 : ℚ) := by
 private theorem quotient_coordinate :
     ((biprod.inr : M ⟶ K ⊞ M)).f 0 ≫ S.g.f 0 = 𝟙 V := by
   change (((biprod.inr : M ⟶ K ⊞ M) ≫ (biprod.snd : K ⊞ M ⟶ M)).f 0) = 𝟙 V
-  simp
+  simp only [biprod.inr_snd, id_f]
+  rfl
 
 example : S.f.f 0 ≠ 0 := by
   intro h
-  have hi : S.f.f 0 ≫ ((biprod.fst : K ⊞ M ⟶ K)).f 0 = 𝟙 V := by
+  let p : S.X₂.X 0 ⟶ V := ((biprod.fst : K ⊞ M ⟶ K)).f 0
+  have hi : S.f.f 0 ≫ p = 𝟙 V := by
     change (((biprod.inl : K ⟶ K ⊞ M) ≫ (biprod.fst : K ⊞ M ⟶ K)).f 0) = 𝟙 V
-    simp
-  rw [h, zero_comp] at hi
-  have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hi
+    simp only [biprod.inl_fst, id_f]
+    rfl
+  have hz : (0 : V ⟶ V) = 𝟙 V :=
+    (zero_comp p).symm.trans ((congrArg (fun f => f ≫ p) h).symm.trans hi)
+  have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hz
   change (0 : ℚ) = 1 at hv
   norm_num at hv
 
@@ -102,7 +106,8 @@ example : IsZero ((K.extend e).X (1 : ℤ)) :=
 
 /-- Both summands of the extended cofiber vanish at the off-image degree. -/
 example : IsZero ((homotopyCofiber (HomologicalComplex.extendMap S.f e)).X (1 : ℤ)) := by
-  apply HomologicalComplex.homotopyCofiber.isZero_X
+  refine HomologicalComplex.homotopyCofiber.isZero_X
+    (HomologicalComplex.extendMap S.f e) 1 ?_ ?_
   · exact S.X₂.isZero_extend_X e 1 (fun i hi => one_outside_image ⟨i, hi⟩)
   · intro j hj
     exact K.isZero_extend_X e j
@@ -117,13 +122,30 @@ example :
         (extendIso S.f e).hom.f (e.f 0) ≫
         ((homotopyCofiber S.f).extendXIso e (i := 0) (by simp)).hom ≫
         sndX S.f 0 ≫ S.g.f 0 = 𝟙 V := by
-  change ((biprod.inr : M ⟶ K ⊞ M)).f 0 ≫ (S.X₂.extendXIso e rfl).inv ≫
-    inrX (HomologicalComplex.extendMap S.f e) (e.f 0) ≫
-    (extendComponentIso S.f e (e.f 0)).hom ≫
-    ((homotopyCofiber S.f).extendXIso e rfl).hom ≫ sndX S.f 0 ≫ S.g.f 0 = _
-  simp only [Category.assoc, inrX_extendComponentIso_hom_assoc,
-    Iso.inv_hom_id_assoc, inrX_sndX_assoc]
-  exact quotient_coordinate
+  let A := S.X₂.X 0
+  let B := (S.X₂.extend e).X (e.f 0)
+  let D := ((homotopyCofiber S.f).extend e).X (e.f 0)
+  let E := (homotopyCofiber S.f).X 0
+  let ex : B ≅ A := S.X₂.extendXIso e rfl
+  let hx : D ≅ E := (homotopyCofiber S.f).extendXIso e rfl
+  let q : V ⟶ A := ((biprod.inr : M ⟶ K ⊞ M)).f 0
+  let iE : B ⟶ (homotopyCofiber (HomologicalComplex.extendMap S.f e)).X (e.f 0) :=
+    inrX (HomologicalComplex.extendMap S.f e) (e.f 0)
+  let θ := (extendComponentIso S.f e (e.f 0)).hom
+  let i : A ⟶ E := inrX S.f 0
+  let p : E ⟶ A := sndX S.f 0
+  let g : A ⟶ V := S.g.f 0
+  have hcoord : iE ≫ θ = ex.hom ≫ i ≫ hx.inv :=
+    inrX_extendComponentIso_hom S.f e 0
+  have hread : ex.inv ≫ iE ≫ θ ≫ hx.hom ≫ p = i ≫ p := by
+    simpa only [Category.assoc, Iso.inv_hom_id_assoc] using
+      congrArg (fun f => ex.inv ≫ f ≫ hx.hom ≫ p) hcoord
+  have hi : i ≫ p = 𝟙 A := inrX_sndX S.f 0
+  have ht : q ≫ ex.inv ≫ iE ≫ θ ≫ hx.hom ≫ p ≫ g = q ≫ g := by
+    simpa only [Category.assoc, Category.id_comp] using
+      congrArg (fun f => q ≫ f ≫ g) (hread.trans hi)
+  change q ≫ ex.inv ≫ iE ≫ θ ≫ hx.hom ≫ p ≫ g = 𝟙 V
+  exact ht.trans quotient_coordinate
 
 example :
     (extendIso S.f e).hom ≫ HomologicalComplex.extendMap (descShortComplex S) e =
@@ -154,17 +176,36 @@ private def MI_zero_iso : MI.X 0 ≅ V := M.extendXIso e (i := 0) (by simp)
 private theorem descendant_coordinate :
     MI_zero_iso.inv ≫ ((biprod.inr : MI ⟶ KI ⊞ MI)).f 0 ≫ inrX SI.f 0 ≫
         (descShortComplex SI).f 0 ≫ MI_zero_iso.hom = 𝟙 V := by
-  change MI_zero_iso.inv ≫
-    (((biprod.inr : MI ⟶ KI ⊞ MI) ≫ inr SI.f ≫ descShortComplex SI).f 0) ≫
-    MI_zero_iso.hom = _
-  simp only [inr_descShortComplex, biprod.inr_snd, id_f, Category.comp_id,
-    Iso.inv_hom_id]
+  let u : MI ⟶ SI.X₂ := (biprod.inr : MI ⟶ KI ⊞ MI)
+  let p : SI.X₂ ⟶ MI := SI.g
+  let j : SI.X₂ ⟶ homotopyCofiber SI.f := inr SI.f
+  let d : homotopyCofiber SI.f ⟶ MI := descShortComplex SI
+  have hd : j ≫ d = p := inr_descShortComplex SI
+  have hp : u ≫ p = 𝟙 MI := by
+    change (biprod.inr : MI ⟶ KI ⊞ MI) ≫ (biprod.snd : KI ⊞ MI ⟶ MI) = _
+    exact biprod.inr_snd
+  have hu : u ≫ j ≫ d = 𝟙 MI := (congrArg (fun f => u ≫ f) hd).trans hp
+  have h₀ : u.f 0 ≫ j.f 0 ≫ d.f 0 = 𝟙 (MI.X 0) :=
+    congrArg (fun f : MI ⟶ MI => f.f 0) hu
+  change MI_zero_iso.inv ≫ u.f 0 ≫ j.f 0 ≫ d.f 0 ≫ MI_zero_iso.hom = _
+  simpa only [Category.assoc, Category.id_comp, Iso.inv_hom_id] using
+    congrArg (fun f => MI_zero_iso.inv ≫ f ≫ MI_zero_iso.hom) h₀
 
 example : (descShortComplex SI).f 0 ≠ 0 := by
   intro h
-  have hv := descendant_coordinate
-  rw [h, comp_zero, zero_comp] at hv
-  have hvalue := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hv
+  let t : V ⟶ (homotopyCofiber SI.f).X 0 :=
+    MI_zero_iso.inv ≫ ((biprod.inr : MI ⟶ SI.X₂)).f 0 ≫ inrX SI.f 0
+  let d : (homotopyCofiber SI.f).X 0 ⟶ MI.X 0 := (descShortComplex SI).f 0
+  have hd : d = 0 := h
+  have hv : t ≫ d ≫ MI_zero_iso.hom = 𝟙 V := descendant_coordinate
+  have he : t ≫ d ≫ MI_zero_iso.hom = (0 : V ⟶ V) :=
+    (Category.assoc t d MI_zero_iso.hom).symm.trans
+      ((congrArg (fun f => f ≫ MI_zero_iso.hom) (congrArg (fun f => t ≫ f) hd)).trans
+        ((congrArg (fun f => f ≫ MI_zero_iso.hom) (comp_zero t)).trans
+          (zero_comp MI_zero_iso.hom)))
+  have hz : (0 : V ⟶ V) = 𝟙 V := he.symm.trans hv
+  have hvalue := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hz
+  change (0 : ℚ) = 1 at hvalue
   norm_num at hvalue
 
 /-- Outgoing-closed restriction is tested at its incoming boundary zero.
