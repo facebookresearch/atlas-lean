@@ -161,8 +161,8 @@ end OesterleDominatingSeriesExpansion
 
 open OesterleDominatingSeriesExpansion
 
-/-- **Expanding the dominating series of `J(U*)`.** Let `R` be a finite set of forms
-`q = (a, b, c)` with `a > 0` and `b² - 4ac < 0`, write `q(m, n) = a m² + b m n + c n²`, and let
+/-- **Expanding the dominating series of `J(U*)`.** Let `R` be a finite set of integral forms
+`q = (a, b, c) ∈ ℤ³` with `a > 0` and `b² - 4ac < 0`, write `q(m, n) = a m² + b m n + c n²`, and let
 `b_n` and `b⁰_n` be the coefficients of
 $$B(s) = \sum_{q \in R} \Bigl(a(q)^{-s} + \sum_{(m, n) \in \mathbb{Z} \times \mathbb{Z}_{\ge 1},\
   \gcd(m, n) = 1} q(m, n)^{-s}\Bigr) \quad\text{and}\quad \sum_{q \in R} a(q)^{-s},$$
@@ -178,8 +178,11 @@ Here `b`, `b⁰` and `z` are `MetaMathlibExt.reducedFormsCoeffs R`,
 `MetaMathlibExt.reducedFormsFirstCoeffs R` and `MetaMathlibExt.zetaTwoSqCoeffs`, `Σ_{kl = n}` is
 `LSeries.convolution`, `n ≥ 1` in `L_q` is written `k + 1` for `k : ℕ`, and `ζ` is Mathlib's
 `riemannZeta`. When `R` is the set of reduced forms of discriminant `-d`, `e` and `φ` are those of
-`MetaMathlibExt.norm_convolution_tail_le_convolution_squared_sub_deleted`, and this is Oesterlé's
-expansion of the series `φ` of (3.4.2).
+`MetaMathlibExt.norm_convolution_tail_le_convolution_squared_sub_deleted`. As background, not part
+of this statement: if moreover `-d` is a fundamental discriminant with `d > 4`, then `B(s)` is
+`ζ_K(s)/ζ(2s)` for `K = ℚ(√-d)` and this is Oesterlé's expansion of the series `φ` of (3.4.2). For
+`d = 4` the leading term of `x² + y²` and the pair `(0, 1)` both count in `b₁`, so `b₁ = 2`, while
+the coefficient of `ζ_K(s)/ζ(2s)` at `1` is `1`.
 
 Source: recomputed; Oesterlé expands `φ` in J. Oesterlé, *Nombres de classes des corps
 quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323,
