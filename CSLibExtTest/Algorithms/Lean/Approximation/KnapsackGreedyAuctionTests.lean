@@ -10,13 +10,15 @@ module
 
 import CSLibExt.Algorithms.Lean.Approximation.KnapsackGreedyAuction
 import Mathlib.Data.Fin.VecNotation
+import all Mathlib.Data.List.Sort
 
 /-!
 # Greedy knapsack auction regressions
 
-Every example runs the actual mechanism: insertion sort by density with index ties, the
+The allocation examples run the actual mechanism: insertion sort by density with index ties, the
 stop-at-first-failure scan, and the comparison with the first highest bidder, prefix winning
-ties. Bids are natural numbers here; the same definitions are instantiated at `ℝ` for `dsic`.
+ties. The tests use natural bids for the welfare examples, signed bids for the large-bid boundary,
+and real bids for critical payments and truthfulness.
 
 * Capacity `10`, items `(1, 2)` and `(10, 10)`: the prefix is bidder `0` with welfare `2`, while
   the optimum `10` is bidder `1` alone, so the prefix by itself is no 2-approximation. The
@@ -116,5 +118,50 @@ example (b : Fin 2 → ℝ) : payReal ![1, 10] 10 b 0 =
     MathlibExt.GameTheory.MechanismDesign.CriticalBid.payment
       (MathlibExt.GameTheory.MechanismDesign.CriticalBid.winningReports (wins ![1, 10] 10) 0 b)
       (b 0) := rfl
+
+/-! ### Signed rivals and a cutoff that loses the tie -/
+
+/-- Bidder `0` exceeds the sum of the two rivals' bids but loses: the large-bid guarantee
+requires a nonnegative baseline profile. -/
+example : (∑ j : Fin 3, Function.update (![0, 5, -10] : Fin 3 → ℤ) 0 0 j) < 0 ∧
+    0 ∉ allocation ![1, 1, 1] (![0, 5, -10] : Fin 3 → ℤ) 1 := by decide +kernel
+
+private def unitW : Fin 2 → ℕ := ![1, 1]
+private def baseBid : Fin 2 → ℝ := ![10, 0]
+
+private theorem one_loses_tie : (1 : Fin 2) ∉ allocation unitW (Function.update baseBid 1 10) 1 := by
+  have hb : Function.update baseBid 1 (10 : ℝ) = fun _ ↦ 10 := by
+    funext i; fin_cases i <;> norm_num [baseBid, Function.update]
+  have hl : List.finRange 2 = ([0, 1] : List (Fin 2)) := by decide
+  rw [hb]
+  norm_num [allocation, highestBidder, greedyPrefix, densityOrder, hl, List.argmax_cons,
+    Precedes, unitW, scan]
+
+open MathlibExt.GameTheory.MechanismDesign in
+/-- With two unit weights, capacity one, and rival `0` bidding ten, bidder `1` wins precisely on
+`(10, ∞)`. There are winning reports but bidding their infimum loses. -/
+example : CriticalBid.winningReports (wins unitW 1) 1 baseBid = Set.Ioi 10 := by
+  have hb : ∀ j, 0 ≤ baseBid j := by intro j; fin_cases j <;> norm_num [baseBid]
+  have hw : ∀ j, 0 < unitW j := by decide
+  ext z
+  constructor
+  · rintro ⟨hz, hwin⟩
+    change 10 < z
+    by_contra! hle
+    have hm := wins_monotoneOn hw 1 1 baseBid hb (show z ∈ Set.Ici 0 from hz)
+      (show (10 : ℝ) ∈ Set.Ici 0 by norm_num) hle
+    change wins unitW 1 (Function.update baseBid 1 z) 1 = true at hwin
+    have hlose : wins unitW 1 (Function.update baseBid 1 10) 1 = false := by
+      simp [wins, one_loses_tie]
+    change wins unitW 1 (Function.update baseBid 1 z) 1 ≤
+      wins unitW 1 (Function.update baseBid 1 10) 1 at hm
+    rw [hwin, hlose] at hm
+    exact (by decide : ¬ (true ≤ false)) hm
+  · intro hz
+    have hgt : (10 : ℝ) < z := hz
+    refine ⟨by linarith, ?_⟩
+    have hr : (∑ j, Function.update baseBid 1 0 j) < z := by
+      simpa [Fin.sum_univ_two, baseBid, Function.update] using hgt
+    simpa [wins] using mem_allocation_of_large (w := unitW) hb 1 1 hr
 
 end KnapsackGreedyAuctionTests

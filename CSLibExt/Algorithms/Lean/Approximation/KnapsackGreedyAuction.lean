@@ -26,8 +26,8 @@ import Mathlib.Tactic.Linarith
 
 A knapsack auction has `n` bidders with public weights `w i ∈ ℕ`, a public capacity `W ∈ ℕ` and
 reported bids `b i ≥ 0` in a linearly ordered commutative semiring `α` (for example `ℕ`, `ℚ` or
-`ℝ`). The greedy mechanism of Roughgarden's Lecture 4, Section 2.2 is implemented literally
-(`allocation`):
+`ℝ`). With positive weights and every bidder fitting alone, `allocation` implements the rule in
+Roughgarden's Lecture 4, Section 2.2:
 
 1. sort the bidders by decreasing density `b i / w i` (`densityOrder`), comparing densities by
    cross-multiplication and breaking equal densities by the smaller index (`Precedes`);
@@ -42,10 +42,8 @@ With strictly positive weights:
   priority fit together.
 * `allocation_feasible`: the allocation is feasible when every bidder fits on its own.
 * `sum_le_two_mul_allocation`, `feasible_and_two_approx`: **Theorem 2.1.** For nonnegative
-  bids, every feasible set has total bid at most twice that of the allocation. The proof is an
-  exchange argument on the actual sorted order around the first bidder that does not fit; no
-  fractional relaxation or fractional-optimality hypothesis is used. The bound does not need
-  individual fit; feasibility of the output does.
+  bids, every feasible set has total bid at most twice that of the allocation. The welfare
+  inequality does not require individual fit, but an oversized winning singleton is infeasible.
 * `mem_allocation_mono`: the allocation is monotone in each bidder's own nonnegative bid.
 * `dsic`: with winners paying their critical bid, `CriticalBid.payment` over the actual
   allocation's winning reports `CriticalBid.winningReports`, the real-valued mechanism satisfies
@@ -54,8 +52,17 @@ With strictly positive weights:
 * `two_mul_allocation_ge_value`: for natural bids, the greedy welfare is at least half the value
   of the exact dynamic program of `KnapsackAuction`.
 
+Mu’alem and Nisan's Apx-MUA takes the better of two greedy allocations, one ranked by value and
+one by density, with critical-value payments. The variant here uses Roughgarden's density prefix
+and single highest bidder. `CSLibExt.Algorithms.Lean.Approximation.KnapsackDensityHalf` treats
+natural item values and filters out oversized items before both choices; this auction leaves
+all bidders in and also treats real bids, deviations, and payments.
+
 ## References
 
+* A. Mu’alem and N. Nisan, “Truthful Approximation Mechanisms for Restricted Combinatorial
+  Auctions”, AAAI 2002, “Multi Unit Auctions”, Theorem 5 (Apx-MUA); journal version,
+  *Games and Economic Behavior* 64(2), 2008, 612–631.
 * T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford, Fall 2013, Lecture 4,
   Section 2.2, Theorem 2.1, and Exercise 18 (monotonicity of the greedy allocation); Lecture 3,
   Theorem 4.3 (Myerson's lemma).
@@ -73,40 +80,18 @@ variable {α : Type*} [CommSemiring α] [LinearOrder α] [IsStrictOrderedRing α
 
 /-! ### The density order -/
 
-/-- **Density priority.** Bidder `i` precedes bidder `j` when `b i / w i > b j / w j`, compared as
-`b j * w i < b i * w j`, or the densities are equal and `i < j`. -/
+/-- **Density priority.** Compare the cross-products `b i * w j` and `b j * w i`, breaking ties
+by increasing index. For positive weights this orders by decreasing bid per unit weight. -/
 def Precedes (w : Fin n → ℕ) (b : Fin n → α) (i j : Fin n) : Prop :=
   b j * (w i : α) < b i * (w j : α) ∨ (b j * (w i : α) = b i * (w j : α) ∧ i < j)
 
 instance (w : Fin n → ℕ) (b : Fin n → α) : DecidableRel (Precedes w b) :=
   fun _ _ => inferInstanceAs (Decidable (_ ∨ _))
 
-/-- Insert `a` before the first entry `x` with `r a x`. A reducible copy of
-`List.orderedInsert`, so that concrete instances evaluate by `decide` in downstream modules. -/
-def orderedInsert {β : Type*} (r : β → β → Prop) [DecidableRel r] (a : β) : List β → List β
-  | [] => [a]
-  | x :: l => if r a x then a :: x :: l else x :: orderedInsert r a l
-
-/-- Insertion sort; a reducible copy of `List.insertionSort` (`insertionSort_eq`). -/
-def insertionSort {β : Type*} (r : β → β → Prop) [DecidableRel r] : List β → List β
-  | [] => []
-  | x :: l => orderedInsert r x (insertionSort r l)
-
-theorem orderedInsert_eq {β : Type*} (r : β → β → Prop) [DecidableRel r] (a : β) :
-    ∀ l : List β, orderedInsert r a l = l.orderedInsert r a
-  | [] => by simp [orderedInsert]
-  | x :: l => by
-      simp only [orderedInsert, List.orderedInsert_cons, orderedInsert_eq r a l]
-
-theorem insertionSort_eq {β : Type*} (r : β → β → Prop) [DecidableRel r] :
-    ∀ l : List β, insertionSort r l = l.insertionSort r
-  | [] => by simp [insertionSort]
-  | x :: l => by
-      simp only [insertionSort, List.insertionSort_cons, insertionSort_eq r l, orderedInsert_eq]
-
-/-- **Density order.** The bidders sorted by `Precedes`, by insertion sort. -/
+/-- **Density order.** Sort all bidders by decreasing density and then increasing index when
+weights are positive. -/
 def densityOrder (w : Fin n → ℕ) (b : Fin n → α) : List (Fin n) :=
-  insertionSort (fun i j => ¬ Precedes w b j i) (List.finRange n)
+  (List.finRange n).insertionSort (fun i j => ¬ Precedes w b j i)
 
 /-- **Stop-at-first-failure scan.** Accept list entries while they fit in the remaining
 capacity; stop at the first entry that does not fit. -/
@@ -216,7 +201,7 @@ theorem precedes_trans (hw : ∀ i, 0 < w i) {i j k : Fin n}
     exact cross_le_trans hw (x := k) (y := j) (z := i) h2.symm.le h1.symm.le
 
 omit [IsStrictOrderedRing α] in
-/-- Higher priority means density at least as high. -/
+/-- Higher priority gives the weak cross-product inequality, even for zero weights. -/
 theorem cross_le_of_precedes {i j : Fin n} (h : Precedes w b i j) :
     b j * (w i : α) ≤ b i * (w j : α) := by
   rcases h with h | ⟨h, _⟩
@@ -225,12 +210,12 @@ theorem cross_le_of_precedes {i j : Fin n} (h : Precedes w b i j) :
 
 omit [IsStrictOrderedRing α] in
 theorem mem_densityOrder (i : Fin n) : i ∈ densityOrder w b := by
-  rw [densityOrder, insertionSort_eq]
+  rw [densityOrder]
   exact (List.perm_insertionSort _ _).mem_iff.mpr (List.mem_finRange i)
 
 omit [IsStrictOrderedRing α] in
 theorem densityOrder_nodup : (densityOrder w b).Nodup := by
-  rw [densityOrder, insertionSort_eq]
+  rw [densityOrder]
   exact (List.perm_insertionSort _ _).nodup_iff.mpr (List.nodup_finRange n)
 
 theorem densityOrder_pairwise (hw : ∀ i, 0 < w i) :
@@ -248,7 +233,6 @@ theorem densityOrder_pairwise (hw : ∀ i, 0 < w i) :
       · exact hij h⟩
   have hsorted := List.pairwise_insertionSort (fun i j : Fin n => ¬ Precedes w b j i)
     (List.finRange n)
-  rw [← insertionSort_eq] at hsorted
   have hnodup : (densityOrder w b).Nodup := densityOrder_nodup
   refine (hsorted.and hnodup).imp ?_
   rintro i j ⟨hji, hij⟩
@@ -338,8 +322,8 @@ section Prefix
 
 variable {w : Fin n → ℕ} {b : Fin n → α}
 
-/-- In a split of the density order at `i`, the entries before `i` are exactly the bidders of
-higher priority. -/
+/-- For positive weights, splitting the density order at `i` gives a prefix whose members are
+exactly the bidders of higher priority. -/
 theorem toFinset_of_split (hw : ∀ i, 0 < w i) {i : Fin n} {l₁ l₂ : List (Fin n)}
     (h : densityOrder w b = l₁ ++ i :: l₂) :
     l₁.toFinset = univ.filter (fun j => Precedes w b j i) := by
@@ -367,8 +351,8 @@ theorem sum_of_split (hw : ∀ i, 0 < w i) {i : Fin n} {l₁ l₂ : List (Fin n)
     exact this.sublist (List.sublist_append_left _ _)
   rw [predWeight, ← toFinset_of_split hw h, List.sum_toFinset _ hnd]
 
-/-- **Prefix membership.** A bidder is accepted by the scan exactly when it and all bidders of
-higher priority fit together. -/
+/-- **Prefix membership.** For positive weights, a bidder is accepted by the scan exactly when
+it and all higher-priority bidders fit together. -/
 theorem mem_greedyPrefix_iff (hw : ∀ i, 0 < w i) (W : ℕ) (i : Fin n) :
     i ∈ greedyPrefix w b W ↔ predWeight w b i + w i ≤ W := by
   rw [greedyPrefix, List.mem_toFinset, mem_scan_iff]
@@ -386,8 +370,8 @@ theorem greedyPrefix_feasible (W : ℕ) : ∑ i ∈ greedyPrefix w b W, w i ≤ 
   rw [greedyPrefix, List.sum_toFinset _ hnd]
   exact sum_scan_le w W _
 
-/-- Either every bidder is in the prefix, or there is a first rejected bidder `f`: the prefix is
-the set of bidders of higher priority than `f`, and adding `f` exceeds the capacity. -/
+/-- For positive weights, either the prefix contains every bidder or it stops before a bidder
+`f`: it contains exactly the higher-priority bidders, and adding `f` exceeds capacity. -/
 theorem greedyPrefix_eq_univ_or_stop (hw : ∀ i, 0 < w i) (W : ℕ) :
     greedyPrefix w b W = univ ∨ ∃ f, f ∉ greedyPrefix w b W ∧
       greedyPrefix w b W = univ.filter (fun j => Precedes w b j f) ∧
@@ -462,9 +446,9 @@ theorem highest_le_allocation (W : ℕ) {k : Fin n} (hk : highestBidder b = some
   · assumption
   · simp
 
-/-- **Exchange bound.** If `f` is the first bidder the scan rejects, every feasible set has total
-bid at most that of the prefix plus `f`. Bidders outside the prefix and `f` have density at most
-that of `f`; the prefix and `f` together overfill the capacity. -/
+/-- **Exchange bound.** Assume positive weights and nonnegative bids. If `f` is outside the
+prefix, the prefix consists of exactly the bidders preceding `f`, and adding `f` exceeds
+capacity, every feasible set has total bid at most the prefix bid sum plus `b f`. -/
 theorem sum_le_prefix_add (hw : ∀ i, 0 < w i) (hb : ∀ i, 0 ≤ b i) (W : ℕ) {f : Fin n}
     (hf : f ∉ greedyPrefix w b W)
     (hset : greedyPrefix w b W = univ.filter (fun j => Precedes w b j f))
@@ -561,7 +545,7 @@ private theorem precedes_update_other {i j k : Fin n} {r : α} (hj : j ≠ i) (h
     Precedes w (Function.update b i r) j k ↔ Precedes w b j k := by
   simp [Precedes, Function.update_of_ne hj, Function.update_of_ne hk]
 
-/-- Raising `i`'s bid keeps `i` ahead of everyone it was ahead of. -/
+/-- For positive weights, raising `i`'s bid preserves its priority over each bidder behind it. -/
 private theorem precedes_raise_self (hw : ∀ i, 0 < w i) {i j : Fin n} {r r' : α} (hr : r < r')
     (h : Precedes w (Function.update b i r) i j) : Precedes w (Function.update b i r') i j := by
   have hji : j ≠ i := fun hji => precedes_irrefl _ (hji ▸ h)
@@ -572,7 +556,7 @@ private theorem precedes_raise_self (hw : ∀ i, 0 < w i) {i j : Fin n} {r r' : 
   · exact Or.inl (h.trans hstep)
   · exact Or.inl (h ▸ hstep)
 
-/-- Whoever is ahead of `i` after `i` raises its bid was already ahead of it. -/
+/-- For positive weights, whoever is ahead of `i` after it raises its bid was ahead before. -/
 private theorem precedes_raise_other (hw : ∀ i, 0 < w i) {i j : Fin n} {r r' : α} (hr : r < r')
     (h : Precedes w (Function.update b i r') j i) : Precedes w (Function.update b i r) j i := by
   have hji : j ≠ i := fun hji => precedes_irrefl _ (hji ▸ h)
@@ -587,7 +571,7 @@ private theorem precedes_update_swap {i j k : Fin n} {r r' : α} (hj : j ≠ i) 
   (precedes_update_other (b := b) (r := r') hj hk).mpr
     ((precedes_update_other (b := b) (r := r) hj hk).mp h)
 
-/-- If `i` is in the prefix, raising its bid keeps every prefix member in the prefix. -/
+/-- For positive weights, raising the bid of a prefix member preserves all prefix members. -/
 private theorem greedyPrefix_subset_raise (hw : ∀ i, 0 < w i) (W : ℕ) {i : Fin n} {r r' : α}
     (hr : r < r') (hi : i ∈ greedyPrefix w (Function.update b i r) W) :
     greedyPrefix w (Function.update b i r) W ⊆ greedyPrefix w (Function.update b i r') W := by
@@ -629,7 +613,8 @@ private theorem greedyPrefix_subset_raise (hw : ∀ i, 0 < w i) (W : ℕ) {i : F
       unfold predWeight at hi ⊢
       omega
 
-/-- If `i` leaves the prefix after raising its bid, the new prefix was part of the old one. -/
+/-- For positive weights, if `i` is outside the prefix after raising its bid, that prefix is a
+subset of the old one. No assumption about its original membership is needed. -/
 private theorem greedyPrefix_subset_of_not_mem_raise (hw : ∀ i, 0 < w i) (W : ℕ) {i : Fin n}
     {r r' : α} (hr : r < r') (hi : i ∉ greedyPrefix w (Function.update b i r') W) :
     greedyPrefix w (Function.update b i r') W ⊆ greedyPrefix w (Function.update b i r) W := by
@@ -740,7 +725,8 @@ theorem mem_allocation_mono (hw : ∀ i, 0 < w i) (hb : ∀ j, 0 ≤ b j) (W : �
       exact hlose ((hlt.le.trans hwin2).trans hsum)
     · simp
 
-/-- A bidder whose bid exceeds the total of the other bids is allocated. -/
+/-- From a nonnegative bid profile, replacing `i`'s bid by a bid strictly above the sum of the
+others' bids guarantees that `i` is allocated. -/
 theorem mem_allocation_of_large (hb : ∀ j, 0 ≤ b j) (W : ℕ) (i : Fin n) {r : α}
     (hr : ∑ j, Function.update b i 0 j < r) : i ∈ allocation w (Function.update b i r) W := by
   set b₂ := Function.update b i r
@@ -796,7 +782,8 @@ noncomputable def allocReal (w : Fin n → ℕ) (W : ℕ) (b : Fin n → ℝ) (i
 noncomputable def payReal (w : Fin n → ℕ) (W : ℕ) (b : Fin n → ℝ) (i : Fin n) : ℝ :=
   CriticalBid.payment (CriticalBid.winningReports (wins w W) i b) (b i)
 
-/-- Each own-bid slice of the greedy allocation is monotone on nonnegative bids. -/
+/-- For positive weights and a nonnegative bid profile, holding the others' reports fixed makes
+`i`'s winning indicator monotone on the nonnegative reals. -/
 theorem wins_monotoneOn (hw : ∀ i, 0 < w i) (W : ℕ) (i : Fin n) (b : Fin n → ℝ)
     (hb : ∀ j, 0 ≤ b j) :
     MonotoneOn (fun t => wins w W (Function.update b i t) i) (Set.Ici 0) := by
@@ -816,13 +803,15 @@ oversized highest bidder can be selected as the singleton. -/
 theorem dsic (hw : ∀ i, 0 < w i) (W : ℕ) : DSIC (allocReal w W) (payReal w W) :=
   CriticalBid.dsic (wins w W) fun i b hb => wins_monotoneOn hw W i b hb
 
-/-- Through Myerson's lemma (`myerson_monotone`), the DSIC greedy allocation is monotone. -/
+/-- For positive weights and a nonnegative baseline profile, replacing `i`'s bid `z` by `z'`
+with `0 ≤ z ≤ z'` cannot decrease its allocation indicator. -/
 theorem allocReal_monotone (hw : ∀ i, 0 < w i) (W : ℕ) (i : Fin n) (bminus : Fin n → ℝ)
     (hbminus : ∀ j, 0 ≤ bminus j) {z z' : ℝ} (hz : 0 ≤ z) (hz' : 0 ≤ z') (hzz : z ≤ z') :
     allocReal w W (Function.update bminus i z) i ≤ allocReal w W (Function.update bminus i z') i :=
   myerson_monotone (dsic hw W) i bminus hbminus hz hz' hzz
 
-/-- Some nonnegative report wins, so the critical bid is an attainable price. -/
+/-- At a nonnegative baseline profile, bidder `i` has some nonnegative winning report. The
+infimum of the winning reports need not itself be a winning report. -/
 theorem winningReports_nonempty {b : Fin n → ℝ} (hb : ∀ j, 0 ≤ b j) (W : ℕ) (i : Fin n) :
     (CriticalBid.winningReports (wins w W) i b).Nonempty := by
   have hsum : 0 ≤ ∑ j, Function.update b i 0 j := sum_nonneg fun j _ => by
@@ -832,8 +821,8 @@ theorem winningReports_nonempty {b : Fin n → ℝ} (hb : ∀ j, 0 ≤ b j) (W :
   refine ⟨∑ j, Function.update b i 0 j + 1, by linarith, ?_⟩
   simpa [wins] using mem_allocation_of_large (w := w) hb W i (lt_add_one _)
 
-/-- **Individual rationality.** Truthful bidding gives nonnegative utility, by
-`CriticalBid.individuallyRational_normalized`. -/
+/-- **Individual rationality.** At any fixed reports of the others, an agent with true value
+`v ≥ 0` gets nonnegative utility by reporting `v`. -/
 theorem utility_truthful_nonneg (W : ℕ) (i : Fin n) (bminus : Fin n → ℝ) {v : ℝ}
     (hv : 0 ≤ v) :
     0 ≤ v * allocReal w W (Function.update bminus i v) i -
