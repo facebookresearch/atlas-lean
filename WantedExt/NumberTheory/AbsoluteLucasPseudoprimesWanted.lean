@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.ThreePrimeDCarmichaelDivisibility
 import Mathlib.Tactic.NormNum.LegendreSymbol
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCarmichaelOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples
 
 namespace MetaMathlibExt
 
@@ -51,18 +52,6 @@ theorem not_isDCarmichael_five_nine : ¬ IsDCarmichael 5 9 := by
   rw [hj, lucasU_fibonacciLucasParams] at h9
   norm_num [Nat.fib_add_two] at h9
 
-/-- **Extended digit sum.** Let $D$ be an integer and let $p \ge 2$ and $n$ be natural numbers, with
-base-$p$ expansion $n = \sum_i c_i p^i$, $0 \le c_i < p$. With
-$\varepsilon_p = \left(\frac{D}{p}\right)$ the Jacobi symbol, the extended digit sum of $n$ is
-$s_p(n) = \sum_i c_i \varepsilon_p^i$.
-
-For $p \le 1$ the definition gives $s_p(n) = n$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-equation (6). -/
-def lucasDigitSum (D : ℤ) (p n : ℕ) : ℤ :=
-  ((Nat.digits p n).mapIdx fun i c => (c : ℤ) * jacobiSym D p ^ i).sum
-
 /-- **The extended digit sum of $6601$ in base $7$ for $D = 5$.** The base-$7$ expansion is
 $6601 = 5 \cdot 7 + 7^2 + 5 \cdot 7^3 + 2 \cdot 7^4$ and the Jacobi symbol is
 $\left(\frac{5}{7}\right) = -1$, so the extended digit sum with $D = 5$ is
@@ -73,22 +62,6 @@ equation (6) and the example `m = 6601`. -/
 theorem lucasDigitSum_five_seven_6601 : lucasDigitSum 5 7 6601 = -7 := by
   have hj : jacobiSym 5 7 = -1 := by norm_num
   norm_num [lucasDigitSum, hj]
-
-/-- **Primary $D$-Carmichael number.** Let $D$ be an integer. A natural number $n$ is a primary
-$D$-Carmichael number when $n$ is a $D$-Carmichael number and
-$|s_p(n) - \varepsilon_n| \le p - \varepsilon_p$ for every prime $p \mid n$, where
-$\varepsilon_m = \left(\frac{D}{m}\right)$ is the Jacobi symbol and $s_p(n) = \sum_i c_i
-\varepsilon_p^i$ is the extended digit sum of the base-$p$ expansion $n = \sum_i c_i p^i$.
-
-In the paper's terms, $n$ has degree at most one: the number $d_p$ with
-$s_p(n) = \varepsilon_n + d_p (p - \varepsilon_p)$ satisfies $|d_p| \le 1$ for every prime
-$p \mid n$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Definition 3. -/
-def IsPrimaryDCarmichael (D : ℤ) (n : ℕ) : Prop :=
-  IsDCarmichael D n ∧ ∀ p ∈ n.primeFactors,
-    |lucasDigitSum D p n - jacobiSym D n| ≤ p - jacobiSym D p
 
 /-- **Secondary $D$-Carmichael number.** Let $D$ be an integer. A natural number $n$ is a
 secondary $D$-Carmichael number when $n$ is a $D$-Carmichael number,
@@ -235,27 +208,6 @@ public theorem_wanted isUniversalLinearDForm_chernick {D : ℤ} {p₁ p₂ p₃ 
     (hc₁₂ : IsCoprime c₁ c₂) (hc₁₃ : IsCoprime c₁ c₃) (hc₂₃ : IsCoprime c₂ c₃) :
     IsUniversalLinearDForm D [jacobiSym D p₁, jacobiSym D p₂, jacobiSym D p₃]
       [(D * c₁ ^ 2 * c₂ * c₃, p₁), (D * c₁ * c₂ ^ 2 * c₃, p₂), (D * c₁ * c₂ * c₃ ^ 2, p₃)]
-
-/-- **Prime $k$-tuples give primary $5$-Carmichael numbers of every three-term signature.**
-Suppose the prime $k$-tuples conjecture holds in the following form: for every finite list of
-integer pairs $(a_1, b_1), \dots, (a_k, b_k)$ with all $a_i \ge 1$ such that for every prime
-$\ell$ there is an integer $x$ with $\ell \nmid \prod_i (a_i x + b_i)$, there are infinitely many
-natural numbers $x$ for which every $a_i x + b_i$ is a positive prime. Then for all signs
-$\sigma_1, \sigma_2, \sigma_3 \in \{1, -1\}$ there are infinitely many primary $5$-Carmichael
-numbers $n$ that have exactly three prime factors $p_1 \le p_2 \le p_3$ counted with multiplicity
-and satisfy $\left(\frac{5}{p_i}\right) = \sigma_i$ for $i = 1, 2, 3$, where
-$\left(\frac{5}{p}\right)$ is the Jacobi symbol.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 6 (`integers-2026-A102-thm-6`). -/
-public theorem_wanted infinite_primary_fiveCarmichael_of_primeKTuples
-    (hk : ∀ l : List (ℤ × ℤ), (∀ ab ∈ l, 1 ≤ ab.1) →
-      (∀ ℓ : ℕ, ℓ.Prime → ∃ x : ℤ, ¬ (ℓ : ℤ) ∣ (l.map fun ab => ab.1 * x + ab.2).prod) →
-      {x : ℕ | ∀ ab ∈ l,
-        0 < ab.1 * (x : ℤ) + ab.2 ∧ (ab.1 * (x : ℤ) + ab.2).natAbs.Prime}.Infinite)
-    (σ : List ℤ) (hσ : ∀ e ∈ σ, e = 1 ∨ e = -1) (hlen : σ.length = 3) :
-    {n : ℕ | IsPrimaryDCarmichael 5 n ∧
-      n.primeFactorsList.map (fun p => jacobiSym 5 p) = σ}.Infinite
 
 /-- **Primary and secondary $5$-Carmichael numbers from prime quadruples.** Assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
