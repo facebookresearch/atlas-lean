@@ -48,7 +48,7 @@ private def tailCoordinate (n : ℕ) (i j : Fin 2) : TensorPower k n A →ₗ[k]
     (fun _ => entry i j))
 
 private theorem entry_apply (i j : Fin 2) (m : A) : entry i j m = m i j := by
-  simp only [entry, LinearMap.comp_apply, LinearMap.proj_apply]
+  rfl
 
 private theorem tail_tprod (n : ℕ) (i j : Fin 2) (a : Fin n → A) :
     tailCoordinate n i j (PiTensorProduct.tprod k a) = ∏ t, a t i j := by
@@ -100,8 +100,11 @@ private theorem b1_value : detector0 (((bComplex k A).d 1 0).hom x1) = 1 := by
     have h : (bComplex k A).d 1 0 =
         ∑ i : Fin 2, (-1 : ℤ) ^ i.val • regularFace k A 0 i :=
       NonUnital.bComplex_d k A 0
-    simpa only [Fin.sum_univ_two, pow_zero, pow_one, one_zsmul, neg_one_zsmul,
-      sub_eq_add_neg] using h
+    rw [Fin.sum_univ_two] at h
+    change (bComplex k A).d 1 0 =
+      (1 : ℤ) • regularFace k A 0 0 +
+        (-1 : ℤ) • regularFace k A 0 (Fin.last 1) at h
+    simpa only [one_zsmul, neg_one_zsmul, sub_eq_add_neg] using h
   have h := ConcreteCategory.congr_hom hd x1
   change ((bComplex k A).d 1 0).hom x1 =
     (regularFace k A 0 0).hom x1 - (regularFace k A 0 (Fin.last 1)).hom x1 at h
@@ -140,8 +143,9 @@ private theorem totalVertical_eq_b : totalVertical = (bComplex k A).d 1 0 := by
 private theorem totalVertical_eq_neg : totalVertical = -storedVertical := by
   change sourceIso.inv ≫ ((ComplexShape.down ℕ).ε 1 • (K.X 1).d 2 1) ≫ targetIso.hom =
     -(sourceIso.inv ≫ (K.X 1).d 2 1 ≫ targetIso.hom)
-  rw [ComplexShape.ε_down_ℕ, pow_one, neg_one_zsmul]
-  simp only [comp_neg, neg_comp]
+  rw [ComplexShape.ε_down_ℕ, pow_one]
+  change sourceIso.inv ≫ ((-1 : ℤ) • (K.X 1).d 2 1) ≫ targetIso.hom = _
+  simp only [neg_one_zsmul, comp_neg, neg_comp]
 
 private theorem stored_value : detector0 (storedVertical.hom x1) = (-1 : k) := by
   have h := ConcreteCategory.congr_hom (totalVertical_eq_neg.symm.trans totalVertical_eq_b) x1
@@ -217,12 +221,14 @@ example : e01 * e10 ≠ e10 * e01 := by
 
 example : detector1 (((connesMixedComplexModel k A).B 0).hom x0) = (1 : k) := B0_value
 example : ((connesMixedComplexModel k A).B 0).hom x0 ≠ 0 := by
+  let B : NonUnital.chainLevel k A A 0 ⟶ NonUnital.chainLevel k A A 1 :=
+    (connesMixedComplexModel k A).B 0
+  change B.hom x0 ≠ (0 : NonUnital.chainLevel k A A 1)
   intro h
-  have hh : (connesBoundary k A 0).hom x0 = (0 : NonUnital.chainLevel k A A 1) := by
-    simpa only [connesMixedComplexModel_B] using h
-  have hb : detector1 ((connesBoundary k A 0).hom x0) = (1 : k) := by
-    simpa only [connesMixedComplexModel_B] using B0_value
-  have hv := congrArg (fun x : NonUnital.chainLevel k A A 1 => detector1 x) hh
+  have hb : detector1 (B.hom x0) = (1 : k) := by
+    change detector1 (((connesMixedComplexModel k A).B 0).hom x0) = (1 : k)
+    exact B0_value
+  have hv := congrArg (fun x : NonUnital.chainLevel k A A 1 => detector1 x) h
   have hz : detector1 (0 : NonUnital.chainLevel k A A 1) = (0 : k) := detector1.map_zero
   exact (by decide : (1 : k) ≠ 0) (hb.symm.trans (hv.trans hz))
 
