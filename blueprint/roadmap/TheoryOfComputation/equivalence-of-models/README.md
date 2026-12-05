@@ -15,6 +15,7 @@ Register (URM), counter and RAM machines, and theorems that Turing machines and 
 - [Untyped lambda calculus](untyped-lambda-calculus/README.md)
 - [Tag systems](tag-systems/README.md)
 - [Cellular automata](cellular-automata/README.md)
+- [Cellular automata on the integer lattice](cellular-automata-on-the-integer-lattice/README.md)
 - [Computable predicates are decidable by multi-tape machines](tm2-decidable-implies-multi-tape-decidab.md)
 - [Recognizable predicates are recognizable by multi-tape machines](tm2-recognizable-implies-multi-tape-reco.md)
 - [Every partial recursive function is URM-computable](partrec-to-urm.md)
