@@ -14,6 +14,7 @@ between the combinatorial cotangents and the classical cotangents at $x$.
 ## Proof depends on
 
 - [One-jets correspond to linear maps of tangent spaces](one-jets-and-linear-maps.md)
+- [Maps on monads extend to open neighbourhoods](maps-on-monads-extend-to-open-neighbourhoods.md)
 
 ## Sources
 
