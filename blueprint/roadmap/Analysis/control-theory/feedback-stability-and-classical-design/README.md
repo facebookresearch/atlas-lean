@@ -11,6 +11,8 @@ Closed-loop stability and classical design for single loops: Routh–Hurwitz con
 - [Nyquist's stability theorem](nyquist-s-stability-theorem.md)
 - [The large and small arcs of the Nyquist contour](the-large-and-small-arcs-of-the-nyquist-contour.md)
 - [Causal input–output operators](causal-input-output-operators/README.md)
+- [Roots of a real cubic on the Routh–Hurwitz boundary](roots-of-eq-mul.md)
+- [A transversal root curve through `iω`](exists-root-curve.md)
 - [Strict Hurwitz condition for real polynomials](is-hurwitz.md)
 - [Characteristic polynomial of negative feedback](negative-feedback-characteristic.md)
 - [Monic feedback quadratic](feedback-quadratic.md)

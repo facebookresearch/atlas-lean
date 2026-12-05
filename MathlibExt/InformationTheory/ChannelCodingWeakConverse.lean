@@ -441,15 +441,6 @@ private theorem finiteMutualInformation_bind_eq_sum {α β : Type*} [Fintype α]
   rw [mutualInfo_sum]
   simp only [Fintype.sum_prod_type, bind_joint_apply_toReal, bind_fst_toReal, bind_snd_toReal]
 
-/-- For an input law `q` and a channel `W` on finite alphabets, the output probabilities
-`∑ a, q a W a b` sum to one over the outputs `b`. -/
-private theorem sum_bind_snd_toReal_eq_one {α β : Type*} [Fintype α] [Fintype β]
-    (q : PMF α) (W : α → PMF β) :
-    ∑ b, ∑ a, (q a).toReal * ((W a) b).toReal = 1 := by
-  simpa only [add_zero, Real.rpow_one,
-    MathlibExt.InformationTheory.GallagerExponent.gallagerInner_zero]
-    using MathlibExt.InformationTheory.GallagerExponent.sum_gallagerInner_zero_rpow q W
-
 /-- Tensorization for two blocks: the mutual information of a two-block joint law is at most
 the sum of the mutual informations of its two coordinate laws. -/
 private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ → PMF β₀)
@@ -676,8 +667,13 @@ private theorem joint2_mutualInfo_le (p : PMF (α₀ × α₁)) (W₀ : α₀ �
     rw [Fintype.sum_prod_type]
     change (∑ x : β₀, ∑ y : β₁, (∑ a', ((p.map Prod.fst) a').toReal * ((W₀ a') x).toReal) *
         (∑ a', ((p.map Prod.snd) a').toReal * ((W₁ a') y).toReal)) = 1
-    rw [← Fintype.sum_mul_sum, sum_bind_snd_toReal_eq_one (p.map Prod.fst) W₀,
-      sum_bind_snd_toReal_eq_one (p.map Prod.snd) W₁, mul_one]
+    have h0 := MathlibExt.InformationTheory.GallagerExponent.sum_gallagerInner_zero_rpow
+      (p.map Prod.fst) W₀
+    have h1 := MathlibExt.InformationTheory.GallagerExponent.sum_gallagerInner_zero_rpow
+      (p.map Prod.snd) W₁
+    simp only [add_zero, Real.rpow_one,
+      MathlibExt.InformationTheory.GallagerExponent.gallagerInner_zero] at h0 h1
+    rw [← Fintype.sum_mul_sum, h0, h1, mul_one]
   have hreorder : ∀ (F : α₀ → α₁ → β₀ → β₁ → ℝ),
       (∑ a, ∑ x₁, ∑ b, ∑ y₁, F a x₁ b y₁) = ∑ b, ∑ y₁, ∑ a, ∑ x₁, F a x₁ b y₁ := by
     intro F

@@ -93,82 +93,102 @@ private theorem replace_max {p q t n m : ℕ} {F : Finset ℕ} (hp : 0 < p)
     · rw [card_insert_of_notMem hmerase, card_erase_of_mem hn, Nat.sub_add_cancel hcard]
       exact he
 
-private theorem difference_step {p q t m : ℕ} (hp : 0 < p)
-    (h : p * (t + 1) ≤ q * m) :
-    (family p q t (m + 1)).card = (family p q t m).card + (family p q (t + 1) m).card := by
-  let S := family p q t (m + 1)
-  have withPrev : (S.filter fun F => m ∈ F).card = (family p q (t + 1) m).card := by
+/-- Let `G s n` consist of the sets `F` containing `n` whose elements lie in `Icc a n` for some
+`a ∈ F` with `0 < a` and `R (F.card + s) a`. Suppose that replacing the maximum `m + 1` of a
+member of `G t (m + 1)` by `m` gives a member of `G t m` whenever the other elements are `< m`,
+and that replacing the maximum `m` of a member of `G t m` by `m + 1` gives a member of
+`G t (m + 1)` whenever the other elements are `< m + 1`. Then
+`(G t (m + 1)).card = (G t m).card + (G (t + 1) m).card`: the members of `G t (m + 1)`
+containing `m` are counted by `G (t + 1) m` and the others by `G t m`. -/
+private theorem card_succ_eq_add {G : ℕ → ℕ → Finset (Finset ℕ)} {R : ℕ → ℕ → Prop}
+    {t m : ℕ}
+    (hG : ∀ s n F, F ∈ G s n ↔ n ∈ F ∧ ∃ a ∈ F, 0 < a ∧ F ⊆ Icc a n ∧ R (F.card + s) a)
+    (hdown : ∀ F ∈ G t (m + 1), (∀ x ∈ F, x ≠ m + 1 → x < m) →
+      insert m (F.erase (m + 1)) ∈ G t m)
+    (hup : ∀ F ∈ G t m, (∀ x ∈ F, x ≠ m → x < m + 1) →
+      insert (m + 1) (F.erase m) ∈ G t (m + 1)) :
+    (G t (m + 1)).card = (G t m).card + (G (t + 1) m).card := by
+  let S := G t (m + 1)
+  have withPrev : (S.filter fun F => m ∈ F).card = (G (t + 1) m).card := by
     apply card_nbij' (fun F => F.erase (m + 1)) (insert (m + 1))
     · intro F hF
       obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_family.mp hF
+      obtain ⟨hn, a, ha, hpos, hsub, he⟩ := (hG _ _ _).mp hF
       have han : a ≠ m + 1 := by
         have hle := (mem_Icc.mp (hsub hmF)).1
         omega
       have hcard := card_pos.mpr ⟨m, hmF⟩
-      refine mem_family.mpr ⟨mem_erase.mpr ⟨by omega, hmF⟩, a,
+      refine (hG _ _ _).mpr ⟨mem_erase.mpr ⟨by omega, hmF⟩, a,
         mem_erase.mpr ⟨han, ha⟩, hpos, ?_, ?_⟩
       · simp only [subset_iff, mem_erase, mem_Icc] at *
         grind
       · rw [card_erase_of_mem hn, show F.card - 1 + (t + 1) = F.card + t by omega]
         exact he
     · intro F hF
-      obtain ⟨hmF, a, ha, hpos, hsub, he⟩ := mem_family.mp hF
+      obtain ⟨hmF, a, ha, hpos, hsub, he⟩ := (hG _ _ _).mp hF
       have hnew : m + 1 ∉ F := fun h => (Nat.not_succ_le_self m) (mem_Icc.mp (hsub h)).2
-      refine mem_filter.mpr ⟨mem_family.mpr ⟨mem_insert_self .., a, mem_insert_of_mem ha,
+      refine mem_filter.mpr ⟨(hG _ _ _).mpr ⟨mem_insert_self .., a, mem_insert_of_mem ha,
         hpos, ?_, ?_⟩, mem_insert_of_mem hmF⟩
       · simp only [subset_iff, mem_insert, mem_Icc] at *
         grind
       · rwa [card_insert_of_notMem hnew, show F.card + 1 + t = F.card + (t + 1) by omega]
     · intro F hF
-      exact insert_erase (mem_family.mp (mem_filter.mp hF).1).1
+      exact insert_erase ((hG _ _ _).mp (mem_filter.mp hF).1).1
     · intro F hF
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_family.mp hF
+      obtain ⟨-, a, -, -, hsub, -⟩ := (hG _ _ _).mp hF
       apply erase_insert
       intro h
       have := (mem_Icc.mp (hsub h)).2
       omega
-  have withoutPrev : (S.filter fun F => m ∉ F).card = (family p q t m).card := by
+  have withoutPrev : (S.filter fun F => m ∉ F).card = (G t m).card := by
     apply card_nbij' (fun F => insert m (F.erase (m + 1)))
       (fun F => insert (m + 1) (F.erase m))
     · intro F hF
       obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      apply replace_max hp h hF
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_family.mp hF
+      apply hdown F hF
+      obtain ⟨-, a, -, -, hsub, -⟩ := (hG _ _ _).mp hF
       intro x hx hxn
       have hxm : x ≠ m := fun h => hmF (h ▸ hx)
       have hle := (mem_Icc.mp (hsub hx)).2
       omega
     · intro F hF
-      refine mem_filter.mpr ⟨replace_max hp ?_ hF ?_, by simp⟩
-      · calc p * (t + 1) ≤ q * m := h
-        _ ≤ q * (m + 1) := Nat.mul_le_mul_left q (Nat.le_succ m)
-      · obtain ⟨-, a, -, -, hsub, -⟩ := mem_family.mp hF
-        intro x hx _
-        exact Nat.lt_succ_of_le (mem_Icc.mp (hsub hx)).2
+      refine mem_filter.mpr ⟨hup F hF ?_, by simp⟩
+      obtain ⟨-, a, -, -, hsub, -⟩ := (hG _ _ _).mp hF
+      intro x hx _
+      exact Nat.lt_succ_of_le (mem_Icc.mp (hsub hx)).2
     · intro F hF
       obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      have hnF := (mem_family.mp hF).1
+      have hnF := ((hG _ _ _).mp hF).1
       ext x
       simp only [mem_insert, mem_erase]
       grind
     · intro F hF
-      obtain ⟨hmF, a, -, -, hsub, -⟩ := mem_family.mp hF
+      obtain ⟨hmF, a, -, -, hsub, -⟩ := (hG _ _ _).mp hF
       ext x
       simp only [subset_iff, mem_insert, mem_Icc, mem_erase] at *
       grind
   rw [← withPrev, ← withoutPrev, add_comm (card _), card_filter_add_card_filter_not]
 
-/-- In the initial range the family has at most two members: the singleton and the pair. -/
-private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
+private theorem difference_step {p q t m : ℕ} (hp : 0 < p)
+    (h : p * (t + 1) ≤ q * m) :
+    (family p q t (m + 1)).card = (family p q t m).card + (family p q (t + 1) m).card :=
+  card_succ_eq_add (R := fun c a => p * c ≤ q * a) (fun _ _ _ => mem_family)
+    (fun _ hF hbelow => replace_max hp h hF hbelow)
+    (fun _ hF hbelow => replace_max hp
+      (h.trans (Nat.mul_le_mul_left q (Nat.le_succ m))) hF hbelow)
+
+/-- Let `R` be a relation with `R c a → p * c ≤ q * a`, and let `0 < p`, `1 ≤ n`,
+`t * p + q ≤ n * q` and `n * q - t * p - q < p + q`. Then a set `F` contains `n` and lies in
+`Icc a n` for some `a ∈ F` with `0 < a` and `R (F.card + t) a` if and only if either
+`F = {n}` and `R (1 + t) n`, or `F = {n - 1, n}` and `R (2 + t) (n - 1)`. -/
+private theorem mem_iff_of_base {p q t n : ℕ} {R : ℕ → ℕ → Prop}
+    (hR : ∀ c a, R c a → p * c ≤ q * a) (hp : 0 < p)
     (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n)
     {F : Finset ℕ} :
-    F ∈ family p q t n ↔
-      (F = {n} ∧ p * (1 + t) ≤ q * n) ∨
-        (F = insert (n - 1) {n} ∧ p * (2 + t) ≤ q * (n - 1)) := by
+    (n ∈ F ∧ ∃ a ∈ F, 0 < a ∧ F ⊆ Icc a n ∧ R (F.card + t) a) ↔
+      (F = {n} ∧ R (1 + t) n) ∨ (F = insert (n - 1) {n} ∧ R (2 + t) (n - 1)) := by
   constructor
-  · intro hF
-    obtain ⟨hnF, a, ha, hpos, hsub, he⟩ := mem_family.mp hF
+  · rintro ⟨hnF, a, ha, hpos, hsub, he⟩
     have hsub1n : F ⊆ Icc 1 n := fun x hx => mem_Icc.mpr
       ⟨le_trans hpos (mem_Icc.mp (hsub hx)).1, (mem_Icc.mp (hsub hx)).2⟩
     have hcard_le : F.card ≤ n := by
@@ -183,7 +203,7 @@ private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
       by_contra hk
       have hk : 2 < F.card := Nat.not_le.mp hk
       have h1 : p * F.card + t * p ≤ q * a := by
-        have hmul := he
+        have hmul := hR (F.card + t) a he
         rw [Nat.mul_add, Nat.mul_comm p t] at hmul
         exact hmul
       have h2 : q * a + q * F.card ≤ q * n + q := by
@@ -232,7 +252,7 @@ private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
         by_contra hne
         have hle : a ≤ n - 2 := by omega
         have h1 : p * 2 + t * p ≤ q * a := by
-          have hmul := he
+          have hmul := hR (F.card + t) a he
           rw [hcard2, Nat.mul_add, Nat.mul_comm p t] at hmul
           exact hmul
         have h2 : q * a + 2 * q ≤ q * n := by
@@ -259,7 +279,7 @@ private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
       rw [hcard2, ha_eq] at he
       exact he
   · rintro (⟨rfl, hS1⟩ | ⟨rfl, hS2⟩)
-    · refine mem_family.mpr ⟨mem_singleton_self n, n, mem_singleton_self n, hn, ?_, ?_⟩
+    · refine ⟨mem_singleton_self n, n, mem_singleton_self n, hn, ?_, ?_⟩
       · simp
       · rw [card_singleton]
         exact hS1
@@ -267,16 +287,27 @@ private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
         by_contra hcon
         have hcon : n < 2 := Nat.not_le.mp hcon
         have h0 : n - 1 = 0 := by omega
-        rw [h0, Nat.mul_zero] at hS2
+        have hle := hR (2 + t) (n - 1) hS2
+        rw [h0, Nat.mul_zero] at hle
         have hpos2 : 0 < p * (2 + t) := Nat.mul_pos hp (by omega)
         omega
-      refine mem_family.mpr ⟨mem_insert_of_mem (mem_singleton_self n), n - 1,
+      refine ⟨mem_insert_of_mem (mem_singleton_self n), n - 1,
         mem_insert_self _ _, by omega, ?_, ?_⟩
       · intro x hx
         simp only [mem_insert, mem_singleton] at hx
         rcases hx with rfl | rfl <;> simp only [mem_Icc] <;> omega
       · rw [card_insert_of_notMem (by simp [show n - 1 ≠ n by omega]), card_singleton]
         exact hS2
+
+/-- In the initial range the family has at most two members: the singleton and the pair. -/
+private theorem mem_family_of_base {p q t n : ℕ} (hp : 0 < p)
+    (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n)
+    {F : Finset ℕ} :
+    F ∈ family p q t n ↔
+      (F = {n} ∧ p * (1 + t) ≤ q * n) ∨
+        (F = insert (n - 1) {n} ∧ p * (2 + t) ≤ q * (n - 1)) :=
+  mem_family.trans
+    (mem_iff_of_base (R := fun c a => p * c ≤ q * a) (fun _ _ h => h) hp hK hlt hn)
 
 private theorem card_family_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
     (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n) :
@@ -533,67 +564,10 @@ private theorem maxReplace_max {p q t n m : ℕ} {F : Finset ℕ}
 private theorem maxDifference_step {p q t m : ℕ}
     (hne1 : q * (m + 1) ≠ p * (1 + t)) (hne2 : q * m ≠ p * (1 + t)) :
     (maxFamily p q t (m + 1)).card =
-      (maxFamily p q t m).card + (maxFamily p q (t + 1) m).card := by
-  let S := maxFamily p q t (m + 1)
-  have withPrev : (S.filter fun F => m ∈ F).card = (maxFamily p q (t + 1) m).card := by
-    apply card_nbij' (fun F => F.erase (m + 1)) (insert (m + 1))
-    · intro F hF
-      obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_maxFamily.mp hF
-      have han : a ≠ m + 1 := by
-        have hle := (mem_Icc.mp (hsub hmF)).1
-        omega
-      have hcard := card_pos.mpr ⟨m, hmF⟩
-      refine mem_maxFamily.mpr ⟨mem_erase.mpr ⟨by omega, hmF⟩, a,
-        mem_erase.mpr ⟨han, ha⟩, hpos, ?_, ?_⟩
-      · simp only [subset_iff, mem_erase, mem_Icc] at *
-        grind
-      · rw [card_erase_of_mem hn, show F.card - 1 + (t + 1) = F.card + t by omega]
-        exact he
-    · intro F hF
-      obtain ⟨hmF, a, ha, hpos, hsub, he⟩ := mem_maxFamily.mp hF
-      have hnew : m + 1 ∉ F := fun h => (Nat.not_succ_le_self m) (mem_Icc.mp (hsub h)).2
-      refine mem_filter.mpr ⟨mem_maxFamily.mpr ⟨mem_insert_self .., a, mem_insert_of_mem ha,
-        hpos, ?_, ?_⟩, mem_insert_of_mem hmF⟩
-      · simp only [subset_iff, mem_insert, mem_Icc] at *
-        grind
-      · rwa [card_insert_of_notMem hnew, show F.card + 1 + t = F.card + (t + 1) by omega]
-    · intro F hF
-      exact insert_erase (mem_maxFamily.mp (mem_filter.mp hF).1).1
-    · intro F hF
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_maxFamily.mp hF
-      apply erase_insert
-      intro h
-      have := (mem_Icc.mp (hsub h)).2
-      omega
-  have withoutPrev : (S.filter fun F => m ∉ F).card = (maxFamily p q t m).card := by
-    apply card_nbij' (fun F => insert m (F.erase (m + 1)))
-      (fun F => insert (m + 1) (F.erase m))
-    · intro F hF
-      obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      apply maxReplace_max hne1 hF
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_maxFamily.mp hF
-      intro x hx hxn
-      have hxm : x ≠ m := fun h => hmF (h ▸ hx)
-      have hle := (mem_Icc.mp (hsub hx)).2
-      omega
-    · intro F hF
-      refine mem_filter.mpr ⟨maxReplace_max hne2 hF ?_, by simp⟩
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_maxFamily.mp hF
-      intro x hx _
-      exact Nat.lt_succ_of_le (mem_Icc.mp (hsub hx)).2
-    · intro F hF
-      obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      have hnF := (mem_maxFamily.mp hF).1
-      ext x
-      simp only [mem_insert, mem_erase]
-      grind
-    · intro F hF
-      obtain ⟨hmF, a, -, -, hsub, -⟩ := mem_maxFamily.mp hF
-      ext x
-      simp only [subset_iff, mem_insert, mem_Icc, mem_erase] at *
-      grind
-  rw [← withPrev, ← withoutPrev, add_comm (card _), card_filter_add_card_filter_not]
+      (maxFamily p q t m).card + (maxFamily p q (t + 1) m).card :=
+  card_succ_eq_add (R := fun c a => q * a = p * c) (fun _ _ _ => mem_maxFamily)
+    (fun _ hF hbelow => maxReplace_max hne1 hF hbelow)
+    (fun _ hF hbelow => maxReplace_max hne2 hF hbelow)
 
 /-- Translating every element by `p` adds `p * q` to the minimum constraint. -/
 private theorem maxTranslate {p q : ℕ} (hp : 0 < p) (m : ℕ) :
@@ -643,116 +617,9 @@ private theorem mem_maxFamily_of_base {p q t n : ℕ} (hp : 0 < p)
     {F : Finset ℕ} :
     F ∈ maxFamily p q t n ↔
       (F = {n} ∧ q * n = p * (1 + t)) ∨
-        (F = insert (n - 1) {n} ∧ q * (n - 1) = p * (2 + t)) := by
-  constructor
-  · intro hF
-    obtain ⟨hnF, a, ha, hpos, hsub, he⟩ := mem_maxFamily.mp hF
-    have hsub1n : F ⊆ Icc 1 n := fun x hx => mem_Icc.mpr
-      ⟨le_trans hpos (mem_Icc.mp (hsub hx)).1, (mem_Icc.mp (hsub hx)).2⟩
-    have hcard_le : F.card ≤ n := by
-      have h := card_le_card hsub1n
-      rwa [Nat.card_Icc] at h
-    have ha_le : a ≤ n + 1 - F.card := by
-      have h := card_le_card hsub
-      rw [Nat.card_Icc] at h
-      have hle : a ≤ n := (mem_Icc.mp (hsub ha)).2
-      omega
-    have hk2 : F.card ≤ 2 := by
-      by_contra hk
-      have hk : 2 < F.card := Nat.not_le.mp hk
-      have h1 : p * F.card + t * p ≤ q * a := by
-        have hmul := he
-        rw [Nat.mul_add, Nat.mul_comm p t] at hmul
-        omega
-      have h2 : q * a + q * F.card ≤ q * n + q := by
-        have haq : q * a ≤ q * (n + 1 - F.card) := Nat.mul_le_mul_left q ha_le
-        have hsum : q * (n + 1 - F.card) + q * F.card = q * n + q := by
-          rw [← Nat.mul_add, Nat.sub_add_cancel (by omega : F.card ≤ n + 1)]
-          rw [Nat.mul_succ]
-        omega
-      have hlt' : q * n < t * p + p + 2 * q := by
-        have hcomm : n * q = q * n := Nat.mul_comm n q
-        omega
-      have hp3 : 3 * p ≤ p * F.card := by
-        calc 3 * p = p * 3 := by ring
-        _ ≤ p * F.card := Nat.mul_le_mul_left p (by omega)
-      have hq3 : 3 * q ≤ q * F.card := by
-        calc 3 * q = q * 3 := by ring
-        _ ≤ q * F.card := Nat.mul_le_mul_left q (by omega)
-      omega
-    have hposcard : 1 ≤ F.card := card_pos.mpr ⟨n, hnF⟩
-    rcases Nat.lt_or_ge F.card 2 with hk1 | hk2'
-    · have hcard1 : F.card = 1 := by omega
-      have hFeq : F = {n} := by
-        obtain ⟨x, hx⟩ := card_eq_one.mp hcard1
-        have hmem : n ∈ ({x} : Finset ℕ) := by rw [← hx]; exact hnF
-        have hxeq : x = n := (mem_singleton.mp hmem).symm
-        rw [hx, hxeq]
-      refine Or.inl ⟨hFeq, ?_⟩
-      have ha_eq : a = n := mem_singleton.mp (hFeq ▸ ha)
-      rw [hcard1, ha_eq] at he
-      exact he
-    · have hcard2 : F.card = 2 := by omega
-      have han : a ≤ n - 1 := by
-        have hle : a ≤ n := (mem_Icc.mp (hsub ha)).2
-        by_contra hcon
-        have hlt : n - 1 < a := Nat.not_le.mp hcon
-        have ha_eq : a = n := by omega
-        have hFeq : F = {n} := by
-          ext x
-          simp only [subset_iff, mem_Icc, mem_singleton] at *
-          grind
-        rw [hFeq, card_singleton] at hcard2
-        omega
-      have ha_eq : a = n - 1 := by
-        by_contra hne
-        have hle : a ≤ n - 2 := by omega
-        have h1 : p * 2 + t * p ≤ q * a := by
-          have hmul := he
-          rw [hcard2, Nat.mul_add, Nat.mul_comm p t] at hmul
-          omega
-        have h2 : q * a + 2 * q ≤ q * n := by
-          have haq : q * a ≤ q * (n - 2) := Nat.mul_le_mul_left q hle
-          have hsum : q * (n - 2) + 2 * q = q * n := by
-            rw [Nat.mul_comm 2 q, ← Nat.mul_add]
-            congr 1
-            omega
-          omega
-        have hlt' : q * n < t * p + p + 2 * q := by
-          have hcomm : n * q = q * n := Nat.mul_comm n q
-          omega
-        omega
-      have hFeq : F = insert (n - 1) {n} := by
-        apply Finset.eq_of_subset_of_card_le (s := F) (t := insert (n - 1) {n})
-        · intro x hx
-          have hxI := mem_Icc.mp (hsub hx)
-          rw [ha_eq] at hxI
-          simp only [mem_insert, mem_singleton]
-          omega
-        · rw [card_insert_of_notMem (by simp [show n - 1 ≠ n by omega]), card_singleton,
-            hcard2]
-      refine Or.inr ⟨hFeq, ?_⟩
-      rw [hcard2, ha_eq] at he
-      exact he
-  · rintro (⟨rfl, hS1⟩ | ⟨rfl, hS2⟩)
-    · refine mem_maxFamily.mpr ⟨mem_singleton_self n, n, mem_singleton_self n, hn, ?_, ?_⟩
-      · simp
-      · rw [card_singleton]
-        exact hS1
-    · have hn2 : 2 ≤ n := by
-        by_contra hcon
-        have hcon : n < 2 := Nat.not_le.mp hcon
-        have h0 : n - 1 = 0 := by omega
-        rw [h0, Nat.mul_zero] at hS2
-        have hpos2 : 0 < p * (2 + t) := Nat.mul_pos hp (by omega)
-        omega
-      refine mem_maxFamily.mpr ⟨mem_insert_of_mem (mem_singleton_self n), n - 1,
-        mem_insert_self _ _, by omega, ?_, ?_⟩
-      · intro x hx
-        simp only [mem_insert, mem_singleton] at hx
-        rcases hx with rfl | rfl <;> simp only [mem_Icc] <;> omega
-      · rw [card_insert_of_notMem (by simp [show n - 1 ≠ n by omega]), card_singleton]
-        exact hS2
+        (F = insert (n - 1) {n} ∧ q * (n - 1) = p * (2 + t)) :=
+  mem_maxFamily.trans
+    (mem_iff_of_base (R := fun c a => q * a = p * c) (fun _ _ h => h.ge) hp hK hlt hn)
 
 private theorem card_maxFamily_base {p q t n : ℕ} (hp : 0 < p) (hq : 0 < q)
     (hK : t * p + q ≤ n * q) (hlt : n * q - t * p - q < p + q) (hn : 1 ≤ n) :

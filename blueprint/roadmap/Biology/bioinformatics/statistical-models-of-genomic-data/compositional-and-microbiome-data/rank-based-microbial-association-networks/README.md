@@ -4,3 +4,4 @@ Quantitative and relative microbiome abundance data are compositional and zero-i
 
 - [Kendall's tau bridge function for the truncated Gaussian copula](kendall-tau-bridge-for-the-truncated-gaussian-copula.md)
 - [Modified centered log-ratio transform for zero-inflated compositions](modified-centered-log-ratio-transform.md)
+- [Properties of the modified centered log-ratio transform](mclr-spec.md)

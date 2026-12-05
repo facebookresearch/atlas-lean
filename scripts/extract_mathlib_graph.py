@@ -640,17 +640,20 @@ def mathlib_key(key: str) -> bool:
 
 
 def placement_entry(key: str, value, where: str) -> dict:
-    """A Mathlib key's value: exactly `{to, title}`, `to` naming `Subject/field[/subfield]`, or exactly `{exclude}`."""
-    if isinstance(value, dict) and set(value) == {"to", "title"} and all(
-            isinstance(value[field], str) and value[field].strip() for field in ("to", "title")):
+    """A Mathlib key's value: `{to, title}`, `to` naming `Subject/field[/subfield]`, with the optional `folder` its
+    topic's folder takes (scripts/generate_wiki.py's topic_folders checks it), which the classification does not use;
+    or exactly `{exclude}`."""
+    if isinstance(value, dict) and set(value) in ({"to", "title"}, {"to", "title", "folder"}) and all(
+            isinstance(value[field], str) and value[field].strip() for field in value):
         parts = value["to"].split("/")
         if len(parts) in (2, 3) and all(parts):
             return {"to": value["to"], "title": value["title"]}
     if isinstance(value, dict) and set(value) == {"exclude"} and isinstance(value["exclude"], str) \
             and value["exclude"].strip():
         return {"exclude": value["exclude"]}
-    raise SystemExit(f'{where}: {key}: expected {{"to": "Subject/field[/subfield]", "title": "..."}} '
-                     f'or {{"exclude": "reason"}}, not {json.dumps(value, ensure_ascii=False)[:200]}')
+    raise SystemExit(f'{where}: {key}: expected {{"to": "Subject/field[/subfield]", "title": "..."}}, with an '
+                     f'optional "folder", or {{"exclude": "reason"}}, '
+                     f'not {json.dumps(value, ensure_ascii=False)[:200]}')
 
 
 def load_placements(paths: list[Path]) -> dict[str, dict]:
