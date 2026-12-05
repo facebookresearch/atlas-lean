@@ -19,7 +19,7 @@ this is $L_2 \sim \mathrm{Exp}(1/2)$, and the mean is $2 \sum_{j=1}^{n-1} 1/j$, 
 
 ## Proof depends on
 
-- [Laplace transform of the total branch length](../infinite-sites-sampling-formula/integral-exp-neg-mul-total-length.md)
+- [Laplace transform of the total branch length](../site-frequency-spectrum/infinite-sites-sampling-formula/integral-exp-neg-mul-total-length.md)
 
 ## Expansion
 

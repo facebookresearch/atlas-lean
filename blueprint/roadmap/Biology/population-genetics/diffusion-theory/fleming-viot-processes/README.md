@@ -25,3 +25,5 @@
 - [Fleming–Viot processes with varying population size](fleming-viot-processes-with-varying-population-size/README.md)
 - [Grapheme-valued Wright–Fisher diffusion](grapheme-valued-wright-fisher-diffusion/README.md)
 - [Smoothing distributions of measure-valued population diffusions](smoothing-distributions-of-measure-valued-population-diffusions/README.md)
+- [Lambda/Xi Fleming–Viot and Poisson–Dirichlet models](lambda-xi-fleming-viot-and-poisson-dirichlet-models/README.md)
+- [Fleming–Viot duality and lookdown construction](fleming-viot-duality-and-lookdown/README.md)

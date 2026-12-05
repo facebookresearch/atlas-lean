@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.Data.Fintype.Sigma
+import MathlibExt.Data.Finset.PeriodicCount
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -196,62 +197,6 @@ private theorem solvable_mod (p v : ℕ) (u x : ℤ) :
   exact ⟨fun ⟨y, hy⟩ => ⟨y, h'.symm.trans hy⟩,
     fun ⟨y, hy⟩ => ⟨y, h'.trans hy⟩⟩
 
-private theorem card_filter_multiples (p n : ℕ) (hp : 0 < p) (P : ℕ → Prop) [DecidablePred P]
-    (hP : ∀ x, P x → p ∣ x) :
-    ((Finset.range (p * n)).filter P).card =
-      ((Finset.range n).filter fun x => P (p * x)).card := by
-  symm
-  apply Finset.card_bij (fun x _ => p * x)
-  · intro x hx
-    simp only [Finset.mem_filter, Finset.mem_range] at hx ⊢
-    exact ⟨Nat.mul_lt_mul_of_pos_left hx.1 hp, hx.2⟩
-  · intro x _ y _ h
-    exact Nat.eq_of_mul_eq_mul_left hp h
-  · intro x hx
-    obtain ⟨hxlt, hxP⟩ := Finset.mem_filter.mp hx
-    obtain ⟨z, rfl⟩ := hP x hxP
-    refine ⟨z, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, hxP⟩, rfl⟩
-    exact (Nat.mul_lt_mul_left hp).mp (Finset.mem_range.mp hxlt)
-
-private theorem card_filter_periodic (n k : ℕ) (hn : 0 < n) (P : ℕ → Prop) [DecidablePred P]
-    (hP : ∀ x, P (x % n) ↔ P x) :
-    ((Finset.range (k * n)).filter P).card = k * ((Finset.range n).filter P).card := by
-  calc
-    _ = ((Finset.range k).product ((Finset.range n).filter P)).card := by
-      symm
-      apply Finset.card_bij (fun a _ => a.1 * n + a.2)
-      · intro a ha
-        obtain ⟨ha, hb⟩ := Finset.mem_product.mp ha
-        obtain ⟨hb, hPb⟩ := Finset.mem_filter.mp hb
-        have hal := Finset.mem_range.mp ha
-        have hbl := Finset.mem_range.mp hb
-        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, ?_⟩
-        · calc
-            a.1 * n + a.2 < a.1 * n + n := Nat.add_lt_add_left hbl _
-            _ = (a.1 + 1) * n := by ring
-            _ ≤ k * n := Nat.mul_le_mul_right n hal
-        · apply (hP _).mp
-          simpa [Nat.add_mod, Nat.mod_eq_of_lt hbl] using hPb
-      · intro a ha b hb he
-        have ha2 := Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp ha).2).1
-        have hb2 := Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp hb).2).1
-        have hfirst := congrArg (fun x => x / n) he
-        have hsecond := congrArg (fun x => x % n) he
-        apply Prod.ext
-        · simpa [Nat.add_div, Nat.div_eq_of_lt ha2, Nat.div_eq_of_lt hb2,
-            Nat.mod_eq_of_lt ha2, Nat.mod_eq_of_lt hb2, hn, hn.ne',
-            not_le.mpr ha2, not_le.mpr hb2] using hfirst
-        · simpa [Nat.add_mod, Nat.mod_eq_of_lt ha2, Nat.mod_eq_of_lt hb2] using hsecond
-      · intro x hx
-        obtain ⟨hxl, hPx⟩ := Finset.mem_filter.mp hx
-        have hxm : x % n < n := Nat.mod_lt _ hn
-        refine ⟨(x / n, x % n), Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
-        · exact Finset.mem_range.mpr ((Nat.div_lt_iff_lt_mul hn).mpr
-            (by simpa [mul_comm] using Finset.mem_range.mp hxl))
-        · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hxm, (hP x).mpr hPx⟩
-        · simpa [mul_comm] using Nat.div_add_mod x n
-    _ = _ := by simp
-
 open scoped Classical in
 private theorem count_one {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
     (u : ℤ) (hu : ¬ (p : ℤ) ∣ u) :
@@ -260,7 +205,7 @@ private theorem count_one {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p)
   have hP (x : ℕ) (hx : ¬ solvable p 1 u x) : p ∣ x := by
     have h : (p : ℤ) ∣ (x : ℤ) := by simpa [solvable_one_iff hp u hu] using hx
     exact_mod_cast h
-  rw [show p ^ (1 + 1) = p * p by ring, card_filter_multiples p p hp0 _ hP]
+  rw [show p ^ (1 + 1) = p * p by ring, Finset.card_filter_multiples p p hp0 _ hP]
   simp [solvable_one_iff hp u hu]
 
 open scoped Classical in
@@ -273,13 +218,13 @@ private theorem count_rec {p : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (u : ℤ) (v :
     apply hx
     exact solvable_unit hp (v + 2) (by omega) u x (by exact_mod_cast h)
   rw [show p ^ (v + 2 + 1) = p * p ^ (v + 2) by rw [pow_succ]; ring,
-    card_filter_multiples p (p ^ (v + 2)) hp0 _ hP]
+    Finset.card_filter_multiples p (p ^ (v + 2)) hp0 _ hP]
   simp only [Nat.cast_mul, solvable_mul_iff]
   have hvpow : p ^ (v + 2) = p * p ^ (v + 1) := by
     rw [show v + 2 = v + 1 + 1 by omega, pow_succ]
     ring
   rw [hvpow]
-  apply card_filter_periodic _ _ (pow_pos hp0 _) _
+  apply Finset.card_filter_periodic _ _ (pow_pos hp0 _) _
   intro x
   have h := solvable_mod p v u x
   norm_cast at h

@@ -40,8 +40,6 @@
 - [Mutation–selection balance in a haploid population](haploid-mutation-selection-balance.md)
 - [Mutation–selection balance for a recessive allele](recessive-mutation-selection-balance.md)
 
-- [Mutation as a transition on allele frequencies](mutation-transition-on-allele-frequencies.md)
-
 - [Poisson equilibrium of multiplicative mutation–selection balance](multilocus-multiplicative-mutation-selection-poi.md)
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)
@@ -58,3 +56,10 @@
 - [Sheltered load around a balanced polymorphism](sheltered-load-around-a-balanced-polymorphism/README.md)
 - [Muller's ratchet with compensatory mutations](mullers-ratchet-with-compensatory-mutations/README.md)
 - [Replicator-mutator dynamics and Bayesian filtering](replicator-mutator-dynamics-and-bayesian-filtering/README.md)
+- [Background selection on a uniformly recombining chromosome](background-selection-on-a-uniformly-recombining-chromosome.md)
+- [Joint background selection and hitchhiking model of neutral diversity](joint-background-selection-and-hitchhiking-model-of-neutral-diversity.md)
+- [Recombination fraction with crossing over and gene conversion](recombination-fraction-with-crossing-over-and-gene-conversion.md)
+- [Forward-time theory of strong background selection](forward-time-theory-of-strong-background-selection/README.md)
+- [Ancestral structures of the mutation–selection equation](ancestral-structures-of-the-mutation-selection-equation/README.md)
+- [Mutation–selection with pairwise interaction](mutation-selection-with-pairwise-interaction/README.md)
+- [Markov chain representation of mutation selection equilibria](markov-chain-representation-of-mutation-selection-equilibria/README.md)

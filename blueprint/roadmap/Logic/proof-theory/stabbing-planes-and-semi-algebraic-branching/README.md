@@ -1,6 +1,9 @@
 # Stabbing Planes and Semi-Algebraic Branching
 
 - [Monotone real circuits](monotone-real-circuit.md)
+- [Threshold test for a monotone real circuit](apply-eq-true-iff.md)
+- [Monotonicity of Boolean evaluation](monotone.md)
+- [Binary monotone Boolean circuits as monotone real circuits](exists-of-and-or.md)
 - [The stabbing planes proof system](stabbing-planes-system.md)
 - [Haken–Cook / Pudlák: exponential lower bounds for monotone real circuits](haken-cook-monotone-real.md)
 - [Krajíček's R(CP): resolution over linear inequalities](rcp-system.md)

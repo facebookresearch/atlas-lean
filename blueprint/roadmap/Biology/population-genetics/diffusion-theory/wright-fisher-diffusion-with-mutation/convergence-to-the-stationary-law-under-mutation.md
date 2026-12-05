@@ -2,7 +2,7 @@
 
 Let $X$ be the neutral Wright–Fisher diffusion with mutation rates $\theta_1, \theta_2 > 0$, $\theta = \theta_1 + \theta_2$, and no selection, started at any $x \in [0, 1]$. Then the law of $X_t$ converges weakly, as $t \to \infty$, to the Beta$(\theta_1, \theta_2)$ law, whatever $x$.
 
-The [polynomial eigenfunctions](spectral-structure-of-l-0-theta-on-polynomials.md) $R_n$ of the generator decay exactly,
+The [polynomial eigenfunctions](jacobi-eigenbasis-with-mutation.md) $R_n$ of the generator decay exactly,
 
 $$\mathbb{E}_x\bigl[R_n(X_t)\bigr] = e^{-\lambda_n t} R_n(x), \qquad \lambda_n = \frac{n(n - 1 + \theta)}{2},$$
 
@@ -14,7 +14,7 @@ with $\pi$ the Beta law, so the slowest rate in every raw moment is $\lambda_1 =
 
 ## Depends on
 
-- [Polynomial spectrum of the neutral Wright–Fisher generator with mutation](spectral-structure-of-l-0-theta-on-polynomials.md)
+- [Jacobi eigenbasis of the Wright–Fisher generator with mutation](jacobi-eigenbasis-with-mutation.md)
 
 ## Proof depends on
 
