@@ -18,6 +18,15 @@ Start with a fixed-energy count, then let a reservoir set the temperature.
 - [Undecidable ground-state properties](undecidable-ground-state-properties/README.md)
 - [Curie–Weiss mean-field magnet](curie-weiss-mean-field-magnet.md)
 - [Lattice gas and Ising model correspondence](lattice-gas-ising-correspondence.md)
+- [Lattice-gas occupation number](occ.md)
+- [Lattice-gas pair occupation](occ-bond.md)
+- [Grand-canonical weight of a lattice gas](grand-weight.md)
+- [Grand partition function of a lattice gas](grand-partition.md)
+- [Grand-canonical probability of a lattice gas](grand-prob.md)
+- [Ising Hamiltonian with a site-dependent field](ising-hamil-general.md)
+- [Ising Boltzmann weight with a site-dependent field](ising-weight-general.md)
+- [Ising partition function with a site-dependent field](ising-zgeneral.md)
+- [Ising Gibbs probability with a site-dependent field](ising-prob-general.md)
 
 ## Related topics
 
