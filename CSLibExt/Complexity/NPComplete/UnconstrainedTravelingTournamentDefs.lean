@@ -16,8 +16,8 @@ public import Mathlib.Algebra.Group.Nat.Even
 /-!
 # UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM: definitions
 
-INSTANCE: an even number `n` of teams, an `n × n` matrix `D` of distances between their home
-venues, and an integer `K`.
+INSTANCE: an even number `n ≥ 2` of teams, an `n × n` matrix `D` of distances between their
+home venues, and a nonnegative integer `K`.
 QUESTION: is there a double round robin league schedule of the `n` teams with total distance
 traveled by all the teams at most `K`?
 

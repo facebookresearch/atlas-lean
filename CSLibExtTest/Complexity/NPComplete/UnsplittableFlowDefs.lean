@@ -18,7 +18,7 @@ each, and the bound `K`. -/
 private abbrev line (K : ℕ) : UnsplittableFlowInstance :=
   (3, [(0, 1, 1), (1, 2, 1)], 0, [(1, 1), (2, 1)], K)
 
-/-- The instance is well formed for every positive bound. -/
+/-- The instance is well formed at bound `1`. -/
 example : WellFormed (line 1) := by unfold WellFormed; decide
 
 private theorem line_two_wellFormed : WellFormed (line 2) := by unfold WellFormed; decide

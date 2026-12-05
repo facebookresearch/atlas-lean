@@ -14,8 +14,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # TRAVELING SALESPERSON (SYMMETRIC): definitions
 
-A symmetric integer-weighted complete graph, given by a symmetric weight matrix with zero
-diagonal, and a bound `B`. The question is whether there is a tour visiting every vertex
+A nonempty complete graph with symmetric nonnegative integer weights and zero diagonal, given
+by its weight matrix, and a nonnegative integer bound `B`. The question is whether there is a tour visiting every vertex
 exactly once whose total weight, including the return to the start, is at most `B`.
 
 Encoding: the instance is decoded from a bitstring with the repository's

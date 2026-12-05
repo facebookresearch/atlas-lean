@@ -39,7 +39,8 @@ private theorem singleton_cds {V : Type*} [DecidableEq V] (G : SimpleGraph V) (x
     subst hu hw
     exact SimpleGraph.Reachable.refl _
 
-/-- When no vertex is adjacent to all others, no set of at most one vertex dominates. -/
+/-- In a nonempty graph, when no vertex is adjacent to all others, no set of at most one vertex
+dominates. -/
 private theorem not_dominating_le_one {n : ℕ} (G : SimpleGraph (Fin n)) (v₀ : Fin n)
     (P' : Finset (Fin n)) (hc : P'.card ≤ 1) (hd : G.IsDominating ↑P')
     (hkey : ∀ x, ∃ v, v ≠ x ∧ ¬ G.Adj x v) : False := by
@@ -80,7 +81,7 @@ example :
   unfold rectilinearDist point toInt
   decide
 
-/-- `L∞`: the same diagonal points `(0, 0)`, `(1, 1)`, `(2, 2)` are at `L∞` distance `1` from
+/-- `L∞`: the same diagonal points `(0, 0)`, `(1, 1)`, `(2, 2)` are within `L∞` distance `1` of
 the middle one, which alone dominates; the metric decides between acceptance and rejection. -/
 example :
     lInfinityDec

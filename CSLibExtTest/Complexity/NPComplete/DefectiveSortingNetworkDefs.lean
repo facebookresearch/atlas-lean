@@ -20,7 +20,8 @@ private theorem dec_bitEncode (i : DefectiveSortingNetworkInstance) :
       WellFormed i ∧ DefectiveSortingNetworkFeasible i := by
   simp [defectiveSortingNetworkDec, bitDecode_bitEncode]
 
-/-- The integer input with value `l[k]` on variable `k`. -/
+/-- The integer input with value `l[k]` on variable `k` when `l[k]` is present, and `0`
+otherwise. -/
 private def input (n : ℕ) (l : List ℤ) : Fin n → ℤ := fun k => l.getD k 0
 
 /-- Two bubble passes on three variables that omit the final comparison of `0` and `1`. -/

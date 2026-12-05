@@ -75,8 +75,8 @@ private theorem path_length (c B : ℕ) :
 
 open Classical in
 open Classical in
-/-- The path is feasible whenever `c({0, 1}) ≥ 2`: it has length `2`, and each of its edges
-carries at most the total requirement `2`. -/
+/-- With length budget `2`, the path is feasible whenever `c({0, 1}) ≥ 2`: it has length `2`,
+and each of its edges carries at most the total requirement `2`. -/
 private theorem path3_feasible (c : ℕ) (hc : 2 ≤ c) :
     CapacitatedSpanningTreeFeasible (path3 c 2) := by
   refine ⟨show 0 < 3 by decide, path, (graph_path3 c 2).ge, path_isTree, (path_length c 2).le,

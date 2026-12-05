@@ -24,8 +24,8 @@ This is the general routing problem of Orloff, in the words of Lenstra and Rinno
 a graph G = (N,A) with non-negative weights on the arcs, the general routing problem (GRP) is to
 find a minimum weight tour containing a subset Q ⊆ N of required nodes and a subset R ⊆ A of
 required arcs." It specializes to RURAL POSTMAN when `Q = ∅` (`RuralPostmanWanted`, [ND27]),
-which Lenstra and Rinnooy Kan prove polynomial complete, and to the traveling salesman problem
-when `Q = N` and `R = ∅`.
+which Lenstra and Rinnooy Kan prove polynomial complete, and to graphical TSP (a shortest closed
+walk visiting every vertex) when `Q = N` and `R = ∅`.
 
 As in `RuralPostmanDefs`, a tour is a closed walk that may repeat vertices and edges, and its
 length counts every traversal of an edge. The instance is a `RuralPostman` instance (vertex

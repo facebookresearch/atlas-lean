@@ -17,7 +17,7 @@ public import CSLibExt.Complexity.NPComplete.TwoLayerChannelRoutingDefs
 
 INSTANCE: a collection `{M₁, ..., Mₙ}` of non-intersecting modules (rectangles specified by
 their four integer-coordinate corners), a set `P` of terminals (grid points on the perimeters of
-the modules), a partition of `P` into nets `N₁, ..., Nₘ`, and an integer bound `B`.
+the modules), a partition of `P` into nets `N₁, ..., Nₘ`, and a nonnegative integer bound `B`.
 QUESTION: is there a (reserved layer) routing for the nets that can be enclosed within a
 rectangle of area `B`, i.e., a set of grid segments `S = T₁ ∪ ... ∪ Tₘ` and a rectangle `R` such
 that (1) all the modules and all the grid segments in `S` are included in `R`, and none of the
@@ -41,10 +41,11 @@ and it is the closed region `x₁ ≤ x ≤ x₂`, `y₁ ≤ y ≤ y₂`. Two mo
 their regions are disjoint. A grid segment is contained in a module when both of its ends lie in
 the module's region (the region is convex), so a segment may leave a module's perimeter but never
 run along it. The rectangle `R` is given by integer corners `(a₁, b₁)` and `(a₂, b₂)` and has area
-`(a₂ - a₁) * (b₂ - b₁)`, which must be at most `B` (a routing fits in a rectangle of area `B`
-exactly when it fits in one of area at most `B`, which can be enlarged); integer corners lose
-nothing, since the modules and segments have integer coordinates and their bounding box lies
-inside every enclosing axis-parallel rectangle. Coordinates are integers encoded as pairs of
+`(a₂ - a₁) * (b₂ - b₁)`, which must be at most `B`. This integer witness cannot always be
+enlarged to area exactly `B` (one `2 × 2` module and `B = 5`): the source's rectangle of area `B`
+may have real corners. Conversely, the integral bounding box of the modules and segments lies
+inside every enclosing axis-parallel rectangle, so it has area at most `B` whenever some
+enclosing rectangle of area `B` exists. Coordinates are integers encoded as pairs of
 naturals `(positive part, negative part)` as in `ZeroOneILPWanted`; `B` is encoded in binary.
 The partition is given by a net label `k < m` on each terminal; every label is used, since the
 blocks of a partition are non-empty.

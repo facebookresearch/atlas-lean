@@ -15,7 +15,7 @@ public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 /-!
 # MINIMUM QUADRATIC-COST FLOW: definitions
 
-INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, a capacity
+INSTANCE: a directed graph `G = (V, A)`, specified distinct vertices `s` and `t`, a capacity
 `c(a) ∈ ℤ⁺` and integer coefficients `p₁(a), p₂(a)` for each `a ∈ A`, a requirement `R ∈ ℤ⁺`, and a
 bound `B ∈ ℤ⁺`.
 QUESTION: is there a flow function `f : A → ℤ₀⁺` such that (1) `f(a) ≤ c(a)` for all `a ∈ A`,

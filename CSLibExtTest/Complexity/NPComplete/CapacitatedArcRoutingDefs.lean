@@ -68,7 +68,7 @@ private theorem street_heavy_not_feasible : ¬ CapacitatedArcRoutingFeasible (st
   exact absurd h (by decide)
 
 /-- No-instance (capacity): well formed, but the demand `2` of the street exceeds the vehicle
-capacity `1`, whatever the cost budget. -/
+capacity `1`, at cost budget `10`. -/
 example : capacitatedArcRoutingDec (bitEncode (street 2 1 10)) = false := by
   rw [Bool.eq_false_iff]
   exact fun h => street_heavy_not_feasible ((dec_bitEncode _).1 h).2
