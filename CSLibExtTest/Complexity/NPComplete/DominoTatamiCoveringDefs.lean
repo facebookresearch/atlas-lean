@@ -24,8 +24,8 @@ private theorem latticeGraph_adj (p q : ℕ × ℕ) : latticeGraph.Adj p q ↔ S
   obtain ⟨c, d⟩ := q
   simp [SideAdj, SimpleGraph.boxProd_adj, SimpleGraph.hasse_adj, Nat.covBy_iff_add_one_eq]
 
-/-- A listed region is connected when every cell after the first is side-adjacent to an earlier
-cell. -/
+/-- A nonempty listed region is connected when every cell after the first is side-adjacent to an
+earlier cell. -/
 private theorem connected_of_parents (l : List (ℕ × ℕ)) (hne : 0 < l.length)
     (h : ∀ k < l.length, 0 < k → ∃ j < k, SideAdj (l.getD j (0, 0)) (l.getD k (0, 0))) :
     (latticeGraph.comap l.get).Connected := by

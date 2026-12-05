@@ -189,7 +189,6 @@ private lemma InitProp.mul (h𝔪 : Ideal.span (Set.range t) = 𝔪) (c : MvPoly
     fun n _ => InitProp.mul_of_isHomogeneous h𝔪 (homogeneousComponent_isHomogeneous n c) hQ
 
 variable (𝔪 t I) in
-
 private def initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) : Ideal (MvPolynomial σ (A ⧸ 𝔪)) where
   carrier := {Q | InitProp 𝔪 t I Q}
   add_mem' := InitProp.add
@@ -586,8 +585,8 @@ end Tower
 end P2mTowerNoetherian
 
 /-- A directed union of Noetherian local subrings, with flat inclusion maps
-between comparable stages and with the maximal ideal of each stage mapping
-exactly onto the maximal ideal of any larger stage, is itself Noetherian
+between comparable stages and with the maximal ideal of each stage extending
+to the maximal ideal of any larger stage, is itself Noetherian
 and local, and is faithfully flat over every stage, with each stage maximal
 ideal extending to the maximal ideal of the union. -/
 public theorem

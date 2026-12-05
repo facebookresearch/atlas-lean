@@ -15,17 +15,18 @@ public import MathlibExt.Computability.Complexity
 /-!
 # MAXIMUM NASH SOCIAL WELFARE with additive valuations: definitions
 
-INSTANCE: a finite set `A` of agents, a finite set `R` of indivisible goods, for each agent `i`
-and good `r` a value `v_i(r) ∈ ℤ₀⁺` (agent `i`'s utility for a bundle is the sum of the values of
-its goods), and an integer `W`. QUESTION: is there an allocation, a partition of all of `R`
-among the agents, such that the product `∏_{i ∈ A} u_i(A(i))` of the agents' utilities is at
-least `W`?
+INSTANCE: a nonempty finite set `A` of agents, a finite set `R` of indivisible goods, for each
+agent `i` and good `r` a value `v_i(r) ∈ ℤ₀⁺` (agent `i`'s utility for a bundle is the sum of the
+values of its goods), and a nonnegative integer `W`. QUESTION: is there an allocation, a
+partition of all of `R` among the agents, such that the product `∏_{i ∈ A} u_i(A(i))` of the
+agents' utilities is at least `W`?
 
 Ramezani and Endriss define an allocation as a map `A` from agents to pairwise disjoint bundles
 covering `R` (every good goes to exactly one agent) and the Nash collective utility as the
 product of the agents' utilities; their decision problem asks whether some allocation has Nash
 welfare above a rational `K`, which for integer utilities is the question "at least `W`" with
-`W = ⌊K⌋ + 1`. Here the utilities are additive, given by a value matrix.
+`W = ⌊K⌋ + 1`, or zero if that is negative. Here the utilities are additive, given by a value
+matrix.
 
 Hardness, from PARTITION: for sizes `s(r)` with even sum `S`, take two agents who both value
 good `r` at `s(r)`, and `W = (S / 2)²`. For every allocation `u₁ + u₂ = S`, so

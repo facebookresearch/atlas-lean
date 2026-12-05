@@ -20,8 +20,8 @@ In a new `--out` directory, one run:
 1. freezes the committed MathlibExt, CSLibExt, PhyslibExt and Domains sources into
    `source/` and the Mathlib commit pinned by lake-manifest.json into `mathlib/`;
 2. samples `--random` public theorems/lemmas plus `--new` ones added since `--since`;
-3. asks a Claude Code judge, restricted to Read/Grep/Glob over those two frozen trees,
-   to score each statement on the rubrics in scripts/quality_review/RUBRICS.md;
+3. asks GPT-6.2 Sol via Codex to score each statement on the rubrics in
+   scripts/quality_review/RUBRICS.md, with read-only access to the frozen sources;
 4. writes samples.jsonl, results.jsonl, failures.jsonl and summary.json.
 
 There is no resume: `summary.json` says `incomplete`, and the command exits non-zero,
@@ -37,11 +37,12 @@ import concurrent.futures
 import datetime as dt
 import hashlib
 import json
-import math
+import os
 import random
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Dict, Iterator, List, Optional, Tuple
 
@@ -54,6 +55,7 @@ LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
 REPO = Path(__file__).resolve().parents[1]
 RUBRIC_FILE = REPO / "scripts" / "quality_review" / "RUBRICS.md"
 MAX_CHARS = 12000
+MODEL = "gpt-6.2-sol"
 
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?P<mods>(?:(?:public|protected|noncomputable|private|nonrec)\s+)*)"
                   r"(?:theorem|lemma)\s+(?P<name>[^\s:({\[⦃]+)")
@@ -80,8 +82,9 @@ Declaration `{id}` in `{path}` (lines {line}-{end}), library {library}:
 ```
 
 The current directory holds the ATLAS sources; the pinned Mathlib sources are at {mathlib}.
-Read the whole file, open the project-local definitions it uses, and Grep Mathlib before judging
-reuse or conventions. Then score each rubric below and return the structured verdict.
+Use read-only commands to read the whole file, open the project-local definitions it uses,
+and search Mathlib before judging reuse or conventions. Do not run Lean or execute code from the sources.
+Then score each rubric below and return the structured verdict.
 
 {rubrics}
 """
@@ -177,42 +180,67 @@ def added_since(repo: Path, base: str, commit: str, current: List[Dict]) -> List
 # --------------------------------------------------------------------------- judging
 
 def parse_verdict(returncode: int, stdout: str) -> Tuple[Optional[Dict], Optional[str]]:
-    """The validated rubric scores of one CLI run, or the reason it does not count."""
+    """The validated rubric scores of one Codex run, or the reason it does not count."""
     if returncode != 0:
-        return None, f"claude exited with {returncode}"
+        return None, f"codex exited with {returncode}"
     try:
-        raw = json.loads(stdout)
+        scores = json.loads(stdout)
     except json.JSONDecodeError:
         return None, "unparseable CLI output"
-    if not isinstance(raw, dict):
-        return None, "CLI output is not an object"
-    if raw.get("is_error"):
-        return None, f"claude reported an error: {raw.get('subtype')}"
-    scores = raw.get("structured_output")
     if not isinstance(scores, dict) or set(scores) != set(RUBRICS):
         return None, "missing or extra rubrics"
     for r in RUBRICS:
         v = scores[r]
-        if not (isinstance(v, dict) and type(v.get("score")) is int and 1 <= v["score"] <= 5
+        if not (isinstance(v, dict) and set(v) == {"score", "reason"}
+                and type(v.get("score")) is int and 1 <= v["score"] <= 5
                 and isinstance(v.get("reason"), str) and v["reason"].strip()):
             return None, f"invalid {r} verdict"
-    cost = raw.get("total_cost_usd")
-    usable = isinstance(cost, (int, float)) and not isinstance(cost, bool) and math.isfinite(cost) and cost >= 0
-    return dict(scores=scores, cost_usd=cost if usable else None), None
+    return dict(scores=scores, cost_usd=None), None  # Codex does not report a dollar amount.
 
 
-def judge(row: Dict, out: Path, model: str, rubrics: str) -> Tuple[Optional[Dict], Optional[str]]:
-    mathlib = str(out / "mathlib")
-    cmd = ["claude", "-p", PROMPT.format(rubrics=rubrics, mathlib=mathlib, **row),
-           "--output-format", "json", "--model", model, "--json-schema", json.dumps(SCHEMA),
-           "--safe-mode", "--restricted", "--allowedTools", "Read", "Grep", "Glob",
-           "--disallowedTools", "Bash", "Edit", "Write", "NotebookEdit", "WebFetch", "WebSearch", "Task",
-           "--add-dir", mathlib, "--max-budget-usd", "2"]
+def codex_permissions(out: Path) -> List[str]:
+    """Only the frozen sources and the runtime needed to enforce the profile."""
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex")).resolve()
+    runtime = [home / "tmp" / "arg0-linux", home / "packages" / "meta-dotslash" / "releases"]
+    roots = [out / "source", out / "mathlib", *(p for p in runtime if p.is_dir())]
+    filesystem = ", ".join(f'{json.dumps(str(p), ensure_ascii=False)}="read"' for p in [":minimal", *roots])
+    return ["-c", f"permissions.quality_review.filesystem={{{filesystem}}}",
+            "-c", "permissions.quality_review.network.enabled=false"]
+
+
+def verify_codex_boundary(out: Path) -> None:
+    """Fail before launching judges if the read-only profile does not work on this host."""
+    cmd = ["codex", "sandbox", "-P", "quality_review", *codex_permissions(out), "--", "/bin/sh", "-c",
+           'test -r "$1" && test -r "$2" && test ! -w "$1" && test ! -w "$2" && test ! -r "$3"',
+           "sh", str(out / "source"), str(out / "mathlib"), str(out / "samples.jsonl")]
     try:
-        proc = subprocess.run(cmd, cwd=out / "source", capture_output=True, text=True, timeout=900)
-    except subprocess.TimeoutExpired:
-        return None, "timeout"
-    return parse_verdict(proc.returncode, proc.stdout)
+        subprocess.run(cmd, cwd=out / "source", stdin=subprocess.DEVNULL, capture_output=True,
+                       check=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise SystemExit("Codex could not enforce the source-only profile; no judge was run") from exc
+
+
+def judge(row: Dict, out: Path, rubrics: str) -> Tuple[Optional[Dict], Optional[str]]:
+    prompt = PROMPT.format(rubrics=rubrics, mathlib=out / "mathlib", **row)
+    with tempfile.TemporaryDirectory(prefix="quality-verdict-") as tmp:
+        schema, verdict = Path(tmp) / "schema.json", Path(tmp) / "verdict.json"
+        schema.write_text(json.dumps(SCHEMA), encoding="utf-8")
+        cmd = ["codex", "-a", "never", "exec", "--ignore-user-config", "--ignore-rules",
+               "--ephemeral", "--skip-git-repo-check", "--model", MODEL,
+               "-c", 'default_permissions="quality_review"', *codex_permissions(out),
+               "-c", 'shell_environment_policy.inherit="none"', "-c", "mcp_servers={}",
+               "-c", 'web_search="disabled"', "--disable", "hooks", "--disable", "plugins",
+               "--disable", "apps", "--disable", "multi_agent", "--disable", "multi_agent_v2",
+               "--disable", "image_generation", "--disable", "view_image",
+               "--output-schema", str(schema), "--output-last-message", str(verdict), "-"]
+        try:
+            proc = subprocess.run(cmd, cwd=out / "source", input=prompt, capture_output=True,
+                                  text=True, encoding="utf-8", timeout=900)
+        except subprocess.TimeoutExpired:
+            return None, "timeout"
+        if proc.returncode == 0 and not verdict.is_file():
+            return None, "Codex did not write a verdict"
+        return parse_verdict(proc.returncode, verdict.read_text(encoding="utf-8") if proc.returncode == 0 else "")
 
 
 # --------------------------------------------------------------------------- run
@@ -229,7 +257,7 @@ def summarize(samples: List[Dict], results: Dict[str, Dict], meta: Dict) -> Dict
     missing = sum(r["id"] not in results for r in samples)
     return dict(status="complete" if missing == 0 else "incomplete", **meta, rubrics=list(RUBRICS),
                 sampled=len(samples), judged=len(samples) - missing, missing=missing,
-                cost_usd=round(sum(r.get("cost_usd") or 0 for r in results.values()), 2),
+                cost_usd=None,
                 strata={s: dict(all=block([r for r in samples if r["stratum"] == s]),
                                 by_library={lib: block([r for r in samples if r["stratum"] == s
                                                         and r["library"] == lib]) for lib in LIBRARIES})
@@ -269,14 +297,15 @@ def run(args: argparse.Namespace, repo: Optional[Path] = None) -> Dict:
         sys.exit(f"a checkout moved while freezing ({frozen[0][:10]}, {frozen[1][:10]} instead of "
                  f"{commit[:10]}, {pinned[:10]}); no judge was run, rerun into a new directory")
     (out / "samples.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in samples))
+    verify_codex_boundary(out)
     print(f"froze {commit[:10]}; judging {len(samples)} of {len(pop)} statements "
-          f"({len(fresh)} new since {base[:10]}) with {args.model}")
+          f"({len(fresh)} new since {base[:10]}) with {MODEL}")
 
     rubrics = RUBRIC_FILE.read_text()
 
     def safe_judge(row: Dict) -> Tuple[Optional[Dict], Optional[str]]:
         try:
-            return judge(row, out, args.model, rubrics)
+            return judge(row, out, rubrics)
         except Exception as exc:  # one bad response must not abort the run or skip the summary
             return None, f"{type(exc).__name__}: {exc}"
 
@@ -291,7 +320,7 @@ def run(args: argparse.Namespace, repo: Optional[Path] = None) -> Dict:
             if n % 25 == 0:
                 print(f"  {n}/{len(samples)}, {len(failures)} failed", flush=True)
 
-    meta = dict(date=dt.date.today().isoformat(), commit=commit, base=base, model=args.model,
+    meta = dict(date=dt.date.today().isoformat(), commit=commit, base=base, model=MODEL,
                 mathlib_commit=pinned, rubrics_sha256=hashlib.sha256(rubrics.encode()).hexdigest(),
                 population=len(pop), new_population=len(fresh))
     summary = summarize(samples, results, meta)
@@ -310,7 +339,6 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser.add_argument("--random", type=int, default=400)
     parser.add_argument("--new", type=int, default=200)
     parser.add_argument("--since", default="14 days ago", help="window for new statements")
-    parser.add_argument("--model", default="claude-sonnet-5-5")
     parser.add_argument("--jobs", type=int, default=16)
     summary = run(parser.parse_args(argv))
     if summary["status"] != "complete":

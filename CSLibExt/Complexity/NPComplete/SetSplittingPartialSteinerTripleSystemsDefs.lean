@@ -32,7 +32,7 @@ The instance type, the parent well-formedness condition and the question are tho
 `SetSplitting` (`SetSplitting.SetSplittingInstance`, `SetSplitting.WellFormed`,
 `SetSplitting.SetSplittingFeasible`): `V = {0, ..., n - 1}`, the members of `C` are
 duplicate-free lists of elements of `V`, and the question asks for a part `S ⊆ V` (the other part
-being `V \ S`) that every member meets and does not contain. `WellFormed` adds the restriction:
+being `V \ S`) such that every member meets both parts. `WellFormed` adds the restriction:
 the members of `C`, read as subsets of `Fin n` (`tripleFamily`), form a partial Steiner triple
 system in the sense of `IsLinearTripleSystem` (every member has three elements and two distinct
 members share at most one element, i.e. every pair lies in at most one member). A member listed

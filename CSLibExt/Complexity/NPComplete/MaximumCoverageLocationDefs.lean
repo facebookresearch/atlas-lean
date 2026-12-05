@@ -20,9 +20,9 @@ public import Mathlib.Basic.Real.Basic
 
 INSTANCE: a graph `G = (V, E)` with a length `d(e) ∈ ℤ₀⁺` for each edge `e ∈ E`, a customer at
 each vertex `v` with a gain `w(v) ∈ ℤ₀⁺` and a positive rational threshold radius `r(v)`, a
-number `p` of new facilities, and a target `W`. QUESTION: can `p` facilities be located at
-points of `G` (a point is a vertex or a point on an edge, the edge regarded as a line segment of
-length `d(e)`) so that the customers covered, those `v` at distance less than `r(v)` from some
+number `p` of new facilities, and a target `W`. QUESTION: can at most `p` facilities be located
+at points of `G` (a point is a vertex or a point on an edge, the edge regarded as a line segment
+of length `d(e)`) so that the customers covered, those `v` at distance less than `r(v)` from some
 facility, have total gain at least `W`?
 
 This is the maximum coverage location problem of Megiddo, Zemel, and Hakimi (1983) in decision
@@ -82,7 +82,9 @@ def walkLength (i : MaximumCoverageLocationInstance) {u v : Fin i.1}
 def gain (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℕ :=
   (i.2.2.1.getD v (0, 0, 1)).1
 
-/-- The threshold radius `r(v) = a / b` of the customer at vertex `v`. -/
+/-- The threshold radius `r(v) = a / b` of the customer `(w, a, b)` listed for vertex `v`, with
+`a / b` computed in the reals, so a listed customer `(w, a, 0)` has radius `0`; only `WellFormed`
+requires `0 < a` and `0 < b`. A vertex with no listed customer has radius `0`. -/
 noncomputable def radius (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℝ :=
   ((i.2.2.1.getD v (0, 0, 1)).2.1 : ℝ) / (i.2.2.1.getD v (0, 0, 1)).2.2
 

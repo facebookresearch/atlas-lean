@@ -23,8 +23,8 @@ This is the restriction of `WantedExt.Complexity.NPComplete.SetSplittingWanted` 
 most three elements. The instance type, the parent well-formedness condition and the question
 are that module's (`SetSplitting.SetSplittingInstance`, `SetSplitting.WellFormed`,
 `SetSplitting.SetSplittingFeasible`): `S = {0, ..., n - 1}`, the sets are duplicate-free lists
-of elements of `S`, and the question asks for a part `S₁ ⊆ S` (with `S₂ = S \ S₁`) that every
-set meets and does not contain. `WellFormed` adds the restriction `|c| ≤ 3` (a duplicate-free
+of elements of `S`, and the question asks for a part `S₁ ⊆ S` (with `S₂ = S \ S₁`) such that
+every set meets both parts. `WellFormed` adds the restriction `|c| ≤ 3` (a duplicate-free
 list has as many entries as elements).
 
 Encoding: the instance is decoded from a bitstring with the repository's
