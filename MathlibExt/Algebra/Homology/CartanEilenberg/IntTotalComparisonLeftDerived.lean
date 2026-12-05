@@ -56,8 +56,11 @@ theorem localizedTotalComparisonIso_leftDerivedFunctorMinus
   letI : ∀ n : ℤ, Projective ((Q.totalCochainMinus bQ hQ).obj.X n) :=
     Q.projective_totalCochainMinus_X bQ hQ
   let L := F.leftDerivedFunctorMinus
-  let eP := P.localizedTotalAugmentationIso bP hP
-  let eQ := Q.localizedTotalAugmentationIso bQ hQ
+  let X := (DerivedCategory.Minus.Q C).obj (originalCochainMinus A bP hP)
+  let eP : (DerivedCategory.Minus.Q C).obj (P.totalCochainMinus bP hP) ≅ X :=
+    P.localizedTotalAugmentationIso bP hP
+  let eQ : (DerivedCategory.Minus.Q C).obj (Q.totalCochainMinus bQ hQ) ≅ X :=
+    Q.localizedTotalAugmentationIso bQ hQ
   let cP := F.leftDerivedFunctorMinusObjIso (P.totalCochainMinus bP hP)
   let cQ := F.leftDerivedFunctorMinusObjIso (Q.totalCochainMinus bQ hQ)
   change L.map (eP.hom ≫ eQ.inv) ≫ cQ.hom =

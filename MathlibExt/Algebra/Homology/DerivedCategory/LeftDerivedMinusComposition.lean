@@ -73,9 +73,10 @@ theorem leftDerivedFunctorMinusComp_fac_app (K : CochainComplex.Minus C) :
     (F ⋙ G).leftDerivedFunctorMinusCounit (CochainComplex.Minus.quasiIso C)
     (F.leftDerivedFunctorMinus ⋙ G.leftDerivedFunctorMinus)
     (F.leftDerivedFunctorMinusCompCounit G) K).trans ?_
-  simp only [leftDerivedFunctorMinusCompCounit, NatTrans.comp_app,
-    Functor.associator_inv_app, Functor.associator_hom_app,
-    Functor.whiskerRight_app, Functor.whiskerLeft_app, Category.id_comp]
+  change (𝟙 _ ≫ (G.leftDerivedFunctorMinus.map
+    (F.leftDerivedFunctorMinusCounit.app K) ≫ (𝟙 _ ≫
+      G.leftDerivedFunctorMinusCounit.app (F.mapCochainComplexMinus.obj K)))) = _
+  simp only [Category.id_comp]
 
 variable {F G}
 
@@ -91,7 +92,7 @@ theorem leftDerivedFunctorMinusComp_naturality_source
     (F' ⋙ G).leftDerivedFunctorMinusCounit (CochainComplex.Minus.quasiIso C)
     _ _ _ ?_
   apply NatTrans.ext
-  intro K
+  funext K
   let X := (DerivedCategory.Minus.Q C).obj K
   let L := G.leftDerivedFunctorMinus
   let t := τ.leftDerivedFunctorMinus.app X
@@ -148,7 +149,7 @@ theorem leftDerivedFunctorMinusComp_naturality_target
     (F ⋙ G').leftDerivedFunctorMinusCounit (CochainComplex.Minus.quasiIso C)
     _ _ _ ?_
   apply NatTrans.ext
-  intro K
+  funext K
   let X := (DerivedCategory.Minus.Q C).obj K
   let Y := F.mapCochainComplexMinus.obj K
   let L := G.leftDerivedFunctorMinus
