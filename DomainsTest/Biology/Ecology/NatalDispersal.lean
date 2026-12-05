@@ -75,8 +75,9 @@ private lemma sourceSink_fitness :
 
 -- ... so the theorem's second alternative holds: patch `0` is a local source and patch `1` a local
 -- sink at the equilibrium.
-example : ∃ i j, patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) i ((![1 / 2, 1 / 2] : Fin 2 → ℝ) i)
-      < 1 ∧ 1 < patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) j ((![1 / 2, 1 / 2] : Fin 2 → ℝ) j) := by
+example : ∃ i j,
+    patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) i ((![1 / 2, 1 / 2] : Fin 2 → ℝ) i) < 1 ∧
+      1 < patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) j ((![1 / 2, 1 / 2] : Fin 2 → ℝ) j) := by
   rcases (source_sink_dichotomy dEven mlS (mlF ![3, 1]) (mlM ![1, 1])).1 dEven_colSum _
       sourceSink_field (fun i => by fin_cases i <;> norm_num)
       (fun i => by fin_cases i <;> norm_num [mlS]) (fun i => by fin_cases i <;> norm_num [mlM])
@@ -146,8 +147,8 @@ example : ¬ ((∀ i, patchFitness (fun _ _ => 1) (fun _ _ => 1) (fun (_ : Fin 2
   norm_num [patchFitness, Fin.forall_fin_two, Fin.exists_fin_two]
 
 -- Positivity of `u` is needed: without dispersal (`d = 1`), Mouquet–Loreau patches with
--- `b = (2, 2)` and `μ = (1, 1)` have the equilibrium `u = (1/2, 0)`, where patch `0` has fitness `1`
--- and the empty patch `1` has fitness `2`.
+-- `b = (2, 2)` and `μ = (1, 1)` have the equilibrium `u = (1/2, 0)`, where patch `0` has
+-- fitness `1` and the empty patch `1` has fitness `2`.
 example : field (1 : Matrix (Fin 2) (Fin 2) ℝ) mlS (mlF ![2, 2]) (mlM ![1, 1]) ![1 / 2, 0] = 0 := by
   funext i
   fin_cases i <;> norm_num [field, mlS, mlF, mlM, Fin.sum_univ_two, one_fin_two]
