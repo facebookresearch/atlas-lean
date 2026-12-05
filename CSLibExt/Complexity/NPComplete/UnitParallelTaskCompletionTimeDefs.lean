@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # UNIT-TIME PARALLEL-TASK SCHEDULING, TOTAL COMPLETION TIME (P|sizeⱼ, pⱼ = 1|∑ Cⱼ): definitions
+
+INSTANCE: `m` identical processors (`m` part of the input), each processing at most one task at
+a time, and tasks `1, …, n`, each with processing time `pⱼ = 1` and requiring `sizeⱼ` processors
+simultaneously during its processing (an integer `1 ≤ sizeⱼ ≤ m`; any `sizeⱼ` processors may be
+used); a positive integer `K`. QUESTION: is there a feasible schedule with total completion time
+`∑ⱼ Cⱼ ≤ K`, where `Cⱼ` is the completion time of task `j`? (Without release dates the total
+completion time is the total flow time, `n` times the mean flow time of the source.)
+
+A schedule gives each task a start time `s j ∈ ℕ`, so `Cⱼ = s j + 1`. A unit-time task started at
+`s j` is processed exactly during `[s j, s j + 1)`, so the tasks processed at time `t` are those
+with `s j = t`, and they fit on the `m` processors exactly when their sizes sum to at most `m`.
+Integral start times lose no generality for unit-time tasks without release dates. Binary
+encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Drozdowski and P. Dell'Olmo, "Scheduling multiprocessor tasks for mean flow time criterion",
@@ -19,11 +42,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Multiprocessor tas
 parallel processors", which lists `P|pᵢ = 1; sizeᵢ|∑ Cᵢ` as minimal NP-hard with this
 attribution.
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

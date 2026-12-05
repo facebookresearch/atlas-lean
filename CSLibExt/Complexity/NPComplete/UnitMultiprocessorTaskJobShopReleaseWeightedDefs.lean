@@ -6,8 +6,45 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopMakespanDefs
+
+/-!
 # MULTIPROCESSOR-TASK JOB SHOP JMPT2|r_i;p_ij=1|Σw_iC_i: definitions
+
+INSTANCE: `m = 2` processors `M₁, M₂`; jobs `j`, each a chain of `n_j ≥ 1` multiprocessor tasks
+`O_{j1}, …, O_{jn_j}` with unit processing times, where task `O_{jk}` requires simultaneously
+all processors of a given nonempty set `μ_{jk} ⊆ {M₁, M₂}`; tasks requiring a common processor
+cannot be processed simultaneously, and `O_{j,k+1}` cannot start before `O_{jk}` is completed;
+for every job a release date `r_j ∈ ℤ₀⁺` and a weight `w_j ∈ ℤ₀⁺`; a bound `K`. QUESTION: is there
+a schedule in which no job starts before its release date and whose total weighted completion
+time `∑_j w_j C_j` is at most `K`, `C_j` being the completion time of the last task of `j`?
+
+This is the multiprocessor-task job shop of Brucker (*Scheduling Algorithms*, Chapter 11: every
+task occupies all processors of its set, tasks requiring a common processor are incompatible,
+and every job is a chain of tasks) with release dates and weights. Brucker and Knust list
+`JMPT2|r_i; p_ij = 1|∑ w_i C_i` as minimal NP-hard in the strong sense, citing Timkovsky (1998),
+who proves the dedicated-processor case `J2|r_j, p_ij = 1|∑ w_j C_j` NP-hard in the strong sense:
+that is the special case in which every task requires a single processor and consecutive tasks of
+a job require different processors. Membership in NP: the start times are a certificate.
+
+The instance, tasks, well-formedness and schedules are those of
+`UnitMultiprocessorTaskJobShopMakespanDefs` (`JMPT2|p_ij = 1|C_max`): the instance
+`UnitMultiPurposeJobShopInstance` (the number `m` of processors, the jobs as lists of their tasks,
+each task given by the list of processors it requires, and in the last place the bound `K`), its
+`WellFormed` (`m = 2`, every job has a task, every processor set is nonempty and lies in
+`{1, 2}`) and `IsUnitMPTSchedule` (natural start times, tasks sharing a processor start at
+different times, the tasks of a job in order). The release dates and weights are a list of pairs
+`(r_j, w_j)`, one per job, in the order of the jobs. Binary encoding of all numbers (the problem
+is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. G. Timkovsky, "Is a unit-time job shop not easier than identical parallel machines?",
@@ -20,12 +57,6 @@ class `mpt_shop` (shop problems with multiprocessor tasks), Universität Osnabr�
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), doi:10.1007/978-3-540-69516-5,
 Chapter 11 (the multiprocessor-task model).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.UnitMultiprocessorTaskJobShopMakespanDefs
 
 @[expose] public section
 

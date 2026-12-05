@@ -6,8 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+
+/-!
 # UNRELATED PARALLEL MACHINES WITH MAKESPAN 2: definitions
+
+INSTANCE: `n` independent jobs, `m` parallel machines, and for each job `j` and machine `i` a
+processing time `p_ij`, a positive integer (the time job `j` needs when it is scheduled on
+machine `i`). QUESTION: is there a schedule with makespan at most `2`, i.e. an assignment of
+every job to one machine such that, for every machine `i`, the sum of `p_ij` over the jobs `j`
+assigned to `i` is at most `2`?
+
+This is `R || C_max` (Graham, Lawler, Lenstra and Rinnooy Kan) with the makespan bound fixed to
+`2`. Jobs run without preemption, and the total time used by machine `i` is the sum of the
+`p_ij` of its jobs, so a schedule is the assignment alone. The instance lists, for each job, its
+`m` processing times (job `j` is the `j`-th row, machine `i` the `i`-th entry). Only whether
+`p_ij` is `1`, `2` or larger matters, and Lenstra, Shmoys and Tardos's reduction from
+3-DIMENSIONAL MATCHING uses only the times `1`, `2` and `3`, so the problem is NP-complete in the
+strong sense; the times are written in binary.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. K. Lenstra, D. B. Shmoys and É. Tardos, "Approximation algorithms for scheduling unrelated
@@ -19,11 +43,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the The
 NP-Completeness*, W. H. Freeman (1979), problem [SS8] MULTIPROCESSOR SCHEDULING (the identical
 machine version).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 

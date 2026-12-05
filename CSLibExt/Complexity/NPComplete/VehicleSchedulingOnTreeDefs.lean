@@ -6,8 +6,49 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Logic.Equiv.Defs
+
+/-!
 # VEHICLE SCHEDULING ON TREE: definitions
+
+INSTANCE: a rooted tree `T = (V, E, v₀)`, a forward travel time `f : E → ℕ`, a backward travel
+time `b : E → ℕ`, a release time `r : V → ℕ`, a handling time `h : V → ℕ`, and a positive integer
+`K`.
+QUESTION: is there a vehicle routing schedule that starts from `v₀` at time `0`, visits all
+vertices of `T` and processes the task at each of them, starting the processing of each vertex
+`v` not before its release time `r(v)`, and returns to `v₀`, with total completion time at most
+`K`?
+
+The tree is given by a parent list: vertex `0` is the root `v₀`, and vertex `k + 1` is a child of
+the vertex `p_k ≤ k` named by the `k`-th entry `(p_k, f_k, b_k)`, whose edge takes time `f_k` to
+traverse away from the root (from `p_k` to `k + 1`) and time `b_k` towards the root. Every
+rooted tree has such a numbering (for example breadth-first), and every parent list is a tree,
+the graph `Graph` built with `Cslib.Complexity.Karp.edgeGraph`. The travel time `d(u, v)` is the
+total time of the darts of the unique path of `T` from `u` to `v` (`pathTime` of a
+`SimpleGraph.Walk` with `IsPath`).
+
+A schedule is an order `π` of all vertices (an equivalence `Fin n ≃ Fin n`, `π k` being the
+`k`-th vertex processed) together with start times `S`, as in Karuno, Nagamochi and Ibaraki: the
+vehicle leaves `v₀` at time `0`, travels along tree paths, may wait at a vertex until its release
+time, processes it for `h(v)` time units, and after the last vertex returns to `v₀`. So
+`S(π 0) ≥ d(v₀, π 0)`, `S(π (k + 1)) ≥ S(π k) + h(π k) + d(π k, π (k + 1))`, `S(v) ≥ r(v)`, and the
+completion time `S(π (n - 1)) + h(π (n - 1)) + d(π (n - 1), v₀)` is at most `K`; the waiting time
+at a vertex is the slack in these inequalities. The compendium's printed formula places each
+waiting time after the processing of a task, which would forbid waiting before the first task;
+the source's model allows it, and is the one stated here.
+
+The problem is NP-hard already when every edge takes the same time in both directions and every
+handling time is `0` (TREE-VSP(C) of the sources). All numbers are in binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -24,14 +65,6 @@ H. Nagamochi, K. Mochizuki and T. Ibaraki, "Complexity of the single vehicle sch
 on graphs", INFOR 35(4) (1997), 256-276, doi:10.1080/03155986.1997.11732334 (strongly NP-hard
 on trees even if all handling times are zero).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 
