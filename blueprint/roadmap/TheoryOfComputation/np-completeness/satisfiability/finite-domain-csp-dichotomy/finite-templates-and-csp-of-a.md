@@ -6,10 +6,7 @@ For a fixed finite structure $\mathbb{A}$ (the **template**), the **constraint s
 
 ## Expansion
 
-Statement prerequisites:
-
-- [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [GRAPH HOMOMORPHISM as a decision problem](../../graph-coloring-and-partitioning/graph-homomorphism/graph-homomorphism-dec.md)
+The two results above have pages of their own. [Every finite-template CSP lies in NP](csp-mem-np.md) states that $\mathrm{CSP}(\mathbb{A})$ is in [the complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md). [Graph targets as single-binary-relation templates](graph-template.md) reads a graph target as a template with one symmetric binary relation, so that fixing the target of [GRAPH HOMOMORPHISM as a decision problem](../../graph-coloring-and-partitioning/graph-homomorphism/graph-homomorphism-dec.md) gives graph $H$-colouring.
 
 ## Sources
 
