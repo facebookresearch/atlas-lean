@@ -20,11 +20,13 @@ namespace BoundedTreeDegreeTest
 
 private def edge {D : ℕ} (hD : 2 ≤ D) : Tree 2 D :=
   ⟨pathGraph 2, isTree_pathGraph_add_one 1, fun v => by
-    rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
     have h : Nat.card ((pathGraph 2).neighborSet v) < 2 := by
       rw [Nat.card_eq_fintype_card, card_neighborSet_eq_degree]
       simpa only [Fintype.card_fin] using (pathGraph 2).degree_lt_card_verts v
-    omega⟩
+    have bound (f : Fintype ((pathGraph 2).neighborSet v)) : @Fintype.card _ f ≤ D :=
+      (@Nat.card_eq_fintype_card _ f).symm.le.trans (by omega)
+    rw [← card_neighborSet_eq_degree]
+    exact bound _⟩
 
 -- With N = 2 the empirical mean is one: the missing 2/N is not a rounding error.
 example : ∑ i : Fin 2, ((i.val : ℝ) + 1) * frequency (edge (D := 2) (by decide)) i = 1 := by

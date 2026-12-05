@@ -68,8 +68,11 @@ theorem tree_nonempty (hN : 2 ≤ N) (hD : 2 ≤ D) : Nonempty (Tree N D) := by
   | zero => omega
   | succ n =>
     refine ⟨⟨pathGraph (n + 1), isTree_pathGraph_add_one n, fun v => ?_⟩⟩
-    rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
-    exact (path_neighbor_card_le_two v).trans hD
+    -- Take the enumeration from the degree bound, not from instance search on the path.
+    have bound (f : Fintype ((pathGraph (n + 1)).neighborSet v)) : @Fintype.card _ f ≤ D :=
+      (@Nat.card_eq_fintype_card _ f).symm.le.trans ((path_neighbor_card_le_two v).trans hD)
+    rw [← card_neighborSet_eq_degree]
+    exact bound _
 
 open Classical in
 /-- Number of vertices in degree class `i.val + 1`. -/
@@ -133,7 +136,7 @@ theorem mean_frequency (T : Tree N D) (hN : 2 ≤ N) :
   push_cast at hw
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
   simp only [frequency, ← mul_div_assoc, ← Finset.sum_div, hw]
-  field_simp [hn] <;> linarith only [hr]
+  field_simp [hn]; linarith only [hr]
 
 /-- Nonnegative probability vectors on degrees `1,…,D` with mean exactly two.
 The unit upper bound on each coordinate follows from nonnegativity and total mass one. -/
@@ -186,7 +189,7 @@ private lemma move_spec (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) (b : Fin D)
   · have hx := mean_frequency T hN
     change (∑ i, ((i.val : ℝ) + 1) * x i) = _ at hx
     simp only [hy, mul_add, mul_sub, mul_ite, mul_zero, sum_add_distrib, sum_sub_distrib]
-    simp [a, hx] <;> linarith
+    simp [a, hx]; linarith
   · unfold l1
     calc
       _ = ∑ i : Fin D, ((if i = a then t else 0) + (if i = b then t else 0)) := by
