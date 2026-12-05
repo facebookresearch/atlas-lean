@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorDistinctPartCountSeries
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartitionParts
+public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNColorTotalPartsGeneratingFunction
 
 /-!
 # Stanley's and Elder's theorems on parts of partitions
@@ -27,7 +28,9 @@ blocked in the audit table).
 The paper's generating-function theorems (Theorems 3-12, stated "for `|q| < 1`") are stated as
 identities of formal power series in `ℚ⟦X⟧`, with `q = X`, infinite sums and products taken in
 the coefficientwise (`PowerSeries.WithPiTopology`) topology and `(1 ∓ q^k)⁻¹` the power-series
-inverse.
+inverse. The generating function for the total number of parts of `n`-color partitions,
+`MetaMathlibExt.nColor_totalParts_generatingFunction`, is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNColorTotalPartsGeneratingFunction`.
 -/
 
 open PowerSeries
@@ -87,30 +90,6 @@ public theorem_wanted sigma_eq_sum_nColor_distinctPartsDiff (m : ℕ) (hm : 1 �
 
 
 
-
-/-- **Generating functions for the total number of parts of $n$-color partitions.** For
-$m \ge 0$ let $T_o(m)$ (resp. $T_e(m)$) be the total number of parts, counted with
-multiplicity, over the $n$-color partitions of $m$ having an odd (resp. even) number of parts.
-Then, as formal power series in $q$ with rational coefficients,
-$$\sum_{m \ge 1} \frac{m q^m}{1 - q^m} =
-\prod_{m \ge 1} (1 - q^m)^m \sum_{m \ge 0} \bigl(T_o(m) + T_e(m)\bigr) q^m$$
-and
-$$\sum_{m \ge 1} \frac{m q^m}{1 + q^m} =
-\prod_{m \ge 1} (1 + q^m)^m \sum_{m \ge 0} \bigl(T_o(m) - T_e(m)\bigr) q^m.$$
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 3 (`integers-2025-A94-thm-3`). -/
-public theorem_wanted nColor_totalParts_generatingFunction :
-    (∑' m : ℕ, ((m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (m + 1) * (1 - X ^ (m + 1))⁻¹ =
-        (∏' m : ℕ, (1 - X ^ (m + 1)) ^ (m + 1) : ℚ⟦X⟧) *
-          PowerSeries.mk fun n =>
-            ((∑ s ∈ (nColorPartitions n).filter (fun s => Odd s.card), s.card : ℕ) : ℚ) +
-              ((∑ s ∈ (nColorPartitions n).filter (fun s => Even s.card), s.card : ℕ) : ℚ)) ∧
-      ∑' m : ℕ, ((m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (m + 1) * (1 + X ^ (m + 1))⁻¹ =
-        (∏' m : ℕ, (1 + X ^ (m + 1)) ^ (m + 1) : ℚ⟦X⟧) *
-          PowerSeries.mk fun n =>
-            ((∑ s ∈ (nColorPartitions n).filter (fun s => Odd s.card), s.card : ℕ) : ℚ) -
-              ((∑ s ∈ (nColorPartitions n).filter (fun s => Even s.card), s.card : ℕ) : ℚ)
 
 /-- **Generating function for the number of odd parts in n-color partitions.** For $i \ge 0$ let
 $A_o(i)$ be the total number of odd parts (parts of odd size, counted with multiplicity) over the
