@@ -19,7 +19,7 @@ Brier's categorical loss sums squared errors over **all** coordinates. Its negat
 its excess risk is the square of the error in the reported success probability.
 
 References: G. W. Brier, “Verification of forecasts expressed in terms of probability”,
-*Monthly Weather Review* 78 (1950), pp. 1–3, eq. (1); T. Gneiting and A. Raftery, “Strictly
+*Monthly Weather Review* 78 (1950), pp. 1–3, eq. (2); T. Gneiting and A. Raftery, “Strictly
 Proper Scoring Rules, Prediction, and Estimation”, JASA 102 (2007), §3.1, Example 1.
 -/
 
@@ -30,7 +30,8 @@ namespace MathlibExt.GameTheory.ProperScoring
 open scoped BigOperators
 open MathlibExt.GameTheory.Regret (IsSimplex isSimplex_iff)
 
-/-- Expected reward after scaling by `b` and adding a report-independent outcome payment `c`. -/
+/-- For any weights `p` and report `q`, rescaling the rule by `b` and adding a payment `c i`
+that depends only on the outcome rescales the expected score by `b` and adds `∑ i, p i * c i`. -/
 theorem expectedScore_affine {X : Type*} [Fintype X] (S : ScoringRule X)
     (p q c : X → ℝ) (b : ℝ) :
     expectedScore X (fun r i => b * S r i + c i) p q =
@@ -38,7 +39,8 @@ theorem expectedScore_affine {X : Type*} [Fintype X] (S : ScoringRule X)
   simp only [expectedScore, mul_add, Finset.sum_add_distrib, mul_left_comm (p _) b,
     Finset.mul_sum]
 
-/-- Nonnegative rescaling preserves weak propriety even when several reports tie. -/
+/-- If `S` is proper, `0 ≤ b`, and `c i` depends only on the outcome, then the reward
+`b * S q i + c i` is proper. At `b = 0` it is independent of `q`, so all reports tie. -/
 theorem IsProper.affine {X : Type*} [Fintype X] {S : ScoringRule X} (h : IsProper X S)
     {b : ℝ} (hb : 0 ≤ b) (c : X → ℝ) : IsProper X (fun r i => b * S r i + c i) := by
   intro p q hp hq
@@ -56,11 +58,12 @@ theorem IsStrictlyProper.affine {X : Type*} [Fintype X] {S : ScoringRule X}
     simp only [expectedScore_affine, add_left_inj] at he
     exact h.2 p q hp hq (mul_left_cancel₀ hb.ne' he)
 
-/-- Realized categorical Brier loss at outcome `i` (Brier 1950, eq. (1), one forecast). -/
+/-- Realized categorical Brier loss at outcome `i` (Brier 1950, eq. (2), one forecast). -/
 noncomputable def brierLoss {X : Type*} [Fintype X] [DecidableEq X] (q : X → ℝ) (i : X) : ℝ :=
   ∑ j, (q j - if j = i then 1 else 0) ^ 2
 
-/-- The normalization relating negative Brier loss to the existing quadratic reward. -/
+/-- Negative categorical Brier loss is twice the quadratic reward minus one:
+`-brierLoss q i = 2 * quadraticRule X q i - 1`. This identity holds for every real vector `q`. -/
 theorem neg_brierLoss_eq {X : Type*} [Fintype X] [DecidableEq X] (q : X → ℝ) (i : X) :
     -brierLoss q i = 2 * quadraticRule X q i - 1 := by
   have term (j : X) : (q j - if j = i then 1 else 0) ^ 2 =

@@ -64,11 +64,12 @@ theorem binary_payment_log (a k : Fin 2) :
 /-- **Proposition 1, logarithmic rule.** Truthful reporting is a Bayesian Nash equilibrium of
 the three-player cycle. -/
 example : logGame.IsBayesNash truthful :=
-  (binary.mrz_prop1_logRule cycle binary_stochasticallyRelevant).1
+  (binary.isBayesNash_truthful_and_condInterim_lt_logRule cycle
+    binary_stochasticallyRelevant).1
 
 /-- **Proposition 1, quadratic rule.** -/
 example : (binary.game cycle (quadraticRule (Fin 2))).IsBayesNash truthful :=
-  (binary.mrz_prop1_of_isStrictlyProper cycle
+  (binary.isBayesNash_truthful_and_condInterim_lt_of_isStrictlyProper cycle
     (ProperScoring.quadraticRule_isStrictlyProper (Fin 2)) binary_stochasticallyRelevant).1
 
 /-- The truthful ex-interim payoff of a high type: `5 / 8 * log (5 / 8) + 3 / 8 * log (3 / 8)`. -/
@@ -102,7 +103,8 @@ example (i : Fin 3) :
 example (i : Fin 3) (c a : Fin 2) (h : a ≠ c) :
     logGame.condInterim (Function.update truthful i (fun _ => a)) i c <
       logGame.condInterim truthful i c :=
-  (binary.mrz_prop1_logRule cycle binary_stochasticallyRelevant).2 i c a h
+  (binary.isBayesNash_truthful_and_condInterim_lt_logRule cycle
+    binary_stochasticallyRelevant).2 i c a h
 
 /-- **An uninformative equilibrium.** Everybody announcing high, whatever they observe, is a
 Bayesian Nash equilibrium of the same game: `log (3 / 8) ≤ log (5 / 8)`. -/
@@ -131,8 +133,10 @@ example : (constant 1 : Fin 3 → Fin 2 → Fin 2) ≠ truthful ∧
     logGame.condInterim (Function.update truthful 0 (fun _ => 0)) 0 1 <
       logGame.condInterim truthful 0 1 := by
   refine ⟨fun h => absurd (congrFun (congrFun h 0) 0) (by decide), logGame_constant_one,
-    (binary.mrz_prop1_logRule cycle binary_stochasticallyRelevant).1,
-    (binary.mrz_prop1_logRule cycle binary_stochasticallyRelevant).2 0 1 0 (by decide)⟩
+    (binary.isBayesNash_truthful_and_condInterim_lt_logRule cycle
+      binary_stochasticallyRelevant).1,
+    (binary.isBayesNash_truthful_and_condInterim_lt_logRule cycle
+      binary_stochasticallyRelevant).2 0 1 0 (by decide)⟩
 
 /-- Against a constant high reference the own signal is ignored: announcing high earns
 `log (5 / 8)` and announcing low `log (3 / 8)`, at either signal. -/
@@ -171,6 +175,7 @@ example : ¬ ∀ (i : Fin 3) (c a : Fin 2), a ≠ c →
 
 /-- **Proposition 1 with the numbers of the source's worked example**, log rule, on the cycle. -/
 example : (sourceExample.game cycle (logRule (Fin 2))).IsBayesNash truthful :=
-  (sourceExample.mrz_prop1_logRule cycle sourceExample_stochasticallyRelevant).1
+  (sourceExample.isBayesNash_truthful_and_condInterim_lt_logRule cycle
+    sourceExample_stochasticallyRelevant).1
 
 end MathlibExtTest.GameTheory.PeerPrediction.Mechanism

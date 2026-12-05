@@ -36,7 +36,8 @@ and `q`. -/
 def agreementProb (p q : ℝ) : ℝ := p * q + (1 - p) * (1 - q)
 
 /-- Expected same-task agreement minus expected cross-task agreement for two independent tasks
-with the same binary signal law `P`. The two reporting channels use independent randomization. -/
+with the same normalized binary signal law `P`. The reporting channels randomize independently.
+For a raw unnormalized table this formula need not be an expected payment. -/
 noncomputable def expectedPayment (P : Fin 2 × Fin 2 → ℝ) (a b : Fin 2 → unitInterval) : ℝ :=
   (∑ x, ∑ y, P (x, y) * agreementProb (a x) (b y)) -
     ∑ x, ∑ y, (∑ j, P (x, j)) * (∑ i, P (i, y)) * agreementProb (a x) (b y)
@@ -54,8 +55,8 @@ theorem expectedPayment_eq {P : Fin 2 × Fin 2 → ℝ} (hP : IsSimplex P)
   simp only [expectedPayment, Fin.sum_univ_two, agreementProb, h11]
   ring
 
-/-- If either reporting channel ignores the signal, the expected agreement payment is zero,
-even when the other agent uses the signal. -/
+/-- For a normalized binary signal law, if either reporting channel ignores the signal, the
+expected agreement payment is zero, even when the other agent uses the signal. -/
 theorem expectedPayment_eq_zero_of_constant {P : Fin 2 × Fin 2 → ℝ} (hP : IsSimplex P)
     (a b : Fin 2 → unitInterval) (h : a 1 = a 0 ∨ b 1 = b 0) : expectedPayment P a b = 0 := by
   rw [expectedPayment_eq hP]
