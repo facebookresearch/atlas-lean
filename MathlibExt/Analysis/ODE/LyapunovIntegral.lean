@@ -62,9 +62,10 @@ namespace MathlibExt.Analysis.ODE.LyapunovIntegral
 `∫ₐˣ (1 - φ(a) / φ(σ)) dσ`, with a quotient by `φ(σ) = 0` read as `0` and the integral of a
 non-integrable function read as `0`.
 
-The source's version: the term `S - h(S*) ∫ₐˢ dτ / h(τ)` of the Lyapunov function (4.4), with
-`0 < a ≤ 1` a fixed small constant, for `h` positive and increasing; for `S > 0` it differs from
-`lyapunovIntegral h S* S` by a constant.
+The source's version: the term `S - h(S*) ∫ₐˢ dτ / h(τ)` of the Lyapunov function (4.4), for `h`
+positive and increasing, where `a`, with `0 < a ≪ 1`, is an arbitrary positive constant that is not
+fixed and can be made sufficiently small, and the function is considered for `S ≥ a`; it differs
+from `lyapunovIntegral h S* S` by a constant.
 
 Source: A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious
 disease models", Math. Med. Biol. 22 (2005) 113–128, Eq. (4.4). -/
@@ -79,9 +80,12 @@ theorem lyapunovIntegral_self (φ : ℝ → ℝ) (a : ℝ) : lyapunovIntegral φ
 /-- **Derivative of the Lyapunov integral.** Let `φ` be continuous and positive on `(0, ∞)`, and
 `a > 0`. At every `x > 0`, `lyapunovIntegral φ a` has derivative `1 - φ(a) / φ(x)`.
 
-Source: Korobeinikov and Maini (2005), Section 4, the partial derivatives `∂V/∂S = 1 - h(S*)/h(S)`
-and `∂V/∂I = B (1 - g(I*)/g(I))` of the Lyapunov function (4.4); derived here from the fundamental
-theorem of calculus. -/
+The source's version: the Lyapunov function (4.4), defined for `S, E, I ≥ a`, has the partial
+derivatives `∂V/∂S = 1 - h(S*)/h(S)` and `∂V/∂I = B (1 - g(I*)/g(I))`.
+
+Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
+continuous and positive on `(0, ∞)` and any base point `a > 0` is derived here, from the
+fundamental theorem of calculus. -/
 theorem hasDerivAt_lyapunovIntegral (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
     (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (lyapunovIntegral φ a) (1 - φ a / φ x) x := by
@@ -99,9 +103,13 @@ theorem hasDerivAt_lyapunovIntegral (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 
 positive and strictly increasing on `(0, ∞)`, and `a > 0`. Then `lyapunovIntegral φ a` is strictly
 increasing on `[a, ∞)`.
 
-Source: Korobeinikov and Maini (2005), Section 4, where the monotonicity of `h` and `g` makes
-`∂V/∂S` and `∂V/∂I` increase, so that the equilibrium is the only extremum of (4.4); derived here
-from the sign of the derivative. -/
+The source's version: since `h` and `g` grow monotonically, so do the partial derivatives
+`∂V/∂S = 1 - h(S*)/h(S)` and `∂V/∂I = B (1 - g(I*)/g(I))` of the Lyapunov function (4.4), which
+vanish at the endemic equilibrium `Q*`; hence `Q*` is the only extremum of (4.4).
+
+Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
+continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
+here, from the sign of the derivative. -/
 theorem lyapunovIntegral_strictMonoOn (hc : ContinuousOn φ (Ioi 0))
     (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) :
     StrictMonoOn (lyapunovIntegral φ a) (Ici a) := by
@@ -117,8 +125,13 @@ theorem lyapunovIntegral_strictMonoOn (hc : ContinuousOn φ (Ioi 0))
 positive and strictly increasing on `(0, ∞)`, and `a > 0`. Then `lyapunovIntegral φ a` is strictly
 decreasing on `(0, a]`.
 
-Source: Korobeinikov and Maini (2005), Section 4, as for `lyapunovIntegral_strictMonoOn`; derived
-here from the sign of the derivative. -/
+The source's version: since `h` and `g` grow monotonically, so do the partial derivatives
+`∂V/∂S = 1 - h(S*)/h(S)` and `∂V/∂I = B (1 - g(I*)/g(I))` of the Lyapunov function (4.4), which
+vanish at the endemic equilibrium `Q*`; hence `Q*` is the only extremum of (4.4).
+
+Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
+continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
+here, from the sign of the derivative. -/
 theorem lyapunovIntegral_strictAntiOn (hc : ContinuousOn φ (Ioi 0))
     (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) :
     StrictAntiOn (lyapunovIntegral φ a) (Ioc 0 a) := by
@@ -133,9 +146,12 @@ theorem lyapunovIntegral_strictAntiOn (hc : ContinuousOn φ (Ioi 0))
 increasing on `(0, ∞)`, and `a > 0`. Then `lyapunovIntegral φ a x ≥ 0` for every `x > 0`, with
 `lyapunovIntegral φ a a = 0`.
 
-Source: Korobeinikov and Maini (2005), Section 4, where the equilibrium is the global minimum of
-the Lyapunov function (4.4); derived here from `lyapunovIntegral_strictAntiOn` and
-`lyapunovIntegral_strictMonoOn`. -/
+The source's version: the endemic equilibrium `Q*` is the global minimum of the Lyapunov function
+(4.4), which is therefore bounded from below.
+
+Source: Korobeinikov and Maini (2005), Section 4, after Eq. (4.4); the statement for any `φ`
+continuous, positive and strictly increasing on `(0, ∞)` and any base point `a > 0` is derived
+here, from `lyapunovIntegral_strictAntiOn` and `lyapunovIntegral_strictMonoOn`. -/
 theorem lyapunovIntegral_nonneg (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
     (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
     0 ≤ lyapunovIntegral φ a x := by
