@@ -70,14 +70,6 @@ private def SingleFive (a : Fin n → ℕ) : Prop := ∃ i, a i = 5 ∧ ∀ k, k
 private def FourTwo (a : Fin n → ℕ) : Prop :=
   ∃ i j, a i = 4 ∧ a j = 2 ∧ ∀ k, k ≠ i → k ≠ j → a k = 0
 
-private theorem exists_ne_ne (hn : 3 ≤ n) (i j : Fin n) : ∃ k, k ≠ i ∧ k ≠ j := by
-  by_contra! h
-  have h0 := h ⟨0, by omega⟩
-  have h1 := h ⟨1, by omega⟩
-  have h2 := h ⟨2, by omega⟩
-  simp only [ne_eq, Fin.ext_iff] at h0 h1 h2
-  omega
-
 private theorem step_mem {a : Fin n → ℕ} {i j : Fin n} (hij : i ≠ j) (hi : 2 ≤ a i) :
     pebblingStep 1 a i j ∈ pebblingMoves (⊤ : SimpleGraph (Fin n)) 1 a :=
   (mem_pebblingMoves _ _ _ _).2 ⟨i, j, hij, hi, rfl⟩
@@ -93,17 +85,24 @@ private theorem step_other {a : Fin n → ℕ} {i j k : Fin n} (hki : k ≠ i) (
     pebblingStep 1 a i j k = a k := by
   simp [pebblingStep_apply, hki, hkj]
 
+-- For `i ≠ j`, a property holds for every pile after the step from `i` to `j` once it holds for
+-- `a i - 2` (truncated subtraction), for `a j + 1`, and for the pile at every other vertex.
+private theorem forall_step {a : Fin n → ℕ} {i j : Fin n} (hij : i ≠ j) {P : ℕ → Prop}
+    (hi : P (a i - 2)) (hj : P (a j + 1)) (ho : ∀ k, k ≠ i → k ≠ j → P (a k)) (k : Fin n) :
+    P (pebblingStep 1 a i j k) := by
+  by_cases hki : k = i
+  · subst hki
+    rwa [step_src hij]
+  by_cases hkj : k = j
+  · subst hkj
+    rwa [step_tgt]
+  · rw [step_other hki hkj]
+    exact ho k hki hkj
+
 private theorem move_total {a b : Fin n → ℕ}
     (hb : b ∈ pebblingMoves (⊤ : SimpleGraph (Fin n)) 1 a) : (∑ k, b k) + 1 = ∑ k, a k := by
   obtain ⟨i, j, hij, hi, rfl⟩ := (mem_pebblingMoves _ _ _ _).1 hb
   exact sum_pebblingStep_add_one 1 a hij.ne hi
-
-private theorem not_mem_of_allLeOne {a b : Fin n → ℕ} (ha : AllLeOne a) :
-    b ∉ pebblingMoves (⊤ : SimpleGraph (Fin n)) 1 a := by
-  intro hb
-  obtain ⟨s, -, -, hs, -⟩ := (mem_pebblingMoves _ _ _ _).1 hb
-  have := ha s
-  omega
 
 private theorem not_bad_of_two {b : Fin n → ℕ} {i j : Fin n} (hij : i ≠ j) (hi : 2 ≤ b i)
     (hj : 2 ≤ b j) : ¬ Bad b := by
@@ -155,7 +154,7 @@ private theorem not_fourTwo_of_five {b : Fin n → ℕ} {i : Fin n} (hi : 5 ≤ 
 private theorem not_fourTwo_of_pos (hn : 3 ≤ n) {b : Fin n → ℕ} (hb : ∀ k, b k ≠ 0) :
     ¬ FourTwo b := by
   rintro ⟨i, j, -, -, h0⟩
-  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hn i j
+  obtain ⟨k, hki, hkj⟩ := Fin.exists_ne_and_ne_of_two_lt i j hn
   exact hb k (h0 k hki hkj)
 
 -- A position has a move to a position whose piles all hold at most one pebble exactly when
@@ -167,17 +166,8 @@ private theorem bad_iff_exists (a : Fin n → ℕ) :
     have hij : i ≠ j := by
       rintro rfl
       omega
-    refine ⟨_, step_mem hij (by omega), fun k => ?_⟩
-    by_cases hki : k = i
-    · subst hki
-      rw [step_src hij]
-      omega
-    by_cases hkj : k = j
-    · subst hkj
-      rw [step_tgt]
-      omega
-    · rw [step_other hki hkj]
-      exact hrest k hki
+    exact ⟨_, step_mem hij (by omega),
+      forall_step (P := (· ≤ 1)) hij (by omega) (by omega) fun k hki _ => hrest k hki⟩
   · rintro ⟨b, hb, hall⟩
     obtain ⟨s, t, hst, hs, rfl⟩ := (mem_pebblingMoves _ _ _ _).1 hb
     have h1 := hall s
@@ -232,7 +222,7 @@ private theorem bad_of_singleFive (hn : 3 ≤ n) {a b : Fin n → ℕ} (ha : Sin
     have := h0 s hsp
     omega
   subst hsp
-  obtain ⟨k, hks, hkt⟩ := exists_ne_ne hn s t
+  obtain ⟨k, hks, hkt⟩ := Fin.exists_ne_and_ne_of_two_lt s t hn
   refine ⟨s, by rw [step_src hst]; omega, fun m hms => ?_, k, ?_⟩
   · by_cases hmt : m = t
     · subst hmt
@@ -293,18 +283,10 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
         refine ⟨_, step_mem hqp hq, not_bad_of_four (i := p) (by rw [step_tgt]; omega), ?_⟩
         by_cases hM4 : 4 ≤ a p
         · exact not_fourTwo_of_five (i := p) (by rw [step_tgt]; omega)
-        · apply not_fourTwo_of_ne_two
-          intro k
-          by_cases hkp : k = p
-          · subst hkp
-            rw [step_tgt]
+        · refine not_fourTwo_of_ne_two (forall_step (P := (· ≠ 2)) hqp ?_ (by omega) ?_)
+          · have := hmax q
             omega
-          by_cases hkq : k = q
-          · subst hkq
-            rw [step_src hqp]
-            have := hmax k
-            omega
-          · rw [step_other hkq hkp]
+          · intro k hkq hkp
             have := hA1 k hkp hkq
             omega
       · -- Two piles of two: the odd total gives a pile of one to move onto.
@@ -331,21 +313,12 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
           omega
         · rw [step_other hqp (Ne.symm hjq)]
           omega
-        · apply not_fourTwo_of_ne_four
-          intro k
-          by_cases hkp : k = p
-          · subst hkp
-            rw [step_src (Ne.symm hjp)]
-            omega
-          by_cases hkj : k = j
-          · subst hkj
-            rw [step_tgt]
-            omega
-          · rw [step_other hkp hkj]
-            have := hmax k
-            omega
+        · refine not_fourTwo_of_ne_four
+            (forall_step (P := (· ≠ 4)) (Ne.symm hjp) (by omega) (by omega) fun k _ _ => ?_)
+          have := hmax k
+          omega
   · push Not at hA
-    obtain ⟨j₀, hj₀p, -⟩ := exists_ne_ne hn p p
+    obtain ⟨j₀, hj₀p, -⟩ := Fin.exists_ne_and_ne_of_two_lt p p hn
     by_cases hM6 : 6 ≤ a p
     · -- One pile of at least six: it keeps at least four pebbles. Send the pebble to an empty
       -- pile if there is one, so that no pile of two appears; otherwise no pile is left empty.
@@ -356,33 +329,15 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
           omega
         refine ⟨_, step_mem (Ne.symm hjp) hM,
           not_bad_of_four (i := p) (by rw [step_src (Ne.symm hjp)]; omega), ?_⟩
-        apply not_fourTwo_of_ne_two
-        intro k
-        by_cases hkp : k = p
-        · subst hkp
-          rw [step_src (Ne.symm hjp)]
-          omega
-        by_cases hkj : k = j
-        · subst hkj
-          rw [step_tgt]
-          omega
-        · rw [step_other hkp hkj]
-          have := hA k hkp
-          omega
+        refine not_fourTwo_of_ne_two
+          (forall_step (P := (· ≠ 2)) (Ne.symm hjp) (by omega) (by omega) fun k hkp _ => ?_)
+        have := hA k hkp
+        omega
       · push Not at hz
         refine ⟨_, step_mem (Ne.symm hj₀p) hM,
           not_bad_of_four (i := p) (by rw [step_src (Ne.symm hj₀p)]; omega),
-          not_fourTwo_of_pos hn fun k => ?_⟩
-        by_cases hkp : k = p
-        · subst hkp
-          rw [step_src (Ne.symm hj₀p)]
-          omega
-        by_cases hkj : k = j₀
-        · subst hkj
-          rw [step_tgt]
-          omega
-        · rw [step_other hkp hkj]
-          exact hz k
+          not_fourTwo_of_pos hn (forall_step (P := (· ≠ 0)) (Ne.symm hj₀p) (by omega) (by omega)
+            fun k _ _ => hz k)⟩
     by_cases hM4 : 4 ≤ a p
     · -- One pile of four or five: the odd total, or the excluded single pile of five, gives a
       -- pile of one to move onto, leaving two piles of at least two.
@@ -406,19 +361,10 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
         omega
       · rw [step_tgt]
         omega
-      · apply not_fourTwo_of_ne_four
-        intro k
-        by_cases hkp : k = p
-        · subst hkp
-          rw [step_src (Ne.symm hjp)]
-          omega
-        by_cases hkj : k = j
-        · subst hkj
-          rw [step_tgt]
-          omega
-        · rw [step_other hkp hkj]
-          have := hA k hkp
-          omega
+      · refine not_fourTwo_of_ne_four
+          (forall_step (P := (· ≠ 4)) (Ne.symm hjp) (by omega) (by omega) fun k hkp _ => ?_)
+        have := hA k hkp
+        omega
     -- One pile of two or three.
     by_cases hz : ∃ j, a j = 0
     · -- Moving onto an empty pile leaves every pile with at most one pebble.
@@ -426,16 +372,8 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
       have hjp : j ≠ p := by
         rintro rfl
         omega
-      have hall : AllLeOne (pebblingStep 1 a p j) := fun k => by
-        by_cases hkp : k = p
-        · subst hkp
-          rw [step_src (Ne.symm hjp)]
-          omega
-        by_cases hkj : k = j
-        · subst hkj
-          rw [step_tgt]
-          omega
-        · rw [step_other hkp hkj]
+      have hall : AllLeOne (pebblingStep 1 a p j) :=
+        forall_step (P := (· ≤ 1)) (Ne.symm hjp) (by omega) (by omega) fun k hkp _ => by
           have := hA k hkp
           omega
       exact ⟨_, step_mem (Ne.symm hjp) hM, not_bad_of_allLeOne hall,
@@ -456,30 +394,14 @@ private theorem exists_good_move (hn : 3 ≤ n) (hodd : Odd n) {a : Fin n → �
         obtain ⟨c, hc⟩ := hodd
         obtain ⟨d, hd⟩ := htot
         omega
-      refine ⟨_, step_mem (Ne.symm hj₀p) hM, not_bad_of_pos fun k => ?_,
-        not_fourTwo_of_ne_four fun k => ?_⟩
-      · by_cases hkp : k = p
-        · subst hkp
-          rw [step_src (Ne.symm hj₀p)]
-          omega
-        by_cases hkj : k = j₀
-        · subst hkj
-          rw [step_tgt]
-          omega
-        · rw [step_other hkp hkj]
-          exact hz k
-      · by_cases hkp : k = p
-        · subst hkp
-          rw [step_src (Ne.symm hj₀p)]
-          omega
-        by_cases hkj : k = j₀
-        · subst hkj
-          rw [step_tgt]
-          have := hA k hj₀p
-          omega
-        · rw [step_other hkp hkj]
-          have := hA k hkp
-          omega
+      have hj₀ := hA j₀ hj₀p
+      refine ⟨_, step_mem (Ne.symm hj₀p) hM,
+        not_bad_of_pos (forall_step (P := (· ≠ 0)) (Ne.symm hj₀p) (by omega) (by omega)
+          fun k _ _ => hz k),
+        not_fourTwo_of_ne_four (forall_step (P := (· ≠ 4)) (Ne.symm hj₀p) (by omega) (by omega)
+          fun k hkp _ => ?_)⟩
+      have := hA k hkp
+      omega
 
 -- The classification of P-positions on `K_n` for odd `n ≥ 3`, by strong induction on the total.
 private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
@@ -501,13 +423,7 @@ private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
             AllLeOne b ∨ (t = 6 ∧ SingleFive b) := by
         have ht := total hb
         rw [((ih _ (by omega) b rfl).2 (by rw [Nat.odd_iff]; rw [Nat.even_iff] at he; omega))]
-        constructor
-        · rintro (h | ⟨h5, h⟩)
-          · exact Or.inl h
-          · exact Or.inr ⟨by omega, h⟩
-        · rintro (h | ⟨h6, h⟩)
-          · exact Or.inl h
-          · exact Or.inr ⟨by omega, h⟩
+        exact or_congr_right (and_congr_left' (by omega))
       constructor
       · intro hP
         refine ⟨fun hbad => ?_, fun ⟨h6, hft⟩ => ?_⟩
@@ -526,11 +442,7 @@ private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
           IsP (pebblingGame (⊤ : SimpleGraph (Fin n)) 1) b ↔ ¬ Bad b ∧ ¬ (t = 7 ∧ FourTwo b) := by
         have ht := total hb
         rw [((ih _ (by omega) b rfl).1 (by rw [Nat.even_iff]; rw [Nat.odd_iff] at ho; omega))]
-        constructor
-        · rintro ⟨h1, h2⟩
-          exact ⟨h1, fun ⟨h7, h⟩ => h2 ⟨by omega, h⟩⟩
-        · rintro ⟨h1, h2⟩
-          exact ⟨h1, fun ⟨h6, h⟩ => h2 ⟨by omega, h⟩⟩
+        exact and_congr_right' (not_congr (and_congr_left' (by omega)))
       constructor
       · intro hP
         by_contra hc
@@ -538,11 +450,10 @@ private theorem isP_iff_of_total (hn : 3 ≤ n) (hodd : Odd n) (t : ℕ) :
         obtain ⟨b, hbm, hnb, hnf⟩ := exists_good_move hn hodd (ha ▸ ho) hc.1
           (fun ⟨h5, hsf⟩ => hc.2 (ha ▸ h5) hsf)
         exact (isP_iff _ _).1 hP b hbm ((hopt b hbm).2 ⟨hnb, fun h => hnf h.2⟩)
-      · intro h
-        refine (isP_iff _ _).2 fun b hbm hP => ?_
-        rcases h with hall | ⟨-, hsf⟩
-        · exact not_mem_of_allLeOne hall hbm
-        · exact ((hopt b hbm).1 hP).1 (bad_of_singleFive hn hsf hbm)
+      · rintro (hall | ⟨-, hsf⟩)
+        · exact pebblingGame_isP_of_forall_le _ _ _ hall
+        · exact (isP_iff _ _).2 fun b hbm hP =>
+            ((hopt b hbm).1 hP).1 (bad_of_singleFive hn hsf hbm)
 
 /-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for odd $n$.** For every odd $n \ge 5$, the
 least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
@@ -555,7 +466,7 @@ public theorem isLeast_pebblingAllNTotals_complete_odd (n : ℕ) (hn : 5 ≤ n)
     (hodd : Odd n) : IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin n)) 1) (n + 2) := by
   have hclass := isP_iff_of_total (n := n) (by omega) hodd
   refine ⟨fun a ha hP => ?_, fun m hm => ?_⟩
-  · -- With `n + 2` pebbles some pile holds two, and the total is neither five nor even.
+  · -- With `n + 2` pebbles some pile holds at least two, and the total is neither five nor even.
     rcases ((hclass _ a ha).2 (hodd.add_even even_two)).1 hP with hall | ⟨h5, -⟩
     · have hle : (∑ k, a k) ≤ ∑ _k : Fin n, 1 := Finset.sum_le_sum fun k _ => hall k
       simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
