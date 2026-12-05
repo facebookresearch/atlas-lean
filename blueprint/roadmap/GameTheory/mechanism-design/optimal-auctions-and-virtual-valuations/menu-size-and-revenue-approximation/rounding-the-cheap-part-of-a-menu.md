@@ -28,4 +28,4 @@ None.
 
 ## Sources
 
-- Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, "The menu-size complexity of revenue approximation", Games and Economic Behavior 134 (2022), 281–307, doi:10.1016/j.geb.2021.03.001, Definition 2.5 and Lemma 2.5 with its proof (§2.6, pp. 295–296), stated there for every IC and IR mechanism and with "fewer than" in the count; also arXiv:1604.06580v4. <https://arxiv.org/abs/1604.06580v4>
+- Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, "The menu-size complexity of revenue approximation", Games and Economic Behavior 134 (2022), 281–307, doi:10.1016/j.geb.2021.03.001, Definition 2.5 and Lemma 2.5 with its proof (§2.6, pp. 295–296), stated there for nonnegative $H,E$ and every IC and IR mechanism, with “fewer than” in the count. This finite-menu specialization takes $H,E>0$, assumes finitely many outcomes priced above $E$, and uses the non-strict count. Also arXiv:1604.06580v4. <https://arxiv.org/abs/1604.06580v4>
