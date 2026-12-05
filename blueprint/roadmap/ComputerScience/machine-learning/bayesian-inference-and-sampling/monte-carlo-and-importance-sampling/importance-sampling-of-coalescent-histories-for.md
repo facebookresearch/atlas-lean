@@ -13,7 +13,7 @@ satisfies $\mathbb E_Q\widehat L=L(\theta)$, so the average of $n$ independent w
 ## Proof depends on
 
 - [Change of measure for importance weights](integral-weight-mul.md)
-- [The number of segregating sites is conditionally Poisson](../../../../Biology/coalescent-theory/poisson-mutation-on-the-kingman-genealogy/has-cond-distrib-seg-sites-of-mutation.md)
+- [The number of segregating sites is conditionally Poisson](../../../../Biology/coalescent-theory/site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/has-cond-distrib-seg-sites-of-mutation.md)
 
 ## Expansion
 
