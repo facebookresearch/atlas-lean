@@ -1,7 +1,7 @@
 # Tangent space at the identity of a group scheme
 
 Let $k$ be a field and $G$ a group scheme over $k$ with identity $e \in G(k)$. The tangent space of
-$G$ at the identity, or Lie algebra, is the $k$-vector space
+$G$ at the identity is the $k$-vector space
 $\operatorname{Lie}(G) = T_e G = (\mathfrak m_e / \mathfrak m_e^2)^\vee$, the dual of the cotangent
 space of the local ring $\mathcal{O}_{G,e}$, whose residue field is $k$; equivalently, the set of
 morphisms $\operatorname{Spec} k[\varepsilon] \to G$ over $k$, with $\varepsilon^2 = 0$, restricting
