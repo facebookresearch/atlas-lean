@@ -67,7 +67,7 @@ private lemma sourceSink_field :
   funext i
   fin_cases i <;> norm_num [field, dEven, mlS, mlF, mlM, Fin.sum_univ_two]
 
--- Its fitnesses are `g_1 = 3/2` and `g_2 = 1/2` (indices `0` and `1` in Lean) ...
+-- At this equilibrium patch `0` has fitness `3/2` and patch `1` has fitness `1/2` ...
 private lemma sourceSink_fitness :
     patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) 0 (1 / 2) = 3 / 2 ∧
       patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) 1 (1 / 2) = 1 / 2 := by
@@ -87,8 +87,8 @@ example : ∃ i j, patchFitness mlS (mlF ![3, 1]) (mlM ![1, 1]) i ((![1 / 2, 1 /
 
 /-! ### An ideal free equilibrium -/
 
--- Two Mouquet–Loreau patches with `b = (2, 4)` and `μ = (1, 1)` have the carrying capacities
--- `u = (1/2, 3/4)`, where `g_1 = g_2 = 1`.
+-- Two Mouquet–Loreau patches with `b = (2, 4)` and `μ = (1, 1)` have fitness `1` at their carrying
+-- capacities `u = (1/2, 3/4)`.
 private lemma idealFree_fitness :
     ∀ i, patchFitness mlS (mlF ![2, 4]) (mlM ![1, 1]) i ((![1 / 2, 3 / 4] : Fin 2 → ℝ) i) = 1 := by
   intro i
@@ -128,8 +128,9 @@ example : field dEven mlS (mlF ![2, 4]) (mlM ![1, 1]) ![1 / 2, 3 / 4] ≠ 0 := b
 
 /-! ### The hypotheses of the dichotomy are needed -/
 
--- Columns summing to `1` are needed: with `d = 2 • 1` (columns summing to `2`), `s_i = f_i = 1`
--- and `m_i = 2`, `u = (1, 1)` is a positive equilibrium with `g_1 = g_2 = 1/2`.
+-- Columns summing to `1` are needed: with `d = !![2, 0; 0, 2]` (columns summing to `2`),
+-- `s_i = f_i = 1` and `m_i = 2`, `u = (1, 1)` is a positive equilibrium where both patches have
+-- fitness `1/2`.
 private noncomputable def dDouble : Matrix (Fin 2) (Fin 2) ℝ := !![2, 0; 0, 2]
 
 example : field dDouble (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => 2) ![1, 1] = 0 := by
@@ -145,7 +146,8 @@ example : ¬ ((∀ i, patchFitness (fun _ _ => 1) (fun _ _ => 1) (fun (_ : Fin 2
   norm_num [patchFitness, Fin.forall_fin_two, Fin.exists_fin_two]
 
 -- Positivity of `u` is needed: without dispersal (`d = 1`), Mouquet–Loreau patches with
--- `b = (2, 2)` and `μ = (1, 1)` have the equilibrium `u = (1/2, 0)`, with `g_1 = 1 < 2 = g_2`.
+-- `b = (2, 2)` and `μ = (1, 1)` have the equilibrium `u = (1/2, 0)`, where patch `0` has fitness `1`
+-- and the empty patch `1` has fitness `2`.
 example : field (1 : Matrix (Fin 2) (Fin 2) ℝ) mlS (mlF ![2, 2]) (mlM ![1, 1]) ![1 / 2, 0] = 0 := by
   funext i
   fin_cases i <;> norm_num [field, mlS, mlF, mlM, Fin.sum_univ_two, one_fin_two]
@@ -157,8 +159,8 @@ example : ¬ ((∀ i, patchFitness mlS (mlF ![2, 2]) (mlM ![1, 1]) i
   norm_num [patchFitness, mlS, mlF, mlM, Fin.forall_fin_two, Fin.exists_fin_two]
 
 -- `s_i(u_i) ≥ 0` is needed: with the swap `d = !![0, 1; 1, 0]` (columns summing to `1`),
--- `s = (-1, 1)`, `f = (1, -1)` and `m = (1, 1)`, `u = (1, 1)` is a positive equilibrium with
--- `g_1 = g_2 = -1`.
+-- `s = (-1, 1)`, `f = (1, -1)` and `m = (1, 1)`, `u = (1, 1)` is a positive equilibrium where both
+-- patches have fitness `-1`.
 private noncomputable def dSwap : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, 0]
 
 private def sSwap : Fin 2 → ℝ → ℝ := fun i _ => ![-1, 1] i
@@ -179,7 +181,7 @@ example : ¬ ((∀ i, patchFitness sSwap fSwap (fun _ _ => 1) i ((![1, 1] : Fin 
   norm_num [patchFitness, sSwap, fSwap, Fin.forall_fin_two, Fin.exists_fin_two]
 
 -- `m_i(u_i) > 0` is needed: with the swap `d`, `s = (1, 1)`, `f = (1, -1)` and `m = (-1, 1)`,
--- `u = (1, 1)` is a positive equilibrium with `g_1 = g_2 = -1`.
+-- `u = (1, 1)` is a positive equilibrium where both patches have fitness `-1`.
 private def mSwap : Fin 2 → ℝ → ℝ := fun i _ => ![-1, 1] i
 
 example : field dSwap (fun _ _ => 1) fSwap mSwap ![1, 1] = 0 := by
