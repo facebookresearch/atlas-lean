@@ -11,7 +11,7 @@ $$
 \end{aligned}
 $$
 
-The source of a preservation check satisfies **all** active candidates. For example, swapping two Boolean variables preserves the conjunction “both are true” from an entry where both are true. Neither variable being true is preserved by itself from all stores. Inductiveness here concerns normal loop-head states, not termination or absence of faults within the body.
+The source of a preservation check satisfies **all** active candidates. Inductiveness here concerns normal loop-head states, not termination or absence of faults within the body.
 
 ## Depends on
 
