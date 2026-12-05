@@ -26,8 +26,8 @@ For valuations `v : Finset M → ℝ` of bundles of goods:
   nonempty family of nonnegative additive clauses.
 * `isXOS_of_diminishing_marginal`: a normalized monotone valuation with diminishing marginal
   values, `v (insert j T) - v T ≤ v (insert j S) - v S` whenever `S ⊆ T` and `j ∉ T`, is XOS.
-  The supporting clause of `S` gives each good of `S` its marginal value along an ordering of
-  `S`, and zero to every other good.
+  The proof chooses a supporting clause for `S` by taking marginal values along an ordering of
+  `S` and assigning zero to goods outside `S`. Other supporting clauses need not vanish there.
 * `IsXOS.subadditive`: an XOS valuation is subadditive, also for overlapping bundles.
 
 Diminishing marginal values are stated as an explicit inequality rather than through a new
@@ -95,11 +95,13 @@ theorem isXOS_iff_eq_sup' [Finite M] {v : Finset M → ℝ} :
 
 variable [DecidableEq M]
 
-/-- **Normalized monotone valuations with diminishing marginal values are XOS.** For a bundle
-`S`, list its goods in some order and give each its marginal value over the goods before it;
-goods outside `S` get weight zero. The weights sum to `v S` by telescoping, and on any bundle
-`T` each good of `T ∩ S` gets at most its marginal value over the earlier goods of `T`, so the
-weights on `T` sum to at most `v (T ∩ S) ≤ v T`.
+/-- **Normalized monotone valuations with diminishing marginal values are XOS.** Each bundle
+has a nonnegative additive clause that is bounded by `v` on every bundle and attains `v` on the
+given bundle.
+
+Proof sketch: order the goods of `S` and use their marginal values along this order, assigning
+zero outside `S`. This particular clause sums to `v S` by telescoping. On any `T`, diminishing
+marginal values bound its sum by `v (T ∩ S) ≤ v T`.
 Source: Lehmann, Lehmann and Nisan, arXiv:cs/0202015v2, Theorem 6, part 3. -/
 theorem isXOS_of_diminishing_marginal {v : Finset M → ℝ} (hv0 : v ∅ = 0)
     (hmono : Monotone v)
