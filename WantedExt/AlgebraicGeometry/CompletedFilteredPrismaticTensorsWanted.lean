@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.PrismaticFiniteCompletionMaps
 public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors
 public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition
 public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse
@@ -18,13 +19,15 @@ public import MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsComp
 The coefficient rings, signed finite words, relative tensor, dual
 evaluation, coefficient transitions and all finite completion maps are
 fixed native operations. The derived limit resolves the actual finite
-tower before taking products. These endpoints, together with
-`finiteTensorTransition` (now proved in
-`MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition`)
-and `completedFilteredInverse` (now proved in
-`MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse`),
-certify that finite tensor/evaluation recipe and its native projection
-comparisons.
+tower before taking products. The remaining request is `prismaticKInjectiveResolution`.
+The finite tensor/evaluation recipe and its native projection comparisons use these results:
+
+* `finiteTensorTransition` in
+  `MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsFiniteTensorTransition`;
+* `finiteCompletionMaps` in `MathlibExt.AlgebraicGeometry.PrismaticFiniteCompletionMaps`,
+  which supplies the commuting squares from raw to resolved twists;
+* `completedFilteredInverse` in
+  `MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensorsCompletedFilteredInverse`.
 
 No unfiltered tensor inversion or raw-product derived-limit equivalence
 is requested. The source inverse is realized in the completion of the
@@ -46,21 +49,12 @@ open MathlibExt (FunctorialKInjective)
 
 attribute [local instance] HasDerivedCategory.standard
 
+@[deprecated (since := "2026-12-03")]
+alias finiteCompletionMaps :=
+  MathlibExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors.finiteCompletionMaps
+
 public def_wanted prismaticKInjectiveResolution
     (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p) :
     FunctorialKInjective (PrismaticNygaardCohomology.Sheaves p A)
-
-/-- For a prime $p$, a quasisyntomic ring `A` with chosen initial prisms `D`, a zero reduction `Z`,
-a twist tower `T` and a functorial K-injective resolution `R` of sheaves on its site: for every
-weight $i$ and level $n$, the finite completion maps (from the level-$n$ twist sheaf of weight $i$
-in degree zero to the K-injective resolution of its sheafification: the inverse of the
-sheafification counit followed by the unit of `R`) commute with the transition maps from level
-$n + 1$ to level $n$. -/
-public def_wanted finiteCompletionMaps
-    (p : ℕ) [Fact p.Prime] (A : QuasiSyntomicPrismSites.Ring p)
-    (D : ∀ B : Basis p A, InitialLift p (ring p B))
-    (Z : ZeroReduction p A D) (T : TwistTower p A D Z)
-    (R : FunctorialKInjective (PrismaticNygaardCohomology.Sheaves p A)) :
-    CompletionMaps p A D Z T R
 
 end WantedExt.AlgebraicGeometry.CompletedFilteredPrismaticTensors

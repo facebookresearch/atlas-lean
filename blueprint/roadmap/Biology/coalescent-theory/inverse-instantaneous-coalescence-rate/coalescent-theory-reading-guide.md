@@ -165,8 +165,8 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2022
 
-- [Zig-Zag Sampling for Discrete Structures and Nonreversible Phylogenetic MCMC](<https://doi.org/10.1080/10618600.2022.2032722>). *Journal of Computational and Graphical Statistics*. Cited on the roadmap: [Stationarity of zig-zag processes on hybrid discrete–continuous spaces](../infinite-sites-sampling-formula/zig-zag-sampling-of-coalescent-trees/stationarity-of-zig-zag-processes-on-hybrid-spaces.md).
-- [The coalescent tree of a Markov branching process with generalised logistic growth](<https://doi.org/10.1007/s00285-022-01735-1>). *Journal of Mathematical Biology*. Cited on the roadmap: [Universal coalescent tree of generalized logistic branching](../site-frequency-spectrum-under-exponential-growth/coalescent-trees-of-density-dependent-branching-processes/universal-coalescent-tree-of-generalized-logistic-branching.md).
+- [Zig-Zag Sampling for Discrete Structures and Nonreversible Phylogenetic MCMC](<https://doi.org/10.1080/10618600.2022.2032722>). *Journal of Computational and Graphical Statistics*. Cited on the roadmap: [Stationarity of zig-zag processes on hybrid discrete–continuous spaces](../site-frequency-spectrum/infinite-sites-sampling-formula/zig-zag-sampling-of-coalescent-trees/stationarity-of-zig-zag-processes-on-hybrid-spaces.md).
+- [The coalescent tree of a Markov branching process with generalised logistic growth](<https://doi.org/10.1007/s00285-022-01735-1>). *Journal of Mathematical Biology*. Cited on the roadmap: [Universal coalescent tree of generalized logistic branching](../site-frequency-spectrum/site-frequency-spectrum-under-exponential-growth/coalescent-trees-of-density-dependent-branching-processes/universal-coalescent-tree-of-generalized-logistic-branching.md).
 - [The tree of blobs of a species network: identifiability under the coalescent](<https://doi.org/10.1007/s00285-022-01838-9>). *Journal of Mathematical Biology*. Cited on the roadmap: [B-quartet inference rule on phylogenetic networks](../multispecies-coalescent/tree-of-blobs-identifiability/b-quartet-inference-rule.md).
 
 ### 2023

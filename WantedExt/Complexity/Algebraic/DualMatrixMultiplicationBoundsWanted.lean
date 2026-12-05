@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBounds
-public import Mathlib.Algebra.CharP.Basic
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularOperationRankBridge
 public import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularNaiveUpper
 
@@ -36,7 +35,7 @@ namespace Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted
 
 open Cslib.Complexity.Algebraic
 
-universe u v
+universe u
 
 /-- **Coppersmith's rectangular exponent.** For every field $F$, the rectangular matrix
 multiplication exponent of the arithmetic-circuit model at aspect $0.172$ equals $2$: an
@@ -78,16 +77,5 @@ $\alpha(F) > 0.321334$.
 Source: C15b/WXXZ2024 introduction, the best displayed lower bound is strict. -/
 theorem_wanted williamsXuXuZhou2024StrictLower :
     ∀ (F : Type u) [Field F], ENNReal.ofReal ((321334 : ℝ) / 1000000) < dualCircuitExponent F
-
-/-- **The rectangular exponent depends only on the characteristic.** If two infinite fields $F$
-and $K$ have the same characteristic, then for every real $k \ge 0$ the rectangular matrix
-multiplication exponents of $F$ and $K$ in the arithmetic-circuit model at aspect $k$ are
-equal.
-
-Source: LG2012 Section 1, characteristic dependence; this circuit-model transfer is missing. -/
-theorem_wanted characteristicInvariance :
-    ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
-      ringChar F = ringChar K →
-      ∀ k : ℝ, 0 ≤ k → rectangularCircuitExponent F k = rectangularCircuitExponent K k
 
 end Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted
