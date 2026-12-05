@@ -17,8 +17,7 @@ For a Gaussian law `N(μ, v)` with variance `v ≠ 0`, every real `a` and every 
 
 * the open half-line `(-∞, a)` has probability `(1 + erf ((a - μ) / √(2v))) / 2`;
 * the open half-line `(a, ∞)` has probability `(1 - erf ((a - μ) / √(2v))) / 2`;
-* the open interval `(a, b)` has probability `(erf ((b - μ) / √(2v)) - erf ((a - μ) / √(2v))) / 2`;
-* two sets that contain the same points outside a countable set have the same probability.
+* the open interval `(a, b)` has probability `(erf ((b - μ) / √(2v)) - erf ((a - μ) / √(2v))) / 2`.
 
 The error function tends to `-1` at `-∞`.
 
@@ -26,7 +25,6 @@ The error function tends to `-1` at `-∞`.
 
 * `tendsto_erf_atBot`.
 * `gaussianReal_real_Iio_eq_erf`, `gaussianReal_real_Ioi_eq_erf`, `gaussianReal_real_Ioo_eq_erf`.
-* `gaussianReal_real_congr_of_countable`.
 
 ## References
 
@@ -34,7 +32,7 @@ The error function tends to `-1` at `-∞`.
   variation via DNA sequence alignment*, BMC Genomics 10 (2009), 359.
 * L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
   replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-  114565.
+  114565 (preprint arXiv:2303.16558).
 -/
 
 @[expose] public section
@@ -46,9 +44,12 @@ namespace ProbabilityTheory
 
 /-- **Limit of the error function at minus infinity.** `erf x → -1` as `x → -∞`.
 
-Source: derived here from `erf (-x) = -erf x` and `erf x → 1` as `x → ∞`; M. C. Wendl and
-R. K. Wilson, *Statistical aspects of discerning indel-type structural variation via DNA sequence
-alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1, use both identities. -/
+Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
+replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
+114565 (preprint arXiv:2303.16558), Section 3.2, proof of Lemma 1 (`erf z → ±1` as
+`z → ±∞`). The proof here uses `erf (-x) = -erf x` and `erf x → 1` as `x → ∞`, which
+M. C. Wendl and R. K. Wilson, *Statistical aspects of discerning indel-type structural variation
+via DNA sequence alignment*, BMC Genomics 10 (2009), 359, Methods, Proof of Theorem 1, use. -/
 theorem tendsto_erf_atBot : Tendsto erf atBot (𝓝 (-1)) := by
   have h := (tendsto_erf_atTop.comp tendsto_neg_atBot_atTop).neg
   refine h.congr fun x => ?_
@@ -58,11 +59,11 @@ theorem tendsto_erf_atBot : Tendsto erf atBot (𝓝 (-1)) := by
 `v ≠ 0` a variance. The Gaussian law `N(μ, v)` gives the half-line `(-∞, a)` the probability
 `(1 + erf ((a - μ) / √(2v))) / 2`.
 
-Source: derived here from the closed half-line `(-∞, a]`, which has the same probability as the
-law has no atoms; L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
+Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-114565 (preprint arXiv:2303.16558), Section 3.3 (the probabilities `P(T < T₁)` and `P(T < T₃)`
-for `T ~ N(T₀, σ²)`). -/
+114565 (preprint arXiv:2303.16558), Section 3.3 (the probabilities `P(T < T₁)` and `P(T < T₃)` for
+`T ~ N(T₀, σ²)`). The proof here uses the closed half-line `(-∞, a]`, which has the same
+probability, as the law has no atoms. -/
 theorem gaussianReal_real_Iio_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     (gaussianReal μ v).real (Iio a) = (1 + erf ((a - μ) / √(2 * (v : ℝ)))) / 2 := by
   have := nullSingletonClass_gaussianReal (μ := μ) hv
@@ -74,11 +75,11 @@ theorem gaussianReal_real_Iio_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
 `v ≠ 0` a variance. The Gaussian law `N(μ, v)` gives the half-line `(a, ∞)` the probability
 `(1 - erf ((a - μ) / √(2v))) / 2`.
 
-Source: derived here from the closed half-line `[a, ∞)`, which has the same probability as the
-law has no atoms; L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
+Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
 114565 (preprint arXiv:2303.16558), Section 3.2 (the probability `P(T > T₃)` for
-`T ~ N(T₀, σ²)`). -/
+`T ~ N(T₀, σ²)`). The proof here uses the closed half-line `[a, ∞)`, which has the same
+probability, as the law has no atoms. -/
 theorem gaussianReal_real_Ioi_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     (gaussianReal μ v).real (Ioi a) = (1 - erf ((a - μ) / √(2 * (v : ℝ)))) / 2 := by
   have := nullSingletonClass_gaussianReal (μ := μ) hv
@@ -91,10 +92,10 @@ theorem gaussianReal_real_Ioi_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
 and `a ≤ b`. The Gaussian law `N(μ, v)` gives the interval `(a, b)` the probability
 `(erf ((b - μ) / √(2v)) - erf ((a - μ) / √(2v))) / 2`.
 
-Source: derived here from the half-line probabilities; L. Chen, C. Deng, M. H. Duong and
-T. A. Han, *On the number of equilibria of the replicator-mutator dynamics for noisy social
-dilemmas*, Chaos Solitons Fractals 180 (2024), 114565 (preprint arXiv:2303.16558), Section 3.3,
-case (C3) (the probability `P(T₂ < T < T₃)` for `T ~ N(T₀, σ²)`). -/
+Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
+replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
+114565 (preprint arXiv:2303.16558), Section 3.3, case (C3) (the probability `P(T₂ < T < T₃)` for
+`T ~ N(T₀, σ²)`). The proof here subtracts the half-line probabilities. -/
 theorem gaussianReal_real_Ioo_eq_erf (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) {a b : ℝ} (hab : a ≤ b) :
     (gaussianReal μ v).real (Ioo a b) =
       (erf ((b - μ) / √(2 * (v : ℝ))) - erf ((a - μ) / √(2 * (v : ℝ)))) / 2 := by
@@ -109,21 +110,5 @@ theorem gaussianReal_real_Ioo_eq_erf (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) {a 
     have h2 := gaussianReal_real_Iic_eq_erf μ (a - μ) hv
     rw [show μ + (a - μ) = a by ring] at h2
     linarith
-
-/-- **Gaussian probability up to a countable set.** Let `μ` be a real number and `v ≠ 0` a
-variance. If two sets `s` and `t` contain the same points outside a countable set `F`, then the
-Gaussian law `N(μ, v)` gives them the same probability.
-
-Source: derived here from the absence of atoms of `N(μ, v)`; L. Chen, C. Deng, M. H. Duong and
-T. A. Han, *On the number of equilibria of the replicator-mutator dynamics for noisy social
-dilemmas*, Chaos Solitons Fractals 180 (2024), 114565 (preprint arXiv:2303.16558), Section 3.2
-(`P(T = T₁) = P(T = T₂) = 0` for a continuous law). -/
-theorem gaussianReal_real_congr_of_countable (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) {s t F : Set ℝ}
-    (hF : F.Countable) (h : ∀ x ∉ F, x ∈ s ↔ x ∈ t) :
-    (gaussianReal μ v).real s = (gaussianReal μ v).real t := by
-  have := nullSingletonClass_gaussianReal (μ := μ) hv
-  refine measureReal_congr ?_
-  filter_upwards [hF.ae_notMem (gaussianReal μ v)] with x hx
-  exact h x hx
 
 end ProbabilityTheory
