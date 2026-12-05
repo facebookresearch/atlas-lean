@@ -37,9 +37,10 @@ a Holling type II functional response, and the predator also receives additional
 `β - δ α > 0`, abundant, `ξ > δ / (β - δ α)`, and `β > δ`, then every solution with positive
 initial densities has a pest density that stays positive and tends to `0` and a predator density
 that tends to infinity: the pest dies out only asymptotically, and only through an unbounded
-predator population. The hypothesis `β > δ` is needed: for `β < δ < β ξ / (1 + α ξ)` the predator
-nullcline off `y = 0` is a vertical line `x = x* > 0`, and for suitable parameters satisfying the
-other two hypotheses it meets the pest nullcline at a positive equilibrium (`infiniteTime_blowUp`).
+predator population. The hypothesis `β > δ` cannot be dropped: for `β < δ < β ξ / (1 + α ξ)`
+the predator nullcline off `y = 0` is a vertical line `x = x* > 0`, and for suitable parameters
+satisfying the other two hypotheses it meets the pest nullcline at a positive equilibrium
+(`infiniteTime_blowUp`).
 
 ## Main definitions
 
@@ -421,9 +422,10 @@ The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee stat
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2 (part 1); the proof of part 1, through the
-lower bound `min (β ξ / (1 + α ξ) - δ, β - δ)` on the predator's per-capita growth rate, and parts
-2 and 3 are derived here. -/
+2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2 (part 1), with Section 2.3 for the positivity
+of the pest density; the proof of part 1, through the lower bound
+`min (β ξ / (1 + α ξ) - δ, β - δ)` on the predator's per-capita growth rate, and parts 2 and 3 are
+derived here. -/
 theorem infiniteTime_blowUp :
     (∀ p : Params, 0 < p.β - p.δ * p.α → p.δ / (p.β - p.δ * p.α) < p.ξ → p.δ < p.β →
       ∀ z : ℝ → ℝ × ℝ, p.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
