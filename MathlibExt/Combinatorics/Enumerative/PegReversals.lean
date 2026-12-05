@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Basic.Sign
+public import Mathlib.Basic.Sign.Defs
 public import MathlibExt.Combinatorics.Enumerative.PermutationClassBasis
 
 /-!
