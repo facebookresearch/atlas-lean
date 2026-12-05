@@ -13,7 +13,7 @@ The proof applies (1.54) to $L/K$ and to $M/K$ and uses the transitivity of the 
 
 ## Proof depends on
 
-- [The different through the ramification groups](different-through-the-upper-numbering.md), for (1.54) for $L/K$ and for $M/K$
+- [The different through the ramification groups](../../../../../../../RingTheory/ramification/decomposition-and-inertia-groups/different-ramification-properties-of-sep.md), for (1.54) for $L/K$ and for $M/K$
 
 ## Sources
 

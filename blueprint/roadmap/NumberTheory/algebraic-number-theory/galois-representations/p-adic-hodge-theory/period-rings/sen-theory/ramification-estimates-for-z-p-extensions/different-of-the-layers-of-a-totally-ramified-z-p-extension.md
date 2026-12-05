@@ -12,7 +12,7 @@ for all $n \ge 0$. The proof evaluates (1.54), $v_K(\mathfrak{D}_{K_n/K}) = \int
 
 ## Proof depends on
 
-- [The different through the ramification groups](different-through-the-upper-numbering.md), for (1.54) for $K_n/K$
+- [The different through the ramification groups](../../../../../../../RingTheory/ramification/decomposition-and-inertia-groups/different-ramification-properties-of-sep.md), for (1.54) for $K_n/K$
 - [Ramification of totally ramified Z_p-extensions](../ramification-of-totally-ramified-z-p-extensions.md), for (1.68) and $v_{n+1} = v_n + e$ for $n \gg 0$
 
 ## Sources
