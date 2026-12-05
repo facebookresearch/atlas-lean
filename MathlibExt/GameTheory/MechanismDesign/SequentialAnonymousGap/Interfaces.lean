@@ -102,7 +102,7 @@ theorem exists_equalRevenue_triangular_family {ε : ℝ} (hε : 0 < ε) :
     have h2 : survProd l * q ≥ survProd l - η := by
       have : 1 - η ≤ q := le_max_right _ _
       nlinarith
-    rw [sharpConstant_eq]
+    rw [cStar]
     linarith
 
 end MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
