@@ -266,7 +266,7 @@ private theorem not_valueFive_of_mem_moves {x y z x' y' z' : ℕ} (hxy : x ≤ y
 From a sorted triple outside `ValueFive` of none of the values zero to four, a move reaches
 `ValueFive`. -/
 
--- The residues used to choose a move, proved apart from the facts of each branch.
+-- The residues of `y + z - x` modulo 4, which rule out the triples of `R`.
 private theorem mod_four_cases (s : ℕ) : s % 4 = 0 ∨ s % 4 = 1 ∨ s % 4 = 2 ∨ s % 4 = 3 := by
   omega
 
