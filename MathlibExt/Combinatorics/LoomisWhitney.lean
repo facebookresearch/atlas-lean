@@ -72,17 +72,19 @@ private theorem card_image_projYZ_eq_sum (V : Finset (α × β × γ)) :
   rw [card_eq_sum_card_image Prod.snd (V.image projYZ), image_image]
   rfl
 
+omit [DecidableEq α] [DecidableEq β] in
+/-- On the slice of `V` at height `z`, a point is determined by its projection `projXY`. -/
+private theorem injOn_projXY_slice (V : Finset (α × β × γ)) (z : γ) :
+    Set.InjOn projXY (V.filter (fun p => p.2.2 = z) : Set (α × β × γ)) := by
+  refine Set.LeftInvOn.injOn (f₁' := fun xy => (xy.1, xy.2, z)) ?_
+  intro p hp
+  exact congrArg (fun w => (p.1, p.2.1, w)) (mem_filter.1 hp).2.symm
+
 /-- A slice at height `z` has at most `|V_{xy}|` points. -/
 private theorem card_slice_le_xy (V : Finset (α × β × γ)) (z : γ) :
     (V.filter (fun p => p.2.2 = z)).card ≤ (V.image projXY).card := by
-  refine card_le_card_of_injOn projXY ?_ ?_
-  · intro p hp
-    exact mem_image_of_mem _ (mem_filter.1 hp).1
-  · intro p hp q hq hpq
-    have hpz := (mem_filter.1 hp).2
-    have hqz := (mem_filter.1 hq).2
-    simp only [projXY, Prod.mk.injEq] at hpq
-    exact Prod.ext hpq.1 (Prod.ext hpq.2 (hpz.trans hqz.symm))
+  exact card_le_card_of_injOn projXY (fun p hp => mem_image_of_mem _ (mem_filter.1 hp).1)
+    (injOn_projXY_slice V z)
 
 /-- A slice at height `z` has at most `a_z b_z` points. -/
 private theorem card_slice_le_mul (V : Finset (α × β × γ)) (z : γ) :
@@ -92,18 +94,13 @@ private theorem card_slice_le_mul (V : Finset (α × β × γ)) (z : γ) :
   calc (V.filter (fun p => p.2.2 = z)).card
       ≤ ((((V.image projXZ).filter (fun q => q.2 = z)).image Prod.fst) ×ˢ
           (((V.image projYZ).filter (fun q => q.2 = z)).image Prod.fst)).card := by
-        refine card_le_card_of_injOn projXY ?_ ?_
-        · intro p hp
-          have hpV := (mem_filter.1 hp).1
-          have hpz := (mem_filter.1 hp).2
-          refine mem_product.2 ⟨?_, ?_⟩
-          · exact mem_image.2 ⟨projXZ p, mem_filter.2 ⟨mem_image_of_mem _ hpV, hpz⟩, rfl⟩
-          · exact mem_image.2 ⟨projYZ p, mem_filter.2 ⟨mem_image_of_mem _ hpV, hpz⟩, rfl⟩
-        · intro p hp q hq hpq
-          have hpz := (mem_filter.1 hp).2
-          have hqz := (mem_filter.1 hq).2
-          simp only [projXY, Prod.mk.injEq] at hpq
-          exact Prod.ext hpq.1 (Prod.ext hpq.2 (hpz.trans hqz.symm))
+        refine card_le_card_of_injOn projXY ?_ (injOn_projXY_slice V z)
+        intro p hp
+        have hpV := (mem_filter.1 hp).1
+        have hpz := (mem_filter.1 hp).2
+        refine mem_product.2 ⟨?_, ?_⟩
+        · exact mem_image.2 ⟨projXZ p, mem_filter.2 ⟨mem_image_of_mem _ hpV, hpz⟩, rfl⟩
+        · exact mem_image.2 ⟨projYZ p, mem_filter.2 ⟨mem_image_of_mem _ hpV, hpz⟩, rfl⟩
     _ = (((V.image projXZ).filter (fun q => q.2 = z)).image Prod.fst).card *
           (((V.image projYZ).filter (fun q => q.2 = z)).image Prod.fst).card :=
         card_product _ _
