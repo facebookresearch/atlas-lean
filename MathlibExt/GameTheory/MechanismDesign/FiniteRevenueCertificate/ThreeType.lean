@@ -21,8 +21,8 @@ import Mathlib.Tactic.NormNum
 
 For the constructed example of `ThreeTypeRevenue`, the feasible outcomes are whole item-to-owner
 assignments. The certificate uses high-to-low deviations, low-type participation, four capacity
-bounds and two nonnegativity bounds. The same certificate applies to the Bayesian program after
-rescaling its incentive and participation rows by the corresponding type masses.
+bounds and two nonnegativity bounds. To certify the Bayesian program, divide each incentive or
+participation multiplier by its true-type mass, since the Bayesian row includes that mass.
 -/
 
 @[expose] public noncomputable section
@@ -31,7 +31,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue
 
 open Convexity Finset FiniteRevenueProgram
 
-/-- The report space for the one-buyer program. -/
+/-- The sole bidder has report type `BuyerType`. -/
 abbrev TypeSpace : Unit → Type := fun _ ↦ BuyerType
 
 /-- A full allocation of the two labeled items, with at most one owner per item. -/
@@ -64,11 +64,14 @@ private theorem sum_profiles {M : Type*} [AddCommMonoid M]
   cases i
   simp [profile]
 
-/-- The capstone's law on one-buyer profiles. -/
+/-- A profile receives the mass of its sole report: `1/4` at each low type and `1/2` at the
+high type. -/
 def typePrior (b : (i : Unit) → TypeSpace i) : ℝ := mass (b ())
 
+/-- Every report profile has nonnegative mass. -/
 theorem typePrior_nonneg (b : (i : Unit) → TypeSpace i) : 0 ≤ typePrior b := mass_nonneg _
 
+/-- The masses of all report profiles sum to one. -/
 theorem typePrior_sum : ∑ b, typePrior b = 1 := by
   rw [sum_profiles]
   norm_num [typePrior, profile, mass]
@@ -110,18 +113,21 @@ theorem revenue_marginalRule (m : Mechanism TypeSpace Allocation) :
   simp [typePrior, profile, marginalRule, mass]
   ring
 
-/-- The full owner assignment for a menu entry and a realized coin. -/
+/-- Assign an item to the sole bidder exactly when the entry delivers it at the given coin
+outcome. -/
 def menuAllocation (k : Menu) (e : Entry) (coin : Bool) : Allocation :=
   fun j ↦ if gets k e coin j then some () else none
 
-/-- Realize the chosen capstone option as a fair draw of whole allocations and its mean charge. -/
+/-- For each report, draw uniformly from the two allocations of its chosen entry and use that
+entry's expected payment. -/
 def menuMechanism (k : Menu) : Mechanism TypeSpace Allocation := fun b ↦
   let e := chosen (b ())
   (convexCombPair (1 / 2 : ℝ) (1 / 2) (by norm_num) (by norm_num) (by norm_num)
     (.single (menuAllocation k e false)) (.single (menuAllocation k e true)),
     fun _ ↦ (menuOutcome k e).payment)
 
-/-- The actual joint lottery realizes the capstone's named marginals and expected charge. -/
+/-- For either menu and any report, the joint mechanism's projected marginals and expected
+payment equal the expected outcome given by `menuRule`. -/
 theorem marginalRule_menuMechanism (k : Menu) (t : BuyerType) :
     marginalRule (menuMechanism k) t = menuRule k t := by
   change ExpectedOutcome.mk _ _ = ExpectedOutcome.mk _ _
@@ -132,7 +138,7 @@ theorem marginalRule_menuMechanism (k : Menu) (t : BuyerType) :
   by_cases hf : gets k (chosen t) false j = true <;>
     by_cases ht : gets k (chosen t) true j = true <;> norm_num [hf, ht]
 
-/-- Both menus are feasible in the general ex-post LP, with all deviations checked. -/
+/-- The primal point induced by either menu is feasible in the ex-post program. -/
 theorem menuPoint_exPostFeasible (k : Menu) :
     ExPostFeasible allocationValue (ofMechanism (menuMechanism k)) := by
   rw [exPostFeasible_ofMechanism_iff]
@@ -148,7 +154,8 @@ theorem menuPoint_exPostFeasible (k : Menu) :
     simpa only [profile, ← utility_marginalRule, marginalRule_menuMechanism] using
       menu_ir k (b ())
 
-/-- The LP objective evaluates the same payments, at the same prior, as the capstone. -/
+/-- Under `typePrior`, the primal point induced by either menu earns the same revenue as its
+expected-outcome rule. -/
 theorem revenueRow_menuPoint (k : Menu) :
     revenueRow typePrior (ofMechanism (menuMechanism k)) = revenue (menuRule k) := by
   rw [revenueRow_ofMechanism, ← revenue_marginalRule]
@@ -173,8 +180,9 @@ private theorem event_nonneg_lhs (b : (i : Unit) → TypeSpace i) (j : Item) :
 private theorem event_capacity_lhs (b : (i : Unit) → TypeSpace i) (j : Item) :
     (SimplexUpperRow.capacity b (itemEvent j)).lhs = itemRow b j := rfl
 
-/-- The selected ex-post rows: two high deviations, two low IR rows, four item upper bounds
-and the two off-axis item probability lower bounds. -/
+/-- The ten ex-post rows, in order: high-to-left and high-to-right IC, left and right IR;
+capacity for the first item at left, the second at right, and both at high (first, then second);
+nonnegativity for the second item at left and the first at right. -/
 def certificateRows : Fin 10 → ExPostUpperRow TypeSpace Allocation := ![
   .ic () (profile .high) .left, .ic () (profile .high) .right,
   .ir () (profile .left), .ir () (profile .right),
@@ -185,11 +193,14 @@ def certificateRows : Fin 10 → ExPostUpperRow TypeSpace Allocation := ![
   .simplex (.nonneg (profile .left) (itemEvent .second)),
   .simplex (.nonneg (profile .right) (itemEvent .first))]
 
-/-- Multipliers of the selected ex-post rows, in their listed order. -/
+/-- The multipliers in `certificateRows` order are
+`(1/4, 1/4, 1/2, 1/2, 1/4, 1/4, 3/2, 3/2, 3/4, 3/4)`. -/
 def certificateWeights : Fin 10 → ℝ :=
   ![1 / 4, 1 / 4, 1 / 2, 1 / 2, 1 / 4, 1 / 4, 3 / 2, 3 / 2, 3 / 4, 3 / 4]
 
-/-- The labeled rows sum to the revenue objective, with signed transfers canceling exactly. -/
+/-- The weighted ex-post rows sum to the revenue objective: allocation coefficients cancel,
+and the left, right and high payment coefficients are `1/4`, `1/4` and `1/2`, respectively.
+The normalization multipliers are zero. -/
 def revenueCertificate : UpperCertificate (ExPostUpperRow.lhs allocationValue)
     (revenueRow typePrior) where
   size := 10
@@ -209,7 +220,7 @@ def revenueCertificate : UpperCertificate (ExPostUpperRow.lhs allocationValue)
       show (default : Unit) = () from rfl, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul]
     ring
 
-/-- The weighted right-hand sides evaluate to seven halves. -/
+/-- The ex-post certificate bound, the sum of the weighted right-hand sides, is `7/2`. -/
 theorem revenueCertificate_bound : revenueCertificate.bound ExPostUpperRow.rhs = 7 / 2 := by
   unfold UpperCertificate.bound
   change (∑ j : Fin 10, certificateWeights j * ExPostUpperRow.rhs
@@ -241,13 +252,14 @@ theorem interimIRRow_eq_mass_smul_exPostIRRow (t : BuyerType) :
   rw [interimIRRow_eq_sum_exPostIRRow, typeSlice, sum_singleton]
   rfl
 
-/-- For one buyer, use the interim row of the ex-post row's true type. -/
+/-- Keep each event row. Replace profilewise IC and IR rows with their Bayesian counterparts
+for the bidder's true type at that profile, keeping the same deviation report for IC. -/
 def bayesVersion : ExPostUpperRow TypeSpace Allocation → BayesUpperRow TypeSpace Allocation
   | .simplex r => .simplex r
   | .ic i b r => .ic i (b i) r
   | .ir i b => .ir i (b i)
 
-/-- Simplex rows are unchanged; interim incentive rows are scaled by the true mass. -/
+/-- The scale is `1` for an event row and the bidder's true-type mass for an IC or IR row. -/
 def bayesRowScale : ExPostUpperRow TypeSpace Allocation → ℝ
   | .simplex _ => 1
   | .ic i b _ | .ir i b => mass (b i)
@@ -274,8 +286,8 @@ private theorem bayesVersion_lhs (r : ExPostUpperRow TypeSpace Allocation) :
     simpa only [bayesVersion, bayesRowScale, BayesUpperRow.lhs, ExPostUpperRow.lhs,
       profile_eta] using interimIRRow_eq_mass_smul_exPostIRRow (b ())
 
-/-- The same bound is a Bayesian dual certificate after dividing each multiplier by its row's
-positive scaling factor. -/
+/-- The ten Bayesian rows use the ex-post multipliers divided by their positive row scales,
+with zero normalization multipliers. Their weighted sum equals the revenue objective. -/
 def bayesRevenueCertificate : UpperCertificate (BayesUpperRow.lhs allocationValue typePrior)
     (revenueRow typePrior) where
   size := 10
@@ -290,7 +302,7 @@ def bayesRevenueCertificate : UpperCertificate (BayesUpperRow.lhs allocationValu
     rw [bayesVersion_lhs, smul_smul, div_mul_cancel₀ _ (bayesRowScale_pos _).ne']
     rfl
 
-/-- The Bayesian certificate has the same dual objective. -/
+/-- The Bayesian certificate bound is `7/2`. -/
 theorem bayesRevenueCertificate_bound :
     bayesRevenueCertificate.bound BayesUpperRow.rhs = 7 / 2 := by
   rw [← revenueCertificate_bound, UpperCertificate.bound, UpperCertificate.bound]
@@ -306,7 +318,7 @@ theorem bayesRevenueCertificate_bound :
   | ic i b r => simp [bayesVersion, BayesUpperRow.rhs, ExPostUpperRow.rhs]
   | ir i b => simp [bayesVersion, BayesUpperRow.rhs, ExPostUpperRow.rhs]
 
-/-- The deterministic menu and the exact dual certificate match for the ex-post LP. -/
+/-- The ex-post optimal expected revenue for the three-type law is `7/2`. -/
 theorem exPostOPT_eq : exPostOPT allocationValue typePrior = 7 / 2 := by
   have hR : revenueRow typePrior (ofMechanism (menuMechanism .deterministic)) = 7 / 2 :=
     (revenueRow_menuPoint .deterministic).trans deterministic_revenue
@@ -314,7 +326,7 @@ theorem exPostOPT_eq : exPostOPT allocationValue typePrior = 7 / 2 := by
     (menuPoint_exPostFeasible .deterministic) (hR.trans revenueCertificate_bound.symm)
   exact h.csSup_eq.trans hR
 
-/-- The same menu is optimal in the full Bayesian program for this one-buyer prior. -/
+/-- The Bayesian optimal expected revenue for the three-type law is `7/2`. -/
 theorem bayesOPT_eq :
     bayesOPT allocationValue typePrior typePrior_nonneg typePrior_sum = 7 / 2 := by
   have hR : revenueRow typePrior (ofMechanism (menuMechanism .deterministic)) = 7 / 2 :=
@@ -325,7 +337,7 @@ theorem bayesOPT_eq :
     hx (hR.trans bayesRevenueCertificate_bound.symm)
   exact h.csSup_eq.trans hR
 
-/-- The half-item menu is feasible but strictly below the unrestricted optimum. -/
+/-- The half-item lottery menu earns strictly less than the ex-post optimal expected revenue. -/
 theorem lotteryPoint_lt_opt :
     revenueRow typePrior (ofMechanism (menuMechanism .lottery)) <
       exPostOPT allocationValue typePrior := by
