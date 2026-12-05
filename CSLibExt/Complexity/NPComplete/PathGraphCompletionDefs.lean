@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
+
+/-!
 # PATH GRAPH COMPLETION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PathGraphCompletionWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and a non-negative integer `K`.
+QUESTION: is there a superset `E'` containing `E` such that `|E' - E| ≤ K` and the graph
+`G' = (V, E')` is the intersection graph of a family of paths on an undirected tree?
+
+The intersection graph of a family of paths on an undirected tree (an undirected path graph) is
+the repository's `DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph`: for some finite tree
+`T` (Mathlib's `SimpleGraph.IsTree`) on `Fin m`, every vertex `v` has the vertex set `P v` of a
+path of `T` (a `SimpleGraph.Walk` with `IsPath`, possibly a single tree vertex), and two distinct
+vertices are adjacent exactly when their paths share a tree vertex. The variant with directed
+paths on a rooted tree, from Garey and Johnson's comment, is
+`RootedDirectedPathGraphCompletionWanted`.
+
+As in `IntervalGraphCompletionWanted`, the supergraph `G'` is a `SimpleGraph` `H` on the same
+vertices with `G ≤ H`, and `|E' - E|` is the number of edges of `H` that are not edges of `G`
+(`Set.ncard` of the difference of the edge sets).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,14 +46,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT36] PATH GRAPH COMP
 communication; transformation from INTERVAL GRAPH COMPLETION). The original was not available;
 Garey and Johnson's entry records the result and its attribution.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Data.Set.Card
-public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
 
 @[expose] public section
 

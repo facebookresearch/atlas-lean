@@ -5,9 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
+
+/-!
 # PATHWIDTH OF PLANAR GRAPHS OF MAXIMUM DEGREE 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PathwidthPlanarMaxDegreeThreeWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a planar graph `G = (V, E)` with every vertex degree at most `3`, and a positive
+integer `K`.
+QUESTION: is the pathwidth of `G` at most `K`?
+
+This is PATHWIDTH restricted to planar graphs of maximum degree `3`. The instance, the graph and
+the question are those of the merged `PathwidthChordalGraphsWanted`, reused unchanged: vertex
+count, edge list on `Fin n` and bound `K` (`PathwidthChordalGraphsInstance`,
+`PathwidthChordalGraphs.Graph`), and the question
+`PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`: some path decomposition
+(`PathwidthChordalGraphs.IsPathDecomposition`) has every bag of size at most `K + 1`. That
+question does not mention chordality. Well-formedness is the parent's simple-edge-list condition
+and `0 < K` (as in `PathwidthWanted`), with the class restriction: planarity as the repository's
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
+exactly for planar graphs) and the degree bound as Mathlib's `SimpleGraph.degree`.
+
+Monien and Sudborough prove that VERTEX SEPARATION is NP-complete for planar graphs of maximum
+vertex degree `3`; Kinnersley proves that the vertex separation number of a graph equals its
+pathwidth. Membership in NP: a path decomposition is a certificate, and planarity and degrees are
+checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. Monien and I. H. Sudborough, "Min cut is NP-complete for edge weighted trees", Theoretical
@@ -16,13 +51,6 @@ planar graphs of maximum vertex degree 3);
 N. G. Kinnersley, "The vertex separation number of a graph equals its path-width", Information
 Processing Letters 42 (1992), 345-350, doi:10.1016/0020-0190(92)90234-M.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
 
 @[expose] public section
 

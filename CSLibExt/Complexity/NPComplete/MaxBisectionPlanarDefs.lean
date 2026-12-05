@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
 # MAXIMUM BISECTION on planar graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MaxBisectionPlanarWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a planar graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is there a partition of `V` into sets `A`, `B` with `|A| = |B|` (or `|A| = |B| - 1`
+when `|V|` is odd) such that at least `K` edges join `A` and `B`?
+
+This is MAXIMUM BISECTION (Jansen, Karpinski, Lingas and Seidel: a partition of the vertices
+into two equal size subsets maximizing the number of edges with endpoints in both) restricted to
+planar graphs, in the ISGCI formulation, which also admits odd `|V|` with parts of sizes
+`⌊|V| / 2⌋` and `⌈|V| / 2⌉`; for even `|V|` it is the equal-size bisection of the sources.
+Jansen et al. report that Jerrum established NP-hardness of exact MAX-BISECTION on planar
+graphs, in contrast to MAX-CUT, which is polynomial on planar graphs; Díaz and Kamiński record
+the same result. Membership in NP: isolated vertices can go to either side, so a partition of
+the non-isolated vertices with the side sizes checked arithmetically is a certificate.
+
+The instance, the simple-edge-list conditions and the crossing-edge count are those of MAXIMUM
+CUT (`CSLibExt.Complexity.NPComplete.MaxCutDefs`); the question adds `|A| = ⌊|V| / 2⌋` for the
+side `A = S`, the bisection condition of `MinBisectionWanted`. Planarity is the repository's
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
+exactly for planar graphs) of `Cslib.Complexity.Karp.edgeGraph`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 K. Jansen, M. Karpinski, A. Lingas, and E. Seidel, "Polynomial time approximation schemes for
@@ -19,13 +51,6 @@ Theoretical Computer Science 377 (2007), 271-276, doi:10.1016/j.tcs.2007.02.013 
 result: "max-bisection remains NP-hard on planar graphs (result of Jerrum presented in [JKLS])");
 ISGCI, class "planar" (gc_43), problem Maximum bisection, NP-complete.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 

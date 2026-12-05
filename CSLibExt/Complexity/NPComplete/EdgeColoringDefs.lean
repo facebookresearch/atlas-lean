@@ -5,18 +5,29 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # EDGE COLORING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.EdgeColoringWanted` use,
+moved here so that their proofs can import them.
+
+An undirected graph and a bound `K`. The question is whether the chromatic index is at most
+`K`: a coloring of the edges with colors `0, …, K - 1` in which edges sharing an endpoint
+differ.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EDGE COLORING; I. Holyer,
 "The NP-completeness of edge-coloring" (1981).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

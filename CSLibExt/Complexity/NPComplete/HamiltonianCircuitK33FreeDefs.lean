@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetK33FreeDefs
+
+/-!
 # HAMILTONIAN CIRCUIT for K₃,₃-free graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitK33FreeWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`. QUESTION: does `G`
+contain a Hamiltonian circuit?
+
+This is the restriction of HAMILTONIAN CIRCUIT
+(`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs`, [GT37]) to the class that
+Johnson's 1985 table calls "K3,3-free" and de Figueiredo et al. call K3,3-FREE*: "the class of
+graphs that contain no subgraphs homeomorphic to K3,3; in other words, the class of graphs that do
+not contain K3,3 as a topological minor". The predicate is `DominatingSetK33Free.HasK33Subdivision`
+(a subgraph homeomorphic to `K₃,₃`, i.e. a subdivision of `K₃,₃`: six distinct branch vertices
+joined by nine paths that meet only at common endpoints). The instance, the graph, the parent
+well-formedness condition (`n > 0`, a simple edge list) and the question (`3 ≤ n` and Mathlib's
+`SimpleGraph.IsHamiltonian`) are that module's; the restriction is added to `WellFormed`. Every
+planar graph is K3,3-free (Kuratowski), so the class contains the planar cubic graphs on which
+[GT37] records the problem NP-complete; de Figueiredo et al. derive the K3,3-free entries from the
+planar ones in this way.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +49,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1 (row K3,3-FREE*, column HAM CIR: "N [GJ]").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
-public import CSLibExt.Complexity.NPComplete.DominatingSetK33FreeDefs
 
 @[expose] public section
 

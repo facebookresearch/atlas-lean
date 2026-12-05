@@ -5,9 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementDefs
+
+/-!
 # MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for planar graphs of maximum degree 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThreeWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a planar graph `G = (V, E)` with no vertex degree exceeding `3`, and a positive
+integer `K`.
+QUESTION: is the cutwidth of `G` at most `K`, i.e. is there a one-to-one function
+`f : V → {1, 2, ..., |V|}` such that for all `i`, `1 ≤ i < |V|`,
+`|{{u, v} ∈ E : f(u) ≤ i < f(v)}| ≤ K`?
+
+This is the restriction of MINIMUM CUT LINEAR ARRANGEMENT ([GT44],
+`MinimumCutLinearArrangementWanted`) to planar graphs of maximum degree `3`. The instance type
+and the question are the parent's
+(`MinimumCutLinearArrangement.MinimumCutLinearArrangementInstance`,
+`MinimumCutLinearArrangement.MinimumCutLinearArrangementFeasible`), and `WellFormed` is the
+parent's (a simple edge list on `0, ..., n - 1` and `0 < K`) plus the restriction, on the
+instance's graph `Cslib.Complexity.Karp.edgeGraph`: planarity is MathlibExt's
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
+exactly for planar graphs), and the degree bound uses Mathlib's `SimpleGraph.degree`.
+
+Membership in NP: the certificate is the arrangement; degrees are checked directly and planarity
+in linear time (Hopcroft and Tarjan, J. ACM 21 (1974), 549-568).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. Monien and I. H. Sudborough, "Min cut is NP-complete for edge weighted trees", Theoretical
@@ -16,15 +51,6 @@ from this the NP-completeness of Min Cut for planar graphs with maximum vertex d
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT44] MINIMUM CUT LINEAR ARRANGEMENT.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementDefs
 
 @[expose] public section
 

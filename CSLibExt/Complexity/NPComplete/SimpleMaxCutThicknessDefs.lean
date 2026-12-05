@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
-# SIMPLE MAX CUT on graphs of thickness at most k (fixed k ≥ 2): definitions
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
+# SIMPLE MAX CUT on graphs of thickness at most k: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SimpleMaxCutThicknessWanted`
+use, moved here so that their proofs can import them.
+
+Fix an integer `k ≥ 2`.
+INSTANCE: a graph `G = (V, E)` of thickness at most `k` and a positive integer `K`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that at least `K`
+edges of `E` have one endpoint in `V₁` and one endpoint in `V₂`?
+
+Johnson (1985) defines the thickness-`k` graphs as the "graphs `G = (V, E)` where `E` can be
+partitioned into sets `E₁` through `E_k` such that `Gᵢ = (V, Eᵢ)` is planar, `1 ≤ i ≤ k`", for a
+fixed `k`, and states that SIMPLE MAX CUT "becomes NP-hard for `k = 2`" (Barahona 1980; the
+report was not available). For `k = 1` (planar graphs) the problem is polynomial ([ND16]), so
+the theorem below is stated for `k ≥ 2`. De Figueiredo, de Melo, Sasaki and Silva (2022) cite
+Yannakakis (1978) for this entry: SIMPLE MAX CUT stays NP-complete on graphs with no vertex of
+degree exceeding 3 ([ND16]), and such graphs have thickness at most `2` (by Vizing's theorem
+their edges can be colored with `4` colors; the edges of colors `1, 2` and of colors `3, 4` each
+form a graph of maximum degree `2`, a disjoint union of paths and cycles, which is planar), so
+those instances are instances of this problem for every fixed `k ≥ 2`. Membership in NP: the
+certificate is the partition of `V` together with the partition `E₁, …, E_k`; the cut is counted
+directly and each `Gᵢ` checked by a polynomial-time planarity test.
+
+The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
+here as in `SimpleMaxCutDegreeThreeWanted`, plus `0 < K` as in [ND16]. The restriction is that
+the graph has thickness at most `k`: the question of GRAPH THICKNESS
+(`GraphThickness.GraphThicknessFeasible` from
+`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
+edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
+spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
+`SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6(3)
@@ -24,13 +66,6 @@ Symposium on Theory of Computing (1978), 253-264, doi:10.1145/800133.804355;
 C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson's table for the
 21st century", Discrete Applied Mathematics 323 (2022), 184-200, doi:10.1016/j.dam.2021.05.021.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 

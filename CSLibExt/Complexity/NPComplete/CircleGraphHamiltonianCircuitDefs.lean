@@ -5,9 +5,40 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on circle graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CircleGraphHamiltonianCircuitWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a circle graph `G`, given by a chord model: a family of chords of a circle, one per
+vertex, two vertices being adjacent when their chords intersect.
+QUESTION: does `G` have a Hamiltonian circuit?
+
+The chord model and the circle graph are those of
+`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`: a chord is given by its two
+endpoints, natural numbers `a < b` naming points in clockwise order on the circle; the endpoints
+of all chords are distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their
+endpoints interleave (`a < c < b < d`, symmetrized by `SimpleGraph.fromRel`), which for distinct
+endpoints is exactly when they intersect. Every circle graph has such a model. `WellFormed`
+states the chord conditions of `DominatingSetCircleGraph.WellFormed` (that predicate also
+constrains a domination bound, which this problem does not have).
+
+The question is the one of HAMILTONIAN CIRCUIT ([GT37], `HamiltonianCycleUndirectedDefs`):
+at least three vertices and a Hamiltonian cycle (Mathlib's `SimpleGraph.IsHamiltonian`), asked
+of the circle graph.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,12 +46,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIR
 P. Damaschke, "The Hamiltonian circuit problem for circle graphs is NP-complete",
 Information Processing Letters 32 (1989), 1-2, doi:10.1016/0020-0190(89)90059-8.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
 
 @[expose] public section
 

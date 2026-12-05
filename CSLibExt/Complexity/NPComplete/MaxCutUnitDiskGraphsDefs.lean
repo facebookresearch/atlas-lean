@@ -5,22 +5,43 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+public import CSLibExt.Complexity.NPComplete.UnitDiskDominatingSetDefs
+
+/-!
 # MAX CUT on unit disk graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MaxCutUnitDiskGraphsWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a unit disk graph `G` given with an intersection model, i.e. distinct points of the
+plane (the centers of disks of diameter one) such that two vertices are adjacent exactly when
+their disks intersect, which happens exactly when the centers are at distance at most `1`; and
+a positive integer `K`. QUESTION: is there a partition of the vertices into two sets with at
+least `K` edges between them? Díaz and Kamiński prove MAX-CUT NP-hard on unit disk graphs;
+membership in NP is immediate (the partition is the certificate).
+
+Points have rational coordinates in the encoding of `PlanarKMeansWanted` (`RatCode`), and the
+graph of the model is the repository's `UnitDiskDominatingSet.unitDiskGraph` (distinct points at
+Euclidean distance at most `1` are adjacent). The instance lists the points, the edges of `G`,
+and `K`: well-formedness requires positive denominators, distinct centers ("the centers of disks
+do not coincide"), a MAXIMUM CUT edge list on the vertices `0, ..., |P| - 1`, and that this edge
+list is exactly the unit disk graph of the points. The question is MAXIMUM CUT's
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`) on `(|P|, E, K)`, reused unchanged.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Díaz and M. Kamiński, "MAX-CUT and MAX-BISECTION are NP-hard on unit disk graphs",
 Theoretical Computer Science 377 (2007), 271-276, doi:10.1016/j.tcs.2007.02.013 (preprint
 arXiv:cs/0609128).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
-public import CSLibExt.Complexity.NPComplete.UnitDiskDominatingSetDefs
 
 @[expose] public section
 

@@ -5,9 +5,56 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
+public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+
+/-!
 # STEINER TREE IN GRAPHS (unit weights) for undirected path graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SteinerTreeUndirectedPathGraphsWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: an undirected path graph `G = (V, E)`, that is, the vertex intersection graph of a
+family of paths in an undirected tree, a set `R ⊆ V` of terminals and a positive integer `K`.
+QUESTION: is there a subtree of `G` containing every vertex of `R` and having at most `K` edges?
+
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with unit edge weights, restricted
+to undirected path graphs. De Figueiredo, de Melo, Sasaki and Silva prove the unweighted problem
+NP-complete for undirected path graphs (Corollary 5, from CONNECTED DOMINATING SET on undirected
+path graphs, their Theorem 4, by the transformation of White, Farber and Pulleyblank, which keeps
+the graph). Their question bounds the number of Steiner vertices `|S|` by `k`; a tree spanning
+`S ∪ R` has `|S| + |R| - 1` edges, so their instance `(G, R, k)` is equivalent to ours with
+`K = k + |R| - 1`. The instance (vertex count, weighted edge list, terminals, budget), the parent's
+well-formedness and the question (a sub-list of the edges of total weight at most `K` connecting
+all terminals; a minimal such edge set is a tree) are the parent's, as in
+`SteinerTreeSplitGraphsWanted`; the restriction adds to `WellFormed` that every edge has weight
+`1`, that the graph `SteinerTree.Graph i i.2.1` is an undirected path graph, that it has at least
+one vertex (`0 < n`: the empty graph has no subtree, as in `SteinerTreeChordalBipartiteWanted`), and
+`0 < K` (the source's "positive integer").
+
+"Undirected path graph" is the repository's predicate
+`DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph` (also used by
+`UndirectedPathGraphHamiltonianCircuitWanted`): for some finite tree `T` (Mathlib's
+`SimpleGraph.IsTree`) each vertex `v` has the vertex set `P v` of a path in `T` (a
+`SimpleGraph.Walk` with `IsPath`), and distinct vertices are adjacent exactly when their paths
+share a vertex of `T`.
+
+Membership in NP holds for STEINER TREE IN GRAPHS, and undirected path graphs are recognized in
+polynomial time (Gavril, "A recognition algorithm for the intersection graphs of paths in
+trees", Discrete Mathematics 23 (1978), 211-227, doi:10.1016/0012-365X(78)90070-5). Vertices
+outside the edge list are isolated; they do not affect membership in the class (an isolated
+vertex takes a path consisting of a new leaf of `T`), and an isolated terminal makes the instance
+a no-instance unless it is the only terminal, so the check runs on the non-isolated vertices and
+the binary vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +66,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 undirected path graphs of diameter at most 3"), and Table 1 (STEINER TREE on UNDIRECTED PATH
 graphs: N Thm. 4).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
-public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 
 @[expose] public section
 

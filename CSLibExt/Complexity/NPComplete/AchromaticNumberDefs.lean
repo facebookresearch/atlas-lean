@@ -5,18 +5,29 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # ACHROMATIC NUMBER: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.AchromaticNumberWanted` use,
+moved here so that their proofs can import them.
+
+An undirected graph and a bound `K`. The question is whether the achromatic number is at least
+`K`: a proper coloring using some number `q ≥ K` of colors (colors `0, …, q - 1`, all used)
+such that every pair of used colors appears on some edge.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), ACHROMATIC NUMBER; M.
 Farber et al., "The achromatic number of graphs" (1986).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

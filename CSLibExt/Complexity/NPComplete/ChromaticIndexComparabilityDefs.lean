@@ -5,9 +5,42 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
+public import CSLibExt.Complexity.NPComplete.EdgeColoringDefs
+
+/-!
 # CHROMATIC INDEX for comparability graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ChromaticIndexComparabilityWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a comparability graph `G = (V, E)` and a positive integer `K`. QUESTION: is the chromatic
+index of `G` at most `K`, i.e. can `E` be partitioned into at most `K` matchings (a proper edge
+coloring with at most `K` colors)?
+
+This is CHROMATIC INDEX (`EdgeColoringWanted`) restricted to comparability graphs. Cai and Ellis
+(1991) prove that deciding whether a comparability graph has chromatic index 3 is NP-complete
+(already for `k`-regular comparability graphs, `k ≥ 3`, stated on `main` as
+`ChromaticIndexRegularComparabilityWanted`), so the problem with `K` in the input is NP-complete
+on comparability graphs. The instance type (vertex count, edge list, `K`), the parent's
+well-formedness (a simple edge list) and the question `EdgeColoringFeasible` (a color below `K`
+for every edge, distinct on edges sharing an endpoint) are the parent's; the restriction adds the
+repository's comparability predicate `ComparabilityGraphSandwich.IsComparabilityGraph` (the
+adjacency is the comparability relation of a strict partial order) of the graph
+`Cslib.Complexity.Karp.edgeGraph`, and `0 < K` (Johnson's "positive integer K").
+
+Membership in NP: the coloring is the certificate; comparability graphs are recognized in
+polynomial time. Isolated vertices change neither the class nor the answer, so the binary vertex
+count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 L. Cai and J. A. Ellis, "NP-completeness of edge-colouring some restricted graphs", Discrete
@@ -17,13 +50,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 (arXiv:2104.14395), Section 2 ("L. Cai and J. A. Ellis proved that deciding whether χ′(G) = 3 is
 NP-complete even for COMPARABILITY graphs and for LINE graphs").
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
-public import CSLibExt.Complexity.NPComplete.EdgeColoringDefs
 
 @[expose] public section
 

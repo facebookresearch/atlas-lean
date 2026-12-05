@@ -5,9 +5,56 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs
+
+/-!
 # FEEDBACK VERTEX SET IN PERFECT ELIMINATION BIPARTITE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteWanted` use, moved here
+so that their proofs can import them.
+
+INSTANCE: a perfect elimination bipartite graph `G = (V, E)` and an integer `K`
+(ISGCI: "an integer k"; the parent allows `K = 0`).
+QUESTION: is there a set `S` of at most `K` vertices such that every cycle of `G` contains a
+vertex of `S` (`G - S` is a forest)?
+
+This is FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`, Garey and Johnson [GT7]) restricted to
+perfect elimination bipartite graphs, the class of Golumbic and Goss. ISGCI (gc_122): "An edge
+`(u,v)` in a bipartite graph `B` is called bisimplicial if `N(u) ∪ N(v)` induces a biclique in
+`B`. For an edge ordering `e_1 … e_k` let `S_i` be the set of endpoints of `e_1 … e_i` and
+`S_0 = ∅`. `e_1 … e_k` is a perfect edge elimination ordering for a bipartite graph `B = (V,E)`
+if `B[V ∖ S_k]` has no edges, and each edge `e_i` is bisimplicial in `B[V ∖ S_{i-1}]`. `B` is
+perfect elimination bipartite if it admits a perfect edge elimination ordering." ISGCI lists
+FEEDBACK VERTEX SET on this class as NP-complete, citing Liu.
+
+Definitions, for a graph `G` on a vertex type `V`:
+* `endpoints es`: the set of endpoints of the edges in the list `es`, so `S_i` is
+  `endpoints (es.take i)`;
+* `IsBisimplicialIn G W u v`: `u v` is an edge of the induced subgraph `G[W]` (both ends in `W`)
+  and every neighbour of `u` in `W` is adjacent to every neighbour of `v` in `W`. In a bipartite
+  graph the neighbours of `u` lie on the side of `v` and the neighbours of `v` on the side of `u`,
+  so this says exactly that `N(u) ∪ N(v)`, taken in `G[W]`, induces a biclique (both of its sides
+  are nonempty, as `v ∈ N(u)` and `u ∈ N(v)`);
+* `IsPerfectEdgeEliminationOrdering G es`: each `es[i]` is bisimplicial in `G[V ∖ S_i]` (the
+  list is indexed from `0`, so `es[i]` is `e_{i+1}`), and `G[V ∖ S_k]` has no edge;
+* `IsPerfectEliminationBipartite G`: `G` is bipartite and admits such an ordering.
+
+The instance, the graph and the question are those of `FeedbackVertexSetWanted`, reused
+unchanged: vertex count, edge list on `Fin n` and bound `K`, with `FeedbackVertexSet.Graph` and
+`FeedbackVertexSet.FeedbackVertexSetFeasible` (a vertex set of size at most `K` whose complement
+induces an acyclic graph). Well-formedness is `FeedbackVertexSetBipartite.WellFormed` (a simple
+edge list and Mathlib's `SimpleGraph.IsBipartite`) plus the perfect elimination ordering.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,13 +67,6 @@ Graph Theory 2 (1978), 155-163, doi:10.1002/jgt.3190020209 (the graph class);
 ISGCI (Information System on Graph Classes and their Inclusions), class perfect elimination
 bipartite (gc_122), problem Feedback vertex set: NP-complete [Liu 2014].
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs
 
 @[expose] public section
 

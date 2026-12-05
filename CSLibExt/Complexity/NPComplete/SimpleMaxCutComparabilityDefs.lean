@@ -5,9 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
 # SIMPLE MAX CUT on comparability graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SimpleMaxCutComparabilityWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a comparability graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that at least `K`
+edges of `E` have one endpoint in `V₁` and one endpoint in `V₂`?
+
+This is MAXIMUM CUT with unit weights (SIMPLE MAX CUT, [ND16] comment) restricted to
+comparability graphs. Pocai (2016, Theorem 2.3) proves SIMPLE MAX-CUT NP-hard on comparability
+graphs, by a reduction from SET SPLITTING adapted from Masuda et al.'s proof for FIXED LINEAR
+CROSSING NUMBER; de Figueiredo, de Melo, Sasaki and Silva (2022) record the entry, which
+Johnson's 1985 table had left open. Membership in NP: the certificate is the partition together
+with a transitive orientation of `G`, both checkable in polynomial time.
+
+The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
+here as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the comparability-graph predicate
+`ComparabilityGraphSandwich.IsComparabilityGraph` from
+`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
+comparable under `r`; Pocai's definition: "u, v ∈ V are adjacent if and only if u ≺ v or
+v ≺ u") applied to `Cslib.Complexity.Karp.edgeGraph`, plus `0 < K` as in [ND16].
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,14 +54,6 @@ Discrete Mathematics 55 (2016), 161-164, doi:10.1016/j.endm.2016.10.040, Theorem
 C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson's table for the
 21st century", Discrete Applied Mathematics 323 (2022), 184-200, doi:10.1016/j.dam.2021.05.021.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 

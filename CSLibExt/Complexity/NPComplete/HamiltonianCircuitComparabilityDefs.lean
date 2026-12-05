@@ -5,9 +5,54 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on comparability graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitComparabilityWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a comparability graph `G = (V, E)`.
+QUESTION: does `G` contain a Hamiltonian circuit?
+
+The instance, its well-formedness and the question are those of
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
+`Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
+restriction adds that the graph is a comparability graph.
+
+A comparability graph (a transitively orientable graph) is the comparability graph of a partial
+order: `ComparabilityGraphSandwich.IsComparabilityGraph` from
+`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
+comparable under `r`), as in `FeedbackVertexSetComparabilityWanted`.
+
+Garey and Johnson record that HAMILTONIAN CIRCUIT remains NP-complete for bipartite graphs
+(Krishnamoorthy 1975), Johnson's Table 1 (1985) lists it as NP-complete for comparability
+graphs (citing Akiyama, Nishizeki and Saito 1980, bipartite graphs), and Müller (1996) proves it
+NP-complete for chordal bipartite graphs. Every bipartite graph is a comparability graph:
+ordering each vertex of one side below its neighbors on the other side is a strict partial order
+(there are no chains of length 2, so transitivity holds vacuously) whose comparable pairs are
+exactly the edges. Membership in NP: the certificate is a Hamiltonian circuit together with a
+transitive orientation of `G`, both checkable in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitComparabilityDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitComparabilityDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -23,12 +68,6 @@ Hamiltonian cycle problem for bipartite graphs", Journal of Information Processi
 H. Müller, "Hamiltonian circuits in chordal bipartite graphs", Discrete Mathematics 156 (1996),
 291-298, doi:10.1016/0012-365X(95)00057-4.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

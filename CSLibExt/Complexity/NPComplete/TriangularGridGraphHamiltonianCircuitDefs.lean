@@ -5,9 +5,50 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT IN TRIANGULAR GRID GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.TriangularGridGraphHamiltonianCircuitWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: a finite set `V` of vertices of the tiling of the plane with unit-side equilateral
+triangles; the triangular grid graph `G` on `V` is the subgraph of the tiling induced by `V`.
+QUESTION: does `G` have a Hamiltonian circuit?
+
+Arkin et al., Definition 2.2: a triangular grid graph is a plane graph induced by a subset of the
+vertices of the tiling of the plane with unit-side equilateral triangles; their Theorem 3.1: "The
+HCP for triangular grid graphs is NP-complete". The question is HAMILTONIAN CIRCUIT
+(`HamiltonianCycleUndirectedDefs`, Garey and Johnson [GT37]) restricted to these graphs, given
+by their vertices.
+
+Coordinates: the vertices of the tiling are the points `a • (1, 0) + b • (1/2, √3/2)` with
+integers `a, b`, each with exactly one such pair `(a, b)`. The squared Euclidean distance between
+the points of `(a, b)` and `(a', b')` is `Δa² + Δa Δb + Δb²` with `Δa = a - a'`, `Δb = b - b'`,
+and two vertices of the tiling are joined by a side of a triangle exactly when their distance is
+`1`; so two vertices are adjacent exactly when `Δa² + Δa Δb + Δb² = 1` (`TriAdj`), that is, when
+`(Δa, Δb)` is one of `(±1, 0)`, `(0, ±1)`, `±(1, -1)`.
+
+The instance lists the vertices of `V`, without repetition, in the encoding of the merged
+`GridGraphHamiltonianCircuitWanted`, whose instance type, `site` and well-formedness
+`GridGraphHamiltonianCircuit.WellFormed` (pairwise distinct sites) are reused:
+an integer coordinate is a pair `(a, b)` of naturals standing for `a - b`, and `site` gives the
+point of `ℤ²`, here read as the pair `(a, b)` above. Vertex `u` is the `u`-th listed vertex, and
+the graph is passed to `HamiltonianCycleUndirected` as the instance with `|V|` vertices and the
+edge list `triangularEdges`: the pairs `u < v` whose sites satisfy `TriAdj`. That edge list has
+no repeated edge, no loop and no reversed copy, and the question is
+`HamiltonianCycleUndirectedFeasible` (at least three vertices and a Hamiltonian cycle).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +60,6 @@ doi:10.1016/j.comgeo.2008.11.004, Definition 2.2 and Theorem 3.1;
 ISGCI (Information System on Graph Classes and their Inclusions), class triangular grid graph
 (gc_1118), problem Hamiltonian cycle: NP-complete [Arkin et al. 2009].
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

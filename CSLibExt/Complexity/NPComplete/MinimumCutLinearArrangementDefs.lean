@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM CUT LINEAR ARRANGEMENT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K`. QUESTION: is there a one-to-one
+function `f : V → {1, 2, ..., |V|}` such that for all `i`, `1 ≤ i < |V|`,
+`|{{u, v} ∈ E : f(u) ≤ i < f(v)}| ≤ K`? (This is the cutwidth problem.)
+
+The vertices are `0, ..., n - 1` and the edges are given as a list of unordered pairs, one entry
+per edge. A one-to-one `f : V → {1, ..., |V|}` is a bijection. As in
+`WantedExt.Complexity.NPComplete.MinimumLinearArrangementWanted`, it is represented by a list
+`perm` that is a permutation of `0, ..., n - 1`: vertex `v` sits at position `perm.idxOf v`, and
+`f(v) = perm.idxOf v + 1`. The cut at `i` (`1 ≤ i < |V|`) is the cut after position `j = i - 1`
+(`j + 1 < n`), and `f(u) ≤ i < f(v)` becomes `perm.idxOf u ≤ j < perm.idxOf v`. An edge
+`{u, v}` is cut when one of its endpoints is at a position `≤ j` and the other at a position
+`> j`; since the edge is unordered, both orientations of the list entry are tested. Under
+`WellFormed` the edge list has one entry per edge, so the filtered list's length is the number
+of cut edges.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,10 +47,6 @@ trees", Theoretical Computer Science 58 (1988), 209-229,
 doi:10.1016/0304-3975(88)90028-X (NP-complete already for planar graphs of
 maximum degree three).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

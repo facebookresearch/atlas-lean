@@ -5,9 +5,52 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CliqueClawFreeDefs
+public import CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalDefs
+
+/-!
 # CLIQUE on dually chordal graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CliqueDuallyChordalWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a dually chordal graph `G = (V, E)`, and a positive integer `K ≤ |V|`.
+QUESTION: does `G` contain a clique of size `K` or more, that is, a subset `V' ⊆ V` with
+`|V'| ≥ K` such that every two vertices of `V'` are joined by an edge in `E`?
+
+This is CLIQUE ([GT19]) on the ISGCI class `gc_185`. Dually chordal graphs are those with a
+maximum neighbourhood ordering; the predicate is `IndependentSetDuallyChordal.DuallyChordal`,
+which states ISGCI's definition and is reused here unchanged.
+
+The instance type (vertex count `n`, edge list, bound `K`), the graph
+(`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
+vertices whose coercion is Mathlib's `SimpleGraph.IsClique`) are those of the edge-list CLIQUE
+statement on `main`, `WantedExt.Complexity.NPComplete.CliqueClawFreeWanted`, whose claw-free
+restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
+asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT19]'s instance class), and the class.
+
+Reduction from CLIQUE: adding a vertex adjacent to all others yields a dually chordal graph (any
+ordering that puts the new vertex last is a maximum neighbourhood ordering, the new vertex being
+a maximum neighbour of every vertex), and it raises the size of a largest clique by exactly one.
+Wikipedia ("Dually chordal graph", Complexity of problems) records maximum clique as
+NP-complete on dually chordal graphs, citing Brandstädt, Chepoi and Dragan (1998); ISGCI records
+the same, with the universal-vertex reduction.
+
+Membership in NP, with `n` written in binary (so most vertices may be isolated): an isolated
+vertex is its own maximum neighbour and lies in no other closed neighbourhood, so it can sit
+anywhere in a maximum neighbourhood ordering, and the graph is dually chordal exactly when the
+subgraph induced by the at most `2|E|` endpoints of edges is; dually chordal graphs are
+recognizable in linear time (Brandstädt, Chepoi and Dragan 1998). For `K = 1` the answer is yes
+(`n ≥ K`); for `K ≥ 2` a clique of size `K` consists of endpoints of edges, and such a clique is
+a certificate of polynomial size.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -23,12 +66,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_185
 chordal), problem Clique: NP-complete (note `ref_1504`: the universal-vertex reduction,
 communicated by V. Santos).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CliqueClawFreeDefs
-public import CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalDefs
 
 @[expose] public section
 

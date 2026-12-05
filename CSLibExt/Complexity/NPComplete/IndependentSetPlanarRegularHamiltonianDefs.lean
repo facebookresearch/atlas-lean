@@ -5,9 +5,53 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs
+
+/-!
 # INDEPENDENT SET on planar k-regular Hamiltonian graphs (k = 4, 5): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IndependentSetPlanarRegularHamiltonianWanted` use, moved here so
+that their proofs can import them.
+
+For `k = 4` and for `k = 5`: INSTANCE: a graph `G = (V, E)` that is planar, `k`-regular (every
+vertex has degree `k`) and Hamiltonian (has a cycle through every vertex), and a positive integer
+`K ≤ |V|`. QUESTION: does `G` contain an independent set of size `K` or more, that is, a subset
+`V' ⊆ V` with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`?
+
+This is INDEPENDENT SET ([GT20]) restricted to planar `k`-regular Hamiltonian graphs, one
+decision problem for each `k`. The instance type (vertex count `n`, edge list, bound `K`), the
+graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least
+`K` vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
+INDEPENDENT SET statement on `main`,
+`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
+whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
+`WellFormed` here asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance
+class), and the class: planar, the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a
+crossing-free straight-line drawing; by Fáry's theorem this is planarity for finite simple
+graphs, as in `PlanarDegreeFourThreeColorabilityWanted`), `k`-regular, Mathlib's
+`SimpleGraph.IsRegularOfDegree k`, and Hamiltonian, Mathlib's `SimpleGraph.IsHamiltonian`.
+The Hamiltonian cycle is not part of the instance; membership in NP takes `V'` together with a
+Hamiltonian cycle as the certificate, and regularity and planarity are checked in polynomial
+time.
+
+Fleischner, Sabidussi and Sarvanov prove INDEPENDENT SET NP-complete on planar cubic Hamiltonian
+graphs and, from that, on 4-regular Hamiltonian graphs; Cavallaro's thesis records the planar
+4-regular case as their Proposition 4.3 (Theorem 5.7 there) and proves the planar 5-regular
+case (Theorem 5.8) by a reduction from the planar cubic Hamiltonian case. ISGCI records both
+classes as NP-complete. For `k ≥ 6` no planar `k`-regular graph exists. Binary encoding of all
+numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -24,14 +68,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, classes
 "4-regular ∩ hamiltonian ∩ planar" (gc_1315) and "5-regular ∩ hamiltonian ∩ planar" (gc_1320),
 problem Independent set: NP-complete.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs
 
 @[expose] public section
 

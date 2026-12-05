@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs
+
+/-!
 # FEEDBACK VERTEX SET on planar bipartite graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a planar bipartite graph `G = (V, E)` (finite, simple, undirected) and a nonnegative
+integer `K`.
+QUESTION: is there a set `V' ⊆ V` with `|V'| ≤ K` such that `G - V'` is a forest, that is,
+`V'` meets every cycle of `G`?
+
+This is FEEDBACK VERTEX SET on bipartite graphs
+(`WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartiteWanted`) restricted to planar graphs
+(ISGCI class `bipartite ∩ planar`, `gc_1069`). Its instance (a simple graph on `Fin n` given by an
+edge list, and the bound `K`), its well-formedness `FeedbackVertexSetBipartite.WellFormed` (a
+simple edge list and a bipartite graph, Mathlib's `SimpleGraph.IsBipartite`) and the question
+`FeedbackVertexSet.FeedbackVertexSetFeasible` (at most `K` vertices whose removal leaves an
+acyclic induced subgraph, Mathlib's `SimpleGraph.IsAcyclic`) are reused. The restriction adds
+that the graph is planar, as MathlibExt's `SimpleGraph.IsPlanar`: a crossing-free straight-line
+drawing in the real plane, which by Fáry's theorem exists exactly for the planar graphs.
+
+Takaoka, Tayu and Ueno, Theorem 2: "FEEDBACK VERTEX SET is NP-complete even for planar
+bigraphs", by a reduction from VERTEX COVER on planar graphs that replaces every edge `uv` by a
+4-cycle `u, x_uv, v, y_uv`; its outputs are planar bipartite graphs, so it is a reduction to this
+problem. Membership in NP: the certificate is `V'` (acyclicity of `G - V'` is checked in
+polynomial time); bipartiteness is checked in linear time, and planarity in linear time by
+Hopcroft and Tarjan ("Efficient planarity testing", Journal of the ACM 21 (1974), 549-568,
+doi:10.1145/321850.321852).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +56,6 @@ degree-constraint graphs", IEICE Transactions on Information and Systems E96-D(1
 vertex sets in graphs", Third International Conference on Networking and Computing (ICNC 2012),
 429-434, doi:10.1109/ICNC.2012.81).
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs
 
 @[expose] public section
 

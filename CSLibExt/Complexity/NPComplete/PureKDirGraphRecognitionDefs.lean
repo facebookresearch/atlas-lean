@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.KDirGraphRecognitionDefs
+
+/-!
 # PURE-k-DIR GRAPH RECOGNITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PureKDirGraphRecognitionWanted` use, moved here so that their
+proofs can import them.
+
+Fix an integer `k ≥ 2`.
+INSTANCE: a finite simple undirected graph `G = (V, E)`.
+QUESTION: is `G` a PURE-`k`-DIR graph, that is, the intersection graph of straight line segments
+in the plane whose slopes lie among at most `k` real numbers, such that no two segments of the
+same direction intersect?
+
+Kratochvíl and Matoušek (1989), Section 2: "PURE-k-DIR(d₁, …, d_k) = k-DIR(d₁, …, d_k)|(no two
+segments of the same direction intersect each other), PURE-k-DIR = ⋃{PURE-k-DIR(d₁, …, d_k);
+d₁, …, d_k real numbers}", where `k-DIR(d₁, …, d_k)` is the class of intersection graphs of
+segments with slopes among `d₁, …, d_k` and `IG(C)|R` the graphs of `IG(C)` having a
+representation satisfying the restriction `R`. Their Theorem 1 states that RECOG(PURE-k-DIR) is
+NP-complete for every `k ≥ 2` (Proposition 5; the case `k = 2` is proved in detail in
+Kratochvíl (1994)), and their remark after it attributes membership in NP, for every fixed `k`,
+to Kratochvíl and Matoušek (1994). ISGCI's definition of PURE-2-DIR and PURE-3-DIR: "the
+intersection graph of straight line segments lying in at most 2 [3] directions in the plane,
+with the additional condition that any two parallel segments are disjoint."
+
+`IsPureKDirGraph k H` is the representation of `KDirGraphRecognition.IsKDirGraph k H` (slopes
+`s : Fin k → ℝ`, not necessarily distinct; for each vertex `v` a slope index `c v` and the
+closed segment `SimpleGraph.Segment (a v) (b v)` with `(a v).1 < (b v).1` and
+`(b v).2 - (a v).2 = s (c v) * ((b v).1 - (a v).1)`; two distinct vertices adjacent exactly when
+their segments share a point) with the restriction added: two distinct vertices whose segments
+have the same slope have disjoint segments. Segments of one direction are those of one slope
+value, so the restriction compares `s (c u)` with `s (c v)` rather than the indices. Taking
+slopes, i.e. non-vertical segments, loses nothing: the class is a union over all slope tuples,
+and a rotation makes any `k` directions non-vertical. The instance (vertex count and edge list),
+the graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and `WellFormed` (a simple edge list)
+are those of `WantedExt.Complexity.NPComplete.KDirGraphRecognitionWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Kratochvíl and J. Matoušek, "NP-hardness results for intersection graphs",
@@ -21,11 +63,6 @@ Theory, Series B 62 (1994), 289-315, doi:10.1006/jctb.1994.1071 (membership in N
 ISGCI, *Information System on Graph Classes and their Inclusions*, classes PURE-2-DIR
 (gc_867) and PURE-3-DIR (gc_868), problem Recognition: NP-complete.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.KDirGraphRecognitionDefs
 
 @[expose] public section
 

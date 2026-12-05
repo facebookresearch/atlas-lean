@@ -5,20 +5,32 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # STEINER TREE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SteinerTreeWanted` use,
+moved here so that their proofs can import them.
+
+An undirected weighted graph, a list of terminals, and a budget `K`. The question is whether
+some sublist of edges of total weight at most `K` connects all terminals. Weights are positive,
+and there is at most one weighted edge per unordered vertex pair, so the edge list is a
+weighted simple graph. A connecting edge set contains a tree of no greater weight, so
+acyclicity need not be stated separately.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), STEINER TREE IN GRAPHS;
 R. M. Karp, "Reducibility among combinatorial problems" (1972).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

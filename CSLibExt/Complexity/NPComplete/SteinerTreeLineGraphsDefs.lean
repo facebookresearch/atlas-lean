@@ -5,9 +5,42 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
+public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+
+/-!
 # STEINER TREE IN GRAPHS (unit weights) for line graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SteinerTreeLineGraphsWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` that is an edge (line) graph, a subset `R ⊆ V`, and a positive
+integer `K`. QUESTION: is there a subtree of `G` that includes all the vertices of `R` and has at
+most `K` edges?
+
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with all edge weights equal to 1,
+restricted to line graphs. Bodlaender et al. prove the unweighted vertex version NP-complete for
+line graphs (Lemma 8) and observe that the unweighted edge and vertex versions are equivalent, a
+tree on `m` vertices having `m - 1` edges (Observation 1). The instance type,
+`SteinerTree.WellFormed` and `SteinerTree.SteinerTreeFeasible` (an edge sublist of total weight at
+most `K` in which the vertices of `R` are pairwise reachable) are the parent's, unchanged.
+`WellFormed` adds unit weights (as in `SteinerTreeSplitGraphsWanted`), the restriction
+`MetaMathlibExt.SimpleGraph.IsLineGraph` (from `MathlibExt.Combinatorics.SimpleGraph.LineGraph`:
+isomorphic to Mathlib's `SimpleGraph.lineGraph` of a graph on some `Fin k`), as in
+`LineGraphHamiltonianCircuitWanted`, the source's `0 < K`, and `0 < n` (with no vertices the
+parent's feasibility condition would hold vacuously, although the empty graph has no subtree).
+The instance is the line graph itself. Bodlaender et al. state their problems for connected
+graphs; Garey and Johnson's problem,
+stated here, has no connectivity condition (a disconnected instance is a no-instance unless `R`
+lies in one component).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -19,12 +52,6 @@ Schaffer); H. L. Bodlaender, N. Brettell, M. Johnson, G. Paesani, D. Paulusma an
 Leeuwen, "Steiner trees for hereditary graph classes: a treewidth perspective", Theoretical
 Computer Science 867 (2021), 30-39, doi:10.1016/j.tcs.2021.03.012 (Lemma 8 and Observation 1).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 
 @[expose] public section
 

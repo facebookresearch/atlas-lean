@@ -5,9 +5,43 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING SET for K₃,₃-free graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.DominatingSetK33FreeWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`, and a positive integer
+`K ≤ |V|`. QUESTION: is there a dominating set of size `K` or less for `G`, i.e., a subset
+`V' ⊆ V` with `|V'| ≤ K` such that for all `u ∈ V - V'` there is a `v ∈ V'` for which
+`{u, v} ∈ E`?
+
+This is the restriction of DOMINATING SET (`CSLibExt.Complexity.NPComplete.DominatingSetDefs`,
+[GT2]) to the class that Johnson's 1985 table calls "K3,3-free" and de Figueiredo et al. call
+K3,3-FREE*: "the class of graphs that contain no subgraphs homeomorphic to K3,3; in other words,
+the class of graphs that do not contain K3,3 as a topological minor". The instance, the graph,
+the parent well-formedness condition (a simple edge list) and the question are that module's; the
+restriction and the bound `0 < K ≤ |V|` ([GT2]) are added to `WellFormed`. Every planar graph is
+K3,3-free (Kuratowski), so the class contains the planar graphs of maximum degree 3, on which
+[GT2] records the problem NP-complete; de Figueiredo et al. derive the K3,3-free entries from the
+planar ones in this way.
+
+Since `K₃,₃` has no vertex of degree 2, a graph is homeomorphic to `K₃,₃` exactly when it is a
+subdivision of `K₃,₃`. `HasK33Subdivision G` says that `G` contains one: six distinct branch
+vertices `a₀, a₁, a₂, b₀, b₁, b₂` and, for all `i, j`, a path from `aᵢ` to `bⱼ`, where two
+different paths share no vertex other than a common endpoint (a vertex on two different paths is
+an endpoint of each, hence a branch vertex they share).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +53,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1 (row K3,3-FREE*, column DOM SET: "N [GJ]").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

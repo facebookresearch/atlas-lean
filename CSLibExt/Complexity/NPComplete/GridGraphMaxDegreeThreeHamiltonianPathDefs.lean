@@ -5,9 +5,53 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
+
+/-!
 # HAMILTONIAN PATH IN GRID GRAPHS OF MAXIMUM DEGREE 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.GridGraphMaxDegreeThreeHamiltonianPathWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: a finite nonempty set `V` of points of `ℤ²` whose grid graph `G` (an edge between two
+points exactly when they are at Euclidean distance `1`) has maximum degree at most `3`.
+QUESTION: does `G` contain a Hamiltonian path, i.e. a simple path through every vertex (the
+endpoints are not specified)?
+
+This is HAMILTONIAN PATH on the ISGCI class `gc_1114` (grid graph ∩ maximum degree 3). A grid graph
+is a finite node-induced subgraph of the infinite grid (Itai, Papadimitriou and
+Szwarcfiter). The instance, its well-formedness and the grid graph are those of
+`WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted`: the listed points of `ℤ²`,
+pairwise distinct, and `GridGraphHamiltonianCircuit.toHamiltonianInstance`, the graph on the
+points whose edges join points at distance `1` (adjacency in MathlibExt's
+`StatMech.Lattice.hypercubicLattice 2`). The question is HAMILTONIAN PATH
+(`HamiltonianPathUndirectedWanted`, [GT39]) on that graph: its `WellFormed` (at least one
+vertex; the grid edge list is always simple) and `HamiltonianPathUndirectedFeasible` are reused
+unchanged.
+The degree bound is added to well-formedness with Mathlib's `SimpleGraph.degree`.
+
+Papadimitriou and Vazirani prove HAMILTONIAN PATH NP-complete on grid graphs of maximum degree
+`3` (strengthening Itai, Papadimitriou and Szwarcfiter), and use it to show the Euclidean
+degree-3 minimum spanning tree problem NP-hard.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `gridGraphMaxDegreeThreeHamiltonianPathDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `gridGraphMaxDegreeThreeHamiltonianPathDec` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 
 Source:
 C. H. Papadimitriou and U. V. Vazirani, "On two geometric problems related to the travelling
@@ -20,13 +64,6 @@ problem);
 ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_1114` (grid graph ∩
 maximum degree 3), problem Hamiltonian path: NP-complete (Papadimitriou and Vazirani 1984).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
-public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 
 @[expose] public section
 

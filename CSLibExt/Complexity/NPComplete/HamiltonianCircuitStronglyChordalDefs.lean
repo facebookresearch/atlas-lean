@@ -5,9 +5,50 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on strongly chordal graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a strongly chordal graph `G = (V, E)`, i.e. a chordal graph in which every cycle of even
+length at least `6` has an odd chord (an edge joining two vertices of the cycle at odd distance
+greater than `1` along the cycle).
+QUESTION: does `G` contain a Hamiltonian circuit?
+
+This is HAMILTONIAN CIRCUIT ([GT37]) restricted to strongly chordal graphs. Müller (1996,
+abstract) proves HAMILTONIAN CIRCUIT NP-complete for chordal bipartite graphs and, as a
+corollary, for strongly chordal split graphs; every strongly chordal split graph is strongly
+chordal, so the problem is NP-complete on strongly chordal graphs.
+
+The instance, its well-formedness and the question are those of
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
+`Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices), as in
+`ChordalBipartiteHamiltonianCircuitWanted`. The restriction adds the strong-chordality predicate
+`StronglyChordalSplitHamiltonianPath.IsStronglyChordal` of
+`StronglyChordalSplitHamiltonianPathWanted` (Brandstädt, Le and Spinrad, *Graph Classes: A
+Survey*, Definition 3.4.1: no induced cycle graph `Cₖ` with `k ≥ 4`, and every cycle of even
+length at least `6`, a closed walk with Mathlib's `SimpleGraph.Walk.IsCycle`, has an odd chord).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitStronglyChordalDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitStronglyChordalDec` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,12 +56,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIR
 H. Müller, "Hamiltonian circuits in chordal bipartite graphs", Discrete Mathematics 156 (1996),
 291-298, doi:10.1016/0012-365X(95)00057-4 (NP-complete already for strongly chordal split graphs).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
-public import CSLibExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathDefs
 
 @[expose] public section
 

@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.EdgeColoringDefs
+
+/-!
 # BIPARTITE EDGE COLORING WITH CONFLICT PARTITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartitionWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: a bipartite graph `G = (V, E)`, a partition of `E` into disjoint sets, and a positive
+integer `K`.
+QUESTION: can the edges of `G` be colored with at most `K` colors so that no two edges sharing an
+endpoint get the same color, and no two edges in the same set of the partition get the same
+color?
+
+Johnson's column (1984), updating CHROMATIC INDEX ("can `E` be partitioned into disjoint sets
+`E₁, E₂, …, E_k`, with `k ≤ K`, such that, for `1 ≤ i ≤ k`, no two edges in `Eᵢ` share a common
+endpoint in `G`?", problem [5] of the 1981 column): "The polynomial time solvable case of
+bipartite graphs becomes NP-complete when generalized by adding to the instance a partition of
+the edges and requiring that no two edges in the same subset of the partition be assigned the
+same color [Bertossi], a result that holds even if the maximum vertex degree and set cardinality
+are both 3 (if they are both 2, polynomial time solvability returns)."
+
+The graph and `K` are a CHROMATIC INDEX instance of `EdgeColoringWanted`
+(`EdgeColoring.EdgeColoringInstance`: vertex count `n`, edge list, `K`) with its well-formedness
+`EdgeColoring.WellFormed` (a simple edge list on `Fin n`), and a coloring is given as there: a
+list with one color below `K` per listed edge, distinct on edges at distinct positions that share
+an endpoint. The partition is a second list giving each edge, by position, the label of its set:
+edges with equal labels form one set of the partition (every partition of `E` arises this way).
+Bipartiteness is Mathlib's `SimpleGraph.IsBipartite` of the graph
+`Cslib.Complexity.Karp.edgeGraph`, and `0 < K` is Johnson's "positive integer `K`".
+
+Membership in NP: the coloring is the certificate, and bipartiteness is checked in polynomial
+time. Isolated vertices change neither the class nor the answer, so the binary vertex count does
+not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 5 (1984), 147-160,
@@ -17,14 +59,6 @@ available);
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 2 (1981), 393-405,
 doi:10.1016/0196-6774(81)90037-7, problem [5] CHROMATIC INDEX (the base problem).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.EdgeColoringDefs
 
 @[expose] public section
 

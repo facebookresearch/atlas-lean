@@ -5,9 +5,43 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
+
+/-!
 # PATHWIDTH OF DISTANCE-HEREDITARY GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PathwidthDistanceHereditaryGraphsWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a distance-hereditary graph `G = (V, E)` and a positive integer `K`.
+QUESTION: does `G` have pathwidth at most `K`?
+
+A graph is distance-hereditary (Howorka) if every connected induced subgraph is isometric: for
+every set `S` of vertices inducing a connected subgraph and all `u, v ∈ S`, the distance between
+`u` and `v` in `G[S]` equals their distance in `G` (Mathlib's `SimpleGraph.induce` and
+`SimpleGraph.dist`). Kloks, Bodlaender, Müller, and Kratsch prove that PATHWIDTH is NP-complete on
+bipartite distance-hereditary graphs, a subclass, as Adler, Kanté, and Kwon record. Membership in
+NP: a path decomposition is a polynomial certificate.
+
+A path decomposition of `G` is a sequence of bags `X 0, …, X (r - 1)` of vertices such that every
+vertex lies in some bag, both ends of every edge lie in a common bag, and the bags containing any
+one vertex are consecutive; the pathwidth of `G` is at most `K` exactly when some path decomposition
+has all bags of size at most `K + 1`. The instance type, the graph, the path decompositions and the
+question are reused from `PathwidthChordalGraphsWanted`
+(`PathwidthChordalGraphs.PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`,
+`PathwidthChordalGraphs.IsPathDecomposition`,
+`PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`, which says only that the pathwidth is at
+most `K`); this module replaces chordality by its own graph class.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Kloks, H. L. Bodlaender, H. Müller, and D. Kratsch, "Computing treewidth and minimum fill-in:
@@ -20,12 +54,6 @@ arXiv:1403.1081 (records that computing the pathwidth of distance-hereditary gra
 E. Howorka, "A characterization of distance-hereditary graphs", The Quarterly Journal of
 Mathematics 28 (1977), 417-420, doi:10.1093/qmath/28.4.417 (the definition).
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
 
 @[expose] public section
 

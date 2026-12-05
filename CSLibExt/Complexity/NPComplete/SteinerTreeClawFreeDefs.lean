@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+
+/-!
 # STEINER TREE IN GRAPHS (unit weights) for claw-free graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SteinerTreeClawFreeWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a claw-free graph `G = (V, E)` (no induced `K₁,₃`), a set `R ⊆ V` of terminals and a
+positive integer `K`. QUESTION: is there a subtree of `G` containing every vertex of `R` and
+having at most `K` edges?
+
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with unit edge weights, restricted
+to claw-free graphs. Bodlaender, Brettell, Johnson, Paesani, Paulusma and van Leeuwen prove the
+unweighted problem NP-complete for line graphs (their Lemma 8, with the Steiner-vertex count as
+the bound; in a tree the number of edges is the number of vertices minus one, so the two bounds
+are interchangeable), and line graphs are claw-free. The instance (vertex count, weighted edge
+list, terminals, budget), the parent's well-formedness and the question (a sub-list of the edges
+of total weight at most `K` connecting all terminals; a minimal such edge set is a tree) are the
+parent's, as in `SteinerTreeSplitGraphsWanted`; the restriction adds to `WellFormed` that every
+edge has weight `1`, that the graph `SteinerTree.Graph i i.2.1` is claw-free, and `0 < K` (the
+source's "positive integer").
+
+Claw-freeness is the repository's predicate `SimpleGraph.IsClawFree` (from
+`MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly`, as in `PolarityClawFreeWanted`):
+no vertex `c` with three distinct, pairwise non-adjacent neighbours `l₁, l₂, l₃`, i.e. no induced
+`K₁,₃`.
+
+Membership in NP holds for STEINER TREE IN GRAPHS, and claw-freeness is checked in `O(n⁴)` time;
+vertices outside the edge list are isolated and change neither the class nor the answer (an
+isolated terminal makes the instance a no-instance unless it is the only terminal), so the binary
+vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 H. L. Bodlaender, N. Brettell, M. Johnson, G. Paesani, D. Paulusma and E. J. van Leeuwen,
@@ -19,12 +57,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND12] STEINER TREE IN GRAPHS (the
 parent problem).
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 
 @[expose] public section
 

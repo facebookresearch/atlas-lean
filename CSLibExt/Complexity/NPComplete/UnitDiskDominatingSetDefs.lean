@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Domination
+public import CSLibExt.Complexity.NPComplete.PlanarKMeansDefs
+
+/-!
 # DOMINATING SET IN UNIT DISK GRAPHS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.UnitDiskDominatingSetWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a finite set `P` of points in the plane with rational coordinates, given explicitly,
+and a positive integer `K ≤ |P|`. The unit disk graph of `P` has vertex set `P` and joins two
+points at (Euclidean) distance at most `1`.
+QUESTION: is there a dominating set of at most `K` points in the unit disk graph, that is, a set
+`D ⊆ P` with `|D| ≤ K` such that every point of `P` is in `D` or at distance at most `1` from a
+point of `D`?
+
+Points are given by their rational coordinates in the encoding of
+`WantedExt.Complexity.NPComplete.PlanarKMeansWanted` (`RatCode`: the positive and negative parts
+of the numerator, and the denominator) and placed in `EuclideanSpace ℝ (Fin 2)` by its `point`;
+the distance is Mathlib's Euclidean `dist`. `P` is a set, so the points are distinct.
+Domination is `SimpleGraph.IsDominating` from `MathlibExt.Combinatorics.SimpleGraph.Domination`.
+The bound `K ≤ |P|` follows the instance class of [GT2] DOMINATING SET; for `K ≥ |P|` the
+answer is trivially yes.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. N. Clark, C. J. Colbourn and D. S. Johnson, "Unit disk graphs", Discrete Mathematics
@@ -19,12 +47,6 @@ graphs, credited to Clark, Colbourn and Johnson);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
-public import CSLibExt.Complexity.NPComplete.PlanarKMeansDefs
 
 @[expose] public section
 

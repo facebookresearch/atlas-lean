@@ -5,9 +5,24 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PRECOLORING EXTENSION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PrecoloringExtensionWanted`
+use, moved here so that their proofs can import them.
+
+An undirected graph, a partial coloring (0 means uncolored, `k + 1` means color `k`), and a
+bound `K`. The question is whether the partial coloring extends to a proper coloring with
+colors `0, …, K - 1`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Biro, M. Hujter, and Z. Tuza, "Precoloring extension. I. Interval graphs", Discrete
@@ -15,10 +30,6 @@ Mathematics 100 (1992), 267-279 (NP-completeness on interval graphs, hence on ge
 hardness also follows directly from Garey-Johnson CHROMATIC NUMBER (GT4) by taking the
 precoloring to be empty.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

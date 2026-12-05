@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+
+/-!
 # STEINER TREE IN GRAPHS (unit weights) for grid graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SteinerTreeGridGraphsWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a grid graph `G = (V, E)`, i.e. a subgraph of the two-dimensional rectilinear grid, a
+subset `R ⊆ V`, and a positive integer `K`. QUESTION: is there a subtree of `G` that includes
+all the vertices of `R` and has at most `K` edges?
+
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with all edge weights equal to 1,
+restricted to grid graphs, the entry of Johnson's Table 1 (sixteenth column) for (unweighted)
+STEINER TREE IN GRAPHS on the class "Grid", whose text defines grid graphs as "subgraphs of the
+two-dimensional rectilinear grid". The instance type, `SteinerTree.WellFormed` and
+`SteinerTree.SteinerTreeFeasible` (a sublist `T` of the edges of total weight at most `K` in
+which all vertices of `R` are pairwise reachable; a subtree with these properties exists exactly
+when such a `T` does, by taking a spanning tree of the component of `R`) are the parent's,
+unchanged. `WellFormed` adds:
+
+* unit weights: every edge has weight 1, as in `SteinerTreeSplitGraphsWanted`, so the total
+  weight of `T` is its number of edges;
+* the grid restriction: the graph of the instance is isomorphic to a (not necessarily induced)
+  subgraph of the grid `ℤ × ℤ`, the box product of two copies of the Hasse graph of `ℤ`
+  (`SimpleGraph.IsContained`, as in `DominatingSetPartialGridWanted`);
+* `0 < K`, the source's positive bound;
+* `0 < n`: the graph has a vertex. With no vertices the parent's feasibility condition would hold
+  vacuously (no terminals to connect, `T = []`), although the empty graph has no subtree.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,14 +55,6 @@ Algorithms 6 (1985), 434-451, doi:10.1016/0196-6774(85)90012-4, Table 1 (row "Gr
 M. R. Garey and D. S. Johnson, "The rectilinear Steiner tree problem is NP-complete", SIAM
 Journal on Applied Mathematics 32 (1977), 826-834, doi:10.1137/0132071.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 
 @[expose] public section
 

@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+
+/-!
 # CLIQUE in ray intersection graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RayIntersectionCliqueWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a finite set of rays (half-lines) in the plane, each given by integer
+coordinates, and a positive integer `K` at most the number of rays. QUESTION: does the
+intersection graph of the rays (one vertex per ray, two rays adjacent when they share a point)
+contain a clique of size `K` or more, i.e. are there `K` rays that pairwise intersect?
+
+This is Garey and Johnson's [GT19] CLIQUE (INSTANCE: "Graph `G = (V, E)`, positive integer
+`K ≤ |V|`." QUESTION: "Does `G` contain a clique of size `K` or more, i.e., a subset `V' ⊆ V`
+with `|V'| ≥ K` such that every two vertices in `V'` are joined by an edge in `E`?") restricted
+to ray intersection graphs, with the graph given by a geometric representation. Cabello,
+Cardinal and Langerman (2013), Theorem 2.10: "Finding a maximum clique in a ray intersection
+graph is NP-hard, even when the input is given by a geometric representation as a set of
+rays"; their Lemma 2.8 constructs the rays "described with integer coordinates" in polynomial
+time. Membership in NP is not stated there; it is the standard certificate argument: `K`
+pairwise intersecting rays are a certificate, and whether two rays with integer data meet is
+decided by exact rational arithmetic on a `2 × 2` linear system.
+
+A ray is given by its origin `(x, y)` and a nonzero direction `(d, e)`, all integers, each
+encoded as a pair `(p, q)` of naturals standing for `p - q`. As in the source ("we use ray to
+refer to an open ray, that is, a ray does not contain its origin", Section 1), a ray is the
+point set `{(x + t d, y + t e) : t ∈ ℝ, t > 0}` of `ℝ × ℝ`. The family is a set of rays, given
+as a list whose entries are pairwise distinct as point sets (two encodings of one ray, such as
+directions `(1, 0)` and `(2, 0)` from the same origin, may not both occur); one vertex per
+entry.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +53,6 @@ S. Cabello, J. Cardinal and S. Langerman, "The clique problem in ray intersectio
 Discrete & Computational Geometry 50(3) (2013), 771-783, doi:10.1007/s00454-013-9538-5
 (arXiv:1111.5986), Lemma 2.8 and Theorem 2.10.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 @[expose] public section
 

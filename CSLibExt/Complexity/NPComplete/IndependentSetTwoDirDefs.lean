@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs
+public import CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs
+
+/-!
 # INDEPENDENT SET on 2-DIR graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.IndependentSetTwoDirWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a 2-DIR graph `G = (V, E)`, i.e. the intersection graph of straight line segments lying
+in at most 2 directions in the plane, and a positive integer `K ≤ |V|`.
+QUESTION: does `G` contain an independent set of size `K` or more, that is, a subset `V' ⊆ V`
+with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`?
+
+This is INDEPENDENT SET ([GT20]) on the ISGCI class `gc_864`, with Kratochvíl and Nešetřil's
+definition of 2-DIR. The class is `TwoDirRecognition.IsTwoDir` from
+`WantedExt.Complexity.NPComplete.TwoDirRecognitionWanted` (one non-degenerate horizontal or
+vertical segment with integer endpoints per vertex, two distinct vertices adjacent exactly when
+their segments share a point; that module explains why these representations give exactly the
+2-DIR graphs). The instance type (vertex count `n`, edge list, bound `K`), the graph
+(`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
+vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
+INDEPENDENT SET statement `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
+whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
+`WellFormed` here asks for the simple edge list of `TwoDirRecognition.WellFormed`, the class, and
+`0 < K ≤ |V|` ([GT20]'s instance class).
+
+Kratochvíl and Nešetřil's reduction maps a planar graph of maximum degree 4 to a subdivision
+together with a 2-DIR representation of it, so the problem is NP-hard with the graph given
+without its representation. It is in NP: the vertices incident to no edge (all but at most
+twice the length of the edge list) lie in every maximum independent set and need no listing, so
+a certificate is a 2-DIR representation as in `TwoDirRecognitionWanted` together with an
+independent set of the remaining vertices.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Kratochvíl and J. Nešetřil, "INDEPENDENT SET and CLIQUE problems in intersection-defined
@@ -19,12 +57,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET (the pare
 ISGCI (https://www.graphclasses.org/classes/gc_864.html), class "2-DIR", problem "Independent
 set": NP-complete.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs
-public import CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs
 
 @[expose] public section
 

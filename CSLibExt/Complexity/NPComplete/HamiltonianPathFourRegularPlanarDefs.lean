@@ -5,9 +5,49 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
+
+/-!
 # HAMILTONIAN PATH on 4-regular planar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianPathFourRegularPlanarWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a finite simple undirected planar graph `G = (V, E)` in which every vertex has degree `4`
+(ISGCI class `gc_1103`, `4-regular ∩ planar`).
+QUESTION: does `G` contain a Hamiltonian path, i.e. a simple path through every vertex (endpoints
+not specified)?
+
+This is HAMILTONIAN PATH (Garey and Johnson [GT39]) restricted to 4-regular planar graphs; Picouleau
+(1994) proves it NP-complete for planar `k`-regular graphs with `k = 4` and `k = 5`. The instance
+type, the graph, the parent well-formedness condition and the question are those of
+`HamiltonianPathUndirectedWanted` (`HamiltonianPathUndirectedInstance`: vertex count and edge list
+on `Fin n`; `Graph`; `HamiltonianPathUndirected.WellFormed`: `0 < n` and a simple edge list;
+`HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible`: a list of all vertices without
+repetition whose consecutive entries are adjacent), reused unchanged; `WellFormed` adds the class
+conditions. Regularity is Mathlib's `SimpleGraph.IsRegularOfDegree`; planarity is
+`SimpleGraph.IsPlanar` from `MathlibExt.Combinatorics.SimpleGraph.Planarity` (a crossing-free
+straight-line drawing, equivalent to planarity for finite simple graphs by Fáry's theorem), as in
+`PlanarFourRegularThreeColorabilityWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianPathFourRegularPlanarDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianPathFourRegularPlanarDec` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 
 Source:
 C. Picouleau, "Complexity of the hamiltonian cycle in regular graph problem", Theoretical
@@ -18,13 +58,6 @@ is NP-complete");
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT39] HAMILTONIAN PATH (the parent problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs
 
 @[expose] public section
 

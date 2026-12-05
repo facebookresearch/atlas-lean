@@ -5,9 +5,38 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
+
+/-!
 # PATHWIDTH: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PathwidthWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K`.
+QUESTION: does `G` have pathwidth at most `K`, i.e., a path decomposition of width at most `K`?
+
+A path decomposition of `G` is a sequence of bags of vertices such that every vertex lies in some
+bag, both ends of every edge lie in a common bag, and the bags containing any one vertex are
+consecutive; its width is the largest bag size minus one. So the pathwidth is at most `K` exactly
+when some path decomposition has all bags of size at most `K + 1`; equivalently, `G` is a subgraph
+of an interval graph with clique number at most `K + 1`, the form in which Ohtsuki et al. and
+Kashiwabara and Fujisawa proved NP-completeness (minimum clique number interval augmentation).
+
+The instance type, the path decompositions (`IsPathDecomposition`) and the question
+(`PathwidthChordalGraphsFeasible`: some path decomposition of the graph `edgeGraph n E` has every
+bag of size at most `K + 1`) are those of
+`WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`, reused here; that module states
+the restriction of this problem to chordal graphs, and the only difference here is that
+`WellFormed` does not require chordality.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Ohtsuki, H. Mori, E. S. Kuh, T. Kashiwabara and T. Fujisawa, "One-dimensional logic gate
@@ -17,11 +46,6 @@ T. Kashiwabara and T. Fujisawa, "NP-completeness of the problem of finding a min
 interval graph containing a given graph as a subgraph", Proc. IEEE International Symposium on
 Circuits and Systems (1979), 657-660.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
 
 @[expose] public section
 

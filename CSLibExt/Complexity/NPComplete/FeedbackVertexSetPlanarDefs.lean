@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
+
+/-!
 # FEEDBACK VERTEX SET on planar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetPlanarWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a planar graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a set
+`S ⊆ V` of at most `K` vertices such that every cycle of `G` contains a vertex of `S`, i.e.
+`G - S` is a forest?
+
+Planarity is the repository's `SimpleGraph.IsPlanar` (`MathlibExt`: a crossing-free
+straight-line drawing, which by Fáry's theorem exists exactly for planar graphs; ISGCI class
+`gc_43`). The instance, its graph, its well-formedness (a simple edge list) and the question
+(`G - S` acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
+(`FeedbackVertexSetWanted`); this module adds planarity and the bound `0 < K ≤ |V|` of
+Garey and Johnson's [GT7] instance to well-formedness.
+
+Speckenmeyer proved the problem NP-complete already on planar graphs of maximum degree `4` (the
+restriction stated in `FeedbackVertexSetPlanarMaxDegreeFourWanted`), a subclass of the planar
+graphs, so the problem on planar graphs is NP-hard. Planarity is checked in polynomial time and
+the deleted set is a certificate, so the problem is in NP.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Munaro, "On line graphs of subcubic triangle-free graphs", Discrete Mathematics 340(6)
@@ -24,12 +54,6 @@ corresponding problem for undirected graphs is also NP-complete");
 ISGCI (https://www.graphclasses.org/classes/gc_43.html), class "planar", problem "Feedback
 vertex set": NP-complete.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
 
 @[expose] public section
 

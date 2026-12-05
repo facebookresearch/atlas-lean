@@ -5,9 +5,48 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+
+/-!
 # STEINER TREE IN GRAPHS with unit weights on bipartite graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SteinerTreeBipartiteWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a bipartite graph `G = (V, E)`, a subset `R ⊆ V` of terminals, and a positive integer
+`K`.
+QUESTION: is there a subtree of `G` that includes all the vertices of `R` and has at most `K`
+edges?
+
+This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeWanted`) with all edge
+weights equal, restricted to bipartite graphs. The comment to [ND12] reads: "Remains
+NP-complete if all edge weights are equal, even if G is a bipartite graph having no edges joining
+two vertices in R or two vertices in V−R [Berlekamp, 1976]", a private communication that was
+not available. Müller and Brandstädt prove NP-completeness for the subclass of chordal bipartite
+graphs (title result; `SteinerTreeChordalBipartiteWanted`), which implies the bipartite case.
+de Figueiredo, de Melo, Sasaki and Silva (Table 1, row BIPARTITE, column ST TREE) list the
+problem as NP-complete, citing Garey and Johnson.
+
+The instance type and the question are those of `WantedExt.Complexity.NPComplete.SteinerTreeWanted`
+(`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
+and the bound `K`; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
+most `K` connects all terminals). The restriction is added to `WellFormed`: the parent's
+well-formedness, every edge weight equal to `1`, the graph of all edges
+(`SteinerTree.Graph i i.2.1`) is bipartite (Mathlib's `SimpleGraph.IsBipartite`, that is,
+`Colorable 2`), at least one vertex (a tree is nonempty, so the empty graph has no subtree), and
+`0 < K` (Garey and Johnson's positive integer bound). With unit weights the total weight of an
+edge set is its number of edges, and a connecting edge set contains a tree on the terminals with
+no more edges (a single vertex when `R` is empty), so the question asks for a subtree of `G`
+containing `R` with at most `K` edges.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +59,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
 @[expose] public section
 

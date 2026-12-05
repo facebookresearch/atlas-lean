@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
+
+/-!
 # CHROMATIC INDEX of k-regular graphs (fixed k ≥ 3): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ChromaticIndexRegularWanted`
+use, moved here so that their proofs can import them.
+
+Fix an integer `k ≥ 3`. An instance is a `k`-regular graph `G = (V, E)`: a finite simple
+graph in which every vertex has degree exactly `k`. The question is whether the edges of `G`
+can be colored with `k` colors so that edges sharing an endpoint get different colors, i.e.
+whether the chromatic index of `G` is at most `k`; for a graph with at least one vertex this
+means exactly `k` (`k` edges meet at every vertex), and by Vizing's theorem the alternative is
+`k + 1`. This is `k`-EDGE COLOURING restricted to `k`-regular graphs:
+Holyer (1981) proved it NP-complete for `k = 3`, and Leven and Galil (1983) for every `k ≥ 4`;
+Galby, Lima, Paulusma and Ries (2019, Theorem 2) state both together: "For `k ≥ 3`,
+`k`-Edge Colouring is NP-complete even for `k`-regular graphs." The case `k = 3` is
+`MetaMathlibExt.Complexity.NPComplete.CubicChromaticIndex`.
+
+`k` is fixed, not part of the instance: the decision problem is `chromaticIndexRegularDec k`,
+and the theorem holds for every `k ≥ 3`. The graph is given by an edge list on `Fin n`. An
+edge coloring is a vertex coloring of the line graph `SimpleGraph.lineGraph`, whose vertices
+are the edges of `G`, two being adjacent when they are distinct and share an endpoint.
+`k`-regular is Mathlib's `SimpleGraph.IsRegularOfDegree k`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,15 +52,6 @@ restated as Theorem 2 of E. Galby, P. T. Lima, D. Paulusma and B. Ries, "Classif
 k-Edge Colouring for H-free graphs", Information Processing Letters 146 (2019), 39-43,
 doi:10.1016/j.ipl.2019.02.006 (arXiv:1810.04379).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 
 @[expose] public section
 

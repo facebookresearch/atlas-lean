@@ -5,9 +5,30 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
 # METRIC DIMENSION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MetricDimensionWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a connected graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a
+subset `V' ⊆ V` with `|V'| ≤ K` such that for each pair `u, v` of distinct vertices there is a
+vertex `w ∈ V'` with `d(u, w) ≠ d(w, v)`? Such a `V'` is a resolving set (a set of landmarks).
+
+The distance `d` is Mathlib's `SimpleGraph.dist`, the length of a shortest walk; it is the
+graph distance because `WellFormed` requires `G` to be connected (Mathlib's `dist` is `0` for
+unreachable pairs, and the metric dimension is defined for connected graphs).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +38,6 @@ S. Khuller, B. Raghavachari, and A. Rosenfeld, "Landmarks in graphs",
 Discrete Applied Mathematics 70 (1996), 217-229,
 doi:10.1016/0166-218X(95)00106-2 (a published proof).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 @[expose] public section
 

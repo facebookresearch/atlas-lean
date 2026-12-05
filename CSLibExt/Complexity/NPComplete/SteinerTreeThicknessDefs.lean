@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
-# STEINER TREE IN GRAPHS (unit weights) on graphs of thickness at most k (fixed k ≥ 1): definitions
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
+public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+
+/-!
+# STEINER TREE IN GRAPHS (unit weights) on graphs of thickness at most k: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SteinerTreeThicknessWanted`
+use, moved here so that their proofs can import them.
+
+Fix an integer `k ≥ 1`.
+INSTANCE: a graph `G = (V, E)` of thickness at most `k` with weight `w(e) = 1` for each
+`e ∈ E`, a subset `R ⊆ V`, and a positive integer bound `B`.
+QUESTION: is there a subtree of `G` that includes all the vertices of `R` and such that the sum
+of the weights of the edges in the subtree (its number of edges) is no more than `B`?
+
+Johnson (1985) defines the thickness-`k` graphs as the "graphs `G = (V, E)` where `E` can be
+partitioned into sets `E₁` through `E_k` such that `Gᵢ = (V, Eᵢ)` is planar, `1 ≤ i ≤ k`", for a
+fixed `k`, and lists (unweighted) STEINER TREE IN GRAPHS as NP-complete for them, citing Garey
+and Johnson, who record that the equal-weight problem remains NP-complete for planar graphs
+(Garey and Johnson 1977). A planar graph has thickness at most `1 ≤ k` (all edges in `E₁`), so
+those instances are instances of this problem for every fixed `k ≥ 1`. Membership in NP: the
+certificate is the tree together with the partition `E₁, …, E_k`; the tree is checked directly
+and each `Gᵢ` by a polynomial-time planarity test.
+
+The instance type and the question are those of
+`WantedExt.Complexity.NPComplete.SteinerTreeWanted` (`SteinerTree.SteinerTreeInstance`: a vertex
+count, weighted edges `(u, v, w)`, the terminals `R` and the bound `B`;
+`SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at most `B` connects
+all terminals, and a connecting edge set contains a tree of no greater weight). The restriction
+is added to `WellFormed`: the parent's well-formedness, every edge weight equal to `1`, the graph
+has thickness at most `k`, at least one vertex (so that a subtree exists when `R` is empty), and
+`0 < B` as in [ND12]. Thickness at most `k` is the question of GRAPH THICKNESS
+(`GraphThickness.GraphThicknessFeasible` from
+`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) for the same vertex count, the edge list
+without weights, and the bound `k` (`withThickness`): the edges are split into `k` classes, each
+spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
+`SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +62,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 (1985), 434-451, doi:10.1016/0196-6774(85)90012-4, Section 3 (thickness-k graphs) and Table 1
 (thickness-k graphs, unweighted STEINER TREE IN GRAPHS: NP-complete, citing Garey and Johnson).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphThicknessDefs
-public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 
 @[expose] public section
 

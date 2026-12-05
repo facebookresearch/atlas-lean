@@ -5,9 +5,38 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
+
+/-!
 # FEEDBACK VERTEX SET on planar graphs of maximum degree 4: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a planar graph `G = (V, E)` in which every vertex has degree at most `4`, and a
+bound `K` (as in the parent module). QUESTION: is there a set `S ⊆ V` of at most `K` vertices
+such that `G - S` is a forest?
+
+Planarity is the repository's `SimpleGraph.IsPlanar` (`MathlibExt`: a crossing-free
+straight-line drawing, which by Fáry's theorem exists exactly for planar graphs); the degree
+bound uses Mathlib's `SimpleGraph.degree` (ISGCI class `gc_909`: planar, and every vertex has
+degree at most 4). The instance, its graph, its well-formedness (a simple edge list) and the
+question (`G - S` acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
+(`FeedbackVertexSetWanted`); this module adds the class restriction to well-formedness. The
+problem is polynomial for maximum degree `3` (Ueno, Kajitani and Gotoh 1988), so the bound `4`
+is where hardness starts. Planarity and degrees are checked in polynomial time, so the
+restricted problem is in NP.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 E. Speckenmeyer, "On feedback vertex sets and nonseparating independent sets in cubic graphs",
@@ -21,13 +50,6 @@ the comment);
 ISGCI (https://www.graphclasses.org/classes/gc_909.html), problem "Feedback vertex set" on planar
 graphs of maximum degree 4: NP-complete, with the attribution to Speckenmeyer (1988).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
 
 @[expose] public section
 

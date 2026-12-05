@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
 # PATHWIDTH OF BIPARTITE DISTANCE-HEREDITARY GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PathwidthBipartiteDistanceHereditaryWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` that is bipartite and distance-hereditary, and a positive integer
+`K`.
+QUESTION: does `G` have pathwidth at most `K`, i.e. is there a path decomposition of `G` (a
+sequence of bags covering every vertex and edge, the bags containing any one vertex consecutive)
+with every bag of size at most `K + 1`?
+
+This is PATHWIDTH (`PathwidthChordalGraphsWanted`, which states it for chordal graphs) restricted
+to bipartite distance-hereditary graphs. The instance type (vertex count, edge list, bound), the
+graph (`edgeGraph`), path decompositions (`IsPathDecomposition`) and the question
+(`PathwidthChordalGraphsFeasible`, some path decomposition with all bags of size at most `K + 1`)
+are reused from that module; only the graph class differs.
+
+Distance-hereditary (Howorka, 1977): every connected induced subgraph preserves distances, i.e.
+for every vertex set `S` inducing a connected subgraph (Mathlib's `G.induce S`, `Connected`) and
+any two vertices of `S`, their distance in `G[S]` equals their distance in `G` (Mathlib's
+`SimpleGraph.dist`); equivalently, every induced path is a shortest path. For a disconnected
+graph this says that every connected component is distance-hereditary. Bipartite is Mathlib's
+`SimpleGraph.IsBipartite` (2-colorable). Both, and `0 < K` as in the source, are conjuncts of
+`WellFormed`, together with the simple-edge-list condition of PATHWIDTH.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Kloks, H. Bodlaender, H. Müller and D. Kratsch, "Computing treewidth and minimum fill-in: all
@@ -22,14 +58,6 @@ graphs);
 E. Howorka, "A characterization of distance-hereditary graphs", Quarterly Journal of
 Mathematics 28 (1977), 417-420, doi:10.1093/qmath/28.4.417 (the graph class).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 @[expose] public section
 

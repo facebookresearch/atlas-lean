@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
+
+/-!
 # PARTITION INTO CLIQUES on circle graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoCliquesCircleGraphWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a circle graph `G = (V, E)`, given by a chord model (a family of chords of a circle,
+one per vertex, two vertices adjacent when their chords intersect), and a positive integer
+`K ≤ |V|`.
+QUESTION: can `V` be partitioned into `k ≤ K` disjoint sets `V₁, …, V_k` such that each `Vᵢ`
+induces a complete subgraph of `G`?
+
+This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to circle
+graphs. Keil and Stewart (2006), Theorem 2.1, prove that the clique cover problem on circle
+graphs, partitioning the vertex set into the minimum number of subsets each inducing a clique, is
+NP-complete.
+
+The chord model and the circle graph are those of
+`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`: a chord is given by its two
+endpoints, natural numbers `a < b` naming points in clockwise order on the circle; the endpoints
+of all chords are distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their
+endpoints interleave (`a < c < b < d`, symmetrized by `SimpleGraph.fromRel`), which for distinct
+endpoints is exactly when they intersect. Every circle graph has such a model (Keil and Stewart
+work with the equivalent interval overlap model with distinct endpoints). The bound
+`0 < K ≤ |V|` is the instance class of [GT15] (`PartitionIntoCliques.WellFormed`). The question
+has the shape of `PartitionIntoCliques.PartitionIntoCliquesFeasible`: a block map `c : V → Fin k`
+for some `k ≤ K` whose blocks are cliques (empty blocks are allowed and harmless).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. M. Keil and L. Stewart, "Approximating the minimum clique cover and other hard problems in
@@ -16,12 +52,6 @@ doi:10.1016/j.dam.2006.03.003, Theorem 2.1;
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT15] PARTITION INTO CLIQUES.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
 
 @[expose] public section
 

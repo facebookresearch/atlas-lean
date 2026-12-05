@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
+
+/-!
 # PATHWIDTH OF CIRCLE GRAPHS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PathwidthCircleGraphsWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a circle graph `G = (V, E)` (the intersection graph of a family of chords of a circle)
+and a positive integer `K`.
+QUESTION: does `G` have pathwidth at most `K`?
+
+Kloks, Bodlaender, Müller, and Kratsch prove that PATHWIDTH is NP-complete on bipartite
+distance-hereditary graphs; distance-hereditary graphs are circle graphs, so it is NP-complete on
+circle graphs, as Mihai and Todinca record. Membership in NP: a path decomposition (and a chord
+model) is a polynomial certificate.
+
+The graph is given by its vertex count and edge list. It is a circle graph when it is isomorphic
+to the circle graph of a chord model in the sense of `DominatingSetCircleGraphWanted`: chords
+`(a, b)` with `a < b`, all endpoints distinct, two chords adjacent when their endpoints interleave
+(`DominatingSetCircleGraph.circleGraph`).
+
+A path decomposition of `G` is a sequence of bags `X 0, …, X (r - 1)` of vertices such that every
+vertex lies in some bag, both ends of every edge lie in a common bag, and the bags containing any
+one vertex are consecutive; the pathwidth of `G` is at most `K` exactly when some path decomposition
+has all bags of size at most `K + 1`. The instance type, the graph, the path decompositions and the
+question are reused from `PathwidthChordalGraphsWanted`
+(`PathwidthChordalGraphs.PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`,
+`PathwidthChordalGraphs.IsPathDecomposition`,
+`PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`, which says only that the pathwidth is at
+most `K`); this module replaces chordality by its own graph class.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Kloks, H. L. Bodlaender, H. Müller, and D. Kratsch, "Computing treewidth and minimum fill-in:
@@ -19,13 +57,6 @@ D. Mihai and I. Todinca, "Pathwidth is NP-hard for weighted trees", Frontiers in
 doi:10.1007/978-3-642-02270-8_20 (records that pathwidth remains NP-hard for distance-hereditary
 graphs and circle graphs, and that circle graphs contain all distance-hereditary graphs).
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
 
 @[expose] public section
 

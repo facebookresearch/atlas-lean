@@ -5,9 +5,50 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
+
+/-!
 # FEEDBACK VERTEX SET IN TREE CONVEX BIPARTITE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetTreeConvexWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a tree convex bipartite graph `G = (V, E)` and an integer `K`
+(ISGCI: "an integer k"; the parent allows `K = 0`).
+QUESTION: is there a set `S` of at most `K` vertices such that every cycle of `G` contains a
+vertex of `S` (`G - S` is a forest)?
+
+This is FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`, Garey and Johnson [GT7]) restricted to
+tree convex bipartite graphs. ISGCI (gc_1150), following Wang et al.: "A bipartite graph
+`B = (X, Y, E)` is tree convex if a tree `T = (X, F)` can be defined, such that for every vertex
+`y ∈ Y`, the neighbourhood of `y` induces a subtree in `T`." Wang et al. prove FEEDBACK VERTEX SET
+NP-complete on tree convex bipartite graphs (as ISGCI and Kloks, Liu and Poon, arXiv:1104.3915,
+record); Jiang et al. had shown it NP-hard already on star convex bipartite graphs, the tree
+convex graphs whose tree `T` is a star.
+
+`IsTreeConvex G` states the definition for a graph on `Fin n`: there are a vertex set `X` (the
+side carrying the tree; `Y` is its complement), with every edge of `G` joining `X` to its
+complement (Mathlib's `SimpleGraph.IsBipartiteWith`), and a tree `T` on the vertices of `X`
+(Mathlib's `SimpleGraph.IsTree`), such that for every `y ∉ X` the subgraph of `T` induced by the
+neighbours of `y` is connected (`SimpleGraph.Connected` of `SimpleGraph.induce`; a connected
+induced subgraph of a tree is a subtree, and as a tree it is nonempty).
+
+The instance, the graph and the question are those of `FeedbackVertexSetWanted`, reused
+unchanged: vertex count, edge list on `Fin n` and bound `K`, with `FeedbackVertexSet.WellFormed`,
+`FeedbackVertexSet.Graph` and `FeedbackVertexSet.FeedbackVertexSetFeasible` (a vertex set of size
+at most `K` whose complement induces an acyclic graph). The restriction adds tree convexity to
+well-formedness.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,13 +63,6 @@ ISGCI (Information System on Graph Classes and their Inclusions), class tree con
 problem Feedback vertex set: NP-complete [Wang et al. 2012], NP-complete on star convex
 [Jiang et al. 2011].
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
 
 @[expose] public section
 

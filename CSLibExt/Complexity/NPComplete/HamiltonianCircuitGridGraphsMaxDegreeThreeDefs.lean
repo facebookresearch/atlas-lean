@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT IN GRID GRAPHS OF MAXIMUM DEGREE 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitGridGraphsMaxDegreeThreeWanted` use, moved here
+so that their proofs can import them.
+
+INSTANCE: a grid graph `G` (a finite node-induced subgraph of the infinite grid: a finite set of
+points of `ℤ²`, two points adjacent when at distance `1`) in which every vertex has degree at most 3
+(ISGCI class `gc_1114`, grid graph ∩ maximum degree 3).
+QUESTION: does `G` have a Hamiltonian circuit?
+
+Itai, Papadimitriou and Szwarcfiter prove HAMILTONIAN CIRCUIT NP-complete for grid graphs;
+Papadimitriou and Vazirani prove it NP-complete already for grid graphs of maximum degree 3 (Arkin
+et al., Section 2: "Papadimitriou and Vazirani proved that the Hamiltonian cycle problem on square
+grids is NP-complete, even when restricted to subcubic grids"). Membership in NP is immediate (the
+circuit is a certificate).
+
+This restricts HAMILTONIAN CIRCUIT IN GRID GRAPHS (`GridGraphHamiltonianCircuitWanted`), whose
+instance, well-formedness and question are reused unchanged: the list of points of `V` (each integer
+coordinate `a - b` given as a pair `(a, b)`), pairwise distinct
+(`GridGraphHamiltonianCircuit.WellFormed`), and the question
+`HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible` of the grid graph
+`GridGraphHamiltonianCircuit.toHamiltonianInstance i` (its `|V|` vertices and grid edges). The
+restriction adds that every vertex of that grid graph has degree at most 3.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitGridGraphsMaxDegreeThreeDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitGridGraphsMaxDegreeThreeDec` from SAT (`Cslib.CookLevin.satDec`), which is
+already proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of
+SAT turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 
 Source:
 C. H. Papadimitriou and U. V. Vazirani, "On two geometric problems related to the travelling
@@ -18,13 +60,6 @@ E. M. Arkin, S. P. Fekete, K. Islam, H. Meijer, J. S. B. Mitchell, Y. Núñez-Ro
 V. Polishchuk, D. Rappaport and H. Xiao, "Not being (super)thin or solid is hard: A study of grid
 Hamiltonicity", Computational Geometry 42 (2009), 582-605, doi:10.1016/j.comgeo.2008.11.004.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

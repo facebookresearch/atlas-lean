@@ -5,19 +5,30 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # HAMILTONIAN PATH (UNDIRECTED): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted` use, moved here so that their
+proofs can import them.
+
+An undirected graph on vertices 0, …, n - 1, given by an explicit edge list. The question is
+whether the graph has a Hamiltonian path: a permutation of all vertices in which consecutive
+vertices are adjacent.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), HAMILTONIAN PATH.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

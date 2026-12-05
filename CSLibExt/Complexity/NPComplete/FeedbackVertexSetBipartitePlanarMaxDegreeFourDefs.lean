@@ -5,9 +5,49 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourDefs
+
+/-!
 # FEEDBACK VERTEX SET on bipartite planar graphs of maximum degree 4: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartitePlanarMaxDegreeFourWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a bipartite planar graph `G = (V, E)` in which every vertex has degree at most `4`,
+and a positive integer `K ≤ |V|`.
+QUESTION: is there a set `S ⊆ V` of at most `K` vertices such that every cycle of `G` contains a
+vertex of `S`, i.e. `G - S` is a forest?
+
+This is FEEDBACK VERTEX SET ([GT7]) on the ISGCI class `gc_1153`. ISGCI lists it as NP-complete
+with reference note 1593 (V. B. Le): the problem is NP-complete on planar graphs of maximum degree
+`4` (`FeedbackVertexSetPlanarMaxDegreeFourWanted`), and subdividing every edge by one new vertex
+keeps the graph planar with maximum degree `4` and makes it bipartite. The subdivision does not
+change the minimum size of a feedback vertex set: the cycles correspond, and a subdivision vertex
+in a feedback vertex set can be replaced by an endpoint of its edge. Adding a disjoint 4-cycle
+raises the minimum by exactly one and keeps the graph bipartite and planar with maximum degree
+`4`. A bound `K ≥ |V|` already gives a yes-instance (take `S = V`), so mapping `(G, K)` to the
+subdivided graph plus a disjoint 4-cycle with bound `min K |V| + 1` (positive, also for `K = 0`,
+and at most `|V| + 1`, which is below the new vertex count) reduces the planar maximum-degree-`4`
+problem to the restriction.
+Bipartiteness, planarity and degrees are checked in polynomial time, and a feedback vertex set is a
+certificate, so the problem is in NP.
+
+The instance, its graph, the planar maximum-degree-`4` well-formedness (a simple edge list,
+MathlibExt's `SimpleGraph.IsPlanar`, every Mathlib `SimpleGraph.degree` at most `4`) and the
+question (`G - S` acyclic for some `|S| ≤ K`) are those of
+`FeedbackVertexSetPlanarMaxDegreeFourWanted` and `FeedbackVertexSetWanted`; this module adds
+bipartiteness (Mathlib's `SimpleGraph.IsBipartite`) and Garey and Johnson's bound `0 < K ≤ |V|`
+([GT7], as in `FeedbackVertexSetPlanarWanted`) to well-formedness.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +59,6 @@ Le: "Feedback vertex set is NP-complete for planar graph of maximum degree 4. By
 edge by one new vertex, it easily follows that feedback vertex set is also NP-complete on
 bipartite planar graphs of maximum degree 4").
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourDefs
 
 @[expose] public section
 

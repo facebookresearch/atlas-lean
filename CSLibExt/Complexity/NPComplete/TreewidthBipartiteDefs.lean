@@ -5,9 +5,35 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TreewidthDefs
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+
+/-!
 # TREEWIDTH OF BIPARTITE GRAPHS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.TreewidthBipartiteWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a bipartite graph `G = (V, E)` and an integer `K`.
+QUESTION: is the treewidth of `G` at most `K`?
+
+This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to bipartite
+graphs: the instance type, graph, well-formedness and question are those of that module, and
+the restriction is added to well-formedness. ISGCI (class `gc_69`): "A graph is bipartite if its
+vertex set can be partitioned into 2 independent sets." The restriction is Mathlib's
+`SimpleGraph.IsBipartite` (a proper coloring with 2 colors, whose color classes are the two
+independent sets). Bodlaender et al. derive the hardness from TREEWIDTH on arbitrary graphs
+(Arnborg, Corneil and Proskurowski): subdividing every edge of a simple graph gives a bipartite
+graph with the same treewidth. ISGCI records TREEWIDTH as NP-complete on this class, citing
+Bodlaender (1993).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 H. L. Bodlaender, É. Bonnet, L. Jaffke, D. Knop, P. T. Lima, M. Milanič, S. Ordyniak, S. Pandey
@@ -22,12 +48,6 @@ S. Arnborg, D. G. Corneil and A. Proskurowski, "Complexity of finding embeddings
 SIAM Journal on Algebraic and Discrete Methods 8 (1987), 277-284, doi:10.1137/0608024 (TREEWIDTH
 on arbitrary graphs).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TreewidthDefs
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
 @[expose] public section
 

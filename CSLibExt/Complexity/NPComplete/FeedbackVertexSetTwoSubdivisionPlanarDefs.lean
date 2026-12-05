@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
+public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarDefs
+
+/-!
 # FEEDBACK VERTEX SET on 2-subdivision ∩ planar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetTwoSubdivisionPlanarWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` that is planar and a 2-subdivision, and a positive integer
+`K ≤ |V|`. A
+2-subdivision of a graph `H` results from inserting two new vertices in every edge, that is,
+from replacing each edge `uv` of `H` by a path `u x y v` with new vertices `x, y`; `G` is a
+2-subdivision if it is the 2-subdivision of some graph (ISGCI's class 2-subdivision ∩ planar,
+`gc_675`).
+QUESTION: is there a set `S ⊆ V` of at most `K` vertices such that every cycle of `G` contains
+a vertex of `S`, i.e. `G - S` is a forest?
+
+The instance, its graph, its well-formedness (a simple edge list) and the question (`G - S`
+acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
+(`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`). `WellFormed` adds `0 < K ≤ |V|`
+([GT7]'s instance class) and the class, with the predicates of
+`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`:
+planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by
+Fáry's theorem this is planarity), and `IsTwoSubdivision G` says that `G` is isomorphic to the
+2-subdivision of a simple graph given by a simple edge list.
+
+ISGCI's note 1648 gives the reduction from FEEDBACK VERTEX SET on planar graphs, which is
+NP-complete (Speckenmeyer 1988, even for maximum degree 4): a feedback vertex set of `H` is one
+of its 2-subdivision, and a vertex of a feedback vertex set of the 2-subdivision that is not a
+vertex of `H` can be replaced by its neighbour in `H`, so the 2-subdivision has a feedback
+vertex set of size `k` iff `H` does; subdividing edges preserves planarity. The problem is in
+NP: a certificate gives `H` (at most `|V|` vertices and `|E| / 3` edges), the isomorphism and
+the set `S`, and planarity is decided in polynomial time (by Fáry's theorem, `IsPlanar` is
+planarity).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,13 +64,6 @@ vertex set: NP-complete, with its note 1648 (communicated by P. Irzhavsky): the 
 a graph has a feedback vertex set of size `k` iff the graph does, and the reduction maintains
 planarity.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs
-public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarDefs
 
 @[expose] public section
 

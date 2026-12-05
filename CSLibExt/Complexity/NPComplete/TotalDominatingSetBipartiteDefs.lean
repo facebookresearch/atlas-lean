@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import CSLibExt.Complexity.NPComplete.TotalDominatingSetDefs
+
+/-!
 # TOTAL DOMINATING SET on bipartite graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.TotalDominatingSetBipartiteWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a bipartite graph `G = (V, E)` with no isolated vertices, and a positive integer
+`K ≤ |V|`. QUESTION: does `G` have a total dominating set of size at most `K`, i.e. a set
+`D ⊆ V` with `|D| ≤ K` such that every vertex of `V` (including those in `D`) is adjacent to a
+vertex of `D`?
+
+Pfaff, Laskar and Hedetniemi proved this problem NP-complete in a 1983 Clemson technical report,
+which is not available online. Shalu and Kirubakaran (abstract): "Given a graph `G` and a
+positive integer `k ≤ |V(G)|`, the decision problem Total Dominating Set is to decide whether `G`
+has a total dominating set of size at most `k`. We prove that Total Dominating Set is
+NP-complete on (i) 2-degenerate planar perfect elimination bipartite graphs of maximum degree
+three". Those graphs are bipartite, so their result gives NP-hardness on bipartite graphs.
+
+This is the restriction of TOTAL DOMINATING SET (`TotalDominatingSetWanted`) to bipartite graphs.
+The instance type, the graph, the well-formedness (a simple edge list on `Fin n`) and the question
+are the parent's (`TotalDominatingSet.TotalDominatingSetInstance`, `TotalDominatingSet.Graph`,
+`TotalDominatingSet.WellFormed`, `TotalDominatingSet.TotalDominatingSetFeasible`); `WellFormed` adds
+the bound `0 < K ≤ |V|` of Shalu and Kirubakaran, no isolated vertex (every vertex has a neighbor; a
+graph with an isolated vertex has no total dominating set;
+`TotalDominatingSetUndirectedPathGraphsWanted` adds the same condition), and the class: Mathlib's
+`SimpleGraph.IsBipartite` (a proper 2-coloring exists). Without isolated vertices `n ≤ 2|E|`, so the
+binary vertex count does not make the encoding succinct. Membership in NP takes `D` as the
+certificate; bipartiteness is checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Pfaff, R. C. Laskar and S. T. Hedetniemi, "NP-completeness of total and connected domination
@@ -18,12 +55,6 @@ bipartite graphs", Journal of Combinatorial Optimization 50(5) (2025), article 4
 doi:10.1007/s10878-025-01360-w (NP-completeness on a subclass of bipartite graphs; cites the
 technical report).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import CSLibExt.Complexity.NPComplete.TotalDominatingSetDefs
 
 @[expose] public section
 

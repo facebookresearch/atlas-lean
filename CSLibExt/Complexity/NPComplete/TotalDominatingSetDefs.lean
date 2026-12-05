@@ -5,9 +5,25 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # TOTAL DOMINATING SET: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.TotalDominatingSetWanted`
+use, moved here so that their proofs can import them.
+
+An undirected graph and a bound `K`. The question is whether some set `S` of at most `K`
+vertices totally dominates the graph: every vertex, including those in `S`, has a neighbor in
+`S` (open-neighborhood domination). An isolated vertex makes the instance a no-instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 E. J. Cockayne, R. M. Dawes, and S. T. Hedetniemi, "Total domination in graphs", Networks 10
@@ -15,12 +31,6 @@ E. J. Cockayne, R. M. Dawes, and S. T. Hedetniemi, "Total domination in graphs",
 algorithmic complexity of total domination", SIAM Journal on Algebraic and Discrete Methods 5
 (1984), 420-425.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

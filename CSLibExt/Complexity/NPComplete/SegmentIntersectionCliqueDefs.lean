@@ -5,9 +5,48 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.RayIntersectionCliqueDefs
+
+/-!
 # CLIQUE in segment intersection graphs (SEG): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SegmentIntersectionCliqueWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a finite set of straight line segments in the plane, each given by the integer
+coordinates of its two (distinct) endpoints, and a positive integer `K` at most the number of
+segments. QUESTION: does the intersection graph of the segments (one vertex per segment, two
+segments adjacent when they share a point) contain a clique of size `K` or more?
+
+This is Garey and Johnson's [GT19] CLIQUE restricted to SEG graphs, the intersection graphs of
+straight line segments in the plane (ISGCI class `gc_862`), with the graph given by a geometric
+representation, as in `RayIntersectionCliqueWanted` (CLIQUE in ray intersection graphs, whose
+integer encoding `toInt` is reused). Recognizing SEG graphs from the graph alone is not known to
+be in NP, so the segments are part of the input. Cabello, Cardinal and Langerman (2013) prove
+maximum clique NP-hard in ray intersection graphs, which, as their abstract states, implies
+NP-hardness for segment intersection graphs; their Lemma 2.8 builds the rays with integer
+coordinates in polynomial time. Since their rays are open (origin excluded), scaling every
+coordinate by a large enough integer, starting each ray one direction step past its origin and
+cutting it at a far integer point keeps every intersection point and adds none, giving integer
+segments with the same intersection graph. Membership in NP is the certificate argument: `K`
+pairwise intersecting segments are a certificate, and whether two segments with integer endpoints
+meet is decided by exact orientation tests.
+
+A segment is the closed segment `SimpleGraph.Segment a b` (`MathlibExt`'s straight-line segment
+in `ℝ × ℝ`) between its endpoints `a ≠ b`, so segments that touch at an endpoint intersect. The
+family is a set of segments, given as a list whose entries are pairwise distinct as point sets;
+one vertex per entry. Integers are encoded as pairs `(p, q)` of naturals standing for `p - q`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. Cabello, J. Cardinal and S. Langerman, "The clique problem in ray intersection graphs",
@@ -18,13 +57,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE;
 ISGCI (https://www.graphclasses.org/classes/gc_862.html), problem "Clique" on SEG graphs:
 NP-complete, with the attribution to Cabello, Cardinal and Langerman.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import CSLibExt.Complexity.NPComplete.RayIntersectionCliqueDefs
 
 @[expose] public section
 

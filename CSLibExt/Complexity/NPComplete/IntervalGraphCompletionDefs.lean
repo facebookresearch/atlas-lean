@@ -5,9 +5,34 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Interval.Set.Basic
+
+/-!
 # INTERVAL GRAPH COMPLETION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K`. QUESTION: is there a superset `E'`
+containing `E` such that `|E' - E| ≤ K` and the graph `G' = (V, E')` is an interval graph?
+
+An interval graph is the intersection graph of a family of intervals on the real line: each
+vertex `v` is assigned a closed interval `[l v, r v]` (`l v ≤ r v`), and two distinct vertices are
+adjacent exactly when their intervals intersect (`IsIntervalGraph`). The supergraph `G'` is a
+`SimpleGraph` `H` on the same vertices with `G ≤ H`, and `|E' - E|` is the number of edges of
+`H` that are not edges of `G` (`Set.ncard` of the difference of the edge sets).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,15 +46,6 @@ Y. Villanger, P. Heggernes, C. Paul, and J. A. Telle, "Interval completion is
 fixed parameter tractable", SIAM Journal on Computing 38(5) (2009), 2007-2020,
 doi:10.1137/070710913 (records the problem as NP-complete, citing [GT35]).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Set.Card
-public import Mathlib.Order.Interval.Set.Basic
 
 @[expose] public section
 

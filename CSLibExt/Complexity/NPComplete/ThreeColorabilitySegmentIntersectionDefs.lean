@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SegmentIntersectionCliqueDefs
+
+/-!
 # GRAPH 3-COLORABILITY of segment intersection graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersectionWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a finite set of straight line segments in the plane, each given by the integer
+coordinates of its two (distinct) endpoints.
+QUESTION: is the intersection graph of the segments (one vertex per segment, two segments adjacent
+when they share a point) `3`-colorable?
+
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringWanted`) with `K = 3`, restricted to
+intersection graphs of straight line segments in the plane, as recorded by Garey and Johnson with
+the attribution to Ehrlich, Even and Tarjan, whose abstract states that "for every k ≥ 3, the
+problem of determining whether an intersection graph of straight line-segments is k-colorable is
+NP-complete". As in `SegmentIntersectionCliqueWanted`, the graph is given by its segments:
+recognizing segment intersection graphs from the graph alone is not known to be in NP. Ossona de
+Mendez gives a reduction from 3-colorability of planar graphs whose output is a family of
+segments in four directions obtained from a grid (T-shape) contact representation, so the
+segments have integer coordinates of polynomial size; this is the form taken here. Membership in
+NP: a colouring is a certificate, and whether two segments with integer endpoints meet is decided
+by exact orientation tests.
+
+The segments, their point sets and the intersection graph are those of
+`SegmentIntersectionCliqueWanted` (`SegmentIntersectionClique.segPoints`, the closed segment
+between the endpoints, and `SegmentIntersectionClique.Graph`, whose bound component plays no role
+in the graph). Well-formedness is the sibling's without the bound: distinct endpoints, and
+segments pairwise distinct as point sets. `3`-colorability is Mathlib's `SimpleGraph.Colorable`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,12 +59,6 @@ from the grid T-shape contact representation of planar graphs of H. de Fraysseix
 Mendez and P. Rosenstiehl, "On triangle contact graphs", Combinatorics, Probability and Computing
 3 (1994), 233-246, doi:10.1017/S0963548300001139).
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SegmentIntersectionCliqueDefs
 
 @[expose] public section
 

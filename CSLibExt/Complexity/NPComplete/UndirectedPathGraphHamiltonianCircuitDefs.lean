@@ -5,9 +5,43 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT IN UNDIRECTED PATH GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.UndirectedPathGraphHamiltonianCircuitWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: an undirected path graph `G = (V, E)`, that is, the vertex intersection graph of a
+family of paths in an undirected tree.
+QUESTION: does `G` have a Hamiltonian circuit, that is, a simple cycle through every vertex?
+
+This is HAMILTONIAN CIRCUIT (`HamiltonianCycleUndirectedDefs`, Garey and Johnson [GT37])
+restricted to undirected path graphs. Bertossi and Bonuccelli show that finding a Hamiltonian
+circuit is NP-complete for undirected path graphs (and hence chordal graphs), double interval
+graphs and rectangle graphs.
+
+The instance, the graph and the question are those of `HamiltonianCycleUndirectedDefs`, reused
+unchanged: vertex count and edge list on `Fin n`, with `HamiltonianCycleUndirected.WellFormed`
+(at least one vertex, simple edge list), `HamiltonianCycleUndirected.Graph` and
+`HamiltonianCycleUndirectedFeasible` (at least three vertices and Mathlib's
+`SimpleGraph.IsHamiltonian`). The restriction adds to well-formedness that the graph is an
+undirected path graph, with the definition already in the repository,
+`DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph`: for some finite tree `T` (Mathlib's
+`SimpleGraph.IsTree`) each vertex `v` has the vertex set `P v` of a path in `T` (a
+`SimpleGraph.Walk` with `IsPath`), and distinct vertices are adjacent exactly when their paths
+share a vertex of `T`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +51,6 @@ Information Processing Letters 23 (1986), 195-200, doi:10.1016/0020-0190(86)9013
 ISGCI (Information System on Graph Classes and their Inclusions), class undirected path (gc_129),
 problem Hamiltonian cycle: NP-complete [Bertossi and Bonuccelli 1986].
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
