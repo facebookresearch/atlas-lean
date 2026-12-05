@@ -16,4 +16,4 @@ Let gamma_w be an m-accretive shift witness and choose the real reference mu=min
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), V Theorem3.2, its numerical-range component argument and §3.10, printed pp.267–268 and280; explicit inverse-bound/connectedness proof.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), V Theorem 3.2, its numerical-range component argument and §3.10, printed pp. 267–268 and 280; explicit inverse-bound/connectedness proof.

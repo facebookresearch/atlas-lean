@@ -4,7 +4,7 @@ P(E)⊂D(A), AP is bounded and AP=(2πi)^-1 integral_Γ λR(λ,A)dλ. For x∈D(
 
 ## Proof sketch
 
-The resolvent identity makes all R(λ) commute, hence each commutes with the contour integral. Integrate A R(λ)=λR(λ)-I in the complete graph-norm domain, or use graph-norm Riemann sums and closedness. The constant contour integral is0, yielding the bounded moment. For x∈D(A), R(λ)Ax=AR(λ)x gives the remaining commutation.
+The resolvent identity makes all R(λ) commute, hence each commutes with the contour integral. Integrate A R(λ)=λR(λ)-I in the complete graph-norm domain, or use graph-norm Riemann sums and closedness. The constant contour integral is 0, yielding the bounded moment. For x∈D(A), R(λ)Ax=AR(λ)x gives the remaining commutation.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ The resolvent identity makes all R(λ) commute, hence each commutes with the con
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III equations(6.20) and(6.24), full closedness argument, pp.178–179.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III equations (6.20) and(6.24), full closedness argument, pp. 178–179.

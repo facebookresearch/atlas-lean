@@ -1,6 +1,6 @@
-# A type(a) family is norm-holomorphic on a fixed form space
+# A type (a) family is norm-holomorphic on a fixed form space
 
-Fix z0 and its associated Hilbert form norm Q0. For a type(a) family and any fixed scalar s, the forms t_z+s⟨,⟩ are bounded on Q0, and their right representing operators B_z are operator-norm holomorphic on U.
+Fix z0 and its associated Hilbert form norm Q0. For a type (a) family and any fixed scalar s, the forms t_z+s⟨,⟩ are bounded on Q0, and their right representing operators B_z are operator-norm holomorphic on U.
 
 ## Proof sketch
 
@@ -8,7 +8,7 @@ At each z, boundedness in its own complete form norm and the common-domain equiv
 
 ## Depends on
 
-- [Holomorphic form families of type(a)](holomorphic-form-family-type-a.md)
+- [Holomorphic form families of type (a)](holomorphic-form-family-type-a.md)
 
 ## Proof depends on
 
@@ -18,4 +18,4 @@ At each z, boundedness in its own complete form norm and the common-domain equiv
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII full proof of Theorem4.2, (4.4), printed pp.395–396.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII full proof of Theorem 4.2, (4.4), printed pp. 395–396.

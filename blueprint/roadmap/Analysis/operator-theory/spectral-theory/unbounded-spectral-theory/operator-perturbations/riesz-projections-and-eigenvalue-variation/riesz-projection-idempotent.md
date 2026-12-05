@@ -4,7 +4,7 @@ The Riesz contour operator satisfies P²=P.
 
 ## Proof sketch
 
-The existing circle-path regularity result makes both contours closed native piecewise C1 paths. A small annular neighborhood of the compact circle lies in ρ(A). Choose two nearby nested circles there. The cycle Cauchy theorem gives the same P on both, since their winding difference vanishes on every spectral point. Integrate the resolvent identity on the distinct circles. The outer scalar pole integral contributes2πi to the first resolvent term; the inner integral for an outer pole is0. The double integral therefore equals P.
+Both circles are smooth closed paths. A small annular neighborhood of the compact circle lies in ρ(A). Choose two nearby nested circles there. The cycle Cauchy theorem gives the same P on both, since their winding difference vanishes on every spectral point. Integrate the resolvent identity on the distinct circles. The outer scalar pole integral contributes 2πi to the first resolvent term; the inner integral for an outer pole is 0. The double integral therefore equals P.
 
 ## Depends on
 
@@ -23,4 +23,4 @@ The existing circle-path regularity result makes both contours closed native pie
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III Theorem6.17, projection calculation following(6.19), p.178.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III Theorem 6.17, projection calculation following(6.19), p. 178.

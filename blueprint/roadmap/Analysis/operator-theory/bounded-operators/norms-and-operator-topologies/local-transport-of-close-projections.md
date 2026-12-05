@@ -1,6 +1,6 @@
 # Close projections admit a local bounded transport
 
-For bounded projections P0,P on complex Banach E, set W=P P0+(I-P)(I-P0)=I+(P-P0)(2P0-I). If||(P-P0)(2P0-I)||<1, W is invertible and WP0=PW. A norm-holomorphic P(z) gives holomorphic W(z),W(z)^-1 nearby.
+For bounded projections $P_0,P$ on a complex Banach space $E$, put $W=PP_0+(I-P)(I-P_0)=I+(P-P_0)(2P_0-I)$. If $\|(P-P_0)(2P_0-I)\|<1$, then $W$ is invertible and $WP_0=PW$. If $P=P(z)$ is norm-holomorphic near $z_0$ with $P(z_0)=P_0$, then $W(z)$ and $W(z)^{-1}$ are holomorphic near $z_0$.
 
 ## Proof sketch
 
@@ -17,4 +17,4 @@ Expand the product formula and use idempotency to verify the intertwining. The d
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII equation(1.4), p.369; explicit local transport implementing the checked transformation function.
+- Tosio Kato, *Perturbation Theory for Linear Operators*, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I (4.36)–(4.37), p. 33 (the operator $U\prime$ and the Banach-space footnote); II Remark 4.4, (4.18), p. 102 (the algebraic holomorphic transport). The displayed sufficient norm condition comes from the Neumann series for $W$.

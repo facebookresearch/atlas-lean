@@ -1,5 +1,6 @@
 # Compact operators
 
+- [Compact operators between topological vector spaces](compact-operator.md)
 - [Compact operators](map-lcompletion.md)
 - [Compact Map LCompletion Linear](compact-map-lcompletion-linear.md)
 - [Compact Map LCompletion Linear tmul](compact-map-lcompletion-linear-tmul.md)

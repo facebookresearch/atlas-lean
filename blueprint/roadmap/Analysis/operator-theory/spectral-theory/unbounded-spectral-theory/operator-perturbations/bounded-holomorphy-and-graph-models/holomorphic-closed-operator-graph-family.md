@@ -13,8 +13,8 @@ This is the exact graph-parametrization definition. The pair(U,V) gives a bounde
 
 ## Proof depends on
 
-- [The native closed graph theorem for a linear map](../../../../bounded-operators/norms-and-operator-topologies/closed-graph-linear-map-continuous.md)
+- [Closed graph theorem for a linear map](../../../../bounded-operators/norms-and-operator-topologies/closed-graph-linear-map-continuous.md)
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected printing of the second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII§1.2, equation(1.1), pp.366–367.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII §1.2, equation (1.1), pp. 366–367.

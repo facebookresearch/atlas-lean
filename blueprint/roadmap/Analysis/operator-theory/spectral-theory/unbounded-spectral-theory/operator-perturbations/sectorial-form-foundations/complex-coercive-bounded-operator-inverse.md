@@ -17,4 +17,4 @@ Cauchy–Schwarz gives ||Bu||≥c||u||, so B is injective with closed range by c
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI first-representation proof after (2.3), printed p.323; explicit complex coercivity proof.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI first-representation proof after (2.3), printed p. 323; explicit complex coercivity proof.

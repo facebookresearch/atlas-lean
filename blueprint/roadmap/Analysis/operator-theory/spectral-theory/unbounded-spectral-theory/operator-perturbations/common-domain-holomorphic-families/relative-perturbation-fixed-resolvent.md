@@ -1,10 +1,14 @@
 # A relative perturbation preserves a fixed resolvent quantitatively
 
-On a nonzero complex Banach space E: For closed A, λ∈ρ(A), A-bounded B on D(A), and |z|||BR(λ,A)||<1, A+zB is closed on D(A), λ stays in its resolvent and R(λ,A+zB)=R(λ,A)(I-zBR(λ,A))^-1. Its norm is at most ||R(λ,A)||/(1-|z|||BR(λ,A)||).
+Let $A$ be closed on a nonzero complex Banach space $E$, let $\lambda\in\rho(A)$, and let $B$ be $A$-bounded on $D(A)$. If $|z|\,\|BR(\lambda,A)\|<1$, then $A+zB$ is closed on $D(A)$, $\lambda\in\rho(A+zB)$, and
+
+$$
+R(\lambda,A+zB)=R(\lambda,A)(I-zBR(\lambda,A))^{-1},\qquad \|R(\lambda,A+zB)\|\le\frac{\|R(\lambda,A)\|}{1-|z|\,\|BR(\lambda,A)\|}.
+$$
 
 ## Proof sketch
 
-The graph factorization λ-A-zB=(I-zBR(λ,A))(λ-A) has a bounded invertible first factor. It yields both the inverse and closedness of the product. Neumann’s estimate proves the norm bound. BR is bounded because A-boundedness and AR=λR-I give ||BR||≤a(1+|λ|||R||)+b||R||.
+Write $R=R(\lambda,A)$ and put $T=\lambda I-A$. The relative bound $\|Bu\|\le a\|Au\|+b\|u\|$ and $AR=\lambda R-I$ give $\|BR\|\le a(1+|\lambda|\|R\|)+b\|R\|$. On $D(A)$, $\|zBu\|\le |z|\,\|BR\|\,\|Tu\|$, so in Kato’s convention the perturbation $-zB$ has constants $a_{\mathrm K}=0$ and $b_{\mathrm K}=|z|\,\|BR\|$ relative to $T$. The factorization $\lambda I-A-zB=(I-zBR)T$ has a bounded invertible first factor by the Neumann series. The product is closed because multiplying by the bounded inverse of that factor preserves convergence of the graph; the series gives the norm bound.
 
 ## Depends on
 
@@ -17,4 +21,4 @@ The graph factorization λ-A-zB=(I-zBR(λ,A))(λ-A) has a bounded invertible fir
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected printing of the second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Remark2.9, equation(2.10), p.379; IV stability/resolvent factorization route.
+- Tosio Kato, *Perturbation Theory for Linear Operators*, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), IV Theorem 1.16, (1.30)–(1.33), p. 196 (apply it to $T=\lambda I-A$ with the relative bound above); IV Theorem 3.17, (3.12)–(3.13), p. 214 (the sufficient estimate expressed in terms of the original $A$-bound).

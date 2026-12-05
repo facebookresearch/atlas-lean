@@ -4,7 +4,7 @@ If the Riesz range at z0 has finite dimension m, the inside spectral problem nea
 
 ## Proof sketch
 
-Use W(z) to transport the Riesz ranges to M0. The bounded moment A(z)P(z)=integral λR(λ,A(z))/(2πi) is holomorphic. Restrict W(z)^-1 A(z)P(z)W(z) to M0. This is a finite-dimensional holomorphic operator family; similarity and the Riesz spectral decomposition identify its spectrum. Polynomial determinant coefficients are holomorphic. For the contour and moment integrals, apply the exact compact-parameter differentiation theorem over C on the fixed circle interval. The local bounded-inverse derivative formula and Cauchy power series give the required joint continuity of the parameter derivative.
+Use W(z) to transport the Riesz ranges to M0. The bounded moment A(z)P(z)=integral λR(λ,A(z))/(2πi) is holomorphic. Restrict W(z)^-1 A(z)P(z)W(z) to M0. This is a finite-dimensional holomorphic operator family; similarity and the Riesz spectral decomposition identify its spectrum. Polynomial determinant coefficients are holomorphic. The continuous parameter derivative of the resolvent on the fixed contour remains continuous after multiplication by λ. Differentiation under the integral gives holomorphy of the bounded moment.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Use W(z) to transport the Riesz ranges to M0. The bounded moment A(z)P(z)=integr
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII equations(1.4)–(1.9), complete fixed-subspace reduction, pp.369–370.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII equations (1.4)–(1.9), complete fixed-subspace reduction, pp. 369–370.

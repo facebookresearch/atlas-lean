@@ -18,7 +18,7 @@ Definitions and results in finite curve and banach comparisons.
 
 ## Further statements
 
-- [A circle as a closed native path](native-circle-path.md)
+- [A circle as a closed path](native-circle-path.md)
 - [Banach circle-path and circle-integral comparison](banach-circle-path-integral-comparison.md)
-- [The existing scalar Cauchy theorem for finite cycles](native-scalar-cauchy-for-cycles.md)
+- [Scalar Cauchy theorem for finite cycles](native-scalar-cauchy-for-cycles.md)
 - [Winding of a circle about an interior point](native-circle-path-interior-winding.md)
