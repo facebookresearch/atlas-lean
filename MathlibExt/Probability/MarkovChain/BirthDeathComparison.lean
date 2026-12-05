@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
 public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import MathlibExt.Probability.MarkovChain.BirthDeathAbsorption
 import Mathlib.Tactic.Linarith
@@ -132,72 +131,6 @@ theorem fixationProb_coe (i : Fin (N + 1)) :
     Fin.ext (min_eq_left (Nat.lt_succ_iff.mp i.isLt))
   simp only [fixationProb, this]
 
--- The entries of the chain's matrix are nonnegative when the weights are nonnegative and add up to
--- at most `1` at every state.
-private theorem matrix_nonneg (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
-    (i j : Fin (N + 1)) : 0 ≤ Matrix.of (prob a b N) i j := by
-  obtain ⟨ha, hb, hab⟩ := hle i (Nat.lt_succ_iff.mp i.isLt)
-  change 0 ≤ prob a b N i j
-  unfold prob
-  split_ifs
-  · exact ha
-  · exact hb
-  · linarith
-  · exact le_rfl
-
--- Under the conditions on the weights, the chain's matrix is stochastic.
-private theorem matrix_mem_rowStochastic (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
-    (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) :
-    Matrix.of (prob a b N) ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) := by
-  rw [Matrix.mem_rowStochastic_iff_sum]
-  refine ⟨matrix_nonneg hle, fun i => ?_⟩
-  change ∑ j, prob a b N i j = 1
-  by_cases hi0 : (i : ℕ) = 0
-  · obtain rfl : i = 0 := Fin.ext hi0
-    simp [prob_zero ha0 hb0]
-  by_cases hiN : (i : ℕ) = N
-  · obtain rfl : i = Fin.last N := Fin.ext hiN
-    simp [prob_last haN hbN]
-  simpa using sum_prob_mul (a := a) (b := b) i (Nat.pos_of_ne_zero hi0)
-    (lt_of_le_of_ne (Nat.lt_succ_iff.mp i.isLt) hiN) (fun _ => 1)
-
--- With no step from `0`, that endpoint absorbs.
-private theorem matrix_zero_zero (ha0 : a 0 = 0) (hb0 : b 0 = 0) :
-    Matrix.of (prob a b N) 0 0 = 1 := by
-  change prob a b N 0 0 = 1
-  rw [prob_zero ha0 hb0]
-  simp
-
--- With no step from `N`, that endpoint absorbs.
-private theorem matrix_last_last (haN : a N = 0) (hbN : b N = 0) :
-    Matrix.of (prob a b N) (Fin.last N) (Fin.last N) = 1 := by
-  change prob a b N (Fin.last N) (Fin.last N) = 1
-  rw [prob_last haN hbN]
-  simp
-
--- With up-step weights positive at the interior states, every state but `0` reaches `N`.
-private theorem exists_pow_pos_last (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
-    (hpos : ∀ m, 0 < m → m < N → 0 < a m) (i : Fin (N + 1)) (hi : 0 < (i : ℕ)) :
-    ∃ n, 0 < (Matrix.of (prob a b N) ^ n) i (Fin.last N) := by
-  rw [Matrix.exists_pow_apply_pos_iff_reflTransGen (matrix_nonneg hle)]
-  suffices key : ∀ k, ∀ i : Fin (N + 1), (i : ℕ) + k = N → 0 < (i : ℕ) →
-      Relation.ReflTransGen (fun x y => 0 < Matrix.of (prob a b N) x y) i (Fin.last N) from
-    key (N - (i : ℕ)) i (by omega) hi
-  intro k
-  induction k with
-  | zero =>
-    intro i hik _
-    obtain rfl : i = Fin.last N := Fin.ext (by simpa using hik)
-    exact .refl
-  | succ k ih =>
-    intro i hik hi0
-    have hiN : (i : ℕ) < N := by omega
-    have hstep : 0 < Matrix.of (prob a b N) i ⟨(i : ℕ) + 1, by omega⟩ := by
-      change 0 < prob a b N i _
-      simp only [prob, ite_true]
-      exact hpos i hi0 hiN
-    exact .head hstep (ih ⟨(i : ℕ) + 1, by omega⟩ (by simp; omega) (by simp))
-
 /-- **Fixation probabilities of a birth–death chain are limits.** Let `0 ≤ a i`, `0 ≤ b i` and
 `a i + b i ≤ 1` for `i ≤ N`, and `a 0 = b 0 = a N = b N = 0`. Then `P = Matrix.of (prob a b N)`
 is a stochastic matrix whose endpoints `0` and `N` absorb, and for every state `i` the entry
@@ -205,14 +138,15 @@ is a stochastic matrix whose endpoints `0` and `N` absorb, and for every state `
 `Pⁿ(i, N)` is the probability that the chain started at `i` has been absorbed at `N` by step `n`,
 so `BirthDeathChain.fixationProb a b N i` is the probability that it is absorbed at `N`.
 
-Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing`. -/
+Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing` and
+`BirthDeathChain.of_prob_mem_rowStochastic`. -/
 theorem tendsto_fixationProb (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) (i : Fin (N + 1)) :
     Tendsto (fun n => (Matrix.of (prob a b N) ^ n) i (Fin.last N)) atTop
       (𝓝 (fixationProb a b N i)) := by
   rw [fixationProb_coe]
-  exact Matrix.tendsto_pow_apply_of_absorbing (matrix_mem_rowStochastic hle ha0 hb0 haN hbN)
-    (matrix_last_last haN hbN) i
+  exact Matrix.tendsto_pow_apply_of_absorbing (of_prob_mem_rowStochastic hle ha0 hb0 haN hbN)
+    (of_prob_last_last haN hbN) i
 
 -- Under the conditions on the weights, the fixation probability is `1` from `N`.
 theorem fixationProb_self (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
@@ -221,8 +155,8 @@ theorem fixationProb_self (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + 
   have := fixationProb_coe (a := a) (b := b) (Fin.last N)
   rw [Fin.val_last] at this
   rw [this]
-  exact Matrix.limUnder_pow_apply_self_of_absorbing (matrix_mem_rowStochastic hle ha0 hb0 haN hbN)
-    (matrix_last_last haN hbN)
+  exact Matrix.limUnder_pow_apply_self_of_absorbing (of_prob_mem_rowStochastic hle ha0 hb0 haN hbN)
+    (of_prob_last_last haN hbN)
 
 -- Under the conditions on the weights and for `N ≠ 0`, the fixation probability is `0` from `0`.
 theorem fixationProb_zero (hN : N ≠ 0) (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
@@ -232,7 +166,7 @@ theorem fixationProb_zero (hN : N ≠ 0) (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤
   rw [Fin.val_zero] at this
   rw [this]
   refine Matrix.limUnder_pow_apply_eq_zero_of_absorbing
-    (matrix_mem_rowStochastic hle ha0 hb0 haN hbN) (matrix_zero_zero ha0 hb0) fun h0 => hN ?_
+    (of_prob_mem_rowStochastic hle ha0 hb0 haN hbN) (of_prob_zero_zero ha0 hb0) fun h0 => hN ?_
   simpa using (congrArg Fin.val h0).symm
 
 /-- **First-step equations of the fixation probability of a birth–death chain.** Let `0 ≤ a i`,
@@ -247,7 +181,7 @@ theorem fixationProb_eq_firstStep (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i �
     fixationProb a b N i = a i * fixationProb a b N (i + 1) + b i * fixationProb a b N (i - 1) +
       (1 - a i - b i) * fixationProb a b N i := by
   have hstep := Matrix.limUnder_pow_apply_eq_sum_of_absorbing
-    (matrix_mem_rowStochastic hle ha0 hb0 haN hbN) (matrix_last_last haN hbN)
+    (of_prob_mem_rowStochastic hle ha0 hb0 haN hbN) (of_prob_last_last haN hbN)
     (⟨i, by omega⟩ : Fin (N + 1))
   have hsum := sum_prob_mul (a := a) (b := b) (⟨i, by omega⟩ : Fin (N + 1)) hi0 hiN
     (fixationProb a b N)
@@ -402,26 +336,26 @@ state `0 < i < N`. Then every `ψ : ℕ → ℝ` with `ψ 0 = 0`, `ψ N = 1` and
 `ψ i = a i ψ (i + 1) + b i ψ (i - 1) + (1 - a i - b i) ψ i` at every interior state equals
 `BirthDeathChain.fixationProb a b N` on `{0, …, N}`.
 
-Source: derived here, from `Matrix.limUnder_pow_apply_eq_of_harmonic`: every interior state
-reaches `N` by up-steps. -/
+Source: derived here, from `Matrix.limUnder_pow_apply_eq_of_harmonic` and
+`BirthDeathChain.exists_pow_apply_pos_last`: every interior state reaches `N` by up-steps. -/
 theorem eq_fixationProb_of_up_pos (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0)
     (ha : ∀ i, 0 < i → i < N → 0 < a i) {ψ : ℕ → ℝ} (h0 : ψ 0 = 0) (h1 : ψ N = 1)
     (hψ : ∀ i, 0 < i → i < N → ψ i = a i * ψ (i + 1) + b i * ψ (i - 1) + (1 - a i - b i) * ψ i)
     {i : ℕ} (hi : i ≤ N) : ψ i = fixationProb a b N i := by
   classical
-  have hP := matrix_mem_rowStochastic hle ha0 hb0 haN hbN
+  have hP := of_prob_mem_rowStochastic hle ha0 hb0 haN hbN
   set B : Set (Fin (N + 1)) := {0, Fin.last N}
   have hB : ∀ x ∉ B, ∃ n, ∃ z ∈ B, 0 < (Matrix.of (prob a b N) ^ n) x z := by
     intro x hx
     have hx0 : (x : ℕ) ≠ 0 := fun h' => hx (by simp [B, Fin.ext_iff, h'])
-    obtain ⟨n, hn⟩ := exists_pow_pos_last hle ha x (Nat.pos_of_ne_zero hx0)
+    obtain ⟨n, hn⟩ := exists_pow_apply_pos_last hle ha x (Nat.pos_of_ne_zero hx0)
     exact ⟨n, Fin.last N, by simp [B], hn⟩
   have habs : ∀ z ∈ B, Matrix.of (prob a b N) z z = 1 := by
     intro z hz
     rcases hz with rfl | rfl
-    · exact matrix_zero_zero ha0 hb0
-    · exact matrix_last_last haN hbN
+    · exact of_prob_zero_zero ha0 hb0
+    · exact of_prob_last_last haN hbN
   have hharm : ∀ x ∉ B, ψ x = ∑ y, Matrix.of (prob a b N) x y * ψ y := by
     intro x hx
     have hx0 : (x : ℕ) ≠ 0 := fun h' => hx (by simp [B, Fin.ext_iff, h'])
