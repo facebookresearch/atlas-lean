@@ -148,6 +148,38 @@ lemma finiteLocalConfig_fiber_sum_eq_prod
     apply Finset.prod_eq_zero (Finset.mem_univ i)
     simp [hi]
 
+/-- Let `ι`, `Ω`, and `C` be finite types, with decidable equality on `ι` and `C`.
+Grouping a sum over cell configurations `config : ι → Ω` by the induced sector vector
+`i ↦ classify (config i)`: if each per-cell fiber sum of `weight` over `classify ω = c` equals
+`terminalWeight c`, then the configuration sum of `external` (a function of the sector vector)
+times `∏ i, weight (config i)` equals the sector sum of `external sector` times
+`∏ i, terminalWeight (sector i)`. -/
+private lemma finiteLocalConfig_sum_eq_sectorSum
+    {ι Ω C : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype Ω] [Fintype C] [DecidableEq C]
+    (classify : Ω → C) (weight : Ω → Real) (terminalWeight : C → Real)
+    (hfiber : ∀ c, (∑ omega : Ω, if classify omega = c then weight omega else 0) =
+      terminalWeight c)
+    (external : (ι → C) → Real) :
+    (∑ config : ι → Ω,
+      external (fun i => classify (config i)) * ∏ i, weight (config i)) =
+      ∑ sector : ι → C, external sector * ∏ i, terminalWeight (sector i) := by
+  calc
+    (∑ config : ι → Ω,
+        external (fun i => classify (config i)) * ∏ i, weight (config i)) =
+      ∑ sector : ι → C, ∑ config : ι → Ω,
+        if (fun i => classify (config i)) = sector then
+          external sector * ∏ i, weight (config i) else 0 := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro config _
+      simp
+    _ = ∑ sector : ι → C, external sector * ∏ i, terminalWeight (sector i) := by
+      apply Finset.sum_congr rfl
+      intro sector _
+      simp_rw [← hfiber, ← finiteLocalConfig_fiber_sum_eq_prod, Finset.mul_sum, mul_ite,
+        mul_zero]
+
 /-! ## C. Global sums and star–triangle invariance -/
 
 /-- Partition function of a family of triangle cells, summed over terminal-partition vectors, with
@@ -194,46 +226,10 @@ lemma triangleFKGlobalConfigSum_eq_sweepSum
     (external : (ι → ThreeTerminalConnectivity) → Real) :
     triangleFKGlobalConfigSum y0 y1 y2 external =
       triangleFKGlobalSweepSum y0 y1 y2 external := by
-  classical
   unfold triangleFKGlobalConfigSum triangleFKGlobalSweepSum
-  let classify : (ι → LocalConfig) →
-      (ι → ThreeTerminalConnectivity) := fun config i =>
-    triangleFKLocalConnectivity (config i)
-  calc
-    (∑ config : ι → LocalConfig,
-        external (classify config) *
-          ∏ i, triangleFKLocalOddsWeight y0 y1 y2 (config i)) =
-      ∑ sector : ι → ThreeTerminalConnectivity,
-        ∑ config : ι → LocalConfig,
-          if classify config = sector then
-            external (classify config) *
-              ∏ i, triangleFKLocalOddsWeight y0 y1 y2 (config i)
-          else 0 := by
-            rw [Finset.sum_comm]
-            apply Finset.sum_congr rfl
-            intro config _
-            simp
-    _ = ∑ sector : ι → ThreeTerminalConnectivity,
-        external sector *
-          ∏ i, ∑ omega : LocalConfig,
-            if triangleFKLocalConnectivity omega = sector i then
-              triangleFKLocalOddsWeight y0 y1 y2 omega else 0 := by
-      apply Finset.sum_congr rfl
-      intro sector _
-      rw [← finiteLocalConfig_fiber_sum_eq_prod]
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro config _
-      by_cases h : classify config = sector <;> simp [h, classify]
-    _ = ∑ sector : ι → ThreeTerminalConnectivity,
-        external sector *
-          ∏ i, triangleFKTerminalWeight y0 y1 y2 (sector i) := by
-      apply Finset.sum_congr rfl
-      intro sector _
-      congr 1
-      apply Finset.prod_congr rfl
-      intro i _
-      exact triangleFKLocalOddsWeight_fiber y0 y1 y2 (sector i)
+  exact finiteLocalConfig_sum_eq_sectorSum triangleFKLocalConnectivity
+    (triangleFKLocalOddsWeight y0 y1 y2) (triangleFKTerminalWeight y0 y1 y2)
+    (triangleFKLocalOddsWeight_fiber y0 y1 y2) external
 
 lemma starFKGlobalConfigSum_eq_sweepSum
     {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -241,46 +237,10 @@ lemma starFKGlobalConfigSum_eq_sweepSum
     (external : (ι → ThreeTerminalConnectivity) → Real) :
     starFKGlobalConfigSum q y0 y1 y2 external =
       starFKGlobalSweepSum q y0 y1 y2 external := by
-  classical
   unfold starFKGlobalConfigSum starFKGlobalSweepSum
-  let classify : (ι → LocalConfig) →
-      (ι → ThreeTerminalConnectivity) := fun config i =>
-    starFKLocalConnectivity (config i)
-  calc
-    (∑ config : ι → LocalConfig,
-        external (classify config) *
-          ∏ i, starFKLocalOddsWeight q y0 y1 y2 (config i)) =
-      ∑ sector : ι → ThreeTerminalConnectivity,
-        ∑ config : ι → LocalConfig,
-          if classify config = sector then
-            external (classify config) *
-              ∏ i, starFKLocalOddsWeight q y0 y1 y2 (config i)
-          else 0 := by
-            rw [Finset.sum_comm]
-            apply Finset.sum_congr rfl
-            intro config _
-            simp
-    _ = ∑ sector : ι → ThreeTerminalConnectivity,
-        external sector *
-          ∏ i, ∑ omega : LocalConfig,
-            if starFKLocalConnectivity omega = sector i then
-              starFKLocalOddsWeight q y0 y1 y2 omega else 0 := by
-      apply Finset.sum_congr rfl
-      intro sector _
-      rw [← finiteLocalConfig_fiber_sum_eq_prod]
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro config _
-      by_cases h : classify config = sector <;> simp [h, classify]
-    _ = ∑ sector : ι → ThreeTerminalConnectivity,
-        external sector *
-          ∏ i, starFKTerminalWeight q y0 y1 y2 (sector i) := by
-      apply Finset.sum_congr rfl
-      intro sector _
-      congr 1
-      apply Finset.prod_congr rfl
-      intro i _
-      exact starFKLocalOddsWeight_fiber q y0 y1 y2 (sector i)
+  exact finiteLocalConfig_sum_eq_sectorSum starFKLocalConnectivity
+    (starFKLocalOddsWeight q y0 y1 y2) (starFKTerminalWeight q y0 y1 y2)
+    (starFKLocalOddsWeight_fiber q y0 y1 y2) external
 
 /-- Expectation of a sector observable for a family of triangle cells in an external environment. -/
 noncomputable def triangleFKGlobalSweepRatio
