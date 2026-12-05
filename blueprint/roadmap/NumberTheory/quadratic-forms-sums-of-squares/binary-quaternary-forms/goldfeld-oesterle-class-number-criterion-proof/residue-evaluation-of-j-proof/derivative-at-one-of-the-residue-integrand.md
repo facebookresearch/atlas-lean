@@ -1,6 +1,7 @@
 # The derivative at $1$ of the residue numerator
 
-Let $d > 0$, $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
+Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
+([fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), and let $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
 [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), and suppose that the holomorphic extension of $\Psi$ has a simple
 zero at $s = 1$: $\Psi(s) = (s - 1)\Psi_1(s)$ with $\Psi_1$ holomorphic at $1$ and $\Psi_1(1) \ne 0$. Put
 $\varphi = \gamma \Psi_1$, $c_1 = \varphi(1) = M \Psi_1(1)$, $c_2 = \varphi'(1)/\varphi(1)$ and
@@ -21,6 +22,7 @@ analytic there.
 
 ## Depends on
 
+- [Fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), for $d$
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for $\gamma$, $\Psi$ and $G(U, s)$
 
 ## Proof depends on
@@ -31,5 +33,5 @@ analytic there.
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
-  exposé 631, Astérisque 121–122 (1985), 309–323, §3.2 (p. 315),
+  exposé 631, Astérisque 121–122 (1985), 309–323, §3, the setting ($-d$ the discriminant of an imaginary quadratic field, $d > 4$) (p. 314), and §3.2 (p. 315),
   [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/): $c_1$, $c_2$ and the residue in (3.2.1).
