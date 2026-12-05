@@ -57,11 +57,11 @@ private def totals (eligible : Atom → Bool) : ℕ × ℕ × ℕ × ℕ :=
 -- 3/16 ≠ (4/16)(6/16). Both use the same unconditional edge product law.
 example : totals (fun w => w.1 && !w.2.1) = (8, 4, 6, 3) := by
   unfold totals
-  simp only [hit_bits] <;> decide
+  simp only [hit_bits] ; decide
 
 example : totals (fun w => decide (w.1 ≠ w.2.1)) = (16, 4, 6, 3) := by
   unfold totals
-  simp only [hit_bits] <;> decide
+  simp only [hit_bits] ; decide
 
 -- Identical empty profiles at a symmetric two-vertex core each count once, not once per
 -- relabeling. Requiring a reverse arc instead of its absence rejects the very same profiles.
