@@ -15,8 +15,10 @@ public import CSLibExt.Bioinformatics.Assembly.CanonicalMaximalUnitigs
 
 Concrete multisets of reads over the binary alphabet `Fin 2` and the DNA alphabet `Fin 4`
 (`A, C, G, T` as `0, 1, 2, 3`, complemented by `Fin.rev`, so `A ↔ T` and `C ↔ G`) exercise the
-occurrence counts, the prefixes and suffixes, the solid `k`-mers, and each condition of the
-string-centric definitions, with one set failing exactly one condition for each condition.
+occurrence counts, the prefixes and suffixes, the reliable `k`-mers
+(`KmerEvaluation.reliableKmers`), and each condition of the string-centric definitions, with one
+set failing exactly one condition for each condition; four examples apply
+`isMaximalUnitigSet_iff` to the reliable `k`-mers.
 -/
 
 @[expose] public section
@@ -42,7 +44,7 @@ example : app [1] ({[0, 0]} : Multiset (List (Fin 2))) = 0 := by decide
 example : appCn Fin.rev [1, 1] ({[0, 0, 0]} : Multiset (List (Fin 2))) = 1 := by decide
 example : appCn Fin.rev [1, 0] ({[0, 0, 0]} : Multiset (List (Fin 2))) = 0 := by decide
 
-/-! ### Prefixes, suffixes and solid `k`-mers -/
+/-! ### Prefixes, suffixes and reliable `k`-mers -/
 
 example : ends 2 ({[0, 1, 1, 0]} : Finset (List (Fin 2))) = {[0, 1], [1, 0]} := by decide
 example : ends 1 ({[0, 1, 1], [1, 0]} : Finset (List (Fin 2))) = {[0], [1]} := by decide
@@ -52,16 +54,18 @@ example : ¬OnlyAtEnds [1, 1] ({[0, 0], [0, 1, 1, 0]} : Finset (List (Fin 2))) :
 -- The empty string occurs at every position, so only strings of length at most one pass.
 example : ¬OnlyAtEnds ([] : List (Fin 2)) {[0, 1]} := by decide
 
-example : solidKmers 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) = {[0, 0, 1], [0, 1, 1]} := by
-  decide
-example : solidKmers 3 2 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) = {[0, 0, 1]} := by
-  decide
--- A `k`-mer above the threshold stays solid, and `000` reaches the threshold `3` in one read.
-example : solidKmers 3 1 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) =
+example : KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) 1 =
     {[0, 0, 1], [0, 1, 1]} := by
   decide
-example : solidKmers 3 3 ({[0, 0, 0, 0, 0], [0, 0, 1]} : Multiset (List (Fin 2))) =
-    {[0, 0, 0]} := by
+example : KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) 2 =
+    {[0, 0, 1]} := by
+  decide
+-- A `k`-mer above the threshold stays reliable, and `000` reaches the threshold `3` in one read.
+example : KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) 1 =
+    {[0, 0, 1], [0, 1, 1]} := by
+  decide
+example : KmerEvaluation.reliableKmers 3 ({[0, 0, 0, 0, 0], [0, 0, 1]} : Multiset (List (Fin 2)))
+    3 = {[0, 0, 0]} := by
   decide
 
 /-! ### Maximal unitigs without reverse complements, `k = 3` -/
@@ -77,7 +81,7 @@ example : IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1], [0, 0, 1, 1]} : Multiset (List 
 example : IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1], [1, 0]} : Multiset (List (Fin 2)))
     {[0, 0, 1, 1]} := by
   decide
--- With threshold `2` only `001` is solid.
+-- With threshold `2` only `001` is reliable.
 example : IsMaximalUnitigSet 3 2 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2)))
     {[0, 0, 1]} := by
   decide
@@ -108,6 +112,30 @@ example : ¬IsMaximalUnitigSet 3 1 ({[0, 0, 1, 1]} : Multiset (List (Fin 2)))
 example : ¬IsMaximalUnitigSet 3 1 ({[0, 0, 1, 0, 0]} : Multiset (List (Fin 2)))
     {[0, 0, 1, 0, 0]} := by
   decide
+
+/-! ### Maximal unitigs read off the reliable `k`-mers, `k = 3` -/
+
+-- Through `isMaximalUnitigSet_iff`, the unitigs of the reliable `3`-mers of `0011` spell `0011`,
+-- and none of them is circular.
+example : (CompactedDeBruijn.unitigs
+    (KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) 1)).image
+      DeBruijn.spell = {[0, 0, 1, 1]} :=
+  ((isMaximalUnitigSet_iff (by decide) (by decide)).1 (by decide)).2.symm
+example : ∀ p, CompactedDeBruijn.IsUnitig
+    (KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) 1) p →
+      ¬CompactedDeBruijn.IsCircular
+        (KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1]} : Multiset (List (Fin 2))) 1) p :=
+  ((isMaximalUnitigSet_iff (U := {[0, 0, 1, 1]}) (by decide) (by decide)).1 (by decide)).1
+-- With threshold `2` the only reliable `3`-mer `001` spells the only unitig.
+example : (CompactedDeBruijn.unitigs
+    (KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1], [0, 0, 1]} : Multiset (List (Fin 2))) 2)).image
+      DeBruijn.spell = {[0, 0, 1]} :=
+  ((isMaximalUnitigSet_iff (by decide) (by decide)).1 (by decide)).2.symm
+-- The branching node `01` splits the reliable `3`-mers of `0011` and `101` into three unitigs.
+example : (CompactedDeBruijn.unitigs
+    (KmerEvaluation.reliableKmers 3 ({[0, 0, 1, 1], [1, 0, 1]} : Multiset (List (Fin 2))) 1)).image
+      DeBruijn.spell = {[0, 0, 1], [1, 0, 1], [0, 1, 1]} :=
+  ((isMaximalUnitigSet_iff (by decide) (by decide)).1 (by decide)).2.symm
 
 /-! ### Canonical maximal unitigs of DNA reads, `k = 3` -/
 
