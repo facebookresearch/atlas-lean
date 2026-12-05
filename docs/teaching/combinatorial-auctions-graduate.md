@@ -1,6 +1,6 @@
 # Graduate combinatorial auctions
 
-Three bidders and two goods: $A$ values good $a$ at 5, $B$ values good $b$ at 5, and $C$ values the pair at 8 and either good alone at nothing. Item prices $(4,4)$ clear this market and charge $A$ and $B$ 4 each. The Vickrey–Clarke–Groves mechanism, run on the same reports, charges $(3,3,0)$. Neither number is wrong: one is a price that supports an allocation, the other is the harm a bidder does to everyone else. This fourteen-week course builds the theory needed to say exactly what each object is, when it exists, and what it costs to compute or communicate. It covers bundle demand and the valuation hierarchy with separating examples, the configuration linear program and both welfare theorems, market-clearing prices under gross substitutes, the bundle form of VCG, the single-minded approximation boundary, and a dated reading on truthful mechanisms with limited communication.
+Three bidders and two goods. $A$ gets value 5 from any bundle containing $a$ and zero otherwise; $B$ gets 5 from any bundle containing $b$ and zero otherwise; $C$ gets 8 from the pair and zero from every other bundle. Item prices $(4,4)$ clear this market and charge $A$ and $B$ 4 each. The Vickrey–Clarke–Groves mechanism, run on the same reports, charges $(3,3,0)$. Neither number is wrong: one is a price that supports an allocation, the other is the harm a bidder does to everyone else. This fourteen-week course builds the theory needed to say exactly what each object is, when it exists, and what it costs to compute or communicate. It covers bundle demand and the valuation hierarchy with separating examples, the configuration linear program and both welfare theorems, market-clearing prices under gross substitutes, the bundle form of VCG, the single-minded approximation boundary, and a dated reading on truthful mechanisms with limited communication.
 
 Graded exercises with worked solutions are in the [companion problem set](combinatorial-auctions-graduate-exercises.md). Every week ends with a *boundary model*: a small market in which one hypothesis of the week's theorem is dropped and the conclusion fails.
 
@@ -27,6 +27,8 @@ Each week names the Atlas declarations that carry its definitions and results, w
 
 **Conventions used throughout.** Goods $M$ and bidders $I$ are finite and may be empty. There is one copy of each good, no endowments and no reserve prices, and goods may stay unallocated. A valuation is any function $v$ from finite subsets of $M$ to $\mathbb{R}$; *normalized* means $v(\emptyset)=0$ and *free disposal* means $v$ is monotone for inclusion. A bundle's item price is $p(S)=\sum_{j\in S}p_j$, and utility is quasi-linear, $v(S)-p(S)$. A feasible allocation $A$ gives bidder $i$ the bundle $A_i$, with the bundles pairwise disjoint; it need not cover $M$. Equilibrium prices are nonnegative and unallocated goods have price zero, with no other normalization of prices. Demand is a set of bundles, never a chosen one. Keep four things apart that are easy to blur: integer-valued valuations, an integral allocation, an LP that has an integral optimal solution, and an LP all of whose vertices are integral.
 
+In numerical examples that list bundle values, every bundle not covered by a listed value or rule has value zero unless stated otherwise. This convention fills in example tables; it is not a normalization or sign assumption on general valuations.
+
 ## Course sequence
 
 ### Week 1. Bundles and free disposal
@@ -51,13 +53,13 @@ The degenerate markets matter. With no goods, the only bundle is $\emptyset$ and
 
 *Prerequisites:* week 1. *Reading:* [A] Definition 11.11 and §11.5.1; [R] Lecture 8 §1.
 
-At item prices $p$, a price-taking bidder picks a bundle that maximizes $v(S)-p(S)$. The demand $D(v,p)$ is the set of *all* such maximizers. It is nonempty because there are finitely many bundles, and it can be computed exactly from the $2^m$ table entries by enumeration. When several bundles tie, every one of them is a legal answer, so a theorem about demand must hold for whichever maximizer a bidder or an oracle returns.
+At item prices $p$, a price-taking bidder picks a bundle that maximizes $v(S)-p(S)$. The demand $D(v,p)$ is the set of *all* such maximizers. It is nonempty because there are finitely many bundles, and it can be computed exactly from the $2^m$ table entries by enumeration. When several bundles tie, an oracle may return any maximizer. A guarantee about its answer must hold for every such choice. An existence theorem can instead name a property of *some* maximizer: an arbitrary oracle answer need not witness it.
 
 Two query models recur. A *value query* asks for the number $v(S)$. A *demand query* asks for some bundle in $D(v,p)$: it returns a bundle, not a surplus, and not $v$ of anything. A proof that reads the objective off a demand answer has used information the oracle never gave. Prices come in two kinds as well. Item prices are anonymous and additive. *Personalized bundle prices* $P_i(S)$ may differ across bidders and need not add up, so they can price a complement premium directly.
 
 *Lean.* `CA.demand v p` is the set of $S$ with $v(T)-\sum_{j\in T}p_j \le v(S)-\sum_{j\in S}p_j$ for every $T$, for arbitrary real $v$ and $p$; `CA.demand_nonempty` proves nonemptiness for any finite set of goods, including none; `CA.queryTable_argmax` (module `CombinatorialAuctionQueries`) is the exact enumeration over an explicit table.
 
-*Worked example.* One good with $v(\{a\})=2$ at price $2$: both bundles have surplus $0$, so $D=\{\emptyset,\{a\}\}$ and both answers are correct.
+*Worked example.* One good with $v(\emptyset)=0$ and $v(\{a\})=2$ at price $2$: both bundles have surplus $0$, so $D=\{\emptyset,\{a\}\}$ and both answers are correct.
 
 *Boundary model.* Additive valuations with weight $2$ and with weight $3$ both answer $\{a\}$ at price $1$, so one demand answer cannot reveal the value. Adding a constant to $v$ changes no demand set at any price. *Exercises 2.1–2.3.*
 
@@ -131,23 +133,23 @@ To reuse VCG, turn the bundle market into an outcome market. The alternatives ar
 
 *Boundary model.* A solver that forgets disjointness reports $5$ in the first market by giving $a$ to both bidders. With no bidders, the unique allocation has welfare $0$; with no goods, every bidder gets $\emptyset$ and welfare is $\sum_i v_i(\emptyset)$. *Exercises 6.1–6.3.*
 
-### Week 7. The configuration LP, its dual and separation by demand queries
+### Week 7. The configuration LP, its dual and a separation test
 
-**Learning objective.** Write the configuration primal and dual, certify feasibility, and separate violated bundle constraints by a demand query.
+**Learning objective.** Write the configuration primal and dual, certify feasibility, and test all bundle constraints of a bidder with one demand query and one value lookup.
 
 *Prerequisites:* weeks 2 and 6, LP duality. *Reading:* [A] §11.3.1, equations (11.3)–(11.9), and §11.5.2.
 
-The *configuration LP* has a variable $x_{i,S}\ge 0$ for each bidder and bundle, maximizes $\sum_{i,S}x_{i,S}v_i(S)$, and imposes $\sum_S x_{i,S}\le 1$ for each bidder and $\sum_i\sum_{S\ni j}x_{i,S}\le 1$ for each good. Its dual has a utility $u_i\ge 0$ for each bidder and a price $p_j\ge 0$ for each good, minimizes $\sum_i u_i+\sum_j p_j$, and requires $v_i(S)-p(S)\le u_i$ for every $i$ and $S$. The dual variables are exactly a price vector and the utilities it leaves.
+The *configuration LP* has a variable $x_{i,S}\ge 0$ for each bidder and bundle, maximizes $\sum_{i,S}x_{i,S}v_i(S)$, and imposes $\sum_S x_{i,S}\le 1$ for each bidder and $\sum_i\sum_{S\ni j}x_{i,S}\le 1$ for each good. Its dual has a surplus upper bound $u_i\ge 0$ for each bidder and a price $p_j\ge 0$ for each good, minimizes $\sum_i u_i+\sum_j p_j$, and requires $v_i(S)-p(S)\le u_i$ for every $i$ and $S$. A feasible $u_i$ can exceed the surplus the bidder actually obtains at those prices.
 
 The indicator of a feasible allocation, $x_{i,S}=[S=A_i]$, is primal feasible (disjointness gives the item constraints) and its objective is the welfare of $A$. Weak duality is three inequalities: $x\,v\le x(u+p)$ termwise, then the bidder and item constraints with $u,p\ge 0$. Strong duality comes from the general theorem after reindexing: columns by $I\times\mathcal{P}(M)$ and rows by $I\oplus M$.
 
-The dual has one constraint per bidder and bundle, exponentially many. A demand query separates it: for fixed $p$, the constraints of bidder $i$ all hold iff $u_i\ge\max_S(v_i(S)-p(S))$, and the maximum is attained by any demanded bundle. So the constraints of bidder $i$ fail iff some demanded bundle violates one, and then every demanded bundle does. This is the separation step behind the ellipsoid-method discussion in [A] §11.5.2; the course does not formalize the ellipsoid method.
+The dual has one constraint per bidder and bundle, exponentially many. First check $u,p\ge 0$. For each bidder $i$, ask for a demanded bundle $D_i$ at $p$, then ask for its value $v_i(D_i)$ or read that entry in the valuation table. If $v_i(D_i)-p(D_i)>u_i$, the constraint for $(i,D_i)$ is violated. Otherwise every bundle constraint for $i$ holds, because every maximizer has that same surplus. The demand answer alone cannot decide: at price $1$, the normalized one-good bidders of Exercise 2.3(i) both demand the good, but their surpluses $1$ and $2$ fall on opposite sides of $u_i=3/2$. This is the separation step behind the ellipsoid-method discussion in [A] §11.5.2; the course does not formalize the ellipsoid method.
 
-*Lean.* `CA.configurationLP` with `CA.mem_primalFeasible_iff`, `CA.primalObjective_eq_welfare`, `CA.mem_dualFeasible_iff` and `CA.dualObjective_eq`; `CA.dualFeasible_iff_of_mem_demand` (module `CombinatorialAuctionQueries`) is the separation statement. The general theorem `LP.strong_linear_programming_duality` is stated on `Fin m × Fin n` and needs the reindexing above.
+*Lean.* `CA.configurationLP` with `CA.mem_primalFeasible_iff`, `CA.primalObjective_eq_welfare`, `CA.mem_dualFeasible_iff` and `CA.dualObjective_eq`; `CA.dualFeasible_iff_of_mem_demand` (module `CombinatorialAuctionQueries`) gives the equivalence once the returned bundle’s value is known. The general theorem `LP.strong_linear_programming_duality` is stated on `Fin m × Fin n` and needs the reindexing above.
 
 *Worked example.* In the opening market, $u=(1,1,0)$ and $p=(4,4)$ are dual feasible with objective $10$, the welfare of giving $a$ to $A$ and $b$ to $B$. Equal objectives certify that both are optimal.
 
-*Boundary model.* One bidder, no goods, $v(\emptyset)=-1$. The integral allocation must give the bidder $\emptyset$ and has welfare $-1$, but $x=0$ is primal feasible with objective $0$, and the dual sets $u=0$ although the bidder's best surplus is $-1$. The dual utility is a maximum surplus only when that surplus is nonnegative. *Exercises 7.1–7.3.*
+*Boundary model.* One bidder, no goods, $v(\emptyset)=-1$. The integral allocation must give the bidder $\emptyset$ and has welfare $-1$, but $x=0$ is primal feasible with objective $0$, and the dual sets $u=0$ although the bidder's best surplus is $-1$. At fixed prices, the *smallest* feasible $u_i$ is the larger of zero and the maximum surplus. A larger $u_i$ is still feasible. *Exercises 7.1–7.3.*
 
 ### Week 8. The first and second welfare theorems
 
@@ -225,7 +227,7 @@ Payments are nonnegative. Individual rationality holds whenever $v_i(\emptyset)\
 
 *Prerequisites:* week 11; single-parameter mechanisms ([Myerson roadmap](../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/README.md)). *Reading:* [A] §11.2.3, 11.8–11.10; [LOS] Theorems 7.2, 9.6 and 10.2.
 
-A *single-minded* bidder wants one nonempty bundle $S_i^*$ and values every superset at $v_i^*$ and everything else at $0$, where $v_i^*\ge0$; such valuations are normalized and monotone. When the requested bundle is public and fixed, the deterministic binary allocation problem is single-parameter. With payments normalized to zero for losing reports (and zero payment for a zero report), truthfulness is equivalent to monotonicity in the reported value and charging each winner its critical value. A bidder at the threshold may win or lose according to the chosen tie rule. A privately reportable bundle requires the additional bundle-monotonicity and payment conditions of [LOS]. Tie-breaking must use a public priority that does not depend on reports. The LOS greedy mechanism ranks bids by $v_i/\sqrt{|S_i|}$, accepts them in that order when disjoint from those already accepted, and charges critical values. It is truthful and achieves at least $1/\sqrt m$ of the optimum.
+A *single-minded* bidder wants one nonempty bundle $S_i^*$ and values every superset at $v_i^*$ and everything else at $0$, where $v_i^*\ge0$; such valuations are normalized and monotone. When the requested bundle is public and fixed, the deterministic binary allocation problem is single-parameter. With payments normalized to zero for losing reports (and zero payment for a zero report), truthfulness is equivalent to monotonicity in the reported value and charging each winner its critical value. A bidder at the threshold may win or lose according to the chosen tie rule. A privately reportable bundle requires the additional bundle-monotonicity and payment conditions of [LOS]. The LOS implementation here breaks equal scores by a public priority list fixed before reports, containing each bidder once. It ranks bids by $v_i/\sqrt{|S_i|}$, accepts them in that order when disjoint from those already accepted, and charges critical values. It is truthful. For nonempty requests and nonnegative bids, the welfare guarantee is $\mathrm{OPT}\le\sqrt m\,W_{\mathrm{greedy}}$, where both welfares use the listed bidders. For $m\ge1$ this gives at least $1/\sqrt m$ of the optimum; with no goods and no bidders the undivided inequality reads $0\le0$.
 
 A *maximal-in-range* (MIR) mechanism fixes a range $R$ of allocations before seeing reports, maximizes reported welfare over $R$, and charges Clarke payments computed over $R$. That is VCG with alternatives $R$, so the VCG theorem applies verbatim. A range that depends on the reports is not MIR, and Groves payments applied to an arbitrary approximation algorithm need not be truthful (Exercise 12.3).
 
@@ -265,7 +267,7 @@ The auction ends with bidder 1 on $b$ and bidder 2 on $a$, welfare $7$, which is
 
 ## Lab: one market, two kinds of prices
 
-Goods $a,b$. $A$ values every bundle containing $a$ at $5$; $B$ values every bundle containing $b$ at $5$; $C$ values bundles containing both at $8$. Each bidder's specified bundle is valued once, so $v_A(\{a,b\})=5$, and all valuations are normalized.
+Goods $M=\{a,b\}$. For every bundle $S\subseteq M$, let $v_A(S)=5\,\mathbf{1}_{a\in S}$, $v_B(S)=5\,\mathbf{1}_{b\in S}$ and $v_C(S)=8\,\mathbf{1}_{S=M}$. Each indicator is one when its condition holds and zero otherwise. Thus $A$ values $\{b\}$ at zero, not 5, and all three value $\emptyset$ at zero.
 
 1. **Welfare.** Enumerate the sixteen feasible allocations (each good goes to one of three bidders or stays unsold). The unique optimum gives $a$ to $A$ and $b$ to $B$, with welfare $10$; giving the pair to $C$ yields $8$.
 2. **Equilibrium.** At $p=(4,4)$ the optimum is Walrasian. $A$'s surpluses are $1$ for $\{a\}$, $0$ for $\emptyset$ and negative otherwise. $C$'s are $0$ for both $\emptyset$ and the pair, so $C$'s demand contains both, and $C$ holding $\emptyset$ is consistent. The Walrasian prices for this allocation are exactly $p_a+p_b\ge 8$ with $p_a,p_b\le 5$. Both $(3,5)$ and $(5,3)$ are minimal, so there is no least price vector.
