@@ -24,13 +24,18 @@ The bilinear incidence `h(S) = S`, `g(I) = I` satisfies the adapted incidence hy
 
 * for `μ = δ = 1`, `R₀ = 1/2`, and the disease-free equilibrium `(1, 0)` is globally stable;
 * for `μ = 1` and `δ = 0`, `R₀ = 1`, the boundary case, which the theorem includes;
-* the bound `g(I) ≤ g'(0) I` for `I ≥ 0`.
+* the bound `g(I) ≤ g'(0) I` for `I ≥ 0`;
+* for `μ = 1/2` and `δ = 0`, `R₀ = 2`, and the endemic equilibrium `(1/2, 1/2)` is globally
+  stable.
 
 The saturating incidence `h(S) = S`, `g(I) = I / (1 + I)`, with a strictly concave `g`, satisfies
 the adapted incidence hypotheses too, with `g'(0) = 1`:
 
 * for `μ = δ = 1`, `R₀ = 1/2`, and the disease-free equilibrium `(1, 0)` is globally stable;
-* the concavity bound reads `I / (1 + I) ≤ I` for `I ≥ 0`.
+* the concavity bound reads `I / (1 + I) ≤ I` for `I ≥ 0`;
+* (4.5): `g(J) I ≤ g(I) J` for `0 < I ≤ J`;
+* for `μ = 1/2` and `δ = 0`, `R₀ = 2`, and the endemic equilibrium `(2/3, 1/3)`, where
+  `(1 - I) / (1 + I) = 1/2`, is globally stable.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.NonlinearIncidenceGlobalStability
@@ -71,6 +76,14 @@ example : GloballyStable (sirField (fun S : ℝ => S) (fun I : ℝ => I) 1 0) {x
 -- The concavity bound, with equality for the bilinear incidence.
 example (I : ℝ) (hI : 0 ≤ I) : (fun I : ℝ => I) I ≤ slopeAtZero (fun I : ℝ => I) * I :=
   incidence_bilinear.g_le_slopeAtZero_mul hI
+
+-- `R₀ = 2`: the endemic equilibrium `(1/2, 1/2)` is the only one with `I > 0` and is globally
+-- stable.
+example : GloballyStable (sirField (fun S : ℝ => S) (fun I : ℝ => I) (1 / 2) 0)
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2} {x | 0 ≤ x.1 ∧ 0 < x.2} (1 / 2, 1 / 2) := by
+  obtain ⟨e, -, -, -, huniq, hstab⟩ := sir_endemic_globallyStable _ _ (1 / 2) 0
+    incidence_bilinear (by norm_num) le_rfl (by rw [sirR0, slopeAtZero_id]; norm_num)
+  rwa [huniq (1 / 2, 1 / 2) (by norm_num) (by norm_num) (by ext <;> norm_num [sirField])]
 
 /-! ### A saturating incidence -/
 
@@ -125,5 +138,16 @@ example : GloballyStable (sirField (fun S : ℝ => S) (fun I : ℝ => I / (1 + I
 -- The concavity bound `I / (1 + I) ≤ I`.
 example (I : ℝ) (hI : 0 ≤ I) : I / (1 + I) ≤ I := by
   simpa [slopeAtZero_saturating] using incidence_saturating.g_le_slopeAtZero_mul hI
+
+-- (4.5): `I / (1 + I)` divided by `I` does not increase.
+example (I J : ℝ) (hI : 0 < I) (hIJ : I ≤ J) : J / (1 + J) * I ≤ I / (1 + I) * J :=
+  incidence_saturating.g_mul_le_g_mul hI hIJ
+
+-- `R₀ = 2`: the endemic equilibrium `(2/3, 1/3)` is globally stable.
+example : GloballyStable (sirField (fun S : ℝ => S) (fun I : ℝ => I / (1 + I)) (1 / 2) 0)
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2} {x | 0 ≤ x.1 ∧ 0 < x.2} (2 / 3, 1 / 3) := by
+  obtain ⟨e, -, -, -, huniq, hstab⟩ := sir_endemic_globallyStable _ _ (1 / 2) 0
+    incidence_saturating (by norm_num) le_rfl (by rw [sirR0, slopeAtZero_saturating]; norm_num)
+  rwa [huniq (2 / 3, 1 / 3) (by norm_num) (by norm_num) (by ext <;> norm_num [sirField])]
 
 end DomainsTest.Biology.Epidemiology.NonlinearIncidenceGlobalStability
