@@ -29,7 +29,8 @@ set_option autoImplicit false
 
 namespace Cslib.DenseChoice
 
-/-- An atomic guard on one old counter value. Its admissible thresholds depend on the machine. -/
+/-- An atomic guard on one old counter value: `true`, or `x = i`, `x < i` or `x > i` for a
+natural number `i`. Its admissible thresholds depend on the machine. -/
 inductive Guard where
   | always
   | eq (threshold : ℕ)
@@ -37,7 +38,8 @@ inductive Guard where
   | gt (threshold : ℕ)
   deriving DecidableEq
 
-/-- Interpret an atomic guard without inspecting the proposed successor. -/
+/-- A guard holds at the old value `x` when `x` passes its comparison with the threshold `i`,
+taken in `ℝ`; `true` always holds. The proposed successor is not inspected. -/
 def Guard.Holds (g : Guard) (x : ℝ≥0) : Prop :=
   match g with
   | .always => True
@@ -56,7 +58,7 @@ def Guard.Testable (k : ℕ) : Guard → Prop
   | .always => True
   | .eq i | .lt i | .gt i => i ≤ k
 
-/-- Basic guards embed into the zero-testable alphabet. The converse excludes `x < 0`. -/
+/-- Basic guards embed into the zero-testable alphabet. The converse fails for `lt 0`. -/
 theorem Guard.Basic.testable_zero {g : Guard} (h : g.Basic) : g.Testable 0 := by
   cases g <;> simp_all [Guard.Basic, Guard.Testable]
 
@@ -66,12 +68,14 @@ inductive Action where
   | dense
   deriving DecidableEq
 
-/-- Substitute the shared choice for the dense action. -/
+/-- The multiplier of an action: `1` for the unit action and the shared choice `δ` for the
+dense action. -/
 def Action.scale : Action → ℝ → ℝ
   | .unit, _ => 1
   | .dense, δ => δ
 
-/-- The instruction data for one coordinate. A zero factor does not erase the action tag. -/
+/-- The instruction data for one coordinate: a guard, an integer factor and an action. A zero
+factor does not erase the action tag. -/
 structure Update where
   guard : Guard
   factor : ℤ
@@ -84,8 +88,9 @@ abbrev Label (n : ℕ) := Fin n → Update
 /-- A configuration carries finite control and a nonnegative real valuation. -/
 abbrev Config (q n : ℕ) := Fin q × (Fin n → ℝ≥0)
 
-/-- A finite instruction table on a nonempty counter vector. `allowed` restricts the guard
-alphabet; by default it gives a basic DCM. Use `Guard.Testable k` for a k-DCM. -/
+/-- A finite instruction table on a nonempty counter vector, with an initial and a final control
+state. `allowed` restricts the guard alphabet; by default it gives a basic DCM. Use
+`Guard.Testable k` for a k-DCM. -/
 structure Machine (q n : ℕ) (allowed : Guard → Prop := Guard.Basic) where
   positive : 0 < n
   initial : Fin q
@@ -97,8 +102,43 @@ structure Machine (q n : ℕ) (allowed : Guard → Prop := Guard.Basic) where
 def Machine.toZeroTestable {q n : ℕ} (M : Machine q n) : Machine q n (Guard.Testable 0) :=
   { M with guards := fun row hr i => (M.guards row hr i).testable_zero }
 
-/-- A label takes valuation `x` to `y` for one common choice in the open unit interval.
-The equality takes place in `ℝ`; a negative right-hand side can equal no counter value. -/
+/-- The zero-testable embedding keeps the instruction table, so it preserves every counter class,
+including those of unused or disabled entries. -/
+@[simp]
+theorem Machine.table_toZeroTestable {q n : ℕ} (M : Machine q n) :
+    M.toZeroTestable.table = M.table :=
+  rfl
+
+section Classes
+
+variable {q n : ℕ} {G : Guard → Prop}
+
+/-- Counter `i` is purely dense-choice: every row of the table gives it the dense action. -/
+def Machine.PurelyDenseCounter (M : Machine q n G) (i : Fin n) : Prop :=
+  ∀ row ∈ M.table, (row.2.1 i).action = .dense
+
+/-- Counter `i` is discrete: every row of the table gives it the unit action. -/
+def Machine.DiscreteCounter (M : Machine q n G) (i : Fin n) : Prop :=
+  ∀ row ∈ M.table, (row.2.1 i).action = .unit
+
+/-- Counter `i` is `k`-testable: every row of the table guards it with a `k`-testable guard. -/
+def Machine.TestableCounter (M : Machine q n G) (k : ℕ) (i : Fin n) : Prop :=
+  ∀ row ∈ M.table, (row.2.1 i).guard.Testable k
+
+/-- A machine is purely dense-choice when every counter is purely dense-choice. -/
+def Machine.PurelyDense (M : Machine q n G) : Prop :=
+  ∀ i, M.PurelyDenseCounter i
+
+/-- A machine is discrete when every counter is discrete. -/
+def Machine.Discrete (M : Machine q n G) : Prop :=
+  ∀ i, M.DiscreteCounter i
+
+end Classes
+
+/-- A label takes valuation `x` to `y` when there is one `δ` with `0 < δ < 1` such that, for
+every counter `i`, the guard holds at the old value `x i` and `y i` equals `x i` plus the integer
+factor times the action's scale at `δ`. The equality takes place in `ℝ`; a negative right-hand
+side can equal no counter value. -/
 def Label.Fires {n : ℕ} (a : Label n) (x y : Fin n → ℝ≥0) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∀ i, (a i).guard.Holds (x i) ∧
     (y i : ℝ) = x i + (a i).factor * (a i).action.scale δ
@@ -114,30 +154,25 @@ theorem Label.exists_fires_iff {n : ℕ} (a : Label n) (x : Fin n → ℝ≥0) :
   · rintro ⟨δ, h₀, h₁, h⟩
     exact ⟨fun i => NNReal.mk _ (h i).2, δ, h₀, h₁, fun i => ⟨(h i).1, rfl⟩⟩
 
-/-- An initialized, final-state-labelled system with the syntactic counter classes of its table.
-Counter bounds and accepting visits are properties of executions, not further machine inputs. -/
+/-- A labelled transition system on configurations with a start configuration and a final
+control state. Counter bounds and accepting visits are properties of executions, not further
+inputs. -/
 structure Semantics (q n : ℕ) extends LTS (Config q n) (Label n) where
   start : Config q n
   final : Fin q
-  pureDense : Fin n → Prop
-  discrete : Fin n → Prop
-  testable : ℕ → Fin n → Prop
 
 /-- **Dense-choice counter machine semantics.** Interpret a finite table on nonnegative real
 counters from the all-zero initial valuation. The observable transition carries only the
 instruction label; its coordinates must fire using one common real choice. The result supplies
-finite executions, accepting visits (`Semantics.Visits`), value bounds (`Semantics.BoundedBy`),
-and the coordinatewise action and guard classes. No terminality is imposed on the final state. -/
+finite executions, accepting visits (`Semantics.Visits`) and value bounds
+(`Semantics.BoundedBy`). No terminality is imposed on the final state. -/
 def Machine.semantics {q n : ℕ} {G : Guard → Prop} (M : Machine q n G) : Semantics q n where
   Tr c a d := (c.1, a, d.1) ∈ M.table ∧ a.Fires c.2 d.2
   start := (M.initial, fun _ => 0)
   final := M.final
-  pureDense i := ∀ row ∈ M.table, (row.2.1 i).action = .dense
-  discrete i := ∀ row ∈ M.table, (row.2.1 i).action = .unit
-  testable k i := ∀ row ∈ M.table, (row.2.1 i).guard.Testable k
 
-/-- The zero-testable embedding preserves every labelled transition, the initial and final
-states, and all syntactic counter classes, including those of unused or disabled entries. -/
+/-- The zero-testable embedding preserves every labelled transition and the initial and final
+states. -/
 theorem Machine.semantics_toZeroTestable {q n : ℕ} (M : Machine q n) :
     M.toZeroTestable.semantics = M.semantics := rfl
 
@@ -158,8 +193,9 @@ def Semantics.BoundedBy {q n : ℕ} (S : Semantics q n) (i : Fin n) (b : ℝ≥0
 def Semantics.Bounded {q n : ℕ} (S : Semantics q n) (i : Fin n) : Prop :=
   ∃ b, S.BoundedBy i b
 
-/-- Split an accepting run at an occurrence of the queried state. Conversely concatenate the
-two paths at their common configuration, so that the entire middle valuation agrees. -/
+/-- A control state `s` occurs on an accepting run if and only if, for some valuations `x` and
+`y`, the configuration `(s, x)` is reachable from the start configuration and `(final, y)` is
+reachable from `(s, x)`. -/
 theorem Semantics.visits_iff {q n : ℕ} (S : Semantics q n) (s : Fin q) :
     S.Visits s ↔ ∃ x y, S.toLTS.CanReach S.start (s, x) ∧
       S.toLTS.CanReach (s, x) (S.final, y) := by
@@ -174,15 +210,9 @@ theorem Semantics.visits_iff {q n : ℕ} (S : Semantics q n) (s : Fin q) :
     refine ⟨_, _, _, pre.comp post, rfl, (s, x), List.mem_append_left _ ?_, rfl⟩
     exact pre.getLast ▸ List.getLast_mem pre.ss_ne_nil
 
-/-- A purely dense-choice machine has the dense tag on every coordinate of every row. -/
-def Semantics.PurelyDense {q n : ℕ} (S : Semantics q n) : Prop := ∀ i, S.pureDense i
-
-/-- A discrete machine has the unit tag on every coordinate of every row. -/
-def Semantics.Discrete {q n : ℕ} (S : Semantics q n) : Prop := ∀ i, S.discrete i
-
 /-- Every coordinate of a k-DCM is k-testable, even on transitions that never fire. -/
 theorem Machine.testable_of_guard_alphabet {q n k : ℕ} (M : Machine q n (Guard.Testable k))
-    (i : Fin n) : M.semantics.testable k i := fun row hr => M.guards row hr i
+    (i : Fin n) : M.TestableCounter k i := fun row hr => M.guards row hr i
 
 /-- A bound holds at every occurrence along an arbitrary run, including a nonaccepting run. -/
 theorem Semantics.BoundedBy.le_of_mem {q n : ℕ} {S : Semantics q n} {i : Fin n} {b : ℝ≥0}
@@ -194,7 +224,7 @@ theorem Semantics.BoundedBy.le_of_mem {q n : ℕ} {S : Semantics q n} {i : Fin n
 /-- A purely discrete coordinate retains an integer value along any legal trace from any
 integral start. This does not require the other coordinates to be discrete. -/
 theorem Machine.integral_of_discrete {q n : ℕ} {G : Guard → Prop} (M : Machine q n G)
-    (i : Fin n) (h : M.semantics.discrete i) :
+    (i : Fin n) (h : M.DiscreteCounter i) :
     M.semantics.toLTS.MTrInv (fun c => ∃ z : ℤ, (c.2 i : ℝ) = z) := by
   apply LTS.mtrInv_of_trInv
   intro c a d hstep ⟨z, hz⟩
