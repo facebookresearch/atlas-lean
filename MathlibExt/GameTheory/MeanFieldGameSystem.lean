@@ -27,6 +27,13 @@ feedback is `α = -Du`, and `m(t)` is the law of the players under that feedback
 Lemma 3.7). The Fokker–Planck equation is written with the repository's `fokkerPlanckOp` with
 diffusion `1` and drift `-Du`, and `Δu = div(∇u)` with its `divergence` and `grad`.
 
+Classical solutions are those of Cardaliaguet's definition before his Theorem 3.1, "of class `C²`
+in space and `C¹` in time", read jointly in `(x, t)` as in the regularity classes of his §3.2:
+the derivatives `∂ₜ`, `D` and `D²` of `u` and `m` are continuous in `(x, t)`. This regularity is
+required only for `0 < t < T`, where the equations are imposed, rather than on `[0, T]` as in his
+definition, so that the Hölder initial densities and Lipschitz terminal costs of his Theorem 3.1
+are admissible data.
+
 ## Main definitions
 
 * `IsMFGClassicalSolution F G m₀ T u m μ`: `(u, m)` is a classical solution of the system, `μ t`
@@ -49,24 +56,26 @@ namespace MathlibExt.GameTheory.MeanFieldGameSystem
 variable {d : ℕ}
 
 /-- **Classical solution of the mean field game system** (Lasry–Lions; Cardaliaguet, *Notes on
-Mean Field Games*, 2013, system (8)). With `u, m : ℝᵈ × ℝ → ℝ` written `u x t`, `m x t`, the
-pair `(u, m)` is a classical solution on `[0, T]`, `μ t` being the probability measure with
+Mean Field Games*, system (8)). For functions `u(x, t)` and `m(x, t)` of `x ∈ ℝᵈ` and `t ∈ ℝ`,
+the pair `(u, m)` is a classical solution on `[0, T]`, with `μ(t)` the probability measure of
 density `m(·, t)`, when:
 * `u` and `m` are continuous on `ℝᵈ × [0, T]`;
 * for `0 < t < T`, `u(·, t)` and `m(·, t)` are `C²` on `ℝᵈ`; for every `x`, `u(x, ·)` and
   `m(x, ·)` are `C¹` on `(0, T)`; and `∂ₜu`, `Du`, `D²u`, `∂ₜm`, `Dm`, `D²m` are continuous in
   `(x, t)` on `ℝᵈ × (0, T)`;
-* for `0 ≤ t ≤ T`, `m(·, t) ≥ 0`, `μ t = m(·, t) dx` and `∫ ‖x‖ dμ t(x) < ∞`;
-* `-∂ₜu - Δu + |Du|²/2 = F(x, μ t)` and `∂ₜm - Δm - div(m Du) = 0` on `ℝᵈ × (0, T)`, with
+* for `0 ≤ t ≤ T`, `m(·, t) ≥ 0`, `μ(t) = m(·, t) dx` and `∫ ‖x‖ dμ(t)(x) < ∞`;
+* `-∂ₜu - Δu + |Du|²/2 = F(x, μ(t))` and `∂ₜm - Δm - div(m Du) = 0` on `ℝᵈ × (0, T)`, with
   `Δ = div ∇` and `|Du|² = ∑ᵢ (∂ᵢu)²`;
-* `m(x, 0) = m₀(x)` and `u(x, T) = G(x, μ T)` for every `x`.
+* `m(x, 0) = m₀(x)` and `u(x, T) = G(x, μ(T))` for every `x`.
 
 Cardaliaguet's definition (before his Theorem 3.1): `u, m : ℝᵈ × [0, T] → ℝ` are continuous, of
-class `C²` in space and `C¹` in time, and solve (8) in the classical sense; the regularity
-classes of his §3.2 (p. 12) control `∂ₜ`, `D` and `D²` jointly in `(x, t)`, which is the
-reading taken here. As a deviation, the `C²`/`C¹` regularity is required only for `0 < t < T`,
-where the equations are imposed, so that the Hölder initial densities and Lipschitz terminal
-costs of his Theorem 3.1 are admissible data. -/
+class `C²` in space and `C¹` in time, and solve (8) in the classical sense. Here the `C²`/`C¹`
+regularity is required only for `0 < t < T`.
+
+Source: P. Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013, system (8)
+and the definition of classical solution before Theorem 3.1 (p. 10), with "of class `C²` in
+space and `C¹` in time" read jointly in `(x, t)`, as in the classes `C^{s+α}` of his §3.2
+(p. 12). -/
 def IsMFGClassicalSolution (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d → ℝ) → ℝ)
     (m₀ : (Fin d → ℝ) → ℝ) (T : ℝ) (u m : (Fin d → ℝ) → ℝ → ℝ)
     (μ : ℝ → ProbabilityMeasure (Fin d → ℝ)) : Prop :=
