@@ -6,6 +6,7 @@ Covering and placement problems on lattices and boards: domino and lozenge tilin
 - [Domino tilings and Fibonacci–Pell products](domino-tilings-and-fibonacci-pell-products/README.md)
 - [Fault-free tilings of 3 × n rectangles](fault-free-tilings-of-3-n-rectangles/README.md)
 - [Fence tilings and bi-periodic Fibonacci numbers](fence-tilings-and-bi-periodic-fibonacci-numbers/README.md)
+- [Finite computations for grid tilings](finite-computations-for-grid-tilings/README.md)
 - [Fixed polycubes](fixed-polycubes/README.md)
 - [Lozenge tilings of hexagons](lozenge-tilings-of-hexagons/README.md)
 - [Nonattacking bishops and anassas](nonattacking-bishops-and-anassas/README.md)
