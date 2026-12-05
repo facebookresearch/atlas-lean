@@ -44308,6 +44308,7 @@
 "Cslib.MachineLearning.LeastSquares.softThreshold_le": "c0dea6bfbe97ff9a",
 "Cslib.MachineLearning.LeastSquares.sum_residual_eq_zero_of_normal": "45998471e0923e32",
 "Cslib.MachineLearning.LeastSquares.sum_residual_eq_zero_of_rss_le": "796324abb9e161aa",
+"Cslib.MachineLearning.LinearBandit.IsLinUCB": "02f912e0f2e7eef5",
 "Cslib.MachineLearning.LinearBandit.ellipticalGram": "f35ee3ba6ddb761e",
 "Cslib.MachineLearning.LinearBandit.ellipticalGram_posDef": "523507e894fef9c8",
 "Cslib.MachineLearning.LinearBandit.ellipticalGram_succ": "fb2321748170da2b",
