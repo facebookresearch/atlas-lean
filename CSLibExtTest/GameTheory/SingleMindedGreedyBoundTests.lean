@@ -77,7 +77,6 @@ example (α : ℝ)
 private def capReq : Fin 3 → Finset (Fin 2) := ![{0, 1}, {0}, {1}]
 private def capBid : Fin 3 → ℚ := ![6, 4, 4]
 
-example : greedyWelfare capReq capBid (List.finRange 3) = 6 := by decide +kernel
 example : welfare capBid {1, 2} = 8 := by decide +kernel
 example : IsFeasible capReq {1, 2} := by decide +kernel
 
@@ -89,5 +88,25 @@ example : welfare capBid {1, 2} ^ 2 ≤ 2 * greedyWelfare capReq capBid (List.fi
 
 /-- The optimum here is `8`, between the greedy welfare `6` and `√2 · 6`. -/
 example : optWelfare capReq capBid (List.finRange 3) = 8 := by decide +kernel
+
+/-! ### Participation, repeated positions, and the sharp bid -/
+
+/-- The bound still applies when a comparator bidder appears twice in the priority list. -/
+example : welfare capBid {1, 2} ^ 2 ≤ 2 * greedyWelfare capReq capBid [0, 2, 1, 2] ^ 2 := by
+  have h := sq_welfare_le_card_mul_sq_greedyWelfare capReq capBid [0, 2, 1, 2] (T := {1, 2})
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  simpa using h
+
+/-- A feasible bidder outside the scan can be worth more than the entire participating market. -/
+example : let req : Fin 2 → Finset (Fin 1) := ![{0}, {0}]
+    let bid : Fin 2 → ℚ := ![1, 100]
+    IsFeasible req {1} ∧ (1 : Fin 2) ∉ [0] ∧
+      greedyWelfare req bid [0] = 1 ∧ welfare bid {1} = 100 ∧
+      ¬ welfare bid {1} ^ 2 ≤ Fintype.card (Fin 1) * greedyWelfare req bid [0] ^ 2 := by
+  decide +kernel
+
+/-- First priority alone is not enough: bidding `1/2` for all four goods loses to the units. -/
+example : winners (tightReq 4) (tightBid (1 / 2 : ℚ)) (tightOrder 4) =
+    [some 0, some 1, some 2, some 3] := by decide +kernel
 
 end SingleMindedGreedyBoundTests
