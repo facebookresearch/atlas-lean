@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Print the next ready formalization tasks of ATLAS that no pull request has taken, and with --graph the next
-nodes of the graph still to expand.
+"""Print the next unclaimed ATLAS tasks. Default allocation targets 1/4 graph work.
 
-    python3 scripts/next_task.py [-n N] [--json] [--graph] [--tasks FILE_OR_URL] [--priorities FILE_OR_URL]
-                                 [--repo OWNER/NAME] [--domain NODE_ID_START]... [--type statement|proof|graph|all]
+    python3 scripts/next_task.py [-n N] [--json] [--tasks FILE_OR_URL] [--priorities FILE_OR_URL]
+                                 [--repo OWNER/NAME] [--domain NODE_ID_START]...
+                                 [--type statement|proof|formalization|graph|all] [--graph]
 
 The site publishes tasks.json: the articles Autoform finds ready to state or to prove (docs/BLUEPRINT.md,
 What the tools own), as `autoform work list --json` lists them on the last main build, with the commit they come
@@ -30,37 +30,52 @@ nothing. The pull requests are listed with their bodies as GitHub renders them, 
 GitHub shows as code: an HTML comment, a link's title, or a block that GitHub shows as text, is none. An article id
 or a full declaration counts wherever the body's Markdown holds it, though, and counts as written there.
 
-Of the free tasks it prints the next N: the statements still to write first, as they are what the results still
-waiting are waiting for, then the proofs. Among the statements, and among the proofs, the tasks of higher priority
-come first, and those of equal priority in tasks.json's order. blueprint/priorities.json gives the priorities
-(CONTRIBUTING.md, Picking a task): a weight for a subject or a field of the graph, named as the start of the node
-ids under it (`NumberTheory/zeta-l-functions`), which counts for each task under it that no longer name covers, and
-a default for the others. --priorities reads another such file, or a URL; without one, as when this script runs
-outside the repository, all tasks have the same priority. --json prints the tasks for agents, with Autoform's
-fields, and their priorities.
+Formalization tasks keep their order: statements to write first, then proofs; within each phase, higher
+priorities first, with ties in tasks.json's order. blueprint/priorities.json weighs the graph's subjects and fields
+(CONTRIBUTING.md, Picking a task). A longer node-id prefix overrides a shorter one, and default weighs the rest.
+--priorities reads another file or URL; without one all tasks have the same priority. Graph tasks use the same
+priorities, with ties in graph-tasks.json's order.
 
---graph also lists the graph-building tasks: the nodes still to expand (docs/BLUEPRINT.md, Nodes still to expand),
-which the site publishes as graph-tasks.json from the same build as tasks.json, with the same commit. It stops if
-the two commits differ, as the pull requests merged since tasks.json's commit would then not be those that the graph
-misses. A pull request takes a node when its title, body or branch name holds the node id
-(`Logic/modal-logic/epistemic-logic/common-knowledge`), or the path of its page, as a whole word. Of the free ones it
-prints the next N too, by priority, highest first, then in graph-tasks.json's order.
+The default invocation reads both tasks.json and graph-tasks.json. The latter lists the nodes still to expand
+(docs/BLUEPRINT.md, Nodes still to expand), with the same commit and commit date as tasks.json. A missing, malformed
+or mismatched list stops the picker; it is not silently treated as an empty graph pool. A PR takes a graph node
+when its body names the node's claim_target exactly on a `Nodes:` line (several separated by commas), compared as
+a whole string with the inventory's node ids, or when its title, body or branch names its node id or page path as
+a whole word. A node id may hold any character but a line break, which such a line cannot spell: publication and
+this script refuse one.
 
---domain and --type narrow what it prints. They apply after the pull requests are matched against every task and
-every node, so a name is as specific as it is among all the tasks (an end two tasks' declarations share still takes
-neither, even when only one of them is shown), and the counts of all the tasks and nodes stay as they are. --domain
-names an area of the graph by the start of its node ids: a subject, a field or a node id (`Biology`,
-`Biology/population-genetics`), each part a text without spaces around it. A task or a node is in it when its node id
-is that, or starts with it and a slash; the parts are compared without regard to case, so `biology` names `Biology`
-too. Given more than once, it keeps the tasks and nodes of any of them. It names node ids only, not the Lean library
-or namespace a declaration is in. --type statement or proof prints only the statements still to write or only the
-proofs; graph prints only the nodes to expand, reading graph-tasks.json as --graph does, and no ready task; all
-prints both, as --graph does. --graph goes with no other --type. With either option, --json adds a `selection`: the
-domains, the type (the --type given, `all` with --graph and no --type, or else `formalization`, the statements and
-the proofs) and the ready, taken and free counts of the tasks it narrows to; and, with the nodes to expand, a
-`graph.selection` with the to_expand, taken and free counts of the nodes it narrows to. --graph alone lists what
---type all lists but adds neither, as it narrows nothing. Of those it prints the next N as above, N of the tasks and
-N of the nodes. --t still names --tasks, as it did before --type began with the same letter.
+Automatic allocation replays the claiming PRs created since tasks.json's commit date as a bounded chronological
+feedback balance. The selected domains choose which PRs enter: those that take a selected task or node. A PR's
+category comes from the whole inventories: it is graph when it takes any expansion node anywhere in the graph,
+even with related task mentions or a node outside the selected domains, and formalization otherwise. Each PR
+counts once, in order of creation instant and then PR number, and bulk mentions in one PR are still one unit.
+Older holds still exclude tasks but do not enter the balance. Starting from 0, each formalization PR adds 1 and
+each graph PR subtracts 3, and every update is clamped to [-45, 45]; select graph when the balance is at least
+0, otherwise formalization. Fresh sequential claims go graph, formalization, formalization,
+formalization. After a large all-formalization cohort, the clamp limits the graph catch-up: with immediate
+visibility and no other arrivals, at most 16 graph claims come first, and sequential claims then settle into the
+same one-in-four rhythm without recurring bursts. That is not a maximum streak for one caller: formalization-only
+arrivals from others, simultaneous readers or claims not yet visible can still give a caller consecutive graph
+turns or a longer run of either category. All N suggestions are alternatives for ONE task of that category, not
+a mixed menu. JSON puts them in next; graph rows have phase "graph" and node-id claim_target, formalization rows
+their validated article id. allocation reports the 1/4 target, the feedback balance with its bound and units,
+the full category counts since the cutoff (diagnostics only), the inventory cutoff and the decision.
+
+An empty-but-valid selected pool can fall back to the other, with the reason reported. Both empty gives no
+suggestion. The input task list must still be nonempty, as publication requires. This is a read-only share target,
+not an atomic reservation or completed-work ledger. Simultaneous readers can overshoot and collide before their
+claims become visible; subsequent feedback can correct that mix. Small cohorts cannot realize exactly 1/4,
+and inventory refreshes or closed claims change the observed cohort.
+
+--domain narrows the selected areas by node id or a slash-delimited prefix, without regard to case; it can be
+repeated. PR matching still uses the complete inventories before filtering, so narrowing does not make an ambiguous
+short declaration name specific. --type statement, proof, formalization or graph selects a specific kind of work;
+formalization is the old statements-and-proofs pool. These modes are for explicitly assigned work, not to evade
+automatic allocation. --type all and the compatibility spelling --graph use automatic allocation, as the default
+does. --graph goes with no other --type. --domain or --type adds selection counts (and graph.selection for graph
+work); the existing global counts continue to describe their respective pools. With another --repo the default
+stays formalization-only, since Atlas's graph must not be matched against another repository's PRs. --t still names
+--tasks, as it did before --type began with the same letter.
 
 Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
 closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
@@ -118,8 +133,10 @@ RARE = 5
 # An article id, and a run of the characters a Lean name is written with, dots, primes, "!" and "?" included.
 ARTICLE_ID = re.compile(r"(?<![0-9A-Za-z])af_[0-9a-f]{24}(?![0-9A-Za-z])", re.IGNORECASE)
 WORD = re.compile(r"[\w.'!?]+")
-# A run of the characters a node id of the graph is written with.
+# A run of the characters a node id of the graph is usually written with.
 NODE_RUN = re.compile(r"[\w/-]+")
+# A claim line of a body, `Nodes: <claim_target>`, several node ids separated by commas, each possibly in backticks.
+NODES_LINE = re.compile(r"^[ \t]*Nodes:(.*)$", re.MULTILINE)
 # The API's media type for pull requests with their bodies as GitHub renders them (body_html), besides their Markdown.
 RENDERED = "application/vnd.github.full+json"
 # In a body as GitHub renders it, the elements that hold code, and those that run inside a line of text, whose text
@@ -332,7 +349,7 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
         query = ("query($owner: String!, $name: String!, $after: String) { repository(owner: $owner, name: $name) { "
                  "pullRequests(states: [OPEN], orderBy: {field: CREATED_AT, direction: ASC}, "
                  f"first: {PER_PAGE}, after: $after) {{ pageInfo {{ endCursor hasNextPage }} "
-                 "nodes { number title body bodyHTML headRefName baseRefName mergedAt } } } }")
+                 "nodes { number title body bodyHTML headRefName baseRefName createdAt mergedAt } } } }")
         found_by_number: dict[int, dict] = {}
         cursor = None
         seen: set[str] = set()
@@ -360,7 +377,8 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
 def pull_row(node: dict) -> dict:
     """Translate a GraphQL pull request to the fields used by the task matcher."""
     return {"number": node["number"], "title": node["title"], "body": node["body"], "body_html": node["bodyHTML"],
-            "head": {"ref": node["headRefName"]}, "base": {"ref": node["baseRefName"]}, "merged_at": node["mergedAt"]}
+            "head": {"ref": node["headRefName"]}, "base": {"ref": node["baseRefName"]},
+            "created_at": node["createdAt"], "merged_at": node["mergedAt"]}
 
 
 def pull_requests(repository: str, since: str | None, token: str | None) -> list[dict]:
@@ -500,7 +518,7 @@ def merged_pulls(repository: str, numbers: list[int], token: str | None) -> list
     """The pull requests *numbers*, through GitHub's GraphQL API, with the fields that the API's list of pull
     requests gives (RENDERED). An error, or a number it gives no pull request for, stops the script."""
     owner, _, name = repository.partition("/")
-    fields = "number title body bodyHTML headRefName baseRefName mergedAt"
+    fields = "number title body bodyHTML headRefName baseRefName createdAt mergedAt"
     query = ("query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { "
              + " ".join(f"p{number}: pullRequest(number: {number}) {{ {fields} }}" for number in numbers) + " } }")
     found = graphql(query, {"owner": owner, "name": name}, token)
@@ -656,16 +674,24 @@ def load_graph(tasks: dict) -> list[dict]:
     except ValueError:
         graph = None
     nodes = graph.get("nodes") if isinstance(graph, dict) and graph.get("schema") == GRAPH_SCHEMA else None
+    # A node id may hold any character but a line break, which its `Nodes:` claim line could not spell.
     if not isinstance(nodes, list) or not all(isinstance(node, dict) and isinstance(node.get("node_id"), str)
-                                              and node["node_id"].strip() != "" for node in nodes):
-        raise Failure(f"{GRAPH_TASKS} is not a list of nodes to expand ({GRAPH_SCHEMA}), each with its node id")
+                                              and node["node_id"].strip() != ""
+                                              and not {"\n", "\r"} & set(node["node_id"]) for node in nodes):
+        raise Failure(f"{GRAPH_TASKS} is not a list of nodes to expand ({GRAPH_SCHEMA}), each with its node id on "
+                      "one line")
     if len({node["node_id"] for node in nodes}) != len(nodes):
         raise Failure(f"{GRAPH_TASKS} lists one node twice")
-    if not tasks.get("commit") or graph.get("commit") != tasks.get("commit") or not same_time(graph, tasks):
+    if not tasks.get("commit") or not tasks.get("commit_date"):
+        raise Failure("graph allocation needs a task list with its publication commit and commit_date; "
+                      "for a standalone --tasks file use --type formalization")
+    if graph.get("commit") != tasks.get("commit") or not same_time(graph, tasks):
         raise Failure(f"{GRAPH_TASKS} comes from commit {shown(graph.get('commit'))} of "
                       f"{shown(graph.get('commit_date'))}, and tasks.json from {shown(tasks.get('commit'))} of "
                       f"{shown(tasks.get('commit_date'))}: the site may be deploying, so run this script again in a "
                       "few minutes")
+    if {node["node_id"] for node in nodes} & {item["node_id"] for item in tasks.get("items", [])}:
+        raise Failure("tasks.json and graph-tasks.json list a node in both work pools")
     return [{"node_id": node["node_id"], "title": node.get("title"),
              "article_path": f"blueprint/roadmap/{node['node_id']}.md", "page": page(node.get("page"))}
             for node in nodes]
@@ -689,15 +715,55 @@ def page(path: object) -> str | None:
         return None
 
 
+def claim_lines(body: str, ids: set[str]) -> tuple[set[str], str]:
+    """The node ids that the `Nodes:` lines of *body* name exactly, compared as whole strings with the complete
+    inventory, and *body* without them. A line's whole value is tried first: exactly as written after `Nodes: `, so
+    that an id with spaces around it still counts, then without the spaces around it, so that an id holding a comma
+    or other punctuation counts; otherwise each comma-separated item, also without one pair of backticks around it.
+    Items that name no node exactly stay in the body for the other matching, as before."""
+    found: set[str] = set()
+
+    def exact(text: str) -> str | None:
+        text = text.strip()
+        if text in ids:
+            return text
+        if len(text) > 1 and text[0] == text[-1] == "`":
+            text = text[1:-1].strip()
+        return text if text in ids else None
+
+    def rest(line: re.Match) -> str:
+        value = line.group(1)
+        whole = value[1:] if value[:1] == " " and value[1:] in ids else exact(value)
+        items = [whole] if whole is not None else value.split(",")
+        left = []
+        for text in items:
+            name = text if text is whole else exact(text)
+            if name is None:
+                left.append(text.strip())
+            else:
+                found.add(name)
+        return "Nodes: " + ", ".join(left) if left else ""
+
+    return found, NODES_LINE.sub(rest, body.replace("\r\n", "\n").replace("\r", "\n"))
+
+
 def graph_taken(items: list[dict], pulls: list[dict]) -> dict[str, list[int]]:
-    """The pull requests that take each node to expand, by node id: those whose title, body or branch name holds its
-    node id as a whole word, as in its page's path (`blueprint/roadmap/<node id>.md`)."""
-    texts = {pull["number"]: "\n".join(part for part in (pull.get("title"), pull.get("body"),
-                                                         (pull.get("head") or {}).get("ref"))
-                                       if isinstance(part, str))
-             for pull in pulls}
+    """The pull requests that take each node to expand, by node id: those whose body names its node id exactly on a
+    `Nodes:` line (the claim_target), and those whose title, body or branch name holds its node id as a whole word,
+    as in its page's path (`blueprint/roadmap/<node id>.md`). Node ids are matched against the complete inventory as
+    whole strings on a `Nodes:` line, so an id written with other characters (`Algebra/part.v2`) is taken by its
+    claim line, and that line does not also take a shorter id it starts with (`Algebra/part`)."""
     ids = {item["node_id"] for item in items}
     by_id: dict[str, set[int]] = {}
+    texts = {}
+    for pull in pulls:
+        body = pull.get("body") if isinstance(pull.get("body"), str) else ""
+        exact, body = claim_lines(body, ids)
+        for name in exact:
+            by_id.setdefault(name, set()).add(pull["number"])
+        texts[pull["number"]] = "\n".join(part for part in (pull.get("title"), body,
+                                                            (pull.get("head") or {}).get("ref"))
+                                          if isinstance(part, str))
     for number, text in texts.items():
         # Each run of the characters node ids are written with, and each of its ends that starts after a slash.
         for run in NODE_RUN.findall(text):
@@ -736,6 +802,65 @@ def within(node_id: str, domains: list[str]) -> bool:
     return not domains or any(parts[:len(names)] == names for names in (name.casefold().split("/") for name in domains))
 
 
+# The feedback balance: each formalization claim adds FORMALIZATION_UNIT, each graph claim subtracts GRAPH_UNIT,
+# and every update is clamped to [-FEEDBACK_BOUND, FEEDBACK_BOUND]. 3:1 targets 1/4 graph work.
+FORMALIZATION_UNIT = 1
+GRAPH_UNIT = 3
+FEEDBACK_BOUND = 45
+
+
+def clamped(balance: int) -> int:
+    return max(-FEEDBACK_BOUND, min(FEEDBACK_BOUND, balance))
+
+
+def recent_work(pulls: list[dict], formal_prs: set[int], graph_prs: set[int], since: str) -> dict:
+    """Replay the claiming PRs created since the inventory as a clamped feedback balance, one unit per PR.
+
+    The caller picks the PRs (those taking a selected task or node) and their categories (graph when taking any
+    expansion node in the whole graph). Each PR counts once, in order of creation instant and then PR number,
+    and bulk mentions in one PR are still one unit. Older holds still exclude
+    tasks but do not enter the balance. Starting at 0, a formalization PR adds 1 and a graph PR subtracts 3, and
+    EACH update is clamped to [-45, 45]; clamping only the final totals would let an old surplus drive future
+    selections. The full counts since the cutoff are diagnostics only.
+    """
+    cutoff = moment(since)
+    recent: dict[int, tuple[datetime, str]] = {}
+    for pull in pulls:
+        number = pull["number"]
+        if number not in formal_prs and number not in graph_prs:
+            continue
+        try:
+            created = moment(pull["created_at"])
+            if created.tzinfo is None:
+                raise ValueError
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise Failure("a claiming pull request has no valid created_at for task allocation") from None
+        # A PR listed twice counts once, at its earliest valid creation instant.
+        if number not in recent or created < recent[number][0]:
+            recent[number] = (created, "graph" if number in graph_prs else "formalization")
+    recent = {number: row for number, row in recent.items() if row[0] >= cutoff}
+    balance = 0
+    for number in sorted(recent, key=lambda number: (recent[number][0], number)):
+        balance = clamped(balance - GRAPH_UNIT if recent[number][1] == "graph" else balance + FORMALIZATION_UNIT)
+    kinds = [kind for _, kind in recent.values()]
+    return {"balance": balance, "formalization": kinds.count("formalization"), "graph": kinds.count("graph")}
+
+
+def allocate(balance: int, formalization_free: bool, graph_free: bool) -> dict:
+    """Feedback toward 1/4 graph work from the clamped chronological balance: graph when it is at least 0."""
+    if isinstance(balance, bool) or not isinstance(balance, int) or clamped(balance) != balance:
+        raise ValueError(f"the feedback balance must be a whole number in [-{FEEDBACK_BOUND}, {FEEDBACK_BOUND}]")
+    preferred = "graph" if balance >= 0 else "formalization"
+    available = {"formalization": formalization_free, "graph": graph_free}
+    other = "formalization" if preferred == "graph" else "graph"
+    chosen = preferred if available[preferred] else other if available[other] else None
+    reason = "share" if chosen == preferred else f"{preferred}_pool_empty" if chosen else "no_free_tasks"
+    return {"graph_share": {"numerator": 1, "denominator": 4},
+            "feedback": {"balance": balance, "bound": FEEDBACK_BOUND, "formalization_unit": FORMALIZATION_UNIT,
+                         "graph_unit": -GRAPH_UNIT},
+            "preferred_type": preferred, "next_type": chosen, "reason": reason}
+
+
 def positive(text: str) -> int:
     if not text.isdigit() or int(text) < 1:
         raise argparse.ArgumentTypeError("expected a positive whole number")
@@ -755,21 +880,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", default=REPOSITORY, metavar="OWNER/NAME",
                         help=f"the repository whose pull requests take tasks (default {REPOSITORY})")
     parser.add_argument("--graph", action="store_true",
-                        help="also print the next nodes of the graph still to expand, the graph-building tasks")
+                        help="compatibility spelling of --type all (the default Atlas allocation)")
     parser.add_argument("--domain", action="append", type=domain, default=[], metavar="NODE_ID_START",
                         help="print only the tasks and nodes whose node id is this or starts with it and a slash, "
                              "such as Biology or Biology/population-genetics, without regard to case; give it more "
                              "than once for several")
-    parser.add_argument("--type", choices=("statement", "proof", "graph", "all"),
-                        help="print only the statements to write, only the proofs, only the nodes to expand (graph), "
-                             "or the tasks and the nodes (all, as --graph does)")
+    parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "all"),
+                        help="select assigned statement, proof, formalization or graph work; all uses the default "
+                             "1-in-4 graph allocation")
     args = parser.parse_args(argv)
     if args.graph and args.type not in (None, "all"):
-        parser.error(f"--graph prints the tasks and the nodes to expand, as --type all does, so it does not go with "
+        parser.error(f"--graph uses the automatic allocation, as --type all does, so it does not go with "
                      f"--type {args.type}")
-    kind = args.type or ("all" if args.graph else None)
+    # GitHub compares owner and repository names without regard to case: any spelling of this repository is it.
+    canonical = args.repo.casefold() == REPOSITORY.casefold()
+    if canonical:
+        args.repo = REPOSITORY
+    kind = args.type or ("all" if args.graph or canonical else "formalization")
     with_graph = kind in ("graph", "all")
-    if with_graph and args.repo != REPOSITORY:
+    if with_graph and not canonical:
         # The graph is this repository's, so its pull requests are the ones that take its nodes.
         parser.error(f"{'--graph' if args.graph else '--type ' + kind} lists this repository's graph, so it reads this "
                      "repository's pull requests, not --repo")
@@ -798,19 +927,44 @@ def main(argv: list[str] | None = None) -> int:
 
     picked = [item for item in tasks["items"] if kept(item)]
     picked_free = [item for item in free if kept(item)]
-    chosen = picked_free[:args.count]
+    chosen = [dict(item, claim_target=item["article_id"]) for item in picked_free[:args.count]]
     graph_held = graph_taken(graph, pulls) if graph else {}
     graph_free = sorted((item for item in graph if item["node_id"] not in graph_held),
                         key=lambda item: -priority(item, priorities))
     graph_picked = [item for item in graph if within(item["node_id"], domains)]
     graph_picked_free = [item for item in graph_free if within(item["node_id"], domains)]
     graph_chosen = graph_picked_free[:args.count]
+    allocation = None
+    if kind == "all":
+        # --domain narrows which claiming PRs form the cohort; a PR's category is global: graph when it takes any
+        # expansion node anywhere in the complete graph, even one outside the selected domains.
+        cohort = ({number for item in picked for number in held.get(item["node_id"], [])}
+                  | {number for item in graph_picked for number in graph_held.get(item["node_id"], [])})
+        graph_anywhere = {number for numbers in graph_held.values() for number in numbers}
+        graph_prs = cohort & graph_anywhere
+        formal_prs = cohort - graph_anywhere
+        try:
+            counts = recent_work(pulls, formal_prs, graph_prs, tasks["commit_date"])
+        except Failure as failure:
+            print(f"error: {shown(failure)}", file=sys.stderr)
+            return 1
+        allocation = allocate(counts["balance"], bool(picked_free), bool(graph_picked_free))
+        # Diagnostics: every claiming PR since the cutoff, one unit each; the balance alone decides.
+        allocation["recent_work"] = {"formalization": counts["formalization"], "graph": counts["graph"]}
+        allocation["recent_work_prs"] = counts["formalization"] + counts["graph"]
+        allocation["since"] = tasks["commit_date"]
+        if allocation["next_type"] != "formalization":
+            chosen = []
+        if allocation["next_type"] != "graph":
+            graph_chosen = []
+    # One dispatch field for both kinds of work. Never expose off-category alternatives in automatic mode.
+    dispatch = chosen + [dict(item, phase="graph", claim_target=item["node_id"]) for item in graph_chosen]
     if args.json:
         report = {
             "tasks": args.tasks, "commit": tasks.get("commit"), "commit_date": tasks.get("commit_date"),
             "autoform_ref": tasks.get("autoform_ref"), "priorities": source, "ready": len(tasks["items"]),
-            "taken": len(held), "free": len(free), "next": chosen,
-            "priority": {item["node_id"]: priority(item, priorities) for item in chosen},
+            "taken": len(held), "free": len(free), "next": dispatch,
+            "priority": {item["node_id"]: priority(item, priorities) for item in dispatch},
             "taken_by": [{"node_id": node_id, "pull_requests": numbers} for node_id, numbers in held.items()],
         }
         if narrowed:
@@ -831,6 +985,8 @@ def main(argv: list[str] | None = None) -> int:
                     "taken": sum(item["node_id"] in graph_held for item in graph_picked),
                     "free": len(graph_picked_free),
                 }
+        if allocation is not None:
+            report["allocation"] = allocation
         print(json.dumps(report, indent=2))  # ASCII only, so no character of the list reaches the terminal unescaped.
         return 0
     # The list comes from a download or a file: its fields are shown escaped.
@@ -846,6 +1002,14 @@ def main(argv: list[str] | None = None) -> int:
         print("This task list records no commit date, so pull requests merged since it was computed are not read.")
     print(f"Priorities from {shown(source)}." if source is not None else
           "No priorities, so all tasks have the same priority.")
+    if allocation is not None:
+        counts = allocation["recent_work"]
+        print(f"Allocation targets 1/4 graph work: {counts['formalization']} formalization and {counts['graph']} "
+              f"graph claiming PRs since {shown(allocation['since'])} give a feedback balance of "
+              f"{allocation['feedback']['balance']} (bounded to +/-{FEEDBACK_BOUND}; graph when at least 0). "
+              f"Next: {allocation['next_type'] or 'no free work'}.")
+        if allocation["reason"].endswith("_pool_empty"):
+            print(f"No free {allocation['preferred_type']} work; using {allocation['next_type']} instead.")
     for item in chosen:
         print(f"\n{shown(item['phase'])}: {shown(item.get('title'))}\n  article id   {shown(item['article_id'])}\n"
               f"  node         {shown(item['node_id'])}\n  Lean         {shown(', '.join(declarations(item)) or '-')}\n"

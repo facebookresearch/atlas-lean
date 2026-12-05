@@ -169,6 +169,18 @@ private theorem greedy_props {q : ℕ} {M r : ℝ} (hr0 : 0 ≤ r) (hrM : r ≤ 
   · rw [hp, hp]; split_ifs <;> linarith
   · rw [hp, ite_eq_right (by omega), ite_eq_right (by omega)]
 
+/-- For `M > 0`, either `1/M` is the natural number `⌊1/M⌋₊`, so that `⌈1/M⌉ = ⌊1/M⌋₊` and
+`⌊1/M⌋₊ * M = 1`, or `⌈1/M⌉ = ⌊1/M⌋₊ + 1`. -/
+private theorem ceil_eq_floor_or_floor_add_one {M : ℝ} (hM : 0 < M) :
+    (⌈1 / M⌉ = (⌊1 / M⌋₊ : ℤ) ∧ (⌊1 / M⌋₊ : ℝ) * M = 1) ∨ ⌈1 / M⌉ = (⌊1 / M⌋₊ : ℤ) + 1 := by
+  have h1 : 0 ≤ 1 / M := by positivity
+  by_cases hmem : (1 / M : ℝ) ∈ Set.range Int.cast
+  · have heq : (⌊1 / M⌋₊ : ℝ) = 1 / M :=
+      (natCast_floor_eq_intCast_floor h1).trans ((Int.floor_eq_self_iff_mem _).mpr hmem)
+    exact Or.inl ⟨by rw [← Int.ceil_natCast (R := ℝ), heq], by rw [heq]; field_simp⟩
+  · rw [Int.natCast_floor_eq_floor h1]
+    exact Or.inr ((Int.ceil_eq_floor_add_one_iff_notMem _).mpr hmem)
+
 /-- The greedy vector with `⌈1/M⌉ - 1` entries `M` followed by `1 - (⌈1/M⌉ - 1) * M` is the one
 with `⌊1/M⌋` entries `M` followed by `1 - ⌊1/M⌋ * M`: if `1/M` is an integer, both are `1/M`
 entries `M`, and otherwise `⌈1/M⌉ = ⌊1/M⌋ + 1`. -/
@@ -176,18 +188,10 @@ private theorem greedy_ceil_eq_floor {M : ℝ} (hM : 0 < M) (i : ℕ) :
     (if (i : ℤ) + 1 < ⌈1 / M⌉ then M
       else if (i : ℤ) + 1 = ⌈1 / M⌉ then 1 - (⌈1 / M⌉ - 1) * M else 0) =
     (if i < ⌊1 / M⌋₊ then M else if i = ⌊1 / M⌋₊ then 1 - ⌊1 / M⌋₊ * M else 0) := by
-  have h1 : 0 ≤ 1 / M := by positivity
-  have hfl : (⌊1 / M⌋₊ : ℝ) ≤ 1 / M := Nat.floor_le h1
-  have hlt : 1 / M < ⌊1 / M⌋₊ + 1 := Nat.lt_floor_add_one _
-  set q := ⌊1 / M⌋₊ with hq
-  rcases eq_or_lt_of_le hfl with heq | hlt'
-  · have hceil : ⌈1 / M⌉ = (q : ℤ) := by rw [← heq, Int.ceil_natCast]
-    have hqM : (q : ℝ) * M = 1 := by rw [heq]; field_simp
-    rw [hceil]
+  rcases ceil_eq_floor_or_floor_add_one hM with ⟨hceil, hqM⟩ | hceil
+  · rw [hceil]
     split_ifs <;> first | rfl | omega | (push_cast; linarith)
-  · have hceil : ⌈1 / M⌉ = (q : ℤ) + 1 := by
-      rw [Int.ceil_eq_iff]; push_cast; constructor <;> linarith
-    rw [hceil]
+  · rw [hceil]
     split_ifs <;> first | rfl | omega | (push_cast; ring)
 
 /-- The greedy vector with `⌈1/M⌉ - 1` entries `M` followed by `1 - (⌈1/M⌉ - 1) * M`, for
@@ -444,18 +448,10 @@ private theorem upper_bound_sq_eq {M : ℝ} (hM : 0 < M) (hM1 : M ≤ 1) :
       1 - M * (⌈1 / M⌉ - 1) * (2 - ⌈1 / M⌉ * M) := by
   obtain ⟨hcast, hfr, -, -, -⟩ := floor_facts hM hM1
   rw [← hcast, hfr]
-  have h1 : 0 ≤ 1 / M := by positivity
-  have hfl : (⌊1 / M⌋₊ : ℝ) ≤ 1 / M := Nat.floor_le h1
-  have hlt : 1 / M < ⌊1 / M⌋₊ + 1 := Nat.lt_floor_add_one _
-  set q := ⌊1 / M⌋₊ with hq
-  rcases eq_or_lt_of_le hfl with heq | hlt'
-  · have hceil : ⌈1 / M⌉ = (q : ℤ) := by rw [← heq, Int.ceil_natCast]
-    have hqM : (q : ℝ) * M = 1 := by rw [heq]; field_simp
-    rw [hceil]; push_cast
+  rcases ceil_eq_floor_or_floor_add_one hM with ⟨hceil, hqM⟩ | hceil
+  · rw [hceil]; push_cast
     linear_combination (2 * M) * hqM
-  · have hceil : ⌈1 / M⌉ = (q : ℤ) + 1 := by
-      rw [Int.ceil_eq_iff]; push_cast; constructor <;> linarith
-    rw [hceil]; push_cast
+  · rw [hceil]; push_cast
     ring
 
 /-- **Majorization bounds on homozygosity given the most frequent allele.** A frequency vector
