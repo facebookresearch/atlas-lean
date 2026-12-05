@@ -11,3 +11,5 @@ Free groups and free metabelian groups: subgroups (inert, compressed, retracts, 
 - [Free group](free-group.md)
 - [Free products and decomposition theorems](free-products/README.md)
 - [Residual properties of free groups](residual-properties-of-free-groups/README.md)
+- [Reduced words and normal forms](reduced-words-and-normal-forms/README.md)
+- [Free groups and actions on trees](free-groups-and-actions-on-trees/README.md)
