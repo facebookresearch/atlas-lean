@@ -82,7 +82,7 @@ through a fitness that agrees with the given one near the singular strategy.
 
 * Y. Yang, C. Ma and J. Zu, *Coevolutionary dynamics of host-pathogen interaction with
   density-dependent mortality*, J. Math. Biol. 85 (2022), article 15, equations (5)–(18),
-  Theorems 1 and 2, and §3.1.2. <https://doi.org/10.1007/s00285-022-01782-8>
+  §3.1.1 and Theorems 1 and 2. <https://doi.org/10.1007/s00285-022-01782-8>
 -/
 
 @[expose] public section
