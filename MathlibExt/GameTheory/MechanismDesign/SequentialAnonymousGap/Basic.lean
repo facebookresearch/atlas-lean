@@ -54,14 +54,16 @@ price `p` when the values are independent with probability laws `μ`. -/
 noncomputable def anonymousRevenue {ι : Type*} [Fintype ι] (μ : ι → Measure ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i, refuseProb (μ i) p)
 
-/-- Revenue of offering, in order, the prices `pᵢ` that are accepted with probabilities `sᵢ`.
-Entries are pairs `(pᵢ, sᵢ)`. -/
+/-- On a list of pairs `(pᵢ, sᵢ)`, sum each `pᵢ sᵢ` times the product of earlier `1 - sⱼ`.
+This is the expected first payment when each `sᵢ` is the probability of accepting conditional
+on reaching that offer, as for distinct independent buyers at fixed prices. -/
 noncomputable def seqRevenueList : List (ℝ × ℝ) → ℝ
   | [] => 0
   | a :: l => a.1 * a.2 + (1 - a.2) * seqRevenueList l
 
-/-- The revenue formula `seqRevenueList` of a sequential posted-price mechanism visiting `order`
-with prices `price`, at the acceptance probabilities `Pr[bᵢ ≥ priceᵢ]`. -/
+/-- Apply `seqRevenueList` to `order` using the prices `price` and marginal acceptance
+probabilities `Pr[bᵢ ≥ priceᵢ]`. A repeated entry contributes again to this formula; the
+independent-buyer interpretation uses each buyer at most once. -/
 noncomputable def seqRevenue {ι : Type*} (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ) :
     ℝ :=
   seqRevenueList (order.map fun i => (price i, acceptProb (μ i) (price i)))
