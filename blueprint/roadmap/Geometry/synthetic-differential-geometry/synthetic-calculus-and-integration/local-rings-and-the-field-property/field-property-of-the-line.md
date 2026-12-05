@@ -15,6 +15,7 @@ it is compatible with the Kock–Lawvere axiom.
 ## Depends on
 
 - [Elementary topos](../../../../CategoryTheory/topos-theory/elementary-toposes/is-topos.md)
+- [Commutative ring object in a cartesian monoidal category](../../../../CategoryTheory/monoidal-categories/commutative-ring-object.md)
 
 ## Proof depends on
 
