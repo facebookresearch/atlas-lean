@@ -39,7 +39,7 @@ QUESTION: is there a subset `U' ⊆ U` such that if `u ∈ U'` and `u' < u`, the
 such that `∑_{u ∈ U'} s(u) ≤ B` and `∑_{u ∈ U'} v(u) ≥ K`?
 
 This is the restriction of [MP12] PARTIALLY ORDERED KNAPSACK
-(`WantedExt.Complexity.NPComplete.PartiallyOrderedKnapsackWanted`) stated in its comment. The
+(`CSLibExt.Complexity.NPComplete.PartiallyOrderedKnapsackDefs`) stated in its comment. The
 instance type (the elements as `(s(u), v(u))` pairs, the order pairs, `B`, `K`),
 `PartiallyOrderedKnapsack.WellFormed` (the listed pairs form a strict partial order on the
 elements, positive sizes, values and bounds) and `PartiallyOrderedKnapsackFeasible` are reused

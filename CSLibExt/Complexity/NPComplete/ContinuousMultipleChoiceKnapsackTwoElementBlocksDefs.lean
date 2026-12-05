@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackDefs
+
+/-!
 # CONTINUOUS MULTIPLE CHOICE KNAPSACK with blocks of at most two elements: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackTwoElementBlocksWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a finite set `U`, for each `u ∈ U` a size `s(u) ∈ Z⁺` and a value `v(u) ∈ Z⁺`, a
+partition of `U` into disjoint sets `U₁, U₂, …, U_m` with `|Uᵢ| ≤ 2` for `1 ≤ i ≤ m`, and
+positive integers `B` and `K`.
+QUESTION: is there a choice of a unique element `uᵢ ∈ Uᵢ`, `1 ≤ i ≤ m`, and an assignment of
+rational numbers `rᵢ`, `0 ≤ rᵢ ≤ 1`, to these elements, such that `∑ rᵢ · s(uᵢ) ≤ B` and
+`∑ rᵢ · v(uᵢ) ≥ K`?
+
+This is the restriction of [MP11] CONTINUOUS MULTIPLE CHOICE KNAPSACK
+(`CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackDefs`) stated in its comment.
+The instance type (the blocks `Uᵢ` as lists of `(s(u), v(u))` pairs, `B`, `K`),
+`ContinuousMultipleChoiceKnapsack.WellFormed` (nonempty blocks, positive sizes, values and
+bounds) and `ContinuousMultipleChoiceKnapsackFeasible` are reused unchanged; the restriction
+`|Uᵢ| ≤ 2` is added to well-formedness. The comment also notes the problem is solvable by greedy
+algorithms when every `|Uᵢ| = 1`, so blocks of two elements are where hardness appears. Numbers
+use the binary encoding (the problem is solvable in pseudo-polynomial time).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +49,6 @@ T. Ibaraki, "Approximate algorithms for the multiple-choice continuous knapsack 
 Journal of the Operations Research Society of Japan 23 (1980), 28-63,
 doi:10.15807/jorsj.23.28.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackDefs
 
 @[expose] public section
 

@@ -10,3 +10,7 @@
 - [Gluing relation for the orientable normal form](orientable-rel.md)
 - [Gluing relation for the non-orientable normal form](non-orientable-rel.md)
 - [Classification of compact surfaces](classification-of-surfaces.md)
+
+## Noncompact surfaces
+
+- [Which ends carry genus?](which-ends-carry-genus.md)

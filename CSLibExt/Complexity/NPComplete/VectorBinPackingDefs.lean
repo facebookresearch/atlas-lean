@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Field.Rat
+
+/-!
 # VECTOR BIN PACKING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.VectorBinPackingWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
+INSTANCE: a dimension `d ≥ 2`, a list of `n` items, each a vector `v_j ∈ [0, 1]^d` with rational
+coordinates, and a positive integer `K`. QUESTION: can the items be partitioned into `K` bins
+(disjoint, possibly empty sets) such that in every bin the sum of the vectors is at most `1` in
+every coordinate?
+
+The `d`-dimensional vector packing problem of Garey, Graham, Johnson and Yao, in Woeginger's
+wording, as a decision problem with the number `K` of bins in the instance. A partition into
+`K` bins is an assignment `σ` of every item to one of the bins `0, …, K - 1`. Each coordinate is
+a rational number written as a pair `(p, q)` of naturals with `q > 0`, denoting `p / q`;
+`p ≤ q` makes it lie in `[0, 1]`. The dimension `d` is part of the instance (every item lists
+its `d` coordinates); the problem is NP-complete already for `d = 2`, and in the strong sense:
+BIN PACKING with capacity `B` and sizes `s(u) ≤ B` is the case of the vectors `(s(u) / B, 0)`
+(an item larger than `B` makes a BIN PACKING instance a no-instance).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 G. J. Woeginger, "There is no asymptotic PTAS for two-dimensional vector packing", Information
@@ -22,12 +51,6 @@ doi:10.1016/0097-3165(76)90001-7 (the model);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [SR1] BIN PACKING (the case `d = 1`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Order.Field.Rat
 
 @[expose] public section
 

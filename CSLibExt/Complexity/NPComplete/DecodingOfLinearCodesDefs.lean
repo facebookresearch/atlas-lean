@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.InformationTheory.Hamming
+
+/-!
 # DECODING OF LINEAR CODES: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.DecodingOfLinearCodesWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`. `ExactWeightCodewordDefs`,
+`FiniteFieldSubsetSumDefs` and `MinimumDistanceBinaryLinearCodeDefs` build on them.
+
+INSTANCE: an `n × m` matrix `A = (aᵢⱼ)` of 0's and 1's, a vector `y = (y₁, ..., yₘ)` of 0's
+and 1's, and a positive integer `K`. QUESTION: is there a 0-1 vector `x = (x₁, ..., xₙ)` with
+no more than `K` 1's such that, for `1 ≤ j ≤ m`, `∑ᵢ xᵢ aᵢⱼ ≡ yⱼ (mod 2)`?
+
+The matrix and vectors are read over `ZMod 2`, so the congruences are the vector equation
+`x ᵥ* A = y` (Mathlib's `Matrix.vecMul`), and the number of 1's of `x` is Mathlib's
+`hammingNorm x`. This is the COSET WEIGHTS problem of Berlekamp, McEliece, and van Tilborg.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,13 +41,6 @@ E. R. Berlekamp, R. J. McEliece, and H. C. A. van Tilborg, "On the inherent intr
 certain coding problems", IEEE Transactions on Information Theory 24 (1978), 384-386,
 doi:10.1109/TIT.1978.1055873 (COSET WEIGHTS).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.InformationTheory.Hamming
 
 @[expose] public section
 

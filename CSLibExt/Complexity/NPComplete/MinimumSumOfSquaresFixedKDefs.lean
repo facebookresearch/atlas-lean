@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumSumOfSquaresDefs
+
+/-!
 # MINIMUM SUM OF SQUARES with a fixed number K ≥ 2 of sets: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MinimumSumOfSquaresFixedKWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+For a fixed integer `K ≥ 2`: INSTANCE: a finite set `A`, a size `s(a) ∈ ℤ⁺` for each `a ∈ A`,
+and a positive integer `J`, where `K ≤ |A|`. QUESTION: can `A` be partitioned into `K` disjoint
+sets `A₁, A₂, …, A_K` such that `∑_{i=1}^{K} (∑_{a ∈ A_i} s(a))² ≤ J`?
+
+This is [SP19] (`CSLibExt.Complexity.NPComplete.MinimumSumOfSquaresDefs`) with `K` no longer
+part of the instance but a parameter of the problem, one problem for each `K`; the theorem
+states NP-completeness for every fixed `K ≥ 2`. The sizes, `J`, well-formedness (positive sizes,
+`K ≤ |A|`, positive `J`) and the question are those of that module, applied to `(s, K, J)`.
+NP-complete in the ordinary sense (the [SP19] comment: pseudo-polynomial for fixed `K`); all
+numbers use the binary encoding. For `K = 1` the question is a single comparison.
+
+Hardness for fixed `K ≥ 2`, from PARTITION (the [SP19] reference; the repository's PARTITION takes a
+list of natural numbers, possibly empty or with zeros): zero sizes do not affect a PARTITION
+instance, so drop them. If no size remains, the PARTITION instance is a yes-instance; output `K`
+elements of size 1 with `J = K` (one element per part). If one size remains or the remaining sum `S`
+is odd, it is a no-instance; output `K` elements of size 1 with `J = K - 1` (every partition has sum
+of squares at least `K`). Otherwise there are positive sizes `a₁, …, a_m` with `m ≥ 2` and even sum
+`S`; add `K - 2` elements of size `S / 2` and set `J = K (S / 2)²`. The `K` part sums add up to
+`K S / 2`, so by convexity the sum of squares is at least `K (S / 2)²`, with equality iff every part
+sums to `S / 2`. Since sizes are positive, an added element fills its part alone, so equality holds
+iff the original elements split into two parts of sum `S / 2` each, that is, iff the PARTITION
+instance is a yes-instance; and `K ≤ m + K - 2`. Membership in NP is inherited from [SP19]: the
+partition is a certificate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +53,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SP19] MINIMUM SUM OF 
 p. 225 ("Reference: Transformation from PARTITION or 3-PARTITION. Comment: [...] NP-complete in
 the ordinary sense and solvable in pseudo-polynomial time for any fixed K.").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumSumOfSquaresDefs
 
 @[expose] public section
 

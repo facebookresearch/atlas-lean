@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Karp.Partition
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CONSTRAINED PARTITION: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ConstrainedPartitionWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: a finite set `A`, a size `s(a) ∈ ℤ⁺` for each `a ∈ A`, an element `a₀ ∈ A`, a subset
+`S ⊆ A`, and a positive integer `K`. QUESTION: is there a partition of `A`, i.e. a subset
+`A' ⊆ A` with `∑_{a ∈ A'} s(a) = ∑_{a ∈ A - A'} s(a)`, such that at least `K` elements of `S`
+are on the same side of the partition as `a₀`?
+
+This is the decision version of MAXIMUM CONSTRAINED PARTITION in the compendium of Crescenzi
+and Kann (Zuckerman's CONSTRAINED MAX PARTITION, whose measure is `|C ∩ T|` over equal
+partitions `C` containing a given element `k`, with `T` the given subset). When `a₀ ∈ S` and
+`K = 1` the side condition always holds, so these instances are PARTITION with positive sizes.
+
+The sizes are a list, as in the proved PARTITION of
+`CSLibExt.Computability.Complexity.Karp.Partition` (whose instance type is reused); the
+elements of `A` are the positions `0, …, |A| - 1`. `a₀` is a position and `S` a list of
+positions (a repeated position denotes the same element). `A'` is a set of positions; an
+element `a` is on the same side as `a₀` when `a ∈ A' ↔ a₀ ∈ A'`. The sizes use the canonical
+binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -20,12 +52,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the The
 NP-Completeness*, W. H. Freeman (1979), problem [SP12] PARTITION (the special case `a₀ ∈ S`,
 `K = 1`).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Partition
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

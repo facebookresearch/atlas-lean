@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.PoissonDirichlet
 
 /-! Tests for the GEM and Poisson–Dirichlet laws: a concrete ranking, the first-coordinate
-mean and the a.e. summation as importing restatements, and the `θ = 0` boundary. -/
+mean, the a.e. summation and positivity as importing restatements, and the `θ = 0` boundary. -/
 
 open MeasureTheory Filter Finset Topology
 open scoped ENNReal
@@ -44,6 +44,11 @@ example {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X] {μ : Measure Ω
 
 example (θ : ℝ) (hθ : 0 < θ) : ∀ᵐ p ∂gemMeasure θ hθ, HasSum p 1 :=
   (ae_hasSum_gemMeasure θ hθ).mono fun _ h => h.2
+
+/-- Almost surely the first GEM weight lies in `(0, 1)`. -/
+example (θ : ℝ) (hθ : 0 < θ) : ∀ᵐ p ∂gemMeasure θ hθ, 0 < p 0 ∧ p 0 < 1 := by
+  filter_upwards [ae_gemMeasure_pos θ hθ] with p hp
+  exact ⟨(hp 0).1, by simpa using (hp 0).2⟩
 
 example {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {P : StickBreakingProcess μ X} {θ : ℝ} (hP : P.IsDirichlet θ) :

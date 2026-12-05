@@ -6,17 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # ADDITION CHAIN FOR A SEQUENCE: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.AdditionChainSequenceWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a sequence `n₁, …, nₘ` (`m ≥ 1`) of positive integers and a positive integer `K`.
+QUESTION: is there an addition chain `1 = a₀ < a₁ < ⋯ < a_r` with `r ≤ K` that contains every
+`nᵢ`, where each `aᵢ` with `i ≥ 1` is `aⱼ + a_k` for some `j, k < i` (`j = k` allowed)?
+
+Downey, Leong and Sethi (abstract) ask for the smallest number of additions needed to compute
+all of `n₁, …, nₘ` starting with 1, call this generalization of the addition chain problem
+(`m = 1`) the addition-sequence problem, and show that it is NP-complete. A chain
+`a₀, …, a_r` uses `r` additions, so the decision form asks for a chain of length `r ≤ K`.
+Chains are taken strictly increasing, as is usual for addition chains; this does not change
+the question, since deleting repeated values from a chain and sorting the rest gives a chain
+of no greater length containing the same numbers.
+
+Numbers use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Downey, B. Leong and R. Sethi, "Computing sequences with addition chains", SIAM Journal on
 Computing 10 (1981), 638-646, doi:10.1137/0210047.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

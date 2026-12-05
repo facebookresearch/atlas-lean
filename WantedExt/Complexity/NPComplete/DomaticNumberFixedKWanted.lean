@@ -34,7 +34,7 @@ INSTANCE: a graph `G = (V, E)`.
 QUESTION: is the domatic number of `G` at least `K`, i.e. can `V` be partitioned into `k ≥ K`
 disjoint sets `V₁, ..., Vₖ` such that each `Vᵢ` is a dominating set for `G`?
 
-This is DOMATIC NUMBER ([GT3], `DomaticNumberWanted`) with the bound `K` fixed instead of part
+This is DOMATIC NUMBER ([GT3], `DomaticNumberDefs`) with the bound `K` fixed instead of part
 of the instance. An instance is a graph `(n, E)`; it is decided as the DOMATIC NUMBER instance
 `(n, E, K)` (`withBound K`), whose `DomaticNumber.WellFormed` (simple edge list,
 `0 < K ≤ |V|`) and `DomaticNumber.DomaticNumberFeasible` are reused unchanged. A graph with

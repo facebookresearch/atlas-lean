@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INTEGER PROGRAMMING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.IntegerProgrammingWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`. `CostParametricLinearProgrammingDefs`,
+`KRelevancyDefs` and `NonnegativeIntegerSolutionLinearEquationsDefs` build on them.
+
+INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an
+integer, an `m`-tuple `c` of integers, and an integer `B`. QUESTION: is there an `m`-tuple `y`
+of integers such that `x · y ≤ b` for all `(x, b) ∈ X` and such that `c · y ≥ B`?
+
+Integers are encoded as pairs of naturals `(positive part, negative part)` standing for their
+difference, as in `ZeroOneILPWanted`; `m`-tuples are lists of length `m`, and `X` is a list of
+pairs. The variables `y` range over all of `ℤ` (no sign or `{0, 1}` restriction, which is what
+separates this problem from 0-1 INTEGER PROGRAMMING). Membership in NP is the Borosh-Treybig and
+Papadimitriou bound on the size of a smallest solution; the binary encoding of the numbers is
+the one the bound is stated for.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,10 +47,6 @@ Diophantine equations", Proceedings of the American Mathematical Society 55
 C. H. Papadimitriou, "On the complexity of integer programming", Journal of
 the ACM 28 (1981), 765-768, doi:10.1145/322276.322287.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,16 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SUBSET PRODUCT: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), SUBSET PRODUCT.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# SUBSET PRODUCT: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.SubsetProductWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
+
+A list of positive natural numbers and a target `T`. The question is whether some sublist has
+product exactly `T`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), SUBSET PRODUCT.
+-/
 
 @[expose] public section
 

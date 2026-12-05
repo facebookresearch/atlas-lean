@@ -29,12 +29,12 @@ open MetaMathlibExt.Complexity.NPComplete.ExpectedComponentSum
 /-!
 # EXPECTED COMPONENT SUM with 0/1 entries is NP-complete
 
-EXPECTED COMPONENT SUM ([SP18], `ExpectedComponentSumWanted`) restricted to vectors whose
+EXPECTED COMPONENT SUM ([SP18], `ExpectedComponentSumDefs`) restricted to vectors whose
 entries are all `0` or `1`. INSTANCE: a collection `C` of `m`-dimensional vectors with entries
 in `{0, 1}`, positive integers `K` and `B`. QUESTION: is there a partition of `C` into disjoint
 sets `C₁, …, C_K` such that `∑_{i=1}^{K} max_{1 ≤ j ≤ m} (∑_{v ∈ C_i} v_j) ≥ B`?
 
-The instance, the component sum and the question are those of `ExpectedComponentSumWanted`;
+The instance, the component sum and the question are those of `ExpectedComponentSumDefs`;
 only the restriction is new, in `WellFormed`.
 
 Encoding: the instance is decoded from a bitstring with the repository's

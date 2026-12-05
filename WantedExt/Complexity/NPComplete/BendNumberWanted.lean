@@ -55,13 +55,13 @@ Hence `G` has a planar orthogonal drawing with at most `K` bends exactly when fo
 with `∑ k_e ≤ K` the subdivision is rectilinear planar.
 
 Encoding: the graph is given by its vertex count `n` (vertices `0, …, n - 1`) and an edge list,
-well-formed as in `RectilinearPlanarityWanted` (a simple edge list). For counts `ks` (one per
+well-formed as in `RectilinearPlanarityDefs` (a simple edge list). For counts `ks` (one per
 listed edge) the subdivision has vertices `0, …, n + ∑ ks - 1`: the `k = ks[j]` new vertices of
 edge `j = (u, v)` are `o, …, o + k - 1` with `o = n + ks[0] + … + ks[j - 1]`, and the edge is
 replaced by the path `u, o, …, o + k - 1, v` (`subdivisionEdges`). Crescenzi and Kann list the
 input as a directed planar graph; edge directions play no part in orthogonal drawings, and a
 graph with an orthogonal drawing is planar, so stating the problem over all graphs, as
-`RectilinearPlanarityWanted` does, gives the same language. `K` is a positive integer, as in the
+`RectilinearPlanarityDefs` does, gives the same language. `K` is a positive integer, as in the
 catalog's decision problem.
 The instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed

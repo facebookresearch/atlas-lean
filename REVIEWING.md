@@ -34,6 +34,24 @@ Review priorities, in order:
 
 ## Workflow
 
+The Codex review that a maintainer requests with an `@codex` comment needs no
+claim. For any other independent review, even one you were asked for, follow
+step 1 of [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md). If you
+have no claim yet, read the pull request's comments and reviews, skip it if
+another reviewer has claimed or reviewed it unless that step makes an exception,
+and otherwise claim the review with a comment. Once you have a claim, including
+one posted for you, read the comments and reviews again, and withdraw yours if a
+claim made before it wins under the same test. If you withdraw after posting a
+change request, list its findings still open in a comment that hands them to the
+reviewer whose claim stands, and keep the change request until that reviewer
+replies that each one is fixed, does not apply, or stands in a change request of
+their own; then dismiss it with a note that links the reply, or ask a maintainer
+to dismiss it if you cannot. With no finding still open, dismiss it at once. If
+another reviewer hands you its findings that way, check each against the current
+head and reply with the outcome for each, putting those that still apply in a
+change request of your own, or in your Comment review if you must give your
+verdict as one, and reply again once they are fixed.
+
 1. Record the base and head commits, changed files, and claimed scope.
 2. State the intended mathematical claim in ordinary language, inspect its
    authoritative source when applicable, and compare the statement with the
@@ -134,7 +152,7 @@ only warns about, what `autoform audit` reports, and what only a reader can:
 | **Planned pages** | Is the result unambiguous, and are its prerequisites complete? | Check the statement against its cited source as you would against a declaration ([Mathematical faithfulness](#mathematical-faithfulness)), and that its `## Depends on` and `## Proof depends on` leave no gap. |
 | **Expansions** | Do the new pages cover the node at a sensible granularity? | Each wanted statement is faithful to its source, and each step of [Expanding a node](docs/BLUEPRINT.md#expanding-a-node) was followed: the order among new planned pages is right, no link still points at the node, and no page became a wanted statement too early. |
 | **Duplicates** | Is this result already a page or a declaration? | Search before accepting a new page; two pages for one declaration are a finding. |
-| **Prose and citations** | Will the page stay true, and are its sources real? | No prose about the library's state ("the Lean proof", "not formalized"). Each citation is checked against the cited edition, including theorem numbers. |
+| **Prose and citations** | Will the page stay true, and are its sources real? | No prose about the library's state ("the Lean proof", "not formalized"). Each citation is checked against the cited edition, including theorem numbers. A planned page, a statement page with no Lean link (held pages included; folder pages are outside the rule, and a card's follows [cards.md](docs/cards.md)), follows [Rest on settled sources](docs/BLUEPRINT.md#writing-pages): a new one stays out of the pull request until sources settle its statement, and any clause whose mathematics a pull request adds or changes on one rests on a settling source; a clause whose mathematics a pull request leaves as it is, and the restatement that a hold or an unlink needs, are not held up; any other clause added or changed on such a page rests on a settling source. |
 | **Cards** | Is each card one idea a reader would look for? | Its main statement is that idea stated exactly, its opening states it faithfully, its `## Idea` helps a learner, and its importance and level are right. A stronger, weaker or special form of the main statement belongs in the card only with a reason in its `## Statements` item. Links to other cards are teaching links under `## Background` ([Cards](docs/BLUEPRINT.md#cards)); a card never carries dependency sections. |
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 

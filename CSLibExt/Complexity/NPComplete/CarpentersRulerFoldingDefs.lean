@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CARPENTER'S RULER FOLDING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CarpentersRulerFoldingWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a nonempty sequence of positive integer link lengths `l₁, …, lₙ` (`n ≥ 1`; a carpenter's
+ruler: rigid links joined end to end by hinges) and a positive integer `K`.
+QUESTION: can the ruler be folded, each hinge either straight or folded completely (angle `0` or
+`180` degrees), so that its folded length is at most `K`?
+
+On the line, a folding chooses a direction `±1` for every link: the joints sit at the positions
+`p₀ = 0` and `pⱼ = pⱼ₋₁ ± lⱼ`, and the folded ruler occupies the interval from the least to the
+greatest joint position, so its folded length is `maxⱼ pⱼ - minⱼ pⱼ`. The folded length is at most
+`K` exactly when every two joint positions differ by at most `K` (`RulerFoldingFeasible`). The
+direction of the first link is immaterial (reversing all directions mirrors the folding).
+
+Hopcroft, Joseph and Whitesides prove the problem NP-complete by a reduction from PARTITION; it is
+NP-complete in the ordinary sense (a pseudo-polynomial dynamic program exists), so link lengths
+and `K` use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Hopcroft, D. Joseph and S. Whitesides, "On the movement of robot arms in 2-dimensional bounded
@@ -19,10 +47,6 @@ Computational Geometry*, MSRI Publications 52, Cambridge University Press (2005)
 (introduction: the problem "was first posed in [Hopcroft et al. 1985], where the authors proved
 that the problem is NP-complete using a reduction from the NP-complete problem PARTITION").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

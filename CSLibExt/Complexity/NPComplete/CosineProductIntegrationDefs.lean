@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+/-!
 # COSINE PRODUCT INTEGRATION (nonzero form): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CosineProductIntegrationWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a sequence `(a₁, ..., aₙ)` of integers. QUESTION: is
+`∫₀^{2π} ∏ᵢ cos(aᵢ θ) dθ ≠ 0`?
+
+Garey and Johnson's [AN14] asks whether this integral is `= 0`. That question is the complement
+of the one stated here; this module states the nonzero form, which is the NP-complete one.
+
+Derivation from PARTITION: writing `cos(aθ) = (e^{iaθ} + e^{-iaθ}) / 2`, the integral equals
+`2π · 2⁻ⁿ` times the number of sign vectors `ε ∈ {±1}ⁿ` with `∑ εᵢ aᵢ = 0` (Rass 2017,
+Section 1). So it is nonzero exactly when the `|aᵢ|` split into two parts of equal sum, which
+is PARTITION (Karp 1972) up to signs; Garey and Johnson credit the transformation from PARTITION
+to Plaisted (1976). Guessing the signs puts the nonzero form in NP, while the `= 0` form is the
+complement of PARTITION, a coNP question.
+
+Each integer is encoded as a pair of naturals `(positive part, negative part)` representing
+their difference, with one of the two parts zero, so every integer has exactly one encoding.
+The numbers use the canonical binary encoding; the problem is NP-complete in the weak sense.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -24,12 +56,6 @@ S. Rass, "Towards a physical oracle for the Partition problem using analogue
 computing", arXiv:1705.01826 (2017), Section 1 (the Fourier identity below and
 its link to PARTITION).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 @[expose] public section
 

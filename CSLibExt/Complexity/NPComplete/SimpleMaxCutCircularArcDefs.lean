@@ -6,8 +6,50 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DomaticNumberCircularArcDefs
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
 # SIMPLE MAX CUT for circular-arc graphs: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.SimpleMaxCutCircularArcWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a circular-arc graph `G = (V, E)`, that is, the intersection graph of a family of arcs
+of a circle, and a positive integer `K`.
+QUESTION: is there a partition of `V` into two sets with at least `K` edges between them?
+
+This is SIMPLE MAX CUT (MAX CUT with all edge weights one) restricted to circular-arc graphs,
+an entry of Johnson's Table 1 that de Figueiredo, de Melo, Sasaki and Silva resolve as
+NP-complete by Adhikary, Bose, Mukherjee and Roy: they prove SIMPLE MAX CUT NP-complete on
+interval graphs, and every interval graph is a circular-arc graph (replace the interval
+endpoints by their ranks `0, …, 2|V| - 1` and use the intervals as arcs that do not wrap).
+The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
+(`MaxCutDefs`, whose question counts edges), reused as in
+`SimpleMaxCutUndirectedPathGraphsWanted`; the restriction adds to `WellFormed` that
+`Cslib.Complexity.Karp.edgeGraph` is a circular-arc graph, and `0 < K`.
+
+"Circular-arc graph" is the repository's predicate `DomaticNumberCircularArc.IsCircularArcGraph`
+(stated for the same instance type `ℕ × List (ℕ × ℕ) × ℕ`; it reads only the vertex count and
+the edge list): for some `L`, the vertices carry closed arcs with endpoints among the `L` points
+of the circle such that two distinct vertices are adjacent exactly when their arcs meet.
+
+Membership in NP: a cut is a polynomial certificate. Vertices outside the edge list are
+isolated and do not affect the cut. A graph with an isolated vertex is a circular-arc graph
+exactly when the remaining graph is an interval graph (cut the circle inside the isolated
+vertex's arc), so class membership is decided on the non-isolated vertices, by McConnell's
+circular-arc recognition when there is no isolated vertex and by Booth and Lueker's interval
+recognition otherwise; the binary vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6 (1985),
@@ -24,13 +66,6 @@ K. S. Booth and G. S. Lueker, "Testing for the consecutive ones property, interv
 graph planarity using PQ-tree algorithms", Journal of Computer and System Sciences 13 (1976),
 335-379, doi:10.1016/S0022-0000(76)80045-1.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DomaticNumberCircularArcDefs
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 

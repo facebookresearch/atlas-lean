@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+
+/-!
 # INTEGER EXPRESSION MEMBERSHIP: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.IntegerExpressionMembershipWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: an integer expression `e` over the operations `∪` and `+`, where the binary
+representation of a positive integer `n` is an integer expression representing `{n}`, and if
+`f` and `g` are integer expressions representing the sets `F` and `G`, then `f ∪ g` represents
+`F ∪ G` and `f + g` represents `{m + n : m ∈ F, n ∈ G}`; and a positive integer `K`.
+QUESTION: is `K` in the set represented by `e`?
+
+Integer expressions are the trees `IntExpr` (no sharing of subexpressions), and the set an
+expression represents is `IntExpr.denote`, with `+` Mathlib's pointwise addition of sets. The
+instance gives `e` as its prefix (Polish) token list `IntExpr.tokens`, which determines the tree
+uniquely: `(0, n)` is the number `n`, `(1, 0)` is `∪` and `(2, 0)` is `+`, each operator followed
+by the tokens of its two operands. Numbers, including `K`, use the canonical binary encoding, so
+this is the binary-encoded problem (NP-complete in the ordinary sense, with a
+pseudo-polynomial algorithm).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,11 +48,6 @@ P. McKenzie and K. W. Wagner, "The complexity of membership problems for circuit
 over sets of natural numbers", Computational Complexity 16 (2007), 211-244,
 doi:10.1007/s00037-007-0229-6, Theorem 2.3(i) (`MF(∪, +)` is NP-complete).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 
 @[expose] public section
 
@@ -54,7 +77,10 @@ def IntExpr.tokens : IntExpr → List (ℕ × ℕ)
   | .union f g => (1, 0) :: (f.tokens ++ g.tokens)
   | .plus f g => (2, 0) :: (f.tokens ++ g.tokens)
 
-/-- An instance: the prefix token list of the expression `e`, and the target `K`. -/
+/-- An instance: a raw list of natural pairs, read as the prefix token list of an integer
+expression `e`, and the target `K`. The list may be empty or fail to be the token list of an
+expression, and a number token `(0, n)` may carry `n = 0`; that the list is the token list of
+an expression with positive numbers and that `0 < K` belong to `WellFormed`. -/
 abbrev IntegerExpressionMembershipInstance := List (ℕ × ℕ) × ℕ
 
 /-- Well-formedness of an instance: the token list is the prefix token list of an integer

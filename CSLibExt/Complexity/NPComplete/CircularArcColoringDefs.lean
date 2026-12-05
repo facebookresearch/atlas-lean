@@ -6,8 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # GRAPH K-COLORABILITY of circular-arc graphs: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CircularArcColoringWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`. `DomaticNumberCircularArcDefs` builds on them.
+
+An instance is a finite family of arcs on a circle, which represents its intersection graph
+(one vertex per arc, two vertices adjacent when their arcs meet), and a positive integer
+`K ≤ |V|`. The question is whether the intersection graph is `K`-colorable: can the arcs be
+colored with `K` colors so that intersecting arcs get different colors? Garey, Johnson, Miller
+and Papadimitriou (1980) proved this NP-complete; for each fixed `K` it is polynomial.
+
+Arcs are closed and their endpoints are among `L` points `0, …, L - 1` placed in clockwise
+order on the circle; every finite family of closed arcs can be put in this form without
+changing which arcs meet, by numbering the distinct endpoints in clockwise order. The arc
+`(a, b)` runs clockwise from `a` to `b`: it contains the points `a, a + 1, …, b` when `a ≤ b`,
+and wraps through `L - 1` and `0` when `b < a`. Two closed arcs with endpoints among the points
+meet if and only if they share one of the points. The family is a list, so two vertices may
+carry the same arc.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,10 +44,6 @@ M. R. Garey, D. S. Johnson, G. L. Miller and C. H. Papadimitriou, "The complexit
 circular arcs and chords", SIAM Journal on Algebraic and Discrete Methods 1(2) (1980), 216-227,
 doi:10.1137/0601025.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

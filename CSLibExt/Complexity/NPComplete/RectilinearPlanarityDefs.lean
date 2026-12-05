@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# RECTILINEAR PLANARITY TESTING: definitions
-
-Source:
-A. Garg and R. Tamassia, "On the computational complexity of upward and rectilinear planarity
-testing", SIAM Journal on Computing 31 (2001), 601-625, doi:10.1137/S0097539794277123.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -20,6 +13,41 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+
+/-!
+# RECTILINEAR PLANARITY TESTING: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.RectilinearPlanarityWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`. `BendNumberDefs` builds on them.
+
+"An undirected graph is rectilinear planar if it can be drawn in the plane such that every edge
+is a horizontal or vertical segment and no two edges cross" (Garg and Tamassia).
+
+INSTANCE: an undirected graph `G = (V, E)`.
+QUESTION: is `G` rectilinear planar?
+
+A drawing places each vertex at a point of `ℝ × ℝ`, injectively, and draws each edge as the
+closed straight-line segment between its endpoints (MathlibExt's `SimpleGraph.Segment`). It is
+rectilinear when every edge is horizontal or vertical (its endpoints share the first or the
+second coordinate), and it has no crossing when two different edges meet only at common
+endpoints and no vertex lies on an edge except at the edge's own endpoints. The edge-crossing
+condition is the one of MathlibExt's straight-line planarity predicate `SimpleGraph.IsPlanar`,
+so a rectilinear planar graph is planar. Every rectilinear planar graph
+has maximum degree at most `4`: two edges leaving a vertex in the same of the four axis
+directions overlap.
+
+The graph is given by its vertex count `n` (vertices `0, …, n - 1`) and an edge list, as a
+`SimpleGraph (Fin n)` through `Cslib.Complexity.Karp.edgeGraph`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+A. Garg and R. Tamassia, "On the computational complexity of upward and rectilinear planarity
+testing", SIAM Journal on Computing 31 (2001), 601-625, doi:10.1137/S0097539794277123.
+-/
 
 @[expose] public section
 

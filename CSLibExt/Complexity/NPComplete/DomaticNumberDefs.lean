@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Domination
+
+/-!
 # DOMATIC NUMBER: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.DomaticNumberWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`. `DomaticNumberCircularArcDefs` and `DomaticNumberFixedKDefs`
+build on them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is the domatic
+number of `G` at least `K`, i.e. can `V` be partitioned into `k ≥ K` disjoint sets
+`V₁, ..., Vₖ` such that each `Vᵢ` is a dominating set for `G` (every vertex lies in `Vᵢ` or is
+adjacent to a vertex of `Vᵢ`)?
+
+The partition is given by the map `c : V → Fin k` sending each vertex to the index of its
+block, so `Vⱼ = c⁻¹(j)`; "dominating set" is `SimpleGraph.IsDominating`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,13 +44,6 @@ families", Information Processing Letters 49 (1994), 51-56,
 doi:10.1016/0020-0190(94)90054-X (a published proof, already for split graphs
 and for bipartite graphs).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
 
 @[expose] public section
 

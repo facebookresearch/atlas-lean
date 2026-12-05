@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ExpectedComponentSumZeroOneDefs
+
+/-!
 # EXPECTED COMPONENT SUM, upper-bound variant with K = 3 and 0/1 entries,: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ExpectedComponentSumUpperBoundThreeWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
+The variant of EXPECTED COMPONENT SUM ([SP18], `ExpectedComponentSumWanted`) that asks for a
+partition into `K` non-empty sets with component sum at most `B`, with `K = 3` and all
+entries in `{0, 1}`. INSTANCE: a collection `C` of `m`-dimensional vectors with entries in
+`{0, 1}`, `K = 3`, and a positive integer `B`. QUESTION: is there a partition of `C` into
+three non-empty disjoint sets `C₁, C₂, C₃` such that
+`∑_{i=1}^{3} max_{1 ≤ j ≤ m} (∑_{v ∈ C_i} v_j) ≤ B`?
+
+The instance and the component sum are those of `ExpectedComponentSumWanted`, and the
+restriction to 0/1 entries is `ExpectedComponentSumZeroOne.WellFormed`; `K = 3` is a
+well-formedness condition. A partition into non-empty sets `C_k = f⁻¹(k)` is a surjective
+`f : Fin |C| → Fin K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +42,6 @@ pp. 224-225 (comment: "The variant in which we ask for a partition with K non-em
 yields a sum of B or less is NP-complete even if K is fixed at 3 and all entries are 0's and
 1's.").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ExpectedComponentSumZeroOneDefs
 
 @[expose] public section
 

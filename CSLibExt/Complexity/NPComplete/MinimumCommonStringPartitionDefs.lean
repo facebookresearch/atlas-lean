@@ -6,18 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM COMMON STRING PARTITION: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MinimumCommonStringPartitionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+A partition of a string `A` is a sequence `P = (P₁, P₂, …, P_m)` of strings, the blocks, whose
+concatenation `P₁ P₂ ⋯ P_m` is `A`. For a partition `P` of `A` and a partition `Q` of `B`, the
+pair `⟨P, Q⟩` is a common partition of `A` and `B` if `Q` is a permutation of `P`; its number
+of blocks is `m`. Two strings are related if every letter occurs the same number of times in
+both, the necessary and sufficient condition for a common partition to exist. INSTANCE: two
+related strings `A` and `B` and a non-negative integer `K`. QUESTION: is there a common
+partition of `A` and `B` with at most `K` blocks?
+
+This is the decision version of MCSP (find a common partition with the minimum number of
+blocks). Letters are natural numbers (the alphabet is unbounded), strings are lists of letters,
+and a partition is the list of its blocks. Related strings are lists that are permutations of
+each other.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Goldstein, P. Kolman and J. Zheng, "Minimum common string partition problem: hardness and
 approximations", Electronic Journal of Combinatorics 12 (2005), #R50, doi:10.37236/1947,
 Theorem 2.2.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

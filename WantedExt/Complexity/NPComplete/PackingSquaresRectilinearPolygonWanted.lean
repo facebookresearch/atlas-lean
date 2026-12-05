@@ -61,7 +61,7 @@ individual cells forming the interior of `P`". The polygon is accordingly the li
 `(a, b) ∈ ℕ × ℕ`, the cell `[a, a + 1] × [b, b + 1]`, and it must be a polyomino: a nonempty set
 of cells connected through shared edges, the repository's `isPolycubeCells 2` applied to the
 cells as lattice points (`PolyominoPacking.pieceCells`, as for the pieces of
-`PolyominoPackingWanted`); holes are allowed. The input size bounds the area, which the
+`PolyominoPackingDefs`); holes are allowed. The input size bounds the area, which the
 reductions keep polynomial (the problem is NP-complete in the strong sense). A square is placed
 with its lower-left cell at `c` and covers the cells
 `Set.Ico c.1 (c.1 + d) ×ˢ Set.Ico c.2 (c.2 + d)`; squares must lie in the polygon and may not

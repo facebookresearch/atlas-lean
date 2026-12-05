@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DomaticNumberDefs
+
+/-!
 # DOMATIC NUMBER for fixed K ≥ 3: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.DomaticNumberFixedKWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+For a fixed integer `K ≥ 3`:
+
+INSTANCE: a graph `G = (V, E)`.
+QUESTION: is the domatic number of `G` at least `K`, i.e. can `V` be partitioned into `k ≥ K`
+disjoint sets `V₁, ..., Vₖ` such that each `Vᵢ` is a dominating set for `G`?
+
+This is DOMATIC NUMBER ([GT3], `DomaticNumberDefs`) with the bound `K` fixed instead of part
+of the instance. An instance is a graph `(n, E)`; it is decided as the DOMATIC NUMBER instance
+`(n, E, K)` (`withBound K`), whose `DomaticNumber.WellFormed` (simple edge list,
+`0 < K ≤ |V|`) and `DomaticNumber.DomaticNumberFeasible` are reused unchanged. A graph with
+fewer than `K` vertices is therefore a no-instance: a partition of fewer than `K` vertices into
+`K` or more sets has an empty set, which dominates no nonempty graph. Garey and Johnson note
+that the domatic number is at least 2 unless `G` has an isolated vertex, so the fixed-`K`
+problem is easy for `K ≤ 2`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +44,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT3] DOMATIC NUMBER, 
 (comment: "Remains NP-complete for any fixed K ≥ 3"; reference: Garey, Johnson, and Tarjan,
 1976b).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DomaticNumberDefs
 
 @[expose] public section
 

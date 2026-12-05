@@ -6,16 +6,29 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# UNBOUNDED KNAPSACK: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), UNBOUNDED KNAPSACK.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# UNBOUNDED KNAPSACK: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnboundedKnapsackWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`. `IntegerKnapsackEqualSizeValueDefs` builds on them.
+
+Items with weights and values, a capacity, and a target value, with each item reusable any
+number of times. The question is whether multiplicities (a list of natural numbers, binary-
+sized) achieve total weight at most the capacity and total value at least the target.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), UNBOUNDED KNAPSACK.
+-/
 
 @[expose] public section
 

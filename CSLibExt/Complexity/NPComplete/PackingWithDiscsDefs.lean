@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Basic.Real.Basic
+public import CSLibExt.Complexity.NPComplete.PackingSquaresRectilinearPolygonDefs
+
+/-!
 # PACKING WITH DISCS: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.PackingWithDiscsWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
+Johnson's column states PACKING WITH SQUARES (INSTANCE: a rectilinear, not necessarily simply
+connected polygon `P`, positive integers `d` and `K`; QUESTION: can `K` disjoint `d × d` squares
+be placed inside `P` with their sides parallel to the axes?) for the application of cutting
+`2 × 2` blocks out of the functioning chips of a wafer, whose functioning parts "together form
+what is essentially a union of rectilinear polygons", and adds: "The problem of packing such an
+area with identical discs is also NP-complete" (Fowler, Paterson and Tanimoto 1981). This is the
+disc version:
+
+INSTANCE: a rectilinear polygon `P` (holes allowed) and positive integers `d` and `K`.
+QUESTION: can `K` non-overlapping discs of diameter `d` be placed inside `P`?
+
+The instance and its well-formedness are those of `PackingSquaresRectilinearPolygon`, reused
+here: the side `d` (here the diameter), the list of unit cells `[a, a + 1] × [b, b + 1]` of the
+grid forming `P` (a polyomino, holes allowed), and `K`. A disc of diameter `d` is placed with
+its center anywhere in the plane `ℝ × ℝ`; it lies inside `P` when every point at Euclidean
+distance at most `d / 2` from its center lies in one of the cells. Two discs do not overlap
+when their interiors are disjoint, i.e. their centers are at Euclidean distance at least `d`.
+Distances are written out as sums of squares, since `dist` on `ℝ × ℝ` is the sup distance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 3 (1982), 182-195,
@@ -16,12 +50,6 @@ R. J. Fowler, M. S. Paterson and S. L. Tanimoto, "Optimal packing and covering i
 NP-complete", Information Processing Letters 12 (1981), 133-137,
 doi:10.1016/0020-0190(81)90111-3.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Real.Basic
-public import CSLibExt.Complexity.NPComplete.PackingSquaresRectilinearPolygonDefs
 
 @[expose] public section
 

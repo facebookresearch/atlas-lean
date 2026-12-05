@@ -16,7 +16,7 @@ $D$ is nondecreasing and concave in $N$, with increments $D(N+1) - D(N) = \sum_x
 
 ## Proof depends on
 
-- [The Good–Turing identity for the missing mass](../../../not-yet-classified/good-turing/expect-missing-mass.md): the increment of the discovery curve
+- [The Good–Turing identity for the missing mass](../../../../Probability/statistical-estimation/capture-recapture-and-species-richness/good-turing/expect-missing-mass.md): the increment of the discovery curve
 
 ## Expansion
 

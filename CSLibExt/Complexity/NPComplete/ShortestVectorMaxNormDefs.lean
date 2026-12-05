@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SHORTEST VECTOR PROBLEM IN THE MAX NORM: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ShortestVectorMaxNormWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: a basis `(v₁, …, v_k)` for a lattice in `ℤᵏ`, and a positive integer `K`.
+QUESTION: does the lattice contain a vector `v = x₁v₁ + ⋯ + x_kv_k` with integers
+`(x₁, …, x_k) ≠ (0, …, 0)` and all coordinates of `v` bounded by `K` in absolute value, that is,
+`‖v‖_∞ ≤ K`?
+
+This is van Emde Boas's CLOSEST VECTOR problem (his name; today it is the shortest vector problem
+in the max norm), proved NP-complete in his Theorem 2. A basis for a lattice in `ℤᵏ` is a list
+of `k` linearly independent vectors of `ℤᵏ`; for `k` vectors of length `k` this is the
+nonvanishing of the `k × k` determinant. Each integer is encoded as a pair of naturals
+`(positive part, negative part)` representing their difference, and numbers use the canonical
+binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. van Emde Boas, "Another NP-complete partition problem and the complexity of computing short
@@ -17,11 +43,6 @@ D. Micciancio, "The shortest vector in a lattice is hard to approximate to withi
 constant", SIAM J. Comput. 30 (2001), 2008-2035, doi:10.1137/S0097539700373039, Section 1 and
 footnote 1 (van Emde Boas's "Closest Vector" is the shortest vector problem in the `ℓ∞` norm).
 -/
-module
-
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

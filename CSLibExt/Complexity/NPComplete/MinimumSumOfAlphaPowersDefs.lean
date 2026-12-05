@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # MINIMUM SUM OF `α`-TH POWERS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MinimumSumOfAlphaPowersWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+Fix an integer `α ≥ 2`. INSTANCE: a finite set `A`, a size `s(a) ∈ ℤ⁺` for each `a ∈ A`, and
+positive integers `K ≤ |A|` and `J`. QUESTION: can `A` be partitioned into `K` disjoint sets
+`A₁, A₂, …, A_K` such that `∑ᵢ (∑_{a ∈ Aᵢ} s(a))^α ≤ J`?
+
+This is Garey and Johnson's MINIMUM SUM OF SQUARES with the exponent `2` replaced by `α`, which
+their comment records as preserving NP-completeness for every fixed rational `α > 1`. The module
+states the integer exponents: for a non-integral `α` a certificate check must compare a sum of
+radicals with `J` exactly, whose complexity in the bit model is open (as for the sum of square
+roots), so membership in `NP` of the bitstring problem is not established for those `α`. `A` is
+the index set of the list of sizes, the partition is a map `f : A → Fin K` (`Aⱼ = f⁻¹(j)`), and
+the sum of `α`-th powers is computed in `ℕ`. A set `Aⱼ` may be empty,
+following Garey and Johnson's convention (their [SP18] comment says "`K` non-empty sets" when it
+means it); since `K ≤ |A|`, every size is positive and `x ↦ x^α` is superadditive, splitting a
+set never increases the sum, so requiring non-empty sets gives the same answer. The theorem is
+stated for each fixed `α`, as a binder with `2 ≤ α`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances. Numbers use the canonical binary
+encoding.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +46,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SP19] MINIMUM SUM OF 
 comment: NP-completeness is preserved if the exponent `2` is replaced by any fixed rational
 `α > 1` (stated here for the integer exponents `α ≥ 2`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 
