@@ -60,6 +60,12 @@ example : IsGreatest ((fun x : triangle.edgeSet → ℝ => ∑ e, x e) '' degree
 example : MathlibExt.Combinatorics.SquareAssignment.assignmentValue v X = 5 ∧
     (∀ σ : Equiv.Perm (Fin 2), X ≠ σ.permMatrix ℝ) := ⟨value_X, X_not_permMatrix⟩
 
+open MathlibExt.Combinatorics.SquareAssignment in
+example : (∃ σ : Equiv.Perm (Fin 2), 5 ≤ permValue v σ) ∧
+    IsGreatest (assignmentValue v '' (doublyStochastic ℝ (Fin 2) : Set _)) 7 := by
+  obtain ⟨σ, hσ⟩ := exists_perm_assignmentValue_le v X_mem
+  exact ⟨⟨σ, value_X ▸ hσ⟩, isGreatest_welfare⟩
+
 #eval MathlibExt.Analysis.Convex.RationalLPCertificate.checksLPGap 2 2 requirements ![4, 5]
   ![3, 2] ![1, 3] ![1, 1] 0
 #eval MathlibExt.Analysis.Convex.RationalLPCertificate.checksLPGap 2 2 requirements ![4, 5]
@@ -77,6 +83,9 @@ example : symmetricEconomy.excessDemand ![1 / 2, 1 / 2] = 0 := by
   norm_num
 
 -- Free disposal is weaker than clearing: E2 has a unique equilibrium but no clearing price.
+example (p : Fin 2 → ℝ) : E2.IsFreeDisposalEquilibrium p ↔ p = ![1, 0] :=
+  E2_isFreeDisposalEquilibrium_iff p
+
 example : (∃ p, E2.IsFreeDisposalEquilibrium p ∧ p = ![1, 0]) ∧
     ¬ ∃ p ∈ MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex (Fin 2),
       E2.excessDemand p = 0 := ⟨E2_equilibrium_price, E2_no_clear⟩
