@@ -119,20 +119,21 @@ theorem exists_eq_of_mem_expandedNodes {e : ℕ → Node K} {s : ℕ} {m : Node 
 /-- **Loss of DOO.** Let `P` be a hierarchical partition of `X` with branching factor `K`, `ℓ` a
 semi-metric on `X`, and `f : X → ℝ` locally smooth around a maximizer `x*` with respect to `ℓ`
 (`IsLocallySmoothAroundMax ℓ f`), with maximum `f* = f x*`. Let `δ` bound the diameters of the
-cells (`P.BoundsDiameters ℓ δ`), let the cells be well shaped for `ℓ` and `δ` with constant `ν`
-(`P.WellShaped ℓ δ ν`), and let `d ≥ 0` and `C > 0` satisfy the `ν`-near-optimality condition up
-to `δ 0` for `f` (`NearOptimalityCondition ℓ f ν (δ 0) d C`). For `n : ℕ`, let `h(n)` be the
-smallest integer `h ≥ 0` such that `n ≤ C * ∑_{l=0}^{h} δ l ^ (-d)`, the sum over
+cells (`P.BoundsDiameters ℓ δ`), let the cells be well shaped for `ℓ` and `δ` with a real
+constant `ν` (`P.WellShaped ℓ δ ν`), and let `d ≥ 0` and `C > 0` satisfy the `ν`-near-optimality
+condition up to `δ 0` for `f` (`NearOptimalityCondition ℓ f ν (δ 0) d C`). For `n : ℕ`, let
+`h(n)` be the smallest integer `h ≥ 0` such that `n ≤ C * ∑_{l=0}^{h} δ l ^ (-d)`, the sum over
 `Finset.range (h + 1)` of real powers (`Real.rpow`); it exists. Then every run of DOO with budget
 `n` whose b-values use `δ` (`P.IsDOORun f δ n e r`) returns the point `x(n) = P.center r.1 r.2`,
 whose loss `r_n = loss f (x(n))`, which is `f* - f (x(n))` (`loss_eq_max_sub`), satisfies
-`r_n ≤ δ (h(n))`. The bound is in terms of the number `n` of expansions.
+`r_n ≤ δ (h(n))`.
 
-The conclusion reads: some `hn` is the least element (`IsLeast`) of the set of the integers `h`
-with `n ≤ C * ∑_{l=0}^{h} δ l ^ (-d)`, and `loss f (x(n)) ≤ δ hn`. A least element is unique, so
-`hn` is `h(n)` and the bound holds at `h(n)`.
+The bound is in terms of the number `n` of expansions. The conclusion reads: some `hn` is the
+least element (`IsLeast`) of the set of the integers `h` with `n ≤ C * ∑_{l=0}^{h} δ l ^ (-d)`,
+and `loss f (x(n)) ≤ δ hn`. A least element is unique, so `hn` is `h(n)` and the bound holds at
+`h(n)`.
 
-The sources take `ν > 0`; the statement holds for every real `ν`, as an extension. -/
+The statement allows every real `ν`; the sources take `ν > 0`. -/
 theorem IsDOORun.exists_isLeast_and_loss_le {ℓ : SemiMetric X} {f : X → ℝ}
     (hf : IsLocallySmoothAroundMax ℓ f) {δ : ℕ → ℝ} (hδ : P.BoundsDiameters ℓ δ) {ν d C : ℝ}
     (hshape : P.WellShaped ℓ δ ν) (hcond : NearOptimalityCondition ℓ f ν (δ 0) d C)

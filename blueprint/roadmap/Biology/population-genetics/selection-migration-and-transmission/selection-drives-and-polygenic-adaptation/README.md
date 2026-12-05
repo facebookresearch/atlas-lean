@@ -16,3 +16,4 @@ Models of selection against introgressed ancestry, microbial growth under serial
 - [Speciation by mating preference](speciation-by-mating-preference/README.md)
 - [Recombination equation and the partitioning process](recombination-equation-and-partitioning-process/README.md)
 - [Selection–recombination equation](selection-recombination-equation/README.md)
+- [Continuous-time decay of linked introgressed ancestry](expected-frequency.md)
