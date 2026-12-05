@@ -29,10 +29,10 @@ large ones) is the combination of these lemmas, as the paper says. Here the pena
 `0 ≤ μ, δ < ∞`; the paper also allows `∞` (forbidding mismatches or deletions). `r(q)` is used
 for `q ≤ 1`: for `q > 1`, `P(S_k ≥ q k) = 0` and `r(q) = ∞`, which contributes `0` to `b`, and for
 every `q ≤ 1` the probability is at least `P(A₁ = B₁) ^ k > 0`, since `S_k = k ≥ q k` when all
-`k` letter pairs `(A_i, B_i)` agree. Not recorded here: Lemma 1 (the set
-`{a = 0}` "defines a line" separating `{a < 0}` from `{a > 0}`), whose notion of line the paper
-does not make precise, and the extensions to general scoring and Markov letters. Logarithms are
-natural. As in `LongestMatchShiftsWanted`, letters are indexed from `1`, and the shared
+`k` letter pairs `(A_i, B_i)` agree. `optScore_penalty_increase_bound` records the deterministic
+joint penalty inequality in Lemma 1 (p. 205). The separating zero level, the infinite-penalty
+cases and the extensions to general scoring and Markov letters are not stated here. Logarithms
+are natural. As in `LongestMatchShiftsWanted`, letters are indexed from `1`, and the shared
 `SequenceComparisonShared.IIDLetters` assumes nothing about the unused letters at index `0`.
 
 Sources: R. Arratia and M. S. Waterman, "A phase transition for the score in matching random
@@ -81,6 +81,16 @@ is the integer-valued counterpart, over alignments written as column lists; here
 `μ` and `δ` are real. -/
 noncomputable def optScore (μ δ : ℝ) (I J : List α) : ℝ :=
   sSup (alignScore μ δ I J '' {P | IsAlignment I.length J.length P})
+
+/-- For words of the same length `n`, increasing the mismatch penalty by `ε` and the
+per-letter deletion penalty by `ε / 2` reduces the optimal alignment score by at most
+`n ε`, for nonnegative finite penalties and `ε ≥ 0`.
+
+Source: Arratia and Waterman, *A phase transition for the score in matching random sequences
+allowing deletions*, Ann. Appl. Probab. 4 (1994), Lemma 1, p. 205. -/
+public theorem_wanted optScore_penalty_increase_bound (I J : List α)
+    (hLength : I.length = J.length) (μ δ ε : ℝ) (hμ : 0 ≤ μ) (hδ : 0 ≤ δ) (hε : 0 ≤ ε) :
+    optScore μ δ I J - (I.length : ℝ) * ε ≤ optScore (μ + ε) (δ + ε / 2) I J
 
 /-- The word `X_{i+1} … X_{i+len}`. -/
 def window (X : ℕ → α) (i len : ℕ) : List α :=
