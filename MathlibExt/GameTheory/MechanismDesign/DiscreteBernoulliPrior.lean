@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.IronedVirtualValuation
-public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -21,15 +21,29 @@ import Mathlib.Tactic.Ring
 
 /-! # Two-point priors: interpolation is not raw quantile regularity
 
-The law puts mass `1/h` at `h > 1` and the rest at zero. The polygonal curve joins
-`(0,0)`, `(1/h,1)`, and `(1,0)` and is concave. In contrast, the raw quantile revenue
-drops to zero immediately after the positive knot and is not concave. The law also
-has a positive atom, so it does not admit a density with respect to Lebesgue measure.
+For `1 < h`, the Bernoulli law `ProbabilityTheory.bernoulliMeasure h 0 w` with `w = 1/h` puts
+mass `1/h` at `h` and the rest at zero. The polygonal curve joining the revenue knots
+`(0,0)`, `(1/h,1)` and `(1,0)` of its finite prior is concave
+(`reciprocalBernoulliPrior_isRevenueCurve`, `reciprocalBernoulliPolygon_concave`). In contrast,
+the raw quantile revenue `q ↦ q · v(q)`, with `v(q)` the largest support value sold with
+probability at least `q`, drops to zero immediately after `q = 1/h` and is not concave
+(`reciprocalBernoulli_rawRevenue_not_concave`). The law has a positive atom, so it is not
+absolutely continuous with respect to Lebesgue measure.
+
+The contrast between the concave polygonal interpolation and the non-concave raw curve is
+this module's own observation; the two-point laws themselves are those of the irregular
+example of Alaei, Hartline, Niazadeh, Pountourakis and Yuan, used in `DiscreteBernoulliPricing`.
+
+## References
+
+* S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, "Optimal auctions vs.
+  anonymous pricing", *Games and Economic Behavior* 118 (2019), 494–510; arXiv:1507.02615v1,
+  §5, Proposition 5.1: values `h^i` with probability `h^(-i)`, and `0` otherwise.
 -/
 
 @[expose] public section
 
-open MeasureTheory Set Finset
+open MeasureTheory Set Finset ProbabilityTheory unitInterval
 open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
@@ -40,31 +54,7 @@ private lemma inv_pos_of_one_lt {h : ℝ} (hh : 1 < h) : 0 < h⁻¹ :=
 
 private lemma inv_lt_one_of_one_lt' {h : ℝ} (hh : 1 < h) : h⁻¹ < 1 := inv_lt_one_of_one_lt₀ hh
 
-/-- A two-point law, with high value `h` and high probability `1/h` when `1 < h`. -/
-noncomputable def reciprocalBernoulli (h : ℝ) : Measure ℝ :=
-  ENNReal.ofReal (1 - h⁻¹) • Measure.dirac 0 + ENNReal.ofReal h⁻¹ • Measure.dirac h
-
-/-- The reciprocal Bernoulli law is normalized when its two weights are positive. -/
-theorem isProbabilityMeasure_reciprocalBernoulli {h : ℝ} (hh : 1 < h) :
-    IsProbabilityMeasure (reciprocalBernoulli h) := by
-  constructor
-  simp only [reciprocalBernoulli, add_apply, smul_apply, measure_univ,
-    smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_add (sub_nonneg.mpr (inv_lt_one_of_one_lt' hh).le)
-    (inv_pos_of_one_lt hh).le, sub_add_cancel, ENNReal.ofReal_one]
-
-open Classical in
-/-- The real probability of a measurable event is the sum of the two included masses. -/
-theorem reciprocalBernoulli_real_apply {h : ℝ} (hh : 1 < h) {s : Set ℝ} (hs : MeasurableSet s) :
-    (reciprocalBernoulli h).real s =
-      (if 0 ∈ s then 1 - h⁻¹ else 0) + (if h ∈ s then h⁻¹ else 0) := by
-  classical
-  simp only [reciprocalBernoulli, measureReal_def, add_apply, smul_apply,
-    smul_eq_mul, Measure.dirac_apply' _ hs, Set.indicator, Pi.one_apply]
-  split_ifs <;> simp [ENNReal.toReal_add, ENNReal.toReal_ofReal,
-    (inv_pos_of_one_lt hh).le, (inv_lt_one_of_one_lt' hh).le]
-
-/-- The finite prior recording exactly the two values and masses of the law. -/
+/-- For `1 < h`, the finite prior with values `0 < h` and masses `1 - 1/h` and `1/h`. -/
 noncomputable def reciprocalBernoulliPrior (h : ℝ) (hh : 1 < h) : FiniteValuePrior 1 where
   value i := if i = 0 then 0 else h
   strictMono_value := by
@@ -77,23 +67,35 @@ noncomputable def reciprocalBernoulliPrior (h : ℝ) (hh : 1 < h) : FiniteValueP
     fin_cases i <;> simp [sub_pos.mpr (inv_lt_one_of_one_lt' hh), inv_pos_of_one_lt hh]
   sum_mass := by simp [Fin.sum_univ_two]
 
-/-- The prior's listed probabilities agree with the measure at its listed values. -/
-theorem reciprocalBernoulliPrior_mass_eq {h : ℝ} (hh : 1 < h) (i : Fin 2) :
-    (reciprocalBernoulli h).real {(reciprocalBernoulliPrior h hh).value i} =
+/-- For `1 < h` and `w = 1/h`, the prior's listed masses are the probabilities that the
+Bernoulli law with values `h` and `0` gives to the prior's listed values. -/
+theorem reciprocalBernoulliPrior_mass_eq {h : ℝ} (hh : 1 < h) {w : I} (hw : (w : ℝ) = h⁻¹)
+    (i : Fin 2) :
+    (bernoulliMeasure h 0 w).real {(reciprocalBernoulliPrior h hh).value i} =
       (reciprocalBernoulliPrior h hh).mass i := by
   have hn : h ≠ 0 := (zero_lt_one.trans hh).ne'
-  rw [reciprocalBernoulli_real_apply hh (measurableSet_singleton _)]
-  fin_cases i <;> simp [reciprocalBernoulliPrior, hn, Ne.symm hn]
+  fin_cases i
+  · simp [reciprocalBernoulliPrior, hn, hw]
+  · change (bernoulliMeasure h 0 w).real {h} = h⁻¹
+    rw [bernoulliMeasure_real_apply_of_mem_of_notMem w (measurableSet_singleton h) rfl
+      (by simpa using hn.symm), hw]
 
-/-- The positive atom rules out absolute continuity with respect to Lebesgue measure. -/
-theorem reciprocalBernoulli_not_absolutelyContinuous {h : ℝ} (hh : 1 < h) :
-    ¬ (reciprocalBernoulli h).AbsolutelyContinuous volume := by
+/-- A Bernoulli law on `ℝ` with a positive weight on its first value is not absolutely
+continuous with respect to Lebesgue measure: that value is an atom. -/
+theorem bernoulliMeasure_not_absolutelyContinuous {x y : ℝ} {w : I} (hw : 0 < (w : ℝ)) :
+    ¬ (bernoulliMeasure x y w).AbsolutelyContinuous volume := by
   intro hac
-  have hnull := hac (s := {h}) (by simp)
-  have ha := reciprocalBernoulli_real_apply hh (measurableSet_singleton h)
-  simp [measureReal_def, hnull, (zero_lt_one.trans hh).ne] at ha
+  have hnull := hac (s := {x}) (by simp)
+  have hle : (w : ℝ) ≤ (bernoulliMeasure x y w).real {x} := by
+    by_cases hy : y = x
+    · subst hy; simp [w.2.2]
+    · simp [hy]
+  rw [measureReal_def, hnull] at hle
+  simp at hle
+  linarith
 
-/-- The polygonal interpolation of the reciprocal Bernoulli revenue knots. -/
+/-- The curve `q ↦ min (h q) ((1 - q) / (1 - 1/h))`; for `1 < h` it joins `(0, 0)`, `(1/h, 1)`
+and `(1, 0)`. -/
 noncomputable def reciprocalBernoulliPolygon (h q : ℝ) : ℝ :=
   min (h * q) ((1 - q) / (1 - h⁻¹))
 
@@ -161,18 +163,22 @@ theorem reciprocalBernoulliPrior_isRevenueCurve {h : ℝ} (hh : 1 < h) :
     apply (le_div_iff₀ hd).2
     linarith [ht.2]
 
-/-- The un-interpolated upper quantile of the two-point support. -/
+/-- The value `h` when `q ≤ 1/h`, and `0` otherwise. -/
 noncomputable def reciprocalBernoulliUpperQuantile (h q : ℝ) : ℝ := if q ≤ h⁻¹ then h else 0
 
-/-- The raw upper quantile is the highest support price with sale probability at least `q`. -/
-theorem reciprocalBernoulliUpperQuantile_isGreatest {h q : ℝ} (hh : 1 < h) (hq : q ≤ 1) :
-    IsGreatest {v : ℝ | (v = 0 ∨ v = h) ∧ q ≤ (reciprocalBernoulli h).real (Ici v)}
+/-- For `1 < h`, `w = 1/h` and `q ≤ 1`, the raw upper quantile is the largest support value
+`v ∈ {0, h}` that the Bernoulli law sells with probability at least `q`. -/
+theorem reciprocalBernoulliUpperQuantile_isGreatest {h q : ℝ} (hh : 1 < h) {w : I}
+    (hw : (w : ℝ) = h⁻¹) (hq : q ≤ 1) :
+    IsGreatest {v : ℝ | (v = 0 ∨ v = h) ∧ q ≤ (bernoulliMeasure h 0 w).real (Ici v)}
       (reciprocalBernoulliUpperQuantile h q) := by
   have hpos := zero_lt_one.trans hh
-  have hs : (reciprocalBernoulli h).real (Ici h) = h⁻¹ := by
-    simp [reciprocalBernoulli_real_apply hh measurableSet_Ici, not_le.mpr hpos]
-  have hz : (reciprocalBernoulli h).real (Ici 0) = 1 := by
-    simp [reciprocalBernoulli_real_apply hh measurableSet_Ici, hpos.le]
+  have hs : (bernoulliMeasure h 0 w).real (Ici h) = h⁻¹ := by
+    rw [bernoulliMeasure_real_apply_of_mem_of_notMem w measurableSet_Ici (mem_Ici.2 le_rfl)
+      (by simpa using hpos), hw]
+  have hz : (bernoulliMeasure h 0 w).real (Ici 0) = 1 :=
+    bernoulliMeasure_real_apply_of_mem_of_mem w measurableSet_Ici (mem_Ici.2 hpos.le)
+      (mem_Ici.2 le_rfl)
   by_cases hq' : q ≤ h⁻¹
   · rw [reciprocalBernoulliUpperQuantile, ite_eq_left hq']
     refine ⟨⟨Or.inr rfl, hs ▸ hq'⟩, ?_⟩
@@ -185,7 +191,8 @@ theorem reciprocalBernoulliUpperQuantile_isGreatest {h q : ℝ} (hh : 1 < h) (hq
     · exact le_rfl
     · exact (hq' (hs ▸ hv)).elim
 
-/-- Multiplying the raw quantile by its quantile level does not give a concave curve. -/
+/-- For `1 < h`, the raw quantile revenue `q ↦ q · reciprocalBernoulliUpperQuantile h q` is not
+concave on `[0, 1]`. -/
 theorem reciprocalBernoulli_rawRevenue_not_concave {h : ℝ} (hh : 1 < h) :
     ¬ ConcaveOn ℝ (Icc 0 1) (fun q => q * reciprocalBernoulliUpperQuantile h q) := by
   intro hc
