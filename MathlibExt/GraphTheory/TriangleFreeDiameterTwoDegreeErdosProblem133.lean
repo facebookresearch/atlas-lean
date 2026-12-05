@@ -346,6 +346,10 @@ end
 arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
 all its degrees are strictly less than `K * √n`.
 
+The negative answer is due to D. Hanson and K. Seyffarth (1984, cited above): their triangle-free
+graphs of diameter at most two have maximum degree `O(√n)`, and Bloom records their bound as
+`√2 + o(1)` times `√n`.
+
 Source: T. F. Bloom, *Erdős Problems*, Problem #133, second question,
 https://www.erdosproblems.com/133. -/
 public theorem triangleFreeDiameterTwoDegreeSuperSqrt_refuted :
