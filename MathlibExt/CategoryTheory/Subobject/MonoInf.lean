@@ -65,11 +65,19 @@ theorem mappedSubobjectUnderlyingIso_inv_arrow (U : Subobject X) :
 variable [HasPullbacks C] [LocallySmall.{w} C] [WellPowered.{w} C]
   [HasWidePullbacks.{w} C]
 
+private lemma semilattice_iInf_le {A : C} {ι : Sort t} (U : ι → Subobject A) (i : ι) :
+    (⨅ k, U k) ≤ U i :=
+  Subobject.sInf_le (Set.range U) (U i) ⟨i, rfl⟩
+
+private lemma semilattice_le_iInf {A : C} {ι : Sort t} (U : ι → Subobject A)
+    (V : Subobject A) (h : ∀ i, V ≤ U i) : V ≤ ⨅ i, U i :=
+  Subobject.le_sInf (Set.range U) V (by rintro W ⟨i, rfl⟩; exact h i)
+
 /-- A nonempty infimum of mapped subobjects stays below the actual mono image. -/
 theorem iInf_map_le_mk {ι : Sort t} [Nonempty ι] (U : ι → Subobject X) :
     (⨅ i, (map j).obj (U i)) ≤ mk j := by
   obtain ⟨i⟩ := ‹Nonempty ι›
-  exact (iInf_le (fun i => (map j).obj (U i)) i).trans (map_le_mk j (U i))
+  exact (semilattice_iInf_le (fun i => (map j).obj (U i)) i).trans (map_le_mk j (U i))
 
 /-- Mapping by a mono preserves arbitrary nonempty infima.
 This uses the native map/pullback adjunction and its mono reciprocity. -/
@@ -83,12 +91,13 @@ theorem map_iInf_of_nonempty {ι : Sort t} [Nonempty ι] (U : ι → Subobject X
     rw [← inf_eq_map_pullback', inf_comm]
     rfl
   apply le_antisymm
-  · exact le_iInf (fun i => (mapPullbackAdj j).gc.monotone_l (iInf_le U i))
+  · exact semilattice_le_iInf (fun i => (map j).obj (U i)) _
+      (fun i => (mapPullbackAdj j).gc.monotone_l (semilattice_iInf_le U i))
   · have h : (pullback j).obj A ≤ ⨅ i, U i := by
-      apply le_iInf
+      apply semilattice_le_iInf U
       intro i
       have h' := (mapPullbackAdj j).gc.monotone_u
-        (iInf_le (fun i => (map j).obj (U i)) i)
+        (semilattice_iInf_le (fun i => (map j).obj (U i)) i)
       simpa only [pullback_map_self] using h'
     have h' := (mapPullbackAdj j).gc.monotone_l h
     simpa only [hpb, inf_of_le_left hA] using h'
@@ -107,7 +116,7 @@ theorem monoInfImageIso_hom_arrow {ι : Sort t} [Nonempty ι] (U : ι → Subobj
   change ((mappedSubobjectUnderlyingIso j (⨅ i, U i)).inv ≫
     (eqToIso (congrArg (fun V : Subobject Y => (V : C))
       (map_iInf_of_nonempty j U))).hom) ≫ (⨅ i, (map j).obj (U i)).arrow = _
-  rw [Category.assoc]
+  rw [Category.assoc, eqToIso.hom]
   have he := arrow_congr _ _ (map_iInf_of_nonempty j U)
   rw [he]
   exact mappedSubobjectUnderlyingIso_inv_arrow j (⨅ i, U i)

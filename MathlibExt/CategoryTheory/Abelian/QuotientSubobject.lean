@@ -32,6 +32,7 @@ image recovers that same subobject. -/
 theorem exists_pullback_eq_of_epi [Epi q] (Q : Subobject Y) :
     («exists» q).obj ((pullback q).obj Q) = Q := by
   rw [exists_eq_imageSubobject]
+  letI : StrongEpi (pullbackπ q Q) := strongEpi_of_epi (pullbackπ q Q)
   have h := mk_eq_imageSubobject_of_mono (pullbackπ q Q) Q.arrow
     (isPullback q Q).w
   simpa only [mk_arrow] using h.symm
@@ -93,7 +94,8 @@ def quotientSubobjectOrderIso [Epi q] :
     · intro h
       have h' := (existsPullbackAdj q).gc.monotone_l h
       simpa only [exists_pullback_eq_of_epi] using h'
-    · exact (existsPullbackAdj q).gc.monotone_u
+    · intro h
+      exact (existsPullbackAdj q).gc.monotone_u h
 
 variable [LocallySmall.{v} C] [WellPowered.{v} C]
   [HasWidePullbacks.{v} C] [HasCoproducts.{v} C]
@@ -389,7 +391,7 @@ theorem familyQuotient_square (hZ : ∀ i, kernelSubobject q ≤ Zs i)
       familyBoundaryRestriction q Bs ≫
         ofLE _ _ (familyImageBoundary_le_cycle q Zs Bs hBZ) := by
   rw [familyCycleRestriction, ← Category.assoc, quotientInclusion_square,
-    Category.assoc, familyImageInclusion_square, ← Category.assoc]
+    Category.assoc, familyImageInclusion_square q Zs Bs hZ hBZ, ← Category.assoc]
   rfl
 
 /-- The arbitrary-family quotient comparison is earned from the previously constructed
@@ -424,7 +426,7 @@ theorem π_comp_familyQuotientIso_hom (hZ : ∀ i, kernelSubobject q ≤ Zs i)
   change cokernel.π (ofLE _ _ h) ≫ (quotientCokernelIso q h hK ≪≫ e).hom = _
   rw [Iso.trans_hom, ← Category.assoc, π_comp_quotientCokernelIso_hom,
     Category.assoc, he]
-  rfl
+  simp only [familyCycleRestriction, Category.assoc]
 
 /-- The actual family comparison is the map of cokernels of its restriction square. -/
 theorem familyQuotientIso_hom_eq_map (hZ : ∀ i, kernelSubobject q ≤ Zs i)

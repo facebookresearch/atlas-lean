@@ -80,7 +80,8 @@ theorem homProductTotalFromRows_v_π (n : ℤ) (w : rowCochainFamily K L n)
       change q + r = i + n at hq
       omega)).op) q r (by change q + r = i + n; exact ht)
   simpa only [homProductTotalFromRows, Cochain.mk_v, physicalProductTotalπ,
-    unop_comp, Quiver.Hom.unop_op] using congrArg Quiver.Hom.unop hc
+    physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X,
+    unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop] using congrArg Quiver.Hom.unop hc
 
 /-- The forward map after the constructed inverse recovers every row coordinate. -/
 theorem homProductTotalToRows_fromRows (n : ℤ) (w : rowCochainFamily K L n) :
@@ -110,7 +111,8 @@ theorem homProductTotalFromRows_toRows (n : ℤ)
     omega
   have h := homProductTotalFromRows_v_π K L n
     (homProductTotalToRows K L n z) i q r hiq
-  simpa only [unop_comp, Quiver.Hom.unop_op, physicalProductTotalπ,
+  simpa only [unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop, physicalProductTotalπ,
+    physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X,
     homProductTotalToRows, Cochain.mk_v, smul_smul, interchangeSign_sq, one_smul] using h
 
 /-- The cochain-group interchange has constructed inverse maps and is additive. -/
@@ -124,7 +126,10 @@ def homProductTotalCochainEquiv (n : ℤ) :
     funext r
     apply Cochain.ext
     intro i q hiq
-    simp only [homProductTotalToRows, Cochain.mk_v, Cochain.add_v, add_comp, smul_add]
+    change (homProductTotalToRows K L n (z + w) r).v i q hiq =
+      ((homProductTotalToRows K L n z r) + (homProductTotalToRows K L n w r)).v i q hiq
+    simp only [homProductTotalToRows, Cochain.mk_v, Cochain.add_v,
+      Preadditive.add_comp, Linear.units_smul_comp, smul_add]
 
 /-- The native Hom differential's domain-precomposition sign after interchange. -/
 lemma interchangeSign_domain (i r n β : ℤ) (h : n = β + r) :
@@ -199,10 +204,14 @@ theorem physicalProductTotal_d_π (t t' : ℤ) (htt' : t + 1 = t')
           K.ιTotal (ComplexShape.down ℤ) q (r - 1) t (by change q + (r - 1) = t; omega)) := by
     change K.ιTotal (ComplexShape.down ℤ) q r t' _ ≫
       (K.D₁ (ComplexShape.down ℤ) t' t + K.D₂ (ComplexShape.down ℤ) t' t) = _
-    rw [comp_add, K.ι_D₁, K.ι_D₂, hd1, hd2]
+    rw [Preadditive.comp_add, K.ι_D₁, K.ι_D₂, hd1, hd2]
     change (1 : ℤˣ) • _ + (ComplexShape.down ℤ).ε q • _ = _
     rw [one_smul, ComplexShape.ε_down_ℤ]
-  simpa only [physicalProductTotal, physicalProductTotalπ, physicalRow, physicalRowStep_f,
+  have hrow : (physicalRow K r).d (q - 1) q = ((K.d q (q - 1)).f r).unop := by
+    simp only [physicalRow, HomologicalComplex.unop_d, HomologicalComplex₂.flip_X_d]
+  simpa only [physicalProductTotal, physicalProductTotalπ, physicalRow, physicalRowStep_f, hrow,
+    HomologicalComplex.unop_X, HomologicalComplex.unop_d,
+    HomologicalComplex₂.flip_X_X, HomologicalComplex₂.flip_X_d,
     unop_comp, unop_add, unop_int_unit_smul] using congrArg Quiver.Hom.unop htotal
 
 private lemma comp_ofHom_v_of_eq
@@ -250,9 +259,9 @@ theorem homProductTotalToRows_δ (n : ℤ)
   rw [δ_v (n - r) ((n + 1) - r) (by omega)
     (homProductTotalToRows K L n z r) i q hiq (q - 1) (i + 1) rfl rfl]
   rw [comp_ofHom_v_of_eq, hrow0, hrow1, hprev]
-  simp only [add_comp, Linear.units_smul_comp, Category.assoc]
+  simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc]
   rw [physicalProductTotal_d_π K (i + n) (i + (n + 1)) (by omega) q r (by omega)]
-  simp only [comp_add, add_comp, Linear.comp_units_smul, Linear.units_smul_comp,
+  simp only [Preadditive.comp_add, Preadditive.add_comp, Linear.comp_units_smul, Linear.units_smul_comp,
     smul_add, smul_smul, Category.assoc, hm]
   rw [hdom, hvert]
   abel
