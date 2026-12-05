@@ -45,17 +45,18 @@ source's `v̄ₖ q̄ₖ`, and nothing here is an auction or a distribution.
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Real Finset
+open AnonymousPricingConstant (R strictAntiOn_R)
 
 /-! ### Level prices -/
 
 /-- **The price at a level.** For a real `S > 0`, `levelPrice S` is a price `p > 1` with
-`alaeiV p = S`, given by the canonical inverse `AnonymousPricingConstant.Rinv`; since `V` decreases
-strictly on `(1, ∞)`, it is the only such price. For `S ≤ 0` no price `p > 1` has `alaeiV p = S`, so
+`R p = S`, given by the canonical inverse `AnonymousPricingConstant.Rinv`; since `R` decreases
+strictly on `(1, ∞)`, it is the only such price. For `S ≤ 0` no price `p > 1` has `R p = S`, so
 `levelPrice S = 2` is a convention, not a solution. -/
 noncomputable def levelPrice (S : ℝ) : ℝ :=
   if 0 < S then AnonymousPricingConstant.Rinv S else 2
 
-theorem levelPrice_spec {S : ℝ} (h : 0 < S) : 1 < levelPrice S ∧ alaeiV (levelPrice S) = S := by
+theorem levelPrice_spec {S : ℝ} (h : 0 < S) : 1 < levelPrice S ∧ R (levelPrice S) = S := by
   simp only [levelPrice, h, ↓reduceIte]
   exact ⟨AnonymousPricingConstant.one_lt_Rinv h, AnonymousPricingConstant.R_Rinv h⟩
 
@@ -98,7 +99,7 @@ theorem step_level {S r : ℝ} (hS : 0 ≤ S) (hr : 0 ≤ r) :
     have hle : levelPrice (S + log (1 + r)) ≤ levelPrice S := by
       by_contra h
       push Not at h
-      have := strictAntiOn_alaeiV hp' hp h
+      have := strictAntiOn_R hp' hp h
       rw [hVp, hVp'] at this; linarith
     exact step_finite hp hle hr (by rw [hVp, hVp']; ring)
 
@@ -106,8 +107,8 @@ theorem step_level {S r : ℝ} (hS : 0 ≤ S) (hr : 0 ≤ r) :
 
 /-- **The relaxed program (P4)–(P6).** Let `m` be a natural number and `r v q : ℕ → ℝ`. Suppose
 that for every `k < m`: `r k ≥ 0`, `v k > 1`, `r k ≤ v k * q k`, and the prefix constraint
-`∑_{i = 0}^{k} log (1 + r i) ≤ alaeiV (v k)` holds; and suppose `∑_{k < m} q k ≤ 1`. Then
-`∑_{k < m} r k ≤ alaeiV alaeiThreshold - 1 + ∑_{k < m} q k`, so in particular
+`∑_{i = 0}^{k} log (1 + r i) ≤ R (v k)` holds; and suppose `∑_{k < m} q k ≤ 1`. Then
+`∑_{k < m} r k ≤ R alaeiThreshold - 1 + ∑_{k < m} q k`, so in particular
 `∑_{k < m} r k ≤ V(p*)` with `p* = Q⁻¹(1) = alaeiThreshold`.
 
 Nothing is assumed about the indices `k ≥ m`, and the values `v k` need not be sorted. The
@@ -121,8 +122,8 @@ Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal au
 anonymous pricing, arXiv:1507.02615v1, §3, programs (P4)–(P6), Lemmas 3.3, 3.6 and 3.7. -/
 theorem relaxed_sum_le {m : ℕ} {r v q : ℕ → ℝ} (hr : ∀ k < m, 0 ≤ r k) (hv : ∀ k < m, 1 < v k)
     (hrq : ∀ k < m, r k ≤ v k * q k) (hcap : ∑ k ∈ range m, q k ≤ 1)
-    (hcon : ∀ k < m, ∑ i ∈ range (k + 1), log (1 + r i) ≤ alaeiV (v k)) :
-    ∑ k ∈ range m, r k ≤ alaeiV alaeiThreshold - 1 + ∑ k ∈ range m, q k := by
+    (hcon : ∀ k < m, ∑ i ∈ range (k + 1), log (1 + r i) ≤ R (v k)) :
+    ∑ k ∈ range m, r k ≤ R alaeiThreshold - 1 + ∑ k ∈ range m, q k := by
   set S : ℕ → ℝ := fun k => ∑ i ∈ range k, log (1 + r i) with hSdef
   have hlog0 : ∀ k < m, 0 ≤ log (1 + r k) := fun k hk => log_nonneg (by linarith [hr k hk])
   have hS0 : ∀ k ≤ m, 0 ≤ S k := fun k hk => sum_nonneg fun i hi =>
@@ -148,7 +149,7 @@ theorem relaxed_sum_le {m : ℕ} {r v q : ℕ → ℝ} (hr : ∀ k < m, 0 ≤ r 
       have hge : v k ≤ levelPrice (S (k + 1)) := by
         by_contra h
         push Not at h
-        have := strictAntiOn_alaeiV hp (hv k hk) h
+        have := strictAntiOn_R hp (hv k hk) h
         rw [hVp] at this
         have := hcon k hk
         linarith
@@ -239,7 +240,7 @@ theorem log_div_le_log_add_div {p r : ℝ} (hp : 1 ≤ p) (hr : 0 ≤ r) :
   rw [div_le_iff₀ hp0]; linarith
 
 /-- **A logarithmic identity.** For real `p > 1`,
-`log (p / (p - 1)) - log (1 + 1 / p) = log (p ^ 2 / (p ^ 2 - 1))`, that is, `alaeiV p / p`. -/
+`log (p / (p - 1)) - log (1 + 1 / p) = log (p ^ 2 / (p ^ 2 - 1))`, that is, `R p / p`. -/
 theorem log_div_sub_log_one_add {p : ℝ} (hp : 1 < p) :
     log (p / (p - 1)) - log (1 + 1 / p) = log (p ^ 2 / (p ^ 2 - 1)) := by
   have hp0 : 0 < p := by linarith
@@ -326,7 +327,7 @@ theorem sorted_sum_le_alaeiRho {n : ℕ} {w r q : ℕ → ℝ}
       · exact h
     exact (hanti (j + m) (j + t) (by omega) (by omega)).trans hm1
   -- the price constraints of the merged agents
-  have hcont : ∀ t < m, ∑ s ∈ range (t + 1), log (1 + rt s) ≤ alaeiV (vt t) := by
+  have hcont : ∀ t < m, ∑ s ∈ range (t + 1), log (1 + rt s) ≤ R (vt t) := by
     intro t ht
     obtain ⟨htN, hv1⟩ := hm_high t ht
     set p := vt t with hp
@@ -356,7 +357,7 @@ theorem sorted_sum_le_alaeiRho {n : ℕ} {w r q : ℕ → ℝ}
       have e : (fun i => log (1 + r i / p)) = fun i => log (1 + r i / w (j + t)) := rfl
       linarith
     rw [← sum_div, div_le_iff₀ hp0] at hsum
-    rw [alaeiV_apply]; linarith
+    rw [R]; linarith
   -- apply the relaxed program to the prefix
   have hcapt : ∑ t ∈ range m, qt t ≤ 1 := by
     refine le_trans ?_ hcap
@@ -383,7 +384,7 @@ theorem sorted_sum_le_alaeiRho {n : ℕ} {w r q : ℕ → ℝ}
     linarith [sum_nonneg fun i (hi : i ∈ range j) => hq i (by have := mem_range.1 hi; omega)]
   have hsplitN : ∀ f : ℕ → ℝ, ∑ t ∈ range N, f t = ∑ t ∈ range m, f t + ∑ t ∈ Ico m N, f t :=
     fun f => (sum_range_add_sum_Ico f hmN).symm
-  have htotal : ∑ t ∈ range N, rt t ≤ alaeiV alaeiThreshold := by
+  have htotal : ∑ t ∈ range N, rt t ≤ R alaeiThreshold := by
     rw [hsplitN rt]
     have := hsplitN qt
     linarith
