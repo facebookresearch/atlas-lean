@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsum
 import all MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsum
 import MathlibExt.Combinatorics.Words.FibonacciFactorization
@@ -335,6 +336,11 @@ private theorem word_reverse (j : ℕ) :
   rw [hw]
   exact (blocks_spec j _ (List.getElem_mem _)).1
 
+/- Finite prefix for opaque regression tests: the first five gap words are 3, 3, 33, 33, 353. -/
+public theorem _root_.MetaMathlibExt.upperWythoffUnsumWord_eq_of_lt_five {j : ℕ} (hj : j < 5) :
+    upperWythoffUnsumWord j = ([[3], [3], [3, 3], [3, 3], [3, 5, 3]] : List (List ℕ))[j] := by
+  exact upperWythoffUnsumPalindrome_tendsto.word_eq_block (n := 1) hj
+
 private theorem ending_eq (n : ℕ) : ending n = if Odd n then [3, 5] else [5, 3] := by
   induction n with
   | zero => simp [ending]
@@ -376,7 +382,9 @@ public theorem upperWythoffUnsumPalindrome_reverse {i : ℕ} (hi : 1 ≤ i) :
 
 * Wieb Bosma, René Bruin, Robbert Fokkink, Jonathan Grube, Anniek Reuijl, and Thian Tromp,
   *Using Walnut to Solve Problems from the OEIS*, Journal of Integer Sequences 28 (2025),
-  Article 25.3.8, Section 2, Lemmas 4 and 7.
+  Article 25.3.8, Section 2, Lemmas 4 and 7, and Lemma 8 (p. 7).
+  For Lemma 8 we use the alternating suffix of the finite Fibonacci word, as in
+  the setup for Lemma 9.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Fokkink/fokkink9.html
 -/
 
@@ -397,6 +405,11 @@ public theorem upperWythoffUnsumPalindrome_eq_fibWord (n : ℕ) :
   cases n <;> simp [blocks, central, enclosed]
 
 open upperWythoffUnsumPalindrome_reverse in
+private theorem palindrome_add_two_eq_enclosed (n : ℕ) :
+    upperWythoffUnsumPalindrome (n + 2) = enclosed (central n) := by
+  rw [upperWythoffUnsumPalindrome_eq_fibWord, ← central_eq_take, enclosed]
+
+open upperWythoffUnsumPalindrome_reverse in
 /-- **When one palindrome is a prefix of the next.** Let $g_k$ be the $k$-th gap between
 consecutive unsums (OEIS A260317), counted from zero, and let $m_0 < m_1 < \cdots$ be the
 markers, the indices $k \ge 10$ with $g_k = 2$, in increasing order. For $i \ge 1$ let $W_i$
@@ -408,8 +421,7 @@ Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
 Lemma 7 (`jis-2025-25.3.8-lem-7`). -/
 public theorem upperWythoffUnsumPalindrome_isPrefix_succ_iff {i : ℕ} (hi : 1 ≤ i) :
     upperWythoffUnsumPalindrome i <+: upperWythoffUnsumPalindrome (i + 1) ↔ Odd i := by
-  have hword (n : ℕ) : upperWythoffUnsumPalindrome (n + 2) = enclosed (central n) := by
-    rw [upperWythoffUnsumPalindrome_eq_fibWord, ← central_eq_take, enclosed]
+  have hword := palindrome_add_two_eq_enclosed
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hi
   cases n with
   | zero =>
@@ -432,5 +444,87 @@ public theorem upperWythoffUnsumPalindrome_isPrefix_succ_iff {i : ℕ} (hi : 1 �
         List.singleton_prefix_iff_head?_eq_some, ending_eq]
       have hparity : Odd (n + 1 + 2) ↔ Odd (n + 1) := by simp only [Nat.odd_iff]; omega
       by_cases h : Odd (n + 1) <;> simp [h, hparity]
+
+open upperWythoffUnsumPalindrome_reverse in
+private theorem length_letters_eq_fib : ∀ n, (letters n).length = Nat.fib (n + 2)
+  | 0 => by simp [letters, fibWord_zero]
+  | 1 => by rw [letters, ← fibWord_factorization 0]; decide
+  | n + 2 => by
+    rw [letters_rec, List.length_append, length_letters_eq_fib (n + 1), length_letters_eq_fib n,
+      Nat.fib_add_two (n := n + 2), Nat.add_comm]
+
+open upperWythoffUnsumPalindrome_reverse in
+/-- **Recursion for the words $W_i$ of the unsum gap sequence.** For each $i$ let $V_i$ be the
+word $W_i$ with its first and last digit removed, write $|W|$ for the length of a word $W$, and
+denote concatenation of words by juxtaposition. For every $i \ge 2$: if $i$ is odd, then
+$W_{i+1} = W_i \, 5 \, V_{i-1} \, 3$; if $i$ is even, then $W_{i+1} = 3 \, V_i \, 5 \, W_{i-1}$;
+and in both cases $|W_{i+1}| = |W_i| + |W_{i-1}|$. Moreover $|W_1| = 1$, $|W_2| = 2$, and
+$|W_i| = F_{i+1}$ for every $i \ge 1$, where $F_m$ is the $m$-th Fibonacci number ($F_0 = 0$,
+$F_1 = 1$).
+
+Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
+Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
+Lemma 8 (`jis-2025-25.3.8-lem-8`). -/
+public theorem upperWythoffUnsumPalindrome_succ :
+    (∀ i, 2 ≤ i →
+      (Odd i → upperWythoffUnsumPalindrome (i + 1) = upperWythoffUnsumPalindrome i ++
+        5 :: (upperWythoffUnsumPalindrome (i - 1)).tail.dropLast ++ [3]) ∧
+      (Even i → upperWythoffUnsumPalindrome (i + 1) =
+        3 :: (upperWythoffUnsumPalindrome i).tail.dropLast ++
+          5 :: upperWythoffUnsumPalindrome (i - 1)) ∧
+      (upperWythoffUnsumPalindrome (i + 1)).length =
+        (upperWythoffUnsumPalindrome i).length + (upperWythoffUnsumPalindrome (i - 1)).length) ∧
+    (upperWythoffUnsumPalindrome 1).length = 1 ∧ (upperWythoffUnsumPalindrome 2).length = 2 ∧
+    ∀ i, 1 ≤ i → (upperWythoffUnsumPalindrome i).length = Nat.fib (i + 1) := by
+  have hword := palindrome_add_two_eq_enclosed
+  have hlen (i : ℕ) (hi : 1 ≤ i) : (upperWythoffUnsumPalindrome i).length = Nat.fib (i + 1) := by
+    cases i with
+    | zero => omega
+    | succ i =>
+      cases i with
+      | zero => rw [upperWythoffUnsumPalindrome_one]; decide
+      | succ n =>
+        rw [hword n]
+        have hletters := congrArg List.length (letters_ending n)
+        have hending : (ending n).length = 2 := by rw [ending_eq]; split <;> rfl
+        simp only [List.length_append, hending] at hletters
+        rw [← length_letters_eq_fib (n + 1)]
+        simp only [enclosed, List.length_cons, List.length_append, List.length_nil]
+        omega
+  refine ⟨?_, hlen 1 (by decide), hlen 2 (by decide), hlen⟩
+  intro i hi
+  suffices (Odd i → upperWythoffUnsumPalindrome (i + 1) = upperWythoffUnsumPalindrome i ++
+        5 :: (upperWythoffUnsumPalindrome (i - 1)).tail.dropLast ++ [3]) ∧
+      (Even i → upperWythoffUnsumPalindrome (i + 1) =
+        3 :: (upperWythoffUnsumPalindrome i).tail.dropLast ++
+          5 :: upperWythoffUnsumPalindrome (i - 1)) by
+    refine ⟨this.1, this.2, ?_⟩
+    rw [hlen (i + 1) (by omega), hlen i (by omega), hlen (i - 1) (by omega),
+      Nat.sub_add_cancel (by omega : 1 ≤ i), Nat.fib_add_two (n := i), Nat.add_comm]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hi
+  cases k with
+  | zero =>
+    refine ⟨fun ho => ?_, fun _ => ?_⟩
+    · simp only [Nat.odd_iff] at ho
+      omega
+    · rw [show 2 + 0 + 1 = 1 + 2 by decide, show 2 + 0 = 0 + 2 by decide,
+        show 0 + 2 - 1 = 1 by decide, hword 1, hword 0, upperWythoffUnsumPalindrome_one]
+      rfl
+  | succ n =>
+    have hodd : Odd (2 + (n + 1)) ↔ Odd (n + 1) := by simp only [Nat.odd_iff]; omega
+    have heven : Even (2 + (n + 1)) ↔ ¬ Odd (n + 1) := by
+      simp only [Nat.even_iff, Nat.odd_iff]
+      omega
+    rw [hodd, heven, show 2 + (n + 1) + 1 = (n + 2) + 2 by omega,
+      show 2 + (n + 1) = (n + 1) + 2 by omega,
+      show n + 1 + 2 - 1 = n + 2 by omega, hword (n + 2), hword (n + 1), hword n,
+      central, letters_ending (n + 1), ending_eq]
+    constructor
+    · intro h
+      simp only [ite_eq_left h, enclosed, List.tail_cons, List.dropLast_concat, List.cons_append,
+        List.nil_append, List.append_assoc]
+    · intro h
+      simp only [ite_eq_right h, enclosed, List.tail_cons, List.dropLast_concat, List.cons_append,
+        List.nil_append, List.append_assoc]
 
 end MetaMathlibExt
