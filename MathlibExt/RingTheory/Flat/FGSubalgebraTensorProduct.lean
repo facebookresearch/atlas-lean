@@ -257,16 +257,10 @@ private theorem exists_fg_mem_range_lv (b : R ⊗[R₀] B₀) :
     rw [map_add, lv_tr, lv_tr, hx', hy']
 
 private lemma lv_eq_rTensor (E : Subalgebra R₀ R) (x : ↥E ⊗[R₀] B₀) :
-    lv E x = LinearMap.rTensor B₀ E.val.toLinearMap x := by
-  induction x using TensorProduct.inductionOn with
-  | tmul e b => simp [lv]
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
+    lv E x = LinearMap.rTensor B₀ E.val.toLinearMap x := rfl
 
 private lemma tr_eq_rTensor {E E' : Subalgebra R₀ R} (h : E ≤ E') (x : ↥E ⊗[R₀] B₀) :
-    tr h x = LinearMap.rTensor B₀ (Subalgebra.inclusion h).toLinearMap x := by
-  induction x using TensorProduct.inductionOn with
-  | tmul e b => simp [tr]
-  | add x y hx hy => rw [map_add, map_add, hx, hy]
+    tr h x = LinearMap.rTensor B₀ (Subalgebra.inclusion h).toLinearMap x := rfl
 
 private theorem exists_fg_tr_eq_zero {E : Subalgebra R₀ R} (hE : E.FG) (x : ↥E ⊗[R₀] B₀)
     (hx : lv E x = 0) : ∃ E' : Subalgebra R₀ R, ∃ h : E ≤ E', E'.FG ∧ tr h x = 0 := by
@@ -342,6 +336,11 @@ private theorem exists_fg_mem_V [IsNoetherianRing R₀] [Algebra.FiniteType R₀
   simp only [V, U, Set.mem_preimage, Set.mem_ofPred_eq, PrimeSpectrum.comap_asIdeal]
   exact hflat
 
+/-- The supremum of a finite family of finitely generated subalgebras is finitely generated. -/
+private lemma fg_finset_sup {ι : Type*} (t : Finset ι) (E : ι → Subalgebra R₀ R)
+    (h : ∀ i ∈ t, (E i).FG) : (t.sup E).FG :=
+  Finset.sup_induction Subalgebra.fg_bot (fun _ ha _ hb => ha.sup hb) h
+
 private theorem exists_fg_V_eq_univ [IsNoetherianRing R₀] [Algebra.FiniteType R₀ B₀]
     [Module.Flat R (R ⊗[R₀] B₀)] (s : Finset R) :
     ∃ E : Subalgebra R₀ R, E.FG ∧ (↑s : Set R) ⊆ E ∧ V (B₀ := B₀) E = Set.univ := by
@@ -352,8 +351,7 @@ private theorem exists_fg_V_eq_univ [IsNoetherianRing R₀] [Algebra.FiniteType 
       obtain ⟨E, hE, hP⟩ := exists_fg_mem_V (R₀ := R₀) (B₀ := B₀) P
       exact Set.mem_iUnion.mpr ⟨⟨E, hE⟩, hP⟩)
   refine ⟨t.sup (fun i => i.1) ⊔ Algebra.adjoin R₀ (s : Set R), ?_, ?_, ?_⟩
-  · refine Subalgebra.FG.sup ?_ ⟨s, rfl⟩
-    refine Finset.sup_induction Subalgebra.fg_bot (fun a ha b hb => ha.sup hb) (fun i _ => i.2)
+  · exact (fg_finset_sup t (fun i => i.1) fun i _ => i.2).sup ⟨s, rfl⟩
   · exact fun x hx => (le_sup_right : Algebra.adjoin R₀ (s : Set R) ≤ _) (Algebra.subset_adjoin hx)
   · refine Set.eq_univ_of_forall fun P => ?_
     obtain ⟨i, hi, hP⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ P))
@@ -389,8 +387,7 @@ private theorem noetherian_case [IsNoetherianRing R₀] [Algebra.FiniteType R₀
   choose F hF hcF using hlift
   let E₂ : Subalgebra R₀ R := E₁ ⊔ Finset.univ.sup F
   have h12 : E₁ ≤ E₂ := le_sup_left
-  have hE₂ : E₂.FG := hE₁.sup
-    (Finset.sup_induction Subalgebra.fg_bot (fun a ha b hb => ha.sup hb) (fun i _ => hF i))
+  have hE₂ : E₂.FG := hE₁.sup (fg_finset_sup Finset.univ F fun i _ => hF i)
   have hFle : ∀ i, F i ≤ E₂ := fun i =>
     le_sup_of_le_right (Finset.le_sup (f := F) (Finset.mem_univ i))
   choose c' hc' using hcF
