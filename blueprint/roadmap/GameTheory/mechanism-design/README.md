@@ -15,7 +15,7 @@ A fourteen-week course on information elicitation runs through five folders of t
 - [Screening with two types](screening-with-two-types/README.md)
 - [Characterization of proper scoring rules](characterization-of-proper-scoring-rules.md)
 - [Scoring rules and properness for finite outcomes](remaining-clauses-of-scoring-rules-and-properness.md)
-- [Combinatorial Agency and Rational Cryptography](contracts-and-rational-cryptography/README.md)
+- [Contracts and Rational Cryptography](contracts-and-rational-cryptography/README.md)
 - [Reputation Systems and Peer-to-Peer Incentives](reputation-and-peer-to-peer-incentives/README.md)
 - [Characterizations of Dominant-Strategy Incentive Compatibility](dsic-characterizations/README.md)
 - [Combinatorial Auctions](combinatorial-auctions/README.md)
