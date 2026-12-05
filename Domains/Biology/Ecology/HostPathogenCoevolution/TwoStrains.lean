@@ -1194,7 +1194,8 @@ with `N = S₁ + S₂ + I` and `m(N) = m₀ + m₁ N`, satisfy
 `I' = β(x₁₁ - x₂) S₁ I + β(x₁₂ - x₂) S₂ I - α(x₂) I - m(N) I` at every `t ≥ 0`; the derivative at
 `t = 0` is two-sided.
 
-Source: Yang, Ma and Zu (2022), models (19) and (35). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): models (19) and (35). -/
 structure IsSolutionTwoHosts (x₁₁ x₁₂ x₂ : ℝ) (S₁ S₂ I : ℝ → ℝ) : Prop where
   /-- The equation of the first host strain. -/
   host₁ : ∀ t, 0 ≤ t → HasDerivAt S₁ (P.b x₁₁ * S₁ t - P.β (x₁₁ - x₂) * S₁ t * I t -
@@ -1228,7 +1229,8 @@ Yang, Ma and Zu's version (Proposition 3): under condition (20), which makes the
 rates. That region is too large: `S₁ = 0` is invariant, so solutions starting there do not
 converge to an equilibrium with `S₁* > 0`; the open orthant here is the correction.
 
-Source: Yang, Ma and Zu (2022), Proposition 3. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Proposition 3. -/
 theorem twoHost_globallyAsymptoticallyStable {x₁₁ x₁₂ x₂ a₁ a₂ c : ℝ}
     (hβ₁ : 0 < P.β (x₁₁ - x₂)) (hβ₂ : 0 < P.β (x₁₂ - x₂))
     (hβ : P.β (x₁₁ - x₂) ≠ P.β (x₁₂ - x₂)) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hc : 0 < c)
@@ -1273,7 +1275,8 @@ theorem twoHost_globallyAsymptoticallyStable {x₁₁ x₁₂ x₂ a₁ a₂ c :
 -- `{S₁ ≥ 0, S₂ > 0, I > 0}`, and every solution with `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`
 -- converges to it.
 --
--- Source: Yang, Ma and Zu (2022), Proposition 2.
+-- Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+-- (PMC9309463): Proposition 2.
 theorem mutantHost_globallyAsymptoticallyStable {x₁ y₁ x₂ : ℝ} (hb : 0 < P.b y₁)
     (hα : 0 < P.α x₂) (hβ : 0 < P.β (y₁ - x₂)) (hR : 1 < P.R0 y₁ x₂)
     (hf : P.hostFitness x₁ y₁ x₂ < 0) :
@@ -1313,7 +1316,8 @@ Yang, Ma and Zu's version (Proposition 2): if the mutation is small, the mutant 
 resident trait is far from a singular strategy, a successful invasion of a mutant host causes a
 trait substitution.
 
-Source: Yang, Ma and Zu (2022), Proposition 2. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Proposition 2. -/
 theorem hostInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x₁)
     (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
     (hα0 : 0 < P.α x₂) (hβ0 : 0 < P.β (x₁ - x₂)) (hR : 1 < P.R0 x₁ x₂)
@@ -1367,7 +1371,8 @@ theorem hostInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x
 `I₁' = β(x₁ - x₂₁) S I₁ - α(x₂₁) I₁ - m(N) I₁` and `I₂' = β(x₁ - x₂₂) S I₂ - α(x₂₂) I₂ - m(N) I₂` at
 every `t ≥ 0`; the derivative at `t = 0` is two-sided.
 
-Source: Yang, Ma and Zu (2022), models (27) and (37). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): models (27) and (37). -/
 structure IsSolutionTwoPathogens (x₁ x₂₁ x₂₂ : ℝ) (S I₁ I₂ : ℝ → ℝ) : Prop where
   /-- The susceptible equation. -/
   susceptible : ∀ t, 0 ≤ t → HasDerivAt S (P.b x₁ * S t - P.β (x₁ - x₂₁) * S t * I₁ t -
@@ -1395,7 +1400,8 @@ private theorem IsSolutionTwoPathogens.isSolP {x₁ x₂₁ x₂₂ : ℝ} {S I�
 -- stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}`, and every solution with `S(0) > 0`, `I₁(0) ≥ 0`
 -- and `I₂(0) > 0` converges to it.
 --
--- Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it.
+-- Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+-- (PMC9309463): Proposition 2 and the remark after it.
 theorem mutantPathogen_globallyAsymptoticallyStable {x₁ x₂ y₂ : ℝ} (hb : 0 < P.b x₁)
     (hα : 0 < P.α y₂) (hβ : 0 < P.β (x₁ - y₂)) (hR : 1 < P.R0 x₁ y₂)
     (hf : P.pathogenFitness x₂ x₁ y₂ < 0) :
@@ -1434,7 +1440,8 @@ Lyapunov stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}` and attracts every s
 Yang, Ma and Zu's version (the remark after Proposition 2): the successful invasion of a mutant
 pathogen results in a trait substitution, as for host mutants.
 
-Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Proposition 2 and the remark after it. -/
 theorem pathogenInvasion_substitution {x₁ x₂ : ℝ} (hα : ContDiffAt ℝ 1 P.α x₂)
     (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
     (hα0 : 0 < P.α x₂) (hβ0 : 0 < P.β (x₁ - x₂)) (hR : 1 < P.R0 x₁ x₂)

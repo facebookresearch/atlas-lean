@@ -155,8 +155,9 @@ that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s(t, t) 
 `s(x, y) s(y, x) < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident cannot
 be invaded by it.
 
-Source: derived here; Yang, Ma and Zu (2022), Appendix B, eqs. (39)–(40), argue this way for the
-invasion fitnesses of a host–pathogen model. -/
+Source: derived here. Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access
+version (PMC9309463), Appendix B, eqs. (39)–(40), argue this way for the invasion fitnesses of a
+host–pathogen model. -/
 public theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
     (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
     (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :

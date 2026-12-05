@@ -82,7 +82,8 @@ with `d₁ = m₁ (b₂ + α) (β₁ - β₂) - (b₂ - m₀) β₁ β₂ + (b�
 
 Yang, Ma and Zu's version: the same formula, under condition (20).
 
-Source: Yang, Ma and Zu (2022), equation (21). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (21). -/
 noncomputable def twoHostS₁ (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   (P.m₁ * (P.b x₁₂ + P.α x₂) * (P.β (x₁₁ - x₂) - P.β (x₁₂ - x₂)) -
       (P.b x₁₂ - P.m₀) * P.β (x₁₁ - x₂) * P.β (x₁₂ - x₂) +
@@ -96,7 +97,8 @@ with `d₂ = -m₁ (b₁ + α) (β₁ - β₂) - (b₁ - m₀) β₁ β₂ + (b�
 
 Yang, Ma and Zu's version: the same formula, under condition (20).
 
-Source: Yang, Ma and Zu (2022), equation (21). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (21). -/
 noncomputable def twoHostS₂ (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   (-(P.m₁ * (P.b x₁₁ + P.α x₂) * (P.β (x₁₁ - x₂) - P.β (x₁₂ - x₂))) -
       (P.b x₁₁ - P.m₀) * P.β (x₁₁ - x₂) * P.β (x₁₂ - x₂) +
@@ -109,7 +111,8 @@ noncomputable def twoHostS₂ (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
 
 Yang, Ma and Zu's version: the same formula, under condition (20).
 
-Source: Yang, Ma and Zu (2022), equation (21). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (21). -/
 noncomputable def twoHostI (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   (P.b x₁₁ - P.b x₁₂) / (P.β (x₁₁ - x₂) - P.β (x₁₂ - x₂))
 
@@ -119,7 +122,8 @@ resistance `y₁` in the resident two-host community at `(S₁*, S₂*, I*)`, wi
 
 Yang, Ma and Zu's version: the same formula, under condition (20), for positive rates.
 
-Source: Yang, Ma and Zu (2022), equation (22). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (22). -/
 noncomputable def twoHostHostFitness (y₁ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   P.b y₁ - P.β (y₁ - x₂) * P.twoHostI x₁₁ x₁₂ x₂ -
     P.mortality (P.twoHostS₁ x₁₁ x₁₂ x₂ + P.twoHostS₂ x₁₁ x₁₂ x₂ + P.twoHostI x₁₁ x₁₂ x₂)
@@ -131,7 +135,8 @@ mutant pathogen with virulence `y₂` in the resident two-host community at `(S�
 
 Yang, Ma and Zu's version: the same formula, under condition (20), for positive rates.
 
-Source: Yang, Ma and Zu (2022), equation (23). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (23). -/
 noncomputable def twoHostPathogenFitness (y₂ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   P.β (x₁₁ - y₂) * P.twoHostS₁ x₁₁ x₁₂ x₂ + P.β (x₁₂ - y₂) * P.twoHostS₂ x₁₁ x₁₂ x₂ - P.α y₂ -
     P.mortality (P.twoHostS₁ x₁₁ x₁₂ x₂ + P.twoHostS₂ x₁₁ x₁₂ x₂ + P.twoHostI x₁₁ x₁₂ x₂)
@@ -147,7 +152,8 @@ two host strains and the pathogen, and the selection gradients are, for differen
 `g₁ᵢ = b'(x₁ᵢ) - β'(x₁ᵢ - x₂) I*` and `g₂ = -β'(x₁₁ - x₂) S₁* - β'(x₁₂ - x₂) S₂* - α'(x₂)`
 (equation (24)).
 
-Source: Yang, Ma and Zu (2022), equations (24)–(25). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equations (24)–(25). -/
 noncomputable def twoHostCanonicalField (μ σ : Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![1 / 2 * μ 0 * σ 0 ^ 2 * P.twoHostS₁ (x 0) (x 1) (x 2) *
       deriv (fun y => P.twoHostHostFitness y (x 0) (x 1) (x 2)) (x 0),
@@ -160,8 +166,9 @@ noncomputable def twoHostCanonicalField (μ σ : Fin 3 → ℝ) (x : Fin 3 → �
 derivative of `Params.twoHostCanonicalField` at the traits `x` (the zero matrix where the field is
 not differentiable).
 
-Source: derived here; Yang, Ma and Zu (2022), §3.4, write no Jacobian of the canonical equation
-(25) and study its convergence stability by numerical simulation. -/
+Source: derived here. Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access
+version (PMC9309463), §3.4, write no Jacobian of the canonical equation (25) and study its
+convergence stability by numerical simulation. -/
 noncomputable def twoHostCanonicalJacobian (μ σ : Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ (P.twoHostCanonicalField μ σ) x).toLinearMap
@@ -428,7 +435,8 @@ stable:
 Yang, Ma and Zu's version (Theorem 3): under condition (20), a convergence-stable singular
 strategy satisfying condition (26) is a continuously stable strategy, for positive rates.
 
-Source: Yang, Ma and Zu (2022), Theorem 3 and condition (26). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Theorem 3 and condition (26). -/
 theorem twoHost_continuouslyStable (hb₁ : ContDiffAt ℝ 2 P.b x₁₁)
     (hb₂ : ContDiffAt ℝ 2 P.b x₁₂) (hα : ContDiffAt ℝ 2 P.α x₂)
     (hβ₁ : ContDiffAt ℝ 2 P.β (x₁₁ - x₂)) (hβ₂ : ContDiffAt ℝ 2 P.β (x₁₂ - x₂))
