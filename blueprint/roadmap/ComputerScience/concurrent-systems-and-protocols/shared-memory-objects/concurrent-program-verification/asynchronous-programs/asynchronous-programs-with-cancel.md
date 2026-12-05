@@ -19,18 +19,14 @@ if some word $w \in (\Sigma \cup \Sigma_i)^*$ satisfies $X_\sigma \Rightarrow_G^
 - boundedness: is the set of reachable configurations finite?
 - non-termination: is there an infinite run?
 
-## Depends on
-
-- [Context-free languages](../../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
-- [Parikh image of a language](../../../../../TheoryOfComputation/context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/parikh-image.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A control-flow graph program with finite-data abstraction yields an asynchronous program: nonterminals are the control points, an asynchronous call to $\sigma$ contributes a production $X \to \sigma \cdot Y$, a synchronous call contributes $X \to v^e_\sigma \cdot Y$, and $R$ encodes the abstract transfer function on $D$. Without cancel, safety, boundedness and configuration reachability reduce in polynomial time to coverability, boundedness and reachability of Petri nets, and safety is EXPSPACE-complete. Cancellation makes the order of posts within one handler execution matter.
+
+Statement prerequisites:
+
+- [Context-free languages](../../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Parikh image of a language](../../../../../TheoryOfComputation/context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/parikh-image.md)
 
 ## Sources
 
