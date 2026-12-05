@@ -1,0 +1,12 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/RelativeCellComplex/OriginalAttachingCofanComparison.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedPrefixCofanMaps.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedPrependedPrefixCofanMapsClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20662",
+  "source_credit": "Uses the original selected raw stages and named closed prefix charts.",
+  "validation": "Two focused Lean 4.36 producers and a semantic importer; six standard-only declaration readbacks."
+}
