@@ -1,10 +1,32 @@
 # The equivariant logarithm duality pairing of a compact Lie group
 
-Let G be a classical compact Lie group: a finite-dimensional real Hausdorff smooth group, hence of finite CW type. Choose an Ad-invariant inner product on its Lie algebra and a sufficiently small invariant disk on which exp is an embedding. Collapsing the complement gives log:G+→S^Ad_G. The pairing (x,y)↦log(x^(-1)y) gives, after stabilization and derived adjunction, an equivalence Sigma-infinity G+→F(Sigma-infinity G+,S^Ad_G) of naive (G×G)-spectra. Both copies of G+ have action (g,h)x=gxh^(-1); the sphere has trivial first action and adjoint second action. The assertion is stable, not an unstable equivalence of mapping spaces.
+Let $G$ be a compact Lie group, not necessarily connected. Choose an
+$\operatorname{Ad}$-invariant inner product on its Lie algebra and a sufficiently
+small closed invariant disk on which $\exp$ is an embedding. The exponential
+collapse defines $\log:G_+\to S^{\operatorname{Ad}_G}$, sending the complement
+of the open exponential disk to the basepoint. The pairing
+$(x,y)\mapsto\log(x^{-1}y)$ induces after stabilization and adjunction a weak
+equivalence of naive $(G\times G)$-spectra
+$$
+\Sigma^\infty_+G\longrightarrow F(\Sigma^\infty_+G,S^{\operatorname{Ad}_G}).
+$$
+Here the sphere on the right is the suspension spectrum of the representation
+sphere. On both copies of $G_+$ the action is $(g,h)x=gxh^{-1}$; on the sphere
+the first action is trivial and the second is the adjoint action. This asserts
+a stable equivalence, not an equivalence of unstable mapping spaces.
 
 ## Proof sketch
 
-Compactness permits an Ad-invariant metric and a small invariant exponential disk. Conjugation commutes with exp, so the pairing is equivariant. Left translation trivializes TG and identifies this pairing with the tangential Atiyah-duality map used in Klein Theorem10.1. Its underlying stabilized adjoint is an equivalence. An equivalence of coherent naive-action spectra is detected on the underlying spectrum, so equivariance plus that duality yields the two-sided equivalence. The existing genuine orbit-duality theorem is related; no universe-embedding condition from that different theorem is silently omitted.
+Compactness allows averaging the inner product over $G$. The exponential
+intertwines conjugation and the adjoint action, so the disk quotient does as
+well. Replacing $(x,y)$ by $(gxh^{-1},gyh^{-1})$ conjugates $x^{-1}y$ by $h$;
+under adjunction the function action is
+$((g,h)f)(y)=\operatorname{Ad}_h f(g^{-1}yh)$. The neighborhood of the diagonal
+used in the collapse is $(x,v)\mapsto(x,x\exp v)$ in the left-translation
+trivialization of $TG$. Taking the disk quotient in that coordinate gives
+Klein's tangential Atiyah-duality pairing. Its stabilized adjoint is an
+underlying equivalence; since it is equivariant, it is an equivalence of
+naive action spectra.
 
 ## Depends on
 
@@ -20,8 +42,12 @@ Compactness permits an Ad-invariant metric and a small invariant exponential dis
 
 ## Expansion
 
-Keep the actual selected symmetric-spectrum localization, derived smash/function objects, and coherent group actions. A finite-group norm, an ordinary group action on a set, or a space-valued Borel construction does not provide the spectral comparison. No new Lean proof, native credit or selected-model equivalence is asserted. Build the classical compact Lie hypotheses, invariant exponential collapse, tangent framing and equivariant derived adjoint in the chosen model. The published proof heading and fixed-action prose contain typographical inconsistencies; retain the defining first/second-action formula. Retain the actual logarithm-pairing-to-tangential-Atiyah identification as a proof obligation. A chosen-universe genuine Atiyah theorem may be used only after its representation-embedding hypotheses and the actual comparison are supplied.
+Identify the invariant exponential collapse with the tangential duality map
+and then take the derived smash–function adjoint with both actions. A genuine
+equivariant Atiyah-duality argument uses its own representation-embedding
+and universe hypotheses, and needs a comparison of its map with this
+naive-action pairing.
 
 ## Sources
 
-- J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen 319 (2001), 421–456 — [published source](https://doi.org/10.1007/s002080100147), Theorem10.1 p448 and its printed logarithm/tangential-duality proof p449.
+- J. R. Klein, *The dualizing spectrum of a topological group*, Mathematische Annalen 319 (2001), 421–456 — [published source](https://doi.org/10.1007/s002080100147), Theorem 10.1, p. 448, and the logarithm/Atiyah-duality sketch on p. 449.

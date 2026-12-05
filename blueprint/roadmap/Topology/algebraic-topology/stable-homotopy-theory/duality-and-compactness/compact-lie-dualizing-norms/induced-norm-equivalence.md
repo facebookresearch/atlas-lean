@@ -1,10 +1,26 @@
 # The compact Lie norm is an equivalence on every induced spectrum
 
-Let G be a classical compact Lie group and let W be any ordinary spectrum. For the induced coherent G-spectrum E=W smash Sigma-infinity G+, the actual dualizing norm N_G(E):(D_G smash E)_hG→E^hG is an equivalence. W may be nonconnective and unbounded; no prime-completion hypothesis is imposed. Consequently the generalized Tate cofiber vanishes on these induced spectra.
+Let $G$ be a compact Lie group and let $W$ be any unequivariant spectrum.
+For the induced coherent $G$-spectrum $E=W\wedge\Sigma^\infty_+G$, the
+dualizing norm $N_G(E):(D_G\wedge E)_{hG}\to E^{hG}$ is an equivalence.
+Thus the generalized Tate cofiber vanishes on these induced objects. There
+is no boundedness, connectivity or prime-completion assumption on $W$.
 
 ## Proof sketch
 
-Smash the two-sided logarithm-duality equivalence with W. Since Sigma-infinity G+ is finite, reuse the existing full finite Spanier–Whitehead theorem to obtain the canonical equivariant comparison W smash F(G+,S^Ad_G)→F(G+,W smash S^Ad_G) for arbitrary W; no duplicate finite-spectrum theorem is added. Taking first-action homotopy fixed points gives E^hG≃D_G smash W≃(D_G smash E)_hG. Klein Corollary10.2 states that the resulting comparison is the actual norm up to homotopy. Its printed proof omits that final identification check; the chosen-model norm-identification proof therefore remains an explicit frontier. The full arbitrary-W theorem is settled by that published corollary.
+Smash the two-sided logarithm duality equivalence with $W$. Since
+$\Sigma^\infty_+G$ is finite, finite Spanier–Whitehead duality gives the
+natural comparison from $W\wedge F(\Sigma^\infty_+G,S^{\operatorname{Ad}_G})$
+to $F(\Sigma^\infty_+G,W\wedge S^{\operatorname{Ad}_G})$ for every $W$.
+The comparison preserves the two actions, with trivial action on $W$.
+First-action homotopy fixed points of the resulting coinduced model
+identify $E^{hG}$ with $S^{\operatorname{Ad}_G}\wedge W$ on underlying
+spectra. The norm domain identifies with $D_G\wedge W$ by the balanced
+regular action: on the diagonal action the shear sends $[d,w,g]$ to
+$(g^{-1}d,w)$. Klein's Corollary 10.2 asserts that these identifications
+give its norm up to homotopy; its printed proof does not give the final
+homotopy calculation. Nikolaus–Scholze invoke the corollary for the vanishing
+of the generalized Tate construction on all induced objects.
 
 ## Depends on
 
@@ -32,7 +48,12 @@ Compactness here is in the whole local-system category rather than pointwise. Th
 
 ## Expansion
 
-Keep the actual selected symmetric-spectrum localization, derived smash/function objects, and coherent group actions. A finite-group norm, an ordinary group action on a set, or a space-valued Borel construction does not provide the spectral comparison. No new Lean proof, native credit or selected-model equivalence is asserted. Represent the finite CW suspension spectrum of G, the full arbitrary-W tensor/function comparison with both actions, and the identification of the displayed equivalence with N_G. Reading the omitted-check sentence is not a formal proof of that identification.
+Separate the arbitrary-spectrum smash/function comparison, the derived
+coinduced fixed points, and identification of the actual norm. In a point-set
+comparison, identify the transformation built by evaluation and derived
+balanced smash with the assembly transformation, not just the equivalent
+domain and target. The norm to be compared is the natural transformation
+on all induced spectra.
 
 ## Sources
 
