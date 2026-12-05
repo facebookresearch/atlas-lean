@@ -11,16 +11,20 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Normed.Group.Basic
+public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Topology.Order.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Algebra.Order.Floor.Semiring
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.LinearAlgebra.StdBasis
+import MathlibExt.Analysis.ODE.ScalarAutonomous
 import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.ForwardFlow
 
 /-!
@@ -33,22 +37,32 @@ on `U`. Along a solution `γ`, the velocity `w = (w₀, w₁) = F(γ)` solves th
 off-diagonal coefficients, which keeps the closed positive and negative quadrants. So once
 `w₀ w₁ ≤ 0` at some time it stays so, and otherwise `w₀` and `w₁` keep one common strict sign:
 either way both coordinates of `γ` are eventually monotone. A forward orbit in a compact subset of
-`U` therefore converges, and its limit is a zero of `F`.
+`U` therefore converges, and its limit is a zero of `F`. These are Hirsch's Theorem 2.7 and
+Corollary 2.8, for competitive fields.
 
 ## Main results
 
-* `exists_tendsto_of_competitive`: let `F` be `C¹` and competitive on an open set `U ⊆ ℝ²`. A
-  solution of `z' = F(z)` on `[0, ∞)` that stays in a compact set `K ⊆ U` converges to a zero of
-  `F` in `K`.
-* `eq_of_periodic_of_competitive`: for such `F`, a solution of `z' = F(z)` on `[0, ∞)` that stays
-  in `U` and has a period `T > 0` there is constant on `[0, ∞)`.
+Let `U ⊆ ℝ²` be open and `F : ℝ² → ℝ²` be `C¹` on `U` with `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` on `U`,
+and let `γ` be an integral curve of `F` on `[0, ∞)`.
+
+* `exists_tendsto_of_competitive`: if `γ` stays in a compact set `K ⊆ U`, then it converges to a
+  zero of `F` in `K`.
+* `eq_of_periodic_of_competitive`: if `γ` stays in `U` and `γ (t + T) = γ t` for all `t ≥ 0`, for
+  some `T > 0`, then `γ` is constant on `[0, ∞)`.
 
 ## Implementation notes
 
 States are vectors `z : Fin 2 → ℝ`, with the sup norm. The invariance of the quadrants for the
 variational equation is `ProbabilityTheory.IsForwardFlow.nonneg`, the positivity of forward
 Kolmogorov flows `p' = p Q(t)` whose matrices `Q(t)` have nonnegative off-diagonal entries. The
-proofs are derived here.
+limit is a zero of `F` by `MathlibExt.Analysis.ODE.apply_eq_zero_of_tendsto`. The proofs are
+derived here.
+
+## References
+
+* M. W. Hirsch, *Systems of differential equations that are competitive or cooperative II:
+  convergence almost everywhere*, SIAM J. Math. Anal. 16 (1985), 423–439, Theorem 2.7 and
+  Corollary 2.8.
 -/
 
 public section
@@ -80,43 +94,6 @@ private theorem exists_tendsto_of_monotoneOn_or_antitoneOn {f : ℝ → ℝ} {t�
   · obtain ⟨L, hL⟩ := exists_tendsto_of_monotoneOn (f := fun t => -f t) hf.neg
       fun t ht => (neg_le_abs _).trans (hB t ht)
     exact ⟨-L, by simpa using hL.neg⟩
-
-/-- The limit of a convergent solution of `z' = F(z)` is a zero of `F`, if `F` is continuous
-there. -/
-private theorem apply_eq_zero_of_tendsto {p : Fin 2 → ℝ}
-    (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t)
-    (hF : ContinuousAt F p) (hp : Tendsto γ atTop (𝓝 p)) : F p = 0 := by
-  funext i
-  have hmvt : ∀ n : ℕ, ∃ c ∈ Ioo (n : ℝ) (n + 1), F (γ c) i = γ (n + 1) i - γ n i := by
-    intro n
-    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-    obtain ⟨c, hc, h⟩ := exists_hasDerivAt_eq_slope (fun t => γ t i) (fun t => F (γ t) i)
-      (lt_add_one (n : ℝ))
-      (fun t ht => ((hasDerivAt_pi.1 (hγ t (hn.trans ht.1)) i).continuousAt).continuousWithinAt)
-      (fun t ht => hasDerivAt_pi.1 (hγ t (hn.trans ht.1.le)) i)
-    refine ⟨c, hc, ?_⟩
-    rw [h, add_sub_cancel_left, div_one]
-  choose c hc hcF using hmvt
-  have hc_top : Tendsto c atTop atTop :=
-    tendsto_atTop_mono (fun n => (hc n).1.le) tendsto_natCast_atTop_atTop
-  have hγi : Tendsto (fun t => γ t i) atTop (𝓝 (p i)) :=
-    (continuous_apply i).continuousAt.tendsto.comp hp
-  have h1 : Tendsto (fun n => F (γ (c n)) i) atTop (𝓝 (F p i)) :=
-    ((continuous_apply i).continuousAt.tendsto.comp hF.tendsto).comp (hp.comp hc_top)
-  have h2 : Tendsto (fun n : ℕ => γ (n + 1) i - γ n i) atTop (𝓝 (p i - p i)) :=
-    (hγi.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)).sub
-      (hγi.comp tendsto_natCast_atTop_atTop)
-  rw [sub_self] at h2
-  exact tendsto_nhds_unique h1 (h2.congr fun n => (hcF n).symm)
-
-/-- The value of a linear map on `Fin 2 → ℝ` at `v`, in terms of its values at the unit vectors. -/
-private theorem clm_apply_eq (D : (Fin 2 → ℝ) →L[ℝ] Fin 2 → ℝ) (v : Fin 2 → ℝ) (j : Fin 2) :
-    D v j = v 0 * D (Pi.single 0 1) j + v 1 * D (Pi.single 1 1) j := by
-  have hv : v = v 0 • (Pi.single 0 1 : Fin 2 → ℝ) + v 1 • (Pi.single 1 1 : Fin 2 → ℝ) := by
-    funext i
-    fin_cases i <;> simp
-  conv_lhs => rw [hv]
-  simp [map_add, map_smul]
 
 /-- **Quadrant invariance for the velocity of a competitive system.** Along a solution in `U`,
 if `F₀(γ) ≥ 0 ≥ F₁(γ)` at a time `t₀ ≥ 0`, the same holds at every later time; likewise with
@@ -155,14 +132,23 @@ private theorem velocity_sign (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
       · simpa [hp] using (((continuous_apply 1).continuousAt.comp h).const_mul σ).neg
     · have hs0 : 0 ≤ s := ht₀.trans hs.1.le
       have h := hvel s hs0
+      have hlin : ∀ j : Fin 2, D s (F (γ s)) j =
+          F (γ s) 0 * D s (Pi.single 0 1) j + F (γ s) 1 * D s (Pi.single 1 1) j := by
+        intro j
+        have e : ∀ i : Fin 2, (fun j : Fin 2 => if i = j then (1 : ℝ) else 0) = Pi.single i 1 :=
+          fun i => by funext j; simp only [Pi.single_apply, eq_comm]
+        have h := LinearMap.pi_apply_eq_sum_univ (D s).toLinearMap (F (γ s))
+        simp only [ContinuousLinearMap.coe_coe, Fin.sum_univ_two, e] at h
+        rw [h]
+        simp
       have hvm : Matrix.vecMul (p s) (Q s) = ![σ * D s (F (γ s)) 0, -(σ * D s (F (γ s)) 1)] := by
         funext i
         fin_cases i
         · simp only [hp, hQ, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
-          simp [clm_apply_eq (D s) (F (γ s)) 0]
+          simp [hlin 0]
           ring
         · simp only [hp, hQ, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
-          simp [clm_apply_eq (D s) (F (γ s)) 1]
+          simp [hlin 1]
           ring
       rw [hvm]
       refine hasDerivAt_pi.2 fun i => ?_
@@ -276,14 +262,8 @@ private theorem eventually_monotone (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
         fin_cases i
         exacts [(hneg t ht).1.le, (hneg t ht).2.le])
 
-/-- **Bounded orbits of planar competitive systems converge to equilibria.** Let
-`F : ℝ² → ℝ²` be `C¹` on an open set `U` and competitive there: `∂F₀/∂z₁ ≤ 0` and
-`∂F₁/∂z₀ ≤ 0` at every point of `U`. If `γ` solves `γ' = F(γ)` at every time `t ≥ 0` and
-`γ t` lies in a compact set `K ⊆ U` for every `t ≥ 0`, then `γ t` converges, as `t → ∞`, to a
-point `p ∈ K` with `F p = 0`.
-
-Source: derived here. -/
-theorem exists_tendsto_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
+/-- The convergence statement for a curve with two-sided derivatives at every `t ≥ 0`. -/
+private theorem exists_tendsto_of_hasDerivAt (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
     (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
     (hK : IsCompact K) (hKU : K ⊆ U) (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t)
     (hγK : ∀ t, 0 ≤ t → γ t ∈ K) : ∃ p ∈ K, F p = 0 ∧ Tendsto γ atTop (𝓝 p) := by
@@ -297,16 +277,12 @@ theorem exists_tendsto_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U
   have hγL : Tendsto γ atTop (𝓝 L) := tendsto_pi_nhds.2 hL
   have hLK : L ∈ K := hK.isClosed.mem_of_tendsto hγL
     (eventually_atTop.2 ⟨0, fun t ht => hγK t ht⟩)
-  exact ⟨L, hLK, apply_eq_zero_of_tendsto hγ
+  exact ⟨L, hLK, MathlibExt.Analysis.ODE.apply_eq_zero_of_tendsto
+    (fun t ht => (hγ t ht).hasDerivWithinAt)
     (hF.continuousOn.continuousAt (hU.mem_nhds (hKU hLK))) hγL, hγL⟩
 
-/-- **No periodic orbits in planar competitive systems.** Let `F : ℝ² → ℝ²` be `C¹` on an open
-set `U` and competitive there (`∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` on `U`). If `γ` solves
-`γ' = F(γ)` at every time `t ≥ 0`, stays in `U`, and is periodic on `[0, ∞)` with some period
-`T > 0`, then `γ` is constant on `[0, ∞)`.
-
-Source: derived here, from `exists_tendsto_of_competitive`. -/
-theorem eq_of_periodic_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
+/-- The periodicity statement for a curve with two-sided derivatives at every `t ≥ 0`. -/
+private theorem eq_of_periodic_of_hasDerivAt (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
     (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
     (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t) (hγU : ∀ t, 0 ≤ t → γ t ∈ U) {T : ℝ}
     (hT : 0 < T) (hper : ∀ t, 0 ≤ t → γ (t + T) = γ t) : ∀ t, 0 ≤ t → γ t = γ 0 := by
@@ -339,7 +315,7 @@ theorem eq_of_periodic_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U
   have hγK : ∀ t, 0 ≤ t → γ t ∈ K := fun t ht => by
     obtain ⟨s, hs, he⟩ := hred t ht
     exact he ▸ mem_image_of_mem γ hs
-  obtain ⟨p, -, -, hp⟩ := exists_tendsto_of_competitive hU hF hcomp hK hKU hγ hγK
+  obtain ⟨p, -, -, hp⟩ := exists_tendsto_of_hasDerivAt hU hF hcomp hK hKU hγ hγK
   -- a periodic convergent curve is constant
   intro t ht
   have h1 : Tendsto (fun n : ℕ => γ (t + n * T)) atTop (𝓝 p) :=
@@ -353,6 +329,65 @@ theorem eq_of_periodic_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U
   have e2 : γ 0 = p := tendsto_nhds_unique (tendsto_const_nhds.congr fun n =>
     (hper' n 0 le_rfl).symm) h2
   rw [e1, e2]
+
+/-- An integral curve on `[0, ∞)`, shifted by `c > 0`, has two-sided derivatives at every
+`t ≥ 0`. -/
+private theorem hasDerivAt_shift (hγ : IsIntegralCurveOn γ (fun _ => F) (Ici 0)) {c : ℝ}
+    (hc : 0 < c) (t : ℝ) (ht : 0 ≤ t) :
+    HasDerivAt (fun s => γ (s + c)) (F (γ (t + c))) t :=
+  HasDerivAt.comp_add_const t c ((hγ (t + c) (by simp only [mem_Ici]; linarith)).hasDerivAt
+    (Ici_mem_nhds (by linarith)))
+
+/-- **Planar competitive systems: bounded orbits converge to equilibria.** Let `U ⊆ ℝ²` be open
+and `F : ℝ² → ℝ²` be `C¹` on `U` and competitive there: `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` at every
+point of `U`, where `∂Fᵢ/∂zⱼ` is coordinate `i` of the derivative of `F` applied to the unit vector
+`j`. If `γ` solves `γ' = F(γ)` on `[0, ∞)` (an integral curve of `F` on `[0, ∞)`, with a one-sided
+derivative at `0`) and `γ t` lies in a compact set `K ⊆ U` for every `t ≥ 0`, then `γ t`
+converges, as `t → ∞`, to a point `p ∈ K` with `F p = 0`.
+
+Hirsch's version: for `F` `C¹` on an open subset of the plane and cooperative or competitive, his
+Theorem 2.7 states that each coordinate of a solution on `[0, ∞)` is monotone for large `t`, and
+his Corollary 2.8 that, when the closed positive quadrant is positively invariant, every bounded
+trajectory in it converges.
+
+Source: M. W. Hirsch, *Systems of differential equations that are competitive or cooperative II:
+convergence almost everywhere*, SIAM J. Math. Anal. 16 (1985), 423–439, Theorem 2.7 and
+Corollary 2.8. The proof is derived here. -/
+theorem exists_tendsto_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
+    (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
+    (hK : IsCompact K) (hKU : K ⊆ U) (hγ : IsIntegralCurveOn γ (fun _ => F) (Ici 0))
+    (hγK : ∀ t, 0 ≤ t → γ t ∈ K) : ∃ p ∈ K, F p = 0 ∧ Tendsto γ atTop (𝓝 p) := by
+  obtain ⟨p, hpK, hp0, hlim⟩ := exists_tendsto_of_hasDerivAt (γ := fun s => γ (s + 1)) hU hF
+    hcomp hK hKU (hasDerivAt_shift hγ one_pos) fun t ht => hγK (t + 1) (by linarith)
+  refine ⟨p, hpK, hp0, ?_⟩
+  have h := hlim.comp (tendsto_atTop_add_const_right atTop (-1) tendsto_id)
+  refine h.congr fun t => ?_
+  simp only [Function.comp_apply, id_eq, neg_add_cancel_right]
+
+/-- **Planar competitive systems: no nonconstant periodic solutions.** Let `U ⊆ ℝ²` be open and
+`F : ℝ² → ℝ²` be `C¹` on `U` with `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` at every point of `U`. If `γ`
+solves `γ' = F(γ)` on `[0, ∞)` (an integral curve of `F` on `[0, ∞)`), stays in `U`, and satisfies
+`γ (t + T) = γ t` for every `t ≥ 0`, for some `T > 0`, then `γ t = γ 0` for every `t ≥ 0`.
+
+Source: a consequence of M. W. Hirsch, *Systems of differential equations that are competitive or
+cooperative II: convergence almost everywhere*, SIAM J. Math. Anal. 16 (1985), 423–439,
+Theorem 2.7 (each coordinate of a solution on `[0, ∞)` is monotone for large `t`), for `F` `C¹`
+on an open subset of the plane and cooperative or competitive. The proof is derived here, from
+`exists_tendsto_of_competitive`. -/
+theorem eq_of_periodic_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
+    (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
+    (hγ : IsIntegralCurveOn γ (fun _ => F) (Ici 0)) (hγU : ∀ t, 0 ≤ t → γ t ∈ U) {T : ℝ}
+    (hT : 0 < T) (hper : ∀ t, 0 ≤ t → γ (t + T) = γ t) : ∀ t, 0 ≤ t → γ t = γ 0 := by
+  -- the shifted curve `t ↦ γ (t + T)` agrees with `γ` on `[0, ∞)`
+  have heq : ∀ t, 0 ≤ t → γ (t + T) = γ t := hper
+  have h := eq_of_periodic_of_hasDerivAt (γ := fun s => γ (s + T)) hU hF hcomp
+    (hasDerivAt_shift hγ hT) (fun t ht => by rw [heq t ht]; exact hγU t ht) hT
+    (fun t ht => by simp only [heq (t + T) (by linarith), heq t ht])
+  intro t ht
+  have h1 := h t ht
+  simp only [heq t ht, zero_add] at h1
+  rw [h1]
+  simpa using hper 0 le_rfl
 
 end MathlibExt.Analysis.ODE.PlanarCompetitive
 
