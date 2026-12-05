@@ -1654,6 +1654,7 @@
   "MathlibExt/Probability/Statistics/Measurement/FactorAnalysis": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/Generalizability": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/GeneralizabilityCoefficients": {"to": "Probability/statistical-estimation", "title": "Item response models"},
+  "MathlibExt/Probability/Statistics/Measurement/LinearSEMReducedForm": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/NormalizedCovarianceAttenuation": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/ReducedForm": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/StructuralEquation": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
