@@ -1,7 +1,9 @@
 # Week 14: Capstone: a certified zero-sum solution
 
 The capstone solves one small game completely, using every tool of the course, and certifies the answer three independent ways: support equations, boundary elimination, and primal/dual certificates. The game is
+
 $$A = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix},$$
+
 with rows T, B and columns L, R. The row player receives $A_{ij}$ and maximizes; the column player pays it and minimizes, so the column player's utility matrix is $B = -A$.
 
 ## Learning objectives
