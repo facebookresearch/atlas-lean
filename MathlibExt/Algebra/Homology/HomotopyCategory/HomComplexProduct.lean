@@ -48,6 +48,8 @@ theorem δ_comp_representative_difference {a b c : ℤ}
         (b.negOnePow • u.comp (y : Cochain L M b) (by omega) +
           (x' : Cochain K L a).comp v (by omega)) =
       ((x.comp y h - x'.comp y' h : Cocycle K M c) : Cochain K M c) := by
+  change _ = (x : Cochain K L a).comp (y : Cochain L M b) h -
+    (x' : Cochain K L a).comp (y' : Cochain L M b) h
   have hleft := δ_comp u (y : Cochain L M b)
     (show a - 1 + b = c - 1 by omega) a (b + 1) c
     (by omega) (by omega) rfl
