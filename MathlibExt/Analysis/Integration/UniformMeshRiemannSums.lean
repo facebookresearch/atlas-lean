@@ -17,7 +17,8 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.TrapezoidalRule
 For `f : ℝ → ℝ`, a start point `x₀`, a step `h > 0` and `k : ℕ`, the left Riemann sum
 `h ∑_{i<k} f(x₀ + i h)` and the right Riemann sum `h ∑_{i<k} f(x₀ + (i + 1) h)` of `f` on
 `[x₀, x₀ + k h]` bracket the integral `∫_{x₀}^{x₀ + k h} f` when `f` is monotone on that interval,
-and the averages of such an `f` over `[x₁, x]` are monotone in `x`.
+so that both differ from it by at most `h |f(x₀ + k h) - f(x₀)|`, and the averages of such an `f`
+over `[x₁, x]` are monotone in `x`.
 For `f` of class `C²` on `[0, 1]`, the right Riemann sums on the mesh `1 / M` satisfy
 `∑_{i<M} f((i + 1)/M) = M ∫₀¹ f + (f(1) - f(0))/2 + O(1/M)`, by Mathlib's error bound for the
 trapezoidal rule (`trapezoidal_error_le_of_c2`).
@@ -28,6 +29,9 @@ trapezoidal rule (`trapezoidal_error_le_of_c2`).
   `h ∑_{i<k} f(x₀ + i h) ≤ ∫_{x₀}^{x₀ + k h} f ≤ h ∑_{i<k} f(x₀ + (i + 1) h)`.
 * `sum_mul_le_integral_le_sum_mul_of_antitoneOn`: the reverse inequalities for `f` antitone on
   `[x₀, x₀ + k h]`.
+* `abs_sum_mul_sub_integral_le_of_monotoneOn`, `abs_sum_mul_sub_integral_le_of_antitoneOn`: for `f`
+  monotone, resp. antitone, on `[x₀, x₀ + k h]`, both Riemann sums differ from the integral by at
+  most `h |f(x₀ + k h) - f(x₀)|`.
 * `mul_integral_le_mul_integral_of_monotoneOn`, `mul_integral_le_mul_integral_of_antitoneOn`: the
   average of a monotone function over `[x₁, x]` is monotone in `x`.
 * `tendsto_sum_sub_mul_integral_of_contDiffOn`: for `f` of class `C²` on `[0, 1]`,
@@ -106,6 +110,49 @@ theorem sum_mul_le_integral_le_sum_mul_of_antitoneOn (hh : 0 < h)
     exact h1
   · rw [inv_mul_le_iff₀ hh, mul_comm h] at h2
     exact h2
+
+-- Telescoping: the right Riemann sum minus the left one is `h (f(x₀ + k h) - f(x₀))`.
+private theorem sum_succ_sub_sum (f : ℝ → ℝ) (x₀ h : ℝ) (k : ℕ) :
+    ∑ i ∈ range k, f (x₀ + ((i : ℝ) + 1) * h) - ∑ i ∈ range k, f (x₀ + (i : ℝ) * h) =
+      f (x₀ + k * h) - f x₀ := by
+  rw [← sum_sub_distrib]
+  simpa using sum_range_sub (fun i : ℕ => f (x₀ + (i : ℝ) * h)) k
+
+/-- **Error of the Riemann sums of a monotone function on a uniform mesh.** Let `h > 0`, `k : ℕ`,
+and let `f : ℝ → ℝ` be monotone on `[x₀, x₀ + k h]`. Then the left Riemann sum
+`h ∑_{i<k} f(x₀ + i h)` and the right Riemann sum `h ∑_{i<k} f(x₀ + (i + 1) h)` both differ from
+`∫_{x₀}^{x₀ + k h} f` by at most `h (f(x₀ + k h) - f(x₀))`.
+
+Source: derived here. -/
+theorem abs_sum_mul_sub_integral_le_of_monotoneOn (hh : 0 < h)
+    (hf : MonotoneOn f (Icc x₀ (x₀ + k * h))) :
+    |(∑ i ∈ range k, f (x₀ + i * h)) * h - ∫ x in x₀..x₀ + k * h, f x| ≤
+        (f (x₀ + k * h) - f x₀) * h ∧
+      |(∑ i ∈ range k, f (x₀ + (i + 1) * h)) * h - ∫ x in x₀..x₀ + k * h, f x| ≤
+        (f (x₀ + k * h) - f x₀) * h := by
+  obtain ⟨h1, h2⟩ := sum_mul_le_integral_le_sum_mul_of_monotoneOn hh hf
+  have hdiff : (∑ i ∈ range k, f (x₀ + ((i : ℝ) + 1) * h)) * h -
+      (∑ i ∈ range k, f (x₀ + (i : ℝ) * h)) * h = (f (x₀ + k * h) - f x₀) * h := by
+    rw [← sub_mul, sum_succ_sub_sum]
+  constructor <;> rw [abs_le] <;> constructor <;> linarith
+
+/-- **Error of the Riemann sums of an antitone function on a uniform mesh.** Let `h > 0`, `k : ℕ`,
+and let `f : ℝ → ℝ` be antitone on `[x₀, x₀ + k h]`. Then the left Riemann sum
+`h ∑_{i<k} f(x₀ + i h)` and the right Riemann sum `h ∑_{i<k} f(x₀ + (i + 1) h)` both differ from
+`∫_{x₀}^{x₀ + k h} f` by at most `h (f(x₀) - f(x₀ + k h))`.
+
+Source: derived here. -/
+theorem abs_sum_mul_sub_integral_le_of_antitoneOn (hh : 0 < h)
+    (hf : AntitoneOn f (Icc x₀ (x₀ + k * h))) :
+    |(∑ i ∈ range k, f (x₀ + i * h)) * h - ∫ x in x₀..x₀ + k * h, f x| ≤
+        (f x₀ - f (x₀ + k * h)) * h ∧
+      |(∑ i ∈ range k, f (x₀ + (i + 1) * h)) * h - ∫ x in x₀..x₀ + k * h, f x| ≤
+        (f x₀ - f (x₀ + k * h)) * h := by
+  obtain ⟨h1, h2⟩ := sum_mul_le_integral_le_sum_mul_of_antitoneOn hh hf
+  have hdiff : (∑ i ∈ range k, f (x₀ + ((i : ℝ) + 1) * h)) * h -
+      (∑ i ∈ range k, f (x₀ + (i : ℝ) * h)) * h = (f (x₀ + k * h) - f x₀) * h := by
+    rw [← sub_mul, sum_succ_sub_sum]
+  constructor <;> rw [abs_le] <;> constructor <;> linarith
 
 /-- **Averages of a monotone function increase with the interval.** Let `x₁ ≤ x ≤ x₂` and let
 `f : ℝ → ℝ` be monotone on `[x₁, x₂]`. Then
