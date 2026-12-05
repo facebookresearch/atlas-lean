@@ -30482,6 +30482,7 @@
 "Cslib.Complexity.Classes.ampNum_eq_ampSum_mul": "381a7cfd2d6378c7",
 "Cslib.Complexity.Classes.ampNum_eq_sum_pathNum": "097f61a2626f925f",
 "Cslib.Complexity.Classes.applyCircuit": "cc2645b228826d3a",
+"Cslib.Complexity.Classes.applyCircuit_eq_ampSum": "dc111e932167c883",
 "Cslib.Complexity.Classes.applyGate": "f2a83715d04dc56a",
 "Cslib.Complexity.Classes.basisState": "eff9ba9ab50936a5",
 "Cslib.Complexity.Classes.bqpInitIndex": "8ee83fcf648b09bd",
