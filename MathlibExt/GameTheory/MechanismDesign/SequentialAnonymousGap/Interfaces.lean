@@ -17,11 +17,12 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Sharp
 
 * `Qgap_eq_integral`: the series `Q` equals the integral form
   `Q(p) = ∫_{(p, ∞)} -R'(v)/v dv` used for the ex ante relaxation constant.
-* `exists_equalRevenue_triangular_family`: the lower-bound family in the form "equal-revenue
-  law plus a finite list `l` of triangular laws": the anonymous revenue of the combined family
-  is at most `1` and `1 + SPM(l) ≥ C* - ε`. The `1` stays separate: it is the limit of the
-  revenue `N/(N+1)` of offering the equal-revenue buyer the price `N` first, and is not a buyer
-  of `l`. The theorem asserts nothing about a deterministic buyer; its proof happens to put a
+* `exists_equalRevenue_triangular_family`: the lower-bound family in the form "the limiting
+  triangular law `TRI(∞)` plus a finite list `l` of triangular laws": the anonymous revenue of
+  the combined family is at most `1` at every nonnegative price and
+  `1 + seqRevenueList l ≥ C* - ε`. The `1` stays separate: it is the limit of the revenue
+  `N/(N+1)` of offering the `TRI(∞)` buyer the price `N` first, and is not a buyer of `l`.
+  The theorem asserts nothing about a deterministic buyer; its proof happens to put a
   triangular buyer `(1, q)` with `q` close to `1` into `l`.
 -/
 
@@ -48,9 +49,10 @@ theorem integrableOn_neg_dRgap_div {p : ℝ} (hp : 1 < p) :
     (fun _ hx => hasDerivAt_Qgap (lt_trans hp hx))
     (fun _ hx => (dRgap_div_neg (lt_trans hp hx)).le) tendsto_Qgap_atTop).neg
 
-/-- The lower-bound family with the equal-revenue law (`TRI(∞)`) and triangular laws only:
-anonymous revenue at most `1` at every nonnegative price, and `1 + SPM ≥ C* - ε`, where `1` is
-the limit of the revenue `N/(N+1)` of the equal-revenue buyer offered first at price `N`. -/
+/-- The lower-bound family with the limiting triangular law `TRI(∞)` and triangular laws only:
+anonymous revenue at most `1` at every nonnegative price, and `1 + seqRevenueList l ≥ C* - ε`,
+where `1` is the limit of the revenue `N/(N+1)` of the `TRI(∞)` buyer offered first at price
+`N`. -/
 theorem exists_equalRevenue_triangular_family {ε : ℝ} (hε : 0 < ε) :
     ∃ l : List (ℝ × ℝ), (∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) ∧
       (∀ x, 0 ≤ x → x * (1 - x / (x + 1) * triProd l x) ≤ 1) ∧

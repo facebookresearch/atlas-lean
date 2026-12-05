@@ -28,7 +28,8 @@ example : IsLUB benchmarkRatios AnonymousPricingConstant.cStar := isLUB_benchmar
 example : (cStar : ℝ) = AnonymousPricingConstant.cStar := rfl
 example : (Q : ℝ → ℝ) = AnonymousPricingConstant.Q := rfl
 
--- Upper bound on a concrete family: one triangular law and the equal-revenue law.
+-- Upper bound on a concrete family: one triangular law and the limiting triangular law
+-- `TRI(∞)` (`equalRevenueLaw`).
 example : sequentialPostedPriceBenchmark
       (fun i : Fin 2 => if i = 0 then triLaw 4 (1 / 4) else equalRevenueLaw) ≤
     ENNReal.ofReal AnonymousPricingConstant.cStar * anonymousPricingBenchmark

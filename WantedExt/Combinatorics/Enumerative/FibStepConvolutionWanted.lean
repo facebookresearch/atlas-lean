@@ -57,6 +57,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepM
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPentaMulTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepPredMul
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
@@ -115,23 +116,6 @@ theorem_wanted sum_fibStep_sub_eq (m n : ℕ) (hm : 3 ≤ m)
         (fibStep m (n - j) - fibStep (m - 1) (n - j)) =
       ∑ j ∈ Finset.range n, fibStep m j *
         (fibStep (m - 1) (n - 1 - j) - fibStep (m - 2) (n - 1 - j))
-
-/-- **Convolution of the $(m-1)$-step and $m$-step Fibonacci numbers against powers of two.**
-Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
-later term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all
-natural numbers $m \ge 2$ and $n \ge 2$,
-$$\sum_{j=0}^{n} F^{(m-1)}_j F^{(m)}_{n-j} =
-\sum_{j=0}^{n-2} 2^j \bigl(F^{(m-1)}_{n-1-j} - F^{(m)}_{n-2-j}\bigr).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 12. -/
-theorem_wanted sum_fibStep_pred_mul (m n : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) :
-    ∑ j ∈ Finset.range (n + 1),
-        fibStep (m - 1) j * fibStep m (n - j) =
-      ∑ j ∈ Finset.range (n - 1), 2 ^ j *
-        (fibStep (m - 1) (n - 1 - j) - fibStep m (n - 2 - j))
 
 /-- **Convolution of the Fibonacci 3-step and 4-step numbers as a sum weighted by powers of 2.**
 Let $T_j$ and $Q_j$ be the Fibonacci $3$-step and $4$-step numbers, where the Fibonacci $k$-step
