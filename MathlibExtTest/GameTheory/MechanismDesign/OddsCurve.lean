@@ -13,13 +13,20 @@ import MathlibExt.GameTheory.MechanismDesign.TriangularValueLaw
 
 /-! # Odds and revenue curves: client checks
 
-* The convex odds `p/c` on `(0, v)` rebuild exactly the triangular law `TRI(v, c)` of
-  `TriangularValueLaw`, top atom included, and its monopoly quantile is `c/(v + c)`.
+* The convex odds `p/θ.r` (scale parameter `θ.r > 0`) on `(0, θ.v)` rebuild exactly the triangular
+  law `triLaw θ` of `TriangularValueLaw`, with top-atom mass `θ.r / (θ.v + θ.r)` (not `θ.r`), and
+  its monopoly quantile is `θ.r / (θ.v + θ.r)`.
 * Negative control: odds `≡ 1` (convex, but not tending to `0` at `0`) are not the odds of any
   continuous concave revenue curve with `r(0) ≥ 0, r(1) ≥ 0`.
-* Lower-endpoint boundary: for the point mass at `1`, the quantile `1` maximizes the curve and
-  every price `v ≤ 1` sells surely, but the price `1/2` is not a monopoly price.
-* Flat top: for `r(q) = min(2q, 1)` every price in `[1, 2]` is a monopoly price.
+* Strict inequality in `le_revenue`: for the point mass at `1`, `q = 1/2` posts `1` and earns
+  `1 > 1/2`.
+* Interior vs. assigned top (`u = 2`, `Y(p) = p` on `(0, 2)`, `Y(2) = 0`): `OddsData 2 Y` holds,
+  the left limit at `2` fails, selling probability at `2` is `1/3` (not `1 = 1/(1 + Y(2))`), and
+  receipt at `2` is `2/3`; above `2` (at `p = 3`), survival is `0` and `odds` evaluates to `0` by
+  total division by zero.
+* Both clauses of `isMonopoly_iff`: at `v = 1/2` for the point mass at `1`, clause 1 holds without
+  clause 2; at `v = 3/4` for `r(q) = q(1 - q)`, clause 2 holds without clause 1; on `min(2q, 1)`
+  every price in `[1, 2]` is a monopoly price.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -192,6 +199,111 @@ example : ∀ v ∈ Icc (1 : ℝ) 2,
       field_simp
   exact fun v hv => key v hv.1 hv.2
 
+/-- **Strict inequality in `le_revenue`.** For the point mass at `1` (`r = id`), `q = 1/2` posts
+price `r(1/2)/(1/2) = 1` and earns `1 > 1/2 = r(1/2)`. -/
+example : (id : ℝ → ℝ) (1 / 2) < revenue id ((id : ℝ → ℝ) (1 / 2) / (1 / 2)) := by
+  have hc : ContinuousOn (id : ℝ → ℝ) (Icc 0 1) := continuous_id.continuousOn
+  have hS1 : sellQuantile id 1 = 1 :=
+    le_antisymm (sellQuantile_mem hc le_rfl _).1.2
+      (le_csSup (bddAbove_sellSet _) ⟨⟨zero_le_one, le_rfl⟩, by norm_num⟩)
+  simp only [id, revenue, div_self (by norm_num : (1 / 2 : ℝ) ≠ 0), hS1]
+  norm_num
+
+/-- **Interior vs. assigned top (`u = 2`, `Y(p) = p` on `(0, 2)`, `Y(2) = 0`).**
+`OddsData 2 Y` depends only on the interior `(0, 2)`: assigning `Y(2) = 0` violates the left-limit
+hypothesis, so the actual selling probability at `2` is `1/3` (not `1 = 1/(1 + Y(2))`), the
+receipt at `2` is `2/3` (not `2`), and above the top at `p = 3` survival is `0` while Lean's total
+division by zero evaluates `odds` to `0`. -/
+example :
+    let Y : ℝ → ℝ := fun p => if p < 2 then p else 0
+    OddsData 2 Y ∧
+    ¬ Tendsto Y (𝓝[<] 2) (𝓝 (Y 2)) ∧
+    sellQuantile (curveOfOdds 2 Y) 2 = 1 / 3 ∧
+    (valueLaw (curveOfOdds 2 Y)).real (Ici 2) = 1 / 3 ∧
+    revenue (curveOfOdds 2 Y) 2 = 2 / 3 ∧
+    (valueLaw (curveOfOdds 2 Y)).real (Ici 3) = 0 ∧
+    odds (curveOfOdds 2 Y) 3 = 0 := by
+  intro Y
+  have hY_int : ∀ p ∈ Ioo (0 : ℝ) 2, Y p = p := fun p hp => ite_eq_left hp.2
+  have hY2 : Y 2 = 0 := ite_eq_right (lt_irrefl _)
+  have hdata : OddsData 2 Y :=
+    { pos := by norm_num
+      nonneg := fun p hp => by rw [hY_int p hp]; exact hp.1.le
+      mono := fun x hx y hy hxy => by rw [hY_int x hx, hY_int y hy]; exact hxy
+      convex := (convexOn_id (convex_Ioo (0 : ℝ) 2)).congr fun p hp => (hY_int p hp).symm
+      lim_zero := by
+        refine (tendsto_id.mono_left nhdsWithin_le_nhds).congr' ?_
+        filter_upwards [Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 2)] with p hp
+        exact (hY_int p hp).symm }
+  have hlim2 : Tendsto Y (𝓝[<] 2) (𝓝 2) := by
+    refine (tendsto_id.mono_left nhdsWithin_le_nhds).congr' ?_
+    filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 2)] with p hp
+    exact (hY_int p hp).symm
+  have hnotlim : ¬ Tendsto Y (𝓝[<] 2) (𝓝 (Y 2)) := by
+    intro h
+    have heq := tendsto_nhds_unique hlim2 h
+    rw [hY2] at heq
+    norm_num at heq
+  have hS2 : sellQuantile (curveOfOdds 2 Y) 2 = 1 / 3 := by
+    rw [hdata.sellQuantile_curve_top]
+    have hne : ((fun p => 1 / (1 + Y p)) '' Ioo (0 : ℝ) 2).Nonempty :=
+      ⟨_, ⟨1, ⟨by norm_num, by norm_num⟩, rfl⟩⟩
+    have hbdd : BddBelow ((fun p => 1 / (1 + Y p)) '' Ioo (0 : ℝ) 2) := ⟨0, by
+      rintro _ ⟨p, hp, rfl⟩; dsimp only; rw [hY_int p hp]; have := hp.1; positivity⟩
+    apply le_antisymm
+    · have ht : Tendsto (fun p => 1 / (1 + Y p)) (𝓝[<] 2) (𝓝 (1 / (1 + 2))) :=
+        tendsto_const_nhds.div (tendsto_const_nhds.add hlim2) (by norm_num)
+      have hge := ge_of_tendsto ht (by
+        filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 2)] with p hp
+        exact csInf_le hbdd ⟨p, hp, rfl⟩)
+      have h13 : (1 : ℝ) / (1 + 2) = 1 / 3 := by norm_num
+      rwa [h13] at hge
+    · refine le_csInf hne ?_
+      rintro _ ⟨p, hp, rfl⟩
+      dsimp only
+      rw [hY_int p hp]
+      have : (1 : ℝ) + p ≤ 3 := by linarith [hp.2]
+      exact one_div_le_one_div_of_le (by linarith [hp.1]) this
+  have hIci2 : (valueLaw (curveOfOdds 2 Y)).real (Ici 2) = 1 / 3 := by
+    rw [valueLaw_real_Ici hdata.concaveOn_curve hdata.continuousOn_curve hdata.curve_zero.ge, hS2]
+  have hrev2 : revenue (curveOfOdds 2 Y) 2 = 2 / 3 := by
+    rw [revenue, hS2]; norm_num
+  have hIci3 : (valueLaw (curveOfOdds 2 Y)).real (Ici 3) = 0 := by
+    rw [valueLaw_real_Ici hdata.concaveOn_curve hdata.continuousOn_curve hdata.curve_zero.ge,
+      hdata.sellQuantile_curve_of_lt (by norm_num : (2 : ℝ) < 3)]
+  have hodds3 : odds (curveOfOdds 2 Y) 3 = 0 := by
+    rw [odds, hIci3, div_zero]
+  exact ⟨hdata, hnotlim, hS2, hIci2, hrev2, hIci3, hodds3⟩
+
+/-- **Clause 2 without Clause 1 in `isMonopoly_iff`.** For `r(q) = q(1 - q)` (uniform `[0, 1]`),
+at `v = 3/4` we have `S(3/4) = 1/4` and `r(S(3/4)) = (3/4) S(3/4)`, yet `3/4` is not a monopoly
+price because `v = 1/2` earns `1/4 > 3/16`. -/
+example :
+    let r : ℝ → ℝ := fun q => q * (1 - q)
+    r (sellQuantile r (3 / 4)) = (3 / 4) * sellQuantile r (3 / 4) ∧
+    ¬ ∀ p, revenue r p ≤ revenue r (3 / 4) := by
+  intro r
+  have hS34 : sellQuantile r (3 / 4) = 1 / 4 := by
+    have hmem : (1 / 4 : ℝ) ∈ sellSet r (3 / 4) := ⟨⟨by norm_num, by norm_num⟩, by norm_num [r]⟩
+    refine le_antisymm (csSup_le ⟨_, hmem⟩ fun q hq => ?_) (le_csSup (bddAbove_sellSet _) hmem)
+    have h1 := hq.2
+    simp only [r] at h1
+    rcases eq_or_lt_of_le hq.1.1 with h0 | h0
+    · linarith
+    · nlinarith
+  have hS12 : sellQuantile r (1 / 2) = 1 / 2 := by
+    have hmem : (1 / 2 : ℝ) ∈ sellSet r (1 / 2) := ⟨⟨by norm_num, by norm_num⟩, by norm_num [r]⟩
+    refine le_antisymm (csSup_le ⟨_, hmem⟩ fun q hq => ?_) (le_csSup (bddAbove_sellSet _) hmem)
+    have h1 := hq.2
+    simp only [r] at h1
+    rcases eq_or_lt_of_le hq.1.1 with h0 | h0
+    · linarith
+    · nlinarith
+  refine ⟨by rw [hS34]; norm_num [r], fun h => ?_⟩
+  have h12 := h (1 / 2)
+  rw [revenue, revenue, hS12, hS34] at h12
+  norm_num at h12
+
 /-! ### Axioms of the headline results -/
 
 /--
@@ -216,10 +328,24 @@ info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.valueLaw_real_Ii
 #print axioms OddsData.valueLaw_real_Iio_curve
 
 /--
+info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.sellQuantile_curve_top' depends on
+ axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms OddsData.sellQuantile_curve_top
+
+/--
 info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.isMonopoly_iff' depends on axioms: [propext,
  Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms isMonopoly_iff
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.curve_max_of_odds' depends on
+ axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms OddsData.curve_max_of_odds
 
 end MathlibExtTest.OddsCurve

@@ -15,8 +15,9 @@ public import Mathlib.Analysis.Convex.Continuous
 
 /-! # A regular law from convex odds
 
-Converse of `odds_convexOn`, for a law with a finite top `ū`. Let `Y` be nonnegative,
-nondecreasing and convex on `(0, ū)` with `Y(p) → 0` as `p → 0⁺`. Define the revenue curve
+Derived converse of `odds_convexOn`, for a law with a finite positive top `ū > 0`. Let `Y` be
+nonnegative, nondecreasing and convex on the open interior `(0, ū)` with `Y(p) → 0` as `p → 0⁺`.
+Define the revenue curve
 
 `r(q) = sup {q p : 0 ≤ p < ū, q (1 + Y(p)) ≤ 1}`   (with `Y` extended by `0` at `0`),
 
@@ -26,14 +27,18 @@ the perspective form of the upper inverse of `1 + Y`. Then (`OddsData`):
 * its value law (`RevenueCurveLaw.valueLaw`, an actual probability law) has odds `Y` on `(0, ū)`:
   `Pr[value < p] = Y(p)/(1 + Y(p))`;
 * `Pr[value < p] = 1` above `ū`, and `Pr[value ≥ ū] = inf_{0<p<ū} 1/(1 + Y(p))`, the atom at the
-  top (zero when `Y` is unbounded near `ū`); with a left limit `Y(ū)` this is `1/(1 + Y(ū))`.
+  top (zero when `Y` is unbounded near `ū`). Because `OddsData u Y` constrains `Y` only on
+  `(0, ū)`, an arbitrary value assigned to `Y(ū)` does not determine the top atom; the formula
+  `1/(1 + Y(ū))` holds only under the left-limit hypothesis `Tendsto Y (𝓝[<] ū) (𝓝 (Y ū))`
+  (`sellQuantile_curve_top_of_tendsto`).
 
 The premise `Y(0⁺) = 0` cannot be dropped: `Y ≡ 1` is convex, but its left CDF `1/2` near `0`
 would need an atom at `0`, and no continuous concave curve with `r(0) ≥ 0, r(1) ≥ 0` has such
 a value law (`no_curve_of_half_atom_at_zero` in the tests).
 
-Source: Jin, Lu, Qi, Tang and Xiao, *Tight approximation ratio of anonymous pricing*,
-arXiv:1811.00763, §2.3 and Appendix A.
+Source for the curve-to-law map: Jin, Lu, Qi, Tang and Xiao, *Tight approximation ratio of
+anonymous pricing*, arXiv:1811.00763, §2.3 and Appendix A (Fact 5); this odds converse is derived
+here rather than stated in the source.
 -/
 
 open MeasureTheory Set Filter Topology
