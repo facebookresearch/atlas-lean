@@ -24,6 +24,8 @@ open Finset MathlibExt.Probability.Sampling.RandomSamplingErrorBound
 * For `2 * 40` bits and `ε = 1`, the bound is below `1`, whatever the errors.
 * The separation `s + ε * n ≤ t` cannot be dropped: on `2` bits, both in error, with `s = 2`,
   `t = 0` and `ε = 3`, every choice of the check bit has the event, while the bound is below `1`.
+* Nor can `0 ≤ ε`: on `2` bits, one in error, with `s = 1`, `t = 0` and `ε = -4`, the separation
+  holds and half the choices of the check bit have the event, while the bound is `3 / 16`.
 -/
 
 /-- Six bits, of which the first three are in error. -/
@@ -79,5 +81,22 @@ private lemma not_div_choose_le_errors2 :
   rw [Real.rpow_intCast] at h
   norm_num [Nat.choose] at h ⊢
   linarith
+
+/-- One of two bits in error. -/
+private def errors1 : Finset (Fin 2) := {0}
+
+/-- Without `0 ≤ ε` the bound fails: for `ε = -4`, `s + ε * n = -3 ≤ 0 = t`, but the event, that
+the error is not the check bit, has probability `1 / 2`, above `3 * 2 ^ (-4) = 3 / 16`. -/
+private lemma not_div_choose_le_errors1 :
+    ¬ (((univ.powersetCard 1).filter
+      (fun C : Finset (Fin 2) => (C ∩ errors1).card < 1 ∧ 0 < (errors1 \ C).card)).card : ℝ) /
+        ((2 * 1).choose 1) ≤ (2 * 1 + 1) * (2 : ℝ) ^ (-((-4 : ℝ) ^ 2 * (1 : ℕ)) / 4) := by
+  have hcard : ((univ.powersetCard 1).filter
+      (fun C : Finset (Fin 2) => (C ∩ errors1).card < 1 ∧ 0 < (errors1 \ C).card)).card = 1 := by
+    decide
+  rw [hcard, not_le]
+  have h : (-((-4 : ℝ) ^ 2 * (1 : ℕ)) / 4) = ((-4 : ℤ) : ℝ) := by norm_num
+  rw [h, Real.rpow_intCast]
+  norm_num [Nat.choose]
 
 end MathlibExtTest.Probability.Sampling.RandomSamplingErrorBound
