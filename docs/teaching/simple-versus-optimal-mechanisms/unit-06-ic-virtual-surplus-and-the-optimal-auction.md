@@ -159,7 +159,7 @@ most $\bar P(q) < 1$. So the supremum over mechanisms is 1 and is not attained.
 ### Companion proofs
 
 The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
-pull request are not on `main`. Read each theorem with its stated hypotheses.
+request on 2026-12-05 ([link status](README.md#companion-link-status)); an open pull request is linked at a specific revision, not as evidence that its results have
+landed. Read each theorem with its stated hypotheses.
 
-- [UniformTwoOptimalRevenue](https://github.com/facebookresearch/atlas-lean/blob/767a6c1aa179d6a2583f84f87b11743e4d1e0ec1/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalRevenue.lean) ([PR #19092](https://github.com/facebookresearch/atlas-lean/pull/19092), merged into `main` on 2026-12-04 as commit `767a6c1a`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.virtualValue_unitUniform`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_revenue_le`. This covers the unit-uniform virtual value and a bound over all admissible two-bidder rules.
+- [UniformTwoOptimalRevenue](https://github.com/facebookresearch/atlas-lean/blob/dba722428ed5e446c35b5882e245a6f97d03cb72/MathlibExt/GameTheory/MechanismDesign/UniformTwoOptimalRevenue.lean) ([PR #19092](https://github.com/facebookresearch/atlas-lean/pull/19092), merged into `main` on 2026-12-04 as commit `767a6c1a`; the link is the course snapshot of `main`): `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.virtualValue_unitUniform`, `MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.uniformTwo_revenue_le`. This covers the unit-uniform virtual value and a bound over all admissible two-bidder rules.

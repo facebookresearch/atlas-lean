@@ -10,7 +10,8 @@ The fuzzy description logic $*$-ALE interprets concepts as fuzzy sets with value
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../../alc-description-logic/concept.md)
+- [Interpretation](../../alc-description-logic/interpretation.md)
 
 ## Proof depends on
 
