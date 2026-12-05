@@ -29,12 +29,13 @@ without assuming the retained modes are closed under addition. Hermitian reality
 turns these into the complex sums for enstrophy and kinetic energy; the latter
 weights each mode by `1 / |k|²`. Square cutoffs explicitly exclude the zero mode.
 
-This is the classical finite Fourier-Galerkin vorticity model in Agrachev–Sarychev,
-*Navier-Stokes Equations: Controllability by Means of Low Modes Forcing*, Section
-2.2, and Bedrossian–Punshon-Smith, *Chaos in Stochastic 2d Galerkin-Navier-Stokes*
-(2024), Section 1.1. The curl and transport signs are fixed by the definitions
-above and the actual physical derivative bridge. These algebraic results do not
-assert a global ODE trajectory or existence of a PDE solution.
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+describe the periodic model for real, zero-mean vorticity. The nonzero square
+cutoff and Hermitian convention follow
+[Bedrossian–Punshon-Smith, §1.1](https://doi.org/10.1007/s00220-024-04949-0).
+Here the curl and transport signs are fixed by the definitions above and the
+physical derivative identity. These results concern algebraic transport and
+projection identities for finite Fourier polynomials.
 -/
 
 @[expose] public section
@@ -126,21 +127,34 @@ theorem IsReal.project {p : Polynomial} (hp : IsReal p) (S : Finset Frequency)
   split_ifs <;> rfl
 
 /-- Recover the zero-mean streamfunction by the multiplier -1/|k|². The inverse at zero is
-defined to be zero, so any input mean is discarded. -/
+defined to be zero, so any input mean is discarded.
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+reconstruct the velocity from real, zero-mean vorticity. The inverse Laplacian
+here extends to arbitrary finite complex vorticity by discarding its zero mode. -/
 def streamFunction (p : Polynomial) : Polynomial :=
   multiplier (fun k ↦ -(frequencyWeight k : ℂ)⁻¹) p
 
 /-- The finite vorticity transport is {ψ,ω}, with ψ recovered by the inverse Laplacian. This is
-the positive transport u·∇ω; the convective evolution term is its negative. -/
+the positive transport `u · ∇ω`, which is subtracted in the evolution.
+[Agrachev–Sarychev, §2.2, (6)](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+use real, zero-mean vorticity. Here the algebraic bracket accepts arbitrary
+finite complex vorticity and uses the mean-discarding inverse Laplacian. -/
 def transport (p : Polynomial) : Polynomial := bracket (streamFunction p) p
 
 /-- The bilinear zero-mode pairing of vorticity with its finite Fourier transport is zero. This
-algebraic cancellation needs neither reality nor zero mean. -/
+algebraic cancellation needs neither reality nor zero mean.
+[Agrachev–Sarychev, §2.2, Lemma 2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+give enstrophy conservation in the inviscid, unforced Galerkin system with
+real, zero-mean vorticity. The identity here is the bilinear cancellation
+for arbitrary finite complex data. -/
 theorem transport_enstrophy_cancel (p : Polynomial) : (p * transport p).coeff 0 = 0 :=
   bracket_pair_self_right _ _
 
 /-- The bilinear zero-mode pairing of streamfunction with vorticity transport is zero. This
-algebraic cancellation needs neither reality nor zero mean. -/
+algebraic cancellation needs neither reality nor zero mean.
+The model of [Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+uses real, zero-mean vorticity. The streamfunction pairing here is bilinear
+and uses the inverse Laplacian that discards the zero mode. -/
 theorem transport_energy_cancel (p : Polynomial) :
     (streamFunction p * transport p).coeff 0 = 0 := bracket_pair_self_left _ _
 
@@ -153,14 +167,21 @@ theorem streamFunction_support (p : Polynomial) :
   simp [streamFunction, hk]
 
 /-- For a symmetric finite set S and vorticity supported in S, projecting the exact transport
-preserves its zero pairing with vorticity. -/
+preserves its zero pairing with vorticity.
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+project the equation for real, zero-mean data onto retained modes.
+The bilinear cancellation here permits arbitrary complex supported input. -/
 theorem project_transport_enstrophy_cancel (S : Finset Frequency)
     (hS : ∀ k, k ∈ S ↔ -k ∈ S) {p : Polynomial} (hp : p.coeff.support ⊆ S) :
     (p * project S (transport p)).coeff 0 = 0 := by
   rw [project_pair S hS hp, transport_enstrophy_cancel]
 
 /-- For a symmetric finite set S and vorticity supported in S, projecting the exact transport
-preserves its zero pairing with the recovered streamfunction. -/
+preserves its zero pairing with the recovered streamfunction.
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+project the equation for real, zero-mean data onto retained modes.
+Here the streamfunction pairing extends to complex supported vorticity,
+with any mean removed by the inverse Laplacian. -/
 theorem project_transport_energy_cancel (S : Finset Frequency)
     (hS : ∀ k, k ∈ S ↔ -k ∈ S) {p : Polynomial} (hp : p.coeff.support ⊆ S) :
     (streamFunction p * project S (transport p)).coeff 0 = 0 := by
@@ -210,12 +231,19 @@ theorem laplacian_streamFunction {p : Polynomial} (hp : p.coeff 0 = 0) :
     field_simp
 
 /-- The velocity reconstructed from finite vorticity is (-D₁ψ,D₀ψ), with ψ the inverse-Laplacian
-streamfunction. -/
+streamfunction.
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+recover velocity from real, zero-mean vorticity. This formula extends to
+arbitrary finite complex vorticity by discarding the input mean. -/
 def velocity (p : Polynomial) : Fin 2 → Polynomial :=
   ![-derivative 1 (streamFunction p), derivative 0 (streamFunction p)]
 
 /-- The reconstructed finite Fourier velocity is divergence-free, including when the input has a
-nonzero mean that reconstruction discards. -/
+nonzero mean that reconstruction discards.
+The divergence-free reconstruction in
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+uses real, zero-mean vorticity. Divergence still vanishes for complex input
+because the two spatial derivatives of the recovered streamfunction commute. -/
 theorem velocity_divergence (p : Polynomial) :
     derivative 0 (velocity p 0) + derivative 1 (velocity p 1) = 0 := by
   simp only [velocity, Matrix.cons_val_zero, Matrix.cons_val_one, map_neg]
@@ -323,7 +351,12 @@ private theorem derivative_streamFunction (j : Fin 2) (p : Polynomial) :
 
 /-- The transport coefficient at k is the finite sum det(l,k)/|l|² times ω_l ω_(k-l), over the
 input support. The zero denominator is totalized to zero. Both ordered interacting pairs are
-included; the evolution uses the negative of this transport. -/
+included. The physical term represented here is `u · ∇ω`, which is subtracted
+in the evolution.
+[Agrachev–Sarychev, §2.2](https://people.sissa.it/~agrachev/agrachev_files/navier.pdf)
+use real, zero-mean vorticity in their Fourier transport calculation.
+The formula here holds for arbitrary finite complex coefficients, with
+the inverse multiplier set to zero at zero frequency. -/
 theorem transport_coeff (p : Polynomial) (k : Frequency) :
     (transport p).coeff k = ∑ l ∈ p.coeff.support,
       (determinant l k : ℂ) / (frequencyWeight l : ℂ) * p.coeff l * p.coeff (k-l) := by
@@ -376,7 +409,11 @@ theorem pairing_eq_coeff_zero (S : Finset Frequency) {p q : Polynomial}
   simp [Finsupp.notMem_support_iff.1 hk]
 
 /-- For Hermitian vorticity supported in a symmetric finite set S, the complex sum of conj(ω_k)
-times its projected transport coefficient over S is zero. -/
+times its projected transport coefficient over S is zero.
+[Bedrossian–Punshon-Smith, §1.1](https://doi.org/10.1007/s00220-024-04949-0)
+encode reality by Hermitian coefficients on the nonzero truncated lattice.
+This cancellation uses the same reality condition on any symmetric finite
+support, including supports that contain zero. -/
 theorem sum_project_transport_enstrophy_cancel (S : Finset Frequency)
     (hS : ∀ k, k ∈ S ↔ -k ∈ S) {p : Polynomial} (hp : p.coeff.support ⊆ S)
     (hr : IsReal p) :
@@ -387,7 +424,12 @@ theorem sum_project_transport_enstrophy_cancel (S : Finset Frequency)
 
 /-- For Hermitian vorticity supported in a symmetric finite set S, the complex sum of conj(ω_k)
 times projected transport divided by |k|² is zero. The reciprocal at zero is totalized to
-zero; zero mean is needed separately for full velocity-vorticity reconstruction. -/
+zero. The sum permits arbitrary means, and full velocity-vorticity
+reconstruction requires zero mean.
+[Bedrossian–Punshon-Smith, §1.1](https://doi.org/10.1007/s00220-024-04949-0)
+encode reality by Hermitian coefficients on the nonzero truncated lattice.
+The sum here extends the convention to any symmetric finite support by
+giving the zero mode weight zero. -/
 theorem sum_project_transport_energy_cancel (S : Finset Frequency)
     (hS : ∀ k, k ∈ S ↔ -k ∈ S) {p : Polynomial} (hp : p.coeff.support ⊆ S)
     (hr : IsReal p) :
