@@ -38,7 +38,9 @@ The `ℤ`-module structure of an object of `TopRep ℤ G` is its own field `TopR
 definitionally the structure `AddCommGroup.toIntModule` that every additive group carries. This
 file gives `TopRep.hV2` and the module structure `Submodule.module` of a submodule a high local
 priority, so that the torsion submodule, the restricted action and the inclusion are all built
-with the module structure that `M.ρ` is linear for.
+with the module structure that `M.ρ` is linear for. Other modules build and take apart elements of
+`M.torsionBy m` with `TopRep.mem_torsionBy_iff_nsmul_eq_zero`; outside this file,
+`Submodule.torsionBy ℤ M m` elaborates for `AddCommGroup.toIntModule`.
 -/
 
 @[expose] public section
@@ -66,11 +68,8 @@ class IsDiscreteDivisible (M : TopRep.{w} ℤ G) [DiscreteTopology M] (𝓜 : Se
 variable (M : TopRep.{w} ℤ G) (m : ℕ)
 
 omit [TopologicalSpace G] in
-/-- An element `y` of `M` lies in the carrier of `M.torsionBy m`, the `m`-torsion submodule taken
-for the module structure `M.ρ` is linear for (which this file fixes), if and only if `m • y = 0`.
-Use it to build or destruct elements of `M.torsionBy m` without overriding instances; a submodule
-written as `Submodule.torsionBy ℤ M m` outside this file elaborates with `AddCommGroup.toIntModule`
-instead, and is a different submodule. -/
+/-- An element `y` of `M` lies in the `m`-torsion submodule `Submodule.torsionBy ℤ M m` of `M`, the
+carrier of `M.torsionBy m`, if and only if `m • y = 0`. -/
 theorem mem_torsionBy_iff_nsmul_eq_zero {y : M} :
     y ∈ Submodule.torsionBy ℤ M (m : ℤ) ↔ m • y = 0 := by
   rw [Submodule.mem_torsionBy_iff, Nat.cast_smul_eq_nsmul ℤ]
