@@ -33,9 +33,10 @@ The two matrices differ only in the upward rate.
 
 ## Main definitions
 
-* `ProbabilityTheory.mm1kRateMatrix`: the rate matrix of the M/M/1/K queue.
-* `ProbabilityTheory.finiteSourceRateMatrix`: the rate matrix of the finite-source M/M/1//N
-  queue.
+* `ProbabilityTheory.mm1kRateMatrix`: the matrix of the M/M/1/K queue, a rate matrix for
+  `λ, μ ≥ 0`.
+* `ProbabilityTheory.finiteSourceRateMatrix`: the matrix of the finite-source M/M/1//N queue, a
+  rate matrix for `λ, μ ≥ 0`.
 
 ## Main results
 
@@ -51,12 +52,14 @@ The states are `Fin (K + 1)` and `Fin (N + 1)`, as in `finite_birth_death_statio
 undocumented lemmas `mm1kRateMatrix_castSucc_succ`, `mm1kRateMatrix_succ_castSucc`,
 `mm1kRateMatrix_self` and `mm1kRateMatrix_eq_zero`, and their `finiteSourceRateMatrix`
 counterparts, give the upward, downward and diagonal entries and the vanishing of the other
-entries, the last two in the form `finite_birth_death_stationary_law` takes.
+entries. Of these, `…_eq_zero` is the band hypothesis of `finite_birth_death_stationary_law`, and
+`…_succ_castSucc` gives its downward-rate hypothesis when `μ > 0`.
 
 ## References
 
-* R. C. Larson and A. R. Odoni, *Urban Operations Research*, Prentice-Hall, 1981, §4.6.3 with
-  §4.6 and §4.6.1 (the single-server queue with finite capacity).
+* R. C. Larson and A. R. Odoni, *Urban Operations Research*, Prentice-Hall, 1981, numbering of the
+  authors' online edition, 1997–99: §4.6.3 with (4.51a,b) and Figure 4.8, and §4.6 and §4.6.1
+  (the single-server queue with finite capacity).
 * I. Glaropoulos, *M/M/m systems with limited number of customers*, tutorial notes, KTH, 2012,
   exercise 6.6 and figure 1, pp. 1–2 (the finite-source queue).
 -/
@@ -67,19 +70,19 @@ open Finset Matrix
 
 namespace ProbabilityTheory
 
-/-- **Rate matrix of the M/M/1/K queue.** For a natural number `K` and real numbers `λ` (`lam`)
-and `μ` (`mu`), the matrix `Q` indexed by the states `0, 1, …, K` with `Q n (n + 1) = λ` for
-`n < K`, `Q n (n - 1) = μ` for `1 ≤ n ≤ K`, `Q n n = -(λ 1{n < K} + μ 1{n ≥ 1})`, and every
-other entry `0`.
+/-- **The M/M/1/K matrix.** For a natural number `K` and real numbers `λ` (`lam`) and `μ` (`mu`),
+the matrix `Q` indexed by the states `0, 1, …, K` with `Q n (n + 1) = λ` for `n < K`,
+`Q n (n - 1) = μ` for `1 ≤ n ≤ K`, `Q n n = -(λ 1{n < K} + μ 1{n ≥ 1})`, and every other entry
+`0`.
 
-The source's version: a switchboard with one operator and `K ≥ 1` lines, calls arriving as a
-Poisson process of rate `λ > 0`, a call that finds all lines busy lost for good, and conversations
-of exponential duration with rate `μ > 0`: an M/M/1 system with finite capacity `K`, whose
-number of calls present is a birth-and-death process.
+The source's version: one operator and "a finite number of lines, K"; calls arriving as a
+Poisson process, with negative exponential interarrival and service times of means `1/λ` and
+`1/μ`; a caller who gets a busy signal "does not try again"; and the rates `λ_n = λ` for
+`n = 0, 1, …, K - 1` and `μ_n = μ` for `n = 1, …, K`, both `0` otherwise.
 
 Source: R. C. Larson and A. R. Odoni, *Urban Operations Research*, Prentice-Hall, 1981,
-numbering of the authors' online edition (the version read): §4.6.3, with the assumptions of
-§4.6 and §4.6.1. -/
+numbering of the authors' online edition, 1997–99 (the version read): §4.6.3 with equations
+(4.51a,b) and Figure 4.8, and the assumptions of §4.6 and §4.6.1. -/
 def mm1kRateMatrix (K : ℕ) (lam mu : ℝ) : Matrix (Fin (K + 1)) (Fin (K + 1)) ℝ :=
   Matrix.of fun m n =>
     if (n : ℕ) = m + 1 then lam
@@ -87,15 +90,17 @@ def mm1kRateMatrix (K : ℕ) (lam mu : ℝ) : Matrix (Fin (K + 1)) (Fin (K + 1))
     else if m = n then -((if (m : ℕ) < K then lam else 0) + if 1 ≤ (m : ℕ) then mu else 0)
     else 0
 
-/-- **Rate matrix of the finite-source M/M/1//N queue.** For a natural number `N` and real
-numbers `λ` (`lam`) and `μ` (`mu`), the matrix `Q` indexed by the states `0, 1, …, N` with
+/-- **The finite-source M/M/1//N matrix.** For a natural number `N` and real numbers `λ` (`lam`)
+and `μ` (`mu`), the matrix `Q` indexed by the states `0, 1, …, N` with
 `Q n (n + 1) = (N - n) λ` for `n < N`, `Q n (n - 1) = μ` for `1 ≤ n ≤ N`,
 `Q n n = -((N - n) λ + μ 1{n ≥ 1})`, and every other entry `0`.
 
-The source's version: `K` computers, each breaking down at rate `α` while working, and one
-repairman, who repairs one computer at a time at rate `β`; in the states `S_i` of `i` computers
-working, `S_i` moves to `S_{i-1}` at rate `i α` and `S_{i-1}` to `S_i` at rate `β`. With
-`N = K`, `λ = α`, `μ = β` and `i = N - n` these are the transitions of `Q`.
+The source's version: `K` computers and a single repairman; each computer "breaks down after an
+exponentially distributed time with parameter α", and a repair "takes an exponentially
+distributed amount of time with parameter β", one computer at a time. In the states `S_i` of `i`
+computers working, `i = 0, 1, …, K`, figure 1 has `S_i` move to `S_{i-1}` at rate `i α` and
+`S_{i-1}` to `S_i` at rate `β`. With `N = K`, `λ = α`, `μ = β` and `i = N - n` these are the
+transitions of `Q`.
 
 Source: I. Glaropoulos, *M/M/m systems with limited number of customers*, tutorial notes, KTH,
 2012, exercise 6.6 and figure 1 (pp. 1–2). -/
@@ -201,10 +206,12 @@ theorem mm1kRateMatrix_eq_zero {i j : Fin (K + 1)} (hij : i ≠ j) (h₁ : i.val
 `mm1kRateMatrix K λ μ` is a rate matrix: its off-diagonal entries are nonnegative and its rows
 sum to `0`.
 
-The source's version: the queue of Larson and Odoni has `K ≥ 1` lines and positive rates.
+The source's version: the queue of Larson and Odoni has "a finite number of lines, K", and
+interarrival and service times of means `1/λ` and `1/μ`.
 
 Source: derived here from the definition; the queue is that of R. C. Larson and A. R. Odoni,
-*Urban Operations Research*, Prentice-Hall, 1981, §4.6.3. -/
+*Urban Operations Research*, Prentice-Hall, 1981, numbering of the authors' online edition,
+1997–99 (the version read): §4.6.3. -/
 theorem isRateMatrix_mm1kRateMatrix (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) :
     IsRateMatrix (mm1kRateMatrix K lam mu) where
   nonneg_of_ne := by
@@ -263,11 +270,12 @@ theorem finiteSourceRateMatrix_eq_zero {i j : Fin (N + 1)} (hij : i ≠ j)
 `λ, μ ≥ 0`, `finiteSourceRateMatrix N λ μ` is a rate matrix: its off-diagonal entries are
 nonnegative and its rows sum to `0`.
 
-The source's version: the queue of Glaropoulos has a positive number of computers and positive
-rates.
+The source's version: the queue of Glaropoulos has `K` computers, whose lifetimes and repair
+times are exponentially distributed with parameters `α` and `β`.
 
 Source: derived here from the definition; the queue is that of I. Glaropoulos, *M/M/m systems
-with limited number of customers*, tutorial notes, KTH, 2012, exercise 6.6 and figure 1. -/
+with limited number of customers*, tutorial notes, KTH, 2012, exercise 6.6 and figure 1
+(pp. 1–2). -/
 theorem isRateMatrix_finiteSourceRateMatrix (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) :
     IsRateMatrix (finiteSourceRateMatrix N lam mu) where
   nonneg_of_ne := by
