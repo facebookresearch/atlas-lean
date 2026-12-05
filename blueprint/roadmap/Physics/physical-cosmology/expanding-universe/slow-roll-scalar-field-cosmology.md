@@ -26,14 +26,6 @@ and the *Hubble slow-roll parameter* is $\epsilon_H = -\dot H / H^2$.
 
 The slow-roll system is an approximation to the full system, accurate when $\epsilon_V$ and $|\eta_V|$ are small and the solution has approached the slow-roll attractor $\dot\varphi \simeq -V'/(3H)$; small potential parameters are necessary, not sufficient. For constant $V > 0$, for example, $\epsilon_V = \eta_V = 0$, yet initial data dominated by kinetic energy give $\epsilon_H$ close to $3$ at first (part 2). This page states the slow-roll system as a definition; how well its solutions track solutions of the full system is a separate question that a refining page would state with explicit error bounds.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1: differentiate $\rho$ and use the field equation, then differentiate $H^2 = \tfrac{8\pi G}{3}\rho$. Part 2: $\epsilon_H = 4\pi G\dot\varphi^2 / H^2$ and $\ddot a / a = \dot H + H^2$. Part 3: in the slow-roll system $\dot H = -4\pi G\dot\varphi^2$ still holds exactly, since differentiating $H^2 = \tfrac{8\pi G}{3} V$ and substituting $V' = -3H\dot\varphi$ gives it; to get $\epsilon_V$, compute $\epsilon_H$ directly from $H^2 = \tfrac{8\pi G}{3} V$, which gives $\dot H/H = \dot\varphi V'/(2V)$ and with $\dot\varphi = -V'/(3H)$ yields $\epsilon_V$; the e-fold integral changes variables from $t$ to $\varphi$ using $dt = d\varphi / \dot\varphi$. [Quadratic inflation](e-folds-of-quadratic-slow-roll-inflation.md) evaluates these formulas for $V = \tfrac12 m^2\varphi^2$.
