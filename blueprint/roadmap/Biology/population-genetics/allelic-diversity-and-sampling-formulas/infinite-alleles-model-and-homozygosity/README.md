@@ -1,5 +1,8 @@
 # Infinite-alleles model and homozygosity
 
+- [Homozygosity](homozygosity.md)
+- [Hdp Homozygosity Scale](hdp-homozygosity-scale.md)
+- [Hdp Homozygosity Variance](hdp-homozygosity-variance.md)
 - [Homozygosity recursion in the infinite-alleles model](homozygosity-step.md)
 - [Equilibrium homozygosity in the infinite-alleles model](eq-homozygosity.md)
 - [Equilibrium homozygosity is a fixed point of the recursion](homozygosity-step-eq-homozygosity.md)
