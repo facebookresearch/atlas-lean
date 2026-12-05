@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport":"pending","disposition":"diverged","path":"MathlibExt/CategoryTheory/Abelian/RightDerived/NatIso.lean","published_sha256":"43074e0baf5e7ec7b8b672705b31923c4ea1fe2ba479c9b5c7da9af593ac3c60","rationale":"Retain the published right-derived natural-isomorphism constructor, its generality and all original copyright, licence and author notices; append the two supplied-resolution component equations for the same actual derived map.","upstream_commit":"9a495da20622876d4a72852b4de7e0921e976bc0","upstream_sha256":"2092018b657071918d8f4a5cfc4058a141f381ecba70d98afa39ca34bd515626"}
+  ]
+}
