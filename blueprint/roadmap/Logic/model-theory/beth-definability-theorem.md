@@ -2,7 +2,7 @@
 
 Let $L$ be a first-order language with equality, $T$ a set of $L$-sentences and $R$ an $n$-ary relation symbol of $L$. Suppose $T$ **implicitly defines** $R$: whenever $M,N$ are first-order models of $T$ with nonempty carriers and a bijection between their carriers is an isomorphism after forgetting $R$, that bijection also preserves and reflects $R$. The hypothesis ranges over all models of the theory, not a fixed structure or a class with a prescribed upper size bound.
 
-Then there is a single $L$-formula $\theta(x_1,\ldots,x_n)$ whose [vocabulary](../first-order-logic/first-order-syntax/formula-symbols.md) omits $R$ and whose free variables are among the indicated variables, such that for every model $M$ of $T$ and tuple $\bar a$ in its carrier,
+Then there is a single $L$-formula $\theta(x_1,\ldots,x_n)$ whose [vocabulary](../first-order-logic/first-order-syntax/formula-symbols.md) omits $R$ and whose free variables are among the indicated variables, such that for every model $M$ of $T$ with nonempty carrier and tuple $\bar a$ in its carrier,
 
 $$
 R^M(\bar a)\quad\Longleftrightarrow\quad M\models\theta[\bar a].
