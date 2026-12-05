@@ -106,3 +106,4 @@ Topics added since this subject's fields were last revised.
 - [Existence of algebra maps from multivariate power series into adically complete rings](exists-alg-hom-apply-x-eq.md)
 - [Selmer Group](finite-selmer-group.md)
 - [Mul Mod Linear Resultant](det-mul-mod-linear-eq-resultant.md)
+- [Quasiregular](quasiregular/README.md)

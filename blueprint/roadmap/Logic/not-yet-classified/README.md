@@ -12,3 +12,5 @@ Topics added since this subject's fields were last revised.
 ## Additional APIs
 
 - [Equivalence isolating two distinct points and their complement](two-point-sum-compl.md)
+
+- [Rotate](fin-rotate-pow-succ.md)
