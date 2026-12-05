@@ -20,8 +20,11 @@ information, Copyright (c) 2026 Axiomatic AI", whose source files carry the head
 (c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
 the file LICENSE. Authors: Winston Yin, Frank Koppens." Files:
 `AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`,
-`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`,
-`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`. AxQM's NOTICE file states that each task is
+`AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`. (The statement taken from
+`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, Theorem 5.1 read with
+its non-strict hypothesis, is proved as `not_forall_exists_convs_eq_of_abs_sub_le` in
+`MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean`.)
+AxQM's NOTICE file states that each task is
 a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum Information* by
 Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press), cited by item number, that
 the book is not reproduced and no passage of it is quoted, and that rights in the book remain
@@ -73,25 +76,6 @@ public theorem_wanted sum_pi_subgroup_zmod_eq_natCard_iff (K : ∀ i, AddSubgrou
         = Fintype.card ↥(AddSubgroup.pi (Set.univ) K))
       ↔ ∀ i, ∑ h : ↥(K i), ZMod.stdAddChar (ℓ i * (h : ZMod (n i)))
           = Fintype.card ↥(K i)
-end
-
-section
-open GenContFract
-open Real
-/-- **Sharpness of Legendre's Theorem.** The strict inequality cannot be relaxed to `≤`: it is
-*not* true that every rational `q` with `|ξ - q| ≤ 1 / (2 * q.den ^ 2)` is a convergent of `ξ`.
-
-This is *Nielsen & Chuang* Theorem 5.1 read literally, with its non-strict hypothesis `≤`; the
-faithful, correct statement is the strict form.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 5.1;
-formalized by Axiomatic AI as `Real.not_forall_exists_convs_eq_of_abs_sub_le` in
-`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167; difficulty band small).
--/
-public theorem_wanted not_forall_exists_convs_eq_of_abs_sub_le :
-    ¬ ∀ (ξ : ℝ) (q : ℚ), |ξ - (q : ℝ)| ≤ 1 / (2 * (q.den : ℝ) ^ 2) →
-      ∃ n, (GenContFract.of ξ).convs n = (q : ℝ)
 end
 
 section
