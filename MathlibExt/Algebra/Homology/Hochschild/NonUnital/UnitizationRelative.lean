@@ -11,7 +11,7 @@ module
 
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.UnitizationCoordinates
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.UnitalSBI
-public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.NormalizedMixedBicomplex
+public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.NormalizedMixedBicomplex.Comparison
 public import MathlibExt.CategoryTheory.Preadditive.SplitProjector
 
 /-!
