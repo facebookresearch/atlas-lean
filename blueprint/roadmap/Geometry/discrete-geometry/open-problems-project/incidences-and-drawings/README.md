@@ -6,7 +6,9 @@
 - TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances.md)
 - TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
-- TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
+- TOPP 46: [Two bends per edge at maximum degree six (open)](two-bends-per-edge-at-maximum-degree-six.md)
+- [Three-dimensional orthogonal point-drawing](three-dimensional-orthogonal-point-drawings.md)
+- [Wood's two-bend drawing theorem for maximum degree at most five](wood-two-bend-drawings-max-degree-five.md)
 - [TOPP 51](https://topp.openproblem.net/p51): [Planar graphs have 3D grid drawings of linear volume](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-linear-volume-grid-dr-2.md).
 - [TOPP 52](https://topp.openproblem.net/p52): [Planar graphs have bounded queue-number](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-bounded-queue-number-2.md).
 - TOPP 57: [Chromatic number of the unit-distance plane](chromatic-number-of-the-unit-distance-plane.md)
