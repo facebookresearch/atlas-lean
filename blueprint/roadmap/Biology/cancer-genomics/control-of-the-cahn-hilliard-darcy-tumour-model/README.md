@@ -1,0 +1,17 @@
+# Control of the Cahn–Hilliard–Darcy tumour model
+
+- [Control space `𝒰`](control-space.md)
+- [Norm of the control space](control-norm.md)
+- [Mass budget (3.20)](mass-budget.md)
+- [Admissible controls `𝒰_ad`](admissible-controls.md)
+- [Enlarged control set `𝒰̃`](enlarged-controls.md)
+- [Tracking cost (4.1)](cost.md)
+- [Locally optimal control](is-locally-optimal.md)
+- [Critical cone (Definition 6.2)](critical-cone.md)
+- [Directional derivative of the control-to-costate map](has-costate-dir-deriv.md)
+- [`𝒰_ad ⊆ 𝒰̃`](admissible-controls-subset-enlarged-cont.md)
+- [Accumulated mean of a control](abs-integral-spatial-mean-le.md)
+- [The `L¹` bound of `𝒰̃` gives the mean constraint with margin `δ₀`](mean-constraint-of-mem-enlarged.md)
+- [The `L¹` bound of `𝒰_ad` gives the mean constraint with margin `2δ₀`](mean-constraint-of-mem-admissible.md)
+- [The tracking cost is nonnegative](cost-nonneg.md)
+- [The tracking cost is jointly convex](cost-convex.md)

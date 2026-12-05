@@ -308,7 +308,10 @@ Move it with `autoform move`, which rewrites the links. In the same PR, change
 module or folder, list the page on its new folder page, and, across subjects,
 move its annotation to the new subject's links file, which `autoform move` does
 not do. A move into a card inside the page's topic leaves the taxonomy as it is;
-record it in the PR's fragment of the move ledger instead ([Cards](#cards)).
+record it in the PR's fragment of the move ledger instead ([Cards](#cards)). A
+folder that a placement names with `"folder"` keeps its name: a PR that moves,
+renames or deletes it changes that key in the same PR, as the sync and the
+batch stop on a named folder that is not there, and a test checks it.
 
 To regroup an overfull folder, `scripts/regroup_folder.py` takes these steps
 for a whole group of entries: `nest FOLDER ENTRY... --title TITLE` moves the
@@ -750,8 +753,9 @@ later one, which would skip Lean. Then it:
    and baseline with those links, withholding those pages: from a local commit
    that has `main`'s tree, with the links, but the base's Lean;
 5. commits all of it as one commit on top of `main`, with `Graph-sync-base:`
-   and `Graph-sync-through:` trailers, and a `Graph-sync-release:` trailer for
-   each release (below), and checks that commit as `verify` does.
+   and `Graph-sync-through:` trailers, a `Graph-sync-release:` trailer for each
+   release and a `Graph-sync-held:` trailer for each held page (below), and
+   checks that commit as `verify` does.
 
 When the sync stops, nothing is committed. If it stops on something `main`
 already carries, such as a `held` marker that names a declaration a Lean pull
@@ -872,6 +876,36 @@ batch may write a new row, and git takes two such changes as one conflict:
 the sync does, and `make`'s warning and the description name each split whose
 refresh conflicts.
 
+**Held pages.** `make --held FILE` takes a hold list: one article id a line,
+`af_` and 24 lower-case hexadecimal digits, maybe followed by a `#` comment, with
+blank lines and `#` comments between; any other line stops `make`. A planned
+page on it that a merged pull request's `Graph:` line names is never linked,
+whatever its candidates: the batch leaves it for an editor, with the reason that
+it is on a hold list, and withholds its candidates as for any page it leaves so,
+which still count as candidates of the other pages. `make` refuses a release of a
+held page. The commit records each such page in a `Graph-sync-held:` trailer, in
+the order of the article ids, and the description counts them; `verify`, of the
+batch or of a refresh of it, and the description's count of what an earlier
+batch left read the hold list from these trailers alone, and `verify` refuses a
+batch whose trailers are not exactly the pages its link plan then holds. An id
+on the list that no such line names, or that names no planned page, changes
+nothing: with none held, the commit, its message and the description are as
+without `--held`. Every batch trailer, base, through, release or held, is read
+from the commit's trailer block, its last paragraph, as git reads it: a line
+that looks like a trailer anywhere else in the message is prose, and a block
+with a `Graph-sync-` key in any other spelling than `make`'s, which git reads
+in any case, holds no trailer.
+
+The held file lists the planned pages on the project's hold lists: every page
+id named in the hold sections of the descriptions of pull requests #10721,
+#15402, #10955 and #11008, read when the batch is made; the section's heading,
+or the id's line, gives the reason it is held (a statement defect found in
+review, a page awaiting a link to a split declaration, or a source still to be
+checked). A held page keeps its planned status in the batch: it is not linked,
+and the declarations that would state it are withheld. Once an id leaves its
+list, after a source check or a review, or when its fix or link merges, later
+batches treat its page by the usual rules.
+
 When a candidate is gone or deprecated on `main` when the batch is made, as a
 later pull request in the batch renamed it, the batch also withholds what the pull requests
 that took it away added, in any module, of its sort, in the page's topic or in
@@ -965,7 +999,8 @@ a batch with a page that holds a math delimiter that does not pair, and warns of
 a math span that opens or closes on a space. Then it runs the sync as `make`
 does and prints the description it recomputes, every list in full, with the
 releases its `Graph-sync-release:` trailers state, each with the declaration
-the split links the page to; `--body FILE` writes the description as `make`
+the split links the page to, and the pages its `Graph-sync-held:` trailers
+hold; `--body FILE` writes the description as `make`
 writes it, its longest lists in short form when it would be too long for
 GitHub. When no form fits, `verify` says so and still passes, as the commit
 checks; with `--body` it writes nothing and fails, as `make` does. Likewise, a
@@ -1035,17 +1070,39 @@ head or a batch that git cannot merge into `main` in any other file; for a
 refresh of a refresh, also a digest that the batch and `main` had changed alike
 by the head's own refresh and that `main` changes after it, and a tree other
 than the one the head's own merge into `main` gives: make a new batch then.
-`verify` on the new head checks the batch as before, and that
-each refresh is exactly what `refresh` writes, computed by the same function,
-and runs the scoped check on the merge; a batch merged through such a refresh
-counts as merged. **Publishing a refresh:** its first parent is the pull
-request's head, so the push fast-forwards the branch without force, as an
-update of `<branch> ^<head>`; its second is the commit of `main`, so the pull
-request, measured from its merge base with `main`, shows only the batch's
-changes and the regenerated digests. Its author and committer are whoever runs
-`refresh`, as for `make`. The comment that `--keys-file` writes goes with the
-push. The push dismisses the approvals: the code owner approves the new head
-once its reviewer has run `verify` on it and read the digests taken from `main`.
+`verify` on the new head checks the batch as before, checks that each refresh
+is exactly what `refresh` writes, tree and message, computed by the same
+function, and runs the scoped check on the newest refresh, or on its merge into
+a newer `main`. A batch merged through such a refresh counts as merged. A merged
+head whose message's first line is a refresh's subject, `Refresh the graph-sync
+batch <12 hex> with main at <12 hex>`, but that fails that check stops `base`,
+`make` and `verify`, naming its merge, wherever it lands after the last batch's
+`Graph-sync-through:` commit. Once that merge is understood, a reviewed pull
+request adds its full commit name, a space and the reason to the code-owned
+`scripts/graph-batch-resolved.txt`, and the three pass over it, as the list on
+the `main` being checked says; a malformed line there stops them too. Every git
+command the tool runs reads git's own defaults for the settings that change a
+merge or a checkout, and its merges take attributes from the tree alone. It
+refuses to merge with a configured merge driver that a merge would use, and to
+run at all when `$GIT_DIR/info/attributes` has a line that is neither blank
+nor a comment, as git applies that file above the tree's own attributes, so a
+runner's configuration does not change what it certifies. Verify from a clone
+whose `info/attributes` has none, or comment its lines out. The tool needs git
+2.43 or later, for the `--attr-source` its merges pass, and refuses an older
+git first; a failure of git itself stops it as the runner's, never as a merged
+claim's. **Publishing a
+refresh:** its first parent is the pull request's current head, so pushing it
+to the pull request's branch is a fast-forward that needs no force; its second
+parent is the commit of `main` it merges, so the pull request, whose changes
+GitHub shows from its merge base with `main`, shows only the batch's changes and
+the regenerated digests. Push it as `refresh` wrote it: a refresh whose message
+was edited is refused. The message carries none of the batch's trailers:
+`verify` takes the releases and the hold list from the batch commit itself,
+where the refresh's first-parent line starts, which no refresh changes. Its
+author and committer are whoever runs `refresh`, as for `make`. The comment that
+`--keys-file` writes goes with the push. The push dismisses the approvals: the
+code owner approves the new head once its reviewer has run `verify` on it and
+read the digests taken from `main`.
 
 ### Mathlib-credited pages
 

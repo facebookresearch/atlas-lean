@@ -988,13 +988,13 @@ jobs:
           v2-dependencies.jsonl.gz build/lean-dependencies.json
           --registry build/mathlib-registry.json --names build/mathlib-names.txt
 
-      # Two shards share imported .olean pages and split declaration formatting.
-      # The exporter merges every row by name, as for the Mathlib dump below,
-      # and keeps the same timeout and complete module list.
+      # One Lean process over the modules of the dump above, so it needs no
+      # more memory than that dump; the timeout, well above its few minutes,
+      # keeps a hang from holding this job until its own timeout.
       - name: Dump the v2 declarations with their Mathlib uses
         timeout-minutes: 30
         run: >-
-          python scripts/extract_mathlib_graph.py dump --jobs 2 --shards 2
+          python scripts/extract_mathlib_graph.py dump --jobs 1 --shards 1
           --modules v2-modules.txt
           --keep Mathlib,MathlibExt,CSLibExt,PhyslibExt,Domains,WantedExt
           mathlib-graph/v2-mathlib-dump.jsonl.gz
