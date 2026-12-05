@@ -270,17 +270,4 @@ def dualNumberKockLawvereEquiv (Y : CartesianSpace) :
     (dualNumber_hasBijectiveDerivationCoordinates real_hasFunctionalCalculus
       real_hasBijectiveDerivationCoordinates Y)
 
-/-- The equivalence `(Functions Y →ₐ[ℝ] A[ε]) ≃
-(Functions Y →ₐ[ℝ] A) × (Functions Y →ₐ[ℝ] A)` associated to the algebra-map and
-derivation coordinate bijections `hfun` and `hder` on `Y`. The forward map records
-reduction and tangent coordinates; the inverse sends `(φ, ψ)` to the map with
-`coordinate Y i ↦ (φ (coordinate Y i), ψ (coordinate Y i))`. -/
-def kockLawvereCoordinateEquiv (Y : CartesianSpace)
-    (hfun : Function.Bijective (AlgHom.coordinates ℝ A (coordinate Y)))
-    (hder : ∀ φ : Functions Y →ₐ[ℝ] A,
-      Function.Bijective (Derivation.Along.coordinates (coordinate Y) φ)) :
-    (Functions Y →ₐ[ℝ] DualNumber A) ≃
-      (Functions Y →ₐ[ℝ] A) × (Functions Y →ₐ[ℝ] A) :=
-  DualNumber.coordinatePairEquiv (coordinate Y) hfun hder
-
 end SyntheticDifferentialGeometry.Smooth.CartesianSpace

@@ -25,6 +25,11 @@ precomposition by smooth maps: the contravariant functor to commutative real
 algebras is fully faithful, with preimage given by reading coordinate functions.
 In dimension zero, evaluation gives `Functions 0 ≃ₐ[ℝ] ℝ` and
 `Functions 0 ⊗[ℝ] A ≃ₐ[ℝ] A`.
+
+The character theorem above is the Cartesian case of "Milnor's exercise", recorded
+in A. Kock, *Synthetic Differential Geometry*, 2nd ed., Cambridge University Press
+(2006), §III.5, Theorem 5.7. The fully faithful smooth-function functor is the
+Cartesian case of Corollary 5.8 in the same section.
 -/
 
 @[expose] public section

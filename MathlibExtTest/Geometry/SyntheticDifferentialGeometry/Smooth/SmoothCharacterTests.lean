@@ -112,11 +112,12 @@ example : jetEval p w product = ((2, 11) : DualNumber ℝ) := by
     simp [p, w]
     norm_num
 
--- The point derivative is a derivation along evaluation: its Leibniz law on `x₀ * x₁`.
+-- The point derivative sends the second coordinate to the second velocity component.
 example : pointDerivative p w (coordinate 2 1) = 5 := by
   rw [pointDerivative_apply, fderiv_coordinate]
   rfl
 
+-- Its Leibniz law on `x₀ * x₁` gives the tangent value `11`.
 example : pointDerivative p w product = 11 := by
   rw [show product = coordinate 2 0 * coordinate 2 1 from rfl, Derivation.Along.leibniz,
     pointDerivative_apply, pointDerivative_apply, fderiv_coordinate, fderiv_coordinate,
@@ -271,16 +272,17 @@ example (φ ψ : Functions 2 →ₐ[ℝ] Functions 1) :
       (φ (coordinate 2 1), ψ (coordinate 2 1)) :=
   DualNumber.coordinatePairEquiv_symm_apply _ _ φ ψ 1
 
--- The second dual stage, and the one-dimension fixed-space criterion.
+-- The second dual stage over the real line.
 example (F : Functions 1 →ₐ[ℝ] DualNumber (DualNumber ℝ)) :
     (dualNumberKockLawvereEquiv 1 F).1 = DualNumber.baseAlgHom F := rfl
 
+-- The general classifier applies directly at any fixed Cartesian source `Y`.
 example (Y : CartesianSpace) (F : Functions Y →ₐ[ℝ] DualNumber ℝ) :
-    (kockLawvereCoordinateEquiv Y (real_hasFunctionalCalculus Y)
+    (DualNumber.coordinatePairEquiv (coordinate Y) (real_hasFunctionalCalculus Y)
       (real_hasBijectiveDerivationCoordinates Y) F).1 = DualNumber.baseAlgHom F := rfl
 
 example (Y : CartesianSpace) (φ ψ : Functions Y →ₐ[ℝ] ℝ) (i : Fin Y.dimension) :
-    (kockLawvereCoordinateEquiv Y (real_hasFunctionalCalculus Y)
+    (DualNumber.coordinatePairEquiv (coordinate Y) (real_hasFunctionalCalculus Y)
       (real_hasBijectiveDerivationCoordinates Y)).symm (φ, ψ) (coordinate Y i) =
       (φ (coordinate Y i), ψ (coordinate Y i)) :=
   DualNumber.coordinatePairEquiv_symm_apply _ _ φ ψ i
