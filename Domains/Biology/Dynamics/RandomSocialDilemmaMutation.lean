@@ -1984,12 +1984,13 @@ private theorem probThree_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1 / 2) :
 For the replicator–mutator social dilemma with temptation $T$, sucker's payoff $S$ and a real
 $q$ (payoffs $a_{11} = 1$, $a_{12} = S$, $a_{21} = T$, $a_{22} = 0$, mutation matrix
 `mutation q`), whose equilibria (`equilibria`) are counted by `numEquilibria` with infinitely many
-counted as $0$, write $p_k^G$ for `probEquilibria G q k`, the probability of exactly $k$
-equilibria when $(T, S)$ is uniform on the rectangle of the game $G$, so that $T$ and $S$ are
-independent and uniform on its two sides: $[1, 2] \times [-1, 0]$ for
-the Prisoner's Dilemma (PD), $[0, 1] \times [-1, 0]$ for the Stag Hunt (SH),
-$[1, 2] \times [0, 1]$ for the Snow-Drift game (SD) and $[0, 1] \times [0, 1]$ for the Harmony
-game (H). Then:
+counted as $0$, write $p_k^G$ for `probEquilibria G q k`: the area of the set of payoffs
+$(T, S)$ in the rectangle of the game $G$ with exactly $k$ equilibria, divided by the area of the
+rectangle, which is the probability of exactly $k$ equilibria when $T$ and $S$ are drawn
+independently and uniformly from the rectangle's sides. The rectangles are
+$[1, 2] \times [-1, 0]$ for the Prisoner's Dilemma (PD), $[0, 1] \times [-1, 0]$ for the Stag Hunt
+(SH), $[1, 2] \times [0, 1]$ for the Snow-Drift game (SD) and $[0, 1] \times [0, 1]$ for the
+Harmony game (H). Then:
 
 1. For all real $T$, $S$ and $q$, the right-hand side $\dot x$ of the dynamics, the first
    component of `replicatorMutatorField` in the state $(x, 1 - x)$, is
