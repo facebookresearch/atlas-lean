@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 public import MathlibExt.NumberTheory.PellNumberSequence
 import Mathlib.Tactic.LinearCombination
@@ -33,11 +34,16 @@ namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
 open PowerSeries
 
-/-- The generating function of the Pell numbers. -/
-private noncomputable def pellGF : PowerSeries ℚ :=
+/-- **Generating function of the Pell numbers.** The formal power series
+$\mathcal{P}(X) = \sum_{n=0}^{\infty} \mathcal{P}_n X^n \in \mathbb{Q}\llbracket X \rrbracket$,
+where $\mathcal{P}_0 = 0$, $\mathcal{P}_1 = 1$, and
+$\mathcal{P}_{n+2} = 2\mathcal{P}_{n+1} + \mathcal{P}_n$. -/
+public noncomputable def pellGF : PowerSeries ℚ :=
   PowerSeries.mk fun n => (MetaMathlibExt.pellNumber n : ℚ)
 
-private lemma pellGF_denom : (1 - 2 * X - X ^ 2) * pellGF = X := by
+/-- **Denominator identity for the Pell generating function.** The generating function
+`pellGF` satisfies $(1 - 2X - X^2) \mathcal{P}(X) = X$ in $\mathbb{Q}\llbracket X \rrbracket$. -/
+public lemma pellGF_denom : (1 - 2 * X - X ^ 2) * pellGF = X := by
   have e : (1 - 2 * X - X ^ 2) * pellGF = pellGF - X * pellGF - X * pellGF - X * (X * pellGF) := by
     ring
   rw [e]

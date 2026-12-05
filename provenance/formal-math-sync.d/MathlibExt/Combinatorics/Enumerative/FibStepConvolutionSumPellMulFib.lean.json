@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionSumPellMulFib.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "41022062b92a53e3101905bb26ef1ee6a4f8420bc8b4fec6f44261a562f5393e", "rationale": "Move and prove sum_pell_mul_fib from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its statement and docstring."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionSumPellMulFib.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4770be07ef8d26aa89bece6e330f9667929064a83ec17d535d4a6e2c3f842da1", "rationale": "Move and prove sum_pell_mul_fib from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean, preserving its statement and docstring."}
   ]
 }
