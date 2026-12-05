@@ -50,8 +50,8 @@ def IsIdentifiedBy {Θ X : Type*} [MeasurableSpace X] (P : Θ → Measure X) (τ
 
 set_option linter.unusedVariables false in
 /-- **Two-point indistinguishability.** If two parameters have the same observation law and
-estimand values more than `2ε` apart, the `ε`-success events of any fixed measurable estimator
-`δ` at the two parameters have total probability at most `1`. -/
+estimand values more than `2ε` apart, with `0 ≤ ε`, the `ε`-success events of any fixed measurable
+estimator `δ` at the two parameters have total probability at most `1`. -/
 theorem two_point_lower_bound {Θ X : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) (τ : Θ → ℝ) {θ θ' : Θ} (hP : P θ = P θ')
     [IsProbabilityMeasure (P θ)] {δ : X → ℝ} (hδ : Measurable δ) {ε : ℝ} (hε : 0 ≤ ε)
@@ -92,8 +92,10 @@ theorem not_isIdentifiedBy_of_eq_of_ne {Θ X : Type*} [MeasurableSpace X]
     ¬ IsIdentifiedBy P τ := by
   exact fun h => hτ (h θ θ' hP)
 
-/-- **Sample-law equality projects to the margin.** Two (possibly different) product laws
-for the same tuple agree on every coordinate law, hence coincide. -/
+/-- **Sample-law equality projects to the margin.** Let `X : Fin n → Ω → S` be a tuple, `μ` and
+`ν` probability measures and `ν'` a σ-finite measure. Fix a coordinate `i0 : Fin n`. If the
+tuple has both product laws under `μ`, that of `ν` (`h`) and that of `ν'` (`h'`), then `X i0`
+has law `ν` under `μ`, and `ν = ν'`. -/
 theorem hasLaw_of_hasLaw_tuple_pi_of_mem
     {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ν ν' : Measure S} [IsProbabilityMeasure ν]
@@ -126,8 +128,8 @@ theorem hasLaw_of_hasLaw_tuple_pi_of_mem
   exact ⟨hX, e1.symm.trans e2⟩
 
 /-- **Identification lifts to the iid n-sample model.** If `τ` is identified by the
-one-observation laws, it is identified by the `n`-sample product laws, for every `n`
-with an index. -/
+one-observation laws (all probability measures), it is identified by the `n`-sample product
+laws, for every `n` with an index. -/
 theorem IsIdentifiedBy.of_n_sample
     {Θ S : Type*} [MeasurableSpace S] (P : Θ → Measure S) (τ : Θ → ℝ)
     [∀ θ, IsProbabilityMeasure (P θ)]
@@ -216,7 +218,10 @@ noncomputable def ipwATE {𝒳 : Type*} [MeasurableSpace 𝒳] (ν : Measure (�
     ((({0} ×ˢ (Set.univ : Set ℝ)).indicator (fun _ : ℝ × ℝ => (1 : ℝ)) s.2) *
       s.2.2 / (1 - propensityFromLaw ν s.1))) ∂ν
 
-/-- **IPW identification at one setting.** Under strong ignorability, the ATE equals the
+/-- **IPW identification at one setting.** Let `μ` be a probability measure, `T` a measurable
+treated set (`hT`), `X` a measurable covariate (`hX`) with values in a finite type with
+measurable singletons, and `Y₀` and `Y₁` measurable (`hY₀`, `hY₁`) and integrable (`hY₀i`,
+`hY₁i`) potential outcomes. Under strong ignorability (`hSI`), the ATE equals the
 IPW functional of the observational law. -/
 theorem ate_eq_ipwATE_obsLaw
     {Ω : Type*} [MeasurableSpace Ω] {𝒳 : Type*} [Finite 𝒳] [MeasurableSpace 𝒳]
@@ -310,9 +315,12 @@ theorem ate_eq_ipwATE_obsLaw
   rw [htrans]
   exact hipw.symm
 
-/-- **IPW ATE identification through the observational law.** Two settings with equal
-observational laws and per-setting strong ignorability have equal ATEs: each ATE equals
-the same law-defined IPW functional. -/
+/-- **IPW ATE identification through the observational law.** Suppose that in every setting
+`θ`, `μ θ` is a probability measure, `T θ` a measurable treated set (`hT`), `X θ` a measurable
+covariate (`hX`) with values in a finite type with measurable singletons, and `Y₀ θ` and `Y₁ θ`
+measurable (`hY₀`, `hY₁`) and integrable (`hY₀i`, `hY₁i`) potential outcomes. Two settings with
+equal observational laws and per-setting strong ignorability (`hSI`) have equal ATEs: by
+`ate_eq_ipwATE_obsLaw`, each ATE equals the same law-defined IPW functional. -/
 theorem ate_isIdentifiedBy_observational_law
     {Ω : Type*} [MeasurableSpace Ω] {𝒳 : Type*} [Finite 𝒳] [MeasurableSpace 𝒳]
     [MeasurableSingletonClass 𝒳] {Θ : Type*} {μ : Θ → Measure Ω} [∀ θ, IsProbabilityMeasure (μ θ)]

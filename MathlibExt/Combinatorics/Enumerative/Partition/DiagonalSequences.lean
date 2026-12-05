@@ -10,9 +10,9 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Set.Card
+public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Interval.Finset.Basic
-import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Data.Finset.NatAntidiagonal
 
 /-!
@@ -32,11 +32,20 @@ To realize a class of size `k + 1`, take the staircase with row lengths `k, …,
 add one cell on the next diagonal. The full inner diagonals determine the staircase,
 and each of the `k + 1` positions for the extra cell gives a distinct partition.
 
+A diagonal can grow by at most one cell. For any partition of `n` and any index `k ≥ 0`,
+this upper bound is attained at the step from `k` to `k + 1` exactly when every positive
+index through `k + 1` has a full diagonal. Once the sequence stops increasing, the next
+step is also nonincreasing.
+
 ## References
 
 * Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
-  (2025), Article A60, pp. 1–17. Section 1 (diagonal sequences and classes), Corollary 1 and
-  Propositions 1–2 (normal form and extremal partitions), and Corollary 6 (3) (class sizes).
+  (2025), Article A60, pp. 1–17. Section 1 (diagonal sequences and classes), Lemma 1 (p. 3),
+  Corollary 1 and Propositions 1–2 (normal form and extremal partitions), and Corollary 6 (3)
+  (class sizes).
+* The positivity and ordering arguments for the maximal partition are factored out of
+  `diagonalMaxPartition_spec` in
+  `MathlibExt.Combinatorics.Enumerative.Partition.DiagonalMaxPartitionSpec`.
 -/
 
 namespace MetaMathlibExt
@@ -118,6 +127,30 @@ Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Part
 INTEGERS 25 (2025), Article A60, Proposition 1. -/
 def diagonalMaxPartition (q : ℕ) (s : ℕ → ℕ) : List ℕ :=
   (List.range q).map fun j => q - j + ∑ k ∈ Finset.Icc (j + 1) q, s k
+
+/-- **Positivity of the maximal partition's parts.** For any natural staircase height `q` and
+natural multiplicities `s`, every entry of `diagonalMaxPartition q s` is positive. -/
+theorem diagonalMaxPartition_pos (q : ℕ) (s : ℕ → ℕ) :
+    ∀ x ∈ diagonalMaxPartition q s, 0 < x := by
+  intro x hx
+  rw [diagonalMaxPartition, List.mem_map] at hx
+  obtain ⟨j, hj, rfl⟩ := hx
+  have := List.mem_range.mp hj
+  omega
+
+/-- **Strict ordering of the maximal partition's parts.** For any natural staircase height `q`
+and natural multiplicities `s`, the entries of `diagonalMaxPartition q s` are strictly
+decreasing. -/
+theorem diagonalMaxPartition_sortedGT (q : ℕ) (s : ℕ → ℕ) :
+    (diagonalMaxPartition q s).SortedGT := by
+  rw [List.sortedGT_iff_pairwise, diagonalMaxPartition, List.pairwise_map]
+  apply List.Pairwise.imp_of_mem _ List.pairwise_lt_range
+  intro j i hj hi hji
+  have hiq := List.mem_range.mp hi
+  have hjq := List.mem_range.mp hj
+  have hsum : (∑ k ∈ Finset.Icc (i + 1) q, s k) ≤ ∑ k ∈ Finset.Icc (j + 1) q, s k :=
+    Finset.sum_le_sum_of_subset (Finset.Icc_subset_Icc (by omega) le_rfl)
+  omega
 
 /-- **Maximal partition for $q = 4$ and $s = (1, 1, 0, 2)$.** For $q = 4$ and $s_1 = 1$,
 $s_2 = 1$, $s_3 = 0$, $s_4 = 2$, the maximal partition $\bar\alpha$, with parts
@@ -332,7 +365,7 @@ public theorem conjugateParts_diagonalMaxPartition (q : ℕ) (s : ℕ → ℕ) :
     simp [diagonalMinPartition, List.range_succ, diagonalMaxPartition, ← Multiset.coe_add,
       Multiset.coe_replicate]
 
-/-! ## A diagonal class of prescribed size -/
+/-! ## Successive diagonals of the Young diagram -/
 
 open Finset YoungDiagram
 
@@ -348,7 +381,10 @@ private theorem countP_parts_eq_colLen {n : ℕ} (p : Nat.Partition n) (j : ℕ)
   simp only [mem_filter, mem_range, Nat.succ_le_iff, ← mem_iff_lt_rowLen, ← mem_iff_lt_colLen]
   exact ⟨And.right, fun h => ⟨μ.up_left_mem le_rfl (Nat.zero_le _) h, h⟩⟩
 
-private theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
+/-- **Successor diagonal as a cell count.** For a partition `p` of `n`, the diagonal at
+index `k + 1` has as many entries as there are cells `(i, j)` of its Young diagram with
+`i + j = k`, where rows and columns are indexed from zero. -/
+public theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
     diagonalSequence p.parts (k + 1) =
       ((antidiagonal k).filter fun c => c ∈ ofPartition p).card := by
   have hrows : Icc 1 (k + 1) = (range (k + 1)).map (addRightEmbedding 1) := by
@@ -361,6 +397,128 @@ private theorem diagonalSequence_succ_eq_card {n : ℕ} (p : Nat.Partition n) (k
   change i + 1 ≤ p.parts.countP (k + 1 + 1 - (i + 1) ≤ ·) ↔ (i, k - i) ∈ ofPartition p
   rw [show k + 1 + 1 - (i + 1) = (k - i) + 1 by omega, countP_parts_eq_colLen,
     mem_iff_lt_colLen, Nat.succ_le_iff]
+
+-- View a diagonal as a set of row indices, so only one new row can enter at each step.
+private def diagonalRows (μ : YoungDiagram) (k : ℕ) : Finset ℕ :=
+  (range (k + 1)).filter fun i => (i, k - i) ∈ μ
+
+private theorem diagonalSequence_succ_eq_card_rows {n : ℕ} (p : Nat.Partition n) (k : ℕ) :
+    diagonalSequence p.parts (k + 1) = (diagonalRows (ofPartition p) k).card := by
+  rw [diagonalSequence_succ_eq_card, Finset.Nat.antidiagonal_eq_map, filter_map, card_map]
+  rfl
+
+private theorem card_diagonalRows_le (μ : YoungDiagram) (k : ℕ) :
+    (diagonalRows μ k).card ≤ k + 1 := by
+  simpa [diagonalRows] using
+    (card_filter_le (s := range (k + 1)) (p := fun i => (i, k - i) ∈ μ))
+
+private theorem card_diagonalRows_succ_le (μ : YoungDiagram) (k : ℕ) :
+    (diagonalRows μ (k + 1)).card ≤ (diagonalRows μ k).card + 1 := by
+  calc
+    _ ≤ (insert (k + 1) (diagonalRows μ k)).card := by
+      apply card_le_card
+      intro i hi
+      obtain ⟨hi, hc⟩ := mem_filter.mp hi
+      have hi := mem_range.mp hi
+      by_cases h : i = k + 1
+      · exact mem_insert.mpr (Or.inl h)
+      · exact mem_insert_of_mem (mem_filter.mpr ⟨mem_range.mpr (by omega),
+          μ.up_left_mem le_rfl (by omega) hc⟩)
+    _ ≤ _ := card_insert_le _ _
+
+-- Split at a missing cell: match cells above it to their left neighbors and cells below
+-- it to their upper neighbors. The missing cell leaves the two images disjoint.
+private theorem card_diagonalRows_succ_le_of_not_full (μ : YoungDiagram) (k : ℕ)
+    (h : (diagonalRows μ k).card < k + 1) :
+    (diagonalRows μ (k + 1)).card ≤ (diagonalRows μ k).card := by
+  have hsub : diagonalRows μ k ⊂ range (k + 1) := by
+    apply ssubset_iff_subset_ne.mpr
+    refine ⟨filter_subset _ _, fun heq => ?_⟩
+    rw [heq, card_range] at h
+    omega
+  obtain ⟨a, ha, hmiss⟩ := exists_of_ssubset hsub
+  have hak := mem_range.mp ha
+  have hcell : (a, k - a) ∉ μ := fun hc => hmiss (mem_filter.mpr ⟨ha, hc⟩)
+  have hne (i : ℕ) (hi : i ∈ diagonalRows μ (k + 1)) : i ≠ a := by
+    rintro rfl
+    exact hcell (μ.up_left_mem le_rfl (by omega) (mem_filter.mp hi).2)
+  let f (i : ℕ) := if i ≤ a then i else i - 1
+  apply card_le_card_of_injOn f
+  · intro i hi
+    have hi' : i ∈ diagonalRows μ (k + 1) := hi
+    obtain ⟨hi, hc⟩ := mem_filter.mp hi'
+    have hi := mem_range.mp hi
+    simp only [f]
+    split_ifs with hia
+    · exact mem_filter.mpr ⟨mem_range.mpr (by omega),
+        μ.up_left_mem le_rfl (by omega) hc⟩
+    · exact mem_filter.mpr ⟨mem_range.mpr (by omega),
+        μ.up_left_mem (by omega) (by omega) hc⟩
+  · intro i hi j hj hij
+    have hi' := hne i hi
+    have hj' := hne j hj
+    dsimp only [f] at hij
+    split_ifs at hij <;> omega
+
+/-- **Increments of the diagonal sequence.** Let $\alpha$ be a partition of $n$ with diagonal
+sequence $(d_k)_{k \ge 0}$, where $d_0 = 0$, and let $k \ge 0$. Then $d_{k+1} \le d_k + 1$, with
+equality if and only if $d_j = j$ for every $j$ with $1 \le j \le k + 1$. Moreover, if
+$d_{k+1} \le d_k$, then $d_{k+2} \le d_{k+1}$.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Lemma 1. -/
+public theorem diagonalSequence_succ_le_and_antitone {n : ℕ} (p : Nat.Partition n)
+    (k : ℕ) :
+    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k + 1 ∧
+      (diagonalSequence p.parts (k + 1) = diagonalSequence p.parts k + 1 ↔
+        ∀ j ∈ Finset.Icc 1 (k + 1), diagonalSequence p.parts j = j)) ∧
+    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k →
+      diagonalSequence p.parts (k + 2) ≤ diagonalSequence p.parts (k + 1)) := by
+  let d := diagonalSequence p.parts
+  have hzero : d 0 = 0 := by simp [d, diagonalSequence]
+  have hbound : ∀ j, d j ≤ j
+    | 0 => hzero.le
+    | j + 1 => (diagonalSequence_succ_eq_card_rows p j).le.trans (card_diagonalRows_le _ _)
+  have hstep : ∀ j, d (j + 1) ≤ d j + 1
+    | 0 => by simpa only [hzero, Nat.zero_add] using hbound 1
+    | j + 1 => by
+      simpa only [d, diagonalSequence_succ_eq_card_rows] using
+        card_diagonalRows_succ_le (ofPartition p) j
+  have hnotfull : ∀ j, d j < j → d (j + 1) ≤ d j
+    | 0, h => (Nat.not_lt_zero _ h).elim
+    | j + 1, h => by
+      simpa only [d, diagonalSequence_succ_eq_card_rows] using
+        card_diagonalRows_succ_le_of_not_full (ofPartition p) j
+          (by simpa only [d, diagonalSequence_succ_eq_card_rows] using h)
+  have hprior (j : ℕ) (hj : d j = j) : ∀ i ≤ j, d i = i := by
+    induction j with
+    | zero => intro i hi; simpa [Nat.eq_zero_of_le_zero hi] using hzero
+    | succ j ih =>
+      intro i hi
+      rcases eq_or_lt_of_le hi with rfl | hlt
+      · exact hj
+      · exact ih (by have := hstep j; have := hbound j; omega) i (by omega)
+  change (d (k + 1) ≤ d k + 1 ∧
+      (d (k + 1) = d k + 1 ↔ ∀ j ∈ Icc 1 (k + 1), d j = j)) ∧
+    (d (k + 1) ≤ d k → d (k + 2) ≤ d (k + 1))
+  refine ⟨⟨hstep k, ?_⟩, ?_⟩
+  · constructor
+    · intro h j hj
+      have hdk : d k = k := by
+        by_contra hn
+        have hn' : d k < k := lt_of_le_of_ne (hbound k) hn
+        have := hnotfull k hn'
+        omega
+      exact hprior (k + 1) (by omega) j (mem_Icc.mp hj).2
+    · intro h
+      have hlast := h (k + 1) (mem_Icc.mpr ⟨by omega, le_rfl⟩)
+      have := hstep k
+      have := hbound k
+      omega
+  · intro h
+    exact hnotfull (k + 1) (by have := hbound k; omega)
+
+/-! ## A diagonal class of prescribed size -/
 
 private def staircaseCells (k : ℕ) : Finset (ℕ × ℕ) :=
   ((range k) ×ˢ (range k)).filter fun c => c.1 + c.2 < k

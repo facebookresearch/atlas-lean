@@ -30,3 +30,7 @@
 - [Power increases with purity](power-somatic-af-mono-purity.md)
 - [Power decreases with local copy number](power-somatic-af-anti-copy.md)
 - [Power increases with multiplicity](power-somatic-af-mono-mult.md)
+
+- [Multi-marker circulating tumour DNA detection](multi-marker-ctdna-detection/README.md)
+## Subtopics
+- [Latent-variable somatic variant calling](latent-variable-somatic-variant-calling/README.md)
