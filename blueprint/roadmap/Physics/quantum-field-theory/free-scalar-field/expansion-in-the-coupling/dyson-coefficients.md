@@ -1,19 +1,28 @@
 # The second-order Dyson coefficient between occupation kets
 
-The time triangle specifies which perturbation acts first. With a coupling used only to count powers, the first two corrections can be determined from scalar integrals without claiming the resulting series converges.
+The time triangle specifies which perturbation acts first. It replaces a time-ordered integral over a square by an ordinary integral over half that square, with the later operator on the left.
 
-**Theorem.** Take the [interaction-picture entries](interaction-picture-entries.md) $(W_I(s))_{rn}=\langle r|W_I(s)|n\rangle$ on the finite-particle domain. Fix $t_0\in\mathbb R$ and let $t\ge t_0$. Write $U^{[2]}(t)=I+gC_1(t)+g^2C_2(t)$, with $g$ a central formal indeterminate. The coefficient equations $i\partial_t U^{[2]}=gW_I(t)U^{[2]}\pmod{g^3}$, $U^{[2]}(t_0)=I$, have unique coefficients among endomorphisms of the domain with differentiable matrix entries (right derivative at $t_0$). For any input and output occupations $n,r$, these entries are
+**Theorem (Dyson expansion through second order).** Fix real times $t_0\le t$. Use the [interaction-picture perturbation](interaction-picture-entries.md) $W_I(s)$ on the [finite-particle domain](../finite-mode-scalar-field.md), with a central formal coupling $g$ multiplying $W_I$. In the Dyson expansion of the time-ordered exponential from $t_0$ to $t$, the terms through degree two are
 
 $$
-(C_1(t))_{rn}=-i\int_{t_0}^{t} (W_I(s))_{rn}\,ds,\qquad
+I-ig\int_{t_0}^t W_I(s)\,ds
+-g^2\int_{t_0}^t ds\int_{t_0}^{s}du\;W_I(s)W_I(u).
+$$
+
+The identity is coefficientwise between any two occupation kets. The quadratic coefficient of the time-ordered exponential starts as $-\tfrac12\int_{t_0}^t ds\int_{t_0}^t du\,\mathcal T(W_I(s)W_I(u))$. Here $\mathcal T$ places the factor at the later time on the left. Interchanging the dummy variables on the half-square $u>s$ gives the same ordered integral as on $u<s$; the diagonal has measure zero. The two copies cancel the factorial. This is Tong’s Eq. (3.224) with $H_I=gW_I$, not an assertion of convergence for nonzero $g$.
+
+## Expansion
+
+**Derived finite-domain calculation.** Write $C_1(t)$ and $C_2(t)$ for the coefficients of $g$ and $g^2$ in the displayed polynomial. For input occupation $n$ and output occupation $r$, insertion of the occupation basis gives
+
+$$
+(C_1(t))_{rn}=-i\int_{t_0}^{t}(W_I(s))_{rn}\,ds,\qquad
 (C_2(t))_{rn}=-\sum_h\int_{t_0}^{t}ds\int_{t_0}^{s}du\;(W_I(s))_{rh}(W_I(u))_{hn}.
 $$
 
-Here $h$ ranges over the finite support of the column $W|n\rangle$. For that input the possible outputs of $C_2$ lie in the union of the supports of $W|h\rangle$ for these $h$. Integrals are ordinary complex-valued integrals; the formula is not a norm estimate for a nonzero numerical coupling.
+The sum is over the finite support of $W|n\rangle$: free conjugation changes phases, not supports. For this input, the possible outputs of $C_2$ lie in the union of the supports of $W|h\rangle$ for those $h$. Each entry is an ordinary complex integral of finite sums of smooth phases. Neither an occupation cutoff nor a bounded operator on the full Hilbert space is required.
 
-## Proof by matching powers
-
-The coefficients of $g$ and $g^2$ give $iC'_1=W_I$ and $iC'_2=W_IC_1$, both with zero initial data. Integrate the first equation and substitute it into the second. The inner time $u$ acts on the input first; the later $s$ acts on the intermediate ket. Each entry is a finite sum of continuous phases, so the fundamental theorem of calculus verifies the formulas. For uniqueness, two first-order coefficients have entrywise difference with zero derivative and zero initial value. Apply the real mean value theorem to its real and imaginary parts on $[t_0,t]$ for $t>t_0$; the right derivative at $t_0$ ensures continuity there. The first coefficients agree, so the second coefficients have the same zero-difference argument. At $t=t_0$ use the initial values. No infinite sum over interaction orders is used.
+There is a useful uniqueness check **for this coefficient calculation**, separate from the cited ordered-expansion theorem. Matching powers in the formal evolution equation gives $iC'_1=W_I$ and $iC'_2=W_IC_1$, both with zero initial data at $t_0$. The fundamental theorem of calculus verifies these equations entry by entry (right derivatives at $t_0$). For any two domain-endomorphism solutions with differentiable entries and the same initial data, the difference at first order has zero derivative. Applying the [real mean value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) to its real and imaginary parts on $[t_0,t]$ gives zero difference; the right derivative ensures continuity at $t_0$. With the first coefficients equal, the same argument applies at second order. This argument concerns two coefficients only, not existence or uniqueness of an interacting propagator.
 
 ## A check that detects reversed time order
 
@@ -32,10 +41,9 @@ Reversing the operators conjugates the result and changes its imaginary part. In
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 - [Interaction-picture matrix elements](interaction-picture-entries.md)
 
 ## Sources
 
-- OpenStax, *Calculus*, vol. 1, [§4.4, the Mean Value Theorem](https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem) and [§5.3, the Fundamental Theorem of Calculus, Part 1](https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus), applied to the real and imaginary parts of the scalar entries.
-- David Tong, *Quantum Field Theory*, [§3.1.1, Eqs. (3.216)–(3.217) and (3.221)–(3.224)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html#SS1.SSS1), for the initial condition, evolution equation and the ordered second-order term. The two checks evaluate those coefficients in the stated oscillator examples.
+- David Tong, *Quantum Field Theory*, [§3.1.1, Eqs. (3.216)–(3.217) and (3.221)–(3.224)](https://www.damtp.cam.ac.uk/user/tong/qft/qfthtml/S3.html#SS1.SSS1): the ordered expansion, initial condition, and the two halves of the quadratic term. The matrix entries and uniqueness check in the Expansion are derived here, not attributed to Tong as a uniqueness theorem.
+- OpenStax, *Calculus*, vol. 1, [§4.4, the Mean Value Theorem](https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem) and [§5.3, the Fundamental Theorem of Calculus, Part 1](https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus), for the scalar calculus used in the Expansion.
