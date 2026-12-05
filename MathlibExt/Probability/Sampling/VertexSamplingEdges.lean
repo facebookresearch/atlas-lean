@@ -287,7 +287,8 @@ private lemma sum_shift_le (n : ℕ) (f : ℕ → ℝ) (hf : ∀ r, 0 ≤ f r) :
           unfold s
           rw [sum_image]
           intro a _ b _ hab
-          omega
+          change a + 2 = b + 2 at hab
+          exact Nat.add_right_cancel hab
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg hs (fun r _ _ => hf r)
 
 private lemma kernel_sum (p : ℝ) (n d : ℕ) : edgeKernel n p d =
@@ -342,7 +343,8 @@ private lemma expand_mse {α : Type*} (U : Finset α) (p : ℝ) (X : Finset α �
           apply sum_congr rfl
           intro S _
           change a S * (X S / L - 1) ^ 2 = _
-          field_simp [hL.ne'] <;> ring
+          field_simp [hL.ne']
+          ring
     _ = 1 / L ^ 2 * expectation U p (fun S => X S ^ 2) - 2 / L * expectation U p X +
           expectation U p (fun _ => 1) := by
           simp only [expectation_eq_sum_powerset, a, atom, sum_add_distrib, sum_sub_distrib,
@@ -394,7 +396,8 @@ theorem relative_edge_mse_le {α : Type*} [DecidableEq α] {U : Finset α} {E : 
   calc _ ≤ 1 / L ^ 2 * (L * (6 / p ^ 2) + W * (6 / p ^ 2) + L ^ 2) - 2 / L * (L * t) + 1 := by
           linarith only [mul_le_mul_of_nonneg_left hsecond (by positivity : 0 ≤ 1 / L ^ 2)]
     _ = 6 / p ^ 2 * (1 / L + W / L ^ 2) + 2 * (1 - t) := by
-          field_simp [hpos.ne', hp.ne'] <;> ring
+          field_simp [hpos.ne', hp.ne']
+          ring
     _ ≤ _ := by linarith only [htail]
 
 /-- **Relative mean-square consistency of vertex-sampled edge totals.** Consider a deterministic
@@ -412,8 +415,9 @@ theorem tendsto_relative_edge_mse {α : ℕ → Type*} [∀ i, DecidableEq (α i
     Tendsto (fun i => expectation (U i) p (fun S =>
       (estimate (U i).card 2 (edgeWeight (E i)) S / (E i).card - 1) ^ 2)) atTop (𝓝 0) := by
   have hi : Tendsto (fun i => (1 : ℝ) / (E i).card) atTop (𝓝 0) := by
-    simpa [one_div] using
-      tendsto_inv_atTop_zero.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hL)
+    have h := tendsto_inv_atTop_zero.comp ((tendsto_natCast_atTop_atTop (R := ℝ)).comp hL)
+    refine h.congr' (Filter.Eventually.of_forall fun i => ?_)
+    simp only [Function.comp_apply, one_div]
   have hg := (tendsto_pow_atTop_nhds_zero_of_lt_one (by linarith : 0 ≤ 1 - p / 2)
     (by linarith : 1 - p / 2 < 1)).comp hn
   have hb : Tendsto (fun i => 6 / p ^ 2 * ((1 : ℝ) / (E i).card +
