@@ -73,7 +73,8 @@ theorem irreducible_of_not_stable_line {G : Type*} [Group G] (ρ : G →* GL (Fi
   rw [Matrix.mulVec_smul, hc, smul_smul]
   exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self w)
 
-/-- A finite set of values over `ℂ` pulls back along an injective map. -/
+/-- A finite set of values pulls back along an injective map: for an injective `σ : R → S` and a
+finite set `Y` in `S`, some finite set `Y'` in `R` contains every `x` with `σ x ∈ Y`. -/
 theorem exists_finset_of_injective {R S : Type*} {σ : R → S}
     (hσ : Function.Injective σ) (Y : Finset S) : ∃ Y' : Finset R, ∀ x, σ x ∈ Y → x ∈ Y' := by
   classical
@@ -92,8 +93,20 @@ theorem frobPoly_map {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (a
 
 /-- **The integral model of a weight-one eigenform, with its Galois conjugates, from the integral
 structure.** If the modular forms of weight one on every `Γ₁(N)` have the integral structure
-`ModularForm.HasIntegralStructureGamma1 N 1`, then `IntegralModelWeightOne` holds: at each level
-`N` this is `IntegralModelWeightOne.integralModelWeightOne_of_hasIntegralStructure`.
+`ModularForm.HasIntegralStructureGamma1 N 1`, then `IntegralModelWeightOne` holds. That is: for
+every nonzero form `f` of type `(1, ε)` on `Γ₀(N)` that is an eigenvector of the `T_p`, `p ∤ N`,
+with eigenvalues `a p`, there are a number field `K` with an embedding `σK : K → ℂ` and a nonzero
+form `g` of type `(1, ε)` with the same eigenvalues, such that the `q`-coefficients of `g`, the
+`a p` and the values of `ε` are the images under `σK` of integers of `K`; and for every embedding
+`τ : K → ℂ` there is a nonzero eigenform `gτ`, the conjugate of `g` by `τ`, with character
+`τ ∘ e'` (for `e'` the integers of `K` giving the values of `ε`), whose `q`-coefficients and
+eigenvalues are the images under `τ` of those of `g`. The forms `g` and `gτ` are cusp forms when
+`f` is one. At each level `N` this is
+`IntegralModelWeightOne.integralModelWeightOne_of_hasIntegralStructure`.
+
+Proposition 2.7 of Deligne–Serre (p. 512) gives the lattice and its base change, (2.7.1)–(2.7.2),
+for cusp forms only; the complex spanning that `ModularForm.HasIntegralStructureGamma1` also asks
+for all modular forms is an additional hypothesis.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Proposition 2.7 and its proof, p. 512. -/
@@ -112,8 +125,8 @@ irreducible. The hypotheses and conclusion are those of the cuspidal half of
 `ModularForm.exists_galoisRep_trace_det_frob_of_weight_one` (the condition `ε(-1) = -1` is not
 needed).
 
-This is conditional on explicit hypotheses for the inputs that are not in Lean: Deligne's Théorème
-6.1 (`Deligne61`), the Chebotarev density theorem (`ChebotarevDensity`) and an integral structure
+This is conditional on three explicit hypotheses: Deligne's Théorème 6.1 (`Deligne61`), the
+Chebotarev density theorem (`ChebotarevDensity`) and an integral structure
 on the modular forms of weight one on every `Γ₁(N)` (`ModularForm.HasIntegralStructureGamma1`).
 Proposition 2.7 of Deligne–Serre (p. 512) gives the lattice and its base change, (2.7.1)–(2.7.2),
 for cusp forms only; the complex spanning that `ModularForm.HasIntegralStructureGamma1` also asks
@@ -130,7 +143,7 @@ order `⌈A⌉!`, and the irreducibility of §8.7
 (`IrreducibilityWeightOne.not_stable_line_of_weight_one`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Théorème 4.1, pp. 513–514, and §8, pp. 524–527. -/
+7 (1974), 507–530, Théorème 4.1, pp. 513–514, and §8, pp. 525–527. -/
 theorem exists_galoisRep_of_cuspForm (hDel : DeligneSerre67.Deligne61) (hCheb : ChebotarevDensity)
     (hΓ : ∀ (N : ℕ) [NeZero N], ModularForm.HasIntegralStructureGamma1 N 1)
     (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N)
