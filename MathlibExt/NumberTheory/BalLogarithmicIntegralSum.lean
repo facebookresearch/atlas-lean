@@ -42,14 +42,16 @@ private lemma mainTerm_deriv {β x : ℝ} (hβ : 0 < β) (hx : 1 < x) :
   · rw [weight, rpow_sub_one hx₀.ne']
     field_simp
 
-private lemma mainTerm_atTop {β : ℝ} (hβ : 0 < β) : Tendsto (mainTerm β) atTop atTop := by
+/-- **A positive power grows faster than the logarithm.** For each real $\beta>0$,
+$x^\beta/\log x$ tends to $+\infty$ as $x\to+\infty$. -/
+public lemma _root_.Real.tendsto_rpow_div_log_atTop {β : ℝ} (hβ : 0 < β) :
+    Tendsto (fun x : ℝ => x ^ β / log x) atTop atTop := by
   have h := (isLittleO_log_rpow_atTop hβ).tendsto_div_nhds_zero
   have hpos : ∀ᶠ x : ℝ in atTop, 0 < log x / x ^ β := by
     filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
     exact div_pos (log_pos hx) (rpow_pos_of_pos (zero_lt_one.trans hx) _)
   have ht := tendsto_inv_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.mpr ⟨h, hpos⟩)
-  change Tendsto (fun x : ℝ => x ^ β / (β * log x)) atTop atTop
-  simpa [Function.comp_def, div_div, mul_comm β] using ht.atTop_div_const hβ
+  exact ht.congr fun x => by simp only [Function.comp_apply, inv_div]
 
 private lemma unit_interval_equivalent {t : ℕ → ℝ}
     (ht : ∀ᶠ n : ℕ in atTop, (n : ℝ) ≤ t n ∧ t n ≤ n + 1) :
@@ -124,8 +126,11 @@ public theorem sum_rpow_div_log_isEquivalent {β : ℝ} (hβ : 0 < β) :
     apply strictMono_nat_of_lt_succ
     intro n
     simpa only [Nat.succ_add, Nat.succ_eq_add_one] using sub_pos.mp (hN (n + N) (by omega))
-  have hlim := stolz_cesaro (a := fun n => S (n + N)) hmono
-    (((mainTerm_atTop hβ).comp tendsto_natCast_atTop_atTop).comp hshift) (by
+  have htop : Tendsto A atTop atTop := by
+    simpa only [A, mainTerm, Function.comp_def, div_div, mul_comm β] using
+      ((tendsto_rpow_div_log_atTop hβ).atTop_div_const hβ).comp
+        (tendsto_natCast_atTop_atTop (R := ℝ))
+  have hlim := stolz_cesaro (a := fun n => S (n + N)) hmono (htop.comp hshift) (by
       simpa only [Function.comp_def, Pi.div_apply, d, Nat.succ_add, Nat.succ_eq_add_one] using
         hratio.comp hshift)
   apply isEquivalent_of_tendsto_one
