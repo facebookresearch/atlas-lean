@@ -16,9 +16,9 @@ public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
 /-! # The Alaei et al. functions are the canonical `R` and `Q`
 
 `AnonymousPricingConstant` defines the canonical `R p = p log (p²/(p²-1))` and the series form
-`Q x = -log (1 - x⁻²) - li2PowerSeries (x⁻²)/2`. `AlaeiFunctions` identifies the proof-internal
-forms of this directory with them: `alaeiV = R` and `alaeiDeriv = RDeriv` by definition
-(`alaeiV_eq_R`, `alaeiDeriv_eq_RDeriv`), and `alaeiQ = Q` on `(1, ∞)` (`alaeiQ_eq_Q`).
+`Q x = -log (1 - x⁻²) - li2PowerSeries (x⁻²)/2`. `AlaeiFunctions` uses `R` and its derivative
+formula `RDeriv` directly as the source's `V` and `V'`; its capacity `alaeiQ`, an integral, equals
+`Q` on `(1, ∞)` (`alaeiQ_eq_Q`) but not at `1`, where the integral is `0` and the series `-π²/12`.
 Consequently `ρ = 1 + R (Q⁻¹ 1)` with the canonical `Q` (`alaeiRho_eq`), and the upper bound
 reads `isTriangularAPBound_one_add_R`. The functions are shared; the constants are not: `ρ` is
 defined by a different expression from `AnonymousPricingConstant.cStar`, which uses the same `Q`.
