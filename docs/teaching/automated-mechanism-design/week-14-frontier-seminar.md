@@ -28,7 +28,7 @@ There is one risk-neutral **additive** buyer. The item values are independent, `
 - **Definition 1.1** (p. 3). `Rev_C(F)` is the supremum of revenue over IC, IR mechanisms with at most `C` entries, and `Rev(F) = Rev_∞(F)`.
 - **Definition 1.2** (p. 3). `C(n, ε)` is the least `C` with `Rev_C(F) ≥ (1 − ε) Rev(F)` for **every** product distribution `F` on `n` items.
 - **Theorem 1.1** (p. 3). For all `n` and all `ε > 0`, `C(n, ε)` is finite. Quantitatively, `C(n, ε) ≤ (n/ε)^{O(n)}`.
-- **Theorem 1.3** (p. 3). For every `ε > 0` there is `d(ε)` such that for all `n` and `F`, `Rev_{n^{d(ε)}}(F) ≥ (1 − ε) SRev(F)`, where `SRev` is the revenue from selling items separately.
+- **Theorem 1.3** (p. 3). For every `ε > 0` there is `d(ε)` such that for every `n` and all `F_1, …, F_n ∈ Δ(ℝ₊)`, with `C = n^{d(ε)}`, `Rev_C(F_1 × ⋯ × F_n) ≥ (1 − ε) SRev(F_1 × ⋯ × F_n)`, where `SRev` is the revenue from selling each item separately at its optimal price. Immediately after the theorem, BGN add that the same bound applies to selling the items after any prepartition into bundles.
 - **Theorem 1.5** (p. 4). `C(n, 1/n) ≥ 2^{Ω(n)}`.
 - **Open Problem 1.6** (p. 4). Is it true that for every `ε > 0` there is `d(ε)` with `C(n, ε) ≤ O(n^{d(ε)})`? What about `C(n, ε) ≤ O(2^{log^{d(ε)} n})`?
 
@@ -42,7 +42,7 @@ There is one risk-neutral **additive** buyer. The item values are independent, `
 
 **14.2 (warm-up: why Theorem 1.3 is not a solution).**
 
-*Answer.* Theorem 1.3 approximates `SRev`, a benchmark that can be strictly below `Rev`. Open Problem 1.6 asks to approximate `Rev` itself. Theorem 1.3, which also covers selling the items as bundles, together with Babaioff et al. (2014), who show that the better of separate selling and bundled selling earns a constant fraction of `Rev`, gives BGN's own Corollary 1.4 [BGN v2, p. 4], which provides polynomial menus for **a constant fraction** of `Rev`, not for `1 − ε` with `ε` arbitrary.
+*Answer.* Theorem 1.3 approximates `SRev`, a benchmark that can be strictly below `Rev`. Open Problem 1.6 asks to approximate `Rev` itself. Theorem 1.3, with the remark after it that the same bound holds for selling after any prepartition into bundles, together with Babaioff et al. (2014), who show that the better of separate selling and bundled selling earns a constant fraction of `Rev`, gives BGN's own Corollary 1.4 [BGN v2, p. 4], which provides polynomial menus for **a constant fraction** of `Rev`, not for `1 − ε` with `ε` arbitrary.
 
 **14.3 (derivation: what the capstone establishes).** Weeks 11–13 prove the following. For `n = 1`, values in `{1, 3}` with prior `(1 − p, p)`, and lotteries and signed charges allowed, the optimal revenue is `max{1, 3p}`. A menu with two entries, the outside option `(0, 0)` and one posted price, attains it **exactly**. State the quantifier order of this result. Then list each quantifier of Open Problem 1.6 that it does not establish.
 

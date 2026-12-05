@@ -51,7 +51,7 @@ Feasibility and optimality are graded separately. A feasible mechanism earns no 
 
 ## What carries proof credit
 
-A solution carries proof credit only through a linked Lean theorem or kernel-checked test. The lessons link declarations in these files:
+A solution carries proof credit only through a linked Lean theorem or kernel-checked test. The list below inventories the files linked from the weeks' formal-statement lists; it does not list the files reached only through each week's prerequisite links:
 
 - [`MathlibExt/GameTheory/MechanismDesign/FiniteSynthesis.lean`](../../MathlibExt/GameTheory/MechanismDesign/FiniteSynthesis.lean): weeks 1, 2, 3, 4, 5.
 - [`MathlibExtTest/GameTheory/MechanismDesign/CourseExercisesExact.lean`](../../MathlibExtTest/GameTheory/MechanismDesign/CourseExercisesExact.lean): weeks 1, 3, 4, 5, 6.
@@ -94,6 +94,7 @@ A solution carries proof credit only through a linked Lean theorem or kernel-che
 - [`DomainsTest/Economics/MechanismDesign/CourseExercisesContinuum.lean`](../../DomainsTest/Economics/MechanismDesign/CourseExercisesContinuum.lean): weeks 13.
 - [`MathlibExtTest/GameTheory/MechanismDesign/FiniteSynthesis/CourseExercisesMenus.lean`](../../MathlibExtTest/GameTheory/MechanismDesign/FiniteSynthesis/CourseExercisesMenus.lean): weeks 13.
 - [`MathlibExt/Analysis/Convex/LinearProgrammingWeakDuality.lean`](../../MathlibExt/Analysis/Convex/LinearProgrammingWeakDuality.lean): weeks 8.
+- [`MathlibExtTest/GameTheory/MechanismDesign/CourseExerciseIntegrality.lean`](../../MathlibExtTest/GameTheory/MechanismDesign/CourseExerciseIntegrality.lean): weeks 7.
 
 Each week names the exact declarations. A link marked "Lean theorem" or "Lean definition" is public and is reached by an ordinary `import`. A link marked "local to its test module" is a checked declaration that a client reaches only with `import all`. A "kernel-checked test" is an anonymous `example`; it certifies its instance but cannot be named by a client. Kernel-checked tests of concrete instances certify those instances only. The complexity results of week 9 are stated for explicit cost models; none is a Turing-machine theorem. Week 14 states an open problem and claims no theorem about it.
 
@@ -105,7 +106,7 @@ Each week names the exact declarations. A link marked "Lean theorem" or "Lean de
   - Blumrosen and Nisan, Ch. 11, §11.3.1, p. 276.
   - Hartline and Karlin, Ch. 13, from p. 331, especially Definitions 13.7–13.8, p. 335.
 
-  [Course copy](https://www.cs.cmu.edu/~sandholm/cs15-892F13/algorithmic-game-theory.pdf).
+  [Publisher page](https://www.cambridge.org/core/books/algorithmic-game-theory/0092C07CA8B724E1B1BE2238DDD66B38).
 - **[M79]** R. B. Myerson, "Incentive Compatibility and the Bargaining Problem," *Econometrica* 47(1), 1979, §2, equations (5)–(6), p. 63; conditional probabilities as in §1, equation (3). <https://www.jstor.org/stable/1912346>
 - **[BGN]** M. Babaioff, Y. A. Gonczarowski and N. Nisan, "The Menu-Size Complexity of Revenue Approximation," [arXiv:1604.06580](https://arxiv.org/abs/1604.06580). Week 14 uses §1: Definitions 1.1–1.2, Theorems 1.1, 1.3 and 1.5, Corollary 1.4 and Open Problem 1.6 (v2, pp. 3–4), and says which version supports which statement.
 
