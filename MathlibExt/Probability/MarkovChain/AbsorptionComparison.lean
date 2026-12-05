@@ -40,9 +40,8 @@ is superharmonic at every state decrease).
 
 ## References
 
-* J. R. Norris, *Markov Chains*, Cambridge University Press (1997), Theorem 1.3.2 (hitting
-  probabilities are the minimal nonnegative solutions of the first-step equations) and
-  Section 4.2 (superharmonic functions).
+* J. R. Norris, *Markov Chains*, Cambridge University Press (1997), §1.3 (hitting probabilities
+  and their first-step equations).
 * D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed., American
   Mathematical Society (2017), Section 9.2.
 -/
@@ -72,7 +71,7 @@ theorem sum_pow_apply_mul_le_of_superharmonic (hP : P ∈ rowStochastic ℝ X) {
           mul_le_mul_of_nonneg_left (hu k) (nonneg_of_mem_rowStochastic (pow_mem hP n))
       _ ≤ u x := ih x
 
--- At an absorbing state the first-step mean of any function is its value.
+-- For a stochastic matrix, the first-step mean of any function at an absorbing state is its value.
 private theorem sum_apply_mul_of_absorbing (hP : P ∈ rowStochastic ℝ X) {b : X} (hb : P b b = 1)
     (u : X → ℝ) : ∑ y, P b y * u y = u b := by
   rw [Fintype.sum_eq_single b fun y hy => by rw [apply_of_absorbing hP hb y]; simp [hy], hb,
@@ -84,9 +83,9 @@ stochastic matrix on a finite state space `X` and `B` a finite set of absorbing 
 nonnegative and `∑_y P(x, y) u(y) ≤ u(x)` for every `x ∉ B`, then
 `∑_{b ∈ B} h_b(x) u(b) ≤ u(x)` for every state `x`.
 
-Source: J. R. Norris, *Markov Chains* (1997), proof of Theorem 1.3.2, for the hitting
-probability of a set; derived here from the decrease of the iterates `Pⁿ u` and the convergence of
-`Pⁿ(x, b)` (`Matrix.tendsto_pow_apply_of_absorbing`). -/
+Source: derived here from the decrease of the iterates `Pⁿ u` and the convergence of `Pⁿ(x, b)`
+(`Matrix.tendsto_pow_apply_of_absorbing`), as for the minimality of hitting probabilities among
+nonnegative solutions of the first-step equations (J. R. Norris, *Markov Chains* (1997), §1.3). -/
 theorem sum_limUnder_pow_apply_mul_le_of_nonneg (hP : P ∈ rowStochastic ℝ X) {B : Finset X}
     (habs : ∀ b ∈ B, P b b = 1) {u : X → ℝ} (hu0 : ∀ x, 0 ≤ u x)
     (hu : ∀ x ∉ B, ∑ y, P x y * u y ≤ u x) (x : X) :
@@ -137,9 +136,9 @@ matrix on a finite state space `X` and `B` a finite set of absorbing states, `P(
 `∑_y P(x, y) u(y) ≤ u(x)` for every `x ∉ B`, then `∑_{b ∈ B} h_b(x) u(b) ≤ u(x)` for every state
 `x`.
 
-Source: J. R. Norris, *Markov Chains* (1997), Section 4.2, for superharmonic functions; derived
-here from the nonnegative case (`Matrix.sum_limUnder_pow_apply_mul_le_of_nonneg`) applied to
-`u - min u`, and the certainty of absorption (`Matrix.sum_limUnder_pow_apply_eq_one`). -/
+Source: derived here from the nonnegative case (`Matrix.sum_limUnder_pow_apply_mul_le_of_nonneg`)
+applied to `u - min u`, and the certainty of absorption (`Matrix.sum_limUnder_pow_apply_eq_one`).
+-/
 theorem sum_limUnder_pow_apply_mul_le_of_superharmonic (hP : P ∈ rowStochastic ℝ X)
     {B : Finset X} (habs : ∀ b ∈ B, P b b = 1) (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b)
     {u : X → ℝ} (hu : ∀ x ∉ B, ∑ y, P x y * u y ≤ u x) (x : X) :
@@ -160,8 +159,8 @@ such that every state `x ∉ B` reaches `B`: `Pⁿ(x, b) > 0` for some `n ∈ �
 `u(x) ≤ ∑_y P(x, y) u(y)` for every `x ∉ B`, then `u(x) ≤ ∑_{b ∈ B} h_b(x) u(b)` for every state
 `x`.
 
-Source: J. R. Norris, *Markov Chains* (1997), Section 4.2; derived here from the superharmonic
-case (`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`) applied to `-u`. -/
+Source: derived here from the superharmonic case
+(`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`) applied to `-u`. -/
 theorem le_sum_limUnder_pow_apply_mul_of_subharmonic (hP : P ∈ rowStochastic ℝ X)
     {B : Finset X} (habs : ∀ b ∈ B, P b b = 1) (hB : ∀ x ∉ B, ∃ n, ∃ b ∈ B, 0 < (P ^ n) x b)
     {u : X → ℝ} (hu : ∀ x ∉ B, u x ≤ ∑ y, P x y * u y) (x : X) :

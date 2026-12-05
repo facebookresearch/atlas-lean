@@ -27,17 +27,32 @@ A *binomial chain* on the states `{0, 1, …, N}` (`Fin (N + 1)`) with success p
 (`MathlibExt.Probability.BinomialChain.matrix`): the next generation of a Wright–Fisher population
 of `N` individuals in which each offspring independently has the first type with probability
 `ξ i`. When `ξ 0 = 0`, `ξ N = 1` and `0 < ξ i < 1` at the interior states
-(`MathlibExt.Probability.BinomialChain.IsAbsorbing`), the states `0` and `N` absorb and every
+(`MathlibExt.Probability.BinomialChain.IsAbsorbing`), the states `0` and `N` absorb, every
 interior state reaches `N` in one step, and `fixationProb N ξ i` is the probability that the chain
 started at `i` is absorbed at `N`.
 
-Comparison with the constant-selection chains of Moran (1960): if `i / (i + (N - i) γ) ≤ ξ i` at
-the interior states, for some `0 < γ < 1`, the generating-function bound
+*Comparison with constant selection.* If `i / (i + (N - i) γ) ≤ ξ i` at the interior states, for
+some `0 < γ < 1` (the success probabilities of a Wright–Fisher chain whose second type has
+constant relative fitness `γ`), the generating-function bound
 `E[ρ^{X'} | X = i] = (1 - ξ i + ξ i ρ)^N ≤ ρ^i` holds with `ρ = e^{-2(1-γ)}`, so
 `(1 - ρ^j) / (1 - ρ^N)` is subharmonic and lies below the fixation probability; symmetrically
 `ξ i ≤ i / (i + (N - i) α)`, `0 < α < 1`, gives the upper bound `(1 - θ^i) / (1 - θ^N)` with
 `θ = e^{-2(1-α)/α}`. The one-step bounds come from the concavity of `t ↦ t e^{-2t}` on
-`(-∞, 1]` and the convexity of `t ↦ t e^{-2t/α}` on `[α, ∞)`.
+`(-∞, 1]` and the convexity of `t ↦ t e^{-2t/α}` on `[α, ∞)`. No optional stopping is used: the
+comparison of sub- and superharmonic functions with harmonic extensions
+(`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`,
+`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`) replaces it.
+
+*Monotonicity.* The binomial laws increase stochastically with their success probability, so a
+monotone `ξ` gives a fixation probability that increases with the initial state, strictly when
+`ξ` is strictly increasing.
+
+*Smooth dependence.* Along a differentiable family `t ↦ ξ t` of absorbing chains, the fixation
+probabilities are differentiable; their derivatives `D` vanish at `0` and `N` and solve
+`D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j`, where `Φ` is the binomial expectation of the fixation
+probability, increasing when `ξ` is monotone. So raising (lowering) the success probabilities at
+some interior state, and nowhere lowering (raising) them, gives a positive (negative) derivative
+at every interior state.
 
 ## Main results
 
@@ -45,23 +60,37 @@ the interior states, for some `0 < γ < 1`, the generating-function bound
   `MathlibExt.Probability.BinomialChain.fixationProb`,
   `MathlibExt.Probability.BinomialChain.IsAbsorbing`: the chain, its fixation probability and the
   conditions under which `0` and `N` absorb.
-* `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow`: the generating function of a row.
+* `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow`: the generating function of a row;
+  `MathlibExt.Probability.BinomialChain.matrix_mem_rowStochastic`: the chain is stochastic.
+* `MathlibExt.Probability.BinomialChain.le_fixationProb_of_subharmonic`,
+  `MathlibExt.Probability.BinomialChain.fixationProb_le_of_superharmonic`: comparison with sub- and
+  superharmonic functions.
 * `Real.concaveOn_mul_exp_neg_mul`, `Real.convexOn_mul_exp_neg_mul`: `t ↦ t e^{-k t}` is concave
   on `(-∞, 2 / k]` and convex on `[2 / k, ∞)` for `k > 0`.
 * `MathlibExt.Probability.BinomialChain.moran_lower_ineq`,
   `MathlibExt.Probability.BinomialChain.moran_upper_ineq`: Moran's inequalities in the frequency
-  `u = i / N`.
+  `u = i / N`; `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow_le`,
+  `MathlibExt.Probability.BinomialChain.pow_le_sum_matrix_mul_pow`: the one-step bounds.
 * `MathlibExt.Probability.BinomialChain.one_sub_pow_div_le_fixationProb`,
   `MathlibExt.Probability.BinomialChain.fixationProb_le_one_sub_pow_div`: Moran's bounds for the
   fixation probability.
+* `MathlibExt.Probability.BinomialChain.monotone_pow_apply_last`,
+  `MathlibExt.Probability.BinomialChain.monotone_fixationProb`,
+  `MathlibExt.Probability.BinomialChain.strictMono_fixationProb`: monotonicity in the initial
+  state.
+* `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb`,
+  `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`,
+  `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_neg`: differentiability
+  along a family of success probabilities, and the sign of the derivative.
 
 ## References
 
-* P. A. P. Moran, *The survival of a mutant gene under selection. II*, J. Austral. Math. Soc. 1
-  (1960), 485–491 (the bounds for the Wright–Fisher chain with constant selection).
 * T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
-  probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), Lemma 3.3
-  and Theorem 3.4; published in J. Math. Biol. 76 (2018), 1–35.
+  probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), Lemma 3.3,
+  Theorem 3.4, Proposition 3.6 and Corollary 3.7, with their proofs in Section 5; published in
+  J. Math. Biol. 76 (2018), 1–35.
+* P. A. P. Moran, *The survival of a mutant gene under selection. II*, J. Austral. Math. Soc. 1
+  (1960), 485–491, from which Chumley et al. take the inequalities and the constants `ρ`, `θ`.
 -/
 
 @[expose] public section
@@ -126,24 +155,36 @@ namespace MathlibExt.Probability.BinomialChain
 
 /-- **Transition matrix of a binomial chain.** On the states `{0, …, N}` (`Fin (N + 1)`), with
 success probabilities `ξ : Fin (N + 1) → ℝ`, the entry from `i` to `j` is
-`C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`. It is defined for every real `ξ`; when `0 ≤ ξ i ≤ 1` its row
-`i` is the binomial law `Bin(N, ξ i)`, and the matrix is stochastic
-(`MathlibExt.Probability.BinomialChain.matrix_mem_rowStochastic`). -/
+`C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`, the weight that the binomial law `Bin(N, ξ i)` gives to `j`.
+It is defined for every real `ξ`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+Section 2 (the Wright–Fisher transition kernel) and Section 3.3 (the `(N, ξ)`-binomial
+processes). -/
 noncomputable def matrix (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => (N.choose j : ℝ) * ξ i ^ (j : ℕ) * (1 - ξ i) ^ (N - j)
 
-/-- **Fixation probability of a binomial chain.** For a binomial chain on `{0, …, N}` with success
-probabilities `ξ`, the limit `limUnder atTop fun n => Pⁿ(i, N)` of the `n`-step transition
-weights from `i` to `N` of `P = matrix N ξ`. When `ξ` satisfies
-`MathlibExt.Probability.BinomialChain.IsAbsorbing`, `P` is stochastic, `N` absorbs, `Pⁿ(i, N)`
-converges, and the limit is the probability that the chain started at `i` is absorbed at `N`. -/
+/-- **Fixation probability of a binomial chain.** For a binomial chain on `{0, …, N}` with
+success probabilities `ξ`, the limit `limUnder atTop fun n => Pⁿ(i, N)` of the `n`-step
+transition weights from `i` to `N`, where `P = matrix N ξ`; Lean's `limUnder` gives a junk value
+when the limit does not exist. When `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, the limit exists and is the probability that
+the chain started at `i` is absorbed at `N`
+(`MathlibExt.Probability.BinomialChain.tendsto_pow_apply_last`).
+
+Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
+Section 9.2 (absorption probabilities); T. Chumley, O. Aydogmus, A. Matzavinos and
+A. Roitershtein, arXiv:1609.00838 (2016), Section 2 (the fixation probability `p_N(i)`). -/
 noncomputable def fixationProb (N : ℕ) (ξ : Fin (N + 1) → ℝ) (i : Fin (N + 1)) : ℝ :=
   limUnder atTop fun n => (matrix N ξ ^ n) i (Fin.last N)
 
-/-- **Absorbing binomial chain.** The success probabilities `ξ : Fin (N + 1) → ℝ` of a binomial
-chain on `{0, …, N}` satisfy `ξ 0 = 0`, `ξ N = 1` and `0 < ξ i < 1` for every interior state
-`0 < i < N`; then the chain is stochastic, `0` and `N` absorb, and every interior state moves to
-every state with positive probability. -/
+/-- **Absorbing binomial chain.** The conditions on the success probabilities
+`ξ : Fin (N + 1) → ℝ` of a binomial chain on `{0, …, N}`: `ξ 0 = 0`, `ξ N = 1`, and
+`0 < ξ i < 1` at every interior state `0 < i < N`.
+
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+Section 5.3, condition (i) of the comparison proposition in the proof of Corollary 3.7
+(`ξ_0 = 0`, `ξ_N = 1`, interior success probabilities in `(0, 1)`). -/
 structure IsAbsorbing (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Prop where
   zero : ξ 0 = 0
   last : ξ (Fin.last N) = 1
@@ -228,7 +269,7 @@ theorem matrix_last_last (h1 : ξ (Fin.last N) = 1) : matrix N ξ (Fin.last N) (
 theorem matrix_apply_last (i : Fin (N + 1)) : matrix N ξ i (Fin.last N) = ξ i ^ N := by
   simp [matrix_apply]
 
--- From an interior state, a binomial chain moves to every state with positive probability.
+-- From an interior state, an absorbing binomial chain moves to every state with positive weight.
 theorem matrix_pos (hξ : IsAbsorbing N ξ) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N)
     (j : Fin (N + 1)) : 0 < matrix N ξ i j := by
   obtain ⟨h0, h1⟩ := hξ.interior i hi0 hiN
@@ -279,13 +320,15 @@ theorem fixationProb_le_one (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) : fixatio
   Matrix.limUnder_pow_apply_le_one (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last) i
 
--- The `n`-step transition weights to `N` converge to the fixation probability.
+-- For an absorbing binomial chain, the `n`-step transition weights to `N` converge to the
+-- fixation probability.
 theorem tendsto_pow_apply_last (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
     Tendsto (fun n => (matrix N ξ ^ n) i (Fin.last N)) atTop (𝓝 (fixationProb N ξ i)) :=
   Matrix.tendsto_pow_apply_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last) i
 
--- The fixation probability solves the first-step equations at every state.
+-- For an absorbing binomial chain, the fixation probability solves the first-step equations at
+-- every state.
 theorem fixationProb_eq_sum (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
     fixationProb N ξ i = ∑ j, matrix N ξ i j * fixationProb N ξ j :=
   Matrix.limUnder_pow_apply_eq_sum_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
@@ -343,10 +386,10 @@ theorem fixationProb_le_of_superharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 
 `γ + (e^{-2(1-γ)} - γ) u ≤ (γ + (1 - γ) u) e^{-2(1-γ) u}`. Dividing by `γ + (1 - γ) u`, it says
 `1 - (1 - ρ) u / (u + γ (1 - u)) ≤ ρ^u` for `ρ = e^{-2(1-γ)}`.
 
-Source: P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491, p. 488; T. Chumley,
-O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016), inequality (5.1) in the
-proof of Lemma 3.3. Derived here from the concavity of `t ↦ t e^{-2t}` on `(-∞, 1]`
-(`Real.concaveOn_mul_exp_neg_mul`) between `γ` and `1`. -/
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+proof of Lemma 3.3 (Section 5.1), which takes the inequality and the constant `ρ` from
+P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491. Derived here from the concavity of
+`t ↦ t e^{-2t}` on `(-∞, 1]` (`Real.concaveOn_mul_exp_neg_mul`) between `γ` and `1`. -/
 theorem moran_lower_ineq {γ u : ℝ} (hγ1 : γ ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     γ + (exp (-2 * (1 - γ)) - γ) * u ≤ (γ + (1 - γ) * u) * exp (-2 * (1 - γ) * u) := by
   have hconc := Real.concaveOn_mul_exp_neg_mul (k := 2) two_pos
@@ -379,10 +422,10 @@ theorem moran_lower_ineq {γ u : ℝ} (hγ1 : γ ≤ 1) (hu0 : 0 ≤ u) (hu1 : u
 `(α + (1 - α) u) e^{-2(1-α) u / α} ≤ α + (e^{-2(1-α)/α} - α) u`. Dividing by `α + (1 - α) u`, it
 says `θ^u ≤ 1 - (1 - θ) u / (u + α (1 - u))` for `θ = e^{-2(1-α)/α}`.
 
-Source: P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491, p. 488; T. Chumley,
-O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016), inequality (5.2) in the
-proof of Lemma 3.3. Derived here from the convexity of `t ↦ t e^{-2t/α}` on `[α, ∞)`
-(`Real.convexOn_mul_exp_neg_mul`) between `α` and `1`. -/
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+proof of Lemma 3.3 (Section 5.1), which takes the inequality and the constant `θ` from
+P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491. Derived here from the convexity of
+`t ↦ t e^{-2t/α}` on `[α, ∞)` (`Real.convexOn_mul_exp_neg_mul`) between `α` and `1`. -/
 theorem moran_upper_ineq {α u : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     (α + (1 - α) * u) * exp (-2 * (1 - α) / α * u) ≤ α + (exp (-2 * (1 - α) / α) - α) * u := by
   have hk : 0 < 2 / α := by positivity
@@ -413,7 +456,8 @@ theorem moran_upper_ineq {α u : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hu0 : 0
     ring
   linarith
 
--- The selection envelope `i / (i + (N - i) γ)` in terms of the frequency `u = i / N`.
+-- For `0 < i < N`, the selection envelope `i / (i + (N - i) γ)` in terms of the frequency
+-- `u = i / N`.
 private theorem envelope_eq {i N : ℕ} (hi0 : 0 < i) (hiN : i < N) (γ : ℝ) :
     (i : ℝ) / (i + (N - i) * γ) = ((i : ℝ) / N) / (γ + (1 - γ) * ((i : ℝ) / N)) := by
   have hN : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
@@ -525,8 +569,8 @@ first type at least as strongly as the Wright–Fisher chain with constant fitne
 with `ρ = e^{-2(1-γ)}`, `(1 - ρ^i) / (1 - ρ^N) ≤ fixationProb N ξ i` for every state `i`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Theorem 3.4 (lower bound), and P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491, for
-constant selection; derived here without optional stopping, by comparing the subharmonic function
+Theorem 3.4 (lower bound), proved there by optional stopping; derived here without optional
+stopping, by comparing the subharmonic function
 `(1 - ρ^j) / (1 - ρ^N)` with the fixation probability
 (`MathlibExt.Probability.BinomialChain.le_fixationProb_of_subharmonic`). -/
 theorem one_sub_pow_div_le_fixationProb (hξ : IsAbsorbing N ξ) {γ : ℝ} (hγ0 : 0 < γ)
@@ -559,8 +603,8 @@ first type at most as strongly as the Wright–Fisher chain with constant fitnes
 with `θ = e^{-2(1-α)/α}`, `fixationProb N ξ i ≤ (1 - θ^i) / (1 - θ^N)` for every state `i`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Theorem 3.4 (upper bound), and P. A. P. Moran, J. Austral. Math. Soc. 1 (1960), 485–491, for
-constant selection; derived here without optional stopping, by comparing the superharmonic
+Theorem 3.4 (upper bound), proved there by optional stopping; derived here without optional
+stopping, by comparing the superharmonic
 function `(1 - θ^j) / (1 - θ^N)` with the fixation probability
 (`MathlibExt.Probability.BinomialChain.fixationProb_le_of_superharmonic`). -/
 theorem fixationProb_le_one_sub_pow_div (hξ : IsAbsorbing N ξ) {α : ℝ} (hα0 : 0 < α)
@@ -618,9 +662,8 @@ the binomial chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialC
 and is monotone, then for every `n ∈ ℕ`, `i ↦ Pⁿ(i, N)` is monotone, where `P = matrix N ξ`.
 
 Source: derived here, by induction on `n`, from the stochastic monotonicity of the binomial laws
-(`ProbabilityTheory.monotoneOn_sum_binomial_mul`); the source, T. Chumley, O. Aydogmus,
-A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016), Proposition 3.6(ii), states this
-stochastic monotonicity of the chain. -/
+(`ProbabilityTheory.monotoneOn_sum_binomial_mul`), which T. Chumley, O. Aydogmus, A. Matzavinos
+and A. Roitershtein, arXiv:1609.00838 (2016), Proposition 3.6(ii), prove for their chain. -/
 theorem monotone_pow_apply_last (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) (n : ℕ) :
     Monotone fun i => (matrix N ξ ^ n) i (Fin.last N) := by
   induction n with
@@ -651,7 +694,8 @@ theorem monotone_fixationProb (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) :
   le_of_tendsto_of_tendsto' (tendsto_pow_apply_last hξ i) (tendsto_pow_apply_last hξ i')
     fun n => monotone_pow_apply_last hξ hmono n hii'
 
--- The fixation probability, read on `0, …, N`, is nondecreasing and rises from `0` to `1`.
+-- For an absorbing binomial chain, the fixation probability read on `0, …, N` rises from `0` to
+-- `1`, and it is nondecreasing when `ξ` is monotone.
 private theorem fixationProb_ofNat_mono (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) :
     ∀ k < N, fixationProb N ξ (Fin.ofNat (N + 1) k) ≤
       fixationProb N ξ (Fin.ofNat (N + 1) (k + 1)) :=
@@ -680,10 +724,10 @@ theorem strictMono_fixationProb (hξ : IsAbsorbing N ξ) (hmono : StrictMono ξ)
 
 /-! ### Smooth dependence on the success probabilities -/
 
--- The core computation: the derivatives of the fixation probabilities along a differentiable
--- family of success probabilities vanish at `0` and `N` and solve
--- `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` at the interior states, where `Φ` is the binomial
--- expectation of the fixation probability at `t₀`.
+-- The core computation: along a family of success probabilities, differentiable at `t₀` and
+-- absorbing near `t₀`, the derivatives of the fixation probabilities vanish at `0` and `N`, and
+-- they solve `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` at the interior states, where `Φ` is the
+-- binomial expectation of the fixation probability at `t₀`.
 private theorem exists_hasDerivAt_fixationProb_eq {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
     {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
     (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) :
@@ -755,8 +799,8 @@ family of success probabilities of binomial chains on `{0, …, N}` that are abs
 at every interior state `i`, `t ↦ fixationProb N (ξ t) i` has a positive derivative at `t₀`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Corollary 3.7(i) and its proof, through a coupling (their Proposition 5.2, after O'Brien); derived
-here without a coupling: the derivatives vanish at `0` and `N` and satisfy
+Corollary 3.7(i) and its proof, through a coupling result after G. L. O'Brien, Ann. Probab. 3
+(1975), 80–88; derived here without a coupling: the derivatives vanish at `0` and `N` and satisfy
 `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` with `Φ' > 0`
 (`ProbabilityTheory.deriv_sum_binomial_mul_pos`), so they are superharmonic and lie above `0`
 (`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`), and every interior state moves to `k₀`

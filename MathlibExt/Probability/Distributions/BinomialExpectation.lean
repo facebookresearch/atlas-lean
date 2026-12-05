@@ -39,9 +39,11 @@ stochastic monotonicity of the binomial family in its success probability.
 ## References
 
 * W. Feller, *An Introduction to Probability Theory and Its Applications*, vol. I, 3rd ed.,
-  Wiley (1968), Chapter VI (the binomial distribution).
-* M. Shaked and J. G. Shanthikumar, *Stochastic Orders*, Springer (2007), Section 1.A
-  (the usual stochastic order and expectations of increasing functions).
+  Wiley (1968) (the binomial distribution).
+* T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
+  probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), proof of
+  Proposition 3.6(ii) (the binomial distribution functions decrease in the success
+  probability).
 -/
 
 @[expose] public section
@@ -54,8 +56,7 @@ namespace ProbabilityTheory
 `p` and `x`, `∑_{j=0}^{n} C(n, j) p^j (1 - p)^(n - j) x^j = (1 - p + p x)^n`; for `p ∈ [0, 1]`
 this is `E[x^X]` for `X ∼ Bin(n, p)`.
 
-Source: the binomial theorem; W. Feller, *An Introduction to Probability Theory and Its
-Applications*, vol. I, 3rd ed. (1968), Chapter XI, Section 1. -/
+Source: derived here from the binomial theorem (`add_pow`). -/
 theorem sum_binomial_mul_pow (n : ℕ) (p x : ℝ) :
     ∑ j ∈ range (n + 1), (n.choose j : ℝ) * p ^ j * (1 - p) ^ (n - j) * x ^ j =
       (1 - p + p * x) ^ n := by
@@ -127,9 +128,9 @@ theorem hasDerivAt_sum_binomial_mul (n : ℕ) (h : ℕ → ℝ) (p : ℝ) :
 `p ↦ ∑_{j=0}^{n} C(n, j) p^j (1 - p)^(n - j) h j` is monotone on `[0, 1]`: the binomial laws
 increase in the usual stochastic order as the success probability increases.
 
-Source: M. Shaked and J. G. Shanthikumar, *Stochastic Orders* (2007), Section 1.A; derived here
-from Abel summation and the monotonicity of the upper tails
-(`ProbabilityTheory.monotoneOn_binomTail`). -/
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
+proof of Proposition 3.6(ii), for the binomial distribution functions; derived here from Abel
+summation and the monotonicity of the upper tails (`ProbabilityTheory.monotoneOn_binomTail`). -/
 theorem monotoneOn_sum_binomial_mul {n : ℕ} {h : ℕ → ℝ} (hmono : ∀ k < n, h k ≤ h (k + 1)) :
     MonotoneOn
       (fun q => ∑ j ∈ range (n + 1), (n.choose j : ℝ) * q ^ j * (1 - q) ^ (n - j) * h j)
