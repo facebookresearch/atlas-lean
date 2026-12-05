@@ -22,7 +22,8 @@ AxQM states, without proof, in namespace `NormedSpace`: `tendsto_pow_exp_smul_mu
 `isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` in `ExponentialSplitting.lean`.
 Changes made: the theorems are renamed into this file's namespace; their docstrings now say what a
 Banach algebra is here and end with a `Source:` paragraph, the sentences that identify the
-statements with Nielsen and Chuang's numbered items are attributed to AxQM, and one sentence of
+statements with Nielsen and Chuang's numbered items are attributed to AxQM, the first docstring
+gives the operators for which the 2000 edition of the book states Theorem 4.3, and one sentence of
 the last docstring is restated; the proofs are new. The attribution notices of AxQM's
 NOTICE file that pertain to these statements are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
@@ -84,11 +85,15 @@ normed `ℝ`-algebra with `‖1‖ = 1`, for any `x y : 𝔸`, `lim (exp(x/n) ex
 i.e. `Tendsto (fun n => (exp (n⁻¹ • x) * exp (n⁻¹ • y)) ^ n) atTop (𝓝 (exp (x + y)))`. This
 holds even when `x` and `y` do **not** commute.
 
+Nielsen and Chuang (Cambridge University Press, 2000) state Theorem 4.3, the Trotter formula, for
+Hermitian operators `A` and `B` and any real `t`.
+
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Theorem 4.3, numbering as cited by Axiomatic AI's formalization
+University Press, 2000, Theorem 4.3; formalized by Axiomatic AI as
 `NormedSpace.tendsto_pow_exp_smul_mul_exp_smul` in
 `AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167), whose task index (`bench/manifest.json`) puts Theorem 4.3 on p. 207.
+`independent`, 2ccf167), whose task index (`bench/manifest.json`), which names no edition, puts
+Theorem 4.3 on p. 207.
 -/
 theorem tendsto_pow_exp_smul_mul_exp_smul (x y : 𝔸) :
     Tendsto (fun n : ℕ => (exp ((n : ℝ)⁻¹ • x) * exp ((n : ℝ)⁻¹ • y)) ^ n) atTop
@@ -149,10 +154,11 @@ Information*, Exercise 4.49, equation (4.103), which it renders, with `x = i·A`
 `e^{i(A+B)Δt} = e^{iAΔt} e^{iBΔt} + O(Δt²)`.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Exercise 4.49, equation (4.103), numbering as cited by Axiomatic AI's
-formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` in
+University Press, 2000, Exercise 4.49, equation (4.103), the equation number as cited by Axiomatic
+AI's formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` in
 `AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167), whose task index (`bench/manifest.json`) puts Exercise 4.49 on p. 208.
+`independent`, 2ccf167), whose task index (`bench/manifest.json`), which names no edition, puts
+Exercise 4.49 on p. 208.
 -/
 theorem isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul (x y : 𝔸) :
     (fun t : ℝ => exp (t • (x + y)) - exp (t • x) * exp (t • y)) =O[𝓝 0]
@@ -177,10 +183,12 @@ Axiomatic AI's formalization cites this as Nielsen & Chuang, *Quantum Computatio
 Information*, Exercise 4.49, equation (4.104).
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Exercise 4.49, equation (4.104), numbering as cited by Axiomatic AI's
-formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul`
-in `AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167), whose task index (`bench/manifest.json`) puts Exercise 4.49 on p. 208.
+University Press, 2000, Exercise 4.49, equation (4.104), the equation number as cited by Axiomatic
+AI's formalization
+`NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul` in
+`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
+`independent`, 2ccf167), whose task index (`bench/manifest.json`), which names no edition, puts
+Exercise 4.49 on p. 208.
 -/
 theorem isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul
     (x y : 𝔸) :
@@ -204,10 +212,11 @@ Information*, Exercise 4.49, equation (4.105), which it renders as
 third factor is `-½[x, y]Δt²`.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Exercise 4.49, equation (4.105), numbering as cited by Axiomatic AI's
-formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` in
+University Press, 2000, Exercise 4.49, equation (4.105), the equation number as cited by Axiomatic
+AI's formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` in
 `AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167), whose task index (`bench/manifest.json`) puts Exercise 4.49 on p. 208.
+`independent`, 2ccf167), whose task index (`bench/manifest.json`), which names no edition, puts
+Exercise 4.49 on p. 208.
 -/
 theorem isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie (x y : 𝔸) :
     (fun t : ℝ => exp (t • (x + y))
