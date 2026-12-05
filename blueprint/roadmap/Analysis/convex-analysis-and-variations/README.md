@@ -64,3 +64,10 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 ## Data returned by random reshuffling
 
 - [Random reshuffling output data](random-reshuffling-data.md)
+
+## Further constructions and comparisons
+
+- [Monotone and direct methods](../banach-spaces/monotone-operators-and-variational-inequalities/README.md)
+- [Monotone operators](monotone-operators/README.md)
+- [Proximal and moreau calculus](proximal-and-moreau-calculus/README.md)
+- [Relative interiors](relative-interiors/README.md)
