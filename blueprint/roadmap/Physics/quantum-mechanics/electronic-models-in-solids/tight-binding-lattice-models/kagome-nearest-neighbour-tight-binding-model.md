@@ -24,18 +24,14 @@ one-particle model is read.
 Further-neighbour hopping, spin–orbit coupling and Zeeman terms are added to $H_0$ when fitting real materials.
 Yamada, Soejima, Tsuji, Hirai, Dincă and Aoki predicted from first-principles calculations 2D MOFs whose frontier bands are fitted by this model, with the Fermi level at an approximately half-filled, nearly flat band; this is a computational design, not an experimental realization of an exactly flat band.
 
-## Depends on
-
-- [Hückel matrix of a graph](../../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The basis displacements $a_1/2$, $-a_2/2$ and their difference $a_3/2$ (up to sign) all have length $\ell$, which gives
 the nearest-neighbour bonds. The Hückel dependency concerns only the finite restriction.
+
+Statement prerequisites:
+
+- [Hückel matrix of a graph](../../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/huckel-matrix.md)
 
 ## Sources
 
