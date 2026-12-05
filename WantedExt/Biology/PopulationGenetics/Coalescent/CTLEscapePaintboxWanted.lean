@@ -26,8 +26,8 @@ lineages, `lim P(Π(0) = Δ) = P((∏_{i=0}^{e-2} Ξ_{A,i})(Π(T_sample)) = Δ) 
 with the limit taken in the SPL. The left side does not depend on the tuning parameter `A`, so the
 statement is read as: the limit exists and differs from the paintbox probability by at most a
 constant times `1 / A`, for every `A > 0`. The source supports the theorem by approximation
-arguments (Sections 5 and 7). Its analogous Theorem 3.2 for the full escape graph is not stated
-here.
+arguments (Sections 5 and 6 and the appendix). Its analogous Theorem 3.2 for the full escape graph
+is not stated here.
 
 Source: S. Leviyang, "The coalescence of intrahost HIV lineages under symmetric CTL attack",
 Bull. Math. Biol. 74 (2012), 1818–1856, doi:10.1007/s11538-012-9737-x; numbering of the preprint
@@ -45,12 +45,12 @@ open Domains.Biology.PopulationGenetics.Coalescent.CTLEscapePaintbox
 
 /-- **Paintbox coalescence of HIV lineages under symmetric CTL attack** (Leviyang 2012,
 Theorem 3.1, linear escape graph). Let `P` be the parameters of the model: `P.e ≥ 1` attacked
-epitopes (`he`), killing rate `P.Δk > 0` at one epitope (`hΔk`), infection rate `P.γ > 1` (`hγ`,
-so that the escape-free equilibrium has `γ - 1 > 0` infected cells per unit of `E`) and target-cell
-turnover rate `P.g > 0` (`hg`). Let `n` be the sample size. For a population scale `E` and a
-mutation probability `μ`, `genealogyProb P E μ n Δ` is the probability that `n` cells sampled at
-complete escape have the partition `Δ` of `Fin n` by common ancestry at time `0`, the start of CTL
-attack.
+epitopes (`he`), killing rate `P.Δk > 0` at one epitope (`hΔk`), infection rate `P.γ > 1`
+(`hγ`, so that the attack-free (pre-attack) equilibrium has `γ - 1 > 0` infected cells per unit of
+`E`) and target-cell turnover rate `P.g > 0` (`hg`). Let `n` be the sample size. For a population
+scale `E` and a mutation probability `μ`, `genealogyProb P E μ n Δ` is the probability that `n`
+cells sampled at complete escape have the partition `Δ` of `Fin n` by common ancestry at time `0`,
+the start of CTL attack.
 
 Then there is a function `L` on the partitions of `Fin n` such that:
 

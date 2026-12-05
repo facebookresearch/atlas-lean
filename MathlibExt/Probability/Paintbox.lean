@@ -36,7 +36,9 @@ palette is finite, and the paintbox acts on partitions of `α` (`Finpartition`s 
   weights are independent with law `ν`. For a probability measure `ν` carried by `[0, ∞)` it is
   row-stochastic (`poissonPaintMatrix_mem_rowStochastic`).
 
-Painting with one paintbox and then with another is the product of their matrices.
+Painting with one paintbox and then with another is two Markov steps in turn, so its transition
+matrix is the product of the two matrices (the composition of transition matrices, not a theorem of
+this file).
 
 ## References
 

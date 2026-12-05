@@ -19,8 +19,12 @@ kept. The paintbox with one colour of probability `a` sends the two singletons o
 partition with one block with probability `a ^ 2`; the weighted paintbox with zero total weight is
 the identity matrix and with one positive weight merges everything; the Poisson paintbox with mean
 `0` has no colours and is the identity matrix, so is the Poisson paintbox of any mean whose weights
-are all `0`, and no paintbox splits a block. The row-sum identity
-`∑_Q paintMatrix p P Q = (∑ j, p j) ^ #P.parts` is re-derived from the definition.
+are all `0`, and no paintbox splits a block. With two colours of probabilities `a` and `b` the two
+singletons merge with probability `a ^ 2 + b ^ 2` and stay apart with probability `2 a b`, the two
+entries of their row, which sums to `(a + b) ^ 2`. With every weight `1`, the Poisson paintbox of
+mean `A` is the mixture, with the Poisson weights `e^{-A} A ^ K / K!`, of the weighted paintboxes
+with `K` weights `1`; these merge the two singletons with probability `1` for `K = 1` and `1 / 2`
+for `K = 2`, so the Poisson paintbox merges them with probability at least `A e^{-A}`.
 -/
 
 @[expose] public section
@@ -78,15 +82,39 @@ example (a : ℝ) : paintMatrix ![a] bot2 bot2 = 0 := by
   have h : mergeByColour bot2 (default : bot2.parts → Fin 1) ≠ bot2 := by decide
   simp only [paintMatrix, Fintype.sum_unique, h, ite_false]
 
--- The row sums, re-derived from the definition: `∑_Q paintMatrix p P Q = (∑ j, p j) ^ #P.parts`.
-example {α : Type*} [Fintype α] [DecidableEq α] {K : ℕ} (p : Fin K → ℝ)
-    (P : Finpartition (univ : Finset α)) :
-    ∑ Q, paintMatrix p P Q = (∑ j, p j) ^ #P.parts := by
-  simp only [paintMatrix]
-  rw [Finset.sum_comm]
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  rw [← Fintype.prod_sum (fun (_ : P.parts) j => p j)]
-  simp [Finset.prod_const]
+-- Two colours of probabilities `a` and `b`: the two singletons merge when they take the same
+-- colour, with probability `a ^ 2 + b ^ 2`.
+private theorem paintMatrix_two_bot2_top2 (a b : ℝ) :
+    paintMatrix ![a, b] bot2 top2 = a ^ 2 + b ^ 2 := by
+  have hf : (univ.filter fun c : bot2.parts → Fin 2 => mergeByColour bot2 c = top2) =
+      {fun _ => 0, fun _ => 1} := by decide
+  have hne : (fun _ => 0 : bot2.parts → Fin 2) ≠ fun _ => 1 := by decide
+  rw [paintMatrix, ← Finset.sum_filter, hf, Finset.sum_pair hne]
+  simp [prod_const, card_univ]
+
+-- They stay apart when they take different colours, with probability `2 a b`.
+private theorem paintMatrix_two_bot2_bot2 (a b : ℝ) :
+    paintMatrix ![a, b] bot2 bot2 = 2 * a * b := by
+  have hf : (univ.filter fun c : bot2.parts → Fin 2 => mergeByColour bot2 c = bot2) =
+      {fun B => if (0 : Fin 2) ∈ B.1 then 0 else 1,
+        fun B => if (0 : Fin 2) ∈ B.1 then 1 else 0} := by decide
+  have hne : (fun B => if (0 : Fin 2) ∈ B.1 then 0 else 1 : bot2.parts → Fin 2) ≠
+      fun B => if (0 : Fin 2) ∈ B.1 then 1 else 0 := by decide
+  have hparts : bot2.parts = {{0}, {1}} := by decide
+  have h01 : ({0} : Finset (Fin 2)) ≠ {1} := by decide
+  rw [paintMatrix, ← Finset.sum_filter, hf, Finset.sum_pair hne]
+  simp only [Finset.prod_coe_sort bot2.parts
+      (fun B => ![a, b] (if (0 : Fin 2) ∈ B then 0 else 1)),
+    Finset.prod_coe_sort bot2.parts (fun B => ![a, b] (if (0 : Fin 2) ∈ B then 1 else 0)), hparts,
+    Finset.prod_pair h01]
+  simp
+  ring
+
+-- The two entries make up the row of the two singletons, which sums to `(a + b) ^ 2`.
+example (a b : ℝ) :
+    paintMatrix ![a, b] bot2 top2 + paintMatrix ![a, b] bot2 bot2 = (a + b) ^ 2 := by
+  rw [paintMatrix_two_bot2_top2, paintMatrix_two_bot2_bot2]
+  ring
 
 /-! ### The paintbox with given colour weights -/
 
@@ -147,6 +175,73 @@ example (A : NNReal) :
   simp only [poissonPaintMatrix]
   rw [integral_congr_ae hae]
   simp
+
+-- One colour of weight `1` merges the two singletons.
+private theorem weightPaintMatrix_ones_one :
+    weightPaintMatrix (fun _ : Fin 1 => (1 : ℝ)) bot2 top2 = 1 := by
+  have h : mergeByColour bot2 (default : bot2.parts → Fin 1) = top2 := by decide
+  simp only [weightPaintMatrix, one_ne_zero, ite_false, paintMatrix, Fintype.sum_unique, h,
+    ite_true, prod_const, card_univ, card_parts_bot2]
+  norm_num
+
+-- Two colours of weight `1` merge them with probability `1 / 2`.
+example : weightPaintMatrix (fun _ : Fin 2 => (1 : ℝ)) bot2 top2 = 1 / 2 := by
+  have hs : (∑ _j : Fin 2, (1 : ℝ)) = 2 := by norm_num
+  have hw : (fun _ : Fin 2 => (1 : ℝ) / 2) = ![1 / 2, 1 / 2] := by
+    funext j
+    fin_cases j <;> rfl
+  simp only [weightPaintMatrix, hs, two_ne_zero, ite_false, hw, paintMatrix_two_bot2_top2]
+  norm_num
+
+-- Every weight `1`: the Poisson paintbox is the Poisson mixture of the weighted paintboxes with
+-- `K` weights `1`.
+private theorem poissonPaintMatrix_dirac_one (A : NNReal)
+    (P Q : Finpartition (univ : Finset (Fin 2))) :
+    poissonPaintMatrix A (Measure.dirac 1) P Q = ∑' K : ℕ,
+      Real.exp (-A) * A ^ K / K.factorial * weightPaintMatrix (fun _ : Fin K => (1 : ℝ)) P Q := by
+  have hpi : ∀ᵐ y ∂(Measure.infinitePi fun _ : ℕ => Measure.dirac (1 : ℝ)), ∀ j, y j = 1 :=
+    ae_all_iff.2 fun j =>
+      (measurePreserving_eval_infinitePi (fun _ : ℕ => Measure.dirac (1 : ℝ)) j)
+        |>.quasiMeasurePreserving.ae ((ae_dirac_iff (measurableSet_singleton 1)).2 rfl)
+  have hae : ∀ᵐ x ∂(poissonMeasure A).prod
+      (Measure.infinitePi fun _ : ℕ => Measure.dirac (1 : ℝ)),
+      weightPaintMatrix (fun j : Fin x.1 => x.2 j) P Q =
+        weightPaintMatrix (fun _ : Fin x.1 => (1 : ℝ)) P Q :=
+    (Measure.quasiMeasurePreserving_snd.ae hpi).mono fun x hx => by simp [hx]
+  have hmap : ((poissonMeasure A).prod
+      (Measure.infinitePi fun _ : ℕ => Measure.dirac (1 : ℝ))).map Prod.fst =
+      poissonMeasure A := by
+    simp [Measure.map_fst_prod]
+  have hint := integral_map (μ := (poissonMeasure A).prod
+      (Measure.infinitePi fun _ : ℕ => Measure.dirac (1 : ℝ)))
+    (f := fun K : ℕ => weightPaintMatrix (fun _ : Fin K => (1 : ℝ)) P Q)
+    measurable_fst.aemeasurable AEStronglyMeasurable.of_discrete
+  simp only [poissonPaintMatrix]
+  rw [integral_congr_ae hae, ← hint, hmap, integral_poissonMeasure]
+  simp only [smul_eq_mul]
+
+-- So the Poisson paintbox with every weight `1` merges the two singletons with probability at
+-- least `A e^{-A}`, the probability of exactly one colour: positive for `A > 0`.
+example (A : NNReal) : A * Real.exp (-A) ≤ poissonPaintMatrix A (Measure.dirac 1) bot2 top2 := by
+  have hrow : ∀ K : ℕ, weightPaintMatrix (fun _ : Fin K => (1 : ℝ)) ∈
+      Matrix.rowStochastic ℝ (Finpartition (univ : Finset (Fin 2))) :=
+    fun K => weightPaintMatrix_mem_rowStochastic fun _ => zero_le_one
+  have hnn : ∀ K : ℕ, 0 ≤ Real.exp (-A) * A ^ K / K.factorial *
+      weightPaintMatrix (fun _ : Fin K => (1 : ℝ)) bot2 top2 :=
+    fun K => mul_nonneg (by positivity) (Matrix.nonneg_of_mem_rowStochastic (hrow K))
+  have hsum : Summable fun K : ℕ => Real.exp (-A) * A ^ K / K.factorial *
+      weightPaintMatrix (fun _ : Fin K => (1 : ℝ)) bot2 top2 :=
+    Summable.of_nonneg_of_le hnn
+      (fun K => mul_le_of_le_one_right (by positivity)
+        (Matrix.le_one_of_mem_rowStochastic (hrow K)))
+      (hasSum_one_poissonMeasure A).summable
+  rw [poissonPaintMatrix_dirac_one]
+  calc (A : ℝ) * Real.exp (-A) = Real.exp (-A) * A ^ 1 / (Nat.factorial 1) *
+        weightPaintMatrix (fun _ : Fin 1 => (1 : ℝ)) bot2 top2 := by
+        rw [weightPaintMatrix_ones_one]
+        simp
+        ring
+    _ ≤ _ := hsum.le_tsum 1 fun K _ => hnn K
 
 -- No paintbox splits the block of `top2`.
 example (A : NNReal) (ν : Measure ℝ) : poissonPaintMatrix A ν top2 bot2 = 0 := by
