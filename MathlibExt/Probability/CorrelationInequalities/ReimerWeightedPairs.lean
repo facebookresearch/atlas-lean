@@ -250,50 +250,60 @@ theorem wfiber_notMem_notMem (w : α → Bool → ℝ) (𝒜 ℬ : Finset (Finse
     obtain ⟨_, hi1, hi2⟩ := hp
     rw [fwt_of_notMem w hi1, fwt_of_notMem w hi2]; ring
 
+omit [Fintype α] in
+/-- For `α` with decidable equality and `F` with values in an additive commutative monoid `M`,
+inserting `i` into the first coordinate is a bijection from the disjoint pairs of
+`𝒜.memberSubfamily i × ℬ.nonMemberSubfamily i` onto the disjoint pairs of `𝒜 × ℬ` whose first
+coordinate contains `i`, so the sum of `F` over the original pairs equals the sum of
+`fun p => F (insert i p.1, p.2)` over the subfamily pairs. -/
+private lemma sum_disjoint_pairs_mem_fst {M : Type*} [AddCommMonoid M]
+    (F : Finset α × Finset α → M) (𝒜 ℬ : Finset (Finset α)) (i : α) :
+    ∑ p ∈ ((𝒜.filter (i ∈ ·)) ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2), F p
+      = ∑ p ∈ (𝒜.memberSubfamily i ×ˢ ℬ.nonMemberSubfamily i).filter
+          (fun p => Disjoint p.1 p.2), F (insert i p.1, p.2) := by
+  apply Finset.sum_nbij' (fun p => (p.1.erase i, p.2)) (fun p => (insert i p.1, p.2))
+  · rintro ⟨S, T⟩ hp
+    simp only [Finset.mem_filter, mem_product, mem_memberSubfamily, mem_nonMemberSubfamily] at hp ⊢
+    obtain ⟨⟨⟨hS, hi⟩, hT⟩, hd⟩ := hp
+    rw [insert_erase hi]
+    exact ⟨⟨⟨hS, notMem_erase _ _⟩, hT, Finset.disjoint_left.mp hd hi⟩,
+      hd.mono_left (erase_subset _ _)⟩
+  · rintro ⟨S, T⟩ hp
+    simp only [Finset.mem_filter, mem_product, mem_memberSubfamily, mem_nonMemberSubfamily] at hp ⊢
+    obtain ⟨⟨⟨hS, hiS⟩, hT, hiT⟩, hd⟩ := hp
+    exact ⟨⟨⟨hS, mem_insert_self _ _⟩, hT⟩, Finset.disjoint_insert_left.mpr ⟨hiT, hd⟩⟩
+  · rintro ⟨S, T⟩ hp
+    simp only [Finset.mem_filter, mem_product] at hp
+    rw [insert_erase hp.1.1.2]
+  · rintro ⟨S, T⟩ hp
+    simp only [Finset.mem_filter, mem_product, mem_memberSubfamily] at hp
+    rw [erase_insert hp.1.1.2]
+  · rintro ⟨S, T⟩ hp
+    simp only [Finset.mem_filter, mem_product] at hp
+    rw [insert_erase hp.1.1.2]
+
 theorem wfiber_mem_fst (w : α → Bool → ℝ) (𝒜 ℬ : Finset (Finset α)) (i : α) :
     (∑ p ∈ (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1)),
       fwt w p.1 * fwt w p.2)
     = w i true * w i false * wdpairs' w i (𝒜.memberSubfamily i) (ℬ.nonMemberSubfamily i) := by
   classical
   unfold wdpairs'
-  rw [Finset.mul_sum]
-  rw [show (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.1))
-        = (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter
-            (fun p => i ∈ p.1 ∧ i ∉ p.2)) from ?_]
-  · apply Finset.sum_nbij' (fun p => (p.1.erase i, p.2)) (fun p => (insert i p.1, p.2))
-    · rintro ⟨S, T⟩ hp
-      simp only [Finset.mem_filter, mem_product] at hp ⊢
-      obtain ⟨⟨⟨hS, hT⟩, hd⟩, hi1, hi2⟩ := hp
-      refine ⟨⟨?_, ?_⟩, ?_⟩
-      · rw [mem_memberSubfamily, insert_erase hi1]; exact ⟨hS, notMem_erase _ _⟩
-      · rw [mem_nonMemberSubfamily]; exact ⟨hT, hi2⟩
-      · exact hd.mono_left (erase_subset _ _)
-    · rintro ⟨S, T⟩ hp
-      simp only [Finset.mem_filter, mem_product] at hp ⊢
-      obtain ⟨⟨hS, hT⟩, hd⟩ := hp
-      rw [mem_memberSubfamily] at hS; rw [mem_nonMemberSubfamily] at hT
-      obtain ⟨hSins, hiS⟩ := hS; obtain ⟨hTm, hiT⟩ := hT
-      refine ⟨⟨⟨hSins, hTm⟩, ?_⟩, ?_, ?_⟩
-      · rw [Finset.disjoint_insert_left]; exact ⟨hiT, hd⟩
-      · exact mem_insert_self _ _
-      · exact hiT
-    · rintro ⟨S, T⟩ hp
-      simp only [Finset.mem_filter, mem_product] at hp
-      obtain ⟨_, hi1, _⟩ := hp; simp only [insert_erase hi1]
-    · rintro ⟨S, T⟩ hp
-      simp only [Finset.mem_filter, mem_product] at hp
-      obtain ⟨⟨hS, _⟩, _⟩ := hp
-      rw [mem_memberSubfamily] at hS; simp only [erase_insert hS.2]
-    · rintro ⟨S, T⟩ hp
-      simp only [Finset.mem_filter, mem_product] at hp
-      obtain ⟨⟨_, hd⟩, hi1, hi2⟩ := hp
-      rw [fwt_of_mem w hi1, fwt_of_notMem w hi2]; ring
-  · apply Finset.filter_congr
-    rintro ⟨S, T⟩ hp
-    rw [mem_filter] at hp
-    simp only [iff_self_and]
-    intro hi1 hi2
-    exact (Finset.disjoint_left.mp hp.2 hi1) hi2
+  rw [filter_comm, filter_product_left (i ∈ ·), sum_disjoint_pairs_mem_fst, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  simp only [Finset.mem_filter, mem_product, mem_memberSubfamily, mem_nonMemberSubfamily] at hp
+  rw [fwt_of_mem w (mem_insert_self i p.1), erase_insert hp.1.1.2, fwt_of_notMem w hp.1.2.2]
+  ring
+
+omit [Fintype α] in
+/-- For `α` with decidable equality and `F` with values in an additive commutative monoid `M`,
+swapping coordinates turns the sum of `F` over the disjoint pairs of `𝒜 × ℬ` into the sum of
+`F ∘ Prod.swap` over the disjoint pairs of `ℬ × 𝒜`. -/
+private lemma sum_disjoint_pairs_swap {M : Type*} [AddCommMonoid M]
+    (F : Finset α × Finset α → M) (𝒜 ℬ : Finset (Finset α)) :
+    ∑ p ∈ (𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2), F p
+      = ∑ p ∈ (ℬ ×ˢ 𝒜).filter (fun p => Disjoint p.1 p.2), F p.swap :=
+  Finset.sum_equiv (Equiv.prodComm _ _)
+    (by rintro ⟨S, T⟩; simp [and_comm, disjoint_comm]) (fun _ _ => rfl)
 
 theorem wfiber_notMem_mem (w : α → Bool → ℝ) (𝒜 ℬ : Finset (Finset α)) (i : α) :
     (∑ p ∈ (((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter
@@ -301,35 +311,18 @@ theorem wfiber_notMem_mem (w : α → Bool → ℝ) (𝒜 ℬ : Finset (Finset �
     = w i false * w i true * wdpairs' w i (𝒜.nonMemberSubfamily i) (ℬ.memberSubfamily i) := by
   classical
   unfold wdpairs'
-  rw [Finset.mul_sum]
-  apply Finset.sum_nbij' (fun p => (p.1, p.2.erase i)) (fun p => (p.1, insert i p.2))
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_filter, mem_product] at hp ⊢
-    obtain ⟨⟨⟨hS, hT⟩, hd⟩, hi1, hi2⟩ := hp
-    refine ⟨⟨?_, ?_⟩, ?_⟩
-    · rw [mem_nonMemberSubfamily]; exact ⟨hS, hi1⟩
-    · rw [mem_memberSubfamily, insert_erase hi2]; exact ⟨hT, notMem_erase _ _⟩
-    · exact hd.mono_right (erase_subset _ _)
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_filter, mem_product] at hp ⊢
-    obtain ⟨⟨hS, hT⟩, hd⟩ := hp
-    rw [mem_nonMemberSubfamily] at hS; rw [mem_memberSubfamily] at hT
-    obtain ⟨hSm, hiS⟩ := hS; obtain ⟨hTins, hiT⟩ := hT
-    refine ⟨⟨⟨hSm, hTins⟩, ?_⟩, ?_, ?_⟩
-    · rw [Finset.disjoint_insert_right]; exact ⟨hiS, hd⟩
-    · exact hiS
-    · exact mem_insert_self _ _
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_filter, mem_product] at hp
-    obtain ⟨_, _, hi2⟩ := hp; simp only [insert_erase hi2]
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_filter, mem_product] at hp
-    obtain ⟨⟨_, hT⟩, _⟩ := hp
-    rw [mem_memberSubfamily] at hT; simp only [erase_insert hT.2]
-  · rintro ⟨S, T⟩ hp
-    simp only [Finset.mem_filter, mem_product] at hp
-    obtain ⟨⟨_, hd⟩, hi1, hi2⟩ := hp
-    rw [fwt_of_notMem w hi1, fwt_of_mem w hi2]; ring
+  have hfilter :
+      ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∉ p.1 ∧ i ∈ p.2)
+        = ((𝒜 ×ˢ ℬ).filter (fun p => Disjoint p.1 p.2)).filter (fun p => i ∈ p.2) :=
+    Finset.filter_congr fun p hp =>
+      and_iff_right_of_imp fun hi2 => Finset.disjoint_right.mp (mem_filter.mp hp).2 hi2
+  rw [hfilter, filter_comm, filter_product_right (i ∈ ·), sum_disjoint_pairs_swap,
+    sum_disjoint_pairs_mem_fst, sum_disjoint_pairs_swap, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  simp only [Finset.mem_filter, mem_product, mem_memberSubfamily, mem_nonMemberSubfamily] at hp
+  simp only [Prod.fst_swap, Prod.snd_swap]
+  rw [fwt_of_notMem w hp.1.1.2, fwt_of_mem w (mem_insert_self i p.2), erase_insert hp.1.2.2]
+  ring
 
 theorem wdpairs_fiber_recursion (w : α → Bool → ℝ) (𝒜 ℬ : Finset (Finset α)) (i : α) :
     wdpairs w 𝒜 ℬ

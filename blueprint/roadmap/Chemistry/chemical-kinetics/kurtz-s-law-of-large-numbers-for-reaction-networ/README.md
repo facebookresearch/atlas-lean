@@ -44,4 +44,4 @@
 
 ## Related topics
 
-- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/README.md): the mass-action system of the large-volume limit: complex balancing, the Horn–Jackson theorem and the deficiency-zero theorem (for a weakly reversible network of deficiency zero and positive rate constants, exactly one positive equilibrium in each positive stoichiometric compatibility class).
+- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/README.md): the mass-action system of the large-volume limit: complex balancing, the Horn–Jackson theorem and the deficiency-zero theorem (for a weakly reversible network of deficiency zero and positive rate constants, exactly one positive equilibrium in each positive stoichiometric compatibility class).

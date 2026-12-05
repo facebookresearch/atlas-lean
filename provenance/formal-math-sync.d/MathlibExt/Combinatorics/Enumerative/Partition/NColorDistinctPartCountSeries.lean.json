@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/NColorDistinctPartCountSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "04280cc2d559b4cad4991c9358a32140c8579eb484f7c80e447e61a29cf2bbdf", "rationale": "Prove and move the fixed-size distinct n-color partition generating-function identity from WantedExt/Combinatorics/Enumerative/Partition/StanleyElderPartsWanted.lean, preserving its statement and docstring. Also: Move and prove Sharma and Kaur's Corollary 7 from StanleyElderPartsWanted.lean via its fixed-size generating function. Also: Use a private odd-divisor reindexing and the module’s existing distinct partition and part-count definitions. Also: Use the public odd-divisor sum characterization in the private reindexing proof."}
+  ]
+}
