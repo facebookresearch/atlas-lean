@@ -13,17 +13,19 @@ public import MathlibExt.NumberTheory.GobelBSequence
 public import MathlibExt.NumberTheory.OddMultiplePrimeHalfSets
 
 /-!
-# The diagonal is zigzag-below every odd Göbel residue walk
+# Zigzag bounds for Göbel residue walks
 
 For an odd prime `p` and an odd `l < p`, the diagonal `n ↦ n` is zigzag-below the residue walk
 `gobelResidueWalk p l` up to `p`. For any natural numbers `p` and `l < p`, every term of the
-residue walk is at most `p`.
+residue walk is at most `p`. If `p` is prime with `p % 4 = 3` and `l < p` is even,
+the walk is zigzag-below the antidiagonal `n ↦ p - n` up to `p`.
 
 ## References
 
 * Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel Sequences*,
   Journal of Integer Sequences **29** (2026), Article 26.3.8, pp. 1–25, Definition 5 and
-  Proposition 9.
+  Propositions 9 and 10 (p. 7). The antidiagonal bound reflects the odd-start walk using
+  the first supplement to quadratic reciprocity used in Proposition 10.
 -/
 
 namespace MetaMathlibExt
@@ -166,6 +168,96 @@ public theorem diagonal_isZigzagBelow_gobelResidueWalk_of_odd
     have heq := htail n htn hnp
     change (n : ℤ) = ((gobelResidueWalk p l n : ℕ) : ℤ)
     exact_mod_cast heq.symm
+
+-- Reflecting the heights exchanges the two absorbing endpoints and negates each interior step.
+private theorem gobelResidueWalk_add_complement (p l : ℕ) (hpodd : Odd p)
+    (hmod : p % 4 = 3) (hlp : l < p) (n : ℕ) (hn : 1 ≤ n) :
+    (gobelResidueWalk p l n : ℤ) + gobelResidueWalk p (p - l) n = p := by
+  induction n, hn using Nat.le_induction with
+  | base =>
+    rw [gobelResidueWalk_one, gobelResidueWalk_one]
+    omega
+  | succ n hn ih =>
+    let x := gobelResidueWalk p l n
+    let y := gobelResidueWalk p (p - l) n
+    change (x : ℤ) + y = p at ih
+    have hx := gobelResidueWalk_le p l hlp n
+    change x ≤ p at hx
+    by_cases hx0 : x = 0
+    · have hyp : y = p := by omega
+      rw [gobelResidueWalk_succ_of_eq_zero p l n hn hx0,
+        gobelResidueWalk_succ_of_eq_prime p (p - l) n hn hyp]
+      simp
+    by_cases hxp : x = p
+    · have hy0 : y = 0 := by omega
+      rw [gobelResidueWalk_succ_of_eq_prime p l n hn hxp,
+        gobelResidueWalk_succ_of_eq_zero p (p - l) n hn hy0]
+      simp
+    have hx' : 0 < x ∧ x < p := by omega
+    have hy' : 0 < y ∧ y < p := by omega
+    have hsign : jacobiSym (y : ℤ) p = -jacobiSym (x : ℤ) p := by
+      calc
+        jacobiSym (y : ℤ) p = jacobiSym (-(x : ℤ)) p :=
+          jacobiSym.mod_left' (by
+            rw [show (y : ℤ) = (p : ℤ) - (x : ℤ) by omega, Int.sub_emod_left])
+        _ = -jacobiSym (x : ℤ) p := by
+          rw [jacobiSym.neg _ hpodd, ZMod.χ₄_nat_three_mod_four hmod, neg_one_mul]
+    have add_nonneg (z : ℕ) (hz : 0 < z) :
+        0 ≤ (z : ℤ) + jacobiSym (n : ℤ) p * jacobiSym (z : ℤ) p := by
+      rw [← jacobiSym.mul_left]
+      rcases jacobiSym.trichotomy ((n : ℤ) * z) p with h | h | h <;> omega
+    rw [gobelResidueWalk_succ_of_between p l n hn hx',
+      gobelResidueWalk_succ_of_between p (p - l) n hn hy',
+      Int.toNat_of_nonneg (add_nonneg x hx'.1), Int.toNat_of_nonneg (add_nonneg y hy'.1)]
+    change (x : ℤ) + jacobiSym (n : ℤ) p * jacobiSym (x : ℤ) p +
+      ((y : ℤ) + jacobiSym (n : ℤ) p * jacobiSym (y : ℤ) p) = p
+    rw [hsign, mul_neg]
+    omega
+
+/-- **Even residue walks lie zigzag-below the antidiagonal when $p \equiv 3 \pmod 4$.** Let $p$
+be a prime with $p \equiv 3 \pmod 4$, let $l < p$ be an even natural number, and write
+$\tilde g_l$ for the residue walk of $p$ starting at $l$. Then $\tilde g_l$ is zigzag-below the
+function $n \mapsto p - n$ up to $p$: there is an $m \le p$ such that $\tilde g_l(n) < p - n$
+for $1 \le n \le m$ and $\tilde g_l(n) = p - n$ for $m < n \le p$.
+
+Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
+Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Proposition 10. -/
+public theorem gobelResidueWalk_isZigzagBelow_antidiagonal_of_three_mod_four
+    (p l : ℕ) (hp : p.Prime) (hmod : p % 4 = 3)
+    (hleven : Even l) (hlp : l < p) :
+    IsZigzagBelow p (fun n => gobelResidueWalk p l n) (fun n => (p : ℤ) - n) := by
+  have hpodd : Odd p := Nat.odd_iff.mpr (by omega)
+  by_cases hl : l = 0
+  · subst l
+    have hzero (n : ℕ) (hn : 1 ≤ n) : gobelResidueWalk p 0 n = 0 := by
+      induction n, hn using Nat.le_induction with
+      | base => exact gobelResidueWalk_one p 0
+      | succ n hn ih => exact gobelResidueWalk_succ_of_eq_zero p 0 n hn ih
+    refine ⟨p - 1, by omega, ?_, ?_⟩
+    · intro n hn hnp
+      dsimp only
+      rw [hzero n hn]
+      omega
+    · intro n hn hnp
+      dsimp only
+      rw [hzero n (by omega)]
+      omega
+  · have hodd : Odd (p - l) := Nat.odd_iff.mpr (by
+      have he := Nat.even_iff.mp hleven
+      omega)
+    have hzig := diagonal_isZigzagBelow_gobelResidueWalk_of_odd p (p - l) hp hpodd hodd (by omega)
+    obtain ⟨m, hm, hlt, heq⟩ := hzig
+    refine ⟨m, hm, ?_, ?_⟩
+    · intro n hn hnm
+      have hs := gobelResidueWalk_add_complement p l hpodd hmod hlp n hn
+      have ht := hlt n hn hnm
+      dsimp only at ht ⊢
+      omega
+    · intro n hmn hnp
+      have hs := gobelResidueWalk_add_complement p l hpodd hmod hlp n (by omega)
+      have ht := heq n hmn hnp
+      dsimp only at ht ⊢
+      omega
 
 end
 

@@ -4,3 +4,4 @@ Stochastic mass-action chemistry running inside a fluctuating population of comp
 
 - [Stability of compartment models with content-dependent fragmentation](stability-of-compartment-models-with-content-dependent-fragmentation.md)
 - [Recurrence and stationary law of reaction networks within interacting compartments](recurrence-and-stationary-law-of-reaction-networks-in-compartments.md)
+- [Helper virus, defective genome and satellite RNA dynamics](helper-virus-defective-genome-satellite-rna-dynamics/README.md)

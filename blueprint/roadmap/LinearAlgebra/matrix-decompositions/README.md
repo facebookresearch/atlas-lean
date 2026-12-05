@@ -1,12 +1,14 @@
 # Matrix decompositions and linear systems
 
-Factorizations of matrices (QR, singular value, polar, Schur and LU decompositions), Gaussian elimination and the solvability of linear systems, linear least squares, Krylov subspace methods (Arnoldi, Lanczos, GMRES, conjugate gradients), condition numbers, and randomized low-rank approximation (the randomized range finder).
+Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU decompositions), Gaussian elimination and the solvability of linear systems, linear least squares, Krylov subspace methods (Arnoldi, Lanczos, GMRES, conjugate gradients), condition numbers, randomized low-rank approximation (the randomized range finder), and randomized methods for linear systems and traces (the randomized Kaczmarz method and trace estimation).
 
 - [Condition numbers of sign matrices](condition-numbers-of-sign-matrices/README.md)
 - [Conjugate gradient method](conjugate-gradient-method/README.md)
 - [Gaussian elimination and reduced row echelon form](gaussian-elimination-and-row-echelon-form/README.md)
 - [LU decomposition](lu-decomposition/README.md)
+- [Cholesky factorization](cholesky-factorization/README.md)
 - [Randomized range finder](randomized-range-finder/README.md)
+- [Randomized numerical linear algebra](randomized-numerical-linear-algebra/README.md)
 - [Singular value decomposition](singular-value-decomposition/README.md)
 - [Unique solutions of square linear systems](unique-solutions-of-square-linear-systems/README.md)
 - [Variational data assimilation (3D-Var)](variational-data-assimilation-3d-var/README.md)
@@ -24,6 +26,12 @@ Factorizations of matrices (QR, singular value, polar, Schur and LU decompositio
 - [Singular values](singular-values/README.md)
 - [Pseudoinverse](pseudoinverse/README.md)
 - [Complex iwasawa](complex-iwasawa/README.md)
+- [Optimal spectral polynomial factor for GMRES](spectral-polynomial-factor.md)
+- [Gram–Schmidt diagonal identity](inner-gram-schmidt-eq-norm-sq.md)
+- [Rank-sized orthonormal row factorization](exists-orthonormal-row-factorization.md)
+- [Householder Matrix](householder-matrix.md)
+- [Is Householder Run](is-householder-run.md)
+- [Householder Update Cost](householder-update-cost.md)
 
 ## Related topics
 

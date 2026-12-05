@@ -16,6 +16,7 @@ doi:10.1016/j.tcs.2006.03.018.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -49,11 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Types of the Lambek calculus: primitive types `pₖ`, products `A · B`, and the divisions
@@ -127,11 +126,17 @@ noncomputable def lambekCalculusDerivabilityDec :
   | some i => decide (WellFormed i ∧ LambekCalculusDerivabilityFeasible i)
   | none => false
 
-/-- **LAMBEK CALCULUS DERIVABILITY is NP-complete.** Source: Pentus (2006). -/
-public theorem_wanted lambekCalculusDerivability_npComplete :
-    lambekCalculusDerivabilityDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L lambekCalculusDerivabilityDec
+/-- **LAMBEK CALCULUS DERIVABILITY belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted lambekCalculusDerivability_mem_NP :
+    lambekCalculusDerivabilityDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to LAMBEK CALCULUS DERIVABILITY.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Pentus (2006). -/
+public theorem_wanted satDec_polyManyOneRed_lambekCalculusDerivability :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec lambekCalculusDerivabilityDec
 
 end MetaMathlibExt.Complexity.NPComplete.LambekCalculusDerivability
