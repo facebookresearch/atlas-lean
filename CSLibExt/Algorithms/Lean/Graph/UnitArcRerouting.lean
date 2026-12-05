@@ -15,9 +15,11 @@ import MathlibExt.Combinatorics.Graph.HoffmanCirculation
 /-!
 # Changing a unit arc in a fixed-value flow
 
-The arcs of a network are labels, not pairs of vertices. At an integral flow an arc with
-bounds $[0,1]$ has exactly one positive residual copy. The flow on it can be switched at
-fixed value if and only if its endpoints are strongly connected in the residual graph.
+Take a finite directed multigraph with integer lower and upper bounds on every arc and a
+feasible integral flow between distinct terminals. The arcs are labels, not pairs of vertices.
+An arc with bounds $[0,1]$ then has exactly one positive residual copy. The flow on it can be
+switched at fixed value if and only if its endpoints are strongly connected in the residual
+graph.
 
 Van Hoeve and Katriel, *Global Constraints*, Handbook of Constraint Programming (2006),
 chapter 6 (author copy, §§7.1.2 and 7.3.2, Theorems 2 and 9), give the fixed-value circuit
@@ -46,8 +48,8 @@ def netIn (tail head : E → V) (f : E → ℤ) (v : V) : ℤ :=
 /-- The value is the net outflow at the source, including the subtraction of incoming flow. -/
 def flowValue (tail head : E → V) (f : E → ℤ) (source : V) : ℤ := -netIn tail head f source
 
-/-- An integral flow respects nonnegative lower bounds and upper bounds, and conserves flow
-at each vertex other than the two terminals. -/
+/-- An integral flow between distinct terminals `s` and `t` respects nonnegative lower bounds
+and upper bounds, and conserves flow at each vertex other than the two terminals. -/
 structure Feasible (tail head : E → V) (d c : E → ℤ) (s t : V) (f : E → ℤ) : Prop where
   distinct : s ≠ t
   nonneg : ∀ e, 0 ≤ d e
@@ -312,11 +314,13 @@ private theorem flip_iff_return (hf : Feasible tail head d c s t f) (a : E)
     · simpa only [ite_eq_right hX, sub_zero] using
         slack_nonneg (tail := tail) (head := head) hf.lower hf.upper X
 
-/-- **Switching a unit arc of a fixed-value integral flow.** On a labelled arc with bounds
-$[0,1]$, the flow is zero or one. A feasible integral flow of the same net source value
-attains the other amount if and only if the head of the positive residual copy reaches its
-tail. This return route exists if and only if the original endpoints are strongly connected.
-The return route may have length zero when the original arc is a loop. -/
+/-- **Switching a unit arc of a fixed-value integral flow.** Take a finite directed multigraph
+with integer lower and upper bounds on every arc and a feasible integral flow between distinct
+terminals. On a labelled arc with bounds $[0,1]$, the flow is zero or one. A feasible integral
+flow of the same net source value attains the other amount if and only if the head of the
+positive residual copy reaches its tail. This return route exists if and only if the original
+endpoints are strongly connected. The return route may have length zero when the original arc is
+a loop. -/
 theorem unitArcRerouting (hf : Feasible tail head d c s t f) (a : E)
     (hd : d a = 0) (hc : c a = 1) :
     let G := residualGraph tail head d c f
@@ -341,8 +345,9 @@ theorem unitArcRerouting (hf : Feasible tail head d c s t f) (a : E)
     exact ⟨fun back => ⟨back, .single edge⟩, And.left⟩
 
 omit [Fintype V] in
-/-- For a unit arc the forward residual copy exists precisely at zero, and the reverse copy
-exists precisely at one. In particular the two copies of that label cannot both be active. -/
+/-- For a feasible integral flow on a labelled arc with lower bound 0 and upper bound 1, the
+forward residual copy exists precisely at zero, and the reverse copy exists precisely at one.
+In particular the two copies of that label cannot both be active. -/
 theorem unitArc_residualCopies (hf : Feasible tail head d c s t f) (a : E)
     (hd : d a = 0) (hc : c a = 1) :
     let cap := residualCapacity (fun e => (d e : ℝ)) (fun e => (c e : ℝ)) (fun e => (f e : ℝ))
@@ -352,8 +357,10 @@ theorem unitArc_residualCopies (hf : Feasible tail head d c s t f) (a : E)
   simp only [forward_capacity_pos, reverse_capacity_pos, Int.cast_lt]
   omega
 
-/-- An unused unit arc can carry one in another integral flow of the same value precisely
-when its head reaches its tail in the current residual graph. -/
+/-- Take a finite directed multigraph with integer lower and upper bounds on every arc and a
+feasible integral flow between distinct terminals. An unused arc with bounds $[0,1]$ can carry
+one in another feasible integral flow of the same value precisely when its head reaches its tail
+in the current residual graph. -/
 theorem increase_unused_iff (hf : Feasible tail head d c s t f) (a : E)
     (hd : d a = 0) (hc : c a = 1) (ha : f a = 0) :
     (∃ g : E → ℤ, Feasible tail head d c s t g ∧
@@ -361,8 +368,10 @@ theorem increase_unused_iff (hf : Feasible tail head d c s t f) (a : E)
       (residualGraph tail head d c f).Reachable (head a) (tail a) := by
   simpa only [ha, sub_zero, ite_true] using (unitArcRerouting hf a hd hc).2.1
 
-/-- A used unit arc can be reduced to zero in another integral flow of the same value
-precisely when its tail reaches its head in the current residual graph. -/
+/-- Take a finite directed multigraph with integer lower and upper bounds on every arc and a
+feasible integral flow between distinct terminals. A used arc with bounds $[0,1]$ can be reduced
+to zero in another feasible integral flow of the same value precisely when its tail reaches its
+head in the current residual graph. -/
 theorem decrease_used_iff (hf : Feasible tail head d c s t f) (a : E)
     (hd : d a = 0) (hc : c a = 1) (ha : f a = 1) :
     (∃ g : E → ℤ, Feasible tail head d c s t g ∧
