@@ -43,3 +43,13 @@ example {q : ℕ} (hq : q.Prime) (A : ValuationSubring (AlgebraicClosure ℚ))
 example {σ : (AlgebraicClosure ℚ) ≃ₐ[ℚ] (AlgebraicClosure ℚ)} :
     σ (1 : AlgebraicClosure ℚ) = 1 :=
   map_one σ
+
+-- A concrete instance: in `ℚ`, the square root of unity `-1` is not `1` modulo the maximal
+-- ideal of a valuation subring in which `2` is a unit.
+example (A : ValuationSubring ℚ) (h2 : (2 : ℚ) ∉ A.nonunits) :
+    IsLocalRing.residue A (-1) ≠ 1 := by
+  intro hres
+  have h := ValuationSubring.eq_one_of_pow_eq_one_of_residue_eq_one (n := 2)
+    (by exact_mod_cast h2) (by norm_num) hres
+  have h' := congrArg (fun x : A => (x : ℚ)) h
+  norm_num at h'

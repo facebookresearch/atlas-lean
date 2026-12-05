@@ -34,6 +34,7 @@ theorem on that set as a hypothesis; `exists_isMixedNash` discharges it with
 
 ## Main results
 
+* `expectedPayoff_neg`: negating the payoffs negates the expected payoff under the same profile.
 * `exists_isMixedNash`: Nash's existence theorem.
 
 ## References
@@ -430,6 +431,14 @@ pure profile `a` is weighted by `∏ j, (σ j).weights (a j)`. -/
 def expectedPayoff {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
     [∀ i, Fintype (A i)] (u : ι → (∀ i, A i) → ℝ) (σ : ∀ i, StdSimplex ℝ (A i)) (i : ι) : ℝ :=
   ∑ a : (∀ j, A j), (∏ j, (σ j).weights (a j)) * u i a
+
+open Convexity in
+/-- **Negating expected payoffs.** For finitely many players with finite action sets, negating
+all real payoffs negates each player's expected payoff at any independent mixed profile `σ`. -/
+theorem expectedPayoff_neg {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
+    [∀ i, Fintype (A i)] (u : ι → (∀ i, A i) → ℝ) (σ : ∀ i, StdSimplex ℝ (A i))
+    (i : ι) : expectedPayoff (fun j a => -u j a) σ i = -expectedPayoff u σ i := by
+  simp only [expectedPayoff, mul_neg, Finset.sum_neg_distrib]
 
 open Convexity in
 /-- A mixed Nash equilibrium of the finite game with payoffs `u`: no player gains by unilaterally
