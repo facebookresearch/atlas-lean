@@ -38,6 +38,7 @@ public import MathlibExt.NumberTheory.MelhamGibonacci
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingReciprocalSeries
 public import MathlibExt.NumberTheory.Recurrences.WeightedBinomialEvenStep
 public import MathlibExt.NumberTheory.Recurrences.GeneralizedFibonacciIdentities
+public import MathlibExt.NumberTheory.Recurrences.FibonacciFunctionIdentitiesGeneralizedFibonacciFunctionDerivRe
 
 /-!
 # Fibonacci identities via Fibonacci functions
@@ -144,33 +145,6 @@ public theorem_wanted gibonacci_seed_lucas_like_identity
     (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r : ℤ) :
     G 0 * (H (r + k) + H (r + k - 2)) + G 1 * (H (r + k + 1) + H (r + k - 1)) =
       G r * (H k + H (k - 2)) + G (r + 1) * (H (k + 1) + H (k - 1))
-
-/-- **Real part of the derivative of the generalized Fibonacci function at integers.** Let $p$
-be a real number and let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for
-every integer $j$. Put $\delta = \sqrt{p^2 + 4}$, $\sigma = (p + \delta)/2$,
-$\tau = (p - \delta)/2$, $A = W_1 - W_0 \tau$ and $B = W_1 - W_0 \sigma$. For an integer $m$,
-define $w : \mathbb{R} \to \mathbb{C}$ by
-
-$$
-w(x) = \frac{A \sigma^x - B (-\tau)^x e^{i \pi (2m + 1) x}}{\delta}.
-$$
-
-Then for every integer $j$, $\operatorname{Re} w'(j) = (W_{j+1} + W_{j-1}) \ln \sigma / \delta$.
-
-Since $\tau < 0$, $w(x)$ is $(A \sigma^x - B \tau^x)/\delta$ with $\tau^x$ read on the branch
-$(-\tau)^x e^{i \pi (2m + 1) x}$; this is the generalized Fibonacci function of the journal text.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Theorem 15
-(`jis-2024-24.6.2-thm-15`). -/
-public theorem_wanted generalizedFibonacci_function_deriv_re
-    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (σ τ : ℝ)
-    (hσ : σ = (p + √(p ^ 2 + 4)) / 2) (hτ : τ = (p - √(p ^ 2 + 4)) / 2) (m j : ℤ) :
-    (deriv (fun x : ℝ => ((((W 1 - W 0 * τ) * σ ^ x : ℝ) : ℂ) -
-        ((W 1 - W 0 * σ : ℝ) : ℂ) * (((-τ) ^ x : ℝ) : ℂ) *
-          Complex.exp (Real.pi * (2 * m + 1) * x * Complex.I)) / (√(p ^ 2 + 4) : ℝ))
-      (j : ℝ)).re =
-      (W (j + 1) + W (j - 1)) / √(p ^ 2 + 4) * Real.log σ
 
 end
 
