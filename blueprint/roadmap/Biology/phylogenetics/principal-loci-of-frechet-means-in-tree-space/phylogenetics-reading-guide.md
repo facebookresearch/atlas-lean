@@ -7,7 +7,7 @@ The minimizer can lie on a face shared by several orthants; the mean tree can th
 ## Depends on
 
 - [Locus of the weighted Fréchet mean in BHV tree space](locus-of-the-weighted-frechet-mean-in-bhv-tree-space.md)
-- [The space of phylogenetic trees is CAT(0)](../../not-yet-classified/phylogenetic-tree-space/tree-space-is-cat0.md)
+- [The space of phylogenetic trees is CAT(0)](../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
 
 ## Sources
 

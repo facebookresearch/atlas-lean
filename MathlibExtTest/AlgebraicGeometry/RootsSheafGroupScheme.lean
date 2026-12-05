@@ -13,7 +13,7 @@ public import MathlibExt.AlgebraicGeometry.RootsSheafGroupScheme
 /-! Tests for `MathlibExt.AlgebraicGeometry.RootsSheafGroupScheme`. -/
 
 open AlgebraicGeometry CategoryTheory MathlibExt.AlgebraicGeometry.SmallEtaleTorsionCoefficients
-open MathlibExt.AlgebraicGeometry.RootsOfUnityScheme
+open MathlibExt.AlgebraicGeometry.RootsOfUnityScheme Opposite
 open scoped CategoryTheory.MonObj
 
 namespace RootsSheafGroupSchemeTest
@@ -33,7 +33,9 @@ example (h : IsUnit (2 : Γ(X, ⊤))) : KummerExactness X G 2 ∧
     (kummerExactness_and_rootsSheaf_representedBy X G 2 (by exact_mod_cast h)).2.2.1⟩
 
 /-- The group isomorphism sends a sum of sections to the product of morphisms to `μ₃`. -/
-example (U : X.Etale) (s t : (sectionsFunctor X U).obj (rootsSheaf X G 3)) :
+example (U : X.Etale)
+    (s t : ((sheafSections X.smallEtaleTopology (ModuleCat.{1} Scalar)).obj (op U)).obj
+      (rootsSheaf X G 3)) :
     rootsSheafSectionsAddEquiv X G 3 U (s + t) =
       rootsSheafSectionsAddEquiv X G 3 U s + rootsSheafSectionsAddEquiv X G 3 U t :=
   map_add _ s t

@@ -8,5 +8,6 @@
 - [Conductance and Cheeger's inequality](conductance-and-cheeger-s-inequality/README.md)
 - [Hyper-regular graphs](hyper-regular-graphs/README.md)
 - [Infinite vertex-transitive graphs](infinite-vertex-transitive-graphs/README.md)
+- [Laplacian scores of weighted graph signals](laplacian-scores-of-weighted-graph-signals/README.md)
 - [Laplacian spectrum of path graphs](laplacian-spectrum-of-path-graphs/README.md)
 - [Spectral inequalities for graphs](spectral-inequalities-for-graphs/README.md)

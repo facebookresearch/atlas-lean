@@ -22,18 +22,22 @@ import Mathlib.Data.Nat.Bitwise
 
 Lucas's theorem in base two lets us evaluate binomial parity sums by comparing the binary
 digits of the binomial arguments. We evaluate a sum at one less than a power of two and
-express three other sums as run length transforms. For the product involving $\binom{3k}{k}$,
+express four other sums as run length transforms. For the product involving $\binom{3k}{k}$,
 the nonzero terms correspond to submasks with no adjacent set bits, counted by a two-state
 recurrence. Each maximal run of $i$ ones contributes $F_{i+2}$. For the product involving
-$\binom{2^m k}{n+k}$, divisibility of the run lengths determines whether there is a nonzero term.
+$\binom{n-k}{2k}$, the same count applies after shortening every run by one, giving $F_{i+1}$.
+For the product involving $\binom{2^m k}{n+k}$, divisibility of the run lengths determines whether
+there is a nonzero term.
 
 ## References
 
 * Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-  2-Regular Sequences*, INTEGERS 24 (2024), Article A73, pp. 1–17, Theorem 3, p. 7,
+  2-Regular Sequences*, INTEGERS 24 (2024), Article A73, pp. 1–17, Theorems 2–3, pp. 6–7,
   Theorems 4–5, Lemma 2, and Theorem 16, p. 15.
+  https://math.colgate.edu/~integers/y73/y73.pdf
 * Chai Wah Wu, *Sums of Products of Binomial Coefficients Mod 2 and Run Length Transforms
-  of Sequences*, INTEGERS 22 (2022), Article A81, pp. 1–16, Section 4.2, Theorem 7, p. 8.
+  of Sequences*, INTEGERS 22 (2022), Article A81, pp. 1–16, Sections 4.1–4.2, Theorems 6–7, pp. 7–8.
+  https://math.colgate.edu/~integers/w81/w81.pdf
 -/
 
 namespace MetaMathlibExt
@@ -120,6 +124,30 @@ private theorem add_eq_shift_of_choose_mod_two_eq_one {m ℓ k : ℕ} (hm : 0 < 
   apply Bool.eq_iff_iff.mpr
   simpa only [List.mem_toFinset, Nat.mem_bitIndices] using Finset.ext_iff.mp heq i
 
+/-- Every set bit of a number `a < 2 ^ ℓ` is also set in `2 ^ ℓ - 1`. -/
+private theorem testBit_two_pow_sub_one_of_lt {ℓ a : ℕ} (ha : a < 2 ^ ℓ) :
+    ∀ i, a.testBit i → (2 ^ ℓ - 1).testBit i := by
+  intro i hi
+  rw [Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
+  exact (Nat.pow_lt_pow_iff_right (by decide)).mp ((Nat.ge_two_pow_of_testBit hi).trans_lt ha)
+
+/-- Let `c > 0` and suppose every `k ≤ n` with `f k` odd satisfies `c * k = n`, so at most one
+such term is odd. If the decidable proposition `P` holds exactly when some `f k` with `k ≤ n` is
+odd, then $\sum_{k=0}^{n} (f(k) \bmod 2)$ is `1` when `P` holds and `0` otherwise. -/
+private theorem sum_mod_two_eq_ite_of_mul_eq {f : ℕ → ℕ} {c n : ℕ} (hc : 0 < c) (P : Prop)
+    [Decidable P] (hf : ∀ k ≤ n, f k % 2 = 1 → c * k = n) (hP : P ↔ ∃ k ≤ n, f k % 2 = 1) :
+    ∑ k ∈ Finset.range (n + 1), f k % 2 = if P then 1 else 0 := by
+  have hsummand : ∀ k ∈ Finset.range (n + 1), f k % 2 = if f k % 2 = 1 then 1 else 0 := by
+    intro k _
+    rcases Nat.mod_two_eq_zero_or_one (f k) with h | h <;> simp [h]
+  rw [Finset.sum_congr rfl hsummand, Finset.sum_ite_zero]
+  · refine if_congr (hP.trans ?_).symm rfl rfl
+    simp only [Finset.mem_range_succ_iff]
+  · intro i hi j hj hi' hj'
+    have hci : c * i = n := hf i (Finset.mem_range_succ_iff.mp hi) hi'
+    have hcj : c * j = n := hf j (Finset.mem_range_succ_iff.mp hj) hj'
+    exact Nat.eq_of_mul_eq_mul_left hc (hci.trans hcj.symm)
+
 end sum_choose_two_pow_mul_mod_two_two_pow_sub_one
 
 open sum_choose_two_pow_mul_mod_two_two_pow_sub_one in
@@ -161,38 +189,24 @@ public theorem sum_choose_two_pow_mul_mod_two_two_pow_sub_one (m ℓ : ℕ) :
       exact (Nat.one_lt_pow hne (by decide)).not_ge h
     · intro h
       simp [h]
-  have hterm (k : ℕ) (hk : k ∈ Finset.range (n + 1)) :
+  have hterm (k : ℕ) (hk : k ≤ n) :
       ((q * k).choose (n + k) * n.choose k) % 2 = 1 ↔ (q - 1) * k = n := by
     have hk' : k < 2 ^ ℓ := by
       have hp : 1 ≤ (2 : ℕ) ^ ℓ := Nat.succ_le_of_lt (by positivity)
-      simpa only [n, Nat.sub_add_cancel hp] using Finset.mem_range.mp hk
-    have hchoose : n.choose k % 2 = 1 := by
-      apply (choose_mod_two_eq_one_iff n k).mpr
-      intro i hi
-      change (2 ^ ℓ - 1).testBit i = true
-      rw [Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
-      by_contra! hle
-      have hlt := hk'.trans_le (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hle)
-      simp [Nat.testBit_lt_two_pow hlt] at hi
+      simpa only [n, Nat.sub_add_cancel hp] using Nat.lt_add_one_of_le hk
+    have hchoose : n.choose k % 2 = 1 :=
+      (choose_mod_two_eq_one_iff n k).mpr (testBit_two_pow_sub_one_of_lt hk')
     have hle : k ≤ q * k := Nat.le_mul_of_pos_left k (by dsimp [q]; positivity)
     rw [Nat.mul_mod, hchoose, mul_one, Nat.mod_mod, Nat.sub_mul, one_mul, Nat.sub_eq_iff_eq_add hle]
     refine ⟨fun h => (add_eq_shift_of_choose_mod_two_eq_one (Nat.pos_of_ne_zero hm) hℓ' hk' h).symm,
       fun h => ?_⟩
     rw [h, Nat.choose_self]
-  by_cases h : m ∣ ℓ
-  · obtain ⟨a, ha⟩ := hdiv.mpr h
-    have ha' : a ∈ Finset.range (n + 1) := Finset.mem_range.mpr
-      ((Nat.le_mul_of_pos_left a hq).trans_lt (ha ▸ Nat.lt_succ_self n))
-    rw [ite_eq_left h, Finset.sum_eq_single_of_mem a ha']
-    · exact (hterm a ha').mpr ha.symm
-    · intro k hk hne
-      exact (Nat.mod_two_eq_zero_or_one _).resolve_right fun h₁ =>
-        hne (Nat.eq_of_mul_eq_mul_left hq ((hterm k hk).mp h₁ |>.trans ha))
-  · rw [ite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro k hk
-    exact (Nat.mod_two_eq_zero_or_one _).resolve_right fun h₁ =>
-      h (hdiv.mp ⟨k, ((hterm k hk).mp h₁).symm⟩)
+  refine sum_mod_two_eq_ite_of_mul_eq hq _ (fun k hk => (hterm k hk).mp) (hdiv.symm.trans ⟨?_, ?_⟩)
+  · rintro ⟨a, ha⟩
+    have ha' : a ≤ n := ha ▸ Nat.le_mul_of_pos_left a hq
+    exact ⟨a, ha', (hterm a ha').mpr ha.symm⟩
+  · rintro ⟨k, hk, h⟩
+    exact ⟨k, ((hterm k hk).mp h).symm⟩
 
 -- The mask after adding a low bit gains a low bit exactly when the two low bits are both 1.
 private theorem adjacentMask_bit (b : Bool) (n : ℕ) :
@@ -206,11 +220,11 @@ private theorem bitRunLengths_prod_pow_two (n c : ℕ) :
       2 ^ ((n &&& (n >>> 1)).bitIndices.length +
         if c = 0 then 0 else c - 1 + (n.testBit 0).toNat) := by
   induction n using Nat.binaryRecFromOne generalizing c with
-  | zero => by_cases hc : c = 0 <;> simp [bitRunLengths, hc]
+  | zero => by_cases hc : c = 0 <;> simp [bitRunLengths_nil, hc]
   | one =>
     have hd : Nat.digits 2 1 = [1] := by decide
     rw [hd]
-    by_cases hc : c = 0 <;> simp [bitRunLengths, hc]
+    by_cases hc : c = 0 <;> simp [bitRunLengths_cons, bitRunLengths_nil, hc]
     omega
   | bit b n hn ih =>
     have hbit : Nat.bit b n ≠ 0 := fun h => hn (Nat.bit_eq_zero_iff.mp h).1
@@ -218,12 +232,12 @@ private theorem bitRunLengths_prod_pow_two (n c : ℕ) :
       adjacentMask_bit, Nat.testBit_bit_zero]
     cases b
     · rw [Bool.false_and, Nat.bitIndices_bit_false]
-      by_cases hc : c = 0 <;> simp [bitRunLengths, hc, ih, ← pow_add, add_comm]
+      by_cases hc : c = 0 <;> simp [bitRunLengths_cons, hc, ih, ← pow_add, add_comm]
     · rw [Bool.true_and]
       cases h : n.testBit 0 <;>
         simp only [Nat.bitIndices_bit_false, Nat.bitIndices_bit_true,
           List.length_cons, List.length_map] <;>
-        by_cases hc : c = 0 <;> simp [bitRunLengths, ih, h, hc] <;> omega
+        by_cases hc : c = 0 <;> simp [bitRunLengths_cons, ih, h, hc] <;> omega
 
 private theorem mul_mod_two_eq_one_iff (a b : ℕ) :
     a * b % 2 = 1 ↔ a % 2 = 1 ∧ b % 2 = 1 := by
@@ -286,7 +300,7 @@ public theorem runLengthTransform_choose_two_mul_pow_two (n : ℕ) :
       fun i => 2 ^ (i - 1) := by
     funext i
     by_cases hi : i = 0 <;> simp [hi]
-  rw [hseq, runLengthTransform, binaryRunLengths, bitRunLengths_prod_pow_two]
+  rw [hseq, runLengthTransform_eq_prod, bitRunLengths_prod_pow_two]
   simp
 
 private theorem forall_testBit_bit {b : Bool} {n : ℕ} {P : ℕ → Prop} :
@@ -347,25 +361,26 @@ private theorem runEndMask_bit (b : Bool) (n : ℕ) :
   rw [Nat.shiftRight_eq_div_pow, pow_one, Nat.bit_div_two, ← Nat.ldiff_bit,
     Nat.bit_testBit_zero_shiftRight_one]
 
+private theorem ldiff_zero (n : ℕ) : Nat.ldiff n 0 = n := by
+  apply Nat.eq_of_testBit_eq
+  simp [Nat.testBit_ldiff]
+
 -- The accumulated `c` ones start an additional run exactly when the remaining digits begin
 -- with zero or are empty. Otherwise they extend a run that the mask already counts.
 private theorem bitRunLengths_prod_one_two (n c : ℕ) :
     ((bitRunLengths (Nat.digits 2 n) c).map (fun i => if i = 0 then 1 else (2 : ℤ))).prod =
       2 ^ ((Nat.ldiff n (n >>> 1)).bitIndices.length +
         if c ≠ 0 ∧ n.testBit 0 = false then 1 else 0) := by
-  have hzero (m : ℕ) : Nat.ldiff m 0 = m := by
-    apply Nat.eq_of_testBit_eq
-    simp [Nat.testBit_ldiff]
   induction n using Nat.binaryRecFromOne generalizing c with
-  | zero => by_cases hc : c = 0 <;> simp [bitRunLengths, hzero, hc]
-  | one => simp [bitRunLengths, hzero]
+  | zero => by_cases hc : c = 0 <;> simp [bitRunLengths_nil, ldiff_zero, hc]
+  | one => simp [bitRunLengths_cons, bitRunLengths_nil, ldiff_zero]
   | bit b n hn ih =>
     have hb : Nat.bit b n ≠ 0 := fun h => hn (Nat.bit_eq_zero_iff.mp h).1
     rw [Nat.digits_eq_cons_digits_div (by decide) hb, Nat.bit_mod_two, Nat.bit_div_two,
       runEndMask_bit, Nat.testBit_bit_zero]
     cases b
-    · by_cases hc : c = 0 <;> simp [bitRunLengths, ih, hc, pow_succ']
-    · cases h : n.testBit 0 <;> simp [bitRunLengths, ih, h]
+    · by_cases hc : c = 0 <;> simp [bitRunLengths_cons, ih, hc, pow_succ']
+    · cases h : n.testBit 0 <;> simp [bitRunLengths_cons, ih, h]
 
 /-- **Sum of $\binom{n+2k}{2k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
 natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+2k}{2k}\binom{n}{k} \bmod 2\bigr)$
@@ -379,7 +394,7 @@ public theorem runLengthTransform_choose_add_two_mul_one_two (n : ℕ) :
     ((∑ k ∈ Finset.range (n + 1), ((n + 2 * k).choose (2 * k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => if i = 0 then 1 else 2) n := by
   rw [sum_choose_add_two_mul_mod_two_eq_pow, Nat.cast_pow, Nat.cast_ofNat,
-    runLengthTransform, binaryRunLengths, bitRunLengths_prod_one_two]
+    runLengthTransform_eq_prod, bitRunLengths_prod_one_two]
   simp
 
 open scoped Classical in
@@ -389,10 +404,25 @@ private noncomputable def independentWeight (n k : ℕ) (prev : Bool) : ℤ :=
       (∀ i, k.testBit i → k.testBit (i + 1) = false) ∧
       (prev → k.testBit 0 = false) then 1 else 0
 
+private theorem cast_mod_two_eq_independent_weight {a n k : ℕ}
+    (h : a % 2 = 1 ↔ (∀ i, k.testBit i → n.testBit i) ∧
+      (∀ i, k.testBit i → k.testBit (i + 1) = false)) :
+    ((a % 2 : ℕ) : ℤ) = independentWeight n k false := by
+  classical
+  simp only [independentWeight, Bool.false_eq_true, false_implies, and_true, ← h]
+  rcases Nat.mod_two_eq_zero_or_one a with hz | ho
+  · simp [hz]
+  · simp [ho]
+
+private theorem independent_weight_eq_zero_of_lt {n k : ℕ} (h : n < k) (prev : Bool) :
+    independentWeight n k prev = 0 := by
+  classical
+  rw [independentWeight, ite_eq_right]
+  exact fun hk => h.not_ge (Nat.le_of_testBit hk.1)
+
 open sum_choose_two_pow_mul_mod_two_two_pow_sub_one in
 private theorem cast_choose_three_term (n k : ℕ) :
     ((((3 * k).choose k * n.choose k) % 2 : ℕ) : ℤ) = independentWeight n k false := by
-  classical
   have h : (3 * k).choose k % 2 = 1 ↔
       ∀ i, k.testBit i → k.testBit (i + 1) = false := by
     rw [show 3 * k = 2 * k + k by omega, choose_add_mod_two_eq_one_iff, ← Nat.bit_false_apply]
@@ -410,15 +440,8 @@ private theorem cast_choose_three_term (n k : ℕ) :
         cases hprev : k.testBit i
         · rfl
         · simpa only [hi] using h i hprev
-  have hpar := mul_mod_two_eq_one_iff ((3 * k).choose k) (n.choose k)
-  rcases Nat.mod_two_eq_zero_or_one ((3 * k).choose k * n.choose k) with hz | ho
-  · rw [hz, Nat.cast_zero, independentWeight, ite_eq_right]
-    exact fun ⟨hn, hk, _⟩ => by
-      have := hpar.mpr ⟨h.mpr hk, (choose_mod_two_eq_one_iff n k).mpr hn⟩
-      omega
-  · rw [ho, Nat.cast_one, independentWeight, ite_eq_left]
-    obtain ⟨h₁, h₂⟩ := hpar.mp ho
-    exact ⟨(choose_mod_two_eq_one_iff n k).mp h₂, h.mp h₁, by simp⟩
+  apply cast_mod_two_eq_independent_weight
+  rw [mul_mod_two_eq_one_iff, h, choose_mod_two_eq_one_iff, and_comm]
 
 private theorem independentWeight_bit (n k : ℕ) (b d prev : Bool) :
     independentWeight (Nat.bit b n) (Nat.bit d k) prev =
@@ -436,11 +459,9 @@ private theorem independentCount_bit (n : ℕ) (b prev : Bool) :
   have hbound : Nat.bit b n + 1 ≤ (n + 1) * 2 := by cases b <;> simp [Nat.bit_val] <;> omega
   have hpad : independentCount (Nat.bit b n) prev =
       ∑ k ∈ Finset.range ((n + 1) * 2), independentWeight (Nat.bit b n) k prev := by
-    classical
     apply Finset.sum_subset (Finset.range_mono hbound)
     intro k _ hk
-    rw [independentWeight, ite_eq_right]
-    exact fun h => hk (Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_of_testBit h.1)))
+    exact independent_weight_eq_zero_of_lt (by simpa using hk) prev
   rw [hpad, Finset.sum_range, ← Fintype.sum_equiv
     (finProdFinEquiv : Fin (n + 1) × Fin 2 ≃ Fin ((n + 1) * 2)) _ _ (fun _ => rfl),
     Fintype.sum_prod_type]
@@ -454,10 +475,28 @@ private theorem independentCount_bit (n : ℕ) (b prev : Bool) :
   simp_rw [hpair, Finset.sum_add_distrib]
   cases b <;> cases prev <;> simp [independentCount, Finset.sum_range]
 
+private def runProduct (S : ℕ → ℤ) (n c : ℕ) : ℤ :=
+  ((bitRunLengths (Nat.digits 2 n) c).map S).prod
+
+private theorem run_product_zero (S : ℕ → ℤ) (h0 : S 0 = 1) (c : ℕ) :
+    runProduct S 0 c = S c := by
+  by_cases hc : c = 0 <;> simp [runProduct, bitRunLengths_nil, hc, h0]
+
+private theorem run_product_bit (S : ℕ → ℤ) (h0 : S 0 = 1) (b : Bool) (n c : ℕ) :
+    runProduct S (Nat.bit b n) c =
+      if b then runProduct S n (c + 1) else S c * runProduct S n 0 := by
+  by_cases h : Nat.bit b n = 0
+  · obtain ⟨rfl, rfl⟩ := Nat.bit_eq_zero_iff.mp h
+    simp [run_product_zero, h0]
+  · unfold runProduct
+    rw [Nat.digits_eq_cons_digits_div (by decide) h, Nat.bit_mod_two, Nat.bit_div_two,
+      bitRunLengths_cons]
+    cases b <;> by_cases hc : c = 0 <;> simp [hc, h0]
+
 -- For an unfinished run of length c, ending in a zero contributes fib (c+1),
 -- and ending in a one contributes fib c. At c = 0 only the former state occurs.
 private theorem fibRunProduct (n c : ℕ) :
-    ((bitRunLengths (Nat.digits 2 n) c).map (fun i => (Nat.fib (i + 2) : ℤ))).prod =
+    runProduct (fun i => (Nat.fib (i + 2) : ℤ)) n c =
       (Nat.fib (c + 1) : ℤ) * independentCount n false +
         (Nat.fib c : ℤ) * independentCount n true := by
   have hfib (k : ℕ) : (Nat.fib (k + 2) : ℤ) = Nat.fib (k + 1) + Nat.fib k := by
@@ -465,29 +504,18 @@ private theorem fibRunProduct (n c : ℕ) :
   have hcount (prev : Bool) : independentCount 0 prev = 1 := by
     rw [independentCount, Finset.sum_range_succ, Finset.sum_range_zero, zero_add]
     simp [independentWeight]
-  have hzero (c : ℕ) :
-      ((bitRunLengths (Nat.digits 2 0) c).map (fun i => (Nat.fib (i + 2) : ℤ))).prod =
-        (Nat.fib (c + 1) : ℤ) * independentCount 0 false +
-          (Nat.fib c : ℤ) * independentCount 0 true := by
-    by_cases hc : c = 0
-    · simp [hc, bitRunLengths, hcount]
-    · simp [hc, bitRunLengths, hcount, hfib]
   induction n using Nat.binaryRec generalizing c with
-  | zero => exact hzero c
+  | zero =>
+    rw [run_product_zero _ (by decide)]
+    simp only [hfib, hcount, mul_one]
   | bit b n ih =>
-    by_cases hbit : Nat.bit b n = 0
-    · simpa only [hbit] using hzero c
-    rw [Nat.digits_eq_cons_digits_div (by decide) hbit, Nat.bit_mod_two, Nat.bit_div_two,
-      independentCount_bit, independentCount_bit]
+    rw [run_product_bit _ (by decide), independentCount_bit, independentCount_bit]
     cases b
-    · simp only [Bool.toNat_false, bitRunLengths, zero_ne_one, Bool.false_and,
-        Bool.false_eq_true, ite_false, add_zero]
-      by_cases hc : c = 0
-      · simpa [hc] using ih 0
-      · rw [ite_eq_right hc, List.map_cons, List.prod_cons, ih 0, hfib, add_mul]
-        simp
-    · simp only [Bool.toNat_true, bitRunLengths, ite_true, Bool.true_and, Bool.not_false,
-        Bool.not_true, Bool.false_eq_true, ite_false, add_zero]
+    · simp only [Bool.false_and, Bool.false_eq_true, ite_false, add_zero]
+      rw [ih 0, hfib c, add_mul]
+      simp
+    · simp only [Bool.true_and, Bool.not_false, Bool.not_true, Bool.false_eq_true,
+        ite_true, ite_false, add_zero]
       rw [ih (c + 1), hfib c, mul_add, add_mul]
       ac_rfl
 
@@ -504,7 +532,98 @@ public theorem runLengthTransform_choose_three_mul_fib (n : ℕ) :
       runLengthTransform (fun i => (Nat.fib (i + 2) : ℤ)) n := by
   rw [Nat.cast_sum]
   simp_rw [cast_choose_three_term]
-  simpa [runLengthTransform, binaryRunLengths, independentCount] using (fibRunProduct n 0).symm
+  simpa [runLengthTransform_eq_prod, runProduct, independentCount] using
+    (fibRunProduct n 0).symm
+
+-- Removing a submask simply clears its set bits; no borrow crosses a bit boundary.
+private theorem sub_eq_ldiff_of_test_bit {n k : ℕ} (h : ∀ i, k.testBit i → n.testBit i) :
+    n - k = Nat.ldiff n k := by
+  induction k using Nat.binaryRec generalizing n with
+  | zero => rw [Nat.sub_zero, ldiff_zero]
+  | bit d k ih =>
+    cases n using Nat.bitCasesOn with
+    | bit b n =>
+      rw [forall_testBit_bit] at h
+      simp only [Nat.testBit_bit_zero, Nat.testBit_bit_succ] at h
+      have hle := Nat.le_of_testBit h.2
+      rw [Nat.ldiff_bit, ← ih h.2]
+      cases b <;> cases d <;> simp [Nat.bit_val] at h ⊢ <;> omega
+
+open sum_choose_two_pow_mul_mod_two_two_pow_sub_one in
+private theorem cast_choose_sub_two_mul_term (n k : ℕ) :
+    ((((n - k).choose (2 * k) * n.choose k) % 2 : ℕ) : ℤ) =
+      independentWeight (n &&& (n >>> 1)) k false := by
+  apply cast_mod_two_eq_independent_weight
+  simp only [mul_mod_two_eq_one_iff, choose_mod_two_eq_one_iff, Nat.testBit_and,
+    Nat.testBit_shiftRight, Bool.and_eq_true, Nat.add_comm 1]
+  have hshift (hsub : ∀ i, k.testBit i → n.testBit i) :
+      (∀ i, (2 * k).testBit i → (n - k).testBit i) ↔
+        ∀ i, k.testBit i → n.testBit (i + 1) ∧ k.testBit (i + 1) = false := by
+    rw [sub_eq_ldiff_of_test_bit hsub, ← Nat.bit_false_apply, forall_testBit_bit]
+    simp [Nat.testBit_ldiff]
+  constructor
+  · rintro ⟨hs, hn⟩
+    have hs' := (hshift hn).mp hs
+    exact ⟨fun i hi => ⟨hn i hi, (hs' i hi).1⟩, fun i hi => (hs' i hi).2⟩
+  · rintro ⟨hm, hk⟩
+    have hn : ∀ i, k.testBit i → n.testBit i := fun i hi => (hm i hi).1
+    exact ⟨(hshift hn).mpr (fun i hi => ⟨(hm i hi).2, hk i hi⟩), hn⟩
+
+-- The adjacency mask deletes the uppermost bit of every run. The pending length `c` on
+-- the mask counts `c` original bits if the next original bit is one, and `c + 1` otherwise.
+private theorem run_product_adjacent_mask (S : ℕ → ℤ) (h0 : S 0 = 1) (h1 : S 1 = 1)
+    (n c : ℕ) :
+    runProduct (fun i => S (i + 1)) (n &&& (n >>> 1)) c =
+      if n.testBit 0 then runProduct S n c else S (c + 1) * runProduct S n 0 := by
+  have h1' : (fun i : ℕ => S (i + 1)) 0 = 1 := h1
+  induction n using Nat.binaryRec generalizing c with
+  | zero => simp [run_product_zero, h0, h1']
+  | bit b n ih =>
+    have ih0 : runProduct (fun i => S (i + 1)) (n &&& (n >>> 1)) 0 = runProduct S n 0 := by
+      cases hn : n.testBit 0 <;> simpa [hn, h1] using ih 0
+    rw [adjacentMask_bit, Nat.testBit_bit_zero, run_product_bit _ h1', run_product_bit S h0]
+    cases b
+    · simp only [Bool.false_and, Bool.false_eq_true, ite_false, ih0]
+      rw [run_product_bit S h0]
+      simp [h0]
+    · cases hn : n.testBit 0
+      · have hb : Nat.bit false (n >>> 1) = n := by
+          simpa only [hn] using Nat.bit_testBit_zero_shiftRight_one n
+        have heven (j : ℕ) : runProduct S n j = S j * runProduct S (n >>> 1) 0 := by
+          simpa only [hb, Bool.false_eq_true, ite_false] using
+            run_product_bit S h0 false (n >>> 1) j
+        simp [h0, ih0, heven]
+      · simpa [hn] using ih (c + 1)
+
+/-- **Rampersad–Wiebe Theorem 2.** Let $(F_j)_{j \ge 0}$ be the Fibonacci numbers, $F_0 = 0$,
+$F_1 = 1$, and let $T$ be the run length transform of $S(i) = F_{i+1}$, i.e. of
+$1, 1, 2, 3, 5, 8, \dots$. Then for every natural number $n$,
+$\sum_{k=0}^{n} \left(\binom{n - k}{2k} \binom{n}{k} \bmod 2\right) = T(n)$.
+
+Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
+2-Regular
+Sequences*, INTEGERS 24 (2024), Article A73, Theorem 2. -/
+public theorem runLengthTransform_choose_sub_two_mul_fib (n : ℕ) :
+    ((∑ k ∈ Finset.range (n + 1), ((n - k).choose (2 * k) * n.choose k) % 2 : ℕ) : ℤ) =
+      runLengthTransform (fun i => (Nat.fib (i + 1) : ℤ)) n := by
+  let mask := n &&& (n >>> 1)
+  have hmask : mask ≤ n := Nat.le_of_testBit fun i hi =>
+    (Bool.and_eq_true_iff.mp (by simpa only [mask, Nat.testBit_and] using hi)).1
+  rw [Nat.cast_sum]
+  simp_rw [cast_choose_sub_two_mul_term]
+  change (∑ k ∈ Finset.range (n + 1), independentWeight mask k false) = _
+  have hcount : independentCount mask false =
+      ∑ k ∈ Finset.range (n + 1), independentWeight mask k false := by
+    apply Finset.sum_subset (Finset.range_mono (Nat.succ_le_succ hmask))
+    intro k _ hk
+    exact independent_weight_eq_zero_of_lt (by simpa using hk) false
+  rw [← hcount, runLengthTransform_eq_prod]
+  have hfib :
+      runProduct (fun i => (Nat.fib (i + 2) : ℤ)) mask 0 = independentCount mask false := by
+    simpa using fibRunProduct mask 0
+  rw [← hfib]
+  have h := run_product_adjacent_mask (fun i => (Nat.fib (i + 1) : ℤ)) (by decide) (by decide) n 0
+  cases hn : n.testBit 0 <;> simpa [hn, mask, runProduct] using h
 
 namespace sum_choose_two_pow_mul_mod_two_eq
 
@@ -558,14 +677,7 @@ private theorem oddTerm_run_split (m ℓ n k a : ℕ) (hm : 0 < m) (hℓ : 0 < �
   have hab : a < q := by dsimp [q]; rw [pow_succ]; omega
   have hbb : b < q := by dsimp [q]; rw [pow_succ]; omega
   have hsmall : b + a < q := by dsimp [q]; rw [pow_succ]; omega
-  have hmask : BitSubset a b := by
-    intro i hi
-    change (2 ^ ℓ - 1).testBit i = true
-    rw [Nat.testBit_two_pow_sub_one]
-    apply decide_eq_true
-    by_contra! hp
-    have hlt := ha.trans_le (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hp)
-    simp [Nat.testBit_lt_two_pow hlt] at hi
+  have hmask : BitSubset a b := testBit_two_pow_sub_one_of_lt ha
   change OddTerm m (b + q * n) (a + q * k) ↔ _
   rw [oddTerm_iff, oddTerm_iff, bitSubset_add_mul (ℓ + 1) a b k n hab hbb]
   have hs : b + q * n + (a + q * k) = b + a + q * (n + k) := by rw [Nat.mul_add]; ac_rfl
@@ -643,9 +755,9 @@ private theorem binaryRunLengths_two_mul (q : ℕ) :
   rcases Nat.eq_zero_or_pos q with rfl | hq
   · rfl
   · have h2q : 2 * q ≠ 0 := by omega
-    unfold binaryRunLengths
+    rw [binary_run_lengths_eq, binary_run_lengths_eq]
     rw [Nat.digits_eq_cons_digits_div (by decide) h2q, Nat.mul_mod_right,
-      Nat.mul_div_cancel_left q (by decide), bitRunLengths, ite_eq_right (by decide),
+      Nat.mul_div_cancel_left q (by decide), bitRunLengths_cons, ite_eq_right (by decide),
       ite_eq_left rfl]
 
 -- The digits of an odd `n` are `ℓ` ones followed by the digits of `2 * q`.
@@ -659,17 +771,17 @@ private theorem bitRunLengths_digits_of_mod_two_eq_one {n : ℕ} (hn : n % 2 = 1
       rw [Nat.digits_eq_cons_digits_div (by decide) (by omega), hn]
     rcases Nat.mod_two_eq_zero_or_one (n / 2) with hm | hm
     · refine ⟨1, n / 2 / 2, Nat.one_pos, by omega, fun c => ?_⟩
-      rw [hd, bitRunLengths, ite_eq_left rfl]
+      rw [hd, bitRunLengths_cons, ite_eq_left rfl]
       rcases Nat.eq_zero_or_pos (n / 2) with h0 | h0
-      · simp [h0, bitRunLengths]
-      · rw [Nat.digits_eq_cons_digits_div (by decide) h0.ne', hm, bitRunLengths,
+      · simp [h0, bitRunLengths_nil]
+      · rw [Nat.digits_eq_cons_digits_div (by decide) h0.ne', hm, bitRunLengths_cons,
           ite_eq_right (by decide), ite_eq_right (by omega)]
     · obtain ⟨ℓ, q, hℓ, hq, h⟩ := ih (n / 2) (by omega) hm
       have h1 := Nat.two_pow_pos ℓ
       have h2 : 2 ^ (ℓ + 1) = 2 * 2 ^ ℓ := by ring
       have h3 : 2 ^ (ℓ + 1 + 1) * q = 2 * (2 ^ (ℓ + 1) * q) := by ring
       refine ⟨ℓ + 1, q, by omega, by omega, fun c => ?_⟩
-      rw [hd, bitRunLengths, ite_eq_left rfl, h (c + 1), Nat.add_right_comm, Nat.add_assoc]
+      rw [hd, bitRunLengths_cons, ite_eq_left rfl, h (c + 1), Nat.add_right_comm, Nat.add_assoc]
 
 -- An odd `n` has a lowest run of `ℓ` ones; past it and one zero, its digits are those of `q`.
 private theorem exists_low_binary_run_split {n : ℕ} (hn : n % 2 = 1) :
@@ -679,7 +791,7 @@ private theorem exists_low_binary_run_split {n : ℕ} (hn : n % 2 = 1) :
   have h1 : 1 < 2 ^ ℓ := Nat.one_lt_two_pow (by omega)
   have h2 : q ≤ 2 ^ (ℓ + 1) * q := Nat.le_mul_of_pos_left q (by positivity)
   refine ⟨ℓ, q, hℓ, by omega, hnq, ?_⟩
-  rw [binaryRunLengths, binaryRunLengths, h 0, Nat.zero_add]
+  rw [binary_run_lengths_eq, binary_run_lengths_eq, h 0, Nat.zero_add]
 
 -- If a term contributes, the two binomial arguments in its first factor agree.
 -- Existence is equivalent to the divisibility condition on every run.
@@ -697,7 +809,7 @@ private theorem oddTerm_spec
         simp [hk]
       · constructor
         · intro _
-          simp [binaryRunLengths, bitRunLengths]
+          simp [binary_run_lengths_eq, bitRunLengths_nil]
         · intro _
           exact ⟨0, by simp [OddTerm]⟩
     · rcases Nat.mod_two_eq_zero_or_one n with he | ho
@@ -781,7 +893,7 @@ private theorem exists_pos_binary_run
 
 end sum_choose_two_pow_mul_mod_two_eq
 
-open sum_choose_two_pow_mul_mod_two_eq in
+open sum_choose_two_pow_mul_mod_two_two_pow_sub_one sum_choose_two_pow_mul_mod_two_eq in
 /-- **Binomial parity sums detect run length divisibility.** For all natural numbers $m$ and $n$,
 the sum
 $$\sum_{k=0}^{n} \left( \binom{2^m k}{n + k} \binom{n}{k} \bmod 2 \right)$$
@@ -800,7 +912,7 @@ public theorem sum_choose_two_pow_mul_mod_two_eq (m n : ℕ) :
   · subst m
     by_cases hn : n = 0
     · subst n
-      simp [binaryRunLengths, bitRunLengths]
+      simp [binary_run_lengths_eq, bitRunLengths_nil]
     · have hfail : ¬ ∀ ℓ ∈ binaryRunLengths n, 0 ∣ ℓ := by
         intro hz
         obtain ⟨ℓ, hℓ, hp⟩ := exists_pos_binary_run n (Nat.pos_of_ne_zero hn)
@@ -811,21 +923,9 @@ public theorem sum_choose_two_pow_mul_mod_two_eq (m n : ℕ) :
       have hk : k < n + k := by omega
       rw [pow_zero, one_mul, Nat.choose_eq_zero_of_lt hk, zero_mul, Nat.zero_mod]
   · obtain ⟨hunique, hex⟩ := oddTerm_spec m (Nat.pos_of_ne_zero hm) n
-    by_cases hn : ∀ ℓ ∈ binaryRunLengths n, m ∣ ℓ
-    · obtain ⟨k, hk⟩ := hex.mpr hn
-      have hmem := Finset.mem_range.mpr ((oddTerm_le hk).trans_lt (Nat.lt_succ_self n))
-      rw [ite_eq_left hn, Finset.sum_eq_single_of_mem k hmem]
-      · exact hk
-      · intro i _ hij
-        apply (Nat.mod_two_eq_zero_or_one _).resolve_right
-        intro hz
-        have hi := factor_eq_of_add_eq_mul (hunique i hz)
-        have hk' := factor_eq_of_add_eq_mul (hunique k hk)
-        have hpos : 0 < 2 ^ m - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow hm (by decide))
-        exact hij (Nat.eq_of_mul_eq_mul_left hpos (hi.trans hk'.symm))
-    · rw [ite_eq_right hn]
-      apply Finset.sum_eq_zero
-      intro k _
-      exact (Nat.mod_two_eq_zero_or_one _).resolve_right fun hk => hn (hex.mp ⟨k, hk⟩)
+    have hpos : 0 < 2 ^ m - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow hm (by decide))
+    exact sum_mod_two_eq_ite_of_mul_eq hpos _
+      (fun k _ hk => factor_eq_of_add_eq_mul (hunique k hk))
+      (hex.symm.trans ⟨fun ⟨k, hk⟩ => ⟨k, oddTerm_le hk, hk⟩, fun ⟨k, _, hk⟩ => ⟨k, hk⟩⟩)
 
 end MetaMathlibExt

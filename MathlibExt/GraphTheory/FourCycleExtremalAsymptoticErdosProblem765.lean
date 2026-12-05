@@ -176,20 +176,14 @@ public theorem fourCycleExtremalAsymptotic_holds : fourCycleExtremalAsymptotic :
       (Real.rpow_le_rpow (Nat.cast_nonneg m) (Nat.cast_le.mpr hmn) (by norm_num)) (by norm_num)
   apply fourCycleExtremalAsymptotic_iff_tendsto.mpr
   change Tendsto (fun n => edgeCount n / scale n) atTop (𝓝 1)
-  refine tendsto_order.mpr ⟨?_, ?_⟩
-  · intro a ha
-    obtain ⟨j, hj⟩ := eventually_atTop.mp ((tendsto_order.mp hlo).1 a ha)
-    filter_upwards [eventually_ge_atTop (N j)] with n hn
-    obtain ⟨k, hjk, hkn, hnk⟩ := hN.exists_le_lt_succ hn
-    exact (hj k hjk).trans_le ((div_le_div_of_nonneg_left (by positivity)
-      (scale_pos ((hNpos k).trans_le hkn)) (hmono hnk.le)).trans
-      (div_le_div_of_nonneg_right (edgeCount_monotone hkn) (by positivity)))
-  · intro b hb
-    obtain ⟨j, hj⟩ := eventually_atTop.mp ((tendsto_order.mp hhi).2 b hb)
-    filter_upwards [eventually_ge_atTop (N j)] with n hn
-    obtain ⟨k, hjk, hkn, hnk⟩ := hN.exists_le_lt_succ hn
-    exact ((div_le_div_of_nonneg_right (edgeCount_monotone hnk.le) (by positivity)).trans
-      (div_le_div_of_nonneg_left (by positivity) (scale_pos (hNpos k)) (hmono hkn))).trans_lt
-      (hj k hjk)
+  refine (nhds_basis_Ioo (1 : ℝ)).tendsto_right_iff.mpr fun ⟨a, b⟩ ⟨ha, hb⟩ => ?_
+  obtain ⟨j, hj⟩ := eventually_atTop.mp
+    ((hlo.eventually (Ioo_mem_nhds ha hb)).and (hhi.eventually (Ioo_mem_nhds ha hb)))
+  filter_upwards [eventually_ge_atTop (N j)] with n hn
+  obtain ⟨k, hjk, hkn, hnk⟩ := hN.exists_le_lt_succ hn
+  exact Set.ordConnected_Ioo.out (hj k hjk).1 (hj k hjk).2
+    ⟨div_le_div₀ (Nat.cast_nonneg _) (edgeCount_monotone hkn) (scale_pos ((hNpos k).trans_le hkn))
+        (hmono hnk.le),
+      div_le_div₀ (Nat.cast_nonneg _) (edgeCount_monotone hnk.le) (scale_pos (hNpos k)) (hmono hkn)⟩
 
 end MathlibExt.GraphTheory.FourCycleExtremalAsymptoticErdosProblem765Wanted

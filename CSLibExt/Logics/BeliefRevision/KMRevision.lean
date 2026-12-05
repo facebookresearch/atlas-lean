@@ -239,52 +239,41 @@ private theorem km_rev_singleton_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
   rw [hSub] at hX
   exact hX
 
+/-- For a finite propositional signature `σ` with decidable equality, if `rev` satisfies
+(R1)–(R6), `C ⊆ B` and some `x ∈ C` lies in `rev A B`, then revising `A` by `C` gives
+`rev A B ∩ C`: (R5) and (R6) applied to `B` and `C`, with `B ∩ C = C`. -/
+private theorem km_rev_eq_inter_of_subset {σ : Type*} [Fintype σ] [DecidableEq σ]
+    (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
+    (hKM : SatisfiesKM rev) (A B C : Finset (Interp σ)) (hCB : C ⊆ B)
+    {x : Interp σ} (hxB : x ∈ rev A B) (hxC : x ∈ C) :
+    rev A C = rev A B ∩ C := by
+  have hInter : B ∩ C = C := Finset.inter_eq_right.mpr hCB
+  have hNon : (rev A B ∩ C).Nonempty := ⟨x, Finset.mem_inter.mpr ⟨hxB, hxC⟩⟩
+  have hR5 := hKM.r5 A B C
+  have hR6 := hKM.r6 A B C hNon
+  rw [hInter] at hR5 hR6
+  exact Finset.Subset.antisymm hR6 hR5
+
 private theorem km_canonical_trans {σ : Type*} [Fintype σ] [DecidableEq σ]
     (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
     (hKM : SatisfiesKM rev) (A : Finset (Interp σ))
     (I J K : Interp σ) (hIJ : I ∈ rev A {I, J}) (hJK : J ∈ rev A {J, K}) :
     I ∈ rev A {I, K} := by
-  have hSubIJ : ({I, J} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by
-    intro X hX
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hX ⊢
-    tauto
-  have hSubJK : ({J, K} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by
-    intro X hX
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hX ⊢
-    tauto
-  have hSubIK : ({I, K} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by
-    intro X hX
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hX ⊢
-    tauto
-  have hInterIJ : ({I, J, K} : Finset (Interp σ)) ∩ {I, J} =
-      ({I, J} : Finset (Interp σ)) :=
-    Finset.inter_eq_right.mpr hSubIJ
-  have hInterJK : ({I, J, K} : Finset (Interp σ)) ∩ {J, K} =
-      ({J, K} : Finset (Interp σ)) :=
-    Finset.inter_eq_right.mpr hSubJK
-  have hInterIK : ({I, J, K} : Finset (Interp σ)) ∩ {I, K} =
-      ({I, K} : Finset (Interp σ)) :=
-    Finset.inter_eq_right.mpr hSubIK
+  have hSubIJ : ({I, J} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by simp
+  have hSubJK : ({J, K} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by simp
+  have hSubIK : ({I, K} : Finset (Interp σ)) ⊆ ({I, J, K} : Finset (Interp σ)) := by simp
   have hJtoI : J ∈ rev A {I, J, K} → I ∈ rev A {I, J, K} := by
     intro hJS
     have hJC : J ∈ ({I, J} : Finset (Interp σ)) :=
       Finset.mem_insert_of_mem (Finset.mem_singleton_self J)
-    have hNon : (rev A {I, J, K} ∩ ({I, J} : Finset (Interp σ))).Nonempty :=
-      ⟨J, Finset.mem_inter.mpr ⟨hJS, hJC⟩⟩
-    have hR6 := hKM.r6 A {I, J, K} {I, J} hNon
-    rw [hInterIJ] at hR6
-    have hIin := hR6 hIJ
-    exact (Finset.mem_inter.mp hIin).1
+    rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {I, J} hSubIJ hJS hJC] at hIJ
+    exact (Finset.mem_inter.mp hIJ).1
   have hKtoJ : K ∈ rev A {I, J, K} → J ∈ rev A {I, J, K} := by
     intro hKS
     have hKC : K ∈ ({J, K} : Finset (Interp σ)) :=
       Finset.mem_insert_of_mem (Finset.mem_singleton_self K)
-    have hNon : (rev A {I, J, K} ∩ ({J, K} : Finset (Interp σ))).Nonempty :=
-      ⟨K, Finset.mem_inter.mpr ⟨hKS, hKC⟩⟩
-    have hR6 := hKM.r6 A {I, J, K} {J, K} hNon
-    rw [hInterJK] at hR6
-    have hJin := hR6 hJK
-    exact (Finset.mem_inter.mp hJin).1
+    rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {J, K} hSubJK hKS hKC] at hJK
+    exact (Finset.mem_inter.mp hJK).1
   have hSNon : ({I, J, K} : Finset (Interp σ)).Nonempty :=
     ⟨I, Finset.mem_insert_self I _⟩
   obtain ⟨X, hX⟩ := hKM.r3 A {I, J, K} hSNon
@@ -297,11 +286,8 @@ private theorem km_canonical_trans {σ : Type*} [Fintype σ] [DecidableEq σ]
     · exact hJtoI (hKtoJ hX)
   have hIC : I ∈ ({I, K} : Finset (Interp σ)) :=
     Finset.mem_insert_self I {K}
-  have hIinInter : I ∈ rev A {I, J, K} ∩ ({I, K} : Finset (Interp σ)) :=
-    Finset.mem_inter.mpr ⟨hIS, hIC⟩
-  have hR5 := hKM.r5 A {I, J, K} {I, K}
-  rw [hInterIK] at hR5
-  exact hR5 hIinInter
+  rw [km_rev_eq_inter_of_subset rev hKM A {I, J, K} {I, K} hSubIK hIS hIC]
+  exact Finset.mem_inter.mpr ⟨hIS, hIC⟩
 
 private theorem km_canonical_rep {σ : Type*} [Fintype σ] [DecidableEq σ]
     (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
@@ -317,51 +303,42 @@ private theorem km_canonical_rep {σ : Type*} [Fintype σ] [DecidableEq σ]
     · exact hIB
     · intro J hJB hStrict
       obtain ⟨hJI, hnIJ⟩ := hStrict
-      have hSub : ({I, J} : Finset (Interp σ)) ⊆ B := by
-        intro X hX
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hX
-        obtain rfl | rfl := hX
-        · exact hIB
-        · exact hJB
-      have hInter : B ∩ ({I, J} : Finset (Interp σ)) = {I, J} :=
-        Finset.inter_eq_right.mpr hSub
+      have hSub : ({I, J} : Finset (Interp σ)) ⊆ B :=
+        Finset.insert_subset hIB (Finset.singleton_subset_iff.mpr hJB)
       have hIC : I ∈ ({I, J} : Finset (Interp σ)) :=
         Finset.mem_insert_self I {J}
-      have hIinInter : I ∈ rev A B ∩ ({I, J} : Finset (Interp σ)) :=
-        Finset.mem_inter.mpr ⟨hIRev, hIC⟩
-      have hR5 := hKM.r5 A B {I, J}
-      rw [hInter] at hR5
-      exact hnIJ (hR5 hIinInter)
+      rw [km_rev_eq_inter_of_subset rev hKM A B {I, J} hSub hIRev hIC] at hnIJ
+      exact hnIJ (Finset.mem_inter.mpr ⟨hIRev, hIC⟩)
   · intro hMin
     obtain ⟨hIB, hMin⟩ := hMin
     by_contra hNI
     have hBNon : B.Nonempty := ⟨I, hIB⟩
     obtain ⟨J, hJRev⟩ := hKM.r3 A B hBNon
     have hJB : J ∈ B := hKM.r1 A B hJRev
-    have hSub : ({I, J} : Finset (Interp σ)) ⊆ B := by
-      intro X hX
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hX
-      obtain rfl | rfl := hX
-      · exact hIB
-      · exact hJB
-    have hInter : B ∩ ({I, J} : Finset (Interp σ)) = {I, J} :=
-      Finset.inter_eq_right.mpr hSub
+    have hSub : ({I, J} : Finset (Interp σ)) ⊆ B :=
+      Finset.insert_subset hIB (Finset.singleton_subset_iff.mpr hJB)
     have hJC : J ∈ ({I, J} : Finset (Interp σ)) :=
       Finset.mem_insert_of_mem (Finset.mem_singleton_self J)
-    have hNon : (rev A B ∩ ({I, J} : Finset (Interp σ))).Nonempty :=
-      ⟨J, Finset.mem_inter.mpr ⟨hJRev, hJC⟩⟩
-    have hR5 := hKM.r5 A B {I, J}
-    have hR6 := hKM.r6 A B {I, J} hNon
-    rw [hInter] at hR5 hR6
-    have hJinIJ : J ∈ rev A ({I, J} : Finset (Interp σ)) :=
-      hR5 (Finset.mem_inter.mpr ⟨hJRev, hJC⟩)
+    have hRevIJ := km_rev_eq_inter_of_subset rev hKM A B {I, J} hSub hJRev hJC
+    have hJinIJ : J ∈ rev A ({I, J} : Finset (Interp σ)) := by
+      rw [hRevIJ]
+      exact Finset.mem_inter.mpr ⟨hJRev, hJC⟩
     have hInot : I ∉ rev A ({I, J} : Finset (Interp σ)) := by
       intro hImem
-      have hIin := hR6 hImem
-      exact hNI (Finset.mem_inter.mp hIin).1
+      rw [hRevIJ] at hImem
+      exact hNI (Finset.mem_inter.mp hImem).1
     have hEq := Finset.pair_comm I J
     rw [hEq] at hJinIJ
     exact hMin J hJB ⟨hJinIJ, hInot⟩
+
+/-- For a finite propositional signature `σ` with decidable equality, if `rev` satisfies
+(R1)–(R6) and `I ∈ A`, then revising `A` by the pair `{I, J}` gives `A ∩ {I, J}`; this
+follows from (R2). -/
+private theorem km_rev_pair_of_mem {σ : Type*} [Fintype σ] [DecidableEq σ]
+    (rev : Finset (Interp σ) → Finset (Interp σ) → Finset (Interp σ))
+    (hKM : SatisfiesKM rev) (A : Finset (Interp σ)) (I J : Interp σ) (hIA : I ∈ A) :
+    rev A {I, J} = A ∩ {I, J} :=
+  hKM.r2 A {I, J} ⟨I, Finset.mem_inter.mpr ⟨hIA, Finset.mem_insert_self I {J}⟩⟩
 
 /-- **Katsuno–Mendelzon representation theorem** (Theorem 2.1): a revision
 operator on model sets satisfies (R1)–(R6) if and only if there is a faithful
@@ -398,10 +375,7 @@ theorem km_representation {σ : Type*} [Fintype σ] [DecidableEq σ]
         rw [hEq] at hX
         exact Or.inr hX
     · intro A I hIA J hJA hStrict
-      have hNon : (A ∩ ({I, J} : Finset (Interp σ))).Nonempty := by
-        refine ⟨I, Finset.mem_inter.mpr ⟨hIA, ?_⟩⟩
-        exact Finset.mem_insert_self I {J}
-      have hR2 := hKM.r2 A {I, J} hNon
+      have hR2 := km_rev_pair_of_mem rev hKM A I J hIA
       have hJmem : J ∈ rev A {I, J} := by
         rw [hR2]
         rw [Finset.mem_inter]
@@ -413,10 +387,7 @@ theorem km_representation {σ : Type*} [Fintype σ] [DecidableEq σ]
       rw [hEq] at hJmem
       exact hStrict.2 hJmem
     · intro A I hIA J hJA
-      have hNon : (A ∩ ({I, J} : Finset (Interp σ))).Nonempty := by
-        refine ⟨I, Finset.mem_inter.mpr ⟨hIA, ?_⟩⟩
-        exact Finset.mem_insert_self I {J}
-      have hR2 := hKM.r2 A {I, J} hNon
+      have hR2 := km_rev_pair_of_mem rev hKM A I J hIA
       constructor
       · rw [hR2]
         rw [Finset.mem_inter]
