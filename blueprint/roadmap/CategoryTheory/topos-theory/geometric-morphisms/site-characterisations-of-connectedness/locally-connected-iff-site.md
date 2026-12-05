@@ -12,6 +12,8 @@ Set-based, not an unproved relative-base extension.
 ## Depends on
 
 - [Locally connected site](locally-connected-site.md)
+- [Category of sheaves on a site](../../../sites-and-sheaves/limits-and-colimits-of-sheaves/sheaf-category.md)
+- [Equivalence of categories](../../../categories-and-functors/equivalence-of-categories.md)
 - [Bounded geometric morphism](../connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
 - [Locally connected geometric morphism](../connectedness-properties-of-geometric-morphisms/essential-and-locally-connected-geometric-morphisms.md)
 

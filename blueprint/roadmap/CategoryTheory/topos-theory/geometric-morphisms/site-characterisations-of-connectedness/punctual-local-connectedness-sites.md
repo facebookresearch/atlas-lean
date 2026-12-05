@@ -12,6 +12,8 @@ Set-topos criterion, not a relative-base extension.
 ## Depends on
 
 - [Connected and locally connected site](connected-and-locally-connected-site.md)
+- [Category of sheaves on a site](../../../sites-and-sheaves/limits-and-colimits-of-sheaves/sheaf-category.md)
+- [Equivalence of categories](../../../categories-and-functors/equivalence-of-categories.md)
 - [Bounded geometric morphism](../connectedness-properties-of-geometric-morphisms/bounded-geometric-morphism.md)
 - [Punctually locally connected geometric morphism](../../cohesion/punctual-local-connectedness/punctually-locally-connected-geometric-morphism.md)
 
