@@ -53,8 +53,8 @@ theorem HorseshoeData.extendedSplitting_section (H : HorseshoeData S hS) (q : �
     have hn (k : ℕ) (hk : k = q)
         (he : ComplexShape.embeddingUpNat.f k = (q : ℤ)) :
         ((H.split k).ofIso
-          (HomologicalComplex.extendDiagramEvalIso H.diagram ComplexShape.embeddingUpNat k q
-            he).symm).s =
+          (H.diagram.mapNatIso
+            (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso C he)).symm).s =
         (H.res₃.cochainComplexXIso q q rfl).hom ≫ (H.split q).s ≫
           (H.res₂.cochainComplexXIso q q rfl).inv := by
       subst k
@@ -82,8 +82,8 @@ theorem HorseshoeData.extendedSplitting_retraction (H : HorseshoeData S hS) (q :
     have hn (k : ℕ) (hk : k = q)
         (he : ComplexShape.embeddingUpNat.f k = (q : ℤ)) :
         ((H.split k).ofIso
-          (HomologicalComplex.extendDiagramEvalIso H.diagram ComplexShape.embeddingUpNat k q
-            he).symm).r =
+          (H.diagram.mapNatIso
+            (ComplexShape.embeddingUpNat.extendFunctorCompEvalIso C he)).symm).r =
         (H.res₂.cochainComplexXIso q q rfl).hom ≫ (H.split q).r ≫
           (H.res₁.cochainComplexXIso q q rfl).inv := by
       subst k
