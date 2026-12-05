@@ -24,7 +24,7 @@ The posted price `1` attains the bound when `p ≤ 1 / 3` and the posted price `
 
 ## Main results
 
-* `TwoValueBuyer.revenueAt_le_max`: the bound `max 1 (3 p)` over all menus.
+* `TwoValueBuyer.revenueAt_le_max`: the bound `max 1 (3 p)` for all IR, IC probability menus.
 * `TwoValueBuyer.thresholdMenu_optimal`: the threshold posted price attains it.
 -/
 
