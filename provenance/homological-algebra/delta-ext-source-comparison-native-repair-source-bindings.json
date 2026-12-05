@@ -12,8 +12,8 @@
     {
       "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyonedaConnecting.lean",
       "published_source_sha256": "29d2924885bb317773528f108b467025df49e0a6a8a79d15a6b32403722fadba",
-      "repaired_sha256": "7ae5b56c4e88d35df196205405dd94050bd22caee2e2ad94792b2f3f8c77ad49",
-      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved. Add only the direct public DerivedCoyoneda import; statements and proof bodies remain exact. Current native joins use in-place representative rewriting and a typed Extq-to-Ext(q+1) local postcomposition morphism only."
+      "repaired_sha256": "1d7e02ff3d09f2bfbae96d98ca0607585daa0fc4b6a018ad8dfee075288840f4",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved. Add only the direct public DerivedCoyoneda import; statements and proof bodies remain exact. Current native joins use in-place representative rewriting and a typed Extq-to-Ext(q+1) local postcomposition morphism only. Current e1c repair changes only two association-normalization proof joins."
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedLinearCoyoneda.lean",

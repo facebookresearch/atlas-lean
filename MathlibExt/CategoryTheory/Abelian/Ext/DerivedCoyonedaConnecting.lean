@@ -129,6 +129,7 @@ theorem original_coyoneda_horseshoe_delta (Z : C)
       (E₃.cyclesIso.inv c) = c.val := h₃
   dsimp only [c₁, Functor.RightDerived.HorseshoeData.originalConnectingRepresentative]
   rw [hv₃]
+  simp only [Category.assoc]
 
 end CategoryTheory.DerivedCoyoneda
 
@@ -178,8 +179,8 @@ theorem chosenCoyonedaExtIso_delta (Z : C)
     (e₃.hom ≫ k₃.hom) ≫ p
   calc
     _ = e₃.hom ≫ d ≫ k₁.hom := by
-      simpa only [Category.assoc] using
-        congrArg (fun t => e₃.hom ≫ d ≫ t) hc
+      simp only [Category.assoc]
+      exact congrArg (fun t => e₃.hom ≫ d ≫ t) hc
     _ = e₃.hom ≫ (k₃.hom ≫ p) := congrArg (fun t => e₃.hom ≫ t) hd
     _ = _ := (Category.assoc _ _ _).symm
 
