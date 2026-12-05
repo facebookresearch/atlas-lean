@@ -1005,6 +1005,21 @@ theorem ent_found_aux4 (d : List (List Bool × ℕ)) :
   | cons e d' => simp [EndsBitBlock, dEnt, unitOf]
 
 
+/-- **Popping an entry's marker.** At `walk f` with the entry `e` on top of `D` above the entries
+`d`, one step moves the entry's marker from `D` to `E` and goes to `skN` if a match is recorded
+(`f = true`) and to `cmp` otherwise. -/
+private theorem walk_pop_run (f : Bool) (e : List Bool × ℕ) (d : List (List Bool × ℕ)) (s : MS)
+    (v : Bool) (hD : s.d = dEnt e ++ d.flatMap dEnt) :
+    Run prog 1 ⟨some (.walk f), v, s.stk⟩
+      ⟨some (if f then .skN else .cmp), false, {s with
+        d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
+        e := .lit true :: s.e}.stk⟩ := by
+  have hDcons : s.d = .lit true :: ((e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt) := by
+    simp [hD, dEnt]
+  apply Run.single
+  simp [prog, TM2.stepAux, hDcons]
+
+
 /-- **The first entry with the name.** While searching, an entry whose name is the name `u` moves
 to `E` and its root is copied onto the empty root counter; the walk goes on with a match
 recorded. -/
@@ -1014,14 +1029,7 @@ theorem ent_hit (u : List Bool) (e : List Bool × ℕ) (hu : u = e.1) (d : List 
     ∃ v', RunLe prog (3 * u.length + e.1.length + 3 * e.2 + 8) ⟨some (.walk false), v, s.stk⟩
       ⟨some (.walk true), v',
         {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e, v := e.2}.stk⟩ := by
-  have hDcons : s.d = .lit true :: ((e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt) := by
-    simp [hD, dEnt]
-  have r1 : Run prog 1 ⟨some (.walk false), v, s.stk⟩
-      ⟨some .cmp, false, {s with
-        d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
-        e := .lit true :: s.e}.stk⟩ := by
-    apply Run.single
-    simp [prog, TM2.stepAux, hDcons]
+  have r1 := walk_pop_run false e d s v hD
   have hdec : decide (u = e.1) = true := by simp [hu]
   obtain ⟨v₂, r₂⟩ := cmp_run {s with
       d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
@@ -1066,79 +1074,28 @@ theorem ent_hit (u : List Bool) (e : List Bool × ℕ) (hu : u = e.1) (d : List 
     (r₅.le le_rfl)).mono (by omega)⟩
 
 
-/-- **An entry with another name.** While searching, an entry whose name is not `u` moves to `E`
-and the search goes on. -/
-theorem ent_miss (u : List Bool) (e : List Bool × ℕ) (hu : u ≠ e.1) (d : List (List Bool × ℕ))
-    (s : MS) (v : Bool) (hD : s.d = dEnt e ++ d.flatMap dEnt) (hM : s.m = u.map Sym.bit) :
-    ∃ v', RunLe prog (3 * u.length + e.1.length + e.2 + 6) ⟨some (.walk false), v, s.stk⟩
-      ⟨some (.walk false), v', {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e}.stk⟩ := by
-  have hDcons : s.d = .lit true :: ((e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt) := by
-    simp [hD, dEnt]
-  have r1 : Run prog 1 ⟨some (.walk false), v, s.stk⟩
-      ⟨some .cmp, false, {s with
+/-- **Moving an entry's name and root to `E`.** Assume
+`prog l = moveB .D .E Sym.bit? Sym.bit l (.skU f)`. In a state whose `D` holds the name bits and root of the
+entry `e` above the entries `d`, and whose `E` holds that entry's marker above `s.e`, the machine
+goes from `l` to `walk f` in exactly `|w| + r + 2` steps, for the name `w` and root `r` of `e`.
+On the way it moves the rest of the entry to `E` and leaves every other stack as it was. -/
+private theorem entMove_run (l : Lab) (f : Bool)
+    (hl : prog l = moveB .D .E Sym.bit? Sym.bit l (.skU f)) (e : List Bool × ℕ)
+    (d : List (List Bool × ℕ)) (s : MS) (v : Bool) :
+    ∃ v', Run prog (e.1.length + e.2 + 2) ⟨some l, v, {s with
         d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
-        e := .lit true :: s.e}.stk⟩ := by
-    apply Run.single
-    simp [prog, TM2.stepAux, hDcons]
-  have hdec : decide (u = e.1) = false := by simp [hu]
-  obtain ⟨v₂, r₂⟩ := cmp_run {s with
-      d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
-      e := .lit true :: s.e} false u e.1 (cnt Sym.cl e.2 ++ d.flatMap dEnt)
-    (ent_found_aux3 e.2 d) hM (by simp [List.append_assoc])
-  rw [hdec] at r₂
-  obtain ⟨v₃, S₃, r₃, h3D, h3E, h3k⟩ :=
-    moveB_run (M := prog) (self := .mvN false) (next := .skU false) (a := .D) (b := .E)
-      (d := Sym.bit?) (g := Sym.bit) rfl (by decide)
-      e.1 (e.1.map Sym.bit) (cnt Sym.cl e.2 ++ d.flatMap dEnt) v₂
-      {s with d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt, e := .lit true :: s.e}.stk
-      (by simp [List.append_assoc])
-      (Cslib.Complexity.SatVerifier.Lookup.isBitBlock_map e.1)
-      (ent_found_aux3 e.2 d)
-  obtain ⟨v₄, S₄, r₄, h4D, h4E, h4k⟩ :=
-    moveB_run (M := prog) (self := .skU false) (next := .walk false) (a := .D) (b := .E)
-      (d := unitOf) (g := fun _ => Sym.cl) rfl (by decide)
-      (cnt true e.2) (cnt Sym.cl e.2) (d.flatMap dEnt) v₃ S₃
-      h3D (ent_found_aux1 e.2) (ent_found_aux4 d)
-  have hlen : (cnt true e.2).length = e.2 := cnt_length true e.2
-  rw [hlen] at r₄
-  have h3E' : S₃ .E = (e.1.map Sym.bit).reverse ++ .lit true :: s.e := h3E
-  have hE : S₄ .E = (dEnt e).reverse ++ s.e := by
-    rw [h4E, h3E']
-    have hX : (((cnt true e.2).map fun _ => Sym.cl).reverse) = cnt Sym.cl e.2 := by
-      simp [cnt]
-    rw [hX]
-    simp [dEnt, cnt, List.reverse_replicate, List.append_assoc]
-  have hS : S₄ = {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e}.stk := by
-    funext k
-    cases k <;> simp [h4D, hE, h4k, h3k]
-  rw [hS] at r₄
-  exact ⟨v₄, ((((r1.le le_rfl).trans r₂).trans (r₃.le le_rfl)).trans (r₄.le le_rfl)).mono (by omega)⟩
-
-
-/-- **An entry after the match.** Once a match is recorded, an entry moves to `E` without a
-comparison, in exactly `|w| + r + 3` steps for its name `w` and root `r`. -/
-theorem ent_found (e : List Bool × ℕ) (d : List (List Bool × ℕ)) (s : MS) (v : Bool)
-    (hD : s.d = dEnt e ++ d.flatMap dEnt) :
-    ∃ v', Run prog (e.1.length + e.2 + 3) ⟨some (.walk true), v, s.stk⟩
-      ⟨some (.walk true), v', {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e}.stk⟩ := by
-  have hDcons : s.d = .lit true :: ((e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt) := by
-    simp [hD, dEnt]
-  have r1 : Run prog 1 ⟨some (.walk true), v, s.stk⟩
-      ⟨some .skN, false, {s with
-        d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
-        e := .lit true :: s.e}.stk⟩ := by
-    apply Run.single
-    simp [prog, TM2.stepAux, hDcons]
+        e := .lit true :: s.e}.stk⟩
+      ⟨some (.walk f), v', {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e}.stk⟩ := by
   obtain ⟨v2, S2, r2, h2D, h2E, h2k⟩ :=
-    moveB_run (M := prog) (self := .skN) (next := .skU true) (a := .D) (b := .E)
-      (d := Sym.bit?) (g := Sym.bit) rfl (by decide)
-      e.1 (e.1.map Sym.bit) (cnt Sym.cl e.2 ++ d.flatMap dEnt) false
+    moveB_run (M := prog) (self := l) (next := .skU f) (a := .D) (b := .E)
+      (d := Sym.bit?) (g := Sym.bit) hl (by decide)
+      e.1 (e.1.map Sym.bit) (cnt Sym.cl e.2 ++ d.flatMap dEnt) v
       {s with d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt, e := .lit true :: s.e}.stk
       (by simp [List.append_assoc])
       (Cslib.Complexity.SatVerifier.Lookup.isBitBlock_map e.1)
       (ent_found_aux3 e.2 d)
   obtain ⟨v3, S3, r3, h3D, h3E, h3k⟩ :=
-    moveB_run (M := prog) (self := .skU true) (next := .walk true) (a := .D) (b := .E)
+    moveB_run (M := prog) (self := .skU f) (next := .walk f) (a := .D) (b := .E)
       (d := unitOf) (g := fun _ => Sym.cl) rfl (by decide)
       (cnt true e.2) (cnt Sym.cl e.2) (d.flatMap dEnt) v2 S2
       h2D (ent_found_aux1 e.2) (ent_found_aux4 d)
@@ -1154,7 +1111,34 @@ theorem ent_found (e : List Bool × ℕ) (d : List (List Bool × ℕ)) (s : MS) 
     funext k
     cases k <;> simp [h3D, hE, h3k, h2k]
   rw [hS] at r3
-  exact ⟨v3, ((r1.trans r2).trans r3).of_eq (by omega)⟩
+  exact ⟨v3, (r2.trans r3).of_eq (by omega)⟩
+
+
+/-- **An entry with another name.** While searching, an entry whose name is not `u` moves to `E`
+and the search goes on. -/
+theorem ent_miss (u : List Bool) (e : List Bool × ℕ) (hu : u ≠ e.1) (d : List (List Bool × ℕ))
+    (s : MS) (v : Bool) (hD : s.d = dEnt e ++ d.flatMap dEnt) (hM : s.m = u.map Sym.bit) :
+    ∃ v', RunLe prog (3 * u.length + e.1.length + e.2 + 6) ⟨some (.walk false), v, s.stk⟩
+      ⟨some (.walk false), v', {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e}.stk⟩ := by
+  have r1 := walk_pop_run false e d s v hD
+  have hdec : decide (u = e.1) = false := by simp [hu]
+  obtain ⟨v₂, r₂⟩ := cmp_run {s with
+      d := (e.1.map Sym.bit ++ cnt Sym.cl e.2) ++ d.flatMap dEnt,
+      e := .lit true :: s.e} false u e.1 (cnt Sym.cl e.2 ++ d.flatMap dEnt)
+    (ent_found_aux3 e.2 d) hM (by simp [List.append_assoc])
+  rw [hdec] at r₂
+  obtain ⟨v₃, r₃⟩ := entMove_run (.mvN false) false rfl e d s v₂
+  exact ⟨v₃, (((r1.le le_rfl).trans r₂).trans (r₃.le le_rfl)).mono (by omega)⟩
+
+
+/-- **An entry after the match.** Once a match is recorded, an entry moves to `E` without a
+comparison, in exactly `|w| + r + 3` steps for its name `w` and root `r`. -/
+theorem ent_found (e : List Bool × ℕ) (d : List (List Bool × ℕ)) (s : MS) (v : Bool)
+    (hD : s.d = dEnt e ++ d.flatMap dEnt) :
+    ∃ v', Run prog (e.1.length + e.2 + 3) ⟨some (.walk true), v, s.stk⟩
+      ⟨some (.walk true), v', {s with d := d.flatMap dEnt, e := (dEnt e).reverse ++ s.e}.stk⟩ := by
+  obtain ⟨v₂, r₂⟩ := entMove_run .skN true rfl e d s false
+  exact ⟨v₂, ((walk_pop_run true e d s v hD).trans r₂).of_eq (by omega)⟩
 
 
 /-- **The rest of the walk after the match**: every remaining entry moves to `E`, and the walk

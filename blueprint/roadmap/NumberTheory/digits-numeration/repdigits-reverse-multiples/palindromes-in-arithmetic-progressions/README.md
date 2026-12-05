@@ -4,6 +4,8 @@
 - [Palindromes in an arithmetic progression](palindrome-apcount.md)
 - [Counting palindromes by filling the gaps in odd-length prefixes](palindrome-apcount-base-pow-add-skipped.md)
 - [Palindromic half copy](palindromic-half-copy.md)
+- [Palindromic half copy as a reflected digit list](palindromic-half-copy-eq-of-digits.md)
+- [Value of the leading half of a base expansion](div-pow-half-eq-sum-digits.md)
 - [Digit-sum congruence count](digit-sum-congruence-count.md)
 - [Two small palindrome counts](palindrome-apcount-small.md)
 - [Palindromic half copies of $5570$ in bases $5$ and $8$](palindromic-half-copy-example.md)
@@ -14,3 +16,4 @@
 - [Palindromes in residue classes modulo a divisor of the base minus one](palindrome-apcount-of-mod-eq-one.md)
 - [Palindromes up to a power of the base in residue classes](palindrome-apcount-base-pow.md)
 - [Palindromes in residue classes: a logarithmic error bound](abs-palindrome-apcount-sub-le.md)
+- [Counting palindromes by leading halves](palindrome-apcount-eq-prefix-counts.md)

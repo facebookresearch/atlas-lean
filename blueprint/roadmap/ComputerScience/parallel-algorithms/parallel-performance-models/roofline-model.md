@@ -1,8 +1,14 @@
 # Roofline model
 
-Consider a computational kernel that performs $W > 0$ floating-point operations and moves $Q > 0$ bytes between main memory (DRAM) and the processor's caches, and a machine with peak floating-point rate $\pi > 0$ (operations per second) and peak memory bandwidth $\beta > 0$ (bytes per second). The kernel's **operational intensity** is $I = W/Q$, in operations per byte of memory traffic, and the machine's **roofline** is the function
+For real numbers $\pi$ and $\beta$, the **roofline** is the function
 
-$$P(I) = \min(\pi,\ \beta I), \qquad I > 0 .$$
+$$P(I) = \min(\pi,\ \beta I)$$
+
+of a real number $I$, defined for all real $\pi$, $\beta$ and $I$. It is read for a machine with peak floating-point rate $\pi > 0$ (operations per second) and peak memory bandwidth $\beta > 0$ (bytes per second), at a kernel's **operational intensity** $I > 0$, in operations per byte of memory traffic: a kernel that performs $W > 0$ floating-point operations and moves $Q > 0$ bytes between main memory (DRAM) and the processor's caches, after cache filtering, has $I = W/Q$.
+
+## Remarks
+
+Williams, Waterman and Patterson (Section 3) define the model for a machine and a kernel: operational intensity means operations per byte of DRAM traffic, the bytes that go to main memory after they have been filtered by the cache hierarchy, and the attainable floating-point performance is the minimum of the peak floating-point performance and the peak memory bandwidth times the operational intensity. The formula above is defined for all real arguments; only positive ones have that reading.
 
 Its graph on log–log axes is a sloped line $\beta I$ (the memory-bandwidth roof) that meets the horizontal line $\pi$ (the compute roof) at the **ridge point** $I^\ast = \pi/\beta$. A kernel with $I < I^\ast$ is **memory bound** and one with $I \ge I^\ast$ is **compute bound** on that machine. The bound that justifies the picture, and the characterization of the two regimes, are [the roofline bound](roofline-bound.md).
 

@@ -1,6 +1,6 @@
 # Squared accuracy of the shrunk PRS
 
-Let `(h², β, ε)` be an [LD-score model](../ld-score-regression/model.md) on a measure `μ` with `N`
+Let `(h², β, ε)` be an [LD-score model](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md) on a measure `μ` with `N`
 individuals and `M` markers, and let `X` be a real `N × M` genotype matrix whose
 [second-moment matrix of the marginal scores](score-cov.md) `V` is invertible (`det V ≠ 0`). Let
 `β̃` be the [shrunk estimates](blup-score.md) and let `S` be a real `M × M` matrix (target LD

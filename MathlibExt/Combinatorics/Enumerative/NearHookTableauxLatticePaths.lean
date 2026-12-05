@@ -207,6 +207,15 @@ private lemma countBefore_le (A : Finset ℕ) (k : ℕ) : countBefore A k ≤ k 
   simpa [countBefore] using
     Finset.card_le_card (Finset.inter_subset_left : Finset.range k ∩ A ⊆ Finset.range k)
 
+/-- The number of positions below `t` lying in `A` is strictly between `0` and `t` if and only
+if some position `k < t` lies in `A` and some position `k < t` does not. -/
+private lemma countBefore_pos_lt_iff (A : Finset ℕ) (t : ℕ) :
+    0 < countBefore A t ∧ countBefore A t < t ↔ (∃ k < t, k ∈ A) ∧ ∃ k < t, k ∉ A := by
+  have hall := Finset.card_filter_eq_iff (s := Finset.range t) (p := (· ∈ A))
+  rw [Finset.filter_mem_eq_inter, Finset.card_range] at hall
+  rw [(countBefore_le A t).lt_iff_ne, countBefore, Finset.card_pos, Ne, hall]
+  simp [Finset.Nonempty]
+
 private lemma path_mem {n : ℕ} {c : Code} (g : Good n c) : c.path n ∈ firstQuadrantPaths n := by
   refine ⟨by simp [Code.path, word], ?_, ?_, ?_⟩
   · intro s hs
@@ -219,15 +228,8 @@ private lemma path_mem {n : ℕ} {c : Code} (g : Good n c) : c.path n ∈ firstQ
     split_ifs with ht
     · obtain ⟨a, ha, ah⟩ := g.arm_before
       obtain ⟨b, hb, bh⟩ := g.leg_before
-      have hb' := (Finset.mem_sdiff.mp hb).2
-      have hpos : 0 < countBefore c.arm t := Finset.card_pos.mpr
-        ⟨a, Finset.mem_inter.mpr ⟨Finset.mem_range.mpr (by omega), ha⟩⟩
-      have hlt : countBefore c.arm t < t := by
-        change (Finset.range t ∩ c.arm).card < t
-        conv_rhs => rw [← Finset.card_range t]
-        apply Finset.card_lt_card
-        exact Finset.ssubset_iff_of_subset Finset.inter_subset_left |>.mpr
-          ⟨b, Finset.mem_range.mpr (by omega), by simp [hb']⟩
+      have hmixed := (countBefore_pos_lt_iff c.arm t).mpr
+        ⟨⟨a, by omega, ha⟩, ⟨b, by omega, (Finset.mem_sdiff.mp hb).2⟩⟩
       constructor <;> dsimp <;> omega
     · constructor <;> dsimp <;> omega
   · simp [Code.path, word_sum, countBefore_single, g.heart_lt, countBefore_full g.arm_sub,
@@ -294,23 +296,12 @@ private lemma path_code {n : ℕ} {w : Steps} (hw : w ∈ firstQuadrantPaths n) 
   dsimp only at hprefix
   rw [hD, Finset.card_singleton] at hend
   have hA : A.card = n + 1 := by omega
-  refine ⟨hh, ha, hA, ?_, ?_, ?_⟩
+  obtain ⟨⟨k, hk, hkA⟩, ⟨l, hl, hlA⟩⟩ :=
+    (countBefore_pos_lt_iff A (h + 1)).mp ⟨by omega, by omega⟩
+  refine ⟨hh, ha, hA, ?_, ⟨k, hkA, Nat.le_of_lt_succ hk⟩, ⟨l, ?_, Nat.le_of_lt_succ hl⟩⟩
   · simp [Code.leg, Finset.card_sdiff_of_subset ha, hA, m]
     omega
-  · obtain ⟨k, hk⟩ := Finset.card_pos.mp (show 0 < countBefore A (h + 1) by omega)
-    exact ⟨k, (Finset.mem_inter.mp hk).2, Nat.le_of_lt_succ
-      (Finset.mem_range.mp (Finset.mem_inter.mp hk).1)⟩
-  · have hlt : (Finset.range (h + 1) ∩ A).card < (Finset.range (h + 1)).card := by
-      rw [Finset.card_range]
-      change countBefore A (h + 1) < h + 1
-      omega
-    have hss := Finset.ssubset_iff_of_subset
-      (Finset.inter_subset_left : Finset.range (h + 1) ∩ A ⊆ Finset.range (h + 1))
-    obtain ⟨k, hk, hk'⟩ := hss.mp (lt_of_le_of_ne Finset.inter_subset_left
-      (fun eq => (ne_of_lt hlt) (congrArg Finset.card eq)))
-    have hkh := Finset.mem_range.mp hk
-    exact ⟨k, Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr (by dsimp [m] at hh; omega),
-      fun hA => hk' (Finset.mem_inter.mpr ⟨hk, hA⟩)⟩, Nat.le_of_lt_succ hkh⟩
+  · exact Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr (by dsimp [m] at hh; omega), hlA⟩
 
 -- The labels on the two sides omit 1 and the heart entry.
 private def label (h k : ℕ) := if k ≤ h then k + 2 else k + 3
@@ -423,21 +414,34 @@ private lemma matches_unique {n : ℕ} {T U : Tableau n} {c : Code} {g : Good n 
     · rw [hT.sides, hU.sides]
   · rw [T.zeros h, U.zeros h]
 
+private lemma side_has_label {n : ℕ} {T : Tableau n} {c : Code} {g : Good n c}
+    (hT : Matches T g) (b : Bool) {v : ℕ} (hv : v ≠ 1) :
+    (∃ j < n + 2, (if b then T 0 j else T j 0) = v) ↔
+      ∃ k ∈ c.side n b, label c.heart k = v := by
+  constructor
+  · rintro ⟨_ | j, hj, he⟩
+    · exact (hv (by simpa [hT.corner] using he.symm)).elim
+    · let i : Fin (n + 1) := ⟨j, by omega⟩
+      refine ⟨indexAt g b i, index_mem g b i, (hT.sides b i).symm.trans ?_⟩
+      cases b <;> exact he
+  · rintro ⟨k, hk, hvk⟩
+    obtain ⟨i, rfl⟩ := exists_index g b hk
+    refine ⟨i + 1, by have := i.isLt; omega, ?_⟩
+    cases b <;> exact (hT.sides _ i).trans hvk
+
+/-- Given `g : Good n c` and `hT : Matches T g`, the label of position `k` occurs in row `0`
+when `b = true` and in column `0` when `b = false`, at an index below `n + 2`, if and only if
+`k` lies in `c.side n b`. -/
+private lemma side_label_iff {n : ℕ} {T : Tableau n} {c : Code} {g : Good n c}
+    (hT : Matches T g) (b : Bool) (k : ℕ) :
+    (∃ j < n + 2, (if b then T 0 j else T j 0) = label c.heart k) ↔ k ∈ c.side n b := by
+  rw [side_has_label hT b (by unfold label; split <;> omega)]
+  simp [(label_strict c.heart).injective.eq_iff]
+
 private lemma test_arm {n : ℕ} {T : Tableau n} {c : Code} {g : Good n c}
     (hT : Matches T g) (k : ℕ) :
     (∃ j < n + 2, T 0 j = label c.heart k) ↔ k ∈ c.arm := by
-  constructor
-  · rintro ⟨_ | j, hj, he⟩
-    · rw [hT.corner] at he
-      unfold label at he
-      split at he <;> omega
-    · let i : Fin (n + 1) := ⟨j, by omega⟩
-      have he' : label c.heart (indexAt g true i) = label c.heart k :=
-        (hT.sides true i).symm.trans he
-      exact (label_strict _).injective he' ▸ index_mem g true i
-  · intro hk
-    obtain ⟨i, rfl⟩ := exists_index g true hk
-    exact ⟨i + 1, by have := i.isLt; omega, hT.sides true i⟩
+  simpa [Code.side] using side_label_iff hT true k
 
 private lemma matches_path {n : ℕ} {T : Tableau n} {c : Code} {g : Good n c}
     (hT : Matches T g) : nearHookTableauToPathXi n T = c.path n := by
@@ -749,21 +753,6 @@ private lemma unrotate_rotate (c : Code) : c.rotate.unrotate = c :=
 private lemma rotate_unrotate (c : Code) : c.unrotate.rotate = c :=
   reindex_symm c (cyclePrefix c.heart).symm
 
-private lemma side_has_label {n : ℕ} {T : Tableau n} {c : Code} {g : Good n c}
-    (hT : Matches T g) (b : Bool) {v : ℕ} (hv : v ≠ 1) :
-    (∃ j < n + 2, (if b then T 0 j else T j 0) = v) ↔
-      ∃ k ∈ c.side n b, label c.heart k = v := by
-  constructor
-  · rintro ⟨_ | j, hj, he⟩
-    · exact (hv (by simpa [hT.corner] using he.symm)).elim
-    · let i : Fin (n + 1) := ⟨j, by omega⟩
-      refine ⟨indexAt g b i, index_mem g b i, (hT.sides b i).symm.trans ?_⟩
-      cases b <;> exact he
-  · rintro ⟨k, hk, hvk⟩
-    obtain ⟨i, rfl⟩ := exists_index g b hk
-    refine ⟨i + 1, by have := i.isLt; omega, ?_⟩
-    cases b <;> exact (hT.sides _ i).trans hvk
-
 private lemma matches_path_psi {n : ℕ} {T : Tableau n} {c : Code} {g : Good n c}
     (hT : Matches T g) : nearHookTableauToPathPsi n T = c.rotate.path n := by
   unfold nearHookTableauToPathPsi Code.path word
@@ -772,11 +761,6 @@ private lemma matches_path_psi {n : ℕ} {T : Tableau n} {c : Code} {g : Good n 
   rw [List.mem_range] at hk
   have hmem := mem_reindex_arm c (cyclePrefix c.heart) k
   change k ∈ c.rotate.arm ↔ _ at hmem
-  have hside (b : Bool) (j : ℕ) :
-      (∃ i < n + 2, (if b then T 0 i else T i 0) = label c.heart j) ↔ j ∈ c.side n b := by
-    have hne : label c.heart j ≠ 1 := by unfold label; split <;> omega
-    rw [side_has_label hT b hne]
-    simp [(label_strict c.heart).injective.eq_iff]
   have heart_eq : c.rotate.heart = c.heart := rfl
   by_cases hh : k = c.heart
   · subst k
@@ -788,7 +772,7 @@ private lemma matches_path_psi {n : ℕ} {T : Tableau n} {c : Code} {g : Good n 
     have ha : ¬ ∃ i < n + 2, T 0 i = c.heart + 3 := hnone true
     have hl : ¬ ∃ i < n + 2, T i 0 = c.heart + 3 := hnone false
     have htwo : (∃ i < n + 2, T 0 i = 2) ↔ 0 ∈ c.arm := by
-      simpa [Code.side, label] using hside true 0
+      simpa [Code.side, label] using side_label_iff hT true 0
     have hmem₀ : c.heart ∈ c.rotate.arm ↔ 0 ∈ c.arm := by simpa [cyclePrefix] using hmem
     by_cases h : 0 ∈ c.arm <;> simp [hmem₀, heart_eq, ha, hl, htwo, h]
   · let j := cyclePrefix c.heart k
@@ -799,9 +783,9 @@ private lemma matches_path_psi {n : ℕ} {T : Tableau n} {c : Code} {g : Good n 
       · simp [cyclePrefix, hlt, label, show k + 1 ≤ c.heart by omega]
       · simp [cyclePrefix, hlt, hh, label, show ¬ k ≤ c.heart by omega]
     have ha : (∃ i < n + 2, T 0 i = k + 3) ↔ j ∈ c.arm := by
-      simpa [Code.side, hlabel] using hside true j
+      simpa [Code.side, hlabel] using side_label_iff hT true j
     have hl : (∃ i < n + 2, T i 0 = k + 3) ↔ j ∉ c.arm := by
-      simpa [Code.side, Code.leg, Finset.mem_range, hj, hlabel] using hside false j
+      simpa [Code.side, Code.leg, Finset.mem_range, hj, hlabel] using side_label_iff hT false j
     change k ∈ c.rotate.arm ↔ j ∈ c.arm at hmem
     by_cases h : j ∈ c.arm <;> simp [hmem, heart_eq, hh, ha, hl, h]
 

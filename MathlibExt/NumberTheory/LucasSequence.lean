@@ -83,6 +83,16 @@ def lucasNumber : ℕ → ℕ
   | 1 => 1
   | n + 2 => lucasNumber (n + 1) + lucasNumber n
 
+/- The defining value of the Lucas numbers at zero. -/
+theorem lucasNumber_zero : lucasNumber 0 = 2 := rfl
+
+/- The defining value of the Lucas numbers at one. -/
+theorem lucasNumber_one : lucasNumber 1 = 1 := rfl
+
+/- The defining recurrence of the Lucas numbers. -/
+theorem lucasNumber_add_two (n : ℕ) :
+    lucasNumber (n + 2) = lucasNumber (n + 1) + lucasNumber n := rfl
+
 /-- **Lucas numbers from neighboring Fibonacci numbers.** For every natural number $m$,
 $L_{m+1} = F_m + F_{m+2}$, with $L_0 = 2$, $L_1 = 1$, $F_0 = 0$, and $F_1 = 1$. -/
 theorem lucasNumber_add_one_eq_fib_add_fib (m : ℕ) :
@@ -115,6 +125,10 @@ theorem lucasU_fibonacciLucasParams (n : ℕ) :
         _ = (Nat.fib (n + 1) : ℤ) + (Nat.fib n : ℤ) := by rw [ih1, ih2]
         _ = (Nat.fib (n + 2) : ℤ) := by rw [Nat.fib_add_two, Nat.cast_add, add_comm]
 
+/-- **First term of the companion Lucas sequence $V(P,Q)$.** At index one, $V_1=P$ for every
+pair of Lucas sequence parameters $(P,Q)$ with $Q\ne 0$. -/
+theorem lucasV_one (params : LucasSequenceParams) : lucasV params 1 = params.p := rfl
+
 /-- **Recurrence for the Lucas sequence $U(P, Q)$.** For Lucas sequence parameters $(P, Q)$ and
 every natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies
 $U_{n+2} = P U_{n+1} - Q U_n$. -/
@@ -127,6 +141,16 @@ theorem lucasU_zero (params : LucasSequenceParams) : lucasU params 0 = 0 := rfl
 
 /-- **Initial one of the Lucas sequence.** For any parameters, $U_1=1$. -/
 theorem lucasU_one (params : LucasSequenceParams) : lucasU params 1 = 1 := rfl
+
+/-- **Recurrence for the companion Lucas sequence $V(P, Q)$.** For Lucas sequence parameters
+$(P, Q)$ and every natural number $n$, the sequence $V = V(P, Q)$ satisfies
+$V_{n+2} = P V_{n+1} - Q V_n$. -/
+theorem lucasV_add_two (params : LucasSequenceParams) (n : ℕ) :
+    lucasV params (n + 2) =
+      params.p * lucasV params (n + 1) - params.q * lucasV params n := rfl
+
+/-- **Initial value of the companion Lucas sequence.** For any parameters, $V_0 = 2$. -/
+theorem lucasV_zero (params : LucasSequenceParams) : lucasV params 0 = 2 := rfl
 
 /-- **Cassini's identity for Lucas sequences.** For Lucas sequence parameters $(P, Q)$ and every
 natural number $n$, the Lucas sequence $U = U(P, Q)$ satisfies

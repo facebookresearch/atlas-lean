@@ -9,7 +9,7 @@ potential $\psi$ obeys
 $$-\varepsilon\frac{d^2\psi}{dx^2}=zec_0\big(e^{-ze\psi/k_BT}-e^{ze\psi/k_BT}\big),\qquad \psi(0)=\psi_D,\quad \psi(x)\to0\ (x\to\infty).$$
 
 With $\tilde\psi(\tilde x)=ze\psi(\lambda_D\tilde x)/k_BT$ and $\lambda_D=\sqrt{\varepsilon k_BT/(2z^2e^2c_0)}$ this is the reduced equation
-$\tilde\psi''=\sinh\tilde\psi$ with decay, i.e. a [decaying Poisson–Boltzmann solution](../../../Biology/not-yet-classified/gouy-chapman/is-decaying-pbsolution.md).
+$\tilde\psi''=\sinh\tilde\psi$ with decay, i.e. a [decaying Poisson–Boltzmann solution](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/is-decaying-pbsolution.md).
 For the decaying solution with $\tilde\psi(0)=\tilde\psi_D$, the scaled diffuse charge
 $\tilde q=q/(\varepsilon k_BT/(ze\lambda_D))$, with $q=\int_0^\infty\rho\,dx$, is
 
@@ -28,15 +28,15 @@ Graduate electrochemistry. The unbounded growth of $C_D$ with voltage is an arte
 
 ## Depends on
 
-- [Is Decaying PBSolution](../../../Biology/not-yet-classified/gouy-chapman/is-decaying-pbsolution.md)
+- [Is Decaying PBSolution](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/is-decaying-pbsolution.md)
 - [Debye–Hückel capacitance of a diffuse double layer](debye-hueckel-double-layer-capacitance.md)
 
 ## Proof depends on
 
-- [Prescribed surface potential](../../../Biology/not-yet-classified/gouy-chapman/exists-unique-potential.md)
-- [Gc Profile](../../../Biology/not-yet-classified/gouy-chapman/gc-profile.md)
-- [The potential–`g`–charge bridge](../../../Biology/not-yet-classified/gouy-chapman/potential-g-charge-bridge.md)
-- [Reduction to the dimensionless equation](../../../Biology/not-yet-classified/gouy-chapman/reduced-equation-iff-debye.md)
+- [Prescribed surface potential](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/exists-unique-potential.md)
+- [Gc Profile](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/gc-profile.md)
+- [The potential–`g`–charge bridge](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/potential-g-charge-bridge.md)
+- [Reduction to the dimensionless equation](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/reduced-equation-iff-debye.md)
 
 ## Expansion
 

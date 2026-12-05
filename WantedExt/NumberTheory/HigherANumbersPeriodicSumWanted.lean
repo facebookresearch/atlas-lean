@@ -81,45 +81,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Lemma 2 (`D_{1/p} = 1
 theorem basePDelay_inv_self (p : ℕ) [Fact p.Prime] : basePDelay p (p : ℚ)⁻¹ = 1 := by
   simp [basePDelay, padicValRat.inv]
 
-
-/-- **The denominator $\tau_D$.** For natural numbers $p$ and $d$, $\tau_D$ is the denominator in
-lowest terms of the rational number $\tau = (p + 1)/d$ (when $d = 0$, $\tau$ is taken to be $0$,
-so $\tau_D = 1$).
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Notation 2 (`τ_D`). -/
-def tauDen (p d : ℕ) : ℕ := (towerTau p d).den
-
-/-- **$\tau_D = 1$ when $d = 1$.** For every natural number $p$, the denominator $\tau_D$ of
-$\tau = (p + 1)/d$ in lowest terms equals $1$ when $d = 1$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Notation 2 (`τ_D = 1` when `d = 1`). -/
-theorem tauDen_one (p : ℕ) : tauDen p 1 = 1 := by
-  simp only [tauDen, towerTau, Nat.cast_one, div_one]
-  exact_mod_cast Rat.den_natCast (p + 1)
-
-/-- **The variant $\delta_0$ of the rounding indicator.** For natural numbers $p$, $d$ and $i$, with
-$\delta$ the rounding indicator for $p$ and $d$, the value $\delta_0(i)$ is $0$ if $p \mid i$, and
-$\delta(i)$ otherwise.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition of `δ₀`. -/
-noncomputable def higherANumberDeltaZero (p d i : ℕ) : ℕ :=
-  if p ∣ i then 0 else higherANumberDelta p d i
-
-/-- **The indicator $\delta_0$ vanishes at $0$.** For all natural numbers $p$ and $d$, the variant
-$\delta_0$ of the rounding indicator for $p$ and $d$ satisfies $\delta_0(0) = 0$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition of `δ₀` (`δ₀(0) = 0`). -/
-theorem higherANumberDeltaZero_zero (p d : ℕ) : higherANumberDeltaZero p d 0 = 0 := by
-  simp [higherANumberDeltaZero]
-
 /-- **The correction term $A_{x^{-1}}$ for sums of floors.** For a natural number $p$, a rational
 $x$ and a natural number $n$, let $x_D$ be the prime-to-$p$ part of the denominator of $x$, write
 $\lbrace t \rbrace = t - \lfloor t \rfloor$ for the fractional part of $t$, and put
@@ -181,63 +142,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Lemma 9 (`F_0 = 0`). -/
 theorem deltaZeroSumCorrection_zero (p d e : ℕ) : deltaZeroSumCorrection p d 0 e = 0 := by
   simp [deltaZeroSumCorrection]
-
-/-- **Reflection symmetry of the rounding indicator.** Let $p$ be a prime, let $d$ be a natural
-number dividing $p - 1$, let $\tau_D$ be the denominator of $(p + 1)/d$ in lowest terms, and let
-$\delta$ be the rounding indicator for $p$ and $d$. For every natural number $i < \tau_D p$ with
-$p \nmid i$: (i) if $\tau_D \nmid i$, then $\delta(i) + \delta(\tau_D p - i) = 1$; (ii) if
-$\tau_D \mid i$, then $\delta(i) = \delta(\tau_D p - i) = 0$. For every natural number $j < d$
-with $p \nmid j$: (iii) if $\tau_D \nmid j$, then $\delta(j) + \delta(d - j) = 1$; (iv) if
-$\tau_D \mid j$, then $\delta(j) = 0$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 1 (`integers-2026-A78-prop-1`). -/
-public theorem_wanted higherANumberDelta_reflection (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∀ i < tauDen p d * p, ¬ p ∣ i → ¬ tauDen p d ∣ i →
-        higherANumberDelta p d i + higherANumberDelta p d (tauDen p d * p - i) = 1) ∧
-      (∀ i < tauDen p d * p, ¬ p ∣ i → tauDen p d ∣ i →
-        higherANumberDelta p d i = 0 ∧ higherANumberDelta p d (tauDen p d * p - i) = 0) ∧
-      (∀ j < d, ¬ p ∣ j → ¬ tauDen p d ∣ j →
-        higherANumberDelta p d j + higherANumberDelta p d (d - j) = 1) ∧
-      (∀ j < d, ¬ p ∣ j → tauDen p d ∣ j → higherANumberDelta p d j = 0)
-
-/-- **Periodicity and reflection of $\delta$ and $\delta_0$.** Let $p$ be a prime and $d$ a divisor
-of $p - 1$, let $\tau_D$ be the denominator of $\tau = (p + 1)/d$ in lowest terms, let $\delta$ be
-the rounding indicator, and let $\delta_0(i)$ be $0$ if $p \mid i$ and $\delta(i)$ otherwise. Then
-for all natural numbers $i$ and $n$: (i) $\delta(p^n i) = \delta(i)$;
-(ii) $\delta_0(i) = \delta_0(i + \tau_D p)$; (iii) if $i \le \tau_D p$, $\tau_D \nmid i$ and
-$p \nmid i$, then $\delta_0(i) + \delta_0(\tau_D p - i) = 1$; (iv) if $i \le \tau_D p$ and
-at least one of $\tau_D \mid i$ and $p \mid i$ holds, then $\delta_0(i) = 0$ and
-$\delta_0(\tau_D p - i) = 0$.
-
-The bound $i \le \tau_D p$ in (iii) and (iv) makes $\tau_D p - i$ the natural number the
-paper means; the paper's positivity of $i$ and $n$ is dropped (the claims hold at $0$).
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Theorem 3 (`integers-2026-A78-thm-3`). -/
-public theorem_wanted higherANumberDelta_periodicity (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∀ i n : ℕ, higherANumberDelta p d (p ^ n * i) = higherANumberDelta p d i) ∧
-      (∀ i : ℕ, higherANumberDeltaZero p d i = higherANumberDeltaZero p d (i + tauDen p d * p)) ∧
-      (∀ i ≤ tauDen p d * p, ¬ tauDen p d ∣ i → ¬ p ∣ i →
-        higherANumberDeltaZero p d i + higherANumberDeltaZero p d (tauDen p d * p - i) = 1) ∧
-      (∀ i ≤ tauDen p d * p, (tauDen p d ∣ i ∨ p ∣ i) →
-        higherANumberDeltaZero p d i = 0 ∧ higherANumberDeltaZero p d (tauDen p d * p - i) = 0)
-
-/-- **Average of the indicator $\delta_0$.** Let $p$ be a prime, let $d$ be a natural number
-dividing $p - 1$, let $\tau_D$ be the denominator of $(p + 1)/d$ in lowest terms, and let
-$\delta_0$ be the variant of the rounding indicator for $p$ and $d$. Then
-$$\frac{1}{\tau_D p} \sum_{i=1}^{\tau_D p} \delta_0(i) =
-\frac{1}{2} \left(1 - \frac{1}{p}\right) \left(1 - \frac{1}{\tau_D}\right).$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 2 (`integers-2026-A78-prop-2`). -/
-public theorem_wanted higherANumberDeltaZero_average (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∑ i ∈ Icc 1 (tauDen p d * p), (higherANumberDeltaZero p d i : ℚ)) / (tauDen p d * p) =
-      1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ))
-
 
 /-- **Splitting the sum of $\delta$ by powers of $p$.** Let $p$ be a prime, $d$ a natural number
 dividing $p - 1$, $x \ge 1$ a rational number and $n$ a natural number. With $\tau = (p + 1)/d$,

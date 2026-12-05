@@ -10,6 +10,8 @@ The abstract-interpretation view of program analysis: an analysis lattice relate
 - [The least fixed point lies below every pre-fixed point](the-least-fixed-point-lies-below-every-pre-fixed.md)
 - [Sound and complete abstractions transfer least fixed points](sound-and-complete-abstractions-transfer-least-fix.md)
 - [Difference-bound matrices and octagons](difference-bound-matrices-and-octagons.md)
+- [Octagons as signed concretizations](is-octagon-def.md)
+- [Pointwise recognition of an octagon](is-octagon-iff.md)
 - [Emptiness of octagons](emptiness-of-octagons.md)
 - [Shortest-path closure is a normal form for difference-bound matrices](shortest-path-closure-is-a-normal-form-for-differ.md)
 - [Strong closure is a normal form for octagons](strong-closure-is-a-normal-form-for-octagons.md)

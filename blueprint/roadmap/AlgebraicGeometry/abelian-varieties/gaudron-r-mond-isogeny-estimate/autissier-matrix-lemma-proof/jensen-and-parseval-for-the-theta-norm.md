@@ -8,7 +8,7 @@ Let $g \ge 1$ and $\Omega$ a symmetric complex $g \times g$ matrix whose imagina
 $$\lVert s \rVert(z) = \sqrt[4]{\det Y} \exp\bigl(-\pi\, {}^t w\, Y^{-1} w\bigr) \lvert
 \theta_\Omega(z) \rvert.$$
 
-Let $f_Y$ be the [periodized Gaussian](periodized-gaussian.md), $\nu$ the Lebesgue measure on
+Let $f_Y$ be the [periodized Gaussian](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md), $\nu$ the Lebesgue measure on
 $\mathbb{R}^g$ and $F = [0, 1]^g$. Then for every $y \in \mathbb{R}^g$
 
 $$\int_F \log \lVert s \rVert^2(x + \Omega y) \, d\nu(x) \le \log f_Y(2; y),$$
@@ -30,7 +30,7 @@ dependency links once the pages of these declarations are written.
 
 ## Depends on
 
-- [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
+- [The periodized Gaussian of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md)
 
 ## Sources
 

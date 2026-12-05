@@ -93,3 +93,18 @@ example : (∑ k ∈ range 4, (k : ℂ) * Nat.fib k) =
       (∑ m ∈ range 2, alternatingBinomialPowerSum 1 m 1 1 * Nat.fib (2 * (m + 1))) := by
   have hshift : ((3 : ℕ) : ℂ) + 1 = 4 := by norm_num
   simpa only [pow_one, hshift] using sum_pow_mul_fib_eq 1 3
+
+-- The constant correction contributes L₀ at degree zero, even at a nonzero cutoff.
+example : (∑ k ∈ range 4, (k : ℂ) ^ 0 * lucasNumber k) = 10 := by
+  rw [sum_pow_mul_lucas_eq 0 3]
+  norm_num [sum_range_succ, alternatingBinomialPowerSum, lucasNumber]
+
+-- For positive degree the origin term vanishes, but the higher-order coefficient contributes.
+example : (∑ k ∈ range 4, (k : ℂ) ^ 1 * lucasNumber k) = 19 := by
+  rw [sum_pow_mul_lucas_eq 1 3]
+  norm_num [sum_range_succ, alternatingBinomialPowerSum, lucasNumber]
+
+-- At cutoff zero the two coefficient sums cancel for every exponent.
+example (ℓ : ℕ) : (∑ k ∈ range 1, (k : ℂ) ^ ℓ * lucasNumber k) = 2 * 0 ^ ℓ := by
+  rw [sum_pow_mul_lucas_eq ℓ 0]
+  simp [lucasNumber]
