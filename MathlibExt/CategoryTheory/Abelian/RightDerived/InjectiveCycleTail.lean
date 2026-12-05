@@ -92,8 +92,14 @@ lemma injectiveResolutionOfExactAbove_ι_f_zero_comp (J : CochainComplex C ℤ)
   dsimp only [injectiveResolutionOfExactAbove]
   simp only [HomologicalComplex.comp_f, single₀_map_f_zero,
     injectiveResolutionOfExactPositiveDegrees_ι_f_zero]
-  simpa [translatedCyclesIso, shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq] using
-    shiftCyclesIso_inv_iCycles J b 0
+  have htransport (r : ℤ) (hr : 0 + b = r) :
+      (cast (congrArg (fun t ↦ (J⟦b⟧).cycles 0 ≅ J.cycles t) hr)
+        (shiftCyclesIso J b 0)).inv ≫ (J⟦b⟧).iCycles 0 ≫
+        (J.XIsoOfEq hr).hom = J.iCycles r := by
+    cases hr
+    simpa only [HomologicalComplex.XIsoOfEq, Iso.refl_hom, Category.comp_id] using
+      shiftCyclesIso_inv_iCycles J b 0
+  simpa only [translatedCyclesIso, shiftFunctorObjXIso] using htransport b (zero_add b)
 
 end CochainComplex
 

@@ -155,11 +155,15 @@ def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
       Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)
     change (extend s).app (op ⊤) ≫
       F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op = _
-    calc
-      _ = (extend s).app (op (principalOpen x)) := by
-        simpa using ((extend s).naturality
-          (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op).symm
-      _ = s.π.app x := congr_app he (op (op x))
+    have hn : (extend s).app (op ⊤) ≫
+        F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op =
+        (extend s).app (op (principalOpen x)) :=
+      ((extend s).naturality
+        (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op).symm.trans
+          (Category.id_comp ((extend s).app (op (principalOpen x))))
+    have hc : (extend s).app (op (principalOpen x)) = s.π.app x :=
+      NatTrans.congr_app he (op (op x))
+    exact hn.trans hc
   · intro s m hm
     let φ := fromTop s.pt m
     have hφ : Functor.whiskerLeft B.op φ = restrictCone s := by
@@ -194,21 +198,39 @@ def globalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
     (sheafDiagramEquivalence X C).functor ⋙ lim :=
   NatIso.ofComponents (fun F => globalSectionsIsoLimit F) (by
     intro F G f
+    let τ := Functor.whiskerLeft (principals X) f.hom
+    let ρx (x : X) : op (⊤ : Opens X) ⟶ op (principalOpen x) :=
+      (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op
     change f.hom.app (op ⊤) ≫ (globalSectionsIsoLimit G).hom =
-      (globalSectionsIsoLimit F).hom ≫ limMap (Functor.whiskerLeft (principals X) f.hom)
+      (globalSectionsIsoLimit F).hom ≫ limMap τ
     apply limit.hom_ext
     intro x
     calc
-      _ = f.hom.app (op ⊤) ≫
-          G.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op := by
-        rw [Category.assoc, globalSectionsIsoLimit_hom_π]
-      _ = F.obj.map
-          (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op ≫
-          f.hom.app (op (principalOpen x)) :=
-        (f.hom.naturality
-          (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op).symm
-      _ = _ := by
-        rw [Category.assoc, limMap_π, ← Category.assoc, globalSectionsIsoLimit_hom_π])
+      (f.hom.app (op ⊤) ≫ (globalSectionsIsoLimit G).hom) ≫
+          limit.π (principals X ⋙ G.obj) x =
+          f.hom.app (op ⊤) ≫ G.obj.map (ρx x) :=
+        (Category.assoc _ _ _).trans
+          (congrArg (fun a ↦ f.hom.app (op ⊤) ≫ a) (globalSectionsIsoLimit_hom_π G x))
+      _ = F.obj.map (ρx x) ≫ f.hom.app (op (principalOpen x)) :=
+        (f.hom.naturality (ρx x)).symm
+      _ = ((globalSectionsIsoLimit F).hom ≫ limMap τ) ≫
+          limit.π (principals X ⋙ G.obj) x := by
+        symm
+        calc
+          ((globalSectionsIsoLimit F).hom ≫ limMap τ) ≫
+              limit.π (principals X ⋙ G.obj) x =
+              (globalSectionsIsoLimit F).hom ≫
+                (limit.π (principals X ⋙ F.obj) x ≫ τ.app x) :=
+            (Category.assoc _ _ _).trans
+              (congrArg (fun a ↦ (globalSectionsIsoLimit F).hom ≫ a) (limMap_π τ x))
+          _ = ((globalSectionsIsoLimit F).hom ≫
+              limit.π (principals X ⋙ F.obj) x) ≫ τ.app x :=
+            (Category.assoc _ _ _).symm
+          _ = F.obj.map (ρx x) ≫ τ.app x :=
+            congrArg (fun a ↦ a ≫ τ.app x) (globalSectionsIsoLimit_hom_π F x)
+          _ = F.obj.map (ρx x) ≫ f.hom.app (op (principalOpen x)) :=
+            congrArg (fun a ↦ F.obj.map (ρx x) ≫ a)
+              (show τ.app x = f.hom.app (op (principalOpen x)) from rfl))
 
 variable (X C) in
 /-- The sheaf associated to a diagram has global sections naturally isomorphic
