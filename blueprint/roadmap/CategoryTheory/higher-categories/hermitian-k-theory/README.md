@@ -37,6 +37,10 @@ The statements below develop hermitian k theory.
 - [Poincare Verdier sequences](poincare-verdier-sequences/README.md)
 - [Hermitian diagrams and cobordism](hermitian-diagrams-and-cobordism/README.md)
 - [Exact calculations for quadratic structures](quadratic-proof-inputs/README.md)
+- [Pairings and bifibrations](pairing-and-bifibration-constructors/README.md)
+- [Pairing duality and categorical Thom constructions](categorical-thom-and-pairing-duality/README.md)
+- [Algebraic surgery and Null diagrams](algebraic-surgery-and-null-diagrams/README.md)
+- [Surgery slices and relative lifting](surgery-segal-and-relative-lifting/README.md)
 
 ## Spectra, norms and classical comparisons
 

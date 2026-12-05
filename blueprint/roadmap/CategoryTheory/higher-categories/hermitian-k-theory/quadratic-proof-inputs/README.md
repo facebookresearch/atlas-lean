@@ -21,3 +21,4 @@ Finite exact cubes expose the degree-two cross effect. Norm comparisons, coheren
 - [Two-excision makes the cross effect bilinear](two-excision-bilinear-cross-effect.md)
 - [Zero cross effect makes a two-excisive functor exact](zero-cross-effect-two-excision-exactness.md)
 - [Component maps of the bilinear diagonal adjunction](bilinear-diagonal-adjunction-component-maps.md)
+- [Connective-cover conservativity for quadratic functors](quadratic-connective-cover-conservativity.md)
