@@ -16,13 +16,13 @@ $$\mathbb{E}(\gamma_k^{\mathsf T}\gamma_k) = \mathbb{E}(\gamma_k)^{\mathsf T} \m
 
 with the residual variance updated as $\hat\sigma^2 = \frac{1}{n} (Y - X\beta)^{\mathsf T}\bigl[(Y - X\beta) - \sum_k Z_k \mathbb{E}(\gamma_k)\bigr]$. The M-step updates each $\sigma_k^2$ from $\mathbb{E}(\gamma_k^{\mathsf T}\gamma_k)$ according to its hyperprior, and loci whose $\hat\gamma_k$ shrink to zero are dropped.
 
-## Proof depends on
-
-- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
-
 ## Expansion
 
 Conditionally on the variance components, $(\gamma_k, Y)$ is jointly Gaussian with $\operatorname{cov}(\gamma_k, Y) = \sigma_k^2 Z_k^{\mathsf T}$ and $\operatorname{var}(Y) = V$, so the conditional mean and variance above are the standard Gaussian conditioning formulas (best linear unbiased prediction of random effects). The second moment $\mathbb{E}(\gamma_k^{\mathsf T}\gamma_k)$ is what the complete-data log-posterior of $\sigma_k^2$ needs, so the M-step is closed form for conjugate-type hyperpriors. A heavy-tailed marginal prior on $\gamma_k$, obtained by mixing the normal over an exponential or scaled inverse-$\chi^2$ prior on $\sigma_k^2$, shrinks small effects strongly while leaving large ones almost untouched, which is how the method performs selection and estimation jointly on the SNPs that survive screening.
+
+Proof prerequisites:
+
+- [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Sources
 
