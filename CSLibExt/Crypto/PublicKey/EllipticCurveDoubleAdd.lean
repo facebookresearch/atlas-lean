@@ -207,6 +207,30 @@ section ShortNF
 
 variable {W : WeierstrassCurve F} [W.IsShortNF]
 
+omit [DecidableEq F] in
+/-- Over a field, on a curve in short normal form, `negY x y = -y` for all `x` and `y`. -/
+private theorem negY_of_isShortNF (x y : F) : W.toAffine.negY x y = -y := by
+  simp [negY]
+
+/-- Over a field with decidable equality, on a curve in short normal form, let `(x₁, y₁)` and
+`(x₂, y₂)` be nonsingular points that are not negatives of each other
+(`¬(x₁ = x₂ ∧ y₁ = negY x₂ y₂)`), with `slope x₁ x₂ y₁ y₂ = ℓ`, and let `x₃ = ℓ ^ 2 - x₁ - x₂` and
+`y₃ = (x₁ - x₃) * ℓ - y₁`. Then `(x₃, y₃)` is nonsingular and `(x₁, y₁) + (x₂, y₂) = (x₃, y₃)`. -/
+private theorem some_add_some_of_slope_eq {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F}
+    (h₁ : W.toAffine.Nonsingular x₁ y₁) (h₂ : W.toAffine.Nonsingular x₂ y₂)
+    (hxy : ¬(x₁ = x₂ ∧ y₁ = W.toAffine.negY x₂ y₂)) (hslope : W.toAffine.slope x₁ x₂ y₁ y₂ = ℓ)
+    (hx₃ : x₃ = ℓ ^ 2 - x₁ - x₂) (hy₃ : y₃ = (x₁ - x₃) * ℓ - y₁) :
+    ∃ h₃ : W.toAffine.Nonsingular x₃ y₃,
+      Point.some x₁ y₁ h₁ + Point.some x₂ y₂ h₂ = Point.some x₃ y₃ h₃ := by
+  have hX : W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) = x₃ := by
+    rw [hslope, hx₃, addX, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
+    ring
+  have hY : W.toAffine.addY x₁ x₂ y₁ (W.toAffine.slope x₁ x₂ y₁ y₂) = y₃ := by
+    rw [addY, hX, negAddY, hX, hslope, negY_of_isShortNF, hy₃]
+    ring
+  rw [← hX, ← hY]
+  exact ⟨nonsingular_add h₁ h₂ hxy, Point.add_some hxy⟩
+
 -- The chord: for `x₁ ≠ x₂`, `(x₁, y₁) + (x₂, y₂) = (x₃, y₃)` with `ℓ = (y₂ - y₁) / (x₂ - x₁)`,
 -- `x₃ = ℓ ^ 2 - x₁ - x₂` and `y₃ = (x₁ - x₃) * ℓ - y₁`.
 private theorem some_add_some_of_X_ne {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F} (h₁ : W.toAffine.Nonsingular x₁ y₁)
@@ -216,19 +240,7 @@ private theorem some_add_some_of_X_ne {x₁ y₁ x₂ y₂ ℓ x₃ y₃ : F} (h
       Point.some x₁ y₁ h₁ + Point.some x₂ y₂ h₂ = Point.some x₃ y₃ h₃ := by
   have hslope : W.toAffine.slope x₁ x₂ y₁ y₂ = ℓ := by
     rw [slope_of_X_ne hx, hℓ, ← neg_sub y₂, ← neg_sub x₂, neg_div_neg_eq]
-  have hX : W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) = x₃ := by
-    rw [hslope, hx₃, addX, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
-    ring
-  have hY : W.toAffine.addY x₁ x₂ y₁ (W.toAffine.slope x₁ x₂ y₁ y₂) = y₃ := by
-    rw [addY, hX, negAddY, hX, hslope, negY, hy₃, W.a₁_of_isShortNF, W.a₃_of_isShortNF]
-    ring
-  have h₃ : W.toAffine.Nonsingular x₃ y₃ := by
-    rw [← hX, ← hY]
-    exact nonsingular_add h₁ h₂ fun h ↦ hx h.1
-  refine ⟨h₃, ?_⟩
-  rw [Point.add_of_X_ne hx]
-  simp only [Point.some.injEq]
-  exact ⟨hX, hY⟩
+  exact some_add_some_of_slope_eq h₁ h₂ (fun h ↦ hx h.1) hslope hx₃ hy₃
 
 -- The tangent: for `2 * y ≠ 0`, `(x, y) + (x, y) = (x', y')` with `ℓ = (3 * x ^ 2 + a₄) / (2 * y)`,
 -- `x' = ℓ ^ 2 - 2 * x` and `y' = (x - x') * ℓ - y`.
@@ -238,32 +250,19 @@ private theorem some_add_self_of_two_mul_ne {x y ℓ x' y' : F} (h : W.toAffine.
     ∃ h' : W.toAffine.Nonsingular x' y',
       Point.some x y h + Point.some x y h = Point.some x' y' h' := by
   have hneg : y ≠ W.toAffine.negY x y := by
-    rw [negY, W.a₁_of_isShortNF, W.a₃_of_isShortNF]
+    rw [negY_of_isShortNF]
     intro hc
     exact hy (by linear_combination hc)
   have hslope : W.toAffine.slope x x y y = ℓ := by
-    rw [slope_of_Y_ne rfl hneg, hℓ, negY, W.a₁_of_isShortNF, W.a₂_of_isShortNF,
-      W.a₃_of_isShortNF]
+    rw [slope_of_Y_ne rfl hneg, hℓ, negY_of_isShortNF, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
     congr 1 <;> ring
-  have hX : W.toAffine.addX x x (W.toAffine.slope x x y y) = x' := by
-    rw [hslope, hx', addX, W.a₁_of_isShortNF, W.a₂_of_isShortNF]
-    ring
-  have hY : W.toAffine.addY x x y (W.toAffine.slope x x y y) = y' := by
-    rw [addY, hX, negAddY, hX, hslope, negY, hy', W.a₁_of_isShortNF, W.a₃_of_isShortNF]
-    ring
-  have h' : W.toAffine.Nonsingular x' y' := by
-    rw [← hX, ← hY]
-    exact nonsingular_add h h fun hc ↦ hneg hc.2
-  refine ⟨h', ?_⟩
-  rw [Point.add_self_of_Y_ne hneg]
-  simp only [Point.some.injEq]
-  exact ⟨hX, hY⟩
+  exact some_add_some_of_slope_eq h h (fun hc ↦ hneg hc.2) hslope (by rw [hx']; ring) hy'
 
 -- For a point `(x, y)`, `(x, y) + (x, y) = 0` exactly when `2 * y = 0`.
 private theorem some_add_self_eq_zero_iff {x y : F} (h : W.toAffine.Nonsingular x y) :
     Point.some x y h + Point.some x y h = 0 ↔ 2 * y = 0 := by
   have hneg : y = W.toAffine.negY x y ↔ 2 * y = 0 := by
-    rw [negY, W.a₁_of_isShortNF, W.a₃_of_isShortNF]
+    rw [negY_of_isShortNF]
     constructor <;> intro hc <;> linear_combination hc
   refine ⟨fun hP ↦ ?_, fun hy ↦ Point.add_self_of_Y_eq (hneg.mpr hy)⟩
   by_contra hy
@@ -294,16 +293,11 @@ theorem affineAdd_coords (P Q : W.toAffine.Point) :
   · by_cases hx : x₁ = x₂
     · subst hx
       by_cases hy : y₁ = -y₂
-      · have hneg : y₁ = W.toAffine.negY x₁ y₂ := by
-          rw [negY, W.a₁_of_isShortNF, W.a₃_of_isShortNF, hy]
-          ring
+      · have hneg : y₁ = W.toAffine.negY x₁ y₂ := by rwa [negY_of_isShortNF]
         rw [Point.add_of_Y_eq rfl hneg]
         simp only [coords, affineAdd, hy, ↓reduceIte]
         rfl
-      · have hneg : y₁ ≠ W.toAffine.negY x₁ y₂ := by
-          rw [negY, W.a₁_of_isShortNF, W.a₃_of_isShortNF]
-          intro hc
-          exact hy (by linear_combination hc)
+      · have hneg : y₁ ≠ W.toAffine.negY x₁ y₂ := by rwa [negY_of_isShortNF]
         obtain rfl := Y_eq_of_Y_ne h₁.1 h₂.1 rfl hneg
         have h2 : affineAdd W.a₄ (coords (Point.some x₁ y₁ h₁)) (coords (Point.some x₁ y₁ h₂)) =
             affineDouble W.a₄ (coords (Point.some x₁ y₁ h₁)) := by

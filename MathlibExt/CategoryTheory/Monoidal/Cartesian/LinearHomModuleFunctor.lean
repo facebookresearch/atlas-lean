@@ -212,11 +212,10 @@ section Functor
 
 variable [MonoidalClosed C] [HasEqualizers C]
 
-/-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers, the
-module-valued internal Hom is a bifunctor `(ModuleObjCat R)ᵒᵖ ⥤ ModuleObjCat R ⥤ ModuleObjCat R`.
-Its value at `M,N` is `linearHomModule M.unop N`, its covariant maps are `linearHomModulePostcomp`,
-and its contravariant components are `linearHomModulePrecomp`. Both identity and composition laws
-and the interchange/naturality square hold. -/
+/-- For a commutative internal ring `R` in a braided Cartesian closed category with equalizers,
+the bifunctor `(ModuleObjCat R)ᵒᵖ ⥤ ModuleObjCat R ⥤ ModuleObjCat R` with value
+`linearHomModule M.unop N` at `M,N`, covariant maps `linearHomModulePostcomp`, and
+contravariant components `linearHomModulePrecomp`. -/
 def linearHomModuleFunctor : (ModuleObjCat R)ᵒᵖ ⥤ ModuleObjCat R ⥤ ModuleObjCat R where
   obj M :=
     { obj N := linearHomModule M.unop N

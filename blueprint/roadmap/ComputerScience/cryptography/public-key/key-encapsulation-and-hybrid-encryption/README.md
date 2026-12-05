@@ -38,3 +38,14 @@
 - [The one-time-pad data-encapsulation mechanism is correct](otp-dem-correct.md)
 - [The one-time pad term vanishes](cpa-advantage-otp-dem-dem-reduction.md)
 - [CPA security of the ElGamal-style hybrid scheme](pub-cpa-advantage-dh-hybrid-le.md)
+
+## Chosen-ciphertext security of key encapsulation
+
+- [Chosen-ciphertext adversary against a KEM](kemccaadversary.md)
+- [Decapsulation oracle of the KEM CCA experiment](decaps-oracle.md)
+- [KEM CCA experiment with a fixed challenge bit](kem-cca-exp.md)
+- [CCA experiment for key encapsulation](kem-cca-game.md)
+- [KEM CCA advantage](kem-cca-advantage.md)
+- [KEM CCA advantage as half the distinguishing advantage](kem-cca-advantage-eq.md)
+- [CPA adversary against a KEM as a CCA adversary](to-cca.md)
+- [The KEM CPA experiment is the CCA experiment without decapsulation queries](kem-cca-game-to-cca.md)
