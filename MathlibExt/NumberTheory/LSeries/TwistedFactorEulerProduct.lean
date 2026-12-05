@@ -31,6 +31,8 @@ product is Mathlib's `EulerProduct.eulerProduct_hasProd` for the terms of the L-
 ## Main results
 
 * `MetaMathlibExt.twistedFactorCoeff_eulerProduct`.
+* `MetaMathlibExt.twistedFactorCoeff_eulerProduct_of_prime`: the same, from `|γ(p)| ≤ 1` at the
+  primes.
 -/
 
 @[expose] public section
@@ -250,5 +252,28 @@ theorem twistedFactorCoeff_eulerProduct {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*
     refine ⟨by rw [hconv]; exact hs1.convolution hs2, ?_⟩
     rw [hconv, LSeries_convolution' hs1 hs2]
     exact (hasProd_half1 γ hγ hs).mul (hasProd_half2 hD γ hγ hs)
+
+/-- **The Euler product of a twisted factor series, from bounds at primes.** The conclusions of
+`twistedFactorCoeff_eulerProduct` under `|γ(p)| ≤ 1` at every prime `p`, the form of the bound
+that condition (C1) for `G` takes (`norm_coeff_le_dedekindZeta_div_zeta_sq`): since `γ` is
+completely multiplicative, it gives `|γ(n)| ≤ 1` for every `n`. -/
+theorem twistedFactorCoeff_eulerProduct_of_prime {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*₀ ℂ)
+    (hγ : ∀ p : ℕ, p.Prime → ‖γ p‖ ≤ 1) :
+    (toArithmeticFunction (twistedFactorCoeff D γ)).IsMultiplicative ∧
+    (∀ p : ℕ, p.Prime → PowerSeries.mk (fun k => twistedFactorCoeff D γ (p ^ k)) =
+      (1 + PowerSeries.C (γ p * (√(p : ℝ) : ℂ)) * PowerSeries.X) *
+        PowerSeries.mk (fun k => ((kroneckerSym D p : ℂ) * (γ p * (√(p : ℝ) : ℂ))) ^ k)) ∧
+    ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable (twistedFactorCoeff D γ) s ∧
+      HasProd (fun p : Nat.Primes => (1 + γ p * (√((p : ℕ) : ℝ) : ℂ) * ((p : ℕ) : ℂ) ^ (-s)) *
+        (1 - (kroneckerSym D (p : ℕ) : ℂ) * (γ p * (√((p : ℕ) : ℝ) : ℂ)) *
+          ((p : ℕ) : ℂ) ^ (-s))⁻¹) (LSeries (twistedFactorCoeff D γ) s) := by
+  refine twistedFactorCoeff_eulerProduct hD γ fun n => ?_
+  induction n using Nat.recOnMul with
+  | zero => simp
+  | one => simp
+  | prime p hp => exact hγ p hp
+  | mul a b ha hb =>
+    rw [map_mul, norm_mul]
+    exact (mul_le_mul ha hb (norm_nonneg _) zero_le_one).trans (by norm_num)
 
 end MetaMathlibExt
