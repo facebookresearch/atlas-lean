@@ -40,7 +40,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 
-namespace AugmentedRightDerivedTorsionTests
+attribute [local instance 100] Functor.preservesFiniteLimits_of_preservesHomology
+  Functor.preservesFiniteColimits_of_preservesHomology
+
+namespace MathlibExtTest.AugmentedRightDerivedTorsionTests
 
 private instance : Fact (Nat.Prime 3) := ⟨by decide⟩
 
@@ -378,7 +381,7 @@ example : splitSequence.g.hom (splitSequence.f.hom (2 : ZMod 3)) = 0 := by
   exact h
 
 example : (splitSequence.map U).ShortExact :=
-  Functor.rightDerivedPrecompShortExact U splitSequence splitSequence_exact
+  splitSequence_exact.map_of_exact U
 
 example (n : ℕ) :
     ((U ⋙ F).rightDerivedConnecting n).app ⟨splitSequence, splitSequence_exact⟩ ≫
@@ -386,7 +389,7 @@ example (n : ℕ) :
       (Functor.rightDerivedPrecompHomOfPreservesHomology U F n).app splitSequence.X₃ ≫
         (F.rightDerivedConnecting n).app
           ⟨splitSequence.map U,
-            Functor.rightDerivedPrecompShortExact U splitSequence splitSequence_exact⟩ :=
+            splitSequence_exact.map_of_exact U⟩ :=
   Functor.rightDerivedPrecompHomOfPreservesHomology_connecting U F n
     splitSequence splitSequence_exact
 
@@ -403,4 +406,4 @@ example (n : ℕ) :
       Functor.rightDerivedPrecompHomOfPreservesHomology U F n :=
   Functor.rightDerivedPrecompDeltaHomOfPreservesHomology_app U F n
 
-end AugmentedRightDerivedTorsionTests
+end MathlibExtTest.AugmentedRightDerivedTorsionTests

@@ -30,6 +30,9 @@ hypothesis on `L`.
 noncomputable section
 open CategoryTheory CategoryTheory.Limits
 
+attribute [local instance 100] Functor.preservesFiniteLimits_of_preservesHomology
+  Functor.preservesFiniteColimits_of_preservesHomology
+
 universe uC vC uD vD uA vA
 
 namespace CategoryTheory.Functor
@@ -39,15 +42,6 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C] [HasInjectiveResolutions C]
   {A : Type uA} [Category.{vA} A] [Abelian A]
   (U : C ⥤ D) [U.Additive] [U.PreservesHomology]
   (L : D ⥤ A) [L.Additive]
-
-omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] in
-/-- For abelian `C,D` and additive homology-preserving `U : C → D`, the image `U(X₁) → U(X₂) →
-U(X₃)` of a short exact sequence `S : X₁ → X₂ → X₃` is short exact. -/
-theorem rightDerivedPrecompShortExact (S : ShortComplex C) (hS : S.ShortExact) :
-    (S.map U).ShortExact := by
-  let : PreservesFiniteLimits U := preservesFiniteLimits_of_preservesHomology U
-  let : PreservesFiniteColimits U := preservesFiniteColimits_of_preservesHomology U
-  exact hS.map_of_exact U
 
 /-- Let `C,D,A` be abelian, with injective resolutions in `C,D`, `U : C → D` additive and preserving
 homology, and `L : D → A` additive. For a short exact `S : X₁ → X₂ → X₃`, the directional
@@ -59,7 +53,7 @@ theorem rightDerivedPrecompHomOfPreservesHomology_connecting
     ((U ⋙ L).rightDerivedConnecting n).app ⟨S, hS⟩ ≫
         (rightDerivedPrecompHomOfPreservesHomology U L (n + 1)).app S.X₁ =
       (rightDerivedPrecompHomOfPreservesHomology U L n).app S.X₃ ≫
-        (L.rightDerivedConnecting n).app ⟨S.map U, rightDerivedPrecompShortExact U S hS⟩ := by
+        (L.rightDerivedConnecting n).app ⟨S.map U, hS.map_of_exact U⟩ := by
   let H := RightDerived.HorseshoeData.ofEndpoints S hS
     (injectiveResolution S.X₁) (injectiveResolution S.X₃)
   let M := U.mapHomologicalComplex (ComplexShape.up ℕ)
@@ -127,7 +121,7 @@ theorem rightDerivedPrecompHomOfPreservesHomology_connecting
   let a₃ := H.res₃.isoRightDerivedObj (U ⋙ L) n
   let dF := ((U ⋙ L).rightDerivedConnecting n).app ⟨S, hS⟩
   let dL := (L.rightDerivedConnecting n).app
-    ⟨S.map U, rightDerivedPrecompShortExact U S hS⟩
+    ⟨S.map U, hS.map_of_exact U⟩
   have hMiddle : dLow ≫ b₁ = b₃ ≫ dHigh :=
     HomologicalComplex.HomologySequence.δ_naturality φ hLow hQ n (n + 1) rfl
   have hLast : dHigh ≫ q₁ = q₃ ≫ dL := by
@@ -144,7 +138,7 @@ theorem rightDerivedPrecompHomOfPreservesHomology_connecting
       change QuasiIso (mapCochainCoaugmentation U H.res₃.ι)
       exact mapCochainCoaugmentation_quasiIso U H.res₃.ι
     have h := L.augmentedResolutionToRightDerivedHom_connecting
-      (S.map U) (rightDerivedPrecompShortExact U S hS) P κ₁ κ₂ κ₃ hf hg hQ n
+      (S.map U) (hS.map_of_exact U) P κ₁ κ₂ κ₃ hf hg hQ n
     dsimp only [q₁, q₃, dHigh, dL, P, M, Q, κ₁, κ₃,
       RightDerived.HorseshoeData.diagram, ShortComplex.map_X₁, ShortComplex.map_X₃] at h ⊢
     exact h
@@ -175,7 +169,7 @@ connecting-map squares form a morphism from the delta-functor of `U ⋙ L` to th
 delta-functor of `L` precomposed with `U`. -/
 def rightDerivedPrecompDeltaHomOfPreservesHomology :
     (U ⋙ L).rightDerivedDeltaFunctor ⟶
-      CohomologicalDeltaFunctor.precompose U (rightDerivedPrecompShortExact U)
+      CohomologicalDeltaFunctor.precompose U (RightDerived.precompShortExact U)
         L.rightDerivedDeltaFunctor :=
   CohomologicalDeltaFunctor.homMk C A
     (fun n => rightDerivedPrecompHomOfPreservesHomology U L n)

@@ -4,8 +4,8 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComplexPrecomposition.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "18e9c4ecc226c2a1ab9008271e64041cfe2d6c367014492d21aabdfc434b1dfa",
-      "rationale": "Retain the complete augmented complex-precomposition property and its original native augmentation proof, coaugmentation quasi-isomorphisms, preservation equation, arbitrary degrees, and independent category object and morphism universes. Use the fully qualified existing AlgebraicTopology.CosimplicialCup.complexPrecompositionIso compatibility definition, whose unchanged map is the native NatIso.mapHomologicalComplex and Functor.mapHomologicalComplexCompIso composite, with the original grouping. Preserve all public declaration names and mathematical premises, legal credits and authentic upstream fields. This is a Source qualification repair; receiving Native compilation is pending.",
+      "published_sha256": "bf869fda662da3d7b917b7bfe9e12f4e6b29d6fa5b35816c8cea0da506e63e9e",
+      "rationale": "State the augmentation-compatible complex-precomposition square directly as one theorem. Replace Prop/two-arrow encodings and the cosimplicial namespace compatibility wrapper by the native Functor.mapHomologicalComplexCompIso alpha.symm expression. Preserve the original source-functor preservation hypotheses, quasi-isomorphic coaugmentations, actual complex map and comparison directions, all degrees and independent universes; old interfaces remain historical.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e1cb00cbd1ef60b3276801cb9b1ee764f3e1c0858248240d60a9c172f22e8e99"
     }

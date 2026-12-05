@@ -733,8 +733,8 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionConnecting.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "cbe3f6f573df0b7f8069a0a72d9ee286b987c8857823de41e6a441be58ded2dc",
-      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Noncomment Lean tokens and proof bodies are unchanged.",
+      "published_sha256": "4ba8d00d7d5b1d06e4aa6a33f37dd69a1c09f938de820b7d74e064215182a276",
+      "rationale": "Use native ShortComplex.ShortExact.map_of_exact and the inherited RightDerived.precompShortExact with locally earned finite-limit and finite-colimit preservation. Remove the duplicate rightDerivedPrecompShortExact alias while preserving the directional connecting equation and delta-functor morphism; no injective-preservation hypothesis on the source change or exactness hypothesis on the coefficient functor is added.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ac831f5d0cce715f762adb2f3c23a5834a2b7120b102e3336bbf6972f3d1dd8d"
     },

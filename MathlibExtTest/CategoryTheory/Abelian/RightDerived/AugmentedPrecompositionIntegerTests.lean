@@ -111,10 +111,14 @@ example : HomologicalComplex.homologyMap
       ((U.mapHomologicalComplex (ComplexShape.up ℕ)).obj I) ρ 0 :=
   B.augmentedResolutionToRightDerivedHom_iso ρ κ e augmentation_equation 0
 
-example : augmentedComplexPrecompositionProperty U B α I (𝟙 I) (by infer_instance)
-    K κ (by infer_instance) e 0 :=
-  augmentedComplexPrecompositionProperty_of_augmentation U B α I (𝟙 I)
-    (by infer_instance) K κ (by infer_instance) e augmentation_equation 0
+example : HomologicalComplex.homologyMap
+      ((((Functor.mapHomologicalComplexCompIso α.symm (ComplexShape.up ℕ)).app I).symm ≪≫
+        (B.mapHomologicalComplex (ComplexShape.up ℕ)).mapIso e).hom) 0 ≫
+      B.augmentedResolutionToRightDerivedHom K κ 0 =
+    U.augmentedResolutionToRightDerivedHom I (𝟙 I) 0 ≫
+      (rightDerivedPrecompIsoOfIso U B α 0).hom.app V :=
+  augmentedComplexPrecomposition_of_augmentation U B α I (𝟙 I)
+    K κ e augmentation_equation 0
 
 example : ((HomologicalComplex.singleMapHomologicalComplex U (ComplexShape.up ℕ) 0).inv.app V ≫
       (U.mapHomologicalComplex (ComplexShape.up ℕ)).map (𝟙 I)) ≫
