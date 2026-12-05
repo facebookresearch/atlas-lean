@@ -48,8 +48,8 @@ cut query. `Run.IsLegal` states the selection rules, including the forced pick a
   disjoint pieces whose union is exactly `[0, 1]`.
 * `Run.IsLegal.isEnvyFree_allocation` and `Run.IsLegal.isProportional_allocation`: every legal
   run is envy-free and proportional.
-* `exists_isLegal`: every profile has a legal run, namely `canonicalRun`, which breaks ties
-  towards the smallest index; `selfridgeConway` is its allocation.
+* `exists_isLegal`: every profile has a legal run, namely `canonicalRun`, which chooses the
+  smallest index among tied legal choices; `selfridgeConway` is its allocation.
 * `Run.allocation_eq_union_cells`: each agent's share is the union of two cells whose ends are
   `0`, `1` or one of the run's cut points.
 
@@ -161,11 +161,11 @@ noncomputable def cutPoints : Finset ℝ :=
   {(cutterPieces V).x₁, (cutterPieces V).x₂, trimCut V ρ.top,
     (scrapPieces V ρ.top (ρ.pick 2)).x₁, (scrapPieces V ρ.top (ρ.pick 2)).x₂}
 
-/-- **Legal runs.** The selection rules of the Selfridge–Conway protocol, in the order the
-agents act. Ties are allowed: the trimmer may name any piece it values most, and every pick
-may be any piece of largest value among those still available. Stage-1 picks are a bijection,
-so the cutter gets the piece left by the chooser and the trimmer; likewise the scrap cutter gets
-the scrap piece left by the recipient and the cutter. -/
+/-- **Legal runs.** The trimmer may name any largest piece. The chooser picks a favorite; the
+trimmer then picks a remaining favorite, except that after a strict trim it must take the trimmed
+piece if the chooser left it, even when another remaining piece has the same value. The cutter
+gets the last piece. In stage 2 the recipient picks a favorite scrap, the cutter picks a remaining
+favorite, and the scrap cutter gets the last one. -/
 structure IsLegal : Prop where
   /-- The trimmer names a piece it values most. -/
   top_isLargest : IsLargest (trimmerValues V) ρ.top
@@ -316,8 +316,7 @@ theorem first_cutter (m : Fin 3) :
   rw [h.measureReal_firstPiece_pick_zero, ← measureReal_cutterPieces V m]
   exact measureReal_mono (stagePiece_subset_piece h.top_isLargest m)
 
-/-- Stage 1 is envy-free for the trimmer: it holds a piece worth the runner-up value, and no
-piece is worth more. -/
+/-- In a legal run the trimmer weakly prefers its stage-1 pick to every stage-1 piece. -/
 theorem first_trimmer (m : Fin 3) :
     (V 1).measure.real (ρ.firstPiece V m) ≤ (V 1).measure.real (ρ.firstPiece V (ρ.pick 1)) := by
   have hD := cutterPieces_isOrdered V
@@ -580,7 +579,7 @@ noncomputable def canonicalRecipientScrapPick : Fin 3 :=
 noncomputable def canonicalCutterScrapPick : Fin 3 :=
   bestOther (fun n => (V 0).measure.real (canonicalScrapPiece V n)) (canonicalRecipientScrapPick V)
 
-/-- The **canonical run**, which breaks every tie towards the smallest index. -/
+/-- The canonical run takes the smallest index among legal choices whenever values tie. -/
 noncomputable def canonicalRun : Run where
   top := canonicalTop V
   pick := ![third (canonicalTrimmerPick V) (canonicalChooserPick V), canonicalTrimmerPick V,

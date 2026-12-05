@@ -26,7 +26,8 @@ Three profiles built from `unif` and `rightHalf`.
 * **Nonempty trimming** (`profileB`: `unif` cutter, `rightHalf` trimmer, `unif` chooser). The
   trimmer trims `(2/3, 1]` at `5/6`; the chooser takes `[0, 1/3]` (tied with `(1/3, 2/3]`), the
   trimmer must take the trimmed piece, the chooser trisects the trimmings at `8/9` and `17/18`.
-  The run `runB` is legal, its allocation is computed, and it is envy-free and proportional.
+  The canonical run equals `runB`, including its scrap picks (`canonicalRun_profileB`); its
+  allocation is computed and shown to be envy-free and proportional.
   The run `runB_bad`, in which the trimmer leaves the trimmed piece to the cutter, breaks only
   the forced-pick rule; it is not envy-free, so that rule cannot be dropped.
 * **The cutter may envy a scrap piece alone** (`profileC`: `rightHalf` cutter, `unif` trimmer and
@@ -216,6 +217,29 @@ theorem runB_scrapPiece : runB.scrapPiece profileB =
   rw [scrapPieces_profileB]
   funext n
   fin_cases n <;> rfl
+
+/-- With nonempty trimmings, the canonical run gives the trimmed piece to the trimmer and
+assigns the scraps to recipient, cutter and scrap cutter in that order. -/
+theorem canonicalRun_profileB : canonicalRun profileB = runB := by
+  have ht : canonicalTop profileB = 2 := by
+    rw [canonicalTop, trimmerValues_profileB]
+    norm_num [argmax3]
+  have hc : canonicalChooserPick profileB = 0 := by
+    rw [canonicalChooserPick, ht, stagePiece_profileB]
+    norm_num [argmax3, profileB, unif_Icc, unif_Ioc]
+  have htrim : canonicalTrimmerPick profileB = 2 := by
+    rw [canonicalTrimmerPick, ht, hc, ite_eq_left ⟨trims_profileB, by decide⟩]
+  have hs : canonicalScrapPiece profileB = runB.scrapPiece profileB := by
+    rw [canonicalScrapPiece, ht, hc]
+    rfl
+  have hr : canonicalRecipientScrapPick profileB = 0 := by
+    rw [canonicalRecipientScrapPick, ht, hc, hs, runB_scrapPiece]
+    norm_num [recipient, argmax3, profileB, rightHalf_Ioc]
+  have h0 : canonicalCutterScrapPick profileB = 1 := by
+    rw [canonicalCutterScrapPick, hr, hs, runB_scrapPiece]
+    norm_num [bestOther, otherLo, otherHi, profileB, unif_Ioc]
+  rw [canonicalRun, ht, hc, htrim, hr, h0]
+  rfl
 
 theorem runB_recipient : runB.recipient = 1 := rfl
 
