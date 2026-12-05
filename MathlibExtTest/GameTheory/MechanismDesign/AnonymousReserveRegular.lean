@@ -168,7 +168,8 @@ example : ¬ IsAdmissible (fun _ : Fin 1 => (2 : ℝ≥0∞) • Measure.dirac (
 example : anonymousPricingBenchmark (fun _ : Fin 0 => Measure.dirac (1 : ℝ)) = 0 := by
   simp [anonymousPricingBenchmark, anonymousReceipt]
 
-/-- A one-bidder law with atoms `4^k` of mass `2^-(k+1)`: every price `4^k` earns `2^k / 2`. -/
+/-- A one-bidder law with atoms `4^k` of mass `2^-(k+1)`. At price `4^k` the atom at that
+price alone contributes `2^k / 2`; all higher atoms also buy. -/
 noncomputable def heavyLaw : Measure ℝ :=
   Measure.sum fun k : ℕ => ((2 : ℝ≥0∞)⁻¹ ^ (k + 1)) • Measure.dirac ((4 : ℝ) ^ k)
 
@@ -184,6 +185,25 @@ theorem le_heavyLaw_Ici (k : ℕ) : (2 : ℝ≥0∞)⁻¹ ^ (k + 1) ≤ heavyLaw
   rw [heavyLaw, Measure.sum_apply _ measurableSet_Ici]
   refine le_trans ?_ (le_tsum _ k)
   simp [Measure.dirac_apply' _ measurableSet_Ici]
+
+-- Only the atom at 1 lies below price 4. The sale includes all the atoms from 4 upwards,
+-- not only the atom at 4.
+private theorem heavyLaw_Iio_four : heavyLaw (Iio (4 : ℝ)) = (2 : ℝ≥0∞)⁻¹ := by
+  rw [heavyLaw, Measure.sum_apply _ measurableSet_Iio, tsum_eq_single 0]
+  · norm_num [smul_apply, Measure.dirac_apply' _ measurableSet_Iio]
+  · intro j hj
+    have hge : (4 : ℝ) ≤ 4 ^ j := by
+      calc (4 : ℝ) = 4 ^ 1 := by norm_num
+           _ ≤ 4 ^ j := pow_le_pow_right₀ (by norm_num) (Nat.one_le_iff_ne_zero.mpr hj)
+    simp [Measure.dirac_apply' _ measurableSet_Iio, not_lt_of_ge hge]
+
+example : 1 - heavyLaw.real (Iio 4) = 1 / 2 ∧
+    (∫ b, anonymousReceipt 4 b ∂Measure.pi (fun _ : Fin 1 => heavyLaw)) = 2 := by
+  have h : heavyLaw.real (Iio 4) = 1 / 2 := by
+    rw [measureReal_def, heavyLaw_Iio_four]
+    norm_num
+  rw [expectedAnonymousRevenue_eq]
+  norm_num [h]
 
 -- Finite `AP`: this one-bidder market has `AP = ∞` and is excluded.
 example : anonymousPricingBenchmark (fun _ : Fin 1 => heavyLaw) = ⊤ ∧
