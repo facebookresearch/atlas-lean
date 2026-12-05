@@ -32,7 +32,8 @@ statements fit together:
 * the maximum weight of a matching is `maxWelfare` of the unit-demand profile
   (`isGreatest_matchingWeightValues_maxWelfare`), so unit-demand VCG payments are matching
   pivots (`vcgPayment_unitDemand_eq`);
-* the grand-bundle auction is an `n`-approximation of `maxWelfare`
+* for normalized, monotone valuations, maximum welfare is at most the number of bidders times
+  the welfare of giving the grand bundle to a highest bidder
   (`maxWelfare_le_card_mul_grandBundleWelfare`);
 * the witness `unitDemandPair` is `unitDemand` with all weights one
   (`unitDemandPair_eq_unitDemand`), so it inherits the hierarchy theorems.
@@ -113,7 +114,9 @@ theorem vcgPayment_unitDemand_mem {ι M : Type*} [Fintype ι] [DecidableEq ι] [
 
 /-! ### The grand-bundle auction against the optimum -/
 
-/-- **The grand-bundle auction is an `n`-approximation of `maxWelfare`.** -/
+/-- For normalized, monotone valuations, if `w` always picks a highest grand-bundle bid,
+maximum feasible welfare is at most the number of bidders times the welfare from giving
+the grand bundle to that winner. -/
 theorem maxWelfare_le_card_mul_grandBundleWelfare {ι M : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype M] {w : (ι → ℝ) → ι} (hw : ∀ (t : ι → ℝ) (j : ι), t j ≤ t (w t))
     {v : ι → Finset M → ℝ} (hmono : ∀ i, Monotone (v i)) (hnorm : ∀ i, v i ∅ = 0) :
@@ -313,5 +316,25 @@ example {w : (Fin 2 → ℝ) → Fin 2} (hw : ∀ (t : Fin 2 → ℝ) (j : Fin 2
   have h := maxWelfare_le_card_mul_grandBundleWelfare hw (fun i => unitDemand_mono (conflictW i))
     (fun i => unitDemand_empty (conflictW i))
   rwa [conflict_maxWelfare, Fintype.card_fin, Nat.cast_ofNat] at h
+
+-- Each bidder values either singleton at 4, but the pair at only 1 or 2. The profile is
+-- normalized, not monotone: even a highest-bid winner fails the factor-two guarantee.
+private def smallerPair (i : Fin 2) (S : Finset (Fin 2)) : ℝ :=
+  if S.card = 1 then 4 else if S.card = 2 then (if i = 0 then 1 else 2) else 0
+
+example {w : (Fin 2 → ℝ) → Fin 2} (hw : ∀ (t : Fin 2 → ℝ) (j : Fin 2), t j ≤ t (w t)) :
+    (∑ i, smallerPair i (grandBundleAllocation w smallerPair i)) = 2 ∧
+      2 * (∑ i, smallerPair i (grandBundleAllocation w smallerPair i)) <
+        maxWelfare smallerPair := by
+  have hmax : smallerPair 1 univ ≤ smallerPair (w (grandBundleBids smallerPair)) univ :=
+    hw (grandBundleBids smallerPair) 1
+  have hle (i : Fin 2) : smallerPair i univ ≤ 2 := by fin_cases i <;> norm_num [smallerPair]
+  have htwo : (∑ i, smallerPair i (grandBundleAllocation w smallerPair i)) = 2 := by
+    rw [grandBundleWelfare_eq w (by simp [smallerPair])]
+    exact le_antisymm (hle _) (by simpa [smallerPair] using hmax)
+  have hsplit := welfare_le_maxWelfare smallerPair swapAllocation
+  rw [Fin.sum_univ_two] at hsplit
+  norm_num [swapAllocation, smallerPair] at hsplit
+  exact ⟨htwo, by rw [htwo]; linarith⟩
 
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction.CourseClient
