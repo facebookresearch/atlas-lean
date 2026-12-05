@@ -523,6 +523,15 @@ private theorem kap_extend_free_summand {R : Type*} [CommRing R] [IsLocalRing R]
     exact Submodule.add_mem _ h1 h2
   exact ⟨u ∪ D.subtype '' v, E.map D.subtype, Set.subset_union_left, hliU, hcompl, hmemx⟩
 
+/-- A module with a linearly independent set `u` whose span is `⊤` is free. -/
+private theorem kap_free_of_linearIndepOn_span_eq_top {R : Type*} {M : Type*} [Ring R]
+    [AddCommGroup M] [Module R M] {u : Set M} (hli : LinearIndepOn R id u)
+    (htop : Submodule.span R u = ⊤) : Module.Free R M := by
+  have hspanU : ⊤ ≤ Submodule.span R (Set.range (Subtype.val : ↥u → M)) := by
+    rw [Subtype.range_coe]
+    exact le_of_eq htop.symm
+  exact Module.Free.of_basis (Module.Basis.mk hli.linearIndependent hspanU)
+
 -- N9a. countably generated projective modules over a local ring are free
 private theorem kap_free_of_projective_of_countable_span {R : Type*} [CommRing R] [IsLocalRing R]
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Projective R M]
@@ -573,11 +582,7 @@ private theorem kap_free_of_projective_of_countable_span {R : Type*} [CommRing R
     rw [eq_top_iff, ← hspanf, Submodule.span_le]
     rintro y ⟨n, rfl⟩
     exact hfn n
-  have hspanU : ⊤ ≤ Submodule.span R
-      (Set.range (Subtype.val : ↥(⋃ n, (seq n).val.1) → M)) := by
-    rw [Subtype.range_coe]
-    exact le_of_eq htop.symm
-  exact Module.Free.of_basis (Module.Basis.mk hLIU.linearIndependent hspanU)
+  exact kap_free_of_linearIndepOn_span_eq_top hLIU htop
 
 -- N9b. submodule form of the countable case
 private theorem kap_exists_basis_of_countable_span {R : Type*} [CommRing R] [IsLocalRing R]
@@ -598,6 +603,20 @@ private theorem kap_exists_basis_of_countable_span {R : Type*} [CommRing R] [IsL
       LinearIndependent.map' b.linearIndependent _ (Submodule.ker_subtype _)
     exact hli.linearIndepOn_id
   · rw [Set.range_comp, Submodule.span_image, b.span_eq, Submodule.map_subtype_top]
+
+/-- If `J` is closed under taking supports of `s`, where `s` splits
+`Finsupp.linearCombination R id`, and `J ⊆ K`, then for every `v ∈ span R K` the element
+`v - kapProj s J v` lies in `span R K ⊓ ker (kapProj s J)`. -/
+private theorem kap_sub_kapProj_mem {R : Type*} {M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M]
+    (s : M →ₗ[R] (M →₀ R)) (hs : Finsupp.linearCombination R id ∘ₗ s = LinearMap.id)
+    {J K : Set M} (hJ : ∀ p ∈ J, ↑(s p).support ⊆ J) (hJK : J ⊆ K)
+    {v : M} (hv : v ∈ Submodule.span R K) :
+    v - kapProj s J v ∈ Submodule.span R K ⊓ LinearMap.ker (kapProj s J) := by
+  obtain ⟨hmemJ, hfixJ⟩ := kap_kapProj_facts s hs J
+  refine ⟨Submodule.sub_mem _ hv (Submodule.span_mono hJK (hmemJ v)), ?_⟩
+  change kapProj s J (v - kapProj s J v) = 0
+  rw [map_sub, hfixJ hJ _ (hmemJ v), sub_self]
 
 -- N11. the complement of a closed span inside a larger closed span
 private theorem kap_closed_complement_facts {R : Type*} {M : Type*} [CommRing R]
@@ -636,14 +655,9 @@ private theorem kap_closed_complement_facts {R : Type*} {M : Type*} [CommRing R]
     · rw [Submodule.span_le]
       intro x hx
       have hπx : kapProj s J x ∈ Submodule.span R J := hmemJ x
-      have hππ : kapProj s J (kapProj s J x) = kapProj s J x := hfixJ hJ _ (hmemJ x)
-      have hker : x - kapProj s J x ∈ LinearMap.ker (kapProj s J) := by
-        change kapProj s J (x - kapProj s J x) = 0
-        rw [map_sub, hππ, sub_self]
       have hmem : x - kapProj s J x ∈
           Submodule.span R (J ∪ J₁) ⊓ LinearMap.ker (kapProj s J) :=
-        ⟨Submodule.sub_mem _ (Submodule.subset_span hx)
-          (Submodule.span_mono Set.subset_union_left (hmemJ x)), hker⟩
+        kap_sub_kapProj_mem s hs hJ Set.subset_union_left (Submodule.subset_span hx)
       have hsplit : kapProj s J x + (x - kapProj s J x) = x := add_sub_cancel _ _
       rw [← hsplit]
       exact Submodule.mem_sup.mpr ⟨_, hπx, _, hmem, rfl⟩
@@ -652,18 +666,7 @@ private theorem kap_closed_complement_facts {R : Type*} {M : Type*} [CommRing R]
     apply kap_projective_of_retract _
         (((LinearMap.id - kapProj s J : M →ₗ[R] M)) ∘ₗ kapProj s (J ∪ J₁))
     · intro x
-      refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
-      · change (((LinearMap.id - kapProj s J : M →ₗ[R] M)) ∘ₗ kapProj s (J ∪ J₁)) x ∈ _
-        rw [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply]
-        exact Submodule.sub_mem _
-          (hmemJ' x)
-          (Submodule.span_mono Set.subset_union_left (hmemJ _))
-      · change kapProj s J ((((LinearMap.id - kapProj s J : M →ₗ[R] M)) ∘ₗ kapProj s (J ∪ J₁)) x) =
-          0
-        rw [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply, map_sub]
-        have hpp : kapProj s J (kapProj s J (kapProj s (J ∪ J₁) x)) =
-            kapProj s J (kapProj s (J ∪ J₁) x) := hfixJ hJ _ (hmemJ _)
-        rw [hpp, sub_self]
+      exact kap_sub_kapProj_mem s hs hJ Set.subset_union_left (hmemJ' x)
     · intro x
       obtain ⟨hxspan, hxker⟩ := Submodule.mem_inf.mp x.property
       rw [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply]
@@ -697,14 +700,8 @@ private theorem kap_closed_complement_facts {R : Type*} {M : Type*} [CommRing R]
       rwa [hxeq] at himg
     · rw [Submodule.span_le]
       rintro y ⟨j, hjJ₁, rfl⟩
-      refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
-      · rw [LinearMap.sub_apply, LinearMap.id_apply]
-        exact Submodule.sub_mem _ (Submodule.subset_span (Set.mem_union_right _ hjJ₁))
-          (Submodule.span_mono Set.subset_union_left (hmemJ _))
-      · change kapProj s J (((LinearMap.id - kapProj s J : M →ₗ[R] M)) j) = 0
-        rw [LinearMap.sub_apply, LinearMap.id_apply, map_sub]
-        have hjj : kapProj s J (kapProj s J j) = kapProj s J j := hfixJ hJ _ (hmemJ j)
-        rw [hjj, sub_self]
+      exact kap_sub_kapProj_mem s hs hJ Set.subset_union_left
+        (Submodule.subset_span (Set.mem_union_right _ hjJ₁))
   exact ⟨hdisj, hsup, hCproj, hCeq⟩
 
 -- N13. extend a closed pair to absorb one more point
@@ -825,10 +822,7 @@ private theorem kap_projective_local_free_aux {R : Type*} {M : Type*} [CommRing 
     exact (Prod.mk_le_mk.mp hge).1 hmJ'
   have htop : Submodule.span R b = ⊤ := by
     rw [hJb.2.2, hJuniv, Submodule.span_univ]
-  have hspanU : ⊤ ≤ Submodule.span R (Set.range (Subtype.val : ↥b → M)) := by
-    rw [Subtype.range_coe]
-    exact le_of_eq htop.symm
-  exact Module.Free.of_basis (Module.Basis.mk hJb.2.1.linearIndependent hspanU)
+  exact kap_free_of_linearIndepOn_span_eq_top hJb.2.1 htop
 
 end MathlibExt.Kaplansky
 
