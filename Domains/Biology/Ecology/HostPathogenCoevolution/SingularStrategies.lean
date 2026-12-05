@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Dynamics.PlanarTraceCrossing
+public import Domains.Biology.Dynamics.PlanarStability
 public import Domains.Biology.Ecology.HostPathogenCoevolution.HostDimorphism
 public import Domains.Biology.Ecology.HostPathogenCoevolution.TwoStrains
 
@@ -31,7 +31,7 @@ the two-host community.
   `Params.infection_threshold`, `Params.endemic_globallyAsymptoticallyStable`,
   `Params.hostInvasion_substitution`, `Params.pathogenInvasion_substitution`,
   `Params.continuouslyStable`, `Params.hostBranching`, `Params.pathogenBranching`,
-  `Domains.Biology.Dynamics.PlanarTraceCrossing.eigenvalues_cross_imaginaryAxis` for the
+  `MathlibExt.Biology.Dynamics.PlanarStability.eigenvalues_cross_imaginaryAxis` for the
   Jacobian of the canonical equation, `Params.twoHost_globallyAsymptoticallyStable` and
   `Params.twoHost_continuouslyStable`.
 
@@ -104,7 +104,7 @@ transmission rate `β`:
    at `p₀`, then near `p₀` the eigenvalues of `J p` are a non-real complex-conjugate pair with
    real part `tr J p / 2`, `J p` is Hurwitz before `p₀` and has an eigenvalue with positive real
    part after it, and at `p₀` both eigenvalues are purely imaginary and nonzero
-   (`Domains.Biology.Dynamics.PlanarTraceCrossing.eigenvalues_cross_imaginaryAxis`).
+   (`MathlibExt.Biology.Dynamics.PlanarStability.eigenvalues_cross_imaginaryAxis`).
 5. *Two host strains.* If `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0` differ, every equilibrium of the
    two-host model with positive components is Lyapunov stable relative to the open positive
    orthant and attracts every solution starting there
@@ -257,7 +257,7 @@ theorem coevolution_singularStrategies :
       pathogenInvasion_substitution hb hα hβ hb0 hα0 hβ0 hR⟩,
     fun P x₁ x₂ μ₁ σ₁ μ₂ σ₂ hb hα hβ hβ0 hg₁ hg₂ hdet htr => ?_,
     fun Pf x₁ x₂ μ₁ σ₁ μ₂ σ₂ p₀ J _ hJ hdet htr hneg hpos =>
-      Domains.Biology.Dynamics.PlanarTraceCrossing.eigenvalues_cross_imaginaryAxis hJ hdet htr
+      MathlibExt.Biology.Dynamics.PlanarStability.eigenvalues_cross_imaginaryAxis hJ hdet htr
         hneg hpos,
     fun P x₁₁ x₁₂ x₂ a₁ a₂ c hβ₁ hβ₂ hβ ha₁ ha₂ hc e₁ e₂ e₃ =>
       twoHost_globallyAsymptoticallyStable hβ₁ hβ₂ hβ ha₁ ha₂ hc e₁ e₂ e₃,
