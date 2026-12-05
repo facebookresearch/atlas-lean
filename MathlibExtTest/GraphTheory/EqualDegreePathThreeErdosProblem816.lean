@@ -45,11 +45,22 @@ example : HasEqualDegreePathThree (⊤ : SimpleGraph (Fin 4)) := by
 example (G : SimpleGraph (Fin (2 * 600 + 1))) (h : 600 ^ 2 + 600 + 1 ≤ G.edgeSet.ncard) :
     HasEqualDegreePathThree G := equalDegreePathThree_holds 600 (by decide) G h
 
+-- The general theorem at its least case `n = 2`; at `n = 1` the triangle above fails.
+example (G : SimpleGraph (Fin (2 * 2 + 1))) (h : 2 ^ 2 + 2 + 1 ≤ G.edgeSet.ncard) :
+    HasEqualDegreePathThree G := hasEqualDegreePathThree_of_two_le (by decide) G h
+
 /--
 info: 'MathlibExt.GraphTheory.EqualDegreePathThreeErdosProblem816Wanted.equalDegreePathThree_holds'
 depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms equalDegreePathThree_holds
+
+/--
+info: 'MathlibExt.GraphTheory.EqualDegreePathThreeErdosProblem816Wanted.hasEqualDegreePathThree_of_two_le'
+depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms hasEqualDegreePathThree_of_two_le
 
 end MathlibExtTest.GraphTheory.EqualDegreePathThree
