@@ -9,7 +9,7 @@ Start from the equal division, which is proportional, and compute a fractionally
 ## Depends on
 
 - [Fair division of mixed goods and chores](mixed-goods-and-chores-model.md)
-- [Pareto-optimal allocation](../../../not-yet-classified/part-01/indivisible/is-pareto-optimal.md)
+- [Pareto-optimal allocation](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-pareto-optimal.md)
 
 ## Sources
 

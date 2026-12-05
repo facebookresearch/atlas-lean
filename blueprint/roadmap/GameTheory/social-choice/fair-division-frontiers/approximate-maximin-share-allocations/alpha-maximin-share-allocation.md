@@ -4,7 +4,7 @@ Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set
 
 ## Depends on
 
-- [Maximin share](../../../not-yet-classified/part-01/indivisible/maximin-share.md)
+- [Maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md)
 
 ## Sources
 

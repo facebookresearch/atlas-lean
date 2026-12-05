@@ -13,7 +13,8 @@ Root $T$ and let $T_v$ be the vertex set of the subtree below $v$ and $C(v) = w(
 
 ## Proof depends on
 
-- [Lowest common ancestors via range minimum queries](../../../../data-structures/range-query-structures/advanced-data-structures/lowest-common-ancestors-via-range-minimum.md)
+- [Lowest common ancestors from Euler-tour depth minima](../../../../data-structures/range-query-structures/advanced-data-structures/lowest-common-ancestors-from-euler-tour-depth-minima.md)
+- [Sparse tables give constant-time lowest common ancestor queries](../../../../data-structures/range-query-structures/advanced-data-structures/sparse-table-lowest-common-ancestor-cost.md)
 
 ## Sources
 

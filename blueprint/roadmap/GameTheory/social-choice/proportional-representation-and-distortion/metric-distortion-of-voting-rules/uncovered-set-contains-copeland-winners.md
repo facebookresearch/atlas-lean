@@ -8,7 +8,7 @@ If $a$ covers $b$ then $a$ beats strictly more candidates than $b$ (all those be
 
 ## Depends on
 
-- [Copeland score](../../../not-yet-classified/part-02/voting-rules/copeland-score.md)
+- [Copeland score](../../voting-rules-and-majority-relations/voting-rules/copeland-score.md)
 
 ## Sources
 

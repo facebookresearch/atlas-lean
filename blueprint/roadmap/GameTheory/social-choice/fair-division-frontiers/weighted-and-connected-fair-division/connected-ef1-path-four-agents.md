@@ -8,7 +8,7 @@ Discretize a moving-knife procedure. For $n \le 3$, a discrete version of Stromq
 
 ## Depends on
 
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
 
 ## Proof depends on
 

@@ -6,7 +6,7 @@ Let $H \subseteq Y^X$ with $Y$ countable. A **Daniely–Shalev-Shwartz–Littles
 
 - [VCL trees and the VCL dimension](vcl-tree.md)
 - [k-pseudo-cubes and the k-DS dimension](../list-learning-and-multiclass-pseudo-cubes/k-pseudo-cube.md)
-- [N-shattering](../../../../../not-yet-classified/natarajan/nshatters.md)
+- [N-shattering](../../../sample-complexity-and-combinatorial-dimensions/natarajan-dimension-and-the-natarajan-lemma/nshatters.md)
 
 ## Sources
 

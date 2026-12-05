@@ -9,14 +9,14 @@ With binary valuations the achievable utility vectors are those of bipartite mat
 ## Depends on
 
 - [Binary additive valuations](binary-additive-valuations.md)
-- [Maximum Nash welfare allocation](../../../not-yet-classified/part-01/max-nash-welfare/is-max-nash-welfare.md)
-- [Pareto-optimal allocation](../../../not-yet-classified/part-01/indivisible/is-pareto-optimal.md)
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
+- [Maximum Nash welfare allocation](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-max-nash-welfare.md)
+- [Pareto-optimal allocation](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-pareto-optimal.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
 
 ## Proof depends on
 
-- [Maximum Nash welfare implies EF1](../../../not-yet-classified/part-01/max-nash-welfare-ef1/is-ef1-of-is-max-nash-welfare.md)
-- [Refined maximum Nash welfare allocations are Pareto optimal](../../../not-yet-classified/part-01/max-nash-welfare/is-pareto-optimal-of-is-max-nash-welfare.md)
+- [Maximum Nash welfare implies EF1](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/is-ef1-of-is-max-nash-welfare.md)
+- [Refined maximum Nash welfare allocations are Pareto optimal](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-pareto-optimal-of-is-max-nash-welfare.md)
 
 ## Sources
 

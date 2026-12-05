@@ -9,7 +9,7 @@ Add zero-value edges to make the graph complete. A greedy procedure first builds
 ## Depends on
 
 - [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
-- [Envy-freeness up to any good](../../../not-yet-classified/part-01/indivisible/is-efx.md)
+- [Envy-freeness up to any good](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-efx.md)
 
 ## Sources
 

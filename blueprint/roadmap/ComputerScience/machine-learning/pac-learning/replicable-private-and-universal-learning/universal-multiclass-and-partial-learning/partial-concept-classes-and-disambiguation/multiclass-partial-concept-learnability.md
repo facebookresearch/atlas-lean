@@ -15,7 +15,7 @@ The lower bound is the usual shattering argument. For the upper bound, uniform c
 ## Depends on
 
 - [Partial concept classes and their VC and Littlestone dimensions](partial-concept-class.md)
-- [N-shattering](../../../../../not-yet-classified/natarajan/nshatters.md)
+- [N-shattering](../../../sample-complexity-and-combinatorial-dimensions/natarajan-dimension-and-the-natarajan-lemma/nshatters.md)
 - [Disambiguations of partial concept classes](disambiguation.md)
 
 ## Proof depends on

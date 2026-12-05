@@ -9,8 +9,8 @@ For an uncovered winner $w$, either $w$ weakly defeats the optimum $o$, which by
 ## Depends on
 
 - [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
-- [Copeland score](../../../not-yet-classified/part-02/voting-rules/copeland-score.md)
-- [Scoring Score](../../../not-yet-classified/part-02/voting-rules/scoring-score.md)
+- [Copeland score](../../voting-rules-and-majority-relations/voting-rules/copeland-score.md)
+- [Scoring Score](../../voting-rules-and-majority-relations/voting-rules/scoring-score.md)
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ Every bounded proper scoring rule is a mixture of V-shaped elementary scoring ru
 ## Depends on
 
 - [U-calibration error](u-calibration-error.md)
-- [External regret](../../../GameTheory/not-yet-classified/part-02/regret/external-regret.md)
+- [External regret](../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Proof depends on
 

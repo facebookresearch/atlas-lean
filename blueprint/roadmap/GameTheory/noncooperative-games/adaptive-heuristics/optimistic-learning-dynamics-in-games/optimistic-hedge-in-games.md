@@ -12,7 +12,7 @@ with $\ell_i^{0} = 0$; that is, it plays Hedge on the cumulative losses plus a r
 
 - [Loss of the Hedge algorithm](../../../../ComputerScience/machine-learning/online-learning-and-boosting/hedge-algorithm/alg-loss.md)
 - [Regret against a fixed strategy](../../no-regret-dynamics/regret.md)
-- [External regret](../../../not-yet-classified/part-02/regret/external-regret.md)
+- [External regret](../../no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Sources
 

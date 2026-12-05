@@ -9,7 +9,7 @@ A preprocessing step fixes an ordering $\ell$ of the agents by letting each agen
 ## Depends on
 
 - [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
 - [Groupwise maximin share fairness](../approximate-maximin-share-allocations/groupwise-maximin-share-fairness.md)
 
 ## Proof depends on

@@ -15,8 +15,8 @@ Fix a swap function $\phi$. Decompose the rounds into the nested blocks of the t
 ## Depends on
 
 - [TreeSwap: swap regret from external regret on a tree of restarts](treeswap-algorithm.md)
-- [Swap regret](../../../../GameTheory/not-yet-classified/part-02/regret/swap-regret.md)
-- [External regret](../../../../GameTheory/not-yet-classified/part-02/regret/external-regret.md)
+- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Sources
 

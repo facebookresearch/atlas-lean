@@ -14,7 +14,7 @@ Consider the online game on $X = [n]$ in which the learner predicts the labels o
 ## Proof depends on
 
 - [A partial class of VC dimension one with no finite-VC disambiguation](vc-one-partial-class-without-disambiguation.md)
-- [Sauer bound for the growth function](../../../../../not-yet-classified/growth-function/growth-function-le-sum.md)
+- [Sauer bound for the growth function](../../../sample-complexity-and-combinatorial-dimensions/growth-function-and-sauer-closed-form/growth-function-le-sum.md)
 
 ## Sources
 

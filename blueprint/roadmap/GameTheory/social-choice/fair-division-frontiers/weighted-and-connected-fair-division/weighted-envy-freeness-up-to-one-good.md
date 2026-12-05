@@ -10,7 +10,7 @@ For equal entitlements WEF1 coincides with EF1.
 
 ## Depends on
 
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
 
 ## Sources
 

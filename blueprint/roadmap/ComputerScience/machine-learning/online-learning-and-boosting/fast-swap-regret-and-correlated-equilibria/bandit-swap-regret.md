@@ -15,8 +15,8 @@ BanditTreeSwap places at every node of the $M$-ary tree a bandit external-regret
 ## Depends on
 
 - [Oblivious adversarial bandits](../../reinforcement-learning/multi-armed-bandits/oblivious-adversarial-bandits.md)
-- [Swap regret](../../../../GameTheory/not-yet-classified/part-02/regret/swap-regret.md)
-- [External regret](../../../../GameTheory/not-yet-classified/part-02/regret/external-regret.md)
+- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Proof depends on
 

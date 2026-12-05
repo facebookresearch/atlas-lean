@@ -8,8 +8,8 @@ Suppose agent $i$ violates EFX towards $j$ for some $g \in X_j$. Then $X_j \setm
 
 ## Depends on
 
-- [Maximum Nash welfare allocation](../../../not-yet-classified/part-01/max-nash-welfare/is-max-nash-welfare.md)
-- [Envy-freeness up to any good](../../../not-yet-classified/part-01/indivisible/is-efx.md)
+- [Maximum Nash welfare allocation](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-max-nash-welfare.md)
+- [Envy-freeness up to any good](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-efx.md)
 
 ## Proof depends on
 

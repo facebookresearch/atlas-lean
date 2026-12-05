@@ -8,7 +8,7 @@ In *non-clairvoyant single-machine scheduling*, $n$ jobs are available at time $
 
 ## Proof depends on
 
-- [Shortest processing time first minimizes total completion time](../../greedy-algorithms-and-matroids/single-machine-scheduling/shortest-processing-time-first-minimizes-total.md)
+- [Shortest processing time first minimizes total completion time](../../greedy-algorithms-and-matroids/single-machine-scheduling/spt-minimizes-total-completion-time.md)
 
 ## Sources
 

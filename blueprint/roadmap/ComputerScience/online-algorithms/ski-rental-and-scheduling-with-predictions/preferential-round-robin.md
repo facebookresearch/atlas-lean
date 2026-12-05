@@ -14,7 +14,7 @@ Running two algorithms in parallel at rates $\lambda$ and $1 - \lambda$ makes ea
 ## Proof depends on
 
 - [Round robin is 2-competitive for total completion time](round-robin-two-competitive.md)
-- [Shortest processing time first minimizes total completion time](../../greedy-algorithms-and-matroids/single-machine-scheduling/shortest-processing-time-first-minimizes-total.md)
+- [Shortest processing time first minimizes total completion time](../../greedy-algorithms-and-matroids/single-machine-scheduling/spt-minimizes-total-completion-time.md)
 
 ## Sources
 

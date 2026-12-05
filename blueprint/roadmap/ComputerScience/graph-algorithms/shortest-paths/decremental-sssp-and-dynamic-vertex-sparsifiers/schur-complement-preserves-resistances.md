@@ -19,7 +19,7 @@ Eliminating one non-terminal vertex $v$ by Gaussian elimination replaces its sta
 
 ## Proof depends on
 
-- [Schur complement of a positive-definite block matrix is positive definite](../../../../LinearAlgebra/not-yet-classified/schur-strict-positivity/schur-complement-pos-def.md)
+- [Schur complement of a positive-definite block matrix is positive definite](../../../../LinearAlgebra/positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement-pos-def.md)
 
 ## Sources
 

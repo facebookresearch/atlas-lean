@@ -8,8 +8,8 @@ Ordinary envy-cycle elimination may fail for chores because rotating an arbitrar
 
 ## Depends on
 
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
-- [Envy cycle](../../../not-yet-classified/part-01/indivisible/is-envy-cycle.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
+- [Envy cycle](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-envy-cycle.md)
 
 ## Proof depends on
 

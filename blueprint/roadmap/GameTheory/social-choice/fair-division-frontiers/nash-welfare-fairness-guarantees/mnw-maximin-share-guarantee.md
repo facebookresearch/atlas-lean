@@ -14,13 +14,13 @@ Assume first that every agent has positive value, fix $i$, and for each $j \ne i
 
 ## Depends on
 
-- [Maximum Nash welfare allocation](../../../not-yet-classified/part-01/max-nash-welfare/is-max-nash-welfare.md)
-- [Maximin share](../../../not-yet-classified/part-01/indivisible/maximin-share.md)
+- [Maximum Nash welfare allocation](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-max-nash-welfare.md)
+- [Maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md)
 
 ## Proof depends on
 
 - [Local swap inequality at a maximum Nash welfare allocation](mnw-local-swap-inequality.md)
-- [Maximum Nash welfare implies EF1](../../../not-yet-classified/part-01/max-nash-welfare-ef1/is-ef1-of-is-max-nash-welfare.md)
+- [Maximum Nash welfare implies EF1](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/is-ef1-of-is-max-nash-welfare.md)
 
 ## Sources
 

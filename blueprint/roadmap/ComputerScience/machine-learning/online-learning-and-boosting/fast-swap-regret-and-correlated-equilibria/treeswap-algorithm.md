@@ -10,8 +10,8 @@ and the learner achieves **$\varepsilon$-swap regret** after $T$ rounds if $\mat
 
 ## Depends on
 
-- [Swap regret](../../../../GameTheory/not-yet-classified/part-02/regret/swap-regret.md)
-- [External regret](../../../../GameTheory/not-yet-classified/part-02/regret/external-regret.md)
+- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
 
 ## Sources
 
