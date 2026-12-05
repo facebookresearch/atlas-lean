@@ -1,0 +1,26 @@
+# Affine connections
+
+Only a category with finite limits is required.
+
+For a neighbour graph on $M$, put $M_{[2]}=N\times_M N$, using the first
+projections, so its elements are $(x,y,z)$ with $x\sim y$ and $x\sim z$.
+An affine connection is a morphism $\lambda:M_{[2]}\to M$ with
+
+$$
+\lambda(x,x,z)=z,\qquad\lambda(x,y,x)=y.
+$$
+
+Symmetry in $y,z$, neighbour preservation, torsion and flatness are not defining laws.
+
+## Depends on
+
+- [Reflexive symmetric neighbour relations](definitions/neighbour-graph.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- A. Kock, *Synthetic Geometry of Manifolds*, beta author draft, 7 August 2009, §2.3,
+  (2.3.1)–(2.3.2). [Draft](https://tildeweb.au.dk/au76680/SGM-final.pdf).

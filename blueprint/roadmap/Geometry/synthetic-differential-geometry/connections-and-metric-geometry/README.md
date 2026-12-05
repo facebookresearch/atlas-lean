@@ -11,3 +11,11 @@ abstract tangent categories under
 [tangent categories](../../../CategoryTheory/tangent-and-differential-categories/tangent-categories/README.md).
 
 ## Topics
+
+- [Affine connections](affine-connections/README.md)
+
+- [Bundle connections and curvature](bundle-connections-and-curvature/README.md)
+
+- [Covariant derivatives](covariant-derivatives/README.md)
+
+- [Distributions and the Frobenius theorem](distributions-and-the-frobenius-theorem/README.md)
