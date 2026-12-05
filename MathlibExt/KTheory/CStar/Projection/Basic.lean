@@ -29,7 +29,7 @@ ring. Identity projections use the stated unital-ring hypothesis.
 ## References
 
 M. Rørdam, F. Larsen and N. Laustsen,
-*An Introduction to K-Theory for C*-Algebras*.
+*An Introduction to K-Theory for C\*-Algebras*, Chapter 2.
 -/
 
 @[expose] public section
