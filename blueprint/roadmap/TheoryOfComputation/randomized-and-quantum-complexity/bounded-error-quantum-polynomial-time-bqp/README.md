@@ -32,6 +32,7 @@
 - [Stabilizer group](is-stabilizer-group.md)
 - [Joint `+1` eigenspace of a subgroup of the Pauli group](stabilizer-code-space.md)
 - [Stabilizer groups and stabilizer states](stabilizer-groups-and-stabilizer-states.md)
+- [Structure of stabilizer groups and their stabilizer states](stabilizer-group-state.md)
 - [Exactly unitary Gaussian-rational approximations of 1- and 2-qubit gates](exactly-unitary-gaussian-rational-approximations-of-1-and-2.md)
 - [Exact Gaussian-rational Toffoli and multi-controlled NOT decompositions](exact-2-local-gaussian-rational-toffoli-and-multi-controlled.md)
 - [Snapping approximate values to exact Gaussian-rational unitaries](snapping-approximate-values-to-exact-gaussian-rational-unita.md)
