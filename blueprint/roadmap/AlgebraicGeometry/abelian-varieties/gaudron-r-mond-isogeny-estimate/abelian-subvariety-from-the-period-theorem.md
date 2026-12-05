@@ -54,7 +54,7 @@ This node is still to be broken down. A good expansion states and links:
 If $\operatorname{Hom}_k(A, B) = \{0\}$, then $H = Z(A) \times \{0\}$ works. Otherwise $H$ is the
 smallest abelian subvariety of $Z$ whose tangent space at one embedding $\sigma_0$ contains eight
 periods built from short periods of $Z(A)_{\sigma_0}$ and $Z(B)_{\sigma_0}$, and the
-[period theorem](period-theorem.md), kept at $\sigma_0$ only, bounds its degree (*Polarisations et
+[period theorem](period-theorem-proof/period-theorem.md), kept at $\sigma_0$ only, bounds its degree (*Polarisations et
 isogénies*, pp. 2095–2097).
 
 ## Depends on
@@ -69,7 +69,7 @@ isogénies*, pp. 2095–2097).
 
 ## Proof depends on
 
-- [Gaudron–Rémond period theorem](period-theorem.md), for the degree of $H$
+- [Gaudron–Rémond period theorem](period-theorem-proof/period-theorem.md), for the degree of $H$
 - [Autissier's matrix lemma](autissier-matrix-lemma-proof/matrix-lemma.md), with $\varepsilon = 1/8$, for the norms
   of the eight periods (Lemme 8.4)
 - [Faltings height of an abelian subvariety](../stable-faltings-height/faltings-height-of-abelian-subvariety.md),
