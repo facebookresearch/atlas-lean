@@ -17,6 +17,7 @@ of computational complexity", Advances in Neural Information Processing Systems 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumSufficientReasonDecisionTreesDefs
 
@@ -55,19 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MINIMUM SUFFICIENT REASON for decision trees is NP-complete.** Source: Barceló, Monet,
-Pérez and Subercaseaux (2020), Proposition 6 (1) and Lemma 18. -/
-public theorem_wanted minimumSufficientReasonDecisionTrees_npComplete :
-    minimumSufficientReasonDecisionTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumSufficientReasonDecisionTreesDec
+/-- **MINIMUM SUFFICIENT REASON for decision trees belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumSufficientReasonDecisionTrees_mem_NP :
+    minimumSufficientReasonDecisionTreesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM SUFFICIENT REASON for decision trees.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Barceló, Monet, Pérez and Subercaseaux (2020), Proposition
+6 (1) and Lemma 18. -/
+public theorem_wanted satDec_polyManyOneRed_minimumSufficientReasonDecisionTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumSufficientReasonDecisionTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumSufficientReasonDecisionTrees
