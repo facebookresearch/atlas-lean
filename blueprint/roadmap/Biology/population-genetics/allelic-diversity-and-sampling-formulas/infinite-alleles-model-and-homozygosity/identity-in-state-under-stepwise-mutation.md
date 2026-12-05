@@ -30,16 +30,16 @@ $2N$ generations. Ohta and Kimura obtained the same value, $1/\sqrt{1 + 8N_e v}$
 $\theta = 4N_e v$ for effective size $N_e$ and mutation rate $v$, as the equilibrium expected
 homozygosity $\sum_i x_i^2$ of the allele frequencies $x_i$ in the diffusion approximation.
 
-For $\theta > 0$ the probability exceeds $1/(1 + \theta)$, the homozygosity of the
-infinite-alleles model in the same scaling (the [Kimura–Crow limit](tendsto-eq-homozygosity.md)),
-since $(1 + \theta)^2 = 1 + 2\theta + \theta^2$: a stepwise mutation followed by a step in the
-opposite direction returns a lineage to its earlier state. Ohta and Kimura compare the
-corresponding effective numbers of alleles, $\sqrt{1 + 8N_e v}$ and $1 + 4N_e v$, in their (9),
-(10) and Fig. 2.
+Ohta and Kimura compare the effective number of alleles $\sqrt{1 + 8N_e v}$ with the value
+$1 + 4N_e v$ of Kimura and Crow for the infinite-alleles model, in their (9), (10) and Fig. 2: the
+two differ little when $4N_e v$ is small, and the stepwise value is much smaller when $4N_e v$ is
+large (Summary and p. 204). In their model a step in the positive direction and one in the
+negative direction cancel, leading the allele back to its original state (p. 202).
 
 ## Proof sketch
 
-The sketch follows the coalescent derivation of Kimmel et al. (Appendix, with (6)–(8) and (12)).
+The sketch follows the coalescent derivation of Kimmel et al. (Appendix, with (6)–(8) and (12));
+the evaluation of the integral in its last step is the page's own, as they state (13) without it.
 Since the steps are symmetric, $S_1 - S_2$ given $T$ is the sum of a Poisson number, with mean
 $\theta T$, of independent steps $\pm 1$, so for $|s| = 1$ its probability generating function is
 $\mathbb E[s^{X_1 - X_2} \mid T] = \exp(-\theta T (1 - \psi(s)))$ with $\psi(s) = (s + s^{-1})/2$.
@@ -60,19 +60,28 @@ each individual mutates at rate $v$ by a step $U$ with probability generating fu
 $\varphi$, and their Appendix gives the coalescence time of two lineages the hazard rate
 $1/(2N)$; the difference of two allele sizes depends on $U$ only through
 $\psi(s) = (\varphi(s) + \varphi(1/s))/2$, which is $(s + s^{-1})/2$ in the single-step case.
-Measuring time in units of $2N$ and writing $\theta = 4Nv$ turns their equilibrium generating
-function $R(s, \infty, N) = [2Na(s)]^{-1}$, with $a(s) = 1/(2N) + 2v[1 - \psi(s)]$, the limit
-of (7) that their (9) uses, into $R$ above, and their (12) at constant size and (13) into the
-displayed identity. Their Appendix prints the conditional generating function
-$R^*(s, 0 \mid T = \tau^*)$ as $e^{2v\tau^*[1 - \psi(s)]}$, without the minus sign in the
-exponent that their (6)–(8) require.
+As derived here, measuring time in units of $2N$ and writing $\theta = 4Nv$ turns their
+equilibrium generating function $R(s, \infty, N) = [2Na(s)]^{-1}$, with
+$a(s) = 1/(2N) + 2v[1 - \psi(s)]$, the limit of (7) that their (9) uses, into $R$ above, and their
+(12) at constant size and (13) into the displayed identity.
 
 Ohta and Kimura derive the moment equations (4) and (5) for $C_k = E\{\sum_i x_i x_{i+k}\}$ in
 the diffusion approximation and take the equilibrium solution that vanishes as $k \to \infty$,
 (6)–(8); their check of it, by iterating a finite circle of states numerically and by Monte Carlo
 experiments, is numerical.
 
+## Expansion
+
+Derived here; no cited source states the following.
+
+- For $\theta > 0$ the probability exceeds $1/(1 + \theta)$, the homozygosity of the
+  infinite-alleles model in the same scaling (the [Kimura–Crow limit](tendsto-eq-homozygosity.md)),
+  since $(1 + \theta)^2 = 1 + 2\theta + \theta^2 > 1 + 2\theta$.
+- The Appendix of Kimmel et al. prints the conditional generating function
+  $R^*(s, 0 \mid T = \tau^*)$ as $e^{2v\tau^*[1 - \psi(s)]}$, while their (6)–(8) require the
+  exponent $-2v\tau^*[1 - \psi(s)]$.
+
 ## Sources
 
-- T. Ohta and M. Kimura, "A model of mutation appropriate to estimate the number of electrophoretically detectable alleles in a finite population", *Genet. Res.* 22 (1973), 201–204, <https://doi.org/10.1017/S0016672300012994>: pp. 201–202 and Fig. 1, the stepwise model, with steps $+1$ and $-1$ each at rate $v/2$; (4)–(8), pp. 202–203, the equilibrium homozygosity $H_0 = 1/\sqrt{1 + 8N_e v}$, (7); (9), (10) and Fig. 2, pp. 203–204, the comparison with the formula of Kimura and Crow.
+- T. Ohta and M. Kimura, "A model of mutation appropriate to estimate the number of electrophoretically detectable alleles in a finite population", *Genet. Res.* 22 (1973), 201–204, <https://doi.org/10.1017/S0016672300012994>: pp. 201–202 and Fig. 1, the stepwise model, with steps $+1$ and $-1$ each at rate $v/2$; (4)–(8), pp. 202–203, the equilibrium homozygosity $H_0 = 1/\sqrt{1 + 8N_e v}$, (7); (9), (10) and Fig. 2, pp. 203–204, and the Summary, p. 201, the comparison with the formula of Kimura and Crow; p. 202, the cancellation of opposite steps.
 - M. Kimmel, R. Chakraborty, J. P. King, M. Bamshad, W. S. Watkins and L. B. Jorde, "Signatures of population expansion in microsatellite repeat data", *Genetics* 148 (1998), 1921–1930, <https://doi.org/10.1093/genetics/148.4.1921>: pp. 1922–1923, the model (assumptions 1 and 2) and the homozygosity as the probability that two allele sizes are equal, (4); p. 1923, the generating function of the difference of two allele sizes, (6)–(9), the single-step case, and the homozygosity, (12) and (13), $P_0(\infty) = (1 + 8Nv)^{-1/2} = (1 + 2\theta)^{-1/2}$; Appendix, p. 1930, the coalescent representation.
