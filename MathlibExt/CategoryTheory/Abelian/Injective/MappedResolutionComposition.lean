@@ -28,6 +28,9 @@ set_option autoImplicit false
 
 open CategoryTheory CategoryTheory.Limits
 
+attribute [local instance 100] Functor.preservesFiniteLimits_of_preservesHomology
+  Functor.preservesFiniteColimits_of_preservesHomology
+
 universe uC vC uD vD uE vE uK vK
 
 namespace CategoryTheory.Functor

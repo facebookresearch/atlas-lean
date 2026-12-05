@@ -14,4 +14,4 @@ termwise derived vanishing, identity-disk contraction, QuasiIso and raw mapped
 half-mod-integer differential witness. Direct and composed lifts need not agree as
 cochain maps; the canonical comparisons prove that they agree on cohomology.
 
-The source identities and public fixture anchors are recorded in files.jsonl.
+The source identities and public fixture anchors are recorded in files-01.jsonl.

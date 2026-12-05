@@ -641,8 +641,13 @@ private theorem mappedAugmentedPositiveValue_ext :
 private theorem twoFifthsExt_nonzero : twoFifthsExt ≠ 0 := by
   intro h
   obtain ⟨g, hg⟩ := extOne_zero_has_boundary rationalResolution twoFifths twoFifths_cycle h
-  rw [hom_five_to_rationals_eq_zero g, zero_comp] at hg
-  have hv := ConcreteCategory.congr_hom hg (1 : ZMod 5)
+  let d : rationalResolution.cocomplex.X 0 ⟶ rationalResolution.cocomplex.X 1 :=
+    rationalResolution.cocomplex.d 0 1
+  have hg0 : g = 0 := hom_five_to_rationals_eq_zero g
+  have hcomp := congrArg (fun f : Z5 ⟶ rationalResolution.cocomplex.X 0 => f ≫ d) hg0
+  have hboundary : (0 : Z5 ⟶ rationalResolution.cocomplex.X 1) = twoFifths :=
+    (Category.zero_comp d).symm.trans (hcomp.symm.trans hg)
+  have hv := ConcreteCategory.congr_hom hboundary (1 : ZMod 5)
   change (0 : AddCircle (1 : ℚ)) = twoFifths.hom (1 : ZMod 5) at hv
   rw [twoFifths_value] at hv
   have hz := hv.symm

@@ -12,6 +12,7 @@ module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionComplexPrecomposition
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionNaturality
+public import Mathlib.Algebra.Category.Grp.Abelian
 
 /-!
 # Naturality of computed augmented comparison values

@@ -57,10 +57,18 @@ theorem augmentedInjectiveResolutionExtValue_precomposition
   have h : P.augmentedResolutionToRightDerivedHom I.cocomplex I.ι n ≫
       (Functor.rightDerivedPrecompIsoOfIso J B α n).hom.app Y =
       e.hom ≫ B.augmentedResolutionToRightDerivedHom R.cocomplex R.ι n := by
-    simpa only [e, Functor.rightDerivedPrecompHomologyIsoOfIso,
-      Functor.rightDerivedPrecompHomologyIso, Iso.trans_hom, Functor.mapIso_hom,
-      Iso.symm_hom, Category.assoc] using
-      J.augmentedResolutionToRightDerivedHom_precomposition B α I.cocomplex I.ι n
+    change P.augmentedResolutionToRightDerivedHom I.cocomplex I.ι n ≫
+        (Functor.rightDerivedPrecompIsoOfIso J B α n).hom.app Y =
+      HomologicalComplex.homologyMap
+        ((NatTrans.mapHomologicalComplex α.hom (ComplexShape.up ℕ)).app I.cocomplex) n ≫
+      HomologicalComplex.homologyMap
+        ((Functor.mapHomologicalComplexCompIso (F := J) (G := B)
+          (Iso.refl (J ⋙ B)) (ComplexShape.up ℕ)).inv.app I.cocomplex) n ≫
+      B.augmentedResolutionToRightDerivedHom
+        ((J.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex)
+        ((HomologicalComplex.singleMapHomologicalComplex J (ComplexShape.up ℕ) 0).inv.app Y ≫
+          (J.mapHomologicalComplex (ComplexShape.up ℕ)).map I.ι) n
+    exact J.augmentedResolutionToRightDerivedHom_precomposition B α I.cocomplex I.ι n
   have hz := ConcreteCategory.congr_hom h z
   change (Functor.rightDerivedPrecompIsoOfIso J B α n).hom.app Y
       (P.augmentedResolutionToRightDerivedHom I.cocomplex I.ι n z) =

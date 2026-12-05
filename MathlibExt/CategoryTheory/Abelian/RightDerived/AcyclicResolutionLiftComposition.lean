@@ -40,15 +40,15 @@ theorem rightDerivedAcyclicLift_comp (F : C ⥤ D) [F.Additive] [PreservesFinite
     {X Y Z : C} (I J K : CochainComplex C ℕ)
     (ι : (CochainComplex.single₀ C).obj X ⟶ I)
     (κ : (CochainComplex.single₀ C).obj Y ⟶ J)
-    (λ : (CochainComplex.single₀ C).obj Z ⟶ K)
-    [QuasiIso ι] [QuasiIso κ] [QuasiIso λ]
+    (ζ : (CochainComplex.single₀ C).obj Z ⟶ K)
+    [QuasiIso ι] [QuasiIso κ] [QuasiIso ζ]
     (hI : ∀ q j : ℕ, IsZero ((F.rightDerived (j + 1)).obj (I.X q)))
     (hJ : ∀ q j : ℕ, IsZero ((F.rightDerived (j + 1)).obj (J.X q)))
     (hK : ∀ q j : ℕ, IsZero ((F.rightDerived (j + 1)).obj (K.X q)))
     (f : X ⟶ Y) (g : Y ⟶ Z) (a : I ⟶ J) (b : J ⟶ K) (c : I ⟶ K)
     (ha : ι ≫ a = (CochainComplex.single₀ C).map f ≫ κ)
-    (hb : κ ≫ b = (CochainComplex.single₀ C).map g ≫ λ)
-    (hc : ι ≫ c = (CochainComplex.single₀ C).map (f ≫ g) ≫ λ) (n : ℕ) :
+    (hb : κ ≫ b = (CochainComplex.single₀ C).map g ≫ ζ)
+    (hc : ι ≫ c = (CochainComplex.single₀ C).map (f ≫ g) ≫ ζ) (n : ℕ) :
     HomologicalComplex.homologyMap
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map c) n =
       HomologicalComplex.homologyMap
@@ -58,7 +58,7 @@ theorem rightDerivedAcyclicLift_comp (F : C ⥤ D) [F.Additive] [PreservesFinite
   let R := F.rightDerived n
   let eI := F.rightDerivedObjIsoHomologyOfAcyclicResolution I ι hI n
   let eJ := F.rightDerivedObjIsoHomologyOfAcyclicResolution J κ hJ n
-  let eK := F.rightDerivedObjIsoHomologyOfAcyclicResolution K λ hK n
+  let eK := F.rightDerivedObjIsoHomologyOfAcyclicResolution K ζ hK n
   let mA := HomologicalComplex.homologyMap
     ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map a) n
   let mB := HomologicalComplex.homologyMap
@@ -68,9 +68,9 @@ theorem rightDerivedAcyclicLift_comp (F : C ⥤ D) [F.Additive] [PreservesFinite
   have hA := F.rightDerivedObjIsoHomologyOfAcyclicResolution_naturality
     I J ι κ hI hJ f a ha n
   have hB := F.rightDerivedObjIsoHomologyOfAcyclicResolution_naturality
-    J K κ λ hJ hK g b hb n
+    J K κ ζ hJ hK g b hb n
   have hC := F.rightDerivedObjIsoHomologyOfAcyclicResolution_naturality
-    I K ι λ hI hK (f ≫ g) c hc n
+    I K ι ζ hI hK (f ≫ g) c hc n
   change R.map f ≫ eJ.hom = eI.hom ≫ mA at hA
   change R.map g ≫ eK.hom = eJ.hom ≫ mB at hB
   change R.map (f ≫ g) ≫ eK.hom = eI.hom ≫ mC at hC

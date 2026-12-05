@@ -117,8 +117,10 @@ theorem augmentedInjectiveResolutionExtValue_cocycle_size (X : C) {Y : C}
       (augmentedInjectiveResolutionExtValue X I n
         (((mappedCocomplex X I).sc n).homologyπ (hE.cyclesIso.inv c))) =
       I.extMk.{w, v, u} f (n + 1) rfl hf := by
-  rw [augmentedInjectiveResolutionExtValue_cocycle X I n f hf]
-  exact InjectiveResolution.extMk_sizeEquiv.{wD, v, w, v, u} I f (n + 1) rfl hf
+  have h := augmentedInjectiveResolutionExtValue_cocycle X I n f hf
+  have hsize := congrArg (Abelian.Ext.sizeEquiv.{wD, v, w, v, u} X Y n) h
+  exact hsize.trans
+    (InjectiveResolution.extMk_sizeEquiv.{wD, v, w, v, u} I f (n + 1) rfl hf)
 
 end CarrierTransport
 
