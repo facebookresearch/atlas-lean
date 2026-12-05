@@ -9,3 +9,4 @@ Spacetime geometry, relativistic fields and the mathematical structures used to 
 - [Quantum foundations and gravitational state reduction](quantum-foundations-and-state-reduction/README.md)
 - [Spin networks and loop variables](spin-networks-and-loop-variables/README.md)
 - [Twistor geometry](twistor-geometry/README.md)
+- [Classical and quantum integrable systems](integrable-systems/README.md)
