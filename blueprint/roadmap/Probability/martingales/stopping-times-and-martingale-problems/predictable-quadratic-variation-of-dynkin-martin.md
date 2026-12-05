@@ -20,7 +20,7 @@ Since $B$ is bounded on $C(E)$, $f^2$ lies in its domain for every $f\in C(E)$. 
 
 ## Proof depends on
 
-- [Optional stopping for right-continuous martingales](optional-stopping-right-continuous.md)
+- [Optional stopping for right-continuous martingales](bounded-optional-sampling-for-right-continuous-martingales.md)
 
 ## Expansion
 
