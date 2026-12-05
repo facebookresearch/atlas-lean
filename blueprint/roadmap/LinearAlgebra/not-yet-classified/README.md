@@ -67,7 +67,6 @@ Topics added since this subject's fields were last revised.
 - [A map of bilinear steps preserves every ordered iteration](iterate-cup-multilinear-naturality.md)
 - [Ordered multilinear iteration of bilinear steps](iterated-bilinear/README.md)
 - [Kronecker products and finite sums](kronecker-sum/README.md)
-- [Integer tensor products of residue-ring modules](lifted-zmod-integer/README.md)
 - [Characteristic polynomial of an intermediate-field scalar](lmul-charpoly-algebra-map-tower.md)
 - [Orthogonal removal of the vertex mean](mean-projection/README.md)
 - [Semilinear maps for commuting tensor-algebra actions](module-map-semilinear/README.md)
@@ -96,5 +95,3 @@ Topics added since this subject's fields were last revised.
 - [Hadamard action on two chosen coordinates](two-level-hadamard/README.md)
 - [Block diagonal and reindexing of unitary matrices](unitary-block-diagonal/README.md)
 - [Unitary conjugation of finite complex matrices](unitary-conjugation/README.md)
-- [Factor maps commute with the residue tensor equivalence](zmod-restrict-int-equiv-naturality.md)
-- [Residue-ring tensors and integer tensors](zmod-restrict/README.md)
