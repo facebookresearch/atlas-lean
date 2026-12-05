@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/ErdosProblem353IsoscelesTriangleHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9105267853dbccf88a69149b8fe7ea7176795c9a8f908ca3b7d226a46eb2e2b1", "rationale": "Moved `isoscelesTriangle` from WantedExt/Geometry/ErdosProblem353Wanted.lean when `isoscelesTriangle_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
