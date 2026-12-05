@@ -15,6 +15,12 @@ Mackey spans supply the coherent C2 action and the norm composite.
 
 - [Hyperbolic Poincare categories](hyperbolic-poincare-category.md)
 - [Poincare objects](poincare-object.md)
+- [Duality-preserving hermitian functors](duality-and-forms/duality-preserving-hermitian-functor.md)
+- [Coherent perfect dualities on stable infinity-categories](duality-and-forms/coherent-perfect-stable-duality.md)
+
+## Proof depends on
+
+- [Perfect bilinear structures and coherent dualities](duality-and-forms/perfect-bilinear-coherent-duality-equivalence.md)
 
 ## Sources
 

@@ -27,3 +27,13 @@ The statements below develop hermitian k theory.
 
 - [The canonical hyperbolic-to-metabolic functor](canonical-hyperbolic-lagrangian.md)
 - [The metabolic-to-hyperbolic Lagrangian functor](metabolic-lagrangian-hyperbolic-map.md)
+
+## Source constructions
+
+- [Quadratic structures](quadratic-structures/README.md)
+- [Perfect duality and forms](duality-and-forms/README.md)
+- [Stable Ind and Pro completions](stable-completions/README.md)
+- [Limits of Poincare categories](poincare-category-constructions/README.md)
+- [Poincare Verdier sequences](poincare-verdier-sequences/README.md)
+- [Hermitian diagrams and cobordism](hermitian-diagrams-and-cobordism/README.md)
+- [Exact calculations for quadratic structures](quadratic-proof-inputs/README.md)

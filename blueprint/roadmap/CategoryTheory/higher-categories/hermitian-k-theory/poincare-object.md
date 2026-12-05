@@ -12,6 +12,8 @@ restrict the form groupoid to nondegenerate objects.
 ## Depends on
 
 - [Poincare infinity-categories](poincare-infinity-category.md)
+- [The right fibration of hermitian objects](duality-and-forms/hermitian-object-right-fibration.md)
+- [The coherent self-dual map of a hermitian form](duality-and-forms/hermitian-form-sharp-self-duality.md)
 
 ## Sources
 

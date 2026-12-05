@@ -15,6 +15,14 @@ provides the spectrum without defining it from its later fiber sequence.
 - [The hermitian Q-construction](hermitian-q-construction.md)
 - [Poincare objects](poincare-object.md)
 - [The category of spectra](../../../Topology/algebraic-topology/stable-homotopy-theory/spectra.md)
+- [Additive and Verdier-localising hermitian invariants](poincare-category-constructions/additive-hermitian-invariant.md)
+- [The algebraic cobordism infinity-category](hermitian-diagrams-and-cobordism/algebraic-cobordism-infinity-category.md)
+
+## Proof depends on
+
+- [Poincaré stages and transition maps of hermitian Q](hermitian-diagrams-and-cobordism/hermitian-q-poincare-stages.md)
+- [Segal completeness of hermitian Q](hermitian-diagrams-and-cobordism/hermitian-q-segal-completeness.md)
+- [Group-like additive hermitian invariants](poincare-category-constructions/group-like-additive-hermitian-invariant.md)
 
 ## Sources
 

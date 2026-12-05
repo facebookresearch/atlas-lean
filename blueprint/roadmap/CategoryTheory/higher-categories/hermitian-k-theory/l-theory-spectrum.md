@@ -14,6 +14,12 @@ identifies this actual colimit with bordification and the Poincare-ad constructi
 
 - [The Grothendieck-Witt spectrum of a Poincare category](grothendieck-witt-spectrum.md)
 - [The Bott-Genauer sequence](bott-genauer-sequence.md)
+- [Shifting a Poincaré structure](duality-and-forms/shifted-poincare-structure.md)
+- [Additive and Verdier-localising hermitian invariants](poincare-category-constructions/additive-hermitian-invariant.md)
+
+## Proof depends on
+
+- [The split metabolic Poincaré–Verdier sequence](duality-and-forms/metabolic-split-poincare-verdier-sequence.md)
 
 ## Sources
 

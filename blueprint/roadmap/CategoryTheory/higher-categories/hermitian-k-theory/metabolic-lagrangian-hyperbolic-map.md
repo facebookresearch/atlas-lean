@@ -10,6 +10,12 @@ Polarize the form on x and pull back along w. The specified nullhomotopy over Qw
 
 - [Hyperbolic Poincare categories](hyperbolic-poincare-category.md)
 - [Metabolic Poincare categories](metabolic-poincare-category.md)
+- [Duality-preserving hermitian functors](duality-and-forms/duality-preserving-hermitian-functor.md)
+
+## Proof depends on
+
+- [A quadratic functor on an exact sequence](quadratic-structures/quadratic-functor-exact-sequence-square.md)
+- [Exact-sequence projections and arrow rotation](quadratic-proof-inputs/stable-exact-sequence-arrow-projections.md)
 
 ## Sources
 

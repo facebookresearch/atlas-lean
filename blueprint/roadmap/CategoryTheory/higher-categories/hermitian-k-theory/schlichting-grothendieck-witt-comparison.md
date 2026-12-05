@@ -14,6 +14,11 @@ homotopical soundness gives the localization equivalence at every stage.
 
 - [The Grothendieck-Witt spectrum of a Poincare category](grothendieck-witt-spectrum.md)
 - [The stable envelope of an exact infinity-category](../exact-infinity-categories/stable-envelope.md)
+- [Symmetric structure from a symmetric bilinear functor](quadratic-structures/symmetric-structure-from-bilinear-fixed-points.md)
+
+## Proof depends on
+
+- [Shifting a Poincaré structure](duality-and-forms/shifted-poincare-structure.md)
 
 ## Sources
 

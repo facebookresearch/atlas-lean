@@ -12,6 +12,8 @@ Form the actual functorial cofiber of the hyperbolic homotopy-orbit map.
 ## Depends on
 
 - [Hyperbolic and forgetful maps](hyperbolic-forgetful-maps.md)
+- [Additive and Verdier-localising hermitian invariants](poincare-category-constructions/additive-hermitian-invariant.md)
+- [Group-like additive hermitian invariants](poincare-category-constructions/group-like-additive-hermitian-invariant.md)
 
 ## Sources
 

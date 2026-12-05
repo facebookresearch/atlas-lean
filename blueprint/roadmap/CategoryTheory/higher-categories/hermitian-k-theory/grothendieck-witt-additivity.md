@@ -13,6 +13,14 @@ preserves filtered colimits.
 
 - [The Grothendieck-Witt spectrum of a Poincare category](grothendieck-witt-spectrum.md)
 - [The hermitian Q-construction](hermitian-q-construction.md)
+- [Poincaré–Verdier sequences](poincare-verdier-sequences/poincare-verdier-sequence.md)
+- [Additive and Verdier-localising hermitian invariants](poincare-category-constructions/additive-hermitian-invariant.md)
+
+## Proof depends on
+
+- [Poincaré objects preserve limits](poincare-category-constructions/poincare-objects-preserve-limits.md)
+- [Poincaré objects preserve filtered colimits](poincare-category-constructions/poincare-objects-preserve-filtered-colimits.md)
+- [Filtered colimits of hermitian Q stages](hermitian-diagrams-and-cobordism/hermitian-q-filtered-colimits.md)
 
 ## Sources
 

@@ -15,6 +15,12 @@ equivalences.
 
 - [Poincare infinity-categories](poincare-infinity-category.md)
 - [Poincare objects](poincare-object.md)
+- [Isotropic objects and Lagrangians](duality-and-forms/isotropic-and-lagrangian-object.md)
+
+## Proof depends on
+
+- [Mapping spectra in a stable arrow category](quadratic-proof-inputs/stable-arrow-mapping-spectrum.md)
+- [A quadratic functor on an exact sequence](quadratic-structures/quadratic-functor-exact-sequence-square.md)
 
 ## Sources
 

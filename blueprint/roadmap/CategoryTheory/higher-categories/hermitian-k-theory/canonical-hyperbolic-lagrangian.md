@@ -10,6 +10,12 @@ Use the explicit cross-effect splitting and project to the indicated fiber. The 
 
 - [Hyperbolic Poincare categories](hyperbolic-poincare-category.md)
 - [Metabolic Poincare categories](metabolic-poincare-category.md)
+- [Isotropic objects and Lagrangians](duality-and-forms/isotropic-and-lagrangian-object.md)
+
+## Proof depends on
+
+- [The cross effect of a reduced functor](quadratic-structures/quadratic-cross-effect.md)
+- [Mapping spectra in a stable arrow category](quadratic-proof-inputs/stable-arrow-mapping-spectrum.md)
 
 ## Sources
 
