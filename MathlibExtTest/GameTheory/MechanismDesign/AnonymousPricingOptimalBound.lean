@@ -354,6 +354,35 @@ example : (∀ i, Integrable (fun t => payInv t i) μ) ∧
   refine ⟨integrable_payInv, fun h => not_integrable_slice_payInv
     (h 0 (1 / 2) ⟨by norm_num, by norm_num⟩), integral_undef not_integrable_slice_payInv⟩
 
+/-! ### The benchmark over a compact price interval
+
+Prices above every support point earn nothing, so restricting the common prices to `[0, 1]`
+leaves the benchmark of the two uniform bidders unchanged. Prices restricted to `[0, 1/2]` miss
+the optimal price `1/√3`; the example below checks only that the receipt `r (1 - r ^ 2)` at
+`r = 1/2`, which is `3/8`, lies below the benchmark. -/
+
+/-- The benchmark over prices in `[0, 1]` is the same `2 / (3 √3)`. -/
+theorem AP_sup_Icc :
+    sSup ((fun r => ∫ v, anonymousReceipt r v ∂μ) '' Icc 0 1) = 2 / (3 * Real.sqrt 3) := by
+  have hμ : μ = Measure.pi (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) := by
+    change Measure.pi (valueLaw dens lo hi) = _
+    congr 1
+    funext i
+    exact valueLaw_eq i
+  rw [hμ]
+  have hs : 1 ≤ Real.sqrt 3 := Real.one_le_sqrt.2 (by norm_num)
+  have hmem : 1 / Real.sqrt 3 ∈ Icc (0 : ℝ) 1 :=
+    ⟨by positivity, (div_le_one (by linarith)).2 hs⟩
+  exact IsGreatest.csSup_eq ⟨⟨1 / Real.sqrt 3, hmem, uniformTwo_anonymousRevenue_at_optimal_price⟩,
+    fun y hy => uniformTwo_anonymousRevenue_isGreatest.2 (image_mono Icc_subset_Ici_self hy)⟩
+
+-- Wrong-interval control: `3/8 < 2 / (3 √3)`.
+example : (3 : ℝ) / 8 < 2 / (3 * Real.sqrt 3) := by
+  have hs : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
+  have hpos : 0 < Real.sqrt 3 := Real.sqrt_pos.2 (by norm_num)
+  rw [lt_div_iff₀ (by positivity)]
+  nlinarith [sq_nonneg (Real.sqrt 3 - 16 / 9)]
+
 /-! ### Axioms -/
 
 /--
