@@ -23,8 +23,8 @@ check the cut `cut` and the cut inside a bag `cutIn`, the width `width` (includi
 starts from), the crusades `crusadeOf` and the predicate `IsCrusade` (positive and negative
 cases), the orderings `orderings`, the impedance `impedance` and the cutwidth `cutwidth` (the
 least width, not the largest), the minimum bisection `minBisection` (parts of `⌊|B| / 2⌋` nodes),
-the split trees (`support`, `order`, `depth`, `IsDisjoint`, `AllSplits`), and instances of the
-main theorems.
+the split trees (`support`, `order`, `depth`, `IsDisjoint`, `AllSplits`), and instances of some
+of the main theorems.
 -/
 
 @[expose] public section
