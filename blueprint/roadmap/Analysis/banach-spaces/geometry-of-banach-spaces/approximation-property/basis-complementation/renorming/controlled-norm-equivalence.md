@@ -1,14 +1,17 @@
 # The controlled norm is equivalent and complete
 
-One has $\|\eta\|_{F_a}/C_1\le\rho(\eta)\le\|\eta\|_{F_a}$. In particular $\rho$ is a norm and the same coefficient space, denoted $F_W$, is Banach.
+Let $E\ne0$ be a separable real or complex Banach space with $\lambda$-BAP, $\lambda\ge1$. For its controlled disk $W$ in the ordered coefficient space $F_a$, the Minkowski functional $\rho$ is an equivalent norm on $F_a$. With this norm the coefficient space, denoted $F_W$, is Banach.
 
 ## Proof sketch
 
-Use $1\le C_k\le C_1$ and $\|B\|\le1$. The maximum/supremum formula is homogeneous and subadditive; the lower bound gives nondegeneracy. Equivalent norms preserve completeness.
+The old unit ball lies in $W$, since $\|B\|\le1$ and $C_k\ge1$. Also $W$ lies in the old ball of radius $C_1$ by the partial-sum constraints. Thus $\|\eta\|_{F_a}/C_1\le\rho(\eta)\le\|\eta\|_{F_a}$. The lower bound makes the Minkowski seminorm a norm, and equivalence gives completeness.
 
 ## Depends on
 
-- [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [The coefficient series space](../coefficient-spaces/coefficient-series-space.md)
+- [The controlled renorming disk](controlled-renorming-disk.md)
+- [The gauge of the controlled disk](explicit-controlled-gauge.md)
 
 ## Proof depends on
 

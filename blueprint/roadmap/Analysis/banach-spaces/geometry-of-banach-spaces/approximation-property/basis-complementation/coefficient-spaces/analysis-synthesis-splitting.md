@@ -1,6 +1,6 @@
 # The analysis–synthesis splitting
 
-One has $BA=I_E$. Therefore $AB$ is a bounded projection onto $A(E)$, and $A$ is an isomorphism onto that complemented range.
+Let $E\ne0$ be a separable real or complex Banach space with $\lambda$-BAP, $\lambda\ge1$. Let $F_a$ be the coefficient space of its controlled identity expansion and $A:E\to F_a$, $B:F_a\to E$ the analysis and synthesis maps of that expansion. Then $BA=I_E$ and $AB$ is a bounded projection onto $A(E)$; $A$ is an isomorphism onto that complemented range.
 
 ## Proof sketch
 
@@ -8,6 +8,9 @@ The identity expansion gives $BA=I$. This implies injectivity and the projection
 
 ## Depends on
 
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [A controlled normalized identity expansion](../approximating-operators/controlled-rank-one-identity-expansion.md)
+- [The coefficient series space](coefficient-series-space.md)
 - [Analysis and synthesis operators](analysis-synthesis-operators.md)
 
 ## Sources

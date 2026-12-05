@@ -1,16 +1,7 @@
-# Finite range envelopes for adjacent approximants
+# The ambient space of a finite block
 
-Let $E$ be a real or complex Banach space and $(U_n)_{n\ge1}$ finite-rank bounded operators on $E$ with $\|U_n\|\le\lambda$, where $\lambda\ge1$. Set $U_0=0$, $V_n=U_n-U_{n-1}$ and $N_n=\operatorname{range}U_n+\operatorname{range}U_{n-1}$, with its inherited norm. This finite-dimensional space contains both adjacent ranges and $\operatorname{range}V_n$. Write $\widetilde U_n,\widetilde U_{n-1}:E\to N_n$ for the corestrictions and $i_n:N_n\to E$ for the isometric inclusion.
-
-## Construction
-
-Sums of finite-dimensional ranges are finite dimensional. Corestriction preserves the vector values and operator norms. The envelope replaces the printed difference range before separately applying a splitting map to both adjacent approximants.
-
-## Depends on
-
-- [A bounded approximating sequence from separable BAP](separable-lambda-bap-approximating-sequence.md)
-- [Bounded linear operators between normed spaces](../../../../../operator-theory/bounded-operators/norms-and-operator-topologies/bounded-linear-operator.md)
+There are two spaces to distinguish in the block argument: the range of the difference $U_n-U_{n-1}$ and a space containing the ranges of both successive approximants. The latter is the one used to estimate a prefix by applying its head and tail separately. See the [prefix construction and estimate](global-prefix-operator-bound.md) for the spaces and maps in this calculation.
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), Theorem 1.2 proof, printed p. 4; domain repair before its final displayed equality.
+- J. Mujica and D. M. Vieira, [Schauder bases and the bounded approximation property in separable Banach spaces](https://doi.org/10.4064/sm196-1-1), *Studia Mathematica* 196(1) (2010), 1–12, Theorem 1.2, proof on pp. 4–5.

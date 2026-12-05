@@ -1,6 +1,6 @@
 # The coefficient series space
 
-Let $(a_j)_{j\ge1}$ be unit vectors in a real or complex Banach space $E$. Define $S_k\eta=\sum_{j=1}^k\eta_ja_j$ for a scalar sequence $\eta$. Let $F_a$ consist of the sequences for which $(S_k\eta)$ converges in $E$, with norm $\|\eta\|_{F_a}=\sup_k\|S_k\eta\|$. This is a normed scalar sequence space. No independence of the vectors $a_j$ and no absolute convergence of the series is assumed.
+Let $(a_j)_{j\ge1}$ be unit vectors in a real or complex Banach space $E$. Define $S_k\eta=\sum_{j=1}^k\eta_ja_j$ for a scalar sequence $\eta$. Let $F_a$ consist of the sequences for which $(S_k\eta)$ converges in $E$, with norm $\|\eta\|_{F_a}=\sup_k\|S_k\eta\|$. This is a normed scalar sequence space. The vectors may repeat or be dependent: unlike the [coefficient space of a Schauder basis](../../../schauder-bases/coefficient-space/convergent-coefficient-space.md), this construction does not assume unique expansions in the ambient space. Absolute convergence is not required.
 
 ## Construction
 

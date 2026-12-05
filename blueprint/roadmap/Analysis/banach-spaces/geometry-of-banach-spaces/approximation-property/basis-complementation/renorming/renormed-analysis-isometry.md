@@ -1,6 +1,6 @@
 # The renormed analysis map is isometric
 
-The map $A:E\to F_W$ satisfies $\rho(Ax)=\|x\|$.
+Let $E\ne0$ be a separable real or complex Banach space with $\lambda$-BAP, $\lambda\ge1$. For the analysis map $A$ of its controlled identity expansion and the renormed coefficient space $F_W$ with gauge $\rho$, $A:E\to F_W$ is isometric: $\rho(Ax)=\|x\|$ for every $x\in E$.
 
 ## Proof sketch
 
@@ -8,8 +8,10 @@ The synthesis term gives $\rho(Ax)\ge\|BAx\|=\|x\|$. The controlled expansion gi
 
 ## Depends on
 
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [The controlled renorming disk](controlled-renorming-disk.md)
 - [Analysis and synthesis operators](../coefficient-spaces/analysis-synthesis-operators.md)
-- [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
+- [The gauge of the controlled disk](explicit-controlled-gauge.md)
 - [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
 
 ## Proof depends on

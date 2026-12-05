@@ -1,6 +1,6 @@
 # The renormed complement projection is contractive
 
-The projection $AB:F_W\to F_W$ has norm at most one and range $A(E)$. If $E\ne0$, its norm is exactly one.
+Let $E\ne0$ be a separable real or complex Banach space with $\lambda$-BAP, $\lambda\ge1$. With $A:E\to F_W$ and $B:F_W\to E$ the analysis and synthesis maps of its controlled expansion on the renormed coefficient space, $AB:F_W\to F_W$ is a projection onto $A(E)$ with norm at most one.
 
 ## Proof sketch
 
@@ -8,6 +8,10 @@ By analysis isometry, $\rho(AB\eta)=\|B\eta\|\le\rho(\eta)$. Its splitting ident
 
 ## Depends on
 
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [Analysis and synthesis operators](../coefficient-spaces/analysis-synthesis-operators.md)
+- [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
+- [The gauge of the controlled disk](explicit-controlled-gauge.md)
 - [The renormed analysis map is isometric](renormed-analysis-isometry.md)
 
 ## Proof depends on

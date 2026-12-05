@@ -4,7 +4,7 @@ For $\lambda\ge1$, a separable $\mathbb K$-Banach space $E$ with $\lambda$-BAP, 
 
 ## Proof sketch
 
-Choose a countable dense sequence $(x_j)$. Apply BAP to its first $n$ points with error $1/n$. The common operator bound extends convergence from the dense set to every point, and the compact finite-net argument gives uniform convergence.
+Choose a countable dense sequence $(x_j)$. Apply BAP to its first $n$ points with error $1/n$. Given $x$, choose a nearby dense point $y$, then use $\|U_nx-x\|\le(\lambda+1)\|x-y\|+\|U_ny-y\|$. The compact finite-net argument gives uniform convergence. This is the fixed-constant direction of the [separable BAP sequence criterion](../../separable-bap-sequence-criterion.md).
 
 ## Depends on
 
@@ -13,7 +13,6 @@ Choose a countable dense sequence $(x_j)$. Apply BAP to its first $n$ points wit
 ## Proof depends on
 
 - [Bounded pointwise convergence is uniform on compact sets](../../bounded-pointwise-compact-uniform-convergence.md)
-- [Bounded convergence on a dense set extends to the space](uniformly-bounded-dense-convergence.md)
 
 ## Sources
 

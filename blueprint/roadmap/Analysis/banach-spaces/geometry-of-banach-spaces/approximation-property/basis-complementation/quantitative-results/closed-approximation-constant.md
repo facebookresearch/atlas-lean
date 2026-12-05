@@ -1,15 +1,9 @@
-# The approximation constant is closed from above
+# Rescaling an approximating sequence
 
-If $E$ has $(\lambda+\eta)$-BAP for every $\eta>0$, with $\lambda\ge1$, then it has $\lambda$-BAP.
+The [quantitative comparison](quantitative-bap-basis-characterization.md) uses truncations whose limit superior in norm is at most $\lambda$. To retain the bound at every index, multiply a truncation of larger norm by $\lambda$ divided by its norm. The multipliers tend to one, so the rescaling does not change the pointwise limit.
 
-## Proof sketch
-
-A compact set has a finite norm bound $M$. Choose $\eta$ with $\eta M/\lambda$ below half the requested error, approximate it by $S$ with norm at most $\lambda+\eta$, and scale $S$ by $\lambda/(\lambda+\eta)$. The new error is the sum of the scaled old error and the controlled scaling loss.
-
-## Depends on
-
-- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+The same rescaling works directly with the compact-set definition of $\lambda$-BAP. If $E$ has $(\lambda+\eta)$-BAP for every $\eta>0$, fix a compact set $K\subset E$ and error $\varepsilon>0$. Put $M=\sup_{x\in K}\|x\|$, and choose $\eta>0$ with $\eta M/\lambda<\varepsilon/2$. Approximate on $K$ to within $\varepsilon/2$ by an operator of norm at most $\lambda+\eta$, then multiply it by $\lambda/(\lambda+\eta)$. The rescaled operator has norm at most $\lambda$, and the total error is less than $\varepsilon$.
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), BAP definition p. 2; explicit rescaling consequence.
+- J. Mujica and D. M. Vieira, [Schauder bases and the bounded approximation property in separable Banach spaces](https://doi.org/10.4064/sm196-1-1), *Studia Mathematica* 196(1) (2010), 1–12, the definition of $\lambda$-BAP on p. 2 and the asymptotic projection estimate on p. 7.

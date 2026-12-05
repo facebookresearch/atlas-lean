@@ -1,6 +1,6 @@
 # Cyclic rank-one splitting of the identity
 
-For $m\ge1$ repeat $A_1,\ldots,A_d$ in $m$ consecutive cycles, each scaled by $1/m$. Thus $B_{rd+s}=m^{-1}A_s$ for $0\le r<m$, $1\le s\le d$, and the whole list sums to $I_N$.
+For an Auerbach splitting on a nonzero finite-dimensional normed space $N$ and $m\ge1$, repeat $A_1,\ldots,A_d$ in $m$ consecutive cycles, each scaled by $1/m$. Thus $B_{rd+s}=m^{-1}A_s$ for $0\le r<m$, $1\le s\le d$, and the whole list sums to $I_N$.
 
 ## Construction
 

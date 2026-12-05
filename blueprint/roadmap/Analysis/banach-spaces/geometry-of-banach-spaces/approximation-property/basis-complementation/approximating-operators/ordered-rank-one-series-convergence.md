@@ -1,6 +1,6 @@
 # Convergence of the ordered rank-one expansion
 
-If the original approximants $U_n$ converge to identity uniformly on compact sets, the global list satisfies $\sum_{j=1}^kA_jx\to x$ for every $x\in E$, uniformly on compact sets. The series is taken in its natural-number order.
+Let $E\ne0$ be a separable real or complex Banach space with $\lambda$-BAP, $\lambda\ge1$. Let $(U_n)$ be the approximants converging to identity and take the block list $(A_j)$ and tolerances from the prefix construction. Then $\sum_{j=1}^kA_jx\to x$ for every $x\in E$ in the natural-number order.
 
 ## Proof sketch
 
@@ -8,11 +8,13 @@ At block position $(n,s)$, the error is bounded by $\|U_{n-1}x-x\|+(1+\epsilon_n
 
 ## Depends on
 
-- [The global rank-one operator list](global-rank-one-operators.md)
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [A bounded approximating sequence from separable BAP](separable-lambda-bap-approximating-sequence.md)
+- [Indexing positive finite blocks](positive-block-indexing.md)
+- [Uniform norm bounds for global prefixes](global-prefix-operator-bound.md)
 
 ## Proof depends on
 
-- [Uniform norm bounds for global prefixes](global-prefix-operator-bound.md)
 - [A bounded approximating sequence from separable BAP](separable-lambda-bap-approximating-sequence.md)
 - [Bounded pointwise convergence is uniform on compact sets](../../bounded-pointwise-compact-uniform-convergence.md)
 

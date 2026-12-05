@@ -1,25 +1,8 @@
-# Quantitative characterization by almost bounded bases
+# Reading the approximation bound from the basis model
 
-For a separable real or complex Banach space $E$ and $\lambda\ge1$, $\lambda$-BAP is equivalent to this property: for every $\epsilon>0$, there are a Banach space $F$ over the same field with a normalized Schauder basis and bounded linear maps $i:E\to F$, $p:F\to E$ with $\|i(x)\|=\|x\|$, $pi=I_E$ and $\|p\|\le1$, whose basis constant is at most $\lambda+\epsilon$ and asymptotic basis constant is at most $\lambda$.
-
-## Proof sketch
-
-Use the sharp theorem in the forward direction. Conversely the ambient basis projections are finite rank, bounded by $\lambda+\epsilon$, and converge pointwise to identity. Compact-uniform convergence therefore gives $(\lambda+\epsilon)$-BAP without changing that bound. Contractive complementation transfers it to $E$, and closure of the constant from above gives $\lambda$-BAP.
-
-## Depends on
-
-- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
-- [The continuous-coordinate Schauder model](../../../schauder-bases/schauder-coordinate-model.md)
-- [Asymptotic basis constant](../basis-constants/asymptotic-basis-constant.md)
-
-## Proof depends on
-
-- [Sharp quantitative basis complementation](sharp-bap-basis-complementation.md)
-- [BAP passes to bounded isometric complements](bap-bounded-complement-permanence.md)
-- [The approximation constant is closed from above](closed-approximation-constant.md)
-- [A Schauder basis gives BAP](../../schauder-basis-implies-bap.md)
-- [Bounded pointwise convergence is uniform on compact sets](../../bounded-pointwise-compact-uniform-convergence.md)
+The [sharp complementation theorem](sharp-bap-basis-complementation.md) gives, for every $\epsilon>0$, an isometric copy with a contractive left inverse in a basis space whose projection bounds are $c\le\lambda+\epsilon$ and $c_a\le\lambda$. The same $\lambda$ is recoverable from such a model, even from just one choice of $\epsilon$: if $T_k$ are the coordinate truncations and $i,p$ are the inclusion and left inverse, put $t_k=1$ when $\|T_k\|\le\lambda$ and $t_k=\lambda/\|T_k\|$ otherwise. Since $\limsup_k\|T_k\|\le\lambda$, $t_k\to1$. The operators $pt_kT_ki$ have finite rank and norm at most $\lambda$; they converge pointwise to $I_E$ because $T_ki(x)\to i(x)$ and $pi=I_E$. The common bound gives [uniform convergence on compact sets](../../bounded-pointwise-compact-uniform-convergence.md). Thus the comparison recovers the original $\lambda$-BAP, not merely BAP with some finite constant. Normalizing the basis does not change its projections.
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), Theorem 1.2 and explicit converse from the definition.
+- J. Mujica and D. M. Vieira, [Schauder bases and the bounded approximation property in separable Banach spaces](https://doi.org/10.4064/sm196-1-1), *Studia Mathematica* 196(1) (2010), 1–12, Theorem 1.2 and the definition of $\lambda$-BAP, p. 2.
+- J. Bonet, [The Bounded Approximation Property in Fréchet Spaces](https://jbonet.webs.upv.es/wp-content/uploads/2012/12/SeminarBAP2012_revised1.pdf), Proposition 1.16(1), p. 4; apply the projection–approximation–inclusion calculation to the Banach norm.

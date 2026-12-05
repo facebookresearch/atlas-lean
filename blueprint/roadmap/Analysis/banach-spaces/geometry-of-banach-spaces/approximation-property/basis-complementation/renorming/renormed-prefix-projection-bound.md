@@ -1,6 +1,6 @@
 # Sharp bounds for the renormed prefix projections
 
-Each canonical projection on $F_W$ satisfies $\|T_k\|\le C_k=\lambda(1+\delta_k)$.
+Let $E\ne0$ be a separable real or complex Banach space with $\lambda$-BAP, $\lambda\ge1$. In its renormed coefficient space $F_W$ with gauge $\rho$, let $T_k$ be the canonical coordinate truncations and $C_k=\lambda(1+\delta_k)$ the bounds defining the disk $W$. Then $\|T_k\|_{F_W\to F_W}\le C_k$ for every $k\ge1$.
 
 ## Proof sketch
 
@@ -8,12 +8,12 @@ For a truncation $T_k\eta$, synthesis equals $S_k\eta$, whose norm is at most $C
 
 ## Depends on
 
+- [The lambda-bounded approximation property](../../lambda-bounded-approximation-property.md)
+- [The controlled renorming disk](controlled-renorming-disk.md)
+- [The gauge of the controlled disk](explicit-controlled-gauge.md)
+- [The controlled norm is equivalent and complete](controlled-norm-equivalence.md)
 - [The coordinate basis survives the renorming](renormed-coordinate-basis.md)
-
-## Proof depends on
-
-- [Explicit formula for the controlled gauge](explicit-controlled-gauge.md)
 
 ## Sources
 
-- J. Mujica and D. M. Vieira, Schauder bases and the bounded approximation property in separable Banach spaces, Studia Mathematica 196(1) (2010), 1–12 — [source edition](https://doi.org/10.4064/sm196-1-1), Equation(4) and its proof, printed p. 7.
+- J. Mujica and D. M. Vieira, [Schauder bases and the bounded approximation property in separable Banach spaces](https://doi.org/10.4064/sm196-1-1), *Studia Mathematica* 196(1) (2010), 1–12, Theorem 1.2, Equation (4) and the ensuing operator-norm bound, p. 7.

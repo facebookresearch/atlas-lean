@@ -25,5 +25,4 @@
 - [The lambda-bounded approximation property](lambda-bounded-approximation-property.md)
 - [The metric approximation property](metric-approximation-property.md)
 - [The separable BAP sequence criterion](separable-bap-sequence-criterion.md)
-
 - [Sharp basis complementation](basis-complementation/README.md)

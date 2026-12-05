@@ -1,6 +1,6 @@
 # The monotone coordinate basis of the coefficient space
 
-The coordinate unit vectors form a normalized monotone Schauder basis of $F_a$. Its canonical projections are the finite truncations $T_k$.
+For unit vectors $(a_j)$ in a real or complex Banach space, the coordinate unit vectors form a monotone Schauder basis of the ordered coefficient space $F_a$. Its canonical projections are the finite truncations $T_k$.
 
 ## Proof sketch
 
@@ -14,7 +14,6 @@ Each unit vector has norm one. Truncation cannot increase the supremum of partia
 ## Proof depends on
 
 - [Completeness of the coefficient series space](coefficient-series-space-completeness.md)
-- [Coordinate functionals on the coefficient space](coefficient-coordinate-bound.md)
 
 ## Sources
 
