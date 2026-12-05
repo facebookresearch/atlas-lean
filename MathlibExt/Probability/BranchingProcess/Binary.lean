@@ -187,6 +187,16 @@ theorem isLeast_extinctionProb_binaryOffspring' (hp0 : 0 ≤ p) (hp1 : p ≤ 1) 
   rw [heq] at h
   exact h
 
+/-- Every solution `s` of the binary fixed-point equation `s = 1 - p + p * s ^ 2`
+satisfies `s = 1` or `p * s = 1 - p`, because the equation factors as
+`(s - 1) * (p * s - (1 - p)) = 0`. -/
+private theorem binaryFixedPoint_eq_one_or {s : ℝ} (hfix : s = 1 - p + p * s ^ 2) :
+    s = 1 ∨ p * s = 1 - p := by
+  have hfact : (s - 1) * (p * s - (1 - p)) = 0 := by linear_combination -hfix
+  rcases mul_eq_zero.mp hfact with h | h
+  · exact Or.inl (sub_eq_zero.mp h)
+  · exact Or.inr (sub_eq_zero.mp h)
+
 /-- Least-fixed-point equation characterisation, subcritical/critical
 case: for `p ≤ 1 / 2`, `1` is the least binary fixed point in `[0, 1]`
 (the other root `(1 - p) / p`, when `p ≠ 0`, is `≥ 1`).  This is the
@@ -205,16 +215,9 @@ theorem isLeast_binaryFixedPoint_one_of_le (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     · subst hp0'
       simp only [sub_zero, zero_mul, add_zero] at hfix
       linarith
-    · have hfact : (s - 1) * (p * s - (1 - p)) = 0 := by
-        have hring : (s - 1) * (p * s - (1 - p))
-            = p * s ^ 2 - s + (1 - p) := by ring
-        rw [hring]
-        linear_combination -hfix
-      rcases mul_eq_zero.mp hfact with h | h
-      · have hs1 : s = 1 := sub_eq_zero.mp h
-        linarith
-      · have hps : p * s = 1 - p := sub_eq_zero.mp h
-        have hle : (1 : ℝ) - p ≤ p * 1 := by
+    · rcases binaryFixedPoint_eq_one_or hfix with hs1' | hps
+      · linarith
+      · have hle : (1 : ℝ) - p ≤ p * 1 := by
           rw [← hps]
           exact mul_le_mul_of_nonneg_left hs1 hp0
         rw [mul_one] at hle
@@ -246,17 +249,10 @@ theorem isLeast_binaryFixedPoint_of_gt (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   · intro s hs
     simp only [Set.mem_ofPred_eq, Set.mem_Icc] at hs
     obtain ⟨⟨hs0, hs1⟩, hfix2⟩ := hs
-    have hfact : (s - 1) * (p * s - (1 - p)) = 0 := by
-      have hring : (s - 1) * (p * s - (1 - p))
-          = p * s ^ 2 - s + (1 - p) := by ring
-      rw [hring]
-      linear_combination -hfix2
-    rcases mul_eq_zero.mp hfact with h | h
-    · have hs1' : s = 1 := sub_eq_zero.mp h
-      rw [hs1']
+    rcases binaryFixedPoint_eq_one_or hfix2 with hs1' | hps
+    · rw [hs1']
       exact hmem1
-    · have hps : p * s = 1 - p := sub_eq_zero.mp h
-      have hseq : s = (1 - p) / p := by
+    · have hseq : s = (1 - p) / p := by
         rw [eq_div_iff hp0', mul_comm s p]
         exact hps
       rw [hseq]
