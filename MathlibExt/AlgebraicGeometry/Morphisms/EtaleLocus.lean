@@ -35,6 +35,10 @@ follow those of `Mathlib/AlgebraicGeometry/Morphisms/Smooth.lean`, with Mathlib'
   is everything.
 * `AlgebraicGeometry.Scheme.Hom.preimage_etaleLocus_eq`: compatibility with open immersions.
 * `AlgebraicGeometry.Spec.mem_etaleLocus_specMap_iff`: the affine case, `Algebra.IsEtaleAt`.
+* `RingHom.FormallyEtale.respectsIso`, `AlgebraicGeometry.Scheme.Hom.etaleLocus_congr` and
+  `AlgebraicGeometry.Scheme.Hom.mem_etaleLocus_comp_iff_of_isOpenImmersion`: formal étaleness
+  respects isomorphisms, and the étale locus is unchanged by rewriting a morphism or by composing it
+  with an open immersion of the target.
 -/
 
 @[expose] public section
@@ -51,7 +55,10 @@ open RingHom
 
 variable {X Y : Scheme.{u}}
 
-private lemma formallyEtale_respectsIso : RingHom.RespectsIso @RingHom.FormallyEtale := by
+/-- Formal étaleness of ring homomorphisms respects isomorphisms: composing a formally étale ring
+homomorphism on either side with an isomorphism of commutative rings gives a formally étale ring
+homomorphism. -/
+theorem _root_.RingHom.FormallyEtale.respectsIso : RingHom.RespectsIso @RingHom.FormallyEtale := by
   refine RingHom.StableUnderComposition.respectsIso
     (fun _ _ _ _ _ _ f g hf hg => RingHom.FormallyEtale.comp hf hg) fun {R S} _ _ e => ?_
   let := e.toRingHom.toAlgebra
@@ -76,7 +83,7 @@ theorem formallyEtale_stalkMap_iff {f : X ⟶ Y} {x : X} (U : Y.Opens)
   let := Localization.AtPrime.algebraOfLiesOver p q
   trans Algebra.FormallyEtale (Localization.AtPrime p) (Localization.AtPrime q)
   · rw [← formallyEtale_algebraMap]
-    exact formallyEtale_respectsIso.arrow_mk_iso_iff
+    exact RingHom.FormallyEtale.respectsIso.arrow_mk_iso_iff
       (IsAffineOpen.arrowStalkMapIso f U hU V hV hVU hx)
   · exact Algebra.FormallyEtale.iff_restrictScalars.symm
 
@@ -175,9 +182,27 @@ theorem Scheme.Hom.preimage_etaleLocus_eq {U : Scheme.{u}}
     (f : U ⟶ X) (g : X ⟶ Y) [IsOpenImmersion f] [LocallyOfFinitePresentation g] :
     f ⁻¹ᵁ g.etaleLocus = (f ≫ g).etaleLocus := by
   ext x
-  refine (formallyEtale_respectsIso.cancel_right_isIso _ (f.stalkMap x)).symm.trans ?_
+  refine (RingHom.FormallyEtale.respectsIso.cancel_right_isIso _ (f.stalkMap x)).symm.trans ?_
   rw [← CommRingCat.hom_comp, ← stalkMap_comp]
   rfl
+
+/-- The étale locus does not depend on how a morphism is written: for equal morphisms of schemes
+`g = h : X ⟶ Y` locally of finite presentation, the étale loci of `g` and `h` are equal. -/
+theorem Scheme.Hom.etaleLocus_congr {g h : X ⟶ Y} (hgh : g = h) [LocallyOfFinitePresentation g]
+    [LocallyOfFinitePresentation h] : g.etaleLocus = h.etaleLocus := by
+  subst hgh
+  rfl
+
+/-- The étale locus does not change under composition with an open immersion of the target: for
+morphisms of schemes `g : X ⟶ Y` and `e : Y ⟶ Z` with `e` an open immersion and `g` and `g ≫ e`
+locally of finite presentation, a point `x` of `X` lies in the étale locus of `g ≫ e` if and only
+if it lies in the étale locus of `g`. -/
+theorem Scheme.Hom.mem_etaleLocus_comp_iff_of_isOpenImmersion {Z : Scheme.{u}} (g : X ⟶ Y)
+    (e : Y ⟶ Z) [IsOpenImmersion e] [LocallyOfFinitePresentation g]
+    [LocallyOfFinitePresentation (g ≫ e)] (x : X) :
+    x ∈ (g ≫ e).etaleLocus ↔ x ∈ g.etaleLocus := by
+  rw [Scheme.Hom.mem_etaleLocus, Scheme.Hom.mem_etaleLocus, Scheme.Hom.stalkMap_comp]
+  exact RingHom.FormallyEtale.respectsIso.cancel_left_isIso (e.stalkMap (g x)) (g.stalkMap x)
 
 /-- The étale locus of a morphism of affine schemes: for an `R`-algebra `S` such that
 `Spec S ⟶ Spec R` is locally of finite presentation, a point `x` of `Spec S` lies in the étale
@@ -193,7 +218,7 @@ theorem Spec.mem_etaleLocus_specMap_iff {R S : Type u} [CommRing R] [CommRing S]
   let := Localization.AtPrime.algebraOfLiesOver p x.asIdeal
   trans Algebra.FormallyEtale (Localization.AtPrime p) (Localization.AtPrime x.asIdeal)
   · rw [← formallyEtale_algebraMap]
-    exact formallyEtale_respectsIso.arrow_mk_iso_iff
+    exact RingHom.FormallyEtale.respectsIso.arrow_mk_iso_iff
       (Scheme.arrowStalkMapSpecIso (CommRingCat.ofHom (algebraMap R S)) x)
   · exact Algebra.FormallyEtale.iff_restrictScalars.symm
 
