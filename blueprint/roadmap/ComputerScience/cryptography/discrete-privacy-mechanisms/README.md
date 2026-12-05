@@ -32,6 +32,7 @@
 
 - [Decay rate of the geometric mechanism](geom-alpha.md)
 - [Unnormalized two-sided geometric mass](geom-unnorm.md)
+- [Geometric weight at an integer](geom-unnorm-apply.md)
 - [Total unnormalized two-sided geometric mass](geom-unnorm-tsum.md)
 - [Normalizing constant of the two-sided geometric distribution](geom-unnorm-inv-tsum.md)
 - [Shifting the center keeps the total geometric mass](geom-unnorm-tsum-shift.md)
@@ -51,3 +52,24 @@
 
 - [AboveThreshold and the sparse vector technique](above-threshold-algorithm.md)
 - [Privacy of AboveThreshold with discrete Laplace noise](above-threshold-privacy.md)
+
+## AboveThreshold and sparse vector transcripts
+
+- [Answer](answer.md)
+- [Responses](responses.md)
+- [Transcript](transcript.md)
+- [Responses zero cutoff](responses-zero-cutoff.md)
+- [Count true responses le](count-true-responses-le.md)
+- [Take responses](take-responses.md)
+- [Responses after misses](responses-after-misses.md)
+- [Transcript first hit](transcript-first-hit.md)
+- [Measurable responses](measurable-responses.md)
+- [Transcript PMF apply](transcript-pmf-apply.md)
+- [Post Process take transcript PMF](post-process-take-transcript-pmf.md)
+- [Laplace Sparse](laplace-sparse.md)
+
+## The discrete Laplace (two-sided geometric) distribution
+
+- [Zero decay](two-sided-geometric-zero.md)
+- [Two-sided geometric mass](two-sided-geometric-apply.md)
+- [Additive release with two-sided geometric noise](two-sided-geometric-map-eq-geom-mech.md)
