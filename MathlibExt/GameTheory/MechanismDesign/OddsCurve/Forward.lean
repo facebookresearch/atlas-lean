@@ -44,7 +44,8 @@ open RevenueCurveLaw
 
 variable {r : ℝ → ℝ}
 
-/-- The selling quantile is antitone in the price (no concavity needed). -/
+/-- For a curve `r` continuous on `[0, 1]` with `0 ≤ r 0`, the selling quantile `sellQuantile r`
+is antitone in the price (`p ≤ p' → sellQuantile r p' ≤ sellQuantile r p`). -/
 theorem sellQuantile_antitone (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) :
     Antitone (sellQuantile r) := by
   intro p p' hpp
@@ -54,7 +55,10 @@ theorem sellQuantile_antitone (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) :
         mul_le_mul_of_nonneg_right hpp hs.1.1
     _ ≤ r (sellQuantile r p') := hs.2
 
-/-- **The perspective step.** `1/S` is convex where `S > 0`. -/
+/-- **Perspective inequality for `1 / sellQuantile r`.** For a curve `r` that is concave and
+continuous on `[0, 1]` with `0 ≤ r 0`, if `0 < sellQuantile r p₁`, `0 < sellQuantile r p₂`,
+`0 ≤ a`, `0 ≤ b`, and `a + b = 1`, then `0 < sellQuantile r (a * p₁ + b * p₂)` and
+`1 / sellQuantile r (a * p₁ + b * p₂) ≤ a / sellQuantile r p₁ + b / sellQuantile r p₂`. -/
 theorem inv_sellQuantile_le (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) {p₁ p₂ a b : ℝ} (h₁ : 0 < sellQuantile r p₁) (h₂ : 0 < sellQuantile r p₂)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -144,12 +148,16 @@ theorem odds_convexOn (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc
     subst this; ring
   rw [e]; linarith
 
+/-- For a curve `r` that is concave and continuous on `[0, 1]` with `0 ≤ r 0`, `0 ≤ odds r p`
+for every real `p`. -/
 theorem odds_nonneg (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (p : ℝ) : 0 ≤ odds r p := by
   rw [odds, valueLaw_real_Iio hr hc h0, valueLaw_real_Ici hr hc h0]
   have hs := sellQuantile_mem hc h0 p
   exact div_nonneg (by linarith [hs.1.2]) hs.1.1
 
+/-- For a curve `r` that is concave and continuous on `[0, 1]` with `0 ≤ r 0`, `odds r` is
+nondecreasing on `positiveDomain r`. -/
 theorem odds_monotoneOn (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) : MonotoneOn (odds r) (positiveDomain r) := by
   intro x hx y hy hxy
@@ -159,7 +167,10 @@ theorem odds_monotoneOn (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (I
   have : 1 / sellQuantile r x ≤ 1 / sellQuantile r y := one_div_le_one_div_of_le hy.2 this
   linarith
 
-/-- The forward direction on an interval `(0, ū)` of prices where the left CDF is below `1`. -/
+/-- **Forward direction on an open interval `(0, u)`.** If `r` is concave and continuous on
+`[0, 1]` with `0 ≤ r 0`, and the left CDF satisfies `(valueLaw r).real (Iio p) < 1` for every
+`p ∈ Ioo 0 u`, then `odds r` is convex on `Ioo 0 u`, nondecreasing on `Ioo 0 u`, and equals
+`(valueLaw r).real (Iio p) / (1 - (valueLaw r).real (Iio p))` for every `p ∈ Ioo 0 u`. -/
 theorem odds_convexOn_Ioo (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) {u : ℝ} (hF : ∀ p ∈ Ioo 0 u, (valueLaw r).real (Iio p) < 1) :
     ConvexOn ℝ (Ioo 0 u) (odds r) ∧ MonotoneOn (odds r) (Ioo 0 u) ∧

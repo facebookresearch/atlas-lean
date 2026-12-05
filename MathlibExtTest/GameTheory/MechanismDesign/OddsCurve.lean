@@ -38,7 +38,7 @@ namespace MathlibExtTest.OddsCurve
 
 variable (θ : SingleItemPricing.TriParam)
 
-/-- The linear odds `p/c` of a triangular law. -/
+/-- The linear odds `p/θ.r` of a triangular law. -/
 lemma triOdds : OddsData θ.v (fun p => p / θ.r) where
   pos := θ.v_pos
   nonneg := fun p hp => div_nonneg hp.1.le θ.r_pos.le
@@ -76,17 +76,22 @@ example : valueLaw (curveOfOdds θ.v (fun p => p / θ.r)) = SingleItemPricing.tr
     field_simp; ring
   · rw [h.sellQuantile_curve_of_lt hpv, ite_eq_left hpv]
 
-/-- Its monopoly quantile is the top atom `c/(v + c)`, at the price `v`. -/
-example : curveOfOdds θ.v (fun p => p / θ.r) (1 / (1 + θ.v / θ.r)) =
-    θ.v * (1 / (1 + θ.v / θ.r)) := by
+/-- Its monopoly quantile `θ.r / (θ.v + θ.r) = 1 / (1 + θ.v / θ.r)` maximizes the curve on
+`[0, 1]` and satisfies `r(q̄) = θ.v * q̄`. -/
+example :
+    (∀ x ∈ Icc (0 : ℝ) 1,
+      curveOfOdds θ.v (fun p => p / θ.r) x ≤
+        curveOfOdds θ.v (fun p => p / θ.r) (1 / (1 + θ.v / θ.r))) ∧
+    curveOfOdds θ.v (fun p => p / θ.r) (1 / (1 + θ.v / θ.r)) =
+      θ.v * (1 / (1 + θ.v / θ.r)) := by
   have h := triOdds θ
-  refine ((h.curve_max_of_odds ⟨θ.v_pos, le_rfl⟩ (fun p hp => ?_) (fun _ =>
-    (tendsto_id.div_const _).mono_left nhdsWithin_le_nhds)).2.2)
-  have hr0 := θ.r_pos
-  rw [div_le_div_iff₀ (by have := hp.1; positivity) (by have := θ.v_pos; positivity)]
-  have := hp.2.le
-  field_simp
-  nlinarith [hp.1]
+  exact (h.curve_max_of_odds ⟨θ.v_pos, le_rfl⟩ (fun p hp => by
+    have hr0 := θ.r_pos
+    rw [div_le_div_iff₀ (by have := hp.1; positivity) (by have := θ.v_pos; positivity)]
+    have := hp.2.le
+    field_simp
+    nlinarith [hp.1]) (fun _ =>
+    (tendsto_id.div_const _).mono_left nhdsWithin_le_nhds)).2
 
 /-- Forward direction on the triangular curve `min (v q) (c (1 - q))`. -/
 example : ConvexOn ℝ (positiveDomain (fun q => min (θ.v * q) (θ.r * (1 - q))))
@@ -304,6 +309,63 @@ example :
   rw [revenue, revenue, hS12, hS34] at h12
   norm_num at h12
 
+/-- **Formula `revenue r p` vs. actual posted-price expected revenue without concavity.**
+For `r(q) = q * |2q - 1|` (continuous on `[0, 1]` with `r(0) = 0` and `r(1) = 1`, not concave),
+at `p = 1/2` we have `sellQuantile r (1/2) = 1` so `revenue r (1/2) = 1/2`, whereas the actual
+selling probability under `valueLaw r` is `(valueLaw r).real (Ici (1/2)) = 1/2`, giving actual
+expected revenue `(1/2) * (1/2) = 1/4 ≠ 1/2`. At `q = 3/4` the price `r(q)/q` is `1/2`,
+but the actual receipt `1/4` is strictly less than `r(q) = 3/8`. -/
+example :
+    let r : ℝ → ℝ := fun q => q * |2 * q - 1|
+    ContinuousOn r (Icc 0 1) ∧ r 0 = 0 ∧
+    revenue r (1 / 2) = 1 / 2 ∧
+    (valueLaw r).real (Ici (1 / 2)) = 1 / 2 ∧
+    revenue r (1 / 2) ≠ (1 / 2) * (valueLaw r).real (Ici (1 / 2)) ∧
+    r (3 / 4) / (3 / 4) = 1 / 2 ∧
+    (1 / 2) * (valueLaw r).real (Ici (1 / 2)) < r (3 / 4) := by
+  intro r
+  have hc : ContinuousOn r (Icc 0 1) := by fun_prop
+  have hr0 : r 0 = 0 := by simp [r]
+  have hS : sellQuantile r (1 / 2) = 1 :=
+    le_antisymm (sellQuantile_mem hc hr0.ge _).1.2
+      (le_csSup (bddAbove_sellSet _) ⟨⟨zero_le_one, le_rfl⟩, by norm_num [r]⟩)
+  have hrev : revenue r (1 / 2) = 1 / 2 := by rw [revenue, hS, mul_one]
+  have hmeas : Measurable (fun q : ℝ => r q / q) := by
+    refine Measurable.div ?_ measurable_id
+    exact measurable_id.mul (continuous_abs.measurable.comp
+      ((measurable_const.mul measurable_id).sub measurable_const))
+  have hlaw : (valueLaw r).real (Ici (1 / 2)) = 1 / 2 := by
+    rw [valueLaw, measureReal_def, Measure.map_apply hmeas measurableSet_Ici,
+      quantileLaw, Measure.restrict_apply (hmeas measurableSet_Ici)]
+    have hset : (fun q : ℝ => r q / q) ⁻¹' Ici (1 / 2) ∩ Ioc (0 : ℝ) 1 =
+        Ioc (0 : ℝ) (1 / 4) ∪ Icc (3 / 4 : ℝ) 1 := by
+      ext q
+      simp only [mem_inter_iff, mem_preimage, mem_Ici, mem_Ioc, mem_union, mem_Icc]
+      constructor
+      · rintro ⟨hq, hq0, hq1⟩
+        have hdiv : r q / q = |2 * q - 1| := by simp [r, hq0.ne']
+        rw [hdiv, le_abs] at hq
+        rcases hq with h1 | h2
+        · exact Or.inr ⟨by linarith, hq1⟩
+        · exact Or.inl ⟨hq0, by linarith⟩
+      · rintro (⟨hq0, hq14⟩ | ⟨hq34, hq1⟩)
+        · have hdiv : r q / q = |2 * q - 1| := by simp [r, hq0.ne']
+          refine ⟨?_, hq0, by linarith⟩
+          rw [hdiv, le_abs]; exact Or.inr (by linarith)
+        · have hq0 : 0 < q := by linarith
+          have hdiv : r q / q = |2 * q - 1| := by simp [r, hq0.ne']
+          refine ⟨?_, hq0, hq1⟩
+          rw [hdiv, le_abs]; exact Or.inl (by linarith)
+    rw [hset, measure_union (Set.disjoint_left.2 fun x hx1 hx2 => by linarith [hx1.2, hx2.1])
+      measurableSet_Icc, Real.volume_Ioc, Real.volume_Icc]
+    norm_num [ENNReal.toReal_add]
+  refine ⟨hc, hr0, hrev, hlaw, ?_, ?_, ?_⟩
+  · rw [hrev, hlaw]
+    norm_num
+  · norm_num [r]
+  · rw [hlaw]
+    norm_num [r]
+
 /-! ### Axioms of the headline results -/
 
 /--
@@ -312,6 +374,13 @@ info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.odds_convexOn' depends on
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms odds_convexOn
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.odds_convexOn_Ioo' depends on axioms: [propext,
+ Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms odds_convexOn_Ioo
 
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.OddsCurve.OddsData.concaveOn_curve' depends on axioms:

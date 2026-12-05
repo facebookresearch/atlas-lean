@@ -47,7 +47,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.OddsCurve
 
 open RevenueCurveLaw
 
-/-- Hypotheses on odds `Y` with finite top `ū`. -/
+/-- **Admissible odds data with finite positive top `u`.** `OddsData u Y` records five conditions
+on `u : ℝ` and `Y : ℝ → ℝ`: `0 < u`; `0 ≤ Y p` for all `p ∈ Ioo 0 u`; `MonotoneOn Y (Ioo 0 u)`;
+`ConvexOn ℝ (Ioo 0 u) Y`; and `Tendsto Y (𝓝[>] 0) (𝓝 0)`. -/
 structure OddsData (u : ℝ) (Y : ℝ → ℝ) : Prop where
   pos : 0 < u
   nonneg : ∀ p ∈ Ioo 0 u, 0 ≤ Y p
@@ -55,13 +57,15 @@ structure OddsData (u : ℝ) (Y : ℝ → ℝ) : Prop where
   convex : ConvexOn ℝ (Ioo 0 u) Y
   lim_zero : Tendsto Y (𝓝[>] 0) (𝓝 0)
 
-/-- `Y` extended by `0` at nonpositive prices. -/
+/-- `extOdds Y p` extends `Y` by `0` on `(-∞, 0]`: `if p ≤ 0 then 0 else Y p`. -/
 noncomputable def extOdds (Y : ℝ → ℝ) (p : ℝ) : ℝ := if p ≤ 0 then 0 else Y p
 
-/-- The prices below `ū` that a quantile `q` can sell. -/
+/-- `admissible u Y q = {p ∈ Ico 0 u | q * (1 + extOdds Y p) ≤ 1}`: the prices `p ∈ [0, u)`
+satisfying `q * (1 + Y(p)) ≤ 1`, with `Y` extended by `0` at `p = 0`. -/
 def admissible (u : ℝ) (Y : ℝ → ℝ) (q : ℝ) : Set ℝ := {p ∈ Ico 0 u | q * (1 + extOdds Y p) ≤ 1}
 
-/-- The revenue curve of odds `Y` with top `ū`. -/
+/-- The revenue curve `curveOfOdds u Y q = sSup ((fun p => q * p) '' admissible u Y q)`, i.e.
+`sup {q * p : 0 ≤ p < u, q * (1 + extOdds Y p) ≤ 1}`. -/
 noncomputable def curveOfOdds (u : ℝ) (Y : ℝ → ℝ) (q : ℝ) : ℝ :=
   sSup ((fun p => q * p) '' admissible u Y q)
 
@@ -94,7 +98,9 @@ lemma extOdds_mono : MonotoneOn (extOdds Y) (Ico 0 u) := by
 
 lemma continuousOn : ContinuousOn Y (Ioo 0 u) := h.convex.continuousOn isOpen_Ioo
 
-/-- `Y(c y) ≤ c Y(y)`: the chord from the origin. -/
+/-- **Chord bound from the origin.** Under `OddsData u Y` (`0 < u`, `Y` nonnegative,
+nondecreasing and convex on `(0, u)`, and `Y(p) → 0` as `p → 0⁺`), for `0 < c ≤ 1` and
+`y ∈ Ioo 0 u`, `Y (c * y) ≤ c * Y y`. -/
 lemma le_mul_of_chord {c y : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hy : y ∈ Ioo 0 u) :
     Y (c * y) ≤ c * Y y := by
   rcases eq_or_lt_of_le hc1 with h1 | h1
@@ -116,7 +122,8 @@ lemma le_mul_of_chord {c y : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hy : y ∈ Ioo 
   have := ge_of_tendsto ht hev
   simpa using this
 
-/-- The extended odds are convex on `[0, ū)`. -/
+/-- Under `OddsData u Y` (in particular `Y` nonnegative, nondecreasing and convex on `(0, u)`
+with `Y(p) → 0` as `p → 0⁺`), the zero-extended odds `extOdds Y` are convex on `[0, u)`. -/
 lemma convexOn_extOdds : ConvexOn ℝ (Ico 0 u) (extOdds Y) := by
   refine ⟨convex_Ico 0 u, fun x hx y hy a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
@@ -172,8 +179,10 @@ lemma curve_zero : curveOfOdds u Y 0 = 0 :=
   le_antisymm (by simpa using h.curve_le_mul ⟨le_rfl, zero_le_one⟩)
     (h.curve_nonneg ⟨le_rfl, zero_le_one⟩)
 
-/-- **The perspective step.** Combining sellable prices of `q₁, q₂` by revenue weights gives a
-sellable price of `a q₁ + b q₂`. -/
+/-- **Perspective combination of admissible prices.** Under `OddsData u Y`, if `0 ≤ q₁`, `0 ≤ q₂`,
+`0 ≤ a`, `0 ≤ b`, `a + b = 1`, `0 < a * q₁ + b * q₂`, `p₁ ∈ admissible u Y q₁`, and
+`p₂ ∈ admissible u Y q₂`, then
+`(a * q₁ * p₁ + b * q₂ * p₂) / (a * q₁ + b * q₂) ∈ admissible u Y (a * q₁ + b * q₂)`. -/
 lemma mem_admissible_comb {q₁ q₂ a b p₁ p₂ : ℝ} (hq₁ : 0 ≤ q₁) (hq₂ : 0 ≤ q₂) (ha : 0 ≤ a)
     (hb : 0 ≤ b) (hq : 0 < a * q₁ + b * q₂) (hp₁ : p₁ ∈ admissible u Y q₁)
     (hp₂ : p₂ ∈ admissible u Y q₂) (hab : a + b = 1) :
@@ -207,7 +216,9 @@ lemma mem_admissible_comb {q₁ q₂ a b p₁ p₂ : ℝ} (hq₁ : 0 ≤ q₁) (
         · exact hp₂.2
     _ = 1 := by rw [mul_one, mul_one, hab]
 
-/-- **The curve is concave.** -/
+/-- **Concavity of `curveOfOdds`.** For odds `Y` satisfying `OddsData u Y` (`0 < u`, `Y`
+nonnegative, nondecreasing and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`), the constructed
+revenue curve `curveOfOdds u Y` is concave on `[0, 1]`. -/
 theorem concaveOn_curve : ConcaveOn ℝ (Icc 0 1) (curveOfOdds u Y) := by
   refine ⟨convex_Icc 0 1, fun q₁ hq₁ q₂ hq₂ a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
@@ -258,7 +269,9 @@ omit h in
 lemma curve_one_eq : ∀ p ∈ admissible u Y 1, p ≤ curveOfOdds u Y 1 := fun p hp => by
   have := le_curve zero_le_one hp; simpa using this
 
-/-- **The curve is continuous on `[0, 1]`.** -/
+/-- **Continuity of `curveOfOdds`.** For odds `Y` satisfying `OddsData u Y` (`0 < u`, `Y`
+nonnegative, nondecreasing and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`), the constructed
+revenue curve `curveOfOdds u Y` is continuous on `[0, 1]`. -/
 theorem continuousOn_curve : ContinuousOn (curveOfOdds u Y) (Icc 0 1) := by
   intro q hq
   rcases eq_or_lt_of_le hq.1 with hq0 | hq0
@@ -331,7 +344,9 @@ lemma curve_one_nonneg : 0 ≤ curveOfOdds u Y 1 := h.curve_nonneg ⟨zero_le_on
 
 /-! ### The value law -/
 
-/-- Selling quantile inside the support. -/
+/-- **Interior selling quantile.** Under `OddsData u Y` (`0 < u`, `Y` nonnegative, nondecreasing
+and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`), for every `p ∈ Ioo 0 u`,
+`sellQuantile (curveOfOdds u Y) p = 1 / (1 + Y p)`. -/
 theorem sellQuantile_curve {p : ℝ} (hp : p ∈ Ioo 0 u) :
     sellQuantile (curveOfOdds u Y) p = 1 / (1 + Y p) := by
   have hY := h.nonneg p hp
@@ -372,7 +387,7 @@ theorem sellQuantile_curve {p : ℝ} (hp : p ∈ Ioo 0 u) :
   have := hq.2
   nlinarith
 
-/-- Above the top nothing sells. -/
+/-- Under `OddsData u Y`, for every `p > u`, `sellQuantile (curveOfOdds u Y) p = 0`. -/
 theorem sellQuantile_curve_of_lt {p : ℝ} (hp : u < p) : sellQuantile (curveOfOdds u Y) p = 0 := by
   refine le_antisymm (csSup_le ⟨0, ⟨⟨le_rfl, zero_le_one⟩, by
     rw [mul_zero, h.curve_zero]⟩⟩ fun q hq => ?_) (sellQuantile_mem h.continuousOn_curve
@@ -383,13 +398,16 @@ theorem sellQuantile_curve_of_lt {p : ℝ} (hp : u < p) : sellQuantile (curveOfO
   have h2 := hq.2
   nlinarith
 
-/-- At or below `0` everything sells. -/
+/-- Under `OddsData u Y`, for every `p ≤ 0`, `sellQuantile (curveOfOdds u Y) p = 1`. -/
 theorem sellQuantile_curve_of_nonpos {p : ℝ} (hp : p ≤ 0) : sellQuantile (curveOfOdds u Y) p = 1 :=
   le_antisymm (sellQuantile_mem h.continuousOn_curve h.curve_zero.ge p).1.2
     (le_csSup (bddAbove_sellSet p) ⟨⟨zero_le_one, le_rfl⟩, by
       rw [mul_one]; exact le_trans hp h.curve_one_nonneg⟩)
 
-/-- The atom at the top: `Pr[value ≥ ū] = inf_{0<p<ū} 1/(1+Y(p))`. -/
+/-- **Top-endpoint selling quantile.** Under `OddsData u Y` (`0 < u`, `Y` nonnegative,
+nondecreasing and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`),
+`sellQuantile (curveOfOdds u Y) u = sInf ((fun p => 1 / (1 + Y p)) '' Ioo 0 u)`.
+See `valueLaw_real_Ici_curve_top` for the `Pr[value ≥ u]` form. -/
 theorem sellQuantile_curve_top :
     sellQuantile (curveOfOdds u Y) u = sInf ((fun p => 1 / (1 + Y p)) '' Ioo 0 u) := by
   set m := sInf ((fun p => 1 / (1 + Y p)) '' Ioo 0 u)
@@ -428,7 +446,8 @@ theorem sellQuantile_curve_top :
     have := le_of_tendsto ht hev
     linarith [mul_comm u m]
 
-/-- With a left limit `Y(ū)`, the atom at the top is `1/(1 + Y(ū))`. -/
+/-- **Top-endpoint selling quantile under a left limit.** Under `OddsData u Y` and
+`Tendsto Y (𝓝[<] u) (𝓝 (Y u))`, `sellQuantile (curveOfOdds u Y) u = 1 / (1 + Y u)`. -/
 theorem sellQuantile_curve_top_of_tendsto (hlim : Tendsto Y (𝓝[<] u) (𝓝 (Y u))) :
     sellQuantile (curveOfOdds u Y) u = 1 / (1 + Y u) := by
   rw [h.sellQuantile_curve_top]
@@ -458,7 +477,9 @@ theorem sellQuantile_curve_top_of_tendsto (hlim : Tendsto Y (𝓝[<] u) (𝓝 (Y
 
 /-! ### The headline statements -/
 
-/-- **Odds of the constructed law.** On `(0, ū)` the left CDF is `Y/(1 + Y)`. -/
+/-- **Left CDF of the constructed value law on `(0, u)`.** Under `OddsData u Y` (`0 < u`, `Y`
+nonnegative, nondecreasing and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`), for every
+`p ∈ Ioo 0 u`, `(valueLaw (curveOfOdds u Y)).real (Iio p) = Y p / (1 + Y p)`. -/
 theorem valueLaw_real_Iio_curve {p : ℝ} (hp : p ∈ Ioo 0 u) :
     (valueLaw (curveOfOdds u Y)).real (Iio p) = Y p / (1 + Y p) := by
   rw [valueLaw_real_Iio h.concaveOn_curve h.continuousOn_curve h.curve_zero.ge,
