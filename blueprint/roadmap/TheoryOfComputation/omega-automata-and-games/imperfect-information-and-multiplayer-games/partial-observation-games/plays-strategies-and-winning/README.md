@@ -24,4 +24,4 @@ The special cases, plays, strategies, objectives and winning conditions of [part
 - [Play laws](play-law.md)
 - [Almost-sure winning](almost-sure-winning.md)
 - [Positive winning](positive-winning.md)
-- [Probability laws of plays](partial-observation-stochastic-games-wan.md)
+- [Probability laws of plays](play-law-2.md)
