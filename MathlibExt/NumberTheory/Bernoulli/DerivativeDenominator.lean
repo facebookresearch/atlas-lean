@@ -232,7 +232,7 @@ theorem succ_mem_bernoulliIntegralDerivativeIndices_one_iff (m : ℕ) :
       polynomialDenominator (Polynomial.bernoulli m) ∣ m + 1 := by
   simp only [bernoulliIntegralDerivativeIndices, Set.mem_ofPred_eq, Nat.le_add_left,
     true_and, Function.iterate_one, derivative_bernoulli_add_one, ← Nat.cast_add_one,
-    polynomialDenominator_natCast_mul _ _ (Nat.succ_pos m)]
+    polynomialDenominator_natCast_mul]
   let D := polynomialDenominator (Polynomial.bernoulli m)
   change D / D.gcd (m + 1) = 1 ↔ D ∣ m + 1
   rw [Nat.div_eq_iff_eq_mul_left (Nat.gcd_pos_of_pos_right _ (Nat.succ_pos m))

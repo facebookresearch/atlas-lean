@@ -74,22 +74,25 @@ public theorem polynomialDenominator_dvd_iff {P : ℚ[X]} {u : ℕ} :
   ⟨fun h i => (coeff_den_dvd_polynomialDenominator P i).trans h,
     fun h => Finset.lcm_dvd fun i _ => h i⟩
 
-/-- **Denominator after natural scaling.** Multiplying a rational polynomial by a positive
-natural number cancels the greatest common divisor of that number and the polynomial's
-least common denominator. -/
-public theorem polynomialDenominator_natCast_mul (P : ℚ[X]) (a : ℕ) (ha : 0 < a) :
+/-- **Denominator after natural scaling.** For every $P \in \mathbb{Q}[x]$ and $a \in \mathbb{N}$,
+$\operatorname{denom}(aP) = \operatorname{denom}(P)/\gcd(\operatorname{denom}(P), a)$. -/
+public theorem polynomialDenominator_natCast_mul (P : ℚ[X]) (a : ℕ) :
     polynomialDenominator ((a : ℚ[X]) * P) =
       polynomialDenominator P / Nat.gcd (polynomialDenominator P) a := by
-  have clear (m u : ℕ) : m / Nat.gcd m a ∣ u ↔ m ∣ a * u := by
-    rw [Nat.div_dvd_iff_dvd_mul (Nat.gcd_dvd_left m a) (Nat.gcd_pos_of_pos_right m ha)]
+  have clear (m u : ℕ) (hm : 0 < m) : m / Nat.gcd m a ∣ u ↔ m ∣ a * u := by
+    rw [Nat.div_dvd_iff_dvd_mul (Nat.gcd_dvd_left m a) (Nat.gcd_pos_of_pos_left a hm)]
     exact dvd_gcd_mul_iff_dvd_mul
   have coeffDen (q : ℚ) : ((a : ℚ) * q).den = q.den / Nat.gcd q.den a := by
     rw [Rat.mul_den, Rat.den_natCast, one_mul, Rat.num_natCast, Int.natAbs_mul,
       Int.natAbs_natCast, Nat.gcd_comm (a * q.num.natAbs),
       q.reduced.gcd_mul_right_cancel_right]
+  have hP : 0 < polynomialDenominator P :=
+    Nat.pos_of_ne_zero (Finset.lcm_ne_zero_iff.mpr fun i _ => (P.coeff i).den_pos.ne')
   have h (u : ℕ) : polynomialDenominator ((a : ℚ[X]) * P) ∣ u ↔
       polynomialDenominator P / Nat.gcd (polynomialDenominator P) a ∣ u := by
-    simp only [clear, polynomialDenominator_dvd_iff, coeff_natCast_mul, coeffDen]
+    have hcoeff (i : ℕ) := clear (P.coeff i).den u (P.coeff i).den_pos
+    rw [clear _ _ hP, polynomialDenominator_dvd_iff, polynomialDenominator_dvd_iff]
+    simp only [coeff_natCast_mul, coeffDen, hcoeff]
   exact Nat.dvd_antisymm ((h _).mpr dvd_rfl) ((h _).mp dvd_rfl)
 
 /-- **Denominator one characterizes integer polynomials.** For every polynomial

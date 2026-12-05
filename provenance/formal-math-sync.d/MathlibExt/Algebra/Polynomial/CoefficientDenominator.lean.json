@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/CoefficientDenominator.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4f7f20a0fabdb8bf618239ed526bfd5433b7d887279309a4efb97f1ebb5818b3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: Relate divisibility of the common denominator to divisibility of the coefficient denominators, and compute the effect of positive natural scaling. Also: Expose the defining least-common-multiple equation for use without unfolding imported definitions. Also: Extend the natural scaling formula to zero and state the quotient by the gcd in its docstring.", "upstream_sha256": "277068b410a9e1152eac7387dedc280b9f766d7dd17cd55696f93a26b73c114a"}
+  ]
+}
