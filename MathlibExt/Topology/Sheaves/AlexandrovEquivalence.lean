@@ -1,0 +1,226 @@
+/-
+Copyright (c) 2026 Tsutomu Okano. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tsutomu Okano
+-/
+import Mathlib.Topology.Sheaves.Alexandrov
+import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
+
+/-!
+# Sheaves on upper Alexandrov spaces and preorder diagrams
+
+The principal upper opens form a dense basis. A covering sieve on a principal open
+contains its identity, so the induced topology on the opposite preorder is trivial.
+The native dense-subsite comparison lemma therefore identifies sheaves with covariant
+preorder diagrams. Its inverse is the native right Kan extension from the basis.
+
+The global-sections comparison uses the actual value on the whole space. Restrictions
+from this value to the principal opens form a limit cone.
+-/
+
+noncomputable section
+
+universe v u w
+
+open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace Topology
+
+namespace Alexandrov
+
+variable {X : Type v} [TopologicalSpace X] [Preorder X] [Topology.IsUpperSet X]
+variable {C : Type u} [Category.{w} C]
+
+/-- Principal upper opens form a basis, without requiring antisymmetry of the preorder. -/
+lemma isBasis_principalOpens : Opens.IsBasis (Set.range (principalOpen : X → Opens X)) := by
+  rw [Opens.isBasis_iff_nbhd]
+  intro U x hx
+  exact ⟨principalOpen x, ⟨x, rfl⟩, self_mem_principalOpen x,
+    (principalOpen_le_iff U).2 hx⟩
+
+instance principals_full : (principals X).Full where
+  map_surjective {x y} f :=
+    ⟨homOfLE ((principalOpen_le_iff (principalOpen x)).1 f.unop.le),
+      Subsingleton.elim _ _⟩
+
+instance principals_coverDense :
+    (principals X).leftOp.IsCoverDense (Opens.grothendieckTopology X) := by
+  apply (TopCat.Opens.coverDense_iff_isBasis _).2
+  have h : Set.range (principals X).leftOp.obj =
+      Set.range (principalOpen : X → Opens X) := by
+    ext U
+    constructor
+    · rintro ⟨x, rfl⟩
+      exact ⟨x.unop, rfl⟩
+    · rintro ⟨x, rfl⟩
+      exact ⟨op x, rfl⟩
+  rw [h]
+  exact isBasis_principalOpens
+
+variable (X) in
+/-- The basis site of principal upper opens has the trivial Grothendieck topology. -/
+lemma principals_inducedTopology_eq_bot :
+    (principals X).leftOp.inducedTopology (Opens.grothendieckTopology X) = ⊥ := by
+  ext x S
+  rw [Functor.mem_inducedTopology_iff_of_isCoverDense, GrothendieckTopology.bot_covering]
+  constructor
+  · intro hS
+    obtain ⟨U, f, ⟨y, g, k, hg, _⟩, hx⟩ :=
+      hS x.unop (self_mem_principalOpen x.unop)
+    let h : x ⟶ y :=
+      (homOfLE (show y.unop ≤ x.unop from k.le hx)).op
+    apply Sieve.id_mem_iff_eq_top.mp
+    have hh : h ≫ g = 𝟙 x := Subsingleton.elim _ _
+    rw [← hh]
+    exact S.downward_closed hg h
+  · rintro rfl
+    simpa only [Sieve.functorPushforward_top] using
+      (Opens.grothendieckTopology X).top_mem ((principals X).leftOp.obj x)
+
+instance principals_denseSubsite :
+    (principals X).leftOp.IsDenseSubsite (⊥ : GrothendieckTopology Xᵒᵖ)
+      (Opens.grothendieckTopology X) := by
+  rw [← principals_inducedTopology_eq_bot X]
+  infer_instance
+
+variable (X C) in
+/-- Sheaves on an upper Alexandrov space are covariant diagrams on its preorder.
+The coefficient category has independent object and morphism universes; the limits
+required here have the size of the preorder. -/
+def sheafDiagramEquivalence [HasLimitsOfSize.{v, v} C] :
+    TopCat.Sheaf C (TopCat.of X) ≌ (X ⥤ C) :=
+  (((principals X).leftOp.sheafAdjunctionCocontinuous C
+      (⊥ : GrothendieckTopology Xᵒᵖ) (Opens.grothendieckTopology X)).toEquivalence.trans
+    (sheafBotEquivalence C)).trans (opOpEquivalence X).congrLeft
+
+@[simp]
+lemma sheafDiagramEquivalence_functor_obj [HasLimitsOfSize.{v, v} C]
+    (F : TopCat.Sheaf C (TopCat.of X)) :
+    (sheafDiagramEquivalence X C).functor.obj F = principals X ⋙ F.obj := rfl
+
+@[simp]
+lemma sheafDiagramEquivalence_functor_map_app [HasLimitsOfSize.{v, v} C]
+    {F G : TopCat.Sheaf C (TopCat.of X)} (f : F ⟶ G) (x : X) :
+    ((sheafDiagramEquivalence X C).functor.map f).app x =
+      f.hom.app (op (principalOpen x)) := rfl
+
+/-- The restrictions of a global section to principal upper opens. -/
+def globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
+    Cone (principals X ⋙ F.obj) where
+  pt := F.obj.obj (op ⊤)
+  π := {
+    app := fun x =>
+      F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op
+    naturality := by
+      intro x y f
+      dsimp
+      rw [Category.id_comp, ← F.obj.map_comp]
+      congr 1
+      exact Subsingleton.elim _ _
+  }
+
+/-- Global sections are the limit of the principal-open diagram of any sheaf.
+This limit cone requires no completeness assumption on the coefficient category. -/
+def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
+    IsLimit (globalSectionsCone F) := by
+  let B := (principals X).leftOp
+  let restrictCone (s : Cone (principals X ⋙ F.obj)) :
+      B.op ⋙ (Functor.const ((Opens X)ᵒᵖ)).obj s.pt ⟶ B.op ⋙ F.obj :=
+    whiskerLeft (unopUnop X) s.π
+  let extend (s : Cone (principals X ⋙ F.obj)) :
+      (Functor.const ((Opens X)ᵒᵖ)).obj s.pt ⟶ F.obj :=
+    Functor.IsCoverDense.restrictHomEquivHom (G := B) (ℱ' := F) (restrictCone s)
+  let fromTop (A : C) (m : A ⟶ F.obj.obj (op ⊤)) :
+      (Functor.const ((Opens X)ᵒᵖ)).obj A ⟶ F.obj := {
+    app := fun U =>
+      m ≫ F.obj.map (homOfLE (show U.unop ≤ (⊤ : Opens X) from le_top)).op
+    naturality := by
+      intro U V f
+      dsimp
+      rw [Category.id_comp, Category.assoc, ← F.obj.map_comp]
+      exact congrArg (fun a => m ≫ F.obj.map a) (Subsingleton.elim _ _)
+  }
+  refine {
+    lift := fun s => (extend s).app (op ⊤)
+    fac := ?_
+    uniq := ?_
+  }
+  · intro s x
+    have he : whiskerLeft B.op (extend s) = restrictCone s :=
+      Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)
+    change (extend s).app (op ⊤) ≫
+      F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op = _
+    calc
+      _ = (extend s).app (op (principalOpen x)) := by
+        simpa using ((extend s).naturality
+          (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op).symm
+      _ = s.π.app x := congr_app he (op (op x))
+  · intro s m hm
+    let φ := fromTop s.pt m
+    have hφ : whiskerLeft B.op φ = restrictCone s := by
+      ext x
+      exact hm x.unop.unop
+    have he : φ = extend s := by
+      apply (Functor.IsCoverDense.restrictHomEquivHom (G := B) (ℱ' := F)).symm.injective
+      change whiskerLeft B.op φ = whiskerLeft B.op (extend s)
+      exact hφ.trans
+        (Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)).symm
+    have ht := congr_app he (op ⊤)
+    simpa [φ, fromTop] using ht
+
+/-- The value of a sheaf on the whole space is the limit of its preorder diagram. -/
+def globalSectionsIsoLimit [HasLimitsOfShape X C] (F : TopCat.Sheaf C (TopCat.of X)) :
+    F.obj.obj (op ⊤) ≅ limit (principals X ⋙ F.obj) :=
+  (isLimit_globalSectionsCone F).conePointUniqueUpToIso (limit.isLimit _)
+
+@[reassoc (attr := simp)]
+lemma globalSectionsIsoLimit_hom_π [HasLimitsOfShape X C]
+    (F : TopCat.Sheaf C (TopCat.of X)) (x : X) :
+    (globalSectionsIsoLimit F).hom ≫ limit.π (principals X ⋙ F.obj) x =
+      F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op :=
+  limit.conePointUniqueUpToIso_hom_comp (isLimit_globalSectionsCone F) x
+
+variable (X C) in
+/-- Global sections, defined by forgetting the sheaf and evaluating on the whole
+space, are naturally the limit of the corresponding preorder diagram. -/
+def globalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
+    TopCat.Sheaf.forget C (TopCat.of X) ⋙
+      (evaluation ((Opens X)ᵒᵖ) C).obj (op ⊤) ≅
+    (sheafDiagramEquivalence X C).functor ⋙ lim :=
+  NatIso.ofComponents (fun F => globalSectionsIsoLimit F) (by
+    intro F G f
+    change f.hom.app (op ⊤) ≫ (globalSectionsIsoLimit G).hom =
+      (globalSectionsIsoLimit F).hom ≫ limMap (whiskerLeft (principals X) f.hom)
+    apply limit.hom_ext
+    intro x
+    calc
+      _ = f.hom.app (op ⊤) ≫
+          G.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op := by
+        rw [Category.assoc, globalSectionsIsoLimit_hom_π]
+      _ = F.obj.map
+          (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op ≫
+          f.hom.app (op (principalOpen x)) :=
+        (f.hom.naturality
+          (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op).symm
+      _ = _ := by
+        rw [Category.assoc, limMap_π, ← Category.assoc, globalSectionsIsoLimit_hom_π])
+
+variable (X C) in
+/-- The sheaf associated to a diagram has global sections naturally isomorphic
+to the limit of that diagram, using the earned equivalence and its counit. -/
+def diagramGlobalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
+    (sheafDiagramEquivalence X C).inverse ⋙
+      (TopCat.Sheaf.forget C (TopCat.of X) ⋙
+        (evaluation ((Opens X)ᵒᵖ) C).obj (op ⊤)) ≅ lim :=
+  isoWhiskerLeft _ (globalSectionsNatIsoLimit X C) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    isoWhiskerRight (sheafDiagramEquivalence X C).counitIso lim ≪≫ lim.leftUnitor
+
+variable (P : Type v) [Preorder P] (C)
+
+/-- The canonical upper Alexandrov topology on any small preorder gives the
+same diagram equivalence, with no choice of topology at the call site. -/
+def upperSetSheafDiagramEquivalence [HasLimitsOfSize.{v, v} C] :
+    TopCat.Sheaf C (TopCat.of (WithUpperSet P)) ≌ (P ⥤ C) :=
+  (sheafDiagramEquivalence (WithUpperSet P) C).trans
+    (WithUpperSet.ofUpperSetOrderIso.equivalence).congrLeft
+
+end Alexandrov
