@@ -22830,6 +22830,7 @@
   "WantedExt/Biology/Ecology/DoubleStarAbsorptionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/Ecology/EvolutionaryFolkTheoremWanted": {"to": "Biology/population-dynamics", "title": "Folk theorem of evolutionary game theory"},
   "WantedExt/Biology/Ecology/SmithFretwellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
+  "WantedExt/Biology/Ecology/TreeGrassFireWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Ecology/BevertonHoltCushingHensonWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
