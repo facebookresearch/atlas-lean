@@ -43,7 +43,8 @@ The proof gives $\lambda_0$ and $c_7(\lambda)$ explicitly.
 
 Under (C1) and (C2), the Euler factor $G_p$ is $1$ at every prime inert in $K$ and a polynomial in $p^{-s}$ at every
 ramified prime ([the local Euler factors at inert and ramified primes](local-euler-factors-at-inert-and-ramified-primes.md)). By
-[the split primes below $U$](../split-primes-below-parameter.md), at most one prime below $U$ splits in $K$, and it is at least
+[the split primes below $U$](../split-primes-below-parameter.md), at most one prime below $U$ splits in $K$, and by
+[a split prime is at least $(|D|/4)^{1/h}$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md) it is at least
 $V$; so below $U$ there remain the primes of $P_U(d)$ and at most one prime $\ge V$. On the half-plane $\operatorname{Re} s > 1/2$,
 which contains $s = 1$, the path $\Delta$ and the line $\operatorname{Re} s = \sigma$, nothing changes if, at each inert or ramified
 prime $p < U$, the parameters $(\alpha_p, \beta_p, \alpha'_p, \beta'_p)$ are replaced by $(0, 0, 0, 0)$, respectively by $(a, b, 0, 0)$
@@ -72,6 +73,7 @@ $h$ once $d \ge e^{\lambda h}$ with $\lambda$ large ([uniform estimates](uniform
 
 - [The local Euler factors at inert and ramified primes](local-euler-factors-at-inert-and-ramified-primes.md)
 - [The split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md), for the primes below $U$
+- [A split prime is at least `(|D|/4)^{1/h}`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md), for the split prime below $U$ being at least $V$
 - [The sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md), for (3.5.1)
 - [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md), for (3.5.2), applied with $P = P_U(d)$
 - [The logarithmic derivative at $1$ of the partial Euler product](logarithmic-derivative-at-one.md), for (3.5.3)
