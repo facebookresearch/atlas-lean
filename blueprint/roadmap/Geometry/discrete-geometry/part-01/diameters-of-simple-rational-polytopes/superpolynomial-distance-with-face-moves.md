@@ -15,6 +15,7 @@ Santos, who lets "$H(n,d)$ denote the maximum possible diameter of the graph of 
 
 A plan for a statement that no refereed source proves.
 
+- [Comparing face-move and ordinary graph distances](face-move-distance-comparison.md)
 - Analyze face moves in the constructed family and lower-bound the distance uniformly for all pairs with the normalized objective gap.
 
 ## Expansion

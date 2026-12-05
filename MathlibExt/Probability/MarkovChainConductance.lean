@@ -56,6 +56,16 @@ noncomputable def conductance {α : Type*} [Fintype α] [DecidableEq α] (K : α
     (π : α → ℝ) (S : Finset α) : ℝ :=
   (∑ x ∈ S, ∑ y ∈ Finset.univ \ S, π x * K x y) / (∑ x ∈ S, π x)
 
+/-- Let `α` be a finite type with decidable equality, `S` a finset in `α`, `w : α → ℝ`,
+and `x : α`. The weighted sum over `y : α` of the squared difference between the
+indicator of `S` at `y` and at `x` equals the sum of `w` over the complement of `S` if
+`x ∈ S`, and over `S` otherwise. -/
+private lemma sum_mul_indicator_sub_sq {α : Type*} [Fintype α] [DecidableEq α]
+    (S : Finset α) (w : α → ℝ) (x : α) :
+    ∑ y, w y * ((if y ∈ S then (1 : ℝ) else 0) - (if x ∈ S then 1 else 0)) ^ 2
+      = if x ∈ S then ∑ y ∈ Finset.univ \ S, w y else ∑ y ∈ S, w y := by
+  by_cases hx : x ∈ S <;> simp [hx, ite_sub, Finset.sum_ite, Finset.filter_not]
+
 /-- Cheeger's inequality, easy direction (test-function form): if
 `gap` is a Poincaré constant for `K` (every function's Dirichlet
 form dominates `gap` times its variance), then for every set `S`
@@ -125,56 +135,15 @@ theorem gap_le_two_mul_conductance {α : Type*} [Fintype α] [DecidableEq α]
     have hring : (1 - πS) * πS ^ 2 + πS * (1 - πS) ^ 2 = πS * (1 - πS) := by ring
     rw [hring] at hsplit
     exact hsplit.symm
-  have hG : ∀ x, (∑ y, π x * K x y * (f y - f x) ^ 2)
-      = (∑ y ∈ S, π x * K x y * (f y - f x) ^ 2)
-        + ∑ y ∈ Finset.univ \ S, π x * K x y * (f y - f x) ^ 2 := by
-    intro x
-    have h : (∑ y ∈ Finset.univ \ S, π x * K x y * (f y - f x) ^ 2)
-        + (∑ y ∈ S, π x * K x y * (f y - f x) ^ 2)
-        = ∑ y, π x * K x y * (f y - f x) ^ 2 :=
-      Finset.sum_sdiff (Finset.subset_univ S)
-    rw [← h]
-    ring
-  have hGS : ∀ x ∈ S, (∑ y, π x * K x y * (f y - f x) ^ 2)
-      = ∑ y ∈ Finset.univ \ S, π x * K x y := by
-    intro x hx
-    rw [hG x]
-    have hz : (∑ y ∈ S, π x * K x y * (f y - f x) ^ 2) = 0 := by
-      apply Finset.sum_eq_zero
-      intro y hy
-      rw [hfx_mem x hx, hfx_mem y hy]
-      ring
-    have ho : (∑ y ∈ Finset.univ \ S, π x * K x y * (f y - f x) ^ 2)
-        = ∑ y ∈ Finset.univ \ S, π x * K x y := by
-      apply Finset.sum_congr rfl
-      intro y hy
-      have hyS : y ∉ S := (Finset.mem_sdiff.mp hy).2
-      rw [hfx_mem x hx, hfx_nmem y hyS]
-      ring
-    rw [hz, ho, zero_add]
-  have hGSc : ∀ x ∉ S, (∑ y, π x * K x y * (f y - f x) ^ 2)
-      = ∑ y ∈ S, π x * K x y := by
-    intro x hx
-    rw [hG x]
-    have hz : (∑ y ∈ Finset.univ \ S, π x * K x y * (f y - f x) ^ 2) = 0 := by
-      apply Finset.sum_eq_zero
-      intro y hy
-      have hyS : y ∉ S := (Finset.mem_sdiff.mp hy).2
-      rw [hfx_nmem x hx, hfx_nmem y hyS]
-      ring
-    have ho : (∑ y ∈ S, π x * K x y * (f y - f x) ^ 2)
-        = ∑ y ∈ S, π x * K x y := by
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [hfx_nmem x hx, hfx_mem y hy]
-      ring
-    rw [hz, ho, add_zero]
   have hS_outer : (∑ x ∈ S, ∑ y, π x * K x y * (f y - f x) ^ 2)
       = ∑ x ∈ S, ∑ y ∈ Finset.univ \ S, π x * K x y :=
-    Finset.sum_congr rfl (fun x hx => hGS x hx)
+    Finset.sum_congr rfl fun x hx =>
+      (sum_mul_indicator_sub_sq S (fun y => π x * K x y) x).trans (ite_eq_left hx)
   have hSc_outer : (∑ x ∈ Finset.univ \ S, ∑ y, π x * K x y * (f y - f x) ^ 2)
       = ∑ x ∈ Finset.univ \ S, ∑ y ∈ S, π x * K x y :=
-    Finset.sum_congr rfl (fun x hx => hGSc x ((Finset.mem_sdiff.mp hx).2))
+    Finset.sum_congr rfl fun x hx =>
+      (sum_mul_indicator_sub_sq S (fun y => π x * K x y) x).trans
+        (ite_eq_right (Finset.mem_sdiff.mp hx).2)
   have hsplit : (∑ x ∈ Finset.univ \ S, ∑ y, π x * K x y * (f y - f x) ^ 2)
       + (∑ x ∈ S, ∑ y, π x * K x y * (f y - f x) ^ 2)
       = ∑ x, ∑ y, π x * K x y * (f y - f x) ^ 2 :=

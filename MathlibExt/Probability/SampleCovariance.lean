@@ -89,10 +89,8 @@ private theorem raw_offdiag_aux {N d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace 
     (hInt : ∀ i j, Integrable (fun ω => X i ω j) μ)
     {i l : Fin N} (hNe : i ≠ l) (j k : Fin d) :
     ∫ ω, (X i ω j) * (X l ω k) ∂μ = m j * m k := by
-  have hInd : IndepFun (fun ω => X i ω j) (fun ω => X l ω k) μ := by
-    have h0 := hIndep i l hNe
-    have h1 := h0.comp (measurable_pi_apply j) (measurable_pi_apply k)
-    simpa [Function.comp_def] using h1
+  have hInd : IndepFun (fun ω => X i ω j) (fun ω => X l ω k) μ :=
+    (hIndep i l hNe).comp (measurable_pi_apply j) (measurable_pi_apply k)
   have hA : AEStronglyMeasurable (fun ω => X i ω j) μ :=
     (hInt i j).aestronglyMeasurable
   have hB : AEStronglyMeasurable (fun ω => X l ω k) μ :=
@@ -148,12 +146,9 @@ private theorem integrable_cross_aux {N d : ℕ} {Ω : Type*} {mΩ : MeasurableS
   by_cases h : i = l
   · subst h
     exact hInt2 _ _ _
-  · have hInd : IndepFun (fun ω => X i ω j) (fun ω => X l ω k) μ := by
-      have h0 := hIndep i l h
-      have h1 := h0.comp (measurable_pi_apply j) (measurable_pi_apply k)
-      simpa [Function.comp_def] using h1
-    have hMul := hInd.integrable_mul (hInt i j) (hInt l k)
-    exact hMul
+  · have hInd : IndepFun (fun ω => X i ω j) (fun ω => X l ω k) μ :=
+      (hIndep i l h).comp (measurable_pi_apply j) (measurable_pi_apply k)
+    exact hInd.integrable_mul (hInt i j) (hInt l k)
 
 /-- Unbiasedness, entrywise: for `N ≥ 2` square-integrable sample vectors in `Fin d → ℝ` that
 are pairwise independent and share the mean `m` and the coordinate covariance matrix `Σ`, the
