@@ -16,11 +16,11 @@ public import Mathlib.Data.Fin.VecNotation
 Three finite markets, each checked from the complete table of menus.
 
 * `worked`: two doctors `a = 0`, `b = 1`, two hospitals `h = 0`, `k = 1` and five contracts,
-  two of them between `a` and `h` on different terms. The hospital-offering algorithm makes
-  successive rejections; the doctor-optimal and hospital-optimal stable sets differ and are the
-  only stable sets, with opposed interests.
-* `complements`: hospital `0` accepts its two doctors only together. Its choice is not
-  substitutable, no set is stable, and the empty set is blocked only by a two-doctor bundle.
+  two of them between `a` and `h` on different terms. Simultaneous updates from the hospital end
+  produce successive rejections. The doctor- and hospital-optimal outcomes are different and are
+  the only stable sets.
+* `complements`: no set is stable. Hospital `0` blocks the empty set only with its two-doctor
+  bundle; hospital `1` can also block the empty set, with contract `1` alone.
 * `sizeDrop`: one hospital chooses `{c}` whenever `c` is offered and otherwise everything among
   `a, b`. The choice is substitutable and satisfies IRC, but violates the law of aggregate demand.
   Nothing about incentives is claimed for it.
@@ -51,8 +51,8 @@ theorem worked_unit_demand_switch :
     worked.chooseD {2} = {2} ∧ worked.chooseD {0, 2} = {0} ∧ ¬ worked.chooseD {2} ⊆ worked.chooseD {0, 2} := by
   decide +kernel
 
-/-- The hospital-offering algorithm from `(∅, X)`: hospitals hold `1` and `2`; `a` rejects the
-low term `1` in favor of `2`; then `h` turns to `3`, and the process stops. -/
+/-- Simultaneous updates from `(∅, X)`: the first doctor menu is `{1, 2}` but the hospital menu
+is still `X`; contract `1` disappears from that menu on the second update. -/
 theorem worked_hospital_trace :
     worked.step ⊥ = ({1, 2}, toDual univ) ∧
       worked.step^[2] ⊥ = ({1, 2}, toDual {0, 2, 3, 4}) ∧
@@ -60,7 +60,7 @@ theorem worked_hospital_trace :
       worked.step ({1, 2, 3}, toDual {0, 2, 3, 4}) = ({1, 2, 3}, toDual {0, 2, 3, 4}) := by
   decide +kernel
 
-/-- The doctor-offering algorithm from `(X, ∅)` stops after one round. -/
+/-- From `(X, ∅)`, the simultaneous doctor-side iteration reaches a fixed point in one step. -/
 theorem worked_doctor_trace :
     worked.step ⊤ = (univ, toDual {0, 4}) ∧
       worked.step (univ, toDual {0, 4}) = (univ, toDual {0, 4}) := by
@@ -157,5 +157,27 @@ theorem sizeDrop_card :
 
 /-- Repeating a contract lower in a doctor's list changes nothing. -/
 example : firstOccurrences [0, 2, 0, 1, 2] = ([0, 2, 1] : List (Fin 5)) := by decide
+
+/-! ### Support menus and round conventions -/
+
+/-- At the stable hospital-optimal allocation, the two supporting menus differ; their
+intersection recovers the allocation rather than either menu. -/
+theorem worked_support :
+    worked.supportH {2, 3} = {0, 2, 3, 4} ∧ worked.supportD {2, 3} = {1, 2, 3} ∧
+      worked.supportD {2, 3} ∩ worked.supportH {2, 3} = {2, 3} := by
+  decide +kernel
+
+/-- The paper uses the new doctor menu immediately, so the first hospital menu already omits
+contract `1`; the simultaneous update still offers every contract at that point. -/
+example : worked.hmStep ⊥ = ({1, 2}, toDual {0, 2, 3, 4}) ∧
+    worked.hmStep ⊥ ≠ worked.step ⊥ := by decide +kernel
+
+example : worked.hmStep^[10] ⊥ = worked.hospitalOffers ∧
+    worked.hmStep^[10] ⊤ = worked.doctorOffers := hmStep_endpoints worked_substitutes
+
+/-- In the complements market, hospital `1` and doctor `0` can block the empty allocation
+with the singleton `{1}`, although hospital `0` needs a two-contract bundle. -/
+example : complements.choose 1 {1} = {1} ∧ complements.chooseD {1} = {1} ∧
+    complements.choose 1 (∅ : Finset (Fin 4)) = ∅ := by decide +kernel
 
 end MathlibExtTest.GameTheory.Matching.Contracts
