@@ -72,6 +72,21 @@ private lemma triple_pQ_qR_zero (E : HomologyTheoryData.{w} C) [E.IsExact] (n : 
         simp [hmap]
 
 set_option backward.isDefEq.respectTransparency false in
+/-- For homology theory data `E` in an abelian category, an integer degree `m`, and a triple
+of embeddings `B ⟶ A ⟶ X`, the induced map `Hₘ(A, B) ⟶ Hₘ(X, B)` followed by the boundary
+to `Hₘ₋₁(B)` equals the boundary of `(A, B)`. -/
+private lemma pair01To02_comp_boundary (E : HomologyTheoryData.{w} C) (m : ℤ)
+    (T : TopTriple.{w}) :
+    (E.Hₚ m).map (topTriplePair01To02.app T) ≫ E.boundary m (topTriplePair02.obj T) =
+      E.boundary m (topTriplePair01.obj T) := by
+  have h := E.boundary_naturality m (topTriplePair01To02.app T)
+  -- The second component of the pair map is the identity of `B`.
+  have h_snd : (E.H (m - 1)).map (TopPair.Hom.snd (topTriplePair01To02.app T)) = 𝟙 _ :=
+    (E.H (m - 1)).map_id _
+  rw [h_snd, Category.comp_id] at h
+  exact h
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The exact braid assembled from the three exact pair sequences of a triple. -/
 noncomputable def tripleExactBraid (E : HomologyTheoryData.{w} C) [E.IsExact] (n : ℤ)
     (T : TopTriple.{w}) : CategoryTheory.ExactBraid C where
@@ -122,16 +137,7 @@ noncomputable def tripleExactBraid (E : HomologyTheoryData.{w} C) [E.IsExact] (n
   hABP₁ := IsExact.exact_toRelative_boundary E (n - 1) (topTriplePair01.obj T)
   hXBX := IsExact.exact_subspaceMap_toRelative E (n - 1) (topTriplePair02.obj T)
   comm_aP := ((E.toRelativeNatTrans n).naturality (topTriplePair01To02.app T)).symm
-  comm_pB := by
-    have h := (E.δ n (n - 1)).naturality (topTriplePair01To02.app T)
-    have h_snd : (TopPair.proj₂ ⋙ E.H (n - 1)).map (topTriplePair01To02.app T) = 𝟙 _ := by
-      calc (TopPair.proj₂ ⋙ E.H (n - 1)).map (topTriplePair01To02.app T)
-          = (E.H (n - 1)).map (TopPair.Hom.snd (topTriplePair01To02.app T)) := rfl
-        _ = (E.H (n - 1)).map (𝟙 _) := by rfl
-        _ = 𝟙 _ := (E.H (n - 1)).map_id _
-    rw [h_snd] at h
-    simp only [Category.comp_id] at h
-    exact h
+  comm_pB := by exact pair01To02_comp_boundary E n T
   comm_xR := by
     have h := (E.toRelativeNatTrans n).naturality (topTriplePair02To12.app T)
     have h_fst : (TopPair.proj₁ ⋙ E.H n).map (topTriplePair02To12.app T) = 𝟙 _ := by
@@ -153,16 +159,7 @@ noncomputable def tripleExactBraid (E : HomologyTheoryData.{w} C) [E.IsExact] (n
     exact h
   comm_bX := by exact comp_subspaceMaps E n T
   comm_aP₁ := ((E.toRelativeNatTrans (n - 1)).naturality (topTriplePair01To02.app T)).symm
-  comm_pB₂ := by
-    have h := (E.δ (n - 1) ((n - 1) - 1)).naturality (topTriplePair01To02.app T)
-    have h_snd : (TopPair.proj₂ ⋙ E.H ((n - 1) - 1)).map (topTriplePair01To02.app T) = 𝟙 _ := by
-      calc (TopPair.proj₂ ⋙ E.H ((n - 1) - 1)).map (topTriplePair01To02.app T)
-          = (E.H ((n - 1) - 1)).map (TopPair.Hom.snd (topTriplePair01To02.app T)) := rfl
-        _ = (E.H ((n - 1) - 1)).map (𝟙 _) := by rfl
-        _ = 𝟙 _ := (E.H ((n - 1) - 1)).map_id _
-    rw [h_snd] at h
-    simp only [Category.comp_id] at h
-    exact h
+  comm_pB₂ := by exact pair01To02_comp_boundary E (n - 1) T
   zero_pq := by exact triple_pQ_qR_zero E n T
 
 end TopPair.HomologyTheoryData

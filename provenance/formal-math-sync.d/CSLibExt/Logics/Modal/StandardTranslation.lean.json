@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/Modal/StandardTranslation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d7b2ffc1ce32ec882307faf3f5e6e9ba1ba2e24b0a7b0d4eb88e516aee00944", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "a859936c24b42e9c2e8ef21fc9bd2f43865ab94a", "upstream_sha256": "e02e20b29d2bcef0232d0b72c5b0b10de1639c2d6967da5c6ffb1591a4beaaad"}
+  ]
+}
