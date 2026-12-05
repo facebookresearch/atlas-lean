@@ -13,6 +13,8 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import MathlibExt.Analysis.ODE.DiscreteDelay
 import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
+import MathlibExt.Probability.BinomialPoissonLimit
+import Mathlib.Topology.Algebra.Order.Floor
 
 /-!
 # Long-genome limit of Eigen's quasispecies model
@@ -952,5 +954,77 @@ theorem isInfiniteSolution_mem_E (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
       convert hasDerivWithinAt_const s (Set.Icc 0 t) (1 : ℝ) using 1
       ring) h1
   exact key ⟨ht, le_rfl⟩
+
+/-! ### Convergence of the finite stationary points -/
+
+-- The class mutation weights with natural-number indices.
+private noncomputable def mutationWeight (κ ℓ : ℕ) (q : ℝ) (i k : ℕ) : ℝ :=
+  ∑ b ∈ Finset.range (i + 1), ∑ c ∈ Finset.range (ℓ - i + 1),
+    if i - b + c = k then
+      (i.choose b * (q / ((κ : ℝ) - 1)) ^ b * (1 - q / ((κ : ℝ) - 1)) ^ (i - b)) *
+        ((ℓ - i).choose c * q ^ c * (1 - q) ^ (ℓ - i - c))
+    else 0
+
+private theorem mutationMatrix_eq_weight (κ ℓ : ℕ) (q : ℝ) (i k : Fin (ℓ + 1)) :
+    mutationMatrix κ ℓ q i k = mutationWeight κ ℓ q i k := rfl
+
+-- For `i ≤ k` and `k + i ≤ ℓ`, only `c = k - (i - b)` contributes.
+private theorem mutationWeight_of_le {i k : ℕ} (hik : i ≤ k) (hℓ : k + i ≤ ℓ) :
+    mutationWeight κ ℓ q i k = ∑ b ∈ Finset.range (i + 1),
+      (i.choose b * (q / ((κ : ℝ) - 1)) ^ b * (1 - q / ((κ : ℝ) - 1)) ^ (i - b)) *
+        ((ℓ - i).choose (k - (i - b)) * q ^ (k - (i - b)) *
+          (1 - q) ^ (ℓ - i - (k - (i - b)))) := by
+  unfold mutationWeight
+  refine Finset.sum_congr rfl fun b hb => ?_
+  have hb' := Finset.mem_range.1 hb
+  rw [Finset.sum_eq_single (k - (i - b))]
+  · rw [ite_eq_left (by omega)]
+  · intro c _ hc
+    rw [ite_eq_right (by omega)]
+  · intro h
+    exact absurd (Finset.mem_range.2 (by omega)) h
+
+-- In the long-genome regime, `M(i, k) → e^{-a} a^{k-i} / (k-i)!` for `i ≤ k`.
+private theorem tendsto_mutationWeight {a : ℝ} (ha : 0 ≤ a) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
+    (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
+    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {i k : ℕ} (hik : i ≤ k) :
+    Tendsto (fun n => mutationWeight κ (ℓ n) (q n) i k) atTop
+      (𝓝 (Real.exp (-a) * a ^ (k - i) / (k - i).factorial)) := by
+  have hp0 : Tendsto (fun n => q n / ((κ : ℝ) - 1)) atTop (𝓝 0) := by
+    simpa using hq0.div_const ((κ : ℝ) - 1)
+  have hT1 : ∀ b, Tendsto (fun n => (i.choose b * (q n / ((κ : ℝ) - 1)) ^ b *
+      (1 - q n / ((κ : ℝ) - 1)) ^ (i - b) : ℝ)) atTop (𝓝 (if b = 0 then 1 else 0)) := by
+    intro b
+    have h := ((tendsto_const_nhds (x := (i.choose b : ℝ))).mul (hp0.pow b)).mul
+      ((tendsto_const_nhds (x := (1 : ℝ)).sub hp0).pow (i - b))
+    convert h using 2
+    by_cases hb : b = 0 <;> simp [hb]
+  have hT2 : ∀ c, Tendsto (fun n => ((ℓ n - i).choose c * q n ^ c *
+      (1 - q n) ^ (ℓ n - i - c) : ℝ)) atTop (𝓝 (Real.exp (-a) * a ^ c / c.factorial)) := by
+    intro c
+    have hNp : Tendsto (fun n => ((ℓ n - i : ℕ) : ℝ) * q n) atTop
+        (𝓝 ((Real.toNNReal a : NNReal) : ℝ)) := by
+      have h1 : Tendsto (fun n => (ℓ n : ℝ) * q n - i * q n) atTop (𝓝 (a - i * 0)) :=
+        hℓq.sub (hq0.const_mul _)
+      rw [mul_zero, sub_zero] at h1
+      rw [Real.coe_toNNReal a ha]
+      refine h1.congr' ?_
+      filter_upwards [hℓ.eventually_ge_atTop i] with n hn
+      rw [Nat.cast_sub hn]
+      ring
+    have h := ProbabilityTheory.tendsto_binomial_real_singleton_poisson
+      (N := fun n => ℓ n - i) (p := fun n => ⟨q n, hq n⟩) (r := Real.toNNReal a)
+      (by simpa using hq0) hNp c
+    simp only [ProbabilityTheory.binomial_real_singleton,
+      ProbabilityTheory.poissonMeasure_real_singleton, Real.coe_toNNReal a ha] at h
+    simpa using h
+  have hsum := tendsto_finsetSum (Finset.range (i + 1)) fun b _ =>
+    (hT1 b).mul (hT2 (k - (i - b)))
+  rw [Finset.sum_eq_single 0 (fun b _ hb => by simp [hb]) (fun h => absurd
+    (Finset.mem_range.2 (Nat.succ_pos i)) h)] at hsum
+  simp only [↓reduceIte, one_mul, Nat.sub_zero] at hsum
+  refine hsum.congr' ?_
+  filter_upwards [hℓ.eventually_ge_atTop (k + i)] with n hn
+  rw [mutationWeight_of_le hik hn]
 
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
