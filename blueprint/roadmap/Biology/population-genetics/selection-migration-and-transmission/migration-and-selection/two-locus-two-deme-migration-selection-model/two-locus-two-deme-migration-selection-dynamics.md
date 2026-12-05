@@ -31,10 +31,6 @@ for $k = 1, 2$, on the set where all four gamete frequencies
 $p_k q_k + D_k$, $p_k(1 - q_k) - D_k$, $(1 - p_k) q_k - D_k$, $(1 - p_k)(1 - q_k) + D_k$ are
 nonnegative.
 
-## Depends on
-
-- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
-
 ## Expansion
 
 Selection acts on each allele frequency directly through the logistic term and indirectly through
@@ -46,6 +42,10 @@ locally adapted alleles at both loci, migration-generated positive $D_k$ couples
 each helps maintain the other's polymorphism: tighter linkage increases differentiation between the
 demes. Because all parameters are rates, they can be arbitrarily large, and rescaling time removes
 one parameter without changing equilibria.
+
+Statement prerequisites:
+
+- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 
 ## Sources
 
