@@ -37,6 +37,9 @@ Additional source notices
     spells. Author: Kim Morrison.
   - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
     Kim Morrison and David Roe.
+  Changed from the originals: spells that end exactly at the stall horizon count
+  as departed, survival is not extrapolated past the end of follow-up, and the
+  filling test counts whole pull requests.
 
 A02: enriched categories, functors, and Reedy structures
 

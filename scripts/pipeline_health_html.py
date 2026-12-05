@@ -259,9 +259,11 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
              (f"{merged:.1f}", f"merged per hour, last {window:.0f} h", f"{versus(merged, base_merged)} ({base_merged:.1f}/h before)")]
     waiting = result.get("unqueued")
     if waiting:
-        tiles.append((f"{waiting['queueable']}", "ready to merge, not yet queued",
-                      f"of {waiting['total']} with a standing approval of the exact head · {int(live['merge_queue_entries'] or 0)} "
-                      "in the merge queue now"))
+        unread = int(waiting.get("checks_unread") or 0)
+        tiles.append((f"{int(waiting['no_visible_blocker'])}", "no blocker found among the checks shown",
+                      f"of {int(waiting['total'])} approved at the exact head with every required check passed, not "
+                      f"queued · {int(live['merge_queue_entries'] or 0)} in the merge queue now"
+                      + (f" · {unread} not judged (checks unread)" if unread else "")))
     run = result.get("runway")
     if run and run["runway_days"]:
         tiles.append((f"{run['runway_days']:.0f}d", "runway of ready tasks",
@@ -279,6 +281,8 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
     elif cause and cause["kind"] == "insufficient_data":
         lines = [f"<p><b>Not enough baseline to judge throughput</b> ({merged:.1f}/h over the last {window:.0f} h).</p>"]
         lines += [f"<p>Building: <b>{esc(a['stage'])}</b> — {esc(a['why'])}.</p>" for a in found]
+    elif cause and cause["kind"] == "incomplete_data":
+        lines = [f"<p><b>No diagnosis:</b> {esc(result.get('gaps_summary') or cause['why'])}.</p>"]
     elif cause:
         lines = [f"<p><b>Throughput is down</b> ({merged:.1f}/h against {base_merged:.1f}/h): {esc(cause['why'])}.</p>"]
         lines += [f"<p>Also: <b>{esc(a['stage'])}</b> — {esc(a['why'])}.</p>" for a in found]
@@ -288,7 +292,7 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
     else:
         lines = [f"<p><b>Throughput is normal</b> ({share(merged, base_merged)} of baseline); no project-owned stage is "
                  "backing up.</p>"]
-    alarm = found or (cause and cause["kind"] != "insufficient_data")
+    alarm = found or (cause and cause["kind"] not in ("insufficient_data", "incomplete_data"))
     diagnosis = (f'<div class="diag {"bad" if alarm else "good"}"><div class="eyebrow">Diagnosis: the last '
                  f'{window:.0f} h against the {baseline / 24:.0f} days before</div>{"".join(lines)}</div>')
 
@@ -324,7 +328,7 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
                      f"{until}.")
         findings.append(text)
     covered = [h for h in result.get("history") or [] if h.get("covered")]
-    falls = [h for h in covered if h["cause"] and h["cause"]["kind"] != "insufficient_data"]
+    falls = [h for h in covered if h["cause"] and h["cause"]["kind"] not in ("insufficient_data", "incomplete_data")]
     if falls:
         last = falls[-1]["cause"]
         named = (f"<i>{esc(last['stage'])}</i>" if last["kind"] == "stage" else "fewer pull requests arriving"
@@ -338,7 +342,7 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
         one = waiting["total"] == 1
         findings.append(f"<b>Approved, not queued:</b> {waiting['total']} pull request{'' if one else 's'} "
                         f"{'has a standing approval of its' if one else 'have a standing approval of their'} exact head "
-                        f"and green CI but {'is' if one else 'are'} not queued (median "
+                        f"and every required check passed but {'is' if one else 'are'} not queued (median "
                         f"{fh(waiting['median_hours_since_approval'])} since the approval): {parts}.")
     claims = result.get("stale_claims")
     if claims:
@@ -377,8 +381,8 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
                 f"conflicts, {exits.get('manual', 0)} by hand.")
         if groups.get("failed"):
             text += (f" One pull request that breaks the build fails every group built behind it: {groups['failed']} of "
-                     f"{groups['runs']:,} merge-group runs failed, {groups['fate'].get('merged', 0)} of them for a pull "
-                     "request that merged later.")
+                     f"{groups['runs']:,} merge-group runs failed, {groups.get('merged_later', 0)} of them for a pull "
+                     "request that merged after the group was built.")
         findings.append(text)
     if run and run["runway_days"]:
         findings.append(f"<b>Runway:</b> {run['ready_tasks']:,} ready tasks against about {rate_text(run['taken_per_day_7d'])} "
@@ -417,7 +421,11 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
             "never blamed.")
     if live:
         note += (f" Depth is each open pull request's live state; rates and dwell come from the rebuilt history. "
-                 f"Waiting ages are read only where the two agree ({live['rebuilt_agrees']:,} of {live['open']:,}).")
+                 f"Waiting ages are read only where the two agree ({live['rebuilt_agrees']:,} of "
+                 f"{live.get('observed', live['open']):,} whose live stage was observed).")
+        if live.get("inferred"):
+            note += (f" For {live['inferred']:,} more, the rollup did not hold every required check, so the "
+                     "rebuilt stage stands in for the live one.")
         unknown = live.get("mergeable", {}).get("UNKNOWN", 0)
         if unknown:
             note += (f" Conflict counts are a lower bound: GitHub had not worked out whether {unknown:,} open pull "
@@ -438,12 +446,18 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
                               for s in TIME_ORDER], style="max-width:560px") + "</div>")
     side = ""
     if waiting:
-        side += ('<div class="panel"><h3>Approved, not queued: why</h3><p class="sub">Open pull requests out of the '
-                 'queue with green CI and a standing approval of their exact head, by the first thing GitHub shows that '
-                 'stands between them and the queue under CONTRIBUTING.md and <code>scripts/queue/preflight.py</code> '
-                 '(leaving out preflight\'s missing Codex verdict, which every pull request has while Codex gives '
-                 'none).</p>'
-                 + table(["What stands in the way", "PRs"], [[esc(k), v] for k, v in waiting["reasons"].items()])
+        side += ('<div class="panel"><h3>Approved, not queued: why</h3><p class="sub">Open pull requests, neither '
+                 'drafts nor queued, whose required checks\' newest runs all passed and that have a standing approval '
+                 'of their exact head, by the first thing GitHub shows that stands between them and the queue under '
+                 'CONTRIBUTING.md and <code>scripts/queue/preflight.py</code> (leaving out preflight\'s missing Codex '
+                 'verdict, which every pull request has while Codex gives none). The last row is what is left when '
+                 'none of these shows: preflight checks more than this page can see, so it is not a count of pull '
+                 'requests ready to merge.</p>'
+                 + table(["What stands in the way", "PRs"], [[esc(k), int(v)] for k, v in waiting["reasons"].items()])
+                 + ((f'<p class="small muted">1 more is not judged: the rollup did not hold all its required checks.</p>'
+                     if int(waiting.get("checks_unread") or 0) == 1 else
+                     f'<p class="small muted">{int(waiting["checks_unread"])} more are not judged: the rollup did not '
+                     'hold all their required checks.</p>') if waiting.get("checks_unread") else "")
                  + "</div>")
     if claims:
         claim_rows = [["Open drafts", claims["drafts"]], ["no push for 3+ days", claims["no_push_3d"]],
@@ -584,6 +598,7 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
     def verdict(h):
         cause = h["cause"]
         said = ("throughput normal" if not cause else "not enough baseline" if cause["kind"] == "insufficient_data"
+                else "no diagnosis: data missing" if cause["kind"] == "incomplete_data"
                 else f"merges down: {cause['stage']}" if cause["kind"] == "stage"
                 else "merges down: fewer arriving" if cause["kind"] == "intake" else "merges down: unexplained")
         return said + (f"; building: {', '.join(sorted({a['stage'] for a in h['anomalies']}))}" if h["anomalies"] else "")
@@ -599,14 +614,16 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
     freshness = (f"As of {esc(result['generated_at'].replace('T', ' ').replace('Z', ' UTC'))} (snapshot taken "
                  f"{esc(fetched.replace('T', ' ').replace('Z', ' UTC'))}). Recent window {window:.0f} h; baseline the "
                  f"{baseline / 24:.0f} days before it.")
+    if result.get("data_gaps"):
+        freshness += f" For this period {esc(result.get('gaps_summary') or 'the snapshot is incomplete')}, so the diagnosis is withheld."
     two = '<div class="grid-2">{}</div>'
     age_rounds = two.format(
         (f'<div class="panel"><h3>Age of open pull requests</h3><p class="sub">Time since each open pull request '
          f'was created.</p>{age_html}</div>' if age_html else "")
         + (f'<div class="panel"><h3>Review rounds per pull request</h3><p class="sub">Pull requests merged since the '
            f'baseline began ({rounds.get("n", 0):,}), by change requests received plus one. '
-           f'{rounds.get("approved_during_ci", 0):,} were approved while their CI still ran and never waited in '
-           f'<i>awaiting-review</i>.</p>{rounds_html}</div>' if rounds_html else ""))
+           f'{rounds.get("never_awaited_review", 0):,} never waited in <i>awaiting-review</i>.</p>'
+           f'{rounds_html}</div>' if rounds_html else ""))
     people_html = ""
     if submissions or approvals:
         people_html = (
@@ -624,7 +641,12 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
               failure_html)
         + panel("CI volume", "CI runs created per day; a push to a pull request cancels its running build.",
                 volume_html))
-    ci_html += panel("Run time", "CI runs, start to finish, per day.", minutes_html)
+    estimated = int(ci.get("estimated_finishes") or 0)
+    ci_html += panel("Run time", "CI runs, start to finish, per day." + (
+        (f" 1 failed run is left out: GitHub may have moved its update time and its jobs were not read, so when it "
+         "finished is an estimate." if estimated == 1 else
+         f" {estimated:,} failed runs are left out: GitHub may have moved their update time and their jobs were not "
+         "read, so when they finished is an estimate." if estimated else "")), minutes_html)
     if jobs:
         ci_html += two.format(
             panel("Build job time", f"The <code>build</code> job, from a sample of {ci.get('sampled_runs', 0):,} runs.",

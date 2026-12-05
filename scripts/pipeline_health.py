@@ -1,4 +1,30 @@
 #!/usr/bin/env python3
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+#
+# Portions of this file are adapted from:
+#
+# `tauceti_tools/assets/scripts/pipeline_health.py` (TauCetiTools, commit
+# 79da710195758fad12dfe815cc2c3b5a8e455b3c): the per-stage arithmetic.
+# Copyright (c) 2026 the TauCetiTools authors.
+# Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+# Authors: Kim Morrison
+#
+# `tauceti_tools/assets/scripts/pr_lifecycle.py` (TauCetiTools, same commit): the grouping of waiting spells.
+# Copyright (c) 2026 the TauCetiTools authors.
+# Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+# Authors: Kim Morrison
+#
+# `tauceti_tools/assets/scripts/pr_stats_graphs.py` (TauCetiTools, same commit): `percentile`.
+# Copyright (c) 2026 the TauCetiTools authors.
+# Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+# Authors: Kim Morrison, David Roe
+#
+# Changed from the originals: spells that end exactly at the stall horizon count as departed, survival is
+# not extrapolated past the end of follow-up, and the filling test counts whole pull requests.
 """Where is the pull-request pipeline slow, and why?
 
     python3 -I scripts/pipeline_health.py [--json] [--out FILE] [--html FILE] [--dump-data FILE]
@@ -29,6 +55,7 @@ from __future__ import annotations
 import argparse
 import email.utils
 import http.client
+import importlib.util
 import json
 import math
 import os
@@ -49,8 +76,11 @@ from pathlib import Path
 REPO = "facebookresearch/atlas-lean"
 SITE = "https://facebookresearch.github.io/atlas-lean"
 CI_WORKFLOW = "ci.yml"
-SNAPSHOT_SCHEMA = "atlas-pipeline-health-snapshot/v2"
-RESULT_SCHEMA = 1
+SNAPSHOT_SCHEMA = "atlas-pipeline-health-snapshot/v3"
+# Older snapshots lack the data gaps, run completions and ids that v3 adds; they still replay, with the
+# approximations scripts/pipeline_health.md describes.
+READABLE_SCHEMAS = ("atlas-pipeline-health-snapshot/v2", SNAPSHOT_SCHEMA)
+RESULT_SCHEMA = 2
 UTC = timezone.utc
 
 # The checks main's rules require (CONTRIBUTING.md, Required checks). A live run reads them from the rules
@@ -65,6 +95,8 @@ STATE_AUTHOR_ACTION = frozenset({"ci-failed", "changes-requested"})
 # Not in the pipeline yet: a draft claims its tasks while its author works.
 STATE_INACTIVE = frozenset({"draft"})
 OWNED_BY_PROJECT = [s for s in STAGE_ORDER if s not in STATE_AUTHOR_ACTION | STATE_INACTIVE]
+# The stages that rest on the head's checks and reviews, rather than on the draft flag or a queue entry.
+CHECK_STAGES = frozenset({"awaiting-CI", "ci-failed", "awaiting-review", "approved", "changes-requested"})
 STAGE_DESCRIPTION = {
     "awaiting-CI": "no CI result on the head that counts yet",
     "awaiting-review": "CI green; no decision at the exact head, or a change request on an earlier head still stands",
@@ -93,11 +125,21 @@ MAX_TASKS_PER_PR = 25
 PREFLIGHT_MAX_AGE_HOURS = 6.0
 # The diagnosis is replayed at the same hour on each of this many days before the snapshot.
 REPLAY_DAYS = 7
-# No CI run lasts longer: its longest path is a 10-minute job and the 360-minute build, plus a wait for a runner.
-# GitHub moves a failed run's updated_at to when its pull request closes, so that is no finish time past this.
-RUN_MAX_HOURS = 7.0
 # The conclusions of a run that failed.
 FAILED = ("failure", "timed_out", "startup_failure")
+# GitHub can move a failed run's updated_at to when its pull request closes, days after the run ended. A failed
+# run whose update may have been moved -- one updated within MOVED_UPDATE_SECONDS of any close or merge of a pull
+# request on its branch at least MOVED_MIN_RUN after it started, or more than RUN_MAX_HOURS after it started (CI's longest
+# path is a 10-minute job and the 360-minute build, plus a wait for a runner) -- has its jobs read by a live read,
+# which stores their last completion as its completed_at. Without that evidence its finish is an estimate: its
+# update time, or RUN_MAX_HOURS after it started if that is sooner, and the report counts it as one.
+RUN_MAX_HOURS = 7.0
+MOVED_UPDATE_SECONDS = 120
+MOVED_MIN_RUN = timedelta(minutes=20)
+# Codex reviews as the workflow login (scripts/queue/preflight.py, CODEX_LOGIN); GraphQL drops the [bot].
+CODEX_LOGINS = ("github-actions", "github-actions[bot]")
+# A search or a listing returns at most this many results: a piece still over it is recorded as a data gap.
+SEARCH_CAP = 1000
 # The live state describes the instant it was read; it is used for a measure within this of that instant.
 LIVE_TOLERANCE_SECONDS = 600
 
@@ -128,9 +170,61 @@ def hours(delta: timedelta) -> float:
 
 
 def finished_at(run: dict) -> datetime:
-    """When a completed run finished: its updated_at, which GitHub may move later (see RUN_MAX_HOURS)."""
+    """When a completed run finished: the completion its jobs show when the live read took it from them, else
+    its updated_at, capped for a failed run that may have been moved (see RUN_MAX_HOURS and finish_estimated)."""
+    if run.get("completed_at"):
+        return parse_dt(run["completed_at"])
+    end = parse_dt(run["updated_at"])
+    if finish_estimated(run):
+        return min(end, parse_dt(run.get("started_at") or run["created_at"]) + timedelta(hours=RUN_MAX_HOURS))
+    return end
+
+
+def finish_estimated(run: dict) -> bool:
+    """A failed run with no completion from its jobs whose update may not be its finish: one updated too late
+    after it started, or one analyse marked `doubtful` (updated at its pull request's close)."""
+    if run.get("completed_at") or run.get("status") != "completed" or run.get("conclusion") not in FAILED:
+        return False
     start = parse_dt(run.get("started_at") or run["created_at"])
-    return min(parse_dt(run["updated_at"]), start + timedelta(hours=RUN_MAX_HOURS))
+    return bool(run.get("doubtful")) or parse_dt(run["updated_at"]) - start > timedelta(hours=RUN_MAX_HOURS)
+
+
+def is_codex(author: str | None) -> bool:
+    """Whether a reviewer (as Lifecycle.standing_reviews names it, `login@commit` for a kept Codex request) is
+    the workflow login Codex reviews as."""
+    return (author or "").split("@")[0] in CODEX_LOGINS
+
+
+def open_intervals(pr: dict) -> list[tuple[datetime, datetime | None]]:
+    """When the pull request was open, as (opened, closed or None) spans, from its close, merge and reopen
+    events; a merge is final. A closed pull request whose events do not end closed closes at its final time."""
+    start, found = parse_dt(pr["created_at"]), []
+    for event in sorted(pr.get("events") or [], key=lambda e: e["at"]):
+        when, kind = parse_dt(event["at"]), event["kind"]
+        if kind in ("closed", "merged") and start is not None:
+            found.append((start, when))
+            start = None
+        elif kind == "reopened" and start is None:
+            start = when
+        if kind == "merged":
+            return found
+    if start is not None:
+        final = parse_dt(pr.get("merged_at") or pr.get("closed_at")) if pr.get("state", "OPEN") != "OPEN" else None
+        found.append((start, final if final and final >= start else None))
+    return found
+
+
+def open_at(spans: list[tuple[datetime, datetime | None]], at: datetime) -> bool:
+    """Whether `at` falls in one of a pull request's open spans. CI's first run on a new pull request is created
+    after GitHub records the opening; a run on the branch just before it belongs to an earlier user of it."""
+    return any(lo <= at and (hi is None or at <= hi) for lo, hi in spans)
+
+
+def every_close(pr: dict) -> list[datetime]:
+    """Every instant the pull request closed or merged, from its events, else its final close or merge time."""
+    found = {parse_dt(e["at"]) for e in pr.get("events") or [] if e["kind"] in ("closed", "merged")}
+    final = parse_dt(pr.get("merged_at") or pr.get("closed_at"))
+    return sorted(found | ({final} if final else set()))
 
 
 def day(value: datetime) -> str:
@@ -288,8 +382,8 @@ TIMELINE_FIELDS = """
     __typename
     ... on ReadyForReviewEvent { createdAt }
     ... on ConvertToDraftEvent { createdAt }
-    ... on PullRequestReview { state submittedAt createdAt author { login } commit { oid } }
-    ... on ReviewDismissedEvent { createdAt previousReviewState review { author { login } commit { oid } } }
+    ... on PullRequestReview { id state submittedAt createdAt author { login } commit { oid } }
+    ... on ReviewDismissedEvent { createdAt previousReviewState review { id author { login } commit { oid } } }
     ... on AddedToMergeQueueEvent { createdAt actor { login } }
     ... on RemovedFromMergeQueueEvent { createdAt reason }
     ... on MergedEvent { createdAt }
@@ -299,7 +393,7 @@ TIMELINE_FIELDS = """
     ... on PullRequestCommit { commit { oid committedDate } }
   }"""
 PR_FIELDS = f"""
-  id number title createdAt closedAt mergedAt state isDraft author {{ login }}
+  id number title createdAt updatedAt closedAt mergedAt state isDraft author {{ login }}
   baseRefName headRefName headRepositoryOwner {{ login }} headRefOid body
   timelineItems(first: 100, itemTypes: [{", ".join(TIMELINE_TYPES)}]) {{ {TIMELINE_FIELDS} }}"""
 SEARCH_QUERY = f"""
@@ -324,10 +418,11 @@ query($owner: String!, $name: String!, $after: String) {
     pullRequests(states: OPEN, first: 40, after: $after) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number isDraft mergeable mergeQueueEntry { state }
+        number createdAt isDraft mergeable mergeQueueEntry { state }
         commits(last: 1) { nodes { commit { oid statusCheckRollup { contexts(first: 100) {
           pageInfo { hasNextPage }
-          nodes { __typename ... on CheckRun { name status conclusion startedAt } } } } } } }
+          nodes { __typename ... on CheckRun { databaseId name status conclusion startedAt
+                                               checkSuite { app { databaseId } } } } } } } } }
       }
     }
     mergeQueue(branch: "main") { entries(first: 1) { totalCount } }
@@ -335,9 +430,18 @@ query($owner: String!, $name: String!, $after: String) {
 }"""
 
 
+def gap(what: str, lo: datetime, hi: datetime, expected: int, read: int, query: str = "") -> dict:
+    """A piece of history known to be read incompletely: what, created when, how many there were and were read.
+    fetch_prs widens a pull-request gap to the activity it may hide."""
+    log(f"warning: read {read} of {expected} {what} created in {iso(lo)}..{iso(hi)}; recorded as a data gap")
+    return {"what": what, "from": iso(lo), "to": iso(hi), "expected": expected, "read": read} | (
+        {"query": query} if query else {})
+
+
 def search_windows(gh: GitHub, base: str, start: datetime, end: datetime, cap: int = 900):
     """Split [start, end) by creation time until each piece holds at most `cap` results: a search returns
-    at most 1,000."""
+    at most SEARCH_CAP. A minute still over that is read as far as a search goes, and fetch_window records it."""
+
     def count(lo, hi):
         q = f"{base} created:{iso(lo)}..{iso(hi - timedelta(seconds=1))}"
         return gh.graphql(COUNT_QUERY, {"q": q})["search"]["issueCount"]
@@ -346,35 +450,45 @@ def search_windows(gh: GitHub, base: str, start: datetime, end: datetime, cap: i
     while pending:
         lo, hi = pending.pop()
         n = count(lo, hi)
-        if n > cap and hi - lo > timedelta(minutes=20):
+        if n > cap and hi - lo > timedelta(minutes=1):
             mid = lo + (hi - lo) / 2
             pending += [(lo, mid), (mid, hi)]
         elif n:
-            if n > 1000:
-                log(f"warning: {n} pull requests created in {iso(lo)}..{iso(hi)}; a search returns 1,000")
             windows.append((lo, hi, n))
     return windows
 
 
-def fetch_window(gh: GitHub, base: str, lo: datetime, hi: datetime, expected: int) -> list[dict]:
+def fetch_window(gh: GitHub, base: str, lo: datetime, hi: datetime, expected: int, gaps: list) -> list[dict]:
+    """The pull requests a search window holds, read twice if the first read comes up short (the two reads
+    together); still short, the window is recorded in `gaps`, once, with its full count. A read of the search
+    for recently updated pull requests that reaches the count (or the SEARCH_CAP a search returns) is checked
+    against a count taken right after it: a pull request touched for the first time in the history between the
+    count and the read can be returned without having been counted, and updatedAt only grows, so everything
+    the read returned is still in the new count. A window over the cap cannot be read whole by reading again."""
     q = f"{base} created:{iso(lo)}..{iso(hi - timedelta(seconds=1))}"
-    found, after, size = [], None, 40
-    while True:
-        try:
-            page = gh.graphql(SEARCH_QUERY, {"q": q, "after": after, "n": size})["search"]
-        except RuntimeError:
-            if size > 10:
-                size //= 2  # a page of long timelines can time out; ask for fewer
-                continue
-            raise
-        found += [node for node in page["nodes"] if node]
-        if not page["pageInfo"]["hasNextPage"]:
+    found, target = {}, expected
+    for attempt in range(2):
+        after, size = None, 40
+        while True:
+            try:
+                page = gh.graphql(SEARCH_QUERY, {"q": q, "after": after, "n": size})["search"]
+            except RuntimeError:
+                if size > 10:
+                    size //= 2  # a page of long timelines can time out; ask for fewer
+                    continue
+                raise
+            found.update((node["number"], node) for node in page["nodes"] if node)
+            if not page["pageInfo"]["hasNextPage"]:
+                break
+            after = page["pageInfo"]["endCursor"]
+        if len(found) >= min(target, SEARCH_CAP) and "is:open" not in base:  # the open search only loses members
+            target = max(target, gh.graphql(COUNT_QUERY, {"q": q})["search"]["issueCount"])
+        if len(found) >= target:
             break
-        after = page["pageInfo"]["endCursor"]
-    if len({node["number"] for node in found}) != expected:
-        log(f"warning: read {len({node['number'] for node in found})} distinct pull requests created in "
-            f"{iso(lo)}..{iso(hi)}, search counted {expected}")
-    return [complete_timeline(gh, node) for node in found]
+        if attempt or len(found) >= SEARCH_CAP:
+            gaps.append(gap("pull requests", lo, hi, target, len(found), base))
+            break
+    return [complete_timeline(gh, node) for node in found.values()]
 
 
 def complete_timeline(gh: GitHub, node: dict) -> dict:
@@ -388,21 +502,90 @@ def complete_timeline(gh: GitHub, node: dict) -> dict:
     return node
 
 
-def fetch_prs(gh: GitHub, repo: str, since: datetime, now: datetime, created: datetime) -> dict[int, dict]:
-    """Every pull request touched since `since`, and every open one, with its timeline, normalized."""
+def fetch_prs(gh: GitHub, repo: str, since: datetime, now: datetime, created: datetime,
+              gaps: list | None = None) -> dict[int, dict]:
+    """Every pull request touched since `since`, and every open one, with its timeline, normalized. Pieces
+    read incompletely are recorded in `gaps`."""
+    gaps = [] if gaps is None else gaps
     bases = [f"repo:{repo} is:pr updated:>={iso(since)} sort:created-asc",
              f"repo:{repo} is:pr is:open updated:<{iso(since)} sort:created-asc"]
     jobs = []
     for base in bases:
         jobs += [(base, lo, hi, n) for lo, hi, n in search_windows(gh, base, created, now)]
     log(f"pull requests: {len(jobs)} search windows")
-    found = {}
+    found, returned = {}, {}
     with ThreadPoolExecutor(4) as pool:
-        for nodes in pool.map(lambda job: fetch_window(gh, *job), jobs):
+        for job, nodes in zip(jobs, pool.map(lambda job: fetch_window(gh, *job, gaps), jobs)):
+            returned[(job[0], iso(job[1]), iso(job[2]))] = {node["number"] for node in nodes}
             for node in nodes:
                 found[node["number"]] = normalize_pr(node)
     log(f"pull requests: {len(found)} read, GraphQL cost so far {gh.graphql_cost}")
+    # A pull request missing from a window may have been active at any time since it was created and since
+    # `since` (the search reads those updated since then), up to the end of the read. The window it was
+    # searched in is kept, for reconcile_gaps.
+    for item in gaps:
+        if item["what"] == "pull requests" and item.get("query") in bases:
+            item["numbers"] = sorted(returned.get((item["query"], item["from"], item["to"]), ()))
+            item["created_from"], item["created_to"] = item["from"], item["to"]
+            item["search"] = "recent" if item["query"] == bases[0] else "open"
+            item["from"] = iso(max(parse_dt(item["from"]), since))
+            item["to"] = iso(now)
     return found
+
+
+def recount(gh: GitHub, item: dict) -> int:
+    """What a gap's search window counts now."""
+    lo, hi = parse_dt(item["created_from"]), parse_dt(item["created_to"])
+    q = f"{item['query']} created:{iso(lo)}..{iso(hi - timedelta(seconds=1))}"
+    return gh.graphql(COUNT_QUERY, {"q": q})["search"]["issueCount"]
+
+
+def reconcile_gaps(gaps: list[dict], found: dict[int, dict], since: datetime, began: datetime,
+                   recovered: set[int] = frozenset(), live_open: dict[int, str | None] | None = None,
+                   count_again=None) -> list[dict]:
+    """The gaps left once the open pull requests missing from the search (`recovered`) have been read by number.
+
+    Each open pull request of the live list (`live_open`, number to creation time, read just before the
+    searches counted) still unread is recorded as its own gap, from its creation (or `since`, if later). Which
+    search counted it cannot be told, so it fills no window: a window it was missing from stays short too, and
+    the report says the two may overlap. The search for long-untouched open pull requests only
+    loses members after its count, and can count only pull requests of that list, unless its index lags behind
+    a close: one of its windows keeps a gap only when it counts more than it returned and that list can fill
+    (those read that were created in the window before `since` and not updated between `since` and the start of
+    the read: one updated then was counted by the other search). A window of the search for recently
+    updated pull requests holds what it returned and the recovered pull requests created in it that were
+    updated since `since`, as read; it is complete once that is as many as its search counts, then and
+    (`count_again`) now. One still short keeps its gap, with the number held."""
+    live_open = live_open or {}
+    left = []
+    for item in gaps:
+        if item["what"] != "pull requests" or "created_from" not in item:
+            left.append(item)
+            continue
+        lo, hi = parse_dt(item["created_from"]), parse_dt(item["created_to"])
+        returned = set(item.get("numbers") or ())
+        if item["search"] == "open":
+            def fits(pr):
+                created, updated = parse_dt(pr["created_at"]), parse_dt(pr.get("updated_at"))
+                return (lo <= created < hi and created < since
+                        and not (updated and since <= updated < began))
+            held = len(returned | {n for n in live_open if n in found and fits(found[n])})
+            expected = item["expected"]
+        else:
+            held = len(returned | {
+                n for n in recovered if n in found and lo <= parse_dt(found[n]["created_at"]) < hi
+                and (parse_dt(found[n].get("updated_at")) or since) >= since})
+            expected = (max(item["expected"], count_again(item)) if count_again and held >= item["expected"]
+                        else item["expected"])
+        if held < expected:
+            left.append({key: value for key, value in item.items() if key not in ("numbers", "query")}
+                        | {"read": held, "expected": expected})
+    for number, created in sorted(live_open.items()):
+        if number not in found:
+            start = max(parse_dt(created) or since, since)
+            left.append({"what": "open pull requests", "from": iso(start), "to": iso(began), "expected": 1, "read": 0,
+                         "unread": [number]})
+    return left
 
 
 def by_number_query(numbers: list[int], fields: str) -> str:
@@ -442,34 +625,43 @@ def fetch_open(gh: GitHub, repo: str, required: list[str]) -> tuple[list[dict], 
     return [normalize_open(node, required) for node in nodes], queued
 
 
-def fetch_required_checks(gh: GitHub, repo: str) -> list[str]:
+def fetch_required_checks(gh: GitHub, repo: str) -> tuple[list[str], dict[str, int]]:
+    """The required checks' names, and the app that must report each, where the rules name one."""
     try:
         rules = gh.rest(f"repos/{repo}/rules/branches/main")
     except RuntimeError:
-        return list(REQUIRED_CHECKS)
-    names = [check["context"] for rule in rules if rule.get("type") == "required_status_checks"
-             for check in (rule.get("parameters") or {}).get("required_status_checks", [])]
-    return names or list(REQUIRED_CHECKS)
+        return list(REQUIRED_CHECKS), {}
+    checks = [check for rule in rules if rule.get("type") == "required_status_checks"
+              for check in (rule.get("parameters") or {}).get("required_status_checks", [])]
+    apps = {check["context"]: check["integration_id"] for check in checks if check.get("integration_id")}
+    return [check["context"] for check in checks] or list(REQUIRED_CHECKS), apps
 
 
-def fetch_ci_runs(gh: GitHub, repo: str, since: datetime, now: datetime) -> list[dict]:
+def fetch_ci_runs(gh: GitHub, repo: str, since: datetime, now: datetime, gaps: list | None = None) -> list[dict]:
     """The CI workflow's runs created since `since`, an hour at a time: a filtered listing returns at most
-    1,000 runs, so a busier hour is split."""
+    SEARCH_CAP runs, so a busier hour is split, down to a minute. A minute still over the cap, or a listing
+    whose pages end before its count, is recorded in `gaps`."""
+    gaps = [] if gaps is None else gaps
+
     def window(lo, hi):
         created = f"{iso(lo)}..{iso(hi - timedelta(seconds=1))}"
         path = f"repos/{repo}/actions/workflows/{CI_WORKFLOW}/runs"
         first = gh.rest(path, {"created": created, "per_page": 100, "page": 1})
-        if first["total_count"] > 1000 and hi - lo > timedelta(minutes=10):
+        if first["total_count"] > SEARCH_CAP and hi - lo > timedelta(minutes=1):
             mid = lo + (hi - lo) / 2
             return window(lo, mid) + window(mid, hi)
-        runs, page = list(first["workflow_runs"]), 2
-        while len(runs) < min(first["total_count"], 1000) and page <= 10:
+        # Pages can repeat a run (the listing can change while it is paged): only distinct runs count.
+        runs, page = {run["id"]: run for run in first["workflow_runs"]}, 2
+        while len(runs) < min(first["total_count"], SEARCH_CAP) and page <= SEARCH_CAP // 100:
             more = gh.rest(path, {"created": created, "per_page": 100, "page": page})["workflow_runs"]
             if not more:
                 break
-            runs += more
+            runs.update((run["id"], run) for run in more)
             page += 1
-        return [normalize_run(run) for run in runs]
+        if len(runs) < first["total_count"]:
+            # A run missed may have run up to RUN_MAX_HOURS after it was created: the gap covers that too.
+            gaps.append(gap("CI runs", lo, hi + timedelta(hours=RUN_MAX_HOURS), first["total_count"], len(runs)))
+        return [normalize_run(run) for run in runs.values()]
 
     edges, t = [], since
     while t < now:
@@ -512,6 +704,56 @@ def fetch_ci_jobs(gh: GitHub, repo: str, runs: list[dict], per_day: int, seed: i
     return found
 
 
+def needs_completion(runs: list[dict], prs: list[dict]) -> list[dict]:
+    """Failed runs whose updated_at may not be their finish: updated within MOVED_UPDATE_SECONDS of any close or
+    merge of a pull request on their branch (or that they list) at least MOVED_MIN_RUN after they started (a
+    failure that quick is no doubt over), or more than RUN_MAX_HOURS after they started."""
+    closes, fork_closes = defaultdict(list), defaultdict(list)
+    for pr in prs:
+        shas = {c["oid"] for c in pr["commits"] + pr["force_pushes"]} | {pr.get("head_oid")}
+        for closed in every_close(pr):
+            closes[("pr", pr["number"])].append(closed)
+            if pr.get("head_owner"):
+                closes[("branch", pr["head_owner"], pr.get("head_ref"))].append(closed)
+            else:  # a deleted fork: its branch name alone says nothing, so only for runs on its own commits
+                fork_closes[pr.get("head_ref")].append((closed, shas))
+    found = []
+    for run in runs:
+        if run["status"] != "completed" or run["conclusion"] not in FAILED or not run.get("updated_at"):
+            continue
+        updated, start = parse_dt(run["updated_at"]), parse_dt(run.get("started_at") or run["created_at"])
+        near = closes[("branch", run.get("head_owner"), run.get("head_branch"))] + [
+            when for number in run.get("prs") or () for when in closes[("pr", number)]]
+        if not run.get("head_owner"):
+            near += [when for when, shas in fork_closes[run.get("head_branch")] if run["head_sha"] in shas]
+        at_close = any(abs((updated - when).total_seconds()) <= MOVED_UPDATE_SECONDS for when in near)
+        if updated - start > timedelta(hours=RUN_MAX_HOURS) or (at_close and updated - start >= MOVED_MIN_RUN):
+            found.append(run)
+    return found
+
+
+def fetch_completions(gh: GitHub, repo: str, runs: list[dict]) -> int:
+    """Set each run's completed_at to the last completion of its jobs, when every job completed; returns how
+    many were set. A run whose jobs cannot be read keeps its updated_at (and may be counted as an estimate)."""
+    def completion(run):
+        try:
+            answer = gh.rest(f"repos/{repo}/actions/runs/{run['id']}/jobs", {"per_page": 100, "filter": "latest"})
+        except (RuntimeError, OSError, http.client.HTTPException, ValueError) as error:
+            log(f"warning: no completion for run {run['id']}: {str(error)[:120]}")
+            return None
+        jobs = answer.get("jobs") or []
+        if not jobs or answer.get("total_count", len(jobs)) > len(jobs) or any(not job.get("completed_at")
+                                                                             for job in jobs):
+            return None  # a job not read, or not finished: no completion observed
+        return max(job["completed_at"] for job in jobs)
+    with ThreadPoolExecutor(4) as pool:
+        found = list(pool.map(completion, runs))
+    for run, when in zip(runs, found):
+        if when:
+            run["completed_at"] = when
+    return sum(1 for when in found if when)
+
+
 def fetch_site(site: str) -> dict:
     """What the runway needs from the site's task lists: no more, as tasks.json alone is several megabytes."""
     tasks = fetch_url_json(f"{site}/tasks.json")
@@ -536,7 +778,7 @@ def fetch_snapshot(repo: str, history_days: float, window_hours: float, baseline
     gh = GitHub(read_token())
     site_data = read_site(site) if site else None
     created = parse_dt(gh.rest(f"repos/{repo}")["created_at"])
-    required = fetch_required_checks(gh, repo)
+    required, apps = fetch_required_checks(gh, repo)
     # The live state first. The snapshot is as of the end of that read, and the history is read up to it, so
     # that live and rebuilt stages describe the same instant.
     open_prs, queued = fetch_open(gh, repo, required)
@@ -544,19 +786,27 @@ def fetch_snapshot(repo: str, history_days: float, window_hours: float, baseline
     since_prs = max(created, now - timedelta(days=history_days))
     # The CI history must cover the earliest replay's baseline, and a day more for the heads pushed before it.
     since_ci = max(created, now - timedelta(hours=window_hours + baseline_hours + (REPLAY_DAYS + 1) * 24))
-    found = fetch_prs(gh, repo, since_prs, now, created)
+    gaps = []
+    found = fetch_prs(gh, repo, since_prs, now, created, gaps)
     # Search lags by minutes: the newest open pull requests may not be in it yet, so read those by number.
     missing = sorted({pr["number"] for pr in open_prs} - set(found))
+    recovered = set()
     for node in fetch_by_number(gh, repo, missing, PR_FIELDS, 10):
         found[node["number"]] = normalize_pr(complete_timeline(gh, node))
+        recovered.add(node["number"])
+    gaps = reconcile_gaps(gaps, found, since_prs, now, recovered, {pr["number"]: pr.get("created_at") for pr in open_prs},
+                          count_again=lambda item: recount(gh, item))
     prs = [found[n] for n in sorted(found)]
-    runs = fetch_ci_runs(gh, repo, since_ci, now)
+    runs = fetch_ci_runs(gh, repo, since_ci, now, gaps)
+    suspect = needs_completion(runs, prs)
+    log(f"CI runs: {fetch_completions(gh, repo, suspect)} of {len(suspect)} failed runs with a doubtful update time "
+        "have their completion from their jobs")
     recent = [run for run in runs if parse_dt(run["created_at"]) >= now - timedelta(hours=window_hours + baseline_hours)]
     jobs = fetch_ci_jobs(gh, repo, recent, jobs_per_day) if jobs_per_day > 0 else []
     snapshot = {"schema": SNAPSHOT_SCHEMA, "repo": repo, "fetched_at": iso(now), "prs_since": iso(since_prs),
-                "ci_since": iso(since_ci), "required_checks": required, "prs": prs,
+                "ci_since": iso(since_ci), "required_checks": required, "required_check_apps": apps, "prs": prs,
                 "open": {"fetched_at": iso(now), "prs": open_prs, "merge_queue_entries": queued},
-                "ci_runs": runs, "ci_jobs": jobs, "site": site_data}
+                "ci_runs": runs, "ci_jobs": jobs, "site": site_data, "gaps": gaps}
     log(f"done: GraphQL cost {gh.graphql_cost}, REST requests {gh.rest_calls}")
     return snapshot
 
@@ -573,9 +823,10 @@ def normalize_pr(node: dict) -> dict:
     """One pull request as the analysis reads it, from its GraphQL node.
 
     A review that was later dismissed reads DISMISSED on GitHub; it is kept with the state it had and the
-    time it was dismissed, matched to its ReviewDismissedEvent by author and commit."""
+    time it was dismissed, matched to its ReviewDismissedEvent by the review's id (by author and commit, the
+    earliest later dismissal first, for a timeline read without ids)."""
     events, commits, pushes, raw_reviews = [], [], [], []
-    dismissals = defaultdict(list)
+    dismissals, dismissed_by_id = defaultdict(list), {}
     kinds = {"ReadyForReviewEvent": "ready", "ConvertToDraftEvent": "draft", "MergedEvent": "merged",
              "ClosedEvent": "closed", "ReopenedEvent": "reopened"}
     for item in node["timelineItems"]["nodes"]:
@@ -596,8 +847,11 @@ def normalize_pr(node: dict) -> dict:
             commits.append({"at": item["commit"]["committedDate"], "oid": item["commit"]["oid"]})
         elif kind == "ReviewDismissedEvent":
             review = item.get("review") or {}
-            key = ((review.get("author") or {}).get("login"), (review.get("commit") or {}).get("oid"))
-            dismissals[key].append((item["createdAt"], item.get("previousReviewState")))
+            if review.get("id"):
+                dismissed_by_id[review["id"]] = (item["createdAt"], item.get("previousReviewState"))
+            else:
+                key = ((review.get("author") or {}).get("login"), (review.get("commit") or {}).get("oid"))
+                dismissals[key].append((item["createdAt"], item.get("previousReviewState")))
         elif kind == "PullRequestReview":
             raw_reviews.append(item)
     reviews = []
@@ -606,7 +860,10 @@ def normalize_pr(node: dict) -> dict:
         author = (item.get("author") or {}).get("login")
         oid = (item.get("commit") or {}).get("oid")
         state, dismissed = item["state"], None
-        if state == "DISMISSED":
+        if state == "DISMISSED" and item.get("id") in dismissed_by_id:
+            dismissed, previous = dismissed_by_id[item["id"]]
+            state = previous if previous in ("APPROVED", "CHANGES_REQUESTED") else "COMMENTED"
+        elif state == "DISMISSED":
             later = sorted(d for d in dismissals.get((author, oid), []) if at and d[0] >= at)
             if later:
                 dismissed, previous = later[0]
@@ -618,7 +875,8 @@ def normalize_pr(node: dict) -> dict:
             reviews.append({"at": at, "author": author, "state": state, "commit": oid, "dismissed_at": dismissed})
     body = node.get("body") or ""
     return {
-        "number": node["number"], "created_at": node["createdAt"], "closed_at": node.get("closedAt"),
+        "number": node["number"], "created_at": node["createdAt"], "updated_at": node.get("updatedAt"),
+        "closed_at": node.get("closedAt"),
         "merged_at": node.get("mergedAt"), "state": node["state"], "is_draft": bool(node.get("isDraft")),
         "author": (node.get("author") or {}).get("login"), "base_ref": node.get("baseRefName"),
         "head_ref": node.get("headRefName"),
@@ -637,9 +895,11 @@ def normalize_open(node: dict, required: list[str]) -> dict:
     rollup = (commit.get("statusCheckRollup") or {}).get("contexts") or {}
     contexts = rollup.get("nodes") or []
     checks = [{"name": c["name"], "status": c.get("status"), "conclusion": c.get("conclusion"),
-               "started_at": c.get("startedAt")}
+               "started_at": c.get("startedAt"), "id": c.get("databaseId"),
+               "app_id": (((c.get("checkSuite") or {}).get("app")) or {}).get("databaseId")}
               for c in contexts if c and c.get("__typename") == "CheckRun" and c.get("name") in required]
-    return {"number": node["number"], "is_draft": bool(node.get("isDraft")), "mergeable": node.get("mergeable"),
+    return {"number": node["number"], "created_at": node.get("createdAt"), "is_draft": bool(node.get("isDraft")),
+            "mergeable": node.get("mergeable"),
             "in_queue": bool(node.get("mergeQueueEntry")), "head_oid": commit.get("oid"), "checks": checks,
             # More than a page of check runs: the latest of each required check may be missing.
             "checks_complete": not (rollup.get("pageInfo") or {}).get("hasNextPage")}
@@ -661,34 +921,43 @@ def normalize_run(run: dict) -> dict:
 def runs_by_pull_request(prs: list[dict], runs: list[dict]) -> dict[int, list[dict]]:
     """The CI workflow's pull_request runs, by the pull request they ran for.
 
-    A run of a fork's pull request lists no pull request, so it is matched by its head commit, and failing
-    that by its head repository's owner and branch."""
-    by_sha, by_branch = defaultdict(set), defaultdict(set)
+    GitHub lists a run's pull requests only while they are open, so a run of a closed one, or of a fork's,
+    lists none. A run goes to the pull requests it lists, to those open on its head repository's owner and
+    branch when it was created (from their close, merge and reopen events; for a deleted fork, which has no
+    owner, only if the run's commit is the pull request's and no other such pull request's), and to those whose
+    commits include its head, except
+    that a commit shared by stacked pull requests goes only to the one that ran it. Each run comes back with
+    `own`: whether it shows this pull request pushing its head (one of the first two), rather than only that one
+    of its commits was tested, say on another branch sharing it."""
+    by_sha, by_branch, shas = defaultdict(set), defaultdict(set), {}
     numbers = {pr["number"] for pr in prs}
-    created = {pr["number"]: parse_dt(pr["created_at"]) for pr in prs}
-    closed = {pr["number"]: parse_dt(pr["closed_at"]) for pr in prs}
+    spans = {pr["number"]: open_intervals(pr) for pr in prs}
     for pr in prs:
         for commit in pr["commits"] + pr["force_pushes"]:
             by_sha[commit["oid"]].add(pr["number"])
         if pr.get("head_oid"):
             by_sha[pr["head_oid"]].add(pr["number"])
         by_branch[(pr.get("head_owner"), pr.get("head_ref"))].add(pr["number"])
+        shas[pr["number"]] = {c["oid"] for c in pr["commits"] + pr["force_pushes"]} | {pr.get("head_oid")}
     found = defaultdict(list)
     for run in runs:
         if run["event"] != "pull_request":
             continue
-        branch = by_branch.get((run.get("head_owner"), run.get("head_branch")), set())
-        matches = set(run.get("prs") or ()) & numbers
-        if not matches:
-            matches = set(by_sha.get(run["head_sha"], ()))
-            if len(matches) > 1:  # a commit shared by stacked pull requests: the one whose branch ran it
-                matches = (matches & branch) or matches
-        if not matches:
-            at = parse_dt(run["created_at"])
-            matches = {n for n in branch if created[n] <= at + timedelta(minutes=5)
-                       and (closed[n] is None or closed[n] >= at)}
-        for number in matches:
-            found[number].append(run)
+        at = parse_dt(run["created_at"])
+        listed = set(run.get("prs") or ()) & numbers
+        # The pull requests open on the run's branch when it was created: theirs is the push, whatever else
+        # shares its commit.
+        # A deleted fork has no owner, so its branch name alone proves nothing: the run's commit must be the pull
+        # request's too.
+        pushed = {n for n in by_branch.get((run.get("head_owner"), run.get("head_branch")), set())
+                  if open_at(spans[n], at) and (run.get("head_owner") or run["head_sha"] in shas[n])}
+        if not run.get("head_owner") and len(pushed) > 1:
+            pushed = set()  # two deleted forks share the branch and the commit: a test result, not a push
+        tested = set(by_sha.get(run["head_sha"], ()))
+        if len(tested) > 1 and tested & (listed | pushed):  # a commit shared by stacked pull requests
+            tested &= listed | pushed
+        for number in listed | pushed | tested:
+            found[number].append(dict(run, own=number in listed or number in pushed))
     return found
 
 
@@ -714,7 +983,8 @@ class Lifecycle:
         pushes = []
         for run in sorted(runs, key=lambda r: r["created_at"]):
             self.runs[run["head_sha"]].append(run)
-            pushes.append((parse_dt(run["created_at"]), run["head_sha"]))
+            if run.get("own", True):  # a run that only tested a shared commit says nothing of this head
+                pushes.append((parse_dt(run["created_at"]), run["head_sha"]))
         pushes += [(parse_dt(push["at"]), push["oid"]) for push in pr["force_pushes"]]
         # A run from before the opening was matched by a shared commit and ran for another branch: it is no push
         # of this pull request's head, though its result still counts for that commit.
@@ -742,6 +1012,31 @@ class Lifecycle:
                 self.heads.append((at, oid))
         self.reviews = [(parse_dt(r["at"]), r["author"], r["state"], r["commit"], parse_dt(r.get("dismissed_at")))
                         for r in pr["reviews"]]
+
+    def state_at(self, at: datetime) -> str:
+        """open, merged or closed at that instant, from its merge, close and reopen events. A merge is final:
+        GitHub's timeline gives a merged pull request a closed event beside its merged one."""
+        state = "open"
+        for when, kind, _ in self.events:
+            if when > at or state == "merged":
+                break
+            if kind in ("merged", "closed"):
+                state = kind
+            elif kind == "reopened":
+                state = "open"
+        return state
+
+    def closes(self) -> list[tuple[datetime, datetime | None]]:
+        """Each close without a merge, and when a reopen undid it (None if none did). The closed event that
+        comes with a merge is no such close."""
+        merged = min((when for when, kind, _ in self.events if kind == "merged"), default=None)
+        found = []
+        for index, (when, kind, _) in enumerate(self.events):
+            if kind != "closed" or (merged is not None and when >= merged):
+                continue
+            undone = next((later for later, after, _ in self.events[index + 1:] if after == "reopened"), None)
+            found.append((when, undone))
+        return found
 
     def head_at(self, at: datetime) -> tuple[str | None, datetime | None]:
         """The head commit at that instant, and when its tenure as the head began."""
@@ -778,26 +1073,48 @@ class Lifecycle:
         return "cancelled" if cancelled and not running else "pending"
 
     def standing_reviews(self, at: datetime) -> dict[str, tuple[str, str, datetime]]:
-        """Each reviewer's latest approval or change request by then, unless dismissed: (state, commit, when)."""
-        latest = {}
+        """Each reviewer's latest approval or change request by then, unless dismissed: (state, commit, when).
+        A Codex change request dismissed while its commit was the head stays standing: CONTRIBUTING.md (How PRs
+        merge) says one dismissed at the exact head still blocks until an approval at a later head addresses
+        it, while one dismissed on an earlier head no longer blocks."""
+        latest, kept = {}, {}
         for when, author, state, commit, dismissed in self.reviews:
             if when > at:
                 break
-            latest[author] = None if dismissed is not None and dismissed <= at else (state, commit, when)
-        return {author: review for author, review in latest.items() if review}
+            gone = dismissed is not None and dismissed <= at
+            if gone and author in CODEX_LOGINS and state == "CHANGES_REQUESTED" and self.head_at(dismissed)[0] == commit:
+                # Kept apart, under its commit, so that no later Codex review replaces it.
+                kept[f"{author}@{commit}"] = (state, commit, when)
+                latest[author] = None
+                continue
+            latest[author] = None if gone else (state, commit, when)
+        return {author: review for author, review in latest.items() if review} | kept
+
+    def codex_addressed(self, sha: str | None, at: datetime) -> bool:
+        """A Codex change request on an earlier head stands, and a named person approved the exact head after it.
+        CONTRIBUTING.md clears such a request when that approval says how each of its findings was addressed;
+        the timeline cannot show what the approval says, so this only flags the case."""
+        standing = self.standing_reviews(at)
+        codex = [when for author, (state, commit, when) in standing.items()
+                 if is_codex(author) and state == "CHANGES_REQUESTED" and commit != sha]
+        people = [when for author, (state, commit, when) in standing.items()
+                  if author and not is_codex(author) and state == "APPROVED" and commit == sha]
+        return bool(codex) and bool(people) and max(people) > max(codex)
 
     def review_state(self, sha: str | None, at: datetime) -> str | None:
         """The review state of the head: `changes` when a reviewer's latest review requests changes on the
         head; `stale-changes` when one requests changes on an earlier head, which blocks the queue until that
-        reviewer looks again or it is dismissed (preflight checks this for every reviewer but Codex, whose
-        earlier-head requests CONTRIBUTING.md leaves to whoever queues); `approved` when a reviewer's latest
-        review approves the exact head and none requests changes; otherwise None."""
-        standing = self.standing_reviews(at).values()
-        if any(state == "CHANGES_REQUESTED" and commit == sha for state, commit, _ in standing):
+        reviewer looks again or it is dismissed; `approved` when a reviewer's latest review approves the exact
+        head and none requests changes; otherwise None. A Codex change request on an earlier head does not hold
+        a head that a person approved after it: CONTRIBUTING.md leaves it to that approval (codex_addressed)."""
+        standing = self.standing_reviews(at)
+        addressed = self.codex_addressed(sha, at)
+        if any(state == "CHANGES_REQUESTED" and commit == sha for state, commit, _ in standing.values()):
             return "changes"
-        if any(state == "CHANGES_REQUESTED" for state, _, _ in standing):
+        if any(state == "CHANGES_REQUESTED" and not (addressed and is_codex(author))
+               for author, (state, _, _) in standing.items()):
             return "stale-changes"
-        if any(state == "APPROVED" and commit == sha for state, commit, _ in standing):
+        if any(state == "APPROVED" and commit == sha for state, commit, _ in standing.values()):
             return "approved"
         return None
 
@@ -882,12 +1199,33 @@ def episodes(spells: list[tuple]) -> list[tuple]:
     return found
 
 
+def newest_first(runs: list[dict]) -> list[dict]:
+    """A check's runs, newest first: by check-run id where every run has one (ids grow with time, as preflight
+    orders them), else by start time, a run not started yet being the newest."""
+    if runs and all(check.get("id") for check in runs):
+        return sorted(runs, key=lambda c: c["id"], reverse=True)
+    return sorted(runs, key=lambda c: c.get("started_at") or "~", reverse=True)
+
+
+def latest_passed(runs: list[dict], name: str = "") -> bool:
+    """Whether a required check's newest run passed, approximately as preflight reads it: newest by check-run
+    id (by start time for a snapshot without ids; a run not started yet is the newest), finished, and a
+    success, or a skipped `build` (preflight accepts only CI's own scoped skip of it, which the rollup does
+    not show, and it also ties each run to the pull request)."""
+    if not runs:
+        return False
+    newest = newest_first(runs)[0]
+    if newest.get("status") != "COMPLETED":
+        return False
+    return newest.get("conclusion") == "SUCCESS" or (newest.get("conclusion") == "SKIPPED" and name == "build")
+
+
 def check_state(runs: list[dict]) -> str:
     """pass, fail, pending or cancelled for one required check from its runs on the head, by Lifecycle.ci_state's
-    rules: newest first, cancelled runs skipped, a run going after an older pass reopening nothing, and
-    `cancelled` when every run was cancelled."""
+    rules: newest first (by check-run id where every run has one, as latest_passed), cancelled runs skipped, a
+    run going after an older pass reopening nothing, and `cancelled` when every run was cancelled."""
     running = cancelled = False
-    for check in sorted(runs, key=lambda c: c.get("started_at") or "~", reverse=True):  # not started: newest
+    for check in newest_first(runs):
         if check.get("status") != "COMPLETED":
             running = True
         elif check.get("conclusion") == "CANCELLED":
@@ -899,7 +1237,7 @@ def check_state(runs: list[dict]) -> str:
     return "cancelled" if cancelled and not running else "pending"
 
 
-def live_stage(pr: dict, required: list[str], review: str | None) -> str:
+def live_stage(pr: dict, required: list[str], review: str | None, apps: dict[str, int] | None = None) -> str:
     """An open pull request's stage from its live state (draft, queue entry, required checks on the head) and
     `review`, Lifecycle.review_state of that head. GitHub's own review decision is not used: main has no rule
     that dismisses an approval when a new head is pushed, so it still reads APPROVED after one."""
@@ -907,7 +1245,7 @@ def live_stage(pr: dict, required: list[str], review: str | None) -> str:
         return "draft"
     if pr["in_queue"]:
         return "in-merge-queue"
-    ci = live_ci_state(pr, required)
+    ci = live_ci_state(pr, required, apps)
     if ci == "fail":
         return "ci-failed"
     if ci == "pending":
@@ -919,12 +1257,21 @@ def live_stage(pr: dict, required: list[str], review: str | None) -> str:
     return "approved" if review == "approved" else "awaiting-review"
 
 
-def live_ci_state(pr: dict, required: list[str]) -> str:
-    """pass, fail, pending or cancelled for the head's required checks together, each read by check_state."""
+def required_runs(pr: dict, required: list[str], apps: dict[str, int] | None = None) -> dict[str, list[dict]]:
+    """The head's check runs of each required check: where the rules name the app that must report it, only the
+    runs that say they came from that app (as preflight requires); a snapshot without the apps keeps all."""
     by_name = defaultdict(list)
     for check in pr["checks"]:
+        app = (apps or {}).get(check["name"])
+        if app and check.get("app_id") != app:
+            continue
         by_name[check["name"]].append(check)
-    states = [check_state(by_name.get(name, [])) for name in required]
+    return {name: by_name.get(name, []) for name in required}
+
+
+def live_ci_state(pr: dict, required: list[str], apps: dict[str, int] | None = None) -> str:
+    """pass, fail, pending or cancelled for the head's required checks together, each read by check_state."""
+    states = [check_state(runs) for runs in required_runs(pr, required, apps).values()]
     if "fail" in states:
         return "fail"
     if "pending" in states:
@@ -939,8 +1286,8 @@ def median_dwell(completed: list[float], censored: list[float]) -> float | None:
     """Median spell length by Kaplan-Meier, counting the spells that have not ended as censored.
 
     The caller passes an inception cohort: spells selected by when they began, censored at the end of the
-    period. The median is the first duration at which survival is a half or below; None when survival
-    never falls that far, which is the honest answer for a stage where most spells are still running."""
+    period. The median is the first duration at which survival is a half or below; None when the estimate
+    never falls that far before follow-up runs out."""
     observations = sorted([(h, 1) for h in completed] + [(h, 0) for h in censored])
     total, survival, index = len(observations), 1.0, 0
     while index < total:
@@ -957,17 +1304,18 @@ def median_dwell(completed: list[float], censored: list[float]) -> float | None:
 
 
 def survival_at(completed: list[float], censored: list[float], horizon: float) -> tuple[float | None, int]:
-    """Kaplan-Meier survival at `horizon`, and how many spells were still at risk there.
+    """Kaplan-Meier survival at `horizon` (the share still in the stage after it), and how many spells were
+    still at risk just before it.
 
-    Asked instead of a recent median because it needs follow-up only as far as the horizon. None when
-    follow-up ran out before the horizon on a spell still running."""
+    Asked instead of a recent median because it needs follow-up only as far as the horizon. Spells that end
+    exactly at the horizon have left by then (Tau Ceti's version counted them as still waiting). None when
+    follow-up ran out before the horizon while the estimate was still above zero: nothing then says how many
+    of the spells still running would last that long, whichever way ties at the last duration sort."""
     observations = sorted([(h, 1) for h in completed] + [(h, 0) for h in censored])
     if not observations:
         return None, 0
-    if observations[-1][0] < horizon and not observations[-1][1]:
-        return None, 0
     total, survival, index = len(observations), 1.0, 0
-    while index < total and observations[index][0] < horizon:
+    while index < total and observations[index][0] <= horizon:
         duration, after, events = observations[index][0], index, 0
         while after < total and observations[after][0] == duration:
             events += observations[after][1]
@@ -975,6 +1323,8 @@ def survival_at(completed: list[float], censored: list[float], horizon: float) -
         if events:
             survival *= 1 - events / (total - index)
         index = after
+    if observations[-1][0] < horizon and survival > SURVIVAL_TOLERANCE:
+        return None, 0
     return survival, sum(1 for h, _ in observations if h >= horizon)
 
 
@@ -986,11 +1336,12 @@ def growth_margin(entered_per_hour: float) -> float:
     return max(GROWTH_PER_HOUR, GROWTH_FRACTION * (entered_per_hour or 0.0))
 
 
-def added_drain_hours(growth: float, baseline_left_per_hour: float, window_hours: float) -> float | None:
-    """Hours of extra work the window's net arrivals added at the stage's normal pace; None without a pace."""
+def added_drain_hours(net: int, baseline_left_per_hour: float) -> float | None:
+    """Hours of extra work the window's net arrivals (a whole number of pull requests) added at the stage's
+    normal pace; None without a pace."""
     if not baseline_left_per_hour or baseline_left_per_hour <= 0:
         return None
-    return growth * window_hours / baseline_left_per_hour
+    return net / baseline_left_per_hour
 
 
 def anomalies(result: dict) -> list[dict]:
@@ -1007,8 +1358,11 @@ def anomalies(result: dict) -> list[dict]:
         recent = stage["median_dwell_hours"]
         established = stage["baseline_left_count"] >= MIN_COMPLETIONS or stage["baseline_entered_per_hour"] > 0
         margin = growth_margin(stage["entered_per_hour"])
-        net = growth * result["window_hours"]
-        drain = added_drain_hours(growth, stage["baseline_left_per_hour"], result["window_hours"])
+        # Whole pull requests in and out, so that one net arrival is one, not 0.9999999999999998 of one.
+        window = result["window_hours"]
+        net = (stage.get("entered_count", round(stage["entered_per_hour"] * window))
+               - stage.get("left_count", round(stage["left_per_hour"] * window)))
+        drain = added_drain_hours(net, stage["baseline_left_per_hour"])
         if drain is None:
             filling = established and growth > margin
         else:
@@ -1020,7 +1374,7 @@ def anomalies(result: dict) -> list[dict]:
         if filling:
             detail = (f"a gap of {growth:.2f}/h against the {margin:.2f}/h this stage's traffic requires"
                       if drain is None else
-                      f"{net:.0f} more in than out, which is {drain:.1f}h of extra work at its normal pace")
+                      f"{net} more in than out, which is {drain:.1f}h of extra work at its normal pace")
             reasons.append(f"arriving at {stage['entered_per_hour']:.2f}/h and leaving at "
                            f"{stage['left_per_hour']:.2f}/h, {detail}, so it is filling faster than it drains")
         if stalled:
@@ -1063,11 +1417,16 @@ def find_cause(result: dict) -> dict | None:
 
 
 def measure(prs: list[dict], spells: dict[int, list], now: datetime, window_hours: float, baseline_hours: float,
-            current: dict[int, str] | None = None, observable_since: datetime | None = None) -> dict:
+            current: dict[int, str] | None = None, observable_since: datetime | None = None,
+            closes: list[tuple] | None = None, inferred: set[int] | frozenset = frozenset()) -> dict:
     """The per-stage table, throughput and diagnosis as at `now`.
 
     `current` gives each open pull request's live stage; without it, as in a replay of an earlier instant,
-    the rebuilt stage is all there is. Rates divide by the hours of each period that the history covers."""
+    the rebuilt stage is all there is. Rates divide by the hours of each period that the history covers.
+    `closes` are the unmerged closes as (closed, reopened or None) (Lifecycle.closes): a close counts unless a
+    reopen undid it by `now`. Without them a pull request closed now counts at its close time.
+    `inferred` names open pull requests whose live stage is the rebuilt one standing in: no waiting age is
+    read for them."""
     window_start = now - timedelta(hours=window_hours)
     baseline_end, baseline_start = window_start, window_start - timedelta(hours=baseline_hours)
 
@@ -1088,7 +1447,7 @@ def measure(prs: list[dict], spells: dict[int, list], now: datetime, window_hour
             depth[stage] += 1
         if rebuilt:
             label_depth[rebuilt] += 1
-        if stage and stage == rebuilt:
+        if stage and stage == rebuilt and number not in inferred:
             # How long it has waited is a question about its spell, so the author's stages share a clock.
             waited = hours(now - episodes(clipped)[-1][1])
             oldest[stage] = max(oldest.get(stage, 0.0), waited)
@@ -1125,6 +1484,8 @@ def measure(prs: list[dict], spells: dict[int, list], now: datetime, window_hour
 
     def unmerged_closes(start, end):
         start = max(start, observable_since) if observable_since else start
+        if closes is not None:
+            return sum(1 for when, undone in closes if start <= when < end and (undone is None or undone > now))
         return sum(1 for pr in prs if pr["state"] == "CLOSED" and pr["closed_at"]
                    and start <= parse_dt(pr["closed_at"]) < end)
     stages = []
@@ -1140,7 +1501,7 @@ def measure(prs: list[dict], spells: dict[int, list], now: datetime, window_hour
             "entered_per_hour": rate(entered[name][0], window_span), "left_per_hour": rate(left[name][0], window_span),
             "baseline_entered_per_hour": rate(entered[name][1], baseline_span),
             "baseline_left_per_hour": rate(left[name][1], baseline_span),
-            "left_count": left[name][0], "baseline_left_count": left[name][1],
+            "entered_count": entered[name][0], "left_count": left[name][0], "baseline_left_count": left[name][1],
             "dwell_completions": len(dwell[name][0]), "baseline_dwell_completions": len(dwell[name][1]),
             "dwell_cohort": len(dwell[name][0]) + len(censored[name][0]),
             "baseline_dwell_cohort": len(dwell[name][1]) + len(censored[name][1]),
@@ -1198,17 +1559,24 @@ def analyse(snapshot: dict, window_hours: float = 24.0, baseline_hours: float = 
     by_number = {pr["number"]: pr for pr in prs}
     ci_since = parse_dt(snapshot["ci_since"])
     runs = [run for run in snapshot["ci_runs"] if parse_dt(run["created_at"]) <= now]
+    # Failed runs updated at their pull request's close, with no completion from their jobs: their update is an
+    # estimate of their finish, and counted as one.
+    doubtful = {run["id"] for run in needs_completion(runs, prs) if not run.get("completed_at")}
+    runs = [dict(run, doubtful=True) if run["id"] in doubtful else run for run in runs]
     pr_runs = runs_by_pull_request(prs, runs)
     lifecycles = {pr["number"]: Lifecycle(pr, pr_runs.get(pr["number"], []), ci_since) for pr in prs}
     spells = {number: life.spells(now) for number, life in lifecycles.items()}
     required = snapshot.get("required_checks") or list(REQUIRED_CHECKS)
+    apps = snapshot.get("required_check_apps") or {}
+    closes = [(when, undone) for life in lifecycles.values() for when, undone in life.closes() if when <= now]
+    gaps = snapshot.get("gaps") or []
 
     # The live state is evidence only about the instant it was read.
     live = snapshot.get("open") or {}
     live_at = parse_dt(live.get("fetched_at"))
     taken = parse_dt(snapshot["fetched_at"])
     use_live = bool(live_at and now == taken and abs((live_at - now).total_seconds()) <= LIVE_TOLERANCE_SECONDS)
-    current, drift, agree, conflicting = None, Counter(), 0, Counter()
+    current, drift, agree, conflicting, inferred, inferred_numbers = None, Counter(), 0, Counter(), 0, set()
     if use_live:
         current = {}
         for pr in live["prs"]:
@@ -1217,22 +1585,31 @@ def analyse(snapshot: dict, window_hours: float = 24.0, baseline_hours: float = 
             life = lifecycles[pr["number"]]
             own = spells[pr["number"]]
             rebuilt = own[-1][0] if own and own[-1][2] is None else None
-            if pr.get("checks_complete", True):
-                stage = live_stage(pr, required, life.review_state(pr.get("head_oid") or life.head_at(now)[0], now))
+            # A draft or a queue entry is observed whatever the checks; a stage that rests on the required
+            # checks is observed only if the rollup held all of them. Otherwise the rebuilt stage stands in if
+            # it is one of those (a rebuilt draft or queue entry the live flags deny becomes awaiting-CI, CI
+            # unknown), and it is no evidence that the two agree.
+            observed = pr.get("checks_complete", True) or pr["is_draft"] or pr["in_queue"]
+            if observed:
+                review = life.review_state(pr.get("head_oid") or life.head_at(now)[0], now)
+                stage = live_stage(pr, required, review, apps)
+                agree += stage == rebuilt
+                if stage != rebuilt:
+                    drift[f"{rebuilt}→{stage}"] += 1
             else:
-                stage = rebuilt  # more check runs than one page: the required ones may be missing
+                stage = rebuilt if rebuilt in CHECK_STAGES else "awaiting-CI"
+                inferred += 1
+                inferred_numbers.add(pr["number"])
             current[pr["number"]] = stage
-            agree += stage == rebuilt
-            if stage != rebuilt:
-                drift[f"{rebuilt}→{stage}"] += 1
             if pr.get("mergeable") == "CONFLICTING":
                 conflicting[stage] += 1
     observable_since = coverage_start(snapshot)
-    result = measure(prs, spells, now, window_hours, baseline_hours, current, observable_since)
+    result = measure(prs, spells, now, window_hours, baseline_hours, current, observable_since, closes,
+                     inferred_numbers)
+    withhold(result, gaps_within(gaps, now - timedelta(hours=window_hours + baseline_hours), now))
     result.update({"schema": RESULT_SCHEMA, "repo": snapshot.get("repo"), "generated_at": iso(now),
                    "snapshot_fetched_at": snapshot.get("fetched_at"),
-                   "open_prs": sum(1 for pr in prs if not pr["closed_at"] or parse_dt(pr["closed_at"]) > now
-                                   or pr["state"] == "OPEN"),
+                   "open_prs": sum(1 for life in lifecycles.values() if life.state_at(now) == "open"),
                    "thresholds": {"growth_drain_hours": GROWTH_DRAIN_HOURS, "min_stall_cohort": MIN_STALL_COHORT,
                                   "slowdown_factor": SLOWDOWN_FACTOR, "throughput_fraction": THROUGHPUT_FRACTION,
                                   "preflight_max_age_hours": PREFLIGHT_MAX_AGE_HOURS}})
@@ -1242,35 +1619,68 @@ def analyse(snapshot: dict, window_hours: float = 24.0, baseline_hours: float = 
         if then - timedelta(hours=window_hours + baseline_hours) < observable_since:
             result["history"].append({"as_of": iso(then), "covered": False})
             continue
-        past = measure(prs, spells, then, window_hours, baseline_hours, None, observable_since)
+        past = measure(prs, spells, then, window_hours, baseline_hours, None, observable_since, closes)
+        withhold(past, gaps_within(gaps, then - timedelta(hours=window_hours + baseline_hours), then))
         result["history"].append({key: past[key] for key in ("as_of", "merged_per_hour", "baseline_merged_per_hour",
                                                              "opened_per_hour", "cause")}
                                  | {"covered": True,
                                     "anomalies": [{"stage": a["stage"], "why": a["why"]} for a in past["anomalies"]]})
     week_ago = now - timedelta(days=7)
     horizon = now - timedelta(hours=window_hours + baseline_hours)
-    result["live"] = live_summary(snapshot, current, agree, drift, conflicting, by_number) if use_live else None
-    result["series_daily"] = daily_series(prs, now, observable_since)
-    read_days = int(hours(now - observable_since) // 24) if observable_since else 30
-    result["latency"] = latency_by_day(lifecycles, now, days=max(1, min(35, read_days)))
-    result["latency_7d"] = latency_since(lifecycles, week_ago, now)
+    # A seven-day figure needs seven days of history: with less, it is left out rather than shown short.
+    week_covered = observable_since <= week_ago
+    result["live"] = (live_summary(snapshot, current, agree, drift, conflicting, by_number, inferred)
+                      if use_live else None)
+    result["series_daily"] = daily_series(prs, now, observable_since, closes)
+    result["latency"] = latency_by_day(lifecycles, now, max(observable_since, now - timedelta(days=35)))
+    result["latency_7d"] = latency_since(lifecycles, week_ago, now) if week_covered else None
     result["age"] = age_histogram(lifecycles, current, now) if use_live else None
     result["review_rounds"] = review_rounds(lifecycles, spells, horizon, now)
     result["hourly"] = hourly_depth(spells, now, start=max(now - timedelta(days=16), observable_since))
     result["queue"] = queue_exits(lifecycles, horizon, now)
-    result["people"] = people(lifecycles, week_ago, now)
-    result["stage_time_7d"] = stage_time(spells, by_number, week_ago, now)
+    result["people"] = people(lifecycles, week_ago, now) if week_covered else None
+    result["stage_time_7d"] = stage_time(spells, by_number, week_ago, now) if week_covered else None
     result["approval_gaps"] = approval_gaps(lifecycles, max(now - timedelta(days=14), observable_since), now)
+    ci_from = max(horizon, ci_since)
     jobs = [run for run in snapshot.get("ci_jobs") or [] if horizon <= parse_dt(run["created_at"]) <= now]
-    result["ci"] = ci_health([r for r in as_of_now(runs, now) if parse_dt(r["created_at"]) >= horizon], jobs, now)
-    result["merge_groups"] = merge_group_failures([r for r in as_of_now(runs, now)
-                                                   if parse_dt(r["created_at"]) >= horizon], lifecycles, now)
+    recent_runs = [r for r in as_of_now(runs, now) if parse_dt(r["created_at"]) >= horizon]
+    result["ci"] = ci_health(recent_runs, jobs, now, ci_from)
+    result["merge_groups"] = merge_group_failures(recent_runs, lifecycles, now)
     site = snapshot.get("site")
-    # The ready list is as of the snapshot: it does not describe an earlier instant.
-    result["runway"] = runway(prs, site, now) if site and use_live else None
-    result["unqueued"] = unqueued(lifecycles, current, live, now, required) if use_live else None
+    # The ready list is as of the snapshot: it does not describe an earlier instant; its pace needs the seven
+    # complete days before today.
+    paced = observable_since <= (now - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
+    result["runway"] = runway(prs, site, now, observable_since) if site and use_live and paced else None
+    result["unqueued"] = unqueued(lifecycles, current, live, now, required, apps) if use_live else None
     result["stale_claims"] = stale_claims(lifecycles, current, site, now) if use_live else None
     return result
+
+
+def gaps_within(gaps: list[dict], start: datetime, end: datetime) -> list[dict]:
+    """The data gaps that overlap [start, end)."""
+    return [g for g in gaps if parse_dt(g["from"]) < end and parse_dt(g["to"]) > start]
+
+
+def withhold(result: dict, gaps: list[dict]) -> None:
+    """Withhold the diagnosis of a measure whose period the snapshot is known to have read incompletely."""
+    result["data_gaps"] = gaps
+    if gaps:
+        result["gaps_summary"] = gap_text(gaps)
+        result["anomalies"] = []
+        result["cause"] = {"kind": "incomplete_data", "stage": None,
+                           "why": f"{result['gaps_summary']}, so no diagnosis is made"}
+
+
+def gap_text(gaps: list[dict]) -> str:
+    """What the gaps leave unread: open pull requests that could not be read, how far the pull-request searches
+    came up short (which may include those same pull requests), and how far the CI run listings did."""
+    unread = sum(len(g.get("unread") or ()) for g in gaps)
+    prs = sum(g["expected"] - g["read"] for g in gaps if g["what"] == "pull requests")
+    runs = sum(g["expected"] - g["read"] for g in gaps if g["what"] == "CI runs")
+    parts = ([f"{unread:,} open pull request{'' if unread == 1 else 's'} could not be read"] if unread else []) + (
+        [f"pull-request searches came up {prs:,} short" + (" (some may be those same pull requests)" if unread else "")]
+        if prs else []) + ([f"CI run listings came up {runs:,} short"] if runs else [])
+    return "the snapshot is incomplete: " + (", ".join(parts[:-1]) + " and " if len(parts) > 1 else "") + parts[-1]
 
 
 def as_of_now(runs: list[dict], now: datetime) -> list[dict]:
@@ -1279,34 +1689,50 @@ def as_of_now(runs: list[dict], now: datetime) -> list[dict]:
             else dict(run, status="in_progress", conclusion=None) for run in runs]
 
 
-def live_summary(snapshot, current, agree, drift, conflicting, by_number) -> dict:
+def live_summary(snapshot, current, agree, drift, conflicting, by_number, inferred=0) -> dict:
     live = snapshot["open"]
     drafts = sum(1 for pr in live["prs"] if pr["number"] in by_number and pr["is_draft"])
     return {"fetched_at": live["fetched_at"], "open": len(current), "open_draft": drafts,
+            # Open pull requests whose required checks the rollup did not hold in full: their stage is the
+            # rebuilt one, and they are left out of the agreement count.
+            "inferred": inferred, "observed": len(current) - inferred,
             "merge_queue_entries": live.get("merge_queue_entries"),
             "mergeable": dict(Counter(pr.get("mergeable") or "UNKNOWN" for pr in live["prs"] if pr["number"] in by_number)),
             "conflicting_by_stage": dict(conflicting), "rebuilt_agrees": agree,
             "disagreements": drift.most_common(12)}
 
 
-def daily_series(prs, now, since) -> list[dict]:
-    """Opened, merged and closed-unmerged per day, with trailing seven-day sums, over the history read."""
-    merged = Counter(day(parse_dt(pr["merged_at"])) for pr in prs if pr["merged_at"] and parse_dt(pr["merged_at"]) <= now)
-    opened = Counter(day(parse_dt(pr["created_at"])) for pr in prs)
-    closed = Counter(day(parse_dt(pr["closed_at"])) for pr in prs
-                     if pr["state"] == "CLOSED" and pr["closed_at"] and parse_dt(pr["closed_at"]) <= now)
-    since = since or now - timedelta(days=30)
+def whole_days(since: datetime, now: datetime) -> list[datetime]:
+    """The midnights of the calendar days wholly inside [since, now): today is not over, and a history that
+    starts in the middle of a day does not cover that day."""
     start = since.replace(hour=0, minute=0, second=0, microsecond=0)
     if start < since:
-        start += timedelta(days=1)  # whole days only
-    series, at = [], start
-    while at + timedelta(days=1) <= now:  # whole days only: today is not over
+        start += timedelta(days=1)
+    found = []
+    while start + timedelta(days=1) <= now:
+        found.append(start)
+        start += timedelta(days=1)
+    return found
+
+
+def daily_series(prs, now, since, closes: list[tuple] | None = None) -> list[dict]:
+    """Opened, merged and closed-unmerged per day, with trailing seven-day sums, over the whole days of the
+    history read. A close counts on its day unless a reopen had undone it by `now`."""
+    merged = Counter(day(parse_dt(pr["merged_at"])) for pr in prs if pr["merged_at"] and parse_dt(pr["merged_at"]) <= now)
+    opened = Counter(day(parse_dt(pr["created_at"])) for pr in prs)
+    if closes is None:
+        closes = [(parse_dt(pr["closed_at"]), None) for pr in prs if pr["state"] == "CLOSED" and pr["closed_at"]]
+    closed = Counter(day(when) for when, undone in closes if when <= now and (undone is None or undone > now))
+    since = since or now - timedelta(days=30)
+    days = whole_days(since, now)
+    start = days[0] if days else now
+    series = []
+    for at in days:
         key = day(at)
         last7 = [day(at - timedelta(days=i)) for i in range(7)]
         series.append({"day": key, "merged": merged[key], "opened": opened[key], "closed_unmerged": closed[key],
                        "merged_7d": sum(merged[d] for d in last7), "opened_7d": sum(opened[d] for d in last7),
                        "complete_7d": at - timedelta(days=6) >= start})
-        at += timedelta(days=1)
     return series
 
 
@@ -1331,7 +1757,8 @@ def quartiles(values: list[float]) -> dict:
 LATENCY_KEYS = ("open_to_merge", "open_to_admission", "admission_to_merge", "ready_to_merge")
 
 
-def latency_by_day(lifecycles, now, days) -> list[dict]:
+def latency_by_day(lifecycles, now, since) -> list[dict]:
+    """Time to merge by day of merge, over the whole days in [since, now)."""
     per_day = defaultdict(lambda: defaultdict(list))
     for life in lifecycles.values():
         times = merged_times(life, now)
@@ -1340,8 +1767,8 @@ def latency_by_day(lifecycles, now, days) -> list[dict]:
                 if times[key] is not None:
                     per_day[day(times["merged"])][key].append(times[key])
     rows = []
-    for back in range(days, 0, -1):  # whole days: today is not over
-        key = day(now - timedelta(days=back))
+    for at in whole_days(since, now):
+        key = day(at)
         rows.append({"day": key, "n": len(per_day[key]["open_to_merge"]),
                      **{metric: quartiles(per_day[key][metric]) for metric in LATENCY_KEYS}})
     return rows
@@ -1373,17 +1800,17 @@ def age_histogram(lifecycles, current, now) -> list[dict]:
 
 
 def review_rounds(lifecycles, spells, start, now) -> dict:
-    """For pull requests merged since `start`: change requests received plus one, and how many were approved
-    while their CI still ran, so that they never waited in awaiting-review."""
-    rounds, during_ci, total = Counter(), 0, 0
+    """For pull requests merged since `start`: change requests received plus one, and how many never entered
+    awaiting-review."""
+    rounds, never_waited, total = Counter(), 0, 0
     for number, life in lifecycles.items():
         merged = parse_dt(life.pr["merged_at"])
         if not merged or not start <= merged <= now:
             continue
         total += 1
         rounds[min(1 + sum(1 for r in life.reviews if r[2] == "CHANGES_REQUESTED" and r[0] <= merged), 6)] += 1
-        during_ci += not any(stage == "awaiting-review" for stage, _, _ in spells[number])
-    return {"n": total, "rounds": {str(k): rounds[k] for k in sorted(rounds)}, "approved_during_ci": during_ci}
+        never_waited += not any(stage == "awaiting-review" for stage, _, _ in spells[number])
+    return {"n": total, "rounds": {str(k): rounds[k] for k in sorted(rounds)}, "never_awaited_review": never_waited}
 
 
 def hourly_depth(spells, now, start) -> dict:
@@ -1429,10 +1856,10 @@ def people(lifecycles, start, now) -> dict:
         if start <= life.created <= now:
             row = opened[pr.get("author") or "ghost"]
             row["opened"] += 1
-            merged, closed = parse_dt(pr["merged_at"]), parse_dt(pr["closed_at"])
-            if merged and merged <= now:
+            state = life.state_at(now)
+            if state == "merged":
                 row["merged"] += 1
-            elif pr["state"] == "CLOSED" and closed and closed <= now:
+            elif state == "closed":
                 row["closed"] += 1
             else:
                 row["open"] += 1
@@ -1476,29 +1903,27 @@ def approval_gaps(lifecycles, start, now, top=5) -> list[dict]:
             for g, a, b in gaps]
 
 
-def ci_health(runs, jobs, now) -> dict:
-    """Per day: CI runs by event and outcome, failure rate, run time; and, from the sampled jobs, the build
-    job's time and how long jobs waited for a runner."""
+def ci_health(runs, jobs, now, since=None) -> dict:
+    """Per whole day of [since, now): CI runs by event and outcome, failure rate, run time; and, from the
+    sampled jobs, the build job's time and how long jobs waited for a runner. A day with no runs is a day with
+    no runs (its failure rate unknown); a failed run whose finish is an estimate (finish_estimated) has no run
+    time, and is counted."""
     per_day = defaultdict(lambda: defaultdict(Counter))
     minutes = defaultdict(lambda: defaultdict(list))
+    estimated = 0
     for run in runs:
         if run["event"] not in ("pull_request", "merge_group", "push"):
             continue
         key = run["created_at"][:10]
         per_day[key][run["event"]][run["conclusion"] or run["status"]] += 1
-        if run["status"] == "completed" and run["conclusion"] in ("success", "failure") and run.get("started_at"):
+        if finish_estimated(run):
+            estimated += 1
+        elif run["status"] == "completed" and run["conclusion"] in ("success",) + FAILED and run.get("started_at"):
             minutes[key][run["event"]].append(hours(finished_at(run) - parse_dt(run["started_at"])) * 60)
+    since = since or min((parse_dt(run["created_at"]) for run in runs), default=now)
+    days = [day(at) for at in whole_days(since, now)]
     daily = []
-    # Whole days only: the history read rarely starts at midnight.
-    first = min((parse_dt(run["created_at"]) for run in runs), default=None)
-    whole_from = None
-    if first:
-        midnight = first.replace(hour=0, minute=0, second=0, microsecond=0)
-        whole_from = (midnight if midnight == first else midnight + timedelta(days=1)).date().isoformat()
-    today = day(now)
-    for key in sorted(per_day):
-        if (whole_from and key < whole_from) or key >= today:
-            continue
+    for key in days:
         row = {"day": key}
         for event in ("pull_request", "merge_group", "push"):
             counts = per_day[key][event]
@@ -1524,7 +1949,7 @@ def ci_health(runs, jobs, now) -> dict:
             if job["name"] == "build":
                 sampled[key]["build"].append(max(hours(finished - started) * 60, 0.0))
     job_rows = []
-    for key in sorted(k for k in {k[0] for k in sampled} if (not whole_from or k >= whole_from) and k < today):
+    for key in sorted(k for k in {k[0] for k in sampled} if k in set(days)):
         row = {"day": key}
         for event in ("pull_request", "merge_group"):
             for metric in ("build", "wait"):
@@ -1532,27 +1957,47 @@ def ci_health(runs, jobs, now) -> dict:
                 row[f"{event}.{metric}"] = {"p50": percentile(values, 0.5), "p90": percentile(values, 0.9),
                                             "n": len(values)}
         job_rows.append(row)
-    return {"daily": daily, "jobs": job_rows, "sampled_runs": len(jobs)}
+    return {"daily": daily, "jobs": job_rows, "sampled_runs": len(jobs), "estimated_finishes": estimated}
+
+
+EXIT_BEFORE_FINISH = "left before the run finished"
+EXIT_ORDER_UNKNOWN = "left before the run's last update, its finish unknown (order unknown)"
 
 
 def merge_group_failures(runs, lifecycles, now) -> dict:
     """Failed merge-group runs, and what became of the pull request each group was built for. One that
     breaks the build fails every group built behind it, so most failed groups end in a later merge."""
     group = [run for run in runs if run["event"] == "merge_group"]
-    fate = Counter()
+    fate, merged_later = Counter(), 0
     for run in group:
         if run["conclusion"] not in FAILED:
             continue
         match = re.search(r"pr-(\d+)-", run.get("head_branch") or "")
         life = lifecycles.get(int(match.group(1))) if match else None
-        exits = [detail for when, kind, detail in (life.events if life else [])
-                 if kind == "dequeue" and parse_dt(run["created_at"]) <= when <= now]
-        fate[exits[0] if exits else "unknown"] += 1
+        created, finished = parse_dt(run["created_at"]), finished_at(run)
+        exits = [(when, detail) for when, kind, detail in (life.events if life else [])
+                 if kind == "dequeue" and created <= when <= now]
+        if not exits:
+            fate["unknown"] += 1
+        else:
+            # A removal for failed checks or a merge before the run finished is what it says; any other exit before
+            # then (by hand, say) may have come before or after the group's first failed check, which the run's
+            # times do not show, so it is counted apart.
+            when, detail = exits[0]
+            if detail in ("failed_checks", "merged"):
+                fate[detail] += 1
+            elif finish_estimated(run):
+                # The finish is not observed; only the run's last update bounds it (the cap is an assumption).
+                fate[EXIT_ORDER_UNKNOWN if when < parse_dt(run["updated_at"]) else detail] += 1
+            else:
+                fate[EXIT_BEFORE_FINISH if when < finished else detail] += 1
+        merged = parse_dt(life.pr.get("merged_at")) if life else None
+        merged_later += bool(merged and created <= merged <= now)  # merged after the group was built
     return {"runs": len(group), "failed": sum(1 for run in group if run["conclusion"] in FAILED),
-            "fate": dict(fate.most_common())}
+            "fate": dict(fate.most_common()), "merged_later": merged_later}
 
 
-def runway(prs, site, now) -> dict:
+def runway(prs, site, now, since: datetime | None = None) -> dict:
     """The ready tasks against the pace at which merged pull requests take tasks, over 7 complete days."""
     taken = defaultdict(set)
     for pr in prs:
@@ -1566,37 +2011,51 @@ def runway(prs, site, now) -> dict:
     return {"tasks_commit_date": site.get("tasks_commit_date"), "ready_tasks": ready,
             "phases": site.get("phases") or {}, "nodes_to_expand": site.get("nodes_to_expand"),
             "taken_per_day_7d": pace, "runway_days": ready / pace if pace else None,
+            # The last fortnight and today, but no day the history does not wholly cover.
             "taken_by_day": {day(now - timedelta(days=i)): len(taken.get(day(now - timedelta(days=i)), ()))
-                             for i in range(14, -1, -1)}}
+                             for i in range(14, -1, -1)
+                             if since is None or (now - timedelta(days=i)).replace(
+                                 hour=0, minute=0, second=0, microsecond=0) >= since}}
 
 
 UNQUEUED_REASONS = ("stacked on another pull request's branch", "merge conflict with main",
-                    "a change request still stands", "approved only by a workflow login",
+                    "a change request still stands",
+                    "an earlier-head Codex change request: clears if the approval says how each finding was addressed",
+                    "approved only by a workflow login",
+                    "approved only by an account GitHub does not name (a deleted one)",
                     f"CI on the head is over {PREFLIGHT_MAX_AGE_HOURS:g} h old (preflight wants a fresh run)",
                     "GitHub has not worked out whether it merges cleanly",
-                    "nothing visible: approved, green, fresh CI")
-QUEUEABLE = UNQUEUED_REASONS[-1]
+                    "no blocker found among the checks shown")
+NO_VISIBLE_BLOCKER = UNQUEUED_REASONS[-1]
 
 
-def unqueued(lifecycles, current, live, now, required) -> dict:
-    """Open pull requests out of the queue with green CI and a standing approval of their exact head, by the
-    first thing GitHub shows that stands between them and the queue under CONTRIBUTING.md's rules and
-    scripts/queue/preflight.py's checks. CI's age counts from the creation of the head's latest passing run, as
-    preflight counts it. Preflight's missing-Codex-verdict failure, which every pull request has while Codex
-    gives none, is left out (CONTRIBUTING.md, How PRs merge)."""
+def unqueued(lifecycles, current, live, now, required, apps=None) -> dict:
+    """Open pull requests out of the queue (by the live draft flag and queue entry, whatever their stage) whose
+    required checks' newest runs all passed and that have a standing approval of their exact head, by the first
+    thing GitHub shows that stands between them and the queue under CONTRIBUTING.md's rules and
+    scripts/queue/preflight.py's checks. CI's age counts from the
+    creation of the head's latest passing run, as preflight counts it. A pull request whose required checks the
+    rollup did not hold in full is left out and counted (checks_unread): CI's workflow alone does not show that
+    every required check passed. The last bucket is what is left when none of these shows: preflight checks
+    more (scripts/pipeline_health.md lists what), so it is not a count of pull requests ready to merge.
+    Preflight's missing-Codex-verdict failure, which every pull request has while Codex gives none, is left
+    out (CONTRIBUTING.md, How PRs merge)."""
     by_number = {pr["number"]: pr for pr in live["prs"]}
-    found = []
-    for number, stage in current.items():
-        if stage not in ("approved", "awaiting-review", "changes-requested"):
-            continue
+    found, unread = [], 0
+    for number in current:
         life, pr = lifecycles[number], by_number[number]
+        if pr["is_draft"] or pr["in_queue"]:
+            continue
         sha = pr.get("head_oid") or life.head_at(now)[0]
         standing = life.standing_reviews(now)
         approvals = {author: when for author, (state, commit, when) in standing.items()
                      if state == "APPROVED" and commit == sha}
-        green = (live_ci_state(pr, required) == "pass" if pr.get("checks_complete", True)
-                 else life.ci_state(sha, now, life.head_at(now)[1]) == "pass")
-        if not approvals or not green:
+        if not approvals:
+            continue
+        if not pr.get("checks_complete", True):
+            unread += 1
+            continue
+        if not all(latest_passed(runs, name) for name, runs in required_runs(pr, required, apps).items()):
             continue
         passed = [parse_dt(run["created_at"]) for run in life.runs.get(sha, [])
                   if run["status"] == "completed" and run["conclusion"] in ("success", "skipped", "neutral")
@@ -1607,17 +2066,21 @@ def unqueued(lifecycles, current, live, now, required) -> dict:
             reason = UNQUEUED_REASONS[1]
         elif life.review_state(sha, now) in ("changes", "stale-changes"):
             reason = UNQUEUED_REASONS[2]
-        elif all((author or "").startswith("github-actions") for author in approvals):
+        elif life.codex_addressed(sha, now):
             reason = UNQUEUED_REASONS[3]
-        elif not passed or hours(now - max(passed)) > PREFLIGHT_MAX_AGE_HOURS:
+        elif all(author in CODEX_LOGINS for author in approvals):
             reason = UNQUEUED_REASONS[4]
+        elif not any(author and not is_codex(author) for author in approvals):
+            reason = UNQUEUED_REASONS[5]  # an absent login is no evidence of a person
+        elif not passed or hours(now - max(passed)) > PREFLIGHT_MAX_AGE_HOURS:
+            reason = UNQUEUED_REASONS[6]
         elif pr.get("mergeable") != "MERGEABLE":
-            reason = UNQUEUED_REASONS[5]
+            reason = UNQUEUED_REASONS[7]
         else:
-            reason = QUEUEABLE
+            reason = NO_VISIBLE_BLOCKER
         found.append({"pr": number, "reason": reason, "hours_since_approval": hours(now - min(approvals.values()))})
     reasons = Counter(item["reason"] for item in found)
-    return {"total": len(found), "queueable": reasons[QUEUEABLE],
+    return {"total": len(found), "no_visible_blocker": reasons[NO_VISIBLE_BLOCKER], "checks_unread": unread,
             "reasons": {r: reasons[r] for r in UNQUEUED_REASONS if reasons[r]},
             "median_hours_since_approval": percentile([i["hours_since_approval"] for i in found], 0.5),
             "prs": sorted(found, key=lambda item: item["pr"])}
@@ -1687,8 +2150,10 @@ def report(result: dict) -> str:
     lines += ["", "  * waiting on the author, or a draft: reported, never blamed", ""]
     live = result.get("live")
     if live:
-        lines.append(f"  live stage agrees with the rebuilt one for {live['rebuilt_agrees']} of {live['open']} open "
-                     f"pull requests; {live['merge_queue_entries']} in the merge queue")
+        lines.append(f"  live stage agrees with the rebuilt one for {live['rebuilt_agrees']} of "
+                     f"{live.get('observed', live['open'])} open pull requests whose live stage was observed"
+                     + (f" ({live['inferred']} more inferred)" if live.get("inferred") else "")
+                     + f"; {live['merge_queue_entries']} in the merge queue")
     shares = result.get("stage_time_7d") or {}
     if shares:
         lines.append("  where merged pull requests spent their open time (7 days): " + ", ".join(
@@ -1698,7 +2163,9 @@ def report(result: dict) -> str:
         lines.append(f"  approved at the head but not queued: {waiting['total']} ("
                      + "; ".join(f"{n} {reason}" for reason, n in waiting["reasons"].items()) + ")")
     cause, found = result["cause"], result["anomalies"]
-    if cause and cause["kind"] == "insufficient_data":
+    if cause and cause["kind"] == "incomplete_data":
+        lines.append(f"  no diagnosis: {result.get('gaps_summary') or cause['why']}")
+    elif cause and cause["kind"] == "insufficient_data":
         lines.append("  not enough baseline data to judge throughput")
         lines += [f"  building:  {a['stage']} — {a['why']}" for a in found]
     elif cause and cause["kind"] == "stage":
@@ -1713,6 +2180,16 @@ def report(result: dict) -> str:
     else:
         lines.append("  throughput is normal; no stage is backing up")
     return "\n".join(lines)
+
+
+def load_renderer():
+    """scripts/pipeline_health_html.py, loaded by its file name: putting scripts/ on the import path would undo
+    the isolation of `python3 -I` for everything imported after it."""
+    path = Path(__file__).resolve().with_name("pipeline_health_html.py")
+    spec = importlib.util.spec_from_file_location("pipeline_health_html", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1741,8 +2218,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--dump-data saves what a live run reads; it does not go with --data")
     if args.data:
         snapshot = json.loads(args.data.read_text(encoding="utf-8"))
-        if snapshot.get("schema") != SNAPSHOT_SCHEMA:
-            parser.error(f"{args.data} is not a {SNAPSHOT_SCHEMA} snapshot")
+        if snapshot.get("schema") not in READABLE_SCHEMAS:
+            parser.error(f"{args.data} is not a {' or '.join(READABLE_SCHEMAS)} snapshot")
         problem = check_coverage(snapshot, args.window, args.baseline, args.as_of)
         if problem:
             parser.error(f"{args.data}: {problem}")
@@ -1760,9 +2237,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         args.out.write_text(json.dumps(rounded(result), indent=1, ensure_ascii=False), encoding="utf-8")
     if args.html:
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import pipeline_health_html
-        args.html.write_text(pipeline_health_html.render(result), encoding="utf-8")
+        args.html.write_text(load_renderer().render(result), encoding="utf-8")
     print(json.dumps(rounded(result), indent=1, ensure_ascii=False) if args.json else report(result))
     return 0
 
