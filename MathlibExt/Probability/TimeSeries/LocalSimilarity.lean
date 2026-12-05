@@ -44,33 +44,39 @@ def lagWindow (n D : ℕ) : Finset (ℕ × ℕ) :=
     (i, j) ∈ lagWindow n D ↔ (i < n ∧ j < n) ∧ i ≤ j + D ∧ j ≤ i + D := by
   simp [lagWindow]
 
-private theorem window_nonempty {n : ℕ} (hn : 0 < n) (D : ℕ) : (lagWindow n D).Nonempty :=
+/-- A positive sample length always admits the zero-lag pair `(0, 0)`. -/
+theorem lagWindow_nonempty {n : ℕ} (hn : 0 < n) (D : ℕ) : (lagWindow n D).Nonempty :=
   ⟨(0, 0), mem_lagWindow.mpr ⟨⟨hn, hn⟩, by omega, by omega⟩⟩
 
 private theorem card_window_succ (n D : ℕ) :
     (lagWindow (n + 1) D).card = (lagWindow n D).card + 1 + 2 * min n D := by
   -- Add the last row and the last column, counting their common corner only in the row.
-  let row := ({n} : Finset ℕ).product (Finset.Ico (n - D) (n + 1))
-  let col := (Finset.Ico (n - D) n).product ({n} : Finset ℕ)
+  let row := ({n} : Finset ℕ) ×ˢ Finset.Ico (n - D) (n + 1)
+  let col := Finset.Ico (n - D) n ×ˢ ({n} : Finset ℕ)
+  have mem_row (i j : ℕ) : (i, j) ∈ row ↔ i = n ∧ n - D ≤ j ∧ j < n + 1 := by
+    simp only [row, Finset.mem_product, Finset.mem_singleton, Finset.mem_Ico]
+  have mem_col (i j : ℕ) : (i, j) ∈ col ↔ (n - D ≤ i ∧ i < n) ∧ j = n := by
+    simp only [col, Finset.mem_product, Finset.mem_Ico, Finset.mem_singleton]
   have he : lagWindow (n + 1) D = (lagWindow n D ∪ row) ∪ col := by
     ext ⟨i, j⟩
-    simp only [mem_lagWindow, Finset.mem_union, row, col, Finset.mem_product,
-      Finset.mem_singleton, Finset.mem_Ico]
+    simp only [Finset.mem_union, mem_lagWindow, mem_row, mem_col]
     omega
   have hr : Disjoint (lagWindow n D) row := by
     apply Finset.disjoint_left.mpr
     rintro ⟨i, j⟩ ha hb
-    simp only [mem_lagWindow, row, Finset.mem_product, Finset.mem_singleton,
-      Finset.mem_Ico] at ha hb
-    omega
+    exact (mem_lagWindow.mp ha).1.1.ne ((mem_row i j).mp hb).1
   have hc : Disjoint (lagWindow n D ∪ row) col := by
     apply Finset.disjoint_left.mpr
     rintro ⟨i, j⟩ ha hb
-    simp only [mem_lagWindow, Finset.mem_union, row, col, Finset.mem_product,
-      Finset.mem_singleton, Finset.mem_Ico] at ha hb
-    omega
-  rw [he, Finset.card_union_of_disjoint hc, Finset.card_union_of_disjoint hr]
-  simp only [row, col, Finset.card_product, Finset.card_singleton, Nat.card_Ico, one_mul, mul_one]
+    obtain ⟨⟨_, hi⟩, hj⟩ := (mem_col i j).mp hb
+    rcases Finset.mem_union.mp ha with h | h
+    · exact (mem_lagWindow.mp h).1.2.ne hj
+    · exact hi.ne ((mem_row i j).mp h).1
+  have cr : row.card = n + 1 - (n - D) := by
+    simp only [row, Finset.card_product, Finset.card_singleton, Nat.card_Ico, one_mul]
+  have cc : col.card = n - (n - D) := by
+    simp only [col, Finset.card_product, Finset.card_singleton, Nat.card_Ico, mul_one]
+  rw [he, Finset.card_union_of_disjoint hc, Finset.card_union_of_disjoint hr, cr, cc]
   omega
 
 /-- The omitted cells form two triangles. Both differences in the formula are natural
@@ -101,31 +107,34 @@ theorem card_lagWindow (n D : ℕ) :
 /-- Product at position `k` on the diagonal starting at sample indices `(a,b)`. -/
 noncomputable def diagonalProduct (X Y : ℕ → ℝ) (a b k : ℕ) : ℝ := X (a + k) * Y (b + k)
 
-private noncomputable def fromStart (X Y : ℕ → ℝ) (a b m : ℕ) : ℝ :=
+/-- Reflected endpoint of the first `m` products on the diagonal starting at `(a,b)`. -/
+noncomputable def diagonalEndpointFrom (X Y : ℕ → ℝ) (a b m : ℕ) : ℝ :=
   ReflectedWalk.endpoint (List.ofFn fun k : Fin m => diagonalProduct X Y a b k)
 
-private theorem fromStart_succ (X Y : ℕ → ℝ) (a b m : ℕ) :
-    fromStart X Y a b (m + 1) = max 0 (fromStart X Y a b m + diagonalProduct X Y a b m) := by
-  simp only [fromStart, List.ofFn_succ_last, ReflectedWalk.endpoint_concat,
+private theorem diagonalEndpointFrom_succ (X Y : ℕ → ℝ) (a b m : ℕ) :
+    diagonalEndpointFrom X Y a b (m + 1) =
+      max 0 (diagonalEndpointFrom X Y a b m + diagonalProduct X Y a b m) := by
+  simp only [diagonalEndpointFrom, List.ofFn_succ_last, ReflectedWalk.endpoint_concat,
     Fin.val_castSucc, Fin.val_last]
 
 /-- Positive reflected endpoint for prefixes of lengths `i` and `j`. The first increment
 has indices `(i - j, j - i)` and the last, when both prefixes are nonempty, `(i - 1, j - 1)`.
 The negative endpoint is `cell (-X) Y i j`. -/
 noncomputable def cell (X Y : ℕ → ℝ) (i j : ℕ) : ℝ :=
-  fromStart X Y (i - j) (j - i) (min i j)
+  diagonalEndpointFrom X Y (i - j) (j - i) (min i j)
 
 @[simp] theorem cell_zero_left (X Y : ℕ → ℝ) (j : ℕ) : cell X Y 0 j = 0 := by
-  simp [cell, fromStart]
+  simp [cell, diagonalEndpointFrom]
 
 @[simp] theorem cell_zero_right (X Y : ℕ → ℝ) (i : ℕ) : cell X Y i 0 = 0 := by
-  simp [cell, fromStart]
+  simp [cell, diagonalEndpointFrom]
 
 /-- Moving one step down a diagonal adds the newest product before reflection at zero. -/
 theorem cell_succ_succ (X Y : ℕ → ℝ) (i j : ℕ) :
     cell X Y (i + 1) (j + 1) = max 0 (cell X Y i j + X i * Y j) := by
   have hm : min (i + 1) (j + 1) = min i j + 1 := by omega
-  simp only [cell, Nat.succ_sub_succ_eq_sub, hm, fromStart_succ, diagonalProduct,
+  have shift (a b : ℕ) : a + 1 - (b + 1) = a - b := by omega
+  simp only [cell, shift, hm, diagonalEndpointFrom_succ, diagonalProduct,
     show i - j + min i j = i by omega, show j - i + min i j = j by omega]
 
 /-- The same recursion on the negated first series subtracts the newest product. -/
@@ -148,11 +157,11 @@ theorem identDistrib_cell_prefixMax {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
 /-- The greatest positive endpoint in the window. Sample indices start at zero, so cell
 `(i,j)` of the window uses prefixes of lengths `i+1` and `j+1`. -/
 noncomputable def peak {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) : ℝ :=
-  (lagWindow n D).sup' (window_nonempty hn D) fun k => cell X Y (k.1 + 1) (k.2 + 1)
+  (lagWindow n D).sup' (lagWindow_nonempty hn D) fun k => cell X Y (k.1 + 1) (k.2 + 1)
 
 private theorem peak_nonneg {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) :
     0 ≤ peak hn D X Y := by
-  obtain ⟨k, hk⟩ := window_nonempty hn D
+  obtain ⟨k, hk⟩ := lagWindow_nonempty hn D
   exact (show 0 ≤ cell X Y (k.1 + 1) (k.2 + 1) by rw [cell_succ_succ]; exact le_max_left _ _).trans
     (Finset.le_sup' (fun z : ℕ × ℕ => cell X Y (z.1 + 1) (z.2 + 1)) hk)
 
@@ -207,7 +216,7 @@ theorem lt_abs_score_iff_of_ne {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → �
     (hne : peak hn D X Y ≠ peak hn D (-X) Y) :
     x < |score hn D X Y| ↔ ∃ k ∈ lagWindow n D,
       x * n < cell X Y (k.1 + 1) (k.2 + 1) ∨ x * n < cell (-X) Y (k.1 + 1) (k.2 + 1) := by
-  rw [abs_score, if_neg hne, lt_div_iff₀ (show 0 < (n : ℝ) from Nat.cast_pos.mpr hn)]
+  rw [abs_score, ite_eq_right hne, lt_div_iff₀ (show 0 < (n : ℝ) from Nat.cast_pos.mpr hn)]
   exact lt_max_peak_iff hn D X Y _
 
 /-- A measurable series in each coordinate gives a measurable reflected endpoint. -/
@@ -221,7 +230,6 @@ theorem measurable_cell {Ω : Type*} [MeasurableSpace Ω] (X Y : Ω → ℕ → 
     | zero =>
       simpa only [cell_zero_right] using (measurable_const : Measurable (fun _ : Ω => (0 : ℝ)))
     | succ j =>
-      change Measurable (fun ω => cell (X ω) (Y ω) (i + 1) (j + 1))
       simp only [cell_succ_succ]
       exact measurable_const.max ((ih j).add ((hX i).mul (hY j)))
 
@@ -231,7 +239,7 @@ theorem measurable_score {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (hn : 0 < n
     (hY : ∀ k, Measurable (fun ω => Y ω k)) : Measurable (fun ω => score hn D (X ω) (Y ω)) := by
   have hpeak (U : Ω → ℕ → ℝ) (hU : ∀ k, Measurable (fun ω => U ω k)) :
       Measurable (fun ω => peak hn D (U ω) (Y ω)) := by
-    have h := Finset.measurable_sup' (window_nonempty hn D)
+    have h := Finset.measurable_sup' (lagWindow_nonempty hn D)
       (f := fun k ω => cell (U ω) (Y ω) (k.1 + 1) (k.2 + 1))
       (fun k _ => measurable_cell U Y hU hY (k.1 + 1) (k.2 + 1))
     convert h using 1
