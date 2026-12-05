@@ -21,8 +21,9 @@ public import Mathlib.Tactic.NormNum
 
 Supplementary kernel-checked solutions for exercises of the automated-mechanism-design course
 that are not already statements of the capstone modules: the monotonicity and payment sandwich
-of week 2, the participation-without-incentives example of week 2, the general two-type bound of
-week 11, and the optimal-dual family, a corrupted incentive row and dual non-uniqueness of
+of week 2 for incentive-compatible menus, the participation-without-incentives example of week 2,
+the general two-type bound of week 11, and, for equally likely values `1` and `3`, a family of
+candidate duals checked at chosen weights, a corrupted incentive row and dual non-uniqueness of
 week 12.
 -/
 
@@ -34,13 +35,18 @@ open MathlibExt.Economics.Screening MathlibExt.Economics.TwoValueBuyer
 open MathlibExt.Economics.TwoValueBuyerCertificate
 open Matrix
 
-/-- **Exercise 2.2 (monotonicity).** Both cross incentive inequalities force `q_L ≤ q_H`. -/
+/-- **Exercise 2.2 (monotonicity).** For an incentive-compatible menu with values `1` and `3`,
+the two cross incentive inequalities force `q_L ≤ q_H`. -/
 theorem ex2_2_monotone (m : Menu) (hic : IncentiveCompatible 1 3 m) : m.qL ≤ m.qH := by
   obtain ⟨h1, h2⟩ := hic
   simp only [utility] at h1 h2
   linarith
 
-/-- **Exercise 2.2 (payment sandwich).** `q_H - q_L ≤ t_H - t_L ≤ 3 (q_H - q_L)`. -/
+/-- **Exercise 2.2 (payment sandwich).** For an incentive-compatible menu with values `1` and
+`3`, `q_H - q_L ≤ t_H - t_L ≤ 3 (q_H - q_L)`. The lower inequality is the low type's incentive
+constraint and the upper one the high type's. Participation alone does not give it: the
+probability menu `(1/4, 0; 3/4, 0)` is individually rational, but its low type prefers the high
+entry and `3/4 - 1/4 ≤ 0` fails. -/
 theorem ex2_2_sandwich (m : Menu) (hic : IncentiveCompatible 1 3 m) :
     m.qH - m.qL ≤ m.tH - m.tL ∧ m.tH - m.tL ≤ 3 * (m.qH - m.qL) := by
   obtain ⟨h1, h2⟩ := hic
@@ -50,8 +56,9 @@ theorem ex2_2_sandwich (m : Menu) (hic : IncentiveCompatible 1 3 m) :
 /-- The menu `(1, 0; 1, 3)` of Exercise 2.3. -/
 def irNotIC : Menu := ⟨1, 0, 1, 3⟩
 
-/-- **Exercise 2.3.** `(1, 0; 1, 3)` is individually rational, the high type gains `3` by
-reporting low, so the menu is not incentive compatible. -/
+/-- **Exercise 2.3.** With values `1` and `3`, the menu `(1, 0; 1, 3)` is individually rational,
+but the high type gets `3` by reporting low and `0` by reporting truthfully, so the menu is not
+incentive compatible. -/
 theorem ex2_3 : IndividuallyRational 1 3 irNotIC ∧ utility 3 irNotIC.qL irNotIC.tL = 3 ∧
     utility 3 irNotIC.qH irNotIC.tH = 0 ∧ ¬ IncentiveCompatible 1 3 irNotIC := by
   simp only [IndividuallyRational, IncentiveCompatible, utility, irNotIC]
@@ -77,8 +84,9 @@ theorem ex11_indep_le (θL θH : ℝ) (h0 : 0 ≤ θL) (hlt : θL < θH) (m : Me
     have : 1 / 2 * m.tL + 1 / 2 * m.tH ≤ θL := by nlinarith
     exact this.trans (le_max_right _ _)
 
-/-- **Week 11 independent problem (attainment).** Price `θH` earns `θH / 2` and price `θL`
-earns `θL`; both are individually rational and incentive compatible. -/
+/-- **Week 11 independent problem (attainment).** For values `0 ≤ θL < θH`, equally likely,
+posting price `θH` earns `θH / 2` and posting price `θL` earns `θL`; both menus are individually
+rational and incentive compatible. The proof uses only `θL ≤ θH`. -/
 theorem ex11_indep_attained (θL θH : ℝ) (_h0 : 0 ≤ θL) (hlt : θL < θH) :
     (IndividuallyRational θL θH ⟨0, 0, 1, θH⟩ ∧ IncentiveCompatible θL θH ⟨0, 0, 1, θH⟩ ∧
       revenue ⟨0, 0, 1, θH⟩ = θH / 2) ∧
@@ -87,32 +95,42 @@ theorem ex11_indep_attained (θL θH : ℝ) (_h0 : 0 ≤ θL) (hlt : θL < θH) 
   simp only [IndividuallyRational, IncentiveCompatible, utility, revenue, revenueAt]
   refine ⟨⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩⟩ <;> linarith
 
-/-- The optimal dual at incentive weight `s`: `1/2 + s` on low participation, `1/2 - s` on high
-participation, `s` on the high type's row against reporting low, `3/2` on the high upper
-normalization row. All lower normalization and unused row weights are zero. -/
+/-- The candidate dual at incentive weight `s`, for equally likely values `1` and `3`: `1/2 + s`
+on low participation, `1/2 - s` on high participation, `s` on the high type's row against
+reporting low, `3/2` on the high upper normalization row. All lower normalization and unused row
+weights are zero. It is defined for every rational `s`, so out-of-range weights can be tested.
+With the posted price `3` it passes the equal-prior checker at gap `0` at the checked weights
+`s = 1/4`, `1/3` and `1/2` below; no theorem here quantifies over an interval of weights. For
+`s < 1/4` the low sale column is not covered (the slack is `2s - 1/2`), and for `s > 1/2` the
+high participation weight is negative. -/
 def dualAt (s : ℚ) : Fin (FinEnum.card
     (MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP.Row T1 (Fin 2))) → ℚ :=
   dual ![0, 3 / 2] 0 ![1 / 2 + s, 1 / 2 - s] ![![0, 0], ![s, 0]]
 
-/-- **Exercise 12.5 (upper endpoint).** At `s = 1/2` the family member is the capstone dual. -/
+/-- **Exercise 12.5 (upper endpoint).** At `s = 1/2` the candidate is the capstone dual. -/
 theorem ex12_5_endpoint_half : dualAt (1 / 2) = dualThree := by decide +kernel
 
-/-- **Exercise 12.5 (lower endpoint, interior point).** `s = 1/4` and `s = 1/3` are accepted
-at gap `0` with the posted price `3`. -/
+/-- **Exercise 12.5 (lower endpoint).** At equal prior the candidate at `s = 1/4` passes the
+checker with the posted price `3` at gap `0`. -/
 theorem ex12_5_quarter : checks prior primalThree (dualAt (1 / 4)) 0 = true := by
   decide +kernel
 
+/-- **Exercise 12.5 (interior point).** At equal prior the candidate at `s = 1/3` passes the
+checker with the posted price `3` at gap `0`. -/
 theorem ex12_5_interior : checks prior primalThree (dualAt (1 / 3)) 0 = true := by
   decide +kernel
 
-/-- **Exercise 12.5 (non-uniqueness).** Two different duals certify the same optimum. -/
+/-- **Exercise 12.5 (non-uniqueness).** At equal prior, two different duals certify the posted
+price `3` at gap `0`: the candidate at `s = 1/4` and the capstone dual. -/
 theorem ex12_5_not_unique :
     dualAt (1 / 4) ≠ dualThree ∧ checks prior primalThree (dualAt (1 / 4)) 0 = true ∧
       checks prior primalThree dualThree 0 = true :=
   ⟨by decide +kernel, ex12_5_quarter, certificate_accepted⟩
 
-/-- **Exercise 12.5 (below the family).** At `s = 1/5` the low upper normalization row needs
-weight `1/10`; the pair then has gap `1/10`, so it is rejected at `0` and accepted at `1/10`. -/
+/-- **Exercise 12.5 (below the checked range).** At equal prior the candidate at `s = 1/5` is
+rejected at gap `0`: its low sale column is short by `1/10`. Adding weight `1/10` on the low upper
+normalization row covers that column; the dual value rises to `8/5` against the primal `3/2`, so
+this dual is rejected at gap `0` and accepted at a gap budget of `1/10`. -/
 theorem ex12_5_below :
     checks prior primalThree (dualAt (1 / 5)) 0 = false ∧
       checks prior primalThree
@@ -121,8 +139,10 @@ theorem ex12_5_below :
         (dual ![1 / 10, 3 / 2] 0 ![7 / 10, 3 / 10] ![![0, 0], ![1 / 5, 0]]) (1 / 10) = true := by
   decide +kernel
 
-/-- **Exercise 12.2 (corrupted incentive row).** Same primal; the dual with the weight on the
-high-to-low incentive row set to `0` is rejected (the high charge column is uncovered). -/
+/-- **Exercise 12.2 (corrupted incentive row).** At equal prior with the posted price `3`, the
+dual with the weight on the high type's row against reporting low set to `0` (and low
+participation weight `1`) is rejected at gap `0`: the low sale column and the high charge
+column are not covered. -/
 theorem ex12_2_corrupted_ic :
     checks prior primalThree (dual ![0, 3 / 2] 0 ![1, 0] ![![0, 0], ![0, 0]]) 0 = false := by
   decide +kernel
