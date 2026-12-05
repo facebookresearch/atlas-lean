@@ -6,4 +6,6 @@
 - [An exponentially small-bias distribution fooled by no width-four automaton](small-bias-not-space-pseudorandom.md)
 - [Space-bounded pseudorandom generators are small-bias generators](space-bounded-prgs-are-small-bias.md)
 - [Nisan's generator fools space-bounded computation](nisan-generator-fools-space-bounded-computation.md)
+- [Evaluation from a trace](eval-eq-accepts-of-trace.md)
+- [Counting characterization of space-bounded pseudorandomness](is-space-bounded-prg-iff-counts.md)
 - [Pseudorandomness for Space-Bounded Computation](space-bounded-pseudorandomness/README.md)

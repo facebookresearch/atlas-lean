@@ -8,12 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Free
-public import Mathlib.Basic.Finite.Defs
-public import Mathlib.Data.Finset.Defs
-public import Mathlib.Data.List.OfFn
 public import MathlibExt.Combinatorics.InfinitaryHalesJewett
 public import MathlibExt.Combinatorics.InfinitaryHalesJewettCentral
 
@@ -39,73 +33,9 @@ with `w_i` evaluated over `A_i` shifts to one indexed from `0` with `w_i` evalua
 semigroup are written as left folds `List.foldl (· * ·) x₀ [x₁, …, x_l]`. The largeness
 notions (piecewise syndetic sets, `J`-sets, central sets, `C`-sets) are the reusable
 definitions of `MathlibExt.Combinatorics.SemigroupLargeness`.
+
+Theorem 1.2 (Furstenberg and Katznelson, and independently Carlson) and Theorem 1.8
+(Karagiannis) are proved as `infinitary_halesJewett` and
+`infinitary_halesJewett_increasing_alphabets` in
+`MathlibExt.Combinatorics.InfinitaryHalesJewettCentral`, which this module imports.
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Infinitary Hales–Jewett theorem.** Let $A$ be a finite alphabet, and color the finite words
-over $A$ with finitely many colors. A variable word over $A$ is a finite word over $A \cup \{v\}$,
-for a variable $v \notin A$, in which $v$ occurs, and $w(a)$ is the word obtained from $w$ by
-replacing every occurrence of $v$ by the letter $a$. Then there are a sequence $w_0, w_1, \dots$ of
-variable words over $A$ and a color $k$ such that the word
-$w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$, all
-$m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_1, \dots, a_l \in A$.
-
-Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
-Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.2 (Bergelson, Blass and Hindman). -/
-public theorem_wanted infinitary_halesJewett {A κ : Type*} [Finite A] [Finite κ]
-    (c : List A → κ) :
-    ∃ (w : ℕ → List (Option A)) (k : κ), (∀ n, none ∈ w n) ∧
-      ∀ (l : ℕ) (m : Fin l → ℕ) (a : Fin l → A), 1 ≤ l → StrictMono m →
-        c (List.ofFn fun i => (w (m i)).map fun o => o.getD (a i)).flatten = k
-
-/-- **Karagiannis's infinitary Hales–Jewett theorem for increasing alphabets.** Let $X$ be a set,
-let $A_0 \subseteq A_1 \subseteq \cdots$ be finite subsets of $X$ with union $A$, and color the
-finite words over $X$ with finitely many colors. A variable word over $A$ is a finite word over
-$A \cup \{v\}$, for a variable $v \notin X$, in which $v$ occurs, and $w(a)$ is the word obtained
-from $w$ by replacing every occurrence of $v$ by the letter $a$. Then there are a sequence
-$w_0, w_1, \dots$ of variable words over $A$ and a color $k$ such that the word
-$w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$, all
-$m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_i \in A_{m_i}$, $i = 1, \dots, l$.
-
-Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
-Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.8 (Karagiannis). -/
-public theorem_wanted infinitary_halesJewett_increasing_alphabets {α κ : Type*} [Finite κ]
-    (A : ℕ → Finset α) (hA : Monotone A) (c : List α → κ) :
-    ∃ (w : ℕ → List (Option α)) (k : κ),
-      (∀ n, none ∈ w n ∧ ∀ x : α, some x ∈ w n → ∃ i, x ∈ A i) ∧
-      ∀ (l : ℕ) (m : Fin l → ℕ) (a : Fin l → α), 1 ≤ l → StrictMono m →
-        (∀ i, a i ∈ A (m i)) →
-        c (List.ofFn fun i => (w (m i)).map fun o => o.getD (a i)).flatten = k
-
-/-- **Variable-count sums of variable words in C-sets.** Let $A_0 \subseteq A_1 \subseteq \cdots$
-be finite sets with union $A$, and let $S_0$ be the semigroup of nonempty finite words over $A$
-under concatenation. A variable word over $A$ is a nonempty finite word over $A \cup \{v\}$, for a
-variable $v \notin A$, in which $v$ occurs; for $a \in A$, the word $w(a) \in S_0$ is obtained from
-$w$ by replacing each occurrence of $v$ by $a$, and $|w|_v$ is the number of occurrences of $v$ in
-$w$. If $D \subseteq S_0$ is a $C$-set and $x_0, x_1, \dots$ are positive integers, then there is
-a sequence $w_0, w_1, \dots$ of variable words over $A$ such that
-$w_{m_0}(a_0) w_{m_1}(a_1) \cdots w_{m_l}(a_l) \in D$ for all $l \in \mathbb{N}$, all
-$m_0 < m_1 < \cdots < m_l$ in $\mathbb{N}$ and all $a_j \in A_{m_j}$, $j = 0, \dots, l$, and such
-that for every nonempty finite $G \subseteq \mathbb{N}$ there is a nonempty finite
-$H \subseteq \mathbb{N}$ with $\sum_{k \in G} |w_k|_v = \sum_{j \in H} x_j$.
-
-Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
-Theorem*, INTEGERS 24 (2024), Article A74, Corollary 3.8. -/
-public theorem_wanted exists_variableWords_prod_mem_sum_count_mem_finiteSums_of_isCSet
-    {α : Type*} (A : ℕ → Finset α) (hA : Monotone A) (hcover : ∀ x, ∃ i, x ∈ A i)
-    {D : Set (FreeSemigroup α)} (hD : IsCSet D) (x : ℕ → ℕ) (hx : ∀ j, 0 < x j) :
-    ∃ w : ℕ → FreeSemigroup (α ⊕ Fin 1), (∀ k, Sum.inr 0 ∈ (w k).head :: (w k).tail) ∧
-      (∀ (l : ℕ) (m : Fin (l + 1) → ℕ) (a : Fin (l + 1) → α), StrictMono m →
-        (∀ j, a j ∈ A (m j)) →
-        (List.ofFn fun j : Fin l =>
-            FreeSemigroup.map (Sum.elim id fun _ => a j.succ) (w (m j.succ))).foldl
-          (· * ·) (FreeSemigroup.map (Sum.elim id fun _ => a 0) (w (m 0))) ∈ D) ∧
-      ∀ G : Finset ℕ, G.Nonempty → ∃ H : Finset ℕ, H.Nonempty ∧
-        ∑ k ∈ G, ((w k).head :: (w k).tail).countP Sum.isRight = ∑ j ∈ H, x j
-
-end
-
-end MetaMathlibExt

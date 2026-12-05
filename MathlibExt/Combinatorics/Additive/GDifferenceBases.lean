@@ -263,6 +263,16 @@ private theorem exists_disjoint_translates {A : Finset ℤ} (hA : A.Nonempty) (g
       exact congrArg Prod.fst <|
         hinj (Finset.mk_mem_product hi ha) (Finset.mk_mem_product hj ha) (congrArg Prod.fst he)
 
+/-- $\eta_g(n) \le g\,|A|$ when $n \ge 1$ and $r_{A-A}(x) \ge 1$ for all $1 \le x \le n$. -/
+private theorem diffBasisNumber_le_mul_card_of_one_le (g n : ℕ) (A : Finset ℤ) (hn : 1 ≤ n)
+    (hA : ∀ x ∈ Finset.Icc (1 : ℤ) n, 1 ≤ subRepCount A x) :
+    diffBasisNumber g n ≤ g * A.card := by
+  have htwo := two_le_card_of_subRepCount one_ne_zero
+    (hA 1 (Finset.mem_Icc.mpr ⟨le_rfl, by exact_mod_cast hn⟩))
+  have hne : A.Nonempty := Finset.card_pos.mp (by omega)
+  obtain ⟨B, hBcard, hB⟩ := exists_disjoint_translates hne g
+  exact Nat.sInf_le ⟨B, hBcard, fun x hx => hB x (hA x hx)⟩
+
 /-- **Comparing $g$-difference bases with difference bases.** For natural numbers $g$ and $n$,
 let $\eta_g(n)$ be the least size of a finite set $A \subseteq \mathbb{Z}$ such that every
 $x \in \{1, \dots, n\}$ is the difference $a - a'$ of at least $g$ ordered pairs
@@ -277,12 +287,7 @@ public theorem diffBasisNumber_one_le_and_le_mul (g n : ℕ) (hn : 1 < n) (hg : 
   · obtain ⟨A, hcard, hA⟩ := diffBasisNumber_le_succ_mul.exists_min_basis g n
     exact Nat.sInf_le ⟨A, hcard, fun x hx => hg.trans (hA x hx)⟩
   · obtain ⟨A, hcard, hA⟩ := diffBasisNumber_le_succ_mul.exists_min_basis 1 n
-    have h1 : (1 : ℤ) ∈ Finset.Icc 1 (n : ℤ) :=
-      Finset.mem_Icc.mpr ⟨le_rfl, by exact_mod_cast hn.le⟩
-    have htwo := two_le_card_of_subRepCount one_ne_zero (hA 1 h1)
-    have hne : A.Nonempty := Finset.card_pos.mp (by omega)
-    obtain ⟨B, hBcard, hB⟩ := exists_disjoint_translates hne g
-    exact Nat.sInf_le ⟨B, hBcard.trans (congrArg (g * ·) hcard), fun x hx => hB x (hA x hx)⟩
+    simpa [hcard] using diffBasisNumber_le_mul_card_of_one_le g n A hn.le hA
 
 namespace sqrt_two_mul_le_diffBasisNumber_div_sqrt
 
@@ -416,13 +421,8 @@ public theorem diffBasisNumber_div_sqrt_le (g n : ℕ) :
     Finset.Icc 1 ((k : ℤ) - 1) ∪ (Finset.Icc (1 : ℤ) (k + 1)).image (· * (k : ℤ))
   have hA : A.card = 2 * k ∧ ∀ x ∈ Finset.Icc (1 : ℤ) n, 1 ≤ subRepCount A x :=
     redeiRenyi_diffBasis n hnpos
-  have h1 : (1 : ℤ) ∈ Finset.Icc (1 : ℤ) n :=
-    Finset.mem_Icc.mpr ⟨le_rfl, by exact_mod_cast hnpos⟩
-  have htwo := two_le_card_of_subRepCount one_ne_zero (hA.2 1 h1)
-  have hne : A.Nonempty := Finset.card_pos.mp (by omega)
-  obtain ⟨B, hBcard, hB⟩ := exists_disjoint_translates hne g
-  have hbound : diffBasisNumber g n ≤ g * (2 * k) :=
-    Nat.sInf_le ⟨B, hBcard.trans (congrArg (g * ·) hA.1), fun x hx => hB x (hA.2 x hx)⟩
+  have hbound := diffBasisNumber_le_mul_card_of_one_le g n A hnpos hA.2
+  rw [hA.1] at hbound
   have hs : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hnpos)
   have hk : (k : ℝ) ≤ Real.sqrt n + 1 := (Nat.ceil_lt_add_one hs.le).le
   rw [div_le_iff₀ hs]

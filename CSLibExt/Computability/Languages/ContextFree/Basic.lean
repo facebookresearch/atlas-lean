@@ -328,28 +328,10 @@ context-free: take a grammar with no productions. -/
 theorem IsContextFree.zero : (0 : Language T).IsContextFree :=
   ⟨⟨Unit, (), ∅⟩, ContextFreeGrammar.language_eq_zero_of_forall_input_ne_initial (by simp)⟩
 
-/-- **The language of the empty word is context-free.** For every alphabet $T$, the language
-over $T$ whose only word is the empty word is context-free: a grammar with one nonterminal and
-a single production erasing it generates this language. -/
-theorem IsContextFree.one : (1 : Language T).IsContextFree := by
-  refine ⟨⟨Unit, (), {⟨(), []⟩}⟩, ?_⟩
-  apply le_antisymm
-  · have hV : IsValuation ⟨Unit, (), {⟨(), []⟩}⟩ (fun _ => (1 : Language T)) := by
-      intro r hr
-      simp only [Finset.mem_singleton] at hr
-      subst hr
-      simp
-    exact language_le_of_valuation hV
-  · intro w hw
-    have hw' : w = [] := (Language.mem_one w).mp hw
-    subst hw'
-    apply (ContextFreeGrammar.mem_language_iff _ _).mpr
-    exact ContextFreeGrammar.Produces.single
-      ⟨⟨(), []⟩, by simp, ContextFreeRule.Rewrites.input_output⟩
-
 /-- **Singleton languages are context-free.** For every word $w$ over an alphabet $T$, the
 language $\{w\}$ consisting of $w$ alone is context-free: one production spells the word out. -/
-theorem IsContextFree.singleton_word (w : List T) : ({w} : Language T).IsContextFree := by
+private theorem isContextFree_singleton_word (w : List T) :
+    ({w} : Language T).IsContextFree := by
   refine ⟨⟨Unit, (), {⟨(), w.map Symbol.terminal⟩}⟩, ?_⟩
   apply le_antisymm
   · have hV :
@@ -365,5 +347,16 @@ theorem IsContextFree.singleton_word (w : List T) : ({w} : Language T).IsContext
     apply (ContextFreeGrammar.mem_language_iff _ _).mpr
     exact ContextFreeGrammar.Produces.single
       ⟨⟨(), w.map Symbol.terminal⟩, by simp, ContextFreeRule.Rewrites.input_output⟩
+
+/-- **The language of the empty word is context-free.** For every alphabet $T$, the language
+over $T$ whose only word is the empty word is context-free: a grammar with one nonterminal and
+a single production erasing it generates this language. -/
+theorem IsContextFree.one : (1 : Language T).IsContextFree :=
+  isContextFree_singleton_word ([] : List T)
+
+/-- **Singleton languages are context-free.** For every word $w$ over an alphabet $T$, the
+language $\{w\}$ consisting of $w$ alone is context-free: one production spells the word out. -/
+theorem IsContextFree.singleton_word (w : List T) : ({w} : Language T).IsContextFree :=
+  isContextFree_singleton_word w
 
 end Cslib.Language

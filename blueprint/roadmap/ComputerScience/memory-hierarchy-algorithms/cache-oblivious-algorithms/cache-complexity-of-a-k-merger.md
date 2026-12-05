@@ -11,6 +11,7 @@ cache misses. If $k < \alpha\sqrt Z$ for a suitable constant $\alpha$, the whole
 ## Depends on
 
 - [k-mergers](k-mergers.md)
+- [Cache complexity and cache-oblivious algorithms](cache-complexity-and-cache-oblivious-algorithms.md)
 
 ## Proof depends on
 

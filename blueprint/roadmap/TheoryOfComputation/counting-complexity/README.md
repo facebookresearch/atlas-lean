@@ -5,6 +5,7 @@
 - [Complexity of the permanent](complexity-of-the-permanent/README.md)
 - [Counting satisfiability (#SAT)](counting-satisfiability-sat/README.md)
 - [Karp–Luby algorithm for DNF counting](karp-luby-algorithm-for-dnf-counting/README.md)
+- [Modulus amplification of formula model counts](modulus-amplification-of-formula-model-counts/README.md)
 - [Threshold languages of #P functions](threshold-languages-of-p-functions/README.md)
 - [Unbounded-error probabilistic time (PP)](unbounded-error-probabilistic-time-pp/README.md)
 - [Stockmeyer: approximate counting of #P functions in BPP^NP](stockmeyer-approximate-counting.md)

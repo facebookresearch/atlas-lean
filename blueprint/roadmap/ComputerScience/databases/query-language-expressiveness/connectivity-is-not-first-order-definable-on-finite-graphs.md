@@ -3,6 +3,10 @@
 There is no first-order sentence that defines connectivity of finite graphs. Consequently, no relational
 algebra expression computes the transitive closure of a binary relation on all finite instances.
 
+## Depends on
+
+- [Relational algebra queries](../relational-algebra/expr.md)
+
 ## Proof depends on
 
 - [Ehrenfeucht–Fraïssé theorem](../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/ehrenfeuchtfraisse-theorem.md)

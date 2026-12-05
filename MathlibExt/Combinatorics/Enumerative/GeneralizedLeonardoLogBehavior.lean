@@ -28,9 +28,9 @@ that subtracts nonnegative multiples of the earlier terms.
 For a positive sequence with successive ratios `x n = z (n + 1) / z n`, the reciprocals
 are log-balanced exactly when `x n` decreases and `(n + 1) * x n` increases.
 For positive integer parameters, the reciprocals of generalized Leonardo numbers are log-balanced
-from index three on, and the partial sums are log-concave from index two on. The n-th roots of the
-generalized Leonardo numbers are log-balanced starting at any index at least both 9 and
-$(1 + \sqrt{64k - 7})/4$.
+from index three on, and the partial sums are log-concave from index two on. For $k \ge 1$ the n-th
+roots are log-convex from index nine on. They are log-balanced starting at any index at least both
+9 and $(1 + \sqrt{64k - 7})/4$.
 
 ## References
 
@@ -38,6 +38,12 @@ $(1 + \sqrt{64k - 7})/4$.
   Numbers*, INTEGERS 24 (2024), Article A82, pp. 1–9, Lemma 2 and Theorem 1. The proof for
   reciprocals uses Zhao's recurrence and propagation lemma, but bounds the product of the
   successive ratios directly from monotonicity rather than using their limit.
+* Zhao, same article, Theorem 3, p. 4, and Theorem 4, p. 6. The root proofs share the calculation
+  that clears the denominators in the second difference of the logarithms.
+  https://math.colgate.edu/~integers/y82/y82.pdf
+* Kantaphon Kuhapatanakul and Juthamas Chobsorn, *On the Generalized Leonardo Numbers*,
+  INTEGERS 22 (2022), Article A48, pp. 1–7, Definition 1 and Theorem 1, p. 2, for the recurrence
+  and the Fibonacci relation used in Zhao's discussion. https://math.colgate.edu/~integers/w48/w48.pdf
 -/
 
 namespace MetaMathlibExt
@@ -429,37 +435,40 @@ private noncomputable def root (k i : ℕ) : ℝ := L k i ^ ((1 : ℝ) / i)
 
 private theorem root_pos (k i : ℕ) : 0 < root k i := Real.rpow_pos_of_pos (pos k i) _
 
-private theorem root_bounds (k : ℕ) (hk : 1 ≤ k) (i : ℕ) (hi : 9 ≤ i)
-    (hsqrt : (1 + Real.sqrt (64 * k - 7)) / 4 ≤ i) :
-    let d := Real.log (root k i) + Real.log (root k (i + 2)) - 2 * Real.log (root k (i + 1))
-    0 ≤ d ∧ d ≤ Real.log (i + 2 : ℝ) - Real.log (i + 1 : ℝ) := by
-  intro d
-  have hi' : (0 : ℝ) < i := by exact_mod_cast (show 0 < i by omega)
+private theorem root_log_difference_mul (k i : ℕ) (hi : 0 < i) :
+    (Real.log (root k i) + Real.log (root k (i + 2)) - 2 * Real.log (root k (i + 1))) *
+      ((i : ℝ) * (i + 1) * (i + 2)) = curvature k i := by
+  have hi' : (0 : ℝ) < i := by exact_mod_cast hi
   have hr (j : ℕ) : Real.log (root k j) = t k j / j := by
     rw [root, Real.log_rpow (pos k j), t]; ring
+  dsimp only [curvature]
+  rw [hr, hr, hr]
+  push_cast
+  field_simp
+  ring
+
+private theorem root_log_difference_le (k : ℕ) (hk : 1 ≤ k) (i : ℕ) (hi : 9 ≤ i)
+    (hsqrt : (1 + Real.sqrt (64 * k - 7)) / 4 ≤ i) :
+    let d := Real.log (root k i) + Real.log (root k (i + 2)) - 2 * Real.log (root k (i + 1))
+    d ≤ Real.log (i + 2 : ℝ) - Real.log (i + 1 : ℝ) := by
+  intro d
+  have hi' : (0 : ℝ) < i := by exact_mod_cast (show 0 < i by omega)
   let denom := (i : ℝ) * (i + 1) * (i + 2)
   have hd : 0 < denom := by dsimp [denom]; positivity
-  have heq : d * denom = curvature k i := by
-    dsimp only [d, denom, curvature]
-    rw [hr, hr, hr]
-    push_cast
-    field_simp
-    ring
-  constructor
-  · exact nonneg_of_mul_nonneg_left (heq ▸ curvature_nonneg k hk i hi) hd
-  · calc
-      d ≤ 1 / (i + 2 : ℝ) := by
-        apply (mul_le_mul_iff_left₀ hd).mp
-        rw [heq]
-        convert! curvature_le k hk i hi hsqrt using 1
-        dsimp [denom]
-        field_simp
-      _ = 1 - ((i + 2 : ℝ) / (i + 1))⁻¹ := by
-        rw [inv_div]
-        field_simp
-        ring
-      _ ≤ Real.log ((i + 2 : ℝ) / (i + 1)) := Real.one_sub_inv_le_log_of_pos (by positivity)
-      _ = _ := Real.log_div (by positivity) (by positivity)
+  have heq : d * denom = curvature k i := root_log_difference_mul k i (by omega)
+  calc
+    d ≤ 1 / (i + 2 : ℝ) := by
+      apply (mul_le_mul_iff_left₀ hd).mp
+      rw [heq]
+      convert! curvature_le k hk i hi hsqrt using 1
+      dsimp [denom]
+      field_simp
+    _ = 1 - ((i + 2 : ℝ) / (i + 1))⁻¹ := by
+      rw [inv_div]
+      field_simp
+      ring
+    _ ≤ Real.log ((i + 2 : ℝ) / (i + 1)) := Real.one_sub_inv_le_log_of_pos (by positivity)
+    _ = _ := Real.log_div (by positivity) (by positivity)
 
 end GenLeonardoLogBehavior
 
@@ -504,6 +513,34 @@ public theorem inv_genLeonardo_logBalanced (k : ℕ) (hk : 1 ≤ k) (n : ℕ) (h
         field_simp [(pos k (i + 1)).ne']
 
 open GenLeonardoLogBehavior in
+/-- **Log-convexity of the n-th roots of generalized Leonardo numbers.** Let $k \ge 1$ be an
+integer and let $L_{k,n}$ be the generalized Leonardo numbers. Then the sequence
+$(L_{k,n}^{1/n})_{n \ge 9}$ is log-convex:
+$(L_{k,n}^{1/n})^2 \le L_{k,n-1}^{1/(n-1)} L_{k,n+1}^{1/(n+1)}$ for every integer $n \ge 10$.
+
+Source: Feng-Zhen Zhao, *The Log-Behavior of Some Sequences Related to the
+Generalized Leonardo Numbers*, INTEGERS 24 (2024), Article A82, Theorem 3
+(`integers-2024-A82-thm-3`). -/
+public theorem genLeonardo_rpow_inv_logConvex (k : ℕ) (hk : 1 ≤ k) (n : ℕ)
+    (hn : 10 ≤ n) :
+    ((genLeonardo k n : ℝ) ^ ((1 : ℝ) / n)) ^ 2 ≤
+      (genLeonardo k (n - 1) : ℝ) ^ ((1 : ℝ) / (n - 1 : ℕ)) *
+        (genLeonardo k (n + 1) : ℝ) ^ ((1 : ℝ) / (n + 1 : ℕ)) := by
+  obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
+  have hi : 9 ≤ i := by omega
+  have hi' : (0 : ℝ) < i := by exact_mod_cast (show 0 < i by omega)
+  have hd : 0 < (i : ℝ) * (i + 1) * (i + 2) := by positivity
+  have hc := curvature_nonneg k hk i hi
+  rw [← root_log_difference_mul k i (by omega)] at hc
+  have hlog := nonneg_of_mul_nonneg_left hc hd
+  change root k (i + 1) ^ 2 ≤ root k i * root k (i + 2)
+  apply (Real.log_le_log_iff (pow_pos (root_pos _ _) _)
+    (mul_pos (root_pos _ _) (root_pos _ _))).mp
+  rw [Real.log_pow, Real.log_mul (root_pos _ _).ne' (root_pos _ _).ne']
+  push_cast
+  linarith only [hlog]
+
+open GenLeonardoLogBehavior in
 /-- **Log-balancedness of the n-th roots of generalized Leonardo numbers.** Let $k \ge 1$ be an
 integer, let $L_{k,n}$ be the generalized Leonardo numbers, and let $n_k$ be an integer with
 $n_k \ge 9$ and $n_k \ge (1 + \sqrt{64k - 7})/4$. Then for every integer $n \ge n_k + 1$,
@@ -534,27 +571,21 @@ public theorem genLeonardo_rpow_inv_logBalanced (k : ℕ) (hk : 1 ≤ k) (nk : �
   intro n hn
   obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
   have hnk : nk ≤ i := by omega
-  obtain ⟨hlo, hhi⟩ := root_bounds k hk i (h9.trans hnk) (hsqrt.trans (by exact_mod_cast hnk))
-  change root k (i + 1) ^ 2 ≤ root k i * root k (i + 2) ∧
-    root k i / i.factorial * (root k (i + 2) / (i + 2).factorial) ≤
-      (root k (i + 1) / (i + 1).factorial) ^ 2
+  refine ⟨genLeonardo_rpow_inv_logConvex k hk (i + 1) (by omega), ?_⟩
+  have hhi := root_log_difference_le k hk i (h9.trans hnk) (hsqrt.trans (by exact_mod_cast hnk))
+  change root k i / i.factorial * (root k (i + 2) / (i + 2).factorial) ≤
+    (root k (i + 1) / (i + 1).factorial) ^ 2
   have hf (j : ℕ) : (0 : ℝ) < j.factorial := by exact_mod_cast j.factorial_pos
   have hfac (j : ℕ) : Real.log ((j + 1).factorial : ℝ) =
       Real.log (j + 1 : ℝ) + Real.log (j.factorial : ℝ) := by
     rw [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add_one, Real.log_mul (by positivity) (hf j).ne']
-  constructor
-  · apply (Real.log_le_log_iff (pow_pos (root_pos _ _) _)
-      (mul_pos (root_pos _ _) (root_pos _ _))).mp
-    rw [Real.log_pow, Real.log_mul (root_pos _ _).ne' (root_pos _ _).ne']
-    push_cast
-    linarith only [hlo]
-  · have hpos (j : ℕ) := div_pos (root_pos k j) (hf j)
-    apply (Real.log_le_log_iff (mul_pos (hpos _) (hpos _)) (pow_pos (hpos _) _)).mp
-    simp only [Real.log_mul (hpos _).ne' (hpos _).ne', Real.log_pow,
-      Real.log_div (root_pos k _).ne' (hf _).ne', Nat.cast_ofNat]
-    rw [hfac (i + 1), hfac i]
-    push_cast
-    rw [show (i : ℝ) + 1 + 1 = i + 2 by ring]
-    linarith only [hhi]
+  have hpos (j : ℕ) := div_pos (root_pos k j) (hf j)
+  apply (Real.log_le_log_iff (mul_pos (hpos _) (hpos _)) (pow_pos (hpos _) _)).mp
+  simp only [Real.log_mul (hpos _).ne' (hpos _).ne', Real.log_pow,
+    Real.log_div (root_pos k _).ne' (hf _).ne', Nat.cast_ofNat]
+  rw [hfac (i + 1), hfac i]
+  push_cast
+  rw [show (i : ℝ) + 1 + 1 = i + 2 by ring]
+  linarith only [hhi]
 
 end MetaMathlibExt

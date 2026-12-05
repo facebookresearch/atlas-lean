@@ -1,5 +1,10 @@
 # Polynomial Universal Hashing
 
+- [Polynomial hash](poly-hash.md)
+- [Closed form of the polynomial hash](poly-hash-eq-pow-add-sum.md)
+- [Root counting as bounded universality](eval-is-bounded-universal.md)
+- [Polynomial hashing is bounded universal](poly-hash-is-bounded-universal.md)
+- [Polynomial hashing modulo a prime](poly-hash-is-bounded-universal-zmod.md)
 - [Two-block polynomial hashing collides with constant probability at the birthday scale](two-block-polynomial-hash-birthday-lower-bound.md)
 - [Difference bound after reducing digests modulo a smaller modulus](difference-universality-under-modulus-reduction.md)
 - [Reinterpreting residues modulo a larger modulus preserves difference universality](difference-universality-under-modulus-switching.md)
