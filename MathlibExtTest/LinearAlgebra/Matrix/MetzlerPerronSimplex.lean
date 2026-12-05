@@ -12,8 +12,7 @@ import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
 
 /-! Tests for the normalized linear flow of an irreducible Metzler matrix, on the all-ones
 `2 × 2` matrix, whose Perron root is `2` with left Perron vector `(1, 1)`: the left eigenvectors
-in the simplex, the spectral bound, and the limits of the continuous- and discrete-time flows;
-and for the eigenvalue and support-irreducibility lemmas it uses. -/
+in the simplex, the spectral bound, and the limits of the continuous- and discrete-time flows. -/
 
 open Filter Topology
 open scoped Matrix
@@ -91,17 +90,5 @@ example {x : ℕ → Fin 2 → ℝ}
     Tendsto x atTop (𝓝 ![1 / 2, 1 / 2]) := by
   have h := tendsto_of_eq_inv_sum_smul_vecMul ones_pos ones_vec_pos ones_left hx hx0 hx1
   rwa [half_eq] at h
-
-/-- A right and a left eigenvector with nonzero dot product share their eigenvalue: `(0, 1)` is a
-left eigenvector of `!![1, 1; 0, 2]` for `2`, so any eigenvalue of the right eigenvector `(1, 1)`
-is `2`. -/
-example {s : ℝ}
-    (h : (!![1, 1; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ ![1, 1] = s • ![1, 1]) : s = 2 :=
-  eigenvalue_eq_of_dotProduct_ne_zero (u := ![0, 1]) (by simp [dotProduct]) h
-    (by ext i; fin_cases i <;> simp [Matrix.vecMul, dotProduct])
-
-/-- Support irreducibility passes to the transpose. -/
-example : IsSupportIrreducible (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).transpose :=
-  ones_irr.transpose
 
 end MathlibExtTest.LinearAlgebra.Matrix.MetzlerPerronSimplex

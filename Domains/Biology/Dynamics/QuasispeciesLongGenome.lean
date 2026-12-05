@@ -66,7 +66,9 @@ version is `yₖ ↦ ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! / ∑ᵢ yᵢ
   `f(i) e^{-a} ≥ 1`, so `i ∈ I(f)` when `f(i) e^{-a} ≠ 1`.
 * `exists_recordSet_equiv_isStationaryProb`: for `a > 0` and positive fitnesses with `f(k) → 1`
   such that `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`, the stationary
-  probability vectors are the `ρⁱ`, `i ∈ I(f)`, in bijection with `I(f)`.
+  probability vectors are the `ρⁱ`, `i ∈ I(f)`, in bijection with `I(f)`. Dalmau's
+  Proposition 2.2 states this count without the condition on `f(i) e^{-a}`; the condition
+  corrects it.
 * `moran_fixed_iff_isStationaryProb`: for positive fitnesses with `f(k) → 1`, the probability
   vectors fixed by the infinite deterministic Moran map are the stationary probability vectors.
 * `isInfiniteSolution_mem_E`: for `a ≥ 0` and positive fitnesses with `f(k) → 1`, the set `E` of
@@ -98,7 +100,8 @@ Here the mean-fitness term is bounded once using `∑ₖ yₖ(t) ≤ 1`, so that
 * The basins theorem of the infinite system (Dalmau, Theorem 3.1) and its deterministic Moran
   analogue, which `WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted` states; its last
   clause (convergence to `0` outside every basin) has the extra hypothesis that
-  `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`.
+  `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`. Dalmau states that clause
+  without the condition; the condition corrects it.
 
 ## References
 
@@ -713,8 +716,9 @@ vector `ρ` of the infinite class system with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρ�
 Dalmau (2017), Proposition 2.2, states, for `a > 0` and fitnesses satisfying Assumption (B)
 (`f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`), that the system has as many stationary solutions
 as `I(f)` has elements, and that the solution associated with `i ∈ I(f)` has
-`ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`. When `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all
-`j > i`, the count is `exists_recordSet_equiv_isStationaryProb`.
+`ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`. The count is false without the condition that `f(i) e^{-a} ≠ 1` for
+every `i` with `f(j) < f(i)` for all `j > i`; with that condition, which corrects it, the count is
+`exists_recordSet_equiv_isStationaryProb`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2, Proposition 2.2. -/
@@ -923,7 +927,8 @@ stationary probability vectors of the infinite class system, with `ρⁱ₀ = �
 for every `i ∈ I(f)`.
 
 Dalmau (2017), Proposition 2.2, states this for fitnesses satisfying Assumption (B), which also
-asks `f(0) > f(k)` for `k ≥ 1`, without the condition on `f(i) e^{-a}`.
+asks `f(0) > f(k)` for `k ≥ 1`, without the condition on `f(i) e^{-a}`; the condition corrects
+it.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2, Proposition 2.2. -/
