@@ -30,9 +30,10 @@ score of their report minus the score of the report they replaced.
   with belief `p` who updates the market once (myopically) strictly prefers reporting `p` to any
   other distribution, whatever the current report.
 * `expectedLogRatio_lt`: the one-shot strict best response for the logarithmic market scoring
-  rule in its genuine form. The old report, the belief (the target report) and the alternative
-  report all have positive entries, so every payment is the log ratio `log (r i / q i)` of two
-  positive numbers and no difference of two infinite scores is formed.
+  rule in its genuine form. The old report, the belief (the target report) and an alternative
+  report different from the belief all have positive entries, and the statement compares
+  expected log ratios `log (r i / q i)` of positive numbers, so no difference of two infinite
+  scores is formed. If the alternative equals the belief the two sides tie.
 * `expectedIncrement_logRule_lt`: the totalized real comparison behind it, for the real log rule
   `ProperScoring.logRule` with Mathlib's convention `Real.log 0 = 0`. Only the alternative report
   is required to have full support; the old report and the belief may have zero entries, and then
@@ -114,14 +115,14 @@ theorem expectedIncrement_logRule_lt {p q' : X → ℝ} (hp : IsSimplex p) (hq' 
   linarith
 
 /-- **One-shot strict best response for the logarithmic market scoring rule.** Let the old
-report `q`, the belief `p` (the target report) and the alternative report `q'` have positive
-entries, with `p` and `q'` distributions. The payment for moving the report from `q` to a
-positive `r` at outcome `i` is the log ratio `log (r i / q i)` of positive numbers, and a
-risk-neutral trader with belief `p` earns strictly more in expectation by moving the report to
-`p` than to `q'`. -/
+report `q`, the belief `p` (the target report) and an alternative report `q' ≠ p` have positive
+entries, with `p` and `q'` distributions. Then the expected log ratio under `p` of `p` against
+`q` strictly exceeds that of `q'` against `q`:
+`∑ i, p i * log (q' i / q i) < ∑ i, p i * log (p i / q i)`. If `q' = p` the two sides tie. -/
 theorem expectedLogRatio_lt {p q q' : X → ℝ} (hq : ∀ i, 0 < q i) (hp : IsSimplex p)
     (hppos : ∀ i, 0 < p i) (hq' : IsSimplex q') (hq'pos : ∀ i, 0 < q' i) (hne : q' ≠ p) :
     ∑ i, p i * Real.log (q' i / q i) < ∑ i, p i * Real.log (p i / q i) := by
+  -- For positive `r`, `log (r i / q i)` is the log-rule increment from `q` to `r` (local algebra).
   have hrw : ∀ r : X → ℝ, (∀ i, 0 < r i) →
       ∑ i, p i * Real.log (r i / q i) = ∑ i, p i * increment (logRule X) q r i :=
     fun r hr => Finset.sum_congr rfl fun i _ => by

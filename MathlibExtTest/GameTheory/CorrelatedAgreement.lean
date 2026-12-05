@@ -14,7 +14,9 @@ import Mathlib.Algebra.BigOperators.Fin
 # Correlated agreement: truthful, flipped, and uninformative channels
 
 Both marginals of the first fixture are fair, but same-task pairs agree three times as often as
-they disagree. The second fixture has negative association and unequal marginals.
+they disagree. The second fixture has negative association and unequal row and column marginals.
+It evaluates the fixed score outside the source's positive-correlation assumption. A raw table
+of total mass one half shows why the zero-payment theorem requires a normalized signal law.
 -/
 
 namespace MathlibExtTest.GameTheory.CorrelatedAgreement
@@ -49,6 +51,13 @@ private noncomputable def asymmetric (s : Fin 2 × Fin 2) : ℝ :=
   ![![(1 : ℝ)/10, 4/10], ![3/10, 2/10]] s.1 s.2
 
 example : expectedPayment asymmetric truth truth = -(1 / 5) := by
+  norm_num [expectedPayment, Fin.sum_univ_two, agreementProb, asymmetric, truth]
+
+example : expectedPayment (fun _ => (1 : ℝ) / 8)
+    (fun _ => (⟨1 / 2, by norm_num, by norm_num⟩ : unitInterval)) truth = 1 / 8 := by
+  norm_num [expectedPayment, Fin.sum_univ_two, agreementProb, truth]
+
+example : expectedPayment asymmetric truth (fun _ => 1) = 0 := by
   norm_num [expectedPayment, Fin.sum_univ_two, agreementProb, asymmetric, truth]
 
 example : agreementProb (1/4) (2/3) = 5/12 := by norm_num [agreementProb]

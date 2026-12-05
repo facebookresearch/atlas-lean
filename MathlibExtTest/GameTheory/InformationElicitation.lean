@@ -56,8 +56,8 @@ theorem log_at_vertices :
       ![1, 0] ![1, 0] = 0 := by
   norm_num [ERealScoringRule.expectedScore, ERealScoringRule.logRule, Fin.sum_univ_two]
 
-/-- For the unscaled quadratic reward, evaluating its own forecast gives half its squared norm.
-Twice that reward has the entropy used in the preceding supporting-plane exercise. -/
+/-- For the library's half-scaled quadratic reward, truthful reporting earns half the squared norm
+of the belief in expectation. Its doubled value is the entropy in the supporting-plane exercise. -/
 theorem quadratic_self_score {X : Type*} [Fintype X] (p : X → ℝ) (hp : IsSimplex p) :
     expectedScore X (quadraticRule X) p p = (∑ i, p i ^ 2) / 2 := by
   simp only [expectedScore, quadraticRule, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
@@ -106,14 +106,14 @@ theorem irrelevant_peer_tie (R : ScoringRule (Fin 2)) :
   exact ⟨fun h => (by decide : (0 : Fin 2) ≠ 1) (h eq),
     fairIndependent.interimPayoff_eq_of_peerPosterior_eq R eq 1 id⟩
 
-/-- In the same independent model, Prelec's different payment also weakly favors the truthful
-pair of reports against truthful respondents. No strict prediction of the *signal* follows. -/
+/-- In the same independent model, truthful participation is a weak Bayesian Nash equilibrium for
+Prelec's payment: no unilateral change of answer and forecast improves the interim score. -/
 theorem irrelevant_truth_serum (α : ℝ) (hα : 0 < α) :
     MathlibExt.GameTheory.BayesianTruthSerum.TruthfulBayesNash fairIndependent α :=
   MathlibExt.GameTheory.BayesianTruthSerum.truthfulBayesNash fairIndependent hα
 
-/-- At zero shares both prices are fair, yet an always-success sample has squared calibration
-error `1/4` at every positive horizon. A price by itself says nothing about the sample. -/
+/-- At zero shares the binary price for outcome `1` is `1/2`. On an always-success sample of
+positive length, that constant forecast has squared calibration error `1/4`. -/
 theorem fair_price_not_calibrated (b : ℝ) {t : ℕ} [NeZero t] :
     lmsrPrice b (0 : Fin 2 → ℝ) 1 = 1/2 ∧
       realCalibrationScore (fun _ : Fin t => 1/2) (fun _ => true) = 1/4 := by

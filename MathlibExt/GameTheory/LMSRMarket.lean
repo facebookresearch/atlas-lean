@@ -17,28 +17,37 @@ This file connects the LMSR cost-function market maker of `MathlibExt.GameTheory
 market scoring rule of `MathlibExt.GameTheory.MarketScoringRule`, with liquidity `b` and
 outstanding shares `q : ι → ℝ` over a nonempty finite outcome type `ι` with `n` elements.
 
+The economic results assume positive liquidity `b > 0`. The algebraic identities need only
+`b ≠ 0`, and the price shift and the zero-share prices hold for every `b`; each result states its
+hypothesis below. For `b ≤ 0` the definitions still compute but carry no economic guarantee: at
+`b = -1` with two outcomes the maker's loss at zero shares is `0`, above `b * log 2 = -log 2`, and
+at `b = 0` the cost is identically `0`, so the loss is unbounded.
+
 ## Main results
 
-* `cost_sub_eq_of_logScoreClaim`, `logScoreClaim_iff`: **the cost function is derived from the
-  log score.** If a cost `C` and positive normalized prices `P` satisfy Hanson's claim relation
+* `cost_sub_eq_of_logScoreClaim` (`b ≠ 0`), `logScoreClaim_iff` (`b > 0`): **the cost function is
+  derived from the log score.** If a cost `C` and positive normalized prices `P` satisfy Hanson's
+  claim relation
   (a trader who moves the shares from `0` to `q` earns `b` times the log-score difference of the
   prices), then exponentiating the relation and normalizing the prices forces
   `C q - C 0 = b * log ∑ i, P 0 i * exp (q i / b)`; with uniform prices at zero shares and the
   additive constant fixed by `C 0 = b * log n`, the pair is exactly `(lmsrCost b, lmsrPrice b)`.
   The converse direction is `tradeProfit_eq_logScore`.
-* `lmsrPrice_mul_log`, `lmsrPrice_eq_lmsrPrice_iff`: the price map is inverted by
+* `lmsrPrice_mul_log`, `lmsrPrice_eq_lmsrPrice_iff` (`b ≠ 0`): the price map is inverted by
   `p ↦ (i ↦ b * log (p i))` on positive distributions, and two share vectors have the same prices
   exactly when they differ by a constant.
-* `sum_range_tradeProfit`: along any finite share path, total trader profit at outcome `i` is
-  the telescoped log-score difference of the first and last prices, and equals the profit of one
-  trader making the whole move (path independence).
-* `expectedTradeProfit_lt`: a risk-neutral trader with belief `p` who trades once strictly
-  prefers any share vector whose prices are `p` to any whose prices are not.
-* `lmsrCost_add_const`, `lmsrPrice_add_const`, `lmsrLoss_add_const`: buying `s` shares of every
-  outcome (any real `s`, negative included) costs exactly `s`, leaves every price unchanged and
-  leaves the maker's loss unchanged.
-* `lmsrLoss_lt`, `isLUB_range_lmsrLoss`: the worst-case maker loss `b * log n` is the least upper
-  bound of the loss over all share vectors and outcomes, and it is never attained when `n > 1`.
+* `sum_range_tradeProfit` (`b > 0`): along any finite share path, total trader profit at
+  outcome `i` is the telescoped log-score difference of the first and last prices, and equals the
+  profit of one trader making the whole move (path independence).
+* `expectedTradeProfit_lt` (`b > 0`): a risk-neutral trader with belief `p` who trades once
+  strictly prefers any share vector whose prices are `p` to any whose prices are not.
+* `lmsrCost_add_const` and `lmsrLoss_add_const` (`b ≠ 0`), `lmsrPrice_add_const` (every `b`):
+  buying `s` shares of every outcome (any real `s`, negative included) has incremental cost
+  exactly `s`, leaves every price unchanged and leaves the maker's loss unchanged.
+* `lmsrPrice_zero` (every `b`): at zero shares every price is `1 / n`.
+* `lmsrLoss_lt`, `isLUB_range_lmsrLoss` (`b > 0`): the worst-case maker loss `b * log n` is the
+  least upper bound of the loss over all share vectors and outcomes, and it is never attained
+  when `n > 1`.
 
 ## References
 
@@ -65,8 +74,8 @@ variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
 /-! ### Translation invariance -/
 
-/-- Buying `s` shares of every outcome costs exactly `s`, for every real `s`:
-`C (q + s • 1) = C q + s`. -/
+/-- For `b ≠ 0`, buying `s` shares of every outcome has incremental cost exactly `s`, for every
+real `s`: `C (q + s • 1) = C q + s`. -/
 theorem lmsrCost_add_const {b : ℝ} (hb : b ≠ 0) (q : ι → ℝ) (s : ℝ) :
     lmsrCost b (fun i => q i + s) = lmsrCost b q + s := by
   have h : (fun i => (q i + s) / b) = fun i => q i / b + s / b :=
@@ -75,7 +84,8 @@ theorem lmsrCost_add_const {b : ℝ} (hb : b ≠ 0) (q : ι → ℝ) (s : ℝ) :
   rw [h, Real.logSumExp_add_const, mul_add, mul_div_cancel₀ s hb]
 
 omit [Nonempty ι] in
-/-- Adding the same number of shares to every outcome leaves every LMSR price unchanged. -/
+/-- For every `b`, adding the same number of shares to every outcome leaves every LMSR price
+unchanged. -/
 theorem lmsrPrice_add_const (b : ℝ) (q : ι → ℝ) (s : ℝ) (i : ι) :
     lmsrPrice b (fun j => q j + s) i = lmsrPrice b q i := by
   have h : (fun j => (q j + s) / b) = fun j => q j / b + s / b :=
@@ -83,7 +93,8 @@ theorem lmsrPrice_add_const (b : ℝ) (q : ι → ℝ) (s : ℝ) (i : ι) :
   simp only [lmsrPrice]
   rw [h, Real.softmax_add_const]
 
-/-- Adding the same number of shares to every outcome leaves the maker's loss unchanged. -/
+/-- For `b ≠ 0`, adding the same number of shares to every outcome leaves the maker's loss
+unchanged. -/
 theorem lmsrLoss_add_const {b : ℝ} (hb : b ≠ 0) (q : ι → ℝ) (s : ℝ) (i : ι) :
     lmsrLoss b (fun j => q j + s) i = lmsrLoss b q i := by
   simp only [lmsrLoss]
@@ -93,13 +104,14 @@ theorem lmsrLoss_add_const {b : ℝ} (hb : b ≠ 0) (q : ι → ℝ) (s : ℝ) (
 /-! ### Prices at zero shares and the inverse of the price map -/
 
 omit [Nonempty ι] in
-/-- At zero shares every outcome has price `1 / n`. -/
+/-- For every `b`, at zero shares every outcome has price `1 / n`. -/
 theorem lmsrPrice_zero (b : ℝ) (i : ι) :
     lmsrPrice b (0 : ι → ℝ) i = (Fintype.card ι : ℝ)⁻¹ := by
   simp [lmsrPrice, Real.softmax]
 
 omit [Nonempty ι] in
-/-- The share vector `i ↦ b * log (p i)` has prices `p`, for every positive distribution `p`. -/
+/-- For `b ≠ 0`, the share vector `i ↦ b * log (p i)` has prices `p`, for every positive
+distribution `p`. -/
 theorem lmsrPrice_mul_log {b : ℝ} (hb : b ≠ 0) {p : ι → ℝ} (hpos : ∀ i, 0 < p i)
     (hsum : ∑ i, p i = 1) :
     lmsrPrice b (fun i => b * Real.log (p i)) = p := by
@@ -107,7 +119,8 @@ theorem lmsrPrice_mul_log {b : ℝ} (hb : b ≠ 0) {p : ι → ℝ} (hpos : ∀ 
   simp only [lmsrPrice, Real.softmax, mul_div_cancel_left₀ _ hb, Real.exp_log (hpos _), hsum,
     div_one]
 
-/-- Two share vectors have the same LMSR prices exactly when they differ by a constant. -/
+/-- For `b ≠ 0`, two share vectors have the same LMSR prices exactly when they differ by a
+constant. -/
 theorem lmsrPrice_eq_lmsrPrice_iff {b : ℝ} (hb : b ≠ 0) (q q' : ι → ℝ) :
     lmsrPrice b q = lmsrPrice b q' ↔ ∃ s : ℝ, q' = fun i => q i + s := by
   constructor
@@ -130,9 +143,9 @@ theorem lmsrPrice_eq_lmsrPrice_iff {b : ℝ} (hb : b ≠ 0) (q q' : ι → ℝ) 
 /-! ### The cost function derived from the log score -/
 
 omit [Nonempty ι] in
-/-- **Cost from the log-score claim relation.** Let `C` be a cost function and `P` assign positive
-prices summing to one to every share vector. If moving the shares from `0` to `q` earns
-`b` times the log-score difference of the prices at every outcome,
+/-- **Cost from the log-score claim relation.** Let `b ≠ 0`, let `C` be a cost function and let
+`P` assign positive prices summing to one to every share vector. If moving the shares from `0` to
+`q` earns `b` times the log-score difference of the prices at every outcome,
 `q i - (C q - C 0) = b * (log (P q i) - log (P 0 i))`, then exponentiating and normalizing
 determine the cost difference and the prices:
 `C q - C 0 = b * log ∑ i, P 0 i * exp (q i / b)` and `P q` is the corresponding normalized
@@ -161,10 +174,10 @@ theorem cost_sub_eq_of_logScoreClaim {b : ℝ} (hb : b ≠ 0) {C : (ι → ℝ) 
   refine ⟨?_, fun i => by rw [hZ]; exact hP i⟩
   rw [hZ, Real.log_exp, mul_div_cancel₀ _ hb]
 
-/-- **The LMSR is the unique normalized log market scoring rule.** For positive normalized prices
-`P` and a cost `C`, the log-score claim relation from zero shares, the normalization
-`C 0 = b * log n` and uniform prices at zero shares hold exactly when `C` is the LMSR cost and `P`
-the LMSR price. -/
+/-- **The LMSR is the unique normalized log market scoring rule.** For liquidity `b > 0`,
+positive normalized prices `P` and a cost `C`, the log-score claim relation from zero shares, the
+normalization `C 0 = b * log n` and uniform prices at zero shares hold exactly when `C` is the
+LMSR cost and `P` the LMSR price. -/
 theorem logScoreClaim_iff {b : ℝ} (hb : 0 < b) (C : (ι → ℝ) → ℝ) (P : (ι → ℝ) → ι → ℝ)
     (hpos : ∀ q i, 0 < P q i) (hsum : ∀ q, ∑ i, P q i = 1) :
     ((∀ q i, q i - (C q - C 0) = b * (Real.log (P q i) - Real.log (P 0 i))) ∧
@@ -201,7 +214,8 @@ theorem logScoreClaim_iff {b : ℝ} (hb : 0 < b) (C : (ι → ℝ) → ℝ) (P :
 
 /-! ### Paths and one-shot trades -/
 
-/-- **Path independence.** Along a share path `q 0, …, q n`, where trader `k` moves the shares
+/-- **Path independence.** For liquidity `b > 0`, along a share path `q 0, …, q n`, where trader
+`k` moves the shares
 from `q k` to `q (k + 1)`, the traders' profits at outcome `i` sum to `b` times the log-score
 difference of the last and first prices (the telescoped market scoring rule payments), which is
 also the profit of a single trader moving the shares from `q 0` to `q n`. -/
@@ -221,15 +235,16 @@ theorem sum_range_tradeProfit {b : ℝ} (hb : 0 < b) (q : ℕ → ι → ℝ) (n
     exact sum_range_increment (logRule ι) (fun k => lmsrPrice b (q k)) n i
   exact ⟨h, h.trans (tradeProfit_eq_logScore b hb (q 0) (q n) i).symm⟩
 
-/-- **One-shot strict best response in the LMSR.** A risk-neutral trader with belief `p` facing
-shares `q` earns strictly more in expectation by moving the shares to any `qs` whose prices are
-`p` than to any `q'` whose prices are not. Such a `qs` exists exactly when `p` is positive
-(`lmsrPrice_mul_log`, `lmsrPrice_pos`). All prices involved are positive, so each expected
-profit is `b` times a genuine expected log ratio of prices (`expectedLogRatio_lt`). -/
+/-- **One-shot strict best response in the LMSR.** For liquidity `b > 0`, a risk-neutral trader
+with belief `p` facing shares `q` earns strictly more in expectation by moving the shares to any
+`qs` whose prices are `p` than to any `q'` whose prices are not. Such a `qs` exists exactly when
+`p` is positive (`lmsrPrice_mul_log`, `lmsrPrice_pos`). -/
 theorem expectedTradeProfit_lt {b : ℝ} (hb : 0 < b) {p : ι → ℝ} (hp : IsSimplex p)
     {q q' qs : ι → ℝ} (hqs : lmsrPrice b qs = p) (hne : lmsrPrice b q' ≠ p) :
     ∑ i, p i * ((q' i - q i) - (lmsrCost b q' - lmsrCost b q)) <
       ∑ i, p i * ((qs i - q i) - (lmsrCost b qs - lmsrCost b q)) := by
+  -- All prices are positive, so by `tradeProfit_eq_logScore` each expected profit is `b` times an
+  -- expected log ratio of prices (`hrw`, local algebra); `expectedLogRatio_lt` compares those.
   have hppos : ∀ i, 0 < p i := fun i => by
     rw [← hqs]
     exact lmsrPrice_pos b qs i
@@ -250,8 +265,8 @@ theorem expectedTradeProfit_lt {b : ℝ} (hb : 0 < b) {p : ι → ℝ} (hp : IsS
 /-! ### Worst-case loss -/
 
 omit [Nonempty ι] in
-/-- With at least two outcomes, the maker's loss is strictly below `b * log n` at every share
-vector and outcome: the bound `lmsrLoss_le` is never attained. -/
+/-- For liquidity `b > 0` and at least two outcomes, the maker's loss is strictly below
+`b * log n` at every share vector and outcome: the bound `lmsrLoss_le` is never attained. -/
 theorem lmsrLoss_lt {b : ℝ} (hb : 0 < b) (hn : 1 < Fintype.card ι) (q : ι → ℝ) (i : ι) :
     lmsrLoss b q i < b * Real.log (Fintype.card ι) := by
   obtain ⟨j, hj⟩ := Fintype.exists_ne_of_one_lt_card hn i
@@ -268,8 +283,8 @@ theorem lmsrLoss_lt {b : ℝ} (hb : 0 < b) (hn : 1 < Fintype.card ι) (q : ι �
   rw [lmsrCost_zero]
   linarith
 
-/-- **The worst-case loss bound is sharp as a supremum.** `b * log n` is the least upper bound of
-the maker's loss over all share vectors and outcomes. -/
+/-- **The worst-case loss bound is sharp as a supremum.** For liquidity `b > 0`, `b * log n` is the
+least upper bound of the maker's loss over all share vectors and outcomes. -/
 theorem isLUB_range_lmsrLoss {b : ℝ} (hb : 0 < b) :
     IsLUB (Set.range fun x : (ι → ℝ) × ι => lmsrLoss b x.1 x.2)
       (b * Real.log (Fintype.card ι)) := by

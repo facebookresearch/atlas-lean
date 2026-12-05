@@ -56,7 +56,7 @@ Lean declarations. [`MathlibExt.GameTheory.DeterministicCalibration.realCalibrat
 
 ### Replay the three capstone results
 
-Use one import to check the [`brier_three_quarters`](https://github.com/facebookresearch/atlas-lean/blob/1aae5168c397cedcb1a17ad10b7f188bae59b9e6/MathlibExtTest/GameTheory/InformationElicitation.lean#L68), [`binary_complete_basket`](https://github.com/facebookresearch/atlas-lean/blob/1aae5168c397cedcb1a17ad10b7f188bae59b9e6/MathlibExtTest/GameTheory/InformationElicitation.lean#L78), [`irrelevant_peer_tie`](https://github.com/facebookresearch/atlas-lean/blob/1aae5168c397cedcb1a17ad10b7f188bae59b9e6/MathlibExtTest/GameTheory/InformationElicitation.lean#L99) results. They use the production payment and probability definitions, not separately fitted examples.
+Use one import to check the [`brier_three_quarters`](https://github.com/facebookresearch/atlas-lean/blob/acc1d1dc2c8646aa799fdbb0c42bc04e2aeb0150/MathlibExtTest/GameTheory/InformationElicitation.lean#L68), [`binary_complete_basket`](https://github.com/facebookresearch/atlas-lean/blob/acc1d1dc2c8646aa799fdbb0c42bc04e2aeb0150/MathlibExtTest/GameTheory/InformationElicitation.lean#L78), [`irrelevant_peer_tie`](https://github.com/facebookresearch/atlas-lean/blob/acc1d1dc2c8646aa799fdbb0c42bc04e2aeb0150/MathlibExtTest/GameTheory/InformationElicitation.lean#L99) results. They use the production payment and probability definitions, not separately fitted examples.
 
 To replay them, write a Lean file in this project whose first two lines are `import MathlibExtTest.GameTheory.InformationElicitation` and `open MathlibExtTest.GameTheory.InformationElicitation`.
 
