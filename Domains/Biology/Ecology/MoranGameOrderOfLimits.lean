@@ -2262,4 +2262,228 @@ private theorem G_one_sign_of_add_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
         simp only [this]
     linarith
 
+/-! ### The Nw limit -/
+
+-- For `w > 0`, the weak-selection payoffs `1 + w x` keep the order of the payoffs.
+private theorem weak_lt_iff {w x y : ℝ} (hw : 0 < w) : 1 + w * x < 1 + w * y ↔ x < y := by
+  constructor <;> intro h <;> nlinarith
+
+private theorem weak_le_iff {w x y : ℝ} (hw : 0 < w) : 1 + w * x ≤ 1 + w * y ↔ x ≤ y := by
+  constructor <;> intro h <;> nlinarith
+
+private theorem weak_eq_iff {w x y : ℝ} (hw : 0 < w) : 1 + w * x = 1 + w * y ↔ x = y := by
+  constructor
+  · intro h
+    have : w * x = w * y := by linarith
+    exact mul_left_cancel₀ hw.ne' this
+  · rintro rfl
+    rfl
+
+-- For `a + b = c + d`, the sign of `I(w)` is that of `(a - c) (c - b)`, for every `w > 0` with
+-- positive weak-selection payoffs.
+private theorem G_weak_sign_of_add_eq {a b c d w : ℝ} (hw : 0 < w)
+    (hp : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d)
+    (hsum : a + b = c + d) :
+    (0 < (a - c) * (c - b) → 0 < G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1) ∧
+      ((a - c) * (c - b) < 0 → G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 < 0) ∧
+      ((a - c) * (c - b) = 0 → G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 = 0) := by
+  have hsum' : (1 + w * a) + (1 + w * b) = (1 + w * c) + (1 + w * d) := by
+    linear_combination w * hsum
+  obtain ⟨h1, h2, h3⟩ := G_one_sign_of_add_eq hp.1 hp.2.1 hp.2.2.1 hp.2.2.2 hsum'
+  have key : ((1 + w * a) - (1 + w * b)) ^ 2 - ((1 + w * c) - (1 + w * d)) ^ 2 =
+      4 * w ^ 2 * ((a - c) * (c - b)) := by
+    have hd : d = a + b - c := by linarith
+    subst hd
+    ring
+  have hw2 : 0 < 4 * w ^ 2 := by positivity
+  refine ⟨fun h => h1 (by nlinarith), fun h => h2 (by nlinarith), fun h => h3 (by nlinarith)⟩
+
+-- The Nw expansions from the limits of `ρ_A` as `N → ∞` at fixed small `w > 0`.
+private theorem asympNW_of_tendsto {a b c d : ℝ} {g L₀ : ℝ → ℝ}
+    (hlim : ∀ᶠ w in 𝓝[>] (0 : ℝ), Tendsto
+      (fun N => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) atTop
+      (𝓝 (L₀ w)))
+    (hL : Tendsto (fun w => (L₀ w - g w) / w) (𝓝[>] 0) (𝓝 0)) :
+    AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+      (fun _ w => g w) := by
+  refine ⟨fun N w => (fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 - g w) / w,
+    fun N w hw => ?_, fun w => (L₀ w - g w) / w, ?_, hL⟩
+  · field_simp
+    ring
+  · filter_upwards [hlim] with w hw
+    exact (hw.sub_const (g w)).div_const w
+
+private theorem eventually_weak (a b c d : ℝ) :
+    ∀ᶠ w in 𝓝[>] (0 : ℝ), 0 < w ∧
+      (0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) := by
+  filter_upwards [self_mem_nhdsWithin,
+    eventually_nhdsWithin_of_eventually_nhds (eventually_weak_pos a b c d)] with w hw0 hw
+  exact ⟨hw0, hw⟩
+
+-- `(r / (1 + w b) - s) → r - s` as `w → 0⁺`.
+private theorem tendsto_div_one_add (r b : ℝ) :
+    Tendsto (fun w : ℝ => r / (1 + w * b)) (𝓝[>] 0) (𝓝 r) := by
+  have : Tendsto (fun w : ℝ => r / (1 + w * b)) (𝓝 0) (𝓝 (r / (1 + 0 * b))) :=
+    tendsto_const_nhds.div (tendsto_const_nhds.add (tendsto_id.mul_const b)) (by simp)
+  simp only [zero_mul, add_zero, div_one] at this
+  exact this.mono_left nhdsWithin_le_nhds
+
+-- **Corollary 5, first case.** `ρ_A ∼ (b - d) w + o(w)` in the Nw limit when `b > d` and either
+-- `a + b > c + d`, or `a + b = c + d` and `c > b`.
+private theorem asympNW_first (a b c d : ℝ) (hbd : d < b)
+    (h : c + d < a + b ∨ (a + b = c + d ∧ b < c)) :
+    AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+      (fun _ w => (b - d) * w) := by
+  have hGneg : ∀ᶠ w in 𝓝[>] (0 : ℝ), G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 < 0 := by
+    rcases h with h | ⟨hsum, hbc⟩
+    · exact eventually_G_weak_neg a b c d h
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      exact (G_weak_sign_of_add_eq hw0 hw hsum).2.1 (mul_neg_of_neg_of_pos (by linarith)
+        (by linarith))
+  refine asympNW_of_tendsto (L₀ := fun w => (b - d) * w / (1 + w * b)) ?_ ?_
+  · filter_upwards [hGneg, eventually_weak a b c d] with w hG ⟨hw0, hw⟩
+    have := (largePopulation_G hw.1 hw.2.1 hw.2.2.1 hw.2.2.2).2.2
+      ((weak_lt_iff hw0).2 hbd) (Or.inr hG)
+    convert this using 2
+    ring
+  · have hlim := (tendsto_div_one_add (b - d) b).sub_const (b - d)
+    rw [sub_self] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+    field_simp
+
+-- **Corollary 5, second case.** `ρ_A ∼ (b - d)/2 · w + o(w)` in the Nw limit when `b > d`,
+-- `a + b = c + d` and `b = c`.
+private theorem asympNW_second (a b c d : ℝ) (hbd : d < b) (hsum : a + b = c + d) (hbc : b = c) :
+    AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+      (fun _ w => (b - d) / 2 * w) := by
+  subst c
+  have hda : d = a := by linarith
+  subst d
+  refine asympNW_of_tendsto (L₀ := fun w => (b - a) * w / (2 * (1 + w * b))) ?_ ?_
+  · filter_upwards [eventually_weak a b b a] with w ⟨hw0, hw⟩
+    have hG : G (1 + w * a) (1 + w * b) (1 + w * b) (1 + w * a) 1 = 0 :=
+      (G_weak_sign_of_add_eq hw0 hw (by ring)).2.2 (by ring)
+    have hab : a < b := hbd
+    have := (largePopulation_G hw.1 hw.2.1 hw.2.2.1 hw.2.2.2).2.1
+      ((weak_lt_iff hw0).2 hab) ((weak_lt_iff hw0).2 hab) hG
+    convert this using 2
+    have hsq : √((1 + w * a) * (1 + w * b) / ((1 + w * b) * (1 + w * a))) = 1 := by
+      rw [mul_comm (1 + w * b) (1 + w * a), div_self (mul_pos hw.1 hw.2.1).ne']
+      exact sqrt_one
+    rw [hsq]
+    have h1 : (0 : ℝ) < b - a := by linarith
+    have h2 : 0 < w * (b - a) := mul_pos hw0 h1
+    field_simp
+    ring
+  · have hlim := (tendsto_div_one_add ((b - a) / 2) b).sub_const ((b - a) / 2)
+    rw [sub_self] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [eventually_weak a b b a] with w ⟨hw0, hw⟩
+    field_simp
+
+-- **Corollary 5, third case.** `ρ_A = o(w)` in the Nw limit when `b ≤ d`, or `a + b < c + d`,
+-- or `a + b = c + d` and `c < b`.
+private theorem asympNW_third (a b c d : ℝ)
+    (h : b ≤ d ∨ a + b < c + d ∨ (a + b = c + d ∧ c < b)) :
+    AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+      (fun _ _ => 0) := by
+  have hcase : ∀ᶠ w in 𝓝[>] (0 : ℝ), 1 + w * b ≤ 1 + w * d ∨
+      (1 + w * d < 1 + w * b ∧ 1 + w * a < 1 + w * c ∧
+        0 < G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1) := by
+    rcases le_or_gt b d with hbd | hbd
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      exact Or.inl ((weak_le_iff hw0).2 hbd)
+    · rcases h with h | h | ⟨hsum, hcb⟩
+      · exact absurd h (not_le.2 hbd)
+      · filter_upwards [eventually_G_weak_pos a b c d h, eventually_weak a b c d]
+          with w hG ⟨hw0, hw⟩
+        exact Or.inr ⟨(weak_lt_iff hw0).2 hbd, (weak_lt_iff hw0).2 (by linarith), hG⟩
+      · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+        exact Or.inr ⟨(weak_lt_iff hw0).2 hbd, (weak_lt_iff hw0).2 (by linarith),
+          (G_weak_sign_of_add_eq hw0 hw hsum).1 (mul_pos_of_neg_of_neg (by linarith)
+            (by linarith))⟩
+  refine asympNW_of_tendsto (g := fun _ => 0) (L₀ := fun _ => 0) ?_ (by simp)
+  filter_upwards [hcase, eventually_weak a b c d] with w hc ⟨hw0, hw⟩
+  exact (largePopulation_G hw.1 hw.2.1 hw.2.2.1 hw.2.2.2).1 hc
+
+private theorem not_holdsNW_of' {S : ℕ → ℝ → Prop}
+    (h : ∀ᶠ w in 𝓝[>] (0 : ℝ), ¬ ∀ᶠ N in atTop, S N w) : ¬ HoldsNW S := by
+  rw [holdsNW_iff]
+  intro hS
+  obtain ⟨w, h1, h2⟩ := (hS.and h).exists
+  exact h2 h1
+
+-- **Corollary 7, corrected.** `ρ_A > 1/N` in the Nw limit iff `b > d` and either `a + b > c + d`
+-- or `a + b = c + d` with `b ≤ c`; or `b = d` and `a > c`; or `b = d`, `a = c` and `b > c`.
+private theorem holdsNW_inv_lt_iff (a b c d : ℝ) :
+    HoldsNW (fun N w => 1 / (N : ℝ) <
+        fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+      ((d < b ∧ (c + d < a + b ∨ (a + b = c + d ∧ b ≤ c))) ∨ (b = d ∧ c < a) ∨
+        (b = d ∧ a = c ∧ c < b)) := by
+  -- Theorem 6 at the weak-selection payoffs
+  have hT6 : ∀ w : ℝ, 0 < w → (0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) →
+      ((∀ᶠ N : ℕ in atTop, 1 / (N : ℝ) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+        ((d < b ∧ c ≤ a) ∨
+          (d < b ∧ a < c ∧ G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 ≤ 0) ∨
+          (b = d ∧ c < a) ∨ (b = d ∧ a = c ∧ c < b))) := fun w hw0 hw => by
+    rw [eventually_inv_lt_fixation_iff hw.1 hw.2.1 hw.2.2.1 hw.2.2.2]
+    simp only [weak_lt_iff hw0, weak_le_iff hw0, weak_eq_iff hw0]
+  constructor
+  · intro hS
+    by_contra hnot
+    refine not_holdsNW_of' ?_ hS
+    push Not at hnot
+    obtain ⟨n1, n2, n3⟩ := hnot
+    rcases lt_trichotomy (a + b) (c + d) with hlt | heq | hgt
+    · filter_upwards [eventually_G_weak_pos a b c d hlt, eventually_weak a b c d]
+        with w hG ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      rintro (⟨h1, h2⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2, h3⟩)
+      · linarith
+      · linarith
+      · exact absurd h2 (not_lt.2 (n2 h1))
+      · exact absurd h3 (not_lt.2 (n3 h1 h2))
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      rintro (⟨h1, h2⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2, h3⟩)
+      · linarith
+      · have hcb : c < b := (n1 h1).2 heq
+        have := (G_weak_sign_of_add_eq hw0 hw heq).1 (mul_pos_of_neg_of_neg (by linarith)
+          (by linarith))
+        linarith
+      · exact absurd h2 (not_lt.2 (n2 h1))
+      · exact absurd h3 (not_lt.2 (n3 h1 h2))
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      rintro (⟨h1, h2⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | ⟨h1, h2, h3⟩)
+      · exact absurd (n1 h1).1 (not_le.2 hgt)
+      · exact absurd (n1 h1).1 (not_le.2 hgt)
+      · exact absurd h2 (not_lt.2 (n2 h1))
+      · exact absurd h3 (not_lt.2 (n3 h1 h2))
+  · intro hP
+    rw [holdsNW_iff]
+    rcases hP with ⟨hbd, hgt | ⟨heq, hbc⟩⟩ | ⟨hbd, hca⟩ | ⟨hbd, hac, hcb⟩
+    · filter_upwards [eventually_G_weak_neg a b c d hgt, eventually_weak a b c d]
+        with w hG ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      rcases le_or_gt c a with hca | hac
+      · exact Or.inl ⟨hbd, hca⟩
+      · exact Or.inr (Or.inl ⟨hbd, hac, hG.le⟩)
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      have hac : a < c := by linarith
+      refine Or.inr (Or.inl ⟨hbd, hac, ?_⟩)
+      rcases hbc.lt_or_eq with hbc | hbc
+      · exact ((G_weak_sign_of_add_eq hw0 hw heq).2.1
+          (mul_neg_of_neg_of_pos (by linarith) (by linarith))).le
+      · exact ((G_weak_sign_of_add_eq hw0 hw heq).2.2 (by rw [hbc]; ring)).le
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      exact Or.inr (Or.inr (Or.inl ⟨hbd, hca⟩))
+    · filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      rw [hT6 w hw0 hw]
+      exact Or.inr (Or.inr (Or.inr ⟨hbd, hac, hcb⟩))
+
 #exit
