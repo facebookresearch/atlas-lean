@@ -898,12 +898,13 @@ in any case, holds no trailer.
 
 The held file lists the planned pages on the project's hold lists: every page
 id named in the hold sections of the descriptions of pull requests #10721,
-#15402, #10955 and #11008, read when the batch is made. Each id's line there
-gives the reason it is held (a statement defect found in review, a page awaiting
-a link to a split declaration, or a source still to be checked). A held page
-keeps its planned status in the batch: it is not linked, and the declarations
-that would state it are withheld. It is released from its list when its fix or
-link merges, and the next batch then treats it as any planned page.
+#15402, #10955 and #11008, read when the batch is made; the section's heading,
+or the id's line, gives the reason it is held (a statement defect found in
+review, a page awaiting a link to a split declaration, or a source still to be
+checked). A held page keeps its planned status in the batch: it is not linked,
+and the declarations that would state it are withheld. Once an id leaves its
+list, after a source check or a review, or when its fix or link merges, later
+batches treat its page by the usual rules.
 
 When a candidate is gone or deprecated on `main` when the batch is made, as a
 later pull request in the batch renamed it, the batch also withholds what the pull requests
