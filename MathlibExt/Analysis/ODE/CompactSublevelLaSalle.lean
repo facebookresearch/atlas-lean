@@ -30,7 +30,7 @@ on `ℝ × D` and locally Lipschitz in the state, uniformly in time. Let `V` be 
 `DV(x)[f(t, x)] ≤ 0` for `t ≥ t₀`, and let the sublevel set `K = {x ∈ D | V x ≤ c}` be compact.
 `compact_sublevel_forward_invariance_lasalle` proves two things.
 
-1. Every maximal solution that starts in `K` at time `t₀` exists on `[t₀, ∞)`, keeps `V`
+1. For every `x₀ ∈ K` there is a solution `x` on `[t₀, ∞)` with `x(t₀) = x₀`; it keeps `V`
    nonincreasing and stays in `K`.
 2. If `f` is autonomous, `f(t, x) = g(x)` with `g` Lipschitz on `K`, and `t₀ = 0`, the solutions
    form a continuous semiflow `Flow ℝ≥0 ↥K`, `V` is nonincreasing along its orbits, and
@@ -60,17 +60,20 @@ semigroup law `ϕ (s + t) = ϕ s ∘ ϕ t`; with `t = 0` it is `‖ϕ s x - ϕ s
 which with `‖ϕ s x - ϕ t x‖ ≤ B |s - t|`, where `B` bounds `‖g‖` on the compact set `K`, gives
 joint continuity. The LaSalle conclusions are `Flow.lasalle` on the compact space `↥K`.
 
-The theorem was stated in the former wanted module
-`MathlibExt.Analysis.ODE.CompactSublevelLaSalleWanted`; it keeps its short name and statement
-here. The helper `exists_forward_solution` (part 1) is private.
+The helper `exists_forward_solution` (part 1) is private.
 
 ## References
 
 * E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed.,
   Texts in Applied Mathematics 6, Springer, New York, 1998: Proposition C.3.6 (p. 481), for
   maximal solutions in `ℝⁿ` that stay in a compact set, and Lemma 5.7.8 (p. 226), a weak form of
-  LaSalle's invariance principle. The non-autonomous invariance argument, the Banach-space form,
-  the semiflow and the ω-limit conclusions are derived here.
+  LaSalle's invariance principle.
+* J. P. LaSalle, *Some extensions of Liapunov's second method*, IRE Trans. Circuit Theory 7
+  (1960) 520–527: LaSalle's invariance principle, which gives the ω-limit conclusions, applied
+  here through `Flow.lasalle`.
+
+The non-autonomous continuation and invariance argument, the Banach-space form and the
+semiflow construction are derived here.
 -/
 
 open Filter Set
@@ -152,9 +155,9 @@ Banach space, `D ⊆ E` open, and `f : ℝ × E → E` continuous on `ℝ × D` 
 the state, uniformly in time.
 Let `V : D → ℝ` be `C¹` (encoded as `V : E → ℝ` with `ContDiffOn ℝ 1 V D`), `c ∈ ℝ`, and
 suppose the sublevel set `K = {x ∈ D : V x ≤ c}` is compact. Fix `t₀ ∈ ℝ` with
-`DV(x)[f(t, x)] ≤ 0` for all `t ≥ t₀` and `x ∈ D`. Then (1) for every `x₀ ∈ K` the maximal
-solution of `x' = f(t, x)`, `x(t₀) = x₀`, in `ℝ × D` exists on all of `[t₀, ∞)`,
-`t ↦ V(x(t))` is nonincreasing there, and `x(t) ∈ K` for all `t ≥ t₀`; (2) if moreover `f`
+`DV(x)[f(t, x)] ≤ 0` for all `t ≥ t₀` and `x ∈ D`. Then (1) for every `x₀ ∈ K` there is a
+solution `x` of `x' = f(t, x)` on all of `[t₀, ∞)` with `x(t₀) = x₀` and values in `D`, along
+which `t ↦ V(x(t))` is nonincreasing and `x(t) ∈ K` for all `t ≥ t₀`; (2) if moreover `f`
 is autonomous and Lipschitz on `K`, then for `t₀ = 0` the time-`t` maps form a continuous
 semiflow `ϕ` on `K` with `V` nonincreasing along orbits, and for every `x₀ ∈ K` the ω-limit
 set of `x₀` is nonempty and contained in `M` (the largest forward-invariant subset of
@@ -172,8 +175,10 @@ version of LaSalle's invariance principle.
 Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
 2nd ed., Texts in Applied Mathematics 6, Springer, New York, 1998, numbering of the author's
 online copy of this edition (the version read): Proposition C.3.6 (p. 481) and Lemma 5.7.8
-(p. 226). The non-autonomous invariance argument, the Banach-space form, the semiflow and the
-ω-limit conclusions are derived here. -/
+(p. 226). The ω-limit conclusions are LaSalle's invariance principle: J. P. LaSalle, "Some
+extensions of Liapunov's second method", IRE Trans. Circuit Theory 7 (1960) 520–527. The
+non-autonomous continuation and invariance argument, the Banach-space form and the semiflow
+construction are derived here. -/
 theorem compact_sublevel_forward_invariance_lasalle
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     {D : Set E} (hD : IsOpen D)
