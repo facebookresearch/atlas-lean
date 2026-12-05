@@ -47,9 +47,9 @@ competition among the predators at rate `c ξ`:
 
 (`Params`, `Params.field`). Write `D = 1 + α ξ`. For `ξ > 0`, solutions from positive initial
 densities stay positive and bounded, and for `ξ ≤ D` and `δ < β`, `limsup y ≤ (β - δ) / (c ξ)`
-(`solution_bounds`). Under the standing
-hypotheses `α < 1`, `β > δ α` and `δ / (β - δ α) < ξ < 1 / (1 - α)`, the pest-free state `(0, y*)`
-with `y* = ((β - δ α) ξ - δ) / (c ξ D)` is locally exponentially stable below the threshold
+(`solution_bounds`). Under the standing hypotheses `α < 1`, `β > δ α` and
+`δ / (β - δ α) < ξ < 1 / (1 - α)`, the pest-free state `(0, y*)` with
+`y* = ((β - δ α) ξ - δ) / (c ξ D)` is locally exponentially stable below the threshold
 `c₃* = ((β - δ α) ξ - δ) / (ξ D²)` and a saddle above it; the interior equilibria are the points
 `(x, f(x))`, `f(x) = (1 - x/γ) (D + x)`, with `x` a root in `(0, γ)` of the cubic
 `P(x) = c ξ (γ - x) (D + x)² - γ (β (x + ξ) - δ (D + x))`; above `c₃*` these roots number one or
@@ -70,8 +70,8 @@ equilibria, and for `γ > D` and `c < c₁*` none (`competition_thresholds`).
   `y ≤ (β - δ) / (c ξ) + ε`.
 * `competition_thresholds`: **competition thresholds**. The pest-free state and its
   linearization; item 1 (`c > c₃*`): a saddle, and one or three roots in `(0, γ)` counted with
-  multiplicity; item 2 (`c < c₃*`): local
-  exponential stability, and exactly two interior equilibria for `γ > D` and `c₂* < c < c₃*`;
+  multiplicity; item 2 (`c < c₃*`): local exponential stability, and exactly two interior
+  equilibria for `γ > D` and `c₂* < c < c₃*`;
   item 3 (`γ > D`, `c < c₁*`): no interior equilibrium; and the three parameter sets of the page.
 
 The global statements of the source are stated in
