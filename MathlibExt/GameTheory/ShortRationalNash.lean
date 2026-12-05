@@ -18,15 +18,16 @@ import Mathlib.Tactic
 For an explicit bimatrix game `G` with rational payoffs (`ExplicitBimatrix`, input size
 `G.size`), the integer encoding of `MathlibExt.GameTheory.SupportSystemEncoding` has at most
 `4 * G.size + 2` equations, `4 * G.size + 4` variables and coefficients of absolute value at most
-`2 ^ G.size`. The integer bound `LPBasic.exists_rat_nonneg_mulVec_eq_size_le` then gives a short
-nonnegative rational solution, which decodes to a short solution of the support system.
+`2 ^ G.size`. If the support system has a real solution, the integer bound
+`LPBasic.exists_rat_nonneg_mulVec_eq_size_le` gives a short nonnegative rational solution of the
+encoding. Decoding gives a short rational solution of the support system.
 
 With `K = (9 * G.size + 8) ^ 2`:
 
-* `exists_short_supportSystem`: a support system of `G` with a real solution, for given outer
-  supports `I`, `J`, has a rational solution for the same `I`, `J` whose weights have numerators
-  and denominators of binary length at most `K`, whose free levels `u`, `v` have numerators of
-  binary length at most `2K + 1` and denominators at most `2K`, and whose total size
+* `exists_short_supportSystem`: if the support system for outer supports `I`, `J` has a real
+  solution, it has a rational solution for the same `I`, `J`. Each weight's absolute numerator
+  and denominator use at most `K` bits each. For each payoff level `u`, `v`, the absolute
+  numerator uses at most `2K + 1` bits and the denominator uses at most `2K` bits. The total size
   `Σ ratBitLength xᵢ + Σ ratBitLength yⱼ + ratBitLength u + ratBitLength v` is at most
   `(2 * G.size + 4) * (2K + 1)`.
 * `exists_short_rat_isBimatrixNash`: every explicit bimatrix game has a Nash equilibrium with
@@ -55,11 +56,11 @@ open MathlibExt.GameTheory.SupportEnumeration MathlibExt.GameTheory.LemkeHowsonW
 open ExplicitGame (ratBitLength)
 open scoped Matrix
 
-/-- **Short rational solutions of support systems.** A support system of an explicit bimatrix game
-`G` with a real solution has a rational solution for the same outer supports in which, with
-`K = (9 * G.size + 8) ^ 2`, every weight has numerator and denominator of binary length at most
-`K`, the levels have numerators of binary length at most `2K + 1` and denominators at most `2K`,
-and the total size of `(x, y, u, v)` is at most `(2 * G.size + 4) * (2K + 1)`. -/
+/-- **Short rational solutions of support systems.** If a support system of an explicit bimatrix
+game `G` has a real solution, it has a rational solution for the same outer supports. Write
+`K = (9 * G.size + 8) ^ 2`. Each weight's absolute numerator and denominator use at most `K` bits
+each. Each payoff level's absolute numerator uses at most `2K + 1` bits and its denominator uses
+at most `2K` bits. The total size of `(x, y, u, v)` is at most `(2 * G.size + 4) * (2K + 1)`. -/
 theorem exists_short_supportSystem (G : ExplicitBimatrix) (I : Finset (Fin G.rows))
     (J : Finset (Fin G.cols)) {x : Fin G.rows → ℝ} {y : Fin G.cols → ℝ} {u v : ℝ}
     (h : SupportSystem (realMatrix G.rowPayoff) (realMatrix G.colPayoff) I J x y u v) :
@@ -117,11 +118,11 @@ theorem exists_short_supportSystem (G : ExplicitBimatrix) (I : Finset (Fin G.row
     _ ≤ (2 * G.size + 4) * (2 * K + 1) := Nat.mul_le_mul_right _ hrc
 
 /-- **Short rational Nash equilibria.** Every explicit bimatrix game `G` has a Nash equilibrium
-`(σ, τ)` with rational weights `x`, `y` and rational expected payoffs `u`, `v` such that, with
-`K = (9 * G.size + 8) ^ 2`, every weight has numerator and denominator of binary length at most
-`K`, the payoffs have numerators of binary length at most `2K + 1` and denominators at most `2K`,
-and the total size of `(x, y, u, v)` is at most `(2 * G.size + 4) * (2K + 1)`, a polynomial in
-`G.size`. -/
+`(σ, τ)` with rational weights `x`, `y` and rational expected payoffs `u`, `v`. Write
+`K = (9 * G.size + 8) ^ 2`. Each weight's absolute numerator and denominator use at most `K` bits
+each. Each payoff's absolute numerator uses at most `2K + 1` bits and its denominator uses at
+most `2K` bits. The total size of `(x, y, u, v)` is at most `(2 * G.size + 4) * (2K + 1)`, a
+polynomial in `G.size`. -/
 theorem exists_short_rat_isBimatrixNash (G : ExplicitBimatrix) :
     ∃ (x : Fin G.rows → ℚ) (y : Fin G.cols → ℚ) (u v : ℚ) (σ : StdSimplex ℝ (Fin G.rows))
       (τ : StdSimplex ℝ (Fin G.cols)),

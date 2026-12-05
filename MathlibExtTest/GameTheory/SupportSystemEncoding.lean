@@ -18,9 +18,9 @@ import Mathlib.Tactic
 * A degenerate game `A = B = [[1, 1], [0, 0]]`: a real solution with unequal supports gives a
   rational one; the integer system has the stated size; a support containing the bottom row has
   no nonnegative real solution of the integer system (negative control).
-* Short witnesses: for the degenerate game, `exists_short_rat_isBimatrixNash` gives an equilibrium
-  with weights of at most `58564` bits; for the signed game, `exists_short_supportSystem` bounds
-  both payoff levels.
+* Short witnesses: for the degenerate game, `exists_short_rat_isBimatrixNash` bounds each weight's
+  numerator and denominator by `58564` bits each. For the signed game, `exists_short_supportSystem`
+  bounds the bit lengths of the absolute numerators of both payoff levels.
 * A signed zero-sum game with fractional entries: its equilibrium has a negative column level,
   so the encoding uses the negative part `v⁻`; the integer system is solved by the encoding and
   decodes back to the same witness.
@@ -150,15 +150,15 @@ example :
   refine ⟨(intMatrix_mulVec_encode h).2, ?_, ?_, decode_encode.2.2.2⟩ <;>
     norm_num [encode]
 
-/-- A decoded level of two `k`-bit parts has a `(2k+1)`-bit numerator and a `2k`-bit
-denominator: here `31/43 - 0`. -/
+/-- For `31/43 - 0`, the absolute numerator uses at most `13` bits and the denominator uses at
+most `12` bits, by the difference bound with `k = 6`. -/
 example : ((31 / 43 : ℚ) - 0).num.natAbs.size ≤ 2 * 6 + 1 ∧ ((31 / 43 : ℚ) - 0).den.size ≤ 2 * 6 :=
   size_sub_le (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-! ### Short rational equilibria of the two games -/
 
-/-- The degenerate game has a Nash equilibrium with rational weights of at most
-`(9 * 26 + 8) ^ 2 = 58564` bits each, and rational payoffs. -/
+/-- The degenerate game has a Nash equilibrium with rational weights. In lowest terms, each
+weight's numerator and denominator use at most `(9 * 26 + 8) ^ 2 = 58564` bits each. -/
 example : ∃ (x y : Fin 2 → ℚ) (σ τ : Convexity.StdSimplex ℝ (Fin 2)),
     (⇑σ.weights = fun i => (x i : ℝ)) ∧ (⇑τ.weights = fun j => (y j : ℝ)) ∧
     LemkeHowsonWanted.IsBimatrixNash degenerate.realRowPayoff degenerate.realColPayoff σ τ ∧
@@ -170,9 +170,9 @@ example : ∃ (x y : Fin 2 → ℚ) (σ τ : Convexity.StdSimplex ℝ (Fin 2)),
   rw [hs] at hx hy
   exact ⟨x, y, σ, τ, hσ, hτ, hN, hx, hy⟩
 
-/-- For the signed game the short-witness theorem applies at the full supports, starting from
-the real solution given by the cast of `signed_supportSystem`; the levels it returns are short
-even though the column level is negative. -/
+/-- For the signed game with full outer supports, the cast of `signed_supportSystem` supplies a
+real solution. The rational solution given by `exists_short_supportSystem` has an absolute
+numerator of at most `2 * (9 * signed.size + 8) ^ 2 + 1` bits for each payoff level. -/
 example : ∃ (x' y' : Fin 2 → ℚ) (u' v' : ℚ),
     SupportSystem signed.rowPayoff signed.colPayoff Finset.univ Finset.univ x' y' u' v' ∧
     u'.num.natAbs.size ≤ 2 * (9 * signed.size + 8) ^ 2 + 1 ∧
