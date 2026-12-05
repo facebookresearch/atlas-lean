@@ -50,8 +50,9 @@ the family works over `ℝ` as well as over `ℂ`.
 
 ## Main results
 
-* `exists_conjStarAlgEquiv_oneDesign`: a finite unitary `1`-design realising the completely
-  depolarizing channel exists.
+* `exists_conjStarAlgEquiv_oneDesign`: on every nontrivial finite-dimensional inner product space
+  over `𝕜 = ℝ` or `ℂ`, a finite unitary `1`-design realising the completely depolarizing channel
+  exists.
 -/
 
 @[expose] public section

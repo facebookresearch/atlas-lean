@@ -54,7 +54,7 @@ private theorem trace_proj : LinearMap.trace ℝ Plane (proj : Plane →ₗ[ℝ]
 private theorem trace_shift : LinearMap.trace ℝ Plane (shift : Plane →ₗ[ℝ] Plane) = 0 := by
   simp [shift, InnerProductSpace.trace_rankOne, EuclideanSpace.inner_single_left]
 
-/-- The projection is not a multiple of the identity: it maps `(0, 1)` to `0`. -/
+/-- The projection is not a multiple of the identity: it fixes `(1, 0)` and maps `(0, 1)` to `0`. -/
 private theorem proj_ne_smul_one (c : ℝ) : proj ≠ c • 1 := by
   intro h
   have h₀ := congrArg (fun T : Plane →L[ℝ] Plane => (T e₀) 0) h
@@ -84,18 +84,16 @@ the idempotent projection to an idempotent, while `(tr proj / 2) • 1 = (1 / 2)
 example (U : Plane ≃ₗᵢ[ℝ] Plane) :
     U.conjStarAlgEquiv proj ≠
       (LinearMap.trace ℝ Plane (proj : Plane →ₗ[ℝ] Plane) / (Module.finrank ℝ Plane : ℝ)) • 1 := by
-  rw [trace_proj, finrank_plane]
+  rw [trace_proj, finrank_plane, Nat.cast_ofNat]
   intro h
   have hidem : proj * proj = proj := by
     rw [ContinuousLinearMap.mul_def, proj, InnerProductSpace.rankOne_comp_rankOne]
     simp
-  have key : ((1 : ℝ) / (2 : ℕ)) • (1 : Plane →L[ℝ] Plane) =
-      ((1 : ℝ) / (2 : ℕ) * ((1 : ℝ) / (2 : ℕ))) • 1 := by
-    calc ((1 : ℝ) / (2 : ℕ)) • (1 : Plane →L[ℝ] Plane) = U.conjStarAlgEquiv proj := h.symm
+  have key : (1 / 2 : ℝ) • (1 : Plane →L[ℝ] Plane) = (1 / 2 * (1 / 2) : ℝ) • 1 :=
+    calc (1 / 2 : ℝ) • (1 : Plane →L[ℝ] Plane) = U.conjStarAlgEquiv proj := h.symm
       _ = U.conjStarAlgEquiv (proj * proj) := by rw [hidem]
       _ = U.conjStarAlgEquiv proj * U.conjStarAlgEquiv proj := map_mul _ _ _
-      _ = ((1 : ℝ) / (2 : ℕ) * ((1 : ℝ) / (2 : ℕ))) • 1 := by
-        rw [h, smul_mul_smul_comm, one_mul]
+      _ = (1 / 2 * (1 / 2) : ℝ) • 1 := by rw [h, smul_mul_smul_comm, one_mul]
   have := congrArg (fun T : Plane →L[ℝ] Plane => (T e₀) 0) key
   norm_num at this
 
