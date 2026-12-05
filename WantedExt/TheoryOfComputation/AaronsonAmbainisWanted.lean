@@ -29,8 +29,8 @@ namespace Cslib.AaronsonAmbainisWanted
 open BooleanCube
 
 /-- **The Aaronson-Ambainis conjecture.** There are universal constants `c, C > 0`
-such that for every `d ≥ 1`, every multilinear polynomial `p : {±1}ⁿ → [0, 1]`
-of degree at most `d` has a variable `i` with influence
+such that for every `d ≥ 1` and every `n ≥ 1`, every multilinear polynomial
+`p : {±1}ⁿ → [0, 1]` of degree at most `d` has a variable `i` with influence
 `Infᵢ(p) = 𝔼ₓ[(p(x) - p(x^{⊕i}))²] / 4 ≥ c (Var[p] / d)^C`, where `x^{⊕i}` is `x`
 with its `i`-th coordinate flipped, and the expectation and variance are uniform
 over the cube.
