@@ -1,12 +1,12 @@
 # Frontier Seminar: Two Open Problems in Algorithmic Contract Design
 
-*Status checked 2026-12-04. "Open" means two things: the cited source lists the question as open, and our search through that date found no resolution. That is evidence, not proof. Labels: **Settled (refereed)**, **Settled (preprint)**, **Open (as stated in source)**, **Not established**. Scope: frontier material only; it assumes the core course's hidden-action and multi-agent binary-action models.*
+*Status checked 2026-12-04. "Open" means two things: the cited source lists the question as open, and our search through that date found no resolution. That is evidence, not proof. Labels: **Settled (refereed)**, **Reported in a preprint**, **Open (as stated in source)**, **Not established**. Scope: frontier material only; it assumes the core course's hidden-action and multi-agent binary-action models.*
 
-**Not open any more (context only).**
-- Approximation schemes for gross-substitutes rewards in the multi-agent binary-action model. **Settled (preprint):** [arXiv:2609.34665](https://arxiv.org/abs/2609.34665).
+**Recent preprint results (context only).** We cite the authors' preprint statements separately from the refereed results below. Neither is an open problem assigned in this seminar.
+- Approximation schemes for gross-substitutes rewards in the multi-agent binary-action model. **Reported in a preprint:** [arXiv:2609.34665](https://arxiv.org/abs/2609.34665).
   - Thm 3.1: the problem is APX-complete for explicitly represented OXS rewards, so there is no PTAS for gross substitutes unless P = NP.
   - Thm 4.1: weighted matroid rank rewards admit an EPTAS under value-oracle access.
-- Minimax regret for online bounded contracts with outcome feedback. **Settled (preprint), claimed:** [arXiv:2609.20353](https://arxiv.org/abs/2609.20353), Thms 3.1–3.2.
+- Minimax regret for online bounded contracts with outcome feedback. **Reported in a preprint:** [arXiv:2609.20353](https://arxiv.org/abs/2609.20353), Thms 3.1–3.2.
   - For every fixed number m ≥ 2 of outcomes (null outcome included), the regret is Θ̃_m(T^{m/(m+1)}).
   - This holds under that paper's Assumption 2.1: a response selection fixed before learning.
 
@@ -116,13 +116,13 @@ Each cited result holds for its own source's definitions.
 **Exercise B (10 points): what two-outcome best replies do and do not reveal.** Two outcomes: success and failure. Actions k have cost c_k ≥ 0 and success probability q_k, and some action has zero cost. A bounded contract (t_S, t_F) ∈ [0,1]^2 has difference s = t_S − t_F ∈ [−1,1]. Instance I has actions (c, q) = (0, 0.2) and (0.1, 0.6). Instance I' adds (0.25, 0.7). Rewards are 1 for success and 0 for failure.
 - (a) (3 pts)
   - Show that the best-response set depends on (t_S, t_F) only through s.
-  - Then let the selector choose action 1 when t_F = 0 and action 2 otherwise. Give two contracts with the same s at which actions 1 and 2 tie, but the selected action differs.
+  - At a tie between actions 1 and 2, let the selector choose action 1 when t_F = 0 and action 2 otherwise. Give two contracts with the same s at which the actions tie but the selected action differs.
 - (b) (2 pts) Show that if s < s', i is a best response at s and j at s', then q_i ≤ q_j.
 - (c) (5 pts) Compare the two instances.
   - Show that for every s ∈ [−1,1] the two instances have the same best-response set.
-  - Conclude that if both instances use the same selection on their common maximizing actions, every bounded contract induces the same outcome law. So no learner using bounded contracts can tell them apart, and their optimal bounded values are equal.
+  - Conclude that if both instances use the same selection on their common maximizing actions, every bounded contract induces the same outcome law and expected profit. No learner using bounded contracts can tell them apart, and the supremum of profit over bounded contracts is the same in both instances.
   - Show that if the two selections differ at s = 0.25, the outcome laws differ.
-  - Find OPT for instance I and the contract attaining it.
+  - For the final question, use principal-favorable tie-breaking, not the selector from (a). What is the maximum expected profit in instance I, and which contract attains it?
 
 *Key.*
 - (a) The agent's utility is t_F + s·q_k − c_k, and t_F is common to all actions.
@@ -134,7 +134,8 @@ Each cited result holds for its own source's definitions.
   - for s ∈ [0.5, 1], action 2 beats it by 0.15 − 0.1s ≥ 0.05.
   - So the best-response sets coincide, and with the same selection the outcome laws coincide.
   - At s = 0.25 the set is {action 1, action 2}. Selecting action 1 in one instance and action 2 in the other gives success probabilities 0.2 and 0.6.
-  - OPT for instance I: pay 0.25 on success and 0 on failure, with the tie broken for the principal. Revenue is 0.6·0.75 = 0.45, against 0.2 for action 1.
+  - Under principal-favorable tie-breaking, `(t_S, t_F) = (0.25, 0)` selects action 2. At this same contract, principal profit is `0.45` from action 2 and `0.15` from action 1. Action 1 can earn at most `0.2`, attained at the zero wage. Action 2 is a best response only if `s ≥ 0.25`, so its profit `0.6(1 − s) − t_F` is at most `0.45`. The displayed contract therefore attains OPT.
+  - With the selector from (a), `0.45` is only a supremum: equality in the action-2 bound requires `s = 0.25` and `t_F = 0`, where that selector chooses action 1. Paying just over `0.25` on success and zero on failure makes action 2 strict and approaches `0.45` from below.
   - Unbounded contracts can separate the instances: at s = 2 the added action gives 1.15, action 2 gives 1.1 and action 1 gives 0.4.
 
 ---
