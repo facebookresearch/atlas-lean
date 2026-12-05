@@ -143,8 +143,8 @@ public lemma coeff_mem_coeffIdeal (s : 𝟙_ X.Modules ⟶ M) (U : X.Opens)
     (φ : M.restrict U.ι ⟶ 𝟙_ (U : Scheme.{u}).Modules) : coeff s U φ ∈ coeffIdeal s U :=
   Ideal.subset_span ⟨φ, rfl⟩
 
-/-- The ideal sheaf of the zero scheme of `s`, the smallest ideal sheaf that contains, on each
-affine open `U`, the elements `φ (s|_U)` for all `φ : M|_U ⟶ 𝒪_U`. -/
+/-- The ideal sheaf of the zero scheme of `s`, the infimum of the ideal sheaves that contain, on
+each affine open `U`, the elements `φ (s|_U)` for all `φ : M|_U ⟶ 𝒪_U`. -/
 @[expose] public def zeroSchemeIdeal (s : 𝟙_ X.Modules ⟶ M) : X.IdealSheafData :=
   sInf {J : X.IdealSheafData | ∀ U : X.affineOpens, coeffIdeal s U.1 ≤ J.ideal U}
 
