@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/FareyNumeratorFormula.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "79c767a052c4b5f59a817755928b59960dfebb7066e60850743bb5589cec5ff0", "rationale": "Move the numerator count and its formula from WantedExt/NumberTheory/FareyNumeratorWanted.lean when proving the formula, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/FareyNumeratorWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove fareyNumeratorCountBelow_inv_formula and move its counting definition and proved lemmas here without changing their statements. Also: Expose the existing Möbius count of coprime integers above a multiple for the rank formula. Also: State the coprime count above a multiple explicitly in its docstring."}
+  ]
+}

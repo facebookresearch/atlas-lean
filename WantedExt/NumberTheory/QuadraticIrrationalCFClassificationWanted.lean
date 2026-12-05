@@ -14,59 +14,19 @@ public import MathlibExt.NumberTheory.QuadraticIrrationalCFClassification
 public import WantedExt.NumberTheory.QuadraticIrrationalCFNonexistenceWanted
 
 /-!
-# Existence of continued fractions of `√d` and `(1 + √d)/2` with a given period (statements)
+# Fundamental unit from the period of `√d` (statement)
 
-Statement-only targets from Jun Ho Lee, *Classification for Existence of the Continued Fraction
-Expansions of √D and (1 + √D)/2*. They reuse the notation of the same author's
-`QuadraticIrrationalCFNonexistenceWanted`: for a symmetric sequence of positive integers
-`a₁, …, a_{l-1}`, `q_j = convergentDen a j` is the denominator of the `j`-th convergent of
-`[a₀; a₁, …]`, `r_j = convergentDen (fun n => a (n + 1)) (j - 1)` (for `j ≥ 1`) is the
-denominator of the `j`-th convergent `q_j / r_j` of `[a₁; a₂, …]`, and
-`HasPeriodicCF x a₀ a l c` says `x = [a₀; a₁, …, a_{l-1}, c]` with that period. `d` ranges
-over positive nonsquare integers.
+Statement-only target from Jun Ho Lee, *Classification for Existence of the Continued Fraction
+Expansions of √D and (1 + √D)/2*, INTEGERS 24 (2024), Article A50, Theorem 1, stated with
+Mathlib's regular continued fraction `GenContFract.of √d` and its convergents. The existence
+criteria for `√d` and `(1 + √d)/2` with a given symmetric period are proved in
+`MathlibExt.NumberTheory.QuadraticIrrationalCFClassification`, which this module publicly
+imports.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Parity criterion for $\sqrt{d}$ with a given symmetric period.** Let $l \ge 3$ and let
-$a_1, \dots, a_{l-1}$ be positive integers with $a_i = a_{l-i}$ for $1 \le i < l$. Let $q_j$ be the
-denominator of the $j$-th convergent of $[a_0; a_1, a_2, \dots]$ (so $q_0 = 1$, $q_1 = a_1$ and
-$q_{j+2} = a_{j+2} q_{j+1} + q_j$), and let $r_{l-2}$ be the denominator of the $(l-3)$-th
-convergent of $[a_1; a_2, a_3, \dots]$. There are natural numbers $d$ and $a_0$ with $d$ not a
-perfect square and $\sqrt{d} = [a_0; \overline{a_1, \dots, a_{l-1}, 2a_0}]$ if and only if
-$q_{l-1}$ is odd, or $q_{l-1}$ and $r_{l-2}$ are even and $q_{l-2}$ is odd.
-
-Source: Jun Ho Lee, *Classification for Existence of the Continued Fraction Expansions of √D and
-(1 + √D)/2*, INTEGERS 24 (2024), Article A50, Proposition 1 (`integers-2024-A50-prop-1`). -/
-public theorem_wanted sqrt_hasPeriodicCF_exists_iff_parity (l : ℕ) (hl : 3 ≤ l) (a : ℕ → ℕ)
-    (hpos : ∀ i, 1 ≤ i → i < l → 0 < a i)
-    (hsymm : ∀ i, 1 ≤ i → i < l → a i = a (l - i)) :
-    (∃ d a₀ : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) a₀ a l (2 * a₀)) ↔
-      Odd (convergentDen a (l - 1)) ∨
-        (Even (convergentDen a (l - 1)) ∧ Even (convergentDen (fun n => a (n + 1)) (l - 3)) ∧
-          Odd (convergentDen a (l - 2)))
-
-/-- **Existence of $(1 + \sqrt{d})/2$ with a given symmetric period.** Let $l$ be a natural number
-and $a_1, \dots, a_{l-1}$ positive integers with $a_i = a_{l-i}$ for $1 \le i < l$. If $l$ is odd,
-there are natural numbers $d$ and $a_0$ with $d \equiv 1 \pmod 4$, $d$ not a perfect square, and
-$(1 + \sqrt{d})/2 = [a_0; \overline{a_1, \dots, a_{l-1}, 2a_0 - 1}]$. If $l$ is even and positive,
-such $d$ and $a_0$ exist if and only if $a_{l/2}$ is odd.
-
-Source: Jun Ho Lee, *Classification for Existence of the Continued Fraction Expansions of √D and
-(1 + √D)/2*, INTEGERS 24 (2024), Article A50, Theorem 3 (`integers-2024-A50-thm-3`). -/
-public theorem_wanted half_one_add_sqrt_hasPeriodicCF_exists_classification (l : ℕ)
-    (a : ℕ → ℕ) (hpos : ∀ i, 1 ≤ i → i < l → 0 < a i)
-    (hsymm : ∀ i, 1 ≤ i → i < l → a i = a (l - i)) :
-    (Odd l →
-      ∃ d a₀ : ℕ, d % 4 = 1 ∧ ¬IsSquare d ∧
-        HasPeriodicCF ((1 + √(d : ℝ)) / 2) a₀ a l (2 * a₀ - 1)) ∧
-    (Even l → 0 < l →
-      ((∃ d a₀ : ℕ, d % 4 = 1 ∧ ¬IsSquare d ∧
-          HasPeriodicCF ((1 + √(d : ℝ)) / 2) a₀ a l (2 * a₀ - 1)) ↔
-        Odd (a (l / 2))))
-
 
 /-- **Fundamental unit from the period of $\sqrt{d}$.** Let $d \ge 2$ be a squarefree integer, let
 $\varepsilon$ be the least real number $u > 1$ of the form $u = (x + y\sqrt{d})/2$ with
