@@ -69,16 +69,16 @@ and `g` are positive on `(0, ∞)`, so the Lyapunov functions are defined; `h(S)
 sign of `S - S*`; `g(I) / I` is nonincreasing on `(0, ∞)`, which gives (4.5) and
 `g(I) ≤ g'(0) I`; the partial derivatives `∂V/∂S = 1 - h(S*) / h(S)` and
 `∂V/∂I = B (1 - g(I*) / g(I))` of the Lyapunov function (4.4) increase strictly, so `Q*` is its
-only extremum; and the equilibrium equations (4.3) have exactly one solution with `I* > 0` when
-`R₀ > 1` and none when `R₀ ≤ 1`. Not all of these are proved here. Proved here and in
+only extremum; and the equilibrium equations (4.3) have exactly one solution with `S* ≥ 0` and
+`I* > 0` when `R₀ > 1` and none when `R₀ ≤ 1`. Not all of these are proved here. Proved here and in
 `MathlibExt.Analysis.ODE.LyapunovIntegral` are: `h` and `g` are positive on `(0, ∞)`
 (`Incidence.h_pos`, `Incidence.g_pos`); `g(I) / I` is nonincreasing (`Incidence.g_mul_le_g_mul`),
 which gives (4.5), and with it the sign of the term of the Lyapunov derivative that (4.5) controls
 (`Incidence.g_cross_nonneg`), and `g(I) ≤ g'(0) I` (`Incidence.g_le_slopeAtZero_mul`); the integral
 terms of (4.4) decrease strictly below their base point and increase strictly above it
 (`lyapunovIntegral_strictAntiOn`, `lyapunovIntegral_strictMonoOn`); and, for the SIR model, (4.3)
-has no solution with `I* > 0` when `R₀ ≤ 1` (`sir_eq_of_field_eq_zero`) and exactly one when
-`R₀ > 1` (`sir_exists_endemic`), and for the SEIR model, none when `R₀ ≤ 1`
+has no solution with `S* ≥ 0` and `I* > 0` when `R₀ ≤ 1` (`sir_eq_of_field_eq_zero`) and exactly
+one when `R₀ > 1` (`sir_exists_endemic`), and for the SEIR model, none when `R₀ ≤ 1`
 (`seir_eq_of_field_eq_zero`). The sign of `h(S) - h(S*)` is the strict monotonicity of `h` itself.
 
 The incidence functions are only constrained on `[0, ∞)`, so the models are considered on the
@@ -155,16 +155,16 @@ For the disease-free case of the SEIR model, with `B = (θ + μ) / θ`, the Lyap
 `V(S, E, I) = Φ(S) + E + B I` is, up to a constant, the source's `U`. Along the field, at `S > 0`
 and `I ≥ 0`, its derivative is `μ (1 - S) (1 - h(1) / h(S)) + h(1) g(I) - B (δ + μ) I`, since
 `B θ = θ + μ`, so `R₀ ≤ 1` bounds it by `-μ (S - 1) (1 - h(1) / h(S))` (`seir_lyapunov_deriv_le`).
-The susceptible fraction is positive at every time `t > 0` (`seir_fst_pos`), it stays below
-`1 + max (S(0) - 1) 0` (`susceptible_le`), and `S'` is bounded with it (`abs_susceptible_deriv_le`).
-Lyapunov stability follows from the behaviour of `Φ` near `1` (`seir_lyapunovStable`). For
-attraction with `S(0) > 0`, the dissipation gives `S → 1` and `V → L ≥ 0`, so `Q = E + B I` tends to
-`L`. If `L > 0`, then `I' = θ Q - (θ + δ + 2 μ) I` is eventually at least `θ L / 4` wherever
-`I ≤ θ L / (4 (θ + δ + 2 μ))`, so `I` eventually stays above that level, and `S'` would eventually
-stay below `-h(1) g(θ L / (4 (θ + δ + 2 μ))) / 2`, against `S > 0`. So `L = 0`, and `E, I → 0`
-(`seir_tendsto_of_fst_pos`). Any other solution is treated from time `1` on (`seir_tendsto`). The
-equilibrium is unique as for the SIR model, since at an equilibrium with `I > 0`, `S < 1` and
-`h(S) g(I) = B (δ + μ) I` (`seir_eq_of_field_eq_zero`).
+Along a solution in the closed orthant, the susceptible fraction is positive at every time `t > 0`
+(`seir_fst_pos`), it stays below `1 + max (S(0) - 1) 0` (`susceptible_le`), and `S'` is bounded with
+it (`abs_susceptible_deriv_le`). Lyapunov stability follows from the behaviour of `Φ` near `1`
+(`seir_lyapunovStable`). For attraction with `S(0) > 0`, the dissipation gives `S → 1` and
+`V → L ≥ 0`, so `Q = E + B I` tends to `L`. If `L > 0`, then `I' = θ Q - (θ + δ + 2 μ) I` is
+eventually at least `θ L / 4` wherever `I ≤ θ L / (4 (θ + δ + 2 μ))`, so `I` eventually stays above
+that level, and `S'` would eventually stay below `-h(1) g(θ L / (4 (θ + δ + 2 μ))) / 2`, against
+`S > 0`. So `L = 0`, and `E, I → 0` (`seir_tendsto_of_fst_pos`). Any other solution is treated from
+time `1` on (`seir_tendsto`). The equilibrium is unique as for the SIR model, since at an
+equilibrium with `I > 0`, `S < 1` and `h(S) g(I) = B (δ + μ) I` (`seir_eq_of_field_eq_zero`).
 
 The lemmas on the Lyapunov integral take any function `φ` continuous, positive and strictly
 increasing on `(0, ∞)`, so that they apply to `h` and to `g` alike.
@@ -768,7 +768,8 @@ theorem sir_tendsto_of_fst_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 �
   have hW0 : ∀ t, 0 ≤ t → 0 ≤ W t := fun t ht =>
     add_nonneg (lyapunovIntegral_nonneg hc hp hm one_pos (hS t ht)) (hI t ht)
   have hanti : AntitoneOn W (Ici 0) := sir_lyapunov_antitoneOn hinc hμ hδ hR0 hx hD h0
-  -- bounds: `S ≤ B`, `I ≤ W(0)` and `|S'| ≤ M`
+  -- bounds: `S ≤ 1 + max (S(0) - 1) 0` (`susceptible_le`), `I ≤ W(0)`, and a bound on `|S'|`
+  -- (`abs_susceptible_deriv_le`)
   set S' : ℝ → ℝ := fun t => μ - h (x t).1 * g (x t).2 - μ * (x t).1 with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (x s).1) (S' t) (Ici 0) t := fun t ht =>
     sir_hasDerivWithinAt_fst hx ht
@@ -1033,34 +1034,21 @@ theorem sir_endemic_tendsto_of_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 
   have hW0 : ∀ t, 0 ≤ t → 0 ≤ W t := fun t ht =>
     add_nonneg (lyapunovIntegral_nonneg hch hph hmh he1 (hpos t ht).1)
       (lyapunovIntegral_nonneg hcg hpg hmg he2 (hpos t ht).2)
-  -- bounds: `S, I ≤ B` and `|S'| ≤ M`
+  -- bounds: `S, I ≤ 1 + max (S(0) + I(0) - 1) 0` (`sir_fst_add_snd_le`), and a bound on `|S'|`
+  -- (`abs_susceptible_deriv_le`)
   set S' : ℝ → ℝ := fun t => μ - h (x t).1 * g (x t).2 - μ * (x t).1 with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (x s).1) (S' t) (Ici 0) t := fun t ht =>
     sir_hasDerivWithinAt_fst hx ht
   set B := 1 + max ((x 0).1 + (x 0).2 - 1) 0 with hB
-  have hB0 : 0 ≤ B := by
-    have := le_max_right ((x 0).1 + (x 0).2 - 1) 0
-    linarith
   have hSB : ∀ t, 0 ≤ t → (x t).1 ≤ B := fun t ht => by
     have := sir_fst_add_snd_le hμ hδ hx hD ht
     linarith [(hpos t ht).2]
   have hIB : ∀ t, 0 ≤ t → (x t).2 ≤ B := fun t ht => by
     have := sir_fst_add_snd_le hμ hδ hx hD ht
     linarith [(hpos t ht).1]
-  set M := μ + μ * B + h B * g B with hM
-  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := fun t ht => by
-    obtain ⟨hSt, hIt⟩ := hpos t ht
-    have hhS : h (x t).1 ≤ h B := hinc.h_le hSt.le (hSB t ht)
-    have hgI : g (x t).2 ≤ g B := hinc.g_le hIt.le (hIB t ht)
-    have hhS0 := hinc.h_nonneg hSt.le
-    have hgI0 := hinc.g_nonneg hIt.le
-    have hprod : h (x t).1 * g (x t).2 ≤ h B * g B := mul_le_mul hhS hgI hgI0 (hhS0.trans hhS)
-    have hprod0 : 0 ≤ h (x t).1 * g (x t).2 := mul_nonneg hhS0 hgI0
-    have hμS : μ * (x t).1 ≤ μ * B := mul_le_mul_of_nonneg_left (hSB t ht) hμ.le
-    have hμS0 : 0 ≤ μ * (x t).1 := mul_nonneg hμ.le hSt.le
-    have hμB : 0 ≤ μ * B := mul_nonneg hμ.le hB0
-    rw [abs_le]
-    constructor <;> simp only [hS', hM] <;> linarith
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ μ + μ * B + h B * g B := fun t ht =>
+    abs_susceptible_deriv_le hinc hμ (hpos t ht).1.le (hSB t ht) (hinc.g_nonneg (hpos t ht).2.le)
+      (hinc.g_le (hpos t ht).2.le (hIB t ht))
   -- `S → S*`, and `W` converges, to some `L ≥ 0`
   obtain ⟨hS1, L, hL0, hWL⟩ := tendsto_of_dissipation hph hmh he1 hμ hSw
     (fun t ht => (hpos t ht).1) hSM hWw hW0 hWle
@@ -1487,7 +1475,8 @@ theorem seir_tendsto_of_fst_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 �
     simp only [hW]
     linarith [hE t ht, hI t ht]
   have hanti : AntitoneOn W (Ici 0) := seir_lyapunov_antitoneOn hinc hμ hδ hθ hR0 hx hD h0
-  -- bounds: `S ≤ 1 + max (S(0) - 1) 0`, `I ≤ W(0)` and `|S'| ≤ M`
+  -- bounds: `S ≤ 1 + max (S(0) - 1) 0` (`susceptible_le`), `I ≤ W(0)`, and a bound on `|S'|`
+  -- (`abs_susceptible_deriv_le`)
   set S' : ℝ → ℝ := fun t => μ - h (x t).1 * g (x t).2.2 - μ * (x t).1 with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (x s).1) (S' t) (Ici 0) t := fun t ht =>
     seir_hasDerivWithinAt_fst hx ht
@@ -1661,10 +1650,10 @@ equilibrium `(1, 0, 0)` is the only equilibrium in the closed nonnegative orthan
 Lyapunov stable for and attracts every solution in the closed nonnegative orthant.
 
 Source: Korobeinikov and Maini (2005), Lemma 3.8, which states for the SEIRS model (3.6), of which
-(4.2) is the case `α = 0`, `N = 1`, that the infection-free equilibrium is then the only nonnegative
-one and omits the proof, and Theorem 4.1, whose proof of (ii) for the SEIR model computes the
-derivative of the Lyapunov function `U(S, E, I) = S - h(1) ∫ₐˢ dτ / h(τ) + E + B I`, with
-`B = (θ + μ) / θ` and `a` a small positive lower limit, along (4.2), bounds it through
+(4.2) is the case `α = 0`, `N = 1`, that the infection-free equilibrium is, when `R₀ ≤ 1`, the only
+nonnegative one and omits the proof, and Theorem 4.1, whose proof of (ii) for the SEIR model
+computes the derivative of the Lyapunov function `U(S, E, I) = S - h(1) ∫ₐˢ dτ / h(τ) + E + B I`,
+with `B = (θ + μ) / θ` and `a` a small positive lower limit, along (4.2), bounds it through
 `g(I) / I ≤ g'(0)` and `R₀ ≤ 1`, and concludes by the asymptotic stability theorem. Derived here:
 the proof that `(1, 0, 0)` is the only equilibrium in the closed orthant, and the convergence
 argument, which replaces the asymptotic stability theorem by a dissipation estimate and a lower
