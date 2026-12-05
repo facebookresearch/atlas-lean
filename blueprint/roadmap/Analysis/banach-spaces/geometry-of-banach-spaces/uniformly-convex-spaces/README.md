@@ -9,3 +9,5 @@
 ## Further constructions and comparisons
 
 - [Uniform convexity implies reflexivity](milman-pettis.md)
+
+- [Finite representability](finite-representability/README.md)

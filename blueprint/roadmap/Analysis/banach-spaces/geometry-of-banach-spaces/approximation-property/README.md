@@ -11,3 +11,17 @@
 - [Cotype of a Banach space and its dual under the approximation property](cotype-of-a-space-and-its-dual-characterizes-k-convexity.md)
 - [Bounded approximation obstructions for discrete Lipschitz-free spaces](discrete-lipschitz-free-obstructions.md)
 - [Quantitative bounded-approximation renorming of real ℓ¹](quantitative-l-one-renorming.md)
+
+## Further constructions and comparisons
+
+- [A Schauder basis gives BAP](schauder-basis-implies-bap.md)
+- [BAP implies the approximation property](bounded-approximation-implies-ap.md)
+- [BAP is invariant under Banach isomorphisms](bap-linear-isomorphism-invariance.md)
+- [Bounded pointwise convergence is uniform on compact sets](bounded-pointwise-compact-uniform-convergence.md)
+- [Enflo counterexample](enflo-counterexample/README.md)
+- [MAP implies BAP](metric-approximation-implies-bap.md)
+- [Tensor trace obstructions](tensor-trace-obstructions/README.md)
+- [The bounded approximation property](bounded-approximation-property.md)
+- [The lambda-bounded approximation property](lambda-bounded-approximation-property.md)
+- [The metric approximation property](metric-approximation-property.md)
+- [The separable BAP sequence criterion](separable-bap-sequence-criterion.md)

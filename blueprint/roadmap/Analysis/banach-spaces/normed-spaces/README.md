@@ -6,3 +6,7 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Finite-dimensional normed spaces](finite-dimensional-normed-spaces/README.md)
 - [Path connectedness in normed spaces](path-connectedness-in-normed-spaces/README.md)
 - [Unitization and completion of normed algebras](unitization-and-completion-of-normed-algebras/README.md)
+
+## Further constructions and comparisons
+
+- [Real and complex Banach-space conventions](real-or-complex-banach-space.md)

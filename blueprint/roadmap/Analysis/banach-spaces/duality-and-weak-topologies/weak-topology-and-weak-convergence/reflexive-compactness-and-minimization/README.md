@@ -8,3 +8,5 @@ The statements below develop reflexive compactness and minimization.
 - [Convex lower semicontinuity in the weak topology](convex-weak-lower-semicontinuity.md)
 - [Direct-method minimization on a reflexive Banach space](direct-method-reflexive-convex.md)
 - [Reflexivity and weak compactness of the unit ball](reflexive-weak-compactness.md)
+
+- [Reflexive real and complex Banach spaces](reflexive-banach-space.md)
