@@ -39,21 +39,25 @@ approach the number of bidders. This file proves no auction statement: it is the
 `e ≈ 2.718`; no equality with `Real.exp 1` is used or proved. This is distinct from the formula for
 `AnonymousPricingConstant.cStar` of Jin, Lu, Qi, Tang and Xiao.
 
-`V` is the canonical `AnonymousPricingConstant.R` (`alaeiV p = R p`, `alaeiV_eq_R`) and its
-derivative formula is `AnonymousPricingConstant.RDeriv` (`alaeiDeriv_eq_RDeriv`). `alaeiQ` is the
-Lebesgue integral of `alaeiDensity v = -V'(v)/v` over `(p, ∞)`; for `p > 1` it equals
-`AnonymousPricingConstant.Q p` (`alaeiQ_eq_Q`).
+The source's `V` is the canonical `AnonymousPricingConstant.R`, `R p = p log (p² / (p² - 1))`, and
+its derivative formula is `AnonymousPricingConstant.RDeriv`; this file uses those definitions and
+their results directly. In the names of the lemmas below, `alaeiV` and `alaeiDeriv` refer to the
+source's `V` and `V'`, that is, to `R` and `RDeriv`. `alaeiQ` is different: it is the Lebesgue
+integral of `alaeiDensity v = -RDeriv v / v` over `(p, ∞)`, which equals the series
+`AnonymousPricingConstant.Q p` only for `p > 1` (`alaeiQ_eq_Q`).
 
-All functions here are total functions of a real argument, with Lean's conventions
-(`log x = log |x|`, `log 0 = 0`, `x / 0 = 0`, and the integral of a non-integrable function is
-`0`). They agree with the source's functions only for `p > 1`, and the results below carry that
+All functions here are total functions of a real argument: the logarithm of a nonzero real `x` is
+`log |x|`, `log 0 = 0`, `x / 0 = 0`, and the integral of a non-integrable function is `0`. They
+agree with the source's functions only for `p > 1`, and the results below carry that
 hypothesis. In particular the source's `Q(1) = ∞` is a limit (`tendsto_alaeiQ_nhdsGT_one`); the
 density is not integrable on `(p, ∞)` for `p ≤ 1` (`not_integrableOn_alaeiDensity`), so
 `alaeiQ p = 0` there (`alaeiQ_of_le_one`) by convention, not as a capacity.
 
-Results: `V` and `Q` are positive, continuous and strictly decreasing on `(1, ∞)`, `V` maps
-`(1, ∞)` onto `(0, ∞)`, `Q p → 0` as `p → ∞`, `Q' = V'/p` on `(1, ∞)`, and `Q` takes the value `1`
-at exactly one point `alaeiThreshold ∈ (1, 2)`. The constant is `alaeiRho = 1 + V(alaeiThreshold)`.
+Results: `Q` is positive, continuous and strictly decreasing on `(1, ∞)`, `Q p → 0` as `p → ∞`,
+`Q' = V'/p` on `(1, ∞)`, and `Q` takes the value `1` at exactly one point
+`alaeiThreshold ∈ (1, 2)`. The constant is `alaeiRho = 1 + R alaeiThreshold`. The corresponding
+facts about `V` are the canonical `R_pos`, `continuousOn_R`, `strictAntiOn_R`, `tendsto_R_atTop`,
+`hasDerivAt_R'` and `exists_R_eq`.
 
 The bounds behind the analysis are elementary: with `x = 1/(p² - 1)` and `p > 1`,
 `1/p² ≤ log (p²/(p² - 1)) ≤ x`, so `-V' = 2x - log(1 + x) ∈ [x, 2x]` and the density lies between
@@ -64,38 +68,28 @@ monotonicity and limits of `Q` come from the canonical `Q` through `alaeiQ_eq_Q`
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Real Set MeasureTheory Filter Topology
+open AnonymousPricingConstant (R RDeriv)
 
-/-- The function `V` of Alaei et al., `alaeiV p = R p = p log (p² / (p² - 1))`, with the canonical
-`R` of `AnonymousPricingConstant`, for every real `p`. For `p > 1` it is the source's `V`; for
-`p ≤ 1` the value comes from Lean's conventions (`alaeiV 1 = 0`, `alaeiV (1/2) = -(log 3)/2`).
+/-- **The density of the capacity `Q`.** For every real `v`,
+`alaeiDensity v = -RDeriv v / v = -(log (v² / (v² - 1)) - 2 / (v² - 1)) / v`, with the canonical
+`RDeriv`. Here the logarithm of a nonzero real `x` is `log |x|`, `log 0 = 0` and `x / 0 = 0`; so
+`alaeiDensity 0 = 0`, and for `0 < |v| < 1` the logarithm is taken of the negative number
+`v² / (v² - 1)`. For `v > 1`, `RDeriv v` is the derivative of `R` at `v` (`hasDerivAt_R'`), this
+is the source's `-V'(v)/v`, and it lies between `1/(v (v² - 1))` and `2/(v (v² - 1))`
+(`alaeiDensity_ge`, `alaeiDensity_le`).
 
 **Remarks.**
 
-Source (arXiv:1507.02615v1, Theorem 1.1): "`V(p) ≜ p · ln(p²/(p² − 1))`", for `p > 1`.
+Source (arXiv:1507.02615v1, Theorem 1.1): the integrand `−V′(v)/v` of
+"`Q(p) ≜ ∫_p^∞ −V′(v)/v dv`", for prices `v ≥ p > 1`.
 
 Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1,
-Theorem 1.1 (definition of `V`, in the economic price domain). -/
-noncomputable def alaeiV (p : ℝ) : ℝ := AnonymousPricingConstant.R p
+Theorem 1.1, integrand of `Q` at prices `v > 1`. -/
+noncomputable def alaeiDensity (v : ℝ) : ℝ := -RDeriv v / v
 
-/-- The formula `alaeiDeriv p = RDeriv p = log (p² / (p² - 1)) - 2 / (p² - 1)` for every real `p`.
-For `p > 1` it is the derivative of `alaeiV` at `p` (`hasDerivAt_alaeiV`). It is a formula, not
-an everywhere derivative: at `p = 0` it gives `2`, while `V` has no finite derivative there.
-
-Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1,
-Theorem 1.1, formula for `V`; the displayed derivative is calculated on `p > 1`. -/
-noncomputable def alaeiDeriv (p : ℝ) : ℝ := AnonymousPricingConstant.RDeriv p
-
-/-- The density `alaeiDensity v = -alaeiDeriv v / v` integrated in `Q`, for every real `v`. For
-`v > 1` it is the source's `-V'(v)/v` and lies between `1/(v (v² - 1))` and `2/(v (v² - 1))`
-(`alaeiDensity_ge`, `alaeiDensity_le`).
-
-Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1,
-Theorem 1.1, integrand `-V'(v)/v` at prices `v > 1`. -/
-noncomputable def alaeiDensity (v : ℝ) : ℝ := -alaeiDeriv v / v
-
-/-- `alaeiQ p = ∫_{(p, ∞)} alaeiDensity v dv`, a Bochner integral, for every real `p`. For `p > 1`
-the density is integrable on `(p, ∞)` and this is the source's `Q`. For `p ≤ 1` it is not
-integrable, and `alaeiQ p = 0` by the convention for non-integrable functions
+/-- **The capacity `Q`.** `alaeiQ p = ∫_{(p, ∞)} alaeiDensity v dv`, a Bochner integral, for every
+real `p`. For `p > 1` the density is integrable on `(p, ∞)` and this is the source's `Q`. For
+`p ≤ 1` it is not integrable, and `alaeiQ p = 0` by the convention for non-integrable functions
 (`alaeiQ_of_le_one`); the source's `Q(1) = ∞` is the limit `Q p → ∞` as `p → 1⁺`
 (`tendsto_alaeiQ_nhdsGT_one`).
 
@@ -106,19 +100,6 @@ Source (arXiv:1507.02615v1, Theorem 1.1): "`Q(p) ≜ ∫_p^∞ −V′(v)/v dv`"
 Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1,
 Theorem 1.1 (definition of `Q`) and proof of Lemma 3.7 (the boundary limit). -/
 noncomputable def alaeiQ (p : ℝ) : ℝ := ∫ v in Ioi p, alaeiDensity v
-
-/-- `alaeiV` is the canonical `R` of `AnonymousPricingConstant`. -/
-theorem alaeiV_eq_R : alaeiV = AnonymousPricingConstant.R := rfl
-
-/-- `alaeiDeriv` is the canonical `RDeriv` of `AnonymousPricingConstant`. -/
-theorem alaeiDeriv_eq_RDeriv : alaeiDeriv = AnonymousPricingConstant.RDeriv := rfl
-
-/-- For every real `p`, `alaeiV p = p * log (p ^ 2 / (p ^ 2 - 1))`. -/
-theorem alaeiV_apply (p : ℝ) : alaeiV p = p * log (p ^ 2 / (p ^ 2 - 1)) := rfl
-
-/-- For every real `p`, `alaeiDeriv p = log (p ^ 2 / (p ^ 2 - 1)) - 2 / (p ^ 2 - 1)`. -/
-theorem alaeiDeriv_apply (p : ℝ) : alaeiDeriv p = log (p ^ 2 / (p ^ 2 - 1)) - 2 / (p ^ 2 - 1) :=
-  rfl
 
 section Basic
 
@@ -150,34 +131,33 @@ theorem log_ratio_ge (hp : 1 < p) : 1 / p ^ 2 ≤ log (p ^ 2 / (p ^ 2 - 1)) := b
 
 theorem log_ratio_pos (hp : 1 < p) : 0 < log (p ^ 2 / (p ^ 2 - 1)) := log_pos (one_lt_ratio hp)
 
-theorem alaeiV_pos (hp : 1 < p) : 0 < alaeiV p := AnonymousPricingConstant.R_pos hp
-
-theorem alaeiV_le (hp : 1 < p) : alaeiV p ≤ p / (p ^ 2 - 1) := by
+/-- For `p > 1`, `R p ≤ p / (p² - 1)`. -/
+theorem alaeiV_le (hp : 1 < p) : R p ≤ p / (p ^ 2 - 1) := by
   have := mul_le_mul_of_nonneg_left (log_ratio_le hp) (show 0 ≤ p by linarith)
-  rw [alaeiV_apply, ← mul_one_div p (p ^ 2 - 1)]; exact this
+  rw [R, ← mul_one_div p (p ^ 2 - 1)]; exact this
 
-theorem log_ratio_le_alaeiV (hp : 1 < p) : log (p ^ 2 / (p ^ 2 - 1)) ≤ alaeiV p := by
-  rw [alaeiV_apply]
+/-- For `p > 1`, `log (p² / (p² - 1)) ≤ R p`. -/
+theorem log_ratio_le_alaeiV (hp : 1 < p) : log (p ^ 2 / (p ^ 2 - 1)) ≤ R p := by
+  rw [R]
   have := log_ratio_pos hp
   nlinarith
 
-/-- For `p > 1`, `alaeiV` has derivative `alaeiDeriv p` at `p` (`hasDerivAt_R'`). -/
-theorem hasDerivAt_alaeiV (hp : 1 < p) : HasDerivAt alaeiV (alaeiDeriv p) p :=
-  AnonymousPricingConstant.hasDerivAt_R' hp
-
-theorem alaeiDeriv_le (hp : 1 < p) : alaeiDeriv p ≤ -(1 / (p ^ 2 - 1)) := by
-  rw [alaeiDeriv_apply]
+/-- For `p > 1`, `RDeriv p ≤ -1 / (p² - 1)`. -/
+theorem alaeiDeriv_le (hp : 1 < p) : RDeriv p ≤ -(1 / (p ^ 2 - 1)) := by
+  rw [RDeriv]
   have := log_ratio_le hp
   have : 2 / (p ^ 2 - 1) = 2 * (1 / (p ^ 2 - 1)) := by ring
   linarith
 
-theorem alaeiDeriv_neg (hp : 1 < p) : alaeiDeriv p < 0 := by
+/-- For `p > 1`, `RDeriv p < 0`. -/
+theorem alaeiDeriv_neg (hp : 1 < p) : RDeriv p < 0 := by
   have := alaeiDeriv_le hp
   have : 0 < 1 / (p ^ 2 - 1) := by have := sq_sub_one_pos hp; positivity
   linarith
 
-theorem alaeiDeriv_ge (hp : 1 < p) : -(2 / (p ^ 2 - 1)) ≤ alaeiDeriv p := by
-  rw [alaeiDeriv_apply]; linarith [log_ratio_pos hp]
+/-- For `p > 1`, `-2 / (p² - 1) ≤ RDeriv p`. -/
+theorem alaeiDeriv_ge (hp : 1 < p) : -(2 / (p ^ 2 - 1)) ≤ RDeriv p := by
+  rw [RDeriv]; linarith [log_ratio_pos hp]
 
 theorem alaeiDensity_pos (hp : 1 < p) : 0 < alaeiDensity p :=
   div_pos (neg_pos.2 (alaeiDeriv_neg hp)) (by linarith)
@@ -198,9 +178,10 @@ theorem alaeiDensity_ge (hp : 1 < p) : 1 / (p * (p ^ 2 - 1)) ≤ alaeiDensity p 
   have e : 1 / (p ^ 2 - 1) * (p ^ 2 - 1) = 1 := by field_simp
   nlinarith [mul_le_mul_of_nonneg_right h hd.le]
 
-theorem continuousAt_alaeiDeriv (hp : 1 < p) : ContinuousAt alaeiDeriv p := by
+/-- For `p > 1`, `RDeriv` is continuous at `p`. -/
+theorem continuousAt_alaeiDeriv (hp : 1 < p) : ContinuousAt RDeriv p := by
   have hd : p ^ 2 - 1 ≠ 0 := (sq_sub_one_pos hp).ne'
-  rw [show alaeiDeriv = fun p => log (p ^ 2 / (p ^ 2 - 1)) - 2 / (p ^ 2 - 1) from rfl]
+  rw [show RDeriv = fun p => log (p ^ 2 / (p ^ 2 - 1)) - 2 / (p ^ 2 - 1) from rfl]
   refine ContinuousAt.sub ?_ ?_
   · exact ((continuousAt_id.pow 2).div ((continuousAt_id.pow 2).sub continuousAt_const)
       (by simpa using hd)).log (by simpa using (div_pos (by positivity) (sq_sub_one_pos hp)).ne')
@@ -210,14 +191,6 @@ theorem continuousAt_alaeiDeriv (hp : 1 < p) : ContinuousAt alaeiDeriv p := by
 theorem continuousOn_alaeiDensity : ContinuousOn alaeiDensity (Ioi 1) := fun x hx =>
   ((continuousAt_alaeiDeriv hx).neg.div continuousAt_id
     (by simp only [id]; linarith [mem_Ioi.1 hx])).continuousWithinAt
-
-theorem continuousOn_alaeiV : ContinuousOn alaeiV (Ioi 1) := AnonymousPricingConstant.continuousOn_R
-
-/-- `alaeiV` is strictly decreasing on `(1, ∞)` (`strictAntiOn_R`; Lemma 3.4 of the source).
-
-Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1,
-Lemma 3.4 (decrease of `V` above 1). -/
-theorem strictAntiOn_alaeiV : StrictAntiOn alaeiV (Ioi 1) := AnonymousPricingConstant.strictAntiOn_R
 
 end Basic
 
@@ -245,7 +218,6 @@ theorem integrableOn_alaeiDensity (hp : 1 < p) : IntegrableOn alaeiDensity (Ioi 
   refine h.neg.congr_fun (fun v hv => ?_) measurableSet_Ioi
   rw [Pi.neg_apply, AnonymousPricingConstant.QDeriv_eq_RDeriv_div (lt_trans hp hv), alaeiDensity,
     neg_div]
-  rfl
 
 /-- For `p > 1`, `alaeiQ p ≤ log (p² / (p² - 1))` (`Q_lt_neg_log`). -/
 theorem alaeiQ_le (hp : 1 < p) : alaeiQ p ≤ log (p ^ 2 / (p ^ 2 - 1)) := by
@@ -267,8 +239,10 @@ theorem tendsto_alaeiQ_nhdsGT_one : Tendsto alaeiQ (𝓝[>] 1) atTop :=
   AnonymousPricingConstant.tendsto_Q_one.congr'
     (eventually_nhdsWithin_of_forall fun _ hx => (alaeiQ_eq_Q hx).symm)
 
-/-- For `p ≤ 1`, the density is not integrable on `(p, ∞)`: on `(1, 2)` it is at least
-`1 / (6 (v - 1))`, and `(v - 1)⁻¹` is not integrable on `(1, 2)`. -/
+/-- For `p ≤ 1`, the density `alaeiDensity` is not integrable on `(p, ∞)`.
+
+Proof: on `(1, 2)` the density is at least `1 / (6 (v - 1))` (a step of the proof, from
+`alaeiDensity_ge`), and `(v - 1)⁻¹` is not integrable on `(1, 2)`. -/
 theorem not_integrableOn_alaeiDensity (hp : p ≤ 1) : ¬ IntegrableOn alaeiDensity (Ioi p) := by
   intro h
   have h12 : IntegrableOn alaeiDensity (Ioo 1 2) :=
@@ -304,7 +278,8 @@ which tends to `∞` as `p → 1⁺`. -/
 theorem alaeiQ_of_le_one (hp : p ≤ 1) : alaeiQ p = 0 :=
   integral_undef (not_integrableOn_alaeiDensity hp)
 
-/-- **Increments of `Q`.** For `1 < p ≤ p'`, `Q p - Q p' = ∫_p^{p'} -V'(v)/v dv`. -/
+/-- **Increments of `Q`.** For `1 < p ≤ p'`, `alaeiQ p - alaeiQ p' = ∫_p^{p'} alaeiDensity v dv`,
+the integral of the source's `-V'(v)/v` over `[p, p']`. -/
 theorem alaeiQ_sub {p' : ℝ} (hp : 1 < p) (hpp : p ≤ p') :
     alaeiQ p - alaeiQ p' = ∫ v in p..p', alaeiDensity v := by
   unfold alaeiQ
@@ -322,19 +297,20 @@ theorem intervalIntegrable_alaeiDensity {a b : ℝ} (ha : 1 < a) (hb : 1 < b) :
   · rw [uIcc_of_ge h] at hx; exact lt_of_lt_of_le hb hx.1
 
 /-- **`Q' = V'/p` for `p > 1`.** For `p > 1`, `alaeiQ` has derivative `-alaeiDensity p` at `p`,
-which equals `alaeiDeriv p / p` (`alaeiQ_deriv_eq`). The hypothesis is needed: at `p = 1/2` the
-function `alaeiQ` is `0` near `p`, while `alaeiDeriv (1/2) / (1/2) = 2 (8/3 - log 3) ≠ 0`. -/
+which equals `RDeriv p / p` (`alaeiQ_deriv_eq`). The hypothesis is needed: at `p = 1/2` the
+function `alaeiQ` is `0` near `p`, while `RDeriv (1/2) / (1/2) = 2 (8/3 - log 3) ≠ 0` (with the
+logarithm of the negative number `-1/3` taken as `log (1/3)`). -/
 theorem hasDerivAt_alaeiQ (hp : 1 < p) : HasDerivAt alaeiQ (-alaeiDensity p) p := by
   have h := (AnonymousPricingConstant.hasDerivAt_Q hp).congr_of_eventuallyEq
     (show alaeiQ =ᶠ[𝓝 p] AnonymousPricingConstant.Q by
       filter_upwards [Ioi_mem_nhds hp] with x hx using alaeiQ_eq_Q hx)
   convert h using 1
   rw [AnonymousPricingConstant.QDeriv_eq_RDeriv_div hp, alaeiDensity, neg_div, neg_neg]
-  rfl
 
-/-- The algebraic identity `-alaeiDensity p = alaeiDeriv p / p`, for every real `p`; it identifies
-the derivative in `hasDerivAt_alaeiQ`, and is not by itself a derivative statement. -/
-theorem alaeiQ_deriv_eq : -alaeiDensity p = alaeiDeriv p / p := by
+/-- The algebraic identity `-alaeiDensity p = RDeriv p / p`, for every real `p` (both sides are `0`
+at `p = 0`, since `x / 0 = 0`); it identifies the derivative in `hasDerivAt_alaeiQ`, and is not by
+itself a derivative statement. -/
+theorem alaeiQ_deriv_eq : -alaeiDensity p = RDeriv p / p := by
   unfold alaeiDensity; ring
 
 theorem continuousOn_alaeiQ : ContinuousOn alaeiQ (Ioi 1) := fun _ hx =>
@@ -351,8 +327,6 @@ theorem strictAntiOn_alaeiQ : StrictAntiOn alaeiQ (Ioi 1) := fun x hx y hy hxy =
 theorem tendsto_alaeiQ : Tendsto alaeiQ atTop (𝓝 0) :=
   AnonymousPricingConstant.tendsto_Q_atTop.congr' (by
     filter_upwards [eventually_gt_atTop 1] with x hx using (alaeiQ_eq_Q hx).symm)
-
-theorem tendsto_alaeiV : Tendsto alaeiV atTop (𝓝 0) := AnonymousPricingConstant.tendsto_R_atTop
 
 end Q
 
@@ -419,18 +393,12 @@ theorem alaeiQ_le_one_iff {p : ℝ} (hp : 1 < p) : alaeiQ p ≤ 1 ↔ alaeiThres
   exact strictAntiOn_alaeiQ.le_iff_ge hp one_lt_alaeiThreshold
 
 /-- **The constant `ρ = 1 + V(Q⁻¹(1))`** of Theorem 1.1 of the source (arXiv:1507.02615v1):
-`alaeiRho = 1 + alaeiV alaeiThreshold`. This is a definition by formula, not an identity with
-`Real.exp 1` or with the separate optimal-auction constant `AnonymousPricingConstant.cStar`.
+`alaeiRho = 1 + R alaeiThreshold`, with the canonical `R`, which is the source's `V`. This is a
+definition by formula, not an identity with `Real.exp 1` or with the separate optimal-auction
+constant `AnonymousPricingConstant.cStar`.
 
 Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1, Theorem 1.1.
 The authors describe their numerical evaluation as `e`; the definition uses no rounding. -/
-noncomputable def alaeiRho : ℝ := 1 + alaeiV alaeiThreshold
-
-/-! ### `V` is onto `(0, ∞)` -/
-
-/-- For every `S > 0` there is `p > 1` with `alaeiV p = S` (`exists_R_eq`). -/
-theorem exists_alaeiV_eq {S : ℝ} (hS : 0 < S) : ∃ p, 1 < p ∧ alaeiV p = S :=
-  let ⟨p, hp, h⟩ := AnonymousPricingConstant.exists_R_eq hS
-  ⟨p, hp, h⟩
+noncomputable def alaeiRho : ℝ := 1 + R alaeiThreshold
 
 end MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
