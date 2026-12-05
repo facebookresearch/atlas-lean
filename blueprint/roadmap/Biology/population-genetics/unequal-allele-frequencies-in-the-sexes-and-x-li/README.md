@@ -22,7 +22,8 @@
 
 - [X-linked selection and the inheritance-weighted frequency change](x-linked-selection-and-the-1-3-2-3-weighting.md)
 
-- [Boundary invasion under sex-differential and parent-of-origin viability](protected-polymorphism-under-sex-differential-vi.md)
+- [Stability of the monomorphic states under differential viability selection in the two sexes](stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
+- [Protected polymorphism under opposing additive selection in the two sexes](protected-polymorphism-under-opposing-additive-selection-in-the-two-sexes.md)
 
 - [Sex-differential viability selection makes the sexes' allele frequencies differ](sex-differential-viability-selection-dioecy.md)
 
