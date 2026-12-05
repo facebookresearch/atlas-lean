@@ -15,30 +15,26 @@ public import Mathlib.Order.FixedPoints
 
 /-! # Matching with contracts: stability, existence and optimal stable sets
 
-Hatfield and Milgrom, *Matching with Contracts*, AER 95 (2005), §§I.B–II, for a finite set `X`
-of contracts and the markets of `MathlibExt.GameTheory.Matching.Contracts.Basic`.
+Hatfield and Milgrom, *Matching with Contracts*, AER 95 (2005), §§I.B–II, use a finite set `X`
+of contracts. `A` is the doctor menu and `B` the hospital menu. Write `U(B) = X ∖ rejectH B`
+and `V(A) = X ∖ rejectD A`. More opportunities for doctors and fewer for hospitals give a
+larger pair in `Offers X = Finset X × (Finset X)ᵒᵈ`.
 
-A pair `(A, B)` lists the contracts available to doctors (`A`) and to hospitals (`B`).
-The operator `step (A, B) = (X \ rejectH B, X \ rejectD A)` removes from each side the contracts
-the other side rejects. Pairs are ordered by `Offers X = Finset X × (Finset X)ᵒᵈ`: larger means
-more opportunities for doctors and fewer for hospitals.
+* Theorem 1: at a fixed point the two choices coincide with the stable intersection `A ∩ B`;
+  conversely the support menus of any stable set solve the two rejection equations. This uses
+  feasibility and irrelevance of rejected contracts, not substitutes.
+* **Two round conventions.** In §II.A, equations (8)–(9), the paper updates the doctor menu
+  first: `(A,B) ↦ (U(B), V(U(B)))`. Here `step` updates both sides from the old menus:
+  `(A,B) ↦ (U(B), V(A))`. The fixed-point equations are identical, not the intermediate menus.
+* Theorem 3: if hospital choices satisfy substitutes, the fixed points form a nonempty complete
+  lattice. For the simultaneous variant the greatest and least fixed points are attained within
+  `2 * |X|` steps from `(X, ∅)` and `(∅, X)`, respectively. This bound counts simultaneous steps.
+* Theorem 4: under substitutes, every doctor weakly prefers the greatest fixed point's stable
+  allocation and every hospital weakly prefers the least fixed point's stable allocation.
+  The opposite side has the reverse weak preference. These comparisons are revealed by choices
+  from the union of allocations, without utility functions or monetary transfers.
 
-* Theorem 1 (`fixed_spec`, `fixed_of_isStable`, `isStable_iff_exists_fixed`): if `(A, B)` is a
-  fixed point then `A ∩ B = chooseD A = chooseH B` is stable in the sense of `IsStable`; every
-  stable set arises this way. Only feasibility and IRC are used, not substitutes.
-* Theorem 3 (`stepHom`, `doctorOffers_isGreatest`, `hospitalOffers_isLeast`,
-  `gfp_stepHom_eq`, `lfp_stepHom_eq`, `fixedPointsCompleteLattice`): with substitutes `step` is
-  monotone, its fixed points form a nonempty complete lattice, and the greatest and least fixed
-  points are reached by iterating `step` at most `2 * |X|` times from `(X, ∅)` (the doctor-offering
-  algorithm) and from `(∅, X)` (the hospital-offering algorithm).
-* Theorem 4 (`doctorOptimal_spec`, `hospitalOptimal_spec`): the stable set at the greatest fixed
-  point is weakly preferred by every doctor to every stable set, and every hospital weakly prefers
-  every stable set to it; at the least fixed point the roles are reversed. Preference is revealed
-  by choice: `doctorChoice d (Y ∪ Z) = doctorChoice d Y` says `d` chooses its contract in `Y` when
-  its contracts in `Y` and `Z` are both available, and `choose h (Y ∪ Z) = choose h Z` says the
-  same for hospital `h` and its contracts in `Z`.
-
-No law of aggregate demand is assumed.
+None of these endpoint guarantees requires the law of aggregate demand.
 -/
 
 @[expose] public section
@@ -114,7 +110,8 @@ variable [Fintype X]
 /-- Opportunity sets `(A, B)` of doctors and hospitals; `B` is ordered by reverse inclusion. -/
 abbrev Offers (X : Type*) := Finset X × (Finset X)ᵒᵈ
 
-/-- Remove from each side the contracts the other side rejects. -/
+/-- Simultaneous update: `(A,B) ↦ (U(B), V(A))`, where `U` and `V` complement hospital and doctor
+rejections. Hatfield–Milgrom (2005), §II.A (8)–(9), instead use `(U(B), V(U(B)))`. -/
 def step (p : Offers X) : Offers X :=
   (univ \ m.rejectH (ofDual p.2), toDual (univ \ m.rejectD p.1))
 
@@ -132,7 +129,8 @@ theorem step_eq_self_iff {p : Offers X} :
   · rintro ⟨h1, h2⟩
     exact Prod.ext h1.symm (congrArg toDual h2).symm
 
-/-- **Hatfield–Milgrom Theorem 1**, from fixed points to stable sets. -/
+/-- If `A = X ∖ rejectH B` and `B = X ∖ rejectD A`, the doctors' choice from `A` and the hospitals'
+choice from `B` equal `A ∩ B`, and this intersection is stable (Hatfield–Milgrom, Theorem 1). -/
 theorem fixed_spec {A B : Finset X} (hA : A = univ \ m.rejectH B)
     (hB : B = univ \ m.rejectD A) :
     m.chooseD A = A ∩ B ∧ m.chooseH B = A ∩ B ∧ m.IsStable (A ∩ B) := by
@@ -211,7 +209,8 @@ theorem mem_supportD {Y : Finset X} {x : X} :
     x ∈ m.supportD Y ↔ x ∉ m.supportH Y ∨ x ∈ Y := by
   simp [supportD]
 
-/-- **Hatfield–Milgrom Theorem 1**, from stable sets to fixed points. -/
+/-- For a stable `Y`, its doctor and hospital support menus solve the two rejection equations,
+and their intersection is `Y` (Hatfield–Milgrom, Theorem 1). -/
 theorem fixed_of_isStable {Y : Finset X} (hY : m.IsStable Y) :
     m.supportD Y = univ \ m.rejectH (m.supportH Y) ∧
       m.supportH Y = univ \ m.rejectD (m.supportD Y) ∧ m.supportD Y ∩ m.supportH Y = Y := by
@@ -280,8 +279,9 @@ theorem fixed_of_isStable {Y : Finset X} (hY : m.IsStable Y) :
     simp only [mem_inter, mem_supportD]
     tauto
 
-/-- The order correspondence of Theorem 1: stable sets are exactly the intersections of the
-two components of fixed points. -/
+/-- A set is stable iff it is the intersection of a doctor menu and a hospital menu that solve
+the rejection equations (Hatfield–Milgrom, Theorem 1). No substitutes or aggregate demand
+assumption is needed. -/
 theorem isStable_iff_exists_fixed {Y : Finset X} :
     m.IsStable Y ↔ ∃ A B : Finset X, A = univ \ m.rejectH B ∧ B = univ \ m.rejectD A ∧
       A ∩ B = Y := by
@@ -304,7 +304,7 @@ def stepHom (hs : m.Substitutes) : Offers X →o Offers X where
     · exact sdiff_subset_sdiff subset_rfl (rejectH_mono hs h2)
     · exact toDual_le_toDual.2 (sdiff_subset_sdiff subset_rfl (rejectD_mono h1))
 
-/-- A height on `Offers X`, bounded by `2 * |X|`. -/
+/-- Height of the menu pair `(A,B)`: `|A| + (|X| − |B|)` for the finite contract universe `X`. -/
 def height (p : Offers X) : ℕ := p.1.card + (Fintype.card X - (ofDual p.2).card)
 
 omit [DecidableEq X] in
@@ -332,27 +332,27 @@ theorem height_strictMono : StrictMono (height : Offers X → ℕ) := by
 
 variable (m)
 
-/-- The doctor-offering algorithm: iterate `step` from `(X, ∅)`. -/
+/-- The menu pair after `2 * |X|` simultaneous updates from `(X, ∅)` (doctors offer). -/
 def doctorOffers : Offers X := m.step^[2 * Fintype.card X] ⊤
 
-/-- The hospital-offering algorithm: iterate `step` from `(∅, X)`. -/
+/-- The menu pair after `2 * |X|` simultaneous updates from `(∅, X)` (hospitals offer). -/
 def hospitalOffers : Offers X := m.step^[2 * Fintype.card X] ⊥
 
-/-- The stable set at the greatest fixed point. -/
+/-- The intersection of the two menus after `2 * |X|` simultaneous steps from `(X, ∅)`. -/
 def doctorOptimal : Finset X := m.doctorOffers.1 ∩ ofDual m.doctorOffers.2
 
-/-- The stable set at the least fixed point. -/
+/-- The intersection of the two menus after `2 * |X|` simultaneous steps from `(∅, X)`. -/
 def hospitalOptimal : Finset X := m.hospitalOffers.1 ∩ ofDual m.hospitalOffers.2
 
 variable {m}
 
-/-- **Hatfield–Milgrom Theorem 3**, least fixed point by finite iteration. -/
+/-- Under hospital substitutes, `hospitalOffers` is the least fixed point of `step` (HM Thm 3). -/
 theorem hospitalOffers_isLeast (hs : m.Substitutes) :
     IsLeast {p | m.step p = p} m.hospitalOffers :=
   iterate_isLeast_fixed m.step (m.stepHom hs).monotone height height_strictMono _ height_le ⊥
     bot_le (fun _ _ => bot_le)
 
-/-- **Hatfield–Milgrom Theorem 3**, greatest fixed point by finite iteration. -/
+/-- Under hospital substitutes, `doctorOffers` is the greatest fixed point of `step` (HM Thm 3). -/
 theorem doctorOffers_isGreatest (hs : m.Substitutes) :
     IsGreatest {p | m.step p = p} m.doctorOffers := by
   have hmono : Monotone (show (Offers X)ᵒᵈ → (Offers X)ᵒᵈ from m.step) :=
@@ -367,11 +367,11 @@ theorem doctorOffers_isGreatest (hs : m.Substitutes) :
     (2 * Fintype.card X) (fun _ => Nat.sub_le _ _) (toDual ⊤)
     (show m.step ⊤ ≤ ⊤ from le_top) (fun p _ => show ofDual p ≤ ⊤ from le_top)
 
-/-- Existence of a stable set under substitutes, without the law of aggregate demand. -/
+/-- If hospital choices satisfy substitutes, `hospitalOptimal` is stable; LAD is not required. -/
 theorem isStable_hospitalOptimal (hs : m.Substitutes) : m.IsStable m.hospitalOptimal :=
   have h := step_eq_self_iff.1 (hospitalOffers_isLeast hs).1
   (fixed_spec h.1 h.2).2.2
-
+/-- If hospital choices satisfy substitutes, `doctorOptimal` is stable; LAD is not required. -/
 theorem isStable_doctorOptimal (hs : m.Substitutes) : m.IsStable m.doctorOptimal :=
   have h := step_eq_self_iff.1 (doctorOffers_isGreatest hs).1
   (fixed_spec h.1 h.2).2.2
@@ -396,7 +396,7 @@ theorem lfp_stepHom_eq (hs : m.Substitutes) : OrderHom.lfp (m.stepHom hs) = m.ho
     ((hospitalOffers_isLeast hs).2 (OrderHom.isFixedPt_lfp (m.stepHom hs)))
 
 variable (m) in
-/-- **Hatfield–Milgrom Theorem 3**: the fixed points form a complete lattice. -/
+/-- Under hospital substitutes, the fixed points of `step` form a complete lattice (HM Thm 3). -/
 noncomputable abbrev fixedPointsCompleteLattice (hs : m.Substitutes) :
     CompleteLattice (Function.fixedPoints (m.stepHom hs)) :=
   inferInstance
@@ -419,8 +419,8 @@ theorem normalize_hospitalOptimal : m.normalize.hospitalOptimal = m.hospitalOpti
 
 /-! ### Theorem 4: opposed optimal stable sets -/
 
-/-- At a fixed point dominating another fixed point, doctors are weakly better off and hospitals
-weakly worse off. -/
+/-- At any two comparable fixed points, doctors weakly prefer the larger and hospitals the smaller
+outcome. HM Theorem 4 applies this comparison to the extreme outcomes under hospital substitutes. -/
 theorem optimal_of_le {Am Bm A B : Finset X} (hAm : Am = univ \ m.rejectH Bm)
     (hBm : Bm = univ \ m.rejectD Am) (hA : A = univ \ m.rejectH B)
     (hB : B = univ \ m.rejectD A) (hle₁ : A ⊆ Am) (hle₂ : Bm ⊆ B) :
@@ -439,8 +439,8 @@ theorem optimal_of_le {Am Bm A B : Finset X} (hAm : Am = univ \ m.rejectH Bm)
     rw [m.choose_irc h _ _ (hsub.trans subset_union_right) h1,
       m.choose_irc h _ _ hsub inter_subset_right]
 
-/-- **Hatfield–Milgrom Theorem 4**, doctor-optimal side: every doctor weakly prefers
-`doctorOptimal` to any stable set `Z`, and every hospital weakly prefers `Z` to it. -/
+/-- With hospital substitutes, every doctor weakly prefers `doctorOptimal` to any stable `Z`,
+and every hospital weakly prefers `Z` to `doctorOptimal` (Hatfield–Milgrom, Theorem 4). -/
 theorem doctorOptimal_spec (hs : m.Substitutes) {Z : Finset X} (hZ : m.IsStable Z) :
     (∀ d, m.doctorChoice d (m.doctorOptimal ∪ Z) = m.doctorChoice d m.doctorOptimal) ∧
       ∀ h, m.choose h (m.doctorOptimal ∪ Z) = m.choose h Z := by
@@ -453,8 +453,8 @@ theorem doctorOptimal_spec (hs : m.Substitutes) {Z : Finset X} (hZ : m.IsStable 
   rw [hZeq] at h
   exact h
 
-/-- **Hatfield–Milgrom Theorem 4**, hospital-optimal side: every hospital weakly prefers
-`hospitalOptimal` to any stable set `Z`, and every doctor weakly prefers `Z` to it. -/
+/-- With hospital substitutes, every hospital weakly prefers `hospitalOptimal` to any stable `Z`,
+and every doctor weakly prefers `Z` to `hospitalOptimal` (Hatfield–Milgrom, Theorem 4). -/
 theorem hospitalOptimal_spec (hs : m.Substitutes) {Z : Finset X} (hZ : m.IsStable Z) :
     (∀ h, m.choose h (m.hospitalOptimal ∪ Z) = m.choose h m.hospitalOptimal) ∧
       ∀ d, m.doctorChoice d (m.hospitalOptimal ∪ Z) = m.doctorChoice d Z := by
@@ -483,6 +483,48 @@ theorem hospitalOptimal_spec (hs : m.Substitutes) {Z : Finset X} (hZ : m.IsStabl
     have hsub : m.chooseD (m.supportD Z) ⊆ m.hospitalOffers.1 ∩ ofDual m.hospitalOffers.2 ∪ Z := by
       rw [hCD]; exact subset_union_right
     rw [doctorChoice_eq_of_chooseD_subset hsub h1, ← doctorChoice_chooseD d (m.supportD Z), hCD]
+
+/-! ### Comparison with the published sequential update -/
+
+variable (m) in
+/-- A round of Hatfield–Milgrom (2005), §II.A, (8)–(9): set `A' = X ∖ rejectH B`, then use
+`A'` to obtain `B' = X ∖ rejectD A'`. In contrast, `step` uses the old `A` to compute `B'`. -/
+def hmStep (p : Offers X) : Offers X :=
+  let A' := univ \ m.rejectH (ofDual p.2)
+  (A', toDual (univ \ m.rejectD A'))
+
+/-- The sequential and simultaneous updates have exactly the same fixed menu pairs. -/
+theorem hmStep_fixed_iff {p : Offers X} : m.hmStep p = p ↔ m.step p = p := by
+  rcases p with ⟨A, B⟩
+  simp only [hmStep, step, Prod.mk.injEq]
+  constructor <;> rintro ⟨hA, hB⟩ <;> exact ⟨hA, by simpa only [hA] using hB⟩
+
+/-- Under hospital substitutes, the published sequential rounds from the bottom and top reach
+respectively the same least and greatest fixed points as the simultaneous iteration. -/
+theorem hmStep_endpoints (hs : m.Substitutes) :
+    m.hmStep^[2 * Fintype.card X] ⊥ = m.hospitalOffers ∧
+      m.hmStep^[2 * Fintype.card X] ⊤ = m.doctorOffers := by
+  have mono : Monotone m.hmStep := by
+    intro p q hpq
+    have h := (m.stepHom hs).monotone hpq
+    exact Prod.le_def.2 ⟨(Prod.le_def.1 h).1, (Prod.le_def.1 ((m.stepHom hs).monotone h)).2⟩
+  have lo := iterate_isLeast_fixed m.hmStep mono height height_strictMono _ height_le ⊥
+    bot_le (fun _ _ => bot_le)
+  have bound : StrictMono fun p : (Offers X)ᵒᵈ => 2 * Fintype.card X - height (ofDual p) := by
+    intro a b hab
+    change 2 * Fintype.card X - height (ofDual a) < 2 * Fintype.card X - height (ofDual b)
+    have := height_strictMono (show ofDual b < ofDual a from hab)
+    have := height_le (ofDual a)
+    omega
+  have hi := iterate_isLeast_fixed (show (Offers X)ᵒᵈ → (Offers X)ᵒᵈ from m.hmStep)
+    (fun a b hab => mono (show ofDual b ≤ ofDual a from hab)) _ bound (2 * Fintype.card X)
+    (fun _ => Nat.sub_le _ _) (toDual ⊤) (show m.hmStep ⊤ ≤ ⊤ from le_top)
+    (fun _ _ => bot_le)
+  constructor
+  · exact le_antisymm (lo.2 _ (hmStep_fixed_iff.2 (hospitalOffers_isLeast hs).1))
+      ((hospitalOffers_isLeast hs).2 (hmStep_fixed_iff.1 lo.1))
+  · exact le_antisymm ((doctorOffers_isGreatest hs).2 (hmStep_fixed_iff.1 hi.1))
+      (hi.2 _ (hmStep_fixed_iff.2 (doctorOffers_isGreatest hs).1))
 
 end Market
 

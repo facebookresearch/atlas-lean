@@ -19,13 +19,13 @@ Responsive college admissions (Gale and Shapley 1962, §4) is the special case o
 Milgrom, *Matching with Contracts*, AER 95 (2005), §I, with exactly one contract `(s, c)` for each
 student `s` and college `c`. Students are the doctors and colleges the hospitals.
 
-* A student reports a list of colleges, best first (`market`). A strict order `sp s` on
-  `Option C` is reported by the list of its acceptable colleges, best first (`prefList`,
-  `represents_prefList`, unique by `Represents.eq`); `admissionsMarket` uses these reports.
-  Conversely every list, with repetitions or not, chooses exactly as the strict order
-  `orderOfList` it induces (`find?_prefList_orderOfList`, `doctorChoice_market_eq`), so arbitrary
-  list reports and strict-order reports give the same contract market
-  (`doctorOptimal_market_eq`).
+* A student can report a list of colleges, best first (`market`). For finitely many colleges,
+  `prefList` represents any strict order on `Option C`: it lists exactly the colleges above `none`,
+  in order. Existence here uses finiteness (`exists_represents`); uniqueness uses `Represents.eq`.
+  Conversely, a list and the strict order it induces give the same doctor choices on every menu
+  (`doctorChoice_market_eq`), the same stable sets and the same doctor-optimal contract set
+  (`market_congr_orderOfList`). Their stored lists can differ: a report may repeat a college,
+  whereas a list representing a strict order has no repetitions (`Represents.nodup`).
 * A college chooses from a menu the contracts of its responsive top-`q` choice among the
   students offering it a contract (`collegeChoice`, `responsiveChoice`). It satisfies feasibility,
   IRC, substitutes and the law of aggregate demand (`substitutes`, `lawOfAggregateDemand`).
@@ -133,7 +133,7 @@ private theorem eq_of_pairwise {r : α → α → Prop} (hr : ∀ a b, r a b →
     · intro hm
       exact (hx.2 (Or.inr hm)).resolve_left fun e => hna' (e ▸ hm)
 
-/-- A strict order has exactly one reported list. -/
+/-- Two lists representing the same strict order coincide. -/
 theorem Represents.eq {o : StrictTotalOrder (Option α)} {l l' : List α} (h : Represents o l)
     (h' : Represents o l') : l = l' :=
   eq_of_pairwise (fun _ _ => lt_asymm' o) h.2 h'.2 fun x => (h.1 x).trans (h'.1 x).symm

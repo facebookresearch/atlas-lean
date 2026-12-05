@@ -7,3 +7,4 @@
 - [Election control problems](election-control-problems.md)
 - [Justified representation for AV, SAV and MAV](remaining-clauses-of-justified-representation.md)
 - [Checking justified representation](checking-justified-representation.md)
+- [Approval-based committee rules have winners](exists-is-approval-committee-winner.md)

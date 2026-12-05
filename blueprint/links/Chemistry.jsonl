@@ -1236,6 +1236,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/solutions-and-aqueous-equilibria/interphase-mass-transfer/volumetric-rate-volatility-form.md"}], "id": "af_e8f84f63765b5d7704fd5db5", "object": [{"location": {"declaration": "Engineering.Process.MassTransfer.volumetricRate_volatility_form"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/README.md"}], "id": "af_31089bc265fd6560440bc0e9"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/README.md"}], "id": "af_b0de8a35760d2b56d1784725"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/species-amount-vector.md"}], "id": "af_50e36354ff2c49b081310440", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/chemical-engineering-reading-path.md"}], "id": "af_5211f4c75304403ab0d86946"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/README.md"}], "id": "af_ca47414bb8046a0490d18296", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/amount-of-substance-add.md"}], "id": "af_4cc3ff5f29c0f27836b88883", "object": [{"location": {"declaration": "Chemistry.Amounts.amountOfSubstance_add"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
