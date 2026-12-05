@@ -218,9 +218,9 @@ require all contracts chosen from the smaller menu to survive an expansion. -/
 def Substitutes : Prop :=
   ∀ h S T, S ⊆ T → m.choose h T ∩ S ⊆ m.choose h S
 
-/-- On finite menus, aggregate demand means `|C_h(S)| ≤ |C_h(T)|` for `S ⊆ T` (HM 2005, §III.A). -/
-def LawOfAggregateDemand : Prop :=
-  ∀ h S T, S ⊆ T → (m.choose h S).card ≤ (m.choose h T).card
+/-- For each hospital $h$ and finite menus $S ⊆ T$, $|C_h(S)| ≤ |C_h(T)|$, even if $X$ is infinite.
+Hatfield and Milgrom (2005, §III, p. 923) test all nested subsets of their finite contract set. -/
+def LawOfAggregateDemand : Prop := ∀ h S T, S ⊆ T → (m.choose h S).card ≤ (m.choose h T).card
 
 /-- Both sides choose all of `Y` from `Y`, and no hospital and its doctors can block with a
 finite bundle. In Hatfield–Milgrom (2005), Definition 1, all bundles are finite. -/
