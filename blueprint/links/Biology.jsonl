@@ -17948,6 +17948,11 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/causal-inference-and-biostatistics/undergraduate-biostatistics.md"}], "id": "af_1e516419b8f03b4c0e4a0677"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control/mathematical-neuroscience-reading-guide.md"}], "id": "af_7a7ce7b1fe3b6cd4f61039d0"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbiology-reading-guide.md"}], "id": "af_6f97d6c37b1a8bbac83fe618"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/README.md"}], "id": "af_83793235f5b0d94c074ff6c4"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/graduate.md"}], "id": "af_850bcd65b804c29ef5cda20f"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/pooled-prevalence.md"}], "id": "af_2a1526655b92fcfba980de98", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/single-entry-sensitivity.md"}], "id": "af_3cb4666e39e330f56ce6255c", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/microbiology/microbial-genomics/undergraduate.md"}], "id": "af_f0bbedf9c91b8a8ced752316"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/molecular-evolution/origination-fixation-dynamics/molecular-evolution-reading-guide.md"}], "id": "af_e3387f379b15f10e7589f2e7"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/pattern-formation/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md"}], "id": "af_96be354bba86ae5c9f34502a"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/pharmacokinetics/pharmacokinetic-observation-models/asymptotic-normality-of-the-serial-sampling-area-to-infinity-estimator.md"}], "id": "af_871f63880c935c860a70c92a", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
