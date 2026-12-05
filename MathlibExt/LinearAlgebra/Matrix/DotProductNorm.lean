@@ -16,7 +16,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
 # The dot product in the sup norm
 
-For real vectors indexed by a finite type `ι`, with the sup norm of `ι → ℝ`, the dot product is
+For real vectors over a finite index set `ι`, with the sup norm of `ι → ℝ`, the dot product is
 bounded by `|v ⬝ᵥ w| ≤ card ι * ‖v‖ * ‖w‖`. The bound is attained by the constant vectors `1`.
 
 ## Main results
@@ -28,7 +28,7 @@ bounded by `|v ⬝ᵥ w| ≤ card ι * ‖v‖ * ‖w‖`. The bound is attained
 
 namespace Matrix
 
-/-- **The dot product in the sup norm.** For real vectors `v, w : ι → ℝ` indexed by a finite type
+/-- **The dot product in the sup norm.** For real vectors `v, w : ι → ℝ` over a finite index set
 `ι`, with the sup norm, `|v ⬝ᵥ w| ≤ card ι * ‖v‖ * ‖w‖`.
 
 Source: derived here: each of the `card ι` terms `v i * w i` has absolute value at most

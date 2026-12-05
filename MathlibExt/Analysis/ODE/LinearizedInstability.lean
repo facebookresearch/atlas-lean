@@ -32,10 +32,10 @@ blow-up. Vectors carry the sup norm.
 
 This is the instability half of Khalil, *Nonlinear Systems*, 3rd ed. (2002), Theorem 4.7; the
 stability half is
-`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`. Together with
-`MathlibExt.Biology.Epidemiology.NextGenerationMatrix.exists_re_pos_jacobian_of_one_lt_R0` it gives
-the instability half of Theorem 2 of van den Driessche and Watmough (2002): the disease-free
-equilibrium is unstable when `R₀ > 1`.
+`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`. For `F ≥ 0` and a
+nonsingular M-matrix `V` with `R₀ = ρ(F V⁻¹) > 1`,
+`MathlibExt.Biology.Epidemiology.NextGenerationMatrix.exists_re_pos_jacobian_of_one_lt_R0` gives
+the eigenvalue hypothesis of this theorem for every block matrix `[[F - V, 0], [C, D]]`.
 
 ## Main results
 
@@ -67,7 +67,7 @@ The private lemma `norm_sq_le_dotProduct_self` bounds the squared sup norm by th
 
 ## References
 
-* H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7.
+* H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7, p. 139.
 -/
 
 @[expose] public section
@@ -166,7 +166,7 @@ solutions on all of `[0, ∞)`) keeps the statement non-vacuous when solutions b
 finite time.
 
 Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7 (the
-instability half). -/
+instability half), p. 139. -/
 theorem exists_unstable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℝ) → ι → ℝ} {xstar : ι → ℝ} {A : Matrix ι ι ℝ} (hf : f xstar = 0)
     (hfC1 : ContDiff ℝ 1 f)
