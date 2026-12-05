@@ -12,13 +12,13 @@ $$\mathcal{R}_0 = \frac{\Pi}{\mu_S}\,\boldsymbol\beta^\top M^{-1}\mathbf{p} > 0 
 
 **Theorem.** If $\mathcal{R}_0 \le 1$, the disease-free equilibrium $(\Pi/\mu_S, \mathbf{0})$ is globally asymptotically stable. If $\mathcal{R}_0 > 1$, there is a unique endemic equilibrium, and it is globally asymptotically stable (excluding initial states, such as the disease-free set, from which transmission can never occur).
 
-## Depends on
-
-- [Solutions of the Kermack-McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 $\boldsymbol\beta^\top M^{-1}\mathbf{p}$ is the expected total infectiousness of one newly infected individual, since $M^{-1}_{ij}$ is the expected time spent in $x_i$ starting from $x_j$; multiplying by the disease-free susceptible density gives $\mathcal{R}_0$. For $\mathcal{R}_0 \le 1$ a linear Lyapunov function $\mathbf{w}^\top\mathbf{x}$ with $\mathbf{w}^\top = \boldsymbol\beta^\top M^{-1}$ decreases. For $\mathcal{R}_0 > 1$ a Volterra-type function $S - S^*\ln S + \sum_j c_j(x_j - x_j^*\ln x_j)$, with weights determined from the endemic flow balance over the transfer graph, has non-positive derivative, and LaSalle's principle finishes. The result covers SIR, SEIR, staged-progression, parallel-stage and arbitrary-duration models in one stroke; the limitation is uniform susceptibility, i.e. no reinfection classes.
+
+Statement prerequisites:
+
+- [Solutions of the Kermack-McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
