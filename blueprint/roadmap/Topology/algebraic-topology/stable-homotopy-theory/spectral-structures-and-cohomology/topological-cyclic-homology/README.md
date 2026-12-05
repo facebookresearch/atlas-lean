@@ -13,3 +13,6 @@ The statements below develop topological cyclic homology.
 - [Torsors and Tate functoriality](torsors-and-tate-functoriality/README.md)
 - [Cyclic bar and Frobenius](cyclic-bar-and-frobenius/README.md)
 - [Cyclotomic spectra and TC maps](cyclotomic-spectra-and-tc-maps/README.md)
+- [Completion and fixed-point comparisons](completion-and-fixed-point-comparisons/README.md)
+- [Genuine cyclotomic spectrum models](genuine-cyclotomic-models/README.md)
+- [Genuine and modern TC comparisons](genuine-tc-comparisons/README.md)
