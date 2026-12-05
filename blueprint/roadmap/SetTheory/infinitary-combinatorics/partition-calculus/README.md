@@ -10,3 +10,7 @@
 - [Ordinal partition relation](partition-rel.md)
 - [Erdős Problem 118 for ordinals](partition-ordinal-triangle-implies-cliqu.md)
 - [Erdős Problem 118 fails for ordinals](partition-ordinal-triangle-implies-cliqu-2.md)
+
+## Related topics
+
+- [Partition relations for infinite cardinals](../partition-relations-for-infinite-cardinals/README.md): the general arrow relation for cardinals, the Dushnik–Miller and Erdős–Rado theorems.

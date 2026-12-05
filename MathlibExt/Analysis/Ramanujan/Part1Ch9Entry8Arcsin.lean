@@ -63,21 +63,41 @@ lemma oddHarmonic_nonneg (n : ℕ) : 0 ≤ chapter9OddHarmonic n := by
   intro j _
   positivity
 
+/-- Dividing a real number `a` by the odd natural number `2 * n + 1` does not increase its
+norm. -/
+private lemma norm_div_odd_le (a : ℝ) (n : ℕ) : ‖a / ((2 * n + 1 : ℕ) : ℝ)‖ ≤ ‖a‖ := by
+  rw [norm_div, Real.norm_natCast]
+  exact div_nat_le_self_of_nonneg (norm_nonneg a) (2 * n + 1)
+
 private lemma oddHarmonic_le (n : ℕ) : chapter9OddHarmonic n ≤ n := by
   unfold chapter9OddHarmonic
   calc ∑ j ∈ range n, 1 / ((2 * j + 1 : ℕ) : ℝ)
       ≤ ∑ j ∈ range n, 1 := by
         apply Finset.sum_le_sum
         intro j _
-        rw [div_le_one (by positivity)]
-        have : (1 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := by
-          exact_mod_cast Nat.succ_le_succ (Nat.zero_le (2 * j))
-        exact this
+        have h := norm_div_odd_le 1 j
+        rwa [norm_one, Real.norm_of_nonneg (by positivity)] at h
     _ = n := by simp
 
 private lemma summable_dilogTerm {x : ℝ} (hx : |x| < 1) :
     Summable (chapter9Entry8DilogTerm x) :=
   (Real.hasSum_li2PowerSeries hx).summable
+
+private lemma summable_n1_mul_pow {s : ℝ} (hs : ‖s‖ < 1) :
+    Summable (fun n : ℕ => ((n : ℝ) + 1) * s ^ n) := by
+  have e : (fun n : ℕ => ((n : ℝ) + 1) * s ^ n)
+      = fun n : ℕ => (n : ℝ) ^ 1 * s ^ n + s ^ n := by
+    funext n
+    simp [pow_one]
+    ring
+  rw [e]
+  exact ((summable_pow_mul_geometric_of_norm_lt_one 1 hs).add
+    (summable_geometric_of_norm_lt_one hs))
+
+/-- The norm of the odd harmonic number `chapter9OddHarmonic n` is at most `n`. -/
+private lemma norm_oddHarmonic_le (n : ℕ) : ‖chapter9OddHarmonic n‖ ≤ n := by
+  rw [Real.norm_eq_abs, abs_of_nonneg (oddHarmonic_nonneg n)]
+  exact oddHarmonic_le n
 
 private lemma summable_FTerm {z : ℝ} (hz : |z| < 1) :
     Summable (chapter9Entry8FTerm z) := by
@@ -85,47 +105,25 @@ private lemma summable_FTerm {z : ℝ} (hz : |z| < 1) :
   have hnn2 : (0 : ℝ) ≤ |z| ^ 2 := by positivity
   have hnorm : ‖(|z| ^ 2 : ℝ)‖ < 1 := by
     rwa [Real.norm_eq_abs, abs_of_nonneg hnn2]
-  have habs1 : |(|z| ^ 2 : ℝ)| < 1 := by
-    rwa [abs_of_nonneg hnn2]
   have hpow : ∀ n : ℕ, |z| ^ (2 * n + 1) = |z| * (|z| ^ 2) ^ n := by
     intro n
     rw [pow_succ, ← pow_mul]
     ring
-  have h1' : Summable (fun n : ℕ => (n : ℝ) * ((|z| ^ 2) ^ n)) := by
-    simpa [pow_one] using summable_pow_mul_geometric_of_norm_lt_one 1 hnorm
-  have h2 : Summable (fun n : ℕ => ((|z| ^ 2) ^ n)) :=
-    summable_geometric_of_abs_lt_one habs1
   have hsum : Summable (fun n : ℕ => ((n : ℝ) + 1) * (|z| * (|z| ^ 2) ^ n)) := by
     have e : (fun n : ℕ => ((n : ℝ) + 1) * (|z| * (|z| ^ 2) ^ n))
-        = fun n : ℕ => |z| * ((n : ℝ) * ((|z| ^ 2) ^ n) + (|z| ^ 2) ^ n) := by
+        = fun n : ℕ => |z| * (((n : ℝ) + 1) * (|z| ^ 2) ^ n) := by
       funext n
       ring
     rw [e]
-    exact (h1'.add h2).mul_left |z|
+    exact (summable_n1_mul_pow hnorm).mul_left |z|
   apply Summable.of_norm_bounded hsum
   intro n
-  have hH : |chapter9OddHarmonic (n + 1)| ≤ ((n : ℝ) + 1) := by
-    rw [abs_of_nonneg (oddHarmonic_nonneg _)]
-    calc chapter9OddHarmonic (n + 1) ≤ (((n + 1 : ℕ)) : ℝ) := by
-          exact_mod_cast oddHarmonic_le (n + 1)
-      _ = (n : ℝ) + 1 := by push_cast; ring
-  have hnn3 : (0 : ℝ) ≤ ((2 * n + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-  have habs3 : |(((2 * n + 1 : ℕ)) : ℝ)| = (((2 * n + 1 : ℕ)) : ℝ) :=
-    abs_of_nonneg hnn3
-  have hD1 : (1 : ℝ) ≤ ((2 * n + 1 : ℕ) : ℝ) := by
-    exact_mod_cast Nat.succ_le_succ (Nat.zero_le (2 * n))
-  have hMnn : (0 : ℝ) ≤ |z| * (|z| ^ 2) ^ n := by positivity
+  have hH : ‖chapter9OddHarmonic (n + 1)‖ ≤ (n : ℝ) + 1 := by
+    exact_mod_cast norm_oddHarmonic_le (n + 1)
   unfold chapter9Entry8FTerm
-  simp only [norm_div, norm_mul, norm_pow, Real.norm_eq_abs, habs3]
-  calc |chapter9OddHarmonic (n + 1)| * |z| ^ (2 * n + 1) / ((2 * n + 1 : ℕ) : ℝ)
-      = |chapter9OddHarmonic (n + 1)| * (|z| * (|z| ^ 2) ^ n)
-          / ((2 * n + 1 : ℕ) : ℝ) := by rw [hpow n]
-    _ ≤ ((n : ℝ) + 1) * (|z| * (|z| ^ 2) ^ n) / ((2 * n + 1 : ℕ) : ℝ) := by
-        apply div_le_div_of_nonneg_right _ hnn3
-        exact mul_le_mul_of_nonneg_right hH hMnn
-    _ ≤ ((n : ℝ) + 1) * (|z| * (|z| ^ 2) ^ n) := by
-        apply div_le_self (by positivity)
-        exact hD1
+  refine (norm_div_odd_le _ n).trans ?_
+  rw [norm_mul, norm_pow, Real.norm_eq_abs z, hpow n]
+  exact mul_le_mul_of_nonneg_right hH (by positivity)
 
 private lemma abs_sq_lt_one_of_abs_lt_one {t : ℝ} (ht : |t| < 1) : |t ^ 2| < 1 := by
   rw [abs_pow]
@@ -168,17 +166,11 @@ private lemma summable_odd_log {t : ℝ} (ht : |t| < 1) :
   have hgeo2 : Summable (fun j : ℕ => |t| * (|t| ^ 2) ^ j) := hgeo.mul_left |t|
   apply Summable.of_norm_bounded hgeo2
   intro j
-  have hnn3 : (0 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-  have habs3 : |(((2 * j + 1 : ℕ)) : ℝ)| = (((2 * j + 1 : ℕ)) : ℝ) :=
-    abs_of_nonneg hnn3
-  have hD1 : (1 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := by
-    exact_mod_cast Nat.succ_le_succ (Nat.zero_le (2 * j))
   have hpow : |t| ^ (2 * j + 1) = |t| * (|t| ^ 2) ^ j := by
     rw [pow_succ, ← pow_mul]
     ring
-  simp only [norm_div, norm_pow, Real.norm_eq_abs, habs3]
-  rw [hpow]
-  exact div_le_self (by positivity) hD1
+  refine (norm_div_odd_le _ j).trans ?_
+  rw [norm_pow, Real.norm_eq_abs, hpow]
 
 private lemma hasSum_odd_log {t : ℝ} (ht : |t| < 1) :
     HasSum (fun j : ℕ => t ^ (2 * j + 1) / (((2 * j + 1 : ℕ)) : ℝ))
@@ -226,17 +218,6 @@ private lemma hasSum_odd_log {t : ℝ} (ht : |t| < 1) :
   rw [hfin] at hO
   exact hO
 
-private lemma summable_n1_mul_pow {s : ℝ} (hs : ‖s‖ < 1) :
-    Summable (fun n : ℕ => ((n : ℝ) + 1) * s ^ n) := by
-  have e : (fun n : ℕ => ((n : ℝ) + 1) * s ^ n)
-      = fun n : ℕ => (n : ℝ) ^ 1 * s ^ n + s ^ n := by
-    funext n
-    simp [pow_one]
-    ring
-  rw [e]
-  exact ((summable_pow_mul_geometric_of_norm_lt_one 1 hs).add
-    (summable_geometric_of_norm_lt_one hs))
-
 private lemma hasSum_T_eq {t : ℝ} (ht : |t| < 1) :
     HasSum (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ n)
       ((∑' j, t ^ j / (((2 * j + 1 : ℕ)) : ℝ)) / (1 - t)) := by
@@ -248,10 +229,7 @@ private lemma hasSum_T_eq {t : ℝ} (ht : |t| < 1) :
     apply Summable.of_norm_bounded hbase
     intro n
     have hHn : ‖chapter9OddHarmonic (n + 1)‖ ≤ (n : ℝ) + 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (oddHarmonic_nonneg _)]
-      calc chapter9OddHarmonic (n + 1) ≤ (((n + 1 : ℕ)) : ℝ) := by
-            exact_mod_cast oddHarmonic_le (n + 1)
-        _ = (n : ℝ) + 1 := by push_cast; ring
+      exact_mod_cast norm_oddHarmonic_le (n + 1)
     calc ‖chapter9OddHarmonic (n + 1) * t ^ n‖
         = ‖chapter9OddHarmonic (n + 1)‖ * ‖t‖ ^ n := by
           rw [norm_mul, norm_pow]
@@ -268,13 +246,8 @@ private lemma hasSum_T_eq {t : ℝ} (ht : |t| < 1) :
   have hu : Summable (fun n : ℕ => t ^ n / (((2 * n + 1 : ℕ)) : ℝ)) := by
     apply Summable.of_norm_bounded hgeot
     intro n
-    have hnn3 : (0 : ℝ) ≤ ((2 * n + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-    have habs3 : |(((2 * n + 1 : ℕ)) : ℝ)| = (((2 * n + 1 : ℕ)) : ℝ) :=
-      abs_of_nonneg hnn3
-    have hD1 : (1 : ℝ) ≤ ((2 * n + 1 : ℕ) : ℝ) := by
-      exact_mod_cast Nat.succ_le_succ (Nat.zero_le (2 * n))
-    simp only [norm_div, norm_pow, Real.norm_eq_abs, habs3]
-    exact div_le_self (by positivity) hD1
+    refine (norm_div_odd_le _ n).trans ?_
+    rw [norm_pow, Real.norm_eq_abs]
   have hT := ha.hasSum
   have hTt : HasSum (fun n : ℕ => chapter9OddHarmonic (n + 1) * t ^ (n + 1))
       (t * ∑' n, chapter9OddHarmonic (n + 1) * t ^ n) := by
@@ -310,9 +283,7 @@ private lemma hasSum_T_eq {t : ℝ} (ht : |t| < 1) :
       (nhds 0) := by
     refine squeeze_zero_norm ?_ herr.tendsto_atTop_zero
     intro N
-    have hHN : ‖chapter9OddHarmonic N‖ ≤ (N : ℝ) := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (oddHarmonic_nonneg N)]
-      exact_mod_cast oddHarmonic_le N
+    have hHN : ‖chapter9OddHarmonic N‖ ≤ (N : ℝ) := norm_oddHarmonic_le N
     calc ‖chapter9OddHarmonic N * t ^ N‖
         = ‖chapter9OddHarmonic N‖ * ‖t‖ ^ N := by rw [norm_mul, norm_pow]
       _ ≤ (N : ℝ) * |t| ^ N := by
@@ -452,10 +423,7 @@ private lemma hasDerivAt_Ffun {x0 R : ℝ} (hR0 : 0 < R) (hR1 : R < 1) (hx0 : |x
     have hYb := Y_abs_le hR0 hR1 hy
     have hYd := Yderiv_abs_le hR0 hR1 hy
     have hHn : ‖chapter9OddHarmonic (n + 1)‖ ≤ (n : ℝ) + 1 := by
-      rw [Real.norm_eq_abs, abs_of_nonneg (oddHarmonic_nonneg _)]
-      calc chapter9OddHarmonic (n + 1) ≤ (((n + 1 : ℕ)) : ℝ) := by
-            exact_mod_cast oddHarmonic_le (n + 1)
-        _ = (n : ℝ) + 1 := by push_cast; ring
+      exact_mod_cast norm_oddHarmonic_le (n + 1)
     have hYp : ‖y / (2 - y)‖ ^ (2 * n) ≤ (R / (2 - R)) ^ (2 * n) :=
       pow_le_pow_left₀ (norm_nonneg _) hYb _
     rw [norm_mul, norm_mul, norm_pow]

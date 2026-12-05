@@ -21,6 +21,7 @@ Matematico di Palermo 9 (1960), 161-168, doi:10.1007/BF02854581 (edge digraphs).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,11 +67,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed FEEDBACK ARC SET instance whose digraph is an
@@ -87,12 +86,17 @@ noncomputable def feedbackArcSetEdgeDigraphDec :
   | some i => decide (WellFormed i ∧ FeedbackArcSetFeasible i)
   | none => false
 
-/-- **FEEDBACK ARC SET on edge digraphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT8]; Gavril (1977). -/
-public theorem_wanted feedbackArcSetEdgeDigraph_npComplete :
-    feedbackArcSetEdgeDigraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L feedbackArcSetEdgeDigraphDec
+/-- **FEEDBACK ARC SET on edge digraphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted feedbackArcSetEdgeDigraph_mem_NP :
+    feedbackArcSetEdgeDigraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to FEEDBACK ARC SET on edge digraphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT8]; Gavril (1977). -/
+public theorem_wanted satDec_polyManyOneRed_feedbackArcSetEdgeDigraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec feedbackArcSetEdgeDigraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackArcSetEdgeDigraph
