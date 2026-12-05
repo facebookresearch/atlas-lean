@@ -10,7 +10,7 @@ module
 public import CSLibExt.MachineLearning.OptimisticOptimization.StoSOOLoss
 public import CSLibExtTest.MachineLearning.OptimisticOptimization.StoSOOConcentrationTests
 import CSLibExt.MachineLearning.OptimisticOptimization.StoSOODepth
-import CSLibExtTest.MachineLearning.OptimisticOptimization.AssumptionsTests
+public import CSLibExtTest.MachineLearning.OptimisticOptimization.AssumptionsTests
 
 /-!
 # Tests for the loss of StoSOO
@@ -35,12 +35,15 @@ open CSLibExtTest.MachineLearning.OptimisticOptimization.StoSOOConcentration
 
 variable {X : Type*} {K : ℕ}
 
+-- The run `isRun_succ` and `dyadic_point_child_ne` are public, for the tests of the loss of StoSOO
+-- for exponentially decreasing diameters.
+
 open Classical in
 /-- For `k ≥ 1`, `H ≥ 1` and `0 < δ < 1`, if a child of the root has a center other than that of
 the root, StoSOO has a run with the budget `n = k + 1`, for every rule to break ties and all
 rewards: its first `2 k + 4` steps. -/
-theorem isRun_succ (P : HierarchicalPartition X K) {k H : ℕ} (hk : 1 ≤ k) (hH : 1 ≤ H) {δ : ℝ}
-    (hδ0 : 0 < δ) (hδ1 : δ < 1) (τ : TieRule K) (y : ℕ → I) {c : Fin K}
+public theorem isRun_succ (P : HierarchicalPartition X K) {k H : ℕ} (hk : 1 ≤ k) (hH : 1 ≤ H)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) (τ : TieRule K) (y : ℕ → I) {c : Fin K}
     (hc : point P (Node.root.child c) ≠ point P Node.root) :
     IsRun P k H (k + 1) δ τ y (actions P k H τ (bValue P k (k + 1) δ y) (2 * k + 4))
       (point P (τ.argmax (expanded (state P k H τ (bValue P k (k + 1) δ y) (2 * k + 4)).tree)
@@ -204,7 +207,7 @@ theorem nearOptimalityCondition_absDist (f : Set.Ico (0 : ℝ) 1 → ℝ) (ε₀
 
 /-- The center of the child `(1, 0)` of the root of the dyadic partition, `1/4`, differs from
 that of the root, `1/2`. -/
-theorem dyadic_point_child_ne :
+public theorem dyadic_point_child_ne :
     point dyadic (Node.root.child 0) ≠ point dyadic (Node.root : Node 2) := by
   intro he
   have e1 : point dyadic (Node.root.child 0) = dyadicCenter 1 0 := by
