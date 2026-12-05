@@ -107,11 +107,9 @@ theorem IsLocalMin.mfderiv_eq_zero (h : IsLocalMin f x₀) (hx : I.IsInteriorPoi
 where `f` is not differentiable. -/
 theorem IsLocalMax.mfderiv_eq_zero (h : IsLocalMax f x₀) (hx : I.IsInteriorPoint x₀) :
     mfderiv I 𝓘(ℝ) f x₀ = 0 := by
-  by_cases hf : MDifferentiableAt I 𝓘(ℝ) f x₀
-  · have hmax : IsLocalMax (f ∘ (extChartAt I x₀).symm) (extChartAt I x₀ x₀) :=
-      IsMaxFilter.comp_of_tendsto (by rwa [extChartAt_to_inv]) tendsto_extChartAt_symm_nhds
-    exact hmax.hasFDerivAt_eq_zero (hasFDerivAt_comp_extChartAt_symm hx hf)
-  · exact mfderiv_zero_of_not_mdifferentiableAt hf
+  have hneg : mfderiv I 𝓘(ℝ) (-f) x₀ = 0 := IsLocalMin.mfderiv_eq_zero h.neg hx
+  rw [mfderiv_neg] at hneg
+  exact neg_eq_zero.mp hneg
 
 /-- **Fermat's theorem** on a manifold: if `f : M → ℝ` has a local extremum at an interior point
 `x₀` of a real manifold `M` (possibly with boundary or corners), then

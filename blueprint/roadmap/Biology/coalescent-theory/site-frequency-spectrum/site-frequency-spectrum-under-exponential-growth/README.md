@@ -68,3 +68,7 @@
 - [Mean time to the first coalescence under exponential growth](integral-growth-times-top.md)
 
 - [Coalescent trees of density-dependent branching processes](coalescent-trees-of-density-dependent-branching-processes/README.md)
+
+## Universal coalescent tree of generalized logistic branching
+
+- [Universal coalescent tree of generalized logistic branching](tendsto-sample-tree-prob-limit-tree-prob.md)
