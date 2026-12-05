@@ -29,13 +29,13 @@ Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theor
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.12 (D. I.
 Zaitsev). UnsolvedMath record UM-00700359 (`KOU-6.12`), dataset ulamai/UnsolvedMath v1.8.0.
 
-Metabelian is `derivedSeries G 2 = ⊥`. The weak minimal condition for normal subgroups (Min-∞-n)
-says that in every descending chain of normal subgroups the indices `|N_n : N_(n+1)|` are finite
-beyond some point; equivalently (pass to a subchain) no descending chain of normal subgroups has all
-its indices infinite, which is `HasWeakMinNormal` (`relIndex = 0` encodes infinite index). Minimax
-is `IsMinimax` of the Kourovka 12.90 module: a finite subnormal series whose factors satisfy the
-maximal or the minimal condition on subgroups. Torsion-free is written `∀ g, g ≠ 1 → ¬ IsOfFinOrder
-g`.
+Metabelian is `Subgroup.derivedSeries G 2 = ⊥`. The weak minimal condition for normal subgroups
+(Min-∞-n) says that in every descending chain of normal subgroups the indices `|N_n : N_(n+1)|` are
+finite beyond some point; equivalently (pass to a subchain) no descending chain of normal subgroups
+has all its indices infinite, which is `HasWeakMinNormal` (`relIndex = 0` encodes infinite index).
+Minimax is `IsMinimax` of the Kourovka 12.90 module: a finite subnormal series whose factors satisfy
+the maximal or the minimal condition on subgroups. Torsion-free is written `∀ g, g ≠ 1 → ¬
+IsOfFinOrder g`.
 -/
 
 open MathlibExt.GroupTheory.MinimaxFiniteImagesKourovka12Problem90Wanted (IsMinimax)
@@ -49,12 +49,12 @@ def HasWeakMinNormal (G : Type) [Group G] : Prop :=
 /-- Kourovka 6.12(a) (D. I. Zaitsev): a metabelian group satisfying the weak minimal condition for
 normal subgroups is countable. -/
 def metabelianWeakMinNormalCountable : Prop :=
-  ∀ (G : Type) [Group G], derivedSeries G 2 = ⊥ → HasWeakMinNormal G → Countable G
+  ∀ (G : Type) [Group G], Subgroup.derivedSeries G 2 = ⊥ → HasWeakMinNormal G → Countable G
 
 /-- Kourovka 6.12(b) (D. I. Zaitsev): a torsion-free metabelian group satisfying the weak minimal
 condition for normal subgroups is minimax. -/
 def metabelianTorsionFreeWeakMinNormalMinimax : Prop :=
-  ∀ (G : Type) [Group G], derivedSeries G 2 = ⊥ → HasWeakMinNormal G →
+  ∀ (G : Type) [Group G], Subgroup.derivedSeries G 2 = ⊥ → HasWeakMinNormal G →
     (∀ g : G, g ≠ 1 → ¬ IsOfFinOrder g) → IsMinimax G
 
 /--

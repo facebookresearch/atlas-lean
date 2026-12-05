@@ -22,6 +22,10 @@ $$\frac{1}{c_N} \asymp \begin{cases} 1, & 0 < \alpha < 1,\\ \log N, & \alpha = 1
 - [Cannings model of a haploid population](../cannings-models/cannings-model.md)
 - [Closed form of the Beta-coalescent rates](../merger-rates-and-beta-coalescents/merger-rate-beta-lambda.md)
 
+## Proof depends on
+
+- [Convergence of Cannings ancestral partition chains for a fixed sample size](../coalescent-limits-of-cannings-models/mohle-sagitov-fixed-n-cannings-partition-generat.md)
+
 ## Proof idea
 
 Conditional on $(X_1, \dots, X_N)$ the offspring numbers $\nu_i$ are multivariate hypergeometric, so the probability that given groups of $k_1, \dots, k_r$ lineages merge is $\mathbb{E}[(\nu_1)_{k_1}\cdots(\nu_r)_{k_r}]/N^{\sum k_i - r} \sim N^r\, \mathbb{E}[(X_1)_{k_1}\cdots(X_r)_{k_r} S_N^{-\sum k_i}\mathbf{1}\{S_N \ge N\}]$. With $\alpha < 2$ one family can make a macroscopic fraction $X_1/S_N \approx X_1/(X_1 + N m)$ of the next generation; the tail $x^{-\alpha}$ of $X_1$ transported through $x \mapsto x/(x + Nm)$ produces the Beta$(2-\alpha,\alpha)$ density, and Möhle–Sagitov / Schweinsberg convergence criteria give the limit. For $\alpha < 1$, $S_N$ itself is dominated by its largest summands, the normalized order statistics are Poisson–Dirichlet$(\alpha,0)$, and several large families form in one generation, giving simultaneous mergers.

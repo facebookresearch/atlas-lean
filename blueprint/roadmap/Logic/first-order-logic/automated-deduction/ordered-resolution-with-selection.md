@@ -12,7 +12,7 @@ On ground clauses these conditions read: $A \succ L$ for all $L$ in $D$ and, if 
 ## Depends on
 
 - [Most general unifier](../first-order-unification/is-mgu.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 

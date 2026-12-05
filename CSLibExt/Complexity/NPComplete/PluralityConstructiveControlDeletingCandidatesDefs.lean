@@ -41,8 +41,9 @@ def pluralityScore (V : List (List ℕ)) (S : Finset ℕ) (a : ℕ) : ℕ :=
 def IsUniquePluralityWinner (V : List (List ℕ)) (S : Finset ℕ) (p : ℕ) : Prop :=
   p ∈ S ∧ ∀ a ∈ S, a ≠ p → pluralityScore V S a < pluralityScore V S p
 
-/-- Well-formedness of an instance: `p` is a candidate, and every voter's list contains every
-candidate exactly once. -/
+/-- Well-formedness of an instance: `p` is a candidate, and every voter's list is a permutation
+of `0, …, m - 1` (`List.Perm` of `List.range m`): it lists every candidate exactly once and no
+other label. -/
 def WellFormed (i : PluralityConstructiveControlDeletingCandidatesInstance) : Prop :=
   i.2.1 < i.1 ∧ ∀ l ∈ i.2.2.1, l.Perm (List.range i.1)
 

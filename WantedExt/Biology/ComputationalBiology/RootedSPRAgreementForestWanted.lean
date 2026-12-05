@@ -46,6 +46,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -65,15 +66,18 @@ Source: Bordewich and Semple (2005), Theorem 2.1. -/
 public theorem_wanted rsprDist_eq_rootedMafNumber (ρ : Y) (T T' : UnrootedBinaryTree Y) :
     rsprDist ρ T T' = rootedMafNumber ρ T T'
 
-/-- **rSPR DISTANCE is NP-complete** (Bordewich and Semple 2005, Theorem 1.1 and Corollary 2.2,
-by the reduction of Hein, Jiang, Wang and Zhang 1996, Theorem 8): the decision problem "is
-`d_rSPR(T₁, T₂) ≤ K`?" is in NP and every NP language reduces to it in polynomial time.
+/-- **rSPR DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted rsprDistance_mem_NP :
+    rsprDistanceDec ∈ Cslib.Complexity.NP
 
-Source: Bordewich and Semple (2005), Theorem 1.1 and Corollary 2.2. -/
-public theorem_wanted rsprDistance_npComplete :
-    rsprDistanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L rsprDistanceDec
+/-- **SAT reduces to rSPR DISTANCE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Bordewich and Semple (2005), Theorem 1.1 and Corollary 2.2.
+-/
+public theorem_wanted satDec_polyManyOneRed_rsprDistance :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec rsprDistanceDec
 
 end WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted

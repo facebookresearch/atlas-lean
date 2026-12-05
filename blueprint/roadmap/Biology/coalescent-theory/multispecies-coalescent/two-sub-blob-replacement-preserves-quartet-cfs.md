@@ -34,6 +34,7 @@ soft-anomalous.
 ## Depends on
 
 - [Hard and soft anomalous networks under the network multispecies coalescent](anomalous-networks-under-correlated-inheritance.md)
+- [Blobs and the reduced unrooted tree of blobs of a phylogenetic network](tree-of-blobs-identifiability/blob-and-tree-of-blobs-of-a-phylogenetic-network.md)
 
 ## Proof depends on
 
