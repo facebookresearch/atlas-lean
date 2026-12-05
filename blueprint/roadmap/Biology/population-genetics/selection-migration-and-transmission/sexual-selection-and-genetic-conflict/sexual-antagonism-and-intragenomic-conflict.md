@@ -15,7 +15,10 @@ Both boundary tests without parent-of-origin effects are supplied by the
 linked theorem. The residual is the boundary linearization with
 parent-of-origin heterozygote viabilities, the number and stability of interior
 equilibria with arbitrary dominance and the source-specific
-mixed directional/overdominant criterion under its exact normalization.
+mixed directional/overdominant criterion under its exact normalization,
+which the paper prints after renormalizing to $w_{f1} = w_{m1} = 1$ as
+$w_{f2} + w_{m2} > 1$ (p. 181), while its (4b) and its abstract give
+$w_{f2} + w_{m2} > 2$.
 Kidwell and coauthors describe the dominance pattern as an inference from
 numerical calculations. Their abstract's average-heterozygote-fitness
 threshold cannot be applied to unnormalized raw fitnesses.
