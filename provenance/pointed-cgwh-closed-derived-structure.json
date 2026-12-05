@@ -1,0 +1,22 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/GeneratedReplacementDataRecords.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAdjunctionSource.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceAdjunction.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/DerivedTensorSourceClosedStructure.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHClosedDerivedStructureClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19433",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Proposition 4.3.1 and Theorem 4.3.2.",
+    "D. G. Quillen, Homotopical Algebra, Lecture Notes in Mathematics 43, Chapter I.4."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. The represented tensor-Hom bijections reuse the ordinary homotopy-class Hom equivalence of #18593.",
+  "proof_scope": "Records of generated replacement data; the represented Q/R tensor-Hom bijections of a closed symmetric monoidal model category built from QuillenOrdinaryHoHom.homEquiv, their naturality, the derived tensor/internal-Hom adjunction and the closed structure of the homotopy category. Client: agreement of the represented bijection with DerivedAdjunctionCoherence.originalHomEquiv on generated records; native pointed generated data with the native replacement records; the PointedCGWH S⁰-Hom equivalence as curry, its represented form and its naturality.",
+  "validation": "Four production modules and the importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions and no module-local options, on the merge of #19433, #18593 and #19505."
+}
