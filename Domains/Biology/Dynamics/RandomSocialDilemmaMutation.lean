@@ -2003,19 +2003,19 @@ game (H). Then:
    $(-(1-q), -q)$, $(0, 0)$, $(-q, -(1-q))$ (`stagHuntQuadrilateral q`, their convex hull), and let
    $D_2$ be the triangle with vertices $(-q, -(1-q))$, $(0, -(1-2q)/(1-q))$, $(0, 0)$
    (`prisonersDilemmaTriangle q`). With Area the Lebesgue measure (`volume.real`):
-   * $p_3^{SH} = \mathrm{Area}(D \cap D_1)/(1-2q)$; it equals
-     $1 - \frac{q}{2(1-q)} - \frac{8\sqrt{q}\,(1-2q)^2}{3(1-q)^3}$ for $4/9 < q < 1/2$, and
-     $1 - \frac{q}{2(1-q)} - \frac{1}{1-2q}\Big[\frac{(3\sqrt{q}+2)^2\sqrt{q}\,(5q^{3/2} + 3q^2 -
-     9q - 3\sqrt{q} + 4)}{12(\sqrt{q}+1)^3} + \frac{-27q^3 - 18q^2 - 32\sqrt{1-2q}\,q + 48q +
-     16\sqrt{1-2q} - 16}{12q}\Big]$ for $0 < q \le 4/9$;
-   * $p_3^{PD} = \mathrm{Area}(D \cap D_2)/(1-2q)$; it equals $\frac{(1-2q)^2}{2q(1-q)}$ for
-     $4/9 < q < 1/2$,
-     $\frac{-16(\sqrt{1-2q}-1)q^{3/2} + 2q^{5/2} + 15q^3 + (8\sqrt{1-2q}-25)q^2 + q -
-     8\sqrt{1-2q} + 2\sqrt{q}\,(8\sqrt{1-2q}-5) + 5}{6(\sqrt{q}-1)^3(q^{3/2}+q)}$ for
-     $(3-\sqrt5)/2 < q \le 4/9$, and
-     $\frac{1}{1-2q}\Big[-\frac{2(q^3 + 3q^2 + (4\sqrt{1-2q}-6)q - 2\sqrt{1-2q} + 2)}{3q} -
-     \frac{q^3}{2(1-q)}\Big]$ for $0 < q \le (3-\sqrt5)/2$; and in all cases
-     $p_3^{PD} \le \frac{q}{2(1-q)}$.
+    * $p_3^{SH} = \mathrm{Area}(D \cap D_1)/(1-2q)$; it equals
+      $1 - \frac{q}{2(1-q)} - \frac{8\sqrt{q}\,(1-2q)^2}{3(1-q)^3}$ for $4/9 < q < 1/2$, and
+      $1 - \frac{q}{2(1-q)} - \frac{1}{1-2q}\Big[\frac{(3\sqrt{q}+2)^2\sqrt{q}\,(5q^{3/2} + 3q^2 -
+      9q - 3\sqrt{q} + 4)}{12(\sqrt{q}+1)^3} + \frac{-27q^3 - 18q^2 - 32\sqrt{1-2q}\,q + 48q +
+      16\sqrt{1-2q} - 16}{12q}\Big]$ for $0 < q \le 4/9$;
+    * $p_3^{PD} = \mathrm{Area}(D \cap D_2)/(1-2q)$; it equals $\frac{(1-2q)^2}{2q(1-q)}$ for
+      $4/9 < q < 1/2$,
+      $\frac{-16(\sqrt{1-2q}-1)q^{3/2} + 2q^{5/2} + 15q^3 + (8\sqrt{1-2q}-25)q^2 + q -
+      8\sqrt{1-2q} + 2\sqrt{q}\,(8\sqrt{1-2q}-5) + 5}{6(\sqrt{q}-1)^3(q^{3/2}+q)}$ for
+      $(3-\sqrt5)/2 < q \le 4/9$, and
+      $\frac{1}{1-2q}\Big[-\frac{2(q^3 + 3q^2 + (4\sqrt{1-2q}-6)q - 2\sqrt{1-2q} + 2)}{3q} -
+      \frac{q^3}{2(1-q)}\Big]$ for $0 < q \le (3-\sqrt5)/2$; and in all cases
+      $p_3^{PD} \le \frac{q}{2(1-q)}$.
 5. In each of the four games, $p_1 = 1 - p_2 - p_3$ for $q > 0$.
 
 Duong and Han's version: payoffs with $0 \le T \le 2$ and $-1 \le S \le 1$; items 2 and 4 for the
