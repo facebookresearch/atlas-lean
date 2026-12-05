@@ -1,3 +1,7 @@
-# Is Design
+# Combinatorial design
 
-An `(ℓ, n, a)`-design, with size given by the length of its indexed family.
+A list `S` of subsets of an `ℓ`-element universe is an
+`(ℓ, n, a)`-design when every block of the list has exactly `n` elements and any two blocks at
+distinct indices of the list meet in at most `a` elements. The size of the design is the length
+of the list: a block listed at two indices counts twice and must then meet itself in at most `a`
+elements.
