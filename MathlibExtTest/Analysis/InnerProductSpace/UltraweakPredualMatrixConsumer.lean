@@ -92,8 +92,15 @@ private theorem ev_eq (ξ η : H) (x : UW) :
   exact vectorFunctional_apply M ξ η _
 
 private theorem ev_continuous (ξ η : H) : Continuous (ev ξ η) := by
-  simpa only [ev, normalFunctionalPairing_apply] using
-    ultraweak_eval_continuous M (normalVectorFunctional M ξ η)
+  have he : ev ξ η = fun x : UW =>
+      (normalVectorFunctional M ξ η : StrongDual ℂ M) (ultraweakLinearEquiv M x) := by
+    funext x
+    change normalFunctionalPairing M (ultraweakLinearEquiv M x)
+      (normalVectorFunctional M ξ η) = _
+    exact normalFunctionalPairing_apply M (ultraweakLinearEquiv M x)
+      (normalVectorFunctional M ξ η)
+  rw [he]
+  exact ultraweak_eval_continuous M (normalVectorFunctional M ξ η)
 
 private abbrev J := normalFunctionalEvaluationEquiv M
 
@@ -261,6 +268,8 @@ example : weakPath 0 = weakUnit 0 1 ∧
   apply (ultraweak_tendsto_iff M).2
   intro φ
   have h := ((ultraweak_eval_continuous M φ).comp weakPath.continuous).tendsto (1 : unitInterval)
-  simpa only [weakPath_one] using h
+  simp only [Function.comp_apply] at h
+  rw [weakPath_one] at h
+  exact h
 
 end UltraweakPredualMatrixConsumer
