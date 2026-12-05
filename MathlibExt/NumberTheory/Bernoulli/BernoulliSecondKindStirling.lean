@@ -27,8 +27,10 @@ namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
 
 open PowerSeries MetaMathlibExt
 
--- Expand the power by the binomial theorem and apply the explicit Stirling sum.
-private theorem coeff_exp_sub_one_pow (n k : ℕ) :
+/-- **Coefficients of powers of the exponential minus one.** For natural numbers $n$ and $k$,
+the coefficient of $X^n$ in $(\exp X-1)^k$ over $\mathbb Q$ is $S(n,k)k!/n!$, where $S(n,k)$
+is the Stirling number of the second kind. -/
+public theorem coeff_exp_sub_one_pow (n k : ℕ) :
     coeff n ((exp ℚ - 1) ^ k) =
       (Nat.stirlingSecond n k : ℚ) * k.factorial / n.factorial := by
   have h : (Nat.stirlingSecond n k : ℚ) * k.factorial =
@@ -107,7 +109,7 @@ public theorem bernoulli_eq_neg_sum (n : ℕ) (hn : 1 ≤ n) :
     push_cast
     field_simp
   · intro k hk
-    by_contra! hout
+    by_contra hout
     have hlt : m < k := by simpa using hout
     exact hk (by simp [Nat.stirlingSecond_eq_zero_of_lt hlt])
 
