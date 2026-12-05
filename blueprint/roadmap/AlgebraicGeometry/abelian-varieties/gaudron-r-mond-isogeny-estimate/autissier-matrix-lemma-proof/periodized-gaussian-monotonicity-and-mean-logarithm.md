@@ -20,12 +20,6 @@ $$\int_F \log f_Y(t; x) \, d\nu(x) \le \log \int_F f_Y(t; x) \, d\nu(x) = \log \
 Y} \int_{\mathbb{R}^g} \exp\bigl(-\pi t \lVert x \rVert_Y^2\bigr) \, d\nu(x)\Bigr] = -\frac{g}{2}
 \log t.$$
 
-## Depends on
-
-- [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md),
-  for $\psi_Y$
-- [The periodized Gaussian of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md)
-
 ## Sources
 
 - P. Autissier, *Un lemme matriciel effectif*, read in the version arXiv:1104.5644 (version 1),

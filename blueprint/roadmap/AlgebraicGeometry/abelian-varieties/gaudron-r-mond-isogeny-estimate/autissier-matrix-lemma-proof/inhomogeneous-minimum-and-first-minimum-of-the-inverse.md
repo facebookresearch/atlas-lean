@@ -1,7 +1,7 @@
 # Inhomogeneous minimum and the first minimum of the inverse matrix
 
 Let $g \ge 1$ and $Y$ a real symmetric positive definite $g \times g$ matrix, with
-[inhomogeneous minimum](inhomogeneous-minimum.md) $\mu(Y)$. Let $\lambda_1(Y^{-1}) = \min_{m \in
+[inhomogeneous minimum](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/inhomogeneous-minimum.md) $\mu(Y)$. Let $\lambda_1(Y^{-1}) = \min_{m \in
 \mathbb{Z}^g \setminus \{0\}} \lVert m \rVert_{Y^{-1}}$ be the
 [first minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md)
 of the lattice $\mathbb{Z}^g$ for the norm $\lVert x \rVert_{Y^{-1}} = \sqrt{{}^t x Y^{-1} x}$.
@@ -25,7 +25,7 @@ square $\lambda_1(Y)^2$ is `Matrix.PosDef.succMin` at the index $0$, which the l
 
 ## Depends on
 
-- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
+- [Inhomogeneous minimum of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/inhomogeneous-minimum.md)
 - [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
   for $\lambda_1(Y^{-1})$
 
