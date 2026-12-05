@@ -191,7 +191,7 @@ def cart {B : Type w} : List (List B) → List (List B)
   | [] => [[]]
   | z :: zs => z.flatMap fun x => (cart zs).map (x :: ·)
 
-theorem cart_map_map {B : Type w} {C : Type x} (g : B → C) (zs : List (List B)) :
+private theorem cart_map_map {B : Type w} {C : Type x} (g : B → C) (zs : List (List B)) :
     (cart zs).map (List.map g) = cart (zs.map (List.map g)) := by
   induction zs with
   | nil => simp [cart]
@@ -202,7 +202,7 @@ theorem cart_map_map {B : Type w} {C : Type x} (g : B → C) (zs : List (List B)
     rw [← ih, List.map_map]
     rfl
 
-theorem mem_cart {B : Type w} {zs : List (List B)} {bs : List B} :
+private theorem mem_cart {B : Type w} {zs : List (List B)} {bs : List B} :
     bs ∈ cart zs ↔ List.Forall₂ (· ∈ ·) bs zs := by
   induction zs generalizing bs with
   | nil => cases bs <;> simp [cart, List.forall₂_nil_right_iff]
@@ -211,7 +211,7 @@ theorem mem_cart {B : Type w} {zs : List (List B)} {bs : List B} :
     | nil => simp [cart, List.forall₂_nil_left_iff]
     | cons b bs => simp [cart, ih]
 
-theorem nodup_cart {B : Type w} {zs : List (List B)} (h : ∀ z ∈ zs, z.Nodup) :
+private theorem nodup_cart {B : Type w} {zs : List (List B)} (h : ∀ z ∈ zs, z.Nodup) :
     (cart zs).Nodup := by
   induction zs with
   | nil => simp [cart]
@@ -225,7 +225,7 @@ theorem nodup_cart {B : Type w} {zs : List (List B)} (h : ∀ z ∈ zs, z.Nodup)
     obtain ⟨b, _, hb⟩ := hl'
     exact hxy (List.cons.inj hb).1.symm
 
-theorem cart_eq_nil_iff {B : Type x} {zs : List (List B)} : cart zs = [] ↔ [] ∈ zs := by
+private theorem cart_eq_nil_iff {B : Type x} {zs : List (List B)} : cart zs = [] ↔ [] ∈ zs := by
   induction zs with
   | nil => simp [cart]
   | cons z zs ih =>
@@ -240,7 +240,7 @@ theorem cart_eq_nil_iff {B : Type x} {zs : List (List B)} : cart zs = [] ↔ [] 
       · simp at hx
       · exact h
 
-theorem cart_map_singleton {B : Type x} (bs : List B) :
+private theorem cart_map_singleton {B : Type x} (bs : List B) :
     cart (bs.map fun b => [b]) = [bs] := by
   induction bs with
   | nil => simp [cart]
@@ -251,7 +251,7 @@ private theorem sum_map_mul (a : ℕ) (l : List ℕ) : (l.map (a * ·)).sum = a 
   | nil => simp
   | cons b l ih => simp [ih, mul_add]
 
-theorem sum_map_prod_cart (zs : List (List ℕ)) :
+private theorem sum_map_prod_cart (zs : List (List ℕ)) :
     ((cart zs).map List.prod).sum = (zs.map List.sum).prod := by
   induction zs with
   | nil => simp [cart]
@@ -317,12 +317,14 @@ def SatisfiesBellman : Prop :=
         alg.h ((cart (zs.map alg.h)).map (alg.interp f ws))) ∧
     ∀ z z' : List Ans, alg.h (z ++ z') = alg.h (alg.h z ++ alg.h z')
 
-theorem SatisfiesBellman.h_append_congr {alg : EvalAlgebra S Ans} (hb : alg.SatisfiesBellman)
+private theorem SatisfiesBellman.h_append_congr {alg : EvalAlgebra S Ans}
+    (hb : alg.SatisfiesBellman)
     {a a' b b' : List Ans} (ha : alg.h a = alg.h a') (hb' : alg.h b = alg.h b') :
     alg.h (a ++ b) = alg.h (a' ++ b') := by
   rw [hb.2, ha, hb', ← hb.2]
 
-theorem SatisfiesBellman.h_flatMap_congr {alg : EvalAlgebra S Ans} (hb : alg.SatisfiesBellman)
+private theorem SatisfiesBellman.h_flatMap_congr {alg : EvalAlgebra S Ans}
+    (hb : alg.SatisfiesBellman)
     {ι : Type x}
     (l : List ι) (F G : ι → List Ans) (hFG : ∀ i ∈ l, alg.h (F i) = alg.h (G i)) :
     alg.h (l.flatMap F) = alg.h (l.flatMap G) := by
@@ -470,7 +472,7 @@ def ntCalls {B : Type x} (rec : G.V → List A → B) :
   | [], _ => []
   | _ :: _, [] => []
 
-theorem matchArgs_eq {B : Type x} (rec : G.V → List A → List B) (items : List (Item G.V A))
+private theorem matchArgs_eq {B : Type x} (rec : G.V → List A → List B) (items : List (Item G.V A))
     (ys : List (List A)) :
     G.matchArgs rec items ys = ((G.termWords items ys).map fun ws =>
       (cart (G.ntCalls rec items ys)).map fun bs => (ws, bs)).getD [] := by
@@ -494,7 +496,7 @@ theorem matchArgs_eq {B : Type x} (rec : G.V → List A → List B) (items : Lis
           simp only [Option.map_some, Option.getD_some, List.map_map, List.map_flatMap]
           rfl
 
-theorem ntCalls_comp {B : Type x} {C : Type*} (rec : G.V → List A → B) (k : B → C)
+private theorem ntCalls_comp {B : Type x} {C : Type*} (rec : G.V → List A → B) (k : B → C)
     (items : List (Item G.V A)) (ys : List (List A)) :
     G.ntCalls (fun v y => k (rec v y)) items ys = (G.ntCalls rec items ys).map k := by
   induction items generalizing ys with
@@ -504,7 +506,8 @@ theorem ntCalls_comp {B : Type x} {C : Type*} (rec : G.V → List A → B) (k : 
     | nil => cases i <;> simp [ntCalls]
     | cons y ys => cases i <;> simp [ntCalls, ih]
 
-theorem length_of_termWords {B : Type x} (rec : G.V → List A → B) {items : List (Item G.V A)}
+private theorem length_of_termWords {B : Type x} (rec : G.V → List A → B)
+    {items : List (Item G.V A)}
     {ys : List (List A)} {ws : List (List A)} (h : G.termWords items ys = some ws) :
     ws.length = (items.map Item.slot).count .term ∧
       (G.ntCalls rec items ys).length = (items.map Item.slot).count .ans := by
@@ -585,13 +588,6 @@ def Consuming : Prop :=
   ∀ v, ∀ p ∈ G.prods v, (∃ w, Item.nt w ∈ p.items) →
     ∃ acc, Item.term acc ∈ p.items ∧ acc [] = false
 
-private theorem forall₂_imp_mem {α : Type*} {β : Type*} {R R' : α → β → Prop} {l₁ : List α}
-    {l₂ : List β} (h : List.Forall₂ R l₁ l₂) (H : ∀ a b, b ∈ l₂ → R a b → R' a b) :
-    List.Forall₂ R' l₁ l₂ := by
-  induction h with
-  | nil => exact .nil
-  | cons hab _ ih => exact .cons (H _ _ (by simp) hab) (ih fun a b hb => H a b (by simp [hb]))
-
 private theorem map_eq_of_forall₂ {α : Type*} {β : Type*} {γ : Type*} {f : α → γ} {g : β → γ}
     {R : α → β → Prop} {l₁ : List α} {l₂ : List β}
     (h : List.Forall₂ (fun a b => R a b ∧ f a = g b) l₁ l₂) : l₁.map f = l₂.map g := by
@@ -599,7 +595,7 @@ private theorem map_eq_of_forall₂ {α : Type*} {β : Type*} {γ : Type*} {f : 
   | nil => rfl
   | cons hab _ ih => simp [hab.2, ih]
 
-theorem mem_items_of_mem_ntCalls {items : List (Item G.V A)} {ys : List (List A)}
+private theorem mem_items_of_mem_ntCalls {items : List (Item G.V A)} {ys : List (List A)}
     {q : G.V × List A} (hq : q ∈ G.ntCalls Prod.mk items ys) : Item.nt q.1 ∈ items := by
   induction items generalizing ys with
   | nil => simp [ntCalls] at hq
@@ -615,7 +611,7 @@ theorem mem_items_of_mem_ntCalls {items : List (Item G.V A)} {ys : List (List A)
         · simp
         · exact List.mem_cons_of_mem _ (ih hq)
 
-theorem mem_cuts {k : ℕ} {u : List A} {ys : List (List A)} :
+private theorem mem_cuts {k : ℕ} {u : List A} {ys : List (List A)} :
     ys ∈ cuts k u ↔ ys.length = k ∧ ys.flatten = u := by
   induction k generalizing u ys with
   | zero =>
@@ -634,12 +630,12 @@ theorem mem_cuts {k : ℕ} {u : List A} {ys : List (List A)} :
       · rintro ⟨hl, rfl⟩
         exact ⟨y.length, by simp, ys, ⟨hl, by simp⟩, by simp, rfl⟩
 
-theorem ntCalls_eq_map {B : Type x} (rec : G.V → List A → B) (items : List (Item G.V A))
+private theorem ntCalls_eq_map {B : Type x} (rec : G.V → List A → B) (items : List (Item G.V A))
     (ys : List (List A)) :
     G.ntCalls rec items ys = (G.ntCalls Prod.mk items ys).map fun q => rec q.1 q.2 :=
   G.ntCalls_comp Prod.mk (fun q => rec q.1 q.2) items ys
 
-theorem interleave_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
+private theorem interleave_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
     (h : G.termWords items ys = some ws) :
     interleave (items.map Item.slot) ws ((G.ntCalls Prod.mk items ys).map Prod.snd) = ys := by
   induction items generalizing ys ws with
@@ -659,7 +655,7 @@ theorem interleave_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
         simp only [termWords] at h
         simp [Item.slot, interleave, ntCalls, ih h]
 
-theorem length_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
+private theorem length_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
     (h : G.termWords items ys = some ws) : ys.length = items.length := by
   induction items generalizing ys ws with
   | nil => cases ys <;> simp_all [termWords]
@@ -678,7 +674,7 @@ theorem length_termWords {items : List (Item G.V A)} {ys ws : List (List A)}
         simp only [termWords] at h
         simp [ih h]
 
-theorem derivesArgs_of {items : List (Item G.V A)} {ys ws : List (List A)}
+private theorem derivesArgs_of {items : List (Item G.V A)} {ys ws : List (List A)}
     {ts : List (Tree S.Sym A)} (h : G.termWords items ys = some ws)
     (hts : List.Forall₂ (fun t q => G.Derives q.1 t) ts (G.ntCalls Prod.mk items ys)) :
     G.DerivesArgs items ws ts := by
@@ -709,7 +705,7 @@ theorem derivesArgs_of {items : List (Item G.V A)} {ys ws : List (List A)}
         obtain ⟨t, ts', ht, hts', rfl⟩ := List.forall₂_cons_right_iff.mp hts
         exact .nt v t ht (ih h hts')
 
-theorem of_derivesArgs {items : List (Item G.V A)} {ws : List (List A)}
+private theorem of_derivesArgs {items : List (Item G.V A)} {ws : List (List A)}
     {ts : List (Tree S.Sym A)} (h : G.DerivesArgs items ws ts) :
     G.termWords items (interleave (items.map Item.slot) ws (ts.map (Tree.yield S))) = some ws ∧
       List.Forall₂ (fun t q => G.Derives q.1 t ∧ t.yield S = q.2) ts
@@ -762,7 +758,7 @@ theorem derives_of_mem_candidates {n : ℕ} {v : G.V} {u : List A} {t : Tree S.S
       · rw [Tree.yield_node, hpieces]
         exact (mem_cuts.mp hys).2
 
-theorem length_lt_of_productive {items : List (Item G.V A)} {ys ws : List (List A)}
+private theorem length_lt_of_productive {items : List (Item G.V A)} {ys ws : List (List A)}
     (h : G.termWords items ys = some ws)
     (hp : ∃ acc, Item.term acc ∈ items ∧ acc [] = false) :
     ∀ q ∈ G.ntCalls Prod.mk items ys, q.2.length < ys.flatten.length := by
@@ -934,7 +930,7 @@ theorem mem_candidates_iff (hG : G.Productive) {n : ℕ} {v : G.V} {u : List A} 
 def Unambiguous : Prop :=
   ∀ v, ((G.prods v).map Production.sym).Nodup
 
-theorem nodup_cuts (k : ℕ) (u : List A) : (cuts k u).Nodup := by
+private theorem nodup_cuts (k : ℕ) (u : List A) : (cuts k u).Nodup := by
   induction k generalizing u with
   | zero => cases u <;> simp [cuts]
   | succ k ih =>
@@ -949,7 +945,7 @@ theorem nodup_cuts (k : ℕ) (u : List A) : (cuts k u).Nodup := by
     simp only [List.length_take, List.mem_range] at this hi hj
     omega
 
-theorem of_mem_matchArgs {n : ℕ} {items : List (Item G.V A)} {ys ws : List (List A)}
+private theorem of_mem_matchArgs {n : ℕ} {items : List (Item G.V A)} {ys ws : List (List A)}
     {ts : List (Tree S.Sym A)} (h : (ws, ts) ∈ G.matchArgs (G.candidates n) items ys) :
     G.termWords items ys = some ws ∧
       List.Forall₂ (fun t q => G.Derives q.1 t ∧ t.yield S = q.2) ts
@@ -963,7 +959,7 @@ theorem of_mem_matchArgs {n : ℕ} {items : List (Item G.V A)} {ys ws : List (Li
     rw [mem_cart, G.ntCalls_eq_map, List.forall₂_map_right_iff] at hts
     exact ⟨rfl, hts.imp fun t q h => G.derives_of_mem_candidates h⟩
 
-theorem interleave_of_mem_matchArgs {n : ℕ} {p : Production S G.V} {ys ws : List (List A)}
+private theorem interleave_of_mem_matchArgs {n : ℕ} {p : Production S G.V} {ys ws : List (List A)}
     {ts : List (Tree S.Sym A)} (h : (ws, ts) ∈ G.matchArgs (G.candidates n) p.items ys) :
     interleave (S.slots p.sym) ws (ts.map (Tree.yield S)) = ys := by
   obtain ⟨hw, hts⟩ := G.of_mem_matchArgs h
@@ -1153,7 +1149,7 @@ theorem satisfiesBellman_count : (count S).SatisfiesBellman := by
 
 -- The counting algebra counts: the objective applied to the values of a list of trees is the
 -- singleton of its length, or the empty list for the empty list.
-theorem h_count_map (l : List (Tree S.Sym A)) :
+private theorem h_count_map (l : List (Tree S.Sym A)) :
     (count S).h (l.map (count S).eval) = if l = [] then [] else [l.length] := by
   have : l.map (count S).eval = l.map fun _ => 1 := List.map_congr_left fun t _ => eval_count t
   rw [this]
@@ -1313,7 +1309,7 @@ namespace TreeGrammar
 
 variable {S : Signature A}
 
-theorem mem_alternatives {Ans : Type x} (G : TreeGrammar S) (alg : EvalAlgebra S Ans)
+private theorem mem_alternatives {Ans : Type x} (G : TreeGrammar S) (alg : EvalAlgebra S Ans)
     (rec : G.V → List A → List Ans) (v : G.V) (u : List A) (b : Ans) :
     b ∈ (G.prods v).flatMap (fun p => (cuts p.items.length u).flatMap fun ys =>
       if p.guard ys then (G.matchArgs rec p.items ys).map fun r => alg.interp p.sym r.1 r.2
@@ -1507,7 +1503,7 @@ private theorem mem_nussinov_alternatives {B : Type u} (pair : B → B → Prop)
       · simp [TreeGrammar.ntCalls, ih _ hlen1, ih _ hlen3, cart]
       · simp [bpmax, EvalAlgebra.maximize]
 
-theorem solve_nussinov_lt {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
+private theorem solve_nussinov_lt {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
     (n : ℕ) : ∀ u : List B, u.length < n →
       (nussinovGrammar pair m).solve (bpmax B) n () u = [nussinov pair m u] := by
   induction n with
