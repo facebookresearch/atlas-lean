@@ -14,6 +14,8 @@ public import MathlibExt.LinearAlgebra.Matrix.CirculantDetFour
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormDifference
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModFour
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct
+import Mathlib.Tactic.FinCases
 import Mathlib.NumberTheory.SumTwoSquares
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.Tactic.Ring
@@ -28,13 +30,19 @@ factors of `D₄(b) D₄(c)` and whether their integer parameters have the same 
 If the norm of β is also congruent to 5 modulo 8, Lemma 13 gives a prime factor congruent
 to 5 modulo 8 from each Gaussian norm, with the parity of the cofactor parameter relative
 to the prime parameters determined by the cross-term sum when it is 0 or 2 modulo 4.
+Lemma 11 assumes only that `b₀ + b₂` and `b₁ + b₃` have opposite parity and that the norm of β
+is congruent to 5 modulo 8. With `Q = b₀ b₂ + b₁ b₃ + c₀ c₂ + c₁ c₃`, it writes
+`D₄(b) D₄(c) = (8k - 3)(8l - 3)` with `8l - 3` a positive prime congruent to 5 modulo 8, where
+`k` and `l` have opposite parity if `Q ≡ 0 (mod 4)` and the same parity if `Q ≡ 2 (mod 4)`.
 
 ## References
 
 * Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for C_4^2*,
   INTEGERS 24 (2024), Article A30, pp. 1–21, Remark 2 (1) (p. 3), Corollary 3 (p. 5),
-  Lemma 9 (p. 8), and Lemmas 12–13 (p. 10).
+  Lemmas 9–10 (p. 8), 11 (pp. 8–9) and 12–13 (p. 10).
   https://math.colgate.edu/~integers/y30/y30.pdf
+* The proof of Lemma 11 uses the norm factorization in Lemma 1 (p. 3) via
+  `c4Sq_norm_beta_gamma_eq`.
 * Instead of rotating both vectors as in the paper, we use the signed congruence
   `circulantDetFour_mod_sixteen_signed` from
   `MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen`.
@@ -287,6 +295,185 @@ public theorem c4Sq_norm_beta_gamma_prime_factors (a : Fin 4 × Fin 4 → ℤ)
     refine ⟨j, m, n, hm, hn, ?_, hN⟩
     have := hpar.trans h₂
     simp only [Int.ModEq] at this ⊢
+    omega
+
+-- The pair with even total has two odd difference sums: if both were even, the two
+-- odd squared lengths in the β factorization would be equal modulo eight.
+private theorem not_both_even_of_norm_modEq {u v s t : ℤ}
+    (h : ¬ u + v ≡ s + t [ZMOD 2])
+    (hn : ((u + s) ^ 2 + (v + t) ^ 2) * ((u - s) ^ 2 + (v - t) ^ 2) ≡ -3 [ZMOD 8]) :
+    ¬ (u ≡ 0 [ZMOD 2] ∧ v ≡ 0 [ZMOD 2]) ∧ ¬ (s ≡ 0 [ZMOD 2] ∧ t ≡ 0 [ZMOD 2]) := by
+  let A := (u + s) ^ 2 + (v + t) ^ 2
+  let B := (u - s) ^ 2 + (v - t) ^ 2
+  have hA : A ≡ 1 [ZMOD 2] := by
+    refine ((show (u + s) ^ 2 ≡ u + s [ZMOD 2] from Int.sq_emod_two _).add
+      (Int.sq_emod_two (v + t))).trans ?_
+    simp only [Int.ModEq] at h ⊢
+    omega
+  have hsq : A ^ 2 ≡ 1 [ZMOD 8] :=
+    (Int.modEq_iff_dvd.mpr (Int.eight_dvd_sq_sub_one_of_odd (Int.odd_iff.mpr hA))).symm
+  have hdot : ¬ 2 ∣ u * s + v * t := by
+    rintro ⟨k, hk⟩
+    have heq : A ≡ B [ZMOD 8] := by
+      refine Int.modEq_iff_dvd.mpr ⟨-k, ?_⟩
+      calc
+        B - A = -4 * (u * s + v * t) := by dsimp only [A, B]; ring
+        _ = _ := by rw [hk]; ring
+    have hprod : A * B ≡ 1 [ZMOD 8] := (heq.symm.mul_left A).trans (by rwa [← pow_two])
+    exact (by decide : ¬ (-3 : ℤ) ≡ 1 [ZMOD 8]) (hn.symm.trans hprod)
+  constructor
+  · rintro ⟨hu, hv⟩
+    exact hdot (dvd_add (dvd_mul_of_dvd_left (Int.modEq_zero_iff_dvd.mp hu) _)
+      (dvd_mul_of_dvd_left (Int.modEq_zero_iff_dvd.mp hv) _))
+  · rintro ⟨hs, ht⟩
+    exact hdot (dvd_add (dvd_mul_of_dvd_right (Int.modEq_zero_iff_dvd.mp hs) _)
+      (dvd_mul_of_dvd_right (Int.modEq_zero_iff_dvd.mp ht) _))
+
+private theorem diff_mod_four_or_of_even_sum {x y x' y' : ℤ}
+    (hx : x ≡ x' [ZMOD 2]) (hy : y ≡ y' [ZMOD 2]) (he : x + y ≡ 0 [ZMOD 2])
+    (h : x + y + (x' + y') ≡ 2 [ZMOD 4]) :
+    x - y ≡ 2 [ZMOD 4] ∨ x' - y' ≡ 2 [ZMOD 4] := by
+  simp only [Int.ModEq] at *
+  omega
+
+private theorem sq_add_sq_mod_eight_of_diff {x y : ℤ}
+    (hx : x ≡ 1 [ZMOD 2]) (hy : y ≡ 2 [ZMOD 4]) : x ^ 2 + y ^ 2 ≡ -3 [ZMOD 8] := by
+  have hxs : x ^ 2 ≡ 1 [ZMOD 8] :=
+    (Int.modEq_iff_dvd.mpr (Int.eight_dvd_sq_sub_one_of_odd (Int.odd_iff.mpr hx))).symm
+  obtain ⟨k, rfl⟩ := Int.modEq_iff_add_fac.mp hy.symm
+  have hys : (2 + 4 * k) ^ 2 ≡ 4 [ZMOD 8] :=
+    Int.modEq_iff_dvd.mpr ⟨-2 * k * (k + 1), by ring⟩
+  exact (hxs.add hys).trans (by decide)
+
+private theorem exists_prime_dvd_circulantDetFour_of_sq_sum (v : Fin 4 → ℤ)
+    (h : (v 0 - v 2) ^ 2 + (v 1 - v 3) ^ 2 ≡ -3 [ZMOD 8]) :
+    ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ circulantDetFour v := by
+  obtain ⟨k, l, hl, hfac⟩ := sq_add_sq_eq_mul_of_mod_eight _ _ h
+  have hv : ![v 0, v 1, v 2, v 3] = v := by
+    funext i
+    fin_cases i <;> rfl
+  refine ⟨l, hl, ?_⟩
+  have hd : 8 * l - 3 ∣ (v 0 - v 2) ^ 2 + (v 1 - v 3) ^ 2 :=
+    ⟨8 * k + 1, by rw [hfac, mul_comm]⟩
+  rw [← hv, circulantDetFour_eq]
+  exact dvd_mul_of_dvd_right hd _
+
+/-- **A prime factor $8l - 3$ of $D_4(b) D_4(c)$.** Let
+$a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$ have sums $b_i$, alternating sums
+$c_i$ and Gaussian integer $\beta$, let $D_4$ be the $4 \times 4$ circulant determinant, and let
+$P$ be the set of positive primes $p \equiv 5 \pmod 8$. Suppose
+$b_0 + b_2 \not\equiv b_1 + b_3 \pmod 2$ and that the norm $\beta \bar\beta \equiv -3 \pmod 8$,
+and put $Q = b_0 b_2 + b_1 b_3 + c_0 c_2 + c_1 c_3$. If $Q \equiv 0 \pmod 4$, then
+$D_4(b) D_4(c) = (8k - 3)(8l - 3)$ for some integers $k \not\equiv l \pmod 2$ with
+$8l - 3 \in P$. If $Q \equiv 2 \pmod 4$, then $D_4(b) D_4(c) = (8k - 3)(8l - 3)$ for some
+integers $k \equiv l \pmod 2$ with $8l - 3 \in P$.
+
+Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
+C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 11 (`integers-2024-A30-lem-11`). -/
+public theorem c4Sq_circulantDetFour_product_prime_factor (a : Fin 4 × Fin 4 → ℤ)
+    (h : ¬ c4SqB a 0 + c4SqB a 2 ≡ c4SqB a 1 + c4SqB a 3 [ZMOD 2])
+    (hβ : Zsqrtd.norm (c4SqBeta a) ≡ -3 [ZMOD 8]) :
+    let Q := c4SqB a 0 * c4SqB a 2 + c4SqB a 1 * c4SqB a 3 +
+      c4SqC a 0 * c4SqC a 2 + c4SqC a 1 * c4SqC a 3
+    let D := circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a)
+    (Q ≡ 0 [ZMOD 4] → ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ ¬ k ≡ l [ZMOD 2] ∧
+        D = (8 * k - 3) * (8 * l - 3)) ∧
+      (Q ≡ 2 [ZMOD 4] → ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ k ≡ l [ZMOD 2] ∧
+        D = (8 * k - 3) * (8 * l - 3)) := by
+  intro Q D
+  let b := c4SqB a
+  let c := c4SqC a
+  let e := c4SqD a
+  let u := e 0 + e 2
+  let v := e 4 + e 6
+  let s := e 1 + e 3
+  let t := e 5 + e 7
+  have hbc (i : Fin 4) : b i ≡ c i [ZMOD 2] := by
+    simp only [b, c, c4SqB_apply, c4SqC_apply, Int.ModEq]
+    omega
+  have hb₀ : b 0 + b 2 ≡ u + v [ZMOD 2] := by
+    simp [b, e, u, v, c4SqB_apply, c4SqD_eq, Int.ModEq]
+    omega
+  have hb₁ : b 1 + b 3 ≡ s + t [ZMOD 2] := by
+    simp [b, e, s, t, c4SqB_apply, c4SqD_eq, Int.ModEq]
+    omega
+  have hn : ((u + s) ^ 2 + (v + t) ^ 2) * ((u - s) ^ 2 + (v - t) ^ 2) ≡ -3 [ZMOD 8] := by
+    have hform : (c4SqBeta a).norm =
+        ((u + s) ^ 2 + (v + t) ^ 2) * ((u - s) ^ 2 + (v - t) ^ 2) := by
+      rw [(c4Sq_norm_beta_gamma_eq a).1]
+      dsimp only [u, v, s, t, e]
+      ring
+    rwa [← hform]
+  have hodd := not_both_even_of_norm_modEq (fun hh => h (hb₀.trans (hh.trans hb₁.symm))) hn
+  have hp₀ : b 0 + b 2 + (c 0 + c 2) ≡ 2 * u [ZMOD 4] := by
+    simp [b, c, e, u, c4SqB_apply, c4SqC_apply, c4SqD_eq, Int.ModEq]
+    omega
+  have hp₁ : b 1 + b 3 + (c 1 + c 3) ≡ 2 * s [ZMOD 4] := by
+    simp [b, c, e, s, c4SqB_apply, c4SqC_apply, c4SqD_eq, Int.ModEq]
+    omega
+  have hcase : (b 0 + b 2 ≡ 0 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2]) ∨
+      (b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 0 [ZMOD 2]) := by
+    change ¬ b 0 + b 2 ≡ b 1 + b 3 [ZMOD 2] at h
+    simp only [Int.ModEq] at h ⊢
+    omega
+  have oddDiff {p q : ℤ} (h : p + q ≡ 1 [ZMOD 2]) : p - q ≡ 1 [ZMOD 2] := by
+    simp only [Int.ModEq] at h ⊢
+    omega
+  have hnorm : ((b 0 - b 2) ^ 2 + (b 1 - b 3) ^ 2 ≡ -3 [ZMOD 8]) ∨
+      ((c 0 - c 2) ^ 2 + (c 1 - c 3) ^ 2 ≡ -3 [ZMOD 8]) := by
+    rcases hcase with ⟨he, ho⟩ | ⟨ho, he⟩
+    · have hu : u ≡ 1 [ZMOD 2] := by
+        have hzero := hb₀.symm.trans he
+        have hn₀ := hodd.1
+        simp only [Int.ModEq] at hzero hn₀ ⊢
+        omega
+      have hh := hp₀.trans (hu.mul_left' (c := 2))
+      have hoc := ((hbc 1).add (hbc 3)).symm.trans ho
+      rcases diff_mod_four_or_of_even_sum (hbc 0) (hbc 2) he hh with hh | hh
+      · exact Or.inl (by rw [add_comm]; exact sq_add_sq_mod_eight_of_diff (oddDiff ho) hh)
+      · exact Or.inr (by rw [add_comm]; exact sq_add_sq_mod_eight_of_diff (oddDiff hoc) hh)
+    · have hs : s ≡ 1 [ZMOD 2] := by
+        have hzero := hb₁.symm.trans he
+        have hn₁ := hodd.2
+        simp only [Int.ModEq] at hzero hn₁ ⊢
+        omega
+      have hh := hp₁.trans (hs.mul_left' (c := 2))
+      have hoc := ((hbc 0).add (hbc 2)).symm.trans ho
+      rcases diff_mod_four_or_of_even_sum (hbc 1) (hbc 3) he hh with hh | hh
+      · exact Or.inl (sq_add_sq_mod_eight_of_diff (oddDiff ho) hh)
+      · exact Or.inr (sq_add_sq_mod_eight_of_diff (oddDiff hoc) hh)
+  obtain ⟨l, hl, hd⟩ : ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ D := by
+    rcases hnorm with hb | hc
+    · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_circulantDetFour_of_sq_sum b hb
+      exact ⟨l, hl, dvd_mul_of_dvd_left hd _⟩
+    · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_circulantDetFour_of_sq_sum c hc
+      exact ⟨l, hl, dvd_mul_of_dvd_right hd _⟩
+  obtain ⟨z, hz⟩ := hd
+  have hD : D ≡ 1 - 4 * Q [ZMOD 16] := c4Sq_circulantDetFour_product_mod_sixteen a h
+  have he : Q ≡ 0 [ZMOD 2] := by
+    have hcross := ((c4SqD_cross_terms_mod_four a).1).of_dvd (show (2 : ℤ) ∣ 4 by decide)
+    exact hcross.symm.trans (by simp [Int.ModEq])
+  have hD₈ : D ≡ 1 [ZMOD 8] := (hD.of_dvd (by decide : (8 : ℤ) ∣ 16)).trans (by
+    simp only [Int.ModEq] at he ⊢
+    omega)
+  have hp : 8 * l - 3 ≡ -3 [ZMOD 8] := by simp only [Int.ModEq]; omega
+  have hzp : (-3) * z ≡ 1 [ZMOD 8] := (hp.mul_right z).symm.trans (hz ▸ hD₈)
+  have hres := hzp.mul_left (-3)
+  have hz₈ : z ≡ -3 [ZMOD 8] := by simp only [Int.ModEq] at hres ⊢; omega
+  obtain ⟨k, hk⟩ := Int.modEq_iff_add_fac.mp hz₈.symm
+  have hfac : D = (8 * k - 3) * (8 * l - 3) := by rw [hz, hk]; ring
+  have hkl : D ≡ 9 - 24 * (k + l) [ZMOD 16] := by
+    rw [hfac]
+    exact Int.modEq_iff_dvd.mpr ⟨-4 * k * l, by ring⟩
+  have hpar := hD.symm.trans hkl
+  constructor
+  · intro h₀
+    refine ⟨k, l, hl, ?_, hfac⟩
+    simp only [Int.ModEq] at hpar h₀ ⊢
+    omega
+  · intro h₂
+    refine ⟨k, l, hl, ?_, hfac⟩
+    simp only [Int.ModEq] at hpar h₂ ⊢
     omega
 
 end MetaMathlibExt

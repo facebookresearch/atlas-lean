@@ -28,6 +28,7 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 
 
 - [Preference and group-relative policy optimization](preference-and-group-relative-optimization/README.md)
+- [Q-form Bellman operator](q-form-bellman-operator/README.md)
 
 ## Related topics
 

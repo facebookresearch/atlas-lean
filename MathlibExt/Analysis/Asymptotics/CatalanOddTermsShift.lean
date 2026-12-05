@@ -172,17 +172,22 @@ private lemma catalanOddShift_y_tendsto_zero :
     Filter.Tendsto catalanOddShiftY Filter.atTop (nhds 0) := by
   exact catalanOddShift_u_tendsto_atTop.const_div_atTop 1
 
-private lemma catalanOddShift_g_pos (n : ℕ) : 0 < catalanOddShiftG n := by
-  unfold catalanOddShiftG
+/-- For any real shift `c` with `0 < n + c`, the scaled Catalan number
+`catalan n * √(π (n + c)^3) / 4^n` is positive. -/
+private lemma catalanOddShift_scaled_pos (c : ℝ) (n : ℕ) (hn : 0 < (n : ℝ) + c) :
+    0 < (catalan n : ℝ) * Real.sqrt (Real.pi * ((n : ℝ) + c) ^ 3) / (4 : ℝ) ^ n := by
   have hProduct : 0 < (n + 1) * catalan n := by
     rw [succ_mul_catalan_eq_centralBinom]
     exact Nat.centralBinom_pos n
   have hCatalan : (0 : ℝ) < catalan n := by
     exact_mod_cast Nat.pos_of_mul_pos_left hProduct
-  have hsqrt : 0 < Real.sqrt (Real.pi * catalanOddShiftU n ^ 3) := by
-    exact Real.sqrt_pos.mpr <|
-      mul_pos Real.pi_pos (pow_pos (catalanOddShift_u_pos n) 3)
+  have hsqrt : 0 < Real.sqrt (Real.pi * ((n : ℝ) + c) ^ 3) := by
+    exact Real.sqrt_pos.mpr <| mul_pos Real.pi_pos (pow_pos hn 3)
   exact div_pos (mul_pos hCatalan hsqrt) (by positivity)
+
+private lemma catalanOddShift_g_pos (n : ℕ) : 0 < catalanOddShiftG n := by
+  unfold catalanOddShiftG
+  exact catalanOddShift_scaled_pos (3 / 4) n (catalanOddShift_u_pos n)
 
 private theorem catalanOddShift_log_expansion (M : ℕ) :
     Filter.Tendsto
@@ -434,16 +439,7 @@ private lemma catalanOddShift_f_tendsto_one (c : ℝ) :
         (4 : ℝ) ^ n) Filter.atTop (nhds 1) := by
     refine Filter.Tendsto.congr' ?_ hexp
     filter_upwards [hxTop.eventually (Filter.eventually_gt_atTop 0)] with n hn
-    have hProduct : 0 < (n + 1) * catalan n := by
-      rw [succ_mul_catalan_eq_centralBinom]
-      exact Nat.centralBinom_pos n
-    have hCatalan : (0 : ℝ) < catalan n := by
-      exact_mod_cast Nat.pos_of_mul_pos_left hProduct
-    rw [Real.exp_log]
-    exact div_pos
-      (mul_pos hCatalan
-        (Real.sqrt_pos.mpr (mul_pos Real.pi_pos (pow_pos hn 3))))
-      (by positivity)
+    rw [Real.exp_log (catalanOddShift_scaled_pos c n hn)]
   refine Filter.Tendsto.congr' ?_ hG
   filter_upwards [hxTop.eventually (Filter.eventually_gt_atTop 0)] with n hn
   exact (catalanOddShift_scaled_eq c n hn).symm

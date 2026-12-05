@@ -801,38 +801,65 @@ private theorem pair_right (a b : Parser) (q : b.Q) (w : List Bool) :
     | none => rfl
     | some r => exact congrArg (put r.2) (ih r.1)
 
-private theorem pair_left (a b : Parser) (q : a.Q) (w : List Bool) :
-    (pairP a b).parseFrom (.inl (false, q)) w = (do
+/-- A parser `P` reading a delimited frame for an inner parser `a`. Assume that for every inner
+state `q` and bit `c`:
+* from `wrap q` a `true` bit outputs nothing and moves to `mid q`;
+* feeding `c` from `mid q` fails if `a.feed q c` fails, and otherwise emits the same output
+  and moves to `wrap` of the new inner state;
+* from `wrap q` a `false` bit fails if `a.finish q` fails, and otherwise emits the finish
+  output followed by `tl` and moves to `aft`;
+* `P` cannot finish in `wrap q` or in `mid q`.
+
+Then parsing `w` from `wrap q` gives the output of `a` on the frame from `q`, followed by `tl`
+and the output of `P` on the rest from `aft`; it is `none` if splitting `w` with `undelimit`,
+parsing the frame with `a`, or parsing the rest with `P` fails. -/
+private theorem frame_left (P a : Parser) (wrap mid : a.Q → P.Q) (aft : P.Q) (tl : Out)
+    (htrue : ∀ q, P.feed (wrap q) true = some (mid q, []))
+    (hmid : ∀ q c, P.feed (mid q) c = liftFeed wrap (a.feed q c))
+    (hfalse : ∀ q, P.feed (wrap q) false = (a.finish q).map fun u => (aft, u ++ tl))
+    (hfin : ∀ q, P.finish (wrap q) = none ∧ P.finish (mid q) = none)
+    (q : a.Q) (w : List Bool) :
+    P.parseFrom (wrap q) w = (do
       let (u, v) ← undelimit w
       let s ← a.parseFrom q u
-      put s (b.parse v)) := by
+      put (s ++ tl) (P.parseFrom aft v)) := by
   cases w with
-  | nil => simp [parseFrom_nil, pairP, undelimit]
+  | nil => simp [parseFrom_nil, hfin, undelimit]
   | cons c w =>
     cases c with
     | false =>
-      simp only [parseFrom_cons, undelimit, pairP]
-      cases h : a.finish q <;> simp [pair_right, Parser.parse, parseFrom_nil, h]
+      simp only [parseFrom_cons, undelimit, hfalse]
+      cases h : a.finish q <;> simp [h, parseFrom_nil]
     | true =>
       cases w with
-      | nil => simp [parseFrom_cons, parseFrom_nil, pairP, undelimit, put]
+      | nil => simp [parseFrom_cons, parseFrom_nil, htrue, hfin, undelimit, put]
       | cons c w =>
-        simp only [parseFrom_cons, pairP, liftFeed, Option.bind_some, undelimit]
+        simp only [parseFrom_cons, htrue, hmid, liftFeed, Option.bind_some, undelimit]
         cases h : a.feed q c with
         | none => cases undelimit w <;> simp [put, parseFrom_cons, h]
         | some r =>
           obtain ⟨q', u⟩ := r
-          have ih := pair_left a b q' w
+          have ih := frame_left P a wrap mid aft tl htrue hmid hfalse hfin q' w
           simp only [Option.map_some, Option.bind_some]
-          change put [] (put u ((pairP a b).parseFrom (.inl (false, q')) w)) = _
+          change put [] (put u (P.parseFrom (wrap q') w)) = _
           rw [ih]
           cases hu : undelimit w with
           | none => simp [put]
           | some z =>
             obtain ⟨f, t⟩ := z
-            cases hf : a.parseFrom q' f <;> cases ht : b.parse t <;>
+            cases hf : a.parseFrom q' f <;> cases ht : P.parseFrom aft t <;>
               simp [parseFrom_cons, h, hf, ht, put]
 termination_by w.length
+
+private theorem pair_left (a b : Parser) (q : a.Q) (w : List Bool) :
+    (pairP a b).parseFrom (.inl (false, q)) w = (do
+      let (u, v) ← undelimit w
+      let s ← a.parseFrom q u
+      put s (b.parse v)) := by
+  simpa [pair_right, Parser.parse] using
+    frame_left (pairP a b) a (fun q => .inl (false, q)) (fun q => .inl (true, q))
+      (.inr b.initial) [] (fun _ => rfl) (fun _ _ => rfl) (fun _ => by simp)
+      (fun _ => ⟨rfl, rfl⟩) q w
 
 private abbrev listP (a : Parser) (term : Out) : Parser where
   Q := Option (Bool × a.Q)
@@ -849,38 +876,9 @@ private theorem list_left (a : Parser) (e : Out) (q : a.Q) (x : List Bool) :
     (listP a e).parseFrom (some (false, q)) x = (do
       let (u, v) ← undelimit x
       let s ← a.parseFrom q u
-      put (s ++ e) ((listP a e).parse v)) := by
-  cases x with
-  | nil => simp [parseFrom_nil, listP, undelimit]
-  | cons c x =>
-    cases c with
-    | false =>
-      simp only [parseFrom_cons, undelimit, listP]
-      cases h : a.finish q <;> simp [h, Parser.parse, parseFrom_nil]
-    | true =>
-      cases x with
-      | nil => simp [parseFrom_cons, parseFrom_nil, listP, undelimit, put]
-      | cons c x =>
-        simp only [parseFrom_cons, listP, liftFeed, Option.bind_some, undelimit,
-          Option.map_some, Option.getD_some]
-        cases h : a.feed q c with
-        | none => cases undelimit x <;> simp [put, parseFrom_cons, h]
-        | some r =>
-          obtain ⟨q', u⟩ := r
-          have ih := list_left a e q' x
-          simp only [Option.map_some, Option.bind_some]
-          change put [] (put u ((listP a e).parseFrom (some (false, q')) x)) =
-            (do let z ← (undelimit x).map (fun z => (c :: z.1, z.2))
-                let s ← a.parseFrom q z.1
-                put (s ++ e) ((listP a e).parse z.2))
-          rw [ih]
-          cases hu : undelimit x with
-          | none => simp [put]
-          | some z =>
-            obtain ⟨f, t⟩ := z
-            cases hf : a.parseFrom q' f <;> cases ht : (listP a e).parse t <;>
-              simp [parseFrom_cons, h, hf, ht, put]
-termination_by x.length
+      put (s ++ e) ((listP a e).parse v)) :=
+  frame_left (listP a e) a (fun q => some (false, q)) (fun q => some (true, q)) none e
+    (fun _ => rfl) (fun _ _ => rfl) (fun _ => rfl) (fun _ => ⟨rfl, rfl⟩) q x
 
 private def Correct {α : Type} [BitstringEncoding α] (a : Parser) (emit : α → Out) :=
   ∀ x, a.parse x = (bitDecode x).map emit
