@@ -4,7 +4,8 @@ For a relation $R\subseteq\{0,1\}^*\times\{0,1\}^*$ let $S_R=\{x:\exists y\,(x,y
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class FNP](../../total-search-problems/fnp.md)
+- [The class FP](../../total-search-problems/fp.md)
 - [Polynomial-time computable functions](../../the-classes-p-np-and-conp/is-poly-time.md)
 - [Polynomial time with an oracle](../../time-and-space-complexity-classes/pwith-oracle.md)
 

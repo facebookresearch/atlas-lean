@@ -8,7 +8,8 @@ Ask whether $(x,u0)$ or $(x,u1)$ extends to a witness and follow a 'yes' branch;
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../search-problems-fnp-fp-and-tfnp.md)
+- [The class FNP](../fnp.md)
+- [The class FP](../fp.md)
 - [The complexity class P](../../the-classes-p-np-and-conp/p.md)
 - [The complexity class NP](../../the-classes-p-np-and-conp/np.md)
 

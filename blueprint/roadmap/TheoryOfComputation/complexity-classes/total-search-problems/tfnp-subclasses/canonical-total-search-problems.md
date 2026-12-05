@@ -12,7 +12,7 @@ Each problem is total by an elementary principle (well-foundedness of a potentia
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../tfnp.md)
 - [The END-OF-THE-LINE graph](../../../completeness-other-classes/ppad-and-the-end-of-the-line-problem/adj.md)
 - [The class PLS of polynomial local search problems](../the-class-pls-of-polynomial-local-search.md)
 

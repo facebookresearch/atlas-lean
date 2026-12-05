@@ -9,7 +9,8 @@ Subtracting one recovers the perfect-matching count, which is $\#\mathsf{P}$-com
 ## Depends on
 
 - [The counting class $\#P$](../../complexity-classes/time-and-space-complexity-classes/sharp-p.md)
-- [Search problems: FNP, FP and TFNP](../../complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class FNP](../../complexity-classes/total-search-problems/fnp.md)
+- [The class FP](../../complexity-classes/total-search-problems/fp.md)
 
 ## Proof depends on
 

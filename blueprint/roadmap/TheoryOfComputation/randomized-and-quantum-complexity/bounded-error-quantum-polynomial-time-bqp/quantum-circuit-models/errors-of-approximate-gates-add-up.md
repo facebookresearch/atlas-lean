@@ -9,7 +9,7 @@ The operator-norm bound gives the bound on states. For unit vectors $\psi,\varph
 ## Depends on
 
 - [Quantum circuits over the Hadamard–Toffoli gate set](hadamard-toffoli-quantum-circuits.md)
-- [Telescoping bound for products of contractions](../../../../QuantumInformation/not-yet-classified/part-01/unitary-error-budget/norm-list-of-fn-prod-sub-le.md)
+- [Telescoping bound for products of contractions](../../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/unitary-error-budgets/norm-list-of-fn-prod-sub-le.md)
 
 ## Sources
 

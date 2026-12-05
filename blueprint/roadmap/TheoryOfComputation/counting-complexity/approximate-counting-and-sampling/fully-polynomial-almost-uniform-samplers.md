@@ -4,7 +4,7 @@ For a relation $R$ with witness sets $R(x)=\{y:(x,y)\in R\}$, an **FPAUS** (full
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [Search relations](../../complexity-classes/total-search-problems/search-rel.md)
 - [Karp-Luby: FPRAS for DNF counting](../karp-luby-algorithm-for-dnf-counting/karp-luby-dnf-counting.md)
 
 ## Sources
