@@ -16,6 +16,8 @@ Pass from periodic classical waves to independent traveling-wave oscillators. Id
 
 - [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
 
+- [Fourier waves are orthonormal in a periodic box](box-wave-orthonormality.md)
+
 - [Klein–Gordon evolution of a finite box wave](classical-box-mode-equation.md)
 
 - [Occupation kets and ladder maps on the finite-particle domain](occupation-domain-ladders.md)

@@ -23,7 +23,7 @@ Conjugate the finite sum and reindex by $k\mapsto-k$ to get reality, including a
 ## Proof depends on
 
 - [Periodic box data](box-mode-data.md)
-- [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
+- [Fourier waves are orthonormal in a periodic box](box-wave-orthonormality.md)
 
 ## Sources
 

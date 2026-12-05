@@ -41,7 +41,7 @@ If a single oscillator is replaced by the span of $|0\rangle,\ldots,|M\rangle$ a
 - [A free real scalar field with a finite mode cutoff](finite-mode-scalar-field.md)
 - [The occupation shifts realize the bosonic ladder relations](occupation-ladder-relations.md)
 - [Periodic box data for a massive scalar mode](box-mode-data.md)
-- [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
+- [Fourier waves are orthonormal in a periodic box](box-wave-orthonormality.md)
 
 ## Sources
 
