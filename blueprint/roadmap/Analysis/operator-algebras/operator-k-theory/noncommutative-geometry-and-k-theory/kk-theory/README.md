@@ -9,3 +9,9 @@ Kasparov theory assigns bivariant groups to pairs of C*-algebras. Hilbert-module
 - [K homology and exact triangles](k-homology-and-exact-triangles/README.md)
 - [Kasparov products](kasparov-products/README.md)
 - [Universal properties](universal-properties/README.md)
+
+## Further constructions and comparisons
+
+- [Compacts under Hilbert-module coefficient quotients](hilbert-module-quotient-compact-exactness.md)
+- [Real](real/README.md)
+- [Surjectivity on adjointable coefficient quotients](sigma-unital-adjointable-quotient-surjectivity.md)

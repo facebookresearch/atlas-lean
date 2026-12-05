@@ -16,6 +16,10 @@ realizes this identification; group completion gives degree zero.
 - [Commutative real C*-algebras from spaces with involution](real-commutative-cstar-model.md)
 - [Real operator K-groups from KKO](real-operator-k-groups.md)
 
+## Expansion
+
+Expand the Real Serre–Swan dictionary for locally varying finite ranks, including the section module and projection realization over the real coefficient algebra. Verify it against the general [Real vector-bundle constructor](real-vector-bundle.md), whose input is still pending.
+
 ## Sources
 
 - Jonathan Rosenberg, Structure and applications of real C*-algebras, Contemporary Mathematics 671 (2016), 235–258, DOI 10.1090/conm/671/13513; arXiv:1505.04091v1 author manuscript — [checked edition](https://arxiv.org/pdf/1505.04091v1), §3, paragraph identifying KR•(X, tau) with K-theory of C0(X, tau), author p. 17.

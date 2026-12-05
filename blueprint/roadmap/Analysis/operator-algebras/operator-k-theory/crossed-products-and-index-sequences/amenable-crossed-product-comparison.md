@@ -1,24 +1,24 @@
 # Full and reduced crossed products for amenable groups
 
-For a strongly continuous action of an amenable locally compact group G on a complex
-C*-algebra A, the canonical quotient $A\rtimes G\to A\rtimes_rG$ is a star isomorphism.
-This applies to G=Z, G=R and compact groups.
+For a strongly continuous action of an amenable locally compact group G on a complex C*-algebra A, the canonical quotient $A\rtimes G\to A\rtimes_rG$ is a star isomorphism. This applies to G=Z, G=R and compact groups.
 
 ## Proof sketch
 
-The source records the amenable full/reduced comparison before the K-theory
-computations. The separate reduced regular completion is retained as the quotient model,
-rather than changing the full crossed-product convention silently.
+Take a faithful nondegenerate integrated representation pi×U of the full crossed product. Its coefficient pi is faithful because the canonical coefficient inclusion is faithful. The absorbed pair factors faithfully through the reduced crossed product and integrates into M(K(H)⊗C_r*(G)). Tensor the identity of K(H) with the descending trivial character and extend this nondegenerate star map to multipliers. Its composition with the absorbed integrated map is pi×U, since it sends every lambda_g to1. Thus the kernel of the full-to-reduced quotient lies in the zero kernel of pi×U, proving injectivity; surjectivity is canonical.
 
 ## Depends on
 
 - [Full crossed products of C*-algebras](full-crossed-product.md)
 - [Reduced crossed products of C*-algebras](reduced-crossed-product.md)
+- [Amenability through the regular group representation](../../../../GroupTheory/profinite-and-topological-groups/locally-compact-groups/amenability/amenable-locally-compact-group.md)
 
-## Expansion
+## Proof depends on
 
-- The published source states the comparison as established; its general amenability proof is not reconstructed in this packet.
+- [Fell absorption of a covariant representation](../covariant-fell-absorption.md)
+- [Extension of a nondegenerate map to multipliers](../../cstar-algebra-structure/representations-and-biduals/proof-foundations/representations-and-norms/nondegenerate-multiplier-extension.md)
 
 ## Sources
+
+- Siegfried Echterhoff, Crossed products and the Mackey–Rieffel–Green machine, in K-Theory for Group C*-Algebras and Semigroup C*-Algebras, Oberwolfach Seminars, Springer,2017, pp.5–79, DOI10.1007/978-3-319-59915-1_2; arXiv:1006.4975v4 — [source edition](https://arxiv.org/pdf/1006.4975v4), Proposition4.5 and its full proof, with Definition4.3 and Fell’s trick, author pp.11–12.
 
 - Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [checked edition](https://bruceblackadar.com/Mathematics/book6.pdf), last paragraph of §10.1 and Example 10.1.1(a), printed pp. 71–72.

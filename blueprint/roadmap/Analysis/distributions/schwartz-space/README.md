@@ -46,3 +46,7 @@ Each $u_R$ is smooth with compact support. On its support $1+|x|\le R+2\le 2(1+R
 In particular, for the fixed neighbourhood $V=\{u:p_{M+1,0}(u)<1\}$, **no nonzero scalar** $\lambda$ satisfies $\lambda U\subset V$: for any such $\lambda$, take $R$ large enough that $|\lambda|c(1+R)\ge1$. This includes the positive rescalings $1/(n+1)$ over either scalar field. Thus every zero-neighbourhood fails to be bounded, ruling out a compatible norm, not the existence of continuous norms. The dimension hypothesis matters: on $\mathbb R^0$ a function is just one scalar and its absolute value does induce the topology.
 
 Source: Frédéric Paulin, [*Topologie, analyse et calcul différentiel*, §1.3, pp. 19–20](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=19): the real-valued example and exercise E.7(2–3). The translated-bump argument also works for complex-valued functions of real variables.
+
+## Further constructions and comparisons
+
+- [The native Schwartz function space and its defining topology](schwartz-function-space.md)

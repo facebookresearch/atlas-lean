@@ -54,3 +54,8 @@
 - [Of Finite Gram](of-finite-gram.md)
 - [Of Finite Gram to Linear Map](of-finite-gram-to-linear-map.md)
 - [Of Finite Gram apply](of-finite-gram-apply.md)
+
+## Further constructions and comparisons
+
+- [Correspondences](correspondences/README.md)
+- [Countable generation of a CP correspondence](cp-correspondence-countable-generation.md)

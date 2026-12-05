@@ -80,3 +80,5 @@ hence the original closed $B$-span remains $\overline{EB}=E$.
 - Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 13.6.2, opening unitization reduction and EB=E passage, printed p.112; §13.1 Hilbert-module axioms.
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*, second edition, Cambridge University Press, 1998, Theorem 13.6.2 and the opening unitization reduction in its proof.
+
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem13.6.2, opening unitization reduction and EB=E passage, printed p.112; §13.1 Hilbert-module axioms.
