@@ -26,16 +26,14 @@ public import CSLibExt.Complexity.NPComplete.UnlimitedRegistersCodeGenerationLea
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnlimitedRegistersCodeGenerationLeafSharing
 
-open CodeGenerationWithUnlimitedRegisters (Graph IsLeaf)
-
 /-!
 # CODE GENERATION WITH UNLIMITED REGISTERS (only leaves shared) is NP-complete
 
 The restriction of CODE GENERATION WITH UNLIMITED REGISTERS to directed acyclic graphs in which
 only leaves (vertices of out-degree `0`) have in-degree exceeding 1. The instance type, the
 base well-formedness, the machine and the question are those of
-`CodeGenerationWithUnlimitedRegistersWanted`, reused unchanged; this module adds only the
-restriction to `WellFormed`.
+`CodeGenerationWithUnlimitedRegistersDefs`, reused unchanged; the definition module
+`UnlimitedRegistersCodeGenerationLeafSharingDefs` adds only the restriction to `WellFormed`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

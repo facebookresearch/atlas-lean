@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Relation
+
+/-!
 # CODE GENERATION WITH UNLIMITED REGISTERS: definitions
+
+INSTANCE: a directed acyclic graph `G = (V, A)` in which no vertex has out-degree larger than
+`2`, a partition of `A` into disjoint sets `L` and `R` such that two arcs leaving the same
+vertex always belong to different sets, and a positive integer `K`. QUESTION: is there a
+program with `K` or fewer instructions for computing all the root vertices of `G` (those with
+in-degree `0`), starting with all the leaves of `G` (those with out-degree `0`) stored in
+registers and using only instructions of the form `rᵢ ← rⱼ` or `rᵢ ← rᵢ op rⱼ`, `i, j ∈ ℤ⁺`,
+where a vertex `v` with out-degree `2` and outgoing arcs `(v, u) ∈ L` and `(v, w) ∈ R` can be
+computed only by an instruction `rᵢ ← rᵢ op rⱼ` when `rᵢ` contains `u` and `rⱼ` contains `w`?
+
+Reading of the machine. Registers are indexed by `ℕ` (there is no bound on how many are used).
+At the start each leaf is in exactly one register and no register holds anything else (with
+unboundedly many registers, which registers hold the leaves does not matter). `rᵢ ← rⱼ`
+copies the content of `rⱼ` into `rᵢ`; `rᵢ ← rᵢ op rⱼ` computes a vertex `v` as above and puts
+it in `rᵢ`. The program computes the roots when each root is held by some register at some
+point of the run. Garey and Johnson give the OP instruction only for vertices of out-degree
+`2`, so a vertex of out-degree `1` is never computed, as their entry reads.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +47,6 @@ A. V. Aho, S. C. Johnson, and J. D. Ullman, "Code generation for expressions
 with common subexpressions", Journal of the ACM 24 (1977), 146-160,
 doi:10.1145/321992.322001.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Data.Set.Card
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

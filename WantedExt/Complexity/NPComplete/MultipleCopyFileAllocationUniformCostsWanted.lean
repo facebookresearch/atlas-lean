@@ -27,9 +27,6 @@ public import CSLibExt.Complexity.NPComplete.MultipleCopyFileAllocationUniformCo
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipleCopyFileAllocationUniformCosts
 
-open MetaMathlibExt.Complexity.NPComplete.MultipleCopyFileAllocation
-  (MultipleCopyFileAllocationInstance usage storage MultipleCopyFileAllocationFeasible)
-
 /-!
 # MULTIPLE COPY FILE ALLOCATION with uniform usages and storage costs is NP-complete
 

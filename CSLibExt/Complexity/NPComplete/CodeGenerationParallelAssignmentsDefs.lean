@@ -6,8 +6,29 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Set.Card
+
+/-!
 # CODE GENERATION FOR PARALLEL ASSIGNMENTS: definitions
+
+INSTANCE: a set `V = {v₁, ..., vₙ}` of variables, a set `A = {A₁, ..., Aₙ}` of assignments,
+each `Aᵢ` of the form "`vᵢ ← op(Bᵢ)`" for some subset `Bᵢ ⊆ V`, and a positive integer `K`.
+QUESTION: is there an ordering `v_π(1), ..., v_π(n)` of `V` such that there are at most `K`
+values of `i`, `1 ≤ i ≤ n`, for which `v_π(i) ∈ B_π(j)` for some `j > i`?
+
+Executing the assignments in the order `π`, the counted positions are those whose variable is
+overwritten before a later assignment reads it (each needs a temporary). Variables are
+`Fin n`, `Bᵢ` is the `i`-th list of the instance, the ordering is a permutation `π` of
+`Fin n` (position `i` executes assignment `A_π(i)`, which writes `v_π(i)`), and positions
+are 0-based.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +38,6 @@ R. Sethi, "A note on implementing parallel assignment instructions",
 Information Processing Letters 2 (1973), 91-95,
 doi:10.1016/0020-0190(73)90024-0.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

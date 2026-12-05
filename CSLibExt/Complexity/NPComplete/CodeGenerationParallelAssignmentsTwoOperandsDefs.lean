@@ -6,8 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsDefs
+
+/-!
 # CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands: definitions
+
+INSTANCE: a set `V = {v₁, ..., vₙ}` of variables, a set `A = {A₁, ..., Aₙ}` of assignments,
+each `Aᵢ` of the form "`vᵢ ← op(Bᵢ)`" for some subset `Bᵢ ⊆ V` with `|Bᵢ| ≤ 2`, and a positive
+integer `K`. QUESTION: is there an ordering `v_π(1), ..., v_π(n)` of `V` such that there are at
+most `K` values of `i`, `1 ≤ i ≤ n`, for which `v_π(i) ∈ B_π(j)` for some `j > i`?
+
+This is CODE GENERATION FOR PARALLEL ASSIGNMENTS
+(`WantedExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsWanted`) restricted to
+operand sets of at most two variables. The instance type
+`CodeGenerationParallelAssignmentsInstance` and the question
+`CodeGenerationParallelAssignmentsFeasible` are those of that module, used directly; `WellFormed`
+is that module's well-formedness strengthened by the restriction.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +38,6 @@ PARALLEL ASSIGNMENTS, comment ("Remains NP-complete even if each `Bᵢ` satisfie
 R. Sethi, "A note on implementing parallel assignment instructions", Information Processing
 Letters 2 (1973), 91-95, doi:10.1016/0020-0190(73)90024-0.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsDefs
 
 @[expose] public section
 

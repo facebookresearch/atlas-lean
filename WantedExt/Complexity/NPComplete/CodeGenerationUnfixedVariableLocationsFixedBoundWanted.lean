@@ -31,9 +31,6 @@ public import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocati
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsFixedBound
 
-open MetaMathlibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocations
-  (CodeGenerationUnfixedVariableLocationsFeasible)
-
 /-!
 # CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS with B = 31 is NP-complete
 
