@@ -108,6 +108,18 @@ example (g : ℤ) (hg : IsGenFrobeniusNumber ![9, 11] 1 g) :
   exact frobeniusRepCount_triangular_reduced_at_pair_frobenius 8 2 1 (by decide)
     (by decide +kernel) g hg
 
+-- Even index: the first coefficient of the strict slice is two.
+example : IsGenFrobeniusNumber ![9, 11] 1 178 ∧ IsGenFrobeniusNumber ![36, 9, 11] 7 250 :=
+  isGenFrobeniusNumber_triangular_reduced 8 2 1 (by decide) (by decide +kernel)
+
+-- Odd index, in the branch i > k.
+example : IsGenFrobeniusNumber ![4, 5] 1 31 ∧ IsGenFrobeniusNumber ![28, 4, 5] 4 59 :=
+  isGenFrobeniusNumber_triangular_reduced 7 1 2 (by decide) (by decide +kernel)
+
+-- At the smallest index the reduced triple has a negative Frobenius number.
+example : IsGenFrobeniusNumber ![1, 2] 0 (-1) ∧ IsGenFrobeniusNumber ![1, 1, 2] 0 (-1) :=
+  isGenFrobeniusNumber_triangular_reduced 1 0 0 (by decide) (by decide +kernel)
+
 -- The even high branch uses the shifted odd boundary of the cutoff triangle.
 example (g : ℤ) (hg : IsGenFrobeniusNumber ![15, 17] 1 g) :
     frobeniusRepCount ![105, 15, 17] (g + 315) = 10 := by
@@ -134,3 +146,27 @@ example (hg : IsGenFrobeniusNumber ![1, 2] 0 (-1)) : frobeniusRepCount ![1, 1, 2
     (by decide +kernel) (-1) hg
   change frobeniusRepCount ![1, 1, 2] (-1 + 0 * 1) = 0 at h
   simpa only [zero_mul, add_zero] using h
+
+-- At level zero the unreduced triple (3, 6, 10) has Frobenius number 17.
+example : IsGenFrobeniusNumber ![3, 6, 10] 0 17 := by
+  obtain ⟨g, hg, eq⟩ := isGenFrobeniusNumber_triangularTriple_of_xy 2 0 0
+    (by decide) (Or.inl (by decide)) (by decide) (by decide +kernel)
+  change 4 * (g + 1) = 72 at eq
+  obtain rfl : g = 17 := by omega
+  exact hg
+
+-- The odd branch at level three uses a level that is neither m² nor m(m+1).
+example : IsGenFrobeniusNumber ![15, 21, 28] 3 293 := by
+  have hs : ∀ m : ℕ, 1 ≤ m → 3 ≠ m * m ∧ 3 ≠ m * (m + 1) := by
+    intro m hm
+    by_cases h : m = 1
+    · subst m; decide
+    · have h₂ : 2 ≤ m := by omega
+      have h₄ : 4 ≤ m * m := Nat.mul_le_mul h₂ h₂
+      rw [Nat.mul_succ]
+      omega
+  obtain ⟨g, hg, eq⟩ := isGenFrobeniusNumber_triangularTriple_of_xy 5 1 1
+    (by decide) (Or.inr hs) (by decide) (by decide +kernel)
+  change 4 * (g + 1) = 1176 at eq
+  obtain rfl : g = 293 := by omega
+  exact hg

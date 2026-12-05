@@ -120,23 +120,26 @@ private theorem hasSum_fiber {α β : ℕ → Type} [∀ P, Fintype (α P)] [∀
     (sigmaProdEquiv α β).trans ((e₁.symm.prodCongr e₂.symm).trans
       (Equiv.prodProdProdComm ℕ ℕ ℕ ℕ))
   refine ((φ.hasSum_iff.mpr hF.hasSum).sigma fun y => hasSum_fintype _).congr_fun fun y => ?_
-  have key₁ (a : α y.1) : f₁ (e₁.symm ⟨y.1, a⟩).1 (e₁.symm ⟨y.1, a⟩).2 = y.1 + 1 := by
-    rw [← hf₁, Prod.mk.eta, Equiv.apply_symm_apply]
-  have key₂ (c : β y.2) : f₂ (e₂.symm ⟨y.2, c⟩).1 (e₂.symm ⟨y.2, c⟩).2 = y.2 + 1 := by
-    rw [← hf₂, Prod.mk.eta, Equiv.apply_symm_apply]
   rw [Fintype.sum_prod_type, Finset.sum_mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun c _ => ?_
-  change _ = (2 : ℂ) ^ ((e₁.symm ⟨y.1, a⟩).1 + (e₂.symm ⟨y.2, c⟩).1)
-      * b (f₁ (e₁.symm ⟨y.1, a⟩).1 (e₁.symm ⟨y.1, a⟩).2)
-        (f₂ (e₂.symm ⟨y.2, c⟩).1 (e₂.symm ⟨y.2, c⟩).2)
-  rw [key₁, key₂, pow_add]
+  simp [φ, sigmaProdEquiv, ← hf₁, ← hf₂, pow_add]
 
 private theorem sum_fin_two_pow (ν : ℕ) : ∑ i : Fin ν, (2 : ℂ) ^ (i : ℕ) = 2 ^ ν - 1 := by
   rw [Fin.sum_univ_eq_sum_range (fun i => (2 : ℂ) ^ i) ν]
   have h := geom_sum_mul (2 : ℂ) ν
   rwa [show (2 : ℂ) - 1 = 1 by norm_num, mul_one] at h
+
+/-- The first component of `oddEquiv (j, n)`, plus one, equals `(2n + 1) 2^j`. -/
+private theorem oddEquiv_fst_add_one (j n : ℕ) :
+    (oddEquiv (j, n)).1 + 1 = (2 * n + 1) * 2 ^ j :=
+  Nat.sub_one_add_one (by positivity)
+
+/-- The first component of `evenEquiv (j, n)`, plus one, equals `(2n + 2) 2^j`. -/
+private theorem evenEquiv_fst_add_one (j n : ℕ) :
+    (evenEquiv (j, n)).1 + 1 = (2 * n + 2) * 2 ^ j :=
+  Nat.sub_one_add_one (by positivity)
 
 end tsum_twoAdic_double_multisection
 
@@ -170,20 +173,16 @@ public theorem tsum_twoAdic_double_multisection (b : ℕ → ℕ → ℂ)
             + b ((2 * x.2.1 + 2) * 2 ^ x.1.1) ((2 * x.2.2 + 2) * 2 ^ x.1.2)
             - b ((2 * x.2.1 + 2) * 2 ^ x.1.1) ((2 * x.2.2 + 1) * 2 ^ x.1.2)
             - b ((2 * x.2.1 + 1) * 2 ^ x.1.1) ((2 * x.2.2 + 2) * 2 ^ x.1.2)) := by
-  have hodd (j n : ℕ) : (oddEquiv (j, n)).1 + 1 = (2 * n + 1) * 2 ^ j :=
-    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (by positivity))
-  have heven (j n : ℕ) : (evenEquiv (j, n)).1 + 1 = (2 * n + 2) * 2 ^ j :=
-    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (by positivity))
   have wodd (P : ℕ) :
       ∑ a : Unit, (2 : ℂ) ^ (oddEquiv.symm ⟨P, a⟩).1 = 2 ^ padicValNat 2 (P + 1) := by
     simp [oddEquiv]
   have weven (P : ℕ) : ∑ a : Fin (padicValNat 2 (P + 1)), (2 : ℂ) ^ (evenEquiv.symm ⟨P, a⟩).1
       = 2 ^ padicValNat 2 (P + 1) - 1 :=
     sum_fin_two_pow _
-  have H₁ := hasSum_fiber oddEquiv oddEquiv _ _ hodd hodd b h₁
-  have H₂ := hasSum_fiber evenEquiv evenEquiv _ _ heven heven b h₂
-  have H₃ := hasSum_fiber evenEquiv oddEquiv _ _ heven hodd b h₃
-  have H₄ := hasSum_fiber oddEquiv evenEquiv _ _ hodd heven b h₄
+  have H₁ := hasSum_fiber oddEquiv oddEquiv _ _ oddEquiv_fst_add_one oddEquiv_fst_add_one b h₁
+  have H₂ := hasSum_fiber evenEquiv evenEquiv _ _ evenEquiv_fst_add_one evenEquiv_fst_add_one b h₂
+  have H₃ := hasSum_fiber evenEquiv oddEquiv _ _ evenEquiv_fst_add_one oddEquiv_fst_add_one b h₃
+  have H₄ := hasSum_fiber oddEquiv evenEquiv _ _ oddEquiv_fst_add_one evenEquiv_fst_add_one b h₄
   refine ((((H₁.add H₂).sub H₃).sub H₄).congr_fun fun y => ?_).tsum_eq.trans ?_
   · simp only [wodd, weven]
     ring
@@ -202,8 +201,7 @@ private theorem hasSum_multisection_fibers {α : ℕ → Type} [∀ m, Fintype (
   refine (hreindexed.sigma fun m => hasSum_fintype _).congr_fun fun m => ?_
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun a _ => ?_
-  change _ = w (e.symm ⟨m, a⟩).1 * b (f (e.symm ⟨m, a⟩).1 (e.symm ⟨m, a⟩).2)
-  rw [← hf, Prod.mk.eta, Equiv.apply_symm_apply]
+  simp [← hf]
 
 /-- The sum of the odd and signed even weights is one, including at `q = 1`. -/
 private theorem parametric_multisection_weight (q : ℂ) (v : ℕ) :
@@ -230,13 +228,9 @@ public theorem tsum_twoAdic_parametric_multisection (q : ℂ) (b : ℕ → ℂ)
     ∑' x : ℕ × ℕ, (q ^ x.1 * b ((2 * x.2 + 1) * 2 ^ x.1)
         - q ^ x.1 * (q - 1) * b ((2 * x.2 + 2) * 2 ^ x.1))
       = ∑' m : ℕ, b (m + 1) := by
-  have hoddIndex (j n : ℕ) : (oddEquiv (j, n)).1 + 1 = (2 * n + 1) * 2 ^ j :=
-    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (by positivity))
-  have hevenIndex (j n : ℕ) : (evenEquiv (j, n)).1 + 1 = (2 * n + 2) * 2 ^ j :=
-    Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (by positivity))
-  have hoddGrouped := hasSum_multisection_fibers oddEquiv _ hoddIndex (q ^ ·) b hodd
-  have hevenGrouped :=
-    hasSum_multisection_fibers evenEquiv _ hevenIndex (fun j => q ^ j * (q - 1)) b heven
+  have hoddGrouped := hasSum_multisection_fibers oddEquiv _ oddEquiv_fst_add_one (q ^ ·) b hodd
+  have hevenGrouped := hasSum_multisection_fibers evenEquiv _ evenEquiv_fst_add_one
+    (fun j => q ^ j * (q - 1)) b heven
   rw [hodd.tsum_sub heven]
   refine ((hoddGrouped.sub hevenGrouped).congr_fun fun m => ?_).tsum_eq.symm
   simp only [Fintype.sum_unique]

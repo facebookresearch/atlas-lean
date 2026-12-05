@@ -4,6 +4,10 @@ A game has finite question sets $X,Y$, finite answer sets $A,B$, a nonnegative j
 
 Write $\omega^*(G)$ for the supremum in $\mathbb R$ of the $\mu$-weighted total of winning outcome probabilities over these strategies. In $G^{\otimes n}$, the questions of the $n$ rounds are sampled independently with distribution $\mu$; each player receives and answers a length-$n$ tuple, and winning requires every coordinate to win. The supremum for repetition permits a joint strategy, not just independent strategies. The real supremum is totalized to zero for the empty set of strategies.
 
+## Depends on
+
+- [Parallel repetition of a two-prover game](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
+
 ## Expansion
 
 Verify normalization, validity of the Born rule and that the value is bounded by one. For nonempty answer sets exhibit at least one finite strategy; keep the empty-answer and zero-repeat conventions separate.

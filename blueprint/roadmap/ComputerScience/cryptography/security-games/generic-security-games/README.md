@@ -68,3 +68,6 @@ coins, and experiments whose success probabilities define security.
 - [Query bound of a signature forger](query-bounded-7.md)
 - [Signature forgery experiment](sig-game.md)
 - [Signature forgery advantage](sig-advantage.md)
+- [Ciphertext laws under the scheme embedding](ciphertext-laws-under-the-scheme-embeddi.md)
+- [CPA experiment with pure stages](cpa-exp-eq-bind-map-of-run-eq-pure.md)
+- [Zero one-time advantage from equal admissible ciphertext laws](cpa-advantage-eq-zero-of-equal-admissibl.md)

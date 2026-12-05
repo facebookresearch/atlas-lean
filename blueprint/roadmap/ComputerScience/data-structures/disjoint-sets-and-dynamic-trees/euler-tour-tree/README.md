@@ -30,3 +30,4 @@
 - [Splicing two Euler tours](splice-link.md)
 - [Euler tour of a linked tree](tour-link.md)
 - [Cutting the last child subtree](cut-last.md)
+- [Sequence-level rerooting of Euler tours](sequence-level-rerooting-of-euler-tours/README.md)
