@@ -26,3 +26,7 @@ Decision procedures for satisfiability of quantifier-free formulas modulo backgr
 - [Unions of stably infinite theories are stably infinite](unions-of-stably-infinite-theories.md)
 - [Unions of convex theories are convex](unions-of-convex-theories.md)
 - [Nelson–Oppen combination of decision procedures](nelsonoppen-combination-of-decision-procedures.md)
+- [Adding literals extends the theory](theory-with-literals-mono.md)
+- [A theory-consistent input is propositionally consistent](cnf-sat-of-theory-consistent.md)
+- [Sound and complete consistency checking](check-eq-consistent-iff.md)
+- [A propagated literal follows from the current input](entails-of-propagate.md)

@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
 public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSuperabundant
 public import MathlibExt.NumberTheory.RobinExceptionalCount
 public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
+public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMulLogDivMonotoneOn
 
 namespace MetaMathlibExt
 
@@ -152,17 +153,6 @@ Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 10 (`integer
 -/
 public theorem_wanted harmonicExtension_mul_log_div_sq_lt_deriv (x : ℝ) (hx : 4 ≤ x) :
     harmonicExtension x * log (harmonicExtension x) / x ^ 2 < deriv harmonicExtension x
-
-/-- **Monotonicity of $e^{H(x)} \log H(x) / x$.** With $H$ the real extension of the harmonic
-numbers and $\log$ the natural logarithm, the function $g(x) = e^{H(x)} \log H(x) / x$ is
-non-decreasing on $[4, \infty)$: $g(x) \le g(y)$ whenever $4 \le x \le y$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Proposition 2
-(`integers-2026-A86-prop-2`). -/
-public theorem_wanted exp_harmonicExtension_mul_log_div_monotoneOn :
-    MonotoneOn (fun x : ℝ => exp (harmonicExtension x) * log (harmonicExtension x) / x)
-      (Set.Ici 4)
 
 /-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
 $p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$

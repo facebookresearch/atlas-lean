@@ -22,13 +22,17 @@ The disease-free equilibrium is locally asymptotically stable if $\mathcal R_c <
 
 $$\mathcal R_0 = \mathcal R_c(0, 0) = \sqrt{\frac{\beta_{f\to m}}{\alpha_f + d_f} \cdot \frac{\beta_{m\to f}}{\alpha_m + d_m}},$$
 
-and $\mathcal R_c(u_f, u_m) < \mathcal R_0$ whenever $u_f, u_m > 0$ and $\epsilon_f, \epsilon_m > 0$.
+and $\mathcal R_c(u_f, u_m) < \mathcal R_0$ whenever $u_f, u_m > 0$, $\epsilon_f, \epsilon_m > 0$ and $\beta_{f\to m}, \beta_{m\to f} > 0$.
 
 Since each factor under the square root depends on only one sex's vaccination, vaccinating one sex alone multiplies $\mathcal R_0^2$ by that sex's effective susceptible fraction $s_k^0 + (1-\epsilon_k)v_k^0 = 1 - \epsilon_k v_k^0$; for $\epsilon_k > 0$, one-sex coverage $v_k^0 > (1 - \mathcal R_0^{-2})/\epsilon_k$ is therefore enough to push $\mathcal R_c$ below $1$.
 
 ## Depends on
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+
+## Remarks
+
+The source states $R_0 > R_c(u_f, u_m)$ for $u_f, u_m > 0$ (Eq. (6)), for parameters that are all non-negative (Section 2); this fails, see the Expansion.
 
 ## Expansion
 
@@ -37,6 +41,8 @@ Only the two infectious classes are infected compartments. New infections of fem
 $$K = \begin{pmatrix} 0 & \dfrac{\beta_{m\to f}\bigl(s_f^0 + (1-\epsilon_f)v_f^0\bigr)}{\alpha_m + d_m}\dfrac{N_f^*}{N_m^*} \\[2mm] \dfrac{\beta_{f\to m}\bigl(s_m^0 + (1-\epsilon_m)v_m^0\bigr)}{\alpha_f + d_f}\dfrac{N_m^*}{N_f^*} & 0 \end{pmatrix},$$
 
 whose spectral radius is the geometric mean of the two off-diagonal entries; the population-size ratios cancel in their product. The square root records that it takes two generations (female to male to female) for an infection to return to the same sex. The local stability statement is the van den Driessche–Watmough threshold theorem. The one-sex coverage bound follows by setting the other sex's factor to its unvaccinated value and solving $\mathcal R_0^2(1 - \epsilon_k v_k^0) < 1$. Which sex to prioritize under a limited stockpile is not decided by $\mathcal R_c$ alone; it depends on asymmetric transmissibility and on sex-specific disease burden in the objective.
+
+Derived here, not stated in the source. By (3), $s_k^0 + (1-\epsilon_k)v_k^0 = 1 - \epsilon_k v_k^0$, and $v_k^0 = u_k/(u_k + d_k + \theta_k) > 0$ for $u_k > 0$, so for $\epsilon_k > 0$ each factor of $\mathcal R_c^2$ in (5) is $\mathcal R_0^2$'s factor times a number below $1$; when both transmission rates are positive, $\mathcal R_0 > 0$ and $\mathcal R_c(u_f, u_m) < \mathcal R_0$. Without these conditions the inequality fails: if $\beta_{f\to m} = 0$ or $\beta_{m\to f} = 0$, then $\mathcal R_c(u_f, u_m) = \mathcal R_0 = 0$ for all vaccination rates; and if $\epsilon_f = \epsilon_m = 0$, then $s_k^0 + v_k^0 = 1$, so $\mathcal R_c(u_f, u_m) = \mathcal R_0$.
 
 ## Sources
 

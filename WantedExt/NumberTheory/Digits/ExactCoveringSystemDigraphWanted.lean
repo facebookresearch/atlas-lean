@@ -23,19 +23,23 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNe
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegTwoCyclicResidues
 public import MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff
 
 /-!
 # Exact covering system digraphs of degree 2
 
 Statements from Dana Neidmann, [*Exact Covering System Digraphs of Degree 2 and
-Non-Standard Binary Representations of Integers*](https://math.colgate.edu/~integers/aa107/aa107.pdf),
+Non-Standard Binary Representations of
+Integers*](https://math.colgate.edu/~integers/aa107/aa107.pdf),
 INTEGERS 26 (2026), Article A107.
 The theorem `ecsd_type_three_relIso` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeRelIso`, the
 theorem `ecsd_two_neg_two_descendants` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants`, and the
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants`, the
 theorem `ecsd_neg_two_neg_two_cycles` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`, and the
+theorem `ecsd_type_three_two_cyclic_iff` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -54,7 +58,8 @@ Conventions used below, following Section 1 of the paper:
   up (`IsDigraphCycle`);
 * `ord(g, a)` is `orderOf (g : ZMod a)`.
 
-The finite digit representation criterion is proved in `MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs`.
+The finite digit representation criterion is proved in
+`MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs`.
 -/
 
 namespace MetaMathlibExt
@@ -106,20 +111,6 @@ theorem_wanted ecsd_neg_two_descendant_modEq (a₁ a₂ m n : ℤ) (k : ℕ)
     (h : IsKDescendant (ecsdAdj ![-2, -2] ![a₁, a₂]) k m n) :
     n ≡ (-2) ^ k * m + a₁ * ((1 - (-2) ^ k) / 3) [ZMOD |a₁ - a₂|]
 
-
-/-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ when $a \equiv 1 \pmod 3$.** Let $a$ be an even
-natural number with $a \equiv 1 \pmod 3$ and let $m$ be an integer. The digraph
-$G(-2n + 1, -2n + a)$ on $\mathbb{Z}$, with an edge $x \to -2x + 1$ and an edge $x \to -2x + a$
-for every integer $x$, has a directed walk of positive length from $m$ back to $m$ if and only
-if $-(a - 1)/3 < m < 2a/3$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 11
-(`integers-2026-A107-thm-11`). -/
-theorem_wanted ecsd_type_three_two_cyclic_iff (a : ℕ) (ha : Even a) (ha3 : a % 3 = 1)
-    (m : ℤ) :
-    Relation.TransGen (ecsdAdj ![-2, -2] ![1, (a : ℤ)]) m m ↔
-      -((a : ℤ) - 1) < 3 * m ∧ 3 * m < 2 * a
 
 
 /-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ and their residues when $a \equiv 2 \pmod 3$.** Let

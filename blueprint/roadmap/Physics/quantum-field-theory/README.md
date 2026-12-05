@@ -2,6 +2,7 @@
 
 Quantum fields, gauge charges, their symmetries and explicitly specified models of particle and string dynamics. Results internal to a model do not constitute experimental confirmation.
 
+- [Quantum field theory foundations: the free real scalar field in a box](free-scalar-field/README.md)
 - [Dirac quantization of magnetic charge](dirac-monopole-charge-quantization.md)
 - [T-duality of the compactified closed string spectrum](t-duality-of-the-compactified-closed-string.md)
 - [Partons and quantum chromodynamics](partons-and-quantum-chromodynamics/README.md)
