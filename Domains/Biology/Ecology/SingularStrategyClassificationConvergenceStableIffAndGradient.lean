@@ -329,8 +329,8 @@ private theorem deriv_diagSum_contDiff (s : ℝ → ℝ → ℝ) (xs : ℝ)
     ContDiff ℝ 1 (deriv (diagSum s xs)) :=
   (diagSum_contDiff s xs h).deriv'
 
-/-- l'Hôpital's rule at `0`: if `f` is `C¹` with `f 0 = 0`, `g` is differentiable with
-`g 0 = 0` and `g' ≠ 0` near `0`, and `deriv f / g' → L`, then `f / g → L`. -/
+/-- l'Hôpital's rule at `0`: if `f` is `C¹`, `f 0 = 0 = g 0`, `g` has derivative `g' x` at every
+`x`, `g' ≠ 0` near `0`, and `deriv f / g' → L`, then `f / g → L`. -/
 private theorem tendsto_div_of_lhopital_zero {f g g' : ℝ → ℝ} {L : ℝ} (hf : ContDiff ℝ 1 f)
     (hf0 : f 0 = 0) (hg : ∀ x, HasDerivAt g (g' x) x) (hg0 : g 0 = 0)
     (hg' : ∀ᶠ x in 𝓝[≠] 0, g' x ≠ 0)
