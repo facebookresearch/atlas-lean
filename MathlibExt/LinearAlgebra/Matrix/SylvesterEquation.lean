@@ -35,6 +35,8 @@ has an eigenvalue with positive real part, the quadratic form `v ↦ vᵀ P v` t
   solution when no two complex eigenvalues of `M` add up to `0` and `D` is symmetric.
 * `Matrix.exists_dotProduct_mulVec_pos`: if `P` is symmetric, `Mᵀ P + P M = 1` and `M` has a
   complex eigenvalue with positive real part, then `vᵀ P v > 0` for some real vector `v`.
+* `Matrix.dotProduct_transpose_mul_add_mul_mulVec`: for symmetric `P`,
+  `xᵀ (Mᵀ P + P M) x = 2 (P x)ᵀ (M x)`.
 
 ## Implementation notes
 
@@ -47,10 +49,8 @@ endomorphism of a finite-dimensional space is surjective, and averaging a soluti
 equation with its transpose gives a symmetric one. For the positivity, if `w = u + i v` is a complex
 eigenvector of `M` for an eigenvalue `a + i b`, then `uᵀ u + vᵀ v = 2 a (uᵀ P u + vᵀ P v)`.
 
-## References
-
-* J. J. Sylvester, "Sur l'équation en matrices px = xq", C. R. Acad. Sci. Paris 99 (1884), 67–71
-  and 115–116.
+The statement that `B X = X C` has only the solution `X = 0` when `B` and `C` have no common
+eigenvalue is Sylvester's classical theorem; the proofs in this file are derived here.
 -/
 
 @[expose] public section
@@ -78,9 +78,8 @@ theorem aeval_mul_eq_mul_aeval {R : Type*} [CommRing R] {B C X : Matrix ι ι R}
 /-- **Sylvester's theorem.** Let `B` and `C` be real square matrices whose complexifications have
 no common eigenvalue. If `B X = X C`, then `X = 0`.
 
-Source: J. J. Sylvester, "Sur l'équation en matrices px = xq", C. R. Acad. Sci. Paris 99 (1884),
-67–71 and 115–116; the proof here uses the Cayley–Hamilton theorem and the spectral mapping
-theorem. -/
+Source: Sylvester's classical theorem; the proof is derived here from the Cayley–Hamilton theorem
+and the spectral mapping theorem over the complex numbers. -/
 theorem eq_zero_of_mul_eq_mul_of_disjoint {B C X : Matrix ι ι ℝ}
     (hBC : Disjoint (spectrum ℂ (B.map (algebraMap ℝ ℂ))) (spectrum ℂ (C.map (algebraMap ℝ ℂ))))
     (h : B * X = X * C) : X = 0 := by
@@ -166,6 +165,18 @@ theorem exists_transpose_mul_add_mul_eq {M : Matrix ι ι ℝ}
       hX', hXt, ← two_smul ℝ D, smul_smul]
     norm_num
 
+omit [DecidableEq ι] in
+/-- **The quadratic form of `Mᵀ P + P M`.** If `P` is a symmetric square matrix over a commutative
+ring, then `xᵀ (Mᵀ P + P M) x = 2 (P x)ᵀ (M x)` for every vector `x`.
+
+Source: derived here. -/
+theorem dotProduct_transpose_mul_add_mul_mulVec {R : Type*} [CommRing R] {M P : Matrix ι ι R}
+    (hP : Pᵀ = P) (x : ι → R) :
+    x ⬝ᵥ ((Mᵀ * P + P * M) *ᵥ x) = 2 * ((P *ᵥ x) ⬝ᵥ (M *ᵥ x)) := by
+  rw [add_mulVec, dotProduct_add, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec,
+    vecMul_transpose, dotProduct_mulVec x P, ← mulVec_transpose, hP, dotProduct_comm (M *ᵥ x)]
+  ring
+
 /-- **A solution of the Lyapunov equation is positive somewhere.** Let `M` and `P` be real square
 matrices with `P` symmetric and `Mᵀ P + P M = 1`. If `M` has a complex eigenvalue with positive
 real part, then `vᵀ P v > 0` for some real vector `v`; in particular `P` is not negative
@@ -209,10 +220,7 @@ theorem exists_dotProduct_mulVec_pos {M P : Matrix ι ι ℝ} (hP : Pᵀ = P)
   have hsymm (x y : ι → ℝ) : (P *ᵥ x) ⬝ᵥ y = (P *ᵥ y) ⬝ᵥ x := by
     rw [dotProduct_comm, dotProduct_mulVec, ← mulVec_transpose, hP]
   have key (x : ι → ℝ) : x ⬝ᵥ x = 2 * ((P *ᵥ x) ⬝ᵥ (M *ᵥ x)) := by
-    have h1 : x ⬝ᵥ ((Mᵀ * P + P * M) *ᵥ x) = x ⬝ᵥ x := by rw [hMP, one_mulVec]
-    rw [add_mulVec, dotProduct_add, ← mulVec_mulVec, ← mulVec_mulVec, dotProduct_mulVec,
-      vecMul_transpose, dotProduct_mulVec x P, ← mulVec_transpose, hP, dotProduct_comm] at h1
-    linarith
+    rw [← dotProduct_transpose_mul_add_mul_mulVec hP, hMP, one_mulVec]
   have hsum : u ⬝ᵥ u + v ⬝ᵥ v = 2 * μ.re * ((P *ᵥ u) ⬝ᵥ u + (P *ᵥ v) ⬝ᵥ v) := by
     rw [key u, key v, hMu, hMv, dotProduct_sub, dotProduct_add, dotProduct_smul, dotProduct_smul,
       dotProduct_smul, dotProduct_smul, hsymm u v]
