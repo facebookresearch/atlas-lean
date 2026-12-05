@@ -104,3 +104,50 @@ example : ContinuousAt (fun n : ℝ => opx n (Icc 0 (1 / 2) ×ˢ ({0} : Set ℝ)
 
 example : ContinuousWithinAt (fun n : ℝ => opx n (Icc 0 (1 / 2) ×ˢ ({0} : Set ℝ))) (Ioi 0) 1 :=
   opx_continuousOn _ 1 (by norm_num : (1 : ℝ) ∈ Ioi 0)
+
+private def affineGraph : Set (ℝ × ℝ) := (fun t : ℝ => (t, 2 * t + 3)) '' Icc 0 2
+
+-- The graph has horizontal span 2, so even a height-5 strip of width 2 cannot contain it.
+example : ¬ PointSetContainsPattern (Ioo (0 : ℝ) 2 ×ˢ Ioo (0 : ℝ) 5) affineGraph := by
+  rw [pointSetContainsPattern_iff_monotoneOn]
+  rintro ⟨f, g, hf, _, hmaps⟩
+  have h0 : ((0 : ℝ), (3 : ℝ)) ∈ affineGraph := ⟨0, by norm_num, by norm_num⟩
+  have h2 : ((2 : ℝ), (7 : ℝ)) ∈ affineGraph := ⟨2, by norm_num, by norm_num⟩
+  have hgap : f 0 - 0 ≤ f 2 - 2 :=
+    hf (mem_image_of_mem Prod.fst h0) (mem_image_of_mem Prod.fst h2) (by norm_num)
+  have hlo : 0 < f 0 := (hmaps h0).1.1
+  have hhi : f 2 < 2 := (hmaps h2).1.2
+  linarith
+
+-- At side length 5, translating the (2,4) diagonal gives the exact value 6·5 - 8 = 22.
+example : opx 5 affineGraph = 22 := by
+  let D := segment ℝ ((0 : ℝ), (0 : ℝ)) (2, 4)
+  have hD : D = (fun u : ℝ => (2 * u, 4 * u)) '' Icc 0 1 := by
+    rw [show D = _ from segment_eq_image ℝ _ _]
+    congr 1
+    funext u
+    ext <;> simp [Prod.smul_mk, smul_eq_mul, mul_comm]
+  have hGraph : affineGraph = (fun p => p + ((0 : ℝ), (3 : ℝ))) '' D := by
+    rw [hD, image_image]
+    ext p
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      refine ⟨t / 2, ⟨by linarith [ht.1], by linarith [ht.2]⟩, ?_⟩
+      exact Prod.ext (by simp; ring) (by simp; ring)
+    · rintro ⟨u, hu, rfl⟩
+      refine ⟨2 * u, ⟨by linarith [hu.1], by linarith [hu.2]⟩, ?_⟩
+      exact Prod.ext (by simp) (by simp; ring)
+  rw [hGraph, opx_translate]
+  have h := opx_diagonal_segment (a := 2) (b := 4) (n := 5)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  norm_num at h
+  exact h
+
+example : (fun n : ℝ => opx n affineGraph) =Θ[Filter.atTop] (fun n : ℝ => n) := by
+  apply opx_increasing_graph_isTheta (a := 2) (b := 2) (by norm_num)
+  · intro s _ t _ hst
+    dsimp
+    linarith
+  · intro s _ t _ hst
+    apply (div_le_iff₀ (sub_pos.mpr hst)).2
+    linarith
