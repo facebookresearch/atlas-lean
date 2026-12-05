@@ -111,6 +111,19 @@ def IsStrategyProof {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : P
   ∀ (p₁ : Profile Alt Voter) (i : Voter) (p₂ : Profile Alt Voter),
     DiffAtMostAt p₁ p₂ i → ¬ (p₁ i).lt (F p₂) (F p₁)
 
+/-- **Maskin monotonicity.** The winner stays the same if every voter continues to rank it
+above every alternative that voter previously ranked below it. -/
+def IsMaskinMonotone {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : Prop :=
+  ∀ (p q : Profile Alt Voter),
+    (∀ (i : Voter) (b : Alt), (p i).lt (F p) b → (q i).lt (F p) b) → F q = F p
+
+/-- **Single-voter monotonicity.** If changing just one ballot changes the winner, that voter
+must prefer the old winner to the new one before the change, and the new winner to the old one
+afterwards. Unchanged outcomes impose no condition. -/
+def IsSingleVoterMonotone {Alt Voter : Type*} (F : SocialChoiceFunction Alt Voter) : Prop :=
+  ∀ (p q : Profile Alt Voter) (i : Voter), DiffAtMostAt p q i → F p ≠ F q →
+    (p i).lt (F p) (F q) ∧ (q i).lt (F q) (F p)
+
 /-- **Dictator of a social choice function.** For a resolute social choice function $F$, a voter
 $d$ is a dictator when, for every profile $p$, the chosen alternative $F(p)$ is top-ranked in the
 preference order $p(d)$ of voter $d$. -/
@@ -178,10 +191,8 @@ private theorem mono_one {Alt Voter : Type*} [DecidableEq Voter]
 comparison won by the old winner, the outcome is unchanged. Proved by
 changing voters one at a time (`Finset.induction`). -/
 private theorem mono_many {Alt Voter : Type*} [Finite Voter]
-    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F)
-    (R S : Profile Alt Voter)
-    (hpres : ∀ (i : Voter) (b : Alt), (R i).lt (F R) b → (S i).lt (F R) b) :
-    F S = F R := by
+    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) : IsMaskinMonotone F := by
+  intro R S hpres
   classical
   have := Fintype.ofFinite Voter
   let x : Alt := F R
@@ -333,6 +344,34 @@ private theorem unanimity {Alt Voter : Type*}
   rw [hQ] at hmono
   exact hmono
 
+/-- For a strategy-proof, onto `F` with finitely many voters, the winner is never unanimously
+dominated: if `F R ≠ a` and every voter ranks `a` above `F R`, this is a contradiction.
+Raising `a` to the top elects `a` by unanimity, yet keeps every comparison won by `F R`, so
+monotonicity gives `F R = a`. -/
+private theorem winner_not_dominated {Alt Voter : Type*}
+    [Finite Voter]
+    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F)
+    (hOnto : IsOnto F)
+    (R : Profile Alt Voter) (a : Alt) (hne : F R ≠ a) (h : ∀ i, (R i).lt a (F R)) :
+    False := by
+  classical
+  let S : Profile Alt Voter := fun i => raiseOrder (R i) {a}
+  have hUna : F S = a := unanimity F hSP hOnto S a (fun i => raise_single_top (R i) a)
+  have hpres : ∀ (i : Voter) (c : Alt), (R i).lt (F R) c → (S i).lt (F R) c := by
+    intro i c hc
+    by_cases hca : c = a
+    · rw [hca] at hc
+      exact absurd hc (sto_asymm (R i) (h i))
+    · have hxc : F R ∉ ({a} : Finset Alt) := by
+        rw [Finset.mem_singleton]
+        exact hne
+      have hcc : c ∉ ({a} : Finset Alt) := by
+        rw [Finset.mem_singleton]
+        exact hca
+      exact (raise_preserve_outside (R i) {a} hxc hcc).mpr hc
+  have hmono := mono_many F hSP R S hpres
+  exact hne (hmono.symm.trans hUna)
+
 /-- If everyone ranks all of `P` above everything outside, the winner is in `P`. -/
 private theorem winner_in_set {Alt Voter : Type*}
     [Finite Voter]
@@ -343,33 +382,12 @@ private theorem winner_in_set {Alt Voter : Type*}
     F R ∈ P := by
   classical
   by_contra hx
-  let x : Alt := F R
-  let S : Profile Alt Voter := fun i => raiseOrder (R i) {a₀}
-  have hUna : F S = a₀ := unanimity F hSP hOnto S a₀ (fun i => raise_single_top (R i) a₀)
   have hxa : F R ≠ a₀ := by
     intro heq
     apply hx
     rw [heq]
     exact ha₀
-  have hpres : ∀ (i : Voter) (c : Alt), (R i).lt x c → (S i).lt x c := by
-    intro i c hc
-    by_cases hca : c = a₀
-    · rw [hca] at hc
-      have hlt : (R i).lt a₀ x := h i a₀ ha₀ x hx
-      exact absurd hc (sto_asymm (R i) hlt)
-    · have hxc : x ∉ ({a₀} : Finset Alt) := by
-        rw [Finset.mem_singleton]
-        exact hxa
-      have hcc : c ∉ ({a₀} : Finset Alt) := by
-        rw [Finset.mem_singleton]
-        exact hca
-      exact (raise_preserve_outside (R i) {a₀} hxc hcc).mpr hc
-  have hmono := mono_many F hSP R S hpres
-  have heq : F R = a₀ := hmono.symm.trans hUna
-  have hxP : F R ∈ P := by
-    rw [heq]
-    exact ha₀
-  exact hx hxP
+  exact winner_not_dominated F hSP hOnto R a₀ hxa (fun i => h i a₀ ha₀ (F R) hx)
 
 /-- Weak Pareto: a unanimously dominated alternative is never chosen. -/
 private theorem weakPareto {Alt Voter : Type*}
@@ -382,24 +400,10 @@ private theorem weakPareto {Alt Voter : Type*}
   obtain ⟨i₀⟩ := (inferInstance : Nonempty Voter)
   have hne : a ≠ b := sto_ne_of_lt (R i₀) (h i₀)
   intro hFB
-  let S : Profile Alt Voter := fun i => raiseOrder (R i) {a}
-  have hUna : F S = a := unanimity F hSP hOnto S a (fun i => raise_single_top (R i) a)
-  have hpres : ∀ (i : Voter) (c : Alt), (R i).lt (F R) c → (S i).lt (F R) c := by
-    intro i c hc
-    rw [hFB] at hc ⊢
-    by_cases hca : c = a
-    · rw [hca] at hc
-      exact absurd hc (sto_asymm (R i) (h i))
-    · have hbc : b ∉ ({a} : Finset Alt) := by
-        rw [Finset.mem_singleton]
-        exact fun heq => hne (heq ▸ rfl)
-      have hcc : c ∉ ({a} : Finset Alt) := by
-        rw [Finset.mem_singleton]
-        exact hca
-      exact (raise_preserve_outside (R i) {a} hbc hcc).mpr hc
-  have hmono := mono_many F hSP R S hpres
-  have hab : a = b := hUna.symm.trans (hmono.trans hFB)
-  exact hne hab
+  have hFa : F R ≠ a := by
+    rw [hFB]
+    exact hne.symm
+  exact winner_not_dominated F hSP hOnto R a hFa (fun i => by rw [hFB]; exact h i)
 
 /-- With three distinct alternatives, every pair has a third alternative
 distinct from both. -/
@@ -490,6 +494,17 @@ private def socLT {Alt Voter : Type*} [DecidableEq Alt]
     (F : SocialChoiceFunction Alt Voter) (R : Profile Alt Voter) (a b : Alt) : Prop :=
   a ≠ b ∧ F (raisePair R a b) = a
 
+/-- For a strategy-proof, onto `F` with finitely many voters and decidable equality on
+alternatives, raising a finite set `P` containing `a₀` to the top of every order in `R` makes the
+winner of the raised profile lie in `P`. -/
+private theorem winner_mem_raise {Alt Voter : Type*} [DecidableEq Alt]
+    [Finite Voter]
+    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) (hOnto : IsOnto F)
+    (R : Profile Alt Voter) (P : Finset Alt) {a₀ : Alt} (ha₀ : a₀ ∈ P) :
+    F (fun i => raiseOrder (R i) P) ∈ P :=
+  winner_in_set F hSP hOnto (fun i => raiseOrder (R i) P) P a₀ ha₀
+    (fun i _ hx _ hy => raise_mem_top (R i) P hx hy)
+
 /-- Transitivity of the induced social relation, via the raised triple. -/
 private theorem socTrans {Alt Voter : Type*} [DecidableEq Alt]
     [Finite Voter]
@@ -506,11 +521,8 @@ private theorem socTrans {Alt Voter : Type*} [DecidableEq Alt]
     rw [hswap, raisePair_comm R a b, hFab] at hFbc
     exact absurd hFbc hab2
   · let T : Profile Alt Voter := fun i => raiseOrder (R i) {a, b, c}
-    have htop : ∀ (i : Voter) (x : Alt), x ∈ ({a, b, c} : Finset Alt) →
-        ∀ (y : Alt), y ∉ ({a, b, c} : Finset Alt) → (T i).lt x y := by
-      intro i x hx y hy
-      exact raise_mem_top (R i) {a, b, c} hx hy
-    have hmem := winner_in_set F hSP hOnto T {a, b, c} a (by simp) htop
+    have hmem : F T ∈ ({a, b, c} : Finset Alt) :=
+      winner_mem_raise F hSP hOnto R {a, b, c} (Finset.mem_insert_self a {b, c})
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with hwa | hwb | hwc
     · have hpres : ∀ (i : Voter) (d : Alt), (T i).lt (F T) d →
@@ -548,12 +560,8 @@ private theorem socTotal {Alt Voter : Type*} [DecidableEq Alt]
     (R : Profile Alt Voter) {a b : Alt} (hne : a ≠ b) :
     (a ≠ b ∧ F (raisePair R a b) = a) ∨ (b ≠ a ∧ F (raisePair R b a) = b) := by
   classical
-  have htop : ∀ (i : Voter) (x : Alt), x ∈ ({a, b} : Finset Alt) →
-      ∀ (y : Alt), y ∉ ({a, b} : Finset Alt) → (raisePair R a b i).lt x y := by
-    intro i x hx y hy
-    exact raise_mem_top (R i) {a, b} hx hy
-  have hmem := winner_in_set F hSP hOnto (raisePair R a b) {a, b} a
-    (Finset.mem_insert_self a {b}) htop
+  have hmem : F (raisePair R a b) ∈ ({a, b} : Finset Alt) :=
+    winner_mem_raise F hSP hOnto R {a, b} (Finset.mem_insert_self a {b})
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with h1 | h1
   · exact Or.inl ⟨hne, h1⟩
@@ -579,12 +587,8 @@ private theorem socPareto {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
   obtain ⟨i₀⟩ := (inferInstance : Nonempty Voter)
   have hne : a ≠ b := sto_ne_of_lt (R i₀) (h i₀)
   refine ⟨hne, ?_⟩
-  have htop : ∀ (i : Voter) (x : Alt), x ∈ ({a, b} : Finset Alt) →
-      ∀ (y : Alt), y ∉ ({a, b} : Finset Alt) → (raisePair R a b i).lt x y := by
-    intro i x hx y hy
-    exact raise_mem_top (R i) {a, b} hx hy
-  have hmem := winner_in_set F hSP hOnto (raisePair R a b) {a, b} a
-    (Finset.mem_insert_self a {b}) htop
+  have hmem : F (raisePair R a b) ∈ ({a, b} : Finset Alt) :=
+    winner_mem_raise F hSP hOnto R {a, b} (Finset.mem_insert_self a {b})
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   rcases hmem with h1 | h1
   · exact h1
@@ -602,12 +606,8 @@ private theorem socIIA {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
     (hag : ∀ i, ((R i).lt a b ↔ (S i).lt a b) ∧ ((R i).lt b a ↔ (S i).lt b a)) :
     (socOrder F hSP hOnto R).lt a b ↔ (socOrder F hSP hOnto S).lt a b := by
   change (a ≠ b ∧ F (raisePair R a b) = a) ↔ (a ≠ b ∧ F (raisePair S a b) = a)
-  have htop : ∀ (i : Voter) (x : Alt), x ∈ ({a, b} : Finset Alt) →
-      ∀ (y : Alt), y ∉ ({a, b} : Finset Alt) → (raisePair R a b i).lt x y := by
-    intro i x hx y hy
-    exact raise_mem_top (R i) {a, b} hx hy
-  have hmem := winner_in_set F hSP hOnto (raisePair R a b) {a, b} a
-    (Finset.mem_insert_self a {b}) htop
+  have hmem : F (raisePair R a b) ∈ ({a, b} : Finset Alt) :=
+    winner_mem_raise F hSP hOnto R {a, b} (Finset.mem_insert_self a {b})
   simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
   have hpres : ∀ (i : Voter) (d : Alt), (raisePair R a b i).lt (F (raisePair R a b)) d →
       (raisePair S a b i).lt (F (raisePair R a b)) d := by
