@@ -48,20 +48,22 @@ private lemma conv_succ (F : ℕ → ℕ) (n : ℕ) :
     exact h1 x hx
   omega
 
+/-- If `F k = ∑_{j < m} F (k - (j + 1))` for every `k ≥ 2`, then for every `k ≥ 1` the next
+value is `F (k + 1) = ∑_{j < m} F (k - j)`. -/
+private lemma mstep_shift (F : ℕ → ℕ) (m k : ℕ) (hk : 1 ≤ k)
+    (hrec : ∀ k : ℕ, 2 ≤ k → F k = ∑ j ∈ Finset.range m, F (k - (j + 1))) :
+    F (k + 1) = ∑ j ∈ Finset.range m, F (k - j) := by
+  rw [hrec (k + 1) (by omega)]
+  exact Finset.sum_congr rfl (fun j _ => by rw [Nat.add_sub_add_right])
+
 private lemma mstep_add (F : ℕ → ℕ) (m k : ℕ) (hm : 1 ≤ m)
     (hrec : ∀ k : ℕ, 2 ≤ k → F k = ∑ j ∈ Finset.range m, F (k - (j + 1)))
     (hk2 : 2 ≤ k) (hkm : m ≤ k) :
     F (k + 1) + F (k - m) = 2 * F k := by
   obtain ⟨r, hr⟩ : ∃ r, m = r + 1 := ⟨m - 1, by omega⟩
   subst hr
-  have hk1 : 2 ≤ k + 1 := by omega
   have e1 := hrec k hk2
-  have e2 := hrec (k + 1) hk1
-  have hsub : ∀ j, k + 1 - (j + 1) = k - j := by intro j; omega
-  have hcongr : (∑ j ∈ Finset.range (r + 1), F (k + 1 - (j + 1))) =
-      ∑ j ∈ Finset.range (r + 1), F (k - j) :=
-    Finset.sum_congr rfl (fun j _ => by rw [hsub j])
-  rw [hcongr] at e2
+  have e2 := mstep_shift F (r + 1) k (by omega) hrec
   have h : (∑ j ∈ Finset.range (r + 1), F (k - j)) =
       (∑ k_1 ∈ Finset.range r, F (k - (k_1 + 1))) + F (k - 0) :=
     Finset.sum_range_succ' _ _
@@ -94,13 +96,7 @@ private lemma mstep_init (F : ℕ → ℕ) (m : ℕ) (hm : 1 ≤ m)
         subst hi_eq
         have hB1 : 1 ≤ B := by omega
         have hBm : B ≤ m := by omega
-        have hrecB : F (B + 1) = ∑ j ∈ Finset.range m, F (B + 1 - (j + 1)) :=
-          hrec (B + 1) (by omega)
-        have hsub : ∀ j, B + 1 - (j + 1) = B - j := by intro j; omega
-        have hcongr : (∑ j ∈ Finset.range m, F (B + 1 - (j + 1))) =
-            ∑ j ∈ Finset.range m, F (B - j) :=
-          Finset.sum_congr rfl (fun j _ => by rw [hsub j])
-        rw [hcongr] at hrecB
+        have hrecB := mstep_shift F m B hB1 hrec
         have hsub2 : Finset.range B ⊆ Finset.range m := by
           intro x hx
           simp only [Finset.mem_range] at hx ⊢

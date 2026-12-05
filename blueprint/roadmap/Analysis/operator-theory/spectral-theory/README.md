@@ -56,3 +56,29 @@ orthonormal bases, including the empty basis in the zero space.
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
 - John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
+
+- [Hermitian matrices and singular values](hermitian-matrices-and-singular-values/README.md)
+
+- [Normal operator coefficient measures](normal-operator-coefficient-measures/README.md)
+
+- [Is Trace Class of finite Dimensional](is-trace-class-of-finite-dimensional.md)
+
+- [Is Trace Class one iff](is-trace-class-one-iff.md)
+
+- [Basis Trace eq trace](basis-trace-eq-trace.md)
+
+- [Basis Trace rank One](basis-trace-rank-one.md)
+
+- [Has Sum basis Trace](has-sum-basis-trace.md)
+
+- [Is Trace Class of trace Mass lt top](is-trace-class-of-trace-mass-lt-top.md)
+
+- [Summable norm diagonal rank One](summable-norm-diagonal-rank-one.md)
+
+- [Trace Mass of nonneg diagonal](trace-mass-of-nonneg-diagonal.md)
+
+- [Trace Mass one of infinite](trace-mass-one-of-infinite.md)
+
+- [Trace Mass rank One](trace-mass-rank-one.md)
+
+- [Is Trace Class rank One](is-trace-class-rank-one.md)

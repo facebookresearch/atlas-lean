@@ -14,6 +14,7 @@ Linear waves and acoustics: frequency, wavenumber and wavelength, travelling-wav
 - [Fresnel diffraction](fresnel-diffraction/README.md)
 - [Two-path interference](two-path-interference/README.md)
 - [Geometrical optics](geometrical-optics/README.md)
+- [Classical optical imaging: two-course reading guide](classical-optical-imaging/README.md)
 - [Interference and diffraction](interference-and-diffraction/README.md)
 - [Radiation, scattering and refraction](radiation-scattering-and-refraction/README.md)
 - [Sound in gases](sound-in-gases/README.md)

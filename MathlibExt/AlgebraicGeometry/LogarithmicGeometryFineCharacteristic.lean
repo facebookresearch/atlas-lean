@@ -163,15 +163,17 @@ private theorem quotRightCancel {P K : CommMonCat.{w}} (a : K ⟶ P)
     apply mul_right_cancel (b := c)
     simpa only [mul_assoc, mul_comm, mul_left_comm] using hk
 
-private theorem quotFine {P K : CommMonCat.{w}} (a : K ⟶ P)
-    (hP : IsFineMonoid P) : IsFineMonoid (quotObj a) := by
-  let : IsRightCancelMul (quotObj a) := quotRightCancel a hP.1
-  let : IsLeftCancelMul (quotObj a) := ⟨fun c x y h =>
-    mul_right_cancel (b := c) (by simpa only [mul_comm] using h)⟩
-  let : IsCancelMul (quotObj a) := ⟨⟩
+/-- A right-cancellative surjective image of a fine monoid is fine. -/
+private theorem fine_of_surjective {P Q : CommMonCat.{w}} (hP : IsFineMonoid P)
+    (hQ : IsRightCancelMul Q) (f : P →* Q) (hf : Function.Surjective f) : IsFineMonoid Q := by
+  let : IsCancelMul Q := CommMagma.IsRightCancelMul.toIsCancelMul Q
   let : IsMulFG P := hP.2
-  exact ⟨Algebra.GrothendieckGroup.of_injective,
-    IsMulFG.of_surjective (quotCon a).mk' (Con.mk'_surjective (c := quotCon a))⟩
+  exact ⟨Algebra.GrothendieckGroup.of_injective, IsMulFG.of_surjective f hf⟩
+
+private theorem quotFine {P K : CommMonCat.{w}} (a : K ⟶ P)
+    (hP : IsFineMonoid P) : IsFineMonoid (quotObj a) :=
+  fine_of_surjective hP (quotRightCancel a hP.1) (quotCon a).mk'
+    (Con.mk'_surjective (c := quotCon a))
 
 private theorem groupMap_of {P Q : CommMonCat.{w}} (f : P ⟶ Q) (p : P) :
     groupMap f (of p) = of (f p) :=
@@ -304,16 +306,11 @@ private def quotientIso {P K T Q : CommMonCat.{w}}
 private theorem isoFine {P Q : CommMonCat.{w}} (hP : IsFineMonoid P)
     (e : P ≅ Q) : IsFineMonoid Q := by
   let : IsRightCancelMul P := integralRightCancel hP.1
-  let : IsRightCancelMul Q := ⟨fun c x y h => by
-    apply (ConcreteCategory.bijective_of_isIso e.inv).1
-    have he := congrArg e.inv h
-    exact mul_right_cancel (by simpa only [map_mul] using he)⟩
-  let : IsLeftCancelMul Q := ⟨fun c x y h =>
-    mul_right_cancel (b := c) (by simpa only [mul_comm] using h)⟩
-  let : IsCancelMul Q := ⟨⟩
-  let : IsMulFG P := hP.2
-  exact ⟨Algebra.GrothendieckGroup.of_injective,
-    IsMulFG.of_surjective e.hom.hom (ConcreteCategory.bijective_of_isIso e.hom).2⟩
+  refine fine_of_surjective hP ⟨fun c x y h => ?_⟩ e.hom.hom
+    (ConcreteCategory.bijective_of_isIso e.hom).2
+  apply (ConcreteCategory.bijective_of_isIso e.inv).1
+  have he := congrArg e.inv h
+  exact mul_right_cancel (by simpa only [map_mul] using he)
 
 private theorem isoSharp {P Q : CommMonCat.{w}} (hP : IsSharpMonoid P)
     (e : P ≅ Q) : IsSharpMonoid Q := by
