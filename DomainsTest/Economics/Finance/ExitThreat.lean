@@ -199,10 +199,6 @@ example : uniformModel.expectSale (Iic (1 / 2)) (fun d => d) = 1 / 6 ∧
   rw [hEs, ExitModel.cutoffSaleBad, hI, hF]
   norm_num [uniformModel]
 
--- In the Model G equilibrium the manager is disciplined too.
-example : uniformModel.IsDisciplining .good (Ici (7 / 18)) :=
-  uniformModel.isDisciplining_good_Ici (by norm_num) (by norm_num [uniformModel])
-
 -- A rule under which the large shareholder always sells is no equilibrium with the cutoff `1/2`
 -- in Model B: she must hold when the manager does not act.
 example : ¬ uniformModel.IsEquilibrium .bad (Iic (1 / 2)) (fun _ => true) := fun h =>
@@ -218,22 +214,98 @@ example (x : ℝ) (hx1 : (x : EReal) < uniformModel.δbar) (hx : uniformModel.cu
   uniformModel.interior_cutoffs.2.2.2.1 x _ hx1 seven_eighteenths_lt_δbar hx
     gapGood_seven_eighteenths
 
--- Each model has exactly these equilibria.
-example (act : Set ℝ) (sell : Bool → Bool) (h : uniformModel.IsEquilibrium .bad act sell) :
-    act = Iic (1 / 2) ∧ sell = fun d => d :=
-  uniformModel.isEquilibrium_bad_unique h eqBad
+-- Each model has exactly these equilibria, and both are disciplining.
+example : uniformModel.IsDisciplining .bad (Iic (1 / 2)) ∧
+    ∀ (act : Set ℝ) (sell : Bool → Bool), uniformModel.IsEquilibrium .bad act sell →
+      act = Iic (1 / 2) ∧ sell = fun d => d := by
+  obtain ⟨-, -, -, -, -, hdisc, huniq⟩ :=
+    uniformModel.isEquilibrium_unique_disciplining.1 _ _ eqBad
+  exact ⟨hdisc, huniq⟩
 
-example (act : Set ℝ) (sell : Bool → Bool) (h : uniformModel.IsEquilibrium .good act sell) :
-    act = Ici (7 / 18) ∧ sell = fun d => !d :=
-  uniformModel.isEquilibrium_good_unique h eqGood
+example : uniformModel.IsDisciplining .good (Ici (7 / 18)) ∧
+    ∀ (act : Set ℝ) (sell : Bool → Bool), uniformModel.IsEquilibrium .good act sell →
+      act = Ici (7 / 18) ∧ sell = fun d => !d := by
+  obtain ⟨-, -, -, -, -, hdisc, huniq⟩ :=
+    uniformModel.isEquilibrium_unique_disciplining.2 _ _ eqGood
+  exact ⟨hdisc, huniq⟩
 
--- The Model G profile in which the manager always acts, the large shareholder sells after the
--- action and holds after no action is no equilibrium: she must sell after no action, which has
--- probability zero.
-example : ¬ uniformModel.IsEquilibrium .good (Ici (-3 / 20)) (fun d => d) := fun h =>
-  absurd ((uniformModel.isEquilibrium_good_Ici (by
-    show ((-3 / 20 : ℝ) : EReal) < 1
-    have : (-3 / 20 : ℝ) < 1 := by norm_num
-    exact_mod_cast this) h).2.1) (by simp)
+/-! The same law with `β = 1/10`. In Model G, take the profile in which the manager always acts
+(`δ̃ ≥ -3/20`) and the large shareholder sells after the action and holds after no action. A sale
+has probability `1`, `E_s = 1/2`, and no sale has probability zero. -/
+
+private noncomputable def uniformModelG : ExitModel :=
+  { uniformModel with
+    β := 1 / 10
+    β_pos := by norm_num
+    cutoff_lt := by
+      show ((1 / 10 / 1 : ℝ) : EReal) < 1
+      have : (1 / 10 / 1 : ℝ) < 1 := by norm_num
+      exact_mod_cast this }
+
+private theorem Ici_inter_Icc : Ici (-3 / 20 : ℝ) ∩ Icc 0 1 = Icc 0 1 := by
+  ext x
+  simp only [mem_inter_iff, mem_Ici, mem_Icc]
+  exact ⟨fun h => h.2, fun h => ⟨by linarith [h.1], h⟩⟩
+
+private theorem probG_act : uniformModelG.μ.real (Ici (-3 / 20)) = 1 := by
+  change unif.real (Ici (-3 / 20 : ℝ)) = 1
+  simp [unif, Measure.real, Measure.restrict_apply measurableSet_Ici, Ici_inter_Icc,
+    Real.volume_Icc]
+
+private theorem probG_noact : uniformModelG.μ.real (Ici (-3 / 20))ᶜ = 0 := by
+  have h1 := probG_act
+  change unif.real (Ici (-3 / 20 : ℝ)) = 1 at h1
+  change unif.real (Ici (-3 / 20 : ℝ))ᶜ = 0
+  rw [measureReal_compl measurableSet_Ici, probReal_univ, h1, sub_self]
+
+private theorem gainG : ∫ x in Ici (-3 / 20 : ℝ), x ∂uniformModelG.μ = 1 / 2 := by
+  change ∫ x in Ici (-3 / 20 : ℝ), x ∂unif = 1 / 2
+  rw [unif, Measure.restrict_restrict measurableSet_Ici, Ici_inter_Icc,
+    integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one, integral_id]
+  norm_num
+
+private theorem saleG : uniformModelG.expectSale (Ici (-3 / 20)) (fun d => d) = 1 / 2 := by
+  simp only [ExitModel.expectSale, ExitModel.saleMass, ExitModel.saleProb, ExitModel.actionProb,
+    ExitModel.actionGain, probG_act, probG_noact, gainG, ite_true, Bool.false_eq_true, ite_false]
+  norm_num
+
+private theorem cutoffG : uniformModelG.cutoff (Ici (-3 / 20)) (fun d => d) = -3 / 20 := by
+  have hns : uniformModelG.expectHold (Ici (-3 / 20)) (fun d => d) = 0 := by
+    simp [ExitModel.expectHold, ExitModel.saleProb]
+  simp only [ExitModel.cutoff, saleG, hns, ExitModel.saleProb, ite_true, Bool.false_eq_true,
+    ite_false]
+  norm_num [uniformModelG, uniformModel]
+
+-- The manager's condition holds: his cutoff is `-3/20`, so he acts exactly when `δ̃ ≥ -3/20`.
+example (δ : ℝ) : δ ∈ Ici (-3 / 20 : ℝ) ↔
+    uniformModelG.payoff .good
+        (uniformModelG.expectedPrice .good (Ici (-3 / 20)) (fun d => d) false) δ false ≤
+      uniformModelG.payoff .good
+        (uniformModelG.expectedPrice .good (Ici (-3 / 20)) (fun d => d) true) δ true := by
+  rw [uniformModelG.payoff_le_iff_good, cutoffG, mem_Ici]
+
+-- The inequality of her rule holds after the action, where she sells. It holds after no action
+-- too, an observation of probability zero, where she holds: so the profile fails only her
+-- condition after no action, which convention (1) of `ExitModel.IsEquilibrium` settles, and it is
+-- no equilibrium.
+example : uniformModelG.valueOn .good (Ici (-3 / 20)) true ≤
+      uniformModelG.priceSale .good (Ici (-3 / 20)) (fun d => d) *
+        uniformModelG.actionProb (Ici (-3 / 20)) true ∧
+    uniformModelG.valueOn .good (Ici (-3 / 20)) false ≤
+      uniformModelG.priceSale .good (Ici (-3 / 20)) (fun d => d) *
+        uniformModelG.actionProb (Ici (-3 / 20)) false ∧
+    ¬ uniformModelG.IsEquilibrium .good (Ici (-3 / 20)) (fun d => d) := by
+  have h1 : uniformModelG.valueOn .good (Ici (-3 / 20)) true ≤
+      uniformModelG.priceSale .good (Ici (-3 / 20)) (fun d => d) *
+        uniformModelG.actionProb (Ici (-3 / 20)) true := by
+    simp only [ExitModel.valueOn, ExitModel.priceSale, ExitModel.actionProb,
+      ExitModel.actionGain, ExitModel.AgencyProblem.sign, saleG, probG_act, gainG]
+    norm_num
+  have h0 : uniformModelG.valueOn .good (Ici (-3 / 20)) false ≤
+      uniformModelG.priceSale .good (Ici (-3 / 20)) (fun d => d) *
+        uniformModelG.actionProb (Ici (-3 / 20)) false := by
+    simp only [ExitModel.valueOn, ExitModel.actionProb, ExitModel.actionGain, probG_noact]
+    simp
+  exact ⟨h1, h0, fun h => absurd ((h.2 false).mpr h0) (by simp)⟩
 
 end Domains.Economics.Finance.ExitThreatTest

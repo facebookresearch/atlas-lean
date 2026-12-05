@@ -61,19 +61,20 @@ equilibrium without the large shareholder.
   its model, which has at most one solution below `δ̄`; the cutoff is below `β / ω₂`, the
   Model B equilibrium is disciplining, and a Model G solution below `δ̄` lies below every
   Model B solution.
+* `Domains.Economics.Finance.ExitModel.isEquilibrium_unique_disciplining`: in the exit model with
+  action-only monitoring, under the conventions of `ExitModel.IsEquilibrium` for events of
+  probability zero, each model has at most one equilibrium; it has a cutoff `x` with
+  `0 < x < β / ω₂`, and it is disciplining.
 
 ## Conventions
 
 The manager's choice must be optimal at every real `δ`; Admati and Pfleiderer require it for
 every realization of `δ̃`. Two conventions settle the events of probability zero, and they are a
-correction of the source. After an observation of probability zero the large shareholder sells:
-her rule compares `E(V; ã = d)` with the price after a sale times `Pr(ã = d)`, so that such an
-observation is a tie, which goes to selling. When no sale has probability zero, the price after
-no sale is `ν`: the market's expectation of `ã δ̃` after no sale is read as `0`. With them, every
-equilibrium has a cutoff below `δ̄`, and in each model there is at most one equilibrium, which is
-disciplining, as Admati and Pfleiderer's Proposition 1 states. Without them, uniqueness and
-discipline fail, and so does their footnote 9's claim that no restriction on beliefs is needed
-when `θ > 0`; `ExitModel.IsEquilibrium` gives examples.
+correction of the source (see `ExitModel.IsEquilibrium`). After an observation of probability
+zero the large shareholder sells: her rule compares `E(V; ã = d)` with the price after a sale
+times `Pr(ã = d)`, so that such an observation is a tie, which goes to selling. When no sale has
+probability zero, the price after no sale is `ν`: the market's expectation of `ã δ̃` after no sale
+is read as `0`. `ExitModel.isEquilibrium_unique_disciplining` holds under these conventions.
 
 ## References
 
@@ -240,25 +241,20 @@ after a sale and `ν + s E_ns` after no sale. The profile is an equilibrium when
 
 When `Pr(ã = d) > 0` the second clause reads `E(V | ã = d) ≤ ν + s E_s`.
 
-Admati and Pfleiderer's version: when not forced, she sells if the expected firm value given her
-information is below the price after a sale, and sells when indifferent; by their footnote 9, no
-restriction on beliefs after events of probability zero is needed when `θ > 0`, as a sale then
-has positive probability.
+Admati and Pfleiderer's version: when not forced to sell, "L chooses to sell her shares if the
+expected value of the firm given all her information is smaller than P₁, the price at which she
+would exit, where P₁ incorporates the information communicated by the sale", and she sells when
+indifferent. Their footnote 9, on additional equilibria of the case `θ = 0`, such as those in
+which she never sells or sells only some of her shares: "Eliminating these equilibria would
+require restrictions on out-of-equilibrium beliefs. This is not necessary when θ > 0 since in
+this case exit always occurs with positive probability."
 
 Correction: two conventions settle the events of probability zero. (1) After an observation
 `ã = d` with `Pr(ã = d) = 0` she sells, as the second clause is then `0 ≤ 0`. (2) When
-`Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`. With them, every
-equilibrium has a cutoff below `δ̄`, and in each model there is at most one equilibrium, which is
-disciplining, as their Proposition 1 states. Without them, uniqueness and discipline fail, and so
-does footnote 9's claim: no sale can have probability zero, and the price after it is then free.
-Take `δ̃` uniform on `[0, 1]` and `θ = 1/2`. In Model B with `ω₁ = 10`, `ω₂ = 1` and `β = 1/2`,
-the manager always acting, her selling after the action (a tie:
-`E(V | ã = 1) = ν - 1/2 = ν + s E_s`) and holding after no action (`V = ν` there), and the price
-`ν - 1` after no sale form a Bayesian Nash equilibrium with agency cost `1/2`, above the cost
-`1/8` without her. Convention (2) excludes it, as his gain from acting is then `-2 - δ̃`, and so
-does (1). In Model G with `ω₁ = ω₂ = 1` and `β = 1/10`, the manager always acting, her selling
-after the action and holding after no action, and the price `ν` after no sale meet every
-condition but (1), as he then acts exactly when `δ̃ ≥ -3/20`; only (1) excludes it.
+`Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`. They fix her trade
+and the price after events of probability zero, restrictions of the kind footnote 9 calls
+unnecessary when `θ > 0`; they are a correction, since no sale can have probability zero
+(`Pr(no sale) = 0` when `q₁ = 1` and `p₀ = 0`).
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1 and
@@ -1146,6 +1142,58 @@ theorem isDisciplining_of_isEquilibrium_good {act : Set ℝ} {sell : Bool → Bo
   rw [hact] at h ⊢
   exact m.isDisciplining_good_Ici (m.isEquilibrium_good_Ici hδ h).1.le
     (m.interior_cutoffs.2.2.1 _ _ hδ h).2.2.2.2
+
+/-- **The exit model has at most one equilibrium, which is disciplining.** In the exit model `m`,
+with action-only monitoring and the conventions of `ExitModel.IsEquilibrium` for events of
+probability zero:
+* in Model B, every equilibrium has a cutoff `x` with `0 < x < β / ω₂`, so that `x < δ̄`: the
+  manager acts exactly when `δ̃ ≤ x`, and when not forced to sell the large shareholder sells
+  exactly when he acts; it is the only equilibrium, and it is disciplining;
+* in Model G, every equilibrium has a cutoff `x` with `0 < x < β / ω₂`: the manager acts exactly
+  when `δ̃ ≥ x`, and when not forced to sell the large shareholder sells exactly when he does not
+  act; it is the only equilibrium, and it is disciplining.
+
+Admati and Pfleiderer's Proposition 1 states that in both models there exists a unique
+equilibrium, that it is characterized by such a cutoff below `β / ω₂`, and that it is
+disciplining; existence is not stated here. The theorem holds under the conventions of
+`ExitModel.IsEquilibrium` for events of probability zero, which are a correction of the source
+(see `ExitModel.IsEquilibrium`).
+
+Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
+of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 2,
+Proposition 1 (i) and (ii), with its proof in the appendix. -/
+theorem isEquilibrium_unique_disciplining :
+    (∀ (act : Set ℝ) (sell : Bool → Bool), m.IsEquilibrium .bad act sell →
+      ∃ x : ℝ, 0 < x ∧ x < m.β / m.ω₂ ∧ act = Iic x ∧ sell = (fun d => d) ∧
+        m.IsDisciplining .bad act ∧
+        ∀ (act' : Set ℝ) (sell' : Bool → Bool), m.IsEquilibrium .bad act' sell' →
+          act' = act ∧ sell' = sell) ∧
+    ∀ (act : Set ℝ) (sell : Bool → Bool), m.IsEquilibrium .good act sell →
+      ∃ x : ℝ, 0 < x ∧ x < m.β / m.ω₂ ∧ act = Ici x ∧ sell = (fun d => !d) ∧
+        m.IsDisciplining .good act ∧
+        ∀ (act' : Set ℝ) (sell' : Bool → Bool), m.IsEquilibrium .good act' sell' →
+          act' = act ∧ sell' = sell := by
+  refine ⟨fun act sell h => ?_, fun act sell h => ?_⟩
+  · have hδ := m.cutoff_lt_δbar_of_isEquilibrium_bad h
+    have hact := m.eq_Iic_of_isEquilibrium h
+    have hdisc := m.isDisciplining_of_isEquilibrium_bad h
+    have huniq : ∀ (act' : Set ℝ) (sell' : Bool → Bool), m.IsEquilibrium .bad act' sell' →
+        act' = act ∧ sell' = sell := fun _ _ h' => m.isEquilibrium_bad_unique h' h
+    rw [hact] at h
+    obtain ⟨hx0, h1, h0⟩ := m.isEquilibrium_bad_Iic hδ h
+    refine ⟨_, hx0, (m.interior_cutoffs.1 _ _ hδ h).2.2.2.2.1, hact, funext fun d => ?_, hdisc,
+      huniq⟩
+    cases d <;> simp [h1, h0]
+  · have hδ := m.cutoff_lt_δbar_of_isEquilibrium_good h
+    have hact := m.eq_Ici_of_isEquilibrium h
+    have hdisc := m.isDisciplining_of_isEquilibrium_good h
+    have huniq : ∀ (act' : Set ℝ) (sell' : Bool → Bool), m.IsEquilibrium .good act' sell' →
+        act' = act ∧ sell' = sell := fun _ _ h' => m.isEquilibrium_good_unique h' h
+    rw [hact] at h
+    obtain ⟨hx0, h1, h0⟩ := m.isEquilibrium_good_Ici hδ h
+    refine ⟨_, hx0, (m.interior_cutoffs.2.2.1 _ _ hδ h).2.2.2.2, hact, funext fun d => ?_, hdisc,
+      huniq⟩
+    cases d <;> simp [h1, h0]
 
 end ExitModel
 
