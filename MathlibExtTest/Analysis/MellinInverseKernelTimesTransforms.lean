@@ -17,12 +17,8 @@ public import MathlibExt.Analysis.MellinInverseKernelTimesTransforms
 open Complex MeasureTheory Set MetaMathlibExt
 open scoped ComplexOrder
 
-/-- `t^{-1}` is integrable on `(0, ∞)` for the Dirac mass at `2`. -/
-theorem MellinInverseKernelTimesTransformsTest.integrableOn_dirac_two :
-    IntegrableOn (fun t : ℝ => t ^ (-(1 : ℝ))) (Ioi 0) (Measure.dirac (2 : ℝ)) :=
-  ((integrable_const _).congr (ae_eq_dirac _).symm).integrableOn
-
-/-- The general-kernel formula for `G(s) = (s - 1/2)^{-3}` and the Dirac mass at `2`. -/
+/-- The general-kernel formula for `G(s) = (s - 1/2)^{-3}` and the Dirac mass at `2`. The moment
+condition holds since `t ↦ t^{-1}` is a.e. constant for a Dirac mass. -/
 example {x : ℝ} (hx : 0 < x) :
     mellinInv 1 (fun s => (∏ _j : Fin 1, ∫ t in Ioi 0, (t : ℂ) ^ (-s)
         ∂Measure.dirac (2 : ℝ)) * ((s - 1 / 2) ^ 3)⁻¹) x =
@@ -32,6 +28,6 @@ example {x : ℝ} (hx : 0 < x) :
     (by simpa using (MellinInversePowerOfLinear.integrable_inv_sub_pow_vertical
       (m := 3) (a := 1 / 2) (σ := 1) (by norm_num) (by norm_num)))
     (fun _ => Measure.dirac 2)
-    (fun _ => MellinInverseKernelTimesTransformsTest.integrableOn_dirac_two) hx).2.2
+    (fun _ => ((integrable_const _).congr (ae_eq_dirac _).symm).integrableOn) hx).2.2
 
 #check @mellinInv_prod_transform_mul
