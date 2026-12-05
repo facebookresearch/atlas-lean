@@ -33,3 +33,4 @@ Topics added since this subject's fields were last revised.
 - [Trivial modular character of a locally compact abelian group](modular-character-eq-one-of-comm.md)
 - [Trivial modular character of a discrete group](modular-character-eq-one-of-discrete.md)
 - [Finite sum formula for a counting integral](integral-count-eq-finset-sum.md)
+
