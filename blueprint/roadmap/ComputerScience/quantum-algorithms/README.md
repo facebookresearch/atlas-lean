@@ -15,6 +15,8 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 - [Quantum phase estimation](quantum-phase-estimation.md)
 - [Variational quantum eigensolver](variational-quantum-eigensolver.md)
 - [Simon's algorithm](simon-s-algorithm.md)
+- [Xor Vec](xor-vec.md)
+- [Simons Promise](simons-promise.md)
 - [Classical lower bound for Simon's problem](classical-lower-bound-for-simon-s-problem.md)
 - [Amplitude amplification](amplitude-amplification.md)
 - [Approximate quantum Fourier transform with Gaussian-rational gates](approximate-quantum-fourier-transform-with-gaussian-rational-gates.md)
