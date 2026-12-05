@@ -8,3 +8,9 @@
 - [An equivariant determinantal process from an invariant kernel](translation-invariant-kernel-factor.md)
 
 - [Strongly Rayleigh generating polynomials and determinantal cylinder laws](binary-law-generating-models.md)
+- [Marginal apply singleton](marginal-apply-singleton.md)
+- [Eval generating Polynomial](eval-generating-polynomial.md)
+- [Map star generating Polynomial](map-star-generating-polynomial.md)
+- [Degree Of generating Polynomial le](degree-of-generating-polynomial-le.md)
+- [Positive Contraction Matrix iff submatrix finset](positive-contraction-matrix-iff-submatri.md)
+- [Measurable left Shift](measurable-left-shift.md)

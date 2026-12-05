@@ -5,6 +5,7 @@
 - *payoff-based:* survivors of each focal game face an extra post-reproductive survival factor $s_b$ in the same event, giving $\dot q_i = q_i[(V_i - \bar V)(1 - n/K) + s_b(s_i - \bar s)]$ and $\dot n = n[\bar V(1 - n/K) + s_b\bar s - 1]$.
 
 **Theorem.** Suppose $s_b = 1/(1+\Psi)$ and the population is on its density nullcline. Then
+
 1. the stationary frequency points of the two approaches coincide;
 2. the payoff-based dynamics run at the rate of the dynamics-based ones divided by $1+\Psi$ (multiplied by $s_b$);
 3. the stationary juvenile survival probabilities $J = 1 - \tilde n/K$ differ, with $J_{\mathrm{dyn}} = J_{\mathrm{pf}}/s_b$, so that

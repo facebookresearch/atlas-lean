@@ -22,6 +22,22 @@ A posteriori bounds for computed eigenvalues: for a Hermitian matrix, a unit vec
 - [Wielandt deflation](wielandt-deflation.md)
 - [Gerschgorin's circle theorem](gerschgorin-circle-theorem.md)
 
+## Spectral projectors from an internal sum of generalized eigenspaces
+
+- [Spectral projector onto a generalized eigenspace](projector.md)
+- [Projector apply mem](projector-apply-mem.md)
+- [Projector eq self of mem](projector-eq-self-of-mem.md)
+- [Projector eq zero of mem](projector-eq-zero-of-mem.md)
+- [Range projector](range-projector.md)
+- [Projector mul self](projector-mul-self.md)
+- [Projector mul of ne](projector-mul-of-ne.md)
+- [Sum projector](sum-projector.md)
+- [Eq projector of range of mul](eq-projector-of-range-of-mul.md)
+
+## Davis–Kahan bounds with a population eigengap
+
+- [Sin Principal Angles Norm](sin-principal-angles-norm.md)
+
 ## Related topics
 
 - [Power iteration](../../../LinearAlgebra/eigenvalues-and-canonical-forms/power-iteration-and-the-rayleigh-quotient/README.md): the symmetric case of the power method, with linear convergence of the iterates and quadratic accuracy of the Rayleigh quotient.

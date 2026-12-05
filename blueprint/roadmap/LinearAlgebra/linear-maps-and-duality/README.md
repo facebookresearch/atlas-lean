@@ -3,9 +3,13 @@
 Vector spaces and modules, linear maps and their invariants such as trace, dual spaces, dual bases and perfect pairings, and exactness of sequences of linear maps.
 
 - [Dual basis of a perfect pairing](dual-bases-of-perfect-pairings/README.md)
+- [Partial semilinear maps](partial-semilinear-maps/README.md)
 - [Partial trace](partial-trace/README.md)
 - [Similarity invariants of linear maps](similarity-invariants-of-linear-maps/README.md)
+- [The O-linear dual of a module over an O-algebra](the-o-linear-dual-of-a-module-over-an-o-algebra/README.md)
 - [Trace is additive over an invariant subspace](trace-on-invariant-subspaces/README.md)
+- [Bijectivity through compatible linear retractions](comparison-bijective-of-retract.md)
+- [Finitely many separating linear forms give coordinates](exists-strict-mono-bijective-of-forall-a.md)
 - [Linear functionals vanishing on the columns of a matrix](map-mul-vec-eq-zero-of-forall-col-eq-zer.md)
 - [Evaluation of an affine function at two points](evaluation-of-affine-functions/README.md)
 - [Hom detects exact sequences ending in a surjection](hom-detects-exactness/README.md)
