@@ -14,13 +14,11 @@ $$
 (\operatorname{Ind}_H^G \psi)(g) = \frac{1}{|H|} \sum_{x \in G,\ x g x^{-1} \in H} \psi(x g x^{-1}).
 $$
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Class functions on a group](../irreducible-characters-and-class-functions/is-class-function.md), for class functions on $H$ and on $G$
 
-Proof prerequisites:
+## Proof depends on
 
 - [Class functions on a group](../irreducible-characters-and-class-functions/is-class-function.md), for independence of the representatives and the averaged formula
 
