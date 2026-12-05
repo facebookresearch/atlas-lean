@@ -2,6 +2,8 @@
 
 Companion to the [course guide](combinatorial-auctions-graduate.md). Each week has three problems of increasing difficulty: **(a)** a computation (10 points), **(b)** a proof (15 points) and **(c)** a boundary problem (15 points), in which a hypothesis is dropped or a tempting argument is tested and the conclusion must be shown to fail. Notation and conventions are those of the guide: $p(S)=\sum_{j\in S}p_j$, $D(v,p)$ is the set of all surplus-maximizing bundles, allocations are pairwise disjoint and need not cover the goods, and $S+j$ abbreviates $S\cup\{j\}$.
 
+In numerical examples, a bundle not covered by a listed value or valuation rule is worth zero unless stated otherwise. This does not restrict valuations in the general proofs.
+
 **Grading.** A computation earns full credit only with the full table or enumeration that justifies it, not just the final number. A proof earns full credit only if it names the hypothesis used at each step where one is needed (normalization, free disposal, nonnegative prices, disjointness, finiteness). A boundary problem earns full credit only if the counterexample is checked against *every* hypothesis it is claimed to satisfy. Citing a roadmap page or a course label is not a proof; citing a Lean declaration is a proof only if the declaration is in the Atlas library and its hypotheses match the claim.
 
 ## Week 1. Bundles and free disposal
@@ -20,7 +22,7 @@ Companion to the [course guide](combinatorial-auctions-graduate.md). Each week h
 
 ## Week 2. Price-taking, demand and queries
 
-**2.1 (a).** One good, $v(\{a\})=2$. Compute $D(v,p)$ for $p\in\{1,2,3\}$.
+**2.1 (a).** One good, $v(\emptyset)=0$ and $v(\{a\})=2$. Compute $D(v,p)$ for $p\in\{1,2,3\}$.
 
 *Solution.* The surpluses are $0$ for $\emptyset$ and $2-p$ for $\{a\}$. So $D=\{\{a\}\}$ at $p=1$, $D=\{\emptyset,\{a\}\}$ at $p=2$, and $D=\{\emptyset\}$ at $p=3$. At $p=2$ both answers are legal; a demand oracle may return either.
 
@@ -28,9 +30,9 @@ Companion to the [course guide](combinatorial-auctions-graduate.md). Each week h
 
 *Solution.* There are $2^m\ge 1$ bundles, so the surplus function attains a maximum on this finite nonempty set; enumerating all bundles and keeping every maximizer computes $D$ exactly. With no goods, $D=\{\emptyset\}$. Adding $c$ adds $c$ to every surplus and multiplying by $\lambda>0$ scales every surplus, and neither changes the set of maximizers. *Grading:* the empty-goods case must be covered (3 points). `CA.demand_nonempty` proves the first claim; quoting it earns credit only with its hypotheses stated.
 
-**2.3 (c).** (i) Give two normalized valuations on one good with different values that return the same demand answer at price $1$, and explain why a demand answer does not determine the objective. (ii) A bidder has $v(a)=v(b)=1$ and $v(ab)=4$. Prove that, at nonnegative item prices, the pair is demanded iff $p_a\le 3$, $p_b\le 3$ and $p_a+p_b\le 4$. Contrast with personalized bundle prices $P(a)=P(b)=1$, $P(ab)=4$.
+**2.3 (c).** (i) Give two normalized valuations on one good with different values that return the same demand answer at price $1$, and explain why a demand answer does not determine the objective. (ii) A normalized bidder has $v(a)=v(b)=1$ and $v(ab)=4$. Prove that, at nonnegative item prices, the pair is demanded iff $p_a\le 3$, $p_b\le 3$ and $p_a+p_b\le 4$. Contrast with personalized bundle prices $P(a)=P(b)=1$, $P(ab)=4$.
 
-*Solution.* (i) The additive valuations with weight $2$ and weight $3$ both have $D=\{\{a\}\}$ at price $1$, yet the optimal surplus is $1$ in one and $2$ in the other. A demand query returns a bundle, not a number; by 2.2 even the level of $v$ is invisible. (ii) The pair beats $\emptyset$ iff $4-p_a-p_b\ge 0$, beats $\{a\}$ iff $4-p_a-p_b\ge 1-p_a$, i.e. $p_b\le 3$, and beats $\{b\}$ iff $p_a\le 3$. Item prices can charge at most $4$ for the pair, and any split such as $(2,2)$ prices each single good above its value $1$. Bundle prices can charge each single good its value and the pair its value independently, leaving surplus $0$ on every nonempty bundle; item prices cannot express the complement premium of $2$ separately.
+*Solution.* (i) The additive valuations with weight $2$ and weight $3$ both have $D=\{\{a\}\}$ at price $1$, yet the optimal surplus is $1$ in one and $2$ in the other. A demand query returns a bundle, not a number; by 2.2 even the level of $v$ is invisible. (ii) The pair weakly beats $\emptyset$ iff $4-p_a-p_b\ge 0$, beats $\{a\}$ iff $4-p_a-p_b\ge 1-p_a$, i.e. $p_b\le 3$, and beats $\{b\}$ iff $p_a\le 3$. To charge $4$ for the pair, at least one item price must exceed $1$. At $(1,3)$ the pair is demanded and $a$ is priced exactly at its value; at $(2,2)$ both singles are priced above value. Conversely, charging $1$ for each singleton forces the item-price sum to be $2$, not $4$. Bundle prices can charge $(1,1,4)$ for $a,b,ab$ and leave surplus zero on all three; item prices cannot.
 
 ## Week 3. Additive and unit-demand valuations
 
@@ -41,7 +43,9 @@ Companion to the [course guide](combinatorial-auctions-graduate.md). Each week h
 **3.2 (b).** On goods $a,b$ let $v(\emptyset)=0$ and $v(S)=1$ for $S\ne\emptyset$. Prove that $v$ is GS and not additive.
 
 *Solution.* Not additive: $v(ab)=1\ne v(a)+v(b)=2$. GS: let $0\le p\le q$, $S\in D(v,p)$ and $U=\{j\in S:p_j=q_j\}$. If $U=\emptyset$, any $T\in D(v,q)$ works, and one exists by 2.2. Otherwise $U\ne\emptyset$, so $S\ne\emptyset$ and $v(U)=v(S)=1$. Then
+
 $$v(U)-q(U)=v(U)-p(U)\ge v(S)-p(S)\ge\max_T\bigl(v(T)-p(T)\bigr)\ge\max_T\bigl(v(T)-q(T)\bigr).$$
+
 The first inequality uses $p(S\setminus U)\ge 0$, which is where nonnegative prices enter. The second holds because $S$ is a maximizer at $p$. The third holds because $q\ge p$ lowers every surplus. So $U\in D(v,q)$ and $U$ keeps every unchanged good. *Grading:* 5 points for locating the use of $p\ge 0$.
 
 **3.3 (c).** (i) Show that the strengthening "for every $T\in D(v,q)$, $T$ keeps the unchanged goods of $S$" is false for the valuation of 3.2, already at $q=p$. (ii) A student proves GS for 3.2 by taking the bundle a demand oracle returns at $q$. Explain what is wrong.
@@ -84,7 +88,7 @@ The first inequality uses $p(S\setminus U)\ge 0$, which is where nonnegative pri
 
 ## Week 6. Winner determination
 
-**6.1 (a).** Goods $a,b$. Bidder 1 values bundles containing $a$ at $3$, bidder 2 values bundles containing $a$ at $2$, bidder 3 values bundles containing $b$ at $1$. Find the optimal allocation and value.
+**6.1 (a).** Goods $a,b$. Bidder 1 values bundles containing $a$ at $3$, bidder 2 values bundles containing $a$ at $2$, bidder 3 values bundles containing $b$ at $1$. Each bidder values every other bundle at zero. Find the optimal allocation and value.
 
 *Solution.* $a$ goes to one bidder; the best use is bidder 1 ($3$), and $b$ goes to bidder 3 ($1$). Welfare $4$; any allocation serving bidder 2 instead loses $1$.
 
@@ -102,9 +106,9 @@ The first inequality uses $p(S\setminus U)\ge 0$, which is where nonnegative pri
 
 *Solution.* Primal: bidder 1's weights sum to $1$ and bidder 2's to $1/2$; good $a$ appears in $x_{1,a}$ and $x_{2,ab}$, total $1$, and likewise $b$. Objective $\tfrac12\cdot2+\tfrac12\cdot2+\tfrac12\cdot3=7/2$. Dual: bidder 1's net values are $1/2$ for $a$ and $b$, $-1$ for the pair and $0$ for $\emptyset$, all at most $1/2$; bidder 2's are $0$ for the pair and negative or $0$ otherwise, all at most $0$. Objective $1/2+0+3/2+3/2=7/2$. By weak duality both are optimal.
 
-**7.2 (b).** Prove: (i) the indicator of a feasible allocation is primal feasible with objective equal to its welfare; (ii) weak duality; (iii) for $p\ge 0$, $(u,p)$ satisfies all dual constraints of bidder $i$ iff $u_i\ge 0$ and $u_i\ge v_i(D)-p(D)$ for one (equivalently every) $D\in D(v_i,p)$.
+**7.2 (b).** Prove: (i) the indicator of a feasible allocation is primal feasible with objective equal to its welfare; (ii) weak duality; (iii) for $p\ge 0$, $(u,p)$ satisfies all dual constraints of bidder $i$ iff $u_i\ge 0$ and $u_i\ge v_i(D)-p(D)$ for one (equivalently every) $D\in D(v_i,p)$. What oracle information is needed to test this inequality?
 
-*Solution.* (i) $x_{i,S}=[S=A_i]$ is nonnegative; each bidder row sums to $1$; good $j$ lies in at most one $A_i$ by disjointness, so its column sums to at most $1$. The objective is $\sum_iv_i(A_i)$. (ii) For feasible $x$ and $(u,p)$: $\sum_{i,S}x_{i,S}v_i(S)\le\sum_{i,S}x_{i,S}(u_i+p(S))=\sum_iu_i\sum_Sx_{i,S}+\sum_jp_j\sum_i\sum_{S\ni j}x_{i,S}\le\sum_iu_i+\sum_jp_j$, using $x\ge0$ in the first step and $u,p\ge 0$ with the constraints in the last. (iii) The constraints of bidder $i$ say $u_i\ge v_i(S)-p(S)$ for all $S$, i.e. $u_i\ge\max_S(v_i(S)-p(S))$, and every demanded bundle attains the maximum. So the smallest feasible utility is $\max\bigl(0,\max_S(v_i(S)-p(S))\bigr)$, and one demand query per bidder separates.
+*Solution.* (i) $x_{i,S}=[S=A_i]$ is nonnegative; each bidder row sums to $1$; good $j$ lies in at most one $A_i$ by disjointness, so its column sums to at most $1$. The objective is $\sum_iv_i(A_i)$. (ii) For feasible $x$ and $(u,p)$: $\sum_{i,S}x_{i,S}v_i(S)\le\sum_{i,S}x_{i,S}(u_i+p(S))=\sum_iu_i\sum_Sx_{i,S}+\sum_jp_j\sum_i\sum_{S\ni j}x_{i,S}\le\sum_iu_i+\sum_jp_j$, using $x\ge0$ in the first step and $u,p\ge 0$ with the constraints in the last. (iii) The constraints of bidder $i$ say $u_i\ge0$ and $u_i\ge v_i(S)-p(S)$ for all $S$. The latter condition is $u_i\ge\max_S(v_i(S)-p(S))$, and every demanded bundle attains that maximum. The smallest feasible $u_i$ is $\max\bigl(0,\max_S(v_i(S)-p(S))\bigr)$. One demand query gives $D$, then one value query (or table lookup) gives $v_i(D)$. Compare $v_i(D)-p(D)$ with $u_i$; if it is larger, $D$ identifies the violated constraint. In 2.3(i) the same demand answer passes this test at $u_i=3/2$ for weight 2 and fails for weight 3.
 
 **7.3 (c).** One bidder, no goods, $v(\emptyset)=-1$. Compute the integral optimum, the LP optimum and the dual optimum, and say which statement of week 7 or 8 this market defeats.
 
@@ -112,14 +116,16 @@ The first inequality uses $p(S\setminus U)\ge 0$, which is where nonnegative pri
 
 ## Week 8. The welfare theorems
 
-**8.1 (a).** In the opening market ($A$: $a\mapsto5$, $B$: $b\mapsto5$, $C$: $ab\mapsto 8$), use the prices $(4,4)$ to bound the welfare of every feasible allocation by $10$ without enumerating allocations.
+**8.1 (a).** In the opening market ($A$ gets 5 iff its bundle contains $a$, $B$ gets 5 iff it contains $b$, and $C$ gets 8 iff it gets both; all other values are zero), use the prices $(4,4)$ to bound the welfare of every feasible allocation by $10$ without enumerating allocations.
 
 *Solution.* Utilities at $(4,4)$ for the allocation $(a,b,\emptyset)$ are $u=(1,1,0)$, and $(4,4)$ is Walrasian (lab, step 2). For any feasible $B$, $v_i(B_i)\le u_i+p(B_i)$, so $W(B)\le\sum_iu_i+\sum_ip(B_i)\le 2+8=10$, using disjointness and $p\ge 0$ for $\sum_ip(B_i)\le p_a+p_b$.
 
-**8.2 (b).** Prove the first welfare theorem, integral and fractional parts, and the second welfare theorem.
+**8.2 (b).** Prove the integral first welfare theorem for arbitrary real valuations, its fractional part assuming $v_i(\emptyset)\ge0$ for each bidder, and the second welfare theorem for an LP-optimal allocation indicator.
 
 *Solution.* Let $(A,p)$ be Walrasian. *Integral part.* For feasible $B$, demand gives $v_i(B_i)-p(B_i)\le v_i(A_i)-p(A_i)$ for each $i$. Summing, $W(B)\le W(A)-\sum_ip(A_i)+\sum_ip(B_i)$. The $A_i$ are disjoint and every good outside them has price $0$, so $\sum_ip(A_i)=\sum_jp_j$. The $B_i$ are disjoint and $p\ge0$, so $\sum_ip(B_i)\le\sum_jp_j$. Hence $W(B)\le W(A)$. *Fractional part.* Let $u_i=v_i(A_i)-p(A_i)$; demand against $\emptyset$ gives $u_i\ge v_i(\emptyset)\ge0$. For feasible $x$, $v_i(S)\le u_i+p(S)$ for all $S$, so
+
 $$\sum_{i,S}x_{i,S}v_i(S)\le\sum_iu_i\sum_Sx_{i,S}+\sum_jp_j\sum_i\sum_{S\ni j}x_{i,S}\le\sum_iu_i+\sum_jp_j=W(A)-\sum_jp_j+\sum_jp_j=W(A),$$
+
 using $x\ge0$, then $u_i\ge0$ with the bidder constraints and $p\ge0$ with the item constraints. *Second theorem.* Let the indicator of $A$ be LP-optimal. The LP is feasible ($x=0$) and bounded, so strong duality gives a dual optimum $(u,p)$ with $\sum_iu_i+\sum_jp_j=W(A)$. Dual feasibility gives $v_i(A_i)\le u_i+p(A_i)$, so $W(A)\le\sum_iu_i+\sum_ip(A_i)\le\sum_iu_i+\sum_jp_j=W(A)$, the middle step by disjointness and $p\ge0$. Both inequalities are equalities. The first, termwise, gives $v_i(A_i)-p(A_i)=u_i\ge v_i(S)-p(S)$ for all $S$: each $A_i$ is demanded. The second gives $\sum_{j\notin\bigcup_iA_i}p_j=0$ with every term nonnegative, so unallocated goods have price $0$. Prices are nonnegative by dual feasibility, so $(A,p)$ is Walrasian. *Grading:* 5 points each; 3 of the second theorem's 5 points are for deriving zero prices on unallocated goods instead of assuming them.
 
 **8.3 (c).** (i) One bidder, no goods, $v(\emptyset)=-1$: which half of the first welfare theorem holds? (ii) One bidder values good $a$ at $1$, the price is $p_a=2$ and the bidder holds $\emptyset$. Which Walrasian condition fails, and what goes wrong without it?
@@ -132,9 +138,9 @@ using $x\ge0$, then $u_i\ge0$ with the bidder constraints and $p\ge0$ with the i
 
 *Solution.* Bidder 1, holding nothing, is offered $a$ at $1/2$ and takes it; $p_a=1/2$. Bidder 2 is offered $a$ at $1$, where $\emptyset$ and $\{a\}$ tie; it holds $\emptyset$, which is demanded, so nothing changes, and the next pass changes nothing either. End: bidder 1 holds $a$ at $p_a=1/2$. This is not exact: at the posted price $1/2$, bidder 2 strictly prefers $a$. It is an ε-equilibrium, and its welfare $2$ is optimal, within the bound $m\varepsilon=1/2$. Exact clearing prices form $[1,2]$.
 
-**9.2 (b).** For a GS market, prove that (i) the auction can always pick a demanded bundle containing the held bundle; (ii) it terminates; (iii) at termination, $W(B)\le W(H)+m\varepsilon$ for every feasible $B$; (iv) an exact Walrasian equilibrium exists.
+**9.2 (b).** For a finite market with normalized, monotone GS valuations and a tick $\varepsilon>0$, prove that (i) the auction can always pick a demanded bundle containing the held bundle; (ii) it terminates; (iii) at termination, $W(B)\le W(H)+m\varepsilon$ for every feasible $B$; (iv) an exact Walrasian equilibrium exists.
 
-*Solution.* (i) Initially the empty holdings lie inside any demanded bundle. Inductively, suppose each bidder's holdings lie in some demanded bundle at its current asks. The bidder who moves takes one such bundle and its own asks are unchanged by its bid. For each other bidder, the old demanded bundle contains all the goods it retains. Those goods' asks are unchanged and all other asks weakly increase, so GS gives a new demanded bundle containing the retained goods. (ii) Comparing a winning bundle $D$ with $D\setminus\{j\}$ bounds the new public price of an acquired good by $p_j+\varepsilon\le v_i(D)-v_i(D\setminus\{j\})\le v_i(M)\le V=\sum_k v_k(M)$, by normalization and monotonicity. Every change raises at least one price by $\varepsilon$, so there are at most $mV/\varepsilon$ changes. The empty sum gives $V=0$ if there are no bidders. (iii) At termination $v_i(H_i)-p(H_i)\ge v_i(B_i)-p(B_i)-\varepsilon|B_i\setminus H_i|$. Positive-price goods are held. Summing: $W(B)\le W(H)+\sum_ip(B_i)-\sum_jp_j+\varepsilon\sum_i|B_i|\le W(H)+m\varepsilon$, by disjointness of $B$. (iv) Run with $\varepsilon_k=1/k$; prices lie in $[0,V]^M$ and allocations in a finite set, so some subsequence has a fixed allocation $H$ and $p^k\to p$. Each inequality $v_i(H_i)-p^k(H_i)\ge v_i(T)-p^k(T)-\varepsilon_k|T|$ passes to the limit; goods unallocated in $H$ had price $0$ throughout. So $(H,p)$ is Walrasian. *Grading:* 4, 3, 4, 4 points; (iv) loses all credit if it assumes the LP is integral.
+*Solution.* (i) Initially the empty holdings lie inside any demanded bundle. Inductively, suppose each bidder's holdings lie in some demanded bundle at its current asks. The bidder who moves takes one such bundle and its own asks are unchanged by its bid. For each other bidder, the old demanded bundle contains all the goods it retains. Those goods' asks are unchanged and all other asks weakly increase, so GS gives a new demanded bundle containing the retained goods. (ii) Comparing a winning bundle $D$ with $D\setminus\{j\}$ bounds the new public price of an acquired good by $p_j+\varepsilon\le v_i(D)-v_i(D\setminus\{j\})\le v_i(M)\le V=\sum_k v_k(M)$, by normalization and monotonicity. Without normalization this bound need not hold: the one-good valuation $v(\emptyset)=-2$, $v(\{a\})=0$ is an additive weight-2 valuation shifted by $-2$, so it is monotone and GS. At tick $1$ buying gives surplus $-1$, better than $-2$, and raises the price to $1>v(M)$. Every change in the normalized market raises at least one price by $\varepsilon$, so there are at most $mV/\varepsilon$ changes. The empty sum gives $V=0$ if there are no bidders. (iii) At termination $v_i(H_i)-p(H_i)\ge v_i(B_i)-p(B_i)-\varepsilon|B_i\setminus H_i|$. Positive-price goods are held. Summing: $W(B)\le W(H)+\sum_ip(B_i)-\sum_jp_j+\varepsilon\sum_i|B_i|\le W(H)+m\varepsilon$, by disjointness of $B$. (iv) Run with $\varepsilon_k=1/k$; prices lie in $[0,V]^M$ and allocations in a finite set, so some subsequence has a fixed allocation $H$ and $p^k\to p$. Each inequality $v_i(H_i)-p^k(H_i)\ge v_i(T)-p^k(T)-\varepsilon_k|T|$ passes to the limit; goods unallocated in $H$ had price $0$ throughout. So $(H,p)$ is Walrasian. *Grading:* 4, 3, 4, 4 points; (iv) loses all credit if it assumes the LP is integral.
 
 **9.3 (c).** (i) Two bidders value one good at $1$. Find all Walrasian equilibria, and show that not every combination of demanded bundles clears. (ii) Why is the constant in 9.2(iii) $m$ and not the number of bidders?
 
@@ -216,7 +222,7 @@ Now bidder 2's asks are $(4,4)$ and its held $\emptyset$ ties with every good at
 
 ## Week 14. Capstone and frontier
 
-**14.1 (a).** Recompute every number in the capstone lab from the definitions: the optimum, the demand sets at $(4,4)$, the GS failure for $C$, and the Clarke payments.
+**14.1 (a).** In the capstone lab, $v_A(S)=5\,\mathbf{1}_{a\in S}$, $v_B(S)=5\,\mathbf{1}_{b\in S}$ and $v_C(S)=8\,\mathbf{1}_{S=\{a,b\}}$. Recompute the optimum, the demand sets at $(4,4)$, the GS failure for $C$, and the Clarke payments.
 
 *Solution.* Optimum $10$ at $(a,b,\emptyset)$, unique among the sixteen allocations. At $(4,4)$: $D_A=\{\{a\}\}$ (surplus $1$), $D_B=\{\{b\}\}$, $D_C=\{\emptyset,\{a,b\}\}$ (surplus $0$ each). At $(4,5)$: $D_C=\{\emptyset\}$, losing $a$. Clarke payments $(3,3,0)$ as in 11.1.
 
