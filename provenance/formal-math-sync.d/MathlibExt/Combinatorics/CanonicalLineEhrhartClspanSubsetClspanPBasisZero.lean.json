@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/CanonicalLineEhrhartClspanSubsetClspanPBasisZero.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa3d79d18dacd2b10f47186f32756612af29fe4568bb7355ffd395117b2590a2", "rationale": "Moved `clspan` from WantedExt/Combinatorics/CanonicalLineEhrhartWanted.lean when `clspan_subset_clspan_pBasis_zero` was proved, preserving their names, definitions and statements."}
+  ]
+}
