@@ -46,14 +46,3 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Fin
 public import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionMiettinenExposedRREqCausalPAF
 public import Domains.Biology.StatisticalGenetics.PopulationAttributableFractionLevinCrudeRREqCausalPAF
-
-@[expose] public section
-
-namespace WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
-
-open Domains.Biology.StatisticalGenetics.PopulationAttributableFraction
-
-variable {𝒵 : Type*} [Fintype 𝒵]
-
-
-end WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
