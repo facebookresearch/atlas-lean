@@ -116,49 +116,6 @@ public theorem_wanted volume_lurothWeightedProduct_ge_zero_one {m : ℕ} (hm : 0
     (Summable (fun n => Real.log (Ψ n) ^ (ℓ - 1) / Ψ n ^ (1 / T)) → volume E = 0) ∧
       (¬ Summable (fun n => Real.log (Ψ n) ^ (ℓ - 1) / Ψ n ^ (1 / T)) → volume E = 1)
 
-/-- **Zero-one law for functions of consecutive Lüroth digits.** Let $m \in \mathbb{N}$, let $F$
-be a real-valued function on $m$-tuples of natural numbers and let $(\Psi(n))_{n \ge 0}$ be a
-real sequence. For $y \in \mathbb{R}$ put
-$$H(y) = \sum_{a} \prod_{i=1}^{m} \frac{1}{a_i (a_i - 1)} \in [0, \infty],$$
-the sum running over the $a = (a_1, \dots, a_m) \in \mathbb{N}^m$ with every $a_i \ge 2$ and
-$F(a) \ge y$. Write $d_k(x)$ for the $k$-th Lüroth digit of $x$ and let $E$ be the set of
-$x \in (0, 1]$ such that $F(d_{n+1}(x), \dots, d_{n+m}(x)) \ge \Psi(n)$ for infinitely many
-$n$. If $\sum_{n \ge 0} H(\Psi(n)) < \infty$ then $E$ has Lebesgue measure $0$, and if
-$\sum_{n \ge 0} H(\Psi(n)) = \infty$ then $E$ has Lebesgue measure $1$.
-
-Unlike the paper, $F$ and $\Psi$ need not be positive.
-
-Source: Dmitry Kleinbock and Yuqing Zhang, *Metrical Properties of Functions of
-Consecutive Digits in Lüroth Series*, INTEGERS 24 (2024), Article A67, Theorem 3, with
-`H` from (4) (`integers-2024-A67-thm-3`). -/
-public theorem_wanted volume_lurothConsecutiveDigits_zero_one {m : ℕ}
-    (F : (Fin m → ℕ) → ℝ) (Ψ : ℕ → ℝ) :
-    let H : ℝ → ℝ≥0∞ := fun y => ∑' d : Fin m → ℕ,
-      if (∀ i, 2 ≤ d i) ∧ y ≤ F d then ∏ i, ENNReal.ofReal (1 / ((d i : ℝ) * ((d i : ℝ) - 1)))
-      else 0
-    let E := {x ∈ Set.Ioc (0 : ℝ) 1 |
-      ∃ᶠ n in atTop, Ψ n ≤ F (fun i => lurothDigitSeq x (n + i))}
-    (∑' n, H (Ψ n) < ∞ → volume E = 0) ∧ (∑' n, H (Ψ n) = ∞ → volume E = 1)
-
-/-- **Borel–Cantelli dichotomy for Lüroth cylinder events.** Let $m \in \mathbb{N}$, let
-$(S_n)_{n \ge 0}$ be a sequence of sets of $m$-tuples of natural numbers, write $d_k(x)$ for
-the $k$-th Lüroth digit of $x$ and $\lambda$ for Lebesgue measure. Put
-$A_n = \{x \in (0, 1] : (d_1(x), \dots, d_m(x)) \in S_n\}$ (a union of cylinders of level $m$)
-and let $E$ be the set of $x \in (0, 1]$ such that $(d_{n+1}(x), \dots, d_{n+m}(x)) \in S_n$
-for infinitely many $n$. If $\sum_{n \ge 0} \lambda(A_n) < \infty$ then $\lambda(E) = 0$, and
-if $\sum_{n \ge 0} \lambda(A_n) = \infty$ then $\lambda(E) = 1$.
-
-Source: Dmitry Kleinbock and Yuqing Zhang, *Metrical Properties of Functions of
-Consecutive Digits in Lüroth Series*, INTEGERS 24 (2024), Article A67, Theorem 5
-(`integers-2024-A67-thm-5`). -/
-public theorem_wanted volume_limsup_lurothPreimage_zero_one {m : ℕ}
-    (S : ℕ → Set (Fin m → ℕ)) :
-    let A : ℕ → Set ℝ := fun n =>
-      {x ∈ Set.Ioc (0 : ℝ) 1 | (fun i : Fin m => lurothDigitSeq x i) ∈ S n}
-    let E := {x ∈ Set.Ioc (0 : ℝ) 1 |
-      ∃ᶠ n in atTop, (fun i : Fin m => lurothDigitSeq x (n + i)) ∈ S n}
-    (∑' n, volume (A n) < ∞ → volume E = 0) ∧ (∑' n, volume (A n) = ∞ → volume E = 1)
-
 end
 
 end MetaMathlibExt

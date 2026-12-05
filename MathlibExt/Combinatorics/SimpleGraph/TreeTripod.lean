@@ -256,43 +256,6 @@ theorem ftt_leaf_in_neighbor_branch {V : Type*} [Fintype V]
       exact hzuniq z' (deleteIncidenceSet_adj.mpr ⟨hlz', hlu, hz'u⟩)
     exact ⟨l.1, hlT, l.2⟩
 
-/-- **Tripod lemma.** A finite tree with a vertex `u` of degree at least `3` has three distinct
-leaves that are pairwise disconnected after deleting the edges at `u`. A projection of
-`ftt_finite_tree_tripod_with_stems`. -/
-theorem ftt_finite_tree_tripod {V : Type*} [Fintype V]
-    (T : SimpleGraph V) [DecidableRel T.Adj] (hT : T.IsTree) {u : V}
-    (hu : 3 ≤ T.degree u) :
-    ∃ l : Fin 3 → V,
-      Function.Injective l ∧
-      (∀ i, T.degree (l i) = 1) ∧
-      (∀ i j, i ≠ j →
-        ¬ (T.deleteIncidenceSet u).Reachable (l i) (l j)) := by
-  classical
-  have hcard : Fintype.card (Fin 3) ≤
-      Fintype.card {x // x ∈ T.neighborFinset u} := by
-    rw [Fintype.card_fin, Fintype.card_coe,
-      SimpleGraph.card_neighborFinset_eq_degree]
-    exact hu
-  obtain ⟨n⟩ : Nonempty (Fin 3 ↪ {x // x ∈ T.neighborFinset u}) :=
-    Function.Embedding.nonempty_iff_card_le.mpr hcard
-  let v : Fin 3 → V := fun i => (n i).1
-  have hvadj : ∀ i, T.Adj u (v i) := fun i =>
-    (SimpleGraph.mem_neighborFinset T u (v i)).mp (n i).2
-  have hvinj : Function.Injective v := fun i j hij => n.injective (Subtype.ext hij)
-  choose l hleaf hreach using fun i => ftt_leaf_in_neighbor_branch T hT (hvadj i)
-  have hsep : ∀ i j, i ≠ j →
-      ¬ (T.deleteIncidenceSet u).Reachable (l i) (l j) := by
-    intro i j hij hlij
-    have hvne : v i ≠ v j := fun h => hij (hvinj h)
-    have hvreach : (T.deleteIncidenceSet u).Reachable (v i) (v j) :=
-      (hreach i).trans (hlij.trans (hreach j).symm)
-    exact ftt_neighbors_separated T hT.isAcyclic (hvadj i) (hvadj j) hvne hvreach
-  have hlinj : Function.Injective l := by
-    intro i j hij
-    by_contra hne
-    exact hsep i j hne (hij ▸ Reachable.refl (l i))
-  exact ⟨l, hlinj, hleaf, hsep⟩
-
 /-- The tripod lemma with stems: three distinct neighbours `stem i` of `u` and three distinct
 leaves `leaf i`, each reachable from its stem without the edges at `u`, pairwise disconnected
 after deleting the edges at `u`. -/
@@ -335,5 +298,20 @@ theorem ftt_finite_tree_tripod_with_stems {V : Type*} [Fintype V]
     by_contra hne
     exact hsep i j hne (hij ▸ Reachable.refl (leaf i))
   exact ⟨stem, leaf, hstemInj, hstemAdj, hleafInj, hleaf, hreach, hsep⟩
+
+/-- **Tripod lemma.** A finite tree with a vertex `u` of degree at least `3` has three distinct
+leaves that are pairwise disconnected after deleting the edges at `u`. A projection of
+`ftt_finite_tree_tripod_with_stems`. -/
+theorem ftt_finite_tree_tripod {V : Type*} [Fintype V]
+    (T : SimpleGraph V) [DecidableRel T.Adj] (hT : T.IsTree) {u : V}
+    (hu : 3 ≤ T.degree u) :
+    ∃ l : Fin 3 → V,
+      Function.Injective l ∧
+      (∀ i, T.degree (l i) = 1) ∧
+      (∀ i j, i ≠ j →
+        ¬ (T.deleteIncidenceSet u).Reachable (l i) (l j)) := by
+  obtain ⟨-, leaf, -, -, hleafInj, hleaf, -, hsep⟩ :=
+    ftt_finite_tree_tripod_with_stems T hT hu
+  exact ⟨leaf, hleafInj, hleaf, hsep⟩
 
 end StatMech.Percolation
