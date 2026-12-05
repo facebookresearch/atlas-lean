@@ -14,9 +14,9 @@ and the **minimal number of motif mutations attributable to the motif-specific p
 
 $$\mathrm{Min}_{TCA} = \mathrm{Mut}_{TCA} \cdot \frac{E_{TCA} - 1}{E_{TCA}}.$$
 
-**Proposition.** $\mathrm{Min}_{TCA} = \mathrm{Mut}_{TCA} - \mathrm{Mut}_C \,\dfrac{\mathrm{Con}_{TCA}}{\mathrm{Con}_C}$, the excess of observed motif mutations over the count expected if cytosine mutations fell on motifs in proportion to motif abundance. Hence $\mathrm{Min}_{TCA} > 0$ iff $E_{TCA} > 1$, and $\mathrm{Min}_{TCA} \le \mathrm{Mut}_{TCA}$.
-
 ## Remarks
+
+**Proposition.** $\mathrm{Min}_{TCA} = \mathrm{Mut}_{TCA} - \mathrm{Mut}_C \,\dfrac{\mathrm{Con}_{TCA}}{\mathrm{Con}_C}$, the excess of observed motif mutations over the count expected if cytosine mutations fell on motifs in proportion to motif abundance. Hence $\mathrm{Min}_{TCA} > 0$ iff $E_{TCA} > 1$, and $\mathrm{Min}_{TCA} \le \mathrm{Mut}_{TCA}$.
 
 Sub-motifs are compared in the same way: under the null of motif-proportional mutation, the expected number of mutations at $\mathrm{Y\underline{T}CA}$ (pyrimidine 5′) is $\mathrm{Exp}_{YTCA} = \mathrm{Mut}_{TCA}\,\mathrm{Con}_{YTCA}/\mathrm{Con}_{TCA}$, and analogously for $\mathrm{RTCA}$ (purine 5′) and each $\mathrm{NTCA}$; a $\chi^2$ goodness-of-fit test of observed against expected counts classifies samples as A3A-like ($\mathrm{YTCA}$ excess) or A3B-like ($\mathrm{RTCA}$ excess).
 
