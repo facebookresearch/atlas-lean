@@ -44,7 +44,7 @@ Every realization assigns an item to at most one buyer; leaving it unsold is fea
 
 ## Week 3: Posted-price benchmarks
 
-Derive $r(p)=pP(V\ge p)$ from the take-it-or-leave-it decision. On finite support, replace a positive price by the smallest supported value above it without losing a sale; above the largest value revenue is zero. For additive types and simultaneous separate sales $\mathrm{SREV}=\sum_j\sup_p pP(V_j\ge p)$; this identity uses linearity, not independence. A pure bundle has value $\sum_j V_j$, so $\mathrm{BREV}=\sup_p pP(\sum_j V_j\ge p)$. OPT ranges over all feasible truthful, individually rational mechanisms of the stated model, not just these prices.
+Derive $r(p)=pP(V\ge p)$ from the take-it-or-leave-it decision. On finite support, if there is a supported value at or above a positive price, raise the price to the smallest such value without changing which types buy. A supported price stays unchanged because a buyer buys at equality. Above the largest supported value, revenue is zero. For additive types and simultaneous separate sales $\mathrm{SREV}=\sum_j\sup_p pP(V_j\ge p)$; this identity uses linearity, not independence. A pure bundle has value $\sum_j V_j$, so $\mathrm{BREV}=\sup_p pP(\sum_j V_j\ge p)$. OPT ranges over all feasible truthful, individually rational mechanisms of the stated model, not just these prices.
 
 **Prerequisites.** Weeks 1–2; `AllocationLottery.expectedValue_ofAdditive`. [Lean sources](multi-parameter-revenue-optimal-auctions-proofs.md#week-3).
 
@@ -76,7 +76,7 @@ Fix the opponents' reports. The attainable outcomes and their prices form the bu
 
 ## Week 5: Cycle inequalities
 
-Derive the cycle sum by adding truthful-deviation inequalities along a closed chain until transfers cancel. Length two gives weak monotonicity. Conversely use a payment potential whose differences satisfy each directed edge constraint, as in Ashlagi et al., *Monotonicity and Implementability*, Theorem 1 (Rochet). Do not silently replace cycles by pairs on a finite nonconvex domain. Use rows $(2,0,3),(3,2,0),(0,3,2)$ for types 0, 1, 2, each assigned their diagonal alternative.
+Derive the cycle sum by adding truthful-deviation inequalities along a closed chain until transfers cancel. Length two gives weak monotonicity. For the converse of Rochet’s characterization (Ashlagi et al., *Monotonicity and Implementability*, Theorem 1), use a payment potential whose differences satisfy each directed edge constraint. Their Theorem 4, derived from Rockafellar, states a related characterization in terms of the buyer’s truthful utility. Do not silently replace cycles by pairs on a finite nonconvex domain. Use rows $(2,0,3),(3,2,0),(0,3,2)$ for types 0, 1, 2, each assigned their diagonal alternative.
 
 **Prerequisites.** Week 4; `FiniteMenu.direct_isDominantStrategyIncentiveCompatible`, `Taxation.taxationPrinciple_iff`. [Lean sources](multi-parameter-revenue-optimal-auctions-proofs.md#week-5).
 
@@ -98,7 +98,7 @@ Sort the nonnegative supported values $s_1<\cdots<s_k$. Write $x_j,p_j$ for allo
 
 **Objectives.** Derive monotonicity and a discrete threshold mixture from IC; locate the IR row used in the telescope; certify scalar posted-price optimality on the specified support. Read HN-I §2.
 
-1. **Calculation.** Find the revenues at both positive supported prices for the $\{0,2,3\}$ law.
+1. **Calculation.** Find the revenues at both positive supported prices when values $0,2,3$ have probabilities $1/4,1/4,1/2$, respectively.
 2. **Derivation.** Bound revenue for every feasible DSIC/IR rule on those reports, including fractional allocations and signed payments. Use successive allocation jumps; do not assume a continuum of reports between support points.
 3. **Counterexample.** Remove only IR and give a truthful feasible mechanism with revenue strictly larger than the best posted price.
 
@@ -244,7 +244,7 @@ Starting from production imports alone, reproduce the two benchmark optima, the 
 
 - **HN-I.** Sergiu Hart and Noam Nisan, [*Approximate Revenue Maximization with Multiple Items*](https://arxiv.org/abs/1204.1846v2), arXiv v2, §§1, 2 and 4.1, Theorem 1, and p. 10 n. 17 (separate revenue depends only on the marginals).
 - **HN-C.** Sergiu Hart and Noam Nisan, [*Selling Multiple Correlated Goods: Revenue Maximization and Menu-Size Complexity*](https://doi.org/10.1016/j.jet.2019.07.006), *Journal of Economic Theory* 183 (2019), §§3.1–3.3, Prop. 3.1 and Ex. 3.2; §4 Theorem A (context only). The correlated counterexamples do not transfer to product distributions.
-- **ABHM.** Itai Ashlagi, Mark Braverman, Avinatan Hassidim and Dov Monderer, [*Monotonicity and Implementability*](https://web.stanford.edu/~iashlagi/papers/mon-rev6.pdf), *Econometrica* 78(5) (2010), §2, Theorem 1.
+- **ABHM.** Itai Ashlagi, Mark Braverman, Avinatan Hassidim and Dov Monderer, [*Monotonicity and Implementability*](https://web.stanford.edu/~iashlagi/papers/mon-rev6.pdf), *Econometrica* 78(5) (2010), §2, Theorem 1; §3, Theorem 4 (utility potential).
 - **Nisan.** Noam Nisan, *Introduction to Mechanism Design (for Computer Scientists)*, in *Algorithmic Game Theory* (Cambridge, 2007), §§9.4–9.5, especially Prop. 9.27 and Def. 9.28.
 - **CDW.** Yang Cai, Nikhil Devanur and S. Matthew Weinberg, [*A Duality-Based Unified Approach to Bayesian Mechanism Design*](https://arxiv.org/abs/1812.01577v1), §3, Figs. 1–2.
 - **BGN.** Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, [*The Menu-Size Complexity of Revenue Approximation*](https://arxiv.org/abs/1604.06580v4), v4, Theorems 1.1, 1.3, 1.5 and Open Problem 1.6 (context only).
