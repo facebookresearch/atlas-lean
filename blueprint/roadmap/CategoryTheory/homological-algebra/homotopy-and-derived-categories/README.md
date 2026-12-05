@@ -10,3 +10,4 @@ Chain homotopies, mapping cones and cylinders, the homotopy category of complexe
 
 - [DG twisting cochains and bar–cobar comparison](dg-twisting-and-bar-cobar.md)
 - [Connecting morphisms of degreewise split short exact sequences](connecting-morphisms-of-degreewise-split-short-e/README.md)
+- [Acyclic complexes in exact categories](acyclic-complexes-in-exact-categories/README.md)
