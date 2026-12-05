@@ -23,7 +23,8 @@ Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–J
 - [Milman–Pettis theorem](milman-pettis.md)
 - [Banach–Saks theorem for uniformly convex spaces](banach-saks.md)
 
-- [Daugavet moduli and measure-precompact examples](daugavet-moduli-and-examples/README.md)
-- [Dimension bounds for Lp embeddings](lp-dimension-bounds/README.md)
+- [Daugavet moduli and examples](daugavet-moduli-and-examples/README.md)
+- [Lp dimension bounds](lp-dimension-bounds/README.md)
 - [Convexity and smoothness moduli](convexity-and-smoothness-moduli/README.md)
-- [Metric and nonlinear geometry of Banach spaces](metric-and-nonlinear-geometry/README.md)
+- [Metric and nonlinear geometry](metric-and-nonlinear-geometry/README.md)
+- [Mazur–Ulam for similarities](exists-linear-isometry-equiv-of-dist-eq.md)
