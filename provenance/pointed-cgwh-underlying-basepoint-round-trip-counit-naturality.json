@@ -1,0 +1,22 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointRoundTripCounitNaturality.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointRoundTripCounitNaturalityClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20645",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606",
+    "https://github.com/facebookresearch/atlas-lean/pull/19779"
+  ],
+  "public_sources": [
+    "G. M. Kelly and R. Street, Review of the elements of 2-categories, Lecture Notes in Mathematics 420, Section 2.2."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Combines the round-trip counit mate equations with the natural original counit readback.",
+  "proof_scope": "For pointed CGWH spaces, the original Under.costar ⊣ Under.forget adjunction and an original pointed map g: the actual and iterated/horn underlying counits applied to the projected underlying map followed by the right comparison give the point (respectively compared point) of the original counit word followed by π g; the actual and iterated/horn round-trip counits precomposed with that map give the round trip of the point, which is the point itself. Both original comparisons are kept; no enrichment structures or replacement records are compared and no enriched invariance is asserted.",
+  "validation": "The two new files pass focused Lean 4.36 kernel checks and importing tests on #20645 with the original-counit naturality draft. Eleven declaration axiom readbacks use standard axioms only. No whole local build."
+}
