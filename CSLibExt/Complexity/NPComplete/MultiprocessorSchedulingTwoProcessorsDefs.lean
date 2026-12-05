@@ -49,7 +49,7 @@ Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (PAR
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingTwoProcessors
 
-/-- An instance, as in `MultiprocessorSchedulingDefs`: the task lengths `l(t)`, the number `m`
+/-- An instance, as in `MultiprocessorSchedulingWanted`: the task lengths `l(t)`, the number `m`
 of processors, and the deadline `D`. -/
 abbrev MultiprocessorSchedulingTwoProcessorsInstance :=
   MultiprocessorScheduling.MultiprocessorSchedulingInstance
@@ -60,7 +60,7 @@ def WellFormed (i : MultiprocessorSchedulingTwoProcessorsInstance) : Prop :=
   MultiprocessorScheduling.WellFormed i ∧ i.2.1 = 2
 
 /-- Some `m`-processor schedule meets the overall deadline, exactly as in
-`MultiprocessorSchedulingDefs`. -/
+`MultiprocessorSchedulingWanted`. -/
 def MultiprocessorSchedulingTwoProcessorsFeasible
     (i : MultiprocessorSchedulingTwoProcessorsInstance) : Prop :=
   MultiprocessorScheduling.MultiprocessorSchedulingFeasible i
