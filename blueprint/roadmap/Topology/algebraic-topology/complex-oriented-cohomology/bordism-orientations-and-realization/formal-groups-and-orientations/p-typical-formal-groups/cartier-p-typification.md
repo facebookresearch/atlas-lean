@@ -60,4 +60,4 @@ remains in the coordinate formula, so $f$ is the identity.
 
 ## Sources
 
-- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., AMS Chelsea, 2004, Theorem A2.1.18, equations A2.1.23–24, and the complete Möbius calculation, pp. 348–349.
+- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., AMS Chelsea, 2004, Theorem A2.1.18, equations A2.1.23–24, and the complete Möbius calculation, pp. 347–349.

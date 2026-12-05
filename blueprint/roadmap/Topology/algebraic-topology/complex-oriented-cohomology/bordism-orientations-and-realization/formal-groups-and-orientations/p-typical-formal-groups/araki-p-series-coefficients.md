@@ -18,8 +18,10 @@ The displayed sum uses formal-group addition.
 
 ## Proof sketch
 
-In the recursion the term with $i=r$ is $p^{p^r}\ell_r$, so $a_r$ is
-uniquely determined from lower indices. The logarithm of the displayed
+The $i=0$ term is $\ell_0a_r=a_r$. All $i\geq1$ terms involve
+$a_{r-i}$ with $r-i<r$ (the $i=r$ term is $\ell_r p^{p^r}$), so the
+recursion determines $a_r$ uniquely from the logarithm coefficients and the
+previously determined $a$-coefficients. The logarithm of the displayed
 $F$-sum is $p\log_F(x)$, by that recursion. Applying its inverse proves
 the formal $p$-series identity over $V\otimes\mathbb Q$.
 
