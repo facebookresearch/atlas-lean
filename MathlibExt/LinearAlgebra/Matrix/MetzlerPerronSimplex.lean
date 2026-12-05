@@ -34,7 +34,8 @@ Perron vector.
 
 ## Main results
 
-* `IsSupportIrreducible.transpose`: irreducibility of the support passes to the transpose.
+* `IsSupportIrreducible.transpose`: irreducibility of the support passes to the transpose;
+  `isSupportIrreducible_of_pos`: a matrix with positive entries has irreducible support.
 * `IsSupportIrreducible.eq_of_vecMul_eq_smul`: a vector with nonnegative entries summing to one
   that is a left eigenvector of `W`, for any eigenvalue `μ`, has `μ = r` and equals `u / ∑ᵢ uᵢ`.
 * `sum_eq_one_of_hasDerivAt_vecMul_sub`: for any real square matrix, the normalized linear flow
@@ -213,8 +214,11 @@ theorem IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub [Nonempty ι]
 /-! ### The discrete-time map -/
 
 omit [Fintype ι] in
--- A matrix with positive entries has strongly connected off-diagonal support.
-private theorem isSupportIrreducible_of_pos (hW : ∀ i j, 0 < W i j) :
+/-- **Positive matrices have irreducible support.** A real square matrix whose entries are all
+positive has strongly connected off-diagonal support.
+
+Source: derived here (every two distinct indices are joined by an edge). -/
+theorem isSupportIrreducible_of_pos (hW : ∀ i j, 0 < W i j) :
     IsSupportIrreducible W := by
   intro i j
   by_cases h : i = j
@@ -231,10 +235,11 @@ Source: derived here from `MathlibExt.Probability.FiniteMarkovChainConvergence.t
 applied to the stochastic matrix `P i j = W i j vⱼ / (r vᵢ)` built from a positive `v` with
 `W v = r v`; J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
 (2018) 1689–1712, Section 2, states it for the deterministic Moran model of quasispecies. -/
-theorem tendsto_of_eq_inv_sum_smul_vecMul [Nonempty ι] [DecidableEq ι] (hW : ∀ i j, 0 < W i j)
+theorem tendsto_of_eq_inv_sum_smul_vecMul [Nonempty ι] (hW : ∀ i j, 0 < W i j)
     {r : ℝ} {u : ι → ℝ} (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) {x : ℕ → ι → ℝ}
     (hx : ∀ n, x (n + 1) = (∑ k, (x n ᵥ* W) k)⁻¹ • (x n ᵥ* W)) (hx0 : ∀ i, 0 ≤ x 0 i)
     (hx1 : ∑ i, x 0 i = 1) : Tendsto x atTop (𝓝 ((∑ i, u i)⁻¹ • u)) := by
+  classical
   have hirr := isSupportIrreducible_of_pos hW
   obtain ⟨s, -, v, -, hv, hWv, -⟩ := hirr.exists_perron fun i j _ => (hW i j).le
   have huv : 0 < u ⬝ᵥ v := Finset.sum_pos (fun i _ => mul_pos (hu i) (hv i)) Finset.univ_nonempty
@@ -271,7 +276,7 @@ theorem tendsto_of_eq_inv_sum_smul_vecMul [Nonempty ι] [DecidableEq ι] (hW : �
       intro i
       simp only [hπ, hP, Matrix.of_apply]
       field_simp [(hv i).ne', hs.ne', huv.ne']
-    show ∑ i, π i * P i j = π j
+    change ∑ i, π i * P i j = π j
     rw [Finset.sum_congr rfl fun i _ => h i, ← Finset.mul_sum, huW' j, hπ]
     field_simp [hs.ne', huv.ne']
   have hpow : ∀ n i j, (W ^ n) i j = s ^ n * v i * (P ^ n) i j / v j := by
@@ -338,8 +343,9 @@ theorem tendsto_of_eq_inv_sum_smul_vecMul [Nonempty ι] [DecidableEq ι] (hW : �
       simp only [dotProduct]
       field_simp [(hv j).ne', huv.ne']
     rw [hgoal]
-    exact tendsto_finsetSum _ fun i _ => (MathlibExt.Probability.FiniteMarkovChainConvergence.tendsto_pow_apply
-      hPst hPprim hπ0 hπ1 hπP i j).const_mul _
+    exact tendsto_finsetSum _ fun i _ =>
+      (MathlibExt.Probability.FiniteMarkovChainConvergence.tendsto_pow_apply
+        hPst hPprim hπ0 hπ1 hπP i j).const_mul _
   have hsumlim : Tendsto (fun n => ∑ k, ((s ^ n)⁻¹ • y n) k) atTop (𝓝 (∑ k, (c • u) k)) :=
     tendsto_finsetSum _ fun k _ => (tendsto_pi_nhds.1 hlim) k
   have hsu : 0 < ∑ k, u k := Finset.sum_pos (fun i _ => hu i) Finset.univ_nonempty
