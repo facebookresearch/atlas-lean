@@ -5,9 +5,38 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzleDefs
+
+/-!
 # 1 × n EDGE-MATCHING PUZZLE: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OneByNEdgeMatchingPuzzleWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: `n ≥ 1` unit-square tiles where each of the four sides has a color. QUESTION: can the
+tiles be assembled into the `1 × n` rectangular grid so that any two adjacent pieces have the
+same color on the shared edge? Tiles may be rotated but not reflected (Bosboom et al.,
+Definition 3; without rotations the `1 × n` problem is polynomial).
+
+This is `EdgeMatchingPuzzleWanted` (Demaine and Demaine's edge-matching puzzle on an `h × w`
+rectangle) with `h = 1` and `w = n`: its tiles `(top, right, bottom, left)`, quarter-turn
+rotations, bijective placement and matching condition are reused, and as in Definition 3 only
+shared edges are constrained (the outer boundary is free).
+
+Bosboom et al. prove that even distinguishing assemblies of all `n` tiles from placements of at
+most `(1 - α) n` tiles is NP-hard (Theorem 1), so in particular deciding whether all tiles can be
+assembled is NP-hard; they credit the first proof, for "a target shape of a 1 × n rectangle", to
+Ebbesen, Fischer and Witt (2011). The placement and the rotations are a certificate, so the
+problem is in NP.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Bosboom, E. D. Demaine, M. L. Demaine, A. Hesterberg, P. Manurangsi, and A. Yodpinyanee,
@@ -19,11 +48,6 @@ M. Ebbesen, P. Fischer, and C. Witt, "Edge-matching problems with rotations", in
 Computation Theory (FCT 2011)*, Lecture Notes in Computer Science 6914 (2011), 114-125,
 doi:10.1007/978-3-642-22953-4_10 (NP-hardness for a `1 × n` target, as cited by Bosboom et al.).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzleDefs
 
 @[expose] public section
 

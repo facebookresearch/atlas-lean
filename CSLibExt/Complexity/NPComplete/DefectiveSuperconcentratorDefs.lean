@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs
+
+/-!
 # DEFECTIVE SUPERCONCENTRATOR: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DefectiveSuperconcentratorWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: an acyclic directed graph `G = (V, A)` and disjoint sets `I, O ⊆ V` of "input" and
+"output" vertices with `|I| = |O|`. QUESTION: is it the case that `G` is not a
+superconcentrator? (It would be one if, for all sets `S ⊆ I` and `T ⊆ O` with `|S| = |T|`,
+there exist `|S|` vertex-disjoint paths between `S` and `T`.)
+
+The vertices are `0, …, n - 1`, the arcs a list of ordered pairs without repetitions or loops,
+and `I` and `O` lists without repetitions. Acyclic means that no vertex reaches itself by a
+nonempty directed path (`Relation.TransGen` of the arc relation). A path between `S` and `T` is a
+directed path, from inputs towards outputs, that starts at a vertex of `S` and ends at a vertex
+of `T`, in the sense of `DirectedTwoDisjointConnectingPaths.IsDirectedPath` (pairwise distinct
+vertices, an arc from each vertex to the next); paths are vertex-disjoint when their vertex lists
+are disjoint. Johnson's column notes that membership in NP follows from the max-flow min-cut
+theorem (a defective pair `S, T` together with a vertex cut of size below `|S|` is a
+certificate).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6(1)
@@ -16,13 +46,6 @@ M. Blum, R. M. Karp, O. Vornberger, C. H. Papadimitriou and M. Yannakakis, "The 
 testing whether a graph is a superconcentrator", Information Processing Letters 13(4-5) (1981),
 164-167, doi:10.1016/0020-0190(81)90050-8.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Logic.Relation
-public import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs
 
 @[expose] public section
 

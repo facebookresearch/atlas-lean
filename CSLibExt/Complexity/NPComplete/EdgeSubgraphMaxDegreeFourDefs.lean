@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.EdgeSubgraphDefs
+
+/-!
 # EDGE-SUBGRAPH on graphs of maximum degree 4: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.EdgeSubgraphMaxDegreeFourWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` with no vertex of degree exceeding 4, and a positive integer
+`K ≤ |E|`. QUESTION: is there a subset `E' ⊆ E` with `|E'| ≥ K` such that the subgraph
+`G' = (V, E')` is an edge graph (line graph)?
+
+This is the restriction of EDGE-SUBGRAPH
+(`WantedExt.Complexity.NPComplete.EdgeSubgraphWanted`, Garey and Johnson [GT28]) recorded in the
+[GT28] comment. Yannakakis (1978), Theorem 12: "The edge-deletion 'line invertible' graph problem
+on graphs with maximum degree 4 is NP-complete"; he remarks that the bound 4 is best possible
+(maximum degree 3 is polynomial). The instance, the graph, `EdgeSubgraph.WellFormed` (a simple
+edge list and `0 < K ≤ |E|`) and `EdgeSubgraphFeasible` are reused unchanged; the degree bound is
+added to well-formedness. The degree of `v` is the number of its neighbours,
+`((Graph i).neighborSet v).ncard`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +44,6 @@ M. Yannakakis, "Node- and edge-deletion NP-complete problems", Proceedings of
 the 10th Annual ACM Symposium on Theory of Computing (STOC 1978), 253-264,
 doi:10.1145/800133.804355 (Theorem 12).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Set.Card
-public import CSLibExt.Complexity.NPComplete.EdgeSubgraphDefs
 
 @[expose] public section
 

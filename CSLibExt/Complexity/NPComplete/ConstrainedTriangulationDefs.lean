@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import Mathlib.Order.Minimal
+
+/-!
 # CONSTRAINED TRIANGULATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConstrainedTriangulationWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and, for each `v ∈ V`, a pair `(x_v, y_v)` of integer
+coordinates. QUESTION: is there a subset `E' ⊆ E` such that the set of line segments
+`{[(x_u, y_u), (x_v, y_v)] : {u, v} ∈ E'}` is a triangulation of the point set
+`{(x_v, y_v) : v ∈ V}` in the plane?
+
+Triangulation follows Lloyd's definition: "A set, V, of points in the plane is triangulated by
+a subset T, of the straight-line segments whose endpoints are in V, if T is a maximal subset
+such that the line segments in T intersect only at their endpoints." The vertices carry
+pairwise distinct points (the instance lists the points of a set), so the straight-line
+segments with endpoints in the point set are the pairs of distinct vertices, i.e. the edges of
+a `SimpleGraph (Fin n)`. Segments are MathlibExt's closed real segments `SimpleGraph.Segment`,
+and two distinct segments intersect only at their endpoints when their intersection lies in
+the set of their common endpoints, the condition of MathlibExt's `SimpleGraph.IsPlanar` for a
+fixed drawing. Maximality is Mathlib's `Maximal`, taken over all segment sets with endpoints in
+the point set, not only over subsets of `E`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances. An integer coordinate is a pair
+`(p, q)` of naturals standing for `p - q`.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,14 +47,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND45] CONSTRAINED TRI
 E. L. Lloyd, "On triangulations of a set of points in the plane", Proc. 18th Annual Symposium
 on Foundations of Computer Science (FOCS 1977), 228-240, doi:10.1109/SFCS.1977.21.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Order.Minimal
 
 @[expose] public section
 

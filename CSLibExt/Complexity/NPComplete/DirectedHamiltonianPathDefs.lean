@@ -5,9 +5,43 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.HamPath
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleDirectedDefs
+
+/-!
 # DIRECTED HAMILTONIAN PATH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DirectedHamiltonianPathWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a directed graph `G = (V, A)`.
+QUESTION: does `G` contain a directed Hamiltonian path, i.e., an ordering `v₁, ..., vₙ` of `V`
+(`n = |V|`) with `(vᵢ, vᵢ₊₁) ∈ A` for `1 ≤ i < n`?
+
+Garey and Johnson record in the comment to [GT39] that the "corresponding DIRECTED HAMILTONIAN
+PATH problem is also NP-complete". In Section 3.1.4 (p. 60) they define a Hamiltonian path in a
+directed graph as above and observe that each undirected Hamiltonian problem transforms to its
+directed counterpart by replacing every edge `{u, v}` with the two arcs `(u, v)` and `(v, u)`;
+HAMILTONIAN PATH is NP-complete there, and Karp's 1972 paper proves the directed and undirected
+Hamiltonian circuit problems NP-complete. Neither endpoint is specified: the variant with both
+endpoints given is the proved HAMPATH of `CSLibExt.Computability.Complexity.Karp.HamPath`.
+
+The instance and its well-formedness are those of DIRECTED HAMILTONIAN CIRCUIT ([GT38],
+`HamiltonianCycleDirectedWanted`), reused unchanged: a vertex count `n` with an arc list on the
+vertices `0, ..., n - 1` (`HamiltonianCycleDirected.WellFormed`: `0 < n`, no duplicate arcs, no
+loops, endpoints in range). The question reuses the Hamiltonian path predicate of the proved
+HAMPATH, `Cslib.Complexity.Karp.IsHamPath n A s t p` (the list `p` contains each vertex below
+`n` exactly once, starts at `s`, ends at `t`, and consecutive entries are joined by arcs of
+`A`), with both endpoints existentially quantified.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +52,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Compu
 Computations* (R. E. Miller and J. W. Thatcher, eds.), Plenum Press (1972), 85-103,
 doi:10.1007/978-1-4684-2001-2_9.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.HamPath
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleDirectedDefs
 
 @[expose] public section
 

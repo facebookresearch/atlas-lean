@@ -5,9 +5,34 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import MathlibExt.Combinatorics.SimpleGraph.RookGraph
+
+/-!
 # EDGE EMBEDDING ON A GRID: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.EdgeEmbeddingOnAGridWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and positive integers `M`, `N`.
+QUESTION: is there a one-to-one function `f : V → {1, 2, …, M} × {1, 2, …, N}` such that if
+`{u, v} ∈ E`, `f(u) = (x₁, y₁)` and `f(v) = (x₂, y₂)`, then either `x₁ = x₂` or `y₁ = y₂`, i.e.
+`f(u)` and `f(v)` are both on the same "line" of the grid?
+
+Grid coordinates are `0`-based (`Fin M × Fin N`, a relabelling of `{1, …, M} × {1, …, N}`).
+Two distinct grid points on a common line are exactly the adjacent vertices of MathlibExt's rook
+graph `SimpleGraph.rookGraph M N`, so a one-to-one `f` sending edges to pairs on a common line
+is an injective graph homomorphism `G →g rookGraph M N`, i.e. `G` is contained in the rook graph
+(Mathlib's `SimpleGraph.IsContained`, a `SimpleGraph.Copy`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -16,14 +41,6 @@ crediting F. Gavril, "Some NP-complete problems on graphs", Proceedings of the 1
 Information Sciences and Systems, Johns Hopkins University, Baltimore (1977), 91-95
 (transformation from 3-PARTITION).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import MathlibExt.Combinatorics.SimpleGraph.RookGraph
 
 @[expose] public section
 

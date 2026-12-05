@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
 # DISJOINT CONNECTING PATHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DisjointConnectingPathsWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a graph `G = (V, E)` and a collection of disjoint vertex pairs
+`(s₁, t₁), (s₂, t₂), ..., (sₖ, tₖ)`. QUESTION: does `G` contain `k` mutually vertex-disjoint
+paths, one connecting `sᵢ` and `tᵢ` for each `i`, `1 ≤ i ≤ k`?
+
+The vertices are `0, ..., n - 1` and the graph is given by a simple edge list. The pairs are a
+list of `k` pairs of vertices; "disjoint vertex pairs" means that the `2k` vertices
+`s₁, t₁, ..., sₖ, tₖ` are pairwise distinct. A path connecting `sᵢ` and `tᵢ` is a Mathlib walk
+`p : G.Walk u v` with `u = sᵢ`, `v = tᵢ` and `p.IsPath`; two paths are vertex-disjoint when
+their vertex lists (`Walk.support`) are disjoint.
+
+The directed version, with arbitrary source-target pairs, is
+`WantedExt.Complexity.NPComplete.DirectedDisjointPathsWanted`; this module states the
+undirected problem.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +46,6 @@ Networks 5 (1975), 45-68, doi:10.1002/net.1975.5.1.45;
 J. F. Lynch, "The equivalence of theorem proving and the interconnection
 problem", ACM SIGDA Newsletter 5 (1975), 31-36, doi:10.1145/1061425.1061430.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 @[expose] public section
 

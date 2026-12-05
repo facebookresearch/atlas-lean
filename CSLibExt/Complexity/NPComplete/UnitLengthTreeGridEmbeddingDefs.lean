@@ -5,9 +5,35 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+
+/-!
 # UNIT-LENGTH TREE EMBEDDING IN THE GRID: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a tree `T`. QUESTION: can `T` be embedded in the infinite square grid with all edges
+of unit length, that is, is `T` isomorphic to a subgraph of the grid (a *partial grid graph*)?
+
+The infinite square grid is MathlibExt's `StatMech.Lattice.hypercubicLattice 2`, on the sites
+`Fin 2 → ℤ`, two sites adjacent when their `ℓ¹` distance is one (unit-length horizontal or
+vertical segments). "Isomorphic to a subgraph", not necessarily induced, is Mathlib's
+`SimpleGraph.IsContained`: an injective placement of the vertices on grid points that sends
+every edge of `T` to a grid edge. "Tree" is Mathlib's `SimpleGraph.IsTree` and is part of the
+instance class, so it sits in `WellFormed`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. N. Bhatt and S. S. Cosmadakis, "The complexity of minimizing wire lengths in VLSI
@@ -17,15 +43,6 @@ V. G. P. de Sá, G. D. da Fonseca, R. C. S. Machado and C. M. H. de Figueiredo,
 "Complexity dichotomy on partial grid recognition", Theoretical Computer Science 412 (2011),
 2370-2379, doi:10.1016/j.tcs.2011.01.018.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Copy
 
 @[expose] public section
 

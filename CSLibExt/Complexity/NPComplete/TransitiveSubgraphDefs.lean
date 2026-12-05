@@ -5,9 +5,31 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Set.Card
+
+/-!
 # TRANSITIVE SUBGRAPH: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.TransitiveSubgraphWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a directed graph `G = (V, A)` (no loops, no multiple arcs) and a positive integer
+`K ≤ |A|`. QUESTION: is there a subset `A' ⊆ A` with `|A'| ≥ K` such that `G' = (V, A')` is
+transitive, i.e., `(u, v) ∈ A'` and `(v, w) ∈ A'` imply `(u, w) ∈ A'`?
+
+The subset `A'` is a subdigraph `H ≤ G` (Mathlib's `Digraph` order), `|A'|` is the number of
+ordered pairs `(u, v)` with `H.Adj u v`, and transitivity is Mathlib's `IsTrans` for the arc
+relation. Since `G` has no loops, the case `u = w` makes a transitive `A'` contain no pair of
+opposite arcs. Under `WellFormed` the arc list has one entry per arc, so its length is `|A|`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +39,6 @@ Annual ACM Symposium on Theory of Computing (STOC 1978), 253-264,
 doi:10.1145/800133.804355; journal version: M. Yannakakis, "Edge-deletion problems",
 SIAM Journal on Computing 10 (1981), 297-309, doi:10.1137/0210021.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

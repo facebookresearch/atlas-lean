@@ -5,9 +5,49 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # RECOGNITION OF COMPARABILITY GRAPHS OF DIMENSION-d POSETS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ComparabilityGraphDimensionRecognitionWanted` use, moved here so
+that their proofs can import them.
+
+For a fixed integer `d ≥ 3`: INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` the comparability
+graph of a poset of dimension at most `d`?
+
+The comparability graph of a strict partial order `r` on `V` joins two distinct vertices exactly
+when they are comparable under `r` (as in `ComparabilityGraphSandwich.IsComparabilityGraph`,
+here with the order named so that its dimension can be bounded). The dimension of a poset `P` is
+the least number of linear extensions of `P` whose intersection is `P`; it is at most `d` when
+some `k ≤ d` linear orderings of `V` have `P` as their intersection (repeating an ordering shows
+that "at most `d`" and "exactly `d` orderings, repetitions allowed" agree for `d ≥ 1`). As in
+`PartialOrderDimension.PartialOrderDimensionFeasible`, a linear ordering of `V = Fin n` is a
+permutation `σ` giving each vertex its position, and `u` precedes `v` in it when `σ u < σ v`.
+The ISGCI classes for fixed `d` are nested (dimension `3` inside dimension `4`, "by
+definition"), so the class is read as dimension at most `d`.
+
+Yannakakis (1982) proved that deciding whether a poset has dimension at most `d` is NP-complete
+for every fixed `d ≥ 3`. Since the dimension of a poset depends only on its comparability graph
+(Trotter, Moore and Sumner 1976) and comparability graphs can be recognized in polynomial time,
+the same holds for this graph problem; ISGCI records it as NP-complete with Yannakakis's paper as
+the reference. For `d ≤ 2` the problem is polynomial (dimension at most `2` posets have the
+permutation graphs as comparability graphs), so the theorem assumes `d ≥ 3`.
+
+The graph is given by an edge list on `Fin n`. Isolated vertices do not change the answer for
+`d ≥ 2` (an element incomparable to all others can be appended to a realizer: put it last in one
+ordering and first in another), so the binary vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Yannakakis, "The complexity of the partial order dimension problem", SIAM Journal on
@@ -18,14 +58,6 @@ doi:10.1090/S0002-9939-1976-0417001-6 (the dimension of a poset depends only on 
 comparability graph);
 ISGCI, class "comparability graphs of dimension d posets" (gc_907), problem Recognition.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Equiv.Defs
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

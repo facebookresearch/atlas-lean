@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # GENE DUPLICATION (species tree inference): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.GeneDuplicationSpeciesTreeWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a collection of rooted binary gene trees whose leaves are labeled by species, and an
+integer `K`.
+QUESTION: is there a rooted binary species tree `S` on the species such that the total number of
+gene duplications, summed over the gene trees under their lca-mappings into `S`, is at most `K`?
+
+Bansal, Eulenstein, and Wehe (Section 2; trees are rooted and fully binary): the leaf-mapping
+sends each gene leaf to the species leaf with its label, and its extension `M` maps a gene
+node `g` to `lca` of the species of the leaves below `g`; "A node v ∈ V(G) is a (gene)
+duplication if M(v) ∈ M(Ch(v))", the reconciliation cost of a gene tree is its number of
+duplications and that of a collection is the sum; the gene-duplication problem asks for a
+species tree of minimum cost, and its decision version is NP-complete (Ma, Li, and Zhang).
+
+Trees are given by their cluster systems, the leaf sets below their nodes: the cluster systems
+of the rooted binary trees on a leaf set `X` are exactly the binary hierarchies on `X`
+(MathlibExt's `IsBinaryHierarchy`). The species are `0, …, k - 1`, and the species tree is a
+binary hierarchy on `{0, …, k - 1}`. A gene tree with `m` leaves is the list of the species of
+its leaves `0, …, m - 1` and a list of its clusters (each a list of leaves), which must form a
+binary hierarchy on `{0, …, m - 1}`. The children of a cluster `C` are the maximal clusters
+properly inside it. Writing `λ(C)` for the set of species of the leaves in `C`, `M(C)` is the
+smallest species cluster containing `λ(C)`, and since `M(D) ⊆ M(C)` for a child `D`, the
+condition `M(C) = M(D)` says exactly that every species cluster containing `λ(D)` contains
+`λ(C)` (`IsDuplication`). Every species is required to label some gene leaf; species that label
+no gene do not change any duplication, and the requirement keeps the species tree polynomial in
+the input.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. Ma, M. Li, and L. Zhang, "From gene trees to species trees", SIAM Journal on Computing 30(3)
@@ -18,11 +56,6 @@ Bioinformatics 6(2) (2009), 221-231, doi:10.1109/TCBB.2009.7, Section 2 (the mod
 Problem 1) and Section 1 ("The decision version of the gene-duplication problem is NP-complete
 [8]").
 -/
-module
-
-public import MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

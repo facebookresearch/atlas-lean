@@ -5,16 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# FAULT DETECTION IN DIRECTED GRAPHS: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-NP-Completeness*, W. H. Freeman (1979), problem [MS18] FAULT DETECTION IN DIRECTED GRAPHS,
-p. 283, crediting T. Ibaraki, T. Kameda and S. Toida, "NP-complete diagnosis problems on systems
-graphs", unpublished manuscript (1977) (transformation from X3C).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -23,6 +13,34 @@ public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Logic.Relation
+
+/-!
+# FAULT DETECTION IN DIRECTED GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FaultDetectionDirectedGraphsWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a directed acyclic graph `G = (V, A)`, with `I ⊆ V` the vertices of in-degree `0` and
+`O ⊆ V` the vertices of out-degree `0`, and a positive integer `K`.
+QUESTION: is there a "test set" of size `K` or less that can detect every "single fault" in `G`,
+i.e. a subset `T ⊆ I × O` with `|T| ≤ K` such that for every `v ∈ V` some pair `(u₁, u₂) ∈ T`
+has `v` on a directed path from `u₁` to `u₂` in `G`?
+
+`v` lies on a directed path from `u₁` to `u₂` exactly when `u₁` reaches `v` and `v` reaches
+`u₂` (`Relation.ReflTransGen` of the arc relation): in an acyclic digraph every directed walk is
+a directed path, so the two walks concatenate to a path through `v`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [MS18] FAULT DETECTION IN DIRECTED GRAPHS,
+p. 283, crediting T. Ibaraki, T. Kameda and S. Toida, "NP-complete diagnosis problems on systems
+graphs", unpublished manuscript (1977) (transformation from X3C).
+-/
 
 @[expose] public section
 

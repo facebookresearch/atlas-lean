@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+
+/-!
 # GRAPH CONTRACTABILITY: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.GraphContractabilityWanted`
+use, moved here so that their proofs can import them.
+
+The name is Garey and Johnson's heading for [GT51]; the literature also spells it
+"contractibility" (Brouwer and Veldman). Given graphs `G = (V₁, E₁)` and `H = (V₂, E₂)`, can a
+graph isomorphic to `H` be obtained from `G` by a sequence of edge contractions, where each
+step replaces two adjacent vertices `u, v` by a single vertex `w` adjacent to exactly those
+vertices that were previously adjacent to at least one of `u` and `v`?
+
+A sequence of edge contractions merges the vertices of `G` into classes, each class inducing a
+connected subgraph of `G` (it is merged along edges), and the result is the quotient graph: two
+classes are adjacent exactly when some edge of `G` joins them. Conversely, a partition of `V₁`
+into classes inducing connected subgraphs is realized by contracting, class by class, the edges
+of a spanning tree of each class. A graph isomorphic to `H` is obtained exactly when there is a
+map `f : V₁ → V₂` whose fibers induce connected (in particular nonempty) subgraphs of `G` and
+whose quotient `G.map f` (Mathlib's image graph: `x ≠ y` are adjacent when some edge of `G`
+joins `f⁻¹ x` and `f⁻¹ y`) is `H`. The empty sequence is allowed, so `H ≅ G` is a
+yes-instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `graphContractabilityDec` in `Cslib.Complexity.NP`,
+and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
+`graphContractabilityDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,13 +53,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT51] GRAPH CONTRACTA
 A. E. Brouwer and H. J. Veldman, "Contractibility and NP-completeness", Journal of Graph
 Theory 11 (1987), 71-79, doi:10.1002/jgt.3190110111.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 @[expose] public section
 

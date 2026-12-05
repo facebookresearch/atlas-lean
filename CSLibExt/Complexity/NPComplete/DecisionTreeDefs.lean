@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Filter
+public import Mathlib.Data.Finset.Range
+
+/-!
 # DECISION TREE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.DecisionTreeWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a finite set `X` of objects, a collection `T = {T₁, ..., T_m}` of binary tests
+`Tᵢ : X → {0, 1}`, and a positive integer `K`. QUESTION: is there a decision tree for `X` using
+the tests in `T` that has total external path length `K` or less?
+
+A decision tree is a binary tree whose non-leaf vertices are labelled by tests from `T` and
+whose leaves are labelled by objects from `X`; the edge from a non-leaf vertex to its left child
+is labelled `0` and to its right child `1`. If `T_{i₁}, O₁, ..., T_{i_k}, O_k` are the vertex
+and edge labels on the path from the root to a leaf labelled `x`, then `x` must be the unique
+object with `T_{i_j}(x) = O_j` for all `j`. The total external path length is the sum, over
+all leaves, of the number of edges from the root to the leaf.
+
+Objects are `0, ..., n - 1`; test `t` sends object `x` to entry `x` of the `t`-th listed
+Boolean vector.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +43,6 @@ L. Hyafil and R. L. Rivest, "Constructing optimal binary decision trees is
 NP-complete", Information Processing Letters 5 (1976), 15-17,
 doi:10.1016/0020-0190(76)90095-8.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Filter
-public import Mathlib.Data.Finset.Range
 
 @[expose] public section
 

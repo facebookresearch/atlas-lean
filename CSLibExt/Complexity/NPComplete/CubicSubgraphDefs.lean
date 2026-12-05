@@ -5,9 +5,28 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # CUBIC SUBGRAPH: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CubicSubgraphWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: is there a nonempty subset `E' ⊆ E` such that in
+the graph `G' = (V, E')` every vertex has either degree 0 or degree 3?
+
+The subset `E'` is a spanning subgraph `H ≤ G` with a nonempty edge set, and degrees are
+Mathlib's `SimpleGraph.degree`. Equivalently, `G` has a nonempty 3-regular subgraph.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,13 +35,6 @@ there to V. Chvátal, 1976); I. A. Stewart, "Deciding whether a planar graph has
 subgraph is NP-complete", Discrete Mathematics 126 (1994), 349-357,
 doi:10.1016/0012-365X(94)90277-1.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 
