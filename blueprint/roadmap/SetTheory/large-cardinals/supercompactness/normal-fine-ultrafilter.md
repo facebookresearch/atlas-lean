@@ -1,15 +1,11 @@
 # Normal fine ultrafilter on $P_\kappa(\lambda)$
 
-Let $\kappa \le \lambda$ be cardinals and let $P_\kappa(\lambda) = \{x \subseteq \lambda : |x| < \kappa\}$ be the set of [subsets of $\lambda$ of size less than $\kappa$](../../infinitary-combinatorics/clubs-stationary-sets-and-normal-ideals/subsets-of-lambda-of-size-less-than-kapp.md). For $x \in P_\kappa(\lambda)$ write $\hat x = \{y \in P_\kappa(\lambda) : x \subseteq y\}$. Following Schlicht, who includes $\kappa$-completeness in fineness (other texts keep it as a separate condition), an ultrafilter $U$ on $P_\kappa(\lambda)$ is
+Let $\kappa$ and $\lambda$ be cardinals and let $P_\kappa(\lambda) = \{x \subseteq \lambda : |x| < \kappa\}$ be the set of [subsets of $\lambda$ of size less than $\kappa$](../../infinitary-combinatorics/clubs-stationary-sets-and-normal-ideals/subsets-of-lambda-of-size-less-than-kapp.md). For $x \in P_\kappa(\lambda)$ write $\hat x = \{y \in P_\kappa(\lambda) : x \subseteq y\}$. Following Schlicht, who includes $\kappa$-completeness in fineness (other texts keep it as a separate condition), an ultrafilter $U$ on $P_\kappa(\lambda)$ is
 
-1. *fine* if it is $\kappa$-complete (the intersection of fewer than $\kappa$ members of $U$ belongs to $U$) and $\hat x \in U$ for every $x \in P_\kappa(\lambda)$; and
+1. *fine* if $\kappa \le \lambda$, it is $\kappa$-complete (the intersection of fewer than $\kappa$ members of $U$ belongs to $U$) and $\hat x \in U$ for every $x \in P_\kappa(\lambda)$; and
 2. *normal* if it is fine and every function $f : X \to \lambda$ with $X \in U$ and $f(x) \in x$ for all $x \in X$ is constant on a set $Y \subseteq X$ with $Y \in U$.
 
 Normality is equivalent, for a fine ultrafilter, to closure under diagonal intersections $\triangle_{i < \lambda} X_i = \{x \in P_\kappa(\lambda) : x \in \bigcap_{i \in x} X_i\}$ of $\lambda$-sequences of members of $U$.
-
-## Depends on
-
-- [Subsets of $\lambda$ of size less than $\kappa$](../../infinitary-combinatorics/clubs-stationary-sets-and-normal-ideals/subsets-of-lambda-of-size-less-than-kapp.md)
 
 ## Sources
 
