@@ -23,6 +23,7 @@ constant presheaf is sheafified and is not silently identified with the constant
 
 - [Frame](../../../Order/lattices-boolean-algebras/frame.md)
 - [Grothendieck topology](../../sites-and-sheaves/grothendieck-topology.md)
+- [Category of sheaves on a site](../../sites-and-sheaves/limits-and-colimits-of-sheaves/sheaf-category.md)
 - [Geometric morphism](connectedness-properties-of-geometric-morphisms/geometric-morphism.md)
 
 ## Proof depends on
