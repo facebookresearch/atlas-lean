@@ -146,7 +146,7 @@ theorem singletons_optimal : IsFeasible req {1, 2} ∧ welfare bid {1, 2} = 8 :=
     show welfare bidQ {1, 2} = 8 by decide +kernel]
   norm_num
 
-/-- LOS Theorem 7.2 on this market, from the general theorem: `8 ≤ √2 · 6`. -/
+/-- The square-root welfare bound on this market (LOS, J. ACM, Thm. 7.2): `8 ≤ √2 · 6`. -/
 theorem opt_le_sqrt_two_mul_greedy : (8 : ℝ) ≤ √2 * 6 := by
   have h := optWelfare_le_sqrt_card_mul_greedyWelfare req bid order (by decide)
     (fun i _ => by fin_cases i <;> norm_num [bid, bidQ])

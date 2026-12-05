@@ -2,19 +2,23 @@
 
 **Status:** library theorems; all exercises checked in [`lean/Greedy.lean`](lean/Greedy.lean).
 
-**Objectives.** Prove `OPT ≤ √m · ALG` for the greedy rule with nonempty requests and nonnegative bids, against every feasible comparator, not just one optimizer. Exhibit a family attaining the factor for every `m ≥ 1`, rational when `m = k²`. Say why this is a bound for this rule, not a computational lower bound for all rules.
+**Objectives.** With `m` goods, prove `OPT ≤ √m · ALG` for the greedy rule when listed bidders have nonempty requests and nonnegative bids. The bound holds for every feasible comparator drawn from the priority list, not just one optimizer. Exhibit a family attaining the factor for every `m ≥ 1`, with rational bids when `m = k²`. Distinguish tightness for this rule from a computational lower bound for all rules.
 
 **Prerequisites.** Week 6. Declarations: `Cslib.GameTheory.SingleMinded.firstBlocker_spec`, `Cslib.GameTheory.SingleMinded.blocker_outranks`, `Finset.sum_mul_sq_le_sq_mul_sq`.
 
-**Reading.** LOS Thm. 7.2; AGT Thm. 11.8.
+**Reading.** Lehmann, O’Callaghan and Shoham (LOS), *J. ACM* (2002), Theorem 7.2. In Blumrosen and Nisan, AGT §11.2, Figure 11.1 gives the rule and Lemma 11.10 proves its welfare guarantee (pp. 273–275); Theorem 11.8 also includes incentives.
 
 ## Lesson
 
-Charge each comparator bidder to a winner: itself if it wins, else its first blocker in the executed scan. The charged winner ranks at least as high and shares a good. Disjointness of the comparator makes the choice of a shared good injective on the bidders charged to one winner `w`, so at most `|S_w|` of them; together their requests have at most `m` goods. Cauchy–Schwarz then bounds their squared total bid by `m·b_w²`. The library states the bound in squared form, which holds in every ordered field, and takes the square root over the reals.
+Charge each participating comparator bidder to a winner: itself if it wins, otherwise an earlier winner that blocks it. The charged winner ranks at least as high and shares a good. Disjointness of the comparator gives distinct shared goods for the bidders charged to one winner `w`, so there are at most `|S_w|` of them; their requests contain at most `m` goods in total. Cauchy–Schwarz then bounds their squared total bid by `m·b_w²`.
+
+The set-packing library proves this inequality. To apply it to the auction, index bids by positions in the priority list and represent each comparator bidder by its first occurrence. Two accepted positions cannot belong to the same bidder: they would have identical nonempty requests, contradicting disjointness. Both welfare sums therefore survive the change of index, even with repeated bidders. A bidder outside the list has no such position: if two bids for one good are `1` and `100` and only the first bidder participates, the second is feasible alone but is not a valid comparator.
+
+The tight family in Exercise 7.1 is derived here for the fixed tie rule, not taken from the cited upper-bound proof.
 
 **Library results** (namespace `Cslib.GameTheory.SingleMinded`).
 
-- `Cslib.GameTheory.SingleMinded.charge`, `Cslib.GameTheory.SingleMinded.charge_spec`, `Cslib.GameTheory.SingleMinded.card_fiber_le`, `Cslib.GameTheory.SingleMinded.sq_sum_fiber_le`.
+- `Cslib.GameTheory.SingleMinded.winners_eq_map_greedyByList` relates the lists of winners. In `Cslib.Algorithms.Lean.Approximation.GreedySetPacking`, `exists_charge_greedyPacking` gives a winning neighbor and `sq_sum_le_card_mul_sq_sum_greedyPacking` and `sum_le_sqrt_card_mul_sum_greedyPacking` give the squared and real bounds.
 - `Cslib.GameTheory.SingleMinded.sq_welfare_le_card_mul_sq_greedyWelfare`: `(∑_T b)² ≤ m (∑_W b)²`.
 - `Cslib.GameTheory.SingleMinded.welfare_le_sqrt_card_mul_greedyWelfare`, `Cslib.GameTheory.SingleMinded.optWelfare_le_sqrt_card_mul_greedyWelfare`: LOS Thm. 7.2.
 - `Cslib.GameTheory.SingleMinded.tightReq`, `Cslib.GameTheory.SingleMinded.tightBid`, `Cslib.GameTheory.SingleMinded.tightOrder`, `Cslib.GameTheory.SingleMinded.tight_optWelfare_eq_mul`, `Cslib.GameTheory.SingleMinded.sqrt_card_le_of_tight`: tightness.
