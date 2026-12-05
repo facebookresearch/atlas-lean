@@ -141,26 +141,16 @@ theorem sum_mul_log_multivariateGaussianPDFReal_le_of_posDef {w : ι → ℝ} (h
         (weightedScatter w xs (weightedMean w xs)) (xs i)) := by
   set m := weightedMean w xs
   set C := weightedScatter w xs m
-  have hSsym : (S⁻¹)ᵀ = S⁻¹ := by
-    rw [transpose_nonsing_inv]
-    congr 1
-    simpa [conjTranspose_eq_transpose_of_trivial] using hS.isHermitian.eq
-  have hq0 : 0 ≤ ofLp (m - μ) ⬝ᵥ S⁻¹ *ᵥ ofLp (m - μ) := by
-    simpa using (posSemidef_iff_dotProduct_mulVec.1 hS.inv.posSemidef).2 (ofLp (m - μ))
-  -- the bias of `μ`
-  have hbias : (∑ i, w i) * (S⁻¹ * weightedScatter w xs μ).trace =
-      (∑ i, w i) * (S⁻¹ * C).trace + (∑ i, w i) * (ofLp (m - μ) ⬝ᵥ S⁻¹ *ᵥ ofLp (m - μ)) := by
-    rw [← sum_mul_quad_eq_trace hW.ne' xs, ← sum_mul_quad_eq_trace hW.ne' xs,
-      sum_mul_quad_sub_eq hW.ne' xs hSsym]
+  -- the weighted mean is the MLE of the mean for the fixed covariance `S`
+  refine (sum_mul_log_multivariateGaussianPDFReal_le_weightedMean hW xs μ hS).trans ?_
   -- the log-determinant trace inequality
   have hld := hS.inv.log_det_mul_le_trace hC
   rw [det_nonsing_inv, Ring.inverse_eq_inv', log_mul (inv_ne_zero hS.det_pos.ne') hC.det_pos.ne',
     log_inv] at hld
   have hCinv : C⁻¹ * C = 1 := nonsing_inv_mul _ (isUnit_iff_ne_zero.2 hC.det_pos.ne')
-  rw [sum_mul_log_multivariateGaussianPDFReal_eq hW.ne' xs μ hS,
+  rw [sum_mul_log_multivariateGaussianPDFReal_eq hW.ne' xs m hS,
     sum_mul_log_multivariateGaussianPDFReal_eq hW.ne' xs m hC, hCinv, trace_one]
   have h1 := mul_le_mul_of_nonneg_left hld hW.le
-  have h2 := mul_nonneg hW.le hq0
   nlinarith
 
 /-- **The weighted Gaussian MLE for points in general position.** Let $I$ be a nonempty finite
