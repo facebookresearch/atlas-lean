@@ -74,28 +74,26 @@ def neighbors (m : Move) (x : List ℕ) : List (List ℕ) := do
       (x.drop i).take (j - i) ++ x.drop l)
   else []
 
-private def canReach (m : Move) (y : List ℕ) : ℕ → List ℕ → Bool
-  | 0, x => x == y
-  | t + 1, x => x == y || (neighbors m x).any (canReach m y t)
-
 /-- The distance from `x` to `y` is at most `t`. For a move metric this includes
 zero moves, also when the upper bound is positive. -/
-def within : Metric → List ℕ → List ℕ → ℕ → Bool
-  | .moves m, x, y, t => canReach m y t x
-  | .breakpoint, x, y, t => decide (breakpoints x y ≤ t)
-
-private def sharesBudget (m : Metric) (s : List ℕ) : List (List ℕ) → ℕ → Bool
-  | [], _ => true
-  | x :: xs, t => (List.range (t + 1)).any fun b =>
-      within m s x b && sharesBudget m s xs (t - b)
+def within (m : Metric) (x y : List ℕ) (t : ℕ) : Bool :=
+  match m, t with
+  | .moves _, 0 => x == y
+  | .moves kind, b + 1 =>
+    x == y || (neighbors kind x).any (fun z => within (.moves kind) z y b)
+  | .breakpoint, b => decide (breakpoints x y ≤ b)
+termination_by structural t
 
 /-- Test a proposed center `s`. For MEDIAN, successively allocating `0 ≤ b ≤ t`
 to the first row and leaving `t - b` to the rest tests the sum of the least costs.
 For CLOSEST, each least cost must be at most `t`. Repeated rows count separately. -/
 def fits (m : Metric) (o : Objective) (s : List ℕ) (rows : List (List ℕ)) (t : ℕ) : Bool :=
-  match o with
-  | .median => sharesBudget m s rows t
-  | .closest => rows.all fun x => within m s x t
+  match o, rows with
+  | .median, [] => true
+  | .median, x :: xs => (List.range (t + 1)).any fun b =>
+      within m s x b && fits m .median s xs (t - b)
+  | .closest, xs => xs.all fun x => within m s x t
+termination_by structural rows
 
 /-- The binary data are a list of rows and a natural threshold, using the canonical
 self-delimiting list/product encodings and binary natural numbers. Negative thresholds
@@ -143,7 +141,7 @@ def separatedUnion (x y : List ℕ) : List ℕ :=
 
 @[simp] theorem length_separatedUnion (x y : List ℕ) :
     (separatedUnion x y).length = x.length + y.length + 1 := by
-  simp [separatedUnion, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+  simp [separatedUnion, Nat.add_assoc, Nat.add_comm]
 
 /-- Reordering either component reorders the same alphabet of the separated union. -/
 theorem separatedUnion_perm {x x' y y' : List ℕ} (hx : x.Perm x') (hy : y.Perm y') :
@@ -195,12 +193,11 @@ is a permutation of the three inputs, and every row uses each input twice. -/
 def closestTriple (a b c : List ℕ) : List (List ℕ) :=
   [six a b c a b c, six b a a c c b, six c c b b a a]
 
-private def noTriple : List Bool := bitEncode (([[1, 2], [2, 1], [1, 2]], 0) : Instance)
-
 /-- The decision reduction uses twice the sum budget as its radius. Ill-formed inputs
 map to a valid fixed triple with radius zero and two distinct rows. Thus even on
 malformed words the output has exactly three rows. -/
 def tripleMap (w : List Bool) : List Bool :=
+  let noTriple := bitEncode (([[1, 2], [2, 1], [1, 2]], 0) : Instance)
   match bitDecode (α := Instance) w with
   | some ([a, b, c], t) =>
     if wellFormed [a, b, c] then bitEncode ((closestTriple a b c, 2 * t) : Instance) else noTriple
