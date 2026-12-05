@@ -11,14 +11,6 @@ $$
 1. $\Phi$ is a bijection.
 2. $\Phi(g \cdot [P]) = g \cdot \Phi([P])$ for $g \in SU(2)$, where $SU(2)$ acts on $\mathbb{CP}^1$ by Möbius transformations, that is, by rotations of the sphere through $SU(2) \to SO(3)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A nonzero binary form factors, by the fundamental theorem of algebra applied to $P(u, 1)$, as a product of $n$ linear forms $\beta_k u - \alpha_k v$, unique up to order and nonzero scalar factors; the zero of each factor is the point $[\alpha_k : \beta_k]$, and factors of $v$ give zeros at $[1 : 0]$. Equivariance holds because $g$ permutes linear factors. For $j = \tfrac12$ this is the Bloch-sphere description of a qubit state. Majorana's "stars" are often taken as the antipodes of these zeros, or defined after identifying $V_n$ with polynomials in $\zeta$ weighted by binomial coefficients; these conventions differ by a fixed rotation or reflection and give the same theorem. The stellar picture is the one used for higher spin in quantum foundations, for instance to describe spin coherent states (all $n$ points equal).
