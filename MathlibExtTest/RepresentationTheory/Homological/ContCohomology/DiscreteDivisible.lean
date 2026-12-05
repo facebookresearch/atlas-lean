@@ -15,7 +15,8 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSeque
 # Discrete divisible representations and their Kummer sequences
 
 The inclusion of the `m`-torsion is injective and equivariant and sends an element killed by `m`
-to itself, the `m`-torsion of a discrete representation is discrete, the composite of the inclusion
+to itself, the elements of the `m`-torsion are killed by `m`, the `m`-torsion of a discrete
+representation is discrete, the composite of the inclusion
 with multiplication by `m` vanishes, and, for `m` in the allowed set, the Kummer sequence
 of a discrete divisible representation satisfies `TopRep.ContShortExact`, which gives its
 connecting map `H⁰(G, M) → H¹(G, M[m])` over a locally compact group.
