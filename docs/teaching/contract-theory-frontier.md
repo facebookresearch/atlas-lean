@@ -18,8 +18,8 @@
 - Agents N = [n]. Agent i either exerts effort at cost c_i ≥ 0 or shirks at no cost.
 - The project succeeds (reward 1 to the principal) or fails (reward 0).
 - Success probability f : 2^N → [0,1], with f(∅) = 0, f monotone, and f subadditive: f(S) + f(T) ≥ f(S ∪ T) for all S, T.
-- A contract is a vector of success shares α ∈ ℝ_{≥0}^n.
-- A set S is induced by α if the profile "exactly S works" is a pure Nash equilibrium. The principal is credited with the equilibrium she selects.
+- A linear contract pays each agent i a share α_i on success and zero on failure. We use α_i ≥ 0, as in the formal model of [Dütting et al., §2 and Proposition 2.1](https://arxiv.org/pdf/2211.05434v2). The introduction presents shares in [0,1]. Capping individual shares at 1 leaves OPT unchanged: if any share exceeds 1 then principal profit is nonpositive, and the empty team at zero wages earns 0. Such a cap can still change which particular teams are implementable.
+- A set S is induced by α if the profile "exactly S works" is a pure Nash equilibrium. Among equilibria of the offered contract, the principal may select the one that maximizes principal profit.
 
 The source shows the optimum is a maximum over teams:
 - Write f_i(S) = f(S) − f(S∖{i}).
@@ -34,12 +34,12 @@ Oracles:
 An algorithm is ρ-approximate if its output S is feasible and ρ·g(S) ≥ OPT.
 
 **Known results.**
-- **Upper bound. Settled (refereed).** The source's wording: "a simple polynomial-time O(n)-approximation for subadditive rewards with value oracles" ([arXiv:2211.05434](https://arxiv.org/abs/2211.05434), Remark 4.12; survey [arXiv:2412.16384](https://arxiv.org/abs/2412.16384), Observation 5.11).
+- **Upper bound. Settled (refereed).** The source's wording: "a simple polynomial-time O(n)-approximation for subadditive rewards with value oracles" ([arXiv:2211.05434](https://arxiv.org/abs/2211.05434), Remark 4.12; survey [Observation 5.11, p. 47](https://arxiv.org/pdf/2412.16384v1#page=47)).
   - The algorithm returns the best of ∅ and all feasible singletons.
   - Why it works: if g(S*) > 0, then every i ∈ S* has a feasible singleton, and g(S*) ≤ Σ_{i∈S*} g({i}).
   - So OPT ≤ n·max{0, max_i g({i})}. The empty team is the output when every singleton loses money.
 - **Lower bound. Settled (refereed).** [arXiv:2211.05434](https://arxiv.org/abs/2211.05434), Thm 4.4: "For every randomized algorithm that performs only polynomially many value and demand queries, there is a subadditive function f such that the approximation ratio is Ω(√n) with high probability."
-  - The journal version is J. ACM 73(2), 2026. Theorem numbers here follow the arXiv version.
+  - The [journal version](https://doi.org/10.1145/3801154) is J. ACM 73(2), 2026. Theorem numbers here follow [arXiv:2211.05434v2](https://arxiv.org/pdf/2211.05434v2).
 
 **Open (as stated in source).** [arXiv:2510.15065](https://arxiv.org/abs/2510.15065), §4.6: "What is the best achievable approximation under subadditive rewards? The current bounds leave a gap between a lower bound of Ω(√n) and an upper bound of O(n)."
 
@@ -79,11 +79,10 @@ An algorithm is ρ-approximate if its output S is feasible and ρ·g(S) ≥ OPT.
 
 ## Problem B: Learning bounded contracts under a single regularity condition
 
-**Model.** Contract-query model of [arXiv:2402.14486](https://arxiv.org/abs/2402.14486), §3.3:
-- One agent, fixed across queries. Its action set is unknown to the principal and possibly infinite. Action a has a cost and an outcome distribution D_a over m outcomes.
-- The principal's values for the outcomes are known.
-- The principal queries a contract t ∈ [0,H]^m (the source writes p) and observes one outcome drawn from D_{a*(t)}, where a*(t) is the agent's best response as defined in the source. Actions are never observed. Below, q_{a,j} denotes the probability D_a assigns to outcome j, and q_a the whole vector.
-- An H-bounded contract pays at most H on every outcome. The learning goal and its accuracy ε are as defined in the source's §3.
+**Query access and output benchmark.** In the contract-query model of [Chen et al.](https://arxiv.org/pdf/2402.14486v1), §§2.1–2.3 and 3.3:
+- The principal knows the values of the m outcomes. One agent is fixed across queries; its action set and outcome laws are unknown. The paper allows infinitely many actions, assumes a zero-cost null action producing outcome 0, and breaks agent ties in the principal's favor.
+- On each round the principal may post **any nonnegative wage vector** t. It need not satisfy the output cap H. The oracle returns one fresh outcome drawn from the selected action's distribution, not the action, its cost, or its distribution. Queries may depend on earlier outcomes. Write q_{a,j} for the probability of outcome j under action a.
+- **Only the output and its benchmark are H-bounded.** Let OPT_H be the best principal profit among contracts with every payment in [0,H] (§2.2, H ≥ 1). The learning guarantee (§2.3) asks for a contract in [0,H]^m with profit at least OPT_H − ε, with probability at least 1 − δ for 0 < ε < 1/2. The number of oracle calls is the resource counted, not the sum of exploratory payments.
 
 **Regularity conditions.** Index outcomes by nondecreasing principal value, and let i, i' be actions with c_i < c_{i'}.
 - **FOSD:** Σ_{ℓ≥j} q_{i',ℓ} ≥ Σ_{ℓ≥j} q_{i,ℓ} for every j.
@@ -92,18 +91,19 @@ An algorithm is ρ-approximate if its output S is feasible and ρ·g(S) ≥ OPT.
   - MLRP implies FOSD; FOSD does not imply MLRP (survey §2.1).
 - **CDFP:** if an action's cost is a convex combination of two other actions' costs, its distribution first-order dominates the same convex combination of their distributions (survey §2.1).
 
-Each cited result holds for its own source's definitions.
+For FOSD and MLRP, the course question compares actions of strictly different costs, as in the survey. Theorem 3.8 below uses Chen et al.'s Assumptions 1 and 2 (§2.4); its FOSD assumption also compares equal-cost actions in both directions, giving them the same outcome law.
 
 **Known results.**
-- **Settled (refereed, EC 2024).** [arXiv:2402.14486](https://arxiv.org/abs/2402.14486), Thm 3.8: "Assuming FOSD and CDFP, there is a polynomial-time algorithm for learning the optimal H-bounded contract in the contract query model with query complexity at most Õ(m^{11}H^{10}/ε^{20})."
-- **Without regularity.** The same paper (§1.1) says the regret lower bound of [arXiv:2211.05732](https://arxiv.org/abs/2211.05732) showed that "having an exponentially large T is unavoidable for an arbitrary contract design problem".
+- **Settled (refereed, EC 2024).** With both FOSD and CDFP, [Chen et al., Thm 3.8](https://arxiv.org/pdf/2402.14486v1) give a polynomial-time algorithm using at most Õ(m^{11}H^{10}/ε^{20}) contract queries for the H-bounded output benchmark. The algorithm may explore above H: a threshold query pays r on outcomes at or above a cutoff and zero otherwise (§3.3.1, Definition 6). The subgradient grid in the proof of Lemma 3.10 (§3.3.5) includes slopes above 1, and these slopes are probed with threshold payments (§3.3.1, Lemmas 3.12–3.14). Even for H = 1 the theorem does not guarantee that all queries stay in [0,1]^m.
+- **Without regularity.** The same paper (§1.1) discusses the online regret lower bound of [Zhu et al.](https://arxiv.org/abs/2211.05732). A regret bound in that online model is not, by itself, a query lower bound for the offline oracle above.
 
 **Open (as stated in source).**
-- Survey [arXiv:2412.16384](https://arxiv.org/abs/2412.16384), end of §7.3: "whether analogous sample complexity results can be obtained under weaker regularity assumptions (e.g., only one of FOSD or CDFP)".
+- [Survey §7.3, p. 85](https://arxiv.org/pdf/2412.16384v1#page=85): "whether analogous sample complexity results can be obtained under weaker regularity assumptions (e.g., only one of FOSD or CDFP)".
 - [arXiv:2610.17336](https://arxiv.org/abs/2610.17336), §6: "whether the exponential lower bound can be circumvented under additional structure, e.g., MLRP".
 
-**One precise formalization (ours).** Fix the payment cap H = 1, a known reward vector in [0,1]^m, costs in [0,1], and a tie rule that favors the principal. For each class 𝒞 ∈ {FOSD, CDFP, MLRP}, does there exist an algorithm and a polynomial p such that, for every fixed-agent instance in 𝒞 with any finite number of actions and every 0 < ε < 1, at most p(m,1/ε) independent contract queries suffice to return a wage in [0,1]^m whose expected profit is within ε of the best such wage, with probability at least 2/3?
-- Because MLRP ⊂ FOSD, a positive answer for FOSD gives one for MLRP.
+**One precise formalization (ours).** Fix the output cap H = 1, a known reward vector in [0,1]^m, action costs in [0,1], and principal-favorable tie-breaking. For each class 𝒞 ∈ {FOSD, CDFP, MLRP}, is there an algorithm and a polynomial p such that, for every fixed agent in 𝒞 with any finite number of actions and every 0 < ε < 1, the algorithm returns a wage in [0,1]^m earning at least OPT_1 − ε with probability at least 2/3? It may make at most p(m,1/ε) adaptive queries at **any nonnegative wages**, with a fresh outcome sample for each query.
+- A stricter variant caps **queries as well as the output** at 1. An algorithm for that variant also works with unrestricted query access, but the converse does not follow. Theorem 3.8 does not give a bounded-query guarantee. Exercise B illustrates the difference in what the two oracles can observe; it is not a lower bound on learning OPT_1.
+- Because MLRP implies FOSD under the conventions above, a positive answer for FOSD gives one for MLRP with the same query access.
 
 **Not established.** We found no source showing whether the hard instances of [arXiv:2211.05732](https://arxiv.org/abs/2211.05732) or [arXiv:2609.20353](https://arxiv.org/abs/2609.20353) satisfy FOSD, CDFP or MLRP.
 
@@ -113,7 +113,7 @@ Each cited result holds for its own source's definitions.
   - It need not be unchanged for an arbitrary selector that depends on the contract itself. This is why [arXiv:2609.20353](https://arxiv.org/abs/2609.20353) treats normalization separately (its Lemma 4.2).
 - (ii) *Revealed-preference monotonicity.* For a fixed agent, if i is a best response to t and i' to t', then (q_{i'} − q_i)·(t' − t) ≥ 0.
 
-**Exercise B (10 points): what two-outcome best replies do and do not reveal.** Two outcomes: success and failure. Actions k have cost c_k ≥ 0 and success probability q_k, and some action has zero cost. A bounded contract (t_S, t_F) ∈ [0,1]^2 has difference s = t_S − t_F ∈ [−1,1]. Instance I has actions (c, q) = (0, 0.2) and (0.1, 0.6). Instance I' adds (0.25, 0.7). Rewards are 1 for success and 0 for failure.
+**Exercise B (10 points): what two-outcome best replies do and do not reveal.** Compare queries capped at 1 with an above-cap query. This toy example uses a zero-cost action, not the paper's stronger assumption that a null action produces outcome 0 surely. Each action k has cost c_k ≥ 0 and success probability q_k. A bounded contract (t_S, t_F) ∈ [0,1]^2 has spread s = t_S − t_F ∈ [−1,1]. Instance I has actions (c, q) = (0, 0.2) and (0.1, 0.6). Instance I′ adds (0.25, 0.7). Rewards are 1 for success and 0 for failure.
 - (a) (3 pts)
   - Show that the best-response set depends on (t_S, t_F) only through s.
   - At a tie between actions 1 and 2, let the selector choose action 1 when t_F = 0 and action 2 otherwise. Give two contracts with the same s at which the actions tie but the selected action differs.
@@ -136,7 +136,7 @@ Each cited result holds for its own source's definitions.
   - At s = 0.25 the set is {action 1, action 2}. Selecting action 1 in one instance and action 2 in the other gives success probabilities 0.2 and 0.6.
   - Under principal-favorable tie-breaking, `(t_S, t_F) = (0.25, 0)` selects action 2. At this same contract, principal profit is `0.45` from action 2 and `0.15` from action 1. Action 1 can earn at most `0.2`, attained at the zero wage. Action 2 is a best response only if `s ≥ 0.25`, so its profit `0.6(1 − s) − t_F` is at most `0.45`. The displayed contract therefore attains OPT.
   - With the selector from (a), `0.45` is only a supremum: equality in the action-2 bound requires `s = 0.25` and `t_F = 0`, where that selector chooses action 1. Paying just over `0.25` on success and zero on failure makes action 2 strict and approaches `0.45` from below.
-  - Unbounded contracts can separate the instances: at s = 2 the added action gives 1.15, action 2 gives 1.1 and action 1 gives 0.4.
+  - The above-cap query `(t_S,t_F) = (2,0)` distinguishes the outcome laws. Here s = 2; utilities of actions 1, 2 and 3 are `0.4`, `1.1` and `1.15`. Thus the success probability is `0.6` in I and `0.7` in I′. This query is legal for the source oracle but not as a 1-bounded output. Different laws do not mean that a single observed outcome identifies the instance.
 
 ---
 
