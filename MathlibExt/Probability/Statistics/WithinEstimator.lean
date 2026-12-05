@@ -143,29 +143,8 @@ lemma transpose_dummy_withinMat_eq_zero {ι G π : Type*} [Fintype ι] [Decidabl
     (grp : ι → G) (X : Matrix ι π ℝ) :
     (groupDummy grp)ᵀ * withinMat grp X = 0 := by
   ext g j
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.zero_apply]
-  unfold groupDummy withinMat
-  simp only [Matrix.of_apply]
-  have h1 : ∀ i : ι, (if grp i = g then (1 : ℝ) else 0) *
-      (X i j - groupMean grp (fun k => X k j) (grp i)) =
-      (if grp i = g then (X i j - groupMean grp (fun k => X k j) (grp i)) else 0) := by
-    intro i
-    split_ifs <;> simp_all
-  simp only [h1]
-  rw [← Finset.sum_filter]
-  have h2 : ∀ i ∈ Finset.univ.filter (fun i => grp i = g),
-      (X i j - groupMean grp (fun k => X k j) (grp i)) =
-      (X i j - groupMean grp (fun k => X k j) g) := by
-    intro i hi
-    have hgi : grp i = g := (Finset.mem_filter.mp hi).2
-    rw [hgi]
-  have heq : (∑ i ∈ Finset.univ.filter (fun i => grp i = g),
-        (X i j - groupMean grp (fun k => X k j) (grp i))) =
-      ∑ i ∈ Finset.univ.filter (fun i => grp i = g),
-        (X i j - groupMean grp (fun k => X k j) g) :=
-    Finset.sum_congr rfl h2
-  rw [heq]
-  exact sum_demeaned_eq_zero grp (fun k => X k j) g
+  have h := congrFun (transpose_dummy_withinVec_eq_zero grp (fun k => X k j)) g
+  simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, withinMat, withinVec] using h
 
 lemma withinMat_add_dummy {ι G π : Type*} [Fintype ι] [Fintype G] [DecidableEq G]
     (grp : ι → G) (X : Matrix ι π ℝ) :
@@ -203,6 +182,33 @@ lemma withinMat_transpose_mul_dummy_eq_zero {ι G π : Type*} [Fintype ι]
   rw [Matrix.transpose_mul, Matrix.transpose_transpose] at h
   rwa [Matrix.transpose_zero] at h
 
+/-- If a vector `e` is orthogonal to the group dummies (`Dᵀ e = 0`), then `Xᵀ e = Ẍᵀ e`. -/
+private lemma transpose_mulVec_eq_withinMat_of_dummy {ι G π : Type*} [Fintype ι] [Fintype G]
+    [DecidableEq G] (grp : ι → G) (X : Matrix ι π ℝ) {e : ι → ℝ}
+    (hD : (groupDummy grp)ᵀ *ᵥ e = 0) :
+    Xᵀ *ᵥ e = (withinMat grp X)ᵀ *ᵥ e := by
+  conv_lhs => rw [withinMat_add_dummy grp X]
+  rw [Matrix.transpose_add, Matrix.transpose_mul, Matrix.add_mulVec, ← Matrix.mulVec_mulVec, hD,
+    Matrix.mulVec_zero, add_zero]
+
+/-- The LSDV residual splits into its within part and a group-level part:
+`y - D α - X β = (ÿ - Ẍ β) + D (ȳ - α - X̄ β)`, where `D` is the group-dummy
+matrix and `X̄ g j` is the mean of column `j` of `X` over group `g`. -/
+private lemma residual_eq_within_add_dummy {ι G π : Type*} [Fintype ι] [Fintype G]
+    [DecidableEq G] [Fintype π] (grp : ι → G) (X : Matrix ι π ℝ) (y : ι → ℝ) (α : G → ℝ)
+    (β : π → ℝ) :
+    y - groupDummy grp *ᵥ α - X *ᵥ β =
+      (withinVec grp y - (withinMat grp X) *ᵥ β) +
+        (groupDummy grp) *ᵥ ((fun g => groupMean grp y g) - α -
+          (Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β) := by
+  have hXβ : X *ᵥ β = (withinMat grp X) *ᵥ β + (groupDummy grp) *ᵥ
+      ((Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β) := by
+    conv_lhs => rw [withinMat_add_dummy grp X]
+    rw [Matrix.add_mulVec, Matrix.mulVec_mulVec]
+  conv_lhs => rw [withinVec_add_dummy grp y, hXβ]
+  rw [Matrix.mulVec_sub, Matrix.mulVec_sub]
+  abel
+
 /-- **Dummy-variable regression ⇒ within normal equations**: if `(α, β)` solves the least-squares
 normal equations of the regression of `y` on group dummies and regressors `X` (LSDV), then the
 slope block `β` solves the normal equations of the within regression of `ÿ` on `Ẍ`. -/
@@ -211,35 +217,17 @@ theorem lsdv_slope_within_normal_eq {ι G π : Type*} [Fintype ι] [Fintype G] [
     (hD : (groupDummy grp)ᵀ *ᵥ (y - groupDummy grp *ᵥ α - X *ᵥ β) = 0)
     (hX : Xᵀ *ᵥ (y - groupDummy grp *ᵥ α - X *ᵥ β) = 0) :
     ((withinMat grp X)ᵀ * withinMat grp X) *ᵥ β = (withinMat grp X)ᵀ *ᵥ withinVec grp y := by
-  have hXeq := withinMat_add_dummy grp X
-  have hXTeq : Xᵀ = (withinMat grp X)ᵀ +
-      (Matrix.of (fun g j => groupMean grp (fun k => X k j) g))ᵀ * (groupDummy grp)ᵀ := by
-    conv_lhs => rw [hXeq]
-    rw [Matrix.transpose_add, Matrix.transpose_mul]
   have hWTe : (withinMat grp X)ᵀ *ᵥ (y - groupDummy grp *ᵥ α - X *ᵥ β) = 0 := by
-    have h := hX
-    rw [hXTeq, Matrix.add_mulVec, ← Matrix.mulVec_mulVec] at h
-    rw [hD, Matrix.mulVec_zero, add_zero] at h
-    exact h
-  have hy := withinVec_add_dummy grp y
-  have hXβ : X *ᵥ β = (withinMat grp X) *ᵥ β + (groupDummy grp) *ᵥ
-      ((Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β) := by
-    conv_lhs => rw [hXeq]
-    rw [Matrix.add_mulVec, Matrix.mulVec_mulVec]
-  have he : (y - groupDummy grp *ᵥ α - X *ᵥ β) =
-      ((withinVec grp y - (withinMat grp X) *ᵥ β) +
-        (groupDummy grp) *ᵥ ((fun g => groupMean grp y g) - α -
-          (Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β)) := by
-    conv_lhs => rw [hy, hXβ]
-    rw [Matrix.mulVec_sub, Matrix.mulVec_sub]
-    abel
+    rw [← transpose_mulVec_eq_withinMat_of_dummy grp X hD]
+    exact hX
   have hWD := withinMat_transpose_mul_dummy_eq_zero grp X
   have hcalc : (withinMat grp X)ᵀ *ᵥ (y - groupDummy grp *ᵥ α - X *ᵥ β) =
       (((withinMat grp X)ᵀ *ᵥ withinVec grp y - ((withinMat grp X)ᵀ * withinMat grp X) *ᵥ β) +
         ((withinMat grp X)ᵀ * groupDummy grp) *ᵥ
           ((fun g => groupMean grp y g) - α -
             (Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β)) := by
-    rw [he, Matrix.mulVec_add, Matrix.mulVec_sub, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+    rw [residual_eq_within_add_dummy grp X y α β, Matrix.mulVec_add, Matrix.mulVec_sub,
+      Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   rw [hWD, Matrix.zero_mulVec, add_zero] at hcalc
   rw [hWTe] at hcalc
   have hsub : (withinMat grp X)ᵀ *ᵥ withinVec grp y -
@@ -258,16 +246,6 @@ theorem lsdv_normal_eq_of_within_normal_eq {ι G π : Type*} [Fintype ι] [Finty
       Xᵀ *ᵥ (y - groupDummy grp *ᵥ
         (fun g => groupMean grp y g - ∑ j, groupMean grp (fun k => X k j) g * β j) -
           X *ᵥ β) = 0 := by
-  have hXeq := withinMat_add_dummy grp X
-  have hXTeq : Xᵀ = (withinMat grp X)ᵀ +
-      (Matrix.of (fun g j => groupMean grp (fun k => X k j) g))ᵀ * (groupDummy grp)ᵀ := by
-    conv_lhs => rw [hXeq]
-    rw [Matrix.transpose_add, Matrix.transpose_mul]
-  have hy := withinVec_add_dummy grp y
-  have hXβ : X *ᵥ β = (withinMat grp X) *ᵥ β + (groupDummy grp) *ᵥ
-      ((Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β) := by
-    conv_lhs => rw [hXeq]
-    rw [Matrix.add_mulVec, Matrix.mulVec_mulVec]
   have hα : (fun g => groupMean grp y g - ∑ j, groupMean grp (fun k => X k j) g * β j) =
       (fun g => groupMean grp y g) -
         (Matrix.of (fun g j => groupMean grp (fun k => X k j) g)) *ᵥ β := by
@@ -276,11 +254,8 @@ theorem lsdv_normal_eq_of_within_normal_eq {ι G π : Type*} [Fintype ι] [Finty
   have he : (y - groupDummy grp *ᵥ
         (fun g => groupMean grp y g - ∑ j, groupMean grp (fun k => X k j) g * β j) - X *ᵥ β) =
       (withinVec grp y - (withinMat grp X) *ᵥ β) := by
-    rw [hα]
-    conv_lhs => rw [hXβ]
-    nth_rewrite 1 [hy]
-    rw [Matrix.mulVec_sub]
-    abel
+    rw [hα, residual_eq_within_add_dummy grp X y, sub_sub_cancel, sub_self,
+      Matrix.mulVec_zero, add_zero]
   have hDw := transpose_dummy_withinVec_eq_zero grp y
   have hDW := transpose_dummy_withinMat_eq_zero grp X
   have hD2 : (groupDummy grp)ᵀ *ᵥ (withinVec grp y - (withinMat grp X) *ᵥ β) = 0 := by
@@ -289,9 +264,7 @@ theorem lsdv_normal_eq_of_within_normal_eq {ι G π : Type*} [Fintype ι] [Finty
   constructor
   · rw [he]
     exact hD2
-  · rw [he]
-    rw [hXTeq, Matrix.add_mulVec, ← Matrix.mulVec_mulVec]
-    rw [hD2, Matrix.mulVec_zero, add_zero]
+  · rw [he, transpose_mulVec_eq_withinMat_of_dummy grp X hD2]
     rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec]
     exact sub_eq_zero.mpr hW.symm
 
