@@ -30,7 +30,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import MathlibExt.Analysis.SpecialFunctions.Log.PadeBounds
 
 /-!
 # El Marraki (1995) Lemma 4 and Propositions 5, 7, 8, and 10
@@ -904,7 +903,8 @@ private lemma sub_log_sq_lt_exp_half {s : ℝ} (hs : 1 ≤ s) :
     linarith
   by_cases hs3 : s ≤ 3
   · -- Case 1: `s ∈ [1, 3]` via Padé `log s ≥ 2(s-1)/(s+1)` + degree-4 Taylor
-    have hpade := Real.two_mul_sub_one_div_add_one_le_log hs
+    have hpade : 2 * (s - 1) / (s + 1) ≤ Real.log s := by
+      convert Real.le_log_one_add_of_nonneg (sub_nonneg.2 hs) using 1 <;> ring_nf
     have htay := hexp_deg4 s hs0.le
     set t : ℝ := s - 1
     have ht0 : 0 ≤ t := by linarith
@@ -970,14 +970,14 @@ private lemma sub_log_sq_lt_exp_half {s : ℝ} (hs : 1 ≤ s) :
       have heq : (4.5 : ℝ) = 2 ^ 2 * (9 / 8 : ℝ) := by norm_num
       rw [heq, Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
       have h2 := Real.log_two_gt_d9
-      have h1 := Real.two_mul_sub_one_div_add_one_le_log (by norm_num : (1 : ℝ) ≤ 9 / 8)
+      have h1 := Real.le_log_one_add_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 8)
       norm_num at h1
       push_cast; linarith
     have hlog46 : 1.525 < Real.log 4.6 := by
       have heq : (4.6 : ℝ) = 2 ^ 2 * (23 / 20 : ℝ) := by norm_num
       rw [heq, Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
       have h2 := Real.log_two_gt_d9
-      have h1 := Real.two_mul_sub_one_div_add_one_le_log (by norm_num : (1 : ℝ) ≤ 23 / 20)
+      have h1 := Real.le_log_one_add_of_nonneg (by norm_num : (0 : ℝ) ≤ 3 / 20)
       norm_num at h1
       push_cast; linarith
     have hexp45_gt : 3.079 < Real.exp (4.5 / 4) := by
