@@ -183,9 +183,7 @@ assignment of width-`w` values. The map `ι` from atoms to variable indices must
 injective; this is the standard hypothesis of the underlying Tseitin
 equisatisfiability result (`Cslib.Logic.LegacyPL.Proposition.cnfSat_tseitinBot_iff`).
 Source: D. Kroening and O. Strichman, Decision Procedures: An Algorithmic Point of
-View, 2nd ed., Springer, 2016, Chapter 6; the authors' course slides "Bit-vector
-flattening" and "Flattening bit-vector arithmetic",
-`https://www.decision-procedures.org/slides/bit-vectors.pdf`. -/
+View, 2nd ed., Springer, 2016, Chapter 6 (Bit Vectors), pp. 135–156. -/
 public theorem_wanted bitblasting_equisatisfiable (w nVars : ℕ) (hw : 1 ≤ w)
     (φ : BVFormula nVars w) (ι : BVAtom → ℕ) (hι : Function.Injective ι) :
     CNFSat (bitblastCNF φ ι) ↔
