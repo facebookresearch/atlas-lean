@@ -459,7 +459,7 @@ variable {P} {x₁ x₂ μ₁ σ₁ μ₂ σ₂ : ℝ}
 
 -- If `f` is `C²` at `g x` and `g` is continuous, then `f` is differentiable at `g y` for `y`
 -- near `x`.
-theorem eventually_differentiableAt_comp {E : Type*} [TopologicalSpace E] {f : ℝ → ℝ}
+private theorem eventually_differentiableAt_comp {E : Type*} [TopologicalSpace E] {f : ℝ → ℝ}
     {g : E → ℝ} {x : E} (hg : Continuous g) (hf : ContDiffAt ℝ 2 f (g x)) :
     ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f (g y) :=
   (hg.tendsto x).eventually ((hf.eventually (by simp)).mono fun _ h => h.differentiableAt

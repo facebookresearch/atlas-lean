@@ -1302,8 +1302,8 @@ theorem mutantHost_globallyAsymptoticallyStable {x₁ y₁ x₂ : ℝ} (hb : 0 <
     fun S₁ S₂ I h hS₁0 hS₂0 hI0 =>
       boundary_tendsto h.isSol hm₁ ha hc e₂ e₃ hf' hS₁0 hS₂0 hI0 hβ.ne'⟩
 
-/-- **Invasion implies substitution for host mutants in the host–pathogen model.** Let `m₀, m₁ > 0`,
-let `b` and `β` be continuously differentiable near `x₁` and `x₁ - x₂`, with
+/-- **Host–pathogen model: invasion implies substitution of a non-singular resident host.** Let
+`m₀, m₁ > 0`, let `b` and `β` be continuously differentiable near `x₁` and `x₁ - x₂`, with
 `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident host resistance `x₁` not
 be singular, `g₁(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant host with
 `0 < |y₁ - x₁| < δ` that can invade, `f₁(y₁; x₁, x₂) > 0`, replaces the resident: `R₀(y₁, x₂) > 1`,
@@ -1427,7 +1427,7 @@ theorem mutantPathogen_globallyAsymptoticallyStable {x₁ x₂ y₂ : ℝ} (hb :
     fun S I₁ I₂ h hS0 hI₁0 hI₂0 =>
       boundaryP_tendsto h.isSolP hm₁ ha hc eS e₂ hf' hS0 hI₁0 hI₂0 hβ.ne'⟩
 
-/-- **Invasion implies substitution for pathogen mutants in the host–pathogen model.** Let
+/-- **Host–pathogen model: invasion implies substitution of a non-singular resident pathogen.** Let
 `m₀, m₁ > 0`, let `α` and `β` be continuously differentiable near `x₂` and `x₁ - x₂`, with
 `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident pathogen virulence
 `x₂` not be singular, `g₂(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant pathogen with

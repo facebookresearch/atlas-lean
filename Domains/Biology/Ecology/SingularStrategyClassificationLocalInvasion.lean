@@ -33,11 +33,9 @@ residents when `s_xx(x*, x*) > 0`.
 * `uninvadable_of_syy_neg_and_invadable_of_syy_pos`: ESS-stability / local invadability from the
   sign of `s_yy` at `(x*, x*)`.
 * `invades_nearby_residents`: local invasion of nearby residents from `s_xx > 0` at `(x*, x*)`.
-* `mul_neg_of_fitnessGradient_ne_zero`: away from singular strategies, for `s` differentiable at
-  `(x, x)` and vanishing on the diagonal near `x`, `s(x, y)` and `s(y, x)` have opposite signs for
-  `y ≠ x` near `x`.
-* `exists_radius_neg_of_deriv_deriv_neg`: a function vanishing with its derivative at `x*` and
-  with negative second derivative there is negative near `x*`.
+* `mul_neg_of_fitnessGradient_ne_zero`: at a non-singular resident `x` (`∂s/∂y(x, x) ≠ 0`), for
+  `s` differentiable at `(x, x)` and vanishing on the diagonal near `x`, `s(x, y)` and `s(y, x)`
+  have opposite signs for `y ≠ x` near `x`.
 
 ## References
 
@@ -56,37 +54,6 @@ namespace Domains.Biology.Ecology.SingularStrategyClassification
 open Filter Topology
 open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
   (IsSingular fitnessGradient sxx syy)
-
-private lemma exists_radius_pos_of_deriv_deriv_pos {f : ℝ → ℝ} {xs : ℝ}
-    (hf0 : f xs = 0) (hf1 : deriv f xs = 0) (hf2 : 0 < deriv (deriv f) xs)
-    (hc : ContinuousAt f xs) :
-    ∃ δ > 0, ∀ z, 0 < |z - xs| → |z - xs| < δ → 0 < f z := by
-  have hmin := isStrictLocalMin_of_deriv_deriv_pos hf2 hf1 hc
-  simp only [IsStrictLocalMin, eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hmin
-  obtain ⟨δ, hδ, hmin⟩ := hmin
-  refine ⟨δ, hδ, fun z hz0 hzδ => ?_⟩
-  have hne : z ≠ xs := fun heq => by simp [heq] at hz0
-  have hlt := hmin (by rwa [Real.dist_eq]) (by simpa using hne)
-  simpa [hf0] using hlt
-
-/-- **Negativity near a zero with vanishing first and negative second derivative.** Let
-`f : ℝ → ℝ` be continuous at `x*`, with `f(x*) = 0`, `f'(x*) = 0` and `f''(x*) < 0` (a derivative
-that does not exist is read as `0`). Then there is `δ > 0` such that `f(z) < 0` for every `z` with
-`0 < |z - x*| < δ`.
-
-Source: derived here from the strict second-derivative test
-`isStrictLocalMax_of_deriv_deriv_neg`. -/
-public lemma exists_radius_neg_of_deriv_deriv_neg {f : ℝ → ℝ} {xs : ℝ}
-    (hf0 : f xs = 0) (hf1 : deriv f xs = 0) (hf2 : deriv (deriv f) xs < 0)
-    (hc : ContinuousAt f xs) :
-    ∃ δ > 0, ∀ z, 0 < |z - xs| → |z - xs| < δ → f z < 0 := by
-  have hmax := isStrictLocalMax_of_deriv_deriv_neg hf2 hf1 hc
-  simp only [IsStrictLocalMax, eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hmax
-  obtain ⟨δ, hδ, hmax⟩ := hmax
-  refine ⟨δ, hδ, fun z hz0 hzδ => ?_⟩
-  have hne : z ≠ xs := fun heq => by simp [heq] at hz0
-  have hlt := hmax (by rwa [Real.dist_eq]) (by simpa using hne)
-  simpa [hf0] using hlt
 
 private lemma deriv_resident_eq_zero {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingular s xs) :
     deriv (fun x => s x xs) xs = 0 := by
@@ -148,12 +115,12 @@ public theorem invades_nearby_residents {s : ℝ → ℝ → ℝ} {xs : ℝ}
       (by simp)).continuous.continuousAt
   exact exists_radius_pos_of_deriv_deriv_pos (h.diag xs) (deriv_resident_eq_zero h) hxx hc
 
-/-- **A nearby mutant that invades cannot be invaded back.** Let `s : ℝ → ℝ → ℝ` be an invasion
-fitness, `s(x, y)` the per-capita growth rate of a rare mutant `y` in a resident population `x`,
-that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s(t, t) = 0` for `t` near
-`x`) and has a nonzero selection gradient `∂s/∂y(x, x) ≠ 0`. Then there is `δ > 0` such that
-`s(x, y) s(y, x) < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident cannot
-be invaded by it.
+/-- **A nearby mutant that invades a non-singular resident cannot be invaded back.** Let
+`s : ℝ → ℝ → ℝ` be an invasion fitness, `s(x, y)` the per-capita growth rate of a rare mutant `y`
+in a resident population `x`, that is differentiable at `(x, x)`, vanishes on the diagonal near `x`
+(`s(t, t) = 0` for `t` near `x`) and has a nonzero selection gradient `∂s/∂y(x, x) ≠ 0`, so that
+`x` is not a singular strategy. Then there is `δ > 0` such that `s(x, y) s(y, x) < 0` whenever
+`0 < |y - x| < δ`: a nearby mutant that invades the resident cannot be invaded by it.
 
 Source: derived here. Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access
 version (PMC9309463), Appendix B, eqs. (39)–(40), argue this way for the invasion fitnesses of a
