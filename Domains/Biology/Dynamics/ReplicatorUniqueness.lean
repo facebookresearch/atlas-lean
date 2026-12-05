@@ -20,13 +20,14 @@ import MathlibExt.Analysis.ODE.ScalarAutonomous
 # Uniqueness of solutions of the replicator equation
 
 For a continuously differentiable fitness `f`, two solutions on `[0, ∞)` of the replicator equation
-`x_i' = x_i (f_i(x) - f̄(x))` (`IsSolution f`) that agree at time `0` agree at every time `t ≥ 0`.
-This applies to matrix games, whose fitness `y ↦ A y` is linear (`contDiff_mulVec_fitness`).
+`x_i' = x_i (f_i(x) - f̄(x))` (`MathlibExt.Biology.Dynamics.Replicator.IsSolution f`) that agree at
+time `0` agree at every time `t ≥ 0`. This applies to matrix games, whose fitness `y ↦ A y` is
+linear (`contDiff_mulVec_fitness`).
 
 ## Main results
 
-* `IsSolution.eq_of_initial`: for a continuously differentiable fitness `f`, two solutions of the
-  replicator equation of `f` on `[0, ∞)` with the same initial state agree at every `t ≥ 0`.
+* `eq_of_initial`: for a continuously differentiable fitness `f`, two solutions of the replicator
+  equation of `f` on `[0, ∞)` with the same initial state agree at every `t ≥ 0`.
 
 ## Implementation notes
 
@@ -40,7 +41,9 @@ applies.
 
 open Set Matrix
 
-namespace MathlibExt.Biology.Dynamics.Replicator
+namespace Domains.Biology.Dynamics.Replicator
+
+open MathlibExt.Biology.Dynamics.Replicator
 
 variable {ι : Type*} [Fintype ι]
 
@@ -57,8 +60,8 @@ If `x` and `y` solve the replicator equation `x_i' = x_i (f_i(x) - f̄(x))` on `
 
 Source: derived here, from the forward uniqueness of solutions of an autonomous equation with a
 locally Lipschitz field (`MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn`). -/
-theorem IsSolution.eq_of_initial {f : (ι → ℝ) → ι → ℝ} {x y : ℝ → ι → ℝ} (hx : IsSolution f x)
-    (hf : ContDiff ℝ 1 f) (hy : IsSolution f y) (h0 : x 0 = y 0) {t : ℝ} (ht : 0 ≤ t) :
+theorem eq_of_initial {f : (ι → ℝ) → ι → ℝ} {x y : ℝ → ι → ℝ} (hf : ContDiff ℝ 1 f)
+    (hx : IsSolution f x) (hy : IsSolution f y) (h0 : x 0 = y 0) {t : ℝ} (ht : 0 ≤ t) :
     x t = y t := by
   have hF : ContDiff ℝ 1 fun (z : ι → ℝ) (i : ι) => z i * (f z i - meanFitness f z) := by
     have hfi : ∀ j, ContDiff ℝ 1 fun z : ι → ℝ => f z j := fun j => contDiff_pi.1 hf j
@@ -73,4 +76,4 @@ theorem IsSolution.eq_of_initial {f : (ι → ℝ) → ι → ℝ} {x y : ℝ �
   exact MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn hF.locallyLipschitz (hcurve hx)
     (hcurve hy) h0 ht
 
-end MathlibExt.Biology.Dynamics.Replicator
+end Domains.Biology.Dynamics.Replicator

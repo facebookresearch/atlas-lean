@@ -49,10 +49,10 @@ rest point), while `y - z` is not tangent to it; so the cross product of `y - z`
 plane of `S₃` is nonzero there, and by compactness bounded away from `0`. Hence `x(t) - z` turns at
 an angular speed bounded away from zero and comes back to the ray through `x(0) - z` at some time
 `T > 0` (`MathlibExt.Analysis.ODE.exists_pos_mul_eq_of_le_abs_im_div`); as `V` is strictly monotone
-along that ray, `x(T) = x(0)`, and uniqueness of solutions (`Replicator.IsSolution.eq_of_initial`)
-gives `x(t + T) = x(t)` for every `t ≥ 0`. A solution starting at `z` is constant, by the same
-uniqueness. Hofbauer and Sigmund (2003) state the theorem without proof, citing Zeeman (1980), which
-was not read; this proof is derived here.
+along that ray, `x(T) = x(0)`, and uniqueness of solutions
+(`Domains.Biology.Dynamics.Replicator.eq_of_initial`) gives `x(t + T) = x(t)` for every `t ≥ 0`. A
+solution starting at `z` is constant, by the same uniqueness. Hofbauer and Sigmund (2003) state the
+theorem without proof, citing Zeeman (1980), which was not read; this proof is derived here.
 
 ## References
 
@@ -401,7 +401,8 @@ theorem periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
   set z : Fin 3 → ℝ := fun i => restWeight a b i / ∑ j, restWeight a b j with hz_def
   have hz : ∀ i, 0 < z i := fun i => div_pos (hn i) hs
   have hf := Replicator.continuous_mulVec_fitness (rpsMatrix a b)
-  have hfd : ContDiff ℝ 1 fun y => rpsMatrix a b *ᵥ y := Replicator.contDiff_mulVec_fitness _
+  have hfd : ContDiff ℝ 1 fun y => rpsMatrix a b *ᵥ y :=
+    Domains.Biology.Dynamics.Replicator.contDiff_mulVec_fitness _
   -- A return to the initial state gives a period, by uniqueness of solutions.
   have hperiod : ∀ T, 0 < T → x T = x 0 →
       ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 ≤ t → x (t + T) = x t := by
@@ -409,15 +410,15 @@ theorem periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
     refine ⟨T, hT, fun t ht => ?_⟩
     have hy : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) fun t => x (t + T) :=
       ⟨fun i t ht => HasDerivAt.comp_add_const t T (hx.hasDerivAt i (t + T) (by linarith))⟩
-    exact hy.eq_of_initial hfd hx (by simpa using hxT) ht
+    exact Domains.Biology.Dynamics.Replicator.eq_of_initial hfd hy hx (by simpa using hxT) ht
   by_cases hxz : x 0 = z
   · -- At the rest point the solution is constant.
     obtain ⟨z', ⟨hz'i, hz'r⟩, -⟩ := existsUnique_interiorRestPoint a b ha hb
     have hrest : Replicator.IsRestPoint (fun y => rpsMatrix a b *ᵥ y) z := by
       rw [eq_restWeight_div_of_isRestPoint ha hb hz'i hz'r] at hz'r
       exact hz'r
-    exact hperiod 1 one_pos
-      ((hx.eq_of_initial hfd (Replicator.isSolution_const hrest) hxz zero_le_one).trans hxz.symm)
+    exact hperiod 1 one_pos ((Domains.Biology.Dynamics.Replicator.eq_of_initial hfd hx
+      (Replicator.isSolution_const hrest) hxz zero_le_one).trans hxz.symm)
   have hpos : ∀ t, 0 ≤ t → ∀ i, 0 < x t i := fun t ht i => hx.pos_of_pos hf (hx₀.1 i) ht
   have hsum : ∀ t, 0 ≤ t → ∑ i, x t i = 1 := fun t ht => hx.sum_eq_one hf hx₀.2 ht
   -- `V` is constant along the solution.
