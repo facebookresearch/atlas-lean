@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ValuationOnePointsSumExpectationDistinctTuplesEq.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3b31ea5aa574c174de1b7e93f3f9b4a32ced90c70c395a20cf0976f6d9c6512c", "rationale": "Moved `valuationCurvePoints`, `valuationRow`, `valuationDistinctTuples`, `valuationRankTwoTupleCount`, `valuationRankOneTupleCount`, `valuationCommonLiftCount` from WantedExt/NumberTheory/ValuationOnePointsWanted.lean when `sum_expectation_distinct_tuples_eq` was proved, preserving their names, definitions and statements."}
+  ]
+}
