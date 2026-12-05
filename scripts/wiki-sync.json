@@ -165629,6 +165629,8 @@
 "WantedExt.Biology.GreensFunctionRatiosWanted.retainedOccupation": "7f48cd73736294f7",
 "WantedExt.Biology.GreensFunctionRatiosWanted.stoppedGreen": "8ba28b035f0926b0",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
+"WantedExt.Biology.IonEquationsWanted.concentrationRates": "1932e2f645a913b5",
+"WantedExt.Biology.IonEquationsWanted.ion_equations": "c98b08691c22ac76",
 "WantedExt.Biology.MoietyVectorsWanted.AtomMappingNetwork": "c03086bd76ded991",
 "WantedExt.Biology.MoietyVectorsWanted.Component": "2eaed9e693035d54",
 "WantedExt.Biology.MoietyVectorsWanted.ConservedMoiety": "736a79bfd32ff575",
