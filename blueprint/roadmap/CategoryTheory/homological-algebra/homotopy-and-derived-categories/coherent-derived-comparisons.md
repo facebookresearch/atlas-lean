@@ -11,15 +11,39 @@ resolution comparisons and the unbounded model theory have distinct computation 
 
 ## Expansion
 
-The comparisons organize commuting mathematical operations.
-Distinguish chain-level commutation, specified homotopy and equality after localization.
-Include exact-functor transport of connecting maps and indexing comparisons, with shape-wise
-limit preservation stated separately from exactness. The exact and bounded comparisons
-provide their own starting points. The unbounded extension also uses
-[unbounded resolution models](unbounded-resolution-methods.md).
+Separate the comparison into results on fixed inputs before combining the operations.
+
+1. Construct an augmented chain map from a degreewise projective source into an exact
+   augmented target. State precisely which target augmentations are epimorphic and which
+   exactness conditions permit the lift. Prove the augmentation square from the constructed
+   map; target projectivity is required only where the argument uses it.
+2. Fix the two endpoint maps of short exact rows and the middle augmentation equation.
+   Construct the strict middle comparison, then compare its class modulo homotopies whose
+   left and right endpoint restrictions vanish. Source splittings, retractions, projectivity
+   and target exactness are explicit inputs to the extension argument. An endpoint-zero
+   homotopy does not by itself impose the additional augmentation equation.
+3. Transport the actual chain maps and homotopies through an additive coefficient functor.
+   State preservation of the particular limits, colimits or model properties needed by that
+   transport. Keep the resulting endpoint equations and degree shifts explicit.
+4. Prove identity, composition and natural-transformation laws at the appropriate level:
+   literal chain-map equality, specified relative homotopy, or equality after localization.
+   A choice-independent class is not a claim that all chosen strict maps are equal.
+
+## Completion criteria
+
+Each comparison result contains the actual map and its two endpoint squares and augmentation
+square. Its uniqueness theorem identifies the allowed homotopy relation, and its transport
+laws retain the chosen coefficient and indexing maps. Concrete cases detect a nonzero
+remaining matrix corner, a nonidentity scalar map and a relative homotopy with a nonzero
+component. Without augmentation compatibility, a negative control distinguishes equal
+endpoint maps from equal middle classes.
+An isomorphism or comparison equation supplied as an input does not establish its construction.
+The unbounded model prerequisites remain those of
+[unbounded resolution methods](unbounded-resolution-methods.md).
 
 ## Depends on
 
+- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 - [The derived category](derived-category.md)
 - [Unbounded resolution methods](unbounded-resolution-methods.md)
 

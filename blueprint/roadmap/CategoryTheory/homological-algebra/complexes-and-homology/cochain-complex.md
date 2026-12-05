@@ -10,6 +10,12 @@ For I = ℤ this is the usual integer-graded cochain complex, with differential 
 For I = ℕ the same definition gives a nonnegative cochain complex. Mathlib represents
 both as homological complexes with the upward successor shape.
 
+The definition of a complex is separate from the choice of a resolution, comparison or
+filtered total. Those constructions are organized by
+[coherent derived comparisons](../homotopy-and-derived-categories/coherent-derived-comparisons.md),
+[higher extensions and truncation methods](../resolutions-and-derived-functors/higher-extensions-and-truncation-methods.md)
+and [filtered convergence comparisons](../spectral-sequences/filtered-convergence-comparisons.md).
+
 ## Sources
 
 - The mathlib Community, *mathlib4*, pinned revision
