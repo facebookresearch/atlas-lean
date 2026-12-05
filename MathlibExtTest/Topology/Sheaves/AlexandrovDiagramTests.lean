@@ -35,7 +35,7 @@ example (P : Type v) [Preorder P] :
   haveI : EnoughInjectives (P ⥤ AddCommGrpCat.{v}) :=
     EnoughInjectives.of_equivalence e.inverse
   exact EnoughInjectives.of_equivalence
-    (upperSetSheafDiagramEquivalence P AddCommGrpCat.{v}).functor
+    (upperSetSheafDiagramEquivalence (P := P) (C := AddCommGrpCat.{v})).functor
 
 namespace Concrete
 
@@ -79,7 +79,7 @@ private def pointLimit : AddCommGrpCat.of ℤ ⟶ limit (pairDiagram X) :=
 
 private lemma pointLimit_π (x : X) :
     pointLimit X ≫ limit.π (pairDiagram X) x = point :=
-  limit.lift_π _ _ x
+  limit.lift_π (pointCone X) x
 
 private lemma point_diagonal_π (x : X) :
     (((pointLimit X ≫ limMap (diagonalNatTrans X)) ≫
@@ -94,16 +94,20 @@ example (x : X) :
     (sections X).map
       ((sheafDiagramEquivalence X AddCommGrpCat).inverse.map (diagonalNatTrans X)) ≠ 𝟙 _ := by
   intro h
+  let M := (sheafDiagramEquivalence X AddCommGrpCat).inverse ⋙
+    (TopCat.Sheaf.forget AddCommGrpCat (TopCat.of X) ⋙
+      (evaluation ((Opens X)ᵒᵖ) AddCommGrpCat).obj (op ⊤))
   let γ := (diagramGlobalSectionsNatIsoLimit X AddCommGrpCat).app (pairDiagram X)
+  have hm : M.map (diagonalNatTrans X) = 𝟙 (M.obj (pairDiagram X)) := h
   have hn := (diagramGlobalSectionsNatIsoLimit X AddCommGrpCat).hom.naturality
     (diagonalNatTrans X)
-  change (sections X).map
-      ((sheafDiagramEquivalence X AddCommGrpCat).inverse.map (diagonalNatTrans X)) ≫ γ.hom =
-    γ.hom ≫ limMap (diagonalNatTrans X) at hn
-  rw [h, Category.id_comp] at hn
+  have hn' : γ.hom = γ.hom ≫ limMap (diagonalNatTrans X) :=
+    (Category.id_comp γ.hom).symm.trans
+      ((congrArg (fun k : M.obj (pairDiagram X) ⟶ M.obj (pairDiagram X) ↦ k ≫ γ.hom)
+        hm).symm.trans hn)
   have hd : limMap (diagonalNatTrans X) = 𝟙 (limit (pairDiagram X)) := by
     apply (cancel_epi γ.hom).1
-    simpa only [Category.comp_id] using hn.symm
+    exact hn'.symm.trans (Category.comp_id γ.hom).symm
   have hv := congrArg
     (fun k : limit (pairDiagram X) ⟶ limit (pairDiagram X) =>
       (((pointLimit X ≫ k) ≫ limit.π (pairDiagram X) x) 1)) hd

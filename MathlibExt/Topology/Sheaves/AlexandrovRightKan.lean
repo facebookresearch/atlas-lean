@@ -33,11 +33,25 @@ instance sheaf_principals_isRightKanExtension (F : TopCat.Sheaf C (TopCat.of X))
   have hUnit : IsIso ((B.op.ranAdjunction C).unit.app F.obj) := by
     rw [← B.sheafAdjunctionCocontinuous_unit_app_hom C
       (⊥ : GrothendieckTopology Xᵒᵖ) (Opens.grothendieckTopology X) F]
+    let e := (B.sheafAdjunctionCocontinuous C
+      (⊥ : GrothendieckTopology Xᵒᵖ) (Opens.grothendieckTopology X)).toEquivalence
+    haveI : IsIso ((B.sheafAdjunctionCocontinuous C
+        (⊥ : GrothendieckTopology Xᵒᵖ) (Opens.grothendieckTopology X)).unit.app F) := by
+      change IsIso (e.unitIso.hom.app F)
+      infer_instance
+    change IsIso ((TopCat.Sheaf.forget C (TopCat.of X)).map
+      ((B.sheafAdjunctionCocontinuous C
+        (⊥ : GrothendieckTopology Xᵒᵖ) (Opens.grothendieckTopology X)).unit.app F))
     infer_instance
   have hKan := (B.op.isIso_ranAdjunction_unit_app_iff F.obj).1 hUnit
   have h := (Functor.isRightKanExtension_iff_precomp
     (F' := F.obj) (G := opOp X) (α := 𝟙 (B.op ⋙ F.obj))).1 hKan
-  simpa only [Functor.whiskerLeft_id', Category.comp_id] using h
+  have hP : opOp X ⋙ B.op = principals X := rfl
+  have hα : (Functor.associator (opOp X) B.op F.obj).hom =
+      𝟙 ((opOp X ⋙ B.op) ⋙ F.obj) := by
+    ext x
+    rfl
+  simpa only [Functor.whiskerLeft_id', Category.comp_id, hα, hP] using h
 
 /-- The native pointwise Kan cone of a sheaf is limiting at every open. -/
 def isLimit_sheafPrincipalKanCone (F : TopCat.Sheaf C (TopCat.of X)) (U : Opens X) :

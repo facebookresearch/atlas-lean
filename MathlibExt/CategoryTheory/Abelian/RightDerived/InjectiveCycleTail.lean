@@ -104,7 +104,7 @@ lemma injectiveResolutionOfExactAbove_ι_f_zero_comp (J : CochainComplex C ℤ)
       (Category.comp_id ((J⟦b⟧).iCycles 0))).trans (shiftCyclesIso_inv_iCycles J b 0)
   change ((translatedCyclesIso J b).inv ≫ (J⟦b⟧).iCycles 0) ≫
     (J.XIsoOfEq (zero_add b)).hom = J.iCycles b
-  exact (Category.assoc (translatedCyclesIso J b).inv (J⟦b⟧).iCycles 0
+  exact (Category.assoc (translatedCyclesIso J b).inv ((J⟦b⟧).iCycles 0)
     (J.XIsoOfEq (zero_add b)).hom).trans (htransport b (zero_add b))
 
 end CochainComplex
