@@ -75,49 +75,20 @@ private theorem coeff_pow_congr {c c' : MvPowerSeries τ R} {n : ℕ}
 
 private theorem coeff_pow_eq_zero_of_degree_lt {c : MvPowerSeries τ R}
     (hc : c.constantCoeff = 0) {l : ℕ} {d : τ →₀ ℕ} (hd : d.degree < l) :
-    coeff d (c ^ l) = 0 := by
-  classical
-  induction l generalizing d with
-  | zero => omega
-  | succ l IH =>
-    rw [pow_succ, coeff_mul]
-    refine Finset.sum_eq_zero fun p hp => ?_
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-    by_cases h1 : p.1.degree < l
-    · rw [IH h1, zero_mul]
-    · have h2 : p.2 = 0 := by
-        by_contra h2
-        have : 1 ≤ p.2.degree := by
-          rcases Nat.eq_zero_or_pos p.2.degree with hz | hpos
-          · exact absurd ((Finsupp.degree_eq_zero_iff p.2).mp hz) h2
-          · exact hpos
-        have hdd : p.1.degree + p.2.degree = d.degree := by
-          rw [← hp, map_add]
-        omega
-      rw [h2, coeff_zero_eq_constantCoeff_apply, hc, mul_zero]
+    coeff d (c ^ l) = 0 :=
+  coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast hd)
+    (le_order_pow_of_constantCoeff_eq_zero l hc))
 
 private theorem coeff_finsuppProd_pow_eq_zero_of_degree_lt {σ' : Type*}
     {c : σ' → MvPowerSeries τ R} (hc : ∀ j, (c j).constantCoeff = 0)
     {m : σ' →₀ ℕ} {d : τ →₀ ℕ} (hd : d.degree < m.degree) :
     coeff d (m.prod fun j l => c j ^ l) = 0 := by
-  classical
-  induction m using Finsupp.induction generalizing d with
-  | zero =>
-    rw [(Finsupp.degree_eq_zero_iff (0 : σ' →₀ ℕ)).mpr rfl] at hd
-    omega
-  | single_add j l m hjm hl IH =>
-    rw [Finsupp.prod_add_index (fun _ _ => pow_zero _) (fun _ _ _ _ => pow_add _ _ _),
-      Finsupp.prod_single_index (h := fun j' l' => c j' ^ l') (pow_zero _), coeff_mul]
-    refine Finset.sum_eq_zero fun p hp => ?_
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-    have hdd : p.1.degree + p.2.degree = d.degree := by
-      rw [← hp, map_add]
-    have hsum : (Finsupp.single j l + m).degree = l + m.degree := by
-      rw [map_add, Finsupp.degree_single]
-    by_cases h1 : p.1.degree < l
-    · rw [coeff_pow_eq_zero_of_degree_lt (hc j) h1, zero_mul]
-    · have h2 : p.2.degree < m.degree := by omega
-      rw [IH h2, mul_zero]
+  have hm : (m.degree : ℕ∞) ≤ (∏ j ∈ m.support, c j ^ m j).order := by
+    rw [Finsupp.degree_apply, Nat.cast_sum]
+    exact (Finset.sum_le_sum fun j _ => le_order_pow_of_constantCoeff_eq_zero (m j) (hc j)).trans
+      (le_order_prod (fun j => c j ^ m j) m.support)
+  rw [Finsupp.prod]
+  exact coeff_of_lt_order (lt_of_lt_of_le (by exact_mod_cast hd) hm)
 
 
 
@@ -127,48 +98,39 @@ private theorem coeff_mul_congr_right {u c c' : MvPowerSeries τ R} {K r : ℕ}
     (hcc : ∀ e : τ →₀ ℕ, e.degree ≤ K → coeff e c = coeff e c')
     {d : τ →₀ ℕ} (hd : d.degree ≤ K + r) :
     coeff d (u * c) = coeff d (u * c') := by
-  classical
-  rw [coeff_mul, coeff_mul]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-  have hdd : p.1.degree + p.2.degree = d.degree := by
-    rw [← hp, map_add]
-  by_cases h1 : p.1.degree < r
-  · rw [hu p.1 h1, zero_mul, zero_mul]
-  · rw [hcc p.2 (by omega)]
+  have hur : (r : ℕ∞) ≤ u.order := nat_le_order hu
+  have hcK : ((K + 1 : ℕ) : ℕ∞) ≤ (c - c').order :=
+    nat_le_order fun e he => by rw [map_sub, hcc e (by omega), sub_self]
+  refine coeff_eq_of_lt_order_sub ?_
+  rw [← mul_sub]
+  refine lt_of_lt_of_le ?_ ((add_le_add hur hcK).trans le_order_mul)
+  exact_mod_cast (by omega : d.degree < r + (K + 1))
+
+/-- Let `1 ≤ N`. If, for every `i ∈ s`, `a i` and `b i` have zero constant coefficient and agree
+in all degrees `< N`, then `∏ i ∈ s, a i` and `∏ i ∈ s, b i` agree in every degree `d` with
+`d.degree ≤ N + #s - 2`. -/
+private theorem coeff_prod_congr {ι : Type*} {a b : ι → MvPowerSeries τ R} {s : Finset ι}
+    {N : ℕ} (hN : 1 ≤ N)
+    (ha : ∀ i ∈ s, (a i).constantCoeff = 0) (hb : ∀ i ∈ s, (b i).constantCoeff = 0)
+    (hab : ∀ i ∈ s, ∀ e : τ →₀ ℕ, e.degree < N → coeff e (a i) = coeff e (b i))
+    {d : τ →₀ ℕ} (hd : d.degree ≤ N + s.card - 2) :
+    coeff d (∏ i ∈ s, a i) = coeff d (∏ i ∈ s, b i) := by
+  have hord := add_nsmul_le_order_prod_sub_prod (n := N) (k := 1)
+    (fun i hi => one_le_order_iff_constCoeff_eq_zero.mpr (ha i hi))
+    (fun i hi => one_le_order_iff_constCoeff_eq_zero.mpr (hb i hi))
+    (fun i hi => nat_le_order fun e he => by rw [map_sub, hab i hi e he, sub_self])
+  refine coeff_eq_of_lt_order_sub (lt_of_lt_of_le ?_ hord)
+  rw [nsmul_one]
+  exact_mod_cast (by omega : d.degree < N + (s.card - 1))
 
 private theorem coeff_pow_sub_congr {c c' : MvPowerSeries τ R} {N : ℕ} (hN : 1 ≤ N)
     (hc : c.constantCoeff = 0) (hc' : c'.constantCoeff = 0)
     (hcc : ∀ e : τ →₀ ℕ, e.degree < N → coeff e c = coeff e c') {l : ℕ}
     {d : τ →₀ ℕ} (hd : d.degree ≤ N + l - 2) :
     coeff d (c ^ l) = coeff d (c' ^ l) := by
-  classical
-  induction l generalizing d with
-  | zero => rw [pow_zero, pow_zero]
-  | succ l IH =>
-    rcases Nat.eq_zero_or_pos l with hl0 | hlpos
-    · subst hl0
-      rw [pow_one, pow_one]
-      exact hcc d (by omega)
-    · have step1 : coeff d (c ^ (l + 1)) = coeff d (c ^ l * c') := by
-        rw [pow_succ]
-        have hvanish : ∀ e : τ →₀ ℕ, e.degree < l → coeff e (c ^ l) = 0 :=
-          fun e he => coeff_pow_eq_zero_of_degree_lt hc he
-        exact coeff_mul_congr_right (K := N - 1) (r := l) hvanish
-          (fun e he => hcc e (by omega)) (by omega)
-      have step2 : coeff d (c ^ l * c') = coeff d (c' ^ l * c') := by
-        rw [mul_comm (c ^ l) c', mul_comm (c' ^ l) c']
-        have hvanish : ∀ e : τ →₀ ℕ, e.degree < 1 → coeff e c' = 0 := by
-          intro e he
-          have he0 : e = 0 := by
-            rcases Nat.eq_zero_or_pos e.degree with hz | hpos
-            · exact (Finsupp.degree_eq_zero_iff e).mp hz
-            · omega
-          subst he0
-          rw [coeff_zero_eq_constantCoeff_apply, hc']
-        exact coeff_mul_congr_right (K := N + l - 2) (r := 1) hvanish
-          (fun e he => IH he) (by omega)
-      rw [step1, step2, ← pow_succ]
+  have h := coeff_prod_congr (s := Finset.range l) (a := fun _ => c) (b := fun _ => c') hN
+    (fun _ _ => hc) (fun _ _ => hc') (fun _ _ => hcc) (d := d) (by rwa [Finset.card_range])
+  rwa [Finset.prod_const, Finset.prod_const, Finset.card_range] at h
 
 private theorem coeff_finsuppProd_pow_sub_congr {σ' : Type*} {c c' : σ' → MvPowerSeries τ R}
     {N : ℕ} (hN : 1 ≤ N)
@@ -176,32 +138,11 @@ private theorem coeff_finsuppProd_pow_sub_congr {σ' : Type*} {c c' : σ' → Mv
     (hcc : ∀ j, ∀ e : τ →₀ ℕ, e.degree < N → coeff e (c j) = coeff e (c' j))
     {m : σ' →₀ ℕ} {d : τ →₀ ℕ} (hd : d.degree ≤ N + m.degree - 2) :
     coeff d (m.prod fun j l => c j ^ l) = coeff d (m.prod fun j l => c' j ^ l) := by
-  classical
-  induction m using Finsupp.induction generalizing d with
-  | zero => rw [Finsupp.prod_zero_index, Finsupp.prod_zero_index]
-  | single_add j l m hjm hl IH =>
-    have hsum : (Finsupp.single j l + m).degree = l + m.degree := by
-      rw [map_add, Finsupp.degree_single]
-    rw [hsum] at hd
-    rw [Finsupp.prod_add_index (fun _ _ => pow_zero _) (fun _ _ _ _ => pow_add _ _ _),
-      Finsupp.prod_add_index (fun _ _ => pow_zero _) (fun _ _ _ _ => pow_add _ _ _),
-      Finsupp.prod_single_index (h := fun j' l' => c j' ^ l') (pow_zero _),
-      Finsupp.prod_single_index (h := fun j' l' => c' j' ^ l') (pow_zero _)]
-    have step1 : coeff d ((c j) ^ l * m.prod fun j' l' => c j' ^ l')
-        = coeff d ((c' j) ^ l * m.prod fun j' l' => c j' ^ l') := by
-      rw [mul_comm ((c j) ^ l) _, mul_comm ((c' j) ^ l) _]
-      have hvanish : ∀ e : τ →₀ ℕ, e.degree < m.degree →
-          coeff e (m.prod fun j' l' => c j' ^ l') = 0 :=
-        fun e he => coeff_finsuppProd_pow_eq_zero_of_degree_lt hc he
-      exact coeff_mul_congr_right (K := N + l - 2) (r := m.degree) hvanish
-        (fun e he => coeff_pow_sub_congr hN (hc j) (hc' j) (hcc j) he) (by omega)
-    have step2 : coeff d ((c' j) ^ l * m.prod fun j' l' => c j' ^ l')
-        = coeff d ((c' j) ^ l * m.prod fun j' l' => c' j' ^ l') := by
-      have hvanish : ∀ e : τ →₀ ℕ, e.degree < l → coeff e ((c' j) ^ l) = 0 :=
-        fun e he => coeff_pow_eq_zero_of_degree_lt (hc' j) he
-      exact coeff_mul_congr_right (K := N + m.degree - 2) (r := l) hvanish
-        (fun e he => IH he) (by omega)
-    rw [step1, step2]
+  have h := coeff_prod_congr (s := m.support.sigma fun j => Finset.range (m j))
+    (a := fun x => c x.1) (b := fun x => c' x.1) hN (fun x _ => hc x.1) (fun x _ => hc' x.1)
+    (fun x _ => hcc x.1) (d := d)
+    (by simpa only [Finset.card_sigma, Finset.card_range, ← Finsupp.degree_apply] using hd)
+  simpa only [Finsupp.prod, Finset.prod_sigma, Finset.prod_const, Finset.card_range] using h
 
 end CoeffCongr
 

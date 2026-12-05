@@ -47,20 +47,26 @@ imposed as the source's proofs of its Theorems 2.1 and 2.2 impose them:
   on `[0, T] × [0, ∞)`, its strip function (the source's `u_{1+3k}, u_{2+3k}, u_{3+3k}` of
   (4.47)). The strip function of strip `0` has inflow `(S_b, I_b, R_b)`; that of strip `j + 1` has
   as inflow the jump applied to the value of the strip function of strip `j` at the vaccination
-  age, which is the limit of `(S, I, R)` along the characteristic that reaches age `ā_{j+1}` from
-  below (the source's (4.50)). The force of infection is that of the whole density `I`;
+  age `ā_{j+1}` (the source's (4.50)). For increasing positive vaccination ages and every time
+  `0 < t ≤ T`, the values of `(S, I, R)` at `ā_{j+1}` are the jump applied to their limits along
+  the characteristic that reaches `ā_{j+1}` from below (`IsAgeTargetedSolution.jump_at_age`). The
+  force of infection is that of the whole density `I`;
 * for the time-targeted policy, set `t̄₀ = 0`. On each slab `[t̄_k, t̄_{k+1})` (the last one
   `[t̄_N, T]`), the solution is the time-shifted density of a solution on
   `[0, t̄_{k+1} - t̄_k] × [0, ∞)` (on `[0, T - t̄_N] × [0, ∞)` for the last), its slab function,
   continuous in time in `L¹(ℝ⁺)` on that closed interval. The slab function of slab `0` starts
   from `(S₀, I₀, R₀)`, and that of slab `j + 1` from the jump applied to the final profile of the
-  slab function of slab `j` (the source's (4.51)). So the solution is right-continuous in time,
-  and its value at `t̄_k` is the profile after the campaign.
+  slab function of slab `j` (the source's (4.51)). For increasing campaign times in `(0, T]`,
+  slab `k` is `[t̄_k, t̄_{k+1})`, and `[t̄_N, T]` for the last one (`slab_castSucc`, `slab_last`):
+  it contains the campaign time `t̄_k`, where the solution is given by the slab function of slab
+  `k` at its initial time, the profile after the campaign.
 
 For the age-targeted policy, `(S, I, R)` itself is continuous in time in `L¹(ℝ⁺)` on `[0, T]`.
-For the linear problem of each compartment, with the other densities fixed, the source's §4.2
-identifies its distributional solution with the solution along characteristics (formula
-(4.9)), which is how both notions agree.
+For the linear problem of one compartment, with the other densities fixed, the source's
+Lemma 4.5 (SP.1) states, under its hypotheses (f), (g), (m) of §4.2, for initial data in
+`(L¹ ∩ BV)([0, ∞))` and inflows of locally bounded variation, that the formula along
+characteristics (its (4.9)) solves the problem in the sense of distributions (its
+Definition 4.3), and §4.2 states that it is the unique such solution.
 
 Norms in `L¹([0, ∞))` are `eLpNorm · 1 (volume.restrict (Ici 0))`, and `MemLp · 1` is
 membership in `L¹`.
@@ -69,7 +75,7 @@ membership in `L¹`.
 
 * `TransmissionBounds Λinf ΛL κ` is the source's hypothesis (λ), (2.2)–(2.3), on the kernel `κ`;
 * `RateBounds T Rinf RL R1 φ` is the source's hypothesis (dr), (2.4)–(2.6), for one of the rates
-  `d_S, d_I, d_R, r_I`, with `IsCaratheodory` its Definition 4.2;
+  `d_S, d_I, d_R, r_I`, with `IsCaratheodory` its Definition 4.2, items 1 and 2;
 * `IsInitialProfile` and `IsInflow` are its hypothesis (IB), (2.7), for one compartment;
 * `IsAgeControl` and `IsTimeControl` are its controls, of bounded variation with values in
   `[0, 1]`. The source writes `ν ∈ BV(𝕀; [0, 1]^N)` for the time-targeted control as for the
@@ -127,12 +133,12 @@ def Rates.shiftTime (m : Rates) (d : ℝ) : Rates where
   deathR t a := m.deathR (d + t) a
   recovery t a := m.recovery (d + t) a
 
+-- For a kernel continuous on the quadrant, the essential supremum of `|λ|` there is its supremum,
+-- so the bound `M` below stands for the source's `‖λ‖_{L^∞}`.
 /-- **Hypothesis (λ) on the transmission kernel** (Colombo and Garavello 2019, (2.2)–(2.3)), with
-constants `Λinf, ΛL > 0`: the kernel `λ` is
-continuous on `[0, ∞) × [0, ∞)`; `‖λ‖_{L^∞} + TV(λ(·, a'); [0, ∞)) ≤ Λinf` for every `a' ≥ 0`,
-written with a bound `M` of `|λ|` on the quadrant (for a continuous kernel the essential supremum
-on the quadrant is the supremum); and `|λ(a₁, a') - λ(a₂, a')| ≤ ΛL |a₁ - a₂|` for all
-`a₁, a₂, a' ≥ 0`. -/
+constants `Λinf, ΛL > 0`: the kernel `λ` is continuous on `[0, ∞) × [0, ∞)`;
+`‖λ‖_{L^∞} + TV(λ(·, a'); [0, ∞)) ≤ Λinf` for every `a' ≥ 0`, written with a bound `M` of `|λ|`
+on the quadrant; and `|λ(a₁, a') - λ(a₂, a')| ≤ ΛL |a₁ - a₂|` for all `a₁, a₂, a' ≥ 0`. -/
 def TransmissionBounds (Λinf ΛL : ℝ) (κ : ℝ → ℝ → ℝ) : Prop :=
   0 < Λinf ∧ 0 < ΛL ∧ ContinuousOn (Function.uncurry κ) (Ici 0 ×ˢ Ici 0) ∧
     (∃ M : ℝ, (∀ a a', 0 ≤ a → 0 ≤ a' → |κ a a'| ≤ M) ∧
@@ -140,17 +146,17 @@ def TransmissionBounds (Λinf ΛL : ℝ) (κ : ℝ → ℝ → ℝ) : Prop :=
         ENNReal.ofReal Λinf) ∧
     ∀ a₁ a₂ a', 0 ≤ a₁ → 0 ≤ a₂ → 0 ≤ a' → |κ a₁ a' - κ a₂ a'| ≤ ΛL * |a₁ - a₂|
 
+-- For real functions, almost-everywhere strong measurability on `[0, T]` is Lebesgue
+-- measurability there, the source's notion.
 /-- **Carathéodory function** on `[0, T] × [0, ∞)` (Colombo and Garavello 2019, Definition 4.2,
-items 1 and 2): `t ↦ φ(t, a)` is almost everywhere measurable on `[0, T]` (Lebesgue measurable
-there) for every `a ≥ 0`, and `a ↦ φ(t, a)` is continuous on `[0, ∞)` for almost every
-`t ∈ [0, T]`. -/
+items 1 and 2): `t ↦ φ(t, a)` is almost everywhere strongly measurable on `[0, T]` for every
+`a ≥ 0`, and `a ↦ φ(t, a)` is continuous on `[0, ∞)` for almost every `t ∈ [0, T]`. -/
 def IsCaratheodory (T : ℝ) (φ : ℝ → ℝ → ℝ) : Prop :=
   (∀ a, 0 ≤ a → AEStronglyMeasurable (fun t => φ t a) (volume.restrict (Icc 0 T))) ∧
     ∀ᵐ t ∂(volume.restrict (Icc 0 T)), ContinuousOn (φ t) (Ici 0)
 
 -- Item 3 of Definition 4.2 of Colombo and Garavello (2019) (local bounds and local Lipschitz
--- bounds in age) follows
--- from the global bounds (2.4)–(2.5) of `RateBounds`.
+-- bounds in age) follows from the global bounds (2.4)–(2.5) of `RateBounds`.
 
 /-- **Hypothesis (dr) on a rate** (Colombo and Garavello 2019, (2.4)–(2.6)), for one rate `φ` (one
 of `d_S, d_I, d_R, r_I`), with constants `Rinf, RL, R1 > 0`:
@@ -296,6 +302,8 @@ the horizon `T` for `k = N`. -/
 def slabEnd (T : ℝ) {N : ℕ} (times : Fin N → ℝ) : Fin (N + 1) → ℝ :=
   Fin.snoc times T
 
+-- Each slab function is continuous in time in `L¹` on its closed interval, so a time-targeted
+-- solution is right-continuous in time in `L¹`, with a possible jump at each campaign time.
 /-- **Solution of the age-structured SIR model with time-targeted vaccination.** `(S, I, R)`
 solves the nonlocal age-structured SIR model on `[0, T] × [0, ∞)` with rates `m`, inflows
 `S_b, I_b, R_b` at age `0`, initial profiles `S₀, I₀, R₀`, and the time-targeted vaccination
@@ -358,9 +366,106 @@ def IsInitialProfileBoundedBy (K : ℝ) (u₀ : ℝ → ℝ) : Prop :=
     eVariationOn u₀ (Ici 0) ≤ ENNReal.ofReal K
 
 /-- **Slab `k`** of the time-targeted policy, as a set of times: `d_k ≤ t ≤ T` and `t < times j` for
-every `j ≥ k`, where `d_k = slabStart times k`; that is `[d_k, times k)` for `k < N`, and `[d_N, T]`
-for `k = N`. -/
+every `j ≥ k`, where `d_k = slabStart times k`. For campaign times as in `IsCampaignTimes T times`
+it is `[d_k, times k)` for `k < N` (`slab_castSucc`), and it is `[d_N, T]` for `k = N`
+(`slab_last`). -/
 def slab (T : ℝ) {N : ℕ} (times : Fin N → ℝ) (k : Fin (N + 1)) : Set ℝ :=
   {t | slabStart times k ≤ t ∧ t ≤ T ∧ ∀ j : Fin N, k.val ≤ j.val → t < times j}
+
+-- For increasing campaign times in `(0, T]`, slab `j` (for `j < N`) is
+-- `[slabStart times j, times j)`.
+theorem slab_castSucc {T : ℝ} {N : ℕ} {times : Fin N → ℝ} (h : IsCampaignTimes T times)
+    (j : Fin N) : slab T times j.castSucc = Ico (slabStart times j.castSucc) (times j) := by
+  ext t
+  change (_ ∧ _ ∧ _) ↔ _
+  rw [mem_Ico]
+  constructor
+  · rintro ⟨h1, -, h3⟩
+    exact ⟨h1, h3 j (by rw [Fin.val_castSucc])⟩
+  · rintro ⟨h1, h2⟩
+    refine ⟨h1, h2.le.trans (h.2 j).2, fun j' hj' => h2.trans_le (h.1.monotone ?_)⟩
+    rw [Fin.val_castSucc] at hj'
+    exact Fin.le_def.2 hj'
+
+-- The last slab is `[slabStart times (Fin.last N), T]`.
+theorem slab_last (T : ℝ) {N : ℕ} (times : Fin N → ℝ) :
+    slab T times (Fin.last N) = Icc (slabStart times (Fin.last N)) T := by
+  ext t
+  change (_ ∧ _ ∧ _) ↔ _
+  rw [mem_Icc]
+  constructor
+  · rintro ⟨h1, h2, -⟩
+    exact ⟨h1, h2⟩
+  · rintro ⟨h1, h2⟩
+    refine ⟨h1, h2, fun j hj => absurd j.isLt ?_⟩
+    rw [Fin.val_last] at hj
+    omega
+
+-- The balance terms add up to `-d_S S - d_I I - d_R R`: the infection terms cancel.
+theorem sourceS_add_sourceI_add_sourceR (m : Rates) (Φ S I R : ℝ → ℝ → ℝ) (t a : ℝ) :
+    sourceS m Φ S t a + sourceI m Φ S I t a + sourceR m I R t a =
+      -(m.deathS t a * S t a) - m.deathI t a * I t a - m.deathR t a * R t a := by
+  simp only [sourceS, sourceI, sourceR]
+  ring
+
+-- The jump condition of the age-targeted policy at the vaccination age `ages j`, at every time
+-- `0 < t ≤ T`, for increasing positive vaccination ages: the values `(Sj, Ij, Rj)` before
+-- vaccination are the limits of `(S, I, R)` along the characteristic that reaches `ages j` from
+-- below, and the values at `ages j` are `((1 - η_j(t)) Sj, Ij, Rj + η_j(t) Sj)`.
+theorem IsAgeTargetedSolution.jump_at_age {T : ℝ} {m : Rates} {Sb Ib Rb : ℝ → ℝ} {N : ℕ}
+    {ages : Fin N → ℝ} {η : Fin N → ℝ → ℝ} {S₀ I₀ R₀ : ℝ → ℝ} {S I R : ℝ → ℝ → ℝ}
+    (h : IsAgeTargetedSolution T m Sb Ib Rb ages η S₀ I₀ R₀ S I R)
+    (hages : IsVaccinationAges ages) (j : Fin N) {t : ℝ} (ht : 0 < t) (hT : t ≤ T) :
+    ∃ Sj Ij Rj : ℝ,
+      Tendsto (fun h => S (t - h) (ages j - h)) (𝓝[>] 0) (𝓝 Sj) ∧
+      Tendsto (fun h => I (t - h) (ages j - h)) (𝓝[>] 0) (𝓝 Ij) ∧
+      Tendsto (fun h => R (t - h) (ages j - h)) (𝓝[>] 0) (𝓝 Rj) ∧
+      S t (ages j) = (1 - η j t) * Sj ∧ I t (ages j) = Ij ∧ R t (ages j) = Rj + η j t * Sj := by
+  obtain ⟨-, -, Ss, Is, Rs, hsol, hasm⟩ := h
+  set c := stripStart ages j.castSucc with hc
+  have hcj : c < ages j := by
+    rcases Fin.eq_zero_or_eq_succ j.castSucc with h0 | ⟨i, hi⟩
+    · rw [hc, h0]
+      simpa [stripStart] using hages.2 j
+    · rw [hc, hi]
+      simp only [stripStart, Fin.cons_succ]
+      refine hages.1 (Fin.lt_def.2 ?_)
+      have := congrArg Fin.val hi
+      simp only [Fin.val_castSucc, Fin.val_succ] at this
+      omega
+  have hL : 0 < ages j - c := sub_pos.2 hcj
+  have hstart : stripStart ages j.succ = ages j := by simp [stripStart]
+  -- near the vaccination age, the solution is the strip function of strip `j`
+  have hev : ∀ᶠ h in 𝓝[>] (0 : ℝ),
+      S (t - h) (ages j - h) = Ss j.castSucc (t - h) (ages j - c - h) ∧
+      I (t - h) (ages j - h) = Is j.castSucc (t - h) (ages j - c - h) ∧
+      R (t - h) (ages j - h) = Rs j.castSucc (t - h) (ages j - c - h) := by
+    filter_upwards [Ioo_mem_nhdsGT (lt_min ht hL)] with h hh
+    have h0 : 0 < h := hh.1
+    have h1 : h < t := hh.2.trans_le (min_le_left _ _)
+    have h2 : h < ages j - c := hh.2.trans_le (min_le_right _ _)
+    have hk : ∀ j' : Fin N, j.castSucc.val ≤ j'.val → ages j - h < ages j' := by
+      intro j' hj'
+      have hjj : j ≤ j' := Fin.le_def.2 (by simpa using hj')
+      exact (sub_lt_self _ hh.1).trans_le (hages.1.monotone hjj)
+    have hcle : stripStart ages j.castSucc ≤ ages j - h := by rw [← hc]; linarith
+    obtain ⟨hS, hI, hR⟩ := hasm j.castSucc (t - h) (ages j - h) (by linarith) (by linarith)
+      hcle hk
+    rw [show ages j - h - c = ages j - c - h by ring] at hS hI hR
+    exact ⟨hS, hI, hR⟩
+  obtain ⟨hsS, hsI, hsR⟩ := hsol j.castSucc
+  obtain ⟨hS1, hI1, hR1⟩ := hsol j.succ
+  obtain ⟨hS, hI, hR⟩ := hasm j.succ t (ages j) ht.le hT hstart.le fun j' hj' =>
+    hages.1 (Fin.lt_def.2 (by simp only [Fin.val_succ] at hj'; omega))
+  refine ⟨Ss j.castSucc t (ages j - c), Is j.castSucc t (ages j - c),
+    Rs j.castSucc t (ages j - c), ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (hsS.tendsto_along_characteristic ht hT hL).congr' (hev.mono fun h hh => hh.1.symm)
+  · exact (hsI.tendsto_along_characteristic ht hT hL).congr'
+      (hev.mono fun h hh => hh.2.1.symm)
+  · exact (hsR.tendsto_along_characteristic ht hT hL).congr'
+      (hev.mono fun h hh => hh.2.2.symm)
+  · rw [hS, hstart, sub_self, hS1.boundary t ht hT, Fin.cases_succ]
+  · rw [hI, hstart, sub_self, hI1.boundary t ht hT, Fin.cases_succ]
+  · rw [hR, hstart, sub_self, hR1.boundary t ht hT, Fin.cases_succ]
 
 end Domains.Biology.Epidemiology.AgeStructuredSIRVaccination
