@@ -73,10 +73,17 @@ theorem leftDerivedFunctorMinusComp_fac_app (K : CochainComplex.Minus C) :
     (F ⋙ G).leftDerivedFunctorMinusCounit (CochainComplex.Minus.quasiIso C)
     (F.leftDerivedFunctorMinus ⋙ G.leftDerivedFunctorMinus)
     (F.leftDerivedFunctorMinusCompCounit G) K).trans ?_
-  change (𝟙 _ ≫ (G.leftDerivedFunctorMinus.map
-    (F.leftDerivedFunctorMinusCounit.app K) ≫ (𝟙 _ ≫
-      G.leftDerivedFunctorMinusCounit.app (F.mapCochainComplexMinus.obj K)))) = _
-  simp only [Category.id_comp]
+  let X := G.leftDerivedFunctorMinus.obj
+    (F.leftDerivedFunctorMinus.obj ((DerivedCategory.Minus.Q C).obj K))
+  let Y := G.leftDerivedFunctorMinus.obj
+    ((DerivedCategory.Minus.Q D).obj (F.mapCochainComplexMinus.obj K))
+  let Z := (DerivedCategory.Minus.Q E).obj
+    (G.mapCochainComplexMinus.obj (F.mapCochainComplexMinus.obj K))
+  let a : X ⟶ Y := G.leftDerivedFunctorMinus.map (F.leftDerivedFunctorMinusCounit.app K)
+  let b : Y ⟶ Z := G.leftDerivedFunctorMinusCounit.app (F.mapCochainComplexMinus.obj K)
+  change 𝟙 X ≫ (a ≫ (𝟙 Y ≫ b)) = a ≫ b
+  exact (Category.id_comp (a ≫ (𝟙 Y ≫ b))).trans
+    (congrArg (fun f => a ≫ f) (Category.id_comp b))
 
 variable {F G}
 
@@ -123,18 +130,23 @@ theorem leftDerivedFunctorMinusComp_naturality_source
   have hk : k ≫ cFG = L.map cF ≫ cG := F.leftDerivedFunctorMinusComp_fac_app G K
   have hk' : k' ≫ cFG' = L.map cF' ≫ cG' := F'.leftDerivedFunctorMinusComp_fac_app G K
   change (L.map t ≫ k') ≫ cFG' = (k ≫ δ) ≫ cFG'
-  calc
-    _ = L.map t ≫ (k' ≫ cFG') := Category.assoc _ _ _
-    _ = L.map t ≫ (L.map cF' ≫ cG') := congrArg (fun f => L.map t ≫ f) hk'
-    _ = L.map (t ≫ cF') ≫ cG' := by simp only [Functor.map_comp, Category.assoc]
-    _ = L.map (cF ≫ u) ≫ cG' := congrArg (fun f => L.map f ≫ cG') ht
-    _ = L.map cF ≫ (L.map u ≫ cG') := by simp only [Functor.map_comp, Category.assoc]
-    _ = L.map cF ≫ (cG ≫ v) := congrArg (fun f => L.map cF ≫ f) hu
-    _ = (L.map cF ≫ cG) ≫ v := (Category.assoc _ _ _).symm
-    _ = (k ≫ cFG) ≫ v := congrArg (fun f => f ≫ v) hk.symm
-    _ = k ≫ (cFG ≫ v) := Category.assoc _ _ _
-    _ = k ≫ (δ ≫ cFG') := congrArg (fun f => k ≫ f) hv.symm
-    _ = _ := (Category.assoc _ _ _).symm
+  have hmul₁ : L.map t ≫ (L.map cF' ≫ cG') = L.map (t ≫ cF') ≫ cG' :=
+    (Category.assoc (L.map t) (L.map cF') cG').symm.trans
+      (congrArg (fun f => f ≫ cG') (L.map_comp t cF').symm)
+  have hmul₂ : L.map (cF ≫ u) ≫ cG' = L.map cF ≫ (L.map u ≫ cG') :=
+    (congrArg (fun f => f ≫ cG') (L.map_comp cF u)).trans
+      (Category.assoc (L.map cF) (L.map u) cG')
+  exact (Category.assoc (L.map t) k' cFG').trans
+    ((congrArg (fun f => L.map t ≫ f) hk').trans
+      (hmul₁.trans
+        ((congrArg (fun f => L.map f ≫ cG') ht).trans
+          (hmul₂.trans
+            ((congrArg (fun f => L.map cF ≫ f) hu).trans
+              ((Category.assoc (L.map cF) cG v).symm.trans
+                ((congrArg (fun f => f ≫ v) hk.symm).trans
+                  ((Category.assoc k cFG v).trans
+                    ((congrArg (fun f => k ≫ f) hv.symm).trans
+                      (Category.assoc k δ cFG').symm)))))))))
 
 /-- Changing the target coefficient functor commutes with the canonical
 composition map. The square uses derived-transformation naturality along
@@ -181,17 +193,16 @@ theorem leftDerivedFunctorMinusComp_naturality_target
   have hk : k ≫ cFG = L.map cF ≫ cG := F.leftDerivedFunctorMinusComp_fac_app G K
   have hk' : k' ≫ cFG' = L'.map cF ≫ cG' := F.leftDerivedFunctorMinusComp_fac_app G' K
   change (t ≫ k') ≫ cFG' = (k ≫ δ) ≫ cFG'
-  calc
-    _ = t ≫ (k' ≫ cFG') := Category.assoc _ _ _
-    _ = t ≫ (L'.map cF ≫ cG') := congrArg (fun f => t ≫ f) hk'
-    _ = (t ≫ L'.map cF) ≫ cG' := (Category.assoc _ _ _).symm
-    _ = (L.map cF ≫ u) ≫ cG' := congrArg (fun f => f ≫ cG') ht
-    _ = L.map cF ≫ (u ≫ cG') := Category.assoc _ _ _
-    _ = L.map cF ≫ (cG ≫ v) := congrArg (fun f => L.map cF ≫ f) hu
-    _ = (L.map cF ≫ cG) ≫ v := (Category.assoc _ _ _).symm
-    _ = (k ≫ cFG) ≫ v := congrArg (fun f => f ≫ v) hk.symm
-    _ = k ≫ (cFG ≫ v) := Category.assoc _ _ _
-    _ = k ≫ (δ ≫ cFG') := congrArg (fun f => k ≫ f) hv.symm
-    _ = _ := (Category.assoc _ _ _).symm
+  exact (Category.assoc t k' cFG').trans
+    ((congrArg (fun f => t ≫ f) hk').trans
+      ((Category.assoc t (L'.map cF) cG').symm.trans
+        ((congrArg (fun f => f ≫ cG') ht).trans
+          ((Category.assoc (L.map cF) u cG').trans
+            ((congrArg (fun f => L.map cF ≫ f) hu).trans
+              ((Category.assoc (L.map cF) cG v).symm.trans
+                ((congrArg (fun f => f ≫ v) hk.symm).trans
+                  ((Category.assoc k cFG v).trans
+                    ((congrArg (fun f => k ≫ f) hv.symm).trans
+                      (Category.assoc k δ cFG').symm)))))))))
 
 end CategoryTheory.Functor
