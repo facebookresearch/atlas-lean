@@ -271,32 +271,32 @@ theorem contDiffAt_endemicI (hb : ContDiffAt ℝ n P.b x₁) (hα : ContDiffAt �
 
 -- The host invasion fitness, as a function of the resident and mutant host traits with the
 -- pathogen trait fixed, is `C²` near `(x₁, x₁)`.
-theorem contDiffAt_hostFitness (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
-    (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) (hβ0 : P.β (x₁ - x₂) ≠ 0) :
-    ContDiffAt ℝ 2 (fun p : ℝ × ℝ => P.hostFitness p.2 p.1 x₂) (x₁, x₁) := by
+theorem contDiffAt_hostFitness (hb : ContDiffAt ℝ n P.b x₁) (hα : ContDiffAt ℝ n P.α x₂)
+    (hβ : ContDiffAt ℝ n P.β (x₁ - x₂)) (hβ0 : P.β (x₁ - x₂) ≠ 0) :
+    ContDiffAt ℝ n (fun p : ℝ × ℝ => P.hostFitness p.2 p.1 x₂) (x₁, x₁) := by
   have hS := (contDiffAt_endemicS hb hα hβ hβ0).comp (x₁, x₁)
-    (contDiffAt_fst.prodMk contDiffAt_const : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => (p.1, x₂))
+    (contDiffAt_fst.prodMk contDiffAt_const : ContDiffAt ℝ n (fun p : ℝ × ℝ => (p.1, x₂))
       (x₁, x₁))
   have hI := (contDiffAt_endemicI hb hα hβ hβ0).comp (x₁, x₁)
-    (contDiffAt_fst.prodMk contDiffAt_const : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => (p.1, x₂))
+    (contDiffAt_fst.prodMk contDiffAt_const : ContDiffAt ℝ n (fun p : ℝ × ℝ => (p.1, x₂))
       (x₁, x₁))
-  have b' : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => P.b p.2) (x₁, x₁) := hb.comp _ contDiffAt_snd
-  have c' : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => P.β (p.2 - x₂)) (x₁, x₁) :=
+  have b' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.b p.2) (x₁, x₁) := hb.comp _ contDiffAt_snd
+  have c' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (p.2 - x₂)) (x₁, x₁) :=
     hβ.comp (x₁, x₁) (contDiffAt_snd.sub contDiffAt_const)
   exact (b'.sub (c'.mul hI)).sub (contDiffAt_const.add (contDiffAt_const.mul (hS.add hI)))
 
 -- Likewise for the pathogen invasion fitness, with the host trait fixed, near `(x₂, x₂)`.
-theorem contDiffAt_pathogenFitness (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
-    (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) (hβ0 : P.β (x₁ - x₂) ≠ 0) :
-    ContDiffAt ℝ 2 (fun p : ℝ × ℝ => P.pathogenFitness p.2 x₁ p.1) (x₂, x₂) := by
+theorem contDiffAt_pathogenFitness (hb : ContDiffAt ℝ n P.b x₁) (hα : ContDiffAt ℝ n P.α x₂)
+    (hβ : ContDiffAt ℝ n P.β (x₁ - x₂)) (hβ0 : P.β (x₁ - x₂) ≠ 0) :
+    ContDiffAt ℝ n (fun p : ℝ × ℝ => P.pathogenFitness p.2 x₁ p.1) (x₂, x₂) := by
   have hS := (contDiffAt_endemicS hb hα hβ hβ0).comp (x₂, x₂)
-    (contDiffAt_const.prodMk contDiffAt_fst : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => (x₁, p.1))
+    (contDiffAt_const.prodMk contDiffAt_fst : ContDiffAt ℝ n (fun p : ℝ × ℝ => (x₁, p.1))
       (x₂, x₂))
   have hI := (contDiffAt_endemicI hb hα hβ hβ0).comp (x₂, x₂)
-    (contDiffAt_const.prodMk contDiffAt_fst : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => (x₁, p.1))
+    (contDiffAt_const.prodMk contDiffAt_fst : ContDiffAt ℝ n (fun p : ℝ × ℝ => (x₁, p.1))
       (x₂, x₂))
-  have a' : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => P.α p.2) (x₂, x₂) := hα.comp _ contDiffAt_snd
-  have c' : ContDiffAt ℝ 2 (fun p : ℝ × ℝ => P.β (x₁ - p.2)) (x₂, x₂) :=
+  have a' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.α p.2) (x₂, x₂) := hα.comp _ contDiffAt_snd
+  have c' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (x₁ - p.2)) (x₂, x₂) :=
     hβ.comp (x₂, x₂) (contDiffAt_const.sub contDiffAt_snd)
   exact ((c'.mul hS).sub a').sub (contDiffAt_const.add (contDiffAt_const.mul (hS.add hI)))
 
@@ -713,6 +713,64 @@ theorem pathogenBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ
   exact k₃ e he (h.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
 
 end Classification
+
+/-! ### Invasion and replacement of a non-singular resident -/
+
+section Replacement
+
+/-- **An invading nearby mutant cannot be invaded back.** Let `s : ℝ → ℝ → ℝ` be an invasion
+fitness, `s x y` the per-capita growth rate of a rare mutant `y` in a resident population `x`,
+that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s t t = 0`), and has
+nonzero fitness gradient `∂s/∂y (x, x) ≠ 0`. Then there is `δ > 0` such that
+`s x y * s y x < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident cannot
+be invaded by it.
+
+Source: Yang, Ma and Zu (2022), proof of Proposition 2, equations (39)–(40). -/
+theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
+    (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
+    (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :
+    ∃ δ > 0, ∀ y, 0 < |y - x| → |y - x| < δ → s x y * s y x < 0 := by
+  have hF := hs.hasFDerivAt
+  set L := fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x)
+  have hy : HasDerivAt (fun y => s x y) (L (0, 1)) x :=
+    hF.comp_hasDerivAt (f := fun y : ℝ => (x, y)) x
+      ((hasDerivAt_const x x).prodMk (hasDerivAt_id x))
+  have hr : HasDerivAt (fun t => s t x) (L (1, 0)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, x)) x
+      ((hasDerivAt_id x).prodMk (hasDerivAt_const x x))
+  have hd : HasDerivAt (fun t => s t t) (L (1, 1)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, t)) x ((hasDerivAt_id x).prodMk (hasDerivAt_id x))
+  have hd0 : HasDerivAt (fun t => s t t) 0 x :=
+    (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hdiag.mono fun t ht => ht)
+  have h11 : L (1, 1) = 0 := hd.unique hd0
+  have hsplit : L (1, 0) = -L (0, 1) := by
+    have e : ((1 : ℝ), (1 : ℝ)) = (1, 0) + (0, 1) := by ext <;> simp
+    rw [e, map_add] at h11
+    linarith
+  have hD' : L (0, 1) ≠ 0 := by
+    have : fitnessGradient s x = L (0, 1) := hy.deriv
+    rwa [this] at hD
+  have hsx : s x x = 0 := hdiag.self_of_nhds
+  have hneg : L (0, 1) * L (1, 0) < 0 := by
+    rw [hsplit]
+    have := pow_pos (abs_pos.2 hD') 2
+    rw [sq_abs] at this
+    nlinarith
+  have hlim := (hasDerivAt_iff_tendsto_slope.1 hy).mul (hasDerivAt_iff_tendsto_slope.1 hr)
+  have hev := hlim.eventually (gt_mem_nhds hneg)
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨δ, hδ, hδ'⟩ := hev
+  refine ⟨δ, hδ, fun y hy0 hyδ => ?_⟩
+  have hne : y ≠ x := fun h => by simp [h] at hy0
+  have h1 := hδ' (by rwa [Real.dist_eq]) hne
+  simp only [slope_def_field, hsx, sub_zero] at h1
+  have hyx : y - x ≠ 0 := sub_ne_zero.2 hne
+  have e : s x y * s y x = s x y / (y - x) * (s y x / (y - x)) * (y - x) ^ 2 := by
+    field_simp
+  rw [e]
+  exact mul_neg_of_neg_of_pos h1 (by positivity)
+
+end Replacement
 
 /-! ### Loss of convergence stability -/
 
