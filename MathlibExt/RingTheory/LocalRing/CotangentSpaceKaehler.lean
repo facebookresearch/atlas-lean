@@ -23,7 +23,11 @@ inverse induced by the derivation `r ↦ [r - c(r)]`, where `c(r) ∈ k` lifts t
 ## Main results
 
 * `IsLocalRing.cotangentSpaceEquivTensorKaehler`.
+* `IsLocalRing.rank_cotangentSpace_eq_rank_tensorKaehler`.
 * `IsLocalRing.finrank_cotangentSpace_eq_finrank_tensorKaehler`.
+
+Reference: the Stacks project, version of 14 July 2026 (commit `4ac4815`), Tag 0B2E (the algebra
+step of its proof, for a local ring with residue field `k`).
 -/
 
 @[expose] public noncomputable section
@@ -38,11 +42,16 @@ namespace CotangentSpaceKaehler
 
 variable (hres : Function.Surjective (algebraMap k (ResidueField R)))
 
--- The scalar `c(r) ∈ k` with the same residue as `r`.
-def lift (r : R) : k := (hres (residue R r)).choose
+-- The `k`-algebra map `c : R → k` sending `r` to the scalar `c(r) ∈ k` with the same residue as
+-- `r`: the residue map `R → κ` followed by the inverse of the isomorphism `k ≃ κ`.
+def lift : R →ₐ[k] k :=
+  (AlgEquiv.ofBijective (Algebra.ofId k (ResidueField R))
+      ⟨(algebraMap k (ResidueField R)).injective, hres⟩).symm.toAlgHom.comp
+    (IsScalarTower.toAlgHom k R (ResidueField R))
 
 lemma algebraMap_lift (r : R) : algebraMap k (ResidueField R) (lift hres r) = residue R r :=
-  (hres (residue R r)).choose_spec
+  (AlgEquiv.ofBijective (Algebra.ofId k (ResidueField R))
+    ⟨(algebraMap k (ResidueField R)).injective, hres⟩).apply_symm_apply (residue R r)
 
 lemma lift_eq_iff (r : R) (c : k) :
     lift hres r = c ↔ residue R r = algebraMap k (ResidueField R) c := by
@@ -52,15 +61,6 @@ lemma lift_eq_iff (r : R) (c : k) :
 private lemma residue_algebraMap (c : k) :
     residue R (algebraMap k R c) = algebraMap k (ResidueField R) c :=
   (IsScalarTower.algebraMap_apply k R (ResidueField R) c).symm
-
-lemma lift_add (r s : R) : lift hres (r + s) = lift hres r + lift hres s := by
-  rw [lift_eq_iff, map_add, map_add, algebraMap_lift, algebraMap_lift]
-
-lemma lift_mul (r s : R) : lift hres (r * s) = lift hres r * lift hres s := by
-  rw [lift_eq_iff, map_mul, map_mul, algebraMap_lift, algebraMap_lift]
-
-lemma lift_algebraMap (c : k) : lift hres (algebraMap k R c) = c := by
-  rw [lift_eq_iff, residue_algebraMap]
 
 lemma lift_of_mem {m : R} (hm : m ∈ maximalIdeal R) : lift hres m = 0 := by
   rw [lift_eq_iff, map_zero, residue_eq_zero_iff]
@@ -80,7 +80,7 @@ def derivation : Derivation k R (CotangentSpace R) where
     simp only [toFun, ← map_add]
     congr 1
     ext
-    simp only [lift_add, map_add, Submodule.coe_add]
+    simp only [map_add, Submodule.coe_add]
     ring
   map_smul' c r := by
     simp only [toFun, RingHom.id_apply]
@@ -88,17 +88,16 @@ def derivation : Derivation k R (CotangentSpace R) where
       ← (maximalIdeal R).toCotangent.map_smul (algebraMap k R c)]
     congr 1
     ext
-    simp only [Submodule.coe_smul, smul_eq_mul, Algebra.smul_def, lift_mul, lift_algebraMap,
-      map_mul]
+    simp only [Submodule.coe_smul, smul_eq_mul, Algebra.smul_def, map_mul, AlgHom.commutes,
+      Algebra.algebraMap_self_apply]
     ring
   map_one_eq_zero' := by
     change toFun hres 1 = 0
-    have h1 : lift hres 1 = 1 := by rw [lift_eq_iff, map_one, map_one]
     simp only [toFun]
     rw [← map_zero (maximalIdeal R).toCotangent]
     congr 1
     ext
-    simp only [h1, map_one, sub_self, ZeroMemClass.coe_zero]
+    simp only [map_one, sub_self, ZeroMemClass.coe_zero]
   leibniz' r s := by
     change toFun hres (r * s) = r • toFun hres s + s • toFun hres r
     simp only [toFun, ← map_smul, ← map_add]
@@ -106,7 +105,7 @@ def derivation : Derivation k R (CotangentSpace R) where
     have h := Ideal.mul_mem_mul (sub_lift_mem hres r) (sub_lift_mem hres s)
     rw [← pow_two] at h
     convert neg_mem h using 1
-    simp only [Submodule.coe_add, Submodule.coe_smul, smul_eq_mul, lift_mul, map_mul]
+    simp only [Submodule.coe_add, Submodule.coe_smul, smul_eq_mul, map_mul]
     ring
 
 lemma derivation_of_mem (m : maximalIdeal R) :
@@ -178,6 +177,22 @@ theorem cotangentSpaceEquivTensorKaehler_toCotangent
   CotangentSpaceKaehler.toTensor_toCotangent (k := k) m
 
 /-- If the structure map `k → κ` of a local `k`-algebra `R` to its residue field `κ` is
+surjective, then `Module.rank k (𝔪/𝔪²)`, the dimension over `k` of the cotangent space of `R`,
+equals `Module.rank κ (κ ⊗_R Ω_{R/k})`, the dimension over `κ` of the fibre of the Kähler
+differentials of `R` over `k` at the closed point, as cardinals. -/
+theorem rank_cotangentSpace_eq_rank_tensorKaehler
+    (hres : Function.Surjective (algebraMap k (ResidueField R))) :
+    Module.rank k (CotangentSpace R) =
+      Module.rank (ResidueField R) (ResidueField R ⊗[R] Ω[R⁄k]) := by
+  set e := cotangentSpaceEquivTensorKaehler hres
+  exact rank_eq_of_equiv_equiv (algebraMap k (ResidueField R)) e.toAddEquiv
+    ⟨(algebraMap k (ResidueField R)).injective, hres⟩ fun c m => by
+      change e (c • m) = algebraMap k (ResidueField R) c • e m
+      rw [← algebraMap_smul R c m, map_smul, ← CotangentSpaceKaehler.residue_algebraMap,
+        ← algebraMap_smul (ResidueField R) (algebraMap k R c) (e m)]
+      rfl
+
+/-- If the structure map `k → κ` of a local `k`-algebra `R` to its residue field `κ` is
 surjective, then `Module.finrank k (𝔪/𝔪²)`, the dimension over `k` of the cotangent space of `R`,
 equals `Module.finrank κ (κ ⊗_R Ω_{R/k})`, the dimension over `κ` of the fibre of the Kähler
 differentials of `R` over `k`; each `finrank` is `0` for an infinite-dimensional space. -/
@@ -185,13 +200,6 @@ theorem finrank_cotangentSpace_eq_finrank_tensorKaehler
     (hres : Function.Surjective (algebraMap k (ResidueField R))) :
     Module.finrank k (CotangentSpace R) =
       Module.finrank (ResidueField R) (ResidueField R ⊗[R] Ω[R⁄k]) := by
-  set e := cotangentSpaceEquivTensorKaehler hres
-  have h := rank_eq_of_equiv_equiv (algebraMap k (ResidueField R)) e.toAddEquiv
-    ⟨(algebraMap k (ResidueField R)).injective, hres⟩ fun c m => by
-      change e (c • m) = algebraMap k (ResidueField R) c • e m
-      rw [← algebraMap_smul R c m, map_smul, ← CotangentSpaceKaehler.residue_algebraMap,
-        ← algebraMap_smul (ResidueField R) (algebraMap k R c) (e m)]
-      rfl
-  simp only [Module.finrank, h]
+  simp only [Module.finrank, rank_cotangentSpace_eq_rank_tensorKaehler hres]
 
 end IsLocalRing
