@@ -8,6 +8,7 @@ Algorithms deciding questions about finite automata, regular expressions and con
 - [Primitive recursive list operations](primitive-recursive-list-operations/README.md)
 - [Emptiness of context-free grammars](emptiness-of-context-free-grammars/README.md)
 - [Computable reduction of context-free grammars](computable-reduction-of-context-free-grammars/README.md)
+- [Cooper normalization](cooper-normalization/README.md)
 - [Encoded finite automata](encoded-finite-automata/README.md)
 - [Decision procedures for finite automata](decision-procedures-for-finite-automata/README.md)
 - [Emptiness of context-free and regular intersections](emptiness-of-context-free-and-regular-intersecti/README.md)
