@@ -17,7 +17,7 @@ check and a faithfulness check against its AxQM statement; they are listed under
 "Restated statements". Each ported
 statement keeps its AxQM docstring and source context (`open`s, section variables), with
 `theorem … := sorry` converted to `theorem_wanted` under an unqualified name; one hypothesis is
-corrected (Exercise 12.27, documented in its docstring). A stratified audit of 40 AxQM tasks
+replaced (Exercise 12.27, documented in its docstring). A stratified audit of 40 AxQM tasks
 found 36 faithful to their book items, 3 with minor issues, 1 vacuous (Exercise 12.38, not
 ported), and none false. Each ported statement was also read against its cited item and checked
 for a short Mathlib proof; statements with one are listed under "Not ported" below.
@@ -97,7 +97,7 @@ remain with its rights holders, and nothing granted above extends to them.
 | exists_linear_isCycle_perm_transvecCount | WantedExt/QuantumInformation/NielsenChuang/Chapter7Wanted.lean | Nielsen and Chuang, Problem 7.1; AxQM `GaloisField.exists_linear_isCycle_perm_transvecCount` (`AxQM/ToMathlib/FieldTheory/Finite/GeneratorMulPermutation.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; opens `Matrix.TransvectionStruct` as the source does |
 | exists_conjStarAlgEquiv_oneDesign | WantedExt/QuantumInformation/NielsenChuang/Chapter11Wanted.lean | Nielsen and Chuang, Exercise 11.19; AxQM `LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign` (`AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
 | generalized_klein_inequality | WantedExt/QuantumInformation/NielsenChuang/Chapter11Wanted.lean | Nielsen and Chuang, Problem 11.1; AxQM `generalized_klein_inequality` (`AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | verbatim statement; `theorem … := sorry` converted to `theorem_wanted` |
-| card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow | MathlibExt/Probability/Sampling/RandomSamplingErrorBound.lean | Nielsen and Chuang, Exercise 12.27; AxQM `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` (`AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | corrected: the source's hypothesis `ε n ≤ |E| − 2(s − 1)` replaced by the exercise's threshold separation `s + ε n ≤ t`; proved; first ported as a `theorem_wanted` |
+| card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow | MathlibExt/Probability/Sampling/RandomSamplingErrorBound.lean | Nielsen and Chuang, Exercise 12.27; AxQM `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` (`AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean`), Axiomatic-AI/AxQM@2ccf167, Apache-2.0 | hypothesis replaced: AxQM's `ε n ≤ |E| − 2(s − 1)` by the separation `s + ε n ≤ t` between the two thresholds; proved; first ported as a `theorem_wanted` |
 
 ## Not ported: duplicates, trivial statements, and filler
 
