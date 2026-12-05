@@ -44526,6 +44526,7 @@
 "Cslib.MachineLearning.OptimisticOptimization.IsExplorationTreeAfter.ncard_expandedNodes": "d6369af7f68c305c",
 "Cslib.MachineLearning.OptimisticOptimization.IsLocallySmoothAroundMax": "5b142caa7108f01c",
 "Cslib.MachineLearning.OptimisticOptimization.IsNearOptimalityDimension": "b36af145a7d6d777",
+"Cslib.MachineLearning.OptimisticOptimization.IsPackingNearOptimalityDimension": "2e55adf892cd58d8",
 "Cslib.MachineLearning.OptimisticOptimization.NearOptimalityCondition": "ba888af02b1470d1",
 "Cslib.MachineLearning.OptimisticOptimization.NoisyEvaluations": "679afc90e3d2d4e1",
 "Cslib.MachineLearning.OptimisticOptimization.StoSOO.IsRun": "98b3e0c8673245cb",
