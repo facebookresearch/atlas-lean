@@ -207,7 +207,8 @@ example (i : Fin 2) : prophetPriceIcc (hRU habA) i =
 example : (hRU habA).reservePrice 0 (1 / 2) = aA 0 ∧ (hRU habA).reservePrice 0 1 = aA 0 := by
   refine ⟨?_, ?_⟩ <;> rw [reservePrice_hRU habA 0 (by norm_num [bA])] <;> norm_num [aA, bA]
 
--- Above `φ₁(a₁) = -1` bidder 1 gets the interior price `(τ + 2) / 2`.
+-- At `τ = 1/2`, between `φ₁(a₁) = -1` and `b₁ = 2`, bidder 1 gets the interior price `5/4`; the
+-- price is `(τ + 2) / 2` for `-1 ≤ τ ≤ 2`, an interior point exactly when `-1 < τ < 2`.
 example : (hRU habA).reservePrice 1 (1 / 2) = 5 / 4 := by
   rw [reservePrice_hRU habA 1 (by norm_num [bA])]; norm_num [aA, bA]
 
