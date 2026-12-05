@@ -15,11 +15,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for the global payment-free optimum
+# Tests for the payment-free optimum
 
-Covers the `5/6` attainer and bound, an irrational real competitor strictly between `3/4` and
-`5/6`, tightness of the low type's incentive constraint, and negative controls dropping either
-incentive compatibility or payment-freedom.
+Covers the `5/6` attainer and bound under the uniform prior, an irrational real competitor
+strictly between `3/4` and `5/6`, tightness of the low type's incentive constraint, and negative
+controls dropping either incentive compatibility or payment-freedom (each reaches `1`).
 -/
 
 open Convexity MathlibExt.GameTheory.MechanismDesign
@@ -128,7 +128,8 @@ example :
   linarith
 
 /-- Negative control 2 (drop `IsPaymentFree`): allowing charges while keeping DSIC, IR and
-deterministic outcomes achieves `1 > 5/6`, showing payment-freedom is essential. -/
+deterministic outcomes achieves `1 > 5/6`, so the `1/2`, `3/4` and `5/6` values all concern
+payment-free rules. -/
 private noncomputable def chargedRule : Rule Types (Fin 3) :=
   diracRule (fun r ↦ if r () = 0 then 1 else 0) (fun r _ ↦ if r () = 0 then 0 else 2)
 

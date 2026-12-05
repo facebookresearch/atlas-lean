@@ -37,10 +37,24 @@ a utility-maximizing entry of `M`; ties are resolved by `σ`, which is part of t
   option).
 * `IsChoice.isTruthful_isIR`: any choice from a menu containing the outside option is a truthful,
   individually rational table whose menu is a subset.
-* `exists_isChoice_max`, `exists_isChoice_value_ge`: designer-preferred tie selection exists, and
-  the menu of a truthful, individually rational table attains at least its value.
+* For a nonempty finite menu, `exists_isChoice_max` selects a utility maximizer with the highest
+  designer score for each type. For a truthful table `τ` individually rational against `out`,
+  `exists_isChoice_value_ge` selects from the table's image **augmented by the outside entry**
+  (`menuWithOutside τ out`). With nonnegative weights, its `designerValue prior score` is at least
+  the table's. The inequality needs no normalization; expected value also requires sum one.
 * `card_menu_indicator`: with types the `2 ^ n` item vectors, the `|T|` bound is attained, so it is
   not polynomial in the number of items.
+
+## Related menu APIs
+
+`FiniteMenu.select` and `FiniteMenu.direct` in `FiniteMenuChoice.lean` select from an ordered
+finite menu by utility, then seller payment, then label, and construct a quasilinear direct
+mechanism. `Taxation.taxationPrinciple_iff` in `TaxationPrinciple.lean` characterizes
+outcome-dependent prices at fixed rival reports. Those are quasilinear menu/price results;
+this module instead treats arbitrary utilities `U : T → E → ℝ` and type-dependent designer
+scores, with explicit finite table-image cardinality and outside-entry membership. The Rule
+bridges specialize this abstract table API to lottery-and-signed-charge contracts; they do not
+assert truthfulness separately in each lottery realization.
 
 ## References
 
@@ -65,14 +79,10 @@ variable {T E : Type*}
 def IsTruthful (U : T → E → ℝ) (τ : T → E) : Prop :=
   ∀ t s, U t (τ s) ≤ U t (τ t)
 
-/-- Individual rationality against an explicit outside-option entry. -/
+/-- Individual rationality against the explicit outside entry `out` means
+`∀ t, U t out ≤ U t (τ t)`: every type weakly prefers its assigned entry to the outside entry. -/
 def IsIR (U : T → E → ℝ) (out : E) (τ : T → E) : Prop :=
   ∀ t, U t out ≤ U t (τ t)
-
-theorem update_unit (θ : Unit → T) (s : T) : Function.update θ () s = fun _ ↦ s := by
-  funext u
-  cases u
-  simp
 
 /-- **Semantic bridge.** A single-agent table is truthful iff the direct mechanism with one
 agent (indexed by `Unit`) is dominant-strategy incentive compatible. -/
@@ -81,9 +91,9 @@ theorem isTruthful_iff_isDSIC (U : T → E → ℝ) (τ : T → E) :
       (fun _ ↦ U) (fun θ ↦ τ (θ ())) := by
   constructor
   · intro h i θ s
-    simpa [update_unit] using h (θ i) s
+    simpa [Function.update_eq_const_of_subsingleton, Function.const] using h (θ i) s
   · intro h t s
-    simpa [update_unit] using h () (fun _ ↦ t) s
+    simpa [Function.update_eq_const_of_subsingleton, Function.const] using h () (fun _ ↦ t) s
 
 /-- A selection `σ` is a choice from the menu `M`: each type gets a utility-maximizing entry. -/
 def IsChoice (U : T → E → ℝ) (M : Finset E) (σ : T → E) : Prop :=
@@ -165,8 +175,10 @@ theorem isChoice_menuWithOutside_iff (τ : T → E) (out : E) :
     · exact hir t
     · exact (isChoice_menu_iff (U := U) τ).2 ht t |>.2 e he
 
-/-- **Menu to direct mechanism.** A choice from a menu is a truthful table, individually
-rational when the outside option is on the menu, and its menu is a subset of the given one. -/
+/-- Given a utility-maximizing choice `h : IsChoice U M σ` and an offered outside entry
+`hout : out ∈ M`, the assigned table is truthful and satisfies `∀ t, U t out ≤ U t (σ t)`.
+Its image with the outside entry is a subset of `M`, with
+`(menuWithOutside σ out).card ≤ M.card`. Both premises are assumed for this full conjunction. -/
 theorem IsChoice.isTruthful_isIR {M : Finset E} {σ : T → E} (h : IsChoice U M σ) {out : E}
     (hout : out ∈ M) :
     IsTruthful U σ ∧ IsIR U out σ ∧ menuWithOutside σ out ⊆ M ∧
@@ -179,14 +191,19 @@ theorem IsChoice.isTruthful_isIR {M : Finset E} {σ : T → E} (h : IsChoice U M
       exact (h t).1
   exact ⟨fun t s ↦ (h t).2 _ (h s).1, fun t ↦ (h t).2 _ hout, hsub, card_le_card hsub⟩
 
-/-- The designer's weighted score. This is its expected value when the nonnegative weights
-sum to one. -/
+/-- Raw weighted objective of the selected entries:
+`designerValue prior score σ = ∑ t, prior t * score t (σ t)`.
+This expression accepts arbitrary signed or unnormalized real weights. It is an expected value
+when the weights are nonnegative and sum to one. -/
 def designerValue (prior : T → ℝ) (score : T → E → ℝ) (σ : T → E) : ℝ :=
   ∑ t, prior t * score t (σ t)
 
-/-- **Direct mechanism to menu, with value.** A truthful, individually rational table is a
-choice from its own menu with the outside option (at most `|T| + 1` entries); the
-designer-preferred choice from that menu attains at least the table's value. -/
+/-- For a truthful table `τ` individually rational against `out`, and nonnegative weights
+`hprior : ∀ t, 0 ≤ prior t`, `τ` is a choice from `menuWithOutside τ out`, whose cardinality is
+at most `Fintype.card T + 1`. There exists a choice `σ` from that same menu which pointwise
+maximizes `score` among all its utility-maximizing choices and satisfies
+`designerValue prior score τ ≤ designerValue prior score σ`.
+The inequality uses nonnegative weights, not normalization; signed weights need not preserve it. -/
 theorem exists_isChoice_value_ge {τ : T → E} {out : E} (hτ : IsTruthful U τ)
     (hir : IsIR U out τ) (prior : T → ℝ) (hprior : ∀ t, 0 ≤ prior t) (score : T → E → ℝ) :
     IsChoice U (menuWithOutside τ out) τ ∧
@@ -230,12 +247,14 @@ theorem dsic_iff_isTruthful_toTable [Fintype O] (v : ∀ _ : Unit, S → O → �
     IsDominantStrategyIncentiveCompatible (payoff v) f ↔ IsTruthful (payoff v ()) (toTable f) := by
   constructor
   · intro h t s
-    simpa [toTable, update_unit] using h () (fun _ ↦ t) s
+    simpa +unfoldPartialApp
+      [toTable, Function.update_eq_const_of_subsingleton, Function.const] using h () (fun _ ↦ t) s
   · intro h i θ s
     cases i
     change payoff v () (θ ()) (f (Function.update (fun _ ↦ θ ()) () s)) ≤
       payoff v () (θ ()) (f fun _ ↦ θ ())
-    simpa [toTable, update_unit] using h (θ ()) s
+    simpa +unfoldPartialApp
+      [toTable, Function.update_eq_const_of_subsingleton, Function.const] using h (θ ()) s
 
 /-- With an outside-option entry `c₀` valued at the outside option by every type, participation
 of a single-agent rule is individual rationality of its table against `c₀`. -/
@@ -253,8 +272,11 @@ theorem participatesAt_iff_isIR_toTable [Fintype O] (v : ∀ _ : Unit, S → O �
     rw [hc] at this
     exact this
 
-/-- Under a prior on one-agent report profiles, the foundation's `objective` of a single-agent
-rule is the designer value of its table, with the prior read on types. -/
+/-- The single-agent objective equals `designerValue` on `toTable f`, with type weight
+`p.weights (fun _ => s)` and contract score
+`(∑ o, c.1.weights o * g (fun _ => s) o) + w (fun _ => s) () * c.2 ()`.
+The normalized prior `p` weights the lottery-averaged outcome score plus the weighted signed
+charge exactly once. This is equality for every real rule and score/charge-weight functions. -/
 theorem objective_eq_designerValue_toTable [Fintype S] [Fintype O]
     (p : StdSimplex ℝ (Reports fun _ : Unit ↦ S)) (g : Reports (fun _ : Unit ↦ S) → O → ℝ)
     (w : Reports (fun _ : Unit ↦ S) → Unit → ℝ) (f : Rule (fun _ : Unit ↦ S) O) :

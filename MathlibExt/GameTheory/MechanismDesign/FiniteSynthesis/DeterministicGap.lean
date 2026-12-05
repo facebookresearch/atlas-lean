@@ -19,26 +19,30 @@ import Mathlib.Tactic.NormNum
 
 One agent has two equally likely types, low (`0`) and high (`1`); outcomes are `0 = A`,
 `1 = B`, `2 = C`. The low type values them `(3, 2, 0)` and the high type `(3, 1, 0)`. The designer
-scores `1` exactly at (low, `B`) and (high, `A`). Payments are zero and the stipulated outside
-option is `0`.
+scores `1` exactly at (low, `B`) and (high, `A`). The gap compares payment-free rules (every
+charge zero) and the stipulated outside option is `0`.
 
 Both types rank the outcomes strictly and identically, so every dominant-strategy incentive
-compatible outcome map is constant (`eq_of_isDSIC`) and has value at most `1/2`
-(`objective_le_half`), attained by the constant `B`. Offering `B` to the low type and the even
-lottery over `A` and `C` to the high type is feasible with value `3/4` (`lottery_feasible`,
-`lottery_objective`), strictly better than every feasible binary payment-free rule
-(`strict_gap`). No claim is made that this lottery is optimal among all rules. The exact search
-reports the deterministic optimum (`optPaymentFree_table`).
+compatible payment-free outcome map is constant (`eq_of_isDSIC`) and has value at most `1/2`
+under the uniform prior (`objective_le_half`), attained by the constant `B`. Offering `B` to the
+low type and the even lottery over `A` and `C` to the high type, both without charge, is feasible
+with value `3/4` (`lottery_feasible`, `lottery_objective`), strictly better than every feasible
+binary payment-free rule (`strict_gap`). No claim is made that this lottery is optimal among all
+rules, and rules with charges are not compared. The exact search reports the payment-free
+deterministic optimum `1/2` under the uniform prior (`optPaymentFree_table`).
 
 ## Prior sensitivity, duplicate entries and ties
 
-* `no_gap_at_point_prior`: with all prior mass on the low type, the same table has no gap.
-* `PostedPrice.prior_reverses_ranking`: a single buyer of value `1` or `3`; the price-`3` sale
-  earns more than the price-`1` sale when the high type has mass `1/2`, and less at mass `1/4`.
-  This compares two fixed deterministic rules on one explicit table; it is not an optimality
-  claim, and approximating a family of instances is a different question.
+* `no_gap_at_point_prior`: with all prior mass on the low type, the constant `B` has value `1`
+  and no payment-free rule, deterministic or not, does better, so the same table has no gap.
+* `PostedPrice.prior_reverses_ranking`: a single buyer of value `1` or `3`; unlike the gap, these
+  rules charge prices. The price-`3` sale earns more than the price-`1` sale when the high type
+  has mass `1/2`, and less at mass `1/4`. This compares two fixed deterministic rules on one
+  explicit table; it is not an optimality claim, and approximating a family of instances is a
+  different question.
 * `PostedPrice.card_menu_price1` (duplicate rows shrink the menu) and `PostedPrice.tie_choices`
-  (a zero-utility tie: two valid choices with different revenue).
+  (a zero-utility tie: two valid choices whose revenues `3 q` and `0` differ unless the high type
+  has mass `q = 0`).
 
 ## References
 
@@ -61,14 +65,17 @@ def prof (t : Fin 2) : Reports Types := fun _ ↦ t
 theorem eq_prof (r : Reports Types) : r = prof (r ()) := rfl
 
 theorem update_prof (a b : Fin 2) : Function.update (prof a) () b = prof b :=
-  update_unit _ _
+  Function.update_eq_const_of_subsingleton () b (prof a)
 
 theorem sum_profile {M : Type*} [AddCommMonoid M] (g : Reports Types → M) :
     ∑ r, g r = g (prof 0) + g (prof 1) := by
   rw [Fintype.sum_equiv (Equiv.funUnique Unit (Fin 2)) g (fun t ↦ g (prof t)) fun r ↦ rfl,
     Fin.sum_univ_two]
 
-/-- The rational table of the example. -/
+/-- The rational table of the example: one agent, low (`0`) and high (`1`) types with prior `1/2`
+each, outcomes `A`, `B`, `C` (`0`, `1`, `2`), all allowed; utilities `(3, 2, 0)` for the low type
+and `(3, 1, 0)` for the high type in `A, B, C` order; outside utility `0`; designer score `1` at
+(low, `B`) and (high, `A`) and `0` elsewhere. -/
 def table : RationalTable Types (Fin 3) where
   prior _ := 1 / 2
   allow _ _ := true
@@ -83,14 +90,14 @@ theorem prior_sum : ∑ r, table.prior r = 1 := by
   rw [sum_profile]
   norm_num [table]
 
-/-- The uniform prior. -/
+/-- The uniform prior of `table`: mass `1/2` on each type. -/
 def prior : StdSimplex ℝ (Reports Types) :=
   table.priorR prior_nonneg prior_sum
 
 theorem prior_weights (r : Reports Types) : prior.weights r = table.prior r :=
   table.priorR_weights _ _ r
 
-/-- Strict identical rankings: a truthful payment-free outcome map is constant. -/
+/-- Strict identical rankings on `table`: a truthful payment-free outcome map is constant. -/
 theorem eq_of_isDSIC {a : Reports Types → Fin 3}
     (ha : IsDominantStrategyIncentiveCompatible table.valueR a) : a (prof 0) = a (prof 1) := by
   have hL := ha () (prof 0) 1
@@ -102,7 +109,8 @@ theorem eq_of_isDSIC {a : Reports Types → Fin 3}
   revert hL hH
   fin_cases x <;> fin_cases y <;> norm_num
 
-/-- Every truthful payment-free outcome map has value at most `1/2`. -/
+/-- On `table` under its uniform prior, every truthful payment-free outcome map has value at most
+`1/2`, whatever the charge weights. -/
 theorem objective_le_half {a : Reports Types → Fin 3}
     (ha : IsDominantStrategyIncentiveCompatible table.valueR a) (w : Reports Types → Unit → ℝ) :
     objective prior table.scoreR w (diracRule a 0) ≤ 1 / 2 := by
@@ -111,7 +119,8 @@ theorem objective_le_half {a : Reports Types → Fin 3}
   simp only [prior_weights, RationalTable.scoreR, table, prof]
   fin_cases x <;> norm_num
 
-/-- The constant `B` is feasible with value `1/2`. -/
+/-- On `table` under its uniform prior, the constant `B` without charges is feasible with value
+`1/2`. -/
 theorem const_feasible (w : Reports Types → Unit → ℝ) :
     Feasible table.allowR table.valueR table.outsideR (diracRule (fun _ ↦ 1) 0) ∧
       objective prior table.scoreR w (diracRule (fun _ ↦ 1) 0) = 1 / 2 := by
@@ -128,7 +137,8 @@ theorem const_feasible (w : Reports Types → Unit → ℝ) :
     simp only [prior_weights, RationalTable.scoreR, table, prof]
     norm_num
 
-/-- The exact search computes the deterministic optimum `1/2`. -/
+/-- The exact search computes the optimum `1/2` over feasible deterministic payment-free rules of
+`table` under its uniform prior. Rules with charges are outside this search. -/
 theorem optPaymentFree_table : table.optPaymentFree = ((1 / 2 : ℚ) : WithBot ℚ) := by
   rw [table.optPaymentFree_eq_coe_iff _ prior prior_weights 0]
   exact ⟨⟨_, (const_feasible 0).1, by rw [(const_feasible 0).2]; norm_num⟩,
@@ -137,7 +147,8 @@ theorem optPaymentFree_table : table.optPaymentFree = ((1 / 2 : ℚ) : WithBot �
       push_cast
       linarith⟩
 
-/-- Offer `B` to the low type and the even lottery over `A` and `C` to the high type. -/
+/-- On `table`, offer `B` to the low type and the even lottery over `A` and `C` to the high type,
+both without charge. -/
 def lottery : Rule Types (Fin 3) := fun r ↦
   (if r () = 0 then .single 1 else
     .duple 0 2 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num), 0)
@@ -158,6 +169,7 @@ theorem lottery_feasible :
       simp [payoff, lottery, prof, Fin.sum_univ_three, Finsupp.single_apply,
         RationalTable.valueR, table]
 
+/-- Under the uniform prior the lottery has value `3/4`, whatever the charge weights. -/
 theorem lottery_objective (w : Reports Types → Unit → ℝ) :
     objective prior table.scoreR w lottery = 3 / 4 := by
   rw [objective, sum_profile]
@@ -165,8 +177,9 @@ theorem lottery_objective (w : Reports Types → Unit → ℝ) :
     RationalTable.scoreR, table]
   norm_num
 
-/-- **Strict gap.** The payment-free lottery rule is feasible and strictly better than every
-feasible binary payment-free rule. -/
+/-- **Strict gap.** On `table` under its uniform prior, the payment-free lottery rule is feasible
+and strictly better than every feasible binary payment-free rule, whatever the charge weights.
+Rules with nonzero charges are not compared. -/
 theorem strict_gap (w : Reports Types → Unit → ℝ) :
     IsPaymentFree lottery ∧ Feasible table.allowR table.valueR table.outsideR lottery ∧
       ∀ f, IsBinary f → IsPaymentFree f → Feasible table.allowR table.valueR table.outsideR f →
@@ -179,13 +192,15 @@ theorem strict_gap (w : Reports Types → Unit → ℝ) :
   rw [lottery_objective] at hk
   linarith
 
-/-- All prior mass on the low type. -/
+/-- The point prior with all mass on the low type; the high type keeps mass `0` but can still be
+reported. -/
 def lowPrior : StdSimplex ℝ (Reports Types) :=
   StdSimplex.ofWeights (fun r ↦ if r () = 0 then 1 else 0) (fun r ↦ by split_ifs <;> norm_num)
     (by rw [sum_profile]; simp [prof])
 
-/-- **Prior sensitivity.** With all mass on the low type, the constant `B` has value `1`
-and no payment-free rule does better, so the gap depends on the explicit prior. -/
+/-- **Prior sensitivity.** On `table` with all mass on the low type, the constant `B` has value
+`1` and no payment-free rule, deterministic or not, does better, so the strict gap depends on
+the uniform prior. -/
 theorem no_gap_at_point_prior (w : Reports Types → Unit → ℝ) :
     Feasible table.allowR table.valueR table.outsideR (diracRule (fun _ ↦ 1) 0) ∧
       objective lowPrior table.scoreR w (diracRule (fun _ ↦ 1) 0) = 1 ∧
@@ -203,7 +218,7 @@ high type. -/
 def buyerValue : ∀ _ : Unit, Fin 2 → Fin 2 → ℝ :=
   fun _ t o ↦ if o = 1 then (if t = 1 then 3 else 1) else 0
 
-/-- High-type mass `q`. -/
+/-- The prior with high-type mass `q` and low-type mass `1 - q`. -/
 def pricePrior (q : ℝ) (h0 : 0 ≤ q) (h1 : q ≤ 1) : StdSimplex ℝ (Reports Types) :=
   StdSimplex.ofWeights (fun r ↦ if r () = 1 then q else 1 - q)
     (fun r ↦ by split_ifs <;> linarith) (by rw [sum_profile]; simp [prof])
@@ -242,8 +257,10 @@ theorem price3_revenue (q : ℝ) (h0 h1) :
   simp [pricePrior, prof]
   ring
 
-/-- **The prior reverses the ranking** of two fixed deterministic prices on one table:
-`3/2` against `1` at high-type mass `1/2`, and `3/4` against `1` at mass `1/4`. -/
+/-- **The prior reverses the ranking** of two fixed deterministic prices on one table: the
+price `3` earns strictly more than the price `1` at high-type mass `1/2`, and strictly less at
+mass `1/4`. By `price1_revenue` and `price3_revenue` the revenues are `1` and `3 q`
+(`3/2` and `3/4` here). Neither price is claimed optimal. -/
 theorem prior_reverses_ranking :
     objective (pricePrior (1 / 2) (by norm_num) (by norm_num)) 0 (fun _ _ ↦ 1) price1 <
         objective (pricePrior (1 / 2) (by norm_num) (by norm_num)) 0 (fun _ _ ↦ 1) price3 ∧
@@ -277,7 +294,7 @@ theorem card_menu_price1 :
 open Classical in
 /-- **Zero-utility ties.** On the price-`3` menu the high type is indifferent between
 buying and the outside option. Both selections are utility-maximizing choices, with revenues
-`3 q` and `0`. -/
+`3 q` and `0`; these differ exactly when the high type has mass `q > 0`. -/
 theorem tie_choices (q : ℝ) (h0 h1) :
     IsChoice (payoff buyerValue ()) {outContract, saleContract 3}
         (fun t ↦ if t = 1 then saleContract 3 else outContract) ∧
