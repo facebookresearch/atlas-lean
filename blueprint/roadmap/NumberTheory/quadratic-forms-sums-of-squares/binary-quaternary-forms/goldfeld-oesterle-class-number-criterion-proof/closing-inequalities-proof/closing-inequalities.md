@@ -8,7 +8,7 @@ $G = \prod_p G_p$ satisfy the hypotheses of [the evaluation of $J(U)$](../residu
 and of [the bound for $J(U^*)$](../bound-for-j-u-star.md) (condition (C1)), with the path $\Delta$ and the constants
 $c_1, c_2, c_3$ of the first and $c_4, c_5, c_6$ of the second. Let $U$ be
 [Oesterlé's parameter](../split-primes-below-parameter.md) $(\sqrt d/2)^{1/m}$, let $V = (d/4)^{1/h}$, let $P(d)$ be the set
-of primes dividing $d$ other than the largest one, and let $P_U(d) = \{p \in P(d) : p < U\}$. Then (Oesterlé's (3.5.1)–(3.5.4))
+of primes dividing $d$ other than the largest one, and let $P_U(d) = \{p \in P(d) : p < U\}$. Then (after Oesterlé's (3.5.1)–(3.5.4))
 
 $$1 \le \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1} \le \alpha_1 \prod_{p \in P(d)} \Bigl(1 + \frac1p\Bigr), \qquad \alpha_1 = \Bigl(1 + \frac hU\Bigr) \frac{1 + V^{-1}}{1 - V^{-1}},$$
 
@@ -36,7 +36,7 @@ Finally there are a real number $\lambda_0$ and, for $\lambda \ge \lambda_0$, a 
 $M$ but not on $G$, $K$, $h$ or $d$, and tending to $0$ as $\lambda \to +\infty$, such that
 $\alpha_6 > 0$ and $\alpha_5/\alpha_6 \le 1 + c_7(\lambda)$ whenever $\lambda \ge \lambda_0$ and $d \ge e^{\lambda h}$.
 
-The products and sums in (3.5.2)–(3.5.4) and $\alpha_6$ run over $P_U(d)$, since $G(U, \cdot)$ is the product of the $G_p$ with $p < U$ only.
+Oesterlé prints the products and sums in (3.5.2)–(3.5.4) and $\alpha_6$ over $P(d)$ (pp. 318–319); this page takes the primes of $P(d)$ below $U$, as [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md) does, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
 The proof gives $\lambda_0$ and $c_7(\lambda)$ explicitly.
 
 ## Proof
