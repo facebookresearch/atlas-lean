@@ -73,17 +73,14 @@ theorem leftDerivedTotalModelIso_comp_counit
       M.map cF.hom ≫ cG := F.leftDerivedFunctorMinusComp_fac_app G K
   change α.app ((DerivedCategory.Minus.Q C).obj X) ≫ (N.map e.inv ≫ cFG.hom) =
     M.map (L.map e.inv ≫ cF.hom) ≫ cG
-  calc
-    _ = (α.app ((DerivedCategory.Minus.Q C).obj X) ≫ N.map e.inv) ≫ cFG.hom :=
-      (Category.assoc _ _ _).symm
-    _ = (M.map (L.map e.inv) ≫ α.app ((DerivedCategory.Minus.Q C).obj K)) ≫
-        cFG.hom := congrArg (fun f => f ≫ cFG.hom) hn
-    _ = M.map (L.map e.inv) ≫
-        (α.app ((DerivedCategory.Minus.Q C).obj K) ≫ cFG.hom) :=
-      Category.assoc _ _ _
-    _ = M.map (L.map e.inv) ≫ (M.map cF.hom ≫ cG) :=
-      congrArg (fun f => M.map (L.map e.inv) ≫ f) hc
-    _ = _ := by simp only [Functor.map_comp, Category.assoc]
+  exact (Category.assoc (α.app ((DerivedCategory.Minus.Q C).obj X))
+    (N.map e.inv) cFG.hom).symm.trans
+      ((congrArg (fun f => f ≫ cFG.hom) hn).trans
+        ((Category.assoc (M.map (L.map e.inv))
+          (α.app ((DerivedCategory.Minus.Q C).obj K)) cFG.hom).trans
+            ((congrArg (fun f => M.map (L.map e.inv) ≫ f) hc).trans
+              ((Category.assoc (M.map (L.map e.inv)) (M.map cF.hom) cG).symm.trans
+                (congrArg (fun f => f ≫ cG) (M.map_comp (L.map e.inv) cF.hom).symm)))))
 
 /-- Applying the target derived functor to the canonical `F`-mapped CE
 comparison commutes with the actual target counits and the comparison for
@@ -119,16 +116,20 @@ theorem mappedTotalModelComparisonIso_comp_counit
     leftDerivedTotalModelIso_comp_counit F G P bP hP
   have h₂ : α ≫ eQFG.hom = sQ.hom ≫ cQ :=
     leftDerivedTotalModelIso_comp_counit F G Q bQ hQ
-  have hInv : sP.inv ≫ α = cP ≫ ePFG.inv := by
-    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id,
-      Iso.inv_hom_id_assoc] using congrArg (fun f => sP.inv ≫ f ≫ ePFG.inv) h₁
+  have hAug : (sP.inv ≫ α) ≫ ePFG.hom = cP :=
+    (Category.assoc sP.inv α ePFG.hom).trans
+      ((congrArg (fun f => sP.inv ≫ f) h₁).trans (sP.inv_hom_id_assoc cP))
+  have hInv : sP.inv ≫ α = cP ≫ ePFG.inv :=
+    (Category.comp_id (sP.inv ≫ α)).symm.trans
+      ((congrArg (fun f => (sP.inv ≫ α) ≫ f) ePFG.hom_inv_id.symm).trans
+        ((Category.assoc (sP.inv ≫ α) ePFG.hom ePFG.inv).symm.trans
+          (congrArg (fun f => f ≫ ePFG.inv) hAug)))
   change M.map (ePF.inv ≫ eQF.hom) ≫ cQ = cP ≫ (ePFG.inv ≫ eQFG.hom)
-  calc
-    _ = (sP.inv ≫ sQ.hom) ≫ cQ := by rw [Functor.map_comp]; rfl
-    _ = sP.inv ≫ (sQ.hom ≫ cQ) := Category.assoc _ _ _
-    _ = sP.inv ≫ (α ≫ eQFG.hom) := congrArg (fun f => sP.inv ≫ f) h₂.symm
-    _ = (sP.inv ≫ α) ≫ eQFG.hom := (Category.assoc _ _ _).symm
-    _ = (cP ≫ ePFG.inv) ≫ eQFG.hom := congrArg (fun f => f ≫ eQFG.hom) hInv
-    _ = _ := Category.assoc _ _ _
+  exact (congrArg (fun f => f ≫ cQ) (M.map_comp ePF.inv eQF.hom)).trans
+    ((Category.assoc sP.inv sQ.hom cQ).trans
+      ((congrArg (fun f => sP.inv ≫ f) h₂.symm).trans
+        ((Category.assoc sP.inv α eQFG.hom).symm.trans
+          ((congrArg (fun f => f ≫ eQFG.hom) hInv).trans
+            (Category.assoc cP ePFG.inv eQFG.hom)))))
 
 end CategoryTheory.CartanEilenbergResolutionInt
