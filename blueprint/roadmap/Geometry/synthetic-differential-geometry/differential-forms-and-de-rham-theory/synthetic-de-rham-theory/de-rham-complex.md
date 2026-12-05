@@ -29,7 +29,10 @@ $n$-forms, the kernel of $d$, modulo the exact $n$-forms, the image of $d$, whic
 ## Sources
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
-  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, the definition of $n$-forms by (1)–(3), exterior differentiation, the de Rham complex and the de Rham cohomology.
+  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, the definition of $n$-forms by (1)–(3), exterior differentiation, the de Rham complex and the de Rham cohomology. Section IV.1 works with an object of an
+  unspecified model, and its proofs use only the Kock–Lawvere axiom and, where the page assumes it,
+  the integration axiom; §IV.3, before Lemma 3.2, calls these the synthetic results of §IV.1, valid in
+  every model of synthetic differential geometry.
 - A. Kock, *Synthetic Differential Geometry*, 2nd ed., LMS Lecture Note Series 333,
   Cambridge University Press, 2006, §I.14, Definition 14.2, Proposition 14.4 and Theorem 14.5, for the same forms and coboundary on
   microcubes. [Author's copy](https://tildeweb.au.dk/au76680/sdg99.pdf).

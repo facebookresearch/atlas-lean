@@ -1,17 +1,15 @@
 # Closed group-valued one-forms
 
-Work in a category with finite limits; every condition is a condition on morphisms or subobjects.
+Only a category with finite limits is required.
 
 A group-valued one-form is right closed if $d_\cdot\omega(x,y,z)=1$ on
 every mutual-neighbour triple, equivalently
 $\omega(x,y)\omega(y,z)=\omega(x,z)$. This is a property of the given form.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [Group-valued one-forms on a neighbour graph](group-one-form.md) — `af_9911612eb0c657ec70c02650`
-- [Multiplicative coboundary of a group-valued one-form](group-one-form-coboundary.md) — `af_05d86314cddeca3a868343a0`
+- [Group-valued one-forms on a neighbour graph](group-one-form.md)
+- [Multiplicative coboundary of a group-valued one-form](group-one-form-coboundary.md)
 
 ## Proof depends on
 
@@ -19,7 +17,9 @@ None.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §3.7, the right-closed definition. [Author
-  draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009 author
-  draft; numbering to verify against print.
+- A. Kock, “Combinatorial notions relating to principal fibre bundles”, *Journal of Pure and Applied
+  Algebra* 39 (1986), 141–151, §3, equations (3.3)–(3.4) and closedness, pp.145–146. [Published
+  paper](https://tildeweb.au.dk/au76680/CNRPFB.pdf).
+- A. Kock, “Integration of 1-forms and connections”, *Theory and Applications of Categories* 40(11)
+  (2024), 324–336, §1, equation (1), p.325. [Published
+  paper](http://www.tac.mta.ca/tac/volumes/40/11/40-11.pdf).

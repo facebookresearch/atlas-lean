@@ -19,4 +19,7 @@ microcubes of $M$, the coboundary satisfies $d(d\theta)=0$.
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
   [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, $\partial\circ\partial=0$ for the boundary of
-  infinitesimal cubes and "since $\partial^2=0$, we find that $d^2=0$".
+  infinitesimal cubes and "since $\partial^2=0$, we find that $d^2=0$". Section IV.1 works with an object of an
+  unspecified model, and its proofs use only the Kock–Lawvere axiom and, where the page assumes it,
+  the integration axiom; §IV.3, before Lemma 3.2, calls these the synthetic results of §IV.1, valid in
+  every model of synthetic differential geometry.
