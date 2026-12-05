@@ -53,11 +53,11 @@ public inductive Kind where
   | .acid => protonated
   | .base => deprotonated
 
-/-- Neutral fraction at signed pH offset `d` in the ideal monoprotic equilibrium. -/
+/-- The neutral fraction at signed offset `d` is `1 / (1 + 10 ^ (-d))`. -/
 @[expose] public noncomputable def neutralFraction (d : ℝ) : ℝ :=
   1 / (1 + (10 : ℝ) ^ (-d))
 
-/-- The same fraction written in terms of the odds in favor of the neutral form. -/
+/-- The neutral fraction at signed offset `d` equals `10 ^ d / (1 + 10 ^ d)`. -/
 public theorem neutralFraction_eq_ratio (d : ℝ) :
     neutralFraction d = (10 : ℝ) ^ d / (1 + (10 : ℝ) ^ d) := by
   have h₀ : 0 < (10 : ℝ) ^ d := Real.rpow_pos_of_pos (by norm_num) _
@@ -86,11 +86,12 @@ public theorem neutralFraction_lt_iff (x y : ℝ) :
   · intro hxy
     exact neutralFraction_strictMono hxy
 
-/-- At pH equal to pKa, the neutral fraction is one half. -/
+/-- The neutral fraction at signed offset `0` is `1 / 2`. -/
 public theorem neutralFraction_zero : neutralFraction 0 = 1 / 2 := by
   norm_num [neutralFraction]
 
-/-- The three comparisons with one half are exactly the comparisons of the offset with zero. -/
+/-- At signed offset `d`, the neutral fraction is greater than, equal to, or less than
+`1 / 2` exactly when `d` is greater than, equal to, or less than `0`, respectively. -/
 public theorem neutralFraction_compare_half (d : ℝ) :
     ((1 : ℝ) / 2 < neutralFraction d ↔ 0 < d) ∧
       (neutralFraction d = 1 / 2 ↔ d = 0) ∧
@@ -102,7 +103,9 @@ public theorem neutralFraction_compare_half (d : ℝ) :
     exact neutralFraction_strictMono.injective heq
   · exact congrArg neutralFraction
 
-/-- The general lower bound at offset `k`, with its one- and two-unit specializations. -/
+/-- For real `d` and `k`, the neutral fraction at signed offset `d` is at least
+`10 ^ k / (1 + 10 ^ k)` exactly when `k ≤ d`. In particular, it is at least `10 / 11`
+exactly when `1 ≤ d`, and at least `100 / 101` exactly when `2 ≤ d`. -/
 public theorem neutralFraction_thresholds (d k : ℝ) :
     ((10 : ℝ) ^ k / (1 + (10 : ℝ) ^ k) ≤ neutralFraction d ↔ k ≤ d) ∧
       ((10 : ℝ) / 11 ≤ neutralFraction d ↔ 1 ≤ d) ∧
