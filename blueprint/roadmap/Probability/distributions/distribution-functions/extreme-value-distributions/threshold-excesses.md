@@ -12,7 +12,7 @@ The [generalized Pareto family](threshold-gpd.md) is a separate object. The cond
 
 ## One record, two sampling rules
 
-Suppose two blocks of equal length contain $(2,8,9)$ and $(1,4,5)$. Block maxima retain **9 and 5**: one observation per block, including the second. With threshold $u=6$, the exceeding observations are 8 and 9; the excesses are **2 and 3**. Neither comes from the second block. The [block-and-excess scan](threshold-scan.md) specifies the operation on any record of complete blocks, including ties. A histogram of those two excesses cannot tell us how often $X>6$ without the original observation count.
+Suppose two blocks of equal length contain $(2,8,9)$ and $(1,4,5)$. Block maxima retain **9 and 5**: one observation per block, including the second. With threshold $u=6$, the exceeding observations are 8 and 9; the excesses are **2 and 3**. Neither comes from the second block. The [two extraction lists](threshold-scan.md) specify which values to retain from complete blocks, including ties. A histogram of those two excesses cannot tell us how often $X>6$ without the original observation count.
 
 Why do the models share a shape but not a CDF? Under IID sampling, suppose $F$ belongs to the [maximum domain of attraction](gev-types.md) of a GEV with shape $\xi$ and write $x_F=\sup\{t:F(t)<1\}$, possibly $+\infty$. As $u$ approaches $x_F$ from below there is a threshold-dependent scale $\beta(u)>0$ for which the GPD approximates $F_u$: the supremum of the absolute CDF error over $0\le y<x_F-u$ tends to zero. Large blocks motivate a GEV for **one maximum**; high thresholds motivate a GPD for **an amount above the threshold, given it was crossed**. Neither limit selects a good finite block size or threshold for a particular record.
 
@@ -37,3 +37,5 @@ None.
 - [QRM Tutorial, *Extreme value theory*, §5.2.1, Definition 5.13 (the exact excess law)](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=24)
 - [QRM Tutorial, *Extreme value theory*, Theorem 5.15 (the high-threshold approximation)](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=26)
 - [QRM Tutorial, *Extreme value theory*, §5.1.4 (return levels)](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=18)
+- [QRM Tutorial, *Extreme value theory*, §5.2.1, Example 5.14, parts 1–2: exact exponential and GPD excess laws](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=25)
+- [QRM Tutorial, *Extreme value theory*, §5.1.4, Remark 5.10: the block-size trade-off](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=17)
