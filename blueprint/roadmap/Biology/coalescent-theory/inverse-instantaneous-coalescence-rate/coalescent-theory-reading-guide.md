@@ -8,6 +8,7 @@ Different histories can yield the same pairwise law. For instance, a mixture of 
 
 - [Inverse instantaneous coalescence rate of a pairwise coalescence time](iicr-of-a-pairwise-coalescence-time.md)
 - [IICR of a stationary population with heterogeneous effective size along the genome](iicr-under-heterogeneous-effective-size-along-the-genome.md)
+- [Pairwise coalescence time under a variable population size](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
 
 ## Sources
 

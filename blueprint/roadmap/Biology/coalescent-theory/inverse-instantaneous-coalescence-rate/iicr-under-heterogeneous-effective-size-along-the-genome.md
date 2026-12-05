@@ -18,9 +18,6 @@ and, whenever at least two distinct $\lambda_i$ have positive weight, it has the
 2. $\mathrm{IICR}(0) = \bigl(\sum_i a_i/\lambda_i\bigr)^{-1}$, the $a$-weighted harmonic mean of the $\lambda_i$;
 3. $\lim_{t\to\infty} \mathrm{IICR}(t) = \max_i \lambda_i$, regardless of the weight of the largest class.
 
-Hence a population of constant size with heterogeneous $N_e$ along the genome produces an IICR that, read forward in time, decreases,
-mimicking a population decline.
-
 ## Depends on
 
 - [Inverse instantaneous coalescence rate of a pairwise coalescence time](iicr-of-a-pairwise-coalescence-time.md)
@@ -32,6 +29,8 @@ None beyond the definition of the IICR listed above; the proof differentiates th
 
 ## Expansion
 
+**Interpretation.** Under the [variable-size panmictic waiting-time law](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md), the inverse rate of a proper pairwise time agrees with relative size almost everywhere. Reading the mixture curve that way can suggest a decline forward in time even though each mixture component has constant size. This interpretation is not needed for the mixture formula or its monotonicity.
+
 Write $\mathrm{IICR}(t)^{-1} = \sum_i \mu_i w_i(t)$ with weights $w_i(t) = a_i e^{-\mu_i t}/\sum_k a_k e^{-\mu_k t}$, the posterior
 probability of class $i$ given $T_2 \ge t$. Its derivative is $-\operatorname{Var}_{w(t)}(\mu) < 0$ when two classes with distinct
 $\mu_i$ have positive weight, so the hazard decreases and the IICR increases. At $t = 0$ the weights are $a_i$, and as $t \to \infty$
@@ -40,4 +39,4 @@ exponentials has decreasing failure rate. (Boitard et al. 2022, Methods: model d
 
 ## Sources
 
-- S. Boitard, A. Arredondo, C. Chikhi, and O. Mazet, "Heterogeneity in effective size across the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications for demographic inference under linked selection", Genetics (2022), <https://doi.org/10.1093/genetics/iyac008> (PMC8893248).
+- S. Boitard, A. Arredondo, L. Chikhi, and O. Mazet, "Heterogeneity in effective size across the genome: effects on the inverse instantaneous coalescence rate (IICR) and implications for demographic inference under linked selection", Genetics (2022), <https://doi.org/10.1093/genetics/iyac008> (PMC8893248).
