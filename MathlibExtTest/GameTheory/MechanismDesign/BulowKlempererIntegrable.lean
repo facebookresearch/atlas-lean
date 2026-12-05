@@ -273,4 +273,110 @@ example {n : ℕ} {p x : (Fin n → ℝ) → Fin n → ℝ}
   rw [hole_integral, ht]
   ring
 
+/-! ### Reversed endpoints: why `a ≤ b` is assumed
+
+For `a = 1 > b = 0` and `f = -1`, the oriented integral `∫_1^0 f` is `1` and the integrability
+and nonnegativity conditions hold on the empty interval `[1, 0]`, but the density law is the zero
+measure, not a probability measure. -/
+
+example : (∫ t in (1 : ℝ)..0, (fun _ => (-1 : ℝ)) t) = 1 ∧
+    IntegrableOn (fun _ => (-1 : ℝ)) (Icc (1 : ℝ) 0) ∧
+    (∀ᵐ t ∂(volume.restrict (Icc (1 : ℝ) 0)), 0 ≤ (fun _ => (-1 : ℝ)) t) ∧
+    densityLaw (fun _ => (-1 : ℝ)) 1 0 = 0 ∧
+    ¬ IsProbabilityMeasure (densityLaw (fun _ => (-1 : ℝ)) 1 0) := by
+  have hE : Icc (1 : ℝ) 0 = ∅ := Icc_eq_empty (by norm_num)
+  have h0 : densityLaw (fun _ => (-1 : ℝ)) 1 0 = 0 := by
+    change (volume.restrict (Icc (1 : ℝ) 0)).withDensity _ = 0
+    rw [hE, Measure.restrict_empty, withDensity_zero_left]
+  refine ⟨by norm_num, by rw [hE]; exact integrableOn_empty, by rw [hE]; simp, h0, ?_⟩
+  intro hP
+  have := hP.measure_univ
+  rw [h0] at this
+  simp at this
+
+/-! ### A virtual value with no nondecreasing representative
+
+The density `3/4` on `[0, 1]` and `1/4` on `(1, 2]` has virtual value `2t - 4/3` up to `1` and
+`2t - 2` after it. The drop at `1` happens between sets of positive measure, so no function
+nondecreasing on `(0, 2)` equals the virtual value almost everywhere. -/
+
+/-- The decreasing step density. -/
+noncomputable def dropDensity (t : ℝ) : ℝ := if t ≤ 1 then 3 / 4 else 1 / 4
+
+theorem antitone_dropDensity : Antitone dropDensity := by
+  intro s t hst
+  unfold dropDensity
+  by_cases ht : t ≤ 1
+  · simp [ht, hst.trans ht]
+  · by_cases hs : s ≤ 1
+    · simp only [ht, hs, ↓reduceIte]
+      norm_num
+    · simp [ht, hs]
+
+theorem integral_dropDensity_of_le {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    ∫ s in (0 : ℝ)..t, dropDensity s = 3 * t / 4 := by
+  rw [intervalIntegral.integral_congr (g := fun _ => (3 / 4 : ℝ)) (fun s hs => by
+    rw [uIcc_of_le ht0] at hs
+    simp [dropDensity, hs.2.trans ht1])]
+  simp
+  ring
+
+theorem integral_dropDensity_of_lt {t : ℝ} (ht1 : 1 < t) :
+    ∫ s in (0 : ℝ)..t, dropDensity s = 3 / 4 + (t - 1) / 4 := by
+  rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1)
+    (antitone_dropDensity.intervalIntegrable) (antitone_dropDensity.intervalIntegrable),
+    integral_dropDensity_of_le zero_le_one le_rfl]
+  rw [intervalIntegral.integral_congr_ae (g := fun _ => (1 / 4 : ℝ)) (by
+    refine Filter.Eventually.of_forall fun s hs => ?_
+    rw [uIoc_of_le ht1.le] at hs
+    simp [dropDensity, not_le.2 hs.1])]
+  simp
+  ring
+
+theorem dropDensity_integral_eq_one : ∫ t in (0 : ℝ)..2, dropDensity t = 1 := by
+  rw [integral_dropDensity_of_lt (by norm_num)]
+  norm_num
+
+theorem drop_virtualValue_left {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
+    virtualValue dropDensity 0 2 dropDensity_integral_eq_one t = 2 * t - 4 / 3 := by
+  unfold virtualValue
+  rw [integral_dropDensity_of_le ht0 ht1]
+  simp only [dropDensity, ht1, ↓reduceIte]
+  field_simp
+  ring
+
+theorem drop_virtualValue_right {t : ℝ} (ht1 : 1 < t) :
+    virtualValue dropDensity 0 2 dropDensity_integral_eq_one t = 2 * t - 2 := by
+  unfold virtualValue
+  rw [integral_dropDensity_of_lt ht1]
+  simp only [dropDensity, not_le.2 ht1, ↓reduceIte]
+  field_simp
+  ring
+
+/-- No function nondecreasing on `(0, 2)` agrees almost everywhere with the virtual value of the
+decreasing step density. -/
+example : ¬ ∃ ψ : ℝ → ℝ, MonotoneOn ψ (Ioo 0 2) ∧
+    ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 2)),
+      ψ t = virtualValue dropDensity 0 2 dropDensity_integral_eq_one t := by
+  rintro ⟨ψ, hmono, hψ⟩
+  have pick : ∀ {u v : ℝ}, u < v → Ioo u v ⊆ Icc 0 2 →
+      ∃ s ∈ Ioo u v, ψ s = virtualValue dropDensity 0 2 dropDensity_integral_eq_one s := by
+    intro u v huv hsub
+    have h1 := ae_restrict_of_ae_restrict_of_subset hsub hψ
+    have hne : (ae (volume.restrict (Ioo u v))).NeBot := by
+      rw [ae_restrict_neBot, Real.volume_Ioo]
+      exact (ENNReal.ofReal_pos.2 (sub_pos.2 huv)).ne'
+    obtain ⟨s, hs, hsψ⟩ := ((ae_restrict_mem measurableSet_Ioo).and h1).exists
+    exact ⟨s, hs, hsψ⟩
+  obtain ⟨s, hs, hsψ⟩ := pick (u := 5 / 6) (v := 1) (by norm_num) (fun x hx =>
+    ⟨by linarith [hx.1], by linarith [hx.2]⟩)
+  obtain ⟨t, ht, htψ⟩ := pick (u := 1) (v := 7 / 6) (by norm_num) (fun x hx =>
+    ⟨by linarith [hx.1], by linarith [hx.2]⟩)
+  have hs' : s ∈ Ioo (0 : ℝ) 2 := ⟨by linarith [hs.1], by linarith [hs.2]⟩
+  have ht' : t ∈ Ioo (0 : ℝ) 2 := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hle := hmono hs' ht' (by linarith [hs.2, ht.1])
+  rw [hsψ, htψ, drop_virtualValue_left (by linarith [hs.1]) hs.2.le,
+    drop_virtualValue_right ht.1] at hle
+  linarith [hs.1, ht.2]
+
 end MathlibExtTest.GameTheory.MechanismDesign.BulowKlempererIntegrable
