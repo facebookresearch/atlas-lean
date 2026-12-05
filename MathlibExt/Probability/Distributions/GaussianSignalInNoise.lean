@@ -16,10 +16,10 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 Let `X ~ N(m, v)` and `Z ~ N(0, w)` be independent real random variables with `w > 0`, and let
 `Y = c + g X + Z` for real `c` and `g`. Then `E[X | Y] = m + g v / (g² v + w) (Y - c - g m)`
-almost surely: the conditional mean is the best linear predictor, with the signal-to-noise gain
+almost surely: the conditional mean is an affine function of `Y`, with the gain
 `g v / (g² v + w)`.
 
-Main results:
+## Main results
 
 * `MetaMathlibExt.condExp_ae_eq_of_affine_add_gaussianReal`: **the conditional mean of a
   Gaussian signal observed in Gaussian noise**, the scalar case of Bayes' theorem for a
