@@ -16,7 +16,7 @@ import Mathlib.Tactic.Set
 
 @[expose] public section
 
-/-! # The maximal feasible equal-revenue mass
+/-! # The largest feasible limiting revenue of an additional buyer
 
 Let `P : ℝ → ℝ` satisfy `P p ≤ 1` at every price `p > 1` (for instance the probability that no
 buyer of a fixed family accepts price `p`). For a mass `b ≥ 0` put
@@ -24,9 +24,10 @@ buyer of a fixed family accepts price `p`). For a mass `b ≥ 0` put
 `H b p = p (1 - (p / (p + b)) P(p))`,
 
 which is the expected receipt at `p > 1` when `P(p)` is the refusal probability of all other
-buyers and the independent additional buyer has refusal probability `p / (p + b)`. If some `b₀ ≥ 0`
-keeps `H b₀ p ≤ 1` at every price `p > 1`, then `exists_maximal_mass` gives the largest such
-mass `b ≥ b₀`:
+buyers and an independent additional buyer refuses with probability `p / (p + b)`. Offering `p > 0`
+to that buyer alone yields `p * b / (p + b)`: the mass `b` is the seller's limiting revenue as the
+price tends to infinity. If some `b₀ ≥ 0` keeps `H b₀ p ≤ 1` for every `p > 1`,
+`exists_maximal_mass` gives the largest such mass `b ≥ b₀`:
 
 * `H b p ≤ 1` for every `p > 1` (feasibility);
 * for every `η > 0` some price `p > 1` has `1 - η ≤ H b p` (the supremum of revenue is `1`);
@@ -35,8 +36,8 @@ mass `b ≥ b₀`:
 
 No continuity of `P`, positivity of `P`, or attainment is assumed, and a revenue-maximizing
 price need not exist: for `P ≡ 1` the maximal mass is `1` and `H 1 p = p / (p + 1) < 1` at every
-price. The mass is the supremum of the feasible masses; it is feasible because adding mass raises
-revenue by at most the added amount (`eqRevH_sub_le`).
+price. The mass is the supremum of the feasible masses; feasibility follows from the signed bound
+on the change in the pricing expression (`eqRevH_sub_le`).
 
 This is a normalization used when reducing the anonymous-pricing bound of Jin, Lu, Qi, Tang and
 Xiao (arXiv:1811.00763) to its continuous instances; it is derived here and is not a statement
@@ -47,7 +48,8 @@ namespace MathlibExt.GameTheory.MechanismDesign.EqualRevenueMass
 
 /-- The pricing expression `p (1 - (p / (p + b)) P(p))`. For `p > 0` and `b ≥ 0`, it is the
 expected receipt if the other buyers jointly refuse with probability `P(p)` and an independent
-equal-revenue buyer refuses with probability `p / (p + b)`. -/
+additional buyer refuses with probability `p / (p + b)`. The receipt from that buyer alone is
+`p * b / (p + b)`, which tends to `b` as the price tends to infinity. -/
 noncomputable def eqRevH (P : ℝ → ℝ) (b p : ℝ) : ℝ := p * (1 - p / (p + b) * P p)
 
 variable {P : ℝ → ℝ}
@@ -56,8 +58,8 @@ theorem eqRevH_eq (P : ℝ → ℝ) (b p : ℝ) : eqRevH P b p = p - p ^ 2 * P p
   unfold eqRevH
   ring
 
-/-- At a positive price `p`, if `P(p) ≤ 1`, increasing nonnegative mass `b` to `b'` increases
-the pricing expression by at most `b' - b`. -/
+/-- For `0 ≤ b ≤ b'`, `p > 0`, and `P(p) ≤ 1`, the signed difference
+`H b' p - H b p` of the pricing expressions at the two masses is at most `b' - b`. -/
 theorem eqRevH_sub_le {b b' p : ℝ} (hb : 0 ≤ b) (hbb : b ≤ b') (hp : 0 < p) (hP1 : P p ≤ 1) :
     eqRevH P b' p - eqRevH P b p ≤ b' - b := by
   rw [eqRevH_eq, eqRevH_eq]
@@ -74,8 +76,8 @@ theorem eqRevH_sub_le {b b' p : ℝ} (hb : 0 ≤ b) (hbb : b ≤ b') (hp : 0 < p
     exact mul_le_mul_of_nonneg_left hX (by linarith)
   linarith
 
-/-- A nonnegative mass is at most one if the pricing expression is at most one at every
-price above one and `P(p) ≤ 1` at all those prices. -/
+/-- If `P(p) ≤ 1` and the pricing expression at mass `b` is at most one for every price
+`p > 1`, then `b ≤ 1`. No sign assumption on `b` is needed. -/
 theorem le_one_of_feasible (hP : ∀ p, 1 < p → P p ≤ 1) {b : ℝ}
     (hfeas : ∀ p, 1 < p → eqRevH P b p ≤ 1) : b ≤ 1 := by
   by_contra h
@@ -97,10 +99,12 @@ theorem le_one_of_feasible (hP : ∀ p, 1 < p → P p ≤ 1) {b : ℝ}
   rw [eqRevH_eq] at hf
   linarith
 
-/-- **Largest feasible equal-revenue mass.** Suppose `P(p) ≤ 1` for `p > 1` and at initial
-mass `b₀ ≥ 0` the pricing expression is at most one there. There is a largest feasible mass
-`b ∈ [b₀, 1]`. At this mass the supremum over prices above one is one, whether or not a
-price attains it. Every larger mass exceeds the revenue bound at some price above one. -/
+/-- **Largest feasible limiting revenue.** Suppose `P(p) ≤ 1` at every price `p > 1` and the
+pricing expression at mass `b₀ ≥ 0` is at most one there. There is a largest feasible mass
+`b ∈ [b₀, 1]`. For the additional buyer with refusal probability `p / (p + b)`, `b` is its
+limiting revenue when offered a price alone. At this mass the supremum of the combined pricing
+expression over `p > 1` is one, whether or not a price attains it. Every larger mass violates
+the bound at some price above one. -/
 theorem exists_maximal_mass (hP : ∀ p, 1 < p → P p ≤ 1) {b₀ : ℝ} (hb₀ : 0 ≤ b₀)
     (h₀ : ∀ p, 1 < p → eqRevH P b₀ p ≤ 1) :
     ∃ b, b₀ ≤ b ∧ b ≤ 1 ∧ (∀ p, 1 < p → eqRevH P b p ≤ 1) ∧

@@ -13,13 +13,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! # The maximal equal-revenue mass on two families
+/-! # The largest feasible mass for two refusal functions
 
-* **`P ≡ 1`** (no buyer ever accepts): starting from `b₀ = 0` the maximal mass is exactly `1`, and
-  no price attains revenue `1` there: `H 1 p = p / (p + 1) < 1` for every `p > 1`.
-* **A nonconstant refusal product**: two buyers with `Pr[value ≥ p] = 1 / (4p)` (equal revenue
-  `1/4` each) refuse price `p > 1` with probability `P(p) = (1 - 1/(4p))²`. Starting from `b₀ = 0`
-  the maximal mass is exactly `1/2` (strictly above `b₀`), and again no price attains revenue `1`:
+* **`P ≡ 1`** (no other buyer accepts): starting from `b₀ = 0` the largest mass is `1`.
+  No price attains revenue `1`: `H 1 p = p / (p + 1) < 1` for every `p > 1`.
+* **A nonconstant refusal product**: two independent buyers each buy with probability `1 / (4p)` at
+  `p > 1`, giving revenue `1/4` each. Both refuse with probability `P(p) = (1 - 1/(4p))²`.
+  From `b₀ = 0` the maximal mass is `1/2`, and again no price attains revenue `1`:
   `H (1/2) p = 1 - (9/16) / (p + 1/2)`.
 -/
 
@@ -38,6 +38,10 @@ private theorem one_le : ∀ p : ℝ, 1 < p → (fun _ => (1 : ℝ)) p ≤ 1 := 
 private theorem feasible_zero : ∀ p : ℝ, 1 < p → eqRevH (fun _ => 1) 0 p ≤ 1 := fun p hp => by
   rw [H_one, add_zero, pow_two, mul_div_assoc, div_self (by linarith : (0 : ℝ) < p).ne', mul_one]
   linarith
+
+/-- The additional buyer has limiting, not constant, posted-price revenue. -/
+example : eqRevH (fun _ => 1) 1 2 = 2 / 3 ∧ eqRevH (fun _ => 1) 1 3 = 3 / 4 := by
+  norm_num [eqRevH]
 
 /-- **No price attains revenue `1` at mass `1`.** -/
 example : ∀ p : ℝ, 1 < p → eqRevH (fun _ => 1) 1 p < 1 := fun p hp => by
