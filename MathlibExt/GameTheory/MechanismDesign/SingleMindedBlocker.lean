@@ -8,48 +8,46 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.SingleMinded
 public import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
 /-!
 # Blocker thresholds for score-ranked single-minded bidders
 
-A bidder with request of size `k ≥ 1` and bid `b ≥ 0` has score `b / √k`. Fix finitely many
-rivals `R` with scores `s j` and say, for each rival, whether the bidder comes `before` it in
-the fixed priority. The bidder beats a rival if its score is strictly higher, or equal and
-it comes first. This file computes the critical bid of the rule "win iff every rival in `R`
-is beaten": the largest rival score (`0` if there is none) times `√k`. A bid strictly above
-that price wins, a bid strictly below loses, and at equality the fixed priority decides.
+A bidder with request size `k > 0` and bid `b ≥ 0` has score `b / √k`. Fix a list of rivals `R`
+with scores `s j` and a fixed priority `before j`, meaning that the bidder precedes rival `j`.
+The bidder beats a rival if the bidder's score is higher than the rival's, or if the scores are
+equal and the bidder has earlier priority.
 
-In the Lehmann–O'Callaghan–Shoham greedy auction, `R` is the list of requests that intersect
-the bidder's request and are accepted by the greedy run with the bidder removed.
+The largest of `0` and the rival scores, multiplied by `√k`, is the infimum of the bids that
+beat every rival. Bids strictly above it win; bids strictly below it lose. At equality, only
+rivals attaining the score maximum need to be preceded. A nonempty list with nonnegative scores
+has an attaining rival. If all rival scores are negative, the maximum is `0`, no rival attains it,
+and bidding zero wins regardless of priority.
 
-## Main results
-
-* `sInf_thresholdSet`: the critical bid is `blockerScore s R * √k`.
-* `mem_thresholdSet_of_price_lt`, `notMem_thresholdSet_of_lt_price`: strict comparisons decide.
-* `price_mem_thresholdSet_iff`: at the price, the bidder wins iff it comes before every rival
-  whose score equals the largest one.
+In the Lehmann–O'Callaghan–Shoham greedy auction, take a duplicate-free priority list containing
+the bidder. Then `R` lists the winners of the run without that bidder whose requests intersect
+the bidder's request.
 -/
 
-namespace Cslib.GameTheory.SingleMinded
+namespace MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker
 
 open Set
 
 variable {ι : Type*}
 
-/-- Own score `x` beats rival `j`: a strictly higher score, or the same score and first in the
-fixed priority. -/
+/-- Own score `x` beats rival `j` if `s j < x`, or if `s j = x` and the bidder has earlier
+priority than `j`. -/
 def Beats (s : ι → ℝ) (before : ι → Prop) (x : ℝ) (j : ι) : Prop :=
   s j < x ∨ (s j = x ∧ before j)
 
-/-- The largest rival score, or `0` when there is no rival. -/
+/-- The maximum of `0` and all scores `s j` for `j` in `R`. It equals `0` for an empty list or
+when all rival scores are negative. -/
 noncomputable def blockerScore (s : ι → ℝ) (R : List ι) : ℝ := (R.map s).foldr max 0
 
-/-- The nonnegative bids for a request of size `k` that beat every rival in `R`. -/
+/-- The set of bids `b ≥ 0` such that `b / √k` beats every rival in `R`, using `before` on score
+ties. This definition also allows `k = 0`, where the score is zero by totalized division. -/
 noncomputable def thresholdSet (s : ι → ℝ) (before : ι → Prop) (R : List ι) (k : ℕ) :
     Set ℝ :=
   {b | 0 ≤ b ∧ ∀ j ∈ R, Beats s before (b / √(k : ℝ)) j}
@@ -82,14 +80,15 @@ theorem blockerScore_le (hx : 0 ≤ x) (h : ∀ j ∈ R, s j ≤ x) : blockerSco
     rw [blockerScore_cons]
     exact max_le (h i List.mem_cons_self) (ih fun j hj ↦ h j (List.mem_cons_of_mem i hj))
 
-/-- A nonnegative score below the largest rival score is below some rival's score. -/
+/-- A nonnegative `x` below `blockerScore s R` is strictly below some rival's score. -/
 theorem exists_lt_of_lt_blockerScore (hx : 0 ≤ x) (h : x < blockerScore s R) :
     ∃ j ∈ R, x < s j := by
   by_contra hn
   push Not at hn
   exact (blockerScore_le hx hn).not_gt h
 
-/-- When some rival exists, the largest score is attained. -/
+/-- If `R` is nonempty and every rival score is nonnegative, some rival in `R` attains
+`blockerScore s R`. -/
 theorem exists_eq_blockerScore (hR : R ≠ []) (hs : ∀ j ∈ R, 0 ≤ s j) :
     ∃ j ∈ R, s j = blockerScore s R := by
   induction R with
@@ -121,7 +120,8 @@ theorem Beats.mono {j : ι} (h : Beats s before x j) (hxx' : x ≤ x') : Beats s
 
 theorem beats_of_lt {j : ι} (h : s j < x) : Beats s before x j := Or.inl h
 
-/-- The critical bid of a request of size `k`. -/
+/-- The maximum of `0` and the rival scores, multiplied by the square root of the request size
+`k`. This is the critical bid when `k > 0`. -/
 noncomputable def price (s : ι → ℝ) (R : List ι) (k : ℕ) : ℝ := blockerScore s R * √(k : ℝ)
 
 theorem price_nonneg (s : ι → ℝ) (R : List ι) (k : ℕ) : 0 ≤ price s R k :=
@@ -139,24 +139,25 @@ theorem le_div_sqrt_iff (hk : 0 < k) : x ≤ b / √(k : ℝ) ↔ x * √(k : �
 theorem lt_div_sqrt_iff (hk : 0 < k) : x < b / √(k : ℝ) ↔ x * √(k : ℝ) < b :=
   lt_div_iff₀ (sqrt_pos hk)
 
-/-- Every winning bid is at least the price. -/
+/-- When `k > 0`, every bid in `thresholdSet s before R k` is at least `price s R k`. -/
 theorem price_le_of_mem (hk : 0 < k) (hb : b ∈ thresholdSet s before R k) : price s R k ≤ b := by
   rw [price, ← le_div_sqrt_iff hk]
   exact blockerScore_le (div_nonneg hb.1 (Real.sqrt_nonneg _)) fun j hj ↦ (hb.2 j hj).le
 
-/-- A bid strictly above the price wins. -/
+/-- When `k > 0`, every bid strictly above `price s R k` lies in `thresholdSet s before R k`. -/
 theorem mem_thresholdSet_of_price_lt (hk : 0 < k) (hb : price s R k < b) :
     b ∈ thresholdSet s before R k := by
   refine ⟨(price_nonneg s R k).trans hb.le, fun j hj ↦ beats_of_lt ?_⟩
   rw [price, ← lt_div_sqrt_iff hk] at hb
   exact (le_blockerScore hj).trans_lt hb
 
-/-- A bid strictly below the price loses. -/
+/-- When `k > 0`, a bid strictly below `price s R k` is not in `thresholdSet s before R k`. -/
 theorem notMem_thresholdSet_of_lt_price (hk : 0 < k) (hb : b < price s R k) :
     b ∉ thresholdSet s before R k :=
   fun hm ↦ (price_le_of_mem hk hm).not_gt hb
 
-/-- **Critical bid.** The infimum of the winning bids is the largest rival score times `√k`. -/
+/-- **Critical bid.** When `k > 0`, the infimum of the winning bids is the maximum of `0` and
+all rival scores, multiplied by `√k`. -/
 theorem sInf_thresholdSet (hk : 0 < k) :
     sInf (thresholdSet s before R k) = price s R k := by
   have hne : (thresholdSet s before R k).Nonempty :=
@@ -168,8 +169,9 @@ theorem sInf_thresholdSet (hk : 0 < k) :
       _ = price s R k := csInf_Ioi
   · exact le_csInf hne fun _ hb ↦ price_le_of_mem hk hb
 
-/-- **Equality.** At the price, the bidder wins iff it comes before every rival whose score is
-the largest one. -/
+/-- **Equality at the critical bid.** When `k > 0`, bidding `price s R k` wins exactly when
+the bidder has earlier priority than every rival whose score equals `blockerScore s R`.
+There is no priority condition on rivals below this score. -/
 theorem price_mem_thresholdSet_iff (hk : 0 < k) :
     price s R k ∈ thresholdSet s before R k ↔
       ∀ j ∈ R, s j = blockerScore s R → before j := by
@@ -184,4 +186,4 @@ theorem price_mem_thresholdSet_iff (hk : 0 < k) :
     · exact Or.inl hlt
     · exact Or.inr ⟨heq, h j hj heq⟩
 
-end Cslib.GameTheory.SingleMinded
+end MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker

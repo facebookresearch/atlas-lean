@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.GameTheory.SingleMindedGreedy
-public import CSLibExt.GameTheory.SingleMindedBlocker
+public import MathlibExt.GameTheory.MechanismDesign.SingleMinded
+public import MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker
 import Mathlib.Tactic.Linarith
 
 @[expose] public section
@@ -19,24 +20,34 @@ import Mathlib.Tactic.Linarith
 
 Lehmann, O'Callaghan and Shoham charge each greedy winner its critical value (§10,
 Definition 10.1, stated there for the density score). For the score `b / √|S|` of §7 the price
-of bidder `i` with request `S` is recomputed from the greedy run with `i` removed: take the
-winners of that run whose requests meet `S` (`blockers`), their largest score (`0` if there is
-none), and multiply by `√|S|` (`losPrice`). This file proves that this is the critical bid of
-the actual mechanism and that the mechanism is truthful over requests and bids.
+of bidder `i` with request `S` is computed from the greedy run on `order.erase i` (which erases
+one occurrence of `i`, giving the greedy run without `i` when `order` is duplicate-free): take
+the winners of that run whose requests meet `S` (`blockers`), take the maximum of `0` and their
+scores (`blockerScore`), and multiply by `√|S|` (`losPrice`). Under `order.Nodup` and
+`i ∈ order`, this file proves that `losPrice` is the critical bid of the actual mechanism for
+every nonempty request and that the mechanism is truthful over nonempty requests and nonnegative
+bids.
 
 ## Main results
 
-* `mem_winners_update_iff`: whatever `i` reports, it wins exactly when it beats every blocker:
-  a strictly higher score, or the same score and an earlier fixed priority (`Precedes`). The
-  blockers come from the executed removal run, not from an assumption.
-* `losPrice_eq_criticalPrice`: `losPrice` is the infimum of `i`'s nonnegative winning bids.
+* `mem_winners_update_iff`: when `order.Nodup` and `i ∈ order`, whatever `(S, b)` bidder `i`
+  reports, it wins iff its score `b / √|S|` beats every blocker in `winners req bid (order.erase i)`
+  (strictly higher score, or equal score with `Precedes order i j`). The blockers come from the
+  executed removal run, not from an assumption.
+* `losPrice_eq_criticalPrice`: when `order.Nodup`, `i ∈ order`, and `S` is nonempty, `losPrice`
+  is the infimum of `i`'s nonnegative winning bids for `S`.
 * `mem_winners_of_losPrice_lt`, `notMem_winners_of_lt_losPrice`, `losPrice_mem_winners_iff`:
-  strict comparisons with the price decide; at equality the fixed priority decides.
+  when `order.Nodup`, `i ∈ order`, and `S` is nonempty, any bid strictly above `losPrice` wins,
+  any nonnegative bid strictly below `losPrice` loses, and bidding `losPrice` wins iff `i`
+  precedes every blocker whose score attains `blockerScore` (the maximum of `0` and the blocker
+  scores).
 * `bidMonotone_losWins`, `bundleMonotone_losWins`, `losPrice_le_losPrice`: monotonicity and
-  nested thresholds.
-* `losUtility_le_truthful`: no single-minded bidder gains by misreporting its request or bid
-  (LOS Theorem 9.6 applied to the greedy rule); `losUtility_truthful_nonneg`: individual
-  rationality; `losPayment_le_bid`, `losPayment_nonneg`.
+  nested thresholds on nonempty subrequests when `order.Nodup` and `i ∈ order`.
+* `losUtility_le_truthful`: when `order.Nodup` and `i ∈ order`, no single-minded bidder of
+  nonempty true request `T` and nonnegative value `v` gains by reporting any nonempty request `S`
+  and nonnegative bid `b` (LOS Theorem 9.6 applied to the greedy rule);
+  `losUtility_truthful_nonneg`: truthful individual rationality (`0 ≤ losUtility ...`);
+  `losPayment_le_bid`, `losPayment_nonneg`.
 
 The price is not the score of the first overlapping request in the ranking: a higher-ranked
 overlapping request may be rejected in the removal run, and then a later winner sets the price
@@ -46,21 +57,24 @@ overlapping request may be rejected in the removal run, and then a later winner 
 namespace Cslib.GameTheory.SingleMinded
 
 open Finset Function
+open MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker
 open scoped List
 
 variable {ι G : Type*} [DecidableEq ι] [DecidableEq G]
 variable (req : ι → Finset G) (bid : ι → ℝ) (order : List ι) (i : ι)
 
-/-- Bidder `i` comes before bidder `j` in the fixed priority. -/
+/-- `[i, j]` is a sublist of `order` (for duplicate-free `order`, bidder `i` comes before bidder
+`j` in the fixed priority). -/
 def Precedes (i j : ι) : Prop := [i, j] <+ order
 
-/-- The **blockers** of request `S` for bidder `i`: the winners of the greedy run without `i`
-whose requests meet `S`, in scan order. -/
+/-- The **blockers** of request `S` for bidder `i`: the winners of the greedy run after erasing
+one occurrence of `i` from `order` (`order.erase i`) whose requests meet `S`, in scan order.
+When `order` is duplicate-free (`order.Nodup`), this is the greedy run without `i`. -/
 noncomputable def blockers (S : Finset G) : List ι :=
   (winners req bid (order.erase i)).filter fun j => !decide (Disjoint S (req j))
 
-/-- The **LOS critical price** of request `S` for bidder `i`: the largest score of a blocker,
-or `0` without blockers, times `√|S|`. -/
+/-- The **LOS critical price** of request `S` for bidder `i`: the maximum of `0` and the scores
+of `blockers req bid order i S`, multiplied by `√|S|`. -/
 noncomputable def losPrice (S : Finset G) : ℝ :=
   price (score req bid) (blockers req bid order i S) S.card
 
@@ -68,11 +82,14 @@ noncomputable def losPrice (S : Finset G) : ℝ :=
 def losWins (S : Finset G) (b : ℝ) : Prop :=
   i ∈ winners (update req i S) (update bid i b) order
 
-/-- The payment of bidder `i`: its critical price on a win, zero on a loss. -/
+/-- The payment of bidder `i`: `losPrice req bid order i (req i)` if `i ∈ winners req bid order`,
+and `0` otherwise. -/
 noncomputable def losPayment : ℝ := by
   classical exact if i ∈ winners req bid order then losPrice req bid order i (req i) else 0
 
-/-- The utility of bidder `i` of true type `(T, v)` under the reported profile `(req, bid)`. -/
+/-- The quasilinear utility of bidder `i` of true type `(T, v)` under the reported profile
+`(req, bid)`: its single-minded valuation `value T v (allocation req bid order i)` (equal to `v`
+if `T ⊆ allocation req bid order i` and `0` otherwise) minus `losPayment req bid order i`. -/
 noncomputable def losUtility (T : Finset G) (v : ℝ) : ℝ :=
   MathlibExt.GameTheory.MechanismDesign.SingleMinded.value T v (allocation req bid order i) -
     losPayment req bid order i
@@ -99,8 +116,10 @@ private theorem outranks_iff {req : ι → Finset G} {bid : ι → ℝ} {a c : �
     Outranks req bid a c ↔ score req bid c ≤ score req bid a :=
   rankKey_le_rankKey_iff_score req bid c a
 
-/-- **Characterization of winning.** Against fixed other reports, bidder `i` wins with report
-`(S, b)` exactly when its score `b / √|S|` beats every blocker of `S` in the run without `i`. -/
+/-- **Characterization of winning.** When `order` is duplicate-free and `i ∈ order`, against
+fixed other reports bidder `i` wins with report `(S, b)` iff its score `b / √|S|` beats every
+blocker of `S` in `winners req bid (order.erase i)` (strictly higher score, or equal score with
+`Precedes order i j`). -/
 theorem mem_winners_update_iff (hl : order.Nodup) (hi : i ∈ order) (S : Finset G) (b : ℝ) :
     i ∈ winners (update req i S) (update bid i b) order ↔
       ∀ j ∈ blockers req bid order i S,
@@ -202,7 +221,9 @@ theorem winSet_losWins (hl : order.Nodup) (hi : i ∈ order) (S : Finset G) :
   simp only [MathlibExt.GameTheory.MechanismDesign.SingleMinded.winSet, thresholdSet,
     Set.mem_ofPred_eq, losWins, mem_winners_update_iff hl hi]
 
-/-- **The removal-run price is the critical bid** of a nonempty request. -/
+/-- **The removal-run price is the critical bid.** When `order` is duplicate-free, `i ∈ order`,
+and `S` is nonempty, `losPrice req bid order i S` equals the critical price (infimum of
+nonnegative winning bids) of `losWins req bid order i` at `S`. -/
 theorem losPrice_eq_criticalPrice (hl : order.Nodup) (hi : i ∈ order) {S : Finset G}
     (hS : S.Nonempty) :
     losPrice req bid order i S =
@@ -215,20 +236,24 @@ theorem losPrice_eq_criticalPrice (hl : order.Nodup) (hi : i ∈ order) {S : Fin
 
 theorem losPrice_nonneg (S : Finset G) : 0 ≤ losPrice req bid order i S := price_nonneg _ _ _
 
-/-- A nonnegative bid strictly above the price wins. -/
+/-- When `order` is duplicate-free, `i ∈ order`, and `S` is nonempty, any bid `b` strictly above
+`losPrice req bid order i S` wins. -/
 theorem mem_winners_of_losPrice_lt (hl : order.Nodup) (hi : i ∈ order) {S : Finset G}
     (hS : S.Nonempty) {b : ℝ} (hb : losPrice req bid order i S < b) :
     i ∈ winners (update req i S) (update bid i b) order :=
   (mem_winners_update_iff hl hi S b).mpr (mem_thresholdSet_of_price_lt hS.card_pos hb).2
 
-/-- A nonnegative bid strictly below the price loses. -/
+/-- When `order` is duplicate-free, `i ∈ order`, and `S` is nonempty, any nonnegative bid `b`
+strictly below `losPrice req bid order i S` loses. -/
 theorem notMem_winners_of_lt_losPrice (hl : order.Nodup) (hi : i ∈ order) {S : Finset G}
     (hS : S.Nonempty) {b : ℝ} (hb0 : 0 ≤ b) (hb : b < losPrice req bid order i S) :
     i ∉ winners (update req i S) (update bid i b) order := fun h ↦
   notMem_thresholdSet_of_lt_price hS.card_pos hb ⟨hb0, (mem_winners_update_iff hl hi S b).mp h⟩
 
-/-- **Equality follows the fixed priority.** Bidding exactly the price wins iff `i` precedes
-every blocker whose score is the largest one. -/
+/-- **Equality follows the fixed priority.** When `order` is duplicate-free, `i ∈ order`, and `S`
+is nonempty, bidding exactly `losPrice req bid order i S` wins iff `i` precedes every blocker
+whose score attains `blockerScore (score req bid) (blockers req bid order i S)` (the maximum of
+`0` and the blocker scores). -/
 theorem losPrice_mem_winners_iff (hl : order.Nodup) (hi : i ∈ order) {S : Finset G}
     (hS : S.Nonempty) :
     i ∈ winners (update req i S) (update bid i (losPrice req bid order i S)) order ↔
@@ -259,7 +284,8 @@ theorem bundleMonotone_losWins (hl : order.Nodup) (hi : i ∈ order) :
   · exact Real.sqrt_pos.mpr (by exact_mod_cast hS'.card_pos)
   · exact Real.sqrt_le_sqrt (by exact_mod_cast card_le_card hsub)
 
-/-- **Nested thresholds.** Shrinking a nonempty request never raises its price. -/
+/-- **Nested thresholds.** When `order` is duplicate-free and `i ∈ order`, shrinking a request `S`
+to a nonempty subset `S' ⊆ S` never raises its price. -/
 theorem losPrice_le_losPrice (hl : order.Nodup) (hi : i ∈ order) {S S' : Finset G}
     (hS' : S'.Nonempty) (hsub : S' ⊆ S) :
     losPrice req bid order i S' ≤ losPrice req bid order i S := by
@@ -272,7 +298,8 @@ theorem losPrice_le_losPrice (hl : order.Nodup) (hi : i ∈ order) {S S' : Finse
 
 /-! ### Payments and truthfulness -/
 
-/-- The price does not depend on bidder `i`'s own report. -/
+/-- When `order` is duplicate-free, holding the candidate request `S` fixed,
+`losPrice ... i S` does not depend on bidder `i`'s reported pair `(req i, bid i)`. -/
 theorem losPrice_update (hl : order.Nodup) (S' : Finset G) (b' : ℝ) (S : Finset G) :
     losPrice (update req i S') (update bid i b') order i S = losPrice req bid order i S := by
   have hne : ∀ j ∈ winners req bid (order.erase i), j ≠ i := by
@@ -290,8 +317,9 @@ theorem losPrice_update (hl : order.Nodup) (S' : Finset G) (b' : ℝ) (S : Finse
   refine List.map_congr_left fun j hj ↦ score_update_of_ne (hne j ?_)
   exact List.mem_of_mem_filter hj
 
-/-- The utility of a nonnegative report `(S, b)` in the greedy auction is the utility in the
-critical-price mechanism of its winning rule. -/
+/-- When `order` is duplicate-free and `i ∈ order`, the utility of a nonempty request `S` and
+nonnegative bid `b` in the greedy auction equals the utility in the critical-price mechanism of
+`losWins req bid order i`, for any true type `(T, v)`. -/
 theorem losUtility_update_eq (hl : order.Nodup) (hi : i ∈ order) {S : Finset G}
     (hS : S.Nonempty) {b : ℝ} (hb : 0 ≤ b) (T : Finset G) (v : ℝ) :
     losUtility (update req i S) (update bid i b) order i T v =
@@ -315,9 +343,10 @@ theorem losUtility_update_eq (hl : order.Nodup) (hi : i ∈ order) {S : Finset G
       MathlibExt.GameTheory.MechanismDesign.SingleMinded.payment_of_notMem hm]
     simp only [h, ↓reduceIte]
 
-/-- **Truthfulness of the greedy auction with critical prices.** Against any fixed other
-reports, a single-minded bidder of true type `(T, v)`, `T` nonempty and `v ≥ 0`, does not gain
-by reporting any nonempty request `S` and nonnegative bid `b` instead. -/
+/-- **Truthfulness of the greedy auction with critical prices.** When `order` is duplicate-free
+and `i ∈ order`, against any fixed other reports a single-minded bidder of true type `(T, v)`,
+with `T` nonempty and `v ≥ 0`, does not gain by reporting any nonempty request `S` and
+nonnegative bid `b` instead. -/
 theorem losUtility_le_truthful (hl : order.Nodup) (hi : i ∈ order) {T S : Finset G}
     (hT : T.Nonempty) (hS : S.Nonempty) {v b : ℝ} (hv : 0 ≤ v) (hb : 0 ≤ b) :
     losUtility (update req i S) (update bid i b) order i T v ≤
@@ -326,14 +355,16 @@ theorem losUtility_le_truthful (hl : order.Nodup) (hi : i ∈ order) {T S : Fins
   exact MathlibExt.GameTheory.MechanismDesign.SingleMinded.utility_le_truthful
     (bidMonotone_losWins hl hi) (bundleMonotone_losWins hl hi) hT S b
 
-/-- **Individual rationality.** -/
+/-- **Individual rationality.** When `order` is duplicate-free and `i ∈ order`, a truthful bidder
+of true type `(T, v)` with `T` nonempty and `v ≥ 0` gets nonnegative utility:
+`0 ≤ losUtility (update req i T) (update bid i v) order i T v`. -/
 theorem losUtility_truthful_nonneg (hl : order.Nodup) (hi : i ∈ order) {T : Finset G}
     (hT : T.Nonempty) {v : ℝ} (hv : 0 ≤ v) :
     0 ≤ losUtility (update req i T) (update bid i v) order i T v := by
   rw [losUtility_update_eq hl hi hT hv]
   exact MathlibExt.GameTheory.MechanismDesign.SingleMinded.truthful_utility_nonneg hT
 
-/-- A loser pays zero. -/
+/-- A loser (`i ∉ winners req bid order`) pays zero. -/
 theorem losPayment_of_notMem (h : i ∉ winners req bid order) : losPayment req bid order i = 0 :=
   by simp [losPayment, h]
 
@@ -343,7 +374,8 @@ theorem losPayment_nonneg : 0 ≤ losPayment req bid order i := by
   · exact losPrice_nonneg _
   · exact le_rfl
 
-/-- A winner with a nonempty request and nonnegative bid pays at most its bid. -/
+/-- When `order` is duplicate-free and `i ∈ order`, a winner with a nonempty request and
+nonnegative bid pays at most its bid. -/
 theorem losPayment_le_bid (hl : order.Nodup) (hi : i ∈ order) (hS : (req i).Nonempty)
     (hb : 0 ≤ bid i) (h : i ∈ winners req bid order) : losPayment req bid order i ≤ bid i := by
   have h' : i ∈ winners (update req i (req i)) (update bid i (bid i)) order := by
