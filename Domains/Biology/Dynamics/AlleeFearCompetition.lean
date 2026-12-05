@@ -100,72 +100,90 @@ open MathlibExt.Biology.Dynamics.PlanarStability
 
 namespace Domains.Biology.Dynamics.AlleeFearCompetition
 
-/-- **Allee–fear competition model: growth of the Allee species.** For all real `a`, `p`, `q`,
-`x`, `y`, `xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`, with the convention that
-division by `0` gives `0`. -/
+/-- **Allee–fear competition model: right-hand side for `x`.** For all real `a`, `p`, `q`, `x`,
+`y`, `xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`, with a quotient by zero read as `0`.
+The source's system (2.2) (Chen, Chen, Srivastava and Parshad, 2023) has `a, q > 0`,
+`0 < p < 1` and `x, y > 0`. -/
 def xDot (a p q x y : ℝ) : ℝ := x * ((1 - x) * (x - p) / (1 + q * y) - a * y)
 
-/-- **Allee–fear competition model: growth of the logistic competitor.** For all real `b`, `c`,
-`x`, `y`, `yDot b c x y = b y (1 - y - c x)`. -/
+/-- **Allee–fear competition model: right-hand side for `y`.** For all real `b`, `c`, `x`, `y`,
+`yDot b c x y = b y (1 - y - c x)`. The source's system (2.2) (Chen, Chen, Srivastava and
+Parshad, 2023) has `b, c > 0` and `x, y > 0`. -/
 def yDot (b c x y : ℝ) : ℝ := b * y * (1 - y - c * x)
 
 /-- **Allee–fear competition model: planar vector field.** For all real `a`, `b`, `c`, `p`, `q`
-and `z : Fin 2 → ℝ`, `field a b c p q z = (xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1))`. -/
+and `z : Fin 2 → ℝ`, `field a b c p q z = (xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1))`. The
+source's system (2.2) (Chen, Chen, Srivastava and Parshad, 2023) has `a, b, c, q > 0` and
+`0 < p < 1`. -/
 def field (a b c p q : ℝ) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1)]
 
-/-- **Allee–fear competition model: Jacobian matrix formula.** For all real `a`, `b`, `c`, `p`, `q`,
+/-- **Allee–fear competition model: the matrix `J(x, y)`.** For all real `a`, `b`, `c`, `p`, `q`,
 `x`, `y`, with `d = 1 + q y`, `jacobian a b c p q x y` is the matrix with rows
 `((1 - x) (x - p) / d - a y + x (1 + p - 2 x) / d, x (-(1 - x) (x - p) q / d² - a))` and
-`(-b c y, b (1 - y - c x) - b y)`, with the convention that division by `0` gives `0`. -/
+`(-b c y, b (1 - y - c x) - b y)`, with a quotient by zero read as `0`. The source's Jacobian
+matrix (4.1) (Chen, Chen, Srivastava and Parshad, 2023) is this matrix, for `a, b, c, q > 0` and
+`0 < p < 1`. -/
 def jacobian (a b c p q x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(1 - x) * (x - p) / (1 + q * y) - a * y + x * ((1 + p - 2 * x) / (1 + q * y)),
     x * (-((1 - x) * (x - p) * q / (1 + q * y) ^ 2) - a);
     -(b * c * y), b * (1 - y - c * x) - b * y]
 
 /-- **Allee–fear competition model: coefficient `A₁`.** For all real `a`, `c`, `q`,
-`quadA a c q = a c² q + 1`. -/
+`quadA a c q = a c² q + 1`. The source (Chen, Chen, Srivastava and Parshad, 2023, (3.1)) defines
+`A₁` for `a, c, q > 0`. -/
 def quadA (a c q : ℝ) : ℝ := a * c ^ 2 * q + 1
 
 /-- **Allee–fear competition model: coefficient `A₂`.** For all real `a`, `c`, `p`, `q`,
-`quadB a c p q = -(2 a c q + a c + p + 1)`. -/
+`quadB a c p q = -(2 a c q + a c + p + 1)`. The source (Chen, Chen, Srivastava and Parshad, 2023,
+(3.1)) defines `A₂` for `a, c, q > 0` and `0 < p < 1`. -/
 def quadB (a c p q : ℝ) : ℝ := -(2 * a * c * q + a * c + p + 1)
 
 /-- **Allee–fear competition model: coefficient `A₃`.** For all real `a`, `p`, `q`,
-`quadC a p q = a + a q + p`. -/
+`quadC a p q = a + a q + p`. The source (Chen, Chen, Srivastava and Parshad, 2023, (3.1)) defines
+`A₃` for `a, q > 0` and `0 < p < 1`. -/
 def quadC (a p q : ℝ) : ℝ := a + a * q + p
 
 /-- **Allee–fear competition model: discriminant `Δ`.** For all real `a`, `c`, `p`, `q`,
 `disc a c p q = A₂² - 4 A₁ A₃` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`
-(Mathlib's `discrim`). -/
+(Mathlib's `discrim`). The source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) defines
+`Δ(q)` for `a, c, q > 0` and `0 < p < 1`. -/
 def disc (a c p q : ℝ) : ℝ := discrim (quadA a c q) (quadB a c p q) (quadC a p q)
 
-/-- **Allee–fear competition model: lower root formula.** For all real `a`, `c`, `p`, `q`,
-`rootLow a c p q = (-A₂ - √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`,
-`Δ = disc a c p q`, where `√Δ = 0` for `Δ < 0` and division by `0` gives `0`. -/
+/-- **Allee–fear competition model: the value `x₁`.** For all real `a`, `c`, `p`, `q`,
+`rootLow a c p q = (-A₂ - √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q` and
+`Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`. The
+source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) writes this root `x₁` of (3.1) for
+`Δ > 0`, `a, c, q > 0` and `0 < p < 1`. -/
 def rootLow (a c p q : ℝ) : ℝ := (-quadB a c p q - √(disc a c p q)) / (2 * quadA a c q)
 
-/-- **Allee–fear competition model: upper root formula.** For all real `a`, `c`, `p`, `q`,
-`rootHigh a c p q = (-A₂ + √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`,
-`Δ = disc a c p q`, where `√Δ = 0` for `Δ < 0` and division by `0` gives `0`. -/
+/-- **Allee–fear competition model: the value `x₂`.** For all real `a`, `c`, `p`, `q`,
+`rootHigh a c p q = (-A₂ + √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q` and
+`Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`. The
+source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) writes this root `x₂` of (3.1) for
+`Δ > 0`, `a, c, q > 0` and `0 < p < 1`. -/
 def rootHigh (a c p q : ℝ) : ℝ := (-quadB a c p q + √(disc a c p q)) / (2 * quadA a c q)
 
-/-- **Allee–fear competition model: the critical fear coefficient `q⋆`.** For all real `a`, `c`,
-`p`, `qStar a c p = (a² c² + 2 a c p + 2 a c + p² - 4 a - 2 p + 1) / (4 a (c² p - c p - c + 1))`,
-with the convention that division by `0` gives `0`. -/
+/-- **Allee–fear competition model: the value `q⋆`.** For all real `a`, `c`, `p`,
+`qStar a c p = (a² c² + 2 a c p + 2 a c + p² - 4 a - 2 p + 1) / (4 a (c² p - c p - c + 1))`, with
+a quotient by zero read as `0`. The source (Chen, Chen, Srivastava and Parshad, 2023, Section 4.2
+and Theorem 5.2) defines `q*` for `a, c > 0` and `0 < p < 1`. -/
 def qStar (a c p : ℝ) : ℝ :=
   (a ^ 2 * c ^ 2 + 2 * a * c * p + 2 * a * c + p ^ 2 - 4 * a - 2 * p + 1) /
     (4 * a * (c ^ 2 * p - c * p - c + 1))
 
 /-- **Allee–fear competition model: interior equilibria.** For all real `a`, `b`, `c`, `p`, `q`,
-the set of points `(x, y)` with `0 < x`, `0 < y`, `xDot a p q x y = 0` and `yDot b c x y = 0`. -/
+the set of points `(x, y)` with `0 < x`, `0 < y`, `xDot a p q x y = 0` and `yDot b c x y = 0`. The
+source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) calls these the positive equilibria,
+for `a, b, c, q > 0` and `0 < p < 1`. -/
 def interiorEquilibria (a b c p q : ℝ) : Set (ℝ × ℝ) :=
   {e | 0 < e.1 ∧ 0 < e.2 ∧ xDot a p q e.1 e.2 = 0 ∧ yDot b c e.1 e.2 = 0}
 
 /-- **Allee–fear competition model: forward solutions.** For all real `a`, `b`, `c`, `p`, `q` and
 `x y : ℝ → ℝ`, `IsForwardSolution a b c p q x y` says that at every `t ≥ 0` the function `x` has
 derivative `xDot a p q (x t) (y t)` and `y` has derivative `yDot b c (x t) (y t)`, both within
-`[0, ∞)` (one-sided at `t = 0`). -/
+`[0, ∞)` (one-sided at `t = 0`). The source (Chen, Chen, Srivastava and Parshad, 2023, (2.2) and
+(2.3)) considers solutions with `x(0) > 0`, `y(0) > 0`, for `a, b, c, q > 0` and `0 < p < 1`. -/
 def IsForwardSolution (a b c p q : ℝ) (x y : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivWithinAt x (xDot a p q (x t) (y t)) (Ici 0) t ∧
     HasDerivWithinAt y (yDot b c (x t) (y t)) (Ici 0) t
@@ -1536,10 +1554,10 @@ Write `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`, `Δ = 
    `J 1 0` is `saddle` and that of `J` at `E c` is `stableNode`; for `c > 1` they are
    `stableNode` and `saddle`.
 6. *Saddle-node bifurcation in `q`.* Let `0 < c < 1` and `q⋆ = qStar a c p`. Then `Δ = 0` iff
-   `q = q⋆`, and `Δ > 0` iff `q < q⋆` (every real `q`). For `q > 0` with `2 A₁ + A₂ > 0`, there
-   are exactly two interior equilibria if `q < q⋆` and exactly one if `q = q⋆`; for `q > q⋆`
-   there is none. If `q⋆ > 0`, then `x₁ = x₂` at `q = q⋆`, and `x₁`, `x₂` are continuous in `q`
-   at `q⋆`.
+   `q = q⋆`, and `Δ > 0` iff `q < q⋆` (every real `q`). For `q > 0`: if `2 A₁ + A₂ > 0`, there
+   are exactly two interior equilibria when `q < q⋆` and exactly one when `q = q⋆`; and there is
+   none when `q > q⋆`. If `q⋆ > 0`, then `x₁ = x₂` at `q = q⋆`, and `x₁`, `x₂` are continuous in
+   `q` at `q⋆`.
 
 At the nonhyperbolic equilibria (`(1, 0)` at `c = 1`, `(p, 0)` at `p = 1 / c`, and the interior
 equilibrium for `Δ = 0`) the theorem gives the linearization: one eigenvalue `0`, the other
@@ -1549,8 +1567,10 @@ saddle-nodes or a nonhyperbolic saddle uses center-manifold normal forms.
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a
 Lotka–Volterra competition model with both Allee and fear effects*, International Journal of
 Biomathematics 17 (2023), 2350077; arXiv:2303.04919, Propositions 2.1, 2.3 and 2.4, Theorems 3.1,
-4.1, 4.2, 4.3, 5.1 and 5.2. Proposition 2.4 there prints the limit `(0, 0)` also for `y 0 > 0`;
-for `c > 1`, item 3 needs neither the bound `c ≤ 1 + 1 / q` nor a sign of `Δ`. -/
+4.1, 4.2, 4.3, 5.1 and 5.2. The source's own versions, where they differ: Section 3 lists
+`(0, 0)`, `(1, 0)`, `(p, 0)` and `(0, 1)` as the equilibria on the boundary of the first quadrant;
+Theorem 3.1 (Case I.1(c)) states the case `c > 1` for `1 < c ≤ 1 + 1 / q` with `Δ > 0` and
+`2 A₁ + A₂ > 0`; and Proposition 2.4 prints the limit `(0, 0)` for every `y 0 ≥ 0`. -/
 theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b) (hp : 0 < p)
     (hp1 : p < 1) :
     (∀ c q, 0 < c → 0 < q → ∀ x y : ℝ → ℝ, IsForwardSolution a b c p q x y →
