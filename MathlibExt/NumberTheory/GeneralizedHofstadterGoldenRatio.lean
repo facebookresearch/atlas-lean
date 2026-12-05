@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrder
+import Mathlib.NumberTheory.Rayleigh
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -39,6 +40,15 @@ is public, since `MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter` uses 
 no docstring: its first identity is the case `V = A` of Dekking's composition rule for
 generalized Beatty sequences (2024, Lemma 3; see the References).
 
+Four more public lemmas, about the lower and upper Wythoff sequences, have no docstrings either:
+each is elementary or, for the last, a case of Mathlib's Rayleigh theorem. The modules
+`MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter` and
+`MathlibExt.Combinatorics.WythoffTerminalKomakPPositions` use them. They are
+`le_floor_mul_goldenRatio` (`k ≤ ⌊kφ⌋`), `strictMono_floor_mul_goldenRatio` (`k ↦ ⌊kφ⌋` is
+strictly increasing), `floor_mul_goldenRatio_sq` (`⌊nφ²⌋ = ⌊nφ⌋ + n`) and
+`xor_exists_floor_mul_goldenRatio`: every natural number `v ≥ 1` is `⌊kφ⌋` for some `k ≥ 1` or
+`⌊kφ²⌋` for some `k ≥ 1`, but not both, by Mathlib's `Irrational.beattySeq_symmDiff_beattySeq_pos`.
+
 ## References
 
 * F. M. Dekking, *On Hofstadter's G-Sequence*, Journal of Integer Sequences 26 (2023),
@@ -54,7 +64,7 @@ generalized Beatty sequences (2024, Lemma 3; see the References).
   (1988), pp. 238–241.
 -/
 
-open scoped goldenRatio
+open scoped goldenRatio symmDiff
 
 namespace MetaMathlibExt
 
@@ -201,5 +211,53 @@ public theorem floor_mul_goldenRatio_le_iff (k N : ℕ) :
     ⌊(k : ℝ) * φ⌋₊ ≤ N ↔ k ≤ hofstadterF 2 N := by
   rw [hofstadterF_two_eq_floor]
   exact floor_mul_le_iff_of_irrational Real.goldenRatio_pos Real.goldenRatio_irrational k N
+
+-- The lower Wythoff sequence `k ↦ ⌊kφ⌋` satisfies `k ≤ ⌊kφ⌋` and is strictly increasing, and the
+-- upper one is `⌊nφ²⌋ = ⌊nφ⌋ + n`, since `φ² = φ + 1`.
+public theorem le_floor_mul_goldenRatio (k : ℕ) : k ≤ ⌊(k : ℝ) * φ⌋₊ :=
+  Nat.le_floor (le_mul_of_one_le_right (Nat.cast_nonneg k) Real.one_lt_goldenRatio.le)
+
+public theorem strictMono_floor_mul_goldenRatio : StrictMono fun k : ℕ => ⌊(k : ℝ) * φ⌋₊ := by
+  refine strictMono_nat_of_lt_succ fun k => ?_
+  have h : (k : ℝ) * φ + 1 ≤ ((k + 1 : ℕ) : ℝ) * φ := by
+    push_cast
+    nlinarith [Real.one_lt_goldenRatio]
+  calc ⌊(k : ℝ) * φ⌋₊ < ⌊(k : ℝ) * φ⌋₊ + 1 := Nat.lt_succ_self _
+    _ = ⌊(k : ℝ) * φ + 1⌋₊ := (Nat.floor_add_one (by positivity)).symm
+    _ ≤ ⌊((k + 1 : ℕ) : ℝ) * φ⌋₊ := Nat.floor_mono h
+
+public theorem floor_mul_goldenRatio_sq (n : ℕ) : ⌊(n : ℝ) * φ ^ 2⌋₊ = ⌊(n : ℝ) * φ⌋₊ + n := by
+  rw [Real.goldenRatio_sq, mul_add, mul_one, Nat.floor_add_natCast (by positivity)]
+
+-- For a slope `r ≥ 0`, a natural number is a term `⌊kr⌋` with `k > 0` of the Beatty sequence of
+-- `r`, indexed by the integers, exactly when it is `⌊kr⌋` for a natural number `k ≥ 1`.
+private theorem natCast_mem_beattySeq_pos {r : ℝ} (hr : 0 ≤ r) (v : ℕ) :
+    (v : ℤ) ∈ {beattySeq r k | k > 0} ↔ ∃ k : ℕ, 0 < k ∧ ⌊(k : ℝ) * r⌋₊ = v := by
+  constructor
+  · rintro ⟨k, hk, hkv⟩
+    lift k to ℕ using hk.le
+    refine ⟨k, by exact_mod_cast hk, ?_⟩
+    rw [beattySeq, Int.cast_natCast, ← Int.natCast_floor_eq_floor (by positivity)] at hkv
+    exact_mod_cast hkv
+  · rintro ⟨k, hk, hkv⟩
+    refine ⟨k, by exact_mod_cast hk, ?_⟩
+    rw [beattySeq, Int.cast_natCast, ← Int.natCast_floor_eq_floor (by positivity), hkv]
+
+-- Rayleigh's theorem for `φ` and `φ²`, from Mathlib's
+-- `Irrational.beattySeq_symmDiff_beattySeq_pos`: every natural number `v ≥ 1` is `⌊kφ⌋` for some
+-- `k ≥ 1` or `⌊kφ²⌋` for some `k ≥ 1`, but not both.
+public theorem xor_exists_floor_mul_goldenRatio {v : ℕ} (hv : 0 < v) :
+    Xor (∃ k : ℕ, 0 < k ∧ ⌊(k : ℝ) * φ⌋₊ = v) (∃ k : ℕ, 0 < k ∧ ⌊(k : ℝ) * φ ^ 2⌋₊ = v) := by
+  have hc : Real.HolderConjugate φ (φ ^ 2) := by
+    rw [Real.holderConjugate_iff]
+    refine ⟨Real.one_lt_goldenRatio, ?_⟩
+    rw [← inv_pow, Real.inv_goldenRatio]
+    linear_combination Real.goldenConj_sq
+  have hv' : (v : ℤ) ∈ {beattySeq φ k | k > 0} ∆ {beattySeq (φ ^ 2) k | k > 0} := by
+    rw [Irrational.beattySeq_symmDiff_beattySeq_pos hc Real.goldenRatio_irrational,
+      Set.mem_ofPred_eq]
+    exact_mod_cast hv
+  rwa [Set.mem_symmDiff, natCast_mem_beattySeq_pos Real.goldenRatio_pos.le,
+    natCast_mem_beattySeq_pos (by positivity)] at hv'
 
 end MetaMathlibExt

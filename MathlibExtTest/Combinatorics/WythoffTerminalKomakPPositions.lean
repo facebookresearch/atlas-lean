@@ -40,8 +40,8 @@ private theorem komakG_four : komakG 4 = 0 := by
   simp [g2, g3, h2]
 
 -- At `n = 4`, `g(4) = 0` lowers the first coordinate: Komak's pair is `(5, 10)`, not the classical
--- Wythoff pair `(⌊4φ⌋, ⌊4φ²⌋) = (6, 10)`. Since the move from `(6, 10)` to `(5, 10)` stays in the
--- set when it starts there, `(6, 10)` lies outside it.
+-- Wythoff pair `(⌊4φ⌋, ⌊4φ²⌋) = (6, 10)`. And `(6, 10)` lies outside the set: if it were in the
+-- set, the move to `(5, 10)` would break stability.
 example :
     let S : Set (ℕ × ℕ) := {p | p.1 + p.2 ≤ 2} ∪ {p | ∃ n : ℕ,
       p = (⌊(n : ℝ) * Real.goldenRatio⌋₊ + komakG n - 1,
