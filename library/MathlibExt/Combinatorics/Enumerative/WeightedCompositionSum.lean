@@ -10,13 +10,16 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Data.Fintype.Sigma
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Weighted composition sums
 
 These lemmas unify the first-part decompositions from `HoradamCompositionSumRecurrence`,
 `GibonacciCompositionSum` and `PellPellLucasCompositionSumsSqrtTwo`. Keeping the first weight
-on the left lets the recurrence work over any semiring.
+on the left lets the recurrence work over any semiring. Weights that satisfy a two-term linear
+recurrence themselves give one for the sums, over any commutative ring.
 -/
 
 namespace MetaMathlibExt.WeightedComposition
@@ -86,5 +89,62 @@ public lemma compositionSum_succ (n : ℕ) :
   refine Finset.sum_congr rfl fun c _ => ?_
   change (((i.val + 1) :: c.blocks).map w).prod = _
   rw [List.map_cons, List.prod_cons]
+
+private lemma sum_range_add_two {S : Type*} [CommSemiring S] (f : ℕ → S) (n : ℕ) :
+    ∑ i ∈ Finset.range (n + 2), f i =
+      f 0 + f 1 + ∑ i ∈ Finset.range n, f (i + 2) := by
+  rw [Finset.sum_range_succ', Finset.sum_range_succ']
+  have h : (∑ i ∈ Finset.range n, f (i + 1 + 1)) = ∑ i ∈ Finset.range n, f (i + 2) := by
+    apply Finset.sum_congr rfl
+    intro i _
+    congr 1
+  rw [h]
+  change (∑ i ∈ Finset.range n, f (i + 2)) + f 1 + f 0 =
+    f 0 + f 1 + ∑ i ∈ Finset.range n, f (i + 2)
+  ring
+
+/- Let `w` be weights in a commutative ring with `w (j + 2) = a * w (j + 1) + b * w j` for every
+`j ≥ 1`. Then the composition sums satisfy a two-term recurrence too, from `n = 1` on. -/
+public lemma compositionSum_recurrence {S : Type*} [CommRing S] (w : ℕ → S) (a b : S)
+    (hw : ∀ j, 1 ≤ j → w (j + 2) = a * w (j + 1) + b * w j) (k : ℕ) :
+    compositionSum w (k + 3) =
+      (w 1 + a) * compositionSum w (k + 2) +
+        (w 2 - a * w 1 + b) * compositionSum w (k + 1) := by
+  have hS3 := compositionSum_succ w (k + 2)
+  have hS2 := compositionSum_succ w (k + 1)
+  have hS1 := compositionSum_succ w k
+  have hexp : compositionSum w (k + 3) =
+      w 1 * compositionSum w (k + 2) + w 2 * compositionSum w (k + 1) +
+        ∑ i ∈ Finset.range (k + 1), w (i + 3) * compositionSum w (k - i) := by
+    have h := sum_range_add_two
+      (fun i => w (i + 1) * compositionSum w (k + 2 - i)) (k + 1)
+    have htail : (∑ i ∈ Finset.range (k + 1),
+          w (i + 2 + 1) * compositionSum w (k + 2 - (i + 2))) =
+        ∑ i ∈ Finset.range (k + 1), w (i + 3) * compositionSum w (k - i) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      congr 2; omega
+    rw [hS3, h, htail, Nat.sub_zero, show k + 2 - 1 = k + 1 by omega]
+  have hsplit2 : compositionSum w (k + 2) =
+      (∑ i ∈ Finset.range (k + 1), w (i + 2) * compositionSum w (k - i)) +
+        w 1 * compositionSum w (k + 1) := by
+    rw [hS2, Finset.sum_range_succ']
+    congr 1
+    apply Finset.sum_congr rfl
+    intro i _
+    congr 2; omega
+  have hsumw : ∑ i ∈ Finset.range (k + 1), w (i + 3) * compositionSum w (k - i) =
+      a * (∑ i ∈ Finset.range (k + 1), w (i + 2) * compositionSum w (k - i)) +
+        b * compositionSum w (k + 1) := by
+    have h1 : (∑ i ∈ Finset.range (k + 1), w (i + 3) * compositionSum w (k - i)) =
+        ∑ i ∈ Finset.range (k + 1),
+          (a * w (i + 2) + b * w (i + 1)) * compositionSum w (k - i) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [hw (i + 1) (by omega)]
+    rw [h1]
+    simp only [add_mul, Finset.sum_add_distrib, mul_assoc]
+    rw [← Finset.mul_sum, ← Finset.mul_sum, ← hS1]
+  linear_combination hexp + hsumw - a * hsplit2
 
 end MetaMathlibExt.WeightedComposition

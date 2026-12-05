@@ -35,7 +35,7 @@ namespace MetaMathlibExt
 open scoped BigOperators
 
 open WeightedComposition renaming compositionSum → compSum, compositionSum_zero → compSum_zero,
-  compositionSum_succ → compSum_succ
+  compositionSum_succ → compSum_succ, compositionSum_recurrence → compSum_recurrence
 
 namespace pell_pellLucas_composition_sums_sqrt_two
 
@@ -57,56 +57,6 @@ private noncomputable def weightOne (j : ℕ) : ℝ :=
 /-- The weight of a part in the second composition sum. -/
 private noncomputable def weightTwo (j : ℕ) : ℝ :=
   ((j : ℝ) + 1) / Real.sqrt 2 ^ j
-
-private lemma sum_range_add_two (f : ℕ → ℝ) (n : ℕ) :
-    ∑ i ∈ range (n + 2), f i = f 0 + f 1 + ∑ i ∈ range n, f (i + 2) := by
-  rw [Finset.sum_range_succ', Finset.sum_range_succ']
-  have h : (∑ i ∈ range n, f (i + 1 + 1)) = ∑ i ∈ range n, f (i + 2) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 1
-  rw [h]
-  change (∑ i ∈ range n, f (i + 2)) + f 1 + f 0 = f 0 + f 1 + ∑ i ∈ range n, f (i + 2)
-  ring
-
-/-- If the weights satisfy a two-term recurrence, so does the composition sum. -/
-private lemma compSum_recurrence (w : ℕ → ℝ) (a b : ℝ)
-    (hw : ∀ j, 1 ≤ j → w (j + 2) = a * w (j + 1) + b * w j) (k : ℕ) :
-    compSum w (k + 3) =
-      (w 1 + a) * compSum w (k + 2) + (w 2 - a * w 1 + b) * compSum w (k + 1) := by
-  have hS3 := compSum_succ w (k + 2)
-  have hS2 := compSum_succ w (k + 1)
-  have hS1 := compSum_succ w k
-  have hexp : compSum w (k + 3) =
-      w 1 * compSum w (k + 2) + w 2 * compSum w (k + 1) +
-        ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) := by
-    have h := sum_range_add_two (fun i => w (i + 1) * compSum w (k + 2 - i)) (k + 1)
-    have htail : (∑ i ∈ range (k + 1), w (i + 2 + 1) * compSum w (k + 2 - (i + 2))) =
-        ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      congr 2; omega
-    rw [hS3, h, htail, Nat.sub_zero, show k + 2 - 1 = k + 1 by omega]
-  have hsplit2 : compSum w (k + 2) =
-      (∑ i ∈ range (k + 1), w (i + 2) * compSum w (k - i)) +
-        w 1 * compSum w (k + 1) := by
-    rw [hS2, Finset.sum_range_succ']
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 2; omega
-  have hsumw : ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) =
-      a * (∑ i ∈ range (k + 1), w (i + 2) * compSum w (k - i)) +
-        b * compSum w (k + 1) := by
-    have h1 : (∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i)) =
-        ∑ i ∈ range (k + 1), (a * w (i + 2) + b * w (i + 1)) * compSum w (k - i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [hw (i + 1) (by omega)]
-    rw [h1]
-    simp only [add_mul, Finset.sum_add_distrib, mul_assoc]
-    rw [← Finset.mul_sum, ← Finset.mul_sum, ← hS1]
-  linear_combination hexp + hsumw - a * hsplit2
 
 /-- The first weight satisfies `w (j + 2) = 2√2 * w (j + 1) - 2 * w j`. -/
 private lemma weightOne_recurrence (j : ℕ) (hj : 1 ≤ j) :
