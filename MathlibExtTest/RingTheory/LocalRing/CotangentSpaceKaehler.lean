@@ -26,4 +26,35 @@ example {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
       1 ⊗ₜ D k R (m : R) :=
   cotangentSpaceEquivTensorKaehler_toCotangent hres m
 
+section Helpers
+
+variable {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
+  (hres : Function.Surjective (algebraMap k (ResidueField R))) (c : k) (m : maximalIdeal R)
+
+/-- The lift of `c + m`, for `c ∈ k` and `m ∈ 𝔪`, is `c`. -/
+example : CotangentSpaceKaehler.lift hres (algebraMap k R c + (m : R)) = c := by
+  rw [CotangentSpaceKaehler.lift_add, CotangentSpaceKaehler.lift_algebraMap,
+    CotangentSpaceKaehler.lift_of_mem hres m.2, add_zero]
+
+/-- `toFun` sends `c + m` to the class of `m`. -/
+example : CotangentSpaceKaehler.toFun hres (algebraMap k R c + (m : R)) =
+    (maximalIdeal R).toCotangent m := by
+  change CotangentSpaceKaehler.derivation hres (algebraMap k R c + (m : R)) = _
+  rw [map_add, Derivation.map_algebraMap, zero_add, CotangentSpaceKaehler.derivation_of_mem]
+
+/-- The derivation sends `c + m` to the class of `m`. -/
+example : CotangentSpaceKaehler.derivation hres (algebraMap k R c + (m : R)) =
+    (maximalIdeal R).toCotangent m := by
+  rw [map_add, Derivation.map_algebraMap, zero_add, CotangentSpaceKaehler.derivation_of_mem]
+
+/-- `ofTensor` sends `x ⊗ d(c + m)` to `x • [m]`. -/
+example (x : ResidueField R) :
+    CotangentSpaceKaehler.ofTensor hres (x ⊗ₜ D k R (algebraMap k R c + (m : R))) =
+      x • (maximalIdeal R).toCotangent m := by
+  simp only [CotangentSpaceKaehler.ofTensor, LinearMap.restrictScalars_apply,
+    LinearMap.liftBaseChange_tmul, Derivation.liftKaehlerDifferential_comp_D, map_add,
+    Derivation.map_algebraMap, zero_add, CotangentSpaceKaehler.derivation_of_mem]
+
+end Helpers
+
 end CotangentSpaceKaehlerTest
