@@ -35,6 +35,7 @@ private lemma card_filter_errors6 :
       (fun C : Finset (Fin 6) => (C ∩ errors6).card < 1 ∧ 2 < (errors6 \ C).card)).card = 1 := by
   decide
 
+/-- The theorem on this example, with `s = 1`, `t = 2` and `ε = 1 / 3`. -/
 private lemma div_choose_le_errors6 :
     (((univ.powersetCard 3).filter
       (fun C : Finset (Fin 6) => (C ∩ errors6).card < 1 ∧ 2 < (errors6 \ C).card)).card : ℝ) /

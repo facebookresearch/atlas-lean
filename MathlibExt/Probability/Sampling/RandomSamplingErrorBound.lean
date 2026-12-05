@@ -161,7 +161,7 @@ theorem card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow
   calc Real.exp (-(2 * n * (ε / 2) ^ 2))
       ≤ Real.exp (Real.log 2 * (-(ε ^ 2 * n) / 4)) := by
         rw [Real.exp_le_exp]
-        nlinarith [Real.log_pos one_lt_two]
+        nlinarith
     _ ≤ (2 * n + 1) * Real.exp (Real.log 2 * (-(ε ^ 2 * n) / 4)) :=
         le_mul_of_one_le_left (Real.exp_pos _).le
           (by linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)])
