@@ -156,10 +156,12 @@ theorem source_sink_dichotomy (d : Matrix ι ι ℝ) (s f m : ι → ℝ → ℝ
       have h0 := heq i
       rw [← h, zero_mul] at h0
       exact (mul_pos (hm i) (hu i)).ne h0
-    -- The weight `w_i = m_i(u_i) u_i / s_i(u_i)` is positive.
+    -- The weight `w_i = m_i(u_i) u_i / s_i(u_i)` is positive, as `m_i(u_i)`, `u_i` and `s_i(u_i)`
+    -- are.
     have hw : ∀ i, 0 < m i (u i) * u i / s i (u i) := fun i =>
       div_pos (mul_pos (hm i) (hu i)) (hs' i)
-    -- `w_i (g_i(u_i) - 1) = f_i(u_i) u_i - ∑_j d_ij f_j(u_j) u_j`, by the equation of patch `i`.
+    -- As `s_i(u_i) ≠ 0` and `m_i(u_i) ≠ 0`, the equation of patch `i` gives
+    -- `w_i (g_i(u_i) - 1) = f_i(u_i) u_i - ∑_j d_ij f_j(u_j) u_j`.
     have hterm : ∀ i, m i (u i) * u i / s i (u i) * (patchFitness s f m i (u i) - 1) =
         f i (u i) * u i - ∑ j, d i j * f j (u j) * u j := fun i => by
       have hsi := (hs' i).ne'
@@ -191,7 +193,8 @@ theorem source_sink_dichotomy (d : Matrix ι ι ℝ) (s f m : ι → ℝ → ℝ
     have hsf : ∀ i, s i (u i) * f i (u i) = m i (u i) := fun i =>
       (div_eq_one_iff_eq (hm0 i)).1 (hg i)
     have hs0 : ∀ i, s i (u i) ≠ 0 := fun i h0 => hm0 i (by rw [← hsf i, h0, zero_mul])
-    -- The equation of patch `i` is `s_i(u_i) (∑_j d_ij f_j(u_j) u_j - f_i(u_i) u_i) = 0`.
+    -- As `s_i f_i = m_i` at `u_i`, entry `i` of the field is
+    -- `s_i(u_i) (∑_j d_ij f_j(u_j) u_j - f_i(u_i) u_i)`.
     have hfield : ∀ i, field d s f m u i =
         s i (u i) * (∑ j, d i j * f j (u j) * u j - f i (u i) * u i) := fun i => by
       simp only [field, ← hsf i]
