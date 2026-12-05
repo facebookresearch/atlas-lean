@@ -4,7 +4,7 @@ Choose a complete $G$-universe $U$ and its complete fixed quotient universe $U^N
 
 ## Construction
 
-The fixed diagram of a closed free presentation belongs to $\mathcal C_{\mathcal E}$, so its prolongation is constructed by the proved closed-stage procedure. Functoriality follows from fixed-diagram restriction and the cellular universal property. This realizes the Mandell–May fixed-representation construction on the stated presentation class. The generic arbitrary-coend construction and stable-localization comparison remain separate obligations.
+The fixed diagram of a closed free presentation belongs to $\mathcal C_{\mathcal E}$. Apply cellular fixed-representation prolongation using its universal property. The resulting functor realizes the Mandell–May fixed-representation construction on the stated presentation class; it is a point-set construction on that class.
 
 ## Depends on
 

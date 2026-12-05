@@ -25,5 +25,5 @@ Group actions enrich spaces and spectra with fixed-point data. Representation sp
 - [Hhr kervaire route](hhr-kervaire-route/README.md)
 - [Isotropy and tom dieck support](isotropy-and-tom-dieck-support/README.md)
 - [Quotient fixed points and inflation](quotient-fixed-points-and-inflation/README.md)
-- [Segal carlsson completion support](segal-carlsson-completion-support/README.md)
+- [Segal–Carlsson completion](segal-carlsson-completion-support/README.md)
 - [Tate constructions](tate-constructions/README.md)

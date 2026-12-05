@@ -1,10 +1,16 @@
 # The orientation sign in a regular-graded transfer
 
-For $G=C_{2^n}$, H=ker(G→C2), γ a cyclic generator and V=cρ_G with odd c, restriction of the V-graded transfer satisfies res_e^G tr_H^G(x)=(1−γ)res_e^H(x) in $π_{dim V}^e X$. Define the V-graded transfer as the integer-zero transfer of $S^{−V}∧X$; γ on the right is the underlying action on X.
+Let $G=C_{2^n}$ with $n\ge1$, $\gamma$ a generator, and let $C_2$ be the $G$-set given by the unique quotient $G\twoheadrightarrow C_2$. For a $G$-spectrum $X$ and virtual real $G$-representation $V$ of virtual dimension $d$, let $\epsilon\in\{1,-1\}$ be the degree of $\gamma$ on the underlying sphere $i_e^*S^V$. Then the image of the collapse followed by restriction,
+
+$$
+\pi_V^G(X\wedge C_{2+})\longrightarrow\pi_V^G X\longrightarrow\pi_d(X|_e),
+$$
+
+is contained in the image of $1+\epsilon\gamma$ on $\pi_d(X|_e)$, where $\gamma$ acts on the underlying $X$. For $V=c\rho_G$ with odd $c$, one has $\epsilon=-1$, so the containing image is that of $1-\gamma$.
 
 ## Proof sketch
 
-The index-two double-coset restriction is the sum of identity and conjugation. Identifying the underlying V-sphere with an oriented ordinary sphere introduces det(γ|V)=−1, giving the stated difference.
+Nonequivariantly the source before the collapse splits into two summands, and $\gamma$ sends $(a,b)$ to $(\epsilon\gamma b,\epsilon\gamma a)$. Restricted classes are invariant, hence have the form $(a,\epsilon\gamma a)$, and collapse adds the two coordinates. The generator acts on the real regular representation by an even-length cycle of basis vectors, so its determinant is $-1$.
 
 ## Depends on
 
@@ -13,9 +19,8 @@ The index-two double-coset restriction is the sum of identity and conjugation. I
 
 ## Proof depends on
 
-- [The stable Mackey double-coset formula](../change-of-groups-and-mackey-functors/stable-mackey-double-coset-formula.md)
 - [Representation suspension is invertible](../finite-group-foundations/group-spaces-and-cells/representation-suspension-invertibility.md)
 
 ## Sources
 
-- M. A. Hill, M. J. Hopkins, D. C. Ravenel, On the nonexistence of elements of Kervaire invariant one, Annals of Mathematics 184 (2016), 1–262 — [source edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v184-n1-p01-p.pdf), Lemma 7.20 and Proposition 7.15.
+- M. A. Hill, M. J. Hopkins, D. C. Ravenel, On the nonexistence of elements of Kervaire invariant one, Annals of Mathematics 184 (2016), 1–262 — [source edition](https://annals.math.princeton.edu/wp-content/uploads/annals-v184-n1-p01-p.pdf), Lemma 7.20 and proof, pp. 102–103.

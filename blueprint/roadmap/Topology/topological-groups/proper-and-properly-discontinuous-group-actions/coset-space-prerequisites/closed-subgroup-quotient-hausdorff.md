@@ -4,7 +4,7 @@ Let $G$ be a topological group and $H\le G$ a closed subgroup. The left-coset sp
 
 ## Proof sketch
 
-The checked proof uses the proper right action of the opposite subgroup on G. Right translation by the opposite group is proper through an explicit product homeomorphism, restriction to the closed subgroup preserves properness, and its orbit quotient is Hausdorff.
+Use the proper right action of the opposite subgroup on $G$. Right translation by the opposite group is proper through an explicit product homeomorphism, restriction to the closed subgroup preserves properness, and its orbit quotient is Hausdorff.
 
 ## Sources
 

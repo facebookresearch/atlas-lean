@@ -38,7 +38,3 @@ fixed-point functor.
 2. Define the universe-indexed classical prespectrum/spectrum and orthogonal diagram models separately; II1.2 and II2.1–2.7. Orthogonal spectra are not classical strict spectra as point-set objects.
 3. Record the chosen stable-model and classical comparison proofs before claiming derived prolongation/index-restriction functors; III3.2,III4.2,V1.2–1.6 and VI3.8–3.10. The finite-group model definitions do not cover arbitrary compact Lie groups.
 4. Expand restricted-universe completeness and normal-quotient fixed-universe/inflation data, including the proper closed-subgroup and nontrivial-universe hypotheses; V2 and VI3.8. Preserve the N-free family in the N-trivial universe.
-
-## Point-set prerequisite scope
-
-The linked constructions distinguish the classical strict and orthogonal point-set models. The indexing-change equivalence is an ordinary category equivalence; its universe-dependent level tests remain a separate input. The full stable-model and classical comparison, restricted-universe completeness, derived change-of-universe, Wirthmüller and Adams packages remain to be expanded. The local proof hold on this frontier is retained.

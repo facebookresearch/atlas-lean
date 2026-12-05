@@ -4,7 +4,7 @@ For based CGWH $G$-spaces, a based equivariant homotopy $f_0\simeq_G f_1$ is a c
 
 ## Construction
 
-Constant, reversed and concatenated ordinary based homotopies retain equivariance and the fixed basepoint, so this is an equivalence relation. Composition with equivariant based maps preserves it. Swap cylinder factors to compare the time-first and space-first conventions. This constrains the existing ordinary based-homotopy construction, without assigning a new Lean declaration.
+Constant, reversed and concatenated ordinary based homotopies retain equivariance and the fixed basepoint, so this is an equivalence relation. Composition with equivariant based maps preserves it. Swap cylinder factors to compare the time-first and space-first conventions.
 
 ## Depends on
 

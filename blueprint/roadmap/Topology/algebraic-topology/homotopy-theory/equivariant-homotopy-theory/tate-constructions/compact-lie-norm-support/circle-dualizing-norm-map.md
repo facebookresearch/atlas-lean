@@ -4,7 +4,7 @@ Let T=R/Z be the topological circle, BT its classifying infinity-groupoid, p:BT�
 
 ## Construction
 
-Nikolaus–Scholze Theorem I.4.1 constructs the generalized norm by extending the cohomology functor on compact spectral local systems to a colimit-preserving functor, identifies that extension with p_!(D_BT⊗−), and identifies D_BT via the diagonal path-space kernel. Definition I.4.2 gives its remaining-action formula. Corollary I.4.3 specializes this construction to the circle, using Klein Theorem10.1 and Corollary10.2 for the compact-Lie dualizing identification and induced-spectrum vanishing. The explicit first assertion of Corollary I.4.3 supplies the unrestricted suspended norm. BT is not treated as a closed manifold of negative circle dimension.
+Nikolaus–Scholze Theorem I.4.1(iv)–(v) constructs the colimit-preserving assembly source by extending cohomology from compact local systems and identifies it with $p_!(D_{BT}\otimes -)$ using the path-space kernel. Definition I.4.2 names the dualizing spectrum. The discussion following it identifies $D_{BG}$ with $(\Sigma^\infty_+G)^{hG}$ carrying the remaining action from the other side. Klein’s equivariant adjoint-sphere comparison gives $D_{BT}\simeq\Sigma\mathbf 1_{BT}$ since the adjoint action of $T$ on its one-dimensional Lie algebra is trivial. The first assertion of Corollary I.4.3 identifies the resulting suspended norm as the universal colimit-preserving functor mapping to homotopy fixed points.
 
 ## Depends on
 
@@ -17,12 +17,12 @@ Nikolaus–Scholze Theorem I.4.1 constructs the generalized norm by extending th
 
 ## Expansion
 
-- Represent the coherent topological-circle spectral diagram and its actual derived p_! and p_* Kan extensions in the chosen project model.
-- Represent the diagonal path-kernel construction of D_BT with its coherent remaining circle action and the compact-Lie equivalence to the shifted trivial local system.
-- Expand the compact-object assembly construction and its comparison with the selected project norm; a generic space action, a finite-group norm, or an assumed map witness proves none of these comparisons.
-- Supply the actual norm-identification homotopy omitted from Klein's printed proof before treating that selected-model assembly comparison as fully decomposed. The complete published Klein10.1/10.2 text has been read, and NS CorollaryI.4.3 settles the precise unrestricted mathematical norm statement.
+- The homology and cohomology Kan extensions along $BT\to *$ for coherent circle-action spectra.
+- The diagonal path-space kernel, its two commuting regular actions in the topological group case, and the adjoint-sphere identification of the remaining circle action.
+- Extension of $p_*$ from compact generators $s_!\mathbb S[j]$, and its evaluation natural transformation to $p_*$.
+- The comparison of the strict evaluation norm with the coherent assembly transformation. On induced spectra, identify the adjoint-sphere duality equivalence with the norm as a map, not only as an equivalence between its source and target.
 
 ## Sources
 
-- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica221(2018),203–409 — [published source](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), TheoremI.4.1(iv),(v) and proof, DefinitionI.4.2, CorollaryI.4.3 first assertion and proof, author text pp27–29.
-- J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen319(2001),421–456 — [published source](https://doi.org/10.1007/s002080100147), Definition p422; Theorem10.1 statement p448 and proof p449; Corollary10.2 and proof pp449–450.
+- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv)–(v) and Definition I.4.2, p. 235; the classifying-space formula, p. 236; proof of Theorem I.4.1, pp. 237–238; Corollary I.4.3, p. 238.
+- J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen 319 (2001), 421–456 — [published edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kleindu.pdf), definition, p. 422; §3, pp. 435–436; Theorem 10.1, pp. 448–449; Corollary 10.2 and proof, pp. 449–450.

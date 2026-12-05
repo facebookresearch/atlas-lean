@@ -1,10 +1,10 @@
 # The mod-p base case of the Tate orbit lemma
 
-For any Fp-vector space V with trivial $C_{p²}-action$, $((HV)_{hCp})^{t(C_{p²}/Cp)}=0$. For each i≥0 its τ_[2i,2i+1] homotopy piece has zero quotient Tate spectrum; the residual action is the canonical extension tensor V, represented after shifting by V[Cp]→V[Cp] with differential γ−1. Only these even/odd ranges are asserted.
+Let $p$ be prime and $V$ an $\mathbb F_p$-vector space with trivial $C_{p^2}$-action. For $Q=C_{p^2}/C_p$, put $Y=(HV)_{hC_p}$ with its residual $Q$-action. Then $Y^{tQ}\simeq0$. For each integer $i>0$, $(\tau_{[2i,2i+1]}Y)^{tQ}\simeq0$. The latter block is, up to shift, the tensor product over $\mathbb F_p$ with $V$ of the non-split block for $\mathbb F_p$, represented over $\mathbb F_p[Q]$ by $V[Q]\xrightarrow{\gamma-1}V[Q]$ for a generator $\gamma$ of $Q$.
 
 ## Proof sketch
 
-The cyclic group calculation gives the canonical nontrivial residual extension for Fp in exactly the ranges [2i,2i+1]. With V coefficients each such block has the regular-module two-term model, whose Tate spectrum vanishes even for arbitrary V. Finite Postnikov filtrations by these blocks and the inverse Postnikov comparison give the whole base case.
+For $\mathbb F_p$, the nonzero residual extension class gives the displayed two-term model with Tate-acyclic induced terms. The proof of Lemma I.2.4 gives vanishing for the spliced truncation $\tau_{\le3}Y$. Exactness applied to $\tau_{[2,3]}Y\to\tau_{\le3}Y\to\tau_{\le1}Y$ verifies the bottom block: it is Tate-acyclic and hence non-split, since the split block has nonzero Tate spectrum. Thus it too has the regular-module model of Lemma I.2.5. Tensor the finite block models with $V$; the terms remain induced for arbitrary $V$. Exactness for the finite Postnikov filtrations and Lemma I.2.6(i) give the full vanishing, without commuting Tate with an arbitrary direct sum.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ The cyclic group calculation gives the canonical nontrivial residual extension f
 
 ## Sources
 
-- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409; checked author version arXiv:1707.01799v2 — [source edition](https://arxiv.org/pdf/1707.01799v2), Lemma I.2.4, exact even/odd ranges; Lemma I.2.7, arbitrary trivial-vector coefficient reduction.
+- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Lemma I.2.4 and its proof, pp. 221–222 (printed range $i>0$ and spliced truncations); Lemmas I.2.5–I.2.6, pp. 221–222; the vector-space coefficient reduction in the proof of Lemma I.2.7, pp. 223–224.

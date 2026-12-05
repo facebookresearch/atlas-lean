@@ -1,10 +1,10 @@
 # Prime-order Tate vanishes when the prime is invertible
 
-If multiplication by ell is an equivalence on a C_ell-spectrum X, then $X^{tC_ell}=0$. The finite norm is an equivalence.
+Let $\ell$ be prime and $X$ a spectrum with coherent $C_\ell$-action. If multiplication by $\ell$ is an isomorphism on $\pi_i X$ for every $i\in\mathbb Z$ (equivalently an equivalence on $X$), then $X^{tC_\ell}\simeq0$, or equivalently the finite norm $X_{hC_\ell}\to X^{hC_\ell}$ is an equivalence.
 
 ## Proof sketch
 
-Over the sphere with ell inverted, averaging the finite cyclic action by ell^-1 gives the contraction of the group bar/cobar comparison. The canonical norm therefore identifies orbits and fixed points. This is a categorical norm argument, so no boundedness or spectral-sequence convergence assumption is introduced.
+With $\ell$ invertible, invariants and coinvariants compute the homotopy groups of homotopy fixed points and homotopy orbits, respectively. The norm on these groups is $[x]\mapsto\sum_{g\in C_\ell}gx$; its inverse takes an invariant to $\ell^{-1}$ times its coinvariant class. This holds in all degrees without a boundedness hypothesis.
 
 ## Depends on
 
@@ -12,4 +12,4 @@ Over the sphere with ell inverted, averaging the finite cyclic action by ell^-1 
 
 ## Sources
 
-- L.Hesselholt and T.Nikolaus, Topological cyclic homology, Handbook of Homotopy Theory, CRC Press (2020),619--656 — [source edition](https://doi.org/10.1201/9781351251624-15), Proof ofCorollary1.4.4, final author p37, the prime-to-p finite-Tate vanishing step; the norm averaging argument here proves its prime-invertible form.
+- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Lemma I.2.8 and proof, p. 223 (rename the prime $p$ to $\ell$).

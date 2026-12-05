@@ -4,7 +4,7 @@ Let $G$ be a group with a topology for which multiplication is jointly continuou
 
 ## Proof sketch
 
-The projection G→G/H is an open quotient map. Its product with the identity on G is quotient, and composing the proposed action with that product gives the continuous map (g,x)↦gxH. The implementation descends this composite through the product quotient-map criterion.
+The projection G→G/H is an open quotient map. Its product with the identity on G is quotient, and composing the proposed action with that product gives the continuous map (g,x)↦gxH. Since the product projection is quotient, the descended action is continuous.
 
 ## Sources
 

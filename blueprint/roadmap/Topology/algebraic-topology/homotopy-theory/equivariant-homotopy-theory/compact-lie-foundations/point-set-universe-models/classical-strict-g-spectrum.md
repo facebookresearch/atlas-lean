@@ -4,7 +4,7 @@ A classical strict $G$-spectrum is a universe-indexed $G$-prespectrum whose adjo
 
 ## Construction
 
-The adjoints use the suspension/function-space adjunction. Homeomorphism is part of this strict point-set definition. The source explicitly distinguishes these strict spectra from orthogonal G-spectra; a stable comparison between their homotopy categories remains a separate proof package.
+The adjoints use the suspension/function-space adjunction. Homeomorphism is part of this strict point-set definition. The strict-spectrum condition is a homeomorphism condition on adjoints, not part of the point-set definition of an orthogonal $G$-spectrum.
 
 ## Depends on
 

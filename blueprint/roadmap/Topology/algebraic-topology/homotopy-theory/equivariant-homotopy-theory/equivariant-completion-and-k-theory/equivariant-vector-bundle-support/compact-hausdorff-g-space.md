@@ -2,10 +2,6 @@
 
 For a compact Lie group G, a compact Hausdorff G-space is a compact Hausdorff topological space X with an action satisfying 1x=x and g(hx)=(gh)x, whose map G×X→X is jointly continuous. A G-map is a continuous equivariant map. No condition that G act trivially is imposed.
 
-## Construction
-
-Reuse MulAction and ContinuousSMul, with CompactSpace and T2Space on X. This is a specialization of the native action classes, rather than a parallel action structure. It differs from the finite/discrete-group convention used by the genuine finite-G spectrum pages.
-
 ## Depends on
 
 - [Lie group](../../../../../../Geometry/differential-topology/lie-group.md)

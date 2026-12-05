@@ -1,6 +1,6 @@
 # Normal-isotropy space homotopy support
 
-The G-CW convention is ordinary equivariant CW with a chosen fixed vertex, allowing additional zero-cells. Normal quotient structure and any universal-family model remain explicit input data.
+The G-CW convention is ordinary equivariant CW with a chosen fixed vertex, allowing additional zero-cells. For a closed normal subgroup $N$, fixed spaces carry the quotient action; the localization uses the family of closed subgroups not containing $N$.
 
 ## Constructions and comparisons
 

@@ -5,7 +5,7 @@ For a spectrum X with circle action, use the compact-Lie norm $\Sigma X_{hS^1}\t
 
 ## Construction
 
-For p:BT→*, use the Spivak–Klein local system D_BT=(Σ∞_+T)^{hT}, carrying its remaining coherent T-action. The compact-Lie comparison D_BT≃Σ1_BT identifies the assembly map p_!(D_BT⊗X)→p_*X with the suspended norm for every coherent circle spectrum X. Define X^{tT} as its cofiber. The one-dimensional suspension is the circle dualizing shift; no closed-manifold negative-dimension formula for BT is used.
+For $T=\mathbb R/\mathbb Z$ and $p:BT\to *$, the dualizing spectrum is $D_{BT}=(\Sigma^\infty_+ T)^{hT}$ with its remaining coherent circle action. The adjoint representation of $T$ is the trivial real line, so $D_{BT}\simeq\Sigma\mathbf 1_{BT}$. Under this equivalence the assembly transformation $p_!(D_{BT}\otimes X)\to p_*X$ is the suspended norm for every $X\in\operatorname{Fun}(BT,\mathrm{Sp})$. Its cofiber is $X^{tT}$.
 
 ## Depends on
 
@@ -14,5 +14,5 @@ For p:BT→*, use the Spivak–Klein local system D_BT=(Σ∞_+T)^{hT}, carrying
 
 ## Sources
 
-- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica221(2018),203–409 — [published source](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), TheoremI.4.1(iv),(v),DefinitionI.4.2,CorollaryI.4.3 and its proof, author pp27–30.
-- J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen319(2001),421–456 — [published source](https://doi.org/10.1007/s002080100147), Theorem10.1/Corollary10.2, pp448–450.
+- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv)–(v) and Definition I.4.2, p. 235; the classifying-space formula, p. 236; Corollary I.4.3, p. 238.
+- J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen 319 (2001), 421–456 — [published edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kleindu.pdf), Theorem 10.1 and Corollary 10.2, pp. 448–450.
