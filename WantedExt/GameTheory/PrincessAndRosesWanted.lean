@@ -15,6 +15,8 @@ public import MathlibExt.GameTheory.PrincessRosesHelperValueOne
 public import MathlibExt.GameTheory.PrincessRosesHelperValueTwo
 public import MathlibExt.GameTheory.PrincessRosesHelperValueThree
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFour
+public import MathlibExt.GameTheory.PrincessRosesHelperValueFive
+public import MathlibExt.GameTheory.PrincessRosesHelperRegionL
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -135,31 +137,6 @@ public theorem princessRosesHelperMoves_small :
 The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
 `R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
 
-/-- **Sprague–Grundy value $5$ of P&R Helper on region $U$.** Let $x \le y \le z$ be natural
-numbers with $z < x + y$ and $y \le 2x + 1$ (the region $U$). The P&R Helper position $[x, y, z]$
-is equivalent to the Nim heap $*5$, that is, has Sprague–Grundy value $5$, if and only if one of
-the following holds:
-- $[x, y, z]$ is $[3, 4, 4]$ or $[7, 8, 9]$;
-- $y = x + 1$, $z = x + 3$, $x \equiv 0 \pmod 4$ and $x \notin \{0, 4, 8\}$;
-- $y = x + 2$, $z = x + 3$, $x \equiv 3 \pmod 4$ and $x \notin \{3, 7\}$;
-- $y = x + 1$, $z = x + 5$ and $x \equiv 2 \pmod 8$;
-- $y = x + 1$, $z = x + 6$ and $x \equiv 1 \pmod 8$;
-- $y + z - x \equiv 7 \pmod 8$, $y = x + 2$, $z > x + 4$ and $x + y - z > 2$;
-- $y + z - x \equiv 7 \pmod 8$, $z = x + y - 3$ and $x + 2 < y \le 2x$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), value `5` on `U`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_five_iff_of_mem_U (x y z : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hU : z < x + y ∧ y ≤ 2 * x + 1) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap 5) ↔
-      (x, y, z) ∈ [(3, 4, 4), (7, 8, 9)] ∨
-        (y = x + 1 ∧ z = x + 3 ∧ x % 4 = 0 ∧ x ≠ 0 ∧ x ≠ 4 ∧ x ≠ 8) ∨
-        (y = x + 2 ∧ z = x + 3 ∧ x % 4 = 3 ∧ x ≠ 3 ∧ x ≠ 7) ∨
-        (y = x + 1 ∧ z = x + 5 ∧ x % 8 = 2) ∨
-        (y = x + 1 ∧ z = x + 6 ∧ x % 8 = 1) ∨
-        ((y + z - x) % 8 = 7 ∧ x + 4 < z ∧ y = x + 2 ∧ 2 < x + y - z) ∨
-        ((y + z - x) % 8 = 7 ∧ z = x + y - 3 ∧ x + 2 < y ∧ y ≤ 2 * x)
-
 /-- **P&R Helper positions of Sprague–Grundy value 6 or 7 on region U.** For natural numbers
 $x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), the P&R Helper game started
 at $[x, y, z]$ is equivalent to the Nim heap of size $6$ (that is, has Sprague–Grundy value $6$)
@@ -194,26 +171,6 @@ public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_R (x y z n : 
         (n = 3 ∧ (y + z - x) % 4 = 3) ∨
         (n = 4 ∧ Odd x ∧ (y + z - x) % 4 = 0) ∨
         (n = 5 ∧ Odd x ∧ (y + z - x) % 4 = 2)
-
-/-- **Sprague–Grundy values of P&R Helper on region L.** Let $x \le y \le z$ be natural numbers
-with $z \ge x + y$ and $y \le 2x$ (the region $L$). For every natural number $n$, the P&R Helper
-game started at $[x, y, z]$ is equivalent to the Nim heap of size $n$ (that is, has
-Sprague–Grundy value $n$) if and only if one of the following holds: $n = 0$ and $x$, $y$, $z$
-are all even; $n = 1$, $x$ and $y$ are even and $z$ is odd; $n = 2$ and
-$y + 2z - 2x \equiv 3 \pmod 4$; $n = 3$ and $y + 2z - 2x \equiv 1 \pmod 4$; $n = 4$, $x$ and $z$
-are odd and $y$ is even; $n = 5$, $x$ is odd and $y$ and $z$ are even.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), region `L`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_L (x y z n : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hL : x + y ≤ z ∧ y ≤ 2 * x) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap n) ↔
-      (n = 0 ∧ Even x ∧ Even y ∧ Even z) ∨
-        (n = 1 ∧ Even x ∧ Even y ∧ Odd z) ∨
-        (n = 2 ∧ (y + 2 * z - 2 * x) % 4 = 3) ∨
-        (n = 3 ∧ (y + 2 * z - 2 * x) % 4 = 1) ∨
-        (n = 4 ∧ Odd x ∧ Even y ∧ Odd z) ∨
-        (n = 5 ∧ Odd x ∧ Even y ∧ Even z)
 
 /-- **Sprague–Grundy values of P&R Helper on region D.** Let $x \le y \le z$ be natural numbers
 with $z \ge x + y$ and $y > 2x$ (the region $D$). For every natural number $n$, the P&R Helper
