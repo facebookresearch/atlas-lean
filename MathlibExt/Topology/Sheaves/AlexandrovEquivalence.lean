@@ -3,8 +3,10 @@ Copyright (c) 2026 Tsutomu Okano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tsutomu Okano
 -/
-import Mathlib.Topology.Sheaves.Alexandrov
-import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
+module
+
+public import Mathlib.Topology.Sheaves.Alexandrov
+public import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
 
 /-!
 # Sheaves on upper Alexandrov spaces and preorder diagrams
@@ -18,7 +20,7 @@ The global-sections comparison uses the actual value on the whole space. Restric
 from this value to the principal opens form a limit cone.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 universe v u w
 

@@ -3,6 +3,8 @@ Copyright (c) 2026 Tsutomu Okano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tsutomu Okano
 -/
+module
+
 import MathlibExt.Topology.Sheaves.AlexandrovNaturality
 import Mathlib.Algebra.Category.Grp.AB
 import Mathlib.Tactic.NormNum

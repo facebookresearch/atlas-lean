@@ -3,8 +3,10 @@ Copyright (c) 2026 Tsutomu Okano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tsutomu Okano
 -/
-import MathlibExt.Topology.Sheaves.AlexandrovRightKan
-import Mathlib.Topology.Sheaves.Functors
+module
+
+public import MathlibExt.Topology.Sheaves.AlexandrovRightKan
+public import Mathlib.Topology.Sheaves.Functors
 
 /-!
 # Sheaf and diagram functors along monotone maps
@@ -15,7 +17,7 @@ Kan extension of covariant diagrams. At `q`, the indexing category consists of p
 diagram precomposition. No preservation of injectives by inverse image is required.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 universe v u w
 

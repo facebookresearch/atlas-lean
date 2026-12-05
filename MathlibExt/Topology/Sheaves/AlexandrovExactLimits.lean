@@ -3,11 +3,13 @@ Copyright (c) 2026 Tsutomu Okano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tsutomu Okano
 -/
-import MathlibExt.Topology.Sheaves.AlexandrovEquivalence
-import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
-import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
-import Mathlib.CategoryTheory.Sites.Limits
-import Mathlib.Algebra.Category.Grp.AB
+module
+
+public import MathlibExt.Topology.Sheaves.AlexandrovEquivalence
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Mathlib.Algebra.Category.Grp.AB
 
 /-!
 # Exact limits on upper Alexandrov sheaves
@@ -17,7 +19,7 @@ category. The earned Alexandrov sheaf equivalence transports this exactness to s
 In particular, products of abelian-group sheaves on an upper Alexandrov space are exact.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 universe v u w vJ uJ z
 

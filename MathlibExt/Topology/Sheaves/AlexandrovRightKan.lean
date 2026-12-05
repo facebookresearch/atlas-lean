@@ -3,8 +3,10 @@ Copyright (c) 2026 Tsutomu Okano. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tsutomu Okano
 -/
-import MathlibExt.Topology.Sheaves.AlexandrovEquivalence
-import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+module
+
+public import MathlibExt.Topology.Sheaves.AlexandrovEquivalence
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 
 /-!
 # Right Kan extension from principal upper opens
@@ -14,7 +16,7 @@ its principal-open diagram. The pointwise Kan cone gives its value on any open a
 limit over principal opens contained in that open.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 universe v u w
 
