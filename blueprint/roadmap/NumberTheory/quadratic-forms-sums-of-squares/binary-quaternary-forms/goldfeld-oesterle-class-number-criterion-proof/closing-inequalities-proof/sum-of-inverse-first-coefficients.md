@@ -26,7 +26,8 @@ at most $\prod_{p \in P(d)} (1 + 1/p) \cdot (1 + V^{-1})/(1 - V^{-1})$.
 
 - [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md)
 - [The largest prime divisor of `d` is at least `U`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-u-le-sup-prime-factors.md), for the ramified primes below $U$ lying in $P(d)$
-- [A split prime is at least `(|D|/4)^{1/h}`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md), for $p_0 \ge V$ of a fundamental discriminant number $h$](../reduced-forms-fundamental-discriminant-card.md)
+- [A split prime is at least `(|D|/4)^{1/h}`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md), for $p_0 \ge V$
+- [The reduced forms of a fundamental discriminant number $h$](../reduced-forms-fundamental-discriminant-card.md)
 
 ## Sources
 
