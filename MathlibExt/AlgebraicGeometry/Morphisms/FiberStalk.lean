@@ -37,7 +37,7 @@ universe u
 namespace AlgebraicGeometry.FiberStalk
 
 -- The local ring of `Spec κ(s)` at its point has zero maximal ideal.
-theorem maximalIdeal_stalk_Spec_residueField_eq_bot (S : Scheme.{u}) (s : S)
+private theorem maximalIdeal_stalk_Spec_residueField_eq_bot (S : Scheme.{u}) (s : S)
     (x : Spec (S.residueField s)) :
     maximalIdeal ((Spec (S.residueField s)).presheaf.stalk x) = ⊥ := by
   rw [← isField_iff_maximalIdeal_eq]
@@ -48,7 +48,7 @@ theorem maximalIdeal_stalk_Spec_residueField_eq_bot (S : Scheme.{u}) (s : S)
   rw [irreducibleComponents_eq_singleton, Set.mem_singleton_iff, h, closure_univ]
 
 -- The maximal ideal of the base dies in the local rings of a fibre.
-theorem map_maximalIdeal_le_ker_stalkMap_fiberι {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S)
+private theorem map_maximalIdeal_le_ker_stalkMap_fiberι {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S)
     (z' : g.fiber s) :
     Ideal.map (g.stalkMap (g.fiberι s z')).hom
         (maximalIdeal (S.presheaf.stalk (g (g.fiberι s z')))) ≤
@@ -78,41 +78,27 @@ theorem map_maximalIdeal_le_ker_stalkMap_fiberι {Z S : Scheme.{u}} (g : Z ⟶ S
   rw [← e1, e2]
   exact key _ (@map_nonunit _ _ _ _ _ _ _ (isLocalHom_of_iso _) a ha)
 
--- Changing the point of a stalk there and back is the identity.
-theorem stalkCongr_hom_hom_apply {X : Scheme.{u}} {x y : X} (h : Inseparable x y)
-    (h' : Inseparable y x) (a : X.presheaf.stalk x) :
-    (X.presheaf.stalkCongr h').hom ((X.presheaf.stalkCongr h).hom a) = a :=
-  (X.presheaf.stalkCongr h).hom_inv_id_apply a
-
 -- Changing the point of a stalk there and back, before a map, changes nothing.
-theorem stalkSpecializes_comp_cancel {X : Scheme.{u}} {x y : X} (h : x ⤳ y) (h' : y ⤳ x)
+private theorem stalkSpecializes_comp_cancel {X : Scheme.{u}} {x y : X} (h : x ⤳ y) (h' : y ⤳ x)
     {W : CommRingCat.{u}} (k : X.presheaf.stalk y ⟶ W) :
     X.presheaf.stalkSpecializes h ≫ X.presheaf.stalkSpecializes h' ≫ k = k := by
   rw [← Category.assoc, TopCat.Presheaf.stalkSpecializes_comp,
     TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp]
 
--- Changing the point of a residue field along an equality.
-theorem SpecMap_residueFieldCongr_inv_fromSpecResidueField {X : Scheme.{u}} {a b : X}
-    (h : a = b) :
-    Spec.map (X.residueFieldCongr h).inv ≫ X.fromSpecResidueField b =
-      X.fromSpecResidueField a := by
-  subst h
-  simp
-
 -- The square that maps `Spec (𝒪_{Z,z} ⧸ J)` into the fibre, for a ring map `π` out of the local
 -- ring that factors the residue map of the base through `κ`.
-theorem SpecMap_quotient_fromSpecStalk_comp {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S) (z : Z)
+private theorem SpecMap_quotient_fromSpecStalk_comp {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S) (z : Z)
     (hs : g z = s) {Q : CommRingCat.{u}} (π : Z.presheaf.stalk z ⟶ Q)
     (κ : S.residueField (g z) ⟶ Q) (hκ : g.stalkMap z ≫ π = S.residue (g z) ≫ κ) :
     (Spec.map π ≫ Z.fromSpecStalk z) ≫ g =
       Spec.map ((S.residueFieldCongr hs).inv ≫ κ) ≫ S.fromSpecResidueField s := by
-  rw [Spec.map_comp, Category.assoc, Category.assoc,
-    SpecMap_residueFieldCongr_inv_fromSpecResidueField,
+  rw [Spec.map_comp, Category.assoc, Category.assoc, Scheme.residueFieldCongr_inv,
+    Scheme.residueFieldCongr_fromSpecResidueField hs.symm,
     ← Scheme.SpecMap_stalkMap_fromSpecStalk, ← Category.assoc, ← Spec.map_comp, hκ,
     Spec.map_comp, Category.assoc, Scheme.fromSpecResidueField]
 
 -- The kernel of the local ring map of a fibre is at most the image of the maximal ideal.
-theorem ker_stalkMap_fiberι_le {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S) (z : Z) (hs : g z = s)
+private theorem ker_stalkMap_fiberι_le {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S) (z : Z) (hs : g z = s)
     (z' : g.fiber s) (hz : g.fiberι s z' = z) :
     RingHom.ker ((Z.presheaf.stalkCongr (.of_eq hz.symm)).hom ≫
         (g.fiberι s).stalkMap z').hom ≤
@@ -160,7 +146,8 @@ theorem ker_stalkMap_fiberι_le {Z S : Scheme.{u}} (g : Z ⟶ S) (s : S) (z : Z)
   rw [← Ideal.Quotient.eq_zero_iff_mem]
   have h3 := congrArg (fun φ => φ.hom ((Z.presheaf.stalkCongr (.of_eq hz.symm)).hom a)) h2
   simp only at h3
-  refine (congrArg π.hom (stalkCongr_hom_hom_apply _ _ a)).symm.trans (h3.symm.trans ?_)
+  refine (congrArg π.hom
+    (Iso.hom_inv_id_apply (Z.presheaf.stalkCongr (.of_eq hz.symm)) a)).symm.trans (h3.symm.trans ?_)
   exact (congrArg (Scheme.stalkClosedPointTo j).hom ha).trans (map_zero _)
 
 -- The kernel of the local ring map of a fibre is the image of the maximal ideal of the base.

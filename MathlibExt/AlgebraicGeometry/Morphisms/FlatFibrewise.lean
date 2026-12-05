@@ -33,8 +33,8 @@ point `x` of `X` over `y` in `Y` and `s` in `S`, the local rings of the fibres a
 
 ## References
 
-* The Stacks project, More on Morphisms, Lemma 37.16.3 (Tag 039D), and Morphisms,
-  Lemma 29.26.8 (Tag 01U9).
+* The Stacks project, More on Morphisms, the first assertion of Lemma 37.16.3 (Tag 039D), and
+  Morphisms, Lemma 29.26.8 (Tag 01U9).
 -/
 
 @[expose] public section
@@ -101,9 +101,9 @@ open FiberStalk in
 /-- **Fibrewise criterion of flatness over a locally Noetherian base.** Let `S` be a locally
 Noetherian scheme, `p : X ⟶ S` and `q : Y ⟶ S` morphisms locally of finite type with `p` flat,
 and `f : X ⟶ Y` a morphism over `S`. Then `f` is flat if and only if, for every point `s` of `S`,
-the base change `X_s ⟶ Y_s` of `f` to the fibres over `s` is flat. This is the Stacks project,
-More on Morphisms, Lemma 37.16.3 (Tag 039D), with `X` and `Y` locally of finite type over `S`,
-and Morphisms, Lemma 29.26.8 (Tag 01U9) for the converse. -/
+the base change `X_s ⟶ Y_s` of `f` to the fibres over `s` is flat. This is the first assertion
+of Lemma 37.16.3 (Tag 039D) of the Stacks project, More on Morphisms, with `X` and `Y` locally of
+finite type over `S`, and Morphisms, Lemma 29.26.8 (Tag 01U9) for the converse. -/
 theorem Flat.iff_forall_flat_fiberMap {X Y S : Scheme.{u}} (f : X ⟶ Y)
     (p : X ⟶ S) (q : Y ⟶ S) (w : f ≫ q = p) [IsLocallyNoetherian S]
     [LocallyOfFiniteType p] [LocallyOfFiniteType q] [Flat p] :
