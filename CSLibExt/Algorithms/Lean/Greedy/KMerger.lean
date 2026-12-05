@@ -17,7 +17,7 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 
 At height zero a merger reads two sorted inputs. At height `h+1`, one merger of height `h`
 serves each group of inputs; their outputs feed circular queues, which supply a single right
-merger of height `h`. Both kinds of child keep their own recursive state between calls. A round
+merger of height `h`. Both kinds of child keep their own recursive state between calls. A step
 refills each short queue once and calls the right child once. The machine has no cache parameter.
 
 For finite inputs, an exhausted child supplies a short final batch rather than a special key.
@@ -40,7 +40,8 @@ def arity : ℕ → ℕ
   | 0 => 2
   | h + 1 => arity h * arity h
 
-/-- Number of records in a full invocation of a merger at height `h`. -/
+/-- Number of records in a full invocation of a merger at height `h`: `batch h = arity h ^ 3`,
+the `k³` of a `k`-merger. -/
 def batch (h : ℕ) : ℕ := arity h ^ 3
 
 theorem arity_pos (h : ℕ) : 0 < arity h := by
@@ -50,7 +51,8 @@ theorem arity_pos (h : ℕ) : 0 < arity h := by
 
 theorem batch_pos (h : ℕ) : 0 < batch h := pow_pos (arity_pos h) _
 
-/-- A parent makes a child batch of right calls, each of which produces a child batch. -/
+/-- The batch at height `h + 1` is the square of the batch at height `h`:
+`batch (h + 1) = batch h * batch h`. -/
 theorem batch_succ (h : ℕ) : batch (h + 1) = batch h * batch h := by
   simp [batch, arity, mul_pow]
 
@@ -60,22 +62,24 @@ def words : ℕ → ℕ
   | 0 => 0
   | h + 1 => arity h * words h + arity h * (2 * batch h) + words h
 
-/-- Start of left child `i` inside the parent at `base`. -/
+/-- Start of left child `i` inside the parent at `base`: `base + i * words h`. -/
 def leftBase (h base : ℕ) (i : Fin (arity h)) : ℕ := base + i.val * words h
 
-/-- Start of ring `i` after the packed left children. -/
+/-- Start of buffer `i` after the packed left children:
+`base + arity h * words h + i * (2 * batch h)`. -/
 def ringBase (h base : ℕ) (i : Fin (arity h)) : ℕ :=
   base + arity h * words h + i.val * (2 * batch h)
 
-/-- Start of the single right child immediately after the rings. -/
+/-- Start of the single right child immediately after the buffers:
+`base + arity h * words h + arity h * (2 * batch h)`. -/
 def rightBase (h base : ℕ) : ℕ := base + arity h * words h + arity h * (2 * batch h)
 
-theorem right_end (h base : ℕ) : rightBase h base + words h = base + words (h + 1) := by
+theorem rightBase_add_words (h base : ℕ) : rightBase h base + words h = base + words (h + 1) := by
   simp [rightBase, words, Nat.add_assoc]
 
 /-- A ring's physical front and its logical contents in FIFO order. The capacity of a ring in
 an enclosing machine is twice the child batch; the initial ring has head zero and is empty. -/
-structure Ring (α : Type*) where
+structure Buffer (α : Type*) where
   /-- Offset of the front within this ring. -/
   head : ℕ
   /-- Records already produced by the left child but not consumed by the right child. -/
@@ -84,23 +88,25 @@ structure Ring (α : Type*) where
 
 variable {α : Type*}
 
-/-- Physical word address `j` slots from the front in a ring holding up to `2*q` records. -/
-def Ring.address (q base : ℕ) (ring : Ring α) (j : ℕ) : ℕ :=
+/-- Physical word address of the record `j` slots from the front of a buffer at `base` holding
+up to `2 * q` records: `base + (head + j) % (2 * q)`, wrapping at the end of the buffer. -/
+def Buffer.address (q base : ℕ) (ring : Buffer α) (j : ℕ) : ℕ :=
   base + (ring.head + j) % (2 * q)
 
 /-- The ideal-cache line of a ring access, allowing arbitrary base alignment. -/
-def Ring.line (C : IdealCache.Config) (q base : ℕ) (ring : Ring α) (j : ℕ) : ℕ :=
+def Buffer.line (C : IdealCache.Config) (q base : ℕ) (ring : Buffer α) (j : ℕ) : ℕ :=
   C.lineOf (ring.address q base j)
 
-theorem Ring.address_range {q : ℕ} (hq : 0 < q) (base : ℕ) (ring : Ring α) (j : ℕ) :
+theorem Buffer.address_range {q : ℕ} (hq : 0 < q) (base : ℕ) (ring : Buffer α) (j : ℕ) :
     base ≤ ring.address q base j ∧ ring.address q base j < base + 2 * q := by
   have hm := Nat.mod_lt (ring.head + j) (by omega : 0 < 2 * q)
-  unfold Ring.address
+  unfold Buffer.address
   omega
 
-/-- Keep a suffix after the right child reads the queue; advance the front by exactly the
-number of records it removed, even when the front wraps. -/
-def Ring.afterRead (q : ℕ) (ring : Ring α) (suffix : List α) : Ring α :=
+/-- Keep `suffix` after the right child reads the buffer, and advance the front, modulo `2 * q`,
+by `ready.length - suffix.length` (truncated subtraction). When `suffix` is a suffix of `ready`, as
+after a read, that is exactly the number of records removed, even when the front wraps. -/
+def Buffer.afterRead (q : ℕ) (ring : Buffer α) (suffix : List α) : Buffer α :=
   ⟨(ring.head + (ring.ready.length - suffix.length)) % (2 * q), suffix⟩
 
 /-- External streams, in order, with the unconsumed front of each stream first. -/
@@ -108,7 +114,7 @@ abbrev Streams (α : Type*) (k : ℕ) := Fin k → List α
 
 /-- Direct two-way merge of at most `fuel` elements; preserve both remaining suffixes. On a tie
 choose the left occurrence, keeping duplicate keys. No comparison with a sentinel is needed. -/
-def binary [LinearOrder α] : ℕ → List α → List α → List α × List α × List α
+def binary [LinearOrder α] : (fuel : ℕ) → List α → List α → List α × List α × List α
   | 0, xs, ys => ([], xs, ys)
   | n + 1, [], ys => (ys.take (n + 1), [], ys.drop (n + 1))
   | n + 1, x :: xs, [] => ((x :: xs).take (n + 1), (x :: xs).drop (n + 1), [])
@@ -128,20 +134,21 @@ structure Layer (α σ : Type*) (s : ℕ) where
   /-- Left child states in input-group order. -/
   left : Fin s → σ
   /-- Intermediate FIFO rings. -/
-  rings : Fin s → Ring α
+  rings : Fin s → Buffer α
   /-- Right child state. -/
   right : σ
 
 /-- Invoke a left child once if its ring is strictly less than half full. -/
 def supply {σ : Type*} {s : ℕ} (q : ℕ) (run : Runner α σ s) (left : σ)
-    (ring : Ring α) (inputs : Streams α s) : Ring α × σ × Streams α s :=
+    (ring : Buffer α) (inputs : Streams α s) : Buffer α × σ × Streams α s :=
   if ring.ready.length < q then
     let (xs, left', rest) := run left inputs
     (⟨ring.head, ring.ready ++ xs⟩, left', rest)
   else (ring, left, inputs)
 
-/-- If the child emits at most one batch, an eligible refill fits even when the ring is nonempty. -/
-theorem supply_fits {σ : Type*} {s q : ℕ} (run : Runner α σ s) (left : σ) (ring : Ring α)
+/-- If a buffer holds at most `2 * q` records and one call of the left child emits at most `q`
+records, then after `supply q` the buffer still holds at most `2 * q` records. -/
+theorem supply_fits {σ : Type*} {s q : ℕ} (run : Runner α σ s) (left : σ) (ring : Buffer α)
     (inputs : Streams α s) (hr : ring.ready.length ≤ 2 * q)
     (hc : (run left inputs).1.length ≤ q) :
     (supply q run left ring inputs).1.ready.length ≤ 2 * q := by
@@ -152,7 +159,7 @@ theorem supply_fits {σ : Type*} {s q : ℕ} (run : Runner α σ s) (left : σ) 
 
 /-- Refill every short buffer, then execute the right child on those buffers. Its remaining
 external inputs are the residual ring contents, not new copies of the pre-call queues. -/
-def round {σ : Type*} {s : ℕ} (q : ℕ) (run : Runner α σ s) : Runner α (Layer α σ s) (s * s) :=
+def step {σ : Type*} {s : ℕ} (q : ℕ) (run : Runner α σ s) : Runner α (Layer α σ s) (s * s) :=
   fun layer inputs =>
     let cells := Vector.ofFn fun i => supply q run (layer.left i) (layer.rings i)
       (fun j => inputs (finProdFinEquiv (i, j)))
@@ -183,14 +190,14 @@ def empty (α : Type*) : (h : ℕ) → State α h
   | h + 1 => ⟨fun _ => empty α h, fun _ => ⟨0, []⟩, empty α h⟩
 
 /-- **The k-merger of height `h`.** At arity two, run the direct merge for eight records.
-At the next height, invoke the persistent children as specified by `round`, repeating exactly
-one child batch of rounds. A subsequent call takes both the returned state and returned streams.
+At the next height, invoke the persistent children as specified by `step`, repeating exactly
+one child batch of steps. A subsequent call takes both the returned state and returned streams.
 Sorted inputs are the precondition for the sorted-prefix interpretation, not a pre-sorting step. -/
 def invoke [LinearOrder α] : (h : ℕ) → Runner α (State α h) (arity h)
   | 0 => fun _ inputs =>
     let (xs, left, right) := binary 8 (inputs (0 : Fin 2)) (inputs (1 : Fin 2))
     (xs, PUnit.unit, fun i => if i.val = 0 then left else right)
-  | h + 1 => repeatCalls (round (batch h) (invoke h)) (batch h)
+  | h + 1 => repeatCalls (step (batch h) (invoke h)) (batch h)
 
 /-- Even on finite inputs too short for a full batch, direct merging never returns more than
 requested. -/
