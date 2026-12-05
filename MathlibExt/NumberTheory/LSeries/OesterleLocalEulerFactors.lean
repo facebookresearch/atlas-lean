@@ -17,7 +17,7 @@ public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
 Let `D` be a fundamental discriminant, `K = ℚ(√D)` and `G(s) = ∑ g_n n^{-s}` the Euler product of
 Oesterlé's factors `G_p(s)` under conditions (C1) and (C2). Then for `Re s > 1/2`:
 * `G_p(s) = 1` at a prime `p` inert in `K`;
-* `G_p(s) = (1 + a p^{-s})(1 + b p^{-s})`, with each of `a`, `b` one of `α_p`, `β_p` or `0`, at a
+* `G_p(s) = (1 + u p^{-s})(1 + v p^{-s})`, with each of `u`, `v` one of `α_p`, `β_p` or `0`, at a
   prime `p` ramified in `K`.
 
 Condition (C1) is used in the form `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l`, for a sequence `b` whose
@@ -50,8 +50,8 @@ Assume `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` (Oesterlé's condition (C2)) 
 powers `b` agrees with `ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`); for `D ≠ 1` these are the
 Dirichlet coefficients of `ζ_K(s)/ζ(2s)` for `K = ℚ(√D)` (not proved here). Then for `Re s > 1/2`:
 * if `p` is inert in `K` (`χ_D(p) = -1`), then `G_p(s) = 1`;
-* if `p` is ramified in `K` (`χ_D(p) = 0`), then there are `a` and `b`, each one of `α_p`, `β_p` or
-  `0` (so `|a|, |b| ≤ √p`), with `G_p(s) = (1 + a p^{-s})(1 + b p^{-s})` for every `s` with
+* if `p` is ramified in `K` (`χ_D(p) = 0`), then there are `u` and `v`, each one of `α_p`, `β_p` or
+  `0` (so `|u|, |v| ≤ √p`), with `G_p(s) = (1 + u p^{-s})(1 + v p^{-s})` for every `s` with
   `Re s > 1/2`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
