@@ -206,7 +206,7 @@ lemma potential_le_four_div {b : ℝ} (hb : 2 ≤ b) : potential b ≤ 4 / b := 
   linarith
 
 lemma gapIntegral_le_potential_add {a : ℝ} (ha : 1 < a) :
-    gapIntegral ≤ potential a + (a - 1) := by
+    ∫ t in Ioi 1, integrand t ≤ potential a + (a - 1) := by
   have hsplit := intervalIntegral.integral_Ioi_sub_Ioi integrableOn_integrand ha.le
   have h1 : ∫ t in (1 : ℝ)..a, integrand t ≤ a - 1 := by
     have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 1) (b := a) (C := 1)
@@ -218,10 +218,10 @@ lemma gapIntegral_le_potential_add {a : ℝ} (ha : 1 < a) :
     linarith [le_abs_self (∫ t in (1 : ℝ)..a, integrand t), Real.norm_eq_abs
       (∫ t in (1 : ℝ)..a, integrand t)]
   have h2 : 0 ≤ (a - 1) * integrand a := mul_nonneg (by linarith) (gapIntegrand_nonneg ha)
-  unfold potential gapIntegral
+  unfold potential
   linarith
 
-lemma gapIntegral_le_three : gapIntegral ≤ 3 := by
+lemma gapIntegral_le_three : ∫ t in Ioi 1, integrand t ≤ 3 := by
   have h := gapIntegral_le_potential_add (a := 2) (by norm_num)
   have := potential_le_four_div (b := 2) le_rfl
   norm_num at h this
