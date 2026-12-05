@@ -38,3 +38,11 @@
 - [The clipped feedback field is globally Lipschitz](lipschitz-with-body-torque-div.md)
 - [Residual tracking against the feasible trajectory](abs-sub-rate-trajectory-le-gronwall-boun.md)
 - [The finite-horizon rate error in physical units](abs-sub-rate-trajectory-le.md)
+
+## Attitude determination
+
+- [Wahba's loss function](wahba-s-loss-function.md)
+- [The SVD solution of Wahba's problem](svd-solution-of-wahba-s-problem.md)
+- [Davenport's q method and uniqueness in Wahba's problem](davenport-s-q-method-and-uniqueness-in-wahba-s-problem.md)
+- [Two-vector identifiability in Wahba's problem](two-vector-identifiability-in-wahba-s-problem.md)
+- [TRIAD attitude from two vector observations](triad-attitude-from-two-vector-observations.md)

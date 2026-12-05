@@ -15,7 +15,7 @@ A history $H$ is an **isorthology-respecting history** (IRH) for $(G,S)$ if each
 ## Depends on
 
 - [Isolocalization confounds gene tree reconciliation](isolocalization-confounds-gene-tree-reconciliation.md)
-- [Is LCAReconciliation](../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../../reconciliation-and-cophylogeny/gene-tree-reconciliation-and-gene-duplication/lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 
