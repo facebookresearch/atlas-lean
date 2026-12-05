@@ -7,4 +7,4 @@ on pairs, with respect to the canonical bitstring encodings.
 
 ## Sources
 
-- N. Megiddo and C. H. Papadimitriou, "On total functions, existence theorems and computational complexity", Theoretical Computer Science 81:317–324, 1991.
+- N. Megiddo and C. H. Papadimitriou, "On total functions, existence theorems and computational complexity", Theoretical Computer Science 81:317–324, 1991, §1, pp. 317–318.

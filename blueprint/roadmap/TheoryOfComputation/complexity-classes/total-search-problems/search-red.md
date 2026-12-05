@@ -10,4 +10,4 @@ of `R`.
 
 ## Sources
 
-- Megiddo–Papadimitriou 1991; Roughgarden, Stanford CS364A, Lecture 20, 2013.
+- Megiddo–Papadimitriou 1991, §2, p. 322; Roughgarden, Stanford CS364A, Lecture 20, 2013.
