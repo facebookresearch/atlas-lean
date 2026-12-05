@@ -10,7 +10,10 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Domains.Biology.Neuroscience.OttAntonsenDensity
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -27,6 +30,11 @@ solution on `[0, ∞)` that stays strictly in that disk. Uniqueness on `[0, ∞)
 an a priori bound on the competing solution. Derivatives are taken within `[0, ∞)`, including
 at the initial time.
 
+For real frequency and detuning, the same field makes the Poisson density satisfy the
+driven continuity equation at a time where the parameter has norm less than one and
+has the prescribed derivative. This uses the real part of a complex fraction instead
+of differentiating the norm in the density formula.
+
 The squared norm equation avoids dividing by the radius at zero. An integrating factor
 makes the gap from the unit circle, multiplied by that positive factor, nondecreasing.
 Compact continuation then gives forward existence.
@@ -36,7 +44,9 @@ Compact continuation then gives forward existence.
 * Edward Ott and Thomas M. Antonsen, *Low dimensional behavior of large systems of globally
   coupled oscillators*, Chaos 18 (2008), 037113-1–037113-6, https://doi.org/10.1063/1.2930766.
   See §III, Eq. (6) (p. 037113-2), Eq. (9) and the complex-frequency correction in the
-  same section (p. 037113-3), and §IV.B, Eq. (13) for the driven rotating frame (p. 037113-4).
+  same section (p. 037113-3), Eq. (8) for the density (p. 037113-3), and §IV.B,
+  Eq. (13) for the driven rotating frame (p. 037113-4).
+* Mathlib’s `poissonKernel_eq_re_herglotzRieszKernel` gives the real-part formula.
 * `MathlibExt.Analysis.ODE.MaximalSolution` supplies `ode_maximal_solution_exit_compact`:
   Gerald Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
   Mathematics 140, American Mathematical Society, 2012, §2.4, Theorem 2.13, Lemma 2.14 and
@@ -56,6 +66,11 @@ complex) frequency `w` and forcing `F`: `-(1/2)(F α² - F̄) - i (w - Ω) α`. 
 noncomputable def ansatzField (Ω : ℝ) (w F α : ℂ) : ℂ :=
   -(1 / 2) * (F * α ^ 2 - (starRingEnd ℂ) F) - I * (w - Ω) * α
 
+/-- The phase velocity `(ω - Ω) + Im (F e^{-iθ})` of an oscillator with natural frequency `ω`
+in the frame rotating at `Ω`, under the mean-field forcing `F = K r + Λ` (Eq. (13)). -/
+noncomputable def velocity (ω Ω : ℝ) (F : ℂ) (θ : ℝ) : ℝ :=
+  (ω - Ω) + (F * exp (-(θ * I))).im
+
 end
 
 end WantedExt.Biology.Neuroscience.OttAntonsenWanted
@@ -63,6 +78,7 @@ end WantedExt.Biology.Neuroscience.OttAntonsenWanted
 namespace Domains.Biology.Neuroscience.OttAntonsenAnsatz
 
 open WantedExt.Biology.Neuroscience.OttAntonsenWanted
+open Domains.Biology.Neuroscience.OttAntonsenDensity (poissonDensity_eq_div_norm_sq)
 
 @[expose] public section
 
@@ -254,6 +270,131 @@ theorem exists_unique_ansatz_solution (K Λ Ω : ℝ) (r : ℝ → ℂ) (hr : Co
       ((hαdisk s (hall s hs.1) hs.1).le.trans (le_max_right _ _)))
     (hβ₀.trans hinit.symm)
   exact heq ⟨hT, le_rfl⟩
+
+/- **Phase velocity in terms of the forcing.** -/
+theorem velocity_eq (ω Ω : ℝ) (F : ℂ) (θ : ℝ) :
+    velocity ω Ω F θ = (ω - Ω) + (F * exp (-(θ * I))).im := rfl
+
+private theorem poissonDensity_eq_re_fraction (α : ℂ) (θ : ℝ) :
+    poissonDensity α θ = ((1 + α * exp (θ * I)) / (1 - α * exp (θ * I))).re /
+      (2 * Real.pi) := by
+  rw [poissonDensity_eq_div_norm_sq, mul_comm (2 * Real.pi), ← div_div]
+  congr 1
+  let z := α * exp (θ * I)
+  have hz : ‖z‖ = ‖α‖ := by simp [z, norm_exp_ofReal_mul_I]
+  change (1 - ‖α‖ ^ 2) / ‖1 - z‖ ^ 2 = ((1 + z) / (1 - z)).re
+  rw [← hz]
+  simpa only [poissonKernel_def, Function.comp_apply, herglotzRieszKernel_def, sub_zero,
+    norm_one, one_pow] using
+    congrFun (poissonKernel_eq_re_herglotzRieszKernel (c := 0) (w := z)) 1
+
+private theorem hasDerivAt_re_fraction {q : ℝ → ℂ} {q' : ℂ} {t : ℝ}
+    (hq : HasDerivAt q q' t) (hne : 1 - q t ≠ 0) :
+    HasDerivAt (fun s ↦ ((1 + q s) / (1 - q s)).re / (2 * Real.pi))
+      ((2 * q' / (1 - q t) ^ 2).re / (2 * Real.pi)) t := by
+  have hm : HasDerivAt (fun s ↦ (1 + q s) / (1 - q s))
+      (2 * q' / (1 - q t) ^ 2) t := by
+    convert (hq.const_add 1).div (hq.const_sub 1) hne using 1
+    ring
+  exact (reCLM.hasFDerivAt.comp_hasDerivAt t hm).div_const _
+
+private theorem re_forcing_fraction (z Z : ℂ) (hz : 1 - z ≠ 0) :
+    (((starRingEnd ℂ) Z + Z * z) / (1 - z)).re = Z.re * ((1 + z) / (1 - z)).re := by
+  have hnum : (starRingEnd ℂ) Z + Z * z =
+      (Z.re : ℂ) * (1 + z) - (Z.im : ℂ) * I * (1 - z) := by
+    have hZ := re_add_im Z
+    have hc : (starRingEnd ℂ) Z = (Z.re : ℂ) - (Z.im : ℂ) * I := by
+      apply Complex.ext <;> simp
+    calc
+      _ = ((Z.re : ℂ) - (Z.im : ℂ) * I) + ((Z.re : ℂ) + (Z.im : ℂ) * I) * z :=
+        congrArg₂ (· + ·) hc (congrArg (· * z) hZ.symm)
+      _ = _ := by ring
+  rw [hnum, sub_div, mul_div_assoc, mul_div_cancel_right₀ _ hz, sub_re, mul_re, mul_re]
+  simp
+
+/-- **The ansatz solves the continuity equation** (Ott and Antonsen 2008, Eqs. (6)–(8), in the
+driven, rotating-frame form of Eq. (13)). Let `ω, Ω` be real, `F : ℝ → ℂ` a forcing, and
+`α : ℝ → ℂ` with `‖α t‖ < 1` and derivative `ansatzField Ω ω (F t) (α t)` at `t`. Then for every
+`θ` the density `p(θ, s) = poissonDensity (α s) θ` satisfies the continuity equation at `(θ, t)`:
+there are `a` and `b` with `∂p/∂t = a` at `t`, `∂(v p)/∂θ = b` at `θ` for the velocity
+`v = velocity ω Ω (F t)`, and `a + b = 0`.
+
+Source: Ott and Antonsen (2008), Eqs. (6)–(8) and (13). -/
+theorem continuity_poissonDensity (ω Ω : ℝ) (F α : ℝ → ℂ) (t θ : ℝ)
+    (hα : HasDerivAt α (ansatzField Ω ω (F t) (α t)) t) (hα1 : ‖α t‖ < 1) :
+    ∃ a b : ℝ, HasDerivAt (fun s => poissonDensity (α s) θ) a t ∧
+      HasDerivAt (fun φ => velocity ω Ω (F t) φ * poissonDensity (α t) φ) b θ ∧ a + b = 0 := by
+  let E := exp (θ * I)
+  let Z := F t * exp (-(θ * I))
+  let z := α t * E
+  let u := ansatzField Ω ω (F t) (α t) * E
+  let w := I * z
+  let v := velocity ω Ω (F t) θ
+  let p := poissonDensity (α t) θ
+  let c : ℝ := 2 * Real.pi
+  have hz : 1 - z ≠ 0 := by
+    apply sub_ne_zero.mpr
+    intro heq
+    have hn : ‖z‖ = ‖α t‖ := by simp [z, E, norm_exp_ofReal_mul_I]
+    rw [← heq, norm_one] at hn
+    exact (ne_of_lt hα1) hn.symm
+  have hEt : HasDerivAt (fun φ : ℝ ↦ exp (φ * I)) (I * E) θ := by
+    simpa [E, mul_comm] using ((hasDerivAt_id' θ).ofReal_comp.mul_const I).cexp
+  have htq : HasDerivAt (fun s ↦ α s * E) u t := hα.mul_const E
+  have hθq : HasDerivAt (fun φ : ℝ ↦ α t * exp (φ * I)) w θ := by
+    simpa only [w, z, mul_left_comm] using hEt.const_mul (α t)
+  have htp : HasDerivAt (fun s ↦ poissonDensity (α s) θ) ((2 * u / (1 - z) ^ 2).re / c) t := by
+    simp_rw [poissonDensity_eq_re_fraction]
+    exact hasDerivAt_re_fraction htq hz
+  have hθp : HasDerivAt (poissonDensity (α t)) ((2 * w / (1 - z) ^ 2).re / c) θ := by
+    have h := hasDerivAt_re_fraction hθq hz
+    simpa only [← poissonDensity_eq_re_fraction] using h
+  have hθv : HasDerivAt (velocity ω Ω (F t)) (-Z.re) θ := by
+    have h : HasDerivAt (fun φ : ℝ ↦ F t * exp (-(φ * I))) (-I * Z) θ := by
+      convert (((hasDerivAt_id' θ).ofReal_comp.mul_const I).neg.cexp).const_mul (F t) using 1
+      simp only [Complex.ofReal_one, one_mul, Pi.neg_apply, Z]
+      ring
+    have him : (-I * Z).im = -Z.re := by simp [mul_im]
+    rw [show velocity ω Ω (F t) = _ from funext (velocity_eq ω Ω (F t))]
+    simpa only [Function.comp_def, imCLM_apply, him] using
+      (imCLM.hasFDerivAt.comp_hasDerivAt θ h).const_add (ω - Ω)
+  have hZE : Z * E = F t := by
+    dsimp only [Z, E]
+    rw [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
+  have hconj : (starRingEnd ℂ) (F t) * E = (starRingEnd ℂ) Z := by
+    rw [← hZE, map_mul, mul_assoc, conj_mul']
+    simp only [E, norm_exp_ofReal_mul_I, one_pow, ofReal_one, mul_one]
+  have hv : (v : ℂ) = ((ω - Ω : ℝ) : ℂ) + (Z.im : ℂ) := by
+    rw [show v = (ω - Ω) + Z.im from velocity_eq .., ofReal_add]
+  have htransport : 2 * (u + (v : ℂ) * w) = (1 - z) * ((starRingEnd ℂ) Z + Z * z) := by
+    have him : 2 * (Z.im : ℂ) * I = Z - (starRingEnd ℂ) Z := by
+      apply Complex.ext <;> simp [mul_re, mul_im, sub_re, sub_im]
+      ring
+    have hu : u = -I * ((ω - Ω : ℝ) : ℂ) * z + ((starRingEnd ℂ) Z - Z * z ^ 2) / 2 := by
+      dsimp only [u, z]
+      rw [ansatzField_eq_damping_add, ofReal_im, ofReal_re, ofReal_zero, zero_sub]
+      rw [← hconj, ← hZE]
+      ring
+    rw [hu, hv]
+    dsimp only [w]
+    calc
+      _ = (starRingEnd ℂ) Z - Z * z ^ 2 + 2 * (Z.im : ℂ) * I * z := by ring
+      _ = _ := by rw [him]; ring
+  have hquot : 2 * u / (1 - z) ^ 2 + (v : ℂ) * (2 * w / (1 - z) ^ 2) =
+      ((starRingEnd ℂ) Z + Z * z) / (1 - z) := by
+    rw [← mul_div_assoc, ← add_div,
+      show 2 * u + (v : ℂ) * (2 * w) = 2 * (u + (v : ℂ) * w) by ring, htransport]
+    field_simp [hz]
+  have hre := congrArg Complex.re hquot
+  rw [add_re, mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero, re_forcing_fraction z Z hz] at hre
+  refine ⟨_, _, htp, hθv.mul hθp, ?_⟩
+  change (2 * u / (1 - z) ^ 2).re / c + (-Z.re * p +
+    v * ((2 * w / (1 - z) ^ 2).re / c)) = 0
+  rw [show p = ((1 + z) / (1 - z)).re / c from poissonDensity_eq_re_fraction ..]
+  rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, ← add_div]
+  have hzero : (2 * u / (1 - z) ^ 2).re + (-Z.re * ((1 + z) / (1 - z)).re +
+      v * (2 * w / (1 - z) ^ 2).re) = 0 := by linarith
+  rw [hzero, zero_div]
 
 end
 

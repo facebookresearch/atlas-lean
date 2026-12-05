@@ -63,6 +63,32 @@ private theorem divisor_ball_eq_divisor_closedBall
     · rw [(MeromorphicOn.divisor f (Metric.ball c R)).apply_eq_zero_of_notMem hz,
         (MeromorphicOn.divisor f (Metric.closedBall c R)).apply_eq_zero_of_notMem hzU]
 
+/-- For a finite set `S` of points of `ℂ`, integer exponents `d : ℂ → ℤ` and a point `y ∉ S`,
+the logarithmic derivative of `z ↦ ∏ u ∈ S, (z - u) ^ d u` at `y` is `∑ u ∈ S, d u / (y - u)`. -/
+private theorem logDeriv_prod_sub_zpow {S : Finset ℂ} (d : ℂ → ℤ) {y : ℂ} (hy : y ∉ S) :
+    logDeriv (∏ u ∈ S, (fun x => x - u) ^ (d u)) y = ∑ u ∈ S, ((d u : ℂ) * (y - u)⁻¹) := by
+  have hne : ∀ u ∈ S, y - u ≠ 0 := by
+    intro u hu
+    refine sub_ne_zero.mpr ?_
+    rintro rfl
+    exact hy hu
+  have h1 : ∀ u ∈ S, ((fun x => x - u) ^ (d u)) y ≠ 0 :=
+    fun u hu => zpow_ne_zero _ (hne u hu)
+  have h2 : ∀ u ∈ S, DifferentiableAt ℂ ((fun x => x - u) ^ (d u)) y :=
+    fun u hu => ((analyticAt_id.sub analyticAt_const).fun_zpow (hne u hu)).differentiableAt
+  rw [logDeriv_prod h1 h2]
+  apply Finset.sum_congr rfl
+  intro u hu
+  have hdfy : DifferentiableAt ℂ (fun x : ℂ => x - u) y :=
+    (analyticAt_id.sub analyticAt_const).differentiableAt
+  have hzp := logDeriv_fun_zpow hdfy (d u)
+  rw [show logDeriv ((fun x : ℂ => x - u) ^ (d u)) y
+      = logDeriv (fun x => (fun x : ℂ => x - u) x ^ (d u)) y from rfl, hzp]
+  congr 1
+  have hderiv : deriv (fun x : ℂ => x - u) y = 1 :=
+    ((hasDerivAt_id y).sub_const u).deriv
+  rw [logDeriv_apply, hderiv, one_div]
+
 /-- **Argument principle on a closed disc.** Let $c \in \mathbb{C}$, $R > 0$, and let
 $f : \mathbb{C} \to \mathbb{C}$ be meromorphic on the closed disc $|z - c| \le R$ with finite order
 at every point of that disc (so $f$ vanishes identically near no point). Suppose the order of $f$
@@ -107,18 +133,16 @@ theorem argumentPrinciple_closedBall_general
   have hmem_ball : ∀ u ∈ hfin.toFinset, u ∈ Metric.ball c R := by
     intro u hu
     exact hsub ((Set.Finite.mem_toFinset hfin).mp hu)
-  have hmulsub : Function.mulSupport (fun u => (fun x => x - u) ^ (D u))
-      ⊆ ↑(hfin.toFinset) := by
-    rw [Function.FactorizedRational.mulSupport]
-    intro u hu
-    exact Finset.mem_coe.mpr
-      ((Set.Finite.mem_toFinset hfin).mpr (Function.mem_support.mp hu))
-  have hRr_eq : Rr = ∏ u ∈ hfin.toFinset, (fun x => x - u) ^ (D u) := by
-    rw [hRrdef, finprod_eq_prod_of_mulSupport_subset _ hmulsub]
   have hS_sub : Function.support ⇑D ⊆ ↑(hfin.toFinset) := by
     intro u hu
     have huS : u ∈ D.support := hu
     exact Finset.mem_coe.mpr ((Set.Finite.mem_toFinset hfin).mpr huS)
+  have hmulsub : Function.mulSupport (fun u => (fun x => x - u) ^ (D u))
+      ⊆ ↑(hfin.toFinset) := by
+    rw [Function.FactorizedRational.mulSupport]
+    exact hS_sub
+  have hRr_eq : Rr = ∏ u ∈ hfin.toFinset, (fun x => x - u) ^ (D u) := by
+    rw [hRrdef, finprod_eq_prod_of_mulSupport_subset _ hmulsub]
   have hpp : Preperfect (Metric.closedBall c R) := by
     rw [← closure_ball c hRne]
     exact (Metric.isOpen_ball.perfect_closure).2
@@ -148,55 +172,12 @@ theorem argumentPrinciple_closedBall_general
         Filter.eventually_of_mem (hclosed.compl_mem_nhds hxS) (fun y hy => hy)
       filter_upwards [hg_an_ev, hg_ne_ev, hS_ev] with y hgy hgyne hyS
       have hyS' : y ∉ hfin.toFinset := fun h => hyS (Finset.mem_coe.mpr h)
-      have hRr_an : AnalyticAt ℂ Rr y := by
-        rw [hRrdef]
-        apply analyticAt_finprod
-        intro u
-        by_cases hu : u ∈ hfin.toFinset
-        · have hne : y ≠ u := by
-            rintro rfl
-            exact hyS' hu
-          exact ((analyticAt_id.sub analyticAt_const).fun_zpow (sub_ne_zero.mpr hne))
-        · have hDu : D u = 0 := by
-            by_contra hne
-            exact hu ((Set.Finite.mem_toFinset hfin).mpr (Function.mem_support.mpr hne))
-          simp only [hDu, zpow_zero]
-          exact analyticAt_const
-      have hRr_ne : Rr y ≠ 0 := by
-        rw [hRr_eq, Finset.prod_apply, Finset.prod_ne_zero_iff]
-        intro u hu
-        have hne : y ≠ u := by
-          rintro rfl
-          exact hyS' hu
-        exact zpow_ne_zero _ (sub_ne_zero.mpr hne)
+      have hDy : D y = 0 := Function.notMem_support.mp fun h => hyS (hS_sub h)
+      have hRr_an : AnalyticAt ℂ Rr y := Function.FactorizedRational.analyticAt hDy.ge
+      have hRr_ne : Rr y ≠ 0 := Function.FactorizedRational.ne_zero hDy
       have hRr_ld : logDeriv Rr y
           = ∑ u ∈ hfin.toFinset, ((D u : ℂ) * (y - u)⁻¹) := by
-        have h1 : ∀ u ∈ hfin.toFinset, ((fun x => x - u) ^ (D u)) y ≠ 0 := by
-          intro u hu
-          have hne : y ≠ u := by
-            rintro rfl
-            exact hyS' hu
-          exact zpow_ne_zero _ (sub_ne_zero.mpr hne)
-        have h2 : ∀ u ∈ hfin.toFinset,
-            DifferentiableAt ℂ ((fun x => x - u) ^ (D u)) y := by
-          intro u hu
-          have hne : y ≠ u := by
-            rintro rfl
-            exact hyS' hu
-          exact ((analyticAt_id.sub analyticAt_const).fun_zpow
-            (sub_ne_zero.mpr hne)).differentiableAt
-        rw [hRr_eq, logDeriv_prod h1 h2]
-        apply Finset.sum_congr rfl
-        intro u hu
-        have hdfy : DifferentiableAt ℂ (fun x : ℂ => x - u) y :=
-          (analyticAt_id.sub analyticAt_const).differentiableAt
-        have hzp := logDeriv_fun_zpow hdfy (D u)
-        rw [show logDeriv ((fun x : ℂ => x - u) ^ (D u)) y
-            = logDeriv (fun x => (fun x : ℂ => x - u) x ^ (D u)) y from rfl, hzp]
-        congr 1
-        have hderiv : deriv (fun x : ℂ => x - u) y = 1 :=
-          ((hasDerivAt_id y).sub_const u).deriv
-        rw [logDeriv_apply, hderiv, one_div]
+        rw [hRr_eq, logDeriv_prod_sub_zpow D hyS']
       change logDeriv (Rr * g) y
         = (∑ u ∈ hfin.toFinset, ((D u : ℂ) * (y - u)⁻¹)) + logDeriv g y
       rw [logDeriv_mul y hRr_ne hgyne hRr_an.differentiableAt hgy.differentiableAt,
