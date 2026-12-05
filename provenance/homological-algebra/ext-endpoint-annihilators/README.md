@@ -16,3 +16,8 @@ other Source packages are outside this export.
 
 The three Lean files are unelaborated Source. Native, transitive-axiom and source-peer
 qualification remain unperformed.
+
+The current source snapshot 90465027113cf2989883c9e8bf942781faf6aaa6 repairs the first hosted Native
+frontend joins. Canonical records bind the new published hashes and retain
+the exact earlier snapshots. No hypothesis, coefficient action, assertion,
+resource option or native policy is weakened; fresh hosted validation is pending.
