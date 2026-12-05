@@ -5,7 +5,7 @@ is the map from the fundamental group of the action of $G$ on $X$ at $x$ to the 
 $(g, [\alpha]) \mapsto (g, [\gamma^{-1} \cdot \alpha \cdot g\gamma])$, where $g\gamma$ is the translate of $\gamma$, a path from
 $g \cdot x$ to $g \cdot y$, and the composite runs from left to right.
 
-Here $G$ is a group acting on a topological space $X$ so that each map $y \mapsto g \cdot y$ is continuous; no topology on $G$ and no condition such as proper discontinuity is assumed. The fundamental group of the action at a base point $x$ consists of the pairs $(g, [\alpha])$ of $g \in G$ and a homotopy class, relative to the endpoints, of paths $\alpha$ from $x$ to $g \cdot x$, with product $(g, [\alpha]) (h, [\beta]) = (gh, [\alpha \cdot g\beta])$, where $\alpha \cdot g\beta$ runs through $\alpha$ first.
+Here $G$ is a group acting on a topological space $X$ so that each map $z \mapsto g \cdot z$ is continuous; no topology on $G$ and no condition such as proper discontinuity is assumed. The fundamental group of the action at a base point $x$ consists of the pairs $(g, [\alpha])$ of $g \in G$ and a homotopy class, relative to the endpoints, of paths $\alpha$ from $x$ to $g \cdot x$, with product $(g, [\alpha]) (h, [\beta]) = (gh, [\alpha \cdot g\beta])$, where $\alpha \cdot g\beta$ runs through $\alpha$ first.
 
 ## Sources
 
