@@ -6,7 +6,9 @@ A wage can depend on a project's outcome without revealing how hard anyone worke
 
 Research-only material is collected in the sibling page [Contract theory frontier](contract-theory-frontier.md). Nothing on that page is a course theorem.
 
-The one-import capstone client is [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean). It imports `DomainsTest.Economics.HiddenAction` and specializes its theorems. It defines no local model and no local tie rule. The separate [additional exercise client](examples/ContractTheoryExtensions.lean) checks ten solutions, including parameterized versions of the three-action mixture and binary bonus thresholds.
+The one-import capstone client is [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean). It imports `DomainsTest.Economics.HiddenAction` and specializes its theorems. It defines no local model and no local tie rule. The separate [additional exercise client](examples/ContractTheoryExtensions.lean) checks eleven solutions, including the fair-coin implementation threshold and a counterexample showing why one equal-cost rival does not settle weak implementation.
+
+**Grading.** Each numbered weekly exercise is worth 5 points: 2 for setting up the model or inequality, 2 for the calculation, proof or counterexample, and 1 for interpreting the result under the stated assumptions. For the capstone, a correct profit without the action-selection condition misses the interpretation point. The two research-seminar exercises use their own 10-point scales.
 
 Solution files, relative to the repository root:
 
@@ -47,7 +49,7 @@ Solution files, relative to the repository root:
 1. `BestResponse` (≥) is weaker than `StrictlyImplements` (>). Only strict implementation pins down a unique best response.
 2. A weakly IC target can fail to be `Selected`: the principal prefers a tied rival. Never assume that a weakly IC target wins an exogenous tie.
 3. Weak acceptance: the observable-effort contract leaves the agent exactly at the outside option.
-4. The implementability obstruction needs a strictly cheaper mixture. An equal-cost mixture leaves the target weakly, but not strictly, implementable.
+4. A rival lottery with the same outcome law and cost rules out strict implementation: its average utility equals the target's under every wage. It does not settle weak implementation. For that, **no** matching rival lottery may be cheaper (Week 5).
 5. Threshold rules use ≥. An action at its threshold can be dropped without hurting the agent, so best replies need not be unique.
 6. A favorable equilibrium can exist even when no contract guarantees work in every equilibrium.
 
@@ -55,13 +57,13 @@ Solution files, relative to the repository root:
 
 - **Explicit hidden-action instance.** The input is n actions and m outcomes: n·m probabilities, n costs and m rewards, all exact rationals.
   - The minimum-payment program for one target has m nonnegative variables and n − 1 IC rows.
-  - A participation row is added for a positive outside option.
+  - To enforce a specified outside option, add the participation row. At outside option zero, it is redundant if some action costs zero (Week 6).
   - One program is solved per action.
 - **Additive bundle instance.** The input is n pairs (weight, cost) of exact rationals.
   - It is not a table of the 2^n bundle values.
   - It is not a demand oracle or a value oracle.
-- **The exact search** scores at most n + 1 candidate shares. Each score uses n item evaluations, so there are at most n(n + 1) item evaluations in total.
-- **What the bound is not.** It counts operations of the stated procedure. It is not a word-level or bit-level runtime claim, and it says nothing about searching all subsets.
+- **The exact search** scores at most n + 1 candidate shares. Scoring each candidate examines n items, so the scoring step uses at most n(n + 1) item evaluations.
+- **What the bound is not.** It excludes constructing the candidate list and comparing the scores. It is not a word-level or bit-level runtime claim, and it says nothing about searching all subsets.
 - Oracle models and hardness beyond additivity are frontier material.
 
 ---
@@ -296,7 +298,8 @@ No single rival has the target's law.
    *Solution.*
    - The matching lottery ties the target's cost, and the target is weakly implementable (`equalCost_rivalMixture`).
    - The wage (0, 1) is nonnegative, and all three actions tie at utility 0 (`equalCost_wage`).
-   - The target is a best response but not strictly implemented.
+   - The target is a best response but is not strictly implemented. Here weak implementation works because *every* matching lottery costs ½, not just because one does.
+   - For a counterexample, let three actions have the same observable outcome and costs 1, 1, and 0. The second exactly matches the first in law and cost, yet the third beats the first under every wage. The [checked example](examples/ContractTheoryExtensions.lean) is `exercise05_equalCost_match_not_sufficient`.
 
 3. *(Break: a genuinely mixed obstruction.)* Take c = 1.
    *Solution.*
