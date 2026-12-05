@@ -19,10 +19,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 For a rate function `r : ℝ → ℝ` and `θ` with `r(θ) > 0`, `x ↦ r(θ) e^{-r(θ) x}` is the density,
 with respect to Lebesgue measure on `(0, ∞)`, of the exponential law of rate `r(θ)`. This file
 shows that, for every value of `r(θ)`, the measure with density `x ↦ r(θ) e^{-r(θ) x}` on
-`(0, ∞)` is Mathlib's `ProbabilityTheory.expMeasure (r θ)` (`lawOf`, like Mathlib's `gammaPDF`,
-reads a negative density value as `0`, so for `r(θ) ≤ 0` both are the zero measure), and that
-when `r(θ) > 0` and `r` has
-derivative `r'(θ)` at `θ`, the family `θ' ↦ (x ↦ r(θ') e^{-r(θ') x})` has Fisher information
+`(0, ∞)`, negative density values read as `0`, is Mathlib's `ProbabilityTheory.expMeasure (r θ)`
+(so for `r(θ) ≤ 0` both are the zero measure), and that when `r(θ) > 0` and `r` has derivative
+`r'(θ)` at `θ`, the family `θ' ↦ (x ↦ r(θ') e^{-r(θ') x})` has Fisher information
 `(r'(θ) / r(θ))²` at `θ`.
 
 ## Main results
@@ -39,6 +38,8 @@ derivative `r'(θ)` at `θ`, the family `θ' ↦ (x ↦ r(θ') e^{-r(θ') x})` h
 
 * E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
   arXiv:2403.05044 (2024), Section 2, Example 1 (the rate `r(θ) = θ`).
+* The article was published under the same title in *Symmetry* 16 (2024), 1522. Only the
+  preprint was read; the numbering used here is the preprint's.
 -/
 
 @[expose] public section
@@ -50,9 +51,9 @@ open MeasureTheory Set Real
 /-- **The measure with density `r e^{-r x}` on `(0, ∞)` is `expMeasure r`.** For every rate
 function `r : ℝ → ℝ` and every `θ`, with no condition on the sign of `r θ`, the measure with
 density `x ↦ r θ e^{-r θ x}` with respect to Lebesgue measure on `(0, ∞)` (`lawOf`) is
-`ProbabilityTheory.expMeasure (r θ)`. Both `lawOf` and Mathlib's `gammaPDF` read a negative
-density value as `0` (through `ENNReal.ofReal`), so for `r θ ≤ 0` both sides are the zero measure;
-for `r θ > 0` both are the exponential law of rate `r θ`.
+`ProbabilityTheory.expMeasure (r θ)`. In both, negative values of the density are read as `0`,
+so for `r θ ≤ 0` both sides are the zero measure; for `r θ > 0` both are the exponential law of
+rate `r θ`.
 
 Source: derived here. -/
 theorem lawOf_exponential_eq_expMeasure (r : ℝ → ℝ) (θ : ℝ) :
