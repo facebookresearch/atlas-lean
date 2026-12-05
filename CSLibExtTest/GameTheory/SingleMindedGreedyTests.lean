@@ -42,6 +42,16 @@ example : scanFrom disjReq ({0} : Finset (Fin 3)) [0] = [] ∧
 example : scanFrom disjReq {0} ([1] ++ [0, 1, 2]) = [1, 2] ∧
     scanFrom disjReq ({0} ∪ goods disjReq [1]) [0, 1, 2] = [2] := by decide +kernel
 
+/-! ### Ranked insertion inserts once; it does not sort -/
+
+private def insReq : Fin 3 → Finset (Fin 1) := ![{0}, {0}, {0}]
+private def insBid : Fin 3 → ℚ := ![1, 3, 2]
+
+/-- Inserting bidder `2` (bid `2`) into the unsorted list `[0, 1]` (bids `1, 3`) places it
+before the first bidder it outranks, giving `[2, 0, 1]`, not the sorted `[1, 2, 0]`. -/
+example : rankInsert insReq insBid 2 [0, 1] = [2, 0, 1] ∧
+    scanOrder insReq insBid [2, 0, 1] = [1, 2, 0] := by decide +kernel
+
 /-! ### Overlapping triple: a chain `{0,1}, {1,2}, {2,3}` -/
 
 private def chainReq : Fin 3 → Finset (Fin 4) := ![{0, 1}, {1, 2}, {2, 3}]
