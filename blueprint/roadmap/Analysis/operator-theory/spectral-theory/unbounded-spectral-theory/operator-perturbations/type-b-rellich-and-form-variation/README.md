@@ -10,3 +10,13 @@ These results retain the fixed form-space topology for analytic eigenframes and 
 - [A compact real parameter interval admits uniform shifted form-energy control](compact-parameter-form-energy-control.md)
 - [Type(B) form-holomorphic eigenbranches satisfy a uniform relative growth bound](type-b-relative-eigenvalue-growth.md)
 - [Type(B) eigenvalues obey a two-sided shifted exponential estimate](type-b-eigenvalue-exponential-growth.md)
+
+## Compact-resolvent continuation
+
+- [A semibounded self-adjoint operator with compact resolvent has a complete eigenspace decomposition](compact-resolvent-eigenspace-decomposition.md)
+- [A compact subset of the resolvent set persists in a holomorphic family](compact-resolvent-subset-stability.md)
+- [A bounded type(B) eigenvalue branch extends across an interior real endpoint](type-b-bounded-eigenbranch-endpoint-extension.md)
+- [Every type(B) eigenvalue germ continues along the whole real interval](type-b-global-eigenvalue-continuation.md)
+- [A global type(B) eigenvalue branch has a persistent finite-rank projection](type-b-persistent-eigenbranch-projection.md)
+- [A persistent type(B) eigenbranch has a global form-holomorphic orthonormal frame](type-b-global-form-valued-branch-frame.md)
+- [A self-adjoint type(B) compact-resolvent family has a global form-holomorphic eigensystem](type-b-global-form-valued-eigensystem.md)
