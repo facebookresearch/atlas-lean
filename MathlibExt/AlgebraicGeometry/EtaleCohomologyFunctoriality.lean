@@ -132,8 +132,8 @@ def constantUnitPullbackIso {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (pullback g).obj (constantUnit X) ≅ constantUnit Y :=
   (constantSheafPullbackIso g).app (ModuleCat.of Scalar Scalar)
 
-/-- The inverse of `constantUnitPullbackIso` is the component at `ℤ` of the inverse of
-`constantSheafPullbackIso`. -/
+-- The inverse of `constantUnitPullbackIso` is the component at `ℤ` of the inverse of
+-- `constantSheafPullbackIso`.
 theorem constantUnitPullbackIso_inv {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (constantUnitPullbackIso g).inv =
       (constantSheafPullbackIso g).inv.app (ModuleCat.of Scalar Scalar) := by
@@ -233,8 +233,8 @@ variable {Y X : Scheme.{0}} [HasExt.{2} (Coefficients X)] [HasExt.{2} (Coefficie
 
 /-- **Pullback on étale cohomology.** For `g : Y ⟶ X` and a map of coefficient sheaves
 `c : g⁻¹ F ⟶ G`, the map `Ext^n(ℤ, F) → Ext^n(ℤ, G)` from the étale cohomology of `F` on `X` to
-that of `G` on `Y` (main's cohomology: `Ext` from the constant sheaf `constantUnit`), induced by the
-exact inverse image `g⁻¹`, then `c`, and the identification `g⁻¹ ℤ ≅ ℤ`. -/
+that of `G` on `Y` (étale cohomology as `Ext` from the constant sheaf `constantUnit`), induced by
+the exact inverse image `g⁻¹`, then `c`, and the identification `g⁻¹ ℤ ≅ ℤ`. -/
 def cohomologyPullback (g : Y ⟶ X) {F : Coefficients X} {G : Coefficients Y}
     (c : (pullback g).obj F ⟶ G) (n : ℕ) :
     Abelian.Ext.{2} (constantUnit X) F n →+ Abelian.Ext.{2} (constantUnit Y) G n :=
