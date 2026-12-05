@@ -59,10 +59,10 @@ so asymptotically, stable. If `D < 0`, it is a saddle.
   `m ≥ 0`, the equivalence of `∂_v G = 0` and `Ξ(u_R) = 0` where `ẋ_R = 0`, `x_R > 0` and
   `u_R ≥ 0`, Lemma 1 of the source on `[0, ∞)`, the criterion for `u_R* > 0`, the bound
   `k + b u_R* < 2 b / g`, the strategy `u_R*`, the positivity of `c_S` and, for `D ≠ 0`, the
-  population sizes at an interior equilibrium, and Theorem 1 of the source there: the
-  eigenvalues of the Jacobian, the negative third eigenvalue, a Hurwitz Jacobian (local
-  stability in the source's sense) for `D > 0` and a positive eigenvalue (instability) for
-  `D < 0`.
+  population sizes at an interior equilibrium, and Theorem 1 of the source and its proof there:
+  the eigenvalues of the Jacobian, the negative third eigenvalue, a Hurwitz Jacobian (local
+  stability in the source's sense) for `D > 0` and, from the proof, a positive eigenvalue
+  (instability in the source's sense) for `D < 0`.
 * `Model.interior_equilibrium_exponentially_stable`: for `D > 0`, every interior equilibrium is
   locally exponentially stable, with solutions from nearby states for all `t ≥ 0`.
 * `Model.interior_equilibrium_saddle`: for `D < 0`, every interior equilibrium is a saddle.
@@ -78,8 +78,9 @@ so asymptotically, stable. If `D < 0`, it is a saddle.
   stated where the source's model lives, at `u_R ≥ 0` with `k ≥ 1` and `b > 0`, so that
   `k + b u_R > 0`.
 * The source calls an equilibrium locally stable when all eigenvalues of the Jacobian there
-  have negative real part, by Lyapunov's indirect method; `interior_equilibrium_spec` states
-  this as a Hurwitz Jacobian. `interior_equilibrium_exponentially_stable` shows local asymptotic
+  have negative real part, and unstable when at least one has positive real part, by
+  Lyapunov's indirect method; `interior_equilibrium_spec` states these as a Hurwitz Jacobian
+  and a positive eigenvalue. `interior_equilibrium_exponentially_stable` shows local asymptotic
   stability in the strong form of exponential stability: solutions starting close enough to
   the equilibrium exist for all `t ≥ 0`, and every such solution approaches the equilibrium
   exponentially fast.
@@ -738,10 +739,12 @@ Staňková 2025, equations (8)–(18), Lemma 1 and Theorem 1). Let `r_max, K, d,
    `T² - 4 P`, and `μ₃ < 0`;
 7. if moreover `D > 0`, then `x` is locally stable: `J` is Hurwitz, all its eigenvalues having
    negative real part;
-8. if instead `D < 0`, then one of the eigenvalues of `J` is positive, so `x` is unstable.
+8. (proof of Theorem 1) if instead `D < 0`, then one of the eigenvalues of `J` is positive, so `x`
+   is unstable in the source's sense.
 
 The source calls an equilibrium locally stable when all eigenvalues of the Jacobian there have
-negative real part (Section 3, by Lyapunov's indirect method), which is item 7. For `D > 0` the
+negative real part, and unstable when at least one has positive real part (Section 3, by
+Lyapunov's indirect method), which are items 7 and 8. For `D > 0` the
 equilibrium is moreover locally exponentially stable, with solutions from nearby states for all
 `t ≥ 0` (`interior_equilibrium_exponentially_stable`); for `D < 0` it is a saddle, with two real
 eigenvalues of opposite signs and the negative `μ₃` (`interior_equilibrium_saddle`). -/

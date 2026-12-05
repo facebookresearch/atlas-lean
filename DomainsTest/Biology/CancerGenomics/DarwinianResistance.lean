@@ -134,6 +134,33 @@ example : (M 2).field ![1 / 2, 1 / 2, 0] = 0 ∧ ∃ J : Matrix (Fin 3) (Fin 3) 
   refine this.trans ?_
   norm_num
 
+/-- Item 8 for `D = -3 < 0`: with `a = 2`, the Jacobian at the interior equilibrium
+`(1 / 2, 1 / 2, 0)` has a positive eigenvalue. -/
+example : ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
+    HasFDerivAt (M 2).field (Matrix.toLin' J).toContinuousLinearMap ![1 / 2, 1 / 2, 0] ∧
+    ∃ r : ℝ, 0 < r ∧ (r : ℂ) ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) := by
+  have hx := field_M_eq_zero (a := 2) (xS := 1 / 2) (xR := 1 / 2) (by norm_num) (by norm_num)
+  have h := (M 2).interior_equilibrium_spec (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M])
+  obtain ⟨-, -, -, -, hint⟩ := h
+  obtain ⟨-, -, -, J, hJ, -, -, -, h8⟩ :=
+    hint ![1 / 2, 1 / 2, 0] hx (by simp) (by simp) (by simp)
+  exact ⟨J, hJ, h8 (by norm_num [M])⟩
+
+/-- `interior_equilibrium_saddle` for `D = -3 < 0`: with `a = 2`, the Jacobian at the interior
+equilibrium `(1 / 2, 1 / 2, 0)` has a negative and a positive real eigenvalue. -/
+example : ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
+    HasFDerivAt (M 2).field (Matrix.toLin' J).toContinuousLinearMap ![1 / 2, 1 / 2, 0] ∧
+    ∃ r s : ℝ, r < 0 ∧ 0 < s ∧ (r : ℂ) ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ∧
+      (s : ℂ) ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) := by
+  obtain ⟨J, hJ, -, hsp, hneg, hpos, -⟩ := (M 2).interior_equilibrium_saddle (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) ![1 / 2, 1 / 2, 0]
+    (field_M_eq_zero (by norm_num) (by norm_num)) (by simp) (by simp) (by simp)
+  exact ⟨J, hJ, _, _, hneg, hpos, (hsp _).2 (Or.inr (Or.inl rfl)), (hsp _).2 (Or.inl rfl)⟩
+
 /-- `D ≠ 0` is needed for the formulas: with `a = 1`, `D = 0`, and every state `(x_S, x_R, 0)`
 with `x_S, x_R > 0` and `x_S + x_R = 3 / 2` is an interior equilibrium. -/
 example : (M 1).αSS * (M 1).αRR - (M 1).αSR * (M 1).αRS = 0 ∧
