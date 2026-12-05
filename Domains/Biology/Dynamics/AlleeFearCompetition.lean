@@ -38,7 +38,7 @@ Two competitors evolve, after nondimensionalization, by
 `x` has a strong Allee effect with threshold `p` and fears its competitor (fear coefficient `q`),
 and `y` grows logistically; the parameters satisfy `a, b, c, q > 0` and `0 < p < 1`. Along the
 line `y = 1 - c x`, where `y' = 0`, the first right-hand side is
-`-x (A₁ x² + A₂ x + A₃) / (1 + q y)` with
+`-x (A₁ x² + A₂ x + A₃) / (1 + q y)` wherever `1 + q y ≠ 0`, with
 `A₁ = quadA a c q = a c² q + 1`, `A₂ = quadB a c p q = -(2 a c q + a c + p + 1)` and
 `A₃ = quadC a p q = a + a q + p`. The discriminant is `Δ = disc a c p q = A₂² - 4 A₁ A₃`, and
 `rootLow`, `rootHigh` are the quadratic-formula values `(-A₂ ∓ √Δ) / (2 A₁)`.
@@ -56,18 +56,21 @@ are not the bifurcation parameter), states:
   are the points `(x, 1 - c x)` with `x > 0`, `1 - c x > 0` and `A₁ x² + A₂ x + A₃ = 0`. There are
   exactly two for `0 < c < 1`, `Δ > 0`, `2 A₁ + A₂ > 0`; exactly one (the double root) for
   `0 < c < 1`, `Δ = 0`, `2 A₁ + A₂ > 0`; exactly one (the root `rootLow`) for `c > 1`,
-  `p < 1 / c`; and at `c = 1` exactly one if `a + p < 1` and none if `a + p ≥ 1`.
+  `p < 1 / c`, where moreover `Δ > 0`; and at `c = 1` exactly one if `a + p < 1` and none if
+  `a + p ≥ 1`.
 * *Linearization*: the Jacobian `jacobian` is the Fréchet derivative of `field` where `1 + q y ≠ 0`.
   Its trace–determinant type (`linearType`) at `(1, 0)` is a stable node for `c > 1` and a saddle
   for `c < 1`; at `(p, 0)` an unstable node for `p < 1 / c` and a saddle for `p > 1 / c`; at an
   interior equilibrium a saddle (at `rootLow`, `Δ > 0`), a stable node (at `rootHigh`, `Δ > 0`),
-  or degenerate with negative trace (`Δ = 0`).
+  or degenerate with negative trace (`Δ = 0`); for `c > 1` and `p < 1 / c` the interior
+  equilibrium is therefore a saddle.
 * *Transcritical bifurcation* (for `q > 0` and `a + p ≠ 1`): as `c` crosses `1`, the equilibria
   near `(1, 0)` are `(1, 0)` and a branch `E c` through it, which leaves the closed quadrant on
   one side; `(1, 0)` is a saddle and `E c` a stable node for `c < 1`, and the reverse for `c > 1`.
 * *Saddle-node bifurcation* (for `0 < c < 1`): `Δ = 0` iff `q = qStar a c p`; with
   `2 A₁ + A₂ > 0` there are two interior equilibria for `0 < q < q⋆` and one for `q = q⋆ > 0`, and
-  for `q > q⋆` there is none; for `q⋆ > 0` the two roots meet at `q⋆` and are continuous there.
+  for `q > q⋆` there is none; `2 A₁ + A₂ > 0` at `q⋆` gives `2 A₁ + A₂ > 0` at every `q < q⋆`; for
+  `q⋆ > 0` the two roots meet at `q⋆` and are continuous there.
 
 ## Implementation notes
 
@@ -91,7 +94,8 @@ bifurcation values instead.
 
 * S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a Lotka–Volterra
   competition model with both Allee and fear effects*, International Journal of Biomathematics 17
-  (2023), 2350077; arXiv:2303.04919 (numbering as there), Sections 2–5.
+  (2024), no. 8, 2350077 (published online 2023); arXiv:2303.04919 v1 (numbering as there),
+  Sections 2–5.
 -/
 
 @[expose] public noncomputable section
@@ -105,22 +109,24 @@ namespace Domains.Biology.Dynamics.AlleeFearCompetition
 `y`, `xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`, with a quotient by zero read as `0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), system (2.2), which has `a, q > 0`, `0 < p < 1` and
-`x, y > 0`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), system (2.2), which has `a, q > 0`,
+`0 < p < 1` and `x, y > 0`. -/
 def xDot (a p q x y : ℝ) : ℝ := x * ((1 - x) * (x - p) / (1 + q * y) - a * y)
 
 /-- **Allee–fear competition model: right-hand side for `y`.** For all real `b`, `c`, `x`, `y`,
 `yDot b c x y = b y (1 - y - c x)`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), system (2.2), which has `b, c > 0` and `x, y > 0`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), system (2.2), which has `b, c > 0`
+and `x, y > 0`. -/
 def yDot (b c x y : ℝ) : ℝ := b * y * (1 - y - c * x)
 
 /-- **Allee–fear competition model: planar vector field.** For all real `a`, `b`, `c`, `p`, `q`
 and `z : Fin 2 → ℝ`, `field a b c p q z = (xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1))`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), system (2.2), which has `a, b, c, q > 0` and `0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), system (2.2), which has
+`a, b, c, q > 0` and `0 < p < 1`. -/
 def field (a b c p q : ℝ) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1)]
 
@@ -130,8 +136,8 @@ def field (a b c p q : ℝ) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
 `(-b c y, b (1 - y - c x) - b y)`, with a quotient by zero read as `0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), the Jacobian matrix (4.1), for `a, b, c, q > 0` and
-`0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), the Jacobian matrix (4.1), for
+`a, b, c, q > 0` and `0 < p < 1`. -/
 def jacobian (a b c p q x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(1 - x) * (x - p) / (1 + q * y) - a * y + x * ((1 + p - 2 * x) / (1 + q * y)),
     x * (-((1 - x) * (x - p) * q / (1 + q * y) ^ 2) - a);
@@ -141,32 +147,32 @@ def jacobian (a b c p q x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 `quadA a c q = a c² q + 1`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), equation (3.1), which defines `A₁` for `a, c, q > 0`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), equation (3.1), which defines `A₁`
+for `a, c, q > 0`. -/
 def quadA (a c q : ℝ) : ℝ := a * c ^ 2 * q + 1
 
 /-- **Allee–fear competition model: coefficient `A₂`.** For all real `a`, `c`, `p`, `q`,
 `quadB a c p q = -(2 a c q + a c + p + 1)`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), equation (3.1), which defines `A₂` for `a, c, q > 0` and
-`0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), equation (3.1), which defines `A₂`
+for `a, c, q > 0` and `0 < p < 1`. -/
 def quadB (a c p q : ℝ) : ℝ := -(2 * a * c * q + a * c + p + 1)
 
 /-- **Allee–fear competition model: coefficient `A₃`.** For all real `a`, `p`, `q`,
 `quadC a p q = a + a q + p`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), equation (3.1), which defines `A₃` for `a, q > 0` and
-`0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), equation (3.1), which defines `A₃`
+for `a, q > 0` and `0 < p < 1`. -/
 def quadC (a p q : ℝ) : ℝ := a + a * q + p
 
 /-- **Allee–fear competition model: discriminant `Δ`.** For all real `a`, `c`, `p`, `q`,
-`disc a c p q = A₂² - 4 A₁ A₃` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`
-(Mathlib's `discrim`).
+`disc a c p q = A₂² - 4 A₁ A₃` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), Section 3, which defines `Δ(q)` for `a, c, q > 0` and
-`0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), Section 3, which defines `Δ(q)` for
+`a, c, q > 0` and `0 < p < 1`. -/
 def disc (a c p q : ℝ) : ℝ := discrim (quadA a c q) (quadB a c p q) (quadC a p q)
 
 /-- **Allee–fear competition model: the value `x₁`.** For all real `a`, `c`, `p`, `q`,
@@ -174,8 +180,8 @@ def disc (a c p q : ℝ) : ℝ := discrim (quadA a c q) (quadB a c p q) (quadC a
 `Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), Section 3, which writes this root `x₁` of (3.1) for `Δ > 0`,
-`a, c, q > 0` and `0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), Section 3, which writes this root
+`x₁` of (3.1) for `Δ > 0`, `a, c, q > 0` and `0 < p < 1`. -/
 def rootLow (a c p q : ℝ) : ℝ := (-quadB a c p q - √(disc a c p q)) / (2 * quadA a c q)
 
 /-- **Allee–fear competition model: the value `x₂`.** For all real `a`, `c`, `p`, `q`,
@@ -183,8 +189,8 @@ def rootLow (a c p q : ℝ) : ℝ := (-quadB a c p q - √(disc a c p q)) / (2 *
 `Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), Section 3, which writes this root `x₂` of (3.1) for `Δ > 0`,
-`a, c, q > 0` and `0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), Section 3, which writes this root
+`x₂` of (3.1) for `Δ > 0`, `a, c, q > 0` and `0 < p < 1`. -/
 def rootHigh (a c p q : ℝ) : ℝ := (-quadB a c p q + √(disc a c p q)) / (2 * quadA a c q)
 
 /-- **Allee–fear competition model: the value `q⋆`.** For all real `a`, `c`, `p`,
@@ -192,8 +198,9 @@ def rootHigh (a c p q : ℝ) : ℝ := (-quadB a c p q + √(disc a c p q)) / (2 
 a quotient by zero read as `0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), Section 4.2 and Theorem 5.2, which define `q*` for `a, c > 0`
-and `0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), Sections 4.2 and 5.2, whose `q*` is
+this quotient where its denominator `4 a (c - 1) (c p - 1)` is not zero (`c ≠ 1` and `c p ≠ 1`);
+Section 5.2 uses it for `0 < c < 1`. -/
 def qStar (a c p : ℝ) : ℝ :=
   (a ^ 2 * c ^ 2 + 2 * a * c * p + 2 * a * c + p ^ 2 - 4 * a - 2 * p + 1) /
     (4 * a * (c ^ 2 * p - c * p - c + 1))
@@ -202,8 +209,8 @@ def qStar (a c p : ℝ) : ℝ :=
 the set of points `(x, y)` with `0 < x`, `0 < y`, `xDot a p q x y = 0` and `yDot b c x y = 0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), Section 3, whose positive equilibria these are, for
-`a, b, c, q > 0` and `0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), Section 3, whose positive
+equilibria these are, for `a, b, c, q > 0` and `0 < p < 1`. -/
 def interiorEquilibria (a b c p q : ℝ) : Set (ℝ × ℝ) :=
   {e | 0 < e.1 ∧ 0 < e.2 ∧ xDot a p q e.1 e.2 = 0 ∧ yDot b c e.1 e.2 = 0}
 
@@ -213,8 +220,8 @@ derivative `xDot a p q (x t) (y t)` and `y` has derivative `yDot b c (x t) (y t)
 `[0, ∞)` (one-sided at `t = 0`).
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
-17 (2023), 2350077 (arXiv:2303.04919), system (2.2) with the initial condition (2.3), `x(0) > 0` and
-`y(0) > 0`, for `a, b, c, q > 0` and `0 < p < 1`. -/
+17 (2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), system (2.2) with the initial
+condition (2.3), `x(0) > 0` and `y(0) > 0`, for `a, b, c, q > 0` and `0 < p < 1`. -/
 def IsForwardSolution (a b c p q : ℝ) (x y : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivWithinAt x (xDot a p q (x t) (y t)) (Ici 0) t ∧
     HasDerivWithinAt y (yDot b c (x t) (y t)) (Ici 0) t
@@ -231,7 +238,8 @@ private theorem quad_eq (a c p q x : ℝ) :
       a * (1 - c * x) * (1 + q * (1 - c * x)) - (1 - x) * (x - p) := by
   unfold quadA quadB quadC; ring
 
--- Along the `y`-nullcline `y = 1 - c x`, `xDot` is `-x` times the quadratic over `1 + q y`.
+-- Along the `y`-nullcline `y = 1 - c x`, where `1 + q (1 - c x) ≠ 0`, `xDot` is `-x` times the
+-- quadratic over `1 + q y`.
 private theorem xDot_nullcline (a c p q x : ℝ) (hd : 1 + q * (1 - c * x) ≠ 0) :
     xDot a p q x (1 - c * x) =
       -x * (quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q) / (1 + q * (1 - c * x)) := by
@@ -293,7 +301,8 @@ private theorem rootLow_lt_rootHigh (ha : 0 < a) (hq : 0 < q) (hΔ : 0 < disc a 
   have := Real.sqrt_pos.2 hΔ
   nlinarith
 
--- A negative value of the quadratic forces a positive discriminant (`4 A₁ h = (2 A₁ x + A₂)² - Δ`).
+-- For `a, q > 0` (so `A₁ > 0`), a negative value `h` of the quadratic forces `Δ > 0`, since
+-- `4 A₁ h = (2 A₁ x + A₂)² - Δ`.
 private theorem disc_pos_of_quad_neg (ha : 0 < a) (hq : 0 < q) {x : ℝ}
     (hx : quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q < 0) : 0 < disc a c p q := by
   have hA := quadA_pos ha hq c
@@ -485,7 +494,7 @@ private theorem interiorEquilibria_c_one (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) 
       x = 1 ∨ x = (a + a * q + p) / (a * q + 1)) ∧
     (a + p < 1 ↔ 0 < disc a 1 p q ∧ 0 < 2 * quadA a 1 q + quadB a 1 p q) ∧
     (a + p < 1 → rootLow a 1 p q = (a + a * q + p) / (a * q + 1) ∧
-      interiorEquilibria a b 1 p q = {(rootLow a 1 p q, 1 - 1 * rootLow a 1 p q)}) ∧
+      interiorEquilibria a b 1 p q = {(rootLow a 1 p q, 1 - rootLow a 1 p q)}) ∧
     (1 ≤ a + p → interiorEquilibria a b 1 p q = ∅) := by
   have hden : 0 < a * q + 1 := by positivity
   have hroots : ∀ x, quadA a 1 q * x ^ 2 + quadB a 1 p q * x + quadC a p q = 0 ↔
@@ -507,14 +516,14 @@ private theorem interiorEquilibria_c_one (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) 
     refine ⟨hL, ?_⟩
     ext ⟨x, y⟩
     rw [mem_interiorEquilibria_iff hb hq, hroots]
-    simp only [mem_singleton_iff, Prod.mk.injEq, hL]
+    simp only [mem_singleton_iff, Prod.mk.injEq, hL, one_mul]
     constructor
     · rintro ⟨-, h1, rfl, rfl | rfl⟩
       · simp at h1
       · exact ⟨rfl, rfl⟩
     · rintro ⟨rfl, rfl⟩
       refine ⟨by positivity, ?_, rfl, Or.inr rfl⟩
-      rw [one_mul, sub_pos, div_lt_one hden]; linarith
+      rw [sub_pos, div_lt_one hden]; linarith
   · intro h
     ext ⟨x, y⟩
     rw [mem_interiorEquilibria_iff hb hq, hroots]
@@ -767,8 +776,8 @@ section Stability
 
 variable {a b c p q : ℝ}
 
--- For `a, b, c, q > 0`, the linear type of the interior equilibria: `E₁*` saddle, `E₂*` stable
--- node, `E₃*` degenerate.
+-- For `a, b, c, q > 0`, the linear type at an interior equilibrium: a saddle at `rootLow` and a
+-- stable node at `rootHigh` when `Δ > 0`, degenerate with negative trace when `Δ = 0`.
 private theorem interior_stability (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 0 < q) {x : ℝ}
     (hmem : (x, 1 - c * x) ∈ interiorEquilibria a b c p q) :
     (x = rootLow a c p q → 0 < disc a c p q →
@@ -851,6 +860,8 @@ private theorem saddleNode (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) 
       (interiorEquilibria a b c p q).ncard = 2) ∧
     (∀ q, 0 < q → q = qStar a c p → 0 < 2 * quadA a c q + quadB a c p q →
       (interiorEquilibria a b c p q).ncard = 1) ∧
+    (0 < 2 * quadA a c (qStar a c p) + quadB a c p (qStar a c p) →
+      ∀ q, q < qStar a c p → 0 < 2 * quadA a c q + quadB a c p q) ∧
     (∀ q, 0 < q → qStar a c p < q → interiorEquilibria a b c p q = ∅) ∧
     (0 < qStar a c p → rootLow a c p (qStar a c p) = rootHigh a c p (qStar a c p) ∧
       ContinuousAt (rootLow a c p) (qStar a c p) ∧
@@ -868,8 +879,8 @@ private theorem saddleNode (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) 
     constructor
     · intro h; by_contra hcon; push Not at hcon; nlinarith
     · intro h; exact mul_pos h4 (by linarith)
-  refine ⟨hzero, hpos, fun q hq hlt hv => ?_, fun q hq heq hv => ?_, fun q hq hlt => ?_,
-    fun hqs => ?_⟩
+  refine ⟨hzero, hpos, fun q hq hlt hv => ?_, fun q hq heq hv => ?_, fun hv q hlt => ?_,
+    fun q hq hlt => ?_, fun hqs => ?_⟩
   · obtain ⟨-, hne, -, hset⟩ := interiorEquilibria_eq_pair ha hb hc hp hp1 hq hc1
       ((hpos q).2 hlt) hv
     rw [hset, Set.ncard_pair]
@@ -878,6 +889,15 @@ private theorem saddleNode (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) 
   · obtain ⟨-, -, -, hset⟩ := interiorEquilibria_eq_double ha hb hc hp hp1 hq hc1
       ((hzero q).2 heq) hv
     rw [hset, Set.ncard_singleton]
+  · -- `2 A₁ + A₂ = 1 - p - a c + 2 a c q (c - 1)` decreases in `q` for `c < 1`
+    have hmono : 2 * quadA a c q + quadB a c p q - (2 * quadA a c (qStar a c p) +
+        quadB a c p (qStar a c p)) = 2 * a * c * (1 - c) * (qStar a c p - q) := by
+      unfold quadA quadB; ring
+    have : 0 < 2 * a * c * (1 - c) * (qStar a c p - q) := by
+      have : 0 < 1 - c := by linarith
+      have : 0 < qStar a c p - q := by linarith
+      positivity
+    linarith
   · apply interiorEquilibria_eq_empty hb hq
     rw [hdisc]
     nlinarith
@@ -957,8 +977,9 @@ private theorem roots_c_one (ha : 0 < a) (hq : 0 < q) :
     unfold quadA quadB
     constructor <;> field_simp <;> ring
 
--- For `b, p, q > 0`, near `E₁ = (1, 0)` the equilibria are `E₁` and the root `X` of the
--- quadratic on the nullcline, when the other root `Z` stays away from `1`.
+-- Let `b, p, q > 0` and `A₁ > 0`, let the quadratic factor as `A₁ (t - X) (t - Z)`, and let
+-- `1 + q (1 - c X) ≠ 0`, `r ≤ (1 - p) / 2`, `r ≤ 1 / (2 q)`, and `t ≠ Z` whenever `|t - 1| < r`.
+-- Then the equilibria within distance `r` of `E₁ = (1, 0)` are exactly `E₁` and `(X, 1 - c X)`.
 private theorem equilibria_near_one {c X Z r : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q)
     (hA : 0 < quadA a c q)
     (hfac : ∀ t, quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
@@ -1037,7 +1058,7 @@ private theorem equilibria_near_one {c X Z r : ℝ} (hb : 0 < b) (hp : 0 < p) (h
       · rw [xDot_nullcline a c p q zx hd, hroot]; ring
       · unfold yDot; ring
 
--- For `c ≠ 0` and roots `X`, `Z` of the quadratic, with `Y = 1 - c X`:
+-- For `c ≠ 0`, if the quadratic factors as `A₁ (t - X) (t - Z)`, then with `Y = 1 - c X`:
 -- `Y A₁ (1/c - Z) = (1 - c) (1/c - p)`.
 private theorem branch_identity {c X Z : ℝ} (hc : c ≠ 0)
     (hfac : ∀ t, quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
@@ -1280,7 +1301,8 @@ private theorem IsForwardSolution.hasDerivAt_y (h : IsForwardSolution a b c p q 
     (ht : 0 < t) : HasDerivAt y (yDot b c (x t) (y t)) t :=
   (h t ht.le).2.hasDerivAt (Ici_mem_nhds ht)
 
--- The linear continuations to negative times have two-sided derivatives on `[0, ∞)`.
+-- For a forward solution, the linear continuations to negative times have two-sided derivatives
+-- on `[0, ∞)`.
 private theorem IsForwardSolution.hasDerivAt_extend_x (h : IsForwardSolution a b c p q x y)
     {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun s => if 0 ≤ s then x s else x 0 + s • xDot a p q (x 0) (y 0))
@@ -1581,7 +1603,8 @@ Write `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`, `Δ = 
      exactly `(x₁, 1 - c x₁)` and `(x₂, 1 - c x₂)`.
    * If `Δ = 0`, `2 A₁ + A₂ > 0` and `c < 1`, then `x₁ = x₂` and the only interior equilibrium is
      `(x₁, 1 - c x₁)`.
-   * If `c > 1` and `p < 1 / c`, then the only interior equilibrium is `(x₁, 1 - c x₁)`.
+   * If `c > 1` and `p < 1 / c`, then `Δ > 0` and the only interior equilibrium is
+     `(x₁, 1 - c x₁)`.
    * At `c = 1`, for every `q > 0`: the roots of `A₁ x² + A₂ x + A₃` are `1` and
      `(a + a q + p) / (a q + 1)`; `a + p < 1` iff `Δ > 0` and `2 A₁ + A₂ > 0`; if `a + p < 1`,
      then `x₁ = (a + a q + p) / (a q + 1)` and the only interior equilibrium is `(x₁, 1 - x₁)`;
@@ -1593,32 +1616,52 @@ Write `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`, `Δ = 
    and its type is `unstableNode` for `p < 1 / c` and `saddle` for `p > 1 / c`. At an interior
    equilibrium `(x, 1 - c x)`, the type of `J x (1 - c x)` is `saddle` if `x = x₁` and `Δ > 0`,
    `stableNode` if `x = x₂` and `Δ > 0`, and `degenerate` with negative trace if `Δ = 0`.
+   With item 3, `(x₁, 1 - c x₁)` is a saddle for `c < 1` with `Δ > 0` and `2 A₁ + A₂ > 0`, for
+   `c > 1` with `p < 1 / c`, and for `c = 1` with `a + p < 1` (in each case `Δ > 0`); and
+   `(x₂, 1 - c x₂)` is a stable node for `c < 1` with `Δ > 0` and `2 A₁ + A₂ > 0`.
 5. *Transcritical bifurcation at `c = 1`.* For `q > 0` and `a + p ≠ 1` there are `δ, r > 0` and
    `E : ℝ → ℝ × ℝ` with `E 1 = (1, 0)`, continuous at `1`, such that for every `c` with
    `|c - 1| < δ`: `E c` lies within distance `r` of `(1, 0)`, and the points within distance `r`
    of `(1, 0)` where both right-hand sides vanish are exactly `(1, 0)` and `E c`; the second
-   coordinate of `E c` is positive iff
-   `(1 - c) (1 - a - p) > 0` and negative iff `(1 - c) (1 - a - p) < 0`; for `c < 1` the type of
-   `J 1 0` is `saddle` and that of `J` at `E c` is `stableNode`; for `c > 1` they are
-   `stableNode` and `saddle`.
+   coordinate of `E c` is positive iff `(1 - c) (1 - a - p) > 0` and negative iff
+   `(1 - c) (1 - a - p) < 0`; for `c < 1` the type of `J 1 0` is `saddle` and that of `J` at
+   `E c` is `stableNode`; for `c > 1` they are `stableNode` and `saddle`.
 6. *Saddle-node bifurcation in `q`.* Let `0 < c < 1` and `q⋆ = qStar a c p`. Then `Δ = 0` iff
    `q = q⋆`, and `Δ > 0` iff `q < q⋆` (every real `q`). For `q > 0`: if `2 A₁ + A₂ > 0`, there
    are exactly two interior equilibria when `q < q⋆` and exactly one when `q = q⋆`; and there is
-   none when `q > q⋆`. If `q⋆ > 0`, then `x₁ = x₂` at `q = q⋆`, and `x₁`, `x₂` are continuous in
-   `q` at `q⋆`.
+   none when `q > q⋆`. If `2 A₁ + A₂ > 0` at `q = q⋆`, then `2 A₁ + A₂ > 0` at every `q < q⋆`.
+   If `q⋆ > 0`, then `x₁ = x₂` at `q = q⋆`, and `x₁`, `x₂` are continuous in `q` at `q⋆`.
 
-At the nonhyperbolic equilibria (`(1, 0)` at `c = 1`, `(p, 0)` at `p = 1 / c`, and the interior
+Items 5 and 6 state the two bifurcations through the equilibria on either side of the bifurcation
+value and their linear types; they do not verify Sotomayor's transversality conditions. At the
+nonhyperbolic equilibria (`(1, 0)` at `c = 1`, `(p, 0)` at `p = 1 / c`, and the interior
 equilibrium for `Δ = 0`) the theorem gives the linearization: one eigenvalue `0`, the other
 `p - 1 < 0`, `p (1 - p) > 0`, or the negative trace. The source's classification of these as
 saddle-nodes or a nonhyperbolic saddle uses center-manifold normal forms.
 
+Derived here, not stated in the source: the bounds `y t ≤ max (y 0) 1` and
+`y t ≤ logistic b 1 (y 0) t`; that the four points of item 2 are the only equilibria on the axes;
+`Δ > 0` for `c > 1` and `p < 1 / c`; the two roots at `c = 1` and the absence of interior
+equilibria there for `a + p ≥ 1`; the Fréchet derivative in item 4; the monotonicity of
+`2 A₁ + A₂` in item 6; and items 5 and 6 in the form stated.
+
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a
 Lotka–Volterra competition model with both Allee and fear effects*, International Journal of
-Biomathematics 17 (2023), 2350077; arXiv:2303.04919, Propositions 2.1, 2.3 and 2.4, Theorems 3.1,
-4.1, 4.2, 4.3, 5.1 and 5.2. The source's own versions, where they differ: Section 3 lists
-`(0, 0)`, `(1, 0)`, `(p, 0)` and `(0, 1)` as the equilibria on the boundary of the first quadrant;
-Theorem 3.1 (Case I.1(c)) states the case `c > 1` for `1 < c ≤ 1 + 1 / q` with `Δ > 0` and
-`2 A₁ + A₂ > 0`; and Proposition 2.4 prints the limit `(0, 0)` for every `y 0 ≥ 0`. -/
+Biomathematics 17 (2024), no. 8, 2350077; numbering as in arXiv:2303.04919 v1: Propositions 2.1,
+2.3 and 2.4, Theorems 3.1, 4.1, 4.2, 4.3, 5.1 and 5.2, and Section 5.2. The source's own versions,
+where they differ:
+* Section 3 lists `(0, 0)`, `(1, 0)`, `(p, 0)` and `(0, 1)` as the equilibria on the boundary of
+  the first quadrant.
+* Proposition 2.4 prints the limit `(0, 0)` for every `y 0 ≥ 0`.
+* Theorem 3.1 states the case `c > 1` in three parts, each with `Δ > 0` and `0 < p < 1 / c` and
+  each giving exactly one positive equilibrium `E₁*`: Case I.1(c) for `2 A₁ + A₂ > 0` and
+  `1 < c ≤ 1 + 1 / q`, Case I.2(a) for `2 A₁ + A₂ < 0` and `1 < c < 1 + 1 / q`, and Case I.3(a)
+  for `2 A₁ + A₂ = 0` and `c > 1`.
+* Section 5.2 states that for `2 A₁ + A₂ > 0` and `0 < c < 1` there are `0`, `1` and `2` positive
+  equilibria when `Δ < 0`, `Δ = 0` and `Δ > 0`. Theorem 5.1 states a transcritical bifurcation
+  around `E₁` at `c = 1` for `p ≠ 1 - a`, and Theorem 5.2 a saddle-node bifurcation around `E₃*`
+  at `q = q*` for `2 A₁ + A₂ > 0` and `0 < c < 1`; the source verifies both with Sotomayor's
+  transversality conditions. -/
 theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b) (hp : 0 < p)
     (hp1 : p < 1) :
     (∀ c q, 0 < c → 0 < q → ∀ x y : ℝ → ℝ, IsForwardSolution a b c p q x y →
@@ -1644,14 +1687,14 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
       (disc a c p q = 0 → 0 < 2 * quadA a c q + quadB a c p q → c < 1 →
         rootLow a c p q = rootHigh a c p q ∧
         interiorEquilibria a b c p q = {(rootLow a c p q, 1 - c * rootLow a c p q)}) ∧
-      (1 < c → p < 1 / c →
+      (1 < c → p < 1 / c → 0 < disc a c p q ∧
         interiorEquilibria a b c p q = {(rootLow a c p q, 1 - c * rootLow a c p q)})) ∧
     (∀ q, 0 < q →
       (∀ x, quadA a 1 q * x ^ 2 + quadB a 1 p q * x + quadC a p q = 0 ↔
         x = 1 ∨ x = (a + a * q + p) / (a * q + 1)) ∧
       (a + p < 1 ↔ 0 < disc a 1 p q ∧ 0 < 2 * quadA a 1 q + quadB a 1 p q) ∧
       (a + p < 1 → rootLow a 1 p q = (a + a * q + p) / (a * q + 1) ∧
-        interiorEquilibria a b 1 p q = {(rootLow a 1 p q, 1 - 1 * rootLow a 1 p q)}) ∧
+        interiorEquilibria a b 1 p q = {(rootLow a 1 p q, 1 - rootLow a 1 p q)}) ∧
       (1 ≤ a + p → interiorEquilibria a b 1 p q = ∅)) ∧
     (∀ c q, 0 < c → 0 < q →
       (∀ x y, 1 + q * y ≠ 0 → HasFDerivAt (field a b c p q)
@@ -1702,6 +1745,8 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
         (interiorEquilibria a b c p q).ncard = 2) ∧
       (∀ q, 0 < q → q = qStar a c p → 0 < 2 * quadA a c q + quadB a c p q →
         (interiorEquilibria a b c p q).ncard = 1) ∧
+      (0 < 2 * quadA a c (qStar a c p) + quadB a c p (qStar a c p) →
+        ∀ q, q < qStar a c p → 0 < 2 * quadA a c q + quadB a c p q) ∧
       (∀ q, 0 < q → qStar a c p < q → interiorEquilibria a b c p q = ∅) ∧
       (0 < qStar a c p → rootLow a c p (qStar a c p) = rootHigh a c p (qStar a c p) ∧
         ContinuousAt (rootLow a c p) (qStar a c p) ∧
@@ -1754,7 +1799,8 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
       exact ⟨h1, h2⟩
     · obtain ⟨h1, -, -, h2⟩ := interiorEquilibria_eq_double ha hb hc hp hp1 hq hc1 hΔ hv
       exact ⟨h1, h2⟩
-    · exact (interiorEquilibria_eq_low ha hb hc1 hp hq hpc).2.2.2.2
+    · have h := interiorEquilibria_eq_low ha hb hc1 hp hq hpc
+      exact ⟨h.1, h.2.2.2.2⟩
   · -- `c = 1`
     intro q hq
     exact interiorEquilibria_c_one ha hb hp hq
