@@ -19,8 +19,10 @@ import Mathlib.Tactic.Linarith
 
 /-! # Value queries cannot simulate one demand query cheaply
 
-Nisan et al., *Algorithmic Game Theory*, 2007, Lemma 11.23 and Exercise 11.3: answering one
-demand query exactly may need exponentially many value queries.
+Blumrosen and Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory* (2007), §11.5.1,
+Lemma 11.23 (p. 284): simulating one demand query can require exponentially many value queries.
+Exercise 11.3 (p. 298) suggests counting half-size bundles. The valuations, prices and explicit
+finite lower bounds below give one proof of that separation.
 
 Fix `m = 2k` goods with `k ≥ 1` and all item prices `2` (`twoPrices`). The base valuation
 `baseVal S = 2 |S|` is normalized and monotone and every bundle has utility `0`, so every bundle
@@ -42,10 +44,10 @@ bundle is queried or output (`mem_queries_or_eq_eval`), in particular every `k`-
   `2 ^ k ≤ choose (2k) k` that injects `Fin k → Fin 2` into the `k`-bundles by choosing one
   item from each pair.
 * `two_pow_sub_two_le_card_queries`: the same argument over all nonempty hidden bundles gives
-  `2 ^ m - 2` distinct queries for any `m`.
+  at least `2 ^ m - 2` distinct queries on `baseVal` for any `m`.
 * `five_le_card_queries_four`: on four goods the six pairs force at least five queries.
-* `choose_sub_one_le_card_queries_of_priced`: the bound for an algorithm that takes the price
-  vector as input and is correct on the class at every price vector.
+* `choose_sub_one_le_card_queries_of_priced`: correctness at every price vector implies the
+  central-binomial lower bound on `baseVal` at `twoPrices`, not at every price vector.
 
 No bound for randomized or approximate algorithms is claimed.
 -/
@@ -87,12 +89,13 @@ theorem utility_hiddenVal (T S : Bundle m) :
   simp [utility, hiddenVal, sum_twoPrices]
 
 omit [IsStrictOrderedRing V] in
-/-- On the base valuation all bundles tie: every bundle is demanded. -/
+/-- When every item costs `2`, every bundle maximizes utility for `baseVal S = 2 · |S|`. -/
 theorem isDemand_baseVal (S : Bundle m) : IsDemand (baseVal (V := V)) twoPrices S := by
   intro T
   simp
 
-/-- The hidden bundle is the unique demand of the perturbed valuation. -/
+/-- When every item costs `2`, the only utility maximizer for `hiddenVal T` is `T`: the
+extra unit of value at `T` breaks the tie among the base utilities. -/
 theorem isDemand_hiddenVal_iff (T S : Bundle m) :
     IsDemand (hiddenVal (V := V) T) twoPrices S ↔ S = T := by
   constructor
@@ -122,7 +125,9 @@ theorem isNormalizedMonotone_hiddenVal {T : Bundle m} (hT : T.Nonempty) :
     have : (S.card : V) + 1 ≤ S'.card := by exact_mod_cast hlt
     split_ifs <;> linarith
 
-/-- Along the actual base run, every nonempty bundle is queried or is the output. -/
+/-- Suppose a deterministic value-query algorithm returns exact demand for every normalized
+monotone valuation when each item costs `2`. On its run against `baseVal`, it queries every
+nonempty bundle except possibly the one it returns. -/
 theorem mem_queries_or_eq_eval {A : FreeM (ValueQuery m V) (Bundle m)}
     (hA : CorrectOn A twoPrices) {T : Bundle m} (hT : T.Nonempty) :
     T ∈ queries baseVal A ∨ A.eval (valueOracle baseVal) = T := by
@@ -138,8 +143,9 @@ theorem mem_queries_or_eq_eval {A : FreeM (ValueQuery m V) (Bundle m)}
   rw [hsame, isDemand_hiddenVal_iff] at hdem
   exact hout hdem
 
-/-- Bundles that must be queried or output cover a set `C` of nonempty bundles, so the base
-run asks at least `|C| - 1` distinct bundles. -/
+/-- If a deterministic value-query algorithm returns exact demand for every normalized monotone
+valuation at uniform price `2`, then for any family `C` of nonempty bundles it queries at least
+`|C| - 1` distinct bundles on `baseVal`. -/
 theorem card_sub_one_le_card_queries {A : FreeM (ValueQuery m V) (Bundle m)}
     (hA : CorrectOn A twoPrices) (C : Finset (Bundle m))
     (hC : ∀ T ∈ C, T.Nonempty) :
@@ -153,8 +159,9 @@ theorem card_sub_one_le_card_queries {A : FreeM (ValueQuery m V) (Bundle m)}
   have := (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
   omega
 
-/-- AGT Lemma 11.23: on `2k` goods, `k ≥ 1`, an algorithm correct on all normalized monotone
-valuations asks at least `choose (2k) k - 1` distinct bundles on the base valuation. -/
+/-- On `2k` goods with `k ≥ 1`, a deterministic value-query algorithm that returns exact demand
+for every normalized monotone valuation at uniform price `2` asks about at least
+`choose (2k) k - 1` distinct bundles on `baseVal`. -/
 theorem choose_sub_one_le_card_queries {k : ℕ} (hk : 1 ≤ k)
     {A : FreeM (ValueQuery (2 * k) V) (Bundle (2 * k))}
     (hA : CorrectOn A twoPrices) :
@@ -164,13 +171,18 @@ theorem choose_sub_one_le_card_queries {k : ℕ} (hk : 1 ≤ k)
     exact Finset.card_pos.mp (by omega)
   simpa [Finset.card_powersetCard] using h
 
+/-- On `2k` goods with `k ≥ 1`, a deterministic value-query algorithm that returns exact demand
+for every normalized monotone valuation at uniform price `2` makes at least `choose (2k) k - 1`
+value queries on `baseVal`, counting repeated queries too. -/
 theorem choose_sub_one_le_countQueries {k : ℕ} (hk : 1 ≤ k)
     {A : FreeM (ValueQuery (2 * k) V) (Bundle (2 * k))}
     (hA : CorrectOn A twoPrices) :
     (2 * k).choose k - 1 ≤ A.countQueries (valueOracle baseVal) :=
   (choose_sub_one_le_card_queries hk hA).trans (card_toFinset_queries_le _ _)
 
-/-- Over any `m`, all `2 ^ m - 1` nonempty hidden bundles give `2 ^ m - 2` distinct queries. -/
+/-- On any `m` goods, a deterministic value-query algorithm that returns exact demand for every
+normalized monotone valuation at uniform price `2` queries at least `2 ^ m - 2` distinct bundles
+on `baseVal`. -/
 theorem two_pow_sub_two_le_card_queries {A : FreeM (ValueQuery m V) (Bundle m)}
     (hA : CorrectOn A twoPrices) :
     2 ^ m - 2 ≤ (queries baseVal A).toFinset.card := by
@@ -204,22 +216,28 @@ private theorem two_pow_le_choose (k : ℕ) : 2 ^ k ≤ (2 * k).choose k := by
   have := Finset.card_le_card_of_injOn f hmaps hinj
   simpa [Finset.card_powersetCard] using this
 
-/-- The lower bound is exponential: at least `2 ^ k - 1` distinct queries. -/
+/-- On `2k` goods with `k ≥ 1`, a deterministic value-query algorithm that returns exact demand
+for every normalized monotone valuation at uniform price `2` queries at least `2 ^ k - 1`
+distinct bundles on `baseVal`. -/
 theorem two_pow_sub_one_le_card_queries {k : ℕ} (hk : 1 ≤ k)
     {A : FreeM (ValueQuery (2 * k) V) (Bundle (2 * k))}
     (hA : CorrectOn A twoPrices) :
     2 ^ k - 1 ≤ (queries baseVal A).toFinset.card :=
   (Nat.sub_le_sub_right (two_pow_le_choose k) 1).trans (choose_sub_one_le_card_queries hk hA)
 
-/-- Four goods: the six candidate pairs force at least five distinct base queries. -/
+/-- On four goods, a deterministic value-query algorithm that returns exact demand for every
+normalized monotone valuation at uniform price `2` queries at least five distinct bundles on
+`baseVal`: at most one of the six pairs can be returned without being queried. -/
 theorem five_le_card_queries_four {A : FreeM (ValueQuery (2 * 2) V) (Bundle (2 * 2))}
     (hA : CorrectOn A twoPrices) :
     5 ≤ (queries baseVal A).toFinset.card := by
   have := choose_sub_one_le_card_queries (k := 2) (by norm_num) hA
   simpa [Nat.choose] using this
 
-/-- The bound for an algorithm that reads the price vector and is correct on the class at every
-price vector. -/
+/-- On `2k` goods with `k ≥ 1`, suppose a deterministic value-query algorithm takes prices as
+input and returns exact demand for every normalized monotone valuation at every price vector.
+On `baseVal` with each item priced at `2`, it queries at least `choose (2k) k - 1` distinct
+bundles. This does not assert the same cost at other prices. -/
 theorem choose_sub_one_le_card_queries_of_priced {k : ℕ} (hk : 1 ≤ k)
     {A : (Fin (2 * k) → V) → FreeM (ValueQuery (2 * k) V) (Bundle (2 * k))}
     (hA : ∀ p, CorrectOn (A p) p) :
