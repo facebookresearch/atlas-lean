@@ -5,9 +5,35 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.BandwidthDefs
+
+/-!
 # SEPARATION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SeparationWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is there a linear layout of `G` in which every two adjacent vertices are at distance
+greater than `K`, i.e. a bijection `f : V → {0, …, |V| - 1}` with `|f(u) - f(v)| > K` for every
+edge `{u, v}`?
+
+This is the dual of BANDWIDTH ([GT40]): the separation number of `G`, the largest
+`min {|f(u) - f(v)| : uv ∈ E}` over all layouts `f` (Miller and Pritikin), exceeds `K`. The
+instance type (vertex count, edge list, bound), its simple-edge-list well-formedness and the
+layout encoding (a list that is a permutation of `0, …, n - 1`, vertex `v` at position
+`perm.idxOf v`) are those of BANDWIDTH (`BandwidthWanted`); this module reverses the inequality
+to `> K` and adds the source's `0 < K`. For `K = 1` a layout is a Hamiltonian path of the
+complement of `G`. Membership in NP: the positions of the edge-incident vertices are a
+certificate (the remaining vertices fill the free positions).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Y.-T. Leung, O. Vornberger and J. D. Witthoff, "On some variants of the bandwidth minimization
@@ -22,11 +48,6 @@ simple reduction from the Hamiltonian path problem);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT40] BANDWIDTH (the dual problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.BandwidthDefs
 
 @[expose] public section
 

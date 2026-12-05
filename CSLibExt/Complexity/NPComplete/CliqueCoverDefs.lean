@@ -5,21 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # CLIQUE COVER: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CliqueCoverWanted` use,
+moved here so that their proofs can import them.
+
+Karp, *Reducibility among combinatorial problems*, in R. E. Miller and J. W. Thatcher (eds.),
+*Complexity of Computer Computations*, Plenum Press, 1972, 85–103, Main Theorem, problem 13
+(p. 95): given a graph `G'` and a positive integer `ℓ`, decide whether the vertex set is the union
+of `ℓ` or fewer cliques. Karp reduces CHROMATIC NUMBER to it by taking the complement graph and
+`ℓ = k` (p. 99).
+
+Encoding: an instance is a vertex count `n`, an edge list on `0, …, n - 1` and the bound `ℓ`,
+decoded from a bitstring with the repository's canonical `MetaMathlibExt.BitstringEncoding`, as
+for GRAPH COLORING (`MetaMathlibExt.Complexity.NPComplete.GraphColoring`). Undecodable bitstrings,
+and bitstrings decoding to malformed instances, are no-instances. A cover by at most `ℓ` cliques
+is a map from the vertices to `ℓ` labels whose classes are cliques: subsets of cliques are
+cliques, so covers and partitions give the same problem.
 
 Source:
 Karp, *Reducibility among combinatorial problems*, in R. E. Miller and J. W. Thatcher (eds.),
 *Complexity of Computer Computations*, Plenum Press, 1972, 85–103, Main Theorem, problem 13
 (p. 95).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

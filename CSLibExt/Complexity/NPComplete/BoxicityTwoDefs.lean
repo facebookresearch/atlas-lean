@@ -5,9 +5,34 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Interval.Set.Basic
+
+/-!
 # BOXICITY AT MOST 2: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BoxicityTwoWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: is the boxicity of `G` at most `2`, i.e., is `G` the
+intersection graph of a family of axis-parallel rectangles in the plane, one per vertex, two
+distinct vertices being adjacent exactly when their rectangles intersect?
+
+A closed axis-parallel rectangle `[x₁, x₂] × [y₁, y₂]` is the order interval
+`Set.Icc (x₁, y₁) (x₂, y₂)` of `ℝ × ℝ` with its componentwise order; it is nonempty when
+`(x₁, y₁) ≤ (x₂, y₂)`. This mirrors the interval representation of `IsIntervalGraph` in
+`IntervalGraphCompletionWanted` (closed intervals `Set.Icc` of `ℝ`, adjacency iff the
+intervals meet), one dimension up. Graphs of boxicity `0` (complete graphs) and `1` (interval
+graphs) are included, as "at most 2" requires.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Kratochvíl, "A special planar satisfiability problem and a consequence of its
@@ -16,14 +41,6 @@ doi:10.1016/0166-218X(94)90143-0 (abstract: NP-completeness "of recognizing seve
 intersection graphs of geometric objects in the plane, including grid intersection graphs and
 graphs of boxicity two").
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Interval.Set.Basic
 
 @[expose] public section
 

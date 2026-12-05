@@ -5,9 +5,38 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs
+
+/-!
 # CLIQUE on 3-interval graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CliqueThreeIntervalWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a `3`-interval graph `G = (V, E)` and a positive integer `K ≤ |V|`.
+QUESTION: does `G` contain a clique of size `K` or more, i.e., a set `V' ⊆ V` with `|V'| ≥ K`
+such that every two vertices in `V'` are joined by an edge?
+
+This is CLIQUE ([GT19]) restricted to the `3`-interval graphs (ISGCI `gc_41`): a `t`-interval is
+the union of `t` intervals on the real line, and a `t`-interval graph is the intersection graph
+of a family of `t`-intervals, one per vertex, two distinct vertices being adjacent exactly when
+their `t`-intervals intersect (Trotter and Harary; Francis, Gonçalves and Ochem, Section 1). The
+class is `IntervalNumberAtMostK.IsMultipleIntervalGraph 3`: each vertex gets three closed
+intervals, possibly repeated. The interval model is not part of the input; recognizing
+`t`-interval graphs is NP-complete for `t ≥ 2` (West and Shmoys), and a model, with endpoints
+replaced by their ranks among all endpoints, is a polynomial-size certificate.
+The graph is simple and given by an edge list on `Fin n`. The bound `0 < K ≤ |V|` is the
+instance class of [GT19].
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Butman, D. Hermelin, M. Lewenstein and D. Rawitz, "Optimization problems in
@@ -19,14 +48,6 @@ interval graphs", Algorithmica 71 (2015), 812-836, doi:10.1007/s00453-013-9828-6
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs
 
 @[expose] public section
 

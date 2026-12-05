@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CUT INTO ACYCLIC SUBGRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CutIntoAcyclicSubgraphsWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a directed graph `G = (V, A)`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that both `V₁` and
+`V₂` induce acyclic subgraphs (ones containing no nontrivial strongly connected components)?
+Equivalently, does `G` have dichromatic number at most 2?
+
+Johnson's column, problem [7], credits the result to an unpublished manuscript of Gács (not
+available). Bokal, Fijavž, Juvan, Kayll and Mohar (2004) define the chromatic number `χ(D)` of a
+digraph as the least `k` such that `V(D)` can be partitioned into `k` acyclic sets, prove
+`χ(D) - 1 < χ_c(D) ≤ χ(D)` (Proposition 1.1), and show in their abstract that "It is
+NP-complete to decide if a given digraph has `χ_c` at most 2"; by Proposition 1.1,
+`χ_c(D) ≤ 2` holds exactly when `χ(D) ≤ 2`, which is the question above. Membership in NP: the
+partition is a certificate, and acyclicity of each induced subgraph is checked in polynomial
+time.
+
+The digraph has vertices `0, …, n - 1` and is given by its arc list (`(u, v)` is the arc
+`u → v`), without loops or repeated arcs; opposite arcs `u → v` and `v → u` may both be
+present, and then form a directed cycle of length 2. The partition is a colouring
+`c : Fin n → Fin 2` (`V₁` and `V₂` are its two colour classes; a class may be empty, which
+matters only for `n ≤ 1`). A set induces an acyclic subgraph exactly when it contains no closed
+directed walk of positive length, the shared MathlibExt predicate
+`SimpleGraph.IsDirectedCycle` (`MathlibExt.Combinatorics.SimpleGraph.Dichromatic`), the same
+monochromatic-cycle condition as `SimpleGraph.DichromaticColorable`: in a loopless digraph, a
+nontrivial strongly connected component contains such a walk, and the vertices of such a walk
+lie in one nontrivial strongly connected component.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 3 (1982), 182-195,
@@ -17,11 +55,6 @@ transformation from 3SAT);
 D. Bokal, G. Fijavž, M. Juvan, P. M. Kayll and B. Mohar, "The circular chromatic number of a
 digraph", J. Graph Theory 46 (2004), 227-240, doi:10.1002/jgt.20003.
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

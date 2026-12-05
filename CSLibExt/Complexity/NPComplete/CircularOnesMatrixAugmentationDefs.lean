@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Data.Fintype.Prod
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CircularOnesSubmatrixDefs
+public import CSLibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationDefs
+
+/-!
 # CIRCULAR ONES MATRIX AUGMENTATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CircularOnesMatrixAugmentationWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: an `m × n` matrix `A` of `0`'s and `1`'s and a positive integer `K`. QUESTION: is
+there a matrix `A'`, obtained from `A` by changing `K` or fewer `0` entries to `1`'s, such that
+`A'` has the circular ones property, i.e. the columns of `A'` can be permuted so that in each
+row either all the `1`'s or all the `0`'s occur consecutively?
+
+This is the variant of [SR16] CONSECUTIVE ONES MATRIX AUGMENTATION
+(`WantedExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationWanted`) recorded in Garey
+and Johnson's comment; the circular ones property is the one Garey and Johnson define in
+[SR14]. The instance, its well-formedness, the entries `entry i r c` of `A` and the matrix `A'`
+(a function `B : Fin m → Fin n → Bool` that is `1` wherever `A` is `1`, with at most `K`
+changed entries) are those of the parent. A permutation of the columns is
+`σ : Equiv.Perm (Fin n)`: column `j` of the permuted matrix is column `σ j` of `B`. The entries
+equal to `b` of a row occur consecutively when every position between two positions holding
+`b` also holds `b` (`CircularOnesSubmatrix.EntriesConsecutive` of
+`WantedExt.Complexity.NPComplete.CircularOnesSubmatrixWanted`, applied to the row
+`List.ofFn (B r)`); the question asks this for each row with `b = 1` or with `b = 0`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +49,6 @@ ones property is also NP-complete" (no separate attribution; the entry cites [Bo
 [Papadimitriou, 1976a] for the consecutive ones problem; K. S. Booth, *PQ-Tree Algorithms*,
 Ph.D. thesis, University of California, Berkeley (1975); not available).
 -/
-module
-
-public import Mathlib.Data.Fintype.Prod
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CircularOnesSubmatrixDefs
-public import CSLibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationDefs
 
 @[expose] public section
 

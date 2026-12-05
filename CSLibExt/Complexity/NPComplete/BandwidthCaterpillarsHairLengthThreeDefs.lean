@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Complexity.NPComplete.BandwidthDefs
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
 # BANDWIDTH for caterpillars with hairs of length at most 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.BandwidthCaterpillarsHairLengthThreeWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a caterpillar `G = (V, E)` with hairs of length at most `3`, and a positive integer
+`K ≤ |V|`. QUESTION: is there a linear ordering of `V` with bandwidth `K` or less, i.e., a
+one-to-one function `f : V → {1, 2, …, |V|}` such that, for all `{u, v} ∈ E`,
+`|f(u) - f(v)| ≤ K`?
+
+Monien: "Caterpillars are special trees; they consist of a simple chain (the body) with
+various simple chains attached to the vertices of the body (the attached chains are called
+hairs)"; the length of a hair is the number of its edges counted from the body vertex, so an
+ordinary caterpillar has hairs of length `1`. `IsCaterpillarWithHairLength h G` says that `G`
+is a tree with a path `body` (distinct vertices, consecutive ones adjacent) such that every
+vertex off the body has degree at most `2` and lies within distance `h` of the body. This is
+the same class: in a tree each component of `G - body` is joined to the body by exactly one
+edge, so the degree condition makes it a chain attached at an end, and the distance condition
+bounds its length by `h`; conversely every hair vertex has degree at most `2` and is within
+distance `h` of its body vertex. Several hairs may hang from one body vertex.
+
+This is the restriction of BANDWIDTH ([GT40], `BandwidthWanted`) to these caterpillars, with
+`h = 3`. The instance type and the question are the parent's (`Bandwidth.BandwidthInstance`,
+`Bandwidth.BandwidthFeasible`); `WellFormed` is the parent's plus the restriction and GJ's
+`0 < K ≤ |V|`, as in `BandwidthTreesMaxDegreeThreeWanted`. Trees are Mathlib's
+`SimpleGraph.IsTree`, distances `SimpleGraph.dist`, degrees `SimpleGraph.degree`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. Monien, "The bandwidth minimization problem for caterpillars with hair length 3 is
@@ -17,15 +55,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT40] BANDWIDTH (the parent
 problem).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Complexity.NPComplete.BandwidthDefs
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 @[expose] public section
 

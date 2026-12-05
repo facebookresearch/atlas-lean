@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
 # SIMPLE MAX CUT on 2-interval graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SimpleMaxCutTwoIntervalWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a 2-interval graph `G = (V, E)`, i.e. the intersection graph of sets each consisting
+of two intervals on the real line, and an integer `K` with `1 ≤ K ≤ |E|`.
+QUESTION: is there a partition of `V` into sets `A`, `B` such that at least `K` edges have one
+endpoint in `A` and the other in `B`?
+
+This is SIMPLE MAX CUT (MAX CUT with all edge weights one) restricted to 2-interval graphs.
+Adhikary, Bose, Mukherjee and Roy prove SIMPLE MAX CUT NP-complete on interval graphs, and every
+interval graph is a 2-interval graph (give each vertex its interval twice), so the problem is
+NP-hard; ISGCI records it as NP-complete on 2-interval graphs, citing Bodlaender and Jansen.
+
+The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused as in
+`SimpleMaxCutDegreeThreeWanted`; the restriction adds to `WellFormed` that
+`Cslib.Complexity.Karp.edgeGraph` is a 2-interval graph, the repository's
+`IntervalNumberAtMostK.IsMultipleIntervalGraph 2` (each vertex gets two closed intervals, possibly
+equal, and distinct vertices are adjacent exactly when their unions meet), and `1 ≤ K ≤ |E|`, the
+bound of Adhikary et al. (as in `MaxCutIntervalGraphsWanted`; the edge list has no repeated edge,
+so `|E|` is its length). Membership in NP: a cut together with a 2-interval model of the
+non-isolated vertices whose endpoints are replaced by their ranks is a polynomial certificate
+(isolated vertices get far-away intervals), so the binary vertex count does not make the problem
+succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 R. Adhikary, K. Bose, S. Mukherjee and B. Roy, "Complexity of maximum cut on interval graphs",
@@ -17,13 +53,6 @@ H. L. Bodlaender and K. Jansen, "On the complexity of the maximum cut problem", 
 of Computing 7 (2000), 14-31 (the reference ISGCI gives for this class);
 ISGCI, class "2-interval" (gc_40), problem Maximum cut, NP-complete.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 

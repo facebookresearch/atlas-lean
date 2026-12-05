@@ -5,9 +5,43 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # EDGE DELETION k-PARTITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.EdgeDeletionKPartitionWanted` use, moved here so that their proofs
+can import them.
+
+For a fixed number `k ≥ 2` of parts:
+INSTANCE: a graph `G = (V, E)`, a positive integer weight `w(e)` for each edge `e ∈ E`, and a
+positive integer `K`.
+QUESTION: is there a `k`-partition of `V`, i.e., a color assignment `c : V → {1, …, k}`, such
+that the weight of the monochromatic edges, `∑ {w(v₁, v₂) : (v₁, v₂) ∈ E, c(v₁) = c(v₂)}`, is at
+most `K`?
+
+This is the decision version of MINIMUM EDGE DELETION K-PARTITION (an entry of the Crescenzi-Kann
+compendium), the Min k-Partition problem of Kann, Khanna, Lagergren and Panconesi: deleting the
+monochromatic edges leaves a `k`-colorable graph. The number `k` of parts is fixed, a parameter
+of the language, as in the compendium's comments for `k = 2` and for `k ≥ 3`. Weights are
+positive, as in Kann, Khanna, Lagergren and Panconesi. For `k = 2` the
+question is MAX CUT [ND16] with the complementary bound (the cut has weight at least
+`w(E) - K`). The bound is a positive integer, following the Garey-Johnson convention for decision
+versions.
+
+The graph has vertices `0, …, n - 1` and is given by its list of weighted edges `(u, v, w)`:
+distinct undirected edges without loops or repeated pairs, as in
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs`. A color assignment is a list giving each
+vertex a color below `k`, as in `WantedExt.Complexity.NPComplete.MaxKCutWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances. Weights and the bound use the
+canonical binary encoding.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -18,10 +52,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the The
 NP-Completeness*, W. H. Freeman (1979), problem [ND16] MAX CUT (the case `k = 2`, by
 complementing the bound).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

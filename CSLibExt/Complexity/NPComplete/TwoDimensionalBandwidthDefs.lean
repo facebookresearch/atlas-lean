@@ -5,9 +5,52 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.BandwidthDefs
+
+/-!
 # 2-DIMENSIONAL BANDWIDTH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.TwoDimensionalBandwidthWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a graph `G = (V, E)` and a nonnegative integer `K`.
+QUESTION: is there a one-to-one map `f` of `V` into the points of the integer lattice `ℤ²` such
+that `|x(f(u)) - x(f(v))| + |y(f(u)) - y(f(v))| ≤ K` for every edge `uv`, that is, adjacent
+vertices are at `ℓ¹` (grid) distance at most `K`?
+
+This is Miller and Orlin's EDGE LENGTH problem ("Input: Graph G, integer k. Question: Is
+B₂(G) ≤ k?", where `B₂(G)` is the minimum, over one-to-one maps `f : V(G) → ℤ²`, of the maximum
+`L₁` distance between `f(x)` and `f(y)` over the edges `xy`), the two-dimensional analogue of
+BANDWIDTH ([GT40], `BandwidthWanted`). It stays NP-complete for `K = 1` and `G` a tree (Bhatt and
+Cosmadakis; `UnitLengthTreeGridEmbeddingWanted`, since an injective map with all edges at `ℓ¹`
+distance at most `1` sends every edge to a grid edge), so it is NP-complete in the strong sense.
+
+The instance and the well-formedness condition are those of BANDWIDTH (`BandwidthWanted`):
+vertex count `n` (vertices `Fin n`), simple edge list, bound, checked by `Bandwidth.WellFormed`.
+Miller and Orlin's `k` is any integer; `K : ℕ` covers every nonnegative bound (a negative bound is
+a trivial no-instance), and for `K = 0` the answer is yes exactly for edgeless graphs. No upper
+bound on `K` is imposed, as in `BandwidthWanted`; for `K ≥ n - 1` the answer is always yes (place
+the vertices on one row). The lattice points are MathlibExt's `StatMech.Lattice.Site 2 =
+Fin 2 → ℤ`, the sites of `hypercubicLattice 2`, and the distance is the `ℓ¹` distance
+`∑ j, |p j - q j|` that defines adjacency there.
+
+Membership in NP: a certificate gives the points of the vertices that lie on edges. A connected
+component spans at most `(n - 1) K` in each coordinate, so translating the components into
+disjoint boxes along one row keeps every coordinate below `n (2 (n - 1) K + 1)` in absolute value,
+which has polynomially many bits. Vertices outside the edge list are isolated and can be placed
+on any unused points, so they need no certificate and the binary vertex count does not make the
+problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 Z. Miller and J. B. Orlin, "NP-completeness for minimizing maximum edge length in grid
@@ -20,14 +63,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT40] BANDWIDTH (the one-dimensional
 problem).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.BandwidthDefs
 
 @[expose] public section
 

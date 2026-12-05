@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Set.Card
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CLUSTER DELETION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ClusterDeletionWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` (finite, simple, undirected) and a nonnegative integer `K`.
+QUESTION: can `G` be made a disjoint union of cliques by deleting at most `K` edges?
+
+Following Shamir, Sharan and Tsur, a graph is a cluster graph if every connected component is
+a complete graph (a vertex-disjoint union of cliques), and a Cluster Deletion set for `G` is a
+set `F ⊆ E` such that `(V, E \ F)` is a cluster graph. The graph after the deletion is a
+`SimpleGraph` `H` on the same vertices with `H ≤ G`; the deleted edges are
+`G.edgeSet \ H.edgeSet`. A cluster graph is one in which any two distinct vertices joined by a
+walk (Mathlib's `SimpleGraph.Reachable`) are adjacent.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 R. Shamir, R. Sharan and D. Tsur, "Cluster graph modification problems", Discrete Applied
@@ -15,14 +39,6 @@ Mathematics 144(1-2) (2004), 173-182, doi:10.1016/j.dam.2004.01.007 (Theorem 12;
 first shown by A. Natanzon, *Complexity and approximation of some graph modification problems*,
 Master's thesis, Tel Aviv University, 1999).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Data.Set.Card
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

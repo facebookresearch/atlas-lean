@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.ClusteringDefs
+
+/-!
 # CLUSTERING with the sum of within-cluster distances: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ClusteringSumOfDistancesWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a finite set `X`, a distance `d(x, y) ∈ ℤ₀⁺` for each pair `x, y ∈ X`, and two
+positive integers `K` and `B`. QUESTION: is there a partition of `X` into disjoint sets
+`X₁, ..., X_K` such that the sum, over all `Xᵢ`, of `Σ_{x, y ∈ Xᵢ} d(x, y)` is at most `B`?
+
+This is the variant of CLUSTERING ([MS9], `ClusteringWanted`) that bounds the total
+within-cluster distance instead of every within-cluster distance. The instance type, the
+distance `Clustering.distance` and `Clustering.WellFormed` (a square symmetric matrix with zero
+diagonal, `0 < K`, `0 < B`) are the parent's, unchanged, and the partition is, as there, a
+surjective block map `c : Fin n → Fin K` (the parts of a partition are nonempty). As printed,
+`Σ_{x, y ∈ Xᵢ}` runs over all pairs `(x, y) ∈ Xᵢ × Xᵢ`, so each unordered pair of distinct
+elements counts twice and `x = y` counts `d(x, x) = 0`. Splitting a singleton off a part does
+not increase the sum, so for `K ≤ |X|` this is the same as a partition into at most `K` parts;
+for `K > |X|` there is no partition into `K` nonempty parts.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +46,6 @@ P. Brucker, "On the complexity of clustering problems", in *Optimization and Ope
 Research* (R. Henn, B. Korte, and W. Oettli, eds.), Lecture Notes in Economics and
 Mathematical Systems 157, Springer (1978), 45-54, doi:10.1007/978-3-642-95322-4_5.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.ClusteringDefs
 
 @[expose] public section
 

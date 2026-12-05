@@ -5,9 +5,55 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Analysis.Convex.Segment
+public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # 3-COLORABILITY OF B0-CPG GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilityB0CPGWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` that is a `B_0`-CPG graph.
+QUESTION: is `G` 3-colorable, i.e. is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for
+every edge `uv`?
+
+Deniz, Galby, Munaro and Ries define: "A graph `G` is a CPG graph if the vertices of `G` can be
+represented by a family of interiorly disjoint paths on a grid, two vertices being adjacent in
+`G` if and only if the corresponding paths touch, i.e. share a grid-point which is an endpoint of
+at least one of the two paths"; "An interior point of a path `P` on `G` is a point belonging to
+`P` and different from its endpoints"; and a `B_k`-CPG graph is one with such a representation
+in which every path has at most `k` bends (ISGCI class `gc_1337` for `k = 0`). They prove that
+3-COLORABILITY is NP-complete on `B_0`-CPG graphs (Theorem 5).
+
+Formalization. A path with no bend is a straight horizontal or vertical segment of the grid
+between two distinct grid points: path `v` runs from `A v` to `B v` in `ℤ × ℤ`, the two points
+share a coordinate, and the path is the closed segment `segment ℝ` between them in `ℝ × ℝ`; its
+interior is the segment without its two endpoints. A path on a grid has two endpoints and runs
+along at least one grid edge, so the endpoints are distinct; degenerate one-point paths would let
+any number of vertices touch at one grid point (every complete graph would be representable),
+which the source's class excludes (its graphs are 4-colorable). `IsB0CPGRepresentation` states the
+three conditions of the definition: straight nondegenerate grid paths, pairwise disjoint
+interiors, and adjacency of distinct vertices exactly when their paths share a grid point that is
+an endpoint of one of them.
+
+This is GRAPH K-COLORABILITY (Garey and Johnson [GT4], `GraphColoringWanted`) with `K = 3`
+restricted to `B_0`-CPG graphs. The instance type, the graph and the question are those of
+`GraphColoringWanted`, reused unchanged: vertex count, edge list on `Fin n` and bound `K`, with
+`GraphColoring.WellFormed`, `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible`
+(`(Graph i).Colorable K`). The restriction adds `K = 3` and the existence of a `B_0`-CPG
+representation to well-formedness. A representation is a certificate of polynomial size after
+replacing the coordinates by their ranks, which preserves every condition.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +63,6 @@ Z. Deniz, E. Galby, A. Munaro and B. Ries, "On contact graphs of paths on a grid
 and Network Visualization (GD 2018), Lecture Notes in Computer Science 11282 (2018), 317-330,
 doi:10.1007/978-3-030-04414-5_22, Theorem 5 (arXiv:1803.03468).
 -/
-module
-
-public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Basic.Real.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

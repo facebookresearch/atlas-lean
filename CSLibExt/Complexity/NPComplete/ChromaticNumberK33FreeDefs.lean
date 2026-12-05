@@ -5,9 +5,42 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # CHROMATIC NUMBER for K₃,₃-free graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ChromaticNumberK33FreeWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`, and a positive integer
+`K`. QUESTION: is the chromatic number of `G` at most `K`, i.e. is `G` `K`-colorable?
+
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringWanted`) restricted to `K₃,₃`-free graphs,
+the entry of Johnson's Table 1 (sixteenth column) for CHROMATIC NUMBER on that class: planar
+graphs contain no subgraph homeomorphic to `K₃,₃`, and Garey and Johnson record that the problem
+stays NP-complete for planar graphs. The instance type, `GraphColoring.Graph` and
+`GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`, Mathlib's `Colorable`) are the
+parent's, unchanged; `WellFormed` keeps the parent's simple-edge-list condition and adds `0 < K`
+(as in `ChromaticNumberHFreeGraphsWanted`) and the restriction.
+
+A subgraph homeomorphic to `K₃,₃` (a subdivision of `K₃,₃` inside `G`) is given by six distinct
+branch vertices `a₀, a₁, a₂, b₀, b₁, b₂` and nine paths, one from each `aᵢ` to each `bⱼ`, such
+that any two of the paths are internally disjoint (MathlibExt
+`SimpleGraph.InternallyDisjoint`: no common vertex other than an end) and no path passes
+through a branch vertex other than its two ends (`HasK33Subdivision`). Each edge of `K₃,₃`
+becomes one of the paths, with the subdivision vertices as its interior.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +51,6 @@ Algorithms 6 (1985), 434-451, doi:10.1016/0196-6774(85)90012-4, Table 1 (row "K3
 column "ChrNum": "N [GJ]"), and Section 3 ("K3,3-free Graphs. These are graphs that contain no
 subgraphs homeomorphic to K3,3 but may contain ones homeomorphic to K5.").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

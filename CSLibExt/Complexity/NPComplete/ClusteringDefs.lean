@@ -5,9 +5,29 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CLUSTERING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ClusteringWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a finite set `X`, a distance `d(x, y) ∈ ℤ₀⁺` for each pair `x, y ∈ X`, and two
+positive integers `K` and `B`. QUESTION: is there a partition of `X` into disjoint sets
+`X₁, ..., X_K` such that, for `1 ≤ i ≤ K` and all pairs `x, y ∈ Xᵢ`, `d(x, y) ≤ B`?
+
+Elements are `0, ..., n - 1`; the distance is a symmetric `n × n` matrix with zero diagonal.
+The partition is a surjective block map `c : Fin n → Fin K` (the parts of a partition are
+nonempty). Any subset of a part is again a valid part, so for `K ≤ |X|` this is the same as a
+partition into at most `K` parts; for `K > |X|` there is no partition into `K` nonempty parts.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,10 +38,6 @@ Mathematical Systems 157, Springer (1978), 45-54, doi:10.1007/978-3-642-95322-4_
 T. F. Gonzalez, "Clustering to minimize the maximum intercluster distance", Theoretical
 Computer Science 38 (1985), 293-306, doi:10.1016/0304-3975(85)90224-5.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -5,9 +5,35 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Perm
+
+/-!
 # CONSECUTIVE ONES MATRIX AUGMENTATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: an `m × n` matrix `A` of `0`'s and `1`'s and a positive integer `K`. QUESTION: is
+there a matrix `A'`, obtained from `A` by changing `K` or fewer `0` entries to `1`'s, such that
+`A'` has the consecutive ones property, i.e. the columns of `A'` can be permuted so that in
+each row all the `1`'s occur consecutively?
+
+The matrix is a list of `m` rows, each a list of `n` Booleans (`true` for `1`); rows and columns
+are indexed from `0`. The matrix `A'` is a function `B : Fin m → Fin n → Bool` that is `1`
+wherever `A` is `1`; the changed entries are the positions where `A` is `0` and `B` is `1`. A
+permutation of the columns is `σ : Equiv.Perm (Fin n)`: column `j` of the permuted matrix is
+column `σ j` of `B`. The `1`'s of a row occur consecutively when every position between two
+`1`'s of the row holds a `1`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +45,6 @@ W. Lipski, Jr., "Generalizations of the consecutive ones property and related NP
 problems", Coordinated Science Laboratory Report T-67, University of Illinois at
 Urbana-Champaign (1978), hdl:2142/74046 (records the result as Booth's, Problem 3).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Fintype.Perm
 
 @[expose] public section
 

@@ -5,9 +5,31 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+
+/-!
 # DIGRAPH D-MORPHISM: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.DigraphDMorphismWanted` use,
+moved here so that their proofs can import them.
+
+Given directed graphs `G = (V₁, A₁)` and `H = (V₂, A₂)`, is there a D-morphism from `G` to
+`H`, that is, a function `f : V₁ → V₂` such that for all `(u, v) ∈ A₁` either
+`(f u, f v) ∈ A₂` or `(f v, f u) ∈ A₂`, and such that for all `u ∈ V₁` and `v' ∈ V₂`, if
+`(f u, v') ∈ A₂` then there is a `v ∈ f⁻¹(v')` with `(u, v) ∈ A₁`?
+
+The vertices of a digraph with `n` vertices are `0, ..., n - 1`, and its arcs are a list of
+ordered pairs (a repeated arc does not change the digraph). As in the repository's other
+directed-graph problems, digraphs have no loops: every arc `(u, v)` has `u ≠ v`. Each digraph
+is a Mathlib `Digraph (Fin n)`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +38,6 @@ A. S. Fraenkel and Y. Yesha, "Complexity of problems in games, graphs and algebr
 equations", Discrete Applied Mathematics 1 (1979), 15-30,
 doi:10.1016/0166-218X(79)90012-X.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
 
 @[expose] public section
 

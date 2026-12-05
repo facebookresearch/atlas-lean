@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ClusteringSumOfDistancesDefs
+
+/-!
 # K-CLUSTERING SUM: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KClusteringSumWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a finite set `X`, a distance `d(x, y) ∈ ℕ` for each pair `x, y ∈ X`, the distances
+forming a metric (in particular satisfying the triangle inequality), a number `k` of parts,
+and a positive integer `B`.
+QUESTION: is there a partition of `X` into disjoint subsets `C₁, ..., C_k` such that
+`∑_{i=1}^{k} ∑_{v₁, v₂ ∈ Cᵢ} d(v₁, v₂) ≤ B`?
+
+This is CLUSTERING with the sum of within-cluster distances
+(`ClusteringSumOfDistancesWanted`) restricted to metric distances. The instance type,
+`Clustering.WellFormed` (a square symmetric matrix with zero diagonal, `0 < k`, `0 < B`) and
+the feasibility predicate (a surjective block map onto `k` parts, all ordered pairs of a part
+counted) are the parent's, unchanged; the compendium's bound `K` is the parent's `B`, and its
+number of parts `k` is the parent's `K`. The added conditions make the matrix a metric, as in
+`MetricKCenterWanted` and in Fernandez de la Vega and Kenyon: distinct points are at positive
+distance, and the triangle inequality holds. (The compendium states only the triangle
+inequality; its semi-metric version contains this one, so it is NP-hard as well.)
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition,
@@ -21,11 +49,6 @@ time approximation scheme for metric min-sum clustering", arXiv:2610.15148 (2026
 (records that metric `k`-minsum clustering is NP-hard even for `k = 2`, by Fernandez de la Vega
 and Kenyon).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ClusteringSumOfDistancesDefs
 
 @[expose] public section
 

@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+
+/-!
 # BALANCED CONNECTED PARTITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.BalancedConnectedPartitionWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a connected graph `G = (V, E)`, a nonnegative vertex weight `w(v) ∈ ℕ` for each
+`v ∈ V`, and a positive integer `K`.
+QUESTION: is there a partition `(V₁, V₂)` of `V` into nonempty disjoint sets `V₁` and `V₂`
+such that the subgraphs of `G` induced by `V₁` and `V₂` are connected and the balance
+`min {w(V₁), w(V₂)}`, where `w(V') = ∑_{v ∈ V'} w(v)`, is at least `K`?
+
+The partition is given by `V₁ = S` and `V₂ = V \ S` for a set `S` of vertices.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances. Weights and `K` use the binary
+encoding; the problem is NP-complete in the strong sense (unit weights suffice).
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition,
@@ -21,14 +45,6 @@ doi:10.1016/0166-218X(85)90008-3 (Theorem 2.2 with `k = 2`: deciding whether a b
 graph on `n` vertices splits into two connected induced subgraphs of `n / 2` vertices each is
 NP-complete).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 @[expose] public section
 

@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.OneSidedCrossingMinimizationDefs
+
+/-!
 # BIPARTITE CROSSING NUMBER: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.BipartiteCrossingNumberWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a bipartite multigraph `G = (V₁, V₂, E)` and a nonnegative integer `K`.
+QUESTION: is there a drawing of `G` inside the unit square with all vertices of `V₁` on the
+northern side, all vertices of `V₂` on the southern side, and at most `K` edge crossings?
+
+Both vertex orders are free; fixing the order of one side gives ONE-SIDED CROSSING MINIMIZATION
+(`OneSidedCrossingMinimizationWanted`). Garey and Johnson prove this problem NP-complete for
+multigraphs, as the intermediate step of their proof that CROSSING NUMBER is NP-complete; the
+multigraph their transformation builds has `|E|²` parallel copies of the edges `uᵢwᵢ`.
+
+The two vertex classes are listed explicitly, as duplicate-free lists of natural-number names
+(the order of the lists is irrelevant), and the edges are pairs `(u, w)` with `u ∈ V₁` and
+`w ∈ V₂`; the edge list may repeat a pair (parallel edges of a multigraph). A drawing determines
+an order of `V₁` along the northern side and of `V₂` along the southern side, given here as
+permutations of the two lists. For given orders the fewest crossings is the number counted by
+`OneSidedCrossingMinimization.crossings`: two edges whose endpoints appear in opposite orders on
+the two sides have interleaved endpoints on the boundary of the square and must cross, and the
+straight-line drawing (parallel copies drawn as nearly straight, non-crossing curves) has no
+other crossings; edges sharing an endpoint, in particular parallel copies, are not counted. The
+crossing count runs over ordered pairs of edge-list entries, so each crossing pair of edges
+counts once and a pair crossing `m` parallel copies counts `m` times.
+
+Membership in NP: the two orders are a polynomial certificate, and the count takes `O(|E|²)`
+time over the explicit edge list.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, "Crossing number is NP-complete", SIAM Journal on Algebraic and
@@ -18,11 +55,6 @@ C. Buchheim, M. Chimani, C. Gutwenger, M. Jünger and P. Mutzel, "Crossings and 
 in R. Tamassia (ed.), *Handbook of Graph Drawing and Visualization*, CRC Press (2013), chapter 2,
 Section 2.3.1, Lemma 2.1 (statement of the problem and a reproduction of the proof).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.OneSidedCrossingMinimizationDefs
 
 @[expose] public section
 

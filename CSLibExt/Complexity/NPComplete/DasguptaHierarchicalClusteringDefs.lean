@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Clustering.OptimalLeafOrdering
+
+/-!
 # HIERARCHICAL CLUSTERING with Dasgupta's cost: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DasguptaHierarchicalClusteringWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: an undirected graph `G = (V, E, w)` with positive integer edge weights `w`, and an
+integer `K`. QUESTION: is there a rooted binary tree `T` whose leaves are in one-to-one
+correspondence with `V` such that
+`cost_G(T) = ∑_{{i, j} ∈ E} w_{ij} · |leaves(T[i ∨ j])| ≤ K`, where `T[i ∨ j]` is the smallest
+subtree of `T` whose leaves include both `i` and `j` (the subtree rooted at their lowest common
+ancestor)?
+
+Dasgupta defines the cost for rooted trees that need not be binary and shows that some
+cost-minimizing tree is always binary (Section 2.3, "The optimal tree is binary"), so asking for
+a binary tree does not change the answer. Trees are CSLibExt's `Dendrogram` (the rooted binary
+trees with labeled leaves of `CSLibExt.Bioinformatics.Clustering.OptimalLeafOrdering`), with
+leaves labeled by the vertices `0, …, n - 1`; one-to-one correspondence means that the leaf list
+is a permutation of `List.range n`. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. Dasgupta, "A cost function for similarity-based hierarchical clustering", Proceedings of the
@@ -15,11 +42,6 @@ S. Dasgupta, "A cost function for similarity-based hierarchical clustering", Pro
 doi:10.1145/2897518.2897527 (arXiv:1510.05043), Section 2 (the cost function) and Section 4
 (NP-hardness of finding a tree of minimum cost).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Clustering.OptimalLeafOrdering
 
 @[expose] public section
 

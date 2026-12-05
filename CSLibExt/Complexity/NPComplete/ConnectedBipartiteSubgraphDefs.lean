@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+
+/-!
 # CONNECTED BIPARTITE SUBGRAPH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConnectedBipartiteSubgraphWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |E|`. QUESTION: is there a subset
+`E' ⊆ E` with `|E'| ≥ K` such that `G' = (V, E')` is connected and bipartite?
+
+This is BIPARTITE SUBGRAPH (Garey and Johnson [GT25], on `main` as the equivalent
+`MaxCutDefs`) with the connectivity requirement of the [GT25] comment, credited to
+[Yannakakis, 1978b]. Yannakakis (1978) proves the edge-deletion "bipartite" (simple max cut)
+problem NP-complete (Theorem 13) and closes Section 4 with "for all the above properties the
+edge deletion problem remains NP-complete if we include a connectivity requirement"; the
+remaining graph of an edge-deletion problem is `(V, E')`, so the connectivity requirement is on
+the spanning subgraph. It is in NP: `E'` is a certificate (a connected `(V, E')` needs
+`|V| ≤ |E| + 1`, so instances with more vertices are rejected at once although `|V|` is binary).
+
+`E'` is a sublist of the edge list; under `WellFormed` the edge list has no duplicate edges in
+either orientation, so the sublist's length is `|E'|` and the edge list's length is `|E|`.
+`G' = (V, E')` is `edgeGraph n E'` on all `n` vertices; "connected" is Mathlib's
+`SimpleGraph.Connected` and "bipartite" Mathlib's `SimpleGraph.IsBipartite` (2-colorable).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +49,6 @@ M. Yannakakis, "Node- and edge-deletion NP-complete problems", Proceedings of
 the 10th Annual ACM Symposium on Theory of Computing (STOC 1978), 253-264,
 doi:10.1145/800133.804355 (Theorem 13 and the closing remark of Section 4).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 @[expose] public section
 

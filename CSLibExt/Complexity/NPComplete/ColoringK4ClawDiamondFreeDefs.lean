@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # GRAPH K-COLORABILITY on (K_4, claw, diamond)-free graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ColoringK4ClawDiamondFreeWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced subgraph isomorphic to
+`K_4`, to the claw `K_{1,3}`, or to the diamond (`K_4` minus an edge), and a positive integer
+`K`.
+QUESTION: is `G` properly `K`-colorable, i.e. is there a map `c : V → {1, …, K}` with
+`c(u) ≠ c(v)` for every edge `uv`?
+
+This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) restricted to the
+class of `(K_4, claw, diamond)`-free graphs (ISGCI class `gc_919`). Král', Kratochvíl, Tuza and
+Woeginger prove 3-colorability NP-complete on this class, as recorded by Golovach, Johnson,
+Paulusma and Song ("3-Colouring is NP-complete ... for (K₄, K₁,₃, co-(2P₁ + P₂))-free graphs";
+the complement of `2P₁ + P₂` is the diamond). The instance type, the graph, the parent
+well-formedness condition and the question are those of `GraphColoringWanted`
+(`GraphColoring.GraphColoringInstance`: vertex count, edge list on `Fin n`, number of colors;
+`GraphColoring.Graph`, `GraphColoring.WellFormed`, `GraphColoring.GraphColoringFeasible`, i.e.
+`(Graph i).Colorable K`); `WellFormed` adds `0 < K` and the class conditions. `K_4`-free is
+Mathlib's `SimpleGraph.CliqueFree 4` (a copy of `K_4` is always induced); the claw is
+`completeBipartiteGraph (Fin 1) (Fin 3)` and the diamond is `K_4` on `Fin 4` with the edge
+`{0, 1}` deleted; induced subgraphs are Mathlib's `SimpleGraph.IsIndContained` (an embedding
+preserving adjacency and non-adjacency), as in `ChromaticNumberHFreeGraphsWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. Král', J. Kratochvíl, Z. Tuza, and G. J. Woeginger, "Complexity of coloring graphs without
@@ -20,14 +56,6 @@ doi:10.1002/jgt.22028, proof of Theorem 21(i).2 (records that result);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

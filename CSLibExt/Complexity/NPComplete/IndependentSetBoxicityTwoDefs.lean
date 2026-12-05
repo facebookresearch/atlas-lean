@@ -5,9 +5,58 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Complexity.NPComplete.BoxicityTwoDefs
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INDEPENDENT SET on boxicity-2 graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IndependentSetBoxicityTwoWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` of boxicity at most 2, i.e. the intersection graph of a family of
+axis-parallel rectangles in the plane, and a positive integer `K ≤ |V|`.
+QUESTION: does `G` contain an independent set of size `K` or more, that is, a subset `V' ⊆ V`
+with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`?
+
+This is INDEPENDENT SET ([GT20]) restricted to the ISGCI class "boxicity 2" (`gc_239`): graphs
+with an intersection model consisting of axis-parallel boxes in the plane. The class is
+`BoxicityTwo.BoxicityTwoFeasible` from `WantedExt.Complexity.NPComplete.BoxicityTwoWanted`, applied
+to the vertex count and edge list (vertex `v` gets a nonempty closed rectangle
+`Set.Icc (lo v) (hi v)` of `ℝ × ℝ`, and two distinct vertices are adjacent exactly when their
+rectangles intersect), and the simple-edge-list condition is `BoxicityTwo.WellFormed`. The
+rectangle model is not part of the input.
+
+Rim and Nakajima prove that the maximum independent set problem is NP-hard even for cubic planar
+rectangle intersection graphs (isooriented rectangles, adjacent when they intersect); their
+reduction outputs rectangle intersection graphs, so it is a reduction to this problem.
+Membership in NP: the certificate is `V'` together with a rectangle model; the coordinates can
+be replaced by their ranks among the `4|V|` rectangle endpoints without changing which
+rectangles intersect, so the model has polynomial size and is checked in polynomial time.
+
+The instance, the graph and the question follow
+`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`: a vertex count `n`
+(vertices `Fin n`), an edge list and the bound `K`; the independent set is a `Finset` whose
+coercion is Mathlib's `SimpleGraph.IsIndepSet`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `independentSetBoxicityTwoDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `independentSetBoxicityTwoDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +66,6 @@ C. S. Rim and K. Nakajima, "On rectangle intersection and overlap graphs", IEEE 
 Circuits and Systems I: Fundamental Theory and Applications 42(9) (1995), 549-553,
 doi:10.1109/81.414831.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Complexity.NPComplete.BoxicityTwoDefs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

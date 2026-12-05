@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
+
+/-!
 # CHROMATIC INDEX of cubic graphs (edge 3-colorability): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CubicChromaticIndexWanted`
+use, moved here so that their proofs can import them.
+
+An instance is a cubic graph `G = (V, E)`: a finite simple graph in which every vertex has
+degree exactly 3. The question is whether the edges of `G` can be colored with 3 colors so
+that edges sharing an endpoint get different colors, i.e. whether the chromatic index of `G`
+is at most 3; for a cubic graph with at least one vertex this means exactly 3 (three edges meet
+at every vertex), and by Vizing's theorem the alternative is 4. Holyer (1981) proved this
+NP-complete; it is the `K = 3`, cubic case of CHROMATIC INDEX, which Garey and Johnson state as
+GRAPH K-COLORABILITY of the line graph.
+
+The graph is given by an edge list on `Fin n`. An edge coloring is a vertex coloring of the
+line graph `SimpleGraph.lineGraph`, whose vertices are the edges of `G`, two being adjacent
+when they are distinct and share an endpoint. Cubic is Mathlib's
+`SimpleGraph.IsRegularOfDegree 3`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,15 +45,6 @@ Holyer's 1979 preprint) and open problem [OPEN5] CHROMATIC INDEX;
 I. Holyer, "The NP-completeness of edge-coloring", SIAM Journal on Computing 10(4) (1981),
 718-720, doi:10.1137/0210055.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 
 @[expose] public section
 

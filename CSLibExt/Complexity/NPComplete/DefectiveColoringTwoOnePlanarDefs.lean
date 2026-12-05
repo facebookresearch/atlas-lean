@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # (2,1)-DEFECTIVE COLORING of planar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DefectiveColoringTwoOnePlanarWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a planar graph `G = (V, E)`.
+QUESTION: is `G` `(2, 1)`-colorable, i.e. can the vertices be colored with `2` colors so that no
+vertex is adjacent to more than `1` vertex of its own color? Equivalently, each color class
+induces a subgraph of maximum degree at most `1`.
+
+Cowen, Goddard and Jesurum call a graph `(k, d)`-colorable if its vertices can be colored with
+`k` colors such that no vertex is adjacent to more than `d` vertices of its same color, and show
+that deciding `(2, 1)`-colorability is NP-complete for planar graphs. Here `k = 2`, `d = 1`: a
+coloring is a map `c : Fin n → Fin 2`, and for each vertex `v` the neighbors `u` of `v` (Mathlib's
+`SimpleGraph.neighborFinset`) with `c u = c v` number at most `1`.
+
+The graph is given, as in the sibling modules, by a vertex count `n` (vertices `Fin n`) and a
+simple edge list, read as `Cslib.Complexity.Karp.edgeGraph`; planarity is MathlibExt's
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
+exactly for planar graphs). Membership in NP: the certificate is the coloring, and planarity is
+decidable in linear time (Hopcroft and Tarjan, J. ACM 21 (1974), 549-568).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 L. J. Cowen, W. Goddard and C. E. Jesurum, "Defective coloring revisited", Journal of Graph
@@ -15,14 +47,6 @@ Theory 24(3) (1997), 205-219, doi:10.1002/(SICI)1097-0118(199703)24:3<205::AID-J
 (abstract: "the (2, 1)-coloring and the (3, 1)-coloring problems are NP-complete even for
 planar graphs").
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 

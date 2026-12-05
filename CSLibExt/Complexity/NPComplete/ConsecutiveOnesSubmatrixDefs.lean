@@ -5,9 +5,34 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ConsecutiveBlockMinimizationDefs
+
+/-!
 # CONSECUTIVE ONES SUBMATRIX: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConsecutiveOnesSubmatrixWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: an `m × n` matrix `A` of `0`'s and `1`'s and a positive integer `K`.
+QUESTION: is there an `m × K` submatrix `B` of `A` that has the "consecutive ones" property,
+i.e., such that the columns of `B` can be permuted so that in each row all the `1`'s occur
+consecutively?
+
+The instance format and its well-formedness are those of CONSECUTIVE BLOCK MINIMIZATION
+(`ConsecutiveBlockMinimizationWanted`): the number `n` of columns, the `m` rows (each a list of
+`n` entries, `true` for `1`), and `K`, with every row of length `n` and `K` positive. Choosing
+the `K` columns of `B` and then a permutation of them is the same as choosing an injective map
+`f : Fin K → Fin n`: column `j` of the permuted `B` is column `f j` of `A`. The `1`'s of a row
+occur consecutively when every column between two columns holding a `1` also holds a `1`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -18,11 +43,6 @@ Processing Letters 83 (2002), 163-166, doi:10.1016/S0020-0190(01)00325-8;
 J. Tan and L. Zhang, "The Consecutive Ones Submatrix problem for sparse matrices", Algorithmica
 48 (2007), 287-299, doi:10.1007/s00453-007-0118-z.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ConsecutiveBlockMinimizationDefs
 
 @[expose] public section
 

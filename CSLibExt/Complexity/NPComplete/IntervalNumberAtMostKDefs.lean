@@ -5,9 +5,42 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Order.SetNotation
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INTERVAL NUMBER AT MOST K: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.IntervalNumberAtMostKWanted`
+use, moved here so that their proofs can import them.
+
+Fix an integer `K ≥ 2`.
+INSTANCE: a finite simple undirected graph `G = (V, E)`.
+QUESTION: is the interval number of `G` at most `K`, that is, is `G` the intersection graph of
+sets each of which is a union of at most `K` real intervals (`G` is a `K`-interval graph)?
+
+The interval number `i(G)` is the least `t` such that each vertex `v` can be assigned a set
+`S(v)` that is a union of at most `t` closed intervals of the real line, with two distinct
+vertices adjacent exactly when their sets intersect (Trotter and Harary). For `t = 1` these are
+the interval graphs. West and Shmoys prove that recognizing graphs with `i(G) ≤ t` is
+NP-complete for every fixed `t ≥ 2`.
+
+`IsMultipleIntervalGraph t H` assigns each vertex `v` exactly `t` closed intervals
+`[l v j, r v j]` (`j : Fin t`, `l v j ≤ r v j`) and takes `S(v)` to be their union. Intervals
+may repeat, so for `t ≥ 1` the sets `S(v)` are exactly the unions of between `1` and `t` closed
+intervals; a vertex with no interval at all can always be given a far-away one instead, so
+this is the same graph class. The graph is given by an edge list on `Fin n` as in the other
+graph statements of this directory (`Cslib.Complexity.Karp.edgeGraph`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. B. West and D. B. Shmoys, "Recognizing graphs with fixed interval number is NP-complete",
@@ -15,15 +48,6 @@ Discrete Applied Mathematics 8 (1984), 295-305, doi:10.1016/0166-218X(84)90127-6
 W. T. Trotter and F. Harary, "On double and multiple interval graphs", Journal of Graph Theory 3
 (1979), 205-211, doi:10.1002/jgt.3190030302 (definition of `t`-interval graphs).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Order.SetNotation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
