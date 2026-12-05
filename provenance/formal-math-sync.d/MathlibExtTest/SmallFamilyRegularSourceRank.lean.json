@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/SmallFamilyRegularSourceRank.lean",
+      "disposition": "diverged",
+      "published_sha256": "653479b9a8f38f22385465b659b7e0ed30c40003813d3ccdaa1dd99041eee92e",
+      "rationale": "New public constructor clients check a pinned bound for a whole small family and an empty additional source family.",
+      "backport": "pending"
+    }
+  ]
+}
