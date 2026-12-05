@@ -16,18 +16,20 @@ public import MathlibExt.KTheory.CStar.Projection.BlockSum
 /-!
 # Rectangular two-by-two block matrices
 
-Four rectangular matrices form a block matrix, reindexed by the canonical
-finite-sum equivalences. Its four blocks retain their entries, and conjugate
-transpose exchanges the two off-diagonal blocks.
-
-Matrix multiplication has the usual four block sums of products. A block
-diagonal is the special case with zero off-diagonal blocks. Coefficients may
-lie in a nonunital ring, and empty finite sizes are included.
+Let `A` be a possibly nonunital ring. For rectangular blocks `P,Q,R,S` with
+compatible row and column sizes, `blockMatrix P Q R S` is `[[P,Q],[R,S]]`,
+indexed by the canonical finite-sum equivalences. Its four coordinate regions
+are exactly the four input blocks. Block multiplication has the four usual
+sums of products, and setting the off-diagonal blocks to zero gives a block
+diagonal matrix. If `A` has an involution, conjugate transpose sends this
+matrix to `[[P*,R*],[Q*,S*]]`. Every finite row and column size may be zero.
 
 ## References
 
-M. Rørdam, F. Larsen and N. Laustsen,
-*An Introduction to K-Theory for C\*-Algebras*, Chapter 2 (matrix and projection background).
+B. Blackadar, *K-Theory for Operator Algebras*, second edition (1998),
+Proposition 3.4.1 (two-by-two block rotations), Definition 4.2.1 and
+Proposition 4.2.4 (idempotent equivalence and orthogonal sums).
+https://bruceblackadar.com/Mathematics/book6.pdf
 -/
 
 @[expose] public section
@@ -207,6 +209,27 @@ theorem blockMatrix_mul
     rw [← Equiv.sum_comp
       (finSumFinEquiv : Fin n₁ ⊕ Fin n₂ ≃ Fin (n₁ + n₂))]
     simp [CStarMatrix.mul_apply]
+
+/-- **Identity block diagonal.** `diag(I,I)=I`. -/
+theorem blockDiagonal_one
+    {A : Type u} [Ring A] {m n : ℕ} :
+    blockDiagonal (1 : CStarMatrix (Fin m) (Fin m) A)
+      (1 : CStarMatrix (Fin n) (Fin n) A) = 1 := by
+  apply CStarMatrix.ext
+  intro i j
+  obtain ⟨i, rfl⟩ :=
+    (finSumFinEquiv : Fin m ⊕ Fin n ≃ Fin (m + n)).surjective i
+  obtain ⟨j, rfl⟩ :=
+    (finSumFinEquiv : Fin m ⊕ Fin n ≃ Fin (m + n)).surjective j
+  rcases i with i | i <;> rcases j with j | j <;>
+    simp [CStarMatrix.one_apply, Fin.ext_iff] <;> omega
+
+/-- **Identity block matrix.** `[[I,0],[0,I]]=I`. -/
+theorem blockMatrix_one
+    {A : Type u} [Ring A] {N : ℕ} :
+    blockMatrix (1 : CStarMatrix (Fin N) (Fin N) A) 0 0
+      (1 : CStarMatrix (Fin N) (Fin N) A) = 1 := by
+  rw [← blockDiagonal_eq_blockMatrix, blockDiagonal_one]
 
 end
 

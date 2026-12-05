@@ -86,9 +86,10 @@ example : contraction 0 ≠ contraction 1 := by
   rw [entry_start, entry_end] at hv
   norm_num at hv
 
-private theorem actual_path :
-    UnitaryPresentation.IsPathConnected paired.2 (1 : unitary (Mat 2)) :=
-  ⟨contraction, contraction_start, contraction_end⟩
+private theorem actual_path : Joined paired.2 (1 : unitary (Mat 2)) :=
+  ⟨{ toContinuousMap := contraction
+     source' := contraction_start
+     target' := contraction_end }⟩
 
 example : UnitaryPresentation.classOf paired = 0 :=
   (UnitaryPresentation.classOf_path paired.2 (1 : unitary (Mat 2)) actual_path).trans
@@ -108,7 +109,8 @@ example : UnitaryPresentation.classOf
       negativeGenerator) = UnitaryPresentation.classOf negativeGenerator := by
   rw [UnitaryPresentation.classOf_blockSum, UnitaryPresentation.classOf_identity, zero_add]
 
-private def generatorLift : UnitaryPresentation.Group ℂ →+ UnitaryPresentation.Group ℂ :=
+private def generatorLift :
+    UnitaryPresentation.UnitaryClassGroup ℂ →+ UnitaryPresentation.UnitaryClassGroup ℂ :=
   UnitaryPresentation.lift UnitaryPresentation.classOf
     (fun u v h => UnitaryPresentation.classOf_path u v h)
     UnitaryPresentation.classOf_identity UnitaryPresentation.classOf_blockSum
@@ -120,7 +122,7 @@ example : generatorLift (UnitaryPresentation.classOf negativeGenerator) =
     (UnitaryPresentation.classOf_identity (A := ℂ))
     (UnitaryPresentation.classOf_blockSum (A := ℂ)) negativeGenerator
 
-example : generatorLift = AddMonoidHom.id (UnitaryPresentation.Group ℂ) := by
+example : generatorLift = AddMonoidHom.id (UnitaryPresentation.UnitaryClassGroup ℂ) := by
   apply UnitaryPresentation.hom_ext
   intro u
   simpa only [generatorLift, AddMonoidHom.coe_id, id] using
