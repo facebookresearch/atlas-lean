@@ -87,8 +87,10 @@ def ofKripke (M : KripkeModel World Atom) : Model World Unit Atom :=
 /-- **Relational models with indexed accessibility relations.** A relational model is a
 nonempty type of worlds with one accessibility relation per index and a valuation of the
 proposition letters. Deleting a world from a relational model restricts its relations and its
-valuation to the remaining worlds, which form a relational model again, rather than keeping the
-whole model and recording which worlds survive. -/
+valuation to the remaining worlds, which form a relational model again if a world other than the
+deleted one remains, rather than keeping the whole model and recording which worlds survive.
+Van Benthem, Mierzewski and Zaffora Blando (Definition 1.1) use a relational model `(W, R, V)`
+with a single relation `R ⊆ W × W`; here there is one relation for each index. -/
 structure RelModel (World : Type u) (Index : Type v) (Atom : Type w) where
   /-- There is at least one world. -/
   nonempty_world : Nonempty World
@@ -108,7 +110,9 @@ def ofKripke (M : KripkeModel World Atom) : RelModel World Index Atom :=
 
 /-- **Deletion submodel** `M - {t}`. Removing the world `t` restricts both the accessibility
 relations and the valuation to the surviving worlds. A surviving world `s ≠ t` witnesses that
-the submodel is nonempty. -/
+the submodel is nonempty. Van Benthem, Mierzewski and Zaffora Blando (Definition 1.1) remove `t`
+from a model `(W, R, V)` with a single relation `R`; here every relation of the family is
+restricted. -/
 def deletePoint (M : RelModel World Index Atom) (t s : World) (hne : t ≠ s) :
     RelModel { w : World // w ≠ t } Index Atom :=
   ⟨⟨⟨s, fun h ↦ hne h.symm⟩⟩, fun i a b ↦ M.rel i a.val b.val, fun a p ↦ M.valuation a.val p⟩
