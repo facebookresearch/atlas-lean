@@ -19,8 +19,10 @@ import Mathlib.Data.Nat.Find
 # Reset thresholds of synchronizing automata
 
 A reset word sends every state to the same state, with no distinguished start or accepting
-states. Its minimum possible length is the reset threshold. The Černý function is the largest
-such threshold on a given positive number of states; the finite nonempty alphabet may vary.
+states; these are CSLib's synchronizing traces `FLTS.IsSyncTrace`, and an automaton with one is
+synchronizing, `FLTS.HasSyncTrace`. Its minimum possible length is the reset threshold. The Černý
+function is the largest such threshold on a given positive number of states; the finite nonempty
+alphabet may vary.
 
 Source: M. V. Volkov, *List of results on the Černý conjecture and reset thresholds for
 synchronizing automata*, [arXiv:2508.15655v4](https://arxiv.org/abs/2508.15655v4), §§1.1–1.3.
@@ -32,56 +34,45 @@ namespace Cslib.FLTS
 
 variable {Q L : Type*}
 
-/-- A word resets the automaton if it sends all states to one common state. -/
-@[expose] def IsResetWord (A : FLTS Q L) (w : List L) : Prop :=
-  ∃ s, ∀ q, A.mtr q w = s
+instance (A : FLTS Q L) [Fintype Q] [DecidableEq Q] (w : List L) : Decidable (A.IsSyncTrace w) :=
+  inferInstanceAs (Decidable (∀ s₁ s₂, A.mtr s₁ w = A.mtr s₂ w))
 
-instance (A : FLTS Q L) [Fintype Q] [DecidableEq Q] (w : List L) : Decidable (A.IsResetWord w) :=
-  inferInstanceAs (Decidable (∃ s, ∀ q, A.mtr q w = s))
-
-/-- A synchronizing automaton admits a reset word, possibly the empty word. -/
-@[expose] def IsSynchronizing (A : FLTS Q L) : Prop := ∃ w, A.IsResetWord w
-
-/-- On nonempty state spaces, a word has a common target exactly when every pair of states
-agrees after reading it. Without a state, pairwise agreement does not supply a target. -/
-theorem isResetWord_iff_isSyncTrace [Nonempty Q] (A : FLTS Q L) (w : List L) :
-    A.IsResetWord w ↔ A.IsSyncTrace w := by
+/-- On a nonempty state space, a word is a synchronizing trace (a reset word) exactly when it
+sends every state to one common state. Without a state, every word is a synchronizing trace but
+none has a common target. -/
+theorem isSyncTrace_iff_exists_forall_mtr_eq [Nonempty Q] (A : FLTS Q L) (w : List L) :
+    A.IsSyncTrace w ↔ ∃ s, ∀ q, A.mtr q w = s := by
   constructor
-  · rintro ⟨s, hs⟩ p q
-    exact (hs p).trans (hs q).symm
   · intro h
     obtain ⟨q⟩ := ‹Nonempty Q›
     exact ⟨A.mtr q w, fun p ↦ h p q⟩
+  · rintro ⟨s, hs⟩ p q
+    exact (hs p).trans (hs q).symm
 
-/-- For a nonempty state space, existence of a reset word agrees with CSLib's `HasSyncTrace`. -/
-theorem isSynchronizing_iff_hasSyncTrace [Nonempty Q] (A : FLTS Q L) :
-    A.IsSynchronizing ↔ A.HasSyncTrace :=
-  exists_congr fun w ↦ A.isResetWord_iff_isSyncTrace w
+/-- The lengths realized by reset words, that is, synchronizing traces, of `A`. -/
+@[expose] def resetLengths (A : FLTS Q L) : Set ℕ := {k | ∃ w, A.IsSyncTrace w ∧ w.length = k}
 
-/-- The lengths realized by reset words of `A`. -/
-@[expose] def resetLengths (A : FLTS Q L) : Set ℕ := {k | ∃ w, A.IsResetWord w ∧ w.length = k}
-
-private theorem resetLengths_nonempty (A : FLTS Q L) (h : A.IsSynchronizing) :
+private theorem resetLengths_nonempty (A : FLTS Q L) (h : A.HasSyncTrace) :
     A.resetLengths.Nonempty := by
   obtain ⟨w, hw⟩ := h
   exact ⟨w.length, w, hw, rfl⟩
 
 open Classical in
 /-- The least reset length, defined only for an automaton with a reset word. -/
-noncomputable def resetThreshold (A : FLTS Q L) (h : A.IsSynchronizing) : ℕ :=
+noncomputable def resetThreshold (A : FLTS Q L) (h : A.HasSyncTrace) : ℕ :=
   Nat.find (resetLengths_nonempty A h)
 
 /-- A word attains the reset threshold, and every reset word is at least that long. -/
-theorem isLeast_resetThreshold (A : FLTS Q L) (h : A.IsSynchronizing) :
+theorem isLeast_resetThreshold (A : FLTS Q L) (h : A.HasSyncTrace) :
     IsLeast A.resetLengths (A.resetThreshold h) := by
   classical
   exact ⟨Nat.find_spec _, fun _ hk ↦ Nat.find_min' _ hk⟩
 
-/-- The empty word attains threshold zero for a one-state automaton. -/
-theorem resetThreshold_eq_zero_of_subsingleton [Subsingleton Q] [Nonempty Q]
-    (A : FLTS Q L) (h : A.IsSynchronizing) : A.resetThreshold h = 0 :=
+/-- The empty word attains threshold zero for an automaton with at most one state. -/
+theorem resetThreshold_eq_zero_of_subsingleton [Subsingleton Q]
+    (A : FLTS Q L) (h : A.HasSyncTrace) : A.resetThreshold h = 0 :=
   Nat.eq_zero_of_le_zero ((A.isLeast_resetThreshold h).2
-    (show 0 ∈ A.resetLengths from ⟨[], ⟨Classical.ofNonempty, fun _ ↦ Subsingleton.elim _ _⟩, rfl⟩))
+    (show 0 ∈ A.resetLengths from ⟨[], fun _ _ ↦ Subsingleton.elim _ _, rfl⟩))
 
 section Relabel
 
@@ -100,15 +91,15 @@ private theorem mtr_map_of_relabel (e : Q ≃ R) (f : L → K)
 not just the least one. Surjectivity lets every word in the new alphabet lift letter for letter. -/
 theorem resetLengths_eq_of_relabel (e : Q ≃ R) (f : L → K) (onto : Function.Surjective f)
     (step : ∀ q a, e (A.tr q a) = B.tr (e q) (f a)) : A.resetLengths = B.resetLengths := by
-  have reset (w : List L) : A.IsResetWord w ↔ B.IsResetWord (w.map f) := by
+  have reset (w : List L) : A.IsSyncTrace w ↔ B.IsSyncTrace (w.map f) := by
     constructor
-    · rintro ⟨s, hs⟩
-      refine ⟨e s, fun r ↦ ?_⟩
-      obtain ⟨q, rfl⟩ := e.surjective r
-      rw [← mtr_map_of_relabel e f step, hs]
-    · rintro ⟨t, ht⟩
-      refine ⟨e.symm t, fun q ↦ e.injective ?_⟩
-      rw [mtr_map_of_relabel e f step, ht, e.apply_symm_apply]
+    · intro hs r₁ r₂
+      obtain ⟨q₁, rfl⟩ := e.surjective r₁
+      obtain ⟨q₂, rfl⟩ := e.surjective r₂
+      rw [← mtr_map_of_relabel e f step, ← mtr_map_of_relabel e f step, hs q₁ q₂]
+    · intro ht q₁ q₂
+      apply e.injective
+      rw [mtr_map_of_relabel e f step, mtr_map_of_relabel e f step, ht]
   ext k
   constructor
   · rintro ⟨w, hw, rfl⟩
@@ -140,7 +131,7 @@ private theorem exists_letterSet {n : ℕ} [Finite L] [Nonempty L] (A : FLTS Q L
     rw [e.symm_apply_apply]
 
 private abbrev Candidate (n : ℕ) :=
-  {S : LetterSet n // S.Nonempty ∧ (action S).IsSynchronizing}
+  {S : LetterSet n // S.Nonempty ∧ (action S).HasSyncTrace}
 
 private noncomputable def candidateThreshold {n : ℕ} (S : Candidate n) : ℕ :=
   (action S.val).resetThreshold S.property.2
@@ -151,16 +142,16 @@ private theorem candidate_nonempty (n : ℕ) (hn : 0 < n) : Nonempty (Candidate 
   let c : Fin n → Fin n := fun _ ↦ q
   let S : LetterSet n := {c}
   have hc : c ∈ S := Finset.mem_singleton_self _
-  exact ⟨S, ⟨c, hc⟩, [⟨c, hc⟩], q, fun _ ↦ rfl⟩
+  exact ⟨S, ⟨c, hc⟩, [⟨c, hc⟩], fun _ _ ↦ rfl⟩
 
 private theorem represented_threshold {n : ℕ} [Fintype Q] [Finite L] [Nonempty L]
-    (A : FLTS Q L) (card : Fintype.card Q = n) (h : A.IsSynchronizing) :
+    (A : FLTS Q L) (card : Fintype.card Q = n) (h : A.HasSyncTrace) :
     ∃ S : Candidate n, candidateThreshold S = A.resetThreshold h := by
   obtain ⟨S, hS, heq⟩ := exists_letterSet A (Fintype.equivFinOfCardEq card)
   have hleast := A.isLeast_resetThreshold h
   rw [heq] at hleast
   obtain ⟨w, hw, _⟩ := hleast.1
-  have hs : (action S).IsSynchronizing := ⟨w, hw⟩
+  have hs : (action S).HasSyncTrace := ⟨w, hw⟩
   exact ⟨⟨S, hS, hs⟩, ((action S).isLeast_resetThreshold hs).unique hleast⟩
 
 private theorem exists_max_candidate (n : ℕ) (hn : 0 < n) :
@@ -183,7 +174,7 @@ structure CernyMaximum (n : ℕ) where
   /-- For every finite nonempty machine of this size that synchronizes, the least reset
   length is attained and bounded by `value`. Neither the alphabet nor its size is fixed. -/
   bound : ∀ {Q L : Type} [Fintype Q] [Nonempty Q] [Finite L] [Nonempty L]
-    (A : FLTS Q L), Fintype.card Q = n → ∀ h : A.IsSynchronizing,
+    (A : FLTS Q L), Fintype.card Q = n → ∀ h : A.HasSyncTrace,
       IsLeast A.resetLengths (A.resetThreshold h) ∧ A.resetThreshold h ≤ value
 
 /-- The Černý function on positive state counts: the attained maximum, over all synchronizing
@@ -202,20 +193,21 @@ noncomputable def cernyFunction (n : ℕ) (hn : 0 < n) : CernyMaximum n := by
 /-- The same bound for finite carriers in arbitrary universes. Only the finite representative
 has to live in the small universe of the extremal witness. -/
 theorem CernyMaximum.bound_of_card {n : ℕ} (M : CernyMaximum n) [Fintype Q] [Finite L]
-    [Nonempty L] (A : FLTS Q L) (card : Fintype.card Q = n) (h : A.IsSynchronizing) :
+    [Nonempty L] (A : FLTS Q L) (card : Fintype.card Q = n) (h : A.HasSyncTrace) :
     IsLeast A.resetLengths (A.resetThreshold h) ∧ A.resetThreshold h ≤ M.value := by
-  obtain ⟨S, hS⟩ := represented_threshold A card h
-  have : Nonempty (Fin n) := by
-    obtain ⟨w, s, _⟩ := h
-    exact ⟨Fintype.equivFinOfCardEq card s⟩
-  have := S.property.1.to_subtype
-  exact ⟨A.isLeast_resetThreshold h, hS ▸ (M.bound (action S.val) (Fintype.card_fin n)
-    S.property.2).2⟩
+  refine ⟨A.isLeast_resetThreshold h, ?_⟩
+  cases isEmpty_or_nonempty Q with
+  | inl _ => exact (A.resetThreshold_eq_zero_of_subsingleton h).trans_le (Nat.zero_le _)
+  | inr hQ =>
+    obtain ⟨S, hS⟩ := represented_threshold A card h
+    have : Nonempty (Fin n) := ⟨Fintype.equivFinOfCardEq card hQ.some⟩
+    have := S.property.1.to_subtype
+    exact hS ▸ (M.bound (action S.val) (Fintype.card_fin n) S.property.2).2
 
 /-- On one state the worst threshold is zero: even the extremal machine resets at ε. -/
 @[simp] theorem cernyFunction_one : (cernyFunction 1 (by decide)).value = 0 := by
   obtain ⟨L, A, _, _, hmin⟩ := (cernyFunction 1 (by decide)).attained
   exact Nat.eq_zero_of_le_zero (hmin.2
-    (show 0 ∈ A.resetLengths from ⟨[], ⟨0, fun _ ↦ Subsingleton.elim _ _⟩, rfl⟩))
+    (show 0 ∈ A.resetLengths from ⟨[], fun _ _ ↦ Subsingleton.elim _ _, rfl⟩))
 
 end Cslib.FLTS
