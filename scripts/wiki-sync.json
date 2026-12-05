@@ -76859,6 +76859,7 @@
 "MathlibExt.Analysis.Control.reachabilityMatrix_mulVec": "f7af4e11655b0805",
 "MathlibExt.Analysis.Control.reachableSet": "d6de5a7098504e49",
 "MathlibExt.Analysis.Control.stableSet": "904af28ccae32d69",
+"MathlibExt.Analysis.Control.stateSwitchingFeedback": "dd000d77978091ed",
 "MathlibExt.Analysis.Control.unstableSet": "58c9798bb4e1f531",
 "MathlibExt.Analysis.Convex.AcceleratedGradient.accelerated_lyapunov_le": "48cf915a6c77b52e",
 "MathlibExt.Analysis.Convex.AcceleratedGradient.accelerated_lyapunov_step": "4d9ae946836014b8",
