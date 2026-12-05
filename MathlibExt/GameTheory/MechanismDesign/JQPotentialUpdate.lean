@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring
 /-! # CDF values under a bounded or lowered pricing potential
 
 For a CDF `F` and a price `p`, `pricingPotential F p = log (1 + p (1 - F(p)) / F(p))`
-(`JQPotential`). In the proof of Lemma 21 of Jin, Lu, Qi, Tang and Xiao, *Tight approximation
-ratio of anonymous pricing* (arXiv:1811.00763, §5.5 and Appendix H), the process DIMINISH lowers a
-buyer's potential by `D = R(γ') - R(γ)`. This file states the facts about single CDF values that
-the proof uses:
+(`JQPotential`). Lemma 21 of Jin, Lu, Qi, Tang and Xiao, *Tight approximation ratio of anonymous
+pricing* (arXiv:1811.00763), is stated in §5.5 and proved in Appendix I, where the process
+DIMINISH lowers a buyer's potential by `D = R(γ') - R(γ)`. This file states the facts about
+single CDF values that Analysis 0 of that proof uses (facts (b) and (c), from Lemmas 37 and 38):
 
 * `pricingPotential_eq_log`: the potential as `log (1 + p (1 - F(p)) / F(p))`;
 * `le_cdf_of_pricingPotential_le`, `one_sub_cdf_le_of_pricingPotential_le` (fact (b) there): if
@@ -34,7 +34,10 @@ the proof uses:
   `exp (Q γ' - Q γ) F(p)`.
 
 All statements concern values at a single price; no CDF is constructed, and Algorithm 3
-(DIMINISH) itself is not formalized.
+(DIMINISH) itself is not formalized. The source applies fact (b) at the right limit
+`F_k(ū_k⁺)` with `D = Δ_k > 0`, and fact (c) to its diminished CDF at prices
+`p ∈ [v̄_k, ū_k]`, where `1 < v̄_k` and `ū_k ≤ γ̄_k < γ_k`. The statements here take real values
+at any admissible price and allow `γ' = γ`, so `D = 0`.
 -/
 
 @[expose] public section
@@ -132,7 +135,10 @@ private theorem log_sub_iff_aux {p F F' D : ℝ} (hp : 1 < p) (hF0 : 0 < F) (hF1
 
 /-- **Lower bound from a cap on the potential.** If `u > 0`, `0 < F(u) ≤ 1` and
 `pricingPotential F u ≤ D`, then `u / (u + exp D - 1) ≤ F(u)`. This is fact (b) in the proof
-of Lemma 21 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763, Appendix H. -/
+of Lemma 21 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763, Appendix I, where it follows from
+Lemma 37. There `u = ū_k > 1`, the value is the right limit `F_k(ū_k⁺)` of a CDF and
+`D = Δ_k = R(γ̄_k) - R(γ_k) > 0`; here `F(u)` is any real value in `(0, 1]` at any `u > 0`.
+The bound is not strict in general: it can hold with equality. -/
 theorem le_cdf_of_pricingPotential_le {F : ℝ → ℝ} {u D : ℝ} (hu : 0 < u) (hF0 : 0 < F u)
     (hF1 : F u ≤ 1) (hpot : pricingPotential F u ≤ D) : u / (u + Real.exp D - 1) ≤ F u := by
   have hD := (pricingPotential_nonneg hu.le hF0 hF1).trans hpot
@@ -142,7 +148,8 @@ theorem le_cdf_of_pricingPotential_le {F : ℝ → ℝ} {u D : ℝ} (hu : 0 < u)
 /-- **Upper bound on the complementary value.** If `u > 0`, `0 < F(u) ≤ 1` and
 `pricingPotential F u ≤ D`, then `1 - F(u) ≤ (exp D - 1) / (u + exp D - 1)`.
 This is the complementary form of fact (b) in the proof of Lemma 21 of Jin, Lu, Qi, Tang and Xiao,
-arXiv:1811.00763, Appendix H. -/
+arXiv:1811.00763, Appendix I, which the source uses at `u = ū_k` for the right limit
+`F_k(ū_k⁺)` with `D = Δ_k > 0`; here `F(u)` is any real value in `(0, 1]` at any `u > 0`. -/
 theorem one_sub_cdf_le_of_pricingPotential_le {F : ℝ → ℝ} {u D : ℝ} (hu : 0 < u)
     (hF0 : 0 < F u) (hF1 : F u ≤ 1) (hpot : pricingPotential F u ≤ D) :
     1 - F u ≤ (Real.exp D - 1) / (u + Real.exp D - 1) := by
@@ -153,7 +160,10 @@ theorem one_sub_cdf_le_of_pricingPotential_le {F : ℝ → ℝ} {u D : ℝ} (hu 
 /-- **Value after lowering the potential.** Let `p > 1`, `D ≥ 0`, `0 < F(p) ≤ 1`
 and `0 < F'(p) ≤ 1`. Then `pricingPotential F' p = pricingPotential F p - D` if and only if
 `F'(p) = p F(p) / (p exp (-D) + (p - 1) F(p) (1 - exp (-D)))`.
-This is a pointwise equivalence, not an existence statement about a new distribution. -/
+This is a pointwise equivalence, not an existence statement about a new distribution. In the
+proof of Lemma 21 (arXiv:1811.00763, Appendix I) Jin, Lu, Qi, Tang and Xiao define the diminished
+CDF `F̄_k` by lowering the potential of `F_k` by `Δ_k` on `(0, ū_k]`, and Lemma 38 uses this
+closed form; here `F'` is any function with the stated value at `p`. -/
 theorem pricingPotential_sub_iff {F F' : ℝ → ℝ} {p D : ℝ} (hp : 1 < p) (hF0 : 0 < F p)
     (hF1 : F p ≤ 1) (hF'0 : 0 < F' p) (hF'1 : F' p ≤ 1) (hD : 0 ≤ D) :
     pricingPotential F' p = pricingPotential F p - D ↔
@@ -163,8 +173,11 @@ theorem pricingPotential_sub_iff {F F' : ℝ → ℝ} {p D : ℝ} (hp : 1 < p) (
 
 /-- **Lower bound for the updated value.** Let `1 < p ≤ γ' ≤ γ`, `R γ' = R γ + D` and
 `0 < F ≤ 1`. Put `F' = p F / (p exp (-D) + (p - 1) F (1 - exp (-D)))`.
-Then `exp (Q γ' - Q γ) F ≤ F'`. The inputs here are real numbers, as in fact (c) of the proof
-of Lemma 21 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763, Appendix H. -/
+Then `exp (Q γ' - Q γ) F ≤ F'`. This is the inequality of Lemma 38, fact (c) in the proof of
+Lemma 21 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763, Appendix I. There `F = F_k(p)` and
+`F' = F̄_k(p)` are values of CDFs at `p ∈ [v̄_k, ū_k]`, with `1 < v̄_k` and
+`ū_k ≤ γ̄_k < γ_k`, `γ' = γ̄_k`; here the inputs are real numbers, `p` may be any price in
+`(1, γ']`, and `γ' = γ` (so `D = 0`) is allowed. -/
 theorem exp_Q_sub_mul_le_of_diminish {p γ γ' D F F' : ℝ} (hp : 1 < p) (hpγ' : p ≤ γ')
     (hγ'γ : γ' ≤ γ) (hR : R γ' = R γ + D) (hF0 : 0 < F) (hF1 : F ≤ 1)
     (hF' : F' = p * F / (p * Real.exp (-D) + (p - 1) * F * (1 - Real.exp (-D)))) :
@@ -219,7 +232,10 @@ theorem exp_Q_sub_mul_le_of_diminish {p γ γ' D F F' : ℝ} (hp : 1 < p) (hpγ'
 
 /-- **The lower bound for a lowered potential.** Let `1 < p ≤ γ' ≤ γ` with `R γ' = R γ + D`,
 `0 < F(p) ≤ 1` and `0 < F'(p) ≤ 1`. If `pricingPotential F' p = pricingPotential F p - D`, then
-`exp (Q γ' - Q γ) F(p) ≤ F'(p)`. -/
+`exp (Q γ' - Q γ) F(p) ≤ F'(p)`. This is Lemma 38 of Jin, Lu, Qi, Tang and Xiao
+(arXiv:1811.00763, Appendix I) in pointwise form: there `F'` is the diminished CDF of `F` at
+`p ∈ [v̄_k, ū_k]`, while here it is any function with the lowered potential at `p`, and no CDF is
+constructed. -/
 theorem exp_Q_sub_mul_le_of_pricingPotential {F F' : ℝ → ℝ} {p γ γ' D : ℝ} (hp : 1 < p)
     (hpγ' : p ≤ γ') (hγ'γ : γ' ≤ γ) (hR : R γ' = R γ + D) (hF0 : 0 < F p) (hF1 : F p ≤ 1)
     (hF'0 : 0 < F' p) (hF'1 : F' p ≤ 1)
