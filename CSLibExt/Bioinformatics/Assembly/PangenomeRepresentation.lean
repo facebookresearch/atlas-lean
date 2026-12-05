@@ -180,7 +180,7 @@ def prefixLength (G : StringGraph V α) (p : List V) (j : ℕ) : ℕ :=
   ((p.take j).flatMap G.label).length
 
 /-- The **variation-graph labelling extension** (Section 2.4): a list of vertices spells the
-concatenation of its labels, and the interval `[a, b)` of a path is sent to `[s_a, s_b)`, where
+concatenation of its labels, and the interval `[a, b)` of a path `p` is sent to `[s_a, s_b)`, where
 `s_j = prefixLength G p j` (the source's `Ψ_p(i, j) = ⟨s_{i-1} + 1, s_j⟩`). -/
 def vgExtension (G : StringGraph V α) : LabelExtension V α where
   spell p := p.flatMap G.label
@@ -1322,8 +1322,8 @@ section DeBruijnConstruction
 
 variable (S : ι → List α) (k : ℕ)
 
-/-- The vertices of the **de Bruijn graph of length `k` of the strings `S`**: the words
-`S i[p, p + k)` (`p + k ≤ |S i|`) that occur as a window of length `k` of some string. -/
+/-- The vertices of the **de Bruijn graph of length `k` of the strings `S`**: the windows of length
+`k` of the strings, the words `S i[p, p + k)` for some `i` and some `p` with `p + k ≤ |S i|`. -/
 abbrev DbgVertex :=
   {w : List α // ∃ i p, p + k ≤ (S i).length ∧ (S i).extract p (p + k) = w}
 
@@ -1345,7 +1345,7 @@ def dbgGraph (hk : 0 < k) : StringGraph (DbgVertex S k) α where
     rw [window_length k hp]
     exact hk)
 
-/-- The **string paths of the de Bruijn graph of length `k`**: `π i` lists the windows
+/-- The **string paths of the de Bruijn graph of length `k`**: `dbgPaths S k i` lists the windows
 `S i[x, x + k)` of `S i` for every `x` with `x + k ≤ |S i|`, in increasing order of `x`. -/
 def dbgPaths (i : ι) : List (DbgVertex S k) :=
   List.ofFn fun x : Fin ((S i).length + 1 - k) =>
@@ -1439,17 +1439,17 @@ def mergedLetter : MergedVertex S k → α :=
   Quot.lift (fun a => (S a.1.1)[a.1.2]'a.2) fun _ _ h => getElem_eq_of_kmerLinked S k h
 
 /-- The **merged variation graph** of the strings `S` at `k`: its vertices are the classes
-`MergedVertex S k`, the class of a letter position is labelled by the one-letter word
-`[mergedLetter S k u]`, and it has an edge from the class of `(i, x)` to the class of `(i, x + 1)`
-for every string `S i` and every `x` with `x + 1 < |S i|`. -/
+`MergedVertex S k`, each vertex `u` is labelled by the one-letter word `[mergedLetter S k u]`, and
+it has an edge from the class of `(i, x)` to the class of `(i, x + 1)` for every string `S i` and
+every `x` with `x + 1 < |S i|`. -/
 def mergedGraph : StringGraph (MergedVertex S k) α where
   Adj u w := ∃ (i : ι) (x : ℕ) (h : x + 1 < (S i).length),
     u = mergedMk S k ⟨(i, x), Nat.lt_of_succ_lt h⟩ ∧ w = mergedMk S k ⟨(i, x + 1), h⟩
   label u := [mergedLetter S k u]
   label_ne_nil _ := List.cons_ne_nil _ _
 
-/-- The **string paths of the merged variation graph**: `π i` lists the classes of the letter
-positions `(i, x)` of `S i` for every `x < |S i|`, in increasing order of `x`. -/
+/-- The **string paths of the merged variation graph**: `mergedPaths S k i` lists the classes of
+the letter positions `(i, x)` of `S i` for every `x < |S i|`, in increasing order of `x`. -/
 def mergedPaths (i : ι) : List (MergedVertex S k) :=
   List.ofFn fun x : Fin (S i).length => mergedMk S k ⟨(i, x.1), x.2⟩
 

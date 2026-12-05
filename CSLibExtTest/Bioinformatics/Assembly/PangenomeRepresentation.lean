@@ -230,6 +230,7 @@ example : ¬ IsCommonKmer S₀ 2 0 1 1 3 := by decide
 example : ¬ IsCommonKmer S₀ 1 1 4 1 4 := by decide
 example : ¬ IsCommonKmer S₀ 0 0 3 1 0 := by decide
 example : IsCommonKmer S₀ 0 0 2 1 4 := by decide
+example : ¬ IsCommonKmer S₀ 0 1 0 0 3 := by decide
 -- `AA` at offsets `0` and `1` of `AAAB`: loosely reflected in `G₁` by its whole path `[y, x]`, but
 -- not at equal offsets; reflected in `G₂` by `[a, a]` at offsets `0` and `1`.
 example : ReflectsLoosely (vgExtension G₁) π₁ 2 1 0 1 1 := by decide
@@ -316,7 +317,8 @@ theorem extendable_eq_of_isolated {L : LabelExtension Bool Bool} {π : Fin 2 →
   | refl => rfl
   | tail _ hbc ih => subst ih; exact h _ hbc
 
-/-- At `k = 3`, the occurrence `(0, 0)` of `a` in `[a, b]` is directly `3`-extendable to nothing. -/
+/-- At `k = 3`, every position to which the occurrence `(0, 0)` of `a` in `[a, b]` is directly
+`3`-extendable is `(0, 0)` itself. -/
 theorem isolated₂ : ∀ o', DirectlyExtendable (vgExtension G₂) π₂ 3 (0, 0) o' → o' = (0, 0) := by
   rintro ⟨i', j'⟩ h
   have hb : j' < (π₂ i').length := by
@@ -429,10 +431,14 @@ theorem equiv₂₃ : Equivalent (vgExtension G₂) π₂ (vgExtension G₃) π�
   equivalent_of_bounded 5 (by decide) (by decide)
 
 -- Every representation is equivalent, and loosely equivalent, to itself; `G₁` is not loosely
--- equivalent to itself read with aligned reflection on one side.
+-- equivalent to itself read with aligned reflection on one side: the two readings differ on the
+-- window pair `AA`, `AA` of `AAAB`.
 example : Equivalent (vgExtension G₁) π₁ (vgExtension G₁) π₁ S₀ := fun _ _ _ _ _ _ _ => Iff.rfl
 example : LooselyEquivalent (vgExtension G₁) π₁ (vgExtension G₁) π₁ S₀ :=
   fun _ _ _ _ _ _ _ => Iff.rfl
+example : ¬ ∀ m, 0 < m → ∀ i p i' p', IsCommonKmer S₀ m i p i' p' →
+    (Reflects (vgExtension G₁) π₁ m i p i' p' ↔ ReflectsLoosely (vgExtension G₁) π₁ m i p i' p') :=
+  fun h => absurd ((h 2 (by decide) 1 0 1 1 (by decide)).mpr (by decide)) (by decide)
 -- Two representations of `{A, A}` that differ only on the `1`-mer `A`: one vertex `a` on both
 -- string paths, or one vertex `A` per string.
 example : ¬ Equivalent (vgExtension G₂) ![[false], [false]]
@@ -465,7 +471,9 @@ theorem merged_iff_getElem? {V : Type} (G : StringGraph V Bool) (π : Fin 2 → 
     obtain ⟨e, he⟩ := Option.ne_none_iff_exists'.mp h1
     exact ⟨e, he, h2 ▸ he⟩
 
--- In `G₂` the four letters `A` are spelled by `a`; in `G₁` only the `A`s of `[y]` are merged.
+-- In `G₂` the four letters `A` are spelled by `a`. In `G₁` the letters spelled by `x` are merged
+-- across `AB` and `AAAB`, but the two `A`s of `y` sit at different offsets of its label and are
+-- not merged, nor is either merged with the `A` of `x`.
 example : Merged G₂ π₂ (0, 0) (1, 2) := (merged_iff_getElem? _ _ _ _).mpr (by decide)
 example : Merged G₂ π₂ (0, 0) (1, 0) := (merged_iff_getElem? _ _ _ _).mpr (by decide)
 example : ¬ Merged G₂ π₂ (0, 0) (0, 1) := fun h => absurd ((merged_iff_getElem? _ _ _ _).mp h)
@@ -475,6 +483,7 @@ example : ¬ Merged G₁ π₁ (0, 0) (1, 0) := fun h => absurd ((merged_iff_get
 example : ¬ Merged G₁ π₁ (1, 0) (1, 1) := fun h => absurd ((merged_iff_getElem? _ _ _ _).mp h)
   (by decide)
 example : Merged G₁ π₁ (0, 1) (1, 3) := (merged_iff_getElem? _ _ _ _).mpr (by decide)
+example : Merged G₁ π₁ (0, 0) (1, 2) := (merged_iff_getElem? _ _ _ _).mpr (by decide)
 example : ¬ Merged G₂ π₂ (0, 2) (0, 2) := fun h => absurd ((merged_iff_getElem? _ _ _ _).mp h)
   (by decide)
 
@@ -564,6 +573,13 @@ example (w : MergedVertex S₀ 2) :
     decide
   have hx4 : x < 4 := by fin_cases i <;> simp [S₀] at hx <;> omega
   exact key i x hx4 hx (by rw [List.getElem?_eq_getElem (by omega), ← h]; rfl)
+-- On the single string `AB` at `2`, the class of `A` has no edge to itself.
+example : ¬ (mergedGraph ![[false, true]] 2).Adj (mergedMk ![[false, true]] 2 ⟨(0, 0), by decide⟩)
+    (mergedMk ![[false, true]] 2 ⟨(0, 0), by decide⟩) := by
+  rintro ⟨i, x, hx, h1, h2⟩
+  fin_cases i
+  obtain rfl : x = 0 := by simp at hx; omega
+  exact Bool.false_ne_true (congrArg (mergedLetter ![[false, true]] 2) h2)
 example : IsRepresentation (mergedGraph S₀ 2) (vgExtension (mergedGraph S₀ 2)) S₀
     (mergedPaths S₀ 2) := isRepresentation_mergedGraph S₀ 2 (by decide)
 example : IsKComplete (vgExtension (mergedGraph S₀ 2)) S₀ (mergedPaths S₀ 2) 2 :=
@@ -578,6 +594,12 @@ example : Equivalent (vgExtension G₂) π₂ (vgExtension (mergedGraph S₀ 2))
 example : ((dbgPaths Sd 2 0).map (dbgGraph Sd 2 (by decide)).label) =
     [[false, true], [true, true], [true, false]] := by decide
 example : (dbgPaths Sd 3 0).length = 2 := by decide
+-- Every vertex is a whole window: none is a shorter word at the end of `ABBA`.
+example (v : DbgVertex Sd 2) : v.1.length = 2 := by
+  obtain ⟨w, i, p, hp, rfl⟩ := v
+  fin_cases i
+  simp [Sd] at hp
+  interval_cases p <;> rfl
 example : (dbgExtension (dbgGraph Sd 2 (by decide)) 2).spell (dbgPaths Sd 2 0) = Sd 0 := by
   decide
 example : (dbgGraph Sd 2 (by decide)).Adj ⟨[false, true], 0, 0, by decide, rfl⟩
