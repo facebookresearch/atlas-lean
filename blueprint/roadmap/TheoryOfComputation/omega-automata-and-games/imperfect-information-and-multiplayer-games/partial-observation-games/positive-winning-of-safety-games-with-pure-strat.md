@@ -24,6 +24,9 @@ Büchi games is decidable when Adam is perfectly informed or more informed than 
 - [Pure strategies](plays-strategies-and-winning/pure-strategy.md)
 - [Observation-based strategies of player 1](plays-strategies-and-winning/observation-based.md)
 - [Observation-based strategies of player 2](plays-strategies-and-winning/observation-based-2.md)
+- [Büchi objectives](plays-strategies-and-winning/buchi.md)
+- [coBüchi objectives](plays-strategies-and-winning/co-buchi.md)
+- [Play laws](plays-strategies-and-winning/play-law.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

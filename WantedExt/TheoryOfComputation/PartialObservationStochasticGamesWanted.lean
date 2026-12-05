@@ -223,18 +223,20 @@ structure PlayLaw (G : Game) where
   cylinder_law : ∀ s σ π n (h : History G n),
     (law s σ π : Measure (Play G)) (cylinder h) = historyProbability s σ π h
 
-/-- **Almost-sure winning.** An observation-based strategy of player 1 is almost-sure winning
-for an objective from a state when the objective's play event is measurable and has probability
-`1` against every observation-based randomized strategy of player 2. -/
+/-- **Almost-sure winning.** Under a play law `M`, an observation-based strategy of player 1 is
+almost-sure winning for an objective from a state when the objective's play event is measurable
+and has probability `1` under `M` against every observation-based randomized strategy of
+player 2. -/
 def almostSureWinning {G : Game} (M : PlayLaw G) (s : G.State)
     (φ : Objective G) (σ : Strategy G G.Action₁) : Prop :=
   MeasurableSet (objectiveEvent φ) ∧ observationBased₁ σ ∧
     ∀ π : Strategy G G.Action₂, observationBased₂ π →
       (M.law s σ π : Measure (Play G)) (objectiveEvent φ) = 1
 
-/-- **Positive winning.** An observation-based strategy of player 1 is positive winning for an
-objective from a state when the objective's play event is measurable and has positive
-probability against every observation-based randomized strategy of player 2. -/
+/-- **Positive winning.** Under a play law `M`, an observation-based strategy of player 1 is
+positive winning for an objective from a state when the objective's play event is measurable and
+has positive probability under `M` against every observation-based randomized strategy of
+player 2. -/
 def positiveWinning {G : Game} (M : PlayLaw G) (s : G.State)
     (φ : Objective G) (σ : Strategy G G.Action₁) : Prop :=
   MeasurableSet (objectiveEvent φ) ∧ observationBased₁ σ ∧
@@ -254,7 +256,7 @@ Source: K. Chatterjee, L. Doyen, H. Gimbert and T. A. Henzinger, "Randomness for
 *Information and Computation* 245 (2015), 3–16, doi:10.1016/j.ic.2015.06.003;
 Section 2 of arXiv:1006.0673v3. Conference version: *MFCS 2010*, LNCS 6281,
 246–257, doi:10.1007/978-3-642-15155-2_23. -/
-public def_wanted partial_observation_stochastic_games_wanted (G : Game) :
+public def_wanted playLaw (G : Game) :
   PlayLaw G
 
 end Cslib.PartialObservationStochasticGamesWanted
