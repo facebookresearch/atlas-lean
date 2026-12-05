@@ -97,15 +97,15 @@ def InBoundary (z : Fin 3 → ℝ) : Prop := IsMixed z ∧ ∃ i, z i = 0
 
 /-! ### The product of the frequencies tends to `0` -/
 
--- For `aᵢ, bᵢ > 0` and `det A ≤ 0`, the rate of `lyapunovRate` is nonpositive on `S₃`.
+-- For `aᵢ, bᵢ > 0` and `det A ≤ 0`, `lyapunovRate a b` is nonpositive on `S₃`.
 private lemma lyapunovRate_nonpos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : (rpsMatrix a b).det ≤ 0) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i)
     (hx1 : ∑ i, x i = 1) : lyapunovRate a b x ≤ 0 :=
   mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (by linarith)
     (sum_div_lyapunovWeight_pos_of_mem ha hb hx0 hx1).le) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
--- For `aᵢ, bᵢ > 0` and `det A < 0`, the rate is negative at every point of `S₃` other than
--- `n / ∑ⱼ nⱼ`.
+-- For `aᵢ, bᵢ > 0` and `det A < 0`, `lyapunovRate a b` is negative at every point of `S₃` other
+-- than `n / ∑ⱼ nⱼ`.
 private lemma lyapunovRate_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : (rpsMatrix a b).det < 0) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∑ i, x i = 1)
     (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) : lyapunovRate a b x < 0 := by
@@ -120,8 +120,8 @@ private lemma lyapunovRate_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
   have hd : (rpsMatrix a b).det / 2 < 0 := by linarith
   exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hd hS) hQ
 
--- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, if the rate is at most
--- `-c` at all times `s ≥ 0`, then `V(x(s)) - c s` is nondecreasing on `[0, ∞)`.
+-- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, if `lyapunovRate a b` is
+-- at most `-c` at all times `s ≥ 0`, then `V(x(s)) - c s` is nondecreasing on `[0, ∞)`.
 private lemma monotoneOn_lyapunovFunction_sub (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
     (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) (c : ℝ)
@@ -174,7 +174,8 @@ private lemma tendsto_prod_of_det_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i
     have h2 := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hs) hs
     simp only [zero_mul, sub_zero] at h2
     linarith [le_abs_self (lyapunovFunction a b (x s))]
-  -- On the points of `S₃` at distance at least `ρ` from `z`, the rate is at most some `-η < 0`.
+  -- On the points of `S₃` at distance at least `ρ` from `z`, `lyapunovRate a b ≤ -η` for some
+  -- `η > 0`.
   have hK : IsCompact ({y : Fin 3 → ℝ | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} ∩ {y | ρ ≤ ‖y - z‖}) :=
     (MathlibExt.Analysis.Convex.ConstrainedOptimization.isCompact_simplex 3).inter_right
       (isClosed_le continuous_const (continuous_id.sub continuous_const).norm)
@@ -578,9 +579,9 @@ private lemma mapClusterPt_of_forall_edge {x : ℝ → Fin 3 → ℝ} {i j k : F
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hmi, hmj]
     linear_combination (1 - s) * hyij
 
--- Edge and vertex steps together, for distinct indices `i, j, k` and the rate bounds of both.
--- If a point `q` with `qₖ = 0` and `qᵢ, qⱼ > 0` is a cluster point, every point `y` of `S₃` with
--- `yₖ = 0` is one.
+-- The edge step and the closedness of the set of cluster points together, under the hypotheses of
+-- the edge step with `δ = r`: if a point `q` with `qₖ = 0` and `qᵢ, qⱼ > 0` is a cluster point,
+-- every point `y` of `S₃` with `yₖ = 0` is one.
 private lemma mapClusterPt_of_mapClusterPt_openEdge {f : (Fin 3 → ℝ) → Fin 3 → ℝ}
     {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution f x) (hpos : ∀ t, 0 ≤ t → ∀ m, 0 < x t m)
     (hsum : ∀ t, 0 ≤ t → ∑ m, x t m = 1) {i j k : Fin 3} (hij : i ≠ j) (hjk : j ≠ k)
@@ -594,8 +595,8 @@ private lemma mapClusterPt_of_mapClusterPt_openEdge {f : (Fin 3 → ℝ) → Fin
     mapClusterPt_of_mapClusterPt_edge hx hpos hsum hij hjk hik hκ hr hK hE hq hqk hqi hqj hq'k
       hq'i hq'j hq'1) hy hyk
 
--- If moreover `fₖ - fᵢ ≤ 0` near the vertex `eᵢ` (where `xⱼ, xₖ ≤ r ≤ 1/4`) and `eᵢ` is a cluster
--- point, every point `y` of `S₃` with `yₖ = 0` is one.
+-- With the vertex step: if moreover `fₖ - fᵢ ≤ 0` near the vertex `eᵢ` (where `xⱼ, xₖ ≤ r ≤ 1/4`)
+-- and `eᵢ` is a cluster point, every point `y` of `S₃` with `yₖ = 0` is one.
 private lemma mapClusterPt_of_mapClusterPt_vertex {f : (Fin 3 → ℝ) → Fin 3 → ℝ}
     {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution f x) (hpos : ∀ t, 0 ≤ t → ∀ m, 0 < x t m)
     (hsum : ∀ t, 0 ≤ t → ∑ m, x t m = 1) {i j k : Fin 3} (hij : i ≠ j) (hjk : j ≠ k)
@@ -783,8 +784,8 @@ theorem omegaLimit_heteroclinic_of_det_neg (a b : Fin 3 → ℝ) (ha : ∀ i, 0 
     simp only [rpsMatrix_mulVec, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
     linarith
-  -- Each vertex `eᵢ` that is a cluster point makes its outgoing edge cluster points, so the next
-  -- vertex too: `e₁ → e₂ → e₃ → e₁` (Lean indices `0 → 1 → 2 → 0`).
+  -- If a vertex is a cluster point, so is every point of its outgoing edge, the next vertex
+  -- included: `e₁ → e₂ → e₃ → e₁` (Lean indices `0 → 1 → 2 → 0`).
   have hκ : (0 : ℝ) < c / 2 := half_pos hc
   have E₂ : MapClusterPt ![1, 0, 0] atTop x → ∀ y, IsMixed y → y 2 = 0 →
       MapClusterPt y atTop x := fun he y hy hyk =>
