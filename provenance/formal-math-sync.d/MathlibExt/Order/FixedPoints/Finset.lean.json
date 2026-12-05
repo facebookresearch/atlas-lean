@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Order/FixedPoints/Finset.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f3e7e29f917cae7ffd01b065b17d263c1f18cf49383e25621220363cd213a70", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "0ef71b4834daa45c125327511598e0db97b5da6e", "upstream_sha256": "66f022c855afc6ac09835f624c03ef863ec8ad639b55cb96d37258a2b5569776"}
+  ]
+}
