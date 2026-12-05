@@ -425,6 +425,23 @@ private lemma nj_lt_of_side_pair (hw : ∀ e, 0 < w e) (hcompl : ∀ e, ∃ e', 
   obtain ⟨-, u4⟩ := abs_lt.mp (hDd v z (Ne.symm hzv))
   linarith
 
+omit [Fintype E] in
+/-- If the family of sides is closed under complements, `x` and `y` both lie outside `A e`, and
+every taxon outside `A e` is `x` or `y`, then some side is exactly `{x, y}`. -/
+private lemma exists_eq_pair_of_compl (hcompl : ∀ e, ∃ e', A e' = univ \ A e) {e : E}
+    {x y : X} (hx : x ∉ A e) (hy : y ∉ A e) (h : ∀ z, z ∉ A e → z = x ∨ z = y) :
+    ∃ e', A e' = {x, y} := by
+  obtain ⟨e', he'⟩ := hcompl e
+  refine ⟨e', ?_⟩
+  rw [he']
+  ext z
+  simp only [mem_sdiff, mem_univ, true_and, mem_insert, mem_singleton]
+  constructor
+  · exact h z
+  · rintro (rfl | rfl)
+    · exact hx
+    · exact hy
+
 /-- Case 2: if the branch `H` of `x` away from `y` has at least two taxa and at most one more
 than the branch `P` towards `y`, then a cherry inside `H` beats `(x, y)`. -/
 private lemma exists_nj_lt (hw : ∀ e, 0 < w e) (hne : ∀ e, (A e).Nonempty)
@@ -474,13 +491,7 @@ private lemma exists_nj_lt (hw : ∀ e, 0 < w e) (hne : ∀ e, (A e).Nonempty)
   have hJ : ((A eP).erase y).Nonempty := by
     by_contra hJ
     rw [not_nonempty_iff_eq_empty] at hJ
-    obtain ⟨e', he'⟩ := hcompl eH
-    apply hcon e'
-    rw [he']
-    ext z
-    simp only [mem_sdiff, mem_univ, true_and, mem_insert, mem_singleton]
-    constructor
-    · intro hz
+    obtain ⟨e', he'⟩ := exists_eq_pair_of_compl hcompl hxH hyH fun z hz => by
       rcases hcov z with h' | h' | h'
       · exact Or.inl h'
       · exact absurd h' hz
@@ -489,9 +500,7 @@ private lemma exists_nj_lt (hw : ∀ e, 0 < w e) (hne : ∀ e, (A e).Nonempty)
         have : z ∈ (A eP).erase y := mem_erase.mpr ⟨hzy.2, h'⟩
         rw [hJ] at this
         simp at this
-    · rintro (rfl | rfl)
-      · exact hxH
-      · exact hyH
+    exact hcon e' he'
   have hcardI : (((A eH).erase a).erase b).card + 2 = (A eH).card := by
     have h1 := card_erase_add_one (mem_erase.mpr ⟨hab.symm, hbH⟩)
     have h2 := card_erase_add_one haH
@@ -697,19 +706,11 @@ private lemma card_le_or_card_le (hcompl : ∀ e, ∃ e', A e' = univ \ A e)
         ⟨x, by simp, by simp [heQ', hxP']⟩, ⟨y, by simp, by simp [heQ', hyP']⟩,
         ⟨s, by simp, by simp [heQ', hsP']⟩⟩
   · push Not at hs
-    obtain ⟨e', he'⟩ := hcompl eH
-    apply hcon e'
-    rw [he']
-    ext z
-    simp only [mem_sdiff, mem_univ, true_and, mem_insert, mem_singleton]
-    constructor
-    · intro hz
+    obtain ⟨e', he'⟩ := exists_eq_pair_of_compl hcompl hxH hyH fun z hz => by
       by_cases hzx : z = x
       · exact Or.inl hzx
       · exact Or.inr (hs z hz hzx)
-    · rintro (rfl | rfl)
-      · exact hxH
-      · exact hyH
+    exact hcon e' he'
 
 end Main
 
@@ -761,21 +762,12 @@ theorem exists_eq_pair_of_qCriterion_min_of_abs_sub_lt {E : Type*} [Fintype E]
     have hkP : k ∉ A eP := disjoint_left.mp hdisj hkH
     have huk : u ≠ k := fun h => huH (h ▸ hkH)
     have hvk : v ≠ k := fun h => hkP (h ▸ hvP)
-    obtain ⟨eQ, heQ⟩ := hcompl eP
-    have hQ : A eQ = {u, k} := by
-      rw [heQ]
-      ext z
-      simp only [mem_sdiff, mem_univ, true_and, mem_insert, mem_singleton]
-      constructor
-      · intro hz
-        rcases hcov z with h | h | h
-        · exact Or.inl h
-        · rw [hk, mem_singleton] at h
-          exact Or.inr h
-        · exact absurd h hz
-      · rintro (rfl | rfl)
-        · exact huP
-        · exact hkP
+    obtain ⟨eQ, hQ⟩ := exists_eq_pair_of_compl hcompl huP hkP fun z hz => by
+      rcases hcov z with h | h | h
+      · exact Or.inl h
+      · rw [hk, mem_singleton] at h
+        exact Or.inr h
+      · exact absurd h hz
     exact ⟨k, huk.symm,
       nj_lt_of_side_pair hw hcompl hcompat hX hμ hd' hDsymm hD0 hDd huk huv.symm hvk hQ⟩
   by_cases hH1 : (A eH).card = 1
@@ -798,6 +790,17 @@ theorem exists_eq_pair_of_qCriterion_min_of_abs_sub_lt {E : Type*} [Fintype E]
 
 
 /-! ### Binary phylogenetic trees -/
+
+omit [DecidableEq X] in
+/-- In a binary phylogenetic tree, a dart whose side holds at least two taxa does not start at
+a taxon. -/
+private lemma fst_notMem_range_of_two_le_card {V : Type*} [Fintype V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι) (t : G.Dart)
+    (h : 2 ≤ (side G ι t.fst t.snd).card) : t.fst ∉ Set.range ι := by
+  rintro ⟨z, hz⟩
+  have := side_leaf hT (hz ▸ t.adj)
+  rw [← hz, this, Finset.card_singleton] at h
+  omega
 
 /-- The sides of the darts of a binary phylogenetic tree form a compatible binary split
 system, closed under complement and containing every trivial split. -/
@@ -842,12 +845,8 @@ private lemma side_splitSystem {V : Type*} [Fintype V] {G : SimpleGraph V}
       intro z hz hz'
       have := h hz
       simp [hz'] at this
-  · have ha : t.fst ∉ Set.range ι := by
-      rintro ⟨z, hz⟩
-      have := side_leaf hT (hz ▸ t.adj)
-      rw [← hz, this, Finset.card_singleton] at ht
-      omega
-    obtain ⟨c, e, hc, he, -, -, -, hdisj, hunion⟩ := side_eq_union hT ha t.adj
+  · obtain ⟨c, e, hc, he, -, -, -, hdisj, hunion⟩ :=
+      side_eq_union hT (fst_notMem_range_of_two_le_card hT t ht) t.adj
     exact ⟨⟨(c, t.fst), hc.symm⟩, ⟨(e, t.fst), he.symm⟩, hdisj, hunion.symm⟩
   · have h1 : G.degree (ι z) = 1 := (hT.2.2.1 (ι z)).mpr ⟨z, rfl⟩
     obtain ⟨b, hb, -⟩ := (G.degree_eq_one_iff_existsUnique_adj).mp h1
@@ -880,17 +879,9 @@ theorem exists_adj_adj_of_qCriterion_min_of_abs_sub_lt {V : Type*} [Fintype V]
   have hμ' : ∀ t : G.Dart, 2 ≤ (side G ι t.fst t.snd).card →
       2 ≤ (univ \ side G ι t.fst t.snd).card → μ ≤ w t.edge := by
     intro t h1 h2
-    have ha : t.fst ∉ Set.range ι := by
-      rintro ⟨z, hz⟩
-      have := side_leaf hT (hz ▸ t.adj)
-      rw [← hz, this, Finset.card_singleton] at h1
-      omega
-    have hb : t.snd ∉ Set.range ι := by
-      rintro ⟨z, hz⟩
-      have := side_leaf hT (hz ▸ t.adj.symm)
-      rw [← side_swap hT.1 t.adj, ← hz, this, Finset.card_singleton] at h2
-      omega
-    exact hμ t.fst t.snd t.adj ha hb
+    have h2' : 2 ≤ (side G ι t.snd t.fst).card := by rwa [side_swap hT.1 t.adj]
+    exact hμ t.fst t.snd t.adj (fst_notMem_range_of_two_le_card hT t h1)
+      (fst_notMem_range_of_two_le_card hT t.symm h2')
   obtain ⟨t, ht⟩ := exists_eq_pair_of_qCriterion_min_of_abs_sub_lt
     (fun t : G.Dart => side G ι t.fst t.snd) (fun t => w t.edge) (fun t => hw _ t.edge_mem)
     hne hcompl hcompat hbin hsingle hX hμ' (fun x y => dist_eq_sum_darts hT.1 hd x y) hDsymm
