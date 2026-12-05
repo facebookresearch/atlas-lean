@@ -29,13 +29,16 @@ earns exactly `1`, so the anonymous pricing benchmark is `1`
 lemma; the reverse inequality is `anonymousReserveBenchmark_le`
 (`tendsto_anonymousReserveBenchmark_witness`).
 
-* `sSup_generalRatios`: over finitely many independent nonnegative values with
+* `sSup_generalRatios`: over nonempty finite markets of independent nonnegative values with
   `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`;
-* `sSup_iidRatios`: the same over i.i.d. values.
+* `sSup_iidRatios`: the same over nonempty finite markets of i.i.d. nonnegative values with
+  `0 < AP < ∞`.
 
-This family approaches the supremum. Reference: Y. Jin, P. Lu, Z. G. Tang and
-T. Xiao, "Tight revenue gaps among simple mechanisms", *SIAM Journal on Computing*,
-doi:10.1137/19M126178X; §4.2 of the author version arXiv:1804.00480v2 (2020).
+This family approaches the supremum; attainment by a finite market is not claimed. The witness
+laws are not assumed regular, so sharpness for regular laws is not claimed either. Reference:
+Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+*SIAM Journal on Computing*, doi:10.1137/19M126178X; §4.2 of the author version
+arXiv:1804.00480v2 (2020).
 -/
 
 open MeasureTheory Finset Real Filter Topology
@@ -162,11 +165,17 @@ theorem anonymousPricingBenchmark_witness (N : ℕ) : anonymousPricingBenchmark 
     (le_iSup₂_of_le (2 : ℝ) (by norm_num : (0 : ℝ) ≤ 2)
       (ofReal_integral_witness_of_one_lt N (by norm_num)).ge)
 
-/-- Real value of the second-highest tail of the witness. -/
+/-- The real formula `1 - (F t ^ (N + 1) + (N + 1) (1 - F t) F t ^ N)` with
+`F = witnessCDFFun N`. At nonnegative thresholds `t` it is the probability that the second-highest
+bid of `witness N` exceeds `t` (`pi_witness_lt_secondHighestBid`). At a negative threshold with
+one bidder (`N = 0`) it is `0`, while the second-highest bid, which is then `0`, exceeds `t` with
+probability `1`. -/
 noncomputable def witnessTail (N : ℕ) (t : ℝ) : ℝ :=
   1 - (witnessCDFFun N t ^ (N + 1) +
     ((N : ℝ) + 1) * ((1 - witnessCDFFun N t) * witnessCDFFun N t ^ N))
 
+/-- For a threshold `t ≥ 0`, the second-highest bid of `witness N` exceeds `t` with probability
+`witnessTail N t`. -/
 lemma pi_witness_lt_secondHighestBid (N : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     Measure.pi (witness N) {b | t < secondHighestBid b} = ENNReal.ofReal (witnessTail N t) := by
   classical
@@ -301,19 +310,22 @@ theorem tendsto_anonymousReserveBenchmark_witness :
   rw [s1]
   exact s2.trans (hmap.symm.trans_le s3)
 
-/-- Admissible environments: independent nonnegative values with positive and finite anonymous
-pricing benchmark. -/
+/-- Admissible environments: probability laws `μ i` of independent values with `μ i (Iio 0) = 0`
+(nonnegative values) whose anonymous pricing benchmark satisfies `0 < AP < ∞`. -/
 def IsAdmissible {n : ℕ} (μ : Fin n → Measure ℝ) : Prop :=
   (∀ i, IsProbabilityMeasure (μ i)) ∧ (∀ i, μ i (Set.Iio 0) = 0) ∧
     anonymousPricingBenchmark μ ≠ 0 ∧ anonymousPricingBenchmark μ ≠ ⊤
 
-/-- All ratios `AR/AP` over admissible environments with finitely many (at least one) bidders
+/-- All ratios `AR/AP` over admissible environments with finitely many (at least one) bidders,
+that is nonempty finite markets of independent nonnegative values with `0 < AP < ∞`
 (asymmetric general setting). -/
 def generalRatios : Set ℝ≥0∞ :=
   {r | ∃ (n : ℕ) (μ : Fin (n + 1) → Measure ℝ), IsAdmissible μ ∧
     r = anonymousReserveBenchmark μ / anonymousPricingBenchmark μ}
 
-/-- All ratios `AR/AP` over admissible i.i.d. environments (i.i.d. general setting). -/
+/-- All ratios `AR/AP` over admissible i.i.d. environments with finitely many (at least one)
+bidders, that is nonempty finite markets of i.i.d. nonnegative values with `0 < AP < ∞` (i.i.d.
+general setting). -/
 def iidRatios : Set ℝ≥0∞ :=
   {r | ∃ (n : ℕ) (ν : Measure ℝ), IsAdmissible (fun _ : Fin (n + 1) => ν) ∧
     r = anonymousReserveBenchmark (fun _ : Fin (n + 1) => ν) /
@@ -338,15 +350,15 @@ lemma witness_mem_iidRatios (N : ℕ) : anonymousReserveBenchmark (witness N) �
       anonymousReserveBenchmark (witness N) / anonymousPricingBenchmark (witness N)
     rw [anonymousPricingBenchmark_witness, div_one]⟩
 
-/-- **Theorem 2 of Jin–Lu–Tang–Xiao (i.i.d. general setting).** The supremum of `AR/AP` over
-i.i.d. nonnegative value distributions is `π²/6`. -/
+/-- **Theorem 2 of Jin–Lu–Tang–Xiao (i.i.d. general setting).** Over nonempty finite markets of
+i.i.d. nonnegative values with `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`. -/
 theorem sSup_iidRatios : sSup iidRatios = ENNReal.ofReal (π ^ 2 / 6) :=
   le_antisymm (sSup_le fun _ hr => le_basel_of_mem_generalRatios (iidRatios_subset hr))
     (le_of_tendsto' tendsto_anonymousReserveBenchmark_witness fun N =>
       le_sSup (witness_mem_iidRatios N))
 
-/-- **Theorem 2 of Jin–Lu–Tang–Xiao (asymmetric general setting).** The supremum of `AR/AP`
-over finitely many independent nonnegative value distributions is `π²/6`. -/
+/-- **Theorem 2 of Jin–Lu–Tang–Xiao (asymmetric general setting).** Over nonempty finite markets
+of independent nonnegative values with `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`. -/
 theorem sSup_generalRatios : sSup generalRatios = ENNReal.ofReal (π ^ 2 / 6) :=
   le_antisymm (sSup_le fun _ hr => le_basel_of_mem_generalRatios hr)
     (le_of_tendsto' tendsto_anonymousReserveBenchmark_witness fun N =>
