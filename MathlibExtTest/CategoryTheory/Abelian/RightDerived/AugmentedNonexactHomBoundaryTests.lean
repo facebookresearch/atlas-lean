@@ -66,11 +66,16 @@ private theorem quotientCycleClass_value :
 private theorem degreeOneBoundary_value :
     F.augmentedResolutionToRightDerivedHom H.res₁.cocomplex H.res₁.ι 1
       actualDegreeOneBoundary = rawClass := by
-  haveI : QuasiIso H.res₁.ι := H.res₁.quasiIso
-  haveI : QuasiIso H.res₂.ι := H.res₂.quasiIso
-  haveI : QuasiIso H.res₃.ι := H.res₃.quasiIso
-  have h := F.augmentedResolutionToRightDerivedHom_connecting S shortExact H.diagram
-    H.res₁.ι H.res₂.ι H.res₃.ι H.lift_f H.lift_g (H.mapped_shortExact F) 0
+  have h₁ : QuasiIso H.res₁.ι := H.res₁.quasiIso
+  have h₂ : QuasiIso H.res₂.ι := H.res₂.quasiIso
+  have h₃ : QuasiIso H.res₃.ι := H.res₃.quasiIso
+  have h : (H.mapped_shortExact F).δ 0 1 rfl ≫
+        F.augmentedResolutionToRightDerivedHom H.res₁.cocomplex H.res₁.ι 1 =
+      F.augmentedResolutionToRightDerivedHom H.res₃.cocomplex H.res₃.ι 0 ≫
+        (F.rightDerivedConnecting 0).app ⟨S, shortExact⟩ :=
+    @Functor.augmentedResolutionToRightDerivedHom_connecting C _ _ _ _ _ _ F _
+      S shortExact (ShortComplex.mk H.φf H.φg H.w)
+      H.res₁.ι H.res₂.ι H.res₃.ι h₁ h₂ h₃ H.lift_f H.lift_g (H.mapped_shortExact F) 0
   have hv := ConcreteCategory.congr_hom h quotientCycleClass
   change F.augmentedResolutionToRightDerivedHom H.res₁.cocomplex H.res₁.ι 1
       actualDegreeOneBoundary =
