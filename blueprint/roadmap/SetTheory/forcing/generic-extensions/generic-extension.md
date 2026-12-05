@@ -24,9 +24,11 @@ with $v$ a $P$-name and $p \in P$, defined by recursion on rank inside the groun
 
 ## Proof depends on
 
-- [Foundation is equivalent to ∈-induction over ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
+- [Membership induction in ZF](../../axiomatic-set-theory/zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md): evaluating the canonical name gives $\check x^G=x$ (Koepke, Lemma 48).
 
-The canonical-name and generic-filter-name arguments also require recursion inside the ground model (Koepke, §6, Theorems 32 and 34; Lemma 51).
+## Expansion
+
+Separate the two recursions. Valuation of names uses well-founded recursion in the ambient universe with the filter $G$ as a parameter; it does not require $G\in M$. To obtain $\check x$ and $\dot G$ **in the ground model**, use recursion there with the forcing notion as a parameter. Koepke, §6, Theorems 32 and 34 give the conditions for agreement of recursive terms with their interpretations in a transitive model; §8, Lemma 51 uses this for the filter name. Membership induction in Lemma 48 verifies a value after the name is constructed, not the existence of the name in $M$.
 
 ## Sources
 

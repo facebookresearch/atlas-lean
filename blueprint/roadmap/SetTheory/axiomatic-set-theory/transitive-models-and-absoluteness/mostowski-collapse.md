@@ -16,7 +16,11 @@ $\pi(y) = \{\pi(x) : x \in y \cap N\}$. The pair $(\bar N, \pi)$ is the *Mostows
 
 - [Foundation is equivalent to ∈-induction over ZF without Foundation](../zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
 
-The collapse map is defined by recursion on $(N, \in)$ (Koepke, §7, proof of Theorem 37); the recursion theorem it uses has no page yet.
+Well-founded recursion on $(N,\in)$ constructs $\pi$; membership induction is then used to prove that it is injective (Koepke, §7, proof of Theorem 37).
+
+## Expansion
+
+State the well-founded recursion theorem in ZF for membership restricted to $N$. Its application must give a unique function satisfying the displayed equation on $N$, not merely an induction principle for properties of elements of $N$.
 
 ## Sources
 
