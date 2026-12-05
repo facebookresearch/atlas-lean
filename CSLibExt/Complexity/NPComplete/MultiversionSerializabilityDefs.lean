@@ -6,8 +6,52 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MULTIVERSION SERIALIZABILITY: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MultiversionSerializabilityWanted` use, moved here unchanged so
+that their proofs can import them.
+
+INSTANCE: a schedule `S` for a set `{T₁, ..., Tₙ}` of database transactions whose actions are
+atomic `read(x)`'s and `write(x)`'s of single variables.
+QUESTION: is `S` multiversion serializable, i.e., is there an interpretation for `S` that yields
+the same collection of final variable values as the standard interpretation of some serial
+schedule `S'`?
+
+Johnson's column defines an interpretation of a schedule as an assignment to each `read(x)` of
+either the output of some earlier `write(x)` or the original value of `x`; the standard
+interpretation uses the most recent value. The values follow the multistep model of
+Papadimitriou (1979, Section 7.1): the value written by a step is an uninterpreted function of
+all values its transaction read at earlier steps, and schedules are compared through the final
+values they leave under every interpretation of these functions and every initial values. This
+is the same as comparing symbolic (Herbrand) values, `Value` below: the initial value
+`init x` of a variable `x`, or `app t k args`, the function of the `k`-th step of transaction `t`
+applied to the values `args` that `t` read at its earlier steps, in order.
+
+The transactions are `0, ..., n - 1`; the schedule is a list of actions `(t, x, w)`: transaction
+`t` reads (`w = false`) or writes (`w = true`) variable `x`. Each transaction's steps are its
+actions in schedule order. Schedule positions are list indices. An interpretation is a function
+`V` from the position of each read to `some q`, the position of an earlier write of the same
+variable, or `none`, the original value. The final value of `x` is the value of the last write of
+`x` (the original value when `x` is never written). A serial schedule runs the transactions one
+after another in some order `π` (a permutation of `0, ..., n - 1`), each with its steps in their
+original order.
+
+The number `n` is encoded in binary. NP membership is unaffected: a transaction with no action in
+`S` contributes nothing to any serial schedule, so a certificate orders only the at most `|S|`
+transactions that occur in `S` (any permutation of `0, ..., n - 1` extending that order gives the
+same serial schedule), together with one position per read for `V`; symbolic values are compared
+as shared DAGs, in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 4 (1983), 286-300,
@@ -22,10 +66,6 @@ C. H. Papadimitriou, "The serializability of concurrent database updates", J. AC
 uninterpreted functions of the values the transaction read at earlier steps, and two schedules
 are equivalent when they leave the same final values under every interpretation).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

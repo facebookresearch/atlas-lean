@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Databases.FunctionalDependencies
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # KEY OF A RELATION INSTANCE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RelationInstanceKeyWanted`
+use, moved here unchanged so that their proofs can import them.
+
+INSTANCE: a relation `r`, i.e., a finite set of tuples over a set `U` of attributes, and an
+integer `K`.
+QUESTION: is there a set `X ⊆ U` of at most `K` attributes on which no two distinct tuples of
+`r` agree (a key of `r`)?
+
+The attributes are `U = {0, …, m - 1}` and attribute values are natural numbers. The relation is
+given as a list of rows, each a list of `m` values; a row is the tuple `Fin m → ℕ` (`tuple`), and
+`r` is the set of these tuples (`relation`), so a row listed twice is one tuple. "No two
+distinct tuples agree on `X`" is the functional dependency `X → U` holding in `r`, stated with
+`Cslib.Databases.FD.HoldsIn` from `CSLibExt.Databases.FunctionalDependencies`: tuples of `r`
+that agree on `X` agree everywhere, i.e., are equal. A set of attributes with this property is
+a superkey of `r`; it contains a minimal one (a key in the strict sense) of no larger
+cardinality, so asking for either gives the same question. The source's form ("a key of
+cardinality less than a given value") is the same question with the bound shifted by one.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 C. Beeri, M. Dowd, R. Fagin and R. Statman, "On the structure of Armstrong relations for
@@ -19,11 +47,6 @@ discovery", Proceedings of the VLDB Endowment 13 (2020), 2270-2283,
 doi:10.14778/3407790.3407824. The schema-level problem, keys implied by functional
 dependencies, is Garey and Johnson's [SR26] MINIMUM CARDINALITY KEY.
 -/
-module
-
-public import CSLibExt.Databases.FunctionalDependencies
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

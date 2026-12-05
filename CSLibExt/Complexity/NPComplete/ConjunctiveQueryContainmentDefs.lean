@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Databases.ConjunctiveQueries
+
+/-!
 # CONJUNCTIVE QUERY CONTAINMENT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConjunctiveQueryContainmentWanted` use, moved here unchanged so
+that their proofs can import them.
+
+INSTANCE: two conjunctive queries `Q₁ = ans(u₁) ← R₁(v₁), …, Rₘ(vₘ)` and
+`Q₂ = ans(u₂) ← S₁(w₁), …, Sₙ(wₙ)` over one relational schema, with heads of the same arity.
+QUESTION: is `Q₁` contained in `Q₂`, that is, `Q₁(D) ⊆ Q₂(D)` for every database `D`?
+
+The queries are those of `CSLibExt.Databases.ConjunctiveQueries` (`CQ`): a head tuple of
+variables and a list of body atoms `(relation, argument tuple)`, with variables and relation
+names in `ℕ` and no constants. Containment is that module's `Contained`, its assignment-level
+reading of `Q₁(D) ⊆ Q₂(D)` over all databases (`contained_iff_hom` there is the Chandra-Merlin
+homomorphism theorem). "Over one schema" is the condition that every relation name occurs with
+one arity in both queries; as in Abiteboul, Hull and Vianu, every head variable of a query
+also occurs in its body (range restriction).
+
+Constants are not part of this fragment. Abiteboul, Hull and Vianu state that the
+NP-completeness of containment remains true for single-relation tableau queries without
+constants, which lie in this fragment.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. K. Chandra and P. M. Merlin, "Optimal implementation of conjunctive queries in relational
@@ -17,11 +47,6 @@ S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley (
 Theorem 6.2.10(a) (containment of tableau queries is NP-complete, also for single-relation
 queries without constants; credited there to Chandra and Merlin).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.ConjunctiveQueries
 
 @[expose] public section
 

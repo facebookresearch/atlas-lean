@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Relation
+
+/-!
 # NON-CONTAINMENT FOR FREE B-SCHEMES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NonContainmentForFreeBSchemesWanted` use, moved here unchanged so
+that their proofs can import them.
+
+INSTANCE: two free `B`-schemes `S₁` and `S₂`, where a free `B`-scheme is a rooted, directed
+acyclic graph `G = (V, A)`, all of whose vertices have out-degree `0` (leaves) or `2` (tests),
+with the two arcs leaving a test vertex labeled `L` and `R` respectively, together with a set
+`B` of Boolean variable symbols and a label `l(v) ∈ B` for each test vertex, such that no two
+test vertices on the same directed path get the same label, and a set `F` of function symbols
+along with a label `l(v) ∈ F ∪ {Ω}` for each leaf in `V`. QUESTION: is `S₁` not "contained"
+in `S₂`, i.e., is there an assignment `t : B₁ ∪ B₂ → {L, R}` such that if the paths from the
+roots of `G₁` and `G₂` to leaf vertices determined by always leaving a test vertex `v` by the
+arc labeled `t(l(v))` terminate at leaves labeled `f₁` and `f₂` respectively, then `f₁ ≠ f₂`
+and `f₁ ≠ Ω`?
+
+Representation. A scheme is a list of vertices `0, ..., |V| - 1` with root `0`. A vertex is
+`(true, b, l, r)`, a test labeled with the variable symbol `b` whose `L`-arc goes to `l` and
+whose `R`-arc goes to `r`, or `(false, f, 0, 0)`, a leaf labeled `f`, where the function symbols
+are the positive numbers and `0` is `Ω`. Both schemes draw their symbols from `ℕ`, so a symbol
+used in both is the same symbol. "Rooted" means that every vertex is reachable from the root.
+An assignment is `t : ℕ → Bool` with `true` for `L` (its values off `B₁ ∪ B₂` are irrelevant).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +51,6 @@ containment for free single variable program schemes", Automata, Languages and
 Programming (ICALP 1978), Lecture Notes in Computer Science 62 (1978), 227-240,
 doi:10.1007/3-540-08860-1_17.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

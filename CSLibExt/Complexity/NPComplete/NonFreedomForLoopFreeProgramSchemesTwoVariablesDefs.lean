@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemesDefs
+
+/-!
 # NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES with two variables: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemesTwoVariablesWanted` use, moved
+here unchanged so that their proofs can import them.
+
+INSTANCE: finite sets `F` and `P` of function and predicate symbols, a set `X` of variables
+with `|X| = 2`, and a loop-free monadic program scheme `S` over `F`, `P` and `X` (a sequence
+of instructions `x ← f(y)`, `if p(x) then goto I_j else goto I_k` and `halt`, with no directed
+cycle in the flow graph). QUESTION: is `S` non-free, i.e., is there a directed path in the flow
+graph for `S` that can never be followed in any computation, no matter what the interpretation
+of the functions and predicates in `F` and `P` and the initial values for the variables in `X`?
+
+This is the restriction of
+`CSLibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemesDefs` to two variables.
+The instance type, the flow graph, the parent well-formedness condition and the question are
+that module's (`NonFreedomForLoopFreeProgramSchemes.NonFreedomForLoopFreeProgramSchemesInstance`,
+`NonFreedomForLoopFreeProgramSchemes.FlowArc`, `NonFreedomForLoopFreeProgramSchemes.WellFormed`,
+`NonFreedomForLoopFreeProgramSchemes.NonFreedomForLoopFreeProgramSchemesFeasible`); there `X`
+is `{0, ..., |X| - 1}` with `|X|` the third component of the instance, and `WellFormed` adds
+`|X| = 2`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +48,6 @@ H. B. Hunt III, R. L. Constable, and S. Sahni, "On the computational complexity 
 scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031, the
 journal paper of that work.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemesDefs
 
 @[expose] public section
 

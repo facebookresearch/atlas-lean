@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Databases.ConjunctiveQueries
+
+/-!
 # UNION OF CONJUNCTIVE QUERIES CONTAINMENT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.UnionOfConjunctiveQueriesContainmentWanted` use, moved here
+unchanged so that their proofs can import them.
+
+INSTANCE: two unions of conjunctive queries `U₁ = Q₁ ∪ ⋯ ∪ Qₖ` and `U₂ = Q'₁ ∪ ⋯ ∪ Q'ₗ`
+(`k, l ≥ 1`) over one relational schema, all heads of the same arity.
+QUESTION: is `U₁` contained in `U₂` over all database instances, that is,
+`U₁(D) ⊆ U₂(D)` for every database `D`, where `U(D)` is the union of the answers `Q(D)` of the
+conjunctive queries `Q` of `U`?
+
+The conjunctive queries are those of `CSLibExt.Databases.ConjunctiveQueries` (`CQ`): a head
+tuple of variables and a list of body atoms `(relation, argument tuple)`, with variables and
+relation names in `ℕ` and no constants; databases (`DB`) are finite, over the domain `ℕ`.
+Containment is read at the level of assignments, as that module's `Contained` reads
+`Q(D) ⊆ Q'(D)`: every satisfying assignment of a conjunctive query of `U₁` produces a head tuple
+that some conjunctive query of `U₂` produces under some satisfying assignment. "Over one schema"
+is the condition that every relation name occurs with one arity in all the queries; every head
+variable of a query also occurs in its body (range restriction), as in the existing statement
+`CSLibExt.Complexity.NPComplete.ConjunctiveQueryContainmentDefs`.
+
+Sagiv and Yannakakis show that `U₁ ⊆ U₂` exactly when each `Qᵢ` is contained in some `Q'ⱼ`,
+which with the Chandra-Merlin homomorphism theorem puts the problem in NP; the special case
+`k = l = 1` is conjunctive query containment, which is NP-hard.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 Y. Sagiv and M. Yannakakis, "Equivalences among relational expressions with the union and
@@ -20,11 +54,6 @@ Systems (PODS 2020), 95-112, doi:10.1145/3375395.3387645, arXiv:1906.09727 (Sect
 semantics, containment "is NP-complete for unions of conjunctive queries", credited to Sagiv and
 Yannakakis).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.ConjunctiveQueries
 
 @[expose] public section
 

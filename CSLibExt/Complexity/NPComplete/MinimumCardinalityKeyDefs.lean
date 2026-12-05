@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Databases.FunctionalDependencies
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM CARDINALITY KEY: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MinimumCardinalityKeyWanted`
+use, moved here unchanged so that their proofs can import them.
+
+INSTANCE: a set `A` of attribute names, a collection `F` of functional dependencies (ordered
+pairs of subsets of `A`), and a positive integer `M`. QUESTION: is there a key of cardinality
+`M` or less for the relational system `⟨A, F⟩`, that is, a subset `K ⊆ A` with `|K| ≤ M` such
+that `(K, A)` belongs to the closure `F*` of `F` under Armstrong's axioms?
+
+The attributes are `A = {0, ..., a - 1}`, as `Fin a`. Each functional dependency is a pair of
+attribute lists, read as the dependency `Cslib.Databases.FD` between the two attribute sets.
+`(K, A) ∈ F*` is `Cslib.Databases.IsSuperkey F K` from `CSLibExt.Databases.FunctionalDependencies`:
+the dependency `K → A` is derivable from `F` with Armstrong's axioms (`Cslib.Databases.Derives`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +40,6 @@ C. L. Lucchesi and S. L. Osborn, "Candidate keys for relations", Journal of
 Computer and System Sciences 17 (1978), 270-279,
 doi:10.1016/0022-0000(78)90009-0.
 -/
-module
-
-public import CSLibExt.Databases.FunctionalDependencies
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
