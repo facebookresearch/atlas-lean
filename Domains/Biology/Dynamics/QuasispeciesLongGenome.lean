@@ -32,11 +32,14 @@ of class `k`. Each site mutates with probability `q` per replication, into one o
 class-`k` offspring with probability `M(i, k) = P(i - B + C = k)`, for independent
 `B ∼ Bin(i, q/(κ-1))` and `C ∼ Bin(ℓ - i, q)`; `mutationMatrix` is this convolution of the two
 binomial laws, written for every real `q`. Eigen's system for the class frequencies `x` is
-`xₖ' = ∑ᵢ xᵢ f(i) M(i, k) - xₖ ∑ᵢ xᵢ f(i)` (`eigenField`), and its deterministic Moran version
-is `xₖ ↦ ∑ᵢ xᵢ f(i) M(i, k) / ∑ᵢ xᵢ f(i)`.
+`xₖ' = ∑ᵢ xᵢ f(i) M(i, k) - xₖ ∑ᵢ xᵢ f(i)`, the replicator–mutator equation
+(`Domains.Biology.Dynamics.ReplicatorMutatorSocialDilemma.replicatorMutatorField`) with the
+constant fitnesses `f`, and its deterministic Moran version is
+`xₖ ↦ ∑ᵢ xᵢ f(i) M(i, k) / ∑ᵢ xᵢ f(i)`.
 
 In the regime `ℓ → ∞`, `q → 0`, `ℓ q → a`, back mutations vanish and forward mutations become
-Poisson(`a`). For fitnesses `f : ℕ → ℝ` whose restrictions to `{0, …, ℓ}` are the finite ones,
+Poisson(`a`) (`tendsto_mutationMatrix`). For fitnesses `f : ℕ → ℝ` whose restrictions to
+`{0, …, ℓ}` are the finite ones,
 the infinite class system is `yₖ' = ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! - yₖ ∑ᵢ yᵢ f(i)`
 (`infiniteField`), with solutions `y : ℝ → ℓ¹` (`IsInfiniteSolution`); its deterministic Moran
 version is `yₖ ↦ ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! / ∑ᵢ yᵢ f(i)`. The index set `I(f)`
@@ -54,12 +57,18 @@ version is `yₖ ↦ ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! / ∑ᵢ yᵢ
 * `moran_finite_model`: for `κ ≥ 2`, `0 < q < 1` and positive fitnesses, the fixed points of the
   deterministic Moran map in the simplex are the zeros of Eigen's field, and its orbits from the
   simplex converge to `x*`.
+* `tendsto_mutationMatrix`: for `κ ≥ 2` and `a ≥ 0`, in the regime `ℓₙ → ∞`, `qₙ ∈ [0, 1]`,
+  `qₙ → 0`, `ℓₙ qₙ → a`, the entries `M(i, k)`, `i ≤ k`, converge to the Poisson weights
+  `e^{-a} a^{k-i}/(k-i)!`, and the entries `M(i, k)`, `k < i ≤ ℓₙ`, tend to `0` uniformly in `i`.
 * `existsUnique_isStationaryProb`: for `a ≥ 0` and positive fitnesses with `f(k) → 1`, every
   `i ∈ I(f)` has exactly one stationary probability vector `ρⁱ` of the infinite system with
   `ρⁱ₀ = ⋯ = ρⁱ_{i-1} = 0 < ρⁱᵢ`.
 * `isStationaryProb_leading`: for `a > 0` and positive fitnesses with `f(k) → 1`, the leading
   index `i` of a stationary probability vector has `f(j) < f(i)` for all `j > i` and
   `f(i) e^{-a} ≥ 1`, so `i ∈ I(f)` when `f(i) e^{-a} ≠ 1`.
+* `exists_recordSet_equiv_isStationaryProb`: for `a > 0` and positive fitnesses with `f(k) → 1`
+  such that `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`, the stationary
+  probability vectors are the `ρⁱ`, `i ∈ I(f)`, in bijection with `I(f)`.
 * `moran_fixed_iff_isStationaryProb`: for positive fitnesses with `f(k) → 1`, the probability
   vectors fixed by the infinite deterministic Moran map are the stationary probability vectors.
 * `isInfiniteSolution_mem_E`: for `a ≥ 0` and positive fitnesses with `f(k) → 1`, the set `E` of
@@ -77,8 +86,10 @@ version is `yₖ ↦ ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! / ∑ᵢ yᵢ
   error threshold). By `moran_finite_model` these are also the fixed points of the deterministic
   Moran map.
 
-The comparison of trajectories bounds the mean-fitness term with `∑ₖ yₖ(t) ≤ 1`, so that the
-Grönwall constant does not depend on the number of classes compared.
+The comparison of trajectories corrects a step of Dalmau's proof of Theorem 3.2 (Section 5).
+There `δ` is chosen after constants that grow with the number `n ≥ N(δ)` of classes compared.
+Here the mean-fitness term is bounded once using `∑ₖ yₖ(t) ≤ 1`, so that the Grönwall rate
+`3B + 1`, with `|f| ≤ B`, does not depend on the number of classes compared.
 
 ## Not proved here
 
@@ -87,8 +98,9 @@ Grönwall constant does not depend on the number of classes compared.
   `ρ₀ > 0` (as for `a = 1`, `f(0) = e` and `f(k) = k / (k + 3)` for `k ≥ 1`, where the stationary
   recursion has a summable solution), and the source's argument does not settle the limit.
 * The basins theorem of the infinite system (Dalmau, Theorem 3.1) and its deterministic Moran
-  analogue, which `WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted` states with the extra
-  hypothesis that `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`.
+  analogue, which `WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted` states; its last
+  clause (convergence to `0` outside every basin) has the extra hypothesis that
+  `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`.
 
 ## References
 
@@ -1827,8 +1839,8 @@ entries summing to one; write `xₙ,ₖ(m) = 0` for `k > ℓₙ`. Let `y : ℕ �
 and `k`, with `y(0)` having nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every
 `k`, then `xₙ,ₖ(m) → yₖ(m)` for every `m` and `k`.
 
-Dalmau (2017) states this, by analogy with Theorem 3.2, for `a > 0` and fitnesses with a strict
-maximum at `0`.
+Dalmau (2017) states this, by analogy with Theorem 3.2, for `a > 0` and fitnesses satisfying
+Assumption (B), `f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2 (the models (DM) and (DM∞)) and the sentence after Theorem 3.3. -/
@@ -2334,11 +2346,14 @@ write `xₙ,ₖ = 0` for `k > ℓₙ`. Let `y` solve the infinite class system w
 nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every `k`, then for every `k` and
 every `T`, `xₙ,ₖ(t) → yₖ(t)` uniformly for `t ∈ [0, T]`.
 
-Dalmau (2017), Theorem 3.2, states this for `a > 0`, `T > 0` and fitnesses with a strict
-maximum at `0`.
+Dalmau (2017), Theorem 3.2, states this for `a > 0`, `T > 0` and fitnesses satisfying
+Assumption (B), `f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
-(2017), Theorem 3.2 and its proof in Section 5. -/
+(2017), Theorem 3.2 and its proof in Section 5, corrected: there `δ` is chosen after constants
+that grow with the number `n ≥ N(δ)` of classes compared; here the mean-fitness term is bounded
+once using `∑ₖ yₖ(t) ≤ 1`, so that the Grönwall rate `3B + 1`, with `|f| ≤ B`, does not depend
+on the number of classes compared. -/
 theorem tendstoUniformlyOn_eigen_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 < q n ∧ q n < 1)
     (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
