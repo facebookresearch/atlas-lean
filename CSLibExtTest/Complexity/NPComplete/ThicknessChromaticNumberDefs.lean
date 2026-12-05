@@ -35,7 +35,7 @@ private theorem planar_of_length_le_one {n : ℕ} {es : List (ℕ × ℕ)} (h : 
     · simp only [List.mem_singleton] at h₁ h₂
       obtain ⟨-, h₁ | h₁⟩ := h₁ <;> obtain ⟨-, h₂ | h₂⟩ := h₂ <;> rw [← h₂] at h₁ <;>
         simp only [Prod.mk.injEq] at h₁ <;> obtain ⟨h₃, h₄⟩ := h₁ <;>
-        rw [Fin.ext h₃, Fin.ext h₄] <;> first | rfl | exact Set.pair_comm _ _
+        rw [Fin.ext h₃, Fin.ext h₄] <;> exact Set.pair_comm _ _
     · simp at h
 
 /-- With one class, a graph with at most one listed edge has thickness at most `1`. -/
