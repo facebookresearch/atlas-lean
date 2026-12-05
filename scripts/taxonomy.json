@@ -3458,6 +3458,7 @@
   "CSLibExt/Computability/Games/AdditiveCostRegister": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Quantitative games"},
   "CSLibExt/Computability/Games/Attractor": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity games"},
   "CSLibExt/Computability/Games/Encoded": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity games"},
+  "CSLibExt/Computability/Games/LockSharing": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "CSLibExt/Computability/Games/MatrixMultiplication": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Quantitative games"},
   "CSLibExt/Computability/Games/OmegaRealizability": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "CSLibExt/Computability/Games/Parity": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity games"},
