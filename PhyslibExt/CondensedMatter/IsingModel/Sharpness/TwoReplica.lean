@@ -92,16 +92,19 @@ lemma ofEdgeFun_add (p q : ↥G.edgeFinset → ℕ) :
   unfold ofEdgeFun
   by_cases h : e ∈ G.edgeFinset <;> simp [h]
 
+/-- For `K ≤ m`, the current `ofEdgeFun G m` is the pointwise sum of `ofEdgeFun G K` and
+`ofEdgeFun G (m - K)`. -/
+private lemma ofEdgeFun_eq_add_sub (m K : ↥G.edgeFinset → ℕ) (hK : K ≤ m) :
+    ofEdgeFun G m = fun e => (ofEdgeFun G K) e + (ofEdgeFun G (fun e => m e - K e)) e := by
+  rw [ofEdgeFun_add]
+  congr 1
+  ext i
+  exact (Nat.add_sub_cancel' (hK i)).symm
+
 lemma sources_ofEdgeFun_add (m K : ↥G.edgeFinset → ℕ) (hK : K ≤ m) :
     sources G (ofEdgeFun G m)
       = sources G (ofEdgeFun G K) ∆ sources G (ofEdgeFun G (fun e => m e - K e)) := by
-  have hsplit : ofEdgeFun G m
-      = fun e => (ofEdgeFun G K) e + (ofEdgeFun G (fun e => m e - K e)) e := by
-    rw [ofEdgeFun_add]
-    congr 1
-    ext i
-    exact (Nat.add_sub_cancel' (hK i)).symm
-  rw [hsplit, sources_add]
+  rw [ofEdgeFun_eq_add_sub G m K hK, sources_add]
 
 /-! ## B. Summability -/
 
@@ -225,19 +228,8 @@ lemma weight_split_eq_binom (β : ℝ) (J : Sym2 V → ℝ)
       = (∏ e ∈ G.edgeFinset,
           (Nat.choose ((ofEdgeFun G m) e) ((ofEdgeFun G K) e) : ℝ))
         * weight G β J (ofEdgeFun G m) := by
-  have hsplit : ofEdgeFun G m
-      = fun e => (ofEdgeFun G K) e + (ofEdgeFun G (fun e => m e - K e)) e := by
-    rw [ofEdgeFun_add]
-    congr 1
-    ext i
-    exact (Nat.add_sub_cancel' (hK i)).symm
-  rw [weight_mul_eq G β J (ofEdgeFun G K) (ofEdgeFun G (fun e => m e - K e))]
-  congr 1
-  · refine Finset.prod_congr rfl (fun e he => ?_)
-    have : (ofEdgeFun G m) e
-        = (ofEdgeFun G K) e + (ofEdgeFun G (fun e => m e - K e)) e := by rw [hsplit]
-    rw [this]
-  · rw [← hsplit]
+  rw [weight_mul_eq G β J (ofEdgeFun G K) (ofEdgeFun G (fun e => m e - K e)),
+    ofEdgeFun_eq_add_sub G m K hK]
 
 end Sharpness
 
