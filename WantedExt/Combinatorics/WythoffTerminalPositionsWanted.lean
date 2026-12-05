@@ -16,6 +16,8 @@ public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.BlockingWythoff
 public import MathlibExt.Combinatorics.WythoffMexGoldenRatio
 public import MathlibExt.Combinatorics.WythoffTerminalOneMorphic
+public import MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter
+public import MathlibExt.Combinatorics.WythoffTerminalKomakPPositions
 public import MathlibExt.Combinatorics.WythoffTerminalOnePPositions
 public import MathlibExt.Combinatorics.WythoffTerminalPositions
 public import WantedExt.NumberTheory.GeneralizedHofstadterOrderWanted
@@ -51,48 +53,6 @@ public theorem_wanted wythoffMex_tendsto_goldenRatio (ℓ : ℕ) (hℓ : 1 ≤ �
       Filter.Tendsto (fun n : ℕ => (wythoffMexB ℓ n : ℝ) / n) Filter.atTop
         (nhds (Real.goldenRatio ^ 2))
 
-
-/-- **Komak's description of the P-positions of $K^2$.** Let $\varphi$ be the golden ratio
-and $g$ the sequence of Komak et al. Let $S$ be the set of pairs $(x, y)$ of natural numbers
-with $x + y \le 2$, together with the pairs
-$(\lfloor n\varphi \rfloor + g(n) - 1, \lfloor n\varphi^2 \rfloor + g(n))$ and
-$(\lfloor n\varphi^2 \rfloor + g(n), \lfloor n\varphi \rfloor + g(n) - 1)$ for all $n \ge 0$.
-In the game $K^2$ (Wythoff's game in which the positions with $x + y \le 2$ are terminal),
-no move leads from a position in $S$ to a position in $S$, and from every position outside
-$S$ some move leads to a position in $S$.
-
-These two properties determine the set of P-positions, so the P-positions of $K^2$ are
-exactly the positions in $S$. The source omits the terminal positions $(0, 0)$ and $(1, 1)$,
-which are P-positions since no move leaves them; they are included here.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Theorem 2 (`jis-2026-26.1.6-thm-2`). -/
-public theorem_wanted komak_pPositions :
-    let S : Set (ℕ × ℕ) := {p | p.1 + p.2 ≤ 2} ∪ {p | ∃ n : ℕ,
-      p = (⌊(n : ℝ) * Real.goldenRatio⌋₊ + komakG n - 1,
-        ⌊(n : ℝ) * Real.goldenRatio ^ 2⌋₊ + komakG n) ∨
-      p = (⌊(n : ℝ) * Real.goldenRatio ^ 2⌋₊ + komakG n,
-        ⌊(n : ℝ) * Real.goldenRatio⌋₊ + komakG n - 1)}
-    (∀ x y, x ∈ S → wythoffTerminalMove 2 x y → y ∉ S) ∧
-      ∀ x, x ∉ S → ∃ y, wythoffTerminalMove 2 x y ∧ y ∈ S
-
-/-- **Hofstadter recursion for the Komak sequence.** Let $h$ be Hofstadter's $G$-sequence
-(OEIS A005206), given by $h(0) = 0$ and $h(n) = n - h(h(n - 1))$ for $n \ge 1$. The sequence
-$g$ of Komak et al. satisfies $g(0) = 1$, $g(1) = 0$, and for every $n \ge 2$,
-$g(n) = 1 - g(h(n - 1))$ if $h(n - 2) < h(n - 1)$, and $g(n) = 1$ otherwise.
-
-The source prints $g(1) = 1$. With $\varphi$ the golden ratio, $\lfloor \varphi \rfloor = 1 =
-\lfloor 0 \cdot \varphi^2 \rfloor + 1$, so the definition of $g$ gives $g(1) = 1 - g(0) = 0$,
-as in the source's table of values; the value is corrected to $g(1) = 0$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Proposition 4 (`jis-2026-26.1.6-prop-4`). -/
-public theorem_wanted komakG_hofstadter :
-    komakG 0 = 1 ∧ komakG 1 = 0 ∧ ∀ n, 2 ≤ n →
-      komakG n = if hofstadterF 2 (n - 2) < hofstadterF 2 (n - 1) then
-        1 - komakG (hofstadterF 2 (n - 1)) else 1
 
 /-- **The Komak sequence $g$ is Fibonacci-automatic.** The sequence $g$ of Komak et al. is
 Fibonacci-automatic.
