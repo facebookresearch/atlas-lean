@@ -58,8 +58,13 @@ example (A : Matrix (Fin 2) (Fin 2) ℤ) (a b : Fin 2) :
       A (Fin.cons (α := fun _ => Fin 2) a f i) (Fin.snoc (α := fun _ => Fin 2) f b i) :=
   pow_succ_apply_eq_sum_prod_cons_snoc A 1 a b
 
--- A non-example: on `Fin 2`, the relation `≠` has two cyclic words of length `2` and none of
--- length `3` (an odd cycle has no proper two-colouring).
-example : #{f : Fin 3 → Fin 2 | ∀ j : Fin 3, f j ≠ f (j + 1)} = 0 := by decide
+-- With two colours, the relation `≠` has two cyclic words of length `2` and none of length `3`
+-- (an odd cycle has no proper two-colouring): the traces of the square and the cube of the
+-- zero-one matrix of `≠` on `Fin 2`, computed through the lemma.
+example : #{f : Fin 3 → Fin 2 | ∀ j : Fin 3, f j ≠ f (j + 1)} = 0 := by
+  rw [card_cyclic_rel_eq_trace_pow (fun a b : Fin 2 => a ≠ b) 3]
+  decide
 
-example : #{f : Fin 2 → Fin 2 | ∀ j : Fin 2, f j ≠ f (j + 1)} = 2 := by decide
+example : #{f : Fin 2 → Fin 2 | ∀ j : Fin 2, f j ≠ f (j + 1)} = 2 := by
+  rw [card_cyclic_rel_eq_trace_pow (fun a b : Fin 2 => a ≠ b) 2]
+  decide

@@ -188,9 +188,9 @@ example : #{b : Fin 4 → Bool | 14 ≤ #{v : Fin 4 → Letter |
     ∀ p : Fin 4, pairingDagger.Adj (v p) (v (p + 1)) ↔ b p = true}} = 12 := by
   decide +kernel
 
-example : #{v : Fin 4 → Letter |
-    ∀ p : Fin 4, pairingDagger.Adj (v p) (v (p + 1)) ↔ p ≠ 3} = 2 := by
-  decide
+example : ∀ q : Fin 4, #{v : Fin 4 → Letter |
+    ∀ p : Fin 4, pairingDagger.Adj (v p) (v (p + 1)) ↔ p ≠ q} = 2 := by
+  decide +kernel
 
 open Real in
 example (σ : Fin (2 * (5 / 2)) ↪ Fin 5) :
