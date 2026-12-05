@@ -1640,8 +1640,8 @@ private theorem tendsto_sum_of_tendsto_coord {ℓ : ℕ → ℕ} {X : ℕ → �
           nlinarith
         linarith
 
-/-- **Convergence of the trajectories of the deterministic Moran model in the long-genome
-limit.** Let `κ ≥ 2`, `a ≥ 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`. Let
+/-- **Long-genome limit of the deterministic Moran trajectories of the quasispecies model.**
+Let `κ ≥ 2`, `a ≥ 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`. Let
 `ℓₙ → ∞` and `qₙ ∈ (0, 1)` with `qₙ → 0` and `ℓₙ qₙ → a`. For every `n` let `xₙ : ℕ → ℝ^{ℓₙ+1}`
 satisfy `xₙ,ₖ(m + 1) = ∑ᵢ xₙ,ᵢ(m) f(i) M(i, k) / ∑ᵢ xₙ,ᵢ(m) f(i)` for all `m` and `k`, where `M`
 is the class mutation matrix with parameters `κ`, `ℓₙ`, `qₙ`, with `xₙ(0)` having nonnegative
