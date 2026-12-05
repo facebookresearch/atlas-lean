@@ -19,6 +19,10 @@ enough to `x₀`, and `f x < f x₀` for every `x < x₀` close enough to `x₀`
 inequalities are reversed. Mathlib's `eventually_nhdsWithin_sign_eq_of_deriv_pos` states the same
 for a root `x₀` of `f`, in terms of `deriv f x₀`.
 
+Remark, not proved here: these conclusions do not make `f` monotone on a neighbourhood of `x₀`.
+For example, `x + 2 x² sin (1/x)`, extended by `0` at `0`, has derivative `1` at `0` and is monotone
+on no neighbourhood of `0`.
+
 ## Main results
 
 * `eventually_lt_of_hasDerivAt_pos`: for `HasDerivAt f f' x₀` with `f' > 0`, eventually
@@ -35,8 +39,7 @@ namespace MathlibExt.Analysis.Calculus
 
 /-- **Positive derivative at a point: `f` is below `f x₀` just left and above it just right.** If
 `f : ℝ → ℝ` has derivative `f' > 0` at `x₀`, then `f x₀ < f x` for every `x > x₀` close enough to
-`x₀`, and `f x < f x₀` for every `x < x₀` close enough to `x₀`. The hypothesis does not imply
-that `f` is monotone on some neighbourhood of `x₀`.
+`x₀`, and `f x < f x₀` for every `x < x₀` close enough to `x₀`.
 
 Source: derived here from `hasDerivAt_iff_tendsto_slope` and `slope_pos_iff`. -/
 theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : HasDerivAt f f' x₀)
@@ -51,8 +54,7 @@ theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : 
 
 /-- **Negative derivative at a point: `f` is above `f x₀` just left and below it just right.** If
 `f : ℝ → ℝ` has derivative `f' < 0` at `x₀`, then `f x < f x₀` for every `x > x₀` close enough to
-`x₀`, and `f x₀ < f x` for every `x < x₀` close enough to `x₀`. The hypothesis does not imply
-that `f` is monotone on some neighbourhood of `x₀`.
+`x₀`, and `f x₀ < f x` for every `x < x₀` close enough to `x₀`.
 
 Source: derived here from `eventually_lt_of_hasDerivAt_pos` applied to `-f`. -/
 theorem eventually_lt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : HasDerivAt f f' x₀)

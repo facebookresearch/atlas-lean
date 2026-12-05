@@ -101,7 +101,7 @@ when `∃ N₀, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → S N 
 Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
 evolutionary game theory", arXiv:1610.07081v1 (2016), Definition 1. -/
 def HoldsWN (S : ℕ → ℝ → Prop) : Prop :=
-  ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → S N w
+  ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ w₀ : ℝ, 0 < w₀ ∧ ∀ w : ℝ, 0 < w → w < w₀ → S N w
 
 /-- **Statement true in the Nw limit of large population and weak selection.** A statement
 `S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the Nw limit
@@ -110,7 +110,7 @@ when `∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → ∃ N₀, ∀ N ≥ N₀, S N 
 Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
 evolutionary game theory", arXiv:1610.07081v1 (2016), Definition 3. -/
 def HoldsNW (S : ℕ → ℝ → Prop) : Prop :=
-  ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → ∃ N₀ : ℕ, ∀ N ≥ N₀, S N w
+  ∃ w₀ : ℝ, 0 < w₀ ∧ ∀ w : ℝ, 0 < w → w < w₀ → ∃ N₀ : ℕ, ∀ N ≥ N₀, S N w
 
 /-- **Expansion `f ∼ g + o(w)` in the wN limit of weak selection and large population.** For
 `f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
@@ -119,8 +119,8 @@ large enough `N`, and `L N → 0` as `N → ∞`; that is, `lim_{N → ∞} lim_
 
 Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
 evolutionary game theory", arXiv:1610.07081v1 (2016), Definition 2, which reads
-`f(N, w) = g(N, w) + w R(N, w)` with `lim_{N → ∞} lim_{w → 0} R(N, w) = 0`, the selection strength
-`w` being positive throughout. -/
+`f(N, w) = g(N, w) + w R(N, w)` with `lim_{N → ∞} lim_{w → 0} R(N, w) = 0`; the selection strength
+`w` is positive throughout (Section 2). -/
 def AsympWN (f g : ℕ → ℝ → ℝ) : Prop :=
   ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
     ∃ L : ℕ → ℝ, (∀ᶠ N in atTop, Tendsto (R N) (𝓝[>] 0) (𝓝 (L N))) ∧ Tendsto L atTop (𝓝 0)
@@ -133,8 +133,8 @@ every `w > 0`, and there is `L : ℝ → ℝ` with `R N w → L w` as `N → ∞
 
 Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
 evolutionary game theory", arXiv:1610.07081v1 (2016), Definition 4, which reads
-`f(N, w) = g(N, w) + w R(N, w)` with `lim_{w → 0} lim_{N → ∞} R(N, w) = 0`, the selection strength
-`w` being positive throughout. -/
+`f(N, w) = g(N, w) + w R(N, w)` with `lim_{w → 0} lim_{N → ∞} R(N, w) = 0`; the selection strength
+`w` is positive throughout (Section 2). -/
 def AsympNW (f g : ℕ → ℝ → ℝ) : Prop :=
   ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
     ∃ L : ℝ → ℝ, (∀ᶠ w in 𝓝[>] 0, Tendsto (fun N => R N w) atTop (𝓝 (L w))) ∧
@@ -2586,11 +2586,13 @@ Source: C. Sample and B. Allen, "The limits of weak selection and large populati
 evolutionary game theory", arXiv:1610.07081v1 (2016), Definitions 1–4, Theorems 1–4, 6 and 8 and
 Corollaries 5, 7 and 9. Item 1 is Theorems 1–3 and item 2 is Theorem 4; the source states
 Theorems 1–3 and Corollaries 5, 7 and 9 for an arbitrary payoff matrix, as items 1 and 3 do.
-Outside the case `a + b = c + d`, item 3 is Corollaries 5, 7 and 9. In that case those corollaries
-take the integral `I` of the payoffs `1 + w x` to be `0`; for every `w > 0` at which the payoffs
-`1 + w x` are positive, it is `0` only when `a = c` or `b = c`, and otherwise has the sign of
-`(a - c)(c - b)`. Item 3 states the conditions that follow, derived here from Theorems 4, 6 and 8.
--/
+Outside the case `a + b = c + d`, item 3 is Corollaries 5, 7 and 9. In that case the source prints
+`ρ_A ∼ ((b - d)/2) w + o(w)` whenever `b > d` (Corollary 5), `ρ_A > 1/N` whenever `b > d`
+(Corollary 7 (i)) and `ρ_A > ρ_B` iff `b > c` (Corollary 9 (ii)); each of these fails for some such
+payoffs. Their proofs take the integral `I` of the payoffs `1 + w x` to be `0` when
+`a + b = c + d`; for every `w > 0` at which the payoffs `1 + w x` are positive, it is `0` only when
+`a = c` or `b = c`, and otherwise has the sign of `(a - c)(c - b)`. Item 3 states the conditions
+that follow, derived here from Theorems 4, 6 and 8. -/
 theorem moranGame_weakSelection_largePopulation (a b c d : ℝ) :
     AsympWN (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
         (fun N w => 1 / N + w / 6 * (a + 2 * b - c - 2 * d)) ∧
