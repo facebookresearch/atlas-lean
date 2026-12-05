@@ -22772,6 +22772,7 @@
   "WantedExt/Biology/Epidemiology/PowerLawContactProcessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Contact process on power-law random graphs"},
   "WantedExt/Biology/Epidemiology/SIRICUViabilityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "WantedExt/Biology/Epidemiology/SISLogisticExtinctionTimeWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Extinction times in the stochastic SIS logistic epidemic"},
+  "WantedExt/Biology/Epidemiology/SemiDiscreteSISStrongOrderWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic differential equation models"},
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
