@@ -177,7 +177,8 @@ theorem lyapunovIntegral_nonneg (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < 
       (mem_Ici.2 hxa) hxa
     rwa [lyapunovIntegral_self] at this
 
--- For `φ` as above, the integral is positive at every `x > 0` other than `a`.
+-- For `φ` continuous, positive and strictly increasing on `(0, ∞)` and `a > 0`, the integral is
+-- positive at every `x > 0` other than `a`.
 theorem lyapunovIntegral_pos (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
     (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) {x : ℝ} (hx : 0 < x) (hxa : x ≠ a) :
     0 < lyapunovIntegral φ a x := by
@@ -216,8 +217,8 @@ theorem abs_sub_lt_of_lyapunovIntegral_lt (hc : ContinuousOn φ (Ioi 0))
       (mem_Ici.2 (by linarith)) (by linarith : a + ε ≤ x)
     linarith
 
--- For `φ` positive and strictly increasing on `(0, ∞)`, `(x - a) (1 - φ(a) / φ(x)) ≥ 0` for
--- `x > 0`.
+-- For `φ` positive and strictly increasing on `(0, ∞)` and `a > 0`,
+-- `(x - a) (1 - φ(a) / φ(x)) ≥ 0` for `x > 0`.
 theorem mul_one_sub_div_nonneg (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0))
     (ha : 0 < a) {x : ℝ} (hx : 0 < x) : 0 ≤ (x - a) * (1 - φ a / φ x) := by
   have hφx := hp x hx
@@ -227,7 +228,7 @@ theorem mul_one_sub_div_nonneg (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMono
   · have : φ a / φ x ≤ 1 := (div_le_one hφx).2 (hm.monotoneOn ha hx h)
     nlinarith
 
--- For `φ` positive and strictly increasing on `(0, ∞)` and `ε > 0`, some `c > 0` has
+-- For `φ` positive and strictly increasing on `(0, ∞)`, `a > 0` and `ε > 0`, some `c > 0` has
 -- `c ≤ (x - a) (1 - φ(a) / φ(x))` wherever `x > 0` and `|x - a| ≥ ε`.
 theorem exists_le_mul_one_sub_div (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0))
     (ha : 0 < a) {ε : ℝ} (hε : 0 < ε) :
