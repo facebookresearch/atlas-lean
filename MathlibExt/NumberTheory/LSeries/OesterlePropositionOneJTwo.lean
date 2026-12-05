@@ -237,8 +237,7 @@ $$J_2 = \pi h \int_{\sigma-i\infty}^{\sigma+i\infty} 2^s d^{(s-1)/2} \gamma(s + 
   c_5 = 16\pi\Gamma(\tfrac32)^2\zeta(2) M^{3/2} = \frac{2\pi^4}{3} M^{3/2}.$$
 
 Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, `ζ` is Mathlib's `riemannZeta`, and
-`≤` is the order of `ComplexOrder` (so `J₂` is real). `J₂` is the integral (3.4.5) of
-`MetaMathlibExt.dominatingIntegral_le_threeIntegrals`.
+`≤` is the order of `ComplexOrder` (so `J₂` is real). `J₂` is Oesterlé's integral (3.4.5).
 
 Source: recomputed; it is Oesterlé's Proposition 1 b), J. Oesterlé, *Nombres de classes des corps
 quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323,
