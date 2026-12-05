@@ -8,8 +8,7 @@ are uniform in generalized elements and parameters.
 A bundle-theoretic differential operator of order at most $k$ from $E$ to $F$
 over $M$ is a bundle map $d:J^kE\to F$. It is linear for vector bundles
 when fibrewise linear with respect to the jet-module structure.
-The definition does not assert a fixed-order comonad or include graded
-composition or the separate nonholonomous-jet theorem.
+A fixed-order comonad is not part of this datum.
 
 ## Depends on
 
@@ -19,9 +18,12 @@ composition or the separate nonholonomous-jet theorem.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, opening of §7.3. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §7.3 (‘Bundle-theoretic differential operators’);
+  the treatment of bundle-theoretic differential operators.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  opening of §7.3. These are locators in that beta, not in the printed edition.

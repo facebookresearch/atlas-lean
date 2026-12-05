@@ -12,7 +12,6 @@ order relation or topos hypothesis is added to the KR cartesian-closed setting.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

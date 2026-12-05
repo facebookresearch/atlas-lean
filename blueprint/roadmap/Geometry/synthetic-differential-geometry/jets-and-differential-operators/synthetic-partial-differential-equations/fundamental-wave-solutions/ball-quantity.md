@@ -13,7 +13,6 @@ positivity restriction on $t$ and no subset interpretation of the ball.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

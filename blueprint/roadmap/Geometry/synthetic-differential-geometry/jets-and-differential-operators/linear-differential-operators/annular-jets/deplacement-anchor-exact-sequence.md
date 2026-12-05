@@ -7,9 +7,13 @@ finite-free charts. All statements are uniform in generalized elements and param
 
 For a locally trivial KL vector bundle, the sequence of internal
 fibrewise $R$-modules
-$$0\longrightarrow\operatorname{End}_R(E_x)
+
+$$
+0\longrightarrow\operatorname{End}_R(E_x)
   \longrightarrow A(GL(E))_x\xrightarrow{\alpha}T_xM
-  \longrightarrow0$$
+  \longrightarrow0
+$$
+
 is exact. Its left map sends $a$ to the zero-anchor deplacement
 $d\mapsto\mathrm{id}-da$; this minus sign is the source's convention.
 The module and anchor structures are those of the Kock local-coordinate
@@ -30,10 +34,12 @@ internal epimorphism; no canonical or global splitting is asserted.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.5 and (7.2.3), with the id-da convention.
-  [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  Locators are checked in the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §5.5 (‘Deplacements in groupoids’); §7.2 (‘Linear deplacements as differential operators’);
+  the treatment of linear-deplacement anchor exact sequence.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §5.5 and (7.2.3), with the id-da convention. These are locators in that beta, not in the printed edition.

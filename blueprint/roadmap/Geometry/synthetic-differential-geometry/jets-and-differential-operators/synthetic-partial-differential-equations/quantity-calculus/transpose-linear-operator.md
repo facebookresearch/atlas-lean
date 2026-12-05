@@ -13,7 +13,6 @@ A nonlinear $f\mapsto f^2$ does not give a quantity-preserving transpose.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

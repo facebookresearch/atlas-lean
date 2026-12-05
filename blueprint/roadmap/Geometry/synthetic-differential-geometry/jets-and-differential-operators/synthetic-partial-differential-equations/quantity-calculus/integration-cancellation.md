@@ -12,7 +12,6 @@ apply it to every test evaluation, so the same cancellation is valid.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

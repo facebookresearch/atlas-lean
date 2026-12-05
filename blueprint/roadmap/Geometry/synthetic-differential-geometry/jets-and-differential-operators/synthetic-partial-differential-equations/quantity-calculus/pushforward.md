@@ -13,7 +13,6 @@ Dirac quantities are the evaluations $\delta_x(f)=f(x)$.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

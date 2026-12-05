@@ -16,7 +16,6 @@ inheritance does not require an integration axiom.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

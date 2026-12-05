@@ -15,8 +15,9 @@ ball quantities. For $\ddot Q=\Delta Q$:
 These are the source's fundamental solutions, not arbitrary-data uniqueness
 or density kernels. The proof uses the sphere and ball derivative results,
 quantity-calculus inheritance, cancellation, and projection/Laplacian compatibility.
-The previously insufficient condition $\cos\pi=-1$ alone does not select a
-period: the boundary and period data required by the source's proof are explicit.
+Kock–Reyes §1 assumes $\cos\pi=-1$ and $\cos0=1$. The period-normalized data
+also impose $\sin0=\sin\pi=0$ and $2\pi$-periodicity:
+the boundary cancellations in §5 use these endpoint and period conditions.
 No order or concrete smooth model is assumed.
 
 ## Depends on

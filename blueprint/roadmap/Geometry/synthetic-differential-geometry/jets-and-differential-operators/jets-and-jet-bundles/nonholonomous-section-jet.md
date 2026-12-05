@@ -19,9 +19,17 @@ lands in the monad of total order, not necessarily first order.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §2.7, nonholonomous monads and section jets before Proposition 2.7.9. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §2.7 (‘Jets and jet bundles’);
+  the treatment of nonholonomous monads and section jets.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Combinatorics of non-holonomous jets*,
+  Czechoslovak Mathematical Journal 35(110) (1985), 419–428, §1, Proposition 1.1 (repeated first-order jets).
+  [Published article](https://users-math.au.dk/kock/CNHJ.pdf).
+  Related repeated order-one case, not the general mixed-order statement.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §2.7, nonholonomous monads and section jets before Proposition 2.7.9. These are locators in that beta, not in the printed edition.

@@ -8,10 +8,10 @@ are uniform in generalized elements and parameters.
 For manifold targets, a $k$-jet from $x$ to $y$ factors through $M_k(y)$ by
 the KL local polynomial-extension argument. Hence $k$-jets of manifolds
 compose by map composition, associatively with identity jets.
-In degree one, the existing log–exp linear-part bijection preserves
+In degree one, the log–exp linear-part bijection preserves
 composition. A 1-jet is invertible if and only if its linear part is;
 conjugating the inverse linear map by log–exp constructs the inverse jet.
-The individual linear-part bijection is not restated as a new result.
+
 
 ## Depends on
 
@@ -31,5 +31,14 @@ The individual linear-part bijection is not restated as a new result.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Propositions 2.7.4–2.7.5, the local extension argument, and Theorem 4.3.4. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §2.7 (‘Jets and jet bundles’); §4.3 (‘The log-exp bijection’);
+  the treatment of composition and invertibility of 1-jets.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Formal manifolds and synthetic theory of jet bundles*,
+  Cahiers de Topologie et Géométrie Différentielle 21(3) (1980), 227–246, §1, (1.9), and §4, finite-monad jet composition.
+  [Published article](https://tildeweb.au.dk/au76680/FMSTJB.pdf).
+  Related formal-manifold construction; its charts are $D_\infty$ with full Weil KL.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Propositions 2.7.4–2.7.5, the local extension argument, and Theorem 4.3.4. These are locators in that beta, not in the printed edition.

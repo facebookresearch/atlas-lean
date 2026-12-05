@@ -8,8 +8,7 @@ are uniform in generalized elements and parameters.
 For locally trivial KL vector bundles $E,F\to M$, a linear differential
 operator of order at most $k$ at $x$ is an internal linear morphism
 $d:(J^kE)_x\to F_x$. The operator modules form $\operatorname{Diff}^k(E,F)$
-over $M$. Only this operator notion is defined here; annular jets, symbols
-and order-extension results have their own providers.
+over $M$.
 
 ## Depends on
 
@@ -25,5 +24,9 @@ and order-extension results have their own providers.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Definition 7.1.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §7.1 (‘Linear differential operators and their symbols’);
+  the treatment of linear differential operators.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Definition 7.1.1. These are locators in that beta, not in the printed edition.

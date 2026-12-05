@@ -15,7 +15,6 @@ claim about a nonlinear test operator.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

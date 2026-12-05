@@ -27,5 +27,9 @@ without additional hypotheses, including the zero-bundle case.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Proposition 7.2.2 and its diagram-chasing proof. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §7.2 (‘Linear deplacements as differential operators’);
+  the treatment of linear deplacements form the scalar-symbol pullback.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Proposition 7.2.2 and its diagram-chasing proof. These are locators in that beta, not in the printed edition.

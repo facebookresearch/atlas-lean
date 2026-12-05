@@ -2,7 +2,7 @@
 
 In a cartesian closed category with finite limits and commutative ring
 object $R$, the extensive-quantity object on arbitrary $M$ is
-$D'_c(M)=\operatorname{Lin}_R(R^M,R)$, the native internal dual of the
+$D'_c(M)=\operatorname{Lin}_R(R^M,R)$, the internal dual of the
 pointwise module $R^M$ into the regular module. It is the internal linear-map
 equalizer inside $R^{R^M}$ and inherits pointwise module operations.
 Write $\langle T,f\rangle=T(f)$. No KL, differentiation, integration,
@@ -21,7 +21,6 @@ with the external space of Schwartz distributions is asserted.
 - [Dual](../../../../CategoryTheory/monoidal-categories/module-objects-in-cartesian-monoidal-categories/dual.md)
 
 ## Proof depends on
-
 
 ## Sources
 

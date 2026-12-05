@@ -2,10 +2,12 @@
 
 In dimension one put $S=\delta_1+\delta_{-1}$. With period-normalized
 trigonometric data, in dimension three define
+
 $$
 S(f)=\int_0^{2\pi}\int_0^\pi
 f(\cos\theta\sin\phi,\sin\theta\sin\phi,\cos\phi)\sin\phi\,d\phi\,d\theta.
 $$
+
 For homothety $H_t(x)=tx$, set $S^t=(H_t)_*S$, $S_t=t^{n-1}S^t$.
 The sphere is a quantity, not an assertion about support or a density.
 Period normalization is needed for the three-dimensional construction used
@@ -19,7 +21,6 @@ by the divergence and wave results.
 - [Order-free entire integration](../quantity-calculus/order-free-integration.md)
 
 ## Proof depends on
-
 
 ## Sources
 

@@ -9,8 +9,7 @@ For a manifold $M$, arbitrary target object $N$ and $x\in M$, a $k$-jet at
 $x$ is a map $M_k(x)\to N$, with target $j(x)$. The jets form a bundle
 $J^k(M,N)\to M$ with evaluation anchor $(x,j(x))$ and postcomposition in $N$.
 Restriction gives $J^l(M,N)\to J^k(M,N)$ for $l\ge k$, and $J^0(M,N)=M\times N$.
-The manifold-target factorization is a separate result, not part of the
-arbitrary-target definition.
+
 
 ## Depends on
 
@@ -27,6 +26,11 @@ arbitrary-target definition.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Definition 2.7.1 and Remark 7.3.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §2.7 (‘Jets and jet bundles’); §7.3 (‘Bundle-theoretic differential operators’);
+  the treatment of k-jets.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
 - A. Kock, “Formal manifolds and synthetic theory of jet bundles”, *Cahiers de Topologie et Geometrie Differentielle* 21(3) (1980), 227–246, §2, for the formal-manifold formulation. [Published scan](https://www.numdam.org/item/CTGDC_1980__21_3_227_0.pdf).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Definition 2.7.1 and Remark 7.3.1. These are locators in that beta, not in the printed edition.

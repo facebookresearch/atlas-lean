@@ -7,12 +7,13 @@ are uniform in generalized elements and parameters.
 
 For the operator of a linear deplacement $\xi$ at $x$, its 1-symbol is,
 under the canonical annular-cotangent tensor identification,
+
 $$
 \operatorname{sb}^1(D_\xi)(\psi\otimes e)=\psi(\bar\xi)e.
 $$
+
 Linearity of the transport and the KL Taylor principle give the coefficient.
-This page states the symbol formula; the associated pullback square is a
-separate theorem with its exact-sequence proof providers.
+
 
 ## Depends on
 
@@ -28,5 +29,9 @@ separate theorem with its exact-sequence proof providers.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Proposition 7.2.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §7.2 (‘Linear deplacements as differential operators’);
+  the treatment of symbol of a linear déplacement.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Proposition 7.2.1. These are locators in that beta, not in the printed edition.

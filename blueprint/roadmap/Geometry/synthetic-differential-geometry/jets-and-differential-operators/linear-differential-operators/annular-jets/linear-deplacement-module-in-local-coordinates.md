@@ -14,12 +14,18 @@ $d\mapsto(x,\tau(d),g_d)$, with $\tau\in T_xM$ and $g_0=\mathrm{id}_V$.
 Pointwise KL coefficients give a unique $A\in\operatorname{Lin}_R(V,V)$
 with $g_d(v)=v+dA(v)$. Conversely $g_d=\mathrm{id}+dA$ is invertible,
 with inverse $\mathrm{id}-dA$. Hence in this frame
-$$A(GL(E))_x\cong T_xM\times\operatorname{Lin}_R(V,V),\qquad
-  \alpha(\tau,A)=\tau.$$
-The two factors have their existing internal module structures.
+
+$$
+A(GL(E))_x\cong T_xM\times\operatorname{Lin}_R(V,V),\qquad
+  \alpha(\tau,A)=\tau.
+$$
+
+The two factors carry their internal module structures.
 If the frame changes by $h(y)$, the covariant transport becomes
 $h(\tau(d))g_dh(x)^{-1}$ and its coefficient becomes
+
 $$h(x)Ah(x)^{-1}+dh_x(\tau)h(x)^{-1}.$$
+
 Evaluation of $dh_x(\tau)$ retains all parameters. Its linearity in
 $\tau$ follows from KL for the vector space of linear maps into the KL fibre:
 the unique linear first-order part of $h$ in its chart direction.
@@ -47,6 +53,9 @@ $GL(E)$, or the manifold base, is full MR-microlinear.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.5, the constant-bundle coordinates and linear-groupoid sequence; §1.4, KL for Lin(U,U') and directional derivatives.
-  [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  Locators are checked in the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §5.5 (‘Deplacements in groupoids’); §1.4 (‘Calculus’);
+  the treatment of local module coordinates for linear deplacements.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §5.5, the constant-bundle coordinates and linear-groupoid sequence; §1.4, KL for Lin(U,U') and directional derivatives. These are locators in that beta, not in the printed edition.

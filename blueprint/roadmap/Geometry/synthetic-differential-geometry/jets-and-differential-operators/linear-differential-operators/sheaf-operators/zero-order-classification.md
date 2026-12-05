@@ -19,9 +19,12 @@ make evaluation on an extension through $e\in E_x$ independent of the choice.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Proposition 7.4.4. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §7.4 (‘Sheaf-theoretic differential operators’);
+  the treatment of zero-order sheaf operators are bundle morphisms.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Proposition 7.4.4. These are locators in that beta, not in the printed edition.

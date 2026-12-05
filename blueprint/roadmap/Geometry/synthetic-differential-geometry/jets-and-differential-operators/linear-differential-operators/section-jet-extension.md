@@ -19,9 +19,12 @@ is not an assertion of global section extension or softness.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §7.1, the extension principle before Lemma 7.1.5. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §7.1 (‘Linear differential operators and their symbols’);
+  the treatment of local extension between section-jet orders.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §7.1, the extension principle before Lemma 7.1.5. These are locators in that beta, not in the printed edition.
