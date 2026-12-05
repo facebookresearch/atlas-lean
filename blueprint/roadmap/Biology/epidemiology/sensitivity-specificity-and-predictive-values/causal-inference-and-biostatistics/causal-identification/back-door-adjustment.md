@@ -17,7 +17,7 @@ When $Z$ is empty, the sum has one term (the empty assignment, of mass one). A z
 
 The criterion is a finite decision procedure on the original graph. Mark the ancestors of $Z$, including $Z$, by following arrows backwards. Reject if any member of $A$ is marked (a forbidden descendant lies in $Z$). For each pair $(i,j)\in A\times B$, enumerate simple skeleton paths from $i$ starting through a **parent** of $i$ and ending at $j$. Reject on the first path for which every interior collider is marked and every interior noncollider is outside $Z$; accept if there is no such path. A direct incoming edge from $j$ has no interior blocker. The enumeration terminates after paths of at most $|V|-1$ edges. It tests this sufficient criterion, not every way to identify an effect; no linear running-time claim is made. Check the observed support separately.
 
-For a two-treatment example take edges $Z\to A_1$, $Z\to A_2$, $Z\to B$, $A_1\to B$, $A_2\to B$. Adjusting for $Z$ blocks the incoming paths for both treatments. If $A_1=A_2$ almost surely within each stratum, a mixed assignment such as $(1,0)$ is unsupported even if both values of each individual treatment occur. Passing the graph test does not fix this.
+For a two-treatment example use the arrows $Z\to A_1$, $Z\to B$, $A_1\to A_2$ and $A_2\to B$, with a single binary covariate $Z$. Conditioning on $Z$ blocks the incoming paths to $B$ from either treatment. In each stratum give $A_1$ positive probability of both values and let $A_2$ copy $A_1$. Both treatment coordinates then have both values within every positive-mass stratum, but their mixed assignment $(1,0)$ never occurs. Passing the graph test does not fix this.
 
 ## Proof
 
