@@ -426,6 +426,40 @@ public theorem sumDistinctPartsModEq_triangular_eq_distinct_half (m r n : ℕ)
   refine hc.trans (sum_congr rfl fun j _ => ?_)
   rw [coeff_distinct_expand]
 
+/-- **Signed triangular sum of $s_m$ and distinct partitions.** Let $m \ge 1$ and $n$ be natural
+numbers. Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in
+partitions of $k$, $q(k)$ for the number of partitions of $k$ into distinct parts, and
+$\tilde q(\ell)$ for $q(\ell/2)$ when $\ell$ is even and for $0$ when $\ell$ is odd. Then
+$$
+\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{k(k+1)/2} s_m\bigl(n - k(k+1)/2\bigr)
+= \sum_{j \ge 0,\ mj \le n} j\, \tilde q(n - mj).
+$$
+
+The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
+$mj \le n$ no longer bounds $j$ in the paper's sum.
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 7 (`integers-2024-A15-thm-7`). -/
+public theorem sumDistinctPartsMultAtLeast_triangular_eq_distinct_half (m n : ℕ)
+    (hm : 0 < m) :
+    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ (k * (k + 1) / 2) * (sumDistinctPartsMultAtLeast m (n - k * (k + 1) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
+          (j : ℤ) *
+            if Even (n - m * j) then ((Nat.Partition.distincts ((n - m * j) / 2)).card : ℤ)
+            else 0 := by
+  -- The two partition expansions have the same shifts, with weights `m * j` and `j`.
+  have hscale (t : ℕ) : sumDistinctPartsModEq m 0 t = m * sumDistinctPartsMultAtLeast m t := by
+    rw [sumDistinctPartsModEq_eq_sum_partition m 0 t hm,
+      sumDistinctPartsMultAtLeast_eq_sum_partition m t hm, Finset.mul_sum]
+    simp only [Nat.add_zero, Nat.mul_assoc]
+  have h := sumDistinctPartsModEq_triangular_eq_distinct_half m 0 n hm
+  simp only [Nat.add_zero, hscale, Nat.cast_mul, mul_assoc] at h
+  apply mul_left_cancel₀ (show (m : ℤ) ≠ 0 by exact_mod_cast hm.ne')
+  rw [Finset.mul_sum, Finset.mul_sum]
+  exact (Finset.sum_congr rfl fun _ _ => mul_left_comm _ _ _).trans h
+
 namespace sumDistinctPartsModEq_triangular_eq_distinct_half
 
 -- Multiply the two product identities and clear the first and second Euler factors.
