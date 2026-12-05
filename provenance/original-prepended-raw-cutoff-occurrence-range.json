@@ -1,0 +1,12 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalPrependedCutoffCells.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalPrependedCutoffClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19824",
+  "source_credit": "Original Formal-Math cellular localization contributors. Original attribution and license retained.",
+  "adaptation": "Port the original raw cutoff range using Atlas\u2019s existing WithTop relative completion and actual normalized occurrence equivalence. The new paths are absent at the current Formal-Math sync pin.",
+  "validation": "Focused Lean 4.36 producer and importing client; seven standard-only declaration axiom readbacks."
+}
