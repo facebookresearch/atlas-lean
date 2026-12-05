@@ -91,26 +91,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.Enumerative.NColorCompositionsWanted
 
-/-- **Double-sum formula for n-color compositions with two consecutive colors.** Let $b \ge 1$
-and $n \ge 1$ be natural numbers, and let $\operatorname{cco}_{b,b+1}(n)$ be the number of
-$n$-color compositions of $n$ in which every part has color $b$ or $b+1$. Then
-$$\operatorname{cco}_{b,b+1}(n) = \sum_{m=1}^{n} \sum_{i=0}^{n-bm}
-\binom{i+m-1}{m-1} \binom{m}{n-bm-i},$$
-where the upper limit $n - bm$ is read as $0$ when $bm > n$, and every term with $bm + i > n$
-is $0$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 1. -/
-theorem_wanted ccoAllowed_eq_sum (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    ccoAllowed b n =
-      ∑ m ∈ Finset.Icc 1 n,
-        ∑ i ∈ Finset.Icc 0 (n - b * m),
-          if b * m + i ≤ n then
-            Nat.choose (i + m - 1) (m - 1) *
-              Nat.choose m (n - b * m - i)
-          else 0
-
 /-- **Fibonacci identity for n-color compositions with colors 3 and 4.** For a natural number
 $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions of $m$ in which
 every part has color $3$ or $4$, and let $F_k$ be the Fibonacci numbers with $F_0 = 0$ and
