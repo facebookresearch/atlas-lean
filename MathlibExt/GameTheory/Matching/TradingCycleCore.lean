@@ -11,9 +11,9 @@ module
 public import MathlibExt.GameTheory.Matching.TopTradingCycles
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
-/-! TTC core argument with endowed houses. Any weakly improving reassignment to i
-must use the house of a donor who leaves no later than i; if i strictly improves, the
-donor leaves strictly earlier. The sum of leaving rounds is invariant under a permutation. -/
+/-! In a finite Shapley–Scarf market with strict preferences, the top trading cycles allocation
+belongs to the strict core (Roth and Postlewaite, 1977, Theorem 2), hence also to the weak core.
+The proof compares exit rounds when a coalition reallocates its original houses. -/
 @[expose] public section
 
 namespace MathlibExt.GameTheory.Matching.HousingMarket
@@ -35,8 +35,8 @@ private theorem round_lt_of_improvement {i j : A} (h
   · have rev := (M.ttcAssign_best i (remaining_of_le_round M hle) he).1
     exact (M.pref i).irrefl _ ((M.pref i).trans rev h)
 
-/-- With strict preferences, even weak improvement for every member and strict improvement
-for one member cannot be achieved by a coalition permuting its original houses. -/
+/-- No coalition can weakly block the top trading cycles allocation using its original houses:
+all weakly gaining with one strict gain is impossible (Roth and Postlewaite, 1977, Theorem 2). -/
 theorem ttcAllocation_mem_strictCore : M.ttcAllocation ∈ M.strictCore := by
   classical
   rintro S ⟨_, σ, hall, i, hi⟩
@@ -50,8 +50,8 @@ theorem ttcAllocation_mem_strictCore : M.ttcAllocation ∈ M.strictCore := by
     Finset.sum_lt_sum (fun j _ => key j) ⟨i, Finset.mem_univ _, round_lt_of_improvement M hi⟩
   exact (ne_of_lt sumlt) (Equiv.sum_comp σ (fun j : S => M.ttcRound j))
 
-/-- In particular Gale's algorithm produces a member of Shapley and Scarf's core (no
-coalition can strictly improve the lot of every one of its members). -/
+/-- The top trading cycles allocation is in the Shapley–Scarf weak core: no coalition can permute
+its original houses so that every member strictly improves. -/
 theorem ttcAllocation_mem_weakCore : M.ttcAllocation ∈ M.weakCore :=
   M.strictCore_subset_weakCore (ttcAllocation_mem_strictCore M)
 

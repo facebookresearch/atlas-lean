@@ -100,5 +100,17 @@ theorem actual_trades : market.ttcAssign = ![0,2,1] := by
   · rw [r₁,rem_one,second_one]; rfl
   · rw [r₂,rem_one,second_two]; rfl
 
+private theorem allocation_eq_swap : market.ttcAllocation = Equiv.swap (1 : Fin 3) 2 := by
+  apply Equiv.ext
+  intro i
+  rw [market.ttcAllocation_apply, actual_trades]
+  exact (by decide : ∀ j : Fin 3, (![0, 2, 1] : Fin 3 → Fin 3) j = Equiv.swap 1 2 j) i
+
+/-- The two-round allocation that swaps `1` and `2` belongs to both cores. -/
+example : Equiv.swap (1 : Fin 3) 2 ∈ market.strictCore ∧
+    Equiv.swap (1 : Fin 3) 2 ∈ market.weakCore := by
+  rw [← allocation_eq_swap]
+  exact ⟨market.ttcAllocation_mem_strictCore, market.ttcAllocation_mem_weakCore⟩
+
 #print axioms actual_trades
 end MatchingMarketsHousing
