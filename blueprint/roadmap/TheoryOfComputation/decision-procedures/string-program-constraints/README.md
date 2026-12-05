@@ -26,8 +26,6 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Separability of straight-line string constraints](separability-of-straight-line-string-constraints.md)
 - [Acyclic subword constraints with transducers](acyclic-subword-constraints-with-transducers.md)
 - [Regular, length and string-to-number constraints over binary strings](regular-length-and-string-to-number-constraints.md)
-- [Leftmost and longest matching](is-leftmost-longest-match.md)
-- [Defining equations of leftmost-longest replaceAll](replace-all-spec.md)
 - [Enabled front](enabled-front.md)
 - [Budget advance lt](budget-advance-lt.md)
 - [Enabled nodup](enabled-nodup.md)
