@@ -9,23 +9,28 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.FisherInformation
+public import Mathlib.Probability.Distributions.Exponential
 import MathlibExt.Probability.Distributions.ExponentialMoments
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Fisher information of exponential laws with a varying rate
 
-For a rate function `r : ℝ → ℝ`, the functions `x ↦ r(θ) e^{-r(θ) x}` are the densities, with
-respect to Lebesgue measure on `(0, ∞)`, of the exponential laws of rate `r(θ)`. This file shows
-that each is a probability density when `r(θ) > 0`, and that the Fisher information of the
-family at `θ` is `(r'(θ) / r(θ))²` when moreover `r` has derivative `r'(θ)` at `θ`.
+For a rate function `r : ℝ → ℝ` and `θ` with `r(θ) > 0`, `x ↦ r(θ) e^{-r(θ) x}` is the density,
+with respect to Lebesgue measure on `(0, ∞)`, of the exponential law of rate `r(θ)`. This file
+shows that, for every value of `r(θ)`, the measure with density `x ↦ r(θ) e^{-r(θ) x}` on
+`(0, ∞)` is Mathlib's `ProbabilityTheory.expMeasure (r θ)`, and that when `r(θ) > 0` and `r` has
+derivative `r'(θ)` at `θ`, the family `θ' ↦ (x ↦ r(θ') e^{-r(θ') x})` has Fisher information
+`(r'(θ) / r(θ))²` at `θ`.
 
 ## Main results
 
-* `isProbabilityMeasure_lawOf_exponential`: for `r(θ) > 0`, the measure with density
-  `x ↦ r(θ) e^{-r(θ) x}` on `(0, ∞)` is a probability measure.
+* `lawOf_exponential_eq_expMeasure`: for every rate function `r` and every `θ`, the measure with
+  density `x ↦ r(θ) e^{-r(θ) x}` with respect to Lebesgue measure on `(0, ∞)` is
+  `ProbabilityTheory.expMeasure (r θ)`.
 * `fisherInformation_exponential`: for `r(θ) > 0` and `r` with derivative `r'` at `θ`, the
-  family `x ↦ r(θ) e^{-r(θ) x}` has Fisher information `(r' / r(θ))²` at `θ`.
+  family of functions `x ↦ r(θ') e^{-r(θ') x}` on `(0, ∞)` has Fisher information
+  `(r' / r(θ))²` at `θ`.
 
 ## References
 
@@ -39,33 +44,34 @@ namespace MathlibExt.Probability.Statistics.FisherInformation
 
 open MeasureTheory Set Real
 
-/-- The density `x ↦ r e^{-r x}` is integrable on `(0, ∞)` for `r > 0`. -/
-private lemma integrableOn_exponential {r : ℝ} (hr : 0 < r) :
-    IntegrableOn (fun x => r * exp (-(r * x))) (Ioi 0) := by
-  have h : IntegrableOn (fun x => r * exp (-r * x)) (Ioi 0) :=
-    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hr) 0).const_mul r
-  simpa only [neg_mul] using h
-
-/-- **Exponential densities with a varying rate integrate to one.** For a rate function
-`r : ℝ → ℝ` and a parameter `θ` with `r θ > 0`, the measure with density `x ↦ r θ e^{-r θ x}`
-with respect to Lebesgue measure on `(0, ∞)` is a probability measure.
+/-- **The law with an exponential density is Mathlib's exponential law.** For every rate
+function `r : ℝ → ℝ` and every `θ`, with no condition on the sign of `r θ`, the measure with
+density `x ↦ r θ e^{-r θ x}` with respect to Lebesgue measure on `(0, ∞)` (`lawOf`) is
+`ProbabilityTheory.expMeasure (r θ)`, Mathlib's exponential law of rate `r θ` when `r θ > 0`.
 
 Source: derived here. -/
-theorem isProbabilityMeasure_lawOf_exponential {r : ℝ → ℝ} {θ : ℝ} (hr : 0 < r θ) :
-    IsProbabilityMeasure
-      (lawOf (volume.restrict (Ioi 0)) (fun θ x => r θ * exp (-(r θ * x))) θ) := by
-  have := ProbabilityTheory.isProbabilityMeasure_expMeasure hr
-  have h := ProbabilityTheory.integral_expMeasure_eq_setIntegral hr (fun _ => 1)
-  simp only [mul_one, integral_const, smul_eq_mul, probReal_univ] at h
-  constructor
-  rw [lawOf, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal (integrableOn_exponential hr)
-      (ae_of_all _ fun x => (mul_pos hr (exp_pos _)).le), ← h, ENNReal.ofReal_one]
+theorem lawOf_exponential_eq_expMeasure (r : ℝ → ℝ) (θ : ℝ) :
+    lawOf (volume.restrict (Ioi 0)) (fun θ x => r θ * exp (-(r θ * x))) θ =
+      ProbabilityTheory.expMeasure (r θ) := by
+  rw [lawOf, ← withDensity_indicator measurableSet_Ioi, ProbabilityTheory.expMeasure,
+    ProbabilityTheory.gammaMeasure]
+  refine withDensity_congr_ae ?_
+  -- Mathlib's density is the same function on `Ici 0`, which differs from `Ioi 0` by a point.
+  have h : ProbabilityTheory.gammaPDF 1 (r θ) =
+      (Ici 0).indicator fun x => ENNReal.ofReal (r θ * exp (-(r θ * x))) := by
+    funext x
+    by_cases hx : 0 ≤ x
+    · rw [indicator_of_mem (mem_Ici.mpr hx)]
+      exact ProbabilityTheory.exponentialPDF_of_nonneg hx
+    · rw [indicator_of_notMem (by simpa using hx)]
+      exact ProbabilityTheory.exponentialPDF_of_neg (not_le.mp hx)
+  rw [h]
+  exact indicator_ae_eq_of_ae_eq_set Ioi_ae_eq_Ici
 
-/-- **Fisher information of exponential laws with a varying rate.** For a rate function
-`r : ℝ → ℝ` with derivative `r'` at `θ` and `r θ > 0`, the family of densities
-`x ↦ r θ e^{-r θ x}` with respect to Lebesgue measure on `(0, ∞)` has Fisher information
-`(r' / r θ)²` at `θ`.
+/-- **Fisher information of the exponential model with a varying rate.** For a rate function
+`r : ℝ → ℝ` with derivative `r'` at `θ` and `r θ > 0`, the family of functions
+`x ↦ r θ' e^{-r θ' x}` (`θ' ∈ ℝ`) on `(0, ∞)` has Fisher information `(r' / r θ)²` at `θ`, as
+`fisherInformation` with respect to Lebesgue measure on `(0, ∞)` defines it.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Example 1, for the rate `r θ = θ`, with information `1 / θ²`; the

@@ -43,8 +43,9 @@ Let `b₀, w, c₀, κ > 0`, `u` real and `σ ≠ 0`, and put `ξ₁ = 1/κ² + 
   `b₀ = 1`, since then `θ₊ = 0` gives `x = 0`. The last case corrects Proposition 3.3 of the
   source, which claims two nontrivial fixed points whenever `ξ₁ > 0`;
 * every nontrivial equilibrium has `x = ln b(θ) / c_u(θ) = θ / (κ w² c_u(θ))`, so `x > 0` iff
-  `θ > 0`; `θ₋ < 0`, so the equilibrium with `θ = θ₋` has `x < 0`, as has the one for `ξ₁ = 0`;
-  and an equilibrium with `x > 0` exists iff `b₀ > 1`, and it is then unique, with `θ = θ₊`.
+  `θ > 0`; for `ξ₁ ≥ 0`, `θ₋ < 0`, so the equilibrium with `θ = θ₋` has `x < 0`, as has the one
+  for `ξ₁ = 0`; and an equilibrium with `x > 0` exists iff `b₀ > 1`, and it is then unique, with
+  `θ = θ₊`.
 
 Under the same hypotheses, the information index `I(θ) = 1/w² + κ² Γ_u(θ)`, with
 `Γ_u = b / c_u`, which the source calls the Fisher information of the system, satisfies:
@@ -75,9 +76,9 @@ whenever `b₀, c₀ > 0` and every `wᵢ ≠ 0`.
 
 * `Model.equilibria_and_informationIndex`: for `b₀, w, c₀, κ > 0`, `u` real and `σ ≠ 0`, the
   statements above on the equilibria and on `I`, and, for every `n`-trait model with
-  `b₀, c₀ > 0` and every `wᵢ ≠ 0`, the positive definiteness of the index matrix. The Fisher
-  information of the normalized density comes from
-  `MathlibExt.Probability.Statistics.FisherInformation.fisherInformation_exponential`.
+  `b₀, c₀ > 0` and every `wᵢ ≠ 0`, the positive definiteness of the index matrix. The normalized
+  density and its Fisher information come from `lawOf_exponential_eq_expMeasure` and
+  `fisherInformation_exponential` in `MathlibExt.Probability.Statistics.FisherInformation`.
 
 ## Conventions
 
@@ -477,8 +478,8 @@ and `I` for `birthRate`, `competition`, `fitness`, `birthCompetitionRatio` and
    `E = {P(θ₋)}`, which has exactly one element.
 6. Every `(x, θ) ∈ E` has `x = ln b(θ) / c_u(θ)` and `x = θ / (κ w² c_u(θ))`, and `x > 0` iff
    `θ > 0`.
-7. `θ₋ < 0`; every `(x, θ) ∈ E` with `θ = θ₋` has `x < 0`; and if `ξ₁ = 0`, every
-   `(x, θ) ∈ E` has `x < 0`.
+7. If `ξ₁ ≥ 0`, then `θ₋ < 0`; every `(x, θ) ∈ E` with `θ = θ₋` has `x < 0`; and if `ξ₁ = 0`,
+   every `(x, θ) ∈ E` has `x < 0`.
 8. Some `(x, θ) ∈ E` has `x > 0` iff `b₀ > 1`; and if `b₀ > 1`, the elements of `E` with `x > 0`
    form the set `{P(θ₊)}`.
 
@@ -502,12 +503,16 @@ integrals, and let `q(θ, x) = c_u(θ) exp(-c_u(θ) x)`. Then:
     positive definite at every trait vector `Θ`.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
-arXiv:2403.05044 (2024): item 1 makes precise the fixed-point equations (3.2); items 2–4 and
-the first formula in item 6 are Proposition 3.3; item 5 corrects that proposition, which claims
-two nontrivial fixed points whenever `ξ₁ > 0`; items 9 and 10 are Theorem 3.1, with its proof
-in Appendix A1 and the formula for `I` in Appendix A2; item 14 is Corollary 3.2; and the matrix
-in item 15 is that of Theorem 3.6. The second formula in item 6, items 7, 8 and 11–13, and the
-positive definiteness in item 15 are derived here. -/
+arXiv:2403.05044 (2024). Item 1 is the fixed-point system (3.2) with its second equation
+corrected: the source prints `1/b(θ) = c_u'(θ) x` for `b'(θ)/b(θ) = c_u'(θ) x`, which is
+`∂_θ ln G(x, θ) = 0`. Items 2–4 and the first formula in item 6 are Proposition 3.3, which prints
+`θ_*/(2w²)` for `θ_*²/(2w²)` in `x_*` and `√ξ₀` for `√ξ₁`, and cites system (3.7) for (3.1) in
+its first case; item 5 corrects that proposition, which claims two nontrivial fixed points
+whenever `ξ₁ > 0`. Item 10 is Theorem 3.1, which prints `ω` for `w`, with its proof in
+Appendix A1, and item 9 is the formula for `I` in Appendix A2. Corollary 3.2 gives the maximizer
+`w²κ` and the value `I(w²κ)` of item 14. The matrix in item 15 is that of Theorem 3.6. The
+second formula in item 6, items 7, 8 and 11–13, the strict inequality in item 14 and the positive
+definiteness in item 15 are derived here. -/
 theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (hw : 0 < M.w)
     (hc₀ : 0 < M.c₀) (hκ : 0 < M.κ) (hσ : M.σ ≠ 0) :
     let ξ₁ := 1 / M.κ ^ 2 + 2 * M.w ^ 2 * Real.log M.b₀
@@ -526,7 +531,7 @@ theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (
         E.ncard = 1) ∧
       (∀ p ∈ E, p.1 = Real.log (M.birthRate p.2) / M.competition p.2 ∧
         p.1 = p.2 / (M.κ * M.w ^ 2 * M.competition p.2) ∧ (0 < p.1 ↔ 0 < p.2)) ∧
-      θm < 0 ∧ (∀ p ∈ E, p.2 = θm → p.1 < 0) ∧ (ξ₁ = 0 → ∀ p ∈ E, p.1 < 0) ∧
+      (0 ≤ ξ₁ → θm < 0) ∧ (∀ p ∈ E, p.2 = θm → p.1 < 0) ∧ (ξ₁ = 0 → ∀ p ∈ E, p.1 < 0) ∧
       ((∃ p ∈ E, 0 < p.1) ↔ 1 < M.b₀) ∧ (1 < M.b₀ → {p ∈ E | 0 < p.1} = {pt θp})) ∧
     ((∀ θ, M.birthCompetitionRatio θ =
         M.b₀ / M.c₀ * exp (-(θ ^ 2 / (2 * M.w ^ 2)) + M.κ * (θ - M.u))) ∧
@@ -584,6 +589,8 @@ theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (
         rw [h]
         simp only [θm]
         ring
+  -- `√ξ₁ ≥ 0` holds for every `ξ₁` (`Real.sqrt` is `0` on negative numbers); the statement
+  -- uses `θ₋ < 0` only for `ξ₁ ≥ 0`.
   have hθm : θm < 0 := by
     have : 0 ≤ √ξ₁ := Real.sqrt_nonneg _
     simp only [θm]
@@ -628,9 +635,9 @@ theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (
     have hc := (M.competition_pos hc₀ θ).ne'
     rw [fisherInformation_exponential (M.hasDerivAt_competition θ) (M.competition_pos hc₀ θ)]
     field_simp
-  refine ⟨⟨fun x θ => M.mem_nontrivialEquilibria_iff_fitness hσ x θ, ?_, ?_, ?_, ?_, ?_, hθm,
-    ?_, ?_, ?_, ?_⟩, ⟨M.birthCompetitionRatio_eq, ?_, M.integral_fitness hc₀, ?_, ?_, ?_,
-    hFI, ?_, ?_, M.integral_deriv_deriv_log_fitness hb₀ hc₀, ?_,
+  refine ⟨⟨fun x θ => M.mem_nontrivialEquilibria_iff_fitness hσ x θ, ?_, ?_, ?_, ?_, ?_,
+    fun _ => hθm, ?_, ?_, ?_, ?_⟩, ⟨M.birthCompetitionRatio_eq, ?_, M.integral_fitness hc₀, ?_,
+    ?_, ?_, hFI, ?_, ?_, M.integral_deriv_deriv_log_fitness hb₀ hc₀, ?_,
     fun θ hθ => M.informationIndex_lt hb₀ hw hc₀ hκ hθ, M.informationIndex_max hw⟩,
     fun n N h1 h2 h3 Θ => N.indexMatrix_posDef h1 h2 h3 Θ⟩
   -- ξ₁ < 0: no nontrivial equilibrium
@@ -809,7 +816,10 @@ theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (
     field_simp
   -- the normalized density is a probability density
   · intro θ
-    exact isProbabilityMeasure_lawOf_exponential (M.competition_pos hc₀ θ)
+    change IsProbabilityMeasure (lawOf (volume.restrict (Ioi 0))
+      (fun θ x => M.competition θ * exp (-(M.competition θ * x))) θ)
+    rw [lawOf_exponential_eq_expMeasure]
+    exact ProbabilityTheory.isProbabilityMeasure_expMeasure (M.competition_pos hc₀ θ)
   -- no strict maximizer
   · rintro ⟨θ₀, h⟩
     have := h (θ₀ + 1) (by linarith)
