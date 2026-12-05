@@ -64,24 +64,16 @@ nowhere lowering (raising) them, gives a positive (negative) derivative at every
   `MathlibExt.Probability.BinomialChain.IsAbsorbing`: the transition weights, the fixation weight
   and the conditions under which `0` and `N` absorb.
 * The rows: `MathlibExt.Probability.BinomialChain.matrix_apply`,
-  `MathlibExt.Probability.BinomialChain.sum_matrix`,
   `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow` (the generating function),
   `MathlibExt.Probability.BinomialChain.matrix_mem_rowStochastic` (for `0 ≤ ξ ≤ 1` the chain is
   stochastic), `MathlibExt.Probability.BinomialChain.matrix_zero_zero`,
   `MathlibExt.Probability.BinomialChain.matrix_last_last`,
-  `MathlibExt.Probability.BinomialChain.matrix_apply_last`,
   `MathlibExt.Probability.BinomialChain.matrix_pos` and
   `MathlibExt.Probability.BinomialChain.IsAbsorbing.mem_Icc`.
 * The fixation weight of an absorbing chain:
   `MathlibExt.Probability.BinomialChain.tendsto_pow_apply_last` (it is the absorption
-  probability at `N`), `MathlibExt.Probability.BinomialChain.fixationProb_zero`,
-  `MathlibExt.Probability.BinomialChain.fixationProb_last`,
-  `MathlibExt.Probability.BinomialChain.fixationProb_nonneg`,
-  `MathlibExt.Probability.BinomialChain.fixationProb_le_one` and
-  `MathlibExt.Probability.BinomialChain.fixationProb_eq_sum` (the first-step equations).
-* `MathlibExt.Probability.BinomialChain.le_fixationProb_of_subharmonic`,
-  `MathlibExt.Probability.BinomialChain.fixationProb_le_of_superharmonic`: comparison with sub- and
-  superharmonic functions.
+  probability at `N`), `MathlibExt.Probability.BinomialChain.fixationProb_nonneg` and
+  `MathlibExt.Probability.BinomialChain.fixationProb_le_one`.
 * `MathlibExt.Probability.BinomialChain.moran_lower_ineq`,
   `MathlibExt.Probability.BinomialChain.moran_upper_ineq`: Moran's inequalities in the frequency
   `u = i / N`; `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow_le`,
@@ -89,8 +81,7 @@ nowhere lowering (raising) them, gives a positive (negative) derivative at every
 * `MathlibExt.Probability.BinomialChain.one_sub_pow_div_le_fixationProb`,
   `MathlibExt.Probability.BinomialChain.fixationProb_le_one_sub_pow_div`: Moran's bounds for the
   fixation probability.
-* `MathlibExt.Probability.BinomialChain.monotone_pow_apply_last`,
-  `MathlibExt.Probability.BinomialChain.monotone_fixationProb`,
+* `MathlibExt.Probability.BinomialChain.monotone_fixationProb`,
   `MathlibExt.Probability.BinomialChain.strictMono_fixationProb`: monotonicity in the initial
   state.
 * `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb`,
@@ -206,12 +197,8 @@ private theorem sum_matrix_mul (i : Fin (N + 1)) (v : Fin (N + 1) → ℝ) :
     (fun k => (N.choose k : ℝ) * ξ i ^ k * (1 - ξ i) ^ (N - k) * v (Fin.ofNat (N + 1) k))]
   exact sum_congr rfl fun j _ => by rw [Fin.ofNat_val_eq_self]; rfl
 
-/-- **The rows of a binomial chain sum to one.** For every real `ξ` and every state `i`,
-`∑_j P(i, j) = 1` for `P = matrix N ξ`.
-
-Source: the binomial theorem (`MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow` at
-`x = 1`). -/
-theorem sum_matrix (i : Fin (N + 1)) : ∑ j, matrix N ξ i j = 1 := by
+-- The rows of a binomial chain sum to one, for every real `ξ`.
+private theorem sum_matrix (i : Fin (N + 1)) : ∑ j, matrix N ξ i j = 1 := by
   have h := sum_matrix_mul_pow (ξ := ξ) i 1
   simp only [one_pow, mul_one, sub_add_cancel] at h
   exact h
@@ -242,11 +229,8 @@ Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -
 theorem matrix_last_last (h1 : ξ (Fin.last N) = 1) : matrix N ξ (Fin.last N) (Fin.last N) = 1 := by
   simp [matrix_apply, h1]
 
-/-- **The one-step weight of reaching `N`.** For every real `ξ` and every state `i`, the entry of
-`matrix N ξ` from `i` to `N` is `(ξ i)^N`.
-
-Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -/
-theorem matrix_apply_last (i : Fin (N + 1)) : matrix N ξ i (Fin.last N) = ξ i ^ N := by
+-- For every real `ξ`, the one-step weight from `i` to `N` is `(ξ i)^N`.
+private theorem matrix_apply_last (i : Fin (N + 1)) : matrix N ξ i (Fin.last N) = ξ i ^ N := by
   simp [matrix_apply]
 
 /-- **An absorbing binomial chain moves from an interior state to every state.** If `ξ`
@@ -289,19 +273,13 @@ private theorem IsAbsorbing.zero_ne_last (hξ : IsAbsorbing N ξ) :
 
 /-! ### Fixation probabilities -/
 
-/-- **An absorbing binomial chain started at `N` fixes.** If `ξ` satisfies
-`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `fixationProb N ξ N = 1`.
-
-Source: derived here; `N` absorbs (`Matrix.limUnder_pow_apply_self_of_absorbing`). -/
-theorem fixationProb_last (hξ : IsAbsorbing N ξ) : fixationProb N ξ (Fin.last N) = 1 :=
+-- An absorbing binomial chain started at `N` fixes.
+private theorem fixationProb_last (hξ : IsAbsorbing N ξ) : fixationProb N ξ (Fin.last N) = 1 :=
   Matrix.limUnder_pow_apply_self_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last)
 
-/-- **An absorbing binomial chain started at `0` never reaches `N`.** If `ξ` satisfies
-`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `fixationProb N ξ 0 = 0`.
-
-Source: derived here; `0` absorbs (`Matrix.limUnder_pow_apply_eq_zero_of_absorbing`). -/
-theorem fixationProb_zero (hξ : IsAbsorbing N ξ) : fixationProb N ξ 0 = 0 :=
+-- An absorbing binomial chain started at `0` never reaches `N`.
+private theorem fixationProb_zero (hξ : IsAbsorbing N ξ) : fixationProb N ξ 0 = 0 :=
   Matrix.limUnder_pow_apply_eq_zero_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_zero_zero hξ.zero) hξ.zero_ne_last
 
@@ -335,26 +313,16 @@ theorem tendsto_pow_apply_last (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
   Matrix.tendsto_pow_apply_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last) i
 
-/-- **First-step equations of the fixation weight.** If `ξ` satisfies
-`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then at every state `i`,
-`fixationProb N ξ i = ∑_j P(i, j) fixationProb N ξ j` for `P = matrix N ξ`.
-
-Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
-Section 9.2; derived here from `Matrix.limUnder_pow_apply_eq_sum_of_absorbing`. -/
-theorem fixationProb_eq_sum (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
+-- For an absorbing binomial chain, the fixation weight solves the first-step equations at every
+-- state.
+private theorem fixationProb_eq_sum (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
     fixationProb N ξ i = ∑ j, matrix N ξ i j * fixationProb N ξ j :=
   Matrix.limUnder_pow_apply_eq_sum_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last) i
 
-/-- **Subharmonic functions lie below the fixation probability.** Let `ξ` make the binomial chain
-on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`), and let
-`v : Fin (N + 1) → ℝ` satisfy `v i ≤ ∑_j P(i, j) v j` at every interior state `0 < i < N`, where
-`P = matrix N ξ`, with `v 0 ≤ 0` and `v N ≤ 1`. Then `v i ≤ fixationProb N ξ i` for every state
-`i`.
-
-Source: derived here from the comparison of subharmonic functions with harmonic extensions
-(`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`). -/
-theorem le_fixationProb_of_subharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 1) → ℝ}
+-- For an absorbing binomial chain, a function `v` with `v i ≤ ∑_j P(i, j) v j` at the interior
+-- states, `v 0 ≤ 0` and `v N ≤ 1` lies below the fixation weight.
+private theorem le_fixationProb_of_subharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 1) → ℝ}
     (hv : ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N → v i ≤ ∑ j, matrix N ξ i j * v j)
     (hv0 : v 0 ≤ 0) (hvN : v (Fin.last N) ≤ 1) (i : Fin (N + 1)) : v i ≤ fixationProb N ξ i := by
   have key := Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic
@@ -369,15 +337,9 @@ theorem le_fixationProb_of_subharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 1)
     fixationProb N ξ i * v (Fin.last N) at key
   nlinarith
 
-/-- **Superharmonic functions lie above the fixation probability.** Let `ξ` make the binomial
-chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`), and let
-`v : Fin (N + 1) → ℝ` satisfy `∑_j P(i, j) v j ≤ v i` at every interior state `0 < i < N`, where
-`P = matrix N ξ`, with `0 ≤ v 0` and `1 ≤ v N`. Then `fixationProb N ξ i ≤ v i` for every state
-`i`.
-
-Source: derived here from the comparison of superharmonic functions with harmonic extensions
-(`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`). -/
-theorem fixationProb_le_of_superharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 1) → ℝ}
+-- For an absorbing binomial chain, a function `v` with `∑_j P(i, j) v j ≤ v i` at the interior
+-- states, `0 ≤ v 0` and `1 ≤ v N` lies above the fixation weight.
+private theorem fixationProb_le_of_superharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 1) → ℝ}
     (hv : ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N → ∑ j, matrix N ξ i j * v j ≤ v i)
     (hv0 : 0 ≤ v 0) (hvN : 1 ≤ v (Fin.last N)) (i : Fin (N + 1)) : fixationProb N ξ i ≤ v i := by
   have key := Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic
@@ -584,9 +546,8 @@ with `ρ = e^{-2(1-γ)}`, `(1 - ρ^i) / (1 - ρ^N) ≤ fixationProb N ξ i` for 
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Theorem 3.4 (lower bound), proved there by optional stopping; derived here without optional
-stopping, by comparing the subharmonic function
-`(1 - ρ^j) / (1 - ρ^N)` with the fixation probability
-(`MathlibExt.Probability.BinomialChain.le_fixationProb_of_subharmonic`). -/
+stopping, by comparing the subharmonic function `(1 - ρ^j) / (1 - ρ^N)` with the fixation
+probability (`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`). -/
 theorem one_sub_pow_div_le_fixationProb (hξ : IsAbsorbing N ξ) {γ : ℝ} (hγ0 : 0 < γ)
     (hγ1 : γ < 1)
     (hlow : ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N → (i : ℝ) / (i + (N - i) * γ) ≤ ξ i)
@@ -618,9 +579,8 @@ with `θ = e^{-2(1-α)/α}`, `fixationProb N ξ i ≤ (1 - θ^i) / (1 - θ^N)` f
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Theorem 3.4 (upper bound), proved there by optional stopping; derived here without optional
-stopping, by comparing the superharmonic
-function `(1 - θ^j) / (1 - θ^N)` with the fixation probability
-(`MathlibExt.Probability.BinomialChain.fixationProb_le_of_superharmonic`). -/
+stopping, by comparing the superharmonic function `(1 - θ^j) / (1 - θ^N)` with the fixation
+probability (`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`). -/
 theorem fixationProb_le_one_sub_pow_div (hξ : IsAbsorbing N ξ) {α : ℝ} (hα0 : 0 < α)
     (hα1 : α < 1)
     (hhigh : ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N → ξ i ≤ (i : ℝ) / (i + (N - i) * α))
@@ -671,14 +631,9 @@ private theorem sum_matrix_mul_eq (i : Fin (N + 1)) (v : Fin (N + 1) → ℝ) :
         (N.choose k : ℝ) * q ^ k * (1 - q) ^ (N - k) * v (Fin.ofNat (N + 1) k)) (ξ i) :=
   sum_matrix_mul i v
 
-/-- **The `n`-step probabilities of reaching `N` increase with the initial state.** If `ξ` makes
-the binomial chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`)
-and is monotone, then for every `n ∈ ℕ`, `i ↦ Pⁿ(i, N)` is monotone, where `P = matrix N ξ`.
-
-Source: derived here, by induction on `n`, from the stochastic monotonicity of the binomial laws
-(`ProbabilityTheory.monotoneOn_sum_binomial_mul`), which T. Chumley, O. Aydogmus, A. Matzavinos
-and A. Roitershtein, arXiv:1609.00838 (2016), Proposition 3.6(ii), prove for their chain. -/
-theorem monotone_pow_apply_last (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) (n : ℕ) :
+-- For an absorbing binomial chain with monotone `ξ`, the `n`-step weights `Pⁿ(i, N)` of reaching
+-- `N` are monotone in `i`, for every `n`.
+private theorem monotone_pow_apply_last (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) (n : ℕ) :
     Monotone fun i => (matrix N ξ ^ n) i (Fin.last N) := by
   induction n with
   | zero =>
@@ -701,8 +656,9 @@ theorem monotone_pow_apply_last (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) (
 chain on `{0, …, N}` absorbing (`MathlibExt.Probability.BinomialChain.IsAbsorbing`) and is
 monotone, then `fixationProb N ξ` is monotone.
 
-Source: derived here, as the limit of the monotone functions
-`MathlibExt.Probability.BinomialChain.monotone_pow_apply_last`. -/
+Source: derived here, as the limit of the `n`-step weights `Pⁿ(i, N)`, which are monotone in `i`
+by induction on `n` and the stochastic monotonicity of the binomial laws
+(`ProbabilityTheory.monotoneOn_sum_binomial_mul`). -/
 theorem monotone_fixationProb (hξ : IsAbsorbing N ξ) (hmono : Monotone ξ) :
     Monotone (fixationProb N ξ) := fun i i' hii' =>
   le_of_tendsto_of_tendsto' (tendsto_pow_apply_last hξ i) (tendsto_pow_apply_last hξ i')
