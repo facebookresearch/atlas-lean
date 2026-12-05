@@ -8,7 +8,7 @@ $$
 r_g(s)=k_{gs}/n_{gs}\qquad(n_{gs}>0).
 $$
 
-Site calibration means $r_g(s)=s$ for every attained score at that site. Pooled calibration uses $r(s)=\sum_g k_{gs}/\sum_g n_{gs}$ wherever the total count is positive. Neither definition assumes independent draws. For a bin containing multiple distinct scores, compare its event fraction to its mean forecast; agreement of bin averages is weaker than agreement at every attained score.
+Site calibration means $r_g(s)=s$ for every attained score at that site. Pooled calibration means $r(s)=s$ at every score with positive total count, where $r(s)=\sum_g k_{gs}/\sum_g n_{gs}$. Neither definition assumes independent draws. For a bin containing multiple distinct scores, compare its event fraction to its mean forecast.
 
 ## Worked check
 
@@ -24,4 +24,4 @@ None.
 
 ## Sources
 
-- Vaicenavicius et al., [“Evaluating model calibration in classification”](https://proceedings.mlr.press/v89/vaicenavicius19a/vaicenavicius19a.pdf), AISTATS (2019), §§3.1 and 4.4, “Classical reliability diagrams.” The finite table uses the uniform empirical law, restricted to the indicated site or pooled without restriction.
+- Vaicenavicius et al., [“Evaluating model calibration in classification”](https://proceedings.mlr.press/v89/vaicenavicius19a/vaicenavicius19a.pdf), AISTATS (2019), §3.1 and §4.4, paragraph “Classical reliability diagrams.” The finite table uses the uniform empirical law, restricted to the indicated site or pooled without restriction.
