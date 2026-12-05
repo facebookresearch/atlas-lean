@@ -202,12 +202,12 @@ private abbrev lowerIso := CochainComplex.Bounded.TruncationAt.topDiskLowerIso (
 private abbrev upperIso := CochainComplex.Bounded.TruncationAt.topDiskUpperIso (b := 1) K
 
 private theorem projection_lower_positive : projection.f 0 ≫ lowerIso.inv = snd := by
-  calc
-    projection.f 0 ≫ lowerIso.inv = (raw.d 0 1 ≫ lowerIso.hom) ≫ lowerIso.inv := by
-      rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
-    _ = (raw.d 0 1 : P ⟶ N) := by
-      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    _ = snd := d_zero_one
+  have hd : (raw.d 0 1 : P ⟶ N) = snd := d_zero_one
+  change (projection.f 0 ≫ lowerIso.inv : P ⟶ N) = snd
+  erw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
+  simpa only [Category.assoc,
+    Iso.hom_inv_id, Category.comp_id]
+    using hd
 
 private theorem projection_upper_identity : projection.f 1 ≫ upperIso.inv = 𝟙 N := by
   rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_upper]
