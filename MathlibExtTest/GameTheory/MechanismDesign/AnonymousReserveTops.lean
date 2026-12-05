@@ -20,7 +20,15 @@ the shifted limit law `TRI(∞)`, the best revenue at the top is `3/4`, but rese
 earn `r / (r + 1)`: the benchmark is `1` and no reserve attains it in this instance. The public law
 `triangularInfLaw` is such a buyer: alone it earns `1/2` at the reserve `1` and `3/4` at the
 reserve `3`, so its revenue is not constant, and next to `TRI(1, r = 1)` it earns `3/4` at the
-reserve `1` and `2/3` at the reserve `2`.
+reserve `1` and `2/3` at the reserve `2`. Two such buyers earn more than `1` at the reserve `3`.
+
+A buyer with fixed value `2` pays `2` at the reserve `2` and nothing at any higher reserve. At the
+right end of `[0, 2]`, `cdfOn` takes the strict tail `0`, not the CDF value `1`. At the top atom of
+`TRI(1, r = 1)` on `[0, 1]` the two values are `1/2` and `1`. A left-end top is excluded. Two
+buyers with fixed values `1` and `3` show that at the reserve `1` both tops satisfy the conclusion
+of `exists_top_anonymousReserveRevenue_le`, the least top `1` and the top `3`, which earns more and
+is the best reserve. At a level between `1` and `3` their CDFs are `1` and `0`, and the identity
+`secondCDF_eq_one_of_single` gives probability zero for the second-highest bid exceeding it.
 -/
 
 open MeasureTheory Set
@@ -209,6 +217,132 @@ example : 1 < anonymousReserveRevenue (fun _ : Fin 2 => triangularInfLaw) 3 := b
   refine lt_of_lt_of_le ?_ le_self_add
   rw [h, ← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff (by norm_num)]
   norm_num
+
+
+-- The algebraic identity does not extend the probability claim to negative thresholds:
+-- even with just one bidder the library's nonnegative second bid exceeds `-1` on every profile.
+example : Measure.pi (fun _ : Fin 1 => Measure.dirac (2 : ℝ))
+    {b | (-1 : ℝ) < secondHighestBid b} = 1 := by
+  have hall : {b : Fin 1 → ℝ | (-1 : ℝ) < secondHighestBid b} = univ :=
+    Set.eq_univ_of_forall fun b => lt_of_lt_of_le (by norm_num) (secondHighestBid_nonneg b)
+  rw [hall, measure_univ]
+
+/-! ### Fixed values -/
+
+section Fixed
+
+lemma point_two_law : ∀ i, (point 2).IsLaw ((fun _ : Fin 1 => Measure.dirac (2 : ℝ)) i) :=
+  fun _ => ⟨zero_le_two, rfl⟩
+
+lemma tops_point_two : reserveTops (fun _ : Fin 1 => point 2) = {2} := by
+  ext v; simp [reserveTops, tops]
+
+/-- At its reserve `2` the fixed buyer qualifies and pays `2`. -/
+theorem revenue_point_two :
+    anonymousReserveRevenue (fun _ : Fin 1 => Measure.dirac (2 : ℝ)) 2 = 2 := by
+  rw [anonymousReserveRevenue_eq _ zero_le_two, ofReal_mul_pi_le_highestBid _ zero_le_two,
+    setLIntegral_congr_fun measurableSet_Ioi fun t (ht : 2 < t) =>
+      pi_lt_secondHighestBid_eq_zero_of_lt_tops (kind := fun _ : Fin 1 => point 2) point_two_law
+        (fun i j _ hj => by simp at hj) (zero_le_two.trans ht.le)
+        (by simpa [tops_point_two] using ht)]
+  simp [Measure.dirac_apply' _ measurableSet_Iio]
+
+/-- Strictly above its value the fixed buyer pays nothing. -/
+example {r : ℝ} (hr : 2 < r) :
+    anonymousReserveRevenue (fun _ : Fin 1 => Measure.dirac (2 : ℝ)) r = 0 :=
+  anonymousReserveRevenue_eq_zero_of_lt_tops point_two_law (fun _ => by simp)
+    (zero_le_two.trans hr.le) (by simpa [tops_point_two] using hr)
+
+example : anonymousReserveBenchmark (fun _ : Fin 1 => Measure.dirac (2 : ℝ)) = 2 := by
+  rw [anonymousReserveBenchmark_eq_iSup_tops point_two_law (fun _ => by simp)
+    (by simp [tops_point_two]), tops_point_two]
+  simp [revenue_point_two]
+
+/-- At the right end of `[0, 2]` the contract uses the strict tail `P(V < 2) = 0`, while the CDF is
+`P(V ≤ 2) = 1`. -/
+example : (point 2).cdfOn 0 2 = 0 ∧ (Measure.dirac (2 : ℝ) (Iio 2)).toReal = (point 2).cdfOn 0 2 ∧
+    (Measure.dirac (2 : ℝ) (Iic 2)).toReal = 1 :=
+  ⟨by norm_num [cdfOn], (cdfOn_spec (k := point 2) ⟨zero_le_two, rfl⟩ le_rfl zero_lt_two
+    (by simp [tops])).2.2.2.2.2, by simp [Measure.dirac_apply' _ measurableSet_Iic]⟩
+
+/-- The same for the top atom of `TRI(1, r = 1)` at the right end of `[0, 1]`: `1/2` against `1`. -/
+example : (tri tri11).cdfOn 0 1 = 1 / 2 ∧
+    ((triLaw tri11) (Iio 1)).toReal = (tri tri11).cdfOn 0 1 ∧
+    ((triLaw tri11) (Iic 1)).toReal = 1 := by
+  refine ⟨by norm_num [cdfOn, tri11], (cdfOn_spec (k := tri tri11) rfl le_rfl zero_lt_one
+    (by simp [tops, tri11])).2.2.2.2.2, ?_⟩
+  rw [triLaw_Iic, triCDFFun]; norm_num [tri11]
+
+/-- A top at the left end is outside the contract: on `[1, 2]` with a point mass at `1`, the
+hypothesis fails and `cdfOn` misses the CDF inside the interval. -/
+example : ¬ (∀ v ∈ (point 1).tops, v < 1 ∨ 2 ≤ v) ∧
+    (point 1).cdfOn 1 (3 / 2) ≠ (Measure.dirac (1 : ℝ) (Iic (3 / 2))).toReal := by
+  refine ⟨by norm_num [tops], ?_⟩
+  rw [Measure.dirac_apply' _ measurableSet_Iic, Set.indicator_of_mem (by norm_num)]
+  norm_num [cdfOn]
+
+/-- Two buyers with fixed values `1` and `3`. -/
+noncomputable def fixedLaws : Fin 2 → Measure ℝ := ![Measure.dirac 1, Measure.dirac 3]
+
+/-- Their kinds. -/
+def fixedKinds : Fin 2 → ReserveBuyer := ![point 1, point 3]
+
+instance (i : Fin 2) : IsProbabilityMeasure (fixedLaws i) := by
+  fin_cases i <;> simp [fixedLaws] <;> infer_instance
+
+lemma fixed_law : ∀ i, (fixedKinds i).IsLaw (fixedLaws i) := by
+  intro i; fin_cases i
+  · exact ⟨zero_le_one, rfl⟩
+  · exact ⟨by norm_num, rfl⟩
+
+lemma tops_fixed : reserveTops fixedKinds = {1, 3} := by
+  ext v; simp [reserveTops, tops, fixedKinds, Fin.exists_fin_two]
+
+/-- At a level `t > 1` the second-highest bid `1` exceeds `t` with probability zero, from the
+identity with the CDF of the first buyer equal to `1`; for `t < 3` the CDFs are `1` and `0`. -/
+lemma pi_second_fixed {t : ℝ} (ht : 1 < t) :
+    Measure.pi fixedLaws {b | t < secondHighestBid b} = 0 := by
+  have hD := secondCDF_eq_one_of_single (fun i => (fixedLaws i (Iic t)).toReal) 1 fun j hj => by
+    fin_cases j
+    · simp [fixedLaws, Measure.dirac_apply' _ measurableSet_Iic, ht.le]
+    · exact absurd rfl hj
+  have h0 := toReal_pi_lt_secondHighestBid fixedLaws (zero_le_one.trans ht.le)
+  rw [hD, sub_self] at h0
+  exact (ENNReal.toReal_eq_zero_iff _).1 h0 |>.resolve_right (measure_ne_top _ _)
+
+/-- At a level in `(1, 3)` the two CDFs are `1` and `0`. -/
+example : (fixedLaws 0 (Iic 2)).toReal = 1 ∧ (fixedLaws 1 (Iic 2)).toReal = 0 := by
+  norm_num [fixedLaws, Measure.dirac_apply' _ measurableSet_Iic]
+
+theorem revenue_fixed_one : anonymousReserveRevenue fixedLaws 1 = 1 := by
+  rw [anonymousReserveRevenue_eq _ zero_le_one, ofReal_mul_pi_le_highestBid _ zero_le_one,
+    setLIntegral_congr_fun measurableSet_Ioi fun t (ht : 1 < t) => pi_second_fixed ht]
+  simp [Fin.prod_univ_two, fixedLaws, Measure.dirac_apply' _ measurableSet_Iio]
+
+theorem revenue_fixed_three : anonymousReserveRevenue fixedLaws 3 = 3 := by
+  rw [anonymousReserveRevenue_eq _ (by norm_num), ofReal_mul_pi_le_highestBid _ (by norm_num),
+    setLIntegral_congr_fun measurableSet_Ioi fun t (ht : 3 < t) =>
+      pi_second_fixed (by linarith)]
+  simp [Fin.prod_univ_two, fixedLaws, Measure.dirac_apply' _ measurableSet_Iio]
+
+/-- At the reserve `1` both tops satisfy the conclusion of `exists_top_anonymousReserveRevenue_le`:
+the least top `1`, and the top `3`, which earns more. -/
+example : ((1 : ℝ) ∈ reserveTops fixedKinds ∧ (1 : ℝ) ≤ 1 ∧
+      anonymousReserveRevenue fixedLaws 1 ≤ anonymousReserveRevenue fixedLaws 1) ∧
+    ((3 : ℝ) ∈ reserveTops fixedKinds ∧ (1 : ℝ) ≤ 3 ∧
+      anonymousReserveRevenue fixedLaws 1 ≤ anonymousReserveRevenue fixedLaws 3) ∧
+    anonymousReserveRevenue fixedLaws 1 < anonymousReserveRevenue fixedLaws 3 := by
+  rw [tops_fixed, revenue_fixed_one, revenue_fixed_three]
+  norm_num
+
+/-- The best reserve is the larger top `3`, not the least top. -/
+theorem benchmark_fixed : anonymousReserveBenchmark fixedLaws = 3 := by
+  rw [anonymousReserveBenchmark_eq_iSup_tops fixed_law
+    (fun i => by fin_cases i <;> simp [fixedKinds]) (by norm_num [tops_fixed]), tops_fixed]
+  rw [Finset.iSup_insert, Finset.iSup_singleton, revenue_fixed_one, revenue_fixed_three]
+  norm_num
+
+end Fixed
 
 end MathlibExtTest.GameTheory.MechanismDesign.AnonymousReserveTops
 
