@@ -87,6 +87,8 @@ turn a reduction into a rewriting of the game.
   `Package.outcome_ofOracleComp`).
 * The laws for `Package.sessions`, whose sessions share the imports, are
   `Package.sessions_comp`, `Package.sessions_par` and `Package.sessions_codeEquiv_sessionsIndexed`.
+* The operations on packages are `@[implicit_reducible]`, so that the state type of a composite
+  unfolds to its pair or tuple of states when a bijection between such state types is applied.
 
 ## References
 
@@ -123,7 +125,8 @@ distribution `init` of the state and, for every query `a` of `E` and every state
 `code a s` that may draw from the distributions of `Smp` and call the oracles of `I`, and that
 returns an answer to `a` and the next state. An interface is a polynomial functor, whose queries
 are the oracle names with their arguments and whose type `E.B a` holds the answers to the query
-`a`. Programs are finite trees, so every call of an oracle terminates.
+`a`. Programs are well-founded trees, so every run of the code of a query stops after finitely many
+draws and calls.
 
 Brzuska et al. define a package as a set of oracle definitions in pseudo-code, taken up to
 injective renamings of its state variables, which start from fixed default values: their initial
@@ -525,7 +528,8 @@ theorem comp_stateless (P : Package Smp E I) (f : (q : I.A) → (WithSample Smp 
     exact FreeM.id_map _
 
 /-- **Left identity rule for SSP packages.** For every package `P` with exports `E`, the package
-$\mathrm{ID}_E \circ P$ is code equivalent to `P`.
+`identity E ◦ P`, Brzuska et al.'s $\mathrm{ID}_{\mathrm{out}(P)} \circ P$, is code equivalent to
+`P`.
 
 Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
 Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 11 (full version,
@@ -540,7 +544,8 @@ theorem identity_comp (P : Package Smp E I) : identity E ◦ P ≡ᶜ P := by
     exact FreeM.id_map _
 
 /-- **Right identity rule for SSP packages.** For every package `P` with imports `I`, the package
-$P \circ \mathrm{ID}_I$ is code equivalent to `P`.
+`P ◦ identity I`, Brzuska et al.'s $P \circ \mathrm{ID}_{\mathrm{in}(P)}$, is code equivalent to
+`P`.
 
 Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
 Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 11 (full version,
@@ -1218,6 +1223,24 @@ theorem oracle_comp (P : Package Smp E I) (G : Game Smp I) (s : P.State) (t : G.
   simp only [oracle, comp]
   rw [evalPMF_freeMMap, evalPMF_inlineCalls]
 
+-- The oracle of the parallel composition of two games, on a query of the first one.
+theorem oracle_par_inl {E₁ E₂ : PFunctor.{u, u}} (P : Game Smp E₁) (Q : Game Smp E₂)
+    (s : P.State) (t : Q.State) (a : E₁.A) :
+    (P ∥ Q).oracle (s, t) (.inl a) = (P.oracle s a).map fun p => (p.1, p.2, t) :=
+  evalPMF_freeMMap _ _ _
+
+-- The oracle of the parallel composition of two games, on a query of the second one.
+theorem oracle_par_inr {E₁ E₂ : PFunctor.{u, u}} (P : Game Smp E₁) (Q : Game Smp E₂)
+    (s : P.State) (t : Q.State) (a : E₂.A) :
+    (P ∥ Q).oracle (s, t) (.inr a) = (Q.oracle t a).map fun p => (p.1, s, p.2) :=
+  evalPMF_freeMMap _ _ _
+
+-- The oracle of `m` sessions of a game answers the query `(i, a)` with session `i`.
+theorem oracle_sessions {m : ℕ} (P : Game Smp E) (s : Fin m → P.State) (i : Fin m) (a : E.A) :
+    (sessions m P).oracle s (i, a) =
+      (P.oracle (s i) a).map fun p => (p.1, Function.update s i p.2) :=
+  evalPMF_freeMMap _ _ _
+
 /-- **Outcome of an SSP game with one bit-valued oracle.** For a game `R` whose only oracle is
 `run`, its outcome is the distribution of the bit that one call of `run` returns from an initial
 state of `R`; its probability of `true` is Brzuska et al.'s $\Pr[1 \leftarrow R]$.
@@ -1296,7 +1319,9 @@ algorithm `c` with one oracle, queries in `X`, answers in `Y` and a bit as outpu
 against games with that oracle whose `run` runs `c`, each query of `c` becoming a call of the
 game; the adversary has a single state and draws nothing.
 
-Source: derived here. -/
+Source: derived here, for the adversaries of C. Brzuska, A. Delignat-Lavaud, C. Fournet,
+K. Kohbrok and M. Kohlweiss, "State Separation for Code-Based Game-Playing Proofs", ASIACRYPT
+2018, Definition 12 (full version, Cryptology ePrint Archive, Paper 2018/306). -/
 noncomputable def Adversary.ofOracleComp {X Y : Type u} (c : OracleComp X Y Bool) :
     Adversary Smp (OracleSig X Y) :=
   Adversary.ofProgram (embed c)
