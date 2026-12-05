@@ -25,14 +25,10 @@ passed as a member of $\vec w$ under another name.
 
 Since Separation and Replacement are schemata, ZF is an infinite, recursively enumerable set of
 sentences. A statement $\mathrm{ZF} \vdash \sigma$ means that the sentence $\sigma$ is derivable in
-first-order logic from these sentences; this is a property of the object theory, distinct from
+first-order logic from these sentences ([provability](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)); this is a property of the object theory, distinct from
 reasoning that uses set-theoretic principles in the ambient metatheory. Some authors leave
 Foundation out of ZF; here it is included, and the theory without it is called ZF without
 Foundation.
-
-## Depends on
-
-- [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
 
 ## Sources
 
