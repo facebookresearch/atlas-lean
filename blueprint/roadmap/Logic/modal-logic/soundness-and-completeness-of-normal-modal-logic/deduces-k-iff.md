@@ -1,8 +1,8 @@
 # Strong soundness and completeness of K
 
-For any set $\Gamma$ of [modal formulas](../kripke-semantics/formula.md) over an atom set $A$ (with no finiteness condition on $\Gamma$), and any such formula $\varphi$, derivability from $\Gamma$ in K agrees with local semantic consequence over all nonempty frames.
+For any set $\Gamma$ of [modal formulas](../kripke-semantics/formula.md) over an atom set $A$ (with no finiteness condition on $\Gamma$), and any such formula $\varphi$, derivability from $\Gamma$ in K agrees with [local semantic consequence](locally-entails.md) over all nonempty frames.
 
-Write $\Gamma\vdash_{\mathrm{K}}\varphi$ for [derivability from hypotheses](../normal-modal-logics/deduces.md). The [normal calculus K](../normal-modal-logics/k.md) uses its propositional axioms and modal distribution, with no extra modal axiom schema. A derivation from $\Gamma$ uses hypotheses, theorems proved without hypotheses, and modus ponens. Necessitation applies to theorems, not to an undischarged hypothesis.
+Write $\Gamma\vdash_{\mathrm{K}}\varphi$ for [derivability from hypotheses](../normal-modal-logics/deduces.md). Normal modal logic K uses its propositional axioms and modal distribution, with [no extra modal axiom schema](../normal-modal-logics/k.md). A derivation from $\Gamma$ uses hypotheses, theorems proved without hypotheses, and modus ponens. Necessitation applies to theorems, not to an undischarged hypothesis.
 
 The exact equivalence is
 
@@ -18,4 +18,4 @@ Here $(W,R)$ ranges over all nonempty frames with $W$ in the same universe as $A
 
 ## Sources
 
-- [`Cslib.Modal.deduces_K_iff`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L472-L473) and the defining clauses of [`Cslib.Modal.Deduces`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Hilbert.lean#L86-L97) and [`Cslib.Modal.LocallyEntails`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L329-L332).
+- [`Cslib.Modal.deduces_K_iff`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L472-L473) and the defining clauses of [`Cslib.Modal.Deduces`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Hilbert.lean#L86-L96) and [`Cslib.Modal.LocallyEntails`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L329-L332).
