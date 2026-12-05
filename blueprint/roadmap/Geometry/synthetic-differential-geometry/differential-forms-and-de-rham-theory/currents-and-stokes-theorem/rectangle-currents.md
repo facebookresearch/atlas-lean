@@ -1,8 +1,7 @@
 # Rectangle currents and their geometric boundary
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom, with
-a preorder $\leq$ compatible with its ring structure satisfying the integration axiom, with
-$\mathcal E$ stably cartesian closed.
+a preorder $\leq$ compatible with its ring structure satisfying the integration axiom.
 For $a_1\leq b_1,\dots,a_n\leq b_n$ put $U=|[a_1,b_1]|\times\dots\times|[a_n,b_n]|\subseteq R^n$. An
 $R$-valued $n$-form $\omega$ on microcubes in $U$ determines $f:U\to R$ by
 

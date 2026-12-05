@@ -17,6 +17,8 @@ for all $i=1,\dots,k$ are equal.
 
 ## Proof depends on
 
+- [Rules of differentiation](../../kock-lawvere-axiom/the-kock-lawvere-axiom/rules-of-differentiation.md)
+
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
