@@ -34,8 +34,8 @@ ancilla register of `a` qubits initialized to `|0^a⟩`, let
 `Q = ∑_j p_j |ψ_j⟩⟨ψ_j|`. Starting from `|w⟩|0^a⟩` and alternately measuring
 `{Π, I - Π}` and `{Δ, I - Δ}` for `N` rounds produces outcomes `y_1, …, y_{2N}`
 such that the number of indices `i ≤ 2N - 1` with `y_i = y_{i+1}` is distributed
-as the mixture `∑_j |⟨w | ψ_j⟩|^2 Bin(2N - 1, p_j)` (the initial state counts as
-outcome `Δ`).
+as the mixture `∑_j |⟨w | ψ_j⟩|^2 Bin(2N - 1, p_j)`; here `N ≥ 1`, and the initial
+`Δ` outcome is known but is not counted.
 
 The Lean statement below reuses the repository's verifier API, with a fixed input
 `x`: the register of `|x| + m + a` qubits starts with the input register in the
@@ -53,9 +53,9 @@ condition `0 < N` records that the page runs a positive number of rounds
 (otherwise `2N - 1` is degenerate). The branch weight `altMeasProb` of an outcome
 sequence is the squared norm of the unnormalised branch vector `altMeasChain`,
 which starts with `Π` because the initial state `initState x m a w` already lies
-in `Δ`; this is the page's convention that the initial state counts as outcome
-`Δ`. For a unit witness and these projectors the weight is the Born-rule joint
-probability of the outcomes.
+in `Δ`; the agreements counted are those among the `2N` measured outcomes, so the
+known initial `Δ` outcome is not counted. For a unit witness and these projectors
+the weight is the Born-rule joint probability of the outcomes.
 
 Source: C. Marriott and J. Watrous, "Quantum Arthur-Merlin games",
 Computational Complexity 14 (2005), 122-152 (arXiv:cs/0506068).
