@@ -22,7 +22,7 @@ with homogeneous Neumann conditions,
   `u_t = d₁ Δu + b u (1 - u - c v)`,  `v_t = d₂ Δv + v (1 / (1 + k u) - v - a u - m u v)`,
 
 has global classical solutions from nonnegative bounded initial data, and they are unique. Chen,
-Chen, Srivastava and Parshad state this for their system (32) by the standard theory of
+Chen, Srivastava and Parshad state this for their system (32) from the classical theory of
 reaction–diffusion systems (their Lemmas 3–6 and Theorem 11). With uniqueness, the spatially
 homogeneous solutions that `dynamics_stability_saddleNode` (item 6) builds from the solutions of
 the kinetic system are the solutions from constant initial data. The proof needs parabolic
@@ -54,8 +54,9 @@ solution `(u', v')` with the same three properties equals `(u, v)` at every `t >
 
 The source states this for its system (32), whose fear function `k(x)` may vary in space: Lemma 5
 (nonnegativity) and Lemma 6 (solutions are classical, `(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`,
-for `(u₀, v₀) ∈ L^∞(Ω)`), from Lemmas 3 and 4 and Theorem 11 (global existence and uniqueness for
-reaction–diffusion systems).
+for `(u₀, v₀) ∈ L^∞(Ω)`), from the classical theory it recalls in Lemmas 3 and 4 (existence,
+nonnegativity and global existence for reaction–diffusion systems) and Theorem 11 (a unique
+classical solution up to a maximal time, at which the `L^∞` norm blows up if it is finite).
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Section 8, Lemmas 5 and 6. -/

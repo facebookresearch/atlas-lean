@@ -76,11 +76,12 @@ example : field (aSN (5 / 4) (1 / 2) (1 / 2)) 1 (5 / 4) (1 / 2) (mSN (5 / 4) (1 
     (jacobian (aSN (5 / 4) (1 / 2) (1 / 2)) 1 (5 / 4) (1 / 2) (mSN (5 / 4) (1 / 2) (1 / 2))
       (1 / 2) ((1 - 1 / 2) / (5 / 4))).det = 0 := by
   obtain ⟨-, -, -, h, hdet, -⟩ := dynamics_stability_saddleNode.2.2.2.2.1 1 (5 / 4) (1 / 2)
-    (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num [aSN]) (by norm_num) (by norm_num) (by norm_num [aSN, mSN])
+    (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [aSN]) (by norm_num)
   exact ⟨h, hdet⟩
 
--- The hypotheses of item 5 also hold at `E = 1/2`, `k = 1`, `c = 11/10`, where `m_SN = -4/45 < 0`.
+-- The source's hypotheses for the saddle-node, `k < 1 / a₁ - 1` and `m_SN > m₁ = 1 - a₁ c - k`,
+-- hold at `E = 1/2`, `k = 1`, `c = 11/10`, where `m_SN = -4/45 < 0`.
 example : aSN (11 / 10) 1 (1 / 2) = 46 / 99 ∧ mSN (11 / 10) 1 (1 / 2) = -4 / 45 ∧
     1 < 1 / aSN (11 / 10) 1 (1 / 2) - 1 ∧
     1 - aSN (11 / 10) 1 (1 / 2) * (11 / 10) - 1 < mSN (11 / 10) 1 (1 / 2) := by
