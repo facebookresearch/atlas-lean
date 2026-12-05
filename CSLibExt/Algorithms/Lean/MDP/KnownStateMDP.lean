@@ -45,7 +45,9 @@ probability, the accuracy of the source's Lemma 5.
 
 Every policy `π` of `M` has such policies `π'`: `π.comap f`, which plays after a history of `M_S`
 what `π` plays after its image under a map `f` of states with `f (some i) = i`
-(`HistoryPolicy.comap_agrees`). For stationary deterministic policies, as in the source, `σ'` of
+(`HistoryPolicy.comap_agrees`). Conversely, every policy `π'` of `M_S` is such a policy for
+`π'.comap g`, a policy of `M`, when `g i = some i` for every `i ∈ S`
+(`HistoryPolicy.agrees_comap`). For stationary deterministic policies, as in the source, `σ'` of
 `M_S` and `σ` of `M` qualify when `σ' (some i) = σ i` for every `i ∈ S`
 (`HistoryPolicy.ofStationary_agrees`).
 
@@ -76,9 +78,10 @@ section Induced
 variable {X A K : Type*} [Fintype X] [DecidableEq X]
 
 /-- **Induced MDP on a set of states.** Let $M$ be a Markov decision process with a finite set
-$X$ of states, actions $a$, rewards $r(x, a)$ and transition probabilities $P(x, a, y)$ in $K$,
-and let $S \subseteq X$. The induced MDP $M_S$ has the states of $S$ and one new state $s_0$, and
-the actions of $M$. For $i, j \in S$ and every action $a$:
+$X$ of states, actions $a$, and rewards $r(x, a)$ and transition probabilities $P(x, a, y)$ in a
+commutative additive monoid $K$ with a one, such as $\mathbb{R}$, and let $S \subseteq X$. The
+induced MDP $M_S$ has the states of $S$ and one new state $s_0$, and the actions of $M$. For
+$i, j \in S$ and every action $a$:
 
 * its rewards are $r_S(i, a) = r(i, a)$ and $r_S(s_0, a) = 0$;
 * its transition probabilities are $P_S(i, a, j) = P(i, a, j)$,
@@ -262,7 +265,8 @@ def comap {available : X → Set A} (π : HistoryPolicy available) (f : Y → X)
 
 @[simp]
 theorem comap_actionLaw {available : X → Set A} (π : HistoryPolicy available) (f : Y → X)
-    (t : ℕ) (h : History Y A t) : (π.comap f).actionLaw t h = π.actionLaw t (h.mapStates f t) :=
+    (t : ℕ) (h : History Y A t) :
+    (π.comap f).actionLaw t h = π.actionLaw t (History.mapStates f t h) :=
   rfl
 
 -- Relabelling `π` along a map that sends `some i` to `i` gives a policy of `M_S` that agrees
@@ -276,6 +280,18 @@ theorem comap_agrees {S : Finset X} {available : X → Set A}
   congr 2
   funext i
   exact hf i
+
+-- Conversely, relabelling a policy `π'` of `M_S` along a map that sends each `i ∈ S` to `some i`
+-- gives a policy of `M` with which `π'` agrees after every history that stays in `S`.
+theorem agrees_comap {S : Finset X} {available' : Option S → Set A}
+    (π' : HistoryPolicy available') {g : X → Option S} (hg : ∀ i : S, g i = some i) (t : ℕ)
+    (h : History S A t) :
+    π'.actionLaw t (History.mapStates some t h) =
+      (π'.comap g).actionLaw t (History.mapStates Subtype.val t h) := by
+  rw [comap_actionLaw, History.mapStates_mapStates]
+  congr 2
+  funext i
+  exact (hg i).symm
 
 -- The stationary deterministic policies `σ'` of `M_S` and `σ` of `M` agree after every history
 -- that stays in `S` when `σ' (some i) = σ i` for every `i ∈ S`.
