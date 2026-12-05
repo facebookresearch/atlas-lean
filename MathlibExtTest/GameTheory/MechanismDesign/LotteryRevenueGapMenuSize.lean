@@ -178,4 +178,83 @@ example : (postedBundle (ι := Fin 2) 0).revenue e4Law = 0 := by
   rw [postedBundle_revenue, postedRevenue]
   simp
 
+-- The separate-sale selector on all four branches. Types are value levels `(i, j)`, with
+-- levels `0, 1, 2` meaning values `1, 2, 4`.
+example : separateChoice (0, 0) = none := rfl
+example : separateChoice (1, 0) = some firstGoodOffer ∧
+    separateChoice (2, 0) = some firstGoodOffer :=
+  ⟨rfl, rfl⟩
+example : separateChoice (0, 1) = some secondGoodOffer ∧
+    separateChoice (0, 2) = some secondGoodOffer :=
+  ⟨rfl, rfl⟩
+example : separateChoice (1, 1) = some (bundleOffer 4) ∧
+    separateChoice (1, 2) = some (bundleOffer 4) ∧
+    separateChoice (2, 1) = some (bundleOffer 4) ∧
+    separateChoice (2, 2) = some (bundleOffer 4) :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+-- Seller-favored ties at the posted prices. Values `(2, 1)`: opting out and good 1 at `2` both
+-- give utility `0`, and only the paid offer is a choice.
+example :
+    utility (toValuation (1, 0)) none = utility (toValuation (1, 0)) (some firstGoodOffer) := by
+  rw [utility_toValuation, utility_toValuation]
+  norm_num [allocPair, value, level, firstGoodOffer,
+    MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price]
+
+example : ¬IsChoice separateOffers (toValuation (1, 0)) none := by
+  intro h
+  have hu : utility (toValuation (1, 0)) (some firstGoodOffer) =
+      utility (toValuation (1, 0)) none := by
+    rw [utility_toValuation, utility_toValuation]
+    norm_num [allocPair, value, level, firstGoodOffer,
+      MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price]
+  have hp := (h.2 (some firstGoodOffer) (by classical simp [Available, separateOffers])).2 hu
+  norm_num [firstGoodOffer, MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price] at hp
+
+-- Values `(2, 2)`: all four alternatives give utility `0`; the bundle at `4` is chosen, and good 1
+-- alone at `2` is not a choice.
+example : utility (toValuation (1, 1)) none = 0 ∧
+    utility (toValuation (1, 1)) (some firstGoodOffer) = 0 ∧
+    utility (toValuation (1, 1)) (some secondGoodOffer) = 0 ∧
+    utility (toValuation (1, 1)) (some (bundleOffer 4)) = 0 := by
+  simp only [utility_toValuation]
+  norm_num [allocPair, value, level, firstGoodOffer, secondGoodOffer, bundleOffer,
+    MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price]
+
+example : ¬IsChoice separateOffers (toValuation (1, 1)) (some firstGoodOffer) := by
+  intro h
+  have hu : utility (toValuation (1, 1)) (some (bundleOffer 4)) =
+      utility (toValuation (1, 1)) (some firstGoodOffer) := by
+    rw [utility_toValuation, utility_toValuation]
+    norm_num [allocPair, value, level, firstGoodOffer, bundleOffer,
+      MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price]
+  have hp := (h.2 (some (bundleOffer 4)) (by classical simp [Available, separateOffers])).2 hu
+  norm_num [firstGoodOffer, bundleOffer,
+    MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price] at hp
+
+-- Values `(4, 2)`: good 1 alone and the bundle both give utility `2`; the bundle is chosen.
+example : utility (toValuation (2, 1)) (some firstGoodOffer) = 2 ∧
+    utility (toValuation (2, 1)) (some (bundleOffer 4)) = 2 := by
+  simp only [utility_toValuation]
+  norm_num [allocPair, value, level, firstGoodOffer, bundleOffer,
+    MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price]
+
+example : IsChoice separateOffers (toValuation (2, 1)) (some (bundleOffer 4)) :=
+  isChoice_separateChoice (2, 1)
+
+example : ¬IsChoice separateOffers (toValuation (2, 1)) (some firstGoodOffer) := by
+  intro h
+  have hu : utility (toValuation (2, 1)) (some (bundleOffer 4)) =
+      utility (toValuation (2, 1)) (some firstGoodOffer) := by
+    rw [utility_toValuation, utility_toValuation]
+    norm_num [allocPair, value, level, firstGoodOffer, bundleOffer,
+      MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price]
+  have hp := (h.2 (some (bundleOffer 4)) (by classical simp [Available, separateOffers])).2 hu
+  norm_num [firstGoodOffer, bundleOffer,
+    MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price] at hp
+
+-- Every menu with exactly the separate-sale offers earns `10/3`.
+example (M : Menu (Fin 2)) (hM : M.offers = separateOffers) : M.revenue e4Law = 10 / 3 :=
+  revenue_e4Law_of_offers_eq_separate M hM
+
 end MathlibExtTest.GameTheory.MechanismDesign.LotteryRevenueGapMenuSize

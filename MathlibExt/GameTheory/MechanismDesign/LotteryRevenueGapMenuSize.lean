@@ -35,11 +35,12 @@ This file connects them on the law `e4Law` of the example.
   `deterministicRevenue e4Law = 10/3 < 61/18` (`deterministicRevenue_e4Law`), attained by
   selling each good separately at `2`. These are maxima: particular menus of any size,
   deterministic ones included, can earn less.
-* The maximum over menus with one non-outside offer is the bundle benchmark `29/9`
-  (`menuRevenue_e4Law_one`), the value of Hart–Nisan's Proposition 3.1(i) on this law.
-* On this nine-point law, restricting any menu to the offers its selection uses on the nine
-  types loses no revenue, so nine non-outside entries suffice (`exists_menu_card_le_nine`, an
-  instance of `Menu.exists_compress_of_ae_mem`; not a bound uniform over laws).
+* On this law, the maximum expected revenue from a posted bundle price is `29/9`, attained at
+  price `4` (`bundleRevenue_e4Law`), and so is the maximum over menus with at most one
+  non-outside offer (`menuRevenue_e4Law_one`), as Hart–Nisan's Proposition 3.1(i) predicts.
+* On this nine-point law, for every menu some menu with at most nine non-outside offers earns
+  the same revenue (`exists_menu_card_le_nine`, an instance of `Menu.exists_compress_of_ae_mem`;
+  not a bound uniform over laws).
 
 ## References
 
@@ -318,24 +319,25 @@ theorem postedRevenue_e4Law_le (t : ℝ≥0) : postedRevenue e4Law t ≤ 29 / 9 
   norm_num only
   split_ifs <;> linarith
 
-/-- The bundle at price `4` earns `29/9`. -/
+/-- On the nine-type product law of the example, posting the bundle at price `4` earns `29/9`. -/
 theorem postedRevenue_e4Law_four : postedRevenue e4Law 4 = 29 / 9 := by
   rw [postedRevenue_e4Law, ← ofReal_twentyNine_ninths, revenue_eq]
   congr 1
   simp only [levelNN]
   norm_num
 
-/-- Hart–Nisan's bundle benchmark on the example. -/
+/-- On the nine-type product law of the example, the maximum expected revenue from a posted
+bundle price is `29/9`: no price earns more, and price `4` earns `29/9`. -/
 theorem bundleRevenue_e4Law : bundleRevenue e4Law = 29 / 9 :=
   le_antisymm (iSup_le postedRevenue_e4Law_le) (le_iSup_of_le 4 postedRevenue_e4Law_four.ge)
 
-/-- With one non-outside offer, the maximum menu revenue on the law of the example is `29/9`
-(Hart–Nisan, Proposition 3.1(i)). -/
+/-- On the nine-type product law of the example, the maximum revenue over menus with at most one
+non-outside offer is `29/9`, the bundle benchmark (Hart–Nisan, Proposition 3.1(i)). -/
 theorem menuRevenue_e4Law_one : menuRevenue e4Law 1 = 29 / 9 :=
   (menuRevenue_one e4Law).trans bundleRevenue_e4Law
 
-/-- On the law of the example, restricting a menu to the offers chosen on the nine types loses
-no revenue, so some menu with at most nine non-outside entries earns as much. -/
+/-- For every menu, some menu with at most nine non-outside offers earns the same revenue on the
+law of the example. -/
 theorem exists_menu_card_le_nine (M : Menu (Fin 2)) :
     ∃ N : Menu (Fin 2), N.offers.card ≤ 9 ∧ N.revenue e4Law = M.revenue e4Law := by
   classical
