@@ -13,3 +13,7 @@
 - [The special unitary group is compact](is-compact-special-unitary-group.md)
 - [The orthogonal group is compact](is-compact-orthogonal-group.md)
 - [The special orthogonal group is compact](is-compact-special-orthogonal-group.md)
+
+## Definitions
+
+- [Special orthogonal matrix group](special-orthogonal-group.md)
