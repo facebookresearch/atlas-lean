@@ -88,6 +88,75 @@ example {V : Type u} [DecidableEq V] (edges : List (V × V)) :
 #print axioms approxVertexCover_time
 #print axioms approxVertexCover_covers
 #print axioms approxVertexCover_isVertexCover
+/-- `m` vertex-disjoint pairs `(2i, 2i + 1)`, for `k ≤ i < k + m`. -/
+private def disjointPairs (k m : ℕ) : List (ℕ × ℕ) :=
+  (List.range' k m).map fun i => (2 * i, 2 * i + 1)
+
+/-- Starting from the cover `{0, …, 2k − 1}`, the scan takes every one of the disjoint pairs and
+returns `{0, …, 2(k + m) − 1}`. -/
+private theorem scan_disjointPairs (m : ℕ) :
+    ∀ k, (vertexCoverScan (Finset.range (2 * k)) (disjointPairs k m)).ret =
+      Finset.range (2 * (k + m)) := by
+  induction m with
+  | zero => intro k; simp [disjointPairs, vertexCoverScan]
+  | succ m ih =>
+    intro k
+    have hcons : disjointPairs k (m + 1) = (2 * k, 2 * k + 1) :: disjointPairs (k + 1) m := by
+      simp [disjointPairs, List.range'_succ]
+    rw [hcons]
+    have hstep : (vertexCoverScan (Finset.range (2 * k))
+        ((2 * k, 2 * k + 1) :: disjointPairs (k + 1) m)).ret =
+        (vertexCoverScan (insert (2 * k) (insert (2 * k + 1) (Finset.range (2 * k))))
+          (disjointPairs (k + 1) m)).ret := by
+      simp [vertexCoverScan]
+    rw [hstep]
+    have hins : insert (2 * k) (insert (2 * k + 1) (Finset.range (2 * k))) =
+        Finset.range (2 * (k + 1)) := by
+      ext x; simp; omega
+    rw [hins, ih (k + 1)]
+    congr 2; omega
+
+/-- The factor 2 is attained on every number `m` of disjoint edges, not only on the path: the scan
+returns `2m` vertices, the even endpoints form a cover of `m` vertices, every cover has at least
+`m`, the scan's cover leaves no vertex out, and the `m` even endpoints are pairwise non-adjacent. -/
+example (m : ℕ) :
+    (approxVertexCover (disjointPairs 0 m)).ret.card = 2 * m ∧
+      (∀ e ∈ disjointPairs 0 m, e.1 ∈ (Finset.range m).image (2 * ·) ∨
+        e.2 ∈ (Finset.range m).image (2 * ·)) ∧
+      ((Finset.range m).image (2 * ·)).card = m ∧
+      (∀ S : Finset ℕ, (∀ e ∈ disjointPairs 0 m, e.1 ∈ S ∨ e.2 ∈ S) → m ≤ S.card) ∧
+      Finset.range (2 * m) \ (approxVertexCover (disjointPairs 0 m)).ret = ∅ ∧
+      (∀ e ∈ disjointPairs 0 m, ¬ (e.1 ∈ (Finset.range m).image (2 * ·) ∧
+        e.2 ∈ (Finset.range m).image (2 * ·))) := by
+  have hscan : (approxVertexCover (disjointPairs 0 m)).ret = Finset.range (2 * m) := by
+    have := scan_disjointPairs m 0
+    simpa [approxVertexCover] using this
+  have hmem : ∀ e, e ∈ disjointPairs 0 m ↔ ∃ i < m, e = (2 * i, 2 * i + 1) := by
+    intro e; simp [disjointPairs, List.mem_map, List.mem_range', eq_comm]
+  refine ⟨by simp [hscan], ?_, ?_, ?_, by simp [hscan], ?_⟩
+  · intro e he
+    obtain ⟨i, hi, rfl⟩ := (hmem e).1 he
+    left; simp only [Finset.mem_image, Finset.mem_range]; exact ⟨i, hi, rfl⟩
+  · rw [Finset.card_image_of_injective _ (fun a b h => by simpa using h)]; simp
+  · intro S hS
+    have hcov : ∀ i ∈ Finset.range m, 2 * i ∈ S ∨ 2 * i + 1 ∈ S := fun i hi =>
+      hS _ ((hmem _).2 ⟨i, Finset.mem_range.1 hi, rfl⟩)
+    classical
+    let g : ℕ → ℕ := fun i => if 2 * i ∈ S then 2 * i else 2 * i + 1
+    have hg : ∀ i ∈ Finset.range m, g i ∈ S := by
+      intro i hi; by_cases h : 2 * i ∈ S
+      · simp [g, h]
+      · simp only [g, h, ite_false]; exact (hcov i hi).resolve_left h
+    have hinj : Set.InjOn g (Finset.range m) := by
+      intro a _ b _ hab
+      have ha : g a / 2 = a := by by_cases h : 2 * a ∈ S <;> simp [g, h]; omega
+      have hb : g b / 2 = b := by by_cases h : 2 * b ∈ S <;> simp [g, h]; omega
+      rw [← ha, ← hb, hab]
+    simpa using Finset.card_le_card_of_injOn g hg hinj
+  · intro e he ⟨_, h2⟩
+    obtain ⟨i, _, rfl⟩ := (hmem e).1 he
+    simp at h2; omega
+
 #print axioms card_approxVertexCover_le_two_mul
 #print axioms approxVertexCover_two_approximation
 #print axioms approxVertexCover_matching
