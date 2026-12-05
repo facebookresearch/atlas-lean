@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Set.Card
+
+/-!
 # GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.GraphInferenceDegreeThreeTreesWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a string `x` over a finite alphabet `Σ`, and a positive integer `K`.
+QUESTION: is there a tree `G` of bounded degree 3 with at most `K` edges, together with an
+edge-coloring `c : E → Σ`, that realizes a walk for `x`, that is, a walk in `G` that traverses
+every edge of `G` and whose sequence of edge colors is `x`?
+
+This is GIW(3-Deg-Tree) of Maruyama and Miyano: "Instance: A string x over a finite alphabet
+Σ, and a positive integer K. Problem: Is there a graph G in C with at most K edges such that G
+realizes a walk for x?", for `C` the class of trees of bounded degree 3 (their Theorem 1).
+Their graphs are undirected edge-colored graphs `G = (V, E, c)` with `c : E → Σ`; a partial walk
+is a walk in the graph (vertices and edges may repeat), it is a walk when it contains all the
+edges, and its trace is the string of colors of the traversed edges.
+
+Colors are natural numbers, so `x : List ℕ` and the alphabet is the finite set of symbols of
+`x`. The tree is a `SimpleGraph (Fin m)` with `SimpleGraph.IsTree` and every vertex of degree at
+most `3`; the coloring is a function on unordered vertex pairs, of which only the values on
+edges matter. The walk is a Mathlib `SimpleGraph.Walk` from any vertex to any vertex. The number
+of edges is `Set.ncard` of the edge set.
+
+The Crescenzi-Kann entry ("a simple path in G such that the string of colors traversed in the
+path is equal to x", for a class `C` given in the instance) cites this paper; the statement here
+follows the paper, whose walks traverse every edge and whose class is fixed.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 O. Maruyama and S. Miyano, "Graph inference from a walk for trees of bounded degree 3 is
@@ -17,12 +53,6 @@ RIFIS Technical Report 94, Kyushu University (1994), https://hdl.handle.net/2324
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
 MINIMUM GRAPH INFERENCE.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

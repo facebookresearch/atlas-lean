@@ -5,9 +5,49 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs
+public import CSLibExt.Complexity.NPComplete.PathWithForbiddenPairsDefs
+public import CSLibExt.Complexity.NPComplete.RoutingWithMustPairsDefs
+
+/-!
 # BUS ROUTING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BusRoutingWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: an acyclic directed graph `G = (V, A)`, two specified vertices `s, t ∈ V`, a
+non-negative integer weight `w(a)` for each arc `a` in the transitive closure `A*` of `A`, and
+a bound `B > 0`.
+QUESTION: is there a path `P` in `G` from `s` to `t` such that, if `P*` is the transitive
+closure of the arcs in `P`, `∑_{a ∈ P*} w(a) ≥ B`?
+
+The column's next problem, ROUTING WITH "MUST PAIRS"
+(`WantedExt.Complexity.NPComplete.RoutingWithMustPairsWanted`), has the same acyclic digraph,
+`s`, `t`, and a list of pairs from `A*`; its encoding is reused. The instance is the vertex
+count `n` (vertices `0, ..., n - 1`), the arc list `A`, `s`, `t`, the weights as a list of
+entries `((u, v), w(u, v))`, and `B`. `WellFormed` asks `RoutingWithMustPairs.WellFormed` of
+the instance with the weighted pairs as its pairs (arcs, `s`, `t` and weighted pairs use
+vertices below `n`; the digraph is acyclic; every weighted pair is in `A*`), and adds that the
+weighted pairs are distinct, that every pair of `A*` is weighted, and that `0 < B`; so the
+weights are exactly one weight `w(a)` for each arc `a ∈ A*`.
+
+A path from `s` to `t` is `DirectedTwoDisjointConnectingPaths.IsDirectedPath`: a vertex list
+starting at `s`, ending at `t`, without repeated vertices, consecutive vertices joined by an
+arc (in an acyclic digraph every walk is such a path). The transitive closure `P*` of the arcs
+in `P` is `Relation.TransGen` of the relation "`b` follows `a` in `P`"; for `P = v₀, ..., v_k`
+it is the set of pairs `(vᵢ, vⱼ)` with `i < j`, all of them in `A*`.
+
+Membership in NP: the path is a certificate of at most `|A| + 1` vertices, and `P*` and its
+total weight are computed in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide" (fifth edition), Journal of
@@ -18,14 +58,6 @@ on Graph Theoretic Concepts in Computer Science, C. Hanser Verlag, Vienna (1982)
 cited by the column (Rock's paper was not available; the column records the result and its
 attribution).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
-public import CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs
-public import CSLibExt.Complexity.NPComplete.PathWithForbiddenPairsDefs
-public import CSLibExt.Complexity.NPComplete.RoutingWithMustPairsDefs
 
 @[expose] public section
 

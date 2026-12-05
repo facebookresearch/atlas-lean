@@ -5,9 +5,35 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.RegisterSufficiencyDefs
+
+/-!
 # REGISTER SUFFICIENCY (out-degree at most 2): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwoWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a directed acyclic graph `G = (V, A)` in which every vertex has out-degree at most
+`2`, and a positive integer `K`. QUESTION: is there a computation for `G` that uses `K` or
+fewer registers, i.e., an ordering `v₁, …, vₙ` of the vertices in `V`, where `n = |V|`, and a
+sequence `S₀, …, Sₙ` of subsets of `V`, each satisfying `|Sᵢ| ≤ K`, such that `S₀` is empty,
+`Sₙ` contains all vertices with in-degree `0` in `G`, and, for `1 ≤ i ≤ n`, `vᵢ ∈ Sᵢ`,
+`Sᵢ - {vᵢ} ⊆ Sᵢ₋₁`, and `Sᵢ₋₁` contains all vertices `u` for which `(vᵢ, u) ∈ A`?
+
+This is REGISTER SUFFICIENCY (`MetaMathlibExt.Complexity.NPComplete.RegisterSufficiency`)
+restricted to digraphs of out-degree at most `2` (every vertex has at most two operands); the
+instance type, the digraph, the well-formedness conditions and the question are reused from
+that module unchanged. The arc list has no repeated arcs (parent `WellFormed`), so the
+out-degree of `v` is the number of arcs `(v, u)` in the list.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +43,6 @@ out-degree 2 or less);
 R. Sethi, "Complete register allocation problems", SIAM Journal on Computing 4
 (1975), 226-248, doi:10.1137/0204020.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.RegisterSufficiencyDefs
 
 @[expose] public section
 

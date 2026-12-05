@@ -5,18 +5,30 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # TRAVELING SALESPERSON (ASYMMETRIC): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.AsymmetricTspWanted` use,
+moved here so that their proofs can import them.
+
+An integer-weighted complete directed graph, given by a weight matrix with zero diagonal (not
+assumed symmetric), and a bound `B`. The question is whether there is a directed tour visiting
+every vertex exactly once whose total weight, including the return to the start, is at most
+`B`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), TRAVELING SALESPERSON
 PROBLEM (asymmetric).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -5,16 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# REGISTER SUFFICIENCY: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [PO1] REGISTER SUFFICIENCY;
-R. Sethi, "Complete register allocation problems", SIAM Journal on Computing 4 (1975),
-226-248, doi:10.1137/0204020.
--/
 module
 
 public import Mathlib.Combinatorics.Digraph.Basic
@@ -22,6 +12,37 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Logic.Equiv.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# REGISTER SUFFICIENCY: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RegisterSufficiencyWanted`
+use, moved here so that their proofs can import them.
+
+Given a directed acyclic graph `G = (V, A)` and a positive integer `K`, is there a computation
+for `G` that uses `K` or fewer registers, i.e., an ordering `v₁, …, vₙ` of the vertices in `V`,
+where `n = |V|`, and a sequence `S₀, …, Sₙ` of subsets of `V`, each satisfying `|Sᵢ| ≤ K`, such
+that `S₀` is empty, `Sₙ` contains all vertices with in-degree `0` in `G`, and, for
+`1 ≤ i ≤ n`, `vᵢ ∈ Sᵢ`, `Sᵢ - {vᵢ} ⊆ Sᵢ₋₁`, and `Sᵢ₋₁` contains all vertices `u` for which
+`(vᵢ, u) ∈ A`?
+
+An arc `(v, u)` says that `u` is an operand of `v`; `Sᵢ` is the set of values held in registers
+after the `i`-th step, which computes `vᵢ`. Each vertex is computed exactly once.
+
+The digraph has vertices `Fin n` and is given by its arc list, with no repeated arcs; it is
+acyclic, and `K ≥ 1` (`WellFormed`). The ordering is a permutation `v` of `Fin n`, with
+`v k` the vertex computed at step `k + 1`; `S k` is `Sₖ` for `k : Fin (n + 1)`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [PO1] REGISTER SUFFICIENCY;
+R. Sethi, "Complete register allocation problems", SIAM Journal on Computing 4 (1975),
+226-248, doi:10.1137/0204020.
+-/
 
 @[expose] public section
 

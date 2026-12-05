@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UnorderedTreeEditDistanceDefs
+
+/-!
 # COMMON EMBEDDED SUBTREE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CommonEmbeddedSubtreeWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: rooted trees `T₁` and `T₂` with labels on the nodes, and a positive integer `K`.
+QUESTION: is there a common embedded subtree of size at least `K`, i.e. a labeled tree `T'`
+with `|T'| ≥ K` that can be embedded into both `T₁` and `T₂`? An embedding of `T'` into `T`
+is an injective function from the nodes of `T'` to the nodes of `T` that preserves labels and
+ancestorship. Since fathership need not be preserved, `T'` need not be an ordinary subtree.
+
+Trees are unordered and given as in
+`WantedExt.Complexity.NPComplete.UnorderedTreeEditDistanceWanted`: a list of
+`(parent code, label)` pairs, code `0` for the root and `k + 1` for parent `k`. Preserving
+ancestorship means that `x` is a proper ancestor of `y` in `T'` exactly when `f x` is a proper
+ancestor of `f y` in `T`, as in the tree-inclusion embeddings of Kilpeläinen and Mannila.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition,
@@ -18,11 +42,6 @@ P. Kilpeläinen and H. Mannila, "Ordered and unordered tree inclusion", SIAM Jou
 Computing 24(2) (1995), 340-356, doi:10.1137/S0097539791218202 (unordered tree inclusion,
 the case `K = |T₁|`, is NP-complete).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UnorderedTreeEditDistanceDefs
 
 @[expose] public section
 

@@ -5,9 +5,52 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs
+
+/-!
 # CHINESE POSTMAN FOR MIXED GRAPHS, planar, maximum degree 3, equal lengths,: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ChinesePostmanMixedGraphsPlanarDegreeThreeWanted` use, moved here
+so that their proofs can import them.
+
+INSTANCE: a mixed graph `G = (V, A, E)`, where `A` is a set of directed edges and `E` a set of
+undirected edges on `V`, a length `l(e) ∈ Z₀⁺` for each `e ∈ A ∪ E`, and a bound `B ∈ Z⁺`, where
+all edge lengths are equal, `G` is planar, and the maximum vertex degree is 3.
+QUESTION: is there a cycle in `G` that includes each directed and undirected edge at least once,
+traversing directed edges only in the specified direction, and that has total length no more
+than `B`?
+
+The instance and the question are those of CHINESE POSTMAN FOR MIXED GRAPHS
+(`WantedExt.Complexity.NPComplete.ChinesePostmanMixedGraphsWanted`: vertices `0, ..., n - 1`,
+directed and undirected edges as triples `(u, v, l)` without loops or repeated edges, `B > 0`;
+the question asks for a closed walk through every edge, directed edges forward only, of total
+length at most `B`). The restriction adds three conditions on the instance:
+
+* all edge lengths are equal: one `c` is the length of every directed and undirected edge;
+* `G` is planar: the simple graph on `Fin n` joining two vertices exactly when some directed or
+  undirected edge joins them is `SimpleGraph.IsPlanar` (`MathlibExt`: a crossing-free
+  straight-line drawing). A directed and an undirected edge, or two opposite directed edges,
+  may join the same pair; such parallel edges can be drawn next to each other, so the mixed
+  graph is planar exactly when this simple graph is;
+* the maximum vertex degree is 3: every vertex is an endpoint of at most 3 edges of `A ∪ E`,
+  each edge counted separately (`mixedDegree`).
+
+Garey and Johnson record the restriction in the entry whose reference is Papadimitriou (1976),
+a transformation from 3SAT; the paper's abstract states NP-completeness of the mixed case and
+its body was not available. Membership in NP is inherited from CHINESE POSTMAN FOR MIXED GRAPHS;
+the added conditions are checked in polynomial time (planarity by Hopcroft and Tarjan, degrees
+and lengths directly).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +60,6 @@ and the maximum vertex degree is 3");
 C. H. Papadimitriou, "On the complexity of edge traversing", Journal of the ACM 23 (1976),
 544-554, doi:10.1145/321958.321974.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs
 
 @[expose] public section
 

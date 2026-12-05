@@ -5,9 +5,40 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+
+/-!
 # EPT GRAPH RECOGNITION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.EptGraphRecognitionWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` an EPT graph, i.e. the edge intersection graph
+of a family of paths in a tree?
+
+Following Alcón, Gutierrez and Mazzoleni (Section 2): "An EPT representation of `G` is a pair
+`⟨P, T⟩` where `P` is a family `(P_v)_{v ∈ V(G)}` of subpaths of the host tree `T` satisfying
+that two vertices `v` and `w` of `G` are adjacent if and only if `E(P_v) ∩ E(P_w) ≠ ∅`", and `G`
+is EPT if it has an EPT representation. Golumbic and Jamison proved that recognizing EPT graphs
+is NP-complete (as recorded by Boyacı, Ekim, Shalom and Zaks, Section 1.2).
+
+The graph is given by an edge list on `Fin n`. The host tree is a Mathlib `SimpleGraph` on
+`Fin m` nodes for some `m` (`SimpleGraph.IsTree`); the subpath `P_v` is a walk of `T` between
+two nodes that is a path (`SimpleGraph.Walk.IsPath`), and `E(P_v)` is its edge list
+`(P v).edges`. Adjacency is required for distinct vertices `v ≠ w` (the graph has no loops). A
+path may be a single node, with no edges; such a vertex is isolated, and an isolated vertex can
+equally be given a new pendant edge of the tree, so allowing these paths does not change the
+class. For the same reason isolated vertices do not change the answer, so the binary vertex
+count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. C. Golumbic and R. E. Jamison, "Edge and vertex intersection of paths in a tree", Discrete
@@ -19,13 +50,6 @@ L. Alcón, M. Gutierrez and M. P. Mazzoleni, "Helly EPT graphs on bounded degree
 forbidden induced subgraphs and efficient recognition", arXiv:1604.08775, Section 2 (the
 definition of an EPT representation used below).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 @[expose] public section
 

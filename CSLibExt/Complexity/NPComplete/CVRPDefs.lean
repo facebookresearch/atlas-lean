@@ -5,18 +5,30 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CAPACITATED VEHICLE ROUTING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CVRPWanted` use, moved here
+so that their proofs can import them.
+
+Customers with demands, integer travel costs between customers and a depot, a number of
+vehicles, a per-route capacity, and a total length bound. Customers are `0, …, n - 1` and the
+depot is index `n`. The question is whether all customers can be served by at most `m` depot-
+returning routes, each within capacity, of total length at most `K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), VEHICLE ROUTING
 (capacitated); G. B. Dantzig and J. H. Ramser, "The truck dispatching problem" (1959).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

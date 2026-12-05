@@ -5,9 +5,40 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # DEGREE CONSTRAINED SUBGRAPH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DegreeConstrainedSubgraphWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and, for each vertex `v ∈ V`, a set `D_v` of allowable degrees.
+QUESTION: does `G` contain a subgraph `G'` such that, if `d(v)` is the degree of vertex `v` in
+`G'` for all `v ∈ V`, then `d(v) ∈ D_v` for all `v ∈ V`?
+
+This is also the GENERAL FACTOR problem: is there a set `F ⊆ E` of edges such that every vertex
+`v` is incident with a number of edges of `F` in its allowed set (Gutin et al. take the allowed
+set inside `{0, ..., deg_G(v)}`; larger allowed degrees can never be met, so they change no
+answer).
+
+The graph is given by the list of the allowed sets, one per vertex (the number of vertices
+`n = |V|` is its length, vertices `0, ..., n - 1`), each set a list without repetitions, and a
+simple edge list on `Fin n`. The subgraph `G'` contains every vertex, since `d(v)` is required
+for all `v ∈ V`: it is a spanning subgraph `H ≤ G`, and degrees are Mathlib's
+`SimpleGraph.degree`.
+
+Membership in NP: the edge set of `H`, a sublist of the edge list, is the certificate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6 (1985),
@@ -20,13 +51,6 @@ for general factors in bipartite graphs with an application to constraint progra
 Algorithmica 64 (2012), 112-125, doi:10.1007/s00453-011-9548-8 (the NP-hard GENERAL FACTOR
 problem).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 

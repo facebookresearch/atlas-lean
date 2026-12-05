@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Relation
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FaultDetectionDirectedGraphsDefs
+
+/-!
 # MINIMUM TEST SET FOR LOCATING SINGLE LINK FAILURES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumTestSetLinkFailuresWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a directed acyclic graph `G = (V, A)` whose arcs (links) are subject to failure, and a
+positive integer `K`. QUESTION: is there a set of at most `K` tests that locates any single
+failed link, if any? A test `(u, v)` injects a signal at a vertex `u`, monitors it at another
+vertex `v`, and fails exactly when the failed link lies on some directed path from `u` to `v`.
+Assuming at most one link fails, the test set locates a failed link, if any, when the set of
+failed tests determines the failure: every link fails some test (distinguishing it from no
+failure), and for every two distinct links some test fails for exactly one of them.
+
+The instance, its well-formedness and the digraph are those of [MS18] FAULT DETECTION IN
+DIRECTED GRAPHS (`WantedExt.Complexity.NPComplete.FaultDetectionDirectedGraphsWanted`): vertex
+count `n`, a list of distinct arcs between vertices below `n`, the digraph acyclic, and `K`
+positive. Unlike [MS18], a test may join any two distinct vertices and the objects that fail are
+the arcs. The link `(a, b)` lies on a directed path from `u` to `v` exactly when `u` reaches `a`
+and `b` reaches `v` (`Relation.ReflTransGen` of the arc relation): in an acyclic digraph the
+directed walks `u ⇝ a` and `b ⇝ v` and the arc `(a, b)` concatenate to a directed path.
+Vertices on no arc lie on no link and reach no link, so the binary vertex count does not make
+the problem succinct. A locating test set separates the `|A| + 1` failure states (no failure,
+or one of the `|A|` links), and an inclusion-minimal family separating `N` states has at most
+`N - 1` members (J. A. Bondy, "Induced subsets", J. Combin. Theory Ser. B 12 (1972), 201-202),
+so a test set of at most `|A|` tests is a polynomial-size certificate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Ibaraki, T. Kameda and S. Toida, "On minimal test sets for locating single link failures in
@@ -19,14 +56,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 145-159 (records that the NP-hardness of the vertex-failure problem of Garey and Johnson's
 [MS18] is shared by this edge-failure problem, citing Ibaraki, Kameda and Toida).
 -/
-module
-
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Logic.Relation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FaultDetectionDirectedGraphsDefs
 
 @[expose] public section
 

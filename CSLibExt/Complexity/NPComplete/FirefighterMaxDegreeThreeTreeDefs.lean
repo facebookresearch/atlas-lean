@@ -5,23 +5,50 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # FIREFIGHTER on trees of maximum degree three: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTreeWanted` use, moved here so that their
+proofs can import them.
+
+The firefighter process on a rooted graph `(G, r)` (Hartnell 1995): at time `0` a fire breaks
+out at `r`. At each subsequent time step the firefighter defends some vertex which is not on
+fire, and then the fire spreads to all undefended neighbours of each burning vertex. Once
+defended, a vertex remains so. The process ends when the fire can no longer spread.
+
+INSTANCE (Finbow, King, MacGillivray and Rizzi, problem 3T-FIRE): a triple `(T, r, k)`, where
+`(T, r)` is a rooted tree with maximum degree at most `3` and `k` is a positive integer.
+QUESTION: when the fire begins at `r`, is there a strategy such that at most `k` vertices burn?
+
+A strategy is the list `d` of defended vertices, `d[s]` being defended at time `s + 1`.
+`Burning T r d t v` says that `v` is on fire at time `t`: only `r` at time `0`, and at time
+`t + 1` the vertices burning at time `t` together with every neighbour of one of them that is
+not among `d[0], …, d[t]`. The strategy defends at each time a vertex that is not on fire, and
+it runs until the fire can no longer spread: after `|d|` steps every neighbour of a burning
+vertex is burning or defended. The vertices that burn are those burning at that time.
+
+The tree is given by its vertex count `n` (vertices `0, …, n - 1`) and an edge list, as a
+`SimpleGraph (Fin n)` through `Cslib.Complexity.Karp.edgeGraph`; trees and degrees are Mathlib's
+`SimpleGraph.IsTree` and `SimpleGraph.degree`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. Finbow, A. King, G. MacGillivray and R. Rizzi, "The firefighter problem for graphs of
 maximum degree three", Discrete Mathematics 307 (2007), 2094-2105,
 doi:10.1016/j.disc.2005.12.053.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 

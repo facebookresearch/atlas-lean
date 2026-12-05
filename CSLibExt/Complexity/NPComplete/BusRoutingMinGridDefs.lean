@@ -5,9 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.BusRoutingDefs
+
+/-!
 # BUS ROUTING (minimization, grid): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BusRoutingMinGridWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: an acyclic directed graph `G = (V, A)` that is a rectangular grid with all arcs directed
+either south or east, `s` the northwest corner and `t` the southeast corner, a non-negative
+integer weight `w(a)` for each arc `a` in the transitive closure `A*` of `A`, and a bound `B > 0`.
+QUESTION: is there a path `P` in `G` from `s` to `t` such that, if `P*` is the transitive
+closure of the arcs in `P`, `∑_{a ∈ P*} w(a) ≤ B`?
+
+Johnson's column, comment to problem [1] BUS ROUTING: "Remains NP-complete even if `G` consists
+of a rectangular grid, with `s` the northwest corner, `t` the southeast corner, and all arcs
+directed either south or east. [...] If we want to minimize the number of passengers
+accommodated we get a quite different problem, but it is still NP-complete for the grid", citing
+Rock (1982), which was not available. The instance is BUS ROUTING's, restricted to the grid; the
+question asks for total weight at most `B` instead of at least `B`. Membership in NP: the path is
+a certificate, as for BUS ROUTING.
+
+The instance, its well-formedness (`BusRouting.WellFormed`: an acyclic digraph, one weight for
+each arc of `A*`, `0 < B`), paths (`DirectedTwoDisjointConnectingPaths.IsDirectedPath`) and the
+weight `BusRouting.closureWeight` of `P*` are those of `BusRoutingWanted`. The grid has `h ≥ 1`
+rows and `w ≥ 1` columns; the vertex in row `r` and column `c` (row `0` north, column `0` west)
+is `r * w + c`, so `n = h * w`, `s = 0` and `t = h * w - 1`. The arcs are exactly the eastward
+arcs `r * w + c → r * w + c + 1` (`c + 1 < w`) and the southward arcs
+`r * w + c → (r + 1) * w + c` (`r + 1 < h`). The weights list one entry per pair of `A*`, so the
+input size is at least `|A*|` and the grid is not succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 3 (1982),
@@ -17,11 +52,6 @@ on Graph Theoretic Concepts in Computer Science, C. Hanser Verlag, Vienna (1982)
 cited by the column (Rock's paper was not available; the column records the result and its
 attribution).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.BusRoutingDefs
 
 @[expose] public section
 

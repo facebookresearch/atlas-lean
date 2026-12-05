@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Logic.Relation
+
+/-!
 # UNORDERED TREE EDIT DISTANCE: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.UnorderedTreeEditDistanceWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: two rooted unordered node-labeled trees `T₁`, `T₂` and an integer `K`; the edit
+operations, each of unit cost, are: relabel a node; delete a node `v` (the children of `v` become
+children of the parent of `v`); insert a node (the inverse of a deletion).
+QUESTION: can `T₁` be transformed into `T₂` with at most `K` edit operations?
+
+A tree on `n` nodes is given by a list of `n` pairs `(parent code, label)`: code `0` marks the
+root and code `k + 1` names node `k` as the parent; labels are natural numbers. Trees are
+unordered: the children of a node form a set, so trees, and the forests met along an edit
+sequence, are compared up to renaming of nodes (`Iso`), and each edit step relates two
+forests up to renaming. Deleting the root makes its children roots, so an edit sequence may
+pass through forests; this is the model in which the edit distance equals the cost of a
+cheapest one-to-one, ancestor-preserving mapping between the node sets, with no condition on
+the roots (Zhang, Statman and Shasha; Sridharamurthy et al., Section 3.1). Inserting a node
+`v` under a node `w` (or as a new root) makes `v` the parent of any subset of the children of
+`w` (of the roots).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 K. Zhang, R. Statman and D. Shasha, "On the editing distance between unordered labeled trees",
@@ -22,12 +52,6 @@ doi:10.1109/TVCG.2018.2873612, arXiv:2207.08511 (Section 2.3 and Section 3.1: th
 operations, and the edit distance as the cost of a cheapest one-to-one, ancestor-preserving
 mapping).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Equiv.Defs
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

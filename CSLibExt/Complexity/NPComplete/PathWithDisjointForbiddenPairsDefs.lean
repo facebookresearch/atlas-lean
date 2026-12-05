@@ -5,10 +5,48 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
-# PATH WITH FORBIDDEN PAIRS with disjoint pairs, on acyclic digraphs of in- and out-degree at most
-2: definitions
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.PathWithForbiddenPairsDefs
+
+/-!
+# PATH WITH FORBIDDEN PAIRS with disjoint pairs, on acyclic digraphs of in- and out-degree
+at most 2: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PathWithDisjointForbiddenPairsWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a directed graph `G = (V, A)` that is acyclic and has no vertex of in-degree or
+out-degree exceeding 2, specified vertices `s, t ∈ V`, and a collection
+`C = {(a₁, b₁), ..., (aₙ, bₙ)}` of pairwise disjoint pairs of vertices from `V`. QUESTION: is
+there a directed path from `s` to `t` in `G` that contains at most one vertex from each pair
+in `C`?
+
+This is the restriction of PATH WITH FORBIDDEN PAIRS ([GT54],
+`PathWithForbiddenPairsWanted`) named in the entry's comment: the vertex-pair problem with all
+three restrictions together (Garey and Johnson state disjointness as holding in addition to
+acyclicity and the degree bound, "Both problems remain NP-complete even if ..."). The instance
+type, `PathWithForbiddenPairs.WellFormed` and
+`PathWithForbiddenPairs.PathWithForbiddenPairsFeasible` are the parent's, unchanged;
+`WellFormed` adds the three restrictions:
+
+* acyclic: no vertex reaches itself along one or more arcs (`Relation.TransGen`, as in
+  `CodeGenerationOnAOneRegisterMachineWanted`);
+* degree: each vertex `v` has at most 2 distinct in-neighbours `u` (`(u, v)` an arc) and at
+  most 2 distinct out-neighbours, counted as sets so that a repeated arc in the list is one
+  arc;
+* disjoint pairs: any two pairs at different positions of the list share no vertex.
+
+The arc-pair variant in the same comment is a different problem and is not stated here.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,13 +58,6 @@ H. N. Gabow, S. N. Maheshwari and L. J. Osterweil, "On two problems in the gener
 program test paths", IEEE Transactions on Software Engineering SE-2 (1976), 227-231,
 doi:10.1109/TSE.1976.233819.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
-public import Mathlib.Data.Finset.Card
-public import CSLibExt.Complexity.NPComplete.PathWithForbiddenPairsDefs
 
 @[expose] public section
 

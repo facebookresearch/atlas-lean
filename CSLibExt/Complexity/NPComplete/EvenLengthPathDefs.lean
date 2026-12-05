@@ -5,16 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# EVEN LENGTH PATH (directed): definitions
-
-Source:
-D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 3 (1982),
-381-395, doi:10.1016/0196-6774(82)90032-3 (problem [3] EVEN LENGTH PATH);
-A. S. LaPaugh and C. H. Papadimitriou, "The even-path problem for graphs and digraphs",
-Networks 14 (1984), 507-513, doi:10.1002/net.3230140403.
--/
 module
 
 public import Cslib.Foundations.Data.List.IsChainFromTo
@@ -22,6 +12,50 @@ public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Combinatorics.Digraph.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# EVEN LENGTH PATH (directed): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.EvenLengthPathWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a directed graph `G = (V, A)` and specified vertices `s, t ∈ V`.
+QUESTION: is there a simple path `P` from `s` to `t` in `G` which contains an even number of
+arcs?
+
+Johnson (1982), problem [3]: "EVEN LENGTH PATH. INSTANCE: Directed graph `G = (V, A)`, specified
+vertices `s, t ∈ V`. QUESTION: Is there a simple path `P` from `s` to `t` in `G` which contains
+an even number of arcs? Reference. LaPaugh and Papadimitriou. Transformation from DIRECTED
+SUBGRAPH HOMEOMORPHISM." LaPaugh and Papadimitriou (1984), abstract: "We give a simple
+linear-time algorithm for finding even-length simple paths between two specified nodes of a given
+graph. We show that the same problem for directed graphs is NP-complete." Membership in NP: the
+path is a certificate.
+
+The vertices are `Fin n` and the arcs a list of ordered pairs (an entry `(u, v)` is the arc
+`u → v`; no repeated entry, no loop), giving a Mathlib `Digraph`. A path from `s` to `t` is a
+vertex list that is a `List.IsChainFromTo` chain of arcs from `s` to `t` (CSLib: nonempty,
+starting at `s`, ending at `t`, each vertex joined to the next by an arc), as in
+`LongestDirectedPathWanted`; it is simple when its vertices are distinct, and its number of arcs
+is its number of vertices minus one. For `s = t` the one-vertex path has zero arcs, so such an
+instance is a yes-instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `evenLengthPathDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `evenLengthPathDec` from
+SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
+
+Source:
+D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 3 (1982),
+381-395, doi:10.1016/0196-6774(82)90032-3 (problem [3] EVEN LENGTH PATH);
+A. S. LaPaugh and C. H. Papadimitriou, "The even-path problem for graphs and digraphs",
+Networks 14 (1984), 507-513, doi:10.1002/net.3230140403.
+-/
 
 @[expose] public section
 

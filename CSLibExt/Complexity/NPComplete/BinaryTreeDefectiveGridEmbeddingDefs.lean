@@ -5,9 +5,60 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Cslib.Foundations.Data.List.IsChainFromTo
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingDefs
+
+/-!
 # EMBEDDING BINARY TREES IN A DEFECTIVE GRID: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.BinaryTreeDefectiveGridEmbeddingWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a binary tree `T` (every vertex of degree `1` or `3`) and a rectangular grid in which
+certain grid points and grid segments are faulty (unusable).
+QUESTION: is there a grid embedding of `T` into the non-faulty part of the grid in which the
+paths representing distinct edges do not cross?
+
+Johnson's March 1982 column (problem [6]) defines: "A grid embedding is a function `f` that sends
+vertices of `G` to distinct grid points (points with integer coordinates), and edges to
+non-intersecting paths made up of grid segments (line segments between pairs of grid points that
+are adjacent either horizontally or vertically)." His tenth column adds: "If the grid into which
+the graph is to be embedded is defective (certain grid segments and points are unusable), then
+the problem of determining whether any embedding is possible becomes relevant, but is
+NP-complete even for paths, no matter whether crossings are allowed or not, [...]. If crossings
+are not allowed, it is also NP-complete for binary trees (trees in which all vertices have
+degree 1 or 3)", citing Varman and Fussell (1982), whose paper was not available; the column
+records the result and its attribution. Membership in NP: the embedding (a grid point per vertex
+and a simple grid path per edge, each of at most `h · w` points) is a certificate.
+
+The tree is an instance of `UnitLengthTreeGridEmbeddingWanted` (vertex count `m`, vertices
+`Fin m`, a simple edge list whose graph `UnitLengthTreeGridEmbedding.Graph` is a Mathlib
+`SimpleGraph.IsTree`, `UnitLengthTreeGridEmbedding.WellFormed`), and every vertex has exactly `1`
+or `3` neighbors. The grid is finite and given explicitly: a list of `h ≥ 1` rows of equal length
+`w ≥ 1`, whose entry in row `r` and column `c` is `true` when the grid point `(r, c)` is faulty,
+and a list of faulty grid segments, each listed once as the pair of its two points `(p, q)` with
+`q` the right or lower neighbor of `p`. Grid points are `Fin h × Fin w`, and grid segments are the
+edges of the grid graph `pathGraph h □ pathGraph w`. A step `p → q` is usable when `p` and `q`
+are adjacent in the grid, neither is faulty, and the segment between them is not faulty.
+
+An embedding is a map `φ` from the tree vertices to grid points and, for the `j`-th listed edge
+`(u, v)`, a vertex list `π j` that is a `List.IsChainFromTo` chain of usable steps from `φ u` to
+`φ v` without repeated points. It is a grid embedding without crossings when `φ` is one-to-one,
+no path passes through the image of a tree vertex other than its own two ends, and the paths of
+two distinct edges meet only at images of tree vertices; so they share at most a common end. Every
+tree vertex is the end of some edge, so the images of the vertices are non-faulty points.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 5 (1984), 147-160,
@@ -18,15 +69,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 3 (
 doi:10.1016/0196-6774(82)90011-6, problem [6] MINIMUM AREA EMBEDDING OF PLANAR GRAPHS (definition
 of a grid embedding).
 -/
-module
-
-public import Cslib.Foundations.Data.List.IsChainFromTo
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import Mathlib.Data.Set.Card
-public import CSLibExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingDefs
 
 @[expose] public section
 

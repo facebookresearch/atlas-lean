@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # DEGREE-BOUNDED CONNECTED SUBGRAPH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraphWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`, a non-negative integer `d ≤ |V|`, and a positive integer
+`K ≤ |E|`. QUESTION: is there a subset `E' ⊆ E` with `|E'| ≥ K` such that the subgraph
+`G' = (V, E')` is connected and has no vertex with degree exceeding `d`?
+
+`E'` is a sublist of the edge list; under `WellFormed` the edge list has no duplicate edges in
+either orientation, so the sublist's length is `|E'|` and the edge list's length is `|E|`.
+`G' = (V, E')` is the spanning subgraph `edgeGraph n E'` on all `n` vertices; connectivity is
+Mathlib's `SimpleGraph.Connected` and degrees are Mathlib's `SimpleGraph.degree`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,14 +43,6 @@ doi:10.1145/800133.804355 (Theorem 9);
 M. Yannakakis, "Edge-deletion problems", SIAM Journal on Computing 10 (1981),
 297-309, doi:10.1137/0210021.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 

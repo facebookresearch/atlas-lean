@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleDirectedDefs
+
+/-!
 # DIRECTED HAMILTONIAN CIRCUIT (planar, in- and out-degree at most 2): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PlanarDegreeTwoDirectedHamiltonianCircuitWanted` use, moved here so
+that their proofs can import them.
+
+An instance is a directed graph `G = (V, A)` without loops or multiple arcs that is planar and
+in which every vertex has in-degree at most 2 and out-degree at most 2. The question is whether
+`G` has a directed Hamiltonian circuit: a directed cycle through every vertex exactly once.
+Plesník (1979) proved this NP-complete, improving the bound 3 of Garey, Johnson and Tarjan.
+
+The digraph has vertices `Fin n` and is given by its arc list (`(u, v)` is the arc `u → v`);
+opposite arcs `u → v` and `v → u` may both be present. A digraph is planar when its underlying
+undirected graph is, so planarity is the shared MathlibExt predicate `SimpleGraph.IsPlanar`
+applied to `Cslib.Complexity.Karp.edgeGraph n A`, the simple graph joining `u` and `v` when
+either arc is present. The instance type, the base well-formedness (at least one vertex,
+distinct loop-free arcs in range) and the directed Hamiltonian circuit are those of
+`HamiltonianCycleDirectedWanted`, reused unchanged: a circuit is a list of all vertices in which
+consecutive vertices, including the last and the first, are joined by an arc in the forward
+direction. This module adds only planarity and the degree bounds.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +47,6 @@ J. Plesník, "The NP-completeness of the Hamiltonian cycle problem in planar dig
 degree bound two", Information Processing Letters 8(4) (1979), 199-201,
 doi:10.1016/0020-0190(79)90023-1.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleDirectedDefs
 
 @[expose] public section
 

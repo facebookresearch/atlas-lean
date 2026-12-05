@@ -5,18 +5,29 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # DIRECTED DISJOINT PATHS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.DirectedDisjointPathsWanted`
+use, moved here so that their proofs can import them.
+
+A directed graph and a list of source-target pairs. The question is whether there are pairwise
+vertex-disjoint directed paths joining each pair, with paths simple and endpoints matching the
+pairs.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), DISJOINT PATHS; S.
 Fortune, J. Hopcroft, and J. Wyllie, "The directed subgraph homeomorphism problem" (1980).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
