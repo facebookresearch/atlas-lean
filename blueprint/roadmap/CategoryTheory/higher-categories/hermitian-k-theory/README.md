@@ -22,3 +22,8 @@ The statements below develop hermitian k theory.
 - [The Bott-Genauer sequence](bott-genauer-sequence.md)
 - [The L-theory spectrum of a Poincare category](l-theory-spectrum.md)
 - [The hyperbolic cofiber is additive bordification](hermitian-bordification-universality.md)
+
+## Further constructions and results
+
+- [The canonical hyperbolic-to-metabolic functor](canonical-hyperbolic-lagrangian.md)
+- [The metabolic-to-hyperbolic Lagrangian functor](metabolic-lagrangian-hyperbolic-map.md)

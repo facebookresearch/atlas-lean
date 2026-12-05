@@ -14,3 +14,7 @@ The statements below develop additive motives.
 - [The raw kappa K-presheaf is split-exact local](raw-kappa-k-presheaf-locality.md)
 - [The raw kappa-additive motive construction](kappa-additive-motives.md)
 - [The unstable additive motive construction](unstable-additive-motives.md)
+
+## Further constructions and results
+
+- [Pointed presheaves classify filtered-colimit functors on stable categories](pointed-presheaf-filtered-factorization.md)
