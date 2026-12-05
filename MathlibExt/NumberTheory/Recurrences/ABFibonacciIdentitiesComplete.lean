@@ -197,15 +197,18 @@ theorem horadamAB_neg_pow_zero (a b : ℂ) (n : ℕ) :
 
 /-- **Theorem 3**: with `α, β` the roots of `x² - ax - b`,
 `𝓕_{a,b} = α^Ω ∗ β^Ω`, `𝓛_{a,b} = α^Ω ⊔ β^Ω`, and `±γ` the
-roots of `x² + b` (so `𝓕_{0,-b} = γ^Ω ∗ (-γ)^Ω`):
+roots of `x² + b` (so `𝓕_{0,-b} = γ^Ω ∗ (-γ)^Ω`), for every
+prime `p` and every integer `m ≥ 0`:
 (i) `𝓕_{a,b}(p^m) = F_{m+1}^{a,b}` and `𝓛_{a,b}(p^m) = 1` for
 `m = 0`, `L_m^{a,b}` for `m > 0`; (ii) `[𝓕/𝓛]_D = 𝓕_{0,-b}`, as
 `𝓕_{a,b} = 𝓛_{a,b} ∗ 𝓕_{0,-b}`, and
 `[𝓛/𝓕]_U = 𝓗^{(0)}_{a,b} = μ_a ∗ 𝓕_{a,b}`, as
 `𝓛_{a,b} = 𝓕_{a,b} ⊔ 𝓗^{(0)}_{a,b}` and
-`𝓗^{(0)}_{a,b} = μ_a ∗ 𝓕_{a,b}`, where
-`𝓗^{(0)}_{a,b}(p^m) = H_m^{a,b}(1, 0)` and `μ_a(p^m)` is
-`1, -a, 0` for `m = 0, 1, ≥ 2`.
+`𝓗^{(0)}_{a,b} = μ_a ∗ 𝓕_{a,b}`, where for every prime `p` and
+every `m ≥ 0`, `𝓗^{(0)}_{a,b}(p^m) = H_m^{a,b}(1, 0)` and
+`μ_a(p^m)` is `1, -a, 0` for `m = 0, 1, ≥ 2`.
+Schwab defines these arithmetic functions for complex `a, b` with
+`b ≠ 0`; the convolution identities here also hold for `b = 0`.
 
 Source: Emil Daniel Schwab, "Fibonacci Numbers
 via Dirichlet Convolution and Lucas Numbers via
