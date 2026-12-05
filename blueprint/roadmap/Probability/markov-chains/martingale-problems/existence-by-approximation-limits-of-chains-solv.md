@@ -1,6 +1,6 @@
 # Limits of rescaled Markov chains solve the limit martingale problem
 
-Let $E$ be a compact metric space, $T>0$, and $A$ a set of pairs $(f,Af)$ with $f,Af\in C(E)$. Let $\mathcal G\subseteq A$ be a countable set such that every pair of $A$ is the bounded-pointwise limit of a sequence in $\mathcal G$, as in [the countable core lemma](countable-bounded-pointwise-graph-core-for-marti.md). For each $N$ let $(Y^N_k)_{k\ge0}$ be a Markov chain on $E_N\subseteq E$ with transition operator $P_N$, let $M_N\to\infty$, and put
+Let $E$ be a compact metric space, $T>0$, and $A$ a set of pairs $(f,Af)$ with $f,Af\in C(E)$. Let $\mathcal G\subseteq A$ be a countable set such that every pair of $A$ is the bounded-pointwise limit of a sequence in $\mathcal G$, as in [the countable core lemma](martingale-problems-are-closed-under-bounded-pointwise-limits.md). For each $N$ let $(Y^N_k)_{k\ge0}$ be a Markov chain on $E_N\subseteq E$ with transition operator $P_N$, let $M_N\to\infty$, and put
 
 $$X^N_t=Y^N_{\lfloor tM_N\rfloor},\qquad A_Nf=M_N\,(P_Nf-f)\ \text{ on }E_N .$$
 
@@ -14,7 +14,7 @@ Then every subsequential limit in law $X$ of $(X^N)$ has continuous paths and so
 
 ## Depends on
 
-- [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
+- [A countable bounded-pointwise core of the graph suffices for a martingale problem](martingale-problems-are-closed-under-bounded-pointwise-limits.md)
 - [Martingale problems](martingale-problems-generic-definition.md)
 - [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](../../convergence-of-measures/skorokhod-space/c-tightness-criterion.md)
 
