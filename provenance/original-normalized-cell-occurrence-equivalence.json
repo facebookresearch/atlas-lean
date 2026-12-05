@@ -1,0 +1,14 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/CellTrace.lean",
+    "MathlibExt/CategoryTheory/SmallObject/NormalizedOriginalOccurrenceEquiv.lean",
+    "MathlibExt/CategoryTheory/SmallObject/OriginalOutsideNormalizationReadbacks.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/SmallObject/OriginalNormalizedOccurrenceClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19811",
+  "source_credit": "Original Formal-Math dependent cellular normalization authors. Existing attribution and license retained.",
+  "adaptation": "The sync ledger records the adapted pinned cell-trace source. The occurrence equivalence and inverse readbacks extend it without changing the normalizer or its chosen attachments.",
+  "validation": "Three focused Lean 4.36 producers and one importing client; seven standard-only declaration axiom readbacks."
+}

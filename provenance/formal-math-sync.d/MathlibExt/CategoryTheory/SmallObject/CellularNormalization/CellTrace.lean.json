@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/CellTrace.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "41fd152787d924ad5cecc5cfe90e8ebdb546f8f48ea899689297272a49cbf468", "rationale": "Add the receiving license header and reflow the original proofs for Atlas Lean lint."}
+  ]
+}
