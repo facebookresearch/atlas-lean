@@ -13,16 +13,16 @@ import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Reduction
 /-! # From regular buyers to triangular lists: client checks
 
 End to end: any regular environment, order and prices yield a triangular list with the same
-sequential revenue and a pointwise smaller anonymous revenue; ordering and the reduction of
-the deterministic unit act on such lists. -/
+value of the revenue formula `seqRevenue` and a pointwise smaller anonymous revenue; ordering
+and the reduction of the deterministic unit act on such lists. -/
 
 open MeasureTheory Set
 open MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
 namespace MathlibExtTest.SequentialAnonymousGap.Reduction
 
-/-- Lemma 2 for an arbitrary regular environment: same sequential revenue, smaller anonymous
-revenue at every nonnegative price, valid triangular parameters. -/
+/-- Lemma 2 for an arbitrary regular environment: same value of the revenue formula, smaller
+anonymous revenue at every nonnegative price, valid triangular parameters. -/
 example {ι : Type} [Fintype ι] (μ : ι → Measure ℝ) (hμ : ∀ i, IsRegularLaw (μ i))
     (order : List ι) (hnd : order.Nodup) (price : ι → ℝ) (hp : ∀ i, 0 ≤ price i) :
     seqRevenue μ order price = seqRevenueList (toTri μ order price) ∧

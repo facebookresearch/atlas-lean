@@ -16,14 +16,20 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Basic
 # Reductions of the sequential-versus-anonymous program
 
 Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, §3.1 and Appendices B,
-C.3. We work with finite lists of triangular parameters `(v, q)`:
+C.3. We work with finite lists of triangular parameters `(v, q)`. Revenues in this file are
+values of the list formula `seqRevenueList` (`seqRevenue` in `Basic.lean`); that this formula is
+the expected receipt of the library mechanism `sequentialPostedPrice` is a separate theorem,
+`sequentialPostedPriceRevenue_eq_seqRevenue` in `Canonical.lean`.
 
 * `toTri`: a regular environment, an order and prices give triangular parameters with the same
-  sequential revenue and pointwise smaller anonymous revenue (Lemma 2).
-* `seqRevenueList_le_insertionSort`: visiting buyers in decreasing order of `v` is best (Lemma 1,
-  ordering part, by an exchange argument).
-* `exists_equalRevenue_reduction`: the reduction of Lemma 11, which splits off one unit of
-  revenue against the equal-revenue law `x ↦ x / (x + 1)` in the constraint.
+  value of the revenue formula and pointwise smaller anonymous revenue (Lemma 2).
+* `seqRevenueList_le_insertionSort`: visiting buyers in decreasing order of `v` gives the
+  largest value of the formula (Lemma 1, ordering part, by an exchange argument).
+* `exists_equalRevenue_reduction`: the reduction of Lemma 11, which splits off one unit of the
+  formula against the source's limiting triangular law `TRI(∞)` in the anonymous constraint.
+  `TRI(∞)` is the limit of `TRI(N, 1/N)` as `N → ∞`, with CDF `x ↦ x / (x + 1)` on `[0, ∞)`.
+  It is not the classical equal-revenue (Pareto) law with CDF `1 - 1/x` on `[1, ∞)`: it earns
+  `p / (p + 1) < 1` at every finite price `p`, so its unit is a supremum over prices.
 * `seqRevenueList_le_one_add_excess`: the deterministic value `1` that makes the objective
   `1 + ∑ (vᵢ - 1) qᵢ ∏_{j<i} (1 - qⱼ)`.
 -/
@@ -329,7 +335,7 @@ lemma seqRevenueList_le_insertionSort {L : List (ℝ × ℝ)} (hL : Valid L) :
 lemma triProd_perm {l l' : List (ℝ × ℝ)} (h : l.Perm l') (x : ℝ) : triProd l x = triProd l' x :=
   (h.map _).prod_eq
 
-/-! ### Splitting off the equal-revenue unit (Lemma 11) -/
+/-! ### Splitting off the unit of the limiting triangular law (Lemma 11) -/
 
 lemma exists_split {c : ℝ} (hc : 0 ≤ c) :
     ∀ {L : List (ℝ × ℝ)}, c < sumVQ L →
@@ -397,9 +403,10 @@ lemma triProd_le_of_ge {x : ℝ} (hx : 0 < x) :
           nlinarith [mul_nonneg (mul_nonneg hx.le hva) hS']
 
 /-- **Lemma 11 (finite form).** A sorted triangular list with anonymous revenue at most `1`
-either has sequential revenue at most `1`, or one unit of its revenue can be charged to an
-equal-revenue law: there is a sorted list `L'` with `SPM(L) ≤ 1 + SPM(L')` such that `L'`
-together with the law `x ↦ x/(x+1)` still has anonymous revenue at most `1`. -/
+either has `seqRevenueList` at most `1`, or one unit of it can be charged to the limiting
+triangular law `TRI(∞)` with CDF `x ↦ x/(x+1)`: there is a sorted list `L'` with
+`seqRevenueList L ≤ 1 + seqRevenueList L'` such that `L'` together with `TRI(∞)` still has
+anonymous revenue at most `1` at every price `x > 0`. -/
 theorem exists_equalRevenue_reduction {L : List (ℝ × ℝ)} (hL : Valid L)
     (hs : L.Pairwise GeFst) (hfeas : ∀ x, 0 < x → triAP L x ≤ 1) :
     seqRevenueList L ≤ 1 ∨
