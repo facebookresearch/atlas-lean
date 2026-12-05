@@ -84,6 +84,6 @@ example : ∃ hl : L₀.Normal, ∃ hr : R₀.Normal, letI := hl; letI := hr
 example : zassenhausButterflyEquiv ha (bot_le : (⊥ : Subgroup (S × Z)) ≤ B)
     (QuotientGroup.mk (inclusion le_sup_right generator)) =
       QuotientGroup.mk (inclusion le_sup_right generator) :=
-  (zassenhaus_butterfly ha (bot_le : (⊥ : Subgroup (S × Z)) ≤ B)).choose_spec.choose_spec.choose_spec _
+  zassenhausButterflyEquiv_mk ha _ generator
 
 end ButterflyTest
