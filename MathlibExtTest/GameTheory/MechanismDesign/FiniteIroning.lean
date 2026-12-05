@@ -339,6 +339,79 @@ example : (ironedAuction twoBidders ![1, 2]).2 1 = 8 := by
     value_twoBidders, Fin.forall_fin_two, Finset.sum_filter, Fin.sum_univ_two]
   norm_num
 
+/-- With two bidders, the others' mass is the single opponent's mass `1/3`. -/
+theorem othersMass_twoBidders (i : Fin 2) (θ : ∀ _ : Fin 2, Fin 3) :
+    othersMass twoBidders i θ = 1 / 3 := by
+  unfold othersMass
+  simp only [mass_twoBidders]
+  rw [Finset.prod_const, Finset.card_erase_of_mem (Finset.mem_univ _)]
+  norm_num
+
+/-- **Interim allocation, conditioned on the own value.** Bidder `1` at value `8` wins against the
+opponent's values `1` and `2` and loses the tie at `8` to bidder `0`; each opponent value has mass
+`1/3`, so its interim allocation is `2/3`. -/
+theorem finiteInterimAlloc_ironedAuction_one_eight :
+    finiteInterimAlloc twoBidders (ironedAuction twoBidders) 1 2 = 2 / 3 := by
+  simp [finiteInterimAlloc, othersMass_twoBidders, Finset.sum_filter,
+    ← (piFinTwoEquiv fun _ ↦ Fin 3).symm.sum_comp, Fintype.sum_prod_type, Fin.sum_univ_three,
+    ironedAuction, finiteScoreMechanism, finiteScoreAlloc, IsScoreWinner,
+    scoreWinAlloc, ironedSlope_twoBidders, Fin.forall_fin_two]
+  norm_num
+
+/-- **Interim payment, conditioned on the own value.** Each of bidder `1`'s two wins at value `8`
+costs `8`, so its interim payment is `2/3 · 8 = 16/3`. -/
+theorem finiteInterimPayment_ironedAuction_one_eight :
+    finiteInterimPayment twoBidders (ironedAuction twoBidders) 1 2 = 16 / 3 := by
+  simp [finiteInterimPayment, othersMass_twoBidders, Finset.sum_filter,
+    ← (piFinTwoEquiv fun _ ↦ Fin 3).symm.sum_comp, Fintype.sum_prod_type, Fin.sum_univ_three,
+    ironedAuction, finiteScoreMechanism, finiteScorePayment,
+    finiteScoreAlloc, IsScoreWinner, scoreWinAlloc, ironedSlope_twoBidders, value_twoBidders,
+    Fin.forall_fin_two, Fin.sum_univ_two]
+  norm_num
+
+/-- **Control: the conditioning weight.** The interim rules weight the opponent's profiles by the
+opponent's mass alone: weighting by the full profile mass would give `2/9`, not `2/3`. -/
+example : finiteInterimAlloc twoBidders (ironedAuction twoBidders) 1 2 ≠ 2 / 9 ∧
+    finiteInterimPayment twoBidders (ironedAuction twoBidders) 1 2 ≠ 16 / 9 := by
+  rw [finiteInterimAlloc_ironedAuction_one_eight, finiteInterimPayment_ironedAuction_one_eight]
+  norm_num
+
+/-- The unnormalized truthful interim utility of bidder `1` at value `8` is the mass `1/3` times
+`8 · 2/3 - 16/3 = 0`. -/
+example : MathlibExt.GameTheory.MechanismDesign.interimUtility (productMass twoBidders)
+    (fun i θ ↦ bidderUtility twoBidders i (θ i)) 1 2 (ironedAuction twoBidders) = 0 := by
+  rw [interimUtility_eq, finiteInterimAlloc_ironedAuction_one_eight,
+    finiteInterimPayment_ironedAuction_one_eight, value_twoBidders]
+  norm_num
+
+/-- **A middle-index rent.** With the values themselves as scores, bidder `1` at value `8` beats
+bidder `0` at value `1`. Reporting `1` would lose the tie to bidder `0` and reporting `2` would
+win, so the rents are `(2 - 1) · 0 + (8 - 2) · 1 = 6` and the payment is `8 - 6 = 2`, the lowest
+winning value. -/
+example : (finiteScoreMechanism twoBidders (fun i ↦ (twoBidders i).value) ![0, 2]).2 1 = 2 := by
+  simp [finiteScoreMechanism, finiteScorePayment, finiteScoreAlloc, IsScoreWinner, scoreWinAlloc,
+    value_twoBidders, Fin.forall_fin_two, Finset.sum_filter, Fin.sum_univ_two]
+
+/-- One bidder with values `1 < 2`, each with probability `1/2`. -/
+noncomputable def oneBidder : Fin 1 → FiniteValuePrior 1 := fun _ ↦
+  { value := ![1, 2]
+    strictMono_value := by
+      intro a b hab
+      fin_cases a <;> fin_cases b <;> first | (exfalso; exact (by decide : ¬ _ < _) hab) | norm_num
+    mass := fun _ ↦ 1 / 2
+    mass_pos := by intro _; norm_num
+    sum_mass := by rw [Fin.sum_univ_two]; norm_num }
+
+/-- **Control: payments for nonmonotone scores.** With scores `1, -1` the higher report does not
+win and there is no winner, yet its payment is `2 · 0 - (2 - 1) · 1 = -1`. -/
+example : finiteScoreAlloc (fun _ : Fin 1 ↦ (![1, -1] : Fin 2 → ℝ)) (fun _ ↦ 1) 0 = 0 ∧
+    finiteScorePayment oneBidder (fun _ : Fin 1 ↦ (![1, -1] : Fin 2 → ℝ)) (fun _ ↦ 1) 0 = -1 := by
+  constructor
+  · simp [finiteScoreAlloc, scoreWinAlloc, IsScoreWinner]
+  · simp [finiteScorePayment, finiteScoreAlloc, scoreWinAlloc, IsScoreWinner, oneBidder,
+      Finset.sum_filter]
+    norm_num
+
 /-- **Optimality on the example.** Every Bayesian incentive-compatible mechanism for the two
 bidders with feasible allocations and interim-individually-rational lowest types earns at most
 the ironed auction. -/
