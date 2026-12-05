@@ -321,8 +321,8 @@ theorem virtualPrizeIcc_of_mem {hf1 : ∀ i, ∫ t in a i..b i, f i t = 1} {i : 
     virtualPrizeIcc f a b hf1 i t = max (virtualValue (f i) (a i) (b i) (hf1 i) (t i)) 0 := by
   rw [virtualPrizeIcc, scoreIcc_of_mem i ht]
 
-/-- For densities continuous and strictly positive on `[a i, b i]`, `a i < b i`, the virtual prizes
-are measurable. -/
+/-- For densities continuous and strictly positive on `[a i, b i]`, `a i < b i`, of mass one, the
+virtual prizes are measurable. -/
 theorem measurable_virtualPrizeIcc (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
