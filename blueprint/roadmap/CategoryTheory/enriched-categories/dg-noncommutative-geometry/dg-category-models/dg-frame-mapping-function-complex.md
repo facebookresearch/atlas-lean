@@ -4,7 +4,7 @@ Let Γ be a native DG frame on a U-small C over R. For a V-small R-linear DG cat
 
 ## Proof sketch
 
-Universe compatibility makes Γ a V-Reedy cofibrant resolution. It is a cosimplicial frame on Γ⁰, which is cofibrant and weakly equivalent to C. Every DG category D is fibrant. The frame tensor/Hom Quillen adjunction therefore makes Hom(Γ,D) Kan, and the comparison of left/right function complexes identifies it with the homotopy function complex. This conclusion uses actual frame maps and the augmentation; it does not assert the later native/abstract infinity-localization or S-spectrum comparison.
+Universe compatibility makes Γ a V-Reedy cofibrant resolution. It is a cosimplicial frame on Γ⁰, which is cofibrant and weakly equivalent to C. Every DG category D is fibrant. The frame tensor/Hom Quillen adjunction therefore makes Hom(Γ,D) Kan, and the comparison of left/right function complexes identifies it with the homotopy function complex. The comparison uses the frame maps and the augmentation.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ Universe compatibility makes Γ a V-Reedy cofibrant resolution. It is a cosimpli
 
 ## Expansion
 
-- Supply the actual frame tensor/Hom Quillen-adjunction constructor, the left/right mapping-function comparison through the homotopically constant bisimplicial diagonal, and the model mapping-space compatibility. These published Hovey proof inputs are available source work; the DG model and augmented resolution alone do not establish this comparison.
+- Construct the frame tensor–Hom Quillen adjunction (Hovey, Corollary 5.4.4) and compare the left and right homotopy function complexes via the diagonal of the bisimplicial Hom (Proposition 5.4.7 and Theorem 5.4.9).
 
 ## Sources
 

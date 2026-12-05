@@ -1,6 +1,6 @@
 # Functorial augmented Reedy cofibrant resolutions
 
-For a model category C with the required small limits/colimits and specified functorial factorizations, there is a functor Γ:C→C^Δ with natural augmentation Γ(X)→const(X), weak in every degree, and every latching map L_nΓ(X)→Γ(X)_n a cofibration. The universal latching cocones and the maps Γ(f) preserve identity, composition and augmentation. Γ(X)_0 is cofibrant; no equality Γ(X)_0=X is asserted for arbitrary X.
+For a model category C with all small limits and colimits and specified functorial factorizations, there is a functor Γ:C→C^Δ with natural augmentation Γ(X)→const(X), weak in every degree, and every latching map L_nΓ(X)→Γ(X)_n a cofibration. The universal latching cocones and the maps Γ(f) preserve identity, composition and augmentation. Γ(X)_0 is cofibrant; no equality Γ(X)_0=X is asserted for arbitrary X.
 
 ## Proof sketch
 
@@ -13,4 +13,4 @@ Factor the initial cosimplicial diagram→const(X) as a Reedy cofibration follow
 
 ## Sources
 
-- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Theorem5.2.5 and Definition5.2.7, pp125–128; augmented Reedy cofibrant replacement of the constant diagram. Theorem5.2.8 normalized frames is kept distinct.
+- Mark Hovey, Model Categories, Mathematical Surveys and Monographs 63, American Mathematical Society, 1999, DOI 10.1090/surv/063 — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-model-cats.pdf), Definitions 1.1.3–1.1.4, p. 3, and Theorem 5.2.5 and Definition 5.2.7, pp. 125–128; augmented Reedy cofibrant replacement of the constant diagram. Theorem5.2.8 normalized frames is kept distinct.

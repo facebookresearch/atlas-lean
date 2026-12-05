@@ -12,7 +12,7 @@ Use DG limits/colimits, quasi-equivalence saturation, generating-domain smallnes
 - [Is Fibration](../../../not-yet-classified/dgmodel-contracts/is-fibration.md)
 - [Is Trivial Fibration](../../../not-yet-classified/dgmodel-contracts/is-trivial-fibration.md)
 - [Dg Cofibrations](../../../not-yet-classified/cosimplicial-dgmapping-models/dg-cofibrations.md)
-- [An ordinary model-category structure](../../../../Topology/homotopical-algebra/model-and-enriched-tensor-foundations/ordinary-model-category.md)
+- [An ordinary model-category structure](../../../../Topology/homotopical-algebra/model-category-development/model-and-enriched-tensor-foundations/ordinary-model-category.md)
 
 ## Proof depends on
 

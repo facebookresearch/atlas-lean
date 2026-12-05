@@ -1,6 +1,6 @@
 # Recognition of a cofibrantly generated model structure
 
-Let C admit the relevant small limits and colimits, let W be a wide class of morphisms, and let I,J be small families. Suppose W has two-out-of-three/retract closure, the I/J domains are small for their cell chains, J-cell⊂W∩I-cof, I-inj⊂W∩J-inj, and W∩J-inj⊂I-inj. Then C has a model structure with weak equivalences W, cofibrations I-cof and fibrations J-inj, and specified functorial I/J factorizations.
+Let C have all small limits and colimits, let W be a wide class of morphisms, and let I,J be small families. Suppose W has two-out-of-three/retract closure, the I/J domains are small for their cell chains, J-cell⊂W∩I-cof, I-inj⊂W∩J-inj, and W∩J-inj⊂I-inj. Then C has a model structure with weak equivalences W, cofibrations I-cof and fibrations J-inj, and specified functorial I/J factorizations.
 
 ## Proof sketch
 
@@ -8,7 +8,7 @@ Apply the functorial small object argument to I and J. It gives I-cell/I-inj and
 
 ## Depends on
 
-- [An ordinary model-category structure](../../model-and-enriched-tensor-foundations/ordinary-model-category.md)
+- [An ordinary model-category structure](../model-and-enriched-tensor-foundations/ordinary-model-category.md)
 
 ## Proof depends on
 
