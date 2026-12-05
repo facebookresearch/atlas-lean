@@ -40,19 +40,6 @@ open scoped ENNReal
 
 namespace Cslib.Crypto.Privacy
 
-private theorem histogramAdj_add_count {U : Type*} [Fintype U] [DecidableEq U]
-    (x : U → ℕ) (u : U) :
-    histogramAdj (fun v ↦ x v + if u = v then 1 else 0) x ∧
-      histogramAdj x (fun v ↦ x v + if u = v then 1 else 0) := by
-  have hdist : ∑ v : U, |((x v + if u = v then 1 else 0 : ℕ) : ℤ) - x v| = 1 := by
-    rw [Finset.sum_eq_single u]
-    · simp
-    · intro v _ hv
-      simp [Ne.symm hv]
-    · simp
-  refine ⟨hdist.le, ?_⟩
-  simpa only [histogramAdj, abs_sub_comm] using hdist.le
-
 /-- **Add/remove differential privacy implies replace-one differential privacy.** Let `U` be a
 finite record type with decidable equality, `n` any natural number, `ε : ℝ` nonnegative, and
 `δ : ℝ≥0∞`. For a database `S : Fin n → U`, its histogram `h(S)` counts the occurrences of each
@@ -81,10 +68,11 @@ theorem DifferentiallyPrivate.add_remove_to_replace_one {U Ω : Type*} [Fintype 
   -- Count only the remaining rows, so the intermediate histogram needs no subtraction.
   let z₁ (u : U) : ℕ := ∑ j ∈ Finset.univ.erase i, if S j = u then 1 else 0
   have hist_eq (R : Fin n → U) (hR : ∀ j, j ≠ i → S j = R j) :
-      hist R = fun u ↦ z₁ u + (if R i = u then 1 else 0) := by
+      hist R = z₁ + Pi.single (R i) 1 := by
     funext u
-    change (List.ofFn R).count u = _
-    rw [List.count_ofFn, Finset.card_eq_sum_ones, Finset.sum_filter]
+    change (List.ofFn R).count u = z₁ u + (Pi.single (R i) 1 : U → ℕ) u
+    simp only [List.count_ofFn, Finset.card_eq_sum_ones, Finset.sum_filter, Pi.single_apply,
+      (eq_comm : u = R i ↔ R i = u)]
     calc
       (∑ j : Fin n, if R j = u then 1 else 0) =
           (∑ j ∈ Finset.univ.erase i, if R j = u then 1 else 0) +
@@ -102,10 +90,10 @@ theorem DifferentiallyPrivate.add_remove_to_replace_one {U Ω : Type*} [Fintype 
     rcases hj' with rfl | rfl
     · change histogramAdj (hist S) z₁
       rw [hist_eq S fun _ _ ↦ rfl]
-      exact (histogramAdj_add_count z₁ (S i)).1
+      exact histogramAdj_iff_eq_or_add_single.mpr (Or.inr ⟨S i, Or.inl rfl⟩)
     · change histogramAdj z₁ (hist T)
       rw [hist_eq T hi]
-      exact (histogramAdj_add_count z₁ (T i)).2
+      exact histogramAdj_iff_eq_or_add_single.mpr (Or.inr ⟨T i, Or.inr rfl⟩)
   simpa [z, hist, Finset.sum_range_succ] using h.group_sum (k := 2) hz hA
 
 end Cslib.Crypto.Privacy

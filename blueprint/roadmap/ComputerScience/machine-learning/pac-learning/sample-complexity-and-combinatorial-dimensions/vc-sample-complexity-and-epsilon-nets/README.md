@@ -4,6 +4,8 @@
 - [Double-sample symmetrization: ghost samples and coordinate swaps](double-sample-symmetrization.md)
 - [Ehrenfeucht-Haussler-Kearns-Valiant lower bound for PAC learning](ehkv-sample-complexity-lower-bound.md)
 - [Epsilon-net of a sample for a class of events](epsilon-net-of-a-sample.md)
+- [A heavy event has a hit](exists-hit.md)
+- [Epsilon-nets via missed events](is-sample-epsilon-net-iff-missed-lt.md)
 - [VC dimension of halfspaces](vc-dimension-of-halfspaces.md)
 - [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](vapnik-chervonenkis-inequality.md)
 - [Sharp agnostic sample complexity of VC classes by chaining](sharp-agnostic-vc-rate-by-chaining.md)

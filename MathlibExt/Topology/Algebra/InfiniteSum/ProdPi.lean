@@ -10,24 +10,25 @@ module
 
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Data.Fintype.Option
+import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # Sums of finite products over a function space
 
-For nonnegative summable families `f i : κ → ℝ` indexed by a finite type `ι`, the products
-`x ↦ ∏ i, f i (x i)` are summable over the function space `ι → κ`, and their sum is the product
-of the sums. This is the infinite-sum version of `Finset.prod_univ_sum`; Mathlib has the
-two-factor case `HasSum.mul`.
+For absolutely summable families `f i : κ → R` in a complete commutative normed ring `R`, indexed
+by a finite type `ι`, the products `x ↦ ∏ i, f i (x i)` are absolutely summable over the function
+space `ι → κ`, and their sum is the product of the sums. This is the infinite-sum version of
+`Finset.prod_univ_sum`; Mathlib has the two-factor case `HasSum.mul`.
 
 ## Main results
 
-* `hasSum_prod_pi`: if `0 ≤ f i k` and `HasSum (f i) (a i)` for every `i`, then
-  `HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i)`.
+* `hasSum_prod_pi_of_summable_norm`: the finite product formula for absolutely summable families.
+* `hasSum_prod_pi`: the specialization to nonnegative real families.
 
 ## Implementation notes
 
 The proof is by induction over the finite index type (`Fintype.induction_empty_option`), with
-`HasSum.mul` and `summable_mul_of_summable_norm` for the step `Option ι`.
+`Summable.mul_norm` and `HasSum.mul` for the step `Option ι`.
 -/
 
 @[expose] public section
@@ -38,43 +39,54 @@ open Finset
 
 universe u
 
-private theorem hasSum_prod_pi_aux {κ : Type*} :
-    ∀ (ι : Type u) [Fintype ι] (f : ι → κ → ℝ) (a : ι → ℝ), (∀ i k, 0 ≤ f i k) →
-      (∀ i, HasSum (f i) (a i)) → HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) := by
+private theorem hasSum_prod_pi_aux {R κ : Type*} [NormedCommRing R] [CompleteSpace R] :
+    ∀ (ι : Type u) [Fintype ι] (f : ι → κ → R) (a : ι → R),
+      (∀ i, Summable (fun k => ‖f i k‖)) → (∀ i, HasSum (f i) (a i)) →
+      Summable (fun x : ι → κ => ‖∏ i, f i (x i)‖) ∧
+        HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) := by
   refine Fintype.induction_empty_option ?_ ?_ ?_
-  · intro α β _ e ih f a hf0 hf
+  · intro α β _ e ih f a hnorm hf
     let _ : Fintype α := Fintype.ofEquiv β e.symm
-    have h := ih (fun i => f (e i)) (fun i => a (e i)) (fun i k => hf0 _ k) (fun i => hf _)
-    rw [← (e.arrowCongr (Equiv.refl κ)).symm.hasSum_iff] at h
+    obtain ⟨hn, h⟩ := ih (fun i => f (e i)) (fun i => a (e i)) (fun i => hnorm _) (fun i => hf _)
+    let E := (e.arrowCongr (Equiv.refl κ)).symm
+    rw [← E.summable_iff] at hn
+    rw [← E.hasSum_iff] at h
     rw [← Fintype.prod_equiv e (fun i => a (e i)) a (fun _ => rfl)]
-    refine h.congr_fun fun x => ?_
-    change ∏ b, f b (x b) = ∏ i, f (e i) (x (e i))
-    exact (Fintype.prod_equiv e _ _ fun _ => rfl).symm
+    have heq (x : β → κ) : (∏ i, f (e i) (E x i)) = ∏ b, f b (x b) :=
+      Fintype.prod_equiv e _ _ fun _ => rfl
+    exact ⟨hn.congr (fun x => congrArg norm (heq x)), h.congr_fun (fun x => (heq x).symm)⟩
   · intro f a _ _
-    simp
-  · intro α _ ih f a hf0 hf
-    have hg := ih (fun i => f (some i)) (fun i => a (some i)) (fun i k => hf0 _ k)
-      (fun i => hf _)
-    have hn : ∀ i, Summable fun k => ‖f i k‖ := fun i =>
-      (hf i).summable.congr fun k => (Real.norm_of_nonneg (hf0 i k)).symm
-    have hgn : Summable fun y : α → κ => ‖∏ i, f (some i) (y i)‖ :=
-      hg.summable.congr fun y =>
-        (Real.norm_of_nonneg (prod_nonneg fun i _ => hf0 _ _)).symm
-    have hs : Summable fun z : κ × (α → κ) => f none z.1 * ∏ i, f (some i) (z.2 i) :=
-      summable_mul_of_summable_norm (f := f none) (g := fun y : α → κ => ∏ i, f (some i) (y i))
-        (hn none) hgn
-    have hmul := HasSum.mul (f := f none) (g := fun y : α → κ => ∏ i, f (some i) (y i))
-      (hf none) hg hs
-    rw [← (Equiv.piOptionEquivProd (β := fun _ : Option α => κ)).hasSum_iff] at hmul
+    refine ⟨?_, by simp⟩
+    simpa only [Fintype.prod_empty] using
+      (Summable.of_finite (f := fun _ : PEmpty.{u + 1} → κ => ‖(1 : R)‖))
+  · intro α _ ih f a hnorm hf
+    obtain ⟨hn, hg⟩ := ih (fun i => f (some i)) (fun i => a (some i))
+      (fun i => hnorm _) (fun i => hf _)
+    have hp : Summable (fun z : κ × (α → κ) => ‖f none z.1 * ∏ i, f (some i) (z.2 i)‖) :=
+      (hnorm none).mul_norm hn
+    have hmul := (hf none).mul hg hp.of_norm
+    let E := Equiv.piOptionEquivProd (β := fun _ : Option α => κ)
+    rw [← E.summable_iff] at hp
+    rw [← E.hasSum_iff] at hmul
     rw [Fintype.prod_option]
-    refine hmul.congr_fun fun x => ?_
-    simp [Fintype.prod_option]
+    refine ⟨hp.congr (fun x => ?_), hmul.congr_fun (fun x => ?_)⟩ <;>
+      simp [E, Fintype.prod_option]
+
+/-- **Finite products of absolutely summable families.** In a complete commutative normed ring,
+if each family sums absolutely to `a i` for `i` in a finite type `ι`, then the products indexed by
+choices `x : ι → κ` sum to `∏ i, a i`. -/
+theorem hasSum_prod_pi_of_summable_norm {R κ : Type*} [NormedCommRing R] [CompleteSpace R]
+    {ι : Type u} [Fintype ι] {f : ι → κ → R} {a : ι → R}
+    (hnorm : ∀ i, Summable (fun k => ‖f i k‖)) (hf : ∀ i, HasSum (f i) (a i)) :
+    HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) :=
+  (hasSum_prod_pi_aux ι f a hnorm hf).2
 
 /-- A finite product of nonnegative summable families is summable over the function space, with
 sum the product of the sums: `∑_{x : ι → κ} ∏ i, f i (x i) = ∏ i, ∑_k f i k`. -/
 theorem hasSum_prod_pi {ι : Type u} {κ : Type*} [Fintype ι] {f : ι → κ → ℝ} {a : ι → ℝ}
     (hf0 : ∀ i k, 0 ≤ f i k) (hf : ∀ i, HasSum (f i) (a i)) :
     HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) :=
-  hasSum_prod_pi_aux ι f a hf0 hf
+  hasSum_prod_pi_of_summable_norm
+    (fun i => (hf i).summable.congr fun k => (Real.norm_of_nonneg (hf0 i k)).symm) hf
 
 end MetaMathlibExt

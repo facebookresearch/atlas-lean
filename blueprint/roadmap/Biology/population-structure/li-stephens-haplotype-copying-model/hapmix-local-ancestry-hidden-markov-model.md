@@ -14,6 +14,7 @@ The hidden state at site $s$ is the triple $(i,j,k)$, giving $2(n_1+n_2)$ states
 ## Depends on
 
 - [The Li–Stephens copying model](hmm.md)
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Expansion
 

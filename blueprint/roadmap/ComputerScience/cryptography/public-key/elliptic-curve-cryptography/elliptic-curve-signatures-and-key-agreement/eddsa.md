@@ -24,6 +24,7 @@ Rejecting $S\ge L$ prevents producing a second valid signature by adding a multi
 
 - [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
 - [Twisted Edwards curve](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-curve.md)
+- [Twisted Edwards addition law](../../../../../AlgebraicGeometry/elliptic-curves/edwards-curves-and-complete-addition-laws/twisted-edwards-addition-law.md)
 
 ## Proof depends on
 
