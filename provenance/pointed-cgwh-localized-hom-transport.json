@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHLocalizedHomTransport.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHLocalizedHomTransportClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19564",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10 and Theorem 1.3.7.",
+    "D. G. Quillen, Homotopical Algebra, Lecture Notes in Mathematics 43, Chapter I.4."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the chosen derived adjunction of the free pointed space Quillen adjunction.",
+  "proof_scope": "For pointed CGWH spaces: the chosen derived free pointed space adjunction from generated replacements; transports of points of the actual and iterated/horn derived self-enriched Homs out of a derived free pointed space to maps into the derived underlying space, for arbitrary objects of both localizations; naturality in the pointed target and the unpointed source (the latter via the contravariant action of the derived self-enriched Hom); the enriched unit to the derived unit and the derived counit point to the identity; original curry and adjunct readbacks through the left and right comparisons; agreement through the enriched comparison and its exact inverse.",
+  "validation": "One production module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on #19564 with the underlying Hom transport patch. Fifteen declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}

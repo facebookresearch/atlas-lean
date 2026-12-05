@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingHomTransport.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingHomTransportClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19564",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10 and Theorem 1.3.7.",
+    "D. G. Quillen, Homotopical Algebra, Lecture Notes in Mathematics 43, Chapter I.4."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the free pointed space Quillen adjunction and the ordinary homotopy-class Hom equivalence.",
+  "proof_scope": "For pointed CGWH spaces: the free pointed space/forgetful Quillen adjunction; transports of points of the actual and iterated/horn derived self-enriched Homs out of a free pointed space on a cofibrant CGWH space to CGWH homotopy maps; their values on points of original pointed maps as the projected original adjunct; their agreement through the replacement-choice enriched comparison and its exact inverse; naturality in the pointed target.",
+  "validation": "One production module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on #19564 with the underlying category equivalence patch. Fourteen declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
