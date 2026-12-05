@@ -94,8 +94,9 @@ variable {ι : Type*} [Fintype ι]
 `f`, a real matrix `Q` and a population state `x : ι → ℝ`, the component
 `∑ j, x j * f x j * Q j i - x i * f̄(x)` of the replicator–mutator equation
 `ẋ_i = ∑_j x_j f_j(x) q_{ji} - x_i f̄(x)`, where `f̄(x) = ∑ j, x j * f x j` is the mean fitness
-(`MathlibExt.Biology.Dynamics.Replicator.meanFitness`). In the model, `Q j i` is the probability
-that an offspring of a `j`-strategist plays `i`.
+(`MathlibExt.Biology.Dynamics.Replicator.meanFitness`). Chen et al. define it for frequencies
+`x i ∈ [0, 1]` with `∑ i, x i = 1`, and `Q j i` the probability that an individual of strategy `j`
+changes to strategy `i`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
@@ -109,7 +110,7 @@ end Model
 payoff `S`, the matrix `!![1, S; T, 0]`: a cooperator (strategy `0`) earns `R = 1` against a
 cooperator and `S` against a defector (strategy `1`), and a defector earns `T` against a
 cooperator and `P = 0` against a defector. In state `x`, strategy `i` has fitness
-`(payoff T S *ᵥ x) i`.
+`(payoff T S *ᵥ x) i`. Chen et al. take `0 ≤ T ≤ 2` and `-1 ≤ S ≤ 1`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
@@ -118,18 +119,20 @@ replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 
 def payoff (T S : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1, S; T, 0]
 
 /-- **Mutation matrix of a replicator–mutator social dilemma.** For a real `q`, the symmetric
-matrix `!![1 - q, q; q, 1 - q]`; for `0 ≤ q ≤ 1`, `q` is the probability that an offspring plays
-the other strategy.
+matrix `!![1 - q, q; q, 1 - q]`. Chen et al. use it for a mutation probability `q`, with
+`0 < q < 1/2` in their main results.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-114565 (preprint arXiv:2303.16558), Section 2.2 (`q₁₁ = q₂₂ = 1 - q` and `q₁₂ = q₂₁ = q`). -/
+114565 (preprint arXiv:2303.16558), Section 2.2 (`q₁₁ = q₂₂ = 1 - q` and `q₁₂ = q₂₁ = q`) and
+Section 3.1. -/
 def mutation (q : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := !![1 - q, q; q, 1 - q]
 
 /-- **Equilibria of a replicator–mutator social dilemma.** For a temptation `T`, a sucker's payoff
 `S` and a real `q`, the cooperator frequencies `x ∈ [0, 1]` at which both components of the
 replicator–mutator field vanish in the state `(x, 1 - x)`, for the fitness
-`x ↦ payoff T S *ᵥ x` and the matrix `mutation q`.
+`x ↦ payoff T S *ᵥ x` and the matrix `mutation q`. Chen et al. define them for `0 ≤ T ≤ 2`,
+`-1 ≤ S ≤ 1` and a mutation probability `q`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
@@ -140,8 +143,9 @@ def equilibria (T S q : ℝ) : Set ℝ :=
     ∀ i, replicatorMutatorField (payoff T S).mulVec (mutation q) ![x, 1 - x] i = 0}
 
 /-- **Number of equilibria of a replicator–mutator social dilemma.** For a temptation `T`, a
-sucker's payoff `S` and a real `q`, the number `Set.ncard (equilibria T S q)` of distinct
-equilibria, where `Set.ncard` is `0` on an infinite set.
+sucker's payoff `S` and a real `q`, the number of distinct equilibria (`equilibria T S q`), read as
+`0` when there are infinitely many. Chen et al. count the distinct roots in `[0, 1]` of their
+cubic, for `0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and a mutation probability `q`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
@@ -752,9 +756,10 @@ variable {q S σ : ℝ}
 
 /-- **Probability of `k` replicator–mutator equilibria for a Gaussian temptation.** For reals
 `T₀`, `S`, `σ`, `q` and a natural number `k`, the probability under the Gaussian law `N(T₀, σ²)`
-(`gaussianReal T₀ (σ ^ 2).toNNReal`, the Dirac mass at `T₀` when `σ = 0`) of the set of
-temptations `T` with `numEquilibria T S q = k`: those for which the replicator–mutator social
-dilemma with sucker's payoff `S` and mutation matrix `mutation q` has exactly `k` equilibria.
+(the point mass at `T₀` when `σ = 0`) of the set of temptations `T` with
+`numEquilibria T S q = k`: those for which the replicator–mutator social dilemma with sucker's
+payoff `S` and mutation matrix `mutation q` has exactly `k` equilibria. Chen et al. take
+`T ~ N(T₀, σ²)` with `T₀` and `S` in the ordering of one of the four games and `0 < q < 1/2`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
@@ -1168,14 +1173,15 @@ variable {q T₀ σ : ℝ}
 
 /-- **Probability of `k` replicator–mutator equilibria for a Gaussian sucker's payoff.** For
 reals `T₀`, `S₀`, `σ`, `q` and a natural number `k`, the probability under the Gaussian law
-`N(S₀, σ²)` (`gaussianReal S₀ (σ ^ 2).toNNReal`, the Dirac mass at `S₀` when `σ = 0`) of the set
-of sucker's payoffs `S` with `numEquilibria T₀ S q = k`: those for which the replicator–mutator
-social dilemma with temptation `T₀` and mutation matrix `mutation q` has exactly `k`
-equilibria.
+`N(S₀, σ²)` (the point mass at `S₀` when `σ = 0`) of the set of sucker's payoffs `S` with
+`numEquilibria T₀ S q = k`: those for which the replicator–mutator social dilemma with temptation
+`T₀` and mutation matrix `mutation q` has exactly `k` equilibria. Chen et al. take
+`S ~ N(S₀, η²)` with `T₀` and `S` in the ordering of one of the four games and `0 < q < 1/2`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-114565 (preprint arXiv:2303.16558), Section 4 (`S ~ N(S₀, η²)` with `T = T₀` fixed). -/
+114565 (preprint arXiv:2303.16558), Theorem 2 and Section 4 (`S ~ N(S₀, η²)` with `T = T₀`
+fixed). -/
 noncomputable def probRandomSucker (T₀ S₀ σ q : ℝ) (k : ℕ) : ℝ :=
   (gaussianReal S₀ (σ ^ 2).toNNReal).real {S | numEquilibria T₀ S q = k}
 
@@ -1332,13 +1338,16 @@ Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibri
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
 114565 (preprint arXiv:2303.16558), Section 3.1 (clause 1 and the thresholds), Theorem 1
 (Section 2.3) with Sections 3.2–3.3 and Lemma 1 (clauses 2–4), and Theorem 2 (Section 2.3) with
-Section 4 and Lemma 2 (clause 5). Departures from the source: clause 3 states the lower bound of
-`p₂` strictly, where the source has `≥`; clause 5 states `p₂` nondecreasing in `q` in all four
-games and strictly increasing for `T₀ > 0`, where the source's Theorem 2 and Lemma 2 state it
-increasing in all games (the proof of Lemma 2 uses `T₀ > 0`, and in the Harmony game with
-`T₀ = 0`, `p₂` does not depend on `q`); the source states the two cases of `p₃` in clause 5 for
-strict inequalities; and the statement of its Theorem 2 writes `p₂` with `S₀ - q T₀ / (1 - q)` in
-place of `S₃ - S₀ = -q T₀ / (1 - q) - S₀`, which its Section 4.1 derives. -/
+Section 4 and Lemma 2 (clause 5).
+
+Chen et al.'s version: clause 1 for `0 ≤ T ≤ 2`, `-1 ≤ S ≤ 1` and a mutation probability `q`;
+clauses 2–5 for `T₀` and `S` in the ordering of one of the four games, where in clause 5 `S` is
+the random sucker's payoff, whose mean `S₀` the declaration uses; in clause 3, `≥` in place of the
+first `>`; in clause 5, the two cases of `p₃` for `T₀ > (1 - q)² / (1 - 2q)` and
+`T₀ < (1 - q)² / (1 - 2q)`, `p₂` increasing in `q` in all games, and `p₂` written with
+`S₀ - q T₀ / (1 - q)` in place of `S₃ - S₀ = -q T₀ / (1 - q) - S₀`. The proof of their Lemma 2
+uses `T₀ > 0`, and in the Harmony game with `T₀ = 0` the `p₂` of clause 5 does not depend on `q`;
+their Section 4.1 derives `p₂` with `S₃ - S₀`. -/
 theorem numEquilibria_gaussian_laws :
     (∀ T S q x : ℝ, x ∈ equilibria T S q ↔ x ∈ Icc 0 1 ∧
       (T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 +
