@@ -733,8 +733,8 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeExtendedDiagram.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "3cd3e496204059604446ed023dc27e909f20ad642be91e12e3f130591634993c",
-      "rationale": "Retain the general derived realization, zero-extended horseshoe and split connecting representative API with exact mathematical documentation and 100-column layout. All original hypotheses, independent universes, maps, signs, authors and resource options are preserved. Receive the exact already-public205e source version needed by the supplied injective-horseshoe connecting comparison; preserve all maps, signs, hypotheses and worlds. This is copied-source version identity, not a claim that its foreign supplier commit is an ancestor.",
+      "published_sha256": "e27072510ca37d91e4129ffd72471aca50aebe4c74e733e76a2b2452dab4602d",
+      "rationale": "Retain the general derived realization, zero-extended horseshoe and split connecting representative API with exact mathematical documentation and 100-column layout. All original hypotheses, independent universes, maps, signs, authors and resource options are preserved. Receive the exact already-public205e source version needed by the supplied injective-horseshoe connecting comparison; preserve all maps, signs, hypotheses and worlds. This is copied-source version identity, not a claim that its foreign supplier commit is an ancestor. Import native Injective.Ext explicitly so canonical integer coaugmentation and Hom extension getters are available; all public maps, hypotheses, degrees and signs are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "e2fb8b640ebeded914d34aed162394b109be77dc17d4fd012108f7408032b7a7"
     },

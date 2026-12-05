@@ -1,0 +1,40 @@
+{
+  "kind": "native-interface-import-and-authored-scalar-extension-reception",
+  "source_public_feature": "b7243e5484041118eb0e1a48d6a7d4eaa1598b49",
+  "original_public_scalar_source": "205e396e6a3ba18f4283abacee624a3dffa6fc10:MathlibExt/CategoryTheory/Abelian/RightDerived/Linear.lean",
+  "received_sources": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeExtendedDiagram.lean",
+      "blob": "25998eb75aaae59d661655bb598917d0ba6bd871",
+      "sha256": "e27072510ca37d91e4129ffd72471aca50aebe4c74e733e76a2b2452dab4602d",
+      "lines": 174
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/NatTransLinear.lean",
+      "blob": "671942b774c420b4e4ad1c0b4ebf3e1df00b728f",
+      "sha256": "22ed10509cedbf558706e83b2dd6d0e978b213db88d2fd752ddd6bc7f9bb4be4",
+      "lines": 95
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/RightDerived/ScalarExtTorsionTests.lean",
+      "blob": "901434f93bce1d87eeb667a0d7a3b3d3ab8eccfe",
+      "sha256": "b539c214d85c8a3a786ce5a0df8561a9a999bb29fb24a8f74f4fa53fdd2cbbc1",
+      "lines": 239
+    }
+  ],
+  "scalar_extension_source": {
+    "new_path": "MathlibExt/CategoryTheory/Abelian/RightDerived/NatTransLinear.lean",
+    "source_public_head": "205e396e6a3ba18f4283abacee624a3dffa6fc10",
+    "source_path": "MathlibExt/CategoryTheory/Abelian/RightDerived/Linear.lean",
+    "source_sha256": "04916fff8f00f72967772ed6817f6bb97dcac78b5c5aaa9235ec453445aff810",
+    "source_role": "Move the three actual public scalar/additivity/HomLinearMap declarations into a separate canonical extension, leaving Main Linear66 byte-exact. Original terms, hypotheses and independent universes retained.",
+    "new_sha256": "22ed10509cedbf558706e83b2dd6d0e978b213db88d2fd752ddd6bc7f9bb4be4",
+    "old_Main_provider_overwritten": false,
+    "Native": "UNPERFORMED"
+  },
+  "original_legal_source_notices_preserved": true,
+  "Main_Linear66_not_overwritten": true,
+  "old_scalar_public_contracts_and_worlds_preserved": true,
+  "no_new_engine_output_hypothesis_or_CI_limits": true,
+  "Native": "UNPERFORMED"
+}
