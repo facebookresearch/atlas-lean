@@ -1,3 +1,3 @@
 # Kernels and cokernels
 
-- [The chosen categorical cokernel](native-cokernel-models/README.md)
+- [The chosen categorical cokernel](cokernel-models/README.md)

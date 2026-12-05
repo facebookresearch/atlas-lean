@@ -12,4 +12,4 @@ This is the generic, coefficient-polymorphic comparison.
 
 ## Sources
 
-- [Fixed native construction or theorem](https://github.com/facebookresearch/atlas-lean/blob/8eba116fd20aa0e6e5383dbe08ff16beafea2e97/MathlibExt/AlgebraicTopology/SingularHomology/Subspace/Basic.lean#L116), `AlgebraicTopology.subspaceChainIsoSubcomplex`, with its complete surrounding signature guards.
+- [Lean declaration](https://github.com/facebookresearch/atlas-lean/blob/ecc31950f379e35689bcc9a63a3310abd6444777/MathlibExt/AlgebraicTopology/SingularHomology/Subspace/Basic.lean#L116 "AlgebraicTopology.subspaceChainIsoSubcomplex")

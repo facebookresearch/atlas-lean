@@ -1,13 +1,15 @@
 {
-  "scope": "Selected22 native constructions/theorems and8 planned integral-model comparisons. This is not an inventory of every declaration in their imported modules. No new Lean functor or implementation is asserted.",
+  "scope": "Selected 22 existing constructions and theorems: 20 direct article bindings and two duplicate declarations represented by the existing quotient natural-transformation article. This is not an inventory of all declarations in the imported modules.",
   "primary_source": {
     "citation": "Allen Hatcher, Algebraic Topology, Cambridge University Press (2002)",
     "url": "https://pi.math.cornell.edu/~hatcher/AT/AT.pdf",
     "locators": [
-      "Section2.1, pp.110–111 Proposition2.9 and complete chain-map argument",
-      "p.115 relative cycles and quotient construction",
-      "p.118 induced maps of pairs"
-    ]
+      "Section 2.1, p. 108: free singular chains and the alternating boundary",
+      "pp. 110–111: induced chain maps and Proposition 2.9",
+      "p. 115: relative cycles and quotient construction",
+      "p. 118: induced maps of pairs"
+    ],
+    "role": "Classical background, not a source for the comparison with the pinned declarations."
   },
   "native_pin": {
     "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -27,7 +29,7 @@
       "constants": 839857,
       "form": "actual mixed raw v2 declaration/type/value-dependency dump",
       "artifact_sha256": "3a0d79c96697b399bad954e0b6150fa67448e04a74652fb251b9f5f4eff81a17",
-      "source_equivalence": "Its source tree equals published stable bc5eba2b663eb12d8a4737b5d896347259643718. All relevant11 project imports and the existing simplex comparison module match the reviewed dictionary parent byte-for-byte."
+      "source_equivalence": "Its source tree equals published stable bc5eba2b663eb12d8a4737b5d896347259643718. All relevant 11 project imports and the existing simplex comparison module match the reviewed dictionary parent byte-for-byte."
     }
   },
   "conventions": [
@@ -40,7 +42,7 @@
   "native_articles": [
     {
       "article_id": "af_012cea039c566f4c76124410",
-      "article_path": "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/native-chain-presentations/chain-coproduct-presentation.md",
+      "article_path": "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/simplicial-chain-presentations/chain-coproduct-presentation.md",
       "declaration": "SSet.isColimitChainComplexXCofan",
       "module": "Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -58,7 +60,7 @@
     },
     {
       "article_id": "af_a88a7db959c9da4d4974a567",
-      "article_path": "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/native-chain-presentations/differential-on-simplex-summands.md",
+      "article_path": "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/simplicial-chain-presentations/differential-on-simplex-summands.md",
       "declaration": "SSet.ιChainComplex_d",
       "module": "Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -76,7 +78,7 @@
     },
     {
       "article_id": "af_c47ad445ee907f335285f91f",
-      "article_path": "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/native-chain-presentations/map-on-simplex-summands.md",
+      "article_path": "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/simplicial-chain-presentations/map-on-simplex-summands.md",
       "declaration": "SSet.ι_chainComplexMap_f",
       "module": "Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -94,7 +96,7 @@
     },
     {
       "article_id": "af_942291a2ffc761b6e5a55892",
-      "article_path": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/topological-pair.md",
+      "article_path": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/embedding-pair-models/topological-pair.md",
       "declaration": "TopPair",
       "module": "Mathlib.Topology.Category.TopPair",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -112,7 +114,7 @@
     },
     {
       "article_id": "af_f3c6b0b20557df20b5962dda",
-      "article_path": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-of-a-subset.md",
+      "article_path": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/embedding-pair-models/pair-of-a-subset.md",
       "declaration": "TopPair.ofSubset",
       "module": "Mathlib.Topology.Category.TopPair",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -130,7 +132,7 @@
     },
     {
       "article_id": "af_74780000fd96d9b13c0b615c",
-      "article_path": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-map-from-components.md",
+      "article_path": "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/embedding-pair-models/pair-map-from-components.md",
       "declaration": "TopPair.ofHom",
       "module": "Mathlib.Topology.Category.TopPair",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -166,7 +168,7 @@
     },
     {
       "article_id": "af_8601ea935a9f50f892db5ba3",
-      "article_path": "blueprint/roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/kernels-and-cokernels/native-cokernel-models/cokernel-object.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/kernels-and-cokernels/cokernel-models/cokernel-object.md",
       "declaration": "CategoryTheory.Limits.cokernel",
       "module": "Mathlib.CategoryTheory.Limits.Shapes.Kernels",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -184,7 +186,7 @@
     },
     {
       "article_id": "af_844a475b21ac2a30b93fa4c2",
-      "article_path": "blueprint/roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/kernels-and-cokernels/native-cokernel-models/cokernel-functor-on-arrows.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/kernels-and-cokernels/cokernel-models/cokernel-functor-on-arrows.md",
       "declaration": "CategoryTheory.Limits.coker",
       "module": "Mathlib.CategoryTheory.Limits.Shapes.Kernels",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -202,7 +204,7 @@
     },
     {
       "article_id": "af_2c629a3046c232612a26db25",
-      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/native-cycle-quotients/abelian-homology-isomorphism.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/cycle-quotients/abelian-homology-isomorphism.md",
       "declaration": "CategoryTheory.ShortComplex.abHomologyIso",
       "module": "Mathlib.Algebra.Homology.ShortComplex.Ab",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -220,7 +222,7 @@
     },
     {
       "article_id": "af_58c4ecc3e7fd66d3fa51c59b",
-      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-short-complex/native-homology-map-data/homology-data-naturality.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-short-complex/homology-map-data/homology-data-naturality.md",
       "declaration": "CategoryTheory.ShortComplex.LeftHomologyMapData.homologyMap_comm",
       "module": "Mathlib.Algebra.Homology.ShortComplex.Homology",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -238,7 +240,7 @@
     },
     {
       "article_id": "af_ce8b01a3213a0d7b00192179",
-      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/homology-functor.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/degree-homology/homology-functor.md",
       "declaration": "HomologicalComplex.homologyFunctor",
       "module": "Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -256,7 +258,7 @@
     },
     {
       "article_id": "af_66eca79d68fb0032ac58ee4c",
-      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/induced-homology-map.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/degree-homology/induced-homology-map.md",
       "declaration": "HomologicalComplex.homologyMap",
       "module": "Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -274,7 +276,7 @@
     },
     {
       "article_id": "af_7471b2d9d6ba634103101f9d",
-      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/cycle-projection-naturality.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/degree-homology/cycle-projection-naturality.md",
       "declaration": "HomologicalComplex.homologyπ_naturality",
       "module": "Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -292,7 +294,7 @@
     },
     {
       "article_id": "af_a7f154c92801822838e463e3",
-      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/limits-and-colimits-of-complexes/native-degreewise-colimits/colimit-from-degreewise-evaluations.md",
+      "article_path": "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/limits-and-colimits-of-complexes/degreewise-colimits/colimit-from-degreewise-evaluations.md",
       "declaration": "HomologicalComplex.isColimitOfEval",
       "module": "Mathlib.Algebra.Homology.HomologicalComplexLimits",
       "source_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
@@ -313,7 +315,7 @@
       "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-singular-chain-functor.md",
       "declaration": "AlgebraicTopology.relativeSingularChainFunctor",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
       "source_line": 76,
       "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
@@ -358,11 +360,11 @@
       "historical_unmerged_article_id": "af_7f3b8f1314342400d1a4f191"
     },
     {
-      "article_id": "af_a094f8bed5fbb7a76419cb00",
-      "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/absolute-to-relative-chain-map.md",
+      "article_id": "af_5955901c1a4de4966586aed3",
+      "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-singular-chain-quotient-nat-tra.md",
       "declaration": "AlgebraicTopology.relativeSingularChainQuotient",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
       "source_line": 80,
       "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
@@ -410,14 +412,16 @@
           "TopPair",
           "TopPair.fst"
         ]
-      }
+      },
+      "historical_unmerged_article_id": "af_a094f8bed5fbb7a76419cb00",
+      "article_role": "duplicate: component or naturality of the credited transformation"
     },
     {
-      "article_id": "af_74afaa31717c4a255126a3ab",
-      "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/relative-chain-quotient-naturality.md",
+      "article_id": "af_5955901c1a4de4966586aed3",
+      "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-singular-chain-quotient-nat-tra.md",
       "declaration": "AlgebraicTopology.relativeSingularChainQuotient_naturality",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
       "source_line": 85,
       "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
@@ -469,14 +473,16 @@
           "TopPair.Hom.fst",
           "TopPair.fst"
         ]
-      }
+      },
+      "historical_unmerged_article_id": "af_74afaa31717c4a255126a3ab",
+      "article_role": "duplicate: component or naturality of the credited transformation"
     },
     {
       "article_id": "af_cb1f492fb4af0c482987096a",
       "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-singular-homology-functor.md",
       "declaration": "AlgebraicTopology.relativeSingularHomologyFunctor",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
       "source_line": 99,
       "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
@@ -512,7 +518,7 @@
       "article_path": "blueprint/roadmap/Topology/not-yet-classified/relative-homology/singular-homology-empty-pair-iso.md",
       "declaration": "AlgebraicTopology.singularHomologyEmptyPairIso",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomology",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/RelativeHomology.lean",
       "source_line": 150,
       "source_sha256": "c7b1f7d96077759582397c0b6c117761cacd6dd770c1e0e9d39696ddf63b8a37",
@@ -557,7 +563,7 @@
       "article_path": "blueprint/roadmap/Topology/not-yet-classified/basic/subspace-chain-iso-subcomplex.md",
       "declaration": "AlgebraicTopology.subspaceChainIsoSubcomplex",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.Subspace.Basic",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/Subspace/Basic.lean",
       "source_line": 116,
       "source_sha256": "5a6242e2a8a3aa36d93f8740331ca052bdfb41cefa1727b094efb83f6aed7d46",
@@ -606,7 +612,7 @@
       "article_path": "blueprint/roadmap/Topology/not-yet-classified/basic/singular-subspace-chain-comparisons/subspace-isomorphism-inclusion-triangle.md",
       "declaration": "AlgebraicTopology.subspaceChainIsoSubcomplex_hom_comp_smallChainInclusion",
       "module": "MathlibExt.AlgebraicTopology.SingularHomology.Subspace.Basic",
-      "source_revision": "8eba116fd20aa0e6e5383dbe08ff16beafea2e97",
+      "source_revision": "ecc31950f379e35689bcc9a63a3310abd6444777",
       "source_path": "MathlibExt/AlgebraicTopology/SingularHomology/Subspace/Basic.lean",
       "source_line": 139,
       "source_sha256": "5a6242e2a8a3aa36d93f8740331ca052bdfb41cefa1727b094efb83f6aed7d46",
@@ -666,116 +672,6 @@
       }
     }
   ],
-  "planned_comparisons": [
-    {
-      "article_id": "af_62352794d5498baabf3a83cd",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-chain-complex-functor.md",
-        "blueprint/roadmap/Topology/not-yet-classified/integral/singular-integral-coefficients.md",
-        "blueprint/roadmap/Topology/not-yet-classified/integral/singular-integral-chain-functor.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/native-chain-presentations/chain-coproduct-presentation.md",
-        "blueprint/roadmap/Topology/not-yet-classified/simplex/to-sset-top-hom-comp-ulift-homeo.md"
-      ]
-    },
-    {
-      "article_id": "af_71c92860e3c4d7ff438f8aea",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-boundary-model.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/native-chain-presentations/differential-on-simplex-summands.md",
-        "blueprint/roadmap/Topology/not-yet-classified/simplex/to-sset-top-hom-naturality-simplex.md"
-      ]
-    },
-    {
-      "article_id": "af_a5b9066d83f490309ccdb107",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-simplex-sum-model.md",
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-chain-complex-functor.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Topology/simplicial-homotopy-theory/simplicial-homology/native-chain-presentations/map-on-simplex-summands.md",
-        "blueprint/roadmap/Topology/not-yet-classified/simplex/to-sset-obj-equiv-map-apply.md"
-      ]
-    },
-    {
-      "article_id": "af_55f7841053019f77b0c677f2",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-subspace-image-model.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-boundary-model.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Topology/not-yet-classified/basic/subspace-chain-iso-subcomplex.md",
-        "blueprint/roadmap/Topology/not-yet-classified/basic/singular-subspace-chain-comparisons/subspace-isomorphism-inclusion-triangle.md"
-      ]
-    },
-    {
-      "article_id": "af_3e827c75877639eee78ff961",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
-        "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/topological-pair.md",
-        "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-map-from-components.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-subspace-image-model.md"
-      ]
-    },
-    {
-      "article_id": "af_0db015e96a662737af814413",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md",
-      "depends_on": [
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/homology-functor.md",
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/induced-homology-map.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-in-concrete-abelian-categories/native-cycle-quotients/abelian-homology-isomorphism.md",
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-short-complex/native-homology-map-data/homology-data-naturality.md",
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/homology-of-a-complex-in-a-given-degree/native-degree-homology/cycle-projection-naturality.md"
-      ]
-    },
-    {
-      "article_id": "af_2677ce8c5fa10f1d3820906b",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-boundary-model.md",
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-space-map-model.md",
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/embedding-pair-image-model.md",
-        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-singular-chain-functor.md",
-        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/absolute-to-relative-chain-map.md",
-        "blueprint/roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/kernels-and-cokernels/native-cokernel-models/cokernel-object.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Algebra/categories-of-algebraic-structures/groups-and-monoids/limits-and-colimits-of-groups-and-abelian-groups/concrete-cokernels/cokernel-as-group-quotient.md",
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/limits-and-colimits-of-complexes/native-degreewise-colimits/colimit-from-degreewise-evaluations.md",
-        "blueprint/roadmap/CategoryTheory/limits-and-colimits/shapes-of-limits/kernels-and-cokernels/native-cokernel-models/cokernel-functor-on-arrows.md",
-        "blueprint/roadmap/CategoryTheory/homological-algebra/complexes-and-homology/functorial-cokernel-sequences/cokernel-sequence-functor.md",
-        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/native-relative-functors/relative-chain-quotient-naturality.md"
-      ]
-    },
-    {
-      "article_id": "af_055a56fc069bfe9fcedd1e27",
-      "article_path": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-homology-map-dictionary.md",
-      "depends_on": [
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/integral-relative-cokernel-model.md",
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology/integral-native-model-comparisons/abelian-homology-cycle-model.md",
-        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/relative-singular-homology-functor.md",
-        "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology-functor.md",
-        "blueprint/roadmap/Topology/not-yet-classified/integral/singular-integral-homology-functor.md"
-      ],
-      "proof_depends_on": [
-        "blueprint/roadmap/Topology/not-yet-classified/relative-homology/singular-homology-empty-pair-iso.md",
-        "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-of-a-subset.md",
-        "blueprint/roadmap/Topology/categorical-topology/category-of-topological-pairs/native-pair-models/pair-map-from-components.md"
-      ]
-    }
-  ],
   "existing_native_reuse": {
     "AlgebraicTopology.singularChainComplexFunctor": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-chain-complex-functor.md",
     "AlgebraicTopology.singularHomologyFunctor": "blueprint/roadmap/Topology/algebraic-topology/homology-cohomology/singular-homology-functor.md",
@@ -794,8 +690,8 @@
       "node": "mg_45efb60d5f5b9aa8817c12d1",
       "revision": "d263b19cf597f3586b7ef7b070c3d855f18cf5b8"
     },
-    "resolved_key": "induced-map-singular-homology",
-    "policy": "Full imported statement/ID/seed and old prerequisites preserved; only the verified comparison key is completed."
+    "policy": "The imported statement, ID, seed, prerequisites, and pending status are unchanged.",
+    "pending_key": "induced-map-singular-homology"
   },
   "canonical_identity_reconciliation": {
     "checked_parent_pr": 19416,

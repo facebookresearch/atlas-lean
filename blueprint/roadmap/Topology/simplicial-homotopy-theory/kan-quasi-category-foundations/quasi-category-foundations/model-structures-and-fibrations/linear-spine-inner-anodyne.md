@@ -1,16 +1,29 @@
 # The linear simplex spine is inner anodyne
 
-The union of consecutive edges0→1→…→n inΔⁿ includes intoΔⁿ by a composite of pushouts of inner-horn inclusions.
+For every $n\geq 0$, let the spine of $\Delta[n]$ be the subcomplex on all
+vertices and the consecutive edges $0\to1\to\cdots\to n$. Its inclusion
+into $\Delta[n]$ is a finite composite of pushouts of inner-horn
+inclusions, hence is inner anodyne. The infinite linear spine in the
+nerve of the ordered set of nonnegative integers is inner anodyne as well.
 
 ## Proof sketch
 
-Inductively first fill the spine on vertices0,…,n−1. Starting withΔ^(n−1) and the edge(n−1,n), attach I∪{n−1,n} for every nonempty I⊂{0,…,n−2}, ordered by cardinality, using the inner horn missing vertex n−1. All other faces are earlier attachments or lie inΔ^(n−1); the new missing face is I∪{n}. This fills exactlyΔⁿ. The same countable union of these finite filtrations gives the nerve of the linear nonnegative-integer category.
+The inclusion is an identity for $n=0,1$. First fill the spine on the
+vertices $0,\ldots,n-1$ by induction. Starting with $\Delta[n-1]$ and
+the last edge, attach the simplex on $I\cup\{n-1,n\}$ for each nonempty
+$I\subseteq\{0,\ldots,n-2\}$, in increasing order of cardinality. Use the
+horn missing the face opposite $n-1$, an inner vertex. The face omitting
+$n$ is already in $\Delta[n-1]$; omitting a vertex of $I$ gives an earlier
+attachment or the last edge. The new missing face is $I\cup\{n\}$, so this
+procedure adds every simplex not already present. Fill each successive
+bounded interval at the last edge to obtain the countable version by
+transfinite composition. No pushout-product lemma is required.
 
 ## Depends on
 
-## Proof depends on
-
-- [Inner anodyne maps are stable under pushout products with monomorphisms](inner-anodyne-pushout-product.md)
+- [The simplicial standard simplex](simplicial-standard-simplex.md)
+- [The simplicial horn](simplicial-horn.md)
+- [Inner anodyne extensions of simplicial sets](inner-anodyne-extension.md)
 
 ## Sources
 

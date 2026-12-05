@@ -1,3 +1,3 @@
 # Simplicial homology
 
-- [Coproduct presentation of simplicial chains](native-chain-presentations/README.md)
+- [Coproduct presentation of simplicial chains](simplicial-chain-presentations/README.md)

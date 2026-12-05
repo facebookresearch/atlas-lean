@@ -4,7 +4,7 @@ For an abelian-group homomorphism $f:G\to H$, the categorical cokernel is canoni
 
 ## Idea
 
-These statements isolate the exact construction and its compatibility maps, so later comparisons use the same chosen objects and hypotheses.
+Killing the image of $f$ identifies two elements of $H$ exactly when they differ by an element of that image. Cosets therefore compute the universal map out of the cokernel.
 
 ## Statements
 
