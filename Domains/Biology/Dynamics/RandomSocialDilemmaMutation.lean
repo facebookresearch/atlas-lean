@@ -17,6 +17,7 @@ import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import MathlibExt.Analysis.SpecialFunctions.Integrals.AffineReciprocal
 import MathlibExt.MeasureTheory.Measure.Lebesgue.AreaBySections
 
 /-!
@@ -45,7 +46,7 @@ breakpoints are where the parabola crosses the sides of the polygons; their clos
 ## Main definitions
 
 * `probEquilibria G q k`: the probability of exactly `k` equilibria in the random social dilemma
-  `G` with mutation probability `q`.
+  `G`, for a real `q`.
 * `threeEquilibriaRegion q`, `stagHuntQuadrilateral q`, `prisonersDilemmaTriangle q`: the regions
   `D`, `D₁` and `D₂` of the `(X, Y)` plane.
 
@@ -71,8 +72,9 @@ and `(√(1 - 2 q))² = 1 - 2 q`. Two equilibria for `0 < q ≤ 1 / 2` means, up
 
 * M. H. Duong and T. A. Han, "Statistics of the number of equilibria in random social dilemma
   evolutionary games with mutation", *The European Physical Journal B* 94 (2021), 171,
-  https://doi.org/10.1140/epjb/s10051-021-00181-0; preprint arXiv:2107.06025, Theorems 1.1–1.2,
-  Propositions 2.2 and 2.4, Lemma 2.5, Theorems 2.3 and 2.6.
+  https://doi.org/10.1140/epjb/s10051-021-00181-0, Theorems 1–4, Propositions 1 and 2 and
+  Lemma 2; preprint arXiv:2107.06025v1, where these are Theorems 1.1, 1.2, 2.3 and 2.6,
+  Propositions 2.2 and 2.4 and Lemma 2.5.
 -/
 
 @[expose] public section
@@ -108,9 +110,9 @@ Duong and Han's version: `T` and `S` independent and uniform on the intervals of
 `q` with `0 < q ≤ 1/2` in their results.
 
 Source: M. H. Duong and T. A. Han, "Statistics of the number of equilibria in random social
-dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171; arXiv:2107.06025,
-§1.2 (random social dilemmas, with `T` and `S` uniform on the intervals of each game) and
-Theorem 1.1. -/
+dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171, §1.2 (random social
+dilemmas, with `T` and `S` uniform on the intervals of each game) and Theorem 1 (Theorem 1.1 of
+the preprint arXiv:2107.06025v1). -/
 def probEquilibria (G : SocialDilemma) (q : ℝ) (k : ℕ) : ℝ :=
   (volume[|payoffRectangle G]).real {p : ℝ × ℝ | numEquilibria p.1 p.2 q = k}
 
@@ -272,25 +274,13 @@ end Sides
 
 /-! ### Integrals of piecewise quadratic functions -/
 
--- The integral of a function that agrees with a quadratic on the interval.
+-- The integral of a function that agrees with a quadratic on the interval (`integral_quadratic`).
 private theorem integral_eq_quadratic {φ : ℝ → ℝ} {a b α β γ : ℝ} (hab : a ≤ b)
     (h : ∀ x ∈ Icc a b, φ x = α * x ^ 2 + β * x + γ) :
     ∫ x in a..b, φ x = α * (b ^ 3 - a ^ 3) / 3 + β * (b ^ 2 - a ^ 2) / 2 + γ * (b - a) := by
-  rw [intervalIntegral.integral_congr (g := fun x => α * x ^ 2 + β * x + γ)
-    (fun x hx => h x (by rwa [uIcc_of_le hab] at hx))]
-  have hderiv : ∀ x ∈ uIcc a b, HasDerivAt (fun x => α * x ^ 3 / 3 + β * x ^ 2 / 2 + γ * x)
-      (α * x ^ 2 + β * x + γ) x := by
-    intro x _
-    have h3 : HasDerivAt (fun x : ℝ => x ^ 3) (3 * x ^ 2) x := by
-      simpa using hasDerivAt_pow 3 x
-    have h2 : HasDerivAt (fun x : ℝ => x ^ 2) (2 * x) x := by simpa using hasDerivAt_pow 2 x
-    have := (((h3.const_mul α).div_const 3).add ((h2.const_mul β).div_const 2)).add
-      ((hasDerivAt_id x).const_mul γ)
-    convert this using 1
-    · funext y; simp only [Pi.add_apply, id]
-    · ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    (by apply Continuous.intervalIntegrable; fun_prop)]
+  rw [intervalIntegral.integral_congr (g := fun x => γ + β * x + α * x ^ 2)
+    (fun x hx => by rw [h x (by rwa [uIcc_of_le hab] at hx)]; ring), integral_quadratic γ β α a b]
+  dsimp only
   ring
 
 private theorem integral_eq_zero_of_eqOn {φ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -1288,29 +1278,11 @@ private theorem delta_eq' (T S q : ℝ) : delta T S q =
     ((1 - q) * (T - 1) + q * S) ^ 2 + 4 * q * (q * T + (1 - q) * S) := by
   unfold delta xTerm; rw [cTerm_eq']
 
--- Three equilibria for `q > 0` means `c < 0`, `X < 0` and `Δ > 0` (`numEquilibria_eq`).
-private theorem numEquilibria_eq_three_iff_terms {q : ℝ} (hq : 0 < q) (T S : ℝ) :
-    numEquilibria T S q = 3 ↔ cTerm T S q < 0 ∧ xTerm T S q < 0 ∧ 0 < delta T S q := by
-  rw [numEquilibria_eq hq]
-  constructor
-  · intro h
-    rcases lt_trichotomy 0 (cTerm T S q) with hc | hc | hc
-    · rw [ite_eq_left hc] at h
-      omega
-    · rw [ite_eq_right (by rw [← hc]; exact lt_irrefl 0), ite_eq_left hc.symm] at h
-      split_ifs at h <;> omega
-    · rw [ite_eq_right (not_lt.mpr hc.le), ite_eq_right hc.ne] at h
-      by_cases h3 : xTerm T S q < 0 ∧ 0 < delta T S q
-      · exact ⟨hc, h3⟩
-      · rw [ite_eq_right h3] at h
-        split_ifs at h <;> omega
-  · rintro ⟨hc, hX, hΔ⟩
-    rw [ite_eq_right (not_lt.mpr hc.le), ite_eq_right hc.ne, ite_eq_left ⟨hX, hΔ⟩]
-
--- Three equilibria for `q > 0` means that `(X, Y)` lies in the parabolic region.
-private theorem numEquilibria_eq_three_iff {q : ℝ} (hq : 0 < q) (T S : ℝ) :
+-- Three equilibria for `q > 0` (`c < 0`, `X < 0` and `Δ > 0`, by `numEquilibria_eq_three_iff`)
+-- means that `(X, Y)` lies in the parabolic region.
+private theorem numEquilibria_eq_three_iff_mem_parabolicRegion {q : ℝ} (hq : 0 < q) (T S : ℝ) :
     numEquilibria T S q = 3 ↔ payoffMap q (T - 1, S) ∈ parabolicRegion q := by
-  rw [numEquilibria_eq_three_iff_terms hq]
+  rw [numEquilibria_eq_three_iff hq]
   simp only [parabolicRegion, mem_ofPred_eq, payoffMap_shift_fst, payoffMap_shift_snd, delta]
   have h4q : (0 : ℝ) < 4 * q := by positivity
   constructor
@@ -1383,7 +1355,8 @@ private theorem probOn_three_eq {q : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2)
       (fun p : ℝ × ℝ => p + (-1, 0)) ⁻¹' (K ∩ payoffMap q ⁻¹' parabolicRegion q) := by
     rw [hRK]
     ext p
-    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, numEquilibria_eq_three_iff hq]
+    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq,
+      numEquilibria_eq_three_iff_mem_parabolicRegion hq]
     constructor <;> rintro ⟨h1, h2⟩ <;> refine ⟨h1, ?_⟩ <;>
       · convert h2 using 2; ext <;> simp; ring
   rw [hE, measure_preimage_add_right]
@@ -2004,22 +1977,25 @@ private theorem probThree_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1 / 2) :
 /-- **Equilibrium counts of replicator–mutator dynamics in uniformly random social dilemmas.**
 For the replicator–mutator social dilemma with temptation $T$, sucker's payoff $S$ and a real
 $q$ (payoffs $a_{11} = 1$, $a_{12} = S$, $a_{21} = T$, $a_{22} = 0$, mutation matrix
-`mutation q`), whose equilibria are the roots in $[0, 1]$ of the right-hand side $\dot x$ of the
-dynamics (`equilibria`), counted by `numEquilibria` with infinitely many counted as $0$, write
-$p_k^G$ for `probEquilibria G q k`, the probability of exactly $k$ equilibria when $(T, S)$ is
-uniform on the rectangle of the game $G$: $[1, 2] \times [-1, 0]$ for the Prisoner's Dilemma (PD),
-$[0, 1] \times [-1, 0]$ for the Stag Hunt (SH), $[1, 2] \times [0, 1]$ for the Snow-Drift game
-(SD) and $[0, 1] \times [0, 1]$ for the Harmony game (H). Then:
+`mutation q`), whose equilibria (`equilibria`) are counted by `numEquilibria` with infinitely many
+counted as $0$, write $p_k^G$ for `probEquilibria G q k`, the probability of exactly $k$
+equilibria when $(T, S)$ is uniform on the rectangle of the game $G$: $[1, 2] \times [-1, 0]$ for
+the Prisoner's Dilemma (PD), $[0, 1] \times [-1, 0]$ for the Stag Hunt (SH),
+$[1, 2] \times [0, 1]$ for the Snow-Drift game (SD) and $[0, 1] \times [0, 1]$ for the Harmony
+game (H). Then:
 
-1. $x = 0$ is always an equilibrium, and for $q \ge 0$ there are $1$, $2$ or $3$ equilibria unless
-   $q = 0$, $T = 1$ and $S = 0$ (where $\dot x = 0$ for every $x$).
+1. For all real $T$, $S$ and $q$, the right-hand side $\dot x$ of the dynamics, the first
+   component of `replicatorMutatorField` in the state $(x, 1 - x)$, is
+   $(T+S-1)x^3 + (1 - T - 2S + q(S - 1 - T))x^2 + (S + q(T - S))x$, and the equilibria are its
+   roots in $[0, 1]$ (`replicatorMutatorField_zero` and `mem_equilibria_iff`); $x = 0$ is always
+   one, and for $q \ge 0$ there are $1$, $2$ or $3$ equilibria unless $q = 0$, $T = 1$ and
+   $S = 0$ (where $\dot x = 0$ for every $x$).
 2. For $0 < q \le 1/2$: $p_2^{SD} = p_2^{H} = 1$ and $p_1^{SD} = p_3^{SD} = p_1^{H} = p_3^{H} = 0$,
    $p_2^{SH} = \frac{q}{2(1-q)}$, and
    $p_2^{PD} = \frac{3q}{2(1-q)}$ for $q \le 1/3$, $p_2^{PD} = 3 - \frac{1}{2q(1-q)}$ for
    $q \ge 1/3$.
-3. Without mutation, $\dot x$ (the first component of `replicatorMutatorField` in the state
-   $(x, 1 - x)$) is $x\,[(T+S-1)x^2 + (1-T-2S)x + S] = x\,(x-1)\,((T+S-1)x - S)$, and for
-   $T + S \ne 1$ its roots are exactly $0$, $1$ and $S/(T+S-1)$; every SD and SH game
+3. Without mutation, $\dot x$ is $x\,[(T+S-1)x^2 + (1-T-2S)x + S] = x\,(x-1)\,((T+S-1)x - S)$,
+   and for $T + S \ne 1$ its roots are exactly $0$, $1$ and $S/(T+S-1)$; every SD and SH game
    (`SocialDilemma.Ordering`) has three equilibria, every PD and H game has two, and $T = 3/2$,
    $S = 1/2$ give $\dot x = x(x - 1/2)(x - 1)$.
 4. For $0 < q < 1/2$, let $D = \{(x, y) : -1 < x < 0,\ -x^2/(4q) - q < y < -q\}$
@@ -2029,30 +2005,39 @@ $[0, 1] \times [-1, 0]$ for the Stag Hunt (SH), $[1, 2] \times [0, 1]$ for the S
    (`prisonersDilemmaTriangle q`). With Area the Lebesgue measure (`volume.real`):
    * $p_3^{SH} = \mathrm{Area}(D \cap D_1)/(1-2q)$; it equals
      $1 - \frac{q}{2(1-q)} - \frac{8\sqrt{q}\,(1-2q)^2}{3(1-q)^3}$ for $4/9 < q < 1/2$, and
-     $1 - \frac{q}{2(1-q)} - \frac{1}{1-2q}\Big[\frac{(3\sqrt{q}+2)^2\sqrt{q}\,(5q^{3/2} + 3q^2
-     - 9q - 3\sqrt{q} + 4)}{12(\sqrt{q}+1)^3} + \frac{-27q^3 - 18q^2 - 32\sqrt{1-2q}\,q + 48q
-     + 16\sqrt{1-2q} - 16}{12q}\Big]$ for $0 < q \le 4/9$;
+     $1 - \frac{q}{2(1-q)} - \frac{1}{1-2q}\Big[\frac{(3\sqrt{q}+2)^2\sqrt{q}\,(5q^{3/2} + 3q^2 -
+     9q - 3\sqrt{q} + 4)}{12(\sqrt{q}+1)^3} + \frac{-27q^3 - 18q^2 - 32\sqrt{1-2q}\,q + 48q +
+     16\sqrt{1-2q} - 16}{12q}\Big]$ for $0 < q \le 4/9$;
    * $p_3^{PD} = \mathrm{Area}(D \cap D_2)/(1-2q)$; it equals $\frac{(1-2q)^2}{2q(1-q)}$ for
      $4/9 < q < 1/2$,
-     $\frac{-16(\sqrt{1-2q}-1)q^{3/2} + 2q^{5/2} + 15q^3 + (8\sqrt{1-2q}-25)q^2 + q
-     - 8\sqrt{1-2q} + 2\sqrt{q}\,(8\sqrt{1-2q}-5) + 5}{6(\sqrt{q}-1)^3(q^{3/2}+q)}$ for
+     $\frac{-16(\sqrt{1-2q}-1)q^{3/2} + 2q^{5/2} + 15q^3 + (8\sqrt{1-2q}-25)q^2 + q -
+     8\sqrt{1-2q} + 2\sqrt{q}\,(8\sqrt{1-2q}-5) + 5}{6(\sqrt{q}-1)^3(q^{3/2}+q)}$ for
      $(3-\sqrt5)/2 < q \le 4/9$, and
-     $\frac{1}{1-2q}\Big[-\frac{2(q^3 + 3q^2 + (4\sqrt{1-2q}-6)q - 2\sqrt{1-2q} + 2)}{3q}
-     - \frac{q^3}{2(1-q)}\Big]$ for $0 < q \le (3-\sqrt5)/2$; and in all cases
+     $\frac{1}{1-2q}\Big[-\frac{2(q^3 + 3q^2 + (4\sqrt{1-2q}-6)q - 2\sqrt{1-2q} + 2)}{3q} -
+     \frac{q^3}{2(1-q)}\Big]$ for $0 < q \le (3-\sqrt5)/2$; and in all cases
      $p_3^{PD} \le \frac{q}{2(1-q)}$.
 5. In each of the four games, $p_1 = 1 - p_2 - p_3$ for $q > 0$.
 
-Duong and Han's version: items 2 and 4 for the same ranges of $q$, except that they write the
-last formula for $p_3^{PD}$ for $0 \le q \le (3-\sqrt5)/2$; the equilibrium $x = 0$ of item 1 and
-the factorization of item 3, whose roots they name $0$, $1$ and $S/(T+S-1)$ without the condition
-$T + S \ne 1$; and item 5 for SH and PD with $0 < q < 1/2$; they take $q$ to be a mutation
-probability.
+Duong and Han's version: payoffs with $0 \le T \le 2$ and $-1 \le S \le 1$; items 2 and 4 for the
+same ranges of $q$, except that they write the last formula for $p_3^{PD}$ for
+$0 \le q \le (3-\sqrt5)/2$; the cubic and the equilibrium $x = 0$ of item 1, and the factorization
+of item 3, whose roots they name $0$, $1$ and $S/(T+S-1)$ without the condition $T + S \ne 1$; and
+item 5 for SH and PD with $0 < q < 1/2$. They take $q$ to be a mutation probability.
 
 Source: M. H. Duong and T. A. Han, "Statistics of the number of equilibria in random social
-dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171; arXiv:2107.06025,
-§1.2 (the random games), §2.2 (items 1 and 3), Theorem 1.1 (item 2), Theorems 1.2, 2.3 and 2.6,
-Propositions 2.2 and 2.4 and Lemma 2.5 (item 4), and Box 1 (item 5). -/
+dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171: §1.2 (the random
+games and their payoff ranges), §2.2 (the cubic and $x = 0$ in item 1; the cubic without
+mutation, its roots and its counts in item 3), Theorem 1 (item 2), Theorems 2, 3 and 4,
+Propositions 1 and 2 and Lemma 2 (item 4), and Box 1 (item 5); preprint arXiv:2107.06025v1, where
+these theorems are Theorems 1.1, 1.2, 2.3 and 2.6, the propositions Propositions 2.2 and 2.4,
+and the lemma Lemma 2.5. -/
 theorem probEquilibria_randomSocialDilemma :
+    (∀ T S q x : ℝ,
+      replicatorMutatorField (payoff T S).mulVec (mutation q) ![x, 1 - x] 0 =
+        (T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 + (S + q * (T - S)) * x ∧
+      (x ∈ equilibria T S q ↔ x ∈ Icc 0 1 ∧
+        (T + S - 1) * x ^ 3 + (1 - T - 2 * S + q * (S - 1 - T)) * x ^ 2 +
+          (S + q * (T - S)) * x = 0)) ∧
     (∀ T S q : ℝ, 0 ∈ equilibria T S q) ∧
     (∀ T S q : ℝ, 0 ≤ q → (q ≠ 0 ∨ T ≠ 1 ∨ S ≠ 0) →
       numEquilibria T S q = 1 ∨ numEquilibria T S q = 2 ∨ numEquilibria T S q = 3) ∧
@@ -2104,7 +2089,8 @@ theorem probEquilibria_randomSocialDilemma :
         probEquilibria .prisonersDilemma q 3 ≤ q / (2 * (1 - q)))) ∧
     ∀ (G : SocialDilemma) (q : ℝ), 0 < q →
       probEquilibria G q 1 = 1 - probEquilibria G q 2 - probEquilibria G q 3 := by
-  refine ⟨zero_mem_equilibria, fun T S q hq h => ?_,
+  refine ⟨fun T S q x => ⟨replicatorMutatorField_zero T S q x, mem_equilibria_iff⟩,
+    zero_mem_equilibria, fun T S q hq h => ?_,
     fun q hq hq1 => ?_,
     fun T S x => ⟨by rw [replicatorMutatorField_zero]; ring, field_zero T S x⟩,
     fun T S x h => roots_zero h,
