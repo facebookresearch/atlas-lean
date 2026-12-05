@@ -10,7 +10,7 @@ The second term subtracts the divergence from the encoder distribution to the pr
 
 ## Depends on
 
-- [Kullback-Leibler divergence between multivariate Gaussians](../../../InformationTheory/not-yet-classified/part-01/vector-gaussian-kl/kl-div-multivariate-gaussian.md)
+- [Kullback-Leibler divergence between multivariate Gaussians](../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/vector-gaussian-kl-divergence/kl-div-multivariate-gaussian.md)
 
 ## Background
 

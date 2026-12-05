@@ -4,7 +4,7 @@ A generator $G$ maps noise with law $P_Z$ into the data space, so its output law
 
 $$V(D,G)=\mathbb E_{X\sim P}\log D(X)+\mathbb E_{Z\sim P_Z}\log(1-D(G(Z))).$$
 
-Logs are natural and $\log0=-\infty$. The two real/fake terms have equal weight. The non-saturating generator surrogate is a different training objective; it is not the minimax value above.
+By this page's convention, logs are natural and $\log0=-\infty$; with $D$ valued in $[0,1]$ this makes $V$ well defined in $[-\infty,0]$. The two real/fake terms have equal weight. The non-saturating generator surrogate is a different training objective; it is not the minimax value above.
 
 ## Sources
 

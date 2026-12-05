@@ -20,5 +20,5 @@ Here $W_l\in\mathbb R^{d_l\times d_{l-1}}$, $b_l\in\mathbb R^{d_l}$, and each hi
 
 ## Sources
 
-- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 6, Deep Feedforward Networks](https://www.deeplearningbook.org/contents/mlp.html).
+- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 6, §6.1 and equation (6.3)](https://www.deeplearningbook.org/contents/mlp.html).
 - Hardt and Recht, *Patterns, Predictions, and Actions* (2022), [Deep learning, “Deep models and feature representation”](https://mlstory.org/deep.html).

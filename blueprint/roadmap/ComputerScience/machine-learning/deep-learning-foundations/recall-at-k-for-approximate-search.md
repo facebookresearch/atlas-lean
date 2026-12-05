@@ -8,7 +8,7 @@ Missing positions count as misses: returning only two of the three true neighbor
 
 ## Depends on
 
-- [Recall at a cutoff](../../not-yet-classified/recall-at/recall-at.md)
+- [Recall at a cutoff](../../databases/ranking-and-retrieval-evaluation/recall-at-a-cutoff/recall-at.md)
 - [Exact top-k neighbors in embedding space](top-k-neighbors-in-embedding-space.md)
 
 ## Background
@@ -18,4 +18,4 @@ Missing positions count as misses: returning only two of the three true neighbor
 
 ## Sources
 
-- Aumüller, Bernhardsson and Faithfull, [*ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms*](https://arxiv.org/abs/1807.05614), §2.1. Their distance-threshold recall admits all records tied at the cutoff; the fixed-ID version here agrees when there is no tie across the cutoff.
+- Aumüller, Bernhardsson and Faithfull, [*ANN-Benchmarks: A Benchmarking Tool for Approximate Nearest Neighbor Algorithms*](https://arxiv.org/abs/1807.05614), §2.1; conference version in SISAP 2017, [doi:10.1007/978-3-319-68474-1_3](https://doi.org/10.1007/978-3-319-68474-1_3). Their distance-threshold recall admits all records tied at the cutoff; the fixed-ID version here agrees when there is no tie across the cutoff.

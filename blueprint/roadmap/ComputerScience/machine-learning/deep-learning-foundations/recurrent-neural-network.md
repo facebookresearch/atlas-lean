@@ -16,5 +16,5 @@ Here $W_x$ is $m\times d$, $W_h$ is $m\times m$, and the readout maps the hidden
 
 ## Sources
 
-- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 10, Sequence Modeling](https://www.deeplearningbook.org/contents/rnn.html).
+- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 10, §10.2, equations (10.8)–(10.10)](https://www.deeplearningbook.org/contents/rnn.html).
 - Cho et al., [*Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation*](https://aclanthology.org/D14-1179/) (EMNLP 2014), §2.1.

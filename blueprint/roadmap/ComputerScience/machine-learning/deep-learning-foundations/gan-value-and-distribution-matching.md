@@ -14,6 +14,7 @@ Each term with zero numerator contributes zero. Substitution of the optimal disc
 ## Proof depends on
 
 - [Optimal discriminator for a fixed generator](optimal-gan-discriminator.md)
+- [Gibbs' inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md)
 - [Equality in Gibbs' inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-iff.md)
 
 ## Sources

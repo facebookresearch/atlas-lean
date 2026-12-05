@@ -16,4 +16,4 @@ The target is the input itself, not a separate label or translated sequence. An 
 
 ## Sources
 
-- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 14, Autoencoders](https://www.deeplearningbook.org/contents/autoencoders.html).
+- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 14, §14.1, equation (14.1)](https://www.deeplearningbook.org/contents/autoencoders.html).

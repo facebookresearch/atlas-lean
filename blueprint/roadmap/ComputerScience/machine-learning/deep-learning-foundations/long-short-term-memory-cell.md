@@ -13,4 +13,5 @@ Products and activations are coordinatewise. The forget gate scales the old cell
 
 ## Sources
 
-- Zaremba, Sutskever and Vinyals, [*Recurrent Neural Network Regularization*](https://arxiv.org/abs/1409.2329) (ICLR 2015), the LSTM equations immediately before figure 1: the input, forget and output gates use sigmoid; the candidate and cell readout use tanh.
+- Zaremba, Sutskever and Vinyals, [*Recurrent Neural Network Regularization*](https://arxiv.org/abs/1409.2329) (arXiv preprint, 2014), §3.1, the LSTM equations immediately before figure 1: the input, forget and output gates use sigmoid; the candidate and cell readout use tanh.
+- Goodfellow, Bengio and Courville, *Deep Learning* (MIT Press, 2016), [chapter 10, §10.10.1, equations (10.40)–(10.44)](https://www.deeplearningbook.org/contents/rnn.html).

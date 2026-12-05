@@ -1,6 +1,6 @@
 # Sequence encoder and autoregressive decoder
 
-For a source sequence $x_{1:n}$, an encoder computes a representation $c=E(x_{1:n})$. Given $c$ and a start symbol, a decoder produces normalized distributions over a finite target vocabulary. The conditional probability of a particular target sequence **including its end symbol** is
+For a source sequence $x_{1:n}$, an encoder computes a representation $c=E(x_{1:n})$. Given $c$ and a start symbol, a decoder produces normalized distributions over a finite target vocabulary that contains an end symbol. The conditional probability of a particular target sequence $y_{1:m}$ whose last symbol $y_m$ is the end symbol is
 
 $$p(y_{1:m}\mid x_{1:n})=\prod_{t=1}^m p_D(y_t\mid y_{<t},c).$$
 

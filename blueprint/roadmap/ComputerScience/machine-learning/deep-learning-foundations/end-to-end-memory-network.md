@@ -8,7 +8,7 @@ The next hop matches $u'$, not the original query, against its own input memory 
 
 ## Depends on
 
-- [Softmax](../../not-yet-classified/basic/part-06/softmax.md)
+- [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 ## Sources
 

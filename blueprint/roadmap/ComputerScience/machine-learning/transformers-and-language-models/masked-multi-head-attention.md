@@ -8,8 +8,8 @@ Concatenate heads along the feature axis and project: $O=[O_1|\cdots|O_H]W^O$. S
 
 ## Depends on
 
-- [Single-head scaled dot-product attention](../../not-yet-classified/basic/part-06/attn.md)
-- [Softmax](../../not-yet-classified/basic/part-06/softmax.md)
+- [Single-head scaled dot-product attention](../attention-and-low-rank-adaptation/softmax-attention-basics/attn.md)
+- [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 
 ## Background
 

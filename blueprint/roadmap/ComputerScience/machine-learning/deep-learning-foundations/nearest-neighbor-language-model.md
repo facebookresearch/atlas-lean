@@ -9,12 +9,8 @@ Several occurrences of the same token add probability mass; an absent token gets
 ## Depends on
 
 - [Exact top-k neighbors in embedding space](top-k-neighbors-in-embedding-space.md)
-- [Softmax](../../not-yet-classified/basic/part-06/softmax.md)
+- [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 - [Sequence encoder and autoregressive decoder](sequence-encoder-and-decoder.md)
-
-## Background
-
-- [Causal key–value cache](../transformers-and-language-models/causal-key-value-cache.md)
 
 ## Sources
 

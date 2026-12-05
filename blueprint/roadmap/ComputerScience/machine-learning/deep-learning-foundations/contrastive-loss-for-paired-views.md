@@ -9,7 +9,7 @@ For each anchor the denominator includes its positive partner and $2N-2$ negativ
 ## Depends on
 
 - [Multilayer perceptron (MLP)](multilayer-perceptron.md)
-- [Softmax](../../not-yet-classified/basic/part-06/softmax.md)
+- [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 - [Cross-entropy loss](../supervised-learning/cross-entropy-loss/cross-entropy-loss.md)
 
 ## Background

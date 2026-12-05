@@ -12,7 +12,7 @@ Begin with [a feedforward network](../supervised-learning/backpropagation/net.md
 
 ## State, memory and sequence models
 
-A recurrent cell updates a fixed-size state; a memory network instead reads a collection of slots. For parallel sequence processing continue to [Transformer encoder and decoder blocks](../transformers-and-language-models/transformer-encoder-and-decoder-blocks.md), [encoder-only, causal and prefix masks](../transformers-and-language-models/transformer-visibility-patterns.md), and [why causal decoding can reuse cached keys and values](../transformers-and-language-models/cached-decoding-prefix-equivalence.md).
+A recurrent cell updates a fixed-size state; a memory network instead reads a collection of slots. For parallel sequence processing continue to [Transformer encoder and decoder blocks](../transformers-and-language-models/transformer-encoder-and-decoder-blocks.md) and [encoder-only, causal and prefix masks](../transformers-and-language-models/transformer-visibility-patterns.md).
 
 - [Recurrent neural network (RNN)](recurrent-neural-network.md)
 - [Long short-term memory (LSTM) cell](long-short-term-memory-cell.md)
