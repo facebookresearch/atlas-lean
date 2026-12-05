@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SplitThueRecurrenceSplitThueRecurrenceRootsGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5203f7de39d841884797d8336f76fa38aaf5c70173698b4de52ce8dc03277a2e", "rationale": "Moved `IsSplitThueRecurrenceFamily` from WantedExt/NumberTheory/SplitThueRecurrenceWanted.lean when `splitThue_recurrence_roots_growth` was proved, preserving their names, definitions and statements."}
+  ]
+}
