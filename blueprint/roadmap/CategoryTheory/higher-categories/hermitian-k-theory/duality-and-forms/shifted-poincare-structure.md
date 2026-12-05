@@ -1,6 +1,6 @@
 # Shifting a Poincaré structure
 
-For n∈Z define Q[n](x)=Σ^nQ(x), with bilinear part Σ^nB_Q and represented duality D_{Q[n]}(x)=Σ^nD_Q(x). The pair (C,Q[n]) is Poincaré whenever (C,Q) is; shifts are equivalences of the infinity-category Cat_p.
+For n∈Z define $Q[n](x)$=Σ^nQ(x), with bilinear part Σ^nB_Q and represented duality D_{Q[n]}(x)=Σ^nD_Q(x). The pair (C,Q[n]) is Poincaré whenever (C,Q) is; shifts are equivalences of the infinity-category Cat_p.
 
 ## Construction
 
