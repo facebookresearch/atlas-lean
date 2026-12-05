@@ -16,8 +16,7 @@ public import MathlibExt.NumberTheory.ModularForms.EigenformCuspidalOrEisenstein
 
 * `MetaMathlibExt.DeligneSerre41.exists_galoisRep_of_weight_one`: a weight-one eigenform of type
   `(1, ε)` has a Galois representation with the Frobenius traces `a_p` and determinants `ε(p)`,
-  irreducible if and only if the form is a cusp form, assuming four explicit hypotheses for the
-  inputs that are not in Lean.
+  irreducible if and only if the form is a cusp form, assuming four explicit hypotheses.
 -/
 
 @[expose] public section
@@ -66,8 +65,8 @@ primes `p ∤ N`, with `Tr ρ(σ) = a p` and `det ρ(σ) = ε(p)` for every arit
 every `ρ(σ)`) if and only if `f` is a cusp form. This is the conclusion of the statement
 `ModularForm.exists_galoisRep_trace_det_frob_of_weight_one`, with the same hypotheses on `f`.
 
-This is conditional on explicit hypotheses for the inputs that are not in Lean: Deligne's Théorème
-6.1 (`Deligne61`); the Chebotarev density theorem (`ChebotarevDensity`); at every positive level
+This is conditional on four explicit hypotheses: Deligne's Théorème 6.1 (`Deligne61`); the
+Chebotarev density theorem (`ChebotarevDensity`); at every positive level
 `M`, not only at `N`, an integral structure on the modular forms of weight one on `Γ₁(M)`
 (`ModularForm.HasIntegralStructureGamma1`), where Proposition 2.7 of Deligne–Serre (p. 512) gives
 the lattice and its base change, (2.7.1)–(2.7.2), for cusp forms only, and the complex spanning that
