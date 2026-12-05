@@ -26,12 +26,12 @@ integer `K ≤ |V|`. QUESTION: can the vertices of `G` be partitioned into `k �
 (consists entirely of vertices with degree one)?
 
 This is the restriction of PARTITION INTO PERFECT MATCHINGS
-(`WantedExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsWanted`, [GT16]) to planar cubic
+(`CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsDefs`, [GT16]) to planar cubic
 graphs. Garey and Johnson's comment records it (Schaefer 1978, stated there without proof);
 Demaine, Karntikoon and Pitimanaaree supply the proof, already for `K = 2` on 2-connected
 3-regular planar graphs, which gives hardness with `K` in the input. The instance, the graph, the
 parent well-formedness condition (simple edge list, `0 < K ≤ |V|`) and the question are that
-module's; the restriction is added to `WellFormed` as in `PartitionIntoCliquesCubicPlanarWanted`:
+module's; the restriction is added to `WellFormed` as in `PartitionIntoCliquesCubicPlanarDefs`:
 the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by
 Fáry's theorem the usual notion for simple graphs) and Mathlib's `SimpleGraph.IsRegularOfDegree 3`.
 

@@ -24,7 +24,7 @@ partition of `V` into disjoint sets `V₁, V₂, …, V_m` such that `∑_{v ∈
 `K` vertices) for `1 ≤ i ≤ m` and such that, if `E' ⊆ E` is the set of edges that have their
 two endpoints in two different sets `Vᵢ`, then `∑_{e ∈ E'} l(e) ≤ J` (at most `J` such edges)?
 
-This is GRAPH PARTITIONING (`GraphPartitioningWanted`, [ND14]) with `K` no longer part of the
+This is GRAPH PARTITIONING (`GraphPartitioningDefs`, [ND14]) with `K` no longer part of the
 instance. The instance is the vertex weights, the weighted edges and `J`, and `withBound i K`
 inserts the fixed `K` to obtain an instance of that problem, whose `WellFormed` (one positive
 weight per vertex, a simple edge list with positive lengths, `0 < K`, `0 < J`) and question

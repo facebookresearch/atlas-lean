@@ -19,12 +19,12 @@ The definitions that the statements of
 `WantedExt.Complexity.NPComplete.MatrixCoverPositiveDefiniteWanted` use, moved here so that their
 proofs can import them.
 
-MATRIX COVER ([MS13], `MatrixCoverWanted`) restricted to positive definite matrices.
+MATRIX COVER ([MS13], `MatrixCoverDefs`) restricted to positive definite matrices.
 INSTANCE: an `n × n` matrix `A = (a i j)` with nonnegative integer entries that is positive
 definite, and an integer `K`. QUESTION: is there a function `f : {1, ..., n} → {-1, +1}` such
 that `∑_{1 ≤ i, j ≤ n} a i j * f i * f j ≤ K`?
 
-The instance and the question (with the comparison `≤`, as in `MatrixCoverWanted`) are those of
+The instance and the question (with the comparison `≤`, as in `MatrixCoverDefs`) are those of
 the parent; only the restriction is new, in `WellFormed`: `A`, read as a real matrix, is
 positive definite in Mathlib's sense (`Matrix.PosDef`), i.e. symmetric with `xᵀ A x > 0` for
 every nonzero real vector `x`.

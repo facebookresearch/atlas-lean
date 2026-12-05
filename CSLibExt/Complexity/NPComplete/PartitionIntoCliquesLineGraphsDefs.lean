@@ -30,7 +30,7 @@ the restriction recorded in the entry's comment. The instance type, `PartitionIn
 `MetaMathlibExt.SimpleGraph.IsLineGraph` (from `MathlibExt.Combinatorics.SimpleGraph.LineGraph`:
 isomorphic to Mathlib's `SimpleGraph.lineGraph` of a graph on some `Fin k`), as in
 `LineGraphHamiltonianCircuitWanted`. The instance is the line graph itself. The subclass of line
-graphs of triangle-free graphs is `PartitionIntoCliquesLineGraphTriangleFreeWanted`.
+graphs of triangle-free graphs is `PartitionIntoCliquesLineGraphTriangleFreeDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

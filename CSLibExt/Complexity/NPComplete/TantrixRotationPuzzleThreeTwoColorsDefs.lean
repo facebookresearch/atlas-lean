@@ -19,7 +19,7 @@ The definitions that the statements of
 their proofs can import them.
 
 Baumeister and Rothe's `k`-TRP for `k = 3` and `k = 2`: the Tantrix rotation puzzle of
-`TantrixRotationPuzzleWanted` (positions, adjacency, rotations and the matching condition are
+`TantrixRotationPuzzleDefs` (positions, adjacency, rotations and the matching condition are
 the same) with the tiles restricted to a tile set `T₃` or `T₂`.
 
 - `T₃`: the Tantrix tiles whose line colors lie in a fixed set `C₃` of three colors, here red,

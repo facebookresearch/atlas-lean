@@ -25,7 +25,7 @@ INSTANCE: a finite simple undirected graph `G = (V, E)` that is `P_4`-bipartite.
 `G` properly 3-colorable, i.e., is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for every
 edge `uv`?
 
-This is GRAPH COLORING (`GraphColoringWanted`, [GT4]) with the bound fixed to `K = 3`, restricted
+This is GRAPH COLORING (`GraphColoringDefs`, [GT4]) with the bound fixed to `K = 3`, restricted
 to `P_4`-bipartite graphs. ISGCI: "A graph is `P_4`-bipartite if its vertex set can be
 partitioned in two subsets, each of which induces a `P_4`-free graph." The parts are a set `A`
 and its complement `Aᶜ` (either may be empty), the induced subgraphs Mathlib's `G.induce A` and
@@ -42,7 +42,7 @@ edge and is connected but not complete. So every monopolar graph is `P_4`-bipart
 
 The instance type is a vertex count and an edge list; `withThreeColors` pairs it with the bound
 `3` to reuse GRAPH COLORING's graph (`Graph`, a simple graph on `Fin n`), well-formedness
-(simple edge list) and question (`Colorable 3`), as in `ThreeColorabilityDiameterThreeWanted`.
+(simple edge list) and question (`Colorable 3`), as in `ThreeColorabilityDiameterThreeDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

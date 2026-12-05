@@ -24,7 +24,7 @@ INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced cycle on
 QUESTION: is `G` 3-colorable, that is, is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)`
 for every edge `uv`?
 
-This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) with `K = 3`,
+This is GRAPH K-COLORABILITY (`GraphColoringDefs`, Garey and Johnson [GT4]) with `K = 3`,
 restricted to `C_6`-free graphs. A graph is `C_6`-free when it has no induced subgraph isomorphic
 to the cycle `C_6` on 6 vertices: Mathlib's `(SimpleGraph.cycleGraph 6).IsIndContained G` (an
 injective map that preserves adjacency and non-adjacency) fails. Kamiński and Lozin, Theorem 2.3:
@@ -36,7 +36,7 @@ showed the `k = 3` case of large girth while proving that COLORING is NP-complet
 graphs whenever `H` contains a cycle (as recorded by Golovach, Johnson, Paulusma and Song,
 Section 2.1).
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`). The
 restriction adds `K = 3` and `C_6`-freeness to well-formedness.

@@ -32,7 +32,7 @@ line graph of a subdivided claw; the complement of `4K₁` is `K₄` and the com
 the 3-sun, so this applies, as Golovach, Johnson, Paulusma, and Song record (Theorem 17).
 Membership in NP is immediate (a coloring is a certificate).
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`). The
 restriction adds `0 < K ≤ |V|` (the bound of Garey and Johnson's [GT4]) and the two forbidden

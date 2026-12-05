@@ -33,7 +33,7 @@ every `k ≥ 3`). Graphs of girth at least `6` have no induced `C₄` or `C₅`,
 record the consequence: COLOURING is NP-complete for `(H₁, H₂)`-free graphs whenever `H₁ ⊇ᵢ C_r`
 and `H₂ ⊇ᵢ C_s` with `r, s ≥ 3`. Membership in NP is immediate (a coloring is a certificate).
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`). The
 restriction adds `0 < K ≤ |V|` (the bound of Garey and Johnson's [GT4]) and the two forbidden

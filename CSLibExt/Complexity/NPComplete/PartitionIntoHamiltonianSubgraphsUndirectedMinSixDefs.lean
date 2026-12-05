@@ -23,7 +23,7 @@ INSTANCE: an undirected graph `G = (V, E)`. QUESTION: can the vertices of `G` be
 into disjoint sets `V₁, ..., Vₖ`, for some `k`, such that each `Vᵢ` contains at least six
 vertices and induces a subgraph of `G` that contains a Hamiltonian circuit?
 
-This is the undirected variant of [GT13] (`PartitionIntoHamiltonianSubgraphsWanted`, directed,
+This is the undirected variant of [GT13] (`PartitionIntoHamiltonianSubgraphsDefs`, directed,
 parts of size at least three) recorded in the entry's comment; with parts of size at least
 three the undirected problem is solvable in polynomial time by matching techniques.
 

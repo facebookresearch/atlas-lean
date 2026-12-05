@@ -31,7 +31,7 @@ vertex of a yes-instance lies on a 4-cycle of its part, so `|V| ≤ |E|`; a veri
 larger vertex counts and otherwise checks a partition, so the binary vertex count is harmless.
 
 The statement reuses PARTITION INTO ISOMORPHIC SUBGRAPHS [GT12]
-(`PartitionIntoIsomorphicSubgraphsWanted`): its instances carry the pattern graph `H`, which is
+(`PartitionIntoIsomorphicSubgraphsDefs`): its instances carry the pattern graph `H`, which is
 fixed here to the 4-cycle `0 - 1 - 2 - 3 - 0`, and its question (every part receives a
 bijective homomorphism from `H`, i.e. contains a spanning copy of `H`) is used unchanged.
 Planarity is `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, equivalent to

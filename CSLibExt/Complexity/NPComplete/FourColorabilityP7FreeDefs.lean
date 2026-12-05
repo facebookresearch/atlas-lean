@@ -23,13 +23,13 @@ can import them.
 INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced path on 7 vertices.
 QUESTION: is `G` properly 4-colorable?
 
-This is GRAPH K-COLORABILITY (`GraphColoringWanted`) with `K = 4`, restricted to
+This is GRAPH K-COLORABILITY (`GraphColoringDefs`) with `K = 4`, restricted to
 `P_7`-free graphs. A graph is `P_7`-free when it has no induced subgraph isomorphic to the
 path `P_7` on 7 vertices: Mathlib's `(SimpleGraph.pathGraph 7).IsIndContained G` (an induced
 embedding of `P_7` into `G`) fails. Huang proves that 4-COLORING is NP-complete for
 `P_7`-free graphs and 5-COLORING is NP-complete for `P_6`-free graphs.
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and bound `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`). The
 restriction adds `K = 4` and `P_7`-freeness to well-formedness.

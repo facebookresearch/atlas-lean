@@ -24,7 +24,7 @@ vertices of `G` be partitioned into `k ≤ K` disjoint sets `V₁, ..., Vₖ` su
 contains at least three vertices and induces a subgraph of `G` that contains a Hamiltonian
 circuit?
 
-This is the undirected variant of [GT13] (`PartitionIntoHamiltonianSubgraphsWanted`, directed,
+This is the undirected variant of [GT13] (`PartitionIntoHamiltonianSubgraphsDefs`, directed,
 no bound on `k`) with the bound `K` added to the instance, as recorded in the entry's comment;
 without the bound the undirected problem is solvable in polynomial time by matching
 techniques. For `K = 1` and a nonempty graph `G` the question is whether `G` has a Hamiltonian
