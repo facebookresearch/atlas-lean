@@ -21,6 +21,7 @@
 - [A round costs weight in proportion to the algorithm's loss, up to a second-order term](total-update-le-sq.md)
 - [Weight decay over a Hedge run, second-order form](total-weights-le-sq.md)
 - [The second-order Hedge bound](alg-loss-le-sq.md)
+- [The second-order Hedge bound with coefficient $\eta/2$](alg-loss-le-half-sq.md)
 
 ## Splitting a run
 
