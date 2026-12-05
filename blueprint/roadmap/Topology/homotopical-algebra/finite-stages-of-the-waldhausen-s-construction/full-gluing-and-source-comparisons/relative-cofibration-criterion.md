@@ -1,28 +1,32 @@
 # Successive and interval relative cofibration criteria agree
 
-Let $\mathcal C$ be a small category with a chosen zero object and cofibrations containing all isomorphisms and maps out of zero. Pushouts along cofibrations exist and their cobase-change legs are cofibrations. Let $A,B:\operatorname{Ar}[n]\to\mathcal C$ be source $S_n$ diagrams: $A_{ii}=B_{ii}=0$, and every triple $i\le j\le k$ gives the prescribed cofiber square. Let $f:A\to B$ be a natural transformation.
+Let $\mathcal C$ be a small category with a chosen zero and a subcategory of
+cofibrations. The cofibrations contain isomorphisms and maps out of zero, are
+closed under composition, and admit pushouts along arbitrary maps with
+cofibration cobase-change legs. Let $f:A\to B$ be a map of chosen-zero
+$S_n$ stages. The following are equivalent:
 
-For $i\le j$, write
-
-$$r_{ij}:B_{0i}\amalg_{A_{0i}}A_{0j}\longrightarrow B_{0j}$$
-
-for the induced map. The following are equivalent:
-
-1. Every $r_{i,i+1}$, for $0\le i<n$, is a cofibration.
-2. Every $f_{0i}$ and every $r_{ij}$, for $0\le i\le j\le n$, is a cofibration.
-
-The relative pushouts exist because the zero-row maps are cofibrations. The condition is unchanged by replacing a pushout by an isomorphic representative.
+1. $f$ is an S-stage cofibration, i.e. every successive relative map $r_{i,i+1}(f)$ is a cofibration.
+2. Every component $f_{0i}$ and every relative map $r_{ij}(f)$, for $0\leq i\leq j\leq n$, is a cofibration.
 
 ## Proof sketch
 
-The map $f_{00}$ between the chosen zero objects is an isomorphism. Inductively, $f_{0,i+1}$ factors through the cobase change of $f_{0i}$ followed by $r_{i,i+1}$, so every zero-row component is a cofibration. Waldhausen's filtered-object argument pastes pushouts successively to express $r_{ij}$ as a composite of cobase changes of the successive relative maps. The converse restricts to consecutive pairs. Isomorphic pushout representatives preserve cofibrations.
+Fix $i$, and put $U_j=B_{0i}\amalg_{A_{0i}}A_{0j}$ for $j\ge i$. The map
+$U_i\to B_{0i}$ is an isomorphism. If $U_j\to B_{0j}$ is a cofibration, its
+cobase change along $U_j\to U_{j+1}$ is the map
+$U_{j+1}\to B_{0j}\amalg_{A_{0j}}A_{0,j+1}$ by pushout pasting. Compose it
+with $r_{j,j+1}(f)$ to obtain $r_{i,j+1}(f)$. Both legs are cofibrations,
+so induction gives every $r_{ij}(f)$. For $i=0$, $f_{0j}$ is $r_{0j}(f)$
+under $U_j\cong A_{0j}$, since $A_{00}\to B_{00}$ is an isomorphism. The
+converse is restriction to successive indices.
 
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Stages of degree $n$ of the S-construction](../is-stage.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
 
 ## Sources
 
-- F. Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Mathematics 1126, Springer (1985), pp. 318–419 — [Lemma 1.1.3 and Proposition 1.1.4, p. 324; source S-stage convention, §1.3, p. 328](https://doi.org/10.1007/BFb0074449).
-- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [II§9; IV Definition 8.3](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- F. Waldhausen, *Algebraic K-theory of spaces*, LNM 1126, Springer (1985), 318–419 — [Cof 1–3, p. 320; Lemma 1.1.3 and Proposition 1.1.4, p. 324](https://doi.org/10.1007/BFb0074449).
+- C. A. Weibel, *The K-book*, GSM 145, AMS (2013) — [II Definition 9.1, including the subcategory condition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).

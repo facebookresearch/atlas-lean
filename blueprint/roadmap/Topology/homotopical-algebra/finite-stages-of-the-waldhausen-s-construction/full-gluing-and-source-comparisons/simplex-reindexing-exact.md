@@ -1,24 +1,28 @@
 # Simplex reindexing is Waldhausen exact
 
-Let $\mathcal C$ be a small full Waldhausen category. For every order-preserving map $\alpha:[m]\to[n]$, interval precomposition
+Let $\mathcal C$ be a small full Waldhausen category with a chosen zero object. For every order-preserving map $\alpha:[m]\to[n]$, interval precomposition
 
 $$\alpha^*:S_n(\mathcal C)\longrightarrow S_m(\mathcal C),\qquad (\alpha^*A)_{ij}=A_{\alpha(i),\alpha(j)},$$
 
-is exact: it preserves the zero stage, relative cofibrations, objectwise weak equivalences and pushouts along relative cofibrations. This holds both for strict source stages and for zero-object diagonal stages, with the full structures specified above.
+is exact: it preserves the zero stage, relative cofibrations, objectwise weak equivalences and pushouts along relative cofibrations. Here $S_n$ denotes either the chosen-zero or the zero-object diagonal stage category, equipped with its relative cofibrations and objectwise weak equivalences. Restriction preserves the chosen constant-zero stage strictly.
 
 ## Proof sketch
 
-Every non-strict triple in $[m]$ maps to a non-strict triple in $[n]$, so restriction preserves stage membership, including collapsed intervals. Subquotient cofibration transfer supplies the relative condition for every triple of the new zero row, even when $\alpha(0)>0$. Quotient/pushout interchange shows that each restricted interval of a stage pushout is its corresponding pushout. Objectwise weak equivalences remain objectwise under restriction, and the constant-zero stage restricts to itself. For zero-object diagonal stages the isomorphism-invariance calculation transfers the same statements. This also proves the usual quotient initial face, omission faces and duplication degeneracies are exact.
+Every non-strict triple in $[m]$ maps to a non-strict triple in $[n]$, so restriction preserves stage membership, including collapsed intervals. Subquotient cofibration transfer supplies the relative condition for every triple of the new zero row, even when $\alpha(0)>0$. Restriction takes a pointwise stage pushout to a pointwise pushout in the smaller interval diagram category. Objectwise weak equivalences remain objectwise under restriction, and the constant-zero stage restricts to itself. For zero-object diagonal stages, restrict the natural isomorphism from a chosen-zero normalization and transport the relative maps along it. This also proves the usual quotient initial face, omission faces and duplication degeneracies are exact.
 
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [The full Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
 - [Stages of degree $n$ of the S-construction](../is-stage.md)
-- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
-- [S-stages carry the full Waldhausen structure](s-stage-full-waldhausen-structure.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
+- [Simplicial Waldhausen categories and exact functors](simplicial-waldhausen-categories.md)
 
 ## Proof depends on
 
+- [S-stages carry the full Waldhausen structure](s-stage-full-waldhausen-structure.md)
+- [IsZero stage diagonals can be normalized to chosen zero](strict-diagonal-normalization.md)
 - [Relative cofibrations induce cofibrations on subquotients](subquotient-cofibration-transfer.md)
 - [Subquotient functors preserve relative stage pushouts](subquotient-pushout-comparison.md)
 - [Strict normalization respects relative cofibrations](normalization-cofibration-compatibility.md)

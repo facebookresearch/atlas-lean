@@ -8,4 +8,4 @@
 
 ## Further constructions and comparisons
 
-- [Uniform convexity implies reflexivity](milman-pettis.md)
+- [Milman–Pettis theorem: uniform convexity implies reflexivity](../milman-pettis.md)

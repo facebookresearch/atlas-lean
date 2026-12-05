@@ -1,16 +1,19 @@
 # The S-construction is simplicial in full Waldhausen categories
 
-The source $S_n$ categories, with relative cofibrations and objectwise weak equivalences, refine the ordinary simplicial category of interval stages to a simplicial full Waldhausen category. The same is true of the zero-object diagonal variant. In addition, an exact functor $F:\mathcal C\to\mathcal D$ taking the chosen zero of $\mathcal C$ to the chosen zero of $\mathcal D$ induces, by postcomposition, a map of these simplicial full Waldhausen categories, exact in every degree. Identity and composition of such functors are preserved.
+For a small full Waldhausen category with a chosen zero object, the chosen-zero $S_n$ categories, with relative cofibrations and objectwise weak equivalences, refine the ordinary simplicial category of interval stages to a simplicial full Waldhausen category. The same is true of the zero-object diagonal variant. In addition, an exact functor $F:\mathcal C\to\mathcal D$ taking the chosen zero of $\mathcal C$ to the chosen zero of $\mathcal D$ induces, by postcomposition, a map of these simplicial full Waldhausen categories, exact in every degree. Identity and composition of such functors are preserved.
 
 ## Proof sketch
 
-The full-stage structure and exact reindexing results give the objects and arrows of the refinement. Interval indexing functors compose according to the simplex operators, so precomposition gives the simplicial laws on both objects and morphisms. For postcomposition by $F$, preservation of zero and cofiber pushouts proves stage membership. Applying $F$ to each relative pushout comparison proves preservation of relative cofibrations; weak equivalences and pointwise cofibration pushouts are preserved by exactness. Precomposition and postcomposition commute. The ordinary functor laws therefore hold for these exact simplicial maps. The chosen-zero hypothesis is explicit for the strict source model.
+The full-stage structure and exact reindexing results give the objects and arrows of the refinement. Interval indexing functors compose according to the simplex operators, so precomposition gives the simplicial laws on both objects and morphisms. For postcomposition by $F$, strict preservation of the chosen zero and preservation of cofiber pushouts give stage membership. Applying $F$ to each relative pushout comparison proves preservation of relative cofibrations; weak equivalences and pointwise cofibration pushouts are preserved by exactness. Precomposition and postcomposition commute. The ordinary functor laws therefore hold for these exact simplicial maps.
 
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [The full Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
 - [Stages of degree $n$ of the S-construction](../is-stage.md)
-- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
+- [Simplicial Waldhausen categories and exact functors](simplicial-waldhausen-categories.md)
 
 ## Proof depends on
 

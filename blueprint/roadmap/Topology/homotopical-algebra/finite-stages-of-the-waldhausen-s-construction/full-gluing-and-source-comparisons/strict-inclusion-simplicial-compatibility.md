@@ -1,26 +1,40 @@
 # Strict-stage inclusions commute with restriction
 
-For a small full Waldhausen category $\mathcal C$, the strict-to-zero-object diagonal inclusions form a natural map of simplicial full Waldhausen categories. Each inclusion is exact. Restricting to the objectwise weak-equivalence categories gives a map of simplicial ordinary categories.
+For a small full Waldhausen category $\mathcal C$ with a chosen zero object,
+the inclusions
+$S_n^{\mathrm{str}}(\mathcal C)\to S_n^z(\mathcal C)$ give a map of simplicial
+full Waldhausen categories with chosen zeros. Restricting to $wS_n$ gives
+a map of simplicial ordinary categories.
 
 ## Proof sketch
 
-Inclusion leaves the interval diagram and its maps unchanged, so it commutes with precomposition by every simplex operator. Relative cofibrations and objectwise weak equivalences use the same predicates, so inclusion preserves them. The constant-zero stages agree, and a strict stage pushout, with chosen-zero diagonal representatives, is also its pushout in the zero-object diagonal category by the pointwise universal property. This proves degreewise exactness. The assertion uses the inclusion direction: a chosen normalization inverse need not commute strictly with an operator that collapses an off-diagonal interval.
+Inclusion does not change a diagram or its arrows, so it commutes with
+precomposition by $\operatorname{Ar}(\alpha)$ for every simplex operator
+$\alpha$. It fixes the constant-zero diagram and preserves both morphism
+predicates, because they are defined by the same maps before and after
+inclusion. A stage pushout along a cofibration in the chosen-zero category is
+pointwise. Its pointwise universal property also gives the pushout in the
+full zero-object diagonal category, proving exactness. The commutation with
+restriction then holds on the weak stage subcategories as well.
 
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [The full Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
 - [Stages of degree $n$ of the S-construction](../is-stage.md)
-- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
+- [Simplicial Waldhausen categories and exact functors](simplicial-waldhausen-categories.md)
+- [The interval category](../../../not-yet-classified/stable-infinity-sconstruction/interval-category.md)
 
 ## Proof depends on
 
 - [S-stages carry the full Waldhausen structure](s-stage-full-waldhausen-structure.md)
 - [Simplex reindexing is Waldhausen exact](simplex-reindexing-exact.md)
-- [Strict-zero stages and IsZero stages have equivalent categories](strict-stage-inclusion-equivalence.md)
-- [Strict normalization respects relative cofibrations](normalization-cofibration-compatibility.md)
 - [Relative S-stage cofibrations admit stage pushouts](relative-stage-pushout.md)
 
 ## Sources
 
-- F. Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Mathematics 1126, Springer (1985), pp. 318–419 — [Source stage convention and exact simplicial operators, §1.3, pp. 328–329; equivalence for choices, Proposition 1.1.4, p. 324](https://doi.org/10.1007/BFb0074449).
-- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [IV Definitions 8.3–8.3.1](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- F. Waldhausen, *Algebraic K-theory of spaces*, LNM 1126, Springer (1985), 318–419 — [§1.3, pp. 328–329, restriction of interval diagrams and exact simplex operators](https://doi.org/10.1007/BFb0074449).
+- C. A. Weibel, *The K-book*, GSM 145, AMS (2013) — [IV Definition 8.3.1, simplicial stage and weak-stage categories](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- T. Leinster, *Basic Category Theory*, Cambridge University Press (2014) — [§5.2, universal property of a colimit](https://doi.org/10.1017/CBO9781107360068).

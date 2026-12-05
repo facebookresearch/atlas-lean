@@ -15,4 +15,4 @@ The finite stages are diagrams on the [interval category](../../not-yet-classifi
 
 ## Full gluing and source comparisons
 
-- [Full gluing and source-stage comparisons](full-gluing-and-source-comparisons/README.md)
+- [Full gluing and diagonal comparisons for S-stages](full-gluing-and-source-comparisons/README.md)

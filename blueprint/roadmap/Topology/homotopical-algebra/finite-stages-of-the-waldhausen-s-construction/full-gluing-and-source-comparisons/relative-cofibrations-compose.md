@@ -1,6 +1,6 @@
 # Relative S-stage cofibrations are closed under composition
 
-Let $\mathcal C$ be a small category with cofibrations and a chosen zero object, satisfying the cobase-change axiom. Let $A\xrightarrow{f}B\xrightarrow{g}D$ be composable maps of source $S_n$ stages. If $f$ and $g$ satisfy the successive relative cofibration criterion, then $gf$ satisfies that criterion.
+Let $\mathcal C$ be a small category with cofibrations and a chosen zero object. Let $A\xrightarrow{f}B\xrightarrow{g}D$ be composable maps of chosen-zero $S_n$ stages. If $f$ and $g$ are S-stage cofibrations, then $g\circ f$ is an S-stage cofibration.
 
 ## Proof sketch
 
@@ -13,7 +13,8 @@ The first arrow is the cobase change, along the induced map from $B_{0i}\amalg_{
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Stages of degree $n$ of the S-construction](../is-stage.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
 
 ## Proof depends on
 

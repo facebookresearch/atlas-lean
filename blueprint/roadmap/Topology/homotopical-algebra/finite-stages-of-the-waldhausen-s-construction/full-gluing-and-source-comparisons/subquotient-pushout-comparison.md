@@ -1,6 +1,6 @@
 # Subquotient functors preserve relative stage pushouts
 
-Let $A\xrightarrow{f}B$ be a relative cofibration of source $S_n$ stages and $A\to D$ any stage map. Form the zero-row pushouts
+Let $\mathcal C$ be a small category with cofibrations and a chosen zero object. Let $A\xrightarrow{f}B$ be an S-stage cofibration of chosen-zero $S_n$ stages in $\mathcal C$, and $A\to D$ any stage map. Form the zero-row pushouts
 
 $$P_j=B_{0j}\amalg_{A_{0j}}D_{0j}.$$
 
@@ -17,7 +17,8 @@ Replace $B_{ij}$, $A_{ij}$ and $D_{ij}$ by their prescribed pushouts of the zero
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Stages of degree $n$ of the S-construction](../is-stage.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
 
 ## Proof depends on
 

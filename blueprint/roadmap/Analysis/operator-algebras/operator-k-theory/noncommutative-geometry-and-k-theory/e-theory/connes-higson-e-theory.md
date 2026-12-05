@@ -11,7 +11,7 @@ Composition is defined through suitable reparametrization of asymptotic morphism
 
 ## Depends on
 
-- [Asymptotic morphisms of C-star algebras](asymptotic-morphism.md)
+- [Homotopies of asymptotic morphisms](asymptotic-morphism.md)
 - [Spatial C*-tensor products](../../tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
 
 ## Sources

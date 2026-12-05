@@ -1,6 +1,6 @@
 # Zero-row weak equivalences detect all S-subquotients
 
-Let $\mathcal C$ be a small category with cofibrations and weak equivalences satisfying the full Waldhausen gluing axiom. Let $A,B$ be source $S_n$ diagrams with the chosen zero object on the diagonal. For a natural transformation $f:A\to B$, the following are equivalent:
+Let $\mathcal C$ be a small category with cofibrations and weak equivalences satisfying the full Waldhausen gluing axiom. Let $A,B$ be chosen-zero $S_n$ stages. For a natural transformation $f:A\to B$, the following are equivalent:
 
 1. Every component $f_{ij}$ is a weak equivalence.
 2. Every zero-row component $f_{0j}$ is a weak equivalence.
@@ -12,8 +12,9 @@ One implication restricts to $i=0$. For the other, $A_{ij}$ and $B_{ij}$ are the
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Stages of degree $n$ of the S-construction](../is-stage.md)
-- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [The full Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
 
 ## Sources
 

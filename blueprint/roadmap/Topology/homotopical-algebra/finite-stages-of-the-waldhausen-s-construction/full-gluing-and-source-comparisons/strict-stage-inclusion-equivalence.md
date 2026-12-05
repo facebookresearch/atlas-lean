@@ -1,26 +1,30 @@
-# Strict-zero stages and IsZero stages have equivalent categories
+# Chosen-zero and zero-object diagonal stage categories are equivalent
 
-For a small category $\mathcal C$ with cofibrations and a chosen zero object, let $S_n^{\mathrm{str}}(\mathcal C)$ be the full category of source stage diagrams with chosen-zero diagonals, and $S_n^z(\mathcal C)$ the full category of stage diagrams whose diagonal values are zero objects. The inclusion
-
-$$S_n^{\mathrm{str}}(\mathcal C)\longrightarrow S_n^z(\mathcal C)$$
-
-is fully faithful and essentially surjective, hence an equivalence of ordinary categories.
+For a small category $\mathcal C$ with cofibrations and a chosen zero object,
+the inclusion $I_n:S_n^{\mathrm{str}}(\mathcal C)\to S_n^z(\mathcal C)$ is
+fully faithful and essentially surjective, hence an equivalence of categories.
 
 ## Proof sketch
 
-Both categories are full subcategories of the same ordinary functor category, so the inclusion is fully faithful. Strict diagonal normalization makes every zero-object diagonal stage naturally isomorphic to a strict stage, proving essential surjectivity. The conclusion concerns the ordinary categories. Cofibration preservation, inherited gluing and exact simplicial compatibility are separate results.
+Both are full subcategories of the same interval diagram category, giving
+full faithfulness. For each $A$ in $S_n^z(\mathcal C)$, replace its diagonal
+entries by $0$ and conjugate the diagram maps by the component isomorphisms.
+The resulting diagram $NA$ is an object of $S_n^{\mathrm{str}}(\mathcal C)$
+and $I_nNA\cong A$, giving essential surjectivity.
 
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
 - [Stages of degree $n$ of the S-construction](../is-stage.md)
 - [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
 
 ## Proof depends on
 
-- [IsZero stage diagonals can be normalized to chosen zero](strict-diagonal-normalization.md)
+- [Zero-object diagonals can be normalized to the chosen zero](strict-diagonal-normalization.md)
 
 ## Sources
 
-- F. Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Mathematics 1126, Springer (1985), pp. 318–419 — [Exact equivalence for chosen quotients, Proposition 1.1.4, p. 324; source S-stage convention, §1.3, p. 328](https://doi.org/10.1007/BFb0074449).
-- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [IV Definition 8.3; IV Example 3.2.1](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- F. Waldhausen, *Algebraic K-theory of spaces*, LNM 1126, Springer (1985), 318–419 — [Cof 1 and Cof 3, p. 320; §1.3, p. 328, chosen-zero stages and their cofiber squares](https://doi.org/10.1007/BFb0074449).
+- C. A. Weibel, *The K-book*, GSM 145, AMS (2013) — [II Definition 9.1, cofibrations and the pushout definition of cofiber; IV Definition 8.3, chosen-zero convention](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- T. Leinster, *Basic Category Theory*, Cambridge University Press (2014) — [Proposition 1.3.18, full faithfulness and essential surjectivity criterion for equivalence](https://doi.org/10.1017/CBO9781107360068).

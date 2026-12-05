@@ -1,6 +1,6 @@
 # S-stages carry the full Waldhausen structure
 
-Let $\mathcal C$ be a small category with a chosen zero object, cofibrations and weak equivalences satisfying the full Waldhausen axioms. Equip source $S_n$ stages with relative zero-row cofibrations and objectwise weak equivalences. They satisfy the full Waldhausen axioms. The zero-object diagonal variant satisfies the same axioms with those same relative and objectwise predicates.
+Let $\mathcal C$ be a small category with a chosen zero object, cofibrations and weak equivalences satisfying the full Waldhausen axioms. With the constant-zero stage and the relative cofibrations and objectwise weak equivalences, each of the chosen-zero and zero-object diagonal $S_n$ stage categories is a full Waldhausen category.
 
 ## Proof sketch
 
@@ -9,8 +9,10 @@ The constant-zero stage is a zero object. A stage isomorphism satisfies the rela
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
+- [The full Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
 - [Stages of degree $n$ of the S-construction](../is-stage.md)
-- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
 
 ## Proof depends on
 
@@ -24,4 +26,4 @@ The constant-zero stage is a zero object. A stage isomorphism satisfies the rela
 ## Sources
 
 - F. Waldhausen, Algebraic K-theory of spaces, Lecture Notes in Mathematics 1126, Springer (1985), pp. 318–419 — [Proposition 1.1.4, p. 324; §1.2, pp. 326–327; S_n category structure, §1.3, p. 328](https://doi.org/10.1007/BFb0074449).
-- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [II Definitions 9.1.1 and 9.3; IV Definitions 8.1–8.3](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).
+- C. A. Weibel, The K-book, Graduate Studies in Mathematics 145, AMS (2013) — [II Definition 9.1.1 and Exercise II.9.4; IV Definition 8.3](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf).

@@ -1,6 +1,6 @@
 # Full gluing is inherited by S-stages
 
-Let $\mathcal C$ be a small Waldhausen category with the full gluing axiom. Consider a commuting map between two pushout spans of source $S_n$ stages. Suppose the distinguished leg of each span is a relative stage cofibration, and the comparison maps at the three span objects are objectwise weak equivalences. The induced map between their stage pushouts is an objectwise weak equivalence.
+Let $\mathcal C$ be a small Waldhausen category with the full gluing axiom. Consider a commuting map between two pushout spans of chosen-zero $S_n$ stages. Suppose the distinguished leg of each span is a relative stage cofibration, and the comparison maps at the three span objects are objectwise weak equivalences. The induced map between their stage pushouts is an objectwise weak equivalence.
 
 ## Proof sketch
 
@@ -9,8 +9,9 @@ The stage pushouts are pointwise. At each interval index the distinguished legs 
 ## Depends on
 
 - [Waldhausen categories without the gluing axiom](../../waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
-- [Stages of degree $n$ of the S-construction](../is-stage.md)
-- [Gluing](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [The full Waldhausen gluing axiom](../../../../CategoryTheory/not-yet-classified/waldhausen-gluing-axiom.md)
+- [Chosen-zero S-stage categories](chosen-zero-stage-category.md)
+- [Cofibrations and weak equivalences of S-stages](s-stage-cofibrations-and-weak-equivalences.md)
 
 ## Proof depends on
 
