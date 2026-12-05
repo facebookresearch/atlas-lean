@@ -84,18 +84,20 @@ transmission rate `β`:
    `μ₁, σ₁, μ₂, σ₂`) has `det J > 0` and `tr J < 0`. Then `J` is Hurwitz, and there are
    `δ, C, κ > 0` such that from every initial trait vector within `δ` of `(x₁, x₂)` the
    canonical equation has a solution on `[0, ∞)`, and every such solution satisfies
-   `‖x(t) - (x₁, x₂)‖ ≤ C e^{-κ t} ‖x(0) - (x₁, x₂)‖` (sup norm). Moreover, for some `δ > 0`:
-   * if `b''(x₁) - β''(x₁ - x₂) I* < 0` and `β''(x₁ - x₂) S* - α''(x₂) < 0`, no mutant host
-     with `0 < |y₁ - x₁| < δ` and no mutant pathogen with `0 < |y₂ - x₂| < δ` invades
-     (`Params.continuouslyStable`);
+   `‖x(t) - (x₁, x₂)‖ ≤ C e^{-κ t} ‖x(0) - (x₁, x₂)‖` (sup norm). Moreover:
+   * if `b''(x₁) - β''(x₁ - x₂) I* < 0` and `β''(x₁ - x₂) S* - α''(x₂) < 0`, there is `δ > 0`
+     such that no mutant host with `0 < |y₁ - x₁| < δ` and no mutant pathogen with
+     `0 < |y₂ - x₂| < δ` invades (`Params.continuouslyStable`);
    * if `b''(x₁) - β''(x₁ - x₂) I* > 0`, `sxx > -syy` for the second derivatives of
-     `(x, y) ↦ f₁(y; x, x₂)` at `(x₁, x₁)`, and `β''(x₁ - x₂) S* - α''(x₂) < 0`, every mutant host
-     with `0 < |y₁ - x₁| < δ` invades, the host strategies `x₁ - e` and `x₁ + e` invade each
-     other for `0 < e < δ`, and no mutant pathogen with `0 < |y₂ - x₂| < δ` invades
-     (`Params.hostBranching`);
+     `(x, y) ↦ f₁(y; x, x₂)` at `(x₁, x₁)`, and `β''(x₁ - x₂) S* - α''(x₂) < 0`, there is `δ > 0`
+     such that every mutant host with `0 < |y₁ - x₁| < δ` invades, the host strategies `x₁ - e`
+     and `x₁ + e` invade each other for `0 < e < δ`, and no mutant pathogen with
+     `0 < |y₂ - x₂| < δ` invades (`Params.hostBranching`);
    * symmetrically, if `β''(x₁ - x₂) S* - α''(x₂) > 0`, `sxx > -syy` for
-     `(x, y) ↦ f₂(y; x₁, x)` at `(x₂, x₂)`, and `b''(x₁) - β''(x₁ - x₂) I* < 0`, the pathogen
-     branches (`Params.pathogenBranching`).
+     `(x, y) ↦ f₂(y; x₁, x)` at `(x₂, x₂)`, and `b''(x₁) - β''(x₁ - x₂) I* < 0`, there is `δ > 0`
+     such that every mutant pathogen with `0 < |y₂ - x₂| < δ` invades, the pathogen strategies
+     `x₂ - e` and `x₂ + e` invade each other for `0 < e < δ`, and no mutant host with
+     `0 < |y₁ - x₁| < δ` invades (`Params.pathogenBranching`).
 4. *Loss of convergence stability.* For models `P p` and traits `(x₁ p, x₂ p)` depending on a
    parameter `p`, if the Jacobian `J p` of the canonical equation at `(x₁ p, x₂ p)` is
    continuous in `p` at `p₀`, `det J p₀ > 0` and `tr J p` crosses `0` from negative to positive
