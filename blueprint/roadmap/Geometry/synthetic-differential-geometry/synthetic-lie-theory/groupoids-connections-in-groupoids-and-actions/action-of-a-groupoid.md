@@ -20,9 +20,12 @@ part of the action definition.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.3, right actions and linear actions. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §5.3 (‘Actions of groupoids on bundles’);
+  the treatment of actions of groupoids on bundles.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §5.3, right actions and linear actions. These are locators in that beta, not in the printed edition.

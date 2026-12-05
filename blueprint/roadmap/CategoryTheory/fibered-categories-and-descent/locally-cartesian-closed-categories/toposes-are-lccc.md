@@ -11,7 +11,6 @@ smooth model, subcanonical site or additional KL axiom is needed.
 
 ## Proof depends on
 
-
 ## Sources
 
 - S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic*, Springer, 1992,

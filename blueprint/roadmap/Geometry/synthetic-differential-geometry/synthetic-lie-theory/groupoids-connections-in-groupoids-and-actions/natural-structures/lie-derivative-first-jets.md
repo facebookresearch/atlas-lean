@@ -18,9 +18,12 @@ suffices. Applying $L$ to the two prolongations gives the global Lie derivative.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.4, first-jet bundle map and Remark 5.4.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §5.4 (‘Lie derivative’);
+  the treatment of lie derivative as a first-jet bundle map.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §5.4, first-jet bundle map and Remark 5.4.1. These are locators in that beta, not in the printed edition.

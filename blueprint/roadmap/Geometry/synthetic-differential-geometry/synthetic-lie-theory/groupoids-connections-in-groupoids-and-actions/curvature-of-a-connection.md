@@ -7,9 +7,11 @@ are uniform in generalized elements and parameters.
 
 Let $\nabla$ be a connection in $\Phi\rightrightarrows M$ over a manifold.
 With diagrammatic composition, its curvature is the gauge-bundle loop
+
 $$
 K(x,y,z)=\nabla(x,y)\nabla(y,z)\nabla(z,x)\in\Phi(x,x)
 $$
+
 on infinitesimal 2-simplices. It is the identity whenever two vertices
 coincide. The connection is flat if and only if every value of $K$ is the
 identity. No assertion of global path independence follows merely from
@@ -22,9 +24,12 @@ this infinitesimal flatness condition.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.2, Definitions 5.2.7–5.2.8. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Principal bundles, groupoids, and connections*,
+  Banach Center Publications 76 (2007), 185–200, §7, triangular curvature loops.
+  [Published article](https://users-math.au.dk/kock/PBGC.pdf).
+
+- Anders Kock, *Synthetic reasoning in differential geometry*,
+  Revista Colombiana de Matemáticas 20 (1986), 129–146, §1, equations (1.2)–(1.3).
+  [Published article](https://tildeweb.au.dk/au76680/SRDG.pdf).

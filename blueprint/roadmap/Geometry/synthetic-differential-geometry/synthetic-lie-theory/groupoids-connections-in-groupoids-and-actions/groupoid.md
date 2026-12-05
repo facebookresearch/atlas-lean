@@ -8,8 +8,8 @@ are uniform in generalized elements and parameters.
 A groupoid over a manifold $M$ is an internal groupoid whose object of objects
 is $M$. Only the base is required to be a manifold; its total arrow object
 may be arbitrary. Microlinearity of that object is an additional assumption
-only on the results that need it. The generic groupoid laws are those of the
-CategoryTheory provider, not restated as new differential geometry.
+only on the results that need it. The laws are the internal category and inverse equations on the
+composable-arrow pullbacks.
 
 ## Depends on
 
@@ -18,9 +18,8 @@ CategoryTheory provider, not restated as new differential geometry.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.1, the manifold-base qualification before Example 5.1.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Principal bundles, groupoids, and connections*,
+  Banach Center Publications 76 (2007), 185–200, §5, arbitrary groupoids over a neighbour graph.
+  [Published article](https://users-math.au.dk/kock/PBGC.pdf).

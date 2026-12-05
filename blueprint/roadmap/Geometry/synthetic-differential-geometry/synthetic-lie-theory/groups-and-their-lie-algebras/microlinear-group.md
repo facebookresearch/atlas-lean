@@ -13,7 +13,6 @@ No finite dimension, manifold atlas or associative-algebra envelope is required.
 
 ## Proof depends on
 
-
 ## Sources
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer,

@@ -1,10 +1,9 @@
 # Locally cartesian closed categories
 
 A category with finite limits is locally cartesian closed if each slice
-$\mathcal C/B$ is cartesian closed. For a particular pullback morphism,
-the exponentiable-morphism provider records the chosen dependent-product
-adjunction. Its existence in an elementary topos is a separate theorem,
-not an extra axiom specific to a concrete smooth model.
+$\mathcal C/B$ is cartesian closed. For an exponentiable morphism,
+the right adjoint to its chosen pullback functor is the dependent product.
+No smooth-model or KL hypothesis is part of local cartesian closure.
 
 ## Depends on
 
@@ -14,7 +13,6 @@ not an extra axiom specific to a concrete smooth model.
 - [Monoidal closed category](../../monoidal-categories/monoidal-closed-category.md)
 
 ## Proof depends on
-
 
 ## Sources
 

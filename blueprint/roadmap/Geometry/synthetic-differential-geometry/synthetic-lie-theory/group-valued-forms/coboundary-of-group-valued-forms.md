@@ -8,10 +8,12 @@ are uniform in generalized elements and parameters.
 For a form $\omega$ with a KL envelope $G\subseteq A$, put $l(g)=g-1$.
 For $k\ge2$, $l(d_\cdot\omega)=d_+(l\omega)$.
 For degree one,
+
 $$
 l(d_\cdot\omega)(x,y,z)=d_+l\omega(x,y,z)+l\omega(x,y)l\omega(y,z)
 =\omega(x,y)\omega(y,z)-\omega(x,z).
 $$
+
 Equivalently $l(d_\cdot\omega)=d_+l\omega+\tfrac12[l\omega,l\omega]_\cup$
 with cup product paired by the algebra commutator.
 
@@ -32,5 +34,9 @@ with cup product paired by the algebra commutator.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Propositions 6.2.4–6.2.8. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.2 (‘Differential forms with values in groups’);
+  the treatment of coboundary of group-valued forms.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Propositions 6.2.4–6.2.8. These are locators in that beta, not in the printed edition.

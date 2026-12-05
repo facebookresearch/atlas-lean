@@ -1,29 +1,31 @@
 # Pointwise modules of internal linear maps
 
 In a braided cartesian monoidal category let $R$ be a commutative ring object,
-and let $V,W$ be the native bundled internal $R$-modules. Assume the three
-closed objects $V$, $V\times V$, $R\times V$ and the defining equalizer
-for the native object $H=\operatorname{Lin}_R(V,W)$.
+and let $V,W$ be internal $R$-modules. Assume that $V$, $V\times V$ and
+$R\times V$ are closed objects and that the equalizer defining the internal
+linear Hom $H=\operatorname{Lin}_R(V,W)$ exists.
 
-The same carrier, inclusion and evaluation of
-`CategoryTheory.ModuleObjCat.linearHom` carry a pointwise internal
-$R$-module structure. For every common parameter object $T$,
+The object $H$, with its monic inclusion into $W^V$ and its evaluation,
+carries a pointwise internal $R$-module structure. For every common
+parameter object $T$,
+
 $$
 (f+g)(t,v)=f(t,v)+g(t,v),\quad
 (-f)(t,v)=-f(t,v),\quad(cf)(t,v)=c(t)f(t,v).
 $$
+
 Zero is the zero map. Evaluation is $R$-linear in the map argument
 and separately in the vector argument, with this same parameter retained.
 Only scalar multiplication in the map argument needs the commutativity
 of $R$; additive operations preserve linear maps over any ring.
 
-Curry these pointwise operations into the existing ambient Hom and lift
-them through its equalizer. The two defining linearity equations hold
-by the target module laws. The native linear-family universal property,
-evaluation and the monic inclusion verify the module axioms. Native
-vector-argument laws give the vector linearity; the pointwise formula
-gives map-argument linearity. No alternate representation, full
-cartesian closure, or equalizers at other objects are imposed.
+Curry the pointwise operations into $W^V$ and lift them through the
+defining equalizer. The two linearity equations hold by the target module
+laws. The universal property for parameterized linear families, evaluation
+and the monic inclusion verify the module axioms. Linearity of each map
+gives vector-argument linearity; the pointwise formulas give map-argument
+linearity. The construction uses only the three closed objects and the
+specified equalizer.
 
 ## Depends on
 
@@ -45,9 +47,13 @@ cartesian closure, or equalizers at other objects are imposed.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §1.4, the vector space of linear maps and its evaluation.
-  [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  Locators are checked in the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §1.4 (‘Calculus’);
+  the treatment of pointwise modules of internal linear maps.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
 - S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic*, Springer, 1992,
   §IV.1, generalized elements, and §IV.7, internal Hom and evaluation.
   [DOI](https://doi.org/10.1007/978-1-4612-0927-0).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §1.4, the vector space of linear maps and its evaluation. These are locators in that beta, not in the printed edition.

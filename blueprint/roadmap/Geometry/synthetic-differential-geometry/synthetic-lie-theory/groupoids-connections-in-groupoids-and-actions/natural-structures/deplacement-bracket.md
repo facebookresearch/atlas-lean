@@ -12,9 +12,11 @@ of $A(\Phi)$ induces the source-vertical field
 $\widetilde X(\phi,d)=\phi X(t(\phi),d)$. Put $\bar X=tX$.
 For sections $X,Y$, $n=\bar X(m,d_1)$, $p=\bar Y(n,d_2)$ and
 $q=\bar X(p,-d_1)$, define the tangent bracket by
+
 $$
 [X,Y](m,d_1d_2)=X(m,d_1)Y(n,d_2)X(p,-d_1)Y(q,-d_2).
 $$
+
 The product is the identity on the two axes, and Property W gives its unique
 factorization. A bracket on isolated fibre elements is not asserted.
 
@@ -34,6 +36,10 @@ factorization. A bracket on isolated fibre elements is not asserted.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.5, the Lie algebroid construction and pentagon formula. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Formal manifolds and synthetic theory of jet bundles*,
+  Cahiers de Topologie et Géométrie Différentielle 21(3) (1980), 227–246, §3, Propositions 3.1–3.2.
+  [Published article](https://tildeweb.au.dk/au76680/FMSTJB.pdf).
+
+- Ieke Moerdijk and Gonzalo E. Reyes, *Models for Smooth Infinitesimal Analysis*,
+  Springer (1991), §V.1, Propositions 1.2–1.4 and Theorem 1.6.
+  [Source](https://doi.org/10.1007/978-1-4757-4143-8).

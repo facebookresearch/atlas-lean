@@ -21,9 +21,12 @@ subbundle when acting on $G$-valued forms.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §6.3, locally constant algebra bundles and stable group subbundles. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.3 (‘Differential forms with values in a group bundle’);
+  the treatment of locally trivial kl algebra bundles.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §6.3, locally constant algebra bundles and stable group subbundles. These are locators in that beta, not in the printed edition.

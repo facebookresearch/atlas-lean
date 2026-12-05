@@ -25,5 +25,9 @@ This is a higher-degree result, not an unrestricted nonabelian face law.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Propositions 6.2.2–6.2.3. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.2 (‘Differential forms with values in groups’);
+  the treatment of face factors of higher group-valued forms commute.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Propositions 6.2.2–6.2.3. These are locators in that beta, not in the printed edition.

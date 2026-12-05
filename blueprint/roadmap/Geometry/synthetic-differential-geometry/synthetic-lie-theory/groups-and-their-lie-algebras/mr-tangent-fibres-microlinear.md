@@ -4,7 +4,7 @@ In a cartesian closed category with finite limits, tangent fibres of an
 MR-microlinear object are MR-microlinear. Write the fibre as the pullback
 $T_xM=1\times_M M^D$ along evaluation at zero. MR exponentials and limits
 preserve microlinearity, including the terminal object as the empty limit.
-The module and Euclidean structures are separate shared results.
+
 
 ## Depends on
 

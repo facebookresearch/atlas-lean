@@ -24,8 +24,9 @@ $A(\Phi)\to TM$ is fibrewise linear by tangent functoriality.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.5, module and anchor paragraph after Definition 5.5.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Synthetic Differential Geometry, second edition*,
+  LMS Lecture Note Series 333, Cambridge University Press (2006), §I.7, Proposition 7.2, tangent module functoriality.
+  [Source](https://tildeweb.au.dk/au76680/sdg99.pdf).
+
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer,
   1991, §V.1, Proposition 1.3. [DOI](https://doi.org/10.1007/978-1-4757-4143-8).

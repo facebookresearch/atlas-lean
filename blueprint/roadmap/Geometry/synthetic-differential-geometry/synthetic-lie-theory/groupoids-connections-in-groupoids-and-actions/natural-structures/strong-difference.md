@@ -25,6 +25,3 @@ $X$ to be a manifold. It is natural in maps of MR microlinear objects.
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer,
   1991, §V.4.4, pushout (3), strong difference and the translation-space theorem. [DOI](https://doi.org/10.1007/978-1-4757-4143-8).
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §9.4, ML4. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.

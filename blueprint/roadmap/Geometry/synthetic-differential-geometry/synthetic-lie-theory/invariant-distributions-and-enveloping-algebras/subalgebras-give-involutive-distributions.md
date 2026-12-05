@@ -31,5 +31,9 @@ No global connected subgroup or unrestricted iff is asserted by this local resul
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Theorem 6.6.1, Proposition 6.9.1 and the multiplication-closure argument in Theorem 6.9.3. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.6 (‘The Lie algebra of G’); §6.9 (‘Left-invariant distributions’);
+  the treatment of lie subalgebras give involutive left-invariant distributions.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Theorem 6.6.1, Proposition 6.9.1 and the multiplication-closure argument in Theorem 6.9.3. These are locators in that beta, not in the printed edition.

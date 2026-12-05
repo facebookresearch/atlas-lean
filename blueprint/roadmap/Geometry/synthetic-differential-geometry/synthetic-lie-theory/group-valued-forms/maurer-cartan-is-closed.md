@@ -20,6 +20,9 @@ unit; $(hx)^{-1}(hy)=x^{-1}y$ proves invariance.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Example 3.7.2. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Synthetic reasoning in differential geometry*,
+  Revista Colombiana de Matemáticas 20 (1986), 129–146, §1, printed p.135, $d(df)=0$.
+  [Published article](https://tildeweb.au.dk/au76680/SRDG.pdf).
+
+The source's left-action formulas are read in the opposite group to give
+the stated right-action convention.

@@ -4,7 +4,7 @@ With the MR generalized KL property, every MR-microlinear object has Property W.
 The multiplication map $D\times D\to D$, collapsing the axes to zero, gives
 an $R$-colimit cocone. MR preservation supplies the unique axes-constant
 factorization into the object, uniformly in parameters. Infinitesimal
-linearity is the separate shared MR axes theorem.
+linearity is preservation of the corresponding axes diagram.
 
 ## Depends on
 
@@ -13,7 +13,6 @@ linearity is the separate shared MR axes theorem.
 - [Property W](../../microlinearity-and-tangent-bundles/infinitesimally-linear-and-microlinear-objects/property-w.md)
 
 ## Proof depends on
-
 
 ## Sources
 

@@ -32,5 +32,9 @@ and inverse closure. KL axioms alone do not supply this global integration.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Theorems 6.9.2–6.9.3; §2.6, the Frobenius postulate and leaf hypotheses. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.9 (‘Left-invariant distributions’); §2.6 (‘Geometric distributions’);
+  the treatment of integrating an involutive left-invariant distribution.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Theorems 6.9.2–6.9.3; §2.6, the Frobenius postulate and leaf hypotheses. These are locators in that beta, not in the printed edition.

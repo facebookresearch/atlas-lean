@@ -13,9 +13,8 @@ $y$-loops back to $x$ by $b\mapsto gbg^{-1}$.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Example 5.3.1, (5.3.1)–(5.3.2). [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Principal bundles, groupoids, and connections*,
+  Banach Center Publications 76 (2007), 185–200, §4, right conjugation on the gauge bundle.
+  [Published article](https://users-math.au.dk/kock/PBGC.pdf).

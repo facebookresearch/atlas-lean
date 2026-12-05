@@ -14,11 +14,7 @@ It is not an external family of global hom sets.
 
 ## Proof depends on
 
-
 ## Sources
 
 - S. Mac Lane and I. Moerdijk, *Sheaves in Geometry and Logic*, Springer, 1992,
   §IV.7, cartesian closure of slices. [DOI](https://doi.org/10.1007/978-1-4612-0927-0).
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Example 5.1.2 and Remark 7.3.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
