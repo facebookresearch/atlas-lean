@@ -11,26 +11,23 @@ universal squared-norm cancellation. Invertibility makes the common factor
 a unit, and the proper-vector norm condition makes it positive. Rank one
 uses $D_L(1)=D_2(1)$ and the square of the invertible scalar matrix entry.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [Conformal linear isomorphisms of positive inner-product spaces](../definitions/conformal-linear-isomorphism.md) — `af_23e20c7ef5fc552ce8681e84`
-- [The bilinear D_L construction](../definitions/laplacian-infinitesimal-space.md) — `af_efbe1a484c230139ce8f2301`
-- [The specific KL property for D_L(n)](../definitions/d-l-kock-lawvere-property.md) — `af_7a61c05d009c8eabd7a17953`
-- [Positive inner products on finite-free modules](../definitions/positive-inner-product.md) — `af_cf825e42906903619c32061f`
-- [Positive invertible scalars](../definitions/positive-scalar.md) — `af_2a9d23176d650f7f1995ceb0`
+- [Conformal linear isomorphisms of positive inner-product spaces](../definitions/conformal-linear-isomorphism.md)
+- [The bilinear D_L construction](../definitions/laplacian-infinitesimal-space.md)
+- [The specific KL property for D_L(n)](../definitions/d-l-kock-lawvere-property.md)
+- [Positive inner products on finite-free modules](../definitions/positive-inner-product.md)
+- [Positive invertible scalars](../definitions/positive-scalar.md)
 
 ## Proof depends on
 
-- [Orthonormal bases identify D_L(V) with D_L(n)](orthonormal-d-l-normalization.md) — `af_99fdd7951d9fed9ba7230151`
-- [The standard bilinear D_L has the coordinate equations](standard-d-l-coordinate-description.md) — `af_655577796203ac05920f644e`
-- [The D_L KL property cancels universally quantified squared norms](d-l-squared-norm-cancellation.md) — `af_455260e25851247ce3445dc6`
-- [Linear isomorphisms preserve proper vectors](proper-vectors-are-basis-independent.md) — `af_0cd77d743a0bd4b330c990f6`
+- [Orthonormal bases identify D_L(V) with D_L(n)](orthonormal-d-l-normalization.md)
+- [The standard bilinear D_L has the coordinate equations](standard-d-l-coordinate-description.md)
+- [The D_L KL property cancels universally quantified squared norms](d-l-squared-norm-cancellation.md)
+- [Linear isomorphisms preserve proper vectors](proper-vectors-are-basis-independent.md)
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §8.3, Proposition 8.3.7 and the positive-inner-product interpretation.
-  [Author draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009
-  author draft; numbering to verify against print.
+- A. Kock, *Synthetic Geometry of Manifolds*, beta author draft, 7 August 2009, §8.3, Proposition
+  8.3.7 and the positive-inner-product interpretation.
+  [Draft](https://tildeweb.au.dk/au76680/SGM-final.pdf).

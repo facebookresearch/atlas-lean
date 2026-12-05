@@ -8,11 +8,9 @@ square root; equivalently it is the square of an invertible scalar.
 This is algebraic positivity, not merely a nonzero scalar and not an
 additional externally chosen order on $R$.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [Pythagorean local rings](pythagorean-ring.md) — `af_2256924ce375927acbc4b2b9`
+- [Pythagorean local rings](pythagorean-ring.md)
 
 ## Proof depends on
 
@@ -20,7 +18,5 @@ None.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §9.5, positivity after Definition 9.5.13. [Author
-  draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009 author
-  draft; numbering to verify against print.
+- A. Kock, *Synthetic Geometry of Manifolds*, beta author draft, 7 August 2009, §9.5, positivity
+  after Definition 9.5.13. [Draft](https://tildeweb.au.dk/au76680/SGM-final.pdf).

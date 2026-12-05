@@ -10,11 +10,9 @@ For rank at least two the defining equations multiply by $c^2$; the
 one-dimensional convention uses preservation of $D_2$ by linear isomorphisms.
 No positivity, KL axiom or metric connection is needed.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [The bilinear D_L construction](../definitions/laplacian-infinitesimal-space.md) — `af_efbe1a484c230139ce8f2301`
+- [The bilinear D_L construction](../definitions/laplacian-infinitesimal-space.md)
 
 ## Proof depends on
 
@@ -22,7 +20,5 @@ None.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §8.3, invariance under scaled isometries following (8.3.1). [Author
-  draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009 author
-  draft; numbering to verify against print.
+- A. Kock, *Synthetic Geometry of Manifolds*, beta author draft, 7 August 2009, §8.3, invariance
+  under scaled isometries following (8.3.1). [Draft](https://tildeweb.au.dk/au76680/SGM-final.pdf).

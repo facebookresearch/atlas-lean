@@ -19,3 +19,5 @@
 - [Harmonic scalar functions at a point](harmonic-at-a-point.md)
 - [Conformal linear isomorphisms of positive inner-product spaces](conformal-linear-isomorphism.md)
 - [Conformal diffeomorphisms of Riemannian manifolds](conformal-diffeomorphism.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).

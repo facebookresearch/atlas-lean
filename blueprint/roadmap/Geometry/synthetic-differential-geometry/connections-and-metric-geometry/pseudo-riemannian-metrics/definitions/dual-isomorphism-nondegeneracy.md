@@ -5,11 +5,13 @@ axiom, manifold or smooth model is assumed.
 
 For a finite-free internal $R$-module $V$ and a bilinear pairing $B$, write
 $V^*=\operatorname{Hom}_R(V,R)$. The pairing is nondegenerate here if
-$$\widehat B:V\longrightarrow V^*,\qquad u\longmapsto(v\longmapsto B(u,v))$$
+
+$$
+\widehat B:V\longrightarrow V^*,\qquad u\longmapsto(v\longmapsto B(u,v))
+$$
+
 is a linear isomorphism. A zero-kernel or separating condition alone is not
 this definition over a ring. No positivity or manifold hypothesis is imposed.
-
-All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 
@@ -21,7 +23,7 @@ None.
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §8.1, nondegenerate bilinear forms on draft p.253. [Author
-  draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009 author
-  draft; numbering to verify against print.
+- A. Kock, “Geometric construction of the Levi-Civita parallelism”, *Theory and Applications of
+  Categories* 4(9) (1998), 195–207, §3, nondegeneracy after Theorem 3.3, p.201, and Theorem 3.6
+  proof, p.203. [Published
+  paper](https://www.maths.tcd.ie/EMIS/journals/TAC/volumes/1998/n9/n9.pdf).

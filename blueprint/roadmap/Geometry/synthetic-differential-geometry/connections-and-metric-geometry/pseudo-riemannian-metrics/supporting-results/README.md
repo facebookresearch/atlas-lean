@@ -21,3 +21,5 @@
 - [The Laplace operator is the coordinate trace in the flat metric](flat-laplacian-coordinate-trace.md)
 - [Harmonicity is the antipodal Laplacian-neighbour mean-value property](harmonicity-mean-value-characterization.md)
 - [The D_L preservation criterion for conformal linear isomorphisms](conformal-linear-d-l-criterion.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).

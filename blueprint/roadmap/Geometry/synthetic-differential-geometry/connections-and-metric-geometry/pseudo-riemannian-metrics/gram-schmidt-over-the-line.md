@@ -9,21 +9,17 @@ $R$-linear isometry $R^n\cong V$ for the standard dot product.
 The construction uses proper vectors, invertible norms and their square
 roots. It needs no KL axiom, manifold, global choice of roots or smooth model.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [Pythagorean local rings](definitions/pythagorean-ring.md) — `af_2256924ce375927acbc4b2b9`
-- [Positive inner products on finite-free modules](definitions/positive-inner-product.md) — `af_cf825e42906903619c32061f`
-- [Proper vectors over a local ring](definitions/proper-vector.md) — `af_03178b93544c48b497f69ad5`
+- [Pythagorean local rings](definitions/pythagorean-ring.md)
+- [Positive inner products on finite-free modules](definitions/positive-inner-product.md)
+- [Proper vectors over a local ring](definitions/proper-vector.md)
 
 ## Proof depends on
 
-- [Linear isomorphisms preserve proper vectors](supporting-results/proper-vectors-are-basis-independent.md) — `af_0cd77d743a0bd4b330c990f6`
+- [Linear isomorphisms preserve proper vectors](supporting-results/proper-vectors-are-basis-independent.md)
 
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180, Cambridge
-  University Press, 2010, §9.5, Theorem 9.5.14. [Author
-  draft](https://tildeweb.au.dk/au76680/SGM-final.pdf). Numbering checked in the August 2009 author
-  draft; numbering to verify against print.
+- A. Kock, *Synthetic Geometry of Manifolds*, beta author draft, 7 August 2009, §9.5, Theorem
+  9.5.14. [Draft](https://tildeweb.au.dk/au76680/SGM-final.pdf).
