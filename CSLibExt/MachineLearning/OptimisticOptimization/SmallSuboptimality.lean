@@ -55,11 +55,15 @@ $$
 f(y) \ge f^* - \max\{2c, c + 1\} \nu_1 \rho^h \quad \text{for every } y \in P_{h,i}.
 $$
 
-The source states this for $c > 0$: "Under Assumptions A1 and A2, if the suboptimality factor
-$\Delta_{h,i}$ of a region $P_{h,i}$ is bounded by $c \nu_1 \rho^h$ for some $c > 0$, then all arms
-in $P_{h,i}$ are $\max\{2c, c + 1\} \nu_1 \rho^h$-optimal" (Lemma 3, p. 1668). It applies the lemma
-with $c = 0$ in the proof of its Lemma 15 (p. 1679), and with $c = 2$ in the proof of its Theorem 6
-(p. 1682). Its proof gives the bound for every real $c$, which is the statement here.
+The source states the lemma for $c \ge 0$: "Under Assumptions A1 and A2, if the suboptimality factor
+$\Delta_{h,i}$ of a region $P_{h,i}$ is bounded by $c \nu_1 \rho^h$ for some $c \geqslant 0$, then
+all arms in $P_{h,i}$ are $\max\{2c, c + 1\} \nu_1 \rho^h$-optimal" (Lemma 3, p. 1668). It applies
+the lemma with $c = 0$ in the proof of its Lemma 15 (p. 1679), and with $c = 2$ in the proof of its
+Theorem 6 (p. 1682). This declaration takes every real $c$, an extension to $c < 0$. The source's
+proof gives the bound for every real $c$: its last step,
+$c \nu_1 \rho^h + \max\{c \nu_1 \rho^h, \nu_1 \rho^h\} = \max\{2c, c + 1\} \nu_1 \rho^h$, needs only
+$\nu_1 \rho^h \ge 0$, which follows from condition 1 of geometrically shrinking regions at $x = y$,
+as $\ell(y, y) = 0$. For $c < 0$ the hypothesis then gives $\Delta_{h,i} \le c \nu_1 \rho^h \le 0$.
 
 As in `ShrinksGeometrically`, $\rho^h$ is the real power `ρ ^ (h : ℝ)`. For noisy evaluations, a
 Markov kernel, the family is $x \mapsto \nu_x$, through the coercion of `NoisyEvaluations X`.
