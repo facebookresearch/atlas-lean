@@ -103,10 +103,15 @@ private theorem norm_finTwoArrow_symm (w : ℝ × ℝ) :
 `!![a, b; c, d]` is Hurwitz (every complex eigenvalue has negative real part), then `z₀` is locally
 exponentially stable for `z' = F(z)`: there are `r, C, α > 0` such that every forward solution
 with `‖z(0) - z₀‖ < r` satisfies `‖z(t) - z₀‖ ≤ C e^{-α t} ‖z(0) - z₀‖` for all `t ≥ 0` (sup norm).
+Only differentiability of `F` at `z₀` is assumed, and the conclusion concerns the forward solutions
+that exist; it does not assert that there are any.
 
-Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7;
-derived here from `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`
-on `Fin 2 → ℝ`. -/
+The source's version: for `F` continuously differentiable near `z₀` with a Hurwitz Jacobian at
+`z₀`, the equilibrium `z₀` is asymptotically stable (H. K. Khalil, *Nonlinear Systems*, 3rd ed.,
+Prentice Hall (2002), §4.3, Theorem 4.7).
+
+Source: derived here from
+`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt` on `Fin 2 → ℝ`. -/
 theorem isLocallyExponentiallyStable_of_hasFDerivAt {F : ℝ × ℝ → ℝ × ℝ} {z₀ : ℝ × ℝ}
     {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a b c d : ℝ} (hF : F z₀ = 0) (hL : HasFDerivAt F L z₀)
     (hLapp : ∀ u v, L (u, v) = (a * u + b * v, c * u + d * v))
