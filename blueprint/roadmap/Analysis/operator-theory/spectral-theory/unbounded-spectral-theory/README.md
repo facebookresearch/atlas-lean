@@ -24,3 +24,7 @@ Domains, resolvents, reducing subspaces, spectral integration and functional cal
 - [The two-range self-adjointness criterion](symmetric-two-resolvent-criterion.md)
 - [Self-adjointness of real measurable spectral integrals](unbounded-real-borel-calculus.md)
 - [Arbitrary-Hilbert self-adjoint spectral resolution](unbounded-self-adjoint-spectral-resolution.md)
+
+## Further statements
+
+- [Operator perturbations](operator-perturbations/README.md)
