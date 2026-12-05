@@ -233,9 +233,10 @@ after a sale and `ν + s E_ns` after no sale. The profile is an equilibrium when
   to selling.
 
 The second clause is `E(V | ã = d) ≤ ν + s E_s` when `Pr(ã = d) > 0`; an observation of
-probability zero counts as a tie. Admati and Pfleiderer state the large shareholder's rule
-for the information she observes and price after each trade by the conditional expectation
-given it, and do not treat events of probability zero.
+probability zero counts as a tie. Admati and Pfleiderer require the manager's choice to be
+optimal for every realization of `δ̃`, state the large shareholder's rule for the information
+she observes, price after each trade by the conditional expectation given it, and do not treat
+events of probability zero.
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1 and
@@ -254,7 +255,8 @@ agency problem `P`, let `s = -1` in Model B and `s = 1` in Model G. Without the 
 shareholder nothing is public in period 1, so the period-1 price is
 `P₁ = E(V) = ν + s ∫_act δ dμ` whatever the manager does. The manager's strategy `act` is an
 equilibrium when, for every real `δ`, `δ ∈ act` exactly when `U(δ, 0) ≤ U(δ, 1)`, where
-`U(δ, d) = ω₁ P₁ + ω₂ (ν + s d δ) - s d β`.
+`U(δ, d) = ω₁ P₁ + ω₂ (ν + s d δ) - s d β`, so that ties go to acting. Admati and Pfleiderer
+require this for every realization of `δ̃`.
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1. -/
@@ -532,7 +534,8 @@ theorem denom_pos (x : ℝ) : 0 < m.θ + (1 - m.θ) * m.μ.real (Iio x) :=
 theorem measureReal_Iio_pos {x : ℝ} (hx : 0 < x) : 0 < m.μ.real (Iio x) :=
   m.measureReal_pos_of_Ioo le_rfl hx (by simpa using m.δbar_pos) fun _ hz => hz.2
 
-theorem max_zero_lt {x : ℝ} (hx : (x : EReal) < m.δbar) : ((max x 0 : ℝ) : EReal) < m.δbar := by
+private theorem max_zero_lt {x : ℝ} (hx : (x : EReal) < m.δbar) :
+    ((max x 0 : ℝ) : EReal) < m.δbar := by
   rcases le_total x 0 with h | h
   · rw [max_eq_right h]
     simpa using m.δbar_pos
