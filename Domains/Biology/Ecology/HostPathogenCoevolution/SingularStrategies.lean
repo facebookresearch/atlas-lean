@@ -37,7 +37,8 @@ density-dependent mortality `m(N) = m₀ + m₁ N` (`m₀, m₁ > 0`):
 * after the branching of host resistance, for `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0` unequal: global
   stability of every two-host equilibrium with positive components, and, for rates twice
   continuously differentiable near the traits, continuously stable strategies of the two-host
-  community under the second-derivative conditions.
+  community: a singular strategy whose Jacobian is Hurwitz and that meets the second-derivative
+  conditions.
 
 ## Main results
 
