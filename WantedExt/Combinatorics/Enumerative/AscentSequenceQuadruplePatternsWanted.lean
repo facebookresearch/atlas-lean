@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Enumerative.WeakAscentClass86
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass162
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass205
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass61
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass219
 
 namespace MetaMathlibExt
 
@@ -125,21 +126,6 @@ public theorem_wanted weakAscent_wilf_class206 (n : ℕ) :
         (weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard ∧
       (weakAscentAvoiders {[1, 0, 0], [1, 0, 2], [1, 2, 0], [2, 1, 0]} n).ncard =
         (weakAscentAvoiders {[1, 0, 2], [1, 1, 0], [1, 2, 0], [2, 1, 0]} n).ncard
-
-/-- **Weak-ascent Wilf equivalence in Class 219.** For every natural number $n$, the number of
-weak ascent sequences of length $n$ avoiding every pattern in $\{100, 101, 102, 201\}$ equals
-the number avoiding every pattern in $\{100, 110, 120, 201\}$.
-
-That is, the two sets are WA-Wilf equivalent. They are not Wilf equivalent for ascent
-sequences: the numbers of ascent sequences avoiding them first differ at length $5$, where
-they are $29$ and $30$.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 11 (`integers-2025-A80-thm-11`). -/
-public theorem_wanted weakAscent_wilf_class219 (n : ℕ) :
-    (weakAscentAvoiders {[1, 0, 0], [1, 0, 1], [1, 0, 2], [2, 0, 1]} n).ncard =
-      (weakAscentAvoiders {[1, 0, 0], [1, 1, 0], [1, 2, 0], [2, 0, 1]} n).ncard
 
 /-- **Reducible pattern sets (Theorem 3).** For a set $P$ of patterns, let $A_n(P)$ and
 $WA_n(P)$ be the sets of ascent sequences and of weak ascent sequences of length $n$ that
