@@ -24,6 +24,7 @@ Then $D_tf$ depends bilinearly on $(t,f)$.
 
 - [Homogeneity forces a map of modules to be linear](../directional-derivatives/homogeneity-forces-linearity.md)
 - [Affine combinations of mutual neighbours in a manifold](../../synthetic-differential-topology/formally-etale-maps-and-formal-manifolds/affine-combinations-in-a-manifold.md)
+- [Maps on monads extend to open neighbourhoods](maps-on-monads-extend-to-open-neighbourhoods.md)
 
 ## Sources
 

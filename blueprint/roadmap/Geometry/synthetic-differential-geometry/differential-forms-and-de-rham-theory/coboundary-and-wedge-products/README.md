@@ -11,3 +11,5 @@ pullback, and the cup product of combinatorial forms with its properties.
 - [The cup product of combinatorial forms](wedge-of-combinatorial-forms.md)
 - [The cup product of simplicial forms is a form](cup-product-of-forms-is-a-form.md)
 - [The cup product of combinatorial forms is graded-commutative](de-rham-algebra-of-combinatorial-forms.md)
+- [The cup square of a 1-form with values in an algebra](cup-square-of-algebra-valued-one-forms.md)
+- [The combinatorial de Rham complex is a differential graded algebra](combinatorial-de-rham-complex-is-a-dga.md)

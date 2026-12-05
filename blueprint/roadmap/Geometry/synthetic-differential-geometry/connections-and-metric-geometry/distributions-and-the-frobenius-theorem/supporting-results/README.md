@@ -10,3 +10,5 @@
 - [The adapted-coordinate alternating two-form ideal lemma](adapted-alternating-two-form-ideal.md)
 - [Mutual infinitesimal neighbours determine an alternating bilinear map](alternating-bilinear-model-determination.md)
 - [Symmetric bilinear maps vanish on mutual infinitesimal neighbours](symmetric-bilinear-small-vanishing.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).

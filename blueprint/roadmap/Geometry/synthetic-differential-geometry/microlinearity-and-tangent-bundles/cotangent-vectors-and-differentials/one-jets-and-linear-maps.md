@@ -17,6 +17,7 @@ $T_x(M)\to T_y(N)$.
 
 - [The log–exp bijection between first neighbours and tangent vectors](log-exp-bijection.md)
 - [Homogeneity forces a map of modules to be linear](../directional-derivatives/homogeneity-forces-linearity.md)
+- [Maps on monads extend to open neighbourhoods](maps-on-monads-extend-to-open-neighbourhoods.md)
 
 ## Sources
 

@@ -24,4 +24,7 @@ $K_n(\omega)(\gamma)=\int_0^1\omega\bigl((h_1,\dots,h_n)\mapsto F_{t+h_1}(\gamma
 ## Sources
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
-  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, Theorem 1.3 and its proof (given there for $n=2$).
+  [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, Theorem 1.3 and its proof (given there for $n=2$). Section IV.1 works with an object of an
+  unspecified model, and its proofs use only the Kock–Lawvere axiom and, where the page assumes it,
+  the integration axiom; §IV.3, before Lemma 3.2, calls these the synthetic results of §IV.1, valid in
+  every model of synthetic differential geometry.
