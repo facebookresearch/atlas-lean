@@ -186,8 +186,9 @@ related_formalizations:
   - id: "Formal-Math source snapshot (provenance/formal-math-sync.json)"
     relationship: "adapts"
     note: >-
-      About half of the files of MathlibExt, CSLibExt, WantedExt and their test
-      libraries, including the Hasse and Kadison–Singer developments, came from
+      About half of the files of MathlibExt, CSLibExt, WantedExt and
+      FormalizedPapers, and the test libraries of the first three, including
+      the Hasse and Kadison–Singer developments, came from
       Formal-Math, a source snapshot maintained at Meta that includes
       third-party work. The manifest provenance/formal-math-sync.json records
       each tracked path's status, upstream hashes where available and the
@@ -226,7 +227,9 @@ related_formalizations:
 status:
   scope: >-
     The root Lake package: MathlibExt, CSLibExt, PhyslibExt, Domains,
-    WantedExt and FormalizedPapers, with their test libraries. MathlibExt,
+    WantedExt and FormalizedPapers, with matching test libraries for the
+    first four; FormalizedPapers carries its focused coverage in its Examples
+    modules. MathlibExt,
     CSLibExt, PhyslibExt, Domains and FormalizedPapers hold completed proofs:
     CI rejects sorry, admit, native_decide and
     custom axioms there, and its axiom audit allows only propext,

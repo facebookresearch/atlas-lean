@@ -71,23 +71,6 @@ def eqn2 (hc m m' : Nat) : Nat := add1c (add1c hc m) (cpl m')
 
 /-! ## Basic facts -/
 
-/-- Bit `i` of `2^n - 1` (core's `Nat.testBit_two_pow_sub_one` goes through
-`Classical.choice`; this induction does not). -/
-private theorem testBit_two_pow_sub_one (n i : Nat) : (2 ^ n - 1).testBit i = decide (i < n) := by
-  induction n generalizing i with
-  | zero => simp
-  | succ n ih =>
-    have hp : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-    cases i with
-    | zero =>
-      have h2 : (2 ^ (n + 1) - 1) % 2 = 1 := by rw [Nat.pow_succ]; omega
-      rw [Nat.testBit_zero, h2]
-      simp
-    | succ i =>
-      have hd : (2 ^ (n + 1) - 1) / 2 = 2 ^ n - 1 := by rw [Nat.pow_succ]; omega
-      rw [Nat.testBit_succ, hd, ih]
-      simp [Nat.succ_lt_succ_iff]
-
 /-- `x ^^^ (2^n - 1) = 2^n - 1 - x` below `2^n`, by bit recursion (core proves its
 `BitVec.toNat_not` through `Classical.choice`; this does not). -/
 theorem xor_two_pow_sub_one : ∀ (n x : Nat), x < 2 ^ n → x ^^^ (2 ^ n - 1) = 2 ^ n - 1 - x := by
