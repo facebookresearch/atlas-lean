@@ -15,6 +15,7 @@ public import Mathlib.Data.List.Nodup
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Order.Monoid.Canonical.Defs
+public import CSLibExt.Bioinformatics.RNA.Nussinov
 public import Mathlib.Data.Set.Defs
 
 /-!
@@ -1136,5 +1137,310 @@ theorem solve_enum (G : TreeGrammar S) (n : ℕ) (v : G.V) (u : List A) :
   rw [List.map_congr_left fun t _ => EvalAlgebra.eval_enum t, List.map_id']
 
 end TreeGrammar
+
+namespace TreeGrammar
+
+variable {S : Signature A}
+
+theorem mem_alternatives {Ans : Type x} (G : TreeGrammar S) (alg : EvalAlgebra S Ans)
+    (rec : G.V → List A → List Ans) (v : G.V) (u : List A) (b : Ans) :
+    b ∈ (G.prods v).flatMap (fun p => (cuts p.items.length u).flatMap fun ys =>
+      if p.guard ys then (G.matchArgs rec p.items ys).map fun r => alg.interp p.sym r.1 r.2
+      else []) ↔
+    ∃ p ∈ G.prods v, ∃ ys : List (List A), ys.length = p.items.length ∧ ys.flatten = u ∧
+      p.guard ys = true ∧ ∃ ws, G.termWords p.items ys = some ws ∧
+        ∃ xs ∈ cart (G.ntCalls rec p.items ys), b = alg.interp p.sym ws xs := by
+  simp only [List.mem_flatMap, mem_cuts]
+  constructor
+  · rintro ⟨p, hp, ys, ⟨hl, hf⟩, hb⟩
+    split_ifs at hb with hg
+    · rw [matchArgs_eq] at hb
+      cases hw : G.termWords p.items ys with
+      | none => simp [hw] at hb
+      | some ws =>
+        simp only [hw, Option.map_some, Option.getD_some, List.map_map, List.mem_map,
+          Function.comp_apply] at hb
+        obtain ⟨xs, hxs, rfl⟩ := hb
+        exact ⟨p, hp, ys, hl, hf, hg, ws, hw, xs, hxs, rfl⟩
+    · simp at hb
+  · rintro ⟨p, hp, ys, hl, hf, hg, ws, hw, xs, hxs, rfl⟩
+    refine ⟨p, hp, ys, ⟨hl, hf⟩, ?_⟩
+    simp only [hg, ↓reduceIte]
+    rw [matchArgs_eq, hw]
+    simp only [Option.map_some, Option.getD_some, List.map_map, List.mem_map,
+      Function.comp_apply]
+    exact ⟨xs, hxs, rfl⟩
+
+end TreeGrammar
+
+/-! ### The Nussinov recursion as an algebraic dynamic programming problem -/
+
+/-- Function symbols of the Nussinov grammar. -/
+inductive NussinovSym where
+  /-- The empty structure. -/
+  | nil
+  /-- An unpaired first base. -/
+  | skip
+  /-- A first base paired with a later base. -/
+  | pair
+  deriving DecidableEq
+
+/-- **Signature of the Nussinov recursion (algebraic dynamic programming).** -/
+abbrev nussinovSig (B : Type u) : Signature B where
+  Sym := NussinovSym
+  slots
+    | .nil => [.term]
+    | .skip => [.term, .ans]
+    | .pair => [.term, .ans, .term, .ans]
+
+/-- The terminal parser of one base. -/
+def single {B : Type u} (y : List B) : Bool := y.length == 1
+
+/-- The syntactic predicate of `pair`: complementary bases enclosing at least `m` positions. -/
+def pairGuard {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) :
+    List (List B) → Bool
+  | [[a], y, [b], _] => decide (pair a b) && decide (m ≤ y.length)
+  | _ => false
+
+/-- **Tree grammar of the Nussinov recursion (algebraic dynamic programming).** -/
+def nussinovGrammar {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) :
+    TreeGrammar.{u, 0, 0} (nussinovSig B) where
+  V := Unit
+  start := ()
+  prods _ :=
+    [⟨NussinovSym.nil, [.term List.isEmpty], fun _ => true, rfl⟩,
+     ⟨NussinovSym.skip, [.term single, .nt ()], fun _ => true, rfl⟩,
+     ⟨NussinovSym.pair, [.term single, .nt (), .term single, .nt ()], pairGuard pair m, rfl⟩]
+
+/-- **Base-pair maximization algebra (algebraic dynamic programming).** -/
+def bpmax (B : Type u) : EvalAlgebra (nussinovSig B) ℕ :=
+  EvalAlgebra.maximize fun f _ xs =>
+    match f, xs with
+    | NussinovSym.nil, _ => 0
+    | NussinovSym.skip, [x] => x
+    | NussinovSym.pair, [x, y] => 1 + x + y
+    | _, _ => 0
+
+section NussinovProof
+
+open Cslib.Bioinformatics.RNA.Nussinov
+
+private theorem le_listMax' (l : List ℕ) (x : ℕ) (h : x ∈ l) : x ≤ listMax l := by
+  induction l with
+  | nil => simp at h
+  | cons a l ih =>
+    rcases List.mem_cons.mp h with rfl | h
+    · exact le_max_left _ _
+    · exact le_trans (ih h) (le_max_right _ _)
+
+private theorem listMax_mem' (l : List ℕ) : listMax l = 0 ∨ listMax l ∈ l := by
+  induction l with
+  | nil => exact Or.inl rfl
+  | cons a l ih =>
+    change max a (listMax l) = 0 ∨ max a (listMax l) ∈ a :: l
+    by_cases h : listMax l ≤ a
+    · exact Or.inr (by simp [max_eq_left h])
+    · rw [max_eq_right (by omega)]
+      rcases ih with h | h
+      · exact Or.inl h
+      · exact Or.inr (List.mem_cons_of_mem _ h)
+
+private theorem mem_nussinov_alternatives {B : Type u} (pair : B → B → Prop) [DecidableRel pair]
+    (m n : ℕ) (ih : ∀ u : List B, u.length < n →
+      (nussinovGrammar pair m).solve (bpmax B) n () u = [nussinov pair m u])
+    (u : List B) (hu : u.length < n + 1) (b : ℕ) :
+    b ∈ ((nussinovGrammar pair m).prods ()).flatMap (fun p =>
+      (TreeGrammar.cuts p.items.length u).flatMap fun ys =>
+        if p.guard ys then
+          ((nussinovGrammar pair m).matchArgs ((nussinovGrammar pair m).solve (bpmax B) n)
+            p.items ys).map fun r => (bpmax B).interp p.sym r.1 r.2
+        else []) ↔
+    (u = [] ∧ b = 0) ∨ (∃ a rest, u = a :: rest ∧ b = nussinov pair m rest) ∨
+      (∃ a rest, ∃ k : Fin rest.length, u = a :: rest ∧ m ≤ k.val ∧ pair a rest[k] ∧
+        b = 1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))) := by
+  refine (TreeGrammar.mem_alternatives (nussinovGrammar pair m) (bpmax B)
+    ((nussinovGrammar pair m).solve (bpmax B) n) () u b).trans ?_
+  constructor
+  · rintro ⟨p, hp, ys, hl, hf, hg, ws, hw, xs, hxs, rfl⟩
+    rcases List.mem_cons.mp hp with rfl | hp
+    · obtain ⟨y0, rfl⟩ := List.length_eq_one_iff.mp (hl.trans rfl)
+      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
+      subst hf
+      simp only [TreeGrammar.termWords] at hw
+      by_cases h0 : y0.isEmpty = true
+      · simp only [List.isEmpty_iff] at h0
+        subst h0
+        exact Or.inl ⟨rfl, rfl⟩
+      · simp [h0] at hw
+    rcases List.mem_cons.mp hp with rfl | hp
+    · obtain ⟨y0, y1, rfl⟩ := List.length_eq_two.mp (hl.trans rfl)
+      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
+      subst hf
+      by_cases h0 : single y0 = true
+      · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h0)
+        simp only [TreeGrammar.termWords, h0, ↓reduceIte, Option.map_some,
+          Option.some.injEq] at hw
+        subst hw
+        have hlen : y1.length < n := by simp at hu; omega
+        simp only [TreeGrammar.ntCalls, ih y1 hlen] at hxs
+        simp only [cart, List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil,
+          List.append_nil, List.mem_singleton] at hxs
+        subst hxs
+        exact Or.inr (Or.inl ⟨a, y1, rfl, rfl⟩)
+      · simp [TreeGrammar.termWords, h0] at hw
+    rcases List.mem_cons.mp hp with rfl | hp
+    · have hl4 : ys.length = 4 := hl
+      obtain ⟨y0, y1, y2, y3, rfl⟩ : ∃ y0 y1 y2 y3, ys = [y0, y1, y2, y3] := by
+        rcases ys with _ | ⟨y0, _ | ⟨y1, _ | ⟨y2, _ | ⟨y3, _ | ⟨y4, ys⟩⟩⟩⟩⟩ <;>
+          simp only [List.length_cons, List.length_nil] at hl4 <;> try omega
+        exact ⟨y0, y1, y2, y3, rfl⟩
+      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
+      subst hf
+      by_cases h0 : single y0 = true
+      · by_cases h2 : single y2 = true
+        · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h0)
+          obtain ⟨c, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h2)
+          simp only [TreeGrammar.termWords, h0, h2, ↓reduceIte, Option.map_some,
+            Option.some.injEq] at hw
+          subst hw
+          simp only [pairGuard, Bool.and_eq_true, decide_eq_true_eq] at hg
+          have hlen1 : y1.length < n := by simp at hu; omega
+          have hlen3 : y3.length < n := by simp at hu; omega
+          simp only [TreeGrammar.ntCalls, ih y1 hlen1, ih y3 hlen3] at hxs
+          simp only [cart, List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil,
+            List.append_nil, List.mem_singleton] at hxs
+          subst hxs
+          refine Or.inr (Or.inr ⟨a, y1 ++ c :: y3, ⟨y1.length, by simp⟩, rfl, hg.2, ?_, ?_⟩)
+          · simpa using hg.1
+          · simp [bpmax, EvalAlgebra.maximize]
+        · simp [TreeGrammar.termWords, h0, h2] at hw
+      · simp [TreeGrammar.termWords, h0] at hw
+    cases hp
+  · rintro (⟨rfl, rfl⟩ | ⟨a, rest, rfl, rfl⟩ | ⟨a, rest, k, rfl, hk, hpk, rfl⟩)
+    · exact ⟨_, List.mem_cons_self .., [[]], rfl, rfl, rfl, [[]], rfl, [], by simp [cart,
+        TreeGrammar.ntCalls], rfl⟩
+    · have hlen : rest.length < n := by simp at hu; omega
+      refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_self ..), [[a], rest], rfl, by simp, rfl,
+        [[a]], by simp [TreeGrammar.termWords, single], [nussinov pair m rest], ?_, rfl⟩
+      simp [TreeGrammar.ntCalls, ih rest hlen, cart]
+    · have hk' := k.isLt
+      have hlen1 : (rest.take k.val).length < n := by simp at hu ⊢; omega
+      have hlen3 : (rest.drop (k.val + 1)).length < n := by simp at hu ⊢; omega
+      refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)),
+        [[a], rest.take k.val, [rest[k]], rest.drop (k.val + 1)], rfl, ?_, ?_,
+        [[a], [rest[k]]], by simp [TreeGrammar.termWords, single],
+        [nussinov pair m (rest.take k.val), nussinov pair m (rest.drop (k.val + 1))], ?_, ?_⟩
+      · simp
+      · have hkl : m ≤ (rest.take k.val).length := by simp; omega
+        simp only [pairGuard, hpk, hkl, decide_true, Bool.and_self]
+      · simp [TreeGrammar.ntCalls, ih _ hlen1, ih _ hlen3, cart]
+      · simp [bpmax, EvalAlgebra.maximize]
+
+theorem solve_nussinov_lt {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
+    (n : ℕ) : ∀ u : List B, u.length < n →
+      (nussinovGrammar pair m).solve (bpmax B) n () u = [nussinov pair m u] := by
+  induction n with
+  | zero => intro u hu; omega
+  | succ n ih =>
+    intro u hu
+    have hmem := mem_nussinov_alternatives pair m n ih u hu
+    change (List.flatMap _ _).max?.toList = _
+    suffices h : (List.flatMap _ _).max? = some (nussinov pair m u) by
+      rw [h]
+      rfl
+    rw [List.max?_eq_some_iff]
+    refine ⟨(hmem _).mpr ?_, fun b hb => ?_⟩
+    · cases u with
+      | nil => exact Or.inl ⟨rfl, by simp [nussinov]⟩
+      | cons a rest =>
+        rw [nussinov]
+        set M := listMax ((List.finRange rest.length).map fun k =>
+          if m ≤ k.val ∧ pair a rest[k] then
+            1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))
+          else 0) with hM
+        by_cases hle : M ≤ nussinov pair m rest
+        · exact Or.inr (Or.inl ⟨a, rest, rfl, by rw [max_eq_left hle]⟩)
+        · rcases listMax_mem' _ with h0 | hin
+          · rw [← hM] at h0
+            omega
+          · rw [← hM] at hin
+            obtain ⟨k, -, hk⟩ := List.mem_map.mp hin
+            by_cases hc : m ≤ k.val ∧ pair a rest[k]
+            · simp only [hc, and_self, ↓reduceIte] at hk
+              refine Or.inr (Or.inr ⟨a, rest, k, rfl, hc.1, hc.2, ?_⟩)
+              rw [max_eq_right (by omega), ← hk]
+            · simp only [hc, ↓reduceIte] at hk
+              omega
+    · rcases (hmem b).mp hb with ⟨rfl, rfl⟩ | ⟨a, rest, rfl, rfl⟩ | ⟨a, rest, k, rfl, hk, hp, rfl⟩
+      · exact Nat.zero_le _
+      · rw [nussinov]
+        exact le_max_left _ _
+      · rw [nussinov]
+        refine le_trans ?_ (le_max_right _ _)
+        apply le_listMax'
+        exact List.mem_map.mpr ⟨k, List.mem_finRange k, by simp only [hk, hp, and_self, ↓reduceIte]⟩
+
+/-- **Base-pair maximization on the Nussinov grammar computes the Nussinov recursion.** -/
+theorem solve_nussinov {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
+    (w : List B) :
+    (nussinovGrammar pair m).solve (bpmax B) (w.length + 1) () w = [nussinov pair m w] :=
+  solve_nussinov_lt pair m _ w (by omega)
+
+theorem nussinovGrammar_consuming {B : Type u} (pair : B → B → Prop) [DecidableRel pair]
+    (m : ℕ) : (nussinovGrammar pair m).Consuming := by
+  intro v p hp hnt
+  rcases List.mem_cons.mp hp with rfl | hp
+  · obtain ⟨w, hw⟩ := hnt
+    rcases List.mem_cons.mp hw with h | h
+    · cases h
+    · cases h
+  rcases List.mem_cons.mp hp with rfl | hp
+  · exact ⟨single, List.mem_cons_self .., rfl⟩
+  rcases List.mem_cons.mp hp with rfl | hp
+  · exact ⟨single, List.mem_cons_self .., rfl⟩
+  cases hp
+
+theorem nussinovGrammar_unambiguous {B : Type u} (pair : B → B → Prop) [DecidableRel pair]
+    (m : ℕ) : (nussinovGrammar pair m).Unambiguous := fun _ => by
+  simp [nussinovGrammar]
+
+theorem satisfiesBellman_bpmax (B : Type u) : (bpmax B).SatisfiesBellman := by
+  apply EvalAlgebra.satisfiesBellman_maximize
+  intro f ws xs ys h
+  cases f with
+  | nil => exact le_rfl
+  | skip =>
+    rcases h with _ | ⟨h1, h⟩
+    · exact le_rfl
+    · rcases h with _ | ⟨h2, h⟩
+      · exact h1
+      · exact le_rfl
+  | pair =>
+    rcases h with _ | ⟨h1, h⟩
+    · exact le_rfl
+    · rcases h with _ | ⟨h2, h⟩
+      · exact le_rfl
+      · rcases h with _ | ⟨h3, h⟩
+        · exact Nat.add_le_add (Nat.add_le_add_left h1 1) h2
+        · exact le_rfl
+
+/-- **Base-pair maximization problem of the Nussinov grammar (algebraic dynamic programming).** -/
+def nussinovProblem {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) :
+    Problem.{u, 0, 0, 0} B where
+  sig := nussinovSig B
+  grammar := nussinovGrammar pair m
+  Ans := ℕ
+  alg := bpmax B
+
+/-- **The Nussinov value solves the base-pair maximization problem (algebraic dynamic
+programming).** -/
+theorem isSolution_nussinov {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
+    (w : List B) : (nussinovProblem pair m).IsSolution w ([nussinov pair m w] : List ℕ) := by
+  have h := (nussinovProblem pair m).isSolution_solve
+    ((nussinovGrammar pair m).productive_of_consuming (nussinovGrammar_consuming pair m))
+    (nussinovGrammar_unambiguous pair m) (satisfiesBellman_bpmax B) w
+  exact (solve_nussinov pair m w) ▸ h
+
+end NussinovProof
 
 end Cslib.Bioinformatics.ADP
