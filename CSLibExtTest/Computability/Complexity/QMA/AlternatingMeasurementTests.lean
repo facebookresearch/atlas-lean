@@ -17,6 +17,9 @@ Concrete histories for the branch vector, its weight and the agreement counter. 
 and `D = 0`, the history `[true, false]` keeps a unit state with weight `1` while the reversed
 history has weight `0`, which catches a swapped projector order; the counter compares only
 adjacent outcomes and never an initial outcome.
+
+These are direct regression examples for the library definitions, not examples taken from
+Marriott and Watrous.
 -/
 
 @[expose] public section
