@@ -8,7 +8,7 @@ $$
 \psi_0(x) = (2\pi\sigma^2)^{-1/4} \exp\!\Big( -\frac{(x - x_0)^2}{4\sigma^2} + \frac{i p_0 x}{\hbar} \Big) .
 $$
 
-Work in $L^2(\mathbb R,dx)$, using the Schwartz space $\mathcal S(\mathbb R)$ as a common domain for the position operator $(Q\psi)(x)=x\psi(x)$, the momentum operator $P=-i\hbar\,d/dx$, and their squares. These operators need not be bounded on $L^2$. For a unit vector on this domain put $\langle F\rangle_\psi=\int_{\mathbb R}\overline{\psi(x)}(F\psi)(x)\,dx$ and $\Delta F=(\langle F^2\rangle-\langle F\rangle^2)^{1/2}$.
+Work in $L^2(\mathbb R,dx)$, using the Schwartz space $\mathcal S(\mathbb R)$ as a common domain for the position operator $(Q\psi)(x)=x\psi(x)$, the momentum operator $P=-i\hbar\,d/dx$, and their squares. These operators need not be bounded on $L^2$. For a unit vector on this domain put $\langle F\rangle_\psi=\int_{\mathbb R}\overline{\psi(x)}(F\psi)(x)\,dx$ and $\Delta F=(\langle F^2\rangle-\langle F\rangle^2)^{1/2}$. Write $\langle x\rangle,\Delta x$ for the mean and spread of $Q$, and $\langle p\rangle,\Delta p$ for those of $P$. At time $t$, $\Delta x(t)$ is the spread of $Q$ in the state $\psi(t)$.
 
 1. $\|\psi_0\|_{L^2} = 1$, $\langle x \rangle = x_0$, $\Delta x = \sigma$, $\langle p \rangle = p_0$ and $\Delta p = \hbar/(2\sigma)$; so $\Delta x\, \Delta p = \hbar/2$.
 2. For a Schwartz function $f$, equality holds in [Heisenberg's uncertainty principle about the mean position](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-centered.md), $\big(\int|f|^2\big)^2 = 4 \int (x - \mu)^2|f|^2 \int |f'|^2$, if and only if $f = 0$ or $f(x) = C e^{-a(x - \mu)^2}$ for some $C \in \mathbb C \setminus \{0\}$ and $a > 0$, where $\mu$ is the mean position of $f$.

@@ -1,6 +1,6 @@
 # Energy spectrum of the free Dirac Hamiltonian
 
-At fixed momentum $p$, the free Dirac Hamiltonian is a $4\times4$ matrix with square $E_p^2$ times the identity. When $E_p>0$ its trace forces two states of energy $+E_p$ and two of energy $-E_p$. As momentum varies, the negative branch is unbounded below.
+At fixed momentum $p$, the free Dirac Hamiltonian is a $4\times4$ matrix with square $E_p^2$ times the identity. When $E_p>0$, the two eigenspaces, of energies $+E_p$ and $-E_p$, each have dimension two. As momentum varies, the negative branch is unbounded below.
 
 **Theorem.** Let $\gamma^0, \gamma^1, \gamma^2, \gamma^3 \in M_4(\mathbb C)$ be the Dirac-representation gamma matrices, given in $2 \times 2$ blocks by $\gamma^0 = \operatorname{diag}(1, 1, -1, -1)$ and $\gamma^j = \begin{pmatrix} 0 & \sigma_j \\ -\sigma_j & 0 \end{pmatrix}$ for $j = 1, 2, 3$, where $\sigma_1 = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, $\sigma_2 = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$ and $\sigma_3 = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$. They satisfy $\gamma^\mu \gamma^\nu + \gamma^\nu \gamma^\mu = 2\eta^{\mu\nu}\, 1$ for $\eta = \operatorname{diag}(1, -1, -1, -1)$. Thus $\gamma^0$ is Hermitian and $(\gamma^j)^\dagger=-\gamma^j$ for each spatial index. Put $\beta = \gamma^0$ and $\alpha_j = \gamma^0 \gamma^j$ for $j = 1, 2, 3$. For $c > 0$, $m \ge 0$ and $p \in \mathbb R^3$ let
 
