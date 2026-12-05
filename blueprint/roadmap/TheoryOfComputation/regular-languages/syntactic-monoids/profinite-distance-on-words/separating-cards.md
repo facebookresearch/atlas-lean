@@ -1,9 +1,14 @@
 # Sizes of separating monoids
 
 The natural numbers `n` such that some monoid structure on
-`Fin n` separates the words `u` and `v`. Every finite monoid of cardinality `n` is isomorphic
-to a monoid structure on `Fin n`, so these are the cardinalities of the finite monoids that
-separate `u` and `v`.
+an `n`-element set separates the words `u` and `v`. Every finite monoid of cardinality `n` is
+isomorphic to a monoid structure on that set, so these are the cardinalities of the finite
+monoids that separate `u` and `v`. Here `A` may be any alphabet; Pin defines these sizes for a
+finite alphabet.
+
+## Remarks
+
+Pin introduces these sizes, through the definition of `r`, in Section X.2.1 under the assumption "Let A be a finite alphabet." Here `A` may be any alphabet; on a finite alphabet the set is the set of sizes in Pin's definition of `r`.
 
 ## Sources
 
