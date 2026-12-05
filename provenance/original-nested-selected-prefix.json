@@ -1,0 +1,15 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/RelativeCellComplex/OriginalRelativeCellReindexing.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalClosedPrefixReindexed.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalClosedPrefixReindexedCells.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedPrefixInclusion.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedSelectedPrefix.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedPrependedSelectedPrefixClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20729",
+  "source_credit": "Uses the original closed prefix records and selected stage embedding.",
+  "validation": "Focused Lean 4.36 producers, client and seven standard-only readbacks."
+}
