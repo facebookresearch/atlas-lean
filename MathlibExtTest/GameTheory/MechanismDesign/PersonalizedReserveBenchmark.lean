@@ -49,6 +49,27 @@ example : (anonymousReserve 2 2).alloc ![0, 2] = ![0, 1] ∧
   have hp : vickreyPrice (![0, 2] : Fin 2 → ℝ) = 0 := by rw [vickreyPrice_finTwo]; norm_num
   constructor <;> ext i <;> fin_cases i <;> norm_num [reserveAllocation, reservePayment, hw, hp]
 
+/-- With bids `(-2, -5)` and reserve `-4`, the filtered bids are `(-2, -1)`. The second
+bidder wins under the filtered rule, which collects `-2`; the usual reserve receipt is `-4`. -/
+example : eagerWinner (fun _ : Fin 2 => (-4 : ℝ)) ![-2, -5] = 1 ∧
+    ∑ i, (anonymousReserve 2 (-4)).pay ![-2, -5] i = -2 ∧
+    reserveReceipt (-4) (![-2, -5] : Fin 2 → ℝ) = -4 := by
+  have hf : filteredBid (fun _ : Fin 2 => (-4 : ℝ)) ![-2, -5] = ![-2, -1] := by
+    ext i
+    fin_cases i <;> norm_num [filteredBid]
+  have hs : HasSurvivor (fun _ : Fin 2 => (-4 : ℝ)) ![-2, -5] :=
+    ⟨0, by norm_num⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rw [eagerWinner, hf, vickreyWinner_finTwo]
+    norm_num
+  · change ∑ i, (eagerReserve 2 (fun _ => -4)).pay ![-2, -5] i = -2
+    rw [revenue_eq, ite_eq_left hs]
+    change max (-4 : ℝ) (vickreyPrice (filteredBid _ _)) = -2
+    rw [hf, vickreyPrice_finTwo]
+    norm_num
+  · rw [reserveReceipt_finTwo]
+    norm_num
+
 private noncomputable abbrev μU : Measure (Fin 2 → ℝ) :=
   Measure.pi fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)
 

@@ -40,8 +40,10 @@ bounded support is assumed.
   anonymous reserve `ρ` *is* the personalized reserve vector `fun _ => ρ`.
 * `integral_anonymousReceipt_le_anonymousReserveBenchmark`, `iSup_anonymousReceipt_le`:
   under the two moment conditions, every anonymous posted price `p ∈ ℝ` earns at most AR. This
-  is a revenue dominance, profile by profile (`anonymousReceipt_le_sum_anonymousReserve_pay`),
-  not a simulation: the posted-price winner and payment differ from the reserve auction's.
+  is a revenue comparison, not an equality of allocation or payment rules. At nonnegative prices
+  the profilewise comparison is with the usual reserve auction. At every real price,
+  `anonymousReceipt_le_sum_anonymousReserve_pay` compares with the rule that replaces bids below
+  the common reserve by `-1`.
 
 ## Bridges
 
@@ -98,9 +100,10 @@ theorem anonymousReceipt_eq_ite (p : ℝ) (b : Fin n → ℝ) :
     anonymousReceipt p b = if ∃ i, p ≤ b i then p else 0 := by
   by_cases h : ∃ i, p ≤ b i <;> simp [anonymousReceipt, h]
 
-/-- **Posted price below reserve auction, profile by profile.** For every real `p` and every bid
-profile, posting the common price `p` collects at most what the eager second-price auction with
-anonymous reserve `p` collects. -/
+/-- For every real price `p` and every bid profile, posting `p` collects at most the total
+payment of `anonymousReserve n p`. This rule replaces bids below `p` by `-1` before choosing the
+winner and computing the price. For `p ≥ 0` it is the usual eager auction with common reserve `p`;
+for negative `p`, replacing a bid can differ from discarding it. -/
 theorem anonymousReceipt_le_sum_anonymousReserve_pay {p : ℝ} (b : Fin n → ℝ) :
     anonymousReceipt p b ≤ ∑ i, (anonymousReserve n p).pay b i := by
   rw [anonymousReceipt_eq_ite]
@@ -115,8 +118,10 @@ theorem anonymousReceipt_le_reserveReceipt {p : ℝ} (hp : 0 ≤ p) (b : Fin n �
 
 /-! ### Integrated revenue -/
 
-/-- Integral of the aggregate eager-auction payment. It is an expected revenue for a probability
-law with integrable receipts. A nonintegrable receipt has Bochner integral zero by convention. -/
+/-- Integral of the total payment of the rule that replaces bids below their reserves by `-1`.
+For a nonnegative reserve vector this is the eager second-price auction. For a probability law
+with integrable receipts the integral is expected revenue; a nonintegrable receipt has Bochner
+integral zero by convention. -/
 noncomputable def eagerReserveRevenue (μ : Measure (Fin n → ℝ)) (r : Fin n → ℝ) : ℝ :=
   ∫ t, ∑ i, (eagerReserve n r).pay t i ∂μ
 
