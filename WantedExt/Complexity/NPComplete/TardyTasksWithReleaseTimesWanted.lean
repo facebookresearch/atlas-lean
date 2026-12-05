@@ -23,11 +23,12 @@ doi:10.1016/S0167-5060(08)70743-X, Theorem 4(f) (KNAPSACK reduces to
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 
@@ -50,7 +51,7 @@ NP-complete for arbitrary release times (see previous problem)". With `<` empty 
 constraints are vacuous and are not part of the instance. Release times and their constraint
 `σ(t) ≥ r(t)` are those of [SS1]; a one-processor schedule is Garey and Johnson's [SS1] notion
 (a one-to-one `σ : T → ℤ₀⁺` with `σ(t) > σ(t')` implying `σ(t) ≥ σ(t') + l(t')`), the predicate
-`IsOneProcessorSchedule` reused from `SequencingToMinimizeWeightedTardinessWanted`.
+`IsOneProcessorSchedule` reused from `SequencingToMinimizeWeightedTardinessDefs`.
 
 Hardness: Lenstra, Rinnooy Kan and Brucker (Theorem 4(f)) reduce KNAPSACK to this problem with
 bound `0`, and the case `K = 0` is [SS1], NP-complete in the strong sense. [SS2] requires
@@ -65,11 +66,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the tasks, task `t` being the `t`-th triple `(l(t), r(t), d(t))` of length,
@@ -113,13 +112,18 @@ noncomputable def tardyTasksWithReleaseTimesDec :
   | some i => decide (WellFormed i ∧ TardyTasksWithReleaseTimesFeasible i)
   | none => false
 
-/-- **SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES is NP-complete.** Source: Garey
-and Johnson (1979), [SS2], comment, and [SS1]; Lenstra, Rinnooy Kan, and Brucker (1977),
-Theorem 4(f). -/
-public theorem_wanted tardyTasksWithReleaseTimes_npComplete :
-    tardyTasksWithReleaseTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L tardyTasksWithReleaseTimesDec
+/-- **SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted tardyTasksWithReleaseTimes_mem_NP :
+    tardyTasksWithReleaseTimesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS2], comment, and [SS1];
+Lenstra, Rinnooy Kan, and Brucker (1977), Theorem 4(f). -/
+public theorem_wanted satDec_polyManyOneRed_tardyTasksWithReleaseTimes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec tardyTasksWithReleaseTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TardyTasksWithReleaseTimes

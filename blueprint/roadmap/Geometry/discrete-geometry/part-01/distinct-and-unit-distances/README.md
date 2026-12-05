@@ -2,6 +2,7 @@
 
 - [Multiplicity of a distance](distance-multiplicity.md)
 - [Number of unit distances](unit-dist-num.md)
+- [Ordered and unordered unit-distance counts](ordered-and-unordered-unit-distance-counts.md)
 - [Distance set of a finite point set](distance-set.md)
 - [Number of distinct distances](distinct-distances.md)
 - [Minimum number of distinct distances](minimal-distinct-distances.md)
@@ -25,7 +26,15 @@
 - [The Erdős constant $\alpha_k$](erdos-alpha.md)
 - [Erdős Problem 652](conjecture.md)
 - [Erdős Problem 652 is true](conjecture-holds.md)
+- [Distance set from increasing pairs](distance-set-map-eq-image-filter-lt.md)
+- [Distance multiplicity from increasing pairs](distance-multiplicity-map-eq-card-filter.md)
 - [Rich distances](rich-distances.md)
 - [Maximal number of rich distances](max-rich-distances.md)
 - [Statement of Erdős Problem 756 on rich distances](conjecture-2.md)
 - [Bhowmick's theorem on rich distances](conjecture-holds-2.md)
+
+- [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
+
+- [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
+
+- [Is there a power saving over the four-thirds planar unit-distance bound?](power-saving-unit-distance-bound.md)

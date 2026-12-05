@@ -18,6 +18,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIR
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -47,7 +48,7 @@ for strongly chordal split graphs." The ISGCI database lists HAMILTONIAN CYCLE a
 the class "split ∩ strongly chordal" (gc_315), citing Müller.
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted` ([GT37]: a simple graph on
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction conjoins the two class predicates already used for this class by
 `StronglyChordalSplitHamiltonianPathWanted` (HAMILTONIAN PATH on the same class):
@@ -64,11 +65,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitStronglyChordalSplitDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitStronglyChordalSplitDec` from SAT (`Cslib.CookLevin.satDec`), which is already
+proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
+turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
+membership into NP-completeness.
 -/
 
 /-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance on split graphs
@@ -87,12 +90,17 @@ noncomputable def hamiltonianCircuitStronglyChordalSplitDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on strongly chordal split graphs is NP-complete.** Source: Müller
-(1996); Garey and Johnson (1979), [GT37]. -/
-public theorem_wanted hamiltonianCircuitStronglyChordalSplit_npComplete :
-    hamiltonianCircuitStronglyChordalSplitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitStronglyChordalSplitDec
+/-- **HAMILTONIAN CIRCUIT on strongly chordal split graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitStronglyChordalSplit_mem_NP :
+    hamiltonianCircuitStronglyChordalSplitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on strongly chordal split graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Müller (1996); Garey and Johnson (1979), [GT37]. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitStronglyChordalSplit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitStronglyChordalSplitDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalSplit

@@ -267,11 +267,12 @@ private lemma memLp_cellVector {Y : Ω → (Fin k × Fin r) × Fin k} (hY : AEMe
   (memLp_map_measure_iff (g := cellVector (k := k) (r := r))
     Measurable.of_discrete.aestronglyMeasurable hY).1 MemLp.of_discrete
 
-/-- The at-risk mass is antitone in the grid index. -/
+/-- For a finite measure `μ`, the at-risk mass is antitone in the grid index. -/
 theorem causeAtRiskMass_antitone [IsFiniteMeasure μ] : Antitone (causeAtRiskMass μ) :=
   fun _ _ hij => measureReal_mono fun _ hz => le_trans hij hz
 
-/-- A nonzero at-risk mass at the horizon `m` gives a nonzero at-risk mass at every `l ≤ m`. -/
+/-- For a finite measure `μ`, a nonzero at-risk mass at the horizon `m` gives a nonzero at-risk
+mass at every `l ≤ m`. -/
 theorem causeAtRiskMass_ne_zero_of_le [IsFiniteMeasure μ] {l m : Fin k} (hlm : l ≤ m)
     (hm : causeAtRiskMass μ m ≠ 0) : causeAtRiskMass μ l ≠ 0 :=
   (lt_of_lt_of_le (lt_of_le_of_ne measureReal_nonneg (Ne.symm hm))

@@ -24,6 +24,7 @@ public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Combinatorics.SimpleGraph.Operations
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -63,11 +64,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the genes in unary (`n` entries `true`), the adjacency lists of `Π₁`, `Π₂`,
@@ -101,7 +100,11 @@ def DCJWithin {V : Type} (G H : SimpleGraph V) (k : ℕ) : Prop :=
 /-- The number `n` of genes. -/
 def numGenes (i : DCJMedianInstance) : ℕ := i.1.length
 
-/-- The genome given by an adjacency list, on the extremities `Fin (2n)`. -/
+/-- The graph of an adjacency list on the extremities `Fin (2n)`: two distinct extremities
+are adjacent when the pair, in either order, is listed (`Cslib.Complexity.Karp.edgeGraph`). The
+graph is built from any list; `GenomeList` is sufficient, not necessary, for it to be a genome
+(each extremity in at most one adjacency): a list that repeats an adjacency can still give
+one. -/
 def genome (i : DCJMedianInstance) (adj : List (ℕ × ℕ)) : SimpleGraph (Fin (2 * numGenes i)) :=
   Cslib.Complexity.Karp.edgeGraph (2 * numGenes i) adj
 
@@ -117,8 +120,10 @@ each of the three adjacency lists describes a genome. -/
 def WellFormed (i : DCJMedianInstance) : Prop :=
   (∀ b ∈ i.1, b = true) ∧ GenomeList i i.2.1 ∧ GenomeList i i.2.2.1 ∧ GenomeList i i.2.2.2.1
 
-/-- Some genome `M` on the extremities has total DCJ distance at most `K` to the three input
-genomes. -/
+/-- There are a genome `M` on the extremities and `k₁ + k₂ + k₃ ≤ K` such that, for each of the
+three graphs that `genome` builds from the input lists, a sequence of at most `kᵢ` DCJs leads
+from that graph to `M`. Only the median `M` is required to be a genome; the input graphs are
+built from the raw lists and need not be. -/
 def DCJMedianFeasible (i : DCJMedianInstance) : Prop :=
   ∃ M : SimpleGraph (Fin (2 * numGenes i)), IsGenome M ∧ ∃ k₁ k₂ k₃, k₁ + k₂ + k₃ ≤ i.2.2.2.2 ∧
     DCJWithin (genome i i.2.1) M k₁ ∧ DCJWithin (genome i i.2.2.1) M k₂ ∧
@@ -133,12 +138,17 @@ noncomputable def dcjMedianDec :
   | some i => decide (WellFormed i ∧ DCJMedianFeasible i)
   | none => false
 
-/-- **DCJ MEDIAN for multichromosomal genomes is NP-complete.** Source: Tannier, Zheng and
-Sankoff (2009), Theorem 5. -/
-public theorem_wanted dcjMedian_npComplete :
-    dcjMedianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dcjMedianDec
+/-- **DCJ MEDIAN for multichromosomal genomes belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted dcjMedian_mem_NP :
+    dcjMedianDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DCJ MEDIAN for multichromosomal genomes.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Tannier, Zheng and Sankoff (2009), Theorem 5. -/
+public theorem_wanted satDec_polyManyOneRed_dcjMedian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dcjMedianDec
 
 end MetaMathlibExt.Complexity.NPComplete.DCJMedian
