@@ -43,8 +43,6 @@
 - [STEINER TREE IN GRAPHS (unit weights) for line graphs is NP-complete](steiner-tree-line-graphs-np-complete.md)
 - [Well-formed instances of STEINER TREE IN GRAPHS (unit weights) for perfect graphs](well-formed-10.md)
 - [The STEINER TREE IN GRAPHS (unit weights) for perfect graphs decision problem](steiner-tree-perfect-dec.md)
-- [STEINER TREE IN GRAPHS (unit weights) for perfect graphs belongs to NP](steiner-tree-perfect-mem-np.md)
-- [SAT reduces to STEINER TREE IN GRAPHS (unit weights) for perfect graphs](sat-dec-poly-many-one-red-steiner-tree-p.md)
 - [STEINER TREE IN GRAPHS (unit weights) for perfect graphs is NP-complete](steiner-tree-perfect-np-complete.md)
 - [STEINER TREE IN SPLIT GRAPHS: `G` is a split graph](is-split-graph.md)
 - [Well-formed instances of STEINER TREE IN SPLIT GRAPHS](well-formed-11.md)

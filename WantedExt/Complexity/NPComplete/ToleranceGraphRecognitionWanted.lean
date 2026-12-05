@@ -13,7 +13,9 @@ Source:
 G. B. Mertzios, I. Sau and S. Zaks, "The recognition of tolerance and bounded tolerance graphs",
 SIAM Journal on Computing 40 (2011), 1234-1257, doi:10.1137/090780328 (arXiv:1001.3251;
 Section 1: the definition of tolerance graphs used below, and "both recognition problems are
-NP-complete", membership in NP citing Hayward and Shamir).
+NP-complete", membership in NP citing Hayward and Shamir);
+R. B. Hayward and R. Shamir, "A note on tolerance graph recognition", Discrete Applied
+Mathematics 143 (2004), 307-311 (membership in NP).
 -/
 module
 
@@ -51,11 +53,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`toleranceGraphRecognition_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_toleranceGraphRecognition`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
+applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
@@ -95,7 +98,9 @@ noncomputable def toleranceGraphRecognitionDec :
   | none => false
 
 /-- **TOLERANCE GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
+certificate checkable in polynomial time.
+
+For membership: Hayward and Shamir (2004), as Mertzios, Sau and Zaks (2011), Section 1, cite it. -/
 public theorem_wanted toleranceGraphRecognition_mem_NP :
     toleranceGraphRecognitionDec ∈ Cslib.Complexity.NP
 

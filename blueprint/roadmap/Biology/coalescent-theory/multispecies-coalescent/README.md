@@ -133,6 +133,7 @@
 ## Networks: the tree of blobs
 - [Tree of blobs of a species network under the coalescent](tree-of-blobs-identifiability/README.md)
 - [Species tree estimation under taxon deletion](species-tree-estimation-under-taxon-deletion/README.md)
+- [Depth and anomaly definitions for species trees](depth-and-anomaly-definitions/README.md)
 - [Depth characterization of anomaly-producing species trees](depth-characterization-of-anomaly-producing-species-trees.md)
 - [Anomalous gene trees in phylogenetic networks](anomalous-gene-trees-in-phylogenetic-networks/README.md)
 - [Ranked gene tree probabilities](ranked-gene-tree-probabilities/README.md)
@@ -147,3 +148,13 @@
 - [Compact coalescent histories](compact-coalescent-histories/README.md)
 - [Nested fragmentation processes](nested-fragmentation-processes/README.md)
 - [Nested Kingman coalescent](nested-kingman-coalescent/README.md)
+- [Coalescent histories of lodgepole species trees](coalescent-histories-of-lodgepole-species-trees/README.md)
+- [Species-tree inference](species-tree-inference/README.md)
+
+## Matching coalescent histories
+
+- [Matching Coalescent History](matching-coalescent-history.md)
+- [Num Matching Histories](num-matching-histories.md)
+- [The branch of an internal node](branch.md)
+- [A matching coalescent history from its branches](of-prefix.md)
+- [Matching coalescent histories in prefix form](prefix-equiv.md)

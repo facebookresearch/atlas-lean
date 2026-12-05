@@ -23,6 +23,7 @@ The intercepts force prediction unbiasedness, so $\hat\tau_{\mathrm{cal}}$ is a 
 ## Depends on
 
 - [Generalized Oaxaca-Blinder imputation estimator](generalized-oaxaca-blinder-estimator.md)
+- [Negative log-likelihood of logistic regression](../../../../../ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/logistic-nll.md)
 
 ## Sources
 

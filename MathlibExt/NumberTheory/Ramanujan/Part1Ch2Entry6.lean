@@ -196,6 +196,20 @@ private lemma key_nat (j : ℕ) (hj : 1 ≤ j) :
   rw [h3j, h2] at key
   exact key
 
+/-- **Harmonic sum grouped in triples.** For natural numbers $L \ge 1$ and $U$,
+$$
+\sum_{m=3L-1}^{3U+1} \frac{1}{m} = \sum_{j=L}^{U} \frac{1}{j}
+  + 2 \sum_{j=L}^{U} \frac{1}{(3j)^3 - 3j},
+$$
+in $\mathbb{Q}$. -/
+private lemma harmonic_triple_sum (L U : ℕ) (hL : 1 ≤ L) :
+    ∑ m ∈ Finset.Icc (3 * L - 1) (3 * U + 1), (1 : ℚ) / ((m : ℕ) : ℚ)
+    = ∑ j ∈ Finset.Icc L U, (1 : ℚ) / ((j : ℕ) : ℚ)
+      + 2 * ∑ j ∈ Finset.Icc L U, (1 : ℚ) / ((3 * ((j : ℕ) : ℚ)) ^ 3 - 3 * ((j : ℕ) : ℚ)) := by
+  rw [← triple_sum (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) L hL U,
+    Finset.sum_congr rfl (fun j hj => key_nat j (le_trans hL (Finset.mem_Icc.mp hj).1)),
+    Finset.sum_add_distrib, ← Finset.mul_sum]
+
 private lemma H1 (n : ℕ) :
     ∑ m ∈ Finset.Icc (n + 1) (A n 1), (1 : ℚ) / ((m : ℕ) : ℚ)
     = 1 + 2 * ∑ j ∈ Finset.Icc 1 (A n 0),
@@ -206,31 +220,7 @@ private lemma H1 (n : ℕ) :
     rw [eA0] at h
     simpa using h
   rw [eA0, eA1]
-  have htriple := triple_sum (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) 1 (le_refl 1) n
-  simp only [mul_one] at htriple
-  have hrewrite : ∑ j ∈ Finset.Icc 1 n,
-        ((1 : ℚ) / (((3 * j - 1 : ℕ)) : ℚ) + (1 : ℚ) / (((3 * j : ℕ)) : ℚ)
-            + (1 : ℚ) / (((3 * j + 1 : ℕ)) : ℚ))
-      = ∑ j ∈ Finset.Icc 1 n, (1 : ℚ) / ((j : ℕ) : ℚ)
-        + 2 * ∑ j ∈ Finset.Icc 1 n, (1 : ℚ) / ((3 * ((j : ℕ) : ℚ)) ^ 3 - 3 * ((j : ℕ) : ℚ)) := by
-    have hcongr : ∀ j ∈ Finset.Icc 1 n,
-        ((1 : ℚ) / (((3 * j - 1 : ℕ)) : ℚ) + (1 : ℚ) / (((3 * j : ℕ)) : ℚ)
-            + (1 : ℚ) / (((3 * j + 1 : ℕ)) : ℚ))
-        = ((1 : ℚ) / ((j : ℕ) : ℚ)
-            + 2 * ((1 : ℚ) / ((3 * ((j : ℕ) : ℚ)) ^ 3 - 3 * ((j : ℕ) : ℚ)))) := by
-      intro j hj
-      simp only [Finset.mem_Icc] at hj
-      exact key_nat j hj.1
-    rw [Finset.sum_congr rfl hcongr, Finset.sum_add_distrib, ← Finset.mul_sum]
-  have hLHS : ∑ j ∈ Finset.Icc 1 n,
-        ((fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (3 * j - 1)
-          + (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (3 * j)
-          + (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (3 * j + 1))
-      = ∑ j ∈ Finset.Icc 1 n,
-        ((1 : ℚ) / (((3 * j - 1 : ℕ)) : ℚ) + (1 : ℚ) / (((3 * j : ℕ)) : ℚ)
-            + (1 : ℚ) / (((3 * j + 1 : ℕ)) : ℚ)) := by
-    rfl
-  rw [hLHS, hrewrite] at htriple
+  have htriple := harmonic_triple_sum 1 n le_rfl
   have hRHS : Finset.Icc (3 * 1 - 1) (3 * n + 1) = Finset.Icc 2 (3 * n + 1) := by norm_num
   rw [hRHS] at htriple
   have hsplit1 : ∑ m ∈ Finset.Icc 1 (3 * n + 1), (1 : ℚ) / ((m : ℕ) : ℚ)
@@ -257,38 +247,13 @@ private lemma Hstep (n k : ℕ) (hk : 1 ≤ k) :
     rw [hkk] at h
     exact h
   have hL : 1 ≤ A n (k - 1) + 1 := by omega
-  have htriple := triple_sum (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (A n (k - 1) + 1) hL (A n k)
+  have htriple := harmonic_triple_sum (A n (k - 1) + 1) (A n k) hL
   have eLow : 3 * (A n (k - 1) + 1) - 1 = A n k + 1 := by omega
   have eUp : 3 * A n k + 1 = A n (k + 1) := by
     have h := A_succ n k
     omega
   rw [eLow, eUp] at htriple
-  have hrewrite : ∑ j ∈ Finset.Icc (A n (k - 1) + 1) (A n k),
-        ((1 : ℚ) / (((3 * j - 1 : ℕ)) : ℚ) + (1 : ℚ) / (((3 * j : ℕ)) : ℚ)
-            + (1 : ℚ) / (((3 * j + 1 : ℕ)) : ℚ))
-      = ∑ j ∈ Finset.Icc (A n (k - 1) + 1) (A n k), (1 : ℚ) / ((j : ℕ) : ℚ)
-        + 2 * ∑ j ∈ Finset.Icc (A n (k - 1) + 1) (A n k),
-          (1 : ℚ) / ((3 * ((j : ℕ) : ℚ)) ^ 3 - 3 * ((j : ℕ) : ℚ)) := by
-    have hcongr : ∀ j ∈ Finset.Icc (A n (k - 1) + 1) (A n k),
-        ((1 : ℚ) / (((3 * j - 1 : ℕ)) : ℚ) + (1 : ℚ) / (((3 * j : ℕ)) : ℚ)
-            + (1 : ℚ) / (((3 * j + 1 : ℕ)) : ℚ))
-        = ((1 : ℚ) / ((j : ℕ) : ℚ)
-            + 2 * ((1 : ℚ) / ((3 * ((j : ℕ) : ℚ)) ^ 3 - 3 * ((j : ℕ) : ℚ)))) := by
-      intro j hj
-      simp only [Finset.mem_Icc] at hj
-      have hj1 : 1 ≤ j := by omega
-      exact key_nat j hj1
-    rw [Finset.sum_congr rfl hcongr, Finset.sum_add_distrib, ← Finset.mul_sum]
-  have hLHS : ∑ j ∈ Finset.Icc (A n (k - 1) + 1) (A n k),
-        ((fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (3 * j - 1)
-          + (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (3 * j)
-          + (fun m => (1 : ℚ) / ((m : ℕ) : ℚ)) (3 * j + 1))
-      = ∑ j ∈ Finset.Icc (A n (k - 1) + 1) (A n k),
-        ((1 : ℚ) / (((3 * j - 1 : ℕ)) : ℚ) + (1 : ℚ) / (((3 * j : ℕ)) : ℚ)
-            + (1 : ℚ) / (((3 * j + 1 : ℕ)) : ℚ)) := by
-    rfl
-  rw [hLHS, hrewrite] at htriple
-  exact htriple.symm
+  exact htriple
 
 private lemma aux (n m : ℕ) :
     ∑ j ∈ Finset.Icc (A n m + 1) (A n (m + 1)), (1 : ℚ) / ((j : ℕ) : ℚ)
