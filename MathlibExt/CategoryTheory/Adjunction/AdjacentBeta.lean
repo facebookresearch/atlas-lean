@@ -5,11 +5,7 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-/-
-Portions of this file are adapted from
-`SyntheticGeometry/CategoryTheory/Cohesive/AdjointTripleBeta.lean`.
-Author: Tsutomu Okano. Licensed under the Apache License, Version 2.0.
--/
+
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Basic

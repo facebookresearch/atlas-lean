@@ -35,6 +35,10 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 
 - [Net reaction of squalene synthesis from acetyl-CoA](net-reaction-of-squalene-synthesis-from-acetyl-coa.md)
 
+## Lipid transport and ketone bodies
+
+- [Lipid transport and ketone bodies](lipid-transport-and-ketone-bodies/README.md)
+
 ## Whole-body energy accounting
 
 - [Respiratory quotient of complete fuel oxidation](respiratory-quotient-of-complete-fuel-oxidation.md)

@@ -273,6 +273,26 @@ theorem toFinset_enumerateFC [Fintype X] [DecidableEq D] (O : SearchOrder X D)
   ext σ
   simp only [List.mem_toFinset, mem_enumerateFC P O, mem_solutionFinset P]
 
+/-- If `σ` is the total assignment read off from `asg` by `toTotal`, then `σ y = a` whenever
+`asg y = some a`. -/
+private theorem cs_aux_a_eq_of_mem_toTotal {X D : Type*} [Fintype X] {asg : X → Option D}
+    {σ : X → D} (hmem : σ ∈ (toTotal asg).toList) {y : X} {a : D} (hasg : asg y = some a) :
+    σ y = a := by
+  rw [Option.mem_toList] at hmem
+  have h2 := toTotal_eq_some hmem y
+  rw [hasg] at h2
+  simpa using h2.symm
+
+/-- If every variable of `U` is unassigned in `asg`, then after assigning `a` to a variable `p`,
+every variable of `U.erase p` is still unassigned. -/
+private theorem cs_aux_a_unassigned_update_erase {X D : Type*} [DecidableEq X]
+    (asg : X → Option D) (U : Finset X) (p : X) (a : D) (hU : ∀ y ∈ U, asg y = none) :
+    ∀ z ∈ U.erase p, Function.update asg p (some a) z = none := by
+  intro z hz
+  rw [Finset.mem_erase] at hz
+  rw [Function.update_of_ne hz.1]
+  exact hU z hz.2
+
 /-- A listed assignment extends the partial assignment it was reached from, when the unassigned
 variables are exactly unassigned. -/
 theorem eq_of_mem_searchEnum [Fintype X] (O : SearchOrder X D) :
@@ -283,10 +303,8 @@ theorem eq_of_mem_searchEnum [Fintype X] (O : SearchOrder X D) :
   induction n with
   | zero =>
       intro dom asg U σ _ hmem y a hasg
-      simp only [searchEnum, Option.mem_toList] at hmem
-      have h2 := toTotal_eq_some hmem y
-      rw [hasg] at h2
-      simpa using h2.symm
+      simp only [searchEnum] at hmem
+      exact cs_aux_a_eq_of_mem_toTotal hmem hasg
   | succ n ih =>
       intro dom asg U σ hU hmem y a hasg
       by_cases hUN : U.Nonempty
@@ -295,12 +313,7 @@ theorem eq_of_mem_searchEnum [Fintype X] (O : SearchOrder X D) :
         obtain ⟨a', _, hmem'⟩ := hmem
         split at hmem'
         · have hxU : O.pick dom U hUN ∈ U := O.pick_mem dom U hUN
-          have hU' : ∀ z ∈ U.erase (O.pick dom U hUN),
-              Function.update asg (O.pick dom U hUN) (some a') z = none := by
-            intro z hz
-            rw [Finset.mem_erase] at hz
-            rw [Function.update_of_ne hz.1 _ _]
-            exact hU z hz.2
+          have hU' := cs_aux_a_unassigned_update_erase asg U (O.pick dom U hUN) a' hU
           have hyU : y ∉ U := by
             intro hy
             rw [hU y hy] at hasg
@@ -315,10 +328,7 @@ theorem eq_of_mem_searchEnum [Fintype X] (O : SearchOrder X D) :
           exact ih _ _ _ _ hU' hmem' y a hasg'
         · simp at hmem'
       · simp only [searchEnum, dite_eq_right hUN] at hmem
-        simp only [Option.mem_toList] at hmem
-        have h2 := toTotal_eq_some hmem y
-        rw [hasg] at h2
-        simpa using h2.symm
+        exact cs_aux_a_eq_of_mem_toTotal hmem hasg
 
 /-- `searchEnum` lists no assignment twice when the value order has no repeats and every
 variable of `U` is unassigned in `asg`. -/
@@ -331,9 +341,7 @@ theorem nodup_searchEnum [Fintype X] (O : SearchOrder X D)
   | zero =>
       intro dom asg U _
       simp only [searchEnum]
-      cases toTotal asg with
-      | none => exact List.nodup_nil
-      | some σ => exact List.nodup_singleton σ
+      exact Option.toList_nodup (toTotal asg)
   | succ n ih =>
       intro dom asg U hU
       by_cases hUN : U.Nonempty
@@ -343,10 +351,7 @@ theorem nodup_searchEnum [Fintype X] (O : SearchOrder X D)
         · intro a _
           split
           · apply ih
-            intro z hz
-            rw [Finset.mem_erase] at hz
-            rw [Function.update_of_ne hz.1 _ _]
-            exact hU z hz.2
+            exact cs_aux_a_unassigned_update_erase asg U (O.pick dom U hUN) a hU
           · exact List.nodup_nil
         · apply List.Nodup.pairwise_of_forall_ne (hO dom (O.pick dom U hUN))
           intro u _ v _ huv
@@ -356,18 +361,8 @@ theorem nodup_searchEnum [Fintype X] (O : SearchOrder X D)
           beta_reduce at hσu hσv
           split at hσu
           · split at hσv
-            · have hU'u : ∀ z ∈ U.erase (O.pick dom U hUN),
-                  Function.update asg (O.pick dom U hUN) (some u) z = none := by
-                intro z hz
-                rw [Finset.mem_erase] at hz
-                rw [Function.update_of_ne hz.1 _ _]
-                exact hU z hz.2
-              have hU'v : ∀ z ∈ U.erase (O.pick dom U hUN),
-                  Function.update asg (O.pick dom U hUN) (some v) z = none := by
-                intro z hz
-                rw [Finset.mem_erase] at hz
-                rw [Function.update_of_ne hz.1 _ _]
-                exact hU z hz.2
+            · have hU'u := cs_aux_a_unassigned_update_erase asg U (O.pick dom U hUN) u hU
+              have hU'v := cs_aux_a_unassigned_update_erase asg U (O.pick dom U hUN) v hU
               have ea : σ (O.pick dom U hUN) = u :=
                 eq_of_mem_searchEnum P O n _ _ _ _ hU'u hσu _ _
                   (Function.update_self (O.pick dom U hUN) (some u) asg)
@@ -378,9 +373,7 @@ theorem nodup_searchEnum [Fintype X] (O : SearchOrder X D)
             · simp at hσv
           · simp at hσu
       · simp only [searchEnum, dite_eq_right hUN]
-        cases toTotal asg with
-        | none => exact List.nodup_nil
-        | some σ => exact List.nodup_singleton σ
+        exact Option.toList_nodup (toTotal asg)
 
 /-- **No solution is listed twice** when the search order lists the values of each domain without
 repeats. -/

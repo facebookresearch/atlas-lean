@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import MathlibExt.Analysis.SpecialFunctions.Gamma.FactorialTetration
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.IterateRpow
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.MulLogUpperBound
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.RpowLowerBound
@@ -65,21 +66,6 @@ public theorem_wanted exists_iterate_factorial_eq_iterate_rpow_ten {k : ℕ} (hk
       Tendsto (fun n : ℕ => (fun x : ℝ => 10 ^ x)^[((n : ℤ) + ℓ).toNat] L /
           (((Nat.factorial^[n] k : ℕ) : ℝ) * Real.log ((Nat.factorial^[n] k : ℕ) : ℝ)))
         atTop (𝓝 (1 / Real.log 10))
-
-/-- **Iterated factorials as tetrations.** Let $k \ge 3$ be a natural number and $F_n(k)$ the
-$n$-fold iterated factorial of $k$; for a real number $\beta$ let $\beta \uparrow\uparrow n$ be
-the $n$-fold iterate of $x \mapsto \beta^x$ starting at $1$. Then there is a sequence $(b_n)$ of
-real numbers such that $b_n > e^{1/e}$ and $F_n(k) = b_n \uparrow\uparrow n$ for every
-$n \ge 1$, and $(b_n)$ converges to a limit $b \le k!$.
-
-The case $n = 0$ is excluded, as the paper defines power towers only for $n \ge 1$.
-
-Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of Integer
-Sequences 28 (2025), Article 25.2.8, Theorem 8 (`jis-2025-25.2.8-thm-8`). -/
-public theorem_wanted exists_iterate_factorial_eq_tetration {k : ℕ} (hk : 3 ≤ k) :
-    ∃ b : ℕ → ℝ, (∀ n ≥ 1, Real.exp (1 / Real.exp 1) < b n ∧
-        ((Nat.factorial^[n] k : ℕ) : ℝ) = (fun x : ℝ => b n ^ x)^[n] 1) ∧
-      ∃ L ≤ ((k.factorial : ℕ) : ℝ), Tendsto b atTop (𝓝 L)
 
 /-- **Iterated Gamma values as power towers.** Let $z > 1$ be a real number with
 $\Gamma(z) = z$, let $b > e^{1/e}$ and $x > z$ be real numbers, let $\Gamma^n$ be the $n$-fold
