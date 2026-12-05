@@ -30,8 +30,7 @@ import Mathlib.Tactic.Ring
 This module proves `degenerate_secondOrder_sums`: the sums of the Lucas sequences
 `U(0, -1)` and `U(-2, 1)`, the moduli with integral averages for three recurrences, and
 the block-sum and affine-sum formulas for the eight degenerate second-order recurrences.
-It defines `lucasAllAveragesIntegral`, the property that `n` divides every `n`-term sum
-of a recurrence.
+It uses `lucasAllAveragesIntegral` from `LucasPeriodAverage` for all-recurrence integrality.
 
 Statements from Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of
 Terms of Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36.
@@ -50,21 +49,15 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Integral averages of all recurrences.** For integers $P$ and $Q \ne 0$ and a natural number
-$n$, the property that $n$ has integral averages means that every integer sequence
-$(w_k)_{k \ge 0}$ with $w_{k+2} = P w_{k+1} - Q w_k$ for all $k$ satisfies
-$n \mid w_1 + \dots + w_n$; for $n > 0$ this says that the average
-$A_W(n) = (w_1 + \dots + w_n)/n$ is an integer.
-
-In the paper's notation $a = P$ and $b = -Q$, so the recurrence reads
-$w_{k+2} = a w_{k+1} + b w_k$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Section 2 (definition of
-`B_W(n)` and `A_W(n)`). -/
-def lucasAllAveragesIntegral (params : LucasSequenceParams) (n : ℕ) : Prop :=
-  ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
-    (n : ℤ) ∣ ∑ i ∈ Finset.Icc 1 n, w i
+/-- `∑ i ∈ Icc 1 (m + k), w i` is `∑ i ∈ Icc 1 m, w i` plus the `k` terms
+`w (m + 1), …, w (m + k)`. -/
+private theorem sum_Icc_add_eq_add_sum_range (w : ℕ → ℤ) (m k : ℕ) :
+    ∑ i ∈ Finset.Icc 1 (m + k), w i =
+      ∑ i ∈ Finset.Icc 1 m, w i + ∑ j ∈ Finset.range k, w (m + 1 + j) := by
+  have h (t : ℕ) : ∑ i ∈ Finset.Icc 1 t, w i = ∑ j ∈ Finset.range t, w (1 + j) := by
+    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  simpa only [h, ← add_assoc, Nat.add_comm 1 m] using
+    Finset.sum_range_add (fun j => w (1 + j)) m k
 
 open degenerate_secondOrder_closedForms in
 private theorem sum_u_aux (n : ℕ) :
@@ -88,22 +81,9 @@ private theorem sum_u_aux (n : ℕ) :
   | zero => simp
   | one => simp [lucasU]
   | more n ih1 ih2 =>
-    have h1 : ∑ i ∈ Finset.Icc 1 (n + 1),
-        lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams) i =
-        ∑ i ∈ Finset.Icc 1 n, lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams) i +
-        lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams) (n + 1) :=
-      Finset.sum_Icc_succ_top (by omega) _
-    have h2 : ∑ i ∈ Finset.Icc 1 (n + 2),
-        lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams) i =
-        ∑ i ∈ Finset.Icc 1 (n + 1), lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams) i +
-        lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams) (n + 2) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (n + 1) + 1 from by omega)
-        (lucasU (⟨0, -1, by decide⟩ : LucasSequenceParams))
-      simpa [show (n + 1) + 1 = n + 2 from by omega] using h
     have hdiv : (n + 2 + 1) / 2 = (n + 1) / 2 + 1 := by omega
-    have hpr := hpair (n + 1)
-    rw [show (n + 1) + 1 = n + 2 from by omega] at hpr
-    rw [h2, h1, ih1, hdiv, Nat.cast_add, Nat.cast_one, add_assoc, hpr]
+    rw [sum_Icc_add_eq_add_sum_range, ih1, Finset.sum_range_succ, Finset.sum_range_one, add_zero,
+      hpair (n + 1), hdiv, Nat.cast_add, Nat.cast_one]
 
 private theorem allAvg_01 (n : ℕ) (hn : 1 ≤ n) :
     lucasAllAveragesIntegral ⟨0, -1, by decide⟩ n ↔ n = 1 := by
@@ -120,132 +100,36 @@ private theorem allAvg_01 (n : ℕ) (hn : 1 ≤ n) :
     intro w hw
     simp
 
-private theorem sum_neg_four (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = -w k) (n : ℕ) :
-    ∑ i ∈ Finset.Icc 1 (4 * n), w i = 0 := by
+/-- If `w (m + 1) + ⋯ + w (m + k) = 0` for every `m`, then `∑ i ∈ Icc 1 (k * n), w i = 0`. -/
+private theorem sum_Icc_mul_eq_zero (w : ℕ → ℤ) (k : ℕ)
+    (hblock : ∀ m, ∑ j ∈ Finset.range k, w (m + 1 + j) = 0) (n : ℕ) :
+    ∑ i ∈ Finset.Icc 1 (k * n), w i = 0 := by
   induction n with
   | zero => simp
-  | succ n ih =>
-    have e : 4 * (n + 1) = 4 * n + 4 := by omega
-    have h4 : ∑ i ∈ Finset.Icc 1 (4 * n + 4), w i =
-        ∑ i ∈ Finset.Icc 1 (4 * n + 3), w i + w (4 * n + 4) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (4 * n + 3) + 1 from by omega) w
-      simpa [show (4 * n + 3) + 1 = 4 * n + 4 from by omega] using h
-    have h3 : ∑ i ∈ Finset.Icc 1 (4 * n + 3), w i =
-        ∑ i ∈ Finset.Icc 1 (4 * n + 2), w i + w (4 * n + 3) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (4 * n + 2) + 1 from by omega) w
-      simpa [show (4 * n + 2) + 1 = 4 * n + 3 from by omega] using h
-    have h2 : ∑ i ∈ Finset.Icc 1 (4 * n + 2), w i =
-        ∑ i ∈ Finset.Icc 1 (4 * n + 1), w i + w (4 * n + 2) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (4 * n + 1) + 1 from by omega) w
-      simpa [show (4 * n + 1) + 1 = 4 * n + 2 from by omega] using h
-    have h1 : ∑ i ∈ Finset.Icc 1 (4 * n + 1), w i =
-        ∑ i ∈ Finset.Icc 1 (4 * n), w i + w (4 * n + 1) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (4 * n) + 1 from by omega) w
-      simpa [show (4 * n) + 1 = 4 * n + 1 from by omega] using h
-    have a : w (4 * n + 3) = -w (4 * n + 1) := by
-      have h := hw (4 * n + 1)
-      simpa [show (4 * n + 1) + 2 = 4 * n + 3 from by omega] using h
-    have b : w (4 * n + 4) = -w (4 * n + 2) := by
-      have h := hw (4 * n + 2)
-      simpa [show (4 * n + 2) + 2 = 4 * n + 4 from by omega] using h
-    rw [e, h4, h3, h2, h1, ih, a, b]
-    ring
+  | succ n ih => rw [Nat.mul_succ, sum_Icc_add_eq_add_sum_range, ih, hblock, add_zero]
+
+private theorem sum_neg_four (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = -w k) (n : ℕ) :
+    ∑ i ∈ Finset.Icc 1 (4 * n), w i = 0 := by
+  refine sum_Icc_mul_eq_zero w 4 (fun m => ?_) n
+  simp [Finset.sum_range_succ, hw]
 
 private theorem sum_diff_six (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = w (k + 1) - w k)
     (n : ℕ) : ∑ i ∈ Finset.Icc 1 (6 * n), w i = 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : 6 * (n + 1) = 6 * n + 6 := by omega
-    have h6 : ∑ i ∈ Finset.Icc 1 (6 * n + 6), w i =
-        ∑ i ∈ Finset.Icc 1 (6 * n + 5), w i + w (6 * n + 6) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (6 * n + 5) + 1 from by omega) w
-      simpa [show (6 * n + 5) + 1 = 6 * n + 6 from by omega] using h
-    have h5 : ∑ i ∈ Finset.Icc 1 (6 * n + 5), w i =
-        ∑ i ∈ Finset.Icc 1 (6 * n + 4), w i + w (6 * n + 5) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (6 * n + 4) + 1 from by omega) w
-      simpa [show (6 * n + 4) + 1 = 6 * n + 5 from by omega] using h
-    have h4 : ∑ i ∈ Finset.Icc 1 (6 * n + 4), w i =
-        ∑ i ∈ Finset.Icc 1 (6 * n + 3), w i + w (6 * n + 4) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (6 * n + 3) + 1 from by omega) w
-      simpa [show (6 * n + 3) + 1 = 6 * n + 4 from by omega] using h
-    have h3 : ∑ i ∈ Finset.Icc 1 (6 * n + 3), w i =
-        ∑ i ∈ Finset.Icc 1 (6 * n + 2), w i + w (6 * n + 3) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (6 * n + 2) + 1 from by omega) w
-      simpa [show (6 * n + 2) + 1 = 6 * n + 3 from by omega] using h
-    have h2 : ∑ i ∈ Finset.Icc 1 (6 * n + 2), w i =
-        ∑ i ∈ Finset.Icc 1 (6 * n + 1), w i + w (6 * n + 2) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (6 * n + 1) + 1 from by omega) w
-      simpa [show (6 * n + 1) + 1 = 6 * n + 2 from by omega] using h
-    have h1 : ∑ i ∈ Finset.Icc 1 (6 * n + 1), w i =
-        ∑ i ∈ Finset.Icc 1 (6 * n), w i + w (6 * n + 1) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (6 * n) + 1 from by omega) w
-      simpa [show (6 * n) + 1 = 6 * n + 1 from by omega] using h
-    have c3 : w (6 * n + 3) = w (6 * n + 2) - w (6 * n + 1) := by
-      have h := hw (6 * n + 1)
-      simpa [show (6 * n + 1) + 2 = 6 * n + 3 from by omega,
-        show (6 * n + 1) + 1 = 6 * n + 2 from by omega] using h
-    have c4 : w (6 * n + 4) = w (6 * n + 3) - w (6 * n + 2) := by
-      have h := hw (6 * n + 2)
-      simpa [show (6 * n + 2) + 2 = 6 * n + 4 from by omega,
-        show (6 * n + 2) + 1 = 6 * n + 3 from by omega] using h
-    have c5 : w (6 * n + 5) = w (6 * n + 4) - w (6 * n + 3) := by
-      have h := hw (6 * n + 3)
-      simpa [show (6 * n + 3) + 2 = 6 * n + 5 from by omega,
-        show (6 * n + 3) + 1 = 6 * n + 4 from by omega] using h
-    have c6 : w (6 * n + 6) = w (6 * n + 5) - w (6 * n + 4) := by
-      have h := hw (6 * n + 4)
-      simpa [show (6 * n + 4) + 2 = 6 * n + 6 from by omega,
-        show (6 * n + 4) + 1 = 6 * n + 5 from by omega] using h
-    rw [e, h6, h5, h4, h3, h2, h1, ih]
-    linear_combination c3 + 2 * c4 + 2 * c5 + c6
+  refine sum_Icc_mul_eq_zero w 6 (fun m => ?_) n
+  simp [Finset.sum_range_succ, hw]
+  ring
 
 private theorem sum_neg_add_three (w : ℕ → ℤ)
     (hw : ∀ k, w (k + 2) = -w (k + 1) - w k) (n : ℕ) :
     ∑ i ∈ Finset.Icc 1 (3 * n), w i = 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : 3 * (n + 1) = 3 * n + 3 := by omega
-    have h3 : ∑ i ∈ Finset.Icc 1 (3 * n + 3), w i =
-        ∑ i ∈ Finset.Icc 1 (3 * n + 2), w i + w (3 * n + 3) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (3 * n + 2) + 1 from by omega) w
-      simpa [show (3 * n + 2) + 1 = 3 * n + 3 from by omega] using h
-    have h2 : ∑ i ∈ Finset.Icc 1 (3 * n + 2), w i =
-        ∑ i ∈ Finset.Icc 1 (3 * n + 1), w i + w (3 * n + 2) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (3 * n + 1) + 1 from by omega) w
-      simpa [show (3 * n + 1) + 1 = 3 * n + 2 from by omega] using h
-    have h1 : ∑ i ∈ Finset.Icc 1 (3 * n + 1), w i =
-        ∑ i ∈ Finset.Icc 1 (3 * n), w i + w (3 * n + 1) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (3 * n) + 1 from by omega) w
-      simpa [show (3 * n) + 1 = 3 * n + 1 from by omega] using h
-    have c : w (3 * n + 3) = -w (3 * n + 2) - w (3 * n + 1) := by
-      have h := hw (3 * n + 1)
-      simpa [show (3 * n + 1) + 2 = 3 * n + 3 from by omega,
-        show (3 * n + 1) + 1 = 3 * n + 2 from by omega] using h
-    rw [e, h3, h2, h1, ih, c]
-    ring
+  refine sum_Icc_mul_eq_zero w 3 (fun m => ?_) n
+  simp [Finset.sum_range_succ, hw]
+  ring
 
 private theorem sum_alt_tail_two (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = -w (k + 1))
     (n : ℕ) : ∑ i ∈ Finset.Icc 1 (2 * n), w i = 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have e : 2 * (n + 1) = 2 * n + 2 := by omega
-    have h2 : ∑ i ∈ Finset.Icc 1 (2 * n + 2), w i =
-        ∑ i ∈ Finset.Icc 1 (2 * n + 1), w i + w (2 * n + 2) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (2 * n + 1) + 1 from by omega) w
-      simpa [show (2 * n + 1) + 1 = 2 * n + 2 from by omega] using h
-    have h1 : ∑ i ∈ Finset.Icc 1 (2 * n + 1), w i =
-        ∑ i ∈ Finset.Icc 1 (2 * n), w i + w (2 * n + 1) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (2 * n) + 1 from by omega) w
-      simpa [show (2 * n) + 1 = 2 * n + 1 from by omega] using h
-    have c : w (2 * n + 2) = -w (2 * n + 1) := by
-      have h := hw (2 * n)
-      simpa [show 2 * n + 2 = (2 * n) + 2 from by omega,
-        show 2 * n + 1 = (2 * n) + 1 from by omega] using h
-    rw [e, h2, h1, ih, c]
-    ring
+  refine sum_Icc_mul_eq_zero w 2 (fun m => ?_) n
+  simp [Finset.sum_range_succ, hw]
 
 open degenerate_secondOrder_closedForms in
 private theorem sum_affine (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = 2 * w (k + 1) - w k)
@@ -348,38 +232,15 @@ private theorem sum_v_aux (n : ℕ) :
   | zero => simp
   | one => simp [lucasU]
   | more n ih1 ih2 =>
-    have h1 : ∑ i ∈ Finset.Icc 1 (n + 1),
-        lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) i =
-        ∑ i ∈ Finset.Icc 1 n, lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) i +
-        lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) (n + 1) :=
-      Finset.sum_Icc_succ_top (by omega) _
-    have h2 : ∑ i ∈ Finset.Icc 1 (n + 2),
-        lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) i =
-        ∑ i ∈ Finset.Icc 1 (n + 1), lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) i +
-        lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) (n + 2) := by
-      have h := Finset.sum_Icc_succ_top (show 1 ≤ (n + 1) + 1 from by omega)
-        (lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams))
-      simpa [show (n + 1) + 1 = n + 2 from by omega] using h
-    have q2 : (-1 : ℤ) ^ (n + 2) = -(-1 : ℤ) ^ (n + 1) := by
-      rw [show n + 2 = (n + 1) + 1 from by omega, pow_add, pow_one]
-      ring
-    have q3 : (-1 : ℤ) ^ (n + 3) = (-1 : ℤ) ^ (n + 1) := by
-      rw [show n + 3 = (n + 1) + 2 from by omega, pow_add]
-      have h2neg : (-1 : ℤ) ^ 2 = 1 := by decide
-      rw [h2neg, mul_one]
     have hpair : lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) (n + 1) +
-        lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) (n + 2) =
+        lucasU (⟨-2, 1, by decide⟩ : LucasSequenceParams) (n + 1 + 1) =
         (-1 : ℤ) ^ (n + 1) := by
-      have e1 : (n + 1) + 1 = n + 2 := by omega
-      have e2 : (n + 2) + 1 = n + 3 := by omega
-      have c : ((n + 2 : ℕ) : ℤ) = ((n + 1 : ℕ) : ℤ) + 1 := by omega
-      rw [hv (n + 1), hv (n + 2), e1, e2, q2, q3, c]
+      rw [hv (n + 1), hv (n + 1 + 1)]
+      push_cast
       ring
     have hdiv : ((n + 2) + 1) / 2 = (n + 1) / 2 + 1 := by omega
-    have q3' : (-1 : ℤ) ^ ((n + 2) + 1) = (-1 : ℤ) ^ (n + 1) := by
-      rw [show (n + 2) + 1 = n + 3 from by omega]
-      exact q3
-    rw [h2, h1, ih1, q3', hdiv, Nat.cast_add, Nat.cast_one, add_assoc, hpair]
+    rw [sum_Icc_add_eq_add_sum_range, ih1, Finset.sum_range_succ, Finset.sum_range_one, add_zero,
+      hpair, hdiv, Nat.cast_add, Nat.cast_one]
     ring
 
 private theorem allAvg_neg21 (n : ℕ) (hn : 1 ≤ n) :

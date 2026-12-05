@@ -18,7 +18,7 @@ import Mathlib.NumberTheory.AbelSummation
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 /-!
-# Partial sums of iterated digit-sum convolutions
+# Weighted digit sums and partial sums of iterated digit-sum convolutions
 
 For every natural base `q ≥ 2` and convolution order `k ≥ 2`, the partial sum of the
 `k`-fold Dirichlet convolution of the base-`q` digit sum has a main term proportional to
@@ -27,11 +27,17 @@ infinity. `digitConvolutionCoeff` absorbs the factor `1 / (24 * log q ^ 2)` that
 leaves outside its recurrence. The proof uses Abel summation on the shifted logarithm
 weight and uses the second convolution as the base of the induction.
 
+For a natural base `q ≥ 2` and exponent `j ≥ 1`, the digit sum weighted by `log n ^ j / n`
+has a main term `(q - 1) * log x ^ (j + 2) / (2 * (j + 2) * log q)` and an error
+`O(log x ^ (j + 1))` as real `x` tends to infinity. The same Abel estimate applies with
+this weight and the same smooth model of the unweighted sum.
+
 ## References
 
 * Ka Lun Wong and Erdenebileg Erdenebat, *Asymptotics of Partial Sums of Dirichlet
   Convolutions of Digital Sum Functions in Arbitrary Bases*, INTEGERS 26 (2026), Article A43,
-  pp. 1–13, Theorem 3, equation (2), using Theorems 1 and 2 and Abel summation (3).
+  pp. 1–13, Theorem 3, equation (2), using Theorems 1 and 2; and Lemma 5 (p. 8).
+  Both proofs use Abel summation (3).
 * H. Delange, *Sur la fonction sommatoire de la fonction « somme des chiffres »*,
   L'Enseignement Mathématique 21 (1975), pp. 31–47, the arbitrary-base digit-sum formula
   underlying Theorem 1 of Wong and Erdenebat.
@@ -137,14 +143,23 @@ private theorem kernelDeriv_bound (m : ℕ) {x t : ℝ} (ht : t ∈ Set.Icc 1 x)
     (hp _ le_rfl)
 
 -- Abel summation for the step function and integration by parts for its smooth model.
-private theorem weightedSum_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) :
+private theorem weightedSum_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) (w w' : ℝ → ℝ → ℝ)
+    (hgAt : ∀ x t, t ∈ Set.Icc 1 x → HasDerivAt (w x) (w' x t) t)
+    (hg' : ∀ x, ContinuousOn (w' x) (Set.Icc 1 x))
+    (hgx : ∀ x ≥ 1, |w x x| ≤ (1 + log x) ^ m / x)
+    (hgBound : ∀ x t, t ∈ Set.Icc 1 x →
+      |w' x t| ≤ ((m : ℝ) + 1) * (1 + log x) ^ m / t ^ 2) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 1 ≤ x →
-      |(∑ n ∈ Finset.Icc 1 ⌊x⌋₊, digit q n * kernel m x n) -
-        ∫ t in (1 : ℝ)..x, kernel m x t * (slope q * log t)| ≤ C * (1 + log x) ^ (m + 1) := by
+      |(∑ n ∈ Finset.Icc 1 ⌊x⌋₊, digit q n * w x n) -
+        ∫ t in (1 : ℝ)..x, w x t * (slope q * log t)| ≤ C * (1 + log x) ^ (m + 1) := by
   obtain ⟨C, hC0, hC⟩ := model_bound q hq
   refine ⟨C * ((m : ℝ) + 2), by positivity, fun x hx ↦ ?_⟩
-  let g := kernel m x
-  let g' := kernelDeriv m x
+  specialize hgAt x
+  specialize hg' x
+  specialize hgx x hx
+  specialize hgBound x
+  let g := w x
+  let g' := w' x
   let S := digitPartialSum q
   let D := model q
   let L := 1 + log x
@@ -153,12 +168,6 @@ private theorem weightedSum_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) :
   have ht0 {t : ℝ} (ht : t ∈ Set.Icc 1 x) : 0 < t := zero_lt_one.trans_le ht.1
   have hlog : ContinuousOn log (Set.Icc 1 x) :=
     continuousOn_log.mono fun _ ht ↦ (ht0 ht).ne'
-  have hl : ContinuousOn (fun t ↦ log x - log t) (Set.Icc 1 x) := continuousOn_const.sub hlog
-  have hg' : ContinuousOn g' (Set.Icc 1 x) :=
-    ((continuousOn_const.mul (hl.pow _)).neg.sub (hl.pow _)).div
-      (continuousOn_id.pow _) fun _ ht ↦ pow_ne_zero _ (ht0 ht).ne'
-  have hgAt (t : ℝ) (ht : t ∈ Set.Icc 1 x) : HasDerivAt g (g' t) t :=
-    hasDerivAt_kernel m x (ht0 ht)
   have hderiv : Set.EqOn (deriv g) g' (Set.Icc 1 x) := fun t ht ↦ (hgAt t ht).deriv
   have hzero : digit q 0 = 0 := by simp [digit]
   have hsum (t : ℝ) : (∑ n ∈ Finset.Icc 0 ⌊t⌋₊, digit q n) = S t := by
@@ -203,11 +212,6 @@ private theorem weightedSum_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) :
   change |(∑ n ∈ Finset.Icc 1 ⌊x⌋₊, digit q n * g n) -
       ∫ t in (1 : ℝ)..x, g t * (slope q * log t)| ≤ _
   rw [hEq]
-  have hgx : |g x| ≤ L ^ m / x := by
-    simp only [g, kernel, sub_self, abs_div, abs_of_nonneg (pow_nonneg (by norm_num :
-      (0 : ℝ) ≤ 0) _), abs_of_pos hx0]
-    exact div_le_div_of_nonneg_right
-      (pow_le_pow_left₀ le_rfl (zero_le_one.trans hL) _) hx0.le
   have hboundary : |g x * (S x - D x)| ≤ C * L ^ m := by
     rw [abs_mul]
     calc
@@ -229,7 +233,7 @@ private theorem weightedSum_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) :
     rw [Real.norm_eq_abs, abs_mul]
     calc
       |g' t| * |S t - D t| ≤ (((m : ℝ) + 1) * L ^ m / t ^ 2) * (C * t) :=
-        mul_le_mul (kernelDeriv_bound m ht') (hC t ht'.1) (abs_nonneg _) (by positivity)
+        mul_le_mul (hgBound t ht') (hC t ht'.1) (abs_nonneg _) (by positivity)
       _ = K * t⁻¹ := by dsimp [K]; field_simp
   refine (abs_sub _ _).trans ((add_le_add hboundary hI).trans ?_)
   rw [pow_succ]
@@ -294,7 +298,20 @@ private theorem weighted_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 1 ≤ x →
       |weightedSum q m x - slope q * binomialFactor m * log x ^ (m + 2)| ≤
         C * (1 + log x) ^ (m + 1) := by
-  obtain ⟨C, hC0, hC⟩ := weightedSum_bound q hq m
+  obtain ⟨C, hC0, hC⟩ := weightedSum_bound q hq m (kernel m) (kernelDeriv m)
+    (fun _ _ ht ↦ hasDerivAt_kernel m _ (zero_lt_one.trans_le ht.1))
+    (fun x ↦ by
+      have hlog : ContinuousOn log (Set.Icc 1 x) :=
+        continuousOn_log.mono fun _ ht ↦ (zero_lt_one.trans_le ht.1).ne'
+      have hl : ContinuousOn (fun t ↦ log x - log t) (Set.Icc 1 x) := continuousOn_const.sub hlog
+      exact ((continuousOn_const.mul (hl.pow _)).neg.sub (hl.pow _)).div
+        (continuousOn_id.pow _) fun _ ht ↦ pow_ne_zero _ (zero_lt_one.trans_le ht.1).ne')
+    (fun x hx ↦ by
+      simp only [kernel, sub_self, abs_div, abs_of_nonneg (pow_nonneg (le_refl (0 : ℝ)) _),
+        abs_of_pos (zero_lt_one.trans_le hx)]
+      exact div_le_div_of_nonneg_right
+        (pow_le_pow_left₀ le_rfl (by linarith [log_nonneg hx]) _) (zero_le_one.trans hx))
+    (fun _ _ ht ↦ kernelDeriv_bound m ht)
   refine ⟨C, hC0, fun x hx ↦ ?_⟩
   simpa only [integral_kernel q m hx, weightedSum] using hC x hx
 
@@ -495,5 +512,88 @@ public theorem digitSumArith_pow_partialSum_isBigO (q : ℕ) (hq : 2 ≤ q) (k :
     C * (x * (1 + log x) ^ p) ≤ C * (x * (2 * log x) ^ p) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow hx0) hC0
     _ = C * 2 ^ p * (x * log x ^ p) := by rw [mul_pow]; ring
+
+private noncomputable def logWeight (j : ℕ) (t : ℝ) : ℝ := log t ^ j / t
+
+private noncomputable def logWeightDeriv (j : ℕ) (t : ℝ) : ℝ :=
+  ((j : ℝ) * log t ^ (j - 1) - log t ^ j) / t ^ 2
+
+private theorem hasDerivAt_logWeight (j : ℕ) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (logWeight j) (logWeightDeriv j t) t := by
+  have h := ((hasDerivAt_log ht.ne').pow j).div (hasDerivAt_id t) ht.ne'
+  convert h using 1
+  · rfl
+  · simp only [logWeightDeriv, id_eq, Pi.pow_apply]
+    field_simp
+
+private theorem logWeightDeriv_bound (j : ℕ) {x t : ℝ} (ht : t ∈ Set.Icc 1 x) :
+    |logWeightDeriv j t| ≤ ((j : ℝ) + 1) * (1 + log x) ^ j / t ^ 2 := by
+  have ht0 : 0 < t := zero_lt_one.trans_le ht.1
+  have hlog : 0 ≤ log t := log_nonneg ht.1
+  have hL : 1 ≤ 1 + log x := le_add_of_nonneg_right (log_nonneg (ht.1.trans ht.2))
+  have hle : log t ≤ 1 + log x := by linarith [log_le_log ht0 ht.2]
+  have hp (i : ℕ) (hi : i ≤ j) : log t ^ i ≤ (1 + log x) ^ j :=
+    (pow_le_pow_left₀ hlog hle i).trans (pow_le_pow_right₀ hL hi)
+  rw [logWeightDeriv, abs_div, abs_of_nonneg (sq_nonneg t)]
+  apply div_le_div_of_nonneg_right _ (sq_nonneg t)
+  refine (abs_sub _ _).trans ?_
+  rw [abs_of_nonneg (by positivity : 0 ≤ (j : ℝ) * log t ^ (j - 1)),
+    abs_of_nonneg (pow_nonneg hlog _), add_mul, one_mul]
+  exact add_le_add (mul_le_mul_of_nonneg_left (hp _ (Nat.sub_le ..)) (Nat.cast_nonneg _))
+    (hp _ le_rfl)
+
+private theorem integral_logWeight (q j : ℕ) {x : ℝ} (hx : 1 ≤ x) :
+    (∫ t in (1 : ℝ)..x, logWeight j t * (slope q * log t)) =
+      ((q : ℝ) - 1) * log x ^ (j + 2) / (2 * (j + 2) * log q) := by
+  have h (t : ℝ) : logWeight j t * (slope q * log t) = slope q * (log t ^ (j + 1) / t) := by
+    rw [logWeight, pow_succ]
+    ring
+  simp_rw [h, intervalIntegral.integral_const_mul, integral_log_moment hx, slope]
+  rw [div_mul_div_comm]
+  congr 1
+  ring
+
+/-- **Reciprocal digit sums weighted by powers of the logarithm.** Let $q \ge 2$ and $j \ge 1$ be
+integers, and let $s_q(n)$ denote the sum of the base-$q$ digits of $n$. As the real number $x$
+tends to infinity,
+$$\sum_{n=1}^{\lfloor x \rfloor} \frac{s_q(n)}{n} \log^j n =
+\frac{(q - 1) \log^{j+2} x}{2 (j + 2) \log q} + O\left(\log^{j+1} x\right).$$
+
+Source: Ka Lun Wong and Erdenebileg Erdenebat, *Asymptotics of Partial Sums of Dirichlet
+Convolutions of Digital Sum Functions in Arbitrary Bases*, INTEGERS 26 (2026), Article A43,
+Lemma 5 (`integers-2026-A43-lem-5`). -/
+public theorem digitSum_reciprocal_log_pow_sum_isBigO (q : ℕ) (hq : 2 ≤ q) (j : ℕ)
+    (hj : 1 ≤ j) :
+    (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((Nat.digits q n).sum : ℝ) / n * log n ^ j -
+        ((q : ℝ) - 1) * log x ^ (j + 2) / (2 * (j + 2) * log q)) =O[atTop]
+      (fun x => log x ^ (j + 1)) := by
+  obtain ⟨C, hC0, hC⟩ := weightedSum_bound q hq j (fun _ ↦ logWeight j)
+    (fun _ ↦ logWeightDeriv j)
+    (fun _ _ ht ↦ hasDerivAt_logWeight j (zero_lt_one.trans_le ht.1))
+    (fun x ↦ by
+      have hlog : ContinuousOn log (Set.Icc 1 x) :=
+        continuousOn_log.mono fun _ ht ↦ (zero_lt_one.trans_le ht.1).ne'
+      exact ((continuousOn_const.mul (hlog.pow _)).sub (hlog.pow _)).div
+        (continuousOn_id.pow _) fun _ ht ↦ pow_ne_zero _ (zero_lt_one.trans_le ht.1).ne')
+    (fun x hx ↦ by
+      have hl := log_nonneg hx
+      rw [logWeight, abs_div, abs_of_nonneg (pow_nonneg hl _), abs_of_pos (zero_lt_one.trans_le hx)]
+      exact div_le_div_of_nonneg_right (pow_le_pow_left₀ hl (by linarith) _) (zero_le_one.trans hx))
+    (fun _ _ ht ↦ logWeightDeriv_bound j ht)
+  refine IsBigO.of_bound (C * 2 ^ (j + 1)) ?_
+  filter_upwards [eventually_ge_atTop (1 : ℝ),
+    tendsto_log_atTop.eventually_ge_atTop (j : ℝ)] with x hx hlj
+  have hl : 1 ≤ log x := (by exact_mod_cast hj : (1 : ℝ) ≤ j).trans hlj
+  have hl0 : 0 ≤ log x := zero_le_one.trans hl
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hl0 _)]
+  have hpow := pow_le_pow_left₀ (by linarith : 0 ≤ 1 + log x)
+    (by linarith : 1 + log x ≤ 2 * log x) (j + 1)
+  have hsum := hC x hx
+  rw [integral_logWeight q j hx] at hsum
+  simp only [digit, logWeight] at hsum
+  simp_rw [div_mul_eq_mul_div]
+  simp_rw [← mul_div_assoc] at hsum
+  refine hsum.trans ((mul_le_mul_of_nonneg_left hpow hC0).trans_eq ?_)
+  rw [mul_pow, mul_assoc]
 
 end MetaMathlibExt
