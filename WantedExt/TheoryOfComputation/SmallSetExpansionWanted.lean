@@ -41,9 +41,14 @@ pairs with an endpoint at least `n` contributing no edge.
 open Classical in
 /-- **YES instances of small-set expansion.** An instance `(n, E)`, a vertex count `n` with a list
 `E` of pairs of natural numbers, is a YES instance when `n ≥ 1`, its graph
-`Cslib.Complexity.Karp.edgeGraph n E` is `d`-regular for some `d ≥ 1`, and some nonempty vertex
-subset `S` of measure `|S| / n = δ` has edge expansion `Φ(S)` at most `η`, where `Φ` is
-`MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann.Φ`.
+`Cslib.Complexity.Karp.edgeGraph n E` (the pairs read in either orientation as the edges of a simple
+graph on `{0, …, n - 1}`, with loops and pairs having an endpoint at least `n` discarded) is
+`d`-regular for some `d ≥ 1`, and some nonempty vertex subset `S` of measure `|S| / n = δ` has edge
+expansion `Φ(S)` at most `η`, where `Φ` is
+`MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann.Φ`. Here `η` and `δ` are
+any reals, so at `δ = 0` no instance is a YES instance. Raghavendra and Steurer (Problem 1) and
+Raghavendra, Steurer and Tulsiani (Problem 5.3) state this case for a regular graph and positive
+constants `η` and `δ`, with a set of measure exactly `δ`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
@@ -56,10 +61,13 @@ noncomputable def SSEYesInst (η δ : ℝ) (i : ℕ × List (ℕ × ℕ)) : Prop
 open Classical in
 /-- **NO instances of small-set expansion.** An instance `(n, E)`, a vertex count `n` with a list
 `E` of pairs of natural numbers, is a NO instance when `n ≥ 1`, its graph
-`Cslib.Complexity.Karp.edgeGraph n E` is `d`-regular for some `d ≥ 1`, and every nonempty vertex
-subset `S` of measure `|S| / n = δ` has edge expansion `Φ(S)` at least `1 - η`. When no
-nonempty subset has measure `δ` (for instance when `δ = 0`), the last condition holds
-vacuously.
+`Cslib.Complexity.Karp.edgeGraph n E` (the pairs read in either orientation as the edges of a simple
+graph on `{0, …, n - 1}`, with loops and pairs having an endpoint at least `n` discarded) is
+`d`-regular for some `d ≥ 1`, and every nonempty vertex subset `S` of measure `|S| / n = δ` has edge
+expansion `Φ(S)` at least `1 - η`. Here `η` and `δ` are any reals; when no nonempty subset has
+measure `δ` (for instance when `δ = 0`), the last condition holds vacuously. Raghavendra and Steurer
+(Problem 1) and Raghavendra, Steurer and Tulsiani (Problem 5.3) state this case for a regular graph
+and positive constants `η` and `δ`, with sets of measure exactly `δ`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
@@ -69,10 +77,15 @@ noncomputable def SSENoInst (η δ : ℝ) (i : ℕ × List (ℕ × ℕ)) : Prop 
     ∀ S : Finset (Fin i.1), ∀ h : S.Nonempty,
       (S.card : ℝ) / (Fintype.card (Fin i.1) : ℝ) = δ → 1 - η ≤ Φ (edgeGraph i.1 i.2) S h
 
-/-- **YES bitstrings of small-set expansion.** A bitstring is a YES bitstring for `SSE(η, δ)`
-when it decodes, with the canonical bitstring encoding of a natural number paired with a list
-of pairs of natural numbers, to a YES instance: a `d`-regular graph with `d ≥ 1` on a nonempty
-vertex set having a nonempty vertex subset of measure `δ` with expansion at most `η`.
+/-- **YES bitstrings of small-set expansion.** A bitstring is a YES bitstring for `SSE(η, δ)` when
+it decodes, with the canonical bitstring encoding of a natural number paired with a list of pairs of
+natural numbers, to a YES instance: a vertex count and a pair list whose graph (the pairs read in
+either orientation as the edges of a simple graph on `{0, …, n - 1}`, with loops and pairs having an
+endpoint at least `n` discarded) is `d`-regular with `d ≥ 1` on a nonempty vertex set and has a
+nonempty vertex subset of measure `δ` with expansion at most `η`, for any reals `η` and `δ`. A
+bitstring that does not decode is not a YES bitstring. The sources' YES case (Raghavendra and
+Steurer, Problem 1; Raghavendra, Steurer and Tulsiani, Problem 5.3) is about a regular graph and
+positive constants `η` and `δ`, with a set of measure exactly `δ`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
@@ -81,11 +94,15 @@ noncomputable def SSEYes (η δ : ℝ) : Set (List Bool) :=
   { x | ∃ i : ℕ × List (ℕ × ℕ), bitDecode (α := ℕ × List (ℕ × ℕ)) x = some i ∧
     SSEYesInst η δ i }
 
-/-- **NO bitstrings of small-set expansion.** A bitstring is a NO bitstring for `SSE(η, δ)`
-when it decodes, with the canonical bitstring encoding of a natural number paired with a list
-of pairs of natural numbers, to a NO instance: a `d`-regular graph with `d ≥ 1` on a nonempty
-vertex set in which every nonempty vertex subset of measure `δ` has expansion at least
-`1 - η`.
+/-- **NO bitstrings of small-set expansion.** A bitstring is a NO bitstring for `SSE(η, δ)` when it
+decodes, with the canonical bitstring encoding of a natural number paired with a list of pairs of
+natural numbers, to a NO instance: a vertex count and a pair list whose graph (the pairs read in
+either orientation as the edges of a simple graph on `{0, …, n - 1}`, with loops and pairs having an
+endpoint at least `n` discarded) is `d`-regular with `d ≥ 1` on a nonempty vertex set and in which
+every nonempty vertex subset of measure `δ` has expansion at least `1 - η`, for any reals `η` and
+`δ`. A bitstring that does not decode is not a NO bitstring. The sources' NO case (Raghavendra and
+Steurer, Problem 1; Raghavendra, Steurer and Tulsiani, Problem 5.3) is about a regular graph and
+positive constants `η` and `δ`, with sets of measure exactly `δ`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
@@ -105,9 +122,7 @@ expansion
 `MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann.Φ`. Graphs are
 encoded as a vertex count with an edge list, via the canonical bitstring encoding; bitstrings
 that do not decode, and instances that are empty or not regular of positive degree, are
-outside the promise. Finiteness, nonemptiness and positive degree are standard source-backed
-hypotheses the terse page omits: without them the measure and the expansion quotient are
-not defined. The bound `η < 1/2` makes `η < 1 - η`, so no graph is both a YES and a NO graph
+outside the promise. The bound `η < 1/2` makes `η < 1 - η`, so no graph is both a YES and a NO graph
 for the same `δ` and a reduction must distinguish the two cases; for `η ≥ 1/2` the two cases
 can overlap. The statement for every `η > 0` follows: increasing the tolerance keeps both
 membership implications, so the reduction for `min η (1/4)` serves `η` with the same `δ`.
