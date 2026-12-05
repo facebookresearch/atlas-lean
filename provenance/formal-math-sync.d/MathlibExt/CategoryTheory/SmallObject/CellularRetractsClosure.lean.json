@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularRetractsClosure.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "25f4a7269a98bb4c1d8733a345c11af1aeb7e9acbc160a71dad32921026b4c81", "rationale": "Make the literal supplied-history transfinite retract membership a reusable lemma and use it in the original stability instance."}
+  ]
+}

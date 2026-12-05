@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CoherentRetracts/TransfiniteAbsorption.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "6d010027cb2884be5b10a5d24687c6d07440d934a088d4b53479ef5d0c5d3695", "rationale": "Expose the exact normalized target diagram of the supplied coherent retract histories and their pushed original inner stages."}
+  ]
+}
