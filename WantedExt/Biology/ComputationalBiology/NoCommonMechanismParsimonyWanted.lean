@@ -31,7 +31,10 @@ Recorded: Theorem 1 for unrooted trees (`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 
 character); its rooted case is proved in
 `Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted`,
 which also defines the rooted trees and the single-character model used here; equation (42)
-(the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); Theorem 5 (over any
+(the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length), proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestNcmLikelihoods`,
+which also defines the unrooted trees, the no-common-mechanism likelihoods and the total length
+used here; Theorem 5 (over any
 finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
 exactly the maximum-parsimony trees; the family generalizes the source's implicit universe); and
 Theorem 6 (at every root vertex, leaves included, the maximum-likelihood and maximum-parsimony
@@ -43,9 +46,10 @@ the product is only bounded by `r ^ (-(l(X, T) + k))` (equation (14)), and equal
 attained. The printed equation (44) fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left side
 `0`); Theorem 6 still holds there, since both estimates are `{χ(ρ)}`.
 
-The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
-rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
-in the repository.
+The trees have their own carriers (`UnrootedPhyloTree` in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestNcmLikelihoods`,
+`RootedPhyloTree` in the rooted-case module): the shared phylogenetic-tree predicate with the
+degree condition is not yet in the repository.
 The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
 binary trees and is not the general setting of this paper.
 
@@ -57,39 +61,13 @@ Theorems 1, 5 and 6.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestNcmLikelihoods
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
-
-/-- An **unrooted phylogenetic tree** on the taxa `X`: a finite tree whose leaves (degree-one
-vertices) are exactly the labelled vertices, distinct taxa getting distinct leaves, and whose
-other vertices have degree at least three. -/
-structure UnrootedPhyloTree (X : Type) : Type 1 where
-  /-- The vertex type. -/
-  V : Type
-  /-- The vertex type is finite. -/
-  [fintype : Fintype V]
-  /-- The tree. -/
-  G : SimpleGraph V
-  /-- Adjacency is decidable (so that degrees are defined). -/
-  [decRel : DecidableRel G.Adj]
-  /-- `G` is a tree. -/
-  isTree : G.IsTree
-  /-- The leaf of each taxon. -/
-  label : X → V
-  /-- Distinct taxa have distinct leaves. -/
-  label_injective : Function.Injective label
-  /-- The leaves are exactly the labelled vertices. -/
-  degree_eq_one_iff : ∀ v, G.degree v = 1 ↔ v ∈ Set.range label
-  /-- Every unlabelled vertex has degree at least three. -/
-  three_le_degree : ∀ v ∉ Set.range label, 3 ≤ G.degree v
-
-attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
 
 section Model
 
@@ -119,18 +97,6 @@ end Model
 
 variable {X S : Type} [Fintype S]
 
-open Classical in
-/-- The set of joint likelihoods of `k` characters on `T` under no common mechanism: one
-parameter vector per character, each in the box (equation (40)). -/
-def ncmLikelihoods {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : Set ℝ :=
-  {L | ∃ p : Fin k → Sym2 T.V → ℝ, (∀ i, InBox (S := S) T.G (p i)) ∧
-    L = ∏ i, charProb T.G T.label (p i) (χ i)}
-
-open Classical in
-/-- The total length (parsimony score) `l(X, T) = ∑ᵢ l(χᵢ, T)` (equation (38)). -/
-noncomputable def totalLength {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : ℕ :=
-  ∑ i, charLength T.G T.label (χ i)
-
 /-- **Theorem 1, unrooted** (Tuffley and Steel 1997, equation (13)): for an `r`-state character
 `χ` (`r ≥ 2`) on an unrooted phylogenetic tree `T`, the maximum of `P[χ | T, p]` over the
 parameter box is `r ^ (-(l(χ, T) + 1))`.
@@ -140,15 +106,6 @@ public theorem_wanted isGreatest_charProb_unrooted (hS : 2 ≤ Fintype.card S)
     (T : UnrootedPhyloTree X) (χ : X → S) :
     IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}
       (((Fintype.card S : ℝ) ^ (charLength T.G T.label χ + 1))⁻¹)
-
-/-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997, equation (42)): for
-`k` characters on an unrooted phylogenetic tree `T`, the largest joint likelihood with one
-parameter vector per character is `r ^ (-(l(X, T) + k))`.
-
-Source: Tuffley and Steel (1997), equation (42). -/
-public theorem_wanted isGreatest_ncmLikelihoods (hS : 2 ≤ Fintype.card S) {k : ℕ}
-    (T : UnrootedPhyloTree X) (χ : Fin k → X → S) :
-    IsGreatest (ncmLikelihoods T χ) (((Fintype.card S : ℝ) ^ (totalLength T χ + k))⁻¹)
 
 /-- **Theorem 5** (Tuffley and Steel 1997): for any finite family `F` of candidate unrooted
 phylogenetic trees and characters `χ₁, …, χ_k`, a tree of the family maximizes the likelihood
