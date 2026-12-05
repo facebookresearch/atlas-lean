@@ -136,6 +136,21 @@ theorem exercise05_fairCoin_strict_iff (M : Model (Fin 3) Bool)
         norm_num [w]
         linarith
 
+/-- Week 5: a rival can match the target at the same cost even though a cheaper rival with
+that same law rules out weak implementation. Both rivals here are degenerate lotteries. -/
+theorem exercise05_equalCost_match_not_sufficient :
+    ∃ M : Model (Fin 3) Unit, M.law 1 = M.law 0 ∧ M.cost 1 = M.cost 0 ∧
+      M.law 2 = M.law 0 ∧ M.cost 2 < M.cost 0 ∧ ¬ M.WeaklyImplementable 0 := by
+  let M : Model (Fin 3) Unit :=
+    { law := fun _ => StdSimplex.single ()
+      cost := fun i => if i = 2 then 0 else 1
+      cost_nonneg := fun i => by split <;> norm_num
+      reward := fun _ => 0 }
+  have cheaper : M.cost 2 < M.cost 0 := by norm_num [M]
+  refine ⟨M, rfl, by norm_num [M], rfl, cheaper, ?_⟩
+  rintro ⟨w, _, hw⟩
+  exact exercise04_sameLaw_higherCost_not_bestResponse M (x := 2) (y := 0) rfl cheaper w hw
+
 /-- Week 7: a half share of the project's realized reward is the threshold bonus.
 High effort is selected and earns the principal `3/2`. -/
 theorem exercise07_projectHalfShare :
