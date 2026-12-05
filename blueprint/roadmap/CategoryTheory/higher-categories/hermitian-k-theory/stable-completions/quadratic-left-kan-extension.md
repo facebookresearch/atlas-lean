@@ -1,10 +1,10 @@
 # Exact Kan extension of quadratic and bilinear structures
 
-For an exact f:C→D between small stable categories, left Kan extension along f^op preserves exact and reduced quadratic functors. For exact f:C→D and g:A→B, extension along f^op×g^op preserves bilinear functors. For quadratic Q the canonical maps (f×f)_!B_Q→B_{f_!Q}, f_!Λ_Q→Λ_{f_!Q}, and f_!(Ω^∞Q)→Ω^∞(f_!Q) are equivalences; the last Kan extension is space-valued.
+For an exact f:C→D between small stable categories, left Kan extension along $f^{\mathrm{op}}$ preserves exact and reduced quadratic functors. For exact f:C→D and g:A→B, extension along $f^{\mathrm{op}}$×$g^{\mathrm{op}}$ preserves bilinear functors. For quadratic Q the canonical maps (f×f)_!$B_{Q}$→$B_{f_!Q}$, f_!$\Lambda _{Q}$→$\Lambda _{f_!Q}$, and f_!($\Omega ^{\infty Q}$)→$\Omega ^{\infty }$(f_!Q) are equivalences; the last Kan extension is space-valued.
 
 ## Proof sketch
 
-Extend f to pro-completions. Its pro-extension admits a left adjoint, so left Kan extension on opposite pro-categories is restriction along that adjoint. Factor f_! through the pro-extension of Q and restrict back to D. Exactness and quadraticity are preserved by exact restriction. Extend one variable at a time for bilinear functors. Their comparison maps reduce to filtered pro-presentations, where cross effects, linear quotients and Ω^∞ commute with the relevant filtered colimits.
+Extend f to pro-completions. Its pro-extension admits a left adjoint, so left Kan extension on opposite pro-categories is restriction along that adjoint. Factor f_! through the pro-extension of Q and restrict back to D. Exactness and quadraticity are preserved by exact restriction. Extend one variable at a time for bilinear functors. Their comparison maps reduce to filtered pro-presentations, where cross effects, linear quotients and $\Omega ^{\infty }$ commute with the relevant filtered colimits.
 
 ## Depends on
 
@@ -23,10 +23,9 @@ Extend f to pro-completions. Its pro-extension admits a left adjoint, so left Ka
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Generic stable Ind=exact spectral presheaves, exact embedding and opposite pro-completeness.
-3. Finite coherent pro-diagram presentations and filtered spectral exactness.
-4. Pro-extension left adjoint, Kan-via-adjoint restriction, cofinal projections and Omega-infinity filtered continuity.
+1. Factor the Kan extension through the adjunction of pro-categories.
+2. Show the filtered extension respects the finite tests for exactness and quadraticity.
+3. Compute the comparisons with bilinear part, linear part and the space-valued infinite-loop functor.
 
 ## Sources
 

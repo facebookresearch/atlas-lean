@@ -4,7 +4,7 @@ For every small stable C there is a natural Poincaré equivalence Met(Hyp(C))≃
 
 ## Proof sketch
 
-Identify Ar(C×C^op) with Ar(C)×Ar(C)^op using the fibre rotation on the second factor. The arrow quadratic structure becomes the mapping spectrum of Ar(C). Combine the arrow/metabolic shift equivalence with shift invariance of Hyp(C). The resulting projection to Hyp(C) has the induced section.
+Identify Ar(C×$C^{\mathrm{op}}$) with Ar(C)×Ar(C)^op using the fibre rotation on the second factor. The arrow quadratic structure becomes the mapping spectrum of Ar(C). Combine the arrow/metabolic shift equivalence with shift invariance of Hyp(C). The resulting projection to Hyp(C) has the induced section.
 
 ## Depends on
 
@@ -20,8 +20,9 @@ Identify Ar(C×C^op) with Ar(C)×Ar(C)^op using the fibre rotation on the second
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Exact-arrow category, arrow mapping fibre and exact-sequence rotation / structure comparison.
+1. Rotate the opposite arrow by its fibre.
+2. Identify the mixed arrow mapping spectrum and exchange duality.
+3. Construct the projection and section and compute their composite on forms.
 
 ## Sources
 

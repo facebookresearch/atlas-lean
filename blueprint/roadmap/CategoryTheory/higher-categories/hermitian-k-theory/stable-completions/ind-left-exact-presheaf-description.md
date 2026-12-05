@@ -1,6 +1,6 @@
 # Ind-objects as left-exact presheaves
 
-For a U-small infinity-category C with finite colimits, a space-valued presheaf F:C^op→S_U belongs to Ind(C) exactly when F preserves finite limits. Equivalently it is a filtered colimit of representables. No idempotent-completeness assumption on C is needed.
+For a U-small infinity-category C with finite colimits, a space-valued presheaf F:$C^{\mathrm{op}}$→$S_{U}$ belongs to Ind(C) exactly when F preserves finite limits. Equivalently it is a filtered colimit of representables. No idempotent-completeness assumption on C is needed.
 
 ## Proof sketch
 
@@ -13,9 +13,10 @@ The classified right fibration of a presheaf is its category of elements, and it
 
 ## Expansion
 
-1. Generic stable Ind, spectrum objects and U/V size.
-2. Filtered spaces / finite spectral exactness with actual source proof support.
+1. Identify the category of elements and its colimit presentation by representables.
+2. Relate finite diagrams in that category to finite-limit preservation.
+3. Verify both directions with a small filtered presentation.
 
 ## Sources
 
-- Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012. — [publication](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf). Checked edition: Full corrected author text headed2August2012; numbered locators and printed pages refer to that edition. Corollary5.3.5.4 with proof, p.400.
+- Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012. — [publication](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf). Checked edition: Full corrected author text headed 2 August 2012; numbered locators and printed pages refer to that edition. Corollary 5.3.5.4 with proof, p. 400.

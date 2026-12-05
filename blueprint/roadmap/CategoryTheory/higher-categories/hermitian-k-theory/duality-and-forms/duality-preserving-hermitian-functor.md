@@ -1,6 +1,6 @@
 # Duality-preserving hermitian functors
 
-For nondegenerate (C,Q) and (C′,Q′), an exact f and η:Q→f^*Q′ induce β_η:B_Q→(f×f)^*B_Q′ and, by stable Yoneda, τ_η:fD_Q→D_Q′f^op. The hermitian functor (f,η) is duality preserving when τ_η is an equivalence. Cat_p has Poincaré objects and these functors as morphisms; it is a non-full subcategory of Cat_h.
+Let $(\mathcal C,Q)$ and $(\mathcal C',Q')$ be nondegenerate hermitian $\infty$-categories. An exact functor $f\colon\mathcal C\to\mathcal C'$ and a transformation $\eta\colon Q\to f^*Q'$ induce $\beta_\eta\colon B_Q\to(f\times f)^*B_{Q'}$ and, by stable Yoneda, $\tau_\eta\colon fD_Q\to D_{Q'}f^{\mathrm{op}}$. The hermitian functor $(f,\eta)$ is duality preserving if $\tau_\eta$ is an equivalence. The non-full subcategory $\mathrm{Cat}^{\mathrm p}_\infty\subset\mathrm{Cat}^{\mathrm h}_\infty$ has the Poincaré $\infty$-categories as its objects and the duality-preserving functors between them as its morphisms.
 
 ## Construction
 
@@ -19,9 +19,9 @@ Left Kan extension of a represented presheaf along f remains represented by the 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Cat_ex, opposite action and cartesian Grothendieck construction / right-fibration naturality and core.
-3. Pro-extension left adjoint, Kan-via-adjoint restriction, cofinal projections and Omega-infinity filtered continuity.
+1. Compare a represented presheaf with its left Kan extension along an exact functor.
+2. Identify the adjoint mate of the bilinear transformation with the duality map.
+3. Compute composition of the mates and the subcategory on perfect forms.
 
 ## Sources
 

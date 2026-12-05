@@ -1,6 +1,6 @@
 # Tensoring a hermitian category
 
-For hermitian (C,Q) and small I, use the finite-limit envelope C_I of cofree I^op-diagrams in Pro(C). If Q_tilde is the pro-extension of Q, define Q_I(F)=colim_{i∈I}Q_tilde(F(i)), where F:I^op→Pro(C) and contravariance makes the displayed diagram I-indexed. Then (C,Q)_I=(C_I,Q_I) is the tensor. The bilinear and linear parts are the corresponding colimits of the pro-extended parts. This is a concrete Kan-extension construction without idempotent completion.
+For hermitian (C,Q) and small I, use the finite-limit envelope $C_{I}$ of cofree $I^{\mathrm{op}}$-diagrams in Pro(C). If $Q_{tilde}$ is the pro-extension of Q, define $Q_{I}$(F)=$colim_{i∈I}$$Q_{tilde}$(F(i)), where F:$I^{\mathrm{op}}$→Pro(C) and contravariance makes the displayed diagram I-indexed. Then (C,Q)_I=($C_{I}$,$Q_{I}$) is the tensor. The bilinear and linear parts are the corresponding colimits of the pro-extended parts. This is a concrete Kan-extension construction without idempotent completion.
 
 ## Construction
 
@@ -19,8 +19,9 @@ The displayed functor is quadratic because each evaluation is exact and quadrati
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
+1. Evaluate the left Kan extension along the cofree-generator functor.
+2. Compare its value with the colimit of the pointwise forms.
+3. Check quadraticity and the structure transformation on generators and finite limits.
 
 ## Sources
 

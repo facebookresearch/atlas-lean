@@ -1,6 +1,6 @@
 # The symmetric bilinear adjunctions
 
-The symmetric bilinear-part functor Fun_q(C)→Fun_s(C) has fully faithful left and right adjoints B↦Q_B^q and B↦Q_B^s. Equivalently Map(Q_B^q,Q)≃Map(B,B_Q) and Map(Q,Q_B^s)≃Map(B_Q,B), where the right-hand maps retain the coherent symmetric structures.
+The symmetric bilinear-part functor $Fun_{q}$(C)→$Fun_{s}$(C) has fully faithful left and right adjoints B↦$Q_{B}^{q}$ and B↦$Q_{B}^{s}$. Equivalently Map($Q_{B}^{q}$,Q)≃Map(B,$B_{Q}$) and Map(Q,$Q_{B}^{s}$)≃Map($B_{Q}$,B), where the right-hand maps retain the coherent symmetric structures.
 
 ## Proof sketch
 
@@ -18,8 +18,9 @@ Apply the reduced diagonal/cross-effect adjunction to a coherently symmetric B. 
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Compare the spaces of transformations through diagonal/cross-effect adjunction.
+2. Identify the exchange action on these comparison spaces.
+3. Take fixed points to obtain the orbit and fixed-diagonal adjunctions.
 
 ## Sources
 

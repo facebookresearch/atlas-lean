@@ -1,6 +1,6 @@
 # The orbit and fixed-point comparison maps for a reduced functor
 
-For every reduced Q there are canonical natural maps B_Q(x,x)_{hC2}→Q(x)→B_Q(x,x)^{hC2}. They refine the diagonal and fold comparison maps, using the coherent C2-action on B_Q(x,x) and the trivial C2-action on Q(x).
+For every reduced Q there are canonical natural maps $B_{Q}$(x,x)_{hC2}→Q(x)→$B_{Q}$(x,x)^{hC2}. They refine the diagonal and fold comparison maps, using the coherent C2-action on $B_{Q}$(x,x) and the trivial C2-action on Q(x).
 
 ## Proof sketch
 
@@ -17,8 +17,9 @@ The diagonal and fold natural transformations are coherently invariant under the
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
+1. Use the diagonal and fold maps of the biproduct with their permutation coherences.
+2. Descend their transformations to homotopy orbits and fixed points.
+3. Compute the resulting component comparisons.
 
 ## Sources
 

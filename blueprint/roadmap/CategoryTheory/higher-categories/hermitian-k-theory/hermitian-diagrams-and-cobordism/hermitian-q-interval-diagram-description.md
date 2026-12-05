@@ -1,10 +1,10 @@
 # The interval-diagram description of hermitian Q
 
-Let (C,Q) be hermitian and n≥0. Use Q_n as the full subcategory of Fun(TwAr^r([n]),C) on bicartesian interval squares, with structure F↦lim_{TwAr^r([n])^op}Q∘F^op. For I_n the subposet on intervals i≤j with j≤i+1, restriction gives Q_n(C,Q)≃(C,Q)^{I_n}, with inverse right Kan extension. The inclusion I_n→TwAr^r([n]) is final, its opposite is initial, and the structure limits agree. I_n is the reverse face poset of the subdivided interval. For Poincare (C,Q) this is the existing canonical hermitian-Q stage.
+Let $(\mathcal C,Q)$ be hermitian and let $n\ge0$. The hermitian category of interval diagrams $Q_n(\mathcal C,Q)$ is the full subcategory on the functors $F\colon\operatorname{TwAr}^{\mathrm r}([n])\to\mathcal C$ carrying interval squares to bicartesian squares, with form $F\mapsto\lim Q\circ F^{\mathrm{op}}$. Write $I_n\subseteq\operatorname{TwAr}^{\mathrm r}([n])$ for the subposet of intervals $(i\le j)$ with $j\le i+1$. Restriction gives the cotensor equivalence $Q_n(\mathcal C,Q)\simeq(\mathcal C,Q)^{I_n}$, with inverse right Kan extension. The inclusion of $I_n$ is final, its opposite is initial, and the corresponding form limits agree. The poset $I_n$ is the reverse face poset of the subdivided interval. For Poincaré $(\mathcal C,Q)$ this is the stage $Q_n(\mathcal C,Q)$ of the [hermitian $Q$-construction](../hermitian-q-construction.md).
 
 ## Proof sketch
 
-The bicartesian interval-square condition is exactly the pointwise right-Kan-extension condition from I_n. The comma diagram for a longer interval is the contractible subdivided interval, proving finality. Apply the opposite initiality to the contravariant structure diagram and identify its limit. The n=0 case is the point.
+The bicartesian interval-square condition is the pointwise right Kan extension condition along the adjacent-interval subposet. The comma diagram for a longer interval is the contractible subdivided interval. Finality and opposite initiality therefore identify the two contravariant form limits. At $n=0$ the poset is a point.
 
 ## Depends on
 
@@ -15,8 +15,9 @@ The bicartesian interval-square condition is exactly the pointwise right-Kan-ext
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. General hermitian Q interval definition and source localization/refinement theorem.
+1. Describe the comma category over each interval as its adjacent-interval diagram.
+2. Show that its right Kan comparisons are exactly the bicartesian-square tests.
+3. Compare the two form limits along the opposite of the final inclusion.
 
 ## Sources
 

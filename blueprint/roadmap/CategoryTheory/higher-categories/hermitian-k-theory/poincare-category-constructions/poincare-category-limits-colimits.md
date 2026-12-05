@@ -1,10 +1,10 @@
 # Poincaré categories are closed under limits and colimits
 
-Cat_p admits all small limits and colimits, and the non-full inclusion Cat_p→Cat_h preserves them. Thus a limit or colimit of a diagram of Poincaré categories and duality-preserving functors, computed by the hermitian formulas, is again Poincaré and has Poincaré cone maps.
+$Cat_{p}$ admits all small limits and colimits, and the non-full inclusion $Cat_{p}$→$Cat_{h}$ preserves them. Thus a limit or colimit of a diagram of Poincaré categories and duality-preserving functors, computed by the hermitian formulas, is again Poincaré and has Poincaré cone maps.
 
 ## Proof sketch
 
-The coherent source dualities form a natural equivalence between the underlying diagram and its opposite. Its limit or colimit gives D_infinity. Kan extension of the represented bilinear functors, followed by the Kan counit for the underlying stable colimit, identifies the resulting bilinear part with Map(-,D_infinity(-)). The equivalences on the original dualities make its evaluation invertible. The same calculation detects duality preservation of the universal cone and its universal maps; apply the dual limit argument.
+The coherent source dualities form a natural equivalence between the underlying diagram and its opposite. Its limit or colimit gives $D_{infinity}$. Kan extension of the represented bilinear functors, followed by the Kan counit for the underlying stable colimit, identifies the resulting bilinear part with Map(-,$D_{infinity}$(-)). The equivalences on the original dualities make its evaluation invertible. The same calculation detects duality preservation of the universal cone and its universal maps; apply the dual limit argument.
 
 ## Depends on
 
@@ -22,11 +22,8 @@ The coherent source dualities form a natural equivalence between the underlying 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Perfect pairing bifibration equivalence and equivariant represented-duality comparison.
-3. Pro-extension left adjoint, Kan-via-adjoint restriction, cofinal projections and Omega-infinity filtered continuity.
-4. U-small limits/colimits of Cat_ex(U), finite-colimit category and stable reflection.
-5. Bicartesian-fibration total (co)limits and full exact-functor/Kan adjunction.
+1. Construct the underlying stable (co)limit and the transported form using the hermitian formulas.
+2. Compare all duality maps along the diagram and identify their (co)limit with the represented duality of the resulting form.
 
 ## Sources
 

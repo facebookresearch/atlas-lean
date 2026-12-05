@@ -1,6 +1,6 @@
 # Characterization by bilinear cross effect and exact remainder
 
-For a reduced Q:C^op→Sp, the following conditions are equivalent: Q is quadratic; B_Q is bilinear and fib(Q→B_Q^Δ{}^{hC2}) is exact; B_Q is bilinear and cof(B_Q^Δ{}_{hC2}→Q) is exact. Here B_Q^Δ(x)=B_Q(x,x), and both maps are the canonical comparison maps.
+For a reduced Q:$C^{\mathrm{op}}$→Sp, the following conditions are equivalent: Q is quadratic; $B_{Q}$ is bilinear and fib(Q→$B_{Q}^{\Delta }${}^{hC2}) is exact; $B_{Q}$ is bilinear and cof($B_{Q}^{\Delta }${}_{hC2}→Q) is exact. Here $B_{Q}^{\Delta }$(x)=$B_{Q}$(x,x), and both maps are the canonical comparison maps.
 
 ## Proof sketch
 
@@ -20,8 +20,8 @@ A reduced 2-excisive functor has a separately exact cross effect. The two remain
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Three stable degree-two cross-effect criteria.
+1. Show that two-excision implies separate exactness of the cross effect and exactness of the two remainders.
+2. Prove the converse by combining the bilinear diagonal and exact remainder in a fibre sequence.
 
 ## Sources
 

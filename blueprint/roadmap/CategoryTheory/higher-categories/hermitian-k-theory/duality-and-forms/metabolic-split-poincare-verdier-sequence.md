@@ -1,6 +1,6 @@
 # The split metabolic Poincaré–Verdier sequence
 
-The functors i(x)=(x→0) and met(w→x)=x yield a split Poincaré–Verdier sequence (C,Q[-1])→Met(C,Q)→(C,Q). The structure on i is the canonical equivalence Q_met(x→0)≃ΩQ(x); the structure on met is the fibre inclusion Q_met(w→x)→Q(x). The underlying target projection has left and right adjoints x↦(0→x) and x↦(x→x).
+The functors i(x)=(x→0) and met(w→x)=x yield a split Poincaré–Verdier sequence (C,Q[-1])→Met(C,Q)→(C,Q). The structure on i is the canonical equivalence $Q_{\mathrm{met}}$(x→0)≃ΩQ(x); the structure on met is the fibre inclusion $Q_{\mathrm{met}}$(w→x)→Q(x). The underlying target projection has left and right adjoints x↦(0→x) and x↦(x→x).
 
 ## Proof sketch
 
@@ -19,9 +19,9 @@ Compute the kernel and both underlying adjoints in the stable arrow category. Th
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Exact-arrow category, arrow mapping fibre and exact-sequence rotation / structure comparison.
-3. Generic raw Verdier adjunction/kernel/localization recognition.
+1. Compute the raw kernel of the target map and its two adjoints using stable arrow diagrams.
+2. Compute the form on the kernel and the comparison with the left Kan extension.
+3. Identify the splitting maps and their adjunction transformations.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Coherent decomposition squares of quadratic functors
 
-Let E be the infinity-category of bicartesian squares of quadratic functors Q→Λ, Q′→Λ′ such that the top map is the universal exact quotient and the left map is the universal cohomogeneous reflection. Evaluation at Q gives an equivalence E≃Fun_q(C), including full mapping spaces. Compatible squares are not merely chosen pointwise.
+Let E be the infinity-category of bicartesian squares of quadratic functors Q→Λ, Q′→Λ′ such that the top map is the universal exact quotient and the left map is the universal cohomogeneous reflection. Evaluation at Q gives an equivalence E≃$Fun_{q}$(C), including full mapping spaces. Compatible squares are not merely chosen pointwise.
 
 ## Proof sketch
 
@@ -15,8 +15,9 @@ The universal reflection maps give functorial exact and cohomogeneous targets wi
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Construct the linear and cohomogeneous reflection units as natural transformations.
+2. Complete their corner to a bicartesian square.
+3. Identify its fourth vertex and the induced map between the two decompositions.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # The quadratic-to-symmetric comparison is the norm
 
-For symmetric bilinear B, the canonical map Q_B^q→Q_B^s corresponding to id_B under the bilinear-part adjunctions is the C2 norm on B^Δ. On bilinear parts it induces id_B.
+For symmetric bilinear B, the canonical map $Q_{B}^{q}$→$Q_{B}^{s}$ corresponding to $id_{B}$ under the bilinear-part adjunctions is the C2 norm on $B^{\Delta }$. On bilinear parts it induces $id_{B}$.
 
 ## Proof sketch
 
-Cross effect preserves the norm. On the cross term B⊕B, the action is induced/coinduced and its norm identifies with the identity under the canonical orbit and fixed-point identifications. The adjunction then identifies the resulting natural transformation with the one corresponding to id_B.
+Cross effect preserves the norm. On the cross term B⊕B, the action is induced/coinduced and its norm identifies with the identity under the canonical orbit and fixed-point identifications. The adjunction then identifies the resulting natural transformation with the one corresponding to $id_{B}$.
 
 ## Depends on
 
@@ -21,8 +21,9 @@ Cross effect preserves the norm. On the cross term B⊕B, the action is induced/
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Symmetric bilinear orbit/fixed-point adjunction and norm identity on induced objects.
+1. Compute the norm on the two induced mixed summands.
+2. Compare it with the structural maps of the two-sided adjunction.
+3. Identify the canonical transformation with the norm.
 
 ## Sources
 

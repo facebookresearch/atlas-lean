@@ -1,10 +1,10 @@
 # Two-excision makes the cross effect bilinear
 
-If reduced Q:C^op→Sp is 2-excisive, then B_Q is exact in each variable separately.
+If reduced Q:$C^{\mathrm{op}}$→Sp is 2-excisive, then $B_{Q}$ is exact in each variable separately.
 
 ## Proof sketch
 
-Fix y and an exact square X in C. Make a three-cube from X and X⊕y, with the summand-inclusion maps between the two squares. All its two-faces are exact. Applying Q gives an exact three-cube, so the square of fibres of Q(X⊕y)→Q(X) is exact. These fibres split as the constant Q(y) plus B_Q(X,y). The constant square has zero total fibre, hence the B_Q square is exact. Its zero value at x=0 supplies reducedness. Exchange the two variables for the second assertion.
+Fix y and an exact square X in C. Make a three-cube from X and X⊕y, with the summand-inclusion maps between the two squares. All its two-faces are exact. Applying Q gives an exact three-cube, so the square of fibres of Q(X⊕y)→Q(X) is exact. These fibres split as the constant Q(y) plus $B_{Q}$(X,y). The constant square has zero total fibre, hence the $B_{Q}$ square is exact. Its zero value at x=0 supplies reducedness. Exchange the two variables for the second assertion.
 
 ## Depends on
 
@@ -15,8 +15,9 @@ Fix y and an exact square X in C. Make a three-cube from X and X⊕y, with the s
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Finite stable cube/cofiber calculus supports for direct Goodwillie proofs.
+1. Build a strongly exact three-cube from the original square and its sum with a fixed variable.
+2. Split its image along the axes.
+3. Identify the remaining cartesian square as exactness of the cross effect.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # Exact calculations for quadratic structures
 
-For separately exact $B:C^op×C^op→Sp$, the diagonal x↦B(x, x) is reduced and 2-excisive. The statement does not assume a symmetric structure on B.
+Proof inputs for quadratic functors and Hermitian diagram categories, grouped here by their use in the constructions.
 
 ## Idea
 
-Finite exact cubes expose the degree-two cross effect. Norm comparisons, coherent decomposition squares and arrow rotation then provide the structural calculations for forms.
+The finite-cube results calculate cross effects and two-excision. The norm calculations compare orbits and fixed points. The separate arrow and exact-sequence calculations supply the metabolic and surgery constructions.
 
 ## Statements
 

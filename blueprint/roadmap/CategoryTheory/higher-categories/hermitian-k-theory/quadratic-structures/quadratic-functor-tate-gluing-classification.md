@@ -1,6 +1,6 @@
 # Classification of quadratic functors by Tate gluing
 
-For small stable C, quadratic functors are equivalent to triples (B,Λ,τ), where B is symmetric bilinear, Λ:C^op→Sp is exact, and τ:Λ→(B^Δ)^{tC2} is a natural transformation. The functor of the triple is Q(x)=Λ(x)×_{B(x,x)^{tC2}}B(x,x)^{hC2}. Its bilinear part is B and its linear part is Λ. This is an equivalence of infinity-categories, including the compatible natural transformations, not merely a classification of isomorphism classes.
+For small stable C, quadratic functors are equivalent to triples (B,Λ,τ), where B is symmetric bilinear, Λ:$C^{\mathrm{op}}$→Sp is exact, and τ:Λ→($B^{\Delta }$)^{tC2} is a natural transformation. The functor of the triple is Q(x)=Λ(x)×_{B(x,x)^{tC2}}B(x,x)^{hC2}. Its bilinear part is B and its linear part is Λ. This is an equivalence of infinity-categories, including the compatible natural transformations, not merely a classification of isomorphism classes.
 
 ## Proof sketch
 
@@ -23,9 +23,9 @@ For Q the orbit–Q–fixed diagram and its linear quotient form a cartesian squ
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Symmetric bilinear orbit/fixed-point adjunction and norm identity on induced objects.
-3. Cohomogeneous reflector and coherent pullback reconstruction.
+1. Compare the norm, linear part and Tate comparison to obtain the pullback square.
+2. Reconstruct the quadratic functor from the pullback for arbitrary exact linear data.
+3. Identify the inverse comparisons on maps as well as objects.
 
 ## Sources
 

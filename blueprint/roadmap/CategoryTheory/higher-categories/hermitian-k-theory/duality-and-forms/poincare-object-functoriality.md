@@ -1,10 +1,10 @@
 # Poincaré objects are preserved by Poincaré functors
 
-A duality-preserving hermitian functor sends Poincaré forms to Poincaré forms. Thus (C,Q)↦Pn(C,Q), the full subgroupoid of Fm(C,Q) on forms with invertible q^#, is a functor Cat_p→S.
+A duality-preserving hermitian functor sends Poincaré forms to Poincaré forms. Thus (C,Q)↦Pn(C,Q), the full subgroupoid of Fm(C,Q) on forms with invertible q^#, is a functor $Cat_{p}$→S.
 
 ## Proof sketch
 
-For (f,η), the sharp map of η(q) is τ_η∘f(q^#). Both factors are equivalences when q is Poincaré and τ_η is invertible. The representing-transformation formula supplies the compatible commutative square and all functorial coherences.
+For (f,η), the sharp map of η(q) is $\tau _{\eta }$∘f(q^#). Both factors are equivalences when q is Poincaré and $\tau _{\eta }$ is invertible. The representing-transformation formula supplies the compatible commutative square and all functorial coherences.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ For (f,η), the sharp map of η(q) is τ_η∘f(q^#). Both factors are equivalen
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Cat_ex, opposite action and cartesian Grothendieck construction / right-fibration naturality and core.
+1. Compute the sharp arrow of the image form as the composite of the image sharp arrow and the duality comparison.
+2. Check its symmetry and its composition law before taking cores.
 
 ## Sources
 

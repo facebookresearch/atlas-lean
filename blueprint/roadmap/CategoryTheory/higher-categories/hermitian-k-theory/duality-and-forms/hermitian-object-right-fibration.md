@@ -1,10 +1,10 @@
 # The right fibration of hermitian objects
 
-For a hermitian (C,Q), define He(C,Q)→C as the right fibration classified by Ω^∞Q:C^op→S. An object is (x,q) with q∈Ω^∞Q(x); a morphism over f:x→y includes the homotopy q≃f^*q′. Define Fm(C,Q)=He(C,Q)^≃, the maximal subgroupoid. This construction is natural in hermitian functors.
+For a hermitian (C,Q), define He(C,Q)→C as the right fibration classified by $\Omega ^{\infty Q}$:$C^{\mathrm{op}}$→S. An object is (x,q) with q∈$\Omega ^{\infty Q}$(x); a morphism over f:x→y includes the homotopy q≃f^*q′. Define Fm(C,Q)=He(C,Q)^≃, the maximal subgroupoid. This construction is natural in hermitian functors.
 
 ## Construction
 
-Unstraighten Ω^∞Q. The classified right fibration specifies the homotopies and higher morphisms. The naturality of restriction/unstraightening gives the functor on hermitian categories, and taking the core gives the form space.
+Unstraighten $\Omega ^{\infty Q}$. The classified right fibration specifies the homotopies and higher morphisms. The naturality of restriction/unstraightening gives the functor on hermitian categories, and taking the core gives the form space.
 
 ## Depends on
 
@@ -20,8 +20,9 @@ Unstraighten Ω^∞Q. The classified right fibration specifies the homotopies an
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Cat_ex, opposite action and cartesian Grothendieck construction / right-fibration naturality and core.
+1. Unstraighten the infinite loop space of the form functor.
+2. Identify arrows as pullbacks of forms with a specified homotopy.
+3. Check how an exact hermitian functor acts on the entire fibration and its core.
 
 ## Sources
 

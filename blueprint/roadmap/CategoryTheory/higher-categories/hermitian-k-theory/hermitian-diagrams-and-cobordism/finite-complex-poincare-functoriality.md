@@ -17,9 +17,9 @@ For a direct map, the relevant slice functor has an adjoint given by inverse ima
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
-3. General hermitian Q interval definition and source localization/refinement theorem.
+1. Compute the duality comparison for a direct map by the adjoint on the slice of a face.
+2. Use the contractible fibres of a refinement in the exceptional comparison.
+3. Identify the resulting action on Hermitian interval diagrams.
 
 ## Sources
 

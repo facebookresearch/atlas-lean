@@ -18,8 +18,9 @@ Apply Q to the strongly exact three-cube built from the pushout defining w and t
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Three stable degree-two cross-effect criteria.
+1. Construct the strongly exact three-cube on the pushout of the first two arrows.
+2. Expand its direct sums by cross effects.
+3. Identify the remaining cartesian square after cancelling the axis summands.
 
 ## Sources
 

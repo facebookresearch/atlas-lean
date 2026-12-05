@@ -1,10 +1,14 @@
 # Stable presheaves in spaces and spectra
 
-For a small stable C, Ω^∞ induces an equivalence Fun_ex(C^op,Sp)≃Fun_lex(C^op,S). For a left-exact F the inverse has n-th spectrum space F(Ω_C^n x). This is an equivalence of full infinity-categories, including natural transformations.
+For a small stable $\infty$-category $\mathcal C$, postcomposition with $\Omega^\infty$ induces an equivalence of full $\infty$-categories
+
+$$\operatorname{Fun}_{\mathrm{ex}}(\mathcal C^{\mathrm{op}},\mathrm{Sp})\simeq\operatorname{Fun}_{\mathrm{lex}}(\mathcal C^{\mathrm{op}},\mathcal S).$$
+
+In a fixed universe $U$ the targets are $\mathrm{Sp}_U$ and $\mathcal S_U$, for $\mathcal C$ $U$-small.
 
 ## Proof sketch
 
-Left exactness gives F(0)=* and F(Σ_C x)≃ΩF(x), by the suspension square. Thus the spaces F(Ω_C^n x) assemble naturally into an Ω-spectrum and their finite-limit preservation gives an exact spectral presheaf. For exact E, E(Ω_C^n x)≃Σ^nE(x), so Ω^∞ of these terms recovers every level of E. These comparisons are natural in objects and transformations and give inverse equivalences.
+Apply *Higher Algebra*, Corollary 1.4.2.23, to $\mathcal C^{\mathrm{op}}$ and the category of spaces. Spectrum objects of spaces are spectra; for the stable source and stable target a finite-limit-preserving functor is exact. The corollary is an equivalence of the functor $\infty$-categories, not only of equivalence classes.
 
 ## Depends on
 
@@ -15,9 +19,10 @@ Left exactness gives F(0)=* and F(Σ_C x)≃ΩF(x), by the suspension square. Th
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Generic stable Ind, spectrum objects and U/V size.
+1. Compare left-exact functors with towers of compatible loop objects via the stabilization equivalence.
+2. Identify both evaluation and natural transformations. Establish any explicit level formula by comparing the inverse tower with the suspension and loop equivalence in the stable source.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2. — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. The stable-presheaf equivalence used in Definition1.2.2, p.18, citing HA Corollary1.4.2.23; explicit Ω-spectrum construction supplied here.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2. — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. The stable-presheaf equivalence used in Definition 1.2.2, p. 18, citing HA Corollary 1.4.2.23.
+- Jacob Lurie, *Higher Algebra*, author edition of 18 September 2017 — [source edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Corollary 1.4.2.23 and Proposition 1.4.2.24, p. 147.

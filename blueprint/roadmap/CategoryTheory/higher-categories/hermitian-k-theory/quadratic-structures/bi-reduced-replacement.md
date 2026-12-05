@@ -1,6 +1,6 @@
 # The universal bi-reduced replacement
 
-Let B:C^op×C^op→Sp satisfy B(0,0)≃0. The maps induced by the zero objects split B(x,0)⊕B(0,y) off B(x,y). Define B_red(x,y) as the fibre of B(x,y)→B(x,0)⊕B(0,y), equivalently the cofibre of the split inclusion in the other direction. This defines a bi-reduced functor, vanishing when either input is zero, with a natural splitting B(x,y)≃B_red(x,y)⊕B(x,0)⊕B(0,y).
+Let B:$C^{\mathrm{op}}$×$C^{\mathrm{op}}$→Sp satisfy B(0,0)≃0. The maps induced by the zero objects split B(x,0)⊕B(0,y) off B(x,y). Define $B_{red}$(x,y) as the fibre of B(x,y)→B(x,0)⊕B(0,y), equivalently the cofibre of the split inclusion in the other direction. This defines a bi-reduced functor, vanishing when either input is zero, with a natural splitting B(x,y)≃$B_{red}$(x,y)⊕B(x,0)⊕B(0,y).
 
 ## Construction
 
@@ -13,8 +13,8 @@ The composite from the axis summands to themselves is the identity because B(0,0
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Universal bi-reduction adjunction and biproduct diagonal/sum adjunction.
+1. Form the two maps to and from the axis restrictions and identify their composite by reduction at the double zero.
+2. Split the axis summands and evaluate the complementary term on each axis.
 
 ## Sources
 

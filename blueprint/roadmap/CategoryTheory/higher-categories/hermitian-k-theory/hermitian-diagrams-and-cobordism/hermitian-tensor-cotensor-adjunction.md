@@ -1,10 +1,10 @@
 # The hermitian tensor–cotensor adjunction
 
-There are natural equivalences Fun_h((C,Q)_I,(D,Φ))≃Fun(I,Fun_h((C,Q),(D,Φ)))≃Fun_h((C,Q),(D,Φ)^I). In particular tensoring by I is left adjoint to cotensoring by I on Cat_h. The equivalence includes exact underlying functors, structure transformations and their coherences.
+There are natural equivalences $Fun_{h}$((C,Q)_I,(D,Φ))≃Fun(I,$Fun_{h}$((C,Q),(D,Φ)))≃$Fun_{h}$((C,Q),(D,Φ)^I). In particular tensoring by I is left adjoint to cotensoring by I on $Cat_{h}$. The equivalence includes exact underlying functors, structure transformations and their coherences.
 
 ## Proof sketch
 
-The underlying cofree finite-limit envelope has the free exact-functor universal property. On the fibre over an underlying exact functor, the structure transformation space is computed by the Kan-extension adjunction defining Q_I, respectively by the limit defining Φ^I. These identify with the section space of the same right fibration over I, giving the enriched hermitian equivalences.
+The underlying cofree finite-limit envelope has the free exact-functor universal property. On the fibre over an underlying exact functor, the structure transformation space is computed by the Kan-extension adjunction defining $Q_{I}$, respectively by the limit defining $\Phi ^{I}$. These identify with the section space of the same right fibration over I, giving the enriched hermitian equivalences.
 
 ## Depends on
 
@@ -18,9 +18,9 @@ The underlying cofree finite-limit envelope has the free exact-functor universal
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
-3. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
+1. Construct the underlying adjunction using the cofree finite-limit envelope.
+2. Compare form-transformation spaces over each exact functor by the coend and limit descriptions.
+3. Identify the units, counits and adjunction coherence.
 
 ## Sources
 

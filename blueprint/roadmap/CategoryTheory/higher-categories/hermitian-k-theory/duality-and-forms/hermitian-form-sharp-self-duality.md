@@ -1,10 +1,10 @@
 # The coherent self-dual map of a hermitian form
 
-For nondegenerate (C,Q), every q∈Ω^∞Q(x) determines q^#:x→D_Qx through Q(x)→B_Q(x,x)≃Map_C^Sp(x,D_Qx). This map has the coherent symmetry supplied by its lift to B_Q(x,x)^{hC2}; in particular D_Q(q^#)∘ev_x is canonically homotopic to q^#.
+For nondegenerate (C,Q), every q∈$\Omega ^{\infty Q}$(x) determines q^#:x→$D_{Qx}$ through Q(x)→$B_{Q}$(x,x)≃$Map_{C}^{Sp}$(x,$D_{Qx}$). This map has the coherent symmetry supplied by its lift to $B_{Q}$(x,x)^{hC2}; in particular $D_{Q}$(q^#)∘$ev_{x}$ is canonically homotopic to q^#.
 
 ## Proof sketch
 
-Apply Ω^∞ to the fixed-point comparison map and the representing equivalence. The homotopy fixed point records the self-duality homotopy; its triangle-identity description is the displayed evaluation identity.
+Apply $\Omega ^{\infty }$ to the fixed-point comparison map and the representing equivalence. The homotopy fixed point records the self-duality homotopy; its triangle-identity description is the displayed evaluation identity.
 
 ## Depends on
 
@@ -14,8 +14,9 @@ Apply Ω^∞ to the fixed-point comparison map and the representing equivalence.
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
+1. Identify the adjoint of the bilinear part of a form by spectral Yoneda.
+2. Read the transpose action as conjugation by duality.
+3. Identify the fixed-point homotopy with the biduality compatibility.
 
 ## Sources
 

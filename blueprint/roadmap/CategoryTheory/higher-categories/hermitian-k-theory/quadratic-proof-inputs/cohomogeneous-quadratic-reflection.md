@@ -1,10 +1,10 @@
 # The cohomogeneous reflection of a quadratic functor
 
-The full subcategory of quadratic functors H with H≃Q^s_{B_H} is equivalently the subcategory with Map(E,H)=0 for every exact E. The canonical transformation Q→Q^s_{B_Q} is initial among maps from Q to that subcategory. Dually Q^q_{B_Q}→Q is terminal among maps from homogeneous quadratic functors, those with zero linear part.
+The full subcategory of quadratic functors H with H≃$Q^{s}_{B_{H}}$ is equivalently the subcategory with Map(E,H)=0 for every exact E. The canonical transformation Q→$Q^{s}_{B_{Q}}$ is initial among maps from Q to that subcategory. Dually $Q^{q}_{B_{Q}}$→Q is terminal among maps from homogeneous quadratic functors, those with zero linear part.
 
 ## Proof sketch
 
-The symmetric bilinear adjunction identifies Q^s as fully faithful and gives Map(E,Q^s_B)=0 when E is exact. The fibre of Q→Q^s_{B_Q} is exact by the characterization. Mapping it into a cohomogeneous functor is zero, so the unit has the stated universal property. The converse characterization follows by mapping an exact fibre into its fibre triangle. Apply the dual argument and linear-part universality to the homogeneous assertion.
+The symmetric bilinear adjunction identifies $Q^{s}$ as fully faithful and gives Map(E,$Q^{s}_{B}$)=0 when E is exact. The fibre of Q→$Q^{s}_{B_{Q}}$ is exact by the characterization. Mapping it into a cohomogeneous functor is zero, so the unit has the stated universal property. The converse characterization follows by mapping an exact fibre into its fibre triangle. Apply the dual argument and linear-part universality to the homogeneous assertion.
 
 ## Depends on
 
@@ -14,8 +14,9 @@ The symmetric bilinear adjunction identifies Q^s as fully faithful and gives Map
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Identify exact functors as left-orthogonal to fixed bilinear diagonals.
+2. Compute the fibre of the fixed comparison by its vanishing cross effect.
+3. Verify the mapping universal property of the reflection.
 
 ## Sources
 

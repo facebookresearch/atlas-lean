@@ -1,6 +1,6 @@
 # The linear part of a quadratic functor
 
-For quadratic Q define Λ_Q(x)=cof(B_Q(x,x)_{hC2}→Q(x)). It is an exact functor C^op→Sp and fits in the canonical fibre sequence B_Q(x,x)_{hC2}→Q(x)→Λ_Q(x). This construction is natural in Q and in exact restriction of the source category.
+For quadratic Q define $\Lambda _{Q}$(x)=cof($B_{Q}$(x,x)_{hC2}→Q(x)). It is an exact functor $C^{\mathrm{op}}$→Sp and fits in the canonical fibre sequence $B_{Q}$(x,x)_{hC2}→Q(x)→$\Lambda _{Q}$(x). This construction is natural in Q and in exact restriction of the source category.
 
 ## Construction
 
@@ -13,9 +13,9 @@ Take the pointwise cofibre of the canonical orbit comparison. Exactness is the t
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
-3. Three stable degree-two cross-effect criteria.
+1. Take the cofiber of the orbit comparison and compute its cross effect.
+2. Show exactness by zero cross effect.
+3. Identify its behaviour under pullback along an exact functor.
 
 ## Sources
 

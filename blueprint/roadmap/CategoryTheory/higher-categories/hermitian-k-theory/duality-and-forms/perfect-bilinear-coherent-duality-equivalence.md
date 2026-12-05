@@ -1,6 +1,6 @@
 # Perfect bilinear structures and coherent dualities
 
-The infinity-category of small stable categories with perfect symmetric bilinear structure and duality-preserving functors is equivalent, over Cat_ex, to (Cat_ex)^{hC2}. The equivalence sends B to its represented coherent duality D_B. It includes the functorial biduality coherences.
+The infinity-category of small stable categories with perfect symmetric bilinear structure and duality-preserving functors is equivalent, over $Cat_{\mathrm{ex}}$, to ($Cat_{\mathrm{ex}}$)^{hC2}. The equivalence sends B to its represented coherent duality $D_{B}$. It includes the functorial biduality coherences.
 
 ## Proof sketch
 
@@ -13,8 +13,9 @@ Represent a bilinear functor by its pairing bifibration. Perfectness identifies 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Perfect pairing bifibration equivalence and equivariant represented-duality comparison.
+1. Identify the pairing bifibration of a represented bilinear spectrum.
+2. Show that perfectness makes each pairing represent a duality equivalence.
+3. Descend the transposition to the coherent opposite action and construct both inverse comparisons.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # The finite-limit envelope of cofree diagrams
 
-For small stable C and small I, let R_{i,x}:I^op→Pro(C) be the right Kan extension of x along {i}→I^op; explicitly R_{i,x}(j)=x^{Map_I(i,j)} in Pro(C). Let C_I be the smallest full subcategory of Fun(I^op,Pro(C)) containing these objects and closed under finite limits. It is stable, since its generators and finite-limit closure are closed under suspension. No retract completion is inserted.
+For small stable C and small I, let $R_{i,x}$:$I^{\mathrm{op}}$→Pro(C) be the right Kan extension of x along {i}→$I^{\mathrm{op}}$; explicitly $R_{i,x}$(j)=$x^{Map_{I}(i,j)}$ in Pro(C). Let $C_{I}$ be the smallest full subcategory of Fun($I^{\mathrm{op}}$,Pro(C)) containing these objects and closed under finite limits. It is stable, since its generators and finite-limit closure are closed under suspension. No retract completion is inserted.
 
 ## Construction
 
@@ -18,9 +18,9 @@ Construct the right Kan extensions in the complete pro-category. Their finite-li
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Generic stable Ind=exact spectral presheaves, exact embedding and opposite pro-completeness.
-3. Pointwise right Kan extension into Pro(C), space powers, finite-limit envelope universal property and its size.
+1. Construct each cofree diagram by powers of the mapping spaces in the pro-category.
+2. Show suspension preserves this family and its finite-limit closure.
+3. Bound the closure and verify its exact universal property.
 
 ## Sources
 

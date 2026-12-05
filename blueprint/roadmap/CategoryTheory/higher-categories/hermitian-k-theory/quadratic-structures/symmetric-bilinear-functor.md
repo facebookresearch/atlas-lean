@@ -1,6 +1,6 @@
 # Symmetric bilinear spectrum-valued functors
 
-For a small stable C, a bilinear functor B:C^op×C^op→Sp is exact separately in both variables. A symmetric bilinear functor is an object of Fun_b(C)^{hC2}, where C2 acts by exchanging the input variables. Thus the symmetry includes its homotopy-coherent involution data. The diagonal B(x,x) is naturally a C2-spectrum.
+For a small stable C, a bilinear functor B:$C^{\mathrm{op}}$×$C^{\mathrm{op}}$→Sp is exact separately in both variables. A symmetric bilinear functor is an object of $Fun_{b}$(C)^{hC2}, where C2 acts by exchanging the input variables. Thus the symmetry includes its homotopy-coherent involution data. The diagonal B(x,x) is naturally a C2-spectrum.
 
 ## Construction
 
@@ -14,8 +14,9 @@ The separate exactness condition is preserved by the exchange of variables. Form
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
+1. Form the exchange action on the separately exact spectral bifunctor category.
+2. Construct its homotopy fixed points and identify coherent symmetry.
+3. Compare the equivariant restriction along the diagonal.
 
 ## Sources
 

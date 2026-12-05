@@ -13,8 +13,9 @@ Conjugation by the perfect dualities exchanges a left adjoint with a right adjoi
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Generic raw Verdier adjunction/kernel/localization recognition.
+1. Conjugate each underlying adjoint by the perfect dualities.
+2. Calculate its comparison of forms and the full-faithfulness unit or counit.
+3. Apply the fibre/cofibre criteria to the split sequences.
 
 ## Sources
 

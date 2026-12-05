@@ -1,6 +1,6 @@
 # The diagonal and direct-sum adjunctions
 
-For small stable C, the diagonal Δ:C→C×C is both left and right adjoint to direct sum ⊕:C×C→C. The two adjunctions are given by the natural biproduct mapping equivalences Map_C(x⊕y,z)≃Map_C(x,z)×Map_C(y,z) and Map_C(z,x⊕y)≃Map_C(z,x)×Map_C(z,y). Their units and counits are the canonical component inclusions/projections and the diagonal/fold transformations.
+For small stable C, the diagonal Δ:C→C×C is both left and right adjoint to direct sum ⊕:C×C→C. The two adjunctions are given by the natural biproduct mapping equivalences $Map_{C}$(x⊕y,z)≃$Map_{C}$(x,z)×$Map_{C}$(y,z) and $Map_{C}$(z,x⊕y)≃$Map_{C}$(z,x)×$Map_{C}$(z,y). Their units and counits are the canonical component inclusions/projections and the diagonal/fold transformations.
 
 ## Proof sketch
 
@@ -13,8 +13,9 @@ The finite sum is also the finite product in a stable category. Use their univer
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Use the two biproduct universal properties to identify both adjunctions.
+2. Compute their units and counits by inclusions and projections.
+3. Check the two triangles.
 
 ## Sources
 

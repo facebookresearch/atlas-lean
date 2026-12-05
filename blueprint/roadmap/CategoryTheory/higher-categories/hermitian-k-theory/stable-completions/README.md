@@ -1,6 +1,6 @@
 # Stable Ind and Pro completions
 
-For every U-small stable C, Ind_U(C) is equivalent to Fun_ex(C^op,Sp_U), with its ambient category in a larger V. Under this equivalence Yoneda is spectral Yoneda. Consequently Ind_U(C) is stable with U-small limits and colimits, and C→Ind_U(C) preserves finite limits and colimits. No assertion Ind_U(C)^ω≃C without idempotent completeness, or V-small colimit closure of this U-bounded construction, is made.
+Fix universes $U\subset V$ and a $U$-small stable $\infty$-category $\mathcal C$. Its filtered Ind-completion with $U$-small presheaf values, viewed in $V$, is equivalent to $\operatorname{Fun}_{\mathrm{ex}}(\mathcal C^{\mathrm{op}},\mathrm{Sp}_U)$. Under this equivalence the Ind-embedding is spectral Yoneda. The completion is stable, has $U$-small limits and colimits computed pointwise in the spectral presheaf description, and the embedding preserves finite limits and colimits.
 
 ## Idea
 

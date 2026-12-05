@@ -1,6 +1,6 @@
 # Ambidexterity for strongly finite hermitian diagrams
 
-For strongly finite I, tensoring and cotensoring by I are both left and right adjoints to one another on Cat_h. Under C_I=Fun(I^op,C), the tensor structure is Q_I(F)=colim_{i∈I}Q(F(i)). Consequently both operations preserve small limits and colimits. The statement concerns hermitian structures and does not assert that arbitrary I produces perfect duality.
+For strongly finite I, tensoring and cotensoring by I are both left and right adjoints to one another on $Cat_{h}$. Under $C_{I}$=Fun($I^{\mathrm{op}}$,C), the tensor structure is $Q_{I}$(F)=$colim_{i∈I}$Q(F(i)). Consequently both operations preserve small limits and colimits. The statement concerns hermitian structures and does not assert that arbitrary I produces perfect duality.
 
 ## Proof sketch
 
@@ -19,9 +19,9 @@ Use the finite cofree-diagram description. The two internal functor-category com
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
-3. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
+1. Identify tensor and cotensor through the strongly finite cofree diagrams.
+2. Compare the two represented exact-functor categories with their forms.
+3. Read the two adjunctions and the compatibility of their units and counits.
 
 ## Sources
 
