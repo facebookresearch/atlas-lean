@@ -34,7 +34,7 @@ On $R_0$, $f(s) = \psi_U(s)(s - 1)^{-2}$ with $\psi_U(s) = d^{s - 1} \varphi(s) 
 boundary integral is $2\pi i \, \psi_U'(1)$
 ([the rectangle integral of $\psi(s)/(s - c)^2$](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/boundary-integral-of-bounds-mul-inv-sub.md)),
 and $\psi_U'(1) = c_1 G(U, 1)(\log d + c_2) + c_1 G'(U, 1)$
-([the derivative at $1$ of the residue integrand](derivative-at-one-of-the-residue-integrand.md)), which is (3.2.1). Finally
+([the derivative at $1$ of the residue numerator](derivative-at-one-of-the-residue-integrand.md)), which is (3.2.1). Finally
 $|d^{s - 1}| \le 1$ on $\Delta$, where $\operatorname{Re} s \le 1$, which gives (3.2.2)
 ([the bound for $J_1(U)$](bound-for-j-one.md)).
 
@@ -48,7 +48,7 @@ $|d^{s - 1}| \le 1$ on $\Delta$, where $\operatorname{Re} s \le 1$, which gives 
 - [Oesterlé's partial Euler products on $\operatorname{Re} s > 1/2$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/partial-euler-holomorphic.md), for $G(U, 1) \ne 0$ and the bounds on $G(U, \cdot)$
 - [Shifting a vertical line to an indented path](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/integral-vertical-eq-indented-path-integ.md), for the passage from $\operatorname{Re} s = \sigma$ to $\Delta$ and $R_0$
 - [The rectangle integral of $\psi(s)/(s - c)^2$](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/boundary-integral-of-bounds-mul-inv-sub.md), for the boundary integral over $R_0$
-- [The derivative at $1$ of the residue integrand](derivative-at-one-of-the-residue-integrand.md), for $\psi_U'(1)$
+- [The derivative at $1$ of the residue numerator](derivative-at-one-of-the-residue-integrand.md), for $\psi_U'(1)$
 - [The bound for $J_1(U)$](bound-for-j-one.md), for (3.2.2)
 
 ## Sources
