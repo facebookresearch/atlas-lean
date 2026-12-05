@@ -16,3 +16,4 @@ Single populations in space, in seasons and under management: diffusion across h
 - [Phase-type gonotrophic cycle models](phase-type-gonotrophic-cycle-models/README.md)
 - [Sterile insect technique with re-mating and residual fertility](sterile-insect-technique-with-re-mating-and-residual-fertility/README.md)
 - [Sterile insect technique with residual fertility](sterile-insect-technique-with-residual-fertility/README.md)
+- [Periodically forced linear difference equations](periodically-forced-linear-difference-equations/README.md)

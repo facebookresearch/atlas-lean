@@ -51,7 +51,9 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 public def cellR3F (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (-1 - c.2, -1 - c.1)
 
-private theorem fixedTilingCount_of_involution {α T : Type*}
+/-- For involutions on cells and tile designs, a fixed tiling is determined by one arbitrary
+design on each two-cycle and one fixed design on each fixed cell. -/
+public theorem fixedTilingCount_of_involution {α T : Type*}
     [Fintype α] [DecidableEq α] [Fintype T] [DecidableEq T]
     (φ : α → α) (hφ : Function.Involutive φ) (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
     fixedTilingCount φ σ =

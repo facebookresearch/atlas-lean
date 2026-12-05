@@ -96,20 +96,8 @@ public theorem diagonalMaxPartition_spec (n q : ℕ) (hq : 0 < q) (s : ℕ → �
     rw [List.getD_eq_getElem _ _ hj']
     simp [diagonalMaxPartition, List.getElem_range]
   obtain ⟨hmax, hmin, _⟩ := diagonalSequence_max_eq_min_and_multiset q s
-  refine ⟨⟨(sum_diagonalMaxPartition q s).trans hn, ?_⟩, ?_, hmax.trans hmin, ?_, ?_⟩
-  · intro x hx
-    rw [diagonalMaxPartition, List.mem_map] at hx
-    obtain ⟨j, hj, rfl⟩ := hx
-    have := List.mem_range.mp hj
-    omega
-  · apply List.sortedGT_of_getElem_gt_getElem_of_lt
-    intro i j hi hj hji
-    have hiq : i < q := hlen ▸ hi
-    have hjq : j < q := hlen ▸ hj
-    rw [← List.getD_eq_getElem _ 0 hi, ← List.getD_eq_getElem _ 0 hj, hrow i hiq, hrow j hjq]
-    have hsum : (∑ k ∈ Icc (i + 1) q, s k) ≤ ∑ k ∈ Icc (j + 1) q, s k :=
-      sum_le_sum_of_subset (Icc_subset_Icc (by omega) le_rfl)
-    omega
+  refine ⟨⟨(sum_diagonalMaxPartition q s).trans hn, diagonalMaxPartition_pos q s⟩,
+    diagonalMaxPartition_sortedGT q s, hmax.trans hmin, ?_, ?_⟩
   · intro i hi
     obtain ⟨hi, hiq⟩ := mem_Ico.mp hi
     rw [hrow _ (by omega), hrow _ hiq, show i - 1 + 1 = i by omega]

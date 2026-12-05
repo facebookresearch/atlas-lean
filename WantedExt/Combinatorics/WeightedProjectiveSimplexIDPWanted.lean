@@ -60,17 +60,6 @@ public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Pr
 
 /-! ## Weight and support notation -/
 
-/-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
-satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
-$j$, where $q_i \bmod q_j$ is the remainder of $q_i$ on division by $q_j$ (with the convention
-$q_i \bmod 0 = q_i$).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
-  ∀ j, 1 + ∑ i, q i % q j = q j
-
 /-! ## Theorems 1--9 -/
 
 
@@ -188,21 +177,6 @@ public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n 
             b * q i / q j - c * q i / q j = (b - c) * q i / q j) ∧
           c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
             ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
-
-/-- **A necessary condition for IDP reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$
-be natural numbers. If the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive and has the integer decomposition property, then
-$1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every $j$.
-
-Here $a \bmod b$ is the remainder of $a$ on division by $b$, with the convention $a \bmod 0 = a$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public theorem_wanted idp_reflexive_implies_necessary {n : ℕ} (q : Fin n → ℕ)
-    (href : IsReflexive (weightedSimplex q)) (hidp : HasIDP (weightedSimplex q)) :
-    SatisfiesIDPNecessary q
 
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted

@@ -40,3 +40,21 @@ example : (PMF.uniformFintype (Fin 3)).iidDistinctProbability 2 = 2 / 3 := by
   norm_num [Nat.descFactorial]
   rw [ENNReal.div_eq_div_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
   norm_num
+
+-- The extremal bound is one for the empty sample, and the uniform law has no repeats.
+example (p : PMF Bool) :
+    p.iidDistinctProbability 0 ≤ 1 ∧ (PMF.uniformFintype Bool).iidRepeatProbability 0 = 0 := by
+  obtain ⟨hle, heq, _⟩ := PMF.iidRepeatProbability_uniform_minimizes Bool p 0
+  refine ⟨by simpa using hle, ?_⟩
+  have h : (PMF.uniformFintype Bool).iidDistinctProbability 0 = 1 := by simpa using heq
+  rw [PMF.iidRepeatProbability_eq_one_sub, h, tsub_self]
+
+-- The bound forces distinctness probability zero for every law when there are too many draws.
+example (p : PMF (Fin 2)) : p.iidDistinctProbability 3 = 0 := by
+  apply le_antisymm _ bot_le
+  simpa [Nat.descFactorial] using (PMF.iidRepeatProbability_uniform_minimizes (Fin 2) p 3).1
+
+-- In particular the comparison specializes to a nonuniform law on a two-point alphabet.
+example :
+    (PMF.uniformFintype Bool).iidRepeatProbability 2 ≤ (PMF.pure true).iidRepeatProbability 2 :=
+  (PMF.iidRepeatProbability_uniform_minimizes Bool (PMF.pure true) 2).2.2

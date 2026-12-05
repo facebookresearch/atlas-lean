@@ -4,3 +4,4 @@ Epidemic incidence modelled as a Hawkes (self-exciting) point process. Each infe
 
 - [Hawkes process with a time-varying reproduction number](hawkes-process-with-a-time-varying-reproduction-number.md)
 - [HawkesN process and the dimensionless SIR model](hawkesn-process-and-the-dimensionless-sir-model.md)
+- [Moment generating function of a time-modulated Hawkes epidemic](moment-generating-function-of-a-time-modulated-hawkes-epidemic.md)

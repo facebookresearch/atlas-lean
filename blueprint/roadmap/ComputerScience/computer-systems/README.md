@@ -1,5 +1,6 @@
 # Computer systems
 
+- [Clocked digital datapaths](digital-computer-design/README.md)
 - [Cluster placement and elastic scaling](cluster-placement-and-elastic-scaling/README.md)
 - [Congestion control](congestion-control/README.md)
 - [Consistent hashing](consistent-hashing/README.md)
@@ -12,3 +13,4 @@
 - [Slotted aloha random access](slotted-aloha-random-access/README.md)
 - [Working sets](working-sets/README.md)
 - [Wormhole routing deadlock](wormhole-routing-deadlock/README.md)
+- [Synchronous reactive languages](synchronous-reactive-languages/README.md)

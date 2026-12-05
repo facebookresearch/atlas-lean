@@ -19,8 +19,10 @@ Tests for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
 edges, slab and strip cells and their merging across critical lines,
 maximal face strips and the enumerated face list (membership,
 uniqueness, disjointness, no duplicates), extremal frontier heights and
-nearby samples, and coverage on and off critical lines (on critical
-lines in general position), on the slant-triangle and holed fixtures
+nearby samples, coverage on and off critical lines (on critical lines
+in general position), and the assembled decomposition (cell counts,
+trap and wall cells, unique cell) and its uniform count bound, on the
+slant-triangle and holed fixtures
 from
 `CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
@@ -2263,6 +2265,140 @@ theorem test_mem_faceTrapList_carrier_or_wallSet_slant :
     exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
   · exact hwall
 
+/-- Face-trap carrier on the slant triangle: the face cell lies in free space. -/
+theorem test_faceTrapOf_carrier_subset_slant :
+    (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+      test_isFaceTrap_slant).carrier ⊆ slantTriWorkspace.freeSpace := by
+  exact faceTrapOf_carrier_subset slant_gp test_isFaceTrap_slant
+
+/-- Assembled decomposition counts on the slant triangle match the
+enumerated face and wall lists. -/
+theorem test_verticalTrapDecomp_counts_slant :
+    (verticalTrapDecomp slantTriWorkspace slant_gp).m =
+      (faceTrapList slantTriWorkspace).length ∧
+    (verticalTrapDecomp slantTriWorkspace slant_gp).k =
+      (wallList slantTriWorkspace).length := by
+  exact ⟨rfl, rfl⟩
+
+/-- Assembled decomposition cell on the slant triangle: the known face
+cell appears as a `trap` cell holding `!₂[1, 1 / 2]`. -/
+theorem test_verticalTrapDecomp_cell_slant :
+    ∃ i, (verticalTrapDecomp slantTriWorkspace slant_gp).trap i =
+        faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+          test_isFaceTrap_slant ∧
+      (!₂[1, 1 / 2] : plane) ∈
+        ((verticalTrapDecomp slantTriWorkspace slant_gp).trap i).carrier := by
+  obtain ⟨i, hi⟩ := List.mem_iff_get.mp test_mem_faceTrapList_slant
+  have hEq : (verticalTrapDecomp slantTriWorkspace slant_gp).trap i =
+      faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
+        test_isFaceTrap_slant := hi
+  refine ⟨i, hEq, ?_⟩
+  rw [hEq]
+  exact test_mem_faceTrapOf_carrier_slant.1
+
+/-- Assembled decomposition wall on the slant triangle: a `wall` cell
+holds `!₂[3, 3 / 2]`. -/
+theorem test_verticalTrapDecomp_wall_slant :
+    ∃ j, (!₂[3, 3 / 2] : plane) ∈
+      ((verticalTrapDecomp slantTriWorkspace slant_gp).wall j).carrier := by
+  obtain ⟨s, hs, hmem⟩ := test_wallSet_cover_slant_above
+  have hs' : s ∈ wallList slantTriWorkspace := mem_wallList_iff.mpr hs
+  obtain ⟨j, hj⟩ := List.mem_iff_get.mp hs'
+  have hEq : (verticalTrapDecomp slantTriWorkspace slant_gp).wall j = s := hj
+  refine ⟨j, ?_⟩
+  rw [hEq]
+  exact hmem
+
+/-- Assembled decomposition cell on the holed workspace: a `trap` cell
+holds the critical point `!₂[3, 2]`. -/
+theorem test_verticalTrapDecomp_cell_gpHole :
+    ∃ i, (!₂[3, 2] : plane) ∈
+      ((verticalTrapDecomp gpHoleWorkspace gpHole_gp).trap i).carrier := by
+  obtain ⟨T, hT, hmem⟩ :=
+    test_mem_faceTrapList_carrier_gpHole_above_crit
+  obtain ⟨i, hi⟩ := List.mem_iff_get.mp hT
+  have hEq : (verticalTrapDecomp gpHoleWorkspace gpHole_gp).trap i = T := hi
+  refine ⟨i, ?_⟩
+  rw [hEq]
+  exact hmem
+
+/-- Assembled decomposition coverage on the slant triangle: `!₂[1, 1 / 2]`
+lies in a unique cell. -/
+theorem test_verticalTrapDecomp_existsUnique_slant :
+    ∃! c, (!₂[1, 1 / 2] : plane) ∈
+      (verticalTrapDecomp slantTriWorkspace slant_gp).carrier c := by
+  apply TrapDecomp.existsUnique_cell
+  exact mem_slice.mp test_slice_slant_mem
+
+/-- The eight-per-vertex count bound applies on the slant triangle. -/
+theorem test_verticalTrapDecomp_card_le_slant :
+    (verticalTrapDecomp slantTriWorkspace slant_gp).m +
+      (verticalTrapDecomp slantTriWorkspace slant_gp).k ≤
+      8 * slantTriWorkspace.vertexCount :=
+  verticalTrapDecomp_card_le slant_gp
+
+/-- The eight-per-vertex count bound applies on the holed workspace. -/
+theorem test_verticalTrapDecomp_card_le_gpHole :
+    (verticalTrapDecomp gpHoleWorkspace gpHole_gp).m +
+      (verticalTrapDecomp gpHoleWorkspace gpHole_gp).k ≤
+      8 * gpHoleWorkspace.vertexCount :=
+  verticalTrapDecomp_card_le gpHole_gp
+
+/-- The uniform constants specialize to the slant triangle. -/
+theorem test_exists_uniform_card_le_slant :
+    ∃ K C : ℕ, (verticalTrapDecomp slantTriWorkspace slant_gp).m +
+      (verticalTrapDecomp slantTriWorkspace slant_gp).k ≤
+      K * slantTriWorkspace.vertexCount + C := by
+  obtain ⟨K, C, hKC⟩ := exists_uniform_card_le
+  exact ⟨K, C, hKC slantTriWorkspace slant_gp⟩
+
+/-- The known slant edge pair starts a strip at the left abscissa. -/
+theorem test_mem_startPairsAt_slant :
+    ((slA, slB), (slC, slA)) ∈ startPairsAt slantTriWorkspace 0 := by
+  obtain ⟨he₁, he₂, -, -, hface⟩ :=
+    mem_faceQuadruples.mp test_mem_faceQuadruples_slant
+  exact mem_startPairsAt.mpr ⟨he₁, he₂, hface.1⟩
+
+/-- The right slant edge pair starts a strip at the middle abscissa. -/
+theorem test_mem_startPairsAt_slant_right :
+    ((slB, slC), (slC, slA)) ∈ startPairsAt slantTriWorkspace 3 := by
+  have hedges : edges slantTriWorkspace =
+      [(slA, slB), (slB, slC), (slC, slA)] := by
+    simp [edges, slantTriWorkspace, slantTriPoly, slantTriVerts, cyclicEdges,
+      cyclicEdgesAux]
+  rw [mem_startPairsAt]
+  refine ⟨?_, ?_, test_startPair_slant_right⟩
+  · rw [hedges]
+    simp
+  · rw [hedges]
+    simp
+
+/-- No strip starts inside the open slab: the abscissa is not critical. -/
+theorem test_startPairsAt_slant_one_empty :
+    startPairsAt slantTriWorkspace 1 = ∅ := by
+  ext p
+  simp only [Finset.notMem_empty, iff_false]
+  intro hp
+  have hstart := (mem_startPairsAt.mp hp).2.2
+  have h1 : (1 : ℝ) ∈ critX slantTriWorkspace := hstart.1
+  rw [test_critX_slantTri] at h1
+  simp at h1
+
+/-- No strip starts at the rightmost critical abscissa: no critical
+abscissa lies to its right for a strip end. -/
+theorem test_startPairsAt_slant_four_empty :
+    startPairsAt slantTriWorkspace 4 = ∅ := by
+  ext p
+  simp only [Finset.notMem_empty, iff_false]
+  intro hp
+  have hstart := (mem_startPairsAt.mp hp).2.2
+  obtain ⟨b, hb⟩ := hstart.2.1
+  have hbmem : b ∈ critX slantTriWorkspace := hb.2.1
+  have hlt : (4 : ℝ) < b := hb.2.2.1
+  rw [test_critX_slantTri] at hbmem
+  simp at hbmem
+  rcases hbmem with rfl | rfl | rfl <;> norm_num at hlt
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -2321,5 +2457,23 @@ theorem test_mem_faceTrapList_carrier_or_wallSet_slant :
 #print axioms mem_faceTrapList_carrier_or_wallSet_of_mem_critX
 #print axioms faceTrapList_disjoint_wallSet
 #print axioms mem_faceTrapList_carrier_or_wallSet
+#print axioms faceTrapOf_carrier_subset
+#print axioms verticalTrapDecomp
+#print axioms length_filter_incident_edges_le
+#print axioms mem_startPairsAt
+#print axioms card_filter_faceQuadruples_le_startPairsAt
+#print axioms card_startPairsAt_le_vertexCount
+#print axioms card_filter_faceQuadruples_le_vertexCount
+#print axioms card_startPairsAt_le_five
+#print axioms card_filter_faceQuadruples_le_five
+#print axioms verticalTrapDecomp_card_le
+#print axioms exists_uniform_card_le
+#print axioms length_critX_le
+#print axioms existsUnique_vertex_of_mem_critX
+#print axioms length_faceTrapList
+#print axioms startPair_straddle_or_incident
+#print axioms consecFreeAt_upper_unique
+#print axioms consecFreeAt_lower_unique
+#print axioms eq_of_isFaceTrap_straddle
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests

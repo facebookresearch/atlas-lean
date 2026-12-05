@@ -32,3 +32,7 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 ## Sources
 
 - [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139): application of endpoint differentiation to the arc-length coordinate of a regular curve.
+
+- [The Gaussian integral of a positive definite form](integral-exp-neg-two-pi-dot-product-mul.md)
+
+- [Definite integrals of elementary functions](definite-integrals-of-elementary-functions/README.md)

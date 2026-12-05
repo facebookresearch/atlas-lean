@@ -6,6 +6,7 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Collinear block detection](collinear-block-detection/README.md)
 - [Double-cut-and-join distance](double-cut-and-join-distance/README.md)
 - [Greedy sorting by reversals](greedy-sorting-by-reversals/README.md)
+- [Maximum likelihood rearrangement distance](maximum-likelihood-rearrangement-distance/README.md)
 - [Signed reversal distance](signed-reversal-distance/README.md)
 - [Sorting by transpositions](sorting-by-transpositions/README.md)
 - [Transposition diameter of the symmetric group](transposition-diameter-of-the-symmetric-group.md)
@@ -26,3 +27,4 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
 - [Maximum likelihood inversion distance from random walks on a rearrangement group](maximum-likelihood-inversion-distance-from-random-walks-on-a-rearrangement-group.md)
 - [Rearrangement actions on circular genomes](rearrangement-actions-on-circular-genomes/README.md)
+- [Chromosome territory proximity from exchange aberrations](chromosome-territory-proximity-from-exchange-aberrations/README.md)

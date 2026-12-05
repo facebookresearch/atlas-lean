@@ -337,16 +337,13 @@ finite group `G` and a real `u` that is not an integer, the Herbrand function is
 `u` with derivative `1 / (G_0 : G_u)`. -/
 theorem hasDerivAt_herbrandFunction {u : ℝ} (hu : ∀ n : ℤ, u ≠ n) :
     HasDerivAt (herbrandFunction G P) (herbrandDensity G P u) u := by
-  have hlt : u < ⌈u⌉ := lt_of_le_of_ne (Int.le_ceil u) (hu ⌈u⌉)
-  have hev : herbrandDensity G P =ᶠ[𝓝 u] fun _ => herbrandDensity G P u := by
-    have hmem : Set.Ioo ((⌈u⌉ : ℝ) - 1) ⌈u⌉ ∈ 𝓝 u :=
-      Ioo_mem_nhds (by linarith [Int.ceil_lt_add_one u]) hlt
-    filter_upwards [hmem] with t ht
-    unfold herbrandDensity
-    rw [show ⌈t⌉ = ⌈u⌉ from Int.ceil_eq_iff.mpr ⟨ht.1, ht.2.le⟩]
-  exact intervalIntegral.integral_hasDerivAt_right (intervalIntegrable_herbrandDensity G P 0 u)
-    (herbrandDensity_antitone G P).measurable.stronglyMeasurable.stronglyMeasurableAtFilter
-    (continuousAt_const.congr_of_eventuallyEq hev)
+  have hceil : ⌈u⌉ = ⌊u⌋ + 1 :=
+    (Int.ceil_eq_floor_add_one_iff_notMem u).mpr fun ⟨n, hn⟩ => hu n hn.symm
+  have hright : HasDerivWithinAt (herbrandFunction G P) (herbrandDensity G P u) (Set.Ici u) u := by
+    rw [herbrandDensity, hceil]
+    exact hasDerivWithinAt_herbrandFunction_Ici G P u
+  have h := (hasDerivWithinAt_herbrandFunction_Iic G P u).union hright
+  rwa [Set.Iic_union_Ici, hasDerivWithinAt_univ] at h
 
 end Ideal
 

@@ -16,3 +16,4 @@ Oscillator and neural-mass network dynamics, associative memory, synaptic plasti
 - [Noisy mixed-mode oscillations near folded nodes](noisy-mixed-mode-oscillations-near-folded-nodes/README.md)
 - [Stochastic models of axonal transport](stochastic-models-of-axonal-transport/README.md)
 - [Learning, connectivity and behaviour](learning-connectivity-and-behaviour/README.md)
+- [Neural network dynamics, mean-field limits and plasticity](part-03/README.md)

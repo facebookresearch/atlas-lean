@@ -9,7 +9,7 @@ Off-policy evaluation and control in finite discounted Markov decision processes
 - [Causal trace](causal-trace.md)
 - [Retrace(λ) trace](retrace-lambda-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
-- [Admissible trace products have mean at most one](admissible-trace-products-mean-at-most-one.md)
+- [Admissible traces have bounded expected discounted mass](admissible-trace-products-mean-at-most-one.md)
 - [The action value is a fixed point of every return-based operator](action-value-fixes-return-based-operators.md)
 - [Error identity for return-based operators](error-identity-for-return-based-operators.md)
 - [State-action contraction coefficient of a return-based operator](state-action-contraction-coefficient.md)
