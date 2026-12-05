@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
+public import MathlibExt.Combinatorics.Enumerative.UniqueParkingWords
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
 public import MathlibExt.Combinatorics.FineNumber
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
@@ -100,21 +101,6 @@ local notation "vtpfSet" n:max =>
   Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ (NoTies f) ∧ NoValleys f)
     Finset.univ
 
-set_option quotPrecheck false in
-/-- Statistic encoding of `f : Fin n → Fin n`: `compare a_i a_{i+1}` for `i ∈ [n-1]`. -/
-local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
-  compare (f ⟨i.val, by have := i.isLt; omega⟩) (f ⟨i.val + 1, by have := i.isLt; omega⟩)
-
-set_option quotPrecheck false in
-/-- `w` has the form `A*T*`. -/
-local notation "IsAstarTstar" w:max =>
-  ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.lt) ∧ (k ≤ i.val → w i = Ordering.eq)
-
-set_option quotPrecheck false in
-/-- `w` has the form `T*D*`. -/
-local notation "IsTstarDstar" w:max =>
-  ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
-
 /-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
 $0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
 set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
@@ -165,22 +151,6 @@ Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
 (`jis-2024-24.8.6-thm-41`). -/
 public theorem_wanted card_peakless_tieless_first_lt_last (n : ℕ) :
     ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1)
-
-/-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
-function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
-$a_i < a_{i+1}$, $w_i = D$ if $a_i > a_{i+1}$ and $w_i = T$ if $a_i = a_{i+1}$. For every
-$n \in \mathbb{N}$, a word over $\{A, D, T\}$ with one letter for each $1 \le i \le n - 1$ is the
-statistic encoding of exactly one parking function of length $n$ if and only if it consists of
-$A$'s followed by $T$'s or of $T$'s followed by $D$'s (either block may be empty).
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 52
-(`jis-2024-24.8.6-thm-52`). -/
-public theorem_wanted unique_parkingFunction_statEnc_iff (n : ℕ)
-    (w : Fin (n - 1) → Ordering) :
-    (∃! f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w) ↔
-      (IsAstarTstar w) ∨ IsTstarDstar w
 
 
 set_option quotPrecheck false in
