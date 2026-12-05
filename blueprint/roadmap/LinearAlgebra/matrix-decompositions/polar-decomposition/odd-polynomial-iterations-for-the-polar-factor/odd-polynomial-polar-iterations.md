@@ -66,6 +66,19 @@ Coefficient choices matter, and statements about convergence are specific to the
 - You's scheme applies six different polynomials, one per step, so it is defined for six steps only;
   Amsel et al., citing Cesista et al., report that it does not reach $P(M)$.
 
+## Remarks
+
+See also these pages on odd polynomial iterations:
+
+- [odd polynomials on a signed diagonal factorization](../odd-polar-polynomial-eval-factorization.md), which states the first identity of item 1 for any factorization $U \operatorname{diag}(d) V^{\mathsf{T}}$ in which $U$ and $V$ have orthonormal columns and the $d_i$ may be negative;
+- [convergence of the cubic Newton–Schulz iteration](../tendsto-polar-newton-schulz-iterate-of-c.md), which states item 2 from a compact singular value decomposition with every positive singular value in $(0, \sqrt{3})$, rank $0$ included;
+- [the normalized start](../polar-newton-schulz-normalized.md), which states item 3 for a nonzero matrix;
+- [the worst-case error of an odd polynomial](../odd-polar-polynomial-eval-worst-case.md), which states item 4 and that both maxima are attained;
+- [the scalar iteration outside $(0, \sqrt{3})$](../polar-newton-schulz-scalar-outside-basin.md), which states that this interval is sufficient but not necessary for the scalar iteration to converge to $1$, with the starting values $x^*$ and $9/5 = 1.8$ used above;
+- [the error after finitely many steps](../odd-polar-polynomial-eval-iterate-error.md), which states, for rank at least $1$, that the spectral error is the largest of the errors $|1 - p^{\circ T}(\sigma_i)|$;
+- [convergence of the classical quintic](../tendsto-polar-classical-quintic-iterate.md), which states that its iteration converges to the polar factor when the positive singular values lie in $(0, 1]$;
+- [Jordan's printed quintic](../polar-printed-jordan-quintic-iterate-not.md), which states that its value at $1$ is $701/1000$, so that the exact iteration converges to the polar factor of no nonzero matrix.
+
 ## Depends on
 
 - [Canonical polar factor of a rectangular matrix](../polar-decomposition-theorem/rectangular-polar-factor.md)
