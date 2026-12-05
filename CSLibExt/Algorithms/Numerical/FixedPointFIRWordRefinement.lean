@@ -23,9 +23,11 @@ The integer fixed-point FIR filter of
 `CSLibExt.Algorithms.Numerical.FixedPointFIR` is implemented on signed
 two's complement words `BitVec w`, decoded by `BitVec.toInt`.
 
-Taps, inputs and the accumulator are width-`w` words. Each product and
-partial sum is formed exactly at the intermediate width `2 * w + s + 1`,
-where no value can wrap, then narrowed back to width `w` by saturation.
+Taps, inputs and the accumulator are width-`w` words. Products and
+partial sums live at the intermediate width `2 * w + s + 1`, where no
+value can wrap. The product is formed exactly and rounded at wide
+precision. The accumulator is added to the unsaturated rounded product;
+only the resulting sum is saturated back to width `w`.
 Rounding adds `2 ^ s / 2` one bit wider than the intermediate width, so
 the addition cannot wrap, and shifts right arithmetically by `s`. The
 range test compares against the sign-extended `BitVec.intMin w` and
@@ -33,6 +35,9 @@ range test compares against the sign-extended `BitVec.intMin w` and
 match the integer fold.
 
 ## Main results
+
+Every result except `toInt_wordRoundHalfUpShift` assumes a positive word
+width, `1 ≤ w`.
 
 * `toInt_wordRoundHalfUpShift`: word rounding decodes to the integer
   round half up for every intermediate word.
@@ -135,7 +140,8 @@ noncomputable def decodeWord {w : ℕ} (s : ℕ) (v : BitVec w) : ℝ :=
 
 /-! ### Per-operation decoding -/
 
-/-- `Int.bmod` is the identity on the signed range of width `W`. -/
+/-- For `1 ≤ W`, `Int.bmod` is the identity on the signed range of width
+`W`. -/
 private theorem bmod_eq_of_signed_range {W : ℕ} (hW : 1 ≤ W) {n : ℤ}
     (hlo : -(2 : ℤ) ^ (W - 1) ≤ n) (hhi : n < (2 : ℤ) ^ (W - 1)) :
     n.bmod ((2 : ℕ) ^ W) = n := by
@@ -168,7 +174,7 @@ theorem toInt_widen (w s : ℕ) (v : BitVec w) :
   unfold wideWidth
   omega
 
-/-- The wide bounds decode to the signed code range. -/
+/-- For `1 ≤ w`, the wide bounds decode to the signed code range. -/
 private theorem toInt_wideMin (w s : ℕ) (hw : 1 ≤ w) :
     (wideMin w s).toInt = SaturatingRoundHalfUp.signedMinCode w := by
   unfold wideMin SaturatingRoundHalfUp.signedMinCode
@@ -182,7 +188,8 @@ private theorem toInt_wideMax (w s : ℕ) (hw : 1 ≤ w) :
   rw [toInt_widen]
   exact BitVec.toInt_intMax
 
-/-- Narrowing is exact when the value is in the signed width-`w` range. -/
+/-- For `1 ≤ w`, narrowing is exact when the value is in the signed
+width-`w` range. -/
 private theorem toInt_setWidth_of_mem (w s : ℕ) (hw : 1 ≤ w)
     (v : BitVec (wideWidth w s))
     (h1 : SaturatingRoundHalfUp.signedMinCode w ≤ v.toInt)
@@ -210,8 +217,8 @@ private theorem toInt_setWidth_of_mem (w s : ℕ) (hw : 1 ≤ w)
     exact (Int.bmod_bmod_of_dvd hdvd).symm
   rw [hbb, hbmod]
 
-/-- Narrowing by one bit is exact when the value fits the narrower signed
-range. -/
+/-- For `1 ≤ W`, narrowing by one bit is exact when the value fits the
+narrower signed range. -/
 private theorem toInt_setWidth_succ {W : ℕ} (hW : 1 ≤ W) (v : BitVec (W + 1))
     (hlo : -(2 : ℤ) ^ (W - 1) ≤ v.toInt) (hhi : v.toInt < (2 : ℤ) ^ (W - 1)) :
     (v.setWidth W).toInt = v.toInt := by
@@ -335,7 +342,7 @@ private theorem setWidth_widen (w s : ℕ) (acc : BitVec w) :
   · rw [ite_eq_right hmsb, Nat.add_zero]
     exact Nat.mod_eq_of_lt acc.isLt
 
-/-- The intermediate product is the exact integer product. -/
+/-- For `1 ≤ w`, the intermediate product is the exact integer product. -/
 theorem toInt_wordProduct (w s : ℕ) (hw : 1 ≤ w) (hk xk : BitVec w) :
     (wordProduct w s hk xk).toInt = hk.toInt * xk.toInt := by
   unfold wordProduct
@@ -408,16 +415,16 @@ theorem toInt_wordRoundHalfUpShift (w s : ℕ) (n : BitVec (wideWidth w s)) :
   rw [toInt_setWidth_succ (wideWidth_ge_one w s) _
     (by rw [hK, hshift]; exact hrlo) (by rw [hK, hshift]; omega), hshift]
 
-/-- Rounding the intermediate product decodes to the integer rounding of
-the integer product. -/
+/-- For `1 ≤ w`, rounding the intermediate product decodes to the integer
+rounding of the integer product. -/
 theorem toInt_wordRoundHalfUpShift_wordProduct (w s : ℕ) (hw : 1 ≤ w)
     (hk xk : BitVec w) :
     (wordRoundHalfUpShift w s (wordProduct w s hk xk)).toInt
       = roundHalfUpShift s (hk.toInt * xk.toInt) := by
   rw [toInt_wordRoundHalfUpShift, toInt_wordProduct w s hw]
 
-/-- The word range test is the integer range test against the signed
-width-`w` code range. -/
+/-- For `1 ≤ w`, the word range test is the integer range test against the
+signed width-`w` code range. -/
 theorem outOfRange_eq (w s : ℕ) (hw : 1 ≤ w) (v : BitVec (wideWidth w s)) :
     outOfRange w s v
       = (decide (v.toInt < SaturatingRoundHalfUp.signedMinCode w) ||
@@ -429,8 +436,8 @@ theorem outOfRange_eq (w s : ℕ) (hw : 1 ≤ w) (v : BitVec (wideWidth w s)) :
   unfold outOfRange
   rw [e1, e2, hmin, hmax]
 
-/-- Saturating narrowing decodes to integer saturation into the signed
-width-`w` code range, for every intermediate word. -/
+/-- For `1 ≤ w`, saturating narrowing decodes to integer saturation into
+the signed width-`w` code range, for every intermediate word. -/
 theorem toInt_saturateWord (w s : ℕ) (hw : 1 ≤ w) (v : BitVec (wideWidth w s)) :
     (saturateWord w s v).toInt
       = saturate (SaturatingRoundHalfUp.signedMinCode w)
@@ -494,8 +501,8 @@ theorem toInt_saturateWord (w s : ℕ) (hw : 1 ≤ w) (v : BitVec (wideWidth w s
 
 /-! ### Fold-step refinement -/
 
-/-- **Step refinement.** For every accumulator word, flag and pair of
-operand words, the word step decodes to the integer step on the decoded
+/-- **Step refinement.** For `1 ≤ w` and every accumulator word, flag and
+pair of operand words, the word step decodes to the integer step on the decoded
 operands, and the two overflow flags are equal. -/
 theorem wordStep_refines (w s : ℕ) (hw : 1 ≤ w) (acc : BitVec w) (flag : Bool)
     (hk xk : BitVec w) :
@@ -567,8 +574,8 @@ theorem wordStep_refines (w s : ℕ) (hw : 1 ≤ w) (acc : BitVec w) (flag : Boo
   · rw [wfst, ffst, toInt_saturateWord w s hw, hraw, hRnd]
   · rw [wsnd, fsnd, outOfRange_eq w s hw, outOfRange_eq w s hw, hraw, hRnd]
 
-/-- **Agreement with the core signed-overflow predicate.** When the
-rounded product fits in width `w`, the partial-sum range test is
+/-- **Agreement with the core signed-overflow predicate.** For `1 ≤ w`,
+when the rounded product fits in width `w`, the partial-sum range test is
 `BitVec.saddOverflow` of the width-`w` accumulator and the narrowed
 product. -/
 theorem outOfRange_add_eq_saddOverflow (w s : ℕ) (hw : 1 ≤ w) (acc : BitVec w)
@@ -620,8 +627,8 @@ theorem outOfRange_add_eq_saddOverflow (w s : ℕ) (hw : 1 ≤ w) (acc : BitVec 
       ↔ (2 : ℤ) ^ (w - 1) - 1 < acc.toInt + prod.toInt := by omega
   simp only [hiff, Bool.or_comm]
 
-/-- **A clean step is the width-`w` word sum.** When neither the rounded
-product nor the width-`w` accumulation overflows, the step's word is the
+/-- **A clean step is the width-`w` word sum.** For `1 ≤ w`, when neither
+the rounded product nor the width-`w` accumulation overflows, the step's word is the
 plain width-`w` sum of the accumulator and the narrowed rounded product,
 and the flag is unchanged. -/
 theorem wordStep_eq_add_of_no_overflow (w s : ℕ) (hw : 1 ≤ w) (acc : BitVec w)
@@ -658,7 +665,7 @@ theorem wordStep_eq_add_of_no_overflow (w s : ℕ) (hw : 1 ≤ w) (acc : BitVec 
 
 /-! ### Full-fold refinement -/
 
-/-- **Fold refinement.** At every prefix length the word fold decodes to
+/-- **Fold refinement.** For `1 ≤ w`, at every prefix length the word fold decodes to
 the integer fold on the decoded taps, and the overflow flags are equal. -/
 theorem wordFold_refines (w s : ℕ) (hw : 1 ≤ w) (h x : ℕ → BitVec w) (n : ℕ) :
     (wordFold w s h x n).1.toInt
@@ -680,7 +687,7 @@ theorem wordFold_refines (w s : ℕ) (hw : 1 ≤ w) (h x : ℕ → BitVec w) (n 
     rw [e, firFold_succ, ← ih1, ← ih2]
     exact wordStep_refines w s hw _ _ _ _
 
-/-- **Filter refinement.** The `m`-tap word filter's output decodes to the
+/-- **Filter refinement.** For `1 ≤ w`, the `m`-tap word filter's output decodes to the
 integer filter's output on the decoded taps, and the overflow flags are
 equal. -/
 theorem wordCode_refines {m : ℕ} (w s : ℕ) (hw : 1 ≤ w) (hc xc : Fin m → BitVec w) :
@@ -712,7 +719,7 @@ theorem wordCode_refines {m : ℕ} (w s : ℕ) (hw : 1 ≤ w) (hc xc : Fin m →
 
 /-! ### Composed guarantee -/
 
-/-- **Headline.** The word filter refines the integer filter (decoded
+/-- **Headline.** For `1 ≤ w`, the word filter refines the integer filter (decoded
 output and overflow flag), and when its flag is clear and the real
 inputs and coefficients are within half a step of their decoded words,
 its decoded output obeys the ordered dot-product bound with zero
