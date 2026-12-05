@@ -1,8 +1,7 @@
 # Stokes' theorem for rectangle currents
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom, with
-a preorder $\leq$ compatible with its ring structure satisfying the integration axiom, with
-$\mathcal E$ stably cartesian closed.
+a preorder $\leq$ compatible with its ring structure satisfying the integration axiom.
 For $a_1\leq b_1,\dots,a_n\leq b_n$, the geometric boundary of the rectangle current
 $\Gamma=[a_1,b_1]\times\dots\times[a_n,b_n]$ agrees with its boundary as a current:
 

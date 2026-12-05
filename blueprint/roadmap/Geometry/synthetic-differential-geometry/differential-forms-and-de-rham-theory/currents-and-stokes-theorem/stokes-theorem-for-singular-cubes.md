@@ -1,8 +1,7 @@
 # Stokes' theorem for singular cubes
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom, with
-a preorder $\leq$ compatible with its ring structure satisfying the integration axiom, with
-$\mathcal E$ stably cartesian closed.
+a preorder $\leq$ compatible with its ring structure satisfying the integration axiom.
 For every object $M$, every $R$-valued $(n-1)$-form $\theta$ on microcubes of $M$ and every map
 $f:I^n\to M$,
 
