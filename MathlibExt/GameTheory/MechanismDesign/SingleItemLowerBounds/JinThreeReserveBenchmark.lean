@@ -16,25 +16,33 @@ public import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinThr
 /-! # The best anonymous reserve revenue in Jin et al.'s three-buyer instance
 
 The three buyers of Jin, Lu, Tang and Xiao's instance (`jinThreeLaws`) are an equal-revenue buyer
-`TRI(∞)`, a triangular buyer with top value `v₁ = 1.5699` and a buyer with the fixed value `v₂`,
-the root of the reserve equation. Both finite tops earn exactly `1`
+`TRI(∞)`, a triangular buyer with top value `v₁ = 1.5699` and `q₁ = 1 / v₁²`, and a buyer with
+the fixed value `v₂ = jinThreeV₂`. The paper chooses `v₁ ≈ 1.5699` and takes `v₂` to be the root
+of its reserve equation, `v₂ ≈ 0.8399`; here `v₁` is that printed decimal taken as exact, and
+`jinThreeV₂` is a root chosen in the bracket `(0.83985, 0.83995)` (`exists_jinThreeRoot`).
+Uniqueness of the root is neither proved nor used. Both finite tops earn exactly `1`
 (`jinThree_reserveRevenue_v₁`, `jinThree_reserveRevenue_v₂`), so by the location theorem for
-such buyers:
+such buyers (Lemma 9 extended to point masses and one limiting buyer, see
+`anonymousReserveBenchmark_eq_tops_max_one`):
 
-* `jinThree_anonymousReserveBenchmark_eq`: the anonymous reserve benchmark is exactly `1`;
+* `jinThree_anonymousReserveBenchmark_eq`: the anonymous reserve benchmark, the supremum over
+  every reserve `r ≥ 0`, is exactly `1`;
 * `jinThree_anonymousReserveRevenue_v₁`, `jinThree_anonymousReserveRevenue_v₂`: it is attained at
   both finite tops;
-* `jinThree_anonymousReserveRevenue_of_gt_top`, `jinThree_anonymousReserveRevenue_lt_one`: above
-  `v₁` the second-highest value never exceeds the reserve (`jinThree_secondTail_eq_zero`), but the
-  equal-revenue buyer still buys alone and the reserve `r` earns `r / (r + 1)`, strictly less
-  than `1`.
+* `jinThree_anonymousReserveRevenue_of_gt_top`, `jinThree_anonymousReserveRevenue_lt_one`:
+  strictly above `v₁` the second-highest value almost surely does not exceed the reserve
+  (`jinThree_secondTail_eq_zero`), so almost surely the equal-revenue buyer is the only possible
+  winner. It accepts `r` with probability `1 / (r + 1)` (the shifted equal-revenue law, not the
+  classical Pareto law), so the expected receipt is `r / (r + 1)`, strictly less than `1`.
 
-This is the statement `AR = 1` in the proof of Theorem 3 of Jin et al., with the tail above all
-tops, where the paper writes `AR(v₀) = AR(∞) = 1`, a limit that no reserve attains.
+This is the statement `AR = 1` in the proof of Theorem 3 of Jin et al. The paper also writes
+`AR(v₀) = AR(∞) = 1` for the limiting buyer; here that is the limit of `r / (r + 1)` as
+`r → ∞`, which no reserve strictly above the greatest finite top `v₁` attains. The global
+maximum `1` itself is attained, at both finite tops.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3, and Lemma 9 of the
-author version arXiv:1804.00480v2 (2020).
+*SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3, and Lemma 9 (proof
+in Appendix E) of the author version arXiv:1804.00480v2 (2020).
 -/
 
 open MeasureTheory Set
@@ -80,14 +88,19 @@ private theorem jinThree_benchmark_and_tail :
     (c := jinThreeV₂) triangularInfLaw_isLaw jinThreeV₂_nonneg jinThreeV₂_lt_top
     jinThree_anonymousReserveRevenue_v₁ jinThree_anonymousReserveRevenue_v₂
 
-/-- **The best anonymous reserve revenue is exactly `1`.** -/
+/-- **The best anonymous reserve revenue for the three-buyer product law is `1`.** This is the
+supremum of the expected second-price receipts over all reserves `r ≥ 0`.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (`AR = 1`). Here
+`v₁ = 15699/10000` and `v₂` is a chosen root in `(0.83985, 0.83995)`. -/
 theorem jinThree_anonymousReserveBenchmark_eq :
     anonymousReserveBenchmark jinThreeLaws = ENNReal.ofReal 1 := by
   rw [ENNReal.ofReal_one]
   exact jinThree_benchmark_and_tail.1
 
-/-- Above every top the reserve `r` earns `r / (r + 1)`: the second-highest value never exceeds
-`r`, but the equal-revenue buyer still buys alone. -/
+/-- Strictly above every finite top (`r > v₁`) the expected receipt of the reserve `r` is
+`r / (r + 1)`: almost surely the equal-revenue buyer is the only possible winner, and it accepts
+`r` with probability `1 / (r + 1)`. -/
 theorem jinThree_anonymousReserveRevenue_of_gt_top {r : ℝ} (hr : 15699 / 10000 < r) :
     anonymousReserveRevenue jinThreeLaws r = ENNReal.ofReal (r / (r + 1)) :=
   anonymousReserveRevenue_eq_of_lt_tops_of_unique
@@ -99,7 +112,7 @@ theorem jinThree_anonymousReserveRevenue_of_gt_top {r : ℝ} (hr : 15699 / 10000
       · exact hr
       · linarith [jinThreeV₂_mem.2]
 
-/-- Every reserve above `v₁` earns strictly less than the benchmark `1`. -/
+/-- Every reserve strictly above `v₁` earns strictly less than the benchmark `1`. -/
 theorem jinThree_anonymousReserveRevenue_lt_one {r : ℝ} (hr : 15699 / 10000 < r) :
     anonymousReserveRevenue jinThreeLaws r < 1 :=
   jinThree_benchmark_and_tail.2 r hr
