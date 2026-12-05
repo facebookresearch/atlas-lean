@@ -38,43 +38,18 @@ Theorem 1 uses the paper's Definition 1 and Section 1:
 -/
 module
 
+public import MathlibExt.NumberTheory.DucciLengthCoprime
+
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.DucciSequence
 public import MathlibExt.NumberTheory.DucciCoefficientReduction
+public import MathlibExt.NumberTheory.DucciCoefficientVanishing
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.DucciWanted
-
-/-- **Vanishing of Ducci coefficients modulo $p$.** For integers $N \ge 1$, $r \ge 0$ and $s \ge 1$
-write $a^{(N)}_{r,s} = \sum_{0 \le j \le r,\ j \equiv s - 1 \ (\mathrm{mod}\ N)} \binom{r}{j}$ for
-the Ducci coefficients of length $N$. Let $p$ be a prime, let $k \ge 0$ and $n_1 \ge 2$ be
-integers, and let $n = p^k n_1$. Let $c \ge 1$, and let $s$ be an integer with $1 \le s \le n$
-that is not of the form $b\,p^k + 1$ with $0 \le b < n_1$. Then
-$a^{(n)}_{c p^k, s} \equiv 0 \pmod{p}$.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-Lemma 3. -/
-theorem_wanted ducciCoeff_vanish_mod (p k n1 c s : ℕ)
-    (hp : p.Prime) (hn1 : 2 ≤ n1) (hc : 1 ≤ c)
-    (hs1 : 1 ≤ s) (hs2 : s ≤ p ^ k * n1)
-    (hs : ¬ ∃ b : ℕ, b < n1 ∧ s = b * p ^ k + 1) :
-    ((ducciCoeff (p ^ k * n1) (c * p ^ k) s : ℤ) : ZMod p) = 0
-
-/-- **Theorem 1 (1)**: for even `n` and `m ≥ 2` with
-`gcd(n, m) = 1`, `L_m(n) = 1`.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-INTEGERS 26 (2026), Article A17, Theorem 1, part 1 (`integers-2026-A17-thm-1`). The
-hypothesis `m ≥ 2` is added: for `m = 1` the basic tuple
-is `0`, already in its cycle, so `L_1(n) = 0`. -/
-theorem_wanted ducciMaxLength_eq_one_of_coprime (m n : ℕ) [NeZero m] [NeZero n] (hn : Even n)
-    (hm : 2 ≤ m) (hnm : Nat.Coprime n m) :
-    ducciMaxLength m n = 1
 
 /-- **Theorem 1 (3)**: for even `n = p^k n₁` and
 `m = p^l m₁` with `p` prime, `k, l ≥ 1`,
