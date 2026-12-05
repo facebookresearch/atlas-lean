@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Tactic.Linarith
 
-/-! # Revenue is at most expected virtual surplus (several independent buyers)
+/-! # Expected payment is bounded by endpoint terms plus positive virtual surplus
 
 Finitely many buyers have independent values with arbitrary, possibly different, laws `ν i` on
 `[0, ∞)`; atoms, unbounded support and laws without a finite mean are allowed. Each law is regular
@@ -31,15 +31,16 @@ is the Bochner integral of the report slice `t ↦ x (update t i s) i`. The hypo
 `[0, ∞)`) and `hIR` (interim utility is nonnegative at almost every type) are stated in terms of
 these defined integrals.
 
-**Joint versus slice integrability.** Joint integrability makes the report slice integrable only
-at `ν i`-almost every report. At other reports, in particular reports off the support of `ν i`,
-the slice may fail to be integrable; its Bochner integral is then `0` by convention, and `hIC`
+**Joint versus slice integrability.** Joint integrability guarantees integrable slices at
+`ν i`-almost every report, not necessarily at every legal report. A problematic report may even
+belong to the support. At a nonintegrable slice the Bochner integral is `0` by convention; `hIC`
 constrains that value rather than an expected payment. The main theorems assume joint
 integrability only and hold as stated. The corollary `integral_sum_payment_le_virtualCDF_of_slices`
 adds integrability of every payment slice at every report `s ≥ 0` (the predicate
 `HasIntegrableReportSlices (Measure.pi ν) x (fun _ => Ici 0)` of the anonymous-pricing bound,
-written out); allocation slices are always integrable, being measurable with values in `[0, 1]`.
-Under it `interimAlloc` and `interimPayment` are the genuine interim expectations at every legal
+written out); allocation slices are always integrable (`integrable_allocSlice` at
+`Measure.pi ν`), being measurable with values in `[0, 1]`.
+With the extra payment-slice assumption, both interim quantities are expectations at every legal
 report, so `hIC` and `hIR` are the Bayesian incentive and participation constraints: this is the
 economic reading.
 
@@ -48,19 +49,29 @@ economic reading.
 
 `∫ ∑ i, x t i ∂(Measure.pi ν) ≤ ∑ i, r_i + E [max (0, max_i φ_i (u_i))]`,
 
-and the last expectation equals `∫_{(0, ∞)} (1 - ∏ i, D_i x) dx`, where `D_i x` is the
-probability that `φ_i (u_i) ≤ x` (`virtualLaw R_i` of `Iic x`, the right-continuous distribution
-function of the virtual value). Replacing `Iic x` by `Iio x` does not change the integral: the two
-differ only at the countably many atoms (`integral_one_sub_prod_virtualCDF_strict`), although the
-integrands can differ there. The bound compares each eligible mechanism with the same upper
-bound, including one endpoint term `r_i` for each buyer. No optimal-revenue supremum is
-defined or evaluated here.
+and the last expectation equals `∫_{(0, ∞)} (1 - ∏ i, D_i z) dz`, where `D_i z` is the probability
+that `φ_i (u_i) ≤ z` (`virtualLaw R_i` of the closed set `Iic z`, the right-continuous distribution
+function of the virtual value). Replacing `Iic z` by the open `Iio z` (strictly below `z`) does not
+change the integral: the two differ only at the countably many atoms
+(`integral_one_sub_prod_virtualCDF_strict`), although the integrands can differ there. The bound
+compares each eligible mechanism with the same upper bound, including one endpoint term `r_i` for
+each buyer. No optimal-revenue supremum is defined or evaluated here.
 
-**Source.** Jin, Lu, Tang and Xiao, "Tight revenue gaps among simple mechanisms"
-(arXiv:1804.00480v2), write `OPT = E [max_i φ_i (b_i)⁺] = ∫_0^∞ (1 - Φ(x)) dx` with
-`Φ = ∏ i, Φ_i` the product of the closed distribution functions of the virtual values, citing
-Myerson's revenue equivalence, for triangular instances (Appendix B, proof of Lemma 1). This file
-proves an upper bound only, for general regular laws and with the endpoint terms.
+**Sources.** R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, the
+proof of Lemma 3, equation (4.12), and §5. Equation (4.12) gives the seller's expected utility,
+for independent values with continuous positive densities on bounded intervals, in a general
+expression that also contains the seller's retention value and the bidders' revision effects.
+With independent private values and seller value zero, it motivates the identity: expected
+payments are expected virtual surplus minus the lowest types' interim utilities. In the regular
+case §5 maximizes `∑ i, c_i(t_i) p_i(t)` pointwise subject to `∑ i, p_i ≤ 1` and `p_i ≥ 0`, the
+step `sum_virtual_mul_le` here. The paper does not state the endpoint terms `r_i` or this bound
+for laws with atoms or unbounded support, which are proved here.
+
+Jin, Lu, Tang and Xiao, "Tight revenue gaps among simple mechanisms" (arXiv:1804.00480v2,
+Appendix B, proof of Lemma 1) write `OPT = E [max_i φ_i (b_i)⁺] = ∫_0^∞ (1 - Φ(x)) dx` for
+triangular instances, with `Φ = ∏ i, Φ_i` the product of the closed distribution functions of the
+virtual values. They are credited only for this product-distribution-function comparison. This
+file proves an upper bound for each mechanism, not an identification of optimal revenue.
 
 **Proof.** Bidder `i`'s expected payment is the integral of the interim payment
 (`SingleParameter.integral_eq_integral_integral_update`, joint integrability); the single-buyer
@@ -130,14 +141,9 @@ theorem aemeasurable_quantileProfile (h0 : ∀ i, ν i (Iio 0) = 0) :
       (Measure.quasiMeasurePreserving_eval _ i)
 
 omit [Fintype ι] in
-theorem revenueCurve_nonneg' (h0 : ∀ i, ν i (Iio 0) = 0) (i : ι) :
-    ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ revenueCurve (ν i) x := fun _ hx =>
-  mul_nonneg hx.1.le (quantilePrice_nonneg (h0 i) hx.1 hx.2)
-
-omit [Fintype ι] in
 theorem integrable_virtualSlope (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     (i : ι) : Integrable (virtualSlope ν i) quantileLaw :=
-  integrableOn_rightSlope (hreg i) (revenueCurve_nonneg' h0 i)
+  integrableOn_rightSlope (hreg i) fun _ hx => revenueCurve_nonneg_of_mem_Ioc (h0 i) hx
 
 theorem integrable_virtualSlope_comp (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     (i : ι) :
@@ -285,7 +291,18 @@ payment is integrable under the product law. For each bidder and almost every tr
 truthful utility is nonnegative and no report `s ≥ 0` earns more utility.
 The interim payment is zero by convention at a nonintegrable slice. Write `r_i` for the
 right limit of `R_i` at zero and `φ_i` for its right slope. Under independent uniform quantiles
-`u_i` in `(0, 1]`, expected total payment is at most `∑ i, r_i + E[max(0, max_i φ_i(u_i))]`. -/
+`u_i` in `(0, 1]`, expected total payment is at most `∑ i, r_i + E[max(0, max_i φ_i(u_i))]`.
+
+This bound holds for each mechanism with the stated hypotheses; it does not identify the optimal
+revenue.
+
+Source: R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, the proof of
+Lemma 3, equation (4.12), and §5. Equation (4.12) gives the seller's expected utility for continuous
+positive densities on bounded intervals, with the seller's retention value and the bidders' revision
+effects in its general expression; with independent private values and seller value zero it
+motivates writing payments as virtual surplus minus the lowest types' utilities, and §5 maximizes
+the virtual surplus pointwise over allocations with `∑ i, p_i ≤ 1`. The paper does not state the
+endpoint terms `r_i` or this bound for laws with atoms or unbounded support. -/
 theorem integral_sum_payment_le_virtualSurplus (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {p x : (ι → ℝ) → ι → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
@@ -335,13 +352,18 @@ theorem virtualLaw_real_Iic (i : ι) (x : ℝ) :
 
 omit [DecidableEq ι] [∀ i, IsProbabilityMeasure (ν i)] in
 /-- **Layer cake and independence.** For regular probability laws on `[0, ∞)`,
-`E [max (0, max_i φ_i (u_i))] = ∫_{(0, ∞)} (1 - ∏ i, D_i x) dx` with the closed distribution
-functions `D_i x = (virtualLaw R_i).real (Iic x)`. Neither side is identified with an optimal
-revenue. -/
+`E [max (0, max_i φ_i (u_i))] = ∫_{(0, ∞)} (1 - ∏ i, D_i z) dz` with the closed distribution
+functions `D_i z = (virtualLaw R_i).real (Iic z)`. Neither side is identified with an optimal
+revenue.
+
+Source: Jin, Lu, Tang and Xiao, "Tight revenue gaps among simple mechanisms", arXiv:1804.00480v2,
+Appendix B, proof of Lemma 1: for triangular instances they write the optimal revenue as
+`∫_0^∞ (1 - Φ(x)) dx` with `Φ` the product of the closed distribution functions of the virtual
+values. They are credited only for this product comparison. -/
 theorem integral_positiveMaxVirtual_eq [∀ i, IsProbabilityMeasure (ν i)]
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     ∫ u, positiveMaxVirtual ν u ∂(quantileProduct ι) =
-      ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic x)) := by
+      ∫ z in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic z)) := by
   rw [(integrable_positiveMaxVirtual h0 hreg).integral_eq_integral_meas_lt
     (ae_of_all _ positiveMaxVirtual_nonneg)]
   refine setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_
@@ -358,12 +380,13 @@ theorem integral_positiveMaxVirtual_eq [∀ i, IsProbabilityMeasure (ν i)]
   rw [virtualLaw_real_Iic, measureReal_def]
 
 omit [DecidableEq ι] [∀ i, IsProbabilityMeasure (ν i)] in
-/-- The strict distribution functions `(virtualLaw R_i).real (Iio x)` give the same integral over
-`(0, ∞)` as the closed ones: the integrands differ only at the countably many atoms of the virtual
-laws, though they can differ there. -/
+/-- The strict distribution functions `(virtualLaw R_i).real (Iio z)`, the probability that the
+virtual value is strictly below `z`, give the same integral over `(0, ∞)` as the closed ones
+`(virtualLaw R_i).real (Iic z)`: the integrands differ only at the countably many atoms of the
+virtual laws, though they can differ there. -/
 theorem integral_one_sub_prod_virtualCDF_strict :
-    ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic x)) =
-      ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iio x)) := by
+    ∫ z in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic z)) =
+      ∫ z in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iio z)) := by
   have hC : ∀ i, {x : ℝ | (virtualLaw (revenueCurve (ν i))) {y | x ≤ y} ≠
       (virtualLaw (revenueCurve (ν i))) {y | x < y}}.Countable := fun i =>
     countable_meas_le_ne_meas_lt (virtualLaw (revenueCurve (ν i))) id
@@ -399,7 +422,20 @@ truthful utility is nonnegative and no report `s ≥ 0` earns more utility.
 Interim payments are Bochner integrals; a nonintegrable report slice has integral zero.
 Write `r_i` for the right limit of `R_i` at zero and `D_i(z)` for the probability that
 its right slope at a uniform quantile in `(0, 1]` is at most `z`. Expected total payment is
-at most `∑ i, r_i + ∫_{(0, ∞)} (1 - ∏ i, D_i(z)) dz`. -/
+at most `∑ i, r_i + ∫_{(0, ∞)} (1 - ∏ i, D_i(z)) dz`.
+
+This bound holds for each mechanism with the stated hypotheses; it does not identify the optimal
+revenue.
+
+Source: R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, the proof of
+Lemma 3, equation (4.12), and §5. Equation (4.12) gives the seller's expected utility for continuous
+positive densities on bounded intervals, with the seller's retention value and the bidders' revision
+effects in its general expression; with independent private values and seller value zero it
+motivates writing payments as virtual surplus minus the lowest types' utilities, and §5 maximizes
+the virtual surplus pointwise over allocations with `∑ i, p_i ≤ 1`. The paper does not state the
+endpoint terms `r_i` or this bound for laws with atoms or unbounded support. The closed form
+`D_i(z)` follows the product of closed distribution functions in Jin, Lu, Tang and Xiao
+(arXiv:1804.00480v2, Appendix B), credited only for that comparison. -/
 theorem integral_sum_payment_le_virtualCDF (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {p x : (ι → ℝ) → ι → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
@@ -410,7 +446,7 @@ theorem integral_sum_payment_le_virtualCDF (h0 : ∀ i, ν i (Iio 0) = 0)
     (hIR : ∀ i, ∀ᵐ t ∂ν i,
       0 ≤ truthfulUtility (interimAlloc (Measure.pi ν) p i) (interimPayment (Measure.pi ν) x i) t) :
     ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤ ∑ i, limitAtZero (revenueCurve (ν i)) +
-      ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic x)) := by
+      ∫ z in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic z)) := by
   rw [← integral_positiveMaxVirtual_eq h0 hreg]
   exact integral_sum_payment_le_virtualSurplus h0 hreg hpm hp hfeas hx hIC hIR
 
@@ -424,7 +460,20 @@ Assume also that each payment slice is integrable at every nonnegative report. I
 payment is then an actual expectation at every such report.
 Write `r_i` for the right limit of `R_i` at zero and `D_i(z)` for the probability that
 its right slope at a uniform quantile in `(0, 1]` is at most `z`. Expected total payment is
-at most `∑ i, r_i + ∫_{(0, ∞)} (1 - ∏ i, D_i(z)) dz`. -/
+at most `∑ i, r_i + ∫_{(0, ∞)} (1 - ∏ i, D_i(z)) dz`.
+
+This bound holds for each mechanism with the stated hypotheses; it does not identify the optimal
+revenue.
+
+Source: R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58–73, the proof of
+Lemma 3, equation (4.12), and §5. Equation (4.12) gives the seller's expected utility for continuous
+positive densities on bounded intervals, with the seller's retention value and the bidders' revision
+effects in its general expression; with independent private values and seller value zero it
+motivates writing payments as virtual surplus minus the lowest types' utilities, and §5 maximizes
+the virtual surplus pointwise over allocations with `∑ i, p_i ≤ 1`. The paper does not state the
+endpoint terms `r_i` or this bound for laws with atoms or unbounded support. The closed form
+`D_i(z)` follows the product of closed distribution functions in Jin, Lu, Tang and Xiao
+(arXiv:1804.00480v2, Appendix B), credited only for that comparison. -/
 theorem integral_sum_payment_le_virtualCDF_of_slices (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {p x : (ι → ℝ) → ι → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
@@ -436,18 +485,7 @@ theorem integral_sum_payment_le_virtualCDF_of_slices (h0 : ∀ i, ν i (Iio 0) =
     (hIR : ∀ i, ∀ᵐ t ∂ν i,
       0 ≤ truthfulUtility (interimAlloc (Measure.pi ν) p i) (interimPayment (Measure.pi ν) x i) t) :
     ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤ ∑ i, limitAtZero (revenueCurve (ν i)) +
-      ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic x)) :=
+      ∫ z in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic z)) :=
   integral_sum_payment_le_virtualCDF h0 hreg hpm hp hfeas hx hIC hIR
-
-/-- For probability laws `ν i` and an allocation with measurable coordinates and values in
-`[0, 1]`, the allocation slice `t ↦ p (update t i s) i` is integrable at every report `s`, so
-allocations need no slice hypothesis. -/
-theorem integrable_allocSlice_pi {p : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
-    (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : ι) (s : ℝ) :
-    Integrable (fun t => p (Function.update t i s) i) (Measure.pi ν) :=
-  Integrable.of_bound ((hpm i).comp (measurable_update' (a := i) |>.comp
-      (measurable_id.prodMk measurable_const))).aestronglyMeasurable 1
-    (ae_of_all _ fun t => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hp _ i).1]; exact (hp _ i).2)
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

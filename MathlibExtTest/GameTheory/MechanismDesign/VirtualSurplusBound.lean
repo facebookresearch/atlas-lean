@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.VirtualSurplusBound
+import all MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound
+import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
@@ -19,11 +21,17 @@ import Mathlib.Tactic.NormNum
 /-! Tests for the multi-buyer revenue bound.
 
 **Heterogeneous buyers.** Buyer `0` has the equal-revenue law (value `1 / U`, no finite mean,
-curve `R ≡ 1`, virtual value `0`, endpoint value `1`); buyer `1` has the value `1/2` for sure
-(curve `q / 2`, virtual value `1/2`, endpoint value `0`). The mechanism offers buyer `0` price `4`
+curve `R(q) = 1` on `(0, 1]`, right limit `1` despite `R(0) = 0`, virtual value `0` almost surely);
+buyer `1` has value `1/2` for sure, with right limit `0`.
+The mechanism offers buyer `0` price `4`
 and buyer `1` price `1/2`, each with allocation probability `1/2` on acceptance. Its revenue is
 `3/4`; the bound is `1 + 1/2`. Negative control: without the endpoint terms the right side is
-`1/2 < 3/4`, so the endpoint term cannot be dropped. -/
+`1/2 < 3/4`, so the endpoint term cannot be dropped.
+
+**Irregular control.** For a two-point law the curve is not concave, its right limit at `0` is
+`0`, but `limitAtZero`, defined from the right slopes, is `-1`. A posted price that is incentive
+compatible and individually rational then exceeds the formal right side, while the right side with
+the true limit is attained. -/
 
 open Set MeasureTheory Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
@@ -32,127 +40,16 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope quantileL
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound
 
-noncomputable abbrev unif : Measure ℝ := volume.restrict (Ioc (0 : ℝ) 1)
+-- Reuse the single-buyer fixture: the same law governs both the mean and the report slices.
+open MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound
+  (pareto pareto_apply pareto_Iio_zero acceptProb_pareto isRegular_pareto
+    rightSlope_pareto limitAtZero_pareto not_integrable_id_pareto revenueCurve_pareto)
 
-instance : IsProbabilityMeasure unif := ⟨by
-  rw [Measure.restrict_apply MeasurableSet.univ, univ_inter, Real.volume_Ioc]; simp⟩
-
-/-- The equal-revenue law: the value `1 / U`. -/
-noncomputable def pareto : Measure ℝ := unif.map fun u => 1 / u
-
-theorem measurable_inv' : Measurable fun u : ℝ => 1 / u := by
-  simpa only [one_div] using measurable_inv
-
-instance : IsProbabilityMeasure pareto := by unfold pareto; infer_instance
-
-theorem pareto_apply {s : Set ℝ} (hs : MeasurableSet s) :
-    pareto s = volume ((fun u : ℝ => 1 / u) ⁻¹' s ∩ Ioc 0 1) := by
-  rw [pareto, Measure.map_apply measurable_inv' hs, Measure.restrict_apply' measurableSet_Ioc]
-
-theorem pareto_Iio_zero : pareto (Iio 0) = 0 := by
-  rw [pareto_apply measurableSet_Iio]
-  have : (fun u : ℝ => 1 / u) ⁻¹' Iio 0 ∩ Ioc 0 1 = ∅ := by
-    ext u
-    simp only [mem_inter_iff, mem_preimage, mem_Iio, mem_Ioc, mem_empty_iff_false, iff_false,
-      not_and]
-    intro h hu _
-    have : 0 < 1 / u := by positivity
-    linarith
-  rw [this, measure_empty]
-
-theorem acceptProb_pareto {c : ℝ} (hc : 1 ≤ c) : acceptProb pareto c = 1 / c := by
-  have hset : (fun u : ℝ => 1 / u) ⁻¹' Ici c ∩ Ioc 0 1 = Ioc 0 (1 / c) := by
-    ext u
-    simp only [mem_inter_iff, mem_preimage, mem_Ici, mem_Ioc]
-    constructor
-    · rintro ⟨h, hu0, _⟩
-      refine ⟨hu0, ?_⟩
-      rw [le_div_iff₀ hu0] at h
-      rw [le_div_iff₀ (by linarith)]
-      linarith
-    · rintro ⟨hu0, hu⟩
-      have hc0 : 0 < c := by linarith
-      rw [le_div_iff₀ hc0] at hu
-      refine ⟨by rw [le_div_iff₀ hu0]; linarith, hu0, ?_⟩
-      nlinarith
-  have hc0 : 0 < 1 / c := one_div_pos.2 (by linarith)
-  rw [acceptProb, measureReal_def, pareto_apply measurableSet_Ici, hset, Real.volume_Ioc,
-    sub_zero, ENNReal.toReal_ofReal hc0.le]
-
-theorem acceptProb_pareto_of_le {c : ℝ} (hc : c ≤ 1) : acceptProb pareto c = 1 := by
-  have h1 := acceptProb_pareto (le_refl (1 : ℝ))
-  have hle : acceptProb pareto 1 ≤ acceptProb pareto c := acceptProb_antitone hc
-  have := acceptProb_le_one (μ := pareto) c
-  rw [h1] at hle
-  linarith
-
-theorem quantilePrice_pareto {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
-    quantilePrice pareto q = 1 / q := by
-  have hset : {v | q ≤ acceptProb pareto v} = Iic (1 / q) := by
-    ext v
-    simp only [mem_ofPred_eq, mem_Iic]
-    rcases le_or_gt v 1 with hv | hv
-    · rw [acceptProb_pareto_of_le hv]
-      have : 1 ≤ 1 / q := by rw [le_div_iff₀ hq.1]; linarith [hq.2]
-      constructor
-      · intro _; linarith
-      · intro _; exact hq.2
-    · rw [acceptProb_pareto hv.le, le_div_iff₀ (by linarith : (0 : ℝ) < v), le_div_iff₀ hq.1,
-        mul_comm]
-  rw [quantilePrice, hset, csSup_Iic]
-
-
-/-- The equal-revenue curve is flat. -/
-theorem revenueCurve_pareto {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) : revenueCurve pareto q = 1 := by
-  rw [revenueCurve, quantilePrice_pareto hq, mul_one_div_cancel hq.1.ne']
-
-theorem isRegular_pareto : IsRegular pareto := by
-  refine ⟨convex_Ioc 0 1, fun x hx y hy a b ha hb hab => ?_⟩
-  have hz : a • x + b • y ∈ Ioc (0 : ℝ) 1 := convex_Ioc 0 1 hx hy ha hb hab
-  rw [revenueCurve_pareto hx, revenueCurve_pareto hy, revenueCurve_pareto hz, smul_eq_mul,
-    smul_eq_mul, mul_one, mul_one, hab]
-
-theorem rightSlope_pareto {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) 1) :
-    rightSlope (revenueCurve pareto) q = 0 := by
-  have hev : revenueCurve pareto =ᶠ[𝓝[Ioi q] q] fun _ => 1 := by
-    filter_upwards [Ioo_mem_nhdsGT hq.2] with x hx
-    exact revenueCurve_pareto ⟨hq.1.trans hx.1, hx.2.le⟩
-  have hd : HasDerivWithinAt (revenueCurve pareto) 0 (Ioi q) q :=
-    (hasDerivWithinAt_const q (Ioi q) (1 : ℝ)).congr_of_eventuallyEq hev
-      (revenueCurve_pareto ⟨hq.1, hq.2.le⟩)
-  exact hd.derivWithin (uniqueDiffWithinAt_Ioi q)
-
-theorem rightSlope_pareto_ae :
-    ∀ᵐ q ∂unif, rightSlope (revenueCurve pareto) q = 0 := by
-  have h1 : volume ({1} : Set ℝ) = 0 := measure_singleton 1
-  rw [ae_restrict_iff' measurableSet_Ioc]
-  filter_upwards [measure_eq_zero_iff_ae_notMem.1 h1] with q hq1 hq
-  exact rightSlope_pareto ⟨hq.1, lt_of_le_of_ne hq.2 hq1⟩
-
-/-- `r₀ = 1`, the flat value. -/
-theorem limitAtZero_pareto : limitAtZero (revenueCurve pareto) = 1 := by
-  have hint : ∫ q in (0 : ℝ)..(1 / 2), rightSlope (revenueCurve pareto) q = 0 := by
-    rw [intervalIntegral.integral_of_le (by norm_num)]
-    refine integral_eq_zero_of_ae ?_
-    rw [EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
-    have h1 : volume ({1 / 2} : Set ℝ) = 0 := measure_singleton _
-    filter_upwards [measure_eq_zero_iff_ae_notMem.1 h1] with q hq1 hq
-    exact rightSlope_pareto ⟨hq.1, by linarith [lt_of_le_of_ne hq.2 hq1]⟩
-  rw [limitAtZero, hint, sub_zero, revenueCurve_pareto ⟨by norm_num, by norm_num⟩]
-
-/-- The equal-revenue law has no finite mean. -/
-theorem not_integrable_id_pareto : ¬ Integrable (fun t : ℝ => t) pareto := by
-  intro h
-  change Integrable id _ at h
-  rw [pareto, integrable_map_measure aestronglyMeasurable_id measurable_inv'.aemeasurable] at h
-  have h' : IntegrableOn (fun u : ℝ => u⁻¹) (Ioc 0 1) := by
-    have h2 : Integrable (fun u : ℝ => u⁻¹) unif := by simpa [Function.comp, one_div] using h
-    exact h2
-  have hii : IntervalIntegrable (fun u : ℝ => u⁻¹) volume 0 1 :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).2 h'
-  rcases intervalIntegrable_inv_iff.1 hii with h0 | h0
-  · norm_num at h0
-  · exact h0 (by simp)
+-- The raw curve is constant on `(0, 1]`, the domain of raw regularity. Its assigned
+-- value at zero is not its right limit.
+example : revenueCurve pareto 0 = 0 ∧ revenueCurve pareto (1 / 2) = 1 ∧
+    limitAtZero (revenueCurve pareto) = 1 := by
+  exact ⟨by simp [revenueCurve], revenueCurve_pareto ⟨by norm_num, by norm_num⟩, limitAtZero_pareto⟩
 
 
 /-! ### Point masses -/
@@ -321,6 +218,13 @@ theorem ownAlloc_mem (v : Fin 2 → ℝ) (i : Fin 2) :
 theorem ownAlloc_feasible (v : Fin 2 → ℝ) : ∑ i, ownAlloc heights prices v i ≤ 1 := by
   rw [Fin.sum_univ_two]; unfold ownAlloc; simp [heights]; split_ifs <;> norm_num
 
+/-- Allocation slices need no hypothesis: `integrable_allocSlice` at `Measure.pi laws` gives the
+slice at any report, here the report `5` of buyer `0`. -/
+example : Integrable (fun t => ownAlloc heights prices (Function.update t 0 5) 0)
+    (Measure.pi laws) :=
+  integrable_allocSlice (μ := Measure.pi laws) (measurable_ownAlloc heights prices) ownAlloc_mem
+    0 5
+
 /-- The revenue is `3/4`. -/
 theorem revenue_example :
     ∫ v, ∑ i, ownPay heights prices v i ∂(Measure.pi laws) = 3 / 4 := by
@@ -377,8 +281,8 @@ theorem endpoint_needed :
   rw [revenue_example, virtualSurplus_example]; norm_num
 
 /-- The distribution-function form on the example: the tail integral is `1/2` as well. -/
-example : ∫ x in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
-    (revenueCurve (laws i))).real (Iic x)) = 1 / 2 := by
+example : ∫ z in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+    (revenueCurve (laws i))).real (Iic z)) = 1 / 2 := by
   rw [← integral_positiveMaxVirtual_eq laws_Iio_zero laws_isRegular, virtualSurplus_example]
 
 
@@ -479,12 +383,12 @@ instance (i : Fin 2) : IsProbabilityMeasure (paretoPair i) := by
   unfold paretoPair; infer_instance
 
 /-- A payment rule that is `0` except at the report `5` of buyer `0`, where buyer `0` pays buyer
-`1`'s value. -/
+`1`'s value. Report `5` is in the Pareto support but has zero singleton probability. -/
 noncomputable def offSupportPay (v : Fin 2 → ℝ) (i : Fin 2) : ℝ :=
   if i = 0 ∧ v 0 = 5 then v 1 else 0
 
 /-- **Control: joint integrability does not give slice integrability.** The payment is jointly
-integrable (it vanishes almost surely, the value `5` being an atomless point), but its slice at the
+integrable (it vanishes almost surely, since `{5}` has probability zero), but its slice at the
 legal report `5` is buyer `1`'s value, which has no finite mean; the totalized interim payment at
 `5` is `0`. -/
 theorem slices_control :
@@ -518,12 +422,15 @@ theorem slices_control :
       (((measurePreserving_eval paretoPair 1).integrable_comp
         aestronglyMeasurable_id).1 h)
 
-/-! ### Negative control: an irregular law
+/-! ### Control: an irregular law
 
 Value `0` with probability `3/4` and `4` with probability `1/4`. The raw curve is `4 q` on
-`(0, 1/4]` and `0` on `(1/4, 1]`: not concave. Its right slope is `4` then `0`, so the endpoint
-value computed from the slope is `-1`, and the posted price `4` (incentive compatible,
-individually rational, revenue `1`) exceeds the right side `-1 + 1 = 0`. -/
+`(0, 1/4]` and `0` on `(1/4, 1]`: not concave. Its right limit at `0` is `0`, but its right slope
+is `4` then `0`, so `limitAtZero`, computed from the slope, is `-1`. The posted price `4` is
+incentive compatible and individually rational, with revenue `1`. It equals the right side `0 + 1`
+computed with the true limit and exceeds the formal right side `-1 + 1 = 0`. The control shows
+that the formal statement needs regularity because `limitAtZero` is then the right limit, not that
+every virtual-surplus inequality fails for this law. -/
 
 noncomputable def twoAtom : Measure ℝ :=
   ENNReal.ofReal (3 / 4) • Measure.dirac 0 + ENNReal.ofReal (1 / 4) • Measure.dirac 4
@@ -652,6 +559,22 @@ theorem limitAtZero_twoAtom : limitAtZero (revenueCurve twoAtom) = -1 := by
       setIntegral_indicator_quarter (by norm_num)]
   rw [limitAtZero, hint, revenueCurve_twoAtom_high ⟨by norm_num, by norm_num⟩]; norm_num
 
+/-- The curve's actual right limit at `0` is `0`: it is `4 q` on `(0, 1/4]`. -/
+theorem tendsto_revenueCurve_twoAtom : Tendsto (revenueCurve twoAtom) (𝓝[>] 0) (𝓝 0) := by
+  have hlin : Tendsto (fun q : ℝ => 4 * q) (𝓝[>] 0) (𝓝 0) := by
+    have hc : Continuous (fun q : ℝ => 4 * q) := continuous_const.mul continuous_id
+    simpa using (hc.continuousAt (x := (0 : ℝ))).tendsto.mono_left nhdsWithin_le_nhds
+  refine hlin.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 4 by norm_num)] with q hq
+  exact (revenueCurve_twoAtom_low ⟨hq.1, hq.2.le⟩).symm
+
+/-- So the right limit `0` and the slope-defined `limitAtZero = -1` differ. -/
+example : ¬ Tendsto (revenueCurve twoAtom) (𝓝[>] 0) (𝓝 (limitAtZero (revenueCurve twoAtom))) := by
+  intro h
+  have := tendsto_nhds_unique h tendsto_revenueCurve_twoAtom
+  rw [limitAtZero_twoAtom] at this
+  norm_num at this
+
 noncomputable def onePrice : Fin 1 → ℝ := fun _ => 4
 noncomputable def oneHeight : Fin 1 → ℝ := fun _ => 1
 
@@ -681,22 +604,34 @@ theorem virtualSurplus_twoAtom :
   · rw [Set.indicator_of_mem (show q ∈ Iio (1 / 4 : ℝ) from h)]; norm_num
   · rw [Set.indicator_of_notMem (show q ∉ Iio (1 / 4 : ℝ) from h)]; simp
 
-/-- **Negative control: regularity is needed.** The law is not regular, the posted price `4`
-is incentive compatible and individually rational at every type, and its revenue `1` exceeds the
-right side `-1 + 1` of the bound. -/
-theorem regularity_needed : ¬ IsRegular twoAtom ∧
+/-- **Control: `limitAtZero` is the right limit only under regularity.** The law is not regular.
+The posted price `4` is incentive compatible against every report and individually rational at
+every type. The curve's right limit at `0` is `0`, while the slope-defined `limitAtZero` is `-1`.
+With the true limit the right side `0 + 1` equals the revenue `1`; the formal right side
+`-1 + 1 = 0` is below it, so the stated bound fails without `IsRegular`. -/
+theorem irregular_limitAtZero_control : ¬ IsRegular twoAtom ∧
     (∀ t s : ℝ, t * interimAlloc (Measure.pi fun _ : Fin 1 => twoAtom) (ownAlloc oneHeight onePrice)
         0 s - interimPayment (Measure.pi fun _ : Fin 1 => twoAtom) (ownPay oneHeight onePrice) 0 s ≤
       truthfulUtility (interimAlloc (Measure.pi fun _ : Fin 1 => twoAtom)
         (ownAlloc oneHeight onePrice) 0)
         (interimPayment (Measure.pi fun _ : Fin 1 => twoAtom) (ownPay oneHeight onePrice) 0) t) ∧
+    (∀ t : ℝ, 0 ≤ truthfulUtility (interimAlloc (Measure.pi fun _ : Fin 1 => twoAtom)
+        (ownAlloc oneHeight onePrice) 0)
+        (interimPayment (Measure.pi fun _ : Fin 1 => twoAtom) (ownPay oneHeight onePrice) 0) t) ∧
+    Tendsto (revenueCurve twoAtom) (𝓝[>] 0) (𝓝 0) ∧
+    limitAtZero (revenueCurve twoAtom) = -1 ∧
+    ∫ v, ∑ i, ownPay oneHeight onePrice v i ∂(Measure.pi fun _ : Fin 1 => twoAtom) =
+      0 + ∫ u, positiveMaxVirtual (fun _ : Fin 1 => twoAtom) u ∂(quantileProduct (Fin 1)) ∧
     ¬ (∫ v, ∑ i, ownPay oneHeight onePrice v i ∂(Measure.pi fun _ : Fin 1 => twoAtom) ≤
       ∑ i : Fin 1, limitAtZero (revenueCurve ((fun _ : Fin 1 => twoAtom) i)) +
         ∫ u, positiveMaxVirtual (fun _ : Fin 1 => twoAtom) u ∂(quantileProduct (Fin 1))) := by
-  refine ⟨not_isRegular_twoAtom, fun t s => ic_own (fun _ => zero_le_one) 0 t s, ?_⟩
-  rw [revenue_twoAtom, virtualSurplus_twoAtom]
-  simp only [Finset.univ_unique, Finset.sum_singleton, limitAtZero_twoAtom]
-  norm_num
+  refine ⟨not_isRegular_twoAtom, fun t s => ic_own (fun _ => zero_le_one) 0 t s,
+    fun t => ir_own (fun _ => zero_le_one) 0 t, tendsto_revenueCurve_twoAtom, limitAtZero_twoAtom,
+    ?_, ?_⟩
+  · rw [revenue_twoAtom, virtualSurplus_twoAtom]; norm_num
+  · rw [revenue_twoAtom, virtualSurplus_twoAtom]
+    simp only [Finset.univ_unique, Finset.sum_singleton, limitAtZero_twoAtom]
+    norm_num
 
 /-! ### Closed and strict distribution functions
 
@@ -728,10 +663,10 @@ example : 1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virt
       (revenueCurve (laws i))).real (Iic (1 / 2 : ℝ)) = 0 ∧
     1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
       (revenueCurve (laws i))).real (Iio (1 / 2 : ℝ)) = 1 ∧
-    ∫ x in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
-      (revenueCurve (laws i))).real (Iic x)) =
-    ∫ x in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
-      (revenueCurve (laws i))).real (Iio x)) := by
+    ∫ z in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+      (revenueCurve (laws i))).real (Iic z)) =
+    ∫ z in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+      (revenueCurve (laws i))).real (Iio z)) := by
   refine ⟨?_, ?_, integral_one_sub_prod_virtualCDF_strict⟩ <;>
   · rw [Fin.prod_univ_two, virtualLaw_laws_zero, virtualLaw_laws_one]
     simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iic,
@@ -794,16 +729,16 @@ info: '_private.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.0.
 #print axioms virtualSurplus_example
 
 /--
-info: '_private.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.0.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.not_integrable_id_pareto' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: '_private.MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound.0.MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound.not_integrable_id_pareto' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_integrable_id_pareto
 
 /--
-info: '_private.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.0.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.regularity_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: '_private.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.0.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.irregular_limitAtZero_control' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms regularity_needed
+#print axioms irregular_limitAtZero_control
 
 /--
 info: '_private.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.0.MathlibExtTest.GameTheory.MechanismDesign.VirtualSurplusBound.bound_example_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
