@@ -8,18 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.MechanismDesign.ThresholdChordPricing
-import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingQuarter
-import Mathlib.MeasureTheory.Measure.Dirac.Def
+public import MathlibExt.GameTheory.MechanismDesign.ThresholdChordPricing
+public import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-
 /-! Tests for the threshold/chord anonymous-pricing bound.
 
 Each block checks a mathematical claim on a concrete law, independently of the proof of the
@@ -77,12 +75,12 @@ example : quantilePrice (Measure.dirac (3 : ℝ)) 1 = 3 ∧
 
 /-! ### The uniform law on `[0, 1]` -/
 
-noncomputable abbrev unif : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
+public noncomputable abbrev unif : Measure ℝ := volume.restrict (Icc (0 : ℝ) 1)
 
-instance : IsProbabilityMeasure unif :=
+public instance instUnifProbability : IsProbabilityMeasure unif :=
   ⟨by simp [Real.volume_Icc]⟩
 
-theorem acceptProb_unif_of_mem {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
+public theorem acceptProb_unif_of_mem {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
     acceptProb unif v = 1 - v := by
   unfold acceptProb
   rw [measureReal_def, Measure.restrict_apply measurableSet_Ici]
@@ -96,7 +94,7 @@ theorem acceptProb_unif_of_mem {v : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1) :
       exact ⟨h1, hv0.trans h1, h2⟩
   rw [this, Real.volume_Icc, ENNReal.toReal_ofReal (by linarith)]
 
-theorem acceptProb_unif_of_one_lt {v : ℝ} (hv : 1 < v) : acceptProb unif v = 0 := by
+public theorem acceptProb_unif_of_one_lt {v : ℝ} (hv : 1 < v) : acceptProb unif v = 0 := by
   unfold acceptProb
   rw [measureReal_def, Measure.restrict_apply measurableSet_Ici]
   have : Ici v ∩ Icc (0 : ℝ) 1 = ∅ := by
@@ -106,7 +104,7 @@ theorem acceptProb_unif_of_one_lt {v : ℝ} (hv : 1 < v) : acceptProb unif v = 0
     linarith
   simp [this]
 
-theorem unif_Iio_zero : unif (Iio 0) = 0 := by
+public theorem unif_Iio_zero : unif (Iio 0) = 0 := by
   rw [Measure.restrict_apply measurableSet_Iio]
   have : Iio (0 : ℝ) ∩ Icc 0 1 = ∅ := by
     ext x
@@ -142,7 +140,7 @@ theorem revenueCurve_unif {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
     revenueCurve unif q = q * (1 - q) := by
   rw [revenueCurve, quantilePrice_unif hq0 hq1]
 
-theorem isRegular_unif : IsRegular unif := by
+public theorem isRegular_unif : IsRegular unif := by
   refine ⟨convex_Ioc 0 1, fun x hx y hy s t hs ht hst => ?_⟩
   have hz := convex_Ioc (0 : ℝ) 1 hx hy hs ht hst
   simp only [smul_eq_mul] at hz ⊢
@@ -180,22 +178,22 @@ example : (1 / 2 : ℝ) / 4 ≤ (1 / 2) / 2 * (1 - ∏ _i : Fin 2, unif.real (Ii
 /-! ### Heterogeneous bidders and an irrational threshold -/
 
 /-- Bidder `0` has value `√2` for sure; bidder `1` is uniform on `[0, 1]`. -/
-noncomputable def hetero : Fin 2 → Measure ℝ := ![Measure.dirac (Real.sqrt 2), unif]
+@[expose] public noncomputable def hetero : Fin 2 → Measure ℝ := ![Measure.dirac (Real.sqrt 2), unif]
 
-instance (i : Fin 2) : IsProbabilityMeasure (hetero i) := by
+public instance instHeteroProbability (i : Fin 2) : IsProbabilityMeasure (hetero i) := by
   fin_cases i <;> simp [hetero] <;> infer_instance
 
-theorem hetero_Iio_zero (i : Fin 2) : hetero i (Iio 0) = 0 := by
+public theorem hetero_Iio_zero (i : Fin 2) : hetero i (Iio 0) = 0 := by
   fin_cases i
   · exact dirac_Iio_zero (Real.sqrt_nonneg 2)
   · exact unif_Iio_zero
 
-theorem hetero_isRegular (i : Fin 2) : IsRegular (hetero i) := by
+public theorem hetero_isRegular (i : Fin 2) : IsRegular (hetero i) := by
   fin_cases i
   · exact isRegular_dirac _
   · exact isRegular_unif
 
-theorem exAnteObjective_hetero :
+public theorem exAnteObjective_hetero :
     exAnteObjective hetero ![1 / 2, 1 / 2] = Real.sqrt 2 / 2 + 1 / 4 := by
   simp only [exAnteObjective, Fin.sum_univ_two]
   simp only [hetero, Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -358,57 +356,6 @@ example : exAnteObjective (fun _ : Fin 0 => unif) (fun _ => 0) ≤ 4 * 0 :=
   exAnteObjective_le_four_mul (fun _ : Fin 0 => unif) (fun i => i.elim0) (fun i => i.elim0)
     (fun i => i.elim0) (by simp) (fun p _ => by simp)
 
-/-! ### Expected revenue under the product law, and given raw curves -/
-
-/-- The integral form on the heterogeneous instance: expected receipt at the irrational
-threshold under `Measure.pi hetero` is at least `E / 4`. -/
-theorem hetero_integral :
-    (Real.sqrt 2 / 2 + 1 / 4) / 4 ≤
-      ∫ v, anonymousReceipt ((Real.sqrt 2 / 2 + 1 / 4) / 2) v ∂Measure.pi hetero := by
-  have h := quarter_exAnteRevenue_le_expectedAnonymousRevenue hetero hetero_Iio_zero
-    hetero_isRegular (q := ![1 / 2, 1 / 2]) (fun i => by fin_cases i <;> norm_num)
-    (by simp [Fin.sum_univ_two]; norm_num)
-  rw [exAnteObjective_hetero] at h
-  exact h (by positivity)
-
-/-- Two uniform bidders: the expected receipt of price `1/4` is exactly `15/64`. -/
-example : ∫ v, anonymousReceipt (1 / 4 : ℝ) v ∂Measure.pi (fun _ : Fin 2 => unif) = 15 / 64 := by
-  rw [expectedAnonymousRevenue_eq, real_Iio_eq_one_sub_acceptProb,
-    acceptProb_unif_of_mem (by norm_num) (by norm_num)]
-  norm_num
-
-/-- A given curve realized by the uniform law: `R q = q * (1 - q)` is concave on `[0, 1]`,
-vanishes at `0`, and price `1 - q` sells with probability exactly `q`, higher prices less. -/
-theorem unif_rawCurve {q : ℝ} (hq : q ∈ Ioc (0 : ℝ) 1) :
-    ∃ v, acceptProb unif v = q ∧ (∀ w, v < w → acceptProb unif w < q) ∧
-      q * (1 - q) = v * q := by
-  refine ⟨1 - q, ?_, fun w hw => ?_, by ring⟩
-  · rw [acceptProb_unif_of_mem (by linarith [hq.2]) (by linarith [hq.1])]
-    ring
-  · rcases le_or_gt w 1 with hw1 | hw1
-    · rw [acceptProb_unif_of_mem (by linarith [hq.2]) hw1]
-      linarith
-    · rw [acceptProb_unif_of_one_lt hw1]
-      exact hq.1
-
-theorem concaveOn_unifCurve : ConcaveOn ℝ (Icc (0 : ℝ) 1) (fun q => q * (1 - q)) := by
-  refine ⟨convex_Icc 0 1, fun x _ y _ s t hs ht hst => ?_⟩
-  simp only [smul_eq_mul]
-  have ht' : t = 1 - s := by linarith
-  subst ht'
-  nlinarith [mul_nonneg (mul_nonneg hs ht) (sq_nonneg (x - y))]
-
-/-- The supremum form applied to given curves: for two uniform bidders the ex ante
-relaxation written with `R q = q * (1 - q)` is at most four times any bound on expected
-anonymous-pricing revenue. -/
-theorem unif_sSup_exAnte_le (A : ℝ)
-    (hA : ∀ p, 0 ≤ p → ∫ v, anonymousReceipt p v ∂Measure.pi (fun _ : Fin 2 => unif) ≤ A) :
-    sSup ((fun q => ∑ i, (fun _ : Fin 2 => fun x : ℝ => x * (1 - x)) i (q i)) ''
-      {q : Fin 2 → ℝ | (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1}) ≤ 4 * A :=
-  sSup_exAnte_le_four_mul_of_expectedAnonymousRevenue_le (fun _ : Fin 2 => unif)
-    (fun _ => unif_Iio_zero) (fun _ => concaveOn_unifCurve) (fun _ => by simp)
-    (fun _ _ hq => unif_rawCurve hq) hA
-
 /-! ### Sign controls for the finite steps -/
 
 /-- The threshold step `sum_filter_le_mul_le` needs `p ≥ 0`: at `p = -1`, one term with `q = 0`
@@ -497,47 +444,5 @@ info: '_private.MathlibExtTest.GameTheory.MechanismDesign.ThresholdChordPricing.
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms hetero_headline
-
-/--
-info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.revenueCurve_eq_of_acceptProb_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms revenueCurve_eq_of_acceptProb_eq
-
-/--
-info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.sSup_exAnte_le_four_mul_of_rawCurve' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms sSup_exAnte_le_four_mul_of_rawCurve
-
-/--
-info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.quarter_exAnteRevenue_le_expectedAnonymousRevenue' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms quarter_exAnteRevenue_le_expectedAnonymousRevenue
-
-/--
-info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le
-
-/--
-info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.sSup_exAnte_le_four_mul_of_expectedAnonymousRevenue_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms sSup_exAnte_le_four_mul_of_expectedAnonymousRevenue_le
-
-/--
-info: '_private.MathlibExtTest.GameTheory.MechanismDesign.ThresholdChordPricing.0.MathlibExtTest.GameTheory.MechanismDesign.ThresholdChordPricing.hetero_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms hetero_integral
-
-/--
-info: '_private.MathlibExtTest.GameTheory.MechanismDesign.ThresholdChordPricing.0.MathlibExtTest.GameTheory.MechanismDesign.ThresholdChordPricing.unif_sSup_exAnte_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#print axioms unif_sSup_exAnte_le
 
 end MathlibExtTest.GameTheory.MechanismDesign.ThresholdChordPricing
