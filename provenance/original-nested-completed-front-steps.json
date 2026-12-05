@@ -1,0 +1,12 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopSelectedStep.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedCompletedFrontSteps.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedCompletedFrontStepsClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20634",
+  "source_credit": "Uses the original selected raw fronts and endpoint completion.",
+  "validation": "Two focused Lean 4.36 producers and a semantic importer; five standard-only declaration readbacks."
+}
