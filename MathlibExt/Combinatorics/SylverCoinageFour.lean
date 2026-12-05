@@ -138,6 +138,18 @@ private lemma winning_response_ge_three {x q : ℕ} (hqo : Odd q)
   obtain ⟨a, ha⟩ := hqo
   omega
 
+private lemma winning_partner_legal {q x : ℕ} (hN : IsSylverNPosition {4, q})
+    (hP : IsSylverPPosition {4, x, q}) : x ∈ sylverLegalMoves {4, q} := by
+  intro hgen
+  have heq : AddSubmonoid.closure ({4, x, q} : Set ℕ) =
+      AddSubmonoid.closure ({4, q} : Set ℕ) := by
+    have hs : ({4, x, q} : Set ℕ) = insert x ({4, q} : Set ℕ) := by
+      ext t
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    rw [hs, closure_insert_of_mem hgen]
+  exact pPosition_not_nPosition (pPosition_of_closure_eq hP heq) hN
+
 private lemma winning_response_residue {x q : ℕ} (hx : 5 ≤ x) (hxo : Odd x)
     (hq : q ∈ sylverLegalMoves {4, x}) (hP : IsSylverPPosition {4, x, q}) :
     q ≡ x - 2 [MOD 4] := by
@@ -151,19 +163,15 @@ private lemma winning_response_residue {x q : ℕ} (hx : 5 ≤ x) (hxo : Odd x)
     · have hxgen : x ∈ AddSubmonoid.closure ({4, q} : Set ℕ) :=
         closure_shift_four (AddSubmonoid.subset_closure (by simp))
           (AddSubmonoid.subset_closure (by simp)) (by omega) hm
-      have heq : AddSubmonoid.closure ({4, x, q} : Set ℕ) =
-          AddSubmonoid.closure ({4, q} : Set ℕ) := by
-        have hs : ({4, x, q} : Set ℕ) = insert x {4, q} := by
-          ext t
-          simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-          tauto
-        rw [hs, closure_insert_of_mem hxgen]
-      exact pPosition_not_nPosition (pPosition_of_closure_eq hP heq)
-        (nPosition_four_odd hq3 hqo)
+      exact winning_partner_legal (nPosition_four_odd hq3 hqo) hP hxgen
   change q % 4 = (x - 2) % 4
   obtain ⟨a, ha⟩ := hxo
   obtain ⟨b, hb⟩ := hqo
   omega
+
+/-- The position `{4, x, q}` is the position `{4, x}` with `q` added. -/
+private lemma triple_eq_insert (x q : ℕ) : ({4, x, q} : Set ℕ) = insert q {4, x} := by
+  rw [Set.pair_comm x q, Set.insert_comm 4 q]
 
 private lemma winning_response_unique_lt {x a b : ℕ}
     (ha : a ∈ sylverLegalMoves {4, x})
@@ -183,17 +191,9 @@ private lemma winning_response_unique_lt {x a b : ℕ}
       (AddSubmonoid.subset_closure (by simp)) (by omega) hm
   have hPc : IsSylverPPosition (insert a (insert b ({4, x} : Set ℕ))) := by
     apply pPosition_of_closure_eq hPa
-    have hs : ({4, x, a} : Set ℕ) = insert a ({4, x} : Set ℕ) := by
-      ext t
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-      tauto
-    rw [hs, Set.insert_comm a b, closure_insert_of_mem hbgen]
+    rw [triple_eq_insert x a, Set.insert_comm a b, closure_insert_of_mem hbgen]
   apply pPosition_not_nPosition hPb
-  have hs : ({4, x, b} : Set ℕ) = insert b ({4, x} : Set ℕ) := by
-    ext t
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-    tauto
-  rw [hs]
+  rw [triple_eq_insert x b]
   exact .move ha' hPc
 
 private lemma existsUnique_response {x : ℕ} (hx : 5 ≤ x) (hxo : Odd x) :
@@ -205,10 +205,7 @@ private lemma existsUnique_response {x : ℕ} (hx : 5 ≤ x) (hxo : Odd x) :
     | one_mem h1 => simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at h1; omega
     | move hq hp =>
       refine ⟨_, hq, ?_⟩
-      convert hp using 1
-      ext t
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-      tauto
+      rwa [triple_eq_insert]
   refine ⟨?_, fun q hq hp => winning_response_residue hx hxo hq hp⟩
   obtain ⟨a, ha, hPa⟩ := hex
   refine ⟨a, ⟨ha, hPa⟩, ?_⟩
@@ -224,18 +221,6 @@ private lemma triple_swap (x q : ℕ) : ({4, x, q} : Set ℕ) = {4, q, x} := by
   ext t
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
   tauto
-
-private lemma winning_partner_legal {q x : ℕ} (hN : IsSylverNPosition {4, q})
-    (hP : IsSylverPPosition {4, x, q}) : x ∈ sylverLegalMoves {4, q} := by
-  intro hgen
-  have heq : AddSubmonoid.closure ({4, x, q} : Set ℕ) =
-      AddSubmonoid.closure ({4, q} : Set ℕ) := by
-    have hs : ({4, x, q} : Set ℕ) = insert x ({4, q} : Set ℕ) := by
-      ext t
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-      tauto
-    rw [hs, closure_insert_of_mem hgen]
-  exact pPosition_not_nPosition (pPosition_of_closure_eq hP heq) hN
 
 private lemma existsUnique_partner {q : ℕ} (hq : 3 < q) (hqo : Odd q) :
     ∃! x, Odd x ∧ IsSylverNPosition {4, x} ∧ IsSylverPPosition {4, x, q} := by
