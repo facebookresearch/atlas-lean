@@ -121,7 +121,8 @@ example : (rpsMatrix ![1, 2, 3] ![1, 1, 1]).det = -5 := by
 private lemma z_interior : InInterior ![1 / 2, 1 / 4, 1 / 4] := start_interior
 
 -- Every payoff at `z = (1/2, 1/4, 1/4)` is `-1/4`, so `z` is the interior rest point.
-example : rpsMatrix ![1, 2, 3] ![1, 1, 1] *ᵥ ![1 / 2, 1 / 4, 1 / 4] = ![-1 / 4, -1 / 4, -1 / 4] := by
+example :
+    rpsMatrix ![1, 2, 3] ![1, 1, 1] *ᵥ ![1 / 2, 1 / 4, 1 / 4] = ![-1 / 4, -1 / 4, -1 / 4] := by
   ext i
   fin_cases i <;> norm_num [rpsMatrix, mulVec, dotProduct, Fin.sum_univ_three]
 
