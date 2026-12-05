@@ -61,12 +61,9 @@ public theorem rectangularTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
   have ho := ZMod.card_filter_odd_val m hm
   have htwo : 2 * (m / 2) = m := by obtain ⟨t, ht⟩ := hm; omega
   have he : (univ.filter fun a : ZMod m => ¬ Odd a.val).card = m / 2 := by
-    have hp : (univ.filter fun a : ZMod m => Odd a.val).card +
-        (univ.filter fun a : ZMod m => ¬ Odd a.val).card = m := by
-      calc
-        _ = ∑ a : ZMod m, (if Odd a.val then 1 else 1 : ℕ) := by
-          simp only [Finset.sum_ite, Finset.sum_const, smul_eq_mul, mul_one]
-        _ = m := by simp
+    have hp := card_filter_add_card_filter_not (s := (univ : Finset (ZMod m)))
+      (p := fun a => Odd a.val)
+    rw [card_univ, ZMod.card] at hp
     omega
   have hs (b : ZMod n) : 2 * (∑ a : ZMod m, count a b) =
       m * (A (addOrderOf b) + B (addOrderOf b)) := by

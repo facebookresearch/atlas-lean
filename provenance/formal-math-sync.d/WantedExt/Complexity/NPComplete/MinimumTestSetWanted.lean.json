@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/MinimumTestSetWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44e46dd87bdedadb6f2b98f9a47d43c25c46f813f9df36ff6b29301a8b162d23", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `MinimumTestSetInstance`, `WellFormed`, `MinimumTestSetFeasible`, `minimumTestSetDec` to CSLibExt/Complexity/NPComplete/MinimumTestSetDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "7c82559f6a6c92527ac44cf714d5dd1a9fb03f9046259a930dc8358bd9ce731d"}
+  ]
+}
