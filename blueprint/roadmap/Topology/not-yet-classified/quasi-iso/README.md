@@ -20,3 +20,5 @@
 - [Exists iterate morphism factors ULift](exists-iterate-morphism-factors-ulift.md)
 - [Small Chain inclusion quasi Iso ULift](small-chain-inclusion-quasi-iso-ulift.md)
 - [Small Chain inclusion quasi Iso ULift of open refinement](small-chain-inclusion-quasi-iso-ulift-of.md)
+
+- [Subdivision preserves subordinate supports](singular-subdivision-support/README.md)
