@@ -71,9 +71,9 @@ her rule compares `E(V; ã = d)` with the price after a sale times `Pr(ã = d)`,
 observation is a tie, which goes to selling. When no sale has probability zero, the price after
 no sale is `ν`: the market's expectation of `ã δ̃` after no sale is read as `0`. With them, every
 equilibrium has a cutoff below `δ̄`, and in each model there is at most one equilibrium, which is
-disciplining, as Proposition 1 states. Without them, uniqueness and discipline fail, and so does
-footnote 9's claim that no restriction on beliefs is needed when `θ > 0`;
-`ExitModel.IsEquilibrium` gives examples.
+disciplining, as Admati and Pfleiderer's Proposition 1 states. Without them, uniqueness and
+discipline fail, and so does their footnote 9's claim that no restriction on beliefs is needed
+when `θ > 0`; `ExitModel.IsEquilibrium` gives examples.
 
 ## References
 
@@ -249,8 +249,8 @@ Correction: two conventions settle the events of probability zero. (1) After an 
 `ã = d` with `Pr(ã = d) = 0` she sells, as the second clause is then `0 ≤ 0`. (2) When
 `Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`. With them, every
 equilibrium has a cutoff below `δ̄`, and in each model there is at most one equilibrium, which is
-disciplining, as Proposition 1 states. Without them, uniqueness and discipline fail, and so does
-footnote 9's claim: no sale can have probability zero, and the price after it is then free.
+disciplining, as their Proposition 1 states. Without them, uniqueness and discipline fail, and so
+does footnote 9's claim: no sale can have probability zero, and the price after it is then free.
 Take `δ̃` uniform on `[0, 1]` and `θ = 1/2`. In Model B with `ω₁ = 10`, `ω₂ = 1` and `β = 1/2`,
 the manager always acting, her selling after the action (a tie:
 `E(V | ã = 1) = ν - 1/2 = ν + s E_s`) and holding after no action (`V = ν` there), and the price
