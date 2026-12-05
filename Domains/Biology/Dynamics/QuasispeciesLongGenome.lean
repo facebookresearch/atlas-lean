@@ -11,12 +11,10 @@ module
 public import Domains.Biology.Dynamics.ReplicatorMutatorSocialDilemma
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
 public import Mathlib.Analysis.Normed.Lp.lpSpace
-import Mathlib.Analysis.SpecialFunctions.Exponential
 import MathlibExt.Analysis.ODE.DiscreteDelay
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import MathlibExt.MeasureTheory.Function.ScheffeLemma
 import MathlibExt.Probability.BinomialPoissonLimit
-import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.Deriv.Prod
