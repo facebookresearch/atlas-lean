@@ -43,9 +43,13 @@ variable {ι : Type*} [Fintype ι]
 @[expose] def gatedField (f : ℝ → (ι → ℝ) → ι → ℝ) (N U : (ι → ℝ) → ι → ℝ)
     (t : ℝ) (x : ι → ℝ) (i : ι) : ℝ := f t x i + N x i * U x i
 
-/-- At a negative coordinate, the outward speed is bounded by the distance to the orthant.
-Only the value of the learned map at the current state enters the bound. -/
-theorem neg_gatedField_le {f : ℝ → (ι → ℝ) → ι → ℝ} {N U : (ι → ℝ) → ι → ℝ}
+/-- Assume that `f t` is `L`-Lipschitz and the gate `N` is `G`-Lipschitz in space, that `f t`
+points inward on every face of the nonnegative orthant (`0 ≤ f t y i` when `y ≥ 0` and `y i = 0`),
+and that the gate vanishes there (`N y i = 0`). Then at a coordinate with `x i ≤ 0`, including
+zero, the outward speed is at most `(L + G * ‖U x‖)` times the sup-norm distance from `x` to its
+coordinatewise positive part. Only the value of the learned map at the current state enters the
+bound. -/
+theorem neg_gatedField_le_of_inward_of_face_zero {f : ℝ → (ι → ℝ) → ι → ℝ} {N U : (ι → ℝ) → ι → ℝ}
     {t : ℝ} {L G : ℝ≥0} (hf : LipschitzWith L (f t)) (hN : LipschitzWith G N)
     (hin : ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, y i = 0 → 0 ≤ f t y i)
     (hface : ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, y i = 0 → N y i = 0)
@@ -114,10 +118,15 @@ private theorem neg_le_integral {a b K : ℝ} {z v d : ℝ → ℝ}
   dsimp only at hle
   linarith [mul_nonneg hK hps]
 
-/-- Every existing solution of the gated equation stays nonnegative forward on its interval.
-The spatial Lipschitz constant of the mechanistic field may depend on the compact time window;
-no Lipschitz estimate in time is required. Derivatives are taken within the solution interval. -/
-theorem gatedField_preserves_nonnegative {f : ℝ → (ι → ℝ) → ι → ℝ} {N U : (ι → ℝ) → ι → ℝ}
+/-- Take finitely many real coordinates, an order-connected time set `I` and a solution `x` of
+the gated equation on `I` (derivatives taken within `I`) that is nonnegative at a time `a ∈ I`.
+Assume that the mechanistic field `f t` is Lipschitz in space with a constant uniform on each
+compact time subinterval of `I` (no Lipschitz estimate in time is required), that it points
+inward on every face of the nonnegative orthant, that the gate `N` and the learned map `U` are
+Lipschitz, and that the gate vanishes on those faces (`N y i = 0` when `y ≥ 0` and `y i = 0`).
+Then `x b` is nonnegative at every later time `b ∈ I`. -/
+theorem gatedField_preserves_nonnegative_of_inward_of_face_zero
+    {f : ℝ → (ι → ℝ) → ι → ℝ} {N U : (ι → ℝ) → ι → ℝ}
     {I : Set ℝ} (hI : OrdConnected I)
     (hf : ∀ a ∈ I, ∀ b ∈ I, a ≤ b → ∃ L, ∀ t ∈ Icc a b, LipschitzWith L (f t))
     (hin : ∀ t ∈ I, ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, y i = 0 → 0 ≤ f t y i)
@@ -150,7 +159,8 @@ theorem gatedField_preserves_nonnegative {f : ℝ → (ι → ℝ) → ι → �
         (Icc_mem_nhds hr.1 hr.2)
     · intro r hr hneg
       have hr' := hsub' ⟨hr.1.le, hr.2.le⟩
-      exact (neg_gatedField_le (hL r hr') hN (hin r (hsub hr')) hface (x r) i hneg.le).trans
+      exact (neg_gatedField_le_of_inward_of_face_zero (hL r hr') hN (hin r (hsub hr')) hface
+          (x r) i hneg.le).trans
         (mul_le_mul_of_nonneg_right
           (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hmax hr') G.coe_nonneg)) (hv₀ r))
   have hvle (t : ℝ) (ht : t ∈ Icc a b) : v t ≤ K * ∫ r in a..t, v r := by
@@ -173,8 +183,11 @@ theorem gatedField_preserves_nonnegative {f : ℝ → (ι → ℝ) → ι → �
   intro i
   exact (le_max_right (x b i) 0).trans_eq (congrFun he i).symm
 
-/-- A punctured limit with the other coordinates fixed suffices for the gate's face law. -/
-theorem gate_eq_zero_of_tendsto [DecidableEq ι] {N : (ι → ℝ) → ι → ℝ} {G : ℝ≥0}
+/-- For a `G`-Lipschitz (hence continuous) gate `N` and a state with `x i = 0`, if the `i`-th
+gate tends to zero as the `i`-th coordinate tends to zero with the other coordinates fixed (a
+punctured limit), then `N x i = 0`. -/
+theorem gate_eq_zero_of_lipschitzWith_of_coord_eq_zero_of_tendsto [DecidableEq ι]
+    {N : (ι → ℝ) → ι → ℝ} {G : ℝ≥0}
     (hN : LipschitzWith G N) (x : ι → ℝ) (i : ι) (hi : x i = 0)
     (hlim : Tendsto (fun r => N (Function.update x i r) i) (𝓝[≠] (0 : ℝ)) (𝓝 0)) :
     N x i = 0 := by
@@ -183,9 +196,15 @@ theorem gate_eq_zero_of_tendsto [DecidableEq ι] {N : (ι → ℝ) → ι → �
   have h := tendsto_nhds_unique ((hc.tendsto 0).mono_left nhdsWithin_le_nhds) hlim
   simpa only [← hi, Function.update_eq_self] using h
 
-/-- Source-limit form: as the selected coordinate tends to zero with the others fixed, its
-corresponding gate tends to zero. Continuity recovers the value on the face. -/
-theorem gatedField_preserves_nonnegative_of_tendsto [DecidableEq ι]
+/-- Source-limit form, under the hypotheses of
+`gatedField_preserves_nonnegative_of_inward_of_face_zero` except the face-zero law of the gate:
+finitely many real coordinates, a solution on an order-connected `I` that is nonnegative at
+`a ∈ I`, a spatial Lipschitz bound for `f` uniform on each compact time subinterval, inward drift
+on every face, and Lipschitz `N` and `U`. Instead of `N y i = 0` on the faces, assume that for
+every state `y` the `i`-th gate tends to zero as the `i`-th coordinate tends to zero with the
+other coordinates fixed (a punctured limit); continuity of `N` recovers the face law. Then `x b`
+is nonnegative at every later time `b ∈ I`. -/
+theorem gatedField_preserves_nonnegative_of_inward_of_tendsto [DecidableEq ι]
     {f : ℝ → (ι → ℝ) → ι → ℝ} {N U : (ι → ℝ) → ι → ℝ} {I : Set ℝ} (hI : OrdConnected I)
     (hf : ∀ a ∈ I, ∀ b ∈ I, a ≤ b → ∃ L, ∀ t ∈ Icc a b, LipschitzWith L (f t))
     (hin : ∀ t ∈ I, ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, y i = 0 → 0 ≤ f t y i)
@@ -194,7 +213,8 @@ theorem gatedField_preserves_nonnegative_of_tendsto [DecidableEq ι]
     {x : ℝ → ι → ℝ} (hx : ∀ t ∈ I, HasDerivWithinAt x (gatedField f N U t (x t)) I t)
     {a : ℝ} (ha : a ∈ I) (h₀ : ∀ i, 0 ≤ x a i) :
     ∀ b ∈ I, a ≤ b → ∀ i, 0 ≤ x b i :=
-  gatedField_preserves_nonnegative hI hf hin hN hU
-    (fun y _ i hi => gate_eq_zero_of_tendsto hN y i hi (hlim y i)) hx ha h₀
+  gatedField_preserves_nonnegative_of_inward_of_face_zero hI hf hin hN hU
+    (fun y _ i hi => gate_eq_zero_of_lipschitzWith_of_coord_eq_zero_of_tendsto hN y i hi (hlim y i))
+    hx ha h₀
 
 end MathlibExt.Analysis.ODE
