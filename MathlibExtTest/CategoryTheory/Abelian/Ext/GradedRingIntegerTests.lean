@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveGradedRing
+import MathlibExt.Algebra.Homology.HomotopyCategory.InjectiveGradedRingComparison
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
@@ -114,6 +115,19 @@ example : I.gradedRingHom (1 : ⨁ n : ℕ, Ext.{0} M M n) = 1 :=
 
 example (σ : CohomologyClass I.cochainComplex I.cochainComplex (-1)) : σ = 0 :=
   I.endCohomologyClass_eq_zero_of_neg (by omega) σ
+
+example (J : InjectiveResolution M) :
+    I.modelGradedRingEquiv J (I.gradedRingEquiv (α * β)) ≠
+      I.modelGradedRingEquiv J (I.gradedRingEquiv (β * α)) := by
+  intro h
+  have h' := (I.gradedRingEquiv).injective ((I.modelGradedRingEquiv J).injective h)
+  apply actual_ends_do_not_commute
+  apply Ext.endToGradedRingHom_injective
+  simpa only [α, β, map_mul] using h'
+
+example (J : InjectiveResolution M) :
+    I.modelGradedRingHom J (1 : ⨁ n : ℤ, CohomologyClass I.cochainComplex I.cochainComplex n) = 1 :=
+  (I.modelGradedRingHom J).map_one
 
 example :
     letI := HasDerivedCategory.standard MC
