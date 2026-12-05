@@ -31,13 +31,19 @@ open MvPolynomial
 variable {σ F : Type*} [Field F]
 
 /-- A legal next line of PC, relative to the input polynomials `H` (equated to zero) and
-exactly the preceding lines `prev`. Multiplication is by a single variable; scalar linear
-combinations may reuse either premise. -/
+exactly the preceding lines `prev`. It is one of: an input polynomial in `H`; the Boolean
+axiom `X i ^ 2 - X i` of any variable `i`, legal even as a first line; a linear combination
+`C α * p + C β * q` of two earlier lines `p` and `q`, possibly the same line; or `X i * p` for
+an earlier line `p` and a variable `i`. -/
 inductive Step (H : Set (MvPolynomial σ F)) (prev : List (MvPolynomial σ F)) :
     MvPolynomial σ F → Prop where
+  /-- An input polynomial. -/
   | input {p} : p ∈ H → Step H prev p
+  /-- The Boolean axiom `X i ^ 2 - X i` of a variable. -/
   | boolean (i : σ) : Step H prev (booleanAxiom F i)
+  /-- A scalar linear combination `C α * p + C β * q` of two earlier lines. -/
   | linear {p q} (α β : F) : p ∈ prev → q ∈ prev → Step H prev (C α * p + C β * q)
+  /-- An earlier line multiplied by a variable. -/
   | mulVar (i : σ) {p} : p ∈ prev → Step H prev (X i * p)
 
 /-- Chronologically ordered sequence of valid PC lines. Append checks only the old prefix;
@@ -103,7 +109,8 @@ noncomputable def twinInputs (H : Set (MvPolynomial (σ ⊕ σ) F)) :
     Set (MvPolynomial (σ ⊕ σ) F) :=
   H ∪ Set.range (fun i : σ ↦ X (Sum.inl i) + X (Sum.inr i) - 1)
 
-/-- PCR refutability of a system written in the doubled variables. -/
+/-- A system `H` in the doubled variables is PCR-refutable if PC derives `1` from `H` together
+with every complementarity equation `xᵢ + x̄ᵢ - 1 = 0`. -/
 def PCRRefutable (H : Set (MvPolynomial (σ ⊕ σ) F)) : Prop := Refutable (twinInputs H)
 
 /-- Assigning a Boolean value and its negation to each pair satisfies complementarity.
