@@ -12,15 +12,15 @@
 
 Goods form a finite type `α`; a bundle is a `Finset α`. An explicit table lists one value per bundle, `2^|α|` entries, `2^|α| − 1` of them for nonempty bundles. A single-minded bidder writes down one nonempty request `T` and one number `v`: its value at `A` is `v` if `T ⊆ A` and `0` otherwise. That description is `|α|` membership bits and a scalar, not `2^|α|` entries.
 
-Finiteness of the goods does not make the type space finite. With a continuum of scalar values there are uncountably many single-minded types, so no injective encoding into finite bit strings exists. Complexity statements therefore fix an encoding (rational inputs in binary) or count oracle operations.
+With at least one good, fix a singleton request and vary the real scalar. This gives uncountably many reports, so no injective encoding of all reports into finite bit strings exists. With zero goods there is one table entry (the empty award), but no report with a nonempty request. Complexity statements therefore fix an encoding, such as binary rational inputs, or count oracle operations.
 
 **Library results.**
 
 - `MathlibExt.GameTheory.MechanismDesign.SingleMinded.value`: the table of a type `(T, v)`.
 - `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.card_nonempty_bundles`: `2^|α| − 1` nonempty bundles.
-- `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.bundleBits`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.bitsBundle`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.value_eq_ofBits`: the table is computed from the bits and the scalar.
+- `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.bundleBits`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.bitsBundle`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.value_eq_ofBits`: for award `A`, the entry is `v` if `A` contains the entire decoded request and `0` otherwise, including when `v` is negative.
 - `MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_eq_value_iff`: two reports give the same table iff both values are zero, or requests and values coincide.
-- `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.not_countable_types`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.not_exists_injective_list_bool`: uncountably many types, no injective finite binary code.
+- `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.not_countable_types`, `MathlibExt.GameTheory.MechanismDesign.BundleRepresentation.not_exists_injective_list_bool`: if at least one good exists and the scalar domain is uncountable, the report space is uncountable and has no injective finite binary code.
 
 ## Exercises
 
