@@ -1,6 +1,6 @@
 {
   "schema": "atlas.mathlibext-current-export-provenance.v1",
-  "file_count": 332,
+  "file_count": 287,
   "original_source_lines": 54889,
   "snapshot_manifest": "provenance/functional-analysis/operator-measure-linear/source/source-snapshot/manifest.txt",
   "historical_ledgers_retained": [
@@ -54,9 +54,9 @@
     "MathlibExt/LinearAlgebra/TensorProduct/Balanced.lean",
     "MathlibExt/LinearAlgebra/TensorProduct/Balanced/Actions.lean"
   ],
-  "installed_source_files": 332,
+  "installed_source_files": 287,
   "historical_original_source_files": 348,
-  "transferred_source_files": 16,
+  "transferred_source_files": 58,
   "transfer_custody_file": "provenance/functional-analysis/operator-measure-linear/aggregate-transfer-custody/transferred-exports.jsonl",
   "transfer_component_custody_files": [
     "provenance/functional-analysis/operator-measure-linear/aggregate-transfer-custody/fourier-transferred-exports.jsonl",
@@ -69,8 +69,8 @@
     "destination_graph_assignment": false,
     "future_identity_mapping_must_be_explicit": true
   },
-  "installed_original_source_lines": 51187,
-  "transferred_original_source_lines": 3702,
+  "installed_original_source_lines": 43315,
+  "transferred_original_source_lines": 10926,
   "historical_published_ledger_commit": "f6e18298575b8ff574728bf6a8b18bb80ecbcdcf",
   "historical_published_snapshot_files": [
     {
@@ -145,5 +145,18 @@
       "sha256": "027ac46be7a8c20afaa5325004bc3b6cb27df28b912292802fb5ee980fc77769",
       "bytes": 154946
     }
-  ]
+  ],
+  "inherited_base_source_files": 27,
+  "transferred_open_PR_source_files": 15,
+  "retired_source_files": 3,
+  "retired_original_source_lines": 648,
+  "transfer_custody_record_count": 61,
+  "transfer_custody_status_counts": {
+    "preceding_transfer_records": 16,
+    "inherited_base": 27,
+    "transferred_open_PR": 15,
+    "retired_source_custody": 3
+  },
+  "historical_source_accounting": "287 active + 58 transferred (16 earlier,27 inherited Base,15 open PR) + 3 retired =348 historical original files.",
+  "historical_original_line_accounting": "43315 active +10926 transferred +648 retired =54889 historical original lines."
 }

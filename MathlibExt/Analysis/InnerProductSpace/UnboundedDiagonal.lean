@@ -56,7 +56,7 @@ def diagonalCoordinateLinearMap : H →ₗ[𝕜] (ι → 𝕜) :=
 
 /-- **Value of a weighted basis coordinate.** Let `𝕜` be real or complex, `H` a normed
 inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar family. Write
-`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ H` and `i ∈ ι`,
+`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ H` and `i ∈ ι`,
 `diagonalCoordinateLinearMap e α x i=α_i (e.repr x)_i`. -/
 @[simp]
 theorem diagonalCoordinateLinearMap_apply (h : H) (i : ι) :
@@ -72,7 +72,7 @@ def unboundedDiagonalDomain : Submodule 𝕜 H :=
 
 /-- **Domain membership by summability of weighted coefficients.** Let `𝕜` be real or complex,
 `H` a normed inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar
-family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ H`, `x∈D_α` exactly when the
+family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ H`, `x∈D_α` exactly when the
 nonnegative series `Σ_i ‖α_i⟨e_i,x⟩‖²` is summable. -/
 theorem mem_unboundedDiagonalDomain_iff (h : H) :
     h ∈ unboundedDiagonalDomain e α ↔
@@ -91,7 +91,7 @@ def unboundedDiagonalLp : unboundedDiagonalDomain e α →ₗ[𝕜] lp (fun _ : 
 
 /-- **Coordinate of the diagonal domain's weighted vector.** Let `𝕜` be real or complex, `H` a
 normed inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar
-family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ D_α` and `i ∈ ι`,
+family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ D_α` and `i ∈ ι`,
 `(unboundedDiagonalLp e α x)_i=α_i (e.repr x)_i`. -/
 @[simp]
 theorem unboundedDiagonalLp_apply (x : unboundedDiagonalDomain e α) (i : ι) :
@@ -107,7 +107,7 @@ def unboundedDiagonal : H →ₗ.[𝕜] H :=
 
 /-- **Domain of the diagonal partial map.** Let `𝕜` be real or complex, `H` a normed
 inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar family. Write
-`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. the domain of `unboundedDiagonal e α` is exactly
+`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. The domain of `unboundedDiagonal e α` is exactly
 `unboundedDiagonalDomain e α=D_α`. -/
 @[simp]
 theorem unboundedDiagonal_domain :
@@ -115,7 +115,7 @@ theorem unboundedDiagonal_domain :
 
 /-- **Basis reconstruction of a diagonal partial-map value.** Let `𝕜` be real or complex, `H`
 a normed inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar
-family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ D_α`, `unboundedDiagonal e α
+family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ D_α`, `unboundedDiagonal e α
 x=e.repr.symm(unboundedDiagonalLp e α x)`. -/
 @[simp]
 theorem unboundedDiagonal_apply (x : unboundedDiagonalDomain e α) :
@@ -123,7 +123,7 @@ theorem unboundedDiagonal_apply (x : unboundedDiagonalDomain e α) :
 
 /-- **Weighted basis coefficient of the diagonal output.** Let `𝕜` be real or complex, `H` a
 normed inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar
-family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ D_α` and `i ∈ ι`,
+family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ D_α` and `i ∈ ι`,
 `(e.repr(unboundedDiagonal e α x))_i=α_i (e.repr x)_i`. -/
 theorem unboundedDiagonal_repr_apply (x : unboundedDiagonalDomain e α) (i : ι) :
     e.repr (unboundedDiagonal e α x) i = α i * e.repr (x : H) i := by
@@ -132,7 +132,7 @@ theorem unboundedDiagonal_repr_apply (x : unboundedDiagonalDomain e α) (i : ι)
 
 /-- **Norm-convergent Hilbert series of the diagonal operator.** Let `𝕜` be real or complex,
 `H` a normed inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar
-family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ D_α`, the vector series `Σ_i
+family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ D_α`, the vector series `Σ_i
 (α_i⟨e_i,x⟩) • e_i` has sum `unboundedDiagonal e α x` in the norm of `H`. -/
 theorem unboundedDiagonal_hasSum (x : unboundedDiagonalDomain e α) :
     HasSum (fun i => (α i * ⟪e i, (x : H)⟫_𝕜) • e i) (unboundedDiagonal e α x) := by
@@ -141,7 +141,7 @@ theorem unboundedDiagonal_hasSum (x : unboundedDiagonalDomain e α) :
 
 /-- **Series formula for a diagonal partial operator.** Let `𝕜` be real or complex, `H` a
 normed inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar
-family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for `x ∈ D_α`, `unboundedDiagonal e α
+family. Write `D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For `x ∈ D_α`, `unboundedDiagonal e α
 x=Σ' i, (α_i⟨e_i,x⟩) • e_i`. -/
 theorem unboundedDiagonal_eq_tsum (x : unboundedDiagonalDomain e α) :
     unboundedDiagonal e α x = ∑' i, (α i * ⟪e i, (x : H)⟫_𝕜) • e i :=
@@ -149,7 +149,7 @@ theorem unboundedDiagonal_eq_tsum (x : unboundedDiagonalDomain e α) :
 
 /-- **Zero diagonal weights give the whole domain.** Let `𝕜` be real or complex, `H` a normed
 inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar family. Write
-`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. when every weight is zero, `unboundedDiagonalDomain
+`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. When every weight is zero, `unboundedDiagonalDomain
 e 0=H`. -/
 @[simp]
 theorem unboundedDiagonalDomain_zero : unboundedDiagonalDomain e (0 : ι → 𝕜) = ⊤ := by
@@ -158,7 +158,7 @@ theorem unboundedDiagonalDomain_zero : unboundedDiagonalDomain e (0 : ι → �
 
 /-- **Zero diagonal weights give zero output.** Let `𝕜` be real or complex, `H` a normed
 inner-product `𝕜`-space, `e : HilbertBasis ι 𝕜 H` and `α : ι → 𝕜` any scalar family. Write
-`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. for zero weights and every vector in the resulting
+`D_α={x ∈ H : Σ_i ‖α_i⟨e_i,x⟩‖² < ∞}`. For zero weights and every vector in the resulting
 whole-space domain, `unboundedDiagonal e 0 x=0`. -/
 theorem unboundedDiagonal_zero_apply (x : unboundedDiagonalDomain e (0 : ι → 𝕜)) :
     unboundedDiagonal e (0 : ι → 𝕜) x = 0 := by

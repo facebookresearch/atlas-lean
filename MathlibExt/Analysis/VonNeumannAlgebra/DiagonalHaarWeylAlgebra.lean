@@ -74,7 +74,7 @@ def diagonalHaarLeftRegular :
 /-- **Diagonal translation as a product-group Haar operator.** Let `G` be a Hausdorff locally
 compact topological group with its Borel structure, `μ` a regular Haar measure and `H` a
 complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel topological
-product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. for `g∈G`,
+product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. For `g∈G`,
 `diagonalHaarLeftRegular μ g` is the Haar left translation of the product group at
 `(g,g)`. -/
 @[simp]
@@ -89,7 +89,7 @@ theorem diagonalHaarLeftRegular_apply (g : G) :
 /-- **Almost-everywhere diagonal translation on the Radon square.** Let `G` be a Hausdorff
 locally compact topological group with its Borel structure, `μ` a regular Haar measure and
 `H` a complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel
-topological product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. for
+topological product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. For
 `ξ∈L`, `(diagonalHaarLeftRegular μ g)ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` almost everywhere for `radonProd
 μ μ`. -/
 theorem diagonalHaarLeftRegular_ae_eq (g : G) (ξ : Lp H 2 (Measure.radonProd μ μ)) :
@@ -148,7 +148,7 @@ omit [μ.Regular] in
 /-- **Almost-everywhere second-coordinate character action.** Let `G` be a Hausdorff locally
 compact topological group with its Borel structure, `μ` a Haar measure and `H` a
 complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel topological
-product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. for `ξ∈L`,
+product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. For `ξ∈L`,
 `(diagonalHaarCharacterRepresentation μ χ)ξ(s,t)=χ(t) • ξ(s,t)` almost everywhere for the
 Radon product measure. -/
 theorem diagonalHaarCharacterRepresentation_ae_eq (χ : PontryaginDual G)
@@ -162,7 +162,7 @@ omit [μ.Regular] in
 /-- **Inverse character action on the Radon square.** Let `G` be a Hausdorff locally compact
 topological group with its Borel structure, `μ` a Haar measure and `H` a complete
 complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel topological product
-`G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. for `ξ∈L`, the
+`G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. For `ξ∈L`, the
 representation at `χ⁻¹` has almost-everywhere value `χ⁻¹(t) • ξ(s,t)`. -/
 theorem diagonalHaarInverseCharacterRepresentation_ae_eq (χ : PontryaginDual G)
     (ξ : Lp H 2 (Measure.radonProd μ μ)) :
@@ -195,7 +195,7 @@ def diagonalHaarWeylAlgebra : VonNeumannAlgebra (Lp H 2 (Measure.radonProd μ μ
 /-- **Diagonal translation belongs to its Weyl algebra.** Let `G` be a Hausdorff locally
 compact topological group with its Borel structure, `μ` a regular Haar measure and `H` a
 complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel topological
-product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. for every `g∈G`,
+product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. For every `g∈G`,
 `D_g∈diagonalHaarWeylAlgebra μ`. -/
 theorem diagonalHaarLeftRegular_mem_diagonalHaarWeylAlgebra (g : G) :
     (diagonalHaarLeftRegular (H := H) μ g :
@@ -207,7 +207,7 @@ theorem diagonalHaarLeftRegular_mem_diagonalHaarWeylAlgebra (g : G) :
 Hausdorff locally compact topological group with its Borel structure, `μ` a regular Haar
 measure and `H` a complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the
 Borel topological product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`.
-for every `χ∈PontryaginDual G`, `V_χ∈diagonalHaarWeylAlgebra μ`. -/
+For every `χ∈PontryaginDual G`, `V_χ∈diagonalHaarWeylAlgebra μ`. -/
 theorem diagonalHaarCharacterRepresentation_mem_diagonalHaarWeylAlgebra (χ : PontryaginDual G) :
     (diagonalHaarCharacterRepresentation (H := H) μ χ :
       Lp H 2 (Measure.radonProd μ μ) →L[ℂ] Lp H 2 (Measure.radonProd μ μ)) ∈
@@ -217,7 +217,7 @@ theorem diagonalHaarCharacterRepresentation_mem_diagonalHaarWeylAlgebra (χ : Po
 /-- **Diagonal Weyl containment tested by its two unitary families.** Let `G` be a Hausdorff
 locally compact topological group with its Borel structure, `μ` a regular Haar measure and
 `H` a complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel
-topological product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. for a
+topological product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. For a
 concrete von Neumann algebra `N⊆B(L)`, `diagonalHaarWeylAlgebra μ≤N` exactly when `D_g∈N`
 for all `g` and `V_χ∈N` for all `χ`. -/
 theorem diagonalHaarWeylAlgebra_le_iff
@@ -234,7 +234,7 @@ theorem diagonalHaarWeylAlgebra_le_iff
 /-- **WOT closedness of the diagonal Haar Weyl algebra.** Let `G` be a Hausdorff locally
 compact topological group with its Borel structure, `μ` a regular Haar measure and `H` a
 complete complex Hilbert space. Put `L=Lp H 2 (radonProd μ μ)` on the Borel topological
-product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. the operator
+product `G×G`, `D_g ξ(s,t)=ξ(g⁻¹s,g⁻¹t)` and `V_χ ξ(s,t)=χ(t) • ξ(s,t)`. The operator
 carrier of `diagonalHaarWeylAlgebra μ` is closed in the weak operator topology on `B(L)`. -/
 theorem diagonalHaarWeylAlgebra_isClosedWOT :
     IsClosed {T : Lp H 2 (Measure.radonProd μ μ) →WOT[ℂ] Lp H 2 (Measure.radonProd μ μ) |

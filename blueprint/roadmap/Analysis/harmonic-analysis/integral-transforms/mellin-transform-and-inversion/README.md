@@ -38,3 +38,7 @@
 ## Comparing the squares with a continuous measure
 
 - [Comparing the squares with a continuous measure](squares-measure-comparison.md)
+
+## Reduction of the product formula to one measure
+
+- [Reduction of the product formula to one measure](mellin-inv-prod-transform-eq-integral-on.md)

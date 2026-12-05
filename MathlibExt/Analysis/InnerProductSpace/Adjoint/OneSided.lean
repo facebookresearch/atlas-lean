@@ -41,7 +41,7 @@ namespace ContinuousLinearMap
 
 /-- **Bounded adjoint from completeness of the source.** Let `𝕜` be real or complex
 (`RCLike`), `E` a complete normed inner-product `𝕜`-space and `F` a normed inner-product
-`𝕜`-space, possibly incomplete. for `T : E →L[𝕜] F`, `adjointOfCompleteSource T : F →L[𝕜]
+`𝕜`-space, possibly incomplete. For `T : E →L[𝕜] F`, `adjointOfCompleteSource T : F →L[𝕜]
 E` is characterized by `⟨T†y,x⟩=⟨y,Tx⟩` for `x ∈ E`, `y ∈ F`. -/
 def adjointOfCompleteSource (T : E →L[𝕜] F) : F →L[𝕜] E :=
   (InnerProductSpace.toDual 𝕜 E).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
@@ -49,7 +49,7 @@ def adjointOfCompleteSource (T : E →L[𝕜] F) : F →L[𝕜] E :=
 
 /-- **Left inner-product identity of the one-sided adjoint.** Let `𝕜` be real or complex
 (`RCLike`), `E` a complete normed inner-product `𝕜`-space and `F` a normed inner-product
-`𝕜`-space, possibly incomplete. for bounded `T : E → F`, `x ∈ E` and `y ∈ F`,
+`𝕜`-space, possibly incomplete. For bounded `T : E → F`, `x ∈ E` and `y ∈ F`,
 `⟨adjointOfCompleteSource T y,x⟩=⟨y,Tx⟩`. -/
 theorem adjointOfCompleteSource_inner_left (T : E →L[𝕜] F) (x : E) (y : F) :
     inner 𝕜 (adjointOfCompleteSource T y) x = inner 𝕜 y (T x) := by
@@ -65,7 +65,7 @@ theorem adjointOfCompleteSource_inner_left (T : E →L[𝕜] F) (x : E) (y : F) 
 
 /-- **Right inner-product identity of the one-sided adjoint.** Let `𝕜` be real or complex
 (`RCLike`), `E` a complete normed inner-product `𝕜`-space and `F` a normed inner-product
-`𝕜`-space, possibly incomplete. for bounded `T : E → F`, `x ∈ E` and `y ∈ F`,
+`𝕜`-space, possibly incomplete. For bounded `T : E → F`, `x ∈ E` and `y ∈ F`,
 `⟨x,adjointOfCompleteSource T y⟩=⟨Tx,y⟩`. -/
 theorem adjointOfCompleteSource_inner_right (T : E →L[𝕜] F) (x : E) (y : F) :
     inner 𝕜 x (adjointOfCompleteSource T y) = inner 𝕜 (T x) y := by

@@ -64,7 +64,7 @@ variable (ν : Measure Y) [IsFiniteMeasureOnCompacts ν]
 
 /-- **Compact-support function obtained by second-coordinate integration.** Let `X` be
 Hausdorff, `Y` a topological space with a measurable structure making open sets
-measurable, and `ν` finite on compact sets. for `f∈C_c(X×Y,ℝ)`, `integralRight ν
+measurable, and `ν` finite on compact sets. For `f∈C_c(X×Y,ℝ)`, `integralRight ν
 f∈C_c(X,ℝ)` has value `x ↦ ∫ y, f(x,y) dν`. Hausdorffness of `Y` is not required for this
 value construction. -/
 def integralRight (f : C_c(X × Y, ℝ)) : C_c(X, ℝ) where
@@ -94,7 +94,7 @@ def integralRight (f : C_c(X × Y, ℝ)) : C_c(X, ℝ) where
 omit [T2Space Y] in
 /-- **Pointwise value of a coordinate integral.** Let `X` be Hausdorff, `Y` a topological
 space with a measurable structure making open sets measurable, and `ν` finite on compact
-sets. for `f∈C_c(X×Y,ℝ)` and `x∈X`, `integralRight ν f x=∫ y, f(x,y) dν`. -/
+sets. For `f∈C_c(X×Y,ℝ)` and `x∈X`, `integralRight ν f x=∫ y, f(x,y) dν`. -/
 @[simp]
 theorem integralRight_apply (f : C_c(X × Y, ℝ)) (x : X) :
     integralRight ν f x = ∫ y : Y, f (x, y) ∂ν := rfl
@@ -121,7 +121,7 @@ def integralRightPositiveLinearMap : C_c(X × Y, ℝ) →ₚ[ℝ] C_c(X, ℝ) wh
 
 /-- **Function value of the positive coordinate integral map.** Let `X` be Hausdorff, `Y` a
 topological space with a measurable structure making open sets measurable, and `ν` finite
-on compact sets. Assume `Y` is Hausdorff. for `f∈C_c(X×Y,ℝ)`,
+on compact sets. Assume `Y` is Hausdorff. For `f∈C_c(X×Y,ℝ)`,
 `integralRightPositiveLinearMap ν f=integralRight ν f`. -/
 @[simp]
 theorem integralRightPositiveLinearMap_apply (f : C_c(X × Y, ℝ)) :
@@ -155,7 +155,7 @@ def radonProd : @Measure (X × Y) (borel (X × Y)) :=
 
 /-- **Regularity of the Borel Radon product.** Let `X,Y` be locally compact Hausdorff spaces
 with their Borel measurable structures, and `μ,ν` measures finite on compact sets. Write
-`μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. the measure `μ⊗_Rν` is
+`μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. The measure `μ⊗_Rν` is
 regular, even without regularity assumptions on the factor measures. -/
 instance regular_radonProd : (radonProd μ ν).Regular := by
   unfold radonProd
@@ -163,7 +163,7 @@ instance regular_radonProd : (radonProd μ ν).Regular := by
 
 /-- **Defining iterated integral of the Borel Radon product.** Let `X,Y` be locally compact
 Hausdorff spaces with their Borel measurable structures, and `μ,ν` measures finite on
-compact sets. Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. for
+compact sets. Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. For
 `f∈C_c(X×Y,ℝ)`, `∫ f d(μ⊗_Rν)=∫ x, ∫ y, f(x,y) dν dμ`. -/
 theorem integral_radonProd (f : C_c(X × Y, ℝ)) :
     ∫ z : X × Y, f z ∂(radonProd μ ν) =

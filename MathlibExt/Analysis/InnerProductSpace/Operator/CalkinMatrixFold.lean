@@ -47,7 +47,7 @@ variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 Hilbert space with Hilbert basis `b : HilbertBasis ι ℂ H`, an index bijection `e : Fin 2 ×
 ι ≃ ι`, and `N : ℕ+`. Let `U_i b_j=b_(e(i,j))`, and obtain `S_N` from `[I]` by splitting
 each last leaf `V` into `V U_0,V U_1`. Write `q : B(H) → Q(H)` for the Calkin quotient and
-`c_i=q(S_N(i))`. for `i,j ∈ Fin N`, `c_i* c_j=I` when `i=j` and zero otherwise. -/
+`c_i=q(S_N(i))`. For `i,j ∈ Fin N`, `c_i* c_j=I` when `i=j` and zero otherwise. -/
 theorem finiteClassFamily_orthogonal (b : HilbertBasis ι ℂ H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+) (i j : Fin N) :
     star (classStarMap (H := H) (HilbertAmplification.finiteFamily b e N i)) *
@@ -100,7 +100,7 @@ def finiteMatrixFold (b : HilbertBasis ι ℂ H) (e : (Fin 2 × ι) ≃ ι) (N :
 space with Hilbert basis `b : HilbertBasis ι ℂ H`, an index bijection `e : Fin 2 × ι ≃ ι`,
 and `N : ℕ+`. Let `U_i b_j=b_(e(i,j))`, and obtain `S_N` from `[I]` by splitting each last
 leaf `V` into `V U_0,V U_1`. Write `q : B(H) → Q(H)` for the Calkin quotient and
-`c_i=q(S_N(i))`. for `X ∈ M_N(Q(H))`, `finiteMatrixFold b e N X=Σ_i,j∈Fin N c_i X_ij
+`c_i=q(S_N(i))`. For `X ∈ M_N(Q(H))`, `finiteMatrixFold b e N X=Σ_i,j∈Fin N c_i X_ij
 c_j*`. -/
 theorem finiteMatrixFold_apply (b : HilbertBasis ι ℂ H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+)
@@ -116,7 +116,7 @@ theorem finiteMatrixFold_apply (b : HilbertBasis ι ℂ H)
 with Hilbert basis `b : HilbertBasis ι ℂ H`, an index bijection `e : Fin 2 × ι ≃ ι`, and
 `N : ℕ+`. Let `U_i b_j=b_(e(i,j))`, and obtain `S_N` from `[I]` by splitting each last
 leaf `V` into `V U_0,V U_1`. Write `q : B(H) → Q(H)` for the Calkin quotient and
-`c_i=q(S_N(i))`. for `z ∈ Q(H)` and `i,j ∈ Fin N`, `(finiteMatrixFold b e N).symm z i
+`c_i=q(S_N(i))`. For `z ∈ Q(H)` and `i,j ∈ Fin N`, `(finiteMatrixFold b e N).symm z i
 j=c_i* z c_j`. -/
 theorem finiteMatrixFold_symm_apply_entry (b : HilbertBasis ι ℂ H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+) (z : CalkinAlgebra ℂ H) (i j : Fin N) :
@@ -129,7 +129,7 @@ theorem finiteMatrixFold_symm_apply_entry (b : HilbertBasis ι ℂ H)
 complex Hilbert space with Hilbert basis `b : HilbertBasis ι ℂ H`, an index bijection `e :
 Fin 2 × ι ≃ ι`, and `N : ℕ+`. Let `U_i b_j=b_(e(i,j))`, and obtain `S_N` from `[I]` by
 splitting each last leaf `V` into `V U_0,V U_1`. Write `q : B(H) → Q(H)` for the Calkin
-quotient and `c_i=q(S_N(i))`. for bounded-operator entries `X_ij ∈ B(H)`, folding the
+quotient and `c_i=q(S_N(i))`. For bounded-operator entries `X_ij ∈ B(H)`, folding the
 matrix of classes `[X_ij]` gives `q(Σ_i,j S_N(i) X_ij S_N(j)*)`. -/
 theorem finiteMatrixFold_ofMatrix_classes (b : HilbertBasis ι ℂ H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+) (X : Fin N → Fin N → (H →L[ℂ] H)) :

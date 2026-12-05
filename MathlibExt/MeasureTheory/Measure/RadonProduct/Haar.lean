@@ -58,7 +58,7 @@ variable [IsMulLeftInvariant μ] [IsMulLeftInvariant ν]
 
 /-- **Product left translation preserves the Borel Radon measure.** Let `G,K` be Hausdorff
 locally compact topological groups with their Borel structures, and `μ,ν` regular measures
-invariant under every left translation. for `a∈G×K`, `Measure.map (a*·) (radonProd μ
+invariant under every left translation. For `a∈G×K`, `Measure.map (a*·) (radonProd μ
 ν)=radonProd μ ν`. Haar positivity is not required for this invariance statement. -/
 theorem map_mulLeft_radonProd (a : G × K) :
     Measure.map (a * ·) (radonProd μ ν) = radonProd μ ν := by
@@ -94,7 +94,7 @@ instance isMulLeftInvariant_radonProd : IsMulLeftInvariant (radonProd μ ν) whe
 
 /-- **Measure-preserving product left translation.** Let `G,K` be Hausdorff locally compact
 topological groups with their Borel structures, and `μ,ν` regular measures invariant under
-every left translation. for `a∈G×K`, the map `z ↦ az` is measure preserving for `radonProd
+every left translation. For `a∈G×K`, the map `z ↦ az` is measure preserving for `radonProd
 μ ν`. -/
 theorem measurePreserving_mulLeft_radonProd (a : G × K) :
     MeasurePreserving (a * ·) (radonProd μ ν) (radonProd μ ν) :=
@@ -132,7 +132,7 @@ theorem radonProd_ne_zero : radonProd μ ν ≠ 0 := by
 
 /-- **Regular Haar measure on the Borel group product.** Let `G,K` be Hausdorff locally
 compact topological groups with their Borel structures and regular Haar measures `μ,ν`.
-the measure `radonProd μ ν` is Haar on `G×K`, with its product-topology Borel structure. -/
+The measure `radonProd μ ν` is Haar on `G×K`, with its product-topology Borel structure. -/
 instance isHaarMeasure_radonProd : (radonProd μ ν).IsHaarMeasure := by
   let : NeZero (radonProd μ ν) := ⟨radonProd_ne_zero μ ν⟩
   exact

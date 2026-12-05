@@ -70,7 +70,7 @@ theorem range_closedRangeProjection (T : H →L[ℂ] H) :
 
 /-- **Projected vector belongs to the operator range closure.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H`. Write `P_T` for the orthogonal projection onto the norm
-closure of `range T`. for every `x ∈ H`, `closedRangeProjection T x ∈ closure(range T)`. -/
+closure of `range T`. For every `x ∈ H`, `closedRangeProjection T x ∈ closure(range T)`. -/
 theorem closedRangeProjection_apply_mem (T : H →L[ℂ] H) (x : H) :
     closedRangeProjection T x ∈ T.range.topologicalClosure :=
   Submodule.starProjection_apply_mem _ _
@@ -91,7 +91,7 @@ variable {K : Type v} [NormedAddCommGroup K] [NormedSpace ℂ K]
 
 /-- **Annihilation passes to the range-closure projection.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H`. Write `P_T` for the orthogonal projection onto the norm
-closure of `range T`. for any complex normed space `K` and `B : H →L[ℂ] K`, `B∘T=0`
+closure of `range T`. For any complex normed space `K` and `B : H →L[ℂ] K`, `B∘T=0`
 implies `B∘closedRangeProjection T=0`; `K` may be incomplete. -/
 theorem comp_closedRangeProjection_eq_zero (T : H →L[ℂ] H) (B : H →L[ℂ] K)
     (hBT : B.comp T = 0) : B.comp (closedRangeProjection T) = 0 := by

@@ -50,7 +50,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
 M_*`. Let `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such
-that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. assume additionally
+that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. Assume additionally
 that `G` is a topological group. For `φ ∈ M_*` and `x ∈ M`, `g ↦ φ(α_g(x))` is continuous
 in `ℂ`. -/
 theorem continuous_normalFunctional_apply (α : NormalAction G M)
@@ -74,7 +74,7 @@ space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨�
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
 M_*`. Let `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such
-that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. assume `G` is a
+that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. Assume `G` is a
 topological group. For `x ∈ M` and `ξ ∈ H`, `g ↦ (α_g(x) : B(H))ξ` is norm-continuous in
 `H`. -/
 theorem continuous_vector_apply (α : NormalAction G M) (x : M) (ξ : H) :
@@ -129,7 +129,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
 M_*`. Let `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such
-that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. assume `G` is a
+that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. Assume `G` is a
 topological group. For fixed `x ∈ M`, the map `(g,ξ) ↦ (α_g(x) : B(H))ξ` is continuous
 from `G×H` to `H` with its Hilbert norm. -/
 theorem continuous_vector_action (α : NormalAction G M) (x : M) :

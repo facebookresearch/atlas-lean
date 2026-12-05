@@ -93,7 +93,7 @@ instance : CoeFun (PositiveNormalFunctional M) (fun _ => M → ℂ) :=
 /-- **Value of the bounded positive normal map.** Let `H` be a complete complex Hilbert space
 and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`. Let
-`φ` be a positive bounded complex-linear functional belonging to `M_*`. for `x∈M`,
+`φ` be a positive bounded complex-linear functional belonging to `M_*`. For `x∈M`,
 `φ.toContinuousLinearMap x=φ(x)`. -/
 @[simp]
 theorem toContinuousLinearMap_apply (φ : PositiveNormalFunctional M) (x : M) :
@@ -103,7 +103,7 @@ theorem toContinuousLinearMap_apply (φ : PositiveNormalFunctional M) (x : M) :
 /-- **Predual evaluation of a positive normal functional.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. Let `φ` be a positive bounded complex-linear functional belonging to `M_*`. for
+`M*`. Let `φ` be a positive bounded complex-linear functional belonging to `M_*`. For
 `x∈M`, `(φ.toNormalFunctionalSpace)(x)=φ(x)`. -/
 @[simp]
 theorem toNormalFunctionalSpace_apply (φ : PositiveNormalFunctional M) (x : M) :
@@ -113,7 +113,7 @@ theorem toNormalFunctionalSpace_apply (φ : PositiveNormalFunctional M) (x : M) 
 /-- **Agreement of positive and bounded map views.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. Let `φ` be a positive bounded complex-linear functional belonging to `M_*`. the
+`M*`. Let `φ` be a positive bounded complex-linear functional belonging to `M_*`. The
 continuous-linear map underlying `φ.toPositiveContinuousLinearMap` equals
 `φ.toContinuousLinearMap`. -/
 theorem toPositiveContinuousLinearMap_toContinuousLinearMap (φ : PositiveNormalFunctional M) :
@@ -150,7 +150,7 @@ theorem monotone (φ : PositiveNormalFunctional M) :
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
 span in the continuous dual `M*`. Let `φ` be a positive bounded complex-linear functional
-belonging to `M_*`. if `x∈M` is positive, then `φ(x)≥0` in the spectral order of `ℂ`. -/
+belonging to `M_*`. If `x∈M` is positive, then `φ(x)≥0` in the spectral order of `ℂ`. -/
 theorem apply_nonneg (φ : PositiveNormalFunctional M) (x : M) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
     letI : PartialOrder ℂ := CStarAlgebra.spectralOrder ℂ
@@ -163,7 +163,7 @@ theorem apply_nonneg (φ : PositiveNormalFunctional M) (x : M) :
 /-- **Positive normal functional from a positive bounded map.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. if a positive continuous complex-linear map `φ : M → ℂ` belongs to `M_*`,
+`M*`. If a positive continuous complex-linear map `φ : M → ℂ` belongs to `M_*`,
 `ofPositiveContinuousLinearMap M φ` bundles that map as a positive normal functional. -/
 def ofPositiveContinuousLinearMap (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -178,7 +178,7 @@ def ofPositiveContinuousLinearMap (M : VonNeumannAlgebra H) :
 /-- **Positive normal map from a monotone predual member.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. if `φ∈M_*` is monotone for the spectral orders of `M` and `ℂ`, `ofNormalFunctional M
+`M*`. If `φ∈M_*` is monotone for the spectral orders of `M` and `ℂ`, `ofNormalFunctional M
 φ` is the positive normal functional with the same bounded map. -/
 def ofNormalFunctional (M : VonNeumannAlgebra H) (φ : normalFunctionalSpace M)
     (hφ : letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -193,7 +193,7 @@ def ofNormalFunctional (M : VonNeumannAlgebra H) (φ : normalFunctionalSpace M)
 /-- **Bounded value of a monotone-predual construction.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. for monotone `φ∈M_*`, the continuous functional underlying `ofNormalFunctional M φ`
+`M*`. For monotone `φ∈M_*`, the continuous functional underlying `ofNormalFunctional M φ`
 equals `φ`. -/
 theorem toContinuousLinearMap_ofNormalFunctional (M : VonNeumannAlgebra H)
     (φ : normalFunctionalSpace M)
@@ -206,7 +206,7 @@ theorem toContinuousLinearMap_ofNormalFunctional (M : VonNeumannAlgebra H)
 /-- **Recovery of the monotone normal-space element.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. for monotone `φ∈M_*`, `(ofNormalFunctional M φ).toNormalFunctionalSpace=φ`. -/
+`M*`. For monotone `φ∈M_*`, `(ofNormalFunctional M φ).toNormalFunctionalSpace=φ`. -/
 theorem toNormalFunctionalSpace_ofNormalFunctional (M : VonNeumannAlgebra H)
     (φ : normalFunctionalSpace M)
     (hφ : letI : PartialOrder M := CStarAlgebra.spectralOrder M

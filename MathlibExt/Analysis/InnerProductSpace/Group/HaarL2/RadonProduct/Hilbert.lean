@@ -109,7 +109,7 @@ Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` o
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space, `U_R : T
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
-R` its Hilbert amplification. the linear map of `U_H` is `tensorToLp R ∘
+R` its Hilbert amplification. The linear map of `U_H` is `tensorToLp R ∘
 Completion(U_R⊗I_H)`. -/
 theorem radonProductTensorHilbertUnitary_toLinearMap :
     (radonProductTensorHilbertUnitary (H := H) μ ν).toLinearMap =
@@ -123,7 +123,7 @@ compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd 
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space, `U_R : T
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
-R` its Hilbert amplification. for `t∈T`, `ξ∈H`, `U_H(t⊗ξ)(z)=U_R(t)(z) • ξ` for `R`-almost
+R` its Hilbert amplification. For `t∈T`, `ξ∈H`, `U_H(t⊗ξ)(z)=U_R(t)(z) • ξ` for `R`-almost
 every `z`. -/
 theorem radonProductTensorHilbertUnitary_tmul_ae
     (t : UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) (ξ : H) :
@@ -153,7 +153,7 @@ compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd 
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space, `U_R : T
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
-R` its Hilbert amplification. for compact-support `f,g` and `ξ∈H`, `U_H((i_μ f⊗i_ν
+R` its Hilbert amplification. For compact-support `f,g` and `ξ∈H`, `U_H((i_μ f⊗i_ν
 g)⊗ξ)(x,y)=f(x)g(y) • ξ` almost everywhere. -/
 theorem radonProductTensorHilbertUnitary_compact_tmul_ae
     (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) (ξ : H) :
@@ -177,7 +177,7 @@ theorem radonProductTensorHilbertUnitary_compact_tmul_ae
 `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion
 into `T`, and `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space,
 `U_R : T ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H)
-≃ₗᵢ[ℂ] Lp H 2 R` its Hilbert amplification. the map `Completion(T⊗H) →
+≃ₗᵢ[ℂ] Lp H 2 R` its Hilbert amplification. The map `Completion(T⊗H) →
 CompletionCore(H,R)` is `J_R⁻¹∘U_H`, where `J_R` identifies the separated compact-support
 L² completion with `Lp H 2 R`. -/
 def radonProductHilbertCompletionUnitary :
@@ -193,7 +193,7 @@ compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd 
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space, `U_R : T
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
-R` its Hilbert amplification. for every source vector `z`, applying `J_R` to
+R` its Hilbert amplification. For every source vector `z`, applying `J_R` to
 `radonProductHilbertCompletionUnitary μ ν z` gives `U_H(z)`. -/
 theorem radonProductHilbertCompletionUnitary_toLp
     (z : UniformSpace.Completion

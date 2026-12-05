@@ -41,7 +41,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- **Bounded sesquilinear form of a CFC set coefficient.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K`,
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`,
 `normalCFCCoefficientBilin T hT s hs (h,g)=μ_(g,h)(s)`, conjugate-linear in `h` and linear
 in `g`, with bound `|F_s(h,g)|≤‖h‖‖g‖`. -/
 def normalCFCCoefficientBilin (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -51,7 +51,7 @@ def normalCFCCoefficientBilin (T : H →L[ℂ] H) (hT : IsStarNormal T)
 /-- **Value of a continuous CFC coefficient form.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K` and `g,h ∈ H`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K` and `g,h ∈ H`,
 `normalCFCCoefficientBilin T hT s hs h g=μ_(g,h)(s)`. -/
 theorem normalCFCCoefficientBilin_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) (h g : H) :
@@ -63,7 +63,7 @@ theorem normalCFCCoefficientBilin_apply (T : H →L[ℂ] H) (hT : IsStarNormal T
 /-- **Norm bound for a CFC set coefficient form.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K`, the bounded
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, the bounded
 sesquilinear form `F_s(h,g)=μ_(g,h)(s)` has bilinear operator norm at most one. -/
 theorem normalCFCCoefficientBilin_norm_le (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) :
@@ -85,7 +85,7 @@ private theorem rieszCoefficientOperator_norm_le (T : H →L[ℂ] H) (hT : IsSta
 /-- **Bounded operator representing a CFC set coefficient.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K`,
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`,
 `normalCFCCoefficientOperator T hT s=P_s` is characterized by `⟨h,P_s g⟩=μ_(g,h)(s)` for
 all `g,h`. Nonmeasurable sets have operator zero. -/
 def normalCFCCoefficientOperator (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -99,7 +99,7 @@ def normalCFCCoefficientOperator (T : H →L[ℂ] H) (hT : IsStarNormal T)
 /-- **Hilbert representation of a measurable CFC coefficient.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K`, let
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, let
 `A_s` be the bounded operator with `⟨A_s h,g⟩=μ_(g,h)(s)`. Then
 `normalCFCCoefficientOperator T hT s=A_s*`; equivalently its coefficient is `⟨h,P_s
 g⟩=μ_(g,h)(s)`. -/
@@ -113,7 +113,7 @@ theorem normalCFCCoefficientOperator_of_measurable (T : H →L[ℂ] H) (hT : IsS
 /-- **Zero CFC coefficient operator on a nonmeasurable set.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. if `s ⊆ K` is not measurable,
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. If `s ⊆ K` is not measurable,
 `normalCFCCoefficientOperator T hT s=0`. -/
 theorem normalCFCCoefficientOperator_not_measurable (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (hs : ¬ MeasurableSet s) :
@@ -123,7 +123,7 @@ theorem normalCFCCoefficientOperator_not_measurable (T : H →L[ℂ] H) (hT : Is
 /-- **Matrix coefficient of a CFC set operator.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K` and `g,h ∈ H`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K` and `g,h ∈ H`,
 `⟨h,normalCFCCoefficientOperator T hT s g⟩=μ_(g,h)(s)`. -/
 theorem normalCFCCoefficientOperator_coefficient (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) (g h : H) :
@@ -137,7 +137,7 @@ theorem normalCFCCoefficientOperator_coefficient (T : H →L[ℂ] H) (hT : IsSta
 /-- **Contraction bound for every CFC set operator.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for every set `s ⊆ K`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For every set `s ⊆ K`,
 `‖normalCFCCoefficientOperator T hT s‖≤1`, including nonmeasurable sets and the zero
 Hilbert space. -/
 theorem normalCFCCoefficientOperator_norm_le (T : H →L[ℂ] H) (hT : IsStarNormal T)

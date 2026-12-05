@@ -71,7 +71,7 @@ def isometryConjugationStarAlgHom : M →⋆ₐ[ℂ] (⊤ : VonNeumannAlgebra K)
 
 /-- **Bounded-operator value of spatial conjugation.** Let `H,K` be complete complex Hilbert
 spaces, `e : H ≃ₗᵢ[ℂ] K` a unitary equivalence and `M ⊆ B(H)` a concrete von Neumann
-algebra. for `x ∈ M`, the operator underlying `isometryConjugationStarAlgHom e M x` is
+algebra. For `x ∈ M`, the operator underlying `isometryConjugationStarAlgHom e M x` is
 `e.conjStarAlgEquiv x=e x e⁻¹`. -/
 theorem isometryConjugationStarAlgHom_coe (x : M) :
     (isometryConjugationStarAlgHom e M x : K →L[ℂ] K) =
@@ -79,7 +79,7 @@ theorem isometryConjugationStarAlgHom_coe (x : M) :
 
 /-- **Vector functional pullback through a spatial map.** Let `H,K` be complete complex
 Hilbert spaces, `e : H ≃ₗᵢ[ℂ] K` a unitary equivalence and `M ⊆ B(H)` a concrete von
-Neumann algebra. for `ξ,η ∈ K` and `x ∈ M`, `⟨ξ,(e x e⁻¹)η⟩=⟨e⁻¹ξ,x(e⁻¹η)⟩`, equivalently
+Neumann algebra. For `ξ,η ∈ K` and `x ∈ M`, `⟨ξ,(e x e⁻¹)η⟩=⟨e⁻¹ξ,x(e⁻¹η)⟩`, equivalently
 the target vector functional pulls back to `vectorFunctional M (e.symm ξ) (e.symm η)`. -/
 theorem isometryConjugation_vectorFunctional (ξ η : K) (x : M) :
     vectorFunctional (⊤ : VonNeumannAlgebra K) ξ η (isometryConjugationStarAlgHom e M x) =
@@ -107,14 +107,14 @@ def isometryConjugationNormalHom : NormalStarAlgHom M (⊤ : VonNeumannAlgebra K
 
 /-- **Operator value of the normal spatial homomorphism.** Let `H,K` be complete complex
 Hilbert spaces, `e : H ≃ₗᵢ[ℂ] K` a unitary equivalence and `M ⊆ B(H)` a concrete von
-Neumann algebra. for `x ∈ M`, `(isometryConjugationNormalHom e M x : B(K))=e x e⁻¹`. -/
+Neumann algebra. For `x ∈ M`, `(isometryConjugationNormalHom e M x : B(K))=e x e⁻¹`. -/
 theorem isometryConjugationNormalHom_coe (x : M) :
     (isometryConjugationNormalHom e M x : K →L[ℂ] K) =
       e.conjStarAlgEquiv (x : H →L[ℂ] H) := rfl
 
 /-- **Target-vector action of a normal spatial map.** Let `H,K` be complete complex Hilbert
 spaces, `e : H ≃ₗᵢ[ℂ] K` a unitary equivalence and `M ⊆ B(H)` a concrete von Neumann
-algebra. for `x ∈ M` and `ξ ∈ K`, `(isometryConjugationNormalHom e M x)ξ=e(x(e.symm ξ))`. -/
+algebra. For `x ∈ M` and `ξ ∈ K`, `(isometryConjugationNormalHom e M x)ξ=e(x(e.symm ξ))`. -/
 theorem isometryConjugationNormalHom_apply_apply (x : M) (ξ : K) :
     (isometryConjugationNormalHom e M x : K →L[ℂ] K) ξ =
       e ((x : H →L[ℂ] H) (e.symm ξ)) := rfl

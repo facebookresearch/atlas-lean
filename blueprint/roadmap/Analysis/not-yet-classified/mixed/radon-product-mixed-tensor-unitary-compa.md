@@ -8,5 +8,5 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
 R` its Hilbert amplification. Let `U_ν : Completion(Lp ℂ 2 ν⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the
 one-measure tensor unitary and `C` the isometric comparison from `Completion(Lp ℂ 2 μ⊗Lp H
-2 ν)` to `Completion(T⊗H)`. for compact-support scalar `f,g` and `ξ∈H`, `U_mix(i_μ
+2 ν)` to `Completion(T⊗H)`. For compact-support scalar `f,g` and `ξ∈H`, `U_mix(i_μ
 f⊗U_ν(i_ν g⊗ξ))(x,y)=f(x)g(y) • ξ` almost everywhere.

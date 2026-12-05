@@ -44,7 +44,7 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 /-- **Predual pullback of a fixed star conjugation.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. for `x ∈ M`, `normalFunctionalConjugationPullback M x : M_* →L[ℂ] M_*` sends `ψ` to
+`M*`. For `x ∈ M`, `normalFunctionalConjugationPullback M x : M_* →L[ℂ] M_*` sends `ψ` to
 the functional `a ↦ ψ(x* a x)`. -/
 def normalFunctionalConjugationPullback (M : VonNeumannAlgebra H) (x : M) :
     normalFunctionalSpace M →L[ℂ] normalFunctionalSpace M := by
@@ -78,7 +78,7 @@ def normalFunctionalConjugationPullback (M : VonNeumannAlgebra H) (x : M) :
 /-- **Value of the star-conjugation predual pullback.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. for `x,a ∈ M` and `ψ ∈ M_*`, `(normalFunctionalConjugationPullback M x ψ)(a)=ψ(x* a
+`M*`. For `x,a ∈ M` and `ψ ∈ M_*`, `(normalFunctionalConjugationPullback M x ψ)(a)=ψ(x* a
 x)`. -/
 theorem normalFunctionalConjugationPullback_apply (M : VonNeumannAlgebra H) (x : M)
     (ψ : normalFunctionalSpace M) (a : M) :
@@ -90,7 +90,7 @@ theorem normalFunctionalConjugationPullback_apply (M : VonNeumannAlgebra H) (x :
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. for any fixed `x ∈ M`, the map `a ↦ x* a x` is ultraweakly continuous on `M`,
+M_*`. For any fixed `x ∈ M`, the map `a ↦ x* a x` is ultraweakly continuous on `M`,
 without unitarity or invertibility of `x`. -/
 theorem ultraweak_starConjugation_continuous (M : VonNeumannAlgebra H) (x : M) :
     Continuous (fun a : Ultraweak M =>

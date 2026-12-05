@@ -41,7 +41,7 @@ universe u
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- **Range-closure projection belongs to the operator algebra.** Let `H` be a complete
-complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. if `T ∈ B(H)` belongs
+complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. If `T ∈ B(H)` belongs
 to `M`, then `closedRangeProjection T`, the orthogonal projection onto `closure(range T)`,
 belongs to `M`. Positivity is not required. -/
 theorem closedRangeProjection_mem (M : VonNeumannAlgebra H) (T : H →L[ℂ] H) (hT : T ∈ M) :

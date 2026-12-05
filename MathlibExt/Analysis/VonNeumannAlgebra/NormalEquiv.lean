@@ -50,13 +50,13 @@ structure NormalStarAlgEquiv (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
   /-- **Underlying star equivalence of a normal isomorphism.** Let `M,N` be concrete von
   Neumann algebras on complete complex Hilbert spaces. Their normal-functional Banach
   spaces `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak
-  topologies are `σ(M,M_*)`, `σ(N,N_*)`. the field is `f : M ≃⋆ₐ[ℂ] N`, a complex
+  topologies are `σ(M,M_*)`, `σ(N,N_*)`. The field is `f : M ≃⋆ₐ[ℂ] N`, a complex
   star-algebra equivalence of the concrete carriers. -/
   toStarAlgEquiv : M ≃⋆ₐ[ℂ] N
   /-- **Ultraweak continuity of the forward normal equivalence.** Let `M,N` be concrete von
   Neumann algebras on complete complex Hilbert spaces. Their normal-functional Banach
   spaces `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak
-  topologies are `σ(M,M_*)`, `σ(N,N_*)`. the forward map `f : M → N` is continuous from
+  topologies are `σ(M,M_*)`, `σ(N,N_*)`. The forward map `f : M → N` is continuous from
   `σ(M,M_*)` to `σ(N,N_*)`. -/
   continuous_ultraweak :
     Continuous fun x : Ultraweak M =>
@@ -64,7 +64,7 @@ structure NormalStarAlgEquiv (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
   /-- **Ultraweak continuity of the inverse normal equivalence.** Let `M,N` be concrete von
   Neumann algebras on complete complex Hilbert spaces. Their normal-functional Banach
   spaces `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak
-  topologies are `σ(M,M_*)`, `σ(N,N_*)`. the inverse map `f⁻¹ : N → M` is continuous from
+  topologies are `σ(M,M_*)`, `σ(N,N_*)`. The inverse map `f⁻¹ : N → M` is continuous from
   `σ(N,N_*)` to `σ(M,M_*)`. -/
   continuous_ultraweak_symm :
     Continuous fun x : Ultraweak N =>
@@ -111,7 +111,7 @@ instance : StarHomClass (NormalStarAlgEquiv M N) M N where
 complete complex Hilbert spaces. Their normal-functional Banach spaces `M_*,N_*` are the
 norm-closed spans of vector functionals, and their ultraweak topologies are `σ(M,M_*)`,
 `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence, ultraweakly continuous
-in both directions. for `x ∈ M`, `f.toStarAlgEquiv x=f(x)`. -/
+in both directions. For `x ∈ M`, `f.toStarAlgEquiv x=f(x)`. -/
 @[simp]
 theorem toStarAlgEquiv_apply (f : NormalStarAlgEquiv M N) (x : M) :
     f.toStarAlgEquiv x = f x :=
@@ -131,7 +131,7 @@ def toNormalStarAlgHom (f : NormalStarAlgEquiv M N) : NormalStarAlgHom M N where
 on complete complex Hilbert spaces. Their normal-functional Banach spaces `M_*,N_*` are
 the norm-closed spans of vector functionals, and their ultraweak topologies are
 `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence, ultraweakly
-continuous in both directions. for `x ∈ M`, `f.toNormalStarAlgHom x=f(x)`. -/
+continuous in both directions. For `x ∈ M`, `f.toNormalStarAlgHom x=f(x)`. -/
 @[simp]
 theorem toNormalStarAlgHom_apply (f : NormalStarAlgEquiv M N) (x : M) :
     f.toNormalStarAlgHom x = f x :=
@@ -169,7 +169,7 @@ def refl (M : VonNeumannAlgebra H) : NormalStarAlgEquiv M M where
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
 vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. for `x ∈ M`, `NormalStarAlgEquiv.refl M x=x`. -/
+M_*`. For `x ∈ M`, `NormalStarAlgEquiv.refl M x=x`. -/
 @[simp]
 theorem refl_apply (x : M) : refl M x = x :=
   rfl
@@ -200,7 +200,7 @@ def symm (f : NormalStarAlgEquiv M N) : NormalStarAlgEquiv N M where
 complete complex Hilbert spaces. Their normal-functional Banach spaces `M_*,N_*` are the
 norm-closed spans of vector functionals, and their ultraweak topologies are `σ(M,M_*)`,
 `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence, ultraweakly continuous
-in both directions. for `y ∈ N`, `f.symm y=f.toStarAlgEquiv.symm y=f⁻¹(y)`. -/
+in both directions. For `y ∈ N`, `f.symm y=f.toStarAlgEquiv.symm y=f⁻¹(y)`. -/
 theorem symm_apply (f : NormalStarAlgEquiv M N) (x : N) :
     f.symm x = f.toStarAlgEquiv.symm x :=
   rfl
@@ -209,7 +209,7 @@ theorem symm_apply (f : NormalStarAlgEquiv M N) (x : N) :
 on complete complex Hilbert spaces. Their normal-functional Banach spaces `M_*,N_*` are
 the norm-closed spans of vector functionals, and their ultraweak topologies are
 `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence, ultraweakly
-continuous in both directions. for `x ∈ M`, `f.symm (f(x))=x`. -/
+continuous in both directions. For `x ∈ M`, `f.symm (f(x))=x`. -/
 @[simp]
 theorem symm_apply_apply (f : NormalStarAlgEquiv M N) (x : M) : f.symm (f x) = x :=
   f.toStarAlgEquiv.symm_apply_apply x
@@ -218,7 +218,7 @@ theorem symm_apply_apply (f : NormalStarAlgEquiv M N) (x : M) : f.symm (f x) = x
 algebras on complete complex Hilbert spaces. Their normal-functional Banach spaces
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence,
-ultraweakly continuous in both directions. for `y ∈ N`, `f(f.symm y)=y`. -/
+ultraweakly continuous in both directions. For `y ∈ N`, `f(f.symm y)=y`. -/
 @[simp]
 theorem apply_symm_apply (f : NormalStarAlgEquiv M N) (x : N) : f (f.symm x) = x :=
   f.toStarAlgEquiv.apply_symm_apply x
@@ -240,7 +240,7 @@ variable {P : VonNeumannAlgebra L}
 algebras on complete complex Hilbert spaces. Their normal-functional Banach spaces
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence,
-ultraweakly continuous in both directions. for a normal equivalence `g : N ≃ P` to another
+ultraweakly continuous in both directions. For a normal equivalence `g : N ≃ P` to another
 concrete von Neumann algebra, `f.trans g : M ≃ P` has forward map `g∘f` and inverse map
 `f⁻¹∘g⁻¹`. -/
 def trans (f : NormalStarAlgEquiv M N) (g : NormalStarAlgEquiv N P) :
@@ -287,7 +287,7 @@ def trans (f : NormalStarAlgEquiv M N) (g : NormalStarAlgEquiv N P) :
 algebras on complete complex Hilbert spaces. Their normal-functional Banach spaces
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence,
-ultraweakly continuous in both directions. for a normal equivalence `g : N ≃ P` and `x ∈
+ultraweakly continuous in both directions. For a normal equivalence `g : N ≃ P` and `x ∈
 M`, `f.trans g x=g(f(x))`. -/
 @[simp]
 theorem trans_apply (f : NormalStarAlgEquiv M N) (g : NormalStarAlgEquiv N P) (x : M) :
@@ -297,7 +297,7 @@ theorem trans_apply (f : NormalStarAlgEquiv M N) (g : NormalStarAlgEquiv N P) (x
 /-- **Group of normal star automorphisms.** Let `H` be a complete complex Hilbert space and `M
 ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`.
-Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. the
+Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. The
 normal star automorphisms of `M` form a group with identity `id`, product
 `(f*g)(x)=f(g(x))` and inverse the normal inverse map. -/
 instance automorphismGroup : Group (NormalStarAlgEquiv M M) where
@@ -328,7 +328,7 @@ instance automorphismGroup : Group (NormalStarAlgEquiv M M) where
 /-- **Identity normal automorphism value.** Let `H` be a complete complex Hilbert space and `M
 ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`.
-Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. for
+Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. For
 `x ∈ M`, `(1 : NormalStarAlgEquiv M M)(x)=x`. -/
 @[simp]
 theorem one_apply (x : M) : (1 : NormalStarAlgEquiv M M) x = x :=
@@ -338,7 +338,7 @@ theorem one_apply (x : M) : (1 : NormalStarAlgEquiv M M) x = x :=
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. Let `f,g` be normal complex star automorphisms of `M`. for `x ∈ M`,
+M_*`. Let `f,g` be normal complex star automorphisms of `M`. For `x ∈ M`,
 `(f*g)(x)=f(g(x))`. -/
 @[simp]
 theorem mul_apply (f g : NormalStarAlgEquiv M M) (x : M) : (f * g) x = f (g x) :=
@@ -348,7 +348,7 @@ theorem mul_apply (f g : NormalStarAlgEquiv M M) (x : M) : (f * g) x = f (g x) :
 ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`.
 Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let
-`f,g` be normal complex star automorphisms of `M`. for `x ∈ M`, `f⁻¹(x)=f.symm x`. -/
+`f,g` be normal complex star automorphisms of `M`. For `x ∈ M`, `f⁻¹(x)=f.symm x`. -/
 @[simp]
 theorem inv_apply (f : NormalStarAlgEquiv M M) (x : M) : f⁻¹ x = f.symm x :=
   rfl
@@ -399,7 +399,7 @@ def predualEquiv (f : NormalStarAlgEquiv M N) :
 complete complex Hilbert spaces. Their normal-functional Banach spaces `M_*,N_*` are the
 norm-closed spans of vector functionals, and their ultraweak topologies are `σ(M,M_*)`,
 `σ(N,N_*)`. Let `f : M ≃ N` be a complex star-algebra equivalence, ultraweakly continuous
-in both directions. for `φ ∈ N_*` and `x ∈ M`, `(f.predualEquiv φ)(x)=φ(f(x))`. -/
+in both directions. For `φ ∈ N_*` and `x ∈ M`, `(f.predualEquiv φ)(x)=φ(f(x))`. -/
 @[simp]
 theorem predualEquiv_apply (f : NormalStarAlgEquiv M N) (φ : normalFunctionalSpace N) (x : M) :
     (f.predualEquiv φ : StrongDual ℂ M) x = (φ : StrongDual ℂ N) (f x) :=
@@ -442,7 +442,7 @@ def predualActionHom (M : VonNeumannAlgebra H) :
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. Let `f,g` be normal complex star automorphisms of `M`. for `φ ∈ M_*` and `x ∈ M`,
+M_*`. Let `f,g` be normal complex star automorphisms of `M`. For `φ ∈ M_*` and `x ∈ M`,
 `(predualActionHom M f φ)(x)=φ(f⁻¹(x))`. -/
 @[simp]
 theorem predualActionHom_apply (f : NormalStarAlgEquiv M M)

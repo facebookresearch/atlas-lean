@@ -48,7 +48,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- **Square integrability of the modularly normalized right translate.** Let `G` be a locally
 compact topological group with its Borel structure, `μ` a regular Haar measure and `H` a
 complex normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
-`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. for `g∈G`, `ξ∈Lp H
+`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. For `g∈G`, `ξ∈Lp H
 2 μ`, `x ↦ w(g) • ξ(xg)` belongs to `MemLp 2 μ`. -/
 theorem haarRightPullback_memLp (g : G) (ξ : Lp H 2 μ) :
     MemLp (fun x : G => (Measure.modularCharacter g : ℝ) ^ (-(2 : ℝ)⁻¹) • ξ (x * g)) 2 μ := by
@@ -80,7 +80,7 @@ theorem haarRightPullback_ae_eq (g : G) (ξ : Lp H 2 μ) :
 /-- **Norm preservation of normalized right Haar pullback.** Let `G` be a locally compact
 topological group with its Borel structure, `μ` a regular Haar measure and `H` a complex
 normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
-`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. for `g∈G`, `ξ∈Lp H
+`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. For `g∈G`, `ξ∈Lp H
 2 μ`, `‖R_gξ‖=‖ξ‖`. -/
 theorem norm_haarRightPullback (g : G) (ξ : Lp H 2 μ) :
     ‖haarRightPullback μ g ξ‖ = ‖ξ‖ := by

@@ -46,7 +46,7 @@ zero at zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the
 the weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume
 `φ` preserves least upper bounds of nonempty norm-bounded directed positive sets. Assume
 also that the complex span of finite-weight positive elements is ultraweakly dense and
-that `φ(a)=0 → a=0` on positive elements. the normal homomorphism
+that `φ(a)=0 → a=0` on positive elements. The normal homomorphism
 `normalWeightGNSStarAlgHom M φ` is injective. -/
 theorem normalSemifiniteFaithfulWeightGNSStarAlgHom_injective
     (M : VonNeumannAlgebra H) (φ : NormalSemifiniteFaithfulWeight M) :
@@ -95,7 +95,7 @@ zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense G
 weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume `φ`
 preserves least upper bounds of nonempty norm-bounded directed positive sets. Assume also
 that the complex span of finite-weight positive elements is ultraweakly dense and that
-`φ(a)=0 → a=0` on positive elements. the set underlying
+`φ(a)=0 → a=0` on positive elements. The set underlying
 `normalSemifiniteFaithfulWeightGNSImage M φ` is `range(φ.gnsLeftStarAlgHom)=π(M)`. -/
 theorem coe_normalSemifiniteFaithfulWeightGNSImage
     (M : VonNeumannAlgebra H) (φ : NormalSemifiniteFaithfulWeight M) :
@@ -114,7 +114,7 @@ zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense G
 weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume `φ`
 preserves least upper bounds of nonempty norm-bounded directed positive sets. Assume also
 that the complex span of finite-weight positive elements is ultraweakly dense and that
-`φ(a)=0 → a=0` on positive elements. for `a ∈ M`, the bounded operator underlying
+`φ(a)=0 → a=0` on positive elements. For `a ∈ M`, the bounded operator underlying
 `normalSemifiniteFaithfulWeightGNSImageEquiv M φ a` equals `φ.gnsLeftStarAlgHom a=π(a)`. -/
 theorem normalSemifiniteFaithfulWeightGNSImageEquiv_apply
     (M : VonNeumannAlgebra H) (φ : NormalSemifiniteFaithfulWeight M) (a : M) :

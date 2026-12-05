@@ -70,7 +70,7 @@ Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
 characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, let
 `P_s` be the bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and set `P_s=0` for
-nonmeasurable `s`. for measurable `t ⊆ K`, `q ∈ C(K,ℂ)` and `g,h ∈ H`, `∫ q dμ_(P_t
+nonmeasurable `s`. For measurable `t ⊆ K`, `q ∈ C(K,ℂ)` and `g,h ∈ H`, `∫ q dμ_(P_t
 g,h)=μ_(q(T)g,h)(t)`. -/
 theorem normalCFCCoefficientMeasure_operator_continuousIntegral
     (T : H →L[ℂ] H) (hT : IsStarNormal T) (g h : H)
@@ -96,7 +96,7 @@ Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
 characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, let
 `P_s` be the bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and set `P_s=0` for
-nonmeasurable `s`. for measurable `t ⊆ K`, `q ∈ C(K,ℂ)` and `g,h ∈ H`, `μ_(q(T)g,h)(t)=∫
+nonmeasurable `s`. For measurable `t ⊆ K`, `q ∈ C(K,ℂ)` and `g,h ∈ H`, `μ_(q(T)g,h)(t)=∫
 1_t*q dμ_(g,h)`. -/
 theorem normalCFCCoefficientMeasure_cfc_setIntegral
     (T : H →L[ℂ] H) (hT : IsStarNormal T) (g h : H)
@@ -156,7 +156,7 @@ complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`.
 `K=σ_ℂ(T)` with its Borel measurable structure. Let `μ_(g,h)` be the regular complex
 measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable
 `s ⊆ K`, let `P_s` be the bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and
-set `P_s=0` for nonmeasurable `s`. for measurable `s,t ⊆ K` and `g,h ∈ H`, `μ_(P_t
+set `P_s=0` for nonmeasurable `s`. For measurable `s,t ⊆ K` and `g,h ∈ H`, `μ_(P_t
 g,h)(s)=μ_(g,h)(s∩t)`. -/
 theorem normalCFCCoefficientMeasure_operator_inter
     (T : H →L[ℂ] H) (hT : IsStarNormal T) (g h : H)
@@ -215,7 +215,7 @@ Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
 characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, let
 `P_s` be the bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and set `P_s=0` for
-nonmeasurable `s`. for measurable `s,t ⊆ K`, `normalCFCCoefficientOperator T hT s *
+nonmeasurable `s`. For measurable `s,t ⊆ K`, `normalCFCCoefficientOperator T hT s *
 normalCFCCoefficientOperator T hT t=P_(s∩t)`. -/
 theorem normalCFCCoefficientOperator_mul_inter
     (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -244,7 +244,7 @@ space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
 `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, let `P_s` be the
 bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and set `P_s=0` for
-nonmeasurable `s`. for every set `s ⊆ K`, `P_s²=P_s`, including nonmeasurable sets
+nonmeasurable `s`. For every set `s ⊆ K`, `P_s²=P_s`, including nonmeasurable sets
 assigned zero. -/
 theorem normalCFCCoefficientOperator_idempotent
     (T : H →L[ℂ] H) (hT : IsStarNormal T) (s : Set (spectrum ℂ T)) :
@@ -261,7 +261,7 @@ complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`.
 `K=σ_ℂ(T)` with its Borel measurable structure. Let `μ_(g,h)` be the regular complex
 measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable
 `s ⊆ K`, let `P_s` be the bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and
-set `P_s=0` for nonmeasurable `s`. for every set `s ⊆ K`, `P_s²=P_s` and `P_s*=P_s`, so
+set `P_s=0` for nonmeasurable `s`. For every set `s ⊆ K`, `P_s²=P_s` and `P_s*=P_s`, so
 `normalCFCCoefficientOperator T hT s` is an orthogonal projection. -/
 theorem normalCFCCoefficientOperator_isStarProjection
     (T : H →L[ℂ] H) (hT : IsStarNormal T) (s : Set (spectrum ℂ T)) :

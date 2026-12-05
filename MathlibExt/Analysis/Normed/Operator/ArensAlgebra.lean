@@ -61,7 +61,7 @@ variable {𝕜 : Type u} [NontriviallyNormedField 𝕜]
 variable {A : Type v} [SeminormedAddCommGroup A] [NormedSpace 𝕜 A]
 
 /-- **Definite norm on a continuous scalar dual.** Let `𝕜` be a nontrivially normed field. Let
-`A` be a seminormed `𝕜`-space. the continuous dual `A*` is a normed additive commutative
+`A` be a seminormed `𝕜`-space. The continuous dual `A*` is a normed additive commutative
 group for the operator norm: `‖φ‖=0` forces `φ(a)=0` for every `a`, even when the seminorm
 of `A` is not definite. -/
 local instance arensAlgebraDualNormedGroup : NormedAddCommGroup (StrongDual 𝕜 A) :=
@@ -75,7 +75,7 @@ local instance arensAlgebraDualNormedGroup : NormedAddCommGroup (StrongDual 𝕜
 
 /-- **Associativity of the first Arens extension.** Let `𝕜` be a nontrivially normed field.
 Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear map.
-Write `A*`, `A**` for its continuous dual and bidual. assume `m(m(a,b),c)=m(a,m(b,c))` for
+Write `A*`, `A**` for its continuous dual and bidual. Assume `m(m(a,b),c)=m(a,m(b,c))` for
 all `a,b,c ∈ A`. Then `m₁(m₁(p,q),r)=m₁(p,m₁(q,r))` for `p,q,r ∈ A**`, where
 `m₁=m.arensFirst`. -/
 theorem arensFirst_assoc (m : A →L[𝕜] A →L[𝕜] A)
@@ -100,7 +100,7 @@ theorem arensFirst_assoc (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Associativity of the second Arens extension.** Let `𝕜` be a nontrivially normed field.
 Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear map.
-Write `A*`, `A**` for its continuous dual and bidual. assume `m(m(a,b),c)=m(a,m(b,c))` for
+Write `A*`, `A**` for its continuous dual and bidual. Assume `m(m(a,b),c)=m(a,m(b,c))` for
 all `a,b,c ∈ A`. Then `m₂(m₂(p,q),r)=m₂(p,m₂(q,r))` for `p,q,r ∈ A**`, where
 `m₂=m.arensSecond`. -/
 theorem arensSecond_assoc (m : A →L[𝕜] A →L[𝕜] A)
@@ -117,7 +117,7 @@ theorem arensSecond_assoc (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **First Arens extension distributes in its first factor.** Let `𝕜` be a nontrivially
 normed field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded
-bilinear map. Write `A*`, `A**` for its continuous dual and bidual. for `m₁=m.arensFirst`
+bilinear map. Write `A*`, `A**` for its continuous dual and bidual. For `m₁=m.arensFirst`
 and `p,q,r ∈ A**`, `m₁(p+q,r)=m₁(p,r)+m₁(q,r)`. -/
 theorem arensFirst_add_left (m : A →L[𝕜] A →L[𝕜] A)
     (p q r : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -127,7 +127,7 @@ theorem arensFirst_add_left (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **First Arens extension distributes in its second factor.** Let `𝕜` be a nontrivially
 normed field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded
-bilinear map. Write `A*`, `A**` for its continuous dual and bidual. for `m₁=m.arensFirst`
+bilinear map. Write `A*`, `A**` for its continuous dual and bidual. For `m₁=m.arensFirst`
 and `p,q,r ∈ A**`, `m₁(p,q+r)=m₁(p,q)+m₁(p,r)`. -/
 theorem arensFirst_add_right (m : A →L[𝕜] A →L[𝕜] A)
     (p q r : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -136,7 +136,7 @@ theorem arensFirst_add_right (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Zero first argument of the first Arens extension.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear
-map. Write `A*`, `A**` for its continuous dual and bidual. for `m₁=m.arensFirst` and `q ∈
+map. Write `A*`, `A**` for its continuous dual and bidual. For `m₁=m.arensFirst` and `q ∈
 A**`, `m₁(0,q)=0`. -/
 theorem arensFirst_zero_left (m : A →L[𝕜] A →L[𝕜] A)
     (q : StrongDual 𝕜 (StrongDual 𝕜 A)) : m.arensFirst 0 q = 0 := by
@@ -145,7 +145,7 @@ theorem arensFirst_zero_left (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Zero second argument of the first Arens extension.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear
-map. Write `A*`, `A**` for its continuous dual and bidual. for `m₁=m.arensFirst` and `p ∈
+map. Write `A*`, `A**` for its continuous dual and bidual. For `m₁=m.arensFirst` and `p ∈
 A**`, `m₁(p,0)=0`. -/
 theorem arensFirst_zero_right (m : A →L[𝕜] A →L[𝕜] A)
     (p : StrongDual 𝕜 (StrongDual 𝕜 A)) : m.arensFirst p 0 = 0 :=
@@ -153,7 +153,7 @@ theorem arensFirst_zero_right (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Scalar action in the first Arens factor.** Let `𝕜` be a nontrivially normed field. Let
 `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear map. Write
-`A*`, `A**` for its continuous dual and bidual. for `m₁=m.arensFirst`, `c : 𝕜` and `p,q ∈
+`A*`, `A**` for its continuous dual and bidual. For `m₁=m.arensFirst`, `c : 𝕜` and `p,q ∈
 A**`, `m₁(c • p,q)=c • m₁(p,q)`. -/
 theorem arensFirst_smul_left (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
     (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -163,7 +163,7 @@ theorem arensFirst_smul_left (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
 
 /-- **Scalar action in the second first-Arens factor.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear
-map. Write `A*`, `A**` for its continuous dual and bidual. for `m₁=m.arensFirst`, `c : 𝕜`
+map. Write `A*`, `A**` for its continuous dual and bidual. For `m₁=m.arensFirst`, `c : 𝕜`
 and `p,q ∈ A**`, `m₁(p,c • q)=c • m₁(p,q)`. -/
 theorem arensFirst_smul_right (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
     (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -172,7 +172,7 @@ theorem arensFirst_smul_right (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
 
 /-- **Second Arens extension distributes in its first factor.** Let `𝕜` be a nontrivially
 normed field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded
-bilinear map. Write `A*`, `A**` for its continuous dual and bidual. for `m₂=m.arensSecond`
+bilinear map. Write `A*`, `A**` for its continuous dual and bidual. For `m₂=m.arensSecond`
 and `p,q,r ∈ A**`, `m₂(p+q,r)=m₂(p,r)+m₂(q,r)`. -/
 theorem arensSecond_add_left (m : A →L[𝕜] A →L[𝕜] A)
     (p q r : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -182,7 +182,7 @@ theorem arensSecond_add_left (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Second Arens extension distributes in its second factor.** Let `𝕜` be a nontrivially
 normed field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded
-bilinear map. Write `A*`, `A**` for its continuous dual and bidual. for `m₂=m.arensSecond`
+bilinear map. Write `A*`, `A**` for its continuous dual and bidual. For `m₂=m.arensSecond`
 and `p,q,r ∈ A**`, `m₂(p,q+r)=m₂(p,q)+m₂(p,r)`. -/
 theorem arensSecond_add_right (m : A →L[𝕜] A →L[𝕜] A)
     (p q r : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -191,7 +191,7 @@ theorem arensSecond_add_right (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Zero first argument of the second Arens extension.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear
-map. Write `A*`, `A**` for its continuous dual and bidual. for `m₂=m.arensSecond` and `q ∈
+map. Write `A*`, `A**` for its continuous dual and bidual. For `m₂=m.arensSecond` and `q ∈
 A**`, `m₂(0,q)=0`. -/
 theorem arensSecond_zero_left (m : A →L[𝕜] A →L[𝕜] A)
     (q : StrongDual 𝕜 (StrongDual 𝕜 A)) : m.arensSecond 0 q = 0 :=
@@ -200,7 +200,7 @@ theorem arensSecond_zero_left (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Zero second argument of the second Arens extension.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear
-map. Write `A*`, `A**` for its continuous dual and bidual. for `m₂=m.arensSecond` and `p ∈
+map. Write `A*`, `A**` for its continuous dual and bidual. For `m₂=m.arensSecond` and `p ∈
 A**`, `m₂(p,0)=0`. -/
 theorem arensSecond_zero_right (m : A →L[𝕜] A →L[𝕜] A)
     (p : StrongDual 𝕜 (StrongDual 𝕜 A)) : m.arensSecond p 0 = 0 := by
@@ -209,7 +209,7 @@ theorem arensSecond_zero_right (m : A →L[𝕜] A →L[𝕜] A)
 
 /-- **Scalar action in the first second-Arens factor.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear
-map. Write `A*`, `A**` for its continuous dual and bidual. for `m₂=m.arensSecond`, `c : 𝕜`
+map. Write `A*`, `A**` for its continuous dual and bidual. For `m₂=m.arensSecond`, `c : 𝕜`
 and `p,q ∈ A**`, `m₂(c • p,q)=c • m₂(p,q)`. -/
 theorem arensSecond_smul_left (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
     (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -219,7 +219,7 @@ theorem arensSecond_smul_left (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
 
 /-- **Scalar action in the second Arens factor.** Let `𝕜` be a nontrivially normed field. Let
 `A` be a seminormed `𝕜`-space and `m : A →L[𝕜] A →L[𝕜] A` a bounded bilinear map. Write
-`A*`, `A**` for its continuous dual and bidual. for `m₂=m.arensSecond`, `c : 𝕜` and `p,q ∈
+`A*`, `A**` for its continuous dual and bidual. For `m₂=m.arensSecond`, `c : 𝕜` and `p,q ∈
 A**`, `m₂(p,c • q)=c • m₂(p,q)`. -/
 theorem arensSecond_smul_right (m : A →L[𝕜] A →L[𝕜] A) (c : 𝕜)
     (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -239,7 +239,7 @@ variable [IsScalarTower 𝕜 A A] [SMulCommClass 𝕜 A A]
 /-- **Submultiplicative bound for the first Arens product.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a nonunital seminormed ring and normed `𝕜`-space whose scalar action
 satisfies `c • (a*b)=(c • a)*b=a*(c • b)`. Write `A**` for the continuous bidual with its
-iterated operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. for
+iterated operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. For
 every `p,q ∈ A**`, `‖p □ q‖≤‖p‖*‖q‖`. -/
 theorem firstArens_mul_norm_le (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
     ‖(ContinuousLinearMap.mul 𝕜 A).arensFirst p q‖ ≤ ‖p‖ * ‖q‖ := by
@@ -255,7 +255,7 @@ theorem firstArens_mul_norm_le (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
 /-- **Submultiplicative bound for the second Arens product.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a nonunital seminormed ring and normed `𝕜`-space whose scalar action
 satisfies `c • (a*b)=(c • a)*b=a*(c • b)`. Write `A**` for the continuous bidual with its
-iterated operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. for
+iterated operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. For
 every `p,q ∈ A**`, `‖p ◇ q‖≤‖p‖*‖q‖`. -/
 theorem secondArens_mul_norm_le (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
     ‖(ContinuousLinearMap.mul 𝕜 A).arensSecond p q‖ ≤ ‖p‖ * ‖q‖ := by
@@ -301,7 +301,7 @@ operator norm, satisfying `‖p*q‖≤‖p‖‖q‖`. -/
 /-- **Multiplication in the first Arens normed ring.** Let `𝕜` be a nontrivially normed field.
 Let `A` be a nonunital seminormed ring and normed `𝕜`-space whose scalar action satisfies
 `c • (a*b)=(c • a)*b=a*(c • b)`. Write `A**` for the continuous bidual with its iterated
-operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. the product
+operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. The product
 in `firstArensNonUnitalNormedRing 𝕜 A` is `p*q=(ContinuousLinearMap.mul 𝕜 A).arensFirst p
 q` for `p,q ∈ A**`. -/
 theorem firstArensNonUnitalNormedRing_mul
@@ -312,7 +312,7 @@ theorem firstArensNonUnitalNormedRing_mul
 /-- **Dual operator norm of the first Arens ring.** Let `𝕜` be a nontrivially normed field.
 Let `A` be a nonunital seminormed ring and normed `𝕜`-space whose scalar action satisfies
 `c • (a*b)=(c • a)*b=a*(c • b)`. Write `A**` for the continuous bidual with its iterated
-operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. for `p ∈
+operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. For `p ∈
 A**`, the norm in the first Arens normed ring is its continuous-bidual operator norm
 `‖p‖=inf {C ≥ 0 : ∀ φ ∈ A*, ‖p(φ)‖≤C‖φ‖}`. -/
 theorem firstArensNonUnitalNormedRing_norm (p : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -321,7 +321,7 @@ theorem firstArensNonUnitalNormedRing_norm (p : StrongDual 𝕜 (StrongDual 𝕜
 /-- **Scalar tower law for the first Arens product.** Let `𝕜` be a nontrivially normed field.
 Let `A` be a nonunital seminormed ring and normed `𝕜`-space whose scalar action satisfies
 `c • (a*b)=(c • a)*b=a*(c • b)`. Write `A**` for the continuous bidual with its iterated
-operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. for `c : 𝕜`
+operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. For `c : 𝕜`
 and `p,q ∈ A**`, `(c • p) □ q=c • (p □ q)`. -/
 theorem firstArensIsScalarTower :
     letI := firstArensNonUnitalNormedRing 𝕜 A
@@ -334,7 +334,7 @@ theorem firstArensIsScalarTower :
 /-- **Commuting scalar action in the second Arens factor.** Let `𝕜` be a nontrivially normed
 field. Let `A` be a nonunital seminormed ring and normed `𝕜`-space whose scalar action
 satisfies `c • (a*b)=(c • a)*b=a*(c • b)`. Write `A**` for the continuous bidual with its
-iterated operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. for
+iterated operator norm, and `p □ q`, `p ◇ q` for the first and second Arens products. For
 `c : 𝕜` and `p,q ∈ A**`, `p □ (c • q)=c • (p □ q)`. -/
 theorem firstArensSMulCommClass :
     letI := firstArensNonUnitalNormedRing 𝕜 A

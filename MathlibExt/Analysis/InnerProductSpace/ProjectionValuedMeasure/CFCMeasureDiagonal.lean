@@ -42,7 +42,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 
 /-- **Real diagonal functional of continuous CFC.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H`, `normalCFCDiagonalRealFunctional T hT g : C(K,ℝ) →L[ℝ]
+measurable structure. For `g ∈ H`, `normalCFCDiagonalRealFunctional T hT g : C(K,ℝ) →L[ℝ]
 ℝ` sends a real-valued continuous `f` to `Re ⟨g,f(T)g⟩`, with `f` embedded in `C(K,ℂ)`. -/
 def normalCFCDiagonalRealFunctional (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
     StrongDual ℝ C(spectrum ℂ T, ℝ) :=
@@ -50,7 +50,7 @@ def normalCFCDiagonalRealFunctional (T : H →L[ℂ] H) (hT : IsStarNormal T) (g
 
 /-- **Real value of a diagonal CFC functional.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H` and `f ∈ C(K,ℝ)`, `normalCFCDiagonalRealFunctional T hT
+measurable structure. For `g ∈ H` and `f ∈ C(K,ℝ)`, `normalCFCDiagonalRealFunctional T hT
 g f=Re ⟨g,f(T)g⟩`. -/
 theorem normalCFCDiagonalRealFunctional_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g : H) (f : C(spectrum ℂ T, ℝ)) :
@@ -68,7 +68,7 @@ private theorem real_cfc_isSelfAdjoint (T : H →L[ℂ] H) (hT : IsStarNormal T)
 
 /-- **Reality of a real-valued diagonal CFC coefficient.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
-its Borel measurable structure. for `g ∈ H` and `f ∈ C(K,ℝ)` viewed as complex-valued, `Im
+its Borel measurable structure. For `g ∈ H` and `f ∈ C(K,ℝ)` viewed as complex-valued, `Im
 ⟨g,f(T)g⟩=0`. -/
 theorem normalCFCCoefficientFunctional_diagonal_im_eq_zero (T : H →L[ℂ] H)
     (hT : IsStarNormal T) (g : H) (f : C(spectrum ℂ T, ℝ)) :
@@ -100,7 +100,7 @@ private theorem real_cfc_isPositive (T : H →L[ℂ] H) (hT : IsStarNormal T)
 
 /-- **Positivity of the real diagonal CFC functional.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H` and pointwise nonnegative `f ∈ C(K,ℝ)`,
+measurable structure. For `g ∈ H` and pointwise nonnegative `f ∈ C(K,ℝ)`,
 `0≤normalCFCDiagonalRealFunctional T hT g f=Re ⟨g,f(T)g⟩`. -/
 theorem normalCFCDiagonalRealFunctional_nonneg (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g : H) (f : C(spectrum ℂ T, ℝ)) (hf : 0 ≤ f) :
@@ -111,7 +111,7 @@ theorem normalCFCDiagonalRealFunctional_nonneg (T : H →L[ℂ] H) (hT : IsStarN
 
 /-- **Positive real-linear diagonal functional.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H`, `normalCFCDiagonalPositiveFunctional T hT g` is the
+measurable structure. For `g ∈ H`, `normalCFCDiagonalPositiveFunctional T hT g` is the
 positive real-linear functional `f ↦ Re ⟨g,f(T)g⟩` on `C(K,ℝ)`. -/
 def normalCFCDiagonalPositiveFunctional (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
     C(spectrum ℂ T, ℝ) →P[ℝ] ℝ where
@@ -126,7 +126,7 @@ def normalCFCDiagonalPositiveFunctional (T : H →L[ℂ] H) (hT : IsStarNormal T
 
 /-- **Value of the positive diagonal functional.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H` and `f ∈ C(K,ℝ)`, the positive functional has the same
+measurable structure. For `g ∈ H` and `f ∈ C(K,ℝ)`, the positive functional has the same
 value `Re ⟨g,f(T)g⟩` as `normalCFCDiagonalRealFunctional T hT g f`. -/
 theorem normalCFCDiagonalPositiveFunctional_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g : H) (f : C(spectrum ℂ T, ℝ)) :
@@ -134,7 +134,7 @@ theorem normalCFCDiagonalPositiveFunctional_apply (T : H →L[ℂ] H) (hT : IsSt
 
 /-- **Positive Riesz measure of a diagonal CFC coefficient.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
-its Borel measurable structure. for `g ∈ H`, `normalCFCDiagonalMeasure T hT g` is the
+its Borel measurable structure. For `g ∈ H`, `normalCFCDiagonalMeasure T hT g` is the
 positive measure `ν_g` on `K` satisfying `∫ f dν_g=Re ⟨g,f(T)g⟩` for `f ∈ C(K,ℝ)`. -/
 def normalCFCDiagonalMeasure (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
     Measure (spectrum ℂ T) :=
@@ -142,7 +142,7 @@ def normalCFCDiagonalMeasure (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
 
 /-- **Finite mass of a diagonal CFC measure.** Let `H` be a complete complex Hilbert space and
 `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H`, the positive measure `ν_g=normalCFCDiagonalMeasure T hT
+measurable structure. For `g ∈ H`, the positive measure `ν_g=normalCFCDiagonalMeasure T hT
 g` is finite. -/
 instance normalCFCDiagonalMeasure_finite (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
     IsFiniteMeasure (normalCFCDiagonalMeasure T hT g) :=
@@ -150,7 +150,7 @@ instance normalCFCDiagonalMeasure_finite (T : H →L[ℂ] H) (hT : IsStarNormal 
 
 /-- **Regularity of a positive diagonal CFC measure.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
-measurable structure. for `g ∈ H`, `ν_g=normalCFCDiagonalMeasure T hT g` is regular on the
+measurable structure. For `g ∈ H`, `ν_g=normalCFCDiagonalMeasure T hT g` is regular on the
 compact spectrum `K`. -/
 instance normalCFCDiagonalMeasure_regular (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
     (normalCFCDiagonalMeasure T hT g).Regular :=
@@ -158,7 +158,7 @@ instance normalCFCDiagonalMeasure_regular (T : H →L[ℂ] H) (hT : IsStarNormal
 
 /-- **Real integral representation of a diagonal CFC coefficient.** Let `H` be a complete
 complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put
-`K=σ_ℂ(T)` with its Borel measurable structure. for `g ∈ H`, `ν_g=normalCFCDiagonalMeasure
+`K=σ_ℂ(T)` with its Borel measurable structure. For `g ∈ H`, `ν_g=normalCFCDiagonalMeasure
 T hT g` and `f ∈ C(K,ℝ)`, `∫ f dν_g=normalCFCDiagonalRealFunctional T hT g f=Re
 ⟨g,f(T)g⟩`. -/
 theorem normalCFCDiagonalMeasure_represents (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -168,7 +168,7 @@ theorem normalCFCDiagonalMeasure_represents (T : H →L[ℂ] H) (hT : IsStarNorm
 
 /-- **Total diagonal spectral mass is the squared vector norm.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
-its Borel measurable structure. for `g ∈ H`, `ν_g=normalCFCDiagonalMeasure T hT g` has
+its Borel measurable structure. For `g ∈ H`, `ν_g=normalCFCDiagonalMeasure T hT g` has
 real mass `ν_g.real(K)=‖g‖²`. -/
 theorem normalCFCDiagonalMeasure_real_univ (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
     (normalCFCDiagonalMeasure T hT g).real univ = ‖g‖ ^ 2 := by
@@ -202,7 +202,7 @@ private theorem signed_diagonal_represents (T : H →L[ℂ] H) (hT : IsStarNorma
 /-- **Complexification of a positive diagonal measure.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g ∈ H`, the diagonal complex coefficient
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g ∈ H`, the diagonal complex coefficient
 `μ_(g,g)` is the complexification of `ν_g=normalCFCDiagonalMeasure T hT g`, with zero
 imaginary measure. -/
 theorem normalCFCCoefficientMeasure_diagonal (T : H →L[ℂ] H) (hT : IsStarNormal T) (g : H) :
@@ -231,7 +231,7 @@ theorem normalCFCCoefficientMeasure_diagonal (T : H →L[ℂ] H) (hT : IsStarNor
 /-- **Measurable diagonal coefficient equals positive mass.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g ∈ H` and measurable `s
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g ∈ H` and measurable `s
 ⊆ K`, `μ_(g,g)(s)=(ν_g.real(s) : ℂ)`, where `ν_g=normalCFCDiagonalMeasure T hT g`. -/
 theorem normalCFCCoefficientMeasure_diagonal_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g : H) (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) :
@@ -245,7 +245,7 @@ theorem normalCFCCoefficientMeasure_diagonal_apply (T : H →L[ℂ] H) (hT : IsS
 /-- **Total complex diagonal mass.** Let `H` be a complete complex Hilbert space and `T : H
 →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel measurable
 structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by `∫ f
-dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g ∈ H`, `μ_(g,g)(K)=(‖g‖² : ℂ)`. -/
+dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g ∈ H`, `μ_(g,g)(K)=(‖g‖² : ℂ)`. -/
 theorem normalCFCCoefficientMeasure_diagonal_univ (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g : H) :
     (normalCFCCoefficientMeasure T hT g g : ComplexMeasure (spectrum ℂ T)) univ =

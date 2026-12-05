@@ -6,5 +6,5 @@ compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd 
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space, `U_R : T
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
-R` its Hilbert amplification. for `t∈T`, `ξ∈H`, `U_H(t⊗ξ)(z)=U_R(t)(z) • ξ` for `R`-almost
+R` its Hilbert amplification. For `t∈T`, `ξ∈H`, `U_H(t⊗ξ)(z)=U_R(t)(z) • ξ` for `R`-almost
 every `z`.

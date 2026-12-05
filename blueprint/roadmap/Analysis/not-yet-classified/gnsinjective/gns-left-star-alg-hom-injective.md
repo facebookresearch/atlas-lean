@@ -6,5 +6,5 @@ be an extended positive weight: additive, homogeneous for finite nonnegative rea
 and zero at zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense GNS map
 into the weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`.
 Assume the complex span of finite-weight positive elements is ultraweakly dense in `M`,
-and `φ(a)=0 → a=0` for positive `a`. the unital star homomorphism `π=φ.gnsLeftStarAlgHom :
+and `φ(a)=0 → a=0` for positive `a`. The unital star homomorphism `π=φ.gnsLeftStarAlgHom :
 M → B(H_φ)` is injective.

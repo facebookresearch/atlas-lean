@@ -82,7 +82,7 @@ def universalStateGNSRepresentationCLM :
 /-- **Value of the bounded universal-state map.** Let `A` be a nonunital complex C-star
 algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive bounded
 functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
-representation. for `a∈A`, `universalStateGNSRepresentationCLM A a=π_u(a)`. -/
+representation. For `a∈A`, `universalStateGNSRepresentationCLM A a=π_u(a)`. -/
 @[simp]
 theorem universalStateGNSRepresentationCLM_apply (a : A) :
     universalStateGNSRepresentationCLM A a = universalStateGNSRepresentation A a := rfl
@@ -101,7 +101,7 @@ theorem norm_universalStateGNSRepresentationCLM_le :
 /-- **Continuous-dual coefficient of the universal-state representation.** Let `A` be a
 nonunital complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of
 all positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
-coordinatewise GNS representation. for `ξ,η∈H_u`, `universalStateGNSCoefficient A ξ η ∈
+coordinatewise GNS representation. For `ξ,η∈H_u`, `universalStateGNSCoefficient A ξ η ∈
 A*` is `a ↦ ⟨η,π_u(a)ξ⟩`. -/
 def universalStateGNSCoefficient (ξ η : UniversalStateGNSpace A) : StrongDual ℂ A :=
   (MathlibExt.Analysis.InnerProductSpace.operatorCoefficient ξ η).comp
@@ -110,7 +110,7 @@ def universalStateGNSCoefficient (ξ η : UniversalStateGNSpace A) : StrongDual 
 /-- **Value of a universal-state vector coefficient.** Let `A` be a nonunital complex C-star
 algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive bounded
 functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
-representation. for `ξ,η∈H_u`, `a∈A`, `universalStateGNSCoefficient A ξ η a=⟨η,π_u(a)ξ⟩`. -/
+representation. For `ξ,η∈H_u`, `a∈A`, `universalStateGNSCoefficient A ξ η a=⟨η,π_u(a)ξ⟩`. -/
 @[simp]
 theorem universalStateGNSCoefficient_apply (ξ η : UniversalStateGNSpace A) (a : A) :
     universalStateGNSCoefficient A ξ η a = ⟪η, universalStateGNSRepresentation A a ξ⟫_ℂ := by
@@ -121,7 +121,7 @@ theorem universalStateGNSCoefficient_apply (ξ η : UniversalStateGNSpace A) (a 
 /-- **Dual norm bound of a universal-state coefficient.** Let `A` be a nonunital complex
 C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive
 bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
-representation. for `ξ,η∈H_u`, `‖universalStateGNSCoefficient A ξ η‖≤‖ξ‖‖η‖`. -/
+representation. For `ξ,η∈H_u`, `‖universalStateGNSCoefficient A ξ η‖≤‖ξ‖‖η‖`. -/
 theorem norm_universalStateGNSCoefficient_le (ξ η : UniversalStateGNSpace A) :
     ‖universalStateGNSCoefficient A ξ η‖ ≤ ‖ξ‖ * ‖η‖ := by
   calc
@@ -154,7 +154,7 @@ def universalBidualExtension :
 C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive
 bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
 representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** → B(H_u)` for the bounded
-bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `p∈A**`, `ξ,η∈H_u`,
+bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `p∈A**`, `ξ,η∈H_u`,
 `⟨η,universalBidualExtension A p ξ⟩=p(universalStateGNSCoefficient A ξ η)`. -/
 theorem universalBidualExtension_inner (p : StrongDual ℂ (StrongDual ℂ A))
     (ξ η : UniversalStateGNSpace A) :
@@ -170,7 +170,7 @@ theorem universalBidualExtension_inner (p : StrongDual ℂ (StrongDual ℂ A))
 C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive
 bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
 representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** → B(H_u)` for the bounded
-bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `J_A(a)(φ)=φ(a)`, `Ω(J_A(a))=π_u(a)` for
+bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `J_A(a)(φ)=φ(a)`, `Ω(J_A(a))=π_u(a)` for
 every `a∈A`. -/
 @[simp]
 theorem universalBidualExtension_inclusionInDoubleDual (a : A) :
@@ -193,7 +193,7 @@ theorem universalBidualExtension_inclusionInDoubleDual (a : A) :
 C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive
 bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
 representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** → B(H_u)` for the bounded
-bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for every `p∈A**`, `‖Ω(p)‖≤‖p‖`. -/
+bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For every `p∈A**`, `‖Ω(p)‖≤‖p‖`. -/
 theorem norm_universalBidualExtension_apply_le (p : StrongDual ℂ (StrongDual ℂ A)) :
     ‖universalBidualExtension A p‖ ≤ ‖p‖ := by
   apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg p)
@@ -227,7 +227,7 @@ theorem norm_universalBidualExtension_le : ‖universalBidualExtension A‖ ≤ 
 complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all
 positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
 coordinatewise GNS representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** →
-B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `a∈A`,
+B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `a∈A`,
 `ξ,η∈H_u`, the functional `b ↦ κ_(ξ,η)(ab)` equals `κ_(ξ,π_u(a)*η)`. -/
 theorem universalStateGNSCoefficient_mul_left (a : A) (ξ η : UniversalStateGNSpace A) :
     (ContinuousLinearMap.mul ℂ A).dualBilinear (universalStateGNSCoefficient A ξ η) a =
@@ -248,7 +248,7 @@ theorem universalStateGNSCoefficient_mul_left (a : A) (ξ η : UniversalStateGNS
 complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all
 positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
 coordinatewise GNS representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** →
-B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `b∈A`,
+B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `b∈A`,
 `ξ,η∈H_u`, the functional `a ↦ κ_(ξ,η)(ab)` equals `κ_(π_u(b)ξ,η)`. -/
 theorem universalStateGNSCoefficient_mul_right (b : A) (ξ η : UniversalStateGNSpace A) :
     (ContinuousLinearMap.mul ℂ A).flip.dualBilinear
@@ -267,7 +267,7 @@ theorem universalStateGNSCoefficient_mul_right (b : A) (ξ η : UniversalStateGN
 nonunital complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of
 all positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
 coordinatewise GNS representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** →
-B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `p,q∈A**`, `Ω(p
+B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `p,q∈A**`, `Ω(p
 □ q)=Ω(p)Ω(q)`, where `□` is the first Arens product of multiplication on `A`. -/
 theorem universalBidualExtension_arensFirst (p q : StrongDual ℂ (StrongDual ℂ A)) :
     universalBidualExtension A ((ContinuousLinearMap.mul ℂ A).arensFirst p q) =
@@ -317,7 +317,7 @@ theorem universalBidualExtension_arensFirst (p q : StrongDual ℂ (StrongDual �
 nonunital complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of
 all positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
 coordinatewise GNS representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** →
-B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `p,q∈A**`, `Ω(p
+B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `p,q∈A**`, `Ω(p
 ◇ q)=Ω(p)Ω(q)`, where `◇` is the second Arens product. -/
 theorem universalBidualExtension_arensSecond (p q : StrongDual ℂ (StrongDual ℂ A)) :
     universalBidualExtension A ((ContinuousLinearMap.mul ℂ A).arensSecond p q) =
@@ -372,7 +372,7 @@ theorem universalBidualExtension_arensSecond (p q : StrongDual ℂ (StrongDual �
 complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all
 positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
 coordinatewise GNS representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** →
-B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for `ξ,η∈H_u`,
+B(H_u)` for the bounded bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For `ξ,η∈H_u`,
 `κ_(ξ,η)*=κ_(η,ξ)`, with dual star `φ*(a)=conj(φ(a*))`. -/
 @[simp]
 theorem universalStateGNSCoefficient_star (ξ η : UniversalStateGNSpace A) :
@@ -389,7 +389,7 @@ theorem universalStateGNSCoefficient_star (ξ η : UniversalStateGNSpace A) :
 algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive bounded
 functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
 representation. Write `κ_(ξ,η)(a)=⟨η,π_u(a)ξ⟩ ∈ A*` and `Ω : A** → B(H_u)` for the bounded
-bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. for every `p∈A**`, `Ω(p*)=Ω(p)*`, using the
+bidual extension with `⟨η,Ω(p)ξ⟩=p(κ_(ξ,η))`. For every `p∈A**`, `Ω(p*)=Ω(p)*`, using the
 intrinsic continuous-bidual involution. -/
 theorem universalBidualExtension_star (p : StrongDual ℂ (StrongDual ℂ A)) :
     universalBidualExtension A (star p) = star (universalBidualExtension A p) := by

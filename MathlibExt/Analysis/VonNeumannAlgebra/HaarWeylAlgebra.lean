@@ -67,7 +67,7 @@ def haarWeylAlgebra : VonNeumannAlgebra (Lp ℂ 2 μ) :=
 /-- **Double commutant carrier of the Haar Weyl algebra.** Let `G` be a locally compact
 topological group with its Borel measurable structure, and `μ` a regular Haar measure. On
 `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued
-character `χ`. the operator carrier of `W_μ=haarWeylAlgebra μ` is `(StarAlgebra.adjoin ℂ
+character `χ`. The operator carrier of `W_μ=haarWeylAlgebra μ` is `(StarAlgebra.adjoin ℂ
 (range λ ∪ range U))''`. -/
 @[simp]
 theorem coe_haarWeylAlgebra :
@@ -79,7 +79,7 @@ theorem coe_haarWeylAlgebra :
 /-- **Haar left translation belongs to the Weyl algebra.** Let `G` be a locally compact
 topological group with its Borel measurable structure, and `μ` a regular Haar measure. On
 `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued
-character `χ`. for every `g∈G`, `λ_g∈haarWeylAlgebra μ`. -/
+character `χ`. For every `g∈G`, `λ_g∈haarWeylAlgebra μ`. -/
 theorem haarLeftRegular_mem_haarWeylAlgebra (g : G) :
     (StronglyContinuousUnitaryRepresentation.haarLeftRegular G μ ℂ g :
       Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) ∈ haarWeylAlgebra μ :=
@@ -88,7 +88,7 @@ theorem haarLeftRegular_mem_haarWeylAlgebra (g : G) :
 /-- **Continuous-character multiplier belongs to the Weyl algebra.** Let `G` be a locally
 compact topological group with its Borel measurable structure, and `μ` a regular Haar
 measure. On `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous
-circle-valued character `χ`. for every `χ∈PontryaginDual G`, `U_χ∈haarWeylAlgebra μ`. -/
+circle-valued character `χ`. For every `χ∈PontryaginDual G`, `U_χ∈haarWeylAlgebra μ`. -/
 theorem characterMultiplier_mem_haarWeylAlgebra (χ : PontryaginDual G) :
     HaarL2.characterMultiplier (H := ℂ) μ χ ∈ haarWeylAlgebra μ :=
   subset_generatedBy _ (Or.inr (Set.mem_range_self χ))
@@ -96,7 +96,7 @@ theorem characterMultiplier_mem_haarWeylAlgebra (χ : PontryaginDual G) :
 /-- **Inverse character multiplier in the Haar Weyl algebra.** Let `G` be a locally compact
 topological group with its Borel measurable structure, and `μ` a regular Haar measure. On
 `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued
-character `χ`. for every character `χ`, `U_(χ⁻¹)∈haarWeylAlgebra μ`. -/
+character `χ`. For every character `χ`, `U_(χ⁻¹)∈haarWeylAlgebra μ`. -/
 theorem inverseCharacterMultiplier_mem_haarWeylAlgebra (χ : PontryaginDual G) :
     HaarL2.characterMultiplier (H := ℂ) μ χ⁻¹ ∈ haarWeylAlgebra μ :=
   characterMultiplier_mem_haarWeylAlgebra μ χ⁻¹
@@ -118,7 +118,7 @@ def haarWeylTranslationUnitary (g : G) : unitary (haarWeylAlgebra μ) :=
 /-- **Operator value of a Weyl translation unitary.** Let `G` be a locally compact topological
 group with its Borel measurable structure, and `μ` a regular Haar measure. On `L²(G,μ)`,
 let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued character
-`χ`. the bounded operator underlying `haarWeylTranslationUnitary μ g` is `λ_g`. -/
+`χ`. The bounded operator underlying `haarWeylTranslationUnitary μ g` is `λ_g`. -/
 @[simp]
 theorem haarWeylTranslationUnitary_coe (g : G) :
     ((haarWeylTranslationUnitary μ g : haarWeylAlgebra μ) : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) =
@@ -129,7 +129,7 @@ theorem haarWeylTranslationUnitary_coe (g : G) :
 /-- **Almost-everywhere action of a Weyl translation.** Let `G` be a locally compact
 topological group with its Borel measurable structure, and `μ` a regular Haar measure. On
 `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued
-character `χ`. for `ξ∈L²(G,μ)`, `(haarWeylTranslationUnitary μ g)ξ(s)=ξ(g⁻¹s)` for
+character `χ`. For `ξ∈L²(G,μ)`, `(haarWeylTranslationUnitary μ g)ξ(s)=ξ(g⁻¹s)` for
 `μ`-almost every `s`. -/
 theorem haarWeylTranslationUnitary_ae_eq (g : G) (ξ : Lp ℂ 2 μ) :
     ((haarWeylTranslationUnitary μ g : haarWeylAlgebra μ) :
@@ -153,7 +153,7 @@ def haarWeylCharacterUnitary (χ : PontryaginDual G) : unitary (haarWeylAlgebra 
 /-- **Operator value of a Weyl character unitary.** Let `G` be a locally compact topological
 group with its Borel measurable structure, and `μ` a regular Haar measure. On `L²(G,μ)`,
 let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued character
-`χ`. the bounded operator underlying `haarWeylCharacterUnitary μ χ` is
+`χ`. The bounded operator underlying `haarWeylCharacterUnitary μ χ` is
 `U_χ=HaarL2.characterMultiplier μ χ`. -/
 @[simp]
 theorem haarWeylCharacterUnitary_coe (χ : PontryaginDual G) :
@@ -164,7 +164,7 @@ theorem haarWeylCharacterUnitary_coe (χ : PontryaginDual G) :
 /-- **Almost-everywhere positive-character multiplier formula.** Let `G` be a locally compact
 topological group with its Borel measurable structure, and `μ` a regular Haar measure. On
 `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued
-character `χ`. for `ξ∈L²(G,μ)`, `(haarWeylCharacterUnitary μ χ)ξ(s)=χ(s)ξ(s)` for
+character `χ`. For `ξ∈L²(G,μ)`, `(haarWeylCharacterUnitary μ χ)ξ(s)=χ(s)ξ(s)` for
 `μ`-almost every `s`, embedding the circle value in `ℂ`. -/
 theorem haarWeylCharacterUnitary_ae_eq (χ : PontryaginDual G) (ξ : Lp ℂ 2 μ) :
     ((haarWeylCharacterUnitary μ χ : haarWeylAlgebra μ) :
@@ -186,7 +186,7 @@ theorem haarWeylInverseCharacterUnitary_ae_eq (χ : PontryaginDual G) (ξ : Lp �
 /-- **Containment of the scalar Weyl algebra tested by generators.** Let `G` be a locally
 compact topological group with its Borel measurable structure, and `μ` a regular Haar
 measure. On `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous
-circle-valued character `χ`. for a von Neumann algebra `N` on `L²(G,μ)`, `haarWeylAlgebra
+circle-valued character `χ`. For a von Neumann algebra `N` on `L²(G,μ)`, `haarWeylAlgebra
 μ≤N` exactly when all `λ_g` and `U_χ` belong to `N`. -/
 theorem haarWeylAlgebra_le_iff (N : VonNeumannAlgebra (Lp ℂ 2 μ)) :
     haarWeylAlgebra μ ≤ N ↔
@@ -200,7 +200,7 @@ theorem haarWeylAlgebra_le_iff (N : VonNeumannAlgebra (Lp ℂ 2 μ)) :
 /-- **Weak-operator closedness of the scalar Haar Weyl algebra.** Let `G` be a locally compact
 topological group with its Borel measurable structure, and `μ` a regular Haar measure. On
 `L²(G,μ)`, let `λ_g ξ(s)=ξ(g⁻¹s)` and `U_χ ξ(s)=χ(s)ξ(s)` for a continuous circle-valued
-character `χ`. the operator carrier of `haarWeylAlgebra μ` is closed in WOT on
+character `χ`. The operator carrier of `haarWeylAlgebra μ` is closed in WOT on
 `B(L²(G,μ))`. -/
 theorem haarWeylAlgebra_isClosedWOT :
     IsClosed {T : Lp ℂ 2 μ →WOT[ℂ] Lp ℂ 2 μ | T.toCLM ∈ haarWeylAlgebra μ} :=

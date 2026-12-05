@@ -55,7 +55,7 @@ def positiveRangeProjection (M : VonNeumannAlgebra H) (a : PositiveElement M) : 
 
 /-- **Operator formula of a positive support projection.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. For positive `a ∈ M` in its
-spectral order, let `s(a)` be the projection onto `closure(range a)`. the operator
+spectral order, let `s(a)` be the projection onto `closure(range a)`. The operator
 underlying `positiveRangeProjection M a` is the star projection of the closed submodule
 `closure(range a)`. -/
 theorem positiveRangeProjection_coe (M : VonNeumannAlgebra H) (a : PositiveElement M) :
@@ -93,7 +93,7 @@ theorem positiveRangeProjection_mul_self (M : VonNeumannAlgebra H) (a : Positive
 
 /-- **Annihilation of a positive operator passes to its support.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. For positive `a ∈ M`
-in its spectral order, let `s(a)` be the projection onto `closure(range a)`. if `b∈M`
+in its spectral order, let `s(a)` be the projection onto `closure(range a)`. If `b∈M`
 satisfies `ba=0`, then `b s(a)=0`. -/
 theorem mul_positiveRangeProjection_eq_zero (M : VonNeumannAlgebra H) (a : PositiveElement M)
     (b : M) (hba : b * (a : M) = 0) : b * positiveRangeProjection M a = 0 := by

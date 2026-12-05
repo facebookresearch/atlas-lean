@@ -42,7 +42,7 @@ variable {F : Type v} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
 /-- **Approximate preimage with fixed error and norm constants.** Let `E,F` be complex normed
 spaces, with no completeness assumption, and `B : E →L[ℂ] F`. Assume `‖G‖≤‖G∘B‖` for every
-continuous complex-linear functional `G ∈ F*`. for every `y ∈ F`, there exists `x ∈ E`
+continuous complex-linear functional `G ∈ F*`. For every `y ∈ F`, there exists `x ∈ E`
 with `dist(Bx,y)≤(1/2)*‖y‖` and `‖x‖≤2*‖y‖`, including `y=0`. -/
 theorem exists_controlled_approx_preimage_of_dual_lower_bound (B : E →L[ℂ] F)
     (hdual : ∀ G : StrongDual ℂ F, ‖G‖ ≤ ‖G.comp B‖) (y : F) :

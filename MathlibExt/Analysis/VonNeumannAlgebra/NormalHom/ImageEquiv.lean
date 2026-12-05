@@ -103,7 +103,7 @@ Neumann algebras on complete complex Hilbert spaces. Their normal-functional Ban
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for
-its operator range on the target Hilbert space `K`. for `x ∈ M`, the operator underlying
+its operator range on the target Hilbert space `K`. For `x ∈ M`, the operator underlying
 `f.imageEquiv x` is `(f(x) : B(K))`. -/
 @[simp]
 theorem imageEquiv_apply (f : NormalStarAlgHom M N) (hf : Function.Injective f) (a : M) :
@@ -122,7 +122,7 @@ algebras on complete complex Hilbert spaces. Their normal-functional Banach spac
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for
-its operator range on the target Hilbert space `K`. for `y ∈ R`, the inverse `e⁻¹(y)` of
+its operator range on the target Hilbert space `K`. For `y ∈ R`, the inverse `e⁻¹(y)` of
 `e=f.imageEquiv` satisfies `(f(e⁻¹(y)) : B(K))=(y : B(K))`. -/
 theorem imageEquiv_symm_operator_value (f : NormalStarAlgHom M N) (hf : Function.Injective f)
     (b : f.imageVonNeumannAlgebra hf) :

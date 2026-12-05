@@ -42,7 +42,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
 span in the continuous dual `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`,
-induced by `x ↦ φ(x)` for `φ ∈ M_*`. for a group `G` with a topology, `NormalAction G M`
+induced by `x ↦ φ(x)` for `φ ∈ M_*`. For a group `G` with a topology, `NormalAction G M`
 contains a homomorphism `α : G → Aut_normal(M)` and norm continuity of `g ↦ φ∘α_g⁻¹` in
 `M_*` for each `φ ∈ M_*`. -/
 structure NormalAction (G : Type uG) [Group G] [TopologicalSpace G]
@@ -51,14 +51,14 @@ structure NormalAction (G : Type uG) [Group G] [TopologicalSpace G]
   Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩`
   for its vector functionals. Let `M_*` be their norm-closed complex span in the
   continuous dual `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦
-  φ(x)` for `φ ∈ M_*`. for a group `G` with a topology, the action field is a homomorphism
+  φ(x)` for `φ ∈ M_*`. For a group `G` with a topology, the action field is a homomorphism
   `α : G → Aut_normal(M)`, with `α_(gh)=α_g∘α_h` and `α_1=id_M`. -/
   toMonoidHom : G →* NormalStarAlgEquiv M M
   /-- **Norm continuity of each inverse functional orbit.** Let `H` be a complete complex
   Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩`
   for its vector functionals. Let `M_*` be their norm-closed complex span in the
   continuous dual `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦
-  φ(x)` for `φ ∈ M_*`. for the action homomorphism `α : G → Aut_normal(M)` on a group with
+  φ(x)` for `φ ∈ M_*`. For the action homomorphism `α : G → Aut_normal(M)` on a group with
   topology, `g ↦ φ∘α_g⁻¹` is continuous in the Banach norm of `M_*` for each `φ ∈ M_*`. -/
   continuous_predual_orbit : ∀ φ : normalFunctionalSpace M,
     Continuous fun g : G => NormalStarAlgEquiv.predualActionHom M (toMonoidHom g) φ
@@ -97,7 +97,7 @@ and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη�
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`.
 Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let
 `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such that `g ↦
-φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. for `g ∈ G`, `α.toMonoidHom
+φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. For `g ∈ G`, `α.toMonoidHom
 g=α_g`. -/
 @[simp]
 theorem toMonoidHom_apply (α : NormalAction G M) (g : G) : α.toMonoidHom g = α g :=
@@ -119,7 +119,7 @@ and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη�
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`.
 Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let
 `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such that `g ↦
-φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. for `g ∈ G` and `x ∈ M`,
+φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. For `g ∈ G` and `x ∈ M`,
 `α.toStarAlgAutHom g x=α_g(x)`. -/
 @[simp]
 theorem toStarAlgAutHom_apply (α : NormalAction G M) (g : G) (x : M) :
@@ -131,7 +131,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
 M_*`. Let `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such
-that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. for every fixed `g ∈
+that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. For every fixed `g ∈
 G`, `x ↦ α_g(x)` is continuous on `M` with its ultraweak topology. -/
 theorem continuous_ultraweak (α : NormalAction G M) (g : G) :
     Continuous fun x : Ultraweak M =>
@@ -154,7 +154,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
 M_*`. Let `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such
-that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. for `g ∈ G`, `φ ∈ M_*`
+that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. For `g ∈ G`, `φ ∈ M_*`
 and `x ∈ M`, `(α.predualAction g φ)(x)=φ(α_g⁻¹(x))`. -/
 @[simp]
 theorem predualAction_apply (α : NormalAction G M) (g : G)
@@ -167,7 +167,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
 M_*`. Let `G` be a group with a topology and `α : G → Aut_normal(M)` a homomorphism such
-that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. for every `φ ∈ M_*`,
+that `g ↦ φ∘α_g⁻¹` is norm-continuous in `M_*` for every `φ ∈ M_*`. For every `φ ∈ M_*`,
 the map `g ↦ α.predualAction g φ` is continuous in the inherited continuous-dual norm. -/
 theorem predualAction_continuous (α : NormalAction G M) (φ : normalFunctionalSpace M) :
     Continuous fun g : G => α.predualAction g φ :=

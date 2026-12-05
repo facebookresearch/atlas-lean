@@ -2,4 +2,4 @@
 
 Let `X` be topological, `Y` Hausdorff
 with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write `S_F(x)=i_ν(y
-↦ F(x,y)) ∈ Lp ℂ 2 ν`. for `x∈X`, `‖S_F(x)‖²=∫ |F(x,y)|² dν(y)`.
+↦ F(x,y)) ∈ Lp ℂ 2 ν`. For `x∈X`, `‖S_F(x)‖²=∫ |F(x,y)|² dν(y)`.

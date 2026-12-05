@@ -2,5 +2,5 @@
 
 Let `𝕜` be real or complex and
 `G` a normed inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)`
-for the right bilateral shift. for every `x ∈ L`, `‖Sx‖₂=‖x‖₂`, including the zero-space
+for the right bilateral shift. For every `x ∈ L`, `‖Sx‖₂=‖x‖₂`, including the zero-space
 case.

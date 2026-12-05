@@ -8,5 +8,5 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `Z=Completion(Completion(H⊗Lp ℂ 2 μ)⊗Lp ℂ 2 ν)`. Let `U_μ=tensorToLpRight μ`,
 `C=Completion(U_μ⊗I)`, `K` be completed tensor commutation, `M` the mixed Radon unitary
 for the reversed factors `(ν,μ)`, and `S` coordinate swap from the reversed Radon L²
-space. Put `V=S∘M∘K∘C`. for `ξ∈H`, `f∈Lp ℂ 2 μ`, `g∈Lp ℂ 2 ν`, `V((ξ⊗f)⊗g)` is the
+space. Put `V=S∘M∘K∘C`. For `ξ∈H`, `f∈Lp ℂ 2 μ`, `g∈Lp ℂ 2 ν`, `V((ξ⊗f)⊗g)` is the
 coordinate swap of the reversed Hilbert-amplified Radon image of `(g⊗f)⊗ξ`.

@@ -106,7 +106,7 @@ private theorem rightQuasi (g : G) :
 /-- **Additivity of normalized right pullback.** Let `G` be a locally compact topological
 group with its Borel structure, `μ` a regular Haar measure and `H` a complex normed
 inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
-`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. for `ξ,η∈Lp H 2 μ`,
+`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. For `ξ,η∈Lp H 2 μ`,
 `R_g(ξ+η)=R_gξ+R_gη`. -/
 theorem haarRightPullback_add (g : G) (ξ η : Lp H 2 μ) :
     haarRightPullback μ g (ξ + η) = haarRightPullback μ g ξ + haarRightPullback μ g η := by
@@ -123,7 +123,7 @@ theorem haarRightPullback_add (g : G) (ξ η : Lp H 2 μ) :
 /-- **Complex linearity of normalized right pullback.** Let `G` be a locally compact
 topological group with its Borel structure, `μ` a regular Haar measure and `H` a complex
 normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
-`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. for `c∈ℂ`, `R_g(c •
+`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. For `c∈ℂ`, `R_g(c •
 ξ)=c • R_gξ`. -/
 theorem haarRightPullback_smul (g : G) (c : ℂ) (ξ : Lp H 2 μ) :
     haarRightPullback μ g (c • ξ) = c • haarRightPullback μ g ξ := by
@@ -139,7 +139,7 @@ theorem haarRightPullback_smul (g : G) (c : ℂ) (ξ : Lp H 2 μ) :
 /-- **Identity element acts as the identity right pullback.** Let `G` be a locally compact
 topological group with its Borel structure, `μ` a regular Haar measure and `H` a complex
 normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
-`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. for `ξ∈Lp H 2 μ`,
+`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. For `ξ∈Lp H 2 μ`,
 `R_1ξ=ξ`. -/
 theorem haarRightPullback_one (ξ : Lp H 2 μ) : haarRightPullback μ (1 : G) ξ = ξ := by
   apply Lp.ext
@@ -149,7 +149,7 @@ theorem haarRightPullback_one (ξ : Lp H 2 μ) : haarRightPullback μ (1 : G) ξ
 /-- **Group composition order of normalized right Haar operators.** Let `G` be a locally
 compact topological group with its Borel structure, `μ` a regular Haar measure and `H` a
 complex normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
-`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. for `g,h∈G` and
+`Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. For `g,h∈G` and
 `ξ∈Lp H 2 μ`, `R_(gh)ξ=R_g(R_hξ)`. -/
 theorem haarRightPullback_mul (g h : G) (ξ : Lp H 2 μ) :
     haarRightPullback μ (g * h) ξ = haarRightPullback μ g (haarRightPullback μ h ξ) := by
@@ -213,7 +213,7 @@ def haarRightRegularUnitaryHom : G →* unitary (Lp H 2 μ →L[ℂ] Lp H 2 μ) 
 topological group with its Borel structure, `μ` a regular Haar measure and `H` a complex
 normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
 `Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. Assume `H` is
-complete. for `g∈G`, `ξ∈Lp H 2 μ`, the unitary at `g` has almost-everywhere value
+complete. For `g∈G`, `ξ∈Lp H 2 μ`, the unitary at `g` has almost-everywhere value
 `Δ(g)^(-1/2) • ξ(xg)`. -/
 theorem haarRightRegularUnitaryHom_ae_eq (g : G) (ξ : Lp H 2 μ) :
     (haarRightRegularUnitaryHom (H := H) μ g).val ξ =ᵐ[μ]
@@ -373,7 +373,7 @@ def haarRightRegular : StronglyContinuousUnitaryRepresentation G (Lp H 2 μ) whe
 compact topological group with its Borel structure, `μ` a regular Haar measure and `H` a
 complex normed inner-product space, possibly incomplete. Put `w(g)=Δ(g)^(-1/2)` for
 `Δ=Measure.modularCharacter` and `R_gξ(x)=w(g) • ξ(xg)` on `Lp H 2 μ`. Assume `H` is
-complete. for `g∈G` and `ξ∈Lp H 2 μ`, `(haarRightRegular G μ H g)ξ(x)=Δ(g)^(-1/2) • ξ(xg)`
+complete. For `g∈G` and `ξ∈Lp H 2 μ`, `(haarRightRegular G μ H g)ξ(x)=Δ(g)^(-1/2) • ξ(xg)`
 almost everywhere. -/
 theorem haarRightRegular_ae_eq (g : G) (ξ : Lp H 2 μ) :
     (haarRightRegular G μ H g : Lp H 2 μ →L[ℂ] Lp H 2 μ) ξ =ᵐ[μ]

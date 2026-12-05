@@ -79,7 +79,7 @@ def completion (e : E ≃ₗᵢ[𝕜] F) : Completion E ≃ₗᵢ[𝕜] Completi
 
 /-- **Completion equivalence on a source vector.** Let `𝕜` be a normed field, `E,F` normed
 `𝕜`-spaces in independent universes, and `e : E ≃ₗᵢ[𝕜] F` a linear isometric equivalence.
-for `x ∈ E`, `e.completion (x : Completion E)=(e x : Completion F)`. -/
+For `x ∈ E`, `e.completion (x : Completion E)=(e x : Completion F)`. -/
 theorem completion_apply_coe (e : E ≃ₗᵢ[𝕜] F) (z : E) :
     completion e (z : Completion E) = (e z : Completion F) := by
   let _ : UniformContinuousConstSMul 𝕜 E :=
@@ -91,7 +91,7 @@ theorem completion_apply_coe (e : E ≃ₗᵢ[𝕜] F) (z : E) :
 
 /-- **Inverse completion equivalence on a target vector.** Let `𝕜` be a normed field, `E,F`
 normed `𝕜`-spaces in independent universes, and `e : E ≃ₗᵢ[𝕜] F` a linear isometric
-equivalence. for `y ∈ F`, `(e.completion).symm (y : Completion F)=(e.symm y : Completion
+equivalence. For `y ∈ F`, `(e.completion).symm (y : Completion F)=(e.symm y : Completion
 E)`. -/
 theorem completion_symm_apply_coe (e : E ≃ₗᵢ[𝕜] F) (z : F) :
     (completion e).symm (z : Completion F) = (e.symm z : Completion E) := by
@@ -105,7 +105,7 @@ theorem completion_symm_apply_coe (e : E ≃ₗᵢ[𝕜] F) (z : F) :
 
 /-- **Forward linear map of the completed equivalence.** Let `𝕜` be a normed field, `E,F`
 normed `𝕜`-spaces in independent universes, and `e : E ≃ₗᵢ[𝕜] F` a linear isometric
-equivalence. the linear map underlying `e.completion` equals the completion of
+equivalence. The linear map underlying `e.completion` equals the completion of
 `e.toLinearIsometry`, with value `ι_E x ↦ ι_F(e x)` on the dense domain. -/
 theorem completion_toLinearMap (e : E ≃ₗᵢ[𝕜] F) :
     letI : UniformContinuousConstSMul 𝕜 E :=
@@ -116,7 +116,7 @@ theorem completion_toLinearMap (e : E ≃ₗᵢ[𝕜] F) :
 
 /-- **Inverse linear map of the completed equivalence.** Let `𝕜` be a normed field, `E,F`
 normed `𝕜`-spaces in independent universes, and `e : E ≃ₗᵢ[𝕜] F` a linear isometric
-equivalence. the linear map underlying `(e.completion).symm` equals the completion of
+equivalence. The linear map underlying `(e.completion).symm` equals the completion of
 `e.symm.toLinearIsometry`, with value `ι_F y ↦ ι_E(e⁻¹y)`. -/
 theorem completion_symm_toLinearMap (e : E ≃ₗᵢ[𝕜] F) :
     letI : UniformContinuousConstSMul 𝕜 E :=

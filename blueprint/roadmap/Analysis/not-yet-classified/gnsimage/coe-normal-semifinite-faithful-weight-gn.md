@@ -7,5 +7,5 @@ zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense G
 weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume `φ`
 preserves least upper bounds of nonempty norm-bounded directed positive sets. Assume also
 that the complex span of finite-weight positive elements is ultraweakly dense and that
-`φ(a)=0 → a=0` on positive elements. the set underlying
+`φ(a)=0 → a=0` on positive elements. The set underlying
 `normalSemifiniteFaithfulWeightGNSImage M φ` is `range(φ.gnsLeftStarAlgHom)=π(M)`.

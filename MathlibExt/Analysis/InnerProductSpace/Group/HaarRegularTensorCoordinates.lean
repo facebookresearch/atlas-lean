@@ -45,7 +45,7 @@ variable (H : Type uH) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- **Tensor-to-L² intertwining of Haar left translation.** Let `G` be a locally compact Borel
 topological group with regular Haar measure `μ` and `H` a complete complex Hilbert space.
 Let `λ_g^H ξ(s)=ξ(g⁻¹s)` on `Lp H 2 μ` and `T=Completion(H⊗Lp ℂ 2 μ)`, with
-`U=tensorToLpRight μ : T ≃ₗᵢ[ℂ] Lp H 2 μ`. for `g∈G`, `z∈T` and `V_g=haarLeftRegularTensor
+`U=tensorToLpRight μ : T ≃ₗᵢ[ℂ] Lp H 2 μ`. For `g∈G`, `z∈T` and `V_g=haarLeftRegularTensor
 G μ H g`, `U(V_g z)=λ_g^H(Uz)` as L² classes. -/
 theorem haarLeftRegularTensor_coordinates (g : G)
     (z : UniformSpace.Completion (H ⊗[ℂ] (Lp ℂ 2 μ))) :
@@ -94,7 +94,7 @@ theorem haarLeftRegularTensor_coordinates (g : G)
 /-- **Operator conjugation of tensor Haar coordinates.** Let `G` be a locally compact Borel
 topological group with regular Haar measure `μ` and `H` a complete complex Hilbert space.
 Let `λ_g^H ξ(s)=ξ(g⁻¹s)` on `Lp H 2 μ` and `T=Completion(H⊗Lp ℂ 2 μ)`, with
-`U=tensorToLpRight μ : T ≃ₗᵢ[ℂ] Lp H 2 μ`. for `V_g=I_H⊗λ_g^ℂ`,
+`U=tensorToLpRight μ : T ≃ₗᵢ[ℂ] Lp H 2 μ`. For `V_g=I_H⊗λ_g^ℂ`,
 `U.conjStarAlgEquiv(V_g)=λ_g^H`, equivalently `U V_g U⁻¹=λ_g^H`. -/
 theorem haarLeftRegularTensor_conjStarAlgEquiv (g : G) :
     (L2.tensorToLpRight (𝕜 := ℂ) (H := H) μ).conjStarAlgEquiv

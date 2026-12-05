@@ -97,7 +97,7 @@ def radonProductSwapIsometry :
 
 /-- **Forward Radon-swap map as measure-preserving pullback.** Let `X,Y` be locally compact
 Hausdorff Borel spaces, `μ,ν` measures finite on compact sets, and `H` a complex normed
-space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. the forward map
+space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. The forward map
 pulls a class on `X×Y` back along `Prod.swap : Y×X → X×Y`, using its measure preservation
 from `R'` to `R`. -/
 theorem radonProductSwapIsometry_apply (ξ : Lp H 2 (Measure.radonProd μ ν)) :
@@ -107,7 +107,7 @@ theorem radonProductSwapIsometry_apply (ξ : Lp H 2 (Measure.radonProd μ ν)) :
 
 /-- **Inverse Radon-swap map as measure-preserving pullback.** Let `X,Y` be locally compact
 Hausdorff Borel spaces, `μ,ν` measures finite on compact sets, and `H` a complex normed
-space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. the inverse map
+space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. The inverse map
 pulls a class on `Y×X` back along `Prod.swap : X×Y → Y×X`, measure preserving from `R` to
 `R'`. -/
 theorem radonProductSwapIsometry_symm_apply (ξ : Lp H 2 (Measure.radonProd ν μ)) :
@@ -117,7 +117,7 @@ theorem radonProductSwapIsometry_symm_apply (ξ : Lp H 2 (Measure.radonProd ν �
 
 /-- **Almost-everywhere forward coordinate exchange in Radon L².** Let `X,Y` be locally
 compact Hausdorff Borel spaces, `μ,ν` measures finite on compact sets, and `H` a complex
-normed space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. for `ξ∈Lp
+normed space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. For `ξ∈Lp
 H 2 R`, its forward image has value `(y,x) ↦ ξ(x,y)` for `R'`-almost every `(y,x)`. -/
 theorem radonProductSwapIsometry_ae_eq (ξ : Lp H 2 (Measure.radonProd μ ν)) :
     radonProductSwapIsometry (H := H) μ ν ξ =ᵐ[Measure.radonProd ν μ]
@@ -129,7 +129,7 @@ theorem radonProductSwapIsometry_ae_eq (ξ : Lp H 2 (Measure.radonProd μ ν)) :
 
 /-- **Almost-everywhere inverse coordinate exchange in Radon L².** Let `X,Y` be locally
 compact Hausdorff Borel spaces, `μ,ν` measures finite on compact sets, and `H` a complex
-normed space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. for `η∈Lp
+normed space, possibly incomplete. Put `R=radonProd μ ν` and `R'=radonProd ν μ`. For `η∈Lp
 H 2 R'`, its inverse image has value `(x,y) ↦ η(y,x)` for `R`-almost every `(x,y)`. -/
 theorem radonProductSwapIsometry_symm_ae_eq (ξ : Lp H 2 (Measure.radonProd ν μ)) :
     (radonProductSwapIsometry (H := H) μ ν).symm ξ =ᵐ[Measure.radonProd μ ν]

@@ -45,7 +45,7 @@ space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `φ : M₊ → [0,∞
 positive weight: additive, homogeneous for finite nonnegative real scalars, and zero at
 zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense GNS map into the
 weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume `φ`
-preserves least upper bounds of nonempty norm-bounded directed positive sets. for `x ∈
+preserves least upper bounds of nonempty norm-bounded directed positive sets. For `x ∈
 n_φ`, `normalWeightGNSDiagonalFunctional M φ x ∈ M_*` is the bounded coefficient `a ↦
 ⟨Λ(x),π(a)Λ(x)⟩`. -/
 def normalWeightGNSDiagonalFunctional (M : VonNeumannAlgebra H) (φ : Weight M)
@@ -65,7 +65,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `φ : M₊ �
 extended positive weight: additive, homogeneous for finite nonnegative real scalars, and
 zero at zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense GNS map into
 the weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume
-`φ` preserves least upper bounds of nonempty norm-bounded directed positive sets. for `x ∈
+`φ` preserves least upper bounds of nonempty norm-bounded directed positive sets. For `x ∈
 n_φ`, the continuous functional underlying `normalWeightGNSDiagonalFunctional M φ x`
 equals `representationCoefficient π (Λ x) (Λ x)`. -/
 @[simp]
@@ -81,7 +81,7 @@ and `M ⊆ B(H)` a concrete von Neumann algebra. Let `φ : M₊ → [0,∞]` be 
 positive weight: additive, homogeneous for finite nonnegative real scalars, and zero at
 zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense GNS map into the
 weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume `φ`
-preserves least upper bounds of nonempty norm-bounded directed positive sets. for `x ∈
+preserves least upper bounds of nonempty norm-bounded directed positive sets. For `x ∈
 n_φ` and `a ∈ M`, `(normalWeightGNSDiagonalFunctional M φ x)(a)=⟨Λ(x),π(a)Λ(x)⟩`. -/
 theorem normalWeightGNSDiagonalFunctional_apply (M : VonNeumannAlgebra H) (φ : Weight M)
     (hφ : IsNormalWeight M φ) (x : φ.finiteSquareSubmodule) (a : M) :

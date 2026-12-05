@@ -54,7 +54,7 @@ complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra, and `
 action with norm-continuous inverse predual orbits. Assume `G` is a topological group.
 Assume `G` is locally compact with its Borel measurable structure, and `μ` is a regular
 measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`. Haar invariance is not
-assumed. for `x,y∈M`, `P_(x+y)=P_x+P_y`.
+assumed. For `x,y∈M`, `P_(x+y)=P_x+P_y`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
 evaluation of an L² class. Operator identities are equalities of bounded operators. -/
@@ -79,7 +79,7 @@ theorem regularCoefficient_add (α : NormalAction G M) (x y : M) :
 normal action with norm-continuous inverse predual orbits. Assume `G` is a topological
 group. Assume `G` is locally compact with its Borel measurable structure, and `μ` is a
 regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`. Haar invariance
-is not assumed. for `c∈ℂ`, `x∈M`, `P_(c • x)=c • P_x`.
+is not assumed. For `c∈ℂ`, `x∈M`, `P_(c • x)=c • P_x`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
 evaluation of an L² class. Operator identities are equalities of bounded operators. -/
@@ -102,7 +102,7 @@ theorem regularCoefficient_smul (α : NormalAction G M) (c : ℂ) (x : M) :
 normal action with norm-continuous inverse predual orbits. Assume `G` is a topological
 group. Assume `G` is locally compact with its Borel measurable structure, and `μ` is a
 regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`. Haar invariance
-is not assumed. for `x,y∈M`, `P_(xy)=P_x P_y`.
+is not assumed. For `x,y∈M`, `P_(xy)=P_x P_y`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
 evaluation of an L² class. Operator identities are equalities of bounded operators. -/
@@ -143,7 +143,7 @@ complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra, and `
 action with norm-continuous inverse predual orbits. Assume `G` is a topological group.
 Assume `G` is locally compact with its Borel measurable structure, and `μ` is a regular
 measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`. Haar invariance is not
-assumed. for `x∈M`, `P_(x*)=P_x*`.
+assumed. For `x∈M`, `P_(x*)=P_x*`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
 evaluation of an L² class. Operator identities are equalities of bounded operators. -/
@@ -168,7 +168,7 @@ with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von
 algebra, and `α` a normal action with norm-continuous inverse predual orbits. Assume `G`
 is a topological group. Assume `G` is locally compact with its Borel measurable structure,
 and `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`.
-Haar invariance is not assumed. for `x∈M`, `f,g∈C_c(G,H)` and their L² inclusion `i_μ`,
+Haar invariance is not assumed. For `x∈M`, `f,g∈C_c(G,H)` and their L² inclusion `i_μ`,
 `⟨P_x(i_μ f),i_μ g⟩=⟨i_μ f,P_(x*)(i_μ g)⟩`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point

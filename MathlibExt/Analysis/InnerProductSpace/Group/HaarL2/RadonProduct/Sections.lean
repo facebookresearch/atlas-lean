@@ -74,7 +74,7 @@ def sectionRightLp (F : C_c(X × Y, ℂ)) (x : X) : Lp ℂ 2 ν :=
 
 /-- **Almost-everywhere representative of an L² section.** Let `X` be topological, `Y`
 Hausdorff with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write
-`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. for `x∈X`, `S_F(x)(y)=F(x,y)` for `ν`-almost every
+`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. For `x∈X`, `S_F(x)(y)=F(x,y)` for `ν`-almost every
 `y`. -/
 theorem sectionRightLp_ae_eq (F : C_c(X × Y, ℂ)) (x : X) :
     sectionRightLp ν F x =ᵐ[ν] fun y => F (x, y) :=
@@ -82,14 +82,14 @@ theorem sectionRightLp_ae_eq (F : C_c(X × Y, ℂ)) (x : X) :
 
 /-- **Squared L² norm of a compact-support section.** Let `X` be topological, `Y` Hausdorff
 with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write `S_F(x)=i_ν(y
-↦ F(x,y)) ∈ Lp ℂ 2 ν`. for `x∈X`, `‖S_F(x)‖²=∫ |F(x,y)|² dν(y)`. -/
+↦ F(x,y)) ∈ Lp ℂ 2 ν`. For `x∈X`, `‖S_F(x)‖²=∫ |F(x,y)|² dν(y)`. -/
 theorem norm_sectionRightLp_sq (F : C_c(X × Y, ℂ)) (x : X) :
     ‖sectionRightLp ν F x‖ ^ 2 = ∫ y : Y, ‖F (x, y)‖ ^ 2 ∂ν :=
   HaarL2.norm_compactSupportInclusion_sq ν (sectionRightComplex F x)
 
 /-- **Squared distance between scalar L² sections.** Let `X` be topological, `Y` Hausdorff
 with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write `S_F(x)=i_ν(y
-↦ F(x,y)) ∈ Lp ℂ 2 ν`. for `x,x'∈X`, `‖S_F(x)-S_F(x')‖²=∫ |F(x,y)-F(x',y)|² dν(y)`. -/
+↦ F(x,y)) ∈ Lp ℂ 2 ν`. For `x,x'∈X`, `‖S_F(x)-S_F(x')‖²=∫ |F(x,y)-F(x',y)|² dν(y)`. -/
 theorem norm_sectionRightLp_sub_sq (F : C_c(X × Y, ℂ)) (x x' : X) :
     ‖sectionRightLp ν F x - sectionRightLp ν F x'‖ ^ 2 =
       ∫ y : Y, ‖F (x, y) - F (x', y)‖ ^ 2 ∂ν := by
@@ -100,7 +100,7 @@ theorem norm_sectionRightLp_sub_sq (F : C_c(X × Y, ℂ)) (x x' : X) :
 
 /-- **Norm-continuity of the compact-support L² section map.** Let `X` be topological, `Y`
 Hausdorff with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write
-`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. the function `x ↦ S_F(x)` is continuous in the L²
+`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. The function `x ↦ S_F(x)` is continuous in the L²
 norm. -/
 theorem continuous_sectionRightLp (F : C_c(X × Y, ℂ)) : Continuous (sectionRightLp ν F) := by
   apply continuous_iff_continuousAt.mpr
@@ -135,7 +135,7 @@ variable [T2Space X]
 
 /-- **Compact-support function of scalar L² sections.** Let `X` be topological, `Y` Hausdorff
 with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write `S_F(x)=i_ν(y
-↦ F(x,y)) ∈ Lp ℂ 2 ν`. assume additionally that `X` is Hausdorff. `sectionToLp ν
+↦ F(x,y)) ∈ Lp ℂ 2 ν`. Assume additionally that `X` is Hausdorff. `sectionToLp ν
 F∈C_c(X,Lp ℂ 2 ν)` sends `x` to `S_F(x)`. -/
 def sectionToLp (F : C_c(X × Y, ℂ)) : C_c(X, Lp ℂ 2 ν) where
   toFun := sectionRightLp ν F
@@ -153,7 +153,7 @@ def sectionToLp (F : C_c(X × Y, ℂ)) : C_c(X, Lp ℂ 2 ν) where
 
 /-- **Value of the compact-support L² section constructor.** Let `X` be topological, `Y`
 Hausdorff with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write
-`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. for Hausdorff `X`, `sectionToLp ν F x=sectionRightLp
+`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. For Hausdorff `X`, `sectionToLp ν F x=sectionRightLp
 ν F x`. -/
 @[simp]
 theorem sectionToLp_apply (F : C_c(X × Y, ℂ)) (x : X) :
@@ -161,7 +161,7 @@ theorem sectionToLp_apply (F : C_c(X × Y, ℂ)) (x : X) :
 
 /-- **Complex-linear construction of compact-support L² sections.** Let `X` be topological,
 `Y` Hausdorff with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write
-`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. for Hausdorff `X`, `sectionToLpLinearMap ν :
+`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. For Hausdorff `X`, `sectionToLpLinearMap ν :
 C_c(X×Y,ℂ) →ₗ[ℂ] C_c(X,Lp ℂ 2 ν)` sends each product function to its section map. -/
 def sectionToLpLinearMap : C_c(X × Y, ℂ) →ₗ[ℂ] C_c(X, Lp ℂ 2 ν) where
   toFun := sectionToLp ν
@@ -186,7 +186,7 @@ def sectionToLpLinearMap : C_c(X × Y, ℂ) →ₗ[ℂ] C_c(X, Lp ℂ 2 ν) wher
 
 /-- **Section of a pure compact-support scalar product.** Let `X` be topological, `Y`
 Hausdorff with its Borel structure and regular measure `ν`, and `F∈C_c(X×Y,ℂ)`. Write
-`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. for Hausdorff `X` and compact-support factors `f,g`,
+`S_F(x)=i_ν(y ↦ F(x,y)) ∈ Lp ℂ 2 ν`. For Hausdorff `X` and compact-support factors `f,g`,
 `S_(f⊠g)(x)=f(x) • i_ν(g)`. -/
 theorem sectionRightLp_mulProd (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) (x : X) :
     sectionRightLp ν (mulProd f g) x = f x • HaarL2.compactSupportInclusion ν g := by
@@ -238,7 +238,7 @@ theorem productToIteratedLp_ae_eq (F : C_c(X × Y, ℂ)) :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for `J(F)=i_μ(x ↦ i_ν(F(x,·)))`, `‖J(F)‖²=‖i_R F‖²`. -/
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For `J(F)=i_μ(x ↦ i_ν(F(x,·)))`, `‖J(F)‖²=‖i_R F‖²`. -/
 theorem norm_productToIteratedLp_sq (F : C_c(X × Y, ℂ)) :
     ‖productToIteratedLp μ ν F‖ ^ 2 = ‖compactSupportInclusion (Measure.radonProd μ ν) F‖ ^ 2 := by
   change ‖compactSupportInclusion μ (sectionToLp ν F)‖ ^ 2 = _
@@ -263,7 +263,7 @@ def compactProductTensorRepresentative :
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for `K(F)=tensorToLp μ⁻¹(i_μ(x ↦ i_ν(F(x,·))))`,
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For `K(F)=tensorToLp μ⁻¹(i_μ(x ↦ i_ν(F(x,·))))`,
 `‖K(F)‖²=‖i_R F‖²`. -/
 theorem norm_compactProductTensorRepresentative_sq (F : C_c(X × Y, ℂ)) :
     ‖compactProductTensorRepresentative μ ν F‖ ^ 2 =
@@ -276,7 +276,7 @@ theorem norm_compactProductTensorRepresentative_sq (F : C_c(X × Y, ℂ)) :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for the factor-tensor representative `K(F)` of
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For the factor-tensor representative `K(F)` of
 `F∈C_c(X×Y,ℂ)`, `‖K(F)‖=‖i_R F‖`. -/
 theorem norm_compactProductTensorRepresentative (F : C_c(X × Y, ℂ)) :
     ‖compactProductTensorRepresentative μ ν F‖ =

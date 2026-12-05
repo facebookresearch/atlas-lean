@@ -44,7 +44,7 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a
 positive bounded complex-linear functional for the spectral orders. Let `S` be the
 constructed maximal set of pairwise orthogonal nonzero star projections, each admitting a
-vector `ξ` with `Re ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. if
+vector `ξ` with `Re ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. If
 a star projection `e∈M` satisfies `ep=0` for every `p∈S`, then `e=0`. -/
 theorem maximalLocalProjectionFamily_annihilator_eq_zero (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M

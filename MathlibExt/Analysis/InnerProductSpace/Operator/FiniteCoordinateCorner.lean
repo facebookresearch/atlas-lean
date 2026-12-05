@@ -119,7 +119,7 @@ def compactCorner (hβ : Orthonormal ℂ β) :
 /-- **Rank-one sum representing the compact corner.** Let `H` be a complete complex Hilbert
 space, `m` a finite index type and `β : m → H` an orthonormal family. Write
 `θ_(x,y)z=⟨y,z⟩x` and `Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner
-`M_m(ℂ) → K(H)`. for `X ∈ M_m(ℂ)`, the bounded operator underlying `Φ_β(X)` is `Σ_i,j X_ij
+`M_m(ℂ) → K(H)`. For `X ∈ M_m(ℂ)`, the bounded operator underlying `Φ_β(X)` is `Σ_i,j X_ij
 θ_(β_i,β_j)`. -/
 theorem compactCorner_coe (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ) :
     (hβ.compactCorner X : H →L[ℂ] H) =
@@ -129,7 +129,7 @@ theorem compactCorner_coe (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ) :
 /-- **Column action of a finite compact matrix corner.** Let `H` be a complete complex Hilbert
 space, `m` a finite index type and `β : m → H` an orthonormal family. Write
 `θ_(x,y)z=⟨y,z⟩x` and `Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner
-`M_m(ℂ) → K(H)`. for `X ∈ M_m(ℂ)` and `z ∈ H`, `Φ_β(X)z=Σ_i (Σ_j X_ij⟨β_j,z⟩)β_i`. -/
+`M_m(ℂ) → K(H)`. For `X ∈ M_m(ℂ)` and `z ∈ H`, `Φ_β(X)z=Σ_i (Σ_j X_ij⟨β_j,z⟩)β_i`. -/
 theorem compactCorner_apply (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ) (z : H) :
     (hβ.compactCorner X : H →L[ℂ] H) z =
       ∑ i, (∑ j, X i j * inner ℂ (β j) z) • β i := by
@@ -139,7 +139,7 @@ theorem compactCorner_apply (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ)
 
 /-- **Finite matrix column on a family vector.** Let `H` be a complete complex Hilbert space,
 `m` a finite index type and `β : m → H` an orthonormal family. Write `θ_(x,y)z=⟨y,z⟩x` and
-`Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner `M_m(ℂ) → K(H)`. for `X ∈
+`Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner `M_m(ℂ) → K(H)`. For `X ∈
 M_m(ℂ)` and `j ∈ m`, `Φ_β(X)β_j=Σ_i X_ij β_i`. -/
 theorem compactCorner_basis (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ) (j : m) :
     (hβ.compactCorner X : H →L[ℂ] H) (β j) = ∑ i, X i j • β i := by
@@ -150,7 +150,7 @@ theorem compactCorner_basis (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ)
 /-- **Recovery of a compact corner matrix entry.** Let `H` be a complete complex Hilbert
 space, `m` a finite index type and `β : m → H` an orthonormal family. Write
 `θ_(x,y)z=⟨y,z⟩x` and `Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner
-`M_m(ℂ) → K(H)`. for `X ∈ M_m(ℂ)` and `i,j ∈ m`, `⟨β_i,Φ_β(X)β_j⟩=X_ij`, using the complex
+`M_m(ℂ) → K(H)`. For `X ∈ M_m(ℂ)` and `i,j ∈ m`, `⟨β_i,Φ_β(X)β_j⟩=X_ij`, using the complex
 inner product linear in its second argument. -/
 theorem compactCorner_inner (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ) (i j : m) :
     inner ℂ (β i) ((hβ.compactCorner X : H →L[ℂ] H) (β j)) = X i j := by
@@ -160,7 +160,7 @@ theorem compactCorner_inner (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ)
 /-- **Injectivity of a finite orthonormal matrix corner.** Let `H` be a complete complex
 Hilbert space, `m` a finite index type and `β : m → H` an orthonormal family. Write
 `θ_(x,y)z=⟨y,z⟩x` and `Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner
-`M_m(ℂ) → K(H)`. the map `Φ_β` is injective; the orthonormal family need not span `H`. -/
+`M_m(ℂ) → K(H)`. The map `Φ_β` is injective; the orthonormal family need not span `H`. -/
 theorem compactCorner_injective (hβ : Orthonormal ℂ β) :
     Function.Injective hβ.compactCorner := by
   intro X Y hXY
@@ -193,7 +193,7 @@ theorem compactCorner_isometry (hβ : Orthonormal ℂ β) :
 /-- **Norm preservation of an orthonormal matrix corner.** Let `H` be a complete complex
 Hilbert space, `m` a finite index type and `β : m → H` an orthonormal family. Write
 `θ_(x,y)z=⟨y,z⟩x` and `Φ_β(X)=Σ_i,j X_ij θ_(β_i,β_j)` for the nonunital matrix corner
-`M_m(ℂ) → K(H)`. for every `X ∈ M_m(ℂ)`, `‖Φ_β(X)‖=‖X‖`. -/
+`M_m(ℂ) → K(H)`. For every `X ∈ M_m(ℂ)`, `‖Φ_β(X)‖=‖X‖`. -/
 theorem compactCorner_norm (hβ : Orthonormal ℂ β) (X : CStarMatrix m m ℂ) :
     letI : PartialOrder ℂ := CStarAlgebra.spectralOrder ℂ;
     letI : StarOrderedRing ℂ := CStarAlgebra.spectralOrderedRing ℂ;

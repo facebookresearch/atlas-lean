@@ -5,5 +5,5 @@ inner-product space with a Hilbert basis `b : HilbertBasis ℕ ℂ H`; this basi
 completeness. Let `D=lim_n M_(n+1)(ℂ)` be the algebraic direct limit along top-left zero
 padding, with norm `‖[n,X]‖=‖X‖`. Put `C=Completion D`, with the extended C-star norm, and
 `Φ : C → K(H)` the extension of `[n,X] ↦ Σ_i,j<n+1 X_ij θ_(b_i,b_j)`, where
-`θ_(x,y)z=⟨y,z⟩x`. the completed map `Φ=b.orthonormal.completedCompactEmbedding` is
+`θ_(x,y)z=⟨y,z⟩x`. The completed map `Φ=b.orthonormal.completedCompactEmbedding` is
 surjective onto `K(H)`.

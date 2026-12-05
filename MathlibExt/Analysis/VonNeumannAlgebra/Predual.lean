@@ -48,7 +48,7 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 /-- **Inherited normed additive group of normal functionals.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. the norm and additive operations on `M_*` are the restrictions of the
+`M*`. The norm and additive operations on `M_*` are the restrictions of the
 continuous-dual operator norm and operations on `M*`. -/
 noncomputable instance normalFunctionalSpaceNormedAddCommGroup (M : VonNeumannAlgebra H) :
     NormedAddCommGroup (normalFunctionalSpace M) :=
@@ -66,7 +66,7 @@ noncomputable instance normalFunctionalSpaceNormedSpace (M : VonNeumannAlgebra H
 /-- **Vector coefficient as a normal-functional element.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. for `ξ,η ∈ H`, `normalVectorFunctional M ξ η` is the element `ω_(ξ,η)` of `M_*`,
+`M*`. For `ξ,η ∈ H`, `normalVectorFunctional M ξ η` is the element `ω_(ξ,η)` of `M_*`,
 with evaluation `x ↦ ⟨ξ,xη⟩`. -/
 noncomputable def normalVectorFunctional (M : VonNeumannAlgebra H) (ξ η : H) :
     normalFunctionalSpace M :=
@@ -126,7 +126,7 @@ noncomputable def normalFunctionalEvaluation (M : VonNeumannAlgebra H) :
 
 /-- **Value of normal-functional evaluation.** Let `H` be a complete complex Hilbert space and
 `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
-functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`. for
+functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`. For
 `x ∈ M` and `φ ∈ M_*`, `normalFunctionalEvaluation M x φ=φ(x)`. -/
 @[simp]
 theorem normalFunctionalEvaluation_apply (M : VonNeumannAlgebra H) (x : M)
@@ -137,7 +137,7 @@ theorem normalFunctionalEvaluation_apply (M : VonNeumannAlgebra H) (x : M)
 /-- **Injectivity of evaluation against normal functionals.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. the map `J_M : x ↦ (φ ↦ φ(x))` is injective on `M`. -/
+`M*`. The map `J_M : x ↦ (φ ↦ φ(x))` is injective on `M`. -/
 theorem normalFunctionalEvaluation_injective (M : VonNeumannAlgebra H) :
     Function.Injective (normalFunctionalEvaluation M) := by
   intro x y h
@@ -402,7 +402,7 @@ private theorem normalFunctionalDual_ext (M : VonNeumannAlgebra H)
 complete complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
 span in the continuous dual `M*`. Let `F ∈ (M_*)*` be a bounded complex-linear functional
-on the normal-functional space. there exists `x ∈ M` with `normalFunctionalEvaluation M
+on the normal-functional space. There exists `x ∈ M` with `normalFunctionalEvaluation M
 x=F` and `‖x‖≤‖F‖`. -/
 theorem normalFunctionalEvaluation_surjective_norm (M : VonNeumannAlgebra H)
     (F : StrongDual ℂ (normalFunctionalSpace M)) :
@@ -442,7 +442,7 @@ private theorem normalFunctionalEvaluation_norm_le (M : VonNeumannAlgebra H) (x 
 
 /-- **Isometric normal-functional evaluation.** Let `H` be a complete complex Hilbert space
 and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
-functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`. for
+functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`. For
 `x ∈ M`, `‖normalFunctionalEvaluation M x‖=‖x‖`, with the inherited operator norm on `M`. -/
 theorem normalFunctionalEvaluation_norm (M : VonNeumannAlgebra H) (x : M) :
     ‖normalFunctionalEvaluation M x‖ = ‖x‖ := by
@@ -467,7 +467,7 @@ noncomputable def normalFunctionalEvaluationEquiv (M : VonNeumannAlgebra H) :
 /-- **Pairing of the isometric predual evaluation equivalence.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. for `x ∈ M` and `φ ∈ M_*`, `(normalFunctionalEvaluationEquiv M x)(φ)=φ(x)`. -/
+`M*`. For `x ∈ M` and `φ ∈ M_*`, `(normalFunctionalEvaluationEquiv M x)(φ)=φ(x)`. -/
 @[simp]
 theorem normalFunctionalEvaluationEquiv_apply (M : VonNeumannAlgebra H) (x : M)
     (φ : normalFunctionalSpace M) :
@@ -477,7 +477,7 @@ theorem normalFunctionalEvaluationEquiv_apply (M : VonNeumannAlgebra H) (x : M)
 /-- **Existence of the evaluation isometric dual realization.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
-`M*`. there is a linear isometric equivalence `e : M ≃ₗᵢ[ℂ] (M_*)*` satisfying
+`M*`. There is a linear isometric equivalence `e : M ≃ₗᵢ[ℂ] (M_*)*` satisfying
 `e(x)(φ)=φ(x)` for every `x ∈ M`, `φ ∈ M_*`. -/
 theorem normalFunctionalEvaluation_isometricEquivalence (M : VonNeumannAlgebra H) :
     ∃ e : M ≃ₗᵢ[ℂ] StrongDual ℂ (normalFunctionalSpace M),

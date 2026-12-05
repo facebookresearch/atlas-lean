@@ -67,6 +67,15 @@
       "upstream_sha256": "b4487576a462f764119e42f0bd96805b557ac8276d32117c7c6d1ec93490094f"
     },
     {
+      "path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/Coalgebra.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "bf8ab360ca52b8b56b02c08daa06c9acc0727c9ab652824dfcfbc641828fcca6",
+      "rationale": "Use Mathlib’s exterior algebraMapInv as the counit, retaining the coproduct, counit identities and naturality. Use only the conventional algebraMapInv and tensor-counit lemma names; remove the five unused augmentation-name duplicates whose statements and hypotheses are identical to those canonical results. Rename only the private insertion helpers; the coproduct, signs, native counit, public maps and all universe parameters remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "9b573239e558ff710154e31390e6cc8748e1298257a71b8219fcef66f638920a"
+    },
+    {
       "path": "MathlibExt/LinearAlgebra/ExteriorAlgebra/Derivation.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -130,6 +139,24 @@
       "upstream_sha256": "1984dc9d979ef4339d88edb8af6eff99417d195e601e027ba605954f28bfc588"
     },
     {
+      "path": "MathlibExt/LinearAlgebra/ExteriorPower/DeterminantalIdeal.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3ea4ae471e511d581b65f4fab310b1a498e5c23e6407a04f8240e95418f7b8d4",
+      "rationale": "Clarify the vector-space hypotheses in the field coefficient and determinantal ideal documentation. Define the matrix minor ideal by all finite row and column maps, without ordering assumptions, and prove its ordered-subset presentation from finite increasing words and the native determinant permutation laws. Retain the existing map-to-matrix comparison and every previous specialization. Infer redundant field freeness from the native division-ring instance, retaining all necessary finiteness and base-change assumptions. The ideal binder I is retained and its documentation corrected. Repair the current native proof boundaries in the ordered-minor comparison by closing the reflexive generator equality explicitly, using definitional submatrix composition and converting existential proof witnesses to conjunctions. The order-free and ordered ideals, all determinant signs, index and scalar universes, and original public hypotheses remain unchanged. Close the exact current generator-equality goal by explicitly unfolding its local matrix definition, preserving the public comparison and all hypotheses, universes and determinant signs.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "af4971b7cc1c0ce4f1170ad783426fd0395f0cb45c9b911246328e926742ebc1"
+    },
+    {
+      "path": "MathlibExt/LinearAlgebra/ExteriorPower/FinsuppFiniteSupport.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "068fcd6218b862c3d362606d35738b309385e33daeb390336457dbac1ede6d76",
+      "rationale": "Replace the header with the Atlas license header and document finite-coordinate extension and restriction, their split, and finite-stage exterior lifts. Reuse native Finsupp.lmapDomain, Finsupp.lcomapDomain, Finsupp.linearEquivFunOnFinite and the native split law. All existing public names, coordinate map values, scalar and index universes, hypotheses, exterior injections and finite-preimage conclusions are retained.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a789cbcf1dcc70750bb6c3e4549c675dcc2350820ca4e6f9c002a54342af9872"
+    },
+    {
       "path": "MathlibExt/LinearAlgebra/ExteriorPower/ProductOne.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -161,7 +188,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "9d61f85b32d1660f9607ef064e3f9e6f8d9501b169ef73b82c24f987343ffa14",
-      "rationale": "Retain finite dyadically weighted projector intertwining over a commutative \u211a-algebra and its independent module carrier universes. Add public OrthogonalIdempotents and CompleteOrthogonalIdempotents entry points; the private zero-extension argument transports finite-support orthogonality to natural indices. The private support lemma omits its unused rational-algebra instance and uses the pinned ite_eq_right spelling. Public support bounds, weighted intertwining conditions, completeness premises and all conclusions remain unchanged; Atlas mathematical documentation and legal notice are retained.",
+      "rationale": "Retain finite dyadically weighted projector intertwining over a commutative ℚ-algebra and its independent module carrier universes. Add public OrthogonalIdempotents and CompleteOrthogonalIdempotents entry points; the private zero-extension argument transports finite-support orthogonality to natural indices. The private support lemma omits its unused rational-algebra instance and uses the pinned ite_eq_right spelling. Public support bounds, weighted intertwining conditions, completeness premises and all conclusions remain unchanged; Atlas mathematical documentation and legal notice are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "777928b273ac517c5db153aa7495a348a65ddcf0b40009a6e7ab0f77e81c3939"
     },
@@ -218,14 +245,14 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "fdba5bef5044687295306ed840ae629d5f049d8ac7545f312d36f112f1ad96d3",
-      "rationale": "Move the Lidskii\u2013Last theorem from WantedExt/LinearAlgebra/LidskiiWanted.lean after proving it, preserving its full name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/LinearAlgebra/LidskiiWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Limit the helper variables to their own section to preserve the original universe parameter of lidskii_last."
+      "rationale": "Move the Lidskii–Last theorem from WantedExt/LinearAlgebra/LidskiiWanted.lean after proving it, preserving its full name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/LinearAlgebra/LidskiiWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Limit the helper variables to their own section to preserve the original universe parameter of lidskii_last."
     },
     {
       "path": "MathlibExt/LinearAlgebra/LidskiiInequality.lean",
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "f619120e9ef83e7b1a8c6363a79dd0cfd3b209569405acb31364edfd499c32f5",
-      "rationale": "Move Lidskii's inequality from WantedExt/LinearAlgebra/LidskiiInequalityWanted.lean after proving it, preserving its full name and statement. Also: As the review of #10103 asked, the lean-eval attribution now also covers the title, the \u00a799 paragraph and the informal statement of the module documentation, which came from the wanted module, and the module documentation drops that module's paragraph on what mathlib and other proof assistants lack."
+      "rationale": "Move Lidskii's inequality from WantedExt/LinearAlgebra/LidskiiInequalityWanted.lean after proving it, preserving its full name and statement. Also: As the review of #10103 asked, the lean-eval attribution now also covers the title, the §99 paragraph and the informal statement of the module documentation, which came from the wanted module, and the module documentation drops that module's paragraph on what mathlib and other proof assistants lack."
     },
     {
       "path": "MathlibExt/LinearAlgebra/LinearMap/RetractComparison.lean",
@@ -388,14 +415,6 @@
       "disposition": "identical",
       "published_sha256": "12b508e5a2e0deda383ad9fb189a04f73dfc98872d1a63057928d2d93c7d774f",
       "upstream_sha256": "245b77363c54b48f7440b38fd522ad87a94ac495469dc989eb9cc2f4b70128a4"
-    },
-    {
-      "path": "MathlibExt/LinearAlgebra/Matrix/LogDetTrace.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "8426e05f3378d3acb31113f235804979076a76f3a3e63b4c42d4cb199ea262d8",
-      "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 82953e898 (Reuse the log-det/trace API for the Gaussian discrepancy); Restate docstrings to match the Lean statements (Atlas wiki audit, #991)",
-      "upstream_sha256": "11ee0a02c6acb4e966eb66e96353f31d256bf7fd638350a8d3424343be8a5411"
     },
     {
       "path": "MathlibExt/LinearAlgebra/Matrix/LowerToeplitz.lean",
@@ -596,7 +615,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "e22619a285f4b44c201053798125ad8b286cbc8347a5c67f11cb826962420245",
-      "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: Expose the size-zero Toeplitz\u2013Hessenberg determinant formula using the empty matrix determinant.",
+      "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: Expose the size-zero Toeplitz–Hessenberg determinant formula using the empty matrix determinant.",
       "upstream_sha256": "09a7faba9557e359850b32eb770ea06ef7d22f1f1d19a5aadf6aa0028292a118"
     },
     {
@@ -668,7 +687,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "d7e95d749dd664f1620bd5d28c8be56314bea05e4f63a6421d89fccda7f2c27b",
-      "rationale": "Move the Girard\u2013Waring trace formulas from WantedExt/LinearAlgebra/PowerSumMatrixWanted.lean, preserving the declaration name, statement and docstring, and prove them using Cayley\u2013Hamilton and the binomial recurrence."
+      "rationale": "Move the Girard–Waring trace formulas from WantedExt/LinearAlgebra/PowerSumMatrixWanted.lean, preserving the declaration name, statement and docstring, and prove them using Cayley–Hamilton and the binomial recurrence."
     },
     {
       "path": "MathlibExt/LinearAlgebra/PowerSumMatrixBinomialRatio.lean",
@@ -1279,10 +1298,19 @@
         "fe9975ce7213",
         "ffa9a6432fa9"
       ],
-      "published_sha256": "fe05aa95918cea45f65589434942fc09b1dace0ad2d1ff7be1a86bf634d6de28",
-      "rationale": "Replace the recursive positive module tensor-power carrier by native TensorPower/PiTensorProduct directed-limit APIs. Preserve the actual representation categorical leading-unit transport through native equivalences in its caller; no mathematical outcome is dropped. Current parent-merge repair reuses the canonical inverse-oriented diagonal equivalence and adjusts three caller uses without changing their public hypotheses or original source.",
+      "published_sha256": "3595f8edc35e3238a1d49dcafb1891582d1f5a51c7f702355a05093bc3c52764",
+      "rationale": "Replace the recursive positive module tensor-power carrier by native TensorPower/PiTensorProduct directed-limit APIs. Preserve the actual representation categorical leading-unit transport through native equivalences in its caller; no mathematical outcome is dropped.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "28294f70566f1a49491b1655432a435da8b2b91c6b53d75a921114dc052a6af4"
+    },
+    {
+      "path": "MathlibExt/LinearAlgebra/TensorProduct/FaithfullyFlatCech.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "3ebb2da06f0974b043021621851b44249f137a3590d14b64fdd91e1f021c3bfe",
+      "rationale": "Retain the initial tensor Čech unit, signed overlap difference, scalar contraction and flat descent exactness for arbitrary coefficient modules in independent universes. Remove the duplicate unit-injectivity wrapper and use native Module.FaithfullyFlat.tensorProduct_mk_injective directly in both clients. Every other API, proof, sign, universe and the genuine nonflat lifted-ZMod6 model is preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "2806d5d9ebed0a82a9b1e67590f3e1c1f6ae79e557579f6e2f27be06ccd539f8"
     },
     {
       "path": "MathlibExt/LinearAlgebra/TensorProduct/HomFiniteFactor.lean",
@@ -1298,7 +1326,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "554a12cbcef9314e246239795b33d39558671121e130b91ee619acd32f54b6f3",
-      "rationale": "Remove the Module S P and IsScalarTower R S P inputs from homTensorFiniteFactorEquivOfSurjectiveScalars; its Hom source P now retains only its base-ring R-module structure. Compatible R/S-module structures and scalar towers remain on N and U. Add the public theorem homTensorFiniteFactor_bijective_of_surjective_scalars and prove the comparison through rTensorHomToHomRTensor_bijective_of_finite_projective at sigma = algebraMap R S, using the canonical scalar input/output equivalences. The algebra map is surjective and finite generation/projectivity are required on U over S, while P remains arbitrary. The equivalence forwards to the new theorem, its canonical contraction sends f tensor u to the map p \u21a6 f(p) tensor u, and all independent ring/carrier universes are retained.",
+      "rationale": "Remove the Module S P and IsScalarTower R S P inputs from homTensorFiniteFactorEquivOfSurjectiveScalars; its Hom source P now retains only its base-ring R-module structure. Compatible R/S-module structures and scalar towers remain on N and U. Add the public theorem homTensorFiniteFactor_bijective_of_surjective_scalars and prove the comparison through rTensorHomToHomRTensor_bijective_of_finite_projective at sigma = algebraMap R S, using the canonical scalar input/output equivalences. The algebra map is surjective and finite generation/projectivity are required on U over S, while P remains arbitrary. The equivalence forwards to the new theorem, its canonical contraction sends f tensor u to the map p ↦ f(p) tensor u, and all independent ring/carrier universes are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3031c0c6680e0378724dd982b9b3f88c04ea30c5f8691c23c0da6a3f72feef67"
     },

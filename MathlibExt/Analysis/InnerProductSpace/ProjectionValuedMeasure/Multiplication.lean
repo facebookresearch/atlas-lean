@@ -93,7 +93,7 @@ private theorem norm_indicatorLinearMap_le (s : Set X) (hs : MeasurableSet s)
   exact eLpNorm_indicator_le (fun x ↦ f x) hs.nullMeasurableSet
 
 /-- **Orthogonal projection by an indicator multiplier.** Let `X` be a measurable space, `μ`
-any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for a measurable set `s`,
+any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For a measurable set `s`,
 `indicatorProjection μ s : L²(μ) →L[ℂ] L²(μ)` acts by `f ↦ 1_s f` almost everywhere, with
 norm at most one. -/
 @[no_expose]
@@ -103,7 +103,7 @@ noncomputable def indicatorProjection (s : Set X) (hs : MeasurableSet s) :
     simpa only [one_mul] using norm_indicatorLinearMap_le mu s hs f
 
 /-- **Almost-everywhere formula for an indicator projection.** Let `X` be a measurable space,
-`μ` any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for a measurable `s ⊆
+`μ` any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For a measurable `s ⊆
 X` and `f ∈ L²(μ)`, `(indicatorProjection μ s f)(x)=1_s(x) f(x)` for `μ`-almost every `x`.
 In Lean this is `indicatorProjection μ s hs f =ᵐ[μ] s.indicator f`. -/
 theorem indicatorProjection_apply (s : Set X) (hs : MeasurableSet s) (f : Lp ℂ 2 mu) :
@@ -133,7 +133,7 @@ theorem indicatorProjection_univ :
   simpa using hf
 
 /-- **Intersection product of indicator projections.** Let `X` be a measurable space, `μ` any
-measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for measurable sets `s,t`,
+measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For measurable sets `s,t`,
 `indicatorProjection μ (s∩t)=indicatorProjection μ s * indicatorProjection μ t`, with
 operator multiplication given by composition. -/
 theorem indicatorProjection_inter (s t : Set X) (hs : MeasurableSet s)
@@ -152,7 +152,7 @@ theorem indicatorProjection_inter (s t : Set X) (hs : MeasurableSet s)
   by_cases hxs : x ∈ s <;> by_cases hxt : x ∈ t <;> simp [hxs, hxt, ht']
 
 /-- **Additivity on disjoint measurable indicators.** Let `X` be a measurable space, `μ` any
-measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. if measurable `s,t` are
+measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. If measurable `s,t` are
 disjoint, `indicatorProjection μ (s∪t)=indicatorProjection μ s+indicatorProjection μ t`. -/
 theorem indicatorProjection_union {s t : Set X} (hs : MeasurableSet s)
     (ht : MeasurableSet t) (hdisj : Disjoint s t) :
@@ -173,7 +173,7 @@ theorem indicatorProjection_union {s t : Set X} (hs : MeasurableSet s)
   all_goals simp [hxs, hxt]
 
 /-- **Self-adjoint idempotence of an indicator multiplier.** Let `X` be a measurable space,
-`μ` any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for a measurable set
+`μ` any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For a measurable set
 `s`, `P=indicatorProjection μ s` satisfies `P²=P` and `P*=P`. -/
 theorem indicatorProjection_isStarProjection (s : Set X) (hs : MeasurableSet s) :
     IsStarProjection (indicatorProjection mu s hs) := by
@@ -193,7 +193,7 @@ theorem indicatorProjection_isStarProjection (s : Set X) (hs : MeasurableSet s) 
     by_cases hx : x ∈ s <;> simp [hx]
 
 /-- **Subspace of square-integrable functions supported on a set.** Let `X` be a measurable
-space, `μ` any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for any `s ⊆
+space, `μ` any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For any `s ⊆
 X`, `indicatorRange μ s` is the complex submodule `{f ∈ L²(μ) : f(x)=0 for μ-almost every
 x outside s}`. -/
 abbrev indicatorRange (s : Set X) : Submodule ℂ (Lp ℂ 2 mu) :=
@@ -201,7 +201,7 @@ abbrev indicatorRange (s : Set X) : Submodule ℂ (Lp ℂ 2 mu) :=
     (𝕜 := ℂ) (E := ℂ) (p := 2) mu s
 
 /-- **Range of an indicator projection.** Let `X` be a measurable space, `μ` any measure on
-`X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for a measurable set `s`, the linear
+`X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For a measurable set `s`, the linear
 range of `indicatorProjection μ s` is exactly `indicatorRange μ s`, the functions
 vanishing almost everywhere off `s`. -/
 theorem range_indicatorProjection (s : Set X) (hs : MeasurableSet s) :
@@ -393,7 +393,7 @@ noncomputable def indicatorPVM : ProjectionValuedMeasure X (Lp ℂ 2 mu) := by
         simpa only [P, hs, dite_true] using hQsum f }
 
 /-- **Measurable-set action of the multiplication PVM.** Let `X` be a measurable space, `μ`
-any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for a measurable set `s`
+any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For a measurable set `s`
 and `f ∈ L²(μ)`, `(indicatorPVM μ s f)(x)=1_s(x) f(x)` for `μ`-almost every `x`. -/
 theorem indicatorPVM_apply {s : Set X} (hs : MeasurableSet s) (f : Lp ℂ 2 mu) :
     indicatorPVM mu s f =ᵐ[mu] s.indicator fun x ↦ f x := by
@@ -405,7 +405,7 @@ theorem indicatorPVM_apply {s : Set X} (hs : MeasurableSet s) (f : Lp ℂ 2 mu) 
   exact indicatorProjection_apply mu s hs f
 
 /-- **Supported-function range of the multiplication PVM.** Let `X` be a measurable space, `μ`
-any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. for measurable `s`, the
+any measure on `X`, and `L²(μ)=Lp ℂ 2 μ`, with its Hilbert norm. For measurable `s`, the
 linear range of `indicatorPVM μ s` is `{f ∈ L²(μ) : f=0 μ-almost everywhere off s}`,
 namely `indicatorRange μ s`. -/
 theorem range_indicatorPVM {s : Set X} (hs : MeasurableSet s) :

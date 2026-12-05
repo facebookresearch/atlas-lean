@@ -43,7 +43,7 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 
 /-- **Coefficient bound for a concrete von Neumann operator.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
-its vector functionals. for `ξ,η ∈ H` and `x ∈ M`, `|⟨ξ,xη⟩|≤‖ξ‖‖η‖‖x‖`, with the
+its vector functionals. For `ξ,η ∈ H` and `x ∈ M`, `|⟨ξ,xη⟩|≤‖ξ‖‖η‖‖x‖`, with the
 inherited operator norm on `M`. -/
 theorem vectorFunctional_bound (M : VonNeumannAlgebra H) (ξ η : H) (x : M) :
     ‖⟪ξ, (x : H →L[ℂ] H) η⟫_ℂ‖ ≤ (‖ξ‖ * ‖η‖) * ‖x‖ := by
@@ -69,7 +69,7 @@ noncomputable def vectorFunctional (M : VonNeumannAlgebra H) (ξ η : H) : Stron
 
 /-- **Value of a concrete vector functional.** Let `H` be a complete complex Hilbert space and
 `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
-functionals. for `ξ,η ∈ H` and `x ∈ M`, `vectorFunctional M ξ η x=⟨ξ,(x : B(H))η⟩`. -/
+functionals. For `ξ,η ∈ H` and `x ∈ M`, `vectorFunctional M ξ η x=⟨ξ,(x : B(H))η⟩`. -/
 @[simp]
 theorem vectorFunctional_apply (M : VonNeumannAlgebra H) (ξ η : H) (x : M) :
     vectorFunctional M ξ η x = ⟪ξ, (x : H →L[ℂ] H) η⟫_ℂ := by
@@ -80,7 +80,7 @@ theorem vectorFunctional_apply (M : VonNeumannAlgebra H) (ξ η : H) (x : M) :
 
 /-- **Continuous-dual norm of a vector coefficient.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its
-vector functionals. for `ξ,η ∈ H`, `‖vectorFunctional M ξ η‖≤‖ξ‖*‖η‖`. -/
+vector functionals. For `ξ,η ∈ H`, `‖vectorFunctional M ξ η‖≤‖ξ‖*‖η‖`. -/
 theorem norm_vectorFunctional_le (M : VonNeumannAlgebra H) (ξ η : H) :
     ‖vectorFunctional M ξ η‖ ≤ ‖ξ‖ * ‖η‖ := by
   simpa only [vectorFunctional, mul_comm] using
@@ -97,7 +97,7 @@ noncomputable def normalFunctionalSpace (M : VonNeumannAlgebra H) :
 /-- **Vector coefficient belongs to the normal-functional space.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
-span in the continuous dual `M*`. for every `ξ,η ∈ H`, `ω_(ξ,η)∈M_*`. -/
+span in the continuous dual `M*`. For every `ξ,η ∈ H`, `ω_(ξ,η)∈M_*`. -/
 theorem vectorFunctional_mem_normalFunctionalSpace (M : VonNeumannAlgebra H) (ξ η : H) :
     vectorFunctional M ξ η ∈ normalFunctionalSpace M :=
   (Submodule.le_topologicalClosure _)
@@ -122,7 +122,7 @@ instance normalFunctionalSpace_completeSpace (M : VonNeumannAlgebra H) :
 /-- **Least closed complex space containing the vector functionals.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
-span in the continuous dual `M*`. if `P` is a norm-closed complex subspace of `M*`
+span in the continuous dual `M*`. If `P` is a norm-closed complex subspace of `M*`
 containing every `ω_(ξ,η)`, then `M_*≤P`. -/
 theorem normalFunctionalSpace_le (M : VonNeumannAlgebra H)
     {P : Submodule ℂ (StrongDual ℂ M)} (hP : IsClosed (P : Set (StrongDual ℂ M)))

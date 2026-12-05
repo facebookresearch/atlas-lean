@@ -109,7 +109,7 @@ variable (ν : Measure Y) [IsFiniteMeasureOnCompacts ν]
 
 /-- **Coordinate integral of a real pure product.** Let `X` be Hausdorff, `Y` a topological
 space with a measurable structure making open sets measurable, and `ν` finite on compact
-sets. Assume `Y` is Hausdorff. for `f∈C_c(X,ℝ)`, `g∈C_c(Y,ℝ)`, `integralRight ν (mulProd f
+sets. Assume `Y` is Hausdorff. For `f∈C_c(X,ℝ)`, `g∈C_c(Y,ℝ)`, `integralRight ν (mulProd f
 g)=(∫ g dν) • f`. -/
 theorem integralRight_mulProd (f : C_c(X, ℝ)) (g : C_c(Y, ℝ)) :
     integralRight ν (mulProd f g) = (∫ y : Y, g y ∂ν) • f := by
@@ -120,7 +120,7 @@ theorem integralRight_mulProd (f : C_c(X, ℝ)) (g : C_c(Y, ℝ)) :
 
 /-- **Coordinate integral of a complex pure product's squared norm.** Let `X` be Hausdorff,
 `Y` a topological space with a measurable structure making open sets measurable, and `ν`
-finite on compact sets. Assume `Y` is Hausdorff. for complex compact-support `f,g`,
+finite on compact sets. Assume `Y` is Hausdorff. For complex compact-support `f,g`,
 `integralRight ν (normSq(mulProd f g))=(∫ |g|² dν) • normSq f`. -/
 theorem integralRight_normSq_mulProd (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
     integralRight ν (normSq (mulProd f g)) = (∫ y : Y, ‖g y‖ ^ 2 ∂ν) • normSq f := by
@@ -149,7 +149,7 @@ local instance instCompactSupportProductBorelSpace : BorelSpace (X × Y) := ⟨r
 
 /-- **Radon integral of a real pure product factors.** Let `X,Y` be locally compact Hausdorff
 spaces with their Borel measurable structures, and `μ,ν` measures finite on compact sets.
-Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. for `f∈C_c(X,ℝ)`,
+Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. For `f∈C_c(X,ℝ)`,
 `g∈C_c(Y,ℝ)`, `∫ mulProd f g d(μ⊗_Rν)=(∫ f dμ)*(∫ g dν)`. -/
 theorem integral_mulProd (f : C_c(X, ℝ)) (g : C_c(Y, ℝ)) :
     ∫ z : X × Y, mulProd f g z ∂(radonProd μ ν) =
@@ -164,7 +164,7 @@ theorem integral_mulProd (f : C_c(X, ℝ)) (g : C_c(Y, ℝ)) :
 
 /-- **Radon squared-norm integral of a complex pure product factors.** Let `X,Y` be locally
 compact Hausdorff spaces with their Borel measurable structures, and `μ,ν` measures finite
-on compact sets. Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. for
+on compact sets. Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. For
 `f∈C_c(X,ℂ)`, `g∈C_c(Y,ℂ)`, `∫ |mulProd f g|² d(μ⊗_Rν)=(∫ |f|² dμ)*(∫ |g|² dν)`. -/
 theorem integral_norm_sq_mulProd (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
     ∫ z : X × Y, ‖mulProd f g z‖ ^ 2 ∂(radonProd μ ν) =

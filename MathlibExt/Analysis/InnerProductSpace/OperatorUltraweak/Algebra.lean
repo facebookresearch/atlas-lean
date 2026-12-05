@@ -33,7 +33,7 @@ namespace OperatorUltraweak
 /-- **Least ultraweakly closed algebra of an operator set.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. for `A ⊆ B(H)`, `algebraGenerated A` is the intersection of all unital complex
+x_n⟩`. For `A ⊆ B(H)`, `algebraGenerated A` is the intersection of all unital complex
 subalgebras containing `A` and closed in the coefficient ultraweak topology. -/
 def algebraGenerated {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : Set (H →L[ℂ] H)) : Subalgebra ℂ (H →L[ℂ] H) :=
@@ -42,7 +42,7 @@ def algebraGenerated {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H
 
 /-- **Generators lie in their ultraweak algebra.** Let `H` be a complex normed inner-product
 space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2` for its
-square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T x_n⟩`. for
+square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T x_n⟩`. For
 `A ⊆ B(H)`, `A ⊆ algebraGenerated A`. -/
 theorem subset_algebraGenerated {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : Set (H →L[ℂ] H)) : S ⊆ (algebraGenerated S : Set (H →L[ℂ] H)) := by
@@ -52,7 +52,7 @@ theorem subset_algebraGenerated {H : Type*} [NormedAddCommGroup H] [InnerProduct
 /-- **Ultraweak closedness of the generated algebra.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. for any operator set `A ⊆ B(H)`, the underlying set of `algebraGenerated A` is
+x_n⟩`. For any operator set `A ⊆ B(H)`, the underlying set of `algebraGenerated A` is
 closed in the coefficient ultraweak topology. -/
 theorem isClosedSet_algebraGenerated {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : Set (H →L[ℂ] H)) : IsClosedSet (algebraGenerated S : Set (H →L[ℂ] H)) := by
@@ -64,7 +64,7 @@ theorem isClosedSet_algebraGenerated {H : Type*} [NormedAddCommGroup H] [InnerPr
 /-- **Leastness of the ultraweakly generated algebra.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. if a unital complex subalgebra `M ⊆ B(H)` is ultraweakly closed and contains `A`,
+x_n⟩`. If a unital complex subalgebra `M ⊆ B(H)` is ultraweakly closed and contains `A`,
 then `algebraGenerated A ≤ M`. -/
 theorem algebraGenerated_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (S : Set (H →L[ℂ] H)) (A : Subalgebra ℂ (H →L[ℂ] H))
