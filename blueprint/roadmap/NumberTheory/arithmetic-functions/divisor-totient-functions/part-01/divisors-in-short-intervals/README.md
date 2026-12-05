@@ -36,6 +36,7 @@
 - [Density of integers with exactly one divisor in an interval](delta-one.md)
 - [Unimodal sequences](unimodal-from.md)
 - [Erdős Problem 692 (unimodality of the density of integers with one divisor in an interval)](exactly-one-divisor-density-unimodal.md)
+- [Density of a periodic predicate on positive integers](tendsto-count-below-pos-div.md)
 - [Cambie's monotonicity of the density for n = 1, as a statement](exactly-one-divisor-density-antitone-at.md)
 - [Density from a common period](delta-one-eq-residue-count-div.md)
 - [The exactly-one-divisor density exists](has-density-exactly-one-divisor-in.md)

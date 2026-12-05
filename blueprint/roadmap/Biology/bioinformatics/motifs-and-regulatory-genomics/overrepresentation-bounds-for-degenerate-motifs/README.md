@@ -3,3 +3,5 @@
 Bounding the statistical significance of a degenerate (composite) sequence motif by the significance of the exact words it covers, which justifies starting degenerate motif searches from highly overrepresented non-degenerate words.
 
 - [Sig score of a composite motif](sig-score-of-a-composite-motif.md)
+- [Sig score of a composite motif with independent Poisson counts](sig-score-eq-neg-log-one-sub-poisson-cdf.md)
+- [Subadditivity of the Sig score of a composite motif](sig-score-le-sum-sig-score-and-exists-ge.md)
