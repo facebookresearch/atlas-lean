@@ -34,11 +34,18 @@ namespace MetaMathlibExt.EisensteinBasis
 /-- **Index data of a coefficient sequence of Eisenstein type** for a Dirichlet character `ε` mod
 `N`: Dirichlet characters `ψ` mod `u` and `φ` mod `v` with `u ∣ N` and `v ∣ N`, not necessarily
 primitive, such that `ψ φ = ε` as characters mod `N`; a factor `t ∣ N`; and a flag `e2` choosing the
-second of the two sequences of `EisData.coeff`. The product `u v t` need not divide `N`, and the
-weight is not part of the data, so the data are not required to come from a modular form of level
-`N`: at level `5`, weight `3` and trivial characters, `t = 1` and `e2 = false` give a sequence with
-first coefficient `1`, although a form of odd weight and trivial character on `Γ₀(5)` vanishes;
-and `e2 = true` with `t = 1` gives the zero sequence. -/
+second of the two sequences of `EisData.coeff`. The flag is chosen freely, the product `u v t`
+need not divide `N`, and the weight is not part of the data.
+
+These data are wider than the indices of Stein's basis (§5.3, Theorems 5.8 and 5.9, p. 88). There
+the weight `k` and `t` are positive integers, `ψ` and `φ` are primitive of conductors `u` and `v`,
+`ψ φ = ε`, `ψ(-1) φ(-1) = (-1)^k`, and `u v t ∣ N`; the basis vector is the dilation
+`E_{k,ψ,φ}(q^t)` (the sequence with `e2 = false`), except in weight `2` with `ψ = φ = 1`, where it
+is `E_2(q) - t E_2(q^t)` with `t > 1` (the sequence with `e2 = true`). Here the data need not come
+from a modular form of level `N`: at level `5`, weight `3` and trivial characters, `t = 1` and
+`e2 = false` give a sequence with first coefficient `1`, although a form of odd weight and trivial
+character on `Γ₀(5)` vanishes; and `e2 = true` with `t = 1` gives the zero sequence, which is not a
+basis vector. -/
 structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
   u : ℕ
   v : ℕ
@@ -55,11 +62,14 @@ variable {N : ℕ} {ε : DirichletCharacter ℂ N}
 
 /-- **The coefficient sequence of the data `D` in weight `k`.** With
 `σ(n) = EisensteinSeries.sigmaChar (k - 1) ψ φ n`, the twisted divisor sum
-`∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` (`k - 1` the truncated subtraction of natural numbers), it is
-`n ↦ σ(n/t)`, zero unless `t ∣ n`, when `e2` is false, and `n ↦ σ(n) - t σ(n/t)`,
-the second term zero unless `t ∣ n`, when `e2` is true. For suitable data these are the
-coefficients `a_n`, `n ≥ 1`, of `E_k^{ψ,φ}(q^t)` and of `E_k^{ψ,φ}(q) - t E_k^{ψ,φ}(q^t)`; the
-definition does not ask for this. -/
+`∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` (`k - 1` the truncated subtraction of natural numbers, so the
+exponent is `max(k - 1, 0)`), it is `n ↦ σ(n/t)`, zero unless `t ∣ n`, when `e2` is false, and
+`n ↦ σ(n) - t σ(n/t)`, the second term zero unless `t ∣ n`, when `e2` is true. For `k ≥ 1`, `σ(n)`
+is given by the formula of Stein's (5.3.1) (§5.3, p. 88) for the coefficient of `q^n`, `n ≥ 1`, in
+`E_{k,ψ,φ}(q)`. For the data of Stein's basis (see `EisData`), the sequence with `e2 = false` is
+that of the dilation `E_{k,ψ,φ}(q^t)`, and the sequence with `e2 = true`, used there only in
+weight `2` with `ψ = φ = 1` and `t > 1`, is that of `E_2(q) - t E_2(q^t)`; the definition does not
+ask for this. -/
 noncomputable def EisData.coeff (D : EisData N ε) (k n : ℕ) : ℂ :=
   if D.e2 then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ n -
       D.t * (if D.t ∣ n then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ (n / D.t) else 0)
@@ -78,18 +88,23 @@ Eisenstein type**, as an explicit hypothesis, stated on `q`-coefficients. For `N
 1. every form `f` of type `(k, ε)` on `Γ₀(N)` is a cusp form `g` of type `(k, ε)` plus a finite
    combination of the sequences `EisData.coeff` on the positive coefficients: for `n ≥ 1`,
    `a_n(f) = a_n(g) + ∑_i y_i c_i(n)`, where each `c_i` is `n ↦ σ^{ψ,φ}_{k-1}(n/t)` (zero unless
-   `t ∣ n`) or `n ↦ σ^{ψ,φ}_{k-1}(n) - t σ^{ψ,φ}_{k-1}(n/t)`, for Dirichlet characters `ψ` mod `u`
+   `t ∣ n`) or `n ↦ σ^{ψ,φ}_{k-1}(n) - t σ^{ψ,φ}_{k-1}(n/t)`, with
+   `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{max(k-1, 0)}`, for Dirichlet characters `ψ` mod `u`
    and `φ` mod `v` with `u ∣ N` and `v ∣ N`, not necessarily primitive, such that `ψ φ = ε` mod
-   `N`, and a factor `t ∣ N` (`EisData`); the product `u v t` need not divide `N`;
+   `N`, a factor `t ∣ N`, and either of the two sequences, freely chosen (`EisData`); the product
+   `u v t` need not divide `N`;
 2. the sum is direct: a cusp form of type `(k, ε)` whose positive coefficients are such a
    combination is `0`.
 
 The proposition is stated for every `k : ℕ`. It asks for spanning by this family on the positive
 coefficients and for a trivial intersection with the cusp forms; it does not ask that the sequences
-be coefficients of modular forms, nor that they form a basis. As background: Stein's Theorems 5.8
-and 5.9 give a basis of `E_k(N, ε)` by such series with primitive characters and `u v t ∣ N`. That
-the cusp forms of type `(k, ε)` are stable under the `T_p`, `p ∤ N`, is not part of the hypothesis:
-it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
+be coefficients of modular forms, nor that they form a basis. As background: for `k ≥ 1`, Stein's
+Theorems 5.8 and 5.9 (§5.3, p. 88) give a basis of `E_k(N, ε)` by the series `E_{k,ψ,φ}(q^t)` with
+`ψ` and `φ` primitive of conductors `u` and `v`, `ψ φ = ε`, `ψ(-1) φ(-1) = (-1)^k`, `t ≥ 1` and
+`u v t ∣ N`, except that in weight `2` with `ψ = φ = 1` the series are `E_2(q) - t E_2(q^t)` with
+`t > 1` and `t ∣ N`. Their positive coefficients are the sequences above with `e2 = false`, and, in
+that one case, with `e2 = true`. That the cusp forms of type `(k, ε)` are stable under the `T_p`,
+`p ∤ N`, is not part of the hypothesis: it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
 
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
