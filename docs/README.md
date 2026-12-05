@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- Biomedical discovery infrastructure: [undergraduate: trace a count](teaching/biomedical-discovery-infrastructure/undergraduate.md) and [graduate: prove what a release preserves](teaching/biomedical-discovery-infrastructure/graduate.md). Both courses use the same invented releases.
+
 - [Algorithmic mechanism design](teaching/algorithmic-mechanism-design/README.md): a fourteen-week graduate course on truthful allocation, approximation and pricing, with Lean exercises and a two-part auction capstone.
 - [Graduate contract theory](teaching/contract-theory.md): design outcome-based wages, solve the two-type screening problem, and compute an optimal commission for additive actions. Includes a [worked Lean capstone](teaching/examples/ContractTheoryCapstone.lean) and a [dated research seminar](teaching/contract-theory-frontier.md).
 
