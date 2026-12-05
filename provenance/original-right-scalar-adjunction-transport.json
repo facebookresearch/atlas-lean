@@ -1,0 +1,15 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Monoidal/Mod/RightScalarAdjunction.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/Monoidal/Mod/RightScalarAdjunctionReceivingClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/18006",
+  "providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/15956"
+  ],
+  "source_credit": "Original right-module wrappers and scalar adjunction; their prior credit, implementations and provenance are retained.",
+  "scope": "Point-set transport at p.mop, with the literal balanced quotient and the canonical unit and counit. No stable model or derived comparison.",
+  "validation": "The exact Lean 4.36 producer and nine importing examples passed at the receiving paths. Seven standard-only axiom readbacks."
+}
