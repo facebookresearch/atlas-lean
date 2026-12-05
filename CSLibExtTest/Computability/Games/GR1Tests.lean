@@ -54,8 +54,8 @@ theorem gfp_innerStep_univ (B : Set (X × Y)) : (G.innerStep B Set.univ).gfp = B
 /-- With the single assumption "all states", the middle operator is `Y ↦ (qⱼ ∩ Cpre Z) ∪ Cpre Y`. -/
 theorem middleStep_univ {n : ℕ} (q : Fin n → Set (X × Y)) (Z : Set (X × Y)) (j : Fin n)
     (S : Set (X × Y)) :
-    G.middleStep (fun _ : Fin 1 => Set.univ) q Z j S = q j ∩ G.Cpre Z ∪ G.Cpre S := by
-  change (⋃ _ : Fin 1, (G.innerStep (q j ∩ G.Cpre Z ∪ G.Cpre S) Set.univ).gfp) = _
+    G.middleStep (fun _ : Fin 1 => Set.univ) q Z j S = q j ∩ G.cpre Z ∪ G.cpre S := by
+  change (⋃ _ : Fin 1, (G.innerStep (q j ∩ G.cpre Z ∪ G.cpre S) Set.univ).gfp) = _
   rw [gfp_innerStep_univ, Set.iUnion_const]
 
 /-- The constant part of the innermost operator lies in its greatest fixed point. -/
@@ -77,16 +77,16 @@ def deadlockGame : GameStructure (Fin 3) Unit where
   ρs s x _ := ¬ (s.1 = 1 ∧ x = 2)
 
 theorem cpre_deadlockGame (S : Set (Fin 3 × Unit)) :
-    deadlockGame.Cpre S = {s | s.1 = 0 ∨ (s.1 = 2 ∧ ((0 : Fin 3), ()) ∈ S)} := by
+    deadlockGame.cpre S = {s | s.1 = 0 ∨ (s.1 = 2 ∧ ((0 : Fin 3), ()) ∈ S)} := by
   ext ⟨a, u⟩
-  fin_cases a <;> simp [Cpre, deadlockGame, Fin.forall_fin_succ]
+  fin_cases a <;> simp [cpre, deadlockGame, Fin.forall_fin_succ]
   exact ⟨fun ⟨_, hx⟩ => hx, fun h => ⟨(), h⟩⟩
 
 /-- The states other than `1`. -/
 def deadlockWin : Set (Fin 3 × Unit) := {s | s.1 ≠ 1}
 
 theorem cpre_deadlockGame_of_mem {S : Set (Fin 3 × Unit)} (h0 : ((0 : Fin 3), ()) ∈ S) :
-    deadlockGame.Cpre S = deadlockWin := by
+    deadlockGame.cpre S = deadlockWin := by
   rw [cpre_deadlockGame]
   ext ⟨a, u⟩
   fin_cases a <;> simp [deadlockWin, h0]
@@ -95,7 +95,7 @@ theorem lfp_deadlockGame {Z : Set (Fin 3 × Unit)} (h0 : ((0 : Fin 3), ()) ∈ Z
     (deadlockGame.middleStep (fun _ : Fin 1 => Set.univ) (fun _ : Fin 1 => Set.univ) Z 0).lfp =
       deadlockWin := by
   have hstep : ∀ S, deadlockGame.middleStep (fun _ : Fin 1 => Set.univ)
-      (fun _ : Fin 1 => Set.univ) Z 0 S = deadlockWin ∪ deadlockGame.Cpre S := by
+      (fun _ : Fin 1 => Set.univ) Z 0 S = deadlockWin ∪ deadlockGame.cpre S := by
     intro S
     rw [middleStep_univ, Set.univ_inter, cpre_deadlockGame_of_mem h0]
   apply le_antisymm
@@ -181,9 +181,9 @@ def alternateGame : GameStructure Unit Bool where
 def alternateGuarantees : Fin 2 → Set (Unit × Bool) := ![{s | s.2 = true}, {s | s.2 = false}]
 
 theorem cpre_alternateGame (S : Set (Unit × Bool)) :
-    alternateGame.Cpre S = {_s | ∃ y, ((), y) ∈ S} := by
+    alternateGame.cpre S = {_s | ∃ y, ((), y) ∈ S} := by
   ext s
-  simp only [Cpre, alternateGame, true_implies, true_and, Set.mem_ofPred_eq]
+  simp only [cpre, alternateGame, true_implies, true_and, Set.mem_ofPred_eq]
   exact ⟨fun h => h (), fun h _ => h⟩
 
 /-- The system can visit both output values infinitely often from every state. -/
@@ -192,7 +192,7 @@ theorem gr1Fixpoint_alternateGame :
   refine (Set.subset_univ _).antisymm (le_gfp _ fun s _ => Set.mem_iInter.2 fun j => ?_)
   set L := (alternateGame.middleStep (fun _ : Fin 1 => Set.univ) alternateGuarantees
     Set.univ j).lfp with hLdef
-  have hL : L = alternateGuarantees j ∩ alternateGame.Cpre Set.univ ∪ alternateGame.Cpre L := by
+  have hL : L = alternateGuarantees j ∩ alternateGame.cpre Set.univ ∪ alternateGame.cpre L := by
     rw [← middleStep_univ, hLdef, map_lfp]
   have hq : ∃ y, ((), y) ∈ alternateGuarantees j := by
     fin_cases j
@@ -219,9 +219,9 @@ def envGame : GameStructure Bool Unit where
   ρe _ _ := True
   ρs _ _ _ := True
 
-theorem cpre_envGame (S : Set (Bool × Unit)) : envGame.Cpre S = {_s | ∀ x, (x, ()) ∈ S} := by
+theorem cpre_envGame (S : Set (Bool × Unit)) : envGame.cpre S = {_s | ∀ x, (x, ()) ∈ S} := by
   ext s
-  simp only [Cpre, envGame, true_implies, true_and, Set.mem_ofPred_eq]
+  simp only [cpre, envGame, true_implies, true_and, Set.mem_ofPred_eq]
   exact ⟨fun h x => let ⟨_, hy⟩ := h x; hy, fun h x => ⟨(), h x⟩⟩
 
 /-- The environment can avoid the input `true` forever: the system wins nowhere. -/
@@ -237,7 +237,7 @@ theorem gr1Fixpoint_envGame :
     change (⋂ j : Fin 1, _) = _
     ext t
     simp only [Set.mem_iInter, Fin.forall_fin_one]
-  have hcpre_q : envGame.Cpre {s : Bool × Unit | s.1 = true} = ∅ := by
+  have hcpre_q : envGame.cpre {s : Bool × Unit | s.1 = true} = ∅ := by
     rw [cpre_envGame]
     ext s
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall]
@@ -247,7 +247,7 @@ theorem gr1Fixpoint_envGame :
     apply lfp_le
     rw [middleStep_univ, hcpre_q, Set.union_empty]
     exact Set.inter_subset_left
-  have hcpreZ : envGame.Cpre Z = ∅ := by
+  have hcpreZ : envGame.cpre Z = ∅ := by
     rw [cpre_envGame]
     ext s
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall]
@@ -272,9 +272,9 @@ def copyGame : GameStructure Bool Bool where
   ρe _ _ := True
   ρs _ x y := y = x
 
-theorem cpre_copyGame (S : Set (Bool × Bool)) : copyGame.Cpre S = {_s | ∀ x, (x, x) ∈ S} := by
+theorem cpre_copyGame (S : Set (Bool × Bool)) : copyGame.cpre S = {_s | ∀ x, (x, x) ∈ S} := by
   ext s
-  simp only [Cpre, copyGame, true_implies, Set.mem_ofPred_eq]
+  simp only [cpre, copyGame, true_implies, Set.mem_ofPred_eq]
   exact ⟨fun h x => let ⟨_, hy, hS⟩ := h x; hy ▸ hS, fun h x => ⟨x, rfl, h x⟩⟩
 
 /-- Under the assumption that the input is `true` infinitely often, the system, which copies the
@@ -286,14 +286,14 @@ theorem gr1Fixpoint_copyGame :
   rw [Subsingleton.elim j 0]
   set L := (copyGame.middleStep (fun _ : Fin 1 => {s | s.1 = true})
     (fun _ : Fin 1 => {s | s.2 = true}) Set.univ 0).lfp with hLdef
-  set B := {s : Bool × Bool | s.2 = true} ∩ copyGame.Cpre Set.univ ∪ copyGame.Cpre L with hBdef
+  set B := {s : Bool × Bool | s.2 = true} ∩ copyGame.cpre Set.univ ∪ copyGame.cpre L with hBdef
   have hL : L = (copyGame.innerStep B {s | s.1 = true}).gfp := by
     have h : L = copyGame.middleStep (fun _ : Fin 1 => {s | s.1 = true})
         (fun _ : Fin 1 => {s | s.2 = true}) Set.univ 0 L := (map_lfp _).symm
     rw [h]
     change (⋃ _ : Fin 1, _) = _
     rw [Set.iUnion_const]
-  have hcpre_univ : copyGame.Cpre Set.univ = Set.univ := by
+  have hcpre_univ : copyGame.cpre Set.univ = Set.univ := by
     rw [cpre_copyGame]
     ext s
     simp
@@ -307,7 +307,7 @@ theorem gr1Fixpoint_copyGame :
       rw [cpre_copyGame]
       intro x
       cases x <;> simp
-  have hcpreL : copyGame.Cpre L = Set.univ := by
+  have hcpreL : copyGame.cpre L = Set.univ := by
     rw [cpre_copyGame]
     ext t
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
@@ -331,7 +331,7 @@ theorem gr1Fixpoint_copyGame_univ :
     change (⋂ j : Fin 1, _) = _
     ext t
     simp only [Set.mem_iInter, Fin.forall_fin_one]
-  have hcpre_q : copyGame.Cpre {s : Bool × Bool | s.2 = true} = ∅ := by
+  have hcpre_q : copyGame.cpre {s : Bool × Bool | s.2 = true} = ∅ := by
     rw [cpre_copyGame]
     ext s
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall]
@@ -341,7 +341,7 @@ theorem gr1Fixpoint_copyGame_univ :
     apply lfp_le
     rw [middleStep_univ, hcpre_q, Set.union_empty]
     exact Set.inter_subset_left
-  have hcpreZ : copyGame.Cpre Z = ∅ := by
+  have hcpreZ : copyGame.cpre Z = ∅ := by
     rw [cpre_copyGame]
     ext s
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_forall]
