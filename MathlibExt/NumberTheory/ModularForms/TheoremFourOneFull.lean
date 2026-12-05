@@ -28,8 +28,15 @@ open MetaMathlibExt MetaMathlibExt.UniformBoundModL
 
 namespace MetaMathlibExt.DeligneSerre41
 
-/-- `EisensteinEigenvaluesWeightOne` holds under the decomposition of the forms of type `(1, ε)`
-into cusp forms and Eisenstein series (`EisensteinBasis.cuspForm_or_eisenstein` at `k = 1`). -/
+/-- **Hecke's description of the eigenvalues from the coefficient decomposition.** If
+`EisensteinBasis 1 M ε` holds at every positive level `M` and for every Dirichlet character `ε`
+modulo `M`, then `EisensteinEigenvaluesWeightOne` holds: for a nonzero eigenform `f` of type
+`(1, ε)` that is not a cusp form, `a_p = χ₁(p) + χ₂(p)` for the primes `p ∤ N`, for Dirichlet
+characters `χ₁`, `χ₂` modulo `N` with `χ₁χ₂ = ε`. `EisensteinBasis` is a condition on positive
+`q`-coefficients: every form of type `(1, ε)` agrees there with a cusp form plus a finite linear
+combination of the coefficient sequences `EisData.coeff`, which need not be coefficients of modular
+forms of the given level, and a cusp form whose positive coefficients are such a combination is
+zero. The proof is `EisensteinBasis.cuspForm_or_eisenstein` at `k = 1`. -/
 theorem eisensteinEigenvaluesWeightOne_of_basis
     (hB : ∀ (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M), EisensteinBasis 1 M ε) :
     EisensteinEigenvaluesWeightOne := by
@@ -48,26 +55,34 @@ theorem eisensteinEigenvaluesWeightOne_of_basis
     simp
 
 /-- **Théorème 4.1 of Deligne–Serre.** Let `N ≥ 1`, let `ε` be a Dirichlet character mod `N` with
-`ε(-1) = -1`, and let `f ≠ 0` be a form of type `(1, ε)` on `Γ₁(N)` that is an eigenvector of the
-`T_p`, `p ∤ N`, with eigenvalues `a p`. Then there is a continuous representation
-`ρ : Gal(ℚ̄/ℚ) → GL₂(ℂ)` with finite image, trivial on the inertia groups at the primes `p ∤ N`,
-with `Tr ρ(σ) = a p` and `det ρ(σ) = ε(p)` for every arithmetic Frobenius element `σ` at a maximal
-ideal of `Z̄` over `p ∤ N`; it is irreducible (no line of `ℂ²` is stable under every `ρ(σ)`) if and
-only if `f` is a cusp form. This is the conclusion of the statement
+`ε(-1) = -1`, and let `f ≠ 0` be a form of weight one on `Γ₁(N)` with nebentypus `ε` on `Γ₀(N)`
+that is an eigenvector of the `T_p`, `p ∤ N`, with eigenvalues `a p`. Then there is a continuous
+representation `ρ : Gal(ℚ̄/ℚ) → GL₂(ℂ)` with finite image, trivial on the inertia groups at the
+primes `p ∤ N`, with `Tr ρ(σ) = a p` and `det ρ(σ) = ε(p)` for every arithmetic Frobenius element
+`σ` at a maximal ideal of `Z̄` over `p ∤ N`; it is irreducible (no line of `ℂ²` is stable under
+every `ρ(σ)`) if and only if `f` is a cusp form. This is the conclusion of the statement
 `ModularForm.exists_galoisRep_trace_det_frob_of_weight_one`, with the same hypotheses on `f`.
 
 This is conditional on explicit hypotheses for the inputs that are not in Lean: Deligne's Théorème
-6.1 (`Deligne61`), the Chebotarev density theorem (`ChebotarevDensity`), the integral structure on
-the modular forms of weight one on `Γ₁(N)` of (2.7.1)–(2.7.2)
-(`ModularForm.HasIntegralStructureGamma1`) and the decomposition of the forms of type `(1, ε)` into
-cusp forms and Eisenstein series (`EisensteinBasis`), from which Hecke's description of the
-eigenvalues of an Eisenstein eigenform follows (`eisensteinEigenvaluesWeightOne_of_basis`); Rankin's
-bound is proved (`RankinBoundNebentypus.rankin511`). A cusp form is `exists_galoisRep_of_cuspForm`
-(§8.2–8.7) and any other form `exists_galoisRep_of_not_cuspForm` (§8.1). The hypothesis `ε(-1) = -1`
-holds for every nonzero form of type `(1, ε)` and is not used.
+6.1 (`Deligne61`); the Chebotarev density theorem (`ChebotarevDensity`); at every positive level
+`M`, not only at `N`, an integral structure on the modular forms of weight one on `Γ₁(M)`
+(`ModularForm.HasIntegralStructureGamma1`), where Proposition 2.7 of Deligne–Serre (p. 512) gives
+the lattice and its base change, (2.7.1)–(2.7.2), for cusp forms only, and the complex spanning that
+`ModularForm.HasIntegralStructureGamma1` also asks for all modular forms is an additional
+hypothesis; and, at every positive level `M` and for every Dirichlet character modulo `M`, the
+coefficient decomposition `EisensteinBasis` in weight one. That decomposition is a condition on
+positive `q`-coefficients: every form of the given type agrees there with a cusp form plus a finite
+linear combination of the coefficient sequences `EisData.coeff`, which need not be coefficients of
+modular forms of the given level, and a cusp form whose positive coefficients are such a
+combination is zero. Hecke's description of the eigenvalues of a form that is not a cusp form
+follows from it (`eisensteinEigenvaluesWeightOne_of_basis`): `a_p = χ₁(p) + χ₂(p)` for the primes
+`p ∤ N`, for Dirichlet characters `χ₁`, `χ₂` modulo `N` with `χ₁χ₂ = ε`. Rankin's bound is proved
+(`RankinBoundNebentypus.rankin511`). A cusp form is `exists_galoisRep_of_cuspForm` (§8.2–8.7) and
+any other form `exists_galoisRep_of_not_cuspForm` (§8.1). The hypothesis `ε(-1) = -1` holds for
+every nonzero form of type `(1, ε)` and is not used.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Théorème 4.1 and (4.1.1), pp. 513–514, proved in §8, pp. 525–529. -/
+7 (1974), 507–530, Théorème 4.1 and (4.1.1), pp. 513–514, proved in §8.1–8.7. -/
 theorem exists_galoisRep_of_weight_one (hDel : DeligneSerre67.Deligne61)
     (hCheb : ChebotarevDensity)
     (hΓ : ∀ (M : ℕ) [NeZero M], ModularForm.HasIntegralStructureGamma1 M 1)
