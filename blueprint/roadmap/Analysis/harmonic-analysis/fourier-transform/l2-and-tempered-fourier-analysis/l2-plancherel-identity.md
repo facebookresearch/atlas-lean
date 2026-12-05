@@ -1,15 +1,7 @@
-# Plancherel norm and inner-product identities
+# The Plancherel norm identity
 
-For f,g∈L2(R^n,C) in the unitary2pi Fourier convention, ||F_2 f||2=||f||2 and ⟨F_2 f,F_2 g⟩_L2=⟨f,g⟩_L2.
-
-## Proof sketch
-
-Both identities are properties of the native linear isometry equivalence, with the complex inner product convention retained. The norm identity gives the inner-product identity by complex polarization, exactly as bundled in the pinned formal proof.
-
-## Depends on
-
-- [The unitary L2 Fourier transform on Euclidean space](l2-fourier-transform.md)
+Let $E$ be a finite-dimensional real inner-product space with its Borel structure and normalized Lebesgue measure, and let $F$ be a complete complex inner-product space. For every $f\in L^2(E;F)$ the unitary Fourier transform satisfies $\|\mathcal F_2 f\|_{L^2}=\|f\|_{L^2}$.
 
 ## Sources
 
-- The mathlib Community, mathlib4 at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, Fourier transform on L2 as a linear isometry equivalence — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/LpSpace.lean), MeasureTheory.Lp.norm_fourier_eq and MeasureTheory.Lp.inner_fourier_eq.
+- The mathlib Community, [LpSpace.lean at `fc4f59e5`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/LpSpace.lean#L86-L89), `MeasureTheory.Lp.norm_fourier_eq`.

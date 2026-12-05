@@ -1,10 +1,16 @@
 # Continuous Hilbert traces and the energy identity
 
-For a real Gelfand triple and T>0, every u∈L2(0,T;V) with u′∈L2(0,T;V*) has a unique H-continuous representative on[0,T], and ||u(t)||H²−||u(s)||H²=2 integral_s^t ⟨u′,u⟩_(V*,V) for0≤s≤t≤T.
+Let $V\hookrightarrow H\hookrightarrow V^*$ be a real Gelfand triple and $T>0$. Every $u\in L^2(0,T;V)$ with distributional time derivative $u'\in L^2(0,T;V^*)$ has a unique representative in $C([0,T];H)$. For this representative and $0\le s\le t\le T$,
+
+$$\|u(t)\|_H^2-\|u(s)\|_H^2=2\int_s^t\langle u'(r),u(r)\rangle_{V^*,V}\,dr.$$
 
 ## Proof sketch
 
-For smooth w choose a time s where ||w(s)||H² is no larger than its time average. If c is the V→H embedding bound, the smooth energy identity and Cauchy–Schwarz give sup_t||w(t)||H²≤(c²/T)||w||L2V²+2||w′||L2V*||w||L2V. Apply this to differences of the smooth-time approximants: they are Cauchy uniformly in H and define the continuous representative. Their dual products converge in L1, so the integrated energy identity passes to all s,t. Integration by parts against a fixed v∈V follows by the same limit. Uniqueness follows from continuity and equality almost everywhere.
+For a smooth $w$, choose a time $s$ at which $\|w(s)\|_H^2$ is no larger than its time average. If $c$ is the norm of the embedding $V\hookrightarrow H$, the smooth energy identity and Cauchy–Schwarz give
+
+$$\sup_t\|w(t)\|_H^2\le (c^2/T)\|w\|_{L^2(V)}^2+2\|w'\|_{L^2(V^*)}\|w\|_{L^2(V)}.$$
+
+Apply this to differences of smooth-time approximants to obtain uniform convergence in $H$. Their dual products converge in $L^1$, so the integrated identity passes to every $s,t$. The same limit gives the weak derivative of $(u(t),v)_H$ for fixed $v\in V$. Uniqueness follows from continuity and equality almost everywhere.
 
 ## Depends on
 
@@ -16,4 +22,4 @@ For smooth w choose a time s where ||w(s)||H² is no larger than its time averag
 
 ## Sources
 
-- Haim Brézis, Functional Analysis, Sobolev Spaces and Partial Differential Equations, Universitext, Springer, 2011, DOI 10.1007/978-0-387-70914-7 — [source edition](https://www.math.utoronto.ca/almut/Brezis.pdf), Theorem10.9 Hilbert-triple framework and its H-continuous solution conclusion; Theorem4.22 regularization.
+- John K. Hunter, [Notes on Partial Differential Equations](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), §6.B, Theorem 6.41, printed pp. 208–209, especially (6.45)–(6.46) and the integrated identity in the proof on p. 209.

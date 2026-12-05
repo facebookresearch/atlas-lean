@@ -8,7 +8,7 @@ Both sides are continuous maps from L2 into pointwise S_prime: use the regular L
 
 ## Depends on
 
-- [The unitary L2 Fourier transform on Euclidean space](l2-fourier-transform.md)
+- [The unitary L2 Fourier transform](l2-fourier-transform.md)
 - [Lp functions embed as regular tempered distributions](../../../distributions/tempered-distributions/lp-regular-tempered-distribution.md)
 - [Fourier transform on the native tempered-distribution space](../../../distributions/tempered-distributions/fourier-transform-tempered-distribution.md)
 

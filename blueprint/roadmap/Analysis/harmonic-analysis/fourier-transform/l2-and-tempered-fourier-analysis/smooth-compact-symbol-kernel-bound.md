@@ -8,11 +8,11 @@ Apply Cauchy–Schwarz with weight(1+||x||²)^(−L/2). The squared decaying wei
 
 ## Depends on
 
-- [The unitary L2 Fourier transform on Euclidean space](l2-fourier-transform.md)
+- [The unitary L2 Fourier transform](l2-fourier-transform.md)
 
 ## Proof depends on
 
-- [Plancherel norm and inner-product identities](l2-plancherel-identity.md)
+- [The Plancherel norm identity](l2-plancherel-identity.md)
 - [Fourier transform exchanges Schwartz differentiation and multiplication](schwartz-fourier-derivative.md)
 
 ## Sources

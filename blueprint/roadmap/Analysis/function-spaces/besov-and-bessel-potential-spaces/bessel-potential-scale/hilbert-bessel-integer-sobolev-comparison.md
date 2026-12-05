@@ -13,7 +13,7 @@ The polynomial identity(1+sum_j t_j²)^m=sum_(|alpha|≤m)m!/((m−|alpha|)!alph
 
 ## Proof depends on
 
-- [Plancherel norm and inner-product identities](../../../harmonic-analysis/fourier-transform/l2-and-tempered-fourier-analysis/l2-plancherel-identity.md)
+- [The Plancherel norm identity](../../../harmonic-analysis/fourier-transform/l2-and-tempered-fourier-analysis/l2-plancherel-identity.md)
 - [Fourier symbols of tempered partial derivatives](../../../distributions/tempered-distributions/fourier-partial-derivative.md)
 - [Lp functions embed as regular tempered distributions](../../../distributions/tempered-distributions/lp-regular-tempered-distribution.md)
 - [L2 Fourier transforms agree with distributional Fourier transforms](../../../harmonic-analysis/fourier-transform/l2-and-tempered-fourier-analysis/l2-fourier-tempered-compatibility.md)

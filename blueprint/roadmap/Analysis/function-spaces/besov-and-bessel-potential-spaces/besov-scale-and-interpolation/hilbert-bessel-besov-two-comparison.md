@@ -15,7 +15,7 @@ Finite frequency overlap and sum_j psi_j=1 give c_s w_s²≤|psi_0|²+sum_(j≥1
 
 - [Real interpolation of Bessel-potential spaces gives Besov spaces](bessel-to-besov-real-interpolation.md)
 - [Dyadic blocks reconstruct a tempered distribution](../dyadic-decomposition/dyadic-distribution-reconstruction.md)
-- [Plancherel norm and inner-product identities](../../../harmonic-analysis/fourier-transform/l2-and-tempered-fourier-analysis/l2-plancherel-identity.md)
+- [The Plancherel norm identity](../../../harmonic-analysis/fourier-transform/l2-and-tempered-fourier-analysis/l2-plancherel-identity.md)
 - [Bessel symbols and potentials on tempered distributions](../bessel-potential-scale/bessel-symbol-and-potential.md)
 - [L2 Fourier transforms agree with distributional Fourier transforms](../../../harmonic-analysis/fourier-transform/l2-and-tempered-fourier-analysis/l2-fourier-tempered-compatibility.md)
 

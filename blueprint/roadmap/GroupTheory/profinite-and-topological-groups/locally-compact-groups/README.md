@@ -1,6 +1,6 @@
-# Topological group theory
+# Locally compact groups
 
-The statements below develop topological group theory.
+Amenability of locally compact groups and its examples.
 
 ## Further constructions and comparisons
 

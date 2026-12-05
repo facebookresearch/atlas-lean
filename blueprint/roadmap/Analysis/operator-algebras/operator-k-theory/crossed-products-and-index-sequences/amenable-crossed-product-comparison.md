@@ -4,13 +4,13 @@ For a strongly continuous action of an amenable locally compact group G on a com
 
 ## Proof sketch
 
-Take a faithful nondegenerate integrated representation pi×U of the full crossed product. Its coefficient pi is faithful because the canonical coefficient inclusion is faithful. The absorbed pair factors faithfully through the reduced crossed product and integrates into M(K(H)⊗C_r*(G)). Tensor the identity of K(H) with the descending trivial character and extend this nondegenerate star map to multipliers. Its composition with the absorbed integrated map is pi×U, since it sends every lambda_g to1. Thus the kernel of the full-to-reduced quotient lies in the zero kernel of pi×U, proving injectivity; surjectivity is canonical. This is the full read proof of Proposition4.5.
+Take a faithful nondegenerate integrated representation pi×U of the full crossed product. Its coefficient pi is faithful because the canonical coefficient inclusion is faithful. The absorbed pair factors faithfully through the reduced crossed product and integrates into M(K(H)⊗C_r*(G)). Tensor the identity of K(H) with the descending trivial character and extend this nondegenerate star map to multipliers. Its composition with the absorbed integrated map is pi×U, since it sends every lambda_g to1. Thus the kernel of the full-to-reduced quotient lies in the zero kernel of pi×U, proving injectivity; surjectivity is canonical.
 
 ## Depends on
 
 - [Full crossed products of C*-algebras](full-crossed-product.md)
 - [Reduced crossed products of C*-algebras](reduced-crossed-product.md)
-- [Amenability through the regular group representation](../../../../GroupTheory/topological-group-theory/amenability/amenable-locally-compact-group.md)
+- [Amenability through the regular group representation](../../../../GroupTheory/profinite-and-topological-groups/locally-compact-groups/amenability/amenable-locally-compact-group.md)
 
 ## Proof depends on
 

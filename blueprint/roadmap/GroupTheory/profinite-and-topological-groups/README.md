@@ -14,6 +14,7 @@ Groups with topology or approximated by finite quotients: profinite and pro-p gr
 - [Golod–Shafarevich inequality](golod-shafarevich-inequality/README.md)
 - [Group topologies](group-topologies/README.md)
 - [Hopfian profinite completions](hopfian-profinite-completions/README.md)
+- [Locally compact groups](locally-compact-groups/README.md)
 - [Nottingham group](nottingham-group/README.md)
 - [Profinite CN-groups](profinite-cn-groups/README.md)
 - [Profinite rigidity](profinite-rigidity/README.md)
