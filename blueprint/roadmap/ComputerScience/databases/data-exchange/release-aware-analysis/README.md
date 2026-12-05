@@ -11,3 +11,10 @@ Which observations survive a change of release, dictionary or permission date? A
 - [Duplicating grant witnesses leaves the eligible bag unchanged](duplicate-grant-witnesses.md)
 - [When a filter can use group totals](filtering-group-totals.md)
 - [A total need not determine a restricted sum](total-and-restricted-sum.md)
+
+## Compute a filtered query
+
+- [Eligibility across the sources of an observation](source-indexed-eligibility.md)
+- [Building and probing a witness index](witness-index-scan.md)
+- [The witness index computes source-indexed eligibility](witness-index-correctness.md)
+- [Per-unit subtotals are what every restricted sum needs](unit-subtotal-determinacy.md)
