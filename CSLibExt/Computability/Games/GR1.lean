@@ -584,7 +584,8 @@ private noncomputable def target (hm : 0 < m) (hn : 0 < n) (Z : Set (X × Y)) (c
     ⟨G.idx p q hm Z (gIdx hn c) s % m, Nat.mod_lt _ hm⟩
 
 open Classical in
--- The counter after the move: it goes up exactly when the guarantee is reached.
+-- The counter after the move: it goes up exactly when the current state satisfies the guarantee
+-- and is in `Cpre Z`.
 private noncomputable def newMem (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ) (s : X × Y) : ℕ :=
   if s ∈ q (gIdx hn c) ∩ G.cpre Z then c + 1 else c
 
@@ -651,8 +652,8 @@ private theorem mem_cpre_target [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
       · exact absurd hB' hB
       · exact hC.2
 
--- Along a history of the strategy, each state lies in the least fixed point `μY` of the
--- guarantee that its counter pursues.
+-- For a post-fixed `Z`, along a history of the strategy starting in `Z`, each state lies in the
+-- least fixed point `μY` of the guarantee that its counter pursues.
 private theorem gr1Strategy_inv [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
     {Z : Set (X × Y)} (hZ : Z ⊆ G.outerStep p q Z) {s : X × Y} (hs : s ∈ Z) {k : ℕ}
     {π : ℕ → X × Y} {μ : ℕ → ULift.{u} ℕ} (h : (G.gr1Strategy p q hm hn Z).Reaches s k π μ) :
