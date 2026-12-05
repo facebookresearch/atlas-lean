@@ -25886,6 +25886,7 @@
   "Domains/Biology/Epidemiology/MosquitoAbundance": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/Epidemiology/NPIAdherence": {"to": "Biology/epidemiology/epidemic-games", "title": "Replicator dynamics of intervention adherence"},
   "Domains/Biology/Epidemiology/NetworkBehavioralFeedbackSIR": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
+  "Domains/Biology/Epidemiology/NetworkSISDecayCertificate": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "Domains/Biology/Epidemiology/SEIR": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SEIR epidemic model"},
   "Domains/Biology/Epidemiology/SEIRGlobalStability": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability of the SEIR model"},
   "Domains/Biology/Epidemiology/SISGlobalStability": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIS epidemic model"},
