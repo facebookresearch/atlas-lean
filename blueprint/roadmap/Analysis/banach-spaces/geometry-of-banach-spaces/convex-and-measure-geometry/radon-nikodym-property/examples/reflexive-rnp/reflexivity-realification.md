@@ -4,18 +4,18 @@ A complex Banach space is reflexive if and only if its underlying real Banach sp
 
 ## Proof outline
 
-James norm-attainment characterizes reflexivity of the common closed unit ball. Every bounded real functional is the real part of a complex functional with the same norm, and attaining the modulus on the balanced unit ball attains the corresponding real maximum after a unit rotation. Conversely real norm attainment supplies complex modulus attainment.
+Let \(R(f)=\operatorname{Re}f\) be the real-linear isometric bijection \(E^*_{\mathbb C}\to(E_{\mathbb R})^*\). Apply the same identification to the complex dual and transport via \(R\). This gives a real-linear bijection of biduals \(T(F)(g)=\operatorname{Re}F(R^{-1}g)\). For each \(x\in E\), \(T(J_{\mathbb C}(x))(g)=g(x)=J_{\mathbb R}(x)(g)\). Thus one canonical evaluation map is onto exactly when the other is.
 
 ## Depends on
 
+- [The canonical bidual map](../../../../../duality-and-weak-topologies/james-compactness-support/duality/canonical-bidual-map.md)
 - [Continuous dual of a topological module](../../../../../../../Topology/topological-modules/dual-space.md)
 
 ## Proof depends on
 
 - [Real continuous functionals extend to scalar-linear functionals](../../../../../duality-and-weak-topologies/james-compactness-support/duality/real-dual-extension.md)
-- [James' reflexivity theorem](../../../../../duality-and-weak-topologies/james-compactness-support/james-reflexivity-theorem/james-reflexivity.md)
 
 ## Sources
 
-- Warren B. Moors, A Gentle Introduction to James’ Weak Compactness Theorem and Beyond, Methods of Functional Analysis and Topology 25 (2019), no. 1, 35–83. [Source edition](https://mfat.imath.kiev.ua/article/2019/01/mfat_2019_01_1142.pdf). Theorem 3.16 for real norm attainment; explicit deduction with the norm-preserving real-dual extension.
-- The mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`; [source module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/RCLike/Extend.lean). StrongDual.extendRCLikeₗᵢ; complete norm-preserving real-linear equivalence read.
+- M. Fabian, P. Habala, P. Hájek, V. Montesinos and V. Zizler, *Banach Space Theory*, Springer, 2011, [Chapter 2](https://link.springer.com/chapter/10.1007/978-1-4419-7515-7_2), §2.1, p. 55: the real-part identification and its inverse.
+- W. Rudin, *Functional Analysis*, 2nd ed., McGraw–Hill, 1991, §4.5, p. 95, equation (1) and the paragraphs after it, for the evaluation embedding and the criterion for reflexivity.

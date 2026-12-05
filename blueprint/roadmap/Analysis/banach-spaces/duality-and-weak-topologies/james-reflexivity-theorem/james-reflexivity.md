@@ -1,14 +1,16 @@
 # James' reflexivity theorem
 
-Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let $E$ be a
+Let $\mathbb{K}$ be an $\mathrm{RCLike}$ field (the real/complex scalar structure), and let $E$ be a
 Banach space over $\mathbb{K}$. The canonical embedding of $E$ into its bidual $E^{**}$ is
 surjective if and only if every continuous linear functional $f \colon E \to \mathbb{K}$ attains
 its norm on the closed unit ball, that is, there is $x \in E$ with $\|x\| \le 1$ and
 $|f(x)| = \|f\|$.
 
 Proof: The reverse implication uses the general real James convex-block argument, with Goldstine
-approximation and weak-star cluster hulls. Restriction of scalars transfers the result from real
-scalars to $\mathbb{K}$.
+approximation and weak-star cluster hulls. Restriction of scalars converts norm attainment to
+real scalar norm attainment via the real-part isometry on duals. Real bidual surjectivity then
+implies scalar bidual surjectivity by applying the real-part correspondence to the dual and
+comparing the evaluation maps.
 
 ## Sources
 

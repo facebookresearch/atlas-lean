@@ -8,6 +8,7 @@ The norm bound is the \(L^1\) norm of the simple function, at most its \(L^p\) n
 
 ## Depends on
 
+- [Vector-valued countably additive measures](../../../../../../MeasureTheory/signed-vector-measures/banach-valued-vector-measures/measure-variation/vector-measure.md)
 - [Continuous dual of a topological module](../../../../../../Topology/topological-modules/dual-space.md)
 - [The space $L^p$ of a measure](../../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 

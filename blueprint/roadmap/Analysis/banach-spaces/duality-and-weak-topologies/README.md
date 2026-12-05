@@ -11,6 +11,7 @@ Hahn–Banach, annihilators and bipolars, weak and weak-star convergence and top
 - [Annihilators and the bipolar theorem](annihilators-and-the-bipolar-theorem/README.md)
 - [Hamel bases of Banach spaces](hamel-bases-of-banach-spaces/README.md)
 - [James compactness and reflexivity](james-compactness-support/README.md)
+- [James' reflexivity theorem](james-reflexivity-theorem/README.md)
 - [Locally convex spaces](locally-convex-spaces/README.md)
 - [Mazur's lemma](mazur-s-lemma/README.md)
 - [Weak topology and weak convergence](weak-topology-and-weak-convergence/README.md)

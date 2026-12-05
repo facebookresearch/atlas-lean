@@ -1,6 +1,6 @@
 # Vector-valued countably additive measures
 
-On a measurable space (\(\Omega\),\(\Sigma\)), a vector measure with values in a commutative additive monoid equipped with a topology \(M\) is a set function \(m\) with \(m(\varnothing)\)=0, zero on nonmeasurable sets, such that for each countable pairwise disjoint measurable family (\(A_{n}\)), the net of finite subsums of (\(m(A_{n})\)) converges to \(m(union_{n} A_{n})\). Banach-valued measures use the additive topological group of the Banach space.
+On a measurable space \((\Omega,\Sigma)\), a vector measure with values in a topologized additive commutative monoid \(M\) is a set function \(m\) that is zero on the empty set and on nonmeasurable sets. For each pairwise disjoint sequence of measurable sets \((A_n)\), the net of finite subsums of \(m(A_n)\) converges to \(m(\bigcup_n A_n)\). Banach-valued measures use the additive topological group of the Banach space.
 
 ## Sources
 

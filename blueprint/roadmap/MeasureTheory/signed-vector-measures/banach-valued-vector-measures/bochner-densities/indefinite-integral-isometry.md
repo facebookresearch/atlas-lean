@@ -1,6 +1,6 @@
 # The indefinite-integral map is a linear isometry
 
-For any positive \(\mu\) and Banach \(E\), \(\lVert T_\mu(f)\rVert_{\mathrm{TV}}\)=\(\lVert f\rVert_{L}1\) for all \(f\)∈\(L^1(\mu;E)\). In particular \(T_\mu\) is injective.
+For any measure \(\mu\) and Banach space \(E\), \(\lVert T_\mu(f)\rVert_{\mathrm{TV}}=\lVert f\rVert_{L^1(\mu;E)}\) for every \(f\in L^1(\mu;E)\). In particular, \(T_\mu\) is injective.
 
 ## Proof outline
 

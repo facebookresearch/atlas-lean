@@ -1,6 +1,6 @@
 # Dentability of the closed convex hull implies dentability of the set
 
-For nonempty bounded \(D\) and \(C\)=\(closedConv_{\mathbb{R}}(D)\), dentability of \(C\) implies dentability of \(D\).
+Let \(D\) be nonempty and bounded, and let \(C\) be its closed real convex hull. If \(C\) is dentable, then \(D\) is dentable.
 
 ## Proof outline
 

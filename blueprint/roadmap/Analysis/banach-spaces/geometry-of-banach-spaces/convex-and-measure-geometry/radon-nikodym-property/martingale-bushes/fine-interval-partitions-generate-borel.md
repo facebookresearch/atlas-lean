@@ -1,6 +1,6 @@
 # Fine nested interval partitions generate the Borel sigma-algebra
 
-Nested finite interval partitions of[0,1] whose maximal cell lengths tend to0 generate its full Borel \(\sigma\)-algebra.
+Nested finite interval partitions of \([0,1]\) whose maximal cell lengths tend to 0 generate its full Borel \(\sigma\)-algebra.
 
 ## Proof outline
 
@@ -17,4 +17,4 @@ Every relative open set is the countable union of all partition cells contained 
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Lebesgue-interval coding in Theorem 2.5 and Corollary2.10
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Lebesgue-interval coding in Theorem 2.5 and Corollary 2.10

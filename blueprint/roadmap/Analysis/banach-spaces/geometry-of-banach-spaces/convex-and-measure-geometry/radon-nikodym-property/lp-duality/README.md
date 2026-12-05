@@ -1,6 +1,6 @@
 # Bochner Lp duality and dual RNP
 
-For a real or complex Banach \(E\), \(E^{*}\) has RNP if and only if \(J_{p}\):\(L^q(\mu;E^{*})\) → \(L^p(\mu;E)\)* is onto for every finite positive \(\mu\) and every 1 ≤ \(p\) < ∞. It is enough that \(J_{p}\) is onto for one such \(p\) on ([0,1], Borel, Lebesgue).
+Let \(E\) be a real or complex Banach space, \(1\le p<\infty\) and \(1/p+1/q=1\). Its dual \(E^*\) has the Radon–Nikodym property if and only if for every finite positive measure \(\mu\) and every such \(p\), the canonical pairing \(J_p:L^q(\mu;E^*)\to(L^p(\mu;E))^*\) is onto. For the reverse implication it is enough that the map is onto for one such \(p\) on \([0,1]\) with its Borel \(\sigma\)-algebra and Lebesgue measure.
 
 ## Idea
 
@@ -21,4 +21,5 @@ A bounded functional on Lp produces a dual-valued vector measure. RNP gives a de
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 2.16 and Corollary2.10; explicit finite-measure strengthening
+- B. Cengiz, [*The Dual of the Bochner Space $L^p(\mu,E)$ for Arbitrary $\mu$*](https://journals.tubitak.gov.tr/math/vol22/iss3/8/), Turkish J. Math. 22 (1998), 343–348, pp. 343–344, opening finite-measure duality result and its evaluation pairing.
+- J. J. Uhl Jr., [*Norm Attaining Operators on $L^1[0,1]$ and the Radon–Nikodým Property*](https://msp.org/pjm/1976/63-1/pjm-v63-n1-p23-s.pdf), Pacific J. Math. 63 (1976), 293–300, Lemma B(ii)–(iii), pp. 293–294, for the Lebesgue-interval operator criterion.

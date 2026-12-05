@@ -4,7 +4,7 @@ Let a set algebra generate \(\Sigma\), \(\mu\) be a finite positive measure, \(C
 
 ## Proof outline
 
-Absorb \(C\) into the finite control measure \(C\) \(\mu\). For a measurable \(S\) choose algebra sets \(B_{n}\) converging to \(S\) in the control-measure symmetric-difference metric. The estimate \(\lVert m0(B_{n})-m0(B_{k})\rVert\)≤\(C\) \(\mu(B_{n} symmetricDifference B_{k})\) makes their masses Cauchy. Completeness gives a limit independent of the approximating sequence. Define this mass on measurable sets and zero otherwise. Finite additivity passes to limits; the control of countable-union tails gives norm countable additivity. Apply variation minimal control to obtain \(|m|\)≤\(C\) \(\mu\). The case \(C\)=0 gives the zero measure directly.
+Absorb \(C\) into the finite control measure \(C\) \(\mu\). For a measurable \(S\) choose algebra sets \(B_{n}\) converging to \(S\) in the control-measure symmetric-difference metric. The estimate \(\lVert m0(B_{n})-m0(B_{k})\rVert\)≤\(C\) \(\mu(B_n\mathbin{\triangle} B_k)\) makes their masses Cauchy. Completeness gives a limit independent of the approximating sequence. Define this mass on measurable sets and zero otherwise. Finite additivity passes to limits; the control of countable-union tails gives norm countable additivity. Apply variation minimal control to obtain \(|m|\)≤\(C\) \(\mu\). The case \(C\)=0 gives the zero measure directly.
 
 ## Depends on
 
@@ -14,7 +14,7 @@ Absorb \(C\) into the finite control measure \(C\) \(\mu\). For a measurable \(S
 ## Proof depends on
 
 - [Variation is the least positive norm control](../../../../../../MeasureTheory/signed-vector-measures/banach-valued-vector-measures/measure-variation/variation-minimal-control.md)
-- [A generating algebra approximates measurable sets in measure](finite-measure-algebra-approximation.md)
+- [A generating semiring approximates measurable sets in measure](finite-measure-algebra-approximation.md)
 - [Variation bounds every vector mass](../../../../../../MeasureTheory/signed-vector-measures/banach-valued-vector-measures/measure-variation/variation-mass-bound.md)
 
 ## Sources

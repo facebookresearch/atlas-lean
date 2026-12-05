@@ -4,7 +4,7 @@ Let \(E\) be a real or complex Banach space and \(\mu\) a positive measure. For 
 
 ## Proof outline
 
-The dual evaluation map is continuous bilinear and satisfies \(|g(x)|\)≤\(\lVert g\rVert\) \(\lVert x\rVert\), so strongly measurable representatives give a strongly measurable scalar pairing. For finite conjugate exponents apply the precise nonnegative \(H\)ölder integral inequality to the norms. At \(p\)=1 use the bounded-factor endpoint. These give an integrable scalar pairing, linearity on \(L^p\) classes and the operator-norm bound.
+The dual evaluation map is continuous bilinear and satisfies \(|g(x)|\)≤\(\lVert g\rVert\) \(\lVert x\rVert\), so strongly measurable representatives give a strongly measurable scalar pairing. For finite conjugate exponents apply the precise nonnegative Hölder integral inequality to the norms. At \(p\)=1 use the bounded-factor endpoint. These give an integrable scalar pairing, linearity on \(L^p\) classes and the operator-norm bound.
 
 ## Depends on
 

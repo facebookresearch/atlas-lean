@@ -1,6 +1,6 @@
 # Convex blocks with a cluster offset and positive support growth
 
-Let \(E\) be a real Banach space and \(C\) a nonempty bounded subset of \(E\), \(\theta\)>0, \(x_{n}\)∈\(C\) and \(f_{n}\)∈\(E^{*}\) with \(\lVert f_{n}\rVert\)≤1, \(f_{n}(x_{j})\)=0 for \(j\)≤\(n\) and \(f_{j}(x_{n})\)>\(\theta\) for \(j\)<\(n\). Assume \(p_{C}\) is constant on \(y\)-a \(K_{wstar}(f)\) for every \(y\)∈\(\operatorname{span}_\mathbb{R}\){\(f_{n}\)} and a∈\(\mathbb{R}\). For \(\beta_{n}\)>0, \(n\)≥1, with finite sum, there are \(g_{n}\)∈\(\operatorname{co}_{\mathbb{R}}\){\(f_{k}\):\(k\)≥\(n\)}, a weak star cluster point \(h\) of \(g_{n}\), and \(r\)>0 such that, writing \(q_{n}\)=\(\sum_{i=1}^n\) \(\beta_{i}(g_{i}-h)\), \(p_{C}(q_{n})\)+\(\beta_{n+1}\)\(r\)<\(p_{C}(q_{n+1})\) for every \(n\)≥1.
+Let \(E\) be a real Banach space and \(C\) a nonempty bounded subset of \(E\), \(\theta\)>0, \(x_{n}\)∈\(C\) and \(f_{n}\)∈\(E^{*}\) with \(\lVert f_{n}\rVert\)≤1, \(f_{n}(x_{j})\)=0 for \(j\)≤\(n\) and \(f_{j}(x_{n})\)>\(\theta\) for \(j\)<\(n\). Assume \(p_{C}\) is constant on \(y-aK_{w^*}(f)\) for every \(y\)∈\(\operatorname{span}_\mathbb{R}\){\(f_{n}\)} and a∈\(\mathbb{R}\). For \(\beta_{n}\)>0, \(n\)≥1, with finite sum, there are \(g_{n}\)∈\(\operatorname{co}_{\mathbb{R}}\){\(f_{k}\):\(k\)≥\(n\)}, a weak star cluster point \(h\) of \(g_{n}\), and \(r\)>0 such that, writing \(q_{n}\)=\(\sum_{i=1}^n\) \(\beta_{i}(g_{i}-h)\), \(p_{C}(q_{n})\)+\(\beta_{n+1}\)\(r\)<\(p_{C}(q_{n+1})\) for every \(n\)≥1.
 
 ## Proof outline
 
