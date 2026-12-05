@@ -13,3 +13,5 @@ The statements below develop categorical traces.
 - [Rigid-linear Morita infinity-two-category](rigid-linear-morita-infinity-two-category.md)
 - [Smooth and proper categories are the fully dualizable Morita objects](smooth-proper-categories-fully-dualizable.md)
 - [Trace of an endomorphism of a dualizable object](categorical-trace.md)
+
+- [Universal circle traces](universal-circle-traces/README.md)
