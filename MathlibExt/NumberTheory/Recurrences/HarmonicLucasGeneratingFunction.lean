@@ -18,7 +18,22 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! # Generating function for harmonic numbers times a Lucas sequence -/
+/-!
+# Generating function for harmonic numbers times a Lucas sequence
+
+For integral Lucas parameters `P, Q` with `Q ≠ 0` and `P² - 4Q > 0`, the series
+`∑ₙ Hₙ Uₙ(P, Q) xⁿ` converges near zero to the negative of the closed form `U₅` displayed in
+Theorem 3 of Kruchinin and Perminova, with `a = P` and `b = -Q` (`hasSum_harmonic_mul_lucasU`).
+The proof multiplies the logarithmic and geometric series to get
+`∑ₙ Hₙ tⁿ = -log(1 - t) / (1 - t)` for `|t| < 1`, then applies Binet's formula at the two real
+roots of `z² - P z + Q`.
+
+## References
+
+* V. V. Kruchinin and M. Y. Perminova, *Identities and Hadamard Product of the Generalized
+  Fibonacci, Lucas, Catalan, and Harmonic Numbers*, Journal of Integer Sequences 28 (2025),
+  Article 25.8.8, Theorem 3.
+-/
 
 namespace MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
 
@@ -91,15 +106,29 @@ private theorem root_arg_lt_one {c M x : ℝ} (h : |c| ≤ M) (hx : |x| < 1 / (1
   exact (mul_le_mul_of_nonneg_left (by linarith : |c| ≤ 1 + M) (abs_nonneg x)).trans_lt
     ((lt_div_iff₀ (by positivity : 0 < 1 + M)).mp hx)
 
-/-- **Theorem 3 of Kruchinin and Perminova, with corrected sign.** For integral Lucas
-parameters `P, Q` with `Q ≠ 0` and positive discriminant, the generating series of `Hₙ Uₙ`
-sums near zero to the negative of the paper's displayed `U₅`. The coefficient of `x` is
-`H₁ U₁ = 1`, whereas the printed expression has coefficient `-1`.
+/-- **Theorem 3** (integer specialization, sign corrected):
+with `a = P`, `b = -Q` (`Q ≠ 0`, as `LucasSequenceParams`
+requires) and `a ^ 2 + 4 b > 0`, near `0`,
+`∑_n H_n F_n x ^ n = -U₅(x)`, where
+`U₅(x) = ((2 - a x) / √(a² + 4b) · log((2 - √(a² + 4b) x - a x) /
+(2 + √(a² + 4b) x - a x)) + x log(1 - a x - b x²)) /
+(2 (1 - a x - b x²))`.
 
-Source: V. V. Kruchinin and M. Y. Perminova, “Identities and Hadamard Product of the
-Generalized Fibonacci, Lucas, Catalan, and Harmonic Numbers”, Journal of Integer Sequences
-28 (2025), Article 25.8.8, Theorem 3, with `a = P` and `b = -Q`.
-<https://cs.uwaterloo.ca/journals/JIS/VOL28/Perminova/perm3.html> -/
+Source: Vladimir V. Kruchinin and Maria Y. Perminova,
+"Identities and Hadamard Product of the Generalized
+Fibonacci, Lucas, Catalan, and Harmonic Numbers",
+Journal of Integer Sequences 28 (2025), Article 25.8.8, Theorem 3 (`jis-2025-25.8.8-thm-3`). As
+printed the
+left factor is `log(x - 1) / (1 - x)`; read as
+`log(1 - x) / (1 - x) = -H(x)` the printed identity is
+`F(x) * (-H(x)) = U₅(x)`, which is stated here. The paper's
+proof claims `∑ H_n F_n x ^ n = U₅(x)`, which is off by the
+sign (for `a = b = 1`, `x = 0.1`: series `0.11943`,
+`U₅ = -0.11943`); the paper's own evaluation
+`∑ H_n F_n / 2 ^ n = 6 log(1 + φ) / √5 + 2 log 2` equals
+`-U₅(1/2)`. The radius `r` is left existential; `a² + 4b > 0`
+keeps the square root real. The coefficient of `x` in the series is `H₁ U₁ = 1`, whereas
+the printed expression has coefficient `-1`. -/
 public theorem hasSum_harmonic_mul_lucasU
     (params : MetaMathlibExt.LucasSequenceParams)
     (hdisc : 0 < params.p ^ 2 - 4 * params.q) :
