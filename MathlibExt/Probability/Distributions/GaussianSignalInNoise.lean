@@ -21,12 +21,11 @@ almost surely: the conditional mean is the best linear predictor, with the signa
 
 Main results:
 
-* `MetaMathlibExt.map_toLp_const_gaussianReal`: the real Gaussian `N(m, v)` sent to the
-  one-dimensional Euclidean space `ℝ^Unit` is the multivariate Gaussian with mean `(m)` and
-  covariance `[v]`.
 * `MetaMathlibExt.condExp_ae_eq_of_affine_add_gaussianReal`: **the conditional mean of a
   Gaussian signal observed in Gaussian noise**, the scalar case of Bayes' theorem for a
-  linear-Gaussian observation (`MetaMathlibExt.condDistrib_linear_add_of_indepFun`).
+  linear-Gaussian observation (`MetaMathlibExt.condDistrib_linear_add_of_indepFun`). The proof
+  sends `X` and `Z` to the one-dimensional Euclidean space `ℝ^Unit`, where `N(m, v)` becomes the
+  multivariate Gaussian with mean `(m)` and covariance `[v]`.
 -/
 
 @[expose] public section
@@ -38,14 +37,9 @@ namespace MetaMathlibExt
 open MeasureTheory ProbabilityTheory Matrix WithLp
 open scoped NNReal RealInnerProductSpace
 
-/-- **The real Gaussian as a one-dimensional multivariate Gaussian.** Write $N(a, \Sigma)$ for the
-multivariate Gaussian distribution with mean $a$ and covariance matrix $\Sigma$. For every
-$m \in \mathbb{R}$ and $v \ge 0$, the image of the real Gaussian distribution with mean $m$ and
-variance $v$ under the map $r \mapsto (r)$ from $\mathbb{R}$ to the one-dimensional Euclidean
-space $\mathbb{R}^{\{*\}}$ is $N((m), (v))$, with the $1 \times 1$ covariance matrix $(v)$.
-
-Source: derived here. -/
-theorem map_toLp_const_gaussianReal (m : ℝ) (v : ℝ≥0) :
+-- The real Gaussian `N(m, v)`, sent to the one-dimensional Euclidean space `ℝ^Unit` by
+-- `r ↦ (r)`, is the multivariate Gaussian with mean `(m)` and covariance `[v]`.
+private theorem map_toLp_const_gaussianReal (m : ℝ) (v : ℝ≥0) :
     (gaussianReal m v).map (fun r : ℝ => toLp 2 (fun _ : Unit => r)) =
       multivariateGaussian (toLp 2 fun _ : Unit => m) (diagonal fun _ : Unit => (v : ℝ)) := by
   have hS : (diagonal fun _ : Unit => (v : ℝ)).PosSemidef :=
@@ -70,8 +64,7 @@ $c, g \in \mathbb{R}$. Write $Y = c + g X + Z$. Then, almost surely,
 $$E[X \mid Y] = m + \frac{g v}{g^2 v + w} \, (Y - c - g m).$$
 
 Source: derived here, as the one-dimensional case of Bayes' theorem for a linear-Gaussian
-observation (C. M. Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006,
-Section 2.3.3). -/
+observation (`MetaMathlibExt.condDistrib_linear_add_of_indepFun`). -/
 theorem condExp_ae_eq_of_affine_add_gaussianReal {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] {X Z : Ω → ℝ} (hX : Measurable X)
     (hZ : Measurable Z) (hind : IndepFun X Z P) {m : ℝ} {v w : ℝ≥0} (hw : w ≠ 0)
