@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Calculus/DotProductGradient.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7b257b28a06c9563f1fac3149dbe44e791df11b152fd84b37fa638684bfc80f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #969) Also: Add the derivative of the dot product with a fixed vector along a curve (Real.hasDerivWithinAt_dotProduct), used by the epidemic population game modules.", "upstream_sha256": "52888f0d74537c6725e4fec2cbcc1947d5f077d9298d37f5c82e89bd22259759"}
+  ]
+}
