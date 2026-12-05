@@ -4,9 +4,9 @@ When the 3-hydroxybutyrate dehydrogenase reaction is at equilibrium, the ratio o
 
 **Setting.** 3-Hydroxybutyrate dehydrogenase (EC 1.1.1.30) catalyses
 
-$$\text{3-hydroxybutyrate}+\mathrm{NAD^+}\rightleftharpoons\text{acetoacetate}+\mathrm{NADH},$$
+$$\text{(R)-3-hydroxybutyrate}+\mathrm{NAD^+}\rightleftharpoons\text{acetoacetate}+\mathrm{NADH},$$
 
-written as a biochemical reaction at specified pH, without hydrogen ions or charge. Let $K'>0$ be its [apparent equilibrium constant](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md) at the stated pH and temperature, with concentrations in place of activities, and assume the reaction is at equilibrium. Write $B$ and $A$ for the concentrations of 3-hydroxybutyrate and acetoacetate, and $\rho=[\mathrm{NAD^+}]/[\mathrm{NADH}]$ for the ratio of the free, unbound dinucleotides.
+written as a biochemical reaction at specified pH, without hydrogen ions or charge. Let $K'>0$ be its [apparent equilibrium constant](../../../../Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/apparent-equilibrium-constant.md) at the stated pH and temperature, with concentrations in place of activities, and assume the reaction is at equilibrium. Write $B$ and $A$ for the concentrations of (R)-3-hydroxybutyrate and acetoacetate, and $\rho=[\mathrm{NAD^+}]/[\mathrm{NADH}]$ for the ratio of the free, unbound dinucleotides. All four concentrations $B$, $A$, $[\mathrm{NAD^+}]$ and $[\mathrm{NADH}]$ are positive.
 
 **Statement.**
 
