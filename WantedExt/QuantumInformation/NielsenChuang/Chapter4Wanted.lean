@@ -19,8 +19,9 @@ taken from Axiomatic-AI/AxQM at commit 2ccf167efca86eb5164f1df8cedb72b84626b479 
 information, Copyright (c) 2026 Axiomatic AI", whose source files carry the header "Copyright
 (c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
 the file LICENSE. Authors: Winston Yin, Frank Koppens." File:
-`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`. (The Lie product formula of
-`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean`, Theorem 4.3, is proved as
+`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`. (The statement taken from
+`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean`, the Lie product formula of Theorem 4.3,
+is proved as
 `MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.tendsto_pow_exp_smul_mul_exp_smul`.)
 AxQM's NOTICE file states that each
 task is a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum
