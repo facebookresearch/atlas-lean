@@ -15,7 +15,7 @@ the size of the smallest set of SNPs causally explaining a fraction $p$ of the c
 ## Depends on
 
 - [Functionally informed prior causal probabilities (PolyFun)](functionally-informed-prior-causal-probabilities-polyfun.md)
-- [Heritability of a marker category](../stratified-ld-score-regression/cat-h2.md)
+- [Heritability of a marker category](../ld-score-regression-and-summary-statistics/stratified-ld-score-regression/cat-h2.md)
 
 ## Expansion
 

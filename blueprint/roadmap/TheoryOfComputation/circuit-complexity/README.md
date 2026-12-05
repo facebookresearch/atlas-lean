@@ -16,7 +16,7 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Unbounded fan-in circuits](unbounded-fan-in-circuits/README.md)
 - [Constant depth circuit lower bounds](constant-depth-circuit-lower-bounds/README.md)
 
-- [Parity in constant-depth quantum circuits](constant-depth-quantum-parity/README.md)
+- [Constant-depth quantum parity](constant-depth-quantum-parity/README.md)
 - [Hardness Magnification for MCSP](hardness-magnification/README.md)
 - [The Minimum Circuit Size Problem](minimum-circuit-size-problem/README.md)
 - [Algorithmic Method: NQP and Almost-Everywhere Bounds](algorithmic-method-nqp-and-almost-everywhere-bounds/README.md)
@@ -27,3 +27,7 @@ Boolean circuits as a model of computation, including arithmetic circuits built 
 - [Learning under the uniform distribution](learning-under-the-uniform-distribution/README.md)
 - [Monotone circuits for bipartite perfect matching](monotone-perfect-matching-lower-bound/README.md)
 - [Meta-Complexity and Circuit Minimization](meta-complexity-and-circuit-minimization/README.md)
+
+- [Circuit lower bounds by failure frequency](circuit-lower-bounds-by-failure-frequency/README.md)
+
+- [Non-trivial circuit analysis](non-trivial-circuit-analysis/README.md)

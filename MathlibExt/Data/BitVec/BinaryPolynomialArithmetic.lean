@@ -177,63 +177,42 @@ private theorem eval₂_adjoinRoot {s : Nat} (g : BitVec s)
       AdjoinRoot.mk g.monicModulus p := by
   rw [← Polynomial.aeval_def, AdjoinRoot.aeval_eq]
 
+/-- The quotient equivalence evaluates a word's polynomial at the root of `X ^ s + g`. -/
+private theorem adjoinRootEquiv_eq_eval₂ {s : Nat} (g w : BitVec s) :
+    g.adjoinRootEquiv w =
+      Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
+        (AdjoinRoot.root g.monicModulus) w.toPolynomial := by
+  rw [eval₂_adjoinRoot, adjoinRootEquiv_apply]
+
+/-- The root of `X ^ s + g` satisfies the modulus hypothesis `r ^ s = g(r)` used by the
+evaluation lemmas. -/
+private theorem root_pow_eq_eval₂ {s : Nat} (g : BitVec s) :
+    AdjoinRoot.root g.monicModulus ^ s =
+      Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
+        (AdjoinRoot.root g.monicModulus) g.toPolynomial := by
+  rw [← adjoinRootEquiv_eq_eval₂, adjoinRoot_root_pow]
+
 /-- Modular multiplication by `X` agrees with multiplication by the quotient root. -/
 theorem adjoinRootEquiv_mulXMod {s : Nat} (g w : BitVec s) :
     g.adjoinRootEquiv (g.mulXMod w) =
       AdjoinRoot.root g.monicModulus * g.adjoinRootEquiv w := by
-  have hr : AdjoinRoot.root g.monicModulus ^ s =
-      Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-        (AdjoinRoot.root g.monicModulus) g.toPolynomial := by
-    rw [eval₂_adjoinRoot, ← adjoinRootEquiv_apply, adjoinRoot_root_pow]
-  calc
-    g.adjoinRootEquiv (g.mulXMod w) =
-        Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-          (AdjoinRoot.root g.monicModulus) (g.mulXMod w).toPolynomial := by
-      rw [eval₂_adjoinRoot, adjoinRootEquiv_apply]
-    _ = AdjoinRoot.root g.monicModulus *
-        Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-          (AdjoinRoot.root g.monicModulus) w.toPolynomial :=
-      eval₂_mulXMod _ _ g w hr
-    _ = _ := by rw [eval₂_adjoinRoot, ← adjoinRootEquiv_apply]
+  rw [adjoinRootEquiv_eq_eval₂, adjoinRootEquiv_eq_eval₂]
+  exact eval₂_mulXMod _ _ g w (root_pow_eq_eval₂ g)
 
 /-- Modular Horner multiplication agrees with multiplication in the polynomial quotient. -/
 theorem adjoinRootEquiv_mulMod {s t : Nat} (g x : BitVec s) (y : BitVec t) :
     g.adjoinRootEquiv (g.mulMod x y) =
       g.adjoinRootEquiv x * AdjoinRoot.mk g.monicModulus y.toPolynomial := by
-  have hr : AdjoinRoot.root g.monicModulus ^ s =
-      Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-        (AdjoinRoot.root g.monicModulus) g.toPolynomial := by
-    rw [eval₂_adjoinRoot, ← adjoinRootEquiv_apply, adjoinRoot_root_pow]
-  calc
-    g.adjoinRootEquiv (g.mulMod x y) =
-        Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-          (AdjoinRoot.root g.monicModulus) (g.mulMod x y).toPolynomial := by
-      rw [eval₂_adjoinRoot, adjoinRootEquiv_apply]
-    _ = Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-          (AdjoinRoot.root g.monicModulus) x.toPolynomial *
-        Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-          (AdjoinRoot.root g.monicModulus) y.toPolynomial :=
-      eval₂_mulMod _ _ g x y hr
-    _ = _ := by rw [eval₂_adjoinRoot, eval₂_adjoinRoot, ← adjoinRootEquiv_apply]
+  rw [adjoinRootEquiv_eq_eval₂, adjoinRootEquiv_eq_eval₂, ← eval₂_adjoinRoot]
+  exact eval₂_mulMod _ _ g x y (root_pow_eq_eval₂ g)
 
 /-- Modular powering agrees with powering in the polynomial quotient, including width zero. -/
 theorem adjoinRootEquiv_powMod {s t : Nat} (g : BitVec s) (u : BitVec t) (e : Nat) :
     g.adjoinRootEquiv (g.powMod u e) =
       (AdjoinRoot.mk g.monicModulus u.toPolynomial) ^ e := by
   by_cases hs : 0 < s
-  · have hr : AdjoinRoot.root g.monicModulus ^ s =
-        Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-          (AdjoinRoot.root g.monicModulus) g.toPolynomial := by
-      rw [eval₂_adjoinRoot, ← adjoinRootEquiv_apply, adjoinRoot_root_pow]
-    calc
-      g.adjoinRootEquiv (g.powMod u e) =
-          Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-            (AdjoinRoot.root g.monicModulus) (g.powMod u e).toPolynomial := by
-        rw [eval₂_adjoinRoot, adjoinRootEquiv_apply]
-      _ = (Polynomial.eval₂ (algebraMap (ZMod 2) (AdjoinRoot g.monicModulus))
-            (AdjoinRoot.root g.monicModulus) u.toPolynomial) ^ e :=
-        eval₂_powMod _ _ g u e hs hr
-      _ = _ := by rw [eval₂_adjoinRoot]
+  · rw [adjoinRootEquiv_eq_eval₂, ← eval₂_adjoinRoot]
+    exact eval₂_powMod _ _ g u e hs (root_pow_eq_eval₂ g)
   · have hs0 : s = 0 := Nat.eq_zero_of_not_pos hs
     subst s
     apply g.adjoinRootEquiv.symm.injective

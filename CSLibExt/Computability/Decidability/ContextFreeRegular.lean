@@ -118,25 +118,42 @@ theorem dfaStarts_subset {D : EncodedDFA T} {R : List ℕ} {q : ℕ} (hq : q ∈
       simp only [dfaStarts, List.foldr_cons] at hp
       exact (List.mem_filter.1 hp).1
 
+/-- **Start states of a right-hand side beginning with a terminal.** Let $D$ be an encoded DFA
+over an alphabet $T$ with decidable equality, $R$ a list of natural numbers and $q \in \mathbb{N}$.
+A natural number $p$ is a start state of $a\,\beta$ for $q$ given $R$ exactly when $p$ is one of
+the states of $D$ and the step of $D$ from $p$ on $a$ is a start state of $\beta$ for $q$ given
+$R$. -/
+private theorem mem_dfaStarts_inr {D : EncodedDFA T} {R : List ℕ} {q p : ℕ} {a : T}
+    {rhs : List (ℕ ⊕ T)} :
+    p ∈ dfaStarts D R q (.inr a :: rhs) ↔ p ∈ D.states ∧ D.step p a ∈ dfaStarts D R q rhs := by
+  simp only [dfaStarts, List.foldr_cons, List.mem_filter, dfaSymFits, Decidability.memB_iff]
+
+/-- **Start states of a right-hand side beginning with a nonterminal.** Let $D$ be an encoded
+DFA over an alphabet $T$ with decidable equality, $R$ a list of natural numbers and
+$q \in \mathbb{N}$. A natural number $p$ is a start state of $B\,\beta$ for $q$ given $R$ exactly
+when $p$ is one of the states of $D$ and some start state $k$ of $\beta$ for $q$ given $R$ has
+$\langle B, \langle p, k \rangle \rangle$ in $R$, where $\langle \cdot, \cdot \rangle$ is the
+natural-number pairing. -/
+private theorem mem_dfaStarts_inl {D : EncodedDFA T} {R : List ℕ} {q p B : ℕ}
+    {rhs : List (ℕ ⊕ T)} :
+    p ∈ dfaStarts D R q (.inl B :: rhs) ↔
+      p ∈ D.states ∧ ∃ k ∈ dfaStarts D R q rhs, Nat.pair B (Nat.pair p k) ∈ R := by
+  simp only [dfaStarts, List.foldr_cons, List.mem_filter, dfaSymFits, List.any_eq_true,
+    Decidability.memB_iff]
+
 theorem dfaStarts_mono {D : EncodedDFA T} {R R' : List ℕ} (h : R ⊆ R') (q : ℕ) :
     ∀ rhs : List (ℕ ⊕ T), dfaStarts D R q rhs ⊆ dfaStarts D R' q rhs
   | [] => List.Subset.refl _
   | X :: rhs => by
       intro p hp
-      simp only [dfaStarts, List.foldr_cons] at hp ⊢
-      obtain ⟨hs, hfit⟩ := List.mem_filter.1 hp
-      refine List.mem_filter.2 ⟨hs, ?_⟩
       have ih := dfaStarts_mono (D := D) h q rhs
-      change dfaSymFits D R (dfaStarts D R q rhs) X p = true at hfit
-      change dfaSymFits D R' (dfaStarts D R' q rhs) X p = true
       cases X with
       | inr a =>
-          simp only [dfaSymFits, Decidability.memB_iff] at hfit ⊢
-          exact ih hfit
+          obtain ⟨hs, hnext⟩ := mem_dfaStarts_inr.1 hp
+          exact mem_dfaStarts_inr.2 ⟨hs, ih hnext⟩
       | inl B =>
-          simp only [dfaSymFits, List.any_eq_true, Decidability.memB_iff] at hfit ⊢
-          obtain ⟨k, hk, hR⟩ := hfit
-          exact ⟨k, ih hk, h hR⟩
+          obtain ⟨hs, k, hk, hR⟩ := mem_dfaStarts_inl.1 hp
+          exact mem_dfaStarts_inl.2 ⟨hs, k, ih hk, h hR⟩
 
 theorem dfaStep_mono {g : EncodedCFG T} {D : EncodedDFA T} {R R' : List ℕ} (h : R ⊆ R') :
     dfaStep g D R ⊆ dfaStep g D R' := by
@@ -176,27 +193,17 @@ theorem dfaStarts_sound {g : EncodedCFG T} {D : EncodedDFA T} {R : List ℕ}
       simp only [dfaStarts, List.foldr_nil, List.mem_singleton] at hp
       exact ⟨[], Yields.nil, hp⟩
   | X :: rhs, p, hp => by
-      simp only [dfaStarts, List.foldr_cons] at hp
-      obtain ⟨-, hfit⟩ := List.mem_filter.1 hp
-      change dfaSymFits D R (dfaStarts D R q rhs) X p = true at hfit
       cases X with
       | inr a =>
-          simp only [dfaSymFits, Decidability.memB_iff] at hfit
-          obtain ⟨w, hy, hrun⟩ := dfaStarts_sound hR rhs _ hfit
+          obtain ⟨-, hnext⟩ := mem_dfaStarts_inr.1 hp
+          obtain ⟨w, hy, hrun⟩ := dfaStarts_sound hR rhs _ hnext
           exact ⟨a :: w, Yields.terminal a hy, hrun⟩
       | inl B =>
-          simp only [dfaSymFits, List.any_eq_true, Decidability.memB_iff] at hfit
-          obtain ⟨k, hk, hRk⟩ := hfit
+          obtain ⟨-, k, hk, hRk⟩ := mem_dfaStarts_inl.1 hp
           obtain ⟨w₂, hy₂, hrun₂⟩ := dfaStarts_sound hR rhs k hk
           obtain ⟨A, p', k', w₁, hcode, hy₁, hrun₁⟩ := hR _ hRk
-          obtain ⟨hB, hp', hk'⟩ : B = A ∧ p = p' ∧ k = k' := by
-            have h1 := congrArg Nat.unpair hcode
-            simp only [Nat.unpair_pair, Prod.mk.injEq] at h1
-            obtain ⟨h1, h2⟩ := h1
-            have h3 := congrArg Nat.unpair h2
-            simp only [Nat.unpair_pair, Prod.mk.injEq] at h3
-            exact ⟨h1, h3.1, h3.2⟩
-          subst hB hp' hk'
+          rw [Nat.pair_eq_pair, Nat.pair_eq_pair] at hcode
+          obtain ⟨rfl, rfl, rfl⟩ := hcode
           have hy : Yields g.toCFG ([.nonterminal B] ++ rhs.map decodeSymbol) (w₁ ++ w₂) :=
             Yields.append hy₁ hy₂
           refine ⟨w₁ ++ w₂, hy, ?_⟩
@@ -251,11 +258,7 @@ theorem mem_dfaStarts_of_yields {g : EncodedCFG T} {D : EncodedDFA T}
         | inl B => simp [decodeSymbol] at hX
         | inr b => simp only [decodeSymbol, Symbol.terminal.injEq] at hX; rw [hX]
       have hnext := ih rest (D.step p a) q hrest (EncodedDFA.step_mem_states hp a) hrun
-      simp only [dfaStarts, List.foldr_cons]
-      refine List.mem_filter.2 ⟨hp, ?_⟩
-      change dfaSymFits D _ (dfaStarts D _ q rest) (.inr a) p = true
-      simp only [dfaSymFits, Decidability.memB_iff]
-      exact hnext
+      exact mem_dfaStarts_inr.2 ⟨hp, hnext⟩
   | @nonterminal r hr u w₁ w₂ hout hrest ihout ihrest =>
       intro rhs p q hrhs hp hrun
       obtain ⟨X, rest, rfl⟩ : ∃ X rest, rhs = X :: rest := by
@@ -278,11 +281,7 @@ theorem mem_dfaStarts_of_yields {g : EncodedCFG T} {D : EncodedDFA T}
         apply dfaStep_dfaFound_subset
         simp only [dfaStep, List.mem_flatMap, List.mem_map]
         exact ⟨e, he, k, hk, p, hstart, rfl⟩
-      simp only [dfaStarts, List.foldr_cons]
-      refine List.mem_filter.2 ⟨hp, ?_⟩
-      change dfaSymFits D _ (dfaStarts D _ q rest) (.inl (decodeRule e).input) p = true
-      simp only [dfaSymFits, List.any_eq_true, Decidability.memB_iff]
-      exact ⟨k, hkrest, hitem⟩
+      exact mem_dfaStarts_inl.2 ⟨hp, k, hkrest, hitem⟩
 
 /-- **Correctness of the intersection-emptiness test.** For every encoded grammar $g$ and every
 encoded DFA $D$, the intersection-emptiness test of $g$ and $D$ returns true if and only if the
@@ -299,21 +298,15 @@ theorem interEmptyB_iff {g : EncodedCFG T} {D : EncodedDFA T} :
     have hy : Yields g.toCFG [.nonterminal g.start] w := mem_language_iff_yields.1 hg
     have := mem_dfaStarts_of_yields hy [.inl g.start] D.start (D.toDFA.eval w) rfl
       List.mem_cons_self rfl
-    simp only [dfaStarts, List.foldr_cons, List.foldr_nil] at this
-    obtain ⟨-, hfit⟩ := List.mem_filter.1 this
-    simp only [dfaSymFits, List.any_eq_true, Decidability.memB_iff, List.mem_singleton] at hfit
-    obtain ⟨k, rfl, hk⟩ := hfit
+    obtain ⟨-, k, hk_eq, hk⟩ := mem_dfaStarts_inl.1 this
+    obtain rfl : k = D.toDFA.eval w := List.mem_singleton.1 hk_eq
     simp only [Bool.and_eq_true, Decidability.memB_iff]
     exact ⟨EncodedDFA.eval_mem_states D w, hk⟩
   · rintro h ⟨f, hf, hfound⟩
     simp only [Bool.and_eq_true, Decidability.memB_iff] at hfound
     obtain ⟨A, p, q, w, hcode, hy, hrun⟩ := dfaFound_sound g D _ hfound.2
-    have h1 := congrArg Nat.unpair hcode
-    simp only [Nat.unpair_pair, Prod.mk.injEq] at h1
-    obtain ⟨rfl, h2⟩ := h1
-    have h3 := congrArg Nat.unpair h2
-    simp only [Nat.unpair_pair, Prod.mk.injEq] at h3
-    obtain ⟨rfl, rfl⟩ := h3
+    rw [Nat.pair_eq_pair, Nat.pair_eq_pair] at hcode
+    obtain ⟨rfl, rfl, rfl⟩ := hcode
     have hw : w ∈ g.language ⊓ D.language :=
       ⟨mem_language_iff_yields.2 hy, by
         change D.toDFA.evalFrom D.start w ∈ D.accept

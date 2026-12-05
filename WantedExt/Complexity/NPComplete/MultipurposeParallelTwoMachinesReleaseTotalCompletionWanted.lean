@@ -24,6 +24,7 @@ single-machine problem `1|r_j|ΣC_j`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -70,9 +71,9 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a
-polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: an MPM job-shop instance (machines, jobs as lists of operations `(pᵢ, μᵢ)`, the
@@ -101,13 +102,19 @@ noncomputable def multipurposeParallelTwoMachinesReleaseTotalCompletionDec :
     decide (WellFormed i ∧ MultipurposeParallelTwoMachinesReleaseTotalCompletionFeasible i)
   | none => false
 
-/-- **MPM PARALLEL MACHINES `PMPM2|rᵢ|ΣCᵢ` is NP-complete.** Source: Brucker and Knust's
-classification ("Single-machine problem": Lenstra, Rinnooy Kan and Brucker (1977), `1|r_i|ΣC_i`);
-Brucker (2007), Chapter 10 (model). -/
-public theorem_wanted multipurposeParallelTwoMachinesReleaseTotalCompletion_npComplete :
-    multipurposeParallelTwoMachinesReleaseTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelTwoMachinesReleaseTotalCompletionDec
+/-- **MPM PARALLEL MACHINES `PMPM2|rᵢ|ΣCᵢ` belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelTwoMachinesReleaseTotalCompletion_mem_NP :
+    multipurposeParallelTwoMachinesReleaseTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPM PARALLEL MACHINES `PMPM2|rᵢ|ΣCᵢ`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification ("Single-machine
+problem": Lenstra, Rinnooy Kan and Brucker (1977), `1|r_i|ΣC_i`); Brucker (2007), Chapter 10
+(model). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelTwoMachinesReleaseTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelTwoMachinesReleaseTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletion
