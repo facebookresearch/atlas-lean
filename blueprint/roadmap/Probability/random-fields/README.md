@@ -10,3 +10,5 @@ Spin and bond configuration spaces, Bernoulli product measures and cylinder even
 - [Invariant random perfect matchings](invariant-random-perfect-matchings/README.md)
 - [Translation invariance and ergodicity of random fields](translation-invariance-and-ergodicity-of-random/README.md)
 - [Weak and monotone limits on configuration space](weak-and-monotone-limits-on-configuration-space/README.md)
+- [Discrete and continuum Gaussian free field](gaussian-free-field/README.md)
+- [Gaussian multiplicative chaos and Liouville quantum gravity](gaussian-multiplicative-chaos/README.md)
