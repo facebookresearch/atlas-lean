@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/InversionSequenceAvoid011102120.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2b8fe77f716eeb2f6c4e83035edd0cc70f062c2457a2ebd12c30ef8a105c16e", "rationale": "Moved the generating-function identity from WantedExt/Combinatorics/Enumerative/InversionSequencePatternSetsWanted.lean when the wanted statement was proved, preserving its name and statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

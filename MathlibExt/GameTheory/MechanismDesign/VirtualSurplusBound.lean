@@ -19,8 +19,9 @@ import Mathlib.Tactic.Linarith
 Finitely many buyers have independent values with arbitrary, possibly different, laws `ν i` on
 `[0, ∞)`; atoms, unbounded support and laws without a finite mean are allowed. Each law is regular
 in the raw sense (`IsRegular (ν i)`: `R_i = revenueCurve (ν i)` concave on `(0, 1]`). Let
-`φ_i = rightSlope R_i` be the virtual value in quantile space and `r_i = limitAtZero R_i` the limit
-of `R_i` at `0+`.
+`φ_i = rightSlope R_i`, the right derivative of `R_i`, serve as the virtual value in quantile
+space, and let `r_i = limitAtZero R_i`, which under these hypotheses is the limit of `R_i` at `0+`
+(`tendsto_limitAtZero`).
 
 A mechanism is a measurable allocation rule `p` with `p t i ∈ [0, 1]` and `∑ i, p t i ≤ 1` at every
 profile, and payments `x` with each `t ↦ x t i` Bochner integrable under `Measure.pi ν` (joint
@@ -50,11 +51,19 @@ economic reading.
 and the last expectation equals `∫_{(0, ∞)} (1 - ∏ i, D_i x) dx`, where `D_i x` is the
 probability that `φ_i (u_i) ≤ x` (`virtualLaw R_i` of `Iic x`, the right-continuous distribution
 function of the virtual value). Replacing `Iic x` by `Iio x` does not change the integral: the two
-differ only at the countably many atoms (`integral_one_sub_prod_virtualCDF_strict`). Only an
-inequality is proved; equality with the optimal revenue is not claimed.
+differ only at the countably many atoms (`integral_one_sub_prod_virtualCDF_strict`), although the
+integrands can differ there. The bound compares each eligible mechanism with the same upper
+bound, including one endpoint term `r_i` for each buyer. No optimal-revenue supremum is
+defined or evaluated here.
+
+**Source.** Jin, Lu, Tang and Xiao, "Tight revenue gaps among simple mechanisms"
+(arXiv:1804.00480v2), write `OPT = E [max_i φ_i (b_i)⁺] = ∫_0^∞ (1 - Φ(x)) dx` with
+`Φ = ∏ i, Φ_i` the product of the closed distribution functions of the virtual values, citing
+Myerson's revenue equivalence, for triangular instances (Appendix B, proof of Lemma 1). This file
+proves an upper bound only, for general regular laws and with the endpoint terms.
 
 **Proof.** Bidder `i`'s expected payment is the integral of the interim payment
-(`ExAnteRelaxation.integral_eq_integral_integral_update'`, joint integrability); the single-buyer
+(`SingleParameter.integral_eq_integral_integral_update`, joint integrability); the single-buyer
 bound `integral_payment_le_virtualRevenue_ae` with allocation bound `1` gives
 `r_i + ∫_{(0, 1]} φ_i (q) Q_i (V_i q) dq`. The values are realized as `V_j (u_j)` with
 independent uniform quantiles (`map_quantileProfile`). Fubini on the product of uniform laws, from
@@ -71,26 +80,29 @@ open Set MeasureTheory Filter
 open scoped NNReal
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope quantileLaw virtualLaw)
-open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (integral_eq_integral_integral_update'
-  integrable_integral_update interimAlloc_mem_Icc)
+open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
+  (integrable_integral_update interimAlloc_mem_Icc)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Independent uniform quantiles on `(0, 1]` for the buyers in `ι`. -/
+/-- Independent uniform quantiles on `(0, 1]`, one for each buyer in `ι`: the product of copies
+of `quantileLaw`. -/
 noncomputable abbrev quantileProduct (ι : Type*) [Fintype ι] : Measure (ι → ℝ) :=
   Measure.pi fun _ : ι => quantileLaw
 
-/-- The value profile at a quantile profile. -/
+/-- The value profile at a quantile profile: buyer `j` gets `quantilePrice (ν j) (u j)`. -/
 noncomputable def quantileProfile (ν : ι → Measure ℝ) (u : ι → ℝ) : ι → ℝ :=
   fun j => quantilePrice (ν j) (u j)
 
-/-- The virtual value of buyer `i` at quantile `q`. -/
+/-- `rightSlope (revenueCurve (ν i)) q`, the right derivative of buyer `i`'s revenue curve at
+quantile `q`, used as buyer `i`'s virtual value in quantile space. -/
 noncomputable def virtualSlope (ν : ι → Measure ℝ) (i : ι) (q : ℝ) : ℝ :=
   rightSlope (revenueCurve (ν i)) q
 
-/-- The largest nonnegative part of the buyers' virtual values at a quantile profile. -/
+/-- `max (0, max_i virtualSlope ν i (u i))`, computed as a supremum in `ℝ≥0`; it is `0` when
+`ι` is empty. -/
 noncomputable def positiveMaxVirtual (ν : ι → Measure ℝ) (u : ι → ℝ) : ℝ :=
   ((Finset.univ.sup fun i => (virtualSlope ν i (u i)).toNNReal : ℝ≥0) : ℝ)
 
@@ -98,7 +110,9 @@ section Basic
 
 variable {ν : ι → Measure ℝ} [∀ i, IsProbabilityMeasure (ν i)]
 
-/-- **Independent values from independent uniform quantiles.** -/
+/-- **Independent values from independent uniform quantiles.** If every `ν i` is a probability
+law with `ν i (Iio 0) = 0`, the image of `quantileProduct ι` under `quantileProfile ν` is the
+product law `Measure.pi ν`. -/
 theorem map_quantileProfile (h0 : ∀ i, ν i (Iio 0) = 0) :
     (quantileProduct ι).map (quantileProfile ν) = Measure.pi ν := by
   have : ∀ i, SigmaFinite (quantileLaw.map (quantilePrice (ν i))) := fun i => by
@@ -140,11 +154,13 @@ section Fubini
 
 variable [DecidableEq ι] {ν : ι → Measure ℝ} [∀ i, IsProbabilityMeasure (ν i)]
 
-/-- **Quantile integral as an expectation over all quantiles.** For a measurable allocation in
-`[0, 1]`, `∫_{(0, 1]} φ_i (q) Q_i (V_i q) dq = E [φ_i (u_i) p (V u) i]`; the right side is
-integrable. Fubini is applied to `(u, q) ↦ φ_i (q) p (update (V u) i (V_i q)) i`, which is
-integrable on the product because `φ_i` is integrable and the allocation is bounded and jointly
-measurable. -/
+/-- **Quantile integral as an expectation over all quantiles.** For regular probability laws on
+`[0, ∞)` and an allocation with measurable coordinates and values in `[0, 1]`,
+`∫_{(0, 1]} φ_i (q) Q_i (V_i q) dq = E [φ_i (u_i) p (V u) i]`, where
+`Q_i = interimAlloc (Measure.pi ν) p i` and `V_i = quantilePrice (ν i)`; the integrand on the
+right is integrable. Feasibility `∑ i, p t i ≤ 1` is not used. Fubini is applied to
+`(u, q) ↦ φ_i (q) p (update (V u) i (V_i q)) i`, which is integrable on the product because `φ_i`
+is integrable and the allocation is bounded and jointly measurable. -/
 theorem integral_virtual_mul_alloc (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : ι) :
@@ -163,7 +179,7 @@ theorem integral_virtual_mul_alloc (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i,
         rw [Real.norm_eq_abs, abs_of_nonneg (hp _ i).1]; exact (hp _ i).2)
     simpa only [mul_comm] using H
   refine ⟨hf, ?_⟩
-  rw [integral_eq_integral_integral_update' (fun _ : ι => quantileLaw) i hf]
+  rw [integral_eq_integral_integral_update (fun _ : ι => quantileLaw) i hf]
   have he (q : ℝ) : (fun u => virtualSlope ν i (Function.update u i q i) *
       p (quantileProfile ν (Function.update u i q)) i) =
       fun u => virtualSlope ν i q * p (Function.update (quantileProfile ν u) i
@@ -244,7 +260,8 @@ theorem integrable_positiveMaxVirtual [∀ i, IsProbabilityMeasure (ν i)]
     abs_of_nonneg (Finset.sum_nonneg fun i _ => abs_nonneg _)]
   exact positiveMaxVirtual_le_sum_abs u
 
-/-- Allocation weights summing to at most one: `∑ i, φ_i p_i ≤ max (0, max_i φ_i)`. -/
+/-- For weights `w i ≥ 0` with `∑ i, w i ≤ 1`,
+`∑ i, φ_i (u_i) w i ≤ max (0, max_i φ_i (u_i))`. -/
 theorem sum_virtual_mul_le {w : ι → ℝ} (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i ≤ 1)
     (u : ι → ℝ) : ∑ i, virtualSlope ν i (u i) * w i ≤ positiveMaxVirtual ν u := by
   calc ∑ i, virtualSlope ν i (u i) * w i ≤ ∑ i, positiveMaxVirtual ν u * w i :=
@@ -260,7 +277,15 @@ end PosMax
 
 variable [DecidableEq ι] {ν : ι → Measure ℝ} [∀ i, IsProbabilityMeasure (ν i)]
 
-/-- **Revenue is at most endpoint terms plus expected positive virtual surplus.** -/
+/-- **Expected payment is bounded by endpoint terms and expected positive virtual surplus.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`.
+Each raw revenue curve `R_i = revenueCurve (ν i)` is concave on `(0, 1]`. The allocation
+coordinates are measurable, in `[0, 1]`, and sum to at most one at every profile. Each bidder's
+payment is integrable under the product law. For each bidder and almost every true type,
+truthful utility is nonnegative and no report `s ≥ 0` earns more utility.
+The interim payment is zero by convention at a nonintegrable slice. Write `r_i` for the
+right limit of `R_i` at zero and `φ_i` for its right slope. Under independent uniform quantiles
+`u_i` in `(0, 1]`, expected total payment is at most `∑ i, r_i + E[max(0, max_i φ_i(u_i))]`. -/
 theorem integral_sum_payment_le_virtualSurplus (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {p x : (ι → ℝ) → ι → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
@@ -275,7 +300,7 @@ theorem integral_sum_payment_le_virtualSurplus (h0 : ∀ i, ν i (Iio 0) = 0)
   have hcoord := integral_virtual_mul_alloc h0 hreg hpm hp
   have hsingle (i : ι) : ∫ t, x t i ∂(Measure.pi ν) ≤ limitAtZero (revenueCurve (ν i)) +
       ∫ u, virtualSlope ν i (u i) * p (quantileProfile ν u) i ∂(quantileProduct ι) := by
-    rw [(hcoord i).2, integral_eq_integral_integral_update' ν i (hx i)]
+    rw [(hcoord i).2, integral_eq_integral_integral_update ν i (hx i)]
     have hQ := fun t => interimAlloc_mem_Icc ν hpm hp i t
     simpa only [mul_one, interimPayment] using integral_payment_le_virtualRevenue_ae (h0 i) (hreg i)
       (hIC i) (ae_of_all _ hQ) (hIR i) (integrable_integral_update ν i (hx i)) zero_le_one
@@ -298,8 +323,9 @@ theorem integral_sum_payment_le_virtualSurplus (h0 : ∀ i, ν i (Iio 0) = 0)
 /-! ### Distribution-function form -/
 
 omit [Fintype ι] [DecidableEq ι] [∀ i, IsProbabilityMeasure (ν i)] in
-/-- The virtual value of buyer `i` is at most `x` with probability `(virtualLaw R_i).real (Iic x)`.
--/
+/-- The closed distribution function of buyer `i`'s virtual value:
+`(virtualLaw R_i).real (Iic x)` is the probability that `φ_i (q) ≤ x` for a uniform quantile
+`q ∈ (0, 1]`. -/
 theorem virtualLaw_real_Iic (i : ι) (x : ℝ) :
     (virtualLaw (revenueCurve (ν i))).real (Iic x) =
       quantileLaw.real {q | virtualSlope ν i q ≤ x} := by
@@ -308,7 +334,10 @@ theorem virtualLaw_real_Iic (i : ι) (x : ℝ) :
   rfl
 
 omit [DecidableEq ι] [∀ i, IsProbabilityMeasure (ν i)] in
-/-- **Layer cake and independence.** `E [max (0, max_i φ_i (u_i))] = ∫_{(0, ∞)} (1 - ∏ D_i)`. -/
+/-- **Layer cake and independence.** For regular probability laws on `[0, ∞)`,
+`E [max (0, max_i φ_i (u_i))] = ∫_{(0, ∞)} (1 - ∏ i, D_i x) dx` with the closed distribution
+functions `D_i x = (virtualLaw R_i).real (Iic x)`. Neither side is identified with an optimal
+revenue. -/
 theorem integral_positiveMaxVirtual_eq [∀ i, IsProbabilityMeasure (ν i)]
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     ∫ u, positiveMaxVirtual ν u ∂(quantileProduct ι) =
@@ -329,8 +358,9 @@ theorem integral_positiveMaxVirtual_eq [∀ i, IsProbabilityMeasure (ν i)]
   rw [virtualLaw_real_Iic, measureReal_def]
 
 omit [DecidableEq ι] [∀ i, IsProbabilityMeasure (ν i)] in
-/-- The strict distribution functions give the same integral: `Iic x` and `Iio x` differ only at
-the countably many atoms of the virtual laws. -/
+/-- The strict distribution functions `(virtualLaw R_i).real (Iio x)` give the same integral over
+`(0, ∞)` as the closed ones: the integrands differ only at the countably many atoms of the virtual
+laws, though they can differ there. -/
 theorem integral_one_sub_prod_virtualCDF_strict :
     ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic x)) =
       ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iio x)) := by
@@ -360,7 +390,16 @@ theorem integral_one_sub_prod_virtualCDF_strict :
     congr 1; ext y; simp
   rw [h1, h2, measureReal_def, measureReal_def, he]
 
-/-- **Revenue bound, distribution-function form.** -/
+/-- **Distribution-function bound for total payment.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`.
+Each raw revenue curve `R_i = revenueCurve (ν i)` is concave on `(0, 1]`. The allocation
+coordinates are measurable, in `[0, 1]`, and sum to at most one at every profile. Each bidder's
+payment is integrable under the product law. For each bidder and almost every true type,
+truthful utility is nonnegative and no report `s ≥ 0` earns more utility.
+Interim payments are Bochner integrals; a nonintegrable report slice has integral zero.
+Write `r_i` for the right limit of `R_i` at zero and `D_i(z)` for the probability that
+its right slope at a uniform quantile in `(0, 1]` is at most `z`. Expected total payment is
+at most `∑ i, r_i + ∫_{(0, ∞)} (1 - ∏ i, D_i(z)) dz`. -/
 theorem integral_sum_payment_le_virtualCDF (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {p x : (ι → ℝ) → ι → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
@@ -375,10 +414,17 @@ theorem integral_sum_payment_le_virtualCDF (h0 : ∀ i, ν i (Iio 0) = 0)
   rw [← integral_positiveMaxVirtual_eq h0 hreg]
   exact integral_sum_payment_le_virtualSurplus h0 hreg hpm hp hfeas hx hIC hIR
 
-/-- **Economic reading.** The bound for mechanisms whose payment slice at every report `s ≥ 0` is
-integrable, so that `interimPayment (Measure.pi ν) x i s` is the genuine expected payment of
-buyer `i` reporting `s` (and `interimAlloc` the genuine allocation probability), and `hIC`,
-`hIR` are the Bayesian incentive and participation constraints on `[0, ∞)`. -/
+/-- **Distribution-function bound with integrable report slices.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`.
+Each raw revenue curve `R_i = revenueCurve (ν i)` is concave on `(0, 1]`. The allocation
+coordinates are measurable, in `[0, 1]`, and sum to at most one at every profile. Each bidder's
+payment is integrable under the product law. For each bidder and almost every true type,
+truthful utility is nonnegative and no report `s ≥ 0` earns more utility.
+Assume also that each payment slice is integrable at every nonnegative report. Its interim
+payment is then an actual expectation at every such report.
+Write `r_i` for the right limit of `R_i` at zero and `D_i(z)` for the probability that
+its right slope at a uniform quantile in `(0, 1]` is at most `z`. Expected total payment is
+at most `∑ i, r_i + ∫_{(0, ∞)} (1 - ∏ i, D_i(z)) dz`. -/
 theorem integral_sum_payment_le_virtualCDF_of_slices (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {p x : (ι → ℝ) → ι → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
@@ -393,7 +439,9 @@ theorem integral_sum_payment_le_virtualCDF_of_slices (h0 : ∀ i, ν i (Iio 0) =
       ∫ x in Ioi 0, (1 - ∏ i, (virtualLaw (revenueCurve (ν i))).real (Iic x)) :=
   integral_sum_payment_le_virtualCDF h0 hreg hpm hp hfeas hx hIC hIR
 
-/-- Allocation slices are always integrable. -/
+/-- For probability laws `ν i` and an allocation with measurable coordinates and values in
+`[0, 1]`, the allocation slice `t ↦ p (update t i s) i` is integrable at every report `s`, so
+allocations need no slice hypothesis. -/
 theorem integrable_allocSlice_pi {p : (ι → ℝ) → ι → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : ι) (s : ℝ) :
     Integrable (fun t => p (Function.update t i s) i) (Measure.pi ν) :=
