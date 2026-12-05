@@ -1,6 +1,7 @@
 # Arithmetical structures on graphs
 
 - [Arithmetical structure](is-arithmetical-structure.md)
+- [Arithmetical structures on finite vertex types](is-arithmetical-structure-iff-fintype.md)
 - [The all-ones structure on a single edge](is-arithmetical-structure-top-fin-two.md)
 - [Coconut tree](coconut-tree.md)
 - [Adjacent path vertices of a coconut tree](coconut-tree-adj-inl-inl.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PellRotatedSquarePellShiftedNormBijOnIci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f1d9b91fa99dc8d0d0269dc14488a8f657bf5c197196ae5334721ce174ef5996", "rationale": "Moved the Formal-Math-derived statement and docstring of pell_solutions_in_rotated_square from WantedExt/NumberTheory/PellRotatedSquareWanted.lean into this module and proved it, preserving its full name and existing public re-export. Also: Derive the set and count formulas for pell_solutions_in_rotated_square from the explicit classification and inverse-floor formula."}
+  ]
+}

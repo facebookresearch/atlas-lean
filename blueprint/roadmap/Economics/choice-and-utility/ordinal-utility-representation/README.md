@@ -1,5 +1,7 @@
 # Ordinal utility representation
 
+- [EconCS foundations: players, preferences, profiles and utility](players-preferences-profiles-and-utility.md)
+  Start here for a semester of worked examples connecting preference rankings to choices over lotteries and games.
 - [Utility representation of a preference](represents.md)
 - [Utility-maximizing choice from a menu](utility-choice.md)
 - [Ordinal invariance of utility representations](comp-strict-mono.md)
@@ -7,6 +9,8 @@
 - [Choice from a represented preference maximizes utility](choice-eq-utility-choice.md)
 - [Rational preferences on finite sets have utility representations](exists-represents.md)
 - [Two utility representations differ by a strictly increasing map](utility-representations-differ-by-increasing-maps.md)
+- [Lower Contour Count](lower-contour-count.md)
+- [Natural-number utilities for finite preferences by lower-contour counts](natural-number-utilities-of-finite-preferences.md)
 
 ## Sources
 

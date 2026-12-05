@@ -71,7 +71,10 @@ private theorem centered_deriv {f : ℝ → ℝ} (hf : AEStronglyMeasurable f) (
   filter_upwards with y
   ring
 
-/-- The actual spatial derivative uses a fixed Gaussian and a `t⁻¹ᐟ²` time factor. -/
+/-- For an almost everywhere strongly measurable datum of at most exponential
+growth, at any heat time `t > 0` the spatial derivative is the signed time-one
+Gaussian first moment of `y ↦ f (x - sqrt t * y)` with prefactor
+`-1 / (2 * sqrt t)`. -/
 theorem heatSolution_deriv_rescaled_of_exp_growth {f : ℝ → ℝ}
     (hf : AEStronglyMeasurable f) (hg : HasExpGrowth f)
     {t : ℝ} (ht : 0 < t) (x : ℝ) :
@@ -99,7 +102,8 @@ theorem heatSolution_deriv_rescaled_of_exp_growth {f : ℝ → ℝ}
   rw [he, integral_const_mul, integral_const_mul] at hr
   exact (mul_left_cancel₀ (inv_ne_zero hs.ne') hr).symm
 
-/-- The first absolute Gaussian moment absorbs any linear exponential weight. -/
+/-- At every heat time `t > 0` and for every real `c`, the first absolute
+Gaussian moment with exponential weight `exp(c |y|)` is Lebesgue integrable. -/
 theorem integrable_heatKernel_abs_mul_exp_abs {t : ℝ} (ht : 0 < t) (c : ℝ) :
     Integrable (fun y : ℝ => |y| * heatKernel ℝ t y * exp (c * |y|)) := by
   have hi := (integrable_pow_mul_exp_neg_sq_add_abs
@@ -129,8 +133,10 @@ theorem integrable_heatKernel_firstMoment_affine {f : ℝ → ℝ} (hf : Continu
         (mul_nonneg (abs_nonneg y) (heatKernel_pos one_pos y).le)
     _ = _ := by ring
 
-/-- An explicit weighted first moment bounds affine rescaling of exponentially
-bounded data. The scale may have either sign. -/
+/-- Suppose `f` is continuous with `|f(y)| ≤ M exp(c |y|)` and `M, c ≥ 0`.
+For scales `|s| ≤ S`, the absolute signed first Gaussian moment of
+`y ↦ f (x - s * y)` at time one is bounded by `M exp(c |x|)` times the first
+absolute time-one Gaussian moment weighted by `exp(c S |y|)`. -/
 theorem abs_heatKernel_firstMoment_le_exp_bound {f : ℝ → ℝ} (hf : Continuous f)
     {M c : ℝ} (hM : 0 ≤ M) (hc : 0 ≤ c) (hb : ∀ x, |f x| ≤ M * exp (c * |x|))
     {s S : ℝ} (hsq : |s| ≤ S) (x : ℝ) :
@@ -169,8 +175,10 @@ theorem abs_heatKernel_firstMoment_le_exp_bound {f : ℝ → ℝ} (hf : Continuo
       _ = _ := integral_const_mul _ _
   exact hI
 
-/-- A weighted Gaussian first moment controls the spatial heat derivative uniformly
-for `0 < t ≤ H`, without any derivative assumption on the initial datum. -/
+/-- Suppose `f` is continuous with `|f(y)| ≤ M exp(c |y|)` and `M, c ≥ 0`.
+For `0 < t ≤ H`, its absolute spatial heat derivative at `x` is bounded by
+`(M / (2 * sqrt t)) exp(c |x|)` times the first absolute time-one Gaussian
+moment weighted by `exp(c sqrt H |y|)`. -/
 theorem abs_heatSolution_deriv_le_exp_bound {f : ℝ → ℝ} (hf : Continuous f)
     {M c : ℝ} (hM : 0 ≤ M) (hc : 0 ≤ c) (hb : ∀ x, |f x| ≤ M * exp (c * |x|))
     {t H : ℝ} (ht : 0 < t) (hH : t ≤ H) (x : ℝ) :

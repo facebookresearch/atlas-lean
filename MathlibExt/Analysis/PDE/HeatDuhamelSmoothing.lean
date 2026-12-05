@@ -118,8 +118,11 @@ private theorem sqrt_time_mem {T t r : ℝ} (ht : t ∈ Icc 0 T) (hr : r ∈ Icc
   exact ⟨mul_nonneg ht.1 (sub_nonneg.mpr hr2),
     (mul_le_of_le_one_right ht.1 (by nlinarith [sq_nonneg r])).trans ht.2⟩
 
-/-- A square-root change of elapsed time represents the Duhamel integral with
-weight `r`. This weight cancels the first heat-gradient singularity. -/
+/-- For forcing jointly continuous and uniformly exponentially bounded on
+`[0, T] × ℝ`, and `0 ≤ t ≤ T`, the substitution `s = t(1 - r²)` rewrites the
+Duhamel integral over `0 ≤ r ≤ 1` with weight `2tr` and heat time `νtr²`.
+The identity holds for any real `ν`, with the stationary extension at nonpositive
+heat times. -/
 theorem heatDuhamel_sqrt_rescaled {f : ℝ → ℝ → ℝ} {T t : ℝ}
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
     (hg : HeatWholeLine.HasExpGrowthOnStrip f T) (ν : ℝ) (ht : t ∈ Icc 0 T) (x : ℝ) :
@@ -169,9 +172,11 @@ private theorem moment_integrand_continuousOn {f : ℝ → ℝ → ℝ} {T t : �
       (continuous_const.mul continuous_id)).prodMk continuous_const).continuousOn
     (fun r hr => ⟨⟨sqrt_time_mem ht hr, mem_univ _⟩, mem_univ _⟩)
 
-/-- Merely continuous forcing of uniform exponential growth has a spatially
-differentiable Duhamel integral, including at initial time. The formula uses a
-fixed time interval and fixed Gaussian and assumes strictly positive viscosity. -/
+/-- Let `ν > 0` and suppose the forcing is jointly continuous and uniformly
+exponentially bounded on `[0, T] × ℝ`. For `0 ≤ t ≤ T`, the actual spatial
+derivative of the Duhamel integral exists at every spatial point. Its rescaled
+formula uses the signed first moment of the time-one Gaussian, integrated over
+`0 ≤ r ≤ 1`, with prefactor `-sqrt t / sqrt ν`. -/
 theorem heatDuhamel_hasDerivAt_space_of_continuous {f : ℝ → ℝ → ℝ} {ν T t : ℝ}
     (hν : 0 < ν) (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
     (hg : HeatWholeLine.HasExpGrowthOnStrip f T) (ht : t ∈ Icc 0 T) (x : ℝ) :
@@ -265,8 +270,10 @@ theorem heatDuhamel_hasDerivAt_space_of_continuous {f : ℝ → ℝ → ℝ} {ν
       field_simp [hr.1.ne', hv.ne']] at hd
     exact hd
 
-/-- Spatial smoothing has a jointly continuous actual derivative on the entire
-closed strip, including its zero initial trace. No forcing derivative is required. -/
+/-- For `ν > 0` and `T ≥ 0`, suppose the forcing is jointly continuous and
+uniformly exponentially bounded on `[0, T] × ℝ`. The actual spatial derivative
+of its Duhamel integral is jointly continuous on that strip, including its zero
+initial trace. -/
 theorem heatDuhamel_deriv_continuousOn_of_continuous {f : ℝ → ℝ → ℝ} {ν T : ℝ}
     (hν : 0 < ν) (hT : 0 ≤ T)
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
@@ -298,8 +305,11 @@ theorem heatDuhamel_deriv_continuousOn_of_continuous {f : ℝ → ℝ → ℝ} {
   rw [clampForcing_eq (sqrt_time_mem hp.1
     (by simpa only [uIcc_of_le zero_le_one] using hr))]
 
-/-- The Duhamel spatial derivative is bounded by a constant times `sqrt t`,
-with explicit viscosity and exponential-growth factors. This includes time zero. -/
+/-- For `ν > 0`, suppose the forcing is jointly continuous on `[0, T] × ℝ` and
+`|f(s, x)| ≤ M exp(c |x|)` there with `M, c ≥ 0`. At each `0 ≤ t ≤ T` and every
+spatial point `x`, the absolute Duhamel spatial derivative is bounded by
+`(M sqrt t / sqrt ν) exp(c |x|)` times the first absolute moment of the time-one
+Gaussian with exponential weight `exp(c sqrt(ν T) |y|)`. -/
 theorem abs_heatDuhamel_deriv_le {f : ℝ → ℝ → ℝ} {T M c ν : ℝ}
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ)) (hM : 0 ≤ M) (hc : 0 ≤ c)
     (hb : ∀ s ∈ Icc 0 T, ∀ x, |f s x| ≤ M * exp (c * |x|))
@@ -331,8 +341,9 @@ theorem abs_heatDuhamel_deriv_le {f : ℝ → ℝ → ℝ} {T M c ν : ℝ}
     simpa only [Real.norm_eq_abs] using
       abs_heatKernel_firstMoment_le_exp_bound hfc hM hc (hb _ hs) hscale x
 
-/-- The spatial derivative gained from continuous forcing has uniform exponential
-growth on every finite nonnegative strip, for positive viscosity. -/
+/-- Let `ν > 0`. If the forcing is jointly continuous and uniformly exponentially
+bounded on `[0, T] × ℝ`, the Duhamel spatial derivative is uniformly exponentially
+bounded on the same strip. The strip is empty when `T < 0`. -/
 theorem heatDuhamel_deriv_hasExpGrowthOnStrip {f : ℝ → ℝ → ℝ} {ν T : ℝ}
     (hν : 0 < ν)
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))

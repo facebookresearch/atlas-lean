@@ -21,13 +21,14 @@ cographs", manuscript, June 1987; the manuscript was not available).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 
@@ -44,7 +45,7 @@ least `K`?
 
 This is MAX CUT ([ND16], whose weights are positive integers) restricted to cographs with every
 weight 1 or 2. Johnson's column records Bodlaender's result that the unweighted problem
-(`MaxCutWanted`) is polynomial for cographs, while this restriction is NP-complete.
+(`MaxCutDefs`) is polynomial for cographs, while this restriction is NP-complete.
 
 The vertices are `0, ..., n - 1`; the weighted edge list holds triples `(u, v, w)`. Its edges
 `(u, v)` form a simple edge list in the sense of `MaxCut.WellFormed` (no repeated edge in either
@@ -52,7 +53,7 @@ orientation, no loop, endpoints in range), which `WellFormed` reuses. A cograph 
 induced path on four vertices (Corneil, Lerchs and Stewart Burlingham 1981), as in
 `AchromaticNumberCographsWanted` and `CographEditingWanted`: Mathlib's
 `(SimpleGraph.pathGraph 4).IsIndContained` fails for the graph
-`Cslib.Complexity.Karp.edgeGraph n E`. As in `MaxCutWanted`, the partition is `V₁ = S`,
+`Cslib.Complexity.Karp.edgeGraph n E`. As in `MaxCutDefs`, the partition is `V₁ = S`,
 `V₂ = V - S`, and the question is witnessed by a sublist of crossing edges of total weight at
 least `K` (weights are positive, so this is the same as the full crossing weight being at
 least `K`). Numbers use the canonical binary encoding.
@@ -61,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `0, ..., n - 1`), the weighted edge list of triples
@@ -103,12 +102,18 @@ noncomputable def maxCutCographsWeightsOneTwoDec :
   | some i => decide (WellFormed i ∧ MaxCutCographsWeightsOneTwoFeasible i)
   | none => false
 
-/-- **MAX CUT for cographs with edge weights 1 and 2 is NP-complete.** Source: Garey and Johnson
-(1979), [ND16]; Johnson (1987), recording Bodlaender (1987). -/
-public theorem_wanted maxCutCographsWeightsOneTwo_npComplete :
-    maxCutCographsWeightsOneTwoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCutCographsWeightsOneTwoDec
+/-- **MAX CUT for cographs with edge weights 1 and 2 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted maxCutCographsWeightsOneTwo_mem_NP :
+    maxCutCographsWeightsOneTwoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CUT for cographs with edge weights 1 and 2.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND16]; Johnson (1987), recording
+Bodlaender (1987). -/
+public theorem_wanted satDec_polyManyOneRed_maxCutCographsWeightsOneTwo :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCutCographsWeightsOneTwoDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutCographsWeightsOneTwo

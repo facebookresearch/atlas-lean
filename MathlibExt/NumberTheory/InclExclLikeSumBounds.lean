@@ -19,7 +19,17 @@ import Mathlib.Tactic.Linarith
 
 Fixing two indices groups the subsets into blocks of four. Each block contributes a signed
 second difference of the rounding function. For constant coordinates its sign can be computed
-from the parity of the number of remaining indices.
+from the parity of the number of remaining indices. For $n \ge 2$, the round-half-up sum
+has sharp bounds $-2^{n-2}$ and $2^{n-2}$, attained on the constant tuples with coordinates
+$1/2 - 1/n^2$ and $1/2$, respectively. For $n \ge 2$, the round-half-down sum has the same
+bounds, attained at the constant tuples with coordinates $1/2$ and $1/2 + 1/n^2$, respectively.
+
+## References
+
+* Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+  *Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+  Functions*, INTEGERS 25 (2025), Article A45, Theorems 1 and 2 (Theorem 2 is on p. 19),
+  Theorem 3 (pp. 22–24), and Corollary 1. https://math.colgate.edu/~integers/z45/z45.pdf
 -/
 
 namespace MetaMathlibExt
@@ -281,5 +291,59 @@ public theorem inclExclLikeSum_bounds_summary {n : ℕ} (hn : 2 ≤ n) :
     have hr := upperHalf (fun y : ℝ => ⌈y - 1 / 2⌉) (1 / 2 + 1 / (n : ℝ) ^ 2) 0
       (fun k hk hkn => by simpa using (half_values hn hk hkn).2.2.2)
     omega
+
+/-- **Extrema of the ceiling inclusion-exclusion-like sum.** Let $n \ge 2$ and let $g_2$ be the
+inclusion-exclusion-like sum $g^{(F)}$ in $n$ real variables with $F$ the ceiling function. Then
+$-2^{n-2} + 1 \le g_2(x) \le 2^{n-2}$ for every $x \in \mathbb{R}^n$; the minimum $-2^{n-2} + 1$
+is attained at the point with all coordinates $1/2 + 1/n^2$, and the maximum $2^{n-2}$ at the
+point with all coordinates $1/2$.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 1. -/
+public theorem inclExclLikeSum_ceil_extrema {n : ℕ} (hn : 2 ≤ n) :
+    (∀ x : Fin n → ℝ, -2 ^ (n - 2) + 1 ≤ inclExclLikeSum Int.ceil x ∧
+      inclExclLikeSum Int.ceil x ≤ 2 ^ (n - 2)) ∧
+      inclExclLikeSum Int.ceil (fun _ : Fin n => 1 / 2 + 1 / (n : ℝ) ^ 2) = -2 ^ (n - 2) + 1 ∧
+      inclExclLikeSum Int.ceil (fun _ : Fin n => (1 / 2 : ℝ)) = 2 ^ (n - 2) := by
+  obtain ⟨hbounds, hhalf, _, habove⟩ := inclExclLikeSum_bounds_summary hn
+  exact ⟨fun x => (hbounds x).2.1, habove.1, hhalf.2.2.1⟩
+
+/-- **Extrema of the round-half-up inclusion-exclusion-like sum.** Let $n \ge 2$ and let $g_3$ be
+the inclusion-exclusion-like sum $g^{(F)}$ in $n$ real variables with
+$F(y) = \lfloor y + 1/2 \rfloor$, the nearest integer to $y$ with ties rounded up. Then
+$-2^{n-2} \le g_3(x) \le 2^{n-2}$ for every $x \in \mathbb{R}^n$; the minimum $-2^{n-2}$ is
+attained at the point with all coordinates $1/2 - 1/n^2$, and the maximum $2^{n-2}$ at the point
+with all coordinates $1/2$.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 2. -/
+public theorem inclExclLikeSum_round_extrema {n : ℕ} (hn : 2 ≤ n) :
+    (∀ x : Fin n → ℝ, -2 ^ (n - 2) ≤ inclExclLikeSum round x ∧
+      inclExclLikeSum round x ≤ 2 ^ (n - 2)) ∧
+      inclExclLikeSum round (fun _ : Fin n => 1 / 2 - 1 / (n : ℝ) ^ 2) = -2 ^ (n - 2) ∧
+      inclExclLikeSum round (fun _ : Fin n => (1 / 2 : ℝ)) = 2 ^ (n - 2) := by
+  obtain ⟨hbounds, hhalf, ⟨hfloor, hrel⟩, _⟩ := inclExclLikeSum_bounds_summary hn
+  exact ⟨fun x => (hbounds x).2.2.1, by omega, hhalf.2.2.2⟩
+
+/-- **Extrema of the round-half-down inclusion-exclusion-like sum.** Let $n \ge 2$ and let $g_4$
+be the inclusion-exclusion-like sum $g^{(F)}$ in $n$ real variables with
+$F(y) = \lceil y - 1/2 \rceil$, the nearest integer to $y$ with ties rounded down. Then
+$-2^{n-2} \le g_4(x) \le 2^{n-2}$ for every $x \in \mathbb{R}^n$; the minimum $-2^{n-2}$ is
+attained at the point with all coordinates $1/2$, and the maximum $2^{n-2}$ at the point with all
+coordinates $1/2 + 1/n^2$.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 3. -/
+public theorem inclExclLikeSum_roundDown_extrema {n : ℕ} (hn : 2 ≤ n) :
+    (∀ x : Fin n → ℝ, -2 ^ (n - 2) ≤ inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) x ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) x ≤ 2 ^ (n - 2)) ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin n => (1 / 2 : ℝ)) = -2 ^ (n - 2) ∧
+      inclExclLikeSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin n => 1 / 2 + 1 / (n : ℝ) ^ 2) =
+        2 ^ (n - 2) := by
+  obtain ⟨hbounds, hhalf, _, ⟨hceil, hrel⟩⟩ := inclExclLikeSum_bounds_summary hn
+  exact ⟨fun x => (hbounds x).2.2.2, hhalf.2.1, by omega⟩
 
 end MetaMathlibExt
