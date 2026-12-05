@@ -2,7 +2,7 @@
 
 A *stabilizer group* is an abelian subgroup $S$ of the [Pauli group](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md) $\mathcal{P}_n$ with
 $-I \notin S$. Its joint $+1$ eigenspace is $V_S = \{ \psi : M\psi = \psi \text{ for all } M \in S \}$. A *stabilizer state* of
-$S$ is a unit vector spanning $V_S$; one exists exactly when $V_S$ is one-dimensional.
+$S$ is a unit vector $\psi$, normalized by $\sum_x |\psi(x)|^2 = 1$, that spans $V_S$, so that $V_S$ is one-dimensional.
 
 ## Remarks
 
@@ -14,12 +14,6 @@ stabilizer state of $S$ is determined up to a global phase. These facts are stat
 by the $n \times 2n$ tableau of $n$ independent generators with their signs. Examples are the computational basis states
 ($|x\rangle$ is stabilized by the $(-1)^{x_j} Z_j$), the state $|+\rangle$ (stabilized by $X$) and the Bell state
 $(|00\rangle + |11\rangle)/\sqrt{2}$ (stabilized by $XX$ and $ZZ$).
-
-## Expansion
-
-Statement prerequisites:
-
-- [The Pauli group on $n$ qubits](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md)
 
 ## Sources
 
