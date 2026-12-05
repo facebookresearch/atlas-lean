@@ -18,7 +18,7 @@ a chain in $X\setminus Z$.
 
 ## Proof depends on
 
-- [Small singular chains for a cover](singular-cohomology/subdivision-and-small-cochains/support-preserving-small-chain-retraction.md): the inclusion of small chains is a chain homotopy equivalence. Modulo chains in $A$, the small complex is the relative chain complex of $(X\setminus Z,A\setminus Z)$.
+- [A support-preserving retraction onto small singular chains](subdivision-and-small-chains/support-preserving-small-chain-retraction.md): the inclusion of small chains is a chain homotopy equivalence. Modulo chains in $A$, the small complex is the relative chain complex of $(X\setminus Z,A\setminus Z)$.
 
 ## Proof sketch
 

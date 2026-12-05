@@ -6,7 +6,7 @@ $$
 ri=\mathrm{id},\qquad Di=0,\qquad \partial D+D\partial=\mathrm{id}-ir.
 $$
 
-Both $r$ and $D$ preserve chains supported in every subspace $A\subseteq X$. Tensoring over $\mathbb Z$ gives the same conclusion with any abelian coefficient group $G$.
+Both $r$ and $D$ preserve chains supported in every subspace $A\subseteq X$. The same identities hold with coefficients in any abelian group $G$: tensor the integral maps and homotopy with $G$ using the full and small simplex bases.
 
 ## Idea
 
