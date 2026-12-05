@@ -11,3 +11,10 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
 
 - [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)
+
+## Definitions and theorems
+
+- [Polynomial presentations compute the same naive cotangent model](naive-cotangent-polynomial-presentation-comparison.md)
+- [The conormal differential exact sequence](conormal-differential-exact-sequence.md)
+- [The naive cotangent complex of an ordinary ring map](naive-cotangent-complex.md)
+- [Tor1 detects the kernel after tensoring a flat presentation](tor-one-base-change-kernel.md)

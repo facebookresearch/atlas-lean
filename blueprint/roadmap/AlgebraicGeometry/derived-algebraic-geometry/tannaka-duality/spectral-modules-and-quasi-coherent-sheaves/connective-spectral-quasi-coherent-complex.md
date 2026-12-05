@@ -1,10 +1,6 @@
 # Connective quasi-coherent complex in spectral geometry
 
-For a spectral prestack X, a quasi-coherent object M is connective if every affine
-pullback M_R has pi_i(M_R)=0 for i<0. In the source’s cohomological notation this is
-M∈D_qc(X)^{≤0}. The strictly connective subcategory D_qc(X)^{<0} is its positive
-suspension, and D_qc(X)^{≥0} is its right orthogonal under mapping spaces. These
-conventions fix the connectivity condition in Tannaka reconstruction.
+For a spectral prestack X, a quasi-coherent object M is connective if every affine pullback M_R has π_i(M_R)=0 for i<0. In the source’s cohomological notation this is $M∈D_qc(X)^{≤0}$. The strictly connective subcategory $D_qc(X)^{<0}$ is its positive suspension. These conventions fix the connectivity condition in Tannaka reconstruction; coconnectivity has its separate right-orthogonal definition.
 
 ## Depends on
 

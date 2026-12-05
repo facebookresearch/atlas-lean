@@ -19,7 +19,7 @@ classification and base-change comparison give the universal pullback property.
 
 ## Proof depends on
 
-- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-quillen-equivalence.md)
+- [Marked straightening and unstraightening are Quillen equivalent](marked-straightening-is-a-quillen-equivalence.md)
 - [Unstraightened fibres agree with diagram evaluation](unstraightening-fibre-evaluation.md)
 - [Unstraightening commutes with base change](unstraightening-base-change.md)
 - [Universe enlargement is fully faithful on infinity-categories](../spaces-categories-and-universes/categories-universe-enlargement.md)

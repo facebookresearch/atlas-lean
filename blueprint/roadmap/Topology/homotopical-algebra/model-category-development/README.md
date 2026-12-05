@@ -39,6 +39,10 @@ Start with [Starting points for model-category theory](foundations.md). The scop
 Existence is derived from conventional sufficient hypotheses. Existence of a localized model and the final comparison are conclusions of the stated hypotheses. Sequential and symmetric spectra retain their actual free/evaluation maps. Naive symmetric stable-group detection has a semistability boundary. A cellular native source is not silently replaced by a combinatorial one. Semi-model transfer, positive cofibrancy and strict commutative rectification each have their own hypotheses.
 
 
+## Recognition theorems
+
+- [Model structure recognition](model-structure-recognition/README.md)
+
 ## Higher-category interfaces
 
 - [Higher-category development route](../../../CategoryTheory/higher-categories/development-route/README.md)

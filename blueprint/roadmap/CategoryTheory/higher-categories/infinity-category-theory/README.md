@@ -23,5 +23,7 @@ All PDF page indices refer to the linked author corrected copy of April 9, 2017.
 
 ## Further constructions and comparisons
 
+- [Idempotent completion](idempotent-completion/README.md)
+- [Sifted colimits](sifted-colimits/README.md)
 - [Goodwillie approximations](goodwillie-approximations/README.md)
 - [Group objects](group-objects/README.md)

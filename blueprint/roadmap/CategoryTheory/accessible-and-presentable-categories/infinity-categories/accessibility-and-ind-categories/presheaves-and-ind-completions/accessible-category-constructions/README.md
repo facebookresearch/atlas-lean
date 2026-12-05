@@ -17,3 +17,7 @@ The statements below develop accessible category constructions.
 - [Presentability of all sections](presentable-section-category.md)
 - [Presentability of colimit-preserving functors](colimit-preserving-functor-category.md)
 - [Products of accessible categories](accessible-products.md)
+
+- [Compact objects form a finitely cocomplete idempotent category](compact-subcategory-finite-idempotent-completeness.md)
+- [Filtered colimits of finitely cocomplete idempotent categories](filtered-colimits-finite-idempotent-categories.md)
+- [Pushout between undercategories preserves compact objects](undercategory-base-change-preserves-compact-objects.md)
