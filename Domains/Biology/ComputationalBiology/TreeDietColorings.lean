@@ -10,6 +10,8 @@ module
 
 public import Domains.Biology.ComputationalBiology.TreeDietSeparation
 
+import Domains.Biology.ComputationalBiology.TreeDietRecurrence
+
 /-!
 # Tree-diets and valid colorings
 
@@ -79,48 +81,6 @@ private theorem mem_subtree_or_mem_subtree {i j k : Fin (T.n + 1)} (hi : k ∈ T
   · exact Or.inl (T.parent_iterate_mem_subtree h k)
   · exact Or.inr (T.parent_iterate_mem_subtree h k)
 
--- A node of the subtree of `i` other than `i` has its parent in that subtree.
-private theorem parent_mem_subtree {i j : Fin (T.n + 1)} (hj : j ∈ T.subtree i) (hne : j ≠ i) :
-    T.parent j ∈ T.subtree i := by
-  obtain ⟨p, hp⟩ := T.mem_subtree_iff.1 hj
-  cases p with
-  | zero => exact absurd hp hne
-  | succ p => exact T.mem_subtree_iff.2 ⟨p, by rwa [Function.iterate_succ_apply] at hp⟩
-
--- No node lies in the subtree of one of its children.
-private theorem notMem_subtree_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) :
-    i ∉ T.subtree j := by
-  simp only [children, mem_filter, mem_univ, true_and] at hj
-  intro hi
-  have hij : i = j :=
-    T.eq_of_mem_subtree_of_mem_subtree (hj.2 ▸ T.parent_iterate_mem_subtree (Nat.zero_le 1) j) hi
-  exact (T.parent_lt j hj.1).ne (hj.2.trans hij)
-
--- Distinct children of a node have disjoint subtrees.
-private theorem notMem_subtree_of_ne {i j j' k : Fin (T.n + 1)} (hj : j ∈ T.children i)
-    (hj' : j' ∈ T.children i) (hne : j' ≠ j) (hk : k ∈ T.subtree j) : k ∉ T.subtree j' := by
-  intro hk'
-  have hpj : T.parent j = i := (mem_filter.1 hj).2.2
-  have hpj' : T.parent j' = i := (mem_filter.1 hj').2.2
-  rcases T.mem_subtree_or_mem_subtree hk hk' with h | h
-  · exact T.notMem_subtree_of_mem_children hj' (hpj ▸ T.parent_mem_subtree h hne.symm)
-  · exact T.notMem_subtree_of_mem_children hj (hpj' ▸ T.parent_mem_subtree h hne)
-
--- Every node of the subtree of `i` other than `i` lies in the subtree of a child of `i`.
-private theorem exists_mem_children_of_mem_subtree {i k : Fin (T.n + 1)}
-    (hk : k ∈ T.subtree i) (hne : k ≠ i) : ∃ j ∈ T.children i, k ∈ T.subtree j := by
-  obtain ⟨p, hp⟩ := T.mem_subtree_iff.1 hk
-  clear hk
-  induction p generalizing k with
-  | zero => exact absurd hp hne
-  | succ p ih =>
-    rw [Function.iterate_succ_apply] at hp
-    by_cases hpk : T.parent k = i
-    · have hk0 : k ≠ 0 := fun h => hne (by rw [← hpk, h, T.parent_zero])
-      exact ⟨k, mem_filter.2 ⟨mem_univ _, hk0, hpk⟩, T.mem_subtree_self k⟩
-    · obtain ⟨j, hj, hkj⟩ := ih hpk hp
-      exact ⟨j, hj, T.mem_subtree_trans hkj (T.parent_iterate_mem_subtree (Nat.zero_le 1) k)⟩
-
 -- Climbing from `x` to an ancestor `c`, a node `j ≠ c` above `x` in the subtree of `c` is reached
 -- strictly before `c`.
 private theorem lt_of_parent_iterate_eq {x c j : Fin (T.n + 1)} {a p : ℕ}
@@ -135,22 +95,6 @@ private theorem lt_of_parent_iterate_eq {x c j : Fin (T.n + 1)} {a p : ℕ}
 end Subtrees
 
 /-! ### Bags between two occurrences -/
-
--- With connected occurrences, if the bags of `k` and of an ancestor `i` of `k` contain `v`, so does
--- the bag of every node `j` between them.
-private theorem IsConnectedOccurrences.mem_of_mem_subtree {T : RootedBagTree V}
-    (hT : T.IsConnectedOccurrences) {v : V} {i j k : Fin (T.n + 1)} (hk : v ∈ T.bag k)
-    (hi : v ∈ T.bag i) (hkj : k ∈ T.subtree j) (hji : j ∈ T.subtree i) : v ∈ T.bag j := by
-  obtain ⟨a, b, hab, ha, -⟩ := hT v k i hk hi
-  obtain ⟨p, hp⟩ := T.mem_subtree_iff.1 hkj
-  have hjc : j ∈ T.subtree (T.parent^[b.val] i) :=
-    T.mem_subtree_trans (T.mem_subtree_iff.2 ⟨b.val, rfl⟩) hji
-  by_cases hjeq : j = T.parent^[b.val] i
-  · rw [hjeq, ← hab]
-    exact ha a le_rfl
-  · have hpa := T.lt_of_parent_iterate_eq hab hp hjc hjeq
-    have hmem := ha ⟨p, by omega⟩ (Fin.le_iff_val_le_val.2 (by simp only; omega))
-    rwa [hp] at hmem
 
 -- With connected occurrences, if the bags of `x` and `y` contain `v`, where `x` lies in the
 -- subtree of `j` and `y` does not, then the bag of the parent of `j` contains `v`.
@@ -234,7 +178,12 @@ theorem IsTreeDiet.exists_isValidColoring_greenBag_eq (hT : T.IsConnectedOccurre
     by_cases hvb : v ∈ b j
     · exact Or.inl ((hg j v).2 hvb)
     · refine Or.inr ((hr j v).2 ⟨hvb, fun hτj => hvb ?_⟩)
-      exact hb.2.mem_of_mem_subtree (hτb v ⟨_, hgp⟩) hgp hτj (hpar j)
+      obtain ⟨p, hp⟩ := T.mem_subtree_iff.1 hτj
+      have hy : v ∈ b (T.parent^[p + 1] (τ v)) := by
+        rwa [Function.iterate_succ_apply', hp]
+      have hmem : v ∈ b (T.parent^[p] (τ v)) :=
+        hb.2.mem_bag_parent_iterate (hτb v ⟨_, hgp⟩) hy p.le_succ
+      rwa [hp] at hmem
   · -- (R3): if `v` is red at the parent of `j`, then `τ v` lies outside the parent's subtree,
     -- hence outside that of `j`; and if `j` kept `v` while its parent does not, `τ v` would lie in
     -- the subtree of `j`.
@@ -255,17 +204,20 @@ theorem IsTreeDiet.exists_isValidColoring_greenBag_eq (hT : T.IsConnectedOccurre
       exfalso
       have hng : ∀ k, v ∉ b k := fun k hk => hvb (hτeq ▸ hτb v ⟨k, hk⟩)
       have hle := hτmax v hng j₀ hvj₀
-      obtain ⟨-, hj₀0, hpj₀⟩ := mem_filter.1 hj₀c
-      have hlt := T.parent_lt j₀ hj₀0
-      rw [hpj₀, ← hτeq] at hlt
-      exact absurd hle (not_le.2 hlt)
+      rw [hτeq] at hle
+      exact absurd hle (not_le.2 (T.lt_of_mem_children hj₀c))
     · obtain ⟨c, hc, hτc⟩ := T.exists_mem_children_of_mem_subtree hτi hτeq
-      have hcj : c ∈ T.subtree j := (mem_filter.1 hc).2.2 ▸ hpar c
-      have hvc : v ∈ T.bag c := hT.mem_of_mem_subtree (hτbag v ⟨j, hv⟩) hv hτc hcj
+      obtain ⟨p, hp⟩ := T.mem_subtree_iff.1 hτc
+      have hy : v ∈ T.bag (T.parent^[p + 1] (τ v)) := by
+        rwa [Function.iterate_succ_apply', hp, (T.mem_children_iff.1 hc).2]
+      have hvc : v ∈ T.bag c := by
+        have hmem := hT.mem_bag_parent_iterate (hτbag v ⟨j, hv⟩) hy p.le_succ
+        rwa [hp] at hmem
       refine ⟨c, mem_filter.2 ⟨hc, hvc⟩, fun hrc => ((hr c v).1 hrc).2 hτc,
         fun c' hc' hne => ?_⟩
       have hc'c := (mem_filter.1 hc').1
-      have hτc' : τ v ∉ T.subtree c' := T.notMem_subtree_of_ne hc hc'c hne hτc
+      have hτc' : τ v ∉ T.subtree c' := fun h =>
+        hne (T.eq_of_mem_subtree_of_mem_children hc'c hc h hτc)
       refine (hr c' v).2 ⟨fun hvb' => hvb ?_, hτc'⟩
       have hmem : v ∈ b (T.parent c') :=
         hb.2.mem_parent_of_mem_subtree hvb' (hτb v ⟨c', hvb'⟩) (T.mem_subtree_self c') hτc'
