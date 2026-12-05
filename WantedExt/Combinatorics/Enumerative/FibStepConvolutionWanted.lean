@@ -57,6 +57,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepM
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPentaMulTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepPredMul
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
@@ -115,23 +116,6 @@ theorem_wanted sum_fibStep_sub_eq (m n : ℕ) (hm : 3 ≤ m)
         (fibStep m (n - j) - fibStep (m - 1) (n - j)) =
       ∑ j ∈ Finset.range n, fibStep m j *
         (fibStep (m - 1) (n - 1 - j) - fibStep (m - 2) (n - 1 - j))
-
-/-- **Convolution of the $(m-1)$-step and $m$-step Fibonacci numbers against powers of two.**
-Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
-later term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all
-natural numbers $m \ge 2$ and $n \ge 2$,
-$$\sum_{j=0}^{n} F^{(m-1)}_j F^{(m)}_{n-j} =
-\sum_{j=0}^{n-2} 2^j \bigl(F^{(m-1)}_{n-1-j} - F^{(m)}_{n-2-j}\bigr).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 12. -/
-theorem_wanted sum_fibStep_pred_mul (m n : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) :
-    ∑ j ∈ Finset.range (n + 1),
-        fibStep (m - 1) j * fibStep m (n - j) =
-      ∑ j ∈ Finset.range (n - 1), 2 ^ j *
-        (fibStep (m - 1) (n - 1 - j) - fibStep m (n - 2 - j))
 
 /-- **Convolution of the Fibonacci 3-step and 4-step numbers as a sum weighted by powers of 2.**
 Let $T_j$ and $Q_j$ be the Fibonacci $3$-step and $4$-step numbers, where the Fibonacci $k$-step
@@ -212,50 +196,5 @@ theorem_wanted compProdSum_pell_fib_trib (n : ℕ) :
         fibStep 3 (n + 3) -
         ∑ j ∈ Finset.range (n + 1),
           (MetaMathlibExt.pellNumber j : ℤ) * fibStep 3 (n - j)
-
-/-- **Convolution of four consecutive Fibonacci step sequences.** Write $F^{(s)}_k$ for the
-Fibonacci $s$-step numbers, and write $\sum_{K(4,N)}$ for a sum over all
-$(k_1, k_2, k_3, k_4) \in \mathbb{N}^4$ with $k_1 + k_2 + k_3 + k_4 = N$. For all natural numbers
-$m \ge 1$ and $n \ge 2m + 2$,
-$$
-\sum_{K(4, n - 2m - 2)} F^{(m)}_{k_1} F^{(m+1)}_{k_2} F^{(m+2)}_{k_3} F^{(m+3)}_{k_4} =
-\sum_{j=0}^{n} \left(F^{(m+3)}_j - F^{(m+2)}_j\right) \left(F^{(m+1)}_{n-j} - F^{(m)}_{n-j}\right).
-$$
-
-The paper prints the index of the last factor on the left as $k_3$; it is corrected to $k_4$
-here.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 34. -/
-theorem_wanted compProdSum_four_consecutive (m n : ℕ)
-    (hm : 1 ≤ m) (hn : 2 * m + 2 ≤ n) :
-    compProdSum (fun i k => ![fibStep m, fibStep (m + 1),
-        fibStep (m + 2), fibStep (m + 3)] i k) (n - 2 * m - 2) =
-      ∑ j ∈ Finset.range (n + 1),
-        (fibStep (m + 3) j - fibStep (m + 2) j) *
-          (fibStep (m + 1) (n - j) - fibStep m (n - j))
-
-/-- **Convolution of an odd number of consecutive Fibonacci step sequences.** Write $F^{(s)}_k$
-for the Fibonacci $s$-step numbers, and write $\sum_{K(r,N)}$ for a sum over all
-$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers
-$\ell \ge 1$, $m \ge 1$ and $n \ge \ell(m + \ell - 1)$,
-$$
-\sum_{K(2\ell+1, n - \ell(m + \ell - 1))} \prod_{j=0}^{2\ell} F^{(m+j)}_{k_{j+1}} =
-\sum_{K(\ell+1, n)} F^{(m+2\ell)}_{k_{\ell+1}} \prod_{j=0}^{\ell-1}
-\left(F^{(m+2j+1)}_{k_{j+1}} - F^{(m+2j)}_{k_{j+1}}\right).
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 35. -/
-theorem_wanted compProdSum_odd (l m n : ℕ) (hl : 1 ≤ l)
-    (hm : 1 ≤ m) (hn : l * (m + l - 1) ≤ n) :
-    @compProdSum (2 * l + 1) (fun (j : Fin (2 * l + 1)) k =>
-        fibStep (m + j.val) k) (n - l * (m + l - 1)) =
-      @compProdSum (l + 1) (fun (j : Fin (l + 1)) k =>
-        if (j.val : ℕ) = l then fibStep (m + 2 * l) k
-        else fibStep (m + 2 * j.val + 1) k -
-          fibStep (m + 2 * j.val) k) n
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

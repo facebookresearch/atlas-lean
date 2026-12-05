@@ -46,4 +46,24 @@ example (a : ℝ) : sampleZScore (fun _ : Fin 1 ↦ a) = 0 := by
   funext i
   simp [sampleZScore, sampleVarUnbiased_eq_sum_div]
 
+-- The z-scores with divisors `n - 1` and `n` differ by the factor `√((n - 1) / n)`: the data
+-- `(4, 7, 10)` have sample z-score `1` and standardization `√(3/2)` at `10`, and
+-- `1 = √(2/3) √(3/2)`.
+example : standardize (![4, 7, 10] : Fin 3 → ℝ) 2 = √(3 / 2) := by
+  have hz : sampleZScore (![4, 7, 10] : Fin 3 → ℝ) 2 = 1 := by
+    norm_num [sampleZScore, sampleVarUnbiased_eq_sum_div, sampleMean_eq_sum_div, Fin.sum_univ_three]
+  rw [sampleZScore_eq_mul_standardize] at hz
+  have h23 : √((3 - 1) / 3 : ℝ) * √(3 / 2) = 1 := by
+    rw [← Real.sqrt_mul (by norm_num)]
+    norm_num
+  have hpos : √((3 - 1) / 3 : ℝ) ≠ 0 := by positivity
+  simp only [Fintype.card_fin] at hz
+  exact mul_left_cancel₀ hpos (hz.trans h23.symm)
+
+-- The relation needs no hypothesis: for constant data both sides are `0`.
+example (a : ℝ) (i : Fin 3) :
+    sampleZScore (fun _ : Fin 3 ↦ a) i =
+      √((Fintype.card (Fin 3) - 1) / Fintype.card (Fin 3)) * standardize (fun _ : Fin 3 ↦ a) i :=
+  sampleZScore_eq_mul_standardize _ i
+
 end MathlibExtTest.Probability.Statistics.SampleStandardize
