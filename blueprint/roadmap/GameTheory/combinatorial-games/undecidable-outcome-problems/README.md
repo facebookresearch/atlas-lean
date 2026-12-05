@@ -5,7 +5,6 @@ Questions about the outcomes of infinite families of impartial games, such as re
 - [Take-away games emulating cellular automata](take-away-games-emulating-cellular-automata.md)
 - [Rewrite games](rewrite-games.md)
 - [Winning positions of rewrite games in a regular language are undecidable](winning-positions-of-rewrite-games-in-a-regular-language.md)
-- [Rewrite Game](rewrite-game.md)
 - [Length Decreasing](length-decreasing.md)
 - [Length lt of step](length-lt-of-step.md)
 - [Of Length Decreasing](of-length-decreasing.md)

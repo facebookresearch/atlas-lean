@@ -68,18 +68,11 @@ lemma pstc_decayFun_sub_le (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d
   set T : C(ConfigSpace (Site d), ConfigSpace (Site d)) :=
     ⟨shift g, continuous_shift g⟩ with hT
   let μn : Measure (ConfigSpace (Site d)) := (μ n : Measure _)
-  have hsub1 : (∫ x, f x ∂μn) - (∫ x, f' x ∂μn) = ∫ x, (f - f') x ∂μn := by
-    rw [← integral_sub (f.integrable _) (f'.integrable _)]
-    refine integral_congr_ae (Filter.Eventually.of_forall (fun x => ?_))
-    simp only [BoundedContinuousFunction.coe_sub, Pi.sub_apply]
+  have hsub1 : (∫ x, f x ∂μn) - (∫ x, f' x ∂μn) = ∫ x, (f - f') x ∂μn :=
+    (integral_sub (f.integrable _) (f'.integrable _)).symm
   have hsub2 : (∫ x, f (shift g x) ∂μn) - (∫ x, f' (shift g x) ∂μn)
-      = ∫ x, ((f - f').compContinuous T) x ∂μn := by
-    rw [show (fun x => f (shift g x)) = (fun x => (f.compContinuous T) x) from rfl,
-      show (fun x => f' (shift g x)) = (fun x => (f'.compContinuous T) x) from rfl,
-      ← integral_sub ((f.compContinuous T).integrable _) ((f'.compContinuous T).integrable _)]
-    refine integral_congr_ae (Filter.Eventually.of_forall (fun x => ?_))
-    simp only [BoundedContinuousFunction.compContinuous_apply, BoundedContinuousFunction.coe_sub,
-      Pi.sub_apply]
+      = ∫ x, ((f - f').compContinuous T) x ∂μn :=
+    (integral_sub ((f.compContinuous T).integrable _) ((f'.compContinuous T).integrable _)).symm
   have hlin : pstc_decayFun μ g f n - pstc_decayFun μ g f' n
       = (∫ x, (f - f') x ∂μn) - (∫ x, ((f - f').compContinuous T) x ∂μn) := by
     simp only [pstc_decayFun]
@@ -100,15 +93,8 @@ lemma pstc_decayFun_sub_le (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d
 lemma pstc_abs_decay_le (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d)))
     (g : Multiplicative (Site d)) (f f' : (ConfigSpace (Site d)) →ᵇ ℝ) (n : ℕ) :
     |pstc_decayFun μ g f n| ≤ 2 * ‖f - f'‖ + |pstc_decayFun μ g f' n| := by
-  have h := pstc_decayFun_sub_le μ g f f' n
-  have hsplit : |pstc_decayFun μ g f n|
-      ≤ |pstc_decayFun μ g f n - pstc_decayFun μ g f' n| + |pstc_decayFun μ g f' n| := by
-    calc |pstc_decayFun μ g f n|
-        = |(pstc_decayFun μ g f n - pstc_decayFun μ g f' n) + pstc_decayFun μ g f' n| := by
-          ring_nf
-      _ ≤ |pstc_decayFun μ g f n - pstc_decayFun μ g f' n| + |pstc_decayFun μ g f' n| :=
-          abs_add_le _ _
-  linarith [hsplit, h]
+  linarith [abs_sub_abs_le_abs_sub (pstc_decayFun μ g f n) (pstc_decayFun μ g f' n),
+    pstc_decayFun_sub_le μ g f f' n]
 
 lemma pstc_tendsto_decay_of_dense (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d)))
     (g : Multiplicative (Site d)) {D : Set ((ConfigSpace (Site d)) →ᵇ ℝ)}
@@ -245,20 +231,12 @@ lemma pstc_decayFun_one (μ : ℕ → ProbabilityMeasure (ConfigSpace (Site d)))
 lemma pstc_plusCylinderDecay_one (β h : ℝ) (φ : ℕ → ℕ) :
     pstc_PlusCylinderDecay β h (1 : Multiplicative (Site d)) φ := by
   intro f _
-  have hzero : pstc_decayFun (fun n => plusMeasure d (φ n) β h)
-      (1 : Multiplicative (Site d)) f = fun _ => (0 : ℝ) := by
-    funext n; exact pstc_decayFun_one _ f n
-  rw [hzero]
-  exact tendsto_const_nhds
+  exact tendsto_const_nhds.congr fun n => (pstc_decayFun_one _ f n).symm
 
 lemma pstc_minusCylinderDecay_one (β h : ℝ) (φ : ℕ → ℕ) :
     pstc_MinusCylinderDecay β h (1 : Multiplicative (Site d)) φ := by
   intro f _
-  have hzero : pstc_decayFun (fun n => minusMeasure d (φ n) β h)
-      (1 : Multiplicative (Site d)) f = fun _ => (0 : ℝ) := by
-    funext n; exact pstc_decayFun_one _ f n
-  rw [hzero]
-  exact tendsto_const_nhds
+  exact tendsto_const_nhds.congr fun n => (pstc_decayFun_one _ f n).symm
 
 lemma pstc_plusState_isTranslationInvariant_of_cylinderDecay (β h : ℝ)
     (hcyl : ∀ (g : Multiplicative (Site d)) (φ : ℕ → ℕ), StrictMono φ →
