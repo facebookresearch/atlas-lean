@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.Matching.TradingCycleStrategyproof
+public import MathlibExt.GameTheory.Matching.TradingCycleStrategyproof
 import Mathlib.Tactic.FinCases
 
 namespace MathlibExt.GameTheory.Matching.HousingMarket
@@ -48,7 +48,7 @@ theorem ttcTrade_of_cycle (x : Fin 3) (hx : x = 0 ∨ x = 1) :
     topOwner_univ]
 
 /-- Truthful TTC allocation of the three-agent market: `(1, 0, 2)`. -/
-theorem ttcAllocation_values : threeAgentMarket.ttcAllocation 0 = 1 ∧
+public theorem ttcAllocation_values : threeAgentMarket.ttcAllocation 0 = 1 ∧
     threeAgentMarket.ttcAllocation 1 = 0 ∧ threeAgentMarket.ttcAllocation 2 = 2 := by
   have h0 : threeAgentMarket.ttcAllocation 0 = 1 := by
     rw [ttcAllocation_apply]
@@ -128,6 +128,16 @@ theorem misreport_strictly_worse :
   decide
 
 end ThreeAgent
+
+/-- Dropping `g i ∈ R` from the periodic-orbit lemma can reverse its rank inequality. -/
+example :
+    let R : Set Bool := {false}
+    let f : Bool → Bool := fun _ => false
+    let g := Bool.not
+    let ρ : Bool → ℕ := fun b => if b then 0 else 1
+    (∀ y ∈ R, y ≠ false → g y = f y) ∧ (∀ y ∈ R, f y ∈ R) ∧
+      (∀ y ∈ R, ρ (f y) ≤ ρ y) ∧ g (g false) = false ∧ g false ∉ R ∧
+      ¬ ρ false ≤ ρ (g false) := by decide
 
 #print axioms ThreeAgent.agent2_any_report
 #print axioms ThreeAgent.misreport_strictly_worse
