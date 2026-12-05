@@ -16,11 +16,12 @@ Since fixed subsets are exactly those with inductive conjunctions, this is a **g
 
 ## Proof depends on
 
-Take the finite type to be the candidate names in $C$, not the stores. Then $C$ is the whole type of names and $A_*=K^{|C|}(C)$. Apply the following to this map:
+Take the finite type to be the candidate names in $C$, not the stores. By the definition of the filter, membership in $K(A)$ requires membership in $A$, so $K(A)\subseteq A$. If $A\subseteq B$ and $i\in K(A)$, then $i\in B$ and the initiation test for $i$ is unchanged. For preservation, any starting store satisfying $J_B$ also satisfies $J_A$. Hence every guarded step that must be checked for $i$ under $B$ was already checked under $A$, so $i\in K(B)$. This proves monotonicity.
 
-- [Eliminating refuted candidates](elimination.md) gives monotonicity and contraction of $K$ and identifies fixed subsets with inductive conjunctions.
-- [Finite iteration from the whole type reaches a fixed point](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/gfp-fin-fixed.md) gives $K(A_*)=A_*$.
-- [Every post-fixed point lies in the finite greatest fixed point](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/le-gfp-fin.md) applies to each fixed $B$, since $B=K(B)$ implies $B\subseteq K(B)$. Equivalently, $B$ survives every round by induction: $B\subseteq A_n$ gives $B=K(B)\subseteq K(A_n)=A_{n+1}$.
+A subset $B$ is fixed precisely when every $i\in B$ passes both tests. Taking their conjunction gives initiation and preservation of $J_B$, and projecting those two obligations onto each $i$ proves the converse. This includes $B=\varnothing$.
+
+- [Finite iteration from the whole type reaches a fixed point](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/gfp-fin-fixed.md) now gives $K(A_*)=A_*$, since $A_*=K^{|C|}(C)$. Each unequal round strictly reduces cardinality, so the first equality is reached after at most $|C|$ strict reductions. The first-equality algorithm returns $A_*$: once equality holds, all later iterates agree.
+- [Every post-fixed point lies in the finite greatest fixed point](../../../../Order/fixed-points-domain-theory/least-and-greatest-fixed-points-on-finite-sets/le-gfp-fin.md) applies to each fixed $B$, since $B=K(B)$ implies $B\subseteq K(B)$. Thus $B\subseteq A_*$; contraction also gives $A_*\subseteq C$.
 
 ## Sources
 
