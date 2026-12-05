@@ -16,14 +16,6 @@ with variables $x, y, z$; contexts $\Gamma$ list typings $x : S$.
 
 The subtyping problem asks, given $\Gamma$, $S$ and $U$, whether $\Gamma \vdash S <: U$ is derivable; the typing problem asks, given $\Gamma$, $t$ and $T$, whether $\Gamma \vdash t : T$ is derivable.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Through Sel1, Sel2 and Trans a variable whose type has bounds $\{A : S .. U\}$ makes $S <: x.A <: U$, so $S <: U$ even when the bounds are unrelated (bad bounds); this is what makes transitivity hard to eliminate. The source gives an equivalent normal form of the subtyping rules without Trans, in which bad bounds become one explicit rule, and identifies decidable fragments without that rule (kernel and strong kernel $D_{<:}$).
