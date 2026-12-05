@@ -16,6 +16,8 @@ public import MathlibExt.Combinatorics.Words.DeBruijnExtension
 Concrete checks, by evaluation, of cyclic windows, de Bruijn sequences and the conclusion of
 `IsDeBruijn.exists_option_extension`:
 
+* cyclic windows longer than the word, past its end, and of the empty list, and a word that is
+  not de Bruijn;
 * the example of Becher and Cortés: the binary sequence `[11000101]` of order `3` and the ternary
   sequence `[122212111002202000120102101]`, in which every `6` consecutive symbols contain a `2`;
 * explicit extensions for the binary sequences `[0011]` of order `2` and `[00010111]` of order
@@ -30,6 +32,28 @@ Concrete checks, by evaluation, of cyclic windows, de Bruijn sequences and the c
 namespace MathlibExtTest.Combinatorics.Words.DeBruijnExtension
 
 open MetaMathlibExt.DeBruijnExtension
+
+/-! ### Cyclic windows -/
+
+/-- A window longer than the word wraps around it: the `5` symbols of `[1, 2, 3]` from position
+`2` are `3, 1, 2, 3, 1`. -/
+theorem cyclicWindow_long : cyclicWindow ([1, 2, 3] : List ℕ) 2 5 = [3, 1, 2, 3, 1] := by decide
+
+/-- Positions are taken modulo the length: the `4` symbols of `[1, 2, 3]` from position `7` are
+`2, 3, 1, 2`. -/
+theorem cyclicWindow_wrap : cyclicWindow ([1, 2, 3] : List ℕ) 7 4 = [2, 3, 1, 2] := by decide
+
+/-- Every window of the empty list is empty. -/
+theorem cyclicWindow_nil (i m : ℕ) : cyclicWindow ([] : List ℕ) i m = [] := by
+  simp [cyclicWindow]
+
+/-- `[0101]` is no de Bruijn sequence of order `2`: its windows `01` and `10` occur twice each,
+and `00`, `11` never. -/
+theorem not_isDeBruijn_0101 : ¬ IsDeBruijn 2 ([0, 1, 0, 1] : List (Fin 2)) := by
+  intro h
+  have hnd := ((isDeBruijn_iff_nodup (by simp)).1 h).2.1
+  revert hnd
+  decide
 
 /-! ### The example of Becher and Cortés -/
 
