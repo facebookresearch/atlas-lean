@@ -36,7 +36,10 @@ characters `χ₁`, `χ₂` modulo `N` with `χ₁χ₂ = ε`. `EisensteinBasis`
 `q`-coefficients: every form of type `(1, ε)` agrees there with a cusp form plus a finite linear
 combination of the coefficient sequences `EisData.coeff`, which need not be coefficients of modular
 forms of the given level, and a cusp form whose positive coefficients are such a combination is
-zero. The proof is `EisensteinBasis.cuspForm_or_eisenstein` at `k = 1`. -/
+zero. The proof is `EisensteinBasis.cuspForm_or_eisenstein` at `k = 1`. Deligne and Serre (§8.1,
+p. 525, citing Hecke's *Mathematische Werke*, p. 690) give this formula for an Eisenstein series:
+there are characters `χ₁`, `χ₂` of `(ℤ/Nℤ)*` with `χ₁χ₂ = ε` and `a_p = χ₁(p) + χ₂(p)` for
+`p ∤ N`. -/
 theorem eisensteinEigenvaluesWeightOne_of_basis
     (hB : ∀ (M : ℕ) [NeZero M] (ε : DirichletCharacter ℂ M), EisensteinBasis 1 M ε) :
     EisensteinEigenvaluesWeightOne := by
