@@ -881,6 +881,21 @@ private theorem tableSigned (k m n : ℕ) (hk : 0 < k) (hn : 0 < n) :
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       ac_rfl
 
+/-- For natural numbers `c` and `N ≤ B` and any `F : ℕ → ℤ`, the sum of `F h` over the
+`h ∈ {0, …, B}` with `c + h = N` is `F (N - c)` if `c ≤ N` and `0` otherwise. -/
+private lemma sum_range_ite_add_eq (c N B : ℕ) (hNB : N ≤ B) (F : ℕ → ℤ) :
+    ∑ h ∈ Finset.range (B + 1), (if c + h = N then F h else 0) =
+      if c ≤ N then F (N - c) else 0 := by
+  by_cases hc : c ≤ N
+  · have heq : ∀ h : ℕ, c + h = N ↔ h = N - c := by
+      intro h
+      omega
+    simp only [heq, ite_eq_left hc]
+    exact Finset.sum_ite_eq_of_mem' (Finset.range (B + 1)) (N - c) F
+      (Finset.mem_range.mpr (by omega))
+  · rw [ite_eq_right hc]
+    exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
+
 private theorem colorCountToSum (r m N a j i : ℕ) :
     (-1 : ℤ) ^ j * (i.choose m : ℤ) * ((i + j - 1).choose j : ℤ) *
         (Fintype.card {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} : ℤ) =
@@ -890,6 +905,7 @@ private theorem colorCountToSum (r m N a j i : ℕ) :
             (m.choose l : ℤ) * ((m + h - 1).choose h : ℤ)
         else 0 := by
   classical
+  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * r) N N le_rfl _]
   by_cases ha : a ≤ N
   · have hcard : Fintype.card {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} =
         Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = N - a} :=
@@ -897,27 +913,13 @@ private theorem colorCountToSum (r m N a j i : ℕ) :
     rw [hcard, huangBoundedCount, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     by_cases hl : l * r ≤ N - a
-    · let h₀ := N - a - l * r
-      have he : a + l * r + h₀ = N := by dsimp [h₀]; omega
-      rw [Finset.sum_eq_single h₀]
-      · rw [ite_eq_left hl, ite_eq_left he, pow_add]
-        dsimp only [h₀]
-        ac_rfl
-      · intro h _ hh
-        rw [ite_eq_right (show a + l * r + h ≠ N by omega)]
-      · intro hh
-        exfalso
-        exact hh (Finset.mem_range.mpr (by omega))
-    · rw [ite_eq_right hl, mul_zero]
-      symm
-      exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
+    · rw [ite_eq_left hl, ite_eq_left (show a + l * r ≤ N by omega), Nat.sub_sub, pow_add]
+      ac_rfl
+    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * r ≤ N by omega), mul_zero]
   · let : IsEmpty {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} :=
       ⟨fun g => ha (g.prop ▸ Nat.le_add_right _ _)⟩
     simp only [Fintype.card_eq_zero, Nat.cast_zero, mul_zero]
-    symm
-    apply Finset.sum_eq_zero
-    intro l _
-    exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
+    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
 
 -- At fixed length, compositions are positive tuples summing to N.
 private abbrev SmallPartsFiber (k m N i : ℕ) := {c : Composition N //
@@ -1031,6 +1033,7 @@ private theorem smallPartsRemainder_card {i m : ℕ} (k N B : ℕ) (hNB : N ≤ 
   change _ = ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (B + 1),
     if a + l * (k - 1) + j = N then
       (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((i + j - 1).choose j : ℤ) else 0
+  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * (k - 1)) N B hNB _]
   by_cases ha : a ≤ N
   · let e : SmallPartsRemainder k N s ≃
         {g : HuangWeak i (N - a) // ∀ t ∈ s.val, g.val t < k - 1} :=
@@ -1046,21 +1049,13 @@ private theorem smallPartsRemainder_card {i m : ℕ} (k N B : ℕ) (hNB : N ≤ 
     rw [Nat.card_congr e, huangWeak_card_bounded, s.prop]
     refine Finset.sum_congr rfl fun l _ => ?_
     by_cases hl : l * (k - 1) ≤ N - a
-    · let j₀ := N - a - l * (k - 1)
-      have h₀ : a + l * (k - 1) + j₀ = N := by dsimp [j₀]; omega
-      rw [Finset.sum_eq_single_of_mem j₀ (Finset.mem_range.mpr (by omega))]
-      · rw [ite_eq_left hl, ite_eq_left h₀]
-      · intro j _ hj
-        exact ite_eq_right (by omega)
-    · rw [ite_eq_right hl]
-      symm
-      exact Finset.sum_eq_zero fun j _ => ite_eq_right (by omega)
+    · rw [ite_eq_left hl, ite_eq_left (show a + l * (k - 1) ≤ N by omega), Nat.sub_sub]
+    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * (k - 1) ≤ N by omega)]
   · let : IsEmpty (SmallPartsRemainder k N s) := ⟨fun g => by
       have hg : a + (∑ t, g.val t) = N := g.prop.1
       omega⟩
     simp only [Nat.card_of_isEmpty, Nat.cast_zero]
-    symm
-    exact Finset.sum_eq_zero fun l _ => Finset.sum_eq_zero fun j _ => ite_eq_right (by omega)
+    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
 
 private theorem smallPartsFiber_card {k m N B : ℕ} (hk : 1 ≤ k) (hNB : N ≤ B) (i : ℕ) :
     (Nat.card (SmallPartsFiber k m N i) : ℤ) =
