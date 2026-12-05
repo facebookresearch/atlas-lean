@@ -1,10 +1,12 @@
 # Admissible isotropic Poincaré subcategories
 
-An isotropic subcategory L of Poincaré (C, Q) is a full stable subcategory on which Q vanishes and whose inclusion has a right adjoint p. Equivalently the composite $L^op→C^op→C/L^perp$ is an equivalence, where $L^perp$ consists of y with $B_Q(x, y)=0$ for all x∈L. The right-adjoint condition is part of the definition and is not implied by $L=L^perp$.
+Let $(\mathcal C,Q)$ be Poincaré and let $\mathcal L\subseteq\mathcal C$ be full and stable. Write $\mathcal L^\perp$ for the full subcategory of $y$ such that $B_Q(x,y)\simeq 0$ for every $x\in\mathcal L$. The subcategory $\mathcal L$ is isotropic if $Q|_{\mathcal L}\simeq 0$ and the composite
+$$\mathcal L^{\mathrm{op}}\hookrightarrow\mathcal C^{\mathrm{op}}\xrightarrow{D_Q}\mathcal C\longrightarrow\mathcal C/\mathcal L^\perp$$
+is an equivalence, where the last arrow is the raw Verdier projection. The second condition is equivalent to the inclusion $\mathcal L\hookrightarrow\mathcal C$ admitting a right adjoint $p\colon\mathcal C\to\mathcal L$. Under that condition $\ker p=D_Q(\mathcal L^\perp)$ and $(\mathcal L^\perp)^\perp=\mathcal L$.
 
 ## Construction
 
-Define the bilinear orthogonal and retain the source's admissibility condition. By perfect duality its dual is the ordinary right orthogonal of L. Raw Verdier adjunction recognition identifies the source unimodularity condition with existence of the right adjoint, and then $L=(L^perp)^perp$.
+Under the duality $D_Q$, the subcategory $\mathcal L^\perp$ maps to the right orthogonal of $\mathcal L$, by the formula $B_Q(x,y)\simeq\operatorname{hom}_{\mathcal C}(x,D_Qy)$. That right orthogonal is closed under retracts in $\mathcal C$. Apply the split Verdier orthogonality criterion of CDH II, Appendix A, Corollary A.2.17, to $\mathcal L$ and its right orthogonal.
 
 ## Depends on
 
@@ -14,9 +16,8 @@ Define the bilinear orthogonal and retain the source's admissibility condition. 
 
 ## Expansion
 
-1. Construct the actual coherent infinity-category, mapping-spectrum, finite-diagram and realization constructions used by this source result; retain every inherited model and exactness prerequisite.
-2. Expand the cited proof route at its full stated domain. Include the Poincaré/enriched/spectral comparison.
+1. Identify the dual of the bilinear orthogonal with the right mapping orthogonal. Apply the raw split Verdier criterion to the inclusion and its orthogonal, identifying the right adjoint's kernel and the double orthogonal.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Definition3.2.1, Lemma3.2.2 and Remark3.2.3, pp.74–75.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Definition 3.2.1, Lemma 3.2.2 and Remark 3.2.3, pp. 74–75; Corollary A.2.17, pp. 126–127.

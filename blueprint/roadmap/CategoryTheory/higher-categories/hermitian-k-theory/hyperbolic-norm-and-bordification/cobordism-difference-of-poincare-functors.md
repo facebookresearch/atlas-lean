@@ -1,10 +1,10 @@
 # The norm measures the difference of cobordant functors
 
-$LetF:Cat_p→E$ be group-like additive with E admitting finite products. For a Poincaré cobordismφ=(f←h→g):(C, Q)→$Q_1(D, Φ)$, letk=fib(h→f):$C→D$. There is a natural homotopy $F(g)−F(f)≃F(N_k)$ between maps of the resulting E∞-group objects $F(C, Q)→F(D, Φ)$. The assertion retains the full map homotopy, not only its effect on components.
+Let $F\colon\mathrm{Cat}^{\mathrm p}_\infty\to\mathcal E$ be group-like additive with $\mathcal E$ admitting finite products. For a Poincaré cobordism $(f\leftarrow h\to g)\colon(\mathcal C,Q)\to Q_1(\mathcal D,\Phi)$, set $k=\operatorname{fib}(h\to f)\colon\mathcal C\to\mathcal D$. There is a natural homotopy $F(g)-F(f)\simeq F(N_k)$ of maps of group objects $F(\mathcal C,Q)\to F(\mathcal D,\Phi)$, where $N_k$ is the Poincaré norm of $k$.
 
 ## Proof sketch
 
-The split $Q_1$ diamond identifies $F(Q_1(D, Φ))$ with $F(D, Φ)⊕F(Hyp(D))$, with inclusion/projection composites the two identities and two zero maps. DecomposeF(φ) by this equivalence and apply the other endpoint. The second component is the norm of the fibre ofh→f; subtract the first component in group objects.
+The split $Q_{1}$ diamond identifies $F(Q_{1}(D, \Phi))$ with $F(D, \Phi)\oplus F(\operatorname{Hyp}(D))$, with inclusion/projection composites the two identities and two zero maps. Decompose F(φ) by this equivalence and apply the other endpoint. The second component is the norm of the fibre of $h\to f$; subtract the first component in group objects.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ The split $Q_1$ diamond identifies $F(Q_1(D, Φ))$ with $F(D, Φ)⊕F(Hyp(D))$, 
 
 ## Expansion
 
-1. Construct the full coherent cobordism, endpoint, norm and split-diamond comparison as maps of group objects; a π0 calculation alone cannot supply this homotopy.
+1. Apply the split diamond to the functor landing in the span category. Compute the difference of the corresponding endpoint maps as the norm of the left-leg fibre, including the homotopy of maps of group objects.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proposition3.1.8 with complete proof, pp.70–71.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proposition 3.1.8 with complete proof, pp. 70–71.

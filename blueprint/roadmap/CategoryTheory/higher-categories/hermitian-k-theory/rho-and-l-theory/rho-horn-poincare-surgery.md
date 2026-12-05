@@ -1,23 +1,26 @@
 # Poincaré surgery fills rho horns
 
-Given a Poincaré–Verdier projectionp and a rho horn diagram whose quotient value and horn restriction are Poincaré, there is a Poincaré filler. A compact hermitian boundary lift is first chosen; its defect is then killed by surgery inside the intersection of the quotient and horn kernels. That intersection is the metabolic category Met(kerp, Q[1−n]) for an n-simplex.
+For a Poincaré–Verdier projection $p\colon(\mathcal D,\Phi)\to(\mathcal E,\Psi)$ with kernel $(\mathcal C,Q)$, take a relative $n$-horn lifting problem for $\operatorname{Pn}\rho(p)$, $n\ge1$: a Poincaré horn in the source and a Poincaré simplex in the quotient restricting to its image. There is a filler in the source. Lift the hermitian data first, then repair nondegeneracy by surgery supported in the common kernel of the quotient and horn restrictions. This kernel is the metabolic category $\operatorname{Met}(\mathcal C,Q[1-n])$.
 
 ## Proof sketch
 
-$IdentifyT_n$ as the cone on its boundary reverse face poset and apply compact hermitian lifting with K its finite boundary realization. The algebraic Thom map identifies the hermitian lift with a Poincaré arrow whose target is the defect. Iterated finite-cube limits identify the two-kernel intersection with the shifted metabolic category, giving its canonical Lagrangian. Surgery onthat Lagrangian kills the target while fixing both the quotient and horn data.
+Express the reverse face poset as the cone on its boundary. Lift the underlying arrow and form using the compact boundary realization. The algebraic Thom comparison presents its defect as the target of a Poincaré arrow. The total-fibre cube calculation identifies the common kernel as metabolic. Surgery on its canonical Lagrangian kills that target and preserves the restriction to the horn and the image under $p$.
 
 ## Depends on
 
-- [Lifting compact hermitian data across a quotient](compact-hermitian-quotient-lift.md)
 - [The rho and ad constructions](rho-ad-construction.md)
 - [The metabolic cube sequence for rho](rho-metabolic-total-fibre-sequence.md)
+
+## Proof depends on
+
+- [Lifting compact hermitian data across a quotient](compact-hermitian-quotient-lift.md)
 - [The algebraic Thom isomorphism](../duality-and-forms/algebraic-thom-isomorphism.md)
 - [Isotropic objects and Lagrangians](../duality-and-forms/isotropic-and-lagrangian-object.md)
 
 ## Expansion
 
-1. Supply the full algebraic surgery operation of II2.4.3 and its coherent support/relative preservation; retain the finite-cube kernel comparison and metabolic canonical Lagrangian. No generic singular-space or arbitrary-horn model is inferred.
+1. Use compact lifting for the prescribed horn and quotient restrictions. Identify the common kernel by the total-fibre cube and find its metabolic Lagrangian; use surgery supported in this kernel to repair nondegeneracy without changing either restriction.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proof of Theorem4.4.2, pp.103–105.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proof of Theorem 4.4.2, pp. 103–105.

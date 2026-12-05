@@ -1,6 +1,6 @@
 # Additivity of cobordism realization
 
-For every additive $F:Cat_p→S$, (C, Q)↦|$Cob_F(C, Q)|$ is additive and group-like. In particular it takes every split Poincaré–Verdier sequence to a fibre sequence of E∞-groups. The split hypothesis is retained.
+For every additive $F\colon\mathrm{Cat}^{\mathrm p}_\infty\to\mathcal S$, the realization $(\mathcal C,Q)\mapsto|\operatorname{Cob}_F(\mathcal C,Q)|$ is additive and group-like. In particular every split Poincaré–Verdier sequence maps to a fibre sequence of $E_\infty$-groups.
 
 ## Idea
 

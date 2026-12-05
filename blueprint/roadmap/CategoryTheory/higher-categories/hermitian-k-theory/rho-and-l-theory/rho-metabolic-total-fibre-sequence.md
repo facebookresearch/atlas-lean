@@ -1,6 +1,6 @@
 # The metabolic cube sequence for rho
 
-For every Poincaré(C, Q) and n≥0, equip $Fun(P([n])^op, C)$ with the total-fibre quadratic functor of $Q[1]∘f^op$. This is the iterated metabolic category $Met^(n+1)(C, Q[1])$. There is a Poincaré–Verdier sequence $ρ_n(C, Q)→(Fun(P([n])^op, C), Q_tf)→(C, Q[1])$, the last map being evaluation at∅. The total-fibre cube and its décalage are compatible as simplicial Poincaré categories.
+Let $(\mathcal C,Q)$ be Poincaré and $n\ge0$. On $\operatorname{Fun}(\mathcal P([n])^{\mathrm{op}},\mathcal C)$ give $f$ the total fibre of $Q[1]\circ f^{\mathrm{op}}$. The resulting Poincaré category is the iterated metabolic category $\operatorname{Met}^{(n+1)}(\mathcal C,Q[1])$. There is a Poincaré–Verdier sequence $\rho_n(\mathcal C,Q)\to(\operatorname{Fun}(\mathcal P([n])^{\mathrm{op}},\mathcal C),Q_{\mathrm{tf}})\to(\mathcal C,Q[1])$, with last map evaluation at $\varnothing$. The cube constructions and their décalage are compatible as simplicial Poincaré categories.
 
 ## Proof sketch
 
@@ -15,8 +15,8 @@ Iterate the arrow/metabolic construction in each cube direction. Evaluation at�
 
 ## Expansion
 
-1. Construct the source-native coherent objects, maps and comparisons and prove the cited full route; the inherited model/constructor dependencies remain actual obligations.
+1. Identify the Boolean cube with a product of arrow indices and iterated total fibres with the iterated metabolic form. Compute the fibre of empty-set evaluation and the décalage using the added cube coordinate, checking face and degeneracy maps.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Lemma3.6.13 with full proof, pp.92–93.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Lemma 3.6.13 with full proof, pp. 92–93.

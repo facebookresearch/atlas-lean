@@ -1,10 +1,12 @@
 # Positive Omega structure of Schlichting GW
 
-ForA as in the symmetric-spectrum construction, everym≥1, n≥0 bonding map has adjoint $GW(A)_m→Ω^nGW(A)_(m+n)$ a homotopy equivalence. ThusGW(A) is a positive Ω-spectrum; the zero-stage equivalence is not asserted.
+Let $\mathcal A$ be a dg category with weak equivalences and duality with $1/2\in\mathcal A$ in Schlichting's sense (a dg category over a $\mathbb Z[1/2]$-algebra). For every $m\ge 1$ and $n\ge 0$, the adjoint of the bonding map $\epsilon_n$ is a homotopy equivalence of pointed spaces
+$$\operatorname{ad}(\epsilon_n)\colon GW(\mathcal A)_m\longrightarrow\Omega^n GW(\mathcal A)_{m+n}.$$
+Thus $GW(\mathcal A)$ is a positive $\Omega$-spectrum.
 
 ## Proof sketch
 
-For n=1 use the exact two-row cup-product diagram with GW-tilde. The two lower comparison maps are equivalences by 5.3 and the upper unit-lift triangle commutes by ε. Their composite is the adjoint of the bonding map. Iterate it for alln; the stage restrictionm≥1 is essential.
+For $n=1$ use the cup-product diagram in the proof of Theorem 5.5. The two comparisons with $\widetilde{GW}(\mathcal A)_m$ are (5.5) and (5.6), equivalences by Proposition 5.3 in the indicated range. The unit diagram (5.7) identifies their composite with the adjoint of the first bonding map. Iteration proves the assertion for all $n$.
 
 ## Depends on
 
@@ -12,8 +14,8 @@ For n=1 use the exact two-row cup-product diagram with GW-tilde. The two lower c
 
 ## Expansion
 
-1. Supply Proposition5.2/5.3 through the full homotopy-fibration and degenerate-duality comparisons, rather than assuming the positive Ω property in the constructor.
+1. Prove the two pullback assertions in (5.3) using Propositions 4.4 and 4.9, giving the equivalences of (5.5) and (5.6) in their distinct ranges. Apply the cup-product argument for the adjoint of the first bonding map and iterate.
 
 ## Sources
 
-- Schlichting, Hermitian K-theory, derived equivalences and Karoubi's fundamental theorem, Journal of Pure and Applied Algebra 221 (2017), 1729–1844, DOI 10.1016/j.jpaa.2016.12.026 — [publication](https://doi.org/10.1016/j.jpaa.2016.12.026). Checked edition: Author version arXiv:1209.0848v3, 7 September 2016. Numbered locators and printed pages refer to that checked edition. Theorem5.5 with full proof, p.53.
+- Schlichting, Hermitian K-theory, derived equivalences and Karoubi's fundamental theorem, Journal of Pure and Applied Algebra 221 (2017), 1729–1844, DOI 10.1016/j.jpaa.2016.12.026 — [publication](https://doi.org/10.1016/j.jpaa.2016.12.026). Checked edition: Author version arXiv:1209.0848v3, 7 September 2016. Numbered locators and printed pages refer to that checked edition. Theorem 5.5 with full proof, p. 53.

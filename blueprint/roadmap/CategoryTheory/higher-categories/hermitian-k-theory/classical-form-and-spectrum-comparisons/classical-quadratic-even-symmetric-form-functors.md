@@ -1,10 +1,12 @@
 # Classical quadratic, even and symmetric form functors
 
-For an invertible(M, σ) over R and finite projective P, let $B(P)=Hom_(R⊗R)(P⊗_Z P, M)$ withσ-transpose action. $DefineQ_proj^q(P)=B(P)_(C2)$, $Q_proj^s(P)=B(P)^(C2)$ and $Q_proj^ev(P)=im(N:B(P)_(C2)→B(P)^(C2))$. These are ordinary abelian groups, with the ordinary trace map. Each is reduced polynomial of degree2, with cross effect $Hom_(R⊗R)(P⊗Q, M)$.
+Let $(M,\sigma)$ be invertible over an associative ring $R$ and let $P$ be finite projective over $R$. Set $B(P)=\operatorname{Hom}_{R\otimes_{\mathbb Z}R}(P\otimes_{\mathbb Z}P,M)$ with transposition combined with $\sigma$. Write $N$ for the ordinary trace. Define the quadratic, even and symmetric functors by
+$$Q_{\mathrm{proj}}^q(P)=B(P)_{C_2},\qquad Q_{\mathrm{proj}}^{\mathrm{ev}}(P)=\operatorname{im}\big(N\colon B(P)_{C_2}\to B(P)^{C_2}\big),\qquad Q_{\mathrm{proj}}^s(P)=B(P)^{C_2}.$$
+Each is a reduced degree-two functor to abelian groups with cross effect $\operatorname{Hom}_{R\otimes_{\mathbb Z}R}(P\otimes_{\mathbb Z}P',M)$ at $(P,P')$.
 
 ## Construction
 
-$ExpandB(P⊕Q)$ into its four blocks. The two off-diagonal blocks are induced under the exchange action, so their coinvariants, invariants and trace image each identify with the single mixed bilinear group. The diagonal blocks give the split quadratic decomposition. Use these formulas to prove reducedness and separate additivity.
+Expand the bilinear group for $P\oplus P'$ into four blocks. The two off-diagonal blocks are exchanged by transposition, so their coinvariants, invariants and trace image identify with the same mixed bilinear group. The diagonal blocks give the split decomposition; the mixed block is additive separately in $P,P'$.
 
 ## Depends on
 
@@ -14,8 +16,8 @@ $ExpandB(P⊕Q)$ into its four blocks. The two off-diagonal blocks are induced u
 
 ## Expansion
 
-1. Construct the source-native coherent objects, maps and comparisons and prove the cited full route; the inherited model/constructor dependencies remain actual obligations.
+1. Compute the two mixed summands of the bilinear group of a direct sum, where transposition exchanges the summands. Compare their coinvariants, invariants and norm image to obtain the common cross effect, including the natural maps from quadratic to even to symmetric forms.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definition4.2.20 and Remark4.2.21, p.72.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definition 4.2.20 and Remark 4.2.21, p. 72.

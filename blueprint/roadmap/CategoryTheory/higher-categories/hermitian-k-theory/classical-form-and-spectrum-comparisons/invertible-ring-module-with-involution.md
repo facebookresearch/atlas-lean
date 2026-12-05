@@ -1,10 +1,14 @@
 # Invertible ring modules with involution
 
-For an associative unital ring R, a module with involution is an($R⊗_Z$ R)-module M with an abelian-group involutionσ satisfyingσ((a⊗b)m)=(b⊗a)σ(m). It is invertible in the classical source sense when HM is perfect as an HR-module, the residual $HR→End_HR(HM)$ is an equivalence, and M is projective over R. The resulting duality on Perf(R) isRHom_R(−, M), with its residual second R-action; it restricts to $Hom_R(−, M)$ on finite projectives. Projectivity over $R⊗R$ is not required.
+Let $R$ be an associative unital ring. A $\mathbb Z$-module with involution over $R$ is an ordinary $(R\otimes_{\mathbb Z}R)$-module $M$ with an abelian-group involution $\sigma$ satisfying $\sigma((a\otimes b)m)=(b\otimes a)\sigma(m)$. It is invertible if $HM$ is perfect as a left $HR$-module via the first action, the second action induces an equivalence $HR\to\operatorname{End}_{HR}(HM)$, and $M$ is projective over $R$ via the first action. Here $H$ denotes Eilenberg–MacLane realization.
+
+Via $\operatorname{Perf}(R)\simeq\operatorname{Perf}(HR)$, the associated symmetric bilinear functor is
+$$B_M(X,Y)=\operatorname{hom}_{HR\otimes_{H\mathbb Z}HR}(X\otimes_{H\mathbb Z}Y,HM).$$
+Its symmetry is induced by interchanging the inputs and applying $H\sigma$. Its represented duality is $D_M(X)=\operatorname{hom}_{HR}(X,HM)$ with the second $R$-action, and restricts to $\operatorname{Hom}_R(-,M)$ on finite projectives.
 
 ## Construction
 
-Apply Eilenberg–MacLane to the two commuting actions and the flip-linear involution. Spectral invertibility gives perfect represented duality. Projectivity over R makes the finite-projective values discrete, and the residual action gives the ordinary duality on Proj(R). The double-dual unit is the one determined by the source bilinear form.
+Use the tensor–Hom adjunction for $HR$-modules with the two commuting actions. Perfectness of $HM$ and its endomorphism comparison give the represented duality; projectivity over $R$ gives the ordinary finite-projective duality with the residual action and double-dual transformation induced by the flip.
 
 ## Depends on
 
@@ -14,8 +18,8 @@ Apply Eilenberg–MacLane to the two commuting actions and the flip-linear invol
 
 ## Expansion
 
-1. Construct the derived HR/module and ordinary Perf comparison with correct handedness, the two residual R-actions, and the coherent flip involution. Do not infer a stable duality from an ordinary dagger or require enveloping-ring projectivity.
+1. Identify the transported spectral bilinear form through the derived module equivalence (88). Compute the right variable's action and the double-dual transformation from the flip, and identify the restriction of the represented duality to finite projectives.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definitions4.2.2/4.2.4, Lemma4.2.3 and Remark4.2.5, p.68; Definition3.1.4, p.47.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definitions 4.2.2/4.2.4, Lemma 4.2.3 and Remark 4.2.5, p. 68; Definition 3.1.4, p. 47.

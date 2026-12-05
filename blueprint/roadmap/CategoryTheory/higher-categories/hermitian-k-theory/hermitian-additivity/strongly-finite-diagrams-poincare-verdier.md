@@ -1,6 +1,6 @@
 # Strongly finite diagrams preserve Poincaré–Verdier sequences
 
-Let I be strongly finite and assume its hermitian tensor/cotensor operation preserves Poincaré categories and functors. Both operations then preserve Poincaré–Verdier sequences and split Poincaré–Verdier sequences. The assumption holds for reverse face posets of finite simplicial complexes, including every $I_n$ used in hermitian Q.
+Let $I$ be strongly finite and assume that its hermitian tensor and cotensor preserve Poincaré categories and Poincaré functors. Both operations preserve Poincaré–Verdier sequences and split Poincaré–Verdier sequences. The assumption holds for reverse face posets of finite simplicial complexes, including the interval diagram categories $I_n$ of the hermitian $Q$-construction.
 
 ## Proof sketch
 
@@ -20,9 +20,8 @@ The two operations are ambidextrous, so they preserve the fibre and cofibre squa
 
 ## Expansion
 
-1. Construct the actual coherent infinity-category, mapping-spectrum, finite-diagram and realization constructions used by this source result; retain every inherited model and exactness prerequisite.
-2. Expand the cited proof route at its full stated domain. Include the Poincaré/enriched/spectral comparison.
+1. Use strong finiteness to compare the diagram quotient to the quotient of the diagram categories, with its left and right Kan extension descriptions for forms. For a split sequence apply the adjoints objectwise and track the induced form transformations.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proposition1.5.4 with proof, p.30.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proposition 1.5.4 with proof, p. 30.

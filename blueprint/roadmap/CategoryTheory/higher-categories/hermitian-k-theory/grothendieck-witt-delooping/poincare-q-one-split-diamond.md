@@ -1,10 +1,10 @@
 # The split Poincaré diamond for Q1
 
-In $Q_1(C, Q)$, the constant-span cylinder and the projection $p_hyp$ from $p(X←W→Y)=fib(W→X)$ give a split Poincaré–Verdier sequence (C, Q)→$Q_1(C, Q)→Hyp(C)$. The endpoint projection also gives $Met(C, Q)→Q_1(C, Q)→(C, Q)$. The hyperbolic section is induced from $i(x)=(0←x→x)$, and restricts to can; $p_hyp$ restricts to lag. The two resulting direct-sum decompositions are valid after every group-like additive invariant.
+For a Poincaré $\infty$-category $(\mathcal C,Q)$ let $p(X\leftarrow W\to Y)=\operatorname{fib}(W\to X)$ on $Q_1(\mathcal C)$. The constant-span cylinder and hyperbolic refinement $p_{\mathrm{hyp}}$ give a split Poincaré–Verdier sequence $(\mathcal C,Q)\to Q_1(\mathcal C,Q)\to\operatorname{Hyp}(\mathcal C)$. Endpoint evaluation gives the split sequence $\operatorname{Met}(\mathcal C,Q)\to Q_1(\mathcal C,Q)\to(\mathcal C,Q)$. The hyperbolic section induced by $x\mapsto(0\leftarrow x\to x)$ factors through the canonical functor to the metabolic category, and $p_{\mathrm{hyp}}$ restricts to the Lagrangian functor. The two sequences give direct-sum decompositions after every group-like additive invariant.
 
 ## Proof sketch
 
-i⊣p has invertible unit. The right adjoint of p is x↦($Σx←0→0$), and $Q_1$ vanishes on i and the dual of that right adjoint. The hyperbolic refinement criterion makes $p_hyp$ a split projection with cylinder kernel. The endpoint sequence follows from the explicit $Q_1$ kernel. Apply group-like additivity and the specified sections to obtain the decompositions.
+i⊣p has invertible unit. The right adjoint of p is x↦($\Sigma x\leftarrow 0\to 0$), and $Q_{1}$ vanishes on i and the dual of that right adjoint. The hyperbolic refinement criterion makes $p_{\mathrm{hyp}}$ a split projection with cylinder kernel. The endpoint sequence follows from the explicit $Q_{1}$ kernel. Apply group-like additivity and the specified sections to obtain the decompositions.
 
 ## Depends on
 
@@ -21,9 +21,8 @@ i⊣p has invertible unit. The right adjoint of p is x↦($Σx←0→0$), and $Q
 
 ## Expansion
 
-1. Construct the actual coherent infinity-category, mapping-spectrum, finite-diagram and realization constructions used by this source result; retain every inherited model and exactness prerequisite.
-2. Expand the cited proof route at its full stated domain. Include the Poincaré/enriched/spectral comparison.
+1. Use fibres of the left span legs and the zero-left section to identify the first split fibre, and restriction to the endpoint to identify the metabolic fibre. Track the two projections and sections under the split Verdier decompositions.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Lemma3.1.3 and Corollary3.1.4 with proof, pp.69–70.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Lemma 3.1.3 and Corollary 3.1.4 with proof, pp. 69–70.

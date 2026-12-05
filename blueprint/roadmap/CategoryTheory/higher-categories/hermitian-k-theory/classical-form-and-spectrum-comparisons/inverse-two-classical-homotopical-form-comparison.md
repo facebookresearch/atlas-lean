@@ -1,10 +1,10 @@
 # Classical and homotopical forms when two is invertible
 
-If2 is invertible in R, the norm $Q_M^q→Q_M^s$ and every map through $Q_M^(≥m)$ are equivalences. Consequently the derived classical genuine quadratic, even and symmetric form functors all identify with the homotopical quadratic/symmetric functor, with the same perfect duality. No characteristic-two comparison is asserted.
+Let $(M,\sigma)$ be invertible over $R$, with $2$ invertible in $R$. The norm $Q_M^q\to Q_M^s$ and its two factors through each $Q_M^{\ge m}$, $m\in\mathbb Z$, are equivalences. Thus the derived genuine quadratic, even and symmetric functors all identify with the homotopical quadratic and symmetric functors, with the same perfect duality.
 
 ## Proof sketch
 
-Multiplication by 2 is invertible on HM and its associated C2-spectra, so the finite-group norm is an equivalence and $HM^(tC2)=0$. Every defining connective-cover pullback then has the same value $Q_M^s$. Combine with the derived classical parameter identification.
+Multiplication by 2 is invertible on HM and its associated C2-spectra, so the finite-group norm is an equivalence and $HM^{tC_{2}}=0$. Every defining connective-cover pullback then has the same value $Q_{M}^{s}$. Combine with the derived classical parameter identification.
 
 ## Depends on
 
@@ -15,8 +15,8 @@ Multiplication by 2 is invertible on HM and its associated C2-spectra, so the fi
 
 ## Expansion
 
-1. Supply the inverse-order finite-group norm theorem at the full spectral scope and the HR-linear action comparison; do not clear char2 or general genuinely graded model frontiers.
+1. Apply finite-group norm equivalence to the coefficient Tate term with its relative action. Compare the resulting pullback maps for all integer connective covers, and transport the three identified classical functors through these maps.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Construction3.2.6 and Example3.2.8, pp.52–53; Proposition4.2.22, p.73.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Construction 3.2.6 and Example 3.2.8, pp. 52–53; Proposition 4.2.22, p. 73.

@@ -1,6 +1,6 @@
 # The hyperbolic–forgetful composite is the norm
 
-For additive $F:Cat_p→Sp$, the composite($F_hyp$)_(hC2)→$F→(F_hyp)^(hC2)$ is the canonical C2 norm of $F_hyp$, with its coherent orbit and fixed-point data. This identifies the actual map; equality on underlying groups alone is insufficient.
+For additive $F\colon\mathrm{Cat}^{\mathrm p}_\infty\to\mathrm{Sp}$, the composite $(F_{\mathrm{hyp}})_{hC_2}\to F\to(F_{\mathrm{hyp}})^{hC_2}$ is the canonical $C_2$-norm of the hyperbolisation, as a natural map from its homotopy orbits to its homotopy fixed points.
 
 ## Proof sketch
 
@@ -18,8 +18,8 @@ Use the restriction-transfer compatibility in the hyperbolic Mackey object. The 
 
 ## Expansion
 
-1. Construct the source-native coherent objects, maps and comparisons and prove the cited full route; the inherited model/constructor dependencies remain actual obligations.
+1. Read the composite from the restriction and transfer spans of the Mackey object and use their pullback relation. Track the comparison through the universal maps out of orbits and into fixed points.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Discussion before Proposition3.6.5 and proof of Corollary3.6.7, pp.89–90; I Corollary7.4.18.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Discussion before Proposition 3.6.5 and proof of Corollary 3.6.7, pp. 89–90; I Corollary 7.4.18.

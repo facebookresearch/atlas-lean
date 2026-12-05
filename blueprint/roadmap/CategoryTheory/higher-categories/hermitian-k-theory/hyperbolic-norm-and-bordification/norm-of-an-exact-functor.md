@@ -1,10 +1,10 @@
 # The Poincare norm of an exact functor
 
-For Poincaré(C, Q),(D, Φ) and an arbitrary exactf:$C→D$, define $N_f:(C, Q)→(D, Φ)$ by the composite of the right-adjoint hyperbolic refinement(C, Q)→Hyp(D) and the hyperbolic counit $Hyp(D)→(D, Φ)$. Its underlying exact functor isf⊕$D_Φ∘f^op∘D_Q^op$. The construction includes the coherent Poincaré form and is natural in the full functor data; f need not preserve dualities.
+For Poincaré $(\mathcal C,Q)$ and $(\mathcal D,\Phi)$ and an arbitrary exact functor $f\colon\mathcal C\to\mathcal D$, its Poincaré norm $N_f$ is the composite of the right-adjoint hyperbolic refinement $(\mathcal C,Q)\to\operatorname{Hyp}(\mathcal D)$ with the hyperbolic counit $\operatorname{Hyp}(\mathcal D)\to(\mathcal D,\Phi)$. Its underlying functor is $f\oplus(D_\Phi\circ f^{\mathrm{op}}\circ D_Q^{\mathrm{op}})$ and the composite carries the form transformation given by the adjunctions.
 
 ## Construction
 
-Use the actual two-sided hyperbolic adjunction to refinef into Hyp(D), and compose with its Poincaré counit. Unfold the two maps to obtain the stated direct-sum functor and the cross-term hyperbolic form. No ordinary dagger or unconstrained form is used.
+Refine $f$ by the right-hand hyperbolic adjunction and compose with the counit of the left-hand adjunction. Unfolding the two maps gives the direct sum with the dual conjugate and the cross-term hyperbolic form.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ Use the actual two-sided hyperbolic adjunction to refinef into Hyp(D), and compo
 
 ## Expansion
 
-1. Construct the source unit/counit refinements at the full infinity-functor level, including their form transformations and duality coherences.
+1. Compose the right-adjoint hyperbolic refinement with the left-adjoint counit. On the underlying functor compute the two summands, one the original functor and the other its dual conjugate, and retain the induced form transformation.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Construction3.1.7, p.70.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Construction 3.1.7, p. 70.

@@ -1,6 +1,8 @@
 # Hyperbolic norms and bordification
 
-For every small Poincaré(C, Q), there is a natural fibre sequence $K(C)_(hC2)→GW(C, Q)→L(C, Q)$, with raw connective K and full GW and L spectra. Its forgetful/bordism maps form a cartesian square $GW→L$ over $K^(hC2)→K^(tC2)$. The action is the coherent duality action and the fibre map is the actual orbit hyperbolisation.
+For each small Poincaré $\infty$-category $(\mathcal C,Q)$ there is a natural fibre sequence of spectra
+$$K(\mathcal C)_{hC_2}\xrightarrow{\mathrm{hyp}}GW(\mathcal C,Q)\xrightarrow{\mathrm{bord}}L(\mathcal C,Q).$$
+Here $K$ is the connective algebraic $K$-theory of the underlying stable category with its duality action, $GW$ and $L$ are the Grothendieck–Witt and $L$-theory spectra, and $\mathrm{hyp}$ is the orbit map induced by hyperbolisation. The forgetful and bordism maps give a cartesian square with $GW\to L$ on top and $K^{hC_2}\to K^{tC_2}$ below, and the map on horizontal fibres identifies with the identity of $K_{hC_2}$.
 
 ## Idea
 

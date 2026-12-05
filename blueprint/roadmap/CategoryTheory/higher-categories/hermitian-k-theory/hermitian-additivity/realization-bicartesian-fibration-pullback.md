@@ -1,10 +1,10 @@
 # Realization of a bicartesian-fibration pullback
 
-If $A→B$ is a bicartesian fibration of infinity-categories and $B′→B$ is any functor, the pullback $A′=A×_B$ B′ gives a homotopy-cartesian square of groupoid realizations |$A′|→|A|$ over |$B′|→|B|$. The pullback is the infinity-categorical one.
+Let $\mathcal A\to\mathcal B$ be a bicartesian fibration of $\infty$-categories and $\mathcal B'\to\mathcal B$ any functor. Its pullback $\mathcal A'=\mathcal A\times_{\mathcal B}\mathcal B'$ induces a homotopy-cartesian square of groupoid completions with top row $|\mathcal A'|\to|\mathcal A|$ and bottom row $|\mathcal B'|\to|\mathcal B|$.
 
 ## Proof sketch
 
-Cocartesian straightening of $A→B$ has transition functors that admit adjoints, since the fibration is also cartesian. Adjoint functors induce equivalent groupoid realizations, so the realized diagram factors through |B|. Groupoid realization of its unstraightening is the corresponding space-valued unstraightening; base change then gives the homotopy pullback. This retains the complete fibration hypothesis.
+Cocartesian straightening of $A\to B$ has transition functors that admit adjoints, since the fibration is also cartesian. Adjoint functors induce equivalent groupoid realizations, so the realized diagram factors through |B|. Groupoid realization of its unstraightening is the corresponding space-valued unstraightening; base change then gives the homotopy pullback.
 
 ## Depends on
 
@@ -14,9 +14,8 @@ Cocartesian straightening of $A→B$ has transition functors that admit adjoints
 
 ## Expansion
 
-1. Construct the actual coherent infinity-category, mapping-spectrum, finite-diagram and realization constructions used by this source result; retain every inherited model and exactness prerequisite.
-2. Expand the cited proof route at its full stated domain. Include the Poincaré/enriched/spectral comparison.
+1. Compare the groupoid completion of each pullback fibre with the realization of its cartesian and cocartesian transport, as in HTT Corollary 3.3.4.3. Use this comparison for the realization of the entire base-change square.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proof of Theorem2.5.1, p.60, using HTT Corollary3.3.4.3.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proof of Theorem 2.5.1, p. 60, using HTT Corollary 3.3.4.3.

@@ -1,10 +1,10 @@
 # Delooping additive Hermitian invariants
 
-On group-like additive functors $F:Cat_p→S$, ℂob is left adjoint to postcomposition with Ω∞ from additive spectrum-valued invariants. For arbitrary additive F, the left adjoint is $ℂob^{F_grp}$. Equivalently its value is initial among additive spectrum-valued functors receiving a natural map from the pointwise suspension spectrum of F. This is a universal property in the functor category.
+On group-like additive functors $F\colon\mathrm{Cat}^{\mathrm p}_\infty\to\mathcal S$, cobordism spectrification $\mathbb C\mathrm{ob}$ is left adjoint to postcomposition with $\Omega^\infty$ on additive spectrum-valued invariants. On arbitrary additive $F$ the left adjoint is $\mathbb C\mathrm{ob}^{F_{\mathrm{grp}}}$. Equivalently this is initial among additive spectrum-valued functors receiving a natural map from the pointwise suspension spectrum of $F$.
 
 ## Idea
 
-Iterated Q constructs the actual bonding maps. Internal suspension and group completion then give a spectrum with its full universal property and negative groups.
+Iterated Q constructs the bonding maps. Internal suspension and group completion then give a spectrum with its full universal property and negative groups.
 
 ## Statements
 

@@ -1,10 +1,10 @@
 # Rho form spaces satisfy Verdier localization
 
-For every Poincaré–Verdier sequence(C, Q)→(D, Φ)→(E, Ψ), the simplicial-space map $Pnρ(D, Φ)→Pnρ(E, Ψ)$ is a Kan fibration with fibre Pnρ(C, Q). Its realization is a fibre sequence. The functor(C, Q)↦|Pnρ(C, Q)| is Verdier-localising, bordism invariant and preserves filtered colimits; the sequence need not split.
+For a Poincaré–Verdier sequence $(\mathcal C,Q)\to(\mathcal D,\Phi)\to(\mathcal E,\Psi)$, the simplicial-space map $\operatorname{Pn}\rho(\mathcal D,\Phi)\to\operatorname{Pn}\rho(\mathcal E,\Psi)$ is a Kan fibration with fibre $\operatorname{Pn}\rho(\mathcal C,Q)$. Its realization is a fibre sequence. The functor $(\mathcal C,Q)\mapsto|\operatorname{Pn}\rho(\mathcal C,Q)|$ is Verdier-localising, bordism invariant and preserves filtered colimits.
 
 ## Proof sketch
 
-Use the relative Poincaré horn filler. Cotensors and Pn preserve limits, identifying the fibre. Realization of the full simplicial Kan-fibration sequence preserves its fibre. The simplex-and-boundary description identifies its groups with the shifted $L_0$ cobordism groups, hence gives bordism invariance. Finite diagrams and Pn give filtered continuity.
+Use the relative Poincaré horn filler. Cotensors and Pn preserve limits, identifying the fibre. Realization of the full simplicial Kan-fibration sequence preserves its fibre. The simplex-and-boundary description identifies its groups with the shifted $L_{0}$ cobordism groups, hence gives bordism invariance. Finite diagrams and Pn give filtered continuity.
 
 ## Depends on
 
@@ -15,8 +15,8 @@ Use the relative Poincaré horn filler. Cotensors and Pn preserve limits, identi
 
 ## Expansion
 
-1. Construct the actual simplicial-space Kan-fibration/realization theorem and the shifted cobordism quotient. Do not replace the relative lifting assertion with a levelwise nerve or a connected-space surrogate.
+1. Use the relative surgery fillers to lift horns against the quotient, with the zero fibre computed by the kernel category. Apply the realization theorem for such a fibration, and check bordism invariance and filtered colimits from the finite face diagrams.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Theorem4.4.2 with full proof, pp.103–105.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Theorem 4.4.2 with full proof, pp. 103–105.

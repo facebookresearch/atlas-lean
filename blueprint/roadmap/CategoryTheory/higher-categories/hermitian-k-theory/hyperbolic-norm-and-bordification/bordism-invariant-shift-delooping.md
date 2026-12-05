@@ -1,10 +1,10 @@
 # Shift delooping of a bordism-invariant functor
 
-For a bordism-invariant additive F, the metabolic boundary gives $ΩF(C, Q)≃F(C, Q[−1])$, so F is group-like. If the target is stable, the displayed equivalence for all(C, Q) is also sufficient for bordism invariance. For space- or spectrum-valued F the shifted spaces determine its groupsπ_iF(C, Q)≅$π_0F(C, Q[−i])$ at their applicable degrees.
+For a bordism-invariant additive functor $F$, the map $\Omega F(\mathcal C,Q)\to F(\mathcal C,Q[-1])$ from the metabolic fibre sequence is an equivalence; in particular $F$ is group-like. In a stable target, equivalence of this map for every $(\mathcal C,Q)$ also implies bordism invariance. For space- or spectrum-valued $F$ this yields $\pi_i F(\mathcal C,Q)\cong\pi_0 F(\mathcal C,Q[-i])$ in the homotopy degrees of the respective theory.
 
 ## Proof sketch
 
-The middle term of $F(C, Q[−1])→F(Met(C, Q))→F(C, Q)$ vanishes, giving the loop equivalence. In a stable target the converse makes the middle termzero; apply the hyperbolic criterion.
+The middle term of $F(C, Q[-1])\to F(\operatorname{Met}(C, Q))\to F(C, Q)$ vanishes, giving the loop equivalence. In a stable target the converse makes the middle term zero; apply the hyperbolic criterion.
 
 ## Depends on
 
@@ -14,8 +14,8 @@ The middle term of $F(C, Q[−1])→F(Met(C, Q))→F(C, Q)$ vanishes, giving the
 
 ## Expansion
 
-1. Construct the source-native coherent objects, maps and comparisons and prove the cited full route; the inherited model/constructor dependencies remain actual obligations.
+1. Apply the invariant to the metabolic fibre sequence. Its vanishing on the metabolic term identifies the loop of the right term with the left; in stable targets the boundary criterion conversely forces this vanishing.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proposition3.5.8 with proof, pp.87–88.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Proposition 3.5.8 with proof, pp. 87–88.

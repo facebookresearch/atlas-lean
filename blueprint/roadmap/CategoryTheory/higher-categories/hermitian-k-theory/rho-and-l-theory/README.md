@@ -1,6 +1,6 @@
 # Rho diagrams and L-theory
 
-For every additive $F:Cat_p→Sp$, adF is additive and preserves colimits as an operation on additive invariants. IfF is bordism invariant, $b_F:F→adF$ is an equivalence. For every F, ad($F_hyp$)=0. $Thusb_F$ identifies adF with the full additive bordification $F_bord$. No additivity assertion for arbitrary space-valued F is included.
+On additive functors $F\colon\mathrm{Cat}^{\mathrm p}_\infty\to\mathrm{Sp}$, the operation $F\mapsto\operatorname{ad}F$ preserves additivity and colimits. Its vertex transformation $b_F\colon F\to\operatorname{ad}F$ is an equivalence if $F$ is bordism invariant, and $\operatorname{ad}(F_{\mathrm{hyp}})\simeq 0$ for every such $F$. Thus $b_F$ exhibits $\operatorname{ad}F$ as the reflection of $F$ into the bordism-invariant additive functors.
 
 ## Idea
 

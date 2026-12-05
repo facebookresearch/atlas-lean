@@ -1,10 +1,10 @@
 # Component maps of the bilinear diagonal adjunction
 
-For a bilinear $B:C^op×C^op→Sp$ on small stable C, the cross effect of its diagonal isB(x, y)⊕B(y, x). Under this identification the unit of $Δ^*⊣B_(-)$ is the first-component inclusion and the counit of $B_(-)⊣Δ^*$ is the first-component projection, naturally in B, x, y. These are the unsymmetrized bilinear adjunctions.
+For a separately exact $B\colon(\mathcal C^{\mathrm{op}})^2\to\mathrm{Sp}$ on a small stable category, the cross effect of its diagonal is $B(x,y)\oplus B(y,x)$. Under that identification, the unit of $\Delta^*\dashv B_{(-)}$ is the first-summand inclusion and the counit of $B_{(-)}\dashv\Delta^*$ is its projection, naturally in $B,x,y$. These adjunctions use ordinary bilinear functors.
 
 ## Proof sketch
 
-$ExpandB(x⊕y, x⊕y)$ into four bilinear blocks and split off the two diagonal blocks. Track the units and counits from the diagonal/direct-sum adjunction and bi-reduction. Their surviving mixed block is the indicated inclusion/projection. This is the source computation used for the free-orbit semiadditivity criterion.
+Expand $B(x\oplus y, x\oplus y)$ into four bilinear blocks and split off the two diagonal blocks. Track the units and counits from the diagonal/direct-sum adjunction and bi-reduction. Their surviving mixed block is the indicated inclusion/projection. This is the source computation used for the free-orbit semiadditivity criterion.
 
 ## Depends on
 
@@ -18,8 +18,8 @@ $ExpandB(x⊕y, x⊕y)$ into four bilinear blocks and split off the two diagonal
 
 ## Expansion
 
-1. Construct the full plain bilinear/diagonal/cross-effect adjunction with its actual units, counits and naturality; do not infer these component maps from the symmetric homotopy-fixed adjunction alone.
+1. Polarize the unsymmetrized diagonal by expanding the direct sum into four bilinear terms. The two mixed summands yield the cross effect; calculate the unit and counit by the inclusion and projection of the first mixed summand, respectively.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Remark1.1.18 and the proofs of Propositions7.4.8/7.4.11, pp.14 and 166–167.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Remark 1.1.18 and the proofs of Propositions 7.4.8/7.4.11, pp. 14 and 166–167.

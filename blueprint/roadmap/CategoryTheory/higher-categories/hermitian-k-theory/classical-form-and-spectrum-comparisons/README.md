@@ -1,10 +1,12 @@
 # Classical forms and spectrum comparisons
 
-For a Z[1/2]-linear exact category E with duality, the canonical maps from the n-fold edgewise S form spaces of $Ch^b(E)$ with shifted $D_b[n]$ to the corresponding $PoincaréQ^(n)$ form spaces of $D^b(E)$ with $Q_D^s[n]$ are equivalences at every stage. They respect the actual bonding maps as a comparison of the full prespectra.
+Let $E$ be a $\mathbb Z[1/2]$-linear exact category with duality $D$. Write $W=\mathrm{qIso}$ for its exact-category quasi-isomorphisms, $D_b$ for the duality on bounded complexes $\operatorname{Ch}^b(E)$, and $D^b(E)=\operatorname{Ch}^b(E)[W^{-1}]$. For each $n\ge 0$, localization gives an equivalence
+$$\big|\operatorname{Poi}((S^e)^{(n)}(\operatorname{Ch}^b(E),W,D_b[n]))\big|\longrightarrow\big|\operatorname{Poi}((S^e)^{(n)}(D^b(E),Q_D^s[n]))\big|.$$
+Here $S^e$ is the edgewise subdivided $S$-construction, $Q_D^s$ is the symmetric Poincaré structure of the localized duality, and $[n]$ denotes the indicated shift of duality or form structure. The edgewise $S/Q$ identification on the target makes these maps commute with the bonding maps induced by the vertex functors in the next edgewise $S$ direction.
 
 ## Idea
 
-Finite projective form functors derive to Poincare structures. Exact weak equivalences and coherent shifted bonding maps make the classical comparison a spectrum comparison.
+Finite projective form functors derive to Poincaré structures. For bounded complexes, the stagewise comparison follows the weak equivalences and the shift through each edgewise construction. After passage from prespectra to spectra it gives the [comparison with Schlichting Grothendieck–Witt spectra](../schlichting-grothendieck-witt-comparison.md).
 
 ## Statements
 

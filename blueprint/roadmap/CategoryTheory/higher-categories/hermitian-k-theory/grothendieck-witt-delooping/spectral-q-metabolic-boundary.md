@@ -1,6 +1,6 @@
 # The spectral Q realization and metabolic boundary
 
-For additive $F:Cat_p→Sp$ there is a natural equivalence |$FQ(C, Q[1])|≃ΣF(C, Q)$. Under this equivalence the vertex map $F(C, Q)→|FQ(C, Q)|$ is the boundary $δ_F:F(C, Q)→ΣF(C, Q[−1])$ of $F(C, Q[−1])→F(Met(C, Q))→F(C, Q)$. The realization is the unshifted Q construction in the displayed vertex map.
+For additive $F\colon\mathrm{Cat}^{\mathrm p}_\infty\to\mathrm{Sp}$ there is a natural equivalence $|FQ(\mathcal C,Q[1])|\simeq\Sigma F(\mathcal C,Q)$. Using this equivalence at $(\mathcal C,Q[-1])$, the vertex map $F(\mathcal C,Q)\to|FQ(\mathcal C,Q)|$ identifies with the connecting map $\delta_F\colon F(\mathcal C,Q)\to\Sigma F(\mathcal C,Q[-1])$ of $F(\mathcal C,Q[-1])\to F(\operatorname{Met}(\mathcal C,Q))\to F(\mathcal C,Q)$.
 
 ## Proof sketch
 
@@ -15,8 +15,8 @@ Apply F levelwise to the two split Null/décalage sequences, then realize in spe
 
 ## Expansion
 
-1. Construct the source-native coherent objects, maps and comparisons and prove the cited full route; the inherited model/constructor dependencies remain actual obligations.
+1. Map the split metabolic sequence into the spectral invariant and compare its connecting map to the zero-vertex inclusion in the unshifted Q diagram. Applying internal suspension with the positive shift identifies the Q realization with suspension.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Corollary3.4.10 and its preceding diagram, p.85.
+- Calmès et al., Hermitian K-theory for stable infinity-categories II: Cobordism categories and additivity, Acta Mathematica 235 (2025), 149–400, DOI 10.4310/acta.2025.n235.n2.a1 — [publication](https://doi.org/10.4310/acta.2025.n235.n2.a1). Checked edition: Author version arXiv:2009.07224v5, 14 April 2025; numbered locators and printed pages refer to that edition. Corollary 3.4.10 and its preceding diagram, p. 85.

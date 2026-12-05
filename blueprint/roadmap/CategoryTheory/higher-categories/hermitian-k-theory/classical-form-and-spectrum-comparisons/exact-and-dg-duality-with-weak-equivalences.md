@@ -1,10 +1,10 @@
 # Exact and DG categories with weak duality
 
-An exact category with duality has an exact contravariant D and a natural isomorphismcan:id→$DD^op$ with $D(can_x)∘can_(Dx)=id_(Dx)$. For a pointed DG category A, weak equivalences are a saturated class in $Z^0A_ptr$. A DG category with weak equivalences and duality(A, w, D, can) has its acyclic DG subcategory preserved by D and eachcan_x a weak equivalence; can need not be an isomorphism before localization. Exact form functors preservew and the duality-compatibility identity.
+An exact category with strong duality has an exact contravariant functor $D$ and a natural isomorphism $\mathrm{can}\colon\mathrm{id}\to D D^{\mathrm{op}}$ satisfying $D(\mathrm{can}_x)\circ\mathrm{can}_{Dx}=\mathrm{id}_{Dx}$. With weak equivalences $W$, the weak-duality version requires that $D$ preserve $W$ and the components of $\mathrm{can}$ lie in $W$. A dg category with weak equivalences and duality is a pointed dg pair $(\mathcal A,\mathcal A^w)$ saturated in the sense of Schlichting §1.8, with a dg duality $D$ and its double-dual transformation. The acyclic objects $\mathcal A^w$ are closed under $D$, and each component of $\mathrm{can}$ is a weak equivalence. Weak equivalences are the degree-zero closed maps sent to isomorphisms in the homotopy category of the pretriangulated hull modulo the acyclic hull. Exact dg form functors preserve weak equivalences and carry a comparison commuting with the double-dual maps.
 
 ## Construction
 
-Use the stated bidual identity and saturation in the pretriangulated hull. The acyclic-subcategory condition makes D preserve weak equivalences; can becomes invertible after localization. The exact-category case has strong duality from the outset and embeds into the bounded-complex DG model.
+Saturation detects weak equivalences in the quotient of the homotopy category of the pretriangulated hull. Closure of the acyclic dg subcategory under duality makes $D$ preserve weak equivalences. The biduality transformation becomes invertible on localization. The strong exact duality gives the indicated dg duality on bounded complexes.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ Use the stated bidual identity and saturation in the pretriangulated hull. The a
 
 ## Expansion
 
-1. Construct the actual pointed DG enrichment, pretriangulated hull, saturation and duality transport. No ordinary dagger-class or witness-only stable localization may be used as the DG constructor.
+1. Describe saturation using the Verdier quotient of homotopy categories of pretriangulated hulls. Extend the duality and its double-dual map over twisted complexes, then transport them through the quotient preserving the specified weak equivalences.
 
 ## Sources
 
-- Schlichting, Hermitian K-theory, derived equivalences and Karoubi's fundamental theorem, Journal of Pure and Applied Algebra 221 (2017), 1729–1844, DOI 10.1016/j.jpaa.2016.12.026 — [publication](https://doi.org/10.1016/j.jpaa.2016.12.026). Checked edition: Author version arXiv:1209.0848v3, 7 September 2016. Numbered locators and printed pages refer to that checked edition. Sections1.8–1.9; Definitions1.26/1.37 and Example1.38, pp.19–20 and 25.
+- Schlichting, Hermitian K-theory, derived equivalences and Karoubi's fundamental theorem, Journal of Pure and Applied Algebra 221 (2017), 1729–1844, DOI 10.1016/j.jpaa.2016.12.026 — [publication](https://doi.org/10.1016/j.jpaa.2016.12.026). Checked edition: Author version arXiv:1209.0848v3, 7 September 2016. Numbered locators and printed pages refer to that checked edition. Sections 1.8–1.9; Definitions 1.26/1.37 and Example 1.38, pp. 19–20 and 25.

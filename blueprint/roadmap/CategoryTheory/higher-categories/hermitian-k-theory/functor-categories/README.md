@@ -1,6 +1,6 @@
 # Internal Hermitian functor categories
 
-For hermitian(C, Q),(D, Φ), equip the stable category $Fun_ex(C, D)$ with $Q_Fun(f)=Nat(Q, Φ∘f^op)$, where Nat is the mapping spectrum of spectrum-valued presheaves. This is reduced quadratic. Its cross effect is the mapping spectrum of bilinear natural transformations $Nat(B_Q,(f, g)^*B_Φ)$. The assignment is the internal hermitian exact-functor construction, with noninvertible natural transformations in its underlying stable category.
+For hermitian $(\mathcal C,Q)$ and $(\mathcal D,\Phi)$, equip the stable category $\operatorname{Fun}_{\mathrm{ex}}(\mathcal C,\mathcal D)$ with the form functor $f\mapsto\operatorname{Nat}(Q,\Phi\circ f^{\mathrm{op}})$, where $\operatorname{Nat}$ is the mapping spectrum of spectrum-valued presheaves. This functor is reduced quadratic, with cross effect $\operatorname{Nat}(B_Q,(f,g)^*B_\Phi)$, the mapping spectrum of ordinary bilinear natural transformations. The underlying stable functor category has all natural transformations.
 
 ## Idea
 

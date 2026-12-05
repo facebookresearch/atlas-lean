@@ -1,10 +1,10 @@
 # The Poincaré category of exact functors
 
-For Poincaré (C, Q) and (D, Φ), the stable category $Fun_ex(C, D)$ has quadratic structure f↦$Nat(Q, Φ∘f^op)$, where Nat is the mapping spectrum of spectral presheaves. Its bilinear part at f, g is $Nat(B_Q,(f, g)^*B_Φ)$, and its represented duality is g↦$D_Φ∘g^op∘D_Q^op$. This is Poincaré. Its Poincaré objects classify the space of duality-preserving hermitian functors; the full underlying exact-functor category still retains noninvertible natural transformations.
+For Poincaré $(\mathcal C,Q)$ and $(\mathcal D,\Phi)$ the exact-functor category is Poincaré with form $f\mapsto\operatorname{Nat}(Q,\Phi\circ f^{\mathrm{op}})$, bilinear part $(f,g)\mapsto\operatorname{Nat}(B_Q,(f,g)^*B_\Phi)$ and represented duality $g\mapsto D_\Phi\circ g^{\mathrm{op}}\circ D_Q^{\mathrm{op}}$. Here $\operatorname{Nat}$ is the mapping spectrum of spectral presheaves, ordinary bilinear presheaves in the cross-effect formula. The space of Poincaré objects classifies the hermitian exact functors whose sharp form transformation is an equivalence; the underlying stable category has all natural transformations.
 
 ## Construction
 
-Compute the cross effect using the exact mapping-spectrum functor Nat(Q,-) and the diagonal/bilinear adjunction. The exact colinear remainder of Φ proves quadraticity. Stable Yoneda identifies the bilinear part with the mapping spectrum to the conjugate dual functor; perfectness follows from the two source dualities. The sharp form transformation is precisely fD_$Q→D_Φf^op$, giving the Poincaré-functor interpretation after taking the appropriate core.
+Compute the cross effect with the mapping spectrum out of $Q$ and the plain diagonal–bilinear adjunction. Stable Yoneda identifies that cross effect with the mapping spectrum to the conjugate dual functor. Perfectness follows from the two dualities. For a form on $f$, its sharp transformation is $fD_Q\to D_\Phi f^{\mathrm{op}}$, and the Poincaré condition is its invertibility.
 
 ## Depends on
 
@@ -21,9 +21,8 @@ Compute the cross effect using the exact mapping-spectrum functor Nat(Q,-) and t
 
 ## Expansion
 
-1. Construct the actual coherent infinity-category, mapping-spectrum, finite-diagram and realization constructions used by this source result; retain every inherited model and exactness prerequisite.
-2. Expand the cited proof route at its full stated domain. Include the Poincaré/enriched/spectral comparison.
+1. Represent bilinear natural transformations by the composite of source and target dualities. Check its double-dual unit and identify nondegenerate forms with the duality-preserving exact functors, retaining the full stable category of transformations before taking form objects.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definitions6.2.1/6.2.3, Proposition6.2.2, Remark6.2.4 and Corollary6.2.12, pp.121–123 and 125.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definitions 6.2.1/6.2.3, Proposition 6.2.2, Remark 6.2.4 and Corollary 6.2.12, pp. 121–123 and 125.

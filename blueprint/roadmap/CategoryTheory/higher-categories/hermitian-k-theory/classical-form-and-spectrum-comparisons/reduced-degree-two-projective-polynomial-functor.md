@@ -1,6 +1,6 @@
 # Reduced degree-two functors on projectives
 
-For additive infinity-categories C, D admitting the indicated split cross-effect kernels, a reduced functor $Q:C→D$ is polynomial of degree2 when its split cross effect $B_Q(x, y)=fib(Q(x⊕y)→Q(x)⊕Q(y))$ preserves direct sums separately. The same convention applies to contravariant functors on Proj(R), valued in spectra or abelian groups. It does not assume the source is stable.
+Let $\mathcal C,\mathcal D$ be additive $\infty$-categories and let $Q\colon\mathcal C\to\mathcal D$ be reduced. Write $B_Q(x,y)$ for the split kernel of $Q(x\oplus y)\to Q(x)\oplus Q(y)$, whenever that kernel exists. The functor $Q$ is polynomial of degree two if these kernels exist and $B_Q$ preserves direct sums separately. This definition applies to contravariant functors on finite projective modules with values in spectra or abelian groups.
 
 ## Construction
 
@@ -17,8 +17,8 @@ Use the zero-object splitting to form the cross effect in an additive target. Se
 
 ## Expansion
 
-1. Supply the general additive-category cross-effect construction at its nonstable source scope; the already stable cross-effect page is a comparison input, not a restriction of this definition to stable sources.
+1. Use the split projections out of a binary direct sum to isolate the cross effect in an additive, possibly nonstable category. Identify separate additivity of that summand and compatibility of the comparison with morphisms of projectives.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definition4.2.17, p.71.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Definition 4.2.17, p. 71.

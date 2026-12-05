@@ -1,10 +1,10 @@
 # Derived classical forms and genuine Poincaré structures
 
-The essentially unique derived extensions of $Q_proj^q$, $Q_proj^ev$, $Q_proj^s$ are $Q_M^(≥2)$, $Q_M^(≥1)$, $Q_M^(≥0)$, respectively. These are the genuine quadratic, even and symmetric Poincaré structures. This identification does not replace them by the homotopical orbit/fixed structures without a further hypothesis.
+For an invertible module with involution $(M,\sigma)$ over an associative ring $R$, the essentially unique derived quadratic extensions from finite projective modules to $\operatorname{Perf}(R)$ of $Q_{\mathrm{proj}}^q$, $Q_{\mathrm{proj}}^{\mathrm{ev}}$ and $Q_{\mathrm{proj}}^s$ are $Q_M^{\ge 2}$, $Q_M^{\ge 1}$ and $Q_M^{\ge 0}$, respectively. These are the genuine quadratic, genuine even and genuine symmetric Poincaré structures.
 
 ## Proof sketch
 
-For a finite projective P, the bilinear spectrum is discrete. The three connective-cover parameters are discrete atP and theirπ_0 maps are, respectively, the classical coinvariant group, trace image and invariant group. The derived-extension equivalence then identifies the complete functors on Perf, not merely their values atP.
+For a finite projective P, the bilinear spectrum is discrete. The three connective-cover parameters are discrete at P and their π_0 maps are, respectively, the classical coinvariant group, trace image and invariant group. The derived-extension equivalence then identifies the complete functors on Perf, not merely their values at P.
 
 ## Depends on
 
@@ -15,8 +15,8 @@ For a finite projective P, the bilinear spectrum is discrete. The three connecti
 
 ## Expansion
 
-1. Construct the source-native coherent objects, maps and comparisons and prove the cited full route; the inherited model/constructor dependencies remain actual obligations.
+1. Identify the restrictions of the three connective-cover parameters on finite projectives by the degree-zero norm image and Tate truncations. Use the quadratic extension equivalence to transport these identifications, including their comparison maps, to all perfect complexes.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Proposition4.2.22 with proof and Notation4.2.23, p.73.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2 — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Proposition 4.2.22 with proof and Notation 4.2.23, p. 73.
