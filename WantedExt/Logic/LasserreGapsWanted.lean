@@ -23,16 +23,19 @@ public section
 
 namespace Cslib.Logic.LasserreGaps
 
-/-- For a nonredundant affine system with a feasible vertex, Theorem 6 characterizes a
-strict gap at level `n−1` by a positive distribution with the signed reciprocal constraints. -/
+/-- Theorem 6 of Kurpisz, Leppänen and Mastrolilli, arXiv:1510.01891v1. For `0 < n` variables
+and `0 < m` affine constraints, a feasible vertex, and no constraint valid on the whole cube,
+there is a strict gap at level `n−1`, `LinearGap (n - 1) f g`, exactly when
+`WeightCriterion f g` holds. -/
 public theorem_wanted linearGap_iff_weightCriterion {n m : ℕ} (hn : 0 < n) (hm : 0 < m)
     (f : Affine n) (g : Fin m → Affine n) (hfeas : ∃ I, ∀ j, 0 ≤ (g j).value I)
     (hnonred : ∀ j, ∃ I, (g j).value I < 0) :
     LinearGap (n - 1) f g ↔ WeightCriterion f g
 
-/-- A normalized unconstrained multilinear objective exhibiting an `n−1` gap must have full
-degree: the coefficient of the product of all variables is nonzero.
-The range and attained endpoints spell out the source's minimum-zero, maximum-one convention. -/
+/-- Theorem 11 of arXiv:1510.01891v1, with the normalization of its §4.3. For `0 < n`
+variables, an unconstrained multilinear objective whose vertex values lie in `[0, 1]` and attain
+both `0` and `1`, and that has a strict gap at level `n−1`, has full degree: the coefficient of
+the product of all variables is nonzero. -/
 public theorem_wanted fullDegree_of_unconstrainedGap {n : ℕ} (hn : 0 < n) (f : Vertex n → ℝ)
     (hbound : ∀ J, 0 ≤ cubeValue f J ∧ cubeValue f J ≤ 1)
     (hzero : ∃ J, cubeValue f J = 0) (hone : ∃ J, cubeValue f J = 1)
