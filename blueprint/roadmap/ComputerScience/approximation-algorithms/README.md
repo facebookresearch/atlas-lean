@@ -27,3 +27,7 @@ Polynomial-time algorithms with proved approximation ratios for NP-hard optimiza
 - [Metric k-Center, Steiner Tree and TSP Approximation](metric-k-center-steiner-tree-and-tsp/README.md)
 - [Moser-Tardos Algorithmic Local Lemma](moser-tardos-algorithmic-local-lemma/README.md)
 - [Semidefinite Rounding for MAX-2SAT and MAX-DICUT](semidefinite-rounding-for-two-variable-csps/README.md)
+
+## Further reading
+
+- [Algorithms for EconCS: approximation, randomization and complexity](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/algorithms-for-econcs/README.md), a fifteen-week course that uses these pages with worked proofs and exercises
