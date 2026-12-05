@@ -22,8 +22,9 @@ Charge each $j\in T\cap W$ to itself and each $j\in T\setminus W$ to the first a
 ## Proof depends on
 
 - [Characterization of truthful mechanisms for single-minded bidders](characterization-of-truthful-mechanisms-for-single-minded-bidders.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md), applied to the all-ones vector and the vector of square roots of request sizes in $B_i$.
 
 ## Sources
 
-- L. Blumrosen and N. Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory*, Cambridge University Press, 2007, §11.2, Figure 11.1, Theorem 11.8 and Lemmas 11.9–11.10, pp. 273–275.
-- D. Lehmann, L. I. O’Callaghan and Y. Shoham, “Truth revelation in approximately efficient combinatorial auctions”, *Journal of the ACM* 49(5), 2002, Theorems 7.2 and 9.6. Definition 10.1 illustrates the removal payment for the density score; the multiplier above corresponds to the square-root score.
+- L. Blumrosen and N. Nisan, “Combinatorial Auctions”, in *Algorithmic Game Theory*, Cambridge University Press, 2007, §11.2, pp. 273–275: Figure 11.1 for the allocation, Lemma 11.9 for the incentive characterization, and Lemma 11.10 for the welfare bound. The figure’s printed payment test compares a candidate with every earlier request except bidder $i$’s, including rejected requests. That is not the removal-run payment above.
+- D. Lehmann, L. I. O’Callaghan and Y. Shoham, “Truth revelation in approximately efficient combinatorial auctions”, *Journal of the ACM* 49(5), 2002: Theorem 7.2 gives the square-root welfare bound. Section 10, Definition 10.1 and Theorem 10.2 use the first rival denied because of the winner, with the average-bid-per-good score and no ties. Above, the same removal argument uses the square-root score and resolves ties by fixed priority; §9, Theorem 9.6 gives the sufficient incentive conditions.
