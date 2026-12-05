@@ -17,6 +17,7 @@ import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
+import MathlibExt.MeasureTheory.Measure.Lebesgue.AreaBySections
 
 /-!
 # Three equilibria of random replicator–mutator social dilemmas
@@ -59,10 +60,11 @@ breakpoints are where the parabola crosses the sides of the polygons; their clos
 
 The probability of a payoff event is the area of its image under the change of variables divided
 by `1 - 2 q` (`Measure.addHaar_image_linearMap`). Each area is the integral over `[-1, 0]` of the
-length of the vertical section, `max (g x - f x) 0`, which splits into the integral for a polygon
-minus that for its part below the parabola. On each piece the integrand is a quadratic, and the
-closed forms with `√q` and `√(1 - 2 q)` follow by `linear_combination` from
-`(√(1 - 2 q))² = 1 - 2 q`. Two equilibria for `0 < q ≤ 1 / 2` means, up to a null set,
+length of the vertical section, `max (g x - f x) 0`
+(`MeasureTheory.volume_eq_ofReal_intervalIntegral_of_sections`), which splits into the integral for
+a polygon minus that for its part below the parabola. On each piece the integrand is a quadratic,
+and the closed forms with `√q` and `√(1 - 2 q)` follow by `linear_combination` from `(√q)² = q`
+and `(√(1 - 2 q))² = 1 - 2 q`. Two equilibria for `0 < q ≤ 1 / 2` means, up to a null set,
 `S + q (T - S) > 0`.
 
 ## References
@@ -1090,7 +1092,7 @@ private theorem integral_PD_of_lt (h49 : 4 / 9 < q) :
 
 end PrisonersDilemmaArea
 
-/-! ### Areas as integrals of the lengths of sections -/
+/-! ### Section lengths, measurability and the images of the payoff squares -/
 
 section Sections
 
@@ -1108,41 +1110,6 @@ private theorem max_sub_max_eq (g p f : ℝ) :
       ring
     · rw [min_eq_left h', max_eq_right (by linarith)]
       ring
-
--- The area of a planar set whose vertical sections over `(a, b)` lie between the open and the
--- closed interval from `f x` to `g x`, and which has no point over the outside of `[a, b]`.
-private theorem volume_eq_integral_of_sections {E : Set (ℝ × ℝ)} (hE : MeasurableSet E)
-    {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) {a b : ℝ} (hab : a ≤ b)
-    (h1 : ∀ x ∈ Ioo a b, Ioo (f x) (g x) ⊆ Prod.mk x ⁻¹' E)
-    (h2 : ∀ x ∈ Ioo a b, Prod.mk x ⁻¹' E ⊆ Icc (f x) (g x))
-    (h3 : ∀ x ∉ Icc a b, Prod.mk x ⁻¹' E = ∅) :
-    volume E = ENNReal.ofReal (∫ x in a..b, max (g x - f x) 0) := by
-  have hae : (fun x => volume (Prod.mk x ⁻¹' E)) =ᵐ[volume]
-      (Ioo a b).indicator (fun x => ENNReal.ofReal (max (g x - f x) 0)) := by
-    have hnull : volume ({a, b} : Set ℝ) = 0 := (Set.toFinite _).measure_zero _
-    filter_upwards [measure_eq_zero_iff_ae_notMem.1 hnull] with x hx
-    simp only [mem_insert_iff, mem_singleton_iff, not_or] at hx
-    have hofr : ENNReal.ofReal (g x - f x) = ENNReal.ofReal (max (g x - f x) 0) := by
-      rcases le_total (g x - f x) 0 with h | h
-      · rw [max_eq_right h, ENNReal.ofReal_of_nonpos h, ENNReal.ofReal_zero]
-      · rw [max_eq_left h]
-    by_cases hx' : x ∈ Ioo a b
-    · rw [indicator_of_mem hx']
-      apply le_antisymm
-      · calc volume (Prod.mk x ⁻¹' E) ≤ volume (Icc (f x) (g x)) := measure_mono (h2 x hx')
-          _ = _ := by rw [Real.volume_Icc, hofr]
-      · calc ENNReal.ofReal (max (g x - f x) 0) = volume (Ioo (f x) (g x)) := by
-              rw [Real.volume_Ioo, hofr]
-          _ ≤ _ := measure_mono (h1 x hx')
-    · rw [indicator_of_notMem hx']
-      have : x ∉ Icc a b := fun hc =>
-        hx' ⟨lt_of_le_of_ne hc.1 (Ne.symm hx.1), lt_of_le_of_ne hc.2 hx.2⟩
-      rw [h3 x this, measure_empty]
-  rw [Measure.volume_eq_prod, Measure.prod_apply hE, lintegral_congr_ae hae,
-    lintegral_indicator measurableSet_Ioo, ← ofReal_integral_eq_lintegral_ofReal,
-    intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
-  · exact ((hg.sub hf).max continuous_const).integrableOn_Icc.mono_set Ioo_subset_Icc_self
-  · exact Filter.Eventually.of_forall (fun x => le_max_right _ _)
 
 private theorem measurableSet_threeEquilibriaRegion (q : ℝ) :
     MeasurableSet (threeEquilibriaRegion q) := by
@@ -1251,7 +1218,7 @@ private theorem volume_inter_stagHuntQuadrilateral (hq : 0 < q) (hq1 : q < 1 / 2
       ENNReal.ofReal (∫ x in (-1 : ℝ)..0,
         max (upperSH q x - max (parabola q x) (lowerSH q x)) 0) := by
   rw [stagHuntQuadrilateral_eq]
-  apply volume_eq_integral_of_sections ((measurableSet_threeEquilibriaRegion q).inter
+  apply volume_eq_ofReal_intervalIntegral_of_sections ((measurableSet_threeEquilibriaRegion q).inter
     (measurableSet_image_payoffMap q (isCompact_Icc.prod isCompact_Icc)))
     ((continuous_parabola q).max (continuous_lowerSH q)) (continuous_upperSH q) (by norm_num)
   · intro x hx y hy
@@ -1273,7 +1240,7 @@ private theorem volume_inter_prisonersDilemmaTriangle (hq : 0 < q) (hq1 : q < 1 
       ENNReal.ofReal (∫ x in (-1 : ℝ)..0,
         max (upperPD q x - max (parabola q x) (lineAC q x)) 0) := by
   rw [threeEquilibriaRegion_inter_triangle hq hq1]
-  apply volume_eq_integral_of_sections ((measurableSet_threeEquilibriaRegion q).inter
+  apply volume_eq_ofReal_intervalIntegral_of_sections ((measurableSet_threeEquilibriaRegion q).inter
     (measurableSet_image_payoffMap q (isCompact_Icc.prod isCompact_Icc)))
     ((continuous_parabola q).max (continuous_lineAC q)) (continuous_upperPD q) (by norm_num)
   · intro x hx y hy
@@ -1694,7 +1661,7 @@ private theorem volume_rect_inter_pos {a b : ℝ} (hq1 : q < 1) (hab : a ≤ b) 
     volume (Icc a b ×ˢ Icc (-1) 0 ∩ {p : ℝ × ℝ | 0 < q * p.1 + (1 - q) * p.2}) =
       ENNReal.ofReal (∫ x in a..b, max (0 - max (-1) (-q * x / (1 - q))) 0) := by
   have h1 : 0 < 1 - q := by linarith
-  apply volume_eq_integral_of_sections
+  apply volume_eq_ofReal_intervalIntegral_of_sections
     ((measurableSet_Icc.prod measurableSet_Icc).inter (measurableSet_pos_c q))
     (continuous_const.max (by fun_prop)) continuous_const hab
   · intro x hx y hy
@@ -1721,7 +1688,7 @@ private theorem volume_rect_inter_pos' {a b : ℝ} (hq : 0 < q) (hq1 : q < 1) (h
     volume (Icc a b ×ˢ Icc 0 1 ∩ {p : ℝ × ℝ | 0 < q * p.1 + (1 - q) * p.2}) =
       ENNReal.ofReal (b - a) := by
   have h1 : 0 < 1 - q := by linarith
-  rw [volume_eq_integral_of_sections (f := fun _ => 0) (g := fun _ => 1)
+  rw [volume_eq_ofReal_intervalIntegral_of_sections (f := fun _ => 0) (g := fun _ => 1)
     ((measurableSet_Icc.prod measurableSet_Icc).inter (measurableSet_pos_c q))
     continuous_const continuous_const hab]
   · simp
