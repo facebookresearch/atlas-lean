@@ -64,6 +64,10 @@ Brouwer's fixed-point theorem for products of simplices, by Nash's 1951 argument
 - [Zero tolerance for costs](is-additive-approx-nash-cost-zero-iff-is.md)
 - [Zero tolerance for bimatrix payoffs](is-additive-approx-bimatrix-nash-zero-if.md)
 
+## Matching pennies
+
+- [Matching pennies](matching-pennies.md)
+
 ## Related topics
 
 - [Von Neumann's minimax theorem](../von-neumann-s-minimax-theorem/README.md): the two-player zero-sum case.
