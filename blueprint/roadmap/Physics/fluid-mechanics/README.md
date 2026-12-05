@@ -1,6 +1,6 @@
 # Fluid mechanics
 
-Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, Bernoulli's theorem, Stokes settling, and continuum models of traffic flow with their shocks. Rotating and stratified flows of the ocean and atmosphere, water waves and open-channel hydraulics are under Earth Science.
+Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, Bernoulli's theorem, Stokes settling, and continuum models of traffic flow with their shocks. Rotating and stratified flows of the ocean and atmosphere, water waves and open-channel hydraulics are under Earth Science. Start with the [fluid dynamics curriculum](reynolds-transport-theorem/fluid-dynamics-curriculum.md) for the undergraduate and graduate reading sequence.
 
 - [Bernoulli's theorem along a streamline](bernoulli-s-theorem-along-a-streamline/README.md)
 - [Blade-element momentum theory](blade-element-momentum-theory/README.md)
