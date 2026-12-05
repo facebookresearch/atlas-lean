@@ -92,7 +92,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `A∈C₂`, the bounded operator underlying
+→ C₂` for the second regular coefficient map. For `A∈C₂`, the bounded operator underlying
 `doubleRadonSpatialNormalHom μ ν α A` is `U A U⁻¹`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -140,7 +140,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `x∈C₁`, the operator of the first normal
+→ C₂` for the second regular coefficient map. For `x∈C₁`, the operator of the first normal
 coefficient is `U Q₂(x) U⁻¹`, where `Q₂(x)=regularCoefficientTensor ν β x` is the second
 tensor coefficient.
 
@@ -189,7 +189,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `x∈C₁`, `ξ∈L_R`, the first coefficient
+→ C₂` for the second regular coefficient map. For `x∈C₁`, `ξ∈L_R`, the first coefficient
 sends `ξ` to `U(Q₂(x)(U⁻¹ξ))`, where `Q₂=regularCoefficientTensor ν β`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -299,7 +299,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `x∈M`, the operator of the normal Radon
+→ C₂` for the second regular coefficient map. For `x∈M`, the operator of the normal Radon
 coefficient is `U Q₂(j₁(x)) U⁻¹`, where `Q₂` is the second tensor coefficient and `j₁` the
 first inclusion.
 
@@ -342,7 +342,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `x∈M`, `ξ∈L_R`, the double coefficient
+→ C₂` for the second regular coefficient map. For `x∈M`, `ξ∈L_R`, the double coefficient
 sends `ξ` to `U(Q₂(j₁(x))(U⁻¹ξ))`, with the first coefficient inclusion `j₁` and second
 tensor coefficient `Q₂`.
 
@@ -395,7 +395,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `g∈G`, the first group unitary is the
+→ C₂` for the second regular coefficient map. For `g∈G`, the first group unitary is the
 normal first-coefficient image of `crossedProductTensorGroupUnitary μ α g`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -421,7 +421,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `g∈G`, `ξ∈L_R`, the first unitary sends
+→ C₂` for the second regular coefficient map. For `g∈G`, `ξ∈L_R`, the first unitary sends
 `ξ` to `U(Q₂(V_g)(U⁻¹ξ))`, where `Q₂` is the second tensor coefficient.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -493,7 +493,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `χ∈Γ`, `doubleRadonSecondGroupUnitary μ
+→ C₂` for the second regular coefficient map. For `χ∈Γ`, `doubleRadonSecondGroupUnitary μ
 ν α χ` is the unitary represented by `U Λ_χ U⁻¹`, where `Λ_χ=I_T⊗λ_χ^Γ` is the second
 tensor Haar implementer.
 
@@ -518,7 +518,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `χ∈Γ`, the second group unitary is the
+→ C₂` for the second regular coefficient map. For `χ∈Γ`, the second group unitary is the
 image under `doubleRadonSpatialNormalHom μ ν α` of the second crossed-product Haar unitary
 at `χ`.
 
@@ -546,7 +546,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `χ∈Γ`, `ξ∈L_R`, the second unitary sends
+→ C₂` for the second regular coefficient map. For `χ∈Γ`, `ξ∈L_R`, the second unitary sends
 `ξ` to `U((I_T⊗λ_χ^Γ)(U⁻¹ξ))`, where `λ_χ^Γ` is left Haar translation on `Lp ℂ 2 ν`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -662,7 +662,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `x∈C₁`, `U j₂(x) U⁻¹∈doubleRadonAlgebra
+→ C₂` for the second regular coefficient map. For `x∈C₁`, `U j₂(x) U⁻¹∈doubleRadonAlgebra
 μ ν α`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -685,7 +685,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `g∈G`, `doubleRadonFirstGroupUnitary μ ν
+→ C₂` for the second regular coefficient map. For `g∈G`, `doubleRadonFirstGroupUnitary μ ν
 α g` belongs to `doubleRadonAlgebra μ ν α` as an operator on `L_R`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -711,7 +711,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. for `χ∈Γ`, `doubleRadonSecondGroupUnitary μ
+→ C₂` for the second regular coefficient map. For `χ∈Γ`, `doubleRadonSecondGroupUnitary μ
 ν α χ` belongs to `doubleRadonAlgebra μ ν α`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -733,7 +733,7 @@ Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let 
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
 Assume also that `G` is Hausdorff. Let `U : D ≃ₗᵢ[ℂ] L_R` be the tensor-to-Radon unitary,
 where `L_R=Lp H 2 (radonProd μ ν)` on the Borel topological product `G×Γ`. Write `j₂ : C₁
-→ C₂` for the second regular coefficient map. the operator carrier of `doubleRadonAlgebra
+→ C₂` for the second regular coefficient map. The operator carrier of `doubleRadonAlgebra
 μ ν α` is WOT closed in `B(L_R)`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point

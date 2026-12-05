@@ -9,7 +9,7 @@ predual orbits. Put `T=Completion(H ⊗[ℂ] Lp ℂ 2 μ)` and let `U₀ : T ≃
 `V_g=I_H⊗λ_g`, where `λ_g f =ᵐ[μ] (s ↦ f(g⁻¹s))`. Write `Γ=PontryaginDual G`, with its
 Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let `β` be the
 normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ 2 ν)`.
-for `g∈G`, `χ∈Γ`, the second dual action sends `crossedProductTensorGroupUnitary ν β χ` to
+For `g∈G`, `χ∈Γ`, the second dual action sends `crossedProductTensorGroupUnitary ν β χ` to
 `χ(g)` times that unitary.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point

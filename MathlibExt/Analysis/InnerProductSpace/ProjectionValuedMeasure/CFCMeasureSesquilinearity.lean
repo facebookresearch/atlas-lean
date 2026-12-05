@@ -36,7 +36,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- **Addition in the first CFC coefficient vector.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g₁,g₂,h ∈ H`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g₁,g₂,h ∈ H`,
 `μ_(g₁+g₂,h)=μ_(g₁,h)+μ_(g₂,h)` as regular complex measures. -/
 theorem normalCFCCoefficientMeasure_add_left (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g₁ g₂ h : H) :
@@ -53,7 +53,7 @@ theorem normalCFCCoefficientMeasure_add_left (T : H →L[ℂ] H) (hT : IsStarNor
 /-- **Complex linearity in the first coefficient vector.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `c : ℂ` and `g,h ∈ H`,
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `c : ℂ` and `g,h ∈ H`,
 `μ_(c • g,h)=c • μ_(g,h)`. -/
 theorem normalCFCCoefficientMeasure_smul_left (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (c : ℂ) (g h : H) :
@@ -70,7 +70,7 @@ theorem normalCFCCoefficientMeasure_smul_left (T : H →L[ℂ] H) (hT : IsStarNo
 /-- **Addition in the second CFC coefficient vector.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g,h₁,h₂ ∈ H`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g,h₁,h₂ ∈ H`,
 `μ_(g,h₁+h₂)=μ_(g,h₁)+μ_(g,h₂)`. -/
 theorem normalCFCCoefficientMeasure_add_right (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h₁ h₂ : H) :
@@ -87,7 +87,7 @@ theorem normalCFCCoefficientMeasure_add_right (T : H →L[ℂ] H) (hT : IsStarNo
 /-- **Conjugate linearity in the second coefficient vector.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `c : ℂ` and `g,h ∈ H`,
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `c : ℂ` and `g,h ∈ H`,
 `μ_(g,c • h)=conj(c) • μ_(g,h)`. -/
 theorem normalCFCCoefficientMeasure_smul_right (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (c : ℂ) (g h : H) :
@@ -104,7 +104,7 @@ theorem normalCFCCoefficientMeasure_smul_right (T : H →L[ℂ] H) (hT : IsStarN
 /-- **Zero first vector of a CFC coefficient measure.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `h ∈ H`, `μ_(0,h)=0`. -/
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `h ∈ H`, `μ_(0,h)=0`. -/
 theorem normalCFCCoefficientMeasure_zero_left (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (h : H) :
     normalCFCCoefficientMeasure T hT 0 h = 0 := by
@@ -119,7 +119,7 @@ theorem normalCFCCoefficientMeasure_zero_left (T : H →L[ℂ] H) (hT : IsStarNo
 /-- **Zero second vector of a CFC coefficient measure.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g ∈ H`, `μ_(g,0)=0`. -/
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g ∈ H`, `μ_(g,0)=0`. -/
 theorem normalCFCCoefficientMeasure_zero_right (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g : H) :
     normalCFCCoefficientMeasure T hT g 0 = 0 := by

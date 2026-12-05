@@ -91,7 +91,7 @@ theorem bilateralReindexSeq_norm (e : ℤ ≃ ℤ)
 
 /-- **Linear integer-coordinate reindexing.** Let `𝕜` be real or complex and `G` a normed
 inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)` for the right
-bilateral shift. for `e : ℤ ≃ ℤ`, `bilateralReindexLinear e : L →ₗ[𝕜] L` acts by `x(n) ↦
+bilateral shift. For `e : ℤ ≃ ℤ`, `bilateralReindexLinear e : L →ₗ[𝕜] L` acts by `x(n) ↦
 x(e(n))`. -/
 def bilateralReindexLinear (e : ℤ ≃ ℤ) :
     lp (fun _ : ℤ ↦ G) 2 →ₗ[𝕜] lp (fun _ : ℤ ↦ G) 2 where
@@ -200,7 +200,7 @@ noncomputable def bilateralShift :
 omit hG in
 /-- **Coordinates of the right bilateral shift.** Let `𝕜` be real or complex and `G` a normed
 inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)` for the right
-bilateral shift. for `x ∈ L` and `n : ℤ`, `bilateralShift x n=x(n-1)`. -/
+bilateral shift. For `x ∈ L` and `n : ℤ`, `bilateralShift x n=x(n-1)`. -/
 @[simp]
 theorem bilateralShift_apply
     (x : lp (fun _ : ℤ ↦ G) 2) (n : ℤ) :
@@ -211,7 +211,7 @@ theorem bilateralShift_apply
 omit hG in
 /-- **Right shift of an integer singleton.** Let `𝕜` be real or complex and `G` a normed
 inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)` for the right
-bilateral shift. for `n : ℤ`, `g ∈ G`, `S(single_n g)=single_(n+1) g`. -/
+bilateral shift. For `n : ℤ`, `g ∈ G`, `S(single_n g)=single_(n+1) g`. -/
 @[simp]
 theorem bilateralShift_single (n : ℤ) (g : G) :
     bilateralShift (𝕜 := 𝕜)
@@ -235,7 +235,7 @@ theorem bilateralShift_single (n : ℤ) (g : G) :
 omit hG in
 /-- **Square-summable norm preserved by the bilateral shift.** Let `𝕜` be real or complex and
 `G` a normed inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)`
-for the right bilateral shift. for every `x ∈ L`, `‖Sx‖₂=‖x‖₂`, including the zero-space
+for the right bilateral shift. For every `x ∈ L`, `‖Sx‖₂=‖x‖₂`, including the zero-space
 case. -/
 theorem bilateralShift_norm (x : lp (fun _ : ℤ ↦ G) 2) :
     ‖bilateralShift (𝕜 := 𝕜) x‖ = ‖x‖ := by
@@ -266,7 +266,7 @@ private theorem adjoint_bilateralShift_eq_inverse :
 /-- **Coordinate action of the bilateral-shift adjoint.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)` for the
 right bilateral shift. Assume `G` is complete, so the Hilbert adjoint on `L` is defined.
-for `x ∈ L` and `n : ℤ`, `(S*x)(n)=x(n+1)`. -/
+For `x ∈ L` and `n : ℤ`, `(S*x)(n)=x(n+1)`. -/
 @[simp]
 theorem adjoint_bilateralShift_apply
     (x : lp (fun _ : ℤ ↦ G) 2) (n : ℤ) :
@@ -278,7 +278,7 @@ theorem adjoint_bilateralShift_apply
 /-- **Left singleton shift under the bilateral adjoint.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)` for the
 right bilateral shift. Assume `G` is complete, so the Hilbert adjoint on `L` is defined.
-for `n : ℤ`, `g ∈ G`, `S*(single_n g)=single_(n-1) g`. -/
+For `n : ℤ`, `g ∈ G`, `S*(single_n g)=single_(n-1) g`. -/
 @[simp]
 theorem adjoint_bilateralShift_single (n : ℤ) (g : G) :
     star (bilateralShift (𝕜 := 𝕜) (G := G))
@@ -336,7 +336,7 @@ theorem bilateralShift_comp_adjoint_bilateralShift :
 /-- **Unitarity of the vector-valued bilateral shift.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. Write `L=lp (fun _ : ℤ => G) 2` and `Sx(n)=x(n-1)` for the
 right bilateral shift. Assume `G` is complete, so the Hilbert adjoint on `L` is defined.
-the bounded operator `S` lies in the unitary group of `B(L)`, with `S*S=SS*=I_L`. -/
+The bounded operator `S` lies in the unitary group of `B(L)`, with `S*S=SS*=I_L`. -/
 theorem bilateralShift_mem_unitary :
     bilateralShift (𝕜 := 𝕜) (G := G) ∈
       unitary (lp (fun _ : ℤ ↦ G) 2 →L[𝕜]

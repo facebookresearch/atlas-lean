@@ -36,6 +36,7 @@ variable (R : Type u) [CommRing R]
 variable (M : Type v) [AddCommGroup M] [Module R M]
 
 local notation "E" => ExteriorAlgebra R M
+local notation "ε" => (algebraMapInv : E →ₐ[R] R)
 
 /-- The actual reduced primitive map on the exterior algebra. -/
 def primitiveEquation : E →ₗ[R] E ⊗[R] E :=
@@ -55,10 +56,10 @@ theorem primitiveEquation_eq_zero_iff (a : E) :
       change coproduct R M a = _
       simpa only [add_comm] using sub_eq_zero.mp h
     apply Coalgebra.IsSkewPrimitiveElem.of_comul_eq_tmul_add_tmul
-    · change augmentation R M (1 : E) = 1
-      exact map_one (augmentation R M)
-    · change augmentation R M (1 : E) = 1
-      exact map_one (augmentation R M)
+    · change ε (1 : E) = 1
+      exact map_one (ε)
+    · change ε (1 : E) = 1
+      exact map_one (ε)
     · exact hΔ
   · intro h
     rw [primitiveEquation_apply]

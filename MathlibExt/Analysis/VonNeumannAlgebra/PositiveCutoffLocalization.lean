@@ -41,7 +41,7 @@ variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complete
 
 /-- **Positive-threshold cutoff lies in the bounding projection.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. For positive `a∈M`
-and `r : ℝ`, put `p_r(a)=s((a-rI)⁺)`, the support of the positive part. if `e∈M` is a star
+and `r : ℝ`, put `p_r(a)=s((a-rI)⁺)`, the support of the positive part. If `e∈M` is a star
 projection, `a≤e` and `r>0`, then `p_r(a)≤e`. -/
 theorem positiveCutoffProjection_le_projection (M : VonNeumannAlgebra H)
     (a : PositiveElement M) (e : M) (he : IsStarProjection e) (r : ℝ) (hr : 0 < r)
@@ -64,7 +64,7 @@ theorem positiveCutoffProjection_le_projection (M : VonNeumannAlgebra H)
 
 /-- **Nonzero localized cutoff with its scalar threshold.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. For positive `a∈M` and `r :
-ℝ`, put `p_r(a)=s((a-rI)⁺)`, the support of the positive part. if `a≠0` and `a≤e` for a
+ℝ`, put `p_r(a)=s((a-rI)⁺)`, the support of the positive part. If `a≠0` and `a≤e` for a
 star projection `e`, there exists `t>0` with `p_t(a)≠0`, `p_t(a)≤e` and `t • p_t(a)≤a`. -/
 theorem exists_positiveCutoffProjection_below_projection (M : VonNeumannAlgebra H)
     (a : PositiveElement M) (e : M) (he : IsStarProjection e)

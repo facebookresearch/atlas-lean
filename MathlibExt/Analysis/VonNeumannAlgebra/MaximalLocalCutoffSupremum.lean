@@ -96,7 +96,7 @@ complete complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. 
 ℂ` be a positive bounded complex-linear functional for the spectral orders. Let `S` be the
 constructed maximal set of pairwise orthogonal nonzero star projections, each admitting a
 vector `ξ` with `Re ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`.
-the element `s=maximalLocalCutoffSupremum M ψ` is the least upper bound of the range of
+The element `s=maximalLocalCutoffSupremum M ψ` is the least upper bound of the range of
 finite cutoffs `P_t`. -/
 theorem maximalLocalCutoffSupremum_isLUB (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -114,7 +114,7 @@ theorem maximalLocalCutoffSupremum_isLUB (M : VonNeumannAlgebra H) :
 and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. for
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. For
 `s=maximalLocalCutoffSupremum M ψ`, `‖s‖≤1`. -/
 theorem maximalLocalCutoffSupremum_norm_le_one (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -130,7 +130,7 @@ theorem maximalLocalCutoffSupremum_norm_le_one (M : VonNeumannAlgebra H) :
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. for
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. For
 `s=maximalLocalCutoffSupremum M ψ`, `s≤I_M` in the spectral order. -/
 theorem maximalLocalCutoffSupremum_le_one (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M

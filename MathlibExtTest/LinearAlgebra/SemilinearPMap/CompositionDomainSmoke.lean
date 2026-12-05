@@ -14,10 +14,10 @@ public meta import Lean.Elab.Tactic.Omega
 /-!
 # Partial composition over the natural-number semiring
 
-Doubling is defined on2ℕ and tripling on3ℕ. Their natural composite is defined
-on6ℕ:2 is admitted by the inner domain but its image4 misses the outer domain,
-and3 is admitted by the outer domain but misses the inner domain. Restricting
-only the doubler to3ℕ has the same domain while retaining a different value.
+Doubling is defined on 2ℕ and tripling on 3ℕ. Their natural composite is defined
+on 6ℕ: 2 is admitted by the inner domain but its image 4 misses the outer domain,
+and 3 is admitted by the outer domain but misses the inner domain. Restricting
+only the doubler to 3ℕ has the same domain while retaining a different value.
 The zero vector remains in the natural domain and has its actual zero value.
 -/
 

@@ -54,7 +54,7 @@ noncomputable def unitRangeCompression
 /-- **Included-vector value of rectangular support compression.** Let `A` be a unital semiring
 with a complex algebra structure and star-ring involution, `H₀,H₁` complete complex
 Hilbert spaces, `σ_i : A →⋆ₙₐ[ℂ] B(H_i)` possibly nonunital representations, and `T : H₀
-→L[ℂ] H₁`. Put `p_i=σ_i(1)` and `C : range p₀ → range p₁`, `Cx=p₁(Tx)`. for `x ∈ range
+→L[ℂ] H₁`. Put `p_i=σ_i(1)` and `C : range p₀ → range p₁`, `Cx=p₁(Tx)`. For `x ∈ range
 p₀`, the vector of `H₁` underlying `unitRangeCompression σ₀ σ₁ T x` is `p₁(Tx)`. -/
 @[simp]
 theorem unitRangeCompression_apply
@@ -66,7 +66,7 @@ theorem unitRangeCompression_apply
 /-- **Factorization of a supported intertwining defect.** Let `A` be a unital semiring with a
 complex algebra structure and star-ring involution, `H₀,H₁` complete complex Hilbert
 spaces, `σ_i : A →⋆ₙₐ[ℂ] B(H_i)` possibly nonunital representations, and `T : H₀ →L[ℂ]
-H₁`. Put `p_i=σ_i(1)` and `C : range p₀ → range p₁`, `Cx=p₁(Tx)`. let `σ_i^p` denote
+H₁`. Put `p_i=σ_i(1)` and `C : range p₀ → range p₁`, `Cx=p₁(Tx)`. Let `σ_i^p` denote
 `unitRangeStarAlgHom σ_i`. For `a ∈ A`, `C σ₀^p(a)-σ₁^p(a) C = p₁(Tσ₀(a)-σ₁(a)T)|_(range
 p₀)`, with codomain `range p₁`. -/
 theorem unitRangeCompression_intertwining
@@ -109,7 +109,7 @@ theorem unitRangeCompression_intertwining
 /-- **Compactness passes to the represented-support defect.** Let `A` be a unital semiring
 with a complex algebra structure and star-ring involution, `H₀,H₁` complete complex
 Hilbert spaces, `σ_i : A →⋆ₙₐ[ℂ] B(H_i)` possibly nonunital representations, and `T : H₀
-→L[ℂ] H₁`. Put `p_i=σ_i(1)` and `C : range p₀ → range p₁`, `Cx=p₁(Tx)`. for `a ∈ A`, if
+→L[ℂ] H₁`. Put `p_i=σ_i(1)` and `C : range p₀ → range p₁`, `Cx=p₁(Tx)`. For `a ∈ A`, if
 `Tσ₀(a)-σ₁(a)T` is compact, then `C σ₀^p(a)-σ₁^p(a) C` is compact, where
 `σ_i^p=unitRangeStarAlgHom σ_i`. -/
 theorem unitRangeCompression_intertwining_compact

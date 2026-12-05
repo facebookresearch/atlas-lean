@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.LinearAlgebra.Matrix.CirculantDetFour
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqBasicMembers
+import Mathlib.Tactic.Ring
 
 /-!
 # Tests for the four-by-four circulant determinant
@@ -52,11 +53,11 @@ example :
     funext r
     by_cases hr : r = 0 <;> norm_num [y, hr, Fin.sum_univ_four, Pi.single_apply, Prod.mk.injEq]
   have hdiag (c : ℂ) : circulantDetFour (Pi.single 0 c) = c ^ 4 := by
-    have hm : Matrix.circulant (Pi.single 0 c : Fin 4 → ℂ) = Matrix.diagonal (fun _ => c) := by
-      ext r s
-      simp [Matrix.circulant_apply, Matrix.diagonal_apply, Pi.single_apply, sub_eq_zero]
-    rw [circulantDetFour, hm, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
-      Fintype.card_fin]
+    have hv : (Pi.single 0 c : Fin 4 → ℂ) = ![c, 0, 0, 0] := by
+      funext r
+      fin_cases r <;> simp
+    rw [hv, circulantDetFour_eq]
+    ring
   simp only [h, hdiag]
   rw [Finset.prod_pow]
   congr 1
@@ -67,3 +68,62 @@ example :
       _ = _ := by norm_num [Complex.I_sq]
   norm_num [Fin.prod_univ_four, Complex.I_sq, h₃, ← sub_eq_add_neg,
     mul_left_comm (2 + Complex.I) 1, ← mul_assoc, mul_assoc (3 : ℂ), hpair]
+
+private theorem det_eq_prod_of_blocks (a : Fin 4 × Fin 4 → ℂ) (b : Fin 4 → Fin 4 → ℂ)
+    (hb : ∀ k r : Fin 4, (∑ s : Fin 4, Complex.I ^ (k.val * s.val) * a (r, s)) = b k r) :
+    (Matrix.circulant a).det = ∏ k : Fin 4, circulantDetFour (b k) := by
+  rw [c4Sq_groupDet_eq_prod_circulantDetFour]
+  simp only [hb]
+
+-- The identity minus the all-ones matrix has eigenvalues −15 and 1.
+example :
+    (Matrix.circulant (fun p : Fin 4 × Fin 4 =>
+      (if p = (0, 0) then (1 : ℂ) else 0) - 1)).det = -15 := by
+  rw [det_eq_prod_of_blocks _ ![![-3, -4, -4, -4], ![1, 0, 0, 0], ![1, 0, 0, 0], ![1, 0, 0, 0]]]
+  · norm_num [Fin.prod_univ_four, circulantDetFour_eq]
+  · intro k r
+    fin_cases k <;> fin_cases r <;> norm_num [Fin.sum_univ_four]
+
+-- Both real blocks at m = 0 have determinant 64; both complex blocks have determinant 4.
+example :
+    (Matrix.circulant (fun p : Fin 4 × Fin 4 =>
+      (![![2, 0, 1, 0], ![0, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 0]] p.1 p.2 : ℂ))).det =
+      65536 := by
+  rw [det_eq_prod_of_blocks _
+    ![![3, 0, 1, 0], ![1, 0, Complex.I, 0], ![3, 0, -1, 0], ![1, 0, -Complex.I, 0]]]
+  · norm_num [Fin.prod_univ_four, circulantDetFour_eq]
+    ring_nf
+    norm_num
+  · intro k r
+    fin_cases k <;> fin_cases r <;> norm_num [Fin.sum_univ_four]
+
+-- Here the real blocks have determinants −64 and 64; the complex blocks have determinant 4.
+example :
+    (Matrix.circulant (fun p : Fin 4 × Fin 4 =>
+      (![![1, 0, 0, 0], ![0, -1, 0, -1], ![0, 0, 0, -1], ![-1, 0, -1, 0]] p.1 p.2 : ℂ))).det =
+      -65536 := by
+  rw [det_eq_prod_of_blocks _
+    ![![1, -2, -1, -2], ![1, 0, Complex.I, 0], ![1, 2, 1, -2], ![1, 0, -Complex.I, 0]]]
+  · norm_num [Fin.prod_univ_four, circulantDetFour_eq]
+    ring_nf
+    norm_num
+  · intro k r
+    fin_cases k <;> fin_cases r <;> norm_num [Fin.sum_univ_four]
+
+-- The zero-frequency block has row sum zero, so the whole determinant vanishes.
+example :
+    (Matrix.circulant (fun p : Fin 4 × Fin 4 =>
+      (![![1, 0, 1, 0], ![0, 0, -1, -1], ![0, 0, 0, 0], ![0, 0, 0, 0]] p.1 p.2 : ℂ))).det = 0 := by
+  rw [det_eq_prod_of_blocks _
+    ![![2, -2, 0, 0], ![0, 1 + Complex.I, 0, 0], ![2, 0, 0, 0], ![0, 1 - Complex.I, 0, 0]]]
+  · norm_num [Fin.prod_univ_four, circulantDetFour_eq]
+  · intro k r
+    fin_cases k <;> fin_cases r <;> norm_num [Fin.sum_univ_four, sub_eq_add_neg, add_comm]
+
+example :
+    (-15 : ℤ) ∈ integerGroupDeterminants (Fin 4 × Fin 4) ∧
+      (-196608 : ℤ) ∈ integerGroupDeterminants (Fin 4 × Fin 4) ∧
+      (-327680 : ℤ) ∈ integerGroupDeterminants (Fin 4 × Fin 4) ∧
+      (-131072 : ℤ) ∈ integerGroupDeterminants (Fin 4 × Fin 4) := by
+  simpa only [Int.reduceNeg, Int.reducePow, Int.reduceMul, Int.reduceAdd, Int.reduceSub] using
+    c4Sq_integerGroupDeterminants_basic_members (-1)

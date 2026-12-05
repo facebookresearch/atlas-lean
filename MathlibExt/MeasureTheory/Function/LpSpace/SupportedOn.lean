@@ -38,7 +38,7 @@ variable {E : Type w} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
 /-- **Lp submodule of almost-everywhere supported functions.** Let `X` be measurable, `μ` any
-measure, `𝕜` a normed field and `E` a normed `𝕜`-space. for any exponent `p∈[0,∞]` and set
+measure, `𝕜` a normed field and `E` a normed `𝕜`-space. For any exponent `p∈[0,∞]` and set
 `s⊆X`, `Lp.supportedOn μ s={f∈Lp E p μ : f(x)=0 almost everywhere outside s}`.
 Measurability of `s` is not required for the carrier. -/
 def Lp.supportedOn (mu : Measure X) (s : Set X) : Submodule 𝕜 (Lp E p mu) where
@@ -60,13 +60,13 @@ def Lp.supportedOn (mu : Measure X) (s : Set X) : Submodule 𝕜 (Lp E p mu) whe
 
 omit [Fact (1 ≤ p)] in
 /-- **Membership in an almost-everywhere supported Lp subspace.** Let `X` be measurable, `μ`
-any measure, `𝕜` a normed field and `E` a normed `𝕜`-space. for any exponent `p∈[0,∞]`,
+any measure, `𝕜` a normed field and `E` a normed `𝕜`-space. For any exponent `p∈[0,∞]`,
 `f∈Lp.supportedOn μ s` exactly when `f(x)=0` for `μ`-almost every `x` outside `s`. -/
 theorem Lp.mem_supportedOn (mu : Measure X) (s : Set X) (f : Lp E p mu) :
     f ∈ Lp.supportedOn (𝕜 := 𝕜) mu s ↔ ∀ᵐ x ∂mu, x ∉ s → f x = 0 := Iff.rfl
 
 /-- **Supported Lp subspace as a complement-restriction kernel.** Let `X` be measurable, `μ`
-any measure, `𝕜` a normed field and `E` a normed `𝕜`-space. if `p≥1` and `s` is
+any measure, `𝕜` a normed field and `E` a normed `𝕜`-space. If `p≥1` and `s` is
 measurable, `Lp.supportedOn μ s` equals the kernel of the bounded restriction map to `sᶜ`,
 with measure `μ.restrict sᶜ`. -/
 theorem Lp.supportedOn_eq_ker_restrict (mu : Measure X) (s : Set X) (hs : MeasurableSet s) :
@@ -86,7 +86,7 @@ theorem Lp.supportedOn_eq_ker_restrict (mu : Measure X) (s : Set X) (hs : Measur
     exact (ae_restrict_iff' hs.compl).1 hf'
 
 /-- **Norm-closed support subspace for a measurable set.** Let `X` be measurable, `μ` any
-measure, `𝕜` a normed field and `E` a normed `𝕜`-space. if `p≥1` and `s` is measurable,
+measure, `𝕜` a normed field and `E` a normed `𝕜`-space. If `p≥1` and `s` is measurable,
 `Lp.supportedOn μ s` is closed in `Lp E p μ`. No completeness of `E` or finiteness of `μ`
 is assumed. -/
 theorem Lp.isClosed_supportedOn (mu : Measure X) (s : Set X) (hs : MeasurableSet s) :
@@ -95,7 +95,7 @@ theorem Lp.isClosed_supportedOn (mu : Measure X) (s : Set X) (hs : MeasurableSet
   exact (LpToLpRestrictCLM X E 𝕜 mu p sᶜ).isClosed_ker
 
 /-- **Closed Lp support carrier with its inherited norm.** Let `X` be measurable, `μ` any
-measure, `𝕜` a normed field and `E` a normed `𝕜`-space. for `p≥1` and measurable `s`,
+measure, `𝕜` a normed field and `E` a normed `𝕜`-space. For `p≥1` and measurable `s`,
 `Lp.closedSupportedOn μ s` bundles the submodule of functions vanishing almost everywhere
 off `s` as a closed submodule. -/
 def Lp.closedSupportedOn (mu : Measure X) (s : Set X) (hs : MeasurableSet s) :
@@ -103,7 +103,7 @@ def Lp.closedSupportedOn (mu : Measure X) (s : Set X) (hs : MeasurableSet s) :
   ⟨Lp.supportedOn mu s, Lp.isClosed_supportedOn mu s hs⟩
 
 /-- **Values of the closed support carrier.** Let `X` be measurable, `μ` any measure, `𝕜` a
-normed field and `E` a normed `𝕜`-space. for `p≥1`, measurable `s` and `f∈Lp E p μ`,
+normed field and `E` a normed `𝕜`-space. For `p≥1`, measurable `s` and `f∈Lp E p μ`,
 membership in `Lp.closedSupportedOn μ s` is equivalent to almost-everywhere vanishing
 outside `s`. -/
 theorem Lp.mem_closedSupportedOn (mu : Measure X) (s : Set X) (hs : MeasurableSet s)

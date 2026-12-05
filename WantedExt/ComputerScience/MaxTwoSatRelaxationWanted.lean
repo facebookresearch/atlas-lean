@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatRelaxation
+public import CSLibExt.Algorithms.Lean.Approximation.MaxTwoSatSignedObjective
 
 /-!
 # The optimal value of the MAX-2SAT semidefinite relaxation
@@ -23,13 +23,6 @@ its relaxation, not the guarantee for the subsequent hyperplane rounding algorit
 namespace Cslib.Algorithms.SAT.MaxSAT.GoemansWilliamson.Instance
 
 variable {n : ℕ} {ι : Type*} [Fintype ι]
-
-/-- At signed rank-one matrices, the quadratic objective is the satisfied clause weight.
-The Boolean assignment reads a variable as true exactly when its sign equals the reference. -/
-public theorem_wanted sdpObjective_sign_eq_satisfiedWeight (F : Instance n ι)
-    (y : Option (Fin n) → ℝ) (a : Fin n → Bool) (hy : ∀ i, y i = 1 ∨ y i = -1)
-    (ha : ∀ i, a i = true ↔ y (some i) = y none) :
-    F.sdpObjective (fun i j => y i * y j) = F.satisfiedWeight a
 
 /-- The relaxation attains its optimal value over unit families in dimension `n + 1`, and
 this value upper-bounds the total satisfied weight of every Boolean assignment. -/

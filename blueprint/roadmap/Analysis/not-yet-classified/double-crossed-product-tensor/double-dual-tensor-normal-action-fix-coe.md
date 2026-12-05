@@ -9,7 +9,7 @@ T ≃ₗᵢ[ℂ] Lp H 2 μ` send `ξ⊗f` to the L² class represented μ-almost
 by `Q_x` and `V_g=I_H⊗λ_g`, where `λ_g f =ᵐ[μ] (s ↦ f(g⁻¹s))`. Write `Γ=PontryaginDual G`,
 with its Borel measurable structure, and let `ν` be a regular Haar measure on `Γ`. Let `β`
 be the normal character action on `C₁`, and set `C₂=C₁⋊_β Γ` on `D=Completion(T ⊗[ℂ] Lp ℂ
-2 ν)`. for `g∈G` and `x∈C₁`, the second dual action fixes `j₂(x)`, where
+2 ν)`. For `g∈G` and `x∈C₁`, the second dual action fixes `j₂(x)`, where
 `j₂=crossedProductTensorCoefficient ν β : C₁ → C₂`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point

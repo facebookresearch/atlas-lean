@@ -378,6 +378,25 @@ theorem log_mul_log_one_sub_eq_iff {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
 function of a real number `κ` of hash functions. -/
 noncomputable def expApprox (m n : ℕ) (κ : ℝ) : ℝ := (1 - Real.exp (-κ * n / m)) ^ κ
 
+-- For a nonnegative real number `κ` of hash functions, the approximation lies in `[0, 1]` (the
+-- quotient by `m` is `0` when `m = 0`).
+theorem expApprox_nonneg_le_one {κ : ℝ} (hκ : 0 ≤ κ) (m n : ℕ) :
+    0 ≤ expApprox m n κ ∧ expApprox m n κ ≤ 1 := by
+  unfold expApprox
+  have hκn : 0 ≤ κ * n := mul_nonneg hκ (Nat.cast_nonneg n)
+  have hx : -κ * n / m ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (by linarith [neg_mul κ (n : ℝ)]) (Nat.cast_nonneg m)
+  have h1 := Real.exp_le_one_iff.mpr hx
+  have h2 := Real.exp_pos (-κ * n / m)
+  exact ⟨Real.rpow_nonneg (by linarith) _, Real.rpow_le_one (by linarith) (by linarith) hκ⟩
+
+-- For a natural number `h` of hash functions, the approximation is the natural power
+-- `(1 - exp (-(h n / m))) ^ h`.
+theorem expApprox_natCast_eq (m n h : ℕ) :
+    expApprox m n h = (1 - Real.exp (-(h * n / m))) ^ h := by
+  unfold expApprox
+  rw [Real.rpow_natCast, neg_mul, neg_div]
+
 /-- At `κ = (m / n) log 2` half of the bits are expected to be set and the approximation is
 `(1 / 2) ^ κ`. -/
 theorem expApprox_at_optimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
@@ -420,6 +439,38 @@ theorem expApprox_optimal {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ 
     ring
   rw [this]
   exact div_le_div_of_nonneg_right (by linarith) hr0.le
+
+-- The minimiser of `expApprox_optimal` is the only one: on real `κ > 0`, the approximation takes
+-- its minimum value only at `κ = (m / n) log 2`.
+theorem eq_of_expApprox_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ)
+    (heq : expApprox m n κ = expApprox m n (m / n * Real.log 2)) :
+    κ = m / n * Real.log 2 := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  set t : ℝ := Real.exp (-κ * n / m) with ht
+  have ht0 : 0 < t := Real.exp_pos _
+  have ht1 : t < 1 := by
+    rw [ht, Real.exp_lt_one_iff]
+    have : 0 < κ * n / m := by positivity
+    linarith [show -κ * n / m = -(κ * n / m) by ring]
+  have hlogt : Real.log t = -κ * n / m := by rw [ht, Real.log_exp]
+  rw [expApprox_at_optimum hm hn, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 1 / 2), one_div,
+    Real.log_inv, expApprox, ← ht, Real.rpow_def_of_pos (by linarith), Real.exp_eq_exp] at heq
+  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := by
+    have hκ' : κ = -Real.log t * m / n := by
+      rw [hlogt]
+      field_simp
+    rw [hκ'] at heq
+    have h2 : Real.log (1 - t) * (-Real.log t * m / n) * (n / m) =
+        -Real.log 2 * (m / n * Real.log 2) * (n / m) := by rw [heq]
+    field_simp at h2
+    linarith
+  have hhalf : t = 1 / 2 := (log_mul_log_one_sub_eq_iff ht0 ht1).1 hprod
+  have hlog : -κ * n / m = -Real.log 2 := by
+    rw [← hlogt, hhalf, one_div, Real.log_inv]
+  field_simp at hlog
+  field_simp
+  linarith
 
 end OptimalK
 

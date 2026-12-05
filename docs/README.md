@@ -37,7 +37,11 @@ into detail.
 
 ## Records and guides
 
+- [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
   courses, books and papers to the graph.
+- [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
+- [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
+- Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.

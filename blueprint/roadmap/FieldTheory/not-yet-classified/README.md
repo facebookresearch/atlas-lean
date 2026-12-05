@@ -9,4 +9,3 @@ Topics added since this subject's fields were last revised.
 - [Extending a multiplicative assignment on generators to an algebra map](exists-alg-hom-adjoin-apply-eq-of-is-alg.md)
 - [Hilbert's Theorem 90 for Galois extensions, in cocycle form](is-mul-coboundary-of-is-mul-cocycle-of-i.md)
 - [Semilinear Descent](exists-basis-base-change-forall-apply-eq.md)
-- [Finite-Galois self-tensor decomposition](tensor-product-decomposition/README.md)

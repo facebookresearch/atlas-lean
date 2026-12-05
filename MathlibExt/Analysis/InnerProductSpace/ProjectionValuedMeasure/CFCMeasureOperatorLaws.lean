@@ -41,7 +41,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- **Total mass of a normal CFC coefficient measure.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g,h ∈ H`, `μ_(g,h)(K)=⟨h,g⟩`. -/
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g,h ∈ H`, `μ_(g,h)(K)=⟨h,g⟩`. -/
 theorem normalCFCCoefficientMeasure_univ (T : H →L[ℂ] H) (hT : IsStarNormal T) (g h : H) :
     (normalCFCCoefficientMeasure T hT g h : ComplexMeasure (spectrum ℂ T)) univ = ⟪h, g⟫_ℂ := by
   let mu := normalCFCCoefficientMeasure T hT g h
@@ -65,7 +65,7 @@ space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
 `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K`, let `P_s` be the
 bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and set `P_s=0` for
-nonmeasurable `s`. for every set `s ⊆ K`, `P_s*=P_s`, including the zero value for
+nonmeasurable `s`. For every set `s ⊆ K`, `P_s*=P_s`, including the zero value for
 nonmeasurable `s`. -/
 theorem normalCFCCoefficientOperator_isSelfAdjoint (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) : IsSelfAdjoint (normalCFCCoefficientOperator T hT s) := by

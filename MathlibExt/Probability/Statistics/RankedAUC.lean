@@ -176,13 +176,9 @@ private theorem weighted_area {n : ℕ} (r : Equiv.Perm (Fin n)) (s : Sample n) 
       w * ((s.val.card + 1 : ℝ) / (2 * (n - s.val.card : ℝ))) := by
   have hm : (s.val.card : ℝ) ≠ 0 := by exact_mod_cast s.property.1.ne'
   have hn : (n : ℝ) - s.val.card ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast s.property.2.ne')
-  have hr : (∑ i, ((i.val : ℝ) + 1) *
-      ((if r i ∈ s.val then w else 0) / (s.val.card * (n - s.val.card : ℝ)))) =
-      (∑ i, if r i ∈ s.val then (i.val : ℝ) + 1 else 0) * w /
-        (s.val.card * (n - s.val.card : ℝ)) := by
-    rw [sum_mul, sum_div]
-    exact sum_congr rfl fun i _ => by by_cases h : r i ∈ s.val <;> simp [h, mul_div_assoc]
-  rw [hr, area_eq_rank_sum]
+  simp_rw [← mul_div_assoc]
+  rw [← sum_div, area_eq_rank_sum]
+  simp_rw [mul_ite_zero, ← Finset.sum_filter, ← Finset.sum_mul]
   field_simp
   ring
 
@@ -210,11 +206,7 @@ theorem expected_eq_rank_sum_of_fixed_size (μ : Convexity.StdSimplex ℝ Ω) (S
     by_cases hw : μ.weights ω = 0
     · simp [hw]
     rw [area_eq_rank_sum, h ω hw]
-    have e : (∑ i, ((i.val : ℝ) + 1) * (if r i ∈ (S ω).val then μ.weights ω else 0)) =
-        μ.weights ω * (∑ i, if r i ∈ (S ω).val then (i.val : ℝ) + 1 else 0) := by
-      rw [mul_sum]
-      exact sum_congr rfl fun i _ => by by_cases hi : r i ∈ (S ω).val <;> simp [hi, mul_comm]
-    rw [e]
+    simp_rw [mul_ite_zero, ← Finset.sum_filter, ← Finset.sum_mul]
     dsimp [c, d]
     ring
   unfold expected membership

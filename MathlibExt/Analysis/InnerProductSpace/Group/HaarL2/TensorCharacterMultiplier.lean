@@ -138,7 +138,7 @@ def characterMultiplierTensorRepresentation :
 /-- **Operator value of the tensor character unitary.** Let `G` be a locally compact
 topological group with its Borel structure, `μ` a regular measure and `H` a complete
 complex Hilbert space. Let `U_χξ(s)=χ(s) • ξ(s)` on `Lp H 2 μ`, with compact-open topology
-on the character group. for `T=Completion(H⊗Lp ℂ 2 μ)`, the representation at `χ` is
+on the character group. For `T=Completion(H⊗Lp ℂ 2 μ)`, the representation at `χ` is
 `TensorProduct.mapLCompletion I_H (characterMultiplierUnitary μ χ)=I_H⊗U_χ`. -/
 @[simp]
 theorem characterMultiplierTensorRepresentation_apply (χ : PontryaginDual G) :
@@ -152,7 +152,7 @@ theorem characterMultiplierTensorRepresentation_apply (χ : PontryaginDual G) :
 /-- **Tensor-to-L² conjugation of a character unitary.** Let `G` be a locally compact
 topological group with its Borel structure, `μ` a regular measure and `H` a complete
 complex Hilbert space. Let `U_χξ(s)=χ(s) • ξ(s)` on `Lp H 2 μ`, with compact-open topology
-on the character group. for `U=tensorToLpRight μ`, conjugation sends the tensor
+on the character group. For `U=tensorToLpRight μ`, conjugation sends the tensor
 representation at `χ` to `characterMultiplierUnitary μ χ` on `Lp H 2 μ`. -/
 theorem characterMultiplierTensor_conjStarAlgEquiv (χ : PontryaginDual G) :
     (L2.tensorToLpRight (𝕜 := ℂ) (H := H) μ).conjStarAlgEquiv

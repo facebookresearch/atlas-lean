@@ -90,7 +90,7 @@ def characterMultiplier (χ : PontryaginDual G) : Lp H 2 μ →L[ℂ] Lp H 2 μ 
 
 /-- **Almost-everywhere character multiplier formula.** Let `G` be a group with its Borel
 topological structure, `μ` any measure and `H` a complex normed inner-product space,
-possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. for `ξ∈L`,
+possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. For `ξ∈L`,
 `characterMultiplier μ χ ξ =ᵐ[μ] (s ↦ χ(s) • ξ(s))`. -/
 theorem characterMultiplier_ae_eq (χ : PontryaginDual G) (ξ : Lp H 2 μ) :
     characterMultiplier (H := H) μ χ ξ =ᵐ[μ] fun s : G => ((χ s : Circle) : ℂ) • ξ s := by
@@ -105,7 +105,7 @@ theorem characterMultiplier_ae_eq (χ : PontryaginDual G) (ξ : Lp H 2 μ) :
 
 /-- **Character multiplication preserves the L² norm.** Let `G` be a group with its Borel
 topological structure, `μ` any measure and `H` a complex normed inner-product space,
-possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. for `ξ∈L`, `‖U_χξ‖=‖ξ‖`. -/
+possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. For `ξ∈L`, `‖U_χξ‖=‖ξ‖`. -/
 theorem characterMultiplier_norm (χ : PontryaginDual G) (ξ : Lp H 2 μ) :
     ‖characterMultiplier (H := H) μ χ ξ‖ = ‖ξ‖ := by
   have h : ∀ᵐ s ∂μ, ‖characterMultiplier (H := H) μ χ ξ s‖ = ‖ξ s‖ := by
@@ -128,7 +128,7 @@ theorem characterMultiplier_one : characterMultiplier (H := H) μ (1 : Pontryagi
 
 /-- **Character products correspond to multiplier composition.** Let `G` be a group with its
 Borel topological structure, `μ` any measure and `H` a complex normed inner-product space,
-possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. for continuous characters
+possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. For continuous characters
 `χ,ψ`, `U_(χψ)=U_χ U_ψ`. -/
 theorem characterMultiplier_mul (χ ψ : PontryaginDual G) :
     characterMultiplier (H := H) μ (χ * ψ) = characterMultiplier μ χ * characterMultiplier μ ψ := by
@@ -149,7 +149,7 @@ variable [CompleteSpace H]
 
 /-- **Character multiplier as a Hilbert unitary.** Let `G` be a group with its Borel
 topological structure, `μ` any measure and `H` a complex normed inner-product space,
-possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. assume `H` is complete.
+possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. Assume `H` is complete.
 `characterMultiplierUnitary μ χ` is the unitary `U_χ`, with inverse and adjoint `U_(χ⁻¹)`. -/
 def characterMultiplierUnitary (χ : PontryaginDual G) : unitary (Lp H 2 μ →L[ℂ] Lp H 2 μ) := by
   let I : Lp H 2 μ →ₗᵢ[ℂ] Lp H 2 μ :=
@@ -166,7 +166,7 @@ def characterMultiplierUnitary (χ : PontryaginDual G) : unitary (Lp H 2 μ →L
 
 /-- **Vector formula of the bundled character unitary.** Let `G` be a group with its Borel
 topological structure, `μ` any measure and `H` a complex normed inner-product space,
-possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. assume `H` is complete.
+possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. Assume `H` is complete.
 For `ξ∈L`, the character unitary has almost-everywhere value `χ(s) • ξ(s)`. -/
 theorem characterMultiplierUnitary_ae_eq (χ : PontryaginDual G) (ξ : Lp H 2 μ) :
     (characterMultiplierUnitary (H := H) μ χ : Lp H 2 μ →L[ℂ] Lp H 2 μ) ξ =ᵐ[μ]
@@ -176,7 +176,7 @@ theorem characterMultiplierUnitary_ae_eq (χ : PontryaginDual G) (ξ : Lp H 2 μ
 
 /-- **Unitary homomorphism of continuous characters.** Let `G` be a group with its Borel
 topological structure, `μ` any measure and `H` a complex normed inner-product space,
-possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. assume `H` is complete.
+possibly incomplete. On `L=Lp H 2 μ`, put `U_χξ(s)=χ(s) • ξ(s)`. Assume `H` is complete.
 `characterMultiplierUnitaryHom μ : PontryaginDual G → U(L)` sends `χ` to `U_χ`. -/
 def characterMultiplierUnitaryHom : PontryaginDual G →* unitary (Lp H 2 μ →L[ℂ] Lp H 2 μ) where
   toFun := characterMultiplierUnitary μ

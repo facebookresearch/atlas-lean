@@ -50,7 +50,7 @@ local instance instFubiniProductBorelSpace : BorelSpace (X × Y) := ⟨rfl⟩
 
 /-- **Reverse coordinate formula for the Borel Radon integral.** Let `X,Y` be locally compact
 Hausdorff spaces with their Borel measurable structures, and `μ,ν` measures finite on
-compact sets. Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. for
+compact sets. Write `μ⊗_Rν=radonProd μ ν` on the Borel topological product `X×Y`. For
 `f∈C_c(X×Y,ℝ)`, `∫ f d(μ⊗_Rν)=∫ y, ∫ x, f(x,y) dμ dν`. -/
 theorem integral_radonProd_swap (f : C_c(X × Y, ℝ)) :
     (∫ z : X × Y, f z ∂(radonProd μ ν)) =

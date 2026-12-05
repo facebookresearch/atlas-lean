@@ -47,7 +47,7 @@ algebras on complete complex Hilbert spaces. Their normal-functional Banach spac
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for
-its operator range on the target Hilbert space `K`. for every `r : ℝ`, `{T ∈ B(K) : T∈R ∧
+its operator range on the target Hilbert space `K`. For every `r : ℝ`, `{T ∈ B(K) : T∈R ∧
 ‖T‖≤r}` is compact in the weak operator topology. -/
 theorem wot_range_inter_ball_isCompact (f : NormalStarAlgHom M N)
     (hf : Function.Injective f) (r : ℝ) :
@@ -92,7 +92,7 @@ algebras on complete complex Hilbert spaces. Their normal-functional Banach spac
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for
-its operator range on the target Hilbert space `K`. for every `r : ℝ`, `{T ∈ B(K) : T∈R ∧
+its operator range on the target Hilbert space `K`. For every `r : ℝ`, `{T ∈ B(K) : T∈R ∧
 ‖T‖≤r}` is closed in the weak operator topology. -/
 theorem isClosed_wot_range_inter_ball (f : NormalStarAlgHom M N)
     (hf : Function.Injective f) (r : ℝ) :

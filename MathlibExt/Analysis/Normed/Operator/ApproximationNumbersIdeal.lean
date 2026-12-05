@@ -107,7 +107,7 @@ private theorem approximationNumber_smul_le (c : 𝕜) (T : E →L[𝕜] F) (n :
 
 /-- **Scalar homogeneity of approximation numbers.** Let `𝕜` be a nontrivially normed field
 and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf
-{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. for
+{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. For
 every `c : 𝕜`, `a_n(c • T)=‖c‖*a_n(T)`, including `c=0`. -/
 @[simp] theorem approximationNumber_smul (c : 𝕜) (T : E →L[𝕜] F) (n : ℕ) :
     approximationNumber (c • T) n = ‖c‖ * approximationNumber T n := by
@@ -135,7 +135,7 @@ private theorem rank_add_budget (R S : E →L[𝕜] F) {n m : ℕ}
 /-- **Additive rank allowance for approximation numbers.** Let `𝕜` be a nontrivially normed
 field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set
 `a_n(T)=inf {‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n :
-ℕ`. for bounded `S : E → F` and `n,m : ℕ`, `a_(n+m)(T+S)≤a_n(T)+a_m(S)`. -/
+ℕ`. For bounded `S : E → F` and `n,m : ℕ`, `a_(n+m)(T+S)≤a_n(T)+a_m(S)`. -/
 theorem approximationNumber_add_le (T S : E →L[𝕜] F) (n m : ℕ) :
     approximationNumber (T + S) (n + m) ≤ approximationNumber T n + approximationNumber S m := by
   have hbound : approximationNumber (T + S) (n + m) - approximationNumber T n ≤

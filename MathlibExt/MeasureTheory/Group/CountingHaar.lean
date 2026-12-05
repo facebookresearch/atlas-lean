@@ -74,7 +74,7 @@ instance isHaarMeasure_count_of_discrete : (count : Measure G).IsHaarMeasure whe
   open_pos _ _ hU := count_ne_zero_iff.mpr hU
 
 /-- **Trivial modular character of a discrete group.** Let `G` be any discrete group with a
-topology and its Borel measurable structure; no countability assumption is imposed. for
+topology and its Borel measurable structure; no countability assumption is imposed. For
 every `g∈G`, `modularCharacter g=1`. -/
 theorem modularCharacter_eq_one_of_discrete (g : G) : modularCharacter g = 1 := by
   change modularCharacterFun g = 1

@@ -23,6 +23,10 @@ matrices, and E_ij(a)=I+a*e_ij for i≠j, where e_ij is the single-entry matrix.
 put D(g)=diag(g,g⁻¹) on n⊕n, U(A)=[[I,A],[0,I]] and L(A)=[[I,0],[A,I]]. The identity
 U(g)L(-g⁻¹)U(g)U(-I)L(I)U(-I)=D(g) puts D(g) in the elementary subgroup of GL(n⊕n,R). For
 [g,h]=g*h*g⁻¹*h⁻¹, the block diag([g,h],I) is also a product of these diagonal units.
+
+## References
+
+* Charles A. Weibel, *The K-book* (AMS, 2013), Chapter III.
 -/
 
 @[expose] public section

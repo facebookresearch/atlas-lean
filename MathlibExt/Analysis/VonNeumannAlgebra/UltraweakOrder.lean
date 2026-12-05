@@ -71,7 +71,7 @@ theorem ultraweak_le_iff (M : VonNeumannAlgebra H) (a b : Ultraweak M) :
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. the set `{(a,b) ∈ M×M : a≤b}` is closed for the product of the ultraweak topologies. -/
+M_*`. The set `{(a,b) ∈ M×M : a≤b}` is closed for the product of the ultraweak topologies. -/
 theorem ultraweakOrderClosedTopology (M : VonNeumannAlgebra H) :
     @OrderClosedTopology (Ultraweak M) inferInstance (ultraweakPartialOrder M).toPreorder := by
   let : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -132,7 +132,7 @@ theorem ultraweakOrderClosedTopology (M : VonNeumannAlgebra H) :
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. for every `r : ℝ`, `{x ∈ M : ‖x‖≤r}` is compact in the ultraweak topology; no
+M_*`. For every `r : ℝ`, `{x ∈ M : ‖x‖≤r}` is compact in the ultraweak topology; no
 nonnegativity of `r` is required. -/
 theorem ultraweakClosedBall_isCompact (M : VonNeumannAlgebra H) (r : ℝ) :
     IsCompact {x : Ultraweak M | ‖ultraweakLinearEquiv M x‖ ≤ r} := by

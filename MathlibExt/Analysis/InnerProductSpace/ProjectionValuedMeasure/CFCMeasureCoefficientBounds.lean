@@ -43,7 +43,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- **Sesquilinear form of a CFC set coefficient.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for any set `s ⊆ K`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For any set `s ⊆ K`,
 `normalCFCCoefficientFormLinear T hT s (h,g)=μ_(g,h)(s)`, conjugate-linear in `h` and
 linear in `g`. -/
 def normalCFCCoefficientFormLinear (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -75,7 +75,7 @@ def normalCFCCoefficientFormLinear (T : H →L[ℂ] H) (hT : IsStarNormal T)
 /-- **Value of the algebraic CFC coefficient form.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `s ⊆ K` and `g,h ∈ H`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `s ⊆ K` and `g,h ∈ H`,
 `normalCFCCoefficientFormLinear T hT s h g=μ_(g,h)(s)`. -/
 theorem normalCFCCoefficientFormLinear_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (h g : H) :
@@ -132,7 +132,7 @@ private theorem coefficient_form_hermitian (T : H →L[ℂ] H) (hT : IsStarNorma
 /-- **Hermitian symmetry of measurable CFC coefficients.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K` and
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K` and
 `g,h ∈ H`, `μ_(g,h)(s)=conj(μ_(h,g)(s))`. -/
 theorem normalCFCCoefficientMeasure_conj_symm (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) :
@@ -150,7 +150,7 @@ private theorem coefficient_diagonal_nonneg (T : H →L[ℂ] H) (hT : IsStarNorm
 /-- **Cauchy–Schwarz inequality for a spectral set coefficient.** Let `H` be a complete
 complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put
 `K=σ_ℂ(T)` with its Borel measurable structure. Let `μ_(g,h)` be the regular complex
-measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable
+measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable
 `s` and `g,h ∈ H`, `|μ_(g,h)(s)|²≤ν_g.real(s)*ν_h.real(s)`, where
 `ν_v=normalCFCDiagonalMeasure T hT v`. -/
 theorem normalCFCCoefficientMeasure_cauchySchwarz (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -197,7 +197,7 @@ private theorem diagonal_mass_le_norm_sq (T : H →L[ℂ] H) (hT : IsStarNormal 
 /-- **Hilbert norm bound for a measurable CFC coefficient.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s ⊆ K` and
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s ⊆ K` and
 `g,h ∈ H`, `|μ_(g,h)(s)|≤‖g‖*‖h‖`. -/
 theorem normalCFCCoefficientMeasure_norm_apply_le (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) :
@@ -215,7 +215,7 @@ theorem normalCFCCoefficientMeasure_norm_apply_le (T : H →L[ℂ] H) (hT : IsSt
 /-- **Unit bound for the CFC coefficient form.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for measurable `s` and `h,g ∈ H`,
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable `s` and `h,g ∈ H`,
 `‖normalCFCCoefficientFormLinear T hT s h g‖≤1*‖h‖*‖g‖`. -/
 theorem normalCFCCoefficientFormLinear_norm_apply_le (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (hs : MeasurableSet s) (h g : H) :

@@ -113,7 +113,7 @@ def maximalLocalPositiveFiniteCutoffs (M : VonNeumannAlgebra H) :
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. for finite `t⊆S`, the
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. For finite `t⊆S`, the
 element of `M` underlying its cutoff is `P_t=Σ_p∈t p`. -/
 theorem maximalLocalPositiveFiniteCutoffs_value (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -130,7 +130,7 @@ theorem maximalLocalPositiveFiniteCutoffs_value (M : VonNeumannAlgebra H) :
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. for every finite
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. For every finite
 `t⊆S`, `P_t²=P_t` and `P_t*=P_t`. -/
 theorem maximalLocalPositiveFiniteCutoffs_isStarProjection (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -147,7 +147,7 @@ theorem maximalLocalPositiveFiniteCutoffs_isStarProjection (M : VonNeumannAlgebr
 `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. for every finite
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. For every finite
 `t⊆S`, `P_t≤I_M` in the spectral order. -/
 theorem maximalLocalPositiveFiniteCutoffs_le_one (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -165,7 +165,7 @@ theorem maximalLocalPositiveFiniteCutoffs_le_one (M : VonNeumannAlgebra H) :
 and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. for every finite
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. For every finite
 `t⊆S`, `‖P_t‖≤1`, including the zero cutoff and zero algebra. -/
 theorem maximalLocalPositiveFiniteCutoffs_norm_le_one (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -182,7 +182,7 @@ theorem maximalLocalPositiveFiniteCutoffs_norm_le_one (M : VonNeumannAlgebra H) 
 and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. if finite subsets
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. If finite subsets
 satisfy `t⊆u⊆S`, then `P_t≤P_u`. -/
 theorem maximalLocalPositiveFiniteCutoffs_monotone (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -200,7 +200,7 @@ theorem maximalLocalPositiveFiniteCutoffs_monotone (M : VonNeumannAlgebra H) :
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive
 bounded complex-linear functional for the spectral orders. Let `S` be the constructed
 maximal set of pairwise orthogonal nonzero star projections, each admitting a vector `ξ`
-with `Re ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. the cutoff
+with `Re ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. The cutoff
 range `{P_t : t finite in S}` is nonempty, since it contains `P_∅=0`. -/
 theorem maximalLocalPositiveFiniteCutoffs_range_nonempty (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M
@@ -216,7 +216,7 @@ theorem maximalLocalPositiveFiniteCutoffs_range_nonempty (M : VonNeumannAlgebra 
 and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive bounded
 complex-linear functional for the spectral orders. Let `S` be the constructed maximal set
 of pairwise orthogonal nonzero star projections, each admitting a vector `ξ` with `Re
-ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. the positive cutoff
+ψ(b)≤Re ⟨ξ,bξ⟩` for `0≤b≤p`. For finite `t ⊆ S`, put `P_t=Σ_p∈t p`. The positive cutoff
 range is directed in the spectral order; `P_(t∪u)` is an upper bound for `P_t,P_u`. -/
 theorem maximalLocalPositiveFiniteCutoffs_directedOn (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M

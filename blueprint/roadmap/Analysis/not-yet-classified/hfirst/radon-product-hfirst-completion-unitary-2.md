@@ -8,5 +8,5 @@ on `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Complet
 `Z=Completion(Completion(H⊗Lp ℂ 2 μ)⊗Lp ℂ 2 ν)`. Let `U_μ=tensorToLpRight μ`,
 `C=Completion(U_μ⊗I)`, `K` be completed tensor commutation, `M` the mixed Radon unitary
 for the reversed factors `(ν,μ)`, and `S` coordinate swap from the reversed Radon L²
-space. Put `V=S∘M∘K∘C`. for `z∈Z`, applying `J_R` to `radonProductHFirstCompletionUnitary
+space. Put `V=S∘M∘K∘C`. For `z∈Z`, applying `J_R` to `radonProductHFirstCompletionUnitary
 μ ν z` yields `V(z)`.

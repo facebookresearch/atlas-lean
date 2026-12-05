@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
@@ -21,12 +22,19 @@ import MathlibExt.NumberTheory.ModularForms.QParamProduct
 /-!
 # Two-dissections of reciprocal powers of the Euler product
 
-Splitting the Jacobi theta series by parity gives the two-dissection of `1 / f₁²`; the
-analytic identity on `0 < |q| < 1` transfers to integer formal power series after clearing
-Euler-product denominators. Splitting the square of the theta series gives the two-dissection
-of `1 / f₁⁴`. Squaring and cubing it gives the identities for `1 / f₁⁸` and `1 / f₁¹²`.
+Splitting the Jacobi theta series by parity gives the two-dissection of `1 / f₁²` for complex
+$q$ with $|q| < 1$. The analytic identity on `0 < |q| < 1` transfers to integer formal power
+series after clearing Euler-product denominators. Splitting the square of the theta series
+then gives the two-dissection of `1 / f₁⁴`. Squaring and cubing it gives the identities for
+`1 / f₁⁸` and `1 / f₁¹²`.
 
 ## References
+
+* Robson da Silva, *Extending Congruences for the Number of Smallest Parts in Overpartitions
+  with Smallest Part Even*, INTEGERS 26 (2026), Article A62, pp. 1–12, Lemma 1, eq. (15), p. 4.
+  https://math.colgate.edu/~integers/aa62/aa62.pdf#page=4
+  The complex q-Pochhammer formula uses the denominator-cleared identity proved below by
+  `analytic_reciprocal_square`.
 
 * S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility Properties for
   Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, pp. 1–9, Lemma 1, eq. (40).
@@ -91,45 +99,42 @@ private lemma odd_plus_prod {q : ℂ} (h : ‖q‖ < 1) :
     (euler_ne (norm_sq_lt h)))).mpr (hprod.unique (plus_prod h))]
   exact ho.hasProd
 
+/-- The Jacobi triple product as an integer-exponent sum: for `z ≠ 0` and `‖q‖ < 1`, if the
+products over `n : ℕ` of `1 + z * q ^ (2 * n + 1)` and of `1 + z⁻¹ * q ^ (2 * n + 1)` are `A`
+and `B`, then `∑ n : ℤ, z ^ n * q ^ (n * n) = eulerFunction (q ^ 2) * A * B`. -/
+private lemma jacobi_hasSum {z q : ℂ} (hz : z ≠ 0) (h : ‖q‖ < 1) ⦃A B : ℂ⦄
+    (hA : HasProd (fun n : ℕ ↦ 1 + z * q ^ (2 * n + 1)) A)
+    (hB : HasProd (fun n : ℕ ↦ 1 + z⁻¹ * q ^ (2 * n + 1)) B) :
+    HasSum (fun n : ℤ ↦ z ^ n * q ^ (n * n)) (eulerFunction (q ^ 2) * A * B) := by
+  obtain ⟨hs, _, he⟩ := jacobi_triple_product z q hz h
+  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
+    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
+  rw [← ((hm.mul hA).mul hB).tprod_eq, ← he]
+  convert hs.hasSum using 3 with n
+  rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
+
 /-- The square theta series is the triple product at `z = 1`. -/
 private lemma theta_sum {q : ℂ} (h : ‖q‖ < 1) :
     HasSum (fun n : ℤ ↦ q ^ (n * n)) (eulerFunction (q ^ 2) ^ 5 /
       (eulerFunction q ^ 2 * eulerFunction ((q ^ 2) ^ 2) ^ 2)) := by
-  obtain ⟨hs, _, he⟩ := jacobi_triple_product 1 q one_ne_zero h
-  simp only [one_zpow, inv_one, one_mul] at hs he
-  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
-    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
-  have hp := ((hm.mul (odd_plus_prod h)).mul (odd_plus_prod h)).tprod_eq
-  rw [hp] at he
-  have hsum := hs.hasSum
-  rw [he] at hsum
-  convert hsum using 1
-  · funext n
-    rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
-  · field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
+  have hj := jacobi_hasSum one_ne_zero h
+  simp only [one_zpow, inv_one, one_mul] at hj
+  convert hj (odd_plus_prod h) (odd_plus_prod h) using 1
+  field_simp [euler_ne h, euler_ne (norm_sq_lt h), euler_ne (norm_sq_lt (norm_sq_lt h))]
 
 /-- At `z = q` the third product starts at exponent zero, contributing a factor of two. -/
 private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     HasSum (fun n : ℤ ↦ q ^ (n * n + n)) (2 * eulerFunction ((q ^ 2) ^ 2) ^ 2 /
       eulerFunction (q ^ 2)) := by
-  obtain ⟨hs, _, he⟩ := jacobi_triple_product q q hq h
   have heven := plus_prod (norm_sq_lt h)
-  have hm := (hasProd_eulerFunction (norm_sq_lt h)).congr_fun
-    (g := fun n : ℕ ↦ 1 - q ^ (2 * n + 2)) fun n ↦ by ring
   have hp := heven.congr_fun (g := fun n : ℕ ↦ 1 + q * q ^ (2 * n + 1)) fun n ↦ by ring
-  have head := tprod_eq_zero_mul' (f := fun n : ℕ ↦ 1 + (q ^ 2) ^ n) heven.multipliable
-  have hl := multipliable_one_add_of_summable (f := fun n : ℕ ↦ (q ^ 2) ^ n)
-    (by simpa [norm_pow] using summable_geometric_of_lt_one (norm_nonneg _) (norm_sq_lt h))
-  rw [heven.tprod_eq] at head
-  have ht := hl.hasProd.congr_fun (g := fun n : ℕ ↦ 1 + q⁻¹ * q ^ (2 * n + 1)) fun n ↦ by
+  have hwhole := HasProd.zero_mul (f := fun n : ℕ ↦ 1 + (q ^ 2) ^ n) heven
+  have ht := hwhole.congr_fun (g := fun n : ℕ ↦ 1 + q⁻¹ * q ^ (2 * n + 1)) fun n ↦ by
     rw [pow_succ, ← pow_mul]
     field_simp
-  rw [((hm.mul hp).mul ht).tprod_eq, head] at he
-  have hsum := hs.hasSum
-  rw [he] at hsum
-  convert hsum using 1
+  convert jacobi_hasSum hq h hp ht using 1
   · funext n
-    rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n), ← zpow_add₀ hq, add_comm]
+    rw [← zpow_add₀ hq, add_comm]
   · simp only [pow_zero]
     field_simp [euler_ne (norm_sq_lt h)]
     ring
@@ -326,6 +331,42 @@ private lemma analytic_reciprocal_square {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ <
   linear_combination hid
 
 end one_div_f1_pow_four_eight_twelve_two_dissection
+
+open QPochhammer one_div_f1_pow_four_eight_twelve_two_dissection in
+/--
+**2-dissection of the reciprocal square of Euler's product.** Let $q$ be a complex number with
+$|q| < 1$, and for $k \ge 1$ let $f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$
+be the raw infinite q-Pochhammer product. Then
+$$\frac{1}{f_1^2} = \frac{f_8^5}{f_2^5 f_{16}^2} + 2q \frac{f_4^2 f_{16}^2}{f_2^5 f_8}.$$
+
+Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
+Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 1.
+-/
+public theorem qPochhammer_two_dissection_inverse_square (q : ℂ) (hq : ‖q‖ < 1) :
+    1 / qPochhammerInfRaw q q ^ 2 =
+      qPochhammerInfRaw (q ^ 8) (q ^ 8) ^ 5 /
+          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
+            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2) +
+        2 * q * qPochhammerInfRaw (q ^ 4) (q ^ 4) ^ 2 *
+            qPochhammerInfRaw (q ^ 16) (q ^ 16) ^ 2 /
+          (qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 5 *
+            qPochhammerInfRaw (q ^ 8) (q ^ 8)) := by
+  by_cases hq₀ : q = 0
+  · subst q
+    have hzero : qPochhammerInfRaw 0 0 = 1 := by rw [qPochhammerInfRaw_eq_tprod]; simp
+    simp [hzero]
+  have hnorm (k : ℕ) (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
+    rw [norm_pow]
+    exact pow_lt_one₀ (norm_nonneg q) hq hk
+  have h₂ := hnorm 2 (by decide)
+  have h₄ := hnorm 4 (by decide)
+  have h₈ := hnorm 8 (by decide)
+  have h₁₆ := hnorm 16 (by decide)
+  rw [qPochhammerInfRaw_eq_eulerFunction hq, qPochhammerInfRaw_eq_eulerFunction h₂,
+    qPochhammerInfRaw_eq_eulerFunction h₄, qPochhammerInfRaw_eq_eulerFunction h₈,
+    qPochhammerInfRaw_eq_eulerFunction h₁₆]
+  field_simp [euler_ne hq, euler_ne h₂, euler_ne h₈, euler_ne h₁₆]
+  linear_combination analytic_reciprocal_square hq₀ hq
 
 local notation "𝔣" => qEulerProduct
 

@@ -12,7 +12,16 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 import all MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 
-/-! # Digit sums of the words between upper Wythoff unsum markers -/
+/-!
+# Digit sums of the words between upper Wythoff unsum markers
+
+## References
+
+* Wieb Bosma, René Bruin, Robbert Fokkink, Jonathan Grube, Anniek Reuijl, and Thian Tromp,
+  *Using Walnut to Solve Problems from the OEIS*, Journal of Integer Sequences 28 (2025),
+  Article 25.3.8, Lemma 2 (p. 4) and Lemma 3 (p. 5).
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Fokkink/fokkink9.html
+-/
 
 namespace MetaMathlibExt
 
@@ -84,5 +93,16 @@ public theorem upperWythoffUnsumWord_sum_add_two (j : ℕ) :
   have hj : j < (blocks j).length := by rw [blocks_length]; omega
   rw [upperWythoffUnsumPalindrome_tendsto.word_eq_block hj]
   exact wythoffBlockSum j j hj
+
+/-- **Digit sums between markers are two less than Fibonacci numbers.** For every $j$, the digit
+sum of the $j$-th word between markers of the unsum gap sequence, plus $2$, is a Fibonacci
+number: it equals $F_m$ for some natural number $m$.
+
+Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
+Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
+Lemma 2 (`jis-2025-25.3.8-lem-2`). -/
+public theorem upperWythoffUnsumWord_sum_add_two_isFib (j : ℕ) :
+    ∃ m, (upperWythoffUnsumWord j).sum + 2 = Nat.fib m :=
+  ⟨j / 2 + 5, upperWythoffUnsumWord_sum_add_two j⟩
 
 end MetaMathlibExt

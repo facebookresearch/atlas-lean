@@ -56,7 +56,7 @@ noncomputable def spatialTensorProduct (M : VonNeumannAlgebra H) (N : VonNeumann
 /-- **Spatial factor operator belongs to the tensor algebra.** Let `H,K` be complete complex
 Hilbert spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write
 `L=Completion (H ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded
-factor operator on `L`. for `x ∈ M`, `y ∈ N`, the operator
+factor operator on `L`. For `x ∈ M`, `y ∈ N`, the operator
 `x⊗y=TensorProduct.mapLCompletion x y` belongs to `spatialTensorProduct M N`. -/
 theorem tensorOperator_mem_spatialTensorProduct (M : VonNeumannAlgebra H)
     (N : VonNeumannAlgebra K) (x : M) (y : N) :
@@ -66,7 +66,7 @@ theorem tensorOperator_mem_spatialTensorProduct (M : VonNeumannAlgebra H)
 /-- **Spatial factor pair as a tensor-algebra element.** Let `H,K` be complete complex Hilbert
 spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H
 ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on
-`L`. for `x ∈ M`, `y ∈ N`, `spatialTensor M N x y` is the element of `spatialTensorProduct
+`L`. For `x ∈ M`, `y ∈ N`, `spatialTensor M N x y` is the element of `spatialTensorProduct
 M N` represented by the bounded operator `x⊗y`. -/
 noncomputable def spatialTensor (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
     (x : M) (y : N) : spatialTensorProduct M N :=
@@ -76,7 +76,7 @@ noncomputable def spatialTensor (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra
 /-- **Bounded operator underlying a spatial tensor element.** Let `H,K` be complete complex
 Hilbert spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write
 `L=Completion (H ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded
-factor operator on `L`. for `x ∈ M`, `y ∈ N`, the operator underlying `spatialTensor M N x
+factor operator on `L`. For `x ∈ M`, `y ∈ N`, the operator underlying `spatialTensor M N x
 y` is `TensorProduct.mapLCompletion x y=x⊗y`. -/
 @[simp]
 theorem spatialTensor_coe (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
@@ -88,7 +88,7 @@ theorem spatialTensor_coe (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
 /-- **Pure-vector action of a spatial tensor operator.** Let `H,K` be complete complex Hilbert
 spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H
 ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on
-`L`. for `x ∈ M`, `y ∈ N`, `ξ ∈ H` and `η ∈ K`, `(spatialTensor M N x y)(ξ⊗η)=xξ⊗yη` in
+`L`. For `x ∈ M`, `y ∈ N`, `ξ ∈ H` and `η ∈ K`, `(spatialTensor M N x y)(ξ⊗η)=xξ⊗yη` in
 `L`. -/
 theorem spatialTensor_apply_tmul (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
     (x : M) (y : N) (ξ : H) (η : K) :
@@ -100,14 +100,14 @@ theorem spatialTensor_apply_tmul (M : VonNeumannAlgebra H) (N : VonNeumannAlgebr
 /-- **Operator-norm bound for a spatial factor pair.** Let `H,K` be complete complex Hilbert
 spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H
 ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on
-`L`. for `x ∈ M`, `y ∈ N`, `‖spatialTensor M N x y‖≤‖x‖*‖y‖`. -/
+`L`. For `x ∈ M`, `y ∈ N`, `‖spatialTensor M N x y‖≤‖x‖*‖y‖`. -/
 theorem norm_spatialTensor_le (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
     (x : M) (y : N) : ‖spatialTensor M N x y‖ ≤ ‖x‖ * ‖y‖ :=
   TensorProduct.norm_mapLCompletion_le (x : H →L[ℂ] H) (y : K →L[ℂ] K)
 
 /-- **Adjoint of a spatial factor pair.** Let `H,K` be complete complex Hilbert spaces, `M ⊆
 B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H ⊗[ℂ] K)` for
-their Hilbert tensor product, and `x⊗y` for the bounded factor operator on `L`. for `x ∈
+their Hilbert tensor product, and `x⊗y` for the bounded factor operator on `L`. For `x ∈
 M`, `y ∈ N`, `(spatialTensor M N x y)*=spatialTensor M N x* y*`. -/
 @[simp]
 theorem star_spatialTensor (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
@@ -118,7 +118,7 @@ theorem star_spatialTensor (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
 
 /-- **Multiplication of spatial factor pairs.** Let `H,K` be complete complex Hilbert spaces,
 `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H ⊗[ℂ] K)`
-for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on `L`. for
+for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on `L`. For
 `x₁,x₂ ∈ M`, `y₁,y₂ ∈ N`, `(x₁x₂)⊗(y₁y₂)=(x₁⊗y₁)(x₂⊗y₂)` as elements of the spatial tensor
 algebra. -/
 theorem spatialTensor_mul (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
@@ -142,7 +142,7 @@ theorem spatialTensor_one_one (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K
 /-- **Containment tested on spatial factor operators.** Let `H,K` be complete complex Hilbert
 spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H
 ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on
-`L`. for a concrete von Neumann algebra `P ⊆ B(L)`, `spatialTensorProduct M N≤P` exactly
+`L`. For a concrete von Neumann algebra `P ⊆ B(L)`, `spatialTensorProduct M N≤P` exactly
 when `x⊗y∈P` for every `x ∈ M`, `y ∈ N`. -/
 theorem spatialTensorProduct_le_iff (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K)
     {P : VonNeumannAlgebra (Completion (H ⊗[ℂ] K))} :
@@ -161,7 +161,7 @@ theorem spatialTensorProduct_le_iff (M : VonNeumannAlgebra H) (N : VonNeumannAlg
 /-- **WOT closedness of the spatial tensor algebra.** Let `H,K` be complete complex Hilbert
 spaces, `M ⊆ B(H)` and `N ⊆ B(K)` concrete von Neumann algebras. Write `L=Completion (H
 ⊗[ℂ] K)` for their Hilbert tensor product, and `x⊗y` for the bounded factor operator on
-`L`. the operator set `spatialTensorProduct M N` is closed in the weak operator topology
+`L`. The operator set `spatialTensorProduct M N` is closed in the weak operator topology
 on `B(L)`. -/
 theorem spatialTensorProduct_isClosedWOT (M : VonNeumannAlgebra H) (N : VonNeumannAlgebra K) :
     IsClosed {T : Completion (H ⊗[ℂ] K) →WOT[ℂ] Completion (H ⊗[ℂ] K) |

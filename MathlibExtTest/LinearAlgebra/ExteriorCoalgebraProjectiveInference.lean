@@ -31,7 +31,7 @@ example (x : M) : Coalgebra.comul (R := R) (ExteriorAlgebra.ι R x) =
   exact ExteriorAlgebra.coproduct_ι R M x
 
 example (x : M) : Coalgebra.counit (R := R) (ExteriorAlgebra.ι R x) = 0 := by
-  exact ExteriorAlgebra.augmentation_ι R M x
+  exact ExteriorAlgebra.algebraMapInv_ι R M x
 
 example [Module.Projective R M] (n : ℕ) : Module.Projective R (⋀[R]^n M) :=
   inferInstance

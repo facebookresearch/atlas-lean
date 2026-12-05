@@ -72,7 +72,7 @@ def compactSupportFactorTensorCompletion :
 
 /-- **Completion value of a compact-support factor tensor.** Let `X,Y` be topological Borel
 spaces and `μ,ν` regular measures. For compact-support functions, let `A :
-C_c(X,ℂ)⊗C_c(Y,ℂ) → T` be the tensor of their L² inclusions followed by completion. for
+C_c(X,ℂ)⊗C_c(Y,ℂ) → T` be the tensor of their L² inclusions followed by completion. For
 algebraic `z`, `A(z)` is the completion inclusion of `compactSupportFactorTensor μ ν z`. -/
 @[simp]
 theorem compactSupportFactorTensorCompletion_apply (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
@@ -82,7 +82,7 @@ theorem compactSupportFactorTensorCompletion_apply (z : C_c(X, ℂ) ⊗[ℂ] C_c
 
 /-- **Norm retained by the factor-tensor completion inclusion.** Let `X,Y` be topological
 Borel spaces and `μ,ν` regular measures. For compact-support functions, let `A :
-C_c(X,ℂ)⊗C_c(Y,ℂ) → T` be the tensor of their L² inclusions followed by completion. for
+C_c(X,ℂ)⊗C_c(Y,ℂ) → T` be the tensor of their L² inclusions followed by completion. For
 algebraic compact-support `z`, `‖A(z)‖=‖compactSupportFactorTensor μ ν z‖`. -/
 theorem norm_compactSupportFactorTensorCompletion (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
     ‖compactSupportFactorTensorCompletion μ ν z‖ = ‖compactSupportFactorTensor μ ν z‖ :=
@@ -102,7 +102,7 @@ variable (μ : Measure X) (ν : Measure Y) [μ.Regular] [ν.Regular]
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the map `A` has dense range in `T`. -/
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The map `A` has dense range in `T`. -/
 theorem denseRange_compactSupportFactorTensorCompletion :
     DenseRange (compactSupportFactorTensorCompletion μ ν) := by
   let s : Set (Lp ℂ 2 μ) := Set.range (compactSupportInclusion (H := ℂ) μ)
@@ -135,7 +135,7 @@ local instance instFullTensorProductBorelSpace : BorelSpace (X × Y) := ⟨rfl�
 
 /-- **Normed additive group of the completed factor tensor.** Let `X,Y` be measurable spaces
 with measures `μ,ν`, and `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)` with its Hilbert tensor
-norm. the returned normed-group structure has the addition, negation and Hilbert tensor
+norm. The returned normed-group structure has the addition, negation and Hilbert tensor
 norm of `T`. -/
 @[instance_reducible]
 def stockCompletedFactorTensorNormedAddCommGroup :
@@ -143,7 +143,7 @@ def stockCompletedFactorTensorNormedAddCommGroup :
 
 /-- **Complex normed-space structure of the completed factor tensor.** Let `X,Y` be measurable
 spaces with measures `μ,ν`, and `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)` with its Hilbert
-tensor norm. the scalar action on `T` extends the tensor action and satisfies `‖c •
+tensor norm. The scalar action on `T` extends the tensor action and satisfies `‖c •
 z‖=|c|‖z‖`. -/
 @[instance_reducible]
 def stockCompletedFactorTensorNormedSpace :
@@ -163,7 +163,7 @@ def stockRadonProductLpNormedAddCommGroup :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the L² scalar action on `Lp ℂ 2 R` satisfies `‖c •
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The L² scalar action on `Lp ℂ 2 R` satisfies `‖c •
 f‖=|c|‖f‖`. -/
 @[instance_reducible]
 def stockRadonProductLpNormedSpace : NormedSpace ℂ (Lp ℂ 2 (Measure.radonProd μ ν)) :=
@@ -171,7 +171,7 @@ def stockRadonProductLpNormedSpace : NormedSpace ℂ (Lp ℂ 2 (Measure.radonPro
 
 /-- **Hilbert tensor completion additive norm structure.** Let `X,Y` be measurable spaces with
 measures `μ,ν`, and `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)` with its Hilbert tensor norm.
-the additive norm structure on `T` is its Hilbert completion norm, with distance
+The additive norm structure on `T` is its Hilbert completion norm, with distance
 `d(z,w)=‖z-w‖`. -/
 local instance instNamedCompletedFactorTensorNormedAddCommGroup :
     NormedAddCommGroup (UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) :=
@@ -179,7 +179,7 @@ local instance instNamedCompletedFactorTensorNormedAddCommGroup :
 
 /-- **Scalar norm compatibility of the tensor completion.** Let `X,Y` be measurable spaces
 with measures `μ,ν`, and `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)` with its Hilbert tensor
-norm. the complex scalar action on `T` has the Hilbert norm relation `‖c • z‖=|c|‖z‖`. -/
+norm. The complex scalar action on `T` has the Hilbert norm relation `‖c • z‖=|c|‖z‖`. -/
 local instance instNamedCompletedFactorTensorNormedSpace :
     NormedSpace ℂ (UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) :=
   stockCompletedFactorTensorNormedSpace μ ν
@@ -188,7 +188,7 @@ local instance instNamedCompletedFactorTensorNormedSpace :
 Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on `borel(X×Y)`,
 `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)`,
 `A(z)` for the algebraic factor tensor inclusion into `T`, and `F(f⊗g)=i_R((x,y) ↦
-f(x)g(y))`. the target `Lp ℂ 2 R` has its inherited additive norm and metric
+f(x)g(y))`. The target `Lp ℂ 2 R` has its inherited additive norm and metric
 `d(f,g)=‖f-g‖₂`. -/
 local instance instNamedRadonProductLpNormedAddCommGroup :
     NormedAddCommGroup (Lp ℂ 2 (Measure.radonProd μ ν)) := stockRadonProductLpNormedAddCommGroup μ ν
@@ -197,14 +197,14 @@ local instance instNamedRadonProductLpNormedAddCommGroup :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the target's scalar action satisfies `‖c • f‖₂=|c|‖f‖₂`. -/
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The target's scalar action satisfies `‖c • f‖₂=|c|‖f‖₂`. -/
 local instance instNamedRadonProductLpNormedSpace :
     NormedSpace ℂ (Lp ℂ 2 (Measure.radonProd μ ν)) :=
   stockRadonProductLpNormedSpace μ ν
 
 /-- **Underlying seminorm structure of the completed Hilbert tensor.** Let `X,Y` be measurable
 spaces with measures `μ,ν`, and `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)` with its Hilbert
-tensor norm. the seminormed-group part of the completion's normed group uses the same norm
+tensor norm. The seminormed-group part of the completion's normed group uses the same norm
 and distance on `T`. -/
 local instance instFactoryCompletedFactorTensorSeminormedAddCommGroup :
     SeminormedAddCommGroup (UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) :=
@@ -214,7 +214,7 @@ local instance instFactoryCompletedFactorTensorSeminormedAddCommGroup :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the seminormed-group part of `Lp ℂ 2 R` retains its L²
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The seminormed-group part of `Lp ℂ 2 R` retains its L²
 norm and metric. -/
 local instance instFactoryRadonProductLpSeminormedAddCommGroup :
     SeminormedAddCommGroup (Lp ℂ 2 (Measure.radonProd μ ν)) :=
@@ -224,7 +224,7 @@ omit [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [BorelSpace X]
   [TopologicalSpace Y] [T2Space Y] [LocallyCompactSpace Y] [BorelSpace Y] [μ.Regular] [ν.Regular] in
 /-- **Norm and uniform-completion topologies agree on the Hilbert tensor.** Let `X,Y` be
 measurable spaces with measures `μ,ν`, and `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)` with its
-Hilbert tensor norm. the topology induced by the Hilbert completion norm on `T` equals its
+Hilbert tensor norm. The topology induced by the Hilbert completion norm on `T` equals its
 uniform-completion topology, without factor topological or regularity assumptions. -/
 theorem stockCompletedFactorTensorNormTopology_eq :
     @UniformSpace.toTopologicalSpace
@@ -250,7 +250,7 @@ theorem stockCompletedFactorTensorNormTopology_eq :
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the map `A` has dense range when `T` is equipped with its
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The map `A` has dense range when `T` is equipped with its
 Hilbert norm-induced topology. -/
 theorem denseRange_compactSupportFactorTensorCompletion_normed :
     @DenseRange (UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν)))
@@ -269,7 +269,7 @@ theorem denseRange_compactSupportFactorTensorCompletion_normed :
 locally compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν`
 on `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ
 ⊗[ℂ] Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for every algebraic compact-support tensor `z`,
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For every algebraic compact-support tensor `z`,
 `‖F(z)‖=‖A(z)‖`. -/
 theorem norm_compactSupportTensorToLp_completion (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
     ‖compactSupportTensorToLp μ ν z‖ = ‖compactSupportFactorTensorCompletion μ ν z‖ :=
@@ -279,7 +279,7 @@ theorem norm_compactSupportTensorToLp_completion (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y
 locally compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν`
 on `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ
 ⊗[ℂ] Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. there exists `C∈ℝ` with `‖F(z)‖≤C‖A(z)‖` for every
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. There exists `C∈ℝ` with `‖F(z)‖≤C‖A(z)‖` for every
 algebraic compact-support tensor; the norm equality permits `C=1`. -/
 theorem bound_compactSupportTensorToLp_completion :
     ∃ C : ℝ, ∀ z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ),
@@ -310,7 +310,7 @@ def radonProductTensorExtension :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for algebraic compact-support `z`,
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For algebraic compact-support `z`,
 `radonProductTensorExtension μ ν (A(z))=F(z)`. -/
 theorem radonProductTensorExtension_apply_core (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
     radonProductTensorExtension μ ν (compactSupportFactorTensorCompletion μ ν z) =
@@ -330,7 +330,7 @@ theorem radonProductTensorExtension_apply_core (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, 
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for every `z∈T`, `‖radonProductTensorExtension μ ν
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For every `z∈T`, `‖radonProductTensorExtension μ ν
 z‖=‖z‖`. -/
 theorem norm_radonProductTensorExtension
     (z : UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) :
@@ -360,7 +360,7 @@ def radonProductTensorEmbedding :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for algebraic compact-support `z`,
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For algebraic compact-support `z`,
 `radonProductTensorEmbedding μ ν (A(z))=F(z)`. -/
 theorem radonProductTensorEmbedding_apply_core (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
     radonProductTensorEmbedding μ ν (compactSupportFactorTensorCompletion μ ν z) =
@@ -388,7 +388,7 @@ theorem radonProductTensorEmbedding_tmul (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the embedded completed tensor `i_μ f⊗i_ν g` has value
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The embedded completed tensor `i_μ f⊗i_ν g` has value
 `f(x)g(y)` for `R`-almost every `(x,y)`. -/
 theorem radonProductTensorEmbedding_tmul_ae (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
     radonProductTensorEmbedding μ ν
@@ -404,7 +404,7 @@ theorem radonProductTensorEmbedding_tmul_ae (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) 
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for `z,w∈T`, `⟨radonProductTensorEmbedding μ ν
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For `z,w∈T`, `⟨radonProductTensorEmbedding μ ν
 z,radonProductTensorEmbedding μ ν w⟩=⟨z,w⟩`. -/
 theorem radonProductTensorEmbedding_inner
     (z w : UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) :

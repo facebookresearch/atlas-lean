@@ -71,7 +71,7 @@ complete complex Hilbert spaces. Their normal-functional Banach spaces `M_*,N_*`
 norm-closed spans of vector functionals, and their ultraweak topologies are `σ(M,M_*)`,
 `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is ultraweakly
 continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for its operator
-range on the target Hilbert space `K`. for `x ∈ M`, the bounded operator underlying
+range on the target Hilbert space `K`. For `x ∈ M`, the bounded operator underlying
 `f.toImage x` is `(f(x) : B(K))`. -/
 @[simp]
 theorem toImage_apply (f : NormalStarAlgHom M N) (hf : Function.Injective f) (a : M) :
@@ -82,7 +82,7 @@ algebras on complete complex Hilbert spaces. Their normal-functional Banach spac
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for
-its operator range on the target Hilbert space `K`. the range-restricted map `f.toImage :
+its operator range on the target Hilbert space `K`. The range-restricted map `f.toImage :
 M → R` is injective. -/
 theorem toImage_injective (f : NormalStarAlgHom M N) (hf : Function.Injective f) :
     Function.Injective (f.toImage hf) := by
@@ -97,7 +97,7 @@ algebras on complete complex Hilbert spaces. Their normal-functional Banach spac
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Write `R={ (f(x) : B(K)) : x ∈ M }` for
-its operator range on the target Hilbert space `K`. the range-restricted map `f.toImage :
+its operator range on the target Hilbert space `K`. The range-restricted map `f.toImage :
 M → R` is surjective; every element of the image algebra has a source preimage. -/
 theorem toImage_surjective (f : NormalStarAlgHom M N) (hf : Function.Injective f) :
     Function.Surjective (f.toImage hf) := by

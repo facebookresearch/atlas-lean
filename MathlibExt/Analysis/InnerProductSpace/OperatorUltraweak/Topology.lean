@@ -44,7 +44,7 @@ def evaluation (T : H →L[ℂ] H) : (VectorSequence H × VectorSequence H) → 
 /-- **Series value of operator coefficient evaluation.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. for bounded `T`, `evaluation T (x,y)=Σ' n : ℕ, ⟨y_n,T x_n⟩`. -/
+x_n⟩`. For bounded `T`, `evaluation T (x,y)=Σ' n : ℕ, ⟨y_n,T x_n⟩`. -/
 theorem evaluation_apply (T : H →L[ℂ] H) (x y : VectorSequence H) :
     evaluation T (x, y) = ∑' n : ℕ, inner ℂ (y n) (T (x n)) := coefficient_apply x y T
 
@@ -69,7 +69,7 @@ def IsClosedSet (S : Set (H →L[ℂ] H)) : Prop :=
 /-- **Ultraweak operator convergence along a filter.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. for any filter `l` on an index type, `OperatorUltraweak.Tendsto T_i l T` means
+x_n⟩`. For any filter `l` on an index type, `OperatorUltraweak.Tendsto T_i l T` means
 `T_i→T` along `l` in the coefficient topology on `B(H)`. -/
 def Tendsto {I : Type*} (T : I → (H →L[ℂ] H)) (l : Filter I) (U : H →L[ℂ] H) : Prop :=
   Filter.Tendsto T l (@nhds (H →L[ℂ] H) (topology H) U)
@@ -77,7 +77,7 @@ def Tendsto {I : Type*} (T : I → (H →L[ℂ] H)) (l : Filter I) (U : H →L[�
 /-- **Coefficient criterion for ultraweak convergence.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. for any filter `l`, `T_i→T` ultraweakly along `l` exactly when
+x_n⟩`. For any filter `l`, `T_i→T` ultraweakly along `l` exactly when
 `ω_(x,y)(T_i)→ω_(x,y)(T)` in `ℂ` along `l` for every `x,y ∈ ℓ²(H)`. -/
 theorem tendsto_iff {I : Type v} (T : I → H →L[ℂ] H) (l : Filter I) (U : H →L[ℂ] H) :
     OperatorUltraweak.Tendsto T l U ↔
@@ -94,7 +94,7 @@ theorem tendsto_iff {I : Type v} (T : I → H →L[ℂ] H) (l : Filter I) (U : H
 /-- **Ultraweak continuity of a square-summable coefficient.** Let `H` be a complex normed
 inner-product space, with no completeness assumption. Write `ℓ²(H)=lp (fun _ : ℕ => H) 2`
 for its square-summable vector sequences. For `x,y ∈ ℓ²(H)`, put `ω_(x,y)(T)=Σ_n ⟨y_n,T
-x_n⟩`. for fixed `x,y ∈ ℓ²(H)`, the functional `T ↦ ω_(x,y)(T)` is continuous from `B(H)`
+x_n⟩`. For fixed `x,y ∈ ℓ²(H)`, the functional `T ↦ ω_(x,y)(T)` is continuous from `B(H)`
 with the coefficient ultraweak topology to `ℂ`. -/
 theorem continuous_coefficient (x y : VectorSequence H) :
     @Continuous (H →L[ℂ] H) ℂ (topology H) inferInstance (coefficient x y) := by

@@ -36,7 +36,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [Complet
 /-- **Continuous factor from the first CFC coefficient vector.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g,h ∈ H` and `f,q ∈
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g,h ∈ H` and `f,q ∈
 C(K,ℂ)`, `∫ q dμ_(f(T)g,h)=∫ q*f dμ_(g,h)`. -/
 theorem normalCFCCoefficientMeasure_cfc_mul_left (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) (f q : C(spectrum ℂ T, ℂ)) :
@@ -49,7 +49,7 @@ theorem normalCFCCoefficientMeasure_cfc_mul_left (T : H →L[ℂ] H) (hT : IsSta
 /-- **Adjoint continuous factor in the second coefficient vector.** Let `H` be a complete
 complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put
 `K=σ_ℂ(T)` with its Borel measurable structure. Let `μ_(g,h)` be the regular complex
-measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g,h ∈ H`
+measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g,h ∈ H`
 and `f,q ∈ C(K,ℂ)`, `∫ q dμ_(g,conj(f)(T)h)=∫ q*f dμ_(g,h)`. -/
 theorem normalCFCCoefficientMeasure_cfc_star_mul_right (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) (f q : C(spectrum ℂ T, ℂ)) :
@@ -65,7 +65,7 @@ theorem normalCFCCoefficientMeasure_cfc_star_mul_right (T : H →L[ℂ] H) (hT :
 /-- **Conjugated integrand from the second coefficient vector.** Let `H` be a complete complex
 Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with
 its Borel measurable structure. Let `μ_(g,h)` be the regular complex measure on `K`
-characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g,h ∈ H` and `f,q ∈
+characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g,h ∈ H` and `f,q ∈
 C(K,ℂ)`, `∫ q dμ_(g,f(T)h)=∫ q*conj(f) dμ_(g,h)`. -/
 theorem normalCFCCoefficientMeasure_cfc_mul_right (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) (f q : C(spectrum ℂ T, ℂ)) :
@@ -78,7 +78,7 @@ theorem normalCFCCoefficientMeasure_cfc_mul_right (T : H →L[ℂ] H) (hT : IsSt
 /-- **Balancing a continuous CFC factor across coefficient vectors.** Let `H` be a complete
 complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put
 `K=σ_ℂ(T)` with its Borel measurable structure. Let `μ_(g,h)` be the regular complex
-measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `g,h ∈ H`
+measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `g,h ∈ H`
 and `f ∈ C(K,ℂ)`, `μ_(f(T)g,h)=μ_(g,conj(f)(T)h)` as regular complex measures. -/
 theorem normalCFCCoefficientMeasure_cfc_balance (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) (f : C(spectrum ℂ T, ℂ)) :

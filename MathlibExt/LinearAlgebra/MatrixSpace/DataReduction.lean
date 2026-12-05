@@ -26,9 +26,15 @@ grid value retaining a nonzero minor. If g is injective and N > r, the scan retu
 every αᵢ in the grid and M(α) ≠ 0. It performs at most mN minor tests; this bound also applies
 when a scan fails.
 
-Reference: Ivanyos, Qiao and Subrahmanyam, *Constructive noncommutative rank computation in
-deterministic polynomial time over fields of arbitrary characteristics*, January 20, 2016
-addendum, Lemma 6.
+## References
+
+Ivanyos, Qiao and Subrahmanyam, *Constructive noncommutative rank computation in deterministic
+polynomial time over fields of arbitrary characteristics*, arXiv:1512.03531v3, Lemma 6.
+
+The coefficient-reduction method originates in W. A. de Graaf, G. Ivanyos and L. Rónyai,
+*Computing Cartan subalgebras of Lie algebras*, Applicable Algebra in Engineering,
+Communication and Computing 7 (1996), 339–349, Lemma 2.2. IQS explicitly credits this lemma in
+arXiv:1508.00690v2, §5.1.
 -/
 
 @[expose] public section
@@ -123,7 +129,8 @@ theorem minorGridSearch_fst (A : Fin m → Matrix (Fin k) (Fin l) F) (grid : Fin
     (rows : Fin r ↪ Fin k) (cols : Fin r ↪ Fin l) (theta : Fin m → F)
     (i : Fin m) (ts : List (Fin N)) :
     (minorGridSearch A grid rows cols theta i ts).1 =
-      ts.find? (fun t => decide (selectedMinor A rows cols (Function.update theta i (grid t)) ≠ 0)) := by
+      ts.find? (fun t => decide (selectedMinor A rows cols (Function.update theta i (grid t)) ≠
+        0)) := by
   induction ts with
   | nil => rfl
   | cons t ts ih =>
@@ -159,7 +166,8 @@ determinant of an affine r × r matrix pencil.
 noncomputable def coordinateMinorPolynomial (A : Fin m → Matrix (Fin k) (Fin l) F)
     (rows : Fin r ↪ Fin k) (cols : Fin r ↪ Fin l) (theta : Fin m → F) (i : Fin m) : F[X] :=
   ((Polynomial.X : F[X]) • ((A i).submatrix rows cols).map Polynomial.C +
-    ((Fintype.linearCombination F A (Function.update theta i 0)).submatrix rows cols).map Polynomial.C).det
+    ((Fintype.linearCombination F A (Function.update theta i 0)).submatrix rows cols).map
+      Polynomial.C).det
 
 omit [DecidableEq F] in
 theorem coordinateMinorPolynomial_natDegree_le (A : Fin m → Matrix (Fin k) (Fin l) F)
@@ -184,8 +192,10 @@ theorem coordinateMinorPolynomial_eval (A : Fin m → Matrix (Fin k) (Fin l) F)
   congr 1
   ext a b
   change ((Polynomial.X * Polynomial.C (A i (rows a) (cols b)) +
-      Polynomial.C (Fintype.linearCombination F A (Function.update theta i 0) (rows a) (cols b))).eval x) =
-    Fintype.linearCombination F A (Function.update theta i 0) (rows a) (cols b) + x * A i (rows a) (cols b)
+      Polynomial.C (Fintype.linearCombination F A (Function.update theta i 0) (rows a) (cols
+        b))).eval x) =
+    Fintype.linearCombination F A (Function.update theta i 0) (rows a) (cols b) + x * A i (rows a)
+      (cols b)
   simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C]
   exact add_comm _ _
 

@@ -44,7 +44,7 @@ variable {M : VonNeumannAlgebra H} {N : VonNeumannAlgebra K}
 algebras on complete complex Hilbert spaces. Their normal-functional Banach spaces
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
-ultraweakly continuous. for every `r : ℝ`, `f({x ∈ M : ‖x‖≤r})` is compact in the
+ultraweakly continuous. For every `r : ℝ`, `f({x ∈ M : ‖x‖≤r})` is compact in the
 ultraweak topology of `N`. Injectivity and nonnegativity of `r` are not assumed. -/
 theorem ultraweak_ball_image_isCompact (f : NormalStarAlgHom M N) (r : ℝ) :
     IsCompact ((fun x : Ultraweak M =>

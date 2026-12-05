@@ -59,7 +59,7 @@ def normalCFCPVM (T : H →L[ℂ] H) (hT : IsStarNormal T) :
 /-- **Set projection of the CFC spectral measure.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for any set `s ⊆ K`, `(normalCFCPVM T
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For any set `s ⊆ K`, `(normalCFCPVM T
 hT)(s)=normalCFCCoefficientOperator T hT s`, the operator determined on measurable `s` by
 coefficient `μ_(g,h)(s)` and zero otherwise. -/
 theorem normalCFCPVM_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -69,7 +69,7 @@ theorem normalCFCPVM_apply (T : H →L[ℂ] H) (hT : IsStarNormal T)
 /-- **Scalar measure of the CFC spectral PVM.** Let `H` be a complete complex Hilbert space
 and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for `E_T=normalCFCPVM T hT` and `g,h ∈ H`, its
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For `E_T=normalCFCPVM T hT` and `g,h ∈ H`, its
 measure `s ↦ ⟨h,E_T(s)g⟩` equals the regular CFC coefficient measure
 `normalCFCCoefficientMeasure T hT g h`. -/
 theorem normalCFCPVM_scalarMeasure (T : H →L[ℂ] H) (hT : IsStarNormal T) (g h : H) :
@@ -83,7 +83,7 @@ theorem normalCFCPVM_scalarMeasure (T : H →L[ℂ] H) (hT : IsStarNormal T) (g 
 /-- **Regular variation of CFC spectral coefficients.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. the total variation of each scalar measure `s ↦
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. The total variation of each scalar measure `s ↦
 ⟨h,(normalCFCPVM T hT)(s)g⟩` is regular on the compact spectrum `K`. -/
 theorem normalCFCPVM_scalarMeasure_regular (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (g h : H) :
@@ -94,7 +94,7 @@ theorem normalCFCPVM_scalarMeasure_regular (T : H →L[ℂ] H) (hT : IsStarNorma
 /-- **Continuous spectral integration equals CFC.** Let `H` be a complete complex Hilbert
 space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put `K=σ_ℂ(T)` with its Borel
 measurable structure. Let `μ_(g,h)` be the regular complex measure on `K` characterized by
-`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. for every `f ∈ C(K,ℂ)`, `(normalCFCPVM T
+`∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For every `f ∈ C(K,ℂ)`, `(normalCFCPVM T
 hT).spectralIntegral f = cfcHom hT f = f(T)`, with `f` viewed as a bounded measurable
 function. -/
 theorem normalCFCPVM_spectralIntegral_continuous (T : H →L[ℂ] H) (hT : IsStarNormal T)
@@ -110,7 +110,7 @@ theorem normalCFCPVM_spectralIntegral_continuous (T : H →L[ℂ] H) (hT : IsSta
 
 /-- **Recovery of a normal operator by its spectral coordinate.** Let `H` be a complete
 complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`. Put
-`K=σ_ℂ(T)` with its Borel measurable structure. for `E_T=normalCFCPVM T hT`, `∫_K z
+`K=σ_ℂ(T)` with its Borel measurable structure. For `E_T=normalCFCPVM T hT`, `∫_K z
 dE_T(z)=T`, integrating the continuous identity coordinate of the spectrum. -/
 theorem normalCFCPVM_spectralIntegral_coordinate (T : H →L[ℂ] H) (hT : IsStarNormal T) :
     (normalCFCPVM T hT).spectralIntegral

@@ -53,14 +53,14 @@ polymorphic, so the same rules cover later strong-dual and dual-target levels. -
 
 /-- **Operator seminorm on a continuous dual.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
-continuous dual and bidual, with their operator norms. the continuous dual `G*` has the
+continuous dual and bidual, with their operator norms. The continuous dual `G*` has the
 operator seminorm characterized by the bounds `‖φ(g)‖≤C‖g‖`. -/
 local instance arensDualSeminormed : SeminormedAddCommGroup (StrongDual 𝕜 G) :=
   ContinuousLinearMap.toSeminormedAddCommGroup
 
 /-- **Normed scalar action on the continuous dual.** Let `𝕜` be a nontrivially normed field.
 Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for
-the continuous dual and bidual, with their operator norms. the scalar action on `G*` is
+the continuous dual and bidual, with their operator norms. The scalar action on `G*` is
 `(c • φ)(g)=c*φ(g)` and satisfies `‖c • φ‖=‖c‖*‖φ‖`. -/
 local instance arensDualNormedSpace : NormedSpace 𝕜 (StrongDual 𝕜 G) :=
   ContinuousLinearMap.toNormedSpace
@@ -116,7 +116,7 @@ local instance arensBidualSeminormed : SeminormedAddCommGroup (StrongDual 𝕜 (
 
 /-- **Normed scalar action on the bidual.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
-continuous dual and bidual, with their operator norms. the bidual `E**` is a normed
+continuous dual and bidual, with their operator norms. The bidual `E**` is a normed
 `𝕜`-space with `(c • p)(φ)=c*p(φ)`. -/
 local instance arensBidualNormedSpace : NormedSpace 𝕜 (StrongDual 𝕜 (StrongDual 𝕜 E)) :=
   ContinuousLinearMap.toNormedSpace
@@ -157,7 +157,7 @@ noncomputable def dualBilinear (m : E →L[𝕜] F →L[𝕜] G) :
 /-- **Evaluation of the dual bilinear transpose.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
 continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be a
-bounded bilinear map. for `φ ∈ G*`, `x ∈ E` and `y ∈ F`, `m.dualBilinear φ x y=φ(m x y)`. -/
+bounded bilinear map. For `φ ∈ G*`, `x ∈ E` and `y ∈ F`, `m.dualBilinear φ x y=φ(m x y)`. -/
 @[simp] theorem dualBilinear_apply (m : E →L[𝕜] F →L[𝕜] G)
     (phi : StrongDual 𝕜 G) (x : E) (y : F) :
     m.dualBilinear phi x y = phi (m x y) := rfl
@@ -180,7 +180,7 @@ theorem norm_dualBilinear_le (m : E →L[𝕜] F →L[𝕜] G) :
 /-- **Norm of a transposed coefficient functional.** Let `𝕜` be a nontrivially normed field.
 Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for
 the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be
-a bounded bilinear map. for `φ ∈ G*` and `x ∈ E`, `‖m.dualBilinear φ x‖≤‖m‖*‖φ‖*‖x‖`. -/
+a bounded bilinear map. For `φ ∈ G*` and `x ∈ E`, `‖m.dualBilinear φ x‖≤‖m‖*‖φ‖*‖x‖`. -/
 theorem norm_dualBilinear_apply_le (m : E →L[𝕜] F →L[𝕜] G)
     (phi : StrongDual 𝕜 G) (x : E) :
     ‖m.dualBilinear phi x‖ ≤ ‖m‖ * ‖phi‖ * ‖x‖ := by
@@ -211,7 +211,7 @@ noncomputable def arensSecond (m : E →L[𝕜] F →L[𝕜] G) :
 /-- **Nested coefficient formula for the first Arens extension.** Let `𝕜` be a nontrivially
 normed field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write
 `E*`, `E**` for the continuous dual and bidual, with their operator norms. Let `m : E
-→L[𝕜] F →L[𝕜] G` be a bounded bilinear map. for `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
+→L[𝕜] F →L[𝕜] G` be a bounded bilinear map. For `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
 `m.arensFirst p q φ=p(x ↦ q(y ↦ φ(m(x,y))))`. -/
 @[simp] theorem arensFirst_apply (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E))
@@ -221,7 +221,7 @@ normed field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, 
 /-- **Nested coefficient formula for the second Arens extension.** Let `𝕜` be a nontrivially
 normed field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write
 `E*`, `E**` for the continuous dual and bidual, with their operator norms. Let `m : E
-→L[𝕜] F →L[𝕜] G` be a bounded bilinear map. for `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
+→L[𝕜] F →L[𝕜] G` be a bounded bilinear map. For `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
 `m.arensSecond p q φ=q(y ↦ p(x ↦ φ(m(x,y))))`. -/
 @[simp] theorem arensSecond_apply (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E))
@@ -249,7 +249,7 @@ theorem norm_arensSecond_le (m : E →L[𝕜] F →L[𝕜] G) : ‖m.arensSecond
 /-- **Pointwise norm bound for the first Arens extension.** Let `𝕜` be a nontrivially normed
 field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`,
 `E**` for the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F
-→L[𝕜] G` be a bounded bilinear map. for `p ∈ E**` and `q ∈ F**`, `‖m.arensFirst p
+→L[𝕜] G` be a bounded bilinear map. For `p ∈ E**` and `q ∈ F**`, `‖m.arensFirst p
 q‖≤‖m‖*‖p‖*‖q‖`. -/
 theorem norm_arensFirst_apply_le (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E))
@@ -262,7 +262,7 @@ theorem norm_arensFirst_apply_le (m : E →L[𝕜] F →L[𝕜] G)
 /-- **Pointwise norm bound for the second Arens extension.** Let `𝕜` be a nontrivially normed
 field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`,
 `E**` for the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F
-→L[𝕜] G` be a bounded bilinear map. for `p ∈ E**` and `q ∈ F**`, `‖m.arensSecond p
+→L[𝕜] G` be a bounded bilinear map. For `p ∈ E**` and `q ∈ F**`, `‖m.arensSecond p
 q‖≤‖m‖*‖p‖*‖q‖`. -/
 theorem norm_arensSecond_apply_le (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E))
@@ -275,7 +275,7 @@ theorem norm_arensSecond_apply_le (m : E →L[𝕜] F →L[𝕜] G)
 /-- **First Arens extension on evaluation vectors.** Let `𝕜` be a nontrivially normed field.
 Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for
 the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be
-a bounded bilinear map. let `J_E(x)(φ)=φ(x)` and similarly define `J_F,J_G`. Then
+a bounded bilinear map. Let `J_E(x)(φ)=φ(x)` and similarly define `J_F,J_G`. Then
 `m.arensFirst (J_E x) (J_F y)=J_G(m x y)` for `x ∈ E`, `y ∈ F`. -/
 @[simp] theorem arensFirst_inclusion (m : E →L[𝕜] F →L[𝕜] G) (x : E) (y : F) :
     m.arensFirst (NormedSpace.inclusionInDoubleDual 𝕜 E x)
@@ -287,7 +287,7 @@ a bounded bilinear map. let `J_E(x)(φ)=φ(x)` and similarly define `J_F,J_G`. T
 /-- **Second Arens extension on evaluation vectors.** Let `𝕜` be a nontrivially normed field.
 Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for
 the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be
-a bounded bilinear map. for evaluation maps `J_E(x)(φ)=φ(x)` and `J_F,J_G` defined in the
+a bounded bilinear map. For evaluation maps `J_E(x)(φ)=φ(x)` and `J_F,J_G` defined in the
 same way, `m.arensSecond (J_E x) (J_F y)=J_G(m x y)`. -/
 @[simp] theorem arensSecond_inclusion (m : E →L[𝕜] F →L[𝕜] G) (x : E) (y : F) :
     m.arensSecond (NormedSpace.inclusionInDoubleDual 𝕜 E x)
@@ -299,7 +299,7 @@ same way, `m.arensSecond (J_E x) (J_F y)=J_G(m x y)`. -/
 /-- **Weak-star continuity in the first Arens variable.** Let `𝕜` be a nontrivially normed
 field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`,
 `E**` for the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F
-→L[𝕜] G` be a bounded bilinear map. for fixed `q ∈ F**`, the map `p ↦ m.arensFirst p q` is
+→L[𝕜] G` be a bounded bilinear map. For fixed `q ∈ F**`, the map `p ↦ m.arensFirst p q` is
 continuous from `E**` with `σ(E**,E*)` to `G**` with `σ(G**,G*)`. -/
 theorem continuous_arensFirst_weakDual_left (m : E →L[𝕜] F →L[𝕜] G)
     (q : StrongDual 𝕜 (StrongDual 𝕜 F)) :
@@ -314,7 +314,7 @@ theorem continuous_arensFirst_weakDual_left (m : E →L[𝕜] F →L[𝕜] G)
 /-- **Weak-star continuity in the second Arens variable.** Let `𝕜` be a nontrivially normed
 field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`,
 `E**` for the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F
-→L[𝕜] G` be a bounded bilinear map. for fixed `p ∈ E**`, the map `q ↦ m.arensSecond p q`
+→L[𝕜] G` be a bounded bilinear map. For fixed `p ∈ E**`, the map `q ↦ m.arensSecond p q`
 is continuous from `F**` with `σ(F**,F*)` to `G**` with `σ(G**,G*)`. -/
 theorem continuous_arensSecond_weakDual_right (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E)) :

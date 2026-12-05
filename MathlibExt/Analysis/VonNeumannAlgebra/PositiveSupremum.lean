@@ -117,7 +117,7 @@ def boundedPositiveSupremum (M : VonNeumannAlgebra H) (S : Set (PositiveElement 
 /-- **Least-upper-bound property of the bounded positive supremum.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `S ⊆ M₊` be
 nonempty and directed in the spectral order, and `C : ℝ` satisfy `‖a‖≤C` for all `a∈S`.
-the positive element returned by `boundedPositiveSupremum M S C` is the least upper bound
+The positive element returned by `boundedPositiveSupremum M S C` is the least upper bound
 of `S` in the operator spectral order. -/
 theorem boundedPositiveSupremum_isLUB (M : VonNeumannAlgebra H) (S : Set (PositiveElement M))
     (hne : S.Nonempty)
@@ -131,7 +131,7 @@ theorem boundedPositiveSupremum_isLUB (M : VonNeumannAlgebra H) (S : Set (Positi
 
 /-- **Norm estimate for the bounded positive supremum.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `S ⊆ M₊` be nonempty and directed
-in the spectral order, and `C : ℝ` satisfy `‖a‖≤C` for all `a∈S`. the supremum
+in the spectral order, and `C : ℝ` satisfy `‖a‖≤C` for all `a∈S`. The supremum
 `s=boundedPositiveSupremum M S C` satisfies `‖s‖≤C`. -/
 theorem boundedPositiveSupremum_norm_le (M : VonNeumannAlgebra H) (S : Set (PositiveElement M))
     (hne : S.Nonempty)

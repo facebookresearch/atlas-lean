@@ -62,7 +62,7 @@ variable [NormedSpace 𝕜 A] [StarModule 𝕜 A] [NormedStarGroup A]
 /-- **Star reversal of the first Arens extension.** Let `𝕜` be a nontrivially normed field
 with an isometric star-ring involution. Let `A` be a seminormed `𝕜`-space with an
 isometric additive involution satisfying `(c • a)*=c* • a*`. The bidual involution is
-`p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. for a bounded bilinear `m : A×A → A`
+`p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. For a bounded bilinear `m : A×A → A`
 satisfying `m(a,b)*=m(b*,a*)`, `star(m.arensFirst p q)=m.arensSecond (star q) (star p)`
 for `p,q ∈ A**`. -/
 theorem arensFirst_star (m : A →L[𝕜] A →L[𝕜] A)
@@ -89,7 +89,7 @@ theorem arensFirst_star (m : A →L[𝕜] A →L[𝕜] A)
 /-- **Star reversal of the second Arens extension.** Let `𝕜` be a nontrivially normed field
 with an isometric star-ring involution. Let `A` be a seminormed `𝕜`-space with an
 isometric additive involution satisfying `(c • a)*=c* • a*`. The bidual involution is
-`p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. for a bounded bilinear `m : A×A → A`
+`p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. For a bounded bilinear `m : A×A → A`
 satisfying `m(a,b)*=m(b*,a*)`, `star(m.arensSecond p q)=m.arensFirst (star q) (star p)`
 for `p,q ∈ A**`. -/
 theorem arensSecond_star (m : A →L[𝕜] A →L[𝕜] A)
@@ -112,7 +112,7 @@ variable [IsScalarTower 𝕜 A A] [SMulCommClass 𝕜 A A]
 normed field with an isometric star-ring involution. Let `A` be a seminormed `𝕜`-space
 with an isometric additive involution satisfying `(c • a)*=c* • a*`. The bidual involution
 is `p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. Assume `A` is a nonunital seminormed
-star ring and its scalar action is compatible with both multiplication factors. for `p,q ∈
+star ring and its scalar action is compatible with both multiplication factors. For `p,q ∈
 A**`, `(p □ q)*=q* ◇ p*`, where `□,◇` are the first and second Arens extensions of
 multiplication. -/
 theorem firstArens_star_mul (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
@@ -124,7 +124,7 @@ theorem firstArens_star_mul (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
 normed field with an isometric star-ring involution. Let `A` be a seminormed `𝕜`-space
 with an isometric additive involution satisfying `(c • a)*=c* • a*`. The bidual involution
 is `p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. Assume `A` is a nonunital seminormed
-star ring and its scalar action is compatible with both multiplication factors. for `p,q ∈
+star ring and its scalar action is compatible with both multiplication factors. For `p,q ∈
 A**`, `(p ◇ q)*=q* □ p*`, where `□,◇` are the first and second Arens products. -/
 theorem secondArens_star_mul (p q : StrongDual 𝕜 (StrongDual 𝕜 A)) :
     star ((ContinuousLinearMap.mul 𝕜 A).arensSecond p q) =

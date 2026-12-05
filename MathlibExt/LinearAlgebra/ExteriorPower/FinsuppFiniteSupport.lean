@@ -6,9 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Author: @toskua
--/
+
 module
 
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
@@ -16,14 +14,16 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 
 /-!
-# Finite support of exterior powers of a free coefficient module
+# Finite-coordinate support in an exterior power
 
-The finite coordinate inclusion is the existing finite linear-combination
-map. Its coordinate restriction is a retraction, so the native exterior-power
-map is injective. Every exterior element comes from some finite coordinate
-module: write it as a finite sum of decomposable wedges and unite the finite
-supports of their vectors. No ordered or finite basis of the ambient module
-is assumed.
+For a commutative ring `R` and any index type `I`, extension by zero includes `(s → R)` in `I
+→₀ R` for each finite subset `s`. Coordinate restriction is a retraction, so the induced map
+on each exterior power is injective.
+
+Every `z ∈ Λ^n_R(I →₀ R)` is the image of an exterior element on some finite coordinate module
+`(s → R)`.
+
+Reference: Bourbaki, *Algebra*, Chapter III.
 -/
 
 @[expose] public section
@@ -36,45 +36,54 @@ namespace Finsupp
 
 variable (R : Type u) [CommRing R] {I : Type v}
 
-/-- The original finite coordinate inclusion as a native linear combination. -/
+/-- For a commutative ring `R`, an index type `I`, and `s : Finset I`, `finsetInclude R s : (s →
+R) →ₗ[R] (I →₀ R)` extends a finite coordinate function by zero outside `s`. -/
 def finsetInclude (s : Finset I) : (s → R) →ₗ[R] (I →₀ R) := by
   classical
-  exact Fintype.linearCombination R (fun i : s => Finsupp.single i.val 1)
+  exact (Finsupp.lmapDomain R R (Subtype.val : s → I)).comp
+    (Finsupp.linearEquivFunOnFinite R R s).symm.toLinearMap
 
-/-- Restrict the original finitely supported vector to the finite coordinates. -/
-def finsetRestrict (s : Finset I) : (I →₀ R) →ₗ[R] (s → R) :=
-  LinearMap.pi (fun i : s => Finsupp.lapply i.val)
+/-- For a commutative ring `R`, an index type `I`, and `s : Finset I`, `finsetRestrict R s : (I →₀
+R) →ₗ[R] (s → R)` is coordinate evaluation on the indices in `s`. -/
+def finsetRestrict (s : Finset I) : (I →₀ R) →ₗ[R] (s → R) := by
+  classical
+  exact (Finsupp.linearEquivFunOnFinite R R s).toLinearMap.comp
+    (Finsupp.lcomapDomain (R := R) (M := R) (Subtype.val : s → I) Subtype.val_injective)
 
 theorem finsetInclude_apply (s : Finset I) (m : s → R) :
     finsetInclude R s m = ∑ i : s, Finsupp.single i.val (m i) := by
   classical
-  simp only [finsetInclude, Fintype.linearCombination_apply,
-    Finsupp.smul_single, smul_eq_mul, mul_one]
+  change ((Finsupp.linearEquivFunOnFinite R R s).symm m).sum
+    (fun i a => Finsupp.single i.val a) = _
+  simpa only [Finsupp.linearEquivFunOnFinite_symm_apply] using
+    Finsupp.sum_fintype ((Finsupp.linearEquivFunOnFinite R R s).symm m)
+      (fun i a => Finsupp.single i.val a) (fun i => Finsupp.single_zero i.val)
 
 @[simp]
 theorem finsetRestrict_apply (s : Finset I) (m : I →₀ R) (i : s) :
-    finsetRestrict R s m i = m i.val := rfl
+    finsetRestrict R s m i = m i.val := by
+  classical
+  rfl
 
-/-- The actual coordinate restriction retracts the actual inclusion. -/
+/-- For a commutative ring `R`, an index type `I`, and `s : Finset I`, `(finsetRestrict R s).comp
+(finsetInclude R s)=LinearMap.id` on `(s → R)`. -/
 theorem finsetRestrict_comp_include (s : Finset I) :
     (finsetRestrict R s).comp (finsetInclude R s) = LinearMap.id := by
   classical
   apply LinearMap.ext
   intro m
-  funext i
-  change finsetRestrict R s (finsetInclude R s m) i = m i
-  rw [finsetRestrict_apply, finsetInclude_apply]
-  change (Finsupp.lapply i.val : (I →₀ R) →ₗ[R] R)
-    (∑ j : s, Finsupp.single j.val (m j)) = m i
-  rw [map_sum, Finset.sum_eq_single i]
-  · simp only [Finsupp.lapply_apply, Finsupp.single_eq_same]
-  · intro j hj hji
-    have hval : j.val ≠ i.val := fun h => hji (Subtype.ext h)
-    simp only [Finsupp.lapply_apply, Finsupp.single_eq_of_ne hval.symm]
-  · simp only [Finset.mem_univ, not_true_eq_false, false_implies]
+  have h := Finsupp.leftInverse_lcomapDomain_mapDomain (R := R) (M := R)
+    (Subtype.val : s → I) Subtype.val_injective
+    ((Finsupp.linearEquivFunOnFinite R R s).symm m)
+  change (Finsupp.linearEquivFunOnFinite R R s)
+    (Finsupp.lcomapDomain (R := R) (M := R) (Subtype.val : s → I) Subtype.val_injective
+      (Finsupp.mapDomain (Subtype.val : s → I)
+        ((Finsupp.linearEquivFunOnFinite R R s).symm m))) = m
+  exact (congrArg (Finsupp.linearEquivFunOnFinite R R s) h).trans
+    ((Finsupp.linearEquivFunOnFinite R R s).apply_symm_apply m)
 
-/-- Restriction followed by inclusion recovers a vector whose support is
-contained in the original finite coordinate set. -/
+/-- For a commutative ring `R`, an index type `I`, `s : Finset I`, and `m : I →₀ R` with
+`m.support⊆s`, `finsetInclude R s (finsetRestrict R s m)=m`. -/
 theorem finsetInclude_restrict_of_support_subset (s : Finset I) (m : I →₀ R)
     (hm : m.support ⊆ s) : finsetInclude R s (finsetRestrict R s m) = m := by
   classical
@@ -106,14 +115,15 @@ namespace exteriorPower
 
 variable (R : Type u) [CommRing R] {I : Type v}
 
-/-- The native exterior map of the original finite coordinate inclusion is
-injective because the original coordinate restriction is a retraction. -/
+/-- For a commutative ring `R`, an index type `I`, `s : Finset I`, and `n : ℕ`, `exteriorPower.map
+n (Finsupp.finsetInclude R s)` is injective from `Λ^n_R(s → R)` to `Λ^n_R(I →₀ R)`. -/
 theorem map_finsetInclude_injective (s : Finset I) (n : ℕ) :
     Function.Injective (map n (Finsupp.finsetInclude R s)) :=
   map_injective (Finsupp.finsetRestrict R s) (Finsupp.finsetRestrict_comp_include R s)
 
-/-- Every exterior element of the arbitrary free coordinate module has an
-actual preimage in the exterior power of a finite coordinate module. -/
+/-- For a commutative ring `R`, an index type `I`, `n : ℕ`, and `z : Λ^n_R(I →₀ R)`, there exist a
+finite set `s : Finset I` and `z_s : Λ^n_R(s → R)` with `exteriorPower.map n
+(Finsupp.finsetInclude R s) z_s=z`. -/
 theorem exists_preimage_finset (n : ℕ) (z : ⋀[R]^n (I →₀ R)) :
     ∃ s : Finset I, ∃ zS : ⋀[R]^n (s → R),
       map n (Finsupp.finsetInclude R s) zS = z := by

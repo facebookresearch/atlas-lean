@@ -51,7 +51,7 @@ def universalStateEnvelopingAlgebra : VonNeumannAlgebra (UniversalStateGNSpace A
 /-- **Universal-state coefficient belongs to its generated envelope.** Let `A` be a nonunital
 complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all
 positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
-coordinatewise GNS representation. for every `a∈A`,
+coordinatewise GNS representation. For every `a∈A`,
 `π_u(a)∈universalStateEnvelopingAlgebra A`. -/
 theorem universalStateGNSRepresentation_mem_envelope (a : A) :
     universalStateGNSRepresentation A a ∈ universalStateEnvelopingAlgebra A :=
@@ -80,7 +80,7 @@ def universalStateEnvelopingInclusion : (universalStateEnvelopingAlgebra A) →�
 /-- **Envelope inclusion recovers the universal representation.** Let `A` be a nonunital
 complex C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all
 positive bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their
-coordinatewise GNS representation. for `a∈A`, including `toUniversalStateEnvelopingAlgebra
+coordinatewise GNS representation. For `a∈A`, including `toUniversalStateEnvelopingAlgebra
 A a` into `B(H_u)` gives `π_u(a)`. -/
 @[simp]
 theorem universalStateEnvelopingInclusion_apply (a : A) :
@@ -90,7 +90,7 @@ theorem universalStateEnvelopingInclusion_apply (a : A) :
 /-- **WOT closedness of the all-state generated envelope.** Let `A` be a nonunital complex
 C-star algebra. Let `H_u` be the Hilbert direct sum of the GNS spaces of all positive
 bounded functionals of norm one, and `π_u : A →⋆ₙₐ[ℂ] B(H_u)` their coordinatewise GNS
-representation. the operator set `universalStateEnvelopingAlgebra A` is closed in the weak
+representation. The operator set `universalStateEnvelopingAlgebra A` is closed in the weak
 operator topology of `B(H_u)`. -/
 theorem universalStateEnvelopingAlgebra_isClosedWOT :
     IsClosed {T : UniversalStateGNSpace A →WOT[ℂ] UniversalStateGNSpace A |

@@ -223,7 +223,7 @@ private theorem radonProductMixedTensorComparison_apply
 spaces with measures `μ,ν`, `A=Lp ℂ 2 μ`, `B=Lp ℂ 2 ν`, and `H` a complex normed
 inner-product space, possibly incomplete. Assume `H` is complete and let `U_ν :
 Completion(B⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the one-measure tensor unitary. Let `C` denote the
-isometric comparison `Completion(A⊗Lp H 2 ν) → Completion(Completion(A⊗B)⊗H)`. for `f∈A`,
+isometric comparison `Completion(A⊗Lp H 2 ν) → Completion(Completion(A⊗B)⊗H)`. For `f∈A`,
 `g∈B`, `ξ∈H`, `C(f⊗U_ν(g⊗ξ))=(ι_(A⊗B)(f⊗g))⊗ξ` in the completed outer tensor. -/
 theorem radonProductMixedTensorComparison_tmul (f : Lp ℂ 2 μ) (g : Lp ℂ 2 ν) (ξ : H) :
     radonProductMixedTensorComparison (H := H) μ ν
@@ -275,7 +275,7 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
 R` its Hilbert amplification. Let `U_ν : Completion(Lp ℂ 2 ν⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the
 one-measure tensor unitary and `C` the isometric comparison from `Completion(Lp ℂ 2 μ⊗Lp H
-2 ν)` to `Completion(T⊗H)`. the underlying linear map is `U_H∘L∘A_s∘R_s∘G_s`, where the
+2 ν)` to `Completion(T⊗H)`. The underlying linear map is `U_H∘L∘A_s∘R_s∘G_s`, where the
 four maps compose to `C` by inverse vector-L² congruence and completed rebracketing. -/
 theorem radonProductMixedTensorUnitary_toLinearMap :
     (radonProductMixedTensorUnitary (H := H) μ ν).toLinearMap =
@@ -296,7 +296,7 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
 R` its Hilbert amplification. Let `U_ν : Completion(Lp ℂ 2 ν⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the
 one-measure tensor unitary and `C` the isometric comparison from `Completion(Lp ℂ 2 μ⊗Lp H
-2 ν)` to `Completion(T⊗H)`. for `f∈Lp ℂ 2 μ`, `g∈Lp ℂ 2 ν`, `ξ∈H`,
+2 ν)` to `Completion(T⊗H)`. For `f∈Lp ℂ 2 μ`, `g∈Lp ℂ 2 ν`, `ξ∈H`,
 `U_mix(f⊗U_ν(g⊗ξ))=U_H((f⊗g)⊗ξ)`, where `U_mix=U_H∘C`. -/
 theorem radonProductMixedTensorUnitary_tmul (f : Lp ℂ 2 μ) (g : Lp ℂ 2 ν) (ξ : H) :
     radonProductMixedTensorUnitary (H := H) μ ν
@@ -318,7 +318,7 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
 R` its Hilbert amplification. Let `U_ν : Completion(Lp ℂ 2 ν⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the
 one-measure tensor unitary and `C` the isometric comparison from `Completion(Lp ℂ 2 μ⊗Lp H
-2 ν)` to `Completion(T⊗H)`. for compact-support scalar `f,g` and `ξ∈H`, `U_mix(i_μ
+2 ν)` to `Completion(T⊗H)`. For compact-support scalar `f,g` and `ξ∈H`, `U_mix(i_μ
 f⊗U_ν(i_ν g⊗ξ))(x,y)=f(x)g(y) • ξ` almost everywhere. -/
 theorem radonProductMixedTensorUnitary_compact_tmul_ae
     (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) (ξ : H) :
@@ -355,7 +355,7 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
 R` its Hilbert amplification. Let `U_ν : Completion(Lp ℂ 2 ν⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the
 one-measure tensor unitary and `C` the isometric comparison from `Completion(Lp ℂ 2 μ⊗Lp H
-2 ν)` to `Completion(T⊗H)`. for each source vector `z`, applying `J_R` to
+2 ν)` to `Completion(T⊗H)`. For each source vector `z`, applying `J_R` to
 `radonProductMixedCompletionUnitary μ ν z` gives `U_H(C(z))`. -/
 theorem radonProductMixedCompletionUnitary_toLp
     (z : Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp H 2 ν))) :

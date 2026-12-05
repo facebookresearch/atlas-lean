@@ -63,7 +63,7 @@ variable [SeminormedAddCommGroup G] [NormedSpace 𝕜 G]
 /-- **Weak-star continuous first Arens map.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
 continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be a
-bounded bilinear map. for fixed `q ∈ F**`, `arensFirstWeakLeft m q` is the continuous
+bounded bilinear map. For fixed `q ∈ F**`, `arensFirstWeakLeft m q` is the continuous
 linear map `p ↦ m.arensFirst p q` from `E**` with `σ(E**,E*)` to `G**` with `σ(G**,G*)`. -/
 def arensFirstWeakLeft (m : E →L[𝕜] F →L[𝕜] G)
     (q : StrongDual 𝕜 (StrongDual 𝕜 F)) :
@@ -77,7 +77,7 @@ def arensFirstWeakLeft (m : E →L[𝕜] F →L[𝕜] G)
 /-- **First Arens value in weak-star biduals.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
 continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be a
-bounded bilinear map. for `q ∈ F**` and `p` in the weak-star view of `E**`,
+bounded bilinear map. For `q ∈ F**` and `p` in the weak-star view of `E**`,
 `arensFirstWeakLeft m q p` is the weak-star view of `m.arensFirst p q`; evaluations are
 unchanged. -/
 @[simp] theorem arensFirstWeakLeft_apply (m : E →L[𝕜] F →L[𝕜] G)
@@ -87,7 +87,7 @@ unchanged. -/
 /-- **Nested evaluation of the weak-star first Arens map.** Let `𝕜` be a nontrivially normed
 field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`,
 `E**` for the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F
-→L[𝕜] G` be a bounded bilinear map. for `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
+→L[𝕜] G` be a bounded bilinear map. For `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
 `(arensFirstWeakLeft m q p)(φ)=p(x ↦ q(y ↦ φ(m(x,y))))`. -/
 @[simp] theorem arensFirstWeakLeft_apply_apply (m : E →L[𝕜] F →L[𝕜] G)
     (q : StrongDual 𝕜 (StrongDual 𝕜 F)) (p : WeakDual 𝕜 (StrongDual 𝕜 E))
@@ -97,7 +97,7 @@ field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and wri
 /-- **Weak-star continuous second Arens map.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
 continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be a
-bounded bilinear map. for fixed `p ∈ E**`, `arensSecondWeakRight m p` is the continuous
+bounded bilinear map. For fixed `p ∈ E**`, `arensSecondWeakRight m p` is the continuous
 linear map `q ↦ m.arensSecond p q` from `F**` with `σ(F**,F*)` to `G**` with `σ(G**,G*)`. -/
 def arensSecondWeakRight (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E)) :
@@ -111,7 +111,7 @@ def arensSecondWeakRight (m : E →L[𝕜] F →L[𝕜] G)
 /-- **Second Arens value in weak-star biduals.** Let `𝕜` be a nontrivially normed field. Let
 `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`, `E**` for the
 continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F →L[𝕜] G` be a
-bounded bilinear map. for `p ∈ E**` and `q` in the weak-star view of `F**`,
+bounded bilinear map. For `p ∈ E**` and `q` in the weak-star view of `F**`,
 `arensSecondWeakRight m p q` is the weak-star view of `m.arensSecond p q`. -/
 @[simp] theorem arensSecondWeakRight_apply (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E)) (q : WeakDual 𝕜 (StrongDual 𝕜 F)) :
@@ -120,7 +120,7 @@ bounded bilinear map. for `p ∈ E**` and `q` in the weak-star view of `F**`,
 /-- **Nested evaluation of the weak-star second Arens map.** Let `𝕜` be a nontrivially normed
 field. Let `E,F,G` be seminormed `𝕜`-spaces in independent universes, and write `E*`,
 `E**` for the continuous dual and bidual, with their operator norms. Let `m : E →L[𝕜] F
-→L[𝕜] G` be a bounded bilinear map. for `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
+→L[𝕜] G` be a bounded bilinear map. For `p ∈ E**`, `q ∈ F**` and `φ ∈ G*`,
 `(arensSecondWeakRight m p q)(φ)=q(y ↦ p(x ↦ φ(m(x,y))))`. -/
 @[simp] theorem arensSecondWeakRight_apply_apply (m : E →L[𝕜] F →L[𝕜] G)
     (p : StrongDual 𝕜 (StrongDual 𝕜 E)) (q : WeakDual 𝕜 (StrongDual 𝕜 F))
@@ -160,7 +160,7 @@ def intrinsicStarContinuousLinearEquiv : WeakDual 𝕜 A ≃L⋆[𝕜] WeakDual 
 /-- **Evaluation of the weak-star dual involution.** Let `𝕜` be a nontrivially normed field
 with an isometric star-ring involution. Let `A` be a seminormed `𝕜`-space with an
 isometric additive involution satisfying `(c • a)*=c* • a*`. The bidual involution is
-`p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. for `φ ∈ A*` and `a ∈ A`,
+`p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. For `φ ∈ A*` and `a ∈ A`,
 `(intrinsicStarContinuousLinearEquiv φ)(a)=star(φ(star a))`. -/
 @[simp] theorem intrinsicStarContinuousLinearEquiv_apply (phi : WeakDual 𝕜 A) (a : A) :
     intrinsicStarContinuousLinearEquiv phi a = star (phi (star a)) := rfl
@@ -178,7 +178,7 @@ additive involution satisfying `(c • a)*=c* • a*`. The bidual involution is
 /-- **Operator norm preserved by the weak-star dual involution.** Let `𝕜` be a nontrivially
 normed field with an isometric star-ring involution. Let `A` be a seminormed `𝕜`-space
 with an isometric additive involution satisfying `(c • a)*=c* • a*`. The bidual involution
-is `p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. for `φ ∈ A*`,
+is `p*(φ)=star(p(φ*))`, where `φ*(a)=star(φ(a*))`. For `φ ∈ A*`,
 `‖(intrinsicStarContinuousLinearEquiv φ).toStrongDual‖=‖φ.toStrongDual‖`, using the
 continuous-dual operator norm. -/
 theorem intrinsicStarContinuousLinearEquiv_norm (phi : WeakDual 𝕜 A) :
