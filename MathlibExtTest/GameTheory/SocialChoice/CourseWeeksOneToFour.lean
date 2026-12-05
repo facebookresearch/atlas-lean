@@ -480,8 +480,8 @@ example (f : Profile (Fin 3) (Fin 3) → Fin 3)
       f (fun i => relabel σ (P i)) = σ (f P)) : False :=
   no_anonymous_neutral_resolute_rule f (anonymous3_neutral3_singleton f hAnon hNeutral)
 
-/-- The alphabetical tie-break of the plurality winner set is such a rule's value `A`, and the
-rotation moves it. -/
+/-- On the Condorcet cycle, the alphabetical plurality tie-break chooses `A`. The rotation
+moves `A` to a different alternative. -/
 example : tieBreak stdPrio (winners (scoringScore pluralityVec condorcetProfile)) = {0} ∧
     rot 0 ≠ 0 :=
   ⟨cycle_tieBreak.1, rot_ne 0⟩
