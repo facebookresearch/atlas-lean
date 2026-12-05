@@ -69,4 +69,24 @@ example : ((Finset.Icc 1 ⌊(9 / 2 : ℝ)⌋₊).filter fun n : ℕ => (3 / 2 : 
   simp_rw [hh]
   decide +kernel
 
+-- The totalized logarithms at n = 1 give a zero threshold, so this small integer really is
+-- counted. It cannot be silently discarded when extending the cutoff to a positive function.
+example : ((Finset.Icc 1 1).filter fun n : ℕ =>
+    (n : ℝ) / Real.log (Real.log (Real.log (Real.log (Real.log n)))) <
+      (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)).card = 1 := by
+  rw [Finset.Icc_self, Finset.filter_eq_self.mpr]
+  · exact Finset.card_singleton _
+  · intro n hn
+    rw [Finset.mem_singleton.mp hn]
+    norm_num [ArithmeticFunction.sigma_one]
+
+-- A client can put a non-strict cutoff on the size of each strict-exception set.
+example : ∃ C : ℝ, ∀ᶠ x : ℝ in atTop,
+    ‖(((Finset.Icc 1 ⌊x⌋₊).filter fun n : ℕ =>
+      (n : ℝ) / Real.log (Real.log (Real.log (Real.log (Real.log n)))) <
+        (Nat.totient (ArithmeticFunction.sigma 1 n) : ℝ)).card : ℝ)‖ ≤
+      C * ‖x * Real.log (Real.log (Real.log (Real.log (Real.log x)))) /
+        Real.log (Real.log (Real.log (Real.log x)))‖ :=
+  MetaMathlibExt.card_totient_sigma_gt_div_log_five_isBigO.bound
+
 end MathlibExtTest.NumberTheory.TotientSigmaDistribution

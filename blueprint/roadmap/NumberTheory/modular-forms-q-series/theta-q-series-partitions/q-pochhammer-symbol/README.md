@@ -2,6 +2,7 @@
 
 - [The infinite product $\prod_{n \ge 0} (1 - a q^n)$ for arbitrary $q$](q-pochhammer-inf-raw.md)
 - [Product formula for the raw q-Pochhammer symbol](q-pochhammer-inf-raw-eq-tprod.md)
+- [The diagonal q-Pochhammer product is Euler's product](q-pochhammer-inf-raw-eq-euler-function.md)
 - [Infinite $q$-Pochhammer symbol](q-pochhammer-inf.md)
 - [The $q$-Pochhammer symbol at $a = 0$](q-pochhammer-inf-zero-left.md)
 - [Convergence of the infinite $q$-Pochhammer product](has-prod-q-pochhammer-inf.md)
@@ -10,5 +11,9 @@
 - [The product $\prod_{n \ge 0} (1 - a q^n)$ at $a = 2$, $q = 1$](q-pochhammer-inf-raw-two-one.md)
 - [The Euler products of partition theory](q-euler-product.md)
 - [Pentagonal series expansion of the first Euler product](q-euler-product-one.md)
+- [The linear coefficient of the integral pentagonal series](coeff-pentagonal-series-one.md)
+- [The quadratic coefficient of the integral pentagonal series](coeff-pentagonal-series-two.md)
+- [The cubic coefficient of the integral pentagonal series](coeff-pentagonal-series-three.md)
 - [Pentagonal series expansion of an Euler product](q-euler-product-eq-expand.md)
+- [Substitution in an Euler product](expand-q-euler-product.md)
 - [Constant term of the Euler products](constant-coeff-q-euler-product.md)

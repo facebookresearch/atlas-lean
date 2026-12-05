@@ -23,8 +23,9 @@ Let $S$ be a scheme.
    $n$ on a commutative $G$ has differential $n$.
 
 **Proof sketch.** Item 1 is the [fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md); item 2 is
-[étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
-and [étaleness through the fibres](etaleness-through-the-fibres.md); the flatness in item 3 is
+[étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md),
+and its relative clause follows by applying that page to $f$ and to its base change $f_s$, which is
+flat and locally of finite presentation and has the same fibre over $f(x)$ as $f$; the flatness in item 3 is
 [the flatness of surjective homomorphisms onto reduced groups](surjective-homomorphisms-onto-reduced-groups-are-flat.md)
 (a smooth group scheme is reduced). For the étaleness and the differentials in item 3,
 [étaleness of multiplication by n on an abelian variety](etale-homomorphisms-of-smooth-groups.md)
@@ -48,8 +49,10 @@ general forms are listed under Expansion.
 ## Proof depends on
 
 - [Fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md), for item 1
-- [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
-  and [étaleness through the fibres](etaleness-through-the-fibres.md), for item 2
+- [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md),
+  for item 2, applied to $f$ and to $f_s$ for its relative clause
+- [Étaleness at a prime through the fibres](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-is-etale-at-fiber.md),
+  the ring form, at one point, of the relative clause of item 2
 - [Surjective homomorphisms onto reduced group schemes are flat](surjective-homomorphisms-onto-reduced-groups-are-flat.md),
   for the flatness in item 3
 - [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
@@ -63,7 +66,10 @@ Its other inputs are listed under Expansion.
 
 ## Expansion
 
-A good expansion has pages for the general forms of the last two sentences of item 3: for a
+A good expansion has a page for the relative clause of item 2: for a flat morphism $f \colon X \to
+Y$ over $S$ of schemes locally of finite presentation over $S$, that $f$ is étale at a point $x$ of
+a fibre $X_s$ if and only if $f_s \colon X_s \to Y_s$ is, cited to a source that states this form.
+It also has pages for the general forms of the last two sentences of item 3: for a
 homomorphism $f \colon G \to H$ of smooth group schemes of finite type over a field $k$, that $f$ is
 étale if and only if $df_e$ is an isomorphism, from the criterion for étaleness at a $k$-rational
 point through the map on tangent spaces (the Stacks project, Varieties, Section 33.16, Tag 0B28)

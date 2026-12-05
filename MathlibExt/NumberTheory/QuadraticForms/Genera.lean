@@ -488,18 +488,20 @@ theorem mul_self_mem_principalGenus (x : FormClass D) : x * x ∈ principalGenus
   rw [inv_mul_cancel] at h
   exact mem_principalGenus_iff_sameGenus.2 h
 
+/-- For a nonsquare discriminant $D$ congruent to $0$ or $1$ modulo $4$, a class in the
+principal genus represents $1$ over $\mathbb{Q}$. -/
+private theorem one_mem_ratValues_of_mem_principalGenus {x : FormClass D}
+    (hx : x ∈ principalGenus D) : (1 : ℚ) ∈ ratValues x := by
+  rw [(mem_principalGenus_iff_sameGenus.1 hx).ratValues_eq, one_def, ← Int.cast_one (R := ℚ)]
+  exact fst_mem_ratValues_mk
+
 /-- For $D < 0$ the principal genus consists of positive definite classes. -/
 theorem principalGenus_le_posDefSubgroup (hD : D < 0) :
     principalGenus D ≤ posDefSubgroup D hD := by
   intro x hx
-  rw [mem_principalGenus_iff_sameGenus] at hx
+  have h1 := one_mem_ratValues_of_mem_principalGenus hx
   obtain ⟨a, b, c, hd, hp, rfl⟩ := exists_eq_mk x
   rw [mk_mem_posDefSubgroup]
-  have h1 : (1 : ℚ) ∈ ratValues (mk a b c hd hp) := by
-    rw [hx.ratValues_eq, one_def]
-    have := fst_mem_ratValues_mk (D := D) (a := 1) (b := D % 2) (c := (D % 2 - D) / 4)
-      (hd := discrim_one_form Fact.out) (hp := gcd_one_form _ _)
-    exact_mod_cast this
   by_contra ha
   push Not at ha
   have ha0 : a ≠ 0 := fst_ne_zero_of_not_isSquare (a := a) (b := b) (c := c)
@@ -579,12 +581,8 @@ theorem mem_principalGenus_iff (hD : D < 0) (hfund : MetaMathlibExt.IsFundamenta
     x ∈ principalGenus D ↔ ∃ y ∈ posDefSubgroup D hD, x = y * y := by
   constructor
   · intro hx
+    have h1 := one_mem_ratValues_of_mem_principalGenus hx
     obtain ⟨a, b, c, hd, hp, rfl⟩ := exists_eq_mk x
-    have h1 : (1 : ℚ) ∈ ratValues (mk a b c hd hp) := by
-      rw [(mem_principalGenus_iff_sameGenus.1 hx).ratValues_eq, one_def]
-      have := fst_mem_ratValues_mk (D := D) (a := 1) (b := D % 2) (c := (D % 2 - D) / 4)
-        (hd := discrim_one_form Fact.out) (hp := gcd_one_form _ _)
-      exact_mod_cast this
     obtain ⟨X, Y, hXY⟩ := h1
     obtain ⟨x₀, y₀, n, hcop, hn, hval⟩ := exists_coprime_eval_eq_sq hXY
     obtain ⟨b', c', he, hdisc⟩ := exists_properlyEquivalent_fst_eq (a, b, c) hcop

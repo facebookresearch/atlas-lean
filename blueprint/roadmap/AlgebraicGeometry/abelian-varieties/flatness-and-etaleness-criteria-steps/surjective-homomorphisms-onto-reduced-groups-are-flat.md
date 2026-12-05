@@ -1,5 +1,8 @@
 # Surjective homomorphisms onto reduced group schemes are flat
 
+This node is still to be broken down: the statement is precise, but its proof is not (see
+Expansion).
+
 Let $k$ be a field and $f \colon G \to H$ a homomorphism of group schemes of finite type over $k$
 with $H$ reduced. If $f$ is surjective, then $f$ is faithfully flat. In particular a surjective
 homomorphism onto a smooth group scheme over $k$ is flat.
@@ -8,8 +11,7 @@ homomorphism onto a smooth group scheme over $k$ is flat.
 reduced, and by
 [generic flatness](../../../RingTheory/not-yet-classified/exists-ne-zero-flat-localization-tensor.md)
 $f$ is flat over a nonempty open subset of it; as $f$ is surjective this gives a point of $G$ at
-which $f$ is flat, and [translations](flatness-of-homomorphisms-spreads-by-translations.md) make $f$
-flat everywhere.
+which $f$ is flat, and translations make $f$ flat everywhere.
 
 ## Depends on
 
@@ -22,9 +24,26 @@ flat everywhere.
 
 - [Generic flatness](../../../RingTheory/not-yet-classified/exists-ne-zero-flat-localization-tensor.md),
   for a point of flatness
-- [Flatness of homomorphisms of group schemes spreads by translations](flatness-of-homomorphisms-spreads-by-translations.md)
+- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
+  the affine Noetherian case of the openness of the flat locus, for the translation step
+- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
+  for the translation step
 - [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
   for smooth targets
+
+Its other inputs are listed under Expansion.
+
+## Expansion
+
+A good expansion has a page for the translation step of the proof sketch: a homomorphism of group
+schemes of finite type over a field that is flat at one point is flat, cited to a source that states
+this form. Its proof uses the openness of the flat locus of a morphism of schemes locally of finite
+type over a field, from the affine Noetherian case,
+[openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md);
+the translations of a group scheme over a field by its points, and their compatibility with a
+homomorphism; and the
+[density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
+in the closed subsets of a scheme locally of finite type.
 
 ## Sources
 
