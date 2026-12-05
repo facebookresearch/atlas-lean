@@ -13,10 +13,10 @@ public import MathlibExt.Combinatorics.WythoffTerminalPositions
 import Mathlib.NumberTheory.Rayleigh
 
 /-!
-# Blocking Wythoff Nim with one blocked option
+# Blocking Wythoff Nim with one or two blocked options
 
-In Larsson's set, every position has at most one Wythoff move back into the set.
-Every position outside the set has at least two distinct moves into it.
+For each blocking rule, positions in Larsson's set have at most as many options back into
+the set as the opponent can block. Outside it there are more such options than blocks.
 -/
 
 namespace MetaMathlibExt
@@ -353,5 +353,128 @@ public theorem blockingWythoff_two_pPositions :
     exact (blockingWythoff_two_pPositions.classify x y).mp h
   · rintro ⟨x, y⟩ h
     exact Nat.lt_of_not_ge (fun hc => h ((blockingWythoff_two_pPositions.classify x y).mpr hc))
+
+namespace blockingWythoff_three_pPositions
+
+private def options (x y : ℕ) := {p | wythoffTerminalMove 0 (x, y) p ∧ p ∈ larssonSetThree}
+
+private theorem rays {x y : ℕ} : (x, y) ∈ larssonSetThree ↔
+    (x = 0 ∧ y = 0) ∨ y = 2 * x + 1 ∨ x = 2 * y + 1 ∨ y = 2 * x + 2 ∨ x = 2 * y + 2 := by
+  simp only [larssonSetThree, Set.mem_union, Set.mem_singleton_iff, Set.mem_ofPred_eq,
+    Prod.mk.injEq]
+  constructor
+  · rintro (h | ⟨n, h | h | h | h⟩) <;> omega
+  · rintro (h | h | h | h | h)
+    · exact Or.inl h
+    · exact Or.inr ⟨x, Or.inl ⟨rfl, h⟩⟩
+    · exact Or.inr ⟨y, Or.inr (Or.inl ⟨h, rfl⟩)⟩
+    · exact Or.inr ⟨x, Or.inr (Or.inr (Or.inl ⟨rfl, h⟩))⟩
+    · exact Or.inr ⟨y, Or.inr (Or.inr (Or.inr ⟨h, rfl⟩))⟩
+
+private theorem opt {x y u v : ℕ} : (u, v) ∈ options x y ↔
+    ((u = x ∧ v < y) ∨ (v = y ∧ u < x) ∨ (u < x ∧ x + v = u + y)) ∧
+    ((u = 0 ∧ v = 0) ∨ v = 2 * u + 1 ∨ u = 2 * v + 1 ∨ v = 2 * u + 2 ∨ u = 2 * v + 2) := by
+  change (_ ∧ _) ↔ _
+  rw [blockingWythoff_two_pPositions.move_iff, rays]
+
+private theorem finite (x y : ℕ) : (options x y).Finite := by
+  apply ((Set.finite_Iic x).prod (Set.finite_Iic y)).subset
+  rintro ⟨u, v⟩ h
+  have hm := (opt.mp h).1
+  change u ≤ x ∧ v ≤ y
+  omega
+
+private theorem swaps {x y u v : ℕ} (h : (u, v) ∈ options x y) : (v, u) ∈ options y x := by
+  rw [opt] at h ⊢
+  omega
+
+private theorem count_swap (x y : ℕ) : (options x y).ncard = (options y x).ncard := by
+  apply Set.BijOn.ncard_eq (f := Prod.swap)
+  refine ⟨fun ⟨_, _⟩ h => swaps h, Prod.swap_injective.injOn, ?_⟩
+  exact fun ⟨u, v⟩ h => ⟨(v, u), swaps h, rfl⟩
+
+private theorem le_two {s : Set (ℕ × ℕ)} (p q : ℕ × ℕ)
+    (h : ∀ z ∈ s, z = p ∨ z = q) : s.ncard ≤ 2 := by
+  have hs : s ⊆ {p, q} := by
+    simpa only [Set.subset_def, Set.mem_insert_iff, Set.mem_singleton_iff] using h
+  have hb := Set.ncard_insert_le p ({q} : Set (ℕ × ℕ))
+  exact (Set.ncard_le_ncard hs).trans (by simpa using hb)
+
+private theorem stable {x y : ℕ} (hxy : x ≤ y) (h : (x, y) ∈ larssonSetThree) :
+    (options x y).ncard ≤ 2 := by
+  rw [rays] at h
+  by_cases hy : y = 2 * x + 2
+  · apply le_two (x, (x - 1) / 2) (x, 2 * x + 1)
+    rintro ⟨u, v⟩ hv
+    rw [opt] at hv
+    simp only [Prod.mk.injEq]
+    omega
+  · apply le_two (x, (x - 1) / 2) (x - 1, 2 * x)
+    rintro ⟨u, v⟩ hv
+    rw [opt] at hv
+    simp only [Prod.mk.injEq]
+    omega
+
+private theorem absorbing {x y : ℕ} (hxy : x ≤ y) (h : (x, y) ∉ larssonSetThree) :
+    2 < (options x y).ncard := by
+  rw [rays] at h
+  apply (Set.two_lt_ncard_iff (finite ..)).mpr
+  by_cases hy : 2 * x + 2 < y
+  · have hf : x = 0 ∨ x = 2 * ((x - 1) / 2) + 1 ∨ x = 2 * ((x - 1) / 2) + 2 := by omega
+    have hlow : (x, (x - 1) / 2) ∈ options x y := opt.mpr (by omega)
+    have hr₁ : (x, 2 * x + 1) ∈ options x y := opt.mpr (by omega)
+    have hr₂ : (x, 2 * x + 2) ∈ options x y := opt.mpr (by omega)
+    refine ⟨_, _, _, hlow, hr₁, hr₂, ?_⟩
+    simp only [ne_eq, Prod.mk.injEq]
+    omega
+  · have bound : y ≤ 2 * x := by omega
+    have first : (x, (x - 1) / 2) ∈ options x y := opt.mpr (by omega)
+    have second : ((y - 1) / 2, y) ∈ options x y := opt.mpr (by omega)
+    by_cases he : x = y
+    · refine ⟨_, _, (0, 0), first, second, opt.mpr (by omega), ?_⟩
+      simp only [ne_eq, Prod.mk.injEq]
+      omega
+    · let d := y - x
+      have hd : 1 ≤ d := by dsimp [d]; omega
+      have heq : x + d = y := by dsimp [d]; omega
+      refine ⟨_, _, (d - 1, 2 * d - 1), first, second, opt.mpr (by omega), ?_⟩
+      simp only [ne_eq, Prod.mk.injEq]
+      omega
+
+end blockingWythoff_three_pPositions
+
+/-- **Larsson's P-positions of Blocking Wythoff Nim with two blocked options.** Let $R_3$
+consist of $(0, 0)$ and, for every $n \ge 0$, the positions $(n, 2n + 1)$, $(2n + 1, n)$,
+$(n, 2n + 2)$ and $(2n + 2, n)$. A Wythoff move from a position of two piles removes a positive
+number of tokens from one pile, or the same positive number from both. Then every position in
+$R_3$ has at most two Wythoff moves to positions in $R_3$, and every position outside $R_3$ has
+at least three Wythoff moves to positions in $R_3$.
+
+Hence $R_3$ is the set of P-positions of $W^3$, Wythoff's game in which the previous player may
+forbid two options.
+
+Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
+or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
+Theorem 28 (`jis-2026-26.1.6-thm-28`). -/
+public theorem blockingWythoff_three_pPositions :
+    (∀ x ∈ larssonSetThree,
+        {y | wythoffTerminalMove 0 x y ∧ y ∈ larssonSetThree}.ncard ≤ 2) ∧
+      ∀ x ∉ larssonSetThree, 3 ≤ {y | wythoffTerminalMove 0 x y ∧ y ∈ larssonSetThree}.ncard := by
+  have hs (x y : ℕ) : (x, y) ∈ larssonSetThree ↔ (y, x) ∈ larssonSetThree := by
+    simp only [blockingWythoff_three_pPositions.rays]
+    tauto
+  constructor
+  · rintro ⟨x, y⟩ h
+    change (blockingWythoff_three_pPositions.options x y).ncard ≤ 2
+    rcases le_total x y with hl | hl
+    · exact blockingWythoff_three_pPositions.stable hl h
+    · rw [blockingWythoff_three_pPositions.count_swap]
+      exact blockingWythoff_three_pPositions.stable hl ((hs ..).mp h)
+  · rintro ⟨x, y⟩ h
+    change 2 < (blockingWythoff_three_pPositions.options x y).ncard
+    rcases le_total x y with hl | hl
+    · exact blockingWythoff_three_pPositions.absorbing hl h
+    · rw [blockingWythoff_three_pPositions.count_swap]
+      exact blockingWythoff_three_pPositions.absorbing hl (fun hm => h ((hs ..).mpr hm))
 
 end MetaMathlibExt
