@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.PrincessRosesTwoPiles
 public import MathlibExt.GameTheory.PrincessRosesHelper
 public import MathlibExt.GameTheory.PrincessRosesHelperValueOne
+public import MathlibExt.GameTheory.PrincessRosesHelperValueTwo
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -131,41 +132,6 @@ public theorem princessRosesHelperMoves_small :
 
 The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
 `R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
-
-/-- **P&R Helper positions of Sprague–Grundy value 2 on region U.** For natural numbers
-$x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), write $s = y + z - x$. The
-P&R Helper game started at $[x, y, z]$ is equivalent to the Nim heap of size $2$ (that is, has
-Sprague–Grundy value $2$) if and only if one of the following holds:
-(a) $y = x$, $z = x$, $x \equiv 1 \pmod 4$ and $x \ne 1$;
-(b) $y = x$, $z = x + 1$ and $x \equiv 3 \pmod 4$;
-(c) $y = x + 1$, $z = x + 1$, $x \equiv 2 \pmod 4$ and $x \ne 2$;
-(d) $y = x$, $z = x + 2$, $x \equiv 1 \pmod 4$ and $x \ne 1$;
-(e) $y = x + 1$, $z = x + 2$, $x \equiv 0 \pmod 4$ and $x \ne 0$;
-(f) $y = x + 2$, $z = x + 2$ and $x \equiv 3 \pmod 4$;
-(g) $s \equiv 7 \pmod 8$, and either $z > x + 4$ and $y = x$, or $z > x + 5$ and $y = x + 1$,
-or $z > x + 2$ and $z = x + y - 1$;
-(h) $s \equiv 4 \pmod 8$, $y = x$, $x$ is odd and $z > x + 4$;
-(i) $s \equiv 2 \pmod 4$, $x$, $y$, $z$ are not all even, $z > x + 2$, it is not the case that
-$s \equiv 6 \pmod 8$, $z > x + 4$ and $y \le x + 1$, and it is not the case that
-$s \equiv 6 \pmod 8$ and $z = x + y - 2$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), value `2` on `U`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_two_iff_of_mem_U (x y z : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hU : z < x + y ∧ y ≤ 2 * x + 1) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap 2) ↔
-      (y = x ∧ z = x ∧ x % 4 = 1 ∧ x ≠ 1) ∨
-        (y = x ∧ z = x + 1 ∧ x % 4 = 3) ∨
-        (y = x + 1 ∧ z = x + 1 ∧ x % 4 = 2 ∧ x ≠ 2) ∨
-        (y = x ∧ z = x + 2 ∧ x % 4 = 1 ∧ x ≠ 1) ∨
-        (y = x + 1 ∧ z = x + 2 ∧ x % 4 = 0 ∧ x ≠ 0) ∨
-        (y = x + 2 ∧ z = x + 2 ∧ x % 4 = 3) ∨
-        ((y + z - x) % 8 = 7 ∧
-          ((x + 4 < z ∧ y = x) ∨ (x + 5 < z ∧ y = x + 1) ∨ (x + 2 < z ∧ z = x + y - 1))) ∨
-        ((y + z - x) % 8 = 4 ∧ x = y ∧ Odd x ∧ x + 4 < z) ∨
-        ((y + z - x) % 4 = 2 ∧ ¬ (Even x ∧ Even y ∧ Even z) ∧ x + 2 < z ∧
-          ¬ ((y + z - x) % 8 = 6 ∧ x + 4 < z ∧ y ≤ x + 1) ∧
-          ¬ ((y + z - x) % 8 = 6 ∧ z = x + y - 2))
 
 /-- **P&R Helper positions of Sprague–Grundy value 3 on region U.** For natural numbers
 $x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), write $s = y + z - x$. The

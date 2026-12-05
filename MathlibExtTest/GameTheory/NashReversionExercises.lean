@@ -22,9 +22,9 @@ All equilibrium and normalized-payoff conclusions below use `0 ≤ δ < 1`.
   defection is worth `3` against `21/8` for conforming.
 * E13.2: a 2×3 game in which `(D, R)` is the unique Nash equilibrium, mixed equilibria
   included. Player 1's minmax value is `0`, player 2's is `2`. The lottery `(U, L)`, `(D, L)`
-  with probability `1/2` each has target `(9/2, 5/2)` and threshold `2/3`. With player 1's
-  minmax value in place of her equilibrium payoff the threshold would be `2/11`, but at
-  `δ = 1/4` her actual incentive fails.
+  with probability `1/2` each has target `(9/2, 5/2)`. Substituting player 1's minmax payoff
+  for the Nash punishment payoff would lower player 1's cutoff at `(U, L)` from `2/7` to `2/11`.
+  Player 2 still needs `2/3`, so the two-draw profile's threshold remains `2/3`.
 * E13.3: chicken. Going straight with probability `1/2` is a mixed equilibrium with payoff `2`.
   Reversion to it sustains `(3, 3)` exactly when `1/2 ≤ δ`, and the target `(7/2, 2)` is not
   sustained by reversion to it for any `0 ≤ δ < 1`.
@@ -180,7 +180,8 @@ theorem e131_value (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : Fin 2) :
   rw [value_nashReversionProfile_nil _ _ _ _ hδ0 hδ1, e131_target]
 
 /-- Part 4: at `δ = 1/2`, after the draw `(C, C)`, player 2 conforming is worth `21/8`, while
-defecting once and then following the profile is worth `3`. Player 1 still conforms there. -/
+defecting once and then following the profile is worth `3`. The last inequality checks `4/9 ≤ 1/2`,
+player 1's cutoff from `e131_inequalities` at this draw. -/
 theorem e131_deviation_half :
     valueAfter pd lot (1 / 2) (nashReversionProfile rec defect) 1 [] true = 21 / 8 ∧
       valueAfter pd lot (1 / 2) (Function.update (nashReversionProfile rec defect) 1
@@ -540,8 +541,8 @@ theorem e133_e (i : Fin 2) : expectedPayoff chicken.payoff half i = 2 := by
   rw [expectedPayoff, sum_profile_bool]
   fin_cases i <;> simp [Fin.prod_univ_two, half, coin_weights, chicken] <;> norm_num
 
-/-- Part 1: going straight with probability `1/2` is a mixed equilibrium: against it every
-mixed action of a player gives `2`. -/
+/-- Part 1: going straight with probability `1/2` is a mixed equilibrium: no unilateral mixed action
+pays more than the equilibrium payoff `2`. -/
 theorem e133_isMixedNash : IsMixedNash chicken.payoff half := by
   intro i τ
   have ht := τ.total_of_fintype
@@ -551,9 +552,10 @@ theorem e133_isMixedNash : IsMixedNash chicken.payoff half := by
     simp [Fin.prod_univ_two, half, coin_weights, chicken, Function.update_apply] <;>
     linarith
 
-/-- Any lottery that always recommends `(S, S)`. -/
+/-- The fair public coin used for both recommendation rules in E13.3. -/
 noncomputable def lot3 : StdSimplex ℝ Bool := coin (1 / 2) (by norm_num) (by norm_num)
 
+/-- This rule always recommends `(S, S)`, regardless of the draw. -/
 def recSS : Bool → (∀ _ : Fin 2, Bool) := fun _ => ![false, false]
 
 /-- Part 2: for `0 ≤ δ < 1`, reversion to the mixed equilibrium sustains `(3, 3)` exactly
@@ -578,7 +580,7 @@ theorem e133_value (δ : ℝ) (hδ0 : 0 ≤ δ) (hδ1 : δ < 1) (i : Fin 2) :
   rw [value_nashReversionProfile_nil _ _ _ _ hδ0 hδ1]
   fin_cases i <;> simp [targetPayoff, recSS, chicken, lot3, coin_weights] <;> norm_num
 
-/-- The lottery: `true ↦ (S, S)`, `false ↦ (G, S)`, probability `1/2` each. -/
+/-- A second recommendation rule for `lot3`: `true ↦ (S, S)`, `false ↦ (G, S)`. -/
 def recSSGS : Bool → (∀ _ : Fin 2, Bool) := fun ω => if ω then ![false, false] else ![true, false]
 
 /-- Part 4: the target `(7/2, 2)` has `x₂ = e₂ = 2`. At `(G, S)` player 2 conforms (going
