@@ -582,7 +582,7 @@ private theorem div_mem_Icc {N k : ℕ} (hN : 2 ≤ N) (hk : k ≤ N - 1) :
   ⟨by positivity, by rw [div_le_one (natCast_sub_one_pos hN)]; exact_mod_cast hk⟩
 
 -- `M G (k / M) ≤ -δ k` from `G y ≤ -δ y`.
-private theorem mul_G_le {N k : ℕ} (hN : 2 ≤ N) (hk : k ≤ N - 1) {δ : ℝ}
+private theorem mul_G_le {N k : ℕ} (hN : 2 ≤ N) {δ : ℝ}
     (hG : G a b c d (k / ((N - 1 : ℕ) : ℝ)) ≤ -δ * (k / ((N - 1 : ℕ) : ℝ))) :
     ((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ)) ≤ -δ * k := by
   have hM := natCast_sub_one_pos hN
@@ -677,7 +677,7 @@ private theorem tendsto_sum_tp_of_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd
   refine (tp_le_exp hN ha hb hc hd hk').trans ?_
   rw [← exp_nat_mul, ← exp_add]
   apply exp_le_exp.2
-  have := mul_G_le hN hk' (hGδ _ (div_mem_Icc hN hk'))
+  have := mul_G_le hN (hGδ _ (div_mem_Icc hN hk'))
   rw [C₀] at *
   nlinarith
 
@@ -1413,5 +1413,317 @@ private theorem eventually_rhoB_lt_rhoA_iff (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
         rw [hsqrt (by positivity), div_lt_one (by positivity)]
         exact hac
       exact hlim.eventually (gt_mem_nhds h1)
+
+/-! ### Weak selection at a fixed population size -/
+
+-- The weak-selection fitnesses: `f_A^w(j) = 1 + w f_A(j)` and `f_B^w(j) = 1 + w f_B(j)`.
+private theorem fitA_weak {N : ℕ} (hN : 2 ≤ N) (a b w : ℝ) (j : ℕ) :
+    fitA N (1 + w * a) (1 + w * b) 1 j = 1 + w * fitA N a b 1 j := by
+  rw [fitA_one_eq hN, fitA_one_eq hN]
+  ring
+
+private theorem fitB_weak {N : ℕ} (hN : 2 ≤ N) (c d w : ℝ) (j : ℕ) :
+    fitB N (1 + w * c) (1 + w * d) 1 j = 1 + w * fitB N c d 1 j := by
+  rw [fitB_one_eq hN, fitB_one_eq hN]
+  ring
+
+-- Near `w = 0` the weak-selection payoffs `1 + w x` are positive.
+private theorem eventually_weak_pos (a b c d : ℝ) :
+    ∀ᶠ w in 𝓝 (0 : ℝ), 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d := by
+  have h : ∀ x : ℝ, ∀ᶠ w in 𝓝 (0 : ℝ), 0 < 1 + w * x := fun x => by
+    have : Tendsto (fun w : ℝ => 1 + w * x) (𝓝 0) (𝓝 1) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add
+        ((tendsto_id (x := 𝓝 (0 : ℝ))).mul_const x)
+    exact this.eventually (lt_mem_nhds one_pos)
+  filter_upwards [h a, h b, h c, h d] with w h1 h2 h3 h4
+  exact ⟨h1, h2, h3, h4⟩
+
+-- The products `∏_{i<k} (1 + w f_B(i+1)) / (1 + w f_A(i+1))`.
+private noncomputable def wprod (N : ℕ) (a b c d w : ℝ) (k : ℕ) : ℝ :=
+  ∏ i ∈ range k, (1 + w * fitB N c d 1 (i + 1)) / (1 + w * fitA N a b 1 (i + 1))
+
+private theorem tp_weak {N : ℕ} (hN : 2 ≤ N) (a b c d w : ℝ) (k : ℕ) :
+    tp N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) k = wprod N a b c d w k := by
+  unfold tp wprod
+  refine prod_congr rfl fun i _ => ?_
+  rw [fitA_weak hN, fitB_weak hN]
+
+private theorem wprod_zero_w (N : ℕ) (a b c d : ℝ) (k : ℕ) : wprod N a b c d 0 k = 1 := by
+  simp [wprod]
+
+-- `ρ_A(N, w) = (∑_{k<N} wprod k)⁻¹` where the weak-selection payoffs are positive.
+private theorem fixation_weak_eq {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
+    (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) :
+    fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 =
+      (∑ k ∈ range N, wprod N a b c d w k)⁻¹ := by
+  rw [fixation_one_eq_inv hN h.1 h.2.1 h.2.2.1 h.2.2.2]
+  simp only [tp_weak hN]
+
+private theorem eventually_fixation_weak {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
+    ∀ᶠ w in 𝓝 (0 : ℝ), fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 =
+      (∑ k ∈ range N, wprod N a b c d w k)⁻¹ := by
+  filter_upwards [eventually_weak_pos a b c d] with w hw
+  exact fixation_weak_eq hN hw
+
+private theorem fixation_weak_zero {N : ℕ} (hN : 2 ≤ N) :
+    fixation N 1 1 1 1 1 1 = 1 / (N : ℝ) := by
+  have := (eventually_fixation_weak hN 0 0 0 0).self_of_nhds
+  simp only [mul_zero, add_zero] at this
+  rw [this]
+  simp [wprod_zero_w]
+
+-- Each factor of `wprod` is positive where the weak-selection payoffs are.
+private theorem weak_factor_pos {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
+    (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) {i : ℕ}
+    (hi : i + 1 < N) :
+    0 < 1 + w * fitA N a b 1 (i + 1) ∧ 0 < 1 + w * fitB N c d 1 (i + 1) := by
+  rw [← fitA_weak hN, ← fitB_weak hN]
+  exact ⟨fitA_pos hN h.1 h.2.1 zero_le_one le_rfl (by omega) (by omega),
+    fitB_pos hN h.2.2.1 h.2.2.2 zero_le_one le_rfl (by omega)⟩
+
+-- The derivative at `w = 0` of one factor and of `wprod k`.
+private theorem hasDerivAt_ratio (α β : ℝ) :
+    HasDerivAt (fun w : ℝ => (1 + w * β) / (1 + w * α)) (β - α) 0 := by
+  have h1 : HasDerivAt (fun w : ℝ => 1 + w * β) β 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const β).const_add 1
+  have h2 : HasDerivAt (fun w : ℝ => 1 + w * α) α 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const α).const_add 1
+  have := h1.div h2 (by simp)
+  convert this using 1
+  simp
+
+private theorem hasDerivAt_wprod (N : ℕ) (a b c d : ℝ) (k : ℕ) :
+    HasDerivAt (fun w => wprod N a b c d w k)
+      (∑ i ∈ range k, (fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1))) 0 := by
+  refine (HasDerivAt.fun_finsetProd (u := range k)
+    (f := fun i w => (1 + w * fitB N c d 1 (i + 1)) / (1 + w * fitA N a b 1 (i + 1)))
+    (fun i _ => hasDerivAt_ratio (fitA N a b 1 (i + 1)) (fitB N c d 1 (i + 1)))).congr_deriv ?_
+  refine sum_congr rfl fun i _ => ?_
+  simp
+
+private theorem hasDerivAt_sum_wprod (N : ℕ) (a b c d : ℝ) :
+    HasDerivAt (fun w => ∑ k ∈ range N, wprod N a b c d w k)
+      (∑ k ∈ range N, ∑ i ∈ range k, (fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1))) 0 :=
+  HasDerivAt.fun_sum fun k _ => hasDerivAt_wprod N a b c d k
+
+-- Sums of polynomials in `i`.
+private theorem sum_linear (p q : ℝ) (n : ℕ) :
+    ∑ i ∈ range n, (p + q * (i : ℝ)) = p * n + q * (n * (n - 1) / 2) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_range_succ, ih]
+    push_cast
+    ring
+
+private theorem sum_sum_quadratic (p q r : ℝ) (n : ℕ) :
+    ∑ k ∈ range n, ∑ i ∈ range k, (p + q * (i : ℝ) + r * (i : ℝ) ^ 2) =
+      p * (n * (n - 1) / 2) + q * (n * (n - 1) * (n - 2) / 6) +
+        r * (n * (n - 1) ^ 2 * (n - 2) / 12) := by
+  have hin : ∀ m : ℕ, ∑ i ∈ range m, (p + q * (i : ℝ) + r * (i : ℝ) ^ 2) =
+      p * m + q * (m * (m - 1) / 2) + r * (m * (m - 1) * (2 * m - 1) / 6) := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [sum_range_succ, ih]
+      push_cast
+      ring
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [sum_range_succ, ih, hin]
+    push_cast
+    ring
+
+private theorem natCast_sub_one_ne {N : ℕ} (hN : 2 ≤ N) : (N : ℝ) - 1 ≠ 0 := by
+  have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  linarith
+
+-- `f_B(i+1) - f_A(i+1)` is affine in `i`.
+private theorem beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) (i : ℕ) :
+    fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1) =
+      ((d - b) + (c - d) / ((N : ℝ) - 1)) + (c - d - a + b) / ((N : ℝ) - 1) * i := by
+  have hM := natCast_sub_one_ne hN
+  rw [fitB_one_eq hN, fitA_one_eq hN]
+  push_cast
+  field_simp
+  ring
+
+-- `S'(0) = -N (N (a + 2b - c - 2d) - (2a + b + c - 4d)) / 6`.
+private theorem sum_sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
+    ∑ k ∈ range N, ∑ i ∈ range k, (fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1)) =
+      -(N * (N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d))) / 6 := by
+  have hM := natCast_sub_one_ne hN
+  have := sum_sum_quadratic ((d - b) + (c - d) / ((N : ℝ) - 1))
+    ((c - d - a + b) / ((N : ℝ) - 1)) 0 N
+  simp only [zero_mul, add_zero] at this
+  rw [sum_congr rfl fun k _ => sum_congr rfl fun i _ => beta_sub_alpha hN a b c d i, this]
+  field_simp
+  ring
+
+-- `P'(0) = -(N (a + b - c - d) - 2a + 2d) / 2`.
+private theorem sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
+    ∑ i ∈ range (N - 1), (fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1)) =
+      -(N * (a + b - c - d) - 2 * a + 2 * d) / 2 := by
+  have hM := natCast_sub_one_ne hN
+  rw [sum_congr rfl fun i _ => beta_sub_alpha hN a b c d i, sum_linear, cast_sub_one (by omega)]
+  field_simp
+  ring
+
+-- The derivative of `ρ_A(N, w)` at `w = 0`.
+private theorem hasDerivAt_fixation_weak {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
+    HasDerivAt (fun w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+      ((N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d)) / (6 * N)) 0 := by
+  have hS := hasDerivAt_sum_wprod N a b c d
+  have hS0 : ∑ k ∈ range N, wprod N a b c d 0 k = N := by simp [wprod_zero_w]
+  have hNpos : (N : ℝ) ≠ 0 := by positivity
+  have hinv := hS.inv (by rw [hS0]; exact hNpos)
+  rw [sum_sum_beta_sub_alpha hN, hS0] at hinv
+  refine (hinv.congr_of_eventuallyEq (eventually_fixation_weak hN a b c d)).congr_deriv ?_
+  field_simp
+
+-- A positive (negative) derivative at `0` makes `f` larger (smaller) than `f 0` just right of `0`.
+private theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' : ℝ} (hf : HasDerivAt f f' 0)
+    (hpos : 0 < f') : ∀ᶠ w in 𝓝[>] (0 : ℝ), f 0 < f w := by
+  filter_upwards [hf.tendsto_slope_zero_right.eventually (lt_mem_nhds hpos),
+    self_mem_nhdsWithin] with w hw hw0
+  simp only [zero_add, smul_eq_mul] at hw
+  have hw0' : (0 : ℝ) < w := hw0
+  have := (mul_pos_iff_of_pos_left (inv_pos.2 hw0')).1 hw
+  linarith
+
+private theorem eventually_lt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' : ℝ} (hf : HasDerivAt f f' 0)
+    (hneg : f' < 0) : ∀ᶠ w in 𝓝[>] (0 : ℝ), f w < f 0 := by
+  have := eventually_lt_of_hasDerivAt_pos hf.neg (by linarith)
+  filter_upwards [this] with w hw
+  simp only [Pi.neg_apply] at hw
+  linarith
+
+-- `S(w) ≥ N + Λ(w)`, with `Λ(w) = ∑_{k<N} ∑_{i<k} (log (1 + w f_B(i+1)) - log (1 + w f_A(i+1)))`.
+private noncomputable def Lam (N : ℕ) (a b c d w : ℝ) : ℝ :=
+  ∑ k ∈ range N, ∑ i ∈ range k,
+    (log (1 + w * fitB N c d 1 (i + 1)) - log (1 + w * fitA N a b 1 (i + 1)))
+
+private noncomputable def Lam1 (N : ℕ) (a b c d w : ℝ) : ℝ :=
+  ∑ k ∈ range N, ∑ i ∈ range k,
+    (fitB N c d 1 (i + 1) / (1 + w * fitB N c d 1 (i + 1)) -
+      fitA N a b 1 (i + 1) / (1 + w * fitA N a b 1 (i + 1)))
+
+private theorem sum_wprod_ge {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
+    (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) :
+    N + Lam N a b c d w ≤ ∑ k ∈ range N, wprod N a b c d w k := by
+  have hN' : (N : ℝ) = ∑ _k ∈ range N, (1 : ℝ) := by simp
+  rw [hN', Lam, ← sum_add_distrib]
+  refine sum_le_sum fun k hk => ?_
+  have hfac : ∀ i ∈ range k,
+      0 < 1 + w * fitA N a b 1 (i + 1) ∧ 0 < 1 + w * fitB N c d 1 (i + 1) :=
+    fun i hi => weak_factor_pos hN h (by rw [mem_range] at hk hi; omega)
+  have hpos : 0 < wprod N a b c d w k :=
+    prod_pos fun i hi => div_pos (hfac i hi).2 (hfac i hi).1
+  have hlog : log (wprod N a b c d w k) = ∑ i ∈ range k,
+      (log (1 + w * fitB N c d 1 (i + 1)) - log (1 + w * fitA N a b 1 (i + 1))) := by
+    unfold wprod
+    rw [log_prod fun i hi => (div_pos (hfac i hi).2 (hfac i hi).1).ne']
+    exact sum_congr rfl fun i hi => log_div (hfac i hi).2.ne' (hfac i hi).1.ne'
+  rw [← hlog]
+  have := add_one_le_exp (log (wprod N a b c d w k))
+  rw [exp_log hpos] at this
+  linarith
+
+private theorem hasDerivAt_Lam {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
+    (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) :
+    HasDerivAt (fun v => Lam N a b c d v) (Lam1 N a b c d w) w := by
+  unfold Lam Lam1
+  refine HasDerivAt.fun_sum fun k hk => HasDerivAt.fun_sum fun i hi => ?_
+  obtain ⟨hA, hB⟩ := weak_factor_pos hN h (i := i) (by rw [mem_range] at hk hi; omega)
+  have hlin : ∀ x : ℝ, HasDerivAt (fun v : ℝ => 1 + v * x) x w := fun x => by
+    simpa using ((hasDerivAt_id w).mul_const x).const_add 1
+  exact ((hlin _).log hB.ne').sub ((hlin _).log hA.ne')
+
+private theorem hasDerivAt_Lam1 (N : ℕ) (a b c d : ℝ) :
+    HasDerivAt (fun v => Lam1 N a b c d v)
+      (∑ k ∈ range N, ∑ i ∈ range k,
+        (fitA N a b 1 (i + 1) ^ 2 - fitB N c d 1 (i + 1) ^ 2)) 0 := by
+  unfold Lam1
+  refine HasDerivAt.fun_sum fun k _ => HasDerivAt.fun_sum fun i _ => ?_
+  have hq : ∀ x : ℝ, HasDerivAt (fun v : ℝ => x / (1 + v * x)) (-x ^ 2) 0 := fun x => by
+    have h1 : HasDerivAt (fun v : ℝ => 1 + v * x) x 0 := by
+      simpa using ((hasDerivAt_id (0 : ℝ)).mul_const x).const_add 1
+    have := (hasDerivAt_const (0 : ℝ) x).div h1 (by simp)
+    convert this using 1
+    simp
+    ring
+  convert (hq _).sub (hq _) using 1
+  ring
+
+-- `Λ''(0) = N (N - 2) (N + 1) (a - b)² / (48 (N - 1))` when `c = b` and `d = (a + b) / 2`.
+private theorem sum_sum_sq_borderline {N : ℕ} (hN : 2 ≤ N) (a b : ℝ) :
+    ∑ k ∈ range N, ∑ i ∈ range k,
+        (fitA N a b 1 (i + 1) ^ 2 - fitB N b ((a + b) / 2) 1 (i + 1) ^ 2) =
+      N * (N - 2) * (N + 1) * (a - b) ^ 2 / (48 * (N - 1)) := by
+  have hM := natCast_sub_one_ne hN
+  have hterm : ∀ i : ℕ, fitA N a b 1 (i + 1) ^ 2 - fitB N b ((a + b) / 2) 1 (i + 1) ^ 2 =
+      (b ^ 2 - (a + b) ^ 2 / 4 + (a ^ 2 - b ^ 2) / (2 * ((N : ℝ) - 1)) -
+          (a - b) ^ 2 / (4 * ((N : ℝ) - 1) ^ 2)) +
+        (2 * b * (a - b) / ((N : ℝ) - 1) + (a ^ 2 - b ^ 2) / (2 * ((N : ℝ) - 1)) -
+          (a - b) ^ 2 / (2 * ((N : ℝ) - 1) ^ 2)) * i +
+        (3 * (a - b) ^ 2 / (4 * ((N : ℝ) - 1) ^ 2)) * (i : ℝ) ^ 2 := by
+    intro i
+    rw [fitA_one_eq hN, fitB_one_eq hN]
+    push_cast
+    field_simp
+    ring
+  rw [sum_congr rfl fun k _ => sum_congr rfl fun i _ => hterm i, sum_sum_quadratic]
+  field_simp
+  ring
+
+-- **Second-order term.** For `N ≥ 3`, `c = b`, `d = (a + b) / 2` and `a ≠ b`, `ρ_A(N, w) < 1 / N`
+-- for all small `w > 0`.
+private theorem eventually_fixation_lt_inv_borderline {N : ℕ} (hN : 3 ≤ N) {a b : ℝ}
+    (hab : a ≠ b) : ∀ᶠ w in 𝓝[>] (0 : ℝ),
+      fixation N (1 + w * a) (1 + w * b) (1 + w * b) (1 + w * ((a + b) / 2)) 1 1 <
+        1 / (N : ℝ) := by
+  have hN2 : 2 ≤ N := by omega
+  have hL10 : Lam1 N a b b ((a + b) / 2) 0 = 0 := by
+    simp only [Lam1, zero_mul, add_zero, div_one]
+    rw [sum_sum_beta_sub_alpha hN2]
+    ring
+  have hL2pos : 0 < ∑ k ∈ range N, ∑ i ∈ range k,
+      (fitA N a b 1 (i + 1) ^ 2 - fitB N b ((a + b) / 2) 1 (i + 1) ^ 2) := by
+    rw [sum_sum_sq_borderline hN2]
+    have h3 : (3 : ℝ) ≤ N := by exact_mod_cast hN
+    have hab' : 0 < (a - b) ^ 2 := by
+      have : a - b ≠ 0 := sub_ne_zero.2 hab
+      positivity
+    apply div_pos
+    · exact mul_pos (mul_pos (mul_pos (by linarith) (by linarith)) (by linarith)) hab'
+    · linarith
+  have hev1 := eventually_lt_of_hasDerivAt_pos (hasDerivAt_Lam1 N a b b ((a + b) / 2)) hL2pos
+  rw [hL10] at hev1
+  obtain ⟨ε₁, hε₁, hε₁'⟩ := (nhdsGT_basis (0 : ℝ)).eventually_iff.1 hev1
+  obtain ⟨ε₂, hε₂, hε₂'⟩ := Metric.eventually_nhds_iff.1 (eventually_weak_pos a b b ((a + b) / 2))
+  refine (nhdsGT_basis (0 : ℝ)).eventually_iff.2 ⟨min ε₁ ε₂, lt_min hε₁ hε₂, fun w hw => ?_⟩
+  have hw0 : 0 < w := hw.1
+  have hw1 : w < ε₁ := hw.2.trans_le (min_le_left _ _)
+  have hw2 : w < ε₂ := hw.2.trans_le (min_le_right _ _)
+  have hposx : ∀ x ∈ Set.Icc 0 w, 0 < 1 + x * a ∧ 0 < 1 + x * b ∧ 0 < 1 + x * b ∧
+      0 < 1 + x * ((a + b) / 2) := fun x hx =>
+    hε₂' (by rw [Real.dist_eq, sub_zero, abs_of_nonneg hx.1]; linarith [hx.2])
+  obtain ⟨ξ, hξ, hξeq⟩ := exists_hasDerivAt_eq_slope (fun v => Lam N a b b ((a + b) / 2) v)
+    (Lam1 N a b b ((a + b) / 2)) hw0
+    (fun x hx => (hasDerivAt_Lam hN2 (hposx x hx)).continuousAt.continuousWithinAt)
+    (fun x hx => hasDerivAt_Lam hN2 (hposx x (Set.Ioo_subset_Icc_self hx)))
+  have hΛ0 : Lam N a b b ((a + b) / 2) 0 = 0 := by simp [Lam]
+  have hξpos : 0 < Lam1 N a b b ((a + b) / 2) ξ := hε₁' ⟨hξ.1, hξ.2.trans hw1⟩
+  have hΛw : 0 < Lam N a b b ((a + b) / 2) w := by
+    rw [hΛ0, sub_zero, sub_zero] at hξeq
+    rw [hξeq] at hξpos
+    exact (div_pos_iff_of_pos_right hw0).1 hξpos
+  have hpw := hposx w ⟨hw0.le, le_rfl⟩
+  have hS := sum_wprod_ge hN2 hpw
+  have hNpos : (0 : ℝ) < N := by positivity
+  rw [fixation_weak_eq hN2 hpw, one_div]
+  exact inv_strictAnti₀ hNpos (by linarith)
 
 #exit
