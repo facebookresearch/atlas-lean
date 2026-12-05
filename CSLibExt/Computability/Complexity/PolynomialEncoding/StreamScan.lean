@@ -120,8 +120,9 @@ private theorem polyPair {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg
     IsPolyTime (fun x => (f x, g x)) :=
   ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
 
-/-- Transfer a raw-string computation to encoded inputs and outputs. -/
-private theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- Transfer a raw-string computation to encoded inputs and outputs: if `f` is polynomial-time and
+-- sends the encoding of each `a` to the encoding of `g a`, then `g` is polynomial-time.
+theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {f : List Bool → List Bool} (hf : IsPolyTime f) {g : α → β}
     (he : ∀ a, f (bitEncode a) = bitEncode (g a)) : IsPolyTime g := by
   obtain ⟨m⟩ := Preimage.raw_computable hf
@@ -257,10 +258,11 @@ theorem marks_frames (ps : List (List Bool)) (mark : List Bool) :
 
 /-! ### Conjoining tests on canonical pairs -/
 
-private def unframeBits : List Bool → List Bool :=
+-- Read the canonical encoding of a bit list back: keep the payload bit of each frame.
+@[expose] def unframeBits : List Bool → List Bool :=
   blocks [] (fun b => [b]) (fun _ => [])
 
-private theorem unframeBits_encode (x : List Bool) : unframeBits (bitEncode x) = x := by
+theorem unframeBits_encode (x : List Bool) : unframeBits (bitEncode x) = x := by
   rw [DenseSAT.Converter.bitEncode_list]
   induction x with
   | nil => rfl
