@@ -10,10 +10,13 @@ module
 
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 import Mathlib.MeasureTheory.MeasurableSpace.NCard
 import Mathlib.Order.Interval.Set.Nat
 import Mathlib.Probability.Distributions.Binomial
@@ -42,6 +45,9 @@ rate `r`: the `n`-th arrival happens at `S n = T 0 + ⋯ + T (n - 1)` and `N t =
 * `ProbabilityTheory.PoissonProcess.arrivalTime T n`: the `n`-th arrival time `S n`.
 * `ProbabilityTheory.PoissonProcess.count T t`: the number of arrivals in `[0, t]`.
 * `ProbabilityTheory.PoissonProcess.thinning N B`: keep the `i`-th point of `N` iff `B i`.
+* `ProbabilityTheory.PoissonProcess.firstAccepted p s T U`: started at `s`, the first arrival
+  `s + S (j + 1)` kept by thinning with the acceptance probability `p` and the marks `U`, i.e. with
+  `U j ≤ p (s + S (j + 1))`.
 
 ## Main results
 
@@ -58,6 +64,11 @@ rate `r`: the `n`-th arrival happens at `S n = T 0 + ⋯ + T (n - 1)` and `N t =
   Poisson process of rate `r` into a Poisson process of rate `p r`.
 * `PoissonProcess.setLIntegral_prod_arrivalTime`: the generating functional of the arrival times,
   `E[1{N t = n} ∏_{j = 1}^{n} g (S j)] = e^{-r t} r^n (∫_0^t g)^n / n!` for continuous `g ≥ 0`.
+* `PoissonProcess.measure_lt_firstAccepted` (Lewis–Shedler thinning): with i.i.d. uniform marks
+  on `[0, 1]` independent of the interarrival times and a measurable `p` with values in `[0, 1]`,
+  the first kept point after `s` exceeds `x ≥ s` with probability `exp (-r ∫_s^x p)`.
+* `PoissonProcess.condExp_lt_firstAccepted`: the same conditionally on a σ-algebra that is
+  independent of the interarrival times and marks, from a start measurable for it.
 
 ## Implementation notes
 
@@ -69,18 +80,29 @@ junk value `0`). Increments `N t - N s` use truncated subtraction on `ℕ`; alon
 paths it is the true increment. The independence of the increments of `N` is proved by
 conditioning on the first interarrival time (memorylessness and the Erlang convolution), by
 induction over the blocks of consecutive intervals; no joint density of the arrival times is used.
+The generating functional is computed on the canonical space of interarrival sequences for every
+measurable, locally integrable `g ≥ 0`, with the fundamental theorem of calculus for absolutely
+continuous functions; the thinning survival function uses it with `g = 1 - p` for a merely
+measurable `p`, on the events that exactly `m` arrivals fall in `(s, x]`.
 
 ## References
 
 * J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), §2.2, ch. 4, §5.1.
 * S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic Press
   (1975), ch. 4.
+* P. A. W. Lewis, G. S. Shedler, *Simulation of nonhomogeneous Poisson processes by thinning*,
+  Naval Research Logistics Quarterly 26 (1979), 403–413.
+* Y. Ogata, *On Lewis' simulation method for point processes*, IEEE Transactions on Information
+  Theory 27 (1981), 23–31.
+* J. A. Palacios, V. N. Minin, *Gaussian process-based Bayesian nonparametric inference of
+  population size trajectories from gene genealogies*, Biometrics 69 (2013), 8–18
+  (arXiv:1112.4138), proof of Proposition 1 in Appendix A: the thinning computation.
 -/
 
 @[expose] public section
 
 open MeasureTheory Set
-open scoped NNReal ENNReal
+open scoped NNReal ENNReal Interval
 
 namespace ProbabilityTheory
 
@@ -1533,40 +1555,76 @@ private lemma partialSum_seqCons_succ (a : ℝ) (y : ℕ → ℝ) (n : ℕ) :
 private lemma measurable_partialSum (n : ℕ) : Measurable fun x : ℕ → ℝ ↦ partialSum x n :=
   Finset.measurable_sum _ fun i _ ↦ measurable_pi_apply i
 
-private lemma integral_eq_sub_primitive {h : ℝ → ℝ} (hh : Continuous h) (x y : ℝ) :
+private lemma intervalIntegrable_of_locallyIntegrable {h : ℝ → ℝ} (hh : LocallyIntegrable h)
+    (x y : ℝ) : IntervalIntegrable h volume x y :=
+  intervalIntegrable_iff.mpr <| (hh.integrableOn_isCompact isCompact_uIcc).mono_set uIoc_subset_uIcc
+
+private lemma integral_eq_sub_primitive {h : ℝ → ℝ} (hh : LocallyIntegrable h) (x y : ℝ) :
     ∫ s in x..y, h s = (∫ s in (0 : ℝ)..y, h s) - ∫ s in (0 : ℝ)..x, h s :=
-  (intervalIntegral.integral_interval_sub_left (hh.intervalIntegrable (μ := volume) 0 y)
-    (hh.intervalIntegrable 0 x)).symm
+  (intervalIntegral.integral_interval_sub_left (intervalIntegrable_of_locallyIntegrable hh 0 y)
+    (intervalIntegrable_of_locallyIntegrable hh 0 x)).symm
 
-private lemma continuous_primitive {h : ℝ → ℝ} (hh : Continuous h) :
+private lemma continuous_primitive {h : ℝ → ℝ} (hh : LocallyIntegrable h) :
     Continuous fun x : ℝ ↦ ∫ s in (0 : ℝ)..x, h s :=
-  continuous_iff_continuousAt.2 fun x ↦ (hh.integral_hasStrictDerivAt 0 x).hasDerivAt.continuousAt
+  intervalIntegral.continuous_primitive (intervalIntegrable_of_locallyIntegrable hh) 0
 
-/-- `∫_0^t h(a + c) (∫_{a+c}^{a+t} h)^n dc = (∫_a^{a+t} h)^{n+1} / (n + 1)` for continuous `h`. -/
-private lemma integral_mul_integral_pow {h : ℝ → ℝ} (hh : Continuous h) (a t : ℝ) (n : ℕ) :
+private lemma absolutelyContinuousOnInterval_pow {f : ℝ → ℝ} {a b : ℝ}
+    (hf : AbsolutelyContinuousOnInterval f a b) :
+    ∀ k : ℕ, AbsolutelyContinuousOnInterval (fun x ↦ f x ^ k) a b
+  | 0 => by
+    simpa using
+      (LipschitzWith.const (α := ℝ) (1 : ℝ)).lipschitzOnWith.absolutelyContinuousOnInterval
+  | k + 1 => by
+    simpa [pow_succ] using (absolutelyContinuousOnInterval_pow hf k).fun_mul hf
+
+/-- `∫_0^t h(a + c) (∫_{a+c}^{a+t} h)^n dc = (∫_a^{a+t} h)^{n+1} / (n + 1)` for locally integrable
+`h`: the fundamental theorem of calculus for the absolutely continuous function
+`c ↦ -(∫_{a+c}^{a+t} h)^{n+1} / (n + 1)`, whose derivative is the integrand at almost every `c`. -/
+private lemma integral_mul_integral_pow {h : ℝ → ℝ} (hh : LocallyIntegrable h) (a t : ℝ) (n : ℕ) :
     ∫ c in (0 : ℝ)..t, h (a + c) * (∫ s in (a + c)..(a + t), h s) ^ n =
       (∫ s in a..(a + t), h s) ^ (n + 1) / (n + 1) := by
+  have hii := intervalIntegrable_of_locallyIntegrable hh
   set H : ℝ → ℝ := fun x ↦ ∫ s in (0 : ℝ)..x, h s with hH
   have hint : ∀ x y : ℝ, ∫ s in x..y, h s = H y - H x := integral_eq_sub_primitive hh
   simp_rw [hint]
-  have hHd : ∀ x, HasDerivAt H (h x) x := fun x ↦
-    (hh.integral_hasStrictDerivAt 0 x).hasDerivAt
-  have hderiv : ∀ c ∈ uIcc (0 : ℝ) t, HasDerivAt
-      (fun c ↦ -(H (a + t) - H (a + c)) ^ (n + 1) / (n + 1))
-      (h (a + c) * (H (a + t) - H (a + c)) ^ n) c := by
-    intro c _
-    have h1 : HasDerivAt (fun c ↦ H (a + c)) (h (a + c)) c := (hHd (a + c)).comp_const_add a c
-    have h2 := ((h1.const_sub (H (a + t))).pow (n + 1)).neg.div_const ((n : ℝ) + 1)
-    convert h2 using 1
+  -- `c ↦ H (a + c)` is absolutely continuous on `[0, t]`.
+  have hHa : (fun c ↦ H (a + c)) = fun c ↦ H a + ∫ s in (0 : ℝ)..c, h (a + s) := by
+    funext c
+    rw [intervalIntegral.integral_comp_add_left (fun s ↦ h s) a, add_zero, hint a (a + c)]
+    ring
+  have hHac : AbsolutelyContinuousOnInterval (fun c ↦ H (a + c)) 0 t := by
+    rw [hHa]
+    have hi : IntervalIntegrable (fun s ↦ h (a + s)) volume 0 t := by
+      simpa using (hii a (a + t)).comp_add_left a
+    exact (LipschitzWith.const (α := ℝ) (H a)).lipschitzOnWith
+      |>.absolutelyContinuousOnInterval.fun_add
+        (hi.absolutelyContinuousOnInterval_intervalIntegral (by simp))
+  set G : ℝ → ℝ := fun c ↦ (-1 / ((n : ℝ) + 1)) * (H (a + t) - H (a + c)) ^ (n + 1) with hG
+  have hGac : AbsolutelyContinuousOnInterval G 0 t :=
+    (absolutelyContinuousOnInterval_pow
+      ((LipschitzWith.const (α := ℝ) (H (a + t))).lipschitzOnWith
+        |>.absolutelyContinuousOnInterval.fun_sub hHac) (n + 1)).const_mul _
+  -- At almost every `c`, `a + c` is a Lebesgue point of `h`.
+  have hae : ∀ᵐ c : ℝ, HasDerivAt H (h (a + c)) (a + c) := by
+    have := LocallyIntegrable.ae_hasDerivAt_integral hh
+    have h0 : ∀ᵐ x : ℝ, HasDerivAt H (h x) x := by
+      filter_upwards [this] with x hx using hx 0
+    exact (measurePreserving_add_left volume a).quasiMeasurePreserving.ae h0
+  have hderiv : ∀ᵐ c : ℝ, c ∈ Ι (0 : ℝ) t →
+      h (a + c) * (H (a + t) - H (a + c)) ^ n = deriv G c := by
+    filter_upwards [hae] with c hc _
+    have h1 : HasDerivAt (fun c ↦ H (a + c)) (h (a + c)) c := hc.comp_const_add a c
+    have h2 := ((h1.const_sub (H (a + t))).pow (n + 1)).const_mul (-1 / ((n : ℝ) + 1))
+    have h3 : deriv G c = -1 / ((n : ℝ) + 1) *
+        (((n + 1 : ℕ) : ℝ) * (H (a + t) - H (a + c)) ^ (n + 1 - 1) * -h (a + c)) := h2.deriv
+    rw [h3]
     simp only [Nat.add_sub_cancel]
     push_cast
     field_simp
-  have hcont : Continuous fun c ↦ h (a + c) * (H (a + t) - H (a + c)) ^ n := by
-    have : Continuous H := continuous_primitive hh
-    fun_prop
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (hcont.intervalIntegrable _ _)]
-  simp only [add_zero, sub_self, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
-    not_false_eq_true, zero_pow, neg_zero, zero_div, zero_sub, neg_div, neg_neg]
+  rw [intervalIntegral.integral_congr_ae hderiv, hGac.integral_deriv_eq_sub]
+  simp only [hG, add_zero, sub_self, ne_eq, Nat.add_eq_zero_iff, one_ne_zero, and_false,
+    not_false_eq_true, zero_pow, mul_zero, zero_sub]
+  field_simp
 
 /-- On the gap event `S n ≤ t < S (n + 1)`, where `S j = partialSum x j` are the arrival times
 of the interarrival sequence `x`, the product of `h` over `S 1, …, S n` shifted by `a`; zero off
@@ -1607,8 +1665,8 @@ private lemma gapProd_seqCons (h : ℝ → ℝ) (n : ℕ) (a t c : ℝ) (y : ℕ
   · rw [indicator_of_notMem (fun h ↦ hy (hmem.1 h)), indicator_of_notMem hy, mul_zero]
 
 /-- One step of the induction: integrating out the first interarrival time. -/
-private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ} (hh : Continuous h)
-    (hh0 : ∀ s, 0 ≤ h s) (n : ℕ) (a t : ℝ) :
+private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ} (hh : Measurable h)
+    (hhi : LocallyIntegrable h) (hh0 : ∀ s, 0 ≤ h s) (n : ℕ) (a t : ℝ) :
     ∫⁻ c, ENNReal.ofReal (h (a + c)) * ENNReal.ofReal (if 0 ≤ t - c then
         Real.exp (-(r * (t - c))) * r ^ n * (∫ s in (a + c)..(a + c + (t - c)), h s) ^ n /
           (n.factorial : ℝ) else 0) ∂expMeasure r =
@@ -1643,10 +1701,10 @@ private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ}
         simp [htc]
     · rw [gammaPDF_of_neg (lt_of_not_ge hc0), zero_mul,
         indicator_of_notMem (show c ∉ Icc 0 t from fun h ↦ hc0 h.1)]
-  have hHc := continuous_primitive hh
+  have hHc := continuous_primitive hhi
   rw [expMeasure, gammaMeasure, lintegral_withDensity_eq_lintegral_mul _
     (by unfold gammaPDF; fun_prop) (by
-      refine Measurable.mul (ENNReal.measurable_ofReal.comp (hh.measurable.comp
+      refine Measurable.mul (ENNReal.measurable_ofReal.comp (hh.comp
         (measurable_const.add measurable_id))) ?_
       refine ENNReal.measurable_ofReal.comp (Measurable.ite ?_ ?_ measurable_const)
       · exact measurableSet_le measurable_const (measurable_const.sub measurable_id)
@@ -1655,7 +1713,7 @@ private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ}
               fun c ↦ (∫ s in (0 : ℝ)..(a + t), h s) - ∫ s in (0 : ℝ)..(a + c), h s := by
             funext c
             rw [show a + c + (t - c) = a + t by ring,
-              integral_eq_sub_primitive hh (a + c) (a + t)]
+              integral_eq_sub_primitive hhi (a + c) (a + t)]
           rw [he]
           fun_prop
         exact (by fun_prop : Continuous fun c : ℝ ↦ Real.exp (-(r * (t - c))) * r ^ n *
@@ -1663,18 +1721,25 @@ private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ}
   simp only [Pi.mul_apply]
   simp_rw [hpt]
   rw [lintegral_indicator measurableSet_Icc]
-  have hFc : Continuous F := by
+  have hFi : IntegrableOn F (Icc 0 t) := by
+    have hcont : Continuous fun c ↦ ((∫ s in (0 : ℝ)..(a + t), h s) -
+        ∫ s in (0 : ℝ)..(a + c), h s) ^ n := by fun_prop
+    have hha : IntegrableOn (fun c ↦ h (a + c)) (Icc 0 t) := by
+      rcases le_or_gt 0 t with ht | ht
+      · exact (intervalIntegrable_iff_integrableOn_Icc_of_le ht).1 (by
+          simpa using (intervalIntegrable_of_locallyIntegrable hhi a (a + t)).comp_add_left a)
+      · simp [Icc_eq_empty_of_lt ht]
     have he : F = fun c ↦ r ^ (n + 1) * Real.exp (-(r * t)) / (n.factorial : ℝ) * (h (a + c) *
         ((∫ s in (0 : ℝ)..(a + t), h s) - ∫ s in (0 : ℝ)..(a + c), h s) ^ n) := by
       funext c
       simp only [hF]
-      rw [integral_eq_sub_primitive hh (a + c) (a + t)]
+      rw [integral_eq_sub_primitive hhi (a + c) (a + t)]
     rw [he]
-    fun_prop
+    exact (hha.mul_continuousOn hcont.continuousOn isCompact_Icc).const_mul _
   split_ifs with ht
-  · rw [← ofReal_integral_eq_lintegral_ofReal (hFc.integrableOn_Icc)]
+  · rw [← ofReal_integral_eq_lintegral_ofReal hFi]
     · rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le ht, hF,
-        intervalIntegral.integral_const_mul, integral_mul_integral_pow hh a t n]
+        intervalIntegral.integral_const_mul, integral_mul_integral_pow hhi a t n]
       congr 1
       rw [Nat.factorial_succ]
       push_cast
@@ -1688,13 +1753,14 @@ private lemma lintegral_expMeasure_step {r : ℝ} (hr : 0 < r) {h : ℝ → ℝ}
   · rw [Icc_eq_empty_of_lt (lt_of_not_ge ht), Measure.restrict_empty, lintegral_zero_measure,
       ENNReal.ofReal_zero]
 
-/-- The generating functional on the canonical space of interarrival sequences: for continuous
-`h ≥ 0`, `E[1{S n ≤ t < S (n + 1)} ∏_{j = 1}^{n} h(a + S_j)]` is
+/-- The generating functional on the canonical space of interarrival sequences: for measurable,
+locally integrable `h ≥ 0`, `E[1{S n ≤ t < S (n + 1)} ∏_{j = 1}^{n} h(a + S_j)]` is
 `e^{-r t} r^n (∫_a^{a+t} h)^n / n!` for `t ≥ 0` and `0` for `t < 0`, where the gap event is empty
 as the interarrival times are nonnegative almost surely. The gap event is identified with the
 count event `N t = n` only for `t ≥ 0` (`count_ae_eq_gap`). -/
-private theorem lintegral_gapProd {r : ℝ≥0} (hr : 0 < r) {h : ℝ → ℝ} (hh : Continuous h)
-    (hh0 : ∀ s, 0 ≤ h s) (n : ℕ) : ∀ a t : ℝ, ∫⁻ x, gapProd h n a t x ∂expSeq r =
+private theorem lintegral_gapProd {r : ℝ≥0} (hr : 0 < r) {h : ℝ → ℝ} (hh : Measurable h)
+    (hhi : LocallyIntegrable h) (hh0 : ∀ s, 0 ≤ h s) (n : ℕ) :
+    ∀ a t : ℝ, ∫⁻ x, gapProd h n a t x ∂expSeq r =
       ENNReal.ofReal (if 0 ≤ t then
         Real.exp (-(r * t)) * r ^ n * (∫ s in a..(a + t), h s) ^ n / (n.factorial : ℝ)
         else 0) := by
@@ -1721,12 +1787,12 @@ private theorem lintegral_gapProd {r : ℝ≥0} (hr : 0 < r) {h : ℝ → ℝ} (
   | succ n ih =>
     intro a t
     have hm : Measurable fun p : ℝ × (ℕ → ℝ) ↦ gapProd h (n + 1) a t (seqCons p.1 p.2) :=
-      (measurable_gapProd hh.measurable _ _ _).comp measurable_seqCons
-    rw [← map_seqCons_expSeq hr, lintegral_map (measurable_gapProd hh.measurable _ _ _)
+      (measurable_gapProd hh _ _ _).comp measurable_seqCons
+    rw [← map_seqCons_expSeq hr, lintegral_map (measurable_gapProd hh _ _ _)
       measurable_seqCons, lintegral_prod _ hm.aemeasurable]
     simp_rw [gapProd_seqCons]
-    simp_rw [lintegral_const_mul _ (measurable_gapProd hh.measurable _ _ _), ih]
-    exact lintegral_expMeasure_step hr' hh hh0 n a t
+    simp_rw [lintegral_const_mul _ (measurable_gapProd hh _ _ _), ih]
+    exact lintegral_expMeasure_step hr' hh hhi hh0 n a t
 
 /-- Up to a null set, exactly `n` arrivals fall in `[0, t]` iff `S n ≤ t < S (n + 1)`. -/
 private lemma count_ae_eq_gap {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
@@ -1795,8 +1861,514 @@ theorem setLIntegral_prod_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr
     simp only [gapProd, zero_add]
     rfl
   rw [hfun, ← lintegral_map' (measurable_gapProd hg.measurable n 0 t).aemeasurable hX, hlaw,
-    lintegral_gapProd hr hg hg0 n 0 t]
+    lintegral_gapProd hr hg.measurable hg.locallyIntegrable hg0 n 0 t]
   simp [t.coe_nonneg]
+
+/-! ### Thinning with a time-dependent acceptance probability
+
+Lewis and Shedler (1979) simulate a Poisson process of intensity `r p (y)`, with `0 ≤ p ≤ 1`, by
+thinning a Poisson process of rate `r`: a point at time `y` is kept with probability `p y`, by
+comparing an independent uniform mark with `p y`. Started at a time `s`, the first kept point is
+the first point after `s` of the thinned process, and it has the survival function
+`exp (-r ∫_s^x p)`. Ogata (1981) used the same construction, with the intensity recomputed at
+each kept point, to simulate point processes given by a conditional intensity.
+-/
+
+/-- **The first point kept by thinning** (Lewis–Shedler 1979). Starting at time `s ω`, proposals
+are made at the times `s ω + S (j + 1)`, `j = 0, 1, …`, where `S = arrivalTime T` are the arrival
+times of the interarrival times `T`, and proposal `j` is kept when `U j ω ≤ p (s ω + S (j + 1))`.
+The value is the infimum in `ℝ≥0∞` of the kept proposal times: the earliest of them when the
+interarrival times are nonnegative, and `⊤` when no proposal is kept or `s ω = ⊤`. A negative
+arrival time (a null event for exponential interarrival times) enters the proposal time through
+`ENNReal.ofReal`, as `0`. -/
+noncomputable def firstAccepted (p : ℝ → ℝ) (s : Ω → ℝ≥0∞) (T U : ℕ → Ω → ℝ) (ω : Ω) : ℝ≥0∞ :=
+  ⨅ j : ℕ, if U j ω ≤ p ((s ω).toReal + arrivalTime T (j + 1) ω) then
+    s ω + ENNReal.ofReal (arrivalTime T (j + 1) ω) else ⊤
+
+/-- The first kept point is never before the start. -/
+theorem le_firstAccepted (p : ℝ → ℝ) (s : Ω → ℝ≥0∞) (T U : ℕ → Ω → ℝ) (ω : Ω) :
+    s ω ≤ firstAccepted p s T U ω := by
+  refine le_iInf fun j ↦ ?_
+  split_ifs
+  exacts [le_self_add, le_top]
+
+/-- From positive interarrival times and a finite start, the first kept point is strictly after
+the start. -/
+theorem lt_firstAccepted (p : ℝ → ℝ) (s : Ω → ℝ≥0∞) (T U : ℕ → Ω → ℝ) {ω : Ω}
+    (hT : ∀ i, 0 < T i ω) (hs : s ω ≠ ⊤) : s ω < firstAccepted p s T U ω := by
+  have h0 : 0 < T 0 ω := hT 0
+  refine (ENNReal.lt_add_right hs (ENNReal.ofReal_pos.2 h0).ne').trans_le (le_iInf fun j ↦ ?_)
+  split_ifs
+  · gcongr
+    have := arrivalTime_mono T ω (fun i ↦ (hT i).le) (show 1 ≤ j + 1 by omega)
+    simpa [arrivalTime] using this
+  · exact le_top
+
+/-- The first kept point is measurable, for a measurable acceptance probability, start, and
+interarrival times and marks. -/
+theorem measurable_firstAccepted {p : ℝ → ℝ} {s : Ω → ℝ≥0∞} {T U : ℕ → Ω → ℝ}
+    (hp : Measurable p) (hs : Measurable s) (hT : ∀ i, Measurable (T i))
+    (hU : ∀ i, Measurable (U i)) : Measurable (firstAccepted p s T U) := by
+  have hS : ∀ n, Measurable (arrivalTime T n) := fun n ↦
+    Finset.measurable_sum _ fun i _ ↦ hT i
+  exact Measurable.iInf fun j ↦ Measurable.ite
+    (measurableSet_le (hU j) (hp.comp (hs.ennreal_toReal.add (hS (j + 1)))))
+    (hs.add (ENNReal.measurable_ofReal.comp (hS (j + 1)))) measurable_const
+
+/-- For nonnegative interarrival times and a finite start `s₀ ≤ x`, the first kept point is after
+`x` iff every proposal in `(s₀, x]` is rejected. -/
+private lemma lt_firstAccepted_iff {p : ℝ → ℝ} {s : Ω → ℝ≥0∞} {T U : ℕ → Ω → ℝ} {ω : Ω}
+    (hT : ∀ i, 0 ≤ T i ω) {s₀ : ℝ≥0} (hs : s ω = s₀) (x : ℝ≥0) :
+    (x : ℝ≥0∞) < firstAccepted p s T U ω ↔
+      ∀ j, (s₀ : ℝ) + arrivalTime T (j + 1) ω ≤ x →
+        p (s₀ + arrivalTime T (j + 1) ω) < U j ω := by
+  classical
+  have hmono := arrivalTime_mono T ω hT
+  have hS0 : ∀ j, 0 ≤ arrivalTime T j ω := fun j ↦
+    Finset.sum_nonneg fun i _ ↦ hT i
+  set f : ℕ → ℝ≥0∞ := fun j ↦ if U j ω ≤ p ((s ω).toReal + arrivalTime T (j + 1) ω) then
+    s ω + ENNReal.ofReal (arrivalTime T (j + 1) ω) else ⊤ with hf
+  have hiff : (x : ℝ≥0∞) < ⨅ j, f j ↔ ∀ j, (x : ℝ≥0∞) < f j := by
+    refine ⟨fun h j ↦ h.trans_le (iInf_le f j), fun h ↦ ?_⟩
+    by_cases hex : ∃ j, U j ω ≤ p ((s ω).toReal + arrivalTime T (j + 1) ω)
+    · refine (h (Nat.find hex)).trans_le (le_iInf fun j ↦ ?_)
+      by_cases hj : U j ω ≤ p ((s ω).toReal + arrivalTime T (j + 1) ω)
+      · simp only [hf, Nat.find_spec hex, hj, ↓reduceIte]
+        gcongr
+        exact hmono (by have := Nat.find_min' hex hj; omega)
+      · simp [hf, hj]
+    · push Not at hex
+      have : ⨅ j, f j = ⊤ := by simp [hf, fun j ↦ not_le.2 (hex j)]
+      rw [this]
+      exact ENNReal.coe_lt_top
+  change (x : ℝ≥0∞) < ⨅ j, f j ↔ _
+  rw [hiff]
+  refine forall_congr' fun j ↦ ?_
+  have hlt : (x : ℝ≥0∞) < s₀ + ENNReal.ofReal (arrivalTime T (j + 1) ω) ↔
+      (x : ℝ) < s₀ + arrivalTime T (j + 1) ω := by
+    rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_coe_nnreal (p := s₀),
+      ← ENNReal.ofReal_add s₀.coe_nonneg (hS0 _),
+      ENNReal.ofReal_lt_ofReal_iff_of_nonneg x.coe_nonneg]
+  simp only [hf, hs, ENNReal.coe_toReal]
+  split_ifs with hj
+  · rw [hlt]
+    constructor
+    · intro h hle
+      exact absurd h (not_lt.2 hle)
+    · intro h
+      by_contra hle
+      exact absurd hj (not_le.2 (h (not_lt.1 hle)))
+  · simp only [ENNReal.coe_lt_top, true_iff]
+    exact fun _ ↦ not_le.1 hj
+
+/-- A uniform mark on `[0, 1]` exceeds `c ∈ [0, 1]` with probability `1 - c`. -/
+private lemma cond_Icc_Ioi {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) :
+    cond volume (Icc (0 : ℝ) 1) (Ioi c) = ENNReal.ofReal (1 - c) := by
+  rw [cond_apply measurableSet_Icc, Real.volume_Icc, sub_zero, ENNReal.ofReal_one, inv_one,
+    one_mul, show Icc (0 : ℝ) 1 ∩ Ioi c = Ioc c 1 by
+      ext y
+      simp only [mem_inter_iff, mem_Icc, mem_Ioi, mem_Ioc]
+      constructor
+      · rintro ⟨⟨_, h1⟩, h2⟩
+        exact ⟨h2, h1⟩
+      · rintro ⟨h1, h2⟩
+        exact ⟨⟨hc.1.trans h1.le, h2⟩, h1⟩, Real.volume_Ioc]
+
+/-- The i.i.d. product of uniform laws on `[0, 1]` on sequences `ℕ → ℝ`. -/
+private noncomputable abbrev unifSeq : Measure (ℕ → ℝ) :=
+  Measure.infinitePi fun _ : ℕ ↦ cond volume (Icc (0 : ℝ) 1)
+
+private instance : IsProbabilityMeasure (cond volume (Icc (0 : ℝ) 1)) :=
+  cond_isProbabilityMeasure_of_finite (by simp [Real.volume_Icc]) (by simp [Real.volume_Icc])
+
+/-- Independent i.i.d. exponential interarrival times and i.i.d. uniform marks: the joint law of
+the two sequences is the product of their i.i.d. laws. -/
+private lemma map_seqPair_eq {T U : ℕ → Ω → ℝ} {r : ℝ≥0} (hTm : ∀ i, Measurable (T i))
+    (hUm : ∀ i, Measurable (U i)) (hT : ∀ i, HasLaw (T i) (expMeasure r) P)
+    (hU : ∀ i, pdf.IsUniform (U i) (Icc 0 1) P) (hind : iIndepFun (Sum.elim T U) P) :
+    P.map (fun ω ↦ (fun i ↦ T i ω, fun i ↦ U i ω)) = (expSeq r).prod unifSeq := by
+  have := hind.isProbabilityMeasure
+  have hTi : iIndepFun T P := by
+    have h := iIndepFun.precomp Sum.inl_injective hind
+    exact h
+  have hUi : iIndepFun U P := by
+    have h := iIndepFun.precomp Sum.inr_injective hind
+    exact h
+  have hm : ∀ i, Measurable (Sum.elim T U i) := fun i ↦ by cases i <;> simp [hTm, hUm]
+  have hTU : IndepFun (fun ω i ↦ T i ω) (fun ω i ↦ U i ω) P := by
+    have h := hind.indepFun_set (Set.range Sum.inl) (Set.range Sum.inr)
+      isCompl_range_inl_range_inr.disjoint hm
+    exact h.comp (measurable_pi_iff.2 fun n ↦ measurable_pi_apply ⟨Sum.inl n, n, rfl⟩)
+      (measurable_pi_iff.2 fun n ↦ measurable_pi_apply ⟨Sum.inr n, n, rfl⟩)
+  have hXm : Measurable fun ω i ↦ T i ω := measurable_pi_iff.2 hTm
+  have hYm : Measurable fun ω i ↦ U i ω := measurable_pi_iff.2 hUm
+  rw [(indepFun_iff_map_prod_eq_prod_map_map hXm.aemeasurable hYm.aemeasurable).1 hTU]
+  congr 1
+  · rw [hTi.map_fun_eq_infinitePi_map₀' fun i ↦ (hT i).aemeasurable]
+    congr 1
+    funext i
+    exact (hT i).map_eq
+  · rw [hUi.map_fun_eq_infinitePi_map₀' fun i ↦ (hUm i).aemeasurable]
+    congr 1
+    funext i
+    exact (hU i).map_eq
+
+private lemma locallyIntegrable_of_mem_Icc {q : ℝ → ℝ} (hq : Measurable q)
+    (hq01 : ∀ y, q y ∈ Icc (0 : ℝ) 1) : LocallyIntegrable q := by
+  refine locallyIntegrable_iff.2 fun k hk ↦ ?_
+  refine Measure.integrableOn_of_bounded (M := 1) hk.measure_lt_top.ne
+    hq.aestronglyMeasurable (Filter.Eventually.of_forall fun y ↦ ?_)
+  rw [Real.norm_eq_abs, abs_le]
+  exact ⟨by linarith [(hq01 y).1], (hq01 y).2⟩
+
+/-- The thinning event on the canonical space: exactly `m` proposals fall in `(a, a + u]`, at the
+partial sums of the first sequence, and the marks of all of them exceed `q`. -/
+private def thinGap (q : ℝ → ℝ) (a u : ℝ) (m : ℕ) : Set ((ℕ → ℝ) × (ℕ → ℝ)) :=
+  {z | partialSum z.1 m ≤ u ∧ u < partialSum z.1 (m + 1) ∧
+    ∀ j < m, q (a + partialSum z.1 (j + 1)) < z.2 j}
+
+private lemma measurableSet_thinGap {q : ℝ → ℝ} (hq : Measurable q) (a u : ℝ) (m : ℕ) :
+    MeasurableSet (thinGap q a u m) := by
+  have hS : ∀ n, Measurable fun z : (ℕ → ℝ) × (ℕ → ℝ) ↦ partialSum z.1 n := fun n ↦
+    (measurable_partialSum n).comp measurable_fst
+  rw [show thinGap q a u m = {z | partialSum z.1 m ≤ u} ∩ ({z | u < partialSum z.1 (m + 1)} ∩
+      ⋂ j, ⋂ (_ : j < m), {z | q (a + partialSum z.1 (j + 1)) < z.2 j}) by
+    ext z; simp [thinGap] ]
+  refine (measurableSet_le (hS m) measurable_const).inter
+    ((measurableSet_lt measurable_const (hS (m + 1))).inter ?_)
+  refine MeasurableSet.iInter fun j ↦ MeasurableSet.iInter fun _ ↦ ?_
+  exact measurableSet_lt (hq.comp (measurable_const.add (hS (j + 1))))
+    ((measurable_pi_apply j).comp measurable_snd)
+
+/-- The probability of the thinning event with `m` proposals is the generating functional of the
+arrival times at `1 - q`. -/
+private lemma prod_thinGap {r : ℝ≥0} (hr : 0 < r) {q : ℝ → ℝ} (hq : Measurable q)
+    (hq01 : ∀ y, q y ∈ Icc (0 : ℝ) 1) (a u : ℝ) (m : ℕ) :
+    (expSeq r).prod unifSeq (thinGap q a u m) =
+      ENNReal.ofReal (if 0 ≤ u then Real.exp (-(r * u)) * r ^ m *
+        (∫ y in a..(a + u), (1 - q y)) ^ m / (m.factorial : ℝ) else 0) := by
+  have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
+  have : ∀ i : ℕ, IsProbabilityMeasure ((fun _ : ℕ ↦ expMeasure (r : ℝ)) i) := fun _ ↦ this
+  have h1q : Measurable fun y ↦ 1 - q y := measurable_const.sub hq
+  have h1q0 : ∀ y, 0 ≤ 1 - q y := fun y ↦ sub_nonneg.2 (hq01 y).2
+  have h1qi : LocallyIntegrable (fun y ↦ 1 - q y) :=
+    (locallyIntegrable_const 1).sub (locallyIntegrable_of_mem_Icc hq hq01)
+  rw [Measure.prod_apply (measurableSet_thinGap hq a u m), ← lintegral_gapProd hr h1q h1qi h1q0]
+  refine lintegral_congr fun y ↦ ?_
+  simp only [gapProd, thinGap, preimage_ofPred_eq]
+  by_cases hy : partialSum y m ≤ u ∧ u < partialSum y (m + 1)
+  · rw [indicator_of_mem (show y ∈ {x : ℕ → ℝ | partialSum x m ≤ u ∧ u < partialSum x (m + 1)}
+      from hy)]
+    have hset : {b : ℕ → ℝ | partialSum y m ≤ u ∧ u < partialSum y (m + 1) ∧
+        ∀ j < m, q (a + partialSum y (j + 1)) < b j} =
+        Set.pi (Finset.range m : Set ℕ) fun j ↦ Ioi (q (a + partialSum y (j + 1))) := by
+      ext b
+      simp [hy]
+    rw [hset, Measure.infinitePi_pi (μ := fun _ : ℕ ↦ cond volume (Icc (0 : ℝ) 1))
+      (fun j _ ↦ measurableSet_Ioi), Fin.prod_univ_eq_prod_range
+      (fun j ↦ ENNReal.ofReal (1 - q (a + partialSum y (j + 1))))]
+    exact Finset.prod_congr rfl fun j _ ↦ cond_Icc_Ioi (hq01 _)
+  · rw [indicator_of_notMem (show y ∉ {x : ℕ → ℝ | partialSum x m ≤ u ∧
+      u < partialSum x (m + 1)} from hy)]
+    have hset : {b : ℕ → ℝ | partialSum y m ≤ u ∧ u < partialSum y (m + 1) ∧
+        ∀ j < m, q (a + partialSum y (j + 1)) < b j} = ∅ := by
+      ext b
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
+      exact fun h ↦ hy ⟨h.1, h.2.1⟩
+    rw [hset, measure_empty]
+
+/-- The series of the thinning probabilities: `∑_m e^{-r u} r^m I^m / m! = e^{-r (u - I)}`. -/
+private lemma tsum_thin (r u I : ℝ) (hr : 0 ≤ r) (hI : 0 ≤ I) :
+    ∑' m : ℕ, ENNReal.ofReal (Real.exp (-(r * u)) * r ^ m * I ^ m / (m.factorial : ℝ)) =
+      ENNReal.ofReal (Real.exp (-(r * (u - I)))) := by
+  have hs := (NormedSpace.expSeries_div_hasSum_exp (𝔸 := ℝ) (r * I)).mul_left
+    (Real.exp (-(r * u)))
+  rw [← Real.exp_eq_exp_ℝ] at hs
+  have he : Real.exp (-(r * u)) * Real.exp (r * I) = Real.exp (-(r * (u - I))) := by
+    rw [← Real.exp_add]
+    ring_nf
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun m ↦ by positivity)]
+  · congr 1
+    rw [← he, ← hs.tsum_eq]
+    congr 1
+    funext m
+    rw [mul_pow]
+    ring
+  · convert hs.summable using 1
+    funext m
+    rw [mul_pow]
+    ring
+
+/-- **Survival function of the first kept point** (Lewis–Shedler 1979; the computation in the proof
+of Palacios–Minin 2013, Proposition 1). Let `T` be i.i.d. exponential interarrival times of rate
+`r > 0` and `U` i.i.d. uniform marks on `[0, 1]`, all measurable and mutually independent, and
+let `p` be measurable with `0 ≤ p y ≤ 1` for `y ≥ 0`. Thinning the proposals at the times
+`s + S (j + 1)` with the acceptance probability `p`, the first kept point after the start `s`
+exceeds `x ≥ s` with probability `exp (-r ∫_s^x p)`. -/
+theorem measure_lt_firstAccepted {T U : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
+    (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
+    (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hU : ∀ i, pdf.IsUniform (U i) (Icc 0 1) P)
+    (hind : iIndepFun (Sum.elim T U) P) {p : ℝ → ℝ} (hp : Measurable p)
+    (hp01 : ∀ y, 0 ≤ y → p y ∈ Icc 0 1) {s x : ℝ≥0} (hsx : s ≤ x) :
+    P {ω | (x : ℝ≥0∞) < firstAccepted p (fun _ ↦ s) T U ω} =
+      ENNReal.ofReal (Real.exp (-(r * ∫ y in (s : ℝ)..x, p y))) := by
+  classical
+  have := hind.isProbabilityMeasure
+  set q : ℝ → ℝ := fun y ↦ if 0 ≤ y then p y else 0 with hqdef
+  have hq : Measurable q := Measurable.ite measurableSet_Ici hp measurable_const
+  have hq01 : ∀ y, q y ∈ Icc (0 : ℝ) 1 := fun y ↦ by
+    by_cases hy : 0 ≤ y
+    · simpa [hqdef, hy] using hp01 y hy
+    · simp [hqdef, hy]
+  set a : ℝ := (s : ℝ)
+  set u : ℝ := (x : ℝ) - s with hu
+  have hu0 : 0 ≤ u := sub_nonneg.2 (NNReal.coe_le_coe.2 hsx)
+  set W : Ω → (ℕ → ℝ) × (ℕ → ℝ) := fun ω ↦ (fun i ↦ T i ω, fun i ↦ U i ω) with hW
+  have hWm : Measurable W :=
+    (measurable_pi_iff.2 hTm).prodMk (measurable_pi_iff.2 hUm)
+  set D : ℕ → Set Ω := fun m ↦ W ⁻¹' thinGap q a u m ∩ {ω | ∀ i, 0 ≤ T i ω} with hD
+  have hDm : ∀ m, MeasurableSet (D m) := fun m ↦
+    (hWm (measurableSet_thinGap hq a u m)).inter
+      (by simp only [ofPred_forall]; exact MeasurableSet.iInter fun i ↦
+        measurableSet_le measurable_const (hTm i))
+  have hSW : ∀ ω n, partialSum (W ω).1 n = arrivalTime T n ω := fun _ _ ↦ rfl
+  -- The gap index is unique along nondecreasing arrival times.
+  have hDdisj : Pairwise (Function.onFun Disjoint D) := by
+    intro m m' hmm'
+    refine Set.disjoint_left.2 fun ω hω hω' ↦ ?_
+    have hmono := arrivalTime_mono T ω hω.2
+    simp only [hD, thinGap, mem_inter_iff, mem_preimage, mem_ofPred_eq, hSW] at hω hω'
+    rcases lt_or_gt_of_ne hmm' with h | h
+    · exact absurd (hω'.1.1.trans_lt hω.1.2.1) (not_lt.2 (hmono (by omega)))
+    · exact absurd (hω.1.1.trans_lt hω'.1.2.1) (not_lt.2 (hmono (by omega)))
+  have hTi : iIndepFun T P := by
+    have h := iIndepFun.precomp Sum.inl_injective hind
+    exact h
+  have hae : {ω | (x : ℝ≥0∞) < firstAccepted p (fun _ ↦ s) T U ω} =ᵐ[P] ⋃ m, D m := by
+    filter_upwards [ae_interarrival_pos hr hT, ae_arrivalTime_tendsto hr hT hTi]
+      with ω hpos htend
+    have hT0 : ∀ i, 0 ≤ T i ω := fun i ↦ (hpos i).le
+    have hmono := arrivalTime_mono T ω hT0
+    have hS0 : ∀ j, 0 ≤ arrivalTime T j ω := fun j ↦ Finset.sum_nonneg fun i _ ↦ hT0 i
+    obtain ⟨N, hN⟩ := (htend.eventually_gt_atTop u).exists
+    have hex : ∃ n, u < arrivalTime T n ω := ⟨N, hN⟩
+    set m := Nat.find hex - 1 with hm
+    have hpos1 : 0 < Nat.find hex := by
+      by_contra h0
+      have := Nat.find_spec hex
+      rw [show Nat.find hex = 0 by omega] at this
+      simp [arrivalTime] at this
+      linarith
+    have hgap1 : u < arrivalTime T (m + 1) ω := by
+      rw [show m + 1 = Nat.find hex by omega]; exact Nat.find_spec hex
+    have hgap0 : arrivalTime T m ω ≤ u := not_lt.1 (Nat.find_min hex (by omega))
+    have hle : ∀ j, arrivalTime T (j + 1) ω ≤ u ↔ j < m := fun j ↦ by
+      constructor
+      · intro h
+        by_contra hj
+        exact absurd (hgap1.trans_le (hmono (by omega))) (not_lt.2 h)
+      · intro hj
+        exact (hmono (by omega)).trans hgap0
+    rw [mem_ofPred_eq, lt_firstAccepted_iff hT0 rfl x]
+    change _ ↔ ω ∈ ⋃ m, D m
+    rw [mem_iUnion]
+    have hqp : ∀ j, q (a + arrivalTime T (j + 1) ω) = p (a + arrivalTime T (j + 1) ω) := fun j ↦
+      by simp [hqdef, show 0 ≤ a + arrivalTime T (j + 1) ω from add_nonneg s.coe_nonneg (hS0 _)]
+    have hxle : ∀ j, (s : ℝ) + arrivalTime T (j + 1) ω ≤ x ↔ arrivalTime T (j + 1) ω ≤ u :=
+      fun j ↦ by rw [hu]; constructor <;> intro h <;> linarith
+    constructor
+    · intro h
+      refine ⟨m, ⟨hgap0, hgap1, fun j hj ↦ ?_⟩, hT0⟩
+      rw [hSW, hqp]
+      exact h j ((hxle j).2 ((hle j).2 hj))
+    · rintro ⟨m', ⟨h0, h1, hj⟩, -⟩ j hjx
+      simp only [hSW] at h0 h1 hj
+      have hm' : m' = m := by
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with h | h
+        · exact absurd (h1.trans_le (hmono (by omega))) (not_lt.2 hgap0)
+        · exact absurd (hgap1.trans_le (hmono (by omega))) (not_lt.2 h0)
+      subst hm'
+      rw [← hqp]
+      exact hj j ((hle j).1 ((hxle j).1 hjx))
+  rw [measure_congr hae, measure_iUnion hDdisj hDm]
+  have hD' : ∀ m, P (D m) = (expSeq r).prod unifSeq (thinGap q a u m) := fun m ↦ by
+    have hT0 : ∀ᵐ ω ∂P, ∀ i, 0 ≤ T i ω := by
+      filter_upwards [ae_interarrival_pos hr hT] with ω hω i using (hω i).le
+    rw [measure_congr (inter_ae_eq_left_of_ae_eq_univ (ae_eq_univ.2 (by
+      filter_upwards [hT0] with ω hω using hω))),
+      ← map_seqPair_eq hTm hUm hT hU hind,
+      Measure.map_apply hWm (measurableSet_thinGap hq a u m)]
+  simp_rw [hD', prod_thinGap hr hq hq01 a u]
+  simp only [hu0, ↓reduceIte]
+  have hI : ∫ y in a..(a + u), (1 - q y) = u - ∫ y in a..(a + u), q y := by
+    rw [intervalIntegral.integral_sub intervalIntegrable_const
+      (intervalIntegrable_of_locallyIntegrable (locallyIntegrable_of_mem_Icc hq hq01) _ _),
+      intervalIntegral.integral_const, smul_eq_mul, mul_one, add_sub_cancel_left]
+  have hI0 : 0 ≤ ∫ y in a..(a + u), (1 - q y) :=
+    intervalIntegral.integral_nonneg (by linarith) fun y _ ↦ sub_nonneg.2 (hq01 y).2
+  rw [tsum_thin r u _ r.coe_nonneg hI0, hI, sub_sub_cancel]
+  have hax : a + u = x := by rw [hu]; ring
+  have hqp : ∫ y in a..(x : ℝ), q y = ∫ y in (s : ℝ)..x, p y := by
+    refine intervalIntegral.integral_congr fun y hy ↦ ?_
+    have : 0 ≤ y := by
+      rw [uIcc_of_le (NNReal.coe_le_coe.2 hsx)] at hy
+      exact s.coe_nonneg.trans hy.1
+    simp [hqdef, this]
+  rw [hax, hqp]
+
+/-- Freezing an `m`-measurable variable `S` against a variable `Y` independent of `m`: for
+`A ∈ m`, `P (A ∩ {(S, Y) ∈ B}) = ∫_A P (Y ∈ B_{S})`, where `B_s` is the section of `B` at `s`. -/
+private lemma measure_inter_mk_mem_of_indep {Ω β : Type*} {m mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [MeasurableSpace β] [IsProbabilityMeasure P] (hm : m ≤ mΩ) {S : Ω → ℝ≥0∞}
+    (hS : Measurable[m] S) {Y : Ω → β}
+    (hY : Measurable Y) (hindm : Indep m (MeasurableSpace.comap Y inferInstance) P) {A : Set Ω}
+    (hA : MeasurableSet[m] A) {B : Set (ℝ≥0∞ × β)} (hB : MeasurableSet B) :
+    P (A ∩ {ω | (S ω, Y ω) ∈ B}) = ∫⁻ ω in A, P.map Y (Prod.mk (S ω) ⁻¹' B) ∂P := by
+  set Z : Ω → ℝ≥0∞ × ℝ≥0∞ := fun ω ↦ (S ω, A.indicator 1 ω) with hZ
+  have hZm' : Measurable[m] Z := hS.prodMk (measurable_const.indicator hA)
+  have hZm : Measurable Z := hZm'.mono hm le_rfl
+  have hZY : IndepFun Z Y P := by
+    rw [IndepFun_iff_Indep]
+    exact indep_of_indep_of_le_left hindm hZm'.comap_le
+  have hF : Measurable fun w : (ℝ≥0∞ × ℝ≥0∞) × β ↦ w.1.2 * B.indicator 1 (w.1.1, w.2) :=
+    measurable_fst.snd.mul ((measurable_const.indicator hB).comp
+      (measurable_fst.fst.prodMk measurable_snd))
+  have hsec : Measurable fun s : ℝ≥0∞ ↦ P.map Y (Prod.mk s ⁻¹' B) :=
+    measurable_measure_prodMk_left hB
+  calc P (A ∩ {ω | (S ω, Y ω) ∈ B})
+      = ∫⁻ ω, (Z ω).2 * B.indicator 1 ((Z ω).1, Y ω) ∂P := by
+        rw [← lintegral_indicator_one (s := A ∩ {ω | (S ω, Y ω) ∈ B})
+          ((hm _ hA).inter (((hS.mono hm le_rfl).prodMk hY) hB))]
+        refine lintegral_congr fun ω ↦ ?_
+        by_cases hω : ω ∈ A <;> by_cases hω' : (S ω, Y ω) ∈ B <;> simp [hZ, hω, hω']
+    _ = ∫⁻ w, w.1.2 * B.indicator 1 (w.1.1, w.2) ∂(P.map fun ω ↦ (Z ω, Y ω)) := by
+        rw [lintegral_map hF (hZm.prodMk hY)]
+    _ = ∫⁻ z, z.2 * P.map Y (Prod.mk z.1 ⁻¹' B) ∂(P.map Z) := by
+        rw [(indepFun_iff_map_prod_eq_prod_map_map hZm.aemeasurable hY.aemeasurable).1 hZY,
+          lintegral_prod _ hF.aemeasurable]
+        refine lintegral_congr fun z ↦ ?_
+        dsimp only
+        rw [lintegral_const_mul (f := fun y ↦ B.indicator 1 (z.1, y)) _
+          ((measurable_const.indicator hB).comp measurable_prodMk_left),
+          ← lintegral_indicator_one (measurable_prodMk_left hB)]
+        rfl
+    _ = ∫⁻ ω, A.indicator 1 ω * P.map Y (Prod.mk (S ω) ⁻¹' B) ∂P := by
+        rw [lintegral_map (f := fun z : ℝ≥0∞ × ℝ≥0∞ ↦ z.2 * P.map Y (Prod.mk z.1 ⁻¹' B))
+          (measurable_snd.mul (hsec.comp measurable_fst)) hZm]
+    _ = ∫⁻ ω in A, P.map Y (Prod.mk (S ω) ⁻¹' B) ∂P := by
+        rw [← lintegral_indicator (hm _ hA)]
+        refine lintegral_congr fun ω ↦ ?_
+        by_cases hω : ω ∈ A <;> simp [hω]
+
+/-- **Conditional survival function of the first kept point.** Let `T`, `U` and `p` be as in
+`measure_lt_firstAccepted`, and let the start `S` be measurable for a sub-σ-algebra `m` that is
+independent of the interarrival times and marks. Given `m`, the first kept point after `S`
+exceeds `x` with probability `exp (-r ∫_S^x p)` where `S ≤ x`, and with probability `1` where
+`S > x` (including `S = ⊤`), as a conditional expectation of the indicator, almost surely. -/
+theorem condExp_lt_firstAccepted {Ω : Type*} {m mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {T U : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
+    (hTm : ∀ i, Measurable (T i)) (hUm : ∀ i, Measurable (U i))
+    (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hU : ∀ i, pdf.IsUniform (U i) (Icc 0 1) P)
+    (hind : iIndepFun (Sum.elim T U) P) {p : ℝ → ℝ} (hp : Measurable p)
+    (hp01 : ∀ y, 0 ≤ y → p y ∈ Icc 0 1) (hm : m ≤ mΩ) {S : Ω → ℝ≥0∞} (hS : Measurable[m] S)
+    (hindm : Indep m (⨆ i, MeasurableSpace.comap (Sum.elim T U i) inferInstance) P)
+    (x : ℝ≥0) :
+    P⟦{ω | (x : ℝ≥0∞) < firstAccepted p S T U ω} | m⟧ =ᵐ[P]
+      fun ω ↦ if S ω ≤ x then Real.exp (-(r * ∫ y in (S ω).toReal..x, p y)) else 1 := by
+  classical
+  have := hind.isProbabilityMeasure
+  have hm' : ∀ i, Measurable (Sum.elim T U i) := fun i ↦ by cases i <;> simp [hTm, hUm]
+  set Y : Ω → (ℕ ⊕ ℕ → ℝ) := fun ω i ↦ Sum.elim T U i ω with hYdef
+  have hY : Measurable Y := measurable_pi_iff.2 hm'
+  have hYm : MeasurableSpace.comap Y inferInstance ≤
+      ⨆ i, MeasurableSpace.comap (Sum.elim T U i) inferInstance := by
+    change MeasurableSpace.comap Y MeasurableSpace.pi ≤ _
+    simp_rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
+    exact le_rfl
+  have hindY : Indep m (MeasurableSpace.comap Y inferInstance) P :=
+    indep_of_indep_of_le_right hindm hYm
+  -- The first kept point as a function of the start and of the joint sequence.
+  set Φ : ℝ≥0∞ × (ℕ ⊕ ℕ → ℝ) → ℝ≥0∞ := firstAccepted p (fun z ↦ z.1)
+    (fun i z ↦ z.2 (Sum.inl i)) (fun i z ↦ z.2 (Sum.inr i)) with hΦ
+  have hΦm : Measurable Φ := measurable_firstAccepted hp measurable_fst
+    (fun i ↦ (measurable_pi_apply _).comp measurable_snd)
+    (fun i ↦ (measurable_pi_apply _).comp measurable_snd)
+  have hΦS : ∀ ω, firstAccepted p S T U ω = Φ (S ω, Y ω) := fun _ ↦ rfl
+  set B : Set (ℝ≥0∞ × (ℕ ⊕ ℕ → ℝ)) := {z | (x : ℝ≥0∞) < Φ z} with hB
+  have hBm : MeasurableSet B := measurableSet_lt measurable_const hΦm
+  -- The clamped acceptance probability, for the measurability of the survival function.
+  set q : ℝ → ℝ := fun y ↦ if 0 ≤ y then p y else 0 with hqdef
+  have hq : Measurable q := Measurable.ite measurableSet_Ici hp measurable_const
+  have hq01 : ∀ y, q y ∈ Icc (0 : ℝ) 1 := fun y ↦ by
+    by_cases hy : 0 ≤ y
+    · simpa [hqdef, hy] using hp01 y hy
+    · simp [hqdef, hy]
+  set G : ℝ≥0∞ → ℝ := fun s ↦ if s ≤ x then Real.exp (-(r * ∫ y in s.toReal..x, p y)) else 1
+    with hG
+  have hGq : ∀ s : ℝ≥0∞, G s =
+      if s ≤ x then Real.exp (-(r * ∫ y in s.toReal..x, q y)) else 1 := fun s ↦ by
+    simp only [hG]
+    split_ifs with hs
+    · congr 3
+      refine intervalIntegral.integral_congr fun y hy ↦ ?_
+      have hsx : s.toReal ≤ x := by
+        have := ENNReal.toReal_mono ENNReal.coe_ne_top hs
+        simpa using this
+      rw [uIcc_of_le hsx] at hy
+      simp [hqdef, ENNReal.toReal_nonneg.trans hy.1]
+    · rfl
+  have hGm : Measurable G := by
+    rw [show G = fun s : ℝ≥0∞ ↦ if s ≤ x then Real.exp (-(r * ∫ y in s.toReal..x, q y)) else 1
+      from funext hGq]
+    refine Measurable.ite measurableSet_Iic ?_ measurable_const
+    have hc : Continuous fun a : ℝ ↦ ∫ y in a..(x : ℝ), q y := by
+      have := (intervalIntegral.continuous_primitive (intervalIntegrable_of_locallyIntegrable
+        (locallyIntegrable_of_mem_Icc hq hq01)) (x : ℝ)).neg
+      refine this.congr fun a ↦ ?_
+      rw [Pi.neg_apply, intervalIntegral.integral_symm (x : ℝ) a]
+    exact Real.measurable_exp.comp ((measurable_const.mul
+      (hc.measurable.comp ENNReal.measurable_toReal)).neg)
+  have hG01 : ∀ s, G s ∈ Icc (0 : ℝ) 1 := fun s ↦ by
+    simp only [hG]
+    split_ifs with hs
+    · refine ⟨(Real.exp_pos _).le, Real.exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg r.coe_nonneg
+        (intervalIntegral.integral_nonneg ?_ fun y hy ↦ (hp01 y ?_).1)))⟩
+      · simpa using ENNReal.toReal_mono ENNReal.coe_ne_top hs
+      · exact ENNReal.toReal_nonneg.trans hy.1
+    · exact ⟨zero_le_one, le_rfl⟩
+  -- The section probabilities are the survival function.
+  have hsec : ∀ s : ℝ≥0∞, P.map Y (Prod.mk s ⁻¹' B) = ENNReal.ofReal (G s) := fun s ↦ by
+    rw [Measure.map_apply hY (measurable_prodMk_left hBm)]
+    change P {ω | (x : ℝ≥0∞) < firstAccepted p (fun _ ↦ s) T U ω} = _
+    by_cases hs : s ≤ x
+    · lift s to ℝ≥0 using ne_top_of_le_ne_top ENNReal.coe_ne_top hs
+      rw [measure_lt_firstAccepted hr hTm hUm hT hU hind hp hp01 (ENNReal.coe_le_coe.1 hs)]
+      simp [hG, hs]
+    · have huniv : {ω | (x : ℝ≥0∞) < firstAccepted p (fun _ ↦ s) T U ω} = univ := by
+        ext ω
+        simp only [mem_ofPred_eq, mem_univ, iff_true]
+        exact (not_le.1 hs).trans_le (le_firstAccepted p (fun _ ↦ s) T U ω)
+      rw [huniv, measure_univ]
+      simp [hG, hs]
+  set E := {ω | (x : ℝ≥0∞) < firstAccepted p S T U ω} with hE
+  have hEm : MeasurableSet E :=
+    measurableSet_lt measurable_const (measurable_firstAccepted hp (hS.mono hm le_rfl) hTm hUm)
+  have hGS : Measurable[m] fun ω ↦ G (S ω) := hGm.comp hS
+  have hGSi : Integrable (fun ω ↦ G (S ω)) P :=
+    Integrable.of_bound (hGS.mono hm le_rfl).aestronglyMeasurable 1
+      (Filter.Eventually.of_forall fun ω ↦ by
+        rw [Real.norm_eq_abs, abs_of_nonneg (hG01 _).1]; exact (hG01 _).2)
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hm ((integrable_const 1).indicator hEm)
+    (fun A _ _ ↦ hGSi.integrableOn) (fun A hA _ ↦ ?_) hGS.aestronglyMeasurable).symm
+  rw [setIntegral_indicator hEm, setIntegral_const, smul_eq_mul, mul_one,
+    integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun ω ↦ (hG01 _).1)
+      (hGS.mono hm le_rfl).aestronglyMeasurable, measureReal_def]
+  congr 1
+  have h := measure_inter_mk_mem_of_indep hm hS hY hindY hA hBm
+  rw [show A ∩ {ω | (S ω, Y ω) ∈ B} = A ∩ E by ext ω; simp [hB, hE, hΦS] ] at h
+  rw [h]
+  simp_rw [hsec]
 
 end PoissonProcess
 
