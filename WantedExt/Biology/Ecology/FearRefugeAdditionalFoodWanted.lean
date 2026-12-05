@@ -46,10 +46,10 @@ has a nonzero derivative at `ω_H`. Then for every `ε > 0` there are a level of
 `|ω - ω_H| < ε` and a nonconstant periodic solution of the model with fear level `ω`, of period
 within `ε` of `2π / √(det J)`, that stays within `ε` of `E*(ω_H)`.
 
-The source states a Hopf bifurcation at "the unique" positive root `ω_H` of `tr J(E*) = 0` with
-`det J(E*) > 0` (Theorem 3.4); such a root need not be unique, since at the source's Table 1
-parameters there are two (Section 4.1), and its transversality proof needs the nonzero derivative
-of the trace.
+The source states a Hopf bifurcation at a unique `ω_H`, the positive root of `tr J(E*) = 0` with
+`det J(E*) > 0` (Theorem 3.4 with Eq. (13)); such a root need not be unique, since at the source's
+Table 1 parameters there are two (Section 4.1), and its transversality proof needs the nonzero
+derivative of the trace.
 
 Source: S. Saha, S. Pal and R. Melnik, Ecological Modelling 505 (2025), 111103,
 arXiv:2310.01392v3, Theorem 3.4, Eq. (13) and Appendix A.3. -/
