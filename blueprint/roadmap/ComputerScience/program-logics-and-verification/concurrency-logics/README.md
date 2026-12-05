@@ -18,3 +18,5 @@
 - [Step-indexed foundations](step-indexed-foundations/README.md)
 - [The Iris base logic](iris-base-logic/README.md)
 - [Non-interference by action kind](noninterfering-iff.md)
+- [Characterization of auxiliary variables by erasure](auxiliary-iff-no-occurs-erase.md)
+- [Visible outcomes of one `await` after auxiliary erasure](await-erase-iff.md)

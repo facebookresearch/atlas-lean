@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Dynamics.SymbolicDynamics.TreeShift.Shadowing
+import Mathlib.Tactic.NormNum.Pow
 
 /-! Tests for finite pseudo-orbit tracing on configurations over a free monoid. -/
 
