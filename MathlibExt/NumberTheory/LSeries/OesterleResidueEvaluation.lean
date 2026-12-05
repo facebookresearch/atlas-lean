@@ -16,9 +16,14 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 /-!
 # Evaluation of `J(U)` by the residue theorem
 
-Oesterlé's (3.2.1)–(3.2.2): for `σ > 3/2`, `U ≥ 1` and `Ψ = (s - 1) Ψ₁` with `Ψ₁(1) ≠ 0`,
-`J(U) = c₁ G(U, 1) (log d + G'(U, 1)/G(U, 1) + c₂) + J₁(U)` with `|J₁(U)| ≤ c₃ sup_Δ |G(U, s)|`
-(`MetaMathlibExt.OesterleFundamentalIdentity.oesterleIntegral_partialEuler_eq`).
+Oesterlé's (3.2.1)–(3.2.2), under the hypotheses of
+`MetaMathlibExt.OesterleFundamentalIdentity.oesterleIntegral_partialEuler_eq`: `d ≥ 1`, `M > 0`,
+(C2), a holomorphic extension `Ψ'` of `Ψ = L(ψ, ·)` to an open set `V ⊇ {Re s ≥ 1}` with `γΨ'`
+of rapid decay in the vertical strips of `Re s ≥ 1` (C4), `Ψ' = (s - 1) Ψ₁` on `V` with `Ψ₁`
+holomorphic on `V` and `Ψ₁(1) ≠ 0`, `σ > 3/2`, `0 < η ≤ 1/4`, `η' > 0` and
+`[1 - η, σ] × [-η', η'] ⊆ V`. Then for every real `U`,
+`J(U) = c₁ G(U, 1) (log d + G'(U, 1)/G(U, 1) + c₂) + J₁(U)`, and `|J₁(U)| ≤ c₃ B` for every
+bound `B` of `|G(U, s)|` on `Δ`.
 -/
 
 @[expose] public section
