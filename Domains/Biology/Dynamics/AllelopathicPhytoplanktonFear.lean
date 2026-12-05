@@ -49,29 +49,33 @@ a non-toxic species `y`, whose growth is reduced by fear of the toxic one (the f
 
   `x' = b x (1 - x - c y)`,  `y' = y (1 / (1 + k x) - y - a x - m x y)`,
 
-with all parameters positive: `c` and `a` are interspecific competition coefficients, `k` is the
-fear level and `m` the toxin release rate. Let `k* = 1 / a - 1` and
-`P(x) = (1 + k x) (1 - x + a c x + m x (1 - x)) - c`; the source's cubic (20) is `u = -P`.
+with all parameters positive and initial values `x(0), y(0) > 0` (their (7)): `c` and `a` are
+interspecific competition coefficients, `k` is the fear level and `m` the toxin release rate. Let
+`k* = 1 / a - 1` and `P(x) = (1 + k x) (1 - x + a c x + m x (1 - x)) - c`; the source's cubic (20)
+is `u = -P`.
 
 ## Main definitions
 
 * `field`, `jacobian`: the vector field and its Jacobian matrix (12).
 * `cubic`: the cubic `P`.
-* `IsSolution`: forward solutions on `[0, ∞)`.
 * `IsPermanent`: permanence (Definition 2.1 of the source).
-* `IsGloballyAsymptoticallyStableOn`: global asymptotic stability of a point on a set of initial
-  states.
+* `IsGloballyAsymptoticallyStableOn`: Lyapunov stability of a point, and convergence to it of every
+  forward solution from a given set of initial states.
 * `mSN`, `aSN`: the values `m_SN` and `a₁` of the saddle-node bifurcation.
-* `IsClassicalSolution`: classical solutions of the diffusive model with Neumann conditions.
+* `IsClassicalSolution`: classical solutions of the diffusive model, with zero derivative in a given
+  direction on the boundary.
+
+Forward solutions are the curves `γ` with `MathlibExt.Analysis.ODE.IsForwardSolution
+(field a b c k m) γ`: two-sided derivative `field a b c k m (γ t)` at every `t ≥ 0`.
 
 ## Main results
 
 `dynamics_stability_saddleNode` states, for `a, b, c, k, m > 0` unless said otherwise:
 
 * forward solutions start from every state with `x, y ≥ 0`; those with `x(0), y(0) > 0` stay
-  positive, below `max (x(0), 1)` and `max (y(0), 1)`, and eventually within any `ε > 0` of
-  `[1 - c, 1]` and `[(1 / (1 + k) - a) / (1 + m), 1]`; for `0 < k < k*` and `0 < c < 1` the system
-  is permanent;
+  positive, below `max (x(0), 1)` and `max (y(0), 1)`, and for every `ε > 0` eventually satisfy
+  `1 - c - ε ≤ x ≤ 1 + ε` and `(1 / (1 + k) - a) / (1 + m) - ε ≤ y ≤ 1 + ε`; for `0 < k < k*` and
+  `0 < c < 1` the system is permanent;
 * the equilibria with `x = 0` or `y = 0` are `(0, 0)`, `(1, 0)`, `(0, 1)`; `jacobian` is the
   derivative of `field` wherever `1 + k x ≠ 0`, and its eigenvalues and trace–determinant types at
   these points are: `b, 1` (unstable node) at `(0, 0)`; `-b, 1 / (1 + k) - a` (stable node for
@@ -79,17 +83,19 @@ fear level and `m` the toxin release rate. Let `k* = 1 / a - 1` and
   `c < 1`) at `(0, 1)`;
 * the positive equilibria are the points `(x, (1 - x) / c)` with `0 < x < 1` and `P(x) = 0`, and
   for `0 < c < 1`, `0 < k < k*` there is exactly one;
-* the Dulac function `1 / (x y)` gives the field negative divergence on the open positive quadrant;
-  no solution there is periodic unless constant; for `0 < c < 1`, `0 < k < k*` the positive
-  equilibrium is a stable node and globally asymptotically stable on the open positive quadrant;
-* for `b, c > 0`, `0 < E < 1` and `k > 0`, with `a = a₁`, `k < 1 / a₁ - 1` and
-  `c ≠ (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`, the pair `(a₁, m_SN)` is the only one
-  with `P(E) = P'(E) = 0`; at `m = m_SN` the point
-  `(E, (1 - E) / c)` is an equilibrium with eigenvalues `0` and a negative one, and for `m` near
-  `m_SN` the positive equilibria near it are none on one side of `m_SN` and a saddle and a stable
-  node on the other;
-* for `k > 0`, a forward solution with `x(0) > 0`, taken constant in space, is a classical solution
-  of the diffusive model with Neumann conditions on any set `Ω`.
+* the field scaled by the Dulac function `1 / (x y)` has negative divergence on the open positive
+  quadrant; a forward solution there with a period `T > 0` is constant; for `0 < c < 1`,
+  `0 < k < k*` the positive equilibrium is a stable node and globally asymptotically stable on the
+  open positive quadrant;
+* for `b, c > 0`, `0 < E < 1`, `k > 0` and `a = a₁` with `k < 1 / a₁ - 1`, and `m` ranging over the
+  reals: `c > 1`, `c > c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)` and
+  `m_SN > 1 - a₁ c - k`; `(a₁, m_SN)` is the only pair `(a, m)` with `P(E) = P'(E) = 0`; at
+  `m = m_SN` the point `(E, (1 - E) / c)` is an equilibrium whose Jacobian has determinant `0` and
+  negative trace; and for `m` near `m_SN` the positive equilibria near that point are none for
+  `m < m_SN` and a saddle and a stable node for `m > m_SN`;
+* for `k > 0` and all real `a, b, c, m`, a forward solution with `x(0) > 0`, taken constant in
+  space, is a classical solution of the diffusive model on any set `Ω`, with zero derivative in any
+  given direction on the boundary.
 
 ## Implementation notes
 
@@ -106,11 +112,12 @@ equilibrium. Here the field is competitive on the open positive quadrant (`∂x'
 `∂y'/∂x ≤ 0`), so every forward orbit in a compact part of it converges to an equilibrium
 (`MathlibExt.Analysis.ODE.PlanarCompetitive.exists_tendsto_of_competitive`); this gives both the
 absence of periodic orbits and global attraction. The source checks Sotomayor's transversality
-conditions for the saddle-node bifurcation; here the theorem gives the equilibrium structure on
-either side of `m_SN` and the eigenvalues at `m = m_SN`.
+conditions for the saddle-node bifurcation; here the theorem gives the equilibria on either side of
+`m_SN` and the Jacobian at `m = m_SN`, from the fold of the zeros of `P` near `E`
+(`MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros`).
 
 Not stated here: the global existence, uniqueness and regularity of solutions of the diffusive
-model from nonnegative bounded initial data (the source's Lemmas 5 and 6), which
+model from nonnegative bounded initial data (the source's Lemmas 3–6 and Theorem 11), which
 `WantedExt.Biology.Dynamics.AllelopathicPhytoplanktonFearWanted` states; the nonhyperbolic
 cases `k = k*` and `c = 1`, the table of positive equilibria and the transcritical and pitchfork
 bifurcations of the source's Sections 3, 4 and 6; and its results for a spatially varying fear
@@ -140,7 +147,7 @@ namespace Domains.Biology.Dynamics.AllelopathicPhytoplanktonFear
 `field a b c k m z = (b x (1 - x - c y), y (1 / (1 + k x) - y - a x - m x y))`, with `1 / 0` read
 as `0`.
 
-The source's system (6) has all parameters positive and `x, y > 0`.
+The source's system (6) has all parameters positive, with initial values `x(0), y(0) > 0` (7).
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 system (6). -/
@@ -173,9 +180,9 @@ def cubic (a c k m x : ℝ) : ℝ := (1 + k * x) * (1 - x + a * c * x + m * x * 
 
 /-- **Allelopathic phytoplankton model with fear: global asymptotic stability on a set.** For all
 real `a`, `b`, `c`, `k`, `m`, every `S ⊆ ℝ²` and `P ∈ ℝ²`, `IsGloballyAsymptoticallyStableOn
-a b c k m S P` says: for every `ε > 0` there is `δ > 0` such that every forward solution with
-`‖γ 0 - P‖ < δ` has `‖γ t - P‖ < ε` for all `t ≥ 0` (Lyapunov stability), and every forward
-solution with `γ 0 ∈ S` converges to `P`. Here `‖·‖` is the maximum norm.
+a b c k m S P` says: `P` is Lyapunov stable for `field a b c k m` (`IsLyapunovStable`: for every
+`ε > 0` there is `δ > 0` such that every forward solution with `‖γ 0 - P‖ < δ` has `‖γ t - P‖ < ε`
+for all `t ≥ 0`, in the maximum norm), and every forward solution with `γ 0 ∈ S` converges to `P`.
 
 The source's Theorem 7 calls its positive equilibrium globally stable, without a definition.
 
@@ -242,12 +249,13 @@ with zero derivative of `u` and `v` in the direction `∇ρ` on the boundary `�
 `Δ` is the Laplacian and `1 / 0` is read as `0`; and at every `t > 0` and `x ∈ ∂Ω` the derivatives
 of `u(t, ·)` and `v(t, ·)` within `Ω̄` at `x`, applied to `∇ρ(x)`, are `0`.
 
-The source's system (32) has `d₁, d₂ > 0`, positive parameters, a fear function `k(x) ≥ 0` and the
-outward normal derivative on the boundary of a bounded domain `Ω`; its Lemma 6 calls a solution
-classical when `(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`.
+The source's system (32) has the parameters of system (6), a fear function `k(x) ≥ 0` subject to
+(33), the outward normal derivative on `∂Ω` and constant initial data; the diffusion coefficients
+are positive in its Lemma 3, and its Lemma 6 calls a solution classical when
+`(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
-Section 8, system (32) and Lemma 6. -/
+Section 8, system (32), conditions (33) and Lemmas 3 and 6. -/
 def IsClassicalSolution {n : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin n)))
     (ρ : EuclideanSpace ℝ (Fin n) → ℝ) (d₁ d₂ a b c k m : ℝ)
     (u v : ℝ → EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
@@ -291,7 +299,8 @@ private theorem field_eq_zero_iff {z : Fin 2 → ℝ} :
     · simpa [field_zero] using h0
     · simpa [field_one] using h1
 
--- Along the line `y = (1 - x) / c`, the bracket of `yDot` is `-P(x) / (c (1 + k x))`.
+-- For `c ≠ 0` and `1 + k x ≠ 0` (any real `a`, `m`), along the line `y = (1 - x) / c` the
+-- bracket of `yDot` is `-P(x) / (c (1 + k x))`.
 private theorem bracket_eq (hc : c ≠ 0) {x : ℝ} (hx : 1 + k * x ≠ 0) :
     1 / (1 + k * x) - (1 - x) / c - a * x - m * x * ((1 - x) / c) =
       -cubic a c k m x / (c * (1 + k * x)) := by
@@ -299,7 +308,8 @@ private theorem bracket_eq (hc : c ≠ 0) {x : ℝ} (hx : 1 + k * x ≠ 0) :
   field_simp
   ring
 
-/-- The positive equilibria are the points `(x, (1 - x) / c)` with `0 < x < 1` and `P(x) = 0`. -/
+/-- For `b, c > 0` and `k ≥ 0` (any real `a`, `m`), the zeros `z` of `field` with `z 0, z 1 > 0`
+are the points with `0 < z 0 < 1`, `z 1 = (1 - z 0) / c` and `P(z 0) = 0`. -/
 private theorem pos_equilibrium_iff (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (z : Fin 2 → ℝ) :
     (0 < z 0 ∧ 0 < z 1 ∧ field a b c k m z = 0) ↔
       (z 0 ∈ Ioo 0 1 ∧ z 1 = (1 - z 0) / c ∧ cubic a c k m (z 0) = 0) := by
@@ -341,7 +351,8 @@ private theorem pos_equilibrium_iff (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (z 
         simp
       rw [this, mul_zero]
 
-/-- The boundary equilibria are `(0, 0)`, `(1, 0)` and `(0, 1)`. -/
+/-- For `b > 0` (any real `a`, `c`, `k`, `m`), a point `(x, y)` with `x = 0` or `y = 0` is a zero
+of `field` iff it is `(0, 0)`, `(1, 0)` or `(0, 1)`. -/
 private theorem boundary_equilibrium_iff (hb : 0 < b) {x y : ℝ} (h : x = 0 ∨ y = 0) :
     field a b c k m ![x, y] = 0 ↔ (x, y) = (0, 0) ∨ (x, y) = (1, 0) ∨ (x, y) = (0, 1) := by
   rw [field_eq_zero_iff]
@@ -379,7 +390,7 @@ private theorem cubic_eq (a c k m x : ℝ) :
       (1 - a * c - k - m) * x + (c - 1)) := by
   unfold cubic; ring
 
-/-- At a positive root of `P` with `c < 1`, `P` is decreasing: `P'(x) < 0`. -/
+/-- For `c < 1` and `k, m > 0` (any real `a`), at a root `x > 0` of `P`, `P'(x) < 0`. -/
 private theorem cubicDeriv_neg (hc1 : c < 1) (hk : 0 < k) (hm : 0 < m) {x : ℝ} (hx : 0 < x)
     (hP : cubic a c k m x = 0) :
     -3 * k * m * x ^ 2 + 2 * (k * (a * c - 1 + m) - m) * x + (a * c - 1 + m + k) < 0 := by
@@ -414,7 +425,7 @@ private theorem cubicDeriv_neg (hc1 : c < 1) (hk : 0 < k) (hm : 0 < m) {x : ℝ}
   simp only [A₁, A₂, A₃] at key
   nlinarith
 
-/-- For `c < 1`, `P` has at most one positive root. -/
+/-- For `c < 1` and `k, m > 0` (any real `a`), `P` has at most one positive root. -/
 private theorem cubic_root_unique (hc1 : c < 1) (hk : 0 < k) (hm : 0 < m) {x₁ x₂ : ℝ}
     (hx₁ : 0 < x₁) (hx₂ : 0 < x₂) (h₁ : cubic a c k m x₁ = 0) (h₂ : cubic a c k m x₂ = 0) :
     x₁ = x₂ := by
@@ -452,7 +463,7 @@ private theorem cubic_root_unique (hc1 : c < 1) (hk : 0 < k) (hm : 0 < m) {x₁ 
       nlinarith
     exact hsub (by simpa [hpos.ne'] using e)
 
-/-- For `0 < c < 1` and `0 < k < 1 / a - 1`, `P` has exactly one root in `(0, 1)`. -/
+/-- For `a, m > 0`, `0 < c < 1` and `0 < k < 1 / a - 1`, `P` has exactly one root in `(0, 1)`. -/
 private theorem cubic_existsUnique (ha : 0 < a) (hc : 0 < c) (hc1 : c < 1) (hk : 0 < k)
     (hm : 0 < m) (hks : k < 1 / a - 1) : ∃! x, x ∈ Ioo 0 1 ∧ cubic a c k m x = 0 := by
   have hak : a * (1 + k) < 1 := by
@@ -472,7 +483,8 @@ section Linearization
 
 variable {a b c k m : ℝ}
 
-/-- `field` has Fréchet derivative `jacobian` wherever `1 + k x ≠ 0`. -/
+/-- For all real parameters, `field` has Fréchet derivative `jacobian a b c k m x y` at `(x, y)`
+wherever `1 + k x ≠ 0`. -/
 private theorem hasFDerivAt_field (a b c k m x y : ℝ) (hd : 1 + k * x ≠ 0) :
     HasFDerivAt (field a b c k m)
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian a b c k m x y))) ![x, y] := by
@@ -511,7 +523,9 @@ private theorem jacobian_E₂ (a b c k m : ℝ) :
     jacobian a b c k m 0 1 = !![b * (1 - c), 0; -(k + a + m), -1] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [jacobian]; ring
 
-/-- At a positive equilibrium `(x, (1 - x) / c)`, the entries of the Jacobian in terms of `x`. -/
+/-- For `c > 0` and `k ≥ 0` (any real `a`, `b`, `m`), at a root `x > 0` of `P`: the determinant,
+the trace, the off-diagonal product and the `(1, 1)` entry of the Jacobian at `(x, (1 - x) / c)`,
+in terms of `x`. -/
 private theorem jacobian_interior (hc : 0 < c) (hk : 0 ≤ k) {x : ℝ} (hx : 0 < x)
     (hP : cubic a c k m x = 0) :
     (jacobian a b c k m x ((1 - x) / c)).det =
@@ -582,7 +596,7 @@ private theorem continuousOn_coord (h : IsForwardSolution (field a b c k m) γ) 
     ContinuousOn (fun s => γ s i) (Ici 0) := fun t ht =>
   (hasDerivAt_pi.1 (h t ht) i).continuousAt.continuousWithinAt
 
-/-- Solutions with `x(0) > 0` keep `x > 0`. -/
+/-- For all real parameters, a forward solution with `x(0) > 0` has `x(t) > 0` for `t ≥ 0`. -/
 private theorem x_pos (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) :
     ∀ t, 0 ≤ t → 0 < γ t 0 := by
   intro t ht
@@ -594,7 +608,8 @@ private theorem x_pos (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ
     convert this using 1
     unfold xDot; ring
 
-/-- Solutions with `x(0) > 0` and `y(0) > 0` keep `y > 0`. -/
+/-- For `k ≥ 0` (any real `a`, `b`, `c`, `m`), a forward solution with `x(0), y(0) > 0` has
+`y(t) > 0` for `t ≥ 0`. -/
 private theorem y_pos (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0)
     (hy0 : 0 < γ 0 1) : ∀ t, 0 ≤ t → 0 < γ t 1 := by
   intro t ht
@@ -614,7 +629,8 @@ private theorem y_pos (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ
     convert this using 1
     unfold yDot; ring
 
-/-- Solutions with `x(0), y(0) > 0` satisfy `x ≤ max (x 0) 1`. -/
+/-- For `b, c > 0` and `k ≥ 0` (any real `a`, `m`), a forward solution with `x(0), y(0) > 0` has
+`x(t) ≤ max (x(0), 1)` for `t ≥ 0`. -/
 private theorem x_le_max (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k)
     (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) :
     ∀ t, 0 ≤ t → γ t 0 ≤ max (γ 0 0) 1 := by
@@ -630,7 +646,8 @@ private theorem x_le_max (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k)
   have := mul_neg_of_pos_of_neg (mul_pos hb hxt) hneg
   linarith
 
-/-- Solutions with `x(0), y(0) > 0` satisfy `y ≤ max (y 0) 1`. -/
+/-- For `a, k, m ≥ 0` (any real `b`, `c`), a forward solution with `x(0), y(0) > 0` has
+`y(t) ≤ max (y(0), 1)` for `t ≥ 0`. -/
 private theorem y_le_max (ha : 0 ≤ a) (hk : 0 ≤ k) (hm : 0 ≤ m)
     (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) :
     ∀ t, 0 ≤ t → γ t 1 ≤ max (γ 0 1) 1 := by
@@ -648,7 +665,8 @@ private theorem y_le_max (ha : 0 ≤ a) (hk : 0 ≤ k) (hm : 0 ≤ m)
     nlinarith [mul_nonneg ha hxt.le, mul_nonneg (mul_nonneg hm hxt.le) hyt.le]
   nlinarith
 
-/-- Eventually `x ≤ 1 + ε` and `y ≤ 1 + ε`. -/
+/-- For `b, c > 0` and `a, k, m ≥ 0`, a forward solution with `x(0), y(0) > 0` has, for every
+`ε > 0`, eventually `x(t) ≤ 1 + ε` and `y(t) ≤ 1 + ε`. -/
 private theorem eventually_le_one_add (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0 ≤ k)
     (hm : 0 ≤ m) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, γ t 0 ≤ 1 + ε ∧ γ t 1 ≤ 1 + ε := by
@@ -678,7 +696,8 @@ private theorem eventually_le_one_add (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (
     nlinarith
   exact hX.and hY
 
-/-- Eventually `x ≥ 1 - c - ε`. -/
+/-- For `b, c > 0` and `a, k, m ≥ 0`, a forward solution with `x(0), y(0) > 0` has, for every
+`ε > 0`, eventually `x(t) ≥ 1 - c - ε`. -/
 private theorem eventually_x_ge (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0 ≤ k)
     (hm : 0 ≤ m) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, 1 - c - ε ≤ γ t 0 := by
@@ -712,7 +731,8 @@ private theorem eventually_x_ge (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0
   filter_upwards [hlog, eventually_ge_atTop 0] with t ht ht0
   exact (Real.log_le_log_iff hL (hx t ht0)).1 ht
 
-/-- Eventually `y ≥ (1 / (1 + k) - a) / (1 + m) - ε`. -/
+/-- For `b, c > 0` and `a, k, m ≥ 0`, a forward solution with `x(0), y(0) > 0` has, for every
+`ε > 0`, eventually `y(t) ≥ (1 / (1 + k) - a) / (1 + m) - ε`. -/
 private theorem eventually_y_ge (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0 ≤ k)
     (hm : 0 ≤ m) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, (1 / (1 + k) - a) / (1 + m) - ε ≤ γ t 1 := by
@@ -779,7 +799,7 @@ variable {a b c k m : ℝ} {γ : ℝ → Fin 2 → ℝ}
 private theorem vec_eq (z : Fin 2 → ℝ) : z = ![z 0, z 1] := by
   funext i; fin_cases i <;> rfl
 
-/-- `field` is `C¹` where `1 + k x > 0`. -/
+/-- For all real parameters, `field` is `C¹` on `{z | 1 + k z 0 > 0}`. -/
 private theorem contDiffOn_field (a b c k m : ℝ) :
     ContDiffOn ℝ 1 (field a b c k m) {z | 0 < 1 + k * z 0} := by
   refine contDiffOn_pi.2 fun i => ?_
@@ -792,7 +812,7 @@ private theorem contDiffOn_field (a b c k m : ℝ) :
     have : ∀ z ∈ {z : Fin 2 → ℝ | 0 < 1 + k * z 0}, 1 + k * z 0 ≠ 0 := fun z hz => ne_of_gt hz
     fun_prop (disch := assumption)
 
-/-- From every nonnegative initial state a forward solution exists. -/
+/-- For `a, b, c, k, m ≥ 0`, from every initial state `z₀ ≥ 0` a forward solution starts. -/
 private theorem exists_solution (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hk : 0 ≤ k)
     (hm : 0 ≤ m) {z₀ : Fin 2 → ℝ} (hz₀ : 0 ≤ z₀) :
     ∃ γ, IsForwardSolution (field a b c k m) γ ∧ γ 0 = z₀ := by
@@ -841,7 +861,8 @@ private theorem exists_solution (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hk
           nlinarith) 0 hz₀box
   exact ⟨γ, fun t ht => hγ t ht, hγ0⟩
 
-/-- The field is competitive on the open positive quadrant. -/
+/-- For `a, b, c, k, m ≥ 0`, the field is competitive on the open positive quadrant:
+`∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` there. -/
 private theorem competitive (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hk : 0 ≤ k) (hm : 0 ≤ m) :
     ∀ z ∈ {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1},
       fderiv ℝ (field a b c k m) z (Pi.single 1 1) 0 ≤ 0 ∧
@@ -875,8 +896,8 @@ private theorem exists_pos_lower_bound {f : ℝ → ℝ} (hf : ContinuousOn f (I
   · exact (min_le_right _ _).trans (hmin ⟨ht, h⟩)
   · exact (min_le_left _ _).trans (hT t ((le_max_left T 0).trans h.le))
 
-/-- Under `0 < c < 1` and `0 < k < 1 / a - 1`, every solution from the open positive quadrant
-converges to the positive equilibrium. -/
+/-- For `a, b, m > 0`, `0 < c < 1` and `0 < k < 1 / a - 1`, and a root `xs ∈ (0, 1)` of `P`,
+every forward solution with `x(0), y(0) > 0` converges to `(xs, (1 - xs) / c)`. -/
 private theorem tendsto_E₂ (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) (hk : 0 < k)
     (hm : 0 < m) (hks : k < 1 / a - 1) {xs : ℝ} (hxs : xs ∈ Ioo 0 1)
     (hP : cubic a c k m xs = 0) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0)
@@ -932,8 +953,8 @@ private theorem tendsto_E₂ (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1
     rw [vec_eq p, hpyeq, hpxs]
   rwa [this] at hlim
 
-/-- The Dulac function `1 / (x y)`: the scaled field has negative divergence
-`-b / y - (1 + m x) / x` on the open positive quadrant. -/
+/-- For `b > 0` and `m ≥ 0` (any real `a`, `c`, `k`), at `x, y > 0` the field scaled by the Dulac
+function `1 / (x y)` has partial derivatives `-b / y` and `-(1 + m x) / x`, with negative sum. -/
 private theorem dulac (hb : 0 < b) (hm : 0 ≤ m) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     HasDerivAt (fun s => xDot b c s y / (s * y)) (-(b / y)) x ∧
       HasDerivAt (fun s => yDot a k m x s / (x * s)) (-((1 + m * x) / x)) y ∧
@@ -959,7 +980,8 @@ private theorem dulac (hb : 0 < b) (hm : 0 ≤ m) {x y : ℝ} (hx : 0 < x) (hy :
     have h2 : 0 < (1 + m * x) / x := div_pos (by positivity) hx
     linarith
 
-/-- Solutions in the open positive quadrant are not periodic unless constant. -/
+/-- For `a, k, m ≥ 0` and `b, c > 0`, a forward solution with `x(0), y(0) > 0` and
+`γ (t + T) = γ t` for all `t ≥ 0`, for some `T > 0`, is constant on `[0, ∞)`. -/
 private theorem eq_of_periodic (ha : 0 ≤ a) (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (hm : 0 ≤ m)
     (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) {T : ℝ}
     (hT : 0 < T) (hper : ∀ t, 0 ≤ t → γ (t + T) = γ t) : ∀ t, 0 ≤ t → γ t = γ 0 := by
@@ -1009,7 +1031,7 @@ private theorem hasDerivAt_cubicDeriv (a c k m x : ℝ) :
     (a * c - 1 + m + k)).congr_deriv ?_
   push_cast; ring
 
--- `a x < 1 / (1 + k x)` for `0 < x < 1` when `a (1 + k) < 1`.
+-- For `k ≥ 0` and `a (1 + k) < 1`, `a x < 1 / (1 + k x)` for `0 < x < 1`.
 private theorem mul_lt_inv (hk : 0 ≤ k) (hak : a * (1 + k) < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) :
     a * x < 1 / (1 + k * x) := by
   have hden : 0 < 1 + k * x := by have := hx.1; positivity
@@ -1020,9 +1042,9 @@ private theorem mul_lt_inv (hk : 0 ≤ k) (hak : a * (1 + k) < 1) {x : ℝ} (hx 
     linarith
   · nlinarith [hx.1, hx.2]
 
-/-- For `b, c > 0`, `k ≥ 0` and `a (1 + k) < 1`, the types at a positive equilibrium
-`(x, (1 - x) / c)` with `0 < x < 1`, where the off-diagonal entries of the Jacobian have a
-nonnegative product: a saddle where `P' > 0` and a stable node where `P' < 0`. -/
+/-- For `b, c > 0`, `k ≥ 0` and `a (1 + k) < 1` (any real `m`), at a root `x ∈ (0, 1)` of `P`
+where the off-diagonal entries of the Jacobian at `(x, (1 - x) / c)` have a nonnegative product,
+the type there is `saddle` if `P'(x) > 0` and `stableNode` if `P'(x) < 0`. -/
 private theorem interior_types (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k)
     (hak : a * (1 + k) < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) (hP : cubic a c k m x = 0)
     (hoff : 0 ≤ jacobian a b c k m x ((1 - x) / c) 0 1 * jacobian a b c k m x ((1 - x) / c) 1 0) :
@@ -1325,7 +1347,7 @@ private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (
       have h₂ : cubicDeriv a c k m x₂ < 0 := neg_of_mul_neg_right hd h₁.le
       exact ⟨_, _, hne12, hSet, (htypes x₁ hr₁ hz₁).1 h₁, (htypes x₂ hr₂ hz₂).2 h₂⟩
 
-/-- `(a₁, m_SN)` is the only pair `(a, m)` with `P(E) = P'(E) = 0`. -/
+/-- For `E, c > 0` and `k ≥ 0`, `(a₁, m_SN)` is the only pair `(a, m)` with `P(E) = P'(E) = 0`. -/
 private theorem aSN_mSN_unique {E a' m' : ℝ} (hE0 : 0 < E) (hc : 0 < c) (hk : 0 ≤ k)
     (h₁ : cubic a' c k m' E = 0) (h₂ : cubicDeriv a' c k m' E = 0) :
     a' = aSN c k E ∧ m' = mSN c k E := by
@@ -1364,7 +1386,8 @@ section Homogeneous
 
 variable {a b c k m : ℝ} {γ : ℝ → Fin 2 → ℝ}
 
-/-- A solution with positive initial values is `C¹` on `(0, ∞)`. -/
+/-- For `k ≥ 0` (any real `a`, `b`, `c`, `m`), a forward solution with `x(0) > 0` is `C¹` on
+`(0, ∞)`. -/
 private theorem contDiffOn_solution (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ)
     (hx0 : 0 < γ 0 0) : ContDiffOn ℝ 1 γ (Ioi 0) := by
   have hW : ∀ t ∈ Ioi (0 : ℝ), γ t ∈ {z : Fin 2 → ℝ | 0 < 1 + k * z 0} := fun t ht => by
@@ -1381,9 +1404,11 @@ private theorem contDiffOn_solution (hk : 0 ≤ k) (h : IsForwardSolution (field
   refine (contDiffOn_congr hderiv).2 ?_
   exact contDiffOn_zero.2 ((contDiffOn_field a b c k m).continuousOn.comp hcont hW)
 
-/-- **Spatially homogeneous solutions.** If `γ` solves the model with positive initial values,
-then the spatially constant pair `(γ t 0, γ t 1)` is a classical solution of the diffusive model
-on every open set, whose values converge in `L¹(Ω)` to the initial values as `t → 0⁺`. -/
+/-- **Spatially homogeneous solutions.** For `k ≥ 0` (any real `a`, `b`, `c`, `m`), let `γ` be a
+forward solution with `x(0) > 0`. For every set `Ω ⊆ ℝⁿ`, every `ρ : ℝⁿ → ℝ` and all real `d₁`,
+`d₂`, the spatially constant pair `(γ t 0, γ t 1)` is a classical solution of the diffusive model,
+and `∫_Ω |γ t i - γ 0 i|` tends to `0` as `t → 0⁺` for `i = 0, 1` (an integral over a set of
+infinite measure read as `0`). -/
 private theorem homogeneous (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ)
     (hx0 : 0 < γ 0 0) {n : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} (ρ : EuclideanSpace ℝ (Fin n) → ℝ) (d₁ d₂ : ℝ) :
@@ -1416,7 +1441,8 @@ end Homogeneous
 
 /-- **Allelopathic phytoplankton model with fear: dynamics, stability and saddle-node.** Consider
 `x' = b x (1 - x - c y)`, `y' = y (1 / (1 + k x) - y - a x - m x y)` (`field`, with `1 / 0` read as
-`0`), forward solutions `γ` (`IsSolution`) with `x(t) = γ t 0`, `y(t) = γ t 1`, the matrices
+`0`), forward solutions `γ` (`IsForwardSolution (field a b c k m) γ`: two-sided derivative
+`field a b c k m (γ t)` at every `t ≥ 0`) with `x(t) = γ t 0`, `y(t) = γ t 1`, the matrices
 `J x y = jacobian a b c k m x y`, the cubic `P = cubic a c k m` and `k* = 1 / a - 1`.
 
 1. *Solutions.* Let `a, b, c, k, m > 0`. From every state `z₀` with `z₀ ≥ 0` a forward solution
@@ -1437,38 +1463,40 @@ end Homogeneous
    `B = 1 / (x y)`, at every `x, y > 0` the partial derivatives `∂(B x')/∂x = -b / y` and
    `∂(B y')/∂y = -(1 + m x) / x` hold and their sum is negative. A forward solution with
    `x(0), y(0) > 0` that has some period `T > 0` on `[0, ∞)` is constant on `[0, ∞)`. If `c < 1`
-   and `k < k*`, the root `x` of 3 gives a positive equilibrium `E₂* = (x, (1 - x) / c)` whose
-   Jacobian has type `stableNode` and which is globally asymptotically stable on the open positive
-   quadrant (`IsGloballyAsymptoticallyStableOn`).
+   and `k < k*`, some `x` with `0 < x < 1` and `P(x) = 0` gives a positive equilibrium
+   `E₂* = (x, (1 - x) / c)` whose Jacobian has type `stableNode` and which is globally
+   asymptotically stable on the open positive quadrant (`IsGloballyAsymptoticallyStableOn`).
 5. *Saddle-node bifurcation.* Let `b, c > 0`, `0 < E < 1`, `k > 0`, `a₁ = aSN c k E`,
-   `m_SN = mSN c k E`, `k < 1 / a₁ - 1` and
-   `c ≠ c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`.
-   With `a = a₁` and `m = m_SN`, `P(E) = P'(E) = 0`, and `(a₁, m_SN)` is the only pair `(a, m)` of
-   reals for which `P(E) = P'(E) = 0`. With `a = a₁` and `m = m_SN`, `E₃* = (E, (1 - E) / c)` is an
-   equilibrium whose Jacobian has determinant `0` and negative trace. There are `ε, r > 0` such
-   that, with `a = a₁`, for every real `m` with `|m - m_SN| < ε` the equilibria `(x, y)` with
-   `x, y > 0` and `|x - E| < r` are: `E₃*` alone if `m = m_SN`; none if
-   `(m - m_SN) (c - c_E) < 0`; and exactly two if `(m - m_SN) (c - c_E) > 0`, one of type `saddle`
-   and one of type `stableNode`.
+   `m_SN = mSN c k E` with `k < 1 / a₁ - 1`, and
+   `c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`. Then `c > 1`, `c > c_E` and
+   `m_SN > 1 - a₁ c - k`. With `a = a₁` and `m = m_SN`, `P(E) = P'(E) = 0`, and `(a₁, m_SN)` is the
+   only pair `(a, m)` of reals for which `P(E) = P'(E) = 0`. With `a = a₁` and `m = m_SN`,
+   `E₃* = (E, (1 - E) / c)` is an equilibrium whose Jacobian has determinant `0` and negative
+   trace. There are `ε, r > 0` such that, with `a = a₁`, for every real `m` with
+   `|m - m_SN| < ε` the equilibria `(x, y)` with `x, y > 0` and `|x - E| < r` are: `E₃*` alone if
+   `m = m_SN`; none if `m < m_SN`; and exactly two if `m > m_SN`, one of type `saddle` and one of
+   type `stableNode`.
 6. *Spatially homogeneous solutions of the diffusive model.* Let `k > 0`. If `γ` is a forward
    solution with `x(0) > 0` (any real `a, b, c, m`), then for every `n`, every set `Ω ⊆ ℝⁿ`, every
    `ρ : ℝⁿ → ℝ` and all real `d₁, d₂`, the pair `u(t, ·) = x(t)`, `v(t, ·) = y(t)` is a classical
-   solution for `t > 0` of the diffusive model (`IsClassicalSolution`), and
-   `∫_Ω |x(t) - x(0)| → 0` and `∫_Ω |y(t) - y(0)| → 0` as `t → 0⁺` (an integral over a set of
-   infinite measure read as `0`).
+   solution for `t > 0` of the diffusive model (`IsClassicalSolution`), and if `Ω` has finite
+   volume, `∫_Ω |x(t) - x(0)| → 0` and `∫_Ω |y(t) - y(0)| → 0` as `t → 0⁺`.
 
-Item 5 is stated for every real `m` near `m_SN`, which may be `≤ 0`, and for every `c > 0`; the
-source's Theorem 10 is stated for its system (6), whose parameters are positive, under the further
-hypotheses `c > 1` and `m_SN > m₁ = 1 - a₁ c - k`.
+Item 5 is stated for every real `m` near `m_SN`, which may be `≤ 0`.
+Source's version (Theorem 10, with Section 6.3): for system (6), all parameters positive, with
+`a = a₁`, `m > m₁`, `0 < k < k*`, `c > 1` and `c ≠ c_E`, the system undergoes a saddle-node
+bifurcation around `E₃*` at `m = m_SN`.
 
-Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
-Theorems 1–7, 10 and 12. The source's own versions, where they differ: Theorem 2 states
-boundedness as `lim sup x, y ≤ 1`; Theorem 3 states permanence with the constants `1` and
-`min (1 - c, (1 / (1 + k) - a) / (1 + m))`; Theorem 6 states that there is no limit cycle in
-the open positive quadrant, by the Bendixson–Dulac criterion with `B = 1 / (x y)`; Theorem 10 states
-the saddle-node bifurcation through Sotomayor's conditions; and Theorem 12 states that for constant
-initial data `c, d > 0` the dynamics of the diffusive system and of its kinetic system are
-equivalent. -/
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1:
+Theorem 1 (positivity), Theorem 2 (boundedness) and Theorem 3 (permanence for `0 < k < k*`,
+`0 < c < 1`), whose proofs give the eventual bounds ((8)–(11)); Theorem 4 (item 2); Theorem 5 and
+Table 1 (item 3); Theorem 6 (no limit cycle in the open positive quadrant, by the Bendixson–Dulac
+criterion with `B = 1 / (x y)`, whose proof excludes periodic solutions); Theorem 7 (global
+stability of `E₂*`); Theorem 10, as above; and Theorem 12 (for constant initial data `c, d > 0`,
+the dynamics of the reaction–diffusion system and of its kinetic system are equivalent). Derived
+here: the existence of forward solutions, the bounds `max (x(0), 1)` and `max (y(0), 1)`, the
+uniqueness of `(a₁, m_SN)`, the inequalities `c > 1`, `c > c_E` and `m_SN > 1 - a₁ c - k`, and the
+direction of the fold. -/
 theorem dynamics_stability_saddleNode :
     (∀ a b c k m : ℝ, 0 < a → 0 < b → 0 < c → 0 < k → 0 < m →
       (∀ z₀ : Fin 2 → ℝ, 0 ≤ z₀ → ∃ γ, IsForwardSolution (field a b c k m) γ ∧ γ 0 = z₀) ∧
@@ -1542,10 +1570,11 @@ theorem dynamics_stability_saddleNode :
       ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n))) (ρ : EuclideanSpace ℝ (Fin n) → ℝ)
         (d₁ d₂ : ℝ),
         IsClassicalSolution Ω ρ d₁ d₂ a b c k m (fun t _ => γ t 0) (fun t _ => γ t 1) ∧
-        Tendsto (fun t => ∫ _ in Ω, |γ t 0 - γ 0 0|) (𝓝[>] 0) (𝓝 0) ∧
-        Tendsto (fun t => ∫ _ in Ω, |γ t 1 - γ 0 1|) (𝓝[>] 0) (𝓝 0)) := by
+        (MeasureTheory.volume Ω < ⊤ →
+          Tendsto (fun t => ∫ _ in Ω, |γ t 0 - γ 0 0|) (𝓝[>] 0) (𝓝 0) ∧
+          Tendsto (fun t => ∫ _ in Ω, |γ t 1 - γ 0 1|) (𝓝[>] 0) (𝓝 0))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, fun a b c k m hk γ h hx0 n Ω ρ d₁ d₂ =>
-    homogeneous hk.le h hx0 ρ d₁ d₂⟩
+    ⟨(homogeneous hk.le h hx0 ρ d₁ d₂).1, fun _ => (homogeneous hk.le h hx0 ρ d₁ d₂).2⟩⟩
   · -- solutions: existence, positivity, bounds, permanence
     intro a b c k m ha hb hc hk hm
     have hsol : ∀ γ, IsForwardSolution (field a b c k m) γ → 0 < γ 0 0 → 0 < γ 0 1 →

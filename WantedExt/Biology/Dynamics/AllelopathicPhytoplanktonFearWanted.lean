@@ -24,9 +24,10 @@ with homogeneous Neumann conditions,
 has global classical solutions from nonnegative bounded initial data, and they are unique. Chen,
 Chen, Srivastava and Parshad state this for their system (32) from the classical theory of
 reaction–diffusion systems (their Lemmas 3–6 and Theorem 11). With uniqueness, the spatially
-homogeneous solutions that `dynamics_stability_saddleNode` (item 6) builds from the solutions of
-the kinetic system are the solutions from constant initial data. The proof needs parabolic
-regularity and comparison theory for Neumann problems, which Mathlib and ATLAS lack.
+homogeneous solutions that `dynamics_stability_saddleNode` (item 6) builds from the forward
+solutions of the kinetic system with positive parameters, `x(0) > 0` and `y(0) ≥ 0` would be the
+solutions from constant initial data (not proved here). The proof needs parabolic regularity and
+comparison theory for Neumann problems, which Mathlib and ATLAS lack.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of an
 allelopathic phytoplankton model with fear effect*, arXiv:2309.08383 (2023), version 1, Section 8.
@@ -39,7 +40,7 @@ namespace WantedExt.Biology.Dynamics.AllelopathicPhytoplanktonFearWanted
 open Domains.Biology.Dynamics.AllelopathicPhytoplanktonFear
 open MathlibExt.Analysis.PDE.NeumannCylinder (IsSmoothBoundedDomain)
 open Set Filter MeasureTheory
-open scoped Topology
+open scoped Topology ContDiff
 
 /-- **Diffusive allelopathic phytoplankton model with fear: global classical solutions.** Let
 `Ω ⊆ ℝⁿ` (`ℝⁿ = EuclideanSpace ℝ (Fin n)`) be a smooth bounded domain (`IsSmoothBoundedDomain`)
@@ -52,16 +53,16 @@ of the diffusive model with zero derivative in the direction `∇ρ` on `∂Ω`
 `∫_Ω |u(t, x) - u₀(x)| dx → 0` and `∫_Ω |v(t, x) - v₀(x)| dx → 0` as `t → 0⁺`. Every classical
 solution `(u', v')` with the same three properties equals `(u, v)` at every `t > 0` and `x ∈ Ω`.
 
-The source states this for its system (32), whose fear function `k(x)` may vary in space: Lemma 5
-(nonnegativity) and Lemma 6 (solutions are classical, `(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`,
-for `(u₀, v₀) ∈ L^∞(Ω)`), from the classical theory it recalls in Lemmas 3 and 4 (existence,
-nonnegativity and global existence for reaction–diffusion systems) and Theorem 11 (a unique
-classical solution up to a maximal time, at which the `L^∞` norm blows up if it is finite).
+The source states this for its system (32), whose fear function `k(x)` may vary in space, with
+`dᵢ > 0` as in its Lemma 3: Lemma 3 and Theorem 11 give a unique classical solution up to a
+maximal time, at which the `L^∞` norm blows up if that time is finite, and Lemma 4 global strong
+solutions; Lemma 5 gives nonnegativity, and Lemma 6 classical solutions,
+`(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`, for `(u₀, v₀) ∈ L^∞(Ω)`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
-Section 8, Lemmas 5 and 6. -/
+Section 8, Lemmas 3–6 and Theorem 11. -/
 public theorem_wanted diffusive_global_classical {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
-    {ρ : EuclideanSpace ℝ (Fin n) → ℝ} (hΩ : IsSmoothBoundedDomain Ω) (hρ : ContDiff ℝ ⊤ ρ)
+    {ρ : EuclideanSpace ℝ (Fin n) → ℝ} (hΩ : IsSmoothBoundedDomain Ω) (hρ : ContDiff ℝ ∞ ρ)
     (hΩρ : Ω = {x | ρ x < 0}) (hρ0 : ∀ x, ρ x = 0 → fderiv ℝ ρ x ≠ 0)
     {d₁ d₂ a b c k m : ℝ} (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hk : 0 < k) (hm : 0 < m) {u₀ v₀ : EuclideanSpace ℝ (Fin n) → ℝ} (hu₀ : Measurable u₀)
