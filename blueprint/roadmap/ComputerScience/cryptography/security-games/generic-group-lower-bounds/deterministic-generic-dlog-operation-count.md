@@ -1,28 +1,18 @@
-# Always-correct deterministic generic discrete logarithms: a call lower bound
+# Deterministic generic discrete logarithms need (√2 + o(1))√p group operations
 
-In the random-identifier model an always-correct deterministic algorithm and a bounded-error randomized algorithm have different worst-case call lower bounds. Here the success requirement is exact correctness on every input and encoding.
+Let $p$ be prime and $G=\langle\alpha\rangle$ a cyclic group of order $p$. Each element of $G$ is represented by a bit string through an injective identification map $\mathrm{id}:G\to\{0,1\}^n$ with $n=O(\log p)$. A generic algorithm accesses $G$ only through a black box that performs the operations identity, inverse and compose on identification strings; each call is one group operation, and the black box generates no random group elements. A generic algorithm for the discrete logarithm problem in $G$ receives $\mathrm{id}(\alpha)$ and $\mathrm{id}(x\alpha)$ and outputs $x\in\mathbb Z/p\mathbb Z$.
 
-Let $p$ be prime, $G=\langle g\rangle$ cyclic of known order $p$, and $\ell$ any word length with $p\le2^\ell$. Label the group by a uniform injection $\sigma:G\to\{0,1\}^{\ell}$ and draw $x$ uniformly modulo $p$, independently. The inputs are $\sigma(g),\sigma(xg)$. An algorithm may inspect visible bits and compare them, but obtains group results only by calls for identity, inverse or composition on previously obtained handles (identity takes none). Each call costs one; local computation is free. There is no free random-element oracle.
-
-For every nonnegative integer $q$ and every deterministic strategy making at most $q$ calls on every path, if it outputs $x$ for **every** $x$ and **every** injection, then
-
-$$
-q>\sqrt{2p}-4\lceil\log_2 p\rceil.
-$$
-
-Write $c=\sqrt2$. For any $\eta>0$ there is $p_0$ such that, for every prime $p\ge p_0$, all eligible word lengths and strategies above satisfy $q\ge(c-\eta)\sqrt p$. This is a lower bound, not an expected running time or an upper bound. A negative right-hand side in the finite inequality yields no nontrivial bound.
+**Theorem.** Every deterministic generic algorithm for the discrete logarithm problem in a cyclic group of prime order $p$ uses at least $(\sqrt2+o(1))\sqrt p$ group operations: for every $\eta>0$ there is $p_0$ such that, for every prime $p\ge p_0$, every such algorithm uses at least $(\sqrt2-\eta)\sqrt p$ group operations.
 
 ## Depends on
 
-- [Strategy with a fixed call budget](../generic-group-model-with-deeply-embedded-program/generic-group-experiments-with-random-bit-string/strategy.md)
-- [Random-identifier experiment](../generic-group-model-with-deeply-embedded-program/generic-group-experiments-with-random-bit-string/experiment.md)
+- [Strategy](../generic-group-model-with-deeply-embedded-program/generic-group-experiments-with-random-bit-string/strategy.md)
+- [Run](../generic-group-model-with-deeply-embedded-program/generic-group-experiments-with-random-bit-string/run.md)
 
 ## Proof depends on
 
-- [Strategy with a fixed call budget](../generic-group-model-with-deeply-embedded-program/generic-group-experiments-with-random-bit-string/strategy.md)
-- [Random-identifier experiment](../generic-group-model-with-deeply-embedded-program/generic-group-experiments-with-random-bit-string/experiment.md)
-- [Shoup’s random-identifier lower bound](../../public-key/hardness-assumptions/shoup-s-generic-lower-bound-for-discrete.md)
+- [Shoup's generic lower bound for discrete logarithms](../../public-key/hardness-assumptions/shoup-s-generic-lower-bound-for-discrete.md)
 
 ## Sources
 
-- [Sutherland, MIT 18.783, Spring 2013, Lecture 11, §11.1](https://math.mit.edu/classes/18.783/2013/LectureNotes11.pdf), Theorem 11.1 and Corollary 11.2; the finite form uses prime order and success one.
+- [Sutherland, *18.783 Elliptic Curves*, MIT, Spring 2013, Lecture 11](https://math.mit.edu/classes/18.783/2013/LectureNotes11.pdf), §11.1: the generic group model (identification map with $n=O(\log\lvert G\rvert)$, black box for identity, inverse and compose) and Corollary 11.2, p. 3, derived there from Theorem 11.1.

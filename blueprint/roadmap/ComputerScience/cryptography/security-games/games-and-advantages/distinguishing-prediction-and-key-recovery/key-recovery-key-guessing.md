@@ -6,15 +6,12 @@ $$
 P_{\mathrm{rec}}(A,F)=1/\lvert K\rvert.
 $$
 
-The guess and the sampled key are independent and uniform. The formula includes a singleton key space (success one), and needs no hypothesis that different keys give different permutations.
-
 ## Depends on
 
 - [Key-recovery experiment](key-recovery-game.md)
 
 ## Proof depends on
 
-- [Key-recovery experiment](key-recovery-game.md)
 - [Testing a uniform sample](../win-prob-map-uniform.md)
 
 ## Sources

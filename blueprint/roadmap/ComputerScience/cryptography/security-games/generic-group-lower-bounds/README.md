@@ -13,7 +13,7 @@ Bounds on how often a generic algorithm finds a discrete logarithm, in Nechaev's
 
 ## Operation counts for prime order
 
-Two consequences of Shoup's theorem in the random-identifier model, for a group of prime order $N$, with the number of black-box calls as the resource:
+Two consequences of Shoup's theorem for a cyclic group of prime order $p$, with the number of group operations as the resource:
 
-- [Always-correct deterministic generic discrete logarithms: a call lower bound](deterministic-generic-dlog-operation-count.md)
-- [Bounded-error randomized generic discrete logarithms: a call lower bound](monte-carlo-generic-dlog-operation-count.md)
+- [Deterministic generic discrete logarithms need (√2 + o(1))√p group operations](deterministic-generic-dlog-operation-count.md)
+- [Monte Carlo generic discrete logarithms need (1 + o(1))√p group operations](monte-carlo-generic-dlog-operation-count.md)
