@@ -12,7 +12,9 @@ K-theory comparison.
 
 ## Depends on
 
-- [Algebraic K-theory of an associative ring spectrum](../../../../../CategoryTheory/higher-categories/algebraic-k-theory/stable-categorical-k-theory/categorical-k-invariants/k-theory-of-ring-spectra.md)
+- [Associative algebra in a monoidal infinity-category](../../../../../CategoryTheory/monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/associative-algebra-in-monoidal-category.md)
+- [The coherent associative cyclic bar functor](cyclic-bar-and-frobenius/associative-cyclic-bar-functor.md)
+- [Cyclic realization with its circle action](cyclic-indexing-and-realization/cyclic-realization-with-circle-action.md)
 - [The category of spectra](../../spectra.md)
 
 ## Sources

@@ -20,3 +20,7 @@ The articles below develop tate constructions.
 - [The mod-p base case of the Tate orbit lemma](tate-orbit-mod-p-base-case.md)
 - [Exactness of the p-fold Tate power functor](tate-power-functor-exactness.md)
 - [Tate vanishing for induced finite-group actions](tate-vanishes-on-induced-actions.md)
+- [Relative homotopy orbits of a normal finite subgroup](relative-normal-subgroup-homotopy-orbits.md)
+- [Relative homotopy fixed points of a normal finite subgroup](relative-normal-subgroup-homotopy-fixed-points.md)
+- [The relative norm of a normal finite subgroup](relative-normal-subgroup-norm.md)
+- [The relative Tate spectrum of a normal finite subgroup](relative-normal-subgroup-tate-spectrum.md)
