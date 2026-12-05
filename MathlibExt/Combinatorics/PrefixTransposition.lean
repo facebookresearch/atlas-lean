@@ -243,6 +243,7 @@ private def separator (b : ℕ) (p : List ℕ) : Bool :=
 -- At length seven the largest check has 22³ leaves instead of 22⁵ full paths.
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 4000000 in
+-- The extra heartbeats let the kernel evaluate the separator at every leaf of both search trees.
 private theorem reverse_not_within {n : ℕ} (lo : 2 ≤ n) (hi : n ≤ 7) :
     ¬ Within (n - 2) (List.range n).reverse (List.range n) := by
   interval_cases n
