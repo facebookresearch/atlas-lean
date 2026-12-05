@@ -41,12 +41,12 @@ distinct vertices (an orientation of the complete graph), and a positive integer
 QUESTION: is there a subset `V' ⊆ V` with `|V'| ≤ K` such that `V'` contains at least one vertex
 from every directed cycle in `T`?
 
-This is FEEDBACK VERTEX SET ([GT7]) restricted to tournaments. The instance type (vertex count,
-arc list, bound), the digraph conditions `SimpleArcs` (no loops or repeated arcs, endpoints
-below `n`) and the question `FeedbackVertexSetDirectedFeasible` (a `Finset` of at most `K`
-vertices meeting every closed directed walk of positive length, equivalently every directed
-cycle) are those of `FeedbackVertexSetDirectedDegreeTwoWanted`, reused unchanged without its
-degree bound. The restriction adds that the digraph is a tournament (`IsTournament`).
+This is FEEDBACK VERTEX SET ([GT7]) restricted to tournaments. The instance type (vertex count, arc
+list, bound), the digraph conditions `SimpleArcs` (no loops or repeated arcs, endpoints below `n`)
+and the question `FeedbackVertexSetDirectedFeasible` (a `Finset` of at most `K` vertices meeting
+every closed directed walk of positive length, equivalently every directed cycle) are those of
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs`, reused unchanged without
+its degree bound. The restriction adds that the digraph is a tournament (`IsTournament`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

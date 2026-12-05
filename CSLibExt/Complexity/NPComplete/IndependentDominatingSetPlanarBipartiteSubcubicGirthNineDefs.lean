@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNineDefs
+public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetDefs
+
+/-!
 # INDEPENDENT DOMINATING SET on planar bipartite subcubic graphs of girth at least 9: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IndependentDominatingSetPlanarBipartiteSubcubicGirthNineWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 I. E. Zverovich and V. E. Zverovich, "An induced subgraph characterization of domination
@@ -19,12 +30,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the The
 NP-Completeness*, W. H. Freeman (1979), p. 190, problem [GT2] DOMINATING SET, comment: "Also
 NP-complete if V' is required to be both a dominating set and an independent set."
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarBipartiteSubcubicGirthNineDefs
-public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetDefs
 
 @[expose] public section
 

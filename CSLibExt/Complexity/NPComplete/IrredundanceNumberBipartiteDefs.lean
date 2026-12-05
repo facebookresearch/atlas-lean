@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # IRREDUNDANCE NUMBER on bipartite graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IrredundanceNumberBipartiteWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 5 (1984),
@@ -18,13 +30,6 @@ J. Pfaff, R. Laskar and S. T. Hedetniemi, "NP-completeness of total and connecte
 irredundance for bipartite graphs", Technical Report 428, Department of Mathematical Sciences,
 Clemson University (1983) (the bipartite case; the report was not available).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

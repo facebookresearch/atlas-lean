@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs
+
+/-!
 # FEEDBACK VERTEX SET (planar digraphs with in- and out-degree at most 3): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetDirectedPlanarDegreeThreeWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +30,6 @@ exceeding 3 [Garey and Johnson, ——]", unpublished);
 T. Bai, Y. Cao and M. Xiao, "Feedback set problems on bounded-degree (planar) graphs",
 arXiv:2605.11407 (2026), Theorem 8 (planar digraphs with in- and out-degree at most 2).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs
 
 @[expose] public section
 

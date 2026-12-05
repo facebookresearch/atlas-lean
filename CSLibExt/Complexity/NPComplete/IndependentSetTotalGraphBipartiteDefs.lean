@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# INDEPENDENT SET on total graphs of bipartite graphs: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET, comment:
-"Remains NP-complete … for total graphs of bipartite graphs [Yannakakis and Gavril, 1978]";
-M. Yannakakis and F. Gavril, "Edge dominating sets in graphs", SIAM Journal on Applied
-Mathematics 38(3) (1980), 364-372, doi:10.1137/0138030.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -27,6 +17,21 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# INDEPENDENT SET on total graphs of bipartite graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IndependentSetTotalGraphBipartiteWanted` use, moved here unchanged
+so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET, comment:
+"Remains NP-complete … for total graphs of bipartite graphs [Yannakakis and Gavril, 1978]";
+M. Yannakakis and F. Gavril, "Edge dominating sets in graphs", SIAM Journal on Applied
+Mathematics 38(3) (1980), 364-372, doi:10.1137/0138030.
+-/
 
 @[expose] public section
 

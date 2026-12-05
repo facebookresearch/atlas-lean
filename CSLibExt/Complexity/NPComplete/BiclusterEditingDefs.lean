@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# BICLUSTER EDITING: definitions
-
-Source:
-N. Amit, "The bicluster graph editing problem", M.Sc. thesis, Tel Aviv University (2004),
-supervised by R. Shamir (Section 1.4: the definitions of bicluster graphs, bicluster editing
-sets and BICLUSTER GRAPH EDITING; Chapter 2, Theorem: "Bicluster Graph Editing is NP-complete",
-by a reduction from exact cover by 3-sets).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,19 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Finset.SymmDiff
 public import Mathlib.Data.Fintype.Sum
+
+/-!
+# BICLUSTER EDITING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BiclusterEditingWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+N. Amit, "The bicluster graph editing problem", M.Sc. thesis, Tel Aviv University (2004),
+supervised by R. Shamir (Section 1.4: the definitions of bicluster graphs, bicluster editing
+sets and BICLUSTER GRAPH EDITING; Chapter 2, Theorem: "Bicluster Graph Editing is NP-complete",
+by a reduction from exact cover by 3-sets).
+-/
 
 @[expose] public section
 

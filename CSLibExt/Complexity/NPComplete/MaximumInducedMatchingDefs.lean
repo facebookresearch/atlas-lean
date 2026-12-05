@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MAXIMUM INDUCED MATCHING: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumInducedMatchingWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 L. J. Stockmeyer and V. V. Vazirani, "NP-completeness of some generalizations of the maximum
@@ -15,10 +24,6 @@ matching problem", Information Processing Letters 15 (1982), 14-19; K. Cameron, 
 matchings", Discrete Applied Mathematics 24 (1989), 97-102 (NP-completeness for bipartite
 graphs, polynomial for chordal graphs).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

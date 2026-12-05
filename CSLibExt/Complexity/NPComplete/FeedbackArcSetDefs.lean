@@ -6,17 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # FEEDBACK ARC SET: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.FeedbackArcSetWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), FEEDBACK ARC SET; R. M.
 Karp, "Reducibility among combinatorial problems" (1972).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -27,13 +31,11 @@ consisting of a natural number $n$ (the number of vertices), a finite list $E$ o
 of natural numbers (the arcs) and a natural number $K$ (the bound). -/
 abbrev FeedbackArcSetInstance := ℕ × List (ℕ × ℕ) × ℕ
 
-
 /-- **Directed adjacency for FEEDBACK ARC SET.** For a list $E$ of ordered pairs of natural numbers
 and natural numbers $u$ and $v$, the directed adjacency test returns true when the pair $(u, v)$
 occurs in $E$, that is, when $E$ contains an arc from $u$ to $v$, and false otherwise. -/
 def DAdj (edges : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   edges.contains (u, v)
-
 
 /-- **Well-formed FEEDBACK ARC SET instances.** An instance $(n, E, K)$ of FEEDBACK ARC SET is
 well formed when the list $E$ has no repeated entries and every pair $(u, v)$ in $E$ satisfies

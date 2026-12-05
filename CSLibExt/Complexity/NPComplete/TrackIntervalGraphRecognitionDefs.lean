@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# d-TRACK INTERVAL GRAPH RECOGNITION: definitions
-
-Source:
-M. Jiang, "Recognizing d-interval graphs and d-track interval graphs", Algorithmica 66 (2013),
-541-563, doi:10.1007/s00453-012-9651-5;
-ISGCI (https://www.graphclasses.org/classes/gc_1079.html and gc_1080.html), problem
-"Recognition" on 2-track and 3-track graphs: NP-complete.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -23,6 +14,20 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Set.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# d-TRACK INTERVAL GRAPH RECOGNITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.TrackIntervalGraphRecognitionWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+M. Jiang, "Recognizing d-interval graphs and d-track interval graphs", Algorithmica 66 (2013),
+541-563, doi:10.1007/s00453-012-9651-5;
+ISGCI (https://www.graphclasses.org/classes/gc_1079.html and gc_1080.html), problem
+"Recognition" on 2-track and 3-track graphs: NP-complete.
+-/
 
 @[expose] public section
 

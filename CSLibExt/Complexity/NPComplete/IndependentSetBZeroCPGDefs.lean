@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# INDEPENDENT SET on B₀-CPG graphs: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET, the problem
-restricted here;
-N. Champseix, E. Galby, A. Munaro and B. Ries, "CPG graphs: Some structural and hardness
-results", Discrete Applied Mathematics 290 (2021), 17-35, doi:10.1016/j.dam.2020.11.018.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -24,6 +14,21 @@ public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGDefs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# INDEPENDENT SET on B₀-CPG graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IndependentSetBZeroCPGWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET, the problem
+restricted here;
+N. Champseix, E. Galby, A. Munaro and B. Ries, "CPG graphs: Some structural and hardness
+results", Discrete Applied Mathematics 290 (2021), 17-35, doi:10.1016/j.dam.2020.11.018.
+-/
 
 @[expose] public section
 

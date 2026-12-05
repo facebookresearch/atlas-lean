@@ -43,7 +43,7 @@ QUESTION: is there a dominating set `V' ⊆ V` of size `K` or less for `G` (for 
 `V'` is connected?
 
 The instance, its graph, the simple-edge-list well-formedness and the question are those of
-CONNECTED DOMINATING SET (`WantedExt.Complexity.NPComplete.ConnectedDominatingSetWanted`: a
+CONNECTED DOMINATING SET (`CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs`: a
 simple graph on `Fin n` given by an edge list, and a set of at most `K` vertices that dominates
 every vertex and induces a connected subgraph, Mathlib's `SimpleGraph.Connected` of
 `SimpleGraph.induce`). The restriction adds `0 < K ≤ |V|` ([GT2]'s instance class) and the

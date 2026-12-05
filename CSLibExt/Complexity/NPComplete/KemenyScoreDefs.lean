@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Algorithms.Lean.Online.ListUpdate
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # KEMENY SCORE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KemenyScoreWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "Voting schemes for which it can be
@@ -17,11 +26,6 @@ C. Dwork, R. Kumar, M. Naor and D. Sivakumar, "Rank aggregation methods for the 
 Proceedings of the 10th International World Wide Web Conference (WWW 2001), 613-622,
 doi:10.1145/371920.372165, Appendix B, Theorem 11.
 -/
-module
-
-public import CSLibExt.Algorithms.Lean.Online.ListUpdate
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

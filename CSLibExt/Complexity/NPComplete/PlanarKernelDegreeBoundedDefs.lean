@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KERNEL for planar digraphs with degree bounds: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT57];
-A. S. Fraenkel, "Planar kernel and Grundy with d ≤ 3, dout ≤ 2, din ≤ 2 are NP-complete",
-Discrete Applied Mathematics 3 (1981), 257-262, doi:10.1016/0166-218X(81)90003-2.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,20 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Fintype.Card
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import CSLibExt.Complexity.NPComplete.KernelDefs
+
+/-!
+# KERNEL for planar digraphs with degree bounds: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PlanarKernelDegreeBoundedWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT57];
+A. S. Fraenkel, "Planar kernel and Grundy with d ≤ 3, dout ≤ 2, din ≤ 2 are NP-complete",
+Discrete Applied Mathematics 3 (1981), 257-262, doi:10.1016/0166-218X(81)90003-2.
+-/
 
 @[expose] public section
 

@@ -6,19 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# BALANCED BICLIQUE: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BALANCED COMPLETE
-BIPARTITE SUBGRAPH; D. S. Johnson, "The NP-completeness column" (1987).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
+# BALANCED BICLIQUE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BalancedBicliqueWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BALANCED COMPLETE
+BIPARTITE SUBGRAPH; D. S. Johnson, "The NP-completeness column" (1987).
+-/
 
 @[expose] public section
 
@@ -34,7 +38,6 @@ $(n, es, K)$ is the simple graph on $\{0, \dots, n-1\}$ in which distinct vertic
 are adjacent when $(u, v)$ or $(v, u)$ belongs to $es$. -/
 def Graph (i : BalancedBicliqueInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
 
 /-- **Well-formed balanced biclique instances.** A balanced biclique instance $(n, es, K)$ is
 well formed when the entries of the list $es$ are distinct and every pair $(u, v)$ in $es$

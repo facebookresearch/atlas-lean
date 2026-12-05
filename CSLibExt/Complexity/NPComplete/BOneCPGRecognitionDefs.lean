@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CliqueBOneVPGDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGDefs
+
+/-!
 # B₁-CPG GRAPH RECOGNITION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BOneCPGRecognitionWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 N. Champseix, E. Galby, A. Munaro and B. Ries, "CPG graphs: Some structural and hardness
@@ -17,14 +29,6 @@ results", Discrete Applied Mathematics 290 (2021), 17-35, doi:10.1016/j.dam.2020
 ISGCI (https://www.graphclasses.org/classes/gc_1338.html), class B_1-CPG, problem "Recognition":
 NP-complete, citing Champseix, Galby, Munaro and Ries.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CliqueBOneVPGDefs
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGDefs
 
 @[expose] public section
 

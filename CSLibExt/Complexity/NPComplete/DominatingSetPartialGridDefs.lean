@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING SET on partial grid graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingSetPartialGridWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,14 +34,6 @@ arXiv:1803.10633, Theorem 32 (a reduction from 3-SAT to DOMINATING SET on induce
 ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_440` (partial
 grid), problem Domination: NP-complete (on grid graphs, Clark, Colbourn and Johnson 1990).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

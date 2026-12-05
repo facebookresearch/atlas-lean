@@ -39,18 +39,18 @@ through every vertex), and a positive integer `K ≤ |V|`.
 QUESTION: does `G` contain a clique of size `K` or more, that is, a subset `V' ⊆ V` with
 `|V'| ≥ K` such that every two vertices of `V'` are joined by an edge in `E`?
 
-This is CLIQUE ([GT19]) restricted to Hamiltonian graphs (ISGCI: "A graph is hamiltonian if it
-has a simple cycle that goes through all vertices of the graph"). The instance type (vertex
-count `n`, edge list, bound `K`), the graph (`GraphColoring.Graph`, the edge-list graph on
-`Fin n`) and the simple-edge-list condition (`GraphColoring.WellFormed`) are reused from
-`GraphColoringWanted`. The question is that of the edge-list CLIQUE statements on `main`
-(`CliqueClawFreeWanted`, `CliqueBOneVPGWanted`): a `Finset` of at least `K` vertices whose
-coercion is Mathlib's `SimpleGraph.IsClique`. Well-formedness adds `0 < K ≤ |V|` ([GT19]'s
-instance class) and Hamiltonicity: at least 3 vertices and Mathlib's `SimpleGraph.IsHamiltonian`
-(a Hamiltonian cycle exists), as in `HamiltonianCycleUndirectedDefs`; the bound excludes the
-one-vertex graph, which Mathlib counts as Hamiltonian although it has no simple cycle.
-The Hamiltonian cycle is not part of the instance; membership in NP takes the clique together
-with a Hamiltonian cycle as the certificate.
+This is CLIQUE ([GT19]) restricted to Hamiltonian graphs (ISGCI: "A graph is hamiltonian if it has a
+simple cycle that goes through all vertices of the graph"). The instance type (vertex count `n`,
+edge list, bound `K`), the graph (`GraphColoring.Graph`, the edge-list graph on `Fin n`) and the
+simple-edge-list condition (`GraphColoring.WellFormed`) are reused from
+`CSLibExt.Complexity.NPComplete.GraphColoringDefs`. The question is that of the edge-list CLIQUE
+statements on `main` (`CliqueClawFreeWanted`, `CliqueBOneVPGWanted`): a `Finset` of at least `K`
+vertices whose coercion is Mathlib's `SimpleGraph.IsClique`. Well-formedness adds `0 < K ≤ |V|`
+([GT19]'s instance class) and Hamiltonicity: at least 3 vertices and Mathlib's
+`SimpleGraph.IsHamiltonian` (a Hamiltonian cycle exists), as in `HamiltonianCycleUndirectedDefs`;
+the bound excludes the one-vertex graph, which Mathlib counts as Hamiltonian although it has no
+simple cycle. The Hamiltonian cycle is not part of the instance; membership in NP takes the clique
+together with a Hamiltonian cycle as the certificate.
 
 Cavallaro's thesis proves Theorem 6.2, "Clique on Hamiltonian graphs with known Hamilton cycle
 is NP-complete", by a reduction from CLIQUE: the Hamiltonian closure of `G` (Definition 4.2)

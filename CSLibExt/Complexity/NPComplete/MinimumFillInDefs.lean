@@ -6,19 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM FILL-IN (CHORDAL COMPLETION): definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MINIMUM FILL-IN; M.
-Yannakakis, "Computing the minimum fill-in is NP-complete" (1981).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
+# MINIMUM FILL-IN (CHORDAL COMPLETION): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MinimumFillInWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MINIMUM FILL-IN; M.
+Yannakakis, "Computing the minimum fill-in is NP-complete" (1981).
+-/
 
 @[expose] public section
 
@@ -29,14 +33,12 @@ consisting of a natural number $n$ (the number of vertices), a list $E$ of pairs
 numbers (the edge list) and a natural number $K$ (the bound). -/
 abbrev MinimumFillInInstance := ℕ × List (ℕ × ℕ) × ℕ
 
-
 /-- **Graph augmented by added edges.** For an instance $(n, E, K)$ of MINIMUM FILL-IN and a
 list $A$ of pairs of natural numbers, the augmented graph is the graph of the edge list $E$
 followed by $A$ on $n$ vertices: the simple graph on $\{0, \dots, n - 1\}$ in which distinct
 vertices $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs to $E$ or to $A$. -/
 def GraphAug (i : MinimumFillInInstance) (added : List (ℕ × ℕ)) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 (i.2.1 ++ added)
-
 
 /-- **Well-formed MINIMUM FILL-IN instances.** An instance $(n, E, K)$ of MINIMUM FILL-IN is well
 formed when the list $E$ has no repeated entries and every pair $(u, v)$ in $E$ satisfies

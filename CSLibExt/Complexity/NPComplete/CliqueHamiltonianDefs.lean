@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # CLIQUE on Hamiltonian graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CliqueHamiltonianWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +29,6 @@ https://fpt.akt.tu-berlin.de/publications/theses/BA-Cavallaro.pdf, Theorem 6.2 a
 ISGCI, *Information System on Graph Classes and their Inclusions*, class "hamiltonian"
 (gc_1092), problem Clique: NP-complete.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

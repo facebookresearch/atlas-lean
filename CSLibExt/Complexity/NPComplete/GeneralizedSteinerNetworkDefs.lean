@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
 # GENERALIZED STEINER NETWORK: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.GeneralizedSteinerNetworkWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -21,14 +34,6 @@ doi:10.1007/978-1-4684-2001-2_9 (STEINER TREE is NP-complete);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [ND12] STEINER TREE IN GRAPHS.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 @[expose] public section
 

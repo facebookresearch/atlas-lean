@@ -45,13 +45,13 @@ pairwise non-adjacent vertices, with |S| <= k, such that every vertex in G is ei
 adjacent to a vertex in S") as NP-complete on bipartite graphs.
 
 The instance and the question are those of
-`WantedExt.Complexity.NPComplete.IndependentDominatingSetWanted` (a simple graph on `Fin n`
-given by an edge list, and the bound `K`; `IndependentDominatingSetFeasible`: a set of at most
-`K` vertices that dominates every vertex and contains no edge). The instance class is exactly
-that of `WantedExt.Complexity.NPComplete.DominatingSetBipartiteWanted`, whose
+`CSLibExt.Complexity.NPComplete.IndependentDominatingSetDefs` (a simple graph on `Fin n` given by an
+edge list, and the bound `K`; `IndependentDominatingSetFeasible`: a set of at most `K` vertices that
+dominates every vertex and contains no edge). The instance class is exactly that of
+`CSLibExt.Complexity.NPComplete.DominatingSetBipartiteDefs`, whose
 `DominatingSetBipartite.WellFormed` is used as is: the simple-edge-list condition, the graph
-bipartite as Mathlib's `SimpleGraph.IsBipartite`, and `0 < K`. Both modules use the instance
-type `ℕ × List (ℕ × ℕ) × ℕ` and the graph `Cslib.Complexity.Karp.edgeGraph n E`, so
+bipartite as Mathlib's `SimpleGraph.IsBipartite`, and `0 < K`. Both modules use the instance type
+`ℕ × List (ℕ × ℕ) × ℕ` and the graph `Cslib.Complexity.Karp.edgeGraph n E`, so
 `DominatingSet.Graph i` and `IndependentDominatingSet.Graph i` are the same graph.
 
 Encoding: the instance is decoded from a bitstring with the repository's

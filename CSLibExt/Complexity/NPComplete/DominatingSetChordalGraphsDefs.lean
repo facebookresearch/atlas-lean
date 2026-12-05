@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# DOMINATING SET for chordal graphs: definitions
-
-Source:
-K. S. Booth and J. H. Johnson, "Dominating sets in chordal graphs", SIAM Journal on Computing
-11(1) (1982), 191-199, doi:10.1137/0211015;
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,20 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
+# DOMINATING SET for chordal graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingSetChordalGraphsWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+K. S. Booth and J. H. Johnson, "Dominating sets in chordal graphs", SIAM Journal on Computing
+11(1) (1982), 191-199, doi:10.1137/0211015;
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
+-/
 
 @[expose] public section
 

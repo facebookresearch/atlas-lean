@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# GEODETIC SET: definitions
-
-Source:
-M. Atici, "Computational complexity of geodetic set", International Journal of Computer
-Mathematics 79(5) (2002), 587-591, doi:10.1080/00207160210954.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -20,6 +13,17 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# GEODETIC SET: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.GeodeticSetWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+M. Atici, "Computational complexity of geodetic set", International Journal of Computer
+Mathematics 79(5) (2002), 587-591, doi:10.1080/00207160210954.
+-/
 
 @[expose] public section
 

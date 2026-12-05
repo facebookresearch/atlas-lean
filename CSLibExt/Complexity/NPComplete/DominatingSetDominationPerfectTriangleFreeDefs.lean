@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Domination
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING SET on domination perfect triangle-free graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingSetDominationPerfectTriangleFreeWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,13 +33,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_553
 (domination perfect ∩ triangle-free), problem Domination: NP-complete (Zverovich and Zverovich
 1995; and on its subclass `gc_529`, Zverovich and Zverovich 2006).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

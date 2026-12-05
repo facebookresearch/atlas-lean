@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Domination
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # LOCATING-DOMINATING SET: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.LocatingDominatingSetWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 I. Charon, O. Hudry and A. Lobstein, "Minimizing the size of an identifying or
@@ -17,13 +28,6 @@ M. R. Cappelle, G. C. M. Gomes and V. F. dos Santos, "Parameterized algorithms f
 locating-dominating sets", arXiv:2011.14849 (2020), Section 1 (the problem as stated here, and
 its NP-completeness, already for bipartite graphs, credited to Charon, Hudry and Lobstein).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

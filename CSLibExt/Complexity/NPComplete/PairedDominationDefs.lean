@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PAIRED DOMINATION: definitions
-
-Source:
-T. W. Haynes and P. J. Slater, "Paired-domination in graphs", Networks 32(3) (1998), 199-206,
-doi:10.1002/(SICI)1097-0037(199810)32:3<199::AID-NET4>3.0.CO;2-F.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -21,6 +14,17 @@ public import MathlibExt.Combinatorics.SimpleGraph.Domination
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Matching
+
+/-!
+# PAIRED DOMINATION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PairedDominationWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+T. W. Haynes and P. J. Slater, "Paired-domination in graphs", Networks 32(3) (1998), 199-206,
+doi:10.1002/(SICI)1097-0037(199810)32:3<199::AID-NET4>3.0.CO;2-F.
+-/
 
 @[expose] public section
 

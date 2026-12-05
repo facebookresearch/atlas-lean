@@ -6,8 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.SimpleGraph.CycleCover
+public import MathlibExt.Combinatorics.SimpleGraph.Domination
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING CYCLE on planar 2-connected graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingCyclePlanarBiconnectedWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 5 (1984), 147-160,
@@ -21,15 +35,6 @@ problem for graph classes", IEICE Trans. Inf. & Syst. E101-D (2018), 574-581,
 doi:10.1587/transinf.2017FCP0007, Section 1 (the definition, and the hardness on planar graphs
 attributed to Proskurowski and Sysło).
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.CycleCover
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

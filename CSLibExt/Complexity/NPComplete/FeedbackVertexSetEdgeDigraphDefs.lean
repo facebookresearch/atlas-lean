@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # FEEDBACK VERTEX SET on edge digraphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +28,6 @@ and Systems, Johns Hopkins University, Baltimore, MD (1977), 91-95;
 F. Harary and R. Z. Norman, "Some properties of line digraphs", Rendiconti del Circolo
 Matematico di Palermo 9 (1960), 161-168, doi:10.1007/BF02854581 (edge digraphs).
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Data.Finset.Card
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CHAIN GRAPH COMPLETION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ChainGraphCompletionWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 M. Yannakakis, "Computing the minimum fill-in is NP-complete", SIAM Journal on Algebraic and
@@ -16,11 +25,6 @@ A. Natanzon, R. Shamir and R. Sharan, "Complexity classification of some edge mo
 problems", Discrete Applied Mathematics 113 (2001), 109-128,
 doi:10.1016/S0166-218X(00)00391-7, Section 3.1.
 -/
-module
-
-public import Mathlib.Data.Finset.Card
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

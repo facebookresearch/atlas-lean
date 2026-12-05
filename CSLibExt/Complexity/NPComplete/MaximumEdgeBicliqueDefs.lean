@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Card
+
+/-!
 # MAXIMUM EDGE BICLIQUE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MaximumEdgeBicliqueWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 R. Peeters, "The maximum edge biclique problem is NP-complete", Discrete Applied Mathematics
@@ -16,11 +25,6 @@ N. Gillis and F. Glineur, "Nonnegative factorization and the maximum edge bicliq
 arXiv:0810.4225 (2008), Section 3.1 (the problem as stated here; its decision version "has been
 shown to be NP-complete" by Peeters).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
 
 @[expose] public section
 

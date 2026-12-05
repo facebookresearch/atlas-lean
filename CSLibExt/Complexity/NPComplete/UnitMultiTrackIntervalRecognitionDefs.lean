@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Order.Interval.Set.Defs
+public import CSLibExt.Complexity.NPComplete.TrackIntervalGraphRecognitionDefs
+
+/-!
 # UNIT d-TRACK INTERVAL GRAPH RECOGNITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.UnitMultiTrackIntervalRecognitionWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 M. Jiang, "Recognizing d-interval graphs and d-track interval graphs", Algorithmica 66 (2013),
@@ -16,13 +28,6 @@ recorded in V. Ardévol Martínez, R. Rizzi, F. Sikora and S. Vialette, "Recogni
 interval graphs is hard", Discrete Applied Mathematics 360 (2025), 258-274,
 doi:10.1016/j.dam.2024.09.011, Section 1 (arXiv:2309.11908).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Order.Interval.Set.Defs
-public import CSLibExt.Complexity.NPComplete.TrackIntervalGraphRecognitionDefs
 
 @[expose] public section
 

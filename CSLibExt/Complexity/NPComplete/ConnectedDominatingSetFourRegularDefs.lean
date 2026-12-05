@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
+
+/-!
 # CONNECTED DOMINATING SET on 4-regular graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConnectedDominatingSetFourRegularWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -19,12 +30,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 1978 result of Garey and Johnson covers CONNECTED DOMINATING SET on "4-regular (not necessarily
 planar) graphs"; the original proof was not available).
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
 
 @[expose] public section
 

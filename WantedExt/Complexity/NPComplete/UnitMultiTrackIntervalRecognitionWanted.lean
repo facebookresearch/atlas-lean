@@ -55,13 +55,13 @@ vertices.
 
 `d` is fixed, not part of the input: the decision problem is
 `unitMultiTrackIntervalRecognitionDec d`, and the theorem holds for every `d ≥ 2`. The instance (a
-graph given by an edge list on `Fin n`), `Graph` and `WellFormed` are those of the general
-`d`-track problem, `WantedExt.Complexity.NPComplete.TrackIntervalGraphRecognitionWanted`, reused
-unchanged; that module's `IsTrackIntervalGraph` allows intervals of any length, and the unit class
-fixes every right endpoint to the left endpoint plus `1`. A representation assigns to each vertex `v` and track `j : Fin d`
-the left endpoint `l v j` of the closed unit interval `[l v j, l v j + 1]` on track `j`; intervals
-on different tracks never meet, so two distinct vertices are adjacent exactly when their intervals
-on some common track intersect (`IsUnitMultiTrackIntervalGraph`).
+graph given by an edge list on `Fin n`), `Graph` and `WellFormed` are those of the general `d`-track
+problem, from `CSLibExt.Complexity.NPComplete.TrackIntervalGraphRecognitionDefs`, reused unchanged;
+that module's `IsTrackIntervalGraph` allows intervals of any length, and the unit class fixes every
+right endpoint to the left endpoint plus `1`. A representation assigns to each vertex `v` and track
+`j : Fin d` the left endpoint `l v j` of the closed unit interval `[l v j, l v j + 1]` on track `j`;
+intervals on different tracks never meet, so two distinct vertices are adjacent exactly when their
+intervals on some common track intersect (`IsUnitMultiTrackIntervalGraph`).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

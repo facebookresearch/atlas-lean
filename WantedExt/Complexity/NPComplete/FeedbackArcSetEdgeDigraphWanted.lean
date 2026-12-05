@@ -42,12 +42,12 @@ QUESTION: is there a subset `A' ⊆ A` with `|A'| ≤ K` such that `A'` contains
 from every directed cycle in `G`?
 
 The instance and the question are those of FEEDBACK ARC SET
-(`WantedExt.Complexity.NPComplete.FeedbackArcSetWanted`: a directed graph on `Fin n` given by a
+(`CSLibExt.Complexity.NPComplete.FeedbackArcSetDefs`: a directed graph on `Fin n` given by a
 list of distinct arcs without loops, and the bound `K`; the question asks for a vertex ordering
 with at most `K` backward arcs, which is the same as `K` arcs meeting every directed cycle,
 since the backward arcs of an ordering meet every directed cycle and a digraph without directed
 cycles has a topological ordering). The restriction adds that `G` is an edge digraph,
-`IsEdgeDigraph` from `WantedExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphWanted`: the
+`IsEdgeDigraph` from `CSLibExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphDefs`: the
 line digraph `L(D)` of a directed graph `D` without multiple arcs (Harary and Norman 1960), with
 one vertex for each arc of `D` and an arc from the vertex of `(u, v)` to the vertex of `(w, x)`
 exactly when `v = w`. As in the source, `0 < K ≤ |A|`; the arc list has no duplicates, so its

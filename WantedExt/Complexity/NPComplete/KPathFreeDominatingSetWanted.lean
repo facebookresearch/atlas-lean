@@ -40,10 +40,11 @@ every `k` (`k ≥ 2`) the existence problem of a solution which satisfies (1.1) 
 NP-complete". For `k = 2` the condition says that no arc joins two vertices of `K`, and the
 problem is KERNEL (`KernelWanted`) with all arcs reversed.
 
-The digraph is that of `KernelWanted` (vertices `Fin n`, given by an arc list with no repeated
-arcs and no loops; the instance type, the digraph and `WellFormed` are reused). A path with `k`
-vertices in `K` is an injective map `p : Fin k → Fin n` into `K` with an arc `p j → p (j + 1)`
-for every `j + 1 < k`. The number `k` is a parameter of the problem, not part of the instance.
+The digraph is that of `CSLibExt.Complexity.NPComplete.KernelDefs` (vertices `Fin n`, given by an
+arc list with no repeated arcs and no loops; the instance type, the digraph and `WellFormed` are
+reused). A path with `k` vertices in `K` is an injective map `p : Fin k → Fin n` into `K` with an
+arc `p j → p (j + 1)` for every `j + 1 < k`. The number `k` is a parameter of the problem, not part
+of the instance.
 
 Membership in NP: the certificate is `K`; for fixed `k`, the absence of a simple path with `k`
 vertices in the subdigraph induced by `K` is checked by trying the `O(n^k)` vertex sequences.

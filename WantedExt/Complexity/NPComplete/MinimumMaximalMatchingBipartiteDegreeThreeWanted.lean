@@ -35,10 +35,11 @@ positive integer `K ≤ |E|`. QUESTION: is there a maximal matching `E'` with `|
 
 This is the restriction of `WantedExt.Complexity.NPComplete.MinimumMaximalMatchingWanted` to
 bipartite graphs of maximum degree at most 3. The instance type, the graph, the parent
-well-formedness condition and the question are that module's
+well-formedness condition and the question are those of
+`CSLibExt.Complexity.NPComplete.MinimumMaximalMatchingDefs`
 (`MinimumMaximalMatching.MinimumMaximalMatchingInstance`, `MinimumMaximalMatching.Graph`,
-`MinimumMaximalMatching.WellFormed`, `MinimumMaximalMatching.MinimumMaximalMatchingFeasible`);
-the restriction is added to `WellFormed`. Bipartiteness is Mathlib's `SimpleGraph.IsBipartite`
+`MinimumMaximalMatching.WellFormed`, `MinimumMaximalMatching.MinimumMaximalMatchingFeasible`); the
+restriction is added to `WellFormed`. Bipartiteness is Mathlib's `SimpleGraph.IsBipartite`
 (2-colorability), and degrees are Mathlib's `SimpleGraph.degree`.
 
 Encoding: the instance is decoded from a bitstring with the repository's

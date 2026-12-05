@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Topology.Instances.AddCircle.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CliqueUnitThreeTrackDefs
+
+/-!
 # CLIQUE on unit 3-circular track graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CliqueUnitThreeCircularTrackWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 ISGCI (Information System on Graph Classes and their Inclusions), class "unit 3-circular track"
@@ -20,12 +31,6 @@ Science 7551, 57-68; arXiv:1201.0043);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 -/
-module
-
-public import Mathlib.Topology.Instances.AddCircle.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CliqueUnitThreeTrackDefs
 
 @[expose] public section
 

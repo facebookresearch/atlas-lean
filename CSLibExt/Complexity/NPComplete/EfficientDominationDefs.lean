@@ -6,20 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# EFFICIENT DOMINATION (PERFECT CODE): definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EFFICIENT DOMINATION; D.
-G. Corneil and Y. Perl, "Clustering and domination in perfect graphs" (1984) and the perfect-
-code literature.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
+# EFFICIENT DOMINATION (PERFECT CODE): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.EfficientDominationWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EFFICIENT DOMINATION; D.
+G. Corneil and Y. Perl, "Clustering and domination in perfect graphs" (1984) and the perfect-
+code literature.
+-/
 
 @[expose] public section
 
@@ -35,7 +39,6 @@ simple graph on the vertex set $\{0, \dots, n - 1\}$ in which distinct vertices 
 adjacent when $(u, v)$ or $(v, u)$ belongs to $E$. -/
 def Graph (i : EfficientDominationInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
-
 
 /-- **Well-formed Efficient Domination instances.** An instance $(n, E)$ is well formed when the
 list $E$ has no repeated entries and every pair $(a, b)$ in $E$ satisfies $a < n$, $b < n$ and

@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Order.Interval.Set.Basic
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+
+/-!
 # PARTITION INTO CLIQUES on B₀-CPG graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 N. Champseix, E. Galby, A. Munaro and B. Ries, "CPG graphs: Some structural and hardness
@@ -19,12 +30,6 @@ CPG);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT15] PARTITION INTO CLIQUES.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Interval.Set.Basic
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 
