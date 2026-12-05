@@ -55,16 +55,27 @@ private theorem encode_graph (m : Mask) : encode (graph m) = m := by
 
 private theorem graph_encode (G : SimpleGraph (Fin 4)) : graph (encode G) = G := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [graph, table, encode, G.adj_comm]
+  fin_cases i <;> fin_cases j <;> simp [graph, table, encode] <;>
+    exact ⟨fun h => h.symm, fun h => h.symm⟩
 
 private def deg (m : Mask) (i : Fin 4) : ℕ := (univ.filter fun j => table m i j = true).card
 
 private theorem degree_graph (m : Mask) (i : Fin 4) [Fintype ((graph m).neighborSet i)] :
     (graph m).degree i = deg m i := by
-  have h : (graph m).neighborFinset i = univ.filter (fun j => table m i j = true) := by
-    ext j
-    simp [mem_neighborFinset, graph]
-  rw [deg, ← card_neighborFinset_eq_degree, h]
+  rename_i f
+  let s := univ.filter fun j => table m i j = true
+  let e : (graph m).neighborSet i ≃ ↥s :=
+    { toFun := fun v => ⟨v.val, mem_filter.mpr ⟨mem_univ _,
+          (mem_neighborSet (graph m) i v.val).mp v.property⟩⟩
+      invFun := fun v => ⟨v.val, (mem_neighborSet (graph m) i v.val).mpr
+          (mem_filter.mp v.property).2⟩
+      left_inv := fun _ => Subtype.ext rfl
+      right_inv := fun _ => Subtype.ext rfl }
+  calc
+    (graph m).degree i = @Fintype.card ((graph m).neighborSet i) f := by
+      rw [card_neighborSet_eq_degree]
+    _ = Fintype.card ↥s := Fintype.card_congr e
+    _ = s.card := Fintype.card_coe s
 
 private def Valid (m : Mask) : Prop := (∑ i, deg m i) = 6 ∧ ∀ i, 0 < deg m i
 private instance (m : Mask) : Decidable (Valid m) := by unfold Valid; infer_instance
@@ -199,6 +210,11 @@ example : partition 4 (Real.log 2) cost = 14 ∧
 
 -- At zero energy the entropy is −log 2, but the degree-three coordinate adds log(2!)/2.
 example (β : ℝ) : functional β (fun _ : Fin 3 => 0) ![1/2, 0, 1/2] = -Real.log 2 / 2 := by
-  norm_num [functional, Fin.sum_univ_three, Nat.factorial, one_div, Real.log_inv] <;> ring
+  have hhalf : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [one_div, Real.log_inv]
+  calc
+    _ = Real.log (1 / 2 : ℝ) + Real.log 2 / 2 := by
+      norm_num [functional, Fin.sum_univ_three, Nat.factorial]
+      ring
+    _ = _ := by rw [hhalf]; ring
 
 end BoundedTreeDegreeFourTest
