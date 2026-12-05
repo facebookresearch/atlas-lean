@@ -1,6 +1,6 @@
 # Ehrhart volume upper bound for centered convex bodies
 
-Let $n>0$ and let $K$ be a convex compact subset of $\mathbb R^n$ with nonempty interior. If its barycenter is zero and $\operatorname{int}(K)\cap\mathbb Z^n=\{0\}$, then
+Let $n>0$ and let $K$ be a convex compact subset of $\mathbb R^n$ with nonempty interior. If its barycenter, the Lebesgue set average of the identity on $K$, is zero and $\operatorname{int}(K)\cap\mathbb Z^n=\{0\}$, that is, if $K$ is a [lattice-centered body](is-lattice-centered-body.md), then its normalized volume $V(K)$, the real Lebesgue volume with the unit cube of volume one, satisfies
 
 $$V(K)\le \frac{(n+1)^n}{n!}.$$
 
@@ -8,7 +8,7 @@ Only interior lattice points are excluded; boundary lattice points are not. The 
 
 ## Depends on
 
-- [Lattice-normalized volume and barycenter](lattice-normalized-volume-and-barycenter.md)
+- [Lattice-centered body](is-lattice-centered-body.md)
 
 ## Expansion
 
