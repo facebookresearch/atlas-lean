@@ -10,8 +10,20 @@ module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.LinearAlgebra.PowerSumMatrix
+import Mathlib.Algebra.BigOperators.Intervals
 
 open MathlibExt.LinearAlgebra.PowerSumMatrixWanted
+
+-- At k = 1 only the constant weight remains, giving the triangular sum for all n.
+example (n : ℕ) : ∑ i ∈ Finset.Icc 1 n, (i : ℝ) = (n + 1 : ℝ) * n / 2 := by
+  have h := sum_pow_eq_W_formula n 1 le_rfl
+  simpa [Finset.sum_range_succ, Nat.card_Icc, mul_div_right_comm] using h
+
+-- Check the alternating weights through the top index r = 2, including the odd midpoint.
+example : ∑ i ∈ Finset.Icc 1 (3 : ℕ), (i : ℝ) ^ 4 = 98 := by
+  rw [sum_pow_eq_W_formula 3 4 (by decide)]
+  norm_num [show Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ) by decide, Finset.sum_range_succ,
+    Nat.choose]
 
 -- At the smallest admissible m, both formulas recover the classical trace identities.
 example (M : Matrix (Fin 2) (Fin 2) ℝ) :
