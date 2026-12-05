@@ -29,9 +29,8 @@ point of the replicator equation `xᵢ' = xᵢ ((A x)ᵢ - xᵀ A x)` on the sim
 orbit in the interior of `S₃` other than `z` is the heteroclinic cycle formed by the vertices
 `e₁, e₂, e₃` and the edges joining them, that is, the boundary of `S₃`. This module proves this for
 the solutions on `[0, ∞)` of the library's replicator equation
-(`MathlibExt.Biology.Dynamics.Replicator.IsSolution` with the fitness `y ↦ A y`), in the form of
-the wanted statement it replaces: `∏ᵢ xᵢ(t) → 0`, and every point of the boundary is a cluster
-point of `x(t)` as `t → ∞`.
+(`MathlibExt.Biology.Dynamics.Replicator.IsSolution` with the fitness `y ↦ A y`), in the form
+`∏ᵢ xᵢ(t) → 0` and every point of the boundary is a cluster point of `x(t)` as `t → ∞`.
 
 ## Main definitions
 
@@ -97,49 +96,6 @@ def InBoundary (z : Fin 3 → ℝ) : Prop := IsMixed z ∧ ∃ i, z i = 0
 
 /-! ### The product of the frequencies tends to `0` -/
 
--- For `aᵢ, bᵢ > 0` and `det A ≤ 0`, `lyapunovRate a b` is nonpositive on `S₃`.
-private lemma lyapunovRate_nonpos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
-    (hdet : (rpsMatrix a b).det ≤ 0) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i)
-    (hx1 : ∑ i, x i = 1) : lyapunovRate a b x ≤ 0 :=
-  mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg (by linarith)
-    (sum_div_lyapunovWeight_pos_of_mem ha hb hx0 hx1).le) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-
--- For `aᵢ, bᵢ > 0` and `det A < 0`, `lyapunovRate a b` is negative at every point of `S₃` other
--- than `n / ∑ⱼ nⱼ`.
-private lemma lyapunovRate_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
-    (hdet : (rpsMatrix a b).det < 0) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∑ i, x i = 1)
-    (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) : lyapunovRate a b x < 0 := by
-  have hS := sum_div_lyapunovWeight_pos_of_mem ha hb hx0 hx1
-  obtain ⟨i, hi⟩ : ∃ i, lyapunovPoint a b x i ≠ lyapunovPoint a b (restWeight a b) i := by
-    by_contra h
-    push Not at h
-    exact hne (eq_of_lyapunovPoint_eq ha hb hx1 hS.ne' (funext h))
-  have hQ : 0 < ∑ i, (lyapunovPoint a b x i - lyapunovPoint a b (restWeight a b) i) ^ 2 :=
-    Finset.sum_pos' (fun j _ => sq_nonneg _)
-      ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero (sub_ne_zero.2 hi)⟩
-  have hd : (rpsMatrix a b).det / 2 < 0 := by linarith
-  exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hd hS) hQ
-
--- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, if `lyapunovRate a b` is
--- at most `-c` at all times `s ≥ 0`, then `V(x(s)) - c s` is nondecreasing on `[0, ∞)`.
-private lemma monotoneOn_lyapunovFunction_sub (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
-    {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
-    (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) (c : ℝ)
-    (hc : ∀ s, 0 ≤ s → lyapunovRate a b (x s) ≤ -c) :
-    MonotoneOn (fun s => lyapunovFunction a b (x s) - c * s) (Ici 0) := by
-  have hd : ∀ s, 0 ≤ s → HasDerivAt (fun s => lyapunovFunction a b (x s) - c * s)
-      (-lyapunovRate a b (x s) - c) s := fun s hs => by
-    have := (hasDerivAt_lyapunovFunction ha hb hx hs (hpos s hs)).fun_sub
-      ((hasDerivAt_id' s).const_mul c)
-    convert this using 1
-    simp only [lyapunovRate]
-    ring
-  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs => (hd s (interior_subset hs)).hasDerivWithinAt) fun s hs => ?_
-  have := hc s (interior_subset hs)
-  linarith
-
 -- For `aᵢ, bᵢ > 0` and `det A < 0`, along every solution starting in the interior of `S₃` at a
 -- point other than the interior rest point `z`, `∏ᵢ xᵢ(t) → 0`: `V(x(t))` grows at least linearly,
 -- and `V` is bounded on each compact set `{y ∈ S₃ | ∏ yᵢ ≥ ε}` of the positive orthant.
@@ -160,9 +116,7 @@ private lemma tendsto_prod_of_det_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i
     lyapunovFunction_pos ha hb hx0.1 hx0.2 (hzeq ▸ hne)
   -- `V(x(s))` does not decrease, so the solution stays outside a ball around `z` on which
   -- `V < V(x(0))`.
-  have hmono := monotoneOn_lyapunovFunction_sub ha hb hx hpos 0 fun s hs => by
-    rw [neg_zero]
-    exact lyapunovRate_nonpos ha hb hdet.le (hsimp s hs).1 (hsimp s hs).2
+  have hmono := monotoneOn_lyapunovFunction ha hb hdet.le hx hpos
   obtain ⟨ρ, hρ, hρV⟩ :=
     Metric.continuousAt_iff.1 (continuousAt_lyapunovFunction ha hb hz.1) _ hV0
   have hfar : ∀ s, 0 ≤ s → ρ ≤ ‖x s - z‖ := by
@@ -172,7 +126,6 @@ private lemma tendsto_prod_of_det_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i
     have h1 := hρV (x := x s) (by rwa [dist_eq_norm])
     rw [hVz, Real.dist_eq, sub_zero] at h1
     have h2 := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hs) hs
-    simp only [zero_mul, sub_zero] at h2
     linarith [le_abs_self (lyapunovFunction a b (x s))]
   -- On the points of `S₃` at distance at least `ρ` from `z`, `lyapunovRate a b ≤ -η` for some
   -- `η > 0`.
@@ -185,7 +138,7 @@ private lemma tendsto_prod_of_det_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i
         have hyρ : ρ ≤ ‖y - z‖ := hy.2
         rw [h, ← hzeq, sub_self, norm_zero] at hyρ
         exact hρ.not_ge hyρ)
-  have hlin := monotoneOn_lyapunovFunction_sub ha hb hx hpos η fun s hs => by
+  have hlin := monotoneOn_lyapunovFunction_add ha hb hx hpos (-η) fun s hs => by
     have := hηK (x s) ⟨hsimp s hs, hfar s hs⟩
     simp only [Pi.neg_apply] at this
     linarith
@@ -208,7 +161,7 @@ private lemma tendsto_prod_of_det_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i
   have ht0 : 0 ≤ t := (le_max_left _ _).trans ht
   have htL : (L - lyapunovFunction a b (x 0)) / η + 1 ≤ t := (le_max_right _ _).trans ht
   have hgrow := hlin (mem_Ici.2 le_rfl) (mem_Ici.2 ht0) ht0
-  simp only [mul_zero, sub_zero] at hgrow
+  simp only [mul_zero, add_zero] at hgrow
   have hηt : L - lyapunovFunction a b (x 0) + η ≤ η * t := by
     have := mul_le_mul_of_nonneg_left htL hη.le
     rwa [mul_add, mul_div_cancel₀ _ hη.ne', mul_one] at this
@@ -622,7 +575,7 @@ private lemma exists_pos_le_forall (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     fun i => ?_⟩
   fin_cases i <;> simp
 
--- Near an edge: for `c > 0`, `p, q ≥ c`, `0 ≤ s ≤ M`, `c ≤ M` and `y₁, y₂, y₃ ≥ 0` with
+-- Near an edge: for `c > 0`, `p, q ≥ c`, `s ≤ M`, `c ≤ M` and `y₁, y₂, y₃ ≥ 0` with
 -- `y₁ + y₂ + y₃ = 1` and `y₃ ≤ c / (4 M)`, `p y₁ + q y₂ - s y₃ ≥ c / 2`.
 private lemma edge_rate_arith {c M p q s y₁ y₂ y₃ : ℝ} (hc : 0 < c) (hcM : c ≤ M) (hp : c ≤ p)
     (hq : c ≤ q) (hsM : s ≤ M) (hy₁ : 0 ≤ y₁) (hy₂ : 0 ≤ y₂) (hy₃ : 0 ≤ y₃)
