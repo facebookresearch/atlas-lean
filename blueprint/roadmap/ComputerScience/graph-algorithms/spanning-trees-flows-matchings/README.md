@@ -7,6 +7,7 @@ Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Ka
 - [Gale–Shapley algorithm](gale-shapley-algorithm/README.md)
 - [Integral flows in arc networks](integral-flows-in-arc-networks/README.md)
 - [Kruskal's algorithm](kruskal-s-algorithm/README.md)
+- [Linear constraints for consensus trees](linear-constraints-for-consensus-trees/README.md)
 - [Maximum bipartite matching](maximum-bipartite-matching/README.md)
 - [Minimum-cost flows and residual potentials](minimum-cost-flows-and-residual-potentials/README.md)
 - [Prim's algorithm](prim-s-algorithm/README.md)
