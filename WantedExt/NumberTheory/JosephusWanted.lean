@@ -79,24 +79,4 @@ theorem_wanted infinite_fixedPoints (k : ℕ) (hk : 2 ≤ k) :
     {n : ℕ | MetaMathlibExt.josephus k n = n}.Infinite
 
 
-/-- **Corollary 11** (first two formulas): for `k ≥ 2` and a low extremal point `ň ≥ 2k - 3`, with
-`ř = ň mod (k - 1)` and `č = 1` if `ř < J_k(ň)`, else `0`, the next low extremal
-point is `ň' = (kň - ř)/(k - 1) - č + 1`, with
-`J_k(ň') = k - ň' + J_k(ň) + k⌊(ň - J_k(ň))/(k - 1)⌋`. The corollary's last
-formula is omitted: false as printed (`k = 2`, `ň = 1`, `n = 2`).
-
-Source: Yunier Bello-Cruz and Roy Quintero-Contreras,
-"Analytical Study and Efficient Evaluation of the Josephus
-Function", Journal of Integer Sequences 27 (2024), Article
-24.3.8, Corollary 11. -/
-theorem_wanted josephus_next_low_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 * k - 3 ≤ ne)
-    (hl : IsLowExtremal k ne) :
-    let r := ne % (k - 1)
-    let c : ℕ := if r < MetaMathlibExt.josephus k ne then 1 else 0
-    let ne' := (k * ne - r) / (k - 1) - c + 1
-    ne < ne' ∧ IsLowExtremal k ne' ∧ (∀ m, ne < m → m < ne' → ¬ IsLowExtremal k m) ∧
-      (MetaMathlibExt.josephus k ne' : ℤ) =
-        (k : ℤ) - ne' + MetaMathlibExt.josephus k ne +
-          k * (((ne : ℤ) - MetaMathlibExt.josephus k ne) / ((k : ℤ) - 1))
-
 end MathlibExt.NumberTheory.JosephusWanted

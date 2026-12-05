@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/ZeroNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "2de0cb03c5a0f004d9ce65e8f702f4419b7b0259b163c9ca5742c4a56d877aad",
+      "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Correct the module summary to distinguish derivation only in the first variable from naturality in both variables. The second variable remains a parameter category. All declaration statements, proof bodies, universes, hypotheses, settings and noncomment Lean tokens are unchanged. Remove the duplicate finite-colimit-restricted forward degree-zero law and use the original augmentation naturality law directly at the inverse and bifunctor callers; those distinct comparisons retain their hypotheses. The inverse comparison proof applies the existing augmentation naturality as an explicitly typed equation under inverse composition.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "44e9868d4a76d3a757ff1a265d7fe3f90c959dfab9fe7a8b03654ed7b2941e42"
+    }
+  ]
+}

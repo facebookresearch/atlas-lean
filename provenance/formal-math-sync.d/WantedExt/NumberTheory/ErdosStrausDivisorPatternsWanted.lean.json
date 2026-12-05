@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosStrausDivisorPatternsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fd145462795776f55835d1f5cdc648b34e74895ad6fae93c31b19d5da62fd22f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: Keep the restated necessary conditions here after moving the type I sufficient divisor criterion to MathlibExt with its full name and statement preserved. Also: Re-export erdosStraus_typeI_of_dvd_sq from this module. Also: Move the type I necessary divisor criterion to MathlibExt/NumberTheory/ErdosStrausDivisorPatterns.lean when it was proved, with its full name and statement preserved; the type II necessary criterion stays here. Also: Retire only the proved type II necessary divisor criterion, preserving the source context and re-exporting it through the existing public import.", "upstream_sha256": "37f75686b00a4ca1812bb173bb402d3db381f1e20b3a0b63c14180e8550517cb"}
+  ]
+}

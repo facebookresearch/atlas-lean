@@ -11,14 +11,16 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Nat.Sqrt
 import Mathlib.Tactic.Linarith
 
 /-!
-# A square-order family for Erdős Problem 133
+# The order of the least maximum degree in Erdős Problem 133
 
 On pairs of elements of `Bool × Fin k`, pull back the Boolean matching along each projection.
 Take the union of the two pullbacks and keep only edges that change both coordinates. Two flips
@@ -26,19 +28,40 @@ in the same coordinate return to the original value, which rules out triangles. 
 if two vertices share a coordinate, flip it and choose a block avoiding both of their values in
 the other coordinate. Two nonadjacent vertices sharing neither coordinate have a common
 neighbour by taking one matched coordinate from each endpoint.
-Each neighbourhood is the union of two strips meeting in one vertex. This gives graphs of
-order `(2 * k)^2` and degree `4 * k - 3`, enough to refute the second question without needing
-constructions at all large orders.
+Each neighbourhood is the union of two strips meeting in one vertex, giving order
+`(2 * k)^2` and degree `4 * k - 3`. Adding at most one independent twin per base vertex
+covers the orders from `4 * k ^ 2` through `8 * k ^ 2` for `2 ≤ k`. The intervals for
+successive `k` overlap starting at `k = 3`, covering every order `n ≥ 36`. The `k = 2`
+interval ends at `32`, so it does not cover orders `33` through `35`. The lower bound counts
+the vertices reachable from a fixed vertex in at most two steps.
+
+The first question is expressed as two-sided bounds for every sufficiently large order instead
+of defining the extremal function `f`. The edge-or-common-neighbour condition on distinct
+vertices expresses diameter at most two. For a triangle-free graph on `n ≥ 3` vertices it
+expresses diameter exactly two: the graph is not complete, so some pair is not adjacent.
 
 ## References
 
-- T. F. Bloom, *Erdős Problems*, Problem #133, second question.
-  https://www.erdosproblems.com/133
-- David Hanson and Kathy Seyffarth, *k-saturated graphs of prescribed maximum degree*,
-  Congr. Numer. 44 (1984), 169–182 (the historical upper bound).
-- The square-order mathematical construction is recorded in `Erdos133.lean`, section
-  “The fixed-point-free involution construction”, in `plby/lean-proofs` at commit
-  `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
+- P. Erdős, *Some old and new problems in various branches of combinatorics*,
+  Discrete Math. 165–166 (1997), 227–231. https://doi.org/10.1016/S0012-365X(96)00173-2
+- T. F. Bloom, *Erdős Problems*, Problem #133, https://www.erdosproblems.com/133.
+- UnsolvedMath record UM-30006734 (`EP-133`), dataset `ulamai/UnsolvedMath` v1.8.0.
+  https://huggingface.co/datasets/ulamai/UnsolvedMath/tree/d371ee917ac9647fbb06cd6fc529deec6f3dda82
+- Compare Formal Conjectures, `FormalConjectures/ErdosProblems/133.lean`,
+  `Erdos133.erdos_133.variants.isTheta`, which states the order of growth using `f` and
+  `G.diam = 2`. No code from Formal Conjectures is imported.
+  https://github.com/google-deepmind/formal-conjectures/blob/c6ed9003eae3683c41ecf9834e6c5f5d44d1b48d/FormalConjectures/ErdosProblems/133.lean
+- D. Hanson and K. Seyffarth, *k-saturated graphs of prescribed maximum degree*,
+  Proc. 13th Manitoba Conf. on Numerical Mathematics and Computing (Winnipeg, 1983),
+  Congr. Numer. 42 (1984), MR 753499, Zbl 0544.05039. https://zbmath.org/3865320
+- Z. Füredi and Á. Seress, *Maximal triangle-free graphs with restrictions on the degrees*,
+  J. Graph Theory 18 (1994), 11–24. https://doi.org/10.1002/jgt.3190180103
+- The square-order construction and the first-question proof follow the mathematical arguments
+  in `plby/lean-proofs` at commit `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`:
+  “The fixed-point-free involution construction” for the base graph, “The Moore lower bound”
+  for the two-step count, and “A controlled vertex duplication” and
+  “An upper-bound model at every sufficiently large order” for the upper bound.
+  The duplication is expressed here by reduction modulo the base order rather than a sum type.
   https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos133.lean
 -/
 
@@ -193,6 +216,113 @@ public theorem flipGrid_ncard_neighborSet {k : ℕ} (x : (Bool × Fin k) × (Boo
   have hk := x.1.2.isLt
   omega
 
+-- In the order interval [m, 2m], reduction modulo m keeps every base vertex and adds at most
+-- one extra copy. The quotient distinguishes the two copies.
+private def twinProjection {n m : ℕ} (hm : 0 < m) (x : Fin n) : Fin m :=
+  ⟨x.val % m, Nat.mod_lt _ hm⟩
+
+private theorem twinProjection_surjective {n m : ℕ} (hm : 0 < m) (hmn : m ≤ n) :
+    Function.Surjective (twinProjection (n := n) hm) := by
+  intro v
+  exact ⟨⟨v.val, v.isLt.trans_le hmn⟩, Fin.ext (Nat.mod_eq_of_lt v.isLt)⟩
+
+private theorem card_twinProjection_le {n m : ℕ} (hm : 0 < m) (hnm : n ≤ 2 * m)
+    (s : Finset (Fin n)) (t : Finset (Fin m))
+    (h : Set.MapsTo (twinProjection (n := n) hm) (↑s) (↑t)) :
+    s.card ≤ 2 * t.card := by
+  let f (v : Fin n) : Fin m × Fin 2 :=
+    (twinProjection hm v, ⟨v.val / m, (Nat.div_lt_iff_lt_mul hm).2 (v.isLt.trans_le hnm)⟩)
+  have hinj : Function.Injective f := by
+    intro x y hxy
+    have hmod := congrArg (fun p : Fin m × Fin 2 => p.1.val) hxy
+    have hdiv := congrArg (fun p : Fin m × Fin 2 => p.2.val) hxy
+    change x.val % m = y.val % m at hmod
+    change x.val / m = y.val / m at hdiv
+    apply Fin.ext
+    rw [← Nat.div_add_mod x.val m, hdiv, hmod, Nat.div_add_mod]
+  calc
+    s.card ≤ (t ×ˢ (Finset.univ : Finset (Fin 2))).card := by
+      apply Finset.card_le_card_of_injOn f _ hinj.injOn
+      intro v hv
+      exact Finset.mem_product.mpr ⟨h hv, Finset.mem_univ _⟩
+    _ = 2 * t.card := by simp [Finset.card_product, Nat.mul_comm]
+
+/-- **The Boolean flip construction with independent twins.** For `2 ≤ k` and
+`4 * k ^ 2 ≤ n ≤ 8 * k ^ 2`, adding at most one independent twin per base vertex gives a
+triangle-free graph on `n` vertices of diameter at most two and maximum degree at most
+`2 * (4 * k - 3)`. -/
+public theorem exists_flipGrid_with_twins {k n : ℕ} (hk : 2 ≤ k)
+    (hlo : 4 * k ^ 2 ≤ n) (hhi : n ≤ 8 * k ^ 2) :
+    ∃ G : SimpleGraph (Fin n), G.CliqueFree 3 ∧
+      (∀ x y, x ≠ y → G.Adj x y ∨ ∃ z, G.Adj x z ∧ G.Adj z y) ∧
+      ∀ v, (G.neighborSet v).ncard ≤ 2 * (4 * k - 3) := by
+  classical
+  let m := 4 * k ^ 2
+  have hm : 0 < m := by dsimp [m]; positivity
+  have hnm : n ≤ 2 * m := by simpa [m, ← Nat.mul_assoc] using hhi
+  let e : Fin m ≃ (Bool × Fin k) × (Bool × Fin k) :=
+    (Fintype.equivFinOfCardEq (by
+      simp only [Fintype.card_prod, Fintype.card_bool, Fintype.card_fin, m]
+      ring)).symm
+  let π : Fin n → Fin m := twinProjection hm
+  let H := (flipGrid k).comap e
+  have hfree : H.CliqueFree 3 :=
+    (flipGrid_cliqueFree k).comap ⟨(Iso.comap e (flipGrid k)).toCopy⟩
+  refine ⟨H.comap π, ?_, ?_, ?_⟩
+  · intro s hs
+    obtain ⟨x, y, z, hxy, hxz, hyz, -⟩ := is3Clique_iff.mp hs
+    exact hfree _ (is3Clique_triple_iff.mpr
+      ⟨comap_adj.mp hxy, comap_adj.mp hxz, comap_adj.mp hyz⟩)
+  · intro x y _
+    -- The base property includes equal images, so a pair of twins also has a common neighbour.
+    rcases flipGrid_adj_or_exists_common_neighbor hk (e (π x)) (e (π y)) with h | ⟨z, hx, hy⟩
+    · exact Or.inl h
+    · obtain ⟨w, hw⟩ := twinProjection_surjective hm hlo (e.symm z)
+      have hew : e (π w) = z := by simp [π, hw]
+      exact Or.inr ⟨w, by simpa only [comap_adj, H, hew] using hx,
+        by simpa only [comap_adj, H, hew] using hy⟩
+  · intro v
+    have hdegree : (H.neighborFinset (π v)).card = 4 * k - 3 := by
+      rw [card_neighborFinset_eq_degree, ← (Iso.comap e (flipGrid k)).degree_eq (π v),
+        ← ncard_neighborSet, Iso.comap_apply, flipGrid_ncard_neighborSet]
+    rw [ncard_neighborSet, ← card_neighborFinset_eq_degree, ← hdegree]
+    apply card_twinProjection_le hm hnm
+    intro w hw
+    exact (mem_neighborFinset _ _ _).mpr (comap_adj.mp ((mem_neighborFinset _ _ _).mp hw))
+
+-- A vertex, its neighbours, and their neighbours cover the graph. Counting with repetition
+-- gives a sufficient bound without needing to subtract the edge back to the starting vertex.
+private theorem card_le_twoStep_degree_bound {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (v : Fin n)
+    (hdiam : ∀ x y, x ≠ y → G.Adj x y ∨ ∃ z, G.Adj x z ∧ G.Adj z y) :
+    n ≤ 1 + G.maxDegree + G.maxDegree ^ 2 := by
+  let s := G.neighborFinset v
+  let t := s.biUnion (fun w => G.neighborFinset w)
+  have hcover : (Finset.univ : Finset (Fin n)) = insert v (s ∪ t) := by
+    ext w
+    simp only [Finset.mem_univ, true_iff, Finset.mem_insert, Finset.mem_union]
+    by_cases h : v = w
+    · exact Or.inl h.symm
+    right
+    rcases hdiam v w h with h | ⟨z, hz, hzw⟩
+    · exact Or.inl ((G.mem_neighborFinset v w).mpr h)
+    · exact Or.inr (Finset.mem_biUnion.mpr
+        ⟨z, (G.mem_neighborFinset v z).mpr hz, (G.mem_neighborFinset z w).mpr hzw⟩)
+  have hs : s.card ≤ G.maxDegree := G.degree_le_maxDegree v
+  have ht : t.card ≤ G.maxDegree ^ 2 := by
+    calc
+      t.card ≤ ∑ w ∈ s, (G.neighborFinset w).card := Finset.card_biUnion_le
+      _ ≤ ∑ _w ∈ s, G.maxDegree := Finset.sum_le_sum fun w _ => G.degree_le_maxDegree w
+      _ = s.card * G.maxDegree := by simp
+      _ ≤ G.maxDegree ^ 2 := by simpa only [pow_two] using Nat.mul_le_mul_right G.maxDegree hs
+  calc
+    n = (insert v (s ∪ t)).card := by rw [← hcover, Finset.card_univ, Fintype.card_fin]
+    _ ≤ 1 + (s.card + t.card) := by
+      have hi := Finset.card_insert_le v (s ∪ t)
+      have hu := Finset.card_union_le s t
+      omega
+    _ ≤ 1 + G.maxDegree + G.maxDegree ^ 2 := by omega
+
 end MathlibExt.GraphTheory
 
 namespace MathlibExt.GraphTheory.TriangleFreeDiameterTwoDegreeErdosProblem133Wanted
@@ -215,6 +345,10 @@ end
 /-- **Refutation of Erdős Problem 133, second question.** There is a real `K` such that for
 arbitrarily large `n` some triangle-free graph on `n` vertices has diameter at most two and
 all its degrees are strictly less than `K * √n`.
+
+The negative answer is due to D. Hanson and K. Seyffarth (1984, cited above): their triangle-free
+graphs of diameter at most two have maximum degree `O(√n)`, and Bloom records their bound as
+`√2 + o(1)` times `√n`.
 
 Source: T. F. Bloom, *Erdős Problems*, Problem #133, second question,
 https://www.erdosproblems.com/133. -/
@@ -252,5 +386,83 @@ public theorem triangleFreeDiameterTwoDegreeSuperSqrt_refuted :
   rw [hsqrt] at hv
   have hk' : (0 : ℝ) < k := by exact_mod_cast (show 0 < k by omega)
   linarith
+
+@[expose] public section
+
+/-- Erdős Problem 133, first question (order of growth): `f(n) = Θ(√n)`, where `f(n)` is the least
+maximum degree of a triangle-free graph on `n` vertices with diameter `2`; that is, there are
+`c, C > 0` such that for all large `n` every triangle-free graph on `n` vertices in which any two
+distinct vertices are adjacent or have a common neighbour has a vertex of degree at least `c √n`,
+and some such graph has all degrees at most `C √n`. -/
+def triangleFreeDiameterTwoDegreeOrderSqrt : Prop :=
+  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    (∀ G : SimpleGraph (Fin n), G.CliqueFree 3 →
+      (∀ x y, x ≠ y → G.Adj x y ∨ ∃ z, G.Adj x z ∧ G.Adj z y) →
+        ∃ v, c * Real.sqrt n ≤ (G.neighborSet v).ncard) ∧
+    ∃ G : SimpleGraph (Fin n), G.CliqueFree 3 ∧
+      (∀ x y, x ≠ y → G.Adj x y ∨ ∃ z, G.Adj x z ∧ G.Adj z y) ∧
+        ∀ v, ((G.neighborSet v).ncard : ℝ) ≤ C * Real.sqrt n
+
+end
+
+/-- **The least maximum degree is of order `√n` (Erdős Problem 133, first question).**
+There exist `c, C > 0` such that `c * √n ≤ f(n) ≤ C * √n` for every sufficiently large
+order `n`. The proof takes `c = 1 / 2`, `C = 4`, and `36` as the threshold.
+
+Source: T. F. Bloom, *Erdős Problems*, Problem #133, first question,
+https://www.erdosproblems.com/133, following Erdős's 1997 paper. Bloom records the Moore
+bound `n ≤ d ^ 2 + 1` for maximum degree `d`, which gives `f(n) ≥ (1 - o(1)) * √n`, and
+attributes sharper upper estimates to Hanson–Seyffarth (`√2 + o(1)` times `√n`) and
+Füredi–Seress (`2 / √3 + o(1)` times `√n`). The pinned `plby/lean-proofs` formalization
+cited above proves `√n - 1 ≤ f(n) ≤ 4 * √n` for `n ≥ 64` in `erdos133_two_sided`. -/
+public theorem triangleFreeDiameterTwoDegreeOrderSqrt_holds :
+    triangleFreeDiameterTwoDegreeOrderSqrt := by
+  classical
+  refine ⟨1 / 2, 4, by norm_num, by norm_num, eventually_atTop.mpr ⟨36, ?_⟩⟩
+  intro n hn
+  constructor
+  · intro G _ hdiam
+    let v₀ : Fin n := ⟨0, by omega⟩
+    let : Nonempty (Fin n) := ⟨v₀⟩
+    have hcard := card_le_twoStep_degree_bound G v₀ hdiam
+    have hD : 1 ≤ G.maxDegree := by
+      by_contra! h
+      have hzero : G.maxDegree = 0 := by omega
+      simp [hzero] at hcard
+      omega
+    obtain ⟨v, hv⟩ := G.exists_maximal_degree_vertex
+    have hcard' : (n : ℝ) ≤ 1 + (G.maxDegree : ℝ) + (G.maxDegree : ℝ) ^ 2 := by
+      exact_mod_cast hcard
+    have hD' : (1 : ℝ) ≤ G.maxDegree := by exact_mod_cast hD
+    have hsq : (G.maxDegree : ℝ) ≤ (G.maxDegree : ℝ) ^ 2 := by
+      simpa only [pow_two, one_mul] using
+        mul_le_mul_of_nonneg_right hD' (show (0 : ℝ) ≤ G.maxDegree by positivity)
+    have hsqrt : Real.sqrt n ≤ 2 * (G.maxDegree : ℝ) :=
+      Real.sqrt_le_iff.mpr ⟨by positivity, by nlinarith⟩
+    refine ⟨v, ?_⟩
+    rw [ncard_neighborSet, ← hv]
+    linarith
+  · -- From `k = 3` onward, the intervals for consecutive values of `k` overlap.
+    let k := (n / 4).sqrt
+    have hk : 3 ≤ k := Nat.le_sqrt'.mpr (by dsimp; omega)
+    have hlo : 4 * k ^ 2 ≤ n := by
+      have h := Nat.sqrt_le' (n / 4)
+      change k ^ 2 ≤ n / 4 at h
+      omega
+    have hhi : n ≤ 8 * k ^ 2 := by
+      have h := Nat.lt_succ_sqrt' (n / 4)
+      change n / 4 < (k + 1) ^ 2 at h
+      have hnext : n < 4 * (k + 1) ^ 2 := by omega
+      have hgap : 4 * (k + 1) ^ 2 ≤ 8 * k ^ 2 := by
+        have hmul := Nat.mul_le_mul_right k hk
+        nlinarith
+      exact hnext.le.trans hgap
+    obtain ⟨G, hfree, hdiam, hdegree⟩ := exists_flipGrid_with_twins (by omega : 2 ≤ k) hlo hhi
+    refine ⟨G, hfree, hdiam, fun v => ?_⟩
+    have hlo' : 4 * (k : ℝ) ^ 2 ≤ n := by exact_mod_cast hlo
+    have hsqrt : 2 * (k : ℝ) ≤ Real.sqrt n := Real.le_sqrt_of_sq_le (by nlinarith)
+    have hdegree' : ((G.neighborSet v).ncard : ℝ) ≤ 8 * (k : ℝ) := by
+      exact_mod_cast (show (G.neighborSet v).ncard ≤ 8 * k from (hdegree v).trans (by omega))
+    linarith
 
 end MathlibExt.GraphTheory.TriangleFreeDiameterTwoDegreeErdosProblem133Wanted

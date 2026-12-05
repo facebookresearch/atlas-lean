@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedMarkovUniquenessStep.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b3ef4803f65f8f4b9e1c4665967fbcdbdb175741a10c0ce87551046a61e2ac78", "rationale": "Moved `IsGenCohnTriple.step` from WantedExt/NumberTheory/GeneralizedMarkovUniquenessWanted.lean when it was proved, preserving its name and statement; it uses `genCohnS` and `IsGenCohnTriple` from MathlibExt/NumberTheory/GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree.lean. Also: the module now only re-exports `IsGenCohnTriple.step`, which is proved beside the child lemmas in MathlibExt/NumberTheory/GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree.lean. Also: Prove the same-path association of the narrow Cohn and Markov trees from their wide-tree correspondence."}
+  ]
+}
