@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/LocallyIntegerPolynomialDensityOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8b6e0d2926ff2342880856d4596424ecee9eb15258f6a1b189eb4bfcd1f30202", "rationale": "Prove lip_sheaf_densityOne_int in its own module, preserving the original name, type and docstring from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean, including its pending docstring backport."}
+    {"path": "MathlibExt/Algebra/LocallyIntegerPolynomialDensityOne.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "212e37490b6b80ef6395d817faa3169cd92b9ee9d93de9da6737c003a209a44f", "rationale": "Prove lip_sheaf_densityOne_int in its own module, preserving the original name, type and docstring from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean, including its pending docstring backport. Also: Use the public two-set gluing criterion through an ordinary proof-only import."}
   ]
 }
