@@ -25718,6 +25718,7 @@
   "CSLibExt/Computability/Languages/ContextFree/CompositionalMeaning": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Meanings of the two fragment parses"},
   "CSLibExt/Computability/Languages/ContextFree/Probabilistic": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Probabilistic context-free grammars: the inside recurrence"},
   "CSLibExt/Computability/Languages/ContextFree/TerminalCoding": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Terminal-word coding of encoded context-free grammars"},
+  "CSLibExt/Computability/Languages/ContextFreeHypergrammar": {"to": "TheoryOfComputation/context-free-languages", "title": "Context-free hypergrammars"},
   "CSLibExt/Computability/Complexity/QMA/BlockEigenbasis": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "CSLibExt/Computability/Complexity/QMA/BoundedDegreeLocalHamiltonian": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Local Hamiltonian problem"},
   "CSLibExt/Computability/Complexity/QMA/Definitions": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Local Hamiltonian problem"},
