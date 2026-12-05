@@ -1,0 +1,14 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalClosedPrefixOccurrences.lean",
+    "MathlibExt/CategoryTheory/SmallObject/NormalizedOriginalCellIntoBlock.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalPrependedClosedPrefix.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalPrependedClosedPrefixClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19832",
+  "source_credit": "Original Formal-Math cellular history and normalization contributors.",
+  "adaptation": "Use the receiving closed prefix and normalized attachment records to compare the actual root and cell maps directly into the cutoff, before the suffix.",
+  "validation": "Three focused Lean 4.36 producers and an importing client; seven standard-only declaration axiom readbacks."
+}
