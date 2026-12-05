@@ -16,24 +16,36 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! # The reserves `v₂` and `v₃` in Jin et al.'s four-buyer instance
 
-Jin, Lu, Tang and Xiao report `AR ≈ 1.0000` for their four-buyer instance, the best of the
-three candidate reserves `v₁ = 1.8512`, `v₂ = 0.9700`, `v₃ = 0.7231`. The candidate `v₁` earns
+Jin, Lu, Tang and Xiao report "`AR(vᵢ) ≈ 1.0000` for each `i ∈ {0, 1, 2, 3}`, and thus
+`AR ≈ 1.0000`" for their four-buyer instance (proof of Theorem 3), at the tops `v₀ = ∞`,
+`v₁ = 1.8512`, `v₂ = 0.9700` and `v₃ = 0.7231`. The candidate `v₁` earns
 the rational `5568713891 / 5568750000 ≈ 0.9999935` (`jinFour_reserveRevenue_v₁`). This file
-computes the other two exactly, as closed forms with logarithms of rationals, by the layer-cake
-formula of Jin et al., Lemma 7 (`anonymousReserveRevenue_eq`), and brackets them:
+computes the other two exactly, as closed forms with logarithms of rationals, and brackets them.
+It uses the layer-cake formula `AR(r) = r P(H ≥ r) + ∫_r^∞ P(S > t) dt` for a reserve `r ≥ 0`,
+with `H` the highest and `S` the second-highest value (`anonymousReserveRevenue_eq`). This is
+the form of the proof of Jin et al., Lemma 7. The lemma itself prints the first term as
+`r (1 - D₁(r)) = r P(H > r)`, which differs at an atom of `H` at `r`: at `r = v₃` the last buyer's
+value is exactly `v₃`, so `P(H ≥ v₃) = 1` while `P(H > v₃) < 1`.
 
 * `jinFour_reserveRevenue_v₂_eq`, `jinFour_reserveRevenue_v₂_mem`: the reserve `v₂` earns
   `v₂ (1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂))) + c log z`, in `(0.9999901, 0.9999902)`;
 * `jinFour_reserveRevenue_v₃_eq`, `jinFour_reserveRevenue_v₃_mem`: the reserve `v₃` earns
-  `v₃ - Σ Aᵢ log zᵢ + c log z`, in `(1.0000063, 1.0000064)`.
+  `v₃ - Σ_{i=0}^{2} Aᵢ log zᵢ + c log z`, in `(1.0000063, 1.0000064)`.
 
-So all three candidate reserves round to the published `1.0000`, the best of them is `v₃`, and
-the anonymous reserve benchmark is strictly above `1` (`jinFour_one_lt_reserveBenchmark`). That
-no reserve outside the three candidates earns more (Jin et al., Lemma 9) is not proved here; the
-grid certificate bounds every reserve `r ≥ 0` by `1.002` (`jinFour_reserveRevenue_le`).
+Here `r₀ = 1` (the scale of `TRI(∞)`), `r₁ = 1688063 / 2213125` and `r₂ = 297693 / 193100` are the
+scales of the two triangular buyers, `c = r₁ / (r₁ - 1) = -1688063 / 525062`,
+`z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1)) = 13667206707 / 14245562500`,
+`zᵢ = (v₃ + rᵢ) / (v₂ + rᵢ)`, and `Aᵢ` are the partial-fraction coefficients of `jinFourLow`, the
+tail of the second-highest value for `v₃ < t < v₂`.
 
-The logarithms are bracketed by their Taylor series at `1` with ten terms and an explicit
-remainder (`log_mem_taylor_ten`).
+So the three finite candidate reserves round to the published `1.0000`, the best of these three
+is `v₃`, and the anonymous reserve benchmark is at least `1.0000063`, strictly above `1`
+(`jinFour_one_lt_reserveBenchmark`). That no reserve outside the three candidates earns more
+(Jin et al., Lemma 9) is not proved here, so the benchmark is bracketed, not computed; the grid
+certificate bounds every reserve `r ≥ 0` by `1.002` (`jinFour_reserveRevenue_le`).
+
+The logarithms are bracketed by their Taylor polynomials at `1` with ten terms and a bound on
+the absolute error (`log_mem_taylor_ten`).
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3 and Lemma 7 of the
@@ -52,7 +64,9 @@ section LayerCake
 variable {n : ℕ} [Nonempty (Fin n)]
 
 omit [Nonempty (Fin n)] in
-/-- The sale probability of a positive reserve, as a real number. -/
+/-- For probability laws `μ i` and a reserve `r > 0`, the inclusive sale probability is
+`P(r ≤ highestBid) = 1 - ∏ i, μ i (Iio r)`, a tie at the reserve buying, under the product law
+`Measure.pi μ`, written as `ENNReal.ofReal` of a real number. -/
 theorem pi_le_highestBid_eq_ofReal (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
     {r : ℝ} (hr : 0 < r) :
     Measure.pi μ {b | r ≤ highestBid b} = ENNReal.ofReal (1 - ∏ i, (μ i).real (Iio r)) := by
@@ -62,7 +76,15 @@ theorem pi_le_highestBid_eq_ofReal (μ : Fin n → Measure ℝ) [∀ i, IsProbab
   congr 1
   exact Finset.prod_congr rfl fun i _ => (ofReal_measureReal (measure_ne_top _ _)).symm
 
-/-- The revenue of a reserve from its sale probability and the integral of the tail. -/
+/-- For probability laws `μ i` with `secondHighestBid ≤ K` almost surely and a reserve `r ≥ 0`:
+if `P(r ≤ highestBid) = ofReal s` with `s ≥ 0`, and `∫⁻ t in Ioi r, P(t < secondHighestBid) =
+ofReal I` with `I ≥ 0`, then the expected receipt of the second-price auction with reserve `r` is
+`r s + I`. The sale probability is inclusive and the tail of the second-highest value is
+strict, as in the proof of Lemma 7 of Jin, Lu, Tang and Xiao; the lemma as printed has the
+strict sale probability `1 - D₁(r)`, which differs when the highest value has an atom at `r`.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §4, proof of Lemma 7, credited there to
+Cesa-Bianchi et al. The proof counts ties at the reserve as sales. -/
 theorem integral_reserveReceipt_eq_of_layers (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {K r s I : ℝ}
     (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ K) (hr : 0 ≤ r)
@@ -78,7 +100,8 @@ theorem integral_reserveReceipt_eq_of_layers (μ : Fin n → Measure ℝ)
 
 end LayerCake
 
-/-- A lower integral over an open interval of a continuous nonnegative function. -/
+/-- For `a ≤ b` and `f` continuous on `[a, b]` and nonnegative on `(a, b)`, the lower integral
+`∫⁻ t in Ioo a b, ofReal (f t)` equals `ofReal (∫ t in a..b, f t)`. -/
 theorem lintegral_Ioo_ofReal_eq {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) (h0 : ∀ t ∈ Ioo a b, 0 ≤ f t) :
     ∫⁻ t in Ioo a b, ENNReal.ofReal (f t) = ENNReal.ofReal (∫ t in a..b, f t) := by
@@ -86,13 +109,15 @@ theorem lintegral_Ioo_ofReal_eq {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     ((ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall h0)),
     intervalIntegral.integral_of_le hab, integral_Ioc_eq_integral_Ioo]
 
-/-- Split a lower integral over `(a, ∞)` at `c ≥ a`; the point `c` is null. -/
+/-- For `a ≤ c`, `∫⁻ t in Ioi a, g t = ∫⁻ t in Ioo a c, g t + ∫⁻ t in Ioi c, g t`: the point `c`
+is null for the Lebesgue measure. -/
 theorem setLIntegral_Ioi_split (g : ℝ → ℝ≥0∞) {a c : ℝ} (hac : a ≤ c) :
     ∫⁻ t in Ioi a, g t = (∫⁻ t in Ioo a c, g t) + ∫⁻ t in Ioi c, g t := by
   rw [← Ioc_union_Ioi_eq_Ioi hac, lintegral_union measurableSet_Ioi Ioc_disjoint_Ioi_same,
     setLIntegral_congr Ioo_ae_eq_Ioc.symm]
 
-/-- The logarithm of `y ∈ (0, 1]` within the ten-term Taylor remainder `(1 - y)¹¹ / y`. -/
+/-- For `0 < y ≤ 1`, put `P = -Σ_{i=1}^{10} (1 - y)ⁱ / i`. Then `P - (1 - y)¹¹ / y ≤ log y` and
+`log y ≤ P + (1 - y)¹¹ / y`; the term `(1 - y)¹¹ / y` bounds the absolute error `|log y - P|`. -/
 theorem log_mem_taylor_ten {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) :
     -(∑ i ∈ Finset.range 10, (1 - y) ^ (i + 1) / (i + 1)) - (1 - y) ^ 11 / y ≤ Real.log y ∧
       Real.log y ≤ -(∑ i ∈ Finset.range 10, (1 - y) ^ (i + 1) / (i + 1)) + (1 - y) ^ 11 / y := by
@@ -104,13 +129,27 @@ theorem log_mem_taylor_ten {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) :
 
 /-! ## The four-buyer tails -/
 
-/-- Partial fractions of the tail below `v₂`: `(e₂ t + e₃) / ((t + 1)(t + r₁)(t + r₂))`. -/
+/-- The rational function `Σ_{i=0}^{2} Aᵢ / (t + rᵢ)` with `r₀ = 1`, `r₁ = 1688063 / 2213125`,
+`r₂ = 297693 / 193100`, `A₀ = 984796785925 / 54917809766`,
+`A₁ = -1398542477521541417 / 174775736790655150` and
+`A₂ = -345727658664331812 / 34815542999007725`: for `t > 0` it is
+`(e₂ t + e₃) / ((t + 1)(t + r₁)(t + r₂))`, where `e₂ = r₁ + r₂ + r₁ r₂` and `e₃ = r₁ r₂`
+(`jinFourLow_eq`). It is defined for every real `t`: each summand whose denominator is zero is
+assigned the value zero, and the other summands are kept, so at `t = -1` the value is
+`A₁ / (r₁ - 1) + A₂ / (r₂ - 1)`. For `v₃ = 0.7231 < t < v₂ = 0.9700` it is the tail
+`P(t < secondHighestBid)` of the four-buyer instance (`jinFour_secondTail_low`); it is not the
+tail at `t = 1/2` (the last buyer, of value `v₃`, then always exceeds `t`) or at `t = v₂`. -/
 noncomputable def jinFourLow (t : ℝ) : ℝ :=
   984796785925 / 54917809766 / (t + 1) +
     -1398542477521541417 / 174775736790655150 / (t + 1688063 / 2213125) +
       -345727658664331812 / 34815542999007725 / (t + 297693 / 193100)
 
-/-- The tail between `v₂` and `v₁`: only buyers `0` and `1` can exceed `t`. -/
+/-- The rational function `r₁ / ((t + 1)(t + r₁))` with `r₁ = 1688063 / 2213125`, defined for every
+real `t`: a quotient with denominator zero is assigned the value zero, so the value at `t = -1`
+and at `t = -r₁` is `0`. For `0.9700 ≤ t < 1.8512` it is the strict tail
+`P(t < secondHighestBid)` of the instance, where only buyers `0` and `1` can exceed `t`
+(`jinFour_secondTail_mid`); at `t = v₁` the tail is
+`0` (`jinFour_secondTail_high`) while this function is positive. -/
 noncomputable def jinFourMid (t : ℝ) : ℝ :=
   1688063 / 2213125 / ((t + 1) * (t + 1688063 / 2213125))
 
@@ -174,7 +213,8 @@ private theorem jinFour_second_expand (g : Fin 4 → ℝ) :
     Finset.prod_singleton]
   ring
 
-/-- The tail of the second-highest value strictly between `v₃` and `v₂`. -/
+/-- For `0.7231 < t < 0.9700`, the tail of the second-highest value under the four-buyer law is
+`P(t < secondHighestBid) = ofReal (jinFourLow t)`. -/
 theorem jinFour_secondTail_low {t : ℝ} (h3 : 7231 / 10000 < t) (h2 : t < 97 / 100) :
     Measure.pi jinFourLaws {b | t < secondHighestBid b} = ENNReal.ofReal (jinFourLow t) := by
   have ht : 0 < t := lt_trans (by norm_num) h3
@@ -189,7 +229,9 @@ theorem jinFour_secondTail_low {t : ℝ} (h3 : 7231 / 10000 < t) (h2 : t < 97 / 
   field_simp
   ring
 
-/-- The tail of the second-highest value strictly between `v₂` and `v₁`. -/
+/-- For `0.9700 ≤ t < 1.8512`, including the atom at `t = 0.9700`, the strict second-bid tail is
+`P(t < secondHighestBid) = ofReal (jinFourMid t) = ofReal (r₁ / ((t + 1)(t + r₁)))` under the
+four independent buyer laws, where `r₁ = 1688063 / 2213125`. -/
 theorem jinFour_secondTail_mid {t : ℝ} (h2 : 97 / 100 ≤ t) (h1 : t < 1157 / 625) :
     Measure.pi jinFourLaws {b | t < secondHighestBid b} = ENNReal.ofReal (jinFourMid t) := by
   have ht : 0 < t := lt_of_lt_of_le (by norm_num) h2
@@ -204,7 +246,8 @@ theorem jinFour_secondTail_mid {t : ℝ} (h2 : 97 / 100 ≤ t) (h1 : t < 1157 / 
   field_simp
   ring
 
-/-- Above `v₁` the second-highest value never exceeds `t`. -/
+/-- For `t ≥ v₁`, the second-highest value almost surely does not exceed `t`: only the unbounded
+`TRI(∞)` buyer can, and a second value above every finite top would need two such buyers. -/
 theorem jinFour_secondTail_high {t : ℝ} (h1 : 1157 / 625 ≤ t) :
     Measure.pi jinFourLaws {b | t < secondHighestBid b} = 0 := by
   refine measure_mono_null (fun b hb => ?_) (ae_iff.mp jinFour_price_le)
@@ -218,7 +261,9 @@ private theorem hasDerivAt_log_add {c t : ℝ} (h : t + c ≠ 0) :
   have := ((hasDerivAt_id t).add_const c).log h
   simpa using this
 
-/-- The integral of the tail between `v₂` and `v₁`. -/
+/-- `∫ t in v₂..v₁, jinFourMid t = c log z` with `c = r₁ / (r₁ - 1) = -1688063 / 525062` and
+`z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1)) = 13667206707 / 14245562500`, where
+`v₂ = 97 / 100`, `v₁ = 1157 / 625` and `r₁ = 1688063 / 2213125`. -/
 theorem jinFour_mid_integral :
     ∫ t in (97 / 100 : ℝ)..1157 / 625, jinFourMid t =
       -1688063 / 525062 * Real.log (13667206707 / 14245562500) := by
@@ -249,7 +294,11 @@ theorem jinFour_mid_integral :
     have := hpos x hx
     positivity
 
-/-- The integral of the tail between `v₃` and `v₂`. -/
+/-- `∫ t in v₃..v₂, jinFourLow t = -(A₀ log z₀ + A₁ log z₁ + A₂ log z₂)` with
+`zᵢ = (v₃ + rᵢ) / (v₂ + rᵢ)`: `z₀ = 17231 / 19700`, `z₁ = 17537993 / 20452236` and
+`z₂ = 43732361 / 48500000`, where `v₃ = 7231 / 10000` and `v₂ = 97 / 100`. The coefficients are
+`A₀ = 984796785925 / 54917809766`, `A₁ = -1398542477521541417 / 174775736790655150`, and
+`A₂ = -345727658664331812 / 34815542999007725`. -/
 theorem jinFour_low_integral :
     ∫ t in (7231 / 10000 : ℝ)..97 / 100, jinFourLow t =
       -(984796785925 / 54917809766 * Real.log (17231 / 19700) +
@@ -297,8 +346,14 @@ theorem jinFourMid_pos {t : ℝ} (ht : 0 < t) : 0 < jinFourMid t := by
 
 /-! ## The revenues -/
 
-/-- **The reserve `v₂` earns** `v₂ (1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂))) + c log z`, with
-`c = r₁ / (r₁ - 1)` and `z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1))`. -/
+/-- **The reserve `v₂ = 97 / 100` earns** `v₂ s + c log z` for the four independent buyers, where
+`s = 1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂)) = 540027927361 / 604363573800`,
+`c = r₁ / (r₁ - 1) = -1688063 / 525062` and
+`z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1)) = 13667206707 / 14245562500`, with
+`v₁ = 1157 / 625`, `r₁ = 1688063 / 2213125` and `r₂ = 297693 / 193100`.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (parameters and
+rounded revenues). The exact calculations here use the printed parameters as rationals. -/
 theorem jinFour_reserveRevenue_v₂_eq :
     ∫ b, reserveReceipt (97 / 100) b ∂Measure.pi jinFourLaws =
       97 / 100 * (540027927361 / 604363573800) +
@@ -317,6 +372,7 @@ theorem jinFour_reserveRevenue_v₂_eq :
         (fun t (ht : t ∈ Ioo _ _) => jinFour_secondTail_mid ht.1.le ht.2),
       lintegral_Ioo_ofReal_eq (by norm_num) hcont fun t ht =>
         (jinFourMid_pos (lt_trans (by norm_num) ht.1)).le]
+  -- The coefficient `s` is the inclusive sale probability `P(v₂ ≤ highestBid)`.
   have hs : Measure.pi jinFourLaws {b | (97 / 100 : ℝ) ≤ highestBid b} =
       ENNReal.ofReal (540027927361 / 604363573800) := by
     rw [pi_le_highestBid_eq_ofReal jinFourLaws (by norm_num), Fin.prod_univ_four]
@@ -343,8 +399,16 @@ theorem jinFour_reserveRevenue_v₂_eq :
     (by norm_num) hI (intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
       (jinFourMid_pos (lt_of_lt_of_le (by norm_num) ht.1)).le), jinFour_mid_integral]
 
-/-- **The reserve `v₃` earns** `v₃ - Σ Aᵢ log zᵢ + c log z`: it always sells, and the
-second-highest tail has partial fractions `Σ Aᵢ / (t + rᵢ)` below `v₂`. -/
+/-- **The reserve `v₃ = 7231 / 10000` earns** `v₃ - (A₀ log z₀ + A₁ log z₁ + A₂ log z₂) + c log z`
+for the four independent buyers. The constants are
+`A₀ = 984796785925 / 54917809766`, `A₁ = -1398542477521541417 / 174775736790655150`,
+`A₂ = -345727658664331812 / 34815542999007725`, `z₀ = 17231 / 19700`,
+`z₁ = 17537993 / 20452236`, `z₂ = 43732361 / 48500000`, `c = -1688063 / 525062`, and
+`z = 13667206707 / 14245562500`. This states the expected receipt at the fixed reserve `v₃`,
+not a sale-probability equality or a claim that `v₃` is the best reserve.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (parameters and
+rounded revenues). The exact calculations here use the printed parameters as rationals. -/
 theorem jinFour_reserveRevenue_v₃_eq :
     ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws =
       7231 / 10000 -
@@ -387,6 +451,7 @@ theorem jinFour_reserveRevenue_v₃_eq :
     intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
       (jinFourMid_pos (lt_of_lt_of_le (by norm_num) ht.1)).le
   rw [← ENNReal.ofReal_add hl0 hm0] at hI
+  -- The last buyer's value is exactly `v₃`, so the inclusive sale probability is `1`.
   have hs : Measure.pi jinFourLaws {b | (7231 / 10000 : ℝ) ≤ highestBid b} =
       ENNReal.ofReal 1 := by
     rw [pi_le_highestBid_eq_ofReal jinFourLaws (by norm_num), Fin.prod_univ_four]
@@ -409,7 +474,10 @@ private theorem log_zA_mem :
         (1 - 13667206707 / 14245562500 : ℝ) ^ 11 / (13667206707 / 14245562500)) :=
   log_mem_taylor_ten (by norm_num) (by norm_num)
 
-/-- `AR(v₂) ∈ (0.9999901, 0.9999902)`: it rounds to the published `1.0000`. -/
+/-- `AR(v₂) ∈ (0.9999901, 0.9999902)`: it rounds to the published `1.0000`.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (parameters and
+rounded revenues). The exact calculations here use the printed parameters as rationals. -/
 theorem jinFour_reserveRevenue_v₂_mem :
     ∫ b, reserveReceipt (97 / 100) b ∂Measure.pi jinFourLaws ∈
       Ioo (9999901 / 10000000) (9999902 / 10000000) := by
@@ -419,7 +487,10 @@ theorem jinFour_reserveRevenue_v₂_mem :
   norm_num at h
   constructor <;> nlinarith [h.1, h.2]
 
-/-- `AR(v₃) ∈ (1.0000063, 1.0000064)`: it rounds to the published `1.0000` and exceeds `1`. -/
+/-- `AR(v₃) ∈ (1.0000063, 1.0000064)`: it rounds to the published `1.0000` and exceeds `1`.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3 (parameters and
+rounded revenues). The exact calculations here use the printed parameters as rationals. -/
 theorem jinFour_reserveRevenue_v₃_mem :
     ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws ∈
       Ioo (10000063 / 10000000) (10000064 / 10000000) := by
@@ -432,7 +503,8 @@ theorem jinFour_reserveRevenue_v₃_mem :
   norm_num at hA h0 h1 h2
   constructor <;> nlinarith [hA.1, hA.2, h0.1, h0.2, h1.1, h1.2, h2.1, h2.2]
 
-/-- Of the three candidate reserves, `v₃` earns the most: `AR(v₂) < AR(v₁) < AR(v₃)`. -/
+/-- Of the three finite candidate reserves, `v₃` earns the most: `AR(v₂) < AR(v₁) < AR(v₃)`. This
+compares these three fixed reserves only, not every reserve. -/
 theorem jinFour_candidates_order :
     ∫ b, reserveReceipt (97 / 100) b ∂Measure.pi jinFourLaws <
         ∫ b, reserveReceipt (1157 / 625) b ∂Measure.pi jinFourLaws ∧
@@ -448,7 +520,7 @@ at most `1.002`. -/
 theorem jinFour_one_lt_reserveBenchmark :
     ENNReal.ofReal (10000063 / 10000000) ≤ anonymousReserveBenchmark jinFourLaws ∧
       anonymousReserveBenchmark jinFourLaws ≤ ENNReal.ofReal (501 / 500) := by
-  refine ⟨le_trans ?_ (ofReal_integral_reserveReceipt_le_benchmark jinFourLaws jinFour_price_le
+  refine ⟨le_trans ?_ (ofReal_integral_reserveReceipt_le_benchmark jinFourLaws
     (by norm_num : (0 : ℝ) ≤ 7231 / 10000)), (jinFour_reserveBenchmark_mem).2⟩
   exact ENNReal.ofReal_le_ofReal jinFour_reserveRevenue_v₃_mem.1.le
 
