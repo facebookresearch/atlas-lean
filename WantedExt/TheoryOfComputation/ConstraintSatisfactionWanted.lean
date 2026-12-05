@@ -37,7 +37,7 @@ every relation to a tuple of the corresponding relation. For a fixed finite temp
 homomorphism `X → A` exists.
 -/
 
-/-- **Relational signatures.** A relational signature `τ` is a finite list of natural numbers,
+/- **Relational signatures.** A relational signature `τ` is a finite list of natural numbers,
 the `i`-th entry being the arity `ar(Rᵢ) ≥ 1` of the `i`-th relation symbol. Finiteness of the
 set of symbols is the length of the list. -/
 abbrev RelSig := List ℕ
@@ -46,7 +46,7 @@ abbrev RelSig := List ℕ
 def SigWellFormed (σ : RelSig) : Prop :=
   ∀ r ∈ σ, 1 ≤ r
 
-/-- **Finite relational structures.** A finite `τ`-structure is a triple `(σ, n, Rs)` where `σ`
+/- **Finite relational structures.** A finite `τ`-structure is a triple `(σ, n, Rs)` where `σ`
 is the signature, `n` is the number of elements of the domain (identified with
 `{0, …, n - 1}`), and `Rs` lists, for each symbol in order, the tuples of domain elements
 satisfying its relation. Each tuple is a list of domain elements, one atomic constraint
@@ -66,14 +66,14 @@ def StructWellFormed (X : FinRelStruct) : Prop :=
 def TemplateWellFormed (A : FinRelStruct) : Prop :=
   StructWellFormed A ∧ 0 < A.2.1
 
-/-- **Homomorphisms.** A map `f : ℕ → ℕ` is a homomorphism `X → A` when it sends every vertex
+/- **Homomorphisms.** A map `f : ℕ → ℕ` is a homomorphism `X → A` when it sends every vertex
 of `X` to a vertex of `A`, both structures share the signature, and the image of every tuple
 of every relation of `X` is a listed tuple of the corresponding relation of `A`. -/
 def IsHom (X A : FinRelStruct) (f : ℕ → ℕ) : Prop :=
   (∀ x, x < X.2.1 → f x < A.2.1) ∧ X.1 = A.1 ∧
     ∀ s, s < X.1.length → ∀ t ∈ X.2.2.getD s [], t.map f ∈ A.2.2.getD s []
 
-/-- **Existence of homomorphisms.** We write `X → A` when some map is a homomorphism `X → A`. -/
+/- **Existence of homomorphisms.** We write `X → A` when some map is a homomorphism `X → A`. -/
 def HomExists (X A : FinRelStruct) : Prop :=
   ∃ f : ℕ → ℕ, IsHom X A f
 
