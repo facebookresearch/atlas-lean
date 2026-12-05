@@ -429,3 +429,9 @@ Topics added since this subject's fields were last revised.
 - [Zero](zero/README.md)
 - [Zero Boundary](zero-boundary/README.md)
 - [Zeroth Homotopy](zeroth-homotopy/README.md)
+
+## Additional APIs
+
+- [Difference-coordinate shear of a topological group product](diagonal-shear/README.md)
+- [Rectangular continuous operator matrices on product spaces](matrix/README.md)
+- [Proper multiplicative action of a compact group carrier](of-compact-group.md)

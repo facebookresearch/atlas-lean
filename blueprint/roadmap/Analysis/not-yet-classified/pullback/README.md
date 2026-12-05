@@ -39,3 +39,6 @@
 - [Middle algebra of the precomposed extension](pullback-middle.md)
 - [Comparison of Busby pullback algebras](pullback-middle-map.md)
 - [Morphism of pullback extensions](pullback-hom.md)
+
+- [Normal action pulled back by a continuous group homomorphism](comp.md)
+- [Automorphism value of a pulled-back normal action](comp-apply.md)

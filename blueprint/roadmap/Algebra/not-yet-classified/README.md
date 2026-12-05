@@ -288,3 +288,7 @@ Topics added since this subject's fields were last revised.
 - [Induction](induction.md)
 - [Under the torsion counts, an additive map that vanishes on Tate modules kills the `p`-power torsion](map-eq-zero-iff.md)
 - [Bezivin Mahler DFinite Wanted](bezivin-mahler-dfinite-rational.md)
+
+## Additional APIs
+
+- [Finite Cuntz families by binary leaf splitting](finite/README.md)

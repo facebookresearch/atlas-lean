@@ -65,3 +65,22 @@
 - [Map sub sub add eq](map-sub-sub-add-eq.md)
 - [Tensor Tensor Tensor Comm comm tmul comm](tensor-tensor-tensor-comm-comm-tmul-comm.md)
 - [Nontrivial right](nontrivial-right.md)
+
+## Partial semilinear maps over genuine semirings and additive monoids
+
+- [Semilinear value map on a submodule](../../linear-maps-and-duality/partial-semilinear-maps/semilinear-pmap.md)
+- [Function on the partial semilinear domain](../../linear-maps-and-duality/partial-semilinear-maps/to-fun.md)
+- [Semilinear and function views of a partial map agree](../../linear-maps-and-duality/partial-semilinear-maps/apply-to-fun.md)
+- [Domain and values determine a partial semilinear map](../../linear-maps-and-duality/partial-semilinear-maps/ext.md)
+- [Equality criterion for partial semilinear maps](../../linear-maps-and-duality/partial-semilinear-maps/ext-iff.md)
+- [Restriction of a partial semilinear domain](../../linear-maps-and-duality/partial-semilinear-maps/dom-restrict.md)
+- [Domain of a restricted partial map](../../linear-maps-and-duality/partial-semilinear-maps/dom-restrict-domain.md)
+- [Value preserved by partial-domain restriction](../../linear-maps-and-duality/partial-semilinear-maps/dom-restrict-apply.md)
+- [Partial ring map in the semilinear presentation](../../linear-maps-and-duality/partial-semilinear-maps/of-linear-pmap.md)
+- [Semilinear partial map in the ring presentation](../../linear-maps-and-duality/partial-semilinear-maps/to-linear-pmap.md)
+- [Ring partial map recovered after both presentations](../../linear-maps-and-duality/partial-semilinear-maps/to-linear-pmap-of-linear-pmap.md)
+- [Semilinear partial map recovered after both presentations](../../linear-maps-and-duality/partial-semilinear-maps/of-linear-pmap-to-linear-pmap.md)
+- [Domain preserved on entry to the semilinear presentation](../../linear-maps-and-duality/partial-semilinear-maps/domain-of-linear-pmap.md)
+- [Domain preserved on entry to the ring presentation](../../linear-maps-and-duality/partial-semilinear-maps/domain-to-linear-pmap.md)
+- [Values preserved on entry to the semilinear presentation](../../linear-maps-and-duality/partial-semilinear-maps/of-linear-pmap-apply.md)
+- [Values preserved on entry to the ring presentation](../../linear-maps-and-duality/partial-semilinear-maps/to-linear-pmap-apply.md)

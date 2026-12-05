@@ -1,0 +1,9 @@
+{
+  "schema": "atlas.mathlibexttest-consumer-provenance.v1",
+  "records": "provenance/functional-analysis/operator-measure-linear/current-review/consumer-files.jsonl",
+  "new_consumer_count": 7,
+  "new_consumer_lines": 1052,
+  "existing_consumer_proof_adaptations": 1,
+  "production_export_manifest": "provenance/functional-analysis/operator-measure-linear/current-review/manifest.json",
+  "original_source_snapshot_manifest": "provenance/functional-analysis/operator-measure-linear/source-snapshot/manifest.json"
+}

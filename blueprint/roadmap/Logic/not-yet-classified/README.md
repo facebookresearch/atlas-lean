@@ -8,3 +8,7 @@ Topics added since this subject's fields were last revised.
 - [Clock Regions](part-03/clock-regions/README.md)
 - [Unification](part-03/unification/README.md)
 - [Soundness of Farkas certificates](part-03/farkas-infeasible.md)
+
+## Additional APIs
+
+- [Equivalence isolating two distinct points and their complement](two-point-sum-compl.md)
