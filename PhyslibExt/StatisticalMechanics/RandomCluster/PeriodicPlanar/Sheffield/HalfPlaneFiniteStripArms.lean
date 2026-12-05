@@ -192,59 +192,10 @@ lemma PeriodicPlaneEmbedding.exists_highProbability_finiteJoinedBoundaryArmEvent
       (L : Set V) ⊆ E.rightHalfPlaneVertices R ∧
       1 - epsilon <
         mu.real (E.finiteJoinedBoundaryArmEvent r s (s + t) n L U) := by
-  have hexists : mu {omega | P.HasInfiniteCluster omega} = 1 := by
-    apply le_antisymm prob_le_one
-    rw [← hunique]
-    exact measure_mono fun omega h => h.1
-  have hbox := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  have hsq : Tendsto
-      (fun N => (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)
-      atTop (nhds 1) := by
-    simpa using hbox.pow 2
-  have hmiss : Tendsto
-      (fun N => 1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2)
-      atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hsq
-  have hroot : Tendsto
-      (fun N => Real.sqrt
-        (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2))
-      atTop (nhds 0) := by
-    simpa using hmiss.sqrt
-  have htwo : Tendsto
-      (fun N => 2 * Real.sqrt
-        (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2))
-      atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (2 : Real))).mul hroot
-  have hev : ∀ᶠ N in atTop,
-      2 * Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) <
-        epsilon / 2 :=
-    (tendsto_order.1 htwo).2 (epsilon / 2) (half_pos hepsilon)
-  obtain ⟨N, hN⟩ := hev.exists
-  have heta : 0 < epsilon / 6 := div_pos hepsilon (by norm_num)
-  obtain ⟨z₀, z, n, hS, hSlo, hjoined⟩ :=
-    E.exists_inward_separated_finiteJoinedBoundaryArmEvent_with_margin_measureReal_gt
-      mu hFKG hTI hunique hrR s t (P.orbitBox N) heta
-  let S := (P.orbitBox N).image (P.shift z₀)
-  let Slo := S.image (P.shift (verticalShift z))
-  let Shi := (S.image (P.shift (verticalShift (1 + t)))).image
-    (P.shift (verticalShift z))
-  have hfull : (mu.real (P.orbitBoxHitsInfinite N)) ^ 2 ≤
-      mu.real (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r)) := by
-    have hSr : P.shift z₀ '' (P.orbitBox N : Set V) ⊆
-        E.rightHalfPlaneVertices r := by
-      intro x hx
-      exact hrR.trans (hS (by simpa only [S, Finset.coe_image] using hx))
-    have hbound := E.infiniteBoundaryConnection_measureReal_ge_orbitBox_sq_of_shift
-      mu hFKG hTI hunique r N z₀ hSr
-    simpa only [S, Finset.coe_image] using hbound
-  have hsqrt : Real.sqrt (1 - mu.real
-      (P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r)
-        (S : Set V) (E.rightHalfPlaneBoundaryVertices r))) ≤
-      Real.sqrt (1 - (mu.real (P.orbitBoxHitsInfinite N)) ^ 2) :=
-    Real.sqrt_le_sqrt (sub_le_sub_left hfull 1)
-  refine ⟨Slo, Shi, n, hSlo, ?_⟩
-  linarith
+  obtain ⟨L, U, n, hL, -, hprob⟩ :=
+    E.exists_highProbability_separated_finiteJoinedBoundaryArmEvent_with_margin
+      mu hFKG hTI hunique hrR s t hepsilon
+  exact ⟨L, U, n, hL, hprob⟩
 
 namespace PeriodicPlaneEmbedding
 

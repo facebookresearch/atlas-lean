@@ -149,6 +149,15 @@ theorem mem_prodL2 {L₁ : Submodule ℤ E₁} {L₂ : Submodule ℤ E₂} {x : 
     x ∈ prodL2 L₁ L₂ ↔ x.fst ∈ L₁ ∧ x.snd ∈ L₂ :=
   Iff.rfl
 
+/-- If a set $S$ spans $M$ and a linear map $f : M \to N$ sends $S$ into a set $T$, then the
+range of $f$ lies in the span of $T$. -/
+private theorem range_le_span_of_span_eq_top {R M N : Type*} [Semiring R] [AddCommMonoid M]
+    [Module R M] [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) {S : Set M} {T : Set N}
+    (hS : Submodule.span R S = ⊤) (hST : ∀ x ∈ S, f x ∈ T) :
+    LinearMap.range f ≤ Submodule.span R T := by
+  rw [LinearMap.range_eq_map, ← hS, Submodule.map_span_le]
+  exact fun x hx ↦ Submodule.subset_span (hST x hx)
+
 omit [FiniteDimensional ℝ E₁] [FiniteDimensional ℝ E₂] in
 /-- The vectors of norm at most $r$ of $L_1 \oplus L_2$ span `WithLp 2 (E₁ × E₂)` if and only if
 those of $L_1$ span $E_1$ and those of $L_2$ span $E_2$. -/
@@ -174,40 +183,22 @@ theorem span_norm_le_prodL2_eq_top_iff (L₁ : Submodule ℤ E₁) (L₂ : Submo
     have hp₁ : Function.Surjective p₁ := fun y ↦ ⟨WithLp.toLp 2 (y, 0), rfl⟩
     have hp₂ : Function.Surjective p₂ := fun y ↦ ⟨WithLp.toLp 2 (0, y), rfl⟩
     constructor
-    · rw [eq_top_iff, ← LinearMap.range_eq_top.mpr hp₁, LinearMap.range_eq_map, ← h,
-        Submodule.map_span]
-      refine Submodule.span_mono ?_
-      rintro _ ⟨x, hx, rfl⟩
-      exact ⟨(mem_prodL2.mp hx.1).1, (hfst x).trans hx.2⟩
-    · rw [eq_top_iff, ← LinearMap.range_eq_top.mpr hp₂, LinearMap.range_eq_map, ← h,
-        Submodule.map_span]
-      refine Submodule.span_mono ?_
-      rintro _ ⟨x, hx, rfl⟩
-      exact ⟨(mem_prodL2.mp hx.1).2, (hsnd x).trans hx.2⟩
+    · rw [eq_top_iff, ← LinearMap.range_eq_top.mpr hp₁]
+      exact range_le_span_of_span_eq_top p₁ h fun x hx ↦
+        ⟨(mem_prodL2.mp hx.1).1, (hfst x).trans hx.2⟩
+    · rw [eq_top_iff, ← LinearMap.range_eq_top.mpr hp₂]
+      exact range_le_span_of_span_eq_top p₂ h fun x hx ↦
+        ⟨(mem_prodL2.mp hx.1).2, (hsnd x).trans hx.2⟩
   · rintro ⟨h₁, h₂⟩
     set S := Submodule.span ℝ {x : WithLp 2 (E₁ × E₂) | x ∈ prodL2 L₁ L₂ ∧ ‖x‖ ≤ r}
     have hi₁ : ∀ y : E₁, i₁ y ∈ S := by
       intro y
-      have hy : y ∈ Submodule.span ℝ {x : E₁ | x ∈ L₁ ∧ ‖x‖ ≤ r} := h₁ ▸ Submodule.mem_top
-      have hmap : Submodule.map i₁ (Submodule.span ℝ {x : E₁ | x ∈ L₁ ∧ ‖x‖ ≤ r}) ≤ S := by
-        rw [Submodule.map_span]
-        refine Submodule.span_mono ?_
-        rintro _ ⟨x, hx, rfl⟩
-        refine ⟨mem_prodL2.mpr ⟨hx.1, zero_mem L₂⟩, ?_⟩
-        rw [WithLp.prod_norm_eq_of_L2]
-        simpa [i₁, Real.sqrt_sq (norm_nonneg x)] using hx.2
-      exact hmap (Submodule.mem_map_of_mem hy)
+      refine range_le_span_of_span_eq_top i₁ h₁ ?_ (LinearMap.mem_range_self i₁ y)
+      exact fun x hx ↦ ⟨mem_prodL2.mpr ⟨hx.1, zero_mem L₂⟩, by simpa [i₁] using hx.2⟩
     have hi₂ : ∀ y : E₂, i₂ y ∈ S := by
       intro y
-      have hy : y ∈ Submodule.span ℝ {x : E₂ | x ∈ L₂ ∧ ‖x‖ ≤ r} := h₂ ▸ Submodule.mem_top
-      have hmap : Submodule.map i₂ (Submodule.span ℝ {x : E₂ | x ∈ L₂ ∧ ‖x‖ ≤ r}) ≤ S := by
-        rw [Submodule.map_span]
-        refine Submodule.span_mono ?_
-        rintro _ ⟨x, hx, rfl⟩
-        refine ⟨mem_prodL2.mpr ⟨zero_mem L₁, hx.1⟩, ?_⟩
-        rw [WithLp.prod_norm_eq_of_L2]
-        simpa [i₂, Real.sqrt_sq (norm_nonneg x)] using hx.2
-      exact hmap (Submodule.mem_map_of_mem hy)
+      refine range_le_span_of_span_eq_top i₂ h₂ ?_ (LinearMap.mem_range_self i₂ y)
+      exact fun x hx ↦ ⟨mem_prodL2.mpr ⟨zero_mem L₁, hx.1⟩, by simpa [i₂] using hx.2⟩
     rw [eq_top_iff]
     intro v _
     have hv : v = i₁ v.fst + i₂ v.snd := by

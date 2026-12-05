@@ -1,5 +1,6 @@
 # Computer systems
 
+- [Clocked digital datapaths](digital-computer-design/README.md)
 - [Congestion control](congestion-control/README.md)
 - [Consistent hashing](consistent-hashing/README.md)
 - [Load balancing](load-balancing/README.md)

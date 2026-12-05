@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/RelativePositionFrequency.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c380cb2b3759f7632380ad361b75fbd3ce5e0bd1e0a849275d13a0e873d8355", "rationale": "Moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean when the relative position limit for a word with given letter frequency was proved, with the same name and statement. The moved docstring retains the Atlas wiki restatement pending backport. Also: move and prove the letter-frequency and letter-position equivalence (Coons, Ramsey and Strungaru, Lemma 28) in MathlibExt, preserving the statement, docstring and legacy public re-export. Also: Move and prove Corollary 29 using the count and position bounds shared with Lemma 28. Also: Use the public natural-density characterization rather than unfolding partial density. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

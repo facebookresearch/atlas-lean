@@ -42,3 +42,4 @@
 - [Mixed Bicomplex Functor Iso inv f](mixed-bicomplex-functor-iso-inv-f.md)
 - [Mixed Bicomplex Functor Map](mixed-bicomplex-functor-map.md)
 - [Mixed Bicomplex Functor Map component](mixed-bicomplex-functor-map-component.md)
+- [Degree-one homology of a mixed-complex total](degree-one-homology-of-a-mixed-complex-total/README.md)
