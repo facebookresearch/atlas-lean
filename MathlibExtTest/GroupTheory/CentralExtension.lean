@@ -54,7 +54,6 @@ private theorem unitUniversalFor :
   intro N E _ _ S _
   refine ⟨1, ?_, ?_⟩
   · ext x
-    exact Subsingleton.elim _ _
   · intro f _
     ext x
     calc
@@ -70,7 +69,7 @@ private abbrev P := alternatingGroup (Fin 5)
 private abbrev Z := Multiplicative (ZMod 2)
 
 private instance : Group.IsPerfect P where
-  commutator_eq_top := Equiv.Perm.commutator_alternatingGroup_eq_top (by simp)
+  commutator_eq_top := commutator_alternatingGroup_eq_top (by simp)
 
 private def firstProjection : P × Z →* P := MonoidHom.fst P Z
 
