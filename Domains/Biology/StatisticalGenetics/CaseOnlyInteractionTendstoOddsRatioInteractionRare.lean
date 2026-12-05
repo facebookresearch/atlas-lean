@@ -19,7 +19,8 @@ import Mathlib.Topology.Instances.Real.Lemmas
 /-!
 # Rare-disease limit of the odds-ratio interaction
 
-With `G` and `E` independent in the population, write the case and non-case cell masses as the
+Assume `G` and `E` are independent, their probabilities `π_G` and `π_E` lie in `(0, 1)`, and
+`ρ_{10}`, `ρ_{01}` and `ρ_{11}` are positive. Write the case and non-case cell masses as the
 disease risk `ε ρ_{ij}` (with `ρ_{00} = 1`) and `1 - ε ρ_{ij}` times the population frequency of
 the cell. This file proves `tendsto_oddsRatioInteraction_rare`: the odds-ratio interaction
 tends to `ρ_{11} / (ρ_{10} ρ_{01})` as `ε → 0⁺`. The population frequencies cancel, leaving a
