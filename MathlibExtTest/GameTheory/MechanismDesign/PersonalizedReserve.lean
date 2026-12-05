@@ -15,7 +15,8 @@ import Mathlib.Tactic.FinCases
 /-! # Tests for personalized and anonymous reserves
 
 Worked profiles distinguish eager filtering from lazy reserves, anonymous reserves from anonymous
-pricing, and check ties, empty sales, one bidder and acceptance at equality.
+pricing, and check ties, empty sales, one bidder, acceptance at equality, a winner whose only
+rival is discarded, and the posted-price comparison at a negative common price.
 -/
 
 open MathlibExt.GameTheory.MechanismDesign MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve
@@ -162,3 +163,36 @@ example : Wins (![4] : Fin 1 → ℝ) ![4] 0 ∧ eagerPrice (![4] : Fin 1 → �
 example : (eagerReserve 3 ![0, 1, 7]).IsDSIC ∧ (eagerReserve 3 ![0, 1, 7]).IsIndividuallyRational :=
   have hr : (0 : Fin 3 → ℝ) ≤ ![0, 1, 7] := fun j => by fin_cases j <;> norm_num
   ⟨eagerReserve_isDSIC hr, eagerReserve_isIndividuallyRational hr⟩
+
+/-! ### A discarded rival, and a negative common price -/
+
+/-- Bids `(5, 1)`, reserves `(2, 3)`: the only rival is discarded, so bidder `0` wins and pays its
+reserve `2` (neither the discarded bid `1` nor the placeholder `-1`). -/
+example : Wins (![2, 3] : Fin 2 → ℝ) ![5, 1] 0 ∧ eagerPrice (![2, 3] : Fin 2 → ℝ) ![5, 1] = 2 := by
+  have hf : filteredBid (![2, 3] : Fin 2 → ℝ) ![5, 1] = ![5, -1] := by
+    funext j; fin_cases j <;> norm_num [filteredBid]
+  have hw : eagerWinner (![2, 3] : Fin 2 → ℝ) ![5, 1] = 0 := by
+    rw [eagerWinner, hf]
+    apply vickreyWinner_eq_of_forall_lt
+    intro j hj; fin_cases j
+    · exact absurd rfl hj
+    · norm_num
+  have hp : vickreyPrice (![5, -1] : Fin 2 → ℝ) ≤ 2 := by
+    have hw' : vickreyWinner (![5, -1] : Fin 2 → ℝ) = 0 := by rw [← hf]; exact hw
+    apply vickreyPrice_le_of_forall (by norm_num)
+    intro j hj; rw [hw'] at hj; fin_cases j
+    · exact absurd rfl hj
+    · norm_num
+  refine ⟨⟨⟨0, by norm_num⟩, hw⟩, ?_⟩
+  rw [eagerPrice, hw, hf]
+  exact max_eq_left hp
+
+/-- The anonymous-reserve comparison needs no sign on the common price: at `ρ = -1` and bids
+`(0, 0)` the reserve auction collects at least the posted-price receipt `-1`. -/
+example : (if ∃ i, (-1 : ℝ) ≤ (![0, 0] : Fin 2 → ℝ) i then (-1 : ℝ) else 0) ≤
+    ∑ i, (anonymousReserve 2 (-1)).pay ![0, 0] i :=
+  anonymousReserve_revenue_ge _
+
+/-- Eager revenue is nonnegative for nonnegative reserves. -/
+example : 0 ≤ ∑ i, (eagerReserve 3 ![0, 1, 7]).pay ![2, 0, 9] i :=
+  revenue_nonneg (fun j => by fin_cases j <;> norm_num) _
