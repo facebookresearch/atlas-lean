@@ -22792,6 +22792,7 @@
   "WantedExt/Biology/PopulationGenetics/SplittingTreeAlleleSpectrumWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Biology/PopulationGenetics/StructuredSweepFixationWanted": {"to": "Biology/detecting-selection", "title": "Sweeps in structured populations"},
   "WantedExt/Biology/PopulationGenetics/YuleImmigrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
+  "WantedExt/Biology/SIRHospitalCapacityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
   "WantedExt/Biology/SpatialMultimodalPCAPosteriorWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/StatisticalGenetics/BerksonBiasWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PairwiseCompetitionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
