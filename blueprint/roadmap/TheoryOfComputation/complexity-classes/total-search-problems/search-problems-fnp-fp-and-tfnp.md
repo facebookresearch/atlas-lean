@@ -1,20 +1,18 @@
 # Search problems: FNP, FP and TFNP
 
-A *search problem* is a binary relation $R \subseteq \{0,1\}^* \times \{0,1\}^*$ that is polynomially balanced ($|y| \le p(|x|)$ for a polynomial $p$ whenever $(x, y) \in R$) and decidable in polynomial time; the task is, given $x$, to output some $y$ with $(x, y) \in R$ or report that none exists. $\mathsf{FNP}$ is the class of search problems, and $\mathsf{FP}$ the subclass solvable in polynomial time; $\mathsf{FP} = \mathsf{FNP}$ if and only if $\mathsf{P} = \mathsf{NP}$. A search problem is *total* if every $x$ has a solution, and $\mathsf{TFNP}$ is the class of total search problems in $\mathsf{FNP}$.
+The framework of search problems consists of the following notions, each defined on its own page: [search relations](search-rel.md), binary relations on bitstrings; [search problems](is-search-problem.md), the polynomially balanced search relations decidable in polynomial time, whose task is, given $x$, to output some $y$ with $(x, y) \in R$ or report that none exists; the class [$\mathsf{FNP}$](fnp.md) of search problems; [solvability in polynomial time](is-fpsolvable.md) and the class [$\mathsf{FP}$](fp.md) of search problems so solvable; the class [$\mathsf{TFNP}$](tfnp.md) of total search problems; [search reductions](search-red.md); and [$\mathsf{FNP}$-hardness](fnphard.md) and [$\mathsf{FNP}$-completeness](fnpcomplete.md) with respect to search reductions.
 
-A *search reduction* from $R$ to $R'$ is a pair of polynomial-time maps $A$, sending instances of $R$ to instances of $R'$, and $B$, sending a pair $(x, y')$ to a string or to a distinguished answer $\mathsf{no}$, such that for every $x$:
+## Depends on
 
-1. if $A(x)$ has no $R'$-solution, then $x$ has no $R$-solution;
-2. for every $y'$ with $(A(x), y') \in R'$: if $x$ has an $R$-solution then $(x, B(x, y')) \in R$, and if $x$ has none then $B(x, y') = \mathsf{no}$.
-
-$\mathsf{FNP}$-hardness and completeness are taken with respect to these reductions. When $R'$ is total, condition 1 is vacuous and the answers $\mathsf{no}$ of $B$ certify the unsolvable instances of $R$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Polynomial-time computable functions](../the-classes-p-np-and-conp/is-poly-time.md)
-- [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [Search relations](search-rel.md)
+- [Search problems](is-search-problem.md)
+- [The class FNP](fnp.md)
+- [Search problems solvable in polynomial time](is-fpsolvable.md)
+- [The class FP](fp.md)
+- [The class TFNP](tfnp.md)
+- [Search reductions](search-red.md)
+- [FNP-hardness](fnphard.md)
+- [FNP-completeness](fnpcomplete.md)
 
 ## Sources
 

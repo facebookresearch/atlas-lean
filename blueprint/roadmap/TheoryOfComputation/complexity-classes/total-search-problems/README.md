@@ -9,6 +9,7 @@
 - [Search reductions](search-red.md)
 - [FNP-hardness](fnphard.md)
 - [FNP-completeness](fnpcomplete.md)
+- [FP equals FNP if and only if P equals NP](fp-eq-fnp-iff-p-eq-np.md)
 - [Search problems: FNP, FP and TFNP](search-problems-fnp-fp-and-tfnp.md)
 - [Total search problems are not FNP-hard unless NP = coNP](total-search-problems-are-not-fnp-hard-unless.md)
 - [The class PLS of polynomial local search problems](the-class-pls-of-polynomial-local-search.md)
