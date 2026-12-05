@@ -25,7 +25,7 @@ A good expansion has pages for:
 
 ## Proof depends on
 
-- [Structure of the rings of periods](structure-of-the-period-rings.md), for the ring $R$, the field $B_{\mathrm{dR}}$ with its subrings and Sen's theory (its items 1 and 2), from which Berger builds the rings and the modules $D_{\mathrm{Sen}}(V)$ and $D_{\mathrm{dif}}(V)$ of items 2 and 3 (Berger 2002, §§1–2 and 5.3)
+- [Fontaine's ring R and its valuation](period-rings/ring-r-and-b-dr/the-ring-r.md) and [The ring B_dR^+ is a complete discrete valuation ring with residue field C](period-rings/ring-r-and-b-dr/b-dr-plus.md), for the ring $R$ and the field $B_{\mathrm{dR}}$ with its subrings, from which, with Sen's theory (Tate's normalized traces and Sen's operator), Berger builds the rings and the modules $D_{\mathrm{Sen}}(V)$ and $D_{\mathrm{dif}}(V)$ of items 2 and 3 (Berger 2002, §§1–2 and 5.3)
 
 ## Expansion
 
