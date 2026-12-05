@@ -1,4 +1,4 @@
-# Language
+# Language of a BAFA
 
-The private alternating language: one strategy shared by all branches,
-whose responses must be legal at every communication reached in the run.
+The words that the automaton accepts with some finite
+certificate.
