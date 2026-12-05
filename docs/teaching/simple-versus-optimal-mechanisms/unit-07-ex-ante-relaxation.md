@@ -5,8 +5,8 @@
 ## Learning objectives
 
 1. Define the ex ante relaxation EAR and explain why it is an upper bound and not a mechanism.
-2. Prove that every single-agent IC, IR mechanism is a randomization over posted prices, and bound
-   its revenue by the revenue curve at its ex ante sale probability.
+2. Prove that every single-agent IC, IR mechanism earns at most the price-lottery curve at its ex ante
+   sale probability, by comparing its payments with those of a randomization over posted prices.
 3. Prove $\mathrm{OPT} \le \mathrm{EAR}$ for independent regular bidders.
 4. Distinguish a supremum from a maximum in EAR when a revenue curve has $P(0^+) > 0$.
 
