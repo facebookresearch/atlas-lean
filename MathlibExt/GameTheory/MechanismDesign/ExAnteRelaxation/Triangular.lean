@@ -20,16 +20,22 @@ import Mathlib.Tactic.FieldSimp
 /-! # Ex ante relaxation versus anonymous pricing: the triangular program
 
 Alaei, Hartline, Niazadeh, Pountourakis and Yuan (*Games Econ. Behav.* 118 (2019) 494–510;
-arXiv:1507.02615) bound the ratio `ρ` of the ex ante relaxation to the optimal anonymous
-price over regular instances. Their reduction (Lemma 3.1 of the arXiv version) replaces each
-regular bidder by a *triangular* bidder `Tri(v̄, q̄)`, whose revenue curve is the triangle with
-vertices `(0, 0)`, `(q̄, v̄ q̄)`, `(1, 0)`: this keeps the ex ante revenue and can only lower
-every anonymous-pricing revenue. A triangular bidder accepts the price `p ≤ v̄` with
-probability `v̄ q̄ / (p (1 - q̄) + v̄ q̄)` (an atom `q̄` at `v̄`, buying at equality) and rejects
-every `p > v̄`; anonymous pricing at `p` earns `p (1 - ∏ i, (1 - s i p))`. The ratio is then the
-value of program (P3):
+author version arXiv:1507.02615v1) bound the ratio `ρ` of the ex ante relaxation to the optimal
+anonymous price over regular instances. Their reduction (Lemma 3.1 of the author version)
+replaces each regular bidder by a *triangular* bidder `Tri(v̄, q̄)` with `v̄ ≥ 0` and
+`0 ≤ q̄ ≤ 1`, whose revenue curve is the triangle with vertices `(0, 0)`, `(q̄, v̄ q̄)`, `(1, 0)`
+when `q̄ < 1`: this keeps the ex ante revenue and can only lower every anonymous-pricing
+revenue. At a positive price `p`, a triangular bidder accepts with probability
+`v̄ q̄ / (p (1 - q̄) + v̄ q̄)` if `p ≤ v̄` and with probability `0` if `p > v̄`; at `p = v̄ > 0`
+this is the atom `q̄` at `v̄`, which buys at equality. For independent bidders accepting a positive
+price `p` with probabilities `s i`, anonymous pricing at `p` earns `p (1 - ∏ i, (1 - s i))`. The
+ratio is then the value of program (P3) of the author version (§3):
 
-`ρ = sup { ∑ v̄ᵢ q̄ᵢ | ∑ q̄ᵢ ≤ 1, PRICEREV(p) ≤ 1 for all p > 0 }`.
+`ρ = sup { ∑ v̄ᵢ q̄ᵢ | v̄ᵢ, q̄ᵢ ≥ 0, ∑ q̄ᵢ ≤ 1, PRICEREV(p) ≤ 1 for all p ≥ 1 }`,
+
+where the restriction `p ≥ 1` loses nothing, since a price `p < 1` earns at most `p`. The
+program uses only positive prices; `triSale`, `priceRev` and `triPriceRev` are total functions,
+and at a negative price they are not probabilities or revenues.
 
 Here `ρ` is recorded by its defining property, cross-multiplied to avoid dividing by a zero or
 unbounded optimal price: `IsTriangularAPBound c` says `∑ v̄ᵢ q̄ᵢ ≤ c M` for every triangular
@@ -38,20 +44,24 @@ instance and every bound `M` on its anonymous-pricing revenues. The paper's clos
 
 ## Main results
 
-* `triPriceRev_le_of_le_at_values`: the optimal anonymous price of a triangular instance is one
-  of the values `v̄ k` (the program has finitely many binding prices for each `n`).
-* `exAnteRevenue_triangle`: the ex ante revenue of a triangular instance is `∑ v̄ᵢ q̄ᵢ`, eq. (6).
+* `triPriceRev_le_of_le_at_values`: to bound the anonymous pricing revenue of a triangular
+  instance at every positive price, it suffices to check the bound at the values `v̄ k` (so each
+  `n` gives finitely many binding constraints). This is not an attainment statement: with no
+  bidders, or with all values `0`, there is no positive value to check.
+* `exAnteRevenue_triangle`: with `v̄ᵢ ≥ 0`, `q̄ᵢ ≥ 0` and `∑ q̄ᵢ ≤ 1`, the ex ante revenue of the
+  triangular curves is `∑ v̄ᵢ q̄ᵢ`, eq. (6) of the author version.
 * `triSale_le_saleProb`: a regular bidder (continuous positive density on `[a, b]`, `a ≥ 0`)
-  accepts every price at least as often as the triangular bidder built from a point of its
-  revenue curve (the reduction of Lemma 3.1).
+  accepts every positive price at least as often as the triangular bidder built from a point of
+  its revenue curve (the reduction of Lemma 3.1).
 * `exAnteRevenue_le_mul_of_isTriangularAPBound`: for every `c` with `IsTriangularAPBound c`,
   the ex ante revenue of a regular instance is at most `c` times any bound on its anonymous
   pricing revenues. Combined with `integral_sum_payment_le_exAnteRevenue_of_regular`, the
   optimal auction is within the same factor.
-* Lower bounds on every valid `c`: `two_le_of_isTriangularAPBound` (limit of two-bidder
-  instances) and the exact rational certificates `four_thirds_le_…`,
-  `lowerBound_three_of_isTriangularAPBound` (`> 2.22`) and
-  `lowerBound_four_of_isTriangularAPBound` (`> 2.38`).
+* Conditional lower bounds: if `IsTriangularAPBound c`, then `4/3 ≤ c`
+  (`four_thirds_le_of_isTriangularAPBound`), `2 - ε ≤ c` for `0 < ε < 1`
+  (`two_sub_le_of_isTriangularAPBound`), `2 ≤ c` (`two_le_of_isTriangularAPBound`),
+  `2.22 < c` (`lowerBound_three_of_isTriangularAPBound`) and `2.38 < c`
+  (`lowerBound_four_of_isTriangularAPBound`), each from one explicit rational instance.
 
 ## Scope
 
@@ -66,17 +76,25 @@ namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Set
 
-/-- **Sale probability of a triangular bidder.** `Tri(v, q)` accepts the price `p ≤ v` with
-probability `v q / (p (1 - q) + v q)` and rejects every `p > v` (Alaei et al. 2019, eqs. (4)
-and (5); at `p = v` the atom of mass `q` buys). -/
+/-- **Sale probability of a triangular bidder.** The total function
+`triSale v q p = if v < p then 0 else v q / (p (1 - q) + v q)`. For `v ≥ 0`, `0 ≤ q ≤ 1` and a
+positive price `p` it is the probability that `Tri(v, q)` accepts `p` (`triSale_mem`), from the
+CDF in eq. (4) of the author version of Alaei et al. (2019): `v q / (p (1 - q) + v q)` for
+`p ≤ v` and `0` for `p > v`; at `p = v > 0` it is the atom `q`, which buys at equality. At a
+negative price it need not lie in `[0, 1]` (`triSale 2 (1/2) (-1) = 2`). -/
 noncomputable def triSale (v q p : ℝ) : ℝ := if v < p then 0 else v * q / (p * (1 - q) + v * q)
 
-/-- **Anonymous pricing revenue from sale probabilities.** `p (1 - ∏ i, (1 - s i))`: the price
-times the probability that some bidder accepts, for independent bidders accepting with
-probabilities `s i` (Alaei et al. 2019, eq. (1)). -/
+/-- **Anonymous pricing revenue from sale probabilities.** The total function
+`priceRev s p = p (1 - ∏ i, (1 - s i))`. For a price `p ≥ 0` and independent bidders accepting
+`p` with probabilities `s i ∈ [0, 1]`, it is the price times the probability that some bidder
+accepts, the expected revenue of posting `p` (eq. (1) of the author version of Alaei et al.,
+2019). -/
 def priceRev {κ : Type*} [Fintype κ] (s : κ → ℝ) (p : ℝ) : ℝ := p * (1 - ∏ i, (1 - s i))
 
-/-- Anonymous pricing revenue of a triangular instance at price `p`. -/
+/-- Anonymous pricing revenue of a triangular instance at price `p`:
+`triPriceRev v q p = p (1 - ∏ i, (1 - triSale (v i) (q i) p))`. For `v i ≥ 0`, `0 ≤ q i ≤ 1` and
+a positive price `p` it is the expected revenue of posting `p` to independent bidders
+`Tri(v i, q i)` (eq. (5) of the author version of Alaei et al., 2019). -/
 noncomputable def triPriceRev {κ : Type*} [Fintype κ] (v q : κ → ℝ) (p : ℝ) : ℝ :=
   priceRev (fun i => triSale (v i) (q i) p) p
 
@@ -98,9 +116,10 @@ theorem triSale_mem {v q p : ℝ} (hv : 0 ≤ v) (hq : q ∈ Icc (0 : ℝ) 1) (h
     refine ⟨div_nonneg (mul_nonneg hv hq.1) hd, div_le_one_of_le₀ ?_ hd⟩
     linarith [mul_nonneg hp.le (sub_nonneg.2 hq.2)]
 
-/-- **Monotonicity of anonymous pricing in the price.** If each acceptance probability falls
-from `s i` to `s' i` as the price rises from `p` to `p'`, while each revenue `p s i` rises, the
-revenue `p (1 - ∏ (1 - s i))` rises: it is `p s j + (1 - s j) · (revenue of the others)`. -/
+/-- **Monotonicity of anonymous pricing in the price.** Let `p ≥ 0` and let `s i, s' i ∈ [0, 1]`
+with `s' i ≤ s i` and `p s i ≤ p' s' i` for every `i`. Then over any finite set `S`,
+`p (1 - ∏ i ∈ S, (1 - s i)) ≤ p' (1 - ∏ i ∈ S, (1 - s' i))`, and the left side is nonnegative:
+each step writes the revenue as `p s j + (1 - s j) · (revenue of the others)`. -/
 theorem priceRev_mono_aux {κ : Type*} (S : Finset κ) {s s' : κ → ℝ} {p p' : ℝ} (hp : 0 ≤ p)
     (h01 : ∀ i, s i ∈ Icc (0 : ℝ) 1) (h01' : ∀ i, s' i ∈ Icc (0 : ℝ) 1)
     (hanti : ∀ i, s' i ≤ s i) (hmono : ∀ i, p * s i ≤ p' * s' i) :
@@ -128,8 +147,9 @@ theorem priceRev_mono_aux {κ : Type*} (S : Finset κ) {s s' : κ → ℝ} {p p'
     have := mul_nonneg hp hsj.1
     linarith
 
-/-- **One triangular bidder between values.** If `0 < p ≤ p'` and `v` is on the same side of
-both prices, the acceptance probability falls and the revenue `p s` rises from `p` to `p'`. -/
+/-- **One triangular bidder between values.** Let `v ≥ 0`, `0 ≤ q ≤ 1` and `0 < p ≤ p'` with
+`v < p ↔ v < p'`. Then `triSale v q p' ≤ triSale v q p` and
+`p * triSale v q p ≤ p' * triSale v q p'`. -/
 theorem triSale_anti_and_mul_mono {v q p p' : ℝ} (hv : 0 ≤ v) (hq : q ∈ Icc (0 : ℝ) 1)
     (hp : 0 < p) (hpp : p ≤ p') (hact : v < p ↔ v < p') :
     triSale v q p' ≤ triSale v q p ∧ p * triSale v q p ≤ p' * triSale v q p' := by
@@ -152,8 +172,9 @@ theorem triSale_anti_and_mul_mono {v q p p' : ℝ} (hv : 0 ≤ v) (hq : q ∈ Ic
   · rw [← mul_div_assoc, ← mul_div_assoc, div_le_div_iff₀ hd hd']
     nlinarith [mul_le_mul_of_nonneg_right hpp (mul_nonneg hA hA)]
 
-/-- **Monotonicity between values.** If `0 < p ≤ p'` and no value lies in `[p, p')`, the
-anonymous pricing revenue of a triangular instance at `p` is at most that at `p'`. -/
+/-- **Monotonicity between values.** Let `v i ≥ 0` and `0 ≤ q i ≤ 1`. If `0 < p ≤ p'` and every
+`v i` is on the same side of `p` and `p'` (`v i < p ↔ v i < p'`), then
+`triPriceRev v q p ≤ triPriceRev v q p'`. -/
 theorem triPriceRev_mono {κ : Type*} [Fintype κ] {v q : κ → ℝ} (hv : ∀ i, 0 ≤ v i)
     (hq : ∀ i, q i ∈ Icc (0 : ℝ) 1) {p p' : ℝ} (hp : 0 < p) (hpp : p ≤ p')
     (hact : ∀ i, v i < p ↔ v i < p') : triPriceRev v q p ≤ triPriceRev v q p' :=
@@ -164,13 +185,15 @@ theorem triPriceRev_mono {κ : Type*} [Fintype κ] {v q : κ → ℝ} (hv : ∀ 
     (fun i => (triSale_anti_and_mul_mono (hv i) (hq i) hp hpp (hact i)).1)
     (fun i => (triSale_anti_and_mul_mono (hv i) (hq i) hp hpp (hact i)).2)).1
 
-theorem priceRev_le_of_forall_eq_zero {κ : Type*} [Fintype κ] {s : κ → ℝ} {p : ℝ}
+/-- If every acceptance probability is `0`, then `priceRev s p = 0` at every price `p`. -/
+theorem priceRev_eq_zero_of_forall_eq_zero {κ : Type*} [Fintype κ] {s : κ → ℝ} {p : ℝ}
     (h : ∀ i, s i = 0) : priceRev s p = 0 := by
   simp [priceRev, h]
 
-/-- **The optimal anonymous price is one of the values.** For a triangular instance, if the
-revenue at every value `v k` is at most `M ≥ 0`, then the revenue at every positive price is
-at most `M`. -/
+/-- **It suffices to check an upper bound at the values.** Let `v i ≥ 0` and `0 ≤ q i ≤ 1`. If
+`M ≥ 0` and `triPriceRev v q (v k) ≤ M` for every index `k`, then `triPriceRev v q p ≤ M` for
+every positive price `p`. No price attaining a maximum is asserted: with no bidders, or with all
+values `0`, the hypothesis checks no positive price. -/
 theorem triPriceRev_le_of_le_at_values {κ : Type*} [Fintype κ] {v q : κ → ℝ}
     (hv : ∀ i, 0 ≤ v i) (hq : ∀ i, q i ∈ Icc (0 : ℝ) 1) {M : ℝ} (hM : 0 ≤ M)
     (hk : ∀ k, triPriceRev v q (v k) ≤ M) {p : ℝ} (hp : 0 < p) : triPriceRev v q p ≤ M := by
@@ -182,7 +205,7 @@ theorem triPriceRev_le_of_le_at_values {κ : Type*} [Fintype κ] {v q : κ → �
       have : i ∉ A := by rw [hAe]; exact Finset.notMem_empty i
       simp only [hA, Finset.mem_filter, Finset.mem_univ, true_and, not_le] at this
       simp [triSale, this]
-    rw [triPriceRev, priceRev_le_of_forall_eq_zero hall]; exact hM
+    rw [triPriceRev, priceRev_eq_zero_of_forall_eq_zero hall]; exact hM
   · obtain ⟨k, hkA, hkmin⟩ := A.exists_min_image v hAne
     have hpk : p ≤ v k := (Finset.mem_filter.1 hkA).2
     refine (triPriceRev_mono hv hq hp hpk fun i => ⟨fun h => lt_of_lt_of_le h hpk, ?_⟩).trans
@@ -194,7 +217,10 @@ theorem triPriceRev_le_of_le_at_values {κ : Type*} [Fintype κ] {v q : κ → �
 
 /-! ### The ex ante revenue of a triangular instance -/
 
-/-- The triangular revenue curve with vertices `(0, 0)`, `(q̄, v̄ q̄)`, `(1, 0)`. -/
+/-- The triangular revenue curve:
+`triCurve v q x = if x ≤ q then v x else v q (1 - x) / (1 - q)`. For `0 ≤ q < 1` it is the
+triangle with vertices `(0, 0)`, `(q, v q)`, `(1, 0)` on `[0, 1]`; for `q = 1` it is the line
+`x ↦ v x` on `[0, 1]`, ending at `(1, v)`. -/
 noncomputable def triCurve (v q x : ℝ) : ℝ := if x ≤ q then v * x else v * q * (1 - x) / (1 - q)
 
 theorem triCurve_le {v q x : ℝ} (hv : 0 ≤ v) (hq : q ∈ Icc (0 : ℝ) 1) (hx : x ∈ Icc (0 : ℝ) 1) :
@@ -208,8 +234,10 @@ theorem triCurve_le {v q x : ℝ} (hv : 0 ≤ v) (hq : q ∈ Icc (0 : ℝ) 1) (h
     have : 1 - x ≤ 1 - q := by linarith [not_le.1 h]
     exact mul_le_mul_of_nonneg_left this (mul_nonneg hv hq.1)
 
-/-- **Eq. (6).** With `∑ q̄ᵢ ≤ 1`, the ex ante revenue of the triangular curves is
-`∑ v̄ᵢ q̄ᵢ`, attained at `q̄`. -/
+/-- **Eq. (6) of the author version.** If every `v i ≥ 0` and `q i ≥ 0` and `∑ i, q i ≤ 1`, the ex
+ante revenue of the triangular curves `triCurve (v i) (q i)` is `∑ i, v i * q i`, attained at
+`q`. The signs are needed: for one curve with `v = -1`, `q = 1/2` the sale probability `0`
+earns `0 > -1/2`. -/
 theorem exAnteRevenue_triangle {κ : Type*} [Fintype κ] {v q : κ → ℝ} (hv : ∀ i, 0 ≤ v i)
     (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1) :
     exAnteRevenue (fun i => triCurve (v i) (q i)) = ∑ i, v i * q i := by
@@ -228,9 +256,11 @@ theorem exAnteRevenue_triangle {κ : Type*} [Fintype κ] {v q : κ → ℝ} (hv 
 
 variable {f : ℝ → ℝ} {a b : ℝ}
 
-/-- **Sale probability at any price.** For a density on `[a, b]`, the probability of a value
-above `p` is `S` at `p` clamped to `[a, b]`: `1` below `a`, `0` above `b`. The density has no
-atoms, so this is also the probability of a value at least `p`. -/
+/-- **Sale probability at any price.** `saleProb f a b p = survival f a (max a (min b p))`, the
+sale probability `S` at `p` clamped to `[a, b]`. For a continuous positive density `f` on
+`[a, b]` with `∫_a^b f = 1` it is `1` for `p ≤ a`, `1 - ∫_a^p f` for `a ≤ p ≤ b` and `0` for
+`p ≥ b`, the probability of a value above `p`; the density has no atoms, so this is also the
+probability of a value at least `p`. -/
 noncomputable def saleProb (f : ℝ → ℝ) (a b p : ℝ) : ℝ := survival f a (max a (min b p))
 
 /-- **Triangular domination (Alaei et al. 2019, Lemma 3.1).** Let `R` be the concave revenue
@@ -318,7 +348,10 @@ theorem triSale_le_saleProb (hab : a < b) (ha : 0 ≤ a) (hfc : ContinuousOn f (
   unfold saleProb
   rw [← hvx]; exact this
 
-/-- **Anonymous pricing is monotone in the acceptance probabilities.** -/
+/-- **Anonymous pricing is monotone in the acceptance probabilities.** If `0 ≤ p` and
+`s i ≤ s' i ≤ 1` for every `i`, then `priceRev s p ≤ priceRev s' p`. Both conditions are
+needed: at the price `-1`, raising one acceptance probability from `0` to `1` lowers the value
+from `0` to `-1`. -/
 theorem priceRev_le_priceRev {κ : Type*} [Fintype κ] {s s' : κ → ℝ} {p : ℝ} (hp : 0 ≤ p)
     (hss : ∀ i, s i ≤ s' i) (hs' : ∀ i, s' i ≤ 1) :
     priceRev s p ≤ priceRev s' p := by
@@ -389,7 +422,9 @@ theorem exAnteRevenue_le_mul_of_isTriangularAPBound {ι : Type*} [Fintype ι]
 
 /-! ### Lower bounds on the program -/
 
-/-- **Two identical bidders give `4/3`.** -/
+/-- **A conditional lower bound from two identical bidders.** If `IsTriangularAPBound c`, then
+`4/3 ≤ c`. The instance `Tri(1, 1/2)`, `Tri(1, 1/2)` has ex ante revenue `1` and anonymous
+pricing revenue at most `3/4` at every positive price. -/
 theorem four_thirds_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) :
     4 / 3 ≤ c := by
   have hq : ∀ i : Fin 2, (fun _ : Fin 2 => (1 / 2 : ℝ)) i ∈ Icc (0 : ℝ) 1 :=
@@ -401,8 +436,9 @@ theorem four_thirds_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBoun
   norm_num [Fin.sum_univ_two] at h
   linarith
 
-/-- **Two bidders give every ratio below `2`.** The instance `Tri(1/ε, ε)`, `Tri(1, 1 - ε)` has
-ex ante revenue `2 - ε` and optimal anonymous pricing revenue `1`. -/
+/-- **A conditional lower bound from two bidders.** If `IsTriangularAPBound c` and `0 < ε < 1`,
+then `2 - ε ≤ c`. The instance `Tri(1/ε, ε)`, `Tri(1, 1 - ε)` has ex ante revenue `2 - ε` and
+anonymous pricing revenue at most `1` at every positive price. -/
 theorem two_sub_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) : 2 - ε ≤ c := by
   set v : Fin 2 → ℝ := ![1 / ε, 1] with hv
@@ -437,16 +473,18 @@ theorem two_sub_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c)
   have : 1 / ε * ε = 1 := by field_simp
   linarith
 
-/-- **Every valid constant is at least `2`.** -/
+/-- **Every valid constant is at least `2`.** If `IsTriangularAPBound c`, then `2 ≤ c`, the limit
+of `two_sub_le_of_isTriangularAPBound` as `ε → 0`. -/
 theorem two_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) : 2 ≤ c := by
   refine le_of_forall_pos_lt_add fun ε hε => ?_
   have := two_sub_le_of_isTriangularAPBound hc (ε := min (ε / 2) (1 / 2))
     (by positivity) (by linarith [min_le_right (ε / 2) (1 / 2 : ℝ)])
   linarith [min_le_left (ε / 2) (1 / 2 : ℝ)]
 
-/-- **A three-bidder certificate: every valid constant exceeds `2.22`.** The rational instance
-`v̄ = (3/5, 18, 43/100)`, `q̄ = (38/100, 2/100, 60/100)` has ex ante revenue `423/500` and
-optimal anonymous pricing revenue `1835790099/4831005500` (attained at `v̄ = 43/100`). -/
+/-- **A conditional lower bound from three bidders.** If `IsTriangularAPBound c`, then
+`2.22 < c`. The rational instance `v̄ = (3/5, 18, 43/100)`, `q̄ = (38/100, 2/100, 60/100)` has ex
+ante revenue `423/500`, and its anonymous pricing revenue is at most `M = 1835790099/4831005500`
+at every positive price (checked at the three values), so `423/500 ≤ c M`. -/
 theorem lowerBound_three_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) :
     (222 : ℝ) / 100 < c := by
   set v : Fin 3 → ℝ := ![3 / 5, 18, 43 / 100] with hv
@@ -466,9 +504,11 @@ theorem lowerBound_three_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBo
   norm_num at h
   linarith
 
-/-- **A four-bidder certificate: every valid constant exceeds `2.38`.** The rational instance
-`v̄ = (44, 21/5, 41/20, 33/20)`, `q̄ = (33, 114, 367, 486)/1000` has ex ante revenue
-`69701/20000` and optimal anonymous pricing revenue `11170831/7657500`. -/
+/-- **A conditional lower bound from four bidders.** If `IsTriangularAPBound c`, then
+`2.38 < c`. The rational instance `v̄ = (44, 21/5, 41/20, 33/20)`,
+`q̄ = (33, 114, 367, 486)/1000` has ex ante revenue `69701/20000`, and its anonymous pricing
+revenue is at most `M = 11170831/7657500` at every positive price (checked at the four values),
+so `69701/20000 ≤ c M`. -/
 theorem lowerBound_four_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) :
     (238 : ℝ) / 100 < c := by
   set v : Fin 4 → ℝ := ![44, 21 / 5, 41 / 20, 33 / 20] with hv
