@@ -9,4 +9,6 @@
 - [Well-formed VEHICLE SCHEDULING ON TREE instances](well-formed-3.md)
 - [Feasibility for VEHICLE SCHEDULING ON TREE](vehicle-scheduling-on-tree-feasible.md)
 - [VEHICLE SCHEDULING ON TREE as a decision problem](vehicle-scheduling-on-tree-dec.md)
+- [VEHICLE SCHEDULING ON TREE belongs to NP](vehicle-scheduling-on-tree-mem-np.md)
+- [SAT reduces to VEHICLE SCHEDULING ON TREE](sat-dec-poly-many-one-red-vehicle-schedu.md)
 - [VEHICLE SCHEDULING ON TREE is NP-complete](vehicle-scheduling-on-tree-np-complete.md)
