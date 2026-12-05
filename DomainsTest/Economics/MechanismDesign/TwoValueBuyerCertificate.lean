@@ -107,8 +107,11 @@ example : ¬ IsFeasibleRule dsicReq ((buyerInstance prior).map (Rat.castHom ℝ)
   fullExtraction_not_incentiveCompatible ((isFeasibleRule_menu_iff prior fullExtraction).1 h).2.2
 
 /-- Under the switched prior the posted price `3` earns `3 / 4`, below the certified `1`. -/
-example : revenueAt (3 / 4) (1 / 4) postedThree ≤ 1 :=
-  quarter_revenueAt_le_of_certificate _ postedThree_probabilityMenu
-    postedThree_individuallyRational postedThree_incentiveCompatible
+example : revenueAt (3 / 4) (1 / 4) postedThree = 3 / 4 ∧
+    revenueAt (3 / 4) (1 / 4) postedThree < 1 ∧ revenueAt (3 / 4) (1 / 4) postedThree ≤ 1 := by
+  refine ⟨revenueAt_quarter.2, ?_, quarter_revenueAt_le_of_certificate _ postedThree_probabilityMenu
+    postedThree_individuallyRational postedThree_incentiveCompatible⟩
+  rw [revenueAt_quarter.2]
+  norm_num
 
 end DomainsTest.Economics.MechanismDesign.TwoValueBuyerCertificate
