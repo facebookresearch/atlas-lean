@@ -16,7 +16,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 
 /-! # One-seat and acceptable-edge markets
-Check individual rationality separately from blocking on every assignment of the opening markets. -/
+Classify every assignment by individual rationality, then test the acceptable ones for blocking. -/
 
 @[expose] public section
 namespace MatchingMarketsWeeksOneTwo
@@ -255,5 +255,25 @@ theorem w22 {μ : Fin 2 ≃. Fin 2} (h : IsStableSingle w2 w2 μ) : μ 1 = none 
         decide
     have h2 : (w2 0).lt (some 0) (μ.symm 0) := by rw [μ.eq_some_iff.2 hb]; decide
     exact h.2.2 0 0 ⟨h1, h2⟩
+
+/-! ## An embedding with different applicant and program labels -/
+
+/-- The sole matched applicant `0` maps to program `1`. -/
+private def zeroToOne : ({0} : Finset (Fin 2)) ↪ Fin 2 where
+  toFun _ := 1
+  inj' := fun a b _ => Subtype.ext ((Finset.mem_singleton.mp a.property).trans
+    (Finset.mem_singleton.mp b.property).symm)
+
+example :
+    let s : Finset (Fin 2) := {0}
+    let μ := ofEmbedding s zeroToOne
+    μ 0 = some 1 ∧ μ 1 = none ∧ dom μ = s ∧
+      toEmbedding ⟨μ, dom_ofEmbedding s zeroToOne⟩ = zeroToOne ∧
+      (fiberEquiv (β := Fin 2) s).symm zeroToOne = ⟨μ, dom_ofEmbedding s zeroToOne⟩ := by
+  dsimp only
+  refine ⟨?_, ?_, dom_ofEmbedding _ _, (fiberEquiv _).apply_symm_apply zeroToOne, rfl⟩
+  · simp [ofEmbedding, zeroToOne]
+    rfl
+  · simp [ofEmbedding]
 
 end MatchingMarketsWeeksOneTwo

@@ -23,15 +23,15 @@ Source: Ghorbani and Mnich, arXiv:2611.06494v1 (2026), §1.
 @[expose] public section
 
 namespace MetaMathlibExt.StableMatchingSequences
-/-- Stable bijections for one complete strict preference profile. -/
+/-- The number of stable bijections for the complete strict preference profile `P`. -/
 noncomputable def stableMatchingCount {n : ℕ} (P : PreferenceProfile n) : ℕ :=
   Nat.card {μ : Equiv.Perm (Fin n) // IsStableMatching P μ}
 
-/-- Maximum over all complete strict profiles on two sides of size n. -/
+/-- Maximum number of stable bijections over complete strict profiles with `n` agents per side. -/
 noncomputable def maxStableMatchingCount (n : ℕ) : ℕ :=
   Finset.univ.sup (stableMatchingCount (n := n))
 
-/-- The set being counted is a subset of all bijections. -/
+/-- A complete strict profile with `n` agents per side has at most `n!` stable matchings. -/
 theorem stableMatchingCount_le_factorial {n : ℕ} (P : PreferenceProfile n) :
     stableMatchingCount P ≤ n.factorial := by
   have h := Nat.card_le_card_of_injective
