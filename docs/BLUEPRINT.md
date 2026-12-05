@@ -1068,7 +1068,7 @@ from an up-to-date checkout of `main`, commits a merge of `main` into the pull
 request's head, the batch or its last refresh, whose tree is always the batch's
 own merge into `main`, never the head's. It prints a description that names the
 commit of `main` merged and every placement and digest taken from it, or, when
-the digests are too many to list, their count, and `--keys-file replies.md`
+they are too many to list, their counts, and `--keys-file replies.md`
 writes the comment that names their declarations, in parts of under 60,000
 characters (`replies-2.md`
 and on) when one is not enough. It refuses a head that merges cleanly, and a

@@ -1075,7 +1075,7 @@ class DigestMerges(unittest.TestCase):
                 batch.merge_digests(good, good, bad)
 
     def test_a_baseline_missing_on_a_side_is_refused(self) -> None:
-        with patch.object(batch, "blobs", return_value={"a": b"{}", "b": None, "c": b"{}"}), \
+        with patch.object(batch, "blob", side_effect=[b"{}", None, b"{}"]), \
                 self.assertRaisesRegex(batch.BatchError, "scripts/wiki-sync.json is missing where the batch was made, on "
                                                          "it or on main: make a new batch"):
             batch.digest_merge("a" * 40, "b" * 40, "c" * 40)
@@ -1165,6 +1165,33 @@ class PlacementMerges(unittest.TestCase):
                     "written as make writes them; make a new batch")):
                 batch.merge_placements(TAXONOMY_TEXT.encode(), bad.encode(), TAXONOMY_TEXT.encode())
 
+    def test_a_placement_not_as_make_writes_one_is_refused_on_any_side(self) -> None:
+        # r33's case first: an entry with no title, which topic_folders would read as a KeyError. Each malformed entry,
+        # where the batch was made, on the batch or on main, is the data's problem, named, never a traceback.
+        line = '"MathlibExt/D": {"to": "Algebra/groups", "title": "D"}'
+        made = self.edit(TAXONOMY_TEXT, {"MathlibExt/Ca": self.SPOT})
+        for entry in ({"to": "Algebra/groups"}, {"to": "Algebra/groups", "title": " "},
+                      {"to": "Algebra/groups", "title": 1}, {"to": "Algebra/groups", "title": "D", "kind": "x"},
+                      "Algebra/groups"):
+            bad = f'"MathlibExt/D": {json.dumps(entry)}'
+            for at, where in enumerate(("where the batch was made", "on the batch", "on main")):
+                texts = [TAXONOMY_TEXT, made, TAXONOMY_TEXT]
+                texts[at] = texts[at].replace(line, bad)
+                with self.subTest(entry=entry, where=where), self.assertRaises(batch.BatchError) as raised:
+                    batch.merge_placements(*(text.encode() for text in texts))
+                self.assertEqual(str(raised.exception), f"scripts/taxonomy.json {where} places MathlibExt/D as "
+                                 f"{json.dumps(entry)}, not as make writes a placement: `to` and `title`, with an "
+                                 "optional `folder`, each a string that is not blank; make a new batch from a fresh "
+                                 "main")
+        # A taxonomy whose subjects topic_folders cannot read: the writer's failure is the data's too.
+        odd = '"fields": [{"title": "Groups"}]'
+        with self.assertRaises(batch.BatchError) as raised:
+            batch.merge_placements(*(text.replace('"fields": []', odd).encode() for text in (TAXONOMY_TEXT, made,
+                                                                                               TAXONOMY_TEXT)))
+        self.assertEqual(str(raised.exception), "the batch's placements cannot be written onto scripts/taxonomy.json "
+                                                "where the batch was made (KeyError: 'slug'): make a new batch from a "
+                                                "fresh main")
+
 
 class RefreshComments(unittest.TestCase):
     """The comments that name the declarations whose digests a refresh takes from main, and the description that
@@ -1239,6 +1266,18 @@ class RefreshComments(unittest.TestCase):
         self.assertLess(len(short.encode()), 2500)
         self.assertGreater(len(whole.encode()), 2500)
         self.assertEqual(whole, text)
+        # Too many placements to list as well: they are counted, and verify prints them.
+        many = batch.PlacementMerge(b"", {f"MathlibExt/Quotients{at:04d}": (None, spot) for at in range(1216)}, [], [])
+        with patch.object(batch, "BODY_LIMIT", 2500):
+            short = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, many,
+                                              comments=3)
+        self.assertNotIn("MathlibExt/Quotients0000", short)
+        self.assertIn("1216 placements, too many to list here: `python3 scripts/graph_batch.py verify "
+                      f"{self.REFRESHED}`, run from a checkout of `main`, prints them all with their entries.", short)
+        self.assertLess(len(short.encode()), 2500)
+        whole = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, many,
+                                          full=True)
+        self.assertEqual(sum(f"MathlibExt/Quotients{at:04d}: added" in whole for at in range(1216)), 1216)
 
 
 class MathFindings(unittest.TestCase):
@@ -4599,6 +4638,40 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("rechecks: 1\n", result.stderr)
 
+    def test_a_taxonomy_git_cannot_read_is_the_runners_problem(self) -> None:
+        # r33's case: a valid merged refresh whose batch's taxonomy blob is unavailable, its path and object still in
+        # the tree. That is the runner's to fix, never the merge's: base stops on it, listed as resolved or not, and
+        # does not lose the batch; once the object is back, base finds the batch again.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        found = f"Last batch: {commit}, from {self.base} up to {through}."
+        self.assertIn(found, self.tool("base").stdout)
+        sha = self.git("rev-parse", f"{commit}:scripts/taxonomy.json")
+        loose = self.root / ".git/objects" / sha[:2] / sha[2:]
+        self.assertTrue(loose.is_file())
+        aside = self.root.parent / f"{self.root.name}-{sha}"
+        loose.rename(aside)
+        self.addCleanup(lambda: aside.is_file() and aside.rename(loose))
+        for listed in (False, True):
+            if listed:
+                # Written with the object back, as committing the checkout's taxonomy, the same bytes, writes it.
+                aside.rename(loose)
+                self.resolve(11, f"{merge} Listed, though its refresh is sound.")
+                loose.rename(aside)
+            with self.subTest(listed=listed):
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"git failed while the tool re-checked the refresh {refreshed}, which says nothing of it",
+                              result.stderr)
+                self.assertNotIn("re-check fails", result.stderr)
+                self.assertNotIn("No batch", result.stdout)
+        aside.rename(loose)
+        self.assertIn(found, self.tool("base").stdout)
+
     def resolve(self, number: int, *lines: str) -> str:
         """Merge a pull request that writes scripts/graph-batch-resolved.txt with a comment and *lines*."""
         return self.merge(number, lambda: self.write(batch.RESOLVED_PATH, "# Resolved merges.\n" + "".join(
@@ -5052,6 +5125,48 @@ class Batches(unittest.TestCase):
         self.assertIn(f"{merge} merged {claim}, whose message is a refresh's, but its re-check fails: merged into "
                       f"{main}, the batch leaves no scripts/taxonomy.json. Until that merge is resolved", result.stderr)
         self.resolve(11, f"{merge} A refresh whose batch removed the taxonomy, understood and passed over.")
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("error:", result.stderr)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_claim_whose_batch_places_a_module_with_no_title_is_the_claims_problem(self) -> None:
+        # r33's case: a batch-shaped commit whose taxonomy places a module with no title. refresh refuses it as the
+        # batch's problem, verify too, and once a refresh claim of it lands, base and make stop on that merge, naming
+        # why, until a reviewed listing passes over it: no traceback anywhere.
+        commit, through = self.batch_on_main()
+        self.git("switch", "-q", "--detach", commit)
+        path = self.root / "scripts/taxonomy.json"
+        entry = '"MathlibExt/Algebra/Units": {"to": "Algebra/rings", "title": "Units of a ring"}'
+        self.assertIn(entry, path.read_text())
+        path.write_text(path.read_text().replace(entry, '"MathlibExt/Algebra/Units": {"to": "Algebra/rings"}'))
+        self.git("add", "-A")
+        untitled = self.git("commit-tree", self.git("write-tree"), "-p", through, "-m",
+                            self.git("log", "-1", "--format=%B", commit))
+        self.git("switch", "-q", "--discard-changes", "main")
+        main = self.graph_pr(9, self.cosets)
+        self.assertEqual(self.conflicted(main, untitled), ["scripts/wiki-sync.json"])
+        said = ('scripts/taxonomy.json on the batch places MathlibExt/Algebra/Units as {"to": "Algebra/rings"}, not as '
+                "make writes a placement: `to` and `title`, with an optional `folder`, each a string that is not blank")
+        for command in ("refresh", "verify"):
+            result = self.tool(command, untitled)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn(f"{said}; make a new batch" if command == "refresh" else "the entries of "
+                          "MathlibExt/Algebra/Units differ", result.stderr)
+        claim = self.git("commit-tree", self.git("rev-parse", f"{main}^{{tree}}"), "-p", untitled, "-p", main, "-m",
+                         batch.refresh_subject(untitled, main))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", claim)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        for command in (("base",), ("make", "--base", self.base)):
+            result = self.tool(*command)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn(f"{merge} merged {claim}, whose message is a refresh's, but its re-check fails: {said}. "
+                          "Until that merge is resolved", result.stderr)
+        self.resolve(11, f"{merge} A refresh whose batch placed a module with no title, understood and passed over.")
         result = self.tool("base")
         self.assertIn("No batch on this branch yet", result.stdout)
         self.assertNotIn("error:", result.stderr)
