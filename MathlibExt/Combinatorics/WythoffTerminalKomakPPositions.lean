@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.WythoffTerminalPositions
-import Mathlib.NumberTheory.Rayleigh
 import MathlibExt.Combinatorics.WythoffMexGoldenRatio
 import MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter
 import MathlibExt.Combinatorics.WythoffTerminalOnePPositions
@@ -33,13 +32,13 @@ the mex sequences of `K²`, is stable and absorbing. We prove that the set of `k
 is that set: the pair at `n ≥ 2` is the mex pair at `i = n - 2`, and the pairs at `n = 0` and
 `n = 1`, `(0, 1)` and `(0, 2)`, and their reflections are terminal.
 
-Write `A(n) = ⌊nφ⌋ + g(n) - 1`, where `⌊nφ⌋ + g(n) ≥ 1` since `g(0) = 1`, and
-`B(n) = ⌊nφ²⌋ + g(n)`. Two pairs of sequences `(aᵢ, bᵢ)` with
+Write `A(n) = ⌊nφ⌋ + g(n) - 1`, where `⌊nφ⌋ + g(n) ≥ 1` since `g(0) = 1` and `⌊nφ⌋ ≥ 1` for
+`n ≥ 1`, and `B(n) = ⌊nφ²⌋ + g(n)`. Two pairs of sequences `(aᵢ, bᵢ)` with
 `(aᵢ)` strictly increasing and `bᵢ = aᵢ + i + 3`, all of whose terms are above `2` and which
 take every integer above `2` as a term, with no `aᵢ` equal to any `bⱼ`, are equal. The mex
 sequences form such a pair (`wythoffMex_properties`, Lemma 18), so it is enough that
 `(A(i + 2), B(i + 2))` forms one too. This uses Rayleigh's theorem for the lower and upper
-Wythoff numbers `⌊kφ⌋` and `⌊kφ²⌋`, `k ≥ 1` (Mathlib's
+Wythoff numbers `⌊kφ⌋` and `⌊kφ²⌋`, `k ≥ 1` (`xor_exists_floor_mul_goldenRatio`, from Mathlib's
 `Irrational.beattySeq_symmDiff_beattySeq_pos`), the identities `⌊⌊kφ⌋φ⌋ + 1 = ⌊kφ²⌋` and
 `⌊(⌊kφ⌋ + 1)φ⌋ = ⌊kφ²⌋ + 1` for `k ≥ 1` (`floor_floor_mul_goldenRatio_mul_goldenRatio`), and
 two consequences of the Hofstadter recursion `komakG_hofstadter`: `g(⌊kφ⌋ + 1) = 1 - g(k)` for
@@ -72,20 +71,19 @@ private noncomputable def kA (n : ℕ) : ℕ := low n + komakG n - 1
 
 private noncomputable def kB (n : ℕ) : ℕ := up n + komakG n
 
-private theorem up_eq (n : ℕ) : up n = low n + n := by
-  rw [up, low, Real.goldenRatio_sq, mul_add, mul_one, Nat.floor_add_natCast (by positivity)]
+-- `floor_mul_goldenRatio_sq`, `le_floor_mul_goldenRatio`, `strictMono_floor_mul_goldenRatio` and
+-- `xor_exists_floor_mul_goldenRatio`, restated through `low` and `up` so that `omega` treats
+-- `low n` and `up n` as atoms.
+private theorem up_eq (n : ℕ) : up n = low n + n := floor_mul_goldenRatio_sq n
 
-private theorem le_low (k : ℕ) : k ≤ low k :=
-  Nat.le_floor (le_mul_of_one_le_right (Nat.cast_nonneg k) Real.one_lt_goldenRatio.le)
+private theorem le_low (k : ℕ) : k ≤ low k := le_floor_mul_goldenRatio k
 
-private theorem low_strictMono : StrictMono low := by
-  refine strictMono_nat_of_lt_succ fun k => ?_
-  have h : (k : ℝ) * φ + 1 ≤ ((k + 1 : ℕ) : ℝ) * φ := by
-    push_cast
-    nlinarith [Real.one_lt_goldenRatio]
-  calc low k < low k + 1 := Nat.lt_succ_self _
-    _ = ⌊(k : ℝ) * φ + 1⌋₊ := (Nat.floor_add_one (by positivity)).symm
-    _ ≤ low (k + 1) := Nat.floor_mono h
+private theorem low_strictMono : StrictMono low := strictMono_floor_mul_goldenRatio
+
+private theorem rayleigh {v : ℕ} (hv : 0 < v) :
+    ((∃ k, 0 < k ∧ low k = v) ∨ ∃ m, 0 < m ∧ up m = v) ∧
+      ¬ ((∃ k, 0 < k ∧ low k = v) ∧ ∃ m, 0 < m ∧ up m = v) :=
+  (xor_iff_or_and_not_and _ _).1 (xor_exists_floor_mul_goldenRatio hv)
 
 private theorem up_add_two_le {m k : ℕ} (h : m < k) : up m + 2 ≤ up k := by
   rw [up_eq, up_eq]
@@ -114,44 +112,6 @@ private theorem low_two : low 2 = 3 := by
   have h := (low_low (le_refl 1)).2
   rw [low_one, up_eq, low_one] at h
   exact h
-
--- For a slope `r ≥ 0`, a natural number is a term `⌊kr⌋` with `k > 0` of the Beatty sequence of
--- `r`, indexed by the integers, exactly when it is `⌊kr⌋` for a natural number `k ≥ 1`.
-private theorem mem_beattySeq_pos {r : ℝ} (hr : 0 ≤ r) (v : ℕ) :
-    (v : ℤ) ∈ {beattySeq r k | k > 0} ↔ ∃ k : ℕ, 1 ≤ k ∧ ⌊(k : ℝ) * r⌋₊ = v := by
-  constructor
-  · rintro ⟨k, hk, hkv⟩
-    lift k to ℕ using hk.le
-    refine ⟨k, by exact_mod_cast hk, ?_⟩
-    rw [beattySeq, Int.cast_natCast, ← Int.natCast_floor_eq_floor (by positivity)] at hkv
-    exact_mod_cast hkv
-  · rintro ⟨k, hk, hkv⟩
-    refine ⟨k, by exact_mod_cast hk, ?_⟩
-    rw [beattySeq, Int.cast_natCast, ← Int.natCast_floor_eq_floor (by positivity), hkv]
-
-private theorem holderConjugate_goldenRatio : Real.HolderConjugate φ (φ ^ 2) := by
-  rw [Real.holderConjugate_iff]
-  refine ⟨Real.one_lt_goldenRatio, ?_⟩
-  rw [← inv_pow, Real.inv_goldenRatio]
-  linear_combination Real.goldenConj_sq
-
--- Rayleigh's theorem for `φ` and `φ²`: every integer `v ≥ 1` is `⌊kφ⌋` for some `k ≥ 1` or
--- `⌊mφ²⌋` for some `m ≥ 1`, but not both.
-private theorem rayleigh {v : ℕ} (hv : 1 ≤ v) :
-    ((∃ k, 1 ≤ k ∧ low k = v) ∨ ∃ m, 1 ≤ m ∧ up m = v) ∧
-      ¬ ((∃ k, 1 ≤ k ∧ low k = v) ∧ ∃ m, 1 ≤ m ∧ up m = v) := by
-  have h := Irrational.beattySeq_symmDiff_beattySeq_pos holderConjugate_goldenRatio
-    Real.goldenRatio_irrational
-  have hv' : (v : ℤ) ∈ {beattySeq φ k | k > 0} ∆ {beattySeq (φ ^ 2) k | k > 0} := by
-    rw [h, Set.mem_ofPred_eq]
-    exact_mod_cast hv
-  rw [Set.mem_symmDiff, mem_beattySeq_pos Real.goldenRatio_pos.le,
-    mem_beattySeq_pos (by positivity)] at hv'
-  change ((∃ k, 1 ≤ k ∧ low k = v) ∧ ¬ ∃ m, 1 ≤ m ∧ up m = v) ∨
-    ((∃ m, 1 ≤ m ∧ up m = v) ∧ ¬ ∃ k, 1 ≤ k ∧ low k = v) at hv'
-  rcases hv' with ⟨hl, hu⟩ | ⟨hu, hl⟩
-  · exact ⟨Or.inl hl, fun h => hu h.2⟩
-  · exact ⟨Or.inr hu, fun h => hl h.1⟩
 
 -- With Hofstadter's G-sequence `G`: `G(⌊kφ⌋) = k` and `G(⌊kφ⌋ - 1) = k - 1` for `k ≥ 1`. With the
 -- recursion `komakG_hofstadter` they give `g(⌊kφ⌋ + 1) = 1 - g(k)` for `k ≥ 1`, and `g(n) = 1`
@@ -242,12 +202,12 @@ private theorem kA_ne_kB {n m : ℕ} (hn : 2 ≤ n) (hm : 2 ≤ m) : kA n ≠ kB
     have hlow := le_low n
     have hupm : m ≤ up m := by rw [up_eq]; omega
     rcases (show komakG m = 0 ∨ komakG m = 1 by omega) with h0 | h1
-    · exact (rayleigh (show 1 ≤ up m by omega)).2 ⟨⟨n, by omega, by omega⟩, m, by omega, rfl⟩
+    · exact (rayleigh (show 0 < up m by omega)).2 ⟨⟨n, by omega, by omega⟩, m, by omega, rfl⟩
     · have hinj : low n = low (low m + 1) := by rw [(low_low (by omega : 1 ≤ m)).2]; omega
       exact h ⟨m, by omega, by have := low_strictMono.injective hinj; omega⟩
 
 private theorem cover {v : ℕ} (hv : 3 ≤ v) : ∃ n, 2 ≤ n ∧ (kA n = v ∨ kB n = v) := by
-  rcases (rayleigh (by omega : 1 ≤ v)).1 with ⟨n, hn, rfl⟩ | ⟨k, hk, rfl⟩
+  rcases (rayleigh (by omega : 0 < v)).1 with ⟨n, hn, rfl⟩ | ⟨k, hk, rfl⟩
   · have hn2 : 2 ≤ n := by
       by_contra h
       obtain rfl : n = 1 := by omega
