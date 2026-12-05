@@ -1,6 +1,7 @@
 # Euclidean modules cancel universally quantified infinitesimals
 
-Only a cartesian closed category with finite limits and scalar ring object $R$ is required.
+Only a cartesian closed category with finite limits and a commutative scalar ring object $R$ is
+required.
 
 If an internal $R$-module $W$ satisfies the vector KL axiom, then
 $da=db$ for every $d\in D$ implies $a=b$ in $W$.

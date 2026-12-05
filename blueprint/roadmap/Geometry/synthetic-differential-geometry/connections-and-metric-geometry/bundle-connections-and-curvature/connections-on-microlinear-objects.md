@@ -1,6 +1,7 @@
 # Homogeneous horizontal connections
 
-Only a cartesian closed category with finite limits and scalar ring object $R$ is required.
+Only a cartesian closed category with finite limits and a commutative scalar ring object $R$ is
+required.
 
 For any object $M$, put $TM=M^D$, where $D=\{d:d^2=0\}$.
 A homogeneous horizontal connection is a section

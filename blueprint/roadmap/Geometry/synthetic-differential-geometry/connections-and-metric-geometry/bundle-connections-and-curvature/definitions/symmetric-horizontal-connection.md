@@ -1,6 +1,7 @@
 # Symmetric horizontal connections
 
-Only a cartesian closed category with finite limits and scalar ring object $R$ is required.
+Only a cartesian closed category with finite limits and a commutative scalar ring object $R$ is
+required.
 
 A homogeneous horizontal connection is symmetric if
 

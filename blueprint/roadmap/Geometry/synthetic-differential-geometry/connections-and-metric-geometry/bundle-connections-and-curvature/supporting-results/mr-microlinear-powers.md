@@ -1,6 +1,7 @@
 # Exponentials preserve MR microlinearity
 
-Only a cartesian closed category with finite limits and scalar ring object $R$ is required.
+Only a cartesian closed category with finite limits and a commutative scalar ring object $R$ is
+required.
 
 If $M$ is MR-microlinear, then $M^X$ is MR-microlinear for every $X$.
 The exponential law and preservation of finite limits by $(-)^X$ transport
