@@ -95,7 +95,8 @@ reduction from every language in `NP`
 -/
 
 /-- An order of consideration allowed by ranked pairs on profile `P`: a list of ordered pairs of
-distinct candidates with exactly one orientation of each pair of distinct candidates; each pair
+distinct candidates, with no ordered pair twice and exactly one orientation of each pair of
+distinct candidates; each pair
 `(a, b)` in it has at least as many votes ranking `a` ahead of `b` as `b` ahead of `a`; and the
 number of votes ranking the first candidate ahead of the second never increases along the list. -/
 def IsConsiderationOrder {Alt Voter : Type} [Fintype Voter] (P : Profile Alt Voter)
@@ -119,9 +120,12 @@ every other candidate through fixed pairs. -/
 def IsTop {Alt : Type} (σ : List (Alt × Alt)) (p : Alt) : Prop :=
   ∀ q, q ≠ p → Relation.TransGen (fun x y => (x, y) ∈ lockedPairs σ) p q
 
-/-- Some vote of the manipulator (the last voter) makes `p` a ranked-pairs winner, the other
-voters voting their sincere orders (voter `k` prefers `a` to `b` exactly when `a` comes before
-`b` in the `k`-th vote): `p` is at the top for some allowed order of consideration. -/
+/-- `p` is a candidate (`p ∈ C`), and some vote of the manipulator (the last voter) makes `p` a
+ranked-pairs winner, the other voters voting their sincere orders (voter `k` prefers `a` to `b`
+exactly when the index of `a` in the `k`-th vote is less than that of `b`): `p` is at the top for
+some allowed order of consideration. The index of a candidate missing from a vote is the vote's
+length (`List.idxOf`), so such a candidate ranks below every listed one; a vote misses a candidate
+only on malformed input, as `WellFormed` makes every sincere vote a permutation of `C`. -/
 def RankedPairsManipulationFeasible (i : SecondOrderCopelandManipulationInstance) : Prop :=
   ∃ hp : i.2.2 ∈ i.1, ∃ P : Profile (Candidate i) (Fin (i.2.1.length + 1)),
     (∀ k : Fin i.2.1.length, ∀ a b : Candidate i,

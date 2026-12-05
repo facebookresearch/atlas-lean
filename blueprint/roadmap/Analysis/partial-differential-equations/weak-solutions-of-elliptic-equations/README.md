@@ -55,3 +55,5 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 - [Bayesian inverse problems](../../../Probability/bayesian-statistics/bayesian-inverse-problems/README.md):
   the well-posedness theory there is stated for an abstract forward map; solution operators of
   elliptic equations are a standard example of such maps.
+
+- [Poisson Solution Operator](poisson-solution-operator.md)

@@ -1,0 +1,12 @@
+{
+  "rows": [
+    {
+      "path": "WantedExt/NumberTheory/RisingProductSeriesIrrationalErdosProblem270Wanted.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "5f98879bf4ac54e62761a6d682554179be9889908dade623c902b95d4d3c87ec",
+      "rationale": "Re-export the original definitions and their proved irrationality refutation from the reusable number theory module while preserving the legacy public imports.",
+      "upstream_sha256": "ea34b8f4918dd098e136b9bb0f52b77b4a6a03d4dd0482f0994c826c6fa8b81c"
+    }
+  ]
+}

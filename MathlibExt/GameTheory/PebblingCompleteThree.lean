@@ -23,7 +23,9 @@ total `6 * k - 1` in which every pile has at most `4 * k` pebbles.
 P-position if no pile exceeds half the total.
 
 `pebbling_completeThree_isP_twoKAddThree` gives the single-pile P-position with
-`2 * k + 3` pebbles for positive `k`.
+`2 * k + 3` pebbles for positive `k`. The P-positions in
+`pebbling_completeThree_isP_twoKSubOne` and `pebbling_completeThree_isP_fourKAddOne`
+are proved using echo moves.
 
 ## References
 
@@ -34,7 +36,8 @@ P-position if no pile exceeds half the total.
   (p. 6) give the winning-position criteria, using the reply in Lemma 7 and the even-total
   P-position criterion in Lemma 8 (pp. 5–6).
   Section 2, Lemma 4 gives the single-pile P-position
-  (<https://cs.uwaterloo.ca/journals/JIS/VOL27/Wong/wong43.html>).
+  (<https://cs.uwaterloo.ca/journals/JIS/VOL27/Wong/wong43.html>); Lemmas 5–6 (pp. 4–5) give
+  the two echo-move families.
 * Eugene Fiorini, Max Lind, Andrew Woldar, and Tony W. H. Wong,
   *Characterizing Winning Positions in the Impartial Two-Player Pebbling Game on Complete Graphs*,
   Journal of Integer Sequences 24 (2021), Article 21.6.4, pp. 1–10, §1, for the original
@@ -155,6 +158,188 @@ public theorem pebbling_completeThree_isP_twoKAddThree (k : ℕ) (hk : 0 < k)
   · subst v
     simp [c, b, pebblingStep, hvw, hvs, ha_zero j hsj.symm]
   · simp [c, b, pebblingStep, hvw, hvs, hvj, ha_zero v hvs]
+
+-- A legal echo removes one pebble from each endpoint and leaves the third pile unchanged.
+private theorem exists_pebblingEcho (k : ℕ) (a b : Fin 3 → ℕ) {s j : Fin 3} (hsj : s ≠ j)
+    (hs : k + 1 ≤ a s) (hj : 0 < a j) (hab : pebblingStep k a s j = b) :
+    ∃ c ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k b,
+      (∀ x, c x = if x = s ∨ x = j then a x - 1 else a x) ∧
+      (∑ x, c x) + 2 = ∑ x, a x := by
+  have hbj : b j = a j + k := by simp [← hab, pebblingStep]
+  have hbs : b s = a s - (k + 1) := by simp [← hab, pebblingStep, hsj]
+  have hlegal : k + 1 ≤ b j := by omega
+  let c := pebblingStep k b j s
+  refine ⟨c, (mem_pebblingMoves _ _ _ _).2 ⟨j, s, hsj.symm, hlegal, rfl⟩, ?_, ?_⟩
+  · intro x
+    by_cases hxs : x = s
+    · subst x
+      simp [c, pebblingStep, hbs]
+      omega
+    by_cases hxj : x = j
+    · subst x
+      simp [c, pebblingStep, hxs, hbj]
+      omega
+    · simp [c, pebblingStep, hxs, hxj, ← hab]
+  · have h₁ := sum_pebblingStep_add_one k a hsj hs
+    have h₂ := sum_pebblingStep_add_one k b hsj.symm hlegal
+    rw [hab] at h₁
+    change (∑ x, c x) + 1 = ∑ x, b x at h₂
+    omega
+
+private theorem exists_third_vertex :
+    ∀ s j : Fin 3, s ≠ j → ∃ w, w ≠ s ∧ w ≠ j ∧ (Finset.univ : Finset (Fin 3)) = {s, j, w} := by
+  decide
+
+-- With receiver sizes u and v between 1 and k, the source holds u + v - 1.
+-- The total identity encodes this without choosing an ordering of the two receivers.
+private theorem isP_of_positive_receivers (k : ℕ) (s : Fin 3) (a : Fin 3 → ℕ)
+    (hsmall : ∀ x, x ≠ s → 0 < a x ∧ a x ≤ k) (hsum : 2 * a s + 1 = ∑ x, a x) :
+    IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
+  by_cases hs : a s ≤ k
+  · apply pebblingGame_isP_of_forall_le
+    intro x
+    by_cases hx : x = s
+    · simpa [hx] using hs
+    · exact (hsmall x hx).2
+  refine (isP_iff _ _).2 fun b hb hPb => ?_
+  obtain ⟨i, j, hadj, hi, hab⟩ := (mem_pebblingMoves _ k a b).1 hb
+  have his : i = s := by
+    by_contra h
+    have := (hsmall i h).2
+    omega
+  subst i
+  have hsj := hadj.ne
+  obtain ⟨w, hws, hwj, huniv⟩ := exists_third_vertex s j hsj
+  have htotal : (∑ x, a x) = a s + (a j + a w) := by
+    simp [huniv, hsj, hws.symm, hwj.symm]
+  -- A receiver of size one would force the source to have at most k pebbles.
+  have hj : 1 < a j := by
+    have := (hsmall w hws).2
+    omega
+  obtain ⟨c, hc, hcounts, htotal'⟩ := exists_pebblingEcho k a b hsj hi (by omega) hab
+  have hcs : c s = a s - 1 := by simp [hcounts]
+  apply (isP_iff _ _).1 hPb c hc
+  refine isP_of_positive_receivers k s c ?_ (by omega)
+  intro x hxs
+  have hbound := hsmall x hxs
+  by_cases hxj : x = j
+  · subst x
+    simp [hcounts]
+    omega
+  · simpa [hcounts, hxs, hxj] using hbound
+termination_by a s
+decreasing_by omega
+
+/-- **Pebbling on the triangle: an oversized source with two small receivers is a P-position.**
+For positive $k$, if the two other piles each hold less than $k$ pebbles and the source
+holds their sum plus $2k+3$, the $(k+1:k)$-pebbling position on $K_3$ is a P-position.
+This is the echo invariant used to prove Lemma 6 in Barker et al. -/
+public theorem pebbling_completeThree_isP_of_large_source (k : ℕ) (hk : 0 < k) (s : Fin 3)
+    (a : Fin 3 → ℕ)
+    (hsmall : ∀ x, x ≠ s → a x < k) (hsum : (∑ x, a x) + (2 * k + 3) = 2 * a s) :
+    IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
+  refine (isP_iff _ _).2 fun b hb hPb => ?_
+  change Fin 3 → ℕ at b
+  obtain ⟨i, j, hadj, hi, hab⟩ := (mem_pebblingMoves _ k a b).1 hb
+  have his : i = s := by
+    by_contra h
+    have := hsmall i h
+    omega
+  subst i
+  have hsj := hadj.ne
+  by_cases hj : a j = 0
+  · -- No echo is possible. Send a second move to the untouched pile w,
+    -- then regard w as the source in the positive-receiver invariant.
+    obtain ⟨w, hws, hwj, huniv⟩ := exists_third_vertex s j hsj
+    have htotal : (∑ x, a x) = a s + (a j + a w) := by
+      simp [huniv, hsj, hws.symm, hwj.symm]
+    have hbs : b s = a s - (k + 1) := by simp [← hab, pebblingStep, hsj]
+    have hbj : b j = k := by simp [← hab, pebblingStep, hj]
+    have hbw : b w = a w := by simp [← hab, pebblingStep, hws, hwj]
+    let c := pebblingStep k b s w
+    have hc := (mem_pebblingMoves (⊤ : SimpleGraph (Fin 3)) k b c).2
+      ⟨s, w, hws.symm, by omega, rfl⟩
+    have hcs : c s = 1 + a w := by
+      simp only [c, pebblingStep, Function.update_of_ne hws.symm, Function.update_self, hbs]
+      omega
+    have hcj : c j = k := by
+      simp only [c, pebblingStep, Function.update_of_ne hwj.symm,
+        Function.update_of_ne hsj.symm, hbj]
+    have hcw : c w = a w + k := by simp [c, pebblingStep, hbw]
+    have hw := hsmall w hws
+    apply (isP_iff _ _).1 hPb c hc
+    refine isP_of_positive_receivers k w c ?_ ?_
+    · intro x hxw
+      have cover : x = s ∨ x = j ∨ x = w := by simpa [huniv] using Finset.mem_univ x
+      rcases cover with rfl | rfl | h
+      · omega
+      · omega
+      · exact (hxw h).elim
+    · rw [show (∑ x, c x) = c s + (c j + c w) by simp [huniv, hsj, hws.symm, hwj.symm]]
+      omega
+  · obtain ⟨c, hc, hcounts, htotal⟩ := exists_pebblingEcho k a b hsj hi (by omega) hab
+    have hcs : c s = a s - 1 := by simp [hcounts]
+    apply (isP_iff _ _).1 hPb c hc
+    refine pebbling_completeThree_isP_of_large_source k hk s c ?_ (by omega)
+    intro x hxs
+    have hbound := hsmall x hxs
+    by_cases hxj : x = j
+    · subst x
+      simp [hcounts]
+      omega
+    · simpa [hcounts, hxs, hxj] using hbound
+termination_by a s
+decreasing_by omega
+
+/-- **Pebbling on the triangle: a two-parameter family of P-positions.** Let $k$ be a positive
+integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
+$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Let $\ell_1 \le \ell_2$ be
+natural numbers with $\ell_1 + \ell_2 \le k - 1$. Every position whose three piles are
+$2k - 1 - \ell_1 - \ell_2$, $k - \ell_1$ and $k - \ell_2$ in some order is a P-position.
+
+Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
+Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
+Article 24.5.8, Lemma 5. -/
+public theorem pebbling_completeThree_isP_twoKSubOne (k ℓ₁ ℓ₂ : ℕ) (hk : 0 < k)
+    (hℓ : ℓ₁ + ℓ₂ ≤ k - 1) (h₁₂ : ℓ₁ ≤ ℓ₂) (σ : Equiv.Perm (Fin 3)) :
+    IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k)
+      (![2 * k - 1 - (ℓ₁ + ℓ₂), k - ℓ₁, k - ℓ₂] ∘ σ) := by
+  have hpos₂ : 0 < k - ℓ₂ := by omega
+  have hpos₁ := hpos₂.trans_le (Nat.sub_le_sub_left h₁₂ k)
+  apply isP_of_positive_receivers k (σ.symm 0)
+  · intro x hx
+    obtain ⟨i, rfl⟩ := σ.symm.surjective x
+    fin_cases i
+    · simp at hx
+    · simpa [Function.comp_def] using And.intro hpos₁ (Nat.sub_le k ℓ₁)
+    · simpa [Function.comp_def] using And.intro hpos₂ (Nat.sub_le k ℓ₂)
+  · simp only [Function.comp_apply, Equiv.apply_symm_apply]
+    rw [Equiv.sum_comp σ]
+    simp [Fin.sum_univ_three]
+    omega
+
+/-- **Pebbling on the triangle: piles 4k+1, k-1, k-1 form a P-position.** Let $k$ be a positive
+integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
+$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Every position whose three piles
+are $4k + 1$, $k - 1$ and $k - 1$ in some order is a P-position.
+
+Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
+Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
+Article 24.5.8, Lemma 6. -/
+public theorem pebbling_completeThree_isP_fourKAddOne (k : ℕ) (hk : 0 < k)
+    (σ : Equiv.Perm (Fin 3)) :
+    IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) (![4 * k + 1, k - 1, k - 1] ∘ σ) := by
+  apply pebbling_completeThree_isP_of_large_source k hk (σ.symm 0)
+  · intro x hx
+    obtain ⟨i, rfl⟩ := σ.symm.surjective x
+    fin_cases i
+    · simp at hx
+    · simpa [Function.comp_def] using (show k - 1 < k by omega)
+    · simpa [Function.comp_def] using (show k - 1 < k by omega)
+  · simp only [Function.comp_apply, Equiv.apply_symm_apply]
+    rw [Equiv.sum_comp σ]
+    simp [Fin.sum_univ_three]
+    omega
 
 /-- **Pebbling on the triangle: total 6k-1 with every pile at most 4k.** Let $k$ be a positive
 integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes

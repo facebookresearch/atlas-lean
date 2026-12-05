@@ -14,4 +14,6 @@
 - [Well-formed instances of KINGDOMINO (K-TILING)](well-formed.md)
 - [Feasible instances of KINGDOMINO (K-TILING)](kingdomino-feasible.md)
 - [KINGDOMINO (K-TILING) as a decision problem](kingdomino-dec.md)
+- [KINGDOMINO (K-TILING) belongs to NP](kingdomino-mem-np.md)
+- [SAT reduces to KINGDOMINO (K-TILING)](sat-dec-poly-many-one-red-kingdomino.md)
 - [KINGDOMINO (K-TILING) is NP-complete](kingdomino-np-complete.md)

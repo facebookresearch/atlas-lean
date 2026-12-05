@@ -25,12 +25,12 @@ All three measures vanish when $N_1 = N_2$ and are symmetric, but none is a metr
 
 ## Depends on
 
-- [Robinson–Foulds distance](../splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
+- [Robinson–Foulds distance](../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Proof depends on
 
-- [Robinson–Foulds distance from a tree to itself is zero](../splits-compatibility-ultrametrics-and-upgma/rf-dist-self.md)
-- [Symmetry of the Robinson–Foulds distance](../splits-compatibility-ultrametrics-and-upgma/rf-dist-comm.md)
+- [Robinson–Foulds distance from a tree to itself is zero](../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist-self.md)
+- [Symmetry of the Robinson–Foulds distance](../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist-comm.md)
 
 ## Expansion
 

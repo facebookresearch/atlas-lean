@@ -16,7 +16,7 @@ where $\rho$ is the spectral radius; on a $d$-regular deme graph $\rho(\Delta) =
 
 - [Two-deme model of drug resistance: strain reproductive numbers and coexistence](two-deme-reproductive-numbers-and-coexistence.md)
 - [Competitive exclusion of drug-sensitive and resistant strains under partial treatment](competitive-exclusion-under-partial-treatment.md)
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof depends on
 
