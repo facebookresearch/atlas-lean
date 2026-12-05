@@ -465,8 +465,8 @@ noncomputable def infiniteField (f : ℕ → ℝ) (a : ℝ) (y : ℕ → ℝ) (k
 def IsStationaryProb (f : ℕ → ℝ) (a : ℝ) (ρ : ℕ → ℝ) : Prop :=
   (∀ k, 0 ≤ ρ k) ∧ HasSum ρ 1 ∧ ∀ k, infiniteField f a ρ k = 0
 
-/-- **Index set of the stationary states of the infinite quasispecies system.** For fitnesses
-`f : ℕ → ℝ` and a real `a`, the set
+/-- **Index set `I(f)` of the infinite quasispecies system.** For fitnesses `f : ℕ → ℝ` and a
+real `a`, the set
 `I(f) = {i ∈ ℕ | f(i) e^{-a} > 1 and f(j) < f(i) for every j > i}`. -/
 def recordSet (f : ℕ → ℝ) (a : ℝ) : Set ℕ :=
   {i | 1 < f i * Real.exp (-a) ∧ ∀ j, i < j → f j < f i}

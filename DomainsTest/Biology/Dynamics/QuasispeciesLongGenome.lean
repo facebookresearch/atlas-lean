@@ -181,4 +181,12 @@ example {y : ℝ → lp (fun _ : ℕ => ℝ) 1} (hy : IsInfiniteSolution (peak 4
   (isInfiniteSolution_mem_E zero_le_one (peak_pos (by norm_num)) (peak_tendsto 4) hy hy0 hy1
     zero_le_two).2
 
+/-- Solutions of the infinite system exist: a stationary probability vector, as an element of
+`ℓ¹`, gives a constant solution. -/
+example {f : ℕ → ℝ} {a : ℝ} {z : lp (fun _ : ℕ => ℝ) 1} (hz : IsStationaryProb f a z) :
+    IsInfiniteSolution f a fun _ => z := fun t _ =>
+  ⟨0, hasDerivAt_const t z, by
+    funext k
+    simp [hz.2.2 k]⟩
+
 end DomainsTest.Biology.Dynamics.QuasispeciesLongGenome
