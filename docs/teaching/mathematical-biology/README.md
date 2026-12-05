@@ -43,6 +43,10 @@ The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md#field-reading
 - [Renal and epithelial transport](../../../blueprint/roadmap/Biology/physiology/renal-and-epithelial-transport-reading-guide.md) (100).
 - [Respiratory physiology](../../../blueprint/roadmap/Biology/physiology/respiratory-physiology-reading-guide.md) (97).
 
+## Courses on microbial family sampling
+
+[Undergraduate and graduate microbial genomics](../microbial-genomics/README.md) connects the compositional reading guide to observed family overlap and finite-population rarefaction. Both courses use one invented incidence table; the teaching ledger distinguishes existing results from the two proposed statements.
+
 ## Further reading
 
 [Eight supplementary references](uncounted-alternatives.md) are separate from the field bibliographies.
