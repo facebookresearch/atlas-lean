@@ -17,35 +17,35 @@ open MetaMathlibExt
 
 namespace ZeckendorfNewInformationZoneTest
 
-/-- Adding the digit `x (m + 2)` on top of the prefix value of order `m`. -/
-private theorem prefixValue_succ (m : ℕ) (x : ℕ → Bool) :
-    zeckAdicPrefixValue (m + 1) x =
-      zeckAdicPrefixValue m x + if x (m + 2) = true then Nat.fib (m + 2) else 0 :=
-  Finset.sum_Icc_succ_top (by omega) _
-
-/-- The prefix value of order `0` is the empty sum. -/
-private theorem prefixValue_zero (x : ℕ → Bool) : zeckAdicPrefixValue 0 x = 0 := by
-  simp [zeckAdicPrefixValue]
-
 /-- The constant sequence `0` is a Zeckendorf-adic integer. -/
 private theorem zero_mem_zeckAdic : (fun _ : ℕ => false) ∈ zeckAdic :=
-  ⟨rfl, rfl, fun _ => Or.inl rfl⟩
+  mem_zeckAdic_iff.mpr ⟨rfl, rfl, fun _ _ _ => rfl⟩
 
 -- The prefix value of order `4` of the block `x₅x₄x₃x₂ = 1010` is `F₅ + F₃ = 7`.
-example : zeckAdicPrefixValue 4 (fun i => decide (i = 3 ∨ i = 5)) = 7 := by decide
+example : zeckAdicPrefixValue 4 (fun i => decide (i = 3 ∨ i = 5)) = 7 := by
+  rw [zeckAdicPrefixValue_succ 3, zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1,
+    zeckAdicPrefixValue_succ 0, zeckAdicPrefixValue_zero]
+  decide
 
 -- `NIZ₀` is empty because `0 - 1` is read as `0`.
-example (r : ℕ) : zeckNIZ r 0 = ∅ := by simp [zeckNIZ]
+example (r : ℕ) : zeckNIZ r 0 = ∅ := by
+  ext x
+  rw [Set.mem_empty_iff_false, mem_zeckNIZ_iff_prefix_values, Nat.zero_sub]
+  exact iff_false_intro fun h => h.2 h.1
 
 -- For the shift `r = 1`, the point whose only digit `1` is `x₃` (prefix value `F₃ = 2`) lies in
 -- `NIZ₄`: `2 + 1 < F₅ = 5`, while `2 + 1 ≥ F₄ = 3` and `2 < F₄` keep it out of `CST₃`.
 example : (fun i => decide (i = 3)) ∈ zeckNIZ 1 4 := by
-  simp only [zeckNIZ, zeckCST, Set.mem_sdiff, Set.mem_ofPred_eq]
+  simp only [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, zeckAdicPrefixValue_succ 3,
+    zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1, zeckAdicPrefixValue_succ 0,
+    zeckAdicPrefixValue_zero]
   decide
 
 -- The same point does not lie in `NIZ₃`, since it is not in `CST₃`.
 example : (fun i => decide (i = 3)) ∉ zeckNIZ 1 3 := by
-  simp only [zeckNIZ, zeckCST, Set.mem_sdiff, Set.mem_ofPred_eq]
+  simp only [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub,
+    zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1, zeckAdicPrefixValue_succ 0,
+    zeckAdicPrefixValue_zero]
   decide
 
 /-- For the shift `r = 1`, the cylinder `C₀₀` of order `2` lies in `NIZ₂`. -/
@@ -54,12 +54,12 @@ private theorem cylinder_00_subset :
       ∀ i, 2 ≤ i → i ≤ 2 - 1 → x i = (fun _ : ℕ => false) i} ⊆ zeckNIZ 1 2 := by
   rintro x ⟨-, h3, h2, -⟩
   have v1 : zeckAdicPrefixValue 1 x = 0 := by
-    rw [prefixValue_succ, prefixValue_zero]
+    rw [zeckAdicPrefixValue_succ, zeckAdicPrefixValue_zero]
     simp [h2]
   have v2 : zeckAdicPrefixValue 2 x = 0 := by
-    rw [prefixValue_succ, v1]
+    rw [zeckAdicPrefixValue_succ, v1]
     simp [h3]
-  simp only [zeckNIZ, zeckCST, Set.mem_sdiff, Set.mem_ofPred_eq, v1, v2]
+  simp only [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, v1, v2]
   decide
 
 -- For the shift `r = 1`, two applications of the theorem starting from `C₀₀ ⊆ NIZ₂` give
@@ -71,8 +71,8 @@ example {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h7 : x 7 = false) (h6 : x 6 = 
     cylinder_00_subset
   let y : ℕ → Bool := fun i => decide (i = 3)
   have hy : y ∈ zeckAdic := by
-    refine ⟨rfl, rfl, fun i => ?_⟩
-    simp only [y, decide_eq_false_iff_not]
+    refine mem_zeckAdic_iff.mpr ⟨rfl, rfl, fun i _ hi => ?_⟩
+    simp only [y, decide_eq_false_iff_not, decide_eq_true_eq] at hi ⊢
     omega
   have hC : zeckAdic ∩ {x | x (4 + 1) = false ∧ x 4 = false ∧
       ∀ i, 2 ≤ i → i ≤ 4 - 1 → x i = y i} ⊆ zeckNIZ 1 4 := by
@@ -94,15 +94,15 @@ example {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h6 : x 6 = false) (h5 : x 5 = 
       ∀ i, 2 ≤ i → i ≤ 3 - 1 → x i = (fun _ : ℕ => false) i} ⊆ zeckNIZ 2 3 := by
     rintro z ⟨-, hz4, hz3, hzy⟩
     have v1 : zeckAdicPrefixValue 1 z = 0 := by
-      rw [prefixValue_succ, prefixValue_zero]
+      rw [zeckAdicPrefixValue_succ, zeckAdicPrefixValue_zero]
       simp [hzy 2 le_rfl (by omega)]
     have v2 : zeckAdicPrefixValue 2 z = 0 := by
-      rw [prefixValue_succ, v1]
+      rw [zeckAdicPrefixValue_succ, v1]
       simp [hz3]
     have v3 : zeckAdicPrefixValue 3 z = 0 := by
-      rw [prefixValue_succ, v2]
+      rw [zeckAdicPrefixValue_succ, v2]
       simp [hz4]
-    simp only [zeckNIZ, zeckCST, Set.mem_sdiff, Set.mem_ofPred_eq, v2, v3]
+    simp only [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, v2, v3]
     decide
   refine zeckNIZ_cylinder_shift (r := 2) (k := 3) (by omega) (by omega) zero_mem_zeckAdic hC
     ⟨hx, h6, h5, h4, h3, fun i hi hi' => ?_⟩
@@ -112,15 +112,21 @@ example {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h6 : x 6 = false) (h5 : x 5 = 
 /-- A sequence whose only digit `1` sits at an index `n ≥ 2` is a Zeckendorf-adic integer. -/
 private theorem single_mem_zeckAdic {n : ℕ} (hn : 2 ≤ n) :
     (fun i => decide (i = n)) ∈ zeckAdic :=
-  ⟨decide_eq_false_iff_not.2 (by omega), decide_eq_false_iff_not.2 (by omega),
-    fun i => by simp only [decide_eq_false_iff_not]; omega⟩
+  mem_zeckAdic_iff.mpr ⟨decide_eq_false_iff_not.2 (by omega),
+    decide_eq_false_iff_not.2 (by omega), fun i _ hi => by
+      simp only [decide_eq_false_iff_not, decide_eq_true_eq] at hi ⊢
+      omega⟩
 
 -- The hypotheses of `zeckNIZ_leading_zeros` are satisfiable: for the shift `r = 1` the point
 -- whose only digit `1` is `x₃` lies in `NIZ₄`, and the name `x₅x₄x₃x₂ = 0010` of its cylinder of
 -- order `4` starts with `00`.
 example : (fun i => decide (i = 3)) 5 = false ∧ (fun i => decide (i = 3)) 4 = false :=
   zeckNIZ_leading_zeros (r := 1) (k := 4) le_rfl (by omega) (single_mem_zeckAdic (by omega))
-    (by simp only [zeckNIZ, zeckCST, Set.mem_sdiff, Set.mem_ofPred_eq]; decide)
+    (by
+      simp only [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, zeckAdicPrefixValue_succ 3,
+        zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1, zeckAdicPrefixValue_succ 0,
+        zeckAdicPrefixValue_zero]
+      decide)
 
 -- In set form: the Zeckendorf-adic points of `NIZ_k` lie in the cylinder `x_{k+1} = x_k = 0`.
 example {r k : ℕ} (hr : 1 ≤ r) (hk : 2 ≤ k) :
@@ -141,43 +147,29 @@ example {r : ℕ} (hr : 1 ≤ r) :
     (fun i => decide (i = 3 ∨ i = 5)) ∉ zeckNIZ r 4 ∧
       (fun i => decide (i = 3 ∨ i = 5)) ∉ zeckNIZ r 5 := by
   have hx : (fun i => decide (i = 3 ∨ i = 5)) ∈ zeckAdic :=
-    ⟨by decide, by decide, fun i => by simp only [decide_eq_false_iff_not]; omega⟩
+    mem_zeckAdic_iff.mpr ⟨by decide, by decide, fun i _ hi => by
+      simp only [decide_eq_false_iff_not, decide_eq_true_eq] at hi ⊢
+      omega⟩
   exact ⟨fun h => absurd (zeckNIZ_leading_zeros hr (by omega) hx h).1 (by decide),
     fun h => absurd (zeckNIZ_leading_zeros hr (by omega) hx h).2 (by decide)⟩
-
-/-- The Zeckendorf digit sequence of `1 = F₂` has its only digit `1` at index `2`. -/
-private theorem zeckAdicOfNat_one : zeckAdicOfNat 1 = fun i => decide (i = 2) := by
-  have h : Nat.zeckendorf 1 = [2] :=
-    Nat.zeckendorf_sum_fib (l := [2]) (by unfold List.IsZeckendorfRep; decide)
-  funext i
-  simp only [zeckAdicOfNat, h, List.mem_singleton]
 
 -- On the digit sequences of natural numbers the odometer is addition: two steps from `i(2)`, the
 -- point with the single digit `x₃ = 1`, reach `i(4)`, whose digits `x₄ = x₂ = 1` give `F₄ + F₂`.
 example : zeckOdometer^[2] (zeckAdicOfNat 2) = fun i => decide (i = 2 ∨ i = 4) := by
-  have h : Nat.zeckendorf 4 = [4, 2] :=
-    Nat.zeckendorf_sum_fib (l := [4, 2]) (by unfold List.IsZeckendorfRep; decide)
   rw [zeckOdometer_iterate_zeckAdicOfNat]
   funext i
-  simp only [zeckAdicOfNat, show 2 + 2 = 4 from rfl, h, List.mem_cons, List.not_mem_nil,
-    or_false]
-  by_cases hi : i = 2 <;> simp [hi, or_comm]
+  have h : ([4, 2] : List ℕ).IsZeckendorfRep := by simp [List.IsZeckendorfRep]
+  have he := zeckAdicOfNat_sum_fib h i
+  change zeckAdicOfNat 4 i = decide (i ∈ [4, 2]) at he
+  simpa [or_comm] using he
 
--- The variation `Δ^{(1)}` at the zero sequence is `s(1) - s(0) = 1`: every truncated variation of
--- order `k ≥ 2` counts the new digit `x₂ = 1`.
+-- The variation `Δ^{(1)}` at the zero sequence is `s(1) - s(0) = 1`.
 example : zeckAdicVariation 1 (fun _ => false) = 1 := by
-  apply zeckAdicVariation_eq_of_eventually
-  refine Filter.eventually_atTop.2 ⟨2, fun k hk => ?_⟩
   have h0 : (fun _ : ℕ => false) = zeckAdicOfNat 0 := by
     funext i
-    simp [zeckAdicOfNat]
-  rw [zeckAdicTruncVariation, h0, zeckOdometer_iterate_zeckAdicOfNat, Nat.zero_add,
-    zeckAdicOfNat_one]
-  have h : ∀ i ∈ Finset.Icc 2 k, (((decide (i = 2)).toNat : ℕ) : ℤ) = if i = 2 then 1 else 0 :=
-    fun i _ => by by_cases hi : i = 2 <;> simp [hi]
-  simp only [Finset.sum_congr rfl h, Finset.sum_ite_eq', Finset.mem_Icc, le_refl, hk, and_self,
-    ite_true]
-  simp
+    simpa using (zeckAdicOfNat_sum_fib List.IsZeckendorfRep_nil i).symm
+  rw [h0, zeckAdicVariation_zeckAdicOfNat]
+  decide +kernel
 
 -- For `ℓ = 3`, the shift is `F₃ = 2`: among the `v < F₆ = 8` whose digit sequence lies in `NIZ₄`
 -- (these are `v = 1, 2`), the variation is `0` once and `1` once.
@@ -207,5 +199,99 @@ example {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
   obtain ⟨n, rfl⟩ : ∃ n, ℓ = n + 2 := ⟨ℓ - 2, by omega⟩
   rw [h0, h1, show n + 2 - 1 = n + 1 by omega, show n + 2 - 2 = n by omega, Nat.fib_add_two,
     Nat.add_comm]
+
+-- At ℓ = 3, compare the terms in the finite representations 0 = 0 and 2 = F₃.
+example : zeckAdicVariation 2 (zeckAdicOfNat 0) = 1 := by
+  rw [zeckAdicVariation_zeckAdicOfNat]
+  decide +kernel
+
+-- At ℓ = 3, the admissible prefix is all zero but the higher digit F₅ is present.
+private lemma zeckAdicOfNat_five (i : ℕ) : zeckAdicOfNat 5 i = (i == 5) := by
+  have h : ([5] : List ℕ).IsZeckendorfRep := by simp [List.IsZeckendorfRep]
+  have e := zeckAdicOfNat_sum_fib h i
+  change zeckAdicOfNat 5 i = decide (i ∈ [5]) at e
+  rw [e]
+  exact Bool.eq_iff_iff.mpr (by simp)
+
+private lemma five_mem_zeckAdic : zeckAdicOfNat 5 ∈ zeckAdic := by
+  refine mem_zeckAdic_iff.mpr ⟨by rw [zeckAdicOfNat_five]; decide,
+    by rw [zeckAdicOfNat_five]; decide, fun i _ hi => ?_⟩
+  simp only [zeckAdicOfNat_five, beq_iff_eq] at hi
+  subst i
+  rw [zeckAdicOfNat_five]
+  decide
+
+private lemma five_mem_niz : zeckAdicOfNat 5 ∈ zeckNIZ 2 3 := by
+  rw [mem_zeckNIZ_iff_prefix_values]
+  simp only [show 3 - 1 = 2 by decide, zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1,
+    zeckAdicPrefixValue_succ 0, zeckAdicPrefixValue_zero, zeckAdicOfNat_five]
+  decide
+
+-- 5 + 2 = F₅ + F₃. Check the output digits without the carry-free theorem.
+example (i : ℕ) : (zeckOdometer^[2] (zeckAdicOfNat 5)) i = (i == 5 || i == 3) := by
+  rw [zeckOdometer_iterate_zeckAdicOfNat]
+  have h : ([5, 3] : List ℕ).IsZeckendorfRep := by simp [List.IsZeckendorfRep]
+  have e := zeckAdicOfNat_sum_fib h i
+  change zeckAdicOfNat 7 i = decide (i ∈ [5, 3]) at e
+  rw [e]
+  by_cases h₅ : i = 5 <;> by_cases h₃ : i = 3 <;> simp [h₅, h₃]
+
+-- The two-term output and one-term input give variation one by direct computation.
+example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 := by
+  rw [zeckAdicVariation_zeckAdicOfNat]
+  decide +kernel
+
+example : zeckAdicVariation 2 (zeckAdicOfNat 5) = 1 :=
+  zeckNIZ_fib_variation_order (ℓ := 3) (by decide) _ ⟨five_mem_zeckAdic, five_mem_niz⟩
+
+-- Use the public digit API so the checks below need no reducibility of the adic embedding.
+private theorem ofNat_digit (v i : ℕ) :
+    zeckAdicOfNat v i = decide (i ∈ Nat.zeckendorf v) := by
+  simpa only [Nat.sum_zeckendorf_fib] using
+    zeckAdicOfNat_sum_fib (Nat.isZeckendorfRep_zeckendorf v) i
+
+-- With shift one the boundary representatives are 7 = F₅ + F₃ and 20 = F₇ + F₅ + F₃.
+-- Adding one gives the single summands F₆ and F₈, respectively.
+example :
+    zeckAdicOfNat 7 ∈ zeckNIZ 1 6 ∧ zeckAdicVariation 1 (zeckAdicOfNat 7) = -1 ∧
+      zeckAdicOfNat 20 ∈ zeckNIZ 1 8 ∧ zeckAdicVariation 1 (zeckAdicOfNat 20) = -2 := by
+  simp_rw [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, zeckAdicPrefixValue_succ 7,
+    zeckAdicPrefixValue_succ 6, zeckAdicPrefixValue_succ 5, zeckAdicPrefixValue_succ 4,
+    zeckAdicPrefixValue_succ 3, zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1,
+    zeckAdicPrefixValue_succ 0, zeckAdicPrefixValue_zero, ofNat_digit,
+    zeckAdicVariation_zeckAdicOfNat]
+  decide +kernel
+
+private theorem ncard_bounded (B : ℕ) (P : ℕ → Prop) [DecidablePred P] :
+    {v | v < B ∧ P v}.ncard = ((Finset.range B).filter P).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext v
+  simp
+
+-- With shift four, order 8 has variation -1 at 19 and 20; order 10 has variation -2
+-- at 53 and 54. Count each side separately over all its bounded representatives.
+example :
+    {v | v < 55 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 8 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -1}.ncard = 2 ∧
+      {v | v < 144 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 10 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -2}.ncard = 2 := by
+  simp_rw [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, zeckAdicPrefixValue_succ 9,
+    zeckAdicPrefixValue_succ 8, zeckAdicPrefixValue_succ 7, zeckAdicPrefixValue_succ 6,
+    zeckAdicPrefixValue_succ 5, zeckAdicPrefixValue_succ 4, zeckAdicPrefixValue_succ 3,
+    zeckAdicPrefixValue_succ 2, zeckAdicPrefixValue_succ 1, zeckAdicPrefixValue_succ 0,
+    zeckAdicPrefixValue_zero, ofNat_digit, zeckAdicVariation_zeckAdicOfNat, ncard_bounded]
+  decide +kernel
+
+-- Public API at the smallest admissible order for the shift four.
+example :
+    {v | v < 144 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 10 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -2}.ncard =
+      {v | v < 55 ∧ zeckAdicOfNat v ∈ zeckNIZ 4 8 ∧
+        zeckAdicVariation 4 (zeckAdicOfNat v) = -1}.ncard := by
+  simpa only [Nat.reduceAdd, show Nat.fib 12 = 144 by decide, show Nat.fib 10 = 55 by decide,
+    show (-1 : ℤ) - 1 = -2 by decide] using
+    zeckNIZ_values_shift (r := 4) (ℓ := 4) (k := 8) (by decide) (by decide) (by decide)
+      (by decide) (-1)
 
 end ZeckendorfNewInformationZoneTest
