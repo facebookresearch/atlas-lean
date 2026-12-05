@@ -28,5 +28,7 @@ follow by integrating $1/(1-s)$ from $0$ to $p_n$. They also hold at $p_n=0$; th
 
 ## Sources
 
+- M. R. Leadbetter and H. Rootzén, [*Extremal Theory for Stochastic Processes*, §1.2, Lemma 1.2.2, equations (1.2.2)–(1.2.3)](https://www.math.ku.dk/bibliotek/arkivet/preprints-fra-ims/1987/preprint_1987_-_no_5_leadbetter__m.r.__rootz_n__holger_-_extremal_theory_for_stochastic_processes.pdf#page=8), printed p. 5 of the 1987 manuscript. The lemma allows arbitrary real cutoffs and includes $\tau=0$; here only finite $\tau$ is used.
+
 - [Richard A. Davis, *Extreme Value Theory in Time Series Analysis*, Strasbourg (2008), slide 4, “Classical Extreme Value Theory”](https://irma.math.unistra.fr/~guillou/meeting/Davis1.pdf#page=2)
 - [QRM Tutorial, *Extreme value theory*, §5.1.1, the normalized maximum CDF](https://raw.githubusercontent.com/qrmtutorial/qrm/7ef6cf15b9f19775dfc1f58fb16d955cb4673de0/slides/qrm_05.pdf#page=4)

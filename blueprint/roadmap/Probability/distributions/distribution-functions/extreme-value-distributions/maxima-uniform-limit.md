@@ -9,7 +9,7 @@ $$
 
 ## Proof and contrast
 
-The single-observation CDF at $1+x/n$ is zero below 0, equals $1+x/n$ on $[0,1]$, and is one above 1. The exact probability is therefore zero for $x<-n$, $(1+x/n)^n$ for $-n\le x\le0$, and one for $x>0$. At the two joining points it is respectively zero and one. For fixed $x<0$ and all large $n$, the upper-tail probability at $1+x/n$ is $-x/n$; use the moving-cutoff criterion with $\tau=-x$. For $x\ge0$ the event already has probability one.
+The single-observation CDF at $1+x/n$ is zero below 0, equals $1+x/n$ on $[0,1]$, and is one above 1. The exact probability is therefore zero for $x<-n$, $(1+x/n)^n$ for $-n\le x\le0$, and one for $x>0$. At the two joining points it is respectively zero and one. For fixed $x<0$ and all large $n$, the upper-tail probability at $1+x/n$ is $-x/n$; use the [moving-cutoff criterion](maxima-tail-criterion.md) with $\tau=-x$. For $x\ge0$ the event already has probability one.
 
 The limiting CDF is $G_{-1}(x+1)$ in the [GEV convention](gev-types.md), not $G_{-1}(x)$. Centering by $\log n$ would instead give $M_n-\log n\le1-\log n$ almost surely and a CDF tending to one at every fixed cutoff. Boundedness alone does not prescribe this $1/n$ scale.
 
