@@ -19,9 +19,25 @@ import Mathlib.Tactic.Ring
 /-! # The value of the triangular continuum
 
 Jin, Lu, Qi, Tang and Xiao, *Tight Approximation Ratio of Anonymous Pricing*,
-arXiv:1811.00763, Lemma 4 and Appendix D. This module proves convergence of Definition 1's
-finite objective (Appendix D, Eq. (28)). It controls the nonlinear log error and the cell
-at infinity explicitly, then uses dominated convergence for the improper integral.
+arXiv:1811.00763v1, Definition 1, Lemma 4 and Appendix D. For a cutoff `γ ≥ 1`, the finite
+triangular grids of `JQContinuumGrid` (the paper's Definition 1 with resolution `n + 1`) have
+objective `contGridObjective γ n = 2 + ∫_{(1,∞)} (1 - contGridVirtualCDF γ n x) dx`, the form of
+Eq. (28). Here:
+
+* `tendsto_contGridVirtualCDF`: for `γ ≥ 1` and `x > 1`, the finite products tend to
+  `exp (-Q (max x γ))`;
+* `integrableOn_contGridIntegrand`: for `γ ≥ 1`, each finite integrand is integrable on `(1, ∞)`;
+* `tendsto_contGridObjective`: for `γ ≥ 1`, `contGridObjective γ n` tends to
+  `contValue γ = 2 + ∫_{(1,∞)} (1 - exp (-Q (max x γ))) dx`;
+* `continuumObjective_eq_contValue`: for `γ ≥ 1`, the objective computed from the limiting CDF
+  equals `contValue γ`;
+* `strictAntiOn_continuumObjective`: that objective is strictly decreasing on `[1, ∞)`.
+
+The source states Lemma 4 for `OPT(Cont(γ))`, the Myerson revenue of the limit instance, using
+Eq. (28) from its reference [32]. This module formalizes the objective of Eq. (28) and its limit;
+it proves no auction-optimality statement, no attainment by a finite instance and no sharp bound
+on any revenue ratio. The proof controls the nonlinear log error and the cell at infinity
+explicitly, then uses dominated convergence with the envelope `C · x⁻²`.
 -/
 
 @[expose] public section
@@ -126,8 +142,10 @@ private lemma contGridLog_bounds {γ x : ℝ} (hγ : 1 ≤ γ) (hx : 1 < x) (n :
   · rw [← sum_Ico_sub_succ (fun k => Q (v k)) ha, Finset.mul_sum]
     exact add_le_add (Finset.sum_le_sum fun k hk => (hcell k hk).2) hlastle
 
-/-- Definition 1's exact finite products converge pointwise to the continuum virtual CDF on
-`(1, ∞)`. No continuity at `1` is needed even when `γ = 1`. -/
+/-- For `γ ≥ 1` and `x > 1`, the finite products `contGridVirtualCDF γ n x` of Definition 1 tend to
+`exp (-Q (max x γ))` as `n → ∞`. The proof needs no continuity of `Q` at `1`, so `γ = 1` is
+included. The hypothesis `x > 1` matters: at `x = 1` and `γ = 1` the right side is
+`exp (π²/12) > 1`, while every finite product is at most `1`. -/
 theorem tendsto_contGridVirtualCDF {γ x : ℝ} (hγ : 1 ≤ γ) (hx : 1 < x) :
     Tendsto (fun n => contGridVirtualCDF γ n x) atTop (𝓝 (Real.exp (-Q (max x γ)))) := by
   let a := max x γ
@@ -181,11 +199,14 @@ theorem tendsto_contGridVirtualCDF {γ x : ℝ} (hγ : 1 ≤ γ) (hx : 1 < x) :
   exact (Real.continuous_exp.continuousAt.tendsto.comp hlog.neg).congr
     (fun n => (contGridVirtualCDF_eq_exp hγ n x).symm)
 
-/-- The integrand in Appendix D Eq. (28), computed from the finite grid. -/
+/-- The integrand `contGridIntegrand γ n x = 1 - contGridVirtualCDF γ n x` of Eq. (28) (Appendix D)
+for the finite grid. -/
 noncomputable def contGridIntegrand (γ : ℝ) (n : ℕ) (x : ℝ) : ℝ := 1 - contGridVirtualCDF γ n x
 
-/-- The objective of the normalized finite triangular instance in Appendix D Eq. (28).
-The two special buyers contribute the additive two from (P1). -/
+/-- The objective `contGridObjective γ n = 2 + ∫_{(1,∞)} contGridIntegrand γ n x dx` of the finite
+triangular grid, in the form of Eq. (28) (Appendix D); the constant `2` is that of Program (P1).
+The definition is total; for `γ ≥ 1` the integrand is integrable
+(`integrableOn_contGridIntegrand`). -/
 noncomputable def contGridObjective (γ : ℝ) (n : ℕ) : ℝ :=
   2 + ∫ x in Set.Ioi (1 : ℝ), contGridIntegrand γ n x
 
@@ -281,7 +302,8 @@ private lemma contGridIntegrand_bound {γ x : ℝ} (hγ : 1 ≤ γ) (hx : 1 < x)
         unfold contGridEnvelope
         exact le_add_of_nonneg_right (by positivity)) (by positivity)
 
-/-- The finite objectives are genuine integrals, including at `γ = 1`. -/
+/-- For `γ ≥ 1` and every `n`, the finite integrand `contGridIntegrand γ n` is integrable on
+`(1, ∞)`, including at `γ = 1`. -/
 theorem integrableOn_contGridIntegrand {γ : ℝ} (hγ : 1 ≤ γ) (n : ℕ) :
     IntegrableOn (contGridIntegrand γ n) (Set.Ioi 1) :=
   (integrableOn_inv_sq.const_mul contGridEnvelope).mono'
@@ -289,29 +311,36 @@ theorem integrableOn_contGridIntegrand {γ : ℝ} (hγ : 1 ≤ γ) (n : ℕ) :
     ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun _ hx =>
       contGridIntegrand_bound hγ hx n))
 
-/-- The continuum virtual CDF on `x > 1`, defined by the limit of the finite triangular
-instances. Its existence and closed form are proved, not assumed. -/
+/-- `continuumVirtualCDF γ x = limUnder atTop (fun n => contGridVirtualCDF γ n x)`, defined for all
+real `γ` and `x`; where the finite products have no limit it is an unspecified value. For
+`γ ≥ 1` and `x > 1` the limit exists and equals `exp (-Q (max x γ))`
+(`tendsto_contGridVirtualCDF`, `continuumVirtualCDF_eq`). -/
 noncomputable def continuumVirtualCDF (γ x : ℝ) : ℝ :=
   atTop.limUnder (fun n => contGridVirtualCDF γ n x)
 
-/-- Pointwise identity for the limiting virtual-value CDF on the objective's domain. -/
+/-- For `γ ≥ 1` and `x > 1`, `continuumVirtualCDF γ x = exp (-Q (max x γ))`. -/
 theorem continuumVirtualCDF_eq {γ x : ℝ} (hγ : 1 ≤ γ) (hx : 1 < x) :
     continuumVirtualCDF γ x = Real.exp (-Q (max x γ)) :=
   (tendsto_contGridVirtualCDF hγ hx).limUnder_eq
 
-/-- The continuum virtual-surplus objective, computed from the limiting virtual CDF. -/
+/-- `continuumObjective γ = 2 + ∫_{(1,∞)} (1 - continuumVirtualCDF γ x) dx`, the objective of
+Eq. (28) computed from the limiting CDF. It is defined for every real `γ`; it is identified with
+`contValue γ` for `γ ≥ 1` (`continuumObjective_eq_contValue`). -/
 noncomputable def continuumObjective (γ : ℝ) : ℝ :=
   2 + ∫ x in Set.Ioi (1 : ℝ), (1 - continuumVirtualCDF γ x)
 
-/-- JQ Lemma 4: the limiting CDF's virtual-surplus objective is the shared closed form. -/
+/-- **Lemma 4 of Jin–Lu–Qi–Tang–Xiao, objective form.** For `γ ≥ 1`,
+`continuumObjective γ = contValue γ = 2 + ∫_{(1,∞)} (1 - exp (-Q (max x γ))) dx`. The source
+states this for `OPT(Cont(γ))`; here it is the identity between the two objectives. -/
 theorem continuumObjective_eq_contValue {γ : ℝ} (hγ : 1 ≤ γ) :
     continuumObjective γ = contValue γ := by
   unfold continuumObjective contValue
   refine congrArg (2 + ·) (setIntegral_congr_fun measurableSet_Ioi fun x hx => ?_)
   rw [continuumVirtualCDF_eq hγ hx]
 
-/-- The exact objectives of Definition 1's finite triangular approximants converge to
-Lemma 4's closed form, by dominated convergence on `(1,∞)`. -/
+/-- For `γ ≥ 1`, the objectives of Definition 1's finite grids tend to the closed form of Lemma 4:
+`contGridObjective γ n → contValue γ = 2 + ∫_{(1,∞)} (1 - exp (-Q (max x γ))) dx`, by dominated
+convergence on `(1, ∞)`. -/
 theorem tendsto_contGridObjective {γ : ℝ} (hγ : 1 ≤ γ) :
     Tendsto (contGridObjective γ) atTop (𝓝 (contValue γ)) := by
   unfold contGridObjective contValue
@@ -324,14 +353,9 @@ theorem tendsto_contGridObjective {γ : ℝ} (hγ : 1 ≤ γ) :
     ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun _ hx =>
       (tendsto_contGridVirtualCDF hγ hx).const_sub 1))
 
-/-- Lemma 4's objective is antitone on its specified domain. -/
-theorem antitoneOn_continuumObjective : AntitoneOn continuumObjective (Set.Ici 1) := by
-  intro a ha b hb hab
-  rw [continuumObjective_eq_contValue ha, continuumObjective_eq_contValue hb]
-  exact antitone_contValue hab
-
-/-- The objective decreases strictly on `[1,∞)`: if the cutoff grows, the integrand
-strictly decreases throughout the interval between `1` and the larger cutoff. -/
+/-- `continuumObjective` is strictly decreasing on `[1, ∞)`: for `1 ≤ a < b`,
+`continuumObjective b < continuumObjective a`. (On all reals the closed form `contValue` is only
+weakly decreasing, `antitone_contValue`: it is constant for `γ ≤ 1`.) -/
 theorem strictAntiOn_continuumObjective : StrictAntiOn continuumObjective (Set.Ici 1) := by
   intro a ha b hb hab
   rw [continuumObjective_eq_contValue ha, continuumObjective_eq_contValue hb]
