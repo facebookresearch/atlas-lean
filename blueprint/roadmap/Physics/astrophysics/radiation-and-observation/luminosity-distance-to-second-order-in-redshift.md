@@ -12,14 +12,6 @@ $$d_L = \frac{c}{H_0}\Big(z + \frac{1 - q_0}{2}\, z^2\Big) + O(z^3) \qquad (z \t
 
 The coefficient of $z^3$ depends on the jerk parameter $\dddot a\, a^2/\dot a^3$ at $t_0$ and on $K c^2/(H_0^2 a(t_0)^2)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Expand $a(t_e)/a(t_0) = 1 - H_0 s - \tfrac12 q_0 H_0^2 s^2 + O(s^3)$ in $s = t_0 - t_e$, so $z = H_0 s + (1 + \tfrac12 q_0) H_0^2 s^2 + O(s^3)$, which inverts to $H_0 s = z - (1 + \tfrac12 q_0) z^2 + O(z^3)$. Likewise $a(t_0)\chi = c s + \tfrac12 c H_0 s^2 + O(s^3)$, hence $a(t_0)\chi = (c/H_0)\big(z - \tfrac12(1 + q_0)z^2\big) + O(z^3)$. Since $S_K(\chi) = \chi + O(\chi^3)$, multiplying by $1 + z$ gives the result. The source carries the series to fourth order in its Eq. (46).
