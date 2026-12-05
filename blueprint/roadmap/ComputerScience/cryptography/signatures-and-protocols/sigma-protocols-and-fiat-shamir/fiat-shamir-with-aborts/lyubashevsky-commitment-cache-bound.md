@@ -16,6 +16,7 @@ Fix $A$ and the history. The cache is fixed before $y$ is drawn, so a union boun
 
 - [Lyubashevsky's lattice identification protocol](lyubashevsky-identification.md)
 - [Fiat–Shamir with aborts signatures](fiat-shamir-with-aborts-signatures.md)
+- [Conditional guessing probability and min-entropy](../../../randomness-extraction/conditional-guessing-probability-and-min-entropy.md)
 
 ## Sources
 

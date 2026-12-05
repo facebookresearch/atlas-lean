@@ -19,10 +19,9 @@ diagnosable systems and probabilistic fault diagnosis", IEEE Transactions on Com
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.ConsistentFaultSetDefs
 
 @[expose] public section
 
@@ -58,46 +57,32 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
 -/
 
-/-- An instance: the number `n` of units, the tests `((u_i, u_j), a_ij)` (unit `u_i` tests unit
-`u_j` with outcome `a_ij`, `true` for `1`), and the bound `t`. -/
-abbrev ConsistentFaultSetInstance := ℕ × List ((ℕ × ℕ) × Bool) × ℕ
+/-- **CONSISTENT FAULT SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted consistentFaultSet_mem_NP :
+    consistentFaultSetDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: every test names two different units, no arc is listed
-twice, and `t` is positive. -/
-def WellFormed (i : ConsistentFaultSetInstance) : Prop :=
-  (∀ e ∈ i.2.1, e.1.1 < i.1 ∧ e.1.2 < i.1 ∧ e.1.1 ≠ e.1.2) ∧ (i.2.1.map Prod.fst).Nodup ∧
-    0 < i.2.2
+/-- **VERTEX COVER reduces to CONSISTENT FAULT SET.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some set `F` of at most `t` units is a consistent fault set: for every test
-`((u_i, u_j), a_ij)` with `u_i ∉ F`, (1) `a_ij = 1` if `u_j ∈ F` and (2) `a_ij = 0` if
-`u_j ∉ F`. -/
-def ConsistentFaultSetFeasible (i : ConsistentFaultSetInstance) : Prop :=
-  ∃ F : Finset (Fin i.1), F.card ≤ i.2.2 ∧
-    ∀ e ∈ i.2.1, ∀ (h1 : e.1.1 < i.1) (h2 : e.1.2 < i.1), (⟨e.1.1, h1⟩ : Fin i.1) ∉ F →
-      ((⟨e.1.2, h2⟩ : Fin i.1) ∈ F → e.2 = true) ∧ ((⟨e.1.2, h2⟩ : Fin i.1) ∉ F → e.2 = false)
+An instance of VERTEX COVER with a graph on `n` vertices and a bound `k` with `1 ≤ k ≤ n` maps to
+the system on the units `Fin n` with the two tests `((u, v), true)` and `((v, u), true)` for every
+edge `uv`, and bound `t = k`. With every outcome `1`, a set of units is a consistent fault set
+exactly when it is a vertex cover, and for `k ≤ n` a graph has a vertex cover of exactly `k`
+vertices exactly when it has one of at most `k`. Every other bit string, including an instance
+with `k = 0` or `k > n`, maps to a fixed yes-instance or a fixed no-instance according to its
+answer, which is decided in polynomial time.
 
-open Classical in
-/-- CONSISTENT FAULT SET as a decision problem over bitstrings. -/
-noncomputable def consistentFaultSetDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ConsistentFaultSetInstance) x with
-  | some i => decide (WellFormed i ∧ ConsistentFaultSetFeasible i)
-  | none => false
-
-/-- **CONSISTENT FAULT SET is NP-complete.** Source: Fujiwara and Kinoshita (1978), Problem 1
-and Theorem 1; Maheshwari and Hakimi (1976). -/
-public theorem_wanted consistentFaultSet_npComplete :
-    consistentFaultSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L consistentFaultSetDec
+For the underlying NP-hardness result: Fujiwara and Kinoshita (1978), Problem 1 and Theorem 1;
+Maheshwari and Hakimi (1976). VERTEX COVER is NP-complete by Karp, *Reducibility among
+combinatorial problems* (1972), Main Theorem (NODE COVER). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_consistentFaultSet :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec consistentFaultSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConsistentFaultSet

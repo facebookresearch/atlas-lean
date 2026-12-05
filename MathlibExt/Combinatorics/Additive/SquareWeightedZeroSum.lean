@@ -13,9 +13,12 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Data.Nat.PrimeFin
 import Mathlib.FieldTheory.Finite.Basic
+import MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum
+public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 
 /-!
 # Square-weighted zero sums modulo integers
@@ -23,15 +26,20 @@ import Mathlib.FieldTheory.Finite.Basic
 For a natural number $n$, write $S(n)$ for the set of nonzero squares in $\mathbb{Z}/n\mathbb{Z}$
 and $U(n)^2$ for the squares of its units. An $A$-weighted zero sum uses a weight from $A$ at
 each term of a sequence; an $A$-weighted zero-sum subsequence uses weights at a nonempty set of
-indices. In either case the weighted terms sum to zero.
+indices. In either case the weighted terms sum to zero. A consecutive weighted zero-sum
+subsequence requires those indices to form an interval.
 
-This file proves four results of Paul and Paul. Lemma 5 counts the unit squares modulo a prime
+This file proves results of Paul and Paul. Lemma 5 counts the unit squares modulo a prime
 power after scaling by an even power of the prime. For odd $n \ge 2$, Proposition 17 gives units
 $u, v$ whose reductions modulo every prime $p$ dividing $n$ have no $S(p)$-weighted zero-sum
 subsequence. Lemma 13 lifts a $U(p^2)^2$-weighted zero sum modulo $p^2$ to an $S(p^r)$-weighted
 zero sum modulo $p^r$ when $p \ge 2$ and $r$ is positive and even; $p$ need not be prime.
 Lemma 7 lifts an $S(p^r)$-weighted zero sum of the reduction modulo $p^r$, where $p^r$ exactly
-divides $n$, to an $S(n)$-weighted zero sum modulo $n$.
+divides $n$, to an $S(n)$-weighted zero sum modulo $n$. Corollary 8 uses this to bound the
+consecutive constant $C_{S(n)}$ by $C_{S(p^r)}$ when $n \ge 2$, $p$ is a prime divisor of $n$,
+and $r = v_p(n)$ is its full exponent in $n$. Corollary 14 bounds the square-weighted
+Davenport and consecutive constants modulo $p^r$ by the respective unit-square-weighted
+constants modulo $p^2$, for $p \ge 2$ and positive even $r$.
 
 ## Main definitions
 
@@ -39,13 +47,19 @@ divides $n$, to an $S(n)$-weighted zero sum modulo $n$.
 * `MetaMathlibExt.unitSquareSet`: the squares of units of $\mathbb{Z}/n\mathbb{Z}$.
 * `MetaMathlibExt.HasWeightedZeroSum`: a sequence is an $A$-weighted zero sum.
 * `MetaMathlibExt.HasWeightedZeroSumSubseq`: a sequence has an $A$-weighted zero-sum subsequence.
+* `MetaMathlibExt.HasConsecutiveWeightedZeroSumSubseq`: such a subsequence occupies an interval.
+* `MetaMathlibExt.weightedConsecutiveDefiningSet`: the positive lengths forcing such a block.
+* `MetaMathlibExt.weightedConsecutiveConstant`: the least such length, or $0$ when none exists.
 
 ## Main results
 
 * `MetaMathlibExt.ncard_scale_unitSquares_primePower`: Lemma 5.
 * `MetaMathlibExt.exists_pair_units_avoiding_prime_squareWeights`: Proposition 17.
+* `MetaMathlibExt.squareWeightedZeroSum_of_reduction_oddPower`: Lemma 9.
 * `MetaMathlibExt.squareWeightedZeroSum_of_reduction_square`: Lemma 13.
 * `MetaMathlibExt.squareWeightedZeroSum_of_primePower_reduction`: Lemma 7.
+* `MetaMathlibExt.weightedConsecutiveConstant_squareSet_le_primePower`: Corollary 8.
+* `MetaMathlibExt.squareSet_constants_le_unitSquares_modSquare`: Corollary 14.
 
 ## Implementation notes
 
@@ -63,10 +77,23 @@ For the prime-power component, write $n = p^r m$ with $p^r$ and $m$ coprime and 
 $e \equiv 1 \pmod{p^r}$ and $e \equiv 0 \pmod m$. If $b_i = c_i^2$, the weights $(e c_i)^2$ reduce
 to $b_i$ modulo $p^r$ and to $0$ modulo $m$, so the weighted sum vanishes modulo both factors.
 
+For Corollary 8, the prime-power defining set is nonempty: among $p^r$ terms there is a
+nonempty consecutive ordinary zero sum, and $1$ is a nonzero square because $p^r > 1$. At the
+least forcing length, apply Lemma 7 to the terms indexed by a zero-sum block in the reduction,
+keeping that block of indices unchanged.
+
 ## References
 
 * Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-  Sequences 27 (2024), Article 24.6.6; arXiv:2202.13143.
+  Sequences 27 (2024), Article 24.6.6, pp. 1–16, Introduction (Remark 1) and Corollary 8
+  (pp. 4–5), using Lemma 7 and Observation 2; Corollary 14 (p. 7), using Lemma 13 (p. 7);
+  arXiv:2202.13143.
+* Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants of
+  $\mathbb{Z}_n$*, INTEGERS 24 (2024), Article A38, pp. 1–16, Theorem 3.1. Its upper bound
+  is also credited there to the same authors, *On a different weighted zero-sum constant*,
+  Discrete Mathematics 346 (2023), Article 113350, Theorem 1.
+* The unweighted block existence is reused from `consecutive_constant_eq_card` in
+  `MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum`.
 -/
 
 namespace MetaMathlibExt
@@ -80,6 +107,30 @@ $y \in \mathbb{Z}_n$.
 Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def squareSet (n : ℕ) : Set (ZMod n) := {x | x ≠ 0 ∧ ∃ y, x = y ^ 2}
+
+/-- **Representatives of a set of residues.** Let $n$ be a natural number and $A$ a subset of
+$\mathbb{Z}_n$. The representatives of $A$ form the finite set of natural numbers $a$ with
+$0 \le a < n$ whose residue modulo $n$ lies in $A$.
+
+A natural number $a$ acts on $\mathbb{Z}_n$ by $x \mapsto a x$. For $n \ge 1$ every residue has
+exactly one representative below $n$, so the weighted Davenport constant of $\mathbb{Z}_n$ with
+the representatives of $A$ as weights is the paper's $D_A$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public noncomputable def zmodWeightReps {n : ℕ} (A : Set (ZMod n)) : Finset ℕ :=
+  open Classical in (Finset.range n).filter fun a => (a : ZMod n) ∈ A
+
+/-- **Membership in the weight representatives.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$.
+A natural number $a$ lies in the set of weight representatives of $A$ if and only if $a < n$ and
+the residue of $a$ modulo $n$ lies in $A$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public theorem mem_zmodWeightReps {n : ℕ} {A : Set (ZMod n)} {a : ℕ} :
+    a ∈ zmodWeightReps A ↔ a < n ∧ (a : ZMod n) ∈ A := by
+  classical
+  simp [zmodWeightReps]
 
 /-- **Weighted zero-sum subsequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
 $S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ has an $A$-weighted
@@ -100,6 +151,11 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def unitSquareSet (n : ℕ) : Set (ZMod n) := {x | ∃ u, IsUnit u ∧ x = u ^ 2}
 
+/-- **Membership in the unit-square weights.** For a natural number $n$ and $x$ modulo $n$,
+$x \in U(n)^2$ if and only if $x = u^2$ for some unit $u$ modulo $n$. -/
+public theorem mem_unitSquareSet_iff {n : ℕ} {x : ZMod n} :
+    x ∈ unitSquareSet n ↔ ∃ u : ZMod n, IsUnit u ∧ x = u ^ 2 := Iff.rfl
+
 /-- **Weighted zero-sum sequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
 $S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ is an $A$-weighted
 zero-sum sequence if there are weights $a_1, \dots, a_k \in A$ with
@@ -109,6 +165,58 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def HasWeightedZeroSum {n k : ℕ} (A : Set (ZMod n)) (S : Fin k → ZMod n) : Prop :=
   ∃ a : Fin k → ZMod n, (∀ i, a i ∈ A) ∧ ∑ i, a i * S i = 0
+
+/-- **Weights on a nonempty support.** A tuple has an $A$-weighted zero-sum subsequence exactly
+when some nonempty set of its indices supports a sum equal to zero with weights in $A$. -/
+public theorem hasWeightedZeroSumSubseq_iff {n k : ℕ} {A : Set (ZMod n)} {S : Fin k → ZMod n} :
+    HasWeightedZeroSumSubseq A S ↔
+      ∃ J : Finset (Fin k), J.Nonempty ∧
+        ∃ a : Fin k → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S i = 0 := Iff.rfl
+
+/-- **A full zero sum gives a subsequence.** A nonempty tuple with an $A$-weighted zero sum has
+an $A$-weighted zero-sum subsequence, supported on all indices. -/
+public theorem HasWeightedZeroSum.hasWeightedZeroSumSubseq {n k : ℕ} {A : Set (ZMod n)}
+    {S : Fin k → ZMod n} (hk : 0 < k) (h : HasWeightedZeroSum A S) :
+    HasWeightedZeroSumSubseq A S := by
+  obtain ⟨a, ha, hs⟩ := h
+  exact ⟨Finset.univ, ⟨⟨0, hk⟩, Finset.mem_univ _⟩, a, fun i _ => ha i, hs⟩
+
+/-- **Consecutive weighted zero-sum subsequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
+$S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ has an $A$-weighted
+zero-sum consecutive subsequence if there are indices $1 \le l \le h \le k$ and weights
+$a_l, \dots, a_h \in A$ with $\sum_{i=l}^{h} a_i x_i = 0$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public def HasConsecutiveWeightedZeroSumSubseq {n k : ℕ} (A : Set (ZMod n))
+    (S : Fin k → ZMod n) : Prop :=
+  ∃ J : Finset (Fin k), J.Nonempty ∧
+    (∃ lo hi : ℕ, J = Finset.univ.filter fun i => lo ≤ i.1 ∧ i.1 ≤ hi) ∧
+    ∃ a : Fin k → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S i = 0
+
+/-- **Lengths forcing a consecutive weighted zero sum.** Let $n$ be a natural number and $A$ a
+subset of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. This is the set of positive integers $k$ such
+that every sequence $(x_1, \dots, x_k)$ of elements of $\mathbb{Z}_n$ has a nonempty block of
+consecutive terms $x_i, \dots, x_j$ with weights $a_i, \dots, a_j \in A$ such that
+$a_i x_i + \dots + a_j x_j = 0$. Its least element, or $0$ when it is empty, is the $A$-weighted
+consecutive constant $C_A$ of $\mathbb{Z}_n$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public def weightedConsecutiveDefiningSet (n : ℕ) (A : Set (ZMod n)) : Set ℕ :=
+  {k | 0 < k ∧ ∀ S : Fin k → ZMod n, HasConsecutiveWeightedZeroSumSubseq A S}
+
+/-- **Weighted consecutive zero-sum constant.** Let $n$ be a natural number and $A$ a subset of
+$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. The $A$-weighted consecutive constant $C_A$ of
+$\mathbb{Z}_n$ is the least positive integer $k$ such that every sequence $(x_1, \dots, x_k)$ of
+elements of $\mathbb{Z}_n$ has a nonempty block of consecutive terms $x_i, \dots, x_j$ with
+weights $a_i, \dots, a_j \in A$ such that $a_i x_i + \dots + a_j x_j = 0$; it is $0$ when no
+such $k$ exists.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public noncomputable def weightedConsecutiveConstant (n : ℕ) (A : Set (ZMod n)) : ℕ :=
+  sInf (weightedConsecutiveDefiningSet n A)
 
 end
 
@@ -385,5 +493,297 @@ public theorem squareWeightedZeroSum_of_primePower_reduction (n p r k : ℕ)
         ZMod.cast_id', id, hc]
     · exact Finset.dvd_sum fun i _ =>
         Dvd.dvd.mul_right (Dvd.dvd.pow (hme.mul_right _) two_ne_zero) _
+
+/-- **Membership in the nonzero square weights.** For a natural number $n$ and
+$x \in \mathbb{Z}/n\mathbb{Z}$, $x \in S(n)$ if and only if $x \ne 0$ and
+$x = y^2$ for some $y \in \mathbb{Z}/n\mathbb{Z}$. -/
+public theorem mem_squareSet_iff {n : ℕ} {x : ZMod n} :
+    x ∈ squareSet n ↔ x ≠ 0 ∧ ∃ y : ZMod n, x = y ^ 2 := Iff.rfl
+
+/-- **Square-weighted zero sums lift from $p$ to odd powers $p^r$.** Let $p \ge 2$ be a natural
+number and $r$ an odd natural number. Write $S(m)$ for the set of nonzero squares in
+$\mathbb{Z}_m$. Let $x_1, \dots, x_k$ be a sequence in $\mathbb{Z}_{p^r}$ whose reduction
+$\bar x_1, \dots, \bar x_k$ modulo $p$ has an $S(p)$-weighted zero sum, that is, there are
+$b_1, \dots, b_k \in S(p)$ with $\sum_i b_i \bar x_i = 0$. Then there are
+$a_1, \dots, a_k \in S(p^r)$ with $\sum_i a_i x_i = 0$.
+
+This is at least as strong as the reading with weights in $U(p)^2$, the squares of units of
+$\mathbb{Z}_p$, because $U(p)^2 \subseteq S(p)$; the two agree for prime $p$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Lemma 9. -/
+public theorem squareWeightedZeroSum_of_reduction_oddPower (p r k : ℕ)
+    (hp : 2 ≤ p) (hr : Odd r) (T : Fin k → ZMod (p ^ r))
+    (hT : HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (T i) : ZMod p))) :
+    HasWeightedZeroSum (squareSet (p ^ r)) T := by
+  obtain ⟨j, hj⟩ : ∃ j : ℕ, r = 2 * j + 1 := by
+    obtain ⟨j, hj⟩ := hr
+    exact ⟨j, by omega⟩
+  subst r
+  have hp0 : 0 < p := by omega
+  have : NeZero p := ⟨hp0.ne'⟩
+  let d := p ^ (2 * j)
+  let N := p ^ (2 * j + 1)
+  have : NeZero N := ⟨(pow_pos hp0 _).ne'⟩
+  have hd : 0 < d := pow_pos hp0 _
+  have hN : N = d * p := pow_succ p _
+  have hpN : p ∣ N := hN.symm ▸ dvd_mul_left p d
+  let f : ZMod N →+* ZMod p := ZMod.castHom hpN (ZMod p)
+  -- The same scaling criterion proves the sum is zero and each weight is nonzero.
+  have scale_zero (z : ZMod N) : (d : ZMod N) * z = 0 ↔ f z = 0 := by
+    have hz : ((d * z.val : ℕ) : ZMod N) = (d : ZMod N) * z := by
+      rw [Nat.cast_mul, ZMod.natCast_zmod_val]
+    rw [← hz, ZMod.natCast_eq_zero_iff]
+    change N ∣ d * z.val ↔ (ZMod.cast z : ZMod p) = 0
+    rw [ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
+    rw [congrArg (fun modulus : ℕ => modulus ∣ d * z.val) hN]
+    exact ⟨Nat.dvd_of_mul_dvd_mul_left hd, Nat.mul_dvd_mul_left d⟩
+  obtain ⟨b, hb, hsum⟩ := hT
+  choose hb0 u hu using hb
+  -- Lift square roots, not units: the modulus `p` need not be prime.
+  let a (i : Fin k) : ZMod N := ((u i).val : ZMod N) ^ 2
+  have ha (i : Fin k) : f (a i) = b i := by
+    rw [show a i = ((u i).val : ZMod N) ^ 2 from rfl, map_pow, map_natCast,
+      ZMod.natCast_zmod_val, hu i]
+  refine ⟨fun i => (d : ZMod N) * a i, ?_, ?_⟩
+  · intro i
+    apply mem_squareSet_iff.mpr
+    refine ⟨fun hz => hb0 i ((ha i).symm.trans ((scale_zero (a i)).mp hz)),
+      (p : ZMod N) ^ j * ((u i).val : ZMod N), ?_⟩
+    rw [mul_pow, ← pow_mul]
+    simp only [d, a, Nat.cast_pow, Nat.mul_comm 2 j]
+  · change ∑ i : Fin k, (d : ZMod N) * a i * T i = 0
+    simp only [mul_assoc, ← Finset.mul_sum]
+    apply (scale_zero _).mpr
+    simp only [map_sum, map_mul, ha]
+    change (∑ i, b i * (ZMod.cast (T i) : ZMod p)) = 0
+    exact hsum
+
+/-- **Consecutive weighted zero sums as closed intervals.** Let $A \subseteq \mathbb{Z}_n$ and
+let $S = (x_0, \ldots, x_{k-1})$ be a sequence in $\mathbb{Z}_n$. Then $S$ has an $A$-weighted
+consecutive zero-sum subsequence if and only if there are $0 \le s \le t < k$ and weights
+$a_i \in A$ for $s \le i \le t$ such that $\sum_{i=s}^t a_i x_i = 0$. -/
+public theorem hasConsecutiveWeightedZeroSumSubseq_iff {n k : ℕ} {A : Set (ZMod n)}
+    {S : Fin k → ZMod n} :
+    HasConsecutiveWeightedZeroSumSubseq A S ↔
+      ∃ s t : Fin k, s ≤ t ∧
+        ∃ a : Fin k → ZMod n, (∀ i ∈ Finset.Icc s t, a i ∈ A) ∧
+          ∑ i ∈ Finset.Icc s t, a i * S i = 0 := by
+  constructor
+  · rintro ⟨J, hJ, ⟨lo, hi, hI⟩, a, ha, hsum⟩
+    let s := J.min' hJ
+    let t := J.max' hJ
+    have hs : s ∈ J := J.min'_mem hJ
+    have ht : t ∈ J := J.max'_mem hJ
+    have heq : J = Finset.Icc s t := by
+      ext i
+      rw [Finset.mem_Icc]
+      refine ⟨fun hi' => ⟨J.min'_le i hi', J.le_max' i hi'⟩, ?_⟩
+      rintro ⟨hsi, hit⟩
+      rw [hI] at hs ht ⊢
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ht ⊢
+      exact ⟨Nat.le_trans hs.1 hsi, Nat.le_trans hit ht.2⟩
+    exact ⟨s, t, J.le_max' s hs, a, heq ▸ ha, heq ▸ hsum⟩
+  · rintro ⟨s, t, hst, a, ha, hsum⟩
+    refine ⟨Finset.Icc s t, ⟨s, Finset.mem_Icc.mpr ⟨le_rfl, hst⟩⟩, ⟨s, t, ?_⟩, a, ha, hsum⟩
+    ext i
+    simp only [Finset.mem_Icc, Finset.mem_filter, Finset.mem_univ, true_and, Fin.le_def]
+
+/-- **Membership in the set of consecutive forcing lengths.** For $A \subseteq \mathbb{Z}_n$,
+$k$ lies in the defining set of $C_A$ if and only if $k > 0$ and every sequence
+$x_0, \dots, x_{k-1}$ in $\mathbb{Z}_n$ has an $A$-weighted consecutive zero-sum subsequence. -/
+public theorem mem_weightedConsecutiveDefiningSet {n k : ℕ} {A : Set (ZMod n)} :
+    k ∈ weightedConsecutiveDefiningSet n A ↔
+      0 < k ∧ ∀ S : Fin k → ZMod n, HasConsecutiveWeightedZeroSumSubseq A S := Iff.rfl
+
+/-- **Characterization of a positive weighted consecutive constant.** Let $A \subseteq \mathbb{Z}_n$
+and $k > 0$. Then $C_A = k$ if and only if $k$ is the least element of the set of positive
+lengths at which every sequence in $\mathbb{Z}_n$ has an $A$-weighted consecutive zero-sum
+subsequence. -/
+public theorem weightedConsecutiveConstant_eq_iff_isLeast {n k : ℕ} {A : Set (ZMod n)}
+    (hk : 0 < k) :
+    weightedConsecutiveConstant n A = k ↔ IsLeast (weightedConsecutiveDefiningSet n A) k := by
+  unfold weightedConsecutiveConstant
+  refine ⟨fun h => ?_, fun h => h.csInf_eq⟩
+  subst k
+  refine ⟨Nat.sInf_mem ?_, fun _ hj => Nat.sInf_le hj⟩
+  by_contra! hempty
+  rw [hempty, Nat.sInf_empty] at hk
+  exact (lt_irrefl 0) hk
+
+private theorem weightedConsecutiveDefiningSet_nonempty_of_one_mem {n : ℕ} [NeZero n]
+    {A : Set (ZMod n)} (h₁ : 1 ∈ A) : (weightedConsecutiveDefiningSet n A).Nonempty := by
+  have h := (consecutive_constant_eq_card (ZMod n)).1
+  rw [Set.mem_ofPred_eq, ZMod.card] at h
+  refine ⟨n, mem_weightedConsecutiveDefiningSet.mpr ⟨h.1, fun S => ?_⟩⟩
+  obtain ⟨s, t, hst, a, ha, hsum⟩ := h.2 S
+  refine hasConsecutiveWeightedZeroSumSubseq_iff.mpr ⟨s, t, hst, fun _ => 1, ?_, ?_⟩
+  · exact fun _ _ => h₁
+  · simp only [one_mul]
+    exact (Finset.sum_congr rfl fun i hi => by
+      rw [Set.mem_singleton_iff.mp (ha i hi), one_zsmul]).symm.trans hsum
+
+/-- **Lifting weights on a set of indices.** Suppose every $B$-weighted zero sum obtained by
+casting a tuple from $\mathbb{Z}/n\mathbb{Z}$ to $\mathbb{Z}/m\mathbb{Z}$ lifts to an $A$-weighted
+zero sum on the original tuple. Then a $B$-weighted zero sum supported on any set of indices $J$
+in the cast tuple lifts to an $A$-weighted zero sum on those same indices. -/
+public theorem lift_weights_on_finset {n m k : ℕ} {A : Set (ZMod n)} {B : Set (ZMod m)}
+    {S : Fin k → ZMod n}
+    (lift : ∀ {k' : ℕ} (T : Fin k' → ZMod n),
+      HasWeightedZeroSum B (fun i => ZMod.cast (T i)) → HasWeightedZeroSum A T)
+    (J : Finset (Fin k)) {b : Fin k → ZMod m} (hb : ∀ i ∈ J, b i ∈ B)
+    (hsum : ∑ i ∈ J, b i * (ZMod.cast (S i) : ZMod m) = 0) :
+    ∃ w : Fin k → ZMod n, (∀ i ∈ J, w i ∈ A) ∧ ∑ i ∈ J, w i * S i = 0 := by
+  -- Reindex only the chosen terms to apply the whole-sequence lifting lemma.
+  let e : Fin (Fintype.card J) ≃ J := (Fintype.equivFin J).symm
+  have sum_reindex {m' : ℕ} (f : Fin k → ZMod m') :
+      ∑ i, f (e i) = ∑ i ∈ J, f i :=
+    (e.sum_comp (fun j => f j)).trans (Finset.sum_coe_sort J f)
+  obtain ⟨a, ha, hsum'⟩ := lift (fun i => S (e i)) ⟨fun i => b (e i), fun i => hb _ (e i).property,
+      (sum_reindex _).trans hsum⟩
+  -- Transport the lifted weights back to the original positions.
+  let w (i : Fin k) : ZMod n := if h : i ∈ J then a (e.symm ⟨i, h⟩) else 0
+  have hw (i : Fin (Fintype.card J)) : w (e i) = a i := by simp [w]
+  refine ⟨w, ?_, ?_⟩
+  · intro i hi
+    simpa [w, hi] using ha (e.symm ⟨i, hi⟩)
+  · rw [← sum_reindex]
+    simpa only [hw] using hsum'
+
+private theorem hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction {n p r k : ℕ}
+    (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n) (hval : n.factorization p = r)
+    {S : Fin k → ZMod n}
+    (h : HasConsecutiveWeightedZeroSumSubseq (squareSet (p ^ r))
+      (fun i => (ZMod.cast (S i) : ZMod (p ^ r)))) :
+    HasConsecutiveWeightedZeroSumSubseq (squareSet n) S := by
+  obtain ⟨J, hJ, hI, b, hb, hsum⟩ := h
+  obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset
+    (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn hval) J hb hsum
+  exact ⟨J, hJ, hI, w, hw, hwSum⟩
+
+/-- **Prime-power bound for the square-weighted consecutive constant.** Let $n \ge 2$, let $p$ be a
+prime dividing $n$ and let $r = v_p(n)$ be the exponent of $p$ in $n$. For a natural number $m$,
+write $S(m)$ for the set of nonzero squares in $\mathbb{Z}_m = \mathbb{Z}/m\mathbb{Z}$ and
+$C_{S(m)}$ for the $S(m)$-weighted consecutive constant of $\mathbb{Z}_m$. Then
+$C_{S(n)} \le C_{S(p^r)}$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Corollary 8. -/
+public theorem weightedConsecutiveConstant_squareSet_le_primePower (n p r : ℕ)
+    (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n) (hval : n.factorization p = r) :
+    weightedConsecutiveConstant n (squareSet n) ≤
+      weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) := by
+  have hr : 0 < r := hval ▸ hp.factorization_pos_of_dvd (by omega) hpn
+  have hq : 1 < p ^ r := one_lt_pow₀ hp.one_lt hr.ne'
+  have : NeZero (p ^ r) := ⟨by omega⟩
+  have h₁ : (1 : ZMod (p ^ r)) ∈ squareSet (p ^ r) :=
+    ⟨fun hzero => hq.ne' (ZMod.one_eq_zero_iff.mp hzero), 1, by simp⟩
+  have hmin := Nat.sInf_mem (weightedConsecutiveDefiningSet_nonempty_of_one_mem h₁)
+  obtain ⟨hk, hforce⟩ := mem_weightedConsecutiveDefiningSet.mp hmin
+  apply Nat.sInf_le
+  exact mem_weightedConsecutiveDefiningSet.mpr
+    ⟨hk, fun S => hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction
+      hn hp hpn hval (hforce (fun i => ZMod.cast (S i)))⟩
+
+/-- **Modular subsequences and the representative weights.** For $n \ne 0$, a list in
+$\mathbb{Z}/n\mathbb{Z}$ has a nonempty $A$-weighted zero-sum subsequence if and only if
+it is not zero-sum free for the natural representatives of $A$. -/
+public theorem not_isWeightedZeroSumFree_iff_exists_zmod_weights {n : ℕ} [NeZero n]
+    {A : Set (ZMod n)} {S : List (ZMod n)} :
+    (¬ IsWeightedZeroSumFree (zmodWeightReps A) S) ↔
+      ∃ J : Finset (Fin S.length), J.Nonempty ∧
+        ∃ a : Fin S.length → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S.get i = 0 := by
+  classical
+  rw [not_isWeightedZeroSumFree_iff]
+  constructor
+  · rintro ⟨J, hJ, a, ha, hz⟩
+    exact ⟨J, hJ, fun i => a i, fun i hi => (mem_zmodWeightReps.mp (ha i hi)).2,
+      by simpa only [nsmul_eq_mul] using hz⟩
+  · rintro ⟨J, hJ, a, ha, hz⟩
+    refine ⟨J, hJ, fun i => (a i).val, fun i hi => mem_zmodWeightReps.mpr
+      ⟨ZMod.val_lt _, by simpa only [ZMod.natCast_zmod_val] using ha i hi⟩, ?_⟩
+    simpa only [nsmul_eq_mul, ZMod.natCast_zmod_val] using hz
+
+/-- **Square-weighted constants modulo $p^r$, for $p \ge 2$ and nonzero even $r$, are at most
+unit-square constants modulo $p^2$.** Let $p \ge 2$ be a natural number and let $r$ be a nonzero
+even natural number. Write $S(p^r)$ for the set of nonzero squares in $\mathbb{Z}_{p^r}$ and
+$U(p^2)^2$ for the set of squares of units in $\mathbb{Z}_{p^2}$. For a weight set
+$A \subseteq \mathbb{Z}_m$, write $D_A(\mathbb{Z}_m)$ for the $A$-weighted Davenport constant of
+$\mathbb{Z}_m$, where $A$ acts through its representatives in $\{0, \dots, m - 1\}$ and the value
+lies in $\mathbb{N} \cup \{\infty\}$, and write $C_A$ for the least positive length $k$ such that
+every sequence of length $k$ in $\mathbb{Z}_m$ has a non-empty consecutive $A$-weighted zero-sum
+subsequence, or $0$ if there is no such length. Then
+$D_{S(p^r)}(\mathbb{Z}_{p^r}) \le D_{U(p^2)^2}(\mathbb{Z}_{p^2})$ and
+$C_{S(p^r)} \le C_{U(p^2)^2}$, the first constant in each inequality taken in $\mathbb{Z}_{p^r}$
+and the second in $\mathbb{Z}_{p^2}$.
+
+The paper says $p$ positive; $p = 1$ is excluded (the paper assumes throughout that the modulus is
+at least $2$), since then $S(1)$ is empty, so $D_{S(1)}(\mathbb{Z}_1) = \infty$, while
+$D_{U(1)^2}(\mathbb{Z}_1) = 1$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Corollary 14. -/
+public theorem squareSet_constants_le_unitSquares_modSquare (p r : ℕ)
+    (hp : 2 ≤ p) (hr0 : r ≠ 0) (hrEven : Even r) :
+    weightedDavenport (zmodWeightReps (squareSet (p ^ r))) (ZMod (p ^ r)) ≤
+        weightedDavenport (zmodWeightReps (unitSquareSet (p ^ 2))) (ZMod (p ^ 2)) ∧
+      weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤
+        weightedConsecutiveConstant (p ^ 2) (unitSquareSet (p ^ 2)) := by
+  -- Reduce the ambient word, but lift only the selected terms.
+  have liftOn {k : ℕ} (S : Fin k → ZMod (p ^ r)) (J : Finset (Fin k))
+      (b : Fin k → ZMod (p ^ 2)) (hb : ∀ i ∈ J, b i ∈ unitSquareSet (p ^ 2))
+      (hz : ∑ i ∈ J, b i * (ZMod.cast (S i) : ZMod (p ^ 2)) = 0) :
+      ∃ a : Fin k → ZMod (p ^ r),
+        (∀ i ∈ J, a i ∈ squareSet (p ^ r)) ∧ ∑ i ∈ J, a i * S i = 0 :=
+    lift_weights_on_finset (squareWeightedZeroSum_of_reduction_square p r _ hp hr0 hrEven) J hb hz
+  have liftBlock {k : ℕ} (S : Fin k → ZMod (p ^ r))
+      (h : HasConsecutiveWeightedZeroSumSubseq (unitSquareSet (p ^ 2))
+        (fun i => ZMod.cast (S i))) :
+      HasConsecutiveWeightedZeroSumSubseq (squareSet (p ^ r)) S := by
+    obtain ⟨s, t, hst, b, hb, hz⟩ := hasConsecutiveWeightedZeroSumSubseq_iff.mp h
+    obtain ⟨a, ha, haSum⟩ := liftOn S (Finset.Icc s t) b hb hz
+    exact hasConsecutiveWeightedZeroSumSubseq_iff.mpr ⟨s, t, hst, a, ha, haSum⟩
+  have : NeZero (p ^ 2) := ⟨pow_ne_zero _ (by omega)⟩
+  have : NeZero (p ^ r) := ⟨pow_ne_zero _ (by omega)⟩
+  have hC : weightedConsecutiveConstant (p ^ 2) (unitSquareSet (p ^ 2)) ∈
+      weightedConsecutiveDefiningSet (p ^ 2) (unitSquareSet (p ^ 2)) :=
+    Nat.sInf_mem (weightedConsecutiveDefiningSet_nonempty_of_one_mem
+      (mem_unitSquareSet_iff.mpr ⟨1, isUnit_one, (one_pow 2).symm⟩ :
+        (1 : ZMod (p ^ 2)) ∈ unitSquareSet (p ^ 2)))
+  obtain ⟨hk, hforce⟩ := mem_weightedConsecutiveDefiningSet.mp hC
+  let lengths : Set ℕ := {k | ∀ T : List (ZMod (p ^ 2)), T.length = k →
+    ¬ IsWeightedZeroSumFree (zmodWeightReps (unitSquareSet (p ^ 2))) T}
+  have hlen : lengths.Nonempty := by
+    refine ⟨weightedConsecutiveConstant (p ^ 2) (unitSquareSet (p ^ 2)), ?_⟩
+    intro T hT
+    rw [← hT] at hforce
+    apply not_isWeightedZeroSumFree_iff_exists_zmod_weights.mpr
+    obtain ⟨s, t, hst, a, ha, hz⟩ := hasConsecutiveWeightedZeroSumSubseq_iff.mp (hforce T.get)
+    exact ⟨Finset.Icc s t, ⟨s, Finset.mem_Icc.mpr ⟨le_rfl, hst⟩⟩, a, ha, hz⟩
+  constructor
+  · rw [weightedDavenport_eq_natCast_sInf _ _ hlen]
+    apply weightedDavenport_le
+    intro S hS
+    let T := S.map (fun x => (ZMod.cast x : ZMod (p ^ 2)))
+    have hTm : T.length = sInf lengths := by simpa [T] using hS
+    obtain ⟨J, hJ, b, hb, hz⟩ := not_isWeightedZeroSumFree_iff_exists_zmod_weights.mp
+      ((Nat.sInf_mem hlen : sInf lengths ∈ lengths) T hTm)
+    let U (i : ℕ) : ZMod (p ^ 2) := ZMod.cast (S[i]?.getD 0)
+    have hTS : T.length = S.length := by simp [T]
+    have hget (i : Fin T.length) : T.get i = U i := by
+      have hi : i.val < S.length := hTS ▸ i.isLt
+      simp [T, U, List.get_eq_getElem, List.getElem?_eq_getElem hi]
+    have hsmall : HasWeightedZeroSumSubseq (unitSquareSet (p ^ 2))
+        (fun i : Fin T.length => U i) := by
+      exact ⟨J, hJ, b, hb, by simpa only [hget] using hz⟩
+    rw [hTS] at hsmall
+    have hget' (i : Fin S.length) : U i = (ZMod.cast (S.get i) : ZMod (p ^ 2)) := by
+      simp [U, List.get_eq_getElem]
+    obtain ⟨J', hJ', b', hb', hz'⟩ := hsmall
+    have hsum := (Finset.sum_congr rfl fun i _ => congrArg (b' i * ·) (hget' i).symm).trans hz'
+    obtain ⟨a, ha, haSum⟩ := liftOn S.get J' b' hb' hsum
+    exact not_isWeightedZeroSumFree_iff_exists_zmod_weights.mpr ⟨J', hJ', a, ha, haSum⟩
+  · apply Nat.sInf_le
+    exact mem_weightedConsecutiveDefiningSet.mpr ⟨hk, fun S => liftBlock S (hforce _)⟩
 
 end MetaMathlibExt

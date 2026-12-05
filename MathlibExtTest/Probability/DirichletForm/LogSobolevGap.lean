@@ -46,4 +46,13 @@ example : |(1 + (1 / 2 : ℝ)) * Real.log (1 + 1 / 2) - (1 / 2 + (1 / 2) ^ 2 / 2
 example : |(1 + (0 : ℝ)) * Real.log (1 + 0) - (0 + 0 ^ 2 / 2)| ≤ 4 * |(0 : ℝ)| ^ 3 :=
   abs_mul_log_one_add_sub_le (by norm_num)
 
+example :
+    weightedVariance (fun _ : Fin 2 => (1 / 2 : ℝ))
+        (fun x : Fin 2 => if x = 0 then 0 else 2) =
+      ∑ x : Fin 2, (1 / 2 : ℝ) *
+        ((if x = 0 then 0 else 2) -
+          ∑ y : Fin 2, (1 / 2 : ℝ) * (if y = 0 then 0 else 2)) ^ 2 := by
+  rw [weightedVariance_eq_sum_mul_sq_sub_mean]
+  norm_num
+
 end MathlibExtTest.Probability.DirichletForm.LogSobolevGap

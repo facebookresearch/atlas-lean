@@ -68,7 +68,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **EYE-WITLESS is NP-complete.** Source: Tang (2020), Section 3.1. -/
+/-- **EYE-WITLESS is NP-complete.** Source: Tang (2020), Section 3.1, an unrefereed preprint. -/
 public theorem_wanted eyeWitless_npComplete :
     eyeWitlessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,

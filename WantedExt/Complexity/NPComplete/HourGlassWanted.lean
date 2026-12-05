@@ -55,7 +55,8 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **THE HOUR-GLASS is NP-complete.** Source: Petersen (2015), Theorem 2. -/
+/-- **THE HOUR-GLASS is NP-complete.** Source: Petersen (2015), Theorem 2, an unrefereed
+preprint. -/
 public theorem_wanted hourGlass_npComplete :
     hourGlassDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,

@@ -54,7 +54,10 @@ Theory of Computing Systems 50(1) (2012), 72-92, doi:10.1007/s00224-011-9339-2
 namespace MetaMathlibExt.Complexity.NPComplete.FloodIt
 
 /-- An instance: the side length `n`, the colors of the board row by row (the tile in row `r`
-and column `s` has the color at index `r * n + s`), and the move bound `k`. -/
+and column `s` has the color at index `r * n + s`), and the move bound `k`. The raw type is any
+such triple: `n` may be `0`, and the color list may have any length (`board` reads a missing
+color as `0` and ignores extra entries) and any natural colors; `WellFormed c` asks for `0 < n`,
+exactly `n²` colors and every color below `c`. -/
 abbrev FloodItInstance := ℕ × List ℕ × ℕ
 
 /-- The `n × n` grid graph: tiles `(r, s)`, adjacent when they share a side. -/

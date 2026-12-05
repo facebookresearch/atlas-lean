@@ -57,7 +57,8 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **ENTRY EXIT is NP-complete.** Source: Kiatchaipipat and Ruangwises (2025), Section 2.2. -/
+/-- **ENTRY EXIT is NP-complete.** Source: Kiatchaipipat and Ruangwises (2025), Section 2.2, an
+unrefereed preprint. -/
 public theorem_wanted entryExit_npComplete :
     entryExitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
