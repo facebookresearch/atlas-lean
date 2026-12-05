@@ -8,14 +8,6 @@ A π-calculus term is hierarchical if its restrictions can be labeled by the nod
 
 **Hierarchical terms.** Fix a finite forest $(\mathcal T, \prec)$ of *base types*, with $<$ the strict ancestor order. An *annotated* term writes restrictions as $\nu(x : t)$ with $t \in \mathcal T$. An annotated term is *$\mathcal T$-compatible* if one of its forest representations has every root-to-leaf trace $(x_1, t_1) \cdots (x_k, t_k)\, A$ with $t_1 < t_2 < \cdots < t_k$. A term $P$ is *hierarchical* if there are a finite forest $\mathcal T$ and an annotation of $P$, extended consistently along reductions (active restrictions keep their annotations, newly activated ones get some annotation), such that every annotated term reachable from it is $\mathcal T$-compatible.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The forest $\mathcal T$ is a shape invariant for the communication topology: in a client–server system, a hierarchy server > client > mailbox > data expresses that every mailbox is private to one client and every client to one server. Since a $\mathcal T$-compatible forest has traces of length at most the height of $\mathcal T$, hierarchical terms are depth-bounded. The source gives a type system whose typable terms ("typably hierarchical" terms) are hierarchical, with type inference, and shows that the fragment contains $\mathrm{CCS}^!$. For depth-bounded terms termination and coverability are decidable (Meyer; Wies, Zufferey and Henzinger).
