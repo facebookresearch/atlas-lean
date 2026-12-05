@@ -172,9 +172,7 @@ theorem alaeiThreshold_mem :
       linarith [Q_hi_lt_one]
 
 /-- `ρ = 1 + R p*`. -/
-private theorem alaeiRho_eq_R : alaeiRho = 1 + R alaeiThreshold := by
-  rw [← alaeiV_eq_R]
-  rfl
+private theorem alaeiRho_eq_R : alaeiRho = 1 + R alaeiThreshold := rfl
 
 set_option maxRecDepth 100000 in
 /-- **`2.7183864 < ρ < 2.7183866`.** -/
