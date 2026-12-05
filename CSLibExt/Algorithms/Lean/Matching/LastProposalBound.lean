@@ -46,9 +46,9 @@ private theorem bound_before_proposal {s : State n} (inv : Inv mp wp s) {m : Fin
     _ ≤ ∑ _i : Fin n, (n-1) := Finset.sum_le_sum fun i _ => Nat.le_pred_of_lt (all_lt i)
     _ = _ := by simp
 
-/-- The actual sequential DA run makes at most `n * (n - 1) + 1` proposals for complete
-strict lists of positive length. The last receiver to be visited was absent from everyone's
-proposal history before the final accepted offer. This counts offers, not runtime. -/
+/-- In a market with `n` proposers and `n` receivers and complete strict rankings, the sum of
+the final proposal counters in sequential deferred acceptance is at most `n * (n - 1) + 1`.
+The bound counts proposals, not running time, and also holds for `n = 0`. -/
 theorem sum_next_le_last_receiver (n : ℕ) (mp wp : Fin n → Equiv.Perm (Fin n)) :
     (∑ i : Fin n, (galeShapley mp wp).next[i]) ≤ n * (n-1) + 1 := by
   have all (fuel : ℕ) (s : State n) (inv : Inv mp wp s)
