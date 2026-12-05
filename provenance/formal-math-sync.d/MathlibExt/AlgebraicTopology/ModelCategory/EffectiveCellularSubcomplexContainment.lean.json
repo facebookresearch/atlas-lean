@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/EffectiveCellularSubcomplexContainment.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "067ba72f9c2ce0c943f2123bd997191ebcbbb7ce0e3b4f1aad3c477eda8e1e3a", "rationale": "Extract the original closed-prefix and containment constructors; retain the original ordinal, bottom isomorphism, cofans, cells and all comparisons."}
+  ]
+}
