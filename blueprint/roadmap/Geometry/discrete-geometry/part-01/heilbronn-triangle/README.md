@@ -6,4 +6,4 @@
 
 - [Power-law bounds along unbounded sizes](power-law-bounds-along-unbounded-sizes.md)
 
-- [Scaling triangle areas by an affine map](affine-map-scales-triangle-area.md)
+- [Triangle area after projective normalization](triangle-area-after-projective-normalization.md)
