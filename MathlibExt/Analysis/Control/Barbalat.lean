@@ -8,10 +8,20 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
-/-! # Barbălat's lemma for a convergent improper integral -/
+/-! # Barbălat's lemma for a convergent improper integral
+
+`tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto` is Barbălat's lemma for a
+uniformly continuous function whose improper integral converges, and
+`tendsto_zero_of_hasDerivAt_of_lipschitz` its form for the Lipschitz derivative of a convergent
+function.
+-/
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -81,6 +91,38 @@ theorem tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto
     nlinarith only [hsmall₁, hhi]
   · apply (mul_lt_mul_iff_right₀ hδ).mp
     nlinarith only [hsmall₂, hlo]
+
+/-- **Barbălat's lemma for the derivative of a convergent function.** Let `F g : ℝ → ℝ` and
+`c L : ℝ` with `0 ≤ L`. If `F t → c` as `t → ∞`, `F` has derivative `g t` at every `t ≥ 0`, and
+`|g t - g s| ≤ L |t - s|` for all `s, t ≥ 0`, then `g t → 0` as `t → ∞`.
+
+Source: derived here from `tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto`, as
+`∫₀ᵗ g = F t - F 0`. -/
+theorem tendsto_zero_of_hasDerivAt_of_lipschitz {F g : ℝ → ℝ} {c L : ℝ}
+    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t) (hL : 0 ≤ L)
+    (hg : ∀ s t, 0 ≤ s → 0 ≤ t → |g t - g s| ≤ L * |t - s|) : Tendsto g atTop (𝓝 0) := by
+  have hsmall : ∀ ε > 0, ∀ x y, 0 ≤ x → 0 ≤ y → |x - y| < ε / (L + 1) → |g x - g y| < ε := by
+    intro ε hε x y hx hy hxy
+    calc |g x - g y| ≤ L * |x - y| := hg y x hy hx
+      _ ≤ L * (ε / (L + 1)) := by gcongr
+      _ < ε := by
+        rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+        nlinarith
+  have huc : UniformContinuousOn g (Ici 0) := by
+    rw [Metric.uniformContinuousOn_iff]
+    intro ε hε
+    exact ⟨ε / (L + 1), by positivity, fun x hx y hy hxy => by
+      rw [Real.dist_eq] at hxy ⊢; exact hsmall ε hε x y hx hy hxy⟩
+  have hcont : ContinuousOn g (Ici 0) := huc.continuousOn
+  refine tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto huc (L := c - F 0) ?_
+  refine (hF.sub_const (F 0)).congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F)]
+  · intro x hx
+    rw [uIcc_of_le ht] at hx
+    exact hd x hx.1
+  · exact (hcont.mono fun x hx => by
+      rw [uIcc_of_le ht] at hx; exact hx.1).intervalIntegrable
 
 end
 
