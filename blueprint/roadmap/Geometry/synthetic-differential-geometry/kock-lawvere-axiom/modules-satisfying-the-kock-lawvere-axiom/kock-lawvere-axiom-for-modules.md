@@ -31,7 +31,7 @@ linearity assumption on $V$ is part of this definition.
 
 - [First-order infinitesimals](../the-kock-lawvere-axiom/first-order-infinitesimals.md)
 - [The Kock–Lawvere axiom](../the-kock-lawvere-axiom/kock-lawvere-axiom.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 
 ## Proof depends on
 

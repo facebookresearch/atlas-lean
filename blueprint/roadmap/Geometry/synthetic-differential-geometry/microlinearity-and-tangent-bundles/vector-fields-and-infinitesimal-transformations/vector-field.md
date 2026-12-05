@@ -26,7 +26,7 @@ separate assertion.
 ## Depends on
 
 - [Tangent bundle M^D](../tangent-bundles/tangent-bundle.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 - [Categories with finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
 
 ## Proof depends on

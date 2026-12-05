@@ -33,7 +33,7 @@ $\mathbb Q$-algebra. It does not assume the stronger comprehensive Axiom $2_k$.
 ## Depends on
 
 - [Spectrum of a Weil algebra](spectrum-of-a-weil-algebra.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 - [The Kock–Lawvere axiom](../the-kock-lawvere-axiom/kock-lawvere-axiom.md)
 - [Axiom 1' for D_k](../higher-order-infinitesimals-and-taylor-formulae/kock-lawvere-axiom-for-d-k.md)
 - [Axiom 1'' for D_k(n)](../higher-order-infinitesimals-and-taylor-formulae/kock-lawvere-axiom-for-d-k-n.md)

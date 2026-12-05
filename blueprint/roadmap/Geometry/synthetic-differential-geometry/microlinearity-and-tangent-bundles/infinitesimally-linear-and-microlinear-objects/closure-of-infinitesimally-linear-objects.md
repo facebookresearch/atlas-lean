@@ -20,7 +20,7 @@ $(M^X)^{D(n)}\cong(M^{D(n)})^X$ naturally.
 
 - [Infinitesimally linear object](infinitesimally-linear-object.md)
 - [Categories with finite limits](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/finite-limits.md)
-- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/monoidal-closed-category.md)
+- [Monoidal closed category](../../../../CategoryTheory/monoidal-categories/closed-monoidal-categories-and-internal-homs/monoidal-closed-category.md)
 
 ## Proof depends on
 
