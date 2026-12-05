@@ -13,8 +13,8 @@ Since $y\ge0$, the event $X_1>u+y$ implies $X_1>u$. Thus $\Pr(X_1>u+y)=p_u\Pr(X_
 ## Depends on
 
 - [Conditional excess CDF](threshold-excesses.md)
-- [Mutual independence](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
+- [Independent observations and their finite-dimensional product law](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 
 ## Proof depends on
 
