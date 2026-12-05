@@ -5,6 +5,7 @@ exponentially under balanced-growth conditions, and closed batch cultures are co
 stationary and death phases. Continuous culture in a chemostat is treated in [Chemostat dynamics](../population-dynamics/chemostat/README.md).
 
 - [Microbial growth](microbial-growth/README.md)
+- [Microbial genomics: observing another sample](microbial-genomics/README.md)
 
 ## Further mathematical reading
 
