@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Quantile
+public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.Program
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Topology.Order.LeftRightNhds
 public import Mathlib.Topology.Algebra.Ring.Real
@@ -18,8 +19,10 @@ public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 For finitely many independent bidders whose value laws are regular and nonnegative but
 otherwise arbitrary and possibly different, one common posted price earns at least a quarter
-of the ex ante relaxation objective `E = ∑ i, R i (q i)` of every ex ante feasible quantile
-vector `q` (`q ≥ 0`, `∑ q ≤ 1`). The price is `E / 2`.
+of the ex ante objective `E = exAnteObjective μ q = ∑ i, R i (q i)` at every ex ante feasible
+quantile vector `q` (`q ≥ 0`, `∑ q ≤ 1`). The price is `E / 2`. Taking the supremum over
+feasible `q` bounds the ex ante revenue `ExAnteRelaxation.exAnteRevenue` of the program in
+`ExAnteRelaxation.Program` by four times the best such receipt.
 
 The revenue curve comes from the law itself. `quantilePrice μ q` is the supremum of the
 prices accepted with probability at least `q`, ties accepting; for a probability law on
@@ -31,9 +34,12 @@ with probability zero gives objective contribution zero. This need not agree wit
 right limit of the revenue curve at zero, which can be positive for unbounded values.
 No bound on acceptance at a price is assumed. The chord inequality follows from concavity.
 
-Anonymous-pricing revenue enters as `p * (1 - ∏ i, (μ i).real (Iio p))`, the expected receipt
-at price `p` under the product of the marginals, written with strict lower tails so that an
-atom at the price sells.
+Anonymous pricing enters through the product expression `p * (1 - ∏ i, (μ i).real (Iio p))`,
+written with strict lower tails so that an atom at the price sells. It is a number computed from
+the marginals; for independent values, that is under the profile law `Measure.pi μ`, it equals
+the expected receipt `∫ v, anonymousReceipt p v ∂Measure.pi μ` of the common price `p`
+(`expectedAnonymousRevenue_eq` in `MathlibExt.GameTheory.MechanismDesign.AnonymousPostedPrice`).
+The theorems here are stated for the product expression.
 
 ## Conventions
 
@@ -409,24 +415,27 @@ section AnonymousPricing
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Ex ante relaxation objective at a quantile vector `q`: bidder `i` is served with ex ante
-probability `q i` and contributes its revenue curve value there. -/
-noncomputable def exAnteRevenue (μ : ι → Measure ℝ) (q : ι → ℝ) : ℝ :=
+/-- The ex ante objective at one quantile vector `q`: `∑ i, revenueCurve (μ i) (q i)`, where
+bidder `i` is served with ex ante probability `q i` and contributes its revenue curve value there.
+This is one point of the ex ante program; its supremum over feasible `q` is
+`ExAnteRelaxation.exAnteRevenue`. -/
+noncomputable def exAnteObjective (μ : ι → Measure ℝ) (q : ι → ℝ) : ℝ :=
   ∑ i, revenueCurve (μ i) (q i)
 
 /-- **Constructive anonymous-pricing bound.** For finitely many independent bidders with
 regular value laws on `[0, ∞)` (`μ i (Iio 0) = 0` and `IsRegular (μ i)`), not necessarily
 identical, and an ex ante feasible quantile vector `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`) with positive
-objective `E = exAnteRevenue μ q`, the common price `E / 2` sells with probability at least one
-half: `E / 4 ≤ (E / 2) * (1 - ∏ i, μ i (Iio (E / 2)))`. -/
-theorem quarter_exAnteRevenue_le_anonymousPrice (μ : ι → Measure ℝ)
+objective `E = exAnteObjective μ q`, the common price `E / 2` sells with probability at least one
+half: `E / 4 ≤ (E / 2) * (1 - ∏ i, μ i (Iio (E / 2)))`. The right side is the product expression,
+which equals the expected receipt at the price `E / 2` (`expectedAnonymousRevenue_eq`). -/
+theorem quarter_exAnteObjective_le_anonymousPrice (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (μ i)) {q : ι → ℝ} (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1)
-    (hE : 0 < exAnteRevenue μ q) :
-    exAnteRevenue μ q / 4 ≤
-      exAnteRevenue μ q / 2 * (1 - ∏ i, (μ i).real (Iio (exAnteRevenue μ q / 2))) := by
+    (hE : 0 < exAnteObjective μ q) :
+    exAnteObjective μ q / 4 ≤
+      exAnteObjective μ q / 2 * (1 - ∏ i, (μ i).real (Iio (exAnteObjective μ q / 2))) := by
   classical
-  set p := exAnteRevenue μ q / 2 with hpdef
+  set p := exAnteObjective μ q / 2 with hpdef
   have hp : 0 < p := by positivity
   have hq1 : ∀ i, q i ≤ 1 := fun i =>
     (Finset.single_le_sum (fun j _ => hq0 j) (Finset.mem_univ i)).trans hq
@@ -449,19 +458,20 @@ theorem quarter_exAnteRevenue_le_anonymousPrice (μ : ι → Measure ℝ)
   rwa [real_Iio_eq_one_sub_acceptProb] at this
 
 /-- **Factor four for regular laws.** For finitely many independent bidders with regular value
-laws on `[0, ∞)` (`μ i (Iio 0) = 0` and `IsRegular (μ i)`), let `A` bound the expected receipt
-`p * (1 - ∏ i, μ i (Iio p))` of every common price `p ≥ 0`. Then every ex ante feasible quantile
-vector `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`) has objective `exAnteRevenue μ q ≤ 4 * A`. -/
-theorem exAnteRevenue_le_four_mul (μ : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
+laws on `[0, ∞)` (`μ i (Iio 0) = 0` and `IsRegular (μ i)`), let `A` bound the product expression
+`p * (1 - ∏ i, μ i (Iio p))` at every common price `p ≥ 0` (for independent values, the expected
+receipt at `p`, by `expectedAnonymousRevenue_eq`). Then every ex ante feasible quantile
+vector `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`) has objective `exAnteObjective μ q ≤ 4 * A`. -/
+theorem exAnteObjective_le_four_mul (μ : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
     (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) {q : ι → ℝ}
     (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1) {A : ℝ}
     (hA : ∀ p, 0 ≤ p → p * (1 - ∏ i, (μ i).real (Iio p)) ≤ A) :
-    exAnteRevenue μ q ≤ 4 * A := by
+    exAnteObjective μ q ≤ 4 * A := by
   have hA0 : 0 ≤ A := by simpa using hA 0 le_rfl
-  rcases le_or_gt (exAnteRevenue μ q) 0 with hE | hE
+  rcases le_or_gt (exAnteObjective μ q) 0 with hE | hE
   · linarith
-  · have h := quarter_exAnteRevenue_le_anonymousPrice μ h0 hreg hq0 hq hE
-    have h2 := hA _ (by positivity : 0 ≤ exAnteRevenue μ q / 2)
+  · have h := quarter_exAnteObjective_le_anonymousPrice μ h0 hreg hq0 hq hE
+    have h2 := hA _ (by positivity : 0 ≤ exAnteObjective μ q / 2)
     linarith
 
 end AnonymousPricing
@@ -491,37 +501,36 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **Factor four for given curves.** Let `μ i` be probability laws on `[0, ∞)` and let `R i` be
 concave on `[0, 1]` with `R i 0 = 0`, agreeing with `revenueCurve (μ i)` on `(0, 1]`. If `A`
-bounds the expected receipt `p * (1 - ∏ i, μ i (Iio p))` of every common price `p ≥ 0` under
-independent values, then the supremum of `∑ i, R i (q i)` over ex ante feasible `q`
-(`q i ≥ 0`, `∑ i, q i ≤ 1`) is at most `4 * A`. -/
+bounds the product expression `p * (1 - ∏ i, μ i (Iio p))` at every common price `p ≥ 0` (for
+independent values, the expected receipt at `p`, by `expectedAnonymousRevenue_eq`), then the ex
+ante revenue `ExAnteRelaxation.exAnteRevenue R`, the supremum of `∑ i, R i (q i)` over ex ante
+feasible `q` (`q i ≥ 0`, `∑ i, q i ≤ 1`), is at most `4 * A`. -/
 theorem sSup_exAnte_le_four_mul_of_agree (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) {R : ι → ℝ → ℝ}
     (hconc : ∀ i, ConcaveOn ℝ (Icc (0 : ℝ) 1) (R i)) (hR0 : ∀ i, R i 0 = 0)
     (hagree : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (μ i) q = R i q) {A : ℝ}
     (hA : ∀ p, 0 ≤ p → p * (1 - ∏ i, (μ i).real (Iio p)) ≤ A) :
-    sSup ((fun q => ∑ i, R i (q i)) '' {q : ι → ℝ | (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1}) ≤
-      4 * A := by
+    ExAnteRelaxation.exAnteRevenue R ≤ 4 * A := by
   have hreg : ∀ i, IsRegular (μ i) := fun i =>
     (((hconc i).subset Ioc_subset_Icc_self (convex_Ioc 0 1))).congr
       (fun q hq => (hagree i q hq).symm)
-  refine csSup_le ⟨_, ⟨fun _ => 0, ⟨fun _ => le_rfl, by simp⟩, rfl⟩⟩ ?_
-  rintro _ ⟨q, ⟨hq0, hq⟩, rfl⟩
-  have hsum : ∑ i, R i (q i) = exAnteRevenue μ q := by
+  refine ExAnteRelaxation.exAnteRevenue_le fun q hq' => ?_
+  obtain ⟨hq0, hq⟩ := hq'
+  have hsum : ∑ i, R i (q i) = exAnteObjective μ q := by
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rcases eq_or_lt_of_le (hq0 i) with h | h
     · rw [← h, hR0, revenueCurve, zero_mul]
     · exact (hagree i (q i) ⟨h, (Finset.single_le_sum (fun j _ => hq0 j)
         (Finset.mem_univ i)).trans hq⟩).symm
-  change ∑ i, R i (q i) ≤ 4 * A
   rw [hsum]
-  exact exAnteRevenue_le_four_mul μ h0 hreg hq0 hq hA
+  exact exAnteObjective_le_four_mul μ h0 hreg hq0 hq hA
 
 /-- **Factor four when every positive quantile is realized exactly by a price.** Let `μ i` be
 probability laws on `[0, ∞)` and let `R i` be concave on `[0, 1]` with `R i 0 = 0`. Suppose
 that for every `q ∈ (0, 1]` some price `v` is accepted with probability exactly `q`, every
-higher price with probability below `q`, and `R i q = v * q`. If `A` bounds the expected
-receipt `p * (1 - ∏ i, μ i (Iio p))` of every common price `p ≥ 0` under independent values,
-then the supremum of `∑ i, R i (q i)` over ex ante feasible `q` is at most `4 * A`. The
+higher price with probability below `q`, and `R i q = v * q`. If `A` bounds the product
+expression `p * (1 - ∏ i, μ i (Iio p))` at every common price `p ≥ 0` (for independent values,
+the expected receipt at `p`), then `ExAnteRelaxation.exAnteRevenue R ≤ 4 * A`. The
 exact-realization hypothesis fails inside a jump of an atomic law; agreement of the curves,
 as in `sSup_exAnte_le_four_mul_of_agree`, suffices. -/
 theorem sSup_exAnte_le_four_mul_of_rawCurve (μ : ι → Measure ℝ)
@@ -530,8 +539,7 @@ theorem sSup_exAnte_le_four_mul_of_rawCurve (μ : ι → Measure ℝ)
     (hraw : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, ∃ v, acceptProb (μ i) v = q ∧
       (∀ w, v < w → acceptProb (μ i) w < q) ∧ R i q = v * q) {A : ℝ}
     (hA : ∀ p, 0 ≤ p → p * (1 - ∏ i, (μ i).real (Iio p)) ≤ A) :
-    sSup ((fun q => ∑ i, R i (q i)) '' {q : ι → ℝ | (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1}) ≤
-      4 * A :=
+    ExAnteRelaxation.exAnteRevenue R ≤ 4 * A :=
   sSup_exAnte_le_four_mul_of_agree μ h0 hconc hR0 (fun i q hq => by
     obtain ⟨v, hv, hlt, hR⟩ := hraw i q hq
     exact revenueCurve_eq_of_acceptProb_eq hv hlt hR) hA
