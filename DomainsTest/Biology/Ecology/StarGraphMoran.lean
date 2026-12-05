@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Ecology.StarGraphMoran
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -20,15 +19,15 @@ import Mathlib.Tactic.NormNum
 * On `S_3` with `r = 2`, a mutant on a leaf fixes with probability `2/3` and one on the centre
   with probability `5/12`: `(2 · 2/3 + 5/12) / 3 = 7/12`, more than `ρ(2, K_3) = 4/7`.
 * The star with one vertex: the single mutant has fixed already, and the formula gives `1`.
-* The star with two vertices is the clique `K_2`, with `ρ(r, S_2) = r / (1 + r)`.
+* The star with two vertices is the clique `K_2`, with `ρ(r, S_2) = r / (1 + r)` for `r > 0`.
 * The neutral case on the star with five vertices, centred at `2`: `ρ(1, S_5) = 1/5`.
-* The cycle on five vertices is regular of degree `2`, so its fixation probability from `n`
-  mutants is that of the well-mixed Moran process.
+* Large stars and cliques with `r = 2`: `ρ(2, S_N) → 1 - 2⁻² = 3/4` and `ρ(2, K_N) → 1/2` as
+  `N → ∞`, and `ρ(2, S_N) / ((1 - 2⁻²) / (1 - 2^{-2N})) → 1`.
 -/
 
 namespace DomainsTest.Biology.Ecology.StarGraphMoran
 
-open Finset Domains.Biology.Ecology.StarGraphMoran
+open Finset Filter Topology Domains.Biology.Ecology.StarGraphMoran
 open Domains.Biology.Ecology.BirthDeathMoran (fixationProb fixationProbFrom)
 open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation)
 open SimpleGraph (starGraph)
@@ -70,7 +69,7 @@ example : fixationProb (starGraph (0 : Fin 1)) (fun _ => 2) (fun _ => 1) = 1 := 
   rw [((fixationProb_starGraph (0 : Fin 1) two_pos).2.1 (by norm_num)).2.2.2, Fintype.card_fin]
   norm_num [starFormula, hCentre, hLeaf]
 
--- The star with two vertices is `K_2`, and `ρ(r, S_2) = r / (1 + r)`.
+-- The star with two vertices is `K_2`, and `ρ(r, S_2) = r / (1 + r)` for `r > 0`.
 example (r : ℝ) (hr : 0 < r) :
     fixationProb (starGraph (0 : Fin 2)) (fun _ => r) (fun _ => 1) = r / (1 + r) := by
   have h := fixationProb_starGraph (0 : Fin 2) hr
@@ -92,15 +91,26 @@ example : fixationProb (starGraph (2 : Fin 5)) (fun _ => 1) (fun _ => 1) = 1 / 5
   rw [((fixationProb_starGraph (2 : Fin 5) one_pos).2.2.1 rfl).2.2, Fintype.card_fin]
   norm_num
 
-/-! ### A regular graph -/
+/-! ### Large populations -/
 
--- The cycle on five vertices, regular of degree `2`: from two mutants the fixation probability
--- is that of the well-mixed Moran process with five individuals.
-example (r : ℝ) (hr : 0 < r) :
-    fixationProbFrom (SimpleGraph.cycleGraph 5) (fun _ => r) (fun _ => 1) {0, 1} =
-      moranFixation r 5 2 := by
-  rw [fixationProbFrom_eq_moranFixation SimpleGraph.connected_cycleGraph_add_one
-    (k := 2) (fun _ => SimpleGraph.cycleGraph_degree_three_le) two_ne_zero hr, Fintype.card_fin]
-  rfl
+-- With `r = 2`, the fixation probability on the star with `M + 1` vertices tends to `3/4` as
+-- `M → ∞`, and that on the clique to `1/2`.
+example : Tendsto (fun M : ℕ => fixationProb (starGraph (0 : Fin (M + 1))) (fun _ => 2)
+    (fun _ => 1)) atTop (𝓝 (3 / 4)) := by
+  have h := ((fixationProb_starGraph (0 : Fin 1) two_pos).2.2.2.2.1 one_lt_two).2.2.1
+  norm_num at h
+  exact h
+
+example : Tendsto (fun M : ℕ => fixationProb (⊤ : SimpleGraph (Fin (M + 1))) (fun _ => 2)
+    (fun _ => 1)) atTop (𝓝 (1 / 2)) := by
+  have h := ((fixationProb_starGraph (0 : Fin 1) two_pos).2.2.2.2.1 one_lt_two).2.2.2.1
+  norm_num at h
+  exact h
+
+-- With `r = 2`, the ratio of the fixation probability on the star with `M + 1` vertices to
+-- `(1 - 2⁻²) / (1 - 2^{-2(M + 1)})` tends to `1`.
+example : Tendsto (fun M : ℕ => fixationProb (starGraph (0 : Fin (M + 1))) (fun _ => 2)
+    (fun _ => 1) / ((1 - 2⁻¹ ^ 2) / (1 - 2⁻¹ ^ (2 * (M + 1))))) atTop (𝓝 1) :=
+  ((fixationProb_starGraph (0 : Fin 1) two_pos).2.2.2.2.1 one_lt_two).1
 
 end DomainsTest.Biology.Ecology.StarGraphMoran
