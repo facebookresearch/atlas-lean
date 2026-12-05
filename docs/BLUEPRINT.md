@@ -319,7 +319,8 @@ entries named into a new folder below FOLDER, `parts FOLDER` splits all its
 entries into `part-NN/` folders as `generate_wiki.py` lays out parts, and
 `by-module FOLDER` gives each Lean module with two or more of a topic folder's
 pages a folder of its own, counting only pages that credit a declaration
-Autoform's index resolves. It moves each entry with `autoform move`, writes the
+Autoform's index resolves; it refuses a folder whose pages come from fewer than
+two modules. It moves each entry with `autoform move`, writes the
 new folder pages and their rows, lists the moved entries on the new page in
 the order FOLDER listed them, adds a row to the move ledger for every page and
 folder that moves, makes a folder nested in a field a subfield in
@@ -328,7 +329,8 @@ folder that moves, makes a folder nested in a field a subfield in
 runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
 default) must be in the branch: merge it first. A run writes its own fragment;
 to add to one, name it with `--fragment NAME`, never one that a remote's main
-branch (`origin/main`, a fork's `upstream/main`) has. One fragment holds a PR's
+branch (`origin/main`, a fork's `upstream/main`) has or that a merged branch has
+(fetch `origin/main` first: it may be `main`'s). One fragment holds a PR's
 rows, so a second run in a PR refuses without `--fragment`, pushed or not. A
 remote without a main branch makes appending refuse. It refuses while a merge, cherry-pick, revert or
 rebase is in progress (finish or abort it first), and one started during a run
