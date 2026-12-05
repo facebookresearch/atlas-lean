@@ -23,7 +23,7 @@
 | 13 | [Name the adversary; oracle lower bound](13-benchmarks-and-oracle-hardness.md) | 2–3, 12 | [`Benchmarks.lean`](lean/Benchmarks.lean) |
 | 14 | [Defend the mechanisms; the RSOP frontier](14-capstone-and-frontier.md) | all | [`Capstone.lean`](lean/Capstone.lean), [`Benchmarks.lean`](lean/Benchmarks.lean) |
 
-Each week page has learning objectives, the prerequisite library declarations by exact name, the reading with its locator, the library results the week uses, and three graduated exercises (compute, prove, refute), each followed by its solution. [`coverage.md`](coverage.md) maps every source hypothesis to the library declaration that carries it and to the tests that exercise it. [`sources.md`](sources.md) lists the editions, locators and constants.
+Weeks 1–11 and 13 pair a reading and named library declarations with three exercises: compute, prove, and refute. Week 12 has five pricing exercises. Week 14 brings the two parts of the capstone together and ends with one research-frontier exercise. [`coverage.md`](coverage.md) maps every source hypothesis to the library declaration that carries it and to the tests that exercise it. [`sources.md`](sources.md) lists the editions, locators and constants.
 
 ## What the labels mean
 
@@ -58,7 +58,7 @@ open AlgorithmicMechanismDesign.Capstone
 LEAN
 ```
 
-To build the imports of all ten solution files and check each file, including the two-item virtual-pricing example:
+A passing library build alone does not check these ten solution files. To check them all, including the two-item virtual-pricing example, run:
 
 ```sh
 course=docs/teaching/algorithmic-mechanism-design/lean

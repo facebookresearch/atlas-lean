@@ -292,7 +292,8 @@ theorem shrink_utility : losUtility (update req 0 {0}) (update bid 0 6) order 0 
     MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide), hpay]
   norm_num
 
-/-- The general theorem covers every report on this market, request and bid together. -/
+/-- On this market, no nonempty request paired with a nonnegative bid yields more than the
+truthful utility `6 − 4√2`. -/
 theorem no_profitable_report (S : Finset (Fin 2)) (hS : S.Nonempty) (b : ℝ) (hb : 0 ≤ b) :
     losUtility (update req 0 S) (update bid 0 b) order 0 {0, 1} 6 ≤ 6 - 4 * √2 :=
   truthful_utility.1 ▸
