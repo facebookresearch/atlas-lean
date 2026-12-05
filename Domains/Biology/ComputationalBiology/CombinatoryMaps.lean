@@ -124,6 +124,9 @@ def sequenceSpace (n : ℕ) : SimpleGraph (Fin n → Letter) where
   symm := ⟨fun v w h => by rwa [hammingDist_comm]⟩
   loopless := ⟨fun v h => by simp at h⟩
 
+instance : DecidableRel (sequenceSpace n).Adj := fun v w =>
+  inferInstanceAs (Decidable (hammingDist v w = 1))
+
 /-- **Pairing relation of combinatory maps.** A relation
 $\mathcal R \subseteq \mathcal A \times \mathcal A$ that is symmetric and irreflexive is a simple
 graph on the alphabet, in which $x$ and $y$ are adjacent when $(x, y) \in \mathcal R$. Such a
@@ -147,6 +150,10 @@ arXiv:0706.0760 (2007), Section 2, equation (2.4). -/
 def shape (R : SimpleGraph Letter) (H : SimpleGraph (Fin n)) (v : Fin n → Letter) :
     SimpleGraph (Fin n) :=
   H ⊓ R.comap v
+
+instance (R : SimpleGraph Letter) [DecidableRel R.Adj] (H : SimpleGraph (Fin n))
+    [DecidableRel H.Adj] (v : Fin n → Letter) : DecidableRel (shape R H v).Adj :=
+  inferInstanceAs (DecidableRel (H ⊓ R.comap v).Adj)
 
 @[simp]
 theorem shape_adj {R : SimpleGraph Letter} {H : SimpleGraph (Fin n)} {v : Fin n → Letter}
@@ -196,6 +203,9 @@ Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to sha
 arXiv:0706.0760 (2007), Section 2, equation (2.5). -/
 def cycleBaseGraph (σ : Fin (2 * (n / 2)) ↪ Fin n) : SimpleGraph (Fin n) :=
   (cycleGraph (2 * (n / 2))).map σ
+
+instance (σ : Fin (2 * (n / 2)) ↪ Fin n) : DecidableRel (cycleBaseGraph σ).Adj :=
+  inferInstanceAs (DecidableRel ((cycleGraph (2 * (n / 2))).map σ).Adj)
 
 /-! ### Pairing relations are the bipartite relations -/
 
