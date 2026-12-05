@@ -6,9 +6,10 @@ Lewitzka's system $S3_{\equiv}^{\forall}$ adds Lewis S3 modality and quantificat
 
 **Collapse Theorem (Lewitzka, §5, Theorem 5.2).** Fix a **normal** $S3_{\equiv}^{\forall}$ model (its set $\mathrm{NEC}$ of necessary propositions is nonempty). Define $a\preceq b$ when the denotation of the implication from $a$ to $b$ is in $\mathrm{NEC}$. The following are equivalent:
 
-- Strict equivalence and propositional identity agree for every pair of denotations under every assignment.
-- $\preceq$ is antisymmetric, so the model's preorder is a partial order.
-- The model's classical algebraic reduct is a Boolean algebra **and** the Collapse Axiom holds: $(\Box A\land\Box B)\to(A\equiv B)$ for all $A,B$. In this case $\mathrm{NEC}=\{f_\top\}$.
+1. The model's classical algebraic reduct is a Boolean algebra **and** the Collapse Axiom holds: $(\Box A\land\Box B)\to(A\equiv B)$ for all $A,B$.
+2. The same reduct is a Boolean algebra **and** $\mathrm{NEC}=\{f_\top\}$: the denotation of $\top$ is the only necessary proposition.
+3. The preorder $\preceq$ is a partial order: $a\preceq b$ and $b\preceq a$ imply $a=b$.
+4. Strict equivalence coincides with propositional identity: for every assignment of denotations to $x,y$, $x\equiv y$ is true exactly when $\Box(x\to y)\land\Box(y\to x)$ is true.
 
 **Why both conditions?** By Lemma 5.1, identity always gives the two necessary implications. Conversely, strict equivalence gives $a\preceq b$ and $b\preceq a$. To infer $a=b$ one needs antisymmetry. In general the algebra is only a Boolean *prelattice*: taking the quotient by mutual preorder gives a Boolean algebra, but different elements may have the same image. A Boolean algebra alone need not have just one necessary proposition; the Collapse Axiom alone need not give antisymmetry. These are facts about Lewitzka's normal modal models, not axioms or decision results for base SCI, whose language has no $\Box$.
 
