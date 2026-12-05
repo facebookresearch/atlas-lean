@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorDistinctPartCountSeries
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartitionParts
+public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaEqSumNColorDistinctPartsDiff
 
 /-!
 # Stanley's and Elder's theorems on parts of partitions
@@ -22,7 +23,9 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartitionP
 The two classical results quoted in the introduction of Shruti Sharma and Amandeep Kaur,
 *Enumerating Parts of n-Color Partitions*, INTEGERS 25 (2025), Article A94, and the paper's
 `n`-color divisor-sum corollaries whose objects the records define (the rest are listed as
-blocked in the audit table).
+blocked in the audit table). One of these corollaries, `sigma_eq_sum_nColor_distinctPartsDiff`,
+is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaEqSumNColorDistinctPartsDiff`.
 
 The paper's generating-function theorems (Theorems 3-12, stated "for `|q| < 1`") are stated as
 identities of formal power series in `ℚ⟦X⟧`, with `q = X`, infinite sums and products taken in
@@ -67,23 +70,6 @@ public theorem_wanted sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct (m : ℕ) (h
         (((∑ s ∈ (nColorPartitions k).filter (fun s => Odd s.card), s.card : ℕ) : ℤ) -
             ((∑ s ∈ (nColorPartitions k).filter (fun s => Even s.card), s.card : ℕ) : ℤ)) *
           ((nColorPartitions (m - k)).filter fun s => s.Nodup).card
-
-/-- **Divisor sum via distinct $n$-color partitions.** For $r \ge 0$ let $C(r)$ be the number
-of $n$-color partitions of $r$, and let $C_o(D, r)$ (resp. $C_e(D, r)$) be the total number of
-parts over the $n$-color partitions of $r$ into an odd (resp. even) number of distinct colored
-parts. Then for every $m \ge 1$,
-$$\sigma(m) = \sum_{k=1}^{m} \bigl(C_o(D, k) - C_e(D, k)\bigr)\, C(m-k),$$
-where $\sigma(m)$ is the sum of the divisors of $m$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 8 (`integers-2025-A94-cor-8`). -/
-public theorem_wanted sigma_eq_sum_nColor_distinctPartsDiff (m : ℕ) (hm : 1 ≤ m) :
-    (ArithmeticFunction.sigma 1 m : ℤ) =
-      ∑ k ∈ Finset.Icc 1 m,
-        (((∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Odd s.card), s.card : ℕ) : ℤ) -
-            ((∑ s ∈ (nColorPartitions k).filter (fun s => s.Nodup ∧ Even s.card), s.card : ℕ) :
-              ℤ)) *
-          (nColorPartitions (m - k)).card
 
 
 
