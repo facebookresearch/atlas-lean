@@ -866,6 +866,314 @@ private theorem boundary_lyapunovStable {a₂ c : ℝ} (hm₁ : 0 < m₁) (ha₂
 
 end Rates
 
+/-! ### The two-pathogen system with numerical rates -/
+
+section RatesP
+
+variable {b β₁ β₂ α₁ α₂ m₀ m₁ : ℝ}
+
+-- Solutions of the one-host, two-pathogen system with rates `b, β₁, β₂, α₁, α₂` and mortality
+-- `m(N) = m₀ + m₁ N`, written with per-capita growth rates.
+private structure IsSolP (b β₁ β₂ α₁ α₂ m₀ m₁ : ℝ) (S I₁ I₂ : ℝ → ℝ) : Prop where
+  susceptible : ∀ t, 0 ≤ t → HasDerivAt S
+    (S t * (b - β₁ * I₁ t - β₂ * I₂ t - (m₀ + m₁ * (S t + I₁ t + I₂ t)))) t
+  infected₁ : ∀ t, 0 ≤ t → HasDerivAt I₁
+    (I₁ t * (β₁ * S t - α₁ - (m₀ + m₁ * (S t + I₁ t + I₂ t)))) t
+  infected₂ : ∀ t, 0 ≤ t → HasDerivAt I₂
+    (I₂ t * (β₂ * S t - α₂ - (m₀ + m₁ * (S t + I₁ t + I₂ t)))) t
+
+namespace IsSolP
+
+variable {S I₁ I₂ : ℝ → ℝ}
+
+private theorem cont_S (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) : ContinuousOn S (Ici 0) :=
+  fun t ht => (h.susceptible t ht).continuousAt.continuousWithinAt
+
+private theorem cont_I₁ (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) : ContinuousOn I₁ (Ici 0) :=
+  fun t ht => (h.infected₁ t ht).continuousAt.continuousWithinAt
+
+private theorem cont_I₂ (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) : ContinuousOn I₂ (Ici 0) :=
+  fun t ht => (h.infected₂ t ht).continuousAt.continuousWithinAt
+
+private theorem rate_cont (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) :
+    ContinuousOn (fun t => m₀ + m₁ * (S t + I₁ t + I₂ t)) (Ici 0) :=
+  continuousOn_const.add (continuousOn_const.mul ((h.cont_S.add h.cont_I₁).add h.cont_I₂))
+
+private theorem S_pos (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) (h0 : 0 < S 0) {t : ℝ}
+    (ht : 0 ≤ t) : 0 < S t :=
+  IsSol.pos_of_linear (((continuousOn_const.sub (continuousOn_const.mul h.cont_I₁)).sub
+    (continuousOn_const.mul h.cont_I₂)).sub h.rate_cont) h.susceptible h0 ht
+
+private theorem I₁_nonneg (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) (h0 : 0 ≤ I₁ 0) {t : ℝ}
+    (ht : 0 ≤ t) : 0 ≤ I₁ t :=
+  IsSol.nonneg_of_linear (((continuousOn_const.mul h.cont_S).sub continuousOn_const).sub
+    h.rate_cont) h.infected₁ h0 ht
+
+private theorem I₂_pos (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) (h0 : 0 < I₂ 0) {t : ℝ}
+    (ht : 0 ≤ t) : 0 < I₂ t :=
+  IsSol.pos_of_linear (((continuousOn_const.mul h.cont_S).sub continuousOn_const).sub
+    h.rate_cont) h.infected₂ h0 ht
+
+end IsSolP
+
+section BoundaryP
+
+variable {S I₁ I₂ : ℝ → ℝ} {a c : ℝ}
+
+-- The Lyapunov function `V = g(a, S) + I₁ + g(c, I₂)` at the equilibrium `(a, 0, c)`.
+private noncomputable def lyapP (a c : ℝ) (S I₁ I₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
+  volterra a (S t) + I₁ t + volterra c (I₂ t)
+
+private theorem hasDerivAt_lyapP (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂)
+    (eS : b - β₂ * c - (m₀ + m₁ * (a + c)) = 0)
+    (e₂ : β₂ * a - α₂ - (m₀ + m₁ * (a + c)) = 0)
+    (ha : a ≠ 0) (hc : c ≠ 0) {t : ℝ} (ht : 0 ≤ t) (hS : S t ≠ 0) (hI : I₂ t ≠ 0) :
+    HasDerivAt (lyapP a c S I₁ I₂)
+      ((β₁ * a - α₁ - (m₀ + m₁ * (a + c))) * I₁ t -
+        m₁ * (S t + I₁ t + I₂ t - (a + c)) ^ 2) t := by
+  have d₁ := (hasDerivAt_volterra ha hS).comp t (h.susceptible t ht)
+  have d₃ := (hasDerivAt_volterra hc hI).comp t (h.infected₂ t ht)
+  refine ((d₁.add (h.infected₁ t ht)).add d₃).congr_deriv ?_
+  have k₁ : (1 - a / S t) *
+      (S t * (b - β₁ * I₁ t - β₂ * I₂ t - (m₀ + m₁ * (S t + I₁ t + I₂ t)))) =
+      (S t - a) * (b - β₁ * I₁ t - β₂ * I₂ t - (m₀ + m₁ * (S t + I₁ t + I₂ t))) := by
+    field_simp
+  have k₃ : (1 - c / I₂ t) * (I₂ t * (β₂ * S t - α₂ - (m₀ + m₁ * (S t + I₁ t + I₂ t)))) =
+      (I₂ t - c) * (β₂ * S t - α₂ - (m₀ + m₁ * (S t + I₁ t + I₂ t))) := by field_simp
+  rw [k₁, k₃]
+  linear_combination (S t - a) * eS + (I₂ t - c) * e₂
+
+variable (h : IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂) (hm₁ : 0 < m₁)
+  (ha : 0 < a) (hc : 0 < c)
+  (eS : b - β₂ * c - (m₀ + m₁ * (a + c)) = 0)
+  (e₂ : β₂ * a - α₂ - (m₀ + m₁ * (a + c)) = 0)
+  (hf : β₁ * a - α₁ - (m₀ + m₁ * (a + c)) < 0)
+  (hS0 : 0 < S 0) (hI₁0 : 0 ≤ I₁ 0) (hI₂0 : 0 < I₂ 0)
+include h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
+
+omit hm₁ hf hI₁0 in
+private theorem lyapP_hasDerivAt {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivAt (lyapP a c S I₁ I₂)
+      ((β₁ * a - α₁ - (m₀ + m₁ * (a + c))) * I₁ t -
+        m₁ * (S t + I₁ t + I₂ t - (a + c)) ^ 2) t :=
+  hasDerivAt_lyapP h eS e₂ ha.ne' hc.ne' ht (h.S_pos hS0 ht).ne' (h.I₂_pos hI₂0 ht).ne'
+
+private theorem lyapP_antitoneOn : AntitoneOn (lyapP a c S I₁ I₂) (Ici 0) := by
+  have hd := fun x (hx : 0 ≤ x) => lyapP_hasDerivAt h ha hc eS e₂ hS0 hI₂0 hx
+  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
+    (fun x hx => (hd x hx).continuousAt.continuousWithinAt)
+    (fun x hx => (hd x (interior_subset hx)).hasDerivWithinAt) (fun x hx => ?_)
+  have h1 := h.I₁_nonneg hI₁0 (interior_subset hx)
+  have := sq_nonneg (S x + I₁ x + I₂ x - (a + c))
+  have : (β₁ * a - α₁ - (m₀ + m₁ * (a + c))) * I₁ x ≤ 0 :=
+    mul_nonpos_of_nonpos_of_nonneg hf.le h1
+  nlinarith
+
+private theorem boundaryP_bounds : ∃ B K : ℝ, 0 ≤ K ∧ ∀ t, 0 ≤ t →
+    (0 < S t ∧ S t ≤ B) ∧ (0 ≤ I₁ t ∧ I₁ t ≤ B) ∧ (0 < I₂ t ∧ I₂ t ≤ B) ∧
+    |S t * (b - β₁ * I₁ t - β₂ * I₂ t - (m₀ + m₁ * (S t + I₁ t + I₂ t)))| ≤ K ∧
+    |I₁ t * (β₁ * S t - α₁ - (m₀ + m₁ * (S t + I₁ t + I₂ t)))| ≤ K ∧
+    |I₂ t * (β₂ * S t - α₂ - (m₀ + m₁ * (S t + I₁ t + I₂ t)))| ≤ K := by
+  set V0 := volterra a (S 0) + I₁ 0 + volterra c (I₂ 0) with hV0
+  set B := V0 + 2 * (V0 + a) + 2 * (V0 + c) with hB
+  obtain ⟨C₁, hC₁⟩ := exists_bound_on_box (F := fun x : ℝ × ℝ × ℝ =>
+    x.1 * (b - β₁ * x.2.1 - β₂ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2)))) (by fun_prop) B
+  obtain ⟨C₂, hC₂⟩ := exists_bound_on_box (F := fun x : ℝ × ℝ × ℝ =>
+    x.2.1 * (β₁ * x.1 - α₁ - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2)))) (by fun_prop) B
+  obtain ⟨C₃, hC₃⟩ := exists_bound_on_box (F := fun x : ℝ × ℝ × ℝ =>
+    x.2.2 * (β₂ * x.1 - α₂ - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2)))) (by fun_prop) B
+  refine ⟨B, max (max (max C₁ C₂) C₃) 0, le_max_right _ _, fun t ht => ?_⟩
+  have hle := lyapP_antitoneOn h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0 (mem_Ici.2 le_rfl)
+    (mem_Ici.2 ht) ht
+  have p₁ := h.S_pos hS0 ht
+  have p₂ := h.I₁_nonneg hI₁0 ht
+  have p₃ := h.I₂_pos hI₂0 ht
+  have v₁ := volterra_nonneg ha p₁
+  have v₃ := volterra_nonneg hc p₃
+  have w₁ := volterra_nonneg ha hS0
+  have w₃ := volterra_nonneg hc hI₂0
+  simp only [lyapP] at hle
+  rw [← hV0] at hle
+  have q₁ := le_two_mul_of_volterra_le ha p₁ (C := V0) (by linarith)
+  have q₃ := le_two_mul_of_volterra_le hc p₃ (C := V0) (by linarith)
+  have hV0nn : 0 ≤ V0 := by rw [hV0]; linarith
+  have hSB : S t ≤ B := by rw [hB]; nlinarith
+  have hI₁B : I₁ t ≤ B := by rw [hB]; nlinarith
+  have hI₂B : I₂ t ≤ B := by rw [hB]; nlinarith
+  have hmem : (S t, I₁ t, I₂ t) ∈ Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B) :=
+    ⟨⟨p₁.le, hSB⟩, ⟨p₂, hI₁B⟩, ⟨p₃.le, hI₂B⟩⟩
+  refine ⟨⟨p₁, hSB⟩, ⟨p₂, hI₁B⟩, ⟨p₃, hI₂B⟩, ?_, ?_, ?_⟩
+  · exact (hC₁ _ hmem).trans (le_max_of_le_left (le_max_of_le_left (le_max_left _ _)))
+  · exact (hC₂ _ hmem).trans (le_max_of_le_left (le_max_of_le_left (le_max_right _ _)))
+  · exact (hC₃ _ hmem).trans (le_max_of_le_left (le_max_right _ _))
+
+-- The resident pathogen dies out, `I₁ → 0`, and the total density converges, `N → N*`.
+private theorem boundaryP_tendsto_I₁_total :
+    Tendsto I₁ atTop (𝓝 0) ∧ Tendsto (fun t => S t + I₁ t + I₂ t) atTop (𝓝 (a + c)) := by
+  obtain ⟨B, K, hK, hb⟩ := boundaryP_bounds h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
+  have hWanti := lyapP_antitoneOn h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
+  have hWd := fun t (ht : 0 ≤ t) => lyapP_hasDerivAt h ha hc eS e₂ hS0 hI₂0 ht
+  have hW0 : ∀ t, 0 ≤ t → 0 ≤ lyapP a c S I₁ I₂ t := fun t ht =>
+    add_nonneg (add_nonneg (volterra_nonneg ha (hb t ht).1.1) (hb t ht).2.1.1)
+      (volterra_nonneg hc (hb t ht).2.2.1.1)
+  set f := β₁ * a - α₁ - (m₀ + m₁ * (a + c))
+  constructor
+  · have hIL := abs_sub_le_of_hasDerivAt h.infected₁ fun t ht => (hb t ht).2.2.2.2.1
+    refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
+      (W := lyapP a c S I₁ I₂) (t₀ := 0) (M := K) (m := 0) hWanti hW0
+      (fun t ht => (hb t ht).2.1.1) ?_ ?_
+    · intro s t hs hst
+      have h1 := hIL s t hs (hs.trans hst)
+      rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+      linarith [le_abs_self (I₁ t - I₁ s)]
+    · intro ε hε
+      refine ⟨-f * ε, by nlinarith, fun s t hs hst hge => ?_⟩
+      refine MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le hs hst
+        (fun τ hτ => (hWd τ hτ).hasDerivWithinAt) (fun τ hτ => ?_)
+      have h1 := hge τ hτ
+      have := sq_nonneg (S τ + I₁ τ + I₂ τ - (a + c))
+      have : f * I₁ τ ≤ f * ε := mul_le_mul_of_nonpos_left h1 hf.le
+      nlinarith
+  · have hNL := abs_sub_le_of_hasDerivAt (L := K + K + K)
+      (fun t ht => ((h.susceptible t ht).add (h.infected₁ t ht)).add (h.infected₂ t ht))
+      fun t ht => (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
+        (add_le_add (hb t ht).2.2.2.1 (hb t ht).2.2.2.2.1)) (hb t ht).2.2.2.2.2)
+    have hlim : Tendsto (fun t => |S t + I₁ t + I₂ t - (a + c)|) atTop (𝓝 0) := by
+      refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
+        (W := lyapP a c S I₁ I₂) (t₀ := 0) (M := K + K + K) (m := 0) hWanti hW0
+        (fun t _ => abs_nonneg _) ?_ ?_
+      · intro s t hs hst
+        have h1 := hNL s t hs (hs.trans hst)
+        simp only [Pi.add_apply] at h1
+        rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+        have h2 := abs_sub_abs_le_abs_sub (S t + I₁ t + I₂ t - (a + c))
+          (S s + I₁ s + I₂ s - (a + c))
+        have h3 : S t + I₁ t + I₂ t - (a + c) - (S s + I₁ s + I₂ s - (a + c)) =
+            S t + I₁ t + I₂ t - (S s + I₁ s + I₂ s) := by ring
+        rw [h3] at h2
+        linarith
+      · intro ε hε
+        refine ⟨m₁ * ε ^ 2, by positivity, fun s t hs hst hge => ?_⟩
+        refine MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le hs hst
+          (fun τ hτ => (hWd τ hτ).hasDerivWithinAt) (fun τ hτ => ?_)
+        have h2 : ε ^ 2 ≤ (S τ + I₁ τ + I₂ τ - (a + c)) ^ 2 := by
+          rw [← sq_abs (S τ + I₁ τ + I₂ τ - (a + c))]
+          exact pow_le_pow_left₀ hε.le (hge τ hτ) 2
+        have : f * I₁ τ ≤ 0 :=
+          mul_nonpos_of_nonpos_of_nonneg hf.le (hb τ (hs.trans hτ.1)).2.1.1
+        nlinarith
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    simpa only [Real.norm_eq_abs] using hlim
+
+-- Convergence to `(a, 0, c)`: Barbălat's lemma gives `N' → 0`, and
+-- `(b + α₂) (S - a) = N' - (α₂ - α₁) I₁ + (α₂ + m₀ + m₁ (N + N*)) (N - N*)`.
+private theorem boundaryP_tendsto (hβ₂ : β₂ ≠ 0) :
+    Tendsto (fun t => (S t, I₁ t, I₂ t)) atTop (𝓝 (a, 0, c)) := by
+  obtain ⟨B, K, hK, hb⟩ := boundaryP_bounds h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
+  obtain ⟨hI₁, hN⟩ := boundaryP_tendsto_I₁_total h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
+  have hLip : ∀ s t, 0 ≤ s → 0 ≤ t →
+      ‖(S t, I₁ t, I₂ t) - (S s, I₁ s, I₂ s)‖ ≤ K * |t - s| := fun s t hs ht =>
+    norm_sub_le_of_components
+      (abs_sub_le_of_hasDerivAt h.susceptible (fun t ht => (hb t ht).2.2.2.1) s t hs ht)
+      (abs_sub_le_of_hasDerivAt h.infected₁ (fun t ht => (hb t ht).2.2.2.2.1) s t hs ht)
+      (abs_sub_le_of_hasDerivAt h.infected₂ (fun t ht => (hb t ht).2.2.2.2.2) s t hs ht)
+  obtain ⟨L', hL', hlip⟩ := lipschitz_along (F := fun x : ℝ × ℝ × ℝ =>
+    x.1 * (b - β₁ * x.2.1 - β₂ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
+      x.2.1 * (β₁ * x.1 - α₁ - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
+      x.2.2 * (β₂ * x.1 - α₂ - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))))
+    (B := B) (by fun_prop) hK (fun t ht => ⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩,
+      ⟨(hb t ht).2.1.1, (hb t ht).2.1.2⟩, ⟨(hb t ht).2.2.1.1.le, (hb t ht).2.2.1.2⟩⟩) hLip
+  have hΦ := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz hN
+    (fun t ht => ((h.susceptible t ht).add (h.infected₁ t ht)).add (h.infected₂ t ht)) hL' hlip
+  have hbα : b + α₂ ≠ 0 := by
+    have : b + α₂ = β₂ * (a + c) := by linear_combination eS - e₂
+    rw [this]
+    exact mul_ne_zero hβ₂ (by positivity)
+  have hS : Tendsto S atTop (𝓝 a) := by
+    have h1 := (((hΦ.sub (hI₁.const_mul (α₂ - α₁))).add
+      ((((hN.add_const (a + c)).const_mul m₁).const_add (α₂ + m₀)).mul
+        (hN.sub_const (a + c)))).div_const (b + α₂)).add_const a
+    simp only [mul_zero, sub_self, add_zero, zero_div, zero_add] at h1
+    refine h1.congr fun t => ?_
+    have key : (b + α₂) * (S t - a) =
+        S t * (b - β₁ * I₁ t - β₂ * I₂ t - (m₀ + m₁ * (S t + I₁ t + I₂ t))) +
+          I₁ t * (β₁ * S t - α₁ - (m₀ + m₁ * (S t + I₁ t + I₂ t))) +
+          I₂ t * (β₂ * S t - α₂ - (m₀ + m₁ * (S t + I₁ t + I₂ t))) -
+          (α₂ - α₁) * I₁ t + (α₂ + m₀ + m₁ * (S t + I₁ t + I₂ t + (a + c))) *
+            (S t + I₁ t + I₂ t - (a + c)) := by
+      linear_combination (-a) * eS + (-c) * e₂
+    rw [← key]
+    field_simp
+    ring
+  have hI₂ : Tendsto I₂ atTop (𝓝 c) := by
+    have h1 := (hN.sub hS).sub hI₁
+    rw [show a + c - a - 0 = c by ring] at h1
+    exact h1.congr fun t => by ring
+  exact hS.prodMk_nhds (hI₁.prodMk_nhds hI₂)
+
+end BoundaryP
+
+-- Lyapunov stability of the equilibrium `(a, 0, c)` relative to `S > 0`, `I₁ ≥ 0`, `I₂ > 0`.
+private theorem boundaryP_lyapunovStable {a c : ℝ} (hm₁ : 0 < m₁) (ha : 0 < a)
+    (hc : 0 < c) (eS : b - β₂ * c - (m₀ + m₁ * (a + c)) = 0)
+    (e₂ : β₂ * a - α₂ - (m₀ + m₁ * (a + c)) = 0)
+    (hf : β₁ * a - α₁ - (m₀ + m₁ * (a + c)) < 0) :
+    ∀ ε > 0, ∃ δ > 0, ∀ S I₁ I₂ : ℝ → ℝ, IsSolP b β₁ β₂ α₁ α₂ m₀ m₁ S I₁ I₂ →
+      0 < S 0 → 0 ≤ I₁ 0 → 0 < I₂ 0 → dist (S 0, I₁ 0, I₂ 0) (a, 0, c) < δ →
+      ∀ t, 0 ≤ t → dist (S t, I₁ t, I₂ t) (a, 0, c) < ε := by
+  intro ε hε
+  have hMpos : 0 < 2 * (1 + a + c) := by positivity
+  obtain ⟨η, hηpos, hη1, hηε, hηM⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧ η ≤ ε / 2 ∧
+      2 * (2 * (1 + a + c)) * η ≤ ε ^ 2 / 2 := by
+    refine ⟨min (min 1 (ε / 2)) (ε ^ 2 / (4 * (2 * (1 + a + c)))),
+      lt_min (lt_min one_pos (by positivity)) (by positivity),
+      (min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _), ?_⟩
+    have := mul_le_mul_of_nonneg_left (min_le_right (min 1 (ε / 2))
+      (ε ^ 2 / (4 * (2 * (1 + a + c))))) (by positivity : (0 : ℝ) ≤ 2 * (2 * (1 + a + c)))
+    have e : 2 * (2 * (1 + a + c)) * (ε ^ 2 / (4 * (2 * (1 + a + c)))) = ε ^ 2 / 2 := by
+      field_simp; ring
+    linarith
+  obtain ⟨δ₁, hδ₁, k₁⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra ha) (η / 3)
+    (by positivity)
+  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra hc) (η / 3)
+    (by positivity)
+  refine ⟨min (η / 3) (min δ₁ δ₃), lt_min (by positivity) (lt_min hδ₁ hδ₃),
+    fun S I₁ I₂ h hS0 hI₁0 hI₂0 hd t ht => ?_⟩
+  simp only [Prod.dist_eq, max_lt_iff] at hd
+  obtain ⟨d₁, d₂, d₃⟩ := hd
+  have u₂ : I₁ 0 < η / 3 := by
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg hI₁0] at d₂
+    exact d₂.trans_le (min_le_left _ _)
+  have u₁ := k₁ (d₁.trans_le ((min_le_right _ _).trans (min_le_left _ _)))
+  have u₃ := k₃ (d₃.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
+  rw [volterra_self ha, Real.dist_eq, sub_zero] at u₁
+  rw [volterra_self hc, Real.dist_eq, sub_zero] at u₃
+  have hV0 : volterra a (S 0) + I₁ 0 + volterra c (I₂ 0) < η := by
+    have := le_abs_self (volterra a (S 0))
+    have := le_abs_self (volterra c (I₂ 0))
+    linarith
+  have hle := lyapP_antitoneOn h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0 (mem_Ici.2 le_rfl)
+    (mem_Ici.2 ht) ht
+  simp only [lyapP] at hle
+  have p₁ := h.S_pos hS0 ht
+  have p₂ := h.I₁_nonneg hI₁0 ht
+  have p₃ := h.I₂_pos hI₂0 ht
+  have w₁ := volterra_nonneg ha p₁
+  have w₃ := volterra_nonneg hc p₃
+  have z₁ : volterra a (S t) ≤ volterra a (S 0) + I₁ 0 + volterra c (I₂ 0) := by linarith
+  have z₃ : volterra c (I₂ t) ≤ volterra a (S 0) + I₁ 0 + volterra c (I₂ 0) := by linarith
+  have q₁ : S t ≤ 2 * (1 + a + c) := by
+    have := le_two_mul_of_volterra_le ha p₁ (C := 1) (by linarith); linarith
+  have q₃ : I₂ t ≤ 2 * (1 + a + c) := by
+    have := le_two_mul_of_volterra_le hc p₃ (C := 1) (by linarith); linarith
+  simp only [Prod.dist_eq, Real.dist_eq, max_lt_iff]
+  refine ⟨abs_sub_lt_of_volterra ha p₁ (by linarith) q₁ z₁ hV0 hε hηM, ?_,
+    abs_sub_lt_of_volterra hc p₃ (by linarith) q₃ z₃ hV0 hε hηM⟩
+  rw [sub_zero, abs_of_nonneg p₂]
+  linarith
+
+end RatesP
+
 end Domains.Biology.Ecology.HostPathogenCoevolution
 
 @[expose] public section
@@ -1049,6 +1357,124 @@ theorem hostInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x
       mul_nonneg hinv.le hcon
     exact absurd hprod (not_lt.2 this)
   exact ⟨hRy, hf, mutantHost_globallyAsymptoticallyStable hby hα0 hβy hRy hf⟩
+
+/-- **Solutions of the two-pathogen model.** One host with resistance `x₁` and susceptible
+density `S`, and pathogen strains with virulences `x₂₁` and `x₂₂` and infected densities `I₁`,
+`I₂`, with `N = S + I₁ + I₂` and `m(N) = m₀ + m₁ N`, satisfy
+`S' = b(x₁) S - β(x₁ - x₂₁) S I₁ - β(x₁ - x₂₂) S I₂ - m(N) S`,
+`I₁' = β(x₁ - x₂₁) S I₁ - α(x₂₁) I₁ - m(N) I₁` and
+`I₂' = β(x₁ - x₂₂) S I₂ - α(x₂₂) I₂ - m(N) I₂` at every `t ≥ 0`; the derivative at `t = 0` is
+two-sided.
+
+Source: Yang, Ma and Zu (2022), models (27) and (37). -/
+structure IsSolutionTwoPathogens (x₁ x₂₁ x₂₂ : ℝ) (S I₁ I₂ : ℝ → ℝ) : Prop where
+  /-- The susceptible equation. -/
+  susceptible : ∀ t, 0 ≤ t → HasDerivAt S (P.b x₁ * S t - P.β (x₁ - x₂₁) * S t * I₁ t -
+    P.β (x₁ - x₂₂) * S t * I₂ t - P.mortality (S t + I₁ t + I₂ t) * S t) t
+  /-- The equation of hosts infected by the first pathogen strain. -/
+  infected₁ : ∀ t, 0 ≤ t → HasDerivAt I₁ (P.β (x₁ - x₂₁) * S t * I₁ t - P.α x₂₁ * I₁ t -
+    P.mortality (S t + I₁ t + I₂ t) * I₁ t) t
+  /-- The equation of hosts infected by the second pathogen strain. -/
+  infected₂ : ∀ t, 0 ≤ t → HasDerivAt I₂ (P.β (x₁ - x₂₂) * S t * I₂ t - P.α x₂₂ * I₂ t -
+    P.mortality (S t + I₁ t + I₂ t) * I₂ t) t
+
+private theorem IsSolutionTwoPathogens.isSolP {x₁ x₂₁ x₂₂ : ℝ} {S I₁ I₂ : ℝ → ℝ}
+    (h : P.IsSolutionTwoPathogens x₁ x₂₁ x₂₂ S I₁ I₂) :
+    IsSolP (P.b x₁) (P.β (x₁ - x₂₁)) (P.β (x₁ - x₂₂)) (P.α x₂₁) (P.α x₂₂) P.m₀ P.m₁ S I₁ I₂ where
+  susceptible t ht := (h.susceptible t ht).congr_deriv (by simp only [mortality]; ring)
+  infected₁ t ht := (h.infected₁ t ht).congr_deriv (by simp only [mortality]; ring)
+  infected₂ t ht := (h.infected₂ t ht).congr_deriv (by simp only [mortality]; ring)
+
+/-- **Global stability of the mutant-pathogen-only equilibrium.** Let `m₀, m₁ > 0`, and let the
+host with resistance `x₁` and a mutant pathogen with virulence `y₂` have
+`b(x₁), α(y₂), β(x₁ - y₂) > 0` and `R₀(x₁, y₂) > 1`, so that the mutant-only community has the
+endemic equilibrium `(S*(x₁, y₂), I*(x₁, y₂))`. If a resident pathogen with virulence `x₂`
+cannot invade it, `f₂(x₂; x₁, y₂) < 0`, then in the two-pathogen model with strains `x₂`
+(density `I₁`) and `y₂` (density `I₂`) the equilibrium `(S*(x₁, y₂), 0, I*(x₁, y₂))` is Lyapunov
+stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}`, and every solution with `S(0) > 0`, `I₁(0) ≥ 0`
+and `I₂(0) > 0` converges to it.
+
+Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it. -/
+theorem mutantPathogen_globallyAsymptoticallyStable {x₁ x₂ y₂ : ℝ} (hb : 0 < P.b x₁)
+    (hα : 0 < P.α y₂) (hβ : 0 < P.β (x₁ - y₂)) (hR : 1 < P.R0 x₁ y₂)
+    (hf : P.pathogenFitness x₂ x₁ y₂ < 0) :
+    (∀ ε > 0, ∃ δ > 0, ∀ S I₁ I₂ : ℝ → ℝ, P.IsSolutionTwoPathogens x₁ x₂ y₂ S I₁ I₂ →
+      0 < S 0 → 0 ≤ I₁ 0 → 0 < I₂ 0 →
+      dist (S 0, I₁ 0, I₂ 0) (P.endemicS x₁ y₂, 0, P.endemicI x₁ y₂) < δ →
+      ∀ t, 0 ≤ t → dist (S t, I₁ t, I₂ t) (P.endemicS x₁ y₂, 0, P.endemicI x₁ y₂) < ε) ∧
+    ∀ S I₁ I₂ : ℝ → ℝ, P.IsSolutionTwoPathogens x₁ x₂ y₂ S I₁ I₂ →
+      0 < S 0 → 0 ≤ I₁ 0 → 0 < I₂ 0 →
+      Tendsto (fun t => (S t, I₁ t, I₂ t)) atTop
+        (𝓝 (P.endemicS x₁ y₂, 0, P.endemicI x₁ y₂)) := by
+  have hm₁ := P.m₁_pos
+  have ha := endemicS_pos hb hα hβ
+  have hc := (endemicI_pos_iff hb hα hβ).2 hR
+  have eS := endemic_eq_susceptible (P := P) hβ.ne'
+  have e₂ := endemic_eq_infected (P := P) hβ.ne'
+  simp only [mortality] at eS e₂
+  have hf' : P.β (x₁ - x₂) * P.endemicS x₁ y₂ - P.α x₂ -
+      (P.m₀ + P.m₁ * (P.endemicS x₁ y₂ + P.endemicI x₁ y₂)) < 0 := hf
+  exact ⟨fun ε hε => by
+      obtain ⟨δ, hδ, hδ'⟩ := boundaryP_lyapunovStable hm₁ ha hc eS e₂ hf' ε hε
+      exact ⟨δ, hδ, fun S I₁ I₂ h => hδ' S I₁ I₂ h.isSolP⟩,
+    fun S I₁ I₂ h hS0 hI₁0 hI₂0 =>
+      boundaryP_tendsto h.isSolP hm₁ ha hc eS e₂ hf' hS0 hI₁0 hI₂0 hβ.ne'⟩
+
+/-- **Invasion implies substitution for pathogen mutants.** Let `m₀, m₁ > 0`, let `b`, `α` and
+`β` be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with
+`b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident pathogen virulence
+`x₂` not be singular, `g₂(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant pathogen
+with `0 < |y₂ - x₂| < δ` that can invade, `f₂(y₂; x₁, x₂) > 0`, replaces the resident:
+`R₀(x₁, y₂) > 1`, the resident cannot invade the mutant's community, `f₂(x₂; x₁, y₂) < 0`, and
+in the two-pathogen model with strains `x₂` and `y₂` the mutant-only equilibrium
+`(S*(x₁, y₂), 0, I*(x₁, y₂))` is Lyapunov stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}` and
+attracts every solution with `S(0) > 0`, `I₁(0) ≥ 0` and `I₂(0) > 0`.
+
+Yang, Ma and Zu's version (the remark after Proposition 2): the successful invasion of a mutant
+pathogen results in a trait substitution, as for host mutants.
+
+Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it. -/
+theorem pathogenInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x₁)
+    (hα : ContDiffAt ℝ 1 P.α x₂) (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
+    (hα0 : 0 < P.α x₂) (hβ0 : 0 < P.β (x₁ - x₂)) (hR : 1 < P.R0 x₁ x₂)
+    (hg : P.pathogenGradient x₁ x₂ ≠ 0) :
+    ∃ δ > 0, ∀ y₂, 0 < |y₂ - x₂| → |y₂ - x₂| < δ → 0 < P.pathogenFitness y₂ x₁ x₂ →
+      1 < P.R0 x₁ y₂ ∧ P.pathogenFitness x₂ x₁ y₂ < 0 ∧
+      (∀ ε > 0, ∃ δ' > 0, ∀ S I₁ I₂ : ℝ → ℝ, P.IsSolutionTwoPathogens x₁ x₂ y₂ S I₁ I₂ →
+        0 < S 0 → 0 ≤ I₁ 0 → 0 < I₂ 0 →
+        dist (S 0, I₁ 0, I₂ 0) (P.endemicS x₁ y₂, 0, P.endemicI x₁ y₂) < δ' →
+        ∀ t, 0 ≤ t → dist (S t, I₁ t, I₂ t) (P.endemicS x₁ y₂, 0, P.endemicI x₁ y₂) < ε) ∧
+      ∀ S I₁ I₂ : ℝ → ℝ, P.IsSolutionTwoPathogens x₁ x₂ y₂ S I₁ I₂ →
+        0 < S 0 → 0 ≤ I₁ 0 → 0 < I₂ 0 →
+        Tendsto (fun t => (S t, I₁ t, I₂ t)) atTop
+          (𝓝 (P.endemicS x₁ y₂, 0, P.endemicI x₁ y₂)) := by
+  have hm₁ := P.m₁_pos
+  have hαc : ContinuousAt P.α x₂ := hα.continuousAt
+  have hβc : ContinuousAt (fun y => P.β (x₁ - y)) x₂ :=
+    ContinuousAt.comp (g := P.β) (f := fun y => x₁ - y) hβ.continuousAt
+      (continuous_sub_left x₁).continuousAt
+  have hRc : ContinuousAt (fun y => P.R0 x₁ y) x₂ := by
+    simp only [R0]
+    exact (hβc.mul continuousAt_const).div (((continuousAt_const).add hαc).mul
+      continuousAt_const) (by positivity)
+  have hev : ∀ᶠ y in 𝓝 x₂, 0 < P.α y ∧ 0 < P.β (x₁ - y) ∧ 1 < P.R0 x₁ y :=
+    (hαc.eventually (lt_mem_nhds hα0)).and ((hβc.eventually (lt_mem_nhds hβ0)).and
+      (hRc.eventually (lt_mem_nhds hR)))
+  obtain ⟨δ₁, hδ₁, hδ₁'⟩ := Metric.eventually_nhds_iff.1 hev
+  have hdiag : ∀ᶠ t in 𝓝 x₂, P.pathogenFitness t x₁ t = 0 := by
+    filter_upwards [(hβc.eventually (lt_mem_nhds hβ0))] with t ht
+    exact pathogenFitness_self ht.ne'
+  obtain ⟨δ₂, hδ₂, hδ₂'⟩ := mul_neg_of_fitnessGradient_ne_zero
+    (s := fun x y => P.pathogenFitness y x₁ x)
+    ((contDiffAt_pathogenFitness hb hα hβ hβ0.ne').differentiableAt one_ne_zero) hdiag hg
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y₂ hy0 hyδ hinv => ?_⟩
+  obtain ⟨hαy, hβy, hRy⟩ := hδ₁' (by rw [Real.dist_eq]; exact hyδ.trans_le (min_le_left _ _))
+  have hprod := hδ₂' y₂ hy0 (hyδ.trans_le (min_le_right _ _))
+  have hf : P.pathogenFitness x₂ x₁ y₂ < 0 := by
+    by_contra hcon
+    push Not at hcon
+    exact absurd hprod (not_lt.2 (mul_nonneg hinv.le hcon))
+  exact ⟨hRy, hf, mutantPathogen_globallyAsymptoticallyStable hb0 hαy hβy hRy hf⟩
 
 end Params
 
