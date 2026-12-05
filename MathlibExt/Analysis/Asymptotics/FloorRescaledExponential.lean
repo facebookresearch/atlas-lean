@@ -1,0 +1,243 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Floor rescaling of polynomial-exponential sequences
+
+Put `m = ⌊s n⌋` for `s = log a / log b` and `0 < a < b < 1`. The exponential
+factors match at the *real* index `s n`, not in general at `m`. Thus the quotient
+`f n / g m` must be multiplied by `b ^ (s n - m)` to have limit `(c/d) s^μ`.
+The exponent is the fractional part, not its negative. The uncorrected quotient
+is bounded above and away from zero, and both sequences have the same root limit
+when the roots are taken with respect to the original index `n`.
+-/
+
+open Asymptotics Filter
+open scoped Topology
+
+namespace MathlibExt.Asymptotics.FloorRescaling
+
+/-- The comparison sequence `c n^(-μ) a^(-n)`, written using a natural power in the
+denominator. Only its positive-index tail matters for asymptotic equivalence. -/
+@[expose] public noncomputable def profile (c μ a : ℝ) (n : ℕ) : ℝ :=
+  c * (n : ℝ) ^ (-μ) / a ^ n
+
+variable {a b c d μ s : ℝ} {f g : ℕ → ℝ}
+
+private theorem profile_pos (hc : 0 < c) (ha : 0 < a) {n : ℕ} (hn : 0 < n) :
+    0 < profile c μ a n := by
+  unfold profile
+  exact div_pos (mul_pos hc (Real.rpow_pos_of_pos (Nat.cast_pos.mpr hn) _)) (pow_pos ha _)
+
+private theorem quotient_one (hc : 0 < c) (ha : 0 < a) (hf : f ~[atTop] profile c μ a) :
+    Tendsto (fun n => f n / profile c μ a n) atTop (𝓝 1) := by
+  have hne : ∀ᶠ n in atTop, profile c μ a n ≠ 0 := by
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    exact (profile_pos hc ha hn).ne'
+  exact (isEquivalent_iff_tendsto_one hne).mp hf
+
+private theorem eventually_pos (hc : 0 < c) (ha : 0 < a) (hf : f ~[atTop] profile c μ a) :
+    ∀ᶠ n in atTop, 0 < f n := by
+  filter_upwards [(quotient_one hc ha hf).eventually (gt_mem_nhds zero_lt_one),
+    eventually_gt_atTop (0 : ℕ)] with n hq hn
+  simpa only [zero_mul] using (lt_div_iff₀ (profile_pos hc ha hn)).mp hq
+
+private theorem scale_facts (ha : 0 < a) (hab : a < b) (hb : b < 1)
+    (hs : s = Real.log a / Real.log b) : 1 < s ∧ Real.log b * s = Real.log a := by
+  have hlog := Real.log_neg (ha.trans hab) hb
+  constructor
+  · rw [hs, lt_div_iff_of_neg hlog, one_mul]
+    exact Real.log_lt_log ha hab
+  · rw [hs]
+    field_simp [hlog.ne] <;> ring
+
+private theorem scaled_atTop (hs : 0 < s) :
+    Tendsto (fun n : ℕ => s * (n : ℝ)) atTop atTop :=
+  tendsto_natCast_atTop_atTop.const_mul_atTop hs
+
+private theorem floor_atTop (hs : 0 < s) :
+    Tendsto (fun n : ℕ => ⌊s * n⌋₊) atTop atTop :=
+  tendsto_nat_floor_atTop.comp (scaled_atTop hs)
+
+private theorem floor_div_index (hs : 0 < s) :
+    Tendsto (fun n : ℕ => (⌊s * n⌋₊ : ℝ) / n) atTop (𝓝 s) := by
+  have hx := scaled_atTop hs
+  have he : (fun n : ℕ => (⌊s * n⌋₊ : ℝ)) ~[atTop] (fun n : ℕ => s * n) :=
+    isEquivalent_nat_floor.comp_tendsto hx
+  have h : Tendsto (fun n : ℕ => (⌊s * n⌋₊ : ℝ) / (s * n)) atTop (𝓝 1) :=
+    (isEquivalent_iff_tendsto_one (hx.eventually_ne_atTop 0)).mp he
+  have h' := h.mul_const s
+  rw [one_mul] at h'
+  refine h'.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  have hn' : (n : ℝ) ≠ 0 := (Nat.cast_pos.mpr hn : (0 : ℝ) < n).ne'
+  dsimp only
+  field_simp [hs.ne', hn'] <;> ring
+
+private theorem model_cancellation (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
+    (hlog : Real.log b * s = Real.log a) {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
+    (profile c μ a n / profile d μ b m) * b ^ (s * n - m) =
+      c / d * ((m : ℝ) / n) ^ μ := by
+  have hbase : b ^ s = a := by rw [Real.rpow_def_of_pos hb, hlog, Real.exp_log ha]
+  have hexp : a ^ n = b ^ m * b ^ (s * n - m) := by
+    calc
+      a ^ n = (b ^ s) ^ (n : ℝ) := by rw [hbase, Real.rpow_natCast]
+      _ = b ^ (s * n) := (Real.rpow_mul hb.le _ _).symm
+      _ = b ^ (m : ℝ) * b ^ (s * n - m) := by
+        rw [← Real.rpow_add hb]; congr 1; ring
+      _ = _ := by rw [Real.rpow_natCast]
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr hm
+  simp only [profile, hexp, Real.div_rpow hm'.le hn'.le, Real.rpow_neg hn'.le,
+    Real.rpow_neg hm'.le]
+  field_simp [hd.ne', (pow_pos hb m).ne', (Real.rpow_pos_of_pos hb (s * n - m)).ne',
+    (Real.rpow_pos_of_pos hn' μ).ne', (Real.rpow_pos_of_pos hm' μ).ne'] <;> ring
+
+/-- **Fractional-part correction.** For `0 < a < b < 1`, rescale by `s = log a / log b`.
+Multiplying the quotient at `m = ⌊s n⌋` by `b` to the fractional part `s n - m` gives a
+limit of `(c/d) s^μ`. No convergence of the fractional parts is required. -/
+public theorem tendsto_corrected_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
+    (hc : 0 < c) (hd : 0 < d) (hs : s = Real.log a / Real.log b)
+    (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
+    Tendsto (fun n : ℕ => f n / g ⌊s * n⌋₊ * b ^ (s * n - (⌊s * n⌋₊ : ℝ)))
+      atTop (𝓝 (c / d * s ^ μ)) := by
+  obtain ⟨hs1, hlog⟩ := scale_facts ha hab hb hs
+  have hs0 := zero_lt_one.trans hs1
+  let m (n : ℕ) := ⌊s * n⌋₊
+  have hm : Tendsto m atTop atTop := floor_atTop hs0
+  have he : (fun n => f n / g (m n)) ~[atTop]
+      (fun n => profile c μ a n / profile d μ b (m n)) := hf.div (hg.comp_tendsto hm)
+  have hne : ∀ᶠ n in atTop, profile c μ a n / profile d μ b (m n) ≠ 0 := by
+    filter_upwards [eventually_gt_atTop (0 : ℕ), hm.eventually_gt_atTop 0] with n hn hmn
+    exact (div_pos (profile_pos hc ha hn) (profile_pos hd (ha.trans hab) hmn)).ne'
+  have herr : Tendsto (fun n => (f n / g (m n)) / (profile c μ a n / profile d μ b (m n)))
+      atTop (𝓝 1) := (isEquivalent_iff_tendsto_one hne).mp he
+  have hcont : ContinuousAt (fun x : ℝ => x ^ μ) s := by fun_prop (disch := positivity)
+  have hpow : Tendsto (fun n => ((m n : ℝ) / n) ^ μ) atTop (𝓝 (s ^ μ)) :=
+    hcont.tendsto.comp (floor_div_index hs0)
+  have hlim := herr.mul (hpow.const_mul (c / d))
+  rw [one_mul] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ), hm.eventually_gt_atTop 0, hne] with n hn hmn hQ
+  change (f n / g (m n)) / (profile c μ a n / profile d μ b (m n)) *
+    (c / d * ((m n : ℝ) / n) ^ μ) = _
+  rw [← model_cancellation ha (ha.trans hab) hd hlog hn hmn, ← mul_assoc, div_mul_cancel₀ _ hQ]
+
+/-- **Uncorrected comparison.** Eventually the sampled denominator is positive and the
+uncorrected quotient lies between `K/2` and `2K/b`, where `K = (c/d) s^μ`. -/
+public theorem eventually_ratio_bounds (ha : 0 < a) (hab : a < b) (hb : b < 1)
+    (hc : 0 < c) (hd : 0 < d) (hs : s = Real.log a / Real.log b)
+    (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
+    ∀ᶠ n : ℕ in atTop, 0 < g ⌊s * n⌋₊ ∧
+      (c / d * s ^ μ) / 2 < f n / g ⌊s * n⌋₊ ∧
+      f n / g ⌊s * n⌋₊ < 2 * (c / d * s ^ μ) / b := by
+  let K := c / d * s ^ μ
+  have hs0 := zero_lt_one.trans (scale_facts ha hab hb hs).1
+  have hb0 := ha.trans hab
+  have hK : 0 < K := mul_pos (div_pos hc hd) (Real.rpow_pos_of_pos hs0 _)
+  have hlim := tendsto_corrected_ratio ha hab hb hc hd hs hf hg
+  filter_upwards [hlim.eventually (gt_mem_nhds (show K / 2 < K by linarith)),
+    hlim.eventually (lt_mem_nhds (show K < 2 * K by linarith)), eventually_pos hc ha hf,
+    (floor_atTop hs0).eventually (eventually_pos hd hb0 hg)] with n hlo hhi hfn hgn
+  let r := s * n - (⌊s * n⌋₊ : ℝ)
+  change K / 2 < f n / g ⌊s * n⌋₊ * b ^ r at hlo
+  change f n / g ⌊s * n⌋₊ * b ^ r < 2 * K at hhi
+  have hr0 : 0 ≤ r := sub_nonneg.mpr (Nat.floor_le (mul_nonneg hs0.le (Nat.cast_nonneg n)))
+  have hr1 : r ≤ 1 := by dsimp [r]; linarith [Nat.lt_floor_add_one (s * n)]
+  have hlog := Real.log_neg hb0 hb
+  have hlow : b ≤ b ^ r := by
+    calc
+      b = Real.exp (Real.log b) := (Real.exp_log hb0).symm
+      _ ≤ Real.exp (Real.log b * r) := Real.exp_le_exp.mpr (by
+        simpa only [mul_one] using mul_le_mul_of_nonpos_left hr1 hlog.le)
+      _ = b ^ r := (Real.rpow_def_of_pos hb0 r).symm
+  have hupp : b ^ r ≤ 1 := by
+    rw [Real.rpow_def_of_pos hb0, ← Real.exp_zero]
+    exact Real.exp_le_exp.mpr (mul_nonpos_of_nonpos_of_nonneg hlog.le hr0)
+  have hq := (div_pos hfn hgn).le
+  refine ⟨hgn, hlo.trans_le ?_, (lt_div_iff₀ hb0).mpr ?_⟩
+  · simpa only [mul_one] using mul_le_mul_of_nonneg_left hupp hq
+  · exact (mul_le_mul_of_nonneg_left hlow hq).trans_lt hhi
+
+/-- At an integer logarithmic scale, there is no floor error: the quotient itself converges. -/
+public theorem tendsto_integer_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
+    (hc : 0 < c) (hd : 0 < d) {k : ℕ} (hk : (k : ℝ) = Real.log a / Real.log b)
+    (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
+    Tendsto (fun n : ℕ => f n / g (k * n)) atTop (𝓝 (c / d * (k : ℝ) ^ μ)) := by
+  simpa only [← Nat.cast_mul, Nat.floor_natCast, sub_self, Real.rpow_zero, mul_one] using
+    tendsto_corrected_ratio ha hab hb hc hd hk hf hg
+
+private theorem log_rate (hc : 0 < c) (ha : 0 < a) (hf : f ~[atTop] profile c μ a) :
+    Tendsto (fun n : ℕ => Real.log (f n) / n) atTop (𝓝 (-Real.log a)) := by
+  have he : Tendsto (fun n => Real.log (f n / profile c μ a n)) atTop (𝓝 0) := by
+    simpa only [Real.log_one, Function.comp_def] using
+      (Real.continuousAt_log one_ne_zero).tendsto.comp (quotient_one hc ha hf)
+  have hlog : Tendsto (fun n : ℕ => Real.log n / (n : ℝ)) atTop (𝓝 0) := by
+    have H : Tendsto (fun x : ℝ => Real.log x / x ^ (1 : ℝ)) atTop (𝓝 0) :=
+      (isLittleO_log_rpow_atTop zero_lt_one).tendsto_div_nhds_zero
+    simpa only [Real.rpow_one] using H.comp tendsto_natCast_atTop_atTop
+  have hconst : Tendsto (fun n : ℕ => Real.log c / n) atTop (𝓝 0) :=
+    tendsto_natCast_atTop_atTop.const_div_atTop _
+  have H := (((he.mul tendsto_one_div_atTop_nhds_zero_nat).add hconst).add
+    (hlog.const_mul (-μ))).sub (tendsto_const_nhds (x := Real.log a))
+  simp only [mul_zero, zero_add, zero_sub] at H
+  refine H.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ), eventually_pos hc ha hf] with n hn hfn
+  have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  have hp := Real.rpow_pos_of_pos hn' (-μ)
+  have hval : Real.log (profile c μ a n) = Real.log c + (-μ) * Real.log n - n * Real.log a := by
+    rw [profile, Real.log_div (mul_pos hc hp).ne' (pow_pos ha n).ne',
+      Real.log_mul hc.ne' hp.ne', Real.log_rpow hn', Real.log_pow]
+  change Real.log (f n / profile c μ a n) * (1 / (n : ℝ)) + Real.log c / n +
+    (-μ) * (Real.log n / n) - Real.log a = Real.log (f n) / n
+  rw [Real.log_div hfn.ne' (profile_pos hc ha hn).ne', hval]
+  field_simp [hn'.ne'] <;> ring
+
+private theorem root_of_log_rate {u : ℕ → ℝ} (ha : 0 < a) (hu : ∀ᶠ n in atTop, 0 < u n)
+    (h : Tendsto (fun n : ℕ => Real.log (u n) / n) atTop (𝓝 (-Real.log a))) :
+    Tendsto (fun n : ℕ => (u n) ^ ((1 : ℝ) / n)) atTop (𝓝 a⁻¹) := by
+  have H := Real.continuous_exp.continuousAt.tendsto.comp h
+  rw [Real.exp_neg, Real.exp_log ha] at H
+  refine H.congr' ?_
+  filter_upwards [hu] with n hn
+  simp only [Function.comp_apply, Real.rpow_def_of_pos hn, div_eq_mul_inv, one_mul]
+
+/-- **Common root growth at the original index.** The `n`-th roots of `f n` and of
+`g ⌊s n⌋` both tend to `1/a`. The root in the second conclusion is not the `⌊s n⌋`-th root. -/
+public theorem tendsto_roots (ha : 0 < a) (hab : a < b) (hb : b < 1)
+    (hc : 0 < c) (hd : 0 < d) (hs : s = Real.log a / Real.log b)
+    (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
+    Tendsto (fun n : ℕ => (f n) ^ ((1 : ℝ) / n)) atTop (𝓝 a⁻¹) ∧
+      Tendsto (fun n : ℕ => (g ⌊s * n⌋₊) ^ ((1 : ℝ) / n)) atTop (𝓝 a⁻¹) := by
+  obtain ⟨hs1, hlog⟩ := scale_facts ha hab hb hs
+  have hs0 := zero_lt_one.trans hs1
+  have hm := floor_atTop hs0
+  refine ⟨root_of_log_rate ha (eventually_pos hc ha hf) (log_rate hc ha hf),
+    root_of_log_rate ha (hm.eventually (eventually_pos hd (ha.trans hab) hg)) ?_⟩
+  have H := ((log_rate hd (ha.trans hab) hg).comp hm).mul (floor_div_index hs0)
+  rw [neg_mul, hlog] at H
+  refine H.congr' ?_
+  filter_upwards [hm.eventually_gt_atTop 0] with n hn
+  change Real.log (g ⌊s * n⌋₊) / (⌊s * n⌋₊ : ℝ) * ((⌊s * n⌋₊ : ℝ) / n) = _
+  have hne := (Nat.cast_pos.mpr hn : (0 : ℝ) < ⌊s * n⌋₊).ne'
+  rw [← mul_div_assoc, div_mul_cancel₀ _ hne]
+
+end MathlibExt.Asymptotics.FloorRescaling
