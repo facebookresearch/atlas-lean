@@ -1,19 +1,27 @@
 # Cosine calibration of an expression score to tumour purity
 
-Let $E$ denote the [combined stromal and immune enrichment score](single-sample-gene-set-enrichment-score.md) of a tumour expression profile and let $\pi \in (0, 1]$ be the fraction of malignant cells in the same sample (its purity). Fitting a one-parameter family of the form $\pi = \cos(a + bE)$ by nonlinear least squares to profiles whose purity had been determined independently from allelic copy-number data gives the calibration
+Tumour purity is the fraction of cells in a specimen that are malignant. The ESTIMATE calibration predicts that fraction from an expression score for the same specimen; it does not count the cells.
 
-$$\hat{\pi}(E) = \cos\big( 0.6049872018 + 0.0001467884 \, E \big).$$
+**Definition.** For one bulk tumour expression profile, let $E$ be the sum of the reported stromal and immune [single-sample enrichment scores](single-sample-gene-set-enrichment-score.md) in the published Affymetrix calibration. The two signatures have 141 genes each; the scoring background consists of the study's 10,412 common genes. Given $E$ on that scale, the fitted rule predicts
 
-The map $E \mapsto \hat{\pi}(E)$ is strictly decreasing on the range of scores for which its argument lies in $[0, \pi/2]$, that is for $-4121.5 \lesssim E \lesssim 6579.6$, where it takes values in $[0, 1]$; outside that interval the formula leaves the unit interval or stops being monotone and carries no meaning as a purity. At $E = 0$ it returns $\cos(0.60498\ldots) \approx 0.82$, and larger scores, meaning more stromal and immune signal, return smaller purity, as they must.
+$$
+\widehat p(E)=\cos(0.6049872018+0.0001467884\,E),
+$$
+
+where the argument is in radians. The target is a fraction in $[0,1]$; the predicted value is not an identity for that fraction.
+
+## Calibration and validation data
+
+The reference values were themselves purity estimates from DNA copy-number data (ABSOLUTE), not observed cell fractions. The authors fitted the curve on 995 TCGA Affymetrix profiles after excluding six of 1,001. They reported Pearson correlations between the two estimates of 0.74 in that dataset and 0.87 in an independent set of 195 samples. These are cohort observations, not bounds on the prediction error for an individual specimen.
 
 ## Depends on
 
-- [Single-sample gene-set enrichment score](single-sample-gene-set-enrichment-score.md)
+- [Single-sample gene-set enrichment score](single-sample-gene-set-enrichment-score.md), for the stromal and immune score contributions. The calibration takes their reported sum as input.
 
-## Expansion
+## Proof depends on
 
-The functional form is not derived from a mixture model; it was selected by symbolic regression against purity calls and then refitted by nonlinear least squares, so it should be read as a monotone calibration curve on a bounded range rather than as a structural relation between expression and cell fractions. A linear map of $E$ into an angle followed by a cosine is a convenient way to obtain a smooth, saturating, bounded function: near the middle of its range $\cos$ is close to linear in its argument, while at the ends its derivative vanishes, which matches the compression of purity estimates near $0$ and $1$. Because the constants are fitted to one expression platform and one cohort, a different platform needs its own refit; what is transportable is the shape and the monotonicity, not the two coefficients. The reported concordance between this estimate and copy-number-based purity was a Pearson correlation of about $0.74$, so the curve locates a sample's purity to within a wide interval and does not replace an allelic copy-number estimate.
+None; the coefficients specify a fitted rule.
 
 ## Sources
 
-- K. Yoshihara, M. Shahmoradgoli, E. Martínez et al., "Inferring tumour purity and stromal and immune cell admixture from expression data", Nature Communications 4 (2013), 2612, Eq. (1) and Methods ("Prediction of tumour purity"), <https://doi.org/10.1038/ncomms3612>, PMCID PMC3826632.
+- K. Yoshihara et al., [“Inferring tumour purity and stromal and immune cell admixture from expression data”](https://doi.org/10.1038/ncomms3612), *Nature Communications* 4 (2013), 2612. Methods, **“ESTIMATE,” equation (1)** (combined score and fitted rule); “Gene selection,” last paragraph, and Supplementary Data 1 (the signatures); “Mutation analysis,” opening paragraph (the scoring background). Results, **“Prediction of tumour purity using ESTIMATE,”** and Supplementary Figure S8b–c report the fitting and independent-validation comparisons.
