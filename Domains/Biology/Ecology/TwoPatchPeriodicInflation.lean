@@ -121,9 +121,7 @@ def IsTwoPatchSolution (r₁ r₂ : ℝ → ℝ) (m : ℝ) (x : ℝ → ℝ × �
 /-- **Explicit formula for one phase of the two-patch model.** For reals `ε`, `m`, `u`, `s` and
 `x = (x₁, x₂)`, with `ω = √(1 + m²)`, `phaseFlow ε m u s x` is
 `e^{-(m + ε) s} (cosh (ω s) x₁ + (sinh (ω s) / ω) (u x₁ + m x₂),
-cosh (ω s) x₂ + (sinh (ω s) / ω) (m x₁ - u x₂))`. It is the flow of a phase of the model, the
-system with constant growth rates `u - ε` and `-u - ε`, only when `u² = 1`
-(`hasDerivAt_phaseFlow`), that is for the source's `u = ±1`.
+cosh (ω s) x₂ + (sinh (ω s) / ω) (m x₁ - u x₂))`.
 
 Benaïm, Lobry, Sari and Strickler write the phases `u = ±1`, for `0 ≤ ε ≤ 1` and `m ≥ 0`, as
 `e^{s M^u_{ε,m}}` with `M^u_{ε,m} = ((u - m - ε, m), (m, -u - m - ε))` (their equations (33)
@@ -362,7 +360,12 @@ private lemma solution_eq_phaseFlow {ε m T : ℝ} (hT : 0 < T) {x : ℝ → ℝ
 `phaseFlow ε m u s x` is at least the matching component of `e^{-(m + ε + √(1 + m²)) s} x`; in
 particular the phase flow keeps positive densities positive.
 
-Source: derived here, for the phases of Benaïm, Lobry, Sari and Strickler (2023), Section 2.3.1. -/
+Benaïm, Lobry, Sari and Strickler note that the solutions of their system (8) stay positive from
+positive initial densities (Section 2.2); their phases have `u = ±1`, `0 ≤ ε ≤ 1` and `m ≥ 0`
+(Section 2.3.1).
+
+Source: the lower bound is derived here; the positivity is noted in Benaïm, Lobry, Sari and
+Strickler (2023), Section 2.2. -/
 theorem smul_le_phaseFlow {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (hs : 0 ≤ s)
     {x : ℝ × ℝ} (hx : 0 ≤ x) :
     Real.exp (-(m + ε + √(1 + m ^ 2)) * s) • x ≤ phaseFlow ε m u s x := by
