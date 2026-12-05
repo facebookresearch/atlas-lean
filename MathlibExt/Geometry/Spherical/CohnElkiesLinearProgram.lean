@@ -30,7 +30,7 @@ normalization. This definition is independent of any claim about its high-dimens
 
 @[expose] public noncomputable section
 
-namespace PackingBounds
+namespace MathlibExt.Geometry.PackingBounds
 
 /-- The full Cohn–Elkies linear-programming bound in dimension `d`: the volume of a ball of radius
 one half times the infimum of all admissible quotients. -/
@@ -43,7 +43,7 @@ theorem inv_two_pow_le_fullLinearProgram (d : ℕ) : ((2 : ℝ) ^ d)⁻¹ ≤ fu
   calc ((2 : ℝ) ^ d)⁻¹ = CohnElkies.unitBallVolume d / (2 : ℝ) ^ d *
         (CohnElkies.unitBallVolume d)⁻¹ := by field_simp
     _ ≤ fullLinearProgram d :=
-      mul_le_mul_of_nonneg_left (inv_unitBallVolume_le_sInf d) (by positivity)
+      mul_le_mul_of_nonneg_left (inv_unitBallVolume_le_sInf_fullQuotientSet d) (by positivity)
 
 /-- The full Cohn–Elkies objective is strictly positive in every dimension. -/
 theorem fullLinearProgram_pos (d : ℕ) : 0 < fullLinearProgram d :=
@@ -57,8 +57,9 @@ theorem fullLinearProgram_le_of_admissible {d : ℕ} (f : FullAdmissible d) :
   unfold CohnElkies.unitBallVolume
   positivity
 
-/-- In dimension zero the unit ball has volume one and every admissible quotient is one. -/
+/-- In dimension zero the full program equals one: the unit ball has volume one and every
+admissible quotient is one. -/
 @[simp] theorem fullLinearProgram_zero : fullLinearProgram 0 = 1 := by
   simp [fullLinearProgram, CohnElkies.unitBallVolume, fullQuotientSet_zero]
 
-end PackingBounds
+end MathlibExt.Geometry.PackingBounds
