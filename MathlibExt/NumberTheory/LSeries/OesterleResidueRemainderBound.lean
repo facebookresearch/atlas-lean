@@ -15,13 +15,17 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 /-!
 # Oesterlé's bound for the remainder `J₁(U)`
 
-With `η, η' > 0` and the indented path `Δ` with apex `1`
-(`RectilinearRectangle.indentedPathIntegral`),
+Let `d ≥ 1` and `M > 0`, let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), let
+`0 < η ≤ 1/4` and `η' > 0`, and let `Ψ` be complex differentiable on a set `V` containing the
+half-plane `Re s ≥ 1` and the indented path `Δ` with apex `1`
+(`RectilinearRectangle.indentedPathIntegral`), with `γΨ` of rapid decay in the vertical strips of
+`Re s ≥ 1` (`γ(s) = M^s Γ(s)²`). With
 `J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi` and
 `c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`, Oesterlé's (3.2.2) is `|J₁(U)| ≤ c₃ sup_Δ |G(U, s)|`
-(`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le`, and with the supremum and
-the convergence of all five pieces of `c₃` in
-`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le_sSup`).
+(`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le`, for every bound of
+`|G(U, s)|` on `Δ`, and with the supremum and the convergence of all five pieces of `c₃` in
+`MetaMathlibExt.OesterleFundamentalIdentity.norm_residueRemainder_le_sSup`). The bound uses
+`d ≥ 1`: on `Δ`, `Re s ≤ 1`, so `|d^{s-1}| ≤ 1`.
 -/
 
 @[expose] public section
