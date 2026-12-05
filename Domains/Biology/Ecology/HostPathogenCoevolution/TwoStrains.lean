@@ -23,51 +23,68 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Two host strains and one pathogen
+# Two host strains or two pathogen strains
 
-After the evolutionary branching of host resistance, host strains with resistances `x₁₁` and
-`x₁₂` (susceptible densities `S₁`, `S₂`) share one pathogen with virulence `x₂` (infected
-density `I`), with total density `N = S₁ + S₂ + I` and mortality `m(N) = m₀ + m₁ N`:
+Two variants of the host–pathogen model of
+`Domains.Biology.Ecology.HostPathogenCoevolution.Basic`, with total density `N` and mortality
+`m(N) = m₀ + m₁ N`.
+
+Two host strains with resistances `x₁₁` and `x₁₂` (susceptible densities `S₁`, `S₂`) share one
+pathogen with virulence `x₂` (infected density `I`), `N = S₁ + S₂ + I`:
 
   `S₁' = b(x₁₁) S₁ - β(x₁₁ - x₂) S₁ I - m(N) S₁`,
   `S₂' = b(x₁₂) S₂ - β(x₁₂ - x₂) S₂ I - m(N) S₂`,
   `I' = β(x₁₁ - x₂) S₁ I + β(x₁₂ - x₂) S₂ I - α(x₂) I - m(N) I`
 
-(`Params.IsSolutionTwoHosts`), with the endemic equilibrium
-`I* = (b₁ - b₂) / (β₁ - β₂)`, `S₁* = d₁ / (m₁ (β₁ - β₂)²)`, `S₂* = d₂ / (m₁ (β₁ - β₂)²)`
-(`Params.twoHostI`, `Params.twoHostS₁`, `Params.twoHostS₂`), where `bᵢ = b(x₁ᵢ)`,
-`βᵢ = β(x₁ᵢ - x₂)`, `α = α(x₂)`,
-`d₁ = m₁ (b₂ + α) (β₁ - β₂) - (b₂ - m₀) β₁ β₂ + (b₁ - m₀) β₂²` and
-`d₂ = -m₁ (b₁ + α) (β₁ - β₂) - (b₁ - m₀) β₁ β₂ + (b₂ - m₀) β₁²`.
+(`Params.IsSolutionTwoHosts`). One host with resistance `x₁` (susceptible density `S`) meets
+two pathogen strains with virulences `x₂₁` and `x₂₂` (infected densities `I₁`, `I₂`),
+`N = S + I₁ + I₂`:
+
+  `S' = b(x₁) S - β(x₁ - x₂₁) S I₁ - β(x₁ - x₂₂) S I₂ - m(N) S`,
+  `I₁' = β(x₁ - x₂₁) S I₁ - α(x₂₁) I₁ - m(N) I₁`,
+  `I₂' = β(x₁ - x₂₂) S I₂ - α(x₂₂) I₂ - m(N) I₂`
+
+(`Params.IsSolutionTwoPathogens`). The first describes the host community after the branching
+of host resistance, and both describe a resident strain and a mutant strain.
 
 ## Main results
 
-* `Params.twoHost_globallyAsymptoticallyStable`: with `m₀, m₁ > 0`, `α(x₂) > 0` and
-  `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0`, if `S₁*, S₂*, I* > 0`, then `(S₁*, S₂*, I*)` is Lyapunov
-  stable and attracts every solution starting in the open positive orthant.
-* `Params.mutantHost_globallyAsymptoticallyStable`: the same model read as a resident host
-  `x₁₁` and a mutant host `x₁₂`: if the mutant-only equilibrium `(0, S*(x₁₂, x₂), I*(x₁₂, x₂))`
-  exists and the resident cannot invade it, it is Lyapunov stable and attracts every solution
-  with `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`.
+With `m₀, m₁ > 0`:
+
+* `Params.twoHost_globallyAsymptoticallyStable`: if `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0` differ and
+  `(S₁*, S₂*, I*)` is an equilibrium of the two-host model with positive components, it is
+  Lyapunov stable and attracts every solution starting in the open positive orthant.
+* `Params.hostInvasion_substitution`: if `b`, `α`, `β` are continuously differentiable near the
+  resident traits, the rates are positive, `R₀(x₁, x₂) > 1` and `g₁(x₁, x₂) ≠ 0`, then every
+  nearby mutant host `y₁` that can invade the resident replaces it: in the two-host model with
+  strains `x₁` and `y₁`, the mutant-only equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov
+  stable and attracts every solution with `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`.
+* `Params.pathogenInvasion_substitution`: likewise for a nearby mutant pathogen `y₂`, when
+  `g₂(x₁, x₂) ≠ 0`, in the two-pathogen model with strains `x₂` and `y₂`.
 
 ## Implementation notes
 
-The Lyapunov functions are `V = g(S₁*, S₁) + g(S₂*, S₂) + g(I*, I)` and
-`V = S₁ + g(S₂*, S₂) + g(I*, I)` with the Volterra function `g(a, x) = x - a - a log (x / a)`,
-for which `V̇ = -m₁ (N - N*)²` and `V̇ = f̂ S₁ - m₁ (N - N*)²`, `f̂` the invasion fitness of the
-resident at the mutant-only equilibrium. The invariance step is done along each trajectory:
-`N → N*` from the dissipation of `V`; Barbălat's lemma gives `N' → 0`, so
+For the two-host model at an interior equilibrium the Lyapunov function is
+`V = g(S₁*, S₁) + g(S₂*, S₂) + g(I*, I)`, with the Volterra function
+`g(a, x) = x - a - a log (x / a)` and `V̇ = -m₁ (N - N*)²`. The invariance step is done along
+each trajectory: `N → N*` from the dissipation of `V`; Barbălat's lemma gives `N' → 0`, so
 `Q = (β₁ S₁ + β₂ S₂) I* - (β₁ S₁* + β₂ S₂*) I → 0`, since `N' = Q - m₁ (N - N*) N`; and
 Barbălat's lemma again gives `Q' → 0`, where
 `Q' = -(I - I*) (I* (β₁² S₁ + β₂² S₂) + (β₁ S₁* + β₂ S₂*)² I / I*) + o(1)`, so `I → I*`, and
-then `S₁ → S₁*`, `S₂ → S₂*` as `β₁ ≠ β₂`.
+then `S₁ → S₁*`, `S₂ → S₂*` as `β₁ ≠ β₂` (`βᵢ = β(x₁ᵢ - x₂)`).
+
+At the mutant-only equilibria the Lyapunov functions are `V = S₁ + g(S*, S₂) + g(I*, I)` and
+`V = g(S*, S) + I₁ + g(I*, I₂)`, with `V̇ = f̂ S₁ - m₁ (N - N*)²` and
+`V̇ = f̂ I₁ - m₁ (N - N*)²`, where `f̂ < 0` is the invasion fitness of the resident in the
+mutant's community; the resident strain dies out, `N → N*`, `N' → 0`, and a linear identity
+for `N'` gives the rest. A nearby mutant that invades has `f̂ < 0` by
+`Params.mul_neg_of_fitnessGradient_ne_zero`.
 
 ## References
 
 * Y. Yang, C. Ma and J. Zu, *Coevolutionary dynamics of host-pathogen interaction with
-  density-dependent mortality*, J. Math. Biol. 85 (2022), article 15, model (19), condition
-  (20), equilibrium (21), Proposition 3, model (35) and Proposition 2.
-  <https://doi.org/10.1007/s00285-022-01782-8>
+  density-dependent mortality*, J. Math. Biol. 85 (2022), article 15, models (19), (27), (35)
+  and (37), Propositions 2 and 3. <https://doi.org/10.1007/s00285-022-01782-8>
 -/
 
 open Filter Set Real
@@ -111,8 +128,9 @@ private theorem lipschitz_along {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff �
 -- A continuous function is bounded on a box `[0, B]³`.
 private theorem exists_bound_on_box {F : ℝ × ℝ × ℝ → ℝ} (hF : Continuous F) (B : ℝ) :
     ∃ C, ∀ x ∈ Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B), |F x| ≤ C := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)).exists_bound_of_continuousOn
-    hF.continuousOn
+  have hK : IsCompact (Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B)) :=
+    isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hF.continuousOn
   exact ⟨C, fun x hx => by simpa [Real.norm_eq_abs] using hC x hx⟩
 
 -- A curve with components that are Lipschitz in time is Lipschitz in time (sup norm).
@@ -1262,16 +1280,16 @@ theorem twoHost_globallyAsymptoticallyStable {x₁₁ x₁₂ x₂ a₁ a₂ c :
     fun S₁ S₂ I h hS₁0 hS₂0 hI0 =>
       interior_tendsto h.isSol hm₁ ha₁ ha₂ hc f₁ f₂ f₃ hS₁0 hS₂0 hI0 hP hβ⟩
 
-/-- **Global stability of the mutant-only equilibrium.** Let `m₀, m₁ > 0`, and let a mutant host
-with resistance `y₁` and the pathogen with virulence `x₂` have `b(y₁), α(x₂), β(y₁ - x₂) > 0`
-and `R₀(y₁, x₂) > 1`, so that the mutant-only community has the endemic equilibrium
-`(S*(y₁, x₂), I*(y₁, x₂))`. If a resident host with resistance `x₁` cannot invade it,
-`f₁(x₁; y₁, x₂) < 0`, then in the two-host model with strains `x₁` (density `S₁`) and `y₁`
-(density `S₂`) the equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov stable relative to
-`{S₁ ≥ 0, S₂ > 0, I > 0}`, and every solution with `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`
-converges to it.
-
-Source: Yang, Ma and Zu (2022), Proposition 2. -/
+-- Global stability of the mutant-only equilibrium. Let `m₀, m₁ > 0`, and let a mutant host
+-- with resistance `y₁` and the pathogen with virulence `x₂` have `b(y₁), α(x₂), β(y₁ - x₂) > 0`
+-- and `R₀(y₁, x₂) > 1`, so that the mutant-only community has the endemic equilibrium
+-- `(S*(y₁, x₂), I*(y₁, x₂))`. If a resident host with resistance `x₁` cannot invade it,
+-- `f₁(x₁; y₁, x₂) < 0`, then in the two-host model with strains `x₁` (density `S₁`) and `y₁`
+-- (density `S₂`) the equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov stable relative to
+-- `{S₁ ≥ 0, S₂ > 0, I > 0}`, and every solution with `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`
+-- converges to it.
+--
+-- Source: Yang, Ma and Zu (2022), Proposition 2.
 theorem mutantHost_globallyAsymptoticallyStable {x₁ y₁ x₂ : ℝ} (hb : 0 < P.b y₁)
     (hα : 0 < P.α x₂) (hβ : 0 < P.β (y₁ - x₂)) (hR : 1 < P.R0 y₁ x₂)
     (hf : P.hostFitness x₁ y₁ x₂ < 0) :
@@ -1385,16 +1403,16 @@ private theorem IsSolutionTwoPathogens.isSolP {x₁ x₂₁ x₂₂ : ℝ} {S I�
   infected₁ t ht := (h.infected₁ t ht).congr_deriv (by simp only [mortality]; ring)
   infected₂ t ht := (h.infected₂ t ht).congr_deriv (by simp only [mortality]; ring)
 
-/-- **Global stability of the mutant-pathogen-only equilibrium.** Let `m₀, m₁ > 0`, and let the
-host with resistance `x₁` and a mutant pathogen with virulence `y₂` have
-`b(x₁), α(y₂), β(x₁ - y₂) > 0` and `R₀(x₁, y₂) > 1`, so that the mutant-only community has the
-endemic equilibrium `(S*(x₁, y₂), I*(x₁, y₂))`. If a resident pathogen with virulence `x₂`
-cannot invade it, `f₂(x₂; x₁, y₂) < 0`, then in the two-pathogen model with strains `x₂`
-(density `I₁`) and `y₂` (density `I₂`) the equilibrium `(S*(x₁, y₂), 0, I*(x₁, y₂))` is Lyapunov
-stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}`, and every solution with `S(0) > 0`, `I₁(0) ≥ 0`
-and `I₂(0) > 0` converges to it.
-
-Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it. -/
+-- Global stability of the mutant-pathogen-only equilibrium. Let `m₀, m₁ > 0`, and let the
+-- host with resistance `x₁` and a mutant pathogen with virulence `y₂` have
+-- `b(x₁), α(y₂), β(x₁ - y₂) > 0` and `R₀(x₁, y₂) > 1`, so that the mutant-only community has the
+-- endemic equilibrium `(S*(x₁, y₂), I*(x₁, y₂))`. If a resident pathogen with virulence `x₂`
+-- cannot invade it, `f₂(x₂; x₁, y₂) < 0`, then in the two-pathogen model with strains `x₂`
+-- (density `I₁`) and `y₂` (density `I₂`) the equilibrium `(S*(x₁, y₂), 0, I*(x₁, y₂))` is Lyapunov
+-- stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}`, and every solution with `S(0) > 0`, `I₁(0) ≥ 0`
+-- and `I₂(0) > 0` converges to it.
+--
+-- Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it.
 theorem mutantPathogen_globallyAsymptoticallyStable {x₁ x₂ y₂ : ℝ} (hb : 0 < P.b x₁)
     (hα : 0 < P.α y₂) (hβ : 0 < P.β (x₁ - y₂)) (hR : 1 < P.R0 x₁ y₂)
     (hf : P.pathogenFitness x₂ x₁ y₂ < 0) :

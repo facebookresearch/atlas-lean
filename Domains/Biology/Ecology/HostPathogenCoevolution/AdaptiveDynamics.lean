@@ -44,9 +44,12 @@ With mutation probabilities `μᵢ` and mutational variances `σᵢ²`, the cano
 
   `dx₁/dτ = ½ μ₁ σ₁² S* g₁`,   `dx₂/dτ = ½ μ₂ σ₂² I* g₂`
 
-(`Params.canonicalField`), with Jacobian `J` (`Params.canonicalJacobian`). At a singular
-strategy (`g₁ = g₂ = 0`) with `R₀ > 1`, where `b`, `α` and `β` are twice continuously
-differentiable, this module proves:
+(`Params.canonicalField`), with Jacobian `J` (`Params.canonicalJacobian`).
+
+## Main results
+
+At a singular strategy (`g₁ = g₂ = 0`) with `β(x₁ - x₂) > 0`, where `b`, `α` and `β` are twice
+continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`:
 
 * `Params.continuouslyStable`: if `det J > 0`, `tr J < 0`,
   `∂²f₁/∂y₁² = b''(x₁) - β''(x₁ - x₂) I* < 0` and `∂²f₂/∂y₂² = β''(x₁ - x₂) S* - α''(x₂) < 0`,
@@ -59,12 +62,13 @@ differentiable, this module proves:
   then the canonical equation converges as above, every nearby mutant host invades, nearby host
   strategies on opposite sides of `x₁` invade each other, and no nearby mutant pathogen
   invades; and symmetrically for the pathogen.
-* `Params.loss_of_convergenceStability`: if the Jacobian depends continuously on a parameter
-  `p`, `det J > 0` at `p₀`, and `tr J` crosses `0` from negative to positive at `p₀`, then near
-  `p₀` the eigenvalues of `J` form a non-real complex-conjugate pair with real part `tr J / 2`,
-  `J` is Hurwitz before `p₀` and has an eigenvalue with positive real part after it.
 
 ## Implementation notes
+
+Away from singular strategies, `Params.mul_neg_of_fitnessGradient_ne_zero` shows that a nearby
+mutant that invades cannot be invaded back, for any invasion fitness that is differentiable at
+the resident, vanishes on the diagonal and has nonzero selection gradient there; the
+two-strain models use it for trait substitution.
 
 Convergence stability is linear stability of the canonical equation: `J` is Hurwitz
 (`Matrix.IsHurwitz`). For `2 × 2` matrices this is `tr J < 0 < det J`
@@ -73,8 +77,9 @@ Lyapunov's indirect method
 (`MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt`)
 turns it into local exponential stability of the canonical equation. The one-dimensional
 invasion analysis of a trait with the other trait fixed uses
-`Domains.Biology.Ecology.SingularStrategyClassification.uninvadable_of_syy_neg_and_invadable_of_syy_pos`
-and `WantedExt.Biology.Ecology.SingularStrategyClassificationWanted.mutual_invasibility`, which
+`uninvadable_of_syy_neg_and_invadable_of_syy_pos` (namespace
+`Domains.Biology.Ecology.SingularStrategyClassification`) and
+`WantedExt.Biology.Ecology.SingularStrategyClassificationWanted.mutual_invasibility`, which
 assume an invasion fitness of class `C²` on all of `ℝ²`; the local hypotheses here reach them
 through a fitness that agrees with the given one near the singular strategy.
 
@@ -412,7 +417,8 @@ private theorem local_invasion {s : ℝ → ℝ → ℝ} {xs : ℝ}
   · obtain ⟨δ, hδ, hδ'⟩ := h3 (by rw [hxx, hyy]; exact hsum)
     refine ⟨min δ r, lt_min hδ hr, fun e he0 heδ => ?_⟩
     have her : e < r := heδ.trans_le (min_le_right _ _)
-    have k1 : |xs - e - xs| < r := by rw [show xs - e - xs = -e by ring, abs_neg, abs_of_pos he0]; exact her
+    have k1 : |xs - e - xs| < r := by
+      rw [show xs - e - xs = -e by ring, abs_neg, abs_of_pos he0]; exact her
     have k2 : |xs + e - xs| < r := by rw [show xs + e - xs = e by ring, abs_of_pos he0]; exact her
     rw [← heq _ _ k1 k2, ← heq _ _ k2 k1]
     exact hδ' e he0 (heδ.trans_le (min_le_left _ _))
@@ -718,14 +724,14 @@ end Classification
 
 section Replacement
 
-/-- **An invading nearby mutant cannot be invaded back.** Let `s : ℝ → ℝ → ℝ` be an invasion
-fitness, `s x y` the per-capita growth rate of a rare mutant `y` in a resident population `x`,
-that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s t t = 0`), and has
-nonzero fitness gradient `∂s/∂y (x, x) ≠ 0`. Then there is `δ > 0` such that
-`s x y * s y x < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident cannot
-be invaded by it.
-
-Source: Yang, Ma and Zu (2022), proof of Proposition 2, equations (39)–(40). -/
+-- An invading nearby mutant cannot be invaded back. Let `s : ℝ → ℝ → ℝ` be an invasion
+-- fitness, `s x y` the per-capita growth rate of a rare mutant `y` in a resident population `x`,
+-- that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s t t = 0`), and has
+-- nonzero fitness gradient `∂s/∂y (x, x) ≠ 0`. Then there is `δ > 0` such that
+-- `s x y * s y x < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident
+-- cannot be invaded by it.
+--
+-- Source: Yang, Ma and Zu (2022), proof of Proposition 2, equations (39)–(40).
 theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
     (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
     (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :
@@ -771,110 +777,6 @@ theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
   exact mul_neg_of_neg_of_pos h1 (by positivity)
 
 end Replacement
-
-/-! ### Loss of convergence stability -/
-
-section Hopf
-
-open MathlibExt.Biology.Dynamics.PlanarStability
-
--- For a real `2 × 2` matrix with `(tr M)² < 4 det M`, the complex eigenvalues are a non-real
--- conjugate pair with real part `tr M / 2`.
-theorem spectrum_eq_conjPair {M : Matrix (Fin 2) (Fin 2) ℝ} (h : M.trace ^ 2 < 4 * M.det) :
-    ∃ z : ℂ, z.im ≠ 0 ∧ z.re = M.trace / 2 ∧
-      ∀ w : ℂ, w ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔ w = z ∨ w = starRingEnd ℂ z := by
-  set τ := M.trace
-  set Δ := M.det
-  have hd : 0 < Δ - τ ^ 2 / 4 := by linarith
-  set σ := Real.sqrt (Δ - τ ^ 2 / 4)
-  have hσ : 0 < σ := Real.sqrt_pos.2 hd
-  have hσ2 : σ ^ 2 = Δ - τ ^ 2 / 4 := Real.sq_sqrt hd.le
-  have hroot : ∀ w : ℂ, IsCharRoot τ Δ w ↔ w.re = τ / 2 ∧ w.im ^ 2 = σ ^ 2 := by
-    intro w
-    constructor
-    · intro hw
-      obtain ⟨h1, h2⟩ := hw.re_im
-      have him := hw.im_ne_zero h
-      have hre : w.re = τ / 2 := by
-        have := (mul_eq_zero.1 h2).resolve_left him
-        linarith
-      refine ⟨hre, ?_⟩
-      rw [hre] at h1
-      rw [hσ2]
-      linarith
-    · rintro ⟨hre, him⟩
-      apply Complex.ext
-      · simp only [Complex.add_re, Complex.sub_re, pow_two, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.zero_re]
-        rw [hre, ← pow_two w.im, him, hσ2]
-        ring
-      · simp only [Complex.add_im, Complex.sub_im, pow_two, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.zero_im]
-        rw [hre]
-        ring
-  refine ⟨⟨τ / 2, σ⟩, hσ.ne', rfl, fun w => ?_⟩
-  rw [mem_spectrum_iff_isCharRoot, hroot]
-  constructor
-  · rintro ⟨hre, him⟩
-    rcases sq_eq_sq_iff_eq_or_eq_neg.1 him with h1 | h1
-    · left
-      exact Complex.ext hre h1
-    · right
-      exact Complex.ext (by simpa using hre) (by simpa using h1)
-  · rintro (rfl | rfl)
-    · exact ⟨rfl, rfl⟩
-    · exact ⟨by simp, by simp⟩
-
-/-- **Loss of convergence stability through a complex-conjugate pair of eigenvalues.** Let
-`J p` be real `2 × 2` matrices depending on a parameter `p` (for host–pathogen coevolution, the
-Jacobian `Params.canonicalJacobian` of the canonical equation at a singular strategy), with
-`p ↦ J p` continuous at `p₀`, `det J p₀ > 0`, and `tr J p` crossing `0` from negative to
-positive at `p₀`: `tr J p < 0` for `p < p₀` near `p₀`, `tr J p₀ = 0`, and `tr J p > 0` for
-`p > p₀` near `p₀`. Then:
-
-* for `p` near `p₀`, the complex eigenvalues of `J p` are a non-real complex-conjugate pair
-  `z, z̄` with real part `tr J p / 2`, which is negative before `p₀`, `0` at `p₀` and positive
-  after it, so the pair crosses the imaginary axis at `p₀`;
-* `J p` is Hurwitz for `p < p₀` near `p₀`, and for `p > p₀` near `p₀` it is not, having an
-  eigenvalue with positive real part;
-* at `p₀` every eigenvalue is purely imaginary and nonzero.
-
-Yang, Ma and Zu's version: if the singular strategy becomes unstable as a parameter varies,
-the canonical equation may undergo a Hopf bifurcation; they illustrate evolutionary cycling
-numerically and prove no cycle.
-
-Source: Yang, Ma and Zu (2022), §3.1.2. -/
-theorem loss_of_convergenceStability {J : ℝ → Matrix (Fin 2) (Fin 2) ℝ} {p₀ : ℝ}
-    (hJ : ContinuousAt J p₀) (hdet : 0 < (J p₀).det) (htr : (J p₀).trace = 0)
-    (hneg : ∀ᶠ p in 𝓝[<] p₀, (J p).trace < 0) (hpos : ∀ᶠ p in 𝓝[>] p₀, 0 < (J p).trace) :
-    (∀ᶠ p in 𝓝 p₀, ∃ z : ℂ, z.im ≠ 0 ∧ z.re = (J p).trace / 2 ∧
-        ∀ w : ℂ, w ∈ spectrum ℂ ((J p).map (algebraMap ℝ ℂ)) ↔ w = z ∨ w = starRingEnd ℂ z) ∧
-      (∀ᶠ p in 𝓝[<] p₀, (J p).IsHurwitz) ∧
-      (∀ᶠ p in 𝓝[>] p₀, ¬ (J p).IsHurwitz ∧
-        ∃ w ∈ spectrum ℂ ((J p).map (algebraMap ℝ ℂ)), 0 < w.re) ∧
-      ∀ w ∈ spectrum ℂ ((J p₀).map (algebraMap ℝ ℂ)), w.re = 0 ∧ w.im ≠ 0 := by
-  have htrc : ContinuousAt (fun p => (J p).trace) p₀ :=
-    (continuous_id.matrix_trace).continuousAt.comp hJ
-  have hdetc : ContinuousAt (fun p => (J p).det) p₀ :=
-    (continuous_id.matrix_det).continuousAt.comp hJ
-  have hdisc : ∀ᶠ p in 𝓝 p₀, (J p).trace ^ 2 < 4 * (J p).det := by
-    have hc : ContinuousAt (fun p => 4 * (J p).det - (J p).trace ^ 2) p₀ :=
-      (continuousAt_const.mul hdetc).sub (htrc.pow 2)
-    have h0 : 0 < 4 * (J p₀).det - (J p₀).trace ^ 2 := by rw [htr]; linarith
-    filter_upwards [hc.eventually (lt_mem_nhds h0)] with p hp
-    linarith
-  have hdetpos : ∀ᶠ p in 𝓝 p₀, 0 < (J p).det := hdetc.eventually (lt_mem_nhds hdet)
-  refine ⟨hdisc.mono fun p hp => spectrum_eq_conjPair hp, ?_, ?_, fun w hw => ?_⟩
-  · filter_upwards [hneg, nhdsWithin_le_nhds hdetpos] with p h1 h2
-    exact (isHurwitz_iff_trace_neg_and_det_pos _).2 ⟨h1, h2⟩
-  · filter_upwards [hpos] with p h1
-    refine ⟨fun hH => ?_, (exists_spectrum_re_pos_iff _).2 (Or.inl h1)⟩
-    have := ((isHurwitz_iff_trace_neg_and_det_pos _).1 hH).1
-    linarith
-  · rw [mem_spectrum_iff_isCharRoot] at hw
-    exact ⟨hw.re_eq_zero htr hdet, hw.im_ne_zero (by rw [htr]; linarith)⟩
-
-end Hopf
 
 end Params
 
