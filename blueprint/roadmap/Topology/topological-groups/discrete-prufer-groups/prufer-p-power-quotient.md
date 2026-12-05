@@ -14,5 +14,5 @@ Divide a rational representative by p for surjectivity. The condition pr∈Z ide
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), The pth-power identification in Definition II.3.1, p257, and Definition II.1.6(ii), p244.
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [checked source](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Examples3F.1–3, pp311–312, the localized integer and Prüfer colimits and their telescopes.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), The pth-power identification in Definition II.3.1, p. 257, and Definition II.1.6(ii), p. 244.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [published text](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Examples 3F.1–3, pp. 311–312, the localized integer and Prüfer colimits and their telescopes.

@@ -9,11 +9,13 @@ Use the bicartesian square defining the cofiber and its rotation to a fiber sequ
 ## Depends on
 
 - [The category of spectra](../../../spectra.md)
+- [Loops and suspension in a stable ∞-category](../../../../../../CategoryTheory/higher-categories/stable-infinity-categories/stable-loop-suspension-equivalence.md)
 
 ## Expansion
 
-Supply the actual stability, rotation and suspension-loop comparison for the selected spectrum localization. A bare spectrum object or strict kernel/cokernel construction is not this stable comparison.
+Identify the natural rotation comparison in the stable ∞-category of spectra, including the suspension and the fiber and cofiber structure maps.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Stable fiber/cofiber calculation used in Proposition II.1.9 proof, p246, and Theorem II.4.10 proof, p266.
+- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Lemma 1.1.3.3 and its proof, and Proposition 1.1.3.4.
+- Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Princeton University Press, 1992 — [book](https://doi.org/10.1515/9781400882489), Definition A.5.14.

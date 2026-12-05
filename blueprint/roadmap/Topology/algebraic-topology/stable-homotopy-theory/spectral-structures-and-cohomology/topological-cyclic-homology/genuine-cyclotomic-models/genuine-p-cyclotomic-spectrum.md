@@ -4,7 +4,7 @@ For a prime $p$, a genuine p-cyclotomic spectrum is $X\in C_{p^\infty}\mathrm{Sp
 
 ## Construction
 
-Take the full subcategory of the lax equalizer whose structure arrows are equivalences. Reversing those equivalences matches the source's fixed-point convention. No strict equalizer of ordinary categories is substituted.
+Take the full subcategory of the lax equalizer whose structure arrows are equivalences. Reversing those equivalences matches the source's fixed-point convention.
 
 ## Depends on
 
@@ -14,4 +14,4 @@ Take the full subcategory of the lax equalizer whose structure arrows are equiva
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Definition II.3.1, p257.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Definition II.3.1, p. 257.

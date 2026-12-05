@@ -13,8 +13,8 @@ Compute homotopy orbits by the infinity-categorical bar realization. Its levels 
 
 ## Expansion
 
-Construct the infinity-categorical action-bar realization comparison and prove closure of connective spectra under its coproducts and realization. Preserve the actual derived-colimit/model comparison; no edge through PostnikovNorm is used, since that proof itself needs orbit connectivity.
+Compare the derived action bar with the homotopy orbits. Use closure of connective spectra under the coproducts in the bar and under geometric realization.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Lemma I.2.6(i), p222, and its connectivity argument, p223.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Lemma I.2.6(i), p. 222, and its connectivity argument, p. 223.

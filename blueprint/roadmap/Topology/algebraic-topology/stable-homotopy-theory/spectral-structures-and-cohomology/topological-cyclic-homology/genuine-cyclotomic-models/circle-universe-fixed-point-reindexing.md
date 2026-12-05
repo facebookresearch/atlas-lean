@@ -12,4 +12,4 @@ A weight k is fixed by C_n exactly when n divides k. Reindex the orthogonal summ
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Fixed-universe isomorphisms and their geometric composition in the paragraph preceding Definition II.3.3, p258.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Fixed-universe isomorphisms and their geometric composition in the paragraph preceding Definition II.3.3, p. 258.

@@ -19,4 +19,4 @@ Apply genuine fixed points to the free-family isotropy cofiber. For a cyclic p-g
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.2.13, p254; normal geometric localization Proposition II.2.14, pp255–256.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.2.13, p. 254; normal geometric localization Proposition II.2.14, pp. 255–256.

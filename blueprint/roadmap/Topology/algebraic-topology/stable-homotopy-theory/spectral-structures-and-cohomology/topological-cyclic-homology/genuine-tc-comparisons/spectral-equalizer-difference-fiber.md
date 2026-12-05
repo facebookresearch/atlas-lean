@@ -16,8 +16,9 @@ Express the equalizer as the pullback of (f,g) against the diagonal B→B×B. Th
 
 ## Expansion
 
-Provide the selected-model comparison for finite spectral biproducts, coherent addition and derived pullbacks. Equality of homotopy classes or an ordinary strict equalizer does not construct this equivalence.
+Identify the natural comparison between the pullback of the diagonal and the fiber of the difference, using the coherent biproduct addition and the zero map in spectra.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.1.9 proof, p246, explicitly identifies the difference fiber and equalizer; the finite product calculation in Theorem II.4.10, p266.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), proof of Proposition II.1.9, p. 246, and proof of Theorem II.4.10, p. 266.
+- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Remark 1.1.3.5.

@@ -4,7 +4,7 @@ For a prime $p$ and genuine p-cyclotomic spectrum $X$ whose underlying spectrum 
 
 ## Proof sketch
 
-Pass the finite Frobenius-fiber formula to the restriction inverse limit. Cofinal shifts turn the finite restrictions into the Prüfer fixed-point maps. The resulting fiber is the existing modern p-typical TC fiber formula, with the same normalized Frobenius and canonical map.
+Pass the finite Frobenius-fiber formula to the restriction inverse limit. Cofinal shifts turn the finite restrictions into the Prüfer fixed-point maps. The resulting fiber is the modern p-typical TC fiber formula, with the same normalized Frobenius and canonical map.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Pass the finite Frobenius-fiber formula to the restriction inverse limit. Cofina
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Theorem II.4.10 and full proof, pp265–266.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Theorem II.4.10 and full proof, pp. 265–266.

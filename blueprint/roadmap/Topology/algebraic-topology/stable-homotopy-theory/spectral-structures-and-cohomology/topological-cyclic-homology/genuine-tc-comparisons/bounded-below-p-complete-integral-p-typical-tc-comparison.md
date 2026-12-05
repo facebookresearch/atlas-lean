@@ -1,6 +1,6 @@
-# P-complete bounded-below integral and p-typical TC agree
+# p-complete bounded-below integral and p-typical TC agree
 
-For an integral cyclotomic spectrum X with p-complete bounded-below underlying spectrum, restricting to the Prüfer p-cyclotomic structure gives $\mathrm{TC}(X)\simeq\mathrm{TC}(X,p)$. Boundedness is retained; p-completeness of X alone is not used to infer p-completeness of its Tate term.
+For an integral cyclotomic spectrum X with p-complete bounded-below underlying spectrum, restricting to the Prüfer p-cyclotomic structure gives $\mathrm{TC}(X)\simeq\mathrm{TC}(X,p)$.
 
 ## Proof sketch
 
@@ -12,7 +12,7 @@ For q≠p, q is invertible on the p-complete spectrum, so its q-Tate term vanish
 - [p-typical cyclotomic spectra with Prüfer action](../cyclotomic-spectra-and-tc-maps/p-cyclotomic-spectrum.md)
 - [Topological cyclic homology from the cyclotomic sphere](../cyclotomic-spectra-and-tc-maps/topological-cyclic-homology.md)
 - [p-typical TC from the cyclotomic sphere](../cyclotomic-spectra-and-tc-maps/p-typical-topological-cyclic-homology.md)
-- [P-complete objects in a stable category](../../../stable-structure/stable-limits-and-exactness/p-complete-stable-category.md)
+- [p-complete objects in a stable category](../../../stable-structure/stable-limits-and-exactness/p-complete-stable-category.md)
 
 ## Proof depends on
 
@@ -25,4 +25,4 @@ For q≠p, q is invertible on the p-complete spectrum, so its q-Tate term vanish
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Remark II.1.3, p240; Proposition II.1.9, pp245–246; bounded-below Tate and fixed-point comparison used in §II.4, pp262 and267.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), p. 351, paragraph preceding Definition IV.3.4; Lemmas I.2.8–I.2.9, Remark II.1.3 and Proposition II.1.9.

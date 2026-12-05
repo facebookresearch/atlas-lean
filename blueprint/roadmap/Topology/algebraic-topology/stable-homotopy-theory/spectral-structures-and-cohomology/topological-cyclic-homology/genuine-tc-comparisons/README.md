@@ -22,6 +22,6 @@ These statements construct the source models and comparisons used by genuine cyc
 - [Bounded-below genuine and modern p-typical TC agree](bounded-below-genuine-modern-p-tc-comparison.md)
 - [Genuine integral topological cyclic homology](genuine-integral-topological-cyclic-homology.md)
 - [Bounded-below genuine and modern integral TC agree](bounded-below-genuine-modern-integral-tc-comparison.md)
-- [P-complete bounded-below integral and p-typical TC agree](bounded-below-p-complete-integral-p-typical-tc-comparison.md)
+- [p-complete bounded-below integral and p-typical TC agree](bounded-below-p-complete-integral-p-typical-tc-comparison.md)
 - [Stable spectral cofibers are suspended fibers](stable-spectral-cofiber-fiber-comparison.md)
 - [A spectral homotopy equalizer is a difference-map fiber](spectral-equalizer-difference-fiber.md)

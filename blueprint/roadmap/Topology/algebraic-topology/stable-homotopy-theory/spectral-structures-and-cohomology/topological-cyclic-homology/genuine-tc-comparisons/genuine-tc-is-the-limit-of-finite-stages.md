@@ -1,6 +1,6 @@
 # Genuine TC is the limit of its finite stages
 
-For every genuine p-cyclotomic spectrum $X$, there is a natural equivalence $\mathrm{TC}^{\mathrm{gen}}(X,p)\simeq\lim_{n\ge1,R}E_n(X,p)$, with no boundedness hypothesis.
+For every genuine p-cyclotomic spectrum $X$, there is a natural equivalence $\mathrm{TC}^{\mathrm{gen}}(X,p)\simeq\lim_{n\ge1,R}E_n(X,p)$.
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ Limits commute with the finite homotopy equalizer. The adjacent-stage R map indu
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Displayed equivalence in Definition II.4.4, p263; direct limit derivation.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Definition II.4.4, p. 263.

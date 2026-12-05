@@ -4,7 +4,12 @@ For genuine integral cyclotomic X with bounded-below underlying spectrum, its as
 
 ## Proof sketch
 
-P-complete the p-typical comparison and its Frobenius fiber for every prime, and take their product. The finite Tate p-completion comparison and the Tate-target circle–Prüfer comparison identify the right term. The defining integral pullback and the existing modern integral fiber formula now have the same fiber.
+Use the defining pullback for genuine integral TC. Its bottom row extends to a fiber sequence by taking the product of the $p$-completions of the genuine $p$-typical fiber sequences. For each $p$, the natural map on the right-hand term is
+$$
+(Y^{tC_p})^{h(\mathbb T/C_p)}\longrightarrow
+\big((Y^\wedge_p)^{tC_p}\big)^{h(C_{p^\infty}/C_p)},\qquad Y=U_{\mathbb T}X.
+$$
+It is induced by the completion unit and restriction along the inclusion of quotients. It is an equivalence by Lemma I.2.9 and the $p$-complete fixed-point comparison: boundedness is on $Y$, and $Y^{tC_p}$ is $p$-complete. The quotient Frobenius and canonical map restrict to the arrows in the lower fiber sequence. The defining pullback identifies its fiber with the integral TC fiber.
 
 ## Depends on
 
@@ -16,11 +21,11 @@ P-complete the p-typical comparison and its Frobenius fiber for every prime, and
 
 - [Bounded-below genuine and modern p-typical TC agree](bounded-below-genuine-modern-p-tc-comparison.md)
 - [p-completeness of bounded-below cyclic Tate spectra](../../../../homotopy-theory/equivariant-homotopy-theory/tate-constructions/bounded-below-cyclic-tate-p-completeness.md)
-- [P-completion preserves boundedness below](../completion-and-fixed-point-comparisons/p-completion-preserves-boundedness-below.md)
-- [P-completion commutes with homotopy fixed points](../completion-and-fixed-point-comparisons/p-completion-commutes-with-homotopy-fixed-points.md)
+- [p-completion preserves boundedness below](../completion-and-fixed-point-comparisons/p-completion-preserves-boundedness-below.md)
+- [p-completion commutes with homotopy fixed points](../completion-and-fixed-point-comparisons/p-completion-commutes-with-homotopy-fixed-points.md)
 - [Circle and Prüfer fixed points of a bounded-below cyclic Tate input](../completion-and-fixed-point-comparisons/cyclic-tate-circle-prufer-fixed-point-comparison.md)
 - [The integral TC fiber formula](../cyclotomic-spectra-and-tc-maps/integral-tc-fiber-formula.md)
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Theorem II.4.11 and complete proof, p267.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem II.4.11 and proof, p. 267; Lemma I.2.9, p. 224.

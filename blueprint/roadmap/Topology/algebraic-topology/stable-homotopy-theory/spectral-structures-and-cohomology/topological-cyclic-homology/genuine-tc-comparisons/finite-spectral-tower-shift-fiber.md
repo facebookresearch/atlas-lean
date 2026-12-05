@@ -10,11 +10,14 @@ The map from A_n to the homotopy fiber is the tower cone. Use the triangular aut
 
 - [The category of spectra](../../../spectra.md)
 - [Limit in an infinity-category](../../../../../../CategoryTheory/higher-categories/infinity-category-theory/limits-and-kan-extensions/infinity-limit.md)
+- [A spectral homotopy equalizer is a difference-map fiber](spectral-equalizer-difference-fiber.md)
 
 ## Expansion
 
-Provide the chosen stable spectral-model comparison for addition, finite products and derived fibers. Ordinary products and strict kernels alone do not construct this homotopy fiber.
+Construct the natural comparison with the limit cone of the finite inverse tower, using its difference map in the stable category of spectra. Check the components on all fibers, including the empty target product when $n=0$.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Horizontal fiber calculation in the proof of Theorem II.4.10, p266; direct triangular-matrix derivation.
+- Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Princeton University Press, 1992 — [book](https://doi.org/10.1515/9781400882489), Definition A.5.14 and the preceding shift-map formula, §A.5.
+- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Remark 1.1.3.5.
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), proof of Theorem II.4.10, p. 266.

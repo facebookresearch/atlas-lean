@@ -17,4 +17,6 @@ A finite cofiber is a shifted finite fiber in spectra. Limits commute with these
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Discussion after diagram (1), p266: finite mod-p Moore smash commutes with homotopy fixed points; direct stable finite-limit derivation.
+- Jacob Lurie, *Higher Algebra*, September 2017 — [text](https://www.math.ias.edu/~lurie/papers/HA.pdf), Lemma 1.1.3.3 and Propositions 1.1.3.1, 1.1.3.4 and 1.1.4.1.
+- Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Princeton University Press, 1992 — [book](https://doi.org/10.1515/9781400882489), Theorem 5.2.1 (finite-spectrum duality).
+- Thomas Nikolaus and Peter Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), discussion after diagram (1), p. 266.

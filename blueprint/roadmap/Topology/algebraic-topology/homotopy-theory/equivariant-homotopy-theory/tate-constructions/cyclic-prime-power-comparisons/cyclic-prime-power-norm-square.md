@@ -4,7 +4,7 @@ For a prime $p$, $n\ge1$, and a $C_{p^n}$-action on $X$, the square with top map
 
 ## Proof sketch
 
-Use the relative norm with its fiber transport. The two composite norms agree through the diagonal construction; the stated square is the left square of the proof of Lemma II.4.1. No split action or product-group replacement is introduced.
+Use the relative norm with its fiber transport. The two composite norms agree through the diagonal construction; the stated square is the left square of the proof of Lemma II.4.1.
 
 ## Depends on
 
@@ -15,4 +15,4 @@ Use the relative norm with its fiber transport. The two composite norms agree th
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Lemma II.4.1 and its norm square, p261; Construction I.1.7, pp216–217.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Lemma II.4.1 and its norm square, p. 261; Construction I.1.7, pp. 216–217.

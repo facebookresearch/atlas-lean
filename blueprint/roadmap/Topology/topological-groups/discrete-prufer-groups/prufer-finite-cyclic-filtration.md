@@ -12,5 +12,5 @@ Equality of rational representatives modulo Z proves injectivity. Multiplication
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Finite subgroup system in Definition II.2.15(i), p256; Hatcher Example3F.2, p311.
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [checked source](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Examples3F.1–3, pp311–312, the localized integer and Prüfer colimits and their telescopes.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Finite subgroup system in Definition II.2.15(i), p. 256; Hatcher Example 3F.2, p. 311.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [published text](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Examples 3F.1–3, pp. 311–312, the localized integer and Prüfer colimits and their telescopes.

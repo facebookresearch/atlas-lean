@@ -19,4 +19,4 @@ Use the derived free-family comparison, then apply the collapse and fixed-point 
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.2.13 and the surrounding isotropy argument, p254; finite free-family construction recalled there.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.2.13 and the surrounding isotropy argument, p. 254; finite free-family construction recalled there.

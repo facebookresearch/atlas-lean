@@ -4,7 +4,7 @@ For a prime $p$, let $X\in\mathrm{Fun}(BC_{p^2},\mathrm{Sp})$ satisfy $\pi_iX=0$
 
 ## Proof sketch
 
-Compare the two sides of the quotient norm through bounded Postnikov sections. Finite Postnikov filtrations reduce the norm equivalence to Eilenberg–Mac Lane coefficients. Apply the existing arbitrary integral-coefficient orbit case. No filtered-colimit assertion for the composite orbit–Tate functor is used.
+By Lemma I.2.6(i) the source and target of the quotient norm are the limits of their evaluations on the bounded Postnikov truncations of $X$. On a bounded truncation, use exactness and the finite Postnikov filtration to reduce to Eilenberg–Mac Lane spectra; the norm is an equivalence there by Lemma I.2.7.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Compare the two sides of the quotient norm through bounded Postnikov sections. F
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Lemma I.2.1, p218, and its complete proof, p224.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Lemmas I.2.1, I.2.6(i), and I.2.7, pp. 218 and 222–224.

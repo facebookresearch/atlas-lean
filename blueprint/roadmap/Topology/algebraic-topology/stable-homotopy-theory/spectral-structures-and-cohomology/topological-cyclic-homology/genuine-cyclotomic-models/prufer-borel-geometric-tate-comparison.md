@@ -1,10 +1,10 @@
 # The naive geometric fixed points of Prüfer Borel completion are relative Tate
 
-For a prime $p$ and $Y\in\mathrm{Fun}(BC_{p^\infty},\mathrm{Sp})$, there is a natural equivalence $U\Phi^{C_p}\beta Y\simeq Y^{tC_p}$ with its residual $C_{p^\infty}/C_p$-action. This asserts a naive equivalence, not Borel completeness of $\Phi^{C_p}\beta Y$.
+For a prime $p$ and $Y\in\mathrm{Fun}(BC_{p^\infty},\mathrm{Sp})$, there is a natural equivalence $U\Phi^{C_p}\beta Y\simeq Y^{tC_p}$ with its residual $C_{p^\infty}/C_p$-action.
 
 ## Proof sketch
 
-Use the finite normal-subgroup Borel isotropy comparison in every finite component, retaining its quotient transport. The compatible comparisons assemble at the categorical inverse limit. Borel completeness of the geometric object requires an additional boundedness argument and is not part of this statement.
+Use the finite normal-subgroup Borel isotropy comparison in every finite component, retaining its quotient transport. The compatible comparisons assemble at the categorical inverse limit.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ Use the finite normal-subgroup Borel isotropy comparison in every finite compone
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.3.2 and complete construction, pp257–258.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.3.2 and complete construction, pp. 257–258.

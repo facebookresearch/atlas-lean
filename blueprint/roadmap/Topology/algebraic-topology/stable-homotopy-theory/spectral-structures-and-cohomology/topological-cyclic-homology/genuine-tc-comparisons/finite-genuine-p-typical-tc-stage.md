@@ -17,4 +17,4 @@ Take the finite equalizer in spectra. Use the coherent mixed squares for its tra
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Definition II.4.4, p263; finite-stage fiber discussion in Theorem II.4.10, pp265–266.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Definition II.4.4, p. 263; finite-stage fiber discussion in Theorem II.4.10, pp. 265–266.

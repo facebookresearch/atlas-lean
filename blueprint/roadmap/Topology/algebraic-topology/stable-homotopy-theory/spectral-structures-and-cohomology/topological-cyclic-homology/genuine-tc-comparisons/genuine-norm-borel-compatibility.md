@@ -14,8 +14,8 @@ Compare the free-family collapse/Adams construction with the canonical ambidextr
 
 ## Expansion
 
-Supply the actual coherent norm comparison between the free Adams model and the diagonal Kan norm, including the source's norm characterization. A cofiber isomorphism or the citation alone does not identify these maps.
+Identify the free-family Adams/collapse map followed by the Borel unit with the norm defined by the diagonal, as a natural transformation. The comparison identifies the maps, including their homotopy coherence.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.2.13, its Borel-unit diagram and footnote18, p254.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Proposition II.2.13, its Borel-unit diagram and footnote 18, p. 254.

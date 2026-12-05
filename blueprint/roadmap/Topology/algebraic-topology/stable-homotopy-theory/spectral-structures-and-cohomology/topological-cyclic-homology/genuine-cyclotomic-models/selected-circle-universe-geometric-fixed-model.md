@@ -4,7 +4,7 @@ For an orthogonal circle spectrum $X$, the complete circle universe $U$, and $r\
 
 ## Construction
 
-Evaluation in the representation-indexed point-set model and normal fixed points give the quotient action before taking the homotopy colimit. The O(m)-action comes from the trivial R^m factor. The representation structure maps give the evident orthogonal structure maps. This is the source's homotopy-colimit model, not the cellular prolongation model.
+Evaluation in the representation-indexed point-set model and normal fixed points give the quotient action before taking the homotopy colimit. The O(m)-action comes from the trivial R^m factor. The representation structure maps give the evident orthogonal structure maps.
 
 ## Depends on
 
@@ -16,8 +16,8 @@ Evaluation in the representation-indexed point-set model and normal fixed points
 
 ## Expansion
 
-Construct the actual Bousfield–Kan CGWH homotopy-colimit model with its continuous quotient action and orthogonal structure. Then compare its finite-family equivalence and composition maps. Finite-group formulas or a cellular-only normal-geometric model do not supply this whole-circle construction.
+Identify the orthogonal structure and the continuous quotient action on the Bousfield–Kan homotopy colimit in compactly generated weak Hausdorff spaces. Compare its finite-family equivalences and the normal-geometric composition maps.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Definition II.2.10, p252; extension following Definition II.2.15, p256; selected circle universe and composition, p258.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Definition II.2.10, p. 252; extension following Definition II.2.15, p. 256; selected circle universe and composition, p. 258.

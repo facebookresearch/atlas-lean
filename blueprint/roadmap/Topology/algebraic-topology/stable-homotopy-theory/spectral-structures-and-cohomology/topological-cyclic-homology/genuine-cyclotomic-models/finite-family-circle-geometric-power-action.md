@@ -18,8 +18,8 @@ Construct the normal geometric fixed-point functors in the selected point-set un
 
 ## Expansion
 
-Prove finite-family equivalence preservation and the full coherent circle geometric composition for the selected-universe model. Finite-group composition can be used after actual restriction; it does not by itself construct the whole-circle functors.
+Construct the geometric power functors in the selected circle universe, show that they preserve finite-family equivalences, and identify the coherent composition transformations for all positive integers.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked source](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Paragraph preceding Definition II.3.3, p258; finite geometric composition Proposition II.2.12, pp253–254.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published text](https://www.intlpress.com/site/pub/files/_fulltext/journals/acta/2018/0221/0002/ACTA-2018-0221-0002-a001.pdf), Paragraph preceding Definition II.3.3, p. 258; finite geometric composition Proposition II.2.12, pp. 253–254.
