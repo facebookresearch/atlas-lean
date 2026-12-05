@@ -14,8 +14,8 @@ module
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Order.Filter.AtTopBot.Basic
-public import MathlibExt.Order.FixedPoints.WellFoundedGT
 import Mathlib.Basic.Finite.Prod
+import MathlibExt.Order.FixedPoints.WellFoundedGT
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Order.OrderIsoNat
 
@@ -30,18 +30,18 @@ by the system exactly when no input is allowed at its last state, and an infinit
 satisfies the winning condition, here the generalized reactivity(1) (GR(1)) condition
 `⋀ᵢ GF pᵢ → ⋀ⱼ GF qⱼ` given by sets of states `p₁, …, pₘ` and `q₁, …, qₙ`.
 
-Main definitions:
+## Main definitions
 
 * `Cslib.Games.GameStructure`: game structures with initial and transition constraints.
 * `Cslib.Games.GR1Holds`: the GR(1) condition on an infinite sequence of states.
-* `GameStructure.Cpre`: the controllable predecessor.
+* `GameStructure.cpre`: the controllable predecessor.
 * `GameStructure.Strategy`, `Strategy.IsFinitePlay`, `Strategy.IsInfinitePlay`,
   `Strategy.WinsFrom` and `GameStructure.winningRegion`: strategies of the system with memory, the
   maximal plays compliant with them, and the states from which the system wins.
 * `GameStructure.gr1Fixpoint`: the nested fixpoint
   `νZ. ⋂ⱼ μY. ⋃ᵢ νX. ((qⱼ ∩ Cpre Z) ∪ Cpre Y ∪ (pᵢᶜ ∩ Cpre X))`.
 
-Main result:
+## Main results
 
 * `GameStructure.winningRegion_eq_gr1Fixpoint`: for a game structure with finitely many input and
   finitely many output valuations, and with `m, n ≥ 1`, the winning region of the system is the
@@ -85,7 +85,7 @@ allowed input $x$, the system then chooses an allowed output $y$, and the next s
 
 The source takes $X$ and $Y$ to be the sets of valuations of finitely many input variables and of
 finitely many output variables over finite domains, and includes the winning condition in the
-game structure; here $X$ and $Y$ are any types, and the winning condition is given separately.
+game structure; here $X$ and $Y$ are any sets, and the winning condition is given separately.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
@@ -105,6 +105,10 @@ $q_1, \dots, q_n$ (the guarantees) be sets of states. An infinite sequence of st
 $s_0, s_1, \dots$ satisfies the GR(1) condition
 $\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\, q_j$ when, if every $p_i$
 contains $s_k$ for infinitely many $k$, then every $q_j$ contains $s_k$ for infinitely many $k$.
+
+In the source, the $p_i$ and $q_j$ are Boolean formulas $J^e_i$ and $J^s_j$ over the variables of a
+finite game structure, that is, sets of its states; here the states form any set, and the $p_i$
+and $q_j$ are any sets of states.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. -/
@@ -134,15 +138,8 @@ private theorem gfp_subset_iterate_univ (f : Set α →o Set α) (k : ℕ) : f.g
 
 private theorem exists_notMem_iterate_of_notMem_gfp [Finite α] (f : Set α →o Set α) {a : α}
     (h : a ∉ f.gfp) : ∃ k, a ∉ f^[k] Set.univ := by
-  have hanti : Antitone fun k => f^[k] Set.univ :=
-    antitone_nat_of_succ_le fun k => by
-      rw [Function.iterate_succ_apply]
-      exact f.monotone.iterate k (Set.subset_univ _)
-  obtain ⟨K, hK⟩ := WellFoundedLT.antitone_chain_condition hanti
-  refine ⟨K, fun ha => h (f.le_gfp ?_ ha)⟩
-  have hfix := hK (K + 1) K.le_succ
-  rw [Function.iterate_succ_apply'] at hfix
-  exact hfix.le
+  obtain ⟨_, k, hk⟩ := OrderHom.lfp_eq_iSup_iterate_of_wellFoundedGT f.dual
+  exact ⟨k, fun ha => h (by rw [← show f.dual.lfp = f.gfp from rfl, ← hk]; exact ha)⟩
 
 end Iterate
 
@@ -150,12 +147,7 @@ end Iterate
 
 private theorem frequently_add_iff {P : ℕ → Prop} (k : ℕ) :
     (∃ᶠ l in atTop, P (l + k)) ↔ ∃ᶠ l in atTop, P l := by
-  simp only [frequently_atTop]
-  refine ⟨fun h a => ?_, fun h a => ?_⟩
-  · obtain ⟨b, hb, hP⟩ := h a
-    exact ⟨b + k, by omega, hP⟩
-  · obtain ⟨b, hb, hP⟩ := h (a + k)
-    exact ⟨b - k, by omega, by rwa [Nat.sub_add_cancel (by omega)]⟩
+  rw [← Filter.frequently_map (m := fun l => l + k), Filter.map_add_atTop_eq_nat]
 
 theorem GR1Holds.of_add {σ : Type*} {m n : ℕ} {p : Fin m → Set σ} {q : Fin n → Set σ}
     {π : ℕ → σ} (k : ℕ) (h : GR1Holds p q π) : GR1Holds p q fun l => π (l + k) := by
@@ -197,13 +189,15 @@ variable {X Y : Type u} (G : GameStructure X Y)
 is the set of states $s$ such that for every input $x$ allowed by $\rho_e$ at $s$ there is an
 output $y$ allowed by $\rho_s$ at $s$ after $x$ with $(x, y) \in S$.
 
+The source defines this operator for finite game structures; here the game structure may be any.
+
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.1 (the
-operator written there as a circled $1$). -/
-def Cpre (S : Set (X × Y)) : Set (X × Y) :=
+operator written there as a diamond inside a circle). -/
+def cpre (S : Set (X × Y)) : Set (X × Y) :=
   {s | ∀ x, G.ρe s x → ∃ y, G.ρs s x y ∧ (x, y) ∈ S}
 
-theorem cpre_mono : Monotone G.Cpre := fun _ _ h _ hs x hx =>
+theorem cpre_mono : Monotone G.cpre := fun _ _ h _ hs x hx =>
   let ⟨y, hy, hyS⟩ := hs x hx
   ⟨y, hy, h hyS⟩
 
@@ -212,6 +206,9 @@ initial memory value $m_0 \in M$ and a partial function $f$ that, given a memory
 state $s$ and an input $x$, may give a new memory value $m'$ and an output $y$, written
 $f(m, s, x) = (m', y)$; whenever $x$ is allowed at $s$ and $f(m, s, x) = (m', y)$, the output $y$
 is allowed at $s$ after $x$.
+
+The source defines strategies for finite game structures, with any memory domain; here the game
+structure may be any.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
@@ -238,8 +235,12 @@ memory value $m_0$ in a game structure. An infinite sequence of states $s_0, s_1
 infinite $f$-compliant play from a state $s$ if $s_0 = s$ and there are memory values
 $m_0, m_1, \dots$, starting with the initial one, such that for every $k$ the input of $s_{k+1}$
 is allowed at $s_k$ and $f(m_k, s_k, x_{k+1}) = (m_{k+1}, y_{k+1})$, where
-$s_{k+1} = (x_{k+1}, y_{k+1})$. As for the source's $s$-plays, a play from $s$ starts at $s$,
-and the initial constraints play no role.
+$s_{k+1} = (x_{k+1}, y_{k+1})$. Here $s$ may be any state, initial or not: the initial constraints
+play no role.
+
+In the source, a play is a maximal sequence of states that starts at an initial state, one
+satisfying $\theta_e$ and $\theta_s$, and in which each state is a successor of the one before; its
+winning region $W_s$ is defined through the plays from each state $s$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
@@ -247,17 +248,20 @@ def IsInfinitePlay (s : X × Y) (π : ℕ → X × Y) : Prop :=
   π 0 = s ∧ ∃ μ : ℕ → M, μ 0 = f.init ∧ ∀ i, f.Moves μ π i
 
 /-- **Finite play compliant with a strategy.** Let $f$ be a strategy of the system with initial
-memory value $m_0$ in a game structure, and let $k$ be a natural number. A sequence of states
-$s_0, \dots, s_k$ (the first $k + 1$ values of $\pi$) is a finite $f$-compliant play from a state
-$s$ if $s_0 = s$, there are memory values $m_0, \dots, m_k$, starting with the initial one, such
-that for every $l < k$ the input of $s_{l+1}$ is allowed at $s_l$ and
-$f(m_l, s_l, x_{l+1}) = (m_{l+1}, y_{l+1})$, where $s_{l+1} = (x_{l+1}, y_{l+1})$, and the play
-cannot go on at $s_k$: either no input is allowed at $s_k$, or the environment chooses an input
-allowed at $s_k$ that $f$ does not answer at $(m_k, s_k)$.
+memory value $m_0$ in a game structure, and let $k$ be a natural number. A finite sequence of
+states $s_0, \dots, s_k$ is a finite $f$-compliant play from a state $s$ if $s_0 = s$, there are
+memory values $m_0, \dots, m_k$, starting with the initial one, such that for every $l < k$ the
+input of $s_{l+1}$ is allowed at $s_l$ and $f(m_l, s_l, x_{l+1}) = (m_{l+1}, y_{l+1})$, where
+$s_{l+1} = (x_{l+1}, y_{l+1})$, and the play cannot go on at $s_k$: either no input is allowed at
+$s_k$, or the environment chooses an input allowed at $s_k$ that $f$ does not answer at
+$(m_k, s_k)$. So a finite play ends where no input is allowed, or where the environment chooses an
+allowed input that $f$ leaves unanswered, whether or not some output is allowed there. Here $s$ may
+be any state, initial or not: the initial constraints play no role.
 
-The source defines plays as maximal sequences of states, each a successor of the one before;
-since the environment moves first in each step, a play compliant with a partial strategy also
-ends when the environment chooses an allowed input that the strategy leaves unanswered.
+In the source, a play is a maximal sequence of states that starts at an initial state, one
+satisfying $\theta_e$ and $\theta_s$, and in which each state is a successor of the one before,
+where $(x', y')$ is a successor of $s$ when $x'$ is allowed at $s$ and $y'$ is allowed at $s$
+after $x'$; its winning region $W_s$ is defined through the plays from each state $s$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
@@ -272,6 +276,9 @@ $q_1, \dots, q_n$ be sets of states. A strategy $f$ of the system wins from a st
 GR(1) condition $\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\, q_j$ when every
 $f$-compliant play from $s$ is won by the system: every finite one ends at a state where no input
 is allowed, and every infinite one satisfies the GR(1) condition.
+
+In the source, the game structure is finite and its winning condition is a formula of linear
+temporal logic, here the GR(1) formula with Boolean formulas for the $p_i$ and $q_j$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Sections 2.3 and 3.2. -/
@@ -289,6 +296,8 @@ GR(1) condition $\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\,
 states $s$ from which some strategy of the system, with some memory domain, wins. The initial
 constraints $\theta_e$ and $\theta_s$ play no role here.
 
+The source defines this set for finite game structures.
+
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3 (the set
 written there as $W_s$). -/
@@ -299,13 +308,13 @@ def winningRegion : Set (X × Y) :=
 
 -- The innermost operator `X ↦ B ∪ (Pᶜ ∩ Cpre X)`.
 def innerStep (B P : Set (X × Y)) : Set (X × Y) →o Set (X × Y) where
-  toFun S := B ∪ (Pᶜ ∩ G.Cpre S)
+  toFun S := B ∪ (Pᶜ ∩ G.cpre S)
   monotone' _ _ h := Set.union_subset_union_right _
     (Set.inter_subset_inter_right _ (G.cpre_mono h))
 
 -- The middle operator `Y ↦ ⋃ᵢ νX. ((qⱼ ∩ Cpre Z) ∪ Cpre Y ∪ (pᵢᶜ ∩ Cpre X))`.
 def middleStep (Z : Set (X × Y)) (j : Fin n) : Set (X × Y) →o Set (X × Y) where
-  toFun S := ⋃ i, OrderHom.gfp (G.innerStep (q j ∩ G.Cpre Z ∪ G.Cpre S) (p i))
+  toFun S := ⋃ i, OrderHom.gfp (G.innerStep (q j ∩ G.cpre Z ∪ G.cpre S) (p i))
   monotone' _ _ h := Set.iUnion_mono fun _ => OrderHom.gfp.monotone fun _ =>
     Set.union_subset_union_left _ (Set.union_subset_union_right _ (G.cpre_mono h))
 
@@ -325,6 +334,10 @@ $$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap
 
 where $\mathrm{Cpre}$ is the controllable predecessor, $\mu$ and $\nu$ are the least and greatest
 fixed points of monotone maps on sets of states, and $p_i^{c}$ is the complement of $p_i$.
+
+In the source, the game structure is finite, and $\mu$ and $\nu$ are the limits of the iterations
+from the empty set and from the set of all states, which there are the least and greatest fixed
+points.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. Its
@@ -445,7 +458,7 @@ theorem WinsFrom.withInit {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : �
 -- winning region.
 theorem WinsFrom.mem_cpre_winningRegion {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ}
     {π : ℕ → X × Y} {μ : ℕ → M} (h : f.Reaches s k π μ) :
-    π k ∈ G.Cpre (G.winningRegion p q) := by
+    π k ∈ G.cpre (G.winningRegion p q) := by
   intro x hx
   obtain ⟨m', y, hmove⟩ := hf.exists_move h hx
   have hw := hf.withInit (h.snoc hx hmove)
@@ -464,7 +477,7 @@ private def ystage (Z : Set (X × Y)) (j : Fin n) (r : ℕ) : Set (X × Y) :=
 
 -- The greatest fixed points `νX` whose union is `Y_(r+1)`.
 private def xset (Z : Set (X × Y)) (j : Fin n) (r : ℕ) (i : Fin m) : Set (X × Y) :=
-  OrderHom.gfp (G.innerStep (q j ∩ G.Cpre Z ∪ G.Cpre (G.ystage p q Z j r)) (p i))
+  OrderHom.gfp (G.innerStep (q j ∩ G.cpre Z ∪ G.cpre (G.ystage p q Z j r)) (p i))
 
 private theorem ystage_succ (Z : Set (X × Y)) (j : Fin n) (r : ℕ) :
     G.ystage p q Z j (r + 1) = ⋃ i, G.xset p q Z j r i := by
@@ -481,8 +494,8 @@ private theorem xset_subset_ystage (Z : Set (X × Y)) (j : Fin n) (r : ℕ) (i :
   exact Set.subset_iUnion (G.xset p q Z j r) i
 
 private theorem xset_eq (Z : Set (X × Y)) (j : Fin n) (r : ℕ) (i : Fin m) :
-    G.xset p q Z j r i = (q j ∩ G.Cpre Z ∪ G.Cpre (G.ystage p q Z j r)) ∪
-      ((p i)ᶜ ∩ G.Cpre (G.xset p q Z j r i)) :=
+    G.xset p q Z j r i = (q j ∩ G.cpre Z ∪ G.cpre (G.ystage p q Z j r)) ∪
+      ((p i)ᶜ ∩ G.cpre (G.xset p q Z j r i)) :=
   ((G.innerStep _ (p i)).map_gfp).symm
 
 -- `s` lies in the inner set with index `k`, read as the pair `(k / m, k % m)`.
@@ -558,8 +571,8 @@ open Classical in
 -- The set the system's move leads into from `s` with counter `c`.
 private noncomputable def target (hm : 0 < m) (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ)
     (s : X × Y) : Set (X × Y) :=
-  if s ∈ q (gIdx hn c) ∩ G.Cpre Z then Z
-  else if s ∈ G.Cpre (G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)) then
+  if s ∈ q (gIdx hn c) ∩ G.cpre Z then Z
+  else if s ∈ G.cpre (G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)) then
     G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)
   else G.xset p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)
     ⟨G.idx p q hm Z (gIdx hn c) s % m, Nat.mod_lt _ hm⟩
@@ -567,7 +580,7 @@ private noncomputable def target (hm : 0 < m) (hn : 0 < n) (Z : Set (X × Y)) (c
 open Classical in
 -- The counter after the move: it goes up exactly when the guarantee is reached.
 private noncomputable def newMem (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ) (s : X × Y) : ℕ :=
-  if s ∈ q (gIdx hn c) ∩ G.Cpre Z then c + 1 else c
+  if s ∈ q (gIdx hn c) ∩ G.cpre Z then c + 1 else c
 
 open Classical in
 -- The system's strategy: a counter whose value modulo `n` is the guarantee pursued.
@@ -602,10 +615,10 @@ private theorem newMem_eq (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ) (s : X × Y)
 private theorem mem_cpre_target [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
     {Z : Set (X × Y)} (hZ : Z ⊆ G.outerStep p q Z) {c : ℕ} {s : X × Y}
     (hs : s ∈ OrderHom.lfp (G.middleStep p q Z (gIdx hn c))) :
-    s ∈ G.Cpre (G.target p q hm hn Z c s) ∧ G.target p q hm hn Z c s ⊆
+    s ∈ G.cpre (G.target p q hm hn Z c s) ∧ G.target p q hm hn Z c s ⊆
       OrderHom.lfp (G.middleStep p q Z (gIdx hn (G.newMem q hn Z c s))) := by
   classical
-  by_cases hA : s ∈ q (gIdx hn c) ∩ G.Cpre Z
+  by_cases hA : s ∈ q (gIdx hn c) ∩ G.cpre Z
   · have ht : G.target p q hm hn Z c s = Z := ite_eq_left hA
     have hc : G.newMem q hn Z c s = c + 1 := ite_eq_left hA
     rw [ht, hc]
@@ -615,7 +628,7 @@ private theorem mem_cpre_target [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
     have hmem := G.hasIdx_idx p q hm hs
     simp only [HasIdx] at hmem
     rw [xset_eq] at hmem
-    by_cases hB : s ∈ G.Cpre (G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m))
+    by_cases hB : s ∈ G.cpre (G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m))
     · have ht : G.target p q hm hn Z c s =
           G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m) := by
         rw [target, ite_eq_right hA, ite_eq_left hB]
@@ -687,7 +700,7 @@ private theorem winsFrom_gr1Strategy [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 
       have hnew : G.newMem q hn Z (c l) (π l) = c l + 1 := by
         rw [← (hstep l).2]
         exact hcl1.trans (by rw [hcl])
-      have hA : π l ∈ q (gIdx hn (c l)) ∩ G.Cpre Z := by
+      have hA : π l ∈ q (gIdx hn (c l)) ∩ G.cpre Z := by
         by_contra hA
         have : G.newMem q hn Z (c l) (π l) = c l := ite_eq_right hA
         omega
@@ -707,9 +720,9 @@ private theorem winsFrom_gr1Strategy [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 
         have h3 := hN K
         omega
       set j := gIdx hn (c K) with hjdef
-      have hnA : ∀ l, K ≤ l → π l ∉ q j ∩ G.Cpre Z := by
+      have hnA : ∀ l, K ≤ l → π l ∉ q j ∩ G.cpre Z := by
         intro l hl hA
-        have hA' : π l ∈ q (gIdx hn (c l)) ∩ G.Cpre Z := by rw [hconst l hl]; exact hA
+        have hA' : π l ∈ q (gIdx hn (c l)) ∩ G.cpre Z := by rw [hconst l hl]; exact hA
         have h1 : G.newMem q hn Z (c l) (π l) = c l + 1 := ite_eq_left hA'
         have h2 := (hstep l).2
         have h3 := hconst (l + 1) (by omega)
@@ -722,12 +735,12 @@ private theorem winsFrom_gr1Strategy [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 
         rwa [hcK l] at this
       set e : ℕ → ℕ := fun l => G.idx p q hm Z j (π (K + l)) with hedef
       have he : ∀ l, e (l + 1) ≤ e l ∧
-          (π (K + l) ∈ G.Cpre (G.ystage p q Z j (e l / m)) → e (l + 1) < e l) := by
+          (π (K + l) ∈ G.cpre (G.ystage p q Z j (e l / m)) → e (l + 1) < e l) := by
         intro l
         have hA := hnA (K + l) (by omega)
         have hmem := (hstep (K + l)).1
         rw [hcK l] at hmem
-        by_cases hB : π (K + l) ∈ G.Cpre (G.ystage p q Z j (e l / m))
+        by_cases hB : π (K + l) ∈ G.cpre (G.ystage p q Z j (e l / m))
         · have ht : G.target p q hm hn Z (c K) (π (K + l)) = G.ystage p q Z j (e l / m) := by
             rw [target, ite_eq_right hA, ite_eq_left hB]
           rw [ht] at hmem
@@ -746,7 +759,7 @@ private theorem winsFrom_gr1Strategy [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 
           have h1 := hL0 (l + 1) (by omega)
           have h2 := hL0 l hl
           omega
-        have hnB : π (K + l) ∉ G.Cpre (G.ystage p q Z j (e l / m)) := fun hB => by
+        have hnB : π (K + l) ∉ G.cpre (G.ystage p q Z j (e l / m)) := fun hB => by
           have := (he l).2 hB
           omega
         have hmem := G.hasIdx_idx p q hm (hinvK l)
@@ -784,8 +797,9 @@ open Classical in
 private noncomputable def erank (h : Set (X × Y) →o Set (X × Y)) (t : X × Y) : ℕ :=
   if hk : ∃ k, t ∉ h^[k] Set.univ then Nat.find hk else 0
 
--- Outside `νX. (B ∪ (Pᶜ ∩ Cpre X))` and outside `P`, the environment has an input after which
--- every allowed output stays outside and lowers the rank.
+-- With finitely many input and output valuations: outside `νX. (B ∪ (Pᶜ ∩ Cpre X))` and outside
+-- `P`, the environment has an input after which every allowed output stays outside and lowers
+-- the rank.
 private theorem erank_step [Finite X] [Finite Y] {B P : Set (X × Y)} {t : X × Y}
     (ht : t ∉ OrderHom.gfp (G.innerStep B P)) (htP : t ∉ P) :
     ∃ x, G.ρe t x ∧ ∀ y, G.ρs t x y → (x, y) ∉ OrderHom.gfp (G.innerStep B P) ∧
@@ -800,8 +814,8 @@ private theorem erank_step [Finite X] [Finite Y] {B P : Set (X × Y)} {t : X × 
   obtain ⟨k1, hk1⟩ := Nat.exists_eq_add_one_of_ne_zero hk0
   have hnot := Nat.find_spec hk
   rw [hk1, Function.iterate_succ_apply'] at hnot
-  have hnc : t ∉ G.Cpre ((G.innerStep B P)^[k1] Set.univ) := fun hc => hnot (Or.inr ⟨htP, hc⟩)
-  simp only [Cpre, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hnc
+  have hnc : t ∉ G.cpre ((G.innerStep B P)^[k1] Set.univ) := fun hc => hnot (Or.inr ⟨htP, hc⟩)
+  simp only [cpre, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hnc
   obtain ⟨x, hx, hall⟩ := hnc
   refine ⟨x, hx, fun y hy => ⟨fun hmem => hall y hy (gfp_subset_iterate_univ _ k1 hmem), ?_⟩⟩
   have hk' : ∃ k, (x, y) ∉ (G.innerStep B P)^[k] Set.univ := ⟨k1, hall y hy⟩
@@ -812,9 +826,9 @@ private theorem erank_step [Finite X] [Finite Y] {B P : Set (X × Y)} {t : X × 
     rw [erank, dite_eq_left hk, hk1]
   omega
 
--- The winning region is a post-fixed point of the outer operator (with at least one assumption):
--- for each guarantee `j`, each state of the winning region lies in the least fixed point `μY`
--- built from the winning region.
+-- For a game structure with finitely many input and output valuations and at least one
+-- assumption, the winning region is a post-fixed point of the outer operator: for each guarantee
+-- `j`, each state of the winning region lies in the least fixed point `μY` built from it.
 theorem winningRegion_subset_outerStep [Finite X] [Finite Y] (hm : 0 < m) :
     G.winningRegion p q ⊆ G.outerStep p q (G.winningRegion p q) := by
   classical
@@ -824,11 +838,11 @@ theorem winningRegion_subset_outerStep [Finite X] [Finite Y] (hm : 0 < m) :
   set W := G.winningRegion p q
   set L := OrderHom.lfp (G.middleStep p q W j) with hLdef
   set h : Fin m → (Set (X × Y) →o Set (X × Y)) := fun i =>
-    G.innerStep (q j ∩ G.Cpre W ∪ G.Cpre L) (p i) with hhdef
+    G.innerStep (q j ∩ G.cpre W ∪ G.cpre L) (p i) with hhdef
   have hNL : ∀ i, OrderHom.gfp (h i) ⊆ L := fun i t ht => by
     rw [hLdef, ← OrderHom.map_lfp]
     exact Set.mem_iUnion.2 ⟨i, ht⟩
-  have hB : ∀ i t, t ∉ OrderHom.gfp (h i) → t ∉ q j ∩ G.Cpre W ∧ t ∉ G.Cpre L := by
+  have hB : ∀ i t, t ∉ OrderHom.gfp (h i) → t ∉ q j ∩ G.cpre W ∧ t ∉ G.cpre L := by
     intro i t ht
     rw [← OrderHom.map_gfp] at ht
     exact ⟨fun h1 => ht (Or.inl (Or.inl h1)), fun h1 => ht (Or.inl (Or.inr h1))⟩
@@ -846,7 +860,7 @@ theorem winningRegion_subset_outerStep [Finite X] [Finite Y] (hm : 0 < m) :
     change t ∉ OrderHom.gfp (h (ph cnt)) at ht
     by_cases htp : t ∈ p (ph cnt)
     · have hnc := (hB _ t ht).2
-      simp only [Cpre, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hnc
+      simp only [cpre, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hnc
       obtain ⟨x, hx, hall⟩ := hnc
       have hx' : G.ρe (π k) x := by rw [hπk]; exact hx
       obtain ⟨m', y, hmove⟩ := hf.exists_move hr hx'
@@ -969,10 +983,11 @@ it is finite and no input is allowed at its last state, or infinite and satisfie
 condition.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2, Lemma 2
-(cited there from N. Piterman, A. Pnueli and Y. Sa'ar, VMCAI 2006), stated there for the vector
-form of Equation (3); the form with a single variable $Z$ is the translation that its footnote 5
-gives, and its Figure 1 iterates a single set variable $Z$. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2, Lemma 2,
+which the source cites from Y. Kesten, N. Piterman and A. Pnueli, "Bridging the gap between fair
+simulation and trace inclusion", *Information and Computation* 200(1):36–61, 2005, and states for
+the vector form of Equation (3); the form with a single variable $Z$ is the translation that its
+footnote 5 gives, and its Figure 1 iterates a single set variable $Z$. -/
 theorem winningRegion_eq_gr1Fixpoint [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n) :
     G.winningRegion p q = G.gr1Fixpoint p q := by
   refine (OrderHom.le_gfp _ (G.winningRegion_subset_outerStep p q hm)).antisymm ?_
