@@ -10,7 +10,7 @@ module
 
 import Mathlib.Algebra.Homology.Embedding.Extend
 import Mathlib.Algebra.Homology.HomotopyCofiber
-import Mathlib.Algebra.Category.ModuleCat.Limits
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 meta import Mathlib.Tactic.NormNum
 meta import Lean.Elab.Tactic.Omega
 
