@@ -75,19 +75,22 @@ lemma pcl_lengthSum_le_peierlsBound (d : ℕ) (β : ℝ) (hx : peierlsRatio d β
     ∑ ℓ ∈ T, (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * Real.exp (-(2 * β) * (ℓ : ℝ)) ≤ peierlsBound d β :=
   Summable.sum_le_tsum T (fun ℓ _ => by positivity) (pcl_summable_peierlsSummand d β hx)
 
+/-- If at most `count ℓ` elements `K ∈ S` have `len K = ℓ`, and `f` is nonnegative, then
+`∑ K ∈ S, f (len K) ≤ ∑ ℓ ∈ S.image len, count ℓ * f ℓ`. -/
+private lemma pcl_sum_comp_le_sum_image_mul {α : Type*} (S : Finset α) (len : α → ℕ)
+    (f : ℕ → ℝ) (hf : ∀ ℓ, 0 ≤ f ℓ) (count : ℕ → ℝ)
+    (hcount : ∀ ℓ, ((S.filter (fun K => len K = ℓ)).card : ℝ) ≤ count ℓ) :
+    ∑ K ∈ S, f (len K) ≤ ∑ ℓ ∈ S.image len, count ℓ * f ℓ := by
+  rw [Finset.sum_comp f len]
+  refine Finset.sum_le_sum (fun ℓ _ => ?_)
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (hcount ℓ) (hf ℓ)
+
 lemma pcl_clusterSum_le_lengthSum {α : Type*} [DecidableEq α] (S : Finset α) (len : α → ℕ)
     (c : ℝ) (hc : 0 ≤ c) (count : ℕ → ℝ)
     (hcount : ∀ ℓ, ((S.filter (fun K => len K = ℓ)).card : ℝ) ≤ count ℓ) :
-    ∑ K ∈ S, c ^ (len K) ≤ ∑ ℓ ∈ S.image len, count ℓ * c ^ ℓ := by
-  have hmaps : ∀ K ∈ S, len K ∈ S.image len := fun K hK => Finset.mem_image_of_mem len hK
-  rw [← Finset.sum_fiberwise_of_maps_to hmaps (fun K => c ^ (len K))]
-  refine Finset.sum_le_sum (fun ℓ _ => ?_)
-  have hinner : ∑ K ∈ S.filter (fun K => len K = ℓ), c ^ (len K)
-      = ((S.filter (fun K => len K = ℓ)).card : ℝ) * c ^ ℓ := by
-    rw [Finset.sum_congr rfl (fun K hK => by rw [(Finset.mem_filter.mp hK).2])]
-    rw [Finset.sum_const, nsmul_eq_mul]
-  rw [hinner]
-  exact mul_le_mul_of_nonneg_right (hcount ℓ) (by positivity)
+    ∑ K ∈ S, c ^ (len K) ≤ ∑ ℓ ∈ S.image len, count ℓ * c ^ ℓ :=
+  pcl_sum_comp_le_sum_image_mul S len (fun ℓ => c ^ ℓ) (fun ℓ => pow_nonneg hc ℓ) count hcount
 
 /-! ## A. Counting connected contours -/
 
@@ -106,22 +109,10 @@ lemma pcl_connectedContourCountBound_of_count (n : ℕ) (β : ℝ)
   unfold ConnectedContourCountBound
   let S : Finset (Finset (Site d)) := connClusterFamily (d := d) n
   let len : Finset (Site d) → ℕ := fun K => contourLen (↑K) (bondFinsetTouch d n)
-  let c : ℝ := Real.exp (-(2 * β))
   change ∑ K ∈ S, Real.exp (-(2 * β) * (len K : ℝ)) ≤ peierlsBound d β
-  have hrw : ∀ K ∈ S, Real.exp (-(2 * β) * (len K : ℝ)) = c ^ (len K) := fun K _ => by
-    change Real.exp (-(2 * β) * (len K : ℝ)) = Real.exp (-(2 * β)) ^ (len K)
-    rw [pcl_contourEnergy_eq_pow]
-  rw [Finset.sum_congr rfl hrw]
-  have hgroup := pcl_clusterSum_le_lengthSum (α := Finset (Site d)) S len c (Real.exp_pos _).le
-    (fun ℓ => (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ) (fun ℓ => hCount ℓ)
+  have hgroup := pcl_sum_comp_le_sum_image_mul S len (fun ℓ => Real.exp (-(2 * β) * (ℓ : ℝ)))
+    (fun ℓ => (Real.exp_pos _).le) (fun ℓ => (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ) (fun ℓ => hCount ℓ)
   refine le_trans hgroup ?_
-  have hpeierls : ∑ ℓ ∈ S.image len, (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * c ^ ℓ
-      = ∑ ℓ ∈ S.image len, (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * Real.exp (-(2 * β) * (ℓ : ℝ)) :=
-    Finset.sum_congr rfl (fun ℓ _ => by
-      change (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * Real.exp (-(2 * β)) ^ ℓ
-        = (ℓ : ℝ) * (2 * d : ℝ) ^ ℓ * Real.exp (-(2 * β) * (ℓ : ℝ))
-      rw [pcl_summand_eq])
-  rw [hpeierls]
   exact pcl_lengthSum_le_peierlsBound d β hx (S.image len)
 
 lemma pcl_exists_beta_ratio_lt_one (d : ℕ) :

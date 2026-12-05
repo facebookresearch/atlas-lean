@@ -8,7 +8,7 @@ $$u_t=\varepsilon du_{xx}+\varepsilon F(n)u,\qquad v_t=\varepsilon dv_{xx}+(1-\v
 
 $$M=\{(u,v):\alpha v=F(u+v)(u+v)\},$$
 
-which is the graph of a differentiable function $v_\alpha$ on $[0,1]$ with $v_\alpha(1)=0$. If $\alpha<1$ it starts at $(0,v_\alpha^*)$ where $F(v^*_\alpha)=\alpha$; if $\alpha\ge 1$ it starts at $(0,0)$. Moreover $\alpha_1>\alpha_2$ implies $v_{\alpha_1}(u)<v_{\alpha_2}(u)$ for $u\in(0,1)$, and the total density $n(u)=u+v_\alpha(u)$ is strictly increasing along $M$. On the slow time scale $\tau=\varepsilon t$ the stem cells obey the Fisher–KPP-type equation
+which, over $0\le u\le 1$ and apart from the trivial state $(0,0)$ when $\alpha<1$, is the graph of a function $v_\alpha$ with $v_\alpha(1)=0$, differentiable on $[0,1]$ if $\alpha\ne 1$ and on $(0,1]$ if $\alpha=1$. If $\alpha<1$ it starts at $(0,v_\alpha^*)$ where $F(v^*_\alpha)=\alpha$; if $\alpha\ge 1$ it starts at $(0,0)$. Moreover $\alpha_1>\alpha_2$ implies $v_{\alpha_1}(u)<v_{\alpha_2}(u)$ for $u\in(0,1)$, and the total density $n(u)=u+v_\alpha(u)$ is strictly increasing along $M$. On the slow time scale $\tau=\varepsilon t$ the stem cells obey the Fisher–KPP-type equation
 
 $$u_\tau=du_{xx}+F\bigl(u+v_\alpha(u)\bigr)u .$$
 
@@ -17,6 +17,12 @@ $$u_\tau=du_{xx}+F\bigl(u+v_\alpha(u)\bigr)u .$$
 $$\sigma^*=\begin{cases}2\sqrt{d\alpha},&0<\alpha<1,\\ 2\sqrt d,&\alpha\ge 1.\end{cases}$$
 
 So the invasion speed increases with the death rate of non-stem cells up to $\alpha=1$, and the two branches join continuously.
+
+## Remarks
+
+Shyntar et al. introduce the slow manifold as the set of nontrivial steady states of the fast system and write it as $M$ (their (6)); as a formula it also contains the trivial state $(0,0)$, so for $\alpha<1$ it has the two points $(0,0)$ and $(0,v^*_\alpha)$ over $u=0$, and their Lemma 1, item 1, which writes it as a graph over $0\le u\le 1$, holds for $\alpha<1$ once $(0,0)$ is removed, and as written for $\alpha\ge 1$, where by their item 3 it connects to $(0,0)$ (derived).
+
+Shyntar et al. (Lemma 1, item 2) state for every $\alpha>0$ that the graph $v_\alpha$ is differentiable on $[0,1]$. For $\alpha=1$ it is not differentiable at $u=0$ (derived): for $F(n)=(1-n)^+$ and $\alpha=1$, $v_1(u)=\sqrt u-u$ on $[0,1]$, whose difference quotient at $0$ tends to $+\infty$. The source itself finds $\lim_{u\to 0}v_1'(u)=+\infty$ in the proof of its Lemma 3, where it calls $\alpha=1$ a limiting case.
 
 ## Expansion
 

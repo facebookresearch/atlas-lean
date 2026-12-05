@@ -59,28 +59,16 @@ theorem hasSum_gaussian_laplace_mellin {s z : ℂ} (hs : 0 < s.re) :
         fun t : ℝ => t ^ (s.re - 1) * Real.exp (-(t ^ 2) / 2) * Real.exp (‖z‖ * t) :=
       funext fun t => (hBsum t).tsum_eq
     rw [htotal]
-    have hmajorant : IntegrableOn (fun t : ℝ =>
-        Real.exp (‖z‖ ^ 2) * (t ^ (s.re - 1) * Real.exp (-(1 / 4) * t ^ 2))) (Ioi 0) := by
-      exact (integrableOn_rpow_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 4)
-        (show -1 < s.re - 1 by linarith)).const_mul (Real.exp (‖z‖ ^ 2))
-    refine hmajorant.mono' ?_ ?_
-    · have hg : Measurable (fun t : ℝ => Real.exp (-(t ^ 2) / 2)) := by fun_prop
-      have hl : Measurable (fun t : ℝ => Real.exp (‖z‖ * t)) := by fun_prop
-      exact (((measurable_id'.pow measurable_const).mul hg).mul hl).aestronglyMeasurable
-    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-      have hnonneg : 0 ≤ t ^ (s.re - 1) * Real.exp (-(t ^ 2) / 2) * Real.exp (‖z‖ * t) :=
-        mul_nonneg (mul_nonneg (Real.rpow_nonneg ht.le _) (Real.exp_pos _).le) (Real.exp_pos _).le
-      rw [Real.norm_eq_abs, abs_of_nonneg hnonneg]
-      have hquadratic : -(t ^ 2) / 2 + ‖z‖ * t ≤ ‖z‖ ^ 2 - t ^ 2 / 4 := by
-        nlinarith [sq_nonneg (t / 2 - ‖z‖)]
-      calc
-        t ^ (s.re - 1) * Real.exp (-(t ^ 2) / 2) * Real.exp (‖z‖ * t) =
-            t ^ (s.re - 1) * Real.exp (-(t ^ 2) / 2 + ‖z‖ * t) := by rw [Real.exp_add]; ring
-        _ ≤ t ^ (s.re - 1) * Real.exp (‖z‖ ^ 2 - t ^ 2 / 4) :=
-          mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hquadratic) (Real.rpow_nonneg ht.le _)
-        _ = _ := by
-          rw [show ‖z‖ ^ 2 - t ^ 2 / 4 = ‖z‖ ^ 2 + -(1 / 4) * t ^ 2 by ring, Real.exp_add]
-          ring
+    -- The real majorant is the norm of the tilted Gaussian Mellin integrand at `Re s`, tilt `-‖z‖`.
+    have htilted : MellinConvergent
+        (fun t : ℝ => exp (-(t : ℂ) ^ 2 / 2 - (-(‖z‖ : ℂ)) * (t : ℂ))) (s.re : ℂ) :=
+      mellinConvergent_gaussian_laplace (by simpa using hs)
+    refine htilted.norm.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hre : (-(t : ℂ) ^ 2 / 2 - (-(‖z‖ : ℂ)) * (t : ℂ)).re = -(t ^ 2) / 2 + ‖z‖ * t := by
+      simp [pow_two, mul_re]
+    rw [smul_eq_mul, norm_mul, norm_cpow_eq_rpow_re_of_pos ht, norm_exp, hre, sub_re, one_re,
+      ofReal_re, Real.exp_add, mul_assoc]
   have hnorm (n : ℕ) (t : ℝ) (ht : 0 < t) : ‖F n t‖ = B n t := by
     have hp : ‖(t : ℂ) ^ (s - 1)‖ = t ^ (s.re - 1) := by
       simpa only [sub_re, one_re] using norm_cpow_eq_rpow_re_of_pos ht (s - 1)
