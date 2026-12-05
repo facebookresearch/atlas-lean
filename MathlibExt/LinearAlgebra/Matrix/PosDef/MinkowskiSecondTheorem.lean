@@ -56,7 +56,9 @@ variable {v : Fin g → Fin g → ℤ}
 /-- **Minkowski's second theorem, weak form**, for a positive definite form on `ℤ^g`. Let `Y` be a
 real symmetric positive definite `g × g` matrix, `Q(x) = ᵗx Y x`, and `v₁, …, v_g` greedy
 successive minima vectors of `Q` (`Matrix.IsGreedyMinima`), with `λ_k = Q(v_k)`. Then
+
 $$\lambda_1 \lambda_2 \cdots \lambda_g \le g^g \det Y.$$
+
 This is Regev's Theorem 3, `(∏ λ_i(Λ)) ^ (1/n) ≤ √n (det Λ) ^ (1/n)`, squared, for the lattice
 `ℤ^g` with the norm `√Q`, with the greedy minima in place of the successive minima.
 
@@ -232,6 +234,7 @@ namespace PosDef
 
 /-- **Minkowski's second theorem, weak form**, for the greedy successive minima of a real positive
 definite `g × g` matrix `Y` (`Matrix.PosDef.succMin`):
+
 $$\lambda_1 \lambda_2 \cdots \lambda_g \le g^g \det Y.$$
 
 Source: O. Regev, *Lattices in computer science*, lecture notes, Tel Aviv University, Fall 2004,

@@ -17,7 +17,11 @@ first arm's law, a constant policy (its action law is a point mass, and its regr
 table where its arm is best), the uniform policy on two arms over two rounds (its expected reward
 is the average of the arms' total rewards, its regret is half the gap between them, and it is `1`
 on the table where one arm always pays `1` and the other `0`), and an adaptive policy whose regret
-is negative on a two-round table.
+is negative on a two-round table. Checks of the product formula: on every two-armed table, the
+uniform policy gives each arm sequence of `n` rounds the mass `(1/2)^n`, and its marginal on the
+first `m ≤ n` arms gives each sequence of `m` arms the mass `(1/2)^m`; on the two-round table of
+the adaptive policy, the formula gives its two arm sequences starting with arm `0` the masses `1`
+and `0`.
 -/
 
 namespace CSLibExtTest.MachineLearning.Bandit.Adversarial
@@ -142,5 +146,35 @@ is `-1`. The regret against an oblivious adversary can be negative. -/
 example : regret switchPolicy switchTable = -1 := by
   rw [regret, actionLaw_switchPolicy, expect_pure, sup'_univ_fin_two]
   norm_num [switchTable]
+
+/-! ## The product formula -/
+
+/-- On every two-armed reward table, the uniform policy gives each arm sequence of `n` rounds the
+mass `(1/2)^n`. -/
+example {n : ℕ} (x : Fin n → Fin 2 → ℝ) (a : Fin n → Fin 2) :
+    actionLaw uniformPolicy x a = 2⁻¹ ^ n := by
+  rw [(actionLaw_eq_prod uniformPolicy x).1]
+  simp [uniformPolicy]
+
+/-- On every two-armed reward table of `n` rounds and for every `m ≤ n`, the marginal of the
+uniform policy's action law on the first `m` arms gives each sequence of `m` arms the mass
+`(1/2)^m`. -/
+example {n m : ℕ} (hm : m ≤ n) (x : Fin n → Fin 2 → ℝ) (b : Fin m → Fin 2) :
+    (actionLaw uniformPolicy x).map (Fin.take m hm) b = 2⁻¹ ^ m := by
+  rw [((actionLaw_eq_prod uniformPolicy x).2.2 m hm).2]
+  simp [uniformPolicy]
+
+/-- On `switchTable`, the product formula gives the arm sequence `(0, 1)` the mass `1`: the first
+factor is the probability of arm `0` in the first round, and the second that of arm `1` after the
+reward `1` observed on arm `0`. -/
+example : actionLaw switchPolicy switchTable ![0, 1] = 1 := by
+  rw [(actionLaw_eq_prod switchPolicy switchTable).1]
+  simp [Fin.prod_univ_two, switchPolicy, switchTable, Fin.take]
+
+/-- On `switchTable`, the product formula gives the arm sequence `(0, 0)` the mass `0`, as the
+policy switches to arm `1` after observing the reward `1`. -/
+example : actionLaw switchPolicy switchTable ![0, 0] = 0 := by
+  rw [(actionLaw_eq_prod switchPolicy switchTable).1]
+  simp [Fin.prod_univ_two, switchPolicy, switchTable, Fin.take]
 
 end CSLibExtTest.MachineLearning.Bandit.Adversarial

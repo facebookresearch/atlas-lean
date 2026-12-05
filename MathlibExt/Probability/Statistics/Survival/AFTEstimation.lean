@@ -195,9 +195,11 @@ theorem logLinearLaw_Ioi (μ₀ : Measure ℝ) (η : ℝ) {σ : ℝ} (hσ : 0 < 
 
 /-! ### The censored likelihood -/
 
-/-- The likelihood contribution of one observation `(y, δ)` with linear predictor `η` and scale
-`σ`: the density `f₀(z) / σ` of `log T` at `y` for an observed failure (`δ = true`) and the
-survival `S₀(z)` for a censored one, where `z = (y - η) / σ` is the standardized residual. -/
+/-- The likelihood contribution of one observation `(y, δ)` with linear predictor `η` and any
+real scale `σ`, for real functions `f₀` and `S₀` (in the model, the error density and the error
+survival): `f₀(z) / σ` for an observed failure (`δ = true`), in the model the density of `log T`
+at `y`, and `S₀(z)` for a censored one, where `z = (y - η) / σ` is the standardized residual.
+Division by zero gives `0`, so for `σ = 0` one has `z = 0` and the failure contribution is `0`. -/
 def likContrib (f₀ S₀ : ℝ → ℝ) (σ η y : ℝ) (δ : Bool) : ℝ :=
   if δ then f₀ ((y - η) / σ) / σ else S₀ ((y - η) / σ)
 
@@ -230,8 +232,10 @@ theorem log_likContrib (f₀ S₀ : ℝ → ℝ) {σ : ℝ} (hσ : 0 < σ) (η y
     simp only [likContrib, logLikContrib, ite_true]
     exact log_div hf hσ.ne'
 
-/-- The log of the censored likelihood is the censored log-likelihood (when no factor
-vanishes). -/
+/-- The log of the censored likelihood is the censored log-likelihood: for real functions `f₀`
+and `S₀` (in the model, the error density and the error survival; nothing here requires that)
+and `σ > 0`, if no factor of the likelihood vanishes, its logarithm is `ℓ(β, σ)`. Here `log` is
+`Real.log`, with `log x = log |x|` for `x < 0` and `log 0 = 0`. -/
 theorem log_likelihood (f₀ S₀ : ℝ → ℝ) (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) {σ : ℝ} (hσ : 0 < σ) (β : Fin p → ℝ)
     (h : ∀ i, likContrib f₀ S₀ σ (β ⬝ᵥ x i) (y i) (δ i) ≠ 0) :
@@ -305,8 +309,13 @@ private lemma hasFDerivAt_logLikContrib {f₀ f₀' S₀ : ℝ → ℝ} (σ y : 
   rw [show (-Real.dotL x) v = -(v ⬝ᵥ x) by simp]
   ring
 
-/-- **The regression score is the gradient of the censored log-likelihood** (Fréchet form): at a
-point where every contribution is regular, `ℓ(·, σ)` has derivative `v ↦ ⟪v, U_β⟫`. -/
+/-- **The regression score is the gradient of the censored log-likelihood** (Fréchet form): for
+real functions `f₀`, `f₀'` and `S₀` (in the model, the error density, its derivative and the
+error survival; nothing here requires that) and any real `σ`, at a point where every
+contribution is regular at its standardized residual (`RegularAt`), `ℓ(·, σ)` has derivative
+`v ↦ ⟪v, U_β⟫`. Division by zero, `0⁻¹` and `log 0` are `0` and `log x = log |x|` for `x < 0`.
+Separately, the following follows from the definitions, not from this theorem: at `σ = 0` every
+`zᵢ` is `0`, `ℓ(·, 0)` is constant and `U_β = 0`. -/
 theorem hasFDerivAt_logLik {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) (σ : ℝ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i)) :
@@ -321,7 +330,12 @@ theorem hasFDerivAt_logLik {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (
     exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- **The regression score is the gradient of the censored log-likelihood**, as a Mathlib
-gradient on `EuclideanSpace ℝ (Fin p)`. -/
+gradient on `EuclideanSpace ℝ (Fin p)`: for real functions `f₀`, `f₀'` and `S₀` (in the model,
+the error density, its derivative and the error survival; nothing here requires that) and any
+real `σ`, if every contribution is regular at its standardized residual, then `U_β` is the
+gradient of `ℓ(·, σ)` at `β`. Division by zero, `0⁻¹` and `log 0` are `0` and
+`log x = log |x|` for `x < 0`. Separately, the following follows from the definitions, not from
+this theorem: at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is constant and `U_β = 0`. -/
 theorem hasGradientAt_logLik {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) (σ : ℝ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i)) :
@@ -349,7 +363,11 @@ private lemma hasDerivAt_logLikContrib_scale {f₀ f₀' S₀ : ℝ → ℝ} {σ
   · simp only [ite_true]
     exact (hc.sub (Real.hasDerivAt_log hσ.ne')).congr_deriv (by field_simp)
 
-/-- **The scale score is the `σ`-derivative of the censored log-likelihood.** -/
+/-- **The scale score is the `σ`-derivative of the censored log-likelihood.** For real functions
+`f₀`, `f₀'` and `S₀` (in the model, the error density, its derivative and the error survival;
+nothing here requires that) and `σ > 0`, if every contribution is regular at its standardized
+residual, then `ℓ(β, ·)` has derivative `U_σ` at `σ`. Here `log` is `Real.log`, with
+`log x = log |x|` for `x < 0` and `log 0 = 0`. -/
 theorem hasDerivAt_logLik_scale {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) {σ : ℝ} (hσ : 0 < σ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i)) :
@@ -360,7 +378,12 @@ theorem hasDerivAt_logLik_scale {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → �
   · funext s; simp [logLik]
   · simp only [scaleScore, Finset.mul_sum]
 
-/-- **Score equations.** A regular local maximizer `β̂` of `ℓ(·, σ)` solves `U_β(β̂) = 0`. -/
+/-- **Score equations.** For real functions `f₀`, `f₀'` and `S₀` (in the model, the error
+density, its derivative and the error survival; nothing here requires that) and any real `σ`, a
+regular local maximizer `β̂` of `ℓ(·, σ)` solves `U_β(β̂) = 0`. Division by zero, `0⁻¹` and
+`log 0` are `0` and `log x = log |x|` for `x < 0`. Separately, the following follows from the
+definitions, not from this theorem: at `σ = 0` every `zᵢ` is `0`, `ℓ(·, 0)` is constant and
+`U_β = 0`. -/
 theorem score_eq_zero_of_isLocalMax {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ) (δ : Fin n → Bool)
     (x : Fin n → Fin p → ℝ) (σ : ℝ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i))
@@ -370,8 +393,10 @@ theorem score_eq_zero_of_isLocalMax {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n �
   have := congrArg (fun L : (Fin p → ℝ) →L[ℝ] ℝ => L (score f₀ f₀' S₀ y δ x σ β)) h0
   simpa [Real.dotL_apply, dotProduct_self_eq_zero] using this
 
-/-- **Scale score equation.** A regular local maximizer `σ̂ > 0` of `ℓ(β, ·)` solves
-`U_σ(σ̂) = 0`. -/
+/-- **Scale score equation.** For real functions `f₀`, `f₀'` and `S₀` (in the model, the error
+density, its derivative and the error survival; nothing here requires that), a regular local
+maximizer `σ̂ > 0` of `ℓ(β, ·)` solves `U_σ(σ̂) = 0`. Here `log` is `Real.log`, with
+`log x = log |x|` for `x < 0` and `log 0 = 0`. -/
 theorem scaleScore_eq_zero_of_isLocalMax {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ)
     (δ : Fin n → Bool) (x : Fin n → Fin p → ℝ) {σ : ℝ} (hσ : 0 < σ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i))
@@ -379,8 +404,10 @@ theorem scaleScore_eq_zero_of_isLocalMax {f₀ f₀' S₀ : ℝ → ℝ} (y : Fi
     scaleScore f₀ f₀' S₀ y δ x σ β = 0 :=
   hmax.hasDerivAt_eq_zero (hasDerivAt_logLik_scale y δ x hσ β h)
 
-/-- **Joint score equations.** A regular joint local maximizer `(β̂, σ̂)`, `σ̂ > 0`, of the
-censored log-likelihood solves `U_β = 0` and `U_σ = 0`. -/
+/-- **Joint score equations.** For real functions `f₀`, `f₀'` and `S₀` (in the model, the error
+density, its derivative and the error survival; nothing here requires that), a regular joint
+local maximizer `(β̂, σ̂)`, `σ̂ > 0`, of the censored log-likelihood solves `U_β = 0` and
+`U_σ = 0`. Here `log` is `Real.log`, with `log x = log |x|` for `x < 0` and `log 0 = 0`. -/
 theorem score_eq_zero_and_scaleScore_eq_zero {f₀ f₀' S₀ : ℝ → ℝ} (y : Fin n → ℝ)
     (δ : Fin n → Bool) (x : Fin n → Fin p → ℝ) {σ : ℝ} (hσ : 0 < σ) (β : Fin p → ℝ)
     (h : ∀ i, RegularAt f₀ f₀' S₀ ((y i - β ⬝ᵥ x i) / σ) (δ i))

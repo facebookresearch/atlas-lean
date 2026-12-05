@@ -1,0 +1,16 @@
+# ALC description logic
+
+- [Concept](concept.md)
+- [Interpretation](interpretation.md)
+- [Inclusion](inclusion.md)
+- [Assertion](assertion.md)
+- [TBox](tbox.md)
+- [ABox](abox.md)
+- [Holds](holds.md)
+- [Models TBox](models-tbox.md)
+- [Models ABox](models-abox.md)
+- [Concept Satisfiable](concept-satisfiable.md)
+- [Is Subsumed By](is-subsumed-by.md)
+- [Consistent](consistent.md)
+- [Entails](entails.md)
+- [Is Subsumed By iff not satisfiable](is-subsumed-by-iff-not-satisfiable.md)

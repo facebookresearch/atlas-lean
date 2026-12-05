@@ -4,6 +4,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 
 - [Accordance of open nets with unbounded message queues is undecidable](accordance-of-open-nets-undecidable.md)
 - [Bisimilarity of labeled Petri nets is undecidable](bisimilarity-of-labeled-petri-nets.md)
+- [Whether a one-counter VASS language is boundedly ambiguous is undecidable](bounded-ambiguity-of-one-counter-vass-languages.md)
 - [Bounded Petri net synthesis from modal transition systems is undecidable](bounded-petri-net-synthesis-from-modal-transition-systems.md)
 - [Equality of refined covers of vector addition systems is undecidable](equality-of-refined-covers-of-vas-undecidable.md)
 - [Fair non-termination of Petri nets is complete for the first level of the analytical hierarchy](fair-non-termination-is-highly-undecidable.md)

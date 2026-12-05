@@ -13,7 +13,8 @@ A circumscribed knowledge base keeps only those models of a TBox and an ABox in 
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../../alc-description-logic/concept.md)
+- [Interpretation](../../alc-description-logic/interpretation.md)
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 
 ## Proof depends on
