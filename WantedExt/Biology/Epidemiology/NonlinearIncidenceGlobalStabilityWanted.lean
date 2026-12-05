@@ -18,7 +18,7 @@ Korobeinikov and Maini (2005, Section 4) consider the normalized models with inc
 
 The source asks that the incidence `f(S, I) = h(S) g(I)` vanish when `S = 0` or `I = 0` (2.1),
 have positive partial derivatives for `S, I > 0` (2.2) and satisfy `∂²f/∂I² ≤ 0` (2.3), and its
-proof takes `h` and `g` increasing. The statements below assume an adaptation of these
+proof takes `h` and `g` increasing. The statement below assumes an adaptation of these
 conditions, `Incidence`: `h` and `g` are `C¹` on `[0, ∞)`, vanish at `0` and are strictly
 increasing, and `g` is concave. Neither set of conditions implies the other. The adaptation
 relaxes the interior conditions, since a strictly increasing `C¹` function `h` may have a zero
@@ -33,8 +33,8 @@ Their Theorem 4.1: if `R₀ > 1` the endemic equilibrium is globally asymptotica
 `R₀ ≤ 1` the disease-free equilibrium `(1, 0, 0)` is globally asymptotically stable; the proofs
 use Volterra-type Lyapunov functions and the inequality `g(I)/g(I*) ≷ I/I*` that concavity gives.
 Two points left implicit in the source are made precise here: the basin of the endemic
-equilibrium is the set of nonnegative states with `E + I > 0` (`I > 0` for SIR), and the
-existence and uniqueness of the endemic equilibrium are part of the statement.
+equilibrium is the set of nonnegative states with `E + I > 0`, and the existence and uniqueness
+of the endemic equilibrium are part of the statement.
 
 `Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability` defines the incidence hypotheses,
 the slope `g'(0)`, the two vector fields, the two reproduction numbers and the notion of global
