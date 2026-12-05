@@ -33,7 +33,9 @@ local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
 local notation "ℤ̄" => integralClosure ℤ (AlgebraicClosure ℚ)
 
--- `Gal(ℚ̄/ℚ)` acts transitively on the primes of `ℤ̄` over a given prime of `ℤ`.
+/-- `Gal(ℚ̄/ℚ)` acts transitively on the primes of `ℤ̄` over a given prime of `ℤ`: for prime ideals
+`P` and `Q` of `ℤ̄ = integralClosure ℤ (AlgebraicClosure ℚ)` with `P ∩ ℤ = Q ∩ ℤ`, there is
+`g ∈ Gal(ℚ̄/ℚ)` with `Q = g • P`. -/
 theorem exists_smul_eq (P Q : Ideal ℤ̄) [P.IsPrime] [Q.IsPrime] (h : P.under ℤ = Q.under ℤ) :
     ∃ g : GQ, Q = g • P := by
   have : IsGalois ℚ (AlgebraicClosure ℚ) := by
@@ -79,8 +81,9 @@ theorem exists_smul_eq (P Q : Ideal ℤ̄) [P.IsPrime] [Q.IsPrime] (h : P.under 
 
 variable {N : ℕ} {χ : GQ →* ℂˣ}
 
--- A character unramified at `p` takes the same value at all arithmetic Frobenius elements at
--- the primes over `p`.
+/-- A character `χ : Gal(ℚ̄/ℚ) → ℂˣ` that is trivial on the inertia groups of the maximal ideals of
+`ℤ̄` over every prime `p ∤ N` takes the same value at any two arithmetic Frobenius elements `σ` at
+`𝔭` and `σ'` at `𝔭'`, for maximal ideals `𝔭` and `𝔭'` of `ℤ̄` over the same prime `p ∤ N`. -/
 theorem eq_of_isArithFrobAt
     (hunr : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ 𝔭 : Ideal ℤ̄, 𝔭.IsMaximal →
       𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ ∈ 𝔭.inertia GQ, χ σ = 1)
@@ -97,7 +100,10 @@ theorem eq_of_isArithFrobAt
   rw [map_mul, map_inv, map_mul, map_mul, map_inv, mul_inv_eq_one] at h3
   rw [h3, mul_comm (χ g), mul_assoc, mul_inv_cancel, mul_one]
 
--- The value of an unramified character at the arithmetic Frobenius elements at `p ∤ N`.
+/-- **The Frobenius values of an unramified character.** For a character `χ : Gal(ℚ̄/ℚ) → ℂˣ`
+that is trivial on the inertia groups of the maximal ideals of `ℤ̄` over every prime `p ∤ N`, there
+is a function `c : ℕ → ℂ` with `χ(σ) = c(p)` for every prime `p ∤ N`, every maximal ideal `𝔭` of
+`ℤ̄` over `p` and every arithmetic Frobenius element `σ` at `𝔭`. -/
 theorem exists_frobValue
     (hunr : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ 𝔭 : Ideal ℤ̄, 𝔭.IsMaximal →
       𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ ∈ 𝔭.inertia GQ, χ σ = 1) :
@@ -125,7 +131,10 @@ The bound is a consequence of Chebotarev density, not of a bound on Dirichlet `L
 each value `u` of `χ`, the primes `p ∤ N` with `c(p) = u` have Dirichlet density `1/n`, where `n` is
 the order of the image of `χ`, so `∑_{p ∤ N} c(p) p^{-x} / ∑_p p^{-x}` tends to
 `(1/n) ∑_u u = 0`. The proof is worked out here. This little-o estimate replaces the corresponding
-input of Deligne–Serre's §8.7, where the twisted prime sums are bounded. -/
+input of Deligne–Serre's §8.7, where the twisted prime sums are bounded.
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
+7 (1974), 507–530, §8.7, pp. 526–527. -/
 theorem norm_tsum_le_of_chebotarev (hCheb : ChebotarevDensity) [NeZero N]
     (hopen : IsOpen (χ.ker : Set GQ)) (hχ : χ ≠ 1) (c : ℕ → ℂ)
     (hc : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ 𝔭 : Ideal ℤ̄, 𝔭.IsMaximal →
