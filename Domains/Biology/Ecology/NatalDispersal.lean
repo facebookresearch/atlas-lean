@@ -36,22 +36,24 @@ right-hand side is `field d s f m u`, so in both times `u` is an equilibrium exa
 of an individual that stays in patch `i` at the fixed density `x`.
 
 At an equilibrium `u` with `u_i > 0`, `s_i(u_i) > 0` and `m_i(u_i) > 0` in every patch, divide
-the equation of patch `i` by `s_i(u_i)` and sum over `i`. If every column of `d` sums to `1`, so
-that no offspring are lost while dispersing, then
+the equation of patch `i` by `s_i(u_i)` and sum over `i`. If every column of `d` sums to `1` (in
+the source's reading, no individuals are lost while dispersing), then
 
   `∑_i (m_i(u_i) u_i / s_i(u_i)) (g_i(u_i) - 1) = ∑_i f_i(u_i) u_i - ∑_i ∑_j d_ij f_j(u_j) u_j = 0`.
 
 The weights `m_i(u_i) u_i / s_i(u_i)` are positive, so the numbers `g_i(u_i) - 1` are all zero
-(every individual exactly replaces itself, an ideal free distribution) or take both signs (a
-source–sink structure). If `g_i(u_i) = 1` in every patch, the equation of patch `i` reads
-`s_i(u_i) (∑_j d_ij f_j(u_j) u_j - f_i(u_i) u_i) = 0` with `s_i(u_i) ≠ 0`, so `u` is an
-equilibrium exactly when every patch receives as many offspring as it produces.
+(in the source's reading, every individual exactly replaces itself: an ideal free distribution)
+or take both signs (a source–sink structure). If `g_i(u_i) = 1` in every patch, then
+`s_i(u_i) f_i(u_i) = m_i(u_i) ≠ 0`, so the equation of patch `i` reads
+`s_i(u_i) (∑_j d_ij f_j(u_j) u_j - f_i(u_i) u_i) = 0` with `s_i(u_i) ≠ 0`, and `u` is an
+equilibrium exactly when `∑_j d_ij f_j(u_j) u_j = f_i(u_i) u_i` for every `i`: every patch receives
+as many offspring as it produces.
 
 ## Main definitions
 
 * `field d s f m u`: the vector with entries `s_i(u_i) ∑_j d_ij f_j(u_j) u_j - m_i(u_i) u_i`,
   for a real matrix `d`, real functions `s`, `f`, `m` and a real vector `u`.
-* `patchFitness s f m i x`: `s_i(x) f_i(x) / m_i(x)`, with `a / 0 = 0`.
+* `patchFitness s f m i x`: `s_i(x) f_i(x) / m_i(x)`, with division by `0` read as `0`.
 
 ## Main results
 
@@ -98,8 +100,12 @@ open Finset
 variable {ι : Type*}
 
 /-- **Natal dispersal model: patch fitness.** For real functions `s f m : ι → ℝ → ℝ`, a patch
-`i : ι` and a real `x`, `patchFitness s f m i x = s i x * f i x / m i x`, with Lean's convention
-`a / 0 = 0`, so that the value is `0` when `m i x = 0`.
+`i : ι` and a real `x`, `patchFitness s f m i x = s i x * f i x / m i x`, with division by `0`
+read as `0`, so that the value is `0` when `m i x = 0`.
+
+The source's version: Cantrell, Cosner, Lou and Schreiber define `g_i` on their state space `S`
+(`[0, ∞)` for densities, `[0, 1]` for occupancy frequencies), for continuous, positive `s_i`,
+`f_i` and `m_i`, with `s_i` and `f_i` non-increasing and `m_i` non-decreasing (their (A2)).
 
 Source: Cantrell, Cosner, Lou and Schreiber, arXiv:1608.08314v2, Section 2.1, equation (2.2). -/
 noncomputable def patchFitness (s f m : ι → ℝ → ℝ) (i : ι) (x : ℝ) : ℝ :=
@@ -111,6 +117,11 @@ variable [Fintype ι]
 `d : Matrix ι ι ℝ`, real functions `s f m : ι → ℝ → ℝ` and a real vector `u : ι → ℝ`,
 `field d s f m u : ι → ℝ` is the vector with entries
 `field d s f m u i = s i (u i) * ∑ j, d i j * f j (u j) * u j - m i (u i) * u i`.
+
+The source's version: Cantrell, Cosner, Lou and Schreiber write this right-hand side for `n`
+patches and `u ∈ S^n`, with `S = [0, ∞)` (densities) or `S = [0, 1]` (occupancy frequencies),
+under their assumptions (A1)–(A4), among them that `d` is nonnegative and column stochastic and
+that `s_i`, `f_i` and `m_i` are continuous and positive on `S`.
 
 Source: Cantrell, Cosner, Lou and Schreiber, arXiv:1608.08314v2, Section 2.1, the right-hand side
 of equation (2.1). -/
@@ -132,13 +143,22 @@ functions, and write `g i x = patchFitness s f m i x = s i x * f i x / m i x`.
 Here `field d s f m u = 0` says that `u` is an equilibrium of
 `Δu_i = s_i(u_i) ∑_j d_ij f_j(u_j) u_j - m_i(u_i) u_i`, both in continuous time
 (`Δu_i = du_i/dt`) and in discrete time (`Δu_i = u_i(t + 1) - u_i(t)`). In item 2,
-`g i (u i) = 1` forces `m i (u i) ≠ 0`, as `patchFitness` takes `a / 0 = 0`. Item 1 does not
-assume the source's nonnegativity, irreducibility or primitivity of `d`, continuity or monotonicity
-of `s`, `f` and `m`, positivity of `f`, or its assumptions (A3) and (A4). Item 2 assumes nothing
-beyond `g i (u i) = 1`, in particular not that every patch is a source (`g i 0 > 1`).
+`g i (u i) = 1` forces `m i (u i) ≠ 0`, since `g i (u i)` is `0` when `m i (u i) = 0`, with
+division by `0` read as `0`.
 
-Source: Cantrell, Cosner, Lou and Schreiber, arXiv:1608.08314v2, Theorem 1 (item 1, under their
-assumptions (A1)–(A4)) and Lemma 3.1 (item 2, when `g i 0 > 1` for every `i`). -/
+The source's version: Cantrell, Cosner, Lou and Schreiber prove item 1 (their Theorem 1) at
+positive equilibria `u* ∈ S^n`, with `S = [0, ∞)` or `S = [0, 1]`, under their assumptions
+(A1)–(A4): `d` is nonnegative, column stochastic, and irreducible in continuous time or primitive
+in discrete time; `f_i` and `s_i` are continuous, positive and non-increasing and `m_i` is
+continuous, positive and non-decreasing on `S`; `u_i f_i(u_i)` is strictly increasing, with a
+stronger condition in discrete time; and `g_i` is strictly decreasing on `S`, with
+`lim_{x → ∞} g_i(x) < 1` for densities and `g_i(1) < 1` for frequencies. They prove item 2 (their
+Lemma 3.1) when moreover `g_i(0) > 1` for every `i`. Of these assumptions, item 1 above keeps only
+the column sums of `d` and signs of `s` and `m` at `u`; item 2 keeps none of them, nor
+`g_i(0) > 1`.
+
+Source: Cantrell, Cosner, Lou and Schreiber, arXiv:1608.08314v2, Theorem 1 (item 1) and Lemma 3.1
+(item 2). -/
 theorem source_sink_dichotomy (d : Matrix ι ι ℝ) (s f m : ι → ℝ → ℝ) :
     ((∀ j, ∑ i, d i j = 1) → ∀ u : ι → ℝ, field d s f m u = 0 → (∀ i, 0 < u i) →
         (∀ i, 0 ≤ s i (u i)) → (∀ i, 0 < m i (u i)) →
