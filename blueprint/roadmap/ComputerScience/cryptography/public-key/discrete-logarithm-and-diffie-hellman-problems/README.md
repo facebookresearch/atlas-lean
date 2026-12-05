@@ -7,3 +7,5 @@ Variants of the Diffie–Hellman problems and attacks on them, their random self
 - [Generic Group Algorithms and Lower Bounds](generic-group-algorithms-and-bounds/README.md)
 - [Gap computational Diffie–Hellman assumption](gap-cdh.md)
 - [Using the gap-CDH assumption](negligible-success.md)
+- [Diffie–Hellman triple](is-dhtriple.md)
+- [Rerandomization map for DDH triples with a fixed first coordinate](rerandomize.md)

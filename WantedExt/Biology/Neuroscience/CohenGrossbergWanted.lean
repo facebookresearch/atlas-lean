@@ -60,32 +60,6 @@ open Domains.Biology.Neuroscience.CohenGrossberg
 
 variable {ι : Type*} [Fintype ι]
 
-
-/-- Hypotheses e) and f) of Theorem 1 of Cohen and Grossberg (1983, Eqs. (33)–(36)): for each
-`i`, `b_i(ξ) - c_ii d_i(ξ)` is eventually at most some negative constant as `ξ → ∞` (negative
-upper limit); and either `b_i(ξ) → ∞` as `ξ → 0⁺`, or `b_i` has a finite limit at `0⁺` and
-`∫_0^ε dξ / a_i(ξ) = ∞` for some `ε > 0`. -/
-structure BoundaryHypotheses (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) : Prop where
-  limsup_neg : ∀ i, ∃ c < 0, ∀ᶠ ξ in atTop, b i ξ - C i i * d i ξ ≤ c
-  boundary : ∀ i, Tendsto (b i) (𝓝[>] 0) atTop ∨
-    ((∃ L, Tendsto (b i) (𝓝[>] 0) (𝓝 L)) ∧
-      ∃ ε > 0, ∫⁻ ξ in Set.Ioc 0 ε, ENNReal.ofReal (1 / a i ξ) = ⊤)
-
-/-- **Positivity and boundedness** (Cohen and Grossberg 1983, Lemma 1). Assume hypotheses a)–d)
-(`StandingHypotheses`) and e)–f) (`BoundaryHypotheses`). Let `x` be a forward solution of
-Eq. (1) on `[0, ∞)` (derivative `field (x t)` within `[0, ∞)` at every `t ≥ 0`, one-sided at
-`0`) with every coordinate of `x 0` positive. Then every coordinate of `x t` is positive for all
-`t ≥ 0`, and the trajectory is bounded: there is `M` with `x t i ≤ M` for all `t ≥ 0` and all
-`i`.
-
-Source: Cohen and Grossberg (1983), Lemma 1. -/
-theorem_wanted pos_and_bounded (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
-    (hstd : StandingHypotheses a b d C) (hbdry : BoundaryHypotheses a b d C) (x : ℝ → ι → ℝ)
-    (hx : ∀ t, 0 ≤ t → HasDerivWithinAt x (field a b d C (x t)) (Set.Ici 0) t)
-    (hx0 : ∀ i, 0 < x 0 i) :
-    (∀ t, 0 ≤ t → ∀ i, 0 < x t i) ∧ ∃ M, ∀ t, 0 ≤ t → ∀ i, x t i ≤ M
-
-
 /-- **Convergence to an equilibrium** (Cohen and Grossberg 1983, Theorem 3, "Global Pattern
 Formation": "Let all the hypotheses of Theorem 1 hold. Also suppose that no level sets of the
 functions b_i contain an open interval and that the subsystem suprathreshold equilibrium vectors
