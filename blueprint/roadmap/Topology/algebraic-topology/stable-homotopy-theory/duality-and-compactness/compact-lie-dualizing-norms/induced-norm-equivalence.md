@@ -18,6 +18,14 @@ Smash the two-sided logarithm-duality equivalence with W. Since Sigma-infinity G
 - [Spanier–Whitehead duality for finite spectra](../spanier-whitehead-duality.md)
 - [The smash–function-spectrum adjunction](../../spectrum-models-and-adjunctions/smash-function-adjunction.md)
 
+## An assembly proof through compact generators
+
+Work in Sp_U and put C=Fun(BG,Sp_U). Let s:*→BG be the basepoint and write the actual assembly norm as N:F→p_*, with F(X)=p_!(D_BG smash X). Nikolaus–Scholze Theorem I.4.1(i)–(v) states that F preserves U-small colimits and that its Tate cofiber vanishes on compact objects of C. In particular, s_! sphere is compact.
+
+The two-sided logarithm pairing and finite-spectrum duality give a coherent natural equivalence p_*s_!(W)≃S^Ad_G smash W for every W in Sp_U. This equivalence is used only to show that p_*s_! preserves colimits; it is not assumed to identify a map with the norm. The source F s_! also preserves colimits. Thus the cofiber of the actual natural transformation N s_! preserves colimits. It vanishes on the sphere, because the induced sphere is compact in C. The sphere and its suspensions generate Sp_U under stable U-small colimits, so this cofiber vanishes on every W. Consequently the actual assembly norm on s_!W is an equivalence for every ordinary spectrum W, including unbounded ones.
+
+This route uses compactness in the entire local-system category and coherent naturality in W. It does not infer compactness from pointwise finite fibers or use Klein Corollary 10.2 to prove its own norm-identification step. The selected point-set action, coinduced fixed-point, tangential duality and assembly/norm comparisons remain the stated construction frontiers.
+
 ## Expansion
 
 Keep the actual selected symmetric-spectrum localization, derived smash/function objects, and coherent group actions. A finite-group norm, an ordinary group action on a set, or a space-valued Borel construction does not provide the spectral comparison. No new Lean proof, native credit or selected-model equivalence is asserted. Represent the finite CW suspension spectrum of G, the full arbitrary-W tensor/function comparison with both actions, and the identification of the displayed equivalence with N_G. Reading the omitted-check sentence is not a formal proof of that identification.
