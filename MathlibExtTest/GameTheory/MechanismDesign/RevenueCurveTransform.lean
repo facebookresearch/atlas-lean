@@ -124,3 +124,63 @@ example : chop kink (4 / 5) 1 = -1 / 5 := by
   simp only [chop, tailor, chord, flatAfter, hm, hk, kink_zero, sub_self, mul_zero, zero_div]
   rw [min_eq_left (show (4 / 5 : ℝ) - 1 ≤ 0 by norm_num)]
   norm_num
+
+/-! ### A selling supremum that does not sell -/
+
+private noncomputable def endpointDrop (q : ℝ) : ℝ := if q < 1 then 2 else 1
+
+private lemma endpointDrop_concave : ConcaveOn ℝ (Icc 0 1) endpointDrop := by
+  refine concaveOn_iff_pairwise_pos.2 ⟨convex_Icc 0 1, ?_⟩
+  intro x hx y hy hxy a b ha hb hab
+  simp only [smul_eq_mul]
+  have hlt : a * x + b * y < a * 1 + b * 1 := by
+    rcases lt_or_gt_of_ne hxy with h | h
+    · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (h.trans_le hy.2) ha)
+        (mul_le_mul_of_nonneg_left hy.2 hb.le)
+    · exact add_lt_add_of_le_of_lt (mul_le_mul_of_nonneg_left hx.2 ha.le)
+        (mul_lt_mul_of_pos_left (h.trans_le hx.2) hb)
+  have hz : a * x + b * y < 1 := by simpa [hab] using hlt
+  have bound (u : ℝ) : endpointDrop u ≤ 2 := by unfold endpointDrop; split <;> norm_num
+  rw [show endpointDrop (a * x + b * y) = 2 from ite_eq_left hz]
+  calc a * endpointDrop x + b * endpointDrop y ≤ a * 2 + b * 2 :=
+        add_le_add (mul_le_mul_of_nonneg_left (bound x) ha.le)
+          (mul_le_mul_of_nonneg_left (bound y) hb.le)
+    _ = 2 := by linarith
+
+private lemma endpointDrop_sellSet : sellSet endpointDrop (3 / 2) = Ico 0 1 := by
+  ext q
+  constructor
+  · rintro ⟨hq, hp⟩
+    refine ⟨hq.1, lt_of_le_of_ne hq.2 ?_⟩
+    rintro rfl
+    norm_num [endpointDrop] at hp
+  · intro hq
+    refine ⟨⟨hq.1, hq.2.le⟩, ?_⟩
+    change 3 / 2 * q ≤ (if q < 1 then (2 : ℝ) else 1)
+    rw [ite_eq_left hq.2]
+    linarith [hq.2]
+
+/-- At price `3/2`, all quantiles in `[0, 1)` sell, but the supremum `1` does not. -/
+example : sellQuantile endpointDrop (3 / 2) = 1 ∧
+    sellQuantile endpointDrop (3 / 2) ∉ sellSet endpointDrop (3 / 2) := by
+  rw [sellQuantile, endpointDrop_sellSet, csSup_Ico (zero_lt_one : (0 : ℝ) < 1)]
+  simp
+
+/-- The comparison applies to this discontinuous concave curve without an attainment premise. -/
+example : sellQuantile (tailor endpointDrop (1 / 2)) (3 / 2) ≤ 1 := by
+  calc _ ≤ sellQuantile endpointDrop (3 / 2) :=
+        tailor_sellQuantile_le endpointDrop_concave (by norm_num [endpointDrop])
+          (by norm_num [endpointDrop]) (by norm_num) (by norm_num) _
+    _ = 1 := by rw [sellQuantile, endpointDrop_sellSet, csSup_Ico (zero_lt_one : (0 : ℝ) < 1)]
+
+/-- At the degenerate cut the formula is zero even when `r(1)` is nonzero. -/
+example : chord (fun _ : ℝ => 2) 1 1 = 0 := by norm_num [chord]
+
+/-- For continuous concave curves, the supremum comparison implies the sale probability bound. -/
+example {r : ℝ → ℝ} (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
+    (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1) {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (p : ℝ) :
+    (valueLaw (tailor r a)).real (Ici p) ≤ (valueLaw r).real (Ici p) := by
+  have hz : 0 ≤ tailor r a 0 := by rwa [tailor_zero hr h1 ha0 ha1]
+  rw [valueLaw_real_Ici (concaveOn_tailor hr a) (continuousOn_tailor hc a) hz p,
+    valueLaw_real_Ici hr hc h0 p]
+  exact tailor_sellQuantile_le hr h0 h1 ha0 ha1 p
