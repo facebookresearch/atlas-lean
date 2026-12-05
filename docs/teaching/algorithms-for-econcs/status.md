@@ -37,7 +37,7 @@ repository CI is inferred from elaborating a file locally.
 | #19303 | `b7a54afe5283bf53abcb39704c142fd1fb67ab0f` | `CSLibExt.Algorithms.Lean.DynamicProgramming.KnapsackProfitDP`; also exposes shared prefix and total-value/weight lemmas in the existing `Knapsack` module |
 | #19305 | `e612fd9f9801183ae6108a52b8e7b3bcdc6c6c1a` | `CSLibExt.Algorithms.Lean.Approximation.KnapsackFPTAS` (needs #19303) |
 
-Foundations exercises: #19352 (`2dc7b3396ed1f5da15d131b2318d5356b805521e`); the seven matching test modules and the standalone
+Foundations exercises: #19352 (`06ff53ea583eb2cdfda3f44044886459128c341e`); the seven matching test modules and the standalone
 foundations lesson are separate from the twelve algorithm revisions above.
 
 ## Library declarations by week
