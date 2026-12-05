@@ -56,8 +56,8 @@ theorem roster_card_eq_of_stable (ha : IsStable sp cp a) (hb : IsStable sp cp b)
   · exact (Nat.lt_irrefl _) ((cutoff ⟨_,lt_of_lt_of_le h bb⟩).mpr h)
   · exact (Nat.lt_irrefl _) ((cutoff ⟨_,lt_of_lt_of_le h ba⟩).mp h)
 
-/-- Student-optimal stable assignment, constructed by running cumulative-proposal DA on slots
-and forgetting seat indices. The comparison is in the students' original college rankings. -/
+/-- There exists a stable assignment that each student weakly prefers to every other stable
+assignment in their original college order. Resident-proposing DA provides a witness. -/
 theorem exists_studentOptimal_stable (q : C → ℕ) (sp : MPrefsSingle S C) (cp : WPrefsSingle S C) :
     ∃ u : Assignment S C q, IsStable sp cp u ∧ ∀ v : Assignment S C q, IsStable sp cp v →
       ∀ s, ¬ (sp s).lt (v.assign s) (u.assign s) := by
