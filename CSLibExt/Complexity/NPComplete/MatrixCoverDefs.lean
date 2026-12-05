@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Ring.Int
+
+/-!
 # MATRIX COVER: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MatrixCoverWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: an `n × n` matrix `A = (a i j)` with nonnegative integer entries, and an integer
+`K`. QUESTION: is there a function `f : {1, ..., n} → {-1, +1}` such that
+`∑_{1 ≤ i, j ≤ n} a i j * f i * f j ≤ K`?
+
+The comparison is `≤`. Garey and Johnson's entry (p. 282) prints `≥ K`; read literally, that
+question is decidable in polynomial time, and it is not the question that the cited MAX CUT
+transformation proves NP-hard. With nonnegative entries every term satisfies
+`a i j * f i * f j ≤ a i j`, so the constant function `f = +1` maximizes the sum and the
+question with `≥` is decidable by adding up the entries. The `≤` question is the one the
+transformation from MAX CUT proves NP-hard: for the adjacency matrix of a graph, the sum is
+`2 * (|E| - 2 * c)` where `c` is the number of edges `f` cuts.
+
+Indices are `0, ..., n - 1` here. Entries are natural numbers in binary; `K` is the integer
+`K.1 - K.2`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +48,6 @@ NP-hard (see the module docstring). The `≤ K` reading, with the target
 "Discussions of NP-Complete Problems", entry for MS13 Matrix Cover,
 https://npcomplete.owu.edu/.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Ring.Int
 
 @[expose] public section
 

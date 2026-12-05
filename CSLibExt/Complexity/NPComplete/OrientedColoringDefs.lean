@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.Digraph.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # ORIENTED k-COLORING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OrientedColoringWanted` use,
+moved here so that their proofs can import them.
+
+Fix an integer `k ≥ 4`. INSTANCE: an oriented graph `D`, that is, a digraph with no loops and
+no pair of opposite arcs. QUESTION: does `D` have an oriented `k`-coloring, that is, a
+homomorphism to some oriented graph on `k` vertices? Equivalently: a proper `k`-coloring of the
+underlying graph such that all arcs between any two color classes go in the same direction.
+
+The vertices of `D` are `0, ..., n - 1` and its arcs are a list of ordered pairs. A target is a
+Mathlib `Digraph (Fin k)` with no loops and no pair of opposite arcs, and the coloring is a map
+`c` from vertices to `Fin k` sending every arc `(u, v)` of `D` to an arc `(c u, c v)` of the
+target (only the values of `c` on `0, ..., n - 1` matter).
+
+Klostermeyer and MacGillivray prove that deciding whether an oriented graph has an oriented
+`k`-coloring is polynomial for `k ≤ 3` and NP-complete for every fixed `k ≥ 4`, even for
+connected inputs; Sopena's survey records the result in its section on complexity. Membership
+in NP: the target and the coloring are a certificate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 W. F. Klostermeyer and G. MacGillivray, "Homomorphisms and oriented colorings of equivalence
@@ -17,11 +44,6 @@ doi:10.1016/S0012-365X(03)00086-4;
 Mathematics 339 (2016), 1993-2005, doi:10.1016/j.disc.2015.03.018 (its section on complexity
 records the result).
 -/
-module
-
-public import Mathlib.Combinatorics.Digraph.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

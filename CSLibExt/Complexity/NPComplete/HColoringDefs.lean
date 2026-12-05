@@ -5,22 +5,40 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# H-COLORING: definitions
-
-Source:
-P. Hell and J. Nešetřil, "On the complexity of H-coloring", Journal of Combinatorial Theory,
-Series B 48 (1990), 92-110, doi:10.1016/0095-8956(90)90132-J.
--/
 module
 
-public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+
+/-!
+# H-COLORING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.HColoringWanted` use, moved
+here so that their proofs can import them.
+
+For a fixed simple graph `H`: INSTANCE: a graph `G = (V, E)`. QUESTION: is there an
+`H`-coloring of `G`, that is, a homomorphism `G → H` (a map `V(G) → V(H)` sending every edge of
+`G` to an edge of `H`)? Hell and Nešetřil prove this NP-complete whenever `H` is not bipartite
+(when `H` is bipartite it is solvable in polynomial time).
+
+`H` is not part of the instance: it is the pattern `(m, hs)` (vertices `Fin m`, simple edge list
+`hs`), a parameter of the decision problem `hColoringDec m hs`, and the theorem is stated for
+every pattern satisfying `ValidPattern`: `hs` is a simple edge list and `H` is not bipartite
+(Mathlib's `SimpleGraph.IsBipartite`, that is, not 2-colorable). The question and the
+well-formedness condition are those of `WantedExt.Complexity.NPComplete.GraphHomomorphismWanted`
+applied to the instance with that fixed target (`withPattern`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+P. Hell and J. Nešetřil, "On the complexity of H-coloring", Journal of Combinatorial Theory,
+Series B 48 (1990), 92-110, doi:10.1016/0095-8956(90)90132-J.
+-/
 
 @[expose] public section
 

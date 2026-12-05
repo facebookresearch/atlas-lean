@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsDefs
+
+/-!
 # PARTITION INTO PERFECT MATCHINGS for planar cubic graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsPlanarCubicWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: a planar cubic graph `G = (V, E)` (every vertex has degree exactly 3) and a positive
+integer `K ≤ |V|`. QUESTION: can the vertices of `G` be partitioned into `k ≤ K` disjoint sets
+`V₁, …, V_k` such that, for `1 ≤ i ≤ k`, the subgraph induced by `Vᵢ` is a perfect matching
+(consists entirely of vertices with degree one)?
+
+This is the restriction of PARTITION INTO PERFECT MATCHINGS
+(`WantedExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsWanted`, [GT16]) to planar cubic
+graphs. Garey and Johnson's comment records it (Schaefer 1978, stated there without proof);
+Demaine, Karntikoon and Pitimanaaree supply the proof, already for `K = 2` on 2-connected
+3-regular planar graphs, which gives hardness with `K` in the input. The instance, the graph, the
+parent well-formedness condition (simple edge list, `0 < K ≤ |V|`) and the question are that
+module's; the restriction is added to `WellFormed` as in `PartitionIntoCliquesCubicPlanarWanted`:
+the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by
+Fáry's theorem the usual notion for simple graphs) and Mathlib's `SimpleGraph.IsRegularOfDegree 3`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,13 +49,6 @@ E. D. Demaine, K. Karntikoon and N. Pitimanaaree, "2-Colorable perfect matching 
 2-connected 3-regular planar graphs", Theory of Computing Systems 69 (2025),
 doi:10.1007/s00224-025-10221-2.
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsDefs
 
 @[expose] public section
 

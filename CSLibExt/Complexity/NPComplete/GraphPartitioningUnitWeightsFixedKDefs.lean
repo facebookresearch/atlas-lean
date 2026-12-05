@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphPartitioningDefs
+
+/-!
 # GRAPH PARTITIONING with unit weights and fixed `K ≥ 3`: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.GraphPartitioningUnitWeightsFixedKWanted` use, moved here so that
+their proofs can import them.
+
+For a fixed integer `K ≥ 3`: INSTANCE: a graph `G = (V, E)`, weights `w(v) = 1` for each
+`v ∈ V` and `l(e) = 1` for each `e ∈ E`, and a positive integer `J`. QUESTION: is there a
+partition of `V` into disjoint sets `V₁, V₂, …, V_m` such that `∑_{v ∈ Vᵢ} w(v) ≤ K` (at most
+`K` vertices) for `1 ≤ i ≤ m` and such that, if `E' ⊆ E` is the set of edges that have their
+two endpoints in two different sets `Vᵢ`, then `∑_{e ∈ E'} l(e) ≤ J` (at most `J` such edges)?
+
+This is GRAPH PARTITIONING (`GraphPartitioningWanted`, [ND14]) with `K` no longer part of the
+instance. The instance is the vertex weights, the weighted edges and `J`, and `withBound i K`
+inserts the fixed `K` to obtain an instance of that problem, whose `WellFormed` (one positive
+weight per vertex, a simple edge list with positive lengths, `0 < K`, `0 < J`) and question
+are reused unchanged; `WellFormed` here adds that every vertex weight and every edge length
+equals `1`. For `K = 2` the problem is polynomial (by matching), so `3` is where hardness
+starts. Hyafil and Rivest's transformation from PARTITION INTO TRIANGLES gives the case
+`K = 3` with unit weights.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -17,11 +45,6 @@ reference is [Hyafil and Rivest, 1973], transformation from PARTITION INTO TRIAN
 L. Hyafil and R. L. Rivest, "Graph partitioning and constructing optimal decision trees are
 polynomial complete problems", IRIA-Laboria Rapport 33 (1973).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphPartitioningDefs
 
 @[expose] public section
 

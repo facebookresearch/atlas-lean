@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumLinearArrangementDefs
+
+/-!
 # OPTIMAL LINEAR ARRANGEMENT for bipartite graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OptimalLinearArrangementBipartiteWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a bipartite graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is there a one-to-one function `f : V → {1, 2, …, |V|}` such that
+`∑_{{u, v} ∈ E} |f(u) - f(v)| ≤ K`?
+
+This is OPTIMAL LINEAR ARRANGEMENT ([GT42], `MinimumLinearArrangementWanted`) restricted to
+bipartite graphs, which Garey and Johnson record as NP-complete with the attribution to Even and
+Shiloach. The instance (vertex count, edge list, bound), the simple-edge-list conditions and the
+question (a labelling of the vertices by the positions `0, …, n - 1` of a permutation of
+`List.range n`, with total edge length at most `K`; positions `0, …, n - 1` instead of
+`1, …, |V|` change no difference) are those of `MinimumLinearArrangementWanted`; the restriction
+adds to `WellFormed` that `Cslib.Complexity.Karp.edgeGraph` is bipartite (Mathlib's
+`SimpleGraph.IsBipartite`, a proper `2`-colouring) and Garey and Johnson's `0 < K`.
+
+Membership in NP holds as for OPTIMAL LINEAR ARRANGEMENT, and bipartiteness is checked in linear
+time; isolated vertices (outside the edge list) can be placed last without changing any edge
+length, so the binary vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,14 +48,6 @@ comment: "Remains NP-complete if G is bipartite [Even and Shiloach, 1975]" (S. E
 Y. Shiloach, "NP-completeness of several arrangement problems", Technical Report 43, Department
 of Computer Science, Technion, Haifa (1975); the report itself was not available).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumLinearArrangementDefs
 
 @[expose] public section
 

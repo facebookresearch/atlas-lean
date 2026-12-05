@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+
+/-!
 # EDGE PARTITION INTO TRIANGLES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.EdgePartitionIntoTrianglesWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`.
+QUESTION: can `G` be edge-partitioned into subgraphs isomorphic to the complete graph `K₃`, that
+is, is there a collection of triangles of `G` such that every edge of `G` lies in exactly one of
+them?
+
+A triangle of `G` is a set of three vertices that is a clique, Mathlib's
+`SimpleGraph.IsNClique 3`; its subgraph is the `K₃` on those vertices, and an edge `uv` lies in
+it when both `u` and `v` do. Every edge of every chosen triangle is an edge of `G`, so covering
+each edge of `G` exactly once is an edge partition.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 I. Holyer, "The NP-completeness of some edge-partition problems", SIAM Journal on Computing
@@ -15,13 +39,6 @@ I. Holyer, "The NP-completeness of some edge-partition problems", SIAM Journal o
 determine whether an arbitrary graph can be edge-partitioned into subgraphs isomorphic to the
 complete graph `K_n`; here `n = 3`).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 @[expose] public section
 

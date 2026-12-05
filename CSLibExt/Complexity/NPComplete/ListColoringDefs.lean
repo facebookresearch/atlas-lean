@@ -5,18 +5,28 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # LIST COLORING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ListColoringWanted` use,
+moved here so that their proofs can import them.
+
+An undirected graph with an explicit finite color list for every vertex. The question is
+whether there is a proper coloring choosing each vertex's color from its own list.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Kratochvíl and Z. Tuza, "Algorithmic complexity of list colorings", Discrete Applied
 Mathematics, 1994.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

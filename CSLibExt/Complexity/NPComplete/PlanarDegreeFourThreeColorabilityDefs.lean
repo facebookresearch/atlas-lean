@@ -5,9 +5,35 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Data.Set.Card
+
+/-!
 # PLANAR GRAPH 3-COLORABILITY (maximum degree 4): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PlanarDegreeFourThreeColorabilityWanted` use, moved here so that
+their proofs can import them.
+
+An instance is a planar graph `G = (V, E)` in which no vertex has degree exceeding 4. The
+question is whether `G` is 3-colorable. This is the restriction of GRAPH K-COLORABILITY to
+`K = 3` and planar graphs of maximum degree at most 4 (Garey, Johnson and Stockmeyer 1976;
+Stockmeyer 1973 for planar graphs).
+
+The graph is simple and given by an edge list on `Fin n`. Planarity is the shared MathlibExt
+predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's theorem this
+is planarity for finite simple graphs). The degree of `v` is the cardinality of its neighbour
+set.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,15 +44,6 @@ Theoretical Computer Science 1(3) (1976), 237-267, doi:10.1016/0304-3975(76)9005
 L. Stockmeyer, "Planar 3-colorability is polynomial complete", ACM SIGACT News 5(3) (1973),
 19-25, doi:10.1145/1008293.1008294.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

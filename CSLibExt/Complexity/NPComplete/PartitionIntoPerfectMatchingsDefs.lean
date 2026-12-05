@@ -5,9 +5,34 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+
+/-!
 # PARTITION INTO PERFECT MATCHINGS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: can the vertices of
+`G` be partitioned into `k ≤ K` disjoint sets `V₁, ..., Vₖ` such that, for `1 ≤ i ≤ k`, the
+subgraph induced by `Vᵢ` is a perfect matching?
+
+The partition is given by the map `c : V → Fin k` sending each vertex to the index of its
+block, so `Vⱼ = c⁻¹(j)`. The subgraph induced by `Vⱼ` is
+`(⊤ : G.Subgraph).induce Vⱼ`, whose vertex set is `Vⱼ`; it is a perfect matching exactly when
+it is a matching in Mathlib's sense (`Subgraph.IsMatching`): every vertex of `Vⱼ` is adjacent
+to exactly one other vertex of `Vⱼ`. An empty block is allowed; dropping it gives a partition
+with fewer blocks, so this does not change the answer.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,13 +46,6 @@ see also E. D. Demaine, K. Karntikoon, and N. Pitimanaaree, "2-Colorable
 perfect matching is NP-complete in 2-connected 3-regular planar graphs",
 Theory of Computing Systems (2025), doi:10.1007/s00224-025-10221-2.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Matching
 
 @[expose] public section
 

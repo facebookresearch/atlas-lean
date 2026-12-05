@@ -5,9 +5,48 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+/-!
 # 3-COLORABILITY OF P_4-BIPARTITE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilityP4BipartiteWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` that is `P_4`-bipartite. QUESTION: is
+`G` properly 3-colorable, i.e., is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for every
+edge `uv`?
+
+This is GRAPH COLORING (`GraphColoringWanted`, [GT4]) with the bound fixed to `K = 3`, restricted
+to `P_4`-bipartite graphs. ISGCI: "A graph is `P_4`-bipartite if its vertex set can be
+partitioned in two subsets, each of which induces a `P_4`-free graph." The parts are a set `A`
+and its complement `Aᶜ` (either may be empty), the induced subgraphs Mathlib's `G.induce A` and
+`G.induce Aᶜ`, and `P_4`-free means no induced path on four vertices (Mathlib's
+`(SimpleGraph.pathGraph 4).IsIndContained` fails), as in `AchromaticNumberCographsWanted`.
+
+Barbato and Bezzi prove 3-colorability NP-complete on monopolar graphs, those whose vertex set
+splits into a stable set and a set inducing a union of vertex-disjoint cliques. Both parts of
+such a split are `P_4`-free: an induced subgraph of a stable set has no edge, and an induced
+subgraph of a union of vertex-disjoint cliques is again one, while a path on four vertices has an
+edge and is connected but not complete. So every monopolar graph is `P_4`-bipartite, and
+3-colorability is NP-hard on `P_4`-bipartite graphs (ISGCI records it for this class as
+"NP-complete on monopolar"). Membership in NP holds for all graphs.
+
+The instance type is a vertex count and an edge list; `withThreeColors` pairs it with the bound
+`3` to reuse GRAPH COLORING's graph (`Graph`, a simple graph on `Fin n`), well-formedness
+(simple edge list) and question (`Colorable 3`), as in `ThreeColorabilityDiameterThreeWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Barbato and D. Bezzi, "Monopolar graphs: complexity of computing classical graph
@@ -21,14 +60,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class "`P_4`-
 problem 3-Colourability: NP-complete, recording "NP-complete on monopolar" with the reference to
 Barbato and Bezzi (2021).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 @[expose] public section
 

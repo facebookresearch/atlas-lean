@@ -5,20 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# PLANAR 4-REGULAR GRAPH 3-COLORABILITY: definitions
-
-Source:
-D. P. Dailey, "Uniqueness of colorability and colorability of planar 4-regular graphs are
-NP-complete", Discrete Mathematics 30(3) (1980), 289-293, doi:10.1016/0012-365X(80)90236-8.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.PlanarDegreeFourThreeColorabilityDefs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
+# PLANAR 4-REGULAR GRAPH 3-COLORABILITY: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PlanarFourRegularThreeColorabilityWanted` use, moved here so that
+their proofs can import them.
+
+An instance is a planar graph `G = (V, E)` in which every vertex has degree exactly 4. The
+question is whether `G` is 3-colorable. This is the restriction of PLANAR GRAPH 3-COLORABILITY
+(maximum degree 4), `PlanarDegreeFourThreeColorabilityWanted`, to 4-regular graphs; Dailey
+(1980) proves it NP-complete.
+
+The instance type, the graph (`Graph`, a simple graph on `Fin n` given by an edge list), the
+parent's well-formedness (simple edge list, planarity as MathlibExt's `SimpleGraph.IsPlanar`,
+degrees at most 4) and the question (`Colorable 3`) are reused from
+`PlanarDegreeFourThreeColorabilityWanted`; only 4-regularity, Mathlib's
+`SimpleGraph.IsRegularOfDegree 4`, is added to the well-formedness.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+D. P. Dailey, "Uniqueness of colorability and colorability of planar 4-regular graphs are
+NP-complete", Discrete Mathematics 30(3) (1980), 289-293, doi:10.1016/0012-365X(80)90236-8.
+-/
 
 @[expose] public section
 

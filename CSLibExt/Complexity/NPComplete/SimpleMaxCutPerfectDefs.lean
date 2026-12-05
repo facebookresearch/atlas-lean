@@ -5,9 +5,54 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
 # SIMPLE MAX CUT for perfect graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SimpleMaxCutPerfectWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a perfect graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that at least `K`
+edges of `E` have one endpoint in `V₁` and one endpoint in `V₂`?
+
+This is SIMPLE MAX CUT (MAX CUT [ND16] with all weights 1) restricted to perfect graphs. Johnson's
+1985 table lists this entry as apparently open; the 2022 revision of the table by de Figueiredo, de
+Melo, Sasaki and Silva lists it as NP-complete, citing Bodlaender and Jansen, who prove SIMPLE MAX
+CUT NP-complete for graphs that are the complement of a bipartite graph (and for split graphs,
+`MaxCutSplitGraphsWanted`). Complements of bipartite graphs are perfect: bipartite graphs are
+perfect, and the complement of a perfect graph is perfect by Lovász's weak perfect graph theorem
+(`MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.lovasz_weak_perfect_graph`). So the
+reduction of Bodlaender and Jansen produces instances of this class. Membership in NP: a cut is a
+certificate, and whether a graph is perfect is decidable in polynomial time: perfect graphs are the
+Berge graphs (no odd hole or odd antihole) by the strong perfect graph theorem of Chudnovsky,
+Robertson, Seymour and Thomas (Annals of Mathematics 164 (2006), 51-229,
+doi:10.4007/annals.2006.164.51), and Berge graphs are recognized in polynomial time by Chudnovsky,
+Cornuéjols, Liu, Seymour and Vušković ("Recognizing Berge graphs", Combinatorica 25 (2005), 143-186,
+doi:10.1007/s00493-005-0012-8). Adding or removing isolated vertices does not change whether a graph
+is perfect, so the binary vertex count does not make the problem succinct (isolated vertices do not
+change the answer either).
+
+The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
+(`MaxCutDefs`, whose question counts edges), reused as in `MaxCutSplitGraphsWanted`; the
+restriction adds that `Cslib.Complexity.Karp.edgeGraph` is perfect, and `0 < K`, to
+`WellFormed`.
+
+A graph is perfect when every induced subgraph has chromatic number equal to its clique number;
+this is MathlibExt's `MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.IsPerfect` (every
+induced subgraph `G.induce s`, `s : Set V`, has `chromaticNumber = cliqueNum`), as in
+`FeedbackVertexSetPerfectWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -24,14 +69,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 

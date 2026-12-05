@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+public import CSLibExt.Complexity.NPComplete.RootedDirectedPathGraphCompletionDefs
+
+/-!
 # HAMILTONIAN CIRCUIT for rooted directed path graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HamiltonianCircuitRootedDirectedPathGraphsWanted` use, moved here
+so that their proofs can import them.
+
+INSTANCE: a rooted directed path graph `G = (V, E)`: the vertex intersection graph of a family
+of directed paths in a rooted directed tree (a tree whose edges are oriented away from a
+single root). These are the "directed path graphs" of Johnson's column ("for some root vertex
+in the tree, all paths are subpaths of paths from the root to a leaf").
+QUESTION: does `G` contain a Hamiltonian circuit?
+
+Panda and Pradhan prove this NP-complete (their problem Π₁, Theorem 3.5), resolving the entry
+of Johnson's Table 1 recorded by de Figueiredo, de Melo, Sasaki and Silva. The class is a
+proper subclass of the directed path graphs of `HamiltonianCircuitDirectedPathGraphsWanted`,
+whose tree orientation is arbitrary, so this is a different problem. Membership in NP: a
+Hamiltonian circuit is a polynomial certificate (a yes-instance has `n ≤ |E|`), and rooted
+directed path graphs are recognized in polynomial time (Gavril).
+
+The instance, the graph and the question are those of HAMILTONIAN CIRCUIT
+(`HamiltonianCycleUndirectedDefs`), reused unchanged as in
+`HamiltonianCircuitDirectedPathGraphsWanted`: a vertex count `n` and an edge list on `Fin n`,
+the parent's well-formedness (`0 < n` and a simple edge list), and the question
+`HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible` (`3 ≤ n` and Mathlib's
+`SimpleGraph.IsHamiltonian`). The restriction adds that the graph is a rooted directed path
+graph, the repository's predicate `RootedDirectedPathGraphCompletion.IsRootedDirectedPathGraph`:
+for some finite tree `T` with root `r`, each vertex `v` has the vertex set `P v` of a path of
+`T` whose every step moves away from `r`, and distinct vertices are adjacent exactly when their
+paths share a vertex of `T`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 B. S. Panda and D. Pradhan, "NP-completeness of Hamiltonian cycle problem on rooted directed
@@ -21,12 +59,6 @@ doi:10.1016/j.dam.2021.05.021, Table 1 (entry N [98]);
 F. Gavril, "A recognition algorithm for the intersection graphs of directed paths in directed
 trees", Discrete Mathematics 13 (1975), 237-249, doi:10.1016/0012-365X(75)90021-7.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
-public import CSLibExt.Complexity.NPComplete.RootedDirectedPathGraphCompletionDefs
 
 @[expose] public section
 

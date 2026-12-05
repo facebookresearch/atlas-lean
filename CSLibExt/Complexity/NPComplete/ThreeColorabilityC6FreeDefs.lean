@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # 3-COLORABILITY OF C6-FREE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilityC6FreeWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced cycle on 6 vertices.
+QUESTION: is `G` 3-colorable, that is, is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)`
+for every edge `uv`?
+
+This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) with `K = 3`,
+restricted to `C_6`-free graphs. A graph is `C_6`-free when it has no induced subgraph isomorphic
+to the cycle `C_6` on 6 vertices: Mathlib's `(SimpleGraph.cycleGraph 6).IsIndContained G` (an
+injective map that preserves adjacency and non-adjacency) fails. Kamiński and Lozin, Theorem 2.3:
+"For every natural k, g ≥ 3, vertex k-colorability is NP-hard in the class of graphs of girth at
+least g". A graph of girth at least 7 has no cycle of length 6, induced or not, so 3-COLORABILITY
+stays NP-hard on `C_6`-free graphs; membership in NP is immediate. ISGCI lists 3-Colourability on
+`C_6`-free graphs (gc_436) as NP-complete, citing Král', Kratochvíl, Tuza and Woeginger, who
+showed the `k = 3` case of large girth while proving that COLORING is NP-complete on `H`-free
+graphs whenever `H` contains a cycle (as recorded by Golovach, Johnson, Paulusma and Song,
+Section 2.1).
+
+The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
+`GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`). The
+restriction adds `K = 3` and `C_6`-freeness to well-formedness.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -24,13 +60,6 @@ doi:10.1002/jgt.22028, Section 2.1 (before Theorem 4; arXiv:1407.1482v8);
 ISGCI (Information System on Graph Classes and their Inclusions), class `C_6`-free (gc_436),
 problem 3-Colourability: NP-complete [Král' et al. 2001].
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

@@ -5,9 +5,40 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.Digraph.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MAX DIRECTED CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MaxDirectedCutWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a directed graph `G = (V, A)` and a positive integer `K`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that the number of
+arcs with start point in `V₁` and endpoint in `V₂` is at least `K`?
+
+This is the decision version of MAXIMUM DIRECTED CUT of Crescenzi and Kann, the problem
+Max-di-Cut of Håstad (Definition 2.7). Håstad (Theorem 8.3) proves that approximating Max-di-Cut
+within a constant factor is NP-hard; the gap reduction behind it is a polynomial-time many-one
+reduction to this decision problem. Hardness also follows from SIMPLE MAX CUT (Garey, Johnson
+and Stockmeyer, 1976; `MaxCutDefs`): replacing every edge `{u, v}` of an undirected graph by
+the two arcs `(u, v)` and `(v, u)` gives a loop-free digraph in which the arcs from `V₁` to `V₂`
+are exactly one per edge between `V₁` and `V₂`. Membership in NP: the side of every endpoint of
+an arc is a certificate; vertices on no arc do not affect the count, so the certificate stays
+polynomial although the vertex count `n` is binary.
+
+Directed graphs are given by arc lists without loops or repeated arcs, read as Mathlib
+`Digraph`s on `Fin n` (as in `DirectedEliminationOrderingWanted`); a loop is never counted by a
+cut, and the hardness instances above have none. The partition is given by the set `V₁` as a
+`Finset (Fin n)`, with `V₂` its complement.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, web edition
@@ -20,11 +51,6 @@ Theoretical Computer Science 1(3) (1976), 237-267, doi:10.1016/0304-3975(76)9005
 (SIMPLE MAX CUT; M. R. Garey and D. S. Johnson, *Computers and Intractability*, W. H. Freeman
 (1979), problem [ND16], comment).
 -/
-module
-
-public import Mathlib.Combinatorics.Digraph.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

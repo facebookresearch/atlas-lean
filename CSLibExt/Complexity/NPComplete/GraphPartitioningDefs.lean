@@ -5,9 +5,32 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # GRAPH PARTITIONING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.GraphPartitioningWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`, weights `w(v) ∈ Z⁺` for each `v ∈ V` and `l(e) ∈ Z⁺` for each
+`e ∈ E`, and positive integers `K` and `J`. QUESTION: is there a partition of `V` into disjoint
+sets `V₁, V₂, ..., Vₘ` such that `∑_{v ∈ Vᵢ} w(v) ≤ K` for `1 ≤ i ≤ m` and such that if
+`E' ⊆ E` is the set of edges that have their two endpoints in two different sets `Vᵢ`, then
+`∑_{e ∈ E'} l(e) ≤ J`?
+
+Vertices are `0, ..., n - 1`. A partition is given by a block label `c v` for every vertex; the
+blocks are the nonempty fibres of `c` (the number `m` of blocks is free, and empty fibres add
+nothing to a weight sum). Under `WellFormed` the edge list has one entry per edge, so each edge
+of `E'` is counted once. Weights and lengths use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +40,6 @@ L. Hyafil and R. L. Rivest, "Graph partitioning and constructing optimal
 decision trees are polynomial complete problems", Rapport de Recherche 33,
 IRIA-Laboria, Rocquencourt (1973).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 

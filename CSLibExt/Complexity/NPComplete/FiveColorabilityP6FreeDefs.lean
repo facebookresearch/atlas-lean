@@ -5,16 +5,6 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
-/-
-# 5-COLORABILITY OF P6-FREE GRAPHS: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY;
-S. Huang, "Improved complexity results on k-coloring P_t-free graphs", European Journal of
-Combinatorics 51 (2016), 336-346, doi:10.1016/j.ejc.2015.06.005.
--/
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Copy
@@ -22,6 +12,38 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
+# 5-COLORABILITY OF P6-FREE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FiveColorabilityP6FreeWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced path on 6 vertices.
+QUESTION: is `G` properly 5-colorable?
+
+This is GRAPH K-COLORABILITY (`GraphColoringWanted`) with `K = 5`, restricted to
+`P_6`-free graphs. A graph is `P_6`-free when it has no induced subgraph isomorphic to the
+path `P_6` on 6 vertices: Mathlib's `(SimpleGraph.pathGraph 6).IsIndContained G` (an induced
+embedding of `P_6` into `G`) fails. Huang proves that 4-COLORING is NP-complete for
+`P_7`-free graphs and 5-COLORING is NP-complete for `P_6`-free graphs.
+
+The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+vertex count, edge list on `Fin n` and bound `K`, with `GraphColoring.WellFormed`,
+`GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`). The
+restriction adds `K = 5` and `P_6`-freeness to well-formedness.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT4] GRAPH K-COLORABILITY;
+S. Huang, "Improved complexity results on k-coloring P_t-free graphs", European Journal of
+Combinatorics 51 (2016), 336-346, doi:10.1016/j.ejc.2015.06.005.
+-/
 
 @[expose] public section
 

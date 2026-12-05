@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+
+/-!
 # PARTITION INTO CLIQUES for K₄-free graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoCliquesK4FreeWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` containing no complete subgraph on 4 vertices, and a positive
+integer `K ≤ |V|`. QUESTION: can the vertices of `G` be partitioned into `k ≤ K` disjoint sets
+`V₁, V₂, …, V_k` such that, for `1 ≤ i ≤ k`, the subgraph induced by `Vᵢ` is a complete graph?
+
+This is the restriction of PARTITION INTO CLIQUES
+(`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs`, [GT15]) to graphs with no `K₄`. The
+instance, the graph, the parent well-formedness condition (simple edge list, `0 < K ≤ |V|`) and the
+question are that module's; the restriction is added to `WellFormed` as Mathlib's
+`SimpleGraph.CliqueFree 4` (no 4 pairwise adjacent vertices). Garey and Johnson point to their
+PARTITION INTO TRIANGLES construction (Theorem 3.7, from EXACT COVER BY 3-SETS), whose graph has no
+`K₄`; in a `K₄`-free graph on `3q` vertices every clique has at most 3 vertices, so a partition into
+at most `q` cliques is a partition into triangles.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +45,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Compu
 Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (the unrestricted
 problem, there called CLIQUE COVER).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 

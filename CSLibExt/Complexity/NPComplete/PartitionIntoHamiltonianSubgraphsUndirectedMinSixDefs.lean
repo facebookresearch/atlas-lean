@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.GroupTheory.Perm.Basic
+
+/-!
 # PARTITION INTO HAMILTONIAN SUBGRAPHS (undirected, parts of size at least 6): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsUndirectedMinSixWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: an undirected graph `G = (V, E)`. QUESTION: can the vertices of `G` be partitioned
+into disjoint sets `V₁, ..., Vₖ`, for some `k`, such that each `Vᵢ` contains at least six
+vertices and induces a subgraph of `G` that contains a Hamiltonian circuit?
+
+This is the undirected variant of [GT13] (`PartitionIntoHamiltonianSubgraphsWanted`, directed,
+parts of size at least three) recorded in the entry's comment; with parts of size at least
+three the undirected problem is solvable in polynomial time by matching techniques.
+
+Such a partition is the same thing as a permutation `σ` of `V` with an edge `{v, σ v}` at every
+vertex `v` and no cycle of length at most five (`(σ ^ m) v ≠ v` for `0 < m < 6`): given the
+partition, let `σ v` be the successor of `v` along a Hamiltonian circuit of its block, oriented
+either way; conversely, the blocks are the cycles of `σ`, each has at least six vertices, and
+following `σ` around a cycle is a Hamiltonian circuit of the subgraph that cycle induces. In
+other words, the question asks for a two-factor of `G` all of whose cycles have length at least
+six. `PartitionIntoHamiltonianSubgraphsUndirectedMinSixFeasible` states the question in the
+permutation form, as the directed parent does. The graph is a Mathlib `SimpleGraph` given by an
+edge list (`Cslib.Complexity.Karp.edgeGraph`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,13 +53,6 @@ length is 3 or 4; here the excluded lengths are 3, 4, 5), as recorded by B. Mant
 approximating restricted cycle covers", SIAM Journal on Computing 38 (2008), 181-206,
 doi:10.1137/060676003, Section 1.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.GroupTheory.Perm.Basic
 
 @[expose] public section
 

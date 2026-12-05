@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # GRAPH K-COLORABILITY ON (C₄, C₅)-FREE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.GraphColoringCFourCFiveFreeWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` (finite, simple, undirected) with no induced subgraph isomorphic
+to the cycle `C₄` and none isomorphic to the cycle `C₅`, and a positive integer `K ≤ |V|`.
+QUESTION: is `G` `K`-colorable, i.e. is there a map `c : V → {1, …, K}` with `c(u) ≠ c(v)` for
+every edge `uv`?
+
+This is GRAPH K-COLORABILITY restricted to the class of `(C₄, C₅)`-free graphs (ISGCI class
+`gc_367`). Král', Kratochvíl, Tuza, and Woeginger show that 3-colouring is NP-complete for graphs
+of girth at least `g`, for every fixed `g ≥ 3` (Kamiński and Lozin extend this to `k`-colouring for
+every `k ≥ 3`). Graphs of girth at least `6` have no induced `C₄` or `C₅`, and such a graph with
+`K = 3` is an instance of the problem here. Golovach, Johnson, Paulusma, and Song, Theorem 21 (i) 1,
+record the consequence: COLOURING is NP-complete for `(H₁, H₂)`-free graphs whenever `H₁ ⊇ᵢ C_r`
+and `H₂ ⊇ᵢ C_s` with `r, s ≥ 3`. Membership in NP is immediate (a coloring is a certificate).
+
+The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
+`GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`). The
+restriction adds `0 < K ≤ |V|` (the bound of Garey and Johnson's [GT4]) and the two forbidden
+induced cycles, Mathlib's `SimpleGraph.cycleGraph 4` and `SimpleGraph.cycleGraph 5` with
+`SimpleGraph.IsIndContained` (an embedding that preserves adjacency and non-adjacency), as in
+`ChordalBipartiteHamiltonianCircuitWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,13 +58,6 @@ P. A. Golovach, M. Johnson, D. Paulusma, and J. Song, "A survey on the computati
 of coloring graphs with forbidden subgraphs", Journal of Graph Theory 84 (2017), 331-363,
 doi:10.1002/jgt.22028, arXiv:1407.1482, Theorem 21 (i) 1.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

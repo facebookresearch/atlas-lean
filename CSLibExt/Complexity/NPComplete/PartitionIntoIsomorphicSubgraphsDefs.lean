@@ -5,9 +5,38 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+/-!
 # PARTITION INTO ISOMORPHIC SUBGRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: graphs `G = (V, E)` and `H = (V', E')` with `|V| = q|V'|` for some positive integer
+`q`. QUESTION: can `V` be partitioned into `q` disjoint sets `V₁, ..., V_q` such that, for
+each `i`, the subgraph of `G` induced by `Vᵢ` contains a spanning subgraph isomorphic to `H`
+(a perfect `H`-packing, or `H`-factor, of `G`)?
+
+This is the problem whose NP-completeness Kirkpatrick and Hell prove, for every fixed `H` with
+a connected component of at least three vertices: the copies of `H` need not be induced. It is
+the variant recorded in the comment to Garey and Johnson's [GT12] (p. 193), not their main
+entry, which requires each induced subgraph `G[Vᵢ]` to be isomorphic to `H`.
+
+The partition is a map `P : V → Fin q` with blocks `P⁻¹(k)`. "The subgraph induced by `P⁻¹(k)`
+contains a spanning subgraph isomorphic to `H`" is a bijective graph homomorphism
+`H →g G[P⁻¹(k)]`: the image of `H`'s edges is the spanning subgraph, and the homomorphism is
+the isomorphism onto it.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. G. Kirkpatrick and P. Hell, "On the completeness of a generalized matching
@@ -24,13 +53,6 @@ contain a subgraph isomorphic to `H`"). This module states that variant (the
 the subgraph induced by each `V_i` be isomorphic to `H`; that problem is not
 stated here.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 @[expose] public section
 

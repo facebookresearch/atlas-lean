@@ -5,9 +5,28 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+
+/-!
 # MONOCHROMATIC TRIANGLE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MonochromaticTriangleWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: is there a partition of `E` into two disjoint sets
+`E₁, E₂` such that neither `G₁ = (V, E₁)` nor `G₂ = (V, E₂)` contains a triangle?
+
+The partition is given by the subgraph `G₁ ≤ G` with edge set `E₁`; then `G₂ = G \ G₁` has edge
+set `E₂ = E \ E₁`. "Contains no triangle" is Mathlib's `CliqueFree 3`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +36,6 @@ M. Schaefer, "Graph Ramsey theory and the polynomial hierarchy", Journal of
 Computer and System Sciences 62 (2001), 290-322, doi:10.1006/jcss.2000.1729
 (pp. 291-292: Burr's result for `G = H = K₃`, as recorded in [GT6]).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 @[expose] public section
 

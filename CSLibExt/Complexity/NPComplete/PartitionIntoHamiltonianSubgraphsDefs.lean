@@ -5,9 +5,34 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Logic.Equiv.Defs
+
+/-!
 # PARTITION INTO HAMILTONIAN SUBGRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a directed graph `G = (V, A)`. QUESTION: can the vertices of `G` be partitioned into
+disjoint sets `V₁, ..., Vₖ`, for some `k`, such that each `Vᵢ` contains at least three vertices
+and induces a subgraph of `G` that contains a (directed) Hamiltonian circuit?
+
+Such a partition is the same thing as a permutation `σ` of `V` with an arc `v → σ v` at every
+vertex `v` and no cycle of length one or two (`σ v ≠ v` and `σ (σ v) ≠ v`): given the partition,
+let `σ v` be the successor of `v` on the Hamiltonian circuit of its block; conversely, the blocks
+are the cycles of `σ`, each has at least three vertices, and following `σ` around a cycle is a
+Hamiltonian circuit of the subgraph that cycle induces. `PartitionIntoHamiltonianSubgraphsFeasible`
+states the question in this permutation form. The directed graph is Mathlib's `Digraph`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +43,6 @@ Computing 38 (2008), 181-206, doi:10.1137/060676003 (Section 1: deciding
 whether a directed graph has a cycle cover all of whose cycles have length at
 least three is NP-complete, citing Garey and Johnson).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 

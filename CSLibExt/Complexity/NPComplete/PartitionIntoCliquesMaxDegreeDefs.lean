@@ -5,9 +5,42 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
-# PARTITION INTO CLIQUES on graphs of maximum degree at most k (fixed k ≥ 3): definitions
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+
+/-!
+# PARTITION INTO CLIQUES on graphs of maximum degree at most k: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeWanted` use, moved here so that their
+proofs can import them.
+
+Fix an integer `k ≥ 3`.
+INSTANCE: a graph `G = (V, E)` in which no vertex has degree exceeding `k`, and a positive
+integer `K ≤ |V|`.
+QUESTION: can `V` be partitioned into `k' ≤ K` disjoint sets `V₁, …, V_k'` such that each `Vᵢ`
+induces a complete subgraph of `G`?
+
+This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to the
+degree-`k` graphs of Johnson's Table 1 (1985), "graphs in which no vertex has degree exceeding
+`k`", for a fixed `k`. Johnson lists the problem as NP-complete there; de Figueiredo, de Melo,
+Sasaki and Silva (2022) note that the reduction cited for that entry does not bound degrees and
+cite Cerioli, Faria, Ferreira, Martinhon, Protti and Reed (2008) instead, who prove PARTITION
+INTO CLIQUES NP-complete for planar cubic graphs. A cubic graph has maximum degree `3 ≤ k`, so
+their instances are instances of this problem for every fixed `k ≥ 3`, the range the theorem
+below states. Membership in NP: the certificate is the partition.
+
+The instance, the graph, the well-formedness `0 < K ≤ |V|` and the question are those of
+`PartitionIntoCliquesDefs`; the restriction adds to the well-formedness that every vertex has
+degree at most `k`, with Mathlib's `SimpleGraph.degree` on the instance graph.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,12 +55,6 @@ Applied Mathematics 156(12) (2008), 2270-2278, doi:10.1016/j.dam.2007.10.015;
 C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson's table for the
 21st century", Discrete Applied Mathematics 323 (2022), 184-200, doi:10.1016/j.dam.2021.05.021.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 

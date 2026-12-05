@@ -5,18 +5,29 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MAXIMUM k-CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MaxKCutWanted` use, moved
+here so that their proofs can import them.
+
+An undirected graph, a number `k` of parts, and a bound `K`. The question is whether the
+vertices can be split into `k` parts with at least `K` edges crossing between parts, witnessed
+by a sublist of at least `K` crossing edges.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MAXIMUM k-CUT (the `k =
 2` slice is MAX CUT).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
