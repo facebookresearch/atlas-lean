@@ -41,3 +41,8 @@ positional determinacy are in [parity games](../parity-games/README.md).
 - [Recognizing the initial record](eq-initial-iff.md)
 - [Computing the updated entries from the eligible indices](update-entry-of-eligible.md)
 - [When an update declares a win](declared-win-update-iff.md)
+
+## Separating automata for parity games
+
+- [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
+- [Accepts iff](accepts-iff.md)
