@@ -36,15 +36,14 @@ Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Probability.StrongLaw
-public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Domains.Biology.Neuroscience.SpikeTriggeredAverageTendstoSpikeTriggeredAverage
 
 @[expose] public section
 
 namespace WantedExt.Biology.Neuroscience.SpikeTriggeredAverageWanted
 
-open MeasureTheory ProbabilityTheory Matrix Filter Topology Finset Function
+open MeasureTheory Matrix
 
 variable {n : ℕ}
 
