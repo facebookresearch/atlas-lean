@@ -23,7 +23,14 @@ A base change transports compatible algebra–coalgebra pairs in both presentati
 a comonad comparison between the lifted comonads on algebras, and `σ` to a monad comparison
 between the lifted monads on coalgebras. Both transports send `((A, a), c)` to
 `((F A, σ_A ≫ F a), F c ≫ λ_A)`, commute strictly with the identification of the two
-presentations and with the projections, and are natural in compatible carrier transformations.
+presentations and with the projections, and are natural in compatible carrier transformations;
+the two actions of such a transformation agree under that identification.
+
+## References
+
+* J. Power and H. Watanabe, *Combining a monad and a comonad*, Theoret. Comput. Sci. 280 (2002),
+  137–162.
+* R. Street, *The formal theory of monads*, J. Pure Appl. Algebra 2 (1972), 149–168.
 -/
 
 @[expose] public section
@@ -283,6 +290,33 @@ theorem bialgebraLift_comp_forget :
     M.bialgebraLift ⋙ Λ'.liftComonadToAlgebra.forget =
       Λ.liftComonadToAlgebra.forget ⋙ M.monadBaseChange.lift := rfl
 
+/-- The transported coaction of `((A, c), a)` is `F c ≫ λ_A`. -/
+@[simp]
+theorem cobialgebraLift_obj_A_a (A : Λ.liftMonadToCoalgebra.Algebra) :
+    (M.cobialgebraLift.obj A).A.a = F₁.map A.A.a ≫ M.comonadBaseChange.comparison.app A.A.A :=
+  rfl
+
+/-- The transported action of `((A, c), a)` is `σ_A ≫ F a`. -/
+@[simp]
+theorem cobialgebraLift_obj_a_f (A : Λ.liftMonadToCoalgebra.Algebra) :
+    (M.cobialgebraLift.obj A).a.f = M.monadBaseChange.comparison.app A.A.A ≫ F₁.map A.a.f :=
+  rfl
+
+/-- Transport of algebras of the lifted monad acts by `F` on underlying maps. -/
+@[simp]
+theorem cobialgebraLift_map_f_f {A B : Λ.liftMonadToCoalgebra.Algebra} (f : A ⟶ B) :
+    (M.cobialgebraLift.map f).f.f = F₁.map f.f.f := rfl
+
+/-- Transport of algebras of the lifted monad commutes with keeping the algebra. -/
+theorem cobialgebraLift_comp_cobialgebraToAlgebra :
+    M.cobialgebraLift ⋙ Λ'.cobialgebraToAlgebra =
+      Λ.cobialgebraToAlgebra ⋙ M.monadBaseChange.lift := rfl
+
+/-- Transport of algebras of the lifted monad commutes with keeping the coalgebra. -/
+theorem cobialgebraLift_comp_forget :
+    M.cobialgebraLift ⋙ Λ'.liftMonadToCoalgebra.forget =
+      Λ.liftMonadToCoalgebra.forget ⋙ M.comonadBaseChange.lift := rfl
+
 variable {M} {N : BaseChange Λ Λ' F₂}
 
 /-- A compatible carrier transformation lifts to the comonad comparisons of the lifted comonads,
@@ -303,6 +337,32 @@ def TwoCell.bialgebraLift (α : TwoCell M N) : M.bialgebraLift ⟶ N.bialgebraLi
 @[simp]
 theorem TwoCell.bialgebraLift_app_f_f (α : TwoCell M N) (A : Λ.liftComonadToAlgebra.Coalgebra) :
     ((α.bialgebraLift).app A).f.f = α.carrier.app A.A.A := rfl
+
+/-- A compatible carrier transformation lifts to the monad comparisons of the lifted monads, with
+carrier the lifted transformation of coalgebra transports. -/
+def TwoCell.coalgebraMonadBaseChange (α : TwoCell M N) :
+    Monad.EMBaseChange.TwoCell M.coalgebraMonadBaseChange N.coalgebraMonadBaseChange where
+  carrier := α.toCoEM.lift
+  compatibility_app A := by
+    apply Comonad.Coalgebra.Hom.ext
+    exact α.monad_app A.A
+
+/-- A compatible carrier transformation acts on transported algebras of the lifted monad with
+component `α_A` at `((A, c), a)`. -/
+def TwoCell.cobialgebraLift (α : TwoCell M N) : M.cobialgebraLift ⟶ N.cobialgebraLift :=
+  α.coalgebraMonadBaseChange.lift
+
+/-- The component of the induced transformation of algebras of the lifted monad is `α_A`. -/
+@[simp]
+theorem TwoCell.cobialgebraLift_app_f_f (α : TwoCell M N) (A : Λ.liftMonadToCoalgebra.Algebra) :
+    ((α.cobialgebraLift).app A).f.f = α.carrier.app A.A.A := rfl
+
+/-- The two actions of a compatible carrier transformation agree under the identification of the
+two presentations: `α.bialgebraLift` whiskered by `Λ'.coalgebraToAlgebra` is
+`α.cobialgebraLift` whiskered by `Λ.coalgebraToAlgebra`. -/
+theorem TwoCell.whiskerRight_bialgebraLift (α : TwoCell M N) :
+    Functor.whiskerRight α.bialgebraLift Λ'.coalgebraToAlgebra =
+      Functor.whiskerLeft Λ.coalgebraToAlgebra α.cobialgebraLift := rfl
 
 end BaseChange
 

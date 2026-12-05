@@ -27,6 +27,11 @@ structure `c` such that `T c ≫ Λ_A ≫ G a = a ≫ c`.
   `Λ.coalgebraEquivAlgebra.symm`, with identity carrier isomorphism. Its right adjoint sends
   `(A, a)` to `G A` with coaction `δ_A` and action `Λ_A ≫ G a`; it is faithful and conservative,
   creates the equalizer of every pair whose images have a split equalizer, and is comonadic.
+
+## References
+
+* J. Power and H. Watanabe, *Combining a monad and a comonad*, Theoret. Comput. Sci. 280 (2002),
+  137–162.
 -/
 
 @[expose] public section

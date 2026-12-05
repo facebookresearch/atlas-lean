@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.CategoryTheory.Monad.MixedEilenbergMooreDoctrine
-import Mathlib.CategoryTheory.Types.Basic
+import MathlibExtTest.CategoryTheory.Monad.WriterEnvironmentFixture
 
 /-!
 # Mixed distributive laws as comonads in the bicategory of monads
@@ -19,10 +19,10 @@ the carrier pseudofunctor. For `Cat`, they check that evaluation gives the law, 
 compatible transformations of the reconstructed ordinary data, and the monadic and comonadic parts
 of an indexed family.
 
-The concrete tests reconstruct the writer–environment law as a comonad in `MonadBicat Cat` and
-transport the colored compatible pair through the doctrine along the oplax transformation of the
-base change doubling the writer effect, and evaluate the comonad comparison of the base change
-flipping the environment after forgetting the monad.
+The concrete tests reconstruct the writer–environment law of the shared fixture as a comonad in
+`MonadBicat Cat`, recover the doubling base change from its oplax transformation, transport the
+colored compatible pair through the doctrine along the doublings and the flip, and evaluate the
+comonad comparison of the flip after forgetting the monad.
 -/
 
 open CategoryTheory
@@ -123,10 +123,20 @@ example {Λ : MixedDistributiveLaw T G} {Λ' : MixedDistributiveLaw S H} {F : C 
     (OneCell.baseChange (OneCell.ofBaseChange M)).comonadBaseChange.comparison.app A =
       M.comonadBaseChange.comparison.app A := rfl
 
+example {Λ : MixedDistributiveLaw T G} {Λ' : MixedDistributiveLaw S H} {F : C ⥤ D}
+    (M : Λ.BaseChange Λ' F) : OneCell.baseChange (OneCell.ofBaseChange M) = M :=
+  OneCell.baseChange_ofBaseChange M
+
 example {Λ : MixedDistributiveLaw T G} {Λ' : MixedDistributiveLaw S H} {F Q : C ⥤ D}
     {M : Λ.BaseChange Λ' F} {N : Λ.BaseChange Λ' Q}
     (α : MixedDistributiveLaw.BaseChange.TwoCell M N) (A : C) :
     (TwoCell.baseChange (TwoCell.ofBaseChange α)).carrier.app A = α.carrier.app A := rfl
+
+example {Λ : MixedDistributiveLaw T G} {Λ' : MixedDistributiveLaw S H} {F Q : C ⥤ D}
+    {M : Λ.BaseChange Λ' F} {N : Λ.BaseChange Λ' Q}
+    (α : MixedDistributiveLaw.BaseChange.TwoCell M N) :
+    TwoCell.baseChange (TwoCell.ofBaseChange α) = α :=
+  TwoCell.baseChange_ofBaseChange α
 
 -- The monadic and comonadic parts of an indexed family of mixed distributive laws.
 variable {B : Type u} [Bicategory.{w, v} B]
@@ -155,136 +165,17 @@ end Cat
 
 section WriterEnvironment
 
-private def writerFunctor : Type ⥤ Type where
-  obj X := ℕ × X
-  map f := ↾fun p => (p.1, f p.2)
+open MathlibExtTest.CategoryTheory.Monad.WriterEnvironmentFixture
 
-private def writerMonad : Monad Type where
-  toFunctor := writerFunctor
-  η :=
-    { app X := ↾fun x => (0, x)
-      naturality _ _ f := by ext x; rfl }
-  μ :=
-    { app X := ↾fun p => (p.1 + p.2.1, p.2.2)
-      naturality _ _ f := by ext x; rfl }
-  assoc X := by
-    ext p
-    rcases p with ⟨n, m, k, x⟩
-    change (n + (m + k), x) = ((n + m) + k, x)
-    rw [Nat.add_assoc]
-  left_unit X := by
-    ext p
-    rcases p with ⟨n, x⟩
-    change (0 + n, x) = (n, x)
-    rw [Nat.zero_add]
-  right_unit X := by
-    ext p
-    rcases p with ⟨n, x⟩
-    change (n + 0, x) = (n, x)
-    rw [Nat.add_zero]
-
-private def environmentFunctor : Type ⥤ Type where
-  obj X := Bool × X
-  map f := ↾fun p => (p.1, f p.2)
-
-private def environmentComonad : Comonad Type where
-  toFunctor := environmentFunctor
-  ε :=
-    { app X := ↾fun p => p.2
-      naturality _ _ f := by ext x; rfl }
-  δ :=
-    { app X := ↾fun p => (p.1, p)
-      naturality _ _ f := by ext x; rfl }
-  coassoc X := by ext p; rfl
-  left_counit X := by ext p; rfl
-  right_counit X := by ext p; rfl
-
-private def law : MixedDistributiveLaw writerMonad environmentComonad where
-  app X := ↾fun p => (p.2.1, p.1, p.2.2)
-  naturality _ _ f := by ext p; rfl
-  app_η X := by ext p; rfl
-  app_μ X := by ext p; rfl
-  app_ε X := by ext p; rfl
-  app_δ X := by ext p; rfl
-
--- The natural numbers colored by `Bool`, with the addition action and the color coaction.
-private def coloredAlgebra : writerMonad.Algebra where
-  A := ℕ × Bool
-  a := ↾fun p => (p.1 + p.2.1, p.2.2)
-  unit := by
-    apply ConcreteCategory.hom_ext
-    intro p
-    rcases p with ⟨n, b⟩
-    change (0 + n, b) = (n, b)
-    rw [Nat.zero_add]
-  assoc := by
-    apply ConcreteCategory.hom_ext
-    intro p
-    rcases p with ⟨n, m, k, b⟩
-    change ((n + m) + k, b) = (n + (m + k), b)
-    rw [Nat.add_assoc]
-
-private def coloredCoalgebra : environmentComonad.Coalgebra where
-  A := ℕ × Bool
-  a := ↾fun p => (p.2, p)
-  counit := by ext p; rfl
-  coassoc := by ext p; rfl
-
-private def coloredBialgebra : law.liftComonadToAlgebra.Coalgebra where
-  A := coloredAlgebra
-  a :=
-    { f := coloredCoalgebra.a
-      h := by ext p; rfl }
-  counit := by
-    apply Monad.Algebra.Hom.ext
-    ext p
-    rfl
-  coassoc := by
-    apply Monad.Algebra.Hom.ext
-    ext p
-    rfl
-
--- Doubling the writer effect is a non-invertible monad endomorphism, compatible with the law and
--- the identity comonad comparison.
-private def doubleEffect : Monad.EMBaseChange writerMonad writerMonad (𝟭 Type) where
-  comparison :=
-    { app X := ↾fun p => (2 * p.1, p.2)
-      naturality _ _ f := by ext p; rfl }
-  unit_app X := by ext p; rfl
-  multiplication_app X := by
-    ext p
-    rcases p with ⟨n, m, x⟩
-    change (2 * (n + m), x) = (2 * n + 2 * m, x)
-    rw [Nat.mul_add]
-
-private def doubleBaseChange : law.BaseChange law (𝟭 Type) where
-  monadBaseChange := doubleEffect
-  comonadBaseChange := Comonad.CoEMBaseChange.id environmentComonad
-  law_app X := by ext p; rfl
-
--- Flipping the environment is a comonad comparison compatible with the law.
-private def flipEnvironment :
-    Comonad.CoEMBaseChange environmentComonad environmentComonad (𝟭 Type) where
-  comparison :=
-    { app X := ↾fun p => (!p.1, p.2)
-      naturality _ _ f := by ext p; rfl }
-  counit_app X := by ext p; rfl
-  comultiplication_app X := by ext p; rfl
-
-private def flipBaseChange : law.BaseChange law (𝟭 Type) where
-  monadBaseChange := Monad.EMBaseChange.id writerMonad
-  comonadBaseChange := flipEnvironment
-  law_app X := by ext p; rfl
-
-private abbrev mixedObject : ComonadBicat (MonadBicat Cat.{0, 1}) := ofLaw law
+private abbrev mixedObject : ComonadBicat (MonadBicat Cat.{0, 1}) := ofLaw writerEnvironmentLaw
 
 -- These identity functors only change the stated category, so that concrete compatible pairs can
 -- be evaluated as functions of types.
-private def toLaw : (MixedEMDoctrine.law mixedObject).liftComonadToAlgebra.Coalgebra ⥤
-    law.liftComonadToAlgebra.Coalgebra := 𝟭 _
+private def toLaw : (law mixedObject).liftComonadToAlgebra.Coalgebra ⥤
+    writerEnvironmentLaw.liftComonadToAlgebra.Coalgebra := 𝟭 _
 
-private def fromLaw : law.liftComonadToAlgebra.Coalgebra ⥤
-    (MixedEMDoctrine.law mixedObject).liftComonadToAlgebra.Coalgebra := 𝟭 _
+private def fromLaw : writerEnvironmentLaw.liftComonadToAlgebra.Coalgebra ⥤
+    (law mixedObject).liftComonadToAlgebra.Coalgebra := 𝟭 _
 
 private def doubling : mixedObject ⟶ mixedObject := OneCell.ofBaseChange doubleBaseChange
 
@@ -295,7 +186,10 @@ example : MonadBicat.monad (monadOf Cat mixedObject) = writerMonad := rfl
 
 example : comonad mixedObject = environmentComonad := rfl
 
-example : MixedEMDoctrine.law mixedObject = law := rfl
+example : law mixedObject = writerEnvironmentLaw := rfl
+
+-- The doubling evaluates back to the doubling base change.
+example : OneCell.baseChange doubling = doubleBaseChange := OneCell.baseChange_ofBaseChange _
 
 example : ((toCoEM Cat).obj mixedObject).comonad = environmentComonad := rfl
 
@@ -324,6 +218,11 @@ example (X : Type) : (Monad.EMDoctrine.OneCell.baseChange
 -- The identity compatible transformation of the doubling as a modification.
 example : (TwoCell.baseChange (TwoCell.ofBaseChange
     (MixedDistributiveLaw.BaseChange.TwoCell.id doubleBaseChange))).carrier = 𝟙 (𝟭 Type) := rfl
+
+example : TwoCell.baseChange (TwoCell.ofBaseChange
+    (MixedDistributiveLaw.BaseChange.TwoCell.id doubleBaseChange)) =
+      MixedDistributiveLaw.BaseChange.TwoCell.id doubleBaseChange :=
+  TwoCell.baseChange_ofBaseChange _
 
 end WriterEnvironment
 

@@ -24,8 +24,16 @@ pseudofunctor `toCoEM B` to comonads in `B`; both have identity unitors and comp
 For `B = Cat`, such a comonad evaluates to a monad `T`, a comonad `G` and a mixed distributive
 law of `T` over `G`; an oplax transformation evaluates to a base change of mixed distributive
 laws, and a modification to a compatible carrier transformation. Ordinary laws, base changes and
-compatible transformations are recovered. A pseudofunctor into these comonads whose evaluated
-monad and comonad comparisons are invertible has algebra and coalgebra semantics.
+compatible transformations are recovered from their reconstructions (`law_ofLaw`,
+`OneCell.baseChange_ofBaseChange`, `TwoCell.baseChange_ofBaseChange`). A pseudofunctor into these
+comonads whose evaluated monad and comonad comparisons are invertible has algebra and coalgebra
+semantics.
+
+## References
+
+* J. Power and H. Watanabe, *Combining a monad and a comonad*, Theoret. Comput. Sci. 280 (2002),
+  137–162.
+* R. Street, *The formal theory of monads*, J. Pure Appl. Algebra 2 (1972), 149–168.
 -/
 
 @[expose] public section
@@ -378,6 +386,11 @@ def OneCell.ofBaseChange {F : C ⥤ D} {Λ : MixedDistributiveLaw T G}
     ext A
     exact eq_comp_with_ids _ _ _ _ (M.comonadBaseChange.comultiplication_app A)
 
+/-- Evaluation of the oplax transformation constructed from a base change `M` recovers `M`. -/
+theorem OneCell.baseChange_ofBaseChange {F : C ⥤ D} {Λ : MixedDistributiveLaw T G}
+    {Λ' : MixedDistributiveLaw S H} (M : Λ.BaseChange Λ' F) :
+    OneCell.baseChange (OneCell.ofBaseChange M) = M := rfl
+
 /-- An ordinary compatible carrier transformation gives a modification between the corresponding
 oplax transformations, with component the modification of its carrier transformation. -/
 def TwoCell.ofBaseChange {F Q : C ⥤ D} {Λ : MixedDistributiveLaw T G}
@@ -393,6 +406,13 @@ def TwoCell.ofBaseChange {F Q : C ⥤ D} {Λ : MixedDistributiveLaw T G}
         apply Cat.Hom₂.ext
         ext A
         exact (α.comonad_app A).symm }
+
+/-- Evaluation of the modification constructed from a compatible carrier transformation `α`
+recovers `α`; in particular its carrier is `α.carrier`. -/
+theorem TwoCell.baseChange_ofBaseChange {F Q : C ⥤ D} {Λ : MixedDistributiveLaw T G}
+    {Λ' : MixedDistributiveLaw S H} {M : Λ.BaseChange Λ' F} {N : Λ.BaseChange Λ' Q}
+    (α : MixedDistributiveLaw.BaseChange.TwoCell M N) :
+    TwoCell.baseChange (TwoCell.ofBaseChange α) = α := rfl
 
 /-- An indexed family of mixed distributive laws is a pseudofunctor from a bicategory `B` to
 comonads in `MonadBicat Cat` whose evaluated monad comparisons `σ` and comonad comparisons `λ`

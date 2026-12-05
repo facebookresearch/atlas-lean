@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.CategoryTheory.Monad.MixedDistributiveLawBaseChange
-import Mathlib.CategoryTheory.Types.Basic
+import MathlibExtTest.CategoryTheory.Monad.WriterEnvironmentFixture
 
 /-!
 # Presentations by algebras, mixed-law monadicity and base change of mixed laws
@@ -20,12 +19,13 @@ pairs are checked to be presented and copresented by the lifted monad and comona
 free and cofree objects, and to create the coequalizer and equalizer of Beck's canonical split
 pairs.
 
-The concrete tests use the non-idempotent writer monad `ℕ × -` and environment comonad `Bool × -`,
-with the coordinate-swap mixed law `(n, (e, x)) ↦ (e, (n, x))`; the writer multiplication is not
-injective and the environment comultiplication is not surjective. The free compatible pair on the
-colored coalgebra and the cofree compatible pair on the colored algebra are evaluated, and so are
-the transports of compatible pairs along the non-invertible base change that doubles the writer
-effect, along its composite with itself, and along the base change that flips the environment.
+The concrete tests use the shared writer–environment fixture: the non-idempotent writer monad
+`ℕ × -` and environment comonad `Bool × -`, with the coordinate-swap mixed law
+`(n, (e, x)) ↦ (e, (n, x))`; the writer multiplication is not injective and the environment
+comultiplication is not surjective. The free compatible pair on the colored coalgebra and the
+cofree compatible pair on the colored algebra are evaluated, and so are both transports of
+compatible pairs along the non-invertible base change that doubles the writer effect, along its
+composite with itself, and along the base change that flips the environment.
 -/
 
 open CategoryTheory
@@ -204,6 +204,28 @@ example (M : Λ.BaseChange Λ' F) {A B : Λ.liftComonadToAlgebra.Coalgebra} (f :
     (M.bialgebraLift.map f).f.f = F.map f.f.f :=
   M.bialgebraLift_map_f_f f
 
+example (M : Λ.BaseChange Λ' F) (A : Λ.liftMonadToCoalgebra.Algebra) :
+    (M.cobialgebraLift.obj A).A.a = F.map A.A.a ≫ M.comonadBaseChange.comparison.app A.A.A :=
+  M.cobialgebraLift_obj_A_a A
+
+example (M : Λ.BaseChange Λ' F) (A : Λ.liftMonadToCoalgebra.Algebra) :
+    (M.cobialgebraLift.obj A).a.f = M.monadBaseChange.comparison.app A.A.A ≫ F.map A.a.f :=
+  M.cobialgebraLift_obj_a_f A
+
+example (M : Λ.BaseChange Λ' F) {A B : Λ.liftMonadToCoalgebra.Algebra} (f : A ⟶ B) :
+    (M.cobialgebraLift.map f).f.f = F.map f.f.f :=
+  M.cobialgebraLift_map_f_f f
+
+example (M : Λ.BaseChange Λ' F) :
+    M.cobialgebraLift ⋙ Λ'.cobialgebraToAlgebra =
+      Λ.cobialgebraToAlgebra ⋙ M.monadBaseChange.lift :=
+  M.cobialgebraLift_comp_cobialgebraToAlgebra
+
+example (M : Λ.BaseChange Λ' F) :
+    M.cobialgebraLift ⋙ Λ'.liftMonadToCoalgebra.forget =
+      Λ.liftMonadToCoalgebra.forget ⋙ M.comonadBaseChange.lift :=
+  M.cobialgebraLift_comp_forget
+
 example (M : Λ.BaseChange Λ' F) :
     M.bialgebraLift ⋙ Λ'.coalgebraToAlgebra = Λ.coalgebraToAlgebra ⋙ M.cobialgebraLift :=
   M.bialgebraLift_comp_coalgebraToAlgebra
@@ -240,6 +262,23 @@ example {F₁ F₂ : C ⥤ D} {M : Λ.BaseChange Λ' F₁} {N : Λ.BaseChange Λ
   MixedDistributiveLaw.BaseChange.TwoCell.bialgebraLift_app_f_f α A
 
 example {F₁ F₂ : C ⥤ D} {M : Λ.BaseChange Λ' F₁} {N : Λ.BaseChange Λ' F₂}
+    (α : MixedDistributiveLaw.BaseChange.TwoCell M N) (A : G.Coalgebra) :
+    (α.coalgebraMonadBaseChange.carrier.app A).f = α.carrier.app A.A := rfl
+
+example {F₁ F₂ : C ⥤ D} {M : Λ.BaseChange Λ' F₁} {N : Λ.BaseChange Λ' F₂}
+    (α : MixedDistributiveLaw.BaseChange.TwoCell M N) (A : Λ.liftMonadToCoalgebra.Algebra) :
+    (α.cobialgebraLift.app A).f.f = α.carrier.app A.A.A :=
+  MixedDistributiveLaw.BaseChange.TwoCell.cobialgebraLift_app_f_f α A
+
+-- The two actions of a compatible transformation agree under the identification of the two
+-- presentations.
+example {F₁ F₂ : C ⥤ D} {M : Λ.BaseChange Λ' F₁} {N : Λ.BaseChange Λ' F₂}
+    (α : MixedDistributiveLaw.BaseChange.TwoCell M N) :
+    Functor.whiskerRight α.bialgebraLift Λ'.coalgebraToAlgebra =
+      Functor.whiskerLeft Λ.coalgebraToAlgebra α.cobialgebraLift :=
+  MixedDistributiveLaw.BaseChange.TwoCell.whiskerRight_bialgebraLift α
+
+example {F₁ F₂ : C ⥤ D} {M : Λ.BaseChange Λ' F₁} {N : Λ.BaseChange Λ' F₂}
     {α β : MixedDistributiveLaw.BaseChange.TwoCell M N} (h : α.carrier = β.carrier) : α = β :=
   MixedDistributiveLaw.BaseChange.TwoCell.ext h
 
@@ -251,57 +290,9 @@ end Mixed
 
 section WriterEnvironment
 
-private def writerFunctor : Type ⥤ Type where
-  obj X := ℕ × X
-  map f := ↾fun p => (p.1, f p.2)
+open MathlibExtTest.CategoryTheory.Monad.WriterEnvironmentFixture
 
-private def writerMonad : Monad Type where
-  toFunctor := writerFunctor
-  η :=
-    { app X := ↾fun x => (0, x)
-      naturality _ _ f := by ext x; rfl }
-  μ :=
-    { app X := ↾fun p => (p.1 + p.2.1, p.2.2)
-      naturality _ _ f := by ext x; rfl }
-  assoc X := by
-    ext p
-    rcases p with ⟨n, m, k, x⟩
-    change (n + (m + k), x) = ((n + m) + k, x)
-    rw [Nat.add_assoc]
-  left_unit X := by
-    ext p
-    rcases p with ⟨n, x⟩
-    change (0 + n, x) = (n, x)
-    rw [Nat.zero_add]
-  right_unit X := by
-    ext p
-    rcases p with ⟨n, x⟩
-    change (n + 0, x) = (n, x)
-    rw [Nat.add_zero]
-
-private def environmentFunctor : Type ⥤ Type where
-  obj X := Bool × X
-  map f := ↾fun p => (p.1, f p.2)
-
-private def environmentComonad : Comonad Type where
-  toFunctor := environmentFunctor
-  ε :=
-    { app X := ↾fun p => p.2
-      naturality _ _ f := by ext x; rfl }
-  δ :=
-    { app X := ↾fun p => (p.1, p)
-      naturality _ _ f := by ext x; rfl }
-  coassoc X := by ext p; rfl
-  left_counit X := by ext p; rfl
-  right_counit X := by ext p; rfl
-
-private def law : MixedDistributiveLaw writerMonad environmentComonad where
-  app X := ↾fun p => (p.2.1, p.1, p.2.2)
-  naturality _ _ f := by ext p; rfl
-  app_η X := by ext p; rfl
-  app_μ X := by ext p; rfl
-  app_ε X := by ext p; rfl
-  app_δ X := by ext p; rfl
+private abbrev law := writerEnvironmentLaw
 
 -- The writer multiplication is not injective, so the writer monad is not idempotent.
 example : ¬ Function.Injective (writerMonad.μ.app PUnit) := by
@@ -319,43 +310,6 @@ example : ¬ Function.Surjective (environmentComonad.δ.app PUnit) := by
   have : true = false := he₁.symm.trans he₂
   cases this
 
--- The natural numbers colored by `Bool`, with the addition action and the color coaction.
-private def coloredAlgebra : writerMonad.Algebra where
-  A := ℕ × Bool
-  a := ↾fun p => (p.1 + p.2.1, p.2.2)
-  unit := by
-    apply ConcreteCategory.hom_ext
-    intro p
-    rcases p with ⟨n, b⟩
-    change (0 + n, b) = (n, b)
-    rw [Nat.zero_add]
-  assoc := by
-    apply ConcreteCategory.hom_ext
-    intro p
-    rcases p with ⟨n, m, k, b⟩
-    change ((n + m) + k, b) = (n + (m + k), b)
-    rw [Nat.add_assoc]
-
-private def coloredCoalgebra : environmentComonad.Coalgebra where
-  A := ℕ × Bool
-  a := ↾fun p => (p.2, p)
-  counit := by ext p; rfl
-  coassoc := by ext p; rfl
-
-private def coloredBialgebra : law.liftComonadToAlgebra.Coalgebra where
-  A := coloredAlgebra
-  a :=
-    { f := coloredCoalgebra.a
-      h := by ext p; rfl }
-  counit := by
-    apply Monad.Algebra.Hom.ext
-    ext p
-    rfl
-  coassoc := by
-    apply Monad.Algebra.Hom.ext
-    ext p
-    rfl
-
 -- Keeping the coalgebra of the colored compatible pair gives the color coaction.
 example : (law.bialgebraToCoalgebra.obj coloredBialgebra).a (5, true) = (true, 5, true) := rfl
 
@@ -372,24 +326,7 @@ example : (law.cofreeCobialgebra.obj coloredAlgebra).A.a (true, 5, false) =
 example : (law.cofreeCobialgebra.obj coloredAlgebra).a.f (3, true, 5, false) =
     (true, 8, false) := rfl
 
--- Doubling the writer effect is a non-invertible monad endomorphism, compatible with the law and
--- the identity comonad comparison.
-private def doubleEffect : Monad.EMBaseChange writerMonad writerMonad (𝟭 Type) where
-  comparison :=
-    { app X := ↾fun p => (2 * p.1, p.2)
-      naturality _ _ f := by ext p; rfl }
-  unit_app X := by ext p; rfl
-  multiplication_app X := by
-    ext p
-    rcases p with ⟨n, m, x⟩
-    change (2 * (n + m), x) = (2 * n + 2 * m, x)
-    rw [Nat.mul_add]
-
-private def doubleBaseChange : law.BaseChange law (𝟭 Type) where
-  monadBaseChange := doubleEffect
-  comonadBaseChange := Comonad.CoEMBaseChange.id environmentComonad
-  law_app X := by ext p; rfl
-
+-- Doubling the writer effect is a non-invertible monad endomorphism.
 example : ¬ Function.Surjective (doubleEffect.comparison.app PUnit) := by
   intro h
   obtain ⟨⟨n, u⟩, hn⟩ := h (1, PUnit.unit)
@@ -410,25 +347,28 @@ example : ((doubleBaseChange.comp doubleBaseChange).bialgebraLift.obj coloredBia
 example : ((doubleBaseChange.cobialgebraLift.obj
     (law.coalgebraToAlgebra.obj coloredBialgebra)).a.f) (3, 5, true) = (11, true) := rfl
 
--- Flipping the environment is a comonad comparison compatible with the law.
-private def flipEnvironment :
-    Comonad.CoEMBaseChange environmentComonad environmentComonad (𝟭 Type) where
-  comparison :=
-    { app X := ↾fun p => (!p.1, p.2)
-      naturality _ _ f := by ext p; rfl }
-  counit_app X := by ext p; rfl
-  comultiplication_app X := by ext p; rfl
+example : (doubleBaseChange.cobialgebraLift.obj
+    (law.coalgebraToAlgebra.obj coloredBialgebra)).A.a (5, true) = (true, 5, true) := rfl
 
-private def flipBaseChange : law.BaseChange law (𝟭 Type) where
-  monadBaseChange := Monad.EMBaseChange.id writerMonad
-  comonadBaseChange := flipEnvironment
-  law_app X := by ext p; rfl
+-- Keeping the algebra after transport is algebra transport along the doubling.
+example : (law.cobialgebraToAlgebra.obj (doubleBaseChange.cobialgebraLift.obj
+    (law.coalgebraToAlgebra.obj coloredBialgebra))).a (3, 5, true) = (11, true) := rfl
 
 -- Transport along the flip reads the opposite color and keeps the action.
 example : (flipBaseChange.bialgebraLift.obj coloredBialgebra).a.f (5, true) =
     (false, 5, true) := rfl
 
 example : (flipBaseChange.bialgebraLift.obj coloredBialgebra).A.a (3, 5, true) = (8, true) := rfl
+
+example : (flipBaseChange.cobialgebraLift.obj
+    (law.coalgebraToAlgebra.obj coloredBialgebra)).A.a (5, true) = (false, 5, true) := rfl
+
+-- The identity compatible transformations act by identity maps on both transports.
+example : ((MixedDistributiveLaw.BaseChange.TwoCell.id flipBaseChange).bialgebraLift.app
+    coloredBialgebra).f.f (5, true) = (5, true) := rfl
+
+example : ((MixedDistributiveLaw.BaseChange.TwoCell.id flipBaseChange).cobialgebraLift.app
+    (law.coalgebraToAlgebra.obj coloredBialgebra)).f.f (5, true) = (5, true) := rfl
 
 -- Lifting the flip to the lifted comonad on algebras gives algebra morphisms flipping the color.
 example : (flipBaseChange.algebraCoBaseChange.comparison.app coloredAlgebra).f (true, 5, false) =
