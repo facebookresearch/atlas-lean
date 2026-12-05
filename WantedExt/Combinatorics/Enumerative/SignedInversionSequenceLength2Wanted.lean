@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2MarkingWilf
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SuffixBars
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2TwoFactorial
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndCountB0b0B000b1
 
 /-!
 # Signed inversion sequences avoiding sets of length-2 signed patterns
@@ -66,25 +67,6 @@ public theorem_wanted signedInvSeq_wilf_and_gf_b0b1_b00_01 :
       signedInvAvoidCount {⟨.lt, true, true⟩, ⟨.lt, true, false⟩, ⟨.lt, false, false⟩} ∧
     (1 - 3 * X + X ^ 2) * signedInvAvoidGF {⟨.lt, true, true⟩, ⟨.eq, true, false⟩,
         ⟨.lt, false, false⟩} = 1 - X
-
-/-- **Wilf-equivalence and count for {0̄0̄, 0̄0, 01̄} (Lemma 2).** Write a length-2 signed pattern
-as $\tau_1\tau_2$, where $00$, $01$ and $10$ record whether $|\tau_1|$ is equal to, smaller than
-or larger than $|\tau_2|$ and a bar marks a barred letter, and write $|\bar I_n(B)|$ for the
-number of signed inversion sequences of length $n$ avoiding every pattern of a set $B$ of such
-patterns. Let $B = \lbrace \bar 0\bar 0, \bar 0 0, 0\bar 1 \rbrace$ and
-$C = \lbrace \bar 0 0, \bar 0 1, 0\bar 1 \rbrace$. Then $B$ and $C$ are Wilf-equivalent, that is,
-$|\bar I_n(B)| = |\bar I_n(C)|$ for every $n \ge 0$, and for every $n \ge 0$,
-$$
-|\bar I_n(B)| = 1 + \sum_{j=0}^{n-1} (2j + 1)\, j!.
-$$
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 2 (`integers-2026-A74-lem-2`). -/
-public theorem_wanted signedInvSeq_wilf_and_count_b0b0_b00_0b1 :
-    signedInvAvoidCount {⟨.eq, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩} =
-      signedInvAvoidCount {⟨.eq, true, false⟩, ⟨.lt, true, false⟩, ⟨.lt, false, true⟩} ∧
-    ∀ n, signedInvAvoidCount {⟨.eq, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩} n =
-        1 + ∑ j ∈ Finset.range n, (2 * j + 1) * j !
 
 /-- **Signed inversion sequences avoiding $\{\bar1\bar0, \bar0\bar1, 01\}$.** For a set $B$ of
 length-2 signed patterns (a bar marks a barred letter), let $|\bar I_n(B)|$ be the number of signed
