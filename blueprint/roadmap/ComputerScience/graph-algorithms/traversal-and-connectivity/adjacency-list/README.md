@@ -36,3 +36,4 @@
 - [Erasing an edge twice gives the same out-neighbour lists](erase-edge-idempotent.md)
 - [Walks after erasing an edge are walks in the original graph](walk-erase-edge-imp.md)
 - [Reachability after erasing an edge implies reachability in the original graph](reachable-erase-edge-imp.md)
+- [Directed adjacency graphs as Mathlib simple graphs](directed-adjacency-graphs-as-mathlib-simple-grap/README.md)

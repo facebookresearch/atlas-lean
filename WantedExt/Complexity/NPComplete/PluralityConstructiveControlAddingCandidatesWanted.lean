@@ -42,8 +42,9 @@ and a nonnegative integer `k`. QUESTION: is there a subset `E ⊆ D` with `|E| �
 the unique winner of the plurality election with voters `V` and candidates `C ∪ E`?
 
 Candidates are `0, …, m - 1`; `C` is given as a list, and `D` consists of the other candidates.
-Each voter's list contains every candidate exactly once, most preferred first, and the election on
-`C ∪ E` restricts every list to `C ∪ E`. Plurality and the unique-winner condition are those of
+Each voter's list is a permutation of `0, …, m - 1` (every candidate exactly once and no other
+label), most preferred first, and the election on `C ∪ E` restricts every list to `C ∪ E`.
+Plurality and the unique-winner condition are those of
 `WantedExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesWanted`
 (`PluralityConstructiveControlDeletingCandidates.IsUniquePluralityWinner`): `p` receives strictly
 more first places among the present candidates than every other present candidate. Binary
@@ -66,7 +67,8 @@ abbrev PluralityConstructiveControlAddingCandidatesInstance :=
   ℕ × List ℕ × ℕ × List (List ℕ) × ℕ
 
 /-- Well-formedness of an instance: the registered candidates are candidates, `p` is registered,
-and every voter's list contains every candidate exactly once. -/
+and every voter's list is a permutation of `0, …, m - 1` (`List.Perm` of `List.range m`): it
+lists every candidate exactly once and no other label. -/
 def WellFormed (i : PluralityConstructiveControlAddingCandidatesInstance) : Prop :=
   (∀ c ∈ i.2.1, c < i.1) ∧ i.2.2.1 ∈ i.2.1 ∧ ∀ l ∈ i.2.2.2.1, l.Perm (List.range i.1)
 
