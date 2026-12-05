@@ -60,11 +60,6 @@ noncomputable def cStar : ℝ := 2 + ∫ x in Ioi (1 : ℝ), integrand x
 
 /-! ## Two bounds on the dilogarithm on `[0, 1)` -/
 
-/-- The logarithm series `-log(1 - z) = ∑_{k ≥ 1} z^k/k` on `[0, 1)`. -/
-lemma hasSum_log_series {z : ℝ} (h0 : 0 ≤ z) (h1 : z < 1) :
-    HasSum (fun k : ℕ => z ^ (k + 1) / ((k : ℝ) + 1)) (-Real.log (1 - z)) :=
-  Real.hasSum_pow_div_log_of_abs_lt_one (by rw [abs_of_nonneg h0]; exact h1)
-
 private lemma li2_term_le {z : ℝ} (h0 : 0 ≤ z) (k : ℕ) :
     z ^ (k + 1) / ((k : ℝ) + 1) ^ 2 ≤ z ^ (k + 1) / ((k : ℝ) + 1) := by
   have hk : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [k.cast_nonneg (α := ℝ)]
@@ -89,7 +84,8 @@ private lemma li2_lt_neg_log {z : ℝ} (h0 : 0 < z) (h1 : z < 1) :
     Real.li2PowerSeries z < -Real.log (1 - z) := by
   refine hasSum_lt (f := fun k : ℕ => z ^ (k + 1) / ((k : ℝ) + 1) ^ 2)
     (g := fun k : ℕ => z ^ (k + 1) / ((k : ℝ) + 1)) (i := 1) (li2_term_le h0.le) ?_
-    (hasSum_li2 h0.le h1) (hasSum_log_series h0.le h1)
+    (hasSum_li2 h0.le h1)
+    (Real.hasSum_pow_div_log_of_abs_lt_one (by rw [abs_of_pos h0]; exact h1))
   have hz : 0 < z ^ 2 := by positivity
   norm_num
   nlinarith
@@ -225,8 +221,9 @@ theorem cStar_lt_three : cStar < 3 := by
 
 /-! ## Derivatives: part of Lemma 3(1) of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763 -/
 
-/-- The explicit derivative of `Q` in Lemma 3 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763:
-`Q'(p) = -2/(p(p²-1)) - log(1 - p⁻²)/p`. -/
+/-- The expression `-2/(p(p²-1)) - log(1 - p⁻²)/p`. For `p > 1` it is the derivative of `Q`
+(`hasDerivAt_Q`): the explicit derivative of `Q` in the proof of Lemma 3(1) (Appendix B.2) of Jin,
+Lu, Qi, Tang and Xiao, arXiv:1811.00763. -/
 noncomputable def QDeriv (p : ℝ) : ℝ :=
   -2 / (p * (p ^ 2 - 1)) - Real.log (1 - (p ^ 2)⁻¹) / p
 
@@ -493,7 +490,8 @@ theorem five_halves_le_cStar : 5 / 2 ≤ cStar := by
 
 /-! ## The integral form of `Q` -/
 
-/-- `R'(p) = log(p²/(p² - 1)) - 2/(p² - 1)`. -/
+/-- The expression `log(p²/(p² - 1)) - 2/(p² - 1)`. For `p > 1` it is the derivative of `R`
+(`hasDerivAt_R'`). -/
 noncomputable def RDeriv (p : ℝ) : ℝ := Real.log (p ^ 2 / (p ^ 2 - 1)) - 2 / (p ^ 2 - 1)
 
 /-- `Q'(p) = R'(p)/p` for `p > 1`, in the explicit forms `QDeriv` and `RDeriv`. -/
