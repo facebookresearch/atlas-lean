@@ -28,9 +28,14 @@ example : (supply 2 testRun 0 ⟨3, [2, 4]⟩ (fun _ => [5, 6, 7])).2.1 = 0 := b
 example : (supply 2 testRun 0 ⟨3, [2]⟩ (fun _ => [3, 4, 5])).1 = ⟨3, [2, 3, 4]⟩ := by decide
 example : (supply 2 testRun 0 ⟨3, [2]⟩ (fun _ => [3, 4, 5])).2.2 0 = [5] := by decide
 
-private def ring : Ring ℕ := ⟨3, [2, 3, 4]⟩
-example : ring.address 2 8 0 = 11 ∧ ring.address 2 8 1 = 8 := by decide
-example : ring.afterRead 2 [3, 4] = ⟨0, [3, 4]⟩ := by decide
+private def buf : Buffer ℕ := ⟨3, [2, 3, 4]⟩
+example : buf.address 2 8 0 = 11 ∧ buf.address 2 8 1 = 8 := by decide
+example : buf.afterRead 2 [3, 4] = ⟨0, [3, 4]⟩ := by decide
+
+-- With four-word lines, the wrapped addresses 11 and 8 of `buf` both lie in line 2.
+private def fourWordLines : IdealCache.Config := ⟨8, 4, by decide, by decide⟩
+example : buf.line fourWordLines 2 8 0 = 2 ∧ buf.line fourWordLines 2 8 1 = 2 := by decide
+example : leftBase 1 7 ⟨2, by decide⟩ = 71 := by decide
 example : binary 3 [1, 5] [1, 4] = ([1, 1, 4], [5], []) := by decide
 example : binary 2 [1, 1] [1] = ([1, 1], [], [1]) := by decide
 
