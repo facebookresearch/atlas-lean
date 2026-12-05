@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Finset.Powerset
 import Mathlib.Tactic.NormNum
 import MathlibExt.Algebra.PowerSeries.ExponentialGeneratingFunction
 
 /-!
-# Tests for additivity of exponential generating functions
+# Tests for sums and products of exponential generating functions
 -/
 
 open PowerSeries
@@ -36,3 +37,18 @@ example :
       mk (fun n => (2 : ℚ) / n.factorial) + mk (fun n => (3 : ℚ) / n.factorial) :=
   MathlibExt.GraphTheory.TournamentScoreSequenceWanted.egf_add
     (fun _ => 2) (fun _ => 3) (fun _ => 5) (fun _ => by decide)
+
+private def splitCount (n : ℕ) : ℕ :=
+  ∑ S ∈ (Finset.range n).powerset,
+    (if S.card = 1 then 2 else 0) * (if n - S.card = 1 then 3 else 0)
+
+-- There are two choices of singleton for the first structure on two labels.
+example : splitCount 2 = 12 := by decide
+
+example :
+    mk (fun n => (splitCount n : ℚ) / n.factorial) =
+      mk (fun n => ((if n = 1 then 2 else 0 : ℕ) : ℚ) / n.factorial) *
+        mk (fun n => ((if n = 1 then 3 else 0 : ℕ) : ℚ) / n.factorial) :=
+  MathlibExt.GraphTheory.TournamentScoreSequenceWanted.egf_mul
+    (fun n => if n = 1 then 2 else 0) (fun n => if n = 1 then 3 else 0) splitCount
+    (fun _ => rfl)
