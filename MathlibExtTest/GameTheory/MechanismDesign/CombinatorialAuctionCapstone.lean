@@ -53,11 +53,6 @@ def pairAllocation : Allocation (Fin 3) (Fin 2) :=
     intro i _ j _ hij
     fin_cases i <;> fin_cases j <;> simp_all [Function.onFun]⟩
 
-private theorem welfare_val (A : Allocation (Fin 3) (Fin 2)) :
-    ∑ i, value i (A.bundle i) =
-      value 0 (A.bundle 0) + value 1 (A.bundle 1) + value 2 (A.bundle 2) :=
-  Fin.sum_univ_three _
-
 private theorem val_zero (S : Finset (Fin 2)) : value 0 S = if (0 : Fin 2) ∈ S then 5 else 0 := rfl
 
 private theorem val_one (S : Finset (Fin 2)) : value 1 S = if (1 : Fin 2) ∈ S then 5 else 0 := rfl
@@ -73,7 +68,7 @@ private theorem pair_excludes (A : Allocation (Fin 3) (Fin 2))
   have h1 : (1 : Fin 2) ∉ A.bundle 1 := A.notMem_of_mem (by decide) h.2
   simp [val_zero, val_one, val_two, h0, h1, h]
 
-/-- Each value is at most its bidder's top value. -/
+/-- Each single-item bidder's value is at most `5`, and all three values are nonnegative. -/
 private theorem val_bounds (A : Allocation (Fin 3) (Fin 2)) :
     value 0 (A.bundle 0) ≤ 5 ∧ value 1 (A.bundle 1) ≤ 5 ∧ 0 ≤ value 0 (A.bundle 0) ∧
       0 ≤ value 1 (A.bundle 1) ∧ 0 ≤ value 2 (A.bundle 2) := by
@@ -87,7 +82,7 @@ private theorem pair_absent (A : Allocation (Fin 3) (Fin 2))
 
 /-- **Global optimum.** Every feasible allocation has welfare at most `10`. -/
 theorem welfare_le_ten (A : Allocation (Fin 3) (Fin 2)) : ∑ i, value i (A.bundle i) ≤ 10 := by
-  rw [welfare_val]
+  rw [Fin.sum_univ_three]
   obtain ⟨b0, b1, -, -, -⟩ := val_bounds A
   by_cases h : (0 : Fin 2) ∈ A.bundle 2 ∧ (1 : Fin 2) ∈ A.bundle 2
   · obtain ⟨e0, e1, e2⟩ := pair_excludes A h
@@ -97,14 +92,14 @@ theorem welfare_le_ten (A : Allocation (Fin 3) (Fin 2)) : ∑ i, value i (A.bund
     linarith
 
 theorem welfare_opt : ∑ i, value i (optimum.bundle i) = 10 := by
-  rw [welfare_val]
+  rw [Fin.sum_univ_three]
   simp [optimum, val_zero, val_one, val_two]
   norm_num
 
 /-- **The optimum is unique.** -/
 theorem eq_opt_of_welfare (A : Allocation (Fin 3) (Fin 2))
     (h : ∑ i, value i (optimum.bundle i) ≤ ∑ i, value i (A.bundle i)) : A = optimum := by
-  rw [welfare_opt, welfare_val] at h
+  rw [welfare_opt, Fin.sum_univ_three] at h
   obtain ⟨b0, b1, -, -, -⟩ := val_bounds A
   have hp : ¬ ((0 : Fin 2) ∈ A.bundle 2 ∧ (1 : Fin 2) ∈ A.bundle 2) := by
     intro hp
@@ -147,7 +142,7 @@ private theorem others_eq (i : Fin 3) (A : Allocation (Fin 3) (Fin 2)) :
 theorem clarkePivot_zero : VCG.clarkePivot 0 (outcomeValuation value) = 8 := by
   apply le_antisymm
   · refine sup'_le _ _ fun A _ => ?_
-    rw [others_eq, welfare_val]
+    rw [others_eq, Fin.sum_univ_three]
     obtain ⟨-, b1, -, -, -⟩ := val_bounds A
     by_cases h : (0 : Fin 2) ∈ A.bundle 2 ∧ (1 : Fin 2) ∈ A.bundle 2
     · obtain ⟨e0, e1, e2⟩ := pair_excludes A h
@@ -157,14 +152,14 @@ theorem clarkePivot_zero : VCG.clarkePivot 0 (outcomeValuation value) = 8 := by
       linarith
   · refine le_trans (le_of_eq ?_)
       (le_sup' (fun B => VCG.othersWelfare (outcomeValuation value) 0 B) (mem_univ pairAllocation))
-    rw [others_eq, welfare_val]
+    rw [others_eq, Fin.sum_univ_three]
     simp [pairAllocation, val_zero, val_one, val_two]
 
 /-- **Pivot of bidder `b`: the others can get `8`.** -/
 theorem clarkePivot_one : VCG.clarkePivot 1 (outcomeValuation value) = 8 := by
   apply le_antisymm
   · refine sup'_le _ _ fun A _ => ?_
-    rw [others_eq, welfare_val]
+    rw [others_eq, Fin.sum_univ_three]
     obtain ⟨b0, -, -, -, -⟩ := val_bounds A
     by_cases h : (0 : Fin 2) ∈ A.bundle 2 ∧ (1 : Fin 2) ∈ A.bundle 2
     · obtain ⟨e0, e1, e2⟩ := pair_excludes A h
@@ -174,14 +169,14 @@ theorem clarkePivot_one : VCG.clarkePivot 1 (outcomeValuation value) = 8 := by
       linarith
   · refine le_trans (le_of_eq ?_)
       (le_sup' (fun B => VCG.othersWelfare (outcomeValuation value) 1 B) (mem_univ pairAllocation))
-    rw [others_eq, welfare_val]
+    rw [others_eq, Fin.sum_univ_three]
     simp [pairAllocation, val_zero, val_one, val_two]
 
 /-- **Pivot of the pair bidder: the others can get `10`.** -/
 theorem clarkePivot_two : VCG.clarkePivot 2 (outcomeValuation value) = 10 := by
   apply le_antisymm
   · refine sup'_le _ _ fun A _ => ?_
-    rw [others_eq, welfare_val]
+    rw [others_eq, Fin.sum_univ_three]
     obtain ⟨b0, b1, -, -, -⟩ := val_bounds A
     linarith
   · refine le_trans (le_of_eq ?_)
@@ -221,7 +216,7 @@ example : (maxWelfare fun j : {j : Fin 3 // j ≠ 0} => value j) = 8 := by
 example : maxWelfare (Function.update value 2 0) = 10 := by
   rw [← clarkePivot_eq_maxWelfare_update_zero, clarkePivot_two]
 
-/-- The single-item bidders get utility `5 - 3 = 2`, consistent with the general bound. -/
+/-- Bidder `0` gets utility `5 - 3 = 2`, consistent with the general bound. -/
 example : value 0 ((allocate value).bundle 0) - vcgPayment value 0 = 2 ∧
     0 ≤ value 0 ((allocate value).bundle 0) - vcgPayment value 0 := by
   refine ⟨?_, vcg_utility_nonneg value (by simp [val_zero])⟩
@@ -256,9 +251,12 @@ theorem isWalrasian_opt : IsWalrasian value optimum.bundle itemPrice where
 
 /-- At `(4, 4)` the pair bidder demands both nothing and the pair, but not one good alone. -/
 example : ∅ ∈ demand (value 2) itemPrice ∧ {0, 1} ∈ demand (value 2) itemPrice ∧
-    {0} ∉ demand (value 2) itemPrice := by
-  refine ⟨by simpa [optimum] using isWalrasian_opt.mem_demand 2, fun T => ?_, fun h => ?_⟩
+    {0} ∉ demand (value 2) itemPrice ∧ {1} ∉ demand (value 2) itemPrice := by
+  refine ⟨by simpa [optimum] using isWalrasian_opt.mem_demand 2, fun T => ?_, fun h => ?_,
+    fun h => ?_⟩
   · rcases bundles T with rfl | rfl | rfl | rfl <;> norm_num [value, itemPrice]
+  · have := h ∅
+    norm_num [value, itemPrice] at this
   · have := h ∅
     norm_num [value, itemPrice] at this
 
@@ -278,8 +276,8 @@ theorem not_isGrossSubstitutes_pair : ¬ IsGrossSubstitutes (value 2) := by
   · norm_num [value] at h0
   · norm_num [value] at h0
 
-/-- **Item prices are not the VCG charges.** At `(4, 4)` the winners pay `4`, `4` and `0` for
-their bundles, while the Clarke charges are `3`, `3` and `0`. -/
+/-- **Item prices are not the VCG charges.** At `(4, 4)` the bundles assigned to bidders
+`0`, `1` and `2` cost `4`, `4` and `0`, respectively. Both winners pay `3` under Clarke pricing. -/
 theorem price_charges_ne_vcg :
     ∑ j ∈ optimum.bundle 0, itemPrice j = 4 ∧ ∑ j ∈ optimum.bundle 1, itemPrice j = 4 ∧
       ∑ j ∈ optimum.bundle 2, itemPrice j = 0 ∧

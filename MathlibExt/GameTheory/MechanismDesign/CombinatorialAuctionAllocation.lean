@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.VCG
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Set.Pairwise.Basic
@@ -23,7 +25,7 @@ disjoint bundles, items may stay unallocated and bidders may get the empty bundl
 reports a valuation `b i : Finset M → ℝ` of its own bundle; no monotonicity or normalization is
 assumed.
 
-*Winner determination* (Blumrosen and Nisan 2007, Definitions 11.2 and 11.4) asks for a feasible
+*Winner determination* (Blumrosen and Nisan 2007, Definition 11.2) asks for a feasible
 allocation maximizing the reported welfare `∑ i, b i (A.bundle i)`. There are finitely many
 feasible allocations and the empty allocation is one of them, so an optimum exists; `allocate b`
 is one, chosen among the actual feasible allocations, with no selector assumed.
@@ -44,7 +46,7 @@ to the general VCG mechanism.
 
 * L. Blumrosen and N. Nisan, "Combinatorial auctions", Chapter 11 of N. Nisan, T. Roughgarden,
   É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*, Cambridge University Press,
-  2007, Definitions 11.1, 11.2 and 11.4.
+  2007, Definitions 11.1 and 11.2.
 * T. Roughgarden, CS364A: Algorithmic Game Theory, Stanford University, Fall 2013, Lecture 7,
   §2.
 -/
@@ -157,11 +159,91 @@ def extend {ι M : Type*} [DecidableEq ι] (i : ι) (C : Allocation {j // j ≠ 
       · simp only [hj, hk, dite_false]
         exact C.disjoint_bundle fun h => hjk (congrArg Subtype.val h)
 
+/-- The absent bidder receives the empty bundle when an allocation is extended. -/
+@[simp]
+theorem extend_bundle_self {ι M : Type*} [DecidableEq ι] (i : ι) (C : Allocation {j // j ≠ i} M) :
+    (extend i C).bundle i = ∅ := by
+  simp [extend]
+
+/-- Extending an allocation leaves every bidder other than the absent bidder with its bundle. -/
 theorem extend_bundle_of_ne {ι M : Type*} [DecidableEq ι] (i : ι) (C : Allocation {j // j ≠ i} M)
     {j : ι} (h : j ≠ i) : (extend i C).bundle j = C.bundle ⟨j, h⟩ := by
   simp [extend, h]
 
+section Owners
+
+variable {ι M : Type*}
+
+/-- The owner of a good in a feasible allocation, or `none` if the good is unsold. -/
+noncomputable def owner (A : Allocation ι M) (j : M) : Option ι := by
+  classical
+  exact if h : ∃ i, j ∈ A.bundle i then some h.choose else none
+
+/-- Bidder `i` owns a good exactly when it belongs to `i`'s bundle. -/
+theorem owner_eq_some_iff (A : Allocation ι M) (j : M) (i : ι) :
+    A.owner j = some i ↔ j ∈ A.bundle i := by
+  classical
+  unfold owner
+  constructor
+  · intro h
+    split_ifs at h with hex
+    rw [← Option.some_injective _ h]
+    exact hex.choose_spec
+  · intro hj
+    have hex : ∃ i, j ∈ A.bundle i := ⟨i, hj⟩
+    split_ifs
+    congr 1
+    by_contra hne
+    exact A.notMem_of_mem hne hex.choose_spec hj
+
+/-- Give each bidder the goods labeled by that bidder; goods labeled `none` remain unsold. -/
+def ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) : Allocation ι M :=
+  ⟨fun i => univ.filter fun j => f j = some i, by
+    intro i _ k _ hik
+    simp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro j hi hk
+    simp only [Finset.mem_filter] at hi hk
+    exact hik (Option.some_injective _ (hi.2.symm.trans hk.2))⟩
+
+theorem mem_ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) (i : ι) (j : M) :
+    j ∈ (ofOwner f).bundle i ↔ f j = some i := by
+  simp [ofOwner]
+
+/-- With finitely many goods, feasible allocations correspond to partial assignments of goods
+to bidders. Goods may remain unsold, and bidders may receive the empty bundle. -/
+noncomputable def equivOwner [Fintype M] : Allocation ι M ≃ (M → Option ι) := by
+  classical
+  exact
+    { toFun := owner
+      invFun := ofOwner
+      left_inv := fun A => by
+        ext i j
+        rw [mem_ofOwner, owner_eq_some_iff]
+      right_inv := fun f => by
+        funext j
+        show (ofOwner f).owner j = f j
+        cases hf : (ofOwner f).owner j with
+        | none =>
+          cases hfj : f j with
+          | none => rfl
+          | some i =>
+            have h := (owner_eq_some_iff (ofOwner f) j i).2 ((mem_ofOwner f i j).2 hfj)
+            rw [hf] at h
+            cases h
+        | some i =>
+          exact ((mem_ofOwner f i j).1 ((owner_eq_some_iff (ofOwner f) j i).1 hf)).symm }
+
+end Owners
+
 end Allocation
+
+/-- For `n` bidders and `m` distinct goods there are `(n + 1) ^ m` feasible allocations:
+each good is assigned to one bidder or left unsold. -/
+theorem card_allocation (ι M : Type*) [Fintype ι] [Fintype M] :
+    Fintype.card (Allocation ι M) = (Fintype.card ι + 1) ^ Fintype.card M := by
+  classical
+  rw [Fintype.card_congr Allocation.equivOwner, Fintype.card_fun, Fintype.card_option]
 
 /-! ### Winner determination -/
 
@@ -177,7 +259,7 @@ theorem welfare_outcomeValuation {ι M : Type*} [Fintype ι] (b : ι → Finset 
   rfl
 
 /-- **Optimal allocation.** The feasible allocation `A` maximizes the reported welfare among all
-feasible allocations (Blumrosen and Nisan 2007, Definition 11.4). -/
+feasible allocations (Blumrosen and Nisan 2007, Definition 11.2). -/
 def IsOptimal {ι M : Type*} [Fintype ι] (b : ι → Finset M → ℝ) (A : Allocation ι M) : Prop :=
   ∀ B : Allocation ι M, ∑ i, b i (B.bundle i) ≤ ∑ i, b i (A.bundle i)
 
