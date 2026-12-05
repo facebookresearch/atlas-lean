@@ -11,5 +11,8 @@ The underlying adjunction calculus belongs in
 ## Topics
 
 - [Categories of cohesion](categories-of-cohesion/README.md)
+- [Pre-cohesion and continuity](pre-cohesion-and-continuity/README.md)
 - [Punctual local connectedness](punctual-local-connectedness/README.md)
+- [Connected codiscreteness and internal choice](connected-codiscreteness-and-internal-choice/README.md)
+- [Extensive and intensive qualities](extensive-and-intensive-qualities/README.md)
 - [Examples of cohesive toposes](examples-of-cohesive-toposes/README.md)

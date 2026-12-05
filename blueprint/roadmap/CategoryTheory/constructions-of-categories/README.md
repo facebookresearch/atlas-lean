@@ -8,3 +8,4 @@ Categories built from other categories: products, sums and joins, comma, arrow, 
 - [Hermitian objects and specified adjoints](hermitian-objects-and-specified-adjoints/README.md)
 - [Slices of presheaf categories](slices-of-presheaf-categories/README.md)
 - [Faces of prepended composable-arrow chains](nerve-succ-precomp.md)
+- [Idempotent completion](idempotent-completion/README.md)
