@@ -1665,8 +1665,8 @@ hypotheses `c > 1` and `m_SN > m₁ = 1 - a₁ c - k`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Theorems 1–7, 10 and 12. The source's own versions, where they differ: Theorem 2 states
-boundedness as `lim sup x, y ≤ 1`; Theorem 3 states permanence with `M = 1` and
-`m = min (1 - c, (1 / (1 + k) - a) / (1 + m))`; Theorem 6 states that there is no limit cycle in
+boundedness as `lim sup x, y ≤ 1`; Theorem 3 states permanence with the constants `1` and
+`min (1 - c, (1 / (1 + k) - a) / (1 + m))`; Theorem 6 states that there is no limit cycle in
 the open positive quadrant, by the Bendixson–Dulac criterion with `B = 1 / (x y)`; Theorem 10 states
 the saddle-node bifurcation through Sotomayor's conditions; and Theorem 12 states that for constant
 initial data `c, d > 0` the dynamics of the diffusive system and of its kinetic system are
