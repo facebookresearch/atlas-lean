@@ -9,14 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.AnonymousReserveTops
+import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.TriangularInfLaw
 
 /-! # Checks for the location of the best anonymous reserve
 
 One triangular buyer `TRI(1, r = 1)` (top atom `1/2`): the best reserve is its top value `1`, which
 earns `1/2`, because a reserve equal to the top still sells to the atom. Computing the sale
-probability with the right-continuous CDF at the top would give `0` instead. Adding an
-equal-revenue buyer, the best revenue at the top is `3/4`, but reserves above every top earn
-`r / (r + 1)`: the benchmark is `1` and no reserve attains it.
+probability with the right-continuous CDF at the top would give `0` instead. Adding a buyer with
+the shifted limit law `TRI(∞)`, the best revenue at the top is `3/4`, but reserves above every top
+earn `r / (r + 1)`: the benchmark is `1` and no reserve attains it in this instance. The public law
+`triangularInfLaw` is such a buyer: alone it earns `1/2` at the reserve `1` and `3/4` at the
+reserve `3`, so its revenue is not constant, and next to `TRI(1, r = 1)` it earns `3/4` at the
+reserve `1` and `2/3` at the reserve `2`.
 -/
 
 open MeasureTheory Set
@@ -147,6 +151,64 @@ theorem revenue_two_lt (r : ℝ) (hr : 0 ≤ r) :
     linarith
 
 end EqualRevenue
+
+/-! ### The public `TRI(∞)` law -/
+
+/-- `triangularInfLaw` is a law of the kind `equalRevenue`. -/
+theorem isLaw_triangularInfLaw : equalRevenue.IsLaw triangularInfLaw := fun _ ht =>
+  ⟨triangularInfLaw_real_Iic ht, triangularInfLaw_real_Iio ht⟩
+
+lemma tops_inf : reserveTops (fun _ : Fin 1 => equalRevenue) = ∅ := by
+  ext v; simp [reserveTops, tops]
+
+/-- Alone, `triangularInfLaw` earns `r / (r + 1)` at every reserve `r ≥ 0`. -/
+theorem revenue_inf {r : ℝ} (hr : 0 ≤ r) :
+    anonymousReserveRevenue (fun _ : Fin 1 => triangularInfLaw) r = ENNReal.ofReal (r / (r + 1)) :=
+  anonymousReserveRevenue_eq_of_lt_tops_of_unique (kind := fun _ : Fin 1 => equalRevenue)
+    (fun _ => isLaw_triangularInfLaw) (i₀ := 0) rfl (fun j _ => Subsingleton.elim j 0) hr
+    (by simp [tops_inf])
+
+/-- Two reserves: `1/2` at `1` and `3/4` at `3`. The revenue grows with the reserve and stays
+below `1`, unlike the constant revenue `1` of the classical equal-revenue law. -/
+example : anonymousReserveRevenue (fun _ : Fin 1 => triangularInfLaw) 1 = ENNReal.ofReal (1 / 2) ∧
+    anonymousReserveRevenue (fun _ : Fin 1 => triangularInfLaw) 3 = ENNReal.ofReal (3 / 4) ∧
+    anonymousReserveRevenue (fun _ : Fin 1 => triangularInfLaw) 1 <
+      anonymousReserveRevenue (fun _ : Fin 1 => triangularInfLaw) 3 ∧
+    anonymousReserveRevenue (fun _ : Fin 1 => triangularInfLaw) 3 < 1 := by
+  rw [revenue_inf zero_le_one, revenue_inf (by norm_num)]
+  refine ⟨by norm_num, by norm_num, ?_, ?_⟩
+  · rw [ENNReal.ofReal_lt_ofReal_iff (by norm_num)]; norm_num
+  · rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff one_pos]; norm_num
+
+/-- With `triangularInfLaw` alone the benchmark is `1`, the limit of `r / (r + 1)`. -/
+example : anonymousReserveBenchmark (fun _ : Fin 1 => triangularInfLaw) = 1 := by
+  rw [anonymousReserveBenchmark_eq_tops_max_one (kind := fun _ : Fin 1 => equalRevenue)
+    (fun _ => isLaw_triangularInfLaw) (by simp [tops_inf]) (i₀ := 0) rfl
+    (fun j _ => Subsingleton.elim j 0), tops_inf]
+  simp
+
+/-- Next to `TRI(1, r = 1)`: `3/4` at the top `1`, `2/3` at the reserve `2` above it, and the
+benchmark `1`. -/
+example : anonymousReserveRevenue (twoLaws triangularInfLaw) 1 = 3 / 4 ∧
+    anonymousReserveRevenue (twoLaws triangularInfLaw) 2 = ENNReal.ofReal (2 / 3) ∧
+    anonymousReserveBenchmark (twoLaws triangularInfLaw) = 1 := by
+  refine ⟨revenue_two_top _ isLaw_triangularInfLaw, ?_, benchmark_two _ isLaw_triangularInfLaw⟩
+  rw [anonymousReserveRevenue_eq_of_lt_tops_of_unique (two_law _ isLaw_triangularInfLaw) (i₀ := 1)
+    rfl two_unique zero_le_two (by simp [tops_two])]
+  norm_num
+
+-- The above-top formula for one limiting buyer does not extend to two such buyers.
+-- At reserve `3`, the reserve times the sale probability alone is `21/16 > 1`.
+example : 1 < anonymousReserveRevenue (fun _ : Fin 2 => triangularInfLaw) 3 := by
+  have h : (triangularInfLaw (Iio 3)).toReal = (3 / 4 : ℝ) := by
+    have h3 := triangularInfLaw_real_Iio (t := 3) (by norm_num)
+    norm_num [measureReal_def] at h3 ⊢
+    exact h3
+  rw [anonymousReserveRevenue_eq _ (by norm_num), ofReal_mul_pi_le_highestBid _ (by norm_num),
+    Fin.prod_univ_two]
+  refine lt_of_lt_of_le ?_ le_self_add
+  rw [h, ← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff (by norm_num)]
+  norm_num
 
 end MathlibExtTest.GameTheory.MechanismDesign.AnonymousReserveTops
 
