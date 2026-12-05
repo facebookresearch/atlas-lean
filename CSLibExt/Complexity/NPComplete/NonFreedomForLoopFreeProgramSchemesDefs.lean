@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Relation
+
+/-!
 # NON-FREEDOM FOR LOOP-FREE PROGRAM SCHEMES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NonFreedomForLoopFreeProgramSchemesWanted` use, moved here
+unchanged so that their proofs can import them.
+
+INSTANCE: finite sets `F` and `P` of function and predicate symbols, a set `X` of variables,
+and a loop-free monadic program scheme `S` over `F`, `P` and `X`, where such a scheme consists
+of a sequence `I₁, I₂, ..., I_m` of instructions of the form `x ← f(y)`,
+`if p(x) then goto I_j else goto I_k`, and `halt`, with `x ∈ X`, `f ∈ F` and `p ∈ P`, and must
+be such that no directed cycles occur in the corresponding flow graph. QUESTION: is `S`
+non-free, i.e., is there a directed path in the flow graph for `S` that can never be followed
+in any computation, no matter what the interpretation of the functions and predicates in `F`
+and `P` and the initial values for the variables in `X`?
+
+Representation. Instructions are numbered `0, ..., m - 1`; `F`, `P` and `X` are
+`{0, ..., |F| - 1}`, `{0, ..., |P| - 1}` and `{0, ..., |X| - 1}`. An instruction is
+`(0, x, f, y, 0)` for `x ← f(y)`, `(1, p, x, j, k)` for `if p(x) then goto I_j else goto I_k`,
+or `(2, 0, 0, 0, 0)` for `halt`. The flow graph has an arc from an assignment to the next
+instruction (an assignment in the last place has no successor and ends the computation) and
+from a test to its two targets. An interpretation is a type `D` with a function `D → D` for
+each function symbol and a predicate `D → Bool` for each predicate symbol, and the initial
+values are a state `X → D`.
+
+Paths start at the first instruction, `I₀` in this numbering, as in the definition of free schemes
+(every path from the start of the flow graph is followed by some computation). In a loop-free scheme
+every path extends to a maximal one, and an extension of a path that is never followed is never
+followed either, so it does not matter whether all paths or only maximal ones are counted.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +56,6 @@ H. B. Hunt III, R. L. Constable, and S. Sahni, "On the computational complexity
 of program scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416,
 doi:10.1137/0209031, the journal paper of that work.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

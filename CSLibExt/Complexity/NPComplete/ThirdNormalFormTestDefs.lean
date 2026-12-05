@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Databases.NormalForms
+public import CSLibExt.Complexity.NPComplete.PrimeAttributeNameDefs
+
+/-!
 # THIRD NORMAL FORM TEST: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ThirdNormalFormTestWanted`
+use, moved here so that their proofs can import them. `IsThirdNormalForm` is stated as CSLibExt's
+`Cslib.Databases.Is3NF` on the full scheme.
+
+INSTANCE: a relation scheme: a set `U` of attribute names and a collection `F` of functional
+dependencies on `U`.
+QUESTION: is `⟨U, F⟩` in third normal form, i.e., for every nontrivial dependency `X → A` in
+the closure `F⁺` of `F` (`X ⊆ U`, `A ∈ U - X`), is `X` a superkey or `A` a prime attribute (an
+attribute belonging to some key)?
+
+Jou and Fischer prove that recognizing third normal form relation schemes is NP-complete (the
+problem of their title; Demetrovics, Hencsey, Libkin and Muchnik record it as "recognizing 3NF
+is NP-complete in the case of relation schemes").
+
+The attribute names are `0, …, n - 1`, the elements of `Fin n`; a dependency is a pair of lists
+of names, read as the pair of their sets, by `PrimeAttributeName.deps`, whose docstring explains
+why CSLibExt's `Cslib.Databases.Derives` (Armstrong's axioms) generates the closure `F⁺`. A
+superkey is `Cslib.Databases.IsSuperkey` (`X → U` is derivable) and a key is
+`Cslib.Databases.IsCandidateKey` (a superkey no proper subset of which is a superkey), as in
+`PrimeAttributeNameDefs`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. H. Jou and P. C. Fischer, "The complexity of recognizing 3NF relation schemes", Information
@@ -16,12 +48,6 @@ J. Demetrovics, G. Hencsey, L. Libkin and I. Muchnik, "Normal form relation sche
 characterization", Acta Cybernetica 10 (1992), 141-153 ("recognizing 3NF is NP-complete in the
 case of relation schemes", citing Jou and Fischer).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Databases.FunctionalDependencies
-public import CSLibExt.Complexity.NPComplete.PrimeAttributeNameDefs
 
 @[expose] public section
 
@@ -34,10 +60,10 @@ dependencies `F` as pairs of lists of names. -/
 abbrev ThirdNormalFormTestInstance := ℕ × List (List ℕ × List ℕ)
 
 /-- Third normal form of the scheme `⟨Fin n, F⟩`: every nontrivial derivable dependency
-`X → {a}` (`a ∉ X`) has `X` a superkey or `a` in some key. -/
+`X → {a}` (`a ∉ X`) has `X` a superkey or `a` in some key (`Cslib.Databases.Is3NF` on the full
+scheme). -/
 def IsThirdNormalForm (n : ℕ) (F : Finset (Cslib.Databases.FD (Fin n))) : Prop :=
-  ∀ (X : Finset (Fin n)) (a : Fin n), a ∉ X → Cslib.Databases.Derives F ⟨X, {a}⟩ →
-    Cslib.Databases.IsSuperkey F X ∨ ∃ K, Cslib.Databases.IsCandidateKey F K ∧ a ∈ K
+  Cslib.Databases.Is3NF F (Finset.univ : Finset (Fin n))
 
 /-- Well-formedness of an instance: every dependency is a pair of subsets of `U`. -/
 def WellFormed (i : ThirdNormalFormTestInstance) : Prop :=
