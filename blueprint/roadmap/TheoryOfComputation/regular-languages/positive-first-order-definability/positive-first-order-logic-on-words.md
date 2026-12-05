@@ -12,17 +12,13 @@ $$
 
 with variables ranging over the positions of a word $u$; ${\uparrow}a(x)$ is true when $a\le_A u[x]$, and the other constructs have their usual meaning. A sentence $\varphi$ defines $\{u\in A^*: u\models\varphi\}$, and a language is *$\mathrm{FO}^+$-definable* if some sentence defines it. Every $\mathrm{FO}^+$-definable language is monotone and first-order definable. Over a powerset alphabet, $\mathrm{FO}^+$ is the negation-free fragment of first-order logic with one unary predicate per element of $P$.
 
-## Depends on
-
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Monotone first-order definable languages need not be $\mathrm{FO}^+$-definable: the source exhibits a regular, first-order definable, monotone language that is not $\mathrm{FO}^+$-definable, the word analogue of the failure of Lyndon's positivity theorem on finite structures. Definability is studied with an ordered variant of Ehrenfeucht–Fraïssé games.
+
+Statement prerequisites:
+
+- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
 
 ## Sources
 
