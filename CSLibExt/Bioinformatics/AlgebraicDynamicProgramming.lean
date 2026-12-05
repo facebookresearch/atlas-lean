@@ -49,6 +49,35 @@ inductive Tree (Sym : Type v) (A : Type u) : Type (max u v) where
   /-- A node: a function symbol, its terminal arguments and its subtrees. -/
   | node (f : Sym) (terms : List (List A)) (kids : List (Tree Sym A))
 
+-- Decidable equality of trees, written by hand: the derive handler does not apply to this nested
+-- inductive type.
+mutual
+def Tree.decEq {Sym : Type v} {A : Type u} [DecidableEq Sym] [DecidableEq A] :
+    (t t' : Tree Sym A) → Decidable (t = t')
+  | .node f ws ts, .node f' ws' ts' =>
+    if hf : f = f' then
+      if hw : ws = ws' then
+        match Tree.decEqList ts ts' with
+        | isTrue h => isTrue (by rw [hf, hw, h])
+        | isFalse h => isFalse fun e => h (Tree.node.inj e).2.2
+      else isFalse fun e => hw (Tree.node.inj e).2.1
+    else isFalse fun e => hf (Tree.node.inj e).1
+def Tree.decEqList {Sym : Type v} {A : Type u} [DecidableEq Sym] [DecidableEq A] :
+    (ts ts' : List (Tree Sym A)) → Decidable (ts = ts')
+  | [], [] => isTrue rfl
+  | t :: ts, t' :: ts' =>
+    match Tree.decEq t t', Tree.decEqList ts ts' with
+    | isTrue h1, isTrue h2 => isTrue (by rw [h1, h2])
+    | isFalse h1, _ => isFalse fun e => h1 (List.cons.inj e).1
+    | _, isFalse h2 => isFalse fun e => h2 (List.cons.inj e).2
+  | [], _ :: _ => isFalse (by simp)
+  | _ :: _, [] => isFalse (by simp)
+end
+
+instance {Sym : Type v} {A : Type u} [DecidableEq Sym] [DecidableEq A] :
+    DecidableEq (Tree Sym A) :=
+  Tree.decEq
+
 variable {A : Type u}
 
 /-- The pieces of a node's yield: its terminal words and the yields of its subtrees, merged in
@@ -90,6 +119,80 @@ def cart {B : Type w} : List (List B) → List (List B)
   | [] => [[]]
   | z :: zs => z.flatMap fun x => (cart zs).map (x :: ·)
 
+theorem cart_map_map {B : Type w} {C : Type x} (g : B → C) (zs : List (List B)) :
+    (cart zs).map (List.map g) = cart (zs.map (List.map g)) := by
+  induction zs with
+  | nil => simp [cart]
+  | cons z zs ih =>
+    simp only [cart, List.map_flatMap, List.map_map, List.map_cons, List.flatMap_map]
+    congr 1
+    funext b
+    rw [← ih, List.map_map]
+    rfl
+
+theorem mem_cart {B : Type w} {zs : List (List B)} {bs : List B} :
+    bs ∈ cart zs ↔ List.Forall₂ (· ∈ ·) bs zs := by
+  induction zs generalizing bs with
+  | nil => cases bs <;> simp [cart, List.forall₂_nil_right_iff]
+  | cons z zs ih =>
+    cases bs with
+    | nil => simp [cart, List.forall₂_nil_left_iff]
+    | cons b bs => simp [cart, ih]
+
+theorem nodup_cart {B : Type w} {zs : List (List B)} (h : ∀ z ∈ zs, z.Nodup) :
+    (cart zs).Nodup := by
+  induction zs with
+  | nil => simp [cart]
+  | cons z zs ih =>
+    rw [cart, List.nodup_flatMap]
+    refine ⟨fun x _ => (ih fun z' hz' => h z' (by simp [hz'])).map List.cons_injective, ?_⟩
+    refine (h z (by simp)).imp fun {x y} hxy => ?_
+    intro l hl hl'
+    simp only [List.mem_map] at hl hl'
+    obtain ⟨a, _, rfl⟩ := hl
+    obtain ⟨b, _, hb⟩ := hl'
+    exact hxy (List.cons.inj hb).1.symm
+
+theorem cart_eq_nil_iff {B : Type x} {zs : List (List B)} : cart zs = [] ↔ [] ∈ zs := by
+  induction zs with
+  | nil => simp [cart]
+  | cons z zs ih =>
+    simp only [cart, List.flatMap_eq_nil_iff, List.map_eq_nil_iff, ih, List.mem_cons]
+    constructor
+    · intro h
+      by_cases hz : z = []
+      · exact Or.inl hz.symm
+      · obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil z hz
+        exact Or.inr (h x hx)
+    · rintro (rfl | h) x hx
+      · simp at hx
+      · exact h
+
+theorem cart_map_singleton {B : Type x} (bs : List B) :
+    cart (bs.map fun b => [b]) = [bs] := by
+  induction bs with
+  | nil => simp [cart]
+  | cons b bs ih => simp [cart, ih]
+
+private theorem sum_map_mul (a : ℕ) (l : List ℕ) : (l.map (a * ·)).sum = a * l.sum := by
+  induction l with
+  | nil => simp
+  | cons b l ih => simp [ih, mul_add]
+
+theorem sum_map_prod_cart (zs : List (List ℕ)) :
+    ((cart zs).map List.prod).sum = (zs.map List.sum).prod := by
+  induction zs with
+  | nil => simp [cart]
+  | cons z zs ih =>
+    simp only [cart, List.map_flatMap, List.map_map, List.map_cons, List.prod_cons]
+    induction z with
+    | nil => simp
+    | cons x z ihz =>
+      simp only [List.flatMap_cons, List.sum_append, ihz, List.sum_cons, add_mul]
+      congr 1
+      rw [← ih, ← sum_map_mul]
+      simp [Function.comp_def]
+
 /-- An evaluation algebra over a signature. -/
 structure EvalAlgebra (S : Signature A) (Ans : Type w) where
   /-- The interpretation of each function symbol. -/
@@ -117,19 +220,20 @@ theorem evals_eq_map (ts : List (Tree S.Sym A)) : alg.evals ts = ts.map alg.eval
   | cons t ts ih => simp [evals, ih]
 
 /-- Bellman's principle. -/
-def Bellman : Prop :=
+def SatisfiesBellman : Prop :=
   (∀ (f : S.Sym) (ws : List (List A)) (zs : List (List Ans)),
       ws.length = (S.slots f).count .term → zs.length = (S.slots f).count .ans →
       alg.h ((cart zs).map (alg.interp f ws)) =
         alg.h ((cart (zs.map alg.h)).map (alg.interp f ws))) ∧
     ∀ z z' : List Ans, alg.h (z ++ z') = alg.h (alg.h z ++ alg.h z')
 
-theorem Bellman.h_append_congr {alg : EvalAlgebra S Ans} (hb : alg.Bellman)
+theorem SatisfiesBellman.h_append_congr {alg : EvalAlgebra S Ans} (hb : alg.SatisfiesBellman)
     {a a' b b' : List Ans} (ha : alg.h a = alg.h a') (hb' : alg.h b = alg.h b') :
     alg.h (a ++ b) = alg.h (a' ++ b') := by
   rw [hb.2, ha, hb', ← hb.2]
 
-theorem Bellman.h_flatMap_congr {alg : EvalAlgebra S Ans} (hb : alg.Bellman) {ι : Type x}
+theorem SatisfiesBellman.h_flatMap_congr {alg : EvalAlgebra S Ans} (hb : alg.SatisfiesBellman)
+    {ι : Type x}
     (l : List ι) (F G : ι → List Ans) (hFG : ∀ i ∈ l, alg.h (F i) = alg.h (G i)) :
     alg.h (l.flatMap F) = alg.h (l.flatMap G) := by
   induction l with
@@ -305,25 +409,9 @@ theorem length_of_termWords {B : Type x} (rec : G.V → List A → B) {items : L
         have := ih h
         simp [ntCalls, Item.slot, this]
 
-end TreeGrammar
-
-theorem cart_map_map {B : Type w} {C : Type x} (g : B → C) (zs : List (List B)) :
-    (cart zs).map (List.map g) = cart (zs.map (List.map g)) := by
-  induction zs with
-  | nil => simp [cart]
-  | cons z zs ih =>
-    simp only [cart, List.map_flatMap, List.map_map, List.map_cons, List.flatMap_map]
-    congr 1
-    funext b
-    rw [← ih, List.map_map]
-    rfl
-
-namespace TreeGrammar
-
-variable {S : Signature A} (G : TreeGrammar S)
-
 /-- **Yield parsing under Bellman's principle.** -/
-theorem solve_eq {Ans : Type x} {alg : EvalAlgebra S Ans} (hb : alg.Bellman) (n : ℕ) (v : G.V)
+theorem solve_eq {Ans : Type x} {alg : EvalAlgebra S Ans} (hb : alg.SatisfiesBellman) (n : ℕ)
+    (v : G.V)
     (u : List A) : G.solve alg n v u = alg.h ((G.candidates n v u).map alg.eval) := by
   induction n generalizing v u with
   | zero => simp [solve, candidates]
@@ -361,9 +449,14 @@ theorem solve_eq {Ans : Type x} {alg : EvalAlgebra S Ans} (hb : alg.Bellman) (n 
     · simp
 
 
-/-- Every production with a nonterminal item also has a terminal item that rejects the empty
-word, so the subtrees of a node have shorter yields than the node. -/
+/-- In every derivable tree, each subtree at the root has a shorter yield than the tree. -/
 def Productive : Prop :=
+  ∀ v f ws ts, G.Derives v (.node f ws ts) →
+    ∀ t ∈ ts, (t.yield S).length < ((Tree.node f ws ts).yield S).length
+
+/-- Every production with a nonterminal item also has a terminal item that rejects the empty
+word. -/
+def Consuming : Prop :=
   ∀ v, ∀ p ∈ G.prods v, (∃ w, Item.nt w ∈ p.items) →
     ∃ acc, Item.term acc ∈ p.items ∧ acc [] = false
 
@@ -495,7 +588,8 @@ theorem of_derivesArgs {items : List (Item G.V A)} {ws : List (List A)}
     {ts : List (Tree S.Sym A)} (h : G.DerivesArgs items ws ts) :
     G.termWords items (interleave (items.map Item.slot) ws (ts.map (Tree.yield S))) = some ws ∧
       List.Forall₂ (fun t q => G.Derives q.1 t ∧ t.yield S = q.2) ts
-        (G.ntCalls Prod.mk items (interleave (items.map Item.slot) ws (ts.map (Tree.yield S)))) := by
+        (G.ntCalls Prod.mk items
+          (interleave (items.map Item.slot) ws (ts.map (Tree.yield S)))) := by
   induction items generalizing ws ts with
   | nil =>
     cases h
@@ -509,15 +603,6 @@ theorem of_derivesArgs {items : List (Item G.V A)} {ws : List (List A)}
       obtain ⟨h1, h2⟩ := ih h'
       simp only [List.map_cons, Item.slot, interleave, termWords, h1, ntCalls, true_and]
       exact List.Forall₂.cons ⟨ht, rfl⟩ h2
-
-theorem mem_cart {B : Type w} {zs : List (List B)} {bs : List B} :
-    bs ∈ cart zs ↔ List.Forall₂ (· ∈ ·) bs zs := by
-  induction zs generalizing bs with
-  | nil => cases bs <;> simp [cart, List.forall₂_nil_right_iff]
-  | cons z zs ih =>
-    cases bs with
-    | nil => simp [cart, List.forall₂_nil_left_iff]
-    | cons b bs => simp [cart, ih]
 
 /-- Every candidate is derivable, with the given yield. -/
 theorem derives_of_mem_candidates {n : ℕ} {v : G.V} {u : List A} {t : Tree S.Sym A}
@@ -656,6 +741,37 @@ theorem length_lt_of_productive {items : List (Item G.V A)} {ys ws : List (List 
             simp only [List.flatten_cons, List.length_append]
             omega
 
+private theorem forall₂_imp_mem₂ {α : Type*} {β : Type*} {R R' : α → β → Prop}
+    {l₁ : List α} {l₂ : List β} (h : List.Forall₂ R l₁ l₂)
+    (H : ∀ a b, a ∈ l₁ → b ∈ l₂ → R a b → R' a b) : List.Forall₂ R' l₁ l₂ := by
+  induction h with
+  | nil => exact .nil
+  | cons hab _ ih =>
+    exact .cons (H _ _ (by simp) (by simp) hab)
+      (ih fun a b ha hb => H a b (by simp [ha]) (by simp [hb]))
+
+private theorem exists_of_forall₂ {α : Type*} {β : Type*} {R : α → β → Prop} {l₁ : List α}
+    {l₂ : List β} (h : List.Forall₂ R l₁ l₂) {a : α} (ha : a ∈ l₁) : ∃ b ∈ l₂, R a b := by
+  induction h with
+  | nil => simp at ha
+  | cons hab _ ih =>
+    rcases List.mem_cons.mp ha with rfl | ha
+    · exact ⟨_, by simp, hab⟩
+    · obtain ⟨b, hb, h⟩ := ih ha
+      exact ⟨b, by simp [hb], h⟩
+
+/-- A consuming grammar is productive. -/
+theorem productive_of_consuming (hG : G.Consuming) : G.Productive := by
+  intro v f ws ts hd t ht
+  cases hd with
+  | node _ p hp _ _ hargs hguard =>
+    obtain ⟨h1, h2⟩ := G.of_derivesArgs hargs
+    obtain ⟨q, hq, htq⟩ := exists_of_forall₂ h2 ht
+    obtain ⟨acc, hacc, hacc0⟩ := hG v p hp ⟨q.1, G.mem_items_of_mem_ntCalls hq⟩
+    have := G.length_lt_of_productive h1 ⟨acc, hacc, hacc0⟩ q hq
+    rw [Tree.yield_node, ← p.sorts, htq.2]
+    exact this
+
 /-- Every derivable tree with a yield shorter than the fuel is a candidate. -/
 theorem mem_candidates_of_derives (hG : G.Productive) {n : ℕ} {v : G.V} {t : Tree S.Sym A}
     (ht : G.Derives v t) (hn : (t.yield S).length < n) : t ∈ G.candidates n v (t.yield S) := by
@@ -677,31 +793,21 @@ theorem mem_candidates_of_derives (hG : G.Productive) {n : ℕ} {v : G.V} {t : T
           Function.comp_apply]
         refine ⟨ts, ?_, rfl⟩
         rw [mem_cart, G.ntCalls_eq_map, List.forall₂_map_right_iff]
-        refine forall₂_imp_mem h2 fun t q hq htq => ?_
-        obtain ⟨acc, hacc, hacc0⟩ := hG v p hp ⟨q.1, G.mem_items_of_mem_ntCalls hq⟩
-        have hlt := G.length_lt_of_productive h1 ⟨acc, hacc, hacc0⟩ q hq
-        have hyu : ys.flatten.length < n + 1 := by rwa [hys, ← Tree.yield_node]
+        refine forall₂_imp_mem₂ h2 fun t q ht _ htq => ?_
+        have hlt := hG v p.sym ws ts (.node v p hp ws ts hargs hguard) t ht
         rw [← htq.2]
-        exact ih htq.1 (by rw [htq.2]; omega)
+        exact ih htq.1 (by omega)
 
+
+theorem mem_candidates_iff (hG : G.Productive) {n : ℕ} {v : G.V} {u : List A} (hn : u.length < n)
+    (t : Tree S.Sym A) : t ∈ G.candidates n v u ↔ G.Derives v t ∧ t.yield S = u := by
+  refine ⟨G.derives_of_mem_candidates, fun ⟨hd, hy⟩ => ?_⟩
+  have := G.mem_candidates_of_derives hG hd (n := n) (by rw [hy]; omega)
+  rwa [hy] at this
 
 /-- The productions of each nonterminal have distinct root symbols. -/
 def Unambiguous : Prop :=
   ∀ v, ((G.prods v).map Production.sym).Nodup
-
-theorem nodup_cart {B : Type w} {zs : List (List B)} (h : ∀ z ∈ zs, z.Nodup) :
-    (cart zs).Nodup := by
-  induction zs with
-  | nil => simp [cart]
-  | cons z zs ih =>
-    rw [cart, List.nodup_flatMap]
-    refine ⟨fun x _ => (ih fun z' hz' => h z' (by simp [hz'])).map List.cons_injective, ?_⟩
-    refine (h z (by simp)).imp fun {x y} hxy => ?_
-    intro l hl hl'
-    simp only [List.mem_map] at hl hl'
-    obtain ⟨a, _, rfl⟩ := hl
-    obtain ⟨b, _, hb⟩ := hl'
-    exact hxy (List.cons.inj hb).1.symm
 
 theorem nodup_cuts (k : ℕ) (u : List A) : (cuts k u).Nodup := by
   induction k generalizing u with
@@ -816,15 +922,11 @@ def IsSolution (P : Problem.{u, v, w, x} A) (w : List A) (y : List P.Ans) : Prop
 
 /-- **The yield parser solves the problem under Bellman's principle.** -/
 theorem isSolution_solve (P : Problem.{u, v, w, x} A) (hG : P.grammar.Productive)
-    (hU : P.grammar.Unambiguous) (hb : P.alg.Bellman) (w : List A) :
+    (hU : P.grammar.Unambiguous) (hb : P.alg.SatisfiesBellman) (w : List A) :
     P.IsSolution w (P.grammar.solve P.alg (w.length + 1) P.grammar.start w) := by
-  refine ⟨P.grammar.candidates (w.length + 1) P.grammar.start w,
-    P.grammar.nodup_candidates hU _ _ _, fun t => ⟨fun ht => ?_, fun ht => ?_⟩,
+  exact ⟨P.grammar.candidates (w.length + 1) P.grammar.start w,
+    P.grammar.nodup_candidates hU _ _ _, P.grammar.mem_candidates_iff hG (by omega),
     P.grammar.solve_eq hb _ _ _⟩
-  · exact P.grammar.derives_of_mem_candidates ht
-  · obtain ⟨hd, hy⟩ := ht
-    have := P.grammar.mem_candidates_of_derives hG hd (n := w.length + 1) (by rw [hy]; omega)
-    rwa [hy] at this
 
 end Problem
 
@@ -833,7 +935,8 @@ namespace EvalAlgebra
 variable {S : Signature A} {Ans : Type w}
 
 /-- An objective that returns its argument satisfies Bellman's principle. -/
-theorem bellman_of_h_eq_id (alg : EvalAlgebra S Ans) (hh : ∀ z, alg.h z = z) : alg.Bellman := by
+theorem satisfiesBellman_of_h_eq_id (alg : EvalAlgebra S Ans) (hh : ∀ z, alg.h z = z) :
+    alg.SatisfiesBellman := by
   have h : alg.h = id := funext hh
   exact ⟨fun f ws zs _ _ => by simp [h], fun z z' => by simp [h]⟩
 
@@ -869,48 +972,8 @@ theorem evals_count : ∀ ts : List (Tree S.Sym A), (count S).evals ts = ts.map 
   | t :: ts => by simp only [evals, eval_count t, evals_count ts, List.map_cons]
 end
 
-theorem cart_eq_nil_iff {B : Type x} {zs : List (List B)} : cart zs = [] ↔ [] ∈ zs := by
-  induction zs with
-  | nil => simp [cart]
-  | cons z zs ih =>
-    simp only [cart, List.flatMap_eq_nil_iff, List.map_eq_nil_iff, ih, List.mem_cons]
-    constructor
-    · intro h
-      by_cases hz : z = []
-      · exact Or.inl hz.symm
-      · obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil z hz
-        exact Or.inr (h x hx)
-    · rintro (rfl | h) x hx
-      · simp at hx
-      · exact h
-
-private theorem sum_map_mul (a : ℕ) (l : List ℕ) : (l.map (a * ·)).sum = a * l.sum := by
-  induction l with
-  | nil => simp
-  | cons b l ih => simp [ih, mul_add]
-
-theorem sum_map_prod_cart (zs : List (List ℕ)) :
-    ((cart zs).map List.prod).sum = (zs.map List.sum).prod := by
-  induction zs with
-  | nil => simp [cart]
-  | cons z zs ih =>
-    simp only [cart, List.map_flatMap, List.map_map, List.map_cons, List.prod_cons]
-    induction z with
-    | nil => simp
-    | cons x z ihz =>
-      simp only [List.flatMap_cons, List.sum_append, ihz, List.sum_cons, add_mul]
-      congr 1
-      rw [← ih, ← sum_map_mul]
-      simp [Function.comp_def]
-
-theorem cart_map_singleton {B : Type x} (bs : List B) :
-    cart (bs.map fun b => [b]) = [bs] := by
-  induction bs with
-  | nil => simp [cart]
-  | cons b bs ih => simp [cart, ih]
-
 /-- **The counting algebra satisfies Bellman's principle.** -/
-theorem bellman_count : (count S).Bellman := by
+theorem satisfiesBellman_count : (count S).SatisfiesBellman := by
   refine ⟨fun f ws zs _ _ => ?_, fun z z' => ?_⟩
   · simp only [count]
     by_cases hz : [] ∈ zs
@@ -1018,10 +1081,10 @@ private theorem max?_append_eq {Ans : Type w} [LinearOrder Ans] (z z' : List Ans
         · exact le_trans (hm2' b hb) (le_max_right _ _)
 
 /-- **A maximization algebra with monotone functions satisfies Bellman's principle.** -/
-theorem bellman_maximize {Ans : Type w} [LinearOrder Ans]
+theorem satisfiesBellman_maximize {Ans : Type w} [LinearOrder Ans]
     (interp : S.Sym → List (List A) → List Ans → Ans)
     (hmono : ∀ f ws xs ys, List.Forall₂ (· ≤ ·) xs ys → interp f ws xs ≤ interp f ws ys) :
-    (maximize interp).Bellman := by
+    (maximize interp).SatisfiesBellman := by
   refine ⟨fun f ws zs _ _ => ?_, fun z z' => ?_⟩
   · simp only [maximize]
     by_cases hz : [] ∈ zs
@@ -1031,16 +1094,47 @@ theorem bellman_maximize {Ans : Type w} [LinearOrder Ans]
       simp [h1, h2]
     · obtain ⟨ms, h1, h2⟩ := exists_maxima zs hz
       rw [h1, cart_map_singleton]
-      have hmem : ms ∈ cart zs := TreeGrammar.mem_cart.mpr (forall₂_mem_of_max? h2)
+      have hmem : ms ∈ cart zs := mem_cart.mpr (forall₂_mem_of_max? h2)
       have : ((cart zs).map (interp f ws)).max? = some (interp f ws ms) := by
         rw [List.max?_eq_some_iff]
         refine ⟨List.mem_map_of_mem hmem, fun b hb => ?_⟩
         obtain ⟨xs, hxs, rfl⟩ := List.mem_map.mp hb
-        exact hmono f ws xs ms (forall₂_le_of_max? (TreeGrammar.mem_cart.mp hxs) h2)
+        exact hmono f ws xs ms (forall₂_le_of_max? (mem_cart.mp hxs) h2)
       simp [this]
   · simp only [maximize]
     rw [max?_append_eq]
 
 end EvalAlgebra
+
+namespace TreeGrammar
+
+variable {S : Signature A}
+
+/-- **The counting algebra returns the size of the search space.** -/
+theorem solve_count (G : TreeGrammar S) (hG : G.Productive) (hU : G.Unambiguous) (w : List A) :
+    G.solve (EvalAlgebra.count S) (w.length + 1) G.start w =
+      if G.searchSpace w = ∅ then [] else [(G.searchSpace w).ncard] := by
+  classical
+  have hset : G.searchSpace w = ((G.candidates (w.length + 1) G.start w).toFinset : Set _) := by
+    ext t
+    rw [List.coe_toFinset]
+    exact (G.mem_candidates_iff hG (by omega) t).symm
+  rw [G.solve_eq EvalAlgebra.satisfiesBellman_count, EvalAlgebra.h_count_map, hset,
+    Set.ncard_coe_finset, List.toFinset_card_of_nodup (G.nodup_candidates hU _ _ _)]
+  by_cases hl : G.candidates (w.length + 1) G.start w = []
+  · simp [hl]
+  · obtain ⟨t, ht⟩ := List.exists_mem_of_ne_nil _ hl
+    have hne : ((G.candidates (w.length + 1) G.start w).toFinset : Set (Tree S.Sym A)) ≠ ∅ :=
+      Set.nonempty_iff_ne_empty.mp ⟨t, by simpa using ht⟩
+    simp only [hl, hne, ↓reduceIte]
+
+/-- **The enumeration algebra returns the candidates (algebraic dynamic programming).** -/
+theorem solve_enum (G : TreeGrammar S) (n : ℕ) (v : G.V) (u : List A) :
+    G.solve (EvalAlgebra.enum S) n v u = G.candidates n v u := by
+  rw [G.solve_eq (EvalAlgebra.satisfiesBellman_of_h_eq_id _ fun _ => rfl)]
+  change (G.candidates n v u).map (EvalAlgebra.enum S).eval = _
+  rw [List.map_congr_left fun t _ => EvalAlgebra.eval_enum t, List.map_id']
+
+end TreeGrammar
 
 end Cslib.Bioinformatics.ADP
