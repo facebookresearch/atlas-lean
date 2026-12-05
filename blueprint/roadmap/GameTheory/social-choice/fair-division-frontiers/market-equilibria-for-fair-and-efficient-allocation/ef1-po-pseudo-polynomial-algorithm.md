@@ -9,8 +9,8 @@ Maintain an integral MBB-supported allocation with prices, and perform local tra
 ## Depends on
 
 - [Fractional Pareto optimality](fractional-pareto-optimality.md)
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
-- [Pareto-optimal allocation](../../../not-yet-classified/part-01/indivisible/is-pareto-optimal.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
+- [Pareto-optimal allocation](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-pareto-optimal.md)
 
 ## Proof depends on
 

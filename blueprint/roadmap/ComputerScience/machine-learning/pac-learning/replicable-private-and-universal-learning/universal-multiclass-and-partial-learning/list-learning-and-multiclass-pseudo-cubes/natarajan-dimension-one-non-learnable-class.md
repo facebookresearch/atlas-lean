@@ -9,7 +9,7 @@ A finite set $B \subseteq Y^d$ corresponds to a $d$-colored complex whose vertic
 ## Depends on
 
 - [k-pseudo-cubes and the k-DS dimension](k-pseudo-cube.md)
-- [N-shattering](../../../../../not-yet-classified/natarajan/nshatters.md)
+- [N-shattering](../../../sample-complexity-and-combinatorial-dimensions/natarajan-dimension-and-the-natarajan-lemma/nshatters.md)
 
 ## Proof depends on
 

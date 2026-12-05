@@ -14,7 +14,7 @@ Group the rounds by forecast value $v$. On those rounds the agent plays $a^*(v)$
 
 ## Depends on
 
-- [Swap regret](../../../GameTheory/not-yet-classified/part-02/regret/swap-regret.md)
+- [Swap regret](../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 
 ## Sources
 

@@ -4,8 +4,8 @@ An instance of mixed fair division has a finite set $N$ of $n$ agents and a fini
 
 ## Depends on
 
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
-- [Proportional allocation](../../../not-yet-classified/part-01/indivisible/is-proportional.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
+- [Proportional allocation](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-proportional.md)
 
 ## Sources
 

@@ -5,7 +5,7 @@ For a partial allocation $X$ with monotone valuations, the envy graph $E_X$ is t
 ## Depends on
 
 - [Partial EFX allocation with an unallocated pool](partial-efx-allocation-with-pool.md)
-- [Envy cycle](../../../not-yet-classified/part-01/indivisible/is-envy-cycle.md)
+- [Envy cycle](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-envy-cycle.md)
 
 ## Sources
 

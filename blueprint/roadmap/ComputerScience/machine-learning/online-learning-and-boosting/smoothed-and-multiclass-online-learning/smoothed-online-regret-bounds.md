@@ -18,7 +18,7 @@ Run multiplicative weights over a finite cover of $H$. Against non-adaptive smoo
 ## Proof depends on
 
 - [The $\sqrt{T}$ regret bound of Hedge](../hedge-algorithm/regret-le-two-sqrt.md)
-- [Sauer bound for the growth function](../../../not-yet-classified/growth-function/growth-function-le-sum.md)
+- [Sauer bound for the growth function](../../pac-learning/sample-complexity-and-combinatorial-dimensions/growth-function-and-sauer-closed-form/growth-function-le-sum.md)
 
 ## Sources
 

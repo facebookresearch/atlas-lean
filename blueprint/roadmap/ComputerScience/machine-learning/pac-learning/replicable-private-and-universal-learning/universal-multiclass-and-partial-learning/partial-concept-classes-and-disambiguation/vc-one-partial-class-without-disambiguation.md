@@ -13,7 +13,7 @@ The class is extracted from graphs that witness the superpolynomial separation f
 
 ## Proof depends on
 
-- [Sauer bound for the growth function](../../../../../not-yet-classified/growth-function/growth-function-le-sum.md)
+- [Sauer bound for the growth function](../../../sample-complexity-and-combinatorial-dimensions/growth-function-and-sauer-closed-form/growth-function-le-sum.md)
 
 ## Sources
 

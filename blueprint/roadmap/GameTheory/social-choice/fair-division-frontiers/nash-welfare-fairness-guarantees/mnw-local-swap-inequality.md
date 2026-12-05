@@ -14,8 +14,8 @@ Moving $g$ from $X_j$ to $X_i$ produces another allocation; its Nash product dif
 
 ## Depends on
 
-- [Maximum Nash welfare allocation](../../../not-yet-classified/part-01/max-nash-welfare/is-max-nash-welfare.md)
-- [Nash Welfare](../../../not-yet-classified/part-01/indivisible/nash-welfare.md)
+- [Maximum Nash welfare allocation](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-max-nash-welfare.md)
+- [Nash Welfare](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/nash-welfare.md)
 
 ## Sources
 

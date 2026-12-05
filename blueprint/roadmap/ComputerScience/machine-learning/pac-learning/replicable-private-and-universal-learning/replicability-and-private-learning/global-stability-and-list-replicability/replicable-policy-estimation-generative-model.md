@@ -22,7 +22,7 @@ Estimate each transition and reward to accuracy $\varepsilon(1-\gamma)^2$ with r
 ## Proof depends on
 
 - [Replicability costs a quadratic factor in the replicability parameter](replicable-coin-problem-lower-bound.md)
-- [Generative-model sample bound (restricted, non-minimax)](../../../../reinforcement-learning/generative-model-sample-bound.md)
+- [Generative-model sample bound (restricted, non-minimax)](../../../../reinforcement-learning/sample-complexity-and-exploration/generative-model-sample-bound.md)
 - [TV indistinguishability, replicability and approximate privacy are equivalent for PAC learning](tv-indistinguishability-replicability-privacy-equivalence.md)
 
 ## Sources

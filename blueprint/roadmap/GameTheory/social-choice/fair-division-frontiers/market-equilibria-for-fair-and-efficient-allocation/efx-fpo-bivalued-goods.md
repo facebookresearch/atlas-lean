@@ -9,7 +9,7 @@ Run a market-based algorithm that keeps an MBB-supported allocation, where by sc
 ## Depends on
 
 - [Fractional Pareto optimality](fractional-pareto-optimality.md)
-- [Envy-freeness up to any good](../../../not-yet-classified/part-01/indivisible/is-efx.md)
+- [Envy-freeness up to any good](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-efx.md)
 
 ## Proof depends on
 

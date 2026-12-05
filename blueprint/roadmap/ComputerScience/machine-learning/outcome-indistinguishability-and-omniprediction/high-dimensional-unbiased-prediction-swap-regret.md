@@ -8,7 +8,7 @@ Unbiasedness conditioned on the event "decision maker $i$ best-responds with act
 
 ## Depends on
 
-- [Swap regret](../../../GameTheory/not-yet-classified/part-02/regret/swap-regret.md)
+- [Swap regret](../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 
 ## Sources
 

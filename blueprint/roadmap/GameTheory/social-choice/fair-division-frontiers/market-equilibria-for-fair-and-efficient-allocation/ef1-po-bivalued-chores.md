@@ -9,7 +9,7 @@ Use the chores analogue of a Fisher market: agents earn payments for chores they
 ## Depends on
 
 - [Fractional Pareto optimality](fractional-pareto-optimality.md)
-- [Is EF1](../../../not-yet-classified/part-01/indivisible/is-ef1.md)
+- [Is EF1](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-ef1.md)
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ Fix $i \ne j$ and restrict attention to the two-agent subinstance on $X_i \cup X
 
 ## Depends on
 
-- [Maximum Nash welfare allocation](../../../not-yet-classified/part-01/max-nash-welfare/is-max-nash-welfare.md)
+- [Maximum Nash welfare allocation](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-pareto-optimality/is-max-nash-welfare.md)
 
 ## Proof depends on
 
