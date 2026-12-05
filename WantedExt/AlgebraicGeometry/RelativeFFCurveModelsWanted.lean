@@ -38,6 +38,11 @@ open MathlibExt.AlgebraicGeometry.RelativeFFCurveFamilies
 
 variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 
+@[deprecated MathlibExt.AlgebraicGeometry.LocalFieldUniformizer.localFieldIntegers
+  (since := "2026-12-05")]
+public alias localFieldIntegers :=
+  MathlibExt.AlgebraicGeometry.LocalFieldUniformizer.localFieldIntegers
+
 /-- Integrate actual annular ring/sheaf/Frobenius source maps over the original perfectoid base. -/
 public def_wanted annularSource (S : Base p C) : Source p C S
 

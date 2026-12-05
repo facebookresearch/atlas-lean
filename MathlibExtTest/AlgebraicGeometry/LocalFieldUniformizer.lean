@@ -15,7 +15,7 @@ resulting scalar map on a rational chart. -/
 open MathlibExt.AlgebraicGeometry.LocalWittCoefficientFields
 open MathlibExt.AlgebraicGeometry.LocalCoefficientScalarFrames
 open MathlibExt.AlgebraicGeometry.RelativeFarguesFontaineRings
-open WantedExt.AlgebraicGeometry.RelativeFFCurves
+open MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
 
 variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : CoefficientData p E)
 
