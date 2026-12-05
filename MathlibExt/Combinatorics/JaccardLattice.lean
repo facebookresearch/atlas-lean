@@ -149,6 +149,15 @@ theorem jaccardDist_eq_div {f : L → ℝ} (hpos : IsStrictlyPositive f) (X Y : 
   have hne : f (X ⊔ Y) ≠ 0 := ne_of_gt (hpos _)
   rw [← div_self hne, ← sub_div]
 
+/-- Let $f \colon L \to \mathbb{R}$ be a monotone, strictly positive function on a lattice $L$,
+let $X, Y \in L$, and let $T \in \mathbb{R}$ with $f(X \vee Y) \le T$. Then
+$(f(X \vee Y) - f(X \wedge Y)) / T \le d_f(X, Y)$. -/
+private theorem sub_div_le_jaccardDist {f : L → ℝ} (hmono : Monotone f)
+    (hpos : IsStrictlyPositive f) {X Y : L} {T : ℝ} (h : f (X ⊔ Y) ≤ T) :
+    (f (X ⊔ Y) - f (X ⊓ Y)) / T ≤ jaccardDist f X Y := by
+  rw [jaccardDist_eq_div hpos X Y]
+  exact div_le_div_of_nonneg_left (sub_nonneg.mpr (hmono inf_le_sup)) (hpos _) h
+
 /-- **Jaccard triangle inequality under the Gilbert condition.** Let
 $f \colon L \to \mathbb{R}$ be a strictly positive function on a lattice $L$ that satisfies
 the Gilbert condition, and let $d_f$ be the Jaccard distance of $f$. Then
@@ -158,36 +167,20 @@ theorem jaccardDist_triangle_of_gilbertCondition {f : L → ℝ}
     jaccardDist f U W + jaccardDist f W V ≥ jaccardDist f U V := by
   have hmono : Monotone f := (modularAndMonotone_of_gilbertCondition hG).2
   have hT : 0 < f (U ⊔ V ⊔ W) := hpos _
-  have hUV : 0 < f (U ⊔ V) := hpos _
-  have hUW : 0 < f (U ⊔ W) := hpos _
-  have hWV : 0 < f (W ⊔ V) := hpos _
   have cUV : f (U ⊔ V) ≤ f (U ⊔ V ⊔ W) := hmono le_sup_left
   have cUW : f (U ⊔ W) ≤ f (U ⊔ V ⊔ W) :=
     hmono (sup_le (le_trans le_sup_left le_sup_left) le_sup_right)
   have cWV : f (W ⊔ V) ≤ f (U ⊔ V ⊔ W) :=
     hmono (sup_le le_sup_right (le_trans le_sup_right le_sup_left))
-  have zUW : 0 ≤ f (U ⊔ W) - f (U ⊓ W) :=
-    sub_nonneg.mpr (hmono (le_trans inf_le_left le_sup_left))
-  have zWV : 0 ≤ f (W ⊔ V) - f (W ⊓ V) :=
-    sub_nonneg.mpr (hmono (le_trans inf_le_left le_sup_left))
-  have zUV : 0 ≤ f (U ⊓ V) := le_of_lt (hpos _)
-  have loUW : (f (U ⊔ W) - f (U ⊓ W)) / f (U ⊔ V ⊔ W) ≤ jaccardDist f U W := by
-    rw [jaccardDist_eq_div hpos U W, div_le_div_iff₀ hT hUW]
-    exact mul_le_mul_of_nonneg_left cUW zUW
-  have loWV : (f (W ⊔ V) - f (W ⊓ V)) / f (U ⊔ V ⊔ W) ≤ jaccardDist f W V := by
-    rw [jaccardDist_eq_div hpos W V, div_le_div_iff₀ hT hWV]
-    exact mul_le_mul_of_nonneg_left cWV zWV
+  have loUW : (f (U ⊔ W) - f (U ⊓ W)) / f (U ⊔ V ⊔ W) ≤ jaccardDist f U W :=
+    sub_div_le_jaccardDist hmono hpos cUW
+  have loWV : (f (W ⊔ V) - f (W ⊓ V)) / f (U ⊔ V ⊔ W) ≤ jaccardDist f W V :=
+    sub_div_le_jaccardDist hmono hpos cWV
   have upUV : jaccardDist f U V ≤
       (f (U ⊔ V ⊔ W) - f (U ⊓ V)) / f (U ⊔ V ⊔ W) := by
-    have hd : f (U ⊓ V) / f (U ⊔ V ⊔ W) ≤ f (U ⊓ V) / f (U ⊔ V) := by
-      rw [div_le_div_iff₀ hT hUV]
-      exact mul_le_mul_of_nonneg_left cUV zUV
-    have he : (f (U ⊔ V ⊔ W) - f (U ⊓ V)) / f (U ⊔ V ⊔ W)
-        = 1 - f (U ⊓ V) / f (U ⊔ V ⊔ W) := by
-      rw [sub_div, div_self (ne_of_gt hT)]
-    unfold jaccardDist
-    rw [he]
-    linarith
+    have hd : f (U ⊓ V) / f (U ⊔ V ⊔ W) ≤ f (U ⊓ V) / f (U ⊔ V) :=
+      div_le_div_of_nonneg_left (le_of_lt (hpos (U ⊓ V))) (hpos (U ⊔ V)) cUV
+    simpa only [jaccardDist, sub_div, div_self (ne_of_gt hT)] using sub_le_sub_left hd 1
   have hg3 := hG U V W
   have hsum : (f (U ⊔ V ⊔ W) - f (U ⊓ V)) / f (U ⊔ V ⊔ W)
       ≤ (f (U ⊔ W) - f (U ⊓ W)) / f (U ⊔ V ⊔ W)
