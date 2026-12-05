@@ -165631,6 +165631,7 @@
 "WantedExt.Biology.MoietyVectorsWanted.atomTransitionNetwork": "5bed5c157cbcb6f1",
 "WantedExt.Biology.MoietyVectorsWanted.componentIsomorphism": "805c8ee8d25db928",
 "WantedExt.Biology.MoietyVectorsWanted.moietyVector": "8230e6af3fc1af17",
+"WantedExt.Biology.NIMFASpectralThresholdWanted.nimfa_spectral_threshold": "3f3a512c1823d758",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.IsKernel": "c55c2a57d9e691dd",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.bump_condition_and_profile": "7475043b27041fe1",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.fieldInput": "b714f293086fc1ac",
