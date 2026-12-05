@@ -17,5 +17,7 @@
 - [Upper bound on the number of Shannon values](shannon-count-le.md)
 - [The number of Shannon values grows faster than every polynomial](shannon-count-superpolynomial.md)
 - [Bounds on the maximal frequency in terms of homozygosity](diversity-mmin-le-max-le-diversity-mmax.md)
+- [The lower Shannon bound for a packed distribution](diversity-smin-eq-of-mul-add.md)
+- [The upper Shannon formula as a sum over an equal tail](diversity-smax-eq-neg-mul-log-add.md)
 - [Bounds on the Shannon index in terms of the maximal frequency](diversity-smin-le-shannon-le-diversity-s.md)
 - [Bounds on the Shannon index in terms of the Gini–Simpson index](diversity-smin-diversity-mmax-le-shannon.md)
