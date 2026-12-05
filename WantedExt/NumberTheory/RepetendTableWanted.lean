@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsNeOfThreePowOf
 public import MathlibExt.NumberTheory.RepetendTableSmallBaseConstraint
 public import MathlibExt.NumberTheory.PrimeOrderRepetendRemainders
 public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
+public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
 
 /-!
 # Repetend tables
@@ -61,6 +62,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_last_digit_ne_zero` is proved in
 `MathlibExt.NumberTheory.RepetendTable.LastDigit`.
+
+`MetaMathlibExt.card_coprime_not_sq_modEq_one` is proved in
+`MathlibExt.NumberTheory.RepetendTable.UnitSquares`.
 
 `MetaMathlibExt.totient_dvd_card_orderOf_eq` is proved in
 `MathlibExt.NumberTheory.RepetendTable.OrderCount`.
@@ -99,32 +103,6 @@ public theorem_wanted card_orderOf_eq_totient_classification (L n : ℕ) [NeZero
     (hE : (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = L).card = L.totient) (hL : 2 ∣ L) :
     (n = 4 ∧ L = 2) ∨
       ∃ t q : ℕ, (t = 1 ∨ t = 2) ∧ n = t * q ∧ Odd q ∧ IsPrimePow q ∧ L ∣ q.totient
-
-/-- **Repetend digits are symmetric under inverse indices.** Let $n, b, x, j, j'$ be natural
-numbers and $L \ge 1$, and suppose $b$ has multiplicative order $L$ modulo $n$. For $y, c \ge 0$
-put $b_y = b^y \bmod n$ and $r_{y,c} = \lfloor b_y^{c+1}/n \rfloor \bmod b_y$, the $c$-th digit
-of $1/n$ in base $b_y$. If $\gcd(j, L) = 1$ and $j j' \equiv 1 \pmod L$, then
-$r_{xj, j'} = r_{x, j}$.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 6 (`integers-2025-A26-lem-6`). -/
-public theorem_wanted repetend_digit_pow_mul_eq_of_mul_modEq_one (n b L x j j' : ℕ) (hL : 0 < L)
-    (hb : orderOf (b : ZMod n) = L) (hj : Nat.Coprime j L) (hjj : j * j' ≡ 1 [MOD L]) :
-    (b ^ (x * j) % n) ^ (j' + 1) / n % (b ^ (x * j) % n) = (b ^ x % n) ^ (j + 1) / n % (b ^ x % n)
-
-/-- **Units modulo $L$ whose square is not $1$.** Let $L \ge 1$, let $e$ be the exponent of $2$
-in $L$ and let $f$ be the number of distinct odd prime factors of $L$. Then the number of
-integers $0 \le j < L$ with $\gcd(j, L) = 1$ and $j^2 \not\equiv 1 \pmod{L}$ is
-$\varphi(L) - 2^{f + g(e)}$, where $g(e) = \max(0, \min(2, e - 1))$.
-
-In the paper these $j$ index the Class A columns of a repetend table.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 2 (`integers-2025-A26-thm-2`). -/
-public theorem_wanted card_coprime_not_sq_modEq_one (L : ℕ) (hL : 0 < L) :
-    ((Finset.range L).filter fun j => Nat.Coprime j L ∧ ¬ j ^ 2 ≡ 1 [MOD L]).card =
-      L.totient - 2 ^ ((L.primeFactors.filter Odd).card + min 2 (L.factorization 2 - 1))
-
 
 /-- **Class B matched columns of repetend tables.** Let $a \ge 1$ and $L = 12a + 6$, let $p$ be a
 prime with $p \equiv 1 \pmod L$, let $k \ge 1$ and $n = p^k$, and let $b$ be a natural number of
