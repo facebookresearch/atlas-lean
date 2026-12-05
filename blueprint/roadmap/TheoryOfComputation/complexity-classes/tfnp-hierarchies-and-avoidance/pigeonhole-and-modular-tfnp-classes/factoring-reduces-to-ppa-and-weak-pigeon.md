@@ -14,7 +14,8 @@ The totality of FACROOT is provable in the bounded-arithmetic theory $S^1_2+\mat
 ## Depends on
 
 - [The modular classes PPA_q via BIPARTITE_q and the Buss–Johnson operator & combining two classes](ppa-q-and-the-and-operator.md)
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../../total-search-problems/tfnp.md)
+- [Search reductions](../../total-search-problems/search-red.md)
 
 ## Sources
 

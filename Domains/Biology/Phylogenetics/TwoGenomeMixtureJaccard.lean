@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Phylogenetics.JukesCantor
+public import MathlibExt.Combinatorics.OrderedJaccard
 
 /-!
 # Jaccard distance of a two-genome mixture
@@ -78,10 +79,8 @@ noncomputable def mixtureDist (k : ℕ) (d₁ d₂ d₃ : ℝ) : ℝ :=
   1 - (2 * (sharedFraction k d₁ + sharedFraction k d₂ - sharedFraction k ((d₁ + d₂ + d₃) / 2)) /
     (3 - sharedFraction k d₃)) ^ (1 / (k : ℝ))
 
-/-- For finite sets `M` and `R`, their observed similarity is the ratio of intersection size to
-union size when the union is nonempty; real division gives zero when both are empty. -/
-noncomputable def jaccardIndex {α : Type*} [DecidableEq α] (M R : Finset α) : ℝ :=
-  ((M ∩ R).card : ℝ) / (M ∪ R).card
+@[deprecated MetaMathlibExt.OrderedJaccard.jaccardIndex (since := "2026-12-04")]
+alias jaccardIndex := MetaMathlibExt.OrderedJaccard.jaccardIndex
 
 /-- If `k > 0`, `0 ≤ δ ≤ 1`, and `J = (1-δ)^k / (2-(1-δ)^k)`, the estimator recovers `δ`,
 including both endpoints. -/
@@ -127,7 +126,8 @@ theorem mixture_union_card {α : Type*} [DecidableEq α] (A B R : Finset α) {n 
 normalized by `1+J` is twice `|A ∩ R| + |B ∩ R| - |A ∩ B ∩ R|` divided by `3n - |A ∩ B|`. -/
 theorem mixture_jaccard_identity {α : Type*} [DecidableEq α] (A B R : Finset α) {n : ℕ}
     (hn : 0 < n) (hA : A.card = n) (hB : B.card = n) (hR : R.card = n) :
-    2 * jaccardIndex (A ∪ B) R / (1 + jaccardIndex (A ∪ B) R) =
+    2 * MetaMathlibExt.OrderedJaccard.jaccardIndex (A ∪ B) R /
+        (1 + MetaMathlibExt.OrderedJaccard.jaccardIndex (A ∪ B) R) =
       2 * ((A ∩ R).card + ((B ∩ R).card : ℝ) - (A ∩ B ∩ R).card) / (3 * n - (A ∩ B).card) := by
   have hu : 0 < (((A ∪ B) ∪ R).card : ℝ) := by
     exact_mod_cast (hn.trans_le (hR ▸ Finset.card_le_card
@@ -137,7 +137,8 @@ theorem mixture_jaccard_identity {α : Type*} [DecidableEq α] (A B R : Finset �
   rw [hA, hB] at h
   rw [hR] at g
   rw [← mixture_inter_card, show 3 * (n : ℝ) - (A ∩ B).card =
-    (((A ∪ B) ∪ R).card : ℝ) + ((A ∪ B) ∩ R).card by linarith, jaccardIndex]
+    (((A ∪ B) ∪ R).card : ℝ) + ((A ∪ B) ∩ R).card by linarith,
+    MetaMathlibExt.OrderedJaccard.jaccardIndex]
   field_simp
 
 /-- If three finite sets have common size `n > 0` and their `AR,BR,AB,ABR` counts are `n`
@@ -149,7 +150,8 @@ theorem estimator_eq_mixtureDist {α : Type*} [DecidableEq α] (A B R : Finset �
     (hb : ((B ∩ R).card : ℝ) = n * sharedFraction k d₂)
     (hc : ((A ∩ B).card : ℝ) = n * sharedFraction k d₃)
     (ht : ((A ∩ B ∩ R).card : ℝ) = n * sharedFraction k ((d₁ + d₂ + d₃) / 2)) :
-    jaccardDistEstimator k (jaccardIndex (A ∪ B) R) = mixtureDist k d₁ d₂ d₃ := by
+    jaccardDistEstimator k (MetaMathlibExt.OrderedJaccard.jaccardIndex (A ∪ B) R) =
+      mixtureDist k d₁ d₂ d₃ := by
   rw [jaccardDistEstimator, mixture_jaccard_identity A B R hn hA hB hR, ha, hb, hc, ht, mixtureDist]
   congr 2
   have hn' : (n : ℝ) ≠ 0 := by positivity
@@ -595,7 +597,8 @@ No modeled triple count or assumption on the other constituent's distance is nee
 theorem observed_lower_bound {α : Type*} [DecidableEq α] (A B R : Finset α) {n k : ℕ}
     (hn : 0 < n) (hk : 0 < k) (hA : A.card = n) (hB : B.card = n) (hR : R.card = n)
     {δ : ℝ} (hδ : δ ∈ Set.Icc 0 1) (ha : ((A ∩ R).card : ℝ) = n * (1 - δ) ^ k) :
-    1 - (3/2 : ℝ) ^ (1 / (k : ℝ)) * (1 - jaccardDistEstimator k (jaccardIndex (A ∪ B) R)) ≤ δ := by
+    1 - (3/2 : ℝ) ^ (1 / (k : ℝ)) *
+      (1 - jaccardDistEstimator k (MetaMathlibExt.OrderedJaccard.jaccardIndex (A ∪ B) R)) ≤ δ := by
   have h₁ : ((A ∩ B ∩ R).card : ℝ) ≤ (B ∩ R).card := by
     exact_mod_cast Finset.card_le_card (show A ∩ B ∩ R ⊆ B ∩ R by
       rw [Finset.inter_assoc]; exact Finset.inter_subset_right)

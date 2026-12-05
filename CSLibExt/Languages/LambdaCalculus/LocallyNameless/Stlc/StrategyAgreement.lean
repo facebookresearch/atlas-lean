@@ -147,31 +147,30 @@ private theorem steps_fullBeta {R : Term Var → Term Var → Prop}
   | refl => exact .refl
   | tail _ hs ih => exact ih.tail (hR hs)
 
+/-- A sub-relation `R` of full β-reduction with progress on closed simply typed terms reaches a
+value from every closed simply typed term, assuming names are inexhaustible (`HasFresh Var`). -/
+private theorem terminates_of_progress [HasFresh Var] {R : Term Var → Term Var → Prop}
+    (hR : ∀ {a b}, R a b → FullBeta a b)
+    (hprog : ∀ {t : Term Var} {τ : Ty Base}, Typing [] t τ → t.Value ∨ ∃ t', R t t')
+    {t : Term Var} {τ : Ty Base} (ht : Typing [] t τ) :
+    ∃ v, Relation.ReflTransGen R t v ∧ v.Value := by
+  classical
+  obtain ⟨n, hn, hnorm⟩ := ((strong_norm ht).of_le fun _ _ h => hR h).normalizable
+  exact ⟨n, hn, (hprog (typing_of_steps hR ht hn)).resolve_right hnorm⟩
+
 /-- **Call-by-value terminates on simply typed terms.** Assume that outside every finite set of
 names there is another name. From every closed simply typed λ-term $t$, call-by-value reduction
 reaches a value: some abstraction $v$ with $t \to_v^* v$. -/
 theorem cbv_terminates [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing [] t τ) :
-    ∃ v, Relation.ReflTransGen CBV t v ∧ v.Value := by
-  classical
-  have hsn : Relation.SN CBV t := (strong_norm ht).of_le (fun _ _ h => h.fullBeta)
-  obtain ⟨n, hn, hnorm⟩ := hsn.normalizable
-  refine ⟨n, hn, ?_⟩
-  rcases cbv_progress (typing_of_steps CBV.fullBeta ht hn) with hv | hstep
-  · exact hv
-  · exact absurd hstep hnorm
+    ∃ v, Relation.ReflTransGen CBV t v ∧ v.Value :=
+  terminates_of_progress CBV.fullBeta cbv_progress ht
 
 /-- **Call-by-name terminates on simply typed terms.** Assume that outside every finite set of
 names there is another name. From every closed simply typed λ-term $t$, call-by-name reduction
 reaches a weak head normal form: some abstraction $w$ with $t \to_n^* w$. -/
 theorem cbn_terminates [HasFresh Var] {t : Term Var} {τ : Ty Base} (ht : Typing [] t τ) :
-    ∃ w, Relation.ReflTransGen CBN t w ∧ w.Value := by
-  classical
-  have hsn : Relation.SN CBN t := (strong_norm ht).of_le (fun _ _ h => cbn_fullBeta h)
-  obtain ⟨n, hn, hnorm⟩ := hsn.normalizable
-  refine ⟨n, hn, ?_⟩
-  rcases cbn_progress (typing_of_steps cbn_fullBeta ht hn) with hv | hstep
-  · exact hv
-  · exact absurd hstep hnorm
+    ∃ w, Relation.ReflTransGen CBN t w ∧ w.Value :=
+  terminates_of_progress cbn_fullBeta cbn_progress ht
 
 /-- **β-normal forms are unique.** Assume that outside every finite set of names there is another
 name. If a λ-term $t$ reduces by full β-reduction to terms $n$ and $n'$, neither of which takes a

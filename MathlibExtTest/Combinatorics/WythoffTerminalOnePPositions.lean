@@ -64,4 +64,24 @@ example : (2, 2) ∉ wythoffTerminalPSet 3 := by
     ⟨by decide, Or.inr (Or.inr ⟨1, by decide⟩)⟩
   exact (wythoffTerminal_pPositions 3 (by decide)).1 _ _ hp hm (Or.inl (by decide))
 
+-- At level two the reversed first mex pair `(b₀, a₀) = (6, 3)` is stable.
+example (q : ℕ × ℕ) (hm : wythoffTerminalMove 2 (6, 3) q) : q ∉ wythoffTerminalPSet 2 :=
+  wythoffTerminal_two_pPositions.1 _ _
+    (Or.inr ⟨0, Or.inr (by simp [wythoffMexA_zero, wythoffMexB_zero])⟩) hm
+
+-- The second mex pair at level two is `(a₁, b₁) = (4, 8)`. A one-pile move takes it to
+-- `(4, 7)`, which therefore lies outside the P-set, and some move leads from there into it.
+example : (4, 7) ∉ wythoffTerminalPSet 2 ∧
+    ∃ q, wythoffTerminalMove 2 (4, 7) q ∧ q ∈ wythoffTerminalPSet 2 := by
+  have hp : (4, 8) ∈ wythoffTerminalPSet 2 :=
+    Or.inr ⟨1, Or.inl (by rw [wythoffMexB, wythoffMexA_one 2 (by decide)])⟩
+  have hq : (4, 7) ∉ wythoffTerminalPSet 2 :=
+    wythoffTerminal_two_pPositions.1 _ _ hp ⟨by decide, Or.inr (Or.inl ⟨rfl, by decide⟩)⟩
+  exact ⟨hq, wythoffTerminal_two_pPositions.2 _ hq⟩
+
+-- In the preceding case a diagonal move reaches the first mex pair `(a₀, b₀) = (3, 6)`.
+example : wythoffTerminalMove 2 (4, 7) (3, 6) ∧ (3, 6) ∈ wythoffTerminalPSet 2 :=
+  ⟨⟨by decide, Or.inr (Or.inr ⟨1, by decide⟩)⟩,
+    Or.inr ⟨0, Or.inl (by simp [wythoffMexA_zero, wythoffMexB_zero])⟩⟩
+
 end MetaMathlibExt.WythoffTerminalOnePPositionsTest
