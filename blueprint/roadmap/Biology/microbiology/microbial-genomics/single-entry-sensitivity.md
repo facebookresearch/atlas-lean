@@ -33,4 +33,4 @@ For $N=3,d=0,k=2$, a lone new recording increases expected pan by $2/3$ but cann
 
 - Colwell et al. (2012), [sample-based rarefaction, Eq. (17)](https://www.uvm.edu/~ngotelli/manuscriptpdfs/Colwell_et_al_2012_JPE.pdf), give the union term being differenced.
 - Penn State STAT 414, [Lesson 7, Definition 7.4](https://online.stat.psu.edu/stat414/Lesson07), gives the all-success and all-failure probabilities as endpoints of the hypergeometric law.
-- [*Proofs in Combinatorics*, Pascal recurrence](https://discrete.openmathbooks.org/more/mdm/sec_basic-proofs.html), supplies the difference of adjacent counts. The sensitivity identity is a consequence, not a fitted biological error model.
+- Grassl and Levin, *More Discrete Mathematics via Graph Theory*, [§2.2, “Proofs in Combinatorics,” Pascal recurrence](https://discrete.openmathbooks.org/more/mdm/sec_basic-proofs.html), supplies the difference of adjacent counts. The sensitivity identity is a consequence, not a fitted biological error model.
