@@ -40,4 +40,10 @@ example {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     x ∈ (Spec.map (CommRingCat.ofHom (algebraMap R S))).etaleLocus :=
   (Spec.mem_etaleLocus_specMap_iff x).2 h
 
+-- Composing with an open immersion of the target keeps a point in the étale locus.
+example {Z : Scheme.{u}} (f : X ⟶ Y) (e : Y ⟶ Z) [IsOpenImmersion e]
+    [LocallyOfFinitePresentation f] [LocallyOfFinitePresentation (f ≫ e)] (x : X)
+    (h : x ∈ f.etaleLocus) : x ∈ (f ≫ e).etaleLocus :=
+  (Scheme.Hom.mem_etaleLocus_comp_iff_of_isOpenImmersion f e x).2 h
+
 end MathlibExtTest.EtaleLocus
