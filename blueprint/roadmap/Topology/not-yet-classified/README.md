@@ -378,6 +378,5 @@ Topics added since this subject's fields were last revised.
 - [Sigma Ring Equiv](sigma-ring-equiv/README.md)
 - [Singleton](singleton/README.md)
 - [Sum Ring Equiv](sum-ring-equiv/README.md)
-- [Compact Discrete](discrete-topology-of-compact-domain.md)
 - [Second Countable](second-countable-topology.md)
 - [Compact Support Density](dense-has-compact-support.md)

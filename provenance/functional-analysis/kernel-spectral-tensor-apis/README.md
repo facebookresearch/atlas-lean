@@ -1,6 +1,7 @@
-# Active kernel and spectral API snapshots
+# Kernel and spectral API snapshots
 
-Five installed adjoint, closed-graph, spectral-commutant, spectral-vanishing and
-reciprocal-cut interfaces retain five whole original readable snapshots and exact
-source/export records. Transferred GNS and tensor Basis custody is kept by their
-source-coherent destination contributions.
+The two new projection-valued-measure interfaces record spectral commutation and
+vanishing through continuous functional calculus. Their two whole original
+readable snapshots and exact original/exported source records are retained.
+Adjoint restriction, closed-graph transforms and reciprocal cuts are supplied
+by the base and have no export record in this component.

@@ -1,11 +1,12 @@
 # Operator and geometric analysis source provenance
 
-Forty residual-analysis modules remain active after source-coherent transfers and
-canonical API consolidation. `source/original-snapshot/manifest.txt` and its text-named chunks contain exactly their forty
-whole original source rows; all original source bytes, hashes and attribution are
-unchanged. Current ledgers record source/import/proof/documentation adaptations and
-the new snapshot locations. Removed duplicate modules are absent from public source
-coverage. The complete earlier archive and record history remain immutable custody
-outside this active public component.
+The four ledgers describe the 31 modules added by this component. Their whole
+original sources remain in the shared
+`provenance/functional-analysis/residual-analysis/source/source-snapshot/` archive.
+Each record names the existing manifest, chunk and row and retains its exact
+original and exported source hashes. The shared archive includes other sources;
+it is not a second active export list.
 
-This application group is distinct from the contour and holomorphic-calculus component in residual-analysis. It retains exactly forty original source rows; only current metadata paths and manifest filenames change. The complete preceding component remains at its published Git history and in private custody. No executable or mathematical source changes with the layout.
+Modules already supplied by the base have no export record in this component.
+The current export index contains these 31 modules and the two new projection
+valued-measure interfaces, for 33 new modules in total.
