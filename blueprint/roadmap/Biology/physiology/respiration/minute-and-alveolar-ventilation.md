@@ -12,10 +12,6 @@ so that $\dot V_E = \dot V_A + \dot V_D$ and $0 \le \dot V_A \le \dot V_E$. The 
 minute and dead-space ventilation are the bookkeeping quantities in that definition. At fixed minute ventilation and
 respiratory rate, a larger per-breath dead space leaves less alveolar ventilation.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - J. G. Betts et al., *Anatomy and Physiology 2e*, OpenStax, 2022: Section 22.3, The Process of Breathing, "Respiratory Volumes and Capacities" (tidal volume; anatomical, alveolar and total dead space) and "Respiratory Rate and Control of Ventilation", <https://openstax.org/books/anatomy-and-physiology-2e/pages/22-3-the-process-of-breathing>.
