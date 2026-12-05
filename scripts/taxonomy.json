@@ -24536,6 +24536,7 @@
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
   "WantedExt/ComputerScience/MaxDiCutBetaWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MaxTwoSatRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
+  "WantedExt/ComputerScience/MemorySafeLanguageWanted": {"to": "ComputerScience/computer-security", "title": "Memory safety"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
