@@ -65,7 +65,7 @@ example : refittedUpperTail? (by decide : 0 < 3) fit up ![below, down, below] = 
     rw [Finset.card_filter, Fin.sum_univ_three]
     norm_num
   rw [refittedUpperTail_of_scores (by decide : 0 < 3) score_up hd, rawUpperTail_eq_count,
-    hits] <;> norm_num
+    hits] ; norm_num
 
 -- Defined zero is different from missing. These centered, nonconstant vectors are orthogonal.
 example : signedPearson? (![-1, -1, 1, 1] : Fin 4 → ℝ) ![-1, 1, -1, 1] = some 0 := by
