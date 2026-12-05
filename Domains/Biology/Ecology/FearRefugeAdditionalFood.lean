@@ -35,11 +35,12 @@ Saha, Pal and Melnik's model: prey `u` and predator `v` biomasses satisfy
   `u' = r u / (1 + ω v) - d u - p u² - a (1 - m) u v / (s + (1 - m) u + l v)`,
   `v' = c a ((1 - m) u + η A) v / (s + (1 - m) u + l v) - μ₁ v - μ₂ v²`,
 
-with `s = b + α η A`. Fear of predators divides the prey birth rate by `1 + ω v`, a fraction `m`
+with `s = b + α η A`. The standing assumptions, `Params.Admissible`, are those of the source's
+Section 2: every parameter is positive, `d < r`, `c < 1`, and `m ≤ 1` since `m` is a fraction.
+In the source's reading, fear of predators divides the prey birth rate by `1 + ω v`, a fraction `m`
 of the prey hides in a refuge, and predators also eat an additional food of biomass `A`
 (quality `α`, encounter rate `η`) through a Beddington–DeAngelis response with interference `l`,
-and compete at rate `μ₂`. The standing assumptions, `Params.Admissible`, are those of the source:
-every parameter is positive, `d < r`, and `m ≤ 1` since `m` is a fraction.
+and compete at rate `μ₂`.
 
 ## Main results
 
@@ -52,8 +53,8 @@ assume `Params.Admissible`.
 * `not_isLyapunovStable_e₀`: the extinction state `E₀ = (0, 0)` is unstable.
 * `e₁_stability`: the predator-free state `E₁ = ((r - d) / p, 0)` is locally exponentially stable
   if `(c a - μ₁) (1 - m) ū < μ₁ s - c a η A` and unstable under the reverse strict inequality;
-  in terms of the attack rate these are `a < a_TC₁` and `a > a_TC₁`, and at `a = a_TC₁` the
-  Jacobian at `E₁` is singular.
+  in terms of the predation coefficient these are `a < a_TC₁` and `a > a_TC₁`, and at
+  `a = a_TC₁` the Jacobian at `E₁` is singular.
 * `preyFree`, `e₂_stability`: a prey-free state `(0, v)` with `v > 0` exists exactly
   when `μ₁ s < c a η A`, and then it is `E₂ = (0, ṽ)`; `E₂` is locally exponentially stable if
   `ω (d l + a (1 - m)) ṽ² + (d s ω + a (1 - m) - (r - d) l) ṽ - (r - d) s > 0`, unstable if this
@@ -72,8 +73,10 @@ failure of `IsLyapunovStable`; both refer to forward solutions, which exist from
 the closed quadrant. The instability proofs follow a prey or predator coordinate that grows at a
 positive per-capita rate near the equilibrium (`not_isLyapunovStable_of_growth`).
 
-The transcritical bifurcations of the source are recorded only as stability switches with a
-singular Jacobian at the threshold; the bifurcation theorem itself (Sotomayor's) is not proved.
+Of the source's transcritical-bifurcation claims (Theorem 3.3), only the stability switches are
+proved, with a singular Jacobian at the threshold. A transcritical bifurcation also needs
+Sotomayor's nondegeneracy conditions; they are neither proved nor assumed here, and at `E₁` one of
+them fails for some admissible parameters.
 The Hopf bifurcation at the coexistence state is the wanted statement
 `WantedExt.Biology.Ecology.FearRefugeAdditionalFoodWanted.hopf_bifurcation`. The nonlocal model is
 not treated.
@@ -95,39 +98,40 @@ open MathlibExt.Biology.Dynamics.TuringPatterns
 namespace Domains.Biology.Ecology.FearRefugeAdditionalFood
 
 /-- **Parameters of the predator–prey model with fear, prey refuge and additional food.** No sign
-constraints are built in; `Params.Admissible` collects the standing ones, and each theorem states
-what it uses.
+constraints are built in; `Params.Admissible` collects the standing ones and the biological meaning
+of each parameter, and each theorem states what it uses. Saha, Pal and Melnik take every
+parameter positive, with `r > d`, `c` in `(0, 1)` and `m` the fraction of prey in a refuge.
 
 Source: S. Saha, S. Pal and R. Melnik, Ecological Modelling 505 (2025), 111103,
 arXiv:2310.01392v3, Section 2, Eqs. (1)–(4). -/
 structure Params where
-  /-- Prey birth rate `r`. -/
+  /-- Prey birth parameter `r`. -/
   r : ℝ
-  /-- Prey natural death rate `d`. -/
+  /-- Prey death parameter `d`. -/
   d : ℝ
-  /-- Prey intraspecific competition rate `p`. -/
+  /-- Prey competition parameter `p`. -/
   p : ℝ
-  /-- Maximum predation rate `a`. -/
+  /-- Predation coefficient `a`. -/
   a : ℝ
-  /-- Fraction `m` of the prey in the refuge. -/
+  /-- Refuge parameter `m`. -/
   m : ℝ
-  /-- Normalization coefficient `b` of the functional response. -/
+  /-- Response parameter `b`. -/
   b : ℝ
-  /-- Quality `α` of the additional food relative to the prey. -/
+  /-- Food-quality parameter `α`. -/
   α : ℝ
-  /-- Ability `η` of the predator to detect the additional food. -/
+  /-- Detection parameter `η`. -/
   η : ℝ
-  /-- Biomass `A` of the additional food. -/
+  /-- Additional-food parameter `A`. -/
   A : ℝ
-  /-- Conversion efficiency `c` of consumed food into predator biomass. -/
+  /-- Conversion coefficient `c`. -/
   c : ℝ
-  /-- Predator natural mortality rate `μ₁`. -/
+  /-- Predator death parameter `μ₁`. -/
   μ₁ : ℝ
-  /-- Predator intraspecific competition rate `μ₂`. -/
+  /-- Predator competition parameter `μ₂`. -/
   μ₂ : ℝ
-  /-- Level of fear `ω`. -/
+  /-- Fear parameter `ω`. -/
   ω : ℝ
-  /-- Predator interference `l`. -/
+  /-- Interference parameter `l`. -/
   l : ℝ
 
 namespace Params
@@ -135,11 +139,19 @@ namespace Params
 variable (P : Params)
 
 /-- **Standing assumptions of the predator–prey model with fear, refuge and additional food.**
-Every parameter is positive, `d < r`, and the refuge fraction satisfies `m ≤ 1`.
+Every parameter is positive, `d < r`, `c < 1` and `m ≤ 1`.
 
-Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, Section 2, after Eq. (4) ("The system
-parameters are chosen to be positive along with r > d"), and the description of `m` as the
-fraction of prey hiding. -/
+With these assumptions the parameters have their biological meaning: `r` is the prey birth rate,
+`d` and `p` its natural death and intraspecific competition rates, `a` the maximum predation rate,
+`m` the fraction of prey in a refuge, `b` the normalization constant of the functional response,
+`A` the biomass of an additional food, `α` its quality relative to the prey and `η` the predator's
+ability to detect it, `c` the efficiency with which food is converted into predator biomass, `μ₁`
+and `μ₂` the predator's natural mortality and intraspecific competition rates, `ω` the level of
+fear and `l` the predator interference.
+
+Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, Section 2: the meaning of each
+parameter, "c is a quantity from (0, 1)", "m is the fraction of prey hiding", and, after Eq. (4),
+"The system parameters are chosen to be positive along with r > d". -/
 structure Admissible : Prop where
   r_pos : 0 < P.r
   d_pos : 0 < P.d
@@ -152,6 +164,7 @@ structure Admissible : Prop where
   η_pos : 0 < P.η
   A_pos : 0 < P.A
   c_pos : 0 < P.c
+  c_lt_one : P.c < 1
   μ₁_pos : 0 < P.μ₁
   μ₂_pos : 0 < P.μ₂
   ω_pos : 0 < P.ω
@@ -164,11 +177,12 @@ def s : ℝ := P.b + P.α * P.η * P.A
 -- Denominator of the functional response. `s + (1 - m) u + l v` at the state `x = (u, v)`.
 def den (x : Fin 2 → ℝ) : ℝ := P.s + (1 - P.m) * x 0 + P.l * x 1
 
-/-- **Vector field of the predator–prey model with fear, refuge and additional food.** At the
-state `x = (u, v)`, stored as `![x 0, x 1]`, the field is
+/-- **Vector field of the predator–prey model with fear, refuge and additional food.** At a
+state `x = (u, v)`, with prey biomass `u` and predator biomass `v`, the field is
 `(r u / (1 + ω v) - d u - p u² - a (1 - m) u v / D, c a ((1 - m) u + η A) v / D - μ₁ v - μ₂ v²)`
 with `D = s + (1 - m) u + l v` and `s = b + α η A`. The formula is used on all of `ℝ²`, with a
-quotient by zero read as `0`.
+quotient by zero read as `0`. Saha, Pal and Melnik's system (4) is this field on the closed
+quadrant `u, v ≥ 0`, under their standing assumptions, where no denominator vanishes.
 
 Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, Eq. (4). -/
 noncomputable def field (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
@@ -190,7 +204,8 @@ noncomputable def rate (i : Fin 2) (x : Fin 2 → ℝ) : ℝ :=
 `a₁₂ = -r ω u / (1 + ω v)² - a (1 - m) u (s + (1 - m) u) / D²`,
 `a₂₁ = c a (1 - m) v (b + l v + η A (α - 1)) / D²` and
 `a₂₂ = c a ((1 - m) u + η A) (s + (1 - m) u) / D² - μ₁ - 2 μ₂ v`, with quotients by zero read as
-`0`.
+`0`. Saha, Pal and Melnik give these entries, their Eq. (8), as the Jacobian of system (4) at
+states of the closed quadrant `u, v ≥ 0`.
 
 Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, Eq. (8). -/
 noncomputable def jac (x : Fin 2 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -222,7 +237,7 @@ noncomputable def vTilde : ℝ :=
 -- Prey-free state `E₂ = (0, ṽ)`, sustained by the additional food.
 noncomputable def e₂ : Fin 2 → ℝ := ![0, P.vTilde]
 
--- Transcritical threshold of the attack rate at `E₁`:
+-- Stability threshold of the predation coefficient at `E₁` (the source's `a_TC₁`):
 -- `a_TC₁ = μ₁ (s + (1 - m) ū) / (c (η A + (1 - m) ū))`.
 noncomputable def aTC₁ : ℝ :=
   P.μ₁ * (P.s + (1 - P.m) * P.uBar) / (P.c * (P.η * P.A + (1 - P.m) * P.uBar))
@@ -861,8 +876,9 @@ Under the standing assumptions, with `ū = (r - d) / p`:
 * at `a = a_TC₁` the Jacobian at `E₁` is singular.
 
 The source states local asymptotic stability under the first condition (Theorem 3.2 (b)) and a
-transcritical bifurcation at `a_TC₁` (Theorem 3.3 (i)); the bifurcation itself is not proved
-here.
+transcritical bifurcation at `a_TC₁` (Theorem 3.3 (i)). Only the stability switch is proved here:
+a transcritical bifurcation also needs Sotomayor's nondegeneracy conditions, and one of them fails
+for some admissible parameters.
 
 Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, Theorems 3.2 (b) and 3.3 (i),
 Appendix A.2 and A.3. -/
@@ -962,8 +978,9 @@ Under the standing assumptions and `μ₁ s < c a η A`, let
 * if `Q(ṽ) = 0`, the Jacobian at `E₂` is singular.
 
 The source states local asymptotic stability under `Q(ṽ) > 0` (Theorem 3.2 (c)) and a
-transcritical bifurcation where `Q(ṽ)` vanishes (Theorem 3.3 (ii)); the bifurcation itself is
-not proved here.
+transcritical bifurcation where `Q(ṽ)` vanishes (Theorem 3.3 (ii)). Only the stability switch is
+proved here; a transcritical bifurcation also needs Sotomayor's nondegeneracy conditions, which are
+neither proved nor assumed.
 
 Source: S. Saha, S. Pal and R. Melnik, arXiv:2310.01392v3, Theorems 3.2 (c) and 3.3 (ii),
 Appendix A.2 and A.3. -/

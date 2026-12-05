@@ -11,10 +11,11 @@ module
 public import Domains.Biology.Ecology.FearRefugeAdditionalFood
 
 /-! Tests for the predator–prey model with fear, prey refuge and additional food, at the
-source's Table 1 parameters (where `ū = 19` and `s = 11/20`) and at a variant with a small
-conversion efficiency `c = 1/10`: the standing assumptions hold, `E₀` is unstable, `E₁` is
-unstable at Table 1 but locally exponentially stable at the variant, and no prey-free
-equilibrium exists at Table 1 since `μ₁ s = 11/200` exceeds `c a η A = 81/2500`. -/
+source's Table 1 parameters (where `ū = 19` and `s = 11/20`) and at two variants, one with a small
+conversion coefficient `c = 1/10` and one with `A = 275`: the standing assumptions hold, `E₀` is
+unstable, `E₁` is unstable at Table 1 but locally exponentially stable with `c = 1/10`, no
+prey-free equilibrium exists at Table 1 since `μ₁ s = 11/200` exceeds `c a η A = 81/2500`, and
+with `A = 275` the prey-free state is `E₂ = (0, 10)`, which is locally exponentially stable. -/
 
 @[expose] public section
 
@@ -62,7 +63,7 @@ example : ¬ ∃ v, 0 < v ∧ table1.field ![0, v] = 0 := by
   rw [(Params.preyFree table1_admissible).1, table1_s]
   norm_num [table1]
 
-/-- **Table 1 with `c = 0.1`**, so that `c a = 0.036 < μ₁`. -/
+/-- Table 1 with `c = 0.1`, so that `c a = 0.036 < μ₁`. -/
 noncomputable def lowConversion : Params := { table1 with c := 0.1 }
 
 -- With `c = 0.1`, `(c a - μ₁) (1 - m) ū < 0 < μ₁ s - c a η A`, so `E₁` is locally exponentially
@@ -75,5 +76,34 @@ example : IsLocallyExponentiallyStable lowConversion.field lowConversion.e₁ :=
   have hs : lowConversion.s = 11 / 20 := by norm_num [Params.s, lowConversion, table1]
   rw [hu, hs]
   norm_num [lowConversion, table1]
+
+/-- Table 1 with `A = 275`, so that `μ₁ s = 0.7375 < c a η A = 4.455`. -/
+noncomputable def moreFood : Params := { table1 with A := 275 }
+
+private theorem moreFood_admissible : moreFood.Admissible := by
+  constructor <;> norm_num [moreFood, table1]
+
+private theorem moreFood_exists :
+    moreFood.μ₁ * moreFood.s < moreFood.c * moreFood.a * moreFood.η * moreFood.A := by
+  norm_num [Params.s, moreFood, table1]
+
+-- With `A = 275`, a prey-free equilibrium exists.
+example : ∃ v, 0 < v ∧ moreFood.field ![0, v] = 0 :=
+  (Params.preyFree moreFood_admissible).1.2 moreFood_exists
+
+-- It is `(0, 10)`: `c a η A · 10 / (s + 10 l) = 44.55 / 7.425 = 6 = 10 μ₁ + 100 μ₂`.
+private theorem moreFood_field : moreFood.field ![0, 10] = 0 := by
+  funext i
+  fin_cases i <;> norm_num [Params.field, Params.den, Params.s, moreFood, table1]
+
+-- So `ṽ = 10`, where the stability expression is positive and `E₂` is locally exponentially
+-- stable.
+example : IsLocallyExponentiallyStable moreFood.field moreFood.e₂ := by
+  have hv : moreFood.vTilde = 10 :=
+    (((Params.preyFree moreFood_admissible).2 moreFood_exists).2.2 10 (by norm_num)
+      moreFood_field).symm
+  refine (Params.e₂_stability moreFood_admissible moreFood_exists).1 ?_
+  rw [hv]
+  norm_num [Params.e₂Expr, Params.s, moreFood, table1]
 
 end DomainsTest.Biology.Ecology.FearRefugeAdditionalFood
