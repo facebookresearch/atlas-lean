@@ -16,13 +16,13 @@ Agents `0`, `1`, `2` are the cutter, trimmer and chooser of week 11. Stage 1 sta
 
 Sources: Procaccia, Handbook of Computational Social Choice (2016), §13.3.3, pp. 315–316; Brams and Taylor, American Mathematical Monthly 102 (1995), 9–18.
 
-**Lean.** In [`SelfridgeConway.lean`](../../../MathlibExt/GameTheory/FairDivision/SelfridgeConway.lean) (namespace `MathlibExt.GameTheory.FairDivision.SelfridgeConway`), a `Run` records the piece the trimmer names (`top`), every agent's stage-1 pick (`pick`) and stage-2 pick (`scrapPick`). The cut coordinates are determined by the valuations and the choices, not chosen independently (`Run.cutPoints`). `Run.IsLegal` states the selection rules above, ties allowed everywhere: `top_isLargest`, `pick_injective`, `chooser_best`, `trimmer_best`, `trimmer_takes_trimmed`, `scrapPick_injective`, `recipient_best`, `cutter_best`. Each agent's share is `Run.allocation`. Lean theorems:
+**Lean.** In [`SelfridgeConway.lean`](../../../MathlibExt/GameTheory/FairDivision/SelfridgeConway.lean) (namespace `MathlibExt.GameTheory.FairDivision.SelfridgeConway`), a `Run` records the piece the trimmer names (`top`), every agent's stage-1 pick (`pick`) and stage-2 pick (`scrapPick`). The cut coordinates are determined by the valuations and the choices, not chosen independently (`Run.cutPoints`). `Run.IsLegal` allows ties, but a tie does not override `trimmer_takes_trimmed`: if the chooser leaves the strictly trimmed piece, the trimmer must take it even when another favorite remains. The other conditions are `top_isLargest`, `pick_injective`, `chooser_best`, `trimmer_best`, `scrapPick_injective`, `recipient_best` and `cutter_best`. Each agent's share is `Run.allocation`. Lean theorems:
 
 - `Run.IsLegal.isCakePartition_allocation`: the three shares are measurable, pairwise disjoint and cover exactly `[0, 1]`;
 - `Run.IsLegal.isEnvyFree_allocation` and `Run.IsLegal.isProportional_allocation`: every legal run is envy-free and proportional;
 - `Run.IsLegal.cutter_bound`: the cutter values the recipient's two pieces together at most as much as its own stage-1 piece;
 - `Run.card_cutPoints_le`: at most five cut points; `Run.allocation_eq_union_cells` describes each share as two intervals;
-- `exists_isLegal`: every profile has a legal run, namely `canonicalRun` (ties broken towards the smallest index, `canonicalRun_isLegal`); `selfridgeConway` is its allocation, with `isCakePartition_selfridgeConway`, `isEnvyFree_selfridgeConway` and `isProportional_selfridgeConway`.
+- `exists_isLegal`: every profile has a legal run, namely `canonicalRun`, which takes the smallest index when several choices are legal (`canonicalRun_isLegal`); `selfridgeConway` is its allocation, with `isCakePartition_selfridgeConway`, `isEnvyFree_selfridgeConway` and `isProportional_selfridgeConway`.
 
 ## Why every legal run is envy-free
 
@@ -36,7 +36,7 @@ Proportionality follows: the final shares partition the cake, so summing an agen
 
 ## Exercises
 
-**12.1 (warm-up).** Use week 11.1: agent `0` uniform, agent `1` = `D`, so `X₀ = [0, 1/3]`, `X₁ = (1/3, 2/3]`, `T = (2/3, 8/9]` and the trimmings are `(8/9, 1]`. Agent `2` has height `3/4` on `(0, 1/2]` and `5/4` on `(1/2, 1]`. Run both stages, breaking ties towards the leftmost piece, and give the full 3 × 3 table of values. Check EF and PROP.
+**12.1 (warm-up).** Use week 11.1: agent `0` uniform, agent `1` = `D`, so `X₀ = [0, 1/3]`, `X₁ = (1/3, 2/3]`, `T = (2/3, 8/9]` and the trimmings are `(8/9, 1]`. Agent `2` has height `3/4` on `(0, 1/2]` and `5/4` on `(1/2, 1]`. Run both stages, choosing the leftmost piece when more than one pick is legal, and give the full 3 × 3 table of values. Check EF and PROP.
 
 **12.2 (application).** Same agents `0` and `1`. Agent `2` now has heights `3/5` on `(0, 1/3]`, `6/5` on `(1/3, 2/3]`, `9/10` on `(2/3, 8/9]`, `12/5` on `(8/9, 17/18]` and `6/5` on `(17/18, 1]`. Check the mass, run both stages, and show that agent `0` envies `R`'s piece of the trimmings alone but not `R`'s share.
 
