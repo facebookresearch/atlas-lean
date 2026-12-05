@@ -6,7 +6,7 @@
 
 **Prerequisites.** Weeks 2 and 4. Declarations: `MathlibExt.GameTheory.MechanismDesign.VCG.grovesPayment`, `MathlibExt.GameTheory.MechanismDesign.VCG.grovesPayment_truthful`, `MathlibExt.GameTheory.MechanismDesign.VCG.othersWelfare_update`, `MathlibExt.GameTheory.MechanismDesign.VCG.IsIncentiveCompatible`, `MathlibExt.GameTheory.MechanismDesign.AffineMaximizer.MaximizesScore`, `MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.IsTruthfulInExpectation`, `MathlibExt.GameTheory.MechanismDesign.RandomizedMechanism.IsUniversallyTruthful`, `PMF`.
 
-**Reading.** AGT §9.3.3 (Thm. 9.17), §9.5.3 (Def. 9.30, Prop. 9.31), §9.5.6 (Def. 9.38), §12.3.1; Dughmi §2.2.
+**Reading.** AGT §9.3.3 (Thm. 9.17), §9.5.3 (Def. 9.30, Prop. 9.31), §9.5.6 (Def. 9.38), §12.3.1; Dughmi §2.2 for the MIDR model and truthfulness in expectation. The common-seed construction below is derived here: draw an independent outcome for every menu entry before reports arrive, then return the draw for the chosen entry.
 
 ## Lesson
 
@@ -29,7 +29,7 @@ For lotteries, replace each welfare by its expectation under a normalized `PMF`.
 
 *Solution.* Truth: menu `{0, 1}`, outcome `1`, utility `1`. Lie: menu `{1, 2}`, outcome `2`, utility `5`; the lie gains `4` at Groves price `0`. Fair coin `3`, point mass `5`. Checked: `MovingMenu.rule_truth`, `MovingMenu.rule_lie`, `MovingMenu.menu_truth`, `MovingMenu.menu_lie`, `MovingMenu.profitable_lie` in `Capstone.lean`; `ex11_1_expectations`, `ex11_1_normalized`.
 
-**11.2 (prove).** Prove the moving-menu rule maximizes in every menu; freeze the menu to `{1, 2}` and prove the same lie unprofitable. Prove that the argmax sampler of a two-law menu is truthful in expectation.
+**11.2 (prove).** Prove the moving-menu rule maximizes in every menu; freeze the menu to `{1, 2}` and prove the same lie unprofitable. Prove that the argmax sampler of a two-law menu with zero pivots is truthful in expectation.
 
 *Solution.* Case analysis gives `IsMaximalInMenu`. With the constant menu, `IsMaximalInMenu.isMaximalInRange` and `IsMaximalInRange.grovesPayment_truthful` apply. The sampler is `argmaxMechanism_isTruthfulInExpectation` with zero pivots. Checked: `MovingMenu.rule_isMaximalInMenu`, `MovingMenu.fixedRule_isMaximalInMenu`, `MovingMenu.fixed_lie_unprofitable`; `ex11_2_sampler`, `ex11_2_deviation`.
 

@@ -10,9 +10,13 @@
 
 ## Lesson
 
-Remove the winner `i` and rerun the scan. The *blockers* of a request `S` are the winners of that run whose requests meet `S`. Bidder `i` wins with `(S, b)` exactly when `b/√|S|` beats every blocker: a strictly higher score, or an equal score and an earlier priority. The critical price is the largest blocker score (zero without blockers) times `√|S|`. Only *accepted* competitors in the removal run count: a higher-ranked overlapping request that is itself blocked in that run sets no price. LOS Def. 10.1 is printed for the density score `b/|S|`; derive the square-root specialization rather than copy its multiplier.
+Fix a priority list with no repeated bidders and a bidder `i` in that list. Erase `i` and rerun the scan. The *blockers* of a candidate request `S` are the winners of this run whose requests intersect `S`; a higher-ranked request rejected in the removal run does not set the price. A report `(S, b)` wins exactly when its score beats every blocker, using the fixed priority on ties.
 
-**Library results** (namespace `Cslib.GameTheory.SingleMinded`).
+For nonempty `S`, let `M` be the maximum of **zero and all the blocker scores**. The critical price is `M · √|S|`. A nonnegative bid strictly below it loses, and a bid strictly above it wins. At the price, `i` wins exactly when it precedes every blocker with score `M`. If the only blocker scores `−1`, then `M = 0`: no blocker attains `M`, and zero wins even with later priority. If `i` occurs twice, erasing one entry leaves the other, so this is no longer a run without `i`. The truthfulness theorem assumes a participating bidder, a duplicate-free list, nonempty true and reported requests, and nonnegative true and reported values.
+
+LOS Def. 10.1 is printed for the density score `b/|S|`; derive the square-root specialization rather than copying its multiplier.
+
+**Library results.** The auction declarations live in `Cslib.GameTheory.SingleMinded`; the last line gives the abstract threshold calculation.
 
 - `Cslib.GameTheory.SingleMinded.blockers`, `Cslib.GameTheory.SingleMinded.losPrice`, `Cslib.GameTheory.SingleMinded.losPayment`, `Cslib.GameTheory.SingleMinded.losUtility`.
 - `Cslib.GameTheory.SingleMinded.mem_winners_update_iff`: winning against the executed blockers.
@@ -20,7 +24,7 @@ Remove the winner `i` and rerun the scan. The *blockers* of a request `S` are th
 - `Cslib.GameTheory.SingleMinded.mem_winners_of_losPrice_lt`, `Cslib.GameTheory.SingleMinded.notMem_winners_of_lt_losPrice`, `Cslib.GameTheory.SingleMinded.losPrice_mem_winners_iff`.
 - `Cslib.GameTheory.SingleMinded.bidMonotone_losWins`, `Cslib.GameTheory.SingleMinded.bundleMonotone_losWins`, `Cslib.GameTheory.SingleMinded.losPrice_le_losPrice`.
 - `Cslib.GameTheory.SingleMinded.losUtility_le_truthful`, `Cslib.GameTheory.SingleMinded.losUtility_truthful_nonneg`, `Cslib.GameTheory.SingleMinded.losPayment_le_bid`.
-- `Cslib.GameTheory.SingleMinded.sInf_thresholdSet`, `Cslib.GameTheory.SingleMinded.price_mem_thresholdSet_iff`: the threshold computation behind the price.
+- `MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker.sInf_thresholdSet`, `MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker.price_mem_thresholdSet_iff`: the infimum and the tie condition for a positive request size.
 
 ## The market
 
