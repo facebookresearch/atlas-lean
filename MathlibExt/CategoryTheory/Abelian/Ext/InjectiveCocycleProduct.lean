@@ -63,7 +63,7 @@ private theorem extHom_mk_eq [HasDerivedCategory C] (I : InjectiveResolution Y)
   rw [I.extEquivCohomologyClass_symm_mk_hom]
   simp only [DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, NatTrans.id_app,
     Iso.refl_inv, Category.comp_id, ShiftedHom.mk₀_id_comp, ShiftedHom.comp_mk₀]
-  rfl
+  simp only [Cocycle.mappedShiftedHom, Category.comp_id]
 
 private theorem shiftedComp_cancel_intermediate
     {D : Type*} [Category* D] [HasShift D ℤ]
@@ -74,8 +74,8 @@ private theorem shiftedComp_cancel_intermediate
         (u ≫ g ≫ (inv v)⟦b⟧') h =
       ShiftedHom.comp f g h ≫ (inv v)⟦c⟧' := by
   dsimp only [ShiftedHom.comp]
-  simp only [Functor.map_comp, Category.assoc, ← Functor.map_comp_assoc,
-    IsIso.inv_hom_id, Functor.map_id, Category.id_comp]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Functor.map_comp_assoc, IsIso.inv_hom_id, Functor.map_id, Category.id_comp]
   rw [← (shiftFunctorAdd' D b a c h).inv.naturality (inv v)]
   simp only [Functor.comp_map, Category.assoc]
 
@@ -100,7 +100,7 @@ theorem extEquivCohomologyClass_symm_mk_comp (IY : InjectiveResolution Y)
     simp only [Cocycle.mappedShiftedHom, ShiftedHom.map,
       Cocycle.equivHomShift_symm_precomp, Functor.map_comp, Category.assoc]
   rw [ht]
-  exact (shiftedComp_cancel_intermediate
+  simpa only [Category.assoc] using (shiftedComp_cancel_intermediate
     (Cocycle.mappedShiftedHom DerivedCategory.Q x)
     (Cocycle.mappedShiftedHom DerivedCategory.Q t)
     (DerivedCategory.Q.map IY.ι') (DerivedCategory.Q.map IZ.ι')
