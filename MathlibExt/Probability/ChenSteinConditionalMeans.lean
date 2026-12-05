@@ -18,14 +18,15 @@ import Mathlib.Topology.Instances.ENNReal.ENatENNReal
 /-!
 # Chen–Stein conditional means
 
-The sum of the variables outside a neighbourhood is measurable with respect to the σ-algebra
-of those variables. Conditioning on the sum instead of all the outside variables therefore
-cannot increase the expected absolute conditional mean.
+For a countable index set, as in the dependent Bernoulli setting, the sum of the variables
+outside a neighbourhood is measurable with respect to the σ-algebra of those variables.
+Conditioning on the sum instead of all the outside variables therefore cannot increase the
+expected absolute conditional mean.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
+namespace ProbabilityTheory.ChenStein
 
 open MeasureTheory
 open scoped ENNReal
@@ -115,4 +116,4 @@ public theorem b₃'_le_b₃ (P : Measure Ω) [IsProbabilityMeasure P] (X : I �
         eLpNorm_condExp_le_eLpNorm (μ := P) (m := outsideSumSigma X B a)
           (P[f | outsideSigma X B a]) (le_refl (1 : ℝ≥0∞))
 
-end WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
+end ProbabilityTheory.ChenStein

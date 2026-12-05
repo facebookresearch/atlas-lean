@@ -65,6 +65,7 @@ public import Mathlib.Topology.Instances.ENat
 namespace WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
 
 open MeasureTheory ProbabilityTheory
+open ProbabilityTheory.ChenStein
 open scoped ENNReal NNReal
 
 section Analytic
