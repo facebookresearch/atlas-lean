@@ -76,7 +76,9 @@ under which the source defines the carrying capacity of patch `i` as the unique 
 sum above; the sum alone suffices. The functions are defined on all of `ℝ`, which covers both
 state spaces of the source, `[0, ∞)` for densities and `[0, 1]` for occupancy frequencies. The
 Mouquet–Loreau metapopulation model is the case `s_i(x) = 1 - x`, `f_i(x) = b_i`, `m_i(x) = m_i`,
-with `g_i(x) = b_i (1 - x) / m_i` (see the tests).
+with `g_i(x) = b_i (1 - x) / m_i`; its right-hand side is the network Levins field
+`MathlibExt.Biology.Ecology.LevinsNetwork.field` with colonization matrix `d * diagonal b` and
+extinction rates `m_i` (see the tests for both).
 
 ## References
 
@@ -115,8 +117,8 @@ of equation (2.1). -/
 def field (d : Matrix ι ι ℝ) (s f m : ι → ℝ → ℝ) (u : ι → ℝ) : ι → ℝ :=
   fun i => s i (u i) * ∑ j, d i j * f j (u j) * u j - m i (u i) * u i
 
-/-- **Natal dispersal: equilibrium fitness is one everywhere or on both sides of one.** Let `ι`
-be a finite set of patches, `d : Matrix ι ι ℝ` a real matrix and `s f m : ι → ℝ → ℝ` real
+/-- **Natal dispersal: equilibrium fitness dichotomy and ideal free equilibrium criterion.**
+Let `ι` be a finite set of patches, `d : Matrix ι ι ℝ` a real matrix and `s f m : ι → ℝ → ℝ` real
 functions, and write `g i x = patchFitness s f m i x = s i x * f i x / m i x`.
 
 1. Suppose that `∑ i, d i j = 1` for every `j`: every column of `d` sums to `1`, as Mathlib's

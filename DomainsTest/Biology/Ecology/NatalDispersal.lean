@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Domains.Biology.Ecology.LevinsNetwork
 import Domains.Biology.Ecology.NatalDispersal
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Matrix.Stochastic
@@ -40,6 +41,15 @@ example {ι : Type*} (b μ : ι → ℝ) (i : ι) (x : ℝ) :
     patchFitness mlS (mlF b) (mlM μ) i x = b i * (1 - x) / μ i := by
   simp only [patchFitness, mlS, mlF, mlM]
   ring
+
+-- Its right-hand side is the network Levins field of `Domains.Biology.Ecology.LevinsNetwork` with
+-- colonization matrix `d * diagonal b` and extinction rates `μ`, for every real `d`, `b`, `μ`, `u`.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] (d : Matrix ι ι ℝ) (b μ u : ι → ℝ) :
+    field d mlS (mlF b) (mlM μ) u =
+      MathlibExt.Biology.Ecology.LevinsNetwork.field (d * diagonal b) μ u := by
+  funext i
+  simp [field, MathlibExt.Biology.Ecology.LevinsNetwork.field, mlS, mlF, mlM, mulVec, dotProduct,
+    mul_assoc]
 
 /-! ### Every column-stochastic dispersal matrix satisfies the hypothesis on `d` -/
 
