@@ -126,7 +126,8 @@ example : (∀ θ, (unitModel 2).informationIndex θ ≤ (unitModel 2).informati
 private noncomputable def twoTraits : MultiTraitModel 2 :=
   ⟨3, 1 / 2, ![1, 2], ![1, -3], ![0, 1]⟩
 
--- The index matrix is positive definite, for two traits and in the empty case `n = 0`.
+-- The index matrix is positive definite for `twoTraits` (`b₀ = 3`, `c₀ = 1/2`, `w = (1, 2)`),
+-- and for every model with no traits (`n = 0`) and `b₀, c₀ > 0`.
 example : (twoTraits.indexMatrix ![5, -1]).PosDef := by
   obtain ⟨-, -, h⟩ := Model.equilibria_and_informationIndex (unitModel 1) one_pos one_pos one_pos
     one_pos one_ne_zero
