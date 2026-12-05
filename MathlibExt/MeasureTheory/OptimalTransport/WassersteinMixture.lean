@@ -16,13 +16,14 @@ public import Mathlib.Probability.ConditionalProbability
 
 Let `ι` be a finite type and `w : ι → ℝ≥0` weights with `∑ i, w i = 1`. For probability measures
 `ν i` on a measurable space `X`, the mixture `∑ i, w i • ν i` is a probability measure
-(`mixture`). On a (pseudo-)extended metric space, for `p > 0`, mixing two families with the same
-weights costs at most the weighted average of the `p`-th power Wasserstein costs:
+(`mixture`). Let `X` be a (pseudo-)extended metric space with a σ-algebra and `p > 0`. Mixing two
+families of probability measures on `X` with the same weights costs at most the weighted average of
+the `p`-th power Wasserstein costs:
 `W_p(∑ i, w i ν i, ∑ i, w i μ i) ^ p ≤ ∑ i, w i W_p(ν i, μ i) ^ p` in `[0, ∞]`, where `0 · ∞ = 0`.
-If the events `A i` partition a probability space `(Ω, P)`, the law of an almost everywhere
-measurable `U : Ω → X` is the mixture of its conditional laws given the `A i` with the weights
-`P (A i)`, so `W_p(Law U, Law V) ^ p ≤ ∑ i, P (A i) W_p(Law(U | A i), Law(V | A i)) ^ p` when
-every `P (A i)` is positive.
+If measurable events `A i` of positive probability partition a probability space `(Ω, P)`, the law
+of an almost everywhere measurable `U : Ω → X` is the mixture, with the weights `P (A i)`, of its
+conditional laws given the `A i`; so for almost everywhere measurable `U, V : Ω → X`,
+`W_p(Law U, Law V) ^ p ≤ ∑ i, P (A i) W_p(Law(U | A i), Law(V | A i)) ^ p`.
 
 This is the case of a finite mixing space of the convexity of the optimal transport cost
 (C. Villani, *Optimal transport, old and new*, Theorem 4.8), for the cost `d ^ p`. With finitely
@@ -71,9 +72,10 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] {ι : Type*} [Fin
 probability measure `∑ i, w i • ν i`, which gives each set `s ⊆ X` the mass `∑ i, w i * ν i s`.
 
 Source: C. Villani, *Optimal transport, old and new* (lecture notes for the 2005 Saint-Flour
-Probability Summer School; title page dated June 13, 2008), Theorem 4.8, p. 59, where the mixture
-of a measurable family `θ ↦ μ_θ` of probability measures over a probability space `(Θ, λ)` is
-`∫ μ_θ λ(dθ)`; here `Θ` is the finite type `ι` and `λ` gives each `i` the mass `w i`. -/
+Probability Summer School; title page dated June 13, 2008), Theorem 4.8, p. 59, which concerns the
+measures `∫ μ_θ λ(dθ)` obtained from a measurable family `θ ↦ μ_θ` of probability measures over a
+probability space `(Θ, λ)`; `mixture w hw ν` is the case where `Θ` is the finite type `ι` and `λ`
+gives each `i` the mass `w i`. -/
 noncomputable def mixture (w : ι → ℝ≥0) (hw : ∑ i, w i = 1) (ν : ι → ProbabilityMeasure X) :
     ProbabilityMeasure X :=
   ⟨∑ i, w i • (ν i : Measure X), ⟨by
@@ -124,7 +126,7 @@ theorem wasserstein_rpow_eq_transportCost {p : ℝ} (hp : p ≠ 0) (μ ν : Prob
   rw [wasserstein, ← ENNReal.rpow_mul, one_div_mul_cancel hp, ENNReal.rpow_one]
 
 -- For `p > 0`, weights `w i ≥ 0` summing to `1` and probability measures `ν i, μ i` on a
--- (pseudo-)extended metric space:
+-- (pseudo-)extended metric space with a σ-algebra:
 -- `W_p(∑ i, w i ν i, ∑ i, w i μ i) ^ p ≤ ∑ i, w i W_p(ν i, μ i) ^ p` in `[0, ∞]`, where
 -- `0 · ∞ = 0`.
 theorem wasserstein_rpow_mixture_le {p : ℝ} (hp : 0 < p) (w : ι → ℝ≥0) (hw : ∑ i, w i = 1)
@@ -167,7 +169,8 @@ section Partition
 
 variable {ι : Type*} [Fintype ι] {Ω : Type*} [MeasurableSpace Ω]
 
--- A measure is the sum of its restrictions to the cells of a finite measurable partition.
+-- If the measurable sets `A i` partition `Ω`, then `P t = ∑ i, P (t ∩ A i)` for every set `t`, as
+-- `P` is the sum of its restrictions to the `A i`.
 private theorem measure_eq_sum_inter (P : Measure Ω) {A : ι → Set Ω}
     (hAm : ∀ i, MeasurableSet (A i)) (hAd : Pairwise (Disjoint on A))
     (hAu : ⋃ i, A i = Set.univ) (t : Set Ω) :
@@ -241,7 +244,8 @@ order `p` between Borel probability measures on `ℝ`, which takes values in `[0
   probability measures `νA i, μA i` on `ℝ` equal to the conditional laws `(P[|A i]).map U` and
   `(P[|A i]).map V` of `U` and `V` given `A i`,
   `W_p(P.map U, P.map V) ^ p ≤ ∑ i, P (A i) W_p(νA i, μA i) ^ p`, where `P.map U` and `P.map V` are
-  the laws of `U` and `V`.
+  the laws of `U` and `V`. (Such `νA i` and `μA i` exist because `P (A i) > 0`, which makes
+  `P[|A i]` a probability measure; conversely the equalities force `P (A i) ≠ 0`.)
 
 Products and sums are those of `[0, ∞]`, where `0 · ∞ = 0`: a component of weight `0` adds nothing,
 even when its cost is infinite. No moment assumption is made. The two items are also the theorems
