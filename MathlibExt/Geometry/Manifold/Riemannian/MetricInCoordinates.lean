@@ -102,6 +102,31 @@ theorem metricInCoordinates_conformalScale
     Bundle.ContMDiffRiemannianMetric.conformalScale_inner_apply, smul_apply,
     smul_eq_mul]
 
+/-- **Smooth sections from the inverse chart.** Let $E$ be a real normed space, let $M$ be a
+smooth manifold modeled through a model with corners $I : H \to E$, and let $e$ be an open
+partial homeomorphism from $M$ to $H$. Write $\psi$ for the inverse of the extended chart
+$I \circ e$, $T$ for the target of $I \circ e$, and $D\psi(x)$ for the derivative of $\psi$ at
+$x$ within $T$. If the tangent map of $\psi$ within $T$ is $C^\infty$ on the preimage of $T$ in
+the tangent bundle of $E$, then for every fixed $c \in E$ the map
+$x \mapsto (\psi(x), D\psi(x)\,c)$ into the tangent bundle of $M$ is $C^\infty$ on $T$. -/
+private lemma contMDiffOn_mfderivWithin_extend_symm_apply {e : OpenPartialHomeomorph M H}
+    (htan : ContMDiffOn (𝓘(ℝ, E)).tangent I.tangent ∞
+      (tangentMapWithin (𝓘(ℝ, E)) I ⇑(e.extend I).symm (e.extend I).target)
+      (TotalSpace.proj ⁻¹' (e.extend I).target)) (c : E) :
+    ContMDiffOn (𝓘(ℝ, E)) (I.prod (𝓘(ℝ, E))) ∞
+      (fun x => (⟨⇑(e.extend I).symm x,
+        ((mfderivWithin (𝓘(ℝ, E)) I ⇑(e.extend I).symm (e.extend I).target x) c :
+          TangentSpace I (⇑(e.extend I).symm x))⟩ :
+        TotalSpace E (fun y : M ↦ TangentSpace I y))) (e.extend I).target := by
+  have hconst : ContMDiffOn (𝓘(ℝ, E)) (𝓘(ℝ, E)).tangent ∞
+      (fun x => (⟨x, c⟩ : TangentBundle (𝓘(ℝ, E)) E)) (e.extend I).target :=
+    (contMDiffOn_vectorSpace_iff_contDiffOn (V := fun _ : E => c)).2 contDiffOn_const
+  have hmaps : Set.MapsTo (fun x => (⟨x, c⟩ : TangentBundle (𝓘(ℝ, E)) E))
+      (e.extend I).target (TotalSpace.proj ⁻¹' (e.extend I).target) := by
+    intro x hx
+    simpa using hx
+  exact htan.comp hconst hmaps
+
 /-- **Smoothness of a metric in coordinates.** Let $E$ be a finite-dimensional real normed
 space, let $M$ be a smooth manifold modeled through a model with corners $I : H \to E$, and let
 $g$ be a smooth Riemannian metric on the tangent bundle of $M$. For every chart $e$ in the maximal
@@ -134,64 +159,8 @@ theorem contDiffOn_metricInCoordinates [FiniteDimensional ℝ E]
   rw [contDiffOn_clm_apply]
   intro w
   let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
-  -- The body ascription keeps the inferred codomain `ModelProd E E` (with
-  -- `chartedSpaceSelf`), matching `hsymm` below; a plain `(x, v)` would
-  -- elaborate with `Prod.mk` to `E × E` with `prodChartedSpace`.
-  have hprod_v : ContMDiffOn (𝓘(ℝ, E)) ((𝓘(ℝ, E)).prod (𝓘(ℝ, E))) ∞
-      (fun x : E => (show ModelProd E E from (x, v))) (e.extend I).target := by
-    -- Rewrite the product model as a self model so that
-    -- `contMDiffOn_iff_contDiffOn` applies.
-    rw [← modelWithCornersSelf_prod]
-    exact (contMDiffOn_iff_contDiffOn).mpr
-      (ContDiffOn.prodMk contDiffOn_id contDiffOn_const)
-  have hprod_w : ContMDiffOn (𝓘(ℝ, E)) ((𝓘(ℝ, E)).prod (𝓘(ℝ, E))) ∞
-      (fun x : E => (show ModelProd E E from (x, w))) (e.extend I).target := by
-    rw [← modelWithCornersSelf_prod]
-    exact (contMDiffOn_iff_contDiffOn).mpr
-      (ContDiffOn.prodMk contDiffOn_id contDiffOn_const)
-  have hsymm : ContMDiffOn ((𝓘(ℝ, E)).prod (𝓘(ℝ, E))) ((𝓘(ℝ, E)).tangent) ∞
-      (⇑(tangentBundleModelSpaceHomeomorph (𝓘(ℝ, E))).symm) Set.univ :=
-    (contMDiff_tangentBundleModelSpaceHomeomorph_symm).contMDiffOn
-  have hmaps_prod_v : Set.MapsTo (fun x : E => (show ModelProd E E from (x, v)))
-      (e.extend I).target Set.univ :=
-    Set.mapsTo_univ _ _
-  have hmaps_prod_w : Set.MapsTo (fun x : E => (show ModelProd E E from (x, w)))
-      (e.extend I).target Set.univ :=
-    Set.mapsTo_univ _ _
-  have hconst_v : ContMDiffOn (𝓘(ℝ, E)) (𝓘(ℝ, E)).tangent ∞
-      (fun x => (⟨x, v⟩ : TangentBundle (𝓘(ℝ, E)) E)) (e.extend I).target := by
-    have hcomp : ContMDiffOn (𝓘(ℝ, E)) ((𝓘(ℝ, E)).tangent) ∞
-        ((⇑(tangentBundleModelSpaceHomeomorph (𝓘(ℝ, E))).symm) ∘
-          (fun x : E => (show ModelProd E E from (x, v)))) (e.extend I).target :=
-      hsymm.comp hprod_v hmaps_prod_v
-    exact hcomp
-  have hconst_w : ContMDiffOn (𝓘(ℝ, E)) (𝓘(ℝ, E)).tangent ∞
-      (fun x => (⟨x, w⟩ : TangentBundle (𝓘(ℝ, E)) E)) (e.extend I).target := by
-    have hcomp : ContMDiffOn (𝓘(ℝ, E)) ((𝓘(ℝ, E)).tangent) ∞
-        ((⇑(tangentBundleModelSpaceHomeomorph (𝓘(ℝ, E))).symm) ∘
-          (fun x : E => (show ModelProd E E from (x, w)))) (e.extend I).target :=
-      hsymm.comp hprod_w hmaps_prod_w
-    exact hcomp
-  have hmaps_v : Set.MapsTo (fun x => (⟨x, v⟩ : TangentBundle (𝓘(ℝ, E)) E))
-      (e.extend I).target (TotalSpace.proj ⁻¹' (e.extend I).target) := by
-    intro x hx
-    simpa using hx
-  have hmaps_w : Set.MapsTo (fun x => (⟨x, w⟩ : TangentBundle (𝓘(ℝ, E)) E))
-      (e.extend I).target (TotalSpace.proj ⁻¹' (e.extend I).target) := by
-    intro x hx
-    simpa using hx
-  have hv_sec : ContMDiffOn (𝓘(ℝ, E)) (I.prod (𝓘(ℝ, E))) ∞
-      (fun x => (⟨⇑(e.extend I).symm x,
-        ((mfderivWithin (𝓘(ℝ, E)) I ⇑(e.extend I).symm (e.extend I).target x) v :
-          TangentSpace I (⇑(e.extend I).symm x))⟩ :
-        TotalSpace E (fun y : M ↦ TangentSpace I y))) (e.extend I).target :=
-    htan.comp hconst_v hmaps_v
-  have hw_sec : ContMDiffOn (𝓘(ℝ, E)) (I.prod (𝓘(ℝ, E))) ∞
-      (fun x => (⟨⇑(e.extend I).symm x,
-        ((mfderivWithin (𝓘(ℝ, E)) I ⇑(e.extend I).symm (e.extend I).target x) w :
-          TangentSpace I (⇑(e.extend I).symm x))⟩ :
-        TotalSpace E (fun y : M ↦ TangentSpace I y))) (e.extend I).target :=
-    htan.comp hconst_w hmaps_w
+  have hv_sec := contMDiffOn_mfderivWithin_extend_symm_apply htan v
+  have hw_sec := contMDiffOn_mfderivWithin_extend_symm_apply htan w
   have heval : ContMDiffOn (𝓘(ℝ, E)) (𝓘(ℝ, ℝ)) ∞
       (fun x => inner ℝ
         ((mfderivWithin (𝓘(ℝ, E)) I ⇑(e.extend I).symm (e.extend I).target x) v :
