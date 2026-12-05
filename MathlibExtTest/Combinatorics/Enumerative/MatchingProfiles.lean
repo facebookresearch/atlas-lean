@@ -112,7 +112,10 @@ example : ∑ p : Nat.Partition 1, bipartiteCount 0 p = 1 := by
   have hrot : finRotate 1 * (1 : Equiv.Perm (Fin 1)) = 1 := Subsingleton.elim _ _
   have hparts : (1 : Equiv.Perm (Fin 1)).partition.parts.card = 1 := by
     simp [Equiv.Perm.parts_partition]
-  rw [sum_bipartiteCount, hu, Finset.sum_singleton, hrot, hparts, ite_eq_left rfl]
+  calc
+    _ = (if 1 = (0 : Fin 1).val + 1 then 1 else 0) := by
+      rw [sum_bipartiteCount, hu, Finset.sum_singleton, hrot, hparts]
+    _ = 1 := ite_eq_left (by decide : (1 : ℕ) = (0 : Fin 1).val + 1)
 
 #print axioms existsUnique_solution
 #print axioms coeff_cyclePolynomial
