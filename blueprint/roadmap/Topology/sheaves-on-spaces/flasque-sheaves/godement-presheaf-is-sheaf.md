@@ -1,6 +1,6 @@
 # Godement Presheaf is Sheaf
 
-Let $X$ be a topological space, an object of `TopCat.{u}`, and $F$ a sheaf of abelian groups on $X$. The [Godement presheaf](godement-presheaf.md) $U \mapsto \prod_{x \in U} F_x$ satisfies the sheaf condition for the open covers of $X$: families of stalk elements that agree on overlaps glue uniquely.
+Let $X$ be a topological space, an object of `TopCat.{u}`, and $F$ a sheaf of abelian groups on $X$. The [Godement presheaf](godement-presheaf.md) $U \mapsto \prod_{x \in U} F_x$ satisfies the sheaf condition for every open cover of every open subset of $X$: families of stalk elements that agree on overlaps glue uniquely.
 
 ## Sources
 
