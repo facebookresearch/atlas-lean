@@ -80,4 +80,17 @@ example : (∑ k ∈ Finset.Icc (1 : ℕ) 2, tverbergSum Int.ceil ![-2, 1] 3 k) 
     (∑ k ∈ Finset.Icc (1 : ℕ) 1, tverbergSum Int.ceil ![1, 1] 2 k) = 1 :=
   ⟨(tverbergTailSum_ceil_two_bounds.1 (-2) 1 3 2).2, tverbergTailSum_ceil_two_bounds.2 1⟩
 
+-- For three unit coordinates, the half-period attains the negative bound, but the full period
+-- sums to zero. Thus the sharpness witness cannot use an arbitrary endpoint.
+example : (∑ k ∈ Finset.Icc (1 : ℕ) 1, tverbergSum Int.ceil (fun _ : Fin 3 => 1) 2 k) = -2 ∧
+    (∑ k ∈ Finset.Icc (1 : ℕ) 2, tverbergSum Int.ceil (fun _ : Fin 3 => 1) 2 k) = 0 := by
+  have h : Finset.Icc (1 : ℕ) 2 = ({1, 2} : Finset ℕ) := by decide
+  have hfive : ⌈(5 : ℝ) / 2⌉ = 3 := Int.ceil_eq_iff.2 (by norm_num)
+  norm_num [h, Finset.sum_insert (by decide : 1 ∉ ({2} : Finset ℕ)), tverbergSum_const_eq_sum,
+    Finset.sum_range_succ, Nat.choose, ceil_half, ceil_three_halves, hfive]
+
+-- The positive sharpness branch for four coordinates, at the nontrivial half-period r = 3.
+example : (∑ k ∈ Finset.Icc (1 : ℕ) 3, tverbergSum Int.ceil (fun _ : Fin 4 => 3) 6 k) = 12 := by
+  simpa using (tverbergTailSum_ceil_bounds (ℓ := 4) (by decide)).2 3
+
 end MathlibExtTest.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds

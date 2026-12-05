@@ -104,16 +104,16 @@ public theorem isAlmostOpposable_strongGrid {k : ℕ} (hk : 1 ≤ k) (n : Fin k 
   have mem_rev (x : V) : r x ∈ S ↔ x ∈ S := by
     change near (r x) (r (r x)) ↔ near x (r x)
     rw [hr x, near_comm (r x) x]
-  let f := α.induce (r.bijOn (fun x => not_congr (mem_rev x)) : Set.BijOn α Sᶜ Sᶜ)
-  refine ⟨f, fun x => ⟨Subtype.ext (hr x.val), ?_, ?_⟩⟩
-  · intro h
-    have he : r x.val = x.val := congrArg Subtype.val h
-    apply x.property
-    change near x.val (r x.val)
-    rw [he]
-    exact fun i => ⟨Nat.le_succ (x.val i), Nat.le_succ (x.val i)⟩
-  · intro h
-    exact x.property ((adj_iff x.val (r x.val)).mp h).2
+  obtain ⟨f, hf, -⟩ := (exists_compatible_opposition_iff (S := S) (α := α) hr).mpr fun x hx => by
+    refine ⟨fun h => hx ((mem_rev x).mp h), ((strongGrid n).compl_adj x (r x)).mpr ⟨?_, ?_⟩⟩
+    · intro he
+      apply hx
+      change near x (r x)
+      rw [← he]
+      exact fun i => ⟨Nat.le_succ (x i), Nat.le_succ (x i)⟩
+    · intro h
+      exact hx ((adj_iff x (r x)).mp h).2
+  exact ⟨f, hf⟩
 
 end
 

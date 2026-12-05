@@ -15,6 +15,7 @@ Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommervil
 - [Upper bound theorem for simplicial spheres](upper-bound-theorem-for-simplicial-spheres/README.md)
 - [Sperner's lemma](sperner-s-lemma/README.md)
 - [Weighted projective space simplices](weighted-projective-space-simplices/README.md)
+- [Factor data for the weights $(1,2,2)$](h-star-factor-data-one-two-two.md)
 - [Ehrhart polynomials with roots on the canonical line](ehrhart-polynomials-with-roots-on-the-canonical/README.md)
 - [Unimodality of h*-vectors](unimodality-of-h-vectors/README.md)
 - [Bounded-degree coboundary expanders over F₂ in dimensions at least three](bounded-degree-coboundary-expanders.md)

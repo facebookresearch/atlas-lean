@@ -170,6 +170,18 @@ theorem inhom_coord_true_prob (p : E → ℝ≥0) (hp : ∀ e, p e ≤ 1) (e : E
     rfl
   rw [Measure.real, happ, bernoulliMeasure_apply_true, ENNReal.coe_toReal]
 
+/-- Let `E` be countable with decidable equality, and let `p : E → ℝ≥0` satisfy `p e ≤ 1` for
+every `e`. If `A` depends only on the coordinates in the finite set `F`, its probability under the
+inhomogeneous Bernoulli product measure equals the probability of its section `ih_section A F`
+under the inhomogeneous Bernoulli product measure on `ConfigSpace F` with parameters `p`
+restricted to `F`. -/
+private theorem inhom_real_eq_section_of_dependsOn (p : E → ℝ≥0) (hp : ∀ e, p e ≤ 1)
+    {A : Set (ConfigSpace E)} (F : Finset E) (hA : DependsOn A (F : Set E)) :
+    (inhomBernoulliProductMeasure p hp).real A =
+      (inhomBernoulliProductMeasure (fun e : F => p e) (fun e => hp e)).real
+        (ih_section A F) := by
+  rw [← inhom_realProb_cylinder p hp F, ← ih_eq_cylinder_of_dependsOn F hA]
+
 omit [DecidableEq E] in
 /-- The BK inequality for an inhomogeneous Bernoulli product measure on a countable set, for
 increasing events depending on finitely many coordinates. -/
@@ -182,39 +194,9 @@ theorem inhom_bk_of_finite_dependsOn (p : E → ℝ≥0) (hp : ∀ e, p e ≤ 1)
         (inhomBernoulliProductMeasure p hp).real B := by
   classical
   have hDOdep := ibk_disjointOccurrence_dependsOn hAdep hBdep
-  have hDOrw := ih_eq_cylinder_of_dependsOn F hDOdep
-  have hArw := ih_eq_cylinder_of_dependsOn F hAdep
-  have hBrw := ih_eq_cylinder_of_dependsOn F hBdep
-  have hDOprob :
-      (inhomBernoulliProductMeasure p hp).real (disjointOccurrence A B) =
-        (inhomBernoulliProductMeasure (fun e : F => p e) (fun e => hp e)).real
-          (ih_section (disjointOccurrence A B) F) := by
-    calc
-      (inhomBernoulliProductMeasure p hp).real (disjointOccurrence A B) =
-          (inhomBernoulliProductMeasure p hp).real
-            (MeasureTheory.cylinder F (ih_section (disjointOccurrence A B) F)) :=
-        congrArg (inhomBernoulliProductMeasure p hp).real hDOrw
-      _ = _ := inhom_realProb_cylinder p hp F _
-  have hAprob :
-      (inhomBernoulliProductMeasure p hp).real A =
-        (inhomBernoulliProductMeasure (fun e : F => p e) (fun e => hp e)).real
-          (ih_section A F) := by
-    calc
-      (inhomBernoulliProductMeasure p hp).real A =
-          (inhomBernoulliProductMeasure p hp).real
-            (MeasureTheory.cylinder F (ih_section A F)) :=
-        congrArg (inhomBernoulliProductMeasure p hp).real hArw
-      _ = _ := inhom_realProb_cylinder p hp F _
-  have hBprob :
-      (inhomBernoulliProductMeasure p hp).real B =
-        (inhomBernoulliProductMeasure (fun e : F => p e) (fun e => hp e)).real
-          (ih_section B F) := by
-    calc
-      (inhomBernoulliProductMeasure p hp).real B =
-          (inhomBernoulliProductMeasure p hp).real
-            (MeasureTheory.cylinder F (ih_section B F)) :=
-        congrArg (inhomBernoulliProductMeasure p hp).real hBrw
-      _ = _ := inhom_realProb_cylinder p hp F _
+  have hDOprob := inhom_real_eq_section_of_dependsOn p hp F hDOdep
+  have hAprob := inhom_real_eq_section_of_dependsOn p hp F hAdep
+  have hBprob := inhom_real_eq_section_of_dependsOn p hp F hBdep
   calc
     (inhomBernoulliProductMeasure p hp).real (disjointOccurrence A B) =
         (inhomBernoulliProductMeasure (fun e : F => p e) (fun e => hp e)).real

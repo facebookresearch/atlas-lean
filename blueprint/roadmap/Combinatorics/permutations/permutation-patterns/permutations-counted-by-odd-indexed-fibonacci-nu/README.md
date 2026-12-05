@@ -1,11 +1,14 @@
 # Permutations counted by odd-indexed Fibonacci numbers
 
 - [Classical pattern containment in a permutation](has-pattern.md)
+- [Pattern containment by an order embedding](has-pattern-iff-exists-order-embedding.md)
 - [The pattern $321$](pat321.md)
 - [The pattern $231$](pat231.md)
 - [The permutation pattern $4123$](pat4123.md)
 - [The permutation pattern $3412$](pat3412.md)
 - [The pattern $3124$](pat3124.md)
+- [Occurrences of $321$](has-pattern-pat321-iff.md)
+- [Occurrences of $4123$](has-pattern-pat4123-iff.md)
 - [$(321, 4123)$-avoiding permutations are counted by odd-indexed Fibonacci numbers](card-avoid-321-4123.md)
 - [$(321, 3412)$-avoiding permutations are counted by odd-indexed Fibonacci numbers](card-avoid-321-3412.md)
 - [$(231, 3124)$-avoiding permutations are counted by odd-indexed Fibonacci numbers](card-avoid-231-3124.md)
@@ -26,6 +29,7 @@
 - [Single cell is a directed column-convex polyomino](is-dccpolyomino-singleton.md)
 - [Dyck path of height at most three](is-dyck-height-at-most-three.md)
 - [Empty Dyck path has height at most three](is-dyck-height-at-most-three-zero.md)
+- [Prefix balances in the strip from zero to three](is-dyck-height-at-most-three-iff-prefix.md)
 - [321- and 4123-avoiding permutations correspond to Dyck paths of height at most three](avoid-321-4123-equiv-dyck-height-le-thre.md)
 - [Counting permutations avoiding 321 and the vincular pattern 2143](card-avoid-321-vincular2143.md)
 - [Position of the largest entry in permutations avoiding 321 and vincular 2143](avoid-321-vincular2143-max-position.md)

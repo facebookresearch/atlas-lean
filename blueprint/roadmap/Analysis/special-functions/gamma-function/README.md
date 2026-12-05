@@ -5,6 +5,7 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Beta integral for equal natural powers](beta-integral-for-equal-natural-powers/README.md)
 - [Beta integrals](beta-integrals/README.md)
 - [Digamma and trigamma functions](digamma-and-trigamma-functions/README.md)
+- [Euler gamma function](euler-gamma-function/README.md)
 - [Iterated factorials and power towers](iterated-factorials-and-power-towers/README.md)
 - [Series and integrals for the digamma function](series-and-integrals-for-the-digamma-function/README.md)
 - [Bohr–Mollerup theorem](bohr-mollerup-theorem.md)
