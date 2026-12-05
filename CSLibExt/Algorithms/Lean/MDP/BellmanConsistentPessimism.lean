@@ -151,8 +151,8 @@ $$
 \mathcal{L}(f', f, \pi; \mathcal{D}) = \frac{1}{n} \sum_{i < n}
   \big(f'(s_i, a_i) - r_i - \gamma f(s'_i, \pi)\big)^2,
 \qquad
-\mathcal{E}(f, \pi; \mathcal{D}) = \mathcal{L}(f, f, \pi; \mathcal{D})
-  - \min_{f' \in \mathcal{F}} \mathcal{L}(f', f, \pi; \mathcal{D}),
+\mathcal{E}(f, \pi; \mathcal{D}) = \mathcal{L}(f, f, \pi; \mathcal{D}) -
+  \min_{f' \in \mathcal{F}} \mathcal{L}(f', f, \pi; \mathcal{D}),
 $$
 
 where the sum is empty and $\mathcal{L} = 0$ for the empty dataset, $n = 0$. The version space of
@@ -190,17 +190,17 @@ structure IsBellmanConsistentPessimism [Fintype A] {n : ℕ} (γ : ℝ) (s₀ : 
     (pols : Finset (StochasticPolicy S A)) (F : Finset (S × A → ℝ)) (hF : F.Nonempty)
     (D : Fin n → S × A × ℝ × S) (ε : ℝ) (πhat : StochasticPolicy S A)
     (fmin fmax : StochasticPolicy S A → S × A → ℝ) : Prop where
-  /-- The output is one of the policies. -/
+  /-- The output is one of the policies of `pols`. -/
   output_mem : πhat ∈ pols
-  /-- `fmin π` lies in the version space of `π`. -/
+  /-- For every `π ∈ pols`, `fmin π` lies in the version space of `π`. -/
   fmin_mem : ∀ π ∈ pols, fmin π ∈ versionSpace γ D F hF ε π
-  /-- `fmin π` minimizes `f ↦ f(s₀, π)` over the version space of `π`. -/
+  /-- For every `π ∈ pols`, `fmin π` minimizes `f ↦ f(s₀, π)` over the version space of `π`. -/
   fmin_le : ∀ π ∈ pols, ∀ f ∈ versionSpace γ D F hF ε π, π.expect (fmin π) s₀ ≤ π.expect f s₀
-  /-- `fmax π` lies in the version space of `π`. -/
+  /-- For every `π ∈ pols`, `fmax π` lies in the version space of `π`. -/
   fmax_mem : ∀ π ∈ pols, fmax π ∈ versionSpace γ D F hF ε π
-  /-- `fmax π` maximizes `f ↦ f(s₀, π)` over the version space of `π`. -/
+  /-- For every `π ∈ pols`, `fmax π` maximizes `f ↦ f(s₀, π)` over the version space of `π`. -/
   le_fmax : ∀ π ∈ pols, ∀ f ∈ versionSpace γ D F hF ε π, π.expect f s₀ ≤ π.expect (fmax π) s₀
-  /-- The output maximizes the pessimistic value `(fmin π)(s₀, π)` over the policies. -/
+  /-- The output maximizes the pessimistic value `(fmin π)(s₀, π)` over the policies `π ∈ pols`. -/
   le_output : ∀ π ∈ pols, π.expect (fmin π) s₀ ≤ πhat.expect (fmin πhat) s₀
 
 section Attained
@@ -208,7 +208,7 @@ section Attained
 variable [Fintype A] {n : ℕ} {γ ε : ℝ} {s₀ : S} {pols : Finset (StochasticPolicy S A)}
   {F : Finset (S × A → ℝ)} {hF : F.Nonempty} {D : Fin n → S × A × ℝ × S}
 
-/-- **Bellman-consistent pessimism has an output exactly when every version space is nonempty.**
+/-- **Bellman-consistent pessimism has a run iff its policy class and version spaces are nonempty.**
 Let $S$ be a set of states, $A$ a finite set of actions, $\gamma$ and $\varepsilon$ real numbers,
 $s_0 \in S$, $\Pi$ a finite set of stochastic policies, $\mathcal{F}$ a finite nonempty set of
 functions $S \times A \to \mathbb{R}$ and $\mathcal{D}$ a dataset of $n$ tuples in
@@ -258,7 +258,8 @@ namespace IsBellmanConsistentPessimism
 
 variable {πhat : StochasticPolicy S A} {fmin fmax : StochasticPolicy S A → S × A → ℝ}
 
--- The pessimistic value `(fmin π)(s₀, π)` is the minimum of `f(s₀, π)` over the version space.
+-- For a run and `π ∈ pols`, the pessimistic value `(fmin π)(s₀, π)` is the minimum of
+-- `f(s₀, π)` over the version space of `π`.
 theorem expect_fmin_eq_inf'
     (h : IsBellmanConsistentPessimism γ s₀ pols F hF D ε πhat fmin fmax)
     {π : StochasticPolicy S A} (hπ : π ∈ pols) :
@@ -267,7 +268,8 @@ theorem expect_fmin_eq_inf'
   le_antisymm (Finset.le_inf' _ _ fun f hf => h.fmin_le π hπ f hf)
     (Finset.inf'_le (fun f => π.expect f s₀) (h.fmin_mem π hπ))
 
--- `(fmax π)(s₀, π)` is the maximum of `f(s₀, π)` over the version space.
+-- For a run and `π ∈ pols`, `(fmax π)(s₀, π)` is the maximum of `f(s₀, π)` over the version
+-- space of `π`.
 theorem expect_fmax_eq_sup'
     (h : IsBellmanConsistentPessimism γ s₀ pols F hF D ε πhat fmin fmax)
     {π : StochasticPolicy S A} (hπ : π ∈ pols) :
@@ -289,9 +291,10 @@ private theorem expect_sub [Fintype A] (π : StochasticPolicy S A) (f g : S × A
 
 variable [Fintype S] [DecidableEq S] [Fintype A]
 
--- `Q^π(s, π) = V^π(s)`: the policy average of the action value is the value.
-theorem expect_uncurry_stochQValue {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
-    (hγ1 : γ < 1) (π : StochasticPolicy S A) (s : S) :
+-- `Q^π(s, π) = V^π(s)`: the policy average of the action value is the value (`stochValue_eq`
+-- read backwards).
+private theorem expect_uncurry_stochQValue {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (π : StochasticPolicy S A) (s : S) :
     π.expect (Function.uncurry (stochQValue hM hγ0 hγ1 π)) s = stochValue M γ hM hγ0 hγ1 π s := by
   rw [StochasticPolicy.expect, stochValue_eq hM hγ0 hγ1 π s]
   rfl
@@ -353,8 +356,8 @@ optimization objective a valid lower bound of $J(\pi)$; Lemma B.3 is the matchin
 $\max_{f \in \mathcal{F}_{\pi,\varepsilon_r}} f(s_0, \pi) \ge
 J(\pi) - \sqrt{\varepsilon_{\mathcal{F}}}/(1 - \gamma)$; and the end of the proof of
 Theorem 3.1 gives
-$J(\pi) - J(\hat\pi) \le f_{\pi,\max}(s_0, \pi) - f_{\pi,\min}(s_0, \pi)
-+ 2\sqrt{\varepsilon_{\mathcal{F}}}/(1 - \gamma)$. This theorem is that argument with $Q^\pi$
+$J(\pi) - J(\hat\pi) \le f_{\pi,\max}(s_0, \pi) - f_{\pi,\min}(s_0, \pi) +
+2\sqrt{\varepsilon_{\mathcal{F}}}/(1 - \gamma)$. This theorem is that argument with $Q^\pi$
 itself in every version space, so that no term in $\varepsilon_{\mathcal{F}}$ remains. The
 source's $J(\pi)$ is the expected discounted return of $\pi$ from $s_0$. -/
 theorem IsBellmanConsistentPessimism.expect_fmin_le_and_sub_le_width (hM : M.Stochastic)
