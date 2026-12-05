@@ -17,21 +17,115 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
+/-!
+# Explicit growth rate and inflation thresholds of the periodic two-patch model
+
+Two patches hold densities `x₁` and `x₂` of one population, which disperses between them at
+the symmetric rate `m`:
+`x₁' = (u(t) - ε) x₁ + m (x₂ - x₁)` and `x₂' = (-u(t) - ε) x₂ + m (x₁ - x₂)`, where
+`0 < ε < 1` and `u` is the square wave of period `2T > 0` equal to `1` on `[0, T)` and to `-1`
+on `[T, 2T)`. Each patch alternates between the growth rates `1 - ε > 0` and `-(1 + ε) < 0`,
+out of phase with the other. Since `u` jumps, a solution is a continuous path whose right
+derivative satisfies the equations (`IsTwoPatchSolution`).
+
+For `m ≥ 0` and `T > 0`, both densities of every solution with positive initial densities
+grow at the explicit exponential rate `Δ(ε, m, T)` of Benaïm, Lobry, Sari and Strickler
+(`growthRate`); inflation means `Δ(ε, m, T) > 0`. For `0 < ε < 1` the module proves their
+limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥ 0`), and as `m → 0` and
+`m → ∞` (for `T > 0`); the threshold `T*(ε, m)` in the period for
+`0 < m < (1 - ε²) / (2ε)`, with a positive lower bound independent of `m`; and the asymptotic
+`m*(ε, T) ∼ exp (-(1 - ε) T)` of the least inflating dispersal rate as `T → ∞`.
+
+## Main definitions
+
+* `switchingSignal T t`: the square wave `u`.
+* `IsTwoPatchSolution r₁ r₂ m x`: solutions of the two-patch model with growth rates `r₁`, `r₂`.
+* `phaseFlow ε m u s x`: the explicit flow of one phase, with constant `u`.
+* `growthRate ε m T`: the closed form `Δ(ε, m, T)`.
+* `leastInflatingDispersal ε T`: the least inflating dispersal rate `m*(ε, T)`.
+
+## Main results
+
+* `growthRate_and_inflation_thresholds`: for `0 < ε < 1`, the existence of solutions and their
+  common growth rate `Δ(ε, m, T)` for `m ≥ 0` and `T > 0`, the limits of `Δ`, the threshold in
+  the period, and `m*(ε, T) ∼ exp (-(1 - ε) T)`.
+* `hasDerivAt_phaseFlow`: for `u² = 1`, the explicit phase flow solves the system with
+  constant growth rates `u - ε` and `-u - ε`.
+
+## Implementation notes
+
+The closed form equals `arsinh μ / T - (m + ε)` with `μ = m sinh (T √(1 + m²)) / √(1 + m²)`,
+whatever the signs. A solution follows `phaseFlow` on each phase, by
+`ODE_solution_unique_of_mem_Icc_right`; the monodromy `phaseFlow (-1) T ∘ phaseFlow 1 T` has an
+explicit positive eigenvector with eigenvalue `exp (2 T Δ(ε, m, T))`, and the densities are
+squeezed between multiples of the solution through it. For `m > 0`, `T ↦ T Δ(ε, m, T)` is
+strictly convex on `T ≥ 0`, which gives the threshold in the period; the asymptotic of
+`m*(ε, T)` comes from explicit bounds on `arsinh`.
+
+## References
+
+* M. Benaïm, C. Lobry, T. Sari and E. Strickler, *Untangling the role of temporal and spatial
+  variations in persistence of populations*, Theoretical Population Biology 154 (2023), 1–26,
+  https://doi.org/10.1016/j.tpb.2023.07.003; numbering of arXiv:2111.12633v2: Section 2,
+  Propositions 2.4 and 2.6–2.10, and Appendices D–G.
+-/
+
 @[expose] public section
 
 namespace Domains.Biology.Ecology.TwoPatchPeriodicInflation
 
 open Filter Topology Set Real
 
+/-- **Switching signal of the periodic two-patch model.** For a half-period `T`, the signal is
+`u(t) = 1` if the fractional part of `t / (2T)` is less than `1/2`, and `u(t) = -1` otherwise,
+with `t / 0` read as `0`.
+
+Benaïm, Lobry, Sari and Strickler take `T ≥ 0` and `u` of period `2T`, equal to `1` on `[0, T)`
+and to `-1` on `[T, 2T)`.
+
+Source: M. Benaïm, C. Lobry, T. Sari and E. Strickler, *Untangling the role of temporal and
+spatial variations in persistence of populations*, Theoretical Population Biology 154 (2023),
+1–26 (arXiv:2111.12633), Section 2.3.1. -/
 noncomputable def switchingSignal (T t : ℝ) : ℝ :=
   if Int.fract (t / (2 * T)) < 1 / 2 then 1 else -1
 
+/-- **Solutions of the two-patch model with symmetric dispersal.** For growth-rate functions
+`r₁ r₂ : ℝ → ℝ` and a real `m`, a path `x = (x₁, x₂) : ℝ → ℝ × ℝ` is a solution when it is
+continuous on `t ≥ 0` and, at every `t ≥ 0`, has right derivative
+`(r₁(t) x₁(t) + m (x₂(t) - x₁(t)), r₂(t) x₂(t) + m (x₁(t) - x₂(t)))`.
+
+Benaïm, Lobry, Sari and Strickler write this system as `Σ(r₁, r₂, m, T)` (their equation (8)),
+with `m ≥ 0` the dispersal rate and `r₁`, `r₂` piecewise constant.
+
+Source: Benaïm, Lobry, Sari and Strickler (2023), Section 2.2. -/
 def IsTwoPatchSolution (r₁ r₂ : ℝ → ℝ) (m : ℝ) (x : ℝ → ℝ × ℝ) : Prop :=
   ContinuousOn x (Ici 0) ∧
     ∀ t, 0 ≤ t → HasDerivWithinAt x
       (r₁ t * (x t).1 + m * ((x t).2 - (x t).1), r₂ t * (x t).2 + m * ((x t).1 - (x t).2))
       (Ici t) t
 
+/-- **Explicit flow of one phase of the two-patch model.** With `ω = √(1 + m²)` and
+`x = (x₁, x₂)`, `phaseFlow ε m u s x` is
+`e^{-(m + ε) s} (cosh (ω s) x₁ + (sinh (ω s) / ω) (u x₁ + m x₂),
+cosh (ω s) x₂ + (sinh (ω s) / ω) (m x₁ - u x₂))`.
+
+Source: derived here, for the phase matrices `M^u_{ε,m}` of Benaïm, Lobry, Sari and Strickler
+(2023), Section 2.3.4. -/
+noncomputable def phaseFlow (ε m u s : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
+  (Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.1 +
+      Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (u * x.1 + m * x.2)),
+    Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.2 +
+      Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (m * x.1 - u * x.2)))
+
+/-- **Explicit growth rate of the periodic two-patch model.** With `b = exp (T √(1 + m²))` and
+`C = m² b⁴ + 2 m² b² + 4 b² + m²`,
+`Δ(ε, m, T) = (1 / (2T)) log ((m² b⁴ + 2 b² + m² + m (b² - 1) √C) / (2 (1 + m²) b²)) - (m + ε)`,
+with `1 / 0` read as `0`, `log x` read as `log |x|` for `x < 0`, and `log 0` read as `0`.
+
+Benaïm, Lobry, Sari and Strickler state this formula (Proposition 2.7) for `0 ≤ ε ≤ 1`, `m ≥ 0`
+and `T > 0`.
+
+Source: Benaïm, Lobry, Sari and Strickler (2023), Proposition 2.7 and Appendix E. -/
 noncomputable def growthRate (ε m T : ℝ) : ℝ :=
   1 / (2 * T) * Real.log
       ((m ^ 2 * Real.exp (T * √(1 + m ^ 2)) ^ 4 + 2 * Real.exp (T * √(1 + m ^ 2)) ^ 2 + m ^ 2 +
@@ -41,6 +135,14 @@ noncomputable def growthRate (ε m T : ℝ) : ℝ :=
               4 * Real.exp (T * √(1 + m ^ 2)) ^ 2 + m ^ 2)) /
         (2 * (1 + m ^ 2) * Real.exp (T * √(1 + m ^ 2)) ^ 2)) - (m + ε)
 
+/-- **Least inflating dispersal rate of the periodic two-patch model.** `m*(ε, T)` is the
+infimum of the set of `m > 0` with `growthRate ε m T > 0`, with the infimum of the empty set
+read as `0`.
+
+Benaïm, Lobry, Sari and Strickler describe it as the threshold value at which
+`m ↦ Δ(ε, m, T)` becomes positive (Proposition 2.9).
+
+Source: Benaïm, Lobry, Sari and Strickler (2023), Proposition 2.9. -/
 noncomputable def leastInflatingDispersal (ε T : ℝ) : ℝ :=
   sInf {m : ℝ | 0 < m ∧ 0 < growthRate ε m T}
 
@@ -104,17 +206,10 @@ private lemma growthRate_eq_arsinh (ε m T : ℝ) :
 private def field (ε m u : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   ((u - ε) * x.1 + m * (x.2 - x.1), (-u - ε) * x.2 + m * (x.1 - x.2))
 
--- The explicit flow `exp (s A_u)` of one phase; it solves the phase's equation when `u ^ 2 = 1`.
-private noncomputable def phaseFlow (ε m u s : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
-  (Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.1 +
-      Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (u * x.1 + m * x.2)),
-    Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.2 +
-      Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (m * x.1 - u * x.2)))
-
 private lemma phaseFlow_zero (ε m u : ℝ) (x : ℝ × ℝ) : phaseFlow ε m u 0 x = x := by
   simp [phaseFlow]
 
-private lemma hasDerivAt_phaseFlow (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1) (x : ℝ × ℝ) (s : ℝ) :
+private lemma hasDerivAt_phaseFlow_field (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1) (x : ℝ × ℝ) (s : ℝ) :
     HasDerivAt (fun s => phaseFlow ε m u s x) (field ε m u (phaseFlow ε m u s x)) s := by
   have hω : 0 < √(1 + m ^ 2) := omega_pos m
   have hω2 := omega_sq m
@@ -148,6 +243,19 @@ private lemma hasDerivAt_phaseFlow (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1) (x : 
   · field_simp
     linear_combination (ω * x.2 * Real.sinh (s * ω)) * (hω2 - hu)
 
+/-- **The explicit phase flow solves the two-patch model with constant growth rates.** For
+`u² = 1`, the derivative of `s ↦ y(s) = phaseFlow ε m u s x` at every `s` is
+`((u - ε) y₁(s) + m (y₂(s) - y₁(s)), (-u - ε) y₂(s) + m (y₁(s) - y₂(s)))`.
+
+Source: derived here; Benaïm, Lobry, Sari and Strickler (2023), Section 2.3.1, switch between
+these two constant systems (`u = 1` and `u = -1`). -/
+theorem hasDerivAt_phaseFlow (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1) (x : ℝ × ℝ) (s : ℝ) :
+    HasDerivAt (fun s => phaseFlow ε m u s x)
+      ((u - ε) * (phaseFlow ε m u s x).1 + m * ((phaseFlow ε m u s x).2 - (phaseFlow ε m u s x).1),
+        (-u - ε) * (phaseFlow ε m u s x).2 +
+          m * ((phaseFlow ε m u s x).1 - (phaseFlow ε m u s x).2)) s :=
+  hasDerivAt_phaseFlow_field ε m hu x s
+
 /-! ### Uniqueness on one phase -/
 
 private lemma lipschitzWith_field (ε m u : ℝ) : ∃ K, LipschitzWith K (field ε m u) := by
@@ -167,7 +275,7 @@ private lemma eqOn_phaseFlow {ε m u a b : ℝ} (hu : u ^ 2 = 1) {x : ℝ → �
   obtain ⟨K, hK⟩ := lipschitzWith_field ε m u
   have hg : ∀ t, HasDerivAt (fun t => phaseFlow ε m u (t - a) (x a))
       (field ε m u (phaseFlow ε m u (t - a) (x a))) t := fun t =>
-    (hasDerivAt_phaseFlow ε m hu (x a) (t - a)).comp_sub_const t a
+    (hasDerivAt_phaseFlow_field ε m hu (x a) (t - a)).comp_sub_const t a
   intro t ht
   exact ODE_solution_unique_of_mem_Icc_right (v := fun _ => field ε m u) (s := fun _ => univ)
     (K := K) (fun _ _ => hK.lipschitzOnWith) hcont hderiv (fun _ _ => mem_univ _)
@@ -290,7 +398,8 @@ private noncomputable def eigVec (m T : ℝ) : ℝ × ℝ :=
 private noncomputable def floquet (ε m T : ℝ) : ℝ :=
   Real.exp (-(2 * (m + ε) * T)) * (mu m T + √(1 + mu m T ^ 2)) ^ 2
 
-private lemma eigVec_pos (m : ℝ) {T : ℝ} (hT : 0 ≤ T) : 0 < (eigVec m T).1 ∧ 0 < (eigVec m T).2 := by
+private lemma eigVec_pos (m : ℝ) {T : ℝ} (hT : 0 ≤ T) :
+    0 < (eigVec m T).1 ∧ 0 < (eigVec m T).2 := by
   have hω : 0 < √(1 + m ^ 2) := omega_pos m
   have hS : 0 ≤ Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_nonneg_iff.2 (by positivity)
   refine ⟨?_, Real.sqrt_pos.2 (by positivity)⟩
@@ -653,7 +762,7 @@ private lemma explicitSolution_eq (hT : 0 < T) (x₀ : ℝ × ℝ) (k : ℕ) {t 
 private lemma hasDerivAt_phaseFlow_shift (ε m : ℝ) (k : ℕ) (a : ℝ) (y : ℝ × ℝ) (t : ℝ) :
     HasDerivAt (fun t => phaseFlow ε m ((-1) ^ k) (t - a) y)
       (field ε m ((-1) ^ k) (phaseFlow ε m ((-1) ^ k) (t - a) y)) t :=
-  (hasDerivAt_phaseFlow ε m (sq_neg_one_pow k) y (t - a)).comp_sub_const t a
+  (hasDerivAt_phaseFlow_field ε m (sq_neg_one_pow k) y (t - a)).comp_sub_const t a
 
 private lemma continuousOn_explicitSolution (hT : 0 < T) (x₀ : ℝ × ℝ) :
     ContinuousOn (explicitSolution ε m T x₀) (Ici 0) := by
@@ -704,7 +813,7 @@ private lemma isTwoPatchSolution_explicitSolution (hT : 0 < T) (x₀ : ℝ × �
 
 private lemma explicitSolution_zero (hT : 0 < T) (x₀ : ℝ × ℝ) :
     explicitSolution ε m T x₀ 0 = x₀ := by
-  rw [explicitSolution_eq hT x₀ 0 (by simp) (by simp; exact hT.le)]
+  rw [explicitSolution_eq hT x₀ 0 (by simp) (by simpa using hT.le)]
   simp [switchValues, phaseFlow_zero]
 
 end Existence
@@ -794,7 +903,7 @@ private lemma hasDerivAt_mu (m T : ℝ) :
   have hω := omega_pos m
   have h := (((hasDerivAt_id' T).const_mul (√(1 + m ^ 2))).sinh.const_mul m).div_const
     (√(1 + m ^ 2))
-  show HasDerivAt (fun T => m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)) _ T
+  change HasDerivAt (fun T => m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)) _ T
   convert h using 1
   field_simp
 
@@ -1345,8 +1454,28 @@ private lemma isEquivalent_leastInflatingDispersal {ε : ℝ} (hε : 0 < ε) (h�
       _ < b * Real.exp (-((1 - ε) * T)) :=
           mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
 
-/-! ### The page statement -/
+/-- **Growth rate and inflation thresholds of the periodic two-patch model.** Let `0 < ε < 1`.
+For `T > 0`, let `u` be the switching signal of half-period `T` (`switchingSignal`), and consider
+the two-patch model with growth rates `u(t) - ε` and `-u(t) - ε` and dispersal rate `m`
+(`IsTwoPatchSolution`). Let `Δ(ε, m, T)` be the closed form `growthRate`.
+1. For `m ≥ 0` and `T > 0`, every initial value `x₀ ∈ ℝ²` has a solution, and every solution
+   with `x₁(0) > 0` and `x₂(0) > 0` has `(1/t) log x₁(t) → Δ(ε, m, T)` and
+   `(1/t) log x₂(t) → Δ(ε, m, T)` as `t → ∞`. Moreover `Δ(ε, 0, T) = -ε` for `T > 0`.
+2. `Δ(ε, m, T) → √(1 + m²) - (m + ε)` as `T → ∞`, for `m > 0`; `Δ(ε, m, T) → -ε` as
+   `T → 0⁺`, for `m ≥ 0`; and for `T > 0`, `Δ(ε, m, T) → -ε` as `m → 0⁺` and as `m → ∞`, so
+   there are `m₁ > 0` and `m₂` with `Δ(ε, m, T) < 0` for `0 < m < m₁` and for `m > m₂`.
+3. There is `T₀ > 0` with `Δ(ε, m, T) < 0` for all `m > 0` and `0 < T < T₀`; and for
+   `0 < m < (1 - ε²) / (2ε)` there is `T* ≥ T₀` with `Δ(ε, m, T) < 0` for `0 < T < T*` and
+   `Δ(ε, m, T) > 0` for `T > T*`.
+4. The least inflating dispersal rate `m*(ε, T)` (`leastInflatingDispersal`) satisfies
+   `m*(ε, T) ∼ exp (-(1 - ε) T)` as `T → ∞`.
 
+Benaïm, Lobry, Sari and Strickler define `Δ(ε, m, T)` as the limit of
+`(1/(2t)) log (x₁(t) x₂(t))` (their Proposition 2.4) and prove the closed form as their
+Proposition 2.7.
+
+Source: Benaïm, Lobry, Sari and Strickler (2023), Propositions 2.4, 2.6, 2.7, 2.8, 2.9 and
+2.10, and Appendices D–G. -/
 theorem growthRate_and_inflation_thresholds {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
     (∀ m T, 0 ≤ m → 0 < T →
       (∀ x₀ : ℝ × ℝ, ∃ x, IsTwoPatchSolution (fun t => switchingSignal T t - ε)
