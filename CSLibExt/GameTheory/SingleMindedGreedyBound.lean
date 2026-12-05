@@ -239,8 +239,9 @@ theorem tight_scanOrder (hm : 1 ≤ m) (hc : 0 ≤ c) (hcm : c ^ 2 = m) :
   exact List.Pairwise.insertionSort_eq (List.pairwise_of_forall fun i j => by
     simp only [Outranks, tight_rankKey hm hc hcm, le_refl])
 
-/-- For `m ≥ 1` goods and whole-bundle bid `c ≥ 0` with `c² = m`, the whole-bundle bidder
-wins the tie and is the only winner. -/
+/-- In `tightOrder m`, one bidder requests all `m ≥ 1` goods at bid `c ≥ 0` with `c² = m`.
+It has priority over the `m` bidders who each bid `1` for a distinct singleton. The whole-bundle
+bidder wins the tie and is the only greedy winner. -/
 theorem tight_winners (hm : 1 ≤ m) (hc : 0 ≤ c) (hcm : c ^ 2 = m) :
     winners (tightReq m) (tightBid c) (tightOrder m) = [none] := by
   rw [winners, tight_scanOrder hm hc hcm, tightOrder,
@@ -268,8 +269,9 @@ omit [DecidableEq ι] [DecidableEq G] [LinearOrder K] [IsStrictOrderedRing K] in
 theorem welfare_tightUnits : welfare (tightBid (m := m) c) (tightUnits m) = m := by
   simp [welfare, tightUnits, tightBid]
 
-/-- For `m ≥ 1` goods and `c ≥ 0` with `c² = m`, the optimal welfare is `m`, attained by the
-unit bidders. -/
+/-- In the market `tightReq m`, `tightBid c`, `tightOrder m`, a bidder offers `c` for all
+`m ≥ 1` goods and has first priority. One other bidder per good offers `1` for that good alone.
+If `c ≥ 0` and `c² = m`, those singleton bidders attain the optimal welfare `m`. -/
 theorem tight_optWelfare (hm : 1 ≤ m) (hc : 0 ≤ c) (hcm : c ^ 2 = m) :
     optWelfare (tightReq m) (tightBid c) (tightOrder m) = m := by
   have hne : ∀ i ∈ tightOrder m, (tightReq m i).Nonempty := by
@@ -290,16 +292,17 @@ theorem tight_optWelfare (hm : 1 ≤ m) (hc : 0 ≤ c) (hcm : c ^ 2 = m) :
   · rw [← welfare_tightUnits (c := c)]
     exact welfare_le_optWelfare _ _ _ (fun i _ => mem_tightOrder i) isFeasible_tightUnits
 
-/-- For `m ≥ 1` goods and `c ≥ 0` with `c² = m`, the optimum equals `c` times greedy welfare
-on this family. -/
+/-- On `m ≥ 1` goods, give first priority to a bid `c ≥ 0` for the whole bundle and let one
+bidder per good bid `1` for its singleton (`tightReq m`, `tightBid c`, `tightOrder m`). If
+`c² = m`, optimal welfare equals `c` times greedy welfare. -/
 theorem tight_optWelfare_eq_mul (hm : 1 ≤ m) (hc : 0 ≤ c) (hcm : c ^ 2 = m) :
     optWelfare (tightReq m) (tightBid c) (tightOrder m) =
       c * greedyWelfare (tightReq m) (tightBid c) (tightOrder m) := by
   rw [tight_optWelfare hm hc hcm, tight_greedyWelfare hm hc hcm, ← sq, hcm]
 
-/-- **Square root is tight.** For every `m ≥ 1`, on the tight family with real bid `√m` the
-optimum equals `√m` times the greedy welfare, so a factor `α` with optimum at most `α` times the
-greedy welfare there satisfies `√m ≤ α`. -/
+/-- On `m ≥ 1` goods, give the first bidder all goods as its request and bid `√m`; give each
+other bidder a distinct singleton request and bid `1`, one per good. Any factor `α` satisfying
+`optWelfare ≤ α · greedyWelfare` on this market must satisfy `√m ≤ α`. -/
 theorem sqrt_card_le_of_tight (hm : 1 ≤ m) {α : ℝ}
     (h : optWelfare (tightReq m) (tightBid √(m : ℝ)) (tightOrder m) ≤
       α * greedyWelfare (tightReq m) (tightBid √(m : ℝ)) (tightOrder m)) :
