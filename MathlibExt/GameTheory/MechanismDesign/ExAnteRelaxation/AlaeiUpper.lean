@@ -220,7 +220,6 @@ theorem one_add_sum_le_prod {z : ℕ → ℝ} {k : ℕ} (hz : ∀ i < k, 0 ≤ z
 /-- **Lemma A.1.** Let `j` be a natural number, `z i ≥ 0` for `i ≤ j`, and `a ≥ 0`. If
 `a + b = ∑_{i = 0}^{j} z i` and `a ≤ z j ≤ b`, then
 `log (1 + a) + log (1 + b) ≤ ∑_{i = 0}^{j} log (1 + z i)`. (`b ≥ 0` follows from `b ≥ z j ≥ 0`.)
-For `j = 0` the hypotheses force `a = 0` and `b = z 0`, and the two sides are equal.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, Lemma A.1, with `m = j + 1` and `z₁, …, z_m` the values
@@ -248,8 +247,7 @@ theorem log_add_log_le_sum {z : ℕ → ℝ} {j : ℕ} {a b : ℝ} (hz : ∀ i <
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, §3: the fact `(1/a) ln (1 + b) ≤ ln (1 + b/a)` for `a ≥ 1`,
 `b ≥ 0` behind the third relaxation before program (P4), which replaces each term
-`ln (1 + v̄ᵢ q̄ᵢ / v̄ₖ)` of the constraint by the smaller `(1/v̄ₖ) ln (1 + v̄ᵢ q̄ᵢ)`. Equality
-holds at `p = 1` and at `r = 0`. -/
+`ln (1 + v̄ᵢ q̄ᵢ / v̄ₖ)` of the constraint by the no-larger `(1/v̄ₖ) ln (1 + v̄ᵢ q̄ᵢ)`. -/
 theorem log_div_le_log_add_div {p r : ℝ} (hp : 1 ≤ p) (hr : 0 ≤ r) :
     log (1 + r) / p ≤ log (1 + r / p) := by
   have hp0 : 0 < p := by linarith

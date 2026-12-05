@@ -113,10 +113,30 @@ example : ¬ ∀ (n : ℕ) (w r q : ℕ → ℝ), (∀ i k, i ≤ k → k < n �
 example : triPriceRev ![(2 : ℝ)] ![1] (1 / 2) = 1 / 2 := by
   norm_num [triPriceRev, priceRev, triSale, Fin.prod_univ_one]
 
--- At two equal positive tops each with mass one half the price earns three quarters,
--- not the sum of the two individual receipts.
+-- With both tops and the posted price equal to 1, independent half-mass top atoms earn 3/4.
 example : triPriceRev ![(1 : ℝ), 1] ![1 / 2, 1 / 2] 1 = 3 / 4 := by
   norm_num [triPriceRev, priceRev, triSale, Fin.prod_univ_two]
+
+-- Keep the posted price at 1 but move both tops to 2: the receipt changes to 8/9.
+example : triPriceRev ![(2 : ℝ), 2] ![1 / 2, 1 / 2] 1 = 8 / 9 := by
+  norm_num [triPriceRev, priceRev, triSale, Fin.prod_univ_two]
+
+-- The singleton endpoint equalities use the hypotheses, not equality from a ≤ conclusion.
+example {a b z : ℝ} (ha : 0 ≤ a) (h : a + b = z) (hz : z ≤ b) :
+    a = 0 ∧ b = z ∧ Real.log (1 + a) + Real.log (1 + b) = Real.log (1 + z) := by
+  have e : a = 0 := by linarith
+  have f : b = z := by linarith
+  exact ⟨e, f, by simp [e, f]⟩
+
+example (r : ℝ) : Real.log (1 + r) / 1 = Real.log (1 + r / 1) := by simp
+
+example (p : ℝ) : Real.log (1 + (0 : ℝ)) / p = Real.log (1 + 0 / p) := by simp
+
+-- At (p, r) = (2, 2), Bernoulli's logarithmic comparison is strict.
+example : Real.log 3 / 2 < Real.log 2 := by
+  have h := Real.log_lt_log (by norm_num : (0 : ℝ) < 3) (by norm_num : (3 : ℝ) < 2 * 2)
+  rw [Real.log_mul (by norm_num) (by norm_num)] at h
+  linarith
 
 /-! ### The triangular upper bound with an unnormalized and a zero bound `M` -/
 
@@ -134,7 +154,7 @@ private lemma bound_four_half : ∀ p, 0 < p → triPriceRev ![(4 : ℝ)] ![1 / 
     linarith
   · simp [triPriceRev, priceRev, triSale, not_le.1 hp4]
 
--- One bidder `Tri(4, 1/2)` earns at most `2` at every price; the bound gives `2 ≤ 2 ρ`.
+-- One bidder `Tri(4, 1/2)` earns at most `2` at every positive price; the bound gives `2 ≤ 2 ρ`.
 example : ∑ i, ![(4 : ℝ)] i * ![(1 / 2 : ℝ)] i ≤ alaeiRho * 2 :=
   isTriangularAPBound_alaeiRho 1 ![4] ![1 / 2] (fun _ => by simp) (fun _ => by simp)
     (by norm_num [Fin.sum_univ_one]) 2 bound_four_half

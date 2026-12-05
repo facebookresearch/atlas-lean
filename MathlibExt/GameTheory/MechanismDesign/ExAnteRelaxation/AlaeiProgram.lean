@@ -70,7 +70,8 @@ This does not specify the winner. For `v i = 0` the product is `0`.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, proof of Lemma 3.2 in Appendix A ("`v̄ᵢ′ q̄ᵢ′ ≤ 1` for
-all `i`" for a feasible point of (P3)); with (P3.1) at the price `v i` this bound gives it. -/
+all `i`" for a feasible point of (P3)). When `v i ≥ 1`, apply (P3.1) at `v i`; when `v i < 1`,
+nonnegativity and `q i ≤ 1` give `v i * q i ≤ v i < 1` without using (P3.1). -/
 theorem mul_le_triPriceRev {v q : κ → ℝ} (hv : ∀ i, 0 ≤ v i) (hq : ∀ i, q i ∈ Icc (0 : ℝ) 1)
     (i : κ) (hvi : 0 < v i) : v i * q i ≤ triPriceRev v q (v i) := by
   classical
