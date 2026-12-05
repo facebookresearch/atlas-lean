@@ -37034,6 +37034,7 @@
 "Cslib.GarbageCollection.sweep_eq": "47aeb8058c84db99",
 "Cslib.GarbageCollection.sweep_free_nodup": "821d35fb88ca9e9d",
 "Cslib.GarbageCollection.sweep_marked_eq_empty": "b7fa206e80003750",
+"Cslib.GeneralizedStarHeightWanted.generalizedStarHeightAtMostOne": "2bdf984b61f3670f",
 "Cslib.GoemansLinialGapWanted.goemansLinialGap_wanted": "8962fe12a3290a64",
 "Cslib.GreensRelationsWanted.IsHTrivial": "57cbf3609256cbf2",
 "Cslib.GreensRelationsWanted.IsJTrivial": "d0d429b31bfb2cef",

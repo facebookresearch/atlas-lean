@@ -2271,6 +2271,7 @@
   "WantedExt/TheoryOfComputation/ExtendedSwitchingLemmaWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
   "WantedExt/TheoryOfComputation/FOLCutEliminationWanted": {"to": "Logic/proof-theory", "title": "Cut elimination for the classical sequent calculus"},
   "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
+  "WantedExt/TheoryOfComputation/GeneralizedStarHeightWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Star height"},
   "WantedExt/TheoryOfComputation/GodelFirstIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GodelSecondIncompletenessWanted": {"to": "Logic/proof-theory", "title": "Gödel's incompleteness theorems"},
   "WantedExt/TheoryOfComputation/GoemansLinialGapWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Graph partitioning and balanced cuts"},
