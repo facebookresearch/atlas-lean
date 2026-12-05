@@ -36,23 +36,46 @@ private def inclusion : CStarMatrix (Fin 2) (Fin 1) ℂ := CStarMatrix.ofMatrix 
 
 private theorem inclusion_initial :
     unit.matrix = CStarMatrix.conjTranspose inclusion * inclusion := by
+  apply (CStarMatrix.ofMatrix.symm).injective
   change (1 : Matrix (Fin 1) (Fin 1) ℂ) =
-    (Matrix.conjTranspose (!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ)) * !![1; 0]
+    (Matrix.conjTranspose (!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ)) *
+      (!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ)
   apply Matrix.ext
   intro i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j
+  change (1 : ℂ) = ∑ k : Fin 2,
+    star ((!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ) k 0) *
+      ((!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ) k 0)
+  rw [Fin.sum_univ_two]
+  norm_num
 
 private theorem inclusion_final :
     padded.matrix = inclusion * CStarMatrix.conjTranspose inclusion := by
-  change (blockDiagonal (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) 0 :
-      Matrix (Fin 2) (Fin 2) ℂ) =
-    (!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ) * Matrix.conjTranspose !![1; 0]
-  apply Matrix.ext
+  dsimp only [padded, unit, MatrixProjection.blockSum, MatrixProjection.identity,
+    MatrixProjection.zero]
+  apply CStarMatrix.ext
   intro i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [blockDiagonal, CStarMatrix.ofMatrix, Matrix.mul_apply,
-      Matrix.conjTranspose_apply]
+  fin_cases i <;> fin_cases j
+  · change blockDiagonal (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) 0
+      (Fin.castAdd 1 (0 : Fin 1)) (Fin.castAdd 1 (0 : Fin 1)) =
+        ∑ k : Fin 1, inclusion 0 k * star (inclusion 0 k)
+    rw [blockDiagonal_castAdd_castAdd, Fin.sum_univ_one]
+    norm_num [inclusion, CStarMatrix.ofMatrix_apply]
+  · change blockDiagonal (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) 0
+      (Fin.castAdd 1 (0 : Fin 1)) (Fin.natAdd 1 (0 : Fin 1)) =
+        ∑ k : Fin 1, inclusion 0 k * star (inclusion 1 k)
+    rw [blockDiagonal_castAdd_natAdd, Fin.sum_univ_one]
+    norm_num [inclusion, CStarMatrix.ofMatrix_apply]
+  · change blockDiagonal (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) 0
+      (Fin.natAdd 1 (0 : Fin 1)) (Fin.castAdd 1 (0 : Fin 1)) =
+        ∑ k : Fin 1, inclusion 1 k * star (inclusion 0 k)
+    rw [blockDiagonal_natAdd_castAdd, Fin.sum_univ_one]
+    norm_num [inclusion, CStarMatrix.ofMatrix_apply]
+  · change blockDiagonal (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) 0
+      (Fin.natAdd 1 (0 : Fin 1)) (Fin.natAdd 1 (0 : Fin 1)) =
+        ∑ k : Fin 1, inclusion 1 k * star (inclusion 1 k)
+    rw [blockDiagonal_natAdd_natAdd, Fin.sum_univ_one]
+    norm_num [inclusion, CStarMatrix.ofMatrix_apply]
 
 private theorem rectangular_equivalent :
     MatrixProjection.MurrayVonNeumannEquivalent unit padded :=
@@ -90,9 +113,10 @@ example : MatrixProjection.identity ℂ 0 = MatrixProjection.zero ℂ 0 ∧
       emptyLeft.matrix emptyLeftIndex emptyLeftIndex = 1 := by
   refine ⟨MatrixProjection.identity_zero ℂ, rfl, ?_, ?_⟩
   · exact MatrixProjection.blockSum_identity ℂ 1 2
-  · change (blockDiagonal (1 : CStarMatrix (Fin 0) (Fin 0) ℂ)
-      (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) : Matrix (Fin 1) (Fin 1) ℂ) 0 0 = 1
-    norm_num [blockDiagonal, CStarMatrix.ofMatrix]
+  · change blockDiagonal (1 : CStarMatrix (Fin 0) (Fin 0) ℂ)
+      (1 : CStarMatrix (Fin 1) (Fin 1) ℂ)
+        (Fin.natAdd 0 (0 : Fin 1)) (Fin.natAdd 0 (0 : Fin 1)) = 1
+    rw [blockDiagonal_natAdd_natAdd] <;> rfl
 
 private def firstCoefficient : ℂ →⋆ₙₐ[ℂ] (ℂ × ℂ) where
   toFun z := (z, 0)
