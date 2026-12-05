@@ -290,31 +290,21 @@ theorem adbhSUCritical_le_last (k : ℕ) : adbhSUCritical α F A k ≤ dbhSULast
 `m - k + 1` of summed terms and raises the bound `α k`. -/
 theorem monotone_adbhSUCritical (hα : 0 ≤ α) : Monotone (adbhSUCritical α F A) := by
   intro k l hkl
-  apply Finset.max'_le
-  intro t ht
-  apply Finset.le_max'
-  simp only [Finset.mem_insert, Finset.mem_filter] at ht ⊢
-  rcases ht with rfl | ⟨htA, ht₁, ht₂⟩
-  · exact Or.inl rfl
-  · refine Or.inr ⟨htA, ht₁, le_trans ?_ (ht₂.trans ?_)⟩
-    · exact mul_le_mul_of_nonneg_left (maxSubsetSum_mono_right _ (by omega)) (by positivity)
-    · exact div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (by exact_mod_cast hkl) hα) (Nat.cast_nonneg _)
+  refine Finset.max'_subset _ (Finset.insert_subset_insert 0
+    (Finset.monotone_filter_right A fun t _ ⟨ht₁, ht₂⟩ => ⟨ht₁, le_trans ?_ (ht₂.trans ?_)⟩))
+  · exact mul_le_mul_of_nonneg_left (maxSubsetSum_mono_right _ (by omega)) (by positivity)
+  · exact div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast hkl) hα) (Nat.cast_nonneg _)
 
 /-- With nonnegative null CDFs vanishing at `0`, each [A-DBH-SU] critical value is at least the
 corresponding [DBH-SU] critical value. -/
 theorem dbhSUCritical_le_adbhSUCritical (hFnn : ∀ i t, 0 ≤ F i t) (hF0 : ∀ i, F i 0 = 0)
     (k : ℕ) : dbhSUCritical α F A k ≤ adbhSUCritical α F A k := by
-  apply Finset.max'_le
-  intro t ht
-  apply Finset.le_max'
-  simp only [Finset.mem_insert, Finset.mem_filter] at ht ⊢
-  rcases ht with rfl | ⟨htA, ht₁, ht₂⟩
-  · exact Or.inl rfl
-  · refine Or.inr ⟨htA, ht₁, le_trans ?_ ht₂⟩
-    refine mul_le_mul_of_nonneg_left (maxSubsetSum_le_sum (fun i => ?_) _) (by positivity)
-    exact div_nonneg (hFnn _ _)
-      (sub_nonneg.mpr (lt_one_of_dbhSULastCritical (α := α) (A := A) hF0 i).le)
+  refine Finset.max'_subset _ (Finset.insert_subset_insert 0
+    (Finset.monotone_filter_right A fun t _ ⟨ht₁, ht₂⟩ => ⟨ht₁, le_trans ?_ ht₂⟩))
+  refine mul_le_mul_of_nonneg_left (maxSubsetSum_le_sum (fun i => ?_) _) (by positivity)
+  exact div_nonneg (hFnn _ _)
+    (sub_nonneg.mpr (lt_one_of_dbhSULastCritical (α := α) (A := A) hF0 i).le)
 
 /-- With nonnegative null CDFs vanishing at `0`, the [A-DBH-SU] critical value at `k = m` is
 `τ_m`. -/
