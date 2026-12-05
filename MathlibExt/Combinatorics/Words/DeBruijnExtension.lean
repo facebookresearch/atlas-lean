@@ -12,6 +12,7 @@ public import Mathlib.Data.Fintype.Option
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.List.DropRight
 import Mathlib.Data.List.Infix
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.Data.List.Rotate
@@ -22,9 +23,10 @@ import Mathlib.Order.Interval.Finset.Nat
 
 A de Bruijn sequence of order `n` over a finite alphabet `α` with `k` symbols is a circular word
 of length `k ^ n` in which every word of length `n` occurs exactly once as a factor read
-cyclically. Becher and Cortés showed that every such sequence `v` extends to a de Bruijn sequence
-`w` of the same order over `α` with one new symbol, such that `v` is a subsequence of `w` and the
-new symbol occurs in every `n + 2k - 1` cyclically consecutive symbols of `w`.
+cyclically. Becher and Cortés showed that, for `n ≥ 1` and a nonempty alphabet, every such
+sequence `v` extends to a de Bruijn sequence `w` of the same order over `α` with one new symbol,
+such that `v` is a subsequence of `w` and the new symbol occurs in every `n + 2k - 1` cyclically
+consecutive symbols of `w`.
 
 Circular words are lists read cyclically from a chosen start: `cyclicWindow w i m` lists the `m`
 symbols of `w` from position `i` on, positions taken modulo the length of `w`. The larger alphabet
@@ -103,16 +105,13 @@ end
 
 /-! ### Windows of a linear word and splicing of closed blocks
 
-A closed block `Q` at the vertex `lastN m A` (`lastN m (A ++ Q) = lastN m A`) can be inserted
+A closed block `Q` at the vertex `A.rtake m` (`(A ++ Q).rtake m = A.rtake m`) can be inserted
 after `A`: the windows of length `m + 1` of the result are those of `A ++ B` and those of
-`lastN m A ++ Q` (`windows_splice`). -/
+`A.rtake m ++ Q` (`windows_splice`). -/
 
 -- The contiguous factors of length `m` of a list, by starting position.
 private def windows (m : ℕ) (L : List α) : List (List α) :=
   (List.range (L.length + 1 - m)).map fun i => (L.drop i).take m
-
--- The last `m` entries of a list (the whole list if it is shorter).
-private def lastN (m : ℕ) (L : List α) : List α := L.drop (L.length - m)
 
 private theorem length_windows (m : ℕ) (L : List α) : (windows m L).length = L.length + 1 - m := by
   simp [windows]
@@ -132,28 +131,28 @@ private theorem length_of_mem_windows {m : ℕ} {L x : List α} (hx : x ∈ wind
   simp only [List.length_take, List.length_drop]
   omega
 
-private theorem length_lastN (m : ℕ) (L : List α) : (lastN m L).length = min m L.length := by
-  simp only [lastN, List.length_drop]
+private theorem length_rtake (m : ℕ) (L : List α) : (L.rtake m).length = min m L.length := by
+  simp only [List.rtake, List.length_drop]
   omega
 
-private theorem lastN_of_length_le {m : ℕ} {L : List α} (h : L.length ≤ m) : lastN m L = L := by
-  simp [lastN, Nat.sub_eq_zero_of_le h]
+private theorem rtake_of_length_le {m : ℕ} {L : List α} (h : L.length ≤ m) : L.rtake m = L := by
+  simp [List.rtake, Nat.sub_eq_zero_of_le h]
 
-private theorem lastN_append (m : ℕ) (A B : List α) :
-    lastN m (A ++ B) = lastN m (lastN m A ++ B) := by
+private theorem rtake_append (m : ℕ) (A B : List α) :
+    (A ++ B).rtake m = (A.rtake m ++ B).rtake m := by
   apply List.ext_getElem
-  · simp only [length_lastN, List.length_append]
+  · simp only [length_rtake, List.length_append]
     omega
   · intro i h1 h2
-    simp only [lastN, List.getElem_drop, List.getElem_append, List.length_drop,
+    simp only [List.rtake, List.getElem_drop, List.getElem_append, List.length_drop,
       List.length_append]
-    simp only [lastN, List.length_drop, List.length_append] at h1 h2
+    simp only [List.rtake, List.length_drop, List.length_append] at h1 h2
     split_ifs with ha hb hb <;> first | omega | (congr 1; omega)
 
 private theorem windows_append {m : ℕ} (A B : List α) :
-    windows (m + 1) (A ++ B) = windows (m + 1) A ++ windows (m + 1) (lastN m A ++ B) := by
+    windows (m + 1) (A ++ B) = windows (m + 1) A ++ windows (m + 1) (A.rtake m ++ B) := by
   by_cases hA : m ≤ A.length
-  · have hl : (lastN m A).length = m := by rw [length_lastN]; omega
+  · have hl : (A.rtake m).length = m := by rw [length_rtake]; omega
     unfold windows
     rw [List.length_append, List.length_append, hl,
       show A.length + B.length + 1 - (m + 1) = (A.length + 1 - (m + 1)) + B.length by omega,
@@ -167,9 +166,10 @@ private theorem windows_append {m : ℕ} (A B : List α) :
         List.take_append_of_le_length (by simp only [List.length_drop]; omega)]
     · apply List.map_congr_left
       intro j hj
-      simp only [Function.comp_apply, lastN, List.drop_append, List.drop_drop, List.length_drop]
+      simp only [Function.comp_apply, List.rtake, List.drop_append, List.drop_drop,
+        List.length_drop]
       congr 3 <;> omega
-  · have hl : lastN m A = A := lastN_of_length_le (by omega)
+  · have hl : A.rtake m = A := rtake_of_length_le (by omega)
     rw [hl]
     have : windows (m + 1) A = [] := by
       unfold windows
@@ -177,16 +177,16 @@ private theorem windows_append {m : ℕ} (A B : List α) :
       rfl
     rw [this, List.nil_append]
 
-private theorem windows_splice {m : ℕ} (A Q B : List α) (hQ : lastN m (A ++ Q) = lastN m A) :
+private theorem windows_splice {m : ℕ} (A Q B : List α) (hQ : (A ++ Q).rtake m = A.rtake m) :
     (windows (m + 1) (A ++ Q ++ B)).Perm
-      (windows (m + 1) (A ++ B) ++ windows (m + 1) (lastN m A ++ Q)) := by
+      (windows (m + 1) (A ++ B) ++ windows (m + 1) (A.rtake m ++ Q)) := by
   rw [windows_append (A ++ Q) B, hQ, windows_append A Q, windows_append A B]
   simp only [List.append_assoc]
   exact List.Perm.append_left _ List.perm_append_comm
 
-private theorem lastN_splice {m : ℕ} (A Q B : List α) (hQ : lastN m (A ++ Q) = lastN m A) :
-    lastN m (A ++ Q ++ B) = lastN m (A ++ B) := by
-  rw [lastN_append m (A ++ Q) B, hQ, ← lastN_append]
+private theorem rtake_splice {m : ℕ} (A Q B : List α) (hQ : (A ++ Q).rtake m = A.rtake m) :
+    (A ++ Q ++ B).rtake m = (A ++ B).rtake m := by
+  rw [rtake_append m (A ++ Q) B, hQ, ← rtake_append]
 
 /-! ### Cyclic windows and de Bruijn sequences -/
 
@@ -217,7 +217,7 @@ public theorem cyclicWindow_mod (w : List α) (i m : ℕ) :
   rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
 
 private theorem getElem_closed {m : ℕ} {c w : List α} (hw : w ≠ []) (hc : c.length = m)
-    (hcl : lastN m (c ++ w) = c) (t : ℕ) (ht : t < (c ++ w).length) :
+    (hcl : (c ++ w).rtake m = c) (t : ℕ) (ht : t < (c ++ w).length) :
     (c ++ w)[t] =
       w[(t + (w.length * m - m)) % w.length]'(Nat.mod_lt _ (List.length_pos_iff.2 hw)) := by
   have hN : 0 < w.length := List.length_pos_iff.2 hw
@@ -234,7 +234,7 @@ private theorem getElem_closed {m : ℕ} {c w : List α} (hw : w ≠ []) (hc : c
       have h1 : (c ++ w)[t] = c[t] := List.getElem_append_left htc
       have h2 : c[t] = (c ++ w)[w.length + t]'(by rw [List.length_append]; omega) := by
         have := congrArg (fun l => l[t]?) hcl
-        simp only [lastN, List.length_append, hc, List.getElem?_drop] at this
+        simp only [List.rtake, List.length_append, hc, List.getElem?_drop] at this
         rw [show m + w.length - m = w.length by omega] at this
         rw [List.getElem?_eq_getElem htc,
           List.getElem?_eq_getElem (by rw [List.length_append]; omega)] at this
@@ -246,7 +246,7 @@ private theorem getElem_closed {m : ℕ} {c w : List α} (hw : w ≠ []) (hc : c
         Nat.add_mul_mod_self_left]
 
 private theorem windows_closed_eq {m : ℕ} {c w : List α} (hw : w ≠ []) (hc : c.length = m)
-    (hcl : lastN m (c ++ w) = c) :
+    (hcl : (c ++ w).rtake m = c) :
     windows (m + 1) (c ++ w) = (List.range w.length).map fun i =>
       cyclicWindow w (i + (w.length * m - m)) (m + 1) := by
   unfold windows
@@ -305,7 +305,7 @@ public theorem isDeBruijn_iff_nodup [Fintype α] {n : ℕ} {w : List α} (hw : w
     exact hnd j (List.mem_range.2 hj) i (List.mem_range.2 hi) (hju.trans hiu.symm)
 
 private theorem isDeBruijn_iff_windows [Fintype α] {m : ℕ} {c w : List α} (hw : w ≠ [])
-    (hc : c.length = m) (hcl : lastN m (c ++ w) = c) :
+    (hc : c.length = m) (hcl : (c ++ w).rtake m = c) :
     IsDeBruijn (m + 1) w ↔ w.length = Fintype.card α ^ (m + 1) ∧
       (windows (m + 1) (c ++ w)).Nodup ∧
       ∀ u : List α, u.length = m + 1 → u ∈ windows (m + 1) (c ++ w) := by
@@ -317,9 +317,9 @@ private theorem isDeBruijn_iff_windows [Fintype α] {m : ℕ} {c w : List α} (h
   rw [isDeBruijn_iff_nodup hw, hp.nodup_iff]
   simp only [hp.mem_iff]
 
-private theorem lastN_append_of_le {m : ℕ} {A B : List α} (h : m ≤ B.length) :
-    lastN m (A ++ B) = lastN m B := by
-  unfold lastN
+private theorem rtake_append_of_le {m : ℕ} {A B : List α} (h : m ≤ B.length) :
+    (A ++ B).rtake m = B.rtake m := by
+  unfold List.rtake
   rw [List.length_append, List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append]
   congr 1
   omega
@@ -368,9 +368,9 @@ private theorem windows_seg (f : ℕ → α) (a L m : ℕ) :
   congr 1
   omega
 
-private theorem lastN_seg (f : ℕ → α) (a L m : ℕ) (h : m ≤ L) :
-    lastN m (seg f a L) = seg f (a + (L - m)) m := by
-  unfold lastN
+private theorem rtake_seg (f : ℕ → α) (a L m : ℕ) (h : m ≤ L) :
+    (seg f a L).rtake m = seg f (a + (L - m)) m := by
+  unfold List.rtake
   rw [length_seg, drop_seg]
   congr 1
   omega
@@ -415,18 +415,18 @@ private theorem rep_append_comm (m : ℕ) (w : List α) : rep m w ++ w = w ++ re
   simp only [rep]
   rw [← List.flatten_concat, ← List.replicate_succ', List.replicate_succ, List.flatten_cons]
 
-private theorem lastN_rep_closed {m : ℕ} {w : List α} (hw : w ≠ []) :
-    lastN m (lastN m (rep m w) ++ w) = lastN m (rep m w) := by
+private theorem rtake_rep_closed {m : ℕ} {w : List α} (hw : w ≠ []) :
+    ((rep m w).rtake m ++ w).rtake m = (rep m w).rtake m := by
   have hlen : m ≤ (rep m w).length := by
     rw [length_rep]
     have := List.length_pos_iff.2 hw
     calc m ≤ (m + 1) * 1 := by omega
       _ ≤ (m + 1) * w.length := Nat.mul_le_mul_left _ this
-  rw [← lastN_append, rep_append_comm, lastN_append_of_le hlen]
+  rw [← rtake_append, rep_append_comm, rtake_append_of_le hlen]
 
-private theorem length_lastN_rep {m : ℕ} {w : List α} (hw : w ≠ []) :
-    (lastN m (rep m w)).length = m := by
-  rw [length_lastN, length_rep]
+private theorem length_rtake_rep {m : ℕ} {w : List α} (hw : w ≠ []) :
+    ((rep m w).rtake m).length = m := by
+  rw [length_rtake, length_rep]
   have := List.length_pos_iff.2 hw
   apply Nat.min_eq_left
   calc m ≤ (m + 1) * 1 := by omega
@@ -519,10 +519,10 @@ private theorem windows_neck {m : ℕ} {x : List α} (hx : x ≠ []) (hlen : x.l
   intro i _
   rw [rotate_eq_seg hx, hlen, Nat.zero_add]
 
-private theorem lastN_neck {m : ℕ} {x : List α} (hx : x ≠ []) (hlen : x.length = m + 1) :
-    lastN m (x.take m ++ neck m x hx) = x.take m := by
+private theorem rtake_neck {m : ℕ} {x : List α} (hx : x ≠ []) (hlen : x.length = m + 1) :
+    (x.take m ++ neck m x hx).rtake m = x.take m := by
   rw [take_eq_seg hx (by omega), neck, seg_zero_append,
-    lastN_seg _ _ _ _ (by omega), show m + period x hx - m = period x hx by omega,
+    rtake_seg _ _ _ _ (by omega), show m + period x hx - m = period x hx by omega,
     Nat.zero_add, ← Nat.zero_add (period x hx), seg_add_period]
 
 private theorem nodup_rotations {x : List α} (hx : x ≠ []) :
@@ -595,20 +595,21 @@ private theorem flatMap_update_perm {ι β : Type*} [DecidableEq ι] {l : List �
       rw [Function.update_of_ne hau, List.append_assoc]
       exact List.Perm.append_left _ (ih hl.of_cons hu')
 
-private theorem lastN_append_take {m : ℕ} {A Q : List α} (hA : A.length = m) {i : ℕ}
+private theorem rtake_append_take {m : ℕ} {A Q : List α} (hA : A.length = m) {i : ℕ}
     (hi : i ≤ Q.length) :
-    lastN m (A ++ Q.take i) = ((A ++ Q).drop i).take m := by
+    (A ++ Q.take i).rtake m = ((A ++ Q).drop i).take m := by
   have h1 : A ++ Q.take i = (A ++ Q).take (m + i) := by
     rw [List.take_append, List.take_of_length_le (l := A) (by omega), hA,
       show m + i - m = i by omega]
-  rw [h1, lastN, List.length_take, List.length_append, hA, List.drop_take,
+  rw [h1, List.rtake, List.length_take, List.length_append, hA, List.drop_take,
     show min (m + i) (m + Q.length) - m = i by omega, show m + i - i = m by omega]
 
 /-! ### Petals
 
-A family of closed blocks, one at each old vertex, whose windows are, each once, the words that
-contain the new symbol `none`. It starts from the necklaces of the words `u ++ [none]` and absorbs
-the necklace of every other word with the new symbol, by increasing number of new symbols. -/
+For a nonempty alphabet, a family of closed blocks, one at each old vertex, whose windows are, each
+once, the words that contain the new symbol `none`. It starts from the necklaces of the words
+`u ++ [none]` and absorbs the necklace of every other word with the new symbol, by increasing
+number of new symbols. -/
 
 section Petals
 
@@ -635,7 +636,7 @@ private noncomputable def petalEdges (m : ℕ) (P : List.Vector α m → List (O
 -- The invariant of a family of blocks during the construction of the petals.
 private structure PetalInv (m : ℕ) (P : List.Vector α m → List (Option α)) : Prop where
   nonempty : ∀ u, P u ≠ []
-  closed : ∀ u, lastN m (emb u ++ P u) = emb u
+  closed : ∀ u, (emb u ++ P u).rtake m = emb u
   nodup : (petalEdges m P).Nodup
   new : ∀ x ∈ petalEdges m P, none ∈ x
   rot : ∀ x ∈ petalEdges m P, ∀ i, x.rotate i ∈ petalEdges m P
@@ -749,7 +750,7 @@ private theorem petalInv_petal0 (m : ℕ) : PetalInv m (petal0 (α := α) m) whe
     exact period_pos _
   closed u := by
     rw [← take_baseWord u]
-    exact lastN_neck _ (length_baseWord u)
+    exact rtake_neck _ (length_baseWord u)
   nodup := by
     rw [petalEdges, List.nodup_flatMap]
     refine ⟨fun u _ => ?_, ?_⟩
@@ -813,8 +814,8 @@ private theorem absorb {m : ℕ} {P : List.Vector α m → List (Option α)} (hP
   obtain ⟨i, hi, hiy⟩ := mem_windows.1 hu
   rw [List.length_append, length_emb] at hi
   have hi2 : i < (P u).length := by omega
-  have hvert : lastN m (emb u ++ (P u).take i) = z := by
-    rw [lastN_append_take (length_emb u) hi2.le]
+  have hvert : (emb u ++ (P u).take i).rtake m = z := by
+    rw [rtake_append_take (length_emb u) hi2.le]
     have : (((emb u ++ P u).drop i).take (m + 1)).take m = ((emb u ++ P u).drop i).take m := by
       rw [List.take_take, Nat.min_eq_left (by omega)]
     rw [← this, hiy, hy]
@@ -822,20 +823,20 @@ private theorem absorb {m : ℕ} {P : List.Vector α m → List (Option α)} (hP
   have hi1 : 1 ≤ i := by
     by_contra h0
     have h0 : i = 0 := by omega
-    rw [h0, List.take_zero, List.append_nil, lastN_of_length_le (by rw [length_emb])] at hvert
+    rw [h0, List.take_zero, List.append_nil, rtake_of_length_le (by rw [length_emb])] at hvert
     have : 0 < z.count none := by omega
     exact none_notMem_emb u (hvert ▸ List.count_pos_iff.1 this)
   set N := neck m x' hx'ne with hN
-  have hNc : lastN m (z ++ N) = z := by
+  have hNc : (z ++ N).rtake m = z := by
     rw [← hzx]
-    exact lastN_neck hx'ne hx'len
+    exact rtake_neck hx'ne hx'len
   have hNw : windows (m + 1) (z ++ N) =
       (List.range (period x' hx'ne)).map fun k => x'.rotate k := by
     rw [← hzx]
     exact windows_neck hx'ne hx'len
   set Q := (P u).take i ++ N ++ (P u).drop i with hQdef
-  have hcl : lastN m ((emb u ++ (P u).take i) ++ N) = lastN m (emb u ++ (P u).take i) := by
-    rw [lastN_append, hvert, hNc]
+  have hcl : ((emb u ++ (P u).take i) ++ N).rtake m = (emb u ++ (P u).take i).rtake m := by
+    rw [rtake_append, hvert, hNc]
   have hQ : emb u ++ Q = (emb u ++ (P u).take i) ++ N ++ (P u).drop i := by
     simp only [Q, List.append_assoc]
   have hwin : (windows (m + 1) (emb u ++ Q)).Perm
@@ -889,7 +890,7 @@ private theorem absorb {m : ℕ} {P : List.Vector α m → List (Option α)} (hP
   · intro v
     by_cases hv : v = u
     · subst hv
-      rw [hP', Function.update_self, hQ, lastN_splice _ _ _ hcl, List.append_assoc,
+      rw [hP', Function.update_self, hQ, rtake_splice _ _ _ hcl, List.append_assoc,
         List.take_append_drop, hP.closed]
     · rw [hP', Function.update_of_ne hv, hP.closed]
   · rw [hE.nodup_iff, List.nodup_append]
@@ -926,7 +927,8 @@ private theorem mem_image_vector_toList {m : ℕ} {x : List α} :
   · intro h
     exact Finset.mem_image.2 ⟨⟨x, h⟩, Finset.mem_univ _, rfl⟩
 
--- Petals at all the old vertices whose edges are the words with a new symbol, each once.
+-- For a nonempty alphabet: petals at all the old vertices whose edges are the words with a new
+-- symbol, each once.
 private theorem exists_petals (m : ℕ) [Nonempty α] :
     ∃ P : List.Vector α m → List (Option α), PetalInv m P ∧
       ∀ x : List (Option α), x.length = m + 1 → none ∈ x → x ∈ petalEdges m P := by
@@ -978,15 +980,16 @@ end Petals
 
 /-! ### One vertex in each section
 
-Hall's marriage theorem chooses one vertex of `v` in each of the `k ^ m` sections of `k`
-consecutive positions, each vertex in exactly one section (Becher and Cortés, Lemma 1). -/
+For a de Bruijn sequence `v` of order `m + 1` over a nonempty alphabet, Hall's marriage theorem
+chooses one vertex of `v` in each of the `k ^ m` sections of `k` consecutive positions, each vertex
+in exactly one section (Becher and Cortés, Lemma 1). -/
 
 section Matching
 
-private theorem lastN_closed_take {m : ℕ} {c w : List α} (hw : w ≠ []) (hc : c.length = m)
-    (hcl : lastN m (c ++ w) = c) {d : ℕ} (hd : d ≤ w.length) :
-    lastN m (c ++ w.take d) = cyclicWindow w (d + (w.length * m - m)) m := by
-  rw [lastN_append_take hc hd]
+private theorem rtake_closed_take {m : ℕ} {c w : List α} (hw : w ≠ []) (hc : c.length = m)
+    (hcl : (c ++ w).rtake m = c) {d : ℕ} (hd : d ≤ w.length) :
+    (c ++ w.take d).rtake m = cyclicWindow w (d + (w.length * m - m)) m := by
+  rw [rtake_append_take hc hd]
   apply List.ext_getElem
   · simp only [List.length_take, List.length_drop, List.length_append, hc,
       length_cyclicWindow hw]
@@ -1097,14 +1100,14 @@ private theorem flatMap_range_succ {β : Type*} (f : ℕ → List β) (t : ℕ) 
   rw [List.range_succ, List.flatMap_append]
   simp
 
--- Splicing one closed block per unit: the windows of the spliced word are those of the
--- old word and those of the blocks.
+-- Splicing one block per unit, each closed at the vertex where it is inserted: the windows of
+-- the spliced word are those of the old word and those of the blocks.
 private theorem units_windows {m : ℕ} (c : List α) (Y B z : ℕ → List α) (S : ℕ)
-    (hz : ∀ j < S, lastN m (c ++ (List.range j).flatMap Y) = z j)
-    (hB : ∀ j < S, lastN m (z j ++ B j) = z j) :
+    (hz : ∀ j < S, (c ++ (List.range j).flatMap Y).rtake m = z j)
+    (hB : ∀ j < S, (z j ++ B j).rtake m = z j) :
     ∀ t ≤ S,
-      lastN m (c ++ (List.range t).flatMap (fun j => B j ++ Y j)) =
-        lastN m (c ++ (List.range t).flatMap Y) ∧
+      (c ++ (List.range t).flatMap (fun j => B j ++ Y j)).rtake m =
+        (c ++ (List.range t).flatMap Y).rtake m ∧
       ∀ T, (windows (m + 1) (c ++ (List.range t).flatMap (fun j => B j ++ Y j) ++ T)).Perm
         (windows (m + 1) (c ++ (List.range t).flatMap Y ++ T) ++
           (List.range t).flatMap fun j => windows (m + 1) (z j ++ B j)) := by
@@ -1114,15 +1117,15 @@ private theorem units_windows {m : ℕ} (c : List α) (Y B z : ℕ → List α) 
   | succ t ih =>
     intro ht
     obtain ⟨ih1, ih2⟩ := ih (by omega)
-    have hzt : lastN m (c ++ (List.range t).flatMap fun j => B j ++ Y j) = z t := by
+    have hzt : (c ++ (List.range t).flatMap fun j => B j ++ Y j).rtake m = z t := by
       rw [ih1, hz t (by omega)]
-    have hcl : lastN m ((c ++ (List.range t).flatMap fun j => B j ++ Y j) ++ B t) =
-        lastN m (c ++ (List.range t).flatMap fun j => B j ++ Y j) := by
-      rw [lastN_append, hzt, hB t (by omega)]
+    have hcl : ((c ++ (List.range t).flatMap fun j => B j ++ Y j) ++ B t).rtake m =
+        (c ++ (List.range t).flatMap fun j => B j ++ Y j).rtake m := by
+      rw [rtake_append, hzt, hB t (by omega)]
     simp only [flatMap_range_succ]
     refine ⟨?_, fun T => ?_⟩
-    · rw [← List.append_assoc, ← List.append_assoc, lastN_splice _ _ _ hcl, lastN_append, ih1,
-        ← lastN_append, List.append_assoc]
+    · rw [← List.append_assoc, ← List.append_assoc, rtake_splice _ _ _ hcl, rtake_append, ih1,
+        ← rtake_append, List.append_assoc]
     · have e1 : c ++ ((List.range t).flatMap (fun j => B j ++ Y j) ++ (B t ++ Y t)) ++ T =
           (c ++ (List.range t).flatMap fun j => B j ++ Y j) ++ B t ++ (Y t ++ T) := by
         simp only [List.append_assoc]
@@ -1260,9 +1263,9 @@ private theorem petal_head {m : ℕ} {P : List.Vector α m → List (Option α)}
     simp [h]
 
 omit [Fintype α] [DecidableEq α] in
-private theorem lastN_map {β : Type*} (f : α → β) (m : ℕ) (L : List α) :
-    lastN m (L.map f) = (lastN m L).map f := by
-  simp [lastN, List.map_drop]
+private theorem rtake_map {β : Type*} (f : α → β) (m : ℕ) (L : List α) :
+    (L.map f).rtake m = (L.rtake m).map f := by
+  simp [List.rtake, List.map_drop]
 
 omit [Fintype α] [DecidableEq α] in
 private theorem windows_map {β : Type*} (f : α → β) (m : ℕ) (L : List α) :
@@ -1325,9 +1328,9 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
   have hVdb : IsDeBruijn (m + 1) (v.rotate (q ⟨0, hS⟩ + m)) :=
     (isDeBruijn_rotate_iff hvne _).2 hv
   generalize hVdef : v.rotate (q ⟨0, hS⟩ + m) = V at hVne hVlen hVdb
-  have hclen : (lastN m (rep m V)).length = m := length_lastN_rep hVne
-  have hcl : lastN m (lastN m (rep m V) ++ V) = lastN m (rep m V) := lastN_rep_closed hVne
-  generalize hcdef : lastN m (rep m V) = c at hclen hcl
+  have hclen : ((rep m V).rtake m).length = m := length_rtake_rep hVne
+  have hcl : ((rep m V).rtake m ++ V).rtake m = (rep m V).rtake m := rtake_rep_closed hVne
+  generalize hcdef : (rep m V).rtake m = c at hclen hcl
   -- unit boundaries
   let d : ℕ → ℕ := fun j =>
     if h : j < Fintype.card α ^ m then q ⟨j, h⟩ - q ⟨0, hS⟩ else v.length
@@ -1385,9 +1388,9 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
     omega
   -- vertices
   have hvert : ∀ j (hj : j < Fintype.card α ^ m),
-      lastN m (c ++ V.take (d j)) = (g ⟨j, hj⟩).toList := by
+      (c ++ V.take (d j)).rtake m = (g ⟨j, hj⟩).toList := by
     intro j hj
-    rw [lastN_closed_take hVne hclen hcl (by rw [hVlen]; exact (hdlt j hj).le), hVlen, ← hVdef,
+    rw [rtake_closed_take hVne hclen hcl (by rw [hVlen]; exact (hdlt j hj).le), hVlen, ← hVdef,
       cyclicWindow_rotate, ← hq3 ⟨j, hj⟩]
     have hge := hqge ⟨j, hj⟩
     have hNm : m ≤ v.length * m := Nat.le_mul_of_pos_left m hNpos
@@ -1405,11 +1408,11 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
     intro t
     simp [Y', List.map_flatMap]
   have hz : ∀ j < Fintype.card α ^ m,
-      lastN m (c.map some ++ (List.range j).flatMap Y') = z j := by
+      (c.map some ++ (List.range j).flatMap Y').rtake m = z j := by
     intro j hj
-    rw [hY'flat, ← List.map_append, lastN_map, htel j hj.le, hvert j hj]
+    rw [hY'flat, ← List.map_append, rtake_map, htel j hj.le, hvert j hj]
     simp [z, hj, emb]
-  have hB : ∀ j < Fintype.card α ^ m, lastN m (z j ++ B j) = z j := by
+  have hB : ∀ j < Fintype.card α ^ m, (z j ++ B j).rtake m = z j := by
     intro j hj
     simp only [z, B, hj, dite_true]
     exact hP.closed _
@@ -1421,8 +1424,8 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
   rw [hVflat] at hcl'
   generalize hwdef : (List.range (Fintype.card α ^ m)).flatMap (fun j => B j ++ Y' j) = w
     at hwin' hcl'
-  have hclw : lastN m (c.map some ++ w) = c.map some := by
-    rw [hcl', ← List.map_append, lastN_map, hcl]
+  have hclw : (c.map some ++ w).rtake m = c.map some := by
+    rw [hcl', ← List.map_append, rtake_map, hcl]
   -- the old windows
   obtain ⟨-, hVnd, hVall⟩ := (isDeBruijn_iff_windows hVne hclen hcl).1 hVdb
   rw [← List.map_append, windows_map] at hwin'
