@@ -367,10 +367,11 @@ private theorem condExp_column_given_array {F : Type*} [NormedAddCommGroup F] [N
         Measurable.of_comap_le le_rfl
       exact (hgm.comp ((measurable_pi_apply j).comp hA')).stronglyMeasurable.aestronglyMeasurable
 
-/-- **Posterior mean given the whole array.** Conditioning on the **whole matched
-array**, not just column `j`, gives the shared score of that column. The other observations
-disappear by the product law, even though views of a single observation need not be independent.
-Together with `fittedScores_col` this is the matrix formula `Wᵀ (WWᵀ + Ψ)⁻¹ X` at fixed
+/-- **Posterior mean given the whole array.** Let `Σ = WWᵀ + diag(ψ)` and let `X` be the observed
+array with columns `xⱼ = Wzⱼ + εⱼ`. Conditioning `zⱼ` on the **whole matched array**, not just
+column `j`, gives `E[zⱼ | X] = WᵀΣ⁻¹xⱼ`, the shared score of that column, almost surely. The other
+observations disappear by the product law, even though views of a single observation need not be
+independent. Together with `fittedScores_col` this is the matrix formula `WᵀΣ⁻¹X` at fixed
 parameters. -/
 theorem condExp_given_array {n : ℕ} (j : Fin n) :
     let A := fun (u : Fin n → EuclideanSpace ℝ (Fin q) × EuclideanSpace ℝ (Fin d)) i =>
@@ -441,8 +442,8 @@ private theorem integral_sq_sub_multivariateGaussian {μ : EuclideanSpace ℝ (F
   ring
 
 /-- **Closed form of the EM objective.** Let `Σ = WWᵀ + diag(ψ)`, `A = WᵀΣ⁻¹`, `V = I − AW` and
-`M = AX` for the current parameters, and let `W'` and `ψ'` be the candidate's. Then the expected
-criterion is
+`M = AX` for the current parameters, and let `W'` and `ψ'` be the loadings and variances of the
+candidate `p`. Then the expected criterion is
 `−½ [n ∑ᵢ log ψ'ᵢ + ∑ⱼ (∑ᵢ ((X − W'M)ᵢⱼ² + (W'VW'ᵀ)ᵢᵢ)/ψ'ᵢ + ∑ₖ (Mₖⱼ² + Vₖₖ))]`
 minus `λ ∑ᵢₖ |W'ᵢₖ|`. The posterior covariance `V` enters once per column, the penalty once. -/
 theorem emObjective_eq {n : ℕ} (p : Model T d q) (lam : NNReal) (X : Matrix (Fin d) (Fin n) ℝ) :
