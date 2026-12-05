@@ -209,7 +209,7 @@ private theorem exists_list_transvec_mul_mul_list_transvec_eq_diagonal_length
   simpa using exists_list_transvec_mul_mul_list_transvec_eq_diagonal_length_aux
     (Fin (Fintype.card n)) (reindexAlgEquiv 𝕜 𝕜 e M)
 
-/-- **Every square matrix over a field is `L * D * L'` with at most `N²` transvections.** Let `𝕜` be
+/-- **Every square matrix over a field is `L · D · L'` with at most `N²` transvections.** Let `𝕜` be
 a field and `n` a finite type of cardinality `N`. Every matrix `M : Matrix n n 𝕜` is a product
 `M = t₁ ⋯ tₖ * diagonal D * t'₁ ⋯ t'ₗ`, where `D : n → 𝕜` gives a diagonal matrix and each
 `tᵢ` and `t'ⱼ` is a transvection, the identity matrix plus one entry `c ∈ 𝕜` at an off-diagonal

@@ -36,13 +36,13 @@ import MathlibExt.LinearAlgebra.Matrix.TransvectionLength
 # A cyclic `𝔽₂`-linear permutation of `GF(2ⁿ)` made of few transvections
 
 Problem 7.1 of Nielsen and Chuang, *Quantum Computation and Quantum Information* (Cambridge
-University Press, 2000, p. 346), asks for efficient circuits, of `O(poly(n))` gates, that cyclically
-permute all the diagonal entries of a `2ⁿ × 2ⁿ` diagonal density matrix except its `|0ⁿ⟩⟨0ⁿ|`
-entry. Axiomatic AI's AxQM states as its affirmative answer that for `n ≥ 2` some `𝔽₂`-linear
-permutation of the finite field `GF(2ⁿ)` fixes `0`, permutes the `2ⁿ − 1` nonzero elements in one
-cycle and, in some basis, has as its matrix a product of at most `2n²` transvections. This file
-proves it. A transvection over `𝔽₂` acts on coordinate vectors as the identity or as a
-controlled-NOT gate, so such a product is a circuit of controlled-NOT gates.
+University Press, 2000, p. 346), asks whether one can construct efficient circuits, of only
+`O(poly(n))` gates, that cyclically permute all the diagonal entries of a `2ⁿ × 2ⁿ` diagonal density
+matrix except its `|0ⁿ⟩⟨0ⁿ|` entry. Axiomatic AI's AxQM states as its affirmative answer that for
+`n ≥ 2` some `𝔽₂`-linear permutation of the finite field `GF(2ⁿ)` fixes `0`, permutes the `2ⁿ − 1`
+nonzero elements in one cycle and, in some basis, has as its matrix a product of at most `2n²`
+transvections. This file proves it. A transvection over `𝔽₂` acts on coordinate vectors as the
+identity or as a controlled-NOT gate, so such a product is a circuit of controlled-NOT gates.
 
 The multiplicative group of `GF(2ⁿ)` is cyclic of order `2ⁿ − 1`. Multiplication by a generator
 `g` is `𝔽₂`-linear and fixes `0`, and for `n ≥ 2` it permutes the `2ⁿ − 1 ≥ 3` nonzero elements in
@@ -79,9 +79,9 @@ A transvection over `𝔽₂` acts on coordinate vectors as the identity or as a
 the transvections of `T`, applied from the last to the first, form a circuit of at most `2n²`
 controlled-NOT gates that maps the coordinates of each `x` in the basis `b` to those of `L x`.
 
-Nielsen and Chuang's Problem 7.1 asks for efficient circuits, of `O(poly(n))` gates, that cyclically
-permute all the diagonal entries of a `2ⁿ × 2ⁿ` diagonal density matrix except its `|0ⁿ⟩⟨0ⁿ|`
-entry.
+Nielsen and Chuang's Problem 7.1 asks whether one can construct efficient circuits, of only
+`O(poly(n))` gates, that cyclically permute all the diagonal entries of a `2ⁿ × 2ⁿ` diagonal density
+matrix except its `|0ⁿ⟩⟨0ⁿ|` entry.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
 University Press, 2000, Problem 7.1, p. 346; formalized by Axiomatic AI as

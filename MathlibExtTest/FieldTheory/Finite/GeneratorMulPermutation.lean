@@ -14,12 +14,13 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for the cyclic linear permutation of `GF(2ⁿ)`
 
-For `n = 2`, in the coordinates of the basis `1, ω` of `GF(4)`, where `ω² = ω + 1`, multiplication
-by the generator `ω` has the matrix `!![0, 1; 1, 1]`, the companion matrix of `X² + X + 1`. It fixes
-`0`, permutes the three nonzero vectors of `𝔽₂²` in one cycle, and is the product of two
-transvections, that is, a circuit of two controlled-NOT gates. The theorem gives, for `GF(4)`
-itself, a list of at most `8` transvections. The hypothesis `2 ≤ n` cannot be dropped: `GF(2)` has
-a single nonzero element, so no `𝔽₂`-linear permutation of it is a cycle.
+As an illustration for `n = 2`: in the basis `1, ω` of `GF(4)`, where `ω² = ω + 1`, multiplication
+by the generator `ω` has the matrix `!![0, 1; 1, 1]`, the companion matrix of `X² + X + 1`; the
+tests check this matrix, which they do not derive from `GaloisField 2 2`. It fixes `0`, permutes the
+three nonzero vectors of `𝔽₂²` in one cycle, and is the product of two transvections, that is, a
+circuit of two controlled-NOT gates. The theorem gives, for `GaloisField 2 2` itself, a list of at
+most `8` transvections. The hypothesis `2 ≤ n` cannot be dropped: `GF(2)` has a single nonzero
+element, so no `𝔽₂`-linear permutation of it is a cycle.
 -/
 
 open Matrix Matrix.TransvectionStruct
@@ -27,7 +28,8 @@ open MathlibExt.FieldTheory.Finite.GeneratorMulPermutation
 
 namespace MathlibExtTest.FieldTheory.Finite.GeneratorMulPermutation
 
-/-- Multiplication by `ω` on `GF(4)`, in the coordinates of the basis `1, ω`. -/
+/-- As an illustration, the matrix of multiplication by `ω` in the basis `1, ω` of `GF(4)`, where
+`ω² = ω + 1`; it is not derived from `GaloisField 2 2` here. -/
 private def omegaMatrix : Matrix (Fin 2) (Fin 2) (ZMod 2) := !![0, 1; 1, 1]
 
 -- Two controlled-NOT gates, computed entry by entry.
