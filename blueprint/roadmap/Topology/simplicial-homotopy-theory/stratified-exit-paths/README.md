@@ -12,3 +12,4 @@ The exit-path simplicial set retains the direction in which paths leave strata. 
 - [The exit-path inner fibration](exit-path-inner-fibration.md)
 - [Constructible sheaves and singular shape](constructible-sheaf-inputs/README.md)
 - [The exit-path section presheaf and its cone-chart calculation](exit-section-comparison/README.md)
+- [Fixed-chain descent for exit paths](fixed-chain-descent/README.md)
