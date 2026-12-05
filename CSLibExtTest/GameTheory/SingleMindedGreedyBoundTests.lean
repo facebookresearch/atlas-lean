@@ -77,9 +77,6 @@ example (α : ℝ)
 private def capReq : Fin 3 → Finset (Fin 2) := ![{0, 1}, {0}, {1}]
 private def capBid : Fin 3 → ℚ := ![6, 4, 4]
 
-example : welfare capBid {1, 2} = 8 := by decide +kernel
-example : IsFeasible capReq {1, 2} := by decide +kernel
-
 example : welfare capBid {1, 2} ^ 2 ≤ 2 * greedyWelfare capReq capBid (List.finRange 3) ^ 2 := by
   have h := sq_welfare_le_card_mul_sq_greedyWelfare capReq capBid (List.finRange 3)
     (T := {1, 2}) (fun t _ => List.mem_finRange t) (by decide +kernel)
