@@ -300,7 +300,6 @@ private theorem side_norm_le (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : �
     (hs : s = R ∨ s = -R) :
     ‖∫ y : ℝ in (0 : ℝ)..-R, lorentzDiff ω₀ Δ β (↑s + ↑y * I)‖
       ≤ R * (2 * ((Δ : ℝ) / Real.pi) / (R - |ω₀|) ^ 2) := by
-  have hδ : 0 < (Δ : ℝ) := by exact_mod_cast hΔ
   have hR0 : 0 < R := lt_of_le_of_lt (abs_nonneg ω₀) hR
   have hnum : 0 ≤ 2 * ((Δ : ℝ) / Real.pi) := by positivity
   have hC : ∀ y ∈ Set.uIoc 0 (-R),
@@ -404,7 +403,6 @@ private theorem bottom_tendsto (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β :
     (hβ1 : ∀ w : ℂ, w.im ≤ 0 → ‖β w‖ ≤ 1) :
     Tendsto (fun R : ℝ => ∫ x : ℝ in -R..R, lorentzDiff ω₀ Δ β (↑x - ↑R * I))
       atTop (𝓝 0) := by
-  have hδ : 0 < (Δ : ℝ) := by exact_mod_cast hΔ
   refine squeeze_zero_norm'
     (a := fun R : ℝ => 2 * R * (2 * ((Δ : ℝ) / Real.pi) / (R - (Δ : ℝ)) ^ 2)) ?_ ?_
   · filter_upwards [eventually_gt_atTop (Δ : ℝ)] with R hR
@@ -422,7 +420,6 @@ private theorem side_tendsto (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : �
     (hs : ∀ R, s R = R ∨ s R = -R) :
     Tendsto (fun R : ℝ => ∫ y : ℝ in (0 : ℝ)..-R, lorentzDiff ω₀ Δ β (↑(s R) + ↑y * I))
       atTop (𝓝 0) := by
-  have hδ : 0 < (Δ : ℝ) := by exact_mod_cast hΔ
   refine squeeze_zero_norm'
     (a := fun R : ℝ => R * (2 * ((Δ : ℝ) / Real.pi) / (R - |ω₀|) ^ 2)) ?_ ?_
   · filter_upwards [eventually_gt_atTop |ω₀|] with R hR
