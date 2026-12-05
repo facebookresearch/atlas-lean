@@ -23,6 +23,7 @@ problem Recognition: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,11 +67,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
@@ -80,8 +79,9 @@ abbrev TwoDirRecognitionInstance := ℕ × List (ℕ × ℕ)
 def Graph (i : TwoDirRecognitionInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2
 
-/-- A segment with distinct endpoints that is horizontal (equal y-coordinates) or vertical (equal
-x-coordinates). -/
+/-- A segment whose two endpoints, points with integer coordinates (each integer `p - q` encoded
+by a pair `(p, q)` of naturals), are distinct points, and that is horizontal (equal
+y-coordinates) or vertical (equal x-coordinates). -/
 def IsAxisSegment (σ : Seg) : Prop :=
   toPoint σ.1 ≠ toPoint σ.2 ∧ ((toPoint σ.1).2 = (toPoint σ.2).2 ∨ (toPoint σ.1).1 = (toPoint σ.2).1)
 
@@ -109,12 +109,18 @@ noncomputable def twoDirRecognitionDec :
   | some i => decide (WellFormed i ∧ TwoDirRecognitionFeasible i)
   | none => false
 
-/-- **RECOGNITION OF 2-DIR GRAPHS is NP-complete.** Source: Kratochvíl and Matoušek (1989),
-Theorem 1; Kratochvíl (1994); ISGCI, class "2-DIR". -/
-public theorem_wanted twoDirRecognition_npComplete :
-    twoDirRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoDirRecognitionDec
+/-- **RECOGNITION OF 2-DIR GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoDirRecognition_mem_NP :
+    twoDirRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RECOGNITION OF 2-DIR GRAPHS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Kratochvíl and Matoušek (1989), Theorem 1; Kratochvíl
+(1994); ISGCI, class "2-DIR". -/
+public theorem_wanted satDec_polyManyOneRed_twoDirRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoDirRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition

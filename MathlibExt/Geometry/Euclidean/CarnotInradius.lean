@@ -57,6 +57,25 @@ private theorem orth_eq_aux
     rw [hw2, inner_smul_left, hnn]; simp
   rw [← hcoeff]; exact hw2
 
+/-- In a real inner product space of dimension 2, let `p` and `q` be vectors with `‖p‖ = ‖q‖`
+and `q - p ≠ 0`, and let `n` be a unit vector with `⟪q - p, n⟫ = 0` and `⟪p, n⟫ = -s`.
+Then `p + q = (-2 * s) • n`. -/
+private theorem add_eq_smul_of_norm_eq
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [Fact (Module.finrank ℝ V = 2)]
+    (p q n : V) (s : ℝ) (hpq : ‖p‖ = ‖q‖) (hne : q - p ≠ 0) (hn : ‖n‖ = 1)
+    (hperp : inner (𝕜 := ℝ) (q - p) n = 0) (hp : inner (𝕜 := ℝ) p n = -s) :
+    p + q = (-2 * s) • n := by
+  have hsum_perp : inner (𝕜 := ℝ) (q - p) (p + q) = 0 := by
+    rw [real_inner_comm, add_comm p q]
+    exact (real_inner_add_sub_eq_zero_iff q p).mpr hpq.symm
+  have hq : inner (𝕜 := ℝ) q n = -s := by
+    rw [inner_sub_left, hp] at hperp
+    linarith
+  calc p + q = (inner (𝕜 := ℝ) (p + q) n) • n :=
+        orth_eq_aux (q - p) n hne hn hperp (p + q) hsum_perp
+    _ = (-2 * s) • n := by rw [inner_add_left, hp, hq]; congr 1; ring
+
 private theorem gram_aux
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [Fact (Module.finrank ℝ V = 2)]
@@ -275,47 +294,14 @@ theorem carnot_inradius_circumradius_general
   have hb_nBC : inner (𝕜 := ℝ) b nBC = -x := by
     have h1 : x = -inner (𝕜 := ℝ) b nBC := by rw [hx, hOB, inner_neg_left]
     linarith
-  have hc_nBC : inner (𝕜 := ℝ) c nBC = -x := by
-    have h1 : inner (𝕜 := ℝ) (c - b) nBC = 0 := hu_def ▸ hubc
-    rw [inner_sub_left] at h1
-    rw [hb_nBC] at h1
-    linarith
-  have hbc_nBC : inner (𝕜 := ℝ) (b + c) nBC = -2 * x := by
-    rw [inner_add_left, hb_nBC, hc_nBC]; ring
-  have chord1 : b + c = (-2 * x) • nBC := by
-    have hwc : inner (𝕜 := ℝ) u (b + c) = 0 := by
-      rw [hu_def, inner_sub_left, inner_add_right, inner_add_right]
-      rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
-      rw [real_inner_comm c b, real_inner_comm b c]
-      rw [hcR, hbR]; ring
-    have hdecomp := orth_eq_aux u nBC hu_ne hnBC_unit hubc (b + c) hwc
-    rw [show inner (𝕜 := ℝ) (b + c) nBC = -2 * x from hbc_nBC] at hdecomp
-    exact hdecomp
-  have hca_nCA : inner (𝕜 := ℝ) a nCA = -y := by
-    have h0 : inner (𝕜 := ℝ) (a - c) nCA = 0 := by
-      have h1 : a - c = A -ᵥ C := hACa
-      rw [h1]; exact hnCA_perp
-    have h1 : y = -inner (𝕜 := ℝ) c nCA := by rw [hy, hOC, inner_neg_left]
-    have h2 : inner (𝕜 := ℝ) (a - c) nCA = inner (𝕜 := ℝ) a nCA - inner (𝕜 := ℝ) c nCA :=
-        inner_sub_left _ _ _
-    rw [h0] at h2
-    linarith
+  have chord1 : b + c = (-2 * x) • nBC :=
+    add_eq_smul_of_norm_eq b c nBC x (hbR.trans hcR.symm) hu_ne hnBC_unit hubc hb_nBC
   have hc_nCA : inner (𝕜 := ℝ) c nCA = -y := by
     have h1 : y = -inner (𝕜 := ℝ) c nCA := by rw [hy, hOC, inner_neg_left]
     linarith
-  have hca2_nCA : inner (𝕜 := ℝ) (c + a) nCA = -2 * y := by
-    rw [inner_add_left, hc_nCA, hca_nCA]; ring
   have chord2 : c + a = (-2 * y) • nCA := by
-    have hwc : inner (𝕜 := ℝ) (v - u) (c + a) = 0 := by
-      have h1 : v - u = a - c := hvu_ac
-      rw [h1, inner_sub_left, inner_add_right, inner_add_right]
-      rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
-      rw [real_inner_comm a c, real_inner_comm c a]
-      rw [haR, hcR]; ring
-    have hperp : inner (𝕜 := ℝ) (v - u) nCA = 0 := hvCA
-    have hdecomp := orth_eq_aux (v - u) nCA hvu_ne hnCA_unit hperp (c + a) hwc
-    rw [show inner (𝕜 := ℝ) (c + a) nCA = -2 * y from hca2_nCA] at hdecomp
-    exact hdecomp
+    rw [hvu_ac] at hvCA hvu_ne
+    exact add_eq_smul_of_norm_eq c a nCA y (hcR.trans haR.symm) hvu_ne hnCA_unit hvCA hc_nCA
   have hab_nAB : inner (𝕜 := ℝ) a nAB = -z := by
     have h1 : z = -inner (𝕜 := ℝ) a nAB := by rw [hz, hOA, inner_neg_left]
     linarith
@@ -324,17 +310,9 @@ theorem carnot_inradius_circumradius_general
     rw [inner_sub_left] at h0
     rw [hab_nAB] at h0
     linarith
-  have hab2_nAB : inner (𝕜 := ℝ) (a + b) nAB = -2 * z := by
-    rw [inner_add_left, hab_nAB, hb_nAB]; ring
   have chord3 : a + b = (-2 * z) • nAB := by
-    have hwc : inner (𝕜 := ℝ) v (a + b) = 0 := by
-      rw [hv_def, inner_sub_left, inner_add_right, inner_add_right]
-      rw [real_inner_self_eq_norm_sq, real_inner_self_eq_norm_sq]
-      rw [real_inner_comm a b, real_inner_comm b a]
-      rw [haR, hbR]; ring
-    have hdecomp := orth_eq_aux v nAB hv_ne hnAB_unit hvAB0 (a + b) hwc
-    rw [show inner (𝕜 := ℝ) (a + b) nAB = -2 * z from hab2_nAB] at hdecomp
-    exact hdecomp
+    rw [add_comm a b]
+    exact add_eq_smul_of_norm_eq b a nAB z (hbR.trans haR.symm) hv_ne hnAB_unit hvAB0 hb_nAB
   have hbc_norm : ‖b + c‖ ^ 2 = 4 * x ^ 2 := by
     rw [chord1, norm_smul, hnBC_unit, mul_one, Real.norm_eq_abs, sq_abs]
     ring
