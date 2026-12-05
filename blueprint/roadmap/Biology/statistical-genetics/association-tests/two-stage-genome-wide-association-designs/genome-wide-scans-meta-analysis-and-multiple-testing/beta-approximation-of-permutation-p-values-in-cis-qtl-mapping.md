@@ -16,7 +16,9 @@ The fitted $n$ estimates the effective number of independent cis tests and $k$ s
 
 For $U_1, \dots, U_L$ independent uniforms, $\Pr(\min_i U_i > p) = (1-p)^L$, so the minimum has density $L(1-p)^{L-1}$, the $\mathrm{Beta}(1, L)$ law; more generally the $j$-th order statistic of $L$ uniforms is $\mathrm{Beta}(j, L - j + 1)$. Treating $k$ and $n$ as free parameters lets the family absorb the dependence among tests caused by LD and the discreteness of genotypes. The log-likelihood is that of $R$ independent $\mathrm{Beta}(k, n)$ observations. In the Geuvadis European data the fitted $n$ was consistently smaller than the number of cis variants, a one-sample Kolmogorov–Smirnov test rejected the beta fit for only 2 of 13,703 genes, and the beta approximation with 500 permutations recovered the reference 5% FDR eQTL set as accurately as direct permutation with 1,000; the smallest adjusted p-value estimated was of order $10^{-128}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Monte Carlo permutation p-value](../../../../../Probability/hypothesis-testing/permutation-tests/monte-carlo-permutation-pvalue.md)
 
