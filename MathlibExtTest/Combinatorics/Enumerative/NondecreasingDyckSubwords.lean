@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.NondecreasingDyckSubwords
 import Mathlib.Tactic.LinearCombination
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 /-!
 # Tests for subwords in non-decreasing Dyck paths
@@ -298,4 +299,99 @@ example : nondecreasingDyckSubwordTotal [D, U, U] 5 = 25 := by
 example : nondecreasingDyckSubwordTotal [D, U, U] 5 = 25 := by
   have h := nondecreasingDyck_subword_DUU.2.2 5 (by decide)
   norm_num [Nat.fib, lucasNumber] at h
+  omega
+
+-- A longer up run still has exactly one factor UUUD, ending at its first down step.
+example : dyckSubwordCount [U, U, U, D] [U, U, U, U, D, D, D, D] = 1 := by decide
+
+-- At semilength three, the only path with one marked occurrence is the pyramid.
+example : (PowerSeries.coeff 3 (nondecreasingDyckSubwordBivariateGF [U, U, U, D])).coeff 1 = 1 := by
+  rw [markedCoeff _ _ _ (by decide)]
+  exact_mod_cast (show (((nondecreasingDyckWords 3).filter fun p =>
+    1 = dyckSubwordCount [U, U, U, D] p.val.toList).card) = 1 from by decide +kernel)
+
+-- Check the first allowed index and a later index, beyond the numerator terms.
+example : nondecreasingDyckSubwordTotal [U, U, U, D] 3 = 1 ∧
+    nondecreasingDyckSubwordTotal [U, U, U, D] 7 = 191 := by
+  have h₃ := nondecreasingDyck_subword_UUUD.2.2 3 (by decide)
+  have h₇ := nondecreasingDyck_subword_UUUD.2.2 7 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h₃ h₇
+  omega
+
+-- A long ascent contributes at most one occurrence; a new ascent after a down step can add one.
+example : dyckSubwordCount [U, U, D] [U, U, U, D, D, D] = 1 ∧
+    dyckSubwordCount [U, U, D] [U, U, D, U, U, D, D, D] = 2 ∧
+    dyckSubwordCount [U, U, D] [U, D, U, D, U, D] = 0 := by decide
+
+-- Check the first nonzero total and a further coefficient directly from the path model.
+example : nondecreasingDyckSubwordTotal [U, U, D] 2 = 1 ∧
+    nondecreasingDyckSubwordTotal [U, U, D] 4 = 14 := by decide +kernel
+
+/-! ### UDD: marking a terminal unit descent and counting disjoint occurrences -/
+
+example : dyckSubwordCount [U, D, D] [U, U, D, U, D, D] = 1 ∧
+    dyckSubwordCount [U, D, D] [U, U, D, D, U, U, D, D] = 2 := by decide
+
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [U, D, D])).coeff 2 = 2 := by
+  rw [markedCoeff _ 4 2 (by decide)]
+  decide +kernel
+
+-- The specialization at y = 0 has exactly one path at each positive semilength.
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [U, D, D])).coeff 0 = 1 := by
+  let x : PowerSeries ℤ := PowerSeries.X
+  let evalZero := PowerSeries.map (Polynomial.evalRingHom (0 : ℤ))
+  let t := evalZero (nondecreasingDyckSubwordBivariateGF [U, D, D])
+  have h : ((1 - 3 * x + x ^ 2 * 2) * (1 - 2 * x + x ^ 2)) * t =
+      (1 - x) * (1 - 2 * x) * (1 - x) * x := by
+    simpa [evalZero, t, x, PowerSeries.map_X, PowerSeries.map_C, map_ofNat] using
+      congrArg evalZero nondecreasingDyck_subword_UDD.1
+  have hne : (1 - x) ^ 2 * (1 - 2 * x) ≠ 0 := by
+    intro e
+    have c := congrArg PowerSeries.constantCoeff e
+    simp [x] at c
+  have h' : (1 - x) * t = x := by
+    apply mul_left_cancel₀ hne
+    linear_combination h
+  have c (n : ℕ) : PowerSeries.coeff n t =
+      (PowerSeries.coeff n (nondecreasingDyckSubwordBivariateGF [U, D, D])).coeff 0 := by
+    change PowerSeries.coeff n (PowerSeries.map (Polynomial.evalRingHom (0 : ℤ))
+      (nondecreasingDyckSubwordBivariateGF [U, D, D])) = _
+    rw [PowerSeries.coeff_map, Polynomial.coeff_zero_eq_eval_zero]
+    rfl
+  have c₃ : PowerSeries.coeff 3 t = 1 := by
+    rw [c, markedCoeff _ 3 0 (by decide)]
+    decide +kernel
+  have e : t - x * t = x := by linear_combination h'
+  have f := congrArg (PowerSeries.coeff 4) e
+  norm_num [x, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_X, c₃] at f
+  rw [← c]
+  omega
+
+example : nondecreasingDyckSubwordTotal [U, D, D] 0 = 0 ∧
+    nondecreasingDyckSubwordTotal [U, D, D] 1 = 0 ∧
+    nondecreasingDyckSubwordTotal [U, D, D] 2 = 1 := by decide +kernel
+
+-- The total-series numerator still contributes at semilength four.
+example : nondecreasingDyckSubwordTotal [U, D, D] 4 = 14 := by
+  let x : PowerSeries ℤ := PowerSeries.X
+  let t := nondecreasingDyckSubwordTotalGF [U, D, D]
+  have h : t - x * (8 * t) + x * (x * (23 * t)) - x * (x * (x * (28 * t))) +
+      x * (x * (x * (x * (13 * t)))) - x * (x * (x * (x * (x * (2 * t))))) =
+      x ^ 2 - 4 * x ^ 3 + 5 * x ^ 4 - 3 * x ^ 5 + x ^ 6 := by
+    linear_combination nondecreasingDyck_subword_UDD.2.1
+  have c₀ : nondecreasingDyckSubwordTotal [U, D, D] 0 = 0 := by decide +kernel
+  have c₁ : nondecreasingDyckSubwordTotal [U, D, D] 1 = 0 := by decide +kernel
+  have c₂ : nondecreasingDyckSubwordTotal [U, D, D] 2 = 1 := by decide +kernel
+  have c₃ : nondecreasingDyckSubwordTotal [U, D, D] 3 = 4 := by decide +kernel
+  have e := congrArg (PowerSeries.coeff 4) h
+  norm_num [x, t, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_ofNat_mul,
+    PowerSeries.coeff_X_pow, nondecreasingDyckSubwordTotalGF, c₀, c₁, c₂, c₃] at e
+  omega
+
+-- The endpoint and a later index test the geometric correction as well as both even-index terms.
+example : nondecreasingDyckSubwordTotal [U, D, D] 2 = 1 ∧
+    nondecreasingDyckSubwordTotal [U, D, D] 5 = 45 := by
+  have h₂ := nondecreasingDyck_subword_UDD.2.2 2 (by decide)
+  have h₅ := nondecreasingDyck_subword_UDD.2.2 5 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h₂ h₅
   omega
