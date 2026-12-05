@@ -62,6 +62,7 @@ GWAS p-values) satisfies it.
 
 * `bhIndex_le_numBelow`, `le_bhIndex`: `bhIndex q p` is the largest qualifying `k`.
 * `card_bhRejections`: BH at level `q ≥ 0` rejects exactly `bhIndex q p` hypotheses.
+* `le_of_mem_bhRejections`: at a level `q ≥ 0`, every p-value that BH rejects is at most `q`.
 * `mem_bhRejections_iff_le_bhIndex_update`, `mem_bhRejections_iff_bhIndex_eq_update`: the
   leave-one-out characterisation of a rejection, via the index with the p-value replaced by `0`
   (Fithian–Lei 2020, Lemma 1).
@@ -137,6 +138,19 @@ theorem le_bhIndex {q : ℝ} {p : Fin m → ℝ} {k : ℕ} (hk : k ≤ m)
 theorem card_bhRejections {q : ℝ} (hq : 0 ≤ q) (p : Fin m → ℝ) :
     (bhRejections q p).card = bhIndex q p :=
   numBelow_stepUpIndex (c := fun k => q * (k : ℝ) / m) (fun _ _ h => by dsimp only; gcongr) p
+
+/-- **Benjamini–Hochberg rejects only p-values at most the level.** At a level `q ≥ 0`, every
+hypothesis `i` that the BH procedure rejects has p-value `p i ≤ q`: its threshold `q k / m`, at
+the step-up index `k ≤ m`, is at most `q`. So BH rejects a subset of the hypotheses that the
+uncorrected test at level `q` rejects. -/
+theorem le_of_mem_bhRejections {q : ℝ} (hq : 0 ≤ q) {p : Fin m → ℝ} {i : Fin m}
+    (hi : i ∈ bhRejections q p) : p i ≤ q := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast i.pos
+  have hk : (bhIndex q p : ℝ) ≤ m := by exact_mod_cast bhIndex_le q p
+  simp only [bhRejections, Finset.mem_filter, Finset.mem_univ, true_and] at hi
+  refine hi.trans ?_
+  rw [div_le_iff₀ hm]
+  exact mul_le_mul_of_nonneg_left hk hq
 
 private theorem threshold_mono {m k l : ℕ} {q : ℝ} (hq : 0 ≤ q) (hkl : k ≤ l) :
     q * (k : ℝ) / m ≤ q * (l : ℝ) / m := by
