@@ -19,7 +19,7 @@ B₁ = B₂ = ⋯ = B_m.").
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Equiv.Defs
@@ -52,8 +52,9 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the sizes `s(x₁), …, s(x_m)` of the elements of `X`, the sizes
-`s(y₁), …, s(y_m)` of the elements of `Y`, and the targets `B₁, …, B_m`. -/
+/-- An instance: the sizes `s(x₁), …, s(x_m)` of the elements of `X`, the sizes of the elements
+of `Y`, and the targets, as three lists. `WellFormed` requires the three lists to have the same
+length `m`, so that they are `s(y₁), …, s(y_m)` and `B₁, …, B_m`. -/
 abbrev NumericalMatchingWithTargetSumsInstance := List ℕ × List ℕ × List ℕ
 
 /-- Well-formedness of an instance: `X`, `Y` and the target vector all have `m` entries, and

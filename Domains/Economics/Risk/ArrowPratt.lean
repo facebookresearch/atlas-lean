@@ -44,11 +44,14 @@ namespace MathlibExt.Economics.Risk
 
 open Real
 
-/-- Arrow–Pratt coefficient of absolute risk aversion `A(x) = -u''(x) / u'(x)`. -/
+/-- Arrow–Pratt coefficient of absolute risk aversion `A(x) = -u''(x) / u'(x)`. A derivative that
+does not exist is taken to be `0`, and the quotient is `0` when `u'(x) = 0`. -/
 noncomputable def absoluteRiskAversion (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   -deriv (deriv u) x / deriv u x
 
-/-- Arrow–Pratt coefficient of relative risk aversion `R(x) = -x u''(x) / u'(x) = x A(x)`. -/
+/-- Arrow–Pratt coefficient of relative risk aversion `R(x) = -x u''(x) / u'(x) = x A(x)`. It uses
+the conventions of `absoluteRiskAversion`: a missing derivative is `0`, and the quotient is `0` when
+`u'(x) = 0`. -/
 noncomputable def relativeRiskAversion (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   x * absoluteRiskAversion u x
 
@@ -56,8 +59,10 @@ noncomputable def relativeRiskAversion (u : ℝ → ℝ) (x : ℝ) : ℝ :=
 noncomputable def caraUtility (a : ℝ) (x : ℝ) : ℝ :=
   -exp (-(a * x))
 
-/-- Constant relative risk aversion (CRRA, isoelastic) utility on wealth `x > 0`:
-`u(x) = x^(1-γ) / (1-γ)` for `γ ≠ 1` and `u(x) = log x` for `γ = 1`. -/
+/-- Constant relative risk aversion (CRRA, isoelastic) utility of wealth `x`:
+`u(x) = x^(1-γ) / (1-γ)` for `γ ≠ 1` and `u(x) = log x` for `γ = 1`. It is defined for every real
+`x`: at `x = 0` the conventions `log 0 = 0` and `0^y = 0` for `y ≠ 0` make it `0`, and for `x < 0`
+it uses `log x = log |x|` and `x^y = |x|^y cos(π y)`; the intended domain is `x > 0`. -/
 noncomputable def crraUtility (γ : ℝ) (x : ℝ) : ℝ :=
   if γ = 1 then log x else x ^ (1 - γ) / (1 - γ)
 
@@ -107,17 +112,9 @@ theorem relativeRiskAversion_crraUtility (γ : ℝ) {x : ℝ} (hx : 0 < x) :
       funext y
       simp [crraUtility]
     rw [hlog]
-    have hD1 : ∀ y : ℝ, 0 < y → deriv Real.log y = y⁻¹ := by
-      intro y hy
-      exact (Real.hasDerivAt_log (ne_of_gt hy)).deriv
-    have hD1x : deriv Real.log x = x⁻¹ := hD1 x hx
-    have heq : deriv Real.log =ᶠ[nhds x] fun y => y⁻¹ := by
-      have hmem : Set.Ioi (0:ℝ) ∈ nhds x := Ioi_mem_nhds hx
-      filter_upwards [hmem] with y hy
-      exact hD1 y (Set.mem_Ioi.mp hy)
+    have hD1x : deriv Real.log x = x⁻¹ := Real.deriv_log x
     have hD2x : deriv (deriv Real.log) x = -((x ^ 2)⁻¹) := by
-      rw [heq.deriv_eq]
-      exact (hasDerivAt_inv (ne_of_gt hx)).deriv
+      rw [Real.deriv_log', deriv_inv]
     rw [hD1x, hD2x, neg_neg]
     have hx0 : x ≠ 0 := ne_of_gt hx
     have hi0 : x⁻¹ ≠ 0 := inv_ne_zero hx0
@@ -130,30 +127,17 @@ theorem relativeRiskAversion_crraUtility (γ : ℝ) {x : ℝ} (hx : 0 < x) :
       funext y
       simp [crraUtility, hγ]
     rw [hcrra]
-    have hD1 : ∀ y : ℝ, 0 < y →
-        deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ)) y = y ^ (-γ) := by
-      intro y hy
-      have hpow : HasDerivAt (fun y : ℝ => y ^ (1 - γ))
-          ((1 - γ) * y ^ ((1 - γ) - 1)) y :=
-        Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt hy))
-      have hdiv := hpow.div_const (1 - γ)
-      have hval : ((1 - γ) * y ^ ((1 - γ) - 1)) / (1 - γ) = y ^ (-γ) := by
-        have hpow2 : (1 - γ : ℝ) - 1 = -γ := by ring
-        rw [hpow2]
-        exact mul_div_cancel_left₀ _ h1γ
-      have hder := hdiv.deriv
-      rwa [hval] at hder
+    have hD1 : deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ)) = fun y => y ^ (-γ) := by
+      funext y
+      rw [deriv_div_const, Real.deriv_rpow_const]
+      have hpow2 : (1 - γ : ℝ) - 1 = -γ := by ring
+      rw [hpow2]
+      exact mul_div_cancel_left₀ _ h1γ
     have hD1x : deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ)) x = x ^ (-γ) :=
-      hD1 x hx
-    have heq : deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ)) =ᶠ[nhds x]
-        fun y => y ^ (-γ) := by
-      have hmem : Set.Ioi (0:ℝ) ∈ nhds x := Ioi_mem_nhds hx
-      filter_upwards [hmem] with y hy
-      exact hD1 y (Set.mem_Ioi.mp hy)
+      congrFun hD1 x
     have hD2x : deriv (deriv (fun y : ℝ => y ^ (1 - γ) / (1 - γ))) x
         = -γ * x ^ ((-γ) - 1) := by
-      rw [heq.deriv_eq]
-      exact (Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt hx))).deriv
+      rw [hD1, Real.deriv_rpow_const]
     rw [hD1x, hD2x]
     have hx0 : x ≠ 0 := ne_of_gt hx
     have hE : x ^ (-γ) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hx _)

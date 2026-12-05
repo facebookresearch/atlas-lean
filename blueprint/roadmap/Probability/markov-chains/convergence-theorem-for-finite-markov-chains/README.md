@@ -21,8 +21,18 @@
 - [Transition probabilities of the identity chain](prob-identity.md)
 - [Powers of the identity chain are the identity matrix](mat-pow-identity.md)
 - [The identity Markov chain is not ergodic](not-is-ergodic-identity.md)
+- [Existence of a stationary distribution](exists-stationary.md)
+- [A stationary vector is invariant under repeated transition](vec-mul-pow-eq-self.md)
 - [Doeblin's argument](tv-dist-pow-le-of-minorization.md)
 - [The convergence theorem](exists-tv-dist-pow-le.md)
 - [Convergence of matrix powers to the stationary distribution](tendsto-pow-apply.md)
 - [Uniqueness of the stationary distribution of a primitive chain](stationary-unique.md)
 - [Stationary distribution of a primitive chain has full support](stationary-pos.md)
+- [Perron-Frobenius for primitive stochastic matrices](perron-frobenius-primitive.md)
+
+- [Geometric return tail for a finite irreducible Markov chain](geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
+- [Stationary law from a return cycle](stationary-law-from-a-return-cycle.md)
+- [Occupation strong law for a finite irreducible Markov chain](occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
+
+- [Bridge between finite-chain encodings](bridge-between-finite-chain-encodings.md)
+- [Harmonic vectors of a finite irreducible stochastic matrix are constant](exists-const-of-mul-vec-eq-self.md)

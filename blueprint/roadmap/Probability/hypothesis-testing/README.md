@@ -38,9 +38,11 @@ These procedures base inference on counts, ranks or random reassignments of the 
 - [Exact test for Hardy–Weinberg equilibrium](exact-test-for-hardy-weinberg-equilibrium/README.md)
 - [Mann–Whitney statistic and ROC area](mann-whitney-statistic-and-roc-area/README.md)
 - [Permutation tests](permutation-tests/README.md)
+- [Recursive independence testing](recursive-independence-testing/README.md)
 - [Split conformal prediction](split-conformal-prediction/README.md)
 - [Full conformal prediction](full-conformal-prediction/README.md)
 - [Conformalized quantile regression](conformalized-quantile-regression/README.md)
+- [Exact binomial tests and the Clopper–Pearson interval](exact-binomial-tests-and-the-clopper-pearson-int/README.md)
 - [Conformal prediction under covariate shift](conformal-prediction-under-covariate-shift/README.md)
 
 ## Other topics in hypothesis testing
@@ -49,3 +51,7 @@ Meta-analysis combines evidence from several studies and measures how much their
 
 - [Meta-analysis](meta-analysis/README.md)
 - [Large-deviation bound for the biased empirical MMD](measure-real-abs-mmd-biased-sub-mmd-gt-l.md)
+
+## Two-study moment estimator
+
+- [Untruncated moment estimator for two studies](moment-estimator-two.md)

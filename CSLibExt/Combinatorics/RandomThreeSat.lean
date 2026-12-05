@@ -46,6 +46,12 @@ bounded above. (Nonempty upper-cutoff sets are automatically unbounded
 above, and nonempty lower-cutoff sets unbounded below, by monotonicity.)
 The literature bounds in `WantedExt` supply the needed bounds as proof
 requests.
+
+## References
+
+- Optimization Problems, record 52a, "The complexity threshold of random 3-SAT",
+  cited above, for the canonical model.
+- OpenAI, [FixedClauseThreshold.lean, lines 21–40](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FixedClauseThreshold.lean#L21-L40), for the proper-clause counting model that the signed-support ratio can be compared with.
 -/
 
 /-- **3-clause.** A 3-clause on $n$ variables is a pair $(S, p)$ of a three-element set $S$ of
@@ -238,6 +244,24 @@ def clauseEquiv (n : ℕ) :
       simp [hi]
     rw [hfun]
 
+/-- **Random 3-SAT probability in the signed-support representation.** The canonical
+probability equals the real quotient of the number of satisfiable ordered $m$-tuples of
+signed three-element supports on $n$ variables by the number of all such tuples, using
+totalized division. A tuple is satisfiable if one assignment matches a sign on every support. -/
+theorem satProb_eq_card_ratio_signs (n m : ℕ) :
+    satProb n m =
+      let Signed := Σ s : {s : Finset (Fin n) // s.card = 3}, ↥s.val → Bool
+      (Fintype.card {F : Fin m → Signed // ∃ a : Fin n → Bool,
+        ∀ j, ∃ i : (F j).1.val, a i.val = (F j).2 i} : ℝ) /
+        (Fintype.card (Fin m → Signed) : ℝ) := by
+  let e := Equiv.piCongrRight (fun _ : Fin m => clauseEquiv n)
+  rw [satProb, Fintype.card_congr e]
+  congr 2
+  exact Fintype.card_congr (e.subtypeEquiv fun F => by
+    change Satisfiable F ↔ ∃ a : Fin n → Bool, ∀ j : Fin m,
+      ∃ i : (F j).val.1, a i.val = (F j).val.2 i.val
+    simp only [Satisfiable, clauseSat, Subtype.exists, exists_prop])
+
 theorem card_clause (n : ℕ) :
     Fintype.card (Clause n) = 8 * n.choose 3 := by
   rw [Fintype.card_congr (clauseEquiv n), Fintype.card_sigma]
@@ -261,16 +285,16 @@ theorem card_clause (n : ℕ) :
 
 The model's own `clauseSat`/`Satisfiable` are the finite counting model's
 native predicates. For interoperability with the library's SAT
-infrastructure, a clause converts to a canonical `Cslib.Logic.PL`
+infrastructure, a clause converts to a canonical `Cslib.Logic.LegacyPL`
 clause (literals as `(variable index, polarity)` pairs) and a formula to
-a canonical CNF formula; satisfiability agrees with `Cslib.Logic.PL.CNFSat`
+a canonical CNF formula; satisfiability agrees with `Cslib.Logic.LegacyPL.CNFSat`
 under the obvious extension of a finite assignment to all of `ℕ`. -/
 
 /-- **CNF clause of a random 3-SAT clause.** The CNF clause of a clause $c$ on $n$ variables is the
 list of literals $(i, b_i)$, one for each of the three variables $i$ of $c$ taken as a
 natural-number index, where $b_i$ is the polarity that $c$ prescribes for $i$; the literals are
 listed in some fixed order. -/
-noncomputable def toCNFClause {n : ℕ} (c : Clause n) : Cslib.Logic.PL.CNFClause :=
+noncomputable def toCNFClause {n : ℕ} (c : Clause n) : Cslib.Logic.LegacyPL.CNFClause :=
   c.1.1.toList.map (fun i => (i.val, c.1.2 i))
 
 /-- **Extension of an assignment by false.** An assignment $a$ of Boolean values to the variables
@@ -281,7 +305,7 @@ def extendAssign {n : ℕ} (a : Fin n → Bool) : ℕ → Bool :=
 
 theorem clauseSat_iff {n : ℕ} (a : Fin n → Bool) (c : Clause n) :
     clauseSat a c ↔
-      Cslib.Logic.PL.CNFClause.Satisfies (extendAssign a) (toCNFClause c) := by
+      Cslib.Logic.LegacyPL.CNFClause.Satisfies (extendAssign a) (toCNFClause c) := by
   constructor
   · rintro ⟨i, hi, hsat⟩
     refine ⟨(i.val, c.1.2 i),
@@ -311,7 +335,7 @@ of $c$, where $p_i$ is the polarity that $c$ prescribes at $i$. A CNF clause is 
 $A$ gives the variable of at least one of its literals that literal's polarity. -/
 theorem clauseSat_restrict_iff {n : ℕ} (A : ℕ → Bool) (c : Clause n) :
     clauseSat (fun i => A i.val) c ↔
-      Cslib.Logic.PL.CNFClause.Satisfies A (toCNFClause c) := by
+      Cslib.Logic.LegacyPL.CNFClause.Satisfies A (toCNFClause c) := by
   constructor
   · rintro ⟨i, hi, hsat⟩
     exact ⟨(i.val, c.1.2 i),
@@ -329,7 +353,7 @@ theorem clauseSat_restrict_iff {n : ℕ} (A : ℕ → Bool) (c : Clause n) :
 /-- **CNF formula of a random 3-SAT formula.** The CNF formula of a formula $F$ with $m$ clauses
 $F_0, \dots, F_{m-1}$ on $n$ variables is the list of the CNF clauses of $F_0, \dots, F_{m-1}$,
 in this order. -/
-noncomputable def toCNF {n m : ℕ} (F : Formula n m) : Cslib.Logic.PL.CNF :=
+noncomputable def toCNF {n m : ℕ} (F : Formula n m) : Cslib.Logic.LegacyPL.CNF :=
   (List.ofFn F).map toCNFClause
 
 /-- **Random 3-SAT satisfiability agrees with CNF satisfiability.** A formula $F$ with $m$ clauses
@@ -338,8 +362,8 @@ its three literals (variable index, polarity), is satisfiable as a CNF formula: 
 of truth values to all natural-number variable indices makes at least one literal of every
 clause true. -/
 theorem satisfiable_iff {n m : ℕ} (F : Formula n m) :
-    Satisfiable F ↔ Cslib.Logic.PL.CNFSat (toCNF F) := by
-  rw [Cslib.Logic.PL.cnfSat_iff_exists_satisfies]
+    Satisfiable F ↔ Cslib.Logic.LegacyPL.CNFSat (toCNF F) := by
+  rw [Cslib.Logic.LegacyPL.cnfSat_iff_exists_satisfies]
   constructor
   · rintro ⟨a, ha⟩
     refine ⟨extendAssign a, ?_⟩

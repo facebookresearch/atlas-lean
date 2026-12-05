@@ -123,7 +123,8 @@ private theorem two_mul_gaussianReal_inter_Ioi {A : Set ℝ} (hA : MeasurableSet
     ext x
     simp [hsym]
   have hIci : gaussianReal 0 1 (A ∩ Set.Ici 0) = gaussianReal 0 1 (A ∩ Set.Ioi 0) :=
-    measure_congr (EventuallyEqSet.inter (ae_eq_refl A) (Ioi_ae_eq_Ici' (measure_singleton 0)).symm)
+    measure_congr (EventuallyEqSet.inter (EventuallyEqSet.refl _ A)
+      (Ioi_ae_eq_Ici' (measure_singleton 0)).symm)
   rw [← measure_inter_add_sdiff A measurableSet_Iio, Set.sdiff_eq, Set.compl_Iio, hIio, hIci,
     two_mul]
 
@@ -135,8 +136,8 @@ theorem gaussianReal_map_max_zero_sq :
   rw [← gaussianReal_map_sq]
   have hsq : Measurable (fun x : ℝ => x ^ 2) := by fun_prop
   ext s hs
-  rw [Measure.map_apply (by fun_prop) hs, Measure.add_apply, Measure.smul_apply,
-    Measure.smul_apply, Measure.map_apply hsq hs, smul_eq_mul, smul_eq_mul]
+  rw [Measure.map_apply (by fun_prop) hs, add_apply, smul_apply,
+    smul_apply, Measure.map_apply hsq hs, smul_eq_mul, smul_eq_mul]
   have hpre : (fun x : ℝ => max x 0 ^ 2) ⁻¹' s =
       (Set.Iic 0 ∩ {_x | (0 : ℝ) ∈ s}) ∪ ((fun x : ℝ => x ^ 2) ⁻¹' s ∩ Set.Ioi 0) := by
     ext x

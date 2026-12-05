@@ -20,7 +20,7 @@ MAXIMUM INDEPENDENT SEQUENCE.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -96,7 +96,8 @@ noncomputable def independentSequenceDec :
   | none => false
 
 /-- **INDEPENDENT SEQUENCE is NP-complete.** Source: Halldórsson (2000), Section 2.1 and
-Proposition 2.3; Crescenzi and Kann, MAXIMUM INDEPENDENT SEQUENCE. -/
+Proposition 2.3 (its size-preservation claim fails; doubling the input and the threshold repairs
+the reduction); Crescenzi and Kann, MAXIMUM INDEPENDENT SEQUENCE. -/
 public theorem_wanted independentSequence_npComplete :
     independentSequenceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,

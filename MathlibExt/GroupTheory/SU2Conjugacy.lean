@@ -54,16 +54,14 @@ theorem su2_conj_to_diag (A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
   obtain ⟨α, β, hA, hnorm⟩ :=
     Matrix.exists_eq_of_mem_specialUnitaryGroup_fin_two A.val A.2
   by_cases hβ : β = 0
-  ·
-    have hα_norm : Complex.normSq α = 1 := by simp [hβ] at hnorm; exact hnorm
+  · have hα_norm : Complex.normSq α = 1 := by simp [hβ] at hnorm; exact hnorm
     have hz : α * starRingEnd ℂ α = 1 := by
       rw [Complex.mul_conj]; exact_mod_cast hα_norm
     have hA_diag : (A : Matrix (Fin 2) (Fin 2) ℂ) =
         !![α, (0 : ℂ); 0, starRingEnd ℂ α] := by
       rw [hA, hβ]; simp
     exact ⟨A, ⟨α, hz, hA_diag⟩, IsConj.refl A⟩
-  ·
-    have hβ_pos : Complex.normSq β > 0 := Complex.normSq_pos.mpr hβ
+  · have hβ_pos : Complex.normSq β > 0 := Complex.normSq_pos.mpr hβ
     have hα_lt : Complex.normSq α < 1 := by linarith
     have h_re_lt : α.re ^ 2 < 1 := by
       calc α.re ^ 2 ≤ Complex.normSq α := by
@@ -83,13 +81,13 @@ theorem su2_conj_to_diag (A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
       simp only [Matrix.specialUnitaryGroup, Submonoid.mem_inf, MonoidHom.mem_mker]
       refine ⟨⟨?_, ?_⟩, ?_⟩
       · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [D_val, z, mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map]
+        simp [D_val, z, Matrix.mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map]
         · exact hz'
         · left; rfl
         · left; rfl
         · exact hz
       · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [D_val, z, mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map]
+        simp [D_val, z, Matrix.mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map]
         · exact hz
         · right; rfl
         · right; rfl
@@ -120,13 +118,13 @@ theorem su2_conj_to_diag (A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
         rw [Complex.mul_conj, Complex.mul_conj]; exact_mod_cast hP_norm
       refine ⟨⟨?_, ?_⟩, ?_⟩
       · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [P_val, mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map] <;>
+        simp [P_val, Matrix.mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map] <;>
         (apply Complex.ext <;>
           simp [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im] at hpq ⊢ <;>
           nlinarith [congr_arg Complex.re hpq, congr_arg Complex.im hpq,
                     Complex.normSq_apply p1, Complex.normSq_apply p2])
       · ext i j; fin_cases i <;> fin_cases j <;>
-        simp [P_val, mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map] <;>
+        simp [P_val, Matrix.mul_apply, star, conjTranspose, Fin.sum_univ_two, Matrix.map] <;>
         (apply Complex.ext <;>
           simp [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im] at hpq ⊢ <;>
           nlinarith [congr_arg Complex.re hpq, congr_arg Complex.im hpq,
@@ -162,7 +160,7 @@ theorem su2_conj_to_diag (A : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) :
         !![p1, p2; -(starRingEnd ℂ) p2, (starRingEnd ℂ) p1] *
           !![z, 0; 0, (starRingEnd ℂ) z]
       ext i j; fin_cases i <;> fin_cases j <;>
-      simp only [mul_apply, Fin.sum_univ_two, of_apply, cons_val_zero, cons_val_one] <;>
+      simp only [Matrix.mul_apply, Fin.sum_univ_two, of_apply, cons_val_zero, cons_val_one] <;>
       (apply Complex.ext <;>
         simp [p1, p2, z, Complex.mul_re, Complex.mul_im, Complex.conj_re,
           Complex.conj_im] <;>
@@ -235,12 +233,10 @@ theorem su2_diag_conj_of_trace (D₁ D₂ : ↥(Matrix.specialUnitaryGroup (Fin 
     have h3 : z₁.re * z₁.re = z₂.re * z₂.re := by rw [hre]
     linarith
   rcases mul_self_eq_mul_self_iff.mp him_sq with him_eq | him_neg
-  ·
-    have heq : z₁ = z₂ := Complex.ext hre him_eq
+  · have heq : z₁ = z₂ := Complex.ext hre him_eq
     have hD_eq : D₁ = D₂ := by ext1; rw [hD₁, hD₂, heq]
     rw [hD_eq]
-  ·
-    have hconj : z₁ = starRingEnd ℂ z₂ := by
+  · have hconj : z₁ = starRingEnd ℂ z₂ := by
       simp [Complex.ext_iff, Complex.conj_re, Complex.conj_im, hre, him_neg]
     let W : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ) :=
       ⟨!![(0 : ℂ), 1; -1, 0], antidiag_mem⟩

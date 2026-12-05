@@ -18,7 +18,7 @@ Monge-like cost arrays", arXiv:1405.5210 (2014), Section 1.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -54,9 +54,9 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the size `n`, the cost array as a list of `n³` integers, the cost `c_{ijk}`
-at position `(i * n + j) * n + k`, and the bound `B`. Each integer is a pair `(p, q)` of
-natural numbers standing for `p - q`. -/
+/-- An instance: the size `n`, the cost array as a list of integers (`n³` of them in a
+well-formed instance), the cost `c_{ijk}` at position `(i * n + j) * n + k`, and the bound `B`.
+Each integer is a pair `(p, q)` of natural numbers standing for `p - q`. -/
 abbrev PlanarThreeIndexAssignmentInstance := ℕ × List (ℕ × ℕ) × (ℕ × ℕ)
 
 /-- Well-formedness of an instance: `n ≥ 1` and the cost list has exactly `n³` entries. -/

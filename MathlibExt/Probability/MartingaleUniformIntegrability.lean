@@ -85,7 +85,7 @@ private lemma tendsto_integral_norm_zero_of_tendsto_eLpNorm
   rw [Real.dist_eq, sub_zero,
     abs_of_nonneg (integral_nonneg (fun _ => norm_nonneg _))]
   have hstep := hN n hn
-  rw [eLpNorm_one_eq_lintegral_enorm (hint n).aestronglyMeasurable,
+  rw [eLpNorm_one_eq_lintegral_eNorm (hint n).aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_enorm (hint n)] at hstep
   have hle := (ENNReal.ofReal_le_ofReal_iff (by linarith)).mp hstep
   have : (fun ω : Ω => ‖f n ω - g ω‖) = fun x => ‖(f n - g) x‖ := by
@@ -103,7 +103,7 @@ private lemma tendsto_eLpNorm_of_tendsto_integral_norm_zero
   have heq : (fun n => eLpNorm (f n - g) 1 μ) =
       (fun n => ENNReal.ofReal (∫ ω, ‖f n ω - g ω‖ ∂μ)) := by
     ext n
-    rw [eLpNorm_one_eq_lintegral_enorm (hint n).aestronglyMeasurable,
+    rw [eLpNorm_one_eq_lintegral_eNorm (hint n).aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_enorm (hint n)]
     congr 1
   rw [heq, show (0 : ℝ≥0∞) = ENNReal.ofReal 0 from by simp]
@@ -164,11 +164,10 @@ theorem Submartingale.uniformIntegrable_tfae
     ] := by
   tfae_have 1 → 2 := by
     intro hUI
-    obtain ⟨R, hR⟩ := hUI.2
     have hmeas : ∀ n, AEStronglyMeasurable (X n) μ := hUI.aestronglyMeasurable
     set X_inf := ℱ.limitProcess X μ
     have hint_lim : Integrable X_inf μ :=
-      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hR).integrable le_rfl
+      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hUI.iSup_eLpNorm_lt).integrable le_rfl
     have hae := hsub.ae_tendsto_limitProcess_of_uniformIntegrable hUI
     have hL1 := hsub.tendsto_eLpNorm_one_limitProcess hUI
     exact ⟨X_inf, hint_lim, hae,
@@ -185,8 +184,9 @@ theorem Submartingale.uniformIntegrable_tfae
     have hint_sub : ∀ n, Integrable (X n - X_inf) μ := fun n =>
       (hsub.integrable n).sub hint
     have heLpNorm := tendsto_eLpNorm_of_tendsto_integral_norm_zero hint_sub hL1
+    obtain ⟨C, hC⟩ := eLpNorm_bound_of_L1_tendsto hMemLp_n hMemLp_inf heLpNorm
     exact ⟨unifIntegrable_of_tendsto_Lp le_rfl ENNReal.one_ne_top hMemLp_n hMemLp_inf heLpNorm,
-      eLpNorm_bound_of_L1_tendsto hMemLp_n hMemLp_inf heLpNorm⟩
+      (iSup_le hC).trans_lt ENNReal.coe_lt_top⟩
   tfae_finish
 
 /-- **Equivalent conditions for uniform integrability of a martingale.** Let $(\Omega, \mu)$ be a
@@ -217,11 +217,10 @@ theorem Martingale.uniformIntegrable_tfae
   have hsub := hmart.submartingale
   tfae_have 1 → 2 := by
     intro hUI
-    obtain ⟨R, hR⟩ := hUI.2
     have hmeas : ∀ n, AEStronglyMeasurable (X n) μ := hUI.aestronglyMeasurable
     set X_inf := ℱ.limitProcess X μ
     have hint_lim : Integrable X_inf μ :=
-      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hR).integrable le_rfl
+      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hUI.iSup_eLpNorm_lt).integrable le_rfl
     have hae := hsub.ae_tendsto_limitProcess_of_uniformIntegrable hUI
     have hL1 := hsub.tendsto_eLpNorm_one_limitProcess hUI
     exact ⟨X_inf, hint_lim, hae,

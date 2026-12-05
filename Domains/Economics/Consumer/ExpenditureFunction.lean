@@ -50,11 +50,24 @@ re-exports it as `Economics.Consumer.expenditure`, and compensating variation as
 namespace MathlibExt.Economics.ExpenditureFunction
 
 /-- The expenditure function `e(p, ū) = inf {p ⬝ᵥ x | x ∈ X, ū ≤ u x}`. As a real
-infimum it is meaningful only when the target is feasible and costs are bounded
-below. -/
+infimum it is the least cost only when the target is feasible and costs are bounded
+below; otherwise it is `0`, the convention for the real infimum of an empty or unbounded-below
+set. -/
 noncomputable def expenditure {ι : Type*} [Fintype ι] (u : (ι → ℝ) → ℝ)
     (X : Set (ι → ℝ)) (p : ι → ℝ) (ubar : ℝ) : ℝ :=
   sInf ((fun x => p ⬝ᵥ x) '' {x | x ∈ X ∧ ubar ≤ u x})
+
+/- **Expenditure at a minimizing bundle.** If `x ∈ X` reaches `ubar` and costs no more at `p`
+than any other bundle in `X` reaching `ubar`, then `expenditure u X p ubar` equals `p ⬝ᵥ x`.
+No separate feasibility or boundedness hypothesis is needed: the minimizing bundle supplies both. -/
+theorem expenditure_eq_of_minimizer {ι : Type*} [Fintype ι] {u : (ι → ℝ) → ℝ}
+    {X : Set (ι → ℝ)} {p x : ι → ℝ} {ubar : ℝ} (hx : x ∈ X) (hxu : ubar ≤ u x)
+    (hmin : ∀ y ∈ X, ubar ≤ u y → p ⬝ᵥ x ≤ p ⬝ᵥ y) :
+    expenditure u X p ubar = p ⬝ᵥ x := by
+  unfold expenditure
+  refine IsLeast.csInf_eq ⟨⟨x, ⟨hx, hxu⟩, rfl⟩, ?_⟩
+  rintro _ ⟨y, ⟨hy, hyu⟩, rfl⟩
+  exact hmin y hy hyu
 
 /-- **Homogeneity of degree one.** Scaling all prices by `t ≥ 0` scales
 expenditure by `t`. -/

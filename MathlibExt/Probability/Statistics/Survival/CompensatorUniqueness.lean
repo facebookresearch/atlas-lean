@@ -201,7 +201,8 @@ private theorem eq_zero_of_ineq (hXm : Measurable X) {d : ℝ → ℝ}
       intro s hst
       have h1 := hineq s t B hst fun w hw => hB w (hw.2.le.trans ht)
       have h2 : P.real {ω | s < X ω ∧ X ω < t} ≤ c / 2 :=
-        (measureReal_mono (fun ω (h : s < X ω ∧ X ω < t) =>
+        (measureReal_mono (s₁ := {ω | s < X ω ∧ X ω < t}) (s₂ := {ω | X ω < -(n : ℝ)})
+          (fun ω (h : s < X ω ∧ X ω < t) =>
           (show X ω < -(n : ℝ) from h.2.trans_le (ht.trans (min_le_right _ _))))).trans hn.le
       have h3 : P.real {ω | s < X ω} ≤ P.real (univ : Set Ω) := measureReal_mono (subset_univ _)
       have h4 := mul_le_mul_of_nonneg_left (hc t htu) (abs_nonneg (d t))
@@ -255,7 +256,9 @@ private theorem eq_zero_of_ineq (hXm : Measurable X) {d : ℝ → ℝ}
       have h1 := hineq ts t B ht.1 fun w hw => hB w ⟨hw.1, hw.2.le.trans ht.2⟩
       rw [hat, abs_zero, zero_mul, zero_add] at h1
       have h2 : P.real {ω | ts < X ω ∧ X ω < t} ≤ c / 2 :=
-        (measureReal_mono (fun ω (h : ts < X ω ∧ X ω < t) =>
+        (measureReal_mono (s₁ := {ω | ts < X ω ∧ X ω < t})
+          (s₂ := {ω | ts < X ω ∧ X ω < ts + 1 / ((k : ℝ) + 1)})
+          (fun ω (h : ts < X ω ∧ X ω < t) =>
           (show ts < X ω ∧ X ω < ts + 1 / ((k : ℝ) + 1) from
             ⟨h.1, h.2.trans_le (ht.2.trans (min_le_right _ _))⟩))).trans hk.le
       have h4 := mul_le_mul_of_nonneg_left (hc t htu) (abs_nonneg (d t))
@@ -293,13 +296,13 @@ private theorem exists_bound_Iic {f : ℝ → ℝ} (hf : LocallyBoundedVariation
 
 /-- **Uniqueness of compensators for a single-jump history.**
 
-Let `ℱ` be a filtration on `ℝ` and `X` a random time such that `{X > s}` is an `ℱ s`-event and
-every `ℱ s`-event either contains `{X > s}` or misses it (nothing is learned before exit; for the
-censoring model these are `measurableSet_obsTime_le_history` and `history_inter_or_subset`). Let
-`A` and `A'` be two compensators of the same process `N`: both are predictable (`A t` is
-`ℱ_{t-}`-measurable) and stopped at `X`, almost every path is of finite variation on compact
-intervals and tends to `0` at `-∞`, and both `N - A`, `N - A'` are martingales. Then `A` and
-`A'` are indistinguishable. -/
+On a finite measure space, let `ℱ` be a filtration on `ℝ` and `X` a random time such that
+`{X > s}` is an `ℱ s`-event and every `ℱ s`-event either contains `{X > s}` or misses it (nothing
+is learned before exit; for the censoring model these are `measurableSet_obsTime_le_history` and
+`history_inter_or_subset`). Let `A` and `A'` be two compensators of the same process `N`: both
+are predictable (`A t` is `ℱ_{t-}`-measurable) and stopped at `X`, almost every path is of finite
+variation on compact intervals and tends to `0` at `-∞`, and both `N - A`, `N - A'` are
+martingales. Then `A` and `A'` are indistinguishable. -/
 theorem ae_forall_eq_of_isCompensator {ℱ : Filtration ℝ m0} {N A A' : ℝ → Ω → ℝ}
     (hX : ∀ s, MeasurableSet[ℱ s] {ω | s < X ω})
     (hpast : ∀ s (B : Set Ω), MeasurableSet[ℱ s] B →
@@ -425,7 +428,11 @@ theorem ae_forall_eq_of_isCompensator_history {A A' : ℝ → Ω → ℝ}
     (fun _ _ hB => history_inter_or_subset hT hC hB) hA hA' hApred hA'pred hAstop hA'stop
     hAfv hA'fv hAlim hA'lim
 
-/-- The compensator `A(t) = Λ((-∞, t ∧ X])` is stopped at the exit time `X`. -/
+/-- The compensator is stopped at the exit time `X`: for any measure `Λ` on `ℝ` (in the model,
+the hazard measure of the failure-time law; nothing here requires that),
+`A(t) = ∫_{(-∞, t]} Y dΛ`, computed in `[0, ∞]` and read as a real number with `A(t) = 0` if it is
+infinite (by `compensator_eq`, the mass `Λ((-∞, t ∧ X])` read the same way), satisfies
+`A(t) = A(t ∧ X)`. -/
 theorem compensator_min_obsTime (Λ : Measure ℝ) (t : ℝ) (ω : Ω) :
     compensator T C Λ t ω = compensator T C Λ (min t (obsTime T C ω)) ω := by
   rw [compensator_eq, compensator_eq, min_assoc, min_self]

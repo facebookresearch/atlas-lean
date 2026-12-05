@@ -26,41 +26,15 @@ audit table. Here `σ n` is `∑ d ∈ n.divisors, d`.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.Amicable
+public import MathlibExt.NumberTheory.DivisorSumDensity
+public import MathlibExt.NumberTheory.MultiamicableScaling
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.AmicableWanted
-
-/-- **A fixed positive integer divides the divisor sum of almost every natural number.** For
-a natural number $l$ let $\sigma(l)$ denote the sum of the positive divisors of $l$, with
-$\sigma(0) = 0$. Then for every positive integer $N$, the set of natural numbers $l$ such
-that $N$ does not divide $\sigma(l)$ has natural density $0$.
-
-Source: Stoyan Dimitrov, "Generalizations of Amicable
-Numbers", Lemma 1. -/
-theorem_wanted tendsto_density_not_dvd_sigma (N : ℕ)
-    (hN : 1 ≤ N) :
-    {l : ℕ | ¬ N ∣ ArithmeticFunction.sigma 1 l}.HasDensity 0
-
-/-- **Theorem 4**: if `gcd(a, N_i) = 1` for all `i` and
-`σ(a)/a = (α₁N₁ + ⋯ + α_kN_k)/σ(N_i)` for every `i`, then
-`aN₁, …, aN_k` satisfy the multiamicable equations
-`σ(aN_j) = α₁aN₁ + ⋯ + α_kaN_k` for every `j` (the paper's
-convention `n₁ < ⋯ < n_k` is not part of the conclusion).
-
-Source: Stoyan Dimitrov, "Generalizations of Amicable
-Numbers", Journal of Integer Sequences 28 (2025), Article
-25.4.2, Theorem 4. -/
-theorem_wanted sigma_mul_eq_sum_of_sigma_div_eq (k a : ℕ) (N α : Fin k → ℕ)
-    (ha : 0 < a) (hN : ∀ i, 0 < N i) (hα : ∀ i, 0 < α i)
-    (hcop : ∀ i, Nat.Coprime a (N i))
-    (heq : ∀ i, (ArithmeticFunction.sigma 1 a : ℚ) / a =
-      (∑ j, α j * N j : ℕ) / (ArithmeticFunction.sigma 1 (N i) : ℚ)) :
-    ∀ i, ArithmeticFunction.sigma 1 (a * N i) = ∑ j, α j * (a * N j)
 
 /-- **Theorem 5**: for positive integers `α, β`,
 `M(x) = o(x)` as `x → ∞`.

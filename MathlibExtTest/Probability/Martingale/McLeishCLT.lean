@@ -52,7 +52,7 @@ hypothesis is discharged from the definitions below. -/
 def fairCoin : Measure Bool := (2 : ℝ≥0∞)⁻¹ • (Measure.dirac true + Measure.dirac false)
 
 instance : IsProbabilityMeasure fairCoin := ⟨by
-  simp only [fairCoin, Measure.smul_apply, Measure.add_apply, measure_univ, smul_eq_mul]
+  simp only [fairCoin, smul_apply, add_apply, measure_univ, smul_eq_mul]
   rw [one_add_one_eq_two, ENNReal.inv_mul_cancel (by norm_num) (by norm_num)]⟩
 
 /-- The sign of a coin: `true ↦ 1`, `false ↦ -1`. -/
@@ -141,7 +141,7 @@ theorem tendstoInDistribution_rademacher :
   · -- (a): every squared increment is `1 / n ≤ 1`
     refine (lintegral_mono (g := fun _ => (1 : ℝ≥0∞)) fun ω => iSup₂_le fun k _ => ?_).trans
       (by simp)
-    rw [Real.enorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
+    rw [Real.eNorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
       ENNReal.ofReal_le_one, div_pow, Real.sq_sqrt (Nat.cast_nonneg n), one_pow]
     rcases Nat.eq_zero_or_pos n with h | h
     · simp [h]
@@ -153,7 +153,7 @@ theorem tendstoInDistribution_rademacher :
     filter_upwards [hsqrt.eventually_gt_atTop (1 / ε)] with n hn
     have hpos : 0 < Real.sqrt n := (one_div_pos.2 hε).trans hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_exists, not_and,
       not_lt, abs_rademacherArray]
@@ -166,7 +166,7 @@ theorem tendstoInDistribution_rademacher :
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ne_atTop 0] with n hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp [sum_sq_rademacherArray hn, hε.ne']
 
@@ -206,7 +206,7 @@ example : TendstoInDistribution (fun n ω => ∑ k ∈ range n, rademacherArray 
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ne_atTop 0] with n hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp [sum_sq_rademacherArray hn, hε.ne']
 
@@ -243,7 +243,7 @@ example (I : Finset Unit) :
     (fun _ x => x) (fun _ => measurable_id) (fun J c => ?_) I
   · refine (lintegral_mono (g := fun _ => (1 : ℝ≥0∞)) fun ω => iSup₂_le fun k _ => ?_).trans
       (by simp)
-    rw [Real.enorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
+    rw [Real.eNorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
       ENNReal.ofReal_le_one, div_pow, Real.sq_sqrt (Nat.cast_nonneg n), one_pow]
     rcases Nat.eq_zero_or_pos n with h | h
     · simp [h]
@@ -254,7 +254,7 @@ example (I : Finset Unit) :
     filter_upwards [hsqrt.eventually_gt_atTop (1 / ε)] with n hn
     have hpos : 0 < Real.sqrt n := (one_div_pos.2 hε).trans hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_exists, not_and,
       not_lt, abs_rademacherArray]
@@ -266,7 +266,7 @@ example (I : Finset Unit) :
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ne_atTop 0] with n hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp [sum_sq_rademacherArray hn, hε.ne']
   · -- `∑ c_s x = (∑ c_s) x` is `N(0, (∑ c_s)²)` under `N(0, 1)`
@@ -312,7 +312,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     (fun n s => ?_) (fun s => (s : ℝ)) (fun s => ?_) Z hZm hZ I
   · refine (lintegral_mono (g := fun _ => (1 : ℝ≥0∞)) fun ω => iSup₂_le fun k _ => ?_).trans
       (by simp)
-    rw [Real.enorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
+    rw [Real.eNorm_eq_ofReal_abs, abs_rademacherArray, ← ENNReal.ofReal_pow (by positivity),
       ENNReal.ofReal_le_one, div_pow, Real.sq_sqrt (Nat.cast_nonneg n), one_pow]
     rcases Nat.eq_zero_or_pos n with h | h
     · simp [h]
@@ -323,7 +323,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     filter_upwards [hsqrt.eventually_gt_atTop (1 / ε)] with n hn
     have hpos : 0 < Real.sqrt n := (one_div_pos.2 hε).trans hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_exists, not_and,
       not_lt, abs_rademacherArray]
@@ -344,7 +344,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [(Metric.tendsto_nhds.1 hlim) ε hε] with n hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le,
       sum_sq_rademacherArray_range]
@@ -412,7 +412,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [(Metric.tendsto_nhds.1 hlim) ε hε] with n hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le,
       sum_sq_rademacherArray_range]
@@ -464,7 +464,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [(Metric.tendsto_nhds.1 hlim) ε hε] with n hn
     symm
-    convert measure_empty (μ := coins)
+    convert measure_empty (μ := coins) using 2
     ext ω
     simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_le,
       sum_sq_rademacherArray_range]

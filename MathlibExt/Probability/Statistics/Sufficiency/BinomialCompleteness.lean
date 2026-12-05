@@ -89,9 +89,9 @@ private theorem binomPoly_coeff (n : ℕ) (u : ℕ → ℝ) (k : ℕ) (hk : k �
     (binomPoly n u).coeff k = (n.choose k : ℝ) * u k := by
   unfold binomPoly
   rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single k
-    (fun b _ hb => by rw [Polynomial.coeff_monomial]; exact ite_eq_right hb)
+    (fun b _ hb => by rw [Polynomial.coeff_monomial_apply]; exact ite_eq_right hb)
     (fun h => absurd hk h)]
-  rw [Polynomial.coeff_monomial]
+  rw [Polynomial.coeff_monomial_apply]
   exact ite_eq_left rfl
 
 /-- The reparameterization `p ↦ p / (1 - p)` is injective on the interior interval. -/
@@ -112,10 +112,10 @@ theorem binomial_ae_eq_zero_of_eq_zero_on_Iic (n : ℕ) (p : ↥unitInterval)
     (u : ℕ → ℝ) (hu : ∀ k, k ≤ n → u k = 0) :
     u =ᵐ[ProbabilityTheory.binomial n p] 0 := by
   have hnull : ProbabilityTheory.binomial n p (Set.Ioi n) = 0 := by
-    rw [ProbabilityTheory.binomial_eq_sum_dirac, Measure.finsetSum_apply]
+    rw [ProbabilityTheory.binomial_eq_sum_dirac, sum_apply]
     apply Finset.sum_eq_zero
     intro k hk
-    rw [Measure.smul_apply]
+    rw [smul_apply]
     have hk' : k ∉ Set.Ioi n :=
       fun h => not_le_of_gt (Set.mem_Ioi.mp h) (Finset.mem_Iic.mp hk)
     rw [Measure.dirac_apply, Set.indicator_of_notMem hk']

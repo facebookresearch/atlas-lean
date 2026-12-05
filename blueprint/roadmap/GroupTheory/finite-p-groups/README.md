@@ -4,6 +4,7 @@ Groups of prime-power order: composition series, Frattini subgroups and Φ-exten
 
 - [2-groups in which normal closures determine conjugacy](2-groups-in-which-normal-closures-determine-conj/README.md)
 - [Abelian subgroups of p-groups](abelian-subgroups-of-p-groups/README.md)
+- [Basic structure of finite p-groups](basic-structure-of-finite-p-groups/README.md)
 - [Camina groups](camina-groups/README.md)
 - [Coclass and rank of p-groups](coclass-and-rank-of-p-groups/README.md)
 - [Cohomology of p-groups and the Frattini subgroup](cohomology-of-p-groups-and-the-frattini-subgroup/README.md)
@@ -18,5 +19,7 @@ Groups of prime-power order: composition series, Frattini subgroups and Φ-exten
 - [p-groups with special maximal subgroups](p-groups-with-special-maximal-subgroups/README.md)
 - [Partitions of p-groups](partitions-of-p-groups/README.md)
 - [Powerful p-groups](powerful-p-groups/README.md)
+- [Schur multipliers of p-groups](schur-multipliers-of-p-groups/README.md)
 - [Φ-extensions of p-groups](extensions-of-p-groups/README.md)
 - [Generalized quaternion group](is-generalized-quaternion.md)
+- [Frattini quotients and generators of finite p-groups](frattini-quotients-of-p-groups/README.md)

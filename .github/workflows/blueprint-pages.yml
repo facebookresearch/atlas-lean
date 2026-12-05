@@ -1,65 +1,34 @@
 name: Blueprint Pages
 
-# PRs that touch the wiki, its tooling, the site or the toolchain pins check
-# the graph. main is built once a day and on manual runs, not on every push:
-# merges land faster than a build finishes. Merge groups do not run it: it is
-# not a required check, so it could not stop a merge, and CI's required build
-# already imports every v2 module together (docs/BLUEPRINT.md).
-# Only the default branch can publish, and publishing is opt-in.
+# main is built every six hours and on manual runs, not on every push: merges land
+# faster than a build finishes. A PR builds the site only when it changes what
+# builds and checks it (this workflow, the scripts it runs and their tests, the
+# documents they read, the site configuration, the Autoform pin, the toolchain
+# pins), a path where the build writes or fetches its outputs, the wiki
+# (blueprint/), or one of the two ledgers its checks compare with the PR's base
+# commit: only a PR's build checks the wiki's moves and card retirements since
+# that base against the move ledger, and fails on a Mathlib source link that
+# disagrees with its title. The `changes` job decides, and every other PR, such
+# as one that changes only Lean library files, scripts/taxonomy.json or
+# scripts/wiki-sync.json, skips the build and runs the build's unit tests
+# alone, in a few minutes (`tests`). A PR that changes only Lean library files
+# those tests do not read, provenance and documentation runs neither (`scope`,
+# scripts/ci_scope.py). main's scheduled build checks the whole wiki, its site and
+# its cards as they stand; a failure there is fixed on main.
+# Anyone with write access can build and check a branch on demand with
+# `gh workflow run blueprint-pages.yml --ref <branch>`.
+# Merge groups do not run it: it is not a required check, so it could not stop
+# a merge, and CI's required build already imports every v2 module together
+# (docs/BLUEPRINT.md). Only the default branch can publish, and publishing is
+# opt-in.
 on:
   schedule:
-    - cron: "17 3 * * *" # Daily at 03:17 UTC, off the busy top of the hour.
+    - cron: "17 3,9,15,21 * * *" # Every six hours in UTC, off the busy top of the hour.
+  # Every PR, with no `paths` filter: GitHub matches one against the first 300
+  # changed files only, so a PR with more changed files outside the list, Lean
+  # files say, would hide a listed file after them. The `changes` job reads the
+  # whole diff instead.
   pull_request:
-    paths:
-      - "blueprint/**"
-      - "scripts/generate_wiki.py"
-      - "scripts/sync_wiki.py"
-      - "scripts/import_mathgraph.py"
-      - "scripts/check_public_references.py"
-      - "scripts/extract_v2_lean_dependencies.py"
-      - "scripts/dump_v2_dependencies.lean"
-      - "scripts/list_v2_modules.sh"
-      - "scripts/extract_mathlib_graph.py"
-      - "scripts/dump_mathlib_dependencies.lean"
-      - "scripts/check_blueprint_site.py"
-      - "scripts/next_task.py"
-      - "scripts/build_mathlib_pages.py"
-      - "scripts/mathlib_link.py"
-      - "scripts/mathlib_pages.css"
-      - "scripts/pack_pages_site.py"
-      - "scripts/pages_packing.js"
-      - "scripts/pages_size.sh"
-      - "scripts/cards.py"
-      - "scripts/card-moves.jsonl"
-      - "scripts/taxonomy.json"
-      - "scripts/wiki-sync.json"
-      - "scripts/mathgraph-map.jsonl"
-      - "scripts/requirements-blueprint.txt"
-      - "scripts/test_generate_wiki_navigation.py"
-      - "scripts/test_generate_wiki_docstrings.py"
-      - "scripts/test_sync_wiki.py"
-      - "scripts/test_import_mathgraph.py"
-      - "scripts/test_extract_v2_lean_dependencies.py"
-      - "scripts/test_extract_mathlib_graph.py"
-      - "scripts/test_check_blueprint_site_navigation.py"
-      - "scripts/test_site_chrome.py"
-      - "scripts/test_blueprint_workflow.py"
-      - "scripts/test_blueprint_taxonomy.py"
-      - "scripts/test_build_mathlib_pages.py"
-      - "scripts/test_pack_pages_site.py"
-      - "scripts/test_cards.py"
-      - "scripts/test_card_pages.py"
-      - "mkdocs.yml"
-      - "theme/**"
-      - "hooks/**"
-      - "docs/BLUEPRINT.md"
-      - "docs/cards.md"
-      - "docs/mathgraph-import.md"
-      - ".github/workflows/blueprint-pages.yml"
-      - ".github/autoform-ref"
-      - "lean-toolchain"
-      - "lake-manifest.json"
-      - "lakefile.toml"
   workflow_dispatch:
 
 permissions:
@@ -73,13 +42,259 @@ env:
   AUTOFORM_SOURCE: "https://github.com/facebookresearch/autoform-bot.git"
 
 jobs:
-  wiki:
-    name: build the wiki
+  # Whether this run builds the site: scheduled and manual runs always do, and
+  # a PR does when its merge commit changes a path of the list below, Git
+  # attributes or an Autoform output marker, compared with the commit's first
+  # parent, the base it merges into. The wiki and Mathlib layer jobs run only
+  # then; the jobs after them follow. Also whether it is a run of main that may
+  # publish: an expression's `==` ignores case, so a branch `Main` would pass
+  # `github.ref == 'refs/heads/main'`, whereas Bash compares the ref exactly. It
+  # runs no repository code and prints no changed path.
+  changes:
+    name: decide whether to build
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+      main: ${{ steps.decide.outputs.main }}
     steps:
-      # v1 and Atlas are separate packages. Indexing them with the root package
-      # makes declarations ambiguous and would link the wrong Lean source.
+      - name: Check out the merge commit and its base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: .github
+
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          # One path a line, a directory written `dir/**`; each matches itself and
+          # everything beneath it. A line starting with `#` is a comment.
+          BUILD_PATHS: |
+            # What builds and checks the site. The wiki job's tests read every
+            # workflow: one checks that no other job is named `graph sync`.
+            # docs/mathgraph-import.md holds the JSON schemas the importer's
+            # tests compare with the importer's; the Mathlib layer job copies
+            # docs/mathlib-layer.md into its artifact.
+            scripts/generate_wiki.py
+            scripts/sync_wiki.py
+            scripts/import_mathgraph.py
+            scripts/check_public_references.py
+            scripts/extract_v2_lean_dependencies.py
+            scripts/dump_v2_dependencies.lean
+            scripts/list_v2_modules.sh
+            scripts/extract_mathlib_graph.py
+            scripts/dump_mathlib_dependencies.lean
+            scripts/check_blueprint_site.py
+            scripts/next_task.py
+            scripts/build_mathlib_pages.py
+            scripts/mathlib_link.py
+            scripts/mathlib_pages.css
+            scripts/pack_pages_site.py
+            scripts/pages_packing.js
+            scripts/pages_size.sh
+            scripts/cards.py
+            scripts/card_moves.py
+            scripts/test_generate_wiki_navigation.py
+            scripts/test_generate_wiki_docstrings.py
+            scripts/test_sync_wiki.py
+            scripts/test_graph_batch.py
+            scripts/test_import_mathgraph.py
+            scripts/test_extract_v2_lean_dependencies.py
+            scripts/test_extract_mathlib_graph.py
+            scripts/test_check_blueprint_site_navigation.py
+            scripts/test_site_chrome.py
+            scripts/test_blueprint_workflow.py
+            scripts/test_blueprint_taxonomy.py
+            scripts/test_build_mathlib_pages.py
+            scripts/test_pack_pages_site.py
+            scripts/test_cards.py
+            scripts/test_card_pages.py
+            mkdocs.yml
+            theme/**
+            hooks/**
+            docs/mathgraph-import.md
+            docs/mathlib-layer.md
+            .github/workflows/**
+            .github/autoform-ref
+            lean-toolchain
+            lake-manifest.json
+            lakefile.toml
+            lakefile.lean
+            # The Python toolchain uv would read from the root, should one appear.
+            # (A .gitattributes file anywhere counts too: it can change how the
+            # checkout writes what the build reads.)
+            .python-version
+            .python-versions
+            uv.toml
+            pyproject.toml
+            # A Python environment uv would use from the root, and a package
+            # file Python would load before the scripts' tests.
+            .venv/**
+            scripts/__init__.py
+            # Where the build writes or fetches its outputs: a file committed
+            # there can be read alongside them (a page in site/ meets the Mathlib
+            # pages' strict link check), overwrite them, or stand in their way.
+            .lake/**
+            build/**
+            site-src/**
+            .autoform-publication-backup-site-src/**
+            site/**
+            site-pages/**
+            site-full/**
+            mathlib-graph/**
+            mathlib-pages-report.json
+            v2-dependencies.jsonl
+            v2-dependencies.jsonl.gz
+            v2-modules.txt
+            # The wiki, whose pages, annotations and site inputs the build checks,
+            # and what only a PR's build can check, since main's runs have
+            # no base commit and check Mathlib source links without failing: the
+            # import map and the card move ledger (its frozen file and its
+            # fragments), which its checks compare with the base commit's, the
+            # moves and card retirements of the wiki's pages and annotations
+            # since the base, which the card check compares with the move
+            # ledger, and the wiki's Mathlib source links, which must match
+            # their declarations' titles (docs/mathgraph-import.md#the-map,
+            # docs/cards.md#move-ledger, docs/mathlib-pages.md). The Mathlib
+            # pages' own move record, whose new rows the Mathlib pages job
+            # judges against the base commit, is listed before its first row.
+            scripts/mathgraph-map.jsonl
+            scripts/card-moves.jsonl
+            scripts/card-moves.d/**
+            scripts/mathlib-moves.d/**
+            blueprint/**
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" != pull_request && "$EVENT" != merge_group && "$GITHUB_REF" == refs/heads/main ]]; then
+            echo "main=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ "$EVENT" != pull_request ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # `--` ends the revisions: a file named HEAD must not make them ambiguous.
+          git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
+          # Isolated: the checkout's root, the working directory, must not shadow a module the decision imports.
+          python3 -I - "$RUNNER_TEMP/changed-paths" <<'PY'
+          import os
+          import sys
+          import unicodedata
+
+          patterns = [line.strip() for line in os.environ["BUILD_PATHS"].splitlines()]
+          patterns = [line for line in patterns if line and not line.startswith("#")]
+          with open(sys.argv[1], encoding="utf-8", errors="surrogateescape") as listing:
+              changed = [path for path in listing.read().split("\0") if path]
+
+
+          def matches(pattern, path):
+              # A listed path matches itself and everything beneath it, so a file in a directory's place, or a
+              # directory in a file's, counts; `dir/**` marks dir as a directory.
+              listed = pattern.removesuffix("/**")
+              return path == listed or path.startswith(listed + "/")
+
+
+          def folded(component):
+              return unicodedata.normalize("NFC", component).casefold()
+
+
+          matched = [pattern for pattern in patterns if any(matches(pattern, path) for path in changed)]
+          # A .gitattributes file can change how the checkout writes any file below it, the build's inputs or a
+          # marker as below, so one changed anywhere counts.
+          attributes = any(path.rsplit("/", 1)[-1] == ".gitattributes" for path in changed)
+          # Autoform leaves out of its Lean source index a directory that holds a complete publication.json or a
+          # manifest.json of its own output, matching names as it does, folded, so either name as any component of
+          # a path counts: a file, or a directory beside the file whose name it shares once folded.
+          marked = any(folded(component) in ("publication.json", "manifest.json")
+                       for path in changed for component in path.split("/"))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"build={'true' if matched or attributes or marked else 'false'}\n")
+          # Only the list's own entries are written, never a changed path.
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              if matched:
+                  summary.write("The PR changes " + ", ".join(f"`{pattern}`" for pattern in matched)
+                                + ": the site is built.\n")
+              if attributes:
+                  summary.write("The PR changes Git attributes: the site is built.\n")
+              if marked:
+                  summary.write("The PR changes a file with the name of an Autoform output marker: the site is "
+                                "built.\n")
+              if not matched and not attributes and not marked:
+                  summary.write(f"None of the PR's {len(changed)} changed paths is on the list: the build is "
+                                "skipped.\n")
+          PY
+
+  # On a PR, whether it needs the build's unit tests when it skips the build
+  # (scripts/ci_scope.py): one that changes only Lean library files they do not
+  # read, provenance and documentation does not. Other runs never ask.
+  scope:
+    name: decide whether to test the site scripts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      site_tests: ${{ steps.decide.outputs.site_tests }}
+    steps:
+      - name: Check out the merge commit and its base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: /scripts/ci_scope.py
+          sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
+      - name: Decide
+        id: decide
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          # `--` ends the revisions: a file named HEAD must not make them ambiguous.
+          git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
+          python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
+
+  # On a PR that skips the build, the build's unit tests still run, on the wiki
+  # job's checkout and in a few minutes: some read files the list above leaves
+  # out, as tests in scripts/test_blueprint_taxonomy.py,
+  # scripts/test_extract_mathlib_graph.py and scripts/test_build_mathlib_pages.py
+  # check the committed scripts/taxonomy.json with the build's own readers. A PR
+  # that builds runs them in the build's own jobs, and one that `scope` says
+  # does not need them, or that `changes` could not decide, skips them; one
+  # that `scope` could not decide runs them.
+  tests:
+    name: test the site scripts
+    needs: [changes, scope]
+    if: ${{ !cancelled() && needs.changes.outputs.build == 'false' && needs.scope.outputs.site_tests != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # The wiki job's first steps, and each unit test step of the build's jobs,
+      # as written there.
       - name: Check out project
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,6 +304,28 @@ jobs:
             !/v1/
             !/Atlas/
           sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
 
       - name: Read the reviewed Autoform pin
         run: |
@@ -114,6 +351,106 @@ jobs:
           scripts.test_generate_wiki_navigation
           scripts.test_generate_wiki_docstrings
           scripts.test_sync_wiki
+          scripts.test_graph_batch
+          scripts.test_import_mathgraph
+          scripts.test_extract_v2_lean_dependencies
+          scripts.test_extract_mathlib_graph
+          scripts.test_check_blueprint_site_navigation
+          scripts.test_site_chrome
+          scripts.test_blueprint_workflow
+          scripts.test_blueprint_taxonomy
+          scripts.test_card_pages
+
+      - name: Test the Mathlib pages script
+        run: >-
+          uv run --no-project
+          --with mkdocs==1.6.1
+          --with mkdocs-material==9.8.0
+          --with mkdocs-literate-nav==0.6.2
+          --with pymdown-extensions==11.0.1
+          --with markdown==3.10.3
+          python -m unittest scripts.test_build_mathlib_pages
+
+      - name: Test the Pages packing script
+        run: python -m unittest scripts.test_pack_pages_site
+
+      - name: Test the card scripts
+        run: >-
+          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
+          --with PyYAML==6.0.3
+          --with mkdocs==1.6.1
+          --with mkdocs-material==9.8.0
+          --with mkdocs-literate-nav==0.6.2
+          --with pymdown-extensions==11.0.1
+          --with markdown==3.10.3
+          python -m unittest scripts.test_cards
+
+  wiki:
+    name: build the wiki
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      # v1 and Atlas are separate packages. Indexing them with the root package
+      # makes declarations ambiguous and would link the wrong Lean source.
+      - name: Check out project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/v1/
+            !/Atlas/
+          sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
+      - name: Read the reviewed Autoform pin
+        run: |
+          set -euo pipefail
+          ref="$(cat .github/autoform-ref)"
+          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Autoform pin" >&2; exit 1; }
+          echo "AUTOFORM_REF=$ref" >> "$GITHUB_ENV"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+
+      - name: Test the wiki scripts
+        run: >-
+          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
+          --with PyYAML==6.0.3
+          --with mkdocs==1.6.1
+          --with mkdocs-material==9.8.0
+          --with mkdocs-literate-nav==0.6.2
+          --with jsonschema==4.26.0
+          python -m unittest
+          scripts.test_generate_wiki_navigation
+          scripts.test_generate_wiki_docstrings
+          scripts.test_sync_wiki
+          scripts.test_graph_batch
           scripts.test_import_mathgraph
           scripts.test_extract_v2_lean_dependencies
           scripts.test_extract_mathlib_graph
@@ -167,6 +504,7 @@ jobs:
           mkdir -p "$installer_dir"
           curl --fail --silent --show-error --location \
             --proto '=https' --tlsv1.2 \
+            --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 \
             https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
             --output "$archive"
           echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $archive" \
@@ -272,13 +610,29 @@ jobs:
           uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"
           autoform check blueprint --lean-root .
 
+      # The move ledger the site serves (docs/cards.md#move-ledger), checked on
+      # its own, independently of the strict card check: the site keeps the
+      # moved addresses only with the receipt this step writes for this commit,
+      # its ledger and its annotations, so a card error never costs a redirect.
+      # It removes any earlier receipt first and writes one only when the
+      # ledger is valid. This step can neither fail this job nor hold it past
+      # its timeout.
+      - name: Check the move ledger the site serves
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          rm -f build/card-moves.json
+          uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" \
+            python scripts/cards.py moves build/card-moves.json
+
       # The card data the site shows (docs/cards.md#reading): this checkout's
       # own rollup, from the extraction and the Mathlib registry above, as the
       # `check the cards` job makes it (that job alone also checks the moves
       # against the base commit). It fails closed: an error leaves no card data,
-      # the site then renders exactly as without cards, and that job reports
-      # the error. This step can neither fail this job nor hold it past its
-      # timeout.
+      # the site then shows no card (it still keeps the moved addresses, with
+      # the step above), and that job reports the error. This step can neither
+      # fail this job nor hold it past its timeout.
       - name: Derive the card data the site shows
         continue-on-error: true
         timeout-minutes: 10
@@ -309,9 +663,14 @@ jobs:
       - name: List the ready formalization tasks
         run: |
           set -euo pipefail
-          uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list . --json > build/work-list.json
-          jq --slurp --compact-output --arg commit "$(git rev-parse HEAD)" \
-            --arg commit_date "$(git log -1 --format=%cI HEAD)" --arg autoform_ref "$AUTOFORM_REF" \
+          # The vault by name: a directory roadmap/ at the root would make `.` ambiguous.
+          uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list blueprint --json > build/work-list.json
+          # Read apart, so that a failure stops the step; `--verify` and `--` keep a file named HEAD from making the
+          # revision ambiguous.
+          commit=$(git rev-parse --verify HEAD)
+          commit_date=$(git log -1 --format=%cI HEAD --)
+          jq --slurp --compact-output --arg commit "$commit" \
+            --arg commit_date "$commit_date" --arg autoform_ref "$AUTOFORM_REF" \
             'if length != 1 or (.[0] | type) != "object"
              then error("autoform work list did not write one JSON object") else .[0] end
              | if .schema != "autoform-work/v2" or (.items | type) != "array"
@@ -334,7 +693,7 @@ jobs:
           mv build/tasks.json.part build/tasks.json
           cp build/tasks.json site-src/tasks.json
 
-      # Right away, so that every run's task list can be read, a pull request's too, whatever the later steps do.
+      # Right away, so that every build's task list can be read, a pull request's too, whatever the later steps do.
       - name: Keep the task list
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -342,6 +701,32 @@ jobs:
           path: build/tasks.json
           if-no-files-found: error
           retention-days: 14
+
+      # The nodes still to expand (docs/BLUEPRINT.md, Nodes still to expand), from the index the render wrote, with
+      # tasks.json's commit and date, so that the task picker's default/all and graph modes can check that both
+      # come from one build (CONTRIBUTING.md, Picking a task). This required input blocks publication on failure,
+      # leaving the last consistent tasks.json/graph-tasks.json pair live.
+      - name: List the nodes still to expand
+        run: |
+          set -euo pipefail
+          jq --compact-output --slurpfile tasks build/tasks.json \
+            'if .schema != "autoform-dag-search/v1" or (.nodes | type) != "array"
+                or any(.nodes[]; type != "object" or (.kind | type) != "string" or (.status | type) != "string")
+             then error("the index is not autoform-dag-search/v1 with a kind and a status for each node") else . end
+             | {schema: "atlas-graph-tasks/v1", commit: $tasks[0].commit, commit_date: $tasks[0].commit_date,
+                nodes: [.nodes[] | select(.kind == "node" and .status == "not_ready")
+                        | {node_id: .id, title: .title,
+                           page: (if (.route | type) == "string" then .route | ltrimstr("../") else null end)}]}
+             | if any(.nodes[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not)
+                                or (.node_id | test("[\\n\\r]")))
+                  or (.nodes | map(.node_id) | unique | length) != (.nodes | length)
+               then error("the index marks a node to expand without an id, with a line break in its id (a `Nodes:` "
+                          + "claim line cannot spell it), or one id twice") else . end
+             | ($tasks[0].items | map({key: .node_id, value: true}) | from_entries) as $ready
+             | if any(.nodes[]; $ready[.node_id])
+               then error("a node is both a task and a node to expand") else . end' \
+            site-src/dependencies/index.json > build/graph-tasks.json.part
+          mv build/graph-tasks.json.part site-src/graph-tasks.json
 
       - name: Build the Markdown site
         run: >-
@@ -354,6 +739,50 @@ jobs:
 
       - name: Check routes, anchors, and article cards
         run: python scripts/check_blueprint_site.py site-src site
+
+      # The card pages hook keeps the move ledger's old addresses
+      # (docs/cards.md#reading); when it cannot, it only says why, and MkDocs
+      # builds the site without them. So whenever the ledger has a row, the
+      # site must have the hook's table of them, javascripts/atlas-card-moves.js,
+      # starting with the line the hook writes first (a file of that name from
+      # the theme would not), and the site source none (the hook would keep
+      # nothing rather than replace it): else the job fails here, before the
+      # site is kept, packed or uploaded, so nothing is published and the last
+      # published site stays. A pull request's build fails alike, before the
+      # pull request merges. Either way a notice says so, which can be read
+      # where the log cannot: `none` when no moved address is lost, `lost` when
+      # all are, with the number of the ledger's rows.
+      - name: Check that the site keeps the moved addresses
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          table=javascripts/atlas-card-moves.js
+          # The table's first line, as the hook writes it (moves_script).
+          header='/* Written by hooks/card_pages.py from scripts/card-moves.jsonl. An explorer link #node=<old address> is'
+          # The ledger's rows, for the notice: its non-blank lines, counted file by file. It cannot fail the step.
+          rows() {
+            grep -h -c -- '[^[:space:]]' scripts/card-moves.jsonl scripts/card-moves.d/*.jsonl 2> /dev/null |
+              awk '{ n += $1 } END { print n + 0 }' || true
+          }
+          refuse() {
+            echo "::error title=Moved addresses not kept::$1, so this build keeps no moved address: nothing is published, and the last published site stays. See the card_pages hook's lines in the log of the step Build the Markdown site."
+            echo "::notice title=atlas-moved-addresses::lost rows=$(rows)"
+            exit 1
+          }
+          # The ledger is the frozen file, which must exist, and its fragments,
+          # if any; a blank line is no row.
+          [[ -f scripts/card-moves.jsonl ]] || refuse "There is no scripts/card-moves.jsonl"
+          fragments=(scripts/card-moves.d/*.jsonl)
+          if (( ${#fragments[@]} == 0 )) && ! grep -q '[^[:space:]]' scripts/card-moves.jsonl; then
+            echo "The move ledger has no row: there is no moved address to keep."
+            echo "::notice title=atlas-moved-addresses::none rows=0"
+            exit 0
+          fi
+          [[ ! -e "site-src/$table" ]] || refuse "The site source has a $table of its own"
+          [[ -f "site/$table" && "$(head -n 1 "site/$table")" == "$header" ]] ||
+            refuse "The move ledger has rows, but the site has no $table written by the card_pages hook"
+          echo "The site has the card_pages hook's $table: it keeps the moved addresses."
+          echo "::notice title=atlas-moved-addresses::none rows=$(rows)"
 
       - name: Keep dependency diagnostics
         if: always()
@@ -388,17 +817,17 @@ jobs:
       # files, and refuses one over 950 MB, 5% below 10^9 bytes, before it is
       # uploaded.
       - name: Pack the site for GitHub Pages
-        if: vars.BLUEPRINT_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'
         run: python scripts/pack_pages_site.py pack site site-pages
 
       - name: Check the packed site
-        if: vars.BLUEPRINT_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'
         run: |
           python scripts/pack_pages_site.py check site site-pages
           bash scripts/pages_size.sh site-pages 950000000
 
       - name: Upload Pages artifact
-        if: vars.BLUEPRINT_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site-pages
@@ -412,6 +841,8 @@ jobs:
   # of shared .olean pages.
   mathlib:
     name: build the Mathlib layer
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -439,7 +870,7 @@ jobs:
 
       # The Mathlib dump and the graph built from it depend only on the pins
       # and the scripts that make them, so they are kept in a cache per key.
-      # Runs other than pull requests save it: main's nightly build makes one
+      # Runs other than pull requests save it: a scheduled build on main makes one
       # for each pin, and pull requests restore it. A restored graph skips the
       # dump and `graph`.
       - name: Restore the Mathlib graph
@@ -476,6 +907,7 @@ jobs:
           mkdir -p "$installer_dir"
           curl --fail --silent --show-error --location \
             --proto '=https' --tlsv1.2 \
+            --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 \
             https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
             --output "$archive"
           echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $archive" \
@@ -636,7 +1068,7 @@ jobs:
   # wiki job's site is published (the `promote` job below).
   mathlib-pages:
     name: build the Mathlib pages
-    needs: [wiki, mathlib]
+    needs: [changes, wiki, mathlib]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -644,6 +1076,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # With the base commit, against which a pull request's build judges new rows of
+          # the Mathlib pages' move record, so that the script need not fetch it
+          # (docs/mathlib-pages.md).
+          fetch-depth: 2
           sparse-checkout: |
             /*
             !/v1/
@@ -701,7 +1137,7 @@ jobs:
 
       # Kept as it is, for hosting the full site outside GitHub Pages.
       - name: Keep the site with its Mathlib pages
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: needs.changes.outputs.main == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: blueprint-site-full
@@ -720,7 +1156,7 @@ jobs:
           bash scripts/pages_size.sh site-pages 950000000
 
       - name: Upload the packed site
-        if: vars.BLUEPRINT_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+        if: vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           name: github-pages-full
@@ -747,6 +1183,28 @@ jobs:
             !/Atlas/
           sparse-checkout-cone-mode: false
 
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
       - name: Read the reviewed Autoform pin
         run: |
           set -euo pipefail
@@ -772,9 +1230,11 @@ jobs:
           --with markdown==3.10.3
           python -m unittest scripts.test_cards
 
-      # The move ledger only grows, and every address that changed since the
-      # base commit needs its row: the check reads the base commit's ledger and
-      # annotations. A scheduled or manual build of main has no base; its
+      # The move ledger's frozen file and the fragments the base commit has
+      # stay as they are, and every address that changed since the base commit
+      # needs its row in a fragment the base does not have: the check reads the
+      # base commit's ledger, its frozen file and its folder of fragments, and
+      # its annotations. A scheduled or manual build of main has no base; its
       # ledger was checked when it merged.
       - name: Read the move ledger and annotations the base commit published
         env:
@@ -782,19 +1242,22 @@ jobs:
         run: |
           set -euo pipefail
           [[ -n "$BASE" ]] || exit 0
-          mkdir -p build/base
+          mkdir -p build/base/scripts
           git fetch --no-tags --depth=1 origin "$BASE"
-          if git cat-file -e "$BASE:scripts/card-moves.jsonl" 2>/dev/null; then
-            git show "$BASE:scripts/card-moves.jsonl" > build/base-card-moves.jsonl
-          else
-            : > build/base-card-moves.jsonl
+          # A base whose frozen file cannot be read stops the check: it is no
+          # empty ledger. The folder of fragments may be absent at an older
+          # base; a tree Git cannot read stops the step too.
+          git show "$BASE:scripts/card-moves.jsonl" > build/base/scripts/card-moves.jsonl
+          fragments="$(git ls-tree "$BASE" -- scripts/card-moves.d)"
+          if [[ -n "$fragments" ]]; then
+            git archive "$BASE" scripts/card-moves.d | tar -x -C build/base
           fi
           git archive "$BASE" blueprint/links | tar -x -C build/base
           # Git's renames are the evidence of a move whose page had no id.
           git -c diff.renameLimit=0 diff --name-status -M "$BASE" HEAD -- blueprint/roadmap \
             > build/base-renames.tsv
           {
-            echo "BASE_LEDGER=build/base-card-moves.jsonl"
+            echo "BASE_LEDGER=build/base/scripts"
             echo "BASE_LINKS=build/base/blueprint/links"
             echo "BASE_RENAMES=build/base-renames.tsv"
           } >> "$GITHUB_ENV"
@@ -810,13 +1273,17 @@ jobs:
           python scripts/sync_wiki.py lean-facts build/lean-dependencies.json
           --registry build/mathlib-registry.json
 
+      # Its output, as the log shows it, and its exit status are also kept for
+      # the next step's notices; the step's outcome is the check's.
       - name: Check the cards and derive their edges
+        id: check
         run: |
           set -euo pipefail
           base=()
           if [[ -n "${BASE_LEDGER:-}" ]]; then
             base=(--base-ledger "$BASE_LEDGER" --base-links "$BASE_LINKS" --renames "$BASE_RENAMES")
           fi
+          status=0
           uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" \
             --with PyYAML==6.0.3 \
             --with mkdocs==1.6.1 \
@@ -826,7 +1293,67 @@ jobs:
             --with markdown==3.10.3 \
             python scripts/cards.py rollup build/cards.json \
             --dependencies build/lean-dependencies.json "${base[@]}" \
-            --registry build/mathlib-registry.json
+            --registry build/mathlib-registry.json 2>&1 | tee "$RUNNER_TEMP/cards-check.log" \
+            || status="${PIPESTATUS[0]}"
+          echo "$status" > "$RUNNER_TEMP/cards-check.status" || true
+          exit "$status"
+
+      # The check's result as notices, which can be read where its log cannot:
+      # its counts and exit status (`unknown` when it wrote none), and each line
+      # that finds an address gone with no row to move it, as many as the runner
+      # keeps (ten notices a step, the summary's included), with their total. The
+      # log holds text a pull request can write, its pages' paths among it, so
+      # each line is escaped as a workflow command's message. It reads only the
+      # check's output and status, and can neither fail this job nor hold it.
+      - name: Annotate the card check
+        if: ${{ !cancelled() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure') }}
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          # Isolated: the checkout's root, the working directory, must not shadow a module it imports.
+          python3 -I - "$RUNNER_TEMP/cards-check.log" "$RUNNER_TEMP/cards-check.status" <<'PY' || true
+          import re
+          import sys
+
+          # Notices of one step that the runner keeps (actions/runner, ExecutionContext: _maxCountPerIssueType).
+          KEPT = 10
+          # The lines scripts/cards.py writes: its summary, and an error of the move check.
+          SUMMARY = re.compile(r"([0-9]+) cards, ([0-9]+) statement pages in them; ([0-9]+) errors, ([0-9]+) warnings")
+          GONE = re.compile(r"error: (card-moves\.jsonl: .* is gone, and no row moves it; an article keeps its address "
+                            r"or moves with its row)")
+
+
+          def message(value):
+              """``value`` as a workflow command's message carries it: `%`, CR and LF escaped."""
+              return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+          try:
+              # Lines end at LF alone, as the log's do: a CR stays in its line, and is escaped there.
+              with open(sys.argv[1], encoding="utf-8", errors="replace", newline="") as log:
+                  lines = log.read().split("\n")
+          except OSError:
+              lines = []
+          summary, gone = None, []
+          for line in lines:
+              if found := SUMMARY.fullmatch(line):
+                  summary = found.groups()  # the last one: the check writes it after its errors
+              elif found := GONE.fullmatch(line):
+                  gone.append(found.group(1))
+          try:
+              with open(sys.argv[2], encoding="utf-8") as file:
+                  status = file.read().strip()
+          except (OSError, ValueError):
+              status = ""
+          cards, pages, errors, warnings = summary or ("unknown",) * 4
+          shown = gone[:KEPT - 1]
+          sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+          print(f"::notice title=atlas-cards-summary::cards={cards} statement_pages={pages} errors={errors} "
+                f"warnings={warnings} exit={status if re.fullmatch('[0-9]+', status) else 'unknown'} "
+                f"gone_total={len(gone)} gone_shown={len(shown)}")
+          for line in shown:
+              print(f"::notice title=atlas-cards-gone::{message(line)}")
+          PY
 
       - name: Keep the card data
         if: always()
@@ -841,8 +1368,8 @@ jobs:
   # No package or Lean code executes in the job with deployment permissions.
   # Repository settings, not a PR, opt the official site into publication.
   deploy:
-    needs: wiki
-    if: vars.BLUEPRINT_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+    needs: [changes, wiki]
+    if: vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -906,8 +1433,8 @@ jobs:
   # waits for it.
   promote:
     name: publish the full site
-    needs: [deploy, mathlib-pages]
-    if: vars.BLUEPRINT_PAGES == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+    needs: [changes, deploy, mathlib-pages]
+    if: vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

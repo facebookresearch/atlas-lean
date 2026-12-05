@@ -8,17 +8,29 @@
     scripts/bump/bump_branch.py merge-main [--main REF] [--no-commit] [--adjacent]
         Merge main into the checked-out bump branch with a merge commit (never a rebase,
         so the bump commit stays exactly what pinned_bump.py produced) and resolve
-        provenance/formal-math-sync.json row by row. With --adjacent, a conflict where
-        one side rewrote one whole doc comment and the other changed the one line next to
-        it (a non-blank line with no `/-` or `-/`) is merged too. Other conflicts are left
-        for you: resolve them, `git add` them, then run `resolve-manifest`. Before committing, the merge is checked with
-        scripts/check_formal_math_sync.py against main, on the exact tree that would be
-        committed. Build before pushing either way.
+        provenance row by row, in either layout. When a sharded ledger file conflicts, or
+        both sides changed the ledger, the whole ledger is merged by path, since a row can
+        sit in its legacy shard on one side and in its module file on the other; a merged row
+        goes to its module file if either side keeps it there, and is removed from the
+        legacy shard. It refuses to start while the ledger directory has untracked files,
+        ignored ones included, and saves every ledger file it deletes. A merge across the
+        sharding cutover needs a manual provenance resolution. With --adjacent, a conflict
+        where one side rewrote one whole doc comment and the other changed the one line next
+        to it (a non-blank line with no `/-` or `-/`) is merged too. Other conflicts are left
+        for you: resolve them, `git add` them, then run `resolve-manifest`. Before committing,
+        the merge is checked with scripts/check_formal_math_sync.py against main, on the exact
+        tree that would be committed. Build before pushing either way.
 
     scripts/bump/bump_branch.py resolve-manifest [--no-commit] [--adjacent] [--regenerate]
-        Finish a merge that `merge-main` left open. It writes the manifest only over the
-        file `git merge` left or its own unedited draft; after merging main yourself, or to
-        throw away your edits, pass --regenerate (the replaced file is saved first).
+        Finish a merge that `merge-main` left open. It replaces only provenance files
+        that are as `git merge` left them or its own unedited drafts: the conflicted ones,
+        and in the sharded layout the ledger files a moved row leaves or enters, and only while
+        no other version of them is staged. After merging main yourself, or to throw away
+        your edits, pass --regenerate (the replaced files, and any version staged for them,
+        are saved first); in a merge that merge-main started it still never removes a file
+        created since the merge, nor rewrites a clean file edited or staged since. Use
+        --check-only to validate a fully staged merge, including one across the sharding
+        cutover, without resolving conflicts or committing.
 
     scripts/bump/bump_branch.py breakage LOG [--main REF] [--since REV]
         Read a failed `lake build` log and list each failing module with the main pull
@@ -60,6 +72,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -116,13 +129,24 @@ def pr_numbers(subjects: list[str]) -> list[int]:
     return numbers
 
 
+def rows_by_path(manifest: dict) -> dict[str, dict]:
+    return {row["path"]: row for row in manifest["rows"]}
+
+
 def manifest_rows(text: str) -> dict[str, dict]:
-    return {row["path"]: row for row in json.loads(text)["rows"]}
+    return rows_by_path(json.loads(text))
 
 
 def show(spec: str) -> str | None:
     data = git_bytes("show", spec)
     return None if data is None else data.decode("utf-8")
+
+
+def provenance_at(revision: str) -> dict | None:
+    manifest, errors = fms.load_revision(REPO, revision)
+    if errors:
+        raise Stop(f"cannot read provenance at {revision}:\n  " + "\n  ".join(errors))
+    return manifest
 
 
 # ---------------------------------------------------------------- status
@@ -140,10 +164,10 @@ def status(main_ref: str) -> dict:
     conflicts = [p for p in tree.stdout.split("\0")[1:] if p] if tree.returncode == 1 else []
     changed = [p for p in git("diff", "--name-only", "--no-renames", "-z", base, head).stdout.split("\0") if p]
     rows_changed = 0
-    base_text, head_text = show(f"{base}:{MANIFEST}"), show(f"{head}:{MANIFEST}")
-    if base_text and head_text:
-        before, after = manifest_rows(base_text), manifest_rows(head_text)
-        rows_changed = sum(1 for path, row in after.items() if before.get(path) != row)
+    base_manifest, head_manifest = provenance_at(base), provenance_at(head)
+    if base_manifest is not None and head_manifest is not None:
+        before = rows_by_path(base_manifest)
+        rows_changed = sum(before.get(row["path"]) != row for row in head_manifest["rows"])
     return {
         "head": head,
         "main": main,
@@ -329,26 +353,35 @@ def merge_both_changed(path: str, b, o: dict, t: dict, versions) -> tuple[dict |
     return None, "", "the file was resolved by hand: record its rationale with --record-divergence"
 
 
-def merge_manifest(base_text: str, ours_text: str, theirs_text: str, versions) -> tuple[str, dict, list[str]]:
-    """Row-level three-way merge of the manifest: (text, counts, problems).
+def merge_manifest(
+    base_text: str, ours_text: str, theirs_text: str, versions: Callable[[str], dict | None]
+) -> tuple[str, dict[str, int], list[str]]:
+    base, ours, theirs = (json.loads(text) for text in (base_text, ours_text, theirs_text))
+    merged, counts, problems = merge_manifest_data(base, ours, theirs, versions)
+    return fms.dump_manifest(merged), counts, problems
 
-    `versions` is as for `merge_both_changed`. With problems, the text still parses: each
-    such row is main's (or, if main has none, the bump's, else the base's), for a person to
-    finish."""
-    base, ours, theirs = (json.loads(t) for t in (base_text, ours_text, theirs_text))
+
+def merge_manifest_data(
+    base: dict, ours: dict, theirs: dict, versions: Callable[[str], dict | None]
+) -> tuple[dict, dict[str, int], list[str]]:
+    """Row-level three-way merge: (logical manifest, counts, problems).
+
+    `versions` is as for `merge_both_changed`. With problems, each such row is main's
+    (or, if main has none, the bump's, else the base's), for a person to finish.
+    """
     problems, merged = [], {}
     for key in dict.fromkeys(list(theirs) + list(ours) + list(base)):
         if key == "rows":
             continue
-        value, ok = merge_value(base.get(key, MISSING), ours.get(key, MISSING), theirs.get(key, MISSING))
+        value, ok = merge_value(
+            base.get(key, MISSING), ours.get(key, MISSING), theirs.get(key, MISSING)
+        )
         if not ok:
             problems.append(f"top-level field {key!r}: both sides changed it")
             value = theirs.get(key, MISSING)
         if value is not MISSING:
             merged[key] = value
-    rows_b = {row["path"]: row for row in base["rows"]}
-    rows_o = {row["path"]: row for row in ours["rows"]}
-    rows_t = {row["path"]: row for row in theirs["rows"]}
+    rows_b, rows_o, rows_t = (rows_by_path(manifest) for manifest in (base, ours, theirs))
     counts = {"main": 0, "bump": 0, "both": 0}
     rows = {}
     for path in sorted(set(rows_b) | set(rows_o) | set(rows_t)):
@@ -379,7 +412,7 @@ def merge_manifest(base_text: str, ours_text: str, theirs_text: str, versions) -
         else:
             rows[path], counts[whose] = row, counts[whose] + 1
     merged["rows"] = [rows[path] for path in sorted(rows) if rows[path] is not MISSING]
-    return fms.dump_manifest(merged), counts, problems
+    return merged, counts, problems
 
 
 def unmerged_paths() -> list[str]:
@@ -615,18 +648,266 @@ def resolve_adjacent(paths: list[str]) -> list[str]:
 # ---------------------------------------------------------------- merge
 
 
+def merge_uses_shards(ours: str, theirs: str, *, in_progress: bool = False) -> bool:
+    base = git("merge-base", ours, theirs).stdout.strip()
+    manifests = [provenance_at(revision) for revision in (base, ours, theirs)]
+    sharded = [
+        manifest is not None and manifest["schema_version"] == fms.SHARDED_SCHEMA_VERSION
+        for manifest in manifests
+    ]
+    if any(sharded) and not all(sharded):
+        action = (
+            "Resolve the open merge by hand" if in_progress
+            else f"Start a manual merge with `git merge --no-ff --no-commit {theirs}`"
+        )
+        raise Stop(
+            f"cannot automatically merge across the provenance sharding cutover. {action}; "
+            "keep the sharded layout and carry over both sides' row changes. Stage the "
+            "resolution, then run `python3 scripts/bump/bump_branch.py resolve-manifest "
+            "--check-only` before committing."
+        )
+    return all(sharded)
+
+
+def merge_provenance_file(path: str) -> tuple[str, dict[str, int], list[str]]:
+    """Merge the conflicted monolithic manifest using the actual Git index stages."""
+    entries = stage_entries(path)
+    if set(entries) != {1, 2, 3} or any(mode not in ("100644", "100755") for mode in entries.values()):
+        raise Stop(f"{path}: unsupported index stages; resolve and stage it by hand")
+    manifests = []
+    try:
+        for stage in (1, 2, 3):
+            text = show(f":{stage}:{path}")
+            if text is None:
+                raise ValueError(f"cannot read stage {stage}")
+            manifests.append(fms.parse_manifest(Path(MANIFEST), text, {}))
+        merged, counts, problems = merge_manifest_data(*manifests, versions=file_versions)
+        return fms.dump_manifest(merged), counts, problems
+    except (ValueError, KeyError, TypeError) as error:
+        raise Stop(f"{path}: {error}; resolve and stage it by hand") from error
+
+
+def ledger_files(revision: str) -> set[Path]:
+    """The files of the sharded ledger directory at `revision`."""
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    listing = git("ls-tree", "-r", "-z", "--name-only", revision, "--", directory).stdout
+    return {Path(name) for name in listing.split("\0") if name}
+
+
+def tracked_ledger() -> list[str]:
+    """The ledger files in the index, unmerged ones included; never an untracked file."""
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    return sorted({name for name in git("ls-files", "-z", "--", MANIFEST, directory).stdout.split("\0") if name})
+
+
+def ledger_index() -> dict[str, str]:
+    """The index entries (mode, blob and stage) of every ledger file, unmerged ones included."""
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    entries: dict[str, list[str]] = {}
+    for entry in git("ls-files", "--stage", "-z", "--", MANIFEST, directory).stdout.split("\0"):
+        if entry:
+            meta, path = entry.split("\t", 1)
+            entries.setdefault(path, []).append(meta)
+    return {path: ";".join(sorted(metas)) for path, metas in entries.items()}
+
+
+def ledger_unstaged() -> set[str]:
+    """The ledger files whose worktree differs from the index, unmerged ones included."""
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    return {name for name in git("diff", "--name-only", "-z", "--", MANIFEST, directory).stdout.split("\0") if name}
+
+
+def ledger_changed(a: str, b: str) -> bool:
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    return git("diff", "--quiet", a, b, "--", MANIFEST, directory, check=False).returncode != 0
+
+
+def merge_ledger() -> tuple[dict[str, str | None], dict[str, int], list[str], dict[str, dict]]:
+    """Merge the whole sharded ledger row by row, keyed by path, whichever file holds each row.
+
+    The merge base, the bump (HEAD) and main (MERGE_HEAD) are read from their commits, so a row
+    that one side moved into its module file and the other side edited in its legacy shard is
+    still one row. A merged row goes to its module file if either side keeps it there, so rows
+    never move back to a legacy shard; otherwise it stays in its legacy shard. A layout with a
+    ledger file inside another stops the run (`fms.manifest_documents`). Returns
+    the ledger files whose rows in the worktree differ from that layout (None: delete the file),
+    the counts and the problems of `merge_manifest_data`, and the merged rows by path."""
+    header = Path(MANIFEST)
+    head, main = rev("HEAD"), merge_head()
+    base = git("merge-base", head, main).stdout.strip()
+    sides = []
+    for revision in (base, head, main):
+        manifest = provenance_at(revision)
+        if manifest is None:
+            raise Stop(f"no provenance ledger at {revision[:12]}; resolve the merge by hand")
+        paths = {row["path"] for row in manifest["rows"]}
+        sides.append((manifest, paths, fms.module_rows(header, manifest, ledger_files(revision))))
+    merged, counts, problems = merge_manifest_data(*(side[0] for side in sides), versions=file_versions)
+    # A module file is fixed by the row's path, so the two sides cannot disagree on it. A row that
+    # neither side has (both removed it: a problem) keeps the base's file.
+    (_, _, base_modules), (_, bump_paths, bump_modules), (_, main_paths, main_modules) = sides
+    modules = bump_modules | main_modules | (base_modules - bump_paths - main_paths)
+    try:
+        documents = {path.as_posix(): text for path, text in fms.manifest_documents(header, merged, modules).items()}
+        current = {path: (REPO / path).read_text(encoding="utf-8") for path in tracked_ledger()
+                   if (REPO / path).is_file() and not (REPO / path).is_symlink()}
+    except (OSError, ValueError) as error:
+        raise Stop(f"cannot lay out the merged provenance: {error}") from error
+
+    def parsed(text: str) -> object:
+        try:
+            return json.loads(text)
+        except ValueError:
+            return None  # conflict markers, say
+
+    # A file is rewritten only if its rows change, never merely to reformat it.
+    changes: dict[str, str | None] = {path: text for path, text in documents.items()
+                                      if path not in current or parsed(current[path]) != json.loads(text)}
+    changes.update({path: None for path in current if path not in documents})
+    return changes, counts, problems, rows_by_path(merged)
+
+
+def provenance_rows(manifest: dict | None, revision: str) -> dict[str, dict]:
+    rows: dict[str, dict] = {}
+    if manifest is None:
+        return rows
+    for row in manifest["rows"]:
+        path = row.get("path") if isinstance(row, dict) else None
+        if not isinstance(path, str) or not path:
+            raise Stop(f"provenance at {revision} has an invalid row path")
+        if path in rows:
+            raise Stop(f"provenance at {revision} has duplicate row path {path}")
+        rows[path] = row
+    return rows
+
+
+def inherited_row_problems(
+    path: str, before: dict, row: dict, revision: str, *, same_pin: bool, bound_at_pin: bool,
+) -> list[str]:
+    if (before.get("disposition") in ("identical", "attributed")
+            and not same_pin and not bound_at_pin):
+        return [f"{path}: source is bound only at {revision[:12]}; sync it at the selected pin first"]
+    if row == before:
+        return []
+    short = revision[:12]
+    if before.get("disposition") == "retired":
+        return [f"{path}: inherited retired row from {short} must be kept exactly"]
+    if not same_pin:
+        # A shared row already recorded at the selected pin is checked against that parent.
+        # For a row known only at a different pin there is no new binding to validate.
+        if bound_at_pin:
+            return []
+        return [f"{path}: keep the row from {short} unchanged across an upstream pin change"]
+    problems = fms.row_transition_problems(path, before, row, short)
+    if not problems and row.get("disposition") == "retired":
+        previous = show(f"{revision}:{path}")
+        if previous is None or row != fms.retired_row(before, path, previous):
+            problems.append(f"{path}: retirement does not match the record and file at {short}")
+    return problems
+
+
+def check_parent_rows(tree: str, bump: str, main: str) -> None:
+    merged = provenance_at(tree)
+    parents = [(revision, provenance_at(revision)) for revision in (bump, main)]
+    parent_rows = [(rev, provenance_rows(manifest, rev)) for rev, manifest in parents]
+    staged_rows = provenance_rows(merged, tree)
+    required = set().union(*(rows for _, rows in parent_rows))
+    missing = required - staged_rows.keys()
+    if missing:
+        listed = "\n".join(f"  {path}" for path in sorted(missing))
+        raise Stop(
+            "the staged merge drops provenance rows from its parents; nothing was committed. "
+            f"Restore the rows (use --retire for deleted files) and stage them:\n{listed}"
+        )
+    # The canonical checker compares with main. Protect against rollback when it is
+    # the bump parent that already uses the sharded layout.
+    sharded = fms.SHARDED_SCHEMA_VERSION
+    if any(manifest is not None and manifest["schema_version"] == sharded
+           for _, manifest in parents) and (merged is None or merged["schema_version"] != sharded):
+        raise Stop("the staged merge must keep sharded provenance; nothing was committed")
+    if merged is None:
+        return
+    pin = merged["upstream"]["commit"]
+    pins = {rev: manifest["upstream"]["commit"] for rev, manifest in parents if manifest}
+    if pins and pin not in pins.values():
+        raise Stop("the staged merge introduces a new upstream pin; sync it separately")
+    bound_paths = set().union(*(rows for rev, rows in parent_rows if pins.get(rev) == pin))
+    problems = []
+    for revision, rows in parent_rows:
+        for path, before in sorted(rows.items()):
+            problems.extend(inherited_row_problems(
+                path, before, staged_rows[path], revision,
+                same_pin=pins[revision] == pin, bound_at_pin=path in bound_paths,
+            ))
+    if problems:
+        listed = "\n".join(f"  {problem}" for problem in problems)
+        raise Stop(f"the staged merge changes inherited provenance; no commit was made:\n{listed}")
+
+
+def two_files_advice() -> str:
+    """How to finish a staged merge that keeps a row in two ledger files."""
+    copies: dict[str, list[str]] = {}
+    for path in tracked_ledger():
+        try:
+            rows = json.loads((REPO / path).read_text(encoding="utf-8")).get("rows") or []
+        except (OSError, ValueError, AttributeError):
+            continue
+        for row in rows:
+            if isinstance(row, dict) and isinstance(row.get("path"), str):
+                copies.setdefault(row["path"], []).append(path)
+    doubled = {path: files for path, files in sorted(copies.items()) if len(files) > 1}
+    state = load_state()
+    if "preimages" not in state:
+        return ("The merge keeps a row in two files. This merge was not started by merge-main, so "
+                "`resolve-manifest --regenerate` rewrites every ledger file that differs from the merged ledger, "
+                "your edits included (each file is saved first): run it with --no-commit and review the result.")
+    theirs = sorted({file for files in doubled.values() for file in files
+                     if signature(file) not in known_signatures(state, file)})
+    if theirs:
+        listed = []
+        for path, files in doubled.items():
+            versions = {file: json.dumps(rows[path], sort_keys=True) for file, rows in
+                        ((file, {row["path"]: row for row in json.loads((REPO / file).read_text(encoding="utf-8"))["rows"]
+                                 if isinstance(row, dict)}) for file in files)}
+            listed.append(f"  {path}: {', '.join(files)}")
+            if len(set(versions.values())) > 1:  # keeping either copy would drop the other's change
+                listed.append("    the copies differ; keep one row with both sides' changes:")
+                listed += [f"    {file}: {row}" for file, row in versions.items()]
+        listed_text = "\n".join(listed)
+        return (f"The merge keeps a row in two files, and {', '.join(theirs)} was edited or created since the "
+                "merge, so resolve-manifest leaves it alone: keep one copy of each row below, delete the other, "
+                f"run `git add -A provenance/`, and run resolve-manifest again.\n{listed_text}")
+    return ("The merge keeps a row in two files. Run `resolve-manifest --regenerate --no-commit`: it moves each "
+            "such row to its module file, saves every file it replaces, and leaves files edited or created since "
+            "the merge as they are; review the result, run `git add -A provenance/`, then run resolve-manifest.")
+
+
 def check_candidate() -> None:
-    """Check the manifest on the exact tree that would be committed, against main, the
-    way pull request CI checks it: in a scratch worktree of a temporary merge commit."""
+    """Check inherited records from both parents and run the canonical checker against main."""
+    if unmerged_paths():
+        raise Stop("the merge has unresolved conflicts; resolve and stage them first")
+    if git("diff", "--quiet", check=False).returncode != 0:
+        raise Stop("some tracked files differ from what is staged; `git add` or restore them first")
+    bump, main = rev("HEAD"), merge_head()
     tree = git("write-tree").stdout.strip()
-    candidate = git("commit-tree", tree, "-p", "HEAD", "-p", "MERGE_HEAD", "-m", "candidate merge").stdout.strip()
+    try:
+        check_parent_rows(tree, bump, main)
+    except Stop as stop:
+        if "recorded in two files" not in str(stop):
+            raise
+        raise Stop(f"{stop}\n{two_files_advice()}") from None
+    candidate = git(
+        "commit-tree", tree, "-p", bump, "-p", main, "-m", "candidate merge"
+    ).stdout.strip()
     if git_bytes("cat-file", "-e", f"{candidate}:{CHECKER}") is None:
         raise Stop(f"{CHECKER} is missing from the merge; cannot check the manifest")
     scratch = Path(tempfile.mkdtemp(prefix="bump-branch-check-"))
     try:
         git("worktree", "add", "--detach", "--quiet", str(scratch / "tree"), candidate)
-        check = subprocess.run([sys.executable, str(scratch / "tree" / CHECKER), "--root", str(scratch / "tree"),
-                                "--base", merge_head()], cwd=scratch / "tree", capture_output=True, text=True)
+        check = subprocess.run(
+            [sys.executable, str(scratch / "tree" / CHECKER), "--root", str(scratch / "tree"),
+             "--base", main], cwd=scratch / "tree", capture_output=True, text=True,
+        )
     finally:
         git("worktree", "remove", "--force", str(scratch / "tree"), check=False)
         shutil.rmtree(scratch, ignore_errors=True)
@@ -673,11 +954,55 @@ def signature(path: str) -> str | None:
     return f"{fms.sha256(target.read_bytes())}:{'755' if executable else '644'}"
 
 
-def record_preimages() -> None:
+def record_preimages(sharded: bool = False) -> None:
     """Remember every conflicted file exactly as `git merge` left it, mode included: the tool
-    replaces such a file only while it is still that, never once someone has changed it."""
-    preimages = {path: signature(path) for path in unmerged_paths()}
-    save_state({"preimages": {path: sig for path, sig in preimages.items() if sig}, "draft": None})
+    replaces such a file only while it is still that, never once someone has changed it. In the
+    sharded layout every ledger file counts, conflicted or not, since a row can move between files."""
+    paths = unmerged_paths() + (tracked_ledger() if sharded else [])
+    preimages = {path: signature(path) for path in paths}
+    save_state({"preimages": {path: sig for path, sig in preimages.items() if sig}, "drafts": {},
+                "index": ledger_index()})
+
+
+def known_signatures(state: dict, path: str) -> set:
+    """What `path` was after `git merge` and after this tool last wrote it, as far as recorded: a
+    file that was never recorded matches nothing, so a person's deletion counts as an edit."""
+    return {record[path] for record in (state.get("preimages", {}), state.get("drafts", {})) if path in record}
+
+
+def restaged(state: dict, index: dict[str, str], unstaged: set[str], path: str) -> bool:
+    """Whether a version of `path` was staged by hand since the merge: its index entry differs from what
+    `git merge` or this tool last staged, and is not just the file's own bytes. Staging the file as it
+    is, as `git add -A` does to a conflicted shard left as git merge wrote it, is no edit; whether the
+    file itself is as git merge or this tool left it is for its signature to tell."""
+    if "index" not in state or index.get(path) == state["index"].get(path):
+        return False
+    entry = index.get(path, "")
+    return not (entry.endswith(" 0") and ";" not in entry and path not in unstaged)
+
+
+def record_staged(paths) -> None:
+    """Remember the index entries of `paths`, just staged by this tool."""
+    state, index = load_state(), ledger_index()
+    if "index" in state:
+        recorded = {path: entry for path, entry in state["index"].items() if path not in paths}
+        save_state({**state, "index": {**recorded, **{path: index[path] for path in paths if path in index}}})
+
+
+def ledger_untouched() -> bool:
+    """Whether every ledger file is still as merge-main's `git merge` left it or as this tool last
+    wrote it, in the index as in the worktree: until a person changes one, the tool may merge the
+    ledger again."""
+    state = load_state()
+    if "preimages" not in state:
+        return False  # a merge started without merge-main
+    directory = fms.shard_directory(Path(MANIFEST))
+    ledger = set(tracked_ledger()) | {path for path in {**state["preimages"], **state.get("drafts", {})}
+                                      if path == MANIFEST or Path(path).is_relative_to(directory)}
+    index, unstaged = ledger_index(), ledger_unstaged()
+    staged = set(index) | set(state.get("index", {}))
+    return (all(signature(path) in known_signatures(state, path) for path in ledger)
+            and not any(restaged(state, index, unstaged, path) for path in staged))
 
 
 def untouched(path: str) -> bool:
@@ -686,32 +1011,54 @@ def untouched(path: str) -> bool:
     return bool(recorded) and signature(path) == recorded
 
 
-def write_draft(merged: str, regenerate: bool) -> bool:
-    """Put the merged manifest in the working tree. It replaces only the file `git merge`
-    left or a draft this tool wrote, unchanged since (mode included); anything else is the
-    person's work, kept unless they ask for --regenerate, which first saves it in the git
-    directory."""
-    target, state = REPO / MANIFEST, load_state()
-    if target.is_symlink():
-        raise Stop(f"{MANIFEST} is a symlink; replace it with the file itself")
-    data = merged.encode("utf-8")
+def save_backup(data: bytes) -> Path:
+    """Save `data` in a new file in the git directory, never over an earlier backup."""
+    stem, attempt = f"bump-branch-manifest-{time.time_ns()}", 0
+    while True:
+        backup = git_path(f"{stem}-{attempt}.json" if attempt else f"{stem}.json")
+        try:
+            with open(backup, "xb") as out:
+                out.write(data)
+            return backup
+        except FileExistsError:
+            attempt += 1
+
+
+def write_draft(path: str, merged: str | None, regenerate: bool, *, sharded: bool) -> bool:
+    """Replace (or, for None, delete) only Git's original file or an unedited draft, unless asked."""
+    target, state = REPO / path, load_state()
+    if fms.symlinked_component(REPO, target) or (target.exists() and not target.is_file()):
+        raise Stop(f"{path}: expected a regular file with no symlinked components")
+    data = None if merged is None else merged.encode("utf-8")
     current = target.read_bytes() if target.exists() else None
-    known = {state.get("preimages", {}).get(MANIFEST), state.get("draft")} - {None}
-    sig = signature(MANIFEST)
-    if current is not None and sig not in known:
+    drafts = state.get("drafts", {})
+    known = {state.get("preimages", {}).get(path), drafts.get(path)} - {None}
+    sig = signature(path)
+    saved = False
+    # Keep the legacy shortcut of deleting the monolithic draft to start over.
+    # In the sharded layout treat a missing file as a manual edit unless asked.
+    if sig not in known and (current is not None or sharded):
         mode = sig.split(":")[1] if sig else None
         same = current == data and any(entry.split(":")[1] == mode for entry in known)
-        if not same:
-            if not regenerate:
-                print(f"{MANIFEST} has changes this tool did not make: `git add {MANIFEST}` if it is your "
-                      "resolution and run resolve-manifest again, or run resolve-manifest --regenerate to "
-                      "replace it (it is saved first).")
-                return False
-            backup = git_path(f"bump-branch-manifest-{time.time_ns()}.json")
-            backup.write_bytes(current)
-            print(f"{MANIFEST}: the version it replaces is saved as {backup}")
-    target.write_bytes(data)
-    save_state({**state, "draft": signature(MANIFEST)})
+        if not same and not regenerate:
+            print(f"{path} has changes this tool did not make: resolve and `git add` it, "
+                  "then run resolve-manifest again, or use resolve-manifest --regenerate "
+                  "to replace it (any existing file is saved first).")
+            return False
+        if not same and current is not None:
+            saved = True
+            print(f"{path}: the version it replaces is saved as {save_backup(current)}")
+        staged = None if same else git_bytes("cat-file", "blob", f":0:{path}")
+        if staged is not None and staged not in (current, data):  # a version staged by hand is saved too
+            print(f"{path}: the version staged for it is saved as {save_backup(staged)}")
+    if current != data and data is None:
+        if not saved:  # a deleted file is always saved first
+            print(f"{path}: deleted; it is saved as {save_backup(current)}")
+        target.unlink()
+    elif current != data:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    save_state({**state, "drafts": {**drafts, path: signature(path)}})
     return True
 
 
@@ -719,11 +1066,28 @@ def clear_state() -> None:
     git_path("bump-branch-draft.json").unlink(missing_ok=True)
 
 
-def resolve_manifest(commit: bool, adjacent: bool = False, regenerate: bool = False) -> int:
-    if not merge_head():
+def resolve_manifest(
+    commit: bool, adjacent: bool = False, regenerate: bool = False, *, check_only: bool = False
+) -> int:
+    main = merge_head()
+    if not main:
         raise Stop("no merge in progress; run `merge-main`")
+    if check_only:
+        if adjacent or regenerate:
+            raise Stop("--check-only cannot be combined with --adjacent or --regenerate")
+        check_candidate()
+        return 0
+    sharded = merge_uses_shards("HEAD", main, in_progress=True)
+    return finish_merge(commit, adjacent, regenerate, sharded=sharded)
+
+
+def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: bool) -> int:
     unmerged = unmerged_paths()
-    others = [path for path in unmerged if path != MANIFEST]
+    directory = fms.shard_directory(Path(MANIFEST))
+    provenance = {path for path in unmerged if path == MANIFEST or (
+        sharded and Path(path).is_relative_to(directory)
+    )}
+    others = [path for path in unmerged if path not in provenance]
     if adjacent and others:
         others = resolve_adjacent(others)
     if others:
@@ -731,25 +1095,141 @@ def resolve_manifest(commit: bool, adjacent: bool = False, regenerate: bool = Fa
         for path in others:
             print(f"  {path}")
         return 3
-    if MANIFEST in unmerged:
-        texts = [show(f":{stage}:{MANIFEST}") for stage in (1, 2, 3)]
-        if any(text is None for text in texts):
-            raise Stop(f"{MANIFEST} has no common base version; resolve it by hand")
-        merged, counts, problems = merge_manifest(*texts, versions=file_versions)
-        if not write_draft(merged, regenerate):
-            return 3
+    manual = False
+    head, main = rev("HEAD"), merge_head()
+    base = git("merge-base", head, main).stdout.strip() if sharded else ""
+    # A clean merge can still leave a row in two files (one side added it to a legacy shard, the
+    # other to its module file): merge the ledger whenever both sides changed it, until a person
+    # changes a ledger file, and always while one is conflicted.
+    if sharded and (provenance or (ledger_changed(base, head) and ledger_changed(base, main)
+                                   and (regenerate or ledger_untouched()))):
+        changes, counts, problems, merged_rows = merge_ledger()
+        state = load_state()
+        written, unverified, blocked, unreadable, stale = [], [], set(), [], []
+        # A ledger file someone created or edited since merge-main's merge is theirs: it stays as it is,
+        # and a row it holds that differs from the merged row is theirs to finish, with its other file.
+        # So is a row it holds as merged when the merge would put that row in its other file too.
+        # A file whose staged version changed while the file did not is checked in the index too.
+        theirs, index, unstaged = {}, ledger_index(), ledger_unstaged()
+        for path in changes:
+            now, known = signature(path), known_signatures(state, path)
+            if path not in provenance and known and now not in known:
+                theirs[path] = "edited"
+            elif path not in provenance and not known and now is not None and "preimages" in state:
+                theirs[path] = "created"
+            elif path not in provenance and restaged(state, index, unstaged, path):
+                stale.append(path)
+        for path, how in sorted(theirs.items()):
+            manual = manual or how == "created"
+            print(f"{path}: {how} since the merge, so it is left as it is" + (
+                "; once the ledger is resolved, stage all of it with `git add -A provenance/`" if how == "created" else ""))
+            if not (REPO / path).exists():
+                continue  # deleted by hand: check_candidate reports the rows it held
+            try:
+                kept = {row["path"]: row for row in json.loads((REPO / path).read_text(encoding="utf-8"))["rows"]}
+                homes = {row_path: {home(Path(MANIFEST), row_path).as_posix() for home in (fms.shard_path, fms.module_path)}
+                         for row_path in kept}
+            except (OSError, ValueError, KeyError, TypeError):
+                unreadable.append(path)
+                continue
+            for row_path, row in sorted(kept.items()):
+                if merged_rows.get(row_path) != row:
+                    if (homes[row_path] - {path}) & set(changes):
+                        problems.append(f"{row_path}: {path}, {how} since the merge, holds another row than the "
+                                        "merged one; finish the row by hand")
+                    else:  # no other file would change: a deliberate edit
+                        problems.append(f"{row_path}: {path}, {how} since the merge, holds another row than the "
+                                        "merged one, and that edit is kept as it is: it needs only "
+                                        "`git add -A provenance/` and a plain resolve-manifest")
+                    blocked |= homes[row_path] - {path}
+                else:  # the merged row where they put it: the merge must not write a second copy of it
+                    copies = sorted(other for other in homes[row_path] - {path} if changes.get(other) is not None
+                                    and row_path in {entry["path"] for entry in json.loads(changes[other])["rows"]})
+                    if copies:
+                        problems.append(f"{row_path}: {path}, {how} since the merge, holds the merged row, and the "
+                                        f"merge would write a second copy to {', '.join(copies)}, so that file is "
+                                        "left as it is too: finish it by hand, with the row in one file")
+                        blocked |= set(copies)
+        # A file git does not track is not among the changes, but one at the other home of a row the merge would
+        # write is a person's draft of that row: then neither file is written, so the row never gets two copies.
+        for path, merged in sorted(changes.items()):
+            if merged is None or path == MANIFEST or path in theirs or path in blocked:
+                continue
+            for row_path in sorted(entry["path"] for entry in json.loads(merged)["rows"]):
+                row_homes = {home(Path(MANIFEST), row_path).as_posix() for home in (fms.shard_path, fms.module_path)}
+                for other in sorted(row_homes - {path} - set(changes) - set(index)):
+                    draft = REPO / other
+                    if not draft.exists() or (draft.is_dir() and not draft.is_symlink()):
+                        continue  # a directory holds other rows' module files, never a draft of this row
+                    try:
+                        what = "holds a draft of this row" if row_path in {
+                            entry["path"] for entry in json.loads(draft.read_text(encoding="utf-8"))["rows"]
+                        } else None
+                    except (OSError, ValueError, KeyError, TypeError):
+                        what = "cannot be read as a ledger file, so it may hold a draft of this row"
+                    if what:
+                        problems.append(f"{row_path}: {other} is not staged and {what}, and the merge would write "
+                                        f"the row to {path}, so both files are left as they are: stage the draft "
+                                        f"with `git add -- {other}`, or move it out of the ledger, then run "
+                                        "resolve-manifest again")
+                        blocked.add(path)
+        if unreadable:  # its rows are unknown, so no other file can be laid out safely
+            manual = True
+            print(f"{', '.join(unreadable)} changed since the merge and cannot be read as a ledger file: fix it, "
+                  "then run resolve-manifest again. No ledger file was written.")
+        if stale:  # the rows that would be committed are not the file's, so no file can be laid out safely
+            manual = True
+            print(f"{', '.join(sorted(stale))} changed in the index since the merge but not in the worktree: make "
+                  "them agree, then run resolve-manifest again. `git restore -- <file>` keeps the staged version; "
+                  "`git add -- <file>` drops it, since the file is still as git merge or this tool left it. "
+                  "No ledger file was written.")
+        for path, merged in sorted(changes.items()) if not (unreadable or stale) else []:
+            if path in theirs or path in blocked:
+                continue
+            if path not in provenance and not known_signatures(state, path) and signature(path) is not None \
+                    and not regenerate:
+                unverified.append(path)
+                continue
+            if write_draft(path, merged, regenerate or path not in provenance, sharded=sharded):
+                written.append(path)
+            else:
+                manual = True
+        if unverified:
+            manual = True
+            print(f"{len(unverified)} ledger file(s) that git merged cleanly need changes, but this merge "
+                  "was not started by merge-main: run resolve-manifest --regenerate to rewrite them "
+                  "(each is saved first).")
         if problems:
-            print(f"{MANIFEST}: rows to finish by hand (main's version is in place; record them with "
-                  f"{CHECKER} --record-divergence or --retire, then `git add {MANIFEST}` and run "
-                  "resolve-manifest again):")
+            manual = True
+            print("provenance entries to finish by hand:")
             for problem in problems:
                 print(f"  {problem}")
-            return 3
-        git("add", "--", MANIFEST)
-        print(f"{MANIFEST}: {counts['main']} row(s) from main, {counts['bump']} from the bump, "
-              f"{counts['both']} changed on both sides re-recorded")
-    if git("diff", "--quiet", check=False).returncode != 0:
-        raise Stop("some tracked files differ from what is staged; `git add` or restore them first")
+        elif not manual:
+            if written or provenance:
+                staged = sorted(set(written) | provenance)
+                git("add", "--", *staged)
+                record_staged(staged)
+            print(f"provenance: {counts['main']} row(s) from main, {counts['bump']} from the bump, "
+                  f"{counts['both']} changed on both sides re-recorded; {len(written)} file(s) written")
+    elif not sharded:
+        for path in sorted(provenance):
+            merged, counts, problems = merge_provenance_file(path)
+            if not write_draft(path, merged, regenerate, sharded=sharded):
+                manual = True
+                continue
+            if problems:
+                manual = True
+                print(f"{path}: provenance entries to finish by hand:")
+                for problem in problems:
+                    print(f"  {problem}")
+                continue
+            git("add", "--", path)
+            print(f"{path}: {counts['main']} row(s) from main, {counts['bump']} from the bump, "
+                  f"{counts['both']} changed on both sides re-recorded")
+    if manual:
+        print(f"Once all provenance files parse, you can use {CHECKER} --record-divergence "
+              "or --retire. Stage the resolved files and run resolve-manifest again.")
+        return 3
     check_candidate()
     if commit:
         git("commit", "--no-edit")
@@ -769,11 +1249,17 @@ def merge_main(main_ref: str, commit: bool, adjacent: bool = False) -> int:
     if git("merge-base", "--is-ancestor", main, "HEAD", check=False).returncode == 0:
         print(f"{main_ref} is already merged")
         return 0
+    sharded = merge_uses_shards("HEAD", main)
+    directory = fms.shard_directory(Path(MANIFEST)).as_posix()
+    # `git merge` silently overwrites an ignored file, and the tool records files only after it.
+    if sharded and git("status", "--porcelain", "--untracked-files=all", "--ignored", "--", directory).stdout.strip():
+        raise Stop(f"{directory} has untracked files, ignored ones included, such as a new module file: "
+                   "commit, move or remove them first")
     proc = git("merge", "--no-ff", "--no-commit", main, check=False)
     if proc.returncode != 0 and not unmerged_paths():
         raise Stop(f"git merge failed:\n{proc.stdout.strip()}\n{proc.stderr.strip()}")
-    record_preimages()
-    return resolve_manifest(commit, adjacent)
+    record_preimages(sharded)
+    return finish_merge(commit, adjacent, regenerate=False, sharded=sharded)
 
 
 # ---------------------------------------------------------------- breakage
@@ -847,8 +1333,11 @@ def main(argv: list[str] | None = None) -> int:
                        help="also merge a conflict where one side rewrote a whole doc comment and the other "
                             "changed the one line next to it")
         if name == "resolve-manifest":
+            p.add_argument("--check-only", action="store_true",
+                           help="validate the staged merge without resolving or committing it")
             p.add_argument("--regenerate", action="store_true",
-                           help="replace a manifest this tool did not write (it is saved first)")
+                           help="replace unresolved provenance files this tool did not write "
+                                "(existing files are saved first)")
     p_break = sub.add_parser("breakage", help="name the main pull requests behind failing modules")
     p_break.add_argument("log", type=Path)
     p_break.add_argument("--main", default="origin/main")
@@ -864,7 +1353,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "merge-main":
             return merge_main(args.main, commit=not args.no_commit, adjacent=args.adjacent)
         if args.command == "resolve-manifest":
-            return resolve_manifest(commit=not args.no_commit, adjacent=args.adjacent, regenerate=args.regenerate)
+            return resolve_manifest(
+                commit=not args.no_commit, adjacent=args.adjacent,
+                regenerate=args.regenerate, check_only=args.check_only,
+            )
         return breakage(args.log, args.main, args.since)
     except Stop as stop:
         print(f"bump_branch: {stop}", file=sys.stderr)

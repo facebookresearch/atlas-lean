@@ -8,3 +8,6 @@
 - [A.e. equality from a.e. equality on the finite fibers](ae-eq-of-ae-eq-restrict-finite-fibers.md)
 - [Strong Markov property for a.s.-finite stopping times](strong-markov-chain-ae-finite.md)
 - [Strong Markov property for everywhere-finite stopping times](strong-markov-chain.md)
+
+- [Discrete Dynkin martingale for a bounded observable](martingale-dynkin.md)
+- [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests-for-a-markov-chain.md)

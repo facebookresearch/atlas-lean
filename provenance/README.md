@@ -6,14 +6,68 @@
 it. Formal-Math is an upstream source snapshot, not a Lake dependency: files arrive through
 reviewed ATLAS pull requests, and Formal-Math never depends on ATLAS.
 
-## Schema (version 1)
+## Storage layout
 
-Top level: `schema_version`, `upstream` (`repository`, always `fairinternal/formal-math`, and the
-full `commit`), `lean_toolchain` (the ATLAS
-toolchain when the sync ran; a later Lean bump does not invalidate the recorded provenance, and the
-next sync updates it), `roots`, and `rows`, sorted by path, one per line. Files that never came from Formal-Math (ATLAS-only work
-and third-party FLT content, which keeps its own header) have no row. Totals are computed by the
-sync report, not stored, so concurrent pull requests touching different rows do not conflict.
+The checker supports monolithic schema 1 and domain-sharded schema 2. Schema 2 keeps the shared
+metadata and the single upstream pin in `formal-math-sync.json`, without inline rows. Each row
+lives in exactly one of two files under `formal-math-sync.d/`:
+
+- its legacy shard, `<library>/<first-directory>.json`, or `<library>.json` for a Lean file
+  directly under a library. For example, `MathlibExt/AlgebraicTopology/Foo.lean` belongs to
+  `formal-math-sync.d/MathlibExt/AlgebraicTopology.json`. A shard contains just a nonempty
+  `rows` list, sorted by the same path key;
+- its module file, named after the Lean file with `.json` appended:
+  `formal-math-sync.d/MathlibExt/AlgebraicTopology/Foo.lean.json`. It contains a `rows` list
+  with just that row, in the same schema. No shard name ends in `.lean.json`.
+
+A row recorded in both files, or in any other file, fails, and so does a symlink at any depth of
+`formal-math-sync.d/`. There is no index to edit when a row or a domain gets its first file.
+
+`--record-divergence` and `--retire` move every row they touch into its module file, write only
+the files that row leaves and enters, and delete a legacy shard they empty; if a write fails, the
+ledger is left as it was. A sync keeps every existing row in the file it is in and writes each new
+row to its module file. Nothing moves the other rows, so the legacy shards empty as their rows are
+edited, without a bulk migration. A row whose module file would sit inside another ledger file, or
+contain one, stays in its legacy shard until that path is free. This happens only when a source
+directory is named like a ledger file: `MathlibExt/X.json/Y.lean` needs a directory
+`formal-math-sync.d/MathlibExt/X.json/` while the legacy shard of `MathlibExt/X/` is a file of that
+name. No row ever leaves its module file. The checker validates the whole logical ledger together,
+including cross-domain copies and renames, and compares it with the base by path, wherever a
+row lives.
+
+Rows are sorted by path, one per line, so two pull requests that edit neighbouring rows of one
+shard change neighbouring lines, and git cannot merge them: on open pull requests in November
+2026 that was about 62% of the textual conflicts on the ledger. A row in its module file is
+merged on its own: an edit of it never conflicts with an edit of another row. The first edit of a
+row still takes its line out of its shard, so two pull requests that edit neighbouring rows still
+in one shard conflict there as before, whether they move the rows or edit them in place. The
+saving therefore comes as rows leave their shards, not during the first migration. The other
+conflicts come from two pull requests editing the same row, which no layout avoids; reconcile
+them by row, and never discard the other branch's records. Global pin updates still need
+coordination. The checker before module files reads only two levels of `formal-math-sync.d/`
+and rejects a ledger that has them, so a branch that predates them must merge `main` before it
+can run the check.
+
+The layout conversion is made in a dedicated PR from current `main`, after outstanding
+monolithic edits have been reconciled:
+
+```bash
+python3 scripts/check_formal_math_sync.py --split-by-domain
+python3 scripts/check_formal_math_sync.py --base origin/main
+```
+
+Conversion must leave every row and all shared metadata unchanged. Keep it in its own merge
+batch; if an earlier queued change edits the monolithic ledger, regenerate the conversion on
+updated `main`. Once adopted, the checker rejects reverting to monolithic storage. An authorized
+upstream sync remains a separate operation.
+
+## Row schema
+
+Shared metadata: `schema_version`, `upstream` (the repository `fairinternal/formal-math` and
+full `commit`), `lean_toolchain` (the ATLAS toolchain at the last sync), and `roots`. A later
+Lean bump does not invalidate the recorded provenance. Logical rows are sorted by path, one per
+line in each file. Files that never came from Formal-Math (ATLAS-only work and third-party FLT
+content, which keeps its own header) have no row. Totals are computed, not stored.
 
 Each row has `path` and `disposition`. `published_sha256` is the SHA-256 of the ATLAS file's bytes;
 `upstream_sha256` is the SHA-256 of an upstream file's body: the text after Formal-Math's own leading

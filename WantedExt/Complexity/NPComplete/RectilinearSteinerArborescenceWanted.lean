@@ -16,7 +16,7 @@ Computing 35 (2006), 729-740, doi:10.1137/S0097539704371353.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.Quiver.Arborescence
@@ -105,10 +105,15 @@ def NonCrossing (T : List ((ℝ × ℝ) × (ℝ × ℝ))) : Prop :=
   ∀ e ∈ T, ∀ e' ∈ T, e ≠ e' →
     segment ℝ e.1 e.2 ∩ segment ℝ e'.1 e'.2 ⊆ ({e.1, e.2} : Set (ℝ × ℝ)) ∩ {e'.1, e'.2}
 
-/-- The edge list `T` is a rectilinear Steiner arborescence for the points `P`: rectilinear
-edges oriented right or up, listed once each and drawn without crossings, forming a directed
-tree rooted at the origin (`Quiver.Arborescence` of `edgeQuiver T` with root the origin) whose
-vertices include every point of `P`. -/
+/-- The edge list `T` is a rectilinear Steiner arborescence for the points `P`. The points of `P`
+have natural-number coordinates (`P` lists points of `ℕ × ℕ`, read in `ℝ × ℝ`), while the
+endpoints of the edges are arbitrary points of `ℝ × ℝ`. The conditions are: every edge is a
+horizontal segment oriented from left to right or a vertical segment oriented from bottom to top
+(`IsRectilinearEdge`); no edge is listed twice; distinct edges, as closed segments of the plane,
+meet only at shared endpoints, that is, every common point is an endpoint of both
+(`NonCrossing`); `edgeQuiver T` is a directed tree rooted at the origin (a `Quiver.Arborescence`
+whose root is the origin: a unique path from the origin to every vertex); and every point of
+`P` is a vertex of `T`, the vertices being the origin and the endpoints of the edges. -/
 def IsRSA (P : List (ℕ × ℕ)) (T : List ((ℝ × ℝ) × (ℝ × ℝ))) : Prop :=
   (∀ e ∈ T, IsRectilinearEdge e) ∧ T.Nodup ∧ NonCrossing T ∧
     (∃ A : @Quiver.Arborescence (vertices T) (edgeQuiver T), A.root = origin T) ∧

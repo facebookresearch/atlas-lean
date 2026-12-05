@@ -23,7 +23,7 @@ Research Letters 1 (1982), 56-58, doi:10.1016/0167-6377(82)90046-3.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
@@ -45,8 +45,10 @@ stations of its predecessors?
 This is the decision version of SALBP-1 (minimize the number of stations for a given cycle
 time). An arc `(i, j)` says that task `i` precedes task `j`; the assignment condition on the
 arcs implies it for the partial order they generate. Acyclicity is stated with Mathlib's
-`Relation.TransGen`: no task precedes itself. Without arcs the problem is BIN PACKING ([SR1];
-`BinPackingWanted`), so it is NP-complete in the strong sense.
+`Relation.TransGen`: no task precedes itself. Without arcs the problem is BIN PACKING ([SR1]),
+which `MetaMathlibExt.Complexity.NPComplete.BinPacking.binPacking_npComplete` proves NP-complete
+under binary encoding by a reduction from PARTITION. NP-hardness in the strong sense, by a
+reduction from 3-PARTITION, is not yet proved here.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

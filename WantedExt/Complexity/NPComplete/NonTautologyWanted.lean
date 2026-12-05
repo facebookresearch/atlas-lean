@@ -20,16 +20,17 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import Cslib.Logics.Propositional.Defs
+public import CSLibExt.Logics.Propositional.Legacy.Defs
 public import CSLibExt.Logics.Propositional.NaturalDeduction.Semantics
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.NonTautology
 
-open Cslib.Logic.PL
+open Cslib.Logic.LegacyPL
 
 /-!
 # NON-TAUTOLOGY is NP-complete
@@ -38,11 +39,11 @@ INSTANCE: a Boolean expression `E` over a set `U` of variables, using the connec
 (not), `∨` (or), `∧` (and), and `→` (implies). QUESTION: is `E` not a tautology, i.e., is
 there a truth assignment for `U` that makes `E` false?
 
-The expression is CSLib's `Cslib.Logic.PL.Proposition` over the atoms `WithBot ℕ`: the atom
-`(x : ℕ)` is the variable `uₓ`, and negation is CSLib's `Proposition.neg A = A → ⊥`, where `⊥`
-is the atom `⊥`. Truth values are CSLibExt's `Proposition.evalBool`, under the valuation that
-sends `⊥` to `false` and `uₓ` to `σ x`; with `⊥` false, `¬A` evaluates to `!A`
-(`Proposition.evalBool_neg`).
+The expression is a proposition of CSLib v4.35, restored as `Cslib.Logic.LegacyPL.Proposition`, over
+the atoms `WithBot ℕ`: the atom `(x : ℕ)` is the variable `uₓ`, and negation is that logic's
+`Proposition.neg A = A → ⊥`, where `⊥` is the atom `⊥`. Truth values are CSLibExt's
+`Proposition.evalBool`, under the valuation that sends `⊥` to `false` and `uₓ` to `σ x`; with `⊥`
+false, `¬A` evaluates to `!A` (`Proposition.evalBool_neg`).
 
 Encoding: `U = {u₀, …, u_{n-1}}`, and `E` is written in postfix (reverse Polish) notation as a
 list of tokens `(code, x)`: `(0, x)` is the variable `uₓ`, `(1, _)` is `¬`, and `(2, _)`,
@@ -54,11 +55,9 @@ tokens. The instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `n` of variables `u₀, …, u_{n-1}`, and the postfix token list of
@@ -66,8 +65,11 @@ the expression. -/
 abbrev NonTautologyInstance := ℕ × List (ℕ × ℕ)
 
 /-- One step of the postfix reader: push a variable, or replace the top one or two
-subexpressions by their negation, conjunction, disjunction, or implication. `none` records a
-stack underflow or an unknown token code. -/
+subexpressions by their negation, conjunction, disjunction, or implication. The token `(0, x)`
+pushes the variable `uₓ`; `(1, _)` replaces the top subexpression `a` by its negation
+`Proposition.neg a`; `(2, _)`, `(3, _)` and `(4, _)` replace the top two, `b` above `a`, by
+`a ∧ b`, `a ∨ b` and `a → b`, the operands in their written order. `none` records a stack
+underflow or an unknown token code, and stays `none`. -/
 def pushToken :
     Option (List (Proposition (WithBot ℕ))) → ℕ × ℕ → Option (List (Proposition (WithBot ℕ)))
   | some s, (0, x) => some (Proposition.atom (x : WithBot ℕ) :: s)
@@ -106,11 +108,17 @@ noncomputable def nonTautologyDec :
   | some i => decide (WellFormed i ∧ NonTautologyFeasible i)
   | none => false
 
-/-- **NON-TAUTOLOGY is NP-complete.** Source: Garey and Johnson (1979), [LO8]; Cook (1971). -/
-public theorem_wanted nonTautology_npComplete :
-    nonTautologyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L nonTautologyDec
+/-- **NON-TAUTOLOGY belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted nonTautology_mem_NP :
+    nonTautologyDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NON-TAUTOLOGY.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [LO8]; Cook (1971). -/
+public theorem_wanted satDec_polyManyOneRed_nonTautology :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec nonTautologyDec
 
 end MetaMathlibExt.Complexity.NPComplete.NonTautology

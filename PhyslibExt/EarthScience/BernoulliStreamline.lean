@@ -86,8 +86,8 @@ private theorem pressure_hasFDerivAt (p : EuclideanSpace ℝ (Fin 3) → ℝ) (�
   have h := hp.mul_const (ρ⁻¹ : ℝ)
   simpa [div_eq_mul_inv] using h
 
-/-- Kinetic-energy identity: the directional derivative of `‖u‖^2 / 2`
-along `u x` equals `⟪u x, (fderiv ℝ u x) (u x)⟫`. -/
+/-- Kinetic-energy identity: for `u` differentiable at `x`, the directional derivative of
+`‖u‖^2 / 2` along `u x` equals `⟪u x, (fderiv ℝ u x) (u x)⟫`. -/
 theorem kinetic_directional_deriv (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (x : EuclideanSpace ℝ (Fin 3)) (hu : HasFDerivAt u (fderiv ℝ u x) x) :
     (fderiv ℝ (fun y => ‖u y‖ ^ 2 / 2) x) (u x) =
@@ -99,11 +99,12 @@ theorem kinetic_directional_deriv (u : EuclideanSpace ℝ (Fin 3) → EuclideanS
 /-! ## B. Bernoulli along a streamline -/
 
 /-- Local form of Bernoulli's theorem: for steady incompressible inviscid flow
-satisfying the Euler balance dotted with `u x`, with constant `ρ > 0` and
-time-independent potential `Φ`, the directional derivative of the Bernoulli
-head `p / ρ + ‖u‖^2 / 2 + Φ` along `u x` is zero at the point `x`. This is the
-local differential condition behind `bernoulli_along_streamline`; by itself it
-says nothing about the values of the head at other points. -/
+satisfying the Euler balance dotted with `u x`, with constant `ρ > 0`,
+time-independent potential `Φ`, and `u`, `p` and `Φ` differentiable at `x`, the
+directional derivative of the Bernoulli head `p / ρ + ‖u‖^2 / 2 + Φ` along `u x`
+is zero at the point `x`. This is the local differential condition behind
+`bernoulli_along_streamline`; by itself it says nothing about the values of the
+head at other points. -/
 theorem bernoulli_head_directional_deriv_eq_zero
     (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (p Φ : EuclideanSpace ℝ (Fin 3) → ℝ) (ρ : ℝ) (hρ : 0 < ρ)
@@ -150,15 +151,12 @@ theorem bernoulli_along_streamline
       (fun τ => p (γ τ) / ρ + ‖u (γ τ)‖ ^ 2 / 2 + Φ (γ τ)) 0 t := by
     intro t ht
     have hγt : HasDerivAt γ (u (γ t)) t := (hγ t ht).hasDerivAt (hs.mem_nhds ht)
-    have hH : HasFDerivAt (fun y => p y / ρ + ‖u y‖ ^ 2 / 2 + Φ y)
-        ((ρ⁻¹ : ℝ) • (fderiv ℝ p (γ t)) +
-          (2⁻¹ : ℝ) • (2 • (innerSL ℝ) (u (γ t)) ∘SL (fderiv ℝ u (γ t))) +
-          (fderiv ℝ Φ (γ t))) (γ t) :=
-      ((pressure_hasFDerivAt p ρ (γ t) (hp t ht).hasFDerivAt).add
-        (kinetic_hasFDerivAt u (γ t) (hu t ht).hasFDerivAt)).add (hΦ t ht).hasFDerivAt
+    have hH : DifferentiableAt ℝ (fun y => p y / ρ + ‖u y‖ ^ 2 / 2 + Φ y) (γ t) := by
+      have := (hu t ht).norm_sq ℝ
+      fun_prop (disch := assumption)
     have h0 := bernoulli_head_directional_deriv_eq_zero u p Φ ρ hρ (γ t)
       (hu t ht).hasFDerivAt (hp t ht).hasFDerivAt (hΦ t ht).hasFDerivAt (hEuler t ht)
-    have hcomp := hH.differentiableAt.hasFDerivAt.comp_hasDerivAt t hγt
+    have hcomp := hH.hasFDerivAt.comp_hasDerivAt t hγt
     rw [h0] at hcomp
     exact hcomp
   exact hs.is_const_of_deriv_eq_zero hs'

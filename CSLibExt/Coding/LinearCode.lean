@@ -87,6 +87,13 @@ def ofGenerator (G : Matrix κ ι F) : LinearCode F ι := LinearMap.range G.vecM
 theorem mem_ofGenerator {G : Matrix κ ι F} {c : ι → F} :
     c ∈ ofGenerator G ↔ ∃ m, encode G m = c := Iff.rfl
 
+/-- **Membership in the span of the generator rows.** Over a field `F`, for a generator matrix
+`G` with finitely many rows, a word belongs to the generated code exactly when it belongs to
+the `F`-linear span of the rows of `G`. The coordinate type need not be finite. -/
+theorem mem_ofGenerator_iff_mem_span_rows {G : Matrix κ ι F} {c : ι → F} :
+    c ∈ ofGenerator G ↔ c ∈ Submodule.span F (Set.range G.row) := by
+  rw [ofGenerator, range_vecMulLinear]
+
 theorem encode_mem_ofGenerator (G : Matrix κ ι F) (m : κ → F) : encode G m ∈ ofGenerator G :=
   ⟨m, rfl⟩
 
@@ -140,7 +147,7 @@ theorem ofGenerator_le_ofParityCheck_iff {G : Matrix κ ι F} {H : Matrix ρ ι 
     have := mem_ofParityCheck.mp (h (encode_mem_ofGenerator G (Pi.single i 1)))
     have hj := congrFun this j
     simp only [syndrome, encode, single_one_vecMul, Pi.zero_apply] at hj
-    simpa [mul_apply, mulVec, dotProduct, mul_comm] using hj
+    simpa [Matrix.mul_apply, mulVec, dotProduct, mul_comm] using hj
   · intro h c hc
     obtain ⟨m, rfl⟩ := mem_ofGenerator.mp hc
     rw [mem_ofParityCheck, syndrome, encode, ← vecMul_transpose, vecMul_vecMul, h, vecMul_zero]
@@ -190,7 +197,7 @@ message $m \in F^\kappa$ agrees with $m$ on the coordinates in $\kappa$: $(mG)_i
 $i \in \kappa$. -/
 theorem encode_fromCols_one_inl (A : Matrix κ ρ F) (m : κ → F) (i : κ) :
     encode (fromCols 1 A) m (Sum.inl i) = m i := by
-  simp [encode, vecMul, dotProduct, fromCols, one_apply]
+  simp [encode, vecMul, dotProduct, fromCols, Matrix.one_apply]
 
 omit [Fintype ι] in
 theorem _root_.Cslib.CodingTheory.rank_fromCols_one [Fintype ρ] (A : Matrix κ ρ F) :
