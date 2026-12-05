@@ -7,6 +7,7 @@ Conditions on the principal minors of the Jacobian, and on the diffusion rates, 
 - [Wave instability needs at least three components](wave-instability-needs-three-components.md)
 - [Mean-field survival model of zebrafish stripes](mean-field-survival-model-of-zebrafish-stripes/README.md)
 - [Cellular Potts, Turing identification and tissue waves](cellular-potts-and-turing-waves/README.md)
+- [Weakly nonlinear Turing pattern selection and domain geometry](weakly-nonlinear-turing-pattern-selection/README.md)
 
 ## Further mathematical reading
 
