@@ -141,6 +141,35 @@ private theorem ncard_tupleRotationOrbit_eq_sum_moebius {α : Type*} [Finite α]
       rw [← hinv]
       simp only [g, A, IsPeriodicPt, IsFixedPt, hrotate]
 
+/-- **Identity-product necklaces with a given smallest period.** Let $G$ be a finite group, let
+$n \ge 1$ and let $k$ be a divisor of $n$. The number of rotation orbits of size $k$ of $n$-tuples
+$(x_1, \dots, x_n) \in G^n$ with $x_1 x_2 \cdots x_n = 1$ (identity-product $n$-necklaces of
+smallest period $k$) is
+$$\frac{1}{k} \sum_{d \mid k} \mu(k/d)\, N(n/d)\, |G|^{d-1},$$
+where $\mu$ is the Möbius function and $N(e)$ is the number of $g \in G$ with $g^e = 1$.
+
+Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
+Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 18
+(`jis-2026-26.4.6-cor-18`). -/
+public theorem identityProductNecklace_count_smallestPeriod (G : Type*) [Group G]
+    [Fintype G] [DecidableEq G] (n k : ℕ) (hn : 0 < n) (hk : k ∣ n) :
+    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
+        O = tupleRotationOrbit x ∧ O.ncard = k} : ℚ) =
+      (1 / k : ℚ) * ∑ d ∈ k.divisors, (μ (k / d) : ℚ) *
+        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1) := by
+  have hk₀ := Nat.pos_of_dvd_of_pos hk hn
+  have hrot (x : Fin n → G) (hx : (List.ofFn x).prod = 1) :
+      (List.ofFn (x ∘ finRotate n)).prod = 1 := by
+    simpa only [Set.mem_singleton_iff] using
+      prod_mem_of_comp_finRotate (K := {1}) (x := x) (fun g a ha => by simp_all)
+        (Set.mem_singleton_iff.mpr hx)
+  rw [ncard_tupleRotationOrbit_eq_sum_moebius _ hrot k hk₀]
+  congr 1
+  refine Finset.sum_congr rfl fun d hd => ?_
+  rw [card_identityProduct_period G n d hn ((Nat.mem_divisors.mp hd).1.trans hk)]
+  push_cast
+  rw [mul_assoc]
+
 /-- **Counting aperiodic necklaces with product in a conjugation-closed set.** Let $G$ be a
 finite group, let $K \subseteq G$ satisfy $g c g^{-1} \in K$ for all $g \in G$ and $c \in K$, and
 let $n \ge 1$. For an $n$-tuple $x = (x_0, \dots, x_{n-1}) \in G^n$ let its rotation orbit be the
@@ -188,47 +217,6 @@ public theorem aperiodic_identityProductNecklace_count (G : Type*) [Group G] [Fi
         O = tupleRotationOrbit x ∧ O.ncard = n} : ℚ) =
       (1 / n : ℚ) * ∑ d ∈ n.divisors, (μ (n / d) : ℚ) *
         (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1) := by
-  have hK : ∀ g k : G, k ∈ ({1} : Set G) → g * k * g⁻¹ ∈ ({1} : Set G) := by
-    intro g k hk
-    rw [Set.mem_singleton_iff] at hk ⊢
-    simp [hk]
-  have h := aperiodic_productInNecklace_count G {1} hK n hn
-  simp only [Set.mem_singleton_iff] at h
-  rw [h]
-  congr 1
-  refine Finset.sum_congr rfl fun d _ => ?_
-  have hcard : Set.ncard {g : G | g ^ (n / d) = 1} =
-      Fintype.card {g : G // g ^ (n / d) = 1} :=
-    Nat.card_eq_fintype_card
-  rw [hcard]
-
-/-- **Identity-product necklaces with a given smallest period.** Let $G$ be a finite group, let
-$n \ge 1$ and let $k$ be a divisor of $n$. The number of rotation orbits of size $k$ of $n$-tuples
-$(x_1, \dots, x_n) \in G^n$ with $x_1 x_2 \cdots x_n = 1$ (identity-product $n$-necklaces of
-smallest period $k$) is
-$$\frac{1}{k} \sum_{d \mid k} \mu(k/d)\, N(n/d)\, |G|^{d-1},$$
-where $\mu$ is the Möbius function and $N(e)$ is the number of $g \in G$ with $g^e = 1$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 18
-(`jis-2026-26.4.6-cor-18`). -/
-public theorem identityProductNecklace_count_smallestPeriod (G : Type*) [Group G]
-    [Fintype G] [DecidableEq G] (n k : ℕ) (hn : 0 < n) (hk : k ∣ n) :
-    (Set.ncard {O : Set (Fin n → G) | ∃ x, (List.ofFn x).prod = 1 ∧
-        O = tupleRotationOrbit x ∧ O.ncard = k} : ℚ) =
-      (1 / k : ℚ) * ∑ d ∈ k.divisors, (μ (k / d) : ℚ) *
-        (Fintype.card {g : G // g ^ (n / d) = 1} : ℚ) * (Fintype.card G : ℚ) ^ (d - 1) := by
-  have hk₀ := Nat.pos_of_dvd_of_pos hk hn
-  have hrot (x : Fin n → G) (hx : (List.ofFn x).prod = 1) :
-      (List.ofFn (x ∘ finRotate n)).prod = 1 := by
-    simpa only [Set.mem_singleton_iff] using
-      prod_mem_of_comp_finRotate (K := {1}) (x := x) (fun g a ha => by simp_all)
-        (Set.mem_singleton_iff.mpr hx)
-  rw [ncard_tupleRotationOrbit_eq_sum_moebius _ hrot k hk₀]
-  congr 1
-  refine Finset.sum_congr rfl fun d hd => ?_
-  rw [card_identityProduct_period G n d hn ((Nat.mem_divisors.mp hd).1.trans hk)]
-  push_cast
-  rw [mul_assoc]
+  exact identityProductNecklace_count_smallestPeriod G n n hn dvd_rfl
 
 end MetaMathlibExt
