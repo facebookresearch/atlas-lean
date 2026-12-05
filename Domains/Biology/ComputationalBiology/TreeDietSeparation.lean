@@ -22,11 +22,13 @@ bag is empty, every realizable edge `e` lies in exactly one set `count(C|P, C|X)
 
 ## Main results
 
-* `IsValidColoring.isConnectedOccurrences_greenTree`: the green tree of a valid coloring of `T`
-  has connected occurrences;
-* `existsUnique_mem_count`: the separation lemma (Lemma 1). For a realizable edge `e` there is
-  exactly one node `j ≠ 0` with `e ∈ count G (restrict col (parent j)) (restrict col j)`, and
-  every node whose bag has both ends of `e` green lies in the subtree of `j`.
+* `IsValidColoring.isConnectedOccurrences_greenTree`: if `T` has connected occurrences, the green
+  tree of every valid coloring `col` of `T` has connected occurrences;
+* `existsUnique_mem_count`: the separation lemma (Lemma 1). If `T` has connected occurrences and
+  an empty root bag, `col` is a valid coloring of `T` and `e` is an edge of a graph `G`
+  realizable under `col`, there is exactly one node `j ≠ 0` with
+  `e ∈ count G (restrict col (parent j)) (restrict col j)`, and every node whose bag has both
+  ends of `e` green lies in the subtree of `j`.
 
 ## Implementation notes
 
@@ -35,13 +37,14 @@ Upward paths are the iterates `parent^[m] i`; `mem_subtree_iff` drops the bound 
 `v ∉ bag (parent t)`; with connected occurrences, every node whose bag holds `v` lies in the
 subtree of every top of `v` (`IsConnectedOccurrences.mem_subtree_of_mem`).
 
-The colors along an upward path are stated for colorings valid in the subtree of the path's upper
-end (`IsValidBelow`), which every valid coloring is (`IsValidColoring.isValidBelow`): going up from
-a vertex that is not red, the vertex stays not red, by (R3) (`IsValidBelow.ne_red`), and below a
-green occurrence a vertex that is not red is green, by (R2) (`IsValidBelow.eq_green`). Two green
-occurrences of `v` joined by upward paths along which every bag holds `v` are joined by green
-upward paths (`IsValidBelow.exists_green_paths`): where the two paths first meet at an orange
-occurrence, (R4) leaves only one child of it that is not red.
+The colors along an upward path whose bags all hold a vertex `v` are stated for colorings valid in
+the subtree of the path's upper end (`IsValidBelow`), as every valid coloring is
+(`IsValidColoring.isValidBelow`). If `v` is not red at the lower end, it is red nowhere on the
+path, by (R3) (`IsValidBelow.ne_red`); if moreover `v` is green at the upper end, it is green
+everywhere on the path, by (R2) (`IsValidBelow.eq_green`). Two green occurrences of `v` joined by
+such paths are joined by upward paths along which `v` is green (`IsValidBelow.exists_green_paths`):
+where the two paths first meet at an orange occurrence of `v`, (R4) leaves only one child of it in
+which `v` is not red.
 
 The proof of Lemma 1 follows the source: the nodes where both ends `u`, `v` of `e` are green form
 a connected subtree, and its top `j` is not the root, whose bag is empty. A node `j'` with `e` in
@@ -352,6 +355,8 @@ whose bags containing each vertex are connected and let `col` be a valid colorin
 green tree of `col` has connected occurrences: any two nodes at which a vertex `v` is green are
 joined to a common ancestor by upward paths along which `v` is green in every bag.
 
+Marchand, Ponty and Bulteau state this for valid colorings of a tree-decomposition of a graph.
+
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
 doi:10.1186/s13015-022-00213-z, section "Coloring formulation" (the green occurrences of a vertex
@@ -385,6 +390,8 @@ vertex type, let `col` be a valid coloring of `T` and let `e` be an edge of `G` 
 `col`. Then there is exactly one node `j ≠ 0` such that `e` lies in
 `count G (restrict col (parent j)) (restrict col j)`, and every node whose bag has both ends of
 `e` green lies in the subtree of that `j`.
+
+Marchand, Ponty and Bulteau state this for a tree-decomposition `T` of `G` rooted at an empty bag.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
