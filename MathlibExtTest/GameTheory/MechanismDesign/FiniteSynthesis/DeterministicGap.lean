@@ -17,21 +17,22 @@ open MathlibExt.GameTheory.MechanismDesign.FiniteSynthesis.DeterministicGap
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.FiniteSynthesis.DeterministicGap
 
-/-- The kernel replays the search at and above the deterministic optimum. -/
+/-- The kernel replays the search at and above the payment-free deterministic optimum. -/
 example : table.searchPaymentFree (1 / 2) = true := by decide +kernel
 
 example : table.searchPaymentFree (3 / 4) = false := by decide +kernel
 
 example : table.searchPaymentFree (1 / 2 + 1 / 1000) = false := by decide +kernel
 
-/-- The search's optimum agrees with the proved one. -/
+/-- The search's payment-free optimum agrees with the proved one. -/
 example : table.optPaymentFree = ((1 / 2 : ℚ) : WithBot ℚ) := by decide +kernel
 
-/-- Without the participation constraint the deterministic optimum is still `1/2`. -/
+/-- Without the participation constraint the payment-free deterministic optimum is still `1/2`. -/
 example : ({ table with outside := none } : RationalTable Types (Fin 3)).optPaymentFree =
     ((1 / 2 : ℚ) : WithBot ℚ) := by decide +kernel
 
-/-- An outside option of `5/2` for the low type leaves only the constant `A`, value `1/2`. -/
+/-- An outside option of `5/2` for the low type leaves only the payment-free constant `A`, value
+`1/2`. -/
 example : ({ table with outside := some fun _ t ↦ if t = 0 then 5 / 2 else 0 } :
     RationalTable Types (Fin 3)).optPaymentFree = ((1 / 2 : ℚ) : WithBot ℚ) := by decide +kernel
 
