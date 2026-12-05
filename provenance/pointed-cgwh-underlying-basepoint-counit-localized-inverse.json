@@ -1,0 +1,23 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointCounitLocalizedInverse.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointCounitLocalizedInverseClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20761",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606",
+    "https://github.com/facebookresearch/atlas-lean/pull/19779",
+    "https://github.com/facebookresearch/atlas-lean/pull/20645"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the invertibility of the chosen right comparison at fibrant objects and the fibrancy of every pointed CGWH space.",
+  "proof_scope": "For pointed CGWH spaces and the original Under.costar ⊣ Under.forget adjunction: the right comparison at an original pointed space is the projected original underlying fibrant-replacement map and is invertible; the derived, actual underlying and iterated/horn underlying counits at that space factor as the free pointed space of its localized inverse followed by the original counit word (respectively its point and compared point); the inverse is natural in original pointed maps. No enriched invariance or enriched adjunction is asserted.",
+  "validation": "The two new files pass focused Lean 4.36 kernel checks and importing tests on the exact original-counit naturality parent. Eight declaration axiom readbacks use standard axioms only. No whole local build."
+}
