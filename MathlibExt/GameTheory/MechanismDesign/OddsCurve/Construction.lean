@@ -28,9 +28,9 @@ the perspective form of the upper inverse of `1 + Y`. Then (`OddsData`):
   `Pr[value < p] = Y(p)/(1 + Y(p))`;
 * `Pr[value < p] = 1` above `ū`, and `Pr[value ≥ ū] = inf_{0<p<ū} 1/(1 + Y(p))`, the atom at the
   top (zero when `Y` is unbounded near `ū`). Because `OddsData u Y` constrains `Y` only on
-  `(0, ū)`, an arbitrary value assigned to `Y(ū)` does not determine the top atom; the formula
-  `1/(1 + Y(ū))` holds only under the left-limit hypothesis `Tendsto Y (𝓝[<] ū) (𝓝 (Y ū))`
-  (`sellQuantile_curve_top_of_tendsto`).
+  `(0, ū)`, an arbitrary value assigned to `Y(ū)` need not determine the top atom; the theorem
+  `sellQuantile_curve_top_of_tendsto` gives `1/(1 + Y(ū))` if `Y` tends to the assigned endpoint
+  `Y(ū)` from the left (`Tendsto Y (𝓝[<] ū) (𝓝 (Y ū))`).
 
 The premise `Y(0⁺) = 0` cannot be dropped: `Y ≡ 1` is convex, but its left CDF `1/2` near `0`
 would need an atom at `0`, and no continuous concave curve with `r(0) ≥ 0, r(1) ≥ 0` has such
