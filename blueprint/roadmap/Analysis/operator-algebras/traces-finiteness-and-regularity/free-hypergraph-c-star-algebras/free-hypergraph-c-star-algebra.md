@@ -4,7 +4,7 @@ The free hypergraph C*-algebra of a finite hypergraph is the universal unital C*
 
 A *hypergraph* $H$ consists of a finite set $V(H)$ of vertices and a set $E(H) \subseteq 2^{V(H)}$ of edges such that every vertex lies in at least one edge.
 
-**Definition.** The *free hypergraph C\*-algebra* of $H$ is the finitely presented unital [C\*-algebra](../../cstar-algebra.md)
+**Definition.** The *free hypergraph C\*-algebra* of $H$ is the finitely presented unital [C\*-algebra](../../cstar-foundations/cstar-algebra.md)
 
 $$
 C^*(H) = \Big\langle (p_v)_{v \in V(H)} \;\Big|\; p_v = p_v^* = p_v^2, \ \ \sum_{v \in e} p_v = 1 \ \text{for all } e \in E(H) \Big\rangle ,
@@ -16,7 +16,7 @@ The algebra $C^*(H)$ may be zero. For instance, if $H$ has three vertices and it
 
 ## Depends on
 
-- [C*-algebra](../../cstar-algebra.md)
+- [C*-algebra](../../cstar-foundations/cstar-algebra.md)
 - [Closed submodule of a module equipped with a topology](../../../../Topology/topological-modules/closed-linear-subspace.md)
 
 ## Proof depends on

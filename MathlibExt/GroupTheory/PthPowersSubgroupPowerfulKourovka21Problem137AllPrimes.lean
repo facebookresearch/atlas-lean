@@ -100,29 +100,28 @@ private def wreathPair (a b : D) (q : C) : W :=
 @[local simp] private lemma wreathPair_right (a b : D) (q : C) :
     (wreathPair a b q).right = q := rfl
 
-private lemma wreathPair_eta (w : W) :
-    wreathPair (w.left 1) (w.left flip) w.right = w := by
+/-- An element of `W` is determined by its entries at `1` and `flip` and its `right` part. -/
+private lemma wreathPair_ext {w w' : W} (h1 : w.left 1 = w'.left 1)
+    (h2 : w.left flip = w'.left flip) (hr : w.right = w'.right) : w = w' := by
   apply RegularWreathProduct.ext
   · funext i
-    rcases cycle_cases i with rfl | rfl <;> simp
-  · rfl
+    rcases cycle_cases i with rfl | rfl
+    exacts [h1, h2]
+  · exact hr
+
+private lemma wreathPair_eta (w : W) :
+    wreathPair (w.left 1) (w.left flip) w.right = w :=
+  wreathPair_ext (by simp) (by simp) rfl
 
 private lemma wreathPair_mul_one (a b c d : D) (q : C) :
-    wreathPair a b 1 * wreathPair c d q = wreathPair (a * c) (b * d) q := by
-  apply RegularWreathProduct.ext
-  · funext i
-    rcases cycle_cases i with rfl | rfl <;> simp [Pi.mul_apply]
-  · simp
+    wreathPair a b 1 * wreathPair c d q = wreathPair (a * c) (b * d) q :=
+  wreathPair_ext (by simp [Pi.mul_apply]) (by simp [Pi.mul_apply]) (by simp)
 
 private lemma wreathPair_sq_flip (a b : D) :
     wreathPair a b flip ^ 2 = wreathPair (a * b) (b * a) 1 := by
   rw [pow_two]
-  apply RegularWreathProduct.ext
-  · funext i
-    rcases cycle_cases i with rfl | rfl
-    · simp [Pi.mul_apply, flip_inv]
-    · simp [Pi.mul_apply]
-  · simp [flip_mul_flip]
+  exact wreathPair_ext (by simp [Pi.mul_apply, flip_inv]) (by simp [Pi.mul_apply])
+    (by simp [flip_mul_flip])
 
 -- The squares are the pairs in the base with equal images in the Klein four quotient.
 private def squareSubgroup : Subgroup W where
@@ -183,10 +182,7 @@ private lemma squareSubgroup_fourth_power (w : W) (hw : w ∈ squareSubgroup) : 
   change w ^ (2 * 2) = 1
   rw [pow_mul, ← wreathPair_eta w, hr]
   simp only [pow_two, wreathPair_mul_one, hD]
-  apply RegularWreathProduct.ext
-  · funext i
-    simp [wreathPair]
-  · rfl
+  exact wreathPair_ext (by simp) (by simp) rfl
 
 private lemma not_powerful_at_two
     (h : ∀ (G : Type) [Group G] [Finite G], IsPGroup 2 G →

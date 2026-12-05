@@ -7,6 +7,8 @@ Diffie–Hellman key agreement; ElGamal encryption and its security under the de
 - [Diffie–Hellman key exchange](diffie-hellman-key-exchange/README.md)
 - [ElGamal encryption](elgamal-encryption/README.md)
 - [Encryption from hard-core predicates](encryption-from-hard-core-predicates/README.md)
+- [Fixed-key CPA tests](fixed-key-cpa-tests/README.md)
+- [Gap CDH experiment](gap-cdh-experiment/README.md)
 - [Goldwasser–Micali encryption](goldwasser-micali-encryption/README.md)
 - [Hardness assumptions](hardness-assumptions/README.md)
 - [Insecurity of textbook RSA](insecurity-of-textbook-rsa/README.md)

@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -58,17 +59,6 @@ public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Pr
   ∃ h : Polynomial ℤ, IsHStarPolynomial P h ∧ IsUnimodal h
 
 /-! ## Weight and support notation -/
-
-/-- **IDP-necessary condition.** A vector of natural-number weights $q = (q_1, \dots, q_n)$
-satisfies the IDP-necessary condition when $1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every
-$j$, where $q_i \bmod q_j$ is the remainder of $q_i$ on division by $q_j$ (with the convention
-$q_i \bmod 0 = q_i$).
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
-  ∀ j, 1 + ∑ i, q i % q j = q j
 
 /-! ## Theorems 1--9 -/
 
@@ -188,21 +178,6 @@ public theorem_wanted idp_reflexive_floor_characterization {n : ℕ} (q : Fin n 
           c * ((1 + ∑ i ∈ Finset.univ.erase j, q i) / q j) -
             ∑ i ∈ Finset.univ.erase j, c * q i / q j = 1
 
-/-- **A necessary condition for IDP reflexive weighted simplices.** Let $q = (q_1, \dots, q_n)$
-be natural numbers. If the weighted simplex
-$\Delta_{(1,q)} = \operatorname{conv}(e_1, \dots, e_n, -\sum_i q_i e_i) \subseteq \mathbb{R}^n$ is
-reflexive and has the integer decomposition property, then
-$1 + \sum_{i=1}^n (q_i \bmod q_j) = q_j$ for every $j$.
-
-Here $a \bmod b$ is the remainder of $a$ on division by $b$, with the convention $a \bmod 0 = a$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Corollary 1. -/
-public theorem_wanted idp_reflexive_implies_necessary {n : ℕ} (q : Fin n → ℕ)
-    (href : IsReflexive (weightedSimplex q)) (hidp : HasIDP (weightedSimplex q)) :
-    SatisfiesIDPNecessary q
-
 /-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
 be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
 projective space simplex, and let $L(t)$ be the number of lattice points in its $t$-th dilate
@@ -219,25 +194,6 @@ INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
-/-- **Multiplicity bounds for IDP reflexive weighted simplices.** Let $r_1 < r_2 < \dots < r_d$
-be positive integers, let $x_1, \dots, x_d$ be positive integers, and let
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the weight vector in which each $r_i$ is repeated $x_i$
-times. Suppose the weighted projective space simplex $\Delta_{(1,q)}$ is reflexive and has the
-integer decomposition property. Then $x_i \le \lfloor r_{i+1} / r_i \rfloor$ for every $i < d$,
-and for every $j < d$ with $r_j \nmid r_d$ we have $x_d \le \lfloor r_j / (r_d \bmod r_j) \rfloor$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 7. -/
-public theorem_wanted idp_reflexive_multiplicity_bounds {d : ℕ} (r x : Fin d → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r)
-    (href : IsReflexive (weightedSimplexList (expandSupport r x)))
-    (hidp : HasIDP (weightedSimplexList (expandSupport r x))) :
-    (∀ i : Fin d, ∀ h : i.val + 1 < d,
-      x i ≤ r ⟨i.val + 1, h⟩ / r i) ∧
-    (∀ j : Fin d, ∀ h : j.val + 1 < d,
-      let last : Fin d := ⟨d - 1, Nat.sub_lt (Nat.zero_lt_of_lt h) (by omega)⟩
-      ¬r j ∣ r last → x last ≤ r j / (r last % r j))
 
 /-- **IDP reflexive two-supported weighted simplices.** Let $r = (r_1, r_2)$ and
 $x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$, and let

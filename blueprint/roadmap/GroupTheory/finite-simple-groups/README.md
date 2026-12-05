@@ -8,6 +8,7 @@ Finite simple and almost simple groups and the local analysis behind their class
 - [Brauer–Suzuki theorem](brauer-suzuki-theorem/README.md)
 - [Centralizer indices in finite simple groups](centralizer-indices-in-finite-simple-groups/README.md)
 - [Commutators of classes of involutions](commutators-of-classes-of-involutions/README.md)
+- [Composition series and the Holder program](composition-series-and-the-holder-program/README.md)
 - [Finite simple groups of bounded exponent](finite-simple-groups-of-bounded-exponent/README.md)
 - [Glauberman Z*-theorem](glauberman-z-theorem/README.md)
 - [Involution centralizers](involution-centralizers/README.md)

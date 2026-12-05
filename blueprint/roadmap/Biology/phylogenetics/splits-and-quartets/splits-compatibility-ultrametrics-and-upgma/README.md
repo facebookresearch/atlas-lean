@@ -18,6 +18,7 @@
 - [Four-gamete condition for binary characters](four-gametes.md)
 - [Split of a binary character](char-split.md)
 - [The four-gamete test](compatible-iff-not-four-gametes.md)
+- [Split decomposition](split-decomposition/README.md)
 
 ## Splits of unrooted binary trees
 
@@ -46,6 +47,7 @@
 - [Robinson–Foulds distance vanishes exactly on isomorphic trees](rf-dist-eq-zero-iff.md)
 - [Isomorphism invariance of the Robinson–Foulds distance](rf-dist-congr.md)
 - [Maximum of the Robinson–Foulds distance](rf-dist-le.md)
+- [Linear-time Robinson–Foulds comparison of two trees (Day)](linear-time-comparison-of-two-trees-via-cluster-tables-robinson-foulds.md)
 
 ## Majority-rule consensus and bootstrap support
 
@@ -64,6 +66,8 @@
 - [Every ultrametric is a tree metric](is-tree-metric.md)
 - [Ultrametrics are dated tree metrics](is-ultrametric-iff-is-dated-tree-metric.md)
 - [Average linkage between clusters](avg-dist.md)
+- [Merging two clusters averages their rows](avg-dist-union-left.md)
+- [Merging two clusters averages their columns](avg-dist-union-right.md)
 - [States reachable by UPGMA](upgma-reaches.md)
 - [UPGMA is exact on ultrametrics](upgma-exact.md)
 - [UPGMA always completes](exists-upgma-reaches-univ.md)
@@ -77,3 +81,6 @@
 - [Correctness of BUILD](build-spec.md)
 - [Tree displaying a quartet](displays-quartet.md)
 - [An unrooted binary tree is determined by its quartets](iso-of-displays-quartet-iff.md)
+- [Linear independence and characterization of the canonical split summands](split-decomposition-of-a-metric-bandelt-dress-canonical-decomposition.md)
+- [Consistency of Neighbor-Net on circular distances](consistency-of-neighbor-net-on-circular-distances.md)
+- [Perfect phylogeny is polynomial for a bounded number of states](perfect-phylogeny-is-polynomial-for-a-fixed-number-of-states.md)

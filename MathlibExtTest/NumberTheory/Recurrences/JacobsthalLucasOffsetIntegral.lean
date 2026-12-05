@@ -10,9 +10,10 @@ module
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.JacobsthalLucasOffsetIntegral
+import MathlibExt.NumberTheory.Recurrences.KJacobsthalBinet
 
 open MetaMathlibExt
 
@@ -50,3 +51,37 @@ private theorem integral_value : 1 / 2 ^ (1 + 1 : ℕ) * ∫ x in (-1 : ℝ)..1,
 example : (lucasV (kJacobsthalParams 1) (2 * 1 + 2) : ℝ) = 17 := by
   rw [jacobsthalLucas_mul_add_eq_integral 2 1 2]
   simpa only [Nat.cast_one] using integral_value
+
+-- At ℓ = n = 2 the integrand expands to 25 + 60x + 27x²; its integral is 68.
+private theorem multiples_integral_value : 1 / 2 ^ (2 : ℕ) * ∫ x in (-1 : ℝ)..1,
+    (j₂ + 3 * (2 + 1) * J₂ * x) * (j₂ + 3 * J₂ * x) ^ ((2 : ℤ) - 1) = 17 := by
+  have hlinear : IntervalIntegrable (fun x : ℝ => 60 * x) MeasureTheory.volume (-1) 1 :=
+    (continuous_const.mul continuous_id).intervalIntegrable ..
+  have hquad : IntervalIntegrable (fun x : ℝ => 27 * x ^ 2) MeasureTheory.volume (-1) 1 :=
+    (continuous_const.mul (continuous_id.pow 2)).intervalIntegrable ..
+  have h : (∫ x in (-1 : ℝ)..1, (5 + 9 * x) * (5 + 3 * x)) = 68 := by
+    calc
+      _ = ∫ x in (-1 : ℝ)..1, 25 + 60 * x + 27 * x ^ 2 := by
+        apply intervalIntegral.integral_congr
+        intro x _
+        ring
+      _ = 68 := by
+        rw [intervalIntegral.integral_add (intervalIntegrable_const.add hlinear) hquad,
+          intervalIntegral.integral_add intervalIntegrable_const hlinear,
+          intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+          integral_id, integral_pow]
+        norm_num [intervalIntegral.integral_const]
+  norm_num [lucasU_kJacobsthalParams_two, lucasV_kJacobsthalParams_two, zpow_one, h]
+
+-- Independently check j₄ = 17 by the Binet equations and compare with the integral.
+example : (lucasV (kJacobsthalParams 1) (2 * 2) : ℝ) = 1 / 2 ^ (2 : ℕ) * ∫ x in (-1 : ℝ)..1,
+    (j₂ + 3 * (2 + 1) * J₂ * x) * (j₂ + 3 * J₂ * x) ^ ((2 : ℤ) - 1) := by
+  rw [multiples_integral_value]
+  obtain ⟨hp, hm, _⟩ := kJacobsthal_binet_identities 1 4
+  norm_num at hp hm
+  linarith
+
+-- A client recovers j₄ from the public multiples formula and the computed integral.
+example : (lucasV (kJacobsthalParams 1) (2 * 2) : ℝ) = 17 := by
+  rw [jacobsthalLucas_mul_eq_integral 2 2]
+  simpa only [Nat.cast_ofNat] using multiples_integral_value
