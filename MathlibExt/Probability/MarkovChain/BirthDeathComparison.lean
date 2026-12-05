@@ -120,11 +120,12 @@ probabilities). -/
 noncomputable def fixationProb (a b : ℕ → ℝ) (N i : ℕ) : ℝ :=
   limUnder atTop fun n => (Matrix.of (prob a b N) ^ n) ⟨min i N, by omega⟩ (Fin.last N)
 
--- Beyond `N`, the fixation probability takes its value at `N`.
+-- Beyond `N`, `BirthDeathChain.fixationProb` takes its value at `N`.
 theorem fixationProb_of_le {i : ℕ} (hi : N ≤ i) : fixationProb a b N i = fixationProb a b N N := by
   simp only [fixationProb, min_eq_right hi, min_self]
 
--- On `{0, …, N}`, the fixation probability is the `limUnder` of the entries of the matrix powers.
+-- On `{0, …, N}`, `BirthDeathChain.fixationProb` is the `limUnder` of the entries of the matrix
+-- powers.
 theorem fixationProb_coe (i : Fin (N + 1)) :
     fixationProb a b N i = limUnder atTop fun n => (Matrix.of (prob a b N) ^ n) i (Fin.last N) := by
   have : (⟨min (i : ℕ) N, by omega⟩ : Fin (N + 1)) = i :=
