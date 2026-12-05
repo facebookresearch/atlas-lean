@@ -20,7 +20,7 @@ At the first catastrophe the colony size is $1 + G$, where $G$, the number of Po
 
 ## Proof depends on
 
-- [Foster's criterion for positive recurrence](../../../../../Probability/markov-chains/foster-lyapunov-criteria/foster-s-criterion-for-positive-recurrence.md)
+- [Foster's criterion for positive recurrence](../../../../../Probability/markov-chains/foster-lyapunov-criteria/foster-drift-criterion-for-positive-recurrence.md)
 
 ## Sources
 
