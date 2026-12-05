@@ -1,3 +1,5 @@
-# Stabilizer Code Space
+# Joint `+1` eigenspace of a subgroup of the Pauli group
 
-The joint `+1` eigenspace `V_S`: the vectors `ψ` with `M ψ = ψ` for every `M ∈ S`.
+For a subgroup `S` of the
+`n`-qubit Pauli group, `V_S` is the subspace of vectors `ψ` with `M ψ = ψ` for every `M ∈ S`,
+each `M` acting by its matrix `PauliGroup.toMatrix M`.
