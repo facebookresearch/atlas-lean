@@ -30,7 +30,67 @@ import Mathlib.Tactic
 /-!
 # Equilibria and bifurcations of the Allee–fear Lotka–Volterra competition model
 
-Work in progress.
+Two competitors evolve, after nondimensionalization, by
+
+  `x' = xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`,
+  `y' = yDot b c x y = b y (1 - y - c x)`:
+
+`x` has a strong Allee effect with threshold `p` and fears its competitor (fear coefficient `q`),
+and `y` grows logistically; the parameters satisfy `a, b, c, q > 0` and `0 < p < 1`. Along the
+line `y = 1 - c x`, where `y' = 0`, the first right-hand side is
+`-x (A₁ x² + A₂ x + A₃) / (1 + q y)` with
+`A₁ = quadA a c q = a c² q + 1`, `A₂ = quadB a c p q = -(2 a c q + a c + p + 1)` and
+`A₃ = quadC a p q = a + a q + p`. The discriminant is `Δ = disc a c p q = A₂² - 4 A₁ A₃`, and
+`rootLow`, `rootHigh` are the quadratic-formula values `(-A₂ ∓ √Δ) / (2 A₁)`.
+
+## Main results
+
+`dynamics_equilibria_bifurcations`, for `a, b > 0` and `0 < p < 1` (and `c, q > 0` where they
+are not the bifurcation parameter), states:
+
+* *Basic properties*: for a forward solution with `x 0, y 0 > 0`, positivity,
+  `x ≤ max (x 0) 1`, `y ≤ max (y 0) 1`, `y` below the logistic solution with the same initial
+  value, and `lim sup y ≤ 1`; for one with `0 < x 0 ≤ p`, `y 0 ≥ 0` and `(x 0, y 0) ≠ (p, 0)`,
+  `x → 0`, with `(x, y) → (0, 1)` if `y 0 > 0` and `(x, y) → (0, 0)` if `y 0 = 0`.
+* *Equilibria*: on the axes they are `(0, 0)`, `(1, 0)`, `(p, 0)` and `(0, 1)`; the interior ones
+  are the points `(x, 1 - c x)` with `x > 0`, `1 - c x > 0` and `A₁ x² + A₂ x + A₃ = 0`. There are
+  exactly two for `0 < c < 1`, `Δ > 0`, `2 A₁ + A₂ > 0`; exactly one (the double root) for
+  `0 < c < 1`, `Δ = 0`, `2 A₁ + A₂ > 0`; exactly one (the root `rootLow`) for `c > 1`,
+  `p < 1 / c`; and at `c = 1` exactly one if `a + p < 1` and none if `a + p ≥ 1`.
+* *Linearization*: the Jacobian `jacobian` is the Fréchet derivative of `field` where `1 + q y ≠ 0`.
+  Its trace–determinant type (`linearType`) at `(1, 0)` is a stable node for `c > 1` and a saddle
+  for `c < 1`; at `(p, 0)` an unstable node for `p < 1 / c` and a saddle for `p > 1 / c`; at an
+  interior equilibrium a saddle (at `rootLow`, `Δ > 0`), a stable node (at `rootHigh`, `Δ > 0`),
+  or degenerate with negative trace (`Δ = 0`).
+* *Transcritical bifurcation* (for `q > 0` and `a + p ≠ 1`): as `c` crosses `1`, the equilibria
+  near `(1, 0)` are `(1, 0)` and a branch `E c` through it, which leaves the closed quadrant on
+  one side; `(1, 0)` is a saddle and `E c` a stable node for `c < 1`, and the reverse for `c > 1`.
+* *Saddle-node bifurcation* (for `0 < c < 1`): `Δ = 0` iff `q = qStar a c p`; with
+  `2 A₁ + A₂ > 0` there are two interior equilibria for `0 < q < q⋆` and one for `q = q⋆ > 0`, and
+  for `q > q⋆` there is none; for `q⋆ > 0` the two roots meet at `q⋆` and are continuous there.
+
+## Implementation notes
+
+A forward solution is a pair of functions with derivatives within `[0, ∞)` at every `t ≥ 0`
+(`IsForwardSolution`). Positivity, the bounds and the collapse below the Allee threshold use
+`MathlibExt.Analysis.ODE.BarrierDissipation` and `MathlibExt.Analysis.ODE.ThresholdBarrier`; the
+bound on `y` compares it with the explicit logistic solution
+(`MathlibExt.Biology.Dynamics.Logistic.le_logistic_of_hasDerivWithinAt`). Linear types are
+`MathlibExt.Biology.Dynamics.PlanarStability.linearType` of the trace and determinant of the
+Jacobian; at a root `x` of the quadratic on `y = 1 - c x` the determinant is
+`b x y (2 A₁ x + A₂) / (1 + q y)`, whose sign is that of `2 A₁ x + A₂ = ∓√Δ`.
+
+The source classifies the nonhyperbolic equilibria (`(1, 0)` at `c = 1`, `(p, 0)` at `p = 1 / c`
+and the double interior equilibrium) as saddle-nodes or a nonhyperbolic saddle by center-manifold
+normal forms, and checks Sotomayor's transversality conditions for the bifurcations. The theorem
+gives the linearization at these equilibria and the equilibrium structure on either side of the
+bifurcation values instead.
+
+## References
+
+* S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a Lotka–Volterra
+  competition model with both Allee and fear effects*, International Journal of Biomathematics 17
+  (2023), 2350077; arXiv:2303.04919 (numbering as there), Sections 2–5.
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +114,8 @@ and `z : Fin 2 → ℝ`, `field a b c p q z = (xDot a p q (z 0) (z 1), yDot b c 
 def field (a b c p q : ℝ) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1)]
 
-/-- **Allee–fear competition model: Jacobian matrix.** For all real `a`, `b`, `c`, `p`, `q`, `x`,
-`y`, with `d = 1 + q y`, `jacobian a b c p q x y` is the matrix with rows
+/-- **Allee–fear competition model: Jacobian matrix formula.** For all real `a`, `b`, `c`, `p`, `q`,
+`x`, `y`, with `d = 1 + q y`, `jacobian a b c p q x y` is the matrix with rows
 `((1 - x) (x - p) / d - a y + x (1 + p - 2 x) / d, x (-(1 - x) (x - p) q / d² - a))` and
 `(-b c y, b (1 - y - c x) - b y)`, with the convention that division by `0` gives `0`. -/
 def jacobian (a b c p q x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -80,19 +140,19 @@ def quadC (a p q : ℝ) : ℝ := a + a * q + p
 (Mathlib's `discrim`). -/
 def disc (a c p q : ℝ) : ℝ := discrim (quadA a c q) (quadB a c p q) (quadC a p q)
 
-/-- **Allee–fear competition model: smaller root.** For all real `a`, `c`, `p`, `q`,
+/-- **Allee–fear competition model: lower root formula.** For all real `a`, `c`, `p`, `q`,
 `rootLow a c p q = (-A₂ - √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`,
 `Δ = disc a c p q`, where `√Δ = 0` for `Δ < 0` and division by `0` gives `0`. -/
 def rootLow (a c p q : ℝ) : ℝ := (-quadB a c p q - √(disc a c p q)) / (2 * quadA a c q)
 
-/-- **Allee–fear competition model: larger root.** For all real `a`, `c`, `p`, `q`,
+/-- **Allee–fear competition model: upper root formula.** For all real `a`, `c`, `p`, `q`,
 `rootHigh a c p q = (-A₂ + √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`,
 `Δ = disc a c p q`, where `√Δ = 0` for `Δ < 0` and division by `0` gives `0`. -/
 def rootHigh (a c p q : ℝ) : ℝ := (-quadB a c p q + √(disc a c p q)) / (2 * quadA a c q)
 
-/-- **Allee–fear competition model: saddle-node value of the fear coefficient.** For all real
-`a`, `c`, `p`, `qStar a c p = (a² c² + 2 a c p + 2 a c + p² - 4 a - 2 p + 1) /
-(4 a (c² p - c p - c + 1))`, with the convention that division by `0` gives `0`. -/
+/-- **Allee–fear competition model: the critical fear coefficient `q⋆`.** For all real `a`, `c`,
+`p`, `qStar a c p = (a² c² + 2 a c p + 2 a c + p² - 4 a - 2 p + 1) / (4 a (c² p - c p - c + 1))`,
+with the convention that division by `0` gives `0`. -/
 def qStar (a c p : ℝ) : ℝ :=
   (a ^ 2 * c ^ 2 + 2 * a * c * p + 2 * a * c + p ^ 2 - 4 * a - 2 * p + 1) /
     (4 * a * (c ^ 2 * p - c * p - c + 1))
@@ -278,8 +338,8 @@ private theorem interiorEquilibria_eq_pair (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
     (hp1 : p < 1) (hq : 0 < q) (hc1 : c < 1) (hΔ : 0 < disc a c p q)
     (hv : 0 < 2 * quadA a c q + quadB a c p q) :
     p < rootLow a c p q ∧ rootLow a c p q < rootHigh a c p q ∧ rootHigh a c p q < 1 ∧
-      interiorEquilibria a b c p q =
-        {(rootLow a c p q, 1 - c * rootLow a c p q), (rootHigh a c p q, 1 - c * rootHigh a c p q)} := by
+      interiorEquilibria a b c p q = {(rootLow a c p q, 1 - c * rootLow a c p q),
+        (rootHigh a c p q, 1 - c * rootHigh a c p q)} := by
   have hA := quadA_pos ha hq c
   have hlt := rootLow_lt_rootHigh (p := p) ha hq hΔ
   have hsum := rootLow_add_rootHigh (c := c) (p := p) ha hq
@@ -369,8 +429,7 @@ private theorem two_quadA_add_quadB_c_one (a p q : ℝ) :
 
 /-- At `c = 1`: the roots are `1` and `(a + a q + p) / (a q + 1)`; for `a + p < 1` there is one
 interior equilibrium, the smaller root; for `a + p ≥ 1` there is none. -/
-private theorem interiorEquilibria_c_one (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 1)
-    (hq : 0 < q) :
+private theorem interiorEquilibria_c_one (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hq : 0 < q) :
     (∀ x, quadA a 1 q * x ^ 2 + quadB a 1 p q * x + quadC a p q = 0 ↔
       x = 1 ∨ x = (a + a * q + p) / (a * q + 1)) ∧
     (a + p < 1 ↔ 0 < disc a 1 p q ∧ 0 < 2 * quadA a 1 q + quadB a 1 p q) ∧
@@ -464,6 +523,44 @@ private theorem interiorEquilibria_eq_low (ha : 0 < a) (hb : 0 < b) (hc : 1 < c)
     rw [mul_one_div_cancel hc0.ne'] at this
     linarith
 
+
+-- The equilibria on the boundary of the closed quadrant.
+private theorem boundary_equilibria (hb : 0 < b) (hp : 0 < p) {x y : ℝ} (h0 : x = 0 ∨ y = 0) :
+    xDot a p q x y = 0 ∧ yDot b c x y = 0 ↔
+      (x, y) = (0, 0) ∨ (x, y) = (1, 0) ∨ (x, y) = (p, 0) ∨ (x, y) = (0, 1) := by
+  simp only [Prod.mk.injEq]
+  rcases h0 with rfl | rfl
+  · have hx0 : xDot a p q 0 y = 0 := by unfold xDot; ring
+    have hy0 : yDot b c 0 y = b * y * (1 - y) := by unfold yDot; ring
+    rw [hy0]
+    constructor
+    · rintro ⟨-, h⟩
+      rcases mul_eq_zero.1 h with h | h
+      · rcases mul_eq_zero.1 h with h | h
+        · exact absurd h hb.ne'
+        · exact Or.inl ⟨rfl, h⟩
+      · exact Or.inr (Or.inr (Or.inr ⟨rfl, by linarith⟩))
+    · rintro (⟨-, rfl⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, rfl⟩)
+      · exact ⟨hx0, by ring⟩
+      · exact absurd h zero_ne_one
+      · exact absurd h hp.ne
+      · exact ⟨hx0, by ring⟩
+  · have hx0 : xDot a p q x 0 = x * (1 - x) * (x - p) := by unfold xDot; simp; ring
+    have hy0 : yDot b c x 0 = 0 := by unfold yDot; ring
+    rw [hx0]
+    constructor
+    · rintro ⟨h, -⟩
+      rcases mul_eq_zero.1 h with h | h
+      · rcases mul_eq_zero.1 h with h | h
+        · exact Or.inl ⟨h, rfl⟩
+        · exact Or.inr (Or.inl ⟨by linarith, rfl⟩)
+      · exact Or.inr (Or.inr (Or.inl ⟨by linarith, rfl⟩))
+    · rintro (⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨-, h⟩)
+      · exact ⟨by ring, hy0⟩
+      · exact ⟨by ring, hy0⟩
+      · exact ⟨by ring, hy0⟩
+      · exact absurd h zero_ne_one
+
 end Algebra
 
 /-! ### Linearization -/
@@ -504,8 +601,7 @@ private theorem jacobian_one_zero (a b c p q : ℝ) :
     jacobian a b c p q 1 0 = !![p - 1, -a; 0, b * (1 - c)] := by
   ext i j; fin_cases i <;> fin_cases j
   · change (1 - 1) * (1 - p) / (1 + q * 0) - a * 0 + 1 * ((1 + p - 2 * 1) / (1 + q * 0)) = p - 1
-    simp only [sub_self, zero_mul, zero_div, mul_zero, add_zero, sub_zero, div_one, one_mul,
-      zero_add]
+    simp only [sub_self, zero_mul, mul_zero, add_zero, div_one, one_mul, zero_add]
     ring
   · change 1 * (-((1 - 1) * (1 - p) * q / (1 + q * 0) ^ 2) - a) = -a
     simp only [sub_self, zero_mul, zero_div, neg_zero, zero_sub, one_mul]
@@ -519,7 +615,7 @@ private theorem jacobian_p_zero (a b c p q : ℝ) :
   ext i j; fin_cases i <;> fin_cases j
   · change (1 - p) * (p - p) / (1 + q * 0) - a * 0 + p * ((1 + p - 2 * p) / (1 + q * 0)) =
       p * (1 - p)
-    simp only [sub_self, mul_zero, zero_div, add_zero, sub_zero, div_one, zero_add]
+    simp only [sub_self, mul_zero, add_zero, div_one, zero_add]
     ring
   · change p * (-((1 - p) * (p - p) * q / (1 + q * 0) ^ 2) - a) = -(p * a)
     simp only [sub_self, mul_zero, zero_mul, zero_div, neg_zero, zero_sub, mul_neg]
@@ -657,7 +753,7 @@ private theorem interior_stability (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 
 /-! ### The saddle-node bifurcation in the fear coefficient -/
 
 -- For `0 < c < 1` and `0 < p < 1`, the denominator of `q⋆` is positive.
-private theorem qStar_den_pos (hc : 0 < c) (hc1 : c < 1) (hp : 0 < p) (hp1 : p < 1) :
+private theorem qStar_den_pos (hc : 0 < c) (hc1 : c < 1) (hp1 : p < 1) :
     0 < c ^ 2 * p - c * p - c + 1 := by
   have : c ^ 2 * p - c * p - c + 1 = (1 - c) * (1 - c * p) := by ring
   rw [this]
@@ -704,8 +800,9 @@ private theorem saddleNode (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) 
       (interiorEquilibria a b c p q).ncard = 1) ∧
     (∀ q, 0 < q → qStar a c p < q → interiorEquilibria a b c p q = ∅) ∧
     (0 < qStar a c p → rootLow a c p (qStar a c p) = rootHigh a c p (qStar a c p) ∧
-      ContinuousAt (rootLow a c p) (qStar a c p) ∧ ContinuousAt (rootHigh a c p) (qStar a c p)) := by
-  have hK := qStar_den_pos hc hc1 hp hp1
+      ContinuousAt (rootLow a c p) (qStar a c p) ∧
+      ContinuousAt (rootHigh a c p) (qStar a c p)) := by
+  have hK := qStar_den_pos hc hc1 hp1
   have hdisc := disc_eq_qStar (c := c) (p := p) ha hK.ne'
   have h4 : 0 < 4 * a * (c ^ 2 * p - c * p - c + 1) := by positivity
   have hzero : ∀ q, disc a c p q = 0 ↔ q = qStar a c p := by
@@ -1149,7 +1246,7 @@ private theorem y_eq_zero_of_eq_zero (h : IsForwardSolution a b c p q x y) (hy0 
     ∀ t, 0 ≤ t → y t = 0 := by
   have hext := fun t (ht : 0 ≤ t) => h.hasDerivAt_extend_y ht
   set Y := fun s => if 0 ≤ s then y s else y 0 + s • yDot b c (x 0) (y 0) with hY
-  have hYeq : ∀ t, 0 ≤ t → Y t = y t := fun t ht => if_pos ht
+  have hYeq : ∀ t, 0 ≤ t → Y t = y t := fun t ht => ite_eq_left ht
   have hz := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul (I := Ici 0) isPreconnected_Ici
     (g := fun s => b * (1 - y s - c * x s)) (d := Y) h.continuousOn_rate_y
     (fun s hs => (hext s hs).congr_deriv (by rw [hYeq s hs]; unfold yDot; ring))
@@ -1183,7 +1280,7 @@ private theorem x_le_max (ha : 0 ≤ a) (hp1 : p < 1) (hq : 0 ≤ q)
     (f' := fun s => xDot a p q (x s) (y s)) (c := max (x 0) 1) (L := 0)
     (fun t ht => h.hasDerivAt_extend_x ht) (by simp)
     (fun t ht hlt _ => by
-      simp only [ht, if_true] at hlt
+      simp only [ht, ite_true] at hlt
       have hx1 : 1 < x t := lt_of_le_of_lt (le_max_right _ _) hlt
       have hd : 0 < 1 + q * y t := by have := hy t ht; positivity
       have h1 : (1 - x t) * (x t - p) / (1 + q * y t) < 0 :=
@@ -1203,7 +1300,7 @@ private theorem y_le_max (hb : 0 ≤ b) (hc : 0 ≤ c) (h : IsForwardSolution a 
     (f' := fun s => yDot b c (x s) (y s)) (c := max (y 0) 1) (L := 0)
     (fun t ht => h.hasDerivAt_extend_y ht) (by simp)
     (fun t ht hlt _ => by
-      simp only [ht, if_true] at hlt
+      simp only [ht, ite_true] at hlt
       have hy1 : 1 < y t := lt_of_le_of_lt (le_max_right _ _) hlt
       have hcx : 0 ≤ c * x t := mul_nonneg hc (hx t ht)
       have : 0 ≤ b * y t := mul_nonneg hb (hy t ht)
@@ -1247,7 +1344,7 @@ private theorem tendsto_x_zero (ha : 0 < a) (hp1 : p < 1) (hq : 0 ≤ q)
       (f' := fun s => xDot a p q (x s) (y s)) (c := p) (L := 1)
       (fun t ht => h.hasDerivAt_extend_x ht) (by simpa using hxp)
       (fun t ht hlt _ => by
-        simp only [ht, if_true] at hlt ⊢
+        simp only [ht, ite_true] at hlt ⊢
         have hd : 1 ≤ 1 + q * y t := by have := hy t ht; nlinarith
         have h2 : 0 ≤ a * y t := mul_nonneg ha.le (hy t ht)
         have h3 : x t * ((1 - x t) * (x t - p) / (1 + q * y t)) ≤ x t - p := by
@@ -1391,5 +1488,226 @@ private theorem tendsto_y_one (hb : 0 < b) (h : IsForwardSolution a b c p q x y)
     linarith
 
 end Dynamics
+
+/-! ### The main theorem -/
+
+open MathlibExt.Biology.Dynamics.Logistic in
+/-- **Allee–fear competition model: dynamics, equilibria, stability and bifurcations.**
+Let `a, b > 0` and `0 < p < 1`, and consider the model
+`x' = xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`,
+`y' = yDot b c x y = b y (1 - y - c x)`.
+Write `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`, `Δ = disc a c p q`,
+`x₁ = rootLow a c p q`, `x₂ = rootHigh a c p q` and `J = jacobian a b c p q`.
+
+1. *Basic properties.* Let `c, q > 0` and let `(x, y)` be a forward solution on `[0, ∞)`
+   (`IsForwardSolution a b c p q x y`).
+   * If `x 0 > 0` and `y 0 > 0`, then for every `t ≥ 0`: `0 < x t`, `0 < y t`,
+     `x t ≤ max (x 0) 1`, `y t ≤ max (y 0) 1` and `y t ≤ logistic b 1 (y 0) t` (the solution of
+     `y' = b y (1 - y)` with the same initial value); for every `ε > 0` eventually
+     `y t ≤ 1 + ε`; and `limsup y ≤ 1` as `t → ∞`.
+   * If `0 < x 0 ≤ p`, `y 0 ≥ 0` and `(x 0, y 0) ≠ (p, 0)`, then `x t → 0`, and
+     `(x t, y t) → (0, 1)` if `y 0 > 0`, `(x t, y t) → (0, 0)` if `y 0 = 0`.
+2. *Equilibria.* Let `c, q > 0`. A point `(x, y)` with `x = 0` or `y = 0` has
+   `xDot a p q x y = 0` and `yDot b c x y = 0` iff it is `(0, 0)`, `(1, 0)`, `(p, 0)` or
+   `(0, 1)`; and `(x, y) ∈ interiorEquilibria a b c p q` iff `0 < x`, `0 < 1 - c x`,
+   `y = 1 - c x` and `A₁ x² + A₂ x + A₃ = 0`.
+3. *Number of interior equilibria.* Let `c, q > 0`.
+   * If `Δ > 0`, `2 A₁ + A₂ > 0` and `c < 1`, then `x₁ < x₂` and the interior equilibria are
+     exactly `(x₁, 1 - c x₁)` and `(x₂, 1 - c x₂)`.
+   * If `Δ = 0`, `2 A₁ + A₂ > 0` and `c < 1`, then `x₁ = x₂` and the only interior equilibrium is
+     `(x₁, 1 - c x₁)`.
+   * If `c > 1` and `p < 1 / c`, then the only interior equilibrium is `(x₁, 1 - c x₁)`.
+   * At `c = 1`, for every `q > 0`: the roots of `A₁ x² + A₂ x + A₃` are `1` and
+     `(a + a q + p) / (a q + 1)`; `a + p < 1` iff `Δ > 0` and `2 A₁ + A₂ > 0`; if `a + p < 1`,
+     then `x₁ = (a + a q + p) / (a q + 1)` and the only interior equilibrium is `(x₁, 1 - x₁)`;
+     if `a + p ≥ 1`, there is none.
+4. *Linearization.* Let `c, q > 0`. Wherever `1 + q y ≠ 0`, `field a b c p q` has Fréchet
+   derivative `J x y` at `(x, y)`. The complex eigenvalues of `J 1 0` are `p - 1` and
+   `b (1 - c)`, and `linearType` of its trace and determinant is `stableNode` for `c > 1` and
+   `saddle` for `c < 1`. The complex eigenvalues of `J p 0` are `p (1 - p)` and `b (1 - c p)`,
+   and its type is `unstableNode` for `p < 1 / c` and `saddle` for `p > 1 / c`. At an interior
+   equilibrium `(x, 1 - c x)`, the type of `J x (1 - c x)` is `saddle` if `x = x₁` and `Δ > 0`,
+   `stableNode` if `x = x₂` and `Δ > 0`, and `degenerate` with negative trace if `Δ = 0`.
+5. *Transcritical bifurcation at `c = 1`.* For `q > 0` and `a + p ≠ 1` there are `δ, r > 0` and
+   `E : ℝ → ℝ × ℝ` with `E 1 = (1, 0)`, continuous at `1`, such that for every `c` with
+   `|c - 1| < δ`: the points within distance `r` of `(1, 0)` where both right-hand sides vanish
+   are exactly `(1, 0)` and `E c`; the second coordinate of `E c` is positive iff
+   `(1 - c) (1 - a - p) > 0` and negative iff `(1 - c) (1 - a - p) < 0`; for `c < 1` the type of
+   `J 1 0` is `saddle` and that of `J` at `E c` is `stableNode`; for `c > 1` they are
+   `stableNode` and `saddle`.
+6. *Saddle-node bifurcation in `q`.* Let `0 < c < 1` and `q⋆ = qStar a c p`. Then `Δ = 0` iff
+   `q = q⋆`, and `Δ > 0` iff `q < q⋆` (every real `q`). For `q > 0` with `2 A₁ + A₂ > 0`, there
+   are exactly two interior equilibria if `q < q⋆` and exactly one if `q = q⋆`; for `q > q⋆`
+   there is none. If `q⋆ > 0`, then `x₁ = x₂` at `q = q⋆`, and `x₁`, `x₂` are continuous in `q`
+   at `q⋆`.
+
+At the nonhyperbolic equilibria (`(1, 0)` at `c = 1`, `(p, 0)` at `p = 1 / c`, and the interior
+equilibrium for `Δ = 0`) the theorem gives the linearization: one eigenvalue `0`, the other
+`p - 1 < 0`, `p (1 - p) > 0`, or the negative trace. The source's classification of these as
+saddle-nodes or a nonhyperbolic saddle uses center-manifold normal forms.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a
+Lotka–Volterra competition model with both Allee and fear effects*, International Journal of
+Biomathematics 17 (2023), 2350077; arXiv:2303.04919, Propositions 2.1, 2.3 and 2.4, Theorems 3.1,
+4.1, 4.2, 4.3, 5.1 and 5.2. Proposition 2.4 there prints the limit `(0, 0)` also for `y 0 > 0`;
+for `c > 1`, item 3 needs neither the bound `c ≤ 1 + 1 / q` nor a sign of `Δ`. -/
+theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b) (hp : 0 < p)
+    (hp1 : p < 1) :
+    (∀ c q, 0 < c → 0 < q → ∀ x y : ℝ → ℝ, IsForwardSolution a b c p q x y →
+      (0 < x 0 → 0 < y 0 →
+        (∀ t, 0 ≤ t → 0 < x t ∧ 0 < y t ∧ x t ≤ max (x 0) 1 ∧ y t ≤ max (y 0) 1 ∧
+          y t ≤ logistic b 1 (y 0) t) ∧
+        (∀ ε > 0, ∀ᶠ t in atTop, y t ≤ 1 + ε) ∧ limsup y atTop ≤ 1) ∧
+      (0 < x 0 → x 0 ≤ p → 0 ≤ y 0 → (x 0, y 0) ≠ (p, 0) →
+        Tendsto x atTop (𝓝 0) ∧
+        (0 < y 0 → Tendsto (fun t => (x t, y t)) atTop (𝓝 (0, 1))) ∧
+        (y 0 = 0 → Tendsto (fun t => (x t, y t)) atTop (𝓝 (0, 0))))) ∧
+    (∀ c q, 0 < c → 0 < q →
+      (∀ x y, (x = 0 ∨ y = 0) → (xDot a p q x y = 0 ∧ yDot b c x y = 0 ↔
+        (x, y) = (0, 0) ∨ (x, y) = (1, 0) ∨ (x, y) = (p, 0) ∨ (x, y) = (0, 1))) ∧
+      (∀ x y, (x, y) ∈ interiorEquilibria a b c p q ↔
+        0 < x ∧ 0 < 1 - c * x ∧ y = 1 - c * x ∧
+          quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q = 0)) ∧
+    (∀ c q, 0 < c → 0 < q →
+      (0 < disc a c p q → 0 < 2 * quadA a c q + quadB a c p q → c < 1 →
+        rootLow a c p q < rootHigh a c p q ∧
+        interiorEquilibria a b c p q = {(rootLow a c p q, 1 - c * rootLow a c p q),
+          (rootHigh a c p q, 1 - c * rootHigh a c p q)}) ∧
+      (disc a c p q = 0 → 0 < 2 * quadA a c q + quadB a c p q → c < 1 →
+        rootLow a c p q = rootHigh a c p q ∧
+        interiorEquilibria a b c p q = {(rootLow a c p q, 1 - c * rootLow a c p q)}) ∧
+      (1 < c → p < 1 / c →
+        interiorEquilibria a b c p q = {(rootLow a c p q, 1 - c * rootLow a c p q)})) ∧
+    (∀ q, 0 < q →
+      (∀ x, quadA a 1 q * x ^ 2 + quadB a 1 p q * x + quadC a p q = 0 ↔
+        x = 1 ∨ x = (a + a * q + p) / (a * q + 1)) ∧
+      (a + p < 1 ↔ 0 < disc a 1 p q ∧ 0 < 2 * quadA a 1 q + quadB a 1 p q) ∧
+      (a + p < 1 → rootLow a 1 p q = (a + a * q + p) / (a * q + 1) ∧
+        interiorEquilibria a b 1 p q = {(rootLow a 1 p q, 1 - 1 * rootLow a 1 p q)}) ∧
+      (1 ≤ a + p → interiorEquilibria a b 1 p q = ∅)) ∧
+    (∀ c q, 0 < c → 0 < q →
+      (∀ x y, 1 + q * y ≠ 0 → HasFDerivAt (field a b c p q)
+        (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian a b c p q x y))) ![x, y]) ∧
+      (∀ z : ℂ, z ∈ spectrum ℂ ((jacobian a b c p q 1 0).map (algebraMap ℝ ℂ)) ↔
+        z = ((p - 1 : ℝ) : ℂ) ∨ z = ((b * (1 - c) : ℝ) : ℂ)) ∧
+      (1 < c → linearType (jacobian a b c p q 1 0).trace
+        (jacobian a b c p q 1 0).det = .stableNode) ∧
+      (c < 1 → linearType (jacobian a b c p q 1 0).trace
+        (jacobian a b c p q 1 0).det = .saddle) ∧
+      (∀ z : ℂ, z ∈ spectrum ℂ ((jacobian a b c p q p 0).map (algebraMap ℝ ℂ)) ↔
+        z = ((p * (1 - p) : ℝ) : ℂ) ∨ z = ((b * (1 - c * p) : ℝ) : ℂ)) ∧
+      (p < 1 / c → linearType (jacobian a b c p q p 0).trace
+        (jacobian a b c p q p 0).det = .unstableNode) ∧
+      (1 / c < p → linearType (jacobian a b c p q p 0).trace
+        (jacobian a b c p q p 0).det = .saddle) ∧
+      (∀ x, (x, 1 - c * x) ∈ interiorEquilibria a b c p q →
+        (x = rootLow a c p q → 0 < disc a c p q →
+          linearType (jacobian a b c p q x (1 - c * x)).trace
+            (jacobian a b c p q x (1 - c * x)).det = .saddle) ∧
+        (x = rootHigh a c p q → 0 < disc a c p q →
+          linearType (jacobian a b c p q x (1 - c * x)).trace
+            (jacobian a b c p q x (1 - c * x)).det = .stableNode) ∧
+        (disc a c p q = 0 →
+          linearType (jacobian a b c p q x (1 - c * x)).trace
+            (jacobian a b c p q x (1 - c * x)).det = .degenerate ∧
+          (jacobian a b c p q x (1 - c * x)).trace < 0))) ∧
+    (∀ q, 0 < q → a + p ≠ 1 →
+      ∃ δ > 0, ∃ r > 0, ∃ E : ℝ → ℝ × ℝ, E 1 = (1, 0) ∧ ContinuousAt E 1 ∧
+        ∀ c, |c - 1| < δ →
+          (∀ z : ℝ × ℝ, dist z (1, 0) < r →
+            (xDot a p q z.1 z.2 = 0 ∧ yDot b c z.1 z.2 = 0 ↔ z = (1, 0) ∨ z = E c)) ∧
+          (0 < (E c).2 ↔ 0 < (1 - c) * (1 - a - p)) ∧
+          ((E c).2 < 0 ↔ (1 - c) * (1 - a - p) < 0) ∧
+          (c < 1 → linearType (jacobian a b c p q 1 0).trace
+              (jacobian a b c p q 1 0).det = .saddle ∧
+            linearType (jacobian a b c p q (E c).1 (E c).2).trace
+              (jacobian a b c p q (E c).1 (E c).2).det = .stableNode) ∧
+          (1 < c → linearType (jacobian a b c p q 1 0).trace
+              (jacobian a b c p q 1 0).det = .stableNode ∧
+            linearType (jacobian a b c p q (E c).1 (E c).2).trace
+              (jacobian a b c p q (E c).1 (E c).2).det = .saddle)) ∧
+    (∀ c, 0 < c → c < 1 →
+      (∀ q, disc a c p q = 0 ↔ q = qStar a c p) ∧
+      (∀ q, 0 < disc a c p q ↔ q < qStar a c p) ∧
+      (∀ q, 0 < q → q < qStar a c p → 0 < 2 * quadA a c q + quadB a c p q →
+        (interiorEquilibria a b c p q).ncard = 2) ∧
+      (∀ q, 0 < q → q = qStar a c p → 0 < 2 * quadA a c q + quadB a c p q →
+        (interiorEquilibria a b c p q).ncard = 1) ∧
+      (∀ q, 0 < q → qStar a c p < q → interiorEquilibria a b c p q = ∅) ∧
+      (0 < qStar a c p → rootLow a c p (qStar a c p) = rootHigh a c p (qStar a c p) ∧
+        ContinuousAt (rootLow a c p) (qStar a c p) ∧
+        ContinuousAt (rootHigh a c p) (qStar a c p))) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, fun q hq hap => transcritical ha hb hp hp1 hq hap,
+    fun c hc hc1 => saddleNode ha hb hc hc1 hp hp1⟩
+  · -- basic properties
+    intro c q hc hq x y h
+    constructor
+    · intro hx0 hy0
+      have hypos := y_pos_of_pos h hy0
+      have hxpos := x_pos_of_pos hq.le h hx0 (fun t ht => (hypos t ht).le)
+      have hxle := x_le_max ha.le hp1 hq.le h (fun t ht => (hypos t ht).le)
+      have hyle := y_le_max hb.le hc.le h (fun t ht => (hxpos t ht).le)
+        (fun t ht => (hypos t ht).le)
+      have hlog := y_le_logistic hb.le hc.le h hy0 (fun t ht => (hxpos t ht).le)
+        (fun t ht => (hypos t ht).le)
+      have hev := eventually_y_le hb hy0 hlog
+      refine ⟨fun t ht => ⟨hxpos t ht, hypos t ht, hxle t ht, hyle t ht, hlog t ht⟩, hev, ?_⟩
+      refine le_of_forall_pos_le_add fun ε hε => ?_
+      exact limsup_le_of_le (isCoboundedUnder_le_of_eventually_le atTop
+        (eventually_atTop.2 ⟨0, fun t ht => (hypos t ht).le⟩)) (hev ε hε)
+    · intro hx0 hxp hy0 hne
+      rcases hy0.lt_or_eq with hy0 | hy0
+      · have hypos := y_pos_of_pos h hy0
+        have hxpos := x_pos_of_pos hq.le h hx0 (fun t ht => (hypos t ht).le)
+        have hyle := y_le_max hb.le hc.le h (fun t ht => (hxpos t ht).le)
+          (fun t ht => (hypos t ht).le)
+        have hx := tendsto_x_zero ha hp1 hq.le h hx0 hxp (fun t ht => (hypos t ht).le) hyle
+          (Or.inr hy0)
+        have hlog := y_le_logistic hb.le hc.le h hy0 (fun t ht => (hxpos t ht).le)
+          (fun t ht => (hypos t ht).le)
+        have hy := tendsto_y_one hb h hypos hx (eventually_y_le hb hy0 hlog)
+        exact ⟨hx, fun _ => hx.prodMk_nhds hy, fun h0 => absurd h0 hy0.ne'⟩
+      · have hy0' : y 0 = 0 := hy0.symm
+        have hyz := y_eq_zero_of_eq_zero h hy0'
+        have hxp' : x 0 < p := lt_of_le_of_ne hxp (fun h' => hne (by rw [h', hy0']))
+        have hx := tendsto_x_zero ha hp1 hq.le h hx0 hxp (fun t ht => (hyz t ht).ge) (Y := 0)
+          (fun t ht => (hyz t ht).le) (Or.inl hxp')
+        have hy : Tendsto y atTop (𝓝 0) := tendsto_const_nhds.congr'
+          (eventually_atTop.2 ⟨0, fun t ht => (hyz t ht).symm⟩)
+        exact ⟨hx, fun h' => absurd hy0' h'.ne', fun _ => hx.prodMk_nhds hy⟩
+  · -- equilibria
+    intro c q hc hq
+    exact ⟨fun x y h0 => boundary_equilibria hb hp h0, mem_interiorEquilibria_iff hb hq⟩
+  · -- counts
+    intro c q hc hq
+    refine ⟨fun hΔ hv hc1 => ?_, fun hΔ hv hc1 => ?_, fun hc1 hpc => ?_⟩
+    · obtain ⟨-, h1, -, h2⟩ := interiorEquilibria_eq_pair ha hb hc hp hp1 hq hc1 hΔ hv
+      exact ⟨h1, h2⟩
+    · obtain ⟨h1, -, -, h2⟩ := interiorEquilibria_eq_double ha hb hc hp hp1 hq hc1 hΔ hv
+      exact ⟨h1, h2⟩
+    · exact (interiorEquilibria_eq_low ha hb hc1 hp hq hpc).2.2.2.2
+  · -- `c = 1`
+    intro q hq
+    exact interiorEquilibria_c_one ha hb hp hq
+  · -- linearization and stability
+    intro c q hc hq
+    have hE1 := linearType_triangular (p - 1) (-a) (b * (1 - c))
+    have hE2 := linearType_triangular (p * (1 - p)) (-(p * a)) (b * (1 - c * p))
+    rw [← jacobian_one_zero a b c p q] at hE1
+    rw [← jacobian_p_zero a b c p q] at hE2
+    have hcp : ∀ h : p < 1 / c, 0 < 1 - c * p := fun h => by
+      rw [lt_div_iff₀ hc] at h; linarith
+    have hcp' : ∀ h : 1 / c < p, 1 - c * p < 0 := fun h => by
+      rw [div_lt_iff₀ hc] at h; linarith
+    refine ⟨fun x y hd => hasFDerivAt_field a b c p q x y hd, fun z => ?_,
+      fun hc1 => hE1.1 (by linarith) (mul_neg_of_pos_of_neg hb (by linarith)),
+      fun hc1 => hE1.2.2.1 (mul_neg_of_neg_of_pos (by linarith) (mul_pos hb (by linarith))),
+      fun z => ?_,
+      fun h => hE2.2.1 (mul_pos hp (by linarith)) (mul_pos hb (hcp h)),
+      fun h => hE2.2.2.1 (mul_neg_of_pos_of_neg (mul_pos hp (by linarith))
+        (mul_neg_of_pos_of_neg hb (hcp' h))),
+      fun x hmem => interior_stability ha hb hc hq hmem⟩
+    · rw [jacobian_one_zero]; exact mem_spectrum_triangular _ _ _ z
+    · rw [jacobian_p_zero]; exact mem_spectrum_triangular _ _ _ z
 
 end Domains.Biology.Ecology.AlleeFearCompetition
