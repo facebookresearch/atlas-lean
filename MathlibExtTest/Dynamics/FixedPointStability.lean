@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! Tests for the stability notions of a fixed point of a map: halving is locally asymptotically
 stable at `0` by the derivative test, doubling is unstable at `0` on `ℝ` but stable relative to
-the set `{0}`, and a point that is not fixed is never stable. -/
+the set `{0}`, and a point of `S` that is not fixed is not stable relative to `S`. -/
 
 open Set Function MathlibExt.Dynamics.FixedPointStability
 
@@ -49,7 +49,8 @@ example : IsLyapunovStableOn (fun x : ℝ => 2 * x) {0} 0 := by
   rw [mem_singleton_iff.1 hy, iterate_double]
   simpa using hε
 
-/-- A point that is not fixed is not Lyapunov stable: `x ↦ x + 1` moves `0`. -/
+/-- A point of `S` that is not fixed is not Lyapunov stable relative to `S`: `x ↦ x + 1` moves
+`0 ∈ univ`. -/
 example : ¬ IsLyapunovStableOn (fun x : ℝ => x + 1) univ 0 := by
   intro h
   have := h.isFixedPt (mem_univ 0)
@@ -68,5 +69,15 @@ example : IsLocallyAsymptoticallyStableOn (fun x : ℝ => x / (2 + x)) (Ici 0) 0
     rw [Real.dist_eq, Real.dist_eq, sub_zero, sub_zero, abs_of_nonneg hy0,
       abs_of_nonneg (div_nonneg hy0 (by linarith)), div_le_iff₀ (by linarith)]
     nlinarith
+
+/-- Restricting the initial states keeps stability: doubling is locally asymptotically stable at
+`0` relative to `{0}`, a subset of `Icc 0 0`. -/
+example : IsLocallyAsymptoticallyStableOn (fun x : ℝ => 2 * x) {0} 0 := by
+  have h : IsLocallyAsymptoticallyStableOn (fun x : ℝ => 2 * x) (Icc 0 0) 0 := by
+    refine ⟨fun ε hε => ⟨1, one_pos, fun y hy _ n => ?_⟩, ⟨1, one_pos, fun y hy _ => ?_⟩⟩
+    · rw [show y = 0 from le_antisymm hy.2 hy.1, iterate_double]; simpa using hε
+    · rw [show y = 0 from le_antisymm hy.2 hy.1]
+      simp [iterate_double]
+  exact h.mono fun y hy => by rw [mem_singleton_iff.1 hy]; exact ⟨le_rfl, le_rfl⟩
 
 end MathlibExtTest.Dynamics.FixedPointStability
