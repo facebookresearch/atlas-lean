@@ -137,8 +137,8 @@ equation may undergo a Hopf bifurcation, shown numerically), Proposition 3 (glob
 under condition (20); its region `{S₁ ≥ 0, S₂ > 0, I > 0}` is corrected here to the open
 orthant) and Theorem 3 (under condition (20)).
 
-Source: Yang, Ma and Zu (2022), condition (3), equation (4), Propositions 1–3, Theorems 1–3 and
-§3.2. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): condition (3), equation (4), Propositions 1–3, Theorems 1–3 and §3.2. -/
 theorem coevolution_singularStrategies :
     -- 1. threshold and global stability
     (∀ (P : Params) (x₁ x₂ : ℝ), 0 < P.b x₁ → 0 < P.α x₂ → 0 < P.β (x₁ - x₂) →

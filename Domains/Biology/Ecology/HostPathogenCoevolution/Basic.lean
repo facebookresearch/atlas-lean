@@ -91,7 +91,8 @@ as a function of pathogen virulence `x₂`, the transmission rate `β(x₁ - x�
 
 Yang, Ma and Zu's version: also `b' < 0`, `α' > 0` and `β' < 0`, and all rates positive.
 
-Source: Y. Yang, C. Ma and J. Zu, J. Math. Biol. 85 (2022) 15, model (2). -/
+Source: Y. Yang, C. Ma and J. Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): model (2). -/
 structure Params where
   /-- Birth rate of susceptible hosts, as a function of host resistance `x₁`. -/
   b : ℝ → ℝ
@@ -121,7 +122,8 @@ virulence `x₂`, with a quotient by `0` read as `0`.
 
 Yang, Ma and Zu's version: the same number, for positive rates.
 
-Source: Yang, Ma and Zu (2022), condition (3). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): condition (3). -/
 noncomputable def R0 (x₁ x₂ : ℝ) : ℝ :=
   P.β (x₁ - x₂) * (P.b x₁ - P.m₀) / ((P.b x₁ + P.α x₂) * P.m₁)
 
@@ -131,7 +133,8 @@ as `0`.
 
 Yang, Ma and Zu's version: the same formula, for positive rates and `R₀ > 1`.
 
-Source: Yang, Ma and Zu (2022), equation (4). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (4). -/
 noncomputable def endemicS (x₁ x₂ : ℝ) : ℝ :=
   ((P.b x₁ + P.α x₂) * P.m₁ + (P.m₀ + P.α x₂) * P.β (x₁ - x₂)) / P.β (x₁ - x₂) ^ 2
 
@@ -141,7 +144,8 @@ read as `0`.
 
 Yang, Ma and Zu's version: the same formula, for positive rates and `R₀ > 1`.
 
-Source: Yang, Ma and Zu (2022), equation (4). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (4). -/
 noncomputable def endemicI (x₁ x₂ : ℝ) : ℝ :=
   (P.β (x₁ - x₂) * (P.b x₁ - P.m₀) - (P.b x₁ + P.α x₂) * P.m₁) / P.β (x₁ - x₂) ^ 2
 
@@ -150,7 +154,8 @@ noncomputable def endemicI (x₁ x₂ : ℝ) : ℝ :=
 `I' = β(x₁ - x₂) S I - α(x₂) I - m(S + I) I` at every `t ≥ 0`, with `m(N) = m₀ + m₁ N`; the
 derivative at `t = 0` is two-sided.
 
-Source: Yang, Ma and Zu (2022), model (2). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): model (2). -/
 structure IsSolution (x₁ x₂ : ℝ) (S I : ℝ → ℝ) : Prop where
   /-- The susceptible equation. -/
   susceptible : ∀ t, 0 ≤ t →
@@ -272,7 +277,8 @@ positive. Then:
 Yang, Ma and Zu's version: condition (3), `R₀ > 1`, for the initial spread of the pathogen
 and the existence of `(S*, I*)`.
 
-Source: Yang, Ma and Zu (2022), condition (3) and equation (4). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): condition (3) and equation (4). -/
 theorem infection_threshold (hb : 0 < P.b x₁) (hα : 0 < P.α x₂) (hβ : 0 < P.β (x₁ - x₂)) :
     (P.b x₁ * ((P.b x₁ - P.m₀) / P.m₁) - P.β (x₁ - x₂) * ((P.b x₁ - P.m₀) / P.m₁) * 0 -
         P.mortality ((P.b x₁ - P.m₀) / P.m₁ + 0) * ((P.b x₁ - P.m₀) / P.m₁) = 0) ∧
@@ -565,7 +571,8 @@ theorem tendsto_totalRate :
 -- `β(x₁ - x₂)` be positive and `R₀ > 1`. Every solution of the host–pathogen model with
 -- `S(0) > 0` and `I(0) > 0` converges to `(S*, I*)`.
 --
--- Source: Yang, Ma and Zu (2022), Proposition 1.
+-- Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+-- (PMC9309463): Proposition 1.
 theorem tendsto_endemic :
     Tendsto (fun t => (S t, I t)) atTop (𝓝 (P.endemicS x₁ x₂, P.endemicI x₁ x₂)) := by
   have hN := h.tendsto_total hb hα hβ hR hS0 hI0
@@ -603,7 +610,8 @@ end IsSolution
 -- solution of the host–pathogen model with `S(0), I(0) > 0` within distance `δ` of `(S*, I*)`
 -- stays within distance `ε` of it for all `t ≥ 0` (distance in the maximum norm of `ℝ × ℝ`).
 --
--- Source: Yang, Ma and Zu (2022), Proposition 1.
+-- Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+-- (PMC9309463): Proposition 1.
 theorem endemic_lyapunovStable (hb : 0 < P.b x₁) (hα : 0 < P.α x₂) (hβ : 0 < P.β (x₁ - x₂))
     (hR : 1 < P.R0 x₁ x₂) :
     ∀ ε > 0, ∃ δ > 0, ∀ S I : ℝ → ℝ, P.IsSolution x₁ x₂ S I → 0 < S 0 → 0 < I 0 →
@@ -666,7 +674,8 @@ such that every solution with `S(0), I(0) > 0` within distance `δ` of `(S*, I*)
 distance `ε` of it for all `t ≥ 0`), and every solution with `S(0) > 0` and `I(0) > 0`
 converges to `(S*, I*)`.
 
-Source: Yang, Ma and Zu (2022), Proposition 1. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Proposition 1. -/
 theorem endemic_globallyAsymptoticallyStable (hb : 0 < P.b x₁) (hα : 0 < P.α x₂)
     (hβ : 0 < P.β (x₁ - x₂)) (hR : 1 < P.R0 x₁ x₂) :
     (∀ ε > 0, ∃ δ > 0, ∀ S I : ℝ → ℝ, P.IsSolution x₁ x₂ S I → 0 < S 0 → 0 < I 0 →

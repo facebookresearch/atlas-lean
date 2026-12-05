@@ -108,7 +108,8 @@ the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, 
 
 Yang, Ma and Zu's version: the same formula, for positive rates and `R₀ > 1`.
 
-Source: Yang, Ma and Zu (2022), equation (5). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (5). -/
 noncomputable def hostFitness (y₁ x₁ x₂ : ℝ) : ℝ :=
   P.b y₁ - P.β (y₁ - x₂) * P.endemicI x₁ x₂ - P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)
 
@@ -119,7 +120,8 @@ in the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x�
 
 Yang, Ma and Zu's version: the same formula, for positive rates and `R₀ > 1`.
 
-Source: Yang, Ma and Zu (2022), equation (6). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (6). -/
 noncomputable def pathogenFitness (y₂ x₁ x₂ : ℝ) : ℝ :=
   P.β (x₁ - y₂) * P.endemicS x₁ x₂ - P.α y₂ - P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)
 
@@ -130,7 +132,8 @@ derivative that does not exist is read as `0`).
 Yang, Ma and Zu's version (equation (7)): `g₁(x₁, x₂) = b'(x₁) - β'(x₁ - x₂) I*(x₁, x₂)`, for
 differentiable rates.
 
-Source: Yang, Ma and Zu (2022), equation (7). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (7). -/
 noncomputable def hostGradient (x₁ x₂ : ℝ) : ℝ :=
   fitnessGradient (fun x y => P.hostFitness y x x₂) x₁
 
@@ -141,7 +144,8 @@ at `y₂ = x₂`: the `fitnessGradient` of the pathogen invasion fitness, the ho
 Yang, Ma and Zu's version (equation (7)): `g₂(x₁, x₂) = -β'(x₁ - x₂) S*(x₁, x₂) - α'(x₂)`, for
 differentiable rates.
 
-Source: Yang, Ma and Zu (2022), equation (7). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equation (7). -/
 noncomputable def pathogenGradient (x₁ x₂ : ℝ) : ℝ :=
   fitnessGradient (fun x y => P.pathogenFitness y x₁ x) x₂
 
@@ -152,7 +156,8 @@ noncomputable def pathogenGradient (x₁ x₂ : ℝ) : ℝ :=
 Yang, Ma and Zu's version: `μᵢ` is the probability that a birth is a mutant and `σᵢ²` the
 variance of the mutational effect, for the host (`i = 1`) and the pathogen (`i = 2`).
 
-Source: Yang, Ma and Zu (2022), equations (8)–(9). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): equations (8)–(9). -/
 noncomputable def canonicalField (μ₁ σ₁ μ₂ σ₂ : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![1 / 2 * μ₁ * σ₁ ^ 2 * P.endemicS (x 0) (x 1) * P.hostGradient (x 0) (x 1),
     1 / 2 * μ₂ * σ₂ ^ 2 * P.endemicI (x 0) (x 1) * P.pathogenGradient (x 0) (x 1)]
@@ -167,7 +172,8 @@ equation. Its displayed entries `n₁ (b'' - β'' I*)`, `n₁ β'' I*`, `-n₂ �
 `n₂ (β'' S* - α'')` leave out the terms `-β' ∂I*/∂xⱼ` of `∂g₁/∂xⱼ` and `-β' ∂S*/∂xⱼ` of
 `∂g₂/∂xⱼ`; this definition is the Jacobian itself, a correction of those entries.
 
-Source: Yang, Ma and Zu (2022), §3.1.1. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): §3.1.1. -/
 noncomputable def canonicalJacobian (μ₁ σ₁ μ₂ σ₂ : ℝ) (x : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ (P.canonicalField μ₁ σ₁ μ₂ σ₂) x).toLinearMap
@@ -613,7 +619,8 @@ singular strategy is convergence stable and evolutionarily stable, for positive 
 `R₀ > 1`. Here the source's `J₃` is read as the Jacobian of the canonical equation, not as its
 displayed entries (see `Params.canonicalJacobian`).
 
-Source: Yang, Ma and Zu (2022), Theorem 1. -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Theorem 1. -/
 theorem continuouslyStable (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
     (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) (hβ0 : 0 < P.β (x₁ - x₂))
     (hg₁ : P.hostGradient x₁ x₂ = 0) (hg₂ : P.pathogenGradient x₁ x₂ = 0)
@@ -657,7 +664,8 @@ condition of (11), with `det J₃ > 0`, `tr J₃ < 0`, positive rates and `R₀ 
 branching of host resistance occurs. Here the source's `J₃` is read as the Jacobian of the
 canonical equation, not as its displayed entries (see `Params.canonicalJacobian`).
 
-Source: Yang, Ma and Zu (2022), Theorem 2 (I) and conditions (15)–(16). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Theorem 2 (I) and conditions (15)–(16). -/
 theorem hostBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
     (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) (hβ0 : 0 < P.β (x₁ - x₂))
     (hg₁ : P.hostGradient x₁ x₂ = 0) (hg₂ : P.pathogenGradient x₁ x₂ = 0)
@@ -709,7 +717,8 @@ condition of (11), with `det J₃ > 0`, `tr J₃ < 0`, positive rates and `R₀ 
 branching of pathogen virulence occurs. Here the source's `J₃` is read as the Jacobian of the
 canonical equation, not as its displayed entries (see `Params.canonicalJacobian`).
 
-Source: Yang, Ma and Zu (2022), Theorem 2 (II) and conditions (17)–(18). -/
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): Theorem 2 (II) and conditions (17)–(18). -/
 theorem pathogenBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
     (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) (hβ0 : 0 < P.β (x₁ - x₂))
     (hg₁ : P.hostGradient x₁ x₂ = 0) (hg₂ : P.pathogenGradient x₁ x₂ = 0)
