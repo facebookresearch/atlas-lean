@@ -61,7 +61,9 @@ theorem two_div_three_mul_sqrt_three_lt_five_twelfths : 2 / (3 * √3) < (5 / 12
   rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
   nlinarith
 
-/-- **No reserve earns strictly less than the best common price.** -/
+/-- **No reserve versus the optimal common price.** For two independent buyers with values
+uniform on `[0, 1]`, the expected receipt with reserve `0` is strictly less than at the common
+posted price `1 / √3`. -/
 theorem uniformTwo_noReserve_lt_bestPrice :
     (∫ b, reserveReceipt 0 b ∂Measure.pi fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) <
       ∫ v, anonymousReceipt (1 / √3) v ∂Measure.pi
@@ -71,7 +73,9 @@ theorem uniformTwo_noReserve_lt_bestPrice :
     uniformTwo_anonymousRevenue_at_optimal_price]
   exact one_third_lt_two_div_three_mul_sqrt_three
 
-/-- **The best common price earns strictly less than the best reserve.** -/
+/-- **Optimal common price versus the optimal reserve.** For two independent buyers with values
+uniform on `[0, 1]`, the common posted price `1 / √3` earns strictly less in expectation than the
+second-price auction with reserve `1 / 2`. -/
 theorem uniformTwo_bestPrice_lt_bestReserve :
     (∫ v, anonymousReceipt (1 / √3) v ∂Measure.pi
       fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) <
@@ -82,7 +86,9 @@ theorem uniformTwo_bestPrice_lt_bestReserve :
     uniformTwo_anonymousRevenue_at_optimal_price]
   exact two_div_three_mul_sqrt_three_lt_five_twelfths
 
-/-- **Ratio, reserve over price**, for the attaining integrals: `5 * √3 / 8`. -/
+/-- **Ratio, reserve over price.** For two independent buyers with values uniform on `[0, 1]`,
+expected revenue at the optimal reserve `1 / 2` divided by expected revenue at the optimal common
+price `1 / √3` is `5 * √3 / 8`. -/
 theorem uniformTwo_bestReserve_div_bestPrice :
     (∫ b, reserveReceipt (1 / 2) b ∂Measure.pi
         fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) /
@@ -95,7 +101,9 @@ theorem uniformTwo_bestReserve_div_bestPrice :
   field_simp
   ring
 
-/-- **Ratio, price over reserve**, for the attaining integrals: `8 / (5 * √3)`. -/
+/-- **Ratio, price over reserve.** For two independent buyers with values uniform on `[0, 1]`,
+expected revenue at the optimal common price `1 / √3` divided by expected revenue at the optimal
+reserve `1 / 2` is `8 / (5 * √3)`. -/
 theorem uniformTwo_bestPrice_div_bestReserve :
     (∫ v, anonymousReceipt (1 / √3) v ∂Measure.pi
         fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) /
@@ -108,7 +116,8 @@ theorem uniformTwo_bestPrice_div_bestReserve :
   field_simp
   ring
 
-/-- **Best reserve.** Over all real reserves the expected receipt has greatest value `5 / 12`. -/
+/-- **Best reserve.** For two independent buyers with values uniform on `[0, 1]`, the greatest
+expected receipt over all real reserves is `5 / 12`. -/
 theorem uniformTwo_reserveRevenue_isGreatest :
     IsGreatest (range fun r : ℝ => ∫ b, reserveReceipt r b ∂Measure.pi
       fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) (5 / 12) :=
@@ -116,8 +125,9 @@ theorem uniformTwo_reserveRevenue_isGreatest :
     rintro _ ⟨r, rfl⟩
     exact uniformTwoReserveRevenue_le r⟩
 
-/-- **Ratio of the suprema, reserve over price**: the best reserve revenue over all real reserves
-divided by the best posted-price revenue over all nonnegative prices is `5 * √3 / 8`. -/
+/-- **Ratio of the suprema, reserve over price.** For two independent buyers with values uniform
+on `[0, 1]`, the supremum of expected receipts over all real reserves divided by the supremum
+over all nonnegative common prices is `5 * √3 / 8`. -/
 theorem uniformTwo_sSup_reserve_div_sSup_price :
     sSup (range fun r : ℝ => ∫ b, reserveReceipt r b ∂Measure.pi
         fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) /
@@ -129,7 +139,9 @@ theorem uniformTwo_sSup_reserve_div_sSup_price :
   field_simp
   ring
 
-/-- **Ratio of the suprema, price over reserve**: `8 / (5 * √3)`. -/
+/-- **Ratio of the suprema, price over reserve.** For two independent buyers with values uniform
+on `[0, 1]`, the supremum of expected receipts over all nonnegative common prices divided by the
+supremum over all real reserves is `8 / (5 * √3)`. -/
 theorem uniformTwo_sSup_price_div_sSup_reserve :
     sSup ((fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi
         fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) '' Ici 0) /

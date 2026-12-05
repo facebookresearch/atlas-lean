@@ -25,7 +25,8 @@ example : (∫ b, reserveReceipt 0 b ∂Measure.pi fun _ : Fin 2 => volume.restr
       volume.restrict (Icc (0 : ℝ) 1)) = 1 / 3 from uniformTwoReserveRevenue_zero,
     integral_vickreyPrice_uniformTwo]
 
-/-- The full strict chain `1 / 3 < 2 / (3 * √3) < 5 / 12` on the integrals. -/
+/-- For two independent uniform buyers, reserve `0` earns less than reserve `1 / 2`, by way
+of the best common price. -/
 example : (∫ b, reserveReceipt 0 b ∂Measure.pi fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) <
     ∫ b, reserveReceipt (1 / 2) b ∂Measure.pi fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1) :=
   uniformTwo_noReserve_lt_bestPrice.trans uniformTwo_bestPrice_lt_bestReserve
