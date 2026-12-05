@@ -52,18 +52,19 @@ sketching method that selects the words of `M`).
   (Proposition 1): over a nonempty alphabet every decycling set contains the left companions of
   some word and the right companions of some word.
 * `IsDecyclingSet.fMove`, `IsMinimumDecyclingSet.fMove` (Proposition 2),
-  `IsMinimumDecyclingSet.rfMove` and `IsMinimumDecyclingSet.fMove_of_isValidIMove`: F-moves,
-  RF-moves and I-moves preserve minimum decycling sets; `rfMove_fMove` and `fMove_rfMove`: in a
-  minimum decycling set the RF-move undoes the F-move and conversely.
+  `IsMinimumDecyclingSet.rfMove` and `IsMinimumDecyclingSet.fMove_of_isValidIMove`: every F-move
+  keeps a set decycling, and valid F-moves, valid RF-moves and valid I-moves preserve minimum
+  decycling sets; `rfMove_fMove` and `fMove_rfMove`: in a minimum decycling set the RF-move
+  undoes a valid F-move and the F-move undoes a valid RF-move.
 * `fMove_comm` (Lemma 1): two valid F-moves at different words of a minimum decycling set stay
   valid after each other and commute.
 * `remainingPathLength_fMove_le`, `remainingPathLength_le_fMove`,
   `remainingPathLength_rfMove_le`, `remainingPathLength_le_rfMove` (Proposition 7): on a decycling
-  set an F-move or RF-move changes the remaining path length by at most one. The first of these
-  also bounds the increase by an I-move, and `remainingPathLength_le_fMove_of_ncard_le` gives
-  $\ell(M) \le (r + 1)\ell(fM) + r$ when the move adds at most $r$ right companions, so
-  `remainingPathLength_le_two_mul_fMove_add_one` gives $\ell(M) \le 2\ell(fM) + 1$ for a valid
-  I-move over the binary alphabet.
+  set any F-move or RF-move raises the remaining path length by at most one, and a valid one
+  lowers it by at most one. The first of these also bounds the increase by an I-move, and
+  `remainingPathLength_le_fMove_of_ncard_le` gives $\ell(M) \le (r + 1)\ell(fM) + r$ when the
+  move adds at most $r$ right companions, so `remainingPathLength_le_two_mul_fMove_add_one` gives
+  $\ell(M) \le 2\ell(fM) + 1$ for a valid I-move over the binary alphabet.
 
 Conjectures 1 and 2 of the source, on reaching every minimum decycling set from Mykkeltveit's set by
 F-moves and I-moves and on the I-moves available in each component, are not stated here.
