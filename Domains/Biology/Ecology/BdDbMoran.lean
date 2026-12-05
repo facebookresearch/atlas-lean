@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Ecology.BirthDeathMoran
 public import Domains.Biology.Ecology.DeathBirthMoran
 public import Domains.Biology.PopulationGenetics.Moran
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -15,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
+import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -43,6 +45,10 @@ are stochastic matrices on the mutant sets, and the all-mutant state `V` is abso
 matrix `P`, the fixation probability `fixationProbFrom P S` is the limit of the probability
 `Pⁿ(S, V)` that every vertex holds a mutant after `n` steps.
 
+On a finite simple graph `G` without isolated vertices, the birth-death Moran process of
+`BirthDeathMoran`, with mutant fitness `r` and resident fitness `1`, is Bd updating on the unit
+weights of the edges of `G`.
+
 ## Main definitions
 
 * `bdMatrix W r`, `dbMatrix W t`: the transition matrices of Bd and Db updating.
@@ -57,6 +63,10 @@ matrix `P`, the fixation probability `fixationProbFrom P S` is the limit of the 
   Db updating when `t ≠ 1`; Db updating with `t = 1/r` and Bd updating have the same fixation
   probability, the fixation probability `moranFixation r N n` of the well-mixed Moran process; and
   two disjoint edges show that connectedness cannot be dropped.
+* `fixationProbFrom_birthDeath_eq_moranFixation`: **the birth-death Moran process on a regular
+  graph**. On a connected finite simple graph that is regular, with mutant fitness `r > 0` and
+  resident fitness `1`, the mutants of `BirthDeathMoran.transitionMatrix` fix from a set of `n`
+  mutants with probability `moranFixation r N n`.
 
 ## Implementation notes
 
@@ -87,6 +97,14 @@ are adapted from `BirthDeathMoran.sum_transitionMatrix_mul`,
 `BirthDeathMoran.sum_mul_sub_eq_sum_cut` and
 `BirthDeathMoran.sum_transitionMatrix_mul_eq_of_sum_cut`, which are stated for the weights of the
 birth-death process of `BirthDeathMoran`; here they hold for arbitrary pair weights.
+
+On a finite simple graph without isolated vertices, `BirthDeathMoran.transitionMatrix` with mutant
+fitness `r` and resident fitness `1` is `bdMatrix` of the adjacency matrix `G.adjMatrix ℝ`: the
+offspring of `u` replaces each neighbour with weight `1 / deg u = w_uv / ∑_l w_ul`. On a regular
+graph of degree `k > 0` these weights are symmetric with common row sum `k`, and their support is
+`G`, so `fixationProbFrom_bd_db_of_isSymm_of_regular` gives
+`fixationProbFrom_birthDeath_eq_moranFixation`; a connected graph that is regular of degree `0`
+has a single vertex, where every mutant set is `∅` or `V`.
 
 `replacementMatrix`, `bdWeight`, `dbWeight` and `twoEdges` (the weights of the two disjoint edges
 of the counterexample) are undocumented parts of the model. Supporting public lemmas:
@@ -734,5 +752,94 @@ theorem fixationProbFrom_bd_db_of_isSymm_of_regular {W : Matrix V V ℝ} (hW : �
       exact h (by simp [dbWeight, hW0])
     · rw [show #({0, 1} : Finset (Fin 4)) = 2 by decide, Fintype.card_fin]
       norm_num
+
+/-! ### The birth-death Moran process on a regular graph -/
+
+section BirthDeath
+
+-- On a graph without isolated vertices, the birth-death Moran process of `BirthDeathMoran` with
+-- mutant fitness `r` and resident fitness `1` is Bd updating on the unit weights of the edges.
+private theorem birthDeath_transitionMatrix_eq_bdMatrix (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hdeg : ∀ v, G.degree v ≠ 0) (r : ℝ) :
+    BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1) =
+      bdMatrix (G.adjMatrix ℝ) r := by
+  ext S T
+  simp only [BirthDeathMoran.transitionMatrix, bdMatrix, replacementMatrix, bdWeight,
+    Matrix.of_apply]
+  refine sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
+  have hrow : ∑ l, G.adjMatrix ℝ u l = G.degree u := by
+    simp [SimpleGraph.adjMatrix_apply, Finset.sum_boole, ← SimpleGraph.neighborFinset_eq_filter]
+  rw [hrow]
+  congr 2
+  simp only [BirthDeathMoran.dispersal, hdeg u, ite_false, SimpleGraph.adjMatrix_apply]
+  split_ifs <;> simp
+
+/-- **Birth-death Moran fixation on a connected regular graph** (Yagoobi, Sharma and Traulsen
+2023, Appendix A.2). Let `G` be a connected finite simple graph on a vertex set `V` of `N`
+vertices, regular of degree `k`: every vertex has `k` neighbours. In the birth-death Moran process
+on `G` (`BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1)`), mutants have fitness
+`r > 0` and residents fitness `1`; in each step an individual is chosen to reproduce with
+probability proportional to its fitness, and its offspring replaces a uniformly random neighbour.
+For every mutant set `S` with `n = |S|` mutants, write `ρ(S)` for
+`BirthDeathMoran.fixationProbFrom G (fun _ => r) (fun _ => 1) S`, the limit as `m → ∞` of the
+entry `Pᵐ(S, V)` of the powers of the transition matrix `P`. As `V` is nonempty and `r > 0`,
+`Pᵐ(S, V)` is the probability that the mutants started from `S` have taken over `G` within `m`
+steps (`BirthDeathMoran.fixationProbFrom_spec`), and `ρ(S)` is the probability that they take over
+`G`. Then `ρ(S) = moranFixation r N n`, the fixation probability of the well-mixed Moran process
+with `N` individuals started from `n` mutants: `(1 - r⁻¹ ^ n) / (1 - r⁻¹ ^ N)` if `r ≠ 1`, and
+`n / N` if `r = 1`.
+
+Source: S. Yagoobi, N. Sharma and A. Traulsen, "Categorizing update mechanisms for
+graph-structured metapopulations", J. R. Soc. Interface 20 (2023) 20220769, Appendix A.2 (Bd
+updating on undirected regular graphs, for `r ≠ 1`); the identification of the birth-death process
+with Bd updating on the unit weights of the edges, and the case `r = 1`, are derived here. -/
+theorem fixationProbFrom_birthDeath_eq_moranFixation {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hG : G.Connected) {k : ℕ} (hk : G.IsRegularOfDegree k) {r : ℝ} (hr : 0 < r)
+    (S : Finset V) :
+    BirthDeathMoran.fixationProbFrom G (fun _ => r) (fun _ => 1) S =
+      moranFixation r (Fintype.card V) #S := by
+  have : Nonempty V := hG.nonempty
+  rcases subsingleton_or_nontrivial V with hV | hV
+  · -- a single vertex: the mutant set is empty or the whole vertex set
+    rcases S.eq_empty_or_nonempty with rfl | ⟨v, hv⟩
+    · rw [BirthDeathMoran.fixationProbFrom_empty (fun _ => hr) (fun _ => one_pos), card_empty,
+        MathlibExt.Biology.PopulationGenetics.Moran.moranFixation_zero]
+    · obtain rfl : S = univ := eq_univ_of_forall fun x => by rwa [Subsingleton.elim x v]
+      rw [BirthDeathMoran.fixationProbFrom_univ (fun _ => hr) (fun _ => one_pos), card_univ,
+        MathlibExt.Biology.PopulationGenetics.Moran.moranFixation_self hr Fintype.card_ne_zero]
+  -- at least two vertices: the common degree is positive
+  obtain ⟨v⟩ := this
+  obtain ⟨w, hvw⟩ := hG.preconnected.exists_adj_of_nontrivial v
+  have hk0 : k ≠ 0 := by
+    rw [← hk.degree_eq v]
+    exact ((G.degree_pos_iff_exists_adj v).mpr ⟨w, hvw⟩).ne'
+  have hdeg (u : V) : G.degree u ≠ 0 := by
+    rw [hk.degree_eq u]
+    exact hk0
+  have hW (i j : V) : 0 ≤ G.adjMatrix ℝ i j := by
+    rw [SimpleGraph.adjMatrix_apply]
+    split_ifs <;> norm_num
+  have hrow (i : V) : ∑ j, G.adjMatrix ℝ i j = k := by
+    simp [SimpleGraph.adjMatrix_apply, Finset.sum_boole, ← SimpleGraph.neighborFinset_eq_filter,
+      hk.degree_eq i]
+  -- the support of the unit weights is `G`
+  have hrel : SimpleGraph.fromRel (fun i j => 0 < G.adjMatrix ℝ i j) = G := by
+    ext x y
+    simp only [SimpleGraph.fromRel_adj, SimpleGraph.adjMatrix_apply]
+    constructor
+    · rintro ⟨-, h | h⟩
+      · split_ifs at h with hxy
+        · exact hxy
+        · exact absurd h (lt_irrefl 0)
+      · split_ifs at h with hxy
+        · exact hxy.symm
+        · exact absurd h (lt_irrefl 0)
+    · intro h
+      exact ⟨h.ne, Or.inl (by simp [h])⟩
+  rw [BirthDeathMoran.fixationProbFrom, birthDeath_transitionMatrix_eq_bdMatrix G hdeg r]
+  exact ((fixationProbFrom_bd_db_of_isSymm_of_regular hW G.isSymm_adjMatrix
+    (by exact_mod_cast Nat.pos_of_ne_zero hk0) hrow (by rw [hrel]; exact hG) hr hr S).2.2.2.1).2
+
+end BirthDeath
 
 end Domains.Biology.Ecology.BdDbMoran
