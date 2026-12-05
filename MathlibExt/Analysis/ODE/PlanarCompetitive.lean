@@ -40,20 +40,15 @@ either way both coordinates of `γ` are eventually monotone. A forward orbit in 
 * `exists_tendsto_of_competitive`: let `F` be `C¹` and competitive on an open set `U ⊆ ℝ²`. A
   solution of `z' = F(z)` on `[0, ∞)` that stays in a compact set `K ⊆ U` converges to a zero of
   `F` in `K`.
-* `eq_of_periodic_of_competitive`: such a system has no nonconstant periodic solution in `U`.
+* `eq_of_periodic_of_competitive`: for such `F`, a solution of `z' = F(z)` on `[0, ∞)` that stays
+  in `U` and has a period `T > 0` there is constant on `[0, ∞)`.
 
 ## Implementation notes
 
 States are vectors `z : Fin 2 → ℝ`, with the sup norm. The invariance of the quadrants for the
 variational equation is `ProbabilityTheory.IsForwardFlow.nonneg`, the positivity of forward
-Kolmogorov flows `p' = p Q(t)` whose matrices `Q(t)` have nonnegative off-diagonal entries.
-
-## References
-
-* M. W. Hirsch, *Systems of differential equations that are competitive or cooperative. I: Limit
-  sets*, SIAM Journal on Mathematical Analysis 13 (1982), 167–179, where planar competitive and
-  cooperative systems are shown to have convergent bounded orbits (not checked here; the proof
-  here is derived independently).
+Kolmogorov flows `p' = p Q(t)` whose matrices `Q(t)` have nonnegative off-diagonal entries. The
+proofs are derived here.
 -/
 
 public section
@@ -287,8 +282,7 @@ private theorem eventually_monotone (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
 `γ t` lies in a compact set `K ⊆ U` for every `t ≥ 0`, then `γ t` converges, as `t → ∞`, to a
 point `p ∈ K` with `F p = 0`.
 
-Source: derived here. M. W. Hirsch, SIAM J. Math. Anal. 13 (1982), 167–179, proves that bounded
-orbits of planar competitive and cooperative systems converge; that paper was not checked. -/
+Source: derived here. -/
 theorem exists_tendsto_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
     (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
     (hK : IsCompact K) (hKU : K ⊆ U) (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t)
