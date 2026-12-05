@@ -14,6 +14,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.DirectedHamiltonianPath
 open HamiltonianCycleDirected (HamiltonianCycleDirectedInstance WellFormed)
 open Cslib.Complexity.Karp (IsHamPath)
 open Cslib.Complexity.Path (arc)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
+
+/-- On a decoded instance the decision problem is well-formedness and feasibility. -/
+example (i : HamiltonianCycleDirectedInstance) :
+    directedHamiltonianPathDec (bitEncode i) = true ↔
+      WellFormed i ∧ DirectedHamiltonianPathFeasible i := by
+  simp [directedHamiltonianPathDec, bitDecode_bitEncode]
 
 /-- The directed path `0 → 1 → 2`. -/
 private abbrev line : HamiltonianCycleDirectedInstance := (3, [(0, 1), (1, 2)])
@@ -21,8 +28,10 @@ private abbrev line : HamiltonianCycleDirectedInstance := (3, [(0, 1), (1, 2)])
 /-- The same arcs as an out-star at `1`: `1 → 0` and `1 → 2`. -/
 private abbrev outStar : HamiltonianCycleDirectedInstance := (3, [(1, 0), (1, 2)])
 
+/-- The directed path is well formed. -/
 private theorem line_wellFormed : WellFormed line := by unfold WellFormed; decide
 
+/-- The out-star is well formed. -/
 private theorem outStar_wellFormed : WellFormed outStar := by unfold WellFormed; decide
 
 /-- `0, 1, 2` is a Hamiltonian path of the directed path. -/
@@ -49,7 +58,8 @@ private theorem outStar_infeasible : ¬ DirectedHamiltonianPathFeasible outStar 
   simp [ha, hb] at hnd
 
 /-- One arc cannot cover three vertices. -/
-example : ¬ DirectedHamiltonianPathFeasible ((3, [(0, 1)]) : HamiltonianCycleDirectedInstance) := by
+example :
+    ¬ DirectedHamiltonianPathFeasible ((3, [(0, 1)]) : HamiltonianCycleDirectedInstance) := by
   rintro ⟨s, t, p, -, hlen, -, -, -, hch⟩
   obtain ⟨a, b, c, rfl⟩ := eq_triple hlen
   simp only [List.isChain_cons_cons, List.isChain_singleton, and_true, arc] at hch
@@ -62,38 +72,44 @@ private theorem single_feasible :
     DirectedHamiltonianPathFeasible ((1, []) : HamiltonianCycleDirectedInstance) :=
   ⟨0, 0, [0], by simp [IsHamPath]⟩
 
+/-- The single vertex with no arcs is well formed. -/
 private theorem single_wellFormed : WellFormed ((1, []) : HamiltonianCycleDirectedInstance) := by
   unfold WellFormed; decide
 
-/-- The empty digraph is malformed, and also has no path (a path has a first vertex). -/
+/-- The empty digraph is malformed. -/
 example : ¬ WellFormed ((0, []) : HamiltonianCycleDirectedInstance) := by unfold WellFormed; decide
 
+/-- The empty digraph also has no path, since a path has a first vertex. -/
 example : ¬ DirectedHamiltonianPathFeasible ((0, []) : HamiltonianCycleDirectedInstance) := by
   rintro ⟨s, t, p, -, hlen, -, hs, -⟩
   simp [List.length_eq_zero_iff.mp hlen] at hs
 
-/-- Malformed instances that still have a Hamiltonian path `0, 1`: a repeated arc, a loop, and
-an arc to a vertex outside the digraph. -/
+/-- Malformed: the arc `0 → 1` listed twice. -/
 private abbrev repeated : HamiltonianCycleDirectedInstance := (2, [(0, 1), (0, 1)])
+
+/-- Malformed: a loop at `1`. -/
 private abbrev loop : HamiltonianCycleDirectedInstance := (2, [(0, 1), (1, 1)])
+
+/-- Malformed: an arc to the vertex `5` outside the digraph. -/
 private abbrev outOfRange : HamiltonianCycleDirectedInstance := (2, [(0, 1), (1, 5)])
 
+/-- The three instances above are malformed. -/
 private theorem malformed :
     ¬ WellFormed repeated ∧ ¬ WellFormed loop ∧ ¬ WellFormed outOfRange := by
   unfold WellFormed; decide
 
+/-- All three still have the Hamiltonian path `0, 1`. -/
 private theorem malformed_feasible :
     DirectedHamiltonianPathFeasible repeated ∧ DirectedHamiltonianPathFeasible loop ∧
       DirectedHamiltonianPathFeasible outOfRange :=
   ⟨⟨0, 1, [0, 1], by simp [IsHamPath, arc]⟩, ⟨0, 1, [0, 1], by simp [IsHamPath, arc]⟩,
     ⟨0, 1, [0, 1], by simp [IsHamPath, arc]⟩⟩
 
-open MetaMathlibExt.BitstringEncoding
-
-/-- The decision problem accepts the directed path and the single vertex. -/
+/-- The decision problem accepts the directed path. -/
 example : directedHamiltonianPathDec (bitEncode line) = true := by
   simp [directedHamiltonianPathDec, line_wellFormed, line_feasible]
 
+/-- It accepts the single vertex. -/
 example : directedHamiltonianPathDec (bitEncode ((1, []) : HamiltonianCycleDirectedInstance)) =
     true := by
   simp [directedHamiltonianPathDec, single_wellFormed, single_feasible]
@@ -109,12 +125,22 @@ example :
       directedHamiltonianPathDec (bitEncode outOfRange) = false := by
   simp [directedHamiltonianPathDec, malformed.1, malformed.2.1, malformed.2.2]
 
-example : DirectedHamiltonianPathFeasible repeated ∧ DirectedHamiltonianPathFeasible loop ∧
-    DirectedHamiltonianPathFeasible outOfRange := malformed_feasible
+/-- A malformed instance with an arc to a vertex outside the digraph and no other arc. -/
+example :
+    directedHamiltonianPathDec (bitEncode ((2, [(0, 2)]) : HamiltonianCycleDirectedInstance)) =
+      false := by
+  have h : ¬ WellFormed ((2, [(0, 2)]) : HamiltonianCycleDirectedInstance) := by
+    unfold WellFormed; decide
+  simp [directedHamiltonianPathDec, bitDecode_bitEncode, h]
 
 /-- It rejects the empty bitstring, which decodes to no instance. -/
 example : directedHamiltonianPathDec [] = false := by
   have h : bitDecode (α := HamiltonianCycleDirectedInstance) [] = none := rfl
+  simp [directedHamiltonianPathDec, h]
+
+/-- A lone continuation bit is a truncated instance encoding. -/
+example : directedHamiltonianPathDec [true] = false := by
+  have h : bitDecode (α := HamiltonianCycleDirectedInstance) [true] = none := rfl
   simp [directedHamiltonianPathDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedHamiltonianPath
