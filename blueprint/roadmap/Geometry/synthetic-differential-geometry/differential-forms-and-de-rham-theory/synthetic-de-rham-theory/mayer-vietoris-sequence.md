@@ -37,4 +37,7 @@ uses it with $X=U$, $W=U\cap V$ and $\rho=\rho_V|_U$, and with $X=V$, $W=U\cap V
 
 - I. Moerdijk and G. E. Reyes, *Models for Smooth Infinitesimal Analysis*, Springer, 1991,
   [doi:10.1007/978-1-4757-4143-8](https://doi.org/10.1007/978-1-4757-4143-8), §IV.1, étale subobjects, the definition of a subordinate partition of unity, Proposition 1.5
-  with the product $\rho_U\cdot\mu$ defined in its proof, and Corollary 1.6.
+  with the product $\rho_U\cdot\mu$ defined in its proof, and Corollary 1.6. Section IV.1 works with an object of an
+  unspecified model, and its proofs use only the Kock–Lawvere axiom and, where the page assumes it,
+  the integration axiom; §IV.3, before Lemma 3.2, calls these the synthetic results of §IV.1, valid in
+  every model of synthetic differential geometry.

@@ -14,5 +14,4 @@ model names that model.
 - [The Mayer–Vietoris sequence](mayer-vietoris-sequence.md)
 - [De Rham cohomology of a finite coproduct](de-rham-cohomology-of-disjoint-unions.md)
 - [Property (E)](property-e.md)
-- [Objects with property (E)](property-e-is-stable.md)
 - [Integrals of forms over infinitesimal cubes](integrals-over-infinitesimal-cubes.md)

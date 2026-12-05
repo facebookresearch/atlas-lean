@@ -14,6 +14,9 @@ $g\cdot\mathrm{Vol}$ for a unique function $g:N\to R$.
 
 ## Proof depends on
 
+- [Whiskers and simplices in an open subset of a coordinate space](coordinates-of-whiskers-and-simplices.md)
+- [Simplicial differential forms are alternating](simplicial-forms-are-alternating.md)
+
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,

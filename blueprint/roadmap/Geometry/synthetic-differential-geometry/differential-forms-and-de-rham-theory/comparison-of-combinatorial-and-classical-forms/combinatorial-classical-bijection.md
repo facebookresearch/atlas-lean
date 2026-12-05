@@ -32,6 +32,7 @@ $(d_1,\dots,d_k)\in D^k$.
 - [The principal part of the logarithm in coordinates](../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/principal-part-of-the-logarithm.md)
 - [Tangent spaces of an n-dimensional manifold are n-dimensional vector spaces](../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-spaces-of-manifolds.md)
 - [Classical forms on a manifold are multilinear](../classical-differential-forms/classical-forms-on-a-manifold-are-multilinear.md)
+- [Simplicial differential forms are alternating](../combinatorial-differential-forms/simplicial-forms-are-alternating.md)
 
 ## Sources
 

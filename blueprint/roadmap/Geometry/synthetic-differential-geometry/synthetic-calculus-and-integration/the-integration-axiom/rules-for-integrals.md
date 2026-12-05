@@ -2,22 +2,22 @@
 
 Let $\mathcal E$ be a topos and let $R$ be a commutative ring object of $\mathcal E$ satisfying the
 Kock–Lawvere axiom and equipped with a preorder $\leq$ compatible with its ring
-structure, satisfying the integration axiom, with $\mathcal E$
-stably cartesian closed. Then:
+structure, satisfying the integration axiom. Then:
 
 1. for $a\leq b$, $\int_a^bf(t)\,dt$ depends $R$-linearly on $f$;
 2. for $a\leq b\leq c$, $\int_a^bf(t)\,dt+\int_b^cf(t)\,dt=\int_a^cf(t)\,dt$;
 3. for $a\leq b$, $a_1\leq b_1$ and $\varphi:[a,b]\to[a_1,b_1]$ with $\varphi(a)=a_1$ and
    $\varphi(b)=b_1$, and for $f:[a_1,b_1]\to R$,
-   $$
-   \int_{a_1}^{b_1}f(t)\,dt=\int_a^bf(\varphi(s))\,\varphi'(s)\,ds.
-   $$
+   $\int_{a_1}^{b_1}f(t)\,dt=\int_a^bf(\varphi(s))\,\varphi'(s)\,ds$.
 
 ## Depends on
 
 - [Primitives on closed intervals](primitives-on-closed-intervals.md)
 
 ## Proof depends on
+
+- [Rules of differentiation](../../kock-lawvere-axiom/the-kock-lawvere-axiom/rules-of-differentiation.md)
+- [The fundamental theorem of calculus](fundamental-theorem-of-calculus.md)
 
 ## Sources
 

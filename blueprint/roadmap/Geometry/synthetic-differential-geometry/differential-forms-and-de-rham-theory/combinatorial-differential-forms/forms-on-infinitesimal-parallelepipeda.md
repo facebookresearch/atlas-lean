@@ -23,6 +23,8 @@ $\omega$ on $M$, $[X]^*(\omega)=\omega([X])\cdot\mathrm{Vol}$.
 ## Proof depends on
 
 - [Simplicial differential forms are alternating](simplicial-forms-are-alternating.md)
+- [Taylor expansion of maps into Kock–Lawvere vector spaces](../../synthetic-calculus-and-integration/differentials-and-the-chain-rule/taylor-expansion-in-kl-vector-spaces.md)
+- [Whiskers and simplices in an open subset of a coordinate space](coordinates-of-whiskers-and-simplices.md)
 
 ## Sources
 

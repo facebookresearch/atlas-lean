@@ -6,9 +6,7 @@ KL axioms for $D_k(V)$ and $\tilde D(m,n)$, with an openness notion as in the de
    $k$-cube $g$ in $M$, $\int_gf^*(\theta)=\int_{f\circ g}\theta$.
 2. For $a_i,b_i\in R$, the map $a=[a_1,b_1]\times\dots\times[a_k,b_k]:R^k\to R^k$ and a form
    $\omega=g\cdot\mathrm{Vol}$ on $R^k$,
-   $$
-   \int_a\omega=\int_{a_1}^{b_1}\cdots\int_{a_k}^{b_k}g(t_1,\dots,t_k)\,dt_k\cdots dt_1 .
-   $$
+   $\int_a\omega=\int_{a_1}^{b_1}\cdots\int_{a_k}^{b_k}g(t_1,\dots,t_k)\,dt_k\cdots dt_1$.
 
 ## Depends on
 
