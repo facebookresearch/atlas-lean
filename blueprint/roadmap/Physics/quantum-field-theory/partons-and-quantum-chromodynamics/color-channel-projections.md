@@ -23,5 +23,5 @@ None.
 
 ## Sources
 
-- D. Tong, [*The Standard Model*](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf), §3.1.4, Eq. (3.25), and §3.3.1, Eq. (3.83), for the singlet–adjoint decomposition and its scalar and traceless matrix parts.
+- D. Tong, [*The Standard Model*](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf), §3.1.4, Eq. (3.25), for the singlet–adjoint decomposition of the quark–antiquark **color** representation.
 - N. Brambilla, A. Pineda, J. Soto and A. Vairo, [*Effective-field theories for heavy quarkonium*](https://arxiv.org/pdf/hep-ph/0410047v2), Eq. (59) in the open version: the singlet has color matrix $I_3/\sqrt{3}$ and the octet uses traceless generators. Taking the trace isolates the singlet coefficient.
