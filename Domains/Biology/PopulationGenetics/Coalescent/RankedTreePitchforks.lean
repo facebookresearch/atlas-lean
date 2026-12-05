@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+import all Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Probability.ConditionalProbability
 
@@ -35,8 +36,7 @@ namespace MathlibExt.Biology.PopulationGenetics.Coalescent
 open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 /-- For an unordered ranked shape $t$, let $U$ be the union of the partitions of any labeled
-representative. Its pitchfork count is $r(t)=|\{B\in U: |B|=3\}|$. Each three-leaf block is a
-fringe subtree whose two children are a leaf and a cherry, in either order. -/
+representative. Its pitchfork count is $r(t)=|\{B\in U: |B|=3\}|$. -/
 def RankedTreeShape.pitchforks {n : ℕ} (t : RankedTreeShape n 1) : ℕ :=
   shapeBlockCount 3 t
 
@@ -52,8 +52,7 @@ end MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
-/-- Matrix and marks of a history: the matrix distinguishes *all* ranks, so distinct
-shapes of the same pair of marks still contribute separately to the enumerator. -/
+/-- The triple of the F matrix, the cherry count and the pitchfork count of a history. -/
 def markedKey {n : ℕ} (h : RankedHistory n) := (h.fMatrix, h.cherries, h.pitchforks)
 
 /-- The matrix-and-marks key identifies precisely the quotient by leaf relabeling. -/
@@ -170,5 +169,84 @@ theorem cond_pitchforks_of_cherries (n k j : ℕ) (hk : 0 < mass n k) :
     change (mass n k : ℝ)⁻¹ *
       ((randomJoining n) {h : RankedHistory n | h.cherries = k ∧ h.pitchforks = j}).toReal = _
     rw [randomJoining_jointMass, div_eq_mul_inv, mul_comm]
+
+/-! ### Fast evaluation at small sizes
+
+Private helpers used through `import all`: joint masses and shape counts on `m + 2` leaves,
+computed from the histories on `m + 1` leaves (see the helpers in `RankedTreeCherries`). -/
+
+private def jointMassNum (m k j : ℕ) : ℕ :=
+  ∑ t : RankedHistory (m + 1), ∑ x ∈ range (m + 1),
+    if liftCount 2 t x = k ∧ liftCount 3 t x = j then m + 1 - x else 0
+
+private theorem jointMass_fast (m k j : ℕ) :
+    jointMass (m + 2) k j = (jointMassNum m k j : ℚ) / Fintype.card (RankedHistory (m + 2)) := by
+  rw [jointMass, card_filter_consH m, jointMassNum]
+  congr 2
+  simp only [RankedHistory.cherries, RankedHistory.pitchforks,
+    historyBlockCount_consH m 2 le_rfl, historyBlockCount_consH m 3 (by omega)]
+  exact card_cons_pred m (fun x t => liftCount 2 t x = k ∧ liftCount 3 t x = j)
+
+private theorem image_card_congr {α β γ : Type} [DecidableEq β] [DecidableEq γ] (s : Finset α)
+    (f : α → β) (g : α → γ) (P : β → Prop) (Q : γ → Prop) [DecidablePred P] [DecidablePred Q]
+    (hfg : ∀ a ∈ s, ∀ b ∈ s, f a = f b ↔ g a = g b) (hPQ : ∀ a ∈ s, P (f a) ↔ Q (g a)) :
+    ((s.image f).filter P).card = ((s.image g).filter Q).card := by
+  have hc (b : β) (hb : b ∈ (s.image f).filter P) : ∃ a ∈ s, f a = b :=
+    mem_image.1 (mem_filter.1 hb).1
+  apply card_bij (fun b hb => g (Classical.choose (hc b hb)))
+  · intro b hb
+    obtain ⟨ha, hfa⟩ := Classical.choose_spec (hc b hb)
+    refine mem_filter.2 ⟨mem_image_of_mem _ ha, (hPQ _ ha).1 ?_⟩
+    rw [hfa]; exact (mem_filter.1 hb).2
+  · intro b hb b' hb' h
+    obtain ⟨ha, hfa⟩ := Classical.choose_spec (hc b hb)
+    obtain ⟨ha', hfa'⟩ := Classical.choose_spec (hc b' hb')
+    rw [← hfa, ← hfa']
+    exact (hfg _ ha _ ha').2 h
+  · intro c hc'
+    obtain ⟨hcs, hq⟩ := mem_filter.1 hc'
+    obtain ⟨a, ha, rfl⟩ := mem_image.1 hcs
+    have hb : f a ∈ (s.image f).filter P := mem_filter.2 ⟨mem_image_of_mem _ ha, (hPQ a ha).2 hq⟩
+    refine ⟨f a, hb, ?_⟩
+    obtain ⟨ha', hfa'⟩ := Classical.choose_spec (hc (f a) hb)
+    exact (hfg _ ha' _ ha).1 hfa'
+
+private theorem exists_pairPos_fst (m x : ℕ) (hx : x < m + 1) :
+    ∃ p : LineagePair (m + 2), (pairPos p).1 = x :=
+  ⟨⟨{⟨x, by omega⟩, ⟨m + 1, by omega⟩}, Finset.card_pair (by simp [Fin.ext_iff]; omega)⟩,
+    by rw [pairPos_pair _ ⟨x, by omega⟩ ⟨m + 1, by omega⟩ hx rfl]⟩
+
+private def markKey (m : ℕ) (q : ℕ × RankedHistory (m + 1)) : List ℕ × ℕ × ℕ :=
+  (leafDepth (stepPairs q.2) q.1 :: hKey q.2, liftCount 2 q.2 q.1, liftCount 3 q.2 q.1)
+
+private theorem jointCount_fast (m k j : ℕ) : jointCount (m + 1) k j =
+    (((range (m + 1) ×ˢ (univ : Finset (RankedHistory (m + 1)))).image (markKey m)).filter
+      fun t => t.2 = (k, j)).card := by
+  have hfg : ∀ a ∈ (univ : Finset (RankedHistory (m + 2))), ∀ b ∈ univ,
+      markedKey a = markedKey b ↔
+        (hKey a, a.cherries, a.pitchforks) = (hKey b, b.cherries, b.pitchforks) := by
+    intro a _ b _
+    rw [markedKey, markedKey, Prod.mk.injEq, Prod.mk.injEq, Prod.mk.injEq, Prod.mk.injEq,
+      fMatrix_eq_iff_depthKey (by omega)]
+    exact Iff.rfl
+  rw [jointCount, image_card_congr univ (markedKey (n := m + 2))
+    (fun h => (hKey h, h.cherries, h.pitchforks)) _ (fun t => t.2 = (k, j)) hfg
+    (fun a _ => Iff.rfl)]
+  congr 2
+  ext c
+  simp only [mem_image, mem_univ, true_and, mem_product, mem_range]
+  constructor
+  · rintro ⟨h, rfl⟩
+    obtain ⟨⟨p, t⟩, rfl⟩ := (consH_bijective m).2 h
+    refine ⟨((pairPos p).1, t), ⟨by have := pairPos_lt p; omega, trivial⟩, ?_⟩
+    simp only [markKey, RankedHistory.cherries, RankedHistory.pitchforks,
+      historyBlockCount_consH m 2 le_rfl, historyBlockCount_consH m 3 (by omega), hKey_consH,
+      consKey]
+  · rintro ⟨⟨x, t⟩, ⟨hx, -⟩, rfl⟩
+    obtain ⟨p, hp⟩ := exists_pairPos_fst m x hx
+    refine ⟨consH m (p, t), ?_⟩
+    simp only [markKey, RankedHistory.cherries, RankedHistory.pitchforks,
+      historyBlockCount_consH m 2 le_rfl, historyBlockCount_consH m 3 (by omega), hKey_consH,
+      consKey, hp]
 
 end Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries

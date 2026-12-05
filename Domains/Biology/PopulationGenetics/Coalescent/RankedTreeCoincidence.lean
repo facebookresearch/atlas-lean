@@ -9,15 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
-import Mathlib.Data.List.OfFn
+import all Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 /-!
 # Coincidence of small ranked tree shapes
 
 Under random joining the labeled histories are uniform, but the shapes obtained by forgetting
-leaf labels are not. To avoid enumerating the square of the history space, group the histories
-by their F matrix and sum the squares of the resulting fiber sizes. The F matrix retains the
-order of internal events, unlike a cherry count or an unranked shape.
+leaf labels are not. To avoid enumerating the square of the history space, split off the most
+recent coalescence. The F matrix of a history is determined by the F matrix of the remaining
+history and by how long the first merged lineage stays a single leaf there. Matching pairs on
+`m + 2` leaves are then counted from the histories on `m + 1` leaves, grouped by these data.
 
 Source: Disanto and Wiehe, *Exact enumeration of cherries and pitchforks in ranked trees under
 the coalescent model*, Proposition 1 and the examples preceding §3.1.2 (p. 10),
@@ -30,65 +31,35 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 
 namespace Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
-open Finset
-
-private def key {n : ℕ} (h : RankedHistory n) := List.ofFn fun i => List.ofFn (h.fMatrix i)
-
-private theorem key_eq_iff {n : ℕ} (a b : RankedHistory n) :
-    key a = key b ↔ a.fMatrix = b.fMatrix := by
-  refine ⟨fun e => ?_, fun e => by simp [key, e]⟩
-  ext i j
-  have h := congrFun (List.ofFn_inj.mp e) i
-  exact congrFun (List.ofFn_inj.mp h) j
-
-private def matchingPairs {β : Type} [DecidableEq β] (l : Multiset β) : ℕ :=
-  ∑ b ∈ l.toFinset, l.count b ^ 2
-
-private theorem matchingPairs_eq {α β : Type} [Fintype α] [DecidableEq β] (f : α → β) :
-    (univ.filter (fun p : α × α => f p.1 = f p.2)).card = matchingPairs (univ.val.map f) := by
-  classical
-  let pairs := univ.filter (fun p : α × α => f p.1 = f p.2)
-  let fiber (b : β) := univ.filter (fun a : α => f a = b)
-  have he (b : β) : pairs.filter (fun p => f p.1 = b) = fiber b ×ˢ fiber b := by
-    ext p
-    simp only [pairs, fiber, mem_filter, mem_univ, true_and, mem_product]
-    exact ⟨fun ⟨e, h⟩ => ⟨h, e.symm.trans h⟩, fun ⟨h, h'⟩ => ⟨h.trans h'.symm, h⟩⟩
-  have h := card_eq_sum_card_fiberwise (s := pairs) (t := univ.image f) (f := fun p => f p.1)
-    (fun p _ => mem_image_of_mem f (mem_univ p.1))
-  rw [h, matchingPairs, Multiset.toFinset_map, Finset.val_toFinset]
-  apply sum_congr rfl
-  intro b _
-  rw [he, card_product, pow_two, Multiset.count_map]
-  simp [fiber, Finset.card_def, Finset.filter_val, eq_comm]
-
-private theorem coincidence_grouped (n : ℕ) : coincidence n =
-    (matchingPairs (univ.val.map (key (n := n))) : ℚ) / (Fintype.card (RankedHistory n) : ℚ)^2 := by
-  unfold coincidence
-  simp_rw [← key_eq_iff, matchingPairs_eq]
-
 /-- For two leaves, both independent histories give the same ranked shape. -/
-theorem coincidence_two : coincidence 2 = 1 := by decide +kernel
+theorem coincidence_two : coincidence 2 = 1 := by
+  rw [coincidence_eq_matchCount 0, show matchCount 0 = 1 by decide +kernel,
+    show Fintype.card (RankedHistory (0 + 2)) = 1 by rw [card_rankedHistory]; rfl]
+  norm_num
 
 /-- For three leaves, forgetting the labels again gives one ranked shape. -/
-theorem coincidence_three : coincidence 3 = 1 := by decide +kernel
+theorem coincidence_three : coincidence 3 = 1 := by
+  rw [coincidence_eq_matchCount 1, show matchCount 1 = 9 by decide +kernel,
+    show Fintype.card (RankedHistory (1 + 2)) = 3 by rw [card_rankedHistory]; rfl]
+  norm_num
 
 /-- Two independently generated four-leaf ranked shapes coincide with probability `5/9`,
 the sum of the squares of the two shape masses `2/3` and `1/3`. -/
-theorem coincidence_four : coincidence 4 = 5 / 9 := by decide +kernel
+theorem coincidence_four : coincidence 4 = 5 / 9 := by
+  rw [coincidence_eq_matchCount 2, show matchCount 2 = 180 by decide +kernel,
+    show Fintype.card (RankedHistory (2 + 2)) = 18 by rw [card_rankedHistory]; rfl]
+  norm_num
 
 /-- Two independently generated five-leaf ranked shapes coincide with probability `2/9`. -/
 theorem coincidence_five : coincidence 5 = 2 / 9 := by
-  rw [coincidence_grouped]
-  decide +kernel
+  rw [coincidence_eq_matchCount 3, show matchCount 3 = 7200 by decide +kernel,
+    show Fintype.card (RankedHistory (3 + 2)) = 180 by rw [card_rankedHistory]; rfl]
+  norm_num
 
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 2000000 in
--- Kernel reduction traverses 2700 histories, grouped by their ranked shape.
 /-- Two independently generated six-leaf ranked shapes coincide with probability `16/225`. -/
 theorem coincidence_six : coincidence 6 = 16 / 225 := by
-  rw [coincidence_grouped, card_rankedHistory]
-  have hc : matchingPairs (univ.val.map (key (n := 6))) = 518400 := by decide +kernel
-  rw [hc]
-  decide +kernel
+  rw [coincidence_eq_matchCount 4, show matchCount 4 = 518400 by decide +kernel,
+    show Fintype.card (RankedHistory (4 + 2)) = 2700 by rw [card_rankedHistory]; rfl]
+  norm_num
 
 end Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries

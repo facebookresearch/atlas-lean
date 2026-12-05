@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
+import all Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open Domains.Biology.PopulationGenetics.Coalescent.RankedTreeCherries
@@ -22,13 +22,16 @@ example : PowerSeries.coeff 1 series = 0 := by simp [series]
 
 -- The ranked comb has twice the mass of the balanced shape. Uniform ranked shapes would
 -- instead give one half each; the uniform unrooted four-leaf model always has two cherries.
-set_option maxRecDepth 32768 in
 example : mass 4 1 = 2 / 3 ∧ mass 4 2 = 1 / 3 := by decide +kernel
 
 example : mass 1 0 = 1 ∧ mass 2 1 = 1 ∧ mass 2 0 = 0 ∧ mass 3 1 = 1 := by decide +kernel
 
 -- At four leaves the joint equality test compares the entire ranked shapes.
-example : coincidence 2 = 1 ∧ coincidence 3 = 1 ∧ coincidence 4 = 5 / 9 := by decide +kernel
+example : coincidence 2 = 1 ∧ coincidence 3 = 1 ∧ coincidence 4 = 5 / 9 := by
+  refine ⟨by decide +kernel, by decide +kernel, ?_⟩
+  rw [coincidence_eq_matchCount 2, show matchCount 2 = 180 by decide +kernel,
+    show Fintype.card (RankedHistory (2 + 2)) = 18 by rw [card_rankedHistory]; rfl]
+  norm_num
 
 -- Two five-leaf histories first form cherries {0,1} and {2,3}. Next either merge those
 -- cherries with each other or merge the first cherry with leaf 4.
