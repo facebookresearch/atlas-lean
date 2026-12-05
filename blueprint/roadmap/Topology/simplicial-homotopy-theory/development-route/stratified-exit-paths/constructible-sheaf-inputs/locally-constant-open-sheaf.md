@@ -6,7 +6,7 @@ A sheaf $F\in\operatorname{Sh}(X;\mathcal E)$ is *locally constant* if there is 
 
 ## Depends on
 
-- [Grothendieck topologies](../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md), for the open-cover site convention.
+- [Grothendieck topologies](../../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md), for the open-cover site convention.
 
 ## Sources
 

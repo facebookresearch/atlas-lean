@@ -18,3 +18,4 @@ An inverse image of an open $F_\sigma$ is open $F_\sigma$, and pullback preserve
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, the construction immediately after Remark A.9.7, pp. 1458–1459. The formula on opens is the one used before passing to its adjoint natural transformation.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, §2.1.2 and Proposition 2.1.4.10 for left fibrations and the slice pullback.
+- Peter J. Haine, [*On the homotopy theory of stratified spaces*](https://doi.org/10.24033/asens.2576), Ann. Sci. ENS 57 (2024), 351–384, Recollection 1.2.6 and Remark 1.2.9, for the actual functorial stratified singular simplicial set and the parameter simplices. Together with HTT Proposition 2.1.4.10, these give the literal precomposition and strict base change used here.

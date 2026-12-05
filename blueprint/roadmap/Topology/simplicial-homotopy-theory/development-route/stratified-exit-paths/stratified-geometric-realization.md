@@ -7,8 +7,8 @@ For a simplicial set $K\to N(P)$, the *stratified geometric realization* $|K|_P$
 ## Depends on
 
 - [Poset-stratified topological space](poset-stratified-space.md)
-- [Nerve of a category](../nerve-of-category.md)
-- [Simplicial set](../simplicial-set.md)
+- [Nerve of a category](../../nerve-of-category.md)
+- [Simplicial set](../../simplicial-set.md)
 
 ## Sources
 

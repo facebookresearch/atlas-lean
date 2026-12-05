@@ -9,7 +9,7 @@ is a trivial Kan fibration, in particular an equivalence of spaces. It is natura
 ## Depends on
 
 - [Section spaces of a left fibration on exit-path simplices](exit-section-spaces.md)
-- [Mapping Over Map](../../../not-yet-classified/simplicial-covariant-models/mapping-over-map.md)
+- [Mapping Over Map](../../../../not-yet-classified/simplicial-covariant-models/mapping-over-map.md)
 - [Radial neighbourhoods of a cone vertex section](../constructible-sheaf-inputs/radial-cone-neighbourhoods.md)
 
 ## Proof
@@ -24,3 +24,4 @@ Write $L=\operatorname{Sing}(Z)$ and $K=\operatorname{Sing}_P(V_g)$. The compari
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, proof of Lemma A.9.9, for the radial restriction on the actual section objects.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Corollary 2.1.2.9, for the trivial Kan fibration of exponentials, which is stable under this pullback.
+- Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Corollary 2.1.2.7 and Proposition 2.1.2.11 for the left anodyne input, used with Corollary 2.1.2.9 on the actual relative mapping object, not on a model of the sheaf inverse image.

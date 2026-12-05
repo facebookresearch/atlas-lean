@@ -8,7 +8,7 @@ For a radial conical neighbourhood $V_g$ as in the radial prism, its vertex incl
 
 ## Proof
 
-Put $L=\operatorname{Sing}(Z)$ and $K=\operatorname{Sing}_P(V_g)$. Since $i$ is a monomorphism and $\{0\}\hookrightarrow\Delta^1$ is left anodyne, the pushout-product inclusion
+Put $L=\operatorname{Sing}(Z)$ and $K=\operatorname{Sing}_P(V_g)$. The radial prism leaves the $Z$-coordinate unchanged, so it is a fibrewise homotopy for $r:K\to L$. It fixes the image of $i$, and HTT Proposition 2.1.2.11 applied to $r$ and $i$ proves the claim. Here the base is $L$, not the indexing nerve $N(P)$. The same conclusion follows by a retract argument. Since $i$ is a monomorphism and $\{0\}\hookrightarrow\Delta^1$ is left anodyne, the pushout-product inclusion
 
 $$(L\times\Delta^1)\amalg_{L\times\{0\}}(K\times\{0\})\hookrightarrow K\times\Delta^1$$
 
@@ -18,3 +18,4 @@ is left anodyne. Map the arrow $i$ into this arrow by taking the endpoint $1$ on
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, proof of Lemma A.9.9, for this retract of the prism inclusion.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Proposition 2.1.2.6 and Corollary 2.1.2.7, for the left anodyne class and its pushout-product property with monomorphisms.
+- Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Proposition 2.1.2.11, applied to the actual retraction $r:K\to L$ and its section $i$ over $L=\operatorname{Sing}(Z)$, not over $N(P)$. The displayed pushout-product retract is also the relative argument of Corollary 2.1.2.7.

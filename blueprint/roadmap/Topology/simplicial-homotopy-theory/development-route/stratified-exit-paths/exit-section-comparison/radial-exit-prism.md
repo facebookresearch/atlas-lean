@@ -17,3 +17,4 @@ Write $j$ for the largest supported vertex of $t$. When $\alpha(j)=0$, all suppo
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, Definition A.6.2 and proof of Lemma A.9.9, for the radial homotopy underlying the prism.
 - Peter J. Haine, [*On the homotopy theory of stratified spaces*](https://doi.org/10.24033/asens.2576), Ann. Sci. ENS 57 (2024), 351–384, Recollection 1.2.6, for the last-supported-vertex convention from which the prism formula follows.
+- Peter J. Haine, [*On the homotopy theory of stratified spaces*](https://doi.org/10.24033/asens.2576), Ann. Sci. ENS 57 (2024), 351–384, §§1.2.6–1.2.9, for the relative product/realization and parameter operators used by the displayed barycentric construction. The calculation is on the literal simplicial set, not on a replacement.

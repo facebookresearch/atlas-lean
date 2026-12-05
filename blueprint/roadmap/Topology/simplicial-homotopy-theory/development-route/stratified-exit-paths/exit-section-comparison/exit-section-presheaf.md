@@ -13,10 +13,11 @@ Here $N_{\mathrm{hc}}$ is the homotopy-coherent nerve, and $N(\mathcal B(X))$ is
 
 - [The open Fσ basis site](open-fsigma-basis-site.md)
 - [Section spaces of a left fibration on exit-path simplices](exit-section-spaces.md)
-- [Mapping Over Map](../../../not-yet-classified/simplicial-covariant-models/mapping-over-map.md)
-- [Nerve of a category](../../nerve-of-category.md)
+- [Mapping Over Map](../../../../not-yet-classified/simplicial-covariant-models/mapping-over-map.md)
+- [Nerve of a category](../../../nerve-of-category.md)
 
 ## Sources
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, Notation A.9.1 and Construction A.9.2. The sheaf-value assertion is the subsequent Lemma A.9.5, not part of the definition.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Definition 1.1.5.5 for the homotopy-coherent nerve, Propositions 2.1.4.7–2.1.4.8 for the simplicial model structure and Corollary 2.2.3.12 for the fibrant objects.
+- Peter J. Haine, [*On the homotopy theory of stratified spaces*](https://doi.org/10.24033/asens.2576), Ann. Sci. ENS 57 (2024), 351–384, Recollection 1.2.6 and Remark 1.2.9, for the literal stratified singular objects and their relative maps. The displayed presheaf is obtained by applying the published covariant slice enrichment above to those objects and taking its nerve, without a descent or straightening step.

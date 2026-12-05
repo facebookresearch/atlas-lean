@@ -5,9 +5,9 @@ Let $X\to P$ be a poset-stratified space, $S_X=\operatorname{Sing}_P(X)$, and $M
 ## Depends on
 
 - [Exit-path simplicial set](../exit-path-simplicial-set.md)
-- [Is Left Fibration](../../../not-yet-classified/simplicial-covariant-models/is-left-fibration.md)
-- [Mapping Over](../../../not-yet-classified/simplicial-covariant-models/mapping-over.md)
-- [Kan complex](../../kan-complex.md)
+- [Is Left Fibration](../../../../not-yet-classified/simplicial-covariant-models/is-left-fibration.md)
+- [Mapping Over](../../../../not-yet-classified/simplicial-covariant-models/mapping-over.md)
+- [Kan complex](../../../kan-complex.md)
 
 ## Proof
 

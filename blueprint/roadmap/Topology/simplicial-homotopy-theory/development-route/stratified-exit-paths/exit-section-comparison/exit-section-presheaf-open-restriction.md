@@ -14,3 +14,4 @@ A closed subset of $X'$ is the intersection of $X'$ with a closed subset of $X$.
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, Example A.9.8, for the exact pointwise isomorphism on open $F_\sigma$ subsets.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Proposition 7.1.1.1 and Remark 7.1.1.2, for the basis convention.
+- Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Proposition 2.1.4.10 for the strict pullback formula in slices. In this inclusion case the parameter maps factor through the supplied smaller base, and the pullback universal property gives the displayed isomorphism degreewise.

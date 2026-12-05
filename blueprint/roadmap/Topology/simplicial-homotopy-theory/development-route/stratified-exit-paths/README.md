@@ -1,6 +1,6 @@
 # Exit paths of stratified spaces
 
-The exit-path simplicial set retains the direction in which paths leave strata. For a conically stratified space it is a quasi-category over the nerve of the indexing poset. Its fibres recover the ordinary singular complexes of the individual strata. This is the simplicial input to exodromy for constructible sheaves; the constructible-sheaf classification requires separate hypotheses and a separate comparison.
+The exit-path simplicial set retains the direction in which paths leave strata. Its fibres recover the ordinary singular complexes of the individual strata. The comparison with constructible sheaves also uses a relative inner-horn-filling theorem for the exit projection; that theorem is separate from the constructions here.
 
 - [Poset-stratified topological space](poset-stratified-space.md)
 - [Conical stratification](conical-stratification.md)
@@ -9,6 +9,5 @@ The exit-path simplicial set retains the direction in which paths leave strata. 
 - [Stratified realization–singular adjunction](stratified-realization-singular-adjunction.md)
 - [Fibres of the exit-path simplicial set](exit-path-stratum-fibre.md)
 - [Equivalences between exit paths](exit-path-equivalence-criterion.md)
-- [The exit-path inner fibration](exit-path-inner-fibration.md)
 - [Constructible sheaves and singular shape](constructible-sheaf-inputs/README.md)
 - [The exit-path section presheaf and its cone-chart calculation](exit-section-comparison/README.md)

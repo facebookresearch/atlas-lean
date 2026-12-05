@@ -20,3 +20,4 @@ Shrink $f(z)$ to $\min(f(z),\lambda(z,*))$. Its extension $f_0$ by zero to $Z'$ 
 
 - Jacob Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, Lemma A.5.16. Starting with $U\cap O$ in the open-set shrink gives the basis version.
 - Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Proposition 7.1.1.1 and Remark 7.1.1.2, for cozero neighbourhoods, the open $F_\sigma$ basis and paracompactness of its members. Here paracompact spaces use the Hausdorff convention of that section.
+- Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), corrected 2012 edition, Lemma 7.1.5.7, proof pp. 706–707, for the weighted neighbourhood bound, and Proposition 7.1.1.1 and Remark 7.1.1.2 for the cozero argument: a positive set of a continuous real-valued function is open Fσ, as used on the smaller paracompact open subspace.

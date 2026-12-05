@@ -4,7 +4,7 @@ Let $X$ be a paracompact Hausdorff space. Write $\mathcal B(X)$ for the poset, o
 
 ## Depends on
 
-- [Grothendieck topologies](../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
+- [Grothendieck topologies](../../../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
 
 ## Sources
 
