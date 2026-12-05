@@ -36,12 +36,13 @@ fitness `x` gives `siteSuccessProb x = (max x 1)⁻¹`, which is `1 / x` when `x
 at the site) when `x ≤ 1`. When the mixing law puts no mass below `1`, the cap changes nothing
 (`nullPMF_eq_of_ae_one_le`).
 
-The mixing law `ν` is arbitrary; the source's null for genes with `N` sites is
-`nullLaw (logNormalMeasure μ (σ ^ 2)) N`, with `μ` the mean and `σ ^ 2` the variance of
-`log (1 / p)`. The source fits `(μ, σ)` per dataset by a truncated Cramér–von Mises distance and
-computes the null by Monte Carlo sampling; neither step is formalized here, and the null below is
-the exact mixture. The SI Appendix's Eq. (7) writes the strict `P(n* < n_g)`; Materials and
-Methods ("the number of reads (n_g) or less") and the page use `≤`, which `genePValues` follows.
+The mixing law `ν` is arbitrary; the source's null for genes with `N` sites, with the cap, is
+`nullLaw (logNormalMeasure μ (σ ^ 2)) N`, with `μ` the mean and `σ ^ 2` the variance of the
+logarithm of the inverse fitness. The source fits `(μ, σ)` per dataset by a truncated Cramér–von
+Mises distance and computes the null by Monte Carlo sampling; neither step is formalized here, and
+the null below is the exact mixture. The SI Appendix's Eq. (7) writes the strict `P(n* < n_g)`;
+Materials and Methods ("the number of reads (n_g) or less") and the page use `≤`, which
+`genePValues` follows.
 
 ## Main definitions
 

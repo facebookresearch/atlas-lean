@@ -43,7 +43,7 @@ example : negBinomialPMF (2 : ℕ) (1 / 3) 0 = 1 / 9 := by
   rw [negBinomialPMF_natCast_zero]
   norm_num
 
-/-- Shape `0`: mass `1` at `0` and `0` elsewhere, for any `p`. -/
+/-- Shape `0`: mass `1` at `0` and `0` at `2`, for any `p`. -/
 example (p : ℝ) : negBinomialPMF 0 p 0 = 1 ∧ negBinomialPMF 0 p 2 = 0 := by
   simp [negBinomialPMF_zero_left]
 
