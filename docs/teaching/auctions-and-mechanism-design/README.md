@@ -40,7 +40,7 @@ These assumptions hold throughout unless a lesson varies one explicitly.
 
 ## Reading the formal anchors
 
-Every lesson ends with **Formal anchors**: the Atlas statement pages it relies on and any Lean declarations not already linked in its text, from the repository at revision [`c0bc7ba`](https://github.com/facebookresearch/atlas-lean/tree/c0bc7bac03a9c919dfb96f0fa473ed872171b95e) (December 4, 2026). Declaration names are relative to the namespace `MathlibExt.GameTheory.MechanismDesign` unless they begin with `ProbabilityTheory` or are global (`vickreyPrice`, `vickreyWinner`, `vickreyUtility`, `myersonPayment`, `myerson_payment_dsic`, `myerson_payment_zero`).
+Every lesson ends with **Formal anchors**: the Atlas statement pages it relies on and any Lean declarations not already linked in its text, from the repository at revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC). Declaration names are relative to the namespace `MathlibExt.GameTheory.MechanismDesign` unless they begin with `ProbabilityTheory` or are global (`vickreyPrice`, `vickreyWinner`, `vickreyUtility`, `myersonPayment`, `myerson_payment_dsic`, `myerson_payment_zero`).
 
 - A declaration name links to its roadmap page when one is linked to it, and otherwise to its line in the Lean source.
 - A **statement page** is a roadmap page that states a result; the site shows whether a Lean declaration is linked to it. A statement page is not a proof.
@@ -50,31 +50,51 @@ Read each declaration's hypotheses before using it. Several differ from the text
 
 ## Checking the Lean exercises
 
-Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test, a library file at a later revision of `main` (for results merged after the revision these pages pin; marked with that revision), or a file in a pull request (pinned to a commit and marked as not merged at the snapshot). Merge status throughout these pages is as of the **snapshot**, `main` at revision [`9486302`](https://github.com/facebookresearch/atlas-lean/tree/9486302ee45e67cc6e2063f31b732a2df324b18e) (December 4, 2026); pull requests may have merged since. These files are not modules of the library, and the repository's continuous integration does not build them.
+Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test or library file, or a file in a pull request (pinned to a commit and marked as not merged at the snapshot). Library links pin `main` at revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC), which is also the **snapshot** for merge status; pull requests may have merged since. These files are not modules of the library, and the repository's continuous integration does not build them.
 
-**Status.** At revision [`6d079ec`](https://github.com/facebookresearch/atlas-lean/tree/6d079ec57c3f95cae7a3575f3d748c3df00053a0) (December 4, 2026) of `main`, seven of these files compile with `main` alone. Each of the others still needs library modules from pull requests that were not merged at that revision, listed below; it compiles on a checkout that also contains those pull requests:
+**Status.** At revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC) of `main`, all fifteen of these files compile with `main` alone:
 
-| Lean file | With `main` at `6d079ec` | Still needed from pull requests not merged at that revision |
-| --- | --- | --- |
-| [Capstone.lean](Capstone.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` (#19196) |
-| [CapstoneDerivations.lean](CapstoneDerivations.lean) | compiles | none |
-| [CommonReserve.lean](CommonReserve.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve` (#19176) |
-| [ContinuousRochetExercise.lean](ContinuousRochetExercise.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` (#19291) |
-| [FiniteExpectations.lean](FiniteExpectations.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.RochetLottery` (#19291) |
-| [FormatExercises.lean](FormatExercises.lean) | compiles | none |
-| [Foundations.lean](Foundations.lean) | compiles | none |
-| [Heterogeneous.lean](Heterogeneous.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.SingleItemReserveAuction` (#19310), `MathlibExt.GameTheory.MechanismDesign.SequentialPostedPriceRevenue` (#19192) |
-| [Participation.lean](Participation.lean) | compiles | none |
-| [PublicDecision.lean](PublicDecision.lean) | compiles | none |
-| [ReserveVirtual.lean](ReserveVirtual.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` (#19196) |
-| [ThirdBidderVirtual.lean](ThirdBidderVirtual.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.BulowKlemperer` (#19323) |
-| [Thresholds.lean](Thresholds.lean) | compiles | none |
-| [WelfareAndRevenue.lean](WelfareAndRevenue.lean) | compiles | none |
-| [WorkedDetails.lean](WorkedDetails.lean) | needs modules not on `main` | `MathlibExt.GameTheory.MechanismDesign.UniformTwoOptimalAuction` (#19196) |
+| Lean file | With `main` at `6692a81` |
+| --- | --- |
+| [Capstone.lean](Capstone.lean) | compiles |
+| [CapstoneDerivations.lean](CapstoneDerivations.lean) | compiles |
+| [CommonReserve.lean](CommonReserve.lean) | compiles |
+| [ContinuousRochetExercise.lean](ContinuousRochetExercise.lean) | compiles |
+| [FiniteExpectations.lean](FiniteExpectations.lean) | compiles |
+| [FormatExercises.lean](FormatExercises.lean) | compiles |
+| [Foundations.lean](Foundations.lean) | compiles |
+| [Heterogeneous.lean](Heterogeneous.lean) | compiles |
+| [Participation.lean](Participation.lean) | compiles |
+| [PublicDecision.lean](PublicDecision.lean) | compiles |
+| [ReserveVirtual.lean](ReserveVirtual.lean) | compiles |
+| [ThirdBidderVirtual.lean](ThirdBidderVirtual.lean) | compiles |
+| [Thresholds.lean](Thresholds.lean) | compiles |
+| [WelfareAndRevenue.lean](WelfareAndRevenue.lean) | compiles |
+| [WorkedDetails.lean](WorkedDetails.lean) | compiles |
 
-Each recipe checks the course files (the sources in this directory) with `lake env lean` and first builds, with `lake build`, only the library modules they import; the library code comes from the checkout the recipe runs in. Both recipes run in a child `bash` (version 3.2 or later, so the stock macOS shell works), so a failure stops the recipe without closing your shell, and both stop if a course file or the list of imported modules is missing. The worktree recipe fetches Mathlib's prebuilt build with `lake exe cache get` before building; for the full recipe, run the same setup in your checkout if you have not already.
+Each recipe checks the course files (the sources in this directory) with `lake env lean` and first builds, with `lake build`, only the library modules they import; the library code comes from the checkout the recipe runs in. Both recipes run in a child `bash` (version 3.2 or later, so the stock macOS shell works), so a failure stops the recipe without closing your shell, and both stop if a course file or the list of imported modules is missing. Both recipes fetch Mathlib's prebuilt build with `lake exe cache get` before building; the package versions are the checkout's own.
 
-**The seven files on `main` alone.** The course files are not on `main`. From a checkout of this course, the following fetches the revision above if it is missing (shallow clones included), makes a disposable worktree of `main` at that revision, copies in only this directory from your checkout's current commit, fetches Mathlib's prebuilt build with `lake exe cache get`, and checks the seven files there; `main`'s library, toolchain and manifest are left untouched. The worktree is removed when the recipe ends, whether or not the check succeeds, so a build cache fetched for it is not kept:
+**All the files.** In a checkout that contains this course and revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC) of `main` or a later one, run from the repository root:
+
+```sh
+bash <<'EOF'
+set -euo pipefail
+d=docs/teaching/auctions-and-mechanism-design
+shopt -s nullglob
+files=("$d"/*.lean)
+test "${#files[@]}" -eq 15 || { echo "expected 15 course files in $d, found ${#files[@]}" >&2; exit 1; }
+lake exe cache get
+for f in "${files[@]}"; do test -f "$f" || { echo "missing course file: $f" >&2; exit 1; }; done
+mods=()
+while IFS= read -r m; do mods+=("$m"); done < <(grep -hoE '^(public )?import MathlibExt[.A-Za-z0-9_]*' "${files[@]}" | awk '{print $NF}' | sort -u)
+test "${#mods[@]}" -gt 0 || { echo "no imported library modules found" >&2; exit 1; }
+lake build "${mods[@]}"
+for f in "${files[@]}"; do lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "$f"; done
+echo "checked ${#files[@]} files"
+EOF
+```
+
+**Historical check: seven files at revision [`6d079ec`](https://github.com/facebookresearch/atlas-lean/tree/6d079ec57c3f95cae7a3575f3d748c3df00053a0) (December 4, 2026, UTC).** Before the last library modules the course imports had merged, seven of these files compiled with `main` alone at that revision. From a checkout of this course, the following fetches that revision if it is missing (shallow clones included), makes a disposable worktree of `main` at that revision, copies in only this directory from your checkout's current commit, fetches Mathlib's prebuilt build with `lake exe cache get`, and checks those seven files there; `main`'s library, toolchain and manifest are left untouched. The worktree is removed when the recipe ends, whether or not the check succeeds, so a build cache fetched for it is not kept:
 
 ```sh
 bash <<'EOF'
@@ -101,25 +121,6 @@ git -C "$repo" archive "$course" "$d" | tar -x -C "$work"
 cd "$work"
 lake exe cache get
 files=("$d/CapstoneDerivations.lean" "$d/FormatExercises.lean" "$d/Foundations.lean" "$d/Participation.lean" "$d/PublicDecision.lean" "$d/Thresholds.lean" "$d/WelfareAndRevenue.lean")
-for f in "${files[@]}"; do test -f "$f" || { echo "missing course file: $f" >&2; exit 1; }; done
-mods=()
-while IFS= read -r m; do mods+=("$m"); done < <(grep -hoE '^(public )?import MathlibExt[.A-Za-z0-9_]*' "${files[@]}" | awk '{print $NF}' | sort -u)
-test "${#mods[@]}" -gt 0 || { echo "no imported library modules found" >&2; exit 1; }
-lake build "${mods[@]}"
-for f in "${files[@]}"; do lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true "$f"; done
-echo "checked ${#files[@]} files"
-EOF
-```
-
-**All the files.** In a checkout that contains this course and the pull requests listed in the table, run from the repository root:
-
-```sh
-bash <<'EOF'
-set -euo pipefail
-d=docs/teaching/auctions-and-mechanism-design
-shopt -s nullglob
-files=("$d"/*.lean)
-test "${#files[@]}" -eq 15 || { echo "expected 15 course files in $d, found ${#files[@]}" >&2; exit 1; }
 for f in "${files[@]}"; do test -f "$f" || { echo "missing course file: $f" >&2; exit 1; }; done
 mods=()
 while IFS= read -r m; do mods+=("$m"); done < <(grep -hoE '^(public )?import MathlibExt[.A-Za-z0-9_]*' "${files[@]}" | awk '{print $NF}' | sort -u)

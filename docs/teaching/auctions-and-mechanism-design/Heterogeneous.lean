@@ -485,8 +485,8 @@ theorem profile_high :
   · rw [SingleItemPricing.vickreyPrice_finTwo]; norm_num
 
 /-- At `(3/10, 6/5)` the virtual values are `(-2/5, 2/5)`. Bidder `1` wins and pays `1`, the
-least report with a positive virtual value; bidder `0` pays nothing. Vickrey would charge
-bidder `1` only `3/10`. -/
+infimum of its winning reports, which is not itself winning; bidder `0` pays nothing. Vickrey
+would charge bidder `1` only `3/10`. -/
 theorem profile_low :
     optimalAlloc (unif h2) h2 hf2 ![3 / 10, 6 / 5] 0 = 0 ∧
     optimalAlloc (unif h2) h2 hf2 ![3 / 10, 6 / 5] 1 = 1 ∧
@@ -1015,8 +1015,8 @@ theorem offerRevenue_h3 :
   norm_num
 
 /-- **(c) The optimal auction at the same profile.** The virtual values are `(1/5, 3/5, 4/5)`:
-bidder `2` wins and pays `4/5`, the least report beating bidder `1`'s `3/5` strictly. The
-highest bid is bidder `1`'s; Vickrey would sell to it at `9/10`. -/
+bidder `2` wins and pays `4/5`, the infimum of its winning reports; at `4/5` it ties bidder `1`
+and loses. The highest bid is bidder `1`'s; Vickrey would sell to it at `9/10`. -/
 theorem optimal_at_trace :
     optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, 9 / 10] 2 = 1 ∧
     optimalAlloc (unif h3) h3 hf3 ![3 / 5, 13 / 10, 9 / 10] 0 = 0 ∧
