@@ -1,4 +1,7 @@
-# Powered Unsat
+# Unsatisfiability of the powered graph
 
-Unsatisfiability of the powered graph. Its vertices remain `V`; an edge occurrence is a
-starting vertex and a `t`-step port walk, with endpoint `walkEnd G t e.1 e.2`.
+`poweredUnsat G t` is the infimum over labelings
+`a : V → PoweredAlphabet d t S` of the fraction of pairs `(u, w)`, with `w : Fin t → Fin d` a
+`t`-step port walk from `u`, for which
+`poweredConstraint G t u (walkEnd G t u w) (a u) (a (walkEnd G t u w))` fails; there are
+`#V * d ^ t` such pairs, one for each edge of `G^t`.

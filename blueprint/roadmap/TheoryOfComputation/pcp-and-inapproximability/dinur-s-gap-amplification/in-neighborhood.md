@@ -1,3 +1,4 @@
-# In Neighborhood
+# Walk neighborhood
 
-Vertices reachable by walks of exactly `r` steps. Self-loops make this the radius-`r` ball.
+`inNeighborhood G r u x` holds when a port walk of exactly `r` steps
+from `u` ends at `x`: `∃ w : Fin r → Fin d, walkEnd G r u w = x`.

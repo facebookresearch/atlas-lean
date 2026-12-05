@@ -1,4 +1,4 @@
-# Minimum Violation Fraction
+# Minimum violation fraction
 
-Least fraction of violated edge occurrences. For finite nonempty assignment and edge types,
-the infimum is a minimum.
+For a relation `sat : A → E → Prop` with `E` finite, the
+infimum over `a : A` of `#{e | ¬ sat a e} / #E`.
