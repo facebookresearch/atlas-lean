@@ -206,15 +206,7 @@ theorem freeInfiniteVolume_weakDLR_extreme {p q : ℝ}
       ∧ (phi2 : Measure (ConfigSpace (Sym2 (Site d)))) =
         (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
           Measure (ConfigSpace (Sym2 (Site d)))) := by
-  have ha_top : a ≠ ⊤ := by
-    intro ha_inf
-    rw [ha_inf, top_add] at hab
-    exact ENNReal.top_ne_one hab
-  have hb_top : b ≠ ⊤ := by
-    intro hb_inf
-    rw [hb_inf, add_top] at hab
-    exact ENNReal.top_ne_one hab
-  exact Ising.gec_min_extreme ha hb hab ha_top hb_top hconv
+  exact Ising.gec_min_extreme ha hb hab hconv
     (freeInfiniteVolume_le_isFKDLR_clopen hp hp1 hq phi1 hphi1)
     (freeInfiniteVolume_le_isFKDLR_clopen hp hp1 hq phi2 hphi2)
 

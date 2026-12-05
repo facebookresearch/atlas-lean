@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.NumberTheory.LucasPolytopicNumber
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
@@ -23,13 +24,19 @@ Lucasnomial coefficients. Iterating it along a column gives the sum formula for 
 Lucas parameters with real roots of the characteristic polynomial and for positive column-sum
 length. For those parameters and roots, the Lucas triangular numbers satisfy a recurrence and a
 weighted sum at every natural index, and a mixed-root identity at positive indices. Both root
-formulas allow coincident roots.
+formulas allow coincident roots. The same Pascal recurrence proves the denominator-cleared
+formal generating function in every dimension, for nondegenerate parameters and real roots
+with the stated sum and product, including coincident roots.
 
 ## References
 
 * Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
   Journal of Integer Sequences 28 (2025), Article 25.5.6, pp. 1–19, Theorem 2 (p. 6)
-  and Theorem 3 (pp. 7–8).
+  and Theorem 3 (pp. 7–8); Theorem 9 (p. 13) is the generating function.
+  <https://cs.uwaterloo.ca/journals/JIS/VOL28/Orozco/oroz2.pdf>
+* R. B. Corcino, *On p, q-binomial coefficients*, INTEGERS 8 (2008), Article A29.
+  Orozco López credits Corcino for the weighted Pascal recurrences in equations (1) and (2)
+  on p. 4.
 -/
 
 namespace MetaMathlibExt
@@ -183,5 +190,88 @@ public theorem lucasTriangular_identities (P : LucasParameters) (φ φ' : ℝ)
       intro k hk
       rw [show n + 1 - k = n - k + 1 by have := (Finset.mem_Icc.mp hk).2; omega, pow_succ]
       ring
+
+open PowerSeries in
+private noncomputable def shiftedLucasSeries (P : LucasParameters) (d : ℕ) (a : ℝ) :
+    PowerSeries ℝ :=
+  mk (fun j => a ^ j * lucasnomial P (j + d) d)
+
+open PowerSeries in
+private theorem shiftedLucasSeries_step (P : LucasParameters) {x y : ℝ}
+    (hs : x + y = P.s) (ht : x * y = -P.t) (d : ℕ) (a : ℝ) :
+    (1 - C (a * x ^ (d + 1)) * X) * shiftedLucasSeries P (d + 1) a =
+      shiftedLucasSeries P d (a * y) := by
+  ext j
+  rw [sub_mul, one_mul, map_sub, mul_assoc, coeff_C_mul]
+  cases j with
+  | zero =>
+    simp [coeff_zero_X_mul, shiftedLucasSeries, lucasnomial_of_le P (le_refl _),
+      lucasFactorial_ne_zero]
+  | succ j =>
+    simp only [coeff_succ_X_mul, shiftedLucasSeries, coeff_mk]
+    rw [lucasnomial_succ_eq_sum_lucasPolytopic.pascal P hs ht j d,
+      show j + (d + 1) = j + 1 + d by omega, mul_pow, pow_succ a j]
+    ring
+
+open PowerSeries in
+private theorem shiftedLucasSeries_mul_prod (P : LucasParameters) {x y : ℝ}
+    (hs : x + y = P.s) (ht : x * y = -P.t) (d : ℕ) (a : ℝ) :
+    shiftedLucasSeries P d a *
+      ∏ k ∈ Finset.range (d + 1), (1 - C (a * (x ^ (d - k) * y ^ k)) * X) = 1 := by
+  induction d generalizing a with
+  | zero =>
+    rw [Nat.zero_add, Finset.prod_range_one]
+    simp only [Nat.zero_sub, pow_zero, mul_one]
+    ext j
+    rw [mul_sub, mul_one, map_sub, ← mul_assoc, coeff_one]
+    have hz (n : ℕ) : lucasnomial P n 0 = 1 := by
+      rw [lucasnomial_of_le P (Nat.zero_le n)]
+      simp [lucasFactorial_ne_zero]
+    cases j with
+    | zero => simp [shiftedLucasSeries, hz, coeff_zero_mul_X]
+    | succ j =>
+      simp [shiftedLucasSeries, hz, coeff_succ_mul_X, coeff_mul_C, pow_succ]
+  | succ d ih =>
+    rw [Finset.prod_range_succ']
+    have hshift (k : ℕ) :
+        a * (x ^ (d + 1 - (k + 1)) * y ^ (k + 1)) =
+          (a * y) * (x ^ (d - k) * y ^ k) := by
+      rw [Nat.add_sub_add_right, pow_succ]
+      ring
+    simp only [hshift, Nat.sub_zero, pow_zero, mul_one]
+    let factor : PowerSeries ℝ := 1 - C (a * x ^ (d + 1)) * X
+    change shiftedLucasSeries P (d + 1) a * (_ * factor) = 1
+    rw [mul_comm _ factor, mul_left_comm _ factor, ← mul_assoc, shiftedLucasSeries_step P hs ht]
+    exact ih (a * y)
+
+/-- **Generating function of the simplicial Lucas-polytopic numbers.** Let $(s, t)$ be
+nondegenerate Lucas parameters, let $\varphi, \varphi'$ be real numbers with
+$\varphi + \varphi' = s$ and $\varphi\varphi' = -t$, let $d$ be a natural number and write
+$\binom{n}{k}_{s,t}$ for the Lucasnomial coefficients, so that the $n$-th simplicial
+$d$-Lucas-polytopic number is $\binom{n+d-1}{d}_{s,t}$. Then, as formal power series in $x$ with
+real coefficients,
+$$\Big(\sum_{n\ge 1}\binom{n+d-1}{d}_{s,t}x^n\Big)\prod_{k=0}^{d}(1-\varphi^{d-k}\varphi'^k x)=x.$$
+
+This is the paper's identity $\sum_{n \ge 1} \binom{n+d-1}{d}_{s,t} x^n = x/(\varphi^d x; q)_{d+1}$
+with $q = \varphi'/\varphi$ and the denominator cleared.
+
+Source: Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
+Journal of Integer Sequences 28 (2025), Article 25.5.6, Theorem 9
+(`jis-2025-25.5.6-thm-9`). -/
+public theorem lucasPolytopic_generatingFunction (P : LucasParameters) (φ φ' : ℝ)
+    (hsum : φ + φ' = P.s) (hprod : φ * φ' = -P.t) (d : ℕ) :
+    PowerSeries.mk (fun n => if n = 0 then 0 else lucasPolytopicNumber P n d) *
+        ∏ k ∈ Finset.range (d + 1), (1 - PowerSeries.C (φ ^ (d - k) * φ' ^ k) * PowerSeries.X) =
+      PowerSeries.X := by
+  have hseries : PowerSeries.mk (fun n => if n = 0 then 0 else lucasPolytopicNumber P n d) =
+      PowerSeries.X * shiftedLucasSeries P d 1 := by
+    ext j
+    cases j with
+    | zero => simp [PowerSeries.coeff_zero_X_mul]
+    | succ j =>
+      simp [PowerSeries.coeff_succ_X_mul, shiftedLucasSeries, lucasPolytopicNumber_succ]
+  have h := shiftedLucasSeries_mul_prod P hsum hprod d 1
+  simp only [one_mul] at h
+  rw [hseries, mul_assoc, h, mul_one]
 
 end MetaMathlibExt

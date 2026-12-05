@@ -623,7 +623,11 @@ private theorem weightedConsecutiveDefiningSet_nonempty_of_one_mem {n : ℕ} [Ne
     exact (Finset.sum_congr rfl fun i hi => by
       rw [Set.mem_singleton_iff.mp (ha i hi), one_zsmul]).symm.trans hsum
 
-private theorem liftWeightsOnFinset {n m k : ℕ} {A : Set (ZMod n)} {B : Set (ZMod m)}
+/-- **Lifting weights on a set of indices.** Suppose every $B$-weighted zero sum obtained by
+casting a tuple from $\mathbb{Z}/n\mathbb{Z}$ to $\mathbb{Z}/m\mathbb{Z}$ lifts to an $A$-weighted
+zero sum on the original tuple. Then a $B$-weighted zero sum supported on any set of indices $J$
+in the cast tuple lifts to an $A$-weighted zero sum on those same indices. -/
+public theorem lift_weights_on_finset {n m k : ℕ} {A : Set (ZMod n)} {B : Set (ZMod m)}
     {S : Fin k → ZMod n}
     (lift : ∀ {k' : ℕ} (T : Fin k' → ZMod n),
       HasWeightedZeroSum B (fun i => ZMod.cast (T i)) → HasWeightedZeroSum A T)
@@ -653,7 +657,7 @@ private theorem hasConsecutiveWeightedZeroSumSubseq_of_primePower_reduction {n p
       (fun i => (ZMod.cast (S i) : ZMod (p ^ r)))) :
     HasConsecutiveWeightedZeroSumSubseq (squareSet n) S := by
   obtain ⟨J, hJ, hI, b, hb, hsum⟩ := h
-  obtain ⟨w, hw, hwSum⟩ := liftWeightsOnFinset
+  obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset
     (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn hval) J hb hsum
   exact ⟨J, hJ, hI, w, hw, hwSum⟩
 
@@ -731,7 +735,7 @@ public theorem squareSet_constants_le_unitSquares_modSquare (p r : ℕ)
       (hz : ∑ i ∈ J, b i * (ZMod.cast (S i) : ZMod (p ^ 2)) = 0) :
       ∃ a : Fin k → ZMod (p ^ r),
         (∀ i ∈ J, a i ∈ squareSet (p ^ r)) ∧ ∑ i ∈ J, a i * S i = 0 :=
-    liftWeightsOnFinset (squareWeightedZeroSum_of_reduction_square p r _ hp hr0 hrEven) J hb hz
+    lift_weights_on_finset (squareWeightedZeroSum_of_reduction_square p r _ hp hr0 hrEven) J hb hz
   have liftBlock {k : ℕ} (S : Fin k → ZMod (p ^ r))
       (h : HasConsecutiveWeightedZeroSumSubseq (unitSquareSet (p ^ 2))
         (fun i => ZMod.cast (S i))) :

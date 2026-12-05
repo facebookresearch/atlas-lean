@@ -17,6 +17,12 @@ import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 
 open Polynomial UniqueFactorizationMonoid MetaMathlibExt
 
+private theorem eq_one_or_eq_of_monic_dvd_irreducible {F : Type*} [Field F] {r p : F[X]}
+    (hr : r.Monic) (hp : p.Monic) (hi : Irreducible p) (hd : r ∣ p) : r = 1 ∨ r = p := by
+  rcases hi.dvd_iff.mp hd with hu | hassoc
+  · exact Or.inl (hr.isUnit_iff.mp hu)
+  · exact Or.inr (Polynomial.eq_of_monic_of_associated hr hp hassoc.symm)
+
 namespace MetaMathlibExt.monicDirichletConv_bFreeIndicator_moebius
 
 private noncomputable def exponents (p : ℚ[X]) : ℕ :=
@@ -25,12 +31,6 @@ private noncomputable def exponents (p : ℚ[X]) : ℕ :=
 private theorem exponents_ne_zero (p : ℚ[X]) : exponents p ≠ 0 := by
   unfold exponents
   split <;> decide
-
-private theorem eq_one_or_eq_of_monic_dvd_irreducible {r p : ℚ[X]}
-    (hr : r.Monic) (hp : p.Monic) (hi : Irreducible p) (hd : r ∣ p) : r = 1 ∨ r = p := by
-  rcases hi.dvd_iff.mp hd with hu | hassoc
-  · exact Or.inl (hr.isUnit_iff.mp hu)
-  · exact Or.inr (Polynomial.eq_of_monic_of_associated hr hp hassoc.symm)
 
 -- The unit has only one monic preimage, whose Möbius value is 1.
 example : ∑ᶠ r ∈ {r : ℚ[X] | r.Monic ∧ kappaPow exponents r = 1}, (moebius r : ℂ) = 1 := by
@@ -207,5 +207,54 @@ example :
     exact fun p hp => hp.2.1.not_isUnit (isUnit_of_dvd_one hp.2.2)
   rw [monic_sum_moebius_mul_natDegree_div_norm monic_one, h]
   simp
+
+-- Over 𝔽₂, the only nonzero terms for X² come from 1 and X. The prime X contributes once.
+example :
+    (∑ᶠ g ∈ {g : (ZMod 2)[X] | g.Monic ∧ g ∣ X ^ 2},
+      (moebius g : ℝ) / (Fintype.card (ZMod 2) : ℝ) ^ g.natDegree) = 1 / 2 ∧
+    (∏ᶠ p ∈ {p : (ZMod 2)[X] | p.Monic ∧ Irreducible p ∧ p ∣ X ^ 2},
+      (1 - 1 / (Fintype.card (ZMod 2) : ℝ) ^ p.natDegree)) = 1 / 2 := by
+  classical
+  let x : (ZMod 2)[X] := X
+  have hi : Irreducible x := irreducible_X
+  have hxd : x ∣ x ^ 2 := dvd_pow_self _ (by decide)
+  have hcases {g : (ZMod 2)[X]} (hm : g.Monic) (hd : g ∣ x) : g = 1 ∨ g = x :=
+    eq_one_or_eq_of_monic_dvd_irreducible hm monic_X hi hd
+  constructor
+  · let s : Finset (ZMod 2)[X] := {1, x}
+    let w (g : (ZMod 2)[X]) : ℝ := (moebius g : ℝ) / (Fintype.card (ZMod 2) : ℝ) ^ g.natDegree
+    change (∑ᶠ g ∈ {g | g.Monic ∧ g ∣ x ^ 2}, w g) = 1 / 2
+    rw [finsum_mem_eq_sum_of_subset (t := s)]
+    · rw [show s = {1, x} from rfl, Finset.sum_pair hi.ne_one.symm]
+      norm_num [w, x, moebius_one, irreducible_X.moebius_eq, ZMod.card]
+    · intro g hg
+      obtain ⟨⟨hm, hd⟩, hw⟩ := hg
+      have hsq : Squarefree g := by
+        by_contra hsq
+        exact hw (by simp [w, moebius_of_not_squarefree hsq])
+      rcases hcases hm ((hsq.dvd_pow_iff_dvd (by decide : 2 ≠ 0)).mp hd) with rfl | rfl
+      · exact Finset.mem_insert_self _ _
+      · exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+    · intro g hg
+      simp only [s, Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hg
+      rcases hg with rfl | rfl
+      · exact ⟨monic_one, one_dvd _⟩
+      · exact ⟨monic_X, hxd⟩
+  · have h : {p : (ZMod 2)[X] | p.Monic ∧ Irreducible p ∧ p ∣ X ^ 2} = {x} := by
+      ext p
+      simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+      refine ⟨fun ⟨hm, hp, hd⟩ => ?_, fun he => he.symm ▸ ⟨monic_X, hi, hxd⟩⟩
+      exact (hcases hm (hp.prime.dvd_of_dvd_pow hd)).resolve_left hp.ne_one
+    rw [h, finprod_mem_singleton]
+    norm_num [x, ZMod.card]
+
+-- The empty Euler product at f = 1 agrees with its independently known unit term.
+example :
+    (∑ᶠ g ∈ {g : (ZMod 2)[X] | g.Monic ∧ g ∣ 1},
+      (moebius g : ℝ) / (Fintype.card (ZMod 2) : ℝ) ^ g.natDegree) = 1 := by
+  have h : {p : (ZMod 2)[X] | p.Monic ∧ Irreducible p ∧ p ∣ 1} = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    exact fun p hp => hp.2.1.not_isUnit (isUnit_of_dvd_one hp.2.2)
+  rw [monic_sum_moebius_div_norm monic_one, h, finprod_mem_empty]
 
 end MathlibExtTest.NumberTheory.FunctionField.BFreeConvolution

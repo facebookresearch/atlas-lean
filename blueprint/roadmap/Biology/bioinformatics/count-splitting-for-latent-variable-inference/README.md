@@ -16,3 +16,9 @@ Selective inference for single-cell RNA-seq when the same counts are used both t
 ## Further mathematical reading
 
 - [Count splitting for inference on latent variables](bioinformatics-reading-guide.md)
+
+## Surrogate variable model of expression heterogeneity
+
+- [Surrogate variables from a singular value decomposition](surrogate-variables-of-svd.md)
+- [Surrogate variables](exists-surrogate-variables.md)
+- [The surrogate variable model in terms of surrogate variables](exists-expression-eq.md)
