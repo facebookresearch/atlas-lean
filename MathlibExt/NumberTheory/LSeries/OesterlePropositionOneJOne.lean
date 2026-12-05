@@ -80,7 +80,9 @@ about `107.74 > 81 = 3⁴`, so it does not give `M/96` at `dM = U`; it gives `M/
 Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤` is the order of
 `ComplexOrder` (so `J₁` is real). `J₁` is Oesterlé's integral (3.4.4).
 
-Source: recomputed; it is Oesterlé's Proposition 1 a) with the constant corrected,
+Source: recomputed; it is Oesterlé's Proposition 1 a) with the constant `c₄ = M/72` that this
+proof gives (Oesterlé prints `M/96`; the coefficient bound in his proof fails for the constant term
+of the quartic majorant),
 J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki exposé
 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 and its proof (pp. 317–318). -/
 theorem oesterle_jOne_le (h : ℕ) {d M U : ℝ} (hd : 0 < d) (hM : 0 < M) (hU : 0 < U) {σ : ℝ}
