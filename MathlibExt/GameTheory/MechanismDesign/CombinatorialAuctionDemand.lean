@@ -63,7 +63,8 @@ theorem demand_smul (v : Finset M → ℝ) (p : M → ℝ) {r : ℝ} (hr : 0 < r
   exact forall_congr' fun T =>
     ⟨fun h => le_of_mul_le_mul_left h hr, fun h => mul_le_mul_of_nonneg_left h hr.le⟩
 
-/-- Replacing surplus by a positive affine function of itself preserves every demand tie. -/
+/-- For `0 < r`, replacing every bundle value `v S` by `r * v S + c` and every item price
+`p j` by `r * p j` leaves the set of demanded bundles unchanged. -/
 theorem demand_affine (v : Finset M → ℝ) (p : M → ℝ) {r : ℝ} (hr : 0 < r) (c : ℝ) :
     demand (fun S => r * v S + c) (fun j => r * p j) = demand v p := by
   rw [demand_add_const (fun S => r * v S) c, demand_smul v p hr]

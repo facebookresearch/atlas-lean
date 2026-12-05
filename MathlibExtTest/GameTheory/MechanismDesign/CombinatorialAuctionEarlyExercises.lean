@@ -175,6 +175,15 @@ theorem not_item_prices_zero_surplus :
 
 /-! ### Week 6: winner determination -/
 
+-- Good 0 is unsold and good 1 goes to the sole bidder. Both bundle representations agree.
+example (f : Fin 2 → Option Unit) (h₀ : f 0 = none) (h₁ : f 1 = some ()) :
+    (Allocation.ofOwner f).bundle () = allocationBundle f () ∧
+      (0 : Fin 2) ∉ (Allocation.ofOwner f).bundle () ∧
+      (1 : Fin 2) ∈ (Allocation.ofOwner f).bundle () := by
+  refine ⟨rfl, ?_, (Allocation.mem_ofOwner f () 1).2 h₁⟩
+  rw [Allocation.mem_ofOwner, h₀]
+  decide
+
 /-- **Two bidders and two goods give nine allocations.** -/
 theorem card_allocation_two_two : Fintype.card (Allocation (Fin 2) (Fin 2)) = 9 := by
   rw [card_allocation]

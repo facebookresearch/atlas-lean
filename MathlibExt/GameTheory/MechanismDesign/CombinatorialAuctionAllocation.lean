@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.MechanismDesign.AllocationLottery
 public import MathlibExt.GameTheory.MechanismDesign.VCG
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.BigOperators
@@ -198,17 +199,11 @@ theorem owner_eq_some_iff (A : Allocation ι M) (j : M) (i : ι) :
 
 /-- Give each bidder the goods labeled by that bidder; goods labeled `none` remain unsold. -/
 def ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) : Allocation ι M :=
-  ⟨fun i => univ.filter fun j => f j = some i, by
-    intro i _ k _ hik
-    simp only [Function.onFun]
-    rw [Finset.disjoint_left]
-    intro j hi hk
-    simp only [Finset.mem_filter] at hi hk
-    exact hik (Option.some_injective _ (hi.2.symm.trans hk.2))⟩
+  ⟨allocationBundle f, fun _ _ _ _ hij => disjoint_allocationBundle hij f⟩
 
 theorem mem_ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) (i : ι) (j : M) :
-    j ∈ (ofOwner f).bundle i ↔ f j = some i := by
-  simp [ofOwner]
+    j ∈ (ofOwner f).bundle i ↔ f j = some i :=
+  mem_allocationBundle
 
 /-- With finitely many goods, feasible allocations correspond to partial assignments of goods
 to bidders. Goods may remain unsold, and bidders may receive the empty bundle. -/
