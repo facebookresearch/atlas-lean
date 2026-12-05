@@ -11,6 +11,6 @@ What does an interaction between a recorded marker and an exposure mean, and wha
 
 - [Additive interaction of four conditional risks](four-cell-additive-contrast.md)
 - [How a target mix changes a standardized risk difference](target-mix-and-risk-difference.md)
-- [Symmetric exposure recording in balanced strata](symmetric-exposure-error.md)
+- [How a misclassified binary exposure changes a mean difference](symmetric-exposure-error.md)
 
-The last two results both use the first definition; neither is a prerequisite of the other. The scope is heterogeneity and exposure measurement. Inheritance and drift belong to evolutionary genetics; choosing an action from risks and utilities belongs to clinical decision making. The marker is only a stratum label in these courses.
+The target-mix identity uses the additive contrast. The recording lemma starts instead with a continuous response and a single binary exposure; its expansion returns to the course's four risks and their additive contrast. The scope is heterogeneity and exposure measurement. Inheritance and drift belong to evolutionary genetics; choosing an action from risks and utilities belongs to clinical decision making. The marker is only a stratum label in these courses.
