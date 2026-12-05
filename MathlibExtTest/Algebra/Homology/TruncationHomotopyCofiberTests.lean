@@ -95,7 +95,8 @@ example : S.f.f 0 ≠ 0 := by
     simp only [biprod.inl_fst, id_f]
     rfl
   have hz : (0 : V ⟶ V) = 𝟙 V :=
-    (zero_comp p).symm.trans ((congrArg (fun f => f ≫ p) h).symm.trans hi)
+    (zero_comp : (0 : V ⟶ S.X₂.X 0) ≫ p = 0).symm.trans
+      ((congrArg (fun f => f ≫ p) h).symm.trans hi)
   have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hz
   change (0 : ℚ) = 1 at hv
   norm_num at hv
@@ -201,8 +202,9 @@ example : (descShortComplex SI).f 0 ≠ 0 := by
   have he : t ≫ d ≫ MI_zero_iso.hom = (0 : V ⟶ V) :=
     (Category.assoc t d MI_zero_iso.hom).symm.trans
       ((congrArg (fun f => f ≫ MI_zero_iso.hom) (congrArg (fun f => t ≫ f) hd)).trans
-        ((congrArg (fun f => f ≫ MI_zero_iso.hom) (comp_zero t)).trans
-          (zero_comp MI_zero_iso.hom)))
+        ((congrArg (fun f => f ≫ MI_zero_iso.hom)
+          (comp_zero : t ≫ (0 : (homotopyCofiber SI.f).X 0 ⟶ MI.X 0) = 0)).trans
+            (zero_comp : (0 : V ⟶ MI.X 0) ≫ MI_zero_iso.hom = 0)))
   have hz : (0 : V ⟶ V) = 𝟙 V := he.symm.trans hv
   have hvalue := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hz
   change (0 : ℚ) = 1 at hvalue

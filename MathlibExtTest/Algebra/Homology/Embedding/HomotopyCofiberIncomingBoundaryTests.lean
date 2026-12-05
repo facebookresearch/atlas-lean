@@ -12,7 +12,7 @@ import Mathlib.Algebra.Homology.Embedding.Extend
 import Mathlib.Algebra.Homology.HomotopyCofiber
 import Mathlib.Algebra.Category.ModuleCat.Limits
 meta import Mathlib.Tactic.NormNum
-meta import Mathlib.Tactic.Omega
+meta import Lean.Elab.Tactic.Omega
 
 /-!
 # An incoming boundary of extension by zero
