@@ -21,9 +21,9 @@ enumeration the candidate list itself and pretty-printing the six dot-bracket st
 is consuming and unambiguous, so the general theorems apply: the search space has `6` trees, and
 `[2]` solves the base-pair maximization instance. A maximization algebra with the antitone
 function `skip(a, x) = 5 - x` violates Bellman's principle, and on `AGC` its yield parser returns
-`[4]` while the maximum over the candidates is `5`. Nussinov's redundant grammar, with both parts
-of `split` nonempty, gives the word `AA` exactly two trees, with the same dot-bracket string `..`,
-so counting returns `[2]` for one structure.
+`[4]` while the maximum over the candidates is `5`. With Nussinov's redundant grammar, both parts
+of `split` nonempty, the parser lists exactly two trees for the word `AA`, both in the search space
+and with the same dot-bracket string `..`, so counting returns `[2]` for one structure.
 -/
 
 @[expose] public section
@@ -276,7 +276,7 @@ example : r1 ∈ g78.searchSpace [A, A] ∧ r2 ∈ g78.searchSpace [A, A] ∧ r1
     g78.derives_of_mem_candidates (show r2 ∈ g78.candidates 3 () [A, A] by decide),
     by decide, by decide, by decide⟩
 
--- These are its only candidates, so counting reports two candidates for one structure.
+-- These are the only candidates, so counting returns two for one structure.
 example : g78.candidates 3 () [A, A] = [r1, r2] := by decide
 example : g78.solve (EvalAlgebra.count sig78) 3 () [A, A] = [2] := by decide
 
