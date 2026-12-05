@@ -15,11 +15,14 @@ public import MathlibExt.RepresentationTheory.FiniteOrderTraceTwo
 # Comparing the lifts of the representations modulo `ℓ` for two primes
 
 Deligne–Serre's §8.6: two representations of `Gal(ℚ̄/ℚ)` with open kernels whose Frobenius
-polynomials off a finite set are images of the same polynomials over a ring `O` have, under the
-Chebotarev density theorem, the same reversed characteristic polynomials everywhere, as images of
-polynomials over `O` (`exists_charpolyRev_eq_map`). So unramifiedness and Frobenius polynomials
-transfer from one to the other (`eq_one_and_charpolyRev_eq_of_chebotarev`), the trivial action
-through `Matrix.eq_one_of_pow_eq_one_of_trace_eq_two`.
+polynomials at the primes outside a finite set `S` are images of the same polynomials over a ring
+`O` have, under the Chebotarev density theorem, the same reversed characteristic polynomials
+everywhere, as images of polynomials over `O` (`exists_charpolyRev_eq_map`). If moreover the map
+from `O` to the coefficients `F₁` of the second representation is injective and the coefficients
+`F₀` of the first form a field of characteristic zero, then triviality and Frobenius polynomials
+transfer from the second representation to the first (`eq_one_and_charpolyRev_eq_of_chebotarev`),
+the trivial action through `Matrix.eq_one_of_pow_eq_one_of_trace_eq_two`. Without these assumptions
+the transfer can fail.
 -/
 
 @[expose] public section
@@ -35,8 +38,9 @@ local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 open FrobeniusFillsImage UniformBoundModL
 
 -- Under Chebotarev, two representations of `Gal(ℚ̄/ℚ)` with open kernels whose Frobenius
--- polynomials off a finite set `S` are images of the same polynomials `P p` over `O` have, at every
--- `g`, reversed characteristic polynomials that are images of one polynomial over `O`.
+-- polynomials at the primes outside a finite set `S` are images of the same polynomials `P p` over
+-- `O` have, at every `g`, reversed characteristic polynomials that are images of one polynomial
+-- over `O`.
 theorem exists_charpolyRev_eq_map (hCheb : ChebotarevFrob) {O : Type*} [CommRing O]
     {F₀ F₁ : Type*} [CommRing F₀] [CommRing F₁] (ι₀ : O →+* F₀) (ι₁ : O →+* F₁)
     (ρ₀ : GQ →* GL (Fin 2) F₀) (ρ₁ : GQ →* GL (Fin 2) F₁)
@@ -78,18 +82,20 @@ theorem pow_index_ker_eq_one {G : Type*} [Group G] (ρ : GQ →* G) (h : IsOpen 
 character.** Assume that every element of a finite quotient of `Gal(ℚ̄/ℚ)` is the image of an
 arithmetic Frobenius element at a prime outside any given finite set (`ChebotarevFrob`, a
 consequence of the Chebotarev density theorem). Let `O` be a ring, `F₀` a field of characteristic
-zero and `F₁` a ring with ring maps `ι₀ : O → F₀` and an injective `ι₁ : O → F₁`, and let
-`ρ₀ : Gal(ℚ̄/ℚ) → GL₂(F₀)` and `ρ₁ : Gal(ℚ̄/ℚ) → GL₂(F₁)` be representations with open kernels whose
-Frobenius polynomials `det (1 - ρ_i(σ) T)` at the primes `p ∉ S` are the images of the same
-polynomials `P p` over `O`. Then for `τ ∈ Gal(ℚ̄/ℚ)`:
+zero and `F₁` a ring with ring maps `ι₀ : O → F₀` and an injective `ι₁ : O → F₁`. Fix a finite set
+of primes `S` and polynomials `P p` over `O`. Let `ρ₀ : Gal(ℚ̄/ℚ) → GL₂(F₀)` and
+`ρ₁ : Gal(ℚ̄/ℚ) → GL₂(F₁)` be representations with open kernels whose Frobenius polynomials
+`det (1 - ρ_i(σ) T)` at the primes `p ∉ S` are the images of `P p`. Then for `τ ∈ Gal(ℚ̄/ℚ)`:
 
 1. if `ρ₁(τ) = 1`, then `ρ₀(τ) = 1`;
 2. if `det (1 - ρ₁(τ) T)` is the image of `Q ∈ O[X]`, so is `det (1 - ρ₀(τ) T)`.
 
-In Deligne–Serre's §8.6 this makes the representation `ρ₀` lifted from `𝔽_ℓ` unramified at `ℓ`,
-comparing it with the lift `ρ₁` from `𝔽_ℓ'` for a second prime `ℓ'`: an element `τ` of an inertia
-group at `ℓ` acts trivially under `ρ₁`, so `ρ₀(τ)` has trace `2` and finite order, hence is `1`.
-A step of the proof of the page *Galois representation of a weight-one cuspidal eigenform*.
+The transfer is from `ρ₁` to `ρ₀`. In Deligne–Serre's §8.6 this gives another way to see that the
+representation `ρ₀` lifted from `𝔽_ℓ` is unramified at an auxiliary prime `ℓ` not dividing the level
+`N`: choose a second prime `ℓ' ≠ ℓ`, with lift `ρ₁` unramified outside `Nℓ'`; an element `τ` of an
+inertia group at `ℓ` acts trivially under `ρ₁`, so `ρ₀(τ)` has trace `2` and finite order, hence is
+`1`. The paper instead identifies the two lifts by its Lemme 3.2. A step of the proof of the page
+*Galois representation of a weight-one cuspidal eigenform*.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.6, p. 526. -/
