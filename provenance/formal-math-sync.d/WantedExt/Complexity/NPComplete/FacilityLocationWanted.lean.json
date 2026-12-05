@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Complexity/NPComplete/FacilityLocationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b58ad9e0cd6f977769f2ca50abe409a957d6272e59a1e81569b2cfd3960f425", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Align the module docstring with the split statement. Also: Move the definitions `FacilityLocationInstance`, `WellFormed`, `FacilityLocationFeasible`, `facilityLocationDec` to CSLibExt/Complexity/NPComplete/FacilityLocationDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "ca05607f71e4ff86e9e57ff18841c0ad8429c9c85ff9729ac95cb63c745af010"}
+  ]
+}

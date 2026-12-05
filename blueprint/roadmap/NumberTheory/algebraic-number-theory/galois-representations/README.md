@@ -29,3 +29,4 @@
 - [Tate modules](tate-modules/README.md)
 - [Galois representations attached to newforms and their Hodge filtration at p](galois-representations-attached-to-newforms.md)
 - [Pan's theorem: the Fontaine–Mazur conjecture for GL₂ over ℚ for odd p and distinct Hodge–Tate weights](fontaine-mazur-conjecture-with-distinct-hodge-tate-weights.md)
+- [The Deligne–Serre theorem on modular forms of weight one](the-deligne-serre-theorem-on-modular-forms-of-we/README.md)
