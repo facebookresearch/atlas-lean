@@ -3,7 +3,7 @@
 For concurrent stochastic games with imperfect information and pure observation-based strategies, no algorithm decides whether the first
 player has a strategy that keeps the play safe with positive probability against every opponent, even when that player observes nothing.
 
-Consider games and strategies as in [partial-observation stochastic games and qualitative winning](partial-observation-stochastic-games-and-qualita.md),
+Consider [partial-observation stochastic games](partial-observation-stochastic-games-and-qualita.md) and their [observation-based strategies](plays-strategies-and-winning/observation-based.md),
 with both players restricted to *pure* observation-based strategies, and with players observing their own actions. For a set $F$ of states, the *safety* objective requires that no state
 of $F$ is ever visited, and the *coBüchi* objective that states of $F$ are visited only finitely often. A pure strategy $\sigma$ of player $1$ (Eve) *positively wins* if every pure
 observation-based strategy $\pi$ of player $2$ (Adam) gives the objective positive probability, and *almost-surely wins* if every such $\pi$ gives it probability $1$.
@@ -20,7 +20,13 @@ Büchi games is decidable when Adam is perfectly informed or more informed than 
 
 ## Depends on
 
-- [Partial-observation stochastic games and qualitative winning](partial-observation-stochastic-games-and-qualita.md)
+- [Partial-observation stochastic games](partial-observation-stochastic-games-and-qualita.md)
+- [Pure strategies](plays-strategies-and-winning/pure-strategy.md)
+- [Observation-based strategies of player 1](plays-strategies-and-winning/observation-based.md)
+- [Observation-based strategies of player 2](plays-strategies-and-winning/observation-based-2.md)
+- [Büchi objectives](plays-strategies-and-winning/buchi.md)
+- [coBüchi objectives](plays-strategies-and-winning/co-buchi.md)
+- [Play laws](plays-strategies-and-winning/play-law.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
