@@ -115,6 +115,19 @@ theorem revenue_le_four_mul_AP_of_slices :
   integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_of_slices dens lo hi
     (fun _ => le_rfl) hab hfc hfpos hf1 hreg hpm hp hfeas hx hslice hIC hIR
 
+/-- The density-regularity corollary on the same mechanism. -/
+theorem revenue_le_four_mul_AP_of_isRegularDensity :
+    ∫ t, ∑ i, pay t i ∂μ ≤ 4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂μ) '' Ici 0) :=
+  integral_sum_payment_le_four_mul_anonymousPricing_of_isRegularDensity dens lo hi
+    (fun _ => le_rfl) hab hfc hfpos hf1 (fun _ => uniform_isRegularDensity) hpm hp hfeas hx hIC
+    hIR
+
+-- The law's own curve at the median quantile is `1/4`; wrong-value control `≠ 1/2`.
+example : revenueCurve (valueLaw dens lo hi 0) (1 / 2) = 1 / 4 ∧
+    revenueCurve (valueLaw dens lo hi 0) (1 / 2) ≠ 1 / 2 := by
+  rw [revenueCurve_unif ⟨by norm_num, by norm_num⟩ 0]
+  norm_num
+
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/

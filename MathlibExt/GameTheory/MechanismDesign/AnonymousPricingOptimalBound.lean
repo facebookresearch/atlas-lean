@@ -11,23 +11,25 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.Acceptance
 
-/-! # Optimal revenue is at most four times anonymous pricing (compact density case)
+/-! # Revenue at most four times anonymous pricing (compact density case)
 
 **Specialization.** Values are independent, bidder `i`'s value having a continuous positive
 density `f i` on a compact interval `[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`
-(`SingleParameter.valueLaw`). Regularity is concavity on `[0, 1]` of the bidder's revenue
-curve `R i` (`ExAnteRelaxation.IsDensityRevenueCurve`). For raw-regular laws with atoms or
-unbounded support, `AnonymousPricingOptimalBoundGeneral` gives the bound when incentive
+(`SingleParameter.valueLaw`). Regularity is assumed: each bidder's revenue curve `R i`
+(`ExAnteRelaxation.IsDensityRevenueCurve`) is concave on `[0, 1]`. For raw-regular laws with
+atoms or unbounded support, `AnonymousPricingOptimalBoundGeneral` gives the bound when incentive
 compatibility holds on the entire nonnegative report space.
 
-Every ex post feasible, Bayesian incentive-compatible, interim individually rational
-mechanism, with measurable allocation probabilities and integrable payments, has expected
-revenue under the product law at most four times the expected revenue of the best
-nonnegative common posted price (the supremum over actual posted prices):
+Every mechanism with measurable allocation probabilities that are ex post feasible at every
+profile, jointly integrable payments, interim rules incentive compatible for types and reports
+in `[a i, b i]` and nonnegative interim utility at the lowest type `a i` has expected revenue
+under the product law at most four times the expected revenue of the best nonnegative common
+posted price (the supremum over actual posted prices). The bound is stated for each mechanism;
+no optimal-revenue object is defined:
 
 `∫ ∑ i, x t i ≤ 4 * sSup {∫ anonymousReceipt r ∂(Measure.pi μ) | 0 ≤ r}`.
 
-The proof chains the ex ante relaxation bound (`OPT ≤ EAR`,
+The proof chains the ex ante relaxation bound (revenue `≤ EAR`,
 `ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_of_regular`), the identification of
 the given curves with the laws' own price-posting curves (`revenueCurve_eq_of_acceptProb_eq`
 fed by `ExAnteRelaxation.exists_acceptProb_eq_of_isDensityRevenueCurve`), the threshold/chord
@@ -46,9 +48,14 @@ payment slice at every legal report (`HasIntegrableReportSlices … (fun i => Ic
 under which `hIC` and `hIR` are the genuine Bayesian constraints; allocation slices are always
 integrable (`integrable_allocSlice`).
 
-Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous
-pricing”, *Games and Economic Behavior* 118 (2019), §§2–4. The constant four comes from a
-coarse threshold/chord argument, not from their sharp Thm 3.1.
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions vs.
+anonymous pricing”, arXiv:1507.02615v1 (2015), §2 (revenue curves, regularity, the ex ante
+relaxation) and Theorem 1.1; *Games and Economic Behavior* 118 (2019). Their Theorem 1.1 shows
+that for independent regular values the worst-case ratio of ex ante relaxation revenue to
+optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, evaluated numerically as `e ≈ 2.718`, and
+the introduction derives the same factor for the optimal auction against anonymous pricing
+without claiming it is tight there. The constant four here comes from a coarse threshold/chord
+argument; neither `e` nor any tightness is formalized.
 -/
 
 @[expose] public section
@@ -62,9 +69,12 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Expected anonymous-pricing revenues over nonnegative prices are bounded for value laws
-on compact intervals: a price above every support earns nothing, and a price `r` never earns
-more than `r`. -/
+/-- **The anonymous-pricing receipts are bounded above, compact densities.** For finitely many
+independent values, bidder `i`'s value having a continuous positive density `f i` on `[a i, b i]`
+with `a i < b i` and `∫ f i = 1`, the expected receipts under the product law of the nonnegative
+common prices form a set bounded above, by `∑ i, |b i|`: a price above every `b i` earns nothing,
+and a price `r` never earns more than `r`. This is an elementary bound used by the proofs, not a
+result of the source paper. -/
 theorem bddAbove_expectedAnonymousRevenue_valueLaw (f : ι → ℝ → ℝ) (a b : ι → ℝ)
     (hab : ∀ i, a i < b i) (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1) :
@@ -89,11 +99,26 @@ theorem bddAbove_expectedAnonymousRevenue_valueLaw (f : ι → ℝ → ℝ) (a b
 
 variable [DecidableEq ι]
 
-/-- **OPT ≤ 4 · A, compact positive-density specialization.** For independent regular
-bidders with continuous positive densities on `[a i, b i]`, `0 ≤ a i`, any upper bound `A`
-on the expected receipt of every nonnegative common price bounds the expected revenue of
-every ex post feasible, BIC, interim IR mechanism by `4 * A`. Payments are jointly
-integrable (`hx`); interim rules are slice integrals as in the module note. -/
+/-- **Revenue at most four times any bound on anonymous receipts, compact densities.** For finitely
+many independent values, bidder `i`'s value having a continuous positive density `f i` on
+`[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`, let each `R i` be a density revenue curve of
+`f i` (`R i (S v) = v * S v` at every price `v ∈ [a i, b i]`, `S v` the sale probability) that is
+concave on `[0, 1]`. Consider a mechanism with a measurable allocation rule `p` that is ex post
+feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly
+integrable under the product law, interim rules that are incentive compatible for all types and
+reports in `[a i, b i]`, and nonnegative interim utility at the lowest type `a i`. The interim
+payment at a report is the Bochner integral of its payment slice, `0` by convention where that slice
+is not integrable, so `hIC` and `hIR` constrain that value at such reports. If `A` bounds the
+expected receipt of every nonnegative common price, the expected revenue of the mechanism is at most
+`4 * A`.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
+ratio of ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which
+the authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue and does not claim the factor
+is sharp there. The result here is a coarser factor four for compact positive densities; neither `e`
+nor any sharpness is formalized. -/
 theorem integral_sum_payment_le_four_mul_of_anonymous_le (f : ι → ℝ → ℝ) (a b : ι → ℝ)
     (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
@@ -124,7 +149,7 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le (f : ι → ℝ → ℝ
   have h0 : ∀ i, valueLaw f a b i (Iio 0) = 0 := fun i => valueLaw_Iio_zero f a b i (ha i)
   have hle : ∀ y ∈ ExAnteRelaxation.exAnteValues R, y ≤ 4 * A := by
     rintro _ ⟨q, ⟨hq0, hq⟩, rfl⟩
-    have hsum : ∑ i, R i (q i) = exAnteRevenue (valueLaw f a b) q := by
+    have hsum : ∑ i, R i (q i) = exAnteObjective (valueLaw f a b) q := by
       refine Finset.sum_congr rfl (fun i _ => ?_)
       rcases eq_or_lt_of_le (hq0 i) with h | h
       · rw [← h, hR0, revenueCurve, zero_mul]
@@ -132,17 +157,33 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le (f : ι → ℝ → ℝ
           (Finset.mem_univ i)).trans hq⟩).symm
     change ∑ i, R i (q i) ≤ 4 * A
     rw [hsum]
-    exact exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le (valueLaw f a b) h0 hreg
+    exact exAnteObjective_le_four_mul_of_expectedAnonymousRevenue_le (valueLaw f a b) h0 hreg
       hq0 hq hA
   have hbdd : BddAbove (ExAnteRelaxation.exAnteValues R) := ⟨4 * A, hle⟩
   exact (ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_of_regular f a b hab hfc hfpos
     hf1 hpm hp hfeas hx hIC hIR hRc hR hbdd).trans
     (csSup_le (ExAnteRelaxation.exAnteValues_nonempty R) hle)
 
-/-- **OPT ≤ 4 AP, compact positive-density specialization.** The bound against the
-anonymous-pricing benchmark itself, the supremum over nonnegative common prices of the
-expected receipt under the product law (proved bounded above). Joint integrability only;
-see `integral_sum_payment_le_four_mul_anonymousPricing_of_slices` for the faithful reading. -/
+/-- **Revenue at most four times the anonymous-pricing benchmark, compact densities.** For finitely
+many independent values, bidder `i`'s value having a continuous positive density `f i` on
+`[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`, let each `R i` be a density revenue curve of
+`f i` that is concave on `[0, 1]`. Consider a mechanism with a measurable allocation rule `p` that
+is ex post feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are
+jointly integrable under the product law, interim rules that are incentive compatible for all types
+and reports in `[a i, b i]`, and nonnegative interim utility at the lowest type `a i`. The interim
+payment at a report is the Bochner integral of its payment slice, `0` by convention where that slice
+is not integrable, so `hIC` and `hIR` constrain that value at such reports. Then the expected
+revenue of the mechanism is at most four times the anonymous-pricing benchmark, the real supremum of
+the expected receipts of the nonnegative common prices under the product law; that set is bounded
+above (`bddAbove_expectedAnonymousRevenue_valueLaw`).
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
+ratio of ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which
+the authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue and does not claim the factor
+is sharp there. The result here is a coarser factor four for compact positive densities; neither `e`
+nor any sharpness is formalized. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing (f : ι → ℝ → ℝ) (a b : ι → ℝ)
     (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
@@ -162,9 +203,26 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing (f : ι → ℝ → �
     hIC hIR hRc hR (fun r hr => le_csSup
       (bddAbove_expectedAnonymousRevenue_valueLaw f a b hab hfc hfpos hf1) ⟨r, hr, rfl⟩)
 
-/-- **Faithful reading, compact positive-density specialization.** The benchmark form when
-every payment slice at every legal report `s ∈ [a i, b i]` is integrable, so that
-`interimPayment` in `hIC` and `hIR` is the genuine expected payment at every report. -/
+/-- **Revenue at most four times anonymous pricing, compact densities, integrable slices.** For
+finitely many independent values, bidder `i`'s value having a continuous positive density `f i` on
+`[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`, let each `R i` be a density revenue curve of
+`f i` that is concave on `[0, 1]`. Consider a mechanism with a measurable allocation rule `p` that
+is ex post feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are
+jointly integrable under the product law, interim rules that are incentive compatible for all types
+and reports in `[a i, b i]`, and nonnegative interim utility at the lowest type `a i`. In addition,
+the payment slice `t ↦ x (update t i s) i` is integrable at every report `s ∈ [a i, b i]`, so the
+interim payment at every legal report is the expected payment and `hIC`, `hIR` are the Bayesian
+incentive and participation constraints. Then the expected revenue of the mechanism is at most four
+times the anonymous-pricing benchmark, the real supremum of the expected receipts of the nonnegative
+common prices under the product law.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
+ratio of ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which
+the authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue and does not claim the factor
+is sharp there. The result here is a coarser factor four for compact positive densities; neither `e`
+nor any sharpness is formalized. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_slices (f : ι → ℝ → ℝ)
     (a b : ι → ℝ) (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
