@@ -4,6 +4,7 @@ Structural results of quantum theory that build on the states and models of Quan
 
 - [Canonical quantization](canonical-quantization/README.md)
 - [Fermi statistics and beta spectra](fermi-statistics-and-beta-spectra/README.md)
+- [Phonon dispersion and Debye heat capacity](phonon-dispersion-and-debye-heat-capacity/README.md)
 - [Symmetry and interference](symmetry-and-interference/README.md)
 - [The Dirac electron](dirac-electron/README.md)
 - [Uncertainty and exchange](uncertainty-and-exchange/README.md)
