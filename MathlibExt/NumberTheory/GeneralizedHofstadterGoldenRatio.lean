@@ -25,21 +25,28 @@ integers `k` with `⌊kφ⌋ ≤ N` are `1, …, G(N)`, so `G(N)` counts the low
 
 * `hofstadterF_two_eq_floor`: `G(n) = ⌊(n + 1)/φ⌋` for every natural number `n`.
 * `floor_mul_goldenRatio_le_iff`: `⌊kφ⌋ ≤ N ↔ k ≤ G(N)` for all natural numbers `k` and `N`.
-* `floor_floor_mul_goldenRatio_mul_goldenRatio`: for `m ≥ 1` and `q = ⌊mφ⌋`,
-  `⌊qφ⌋ + 1 = ⌊mφ²⌋` and `⌊(q + 1)φ⌋ = ⌊mφ²⌋ + 1`.
 
 ## Implementation notes
 
 For an irrational `r > 0`, `⌊kr⌋ ≤ N` holds exactly when `k ≤ ⌊(N + 1)/r⌋`. Applied to `r = φ`
 and `r = φ²`, this makes `L(N) = ⌊(N + 1)/φ⌋` and `U(N) = ⌊(N + 1)/φ²⌋` the counts of the lower
-and upper Wythoff numbers up to `N`. Since `1/φ + 1/φ² = 1`, `L(N) + U(N) = N`, and the identity
-`⌊mφ²⌋ = ⌊⌊mφ⌋φ⌋ + 1` for `m ≥ 1` gives `U(n) = L(L(n - 1))` for `n ≥ 1`. So `L` satisfies the
-recursion of `G`, and strong induction gives `G = L`.
+and upper Wythoff numbers up to `N`. Since `1/φ + 1/φ² = 1`, `L(N) + U(N) = N`.
+
+The lemma `floor_floor_mul_goldenRatio_mul_goldenRatio` gives, for `m ≥ 1` and `q = ⌊mφ⌋`, the
+identities `⌊qφ⌋ + 1 = ⌊mφ²⌋` and `⌊(q + 1)φ⌋ = ⌊mφ²⌋ + 1`. The first gives `U(n) = L(L(n - 1))`
+for `n ≥ 1`, so `L` satisfies the recursion of `G`, and strong induction gives `G = L`. The lemma
+is public, since `MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter` uses it too, but has
+no docstring: its first identity is the case `V = A` of Dekking's composition rule for
+generalized Beatty sequences (2024, Lemma 3; see the References).
 
 ## References
 
 * F. M. Dekking, *On Hofstadter's G-Sequence*, Journal of Integer Sequences 26 (2023),
-  Article 23.9.2, Equation (1), which credits the closed form to the two articles below.
+  Article 23.9.2: Equation (1), the closed form, which it credits to the two articles below,
+  and Proposition 4 with Equation (2), which give the first identity of
+  `floor_floor_mul_goldenRatio_mul_goldenRatio`.
+* F. M. Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24 (2024), Article A24,
+  Lemma 3, whose case `V = A` is the same identity.
 * D. Gault and M. Clint, "Curiouser and curiouser" said Alice. Further reflections on an
   interesting recursive function, International Journal of Computer Mathematics 26 (1988),
   pp. 35–43.
@@ -97,14 +104,13 @@ private theorem floor_div_goldenRatio_add_floor_div_sq (N : ℕ) :
   have h2 := Nat.cast_lt.mp hgt
   omega
 
-/-- **Lower Wythoff numbers at a lower Wythoff number and at the next integer.** Let $\varphi$ be
-the golden ratio, let $m \ge 1$ be a natural number and let $q = \lfloor m\varphi \rfloor$. Then
-$\lfloor q\varphi \rfloor + 1 = \lfloor m\varphi^2 \rfloor$ and
-$\lfloor (q + 1)\varphi \rfloor = \lfloor m\varphi^2 \rfloor + 1$. With the lower and upper Wythoff
-sequences $a(m) = \lfloor m\varphi \rfloor$ and $b(m) = \lfloor m\varphi^2 \rfloor$, this says
-$a(a(m)) + 1 = b(m)$ and $a(a(m) + 1) = b(m) + 1$.
-
-Source: derived here, from $\varphi^2 = \varphi + 1$ and the irrationality of $\varphi$. -/
+-- For `m ≥ 1` and `q = ⌊mφ⌋`: `⌊qφ⌋ + 1 = ⌊mφ²⌋` and `⌊(q + 1)φ⌋ = ⌊mφ²⌋ + 1`. With the lower
+-- and upper Wythoff sequences `A(m) = ⌊mφ⌋` and `B(m) = ⌊mφ²⌋ = ⌊mφ⌋ + m`, the first identity is
+-- `A(A(m)) + 1 = B(m)`: the case `V = A` of F. M. Dekking, *The Structure of Base Phi
+-- Expansions*, INTEGERS 24 (2024), Article A24, Lemma 3, and also F. M. Dekking, *On Hofstadter's
+-- G-Sequence*, Journal of Integer Sequences 26 (2023), Article 23.9.2, Proposition 4 with
+-- Equation (2). The second identity, `A(A(m) + 1) = B(m) + 1`, is derived here. Both proofs use
+-- `φ² = φ + 1` and the irrationality of `φ`.
 public theorem floor_floor_mul_goldenRatio_mul_goldenRatio {m : ℕ} (hm : 1 ≤ m) :
     ⌊(⌊(m : ℝ) * φ⌋₊ : ℝ) * φ⌋₊ + 1 = ⌊(m : ℝ) * φ ^ 2⌋₊ ∧
       ⌊((⌊(m : ℝ) * φ⌋₊ : ℝ) + 1) * φ⌋₊ = ⌊(m : ℝ) * φ ^ 2⌋₊ + 1 := by
@@ -154,9 +160,9 @@ private theorem floor_div_sq_eq (n : ℕ) (hn : 1 ≤ n) :
       omega
   exact le_antisymm ((key _).1 le_rfl) ((key _).2 le_rfl)
 
-/-- **Hofstadter's G-sequence is a floor of the golden ratio.** Let $\varphi$ be the golden ratio
-and let $G$ be Hofstadter's $G$-sequence (OEIS A005206), the generalized Hofstadter function $F_2$
-given by $G(0) = 0$ and $G(n) = n - G(G(n - 1))$ for $n \ge 1$. Then
+/-- **Golden-ratio closed form of Hofstadter's G-sequence.** Let $\varphi$ be the golden ratio and
+let $G$ be Hofstadter's $G$-sequence (OEIS A005206), the generalized Hofstadter function $F_2$ given
+by $G(0) = 0$ and $G(n) = n - G(G(n - 1))$ for $n \ge 1$. Then
 $G(n) = \lfloor (n + 1)/\varphi \rfloor$ for every natural number $n$.
 
 Source: F. M. Dekking, *On Hofstadter's G-Sequence*, Journal of Integer Sequences 26 (2023),
@@ -188,8 +194,9 @@ integers $k$ with $\lfloor k\varphi \rfloor \le N$ are exactly $1, \dots, G(N)$.
 
 Source: derived here, from the closed form $G(N) = \lfloor (N + 1)/\varphi \rfloor$
 (`hofstadterF_two_eq_floor`). Compare Dekking, *On Hofstadter's G-Sequence*, Journal of Integer
-Sequences 26 (2023), Article 23.9.2, Equation (7), credited to Kimberling and Stolarsky:
-$G(n) = G(n - 1) + 1$ exactly when $n$ is a lower Wythoff number. -/
+Sequences 26 (2023), Article 23.9.2, Equation (7), which Dekking obtains from a theorem of
+Kimberling and Stolarsky (Theorem 1 there): $G(n) = G(n - 1) + 1$ exactly when $n$ is a lower
+Wythoff number. -/
 public theorem floor_mul_goldenRatio_le_iff (k N : ℕ) :
     ⌊(k : ℝ) * φ⌋₊ ≤ N ↔ k ≤ hofstadterF 2 N := by
   rw [hofstadterF_two_eq_floor]
