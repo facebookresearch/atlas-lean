@@ -25,16 +25,18 @@ Skeptical acceptance is a fixed-point construction: start from the unattacked ar
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
 ## Proof depends on
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [The least fixed point of a monotone map on a complete lattice](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
 
 ## Expansion
 
-The existence of the least fixed point of the monotone map F on the complete lattice of subsets of AR is the Knaster-Tarski theorem, which has no page in the graph (the Order folder has least fixed points only for finite sets and for Scott-continuous maps). A good expansion adds a Knaster-Tarski page (least fixed point of a monotone self-map of a complete lattice is the meet of its pre-fixed points) and lists it under the proof prerequisites; with that page, parts 1, 2 and 4 follow as in the source.
+The least fixed point of the monotone map $F_{\mathrm{AF}}$ on the complete lattice of subsets of $\mathrm{AR}$ exists by the Knaster–Tarski theorem, whose pages are listed above; with them, parts 1, 2 and 4 follow as in the source. A good expansion splits this seven-part node into pages of its own: the characteristic function and its monotonicity (part 1), the fixed-point characterization of complete extensions (part 2), preferred extensions are complete (part 3), the grounded extension is the least complete extension (part 4), the complete semilattice of complete extensions (part 5), $\omega$-continuity for finitary frameworks (part 6), and well-founded frameworks (part 7).
 
 ## Sources
 

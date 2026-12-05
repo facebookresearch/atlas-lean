@@ -17,7 +17,7 @@ The empty set is always admissible.
 - *An exchange with a rebuttal:* $\mathrm{AR}=\{i_1,i_2,a\}$ with $i_1$ and $a$ attacking each other and $i_2$ attacking $a$. The only preferred extension is $\{i_1,i_2\}$.
 - *Self-attack:* if $\mathrm{AR}=\{A\}$ and $A$ attacks $A$, the only admissible set, and so the only preferred extension, is $\emptyset$.
 
-**Limits.** Arguments have no internal structure in this framework; frameworks may be infinite, and nothing requires the attack relation to be finite-branching.
+**Limits.** Arguments have no internal structure in this framework; frameworks may be infinite, and nothing requires them to be *finitary*, that is, to give each argument only finitely many attackers.
 
 ## Depends on
 
@@ -29,4 +29,4 @@ None.
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2, Definition 2 (argumentation framework), Remark 4 (a set attacks an argument), Definition 5 (conflict-free), Definition 6 (acceptable, admissible), Definition 7 (preferred extension), Examples 3, 8 and 9, and the self-attacking framework in the proof of Lemma 15.
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2, Definition 2 (argumentation framework), Remark 4 (a set attacks an argument), Definition 5 (conflict-free), Definition 6 (acceptable, admissible), Definition 7 (preferred extension), Examples 3, 8 and 9, the self-attacking framework in the proof of Lemma 15, and Definition 27 (finitary frameworks, p. 330).
