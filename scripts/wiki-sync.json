@@ -694,7 +694,7 @@
 "Algebra.finite_maximalSpectrum_and_bijective_localization_of_module_finite": "896acd52581764d6",
 "Algebra.isAlgebraic_quotient_and_isJacobsonRing_of_lift_mk_lt": "ff6599c14f38f9c6",
 "Algebra.isEtaleAt_iff_isEtaleAt_fiber": "398ae80f325a2f08",
-"Algebra.isEtaleAt_iff_map_eq_of_flat": "54df6f97a8e77b1f",
+"Algebra.isEtaleAt_iff_map_eq_of_flat": "22dcfdfa9e7689b0",
 "Algebra.isPushout_of_forall_existsUnique_algHom_comp_eq": "f143791317a97144",
 "Algebra.isReduced_of_traceForm_nondegenerate": "b6a94ab4d9f506eb",
 "Algebra.isReduced_tensorProduct_of_perfectField": "7e8444dc9b79ac67",
