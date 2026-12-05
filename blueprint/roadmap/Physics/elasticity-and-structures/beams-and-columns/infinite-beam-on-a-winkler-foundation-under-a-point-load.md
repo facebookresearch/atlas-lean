@@ -13,4 +13,4 @@ In SI units $EI$ has units $\mathrm{N\,m^2}$, $k$ has units $\mathrm{N/m^2}$, an
 
 ## Sources
 
-- Q. P. Sun, lecture notes, Chapter 4, *Elastic foundations*, Section 4.3, “Infinite beams with concentrated load”, Fig. 5.4.1 and the displayed deflection immediately following it, with $\beta = (k/4EI)^{1/4}$, HKUST, <https://mae.hkust.edu.hk/~meqpsun/Notes/CHAPTER4.pdf>.
+- Q. P. Sun, lecture notes, Chapter 4, *Elastic foundations*, Sections 4.1 (the foundation stiffness $k=k_0 b$, PDF p. 3), 4.2, “Solution of the Equation” ($\beta=(k/(4EI))^{1/4}$ and $A_{\beta x}=e^{-\beta x}(\cos\beta x+\sin\beta x)$, PDF p. 6), and 4.3, “Infinite beams with concentrated load” (Fig. 5.4.1 and the next slide, PDF p. 12: $w=\beta P_0 A_{\beta x}/(2k)$ for $x\ge0$, extended evenly), HKUST, <https://mae.hkust.edu.hk/~meqpsun/Notes/CHAPTER4.pdf>.

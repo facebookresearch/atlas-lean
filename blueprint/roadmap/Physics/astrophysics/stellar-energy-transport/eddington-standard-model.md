@@ -43,5 +43,5 @@ From $P_{\mathrm{rad}} = (1 - \beta)P$, $T^4 = 3(1 - \beta)P/a$; from $P_{\mathr
 
 ## Sources
 
-- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), Section 4.2.2, Eqs. (4.23)–(4.25) and (4.21).
+- O. R. Pols, *Stellar Structure and Evolution*, lecture notes, Utrecht University (September 2011), [chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf), §4.2.2, Eqs. (4.23)–(4.25), and Exercise 4.4(b), Eq. (4.27) together with Eq. (4.21). The numerical coefficient above is evaluated from the quartic, not an observed stellar quantity.
 - A. S. Eddington, *The Internal Constitution of the Stars*, Cambridge University Press (1926), Chapter VI.
