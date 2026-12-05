@@ -42,4 +42,10 @@ example {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*₀ ℂ) (hγ : ∀ n, ‖γ n�
         PowerSeries.mk (fun k => ((kroneckerSym D 2 : ℂ) * (γ 2 * (√((2 : ℕ) : ℝ) : ℂ))) ^ k) :=
   (twistedFactorCoeff_eulerProduct hD γ hγ).2.1 2 Nat.prime_two
 
+-- With `|γ(p)| ≤ 1` only at the primes, as in condition (C1), the series still converges
+-- absolutely for `Re s > 3/2`.
+example {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*₀ ℂ) (hγ : ∀ p : ℕ, p.Prime → ‖γ p‖ ≤ 1) :
+    LSeriesSummable (twistedFactorCoeff D γ) 2 :=
+  ((twistedFactorCoeff_eulerProduct_of_prime hD γ hγ).2.2 2 (by norm_num)).1
+
 end TwistedFactorEulerProductTest
