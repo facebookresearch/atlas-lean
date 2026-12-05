@@ -174,8 +174,8 @@ def combinatoryMap (R : SimpleGraph Letter) (H : SimpleGraph (Fin n)) :
     (Fin n → Letter) → Set.range (shape R H) :=
   Set.rangeFactorization (shape R H)
 
-/-- **The pairing relation $\mathcal R^\dagger$ of combinatory maps.** The relation
-$\mathcal R^\dagger$ is the path $\mathbf A - \mathbf B - \mathbf D - \mathbf C$ on the alphabet:
+/-- **The base pairing rule $\mathcal R^\dagger$ of combinatory maps.** The relation
+$\mathcal R^\dagger$ on the alphabet is the path $\mathbf A - \mathbf B - \mathbf D - \mathbf C$:
 it relates exactly the pairs $\{\mathbf A, \mathbf B\}$, $\{\mathbf B, \mathbf D\}$ and
 $\{\mathbf D, \mathbf C\}$, in either order.
 
