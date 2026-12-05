@@ -16,10 +16,12 @@ its strict coordinate changes.
 - [Complex cobordism](complex-cobordism.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
 - [Complex orientation](complex-orientation.md)
+- [The split p-typical Lazard coefficient map](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/p-typical-lazard-retract.md)
 
 ## Proof depends on
 
 - [Complex cobordism cooperations](mu-cooperations.md)
+- [Cartier p-typification by a strict coordinate change](bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/cartier-p-typification.md)
 
 ## Sources
 

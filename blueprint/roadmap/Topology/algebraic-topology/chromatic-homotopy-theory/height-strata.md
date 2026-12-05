@@ -17,11 +17,12 @@ These loci are independent of the coordinate used to measure height.
 
 - [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md)
 - [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md)
+- [The split p-typical Lazard coefficient map](../complex-oriented-cohomology/bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/p-typical-lazard-retract.md)
 
 ## Proof depends on
 
 - [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md), for invariance under coordinate change.
-- [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md), for the $p$-series coefficients modulo the lower height ideal.
+- [Araki polynomial generators and the formal p-series](../complex-oriented-cohomology/bordism-orientations-and-realization/formal-groups-and-orientations/p-typical-formal-groups/araki-p-series-coefficients.md), for the coefficient calculation modulo the lower height ideal.
 
 ## Sources
 
