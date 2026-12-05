@@ -38,7 +38,7 @@ entries in `{0, 1}`. INSTANCE: a collection `C` of `m`-dimensional vectors with 
 three non-empty disjoint sets `C₁, C₂, C₃` such that
 `∑_{i=1}^{3} max_{1 ≤ j ≤ m} (∑_{v ∈ C_i} v_j) ≤ B`?
 
-The instance and the component sum are those of `ExpectedComponentSumWanted`, and the
+The instance and the component sum are those of `ExpectedComponentSumDefs`, and the
 restriction to 0/1 entries is `ExpectedComponentSumZeroOne.WellFormed`; `K = 3` is a
 well-formedness condition. A partition into non-empty sets `C_k = f⁻¹(k)` is a surjective
 `f : Fin |C| → Fin K`.
