@@ -24,8 +24,9 @@ public section
 
 namespace Cslib.Logic.PolyadicCounting
 
-/-- No multi-stack machine decides the formula codes with a satisfying assignment in some
-nonempty finite model, and no multi-stack machine recognizes the codes of closed sentences
+/-- **Finite satisfiability with polyadic counting is undecidable, and finite validity is not
+recognizable.** No multi-stack machine decides the formula codes with a satisfying assignment in
+some nonempty finite model, and no multi-stack machine recognizes the codes of closed sentences
 true in every nonempty finite model. Van Benthem and Icard, *Interleaving logic and counting*,
 §5.1, arXiv:2507.05219v1, p. 27: Proposition 4 and the observation preceding Proposition 5. -/
 public theorem_wanted finiteSat_undecidable_and_finiteValid_unrecognizable :
