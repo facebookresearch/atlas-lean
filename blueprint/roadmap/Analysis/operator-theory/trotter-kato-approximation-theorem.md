@@ -1,13 +1,15 @@
 # Trotter–Kato approximation theorem
 
-Let $L$ be a real Banach space, let $(T_n(t))_{t\ge0}$, $n\ge1$, and $(T(t))_{t\ge0}$ be [strongly continuous contraction semigroups](strongly-continuous-contraction-semigroups.md) on $L$ with generators $A_n$ and $A$, and let $D$ be a core for $A$. Then the following are equivalent:
+Let $L$ be a real Banach space, let $(T_n(t))_{t\ge0}$, $n\ge1$, and $(T(t))_{t\ge0}$ be [strongly continuous contraction semigroups](strongly-continuous-semigroups/strongly-continuous-semigroup.md) on $L$ with generators $A_n$ and $A$, and let $D$ be a core for $A$. Then the following are equivalent:
 
 1. for every $f\in L$ and every $t_0\ge0$, $\sup_{0\le t\le t_0}\lVert T_n(t)f-T(t)f\rVert\to0$;
 2. for every $f\in D$ there are $f_n\in\mathcal D(A_n)$ with $f_n\to f$ and $A_nf_n\to Af$.
 
 ## Depends on
 
-- [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
+- [Strongly continuous contraction semigroups](strongly-continuous-semigroups/strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](strongly-continuous-semigroups/semigroup-generator.md)
+- [Cores for closed Banach-space operators](strongly-continuous-semigroups/operator-core.md)
 
 ## Expansion
 

@@ -15,3 +15,11 @@ The Serre spectral sequence relates the homology or cohomology of a fibration to
 
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSATpage.html), for the geometric construction and applications of the Serre spectral sequence.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289), second edition, for constructions and topological examples.
+
+## Further constructions and comparisons
+
+- [The additive cohomological Atiyah–Hirzebruch spectral sequence](cohomological-atiyah-hirzebruch-spectral-sequence.md)
+- [The homological Atiyah–Hirzebruch spectral sequence](homological-atiyah-hirzebruch-spectral-sequence.md)
+
+- [Borel’s polynomial transgression theorem](borel-polynomial-transgression.md)
+- [The tensor-form Serre comparison theorem](serre-tensor-comparison.md)

@@ -28,3 +28,11 @@
 - [Is Closed ker to GNS](is-closed-ker-to-gns.md)
 - [Mul mem ker to GNS](mul-mem-ker-to-gns.md)
 - [Ker to GNS zero](ker-to-gns-zero.md)
+
+## Further constructions and comparisons
+
+- [Extension of a state to the coefficient unitization](state-unitization.md)
+- [States on complex C*-algebras](cstar-state.md)
+
+- [Irreducible representations of a unital algebra are unital](irreducible-representation-unital.md)
+- [Representations of complex C*-algebras](cstar-representation.md)

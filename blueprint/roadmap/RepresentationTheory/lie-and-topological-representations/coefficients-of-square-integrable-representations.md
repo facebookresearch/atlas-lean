@@ -43,7 +43,8 @@ It also writes out these steps of its own proof:
 
 ## Depends on
 
-- [Unbounded self-adjoint spectral theory](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for spectral projections of the modulus
+- [Arbitrary-Hilbert self-adjoint spectral resolution](../../Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-self-adjoint-spectral-resolution.md), for spectral projections of the modulus
+- [The bounded measurable spectral star representation](../../Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/bounded-borel-functional-calculus.md)
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md), for unitary representations of locally compact groups, the space $L^2(G)$ and its left and right regular representations, for all the items
 - [Polar decomposition of closed operators](../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md), for the coefficient-map factorization
 
@@ -53,7 +54,8 @@ It also writes out these steps of its own proof:
 - [Right-invariant Haar measures are inversion-invariant](../../MeasureTheory/haar-measure/unimodular-groups/is-inv-invariant-of-is-mul-right-invaria.md), for the inversion, in the second-countable case, which covers Lie groups
 - [Uniqueness of regular left-invariant measures up to a scalar](../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md), for the uniqueness of Haar measure up to a scalar, behind the invariance under inversion
 - [Polar decomposition of closed operators](../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md), for the modulus and its original domain
-- [Unbounded self-adjoint spectral theory](../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), for spectral projections of the modulus
+- [Arbitrary-Hilbert self-adjoint spectral resolution](../../Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/unbounded-self-adjoint-spectral-resolution.md), for spectral projections of the modulus
+- [The bounded measurable spectral star representation](../../Analysis/operator-theory/spectral-theory/unbounded-spectral-theory/bounded-borel-functional-calculus.md)
 
 ## Sources
 

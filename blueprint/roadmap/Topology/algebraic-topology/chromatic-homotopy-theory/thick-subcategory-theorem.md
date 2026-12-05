@@ -39,8 +39,8 @@ type-$n$ witnesses give strictness.
 
 ## Proof depends on
 
-- [The nilpotence theorem](nilpotence-theorem.md), for smash nilpotence of the coevaluation-fiber composite.
-- [Monotonicity of finite Morava K-theory detection](morava-k-detection-monotone.md), for the heights testing each class and for the zero intersection.
+- [The nilpotence theorem](nilpotence-theorem.md), for smash nilpotence of the coevaluation-fiber composite and finite-spectrum detection for the zero intersection.
+- [Finite-spectrum Morava K-detection is monotone](chromatic-localization-and-calculation/chromatic-methods/finite-spectra-and-height-support/finite-spectrum-morava-rank-monotonicity.md), for the heights testing each class.
 - [Finite spectra of every chromatic type](finite-spectrum-of-each-chromatic-type.md), for the strict inclusions.
 
 ## Expansion

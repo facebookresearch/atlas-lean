@@ -5,7 +5,9 @@ Let $P_t$ be the neutral Wright–Fisher semigroup on $C[0, 1]$, without selecti
 ## Depends on
 
 - [Generator of the Wright–Fisher diffusion on polynomials](tendsto-wf-semigroup-sub-div.md)
-- [Strongly continuous contraction semigroups, generators and cores](../../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)
+- [Strongly continuous operator semigroups](../../../../Analysis/operator-theory/strongly-continuous-semigroups/strongly-continuous-semigroup.md)
+- [The infinitesimal generator of a C0 semigroup](../../../../Analysis/operator-theory/strongly-continuous-semigroups/semigroup-generator.md)
+- [Cores for closed Banach-space operators](../../../../Analysis/operator-theory/strongly-continuous-semigroups/operator-core.md)
 
 ## Proof depends on
 

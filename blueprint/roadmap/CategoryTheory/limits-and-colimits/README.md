@@ -10,3 +10,9 @@ Universal cones and cocones over diagrams: their existence, preservation, reflec
 - [Limits of diagrams](limits-of-diagrams/README.md)
 
 - [Limits and colimits: a curriculum guide](curriculum/README.md)
+
+## Further constructions and comparisons
+
+- [Infinity category colimits](infinity-category-colimits/README.md)
+
+- [Infinity categorical limits](infinity-categorical-limits/README.md)
