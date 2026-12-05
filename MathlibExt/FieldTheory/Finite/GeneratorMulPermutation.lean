@@ -98,7 +98,7 @@ theorem exists_linear_isCycle_perm_transvecCount (n : ℕ) (hn : 2 ≤ n) :
   have hn0 : n ≠ 0 := by omega
   -- `L` is the multiplication by a generator `g` of the cyclic group of units.
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := (GaloisField 2 n)ˣ)
-  set L := Units.mulLeftLinearEquiv (ZMod 2) (GaloisField 2 n) g with hL
+  set L := Units.mulLeftLinearEquiv (ZMod 2) (GaloisField 2 n) g
   have hpow (k : ℕ) (x : GaloisField 2 n) :
       (L.toEquiv ^ k) x = (g : GaloisField 2 n) ^ k * x := by
     induction k with
