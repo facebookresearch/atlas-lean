@@ -28,9 +28,11 @@ the identity is integrable on `[c, ∞)`. When `μ / μ(ℝ)` is the law of `X`,
 ## Main results
 
 * `MathlibExt.Probability.setIntegral_Iio_id_lt_mul`,
-  `MathlibExt.Probability.mul_lt_setIntegral_Ioi_id`: the strict bounds on the open half-lines.
+  `MathlibExt.Probability.mul_lt_setIntegral_Ioi_id`: the strict bounds on the open half-lines,
+  under the hypotheses above.
 * `MathlibExt.Probability.condMean_Iic_mono`, `MathlibExt.Probability.condMean_Ici_mono`: the
-  conditional means below and above a point are nondecreasing in the point.
+  conditional means below and above a point are nondecreasing in the point, under the hypotheses
+  above.
 
 The non-strict bound above a point, `c μ([c, ∞)) ≤ ∫ x in [c, ∞), x ∂μ` for the identity
 integrable on `[c, ∞)`, is Mathlib's `setIntegral_ge_of_const_le_real`.
@@ -102,7 +104,9 @@ theorem mul_lt_setIntegral_Ioi_id {c : ℝ} (h : IntegrableOn (fun x : ℝ => x)
 the law of `X`, these quotients are `E(X | X ≤ c)` and `E(X | X ≤ d)`.
 
 Admati and Pfleiderer use, without proof, that for `δ̃` with a continuous distribution on
-`[0, δ̄]`, `E(δ̃ | δ̃ ≤ x)` is nondecreasing in `x` (appendix, proof of Proposition 1).
+`[0, δ̄]`, `E(δ̃ | δ̃ ≤ x)` is nondecreasing in `x`: A. R. Admati and P. Pfleiderer,
+*Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering of the July 2007 Stanford GSB Research
+Paper No. 1918(R2) (the version read), appendix, proof of Proposition 1.
 
 Source: derived here. -/
 theorem condMean_Iic_mono {c d : ℝ} (hcd : c ≤ d) (hc : 0 < μ (Iic c))
@@ -133,7 +137,9 @@ theorem condMean_Iic_mono {c d : ℝ} (hcd : c ≤ d) (hc : 0 < μ (Iic c))
 law of `X`, these quotients are `E(X | X ≥ c)` and `E(X | X ≥ d)`.
 
 Admati and Pfleiderer use, without proof, that for `δ̃` with a continuous distribution on
-`[0, δ̄]`, `E(δ̃ | δ̃ ≥ x)` is nondecreasing in `x` (appendix, proof of Proposition 1).
+`[0, δ̄]`, `E(δ̃ | δ̃ ≥ x)` is nondecreasing in `x`: A. R. Admati and P. Pfleiderer,
+*Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering of the July 2007 Stanford GSB Research
+Paper No. 1918(R2) (the version read), appendix, proof of Proposition 1.
 
 Source: derived here. -/
 theorem condMean_Ici_mono {c d : ℝ} (hcd : c ≤ d) (hd : 0 < μ (Ici d))
