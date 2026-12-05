@@ -97,9 +97,12 @@ lemma injectiveResolutionOfExactAbove_ι_f_zero_comp (J : CochainComplex C ℤ)
         (shiftCyclesIso J b 0)).inv ≫ (J⟦b⟧).iCycles 0 ≫
         (J.XIsoOfEq hr).hom = J.iCycles r := by
     cases hr
-    simpa only [HomologicalComplex.XIsoOfEq, Iso.refl_hom, Category.comp_id] using
-      shiftCyclesIso_inv_iCycles J b 0
-  simpa only [translatedCyclesIso, shiftFunctorObjXIso] using htransport b (zero_add b)
+    change (shiftCyclesIso J b 0).inv ≫
+      (J⟦b⟧).iCycles 0 ≫ 𝟙 (J.X (0 + b)) = J.iCycles (0 + b)
+    exact (congrArg (fun a ↦ (shiftCyclesIso J b 0).inv ≫ a)
+      (Category.comp_id ((J⟦b⟧).iCycles 0))).trans (shiftCyclesIso_inv_iCycles J b 0)
+  simpa only [translatedCyclesIso, shiftFunctorObjXIso, Category.assoc] using
+    htransport b (zero_add b)
 
 end CochainComplex
 

@@ -175,7 +175,9 @@ def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
       exact hφ.trans
         (Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)).symm
     have ht := congr_app he (op ⊤)
-    simpa [φ, fromTop] using ht
+    have htop : m ≫ 𝟙 (F.obj.obj (op ⊤)) = (extend s).app (op ⊤) := by
+      simpa [φ, fromTop] using ht
+    exact (Category.comp_id m).symm.trans htop
 
 /-- The value of a sheaf on the whole space is the limit of its preorder diagram. -/
 def globalSectionsIsoLimit [HasLimitsOfShape X C] (F : TopCat.Sheaf C (TopCat.of X)) :
@@ -199,7 +201,7 @@ def globalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
   NatIso.ofComponents (fun F => globalSectionsIsoLimit F) (by
     intro F G f
     let τ := Functor.whiskerLeft (principals X) f.hom
-    let ρx (x : X) : op (⊤ : Opens X) ⟶ op (principalOpen x) :=
+    let ρx (x : X) : op (⊤ : Opens X) ⟶ (principals X).obj x :=
       (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op
     change f.hom.app (op ⊤) ≫ (globalSectionsIsoLimit G).hom =
       (globalSectionsIsoLimit F).hom ≫ limMap τ
@@ -211,7 +213,7 @@ def globalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
           f.hom.app (op ⊤) ≫ G.obj.map (ρx x) :=
         (Category.assoc _ _ _).trans
           (congrArg (fun a ↦ f.hom.app (op ⊤) ≫ a) (globalSectionsIsoLimit_hom_π G x))
-      _ = F.obj.map (ρx x) ≫ f.hom.app (op (principalOpen x)) :=
+      _ = F.obj.map (ρx x) ≫ f.hom.app ((principals X).obj x) :=
         (f.hom.naturality (ρx x)).symm
       _ = ((globalSectionsIsoLimit F).hom ≫ limMap τ) ≫
           limit.π (principals X ⋙ G.obj) x := by
@@ -228,9 +230,9 @@ def globalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
             (Category.assoc _ _ _).symm
           _ = F.obj.map (ρx x) ≫ τ.app x :=
             congrArg (fun a ↦ a ≫ τ.app x) (globalSectionsIsoLimit_hom_π F x)
-          _ = F.obj.map (ρx x) ≫ f.hom.app (op (principalOpen x)) :=
+          _ = F.obj.map (ρx x) ≫ f.hom.app ((principals X).obj x) :=
             congrArg (fun a ↦ F.obj.map (ρx x) ≫ a)
-              (show τ.app x = f.hom.app (op (principalOpen x)) from rfl))
+              (show τ.app x = f.hom.app ((principals X).obj x) from rfl))
 
 variable (X C) in
 /-- The sheaf associated to a diagram has global sections naturally isomorphic
