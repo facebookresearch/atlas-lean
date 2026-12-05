@@ -13,7 +13,7 @@ The payments in 1 are signed and are not normalized: neither individual rational
 
 ## Proof sketch
 
-With $q(v_j) = p_i(v_j, b_{-i})$, incentive compatibility at this slice is the system of difference constraints $q(v_k) - q(v_j) \le \ell_{jk}$, and $E$ is its constraint graph with an added source joined to every vertex by an edge of weight $0$. Every vertex is reachable from $m$ and no cycle passes through $m$, so a negative cycle is reachable exactly when some cycle of reports has negative total gain; a closed sequence of reports with negative total gain splits at repeated reports into cycles, one of which is negative. If Bellman–Ford returns distances, each $d(j)$ is realized by a walk from $m$; extending that walk by the edge from $j$ to $k$ and using that distances are lower bounds on walk weights gives $d(k) \le d(j) + \ell_{jk}$, and the edge from $m$ gives $d(j) \le 0$. If it returns a witness, summing the incentive constraints along its cycle gives a contradiction, as in the necessity part of Rochet's theorem.
+With $q(v_j) = p_i(v_j, b_{-i})$, incentive compatibility at this slice is the system of difference constraints $q(v_k) - q(v_j) \le \ell_{jk}$, and $E$ is its constraint graph with an added source joined to every vertex by an edge of weight $0$. Every vertex is reachable from $m$ and no cycle passes through $m$, so a negative cycle is reachable exactly when some cycle of reports has negative total gain; a closed sequence of reports with negative total gain splits at repeated reports into cycles, one of which is negative. If Bellman–Ford returns distances, reachability first gives a finite integer $d(j)$ at every report. For $j = k$ the constraint is immediate because $\ell_{jj}=0$. For $j \ne k$, $d(j)$ is realized by a walk from $m$; extending that walk by the edge from $j$ to $k$ and using that distances are lower bounds on walk weights gives $d(k) \le d(j) + \ell_{jk}$, and the edge from $m$ gives $d(j) \le 0$. If it returns a witness, summing the incentive constraints along its cycle gives a contradiction, as in the necessity part of Rochet's theorem.
 
 ## Examples
 
@@ -23,7 +23,8 @@ With $q(v_j) = p_i(v_j, b_{-i})$, incentive compatibility at this slice is the s
 ## Depends on
 
 - [Cyclic monotonicity of a social choice rule](is-cyclically-monotone.md)
-- [Incentive compatibility (quasi-linear, dominant strategies)](../vickrey-clarke-groves-mechanisms/is-incentive-compatible.md)
+- [Dominant-strategy incentive compatibility on the admissible reports](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
+- [Quasilinear utility](../the-taxation-principle/quasilinear-utility.md)
 - [Bellman–Ford algorithm](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford.md)
 - [Bellman-Ford distance table](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/distances.md)
 - [Reachable negative cycle witness](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/reachable-negative-cycle.md)
@@ -33,6 +34,7 @@ With $q(v_j) = p_i(v_j, b_{-i})$, incentive compatibility at this slice is the s
 - [Rochet's characterization of implementability](implementable-rules-are-weakly-monotone-cyclic-monotonicity-characterizes-implem.md)
 - [Bellman-Ford succeeds exactly when no negative cycle is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-distances-iff.md)
 - [Bellman-Ford reports a negative cycle exactly when one is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-negative-cycle-iff.md)
+- [Only unreachable vertices remain at infinite distance](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-eq-none-iff.md)
 - [Bellman-Ford distances are realized by walks](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-realized.md)
 - [Bellman-Ford distances are lower bounds on walk weights](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-minimal.md)
 
