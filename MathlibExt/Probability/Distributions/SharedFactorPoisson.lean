@@ -14,6 +14,7 @@ public import MathlibExt.Probability.Distributions.PoissonKernel
 import MathlibExt.Probability.Distributions.Gamma
 import MathlibExt.Probability.Distributions.GammaMoments
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -76,9 +77,9 @@ private lemma factor_second (d : ℝ≥0) : ∫ x, x ^ 2 ∂factor d = 1 + (d : 
   rcases eq_or_ne d 0 with rfl | h
   · simp [factor]
   · have hp := inv_pos_of_ne_zero h
-    rw [factor, if_neg h, integral_sq_gammaMeasure hp hp]
+    rw [factor, ite_eq_right h, integral_sq_gammaMeasure hp hp]
     have hd : (d : ℝ) ≠ 0 := by exact_mod_cast h
-    field_simp [hd] <;> ring
+    field_simp [hd]
 
 /-- Distribution of a single rate `m U V`, obtained by multiplying independent factors
 of dispersions `θ` and `δ`. -/
@@ -133,8 +134,11 @@ changes no rate on the support of the factor law. -/
 instance (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) : IsProbabilityMeasure (law m θ δ) := by
   let r := fun (z : ℝ × (ι → ℝ)) (i : ι) => ((m i : ℝ) * z.1 * z.2 i).toNNReal
   have hr : Measurable r := by dsimp [r]; fun_prop
-  unfold law
-  exact isProbabilityMeasure_bind ((piPoissonKernel ι).measurable.comp hr).aemeasurable
+  have hκ : Measurable (fun z => piPoissonKernel ι (r z)) :=
+    (piPoissonKernel ι).measurable.comp hr
+  change IsProbabilityMeasure (((factor θ).prod (Measure.pi fun i => factor (δ i))).bind
+    (fun z => piPoissonKernel ι (r z)))
+  exact isProbabilityMeasure_bind hκ.aemeasurable
     (ae_of_all _ fun z => inferInstanceAs (IsProbabilityMeasure (piPoissonKernel ι (r z))))
 
 -- Proof notation for the product measure and the rates in the joint law above.
@@ -147,6 +151,7 @@ private abbrev raw (m : ι → ℝ≥0) (z : ℝ × (ι → ℝ)) (i : ι) : ℝ
 private abbrev rates (m : ι → ℝ≥0) (z : ℝ × (ι → ℝ)) (i : ι) : ℝ≥0 :=
   (raw m z i).toNNReal
 
+omit [Fintype ι] in
 private lemma measurable_rates (m : ι → ℝ≥0) : Measurable (rates m) := by
   unfold rates raw
   fun_prop
@@ -175,7 +180,8 @@ private lemma coe_rate_ae (m δ : ι → ℝ≥0) (θ : ℝ≥0) (i : ι) :
 /-- The law of coordinate `i` has exactly the mixed Poisson masses of its product rate. -/
 theorem marginal_mass (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) (i : ι) (k : ℕ) :
     (law m θ δ).real {x | x i = k} = poissonMixtureReal (rateLaw (m i) θ (δ i)) k := by
-  have hk := (piPoissonKernel ι).measurable.comp (measurable_rates m)
+  let κ := fun z => piPoissonKernel ι (rates m z)
+  have hκ : Measurable κ := (piPoissonKernel ι).measurable.comp (measurable_rates m)
   have hs : MeasurableSet {x : ι → ℕ | x i = k} := measurableSet_eq_fun (measurable_pi_apply i)
     measurable_const
   have hr : Measurable (fun z => raw m z i) := by unfold raw; fun_prop
@@ -183,8 +189,8 @@ theorem marginal_mass (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) 
   have hw : Measurable w := by dsimp [w]; fun_prop
   have hw₀ : ∀ᵐ r ∂rateLaw (m i) θ (δ i), 0 ≤ w r :=
     (rate_nonneg (m i) θ (δ i)).mono fun r h => by dsimp [w]; positivity
-  change (law m θ δ).real _ = ∫ r, w r ∂rateLaw (m i) θ (δ i)
-  rw [measureReal_def, law, Measure.bind_apply hs hk.aemeasurable,
+  change (((latent θ δ).bind κ) {x | x i = k}).toReal = ∫ r, w r ∂rateLaw (m i) θ (δ i)
+  rw [Measure.bind_apply hs hκ.aemeasurable,
     integral_eq_lintegral_of_nonneg_ae hw₀ hw.aestronglyMeasurable,
     ← coordinate_rate m δ θ i, lintegral_map hw.ennreal_ofReal hr]
   congr 1
@@ -242,7 +248,7 @@ theorem marginal_mass_common_only (m : ι → ℝ≥0) {θ : ℝ≥0} (hθ : θ 
   rw [rateLaw, hi, show factor 0 = Measure.dirac 1 by simp [factor],
     Measure.prod_dirac, Measure.map_map (by fun_prop) measurable_prodMk_right]
   simp only [Function.comp_def, mul_one]
-  rw [factor, if_neg hθ, gammaMeasure_map_const_mul ha ha hc,
+  rw [factor, ite_eq_right hθ, gammaMeasure_map_const_mul ha ha hc,
     poissonMixtureReal_gammaMeasure_mean ha hc]
 
 private lemma pi_cross {α : Type*} [MeasurableSpace α] (ν : ι → Measure α)
@@ -300,10 +306,11 @@ theorem cross_moment (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) {
     rw [hi, hj]
     unfold raw
     ring
+  have hlocal : (∫ v : ι → ℝ, v i * v j ∂Measure.pi (fun l => factor (δ l))) = 1 := by
+    simpa only [id_eq, factor_mean, mul_one] using
+      (pi_cross (fun l => factor (δ l)) id measurable_id hij)
   change (∫ n, f n ∂law m θ δ) = _
   rw [mix, hsplit, integral_prod_mul (fun u : ℝ => (m i : ℝ) * (m j : ℝ) * u ^ 2)
-    (fun v : ι → ℝ => v i * v j), integral_const_mul, factor_second,
-    pi_cross (fun l => factor (δ l)) id measurable_id hij]
-  simp only [id_eq, factor_mean, mul_one]
+    (fun v : ι → ℝ => v i * v j), integral_const_mul, factor_second, hlocal, mul_one]
 
 end ProbabilityTheory.SharedFactorPoisson
