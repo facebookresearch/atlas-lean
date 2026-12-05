@@ -106,7 +106,7 @@ private theorem leftImage_eq : leftImage = (leftSample : Set (S3 × S3)) := by
 private theorem rightImage_eq : rightImage = (rightSample : Set (S3 × S3)) := by
   classical
   have hgg : g * g = (1 : S3) := by
-    rw [← g_inv, inv_mul_cancel]
+    simpa only [g_inv] using (inv_mul_cancel g)
   simp only [rightImage, sample, Finset.coe_insert, Finset.coe_singleton,
     image_insert_eq, image_singleton, rightSample, translateBy, Prod.mk_mul_mk,
     mul_one, one_mul, mul_assoc, hgg]
@@ -116,6 +116,10 @@ private def productCount : @Measure (S3 × S3) (borel (S3 × S3)) :=
 
 private theorem productCount_eq_count :
     productCount = (Measure.count : Measure (S3 × S3)) := by
+  letI : productCount.Regular :=
+    Measure.regular_radonProd (Measure.count : Measure S3) (Measure.count : Measure S3)
+  letI : (Measure.count : Measure (S3 × S3)).Regular :=
+    Measure.regular_count_of_discrete
   apply Measure.ext_of_integral_eq_on_compactlySupported
   intro f
   rw [productCount, Measure.integral_radonProd]
@@ -191,7 +195,10 @@ example : productCount leftImage = 2 := by
   have hmap := congrArg (fun mu : Measure (S3 × S3) => mu leftImage)
     (Measure.map_mulLeft_radonProd (Measure.count : Measure S3)
       (Measure.count : Measure S3) translateBy)
-  rw [Measure.map_apply (Homeomorph.mulLeft translateBy).measurable hmeas, hpre] at hmap
+  have hleft : Measurable (fun z : S3 × S3 => translateBy * z) :=
+    (Measure.measurePreserving_mulLeft_radonProd (Measure.count : Measure S3)
+      (Measure.count : Measure S3) translateBy).measurable
+  rw [Measure.map_apply hleft hmeas, hpre] at hmap
   exact hmap.symm.trans sample_mass
 
 end RadonProductNonabelianCountingSmoke
