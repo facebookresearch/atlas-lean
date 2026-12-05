@@ -16,3 +16,4 @@ The statements below develop topological cyclic homology.
 - [Completion and fixed-point comparisons](completion-and-fixed-point-comparisons/README.md)
 - [Genuine cyclotomic spectrum models](genuine-cyclotomic-models/README.md)
 - [Genuine and modern TC comparisons](genuine-tc-comparisons/README.md)
+- [Connective finiteness and traces](connective-finiteness-and-traces/README.md)
