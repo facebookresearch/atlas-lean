@@ -55,8 +55,9 @@ standard-form system `E z = r`, `z ≥ 0`, and uses that form for rational witne
 * `card_row_le`, `card_col_le`, `abs_intMatrix_le`, `abs_intRhs_le`: the system has at most
   `4 * G.size + 2` equations and `4 * G.size + 4` variables, and every coefficient has absolute
   value at most `2 ^ G.size`, so binary length at most `G.size + 1`.
-* `size_sub_le`: the decoded levels `u⁺ - u⁻` and `v⁺ - v⁻` have reduced numerators and
-  denominators of binary length at most `2 * k + 1` when their parts have length at most `k`.
+* `size_sub_le`: if each level part has absolute numerator and denominator of at most `k` bits,
+  then each decoded difference `u⁺ - u⁻` or `v⁺ - v⁻` has an absolute numerator of at most
+  `2 * k + 1` bits and a denominator of at most `2 * k` bits.
 
 These are statements about feasibility and about the size of the encoded system. They make no
 claim about the running time of any procedure, and the real-to-rational bridge by itself gives no
@@ -116,9 +117,10 @@ section Ring
 
 variable {K : Type*} [CommRing K]
 
-/-- The coefficient matrix of the encoded system. The payoff equations carry the matrices `A` and
-`B` as given (the caller passes the scaled matrices `D • A`, `D • B`) and the coefficient `D` on
-the level parts and slacks. -/
+/-- The coefficient matrix for the support system, with scaled payoff matrices `A` and `B`.
+In each row payoff equation the coefficients of `uPos` and `uNeg` are `-D` and `D`; in each
+column payoff equation the coefficients of `vPos` and `vNeg` are `-D` and `D`. The matching
+slack has coefficient `D` in each payoff equation. -/
 def encMatrix (A B : M → N → K) (I : Finset M) (J : Finset N) (D : K) :
     Matrix (Row M N) (Col M N) K :=
   Matrix.of fun r c =>
@@ -166,7 +168,8 @@ private theorem sum_level {β : Type*} [AddCommMonoid β] (f : Level → β) :
   change ∑ l ∈ {.uPos, .uNeg, .vPos, .vNeg}, f l = _
   simp [add_assoc]
 
-/-- The matrix-vector product of the encoded system, equation by equation. -/
+/-- For finite row and column action sets over a commutative ring, multiplying the coefficient
+matrix `encMatrix A B I J D` by `z` gives `rowVal A B I J D z`, the vector of equation values. -/
 theorem encMatrix_mulVec (A B : M → N → K) (I : Finset M) (J : Finset N) (D : K)
     (z : Col M N → K) : encMatrix A B I J D *ᵥ z = rowVal A B I J D z := by
   funext r
@@ -187,7 +190,8 @@ theorem encMatrix_mulVec (A B : M → N → K) (I : Finset M) (J : Finset N) (D 
         ite_mul, Finset.sum_ite_eq, hj]
 
 omit [Fintype M] [Fintype N] in
-/-- Casting the data of the encoded system along `ℚ → K`. -/
+/-- Over a field `K` of characteristic zero, casting `encMatrix A B I J D` entrywise from `ℚ`
+gives the coefficient matrix formed by casting `A`, `B` and `D` to `K` and keeping `I`, `J`. -/
 theorem encMatrix_map_ratCast {K : Type*} [Field K] [CharZero K] (A B : M → N → ℚ)
     (I : Finset M) (J : Finset N) (D : ℚ) :
     (encMatrix A B I J D).map (Rat.cast : ℚ → K) =
@@ -197,7 +201,9 @@ theorem encMatrix_map_ratCast {K : Type*} [Field K] [CharZero K] (A B : M → N 
     simp [encMatrix, apply_ite (Rat.cast : ℚ → K)]
 
 omit [Fintype M] [Fintype N] [DecidableEq M] [DecidableEq N] in
-/-- Casting the right-hand side along `ℚ → K`. -/
+/-- For a field `K` of characteristic zero, the pointwise cast of the rational right-hand side
+`encRhs` to `K` equals `encRhs` over `K`: both give `1` on the normalization rows and `0`
+elsewhere. -/
 theorem encRhs_ratCast {K : Type*} [Field K] [CharZero K] :
     (fun r => ((encRhs r : ℚ) : K)) = (encRhs : Row M N → K) := by
   funext r
@@ -209,8 +215,9 @@ section Field
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- The nonnegative vector encoding a candidate solution `(x, y, u, v)`: the levels are split
-into positive and negative parts and the slacks are `u - (Ay)ᵢ` and `v - (Bᵀx)ⱼ`. -/
+/-- The vector encoding a candidate `(x, y, u, v)`. It splits each payoff level into positive and
+negative parts and adds slacks `u - (Ay)ᵢ` and `v - (Bᵀx)ⱼ`. If the candidate solves the support
+system, the encoded vector is nonnegative. -/
 def encode (A B : M → N → K) (x : M → K) (y : N → K) (u v : K) : Col M N → K
   | .inl i => x i
   | .inr (.inl j) => y j
@@ -475,7 +482,9 @@ section Explicit
 
 open ExplicitGame (ratBitLength)
 
-/-- Casting the data of the encoded system along `ℤ → K`. -/
+/-- For any commutative ring `K`, casting every entry of the integer matrix `encMatrix A B I J D`
+to `K` gives the coefficient matrix formed from the cast payoff matrices and scale, with the same
+outer supports `I`, `J`. -/
 theorem encMatrix_map_intCast {M N : Type*} [DecidableEq M] [DecidableEq N] {K : Type*}
     [CommRing K] (A B : M → N → ℤ) (I : Finset M) (J : Finset N) (D : ℤ) :
     (encMatrix A B I J D).map (Int.cast : ℤ → K) =
@@ -687,9 +696,9 @@ private theorem commonDen_le_two_pow_size : commonDen G ≤ 2 ^ G.size := by
   have := tableSize_le_size G
   omega
 
-/-- **Coefficient bound.** Every coefficient of the integer system has absolute value at most
-`2 ^ G.size`; its binary length is therefore at most `G.size + 1`, although the coefficient
-itself may be exponentially large. -/
+/-- **Coefficient bound.** The absolute value of every coefficient of the integer system is at
+most `2 ^ G.size`. This upper bound is exponential in `G.size`; the absolute value of each
+coefficient needs at most `G.size + 1` bits. -/
 theorem abs_intMatrix_le (I : Finset (Fin G.rows)) (J : Finset (Fin G.cols)) (r c) :
     |intMatrix G I J r c| ≤ 2 ^ G.size := by
   have hD : |(commonDen G : ℤ)| ≤ 2 ^ G.size := by
@@ -716,9 +725,9 @@ end Explicit
 
 /-! ### Bit lengths of decoded differences -/
 
-/-- **Bit length of a difference.** If the numerators and denominators of `a` and `b` have binary
-length at most `k`, the reduced numerator of `a - b` has binary length at most `2 * k + 1` and its
-denominator at most `2 * k`. This bounds the decoded levels `u = u⁺ - u⁻` and `v = v⁺ - v⁻`. -/
+/-- **Bit length of a difference.** Suppose the absolute numerators and denominators of the
+reduced fractions `a` and `b` each use at most `k` bits. In lowest terms, the absolute numerator
+of `a - b` uses at most `2 * k + 1` bits and the denominator uses at most `2 * k` bits. -/
 theorem size_sub_le {a b : ℚ} {k : ℕ} (ha : a.num.natAbs.size ≤ k) (ha' : a.den.size ≤ k)
     (hb : b.num.natAbs.size ≤ k) (hb' : b.den.size ≤ k) :
     (a - b).num.natAbs.size ≤ 2 * k + 1 ∧ (a - b).den.size ≤ 2 * k := by
