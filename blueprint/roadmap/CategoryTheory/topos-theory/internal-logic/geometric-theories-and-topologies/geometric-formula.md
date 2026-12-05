@@ -30,6 +30,8 @@ $\forall x\,\bigl(\neg(x=0)\Rightarrow x\text{ invertible}\bigr)$ is not geometr
 
 ## Depends on
 
+- [Many-sorted first-order languages, terms and formulas](many-sorted-first-order-language.md)
+
 ## Proof depends on
 
 ## Sources
