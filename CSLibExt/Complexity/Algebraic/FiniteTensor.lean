@@ -17,8 +17,9 @@ Finite-dimensional trilinear tensors over a field, with explicit coordinate dime
 diagonal tensors, restriction and factorwise isomorphism, and the block direct sum, the grouped
 tensor product and the tensor powers on which Strassen's asymptotic spectrum is built. The
 coefficient lemmas give each operation on coordinates: the direct sum copies the two summands
-into its two diagonal blocks and is zero on every mixed block, the product multiplies the
-coefficients of its two factors, and the zeroth power is the one-dimensional unit tensor.
+into its two diagonal blocks and is zero on a mixed block (first coordinate from the first
+summand, the other two from the second), the product multiplies the coefficients of its two
+factors, and the zeroth power is the one-dimensional unit tensor.
 
 Sources: V. Strassen, "The asymptotic spectrum of tensors", Journal für die reine und angewandte
 Mathematik 384 (1988), 102–152; M. Christandl, P. Vrana and J. Zuiddam, "Universal points in
@@ -61,8 +62,7 @@ def IsRestriction {K : Type u} [Field K] (S T : FiniteTensor K) : Prop :=
         TensorProduct.map (TensorProduct.map a b) c T.value = S.value
 
 /-- **Isomorphic tensors.** `S` and `T` are isomorphic when `T = (a ⊗ b ⊗ c) S` for linear
-isomorphisms `a`, `b`, `c` between their coordinate spaces, so that their ambient dimensions
-agree too. -/
+isomorphisms `a`, `b`, `c` between their coordinate spaces. -/
 def IsIsomorphic {K : Type u} [Field K] (S T : FiniteTensor K) : Prop :=
   ∃ a : (Fin S.leftDim → K) ≃ₗ[K] (Fin T.leftDim → K),
     ∃ b : (Fin S.middleDim → K) ≃ₗ[K] (Fin T.middleDim → K),
