@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.MDP.MarkovRewardProcess
+import Domains.Biology.Ecology.AlternatingDonationGame
 import Domains.Biology.Ecology.TwoStateStochasticGame
 import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 import Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
@@ -23,11 +24,17 @@ import Mathlib.Tactic.Ring
 
 * Entries of the transition matrix: the index conventions for `q`, for player 1's strategy and for
   player 2's strategy, read from player 2's side, and the symmetry `q^i_DC = q^i_CD`.
-* The error map turns a deterministic strategy into one with entries `1/10` and `9/10`.
+* The error map `AlternatingDonationGame.withErrors`, on vectors indexed by the eight outcomes,
+  turns a deterministic strategy into one with entries `1/10` and `9/10`, and errors with rate in
+  `(0, 1)` give the hypotheses of the uniqueness clause.
 * With `q = (1, 1, 1; 0, 0, 0)` both states are absorbing and the matrix has two different
   stationary distributions, so the excluded transition vector cannot be allowed.
 * With `q = 0` the second state is absorbing alone, and the stationary distribution is still
   unique.
+* With `q = (0, 0, 0; 1, 1, 1)` the state alternates. From `(s₁, C, C)`, with uniformly random
+  play, the expected payoff of round `t` alternates between `0` and `1/2` and has no limit, while
+  its Cesàro means tend to the payoff `1/4` of the unique stationary distribution: the long-run
+  payoff needs the Cesàro reading.
 * For `δ = 0` the discounted occupation vector is the first round's distribution, and from a point
   mass at an outcome it is the discounted state visitation `visitation` of CSLibExt's Markov
   reward processes.
@@ -62,11 +69,20 @@ example (q : Fin 6 → ℝ) (p p' : Fin 8 → ℝ) (ω : Fin 8) :
     ∑ ω', transitionMatrix q p p' ω ω' = 1 := by
   fin_cases ω <;> simp [transitionMatrix, Fin.sum_univ_eight] <;> ring
 
-/- With error rate `1/10`, a deterministic strategy has entries `1/10` and `9/10`. -/
-example : withErrors (1 / 10) ![1, 0, 0, 0, 1, 0, 0, 1] =
+/- With error rate `1/10`, a deterministic strategy on the eight outcomes has entries `1/10` and
+`9/10`. -/
+example : Domains.Biology.Ecology.AlternatingDonationGame.withErrors (1 / 10)
+      (![1, 0, 0, 0, 1, 0, 0, 1] : Fin 8 → ℝ) =
     ![9 / 10, 1 / 10, 1 / 10, 1 / 10, 9 / 10, 1 / 10, 1 / 10, 9 / 10] := by
   ext k
-  fin_cases k <;> norm_num [withErrors]
+  fin_cases k <;> norm_num [Domains.Biology.Ecology.AlternatingDonationGame.withErrors]
+
+/- Strategies with entries in `[0, 1]` played with error rate `1/10` have every entry in `(0, 1)`,
+as the uniqueness clause of `stationary_and_discounted_payoffs` asks. -/
+example (p₀ : Fin 8 → ℝ) (hp₀ : ∀ k, p₀ k ∈ Icc (0 : ℝ) 1) (k : Fin 8) :
+    Domains.Biology.Ecology.AlternatingDonationGame.withErrors (1 / 10) p₀ k ∈ Ioo (0 : ℝ) 1 :=
+  Domains.Biology.Ecology.AlternatingDonationGame.withErrors_mem_Ioo (by norm_num) (by norm_num)
+    hp₀ k
 
 private noncomputable def tsgHalf : Fin 8 → ℝ := fun _ => 1 / 2
 
@@ -123,6 +139,109 @@ example : (stochasticMatrix tsgZero_mem_Icc tsgHalf_mem_Icc tsgHalf_mem_Icc).IsS
   intro j
   fin_cases j <;>
     norm_num [stochasticMatrix, transitionMatrix, tsgHalf, Fin.sum_univ_succ]
+
+/-! ### A periodic environment: the state alternates -/
+
+private noncomputable def tsgAlt : Fin 6 → ℝ := ![0, 0, 0, 1, 1, 1]
+
+private theorem tsgAlt_mem_Icc (k : Fin 6) : tsgAlt k ∈ Icc (0 : ℝ) 1 := by
+  fin_cases k <;> norm_num [tsgAlt]
+
+private theorem tsgAlt_ne : tsgAlt ≠ ![1, 1, 1, 0, 0, 0] := by
+  intro h
+  have := congrFun h 0
+  norm_num [tsgAlt] at this
+
+-- Uniform actions in `s₁`, uniform actions in `s₂`, and the uniform distribution on the outcomes.
+private noncomputable def tsgOnOne : Fin 8 → ℝ := ![1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 0, 0, 0]
+
+private noncomputable def tsgOnTwo : Fin 8 → ℝ := ![0, 0, 0, 0, 1 / 4, 1 / 4, 1 / 4, 1 / 4]
+
+private noncomputable def tsgUniform : Fin 8 → ℝ := fun _ => 1 / 8
+
+private theorem tsgOnOne_mul :
+    tsgOnOne ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf = tsgOnTwo := by
+  ext j
+  fin_cases j <;>
+    norm_num [vecMul, dotProduct, Fin.sum_univ_eight, transitionMatrix, tsgOnOne, tsgOnTwo,
+      tsgAlt, tsgHalf]
+
+private theorem tsgOnTwo_mul :
+    tsgOnTwo ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf = tsgOnOne := by
+  ext j
+  fin_cases j <;>
+    norm_num [vecMul, dotProduct, Fin.sum_univ_eight, transitionMatrix, tsgOnOne, tsgOnTwo,
+      tsgAlt, tsgHalf]
+
+private theorem tsgStart_mul :
+    Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf = tsgOnTwo := by
+  ext j
+  fin_cases j <;> norm_num [transitionMatrix, tsgOnTwo, tsgAlt, tsgHalf]
+
+/- From `(s₁, C, C)`, the outcome of round `2 n + 1` is uniform on `s₂` and that of round
+`2 n + 2` uniform on `s₁`. -/
+private theorem tsgPeriodic (n : ℕ) :
+    Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf ^ (2 * n + 1) =
+        tsgOnTwo ∧
+      Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf ^ (2 * n + 2) =
+        tsgOnOne := by
+  induction n with
+  | zero =>
+    have h1 : Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf ^ 1 =
+        tsgOnTwo := by
+      rw [pow_one, tsgStart_mul]
+    refine ⟨h1, ?_⟩
+    rw [show 2 * 0 + 2 = 1 + 1 from rfl, pow_succ, ← vecMul_vecMul, h1, tsgOnTwo_mul]
+  | succ n ih =>
+    have h1 : Pi.single (0 : Fin 8) (1 : ℝ) ᵥ*
+        transitionMatrix tsgAlt tsgHalf tsgHalf ^ (2 * (n + 1) + 1) = tsgOnTwo := by
+      rw [show 2 * (n + 1) + 1 = (2 * n + 2) + 1 by ring, pow_succ, ← vecMul_vecMul, ih.2,
+        tsgOnOne_mul]
+    refine ⟨h1, ?_⟩
+    rw [show 2 * (n + 1) + 2 = (2 * (n + 1) + 1) + 1 by ring, pow_succ, ← vecMul_vecMul, h1,
+      tsgOnTwo_mul]
+
+/- With `b₁ = 2`, `b₂ = c = 1`, the expected payoff of a round from `(s₁, C, C)` is `0` in the odd
+rounds and `1/2` in the even rounds `t ≥ 2`, so it has no limit. -/
+example : ¬ ∃ L, Tendsto (fun t : ℕ => payoff 2 1 1
+    (Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf ^ t)) atTop
+    (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  have hodd : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 L) := by
+    refine (hL.comp (tendsto_atTop_mono (fun n => (by omega : n ≤ 2 * n + 1)) tendsto_id)).congr
+      fun n => ?_
+    simp only [Function.comp_apply, (tsgPeriodic n).1]
+    norm_num [payoff, tsgOnTwo]
+  have heven : Tendsto (fun _ : ℕ => (1 / 2 : ℝ)) atTop (𝓝 L) := by
+    refine (hL.comp (tendsto_atTop_mono (fun n => (by omega : n ≤ 2 * n + 2)) tendsto_id)).congr
+      fun n => ?_
+    simp only [Function.comp_apply, (tsgPeriodic n).2]
+    norm_num [payoff, tsgOnOne]
+  have h0 := tendsto_const_nhds_iff.1 hodd
+  have h12 := tendsto_const_nhds_iff.1 heven
+  norm_num [← h0] at h12
+
+/- The Cesàro means of these expected payoffs converge, by the long-run clause of
+`stationary_and_discounted_payoffs`, to the payoff `1/4` of the unique stationary distribution,
+the uniform distribution on the eight outcomes. -/
+example : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ t ∈ Finset.range n, payoff 2 1 1
+    (Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf ^ t)) atTop
+    (𝓝 (1 / 4)) := by
+  have hstat : (stochasticMatrix tsgAlt_mem_Icc tsgHalf_mem_Icc tsgHalf_mem_Icc).IsStationary
+      ⟨tsgUniform, fun i => by norm_num [tsgUniform],
+        by norm_num [tsgUniform, Fin.sum_univ_eight]⟩ := by
+    intro j
+    fin_cases j <;>
+      norm_num [stochasticMatrix, transitionMatrix, tsgAlt, tsgHalf, tsgUniform,
+        Fin.sum_univ_succ]
+  have h := (((stationary_and_discounted_payoffs 2 1 1 tsgAlt_mem_Icc tsgHalf_mem_Icc
+    tsgHalf_mem_Icc).2.1 tsgHalf_mem_Ioo tsgHalf_mem_Ioo tsgAlt_ne).2 _ hstat
+    (Pi.single 0 1) (by simp)).1
+  have h' : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ t ∈ Finset.range n, payoff 2 1 1
+      (Pi.single (0 : Fin 8) (1 : ℝ) ᵥ* transitionMatrix tsgAlt tsgHalf tsgHalf ^ t)) atTop
+      (𝓝 (payoff 2 1 1 tsgUniform)) := h
+  have h14 : payoff 2 1 1 tsgUniform = 1 / 4 := by norm_num [payoff, tsgUniform]
+  rwa [h14] at h'
 
 /- For `δ = 0` the discounted occupation vector is the first round's distribution. -/
 example (v₀ : Fin 8 → ℝ) (q : Fin 6 → ℝ) (p p' : Fin 8 → ℝ) :

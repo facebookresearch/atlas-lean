@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.LinearAlgebra.Matrix.PowApplyPos
-import MathlibExt.Probability.MarkovChain.AbelResolvent
 import MathlibExt.Probability.MarkovChain.CesaroLimit
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
@@ -24,6 +22,8 @@ import Mathlib.Tactic.NormNum
   unique stationary distribution.
 * Started from state `0`, or from the signed vector `(2, -1)` of total mass `1`, the Cesàro means
   of its distributions converge to `(1 / 2, 1 / 2)`.
+* Started from state `0`, the fraction of the first `n` steps spent in state `0`, the Cesàro mean
+  of `(1, 0) ⬝ᵥ (v₀ ᵥ* P ^ k)`, converges to `1 / 2`.
 -/
 
 open Filter Matrix Topology MathlibExt.Probability.CesaroLimit
@@ -68,5 +68,15 @@ example : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ • ∑ k ∈ Finset.range n, !
     atTop (𝓝 ![1 / 2, 1 / 2]) :=
   tendsto_inv_smul_sum_range_vecMul_pow cesaroSwapChain_mem cesaroSwapChain_unique
     (by norm_num [Fin.sum_univ_two])
+
+/-- Started from state `0`, the expected fraction of the first `n` steps spent in state `0` tends
+to `1 / 2`. -/
+example : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n,
+    ![1, 0] ⬝ᵥ (![1, 0] ᵥ* cesaroSwapChain ^ k)) atTop (𝓝 (1 / 2)) := by
+  have h := tendsto_inv_mul_sum_range_dotProduct_vecMul_pow cesaroSwapChain_mem
+    cesaroSwapChain_unique (v₀ := ![1, 0]) (by norm_num [Fin.sum_univ_two]) ![1, 0]
+  have h12 : (![1, 0] : Fin 2 → ℝ) ⬝ᵥ ![1 / 2, 1 / 2] = 1 / 2 := by
+    norm_num [dotProduct, Fin.sum_univ_two]
+  rwa [h12] at h
 
 end MathlibExtTest.Probability.CesaroLimit
