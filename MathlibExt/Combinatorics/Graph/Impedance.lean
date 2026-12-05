@@ -21,8 +21,9 @@ import Mathlib.Tactic
 Let `w : V → V → K` be edge weights on a finite set of nodes `V`, with values in a linearly
 ordered field `K`. The cut of a bag `A ⊆ V` is `c(A) = ∑_{u ∈ A} ∑_{v ∉ A} w u v`. A crusade
 from `A` to `B` is a sequence of bags `A = p₀ ⊇ p₁ ⊇ ⋯ ⊇ pₖ = B` that removes one node at a
-time, its width `z(p)` is the largest cut of its bags, the impedance `δ(A)` is the least width of
-a crusade from `A` to `∅`, and the cutwidth is `𝒲 = δ(V)`.
+time, its width `z(p)` is the largest of `0` and the cuts of its bags (the largest cut of its bags
+when `B = ∅`), the impedance `δ(A)` is the least width of a crusade from `A` to `∅`, and the
+cutwidth is `𝒲 = δ(V)`.
 
 A recursive balanced-cut algorithm splits a bag into two parts, recurses on each part, and removes
 the nodes of the first part before those of the second; its recursion tree is a `SplitTree`. For

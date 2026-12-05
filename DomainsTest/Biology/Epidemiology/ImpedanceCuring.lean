@@ -18,11 +18,11 @@ The fixtures are the path `0 - 1 - 2 - 3` with unit weights as a contact network
 demographic groups `{0, 1}` and `{2, 3}` (`grp`), a one-node network `loopN` with a self-loop, and
 a one-edge network `edgeN`. The tests check the fields of `ContactNetwork`, the degrees `degree`
 (a self-loop counts) and the maximum degree `maxDegree`, the infection rates `infectionRate`,
-curing allocations `IsCuringAllocation` (positive and negative cases), cuts of `pathN`, the
-`γ`-fair crusades `IsFairCrusade` (fair and unfair crusades, a case that needs the `+ 1` slack,
-invalid checkpoint lists), the fair impedance `fairImpedance` (`⊤` when no crusade is fair, and
-values where it is the least width of a crusade and exceeds the cut), and instances of the
-theorems.
+curing allocations `IsCuringAllocation` (positive cases, one strictly within the budget, and
+negative cases), cuts of `pathN`, the `γ`-fair crusades `IsFairCrusade` (fair and unfair crusades
+with one checkpoint and with two, a case that needs the `+ 1` slack, invalid checkpoint lists), the
+fair impedance `fairImpedance` (`⊤` when no crusade is fair, and values where it is the least
+width of a crusade and exceeds the cut), and instances of some of the theorems.
 -/
 
 @[expose] public section
@@ -85,6 +85,9 @@ example : pathN.infectionRate ∅ 1 = 0 := by simp [ContactNetwork.infectionRate
 example : ContactNetwork.IsCuringAllocation (1 : ℝ) (![1, 0, 0, 0] : Fin 4 → ℝ) :=
   ⟨fun u => by fin_cases u <;> simp, by simp [Fin.sum_univ_four]⟩
 example : ContactNetwork.IsCuringAllocation (1 : ℝ) (![1 / 2, 1 / 2, 0, 0] : Fin 4 → ℝ) :=
+  ⟨fun u => by fin_cases u <;> norm_num, by norm_num [Fin.sum_univ_four]⟩
+-- strictly within the budget
+example : ContactNetwork.IsCuringAllocation (1 : ℝ) (![1 / 2, 0, 0, 0] : Fin 4 → ℝ) :=
   ⟨fun u => by fin_cases u <;> norm_num, by norm_num [Fin.sum_univ_four]⟩
 -- over the budget
 example : ¬ ContactNetwork.IsCuringAllocation (1 : ℝ) (![1, 1, 0, 0] : Fin 4 → ℝ) := by
@@ -191,6 +194,40 @@ example : IsFairCrusade grp 5 [3] (crusadeOf [0, 1, 2, 3]) := by
   rw [hS, head_0123, card_grp]
   norm_num
   linarith
+
+theorem bags_2013_01 : (crusadeOf ([2, 0, 1, 3] : List (Fin 4))).getD 0 ∅ \
+    (crusadeOf ([2, 0, 1, 3] : List (Fin 4))).getD 1 ∅ = {2} := by decide
+
+theorem bags_2013_13 : (crusadeOf ([2, 0, 1, 3] : List (Fin 4))).getD 1 ∅ \
+    (crusadeOf ([2, 0, 1, 3] : List (Fin 4))).getD 3 ∅ = {0, 1} := by decide
+
+theorem head_2013 : (crusadeOf ([2, 0, 1, 3] : List (Fin 4))).headD ∅ = univ := by decide
+
+-- two checkpoints: the second segment `{0, 1}` is checked too, against the shares in `p₀`, so
+-- curing `2` and then both nodes of group `0` is not `1`-fair: `2 < 1 * (2 / 4) * 2 + 1` fails
+example : ¬ IsFairCrusade grp 1 [1, 3] (crusadeOf [2, 0, 1, 3]) := by
+  rintro ⟨-, -, h⟩
+  have := h (1, 3) (by simp) 0
+  rw [bags_2013_13, head_2013, card_grp,
+    show (({0, 1} : Finset (Fin 4)).filter (grp · = 0)).card = 2 by decide] at this
+  norm_num at this
+
+-- but it is `2`-fair: `1 < 2 * (2 / 4) * 1 + 1` on `{2}` and `2 < 2 * (2 / 4) * 2 + 1` on `{0, 1}`
+example : IsFairCrusade grp 2 [1, 3] (crusadeOf [2, 0, 1, 3]) := by
+  refine ⟨by decide, by decide, ?_⟩
+  intro ab hab h
+  have hab' : ab = (0, 1) ∨ ab = (1, 3) := by simpa using hab
+  rcases hab' with rfl | rfl
+  · have hc : ∀ h : Fin 2, (({2} : Finset (Fin 4)).filter (grp · = h)).card ≤ 1 := by decide
+    rw [bags_2013_01, head_2013, card_grp]
+    norm_num
+    have := hc h
+    omega
+  · have hc : ∀ h : Fin 2, (({0, 1} : Finset (Fin 4)).filter (grp · = h)).card ≤ 2 := by decide
+    rw [bags_2013_13, head_2013, card_grp]
+    norm_num
+    have := hc h
+    omega
 
 /-! ### Fair impedance -/
 
