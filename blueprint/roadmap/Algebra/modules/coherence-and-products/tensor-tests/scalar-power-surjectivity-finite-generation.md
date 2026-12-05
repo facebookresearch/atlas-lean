@@ -9,7 +9,7 @@ Use product-comparison surjectivity and the scalar/unit comparison in the forwar
 ## Depends on
 
 - [The scalar-power tensor comparison](scalar-power-tensor-comparison.md)
-- [fg](../../../../RingTheory/modules/finitely-generated-module.md)
+- [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md)
 
 ## Proof depends on
 
@@ -19,4 +19,4 @@ Use product-comparison surjectivity and the scalar/unit comparison in the forwar
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21163), 059J. The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21163), 059J.

@@ -9,16 +9,16 @@ Choose a surjection $R^n\to M$. Tensor surjectivity makes the vertical maps in t
 ## Depends on
 
 - [The tensor comparison with an arbitrary product](arbitrary-product-tensor-comparison.md)
-- [fg](../../../../RingTheory/modules/finitely-generated-module.md)
+- [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md)
 
 ## Proof depends on
 
 - [Finite generation gives a finite free surjection](finite-free-surjection-from-finite-generation.md)
-- [rTensorSurj](../../finite-presentations-and-tensor-products/right-tensor-preserves-surjections.md)
-- [prodExact](../../finite-presentations-and-tensor-products/products-preserve-right-exact-module-pairs.md)
-- [finiteFreePi](../../../../LinearAlgebra/multilinear-algebra/tensor-algebra-maps-and-finite-projective-produc/pi-right-hom-finite-free-bijective.md)
-- [PiNat](../../../../LinearAlgebra/multilinear-algebra/tensor-algebra-maps-and-finite-projective-produc/pi-right-hom-factor-naturality.md)
+- [Tensoring on the right preserves surjections](../../finite-presentations-and-tensor-products/right-tensor-preserves-surjections.md)
+- [Products preserve right-exact module pairs](../../finite-presentations-and-tensor-products/products-preserve-right-exact-module-pairs.md)
+- [Pi Right Hom finite Free bijective](../../../../LinearAlgebra/multilinear-algebra/tensor-algebra-maps-and-finite-projective-produc/pi-right-hom-finite-free-bijective.md)
+- [Pi Right Hom factor naturality](../../../../LinearAlgebra/multilinear-algebra/tensor-algebra-maps-and-finite-projective-produc/pi-right-hom-factor-naturality.md)
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21163), 059J(1)⇒(2). The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21163), 059J(1)⇒(2).

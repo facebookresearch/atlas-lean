@@ -1,6 +1,6 @@
 # Tensor comparisons and finite presentations
 
-For a commutative ring $R$, $M$ is finitely presented if and only if $\Pi_M$ is bijective for every family $(N_i)$ of $R$-modules indexed by any set.
+For a commutative ring $R$, $M$ is finitely presented if and only if the canonical map $M\otimes_R\prod_iN_i\to\prod_i(M\otimes_RN_i)$ is bijective for every family $(N_i)$ of $R$-modules indexed by any set.
 
 ## Idea
 

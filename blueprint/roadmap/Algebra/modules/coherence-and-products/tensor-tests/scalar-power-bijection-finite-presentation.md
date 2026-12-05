@@ -4,7 +4,7 @@ For a commutative ring $R$, an $R$-module $M$ is finitely presented if and only 
 
 ## Proof sketch
 
-The forward direction follows from the existing full FP product comparison and the scalar/unit bridge. Conversely surjectivity of the powers gives finite generation. Choose $q:R^n\to M$ surjective. The kernel-lift lemma gives surjectivity of every $\chi_{\ker q}^A$, so the diagonal test makes $\ker q$ finitely generated. Apply the native finite-free quotient predicate and its ring interpretation. No projectivity of $M$ or $\ker q$ is used.
+The forward direction follows from the result that finite presentations commute with products under tensor and the scalar/unit bridge. Conversely surjectivity of the powers gives finite generation. Choose $q:R^n\to M$ surjective. The kernel-lift lemma gives surjectivity of every $\chi_{\ker q}^A$, so the diagonal test makes $\ker q$ finitely generated. Apply the finite-free quotient theorem and its interpretation as ordinary finite presentation. No projectivity of $M$ or $\ker q$ is used.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ The forward direction follows from the existing full FP product comparison and t
 
 ## Proof depends on
 
-- [FPprod](../../finite-presentations-and-tensor-products/finite-presentation-tensor-products.md)
+- [Finite presentations commute with products under tensor](../../finite-presentations-and-tensor-products/finite-presentation-tensor-products.md)
 - [The scalar comparison is the product comparison followed by unit maps](product-and-scalar-power-comparison.md)
 - [Scalar-power surjectivity characterizes finite generation](scalar-power-surjectivity-finite-generation.md)
 - [Finite generation gives a finite free surjection](finite-free-surjection-from-finite-generation.md)
@@ -22,4 +22,4 @@ The forward direction follows from the existing full FP product comparison and t
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21206), 059K. The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21206), 059K.

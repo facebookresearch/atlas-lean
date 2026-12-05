@@ -8,17 +8,17 @@ One implication holds over every ring by the coherence definition. For the conve
 
 ## Depends on
 
-- [coherentR](../coherent-rings/coherent-ring.md)
+- [Coherent ring](../../../../GroupTheory/presentations-and-decision-problems/coherence-of-one-relator-groups/coherent-2.md)
 - [Coherent modules over a commutative ring](coherent-module.md)
 - [Kernel presentation agrees with finite free presentation over a ring](../tensor-tests/kernel-presentation-and-finite-free-ladder.md)
 
 ## Proof depends on
 
 - [A coherent module is finitely presented](coherent-module-finite-presentation.md)
-- [FPladder](../../finite-presentations-and-tensor-products/finite-presentation-right-exact-free-ladder.md)
+- [A finite presentation gives a finite free right-exact ladder](../../finite-presentations-and-tensor-products/finite-presentation-right-exact-free-ladder.md)
 - [Finite free modules over a coherent ring are coherent](finite-free-coherence.md)
 - [Coherence descends through a surjection with finite kernel](coherent-quotient-finite-kernel.md)
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21630), 10.90.4. The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21630), 10.90.4.

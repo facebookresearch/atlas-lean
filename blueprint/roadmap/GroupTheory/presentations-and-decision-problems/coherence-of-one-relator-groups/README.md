@@ -3,7 +3,7 @@
 ## Coherent groups and rings
 
 - [Coherent group](coherent.md)
-- [Coherent ring](../../../Algebra/modules/coherence-and-products/coherent-rings/coherent-ring.md)
+- [Coherent ring](coherent-2.md)
 - [One-relator group](one-relator-group.md)
 
 ## On Coherence Of One Relator Groups

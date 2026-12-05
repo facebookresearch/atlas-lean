@@ -16,4 +16,4 @@ The whole module is a finitely generated submodule of itself, so apply the defin
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21630), 10.90.4 first sentence. The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21630), 10.90.4 first sentence.

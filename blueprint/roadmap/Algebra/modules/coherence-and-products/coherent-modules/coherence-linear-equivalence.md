@@ -4,7 +4,7 @@ For an $R$-linear equivalence $e:M\simeq_RN$ over a commutative ring, $M$ is coh
 
 ## Proof sketch
 
-Finite generators transport under $e$. For a finite submodule of $N$, its inverse image under $e$ is a finite submodule of $M$, hence finitely presented when $M$ is coherent. The restricted linear equivalence and native FP transport give finite presentation of the original submodule. Apply the same argument to $e^{-1}$.
+Finite generators transport under $e$. For a finite submodule of $N$, its inverse image under $e$ is a finite submodule of $M$, hence finitely presented when $M$ is coherent. The restricted linear equivalence and invariance of finite presentation under linear equivalence give finite presentation of the original submodule. Apply the same argument to $e^{-1}$.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ Finite generators transport under $e$. For a finite submodule of $N$, its invers
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21574), 10.90.1 and10.90.3; explicit transport deduction. The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [Definition 10.90.1](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21548) and [Lemma 10.90.3](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21574), explicit transport deduction.

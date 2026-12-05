@@ -8,7 +8,7 @@ One direction is the coherent product theorem. For the reverse, every copy of th
 
 ## Depends on
 
-- [coherentR](coherent-ring.md)
+- [Coherent ring](../../../../GroupTheory/presentations-and-decision-problems/coherence-of-one-relator-groups/coherent-2.md)
 - [Finitely generated ideals test flatness](flatness-finitely-generated-ideal-test.md)
 
 ## Proof depends on
@@ -19,4 +19,5 @@ One direction is the coherent product theorem. For the reverse, every copy of th
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21655), 10.90.6,05CZ. The complete source passage and the explicit deduction above supply the proof.
+- The Stacks Project, *Commutative Algebra*, source commit `4b53ec5fe12449b50e00511aadb90359d0e230b2` — [fixed source](https://github.com/stacks/stacks-project/blob/4b53ec5fe12449b50e00511aadb90359d0e230b2/algebra.tex#L21655), 10.90.6, 05CZ.
+- S. U. Chase, [*Direct products of modules*](https://doi.org/10.1090/S0002-9947-1960-0120260-3), Trans. Amer. Math. Soc. **97** (1960), 457–473, Theorem 2.1.
