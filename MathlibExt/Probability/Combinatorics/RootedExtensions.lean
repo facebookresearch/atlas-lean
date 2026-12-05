@@ -149,24 +149,55 @@ private lemma evalPreserves (i : Fin m) :
     MeasurePreserving (fun x : Fin m → Profile k => x i) (Measure.pi ρ) (ρ i) :=
   measurePreserving_eval ρ i
 
+-- Fix the decision procedure when passing from finite-set membership to set membership.
+-- Here Y and its equality test are abstract: comparing indicator functions need not unfold
+-- the equality algorithm for a whole directed-arc profile.
+private lemma finsetHitLaw {Y : Type*} [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
+    [DecidableEq Y] (ν : Measure Y) [IsProbabilityMeasure ν] (B : Finset Y) :
+    IsBernoulliRV (fun y => if y ∈ B then 1 else 0) ν (ν.real (B : Set Y)) := by
+  let memB : DecidablePred (fun y : Y => y ∈ (B : Set Y)) :=
+    fun y => (inferInstance : Decidable (y ∈ B))
+  exact @hitLaw Y _ _ ν _ (B : Set Y) memB
+
+-- Pull one Bernoulli law back along a measure-preserving map. Neither the sample type nor
+-- the success function has to be reduced to compare the two pushforwards.
+private lemma pullbackBernoulli {A Y : Type*} [MeasurableSpace A] [MeasurableSpace Y]
+    {μ : Measure A} {ν : Measure Y} {g : A → Y} {f : Y → ℕ} {p : ℝ}
+    (hg : MeasurePreserving g μ ν) (hf : Measurable f) (h : IsBernoulliRV f ν p) :
+    IsBernoulliRV (f ∘ g) μ p := by
+  obtain ⟨hp, hlaw⟩ := h
+  refine ⟨hp, (hf.comp hg.measurable).aemeasurable, ?_⟩
+  calc μ.map (f ∘ g) = (μ.map g).map f := (Measure.map_map hf hg.measurable).symm
+    _ = ν.map f := congrArg (fun η : Measure Y => η.map f) hg.map_eq
+    _ = _ := hlaw.map_eq
+
+-- Apply the finite tail theorem to a sum in precisely its indicator form. The caller
+-- supplies the block-independence proof; no graph-specific definition occurs here.
+private lemma sumHitTail {Y : Type*} [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
+    [DecidableEq Y] {n : ℕ} (ν : Fin n → Measure Y) [∀ i, IsProbabilityMeasure (ν i)]
+    (B : Finset Y) (s : ℕ) (hi : iIndepFun
+      (fun i (x : Fin n → Y) => if x i ∈ B then (1 : ℕ) else 0) (Measure.pi ν)) :
+    ((Measure.pi ν) {x : Fin n → Y | s ≤ ∑ i, if x i ∈ B then 1 else 0}).toReal =
+      poissonBinomialTail (fun i => (ν i).real (B : Set Y)) s := by
+  let f : Y → ℕ := fun y => if y ∈ B then 1 else 0
+  have hf : Measurable f := Measurable.of_discrete
+  have proj (i : Fin n) : MeasurePreserving (fun x : Fin n → Y => x i) (Measure.pi ν) (ν i) :=
+    measurePreserving_eval ν i
+  have hb (i : Fin n) : IsBernoulliRV (fun x : Fin n → Y => f (x i)) (Measure.pi ν)
+      ((ν i).real (B : Set Y)) :=
+    pullbackBernoulli (proj i) hf (finsetHitLaw (ν i) B)
+  exact measure_le_sum_eq_poissonBinomialTail (μ := Measure.pi ν)
+    (X := fun (i : Fin n) (x : Fin n → Y) => f (x i))
+    (p := fun i => (ν i).real (B : Set Y)) hb hi (fun i => hf.comp (proj i).measurable) s
+
 /-- The actual tail of the number of successful blocks, with one Bernoulli parameter per
 candidate. The assertion includes an empty complement and cutoffs above its size. -/
 theorem countTail (B : Finset (Profile k)) (s : ℕ) :
     (Measure.pi ρ).real {x | s ≤ extensionCount B x} =
       poissonBinomialTail (fun i => (ρ i).real (B : Set _)) s := by
-  let f : Profile k → ℕ := fun b => if b ∈ B then 1 else 0
-  have hf : Measurable f := Measurable.of_discrete
-  have hm (i : Fin m) : Measurable (fun x : Fin m → Profile k => f (x i)) :=
-    hf.comp (measurable_pi_apply i)
-  refine measure_le_sum_eq_poissonBinomialTail (μ := Measure.pi ρ)
-    (X := fun (i : Fin m) (x : Fin m → Profile k) => f (x i))
-    (p := fun i => (ρ i).real (B : Set _)) ?_ (independentHits ρ B) hm s
-  intro i
-  obtain ⟨hp, hlaw⟩ := hitLaw (ρ i) (B : Set _)
-  refine ⟨hp, (hm i).aemeasurable, ?_⟩
-  change (Measure.pi ρ).map (f ∘ fun x : Fin m → Profile k => x i) = _
-  rw [← Measure.map_map hf (evalPreserves ρ i).measurable, (evalPreserves ρ i).map_eq]
-  exact hlaw.map_eq
+  calc _ = ((Measure.pi ρ) {x : Fin m → Profile k |
+            s ≤ ∑ i, if x i ∈ B then 1 else 0}).toReal := rfl
+    _ = _ := sumHitTail ρ B s (independentHits ρ B)
 
 /-- The conditional (block-law) mean is the sum of the candidate acceptance probabilities. -/
 theorem countMean (B : Finset (Profile k)) :
