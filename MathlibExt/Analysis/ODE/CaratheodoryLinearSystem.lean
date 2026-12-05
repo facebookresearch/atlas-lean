@@ -428,6 +428,34 @@ theorem matrix_sSup_norm_sub_le {m n : Type*} [Fintype m] [Fintype n]
   rw [Matrix.linfty_opNorm_eq_opNorm A, Matrix.linfty_opNorm_eq_opNorm B]
   simpa only [matrixOperator] using IsSolution.sSup_norm_sub_le hab hu hv hx hy
 
+/-- **Product rule in integral form.** For real functions `f` and `g` interval integrable on
+`[a, b]` and reals `x₀` and `y₀`, the functions `x t = x₀ + ∫_a^t f` and `y t = y₀ + ∫_a^t g`
+satisfy `x b * y b = x₀ * y₀ + ∫_a^b (f s * y s + x s * g s) ds`. Neither `f` nor `g` need be
+continuous.
+
+Source: standard (integration by parts for absolutely continuous functions). -/
+theorem add_integral_mul_add_integral {f g : ℝ → ℝ} (x₀ y₀ : ℝ)
+    (hf : IntervalIntegrable f volume a b) (hg : IntervalIntegrable g volume a b) :
+    (x₀ + ∫ s in a..b, f s) * (y₀ + ∫ s in a..b, g s) =
+      x₀ * y₀ + ∫ s in a..b, (f s * (y₀ + ∫ r in a..s, g r) + (x₀ + ∫ r in a..s, f r) * g s) := by
+  set x : ℝ → ℝ := fun t ↦ x₀ + ∫ r in a..t, f r with hx
+  set y : ℝ → ℝ := fun t ↦ y₀ + ∫ r in a..t, g r with hy
+  have hxac : AbsolutelyContinuousOnInterval x a b :=
+    ac_const_add x₀ (hf.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
+  have hyac : AbsolutelyContinuousOnInterval y a b :=
+    ac_const_add y₀ (hg.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
+  have h := hxac.integral_deriv_mul_eq_sub hyac
+  have hd : ∀ᵐ t, t ∈ uIoc a b → deriv x t * y t + x t * deriv y t = f t * y t + x t * g t := by
+    filter_upwards [hf.ae_hasDerivAt_integral, hg.ae_hasDerivAt_integral] with t hft hgt ht
+    rw [((hft (uIoc_subset_uIcc ht) a left_mem_uIcc).const_add x₀).deriv,
+      ((hgt (uIoc_subset_uIcc ht) a left_mem_uIcc).const_add y₀).deriv]
+  rw [intervalIntegral.integral_congr_ae hd] at h
+  have hx0 : x a = x₀ := by simp [hx]
+  have hy0 : y a = y₀ := by simp [hy]
+  rw [hx0, hy0] at h
+  change x b * y b = _
+  linarith
+
 section MatrixPropagation
 
 open scoped Matrix.Norms.Operator

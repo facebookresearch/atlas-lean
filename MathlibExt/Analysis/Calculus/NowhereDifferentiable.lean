@@ -204,85 +204,41 @@ private lemma dense_compl_badSet (n k : ℕ) : Dense (badSet n k)ᶜ := by
     have := hη z hz x hxK hzx
     rw [dist_eq_norm] at this
     linarith
-  have hy1K : y₁ ∈ Set.Icc (-((k : ℝ) + 1)) ((k : ℝ) + 1) := by
-    apply hmemK
-    have habsx : |x| ≤ (k : ℝ) := abs_le.mpr ⟨by linarith, hxhi⟩
-    have hle : |y₁| ≤ |x| + Real.pi / M := by
-      change |x + Real.pi / M| ≤ |x| + Real.pi / M
-      calc |x + Real.pi / M| ≤ |x| + |Real.pi / M| := abs_add_le _ _
-        _ = |x| + Real.pi / M := by
-            rw [abs_of_pos (div_pos Real.pi_pos hMpos)]
-    linarith
-  have hy1x : dist y₁ x = Real.pi / M := by
-    change dist (x + Real.pi / M) x = Real.pi / M
-    have eeq : (x + Real.pi / M) - x = Real.pi / M := by ring
-    rw [dist_eq_norm, eeq,
-      Real.norm_of_nonneg (le_of_lt (div_pos Real.pi_pos hMpos))]
-  have hn1 : (n : ℝ) * ‖y₁ - x‖ < δ / 4 := by
-    have e : ‖y₁ - x‖ = Real.pi / M := by
-      change ‖(x + Real.pi / M) - x‖ = Real.pi / M
-      have eeq : (x + Real.pi / M) - x = Real.pi / M := by ring
-      rw [eeq, Real.norm_of_nonneg (le_of_lt (div_pos Real.pi_pos hMpos))]
-    rw [e]; exact hnM
-  have hrel : Real.pi / (2 * M) = (Real.pi / M) / 2 := by ring
-  have hpos2M : (0 : ℝ) < Real.pi / (2 * M) := by
-    rw [hrel]
-    exact div_pos (div_pos Real.pi_pos hMpos) two_pos
-  have hy2K : y₂ ∈ Set.Icc (-((k : ℝ) + 1)) ((k : ℝ) + 1) := by
-    apply hmemK
-    have habsx : |x| ≤ (k : ℝ) := abs_le.mpr ⟨by linarith, hxhi⟩
-    have hle : |y₂| ≤ |x| + Real.pi / M := by
-      have h2M : Real.pi / (2 * M) ≤ Real.pi / M := by
-        rw [hrel]
-        have hpos : 0 ≤ Real.pi / M := le_of_lt (div_pos Real.pi_pos hMpos)
-        linarith
-      change |x + Real.pi / (2 * M)| ≤ |x| + Real.pi / M
-      calc |x + Real.pi / (2 * M)| ≤ |x| + |Real.pi / (2 * M)| := abs_add_le _ _
-        _ = |x| + Real.pi / (2 * M) := by rw [abs_of_pos hpos2M]
-        _ ≤ |x| + Real.pi / M := by linarith
-    linarith
-  have hy2x : dist y₂ x < η := by
-    have ed2 : dist y₂ x = Real.pi / (2 * M) := by
-      change dist (x + Real.pi / (2 * M)) x = Real.pi / (2 * M)
-      have eeq : (x + Real.pi / (2 * M)) - x = Real.pi / (2 * M) := by ring
-      rw [dist_eq_norm, eeq, Real.norm_of_nonneg (le_of_lt hpos2M)]
-    rw [ed2, hrel]
-    have hpos : 0 < Real.pi / M := div_pos Real.pi_pos hMpos
-    linarith
-  have hn2 : (n : ℝ) * ‖y₂ - x‖ < δ / 4 := by
-    have e : ‖y₂ - x‖ = Real.pi / (2 * M) := by
-      change ‖(x + Real.pi / (2 * M)) - x‖ = Real.pi / (2 * M)
-      have eeq : (x + Real.pi / (2 * M)) - x = Real.pi / (2 * M) := by ring
-      rw [eeq, Real.norm_of_nonneg (le_of_lt hpos2M)]
-    rw [e, hrel]
-    have hnn : 0 ≤ (n : ℝ) * (Real.pi / M) :=
-      mul_nonneg (Nat.cast_nonneg _) (le_of_lt (div_pos Real.pi_pos hMpos))
-    linarith
+  -- Any displacement `0 < h ≤ π / M` moves the perturbation `s` by less than `δ / 2`.
+  have hstep : ∀ h : ℝ, 0 < h → h ≤ Real.pi / M → ‖s (x + h) - s x‖ < δ / 2 := by
+    intro h hh hhM
+    have hyK : x + h ∈ Set.Icc (-((k : ℝ) + 1)) ((k : ℝ) + 1) := by
+      apply hmemK
+      have habsx : |x| ≤ (k : ℝ) := abs_le.mpr ⟨by linarith, hxhi⟩
+      calc |x + h| ≤ |x| + |h| := abs_add_le _ _
+        _ = |x| + h := by rw [abs_of_pos hh]
+        _ ≤ (k : ℝ) + 1 := by linarith
+    have hnorm : ‖(x + h) - x‖ = h := by
+      rw [add_sub_cancel_left, Real.norm_of_nonneg hh.le]
+    have hoscy := hosc (x + h) hyK (by rw [dist_eq_norm, hnorm]; linarith)
+    have hn : (n : ℝ) * ‖(x + h) - x‖ < δ / 4 := by
+      rw [hnorm]
+      calc (n : ℝ) * h ≤ (n : ℝ) * (Real.pi / M) :=
+            mul_le_mul_of_nonneg_left hhM (Nat.cast_nonneg _)
+        _ < δ / 4 := hnM
+    have htri : ‖s (x + h) - s x‖
+        ≤ ‖(f + s) (x + h) - (f + s) x‖ + ‖f (x + h) - f x‖ := by
+      have e : s (x + h) - s x = ((f + s) (x + h) - (f + s) x) - (f (x + h) - f x) := by
+        rw [hgadd]; ring
+      rw [e]
+      exact norm_sub_le _ _
+    linarith [hx (x + h)]
   rcases hdich with hcase | hcase
-  · have htri : ‖s y₁ - s x‖ ≤ ‖(f + s) y₁ - (f + s) x‖ + ‖f y₁ - f x‖ := by
-      have e : s y₁ - s x = ((f + s) y₁ - (f + s) x) - (f y₁ - f x) := by
-        rw [hgadd]; ring
-      rw [e]
-      exact norm_sub_le _ _
-    have hbig : δ / 4 ≤ ‖(f + s) y₁ - (f + s) x‖ := by
-      have h1 : δ * (1 / 2) ≤ δ * (2 * |Real.sin θ|) :=
-        mul_le_mul_of_nonneg_left hcase hδ.le
-      have hosc1 := hosc y₁ hy1K (by rw [hy1x]; exact hpiM)
-      linarith [hS1, htri]
-    have hle := hx y₁
-    linarith [hn1]
-  · have htri : ‖s y₂ - s x‖ ≤ ‖(f + s) y₂ - (f + s) x‖ + ‖f y₂ - f x‖ := by
-      have e : s y₂ - s x = ((f + s) y₂ - (f + s) x) - (f y₂ - f x) := by
-        rw [hgadd]; ring
-      rw [e]
-      exact norm_sub_le _ _
-    have hbig : δ / 4 ≤ ‖(f + s) y₂ - (f + s) x‖ := by
-      have h1 : δ * (1 / 2) ≤ δ * |Real.cos θ - Real.sin θ| :=
-        mul_le_mul_of_nonneg_left hcase hδ.le
-      have hosc2 := hosc y₂ hy2K hy2x
-      linarith [hS2, htri]
-    have hle := hx y₂
-    linarith [hn2]
+  · have hjump : ‖s y₁ - s x‖ < δ / 2 := hstep _ (div_pos Real.pi_pos hMpos) le_rfl
+    have h1 : δ * (1 / 2) ≤ δ * (2 * |Real.sin θ|) :=
+      mul_le_mul_of_nonneg_left hcase hδ.le
+    linarith [hS1]
+  · have hjump : ‖s y₂ - s x‖ < δ / 2 :=
+      hstep _ (div_pos Real.pi_pos (by linarith))
+        (div_le_div_of_nonneg_left Real.pi_pos.le hMpos (by linarith))
+    have h1 : δ * (1 / 2) ≤ δ * |Real.cos θ - Real.sin θ| :=
+      mul_le_mul_of_nonneg_left hcase hδ.le
+    linarith [hS2]
 
 /-- A function differentiable at `x` lies in some `badSet`: differentiability
 gives a local Lipschitz bound, boundedness handles the far-field. -/

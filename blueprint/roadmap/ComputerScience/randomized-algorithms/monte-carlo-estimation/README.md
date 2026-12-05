@@ -5,6 +5,7 @@
 - [Proportional stratification at equal sample size and at equal cost](proportional-stratification.md)
 - [Uniform error and regret for selecting the best of finitely many simulated alternatives](uniform-error-bound-for-simulation-optimization.md)
 - [The optimal control-variate coefficient](optimal-control-variate-coefficient.md)
+- [Variance of Latin hypercube sampling](latin-hypercube-sampling-variance.md)
 - [Adjusted](adjusted.md)
 - [Stratification](stratification.md)
 - [Weight](weight.md)

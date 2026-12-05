@@ -201,30 +201,14 @@ theorem eigenvalues_nonneg_of_forall_nonneg_inner {n : ℕ} (hn : Module.finrank
     {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric)
     (hTpos : ∀ x, 0 ≤ RCLike.re (inner (𝕜 := ℂ) x (T x))) (j : Fin n) :
     0 ≤ hT.eigenvalues hn j := by
-  set e := hT.eigenvectorBasis hn j with he_def
-  have he : T e = ((hT.eigenvalues hn j : ℂ)) • e := hT.apply_eigenvectorBasis hn j
-  have hnorm : ‖e‖ = 1 := (hT.eigenvectorBasis hn).orthonormal.norm_eq_one j
-  have h := hTpos e
-  rw [he, inner_smul_right, inner_self_eq_norm_sq_to_K] at h
-  simp only [hnorm, one_pow, RCLike.ofReal_one, mul_one] at h
-  exact h
+  exact eigenvalue_nonneg_of_nonneg (hT.hasEigenvalue_eigenvalues hn j) hTpos
 
 /-- Eigenvalues of a positive definite symmetric operator are positive. -/
 theorem eigenvalues_pos_of_forall_pos_inner {n : ℕ} (hn : Module.finrank ℂ E = n)
     {T : E →ₗ[ℂ] E} (hT : T.IsSymmetric)
     (hTpos : ∀ x, x ≠ 0 → 0 < RCLike.re (inner (𝕜 := ℂ) x (T x))) (j : Fin n) :
     0 < hT.eigenvalues hn j := by
-  set e := hT.eigenvectorBasis hn j with he_def
-  have he : T e = ((hT.eigenvalues hn j : ℂ)) • e := hT.apply_eigenvectorBasis hn j
-  have hnorm : ‖e‖ = 1 := (hT.eigenvectorBasis hn).orthonormal.norm_eq_one j
-  have hne : e ≠ 0 := by
-    intro h0
-    rw [h0, norm_zero] at hnorm
-    exact one_ne_zero hnorm.symm
-  have h := hTpos e hne
-  rw [he, inner_smul_right, inner_self_eq_norm_sq_to_K] at h
-  simp only [hnorm, one_pow, RCLike.ofReal_one, mul_one] at h
-  exact h
+  exact eigenvalue_pos_of_pos (hT.hasEigenvalue_eigenvalues hn j) hTpos
 
 /-- The entropy tangent bound in an arbitrary orthonormal basis. Its diagonal entries
 need not align with the eigenvalues of `S`; `klein_entropy` supplies the aligned

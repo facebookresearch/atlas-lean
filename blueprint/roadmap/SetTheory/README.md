@@ -12,6 +12,7 @@ A first graduate course continues with cofinality ([`Ordinal.cof`](https://githu
 
 ## Contents
 
+- [Number systems](number-systems/README.md)
 - [Cardinal arithmetic and cardinal characteristics](cardinal-arithmetic/README.md)
 - [Large cardinals](large-cardinals/README.md)
 - [Infinitary combinatorics](infinitary-combinatorics/README.md)
