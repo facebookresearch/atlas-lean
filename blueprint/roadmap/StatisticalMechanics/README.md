@@ -2,6 +2,8 @@
 
 Statistical mechanics studies lattice models of interacting spins and bonds through Gibbs measures, partition functions, correlation inequalities, and phase transitions, and dynamics driven out of equilibrium through fluctuation relations.
 
+For a first course, start with the [two-level energy shell](spin-models/binomial-spin-shell.md) to count states at fixed energy. The [one-bond calculation](spin-models/one-bond-canonical-energy.md) then shows what changes when temperature rather than energy is fixed; neither calculation requires the lattice results below.
+
 Most of the subject follows the Ising model from a finite graph to the infinite lattice. On a finite graph the
 [Lee–Yang circle theorem](spin-models/lee-yang-circle-theorem/README.md) puts the zeros of the ferromagnetic partition
 function, as a polynomial in the fugacity $e^{-2\beta h}$ of the external field $h$, on the unit circle, and the
