@@ -2,7 +2,7 @@
 
 A population of $M$ gene copies produces a new generation, then an observer records $n$ copies of that generation. The variance in the recorded frequency has two terms, only one of which disappears as the observer counts more copies.
 
-Let $M,n$ be positive integers and fix an initial count $i\in\{0,\ldots,M\}$ at one biallelic locus. Put $p=i/M$. Let $X$ be the descendant count after one neutral Wright–Fisher step, so $X\sim\mathrm{Bin}(M,p)$. Given $X=j$, observe $n$ independent copies *with replacement* from that generation: $Y\mid X=j\sim\mathrm{Bin}(n,j/M)$. For the resulting joint law, with initial state fixed,
+Let $N,n$ be positive integers. A diploid population of $N$ individuals has $M=2N$ gene copies at one biallelic locus. Fix the initial count $i\in\{0,\ldots,M\}$ and put $p=i/M$. Let $X$ be the descendant count after one neutral Wright–Fisher step, so $X\sim\mathrm{Bin}(M,p)$. Given $X=j$, observe $n$ independent copies *with replacement* from that generation: $Y\mid X=j\sim\mathrm{Bin}(n,j/M)$. For the resulting joint law, with initial state fixed,
 
 $$
 \operatorname{Var}(Y/n)=p(1-p)\left[\frac1M+\frac{1-1/M}{n}\right].
@@ -34,5 +34,5 @@ Take $M=n=4$, $i=2$. With replacement the terms are $1/16$ and $3/64$, giving $7
 
 ## Sources
 
-- [Á. Jónás et al., *Genetics* 204 (2016), 723–735, “Correction for two-step sampling,” equation 6](https://academic.oup.com/genetics/article/204/2/723/6046869). Their two successive binomial draws give variance $p(1-p)C_0$ with $C_0=1/(2S_0)+1/R_0-1/(2S_0R_0)$. Set their first draw size $2S_0=M$ and second size $R_0=n$. Their first count is a sample, not reproduction; the neutral Wright–Fisher row has exactly the same conditional count law. The indicator argument works for any positive integer $M$, not only an even number of copies.
+- [Á. Jónás et al., *Genetics* 204 (2016), 723–735, “Correction for two-step sampling,” equation 6](https://academic.oup.com/genetics/article/204/2/723/6046869). Their two successive binomial draws give variance $p(1-p)C_0$ with $C_0=1/(2S_0)+1/R_0-1/(2S_0R_0)$. Set $S_0=N$ and $R_0=n$, so the first draw has size $2S_0=2N=M$. The paper's first count is a sample, not reproduction; the neutral Wright–Fisher row has the same binomial count law at this size.
 - [Graham Coop, *Population and Quantitative Genetics*, August 2020](https://www.zoology.ubc.ca/~whitlock/bio434/popgen_notes.pdf): §4.1, equations 4.1–4.2 (the reproduction step); Appendix A.2, equations A.22 and A.26–A.29 (variance, conditioning and binomial moments).
