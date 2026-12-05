@@ -50,7 +50,8 @@ PROGRAMS WITHOUT NESTING;
 R. L. Constable, H. B. Hunt III, and S. Sahni, "On the computational complexity of program
 scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031
 (journal version of Cornell report TR 74-201 (1974), which Garey and Johnson cite; NP-hardness
-of equivalence for the Loop 1 language);
+of inequivalence, not of equivalence, for the Loop 1 language, by the report's inequivalence
+reduction, §4, Definition 4.2 and Theorem 4.1);
 D. Tsichritzis, "The equivalence problem of simple programs", Journal of the ACM 17 (1970),
 729-738, doi:10.1145/321607.321621 (membership in NP).
 -/

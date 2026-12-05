@@ -22,7 +22,8 @@ A simple polygon has vertices `v₀, …, v_{n-1}` (`n ≥ 3`) in the real plane
 `[vᵢ, vᵢ₊₁]` (indices mod `n`, `edge`) are nondegenerate and meet only at the common vertex of
 consecutive edges (`IsSimplePolygon`). These are the definitions that the statements of
 `WantedExt.Geometry.SegmentVisibilityShared`, and of the wanted modules built on it, use, moved
-here unchanged (names included) so that their proofs can import them.
+here unchanged (names included) so that their proofs can import them. They repeat, under the
+same names and with the same bodies, the definitions in `OpenConjectures.Geometry.AMR131Problem36`.
 
 Source: S. K. Ghosh and P. P. Goswami, *Unsolved problems in visibility graphs of points, segments
 and polygons* (arXiv:1012.5187), Section 2.
