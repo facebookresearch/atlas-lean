@@ -1,0 +1,736 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# GR(1) games
+-/
+module
+
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import MathlibExt.Order.FixedPoints.WellFoundedGT
+import Mathlib.Basic.Finite.Prod
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Order.OrderIsoNat
+
+/-!
+# GR(1) games
+
+A game structure in the sense of Bloem, Jobstmann, Piterman, Pnueli and Sa'ar has states that pair
+an input valuation, chosen by the environment, with an output valuation, chosen by the system. In
+each step the environment first chooses an input allowed by its transition constraint `ρe`, and
+the system then chooses an output allowed by its transition constraint `ρs`. A finite play is won
+by the system exactly when the environment has no allowed input at its last state, and an
+infinite play is won by the system when it satisfies the winning condition. This file treats the
+generalized reactivity(1) (GR(1)) winning condition
+`⋀ᵢ GF pᵢ → ⋀ⱼ GF qⱼ`.
+
+Main definitions:
+
+* `Cslib.Games.GameStructure`: game structures with initial and transition constraints.
+* `Cslib.Games.GR1Holds`: the GR(1) condition on an infinite sequence of states.
+* `GameStructure.Cpre`: the controllable predecessor.
+* `GameStructure.Strategy`, `Strategy.IsFinitePlay`, `Strategy.IsInfinitePlay`,
+  `Strategy.WinsFrom` and `GameStructure.winningRegion`: strategies with memory, the maximal
+  plays compliant with them, and the states from which the system wins.
+* `GameStructure.gr1Fixpoint`: the nested fixpoint
+  `νZ. ⋀ⱼ μY. ⋁ᵢ νX. ((qⱼ ∧ Cpre Z) ∨ Cpre Y ∨ (¬pᵢ ∧ Cpre X))`.
+
+Main result:
+
+* `GameStructure.winningRegion_eq_gr1Fixpoint`: for a finite game structure with at least one
+  assumption and at least one guarantee, the winning region of the system is the nested fixpoint.
+
+## References
+
+* R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+  designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Sections 2.3, 3.1
+  and 3.2.
+-/
+
+@[expose] public section
+
+namespace Cslib.Games
+
+open Filter
+
+universe u
+
+/-- **Game structure.** A game structure has input valuations $X$, chosen by the environment, and
+output valuations $Y$, chosen by the system; its states are the pairs $(x, y) \in X \times Y$. It
+consists of an initial constraint $\theta_e \subseteq X$ on inputs, an initial constraint
+$\theta_s \subseteq X \times Y$ on states, a transition constraint $\rho_e$ of the environment,
+where $\rho_e(s, x)$ says that the input $x$ is allowed at the state $s$, and a transition
+constraint $\rho_s$ of the system, where $\rho_s(s, x, y)$ says that the output $y$ is allowed at
+the state $s$ after the input $x$. From a state $s$, the environment chooses an allowed input $x$
+and the system then an allowed output $y$, and the next state is $(x, y)$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3, where $X$
+and $Y$ are the sets of valuations of the input variables and of the output variables. -/
+structure GameStructure (X Y : Type u) where
+  /-- The initial constraint `θe` on inputs. -/
+  θe : Set X
+  /-- The initial constraint `θs` on states. -/
+  θs : Set (X × Y)
+  /-- The environment's transition constraint: `ρe s x` when the input `x` is allowed at `s`. -/
+  ρe : X × Y → X → Prop
+  /-- The system's transition constraint: `ρs s x y` when the output `y` is allowed at `s` after
+  the input `x`. -/
+  ρs : X × Y → X → Y → Prop
+
+/-- **GR(1) condition on a sequence of states.** Let $p_1, \dots, p_m$ (the assumptions) and
+$q_1, \dots, q_n$ (the guarantees) be sets of states. An infinite sequence of states
+$s_0, s_1, \dots$ satisfies the GR(1) condition
+$\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\, q_j$ when, if every $p_i$
+contains $s_k$ for infinitely many $k$, then every $q_j$ contains $s_k$ for infinitely many $k$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. -/
+def GR1Holds {σ : Type*} {m n : ℕ} (p : Fin m → Set σ) (q : Fin n → Set σ) (π : ℕ → σ) : Prop :=
+  (∀ i, ∃ᶠ k in atTop, π k ∈ p i) → ∀ j, ∃ᶠ k in atTop, π k ∈ q j
+
+/-! ## Finite iteration of fixed points -/
+
+section Iterate
+
+variable {α : Type*}
+
+private theorem iterate_empty_subset_lfp (f : Set α →o Set α) (k : ℕ) : f^[k] ∅ ⊆ f.lfp := by
+  induction k with
+  | zero => exact Set.empty_subset _
+  | succ k ih => rw [Function.iterate_succ_apply']; exact f.map_le_lfp ih
+
+private theorem exists_mem_iterate_of_mem_lfp [Finite α] (f : Set α →o Set α) {a : α}
+    (h : a ∈ f.lfp) : ∃ k, a ∈ f^[k] ∅ := by
+  obtain ⟨_, k, hk⟩ := OrderHom.lfp_eq_iSup_iterate_of_wellFoundedGT f
+  exact ⟨k, by rw [show (∅ : Set α) = ⊥ from rfl, hk]; exact h⟩
+
+private theorem exists_notMem_iterate_of_notMem_gfp [Finite α] (f : Set α →o Set α) {a : α}
+    (h : a ∉ f.gfp) : ∃ k, a ∉ f^[k] Set.univ := by
+  have hanti : Antitone fun k => f^[k] Set.univ :=
+    antitone_nat_of_succ_le fun k => by
+      rw [Function.iterate_succ_apply]
+      exact f.monotone.iterate k (Set.subset_univ _)
+  obtain ⟨K, hK⟩ := WellFoundedLT.antitone_chain_condition hanti
+  refine ⟨K, fun ha => h (f.le_gfp ?_ ha)⟩
+  have hfix := hK (K + 1) K.le_succ
+  rw [Function.iterate_succ_apply'] at hfix
+  exact hfix.le
+
+end Iterate
+
+/-! ## Shifting the GR(1) condition -/
+
+private theorem frequently_add_iff {P : ℕ → Prop} (k : ℕ) :
+    (∃ᶠ l in atTop, P (l + k)) ↔ ∃ᶠ l in atTop, P l := by
+  simp only [frequently_atTop]
+  refine ⟨fun h a => ?_, fun h a => ?_⟩
+  · obtain ⟨b, hb, hP⟩ := h a
+    exact ⟨b + k, by omega, hP⟩
+  · obtain ⟨b, hb, hP⟩ := h (a + k)
+    exact ⟨b - k, by omega, by rwa [Nat.sub_add_cancel (by omega)]⟩
+
+theorem GR1Holds.of_add {σ : Type*} {m n : ℕ} {p : Fin m → Set σ} {q : Fin n → Set σ}
+    {π : ℕ → σ} (k : ℕ) (h : GR1Holds p q π) : GR1Holds p q fun l => π (l + k) := by
+  intro hp j
+  exact (frequently_add_iff (P := fun l => π l ∈ q j) k).2
+    (h (fun i => (frequently_add_iff (P := fun l => π l ∈ p i) k).1 (hp i)) j)
+
+/-! ## Counters -/
+
+/-- A counter that stays or goes up by one and is unbounded leaves each value from its value at
+time `K` on by an increment at some time `k ≥ K`. -/
+private theorem exists_increment {c : ℕ → ℕ} (hc : ∀ k, c (k + 1) = c k ∨ c (k + 1) = c k + 1)
+    (hunb : ∀ N, ∃ k, N < c k) {K v : ℕ} (hv : c K ≤ v) :
+    ∃ k, K ≤ k ∧ c k = v ∧ c (k + 1) = v + 1 := by
+  have hmono : Monotone c := monotone_nat_of_le_succ fun k => by rcases hc k with h | h <;> omega
+  have hex : ∃ d, v < c (K + d) := by
+    obtain ⟨k, hk⟩ := hunb v
+    refine ⟨k - K, ?_⟩
+    rcases le_or_gt K k with hKk | hKk
+    · rwa [Nat.add_sub_cancel' hKk]
+    · exact absurd (hmono hKk.le) (by omega)
+  classical
+  have hd0 : Nat.find hex ≠ 0 := by
+    intro h0
+    have := Nat.find_spec hex
+    rw [h0, Nat.add_zero] at this
+    omega
+  obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hd0
+  have hlt := Nat.find_spec hex
+  have hle : c (K + d) ≤ v := not_lt.1 (Nat.find_min hex (by omega))
+  rw [hd, Nat.succ_eq_add_one, ← Nat.add_assoc] at hlt
+  rcases hc (K + d) with h | h <;> refine ⟨K + d, by omega, by omega, by omega⟩
+
+namespace GameStructure
+
+variable {X Y : Type u} (G : GameStructure X Y)
+
+/-- **Controllable predecessor of a game structure.** For a set $S$ of states, $\mathrm{Cpre}(S)$
+is the set of states $s$ such that for every input $x$ allowed by $\rho_e$ at $s$ there is an
+output $y$ allowed by $\rho_s$ at $s$ after $x$ with $(x, y) \in S$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.1 (the
+operator written there as a circled $1$). -/
+def Cpre (S : Set (X × Y)) : Set (X × Y) :=
+  {s | ∀ x, G.ρe s x → ∃ y, G.ρs s x y ∧ (x, y) ∈ S}
+
+theorem cpre_mono : Monotone G.Cpre := fun _ _ h _ hs x hx =>
+  let ⟨y, hy, hyS⟩ := hs x hx
+  ⟨y, hy, h hyS⟩
+
+/-- **Strategy of the system.** A strategy of the system with memory domain $M$ consists of an
+initial memory value $m_0 \in M$ and a partial function $f$ that, given a memory value $m$, a
+state $s$ and an input $x$, may give a new memory value $m'$ and an output $y$, written
+$f(m, s, x) = (m', y)$; whenever $x$ is allowed at $s$ and $f(m, s, x) = (m', y)$, the output $y$
+is allowed at $s$ after $x$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
+structure Strategy (M : Type u) where
+  /-- The initial memory value. -/
+  init : M
+  /-- The partial move function `f(m, s, x) = (m', y)`. -/
+  move : M → X × Y → X → Option (M × Y)
+  /-- Outputs given at allowed inputs are allowed. -/
+  legal : ∀ {m s x m' y}, G.ρe s x → move m s x = some (m', y) → G.ρs s x y
+
+variable {G} {M : Type u} (f : G.Strategy M)
+
+namespace Strategy
+
+/-- Step `i` of the states `π` with memory values `μ` follows `f`: the input of `π (i + 1)` is
+allowed at `π i`, and `f` answers it at memory `μ i` with the memory `μ (i + 1)` and the output
+of `π (i + 1)`. -/
+def Moves (μ : ℕ → M) (π : ℕ → X × Y) (i : ℕ) : Prop :=
+  G.ρe (π i) (π (i + 1)).1 ∧ f.move (μ i) (π i) (π (i + 1)).1 = some (μ (i + 1), (π (i + 1)).2)
+
+/-- **Infinite play compliant with a strategy.** Let $f$ be a strategy of the system with initial
+memory value $m_0$ in a game structure. An infinite sequence of states $s_0, s_1, \dots$ is an
+infinite $f$-compliant play from a state $s$ if $s_0 = s$ and there are memory values
+$m_0, m_1, \dots$, starting with the initial one, such that for every $k$ the input of $s_{k+1}$
+is allowed at $s_k$ and $f(m_k, s_k, x_{k+1}) = (m_{k+1}, y_{k+1})$, where
+$s_{k+1} = (x_{k+1}, y_{k+1})$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
+def IsInfinitePlay (s : X × Y) (π : ℕ → X × Y) : Prop :=
+  π 0 = s ∧ ∃ μ : ℕ → M, μ 0 = f.init ∧ ∀ i, f.Moves μ π i
+
+/-- **Finite play compliant with a strategy.** Let $f$ be a strategy of the system with initial
+memory value $m_0$ in a game structure, and let $k$ be a natural number. A sequence of states
+$s_0, \dots, s_k$ (the first $k + 1$ values of $\pi$) is a finite $f$-compliant play from a state
+$s$ if $s_0 = s$, there are memory values $m_0, \dots, m_k$, starting with the initial one, such
+that for every $l < k$ the input of $s_{l+1}$ is allowed at $s_l$ and
+$f(m_l, s_l, x_{l+1}) = (m_{l+1}, y_{l+1})$, where $s_{l+1} = (x_{l+1}, y_{l+1})$, and the play
+cannot go on at $s_k$: either no input is allowed at $s_k$, or the environment chooses an input
+allowed at $s_k$ that $f$ does not answer at $(m_k, s_k)$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3 (plays are
+maximal sequences). -/
+def IsFinitePlay (s : X × Y) (k : ℕ) (π : ℕ → X × Y) : Prop :=
+  π 0 = s ∧ ∃ μ : ℕ → M, μ 0 = f.init ∧ (∀ i < k, f.Moves μ π i) ∧
+    ((∀ x, ¬ G.ρe (π k) x) ∨ ∃ x, G.ρe (π k) x ∧ f.move (μ k) (π k) x = none)
+
+variable {m n : ℕ} (p : Fin m → Set (X × Y)) (q : Fin n → Set (X × Y))
+
+/-- **Winning strategy of the system in a GR(1) game.** Let $p_1, \dots, p_m$ and
+$q_1, \dots, q_n$ be sets of states. A strategy $f$ of the system wins from a state $s$ for the
+GR(1) condition $\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\, q_j$ when every
+$f$-compliant play from $s$ is won by the system: every finite one ends at a state where no input
+is allowed, and every infinite one satisfies the GR(1) condition.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Sections 2.3 and 3.2. -/
+def WinsFrom (s : X × Y) : Prop :=
+  (∀ k π, f.IsFinitePlay s k π → ∀ x, ¬ G.ρe (π k) x) ∧
+    ∀ π, f.IsInfinitePlay s π → GR1Holds p q π
+
+end Strategy
+
+variable (G) {m n : ℕ} (p : Fin m → Set (X × Y)) (q : Fin n → Set (X × Y))
+
+/-- **Winning region of the system in a GR(1) game.** Let $p_1, \dots, p_m$ and
+$q_1, \dots, q_n$ be sets of states of a game structure. The winning region of the system for the
+GR(1) condition $\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\, q_j$ is the set of
+states $s$ from which some strategy of the system, with some memory domain, wins.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3 (the set
+written there as $W_s$). -/
+def winningRegion : Set (X × Y) :=
+  {s | ∃ (M : Type u) (f : G.Strategy M), f.WinsFrom p q s}
+
+/-! ## The nested fixpoint -/
+
+-- The innermost operator `X ↦ B ∪ (Pᶜ ∩ Cpre X)`.
+def innerStep (B P : Set (X × Y)) : Set (X × Y) →o Set (X × Y) where
+  toFun S := B ∪ (Pᶜ ∩ G.Cpre S)
+  monotone' _ _ h := Set.union_subset_union_right _
+    (Set.inter_subset_inter_right _ (G.cpre_mono h))
+
+-- The middle operator `Y ↦ ⋃ᵢ νX. ((qⱼ ∩ Cpre Z) ∪ Cpre Y ∪ (pᵢᶜ ∩ Cpre X))`.
+def middleStep (Z : Set (X × Y)) (j : Fin n) : Set (X × Y) →o Set (X × Y) where
+  toFun S := ⋃ i, OrderHom.gfp (G.innerStep (q j ∩ G.Cpre Z ∪ G.Cpre S) (p i))
+  monotone' _ _ h := Set.iUnion_mono fun _ => OrderHom.gfp.monotone fun _ =>
+    Set.union_subset_union_left _ (Set.union_subset_union_right _ (G.cpre_mono h))
+
+-- The outer operator `Z ↦ ⋂ⱼ μY. ⋃ᵢ νX. ((qⱼ ∩ Cpre Z) ∪ Cpre Y ∪ (pᵢᶜ ∩ Cpre X))`.
+def outerStep : Set (X × Y) →o Set (X × Y) where
+  toFun Z := ⋂ j, OrderHom.lfp (G.middleStep p q Z j)
+  monotone' _ _ h := Set.iInter_mono fun _ => OrderHom.lfp.monotone fun _ =>
+    Set.iUnion_mono fun _ => OrderHom.gfp.monotone fun _ =>
+      Set.union_subset_union_left _
+        (Set.union_subset_union_left _ (Set.inter_subset_inter_right _ (G.cpre_mono h)))
+
+/-- **GR(1) nested fixpoint.** Let $p_1, \dots, p_m$ and $q_1, \dots, q_n$ be sets of states of a
+game structure. The GR(1) nested fixpoint is the set of states
+$$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap
+\mathrm{Cpre}(Z)) \cup \mathrm{Cpre}(Y) \cup (p_i^{c} \cap \mathrm{Cpre}(X))\bigr),$$
+where $\mathrm{Cpre}$ is the controllable predecessor, $\mu$ and $\nu$ are the least and greatest
+fixed points of monotone maps on sets of states, and $p_i^{c}$ is the complement of $p_i$.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2 (Equation
+(3), with a single variable $Z$ as in its Figure 1). -/
+def gr1Fixpoint : Set (X × Y) :=
+  OrderHom.gfp (G.outerStep p q)
+
+/-! ## Histories and continuations -/
+
+namespace Strategy
+
+variable {G} {M : Type u} (f : G.Strategy M)
+
+/-- A finite history of `k` moves compliant with `f` from `s`, with memory values `μ`. -/
+def Reaches (s : X × Y) (k : ℕ) (π : ℕ → X × Y) (μ : ℕ → M) : Prop :=
+  π 0 = s ∧ μ 0 = f.init ∧ ∀ i < k, f.Moves μ π i
+
+/-- The strategy `f` started with memory value `m`. -/
+def withInit (m : M) : G.Strategy M where
+  init := m
+  move := f.move
+  legal := f.legal
+
+variable {f}
+
+theorem Reaches.zero (s : X × Y) : f.Reaches s 0 (fun _ => s) (fun _ => f.init) :=
+  ⟨rfl, rfl, fun _ h => absurd h (Nat.not_lt_zero _)⟩
+
+theorem Reaches.snoc {s : X × Y} {k : ℕ} {π : ℕ → X × Y} {μ : ℕ → M} (h : f.Reaches s k π μ)
+    {x : X} {m' : M} {y : Y} (hx : G.ρe (π k) x) (hmove : f.move (μ k) (π k) x = some (m', y)) :
+    f.Reaches s (k + 1) (Function.update π (k + 1) (x, y)) (Function.update μ (k + 1) m') := by
+  refine ⟨?_, ?_, fun i hi => ?_⟩
+  · rw [Function.update_of_ne (by omega)]; exact h.1
+  · rw [Function.update_of_ne (by omega)]; exact h.2.1
+  · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
+    · have h1 : i ≠ k + 1 := by omega
+      have h2 : i + 1 ≠ k + 1 := by omega
+      simp only [Moves, Function.update_of_ne h1, Function.update_of_ne h2]
+      exact h.2.2 i hi
+    · simp only [Moves, Function.update_self, Function.update_of_ne (Nat.succ_ne_self i).symm]
+      exact ⟨hx, hmove⟩
+
+variable {m n : ℕ} {p : Fin m → Set (X × Y)} {q : Fin n → Set (X × Y)}
+
+/-- A winning strategy answers every allowed input along its histories. -/
+theorem WinsFrom.exists_move {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : ℕ → X × Y}
+    {μ : ℕ → M} (h : f.Reaches s k π μ) {x : X} (hx : G.ρe (π k) x) :
+    ∃ m' y, f.move (μ k) (π k) x = some (m', y) := by
+  cases hm : f.move (μ k) (π k) x with
+  | none => exact absurd hx (hf.1 k π ⟨h.1, μ, h.2.1, h.2.2, Or.inr ⟨x, hx, hm⟩⟩ x)
+  | some r => exact ⟨r.1, r.2, rfl⟩
+
+/-- Gluing a history of `k` moves with a continuation from its last configuration. -/
+private def glue {β : Type*} (a b : ℕ → β) (k : ℕ) (l : ℕ) : β :=
+  if l < k then a l else b (l - k)
+
+private theorem glue_add {β : Type*} (a b : ℕ → β) (k l : ℕ) : glue a b k (k + l) = b l := by
+  simp [glue]
+
+private theorem moves_glue {s : X × Y} {k : ℕ} {π : ℕ → X × Y} {μ : ℕ → M}
+    (h : f.Reaches s k π μ) {π' : ℕ → X × Y} {μ' : ℕ → M} (h0 : π' 0 = π k) (h0' : μ' 0 = μ k)
+    (i : ℕ) (hi : i < k ∨ (f.withInit (μ k)).Moves μ' π' (i - k)) :
+    f.Moves (glue μ μ' k) (glue π π' k) i := by
+  by_cases hik : i < k
+  · rcases Nat.lt_or_ge (i + 1) k with h1 | h1
+    · simpa [Moves, glue, hik, h1] using h.2.2 i hik
+    · have hk : i + 1 = k := by omega
+      have := h.2.2 i hik
+      simp only [Moves] at this ⊢
+      rw [hk] at this
+      simp only [glue, hik, hk, lt_irrefl, ite_true, ite_false, Nat.sub_self, h0, h0']
+      exact this
+  · have hm := hi.resolve_left hik
+    have e1 : ¬ (i < k) := hik
+    have e2 : ¬ (i + 1 < k) := by omega
+    have e3 : i + 1 - k = i - k + 1 := by omega
+    simp only [Moves, glue, e1, e2, ite_false, e3]
+    exact hm
+
+/-- A strategy that wins from `s` wins, from the last configuration of each of its histories, when
+started there. -/
+theorem WinsFrom.withInit {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : ℕ → X × Y}
+    {μ : ℕ → M} (h : f.Reaches s k π μ) : (f.withInit (μ k)).WinsFrom p q (π k) := by
+  refine ⟨fun k' π' ⟨h0, μ', h0', hmoves, hstop⟩ => ?_, fun π' ⟨h0, μ', h0', hmoves⟩ => ?_⟩
+  · have hplay : f.IsFinitePlay s (k + k') (glue π π' k) := by
+      refine ⟨?_, glue μ μ' k, ?_, fun i hi => moves_glue h h0 h0' i ?_, ?_⟩
+      · rcases Nat.eq_zero_or_pos k with rfl | hk
+        · simpa [glue, h.1] using h0.trans h.1
+        · simpa [glue, hk] using h.1
+      · rcases Nat.eq_zero_or_pos k with rfl | hk
+        · simpa [glue, h.2.1] using h0'.trans h.2.1
+        · simpa [glue, hk] using h.2.1
+      · by_cases hik : i < k
+        · exact Or.inl hik
+        · exact Or.inr (hmoves (i - k) (by omega))
+      · rw [glue_add, glue_add]
+        exact hstop
+    have := hf.1 _ _ hplay
+    rwa [glue_add] at this
+  · have hplay : f.IsInfinitePlay s (glue π π' k) := by
+      refine ⟨?_, glue μ μ' k, ?_, fun i => moves_glue h h0 h0' i ?_⟩
+      · rcases Nat.eq_zero_or_pos k with rfl | hk
+        · simpa [glue, h.1] using h0.trans h.1
+        · simpa [glue, hk] using h.1
+      · rcases Nat.eq_zero_or_pos k with rfl | hk
+        · simpa [glue, h.2.1] using h0'.trans h.2.1
+        · simpa [glue, hk] using h.2.1
+      · by_cases hik : i < k
+        · exact Or.inl hik
+        · exact Or.inr (hmoves (i - k))
+    have := (hf.2 _ hplay).of_add k
+    simpa [Nat.add_comm, glue_add] using this
+
+end Strategy
+
+/-! ## Soundness: the system wins from the nested fixpoint -/
+
+section Soundness
+
+-- The `r`-th approximation `Y_r` of the least fixed point `μY` for the guarantee `j`.
+private def ystage (Z : Set (X × Y)) (j : Fin n) (r : ℕ) : Set (X × Y) :=
+  (G.middleStep p q Z j)^[r] ∅
+
+-- The greatest fixed points `νX` whose union is `Y_(r+1)`.
+private def xset (Z : Set (X × Y)) (j : Fin n) (r : ℕ) (i : Fin m) : Set (X × Y) :=
+  OrderHom.gfp (G.innerStep (q j ∩ G.Cpre Z ∪ G.Cpre (G.ystage p q Z j r)) (p i))
+
+private theorem ystage_succ (Z : Set (X × Y)) (j : Fin n) (r : ℕ) :
+    G.ystage p q Z j (r + 1) = ⋃ i, G.xset p q Z j r i := by
+  simp only [ystage, Function.iterate_succ_apply']
+  rfl
+
+private theorem ystage_subset_lfp (Z : Set (X × Y)) (j : Fin n) (r : ℕ) :
+    G.ystage p q Z j r ⊆ OrderHom.lfp (G.middleStep p q Z j) :=
+  iterate_empty_subset_lfp _ r
+
+private theorem xset_subset_ystage (Z : Set (X × Y)) (j : Fin n) (r : ℕ) (i : Fin m) :
+    G.xset p q Z j r i ⊆ G.ystage p q Z j (r + 1) := by
+  rw [ystage_succ]
+  exact Set.subset_iUnion (G.xset p q Z j r) i
+
+private theorem xset_eq (Z : Set (X × Y)) (j : Fin n) (r : ℕ) (i : Fin m) :
+    G.xset p q Z j r i = (q j ∩ G.Cpre Z ∪ G.Cpre (G.ystage p q Z j r)) ∪
+      ((p i)ᶜ ∩ G.Cpre (G.xset p q Z j r i)) :=
+  ((G.innerStep _ (p i)).map_gfp).symm
+
+-- `s` lies in the inner set with index `k`, read as the pair `(k / m, k % m)`.
+private def HasIdx (hm : 0 < m) (Z : Set (X × Y)) (j : Fin n) (s : X × Y) (k : ℕ) : Prop :=
+  s ∈ G.xset p q Z j (k / m) ⟨k % m, Nat.mod_lt k hm⟩
+
+open Classical in
+-- The least index of `s`, or `0` if it has none.
+private noncomputable def idx (hm : 0 < m) (Z : Set (X × Y)) (j : Fin n) (s : X × Y) : ℕ :=
+  if hk : ∃ k, G.HasIdx p q hm Z j s k then Nat.find hk else 0
+
+private theorem hasIdx_of_mem_lfp [Finite X] [Finite Y] (hm : 0 < m) {Z : Set (X × Y)} {j : Fin n}
+    {s : X × Y} (hs : s ∈ OrderHom.lfp (G.middleStep p q Z j)) : ∃ k, G.HasIdx p q hm Z j s k := by
+  obtain ⟨r, hr⟩ := exists_mem_iterate_of_mem_lfp _ hs
+  cases r with
+  | zero => exact absurd hr (Set.notMem_empty s)
+  | succ r =>
+    have hr' : s ∈ G.ystage p q Z j (r + 1) := hr
+    rw [ystage_succ, Set.mem_iUnion] at hr'
+    obtain ⟨i, hi⟩ := hr'
+    refine ⟨r * m + i, ?_⟩
+    have h1 : (r * m + i) / m = r := by
+      rw [Nat.add_comm, Nat.add_mul_div_right _ _ hm, Nat.div_eq_of_lt i.2, Nat.zero_add]
+    have h2 : (⟨(r * m + i) % m, Nat.mod_lt _ hm⟩ : Fin m) = i := by
+      ext
+      simp [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt i.2]
+    simp only [HasIdx, h1, h2]
+    exact hi
+
+private theorem hasIdx_idx [Finite X] [Finite Y] (hm : 0 < m) {Z : Set (X × Y)} {j : Fin n}
+    {s : X × Y} (hs : s ∈ OrderHom.lfp (G.middleStep p q Z j)) :
+    G.HasIdx p q hm Z j s (G.idx p q hm Z j s) := by
+  classical
+  have hk := G.hasIdx_of_mem_lfp p q hm hs
+  rw [idx, dite_eq_left hk]
+  exact Nat.find_spec hk
+
+private theorem idx_le {hm : 0 < m} {Z : Set (X × Y)} {j : Fin n} {s : X × Y} {k : ℕ}
+    (h : G.HasIdx p q hm Z j s k) : G.idx p q hm Z j s ≤ k := by
+  classical
+  have hk : ∃ k, G.HasIdx p q hm Z j s k := ⟨k, h⟩
+  rw [idx, dite_eq_left hk]
+  exact Nat.find_min' hk h
+
+private theorem idx_lt_of_mem_ystage (hm : 0 < m) {Z : Set (X × Y)} {j : Fin n} {s t : X × Y}
+    (ht : t ∈ G.ystage p q Z j (G.idx p q hm Z j s / m)) :
+    G.idx p q hm Z j t < G.idx p q hm Z j s := by
+  have key : ∀ r, r = G.idx p q hm Z j s / m → t ∈ G.ystage p q Z j r →
+      G.idx p q hm Z j t < G.idx p q hm Z j s := by
+    intro r hr ht
+    cases r with
+    | zero => exact absurd ht (Set.notMem_empty t)
+    | succ r =>
+      rw [ystage_succ, Set.mem_iUnion] at ht
+      obtain ⟨i, hi⟩ := ht
+      have h1 : (r * m + i) / m = r := by
+        rw [Nat.add_comm, Nat.add_mul_div_right _ _ hm, Nat.div_eq_of_lt i.2, Nat.zero_add]
+      have h2 : (⟨(r * m + i) % m, Nat.mod_lt _ hm⟩ : Fin m) = i := by
+        ext
+        simp [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt i.2]
+      have hle : G.idx p q hm Z j t ≤ r * m + i :=
+        G.idx_le p q (by simp only [HasIdx, h1, h2]; exact hi)
+      have hdiv := Nat.div_mul_le_self (G.idx p q hm Z j s) m
+      rw [← hr, Nat.succ_mul] at hdiv
+      have := i.2
+      omega
+  exact key _ rfl ht
+
+-- The current guarantee read off the memory counter.
+private def gIdx (hn : 0 < n) (c : ℕ) : Fin n := ⟨c % n, Nat.mod_lt c hn⟩
+
+open Classical in
+-- The set the system's move leads into from `s` with counter `c`.
+private noncomputable def target (hm : 0 < m) (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ)
+    (s : X × Y) : Set (X × Y) :=
+  if s ∈ q (gIdx hn c) ∩ G.Cpre Z then Z
+  else if s ∈ G.Cpre (G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)) then
+    G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)
+  else G.xset p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m)
+    ⟨G.idx p q hm Z (gIdx hn c) s % m, Nat.mod_lt _ hm⟩
+
+open Classical in
+-- The counter after the move: it goes up exactly when the guarantee is reached.
+private noncomputable def newMem (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ) (s : X × Y) : ℕ :=
+  if s ∈ q (gIdx hn c) ∩ G.Cpre Z then c + 1 else c
+
+open Classical in
+-- The system's strategy: a counter whose value modulo `n` is the guarantee pursued.
+private noncomputable def gr1Strategy (hm : 0 < m) (hn : 0 < n) (Z : Set (X × Y)) :
+    G.Strategy (ULift.{u} ℕ) where
+  init := ⟨0⟩
+  move c s x :=
+    if h : ∃ y, G.ρs s x y ∧ (x, y) ∈ G.target p q hm hn Z c.down s then
+      some (⟨G.newMem q hn Z c.down s⟩, h.choose)
+    else none
+  legal {c s x m' y} _ hmove := by
+    split_ifs at hmove with h
+    simp only [Option.some.injEq, Prod.mk.injEq] at hmove
+    rw [← hmove.2]
+    exact h.choose_spec.1
+
+private theorem gr1Strategy_move {hm : 0 < m} {hn : 0 < n} {Z : Set (X × Y)} {c : ULift.{u} ℕ}
+    {s : X × Y} {x : X} {c' : ULift.{u} ℕ} {y : Y}
+    (h : (G.gr1Strategy p q hm hn Z).move c s x = some (c', y)) :
+    (x, y) ∈ G.target p q hm hn Z c.down s ∧ c'.down = G.newMem q hn Z c.down s := by
+  simp only [gr1Strategy] at h
+  split_ifs at h with h'
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  rw [← h.1, ← h.2]
+  exact ⟨h'.choose_spec.2, rfl⟩
+
+private theorem newMem_eq (hn : 0 < n) (Z : Set (X × Y)) (c : ℕ) (s : X × Y) :
+    G.newMem q hn Z c s = c ∨ G.newMem q hn Z c s = c + 1 := by
+  unfold newMem
+  split_ifs <;> simp
+
+private theorem mem_cpre_target [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
+    {Z : Set (X × Y)} (hZ : Z ⊆ G.outerStep p q Z) {c : ℕ} {s : X × Y}
+    (hs : s ∈ OrderHom.lfp (G.middleStep p q Z (gIdx hn c))) :
+    s ∈ G.Cpre (G.target p q hm hn Z c s) ∧ G.target p q hm hn Z c s ⊆
+      OrderHom.lfp (G.middleStep p q Z (gIdx hn (G.newMem q hn Z c s))) := by
+  classical
+  by_cases hA : s ∈ q (gIdx hn c) ∩ G.Cpre Z
+  · have ht : G.target p q hm hn Z c s = Z := ite_eq_left hA
+    have hc : G.newMem q hn Z c s = c + 1 := ite_eq_left hA
+    rw [ht, hc]
+    exact ⟨hA.2, fun t ht' => Set.mem_iInter.1 (hZ ht') _⟩
+  · have hc : G.newMem q hn Z c s = c := ite_eq_right hA
+    rw [hc]
+    have hmem := G.hasIdx_idx p q hm hs
+    simp only [HasIdx] at hmem
+    rw [xset_eq] at hmem
+    by_cases hB : s ∈ G.Cpre (G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m))
+    · have ht : G.target p q hm hn Z c s =
+          G.ystage p q Z (gIdx hn c) (G.idx p q hm Z (gIdx hn c) s / m) := by
+        rw [target, ite_eq_right hA, ite_eq_left hB]
+      rw [ht]
+      exact ⟨hB, G.ystage_subset_lfp p q _ _ _⟩
+    · have ht : G.target p q hm hn Z c s = G.xset p q Z (gIdx hn c)
+          (G.idx p q hm Z (gIdx hn c) s / m) ⟨G.idx p q hm Z (gIdx hn c) s % m, Nat.mod_lt _ hm⟩ := by
+        rw [target, ite_eq_right hA, ite_eq_right hB]
+      rw [ht]
+      refine ⟨?_, (G.xset_subset_ystage p q _ _ _ _).trans (G.ystage_subset_lfp p q _ _ _)⟩
+      rcases hmem with (hA' | hB') | hC
+      · exact absurd hA' hA
+      · exact absurd hB' hB
+      · exact hC.2
+
+-- Along a history of the strategy, each state lies in the least fixed point `μY` of the
+-- guarantee that its counter pursues.
+private theorem gr1Strategy_inv [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
+    {Z : Set (X × Y)} (hZ : Z ⊆ G.outerStep p q Z) {s : X × Y} (hs : s ∈ Z) {k : ℕ}
+    {π : ℕ → X × Y} {μ : ℕ → ULift.{u} ℕ} (h : (G.gr1Strategy p q hm hn Z).Reaches s k π μ) :
+    ∀ l ≤ k, π l ∈ OrderHom.lfp (G.middleStep p q Z (gIdx hn (μ l).down)) := by
+  intro l hl
+  induction l with
+  | zero =>
+    rw [h.1, h.2.1]
+    exact Set.mem_iInter.1 (hZ hs) _
+  | succ l ih =>
+    have hmv := h.2.2 l (by omega)
+    obtain ⟨hmem, hc⟩ := G.gr1Strategy_move p q hmv.2
+    rw [hc]
+    exact (G.mem_cpre_target p q hm hn hZ (ih (by omega))).2 hmem
+
+private theorem gr1Strategy_move_isSome [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
+    {Z : Set (X × Y)} (hZ : Z ⊆ G.outerStep p q Z) {c : ULift.{u} ℕ} {s : X × Y}
+    (hs : s ∈ OrderHom.lfp (G.middleStep p q Z (gIdx hn c.down))) {x : X} (hx : G.ρe s x) :
+    ∃ r, (G.gr1Strategy p q hm hn Z).move c s x = some r := by
+  obtain ⟨y, hy, hyt⟩ := (G.mem_cpre_target p q hm hn hZ hs).1 x hx
+  have h : ∃ y, G.ρs s x y ∧ (x, y) ∈ G.target p q hm hn Z c.down s := ⟨y, hy, hyt⟩
+  exact ⟨_, dite_eq_left h⟩
+
+private theorem winsFrom_gr1Strategy [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
+    {Z : Set (X × Y)} (hZ : Z ⊆ G.outerStep p q Z) {s : X × Y} (hs : s ∈ Z) :
+    (G.gr1Strategy p q hm hn Z).WinsFrom p q s := by
+  refine ⟨fun k π ⟨h0, μ, hμ0, hmoves, hstop⟩ x hx => ?_, fun π ⟨h0, μ, hμ0, hmoves⟩ => ?_⟩
+  · have hinv := G.gr1Strategy_inv p q hm hn hZ hs ⟨h0, hμ0, hmoves⟩ k le_rfl
+    rcases hstop with hno | ⟨x', hx', hnone⟩
+    · exact hno x hx
+    · obtain ⟨r, hr⟩ := G.gr1Strategy_move_isSome p q hm hn hZ hinv hx'
+      rw [hr] at hnone
+      cases hnone
+  · have hinv : ∀ l, π l ∈ OrderHom.lfp (G.middleStep p q Z (gIdx hn (μ l).down)) := fun l =>
+      G.gr1Strategy_inv p q hm hn hZ hs ⟨h0, hμ0, fun i _ => hmoves i⟩ l le_rfl
+    have hstep : ∀ l, π (l + 1) ∈ G.target p q hm hn Z (μ l).down (π l) ∧
+        (μ (l + 1)).down = G.newMem q hn Z (μ l).down (π l) := fun l =>
+      G.gr1Strategy_move p q (hmoves l).2
+    set c : ℕ → ℕ := fun l => (μ l).down with hcdef
+    have hc : ∀ l, c (l + 1) = c l ∨ c (l + 1) = c l + 1 := fun l => by
+      simp only [hcdef]
+      rw [(hstep l).2]
+      exact G.newMem_eq q hn Z _ _
+    by_cases hunb : ∀ N, ∃ l, N < c l
+    · intro _ j
+      rw [frequently_atTop]
+      intro K
+      obtain ⟨l, hKl, hcl, hcl1⟩ := exists_increment hc hunb (K := K) (v := n * c K + j)
+        ((Nat.le_mul_of_pos_left _ hn).trans (Nat.le_add_right _ _))
+      refine ⟨l, hKl, ?_⟩
+      have hnew : G.newMem q hn Z (c l) (π l) = c l + 1 := by
+        rw [← (hstep l).2]
+        exact hcl1.trans (by rw [hcl])
+      have hA : π l ∈ q (gIdx hn (c l)) ∩ G.Cpre Z := by
+        by_contra hA
+        have : G.newMem q hn Z (c l) (π l) = c l := ite_eq_right hA
+        omega
+      have hj : gIdx hn (c l) = j := by
+        ext
+        simp [gIdx, hcl, Nat.mod_eq_of_lt j.2]
+      rw [hj] at hA
+      exact hA.1
+    · push Not at hunb
+      obtain ⟨N, hN⟩ := hunb
+      have hanti : Antitone fun l => N - c l :=
+        antitone_nat_of_succ_le fun l => by rcases hc l with h | h <;> omega
+      obtain ⟨K, hK⟩ := WellFoundedLT.antitone_chain_condition hanti
+      have hconst : ∀ l, K ≤ l → c l = c K := fun l hl => by
+        have h1 := hK l hl
+        have h2 := hN l
+        have h3 := hN K
+        omega
+      set j := gIdx hn (c K) with hjdef
+      have hnA : ∀ l, K ≤ l → π l ∉ q j ∩ G.Cpre Z := by
+        intro l hl hA
+        have hA' : π l ∈ q (gIdx hn (c l)) ∩ G.Cpre Z := by rw [hconst l hl]; exact hA
+        have h1 : G.newMem q hn Z (c l) (π l) = c l + 1 := ite_eq_left hA'
+        have h2 := (hstep l).2
+        have h3 := hconst (l + 1) (by omega)
+        have h4 := hconst l hl
+        simp only [hcdef] at h1 h3 h4
+        omega
+      have hcK : ∀ l, (μ (K + l)).down = c K := fun l => hconst (K + l) (by omega)
+      have hinvK : ∀ l, π (K + l) ∈ OrderHom.lfp (G.middleStep p q Z j) := fun l => by
+        have := hinv (K + l)
+        rwa [hcK l] at this
+      set e : ℕ → ℕ := fun l => G.idx p q hm Z j (π (K + l)) with hedef
+      have he : ∀ l, e (l + 1) ≤ e l ∧
+          (π (K + l) ∈ G.Cpre (G.ystage p q Z j (e l / m)) → e (l + 1) < e l) := by
+        intro l
+        have hA := hnA (K + l) (by omega)
+        have hmem := (hstep (K + l)).1
+        rw [hcK l] at hmem
+        by_cases hB : π (K + l) ∈ G.Cpre (G.ystage p q Z j (e l / m))
+        · have ht : G.target p q hm hn Z (c K) (π (K + l)) = G.ystage p q Z j (e l / m) := by
+            rw [target, ite_eq_right hA, ite_eq_left hB]
+          rw [ht] at hmem
+          have hlt := G.idx_lt_of_mem_ystage p q hm hmem
+          exact ⟨hlt.le, fun _ => hlt⟩
+        · have ht : G.target p q hm hn Z (c K) (π (K + l)) =
+              G.xset p q Z j (e l / m) ⟨e l % m, Nat.mod_lt _ hm⟩ := by
+            rw [target, ite_eq_right hA, ite_eq_right hB]
+          rw [ht] at hmem
+          exact ⟨G.idx_le p q hmem, fun h => absurd h hB⟩
+      have heanti : Antitone e := antitone_nat_of_succ_le fun l => (he l).1
+      obtain ⟨L0, hL0⟩ := WellFoundedLT.antitone_chain_condition heanti
+      have hnotp : ∀ l, L0 ≤ l → π (K + l) ∉ p ⟨e L0 % m, Nat.mod_lt _ hm⟩ := by
+        intro l hl hp
+        have heq : e (l + 1) = e l := by
+          have h1 := hL0 (l + 1) (by omega)
+          have h2 := hL0 l hl
+          omega
+        have hnB : π (K + l) ∉ G.Cpre (G.ystage p q Z j (e l / m)) := fun hB => by
+          have := (he l).2 hB
+          omega
+        have hmem := G.hasIdx_idx p q hm (hinvK l)
+        simp only [HasIdx] at hmem
+        rw [xset_eq] at hmem
+        rcases hmem with (hA' | hB') | hC
+        · exact hnA (K + l) (by omega) hA'
+        · exact hnB hB'
+        · have hel : e l = e L0 := (hL0 l hl).symm
+          apply hC.1
+          have hfin : (⟨G.idx p q hm Z j (π (K + l)) % m, Nat.mod_lt _ hm⟩ : Fin m) =
+              ⟨e L0 % m, Nat.mod_lt _ hm⟩ := by
+            ext
+            simp only
+            rw [← hel]
+          rw [hfin]
+          exact hp
+      intro hp
+      exfalso
+      have hfreq := hp ⟨e L0 % m, Nat.mod_lt _ hm⟩
+      rw [frequently_atTop] at hfreq
+      obtain ⟨l, hl, hpl⟩ := hfreq (K + L0)
+      refine hnotp (l - K) (by omega) ?_
+      rwa [Nat.add_sub_cancel' (by omega)]
+
+end Soundness
+
+end GameStructure
+
+end Cslib.Games
