@@ -166,7 +166,8 @@ private theorem fieldOf_congr (P : Params G) {r₁ r₂ : (G ⊕ G → ℝ) → 
 /-- **Rate of change of a group size.** For parameters `P`, a prevalence map `r`, a state `x`
 and a group `j`, the susceptible and infected entries of `fieldOf P r x` add up to
 `P.recruit j - P.mu * groupSize x j - P.delta j * x (Sum.inl j)`, that is
-`N_j' = Π_j - μ N_j - δ_j I_j`. -/
+`N_j' = Π_j - μ N_j - δ_j I_j` with `Π_j = P.recruit j`, `μ = P.mu`, `δ_j = P.delta j`,
+`N_j = groupSize x j` and `I_j = x (Sum.inl j)`. -/
 theorem fieldOf_inr_add_inl (P : Params G) (r : (G ⊕ G → ℝ) → G → ℝ) (x : G ⊕ G → ℝ) (j : G) :
     fieldOf P r x (Sum.inr j) + fieldOf P r x (Sum.inl j) =
       P.recruit j - P.mu * groupSize x j - P.delta j * x (Sum.inl j) := by
@@ -175,7 +176,7 @@ theorem fieldOf_inr_add_inl (P : Params G) (r : (G ⊕ G → ℝ) → G → ℝ)
 
 /-! ### Smooth regularization of the standard incidence -/
 
-/-- A smooth denominator, equal to `y` for `y ≥ κ` and at least `κ / 2`. -/
+/-- A smooth denominator: for `0 < κ` it is positive, and it equals `y` for `y ≥ κ`. -/
 private noncomputable def smoothDenom (κ y : ℝ) : ℝ :=
   κ / 2 + (y - κ / 2) * Real.smoothTransition (2 * y / κ - 1)
 
@@ -398,7 +399,7 @@ recruitment and disease-induced death rates, a nonnegative transmission matrix a
 at most `1`. Let `x` be a solution of system (2) on `[t₀, ∞)` along which every group is nonempty,
 with every entry of `x t₀` nonnegative. Then for every `η > 0`, eventually (as `t → ∞`)
 `totalPop (x t) ≤ (∑_j P.recruit j) / P.mu + η`. The attraction is asymptotic: no entry time
-into `Ω` is claimed. -/
+into `Omega P` is claimed. -/
 theorem eventually_totalPop_le {P : Params G} (hμ : 0 < P.mu) (hPi : ∀ j, 0 ≤ P.recruit j)
     (hδ : ∀ j, 0 ≤ P.delta j) (hB : ∀ j m, 0 ≤ P.contact j m) (hε : ∀ j, P.prep j ≤ 1)
     {x : ℝ → G ⊕ G → ℝ} {t₀ : ℝ} (hx : ∀ t ∈ Ici t₀, HasDerivAt x (field P (x t)) t)
@@ -825,7 +826,7 @@ theorem dfe_unstable [DecidableEq G] [Nonempty G] {P : Params G} (hμ : 0 < P.mu
 
 /-- **Prevalence of the limiting system.** For parameters `P`, a state `x` and a group `m`,
 `x (Sum.inl m) / (P.recruit m / P.mu)`, the prevalence with the group size fixed at its limit
-`N_m⁰ = Π_m / μ`. -/
+`P.recruit m / P.mu`. -/
 noncomputable def limitPrevalence (P : Params G) (x : G ⊕ G → ℝ) (m : G) : ℝ :=
   x (Sum.inl m) / (P.recruit m / P.mu)
 

@@ -24,8 +24,8 @@ Concrete checks of `Domains.Biology.Epidemiology.MultigroupHIVPrEP`:
 * the four-group network matrix with distinct parameters, entry by entry;
 * membership in `Ω` and `Ω*`, including the boundary state `𝓔₀`, with one state failing each
   condition;
-* one group with `ℝ_c = 3` and one with `ℝ_c = 1/2`, with Theorem 2.2 and Theorem B.1
-  instantiated.
+* one group with `ℝ_c = 3`, one with `ℝ_c = 1/2` and one without disease-induced death with
+  `ℝ_c = 3/4`, with Theorem 2.2 and Theorem B.1 instantiated.
 -/
 
 @[expose] public section

@@ -23,7 +23,7 @@ Concrete checks of `Domains.Biology.Epidemiology.PrEPSpilloverSensitivity`:
   infected `(29, 31)`, susceptibles `(37, 41)` and a sensitivity with entries `(43, 47)` for the
   susceptibles and `(53, 59)` for the infected;
 * membership in `nonemptyGroups`, including a state with an empty group;
-* the forward sensitivity of an affine solution family;
+* the forward sensitivity of an affine family;
 * the number needed to treat for a quadratic cumulative incidence (`-5/4`), its first-order
   limit for a linear one, and the integration-by-parts identity for `g t = t`.
 -/
@@ -91,7 +91,7 @@ example : ((X₀, 1 / 2) : (Fin 2 ⊕ Fin 2 → ℝ) × ℝ) ∈ nonemptyGroups 
 example : ((Sum.elim ![1, 0] ![-1, 2], 0) : (Fin 2 ⊕ Fin 2 → ℝ) × ℝ) ∉ nonemptyGroups :=
   fun h => h 0 (by norm_num [groupSize])
 
-/-- **An affine solution family.** `θ (t, z) = (z.1 + z.2 • v, z.2)` for a fixed state `v`. -/
+/-- **An affine family.** `θ (t, z) = (z.1 + z.2 • v, z.2)` for a fixed state `v`. -/
 noncomputable def θv (v : Fin 2 ⊕ Fin 2 → ℝ) (q : ℝ × ((Fin 2 ⊕ Fin 2 → ℝ) × ℝ)) :
     (Fin 2 ⊕ Fin 2 → ℝ) × ℝ :=
   (q.2.1 + q.2.2 • v, q.2.2)
