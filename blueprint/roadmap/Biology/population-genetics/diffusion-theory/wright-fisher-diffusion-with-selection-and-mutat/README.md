@@ -46,3 +46,20 @@
 - [Wright–Fisher diffusion under strong selection](wright-fisher-diffusion-under-strong-selection/README.md)
 - [Wright–Fisher graph model](wright-fisher-graph-model/README.md)
 - [Logistic branching processes with selection](logistic-branching-processes-with-selection/README.md)
+- [Stationary law of the multi-allele diffusion with diploid selection](diploid-selection-potential.md)
+- [Reversibility and the Dirichlet form of the Wright–Fisher diffusion](reversibility-and-dirichlet-form.md)
+- [Small-mutation limits of stationary laws](small-mutation-limits.md)
+
+## The frequency diffusion of two-type logistic branching with equal offspring variances
+
+- [Equal offspring variances give the Wright–Fisher diffusion with selection and mutation](gillespie-wright-fisher-generator-eq-sel.md)
+- [Dual Generator one zero](dual-generator-one-zero.md)
+
+## Sample frequency spectrum of a two-state marker under selection–mutation balance
+
+- [Stationary law under selection–mutation balance](selection-mutation-stationary-law.md)
+- [Selection–mutation sample frequency spectrum, closed form](selection-mutation-spectrum.md)
+
+## Gillespie–Wright–Fisher limit of the two-type logistic branching process
+
+- [Gillespie–Wright–Fisher limit of the two-type logistic branching process](tendsto-in-distribution-frequency-path.md)

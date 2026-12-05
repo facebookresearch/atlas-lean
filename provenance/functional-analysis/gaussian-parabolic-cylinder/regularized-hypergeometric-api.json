@@ -1,0 +1,20 @@
+{
+  "path": "MathlibExt/Analysis/SpecialFunctions/RegularizedHypergeometric.lean",
+  "library": "MathlibExt",
+  "exported_sha256": "b5b8ec8f0d376776af7a2c0aace0b6f478c3fd8e0e67cd84e79cfc05cbb05e95",
+  "exported_lines": 69,
+  "original_source_basis": {
+    "path": "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/Basic.lean",
+    "sha256": "a4d843b545583c4f18c0f4e3cf0be18c14b47b841d5cf49244b09467f488d04c",
+    "manifest": "provenance/functional-analysis/gaussian-parabolic-cylinder/source/source-snapshot/manifest.txt",
+    "snapshot_file": "part-0001.txt",
+    "snapshot_line": 3
+  },
+  "derivation": [
+    "The singleton coefficient identity is extracted from the current Basic API.",
+    "The general HasSum theorem for complex parameter multisets with a.card≤b.card follows from the pinned regularized-series infinite-radius theorem.",
+    "The previous singleton HasSum header remains a corollary."
+  ],
+  "original_archive_file_count": 8,
+  "mathlib_source": "Mathlib/Analysis/SpecialFunctions/RegularizedHypergeometric.lean"
+}
