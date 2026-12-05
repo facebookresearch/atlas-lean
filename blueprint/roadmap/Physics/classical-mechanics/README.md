@@ -16,6 +16,7 @@ structures are under Elasticity and structural mechanics.
 
 - [Robot kinematics](robot-kinematics/README.md)
 - [Robot dynamics and control](robot-dynamics-and-control/README.md)
+- [Mathematics of mechatronics](mechatronics/README.md)
 - [Grasping and contact](grasping-and-contact/README.md)
 - [Hamiltonian and Lagrangian mechanics](hamiltonian-and-lagrangian-mechanics/README.md)
 - [Special relativity](special-relativity/README.md)
