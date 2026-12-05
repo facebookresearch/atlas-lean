@@ -35,4 +35,6 @@
 
 - [Uniform rarity of large pinned distance fibers](rare-rich-pinned-distance-pairs.md)
 
+- [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
+
 - [Power saving over the four-thirds planar unit-distance bound](power-saving-unit-distance-bound.md)
