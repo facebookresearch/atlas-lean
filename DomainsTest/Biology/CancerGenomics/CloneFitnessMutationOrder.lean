@@ -24,6 +24,7 @@ namespace DomainsTest.Biology.CancerGenomics.CloneFitnessMutationOrder
 
 open Domains.Biology.CancerGenomics.CloneFitnessMutationOrder
 open Domains.Biology.CancerGenomics.PoissonMutationTreeLikelihood (MutationTree)
+open ProbabilityTheory (multinomialReal)
 
 @[expose] public section
 
@@ -180,8 +181,8 @@ example : birth (1 / 3 : ℝ) (1 : Fin 2) 0 ![3 / 4, 1 / 4] = ![1 / 2, 1 / 4] :=
 
 /-! ### Likelihood factors -/
 
-example : abundanceLikelihood ![1, 2] ![1 / 3, 2 / 3] = 4 / 9 := by
-  simp [abundanceLikelihood, Nat.multinomial_univ_two, Fin.prod_univ_two]
+example : multinomialReal 3 ![1 / 3, 2 / 3] ![1, 2] = 4 / 9 := by
+  simp [multinomialReal, Fin.sum_univ_two, Nat.multinomial_univ_two, Fin.prod_univ_two]
   norm_num
 
 example : rateLikelihood 1 2 ![1, 3] = exp (-(1 / 2)) / (8 * π) := by
@@ -200,6 +201,14 @@ example : rateLikelihood 1 2 ![1, 3] = exp (-(1 / 2)) / (8 * π) := by
 
 example : timeLikelihood ![1 / 2] ![2] = 2 * exp (-2) := by
   simp [timeLikelihood, ProbabilityTheory.poissonMeasure_real_singleton]
+  norm_num
+  ring
+
+/-- Two spacings: the time likelihood is the product `P{1; 1} * P{2; 2}` of the two Poisson
+probabilities, not their sum. -/
+example : timeLikelihood ![1, 1 / 2] ![1, 2] = 2 * exp (-3) := by
+  rw [show (-3 : ℝ) = -1 + -2 by norm_num, exp_add]
+  simp [timeLikelihood, Fin.prod_univ_two, ProbabilityTheory.poissonMeasure_real_singleton]
   norm_num
   ring
 
@@ -260,6 +269,86 @@ example : sampledState chain fit (1 / 3) (eventTime 2 1) (samplingTime 2 2) [1, 
   field_simp
   ring
 
+/-! ### A trajectory on the fork with three events (Eqs. (2), (3), (4) and (13)) -/
+
+/-- Fitnesses `0`, `1`, `0`, `0` on the fork. -/
+noncomputable def forkFit : Fin 4 → ℝ := ![0, 1, 0, 0]
+
+/-- The normal clone alone on the fork, at time `0`. -/
+noncomputable def forkStart : (Fin 4 → ℝ) × ℝ := (Pi.single 0 1, 0)
+
+/-- Sums over the four nodes of the fork. -/
+theorem sum4 (f : Fin (3 + 1) → ℝ) : ∑ x, f x = f 0 + f 1 + f 2 + f 3 := Fin.sum_univ_four f
+
+/-- The first event, clone `2` at time `0`. -/
+theorem forkStep_one :
+    step fork forkFit (1 / 3) (eventTime 2 forkOrder) forkStart 2 = (![2 / 3, 0, 1 / 3, 0], 0) := by
+  ext k
+  · fin_cases k <;> norm_num [step, forkStart, birth, flow, eventTime, forkOrder, fork,
+      Equiv.swap_apply_right]
+  · norm_num [step, eventTime, forkOrder, Equiv.swap_apply_right]
+
+/-- The second event, clone `1` at time `1 / 2`; clones `0` and `2` have fitness `0`, so the flow
+leaves the state unchanged before the birth. -/
+theorem forkStep_two :
+    step fork forkFit (1 / 3) (eventTime 2 forkOrder) (![2 / 3, 0, 1 / 3, 0], 0) 1 =
+      (![4 / 9, 2 / 9, 1 / 3, 0], 1 / 2) := by
+  ext k
+  · fin_cases k <;> norm_num [step, birth, flow, eventTime, forkOrder, fork, forkFit, sum4,
+      Equiv.swap_apply_left]
+  · norm_num [step, eventTime, forkOrder, Equiv.swap_apply_left]
+
+/-- **Elapsed time between events.** At the third event (clone `3`, born from `1`, at time `1`),
+clone `1` has grown for the time `1 - 1 / 2` since the second event, not for the time `1`. -/
+theorem mutationLikelihood_fork :
+    mutationLikelihood fork forkFit (1 / 3) (eventTime 2 forkOrder) [2, 1, 3] forkStart =
+      2 / 3 * (2 * exp (1 / 2) / (7 + 2 * exp (1 / 2))) := by
+  have he := exp_pos (1 / 2 : ℝ)
+  rw [mutationLikelihood, mutationLikelihood, mutationLikelihood, mutationLikelihood,
+    forkStep_one, forkStep_two]
+  norm_num [forkStart, flow, eventTime, forkOrder, fork, forkFit, sum4,
+    Equiv.swap_apply_right, Equiv.swap_apply_left,
+    Equiv.swap_apply_of_ne_of_ne (show (3 : Fin 4) ≠ 1 by decide) (show (3 : Fin 4) ≠ 2 by decide)]
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  ring
+
+/-- The third event, clone `3` born from `1` at time `1`. -/
+theorem forkStep_three :
+    step fork forkFit (1 / 3) (eventTime 2 forkOrder) (![4 / 9, 2 / 9, 1 / 3, 0], 1 / 2) 3 =
+      (![4 / (7 + 2 * exp (1 / 2)), 2 / 3 * (2 * exp (1 / 2) / (7 + 2 * exp (1 / 2))),
+        3 / (7 + 2 * exp (1 / 2)), 1 / 3 * (2 * exp (1 / 2) / (7 + 2 * exp (1 / 2)))], 1) := by
+  have he := exp_pos (1 / 2 : ℝ)
+  ext k
+  · fin_cases k <;> norm_num [step, birth, flow, eventTime, forkOrder, fork, forkFit, sum4,
+      Equiv.swap_apply_of_ne_of_ne (show (3 : Fin 4) ≠ 1 by decide)
+        (show (3 : Fin 4) ≠ 2 by decide)] <;>
+      rw [div_eq_div_iff (by positivity) (by positivity)] <;> ring
+  · norm_num [step, eventTime, forkOrder, Equiv.swap_apply_of_ne_of_ne
+      (show (3 : Fin 4) ≠ 1 by decide) (show (3 : Fin 4) ≠ 2 by decide)]
+
+/-- **Elapsed time in the state.** Sampled at `samplingTime 3 2 = 3 / 2`, clone `3` holds the share
+below; each stretch of the flow runs for the time since the previous event. -/
+example : sampledState fork forkFit (1 / 3) (eventTime 2 forkOrder) (samplingTime 3 2) [2, 1, 3]
+    forkStart 3 = 2 * exp (1 / 2) / (21 + 4 * exp (1 / 2) ^ 2 + 2 * exp (1 / 2)) := by
+  have he := exp_pos (1 / 2 : ℝ)
+  rw [sampledState, run, List.foldl_cons, List.foldl_cons, List.foldl_cons, List.foldl_nil,
+    forkStep_one, forkStep_two, forkStep_three]
+  norm_num [flow, forkFit, samplingTime, sum4]
+  have h7 : 7 + 2 * exp (1 / 2) ≠ 0 := by positivity
+  field_simp
+  ring
+
+example : mutationLogLik fork forkFit (1 / 3) (eventTime 2 forkOrder) [2, 1, 3] forkStart =
+    log (2 / 3) + log (2 * exp (1 / 2) / (7 + 2 * exp (1 / 2))) := by
+  have he := exp_pos (1 / 2 : ℝ)
+  rw [mutationLogLik, mutationLogLik, mutationLogLik, mutationLogLik, forkStep_one, forkStep_two]
+  norm_num [forkStart, flow, eventTime, forkOrder, fork, forkFit, sum4,
+    Equiv.swap_apply_right, Equiv.swap_apply_left,
+    Equiv.swap_apply_of_ne_of_ne (show (3 : Fin 4) ≠ 1 by decide) (show (3 : Fin 4) ≠ 2 by decide)]
+  congr 1
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  ring
+
 /-! ### Likelihoods on the chain with zero fitnesses (Eqs. (4) and (6)) -/
 
 theorem step_one_zero :
@@ -288,8 +377,10 @@ theorem sampledState_zero :
   funext k
   fin_cases k <;> norm_num [flow, sum3]
 
-theorem abundance_zero : abundanceLikelihood ![1, 1, 0] ![2 / 3, 2 / 9, 1 / 9] = 8 / 27 := by
-  simp [abundanceLikelihood, Nat.multinomial_univ_three, Fin.prod_univ_three]
+theorem abundance_zero :
+    multinomialReal (∑ k, (![1, 1, 0] : Fin (2 + 1) → ℕ) k) ![2 / 3, 2 / 9, 1 / 9] ![1, 1, 0] =
+      8 / 27 := by
+  simp [multinomialReal, Nat.multinomial_univ_three, Fin.prod_univ_three]
   norm_num
 
 /-- The likelihood multiplies the time and rate factors by the mutation factor `1 / 3` and the

@@ -11,6 +11,7 @@ module
 public import Domains.Biology.CancerGenomics.PoissonMutationTreeLikelihood
 public import Domains.Biology.Dynamics.Replicator
 public import MathlibExt.Analysis.Convex.StdSimplexWeights
+public import MathlibExt.Probability.Distributions.Multinomial
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Distributions.Poisson.Basic
@@ -42,9 +43,9 @@ ignoring the jumps of the abundances at later events.
 * `step`, `run`, `sampledState`: the piecewise trajectory of Eqs. (2)–(3) along a list of
   events; `orderedEvents μ` lists the events in the order `μ`, and `laterBirths` counts the
   events after a given one that are born from a given clone.
-* `timeLikelihood`, `rateLikelihood`, `mutationLikelihood`, `abundanceLikelihood`: the four
-  factors of the likelihood `likelihood` (Eq. (4)); `partialLikelihood` (Eq. (6));
-  `mutationLogLik` (Eq. (13)).
+* `timeLikelihood`, `rateLikelihood`, `mutationLikelihood` and the multinomial mass
+  `ProbabilityTheory.multinomialReal` of the counts: the four factors of the likelihood
+  `likelihood` (Eq. (4)); `partialLikelihood` (Eq. (6)); `mutationLogLik` (Eq. (13)).
 * `correctedFitness`: Eq. (8) with the factors that the jumps contribute.
 
 ## Main results
@@ -59,7 +60,7 @@ ignoring the jumps of the abundances at later events.
   iff the fitnesses are those of Eq. (8); `fitness_parent_sub` is Eq. (12).
 * `share_eq_iff_eq_div_sum`: on a tree, the share conditions (9) hold iff the abundances are
   the normalized counts.
-* `rateLikelihood_le`, `abundanceLikelihood_le`, `timeLikelihood_le` and
+* `rateLikelihood_le`, `multinomialReal_le_div_sum`, `timeLikelihood_le` and
   `partialLikelihood_le`: the factors of Eq. (6) at their maxima.
 * `sampledState_div`: the exact ratios at sampling; `share_sampledState_step_eq_twoCloneShare`:
   Eq. (11) is exact when no later event is born from the pair; `orderedShare_eq_div_iff` and
@@ -74,7 +75,7 @@ ignoring the jumps of the abundances at later events.
   spacings of Eq. (7) are therefore the source's heuristic, and the time likelihood here takes
   integer spacings.
 * The source says that the multinomial factor is largest at `x_i(t_{n+1}) = a_i`; for counts
-  `a` the maximum is at `a_i / ∑ a` (`abundanceLikelihood_le`).
+  `a` the maximum is at `a_i / ∑ a` (`multinomialReal_le_div_sum`).
 * Proposition 1 ignores the jumps of `x_i` and `x_{p_i}` at the later births from `i` or
   `p_i`. With the jumps, the argument of the logarithm in Eq. (12) gains the factor
   `(1 - ε) ^ c_i / (1 - ε) ^ c_{p_i}`, where `c_j` counts those births (`laterBirths`,
@@ -95,6 +96,7 @@ ignoring the jumps of the abundances at later events.
 @[expose] public section
 
 open Real Finset MathlibExt.Biology.Dynamics.Replicator
+open ProbabilityTheory (multinomialReal multinomialReal_nonneg)
 
 namespace Domains.Biology.CancerGenomics.CloneFitnessMutationOrder
 
@@ -745,33 +747,28 @@ theorem twoCloneShare_eq_iff_eq_fitness {ε θ : ℝ} (hε0 : 0 < ε) (hε1 : ε
 
 /-! ## Abundance likelihood and the share conditions (Eq. (9)) -/
 
-/-- **Abundance likelihood.** For a finite clone type, observed counts `a` and abundances `x`,
-the multinomial likelihood `Nat.multinomial univ a * ∏ k, x k ^ a k` of the counts `a` under
-the cell probabilities `x`.
-
-Source: Skums, Tsyvina and Zelikovsky, Bioinformatics 35 (2019) i398–i407, Eq. (4). -/
-noncomputable def abundanceLikelihood {ι : Type*} [Fintype ι] (a : ι → ℕ) (x : ι → ℝ) : ℝ :=
-  (Nat.multinomial univ a : ℝ) * ∏ k, x k ^ a k
-
-/-- For a finite clone type, counts `a` and abundances `x` with `0 ≤ x k` for every `k`,
-`0 ≤ abundanceLikelihood a x`. -/
-theorem abundanceLikelihood_nonneg {ι : Type*} [Fintype ι] (a : ι → ℕ) {x : ι → ℝ}
-    (hx : ∀ k, 0 ≤ x k) : 0 ≤ abundanceLikelihood a x :=
-  mul_nonneg (Nat.cast_nonneg _) (prod_nonneg fun k _ => pow_nonneg (hx k) _)
+/-- For a finite clone type, counts `a` and abundances `x`, the multinomial mass of the counts at
+their own total is `multinomialReal (∑ k, a k) x a = Nat.multinomial univ a * ∏ k, x k ^ a k`. -/
+private theorem multinomialReal_sum_self {ι : Type*} [Fintype ι] (a : ι → ℕ) (x : ι → ℝ) :
+    multinomialReal (∑ k, a k) x a = (Nat.multinomial univ a : ℝ) * ∏ k, x k ^ a k := by
+  rw [multinomialReal, ite_eq_left rfl]
 
 /-- **Maximum of the abundance likelihood.** For a finite clone type, counts `a` with
-`0 < ∑ k, a k` and abundances `x` with `0 ≤ x k` for every `k` and `∑ k, x k = 1`,
-`abundanceLikelihood a x ≤ abundanceLikelihood a fun k => a k / ∑ l, a l`.
+`0 < ∑ k, a k` and abundances `x` with `0 ≤ x k` for every `k` and `∑ k, x k = 1`, the
+multinomial mass of the counts satisfies `multinomialReal (∑ k, a k) x a ≤
+multinomialReal (∑ k, a k) (fun k => a k / ∑ l, a l) a`.
 
 Source: Skums, Tsyvina and Zelikovsky, Bioinformatics 35 (2019) i398–i407, proof of Proposition 1
 (derived: the source writes `x_i = a_i`). -/
-theorem abundanceLikelihood_le {ι : Type*} [Fintype ι] (a : ι → ℕ) (ha : 0 < ∑ k, a k)
+theorem multinomialReal_le_div_sum {ι : Type*} [Fintype ι] (a : ι → ℕ) (ha : 0 < ∑ k, a k)
     {x : ι → ℝ} (hx0 : ∀ k, 0 ≤ x k) (hx1 : ∑ k, x k = 1) :
-    abundanceLikelihood a x ≤ abundanceLikelihood a fun k => (a k : ℝ) / ∑ l, (a l : ℝ) := by
+    multinomialReal (∑ k, a k) x a ≤
+      multinomialReal (∑ k, a k) (fun k => (a k : ℝ) / ∑ l, (a l : ℝ)) a := by
   have hpos : 0 < ∑ l, (a l : ℝ) := by exact_mod_cast ha
   have h := Convexity.StdSimplex.prod_rpow_le_prod_rpow_normalizeWeights
     (a := fun k => (a k : ℝ)) (fun _ => Nat.cast_nonneg _) hx0 hx1
   simp only [Real.rpow_natCast, Convexity.StdSimplex.normalizeWeights_of_pos hpos] at h
+  rw [multinomialReal_sum_self, multinomialReal_sum_self]
   exact mul_le_mul_of_nonneg_left h (Nat.cast_nonneg _)
 
 /-- **The share conditions (Eq. (9)).** For a mutation tree `T`, abundances `a` and `x` with
@@ -1402,25 +1399,25 @@ theorem orderedShare_eq_div_iff {ε θ : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (h
 /-- **Likelihood (Eq. (4)).** For a mutation tree `T`, fitnesses `F`, `ε, θ, ν : ℝ`, a list `L`
 of events, event times `t`, a sampling time `τ`, rates `Θ : Fin n → ℝ`, spacings
 `d : Fin n → ℕ` and counts `a`: the product of `timeLikelihood Θ d`, `rateLikelihood θ ν Θ`,
-`mutationLikelihood T F ε t L (Pi.single 0 1, 0)` and
-`abundanceLikelihood a (sampledState T F ε t τ L (Pi.single 0 1, 0))`.
+`mutationLikelihood T F ε t L (Pi.single 0 1, 0)` and the multinomial mass
+`multinomialReal (∑ k, a k) (sampledState T F ε t τ L (Pi.single 0 1, 0)) a`.
 
 Source: Skums, Tsyvina and Zelikovsky, Bioinformatics 35 (2019) i398–i407, Eq. (4). -/
 noncomputable def likelihood (ε θ ν : ℝ) (L : List (Fin (n + 1))) (τ : ℝ) (Θ : Fin n → ℝ)
     (d : Fin n → ℕ) (a : Fin (n + 1) → ℕ) : ℝ :=
   timeLikelihood Θ d * rateLikelihood θ ν Θ * mutationLikelihood T F ε t L (Pi.single 0 1, 0) *
-    abundanceLikelihood a (sampledState T F ε t τ L (Pi.single 0 1, 0))
+    multinomialReal (∑ k, a k) (sampledState T F ε t τ L (Pi.single 0 1, 0)) a
 
 /-- **Partial likelihood (Eq. (6)).** For a mutation tree `T`, fitnesses `F`, `ε, θ, ν : ℝ`, a
 list `L` of events, event times `t`, a sampling time `τ`, rates `Θ : Fin n → ℝ`, spacings
 `d : Fin n → ℕ` and counts `a`: the product of `timeLikelihood Θ d`, `rateLikelihood θ ν Θ` and
-`abundanceLikelihood a (sampledState T F ε t τ L (Pi.single 0 1, 0))`.
+the multinomial mass `multinomialReal (∑ k, a k) (sampledState T F ε t τ L (Pi.single 0 1, 0)) a`.
 
 Source: Skums, Tsyvina and Zelikovsky, Bioinformatics 35 (2019) i398–i407, Eq. (6). -/
 noncomputable def partialLikelihood (ε θ ν : ℝ) (L : List (Fin (n + 1))) (τ : ℝ)
     (Θ : Fin n → ℝ) (d : Fin n → ℕ) (a : Fin (n + 1) → ℕ) : ℝ :=
   timeLikelihood Θ d * rateLikelihood θ ν Θ *
-    abundanceLikelihood a (sampledState T F ε t τ L (Pi.single 0 1, 0))
+    multinomialReal (∑ k, a k) (sampledState T F ε t τ L (Pi.single 0 1, 0)) a
 
 /-- For a mutation tree `T`, fitnesses `F`, `ε, θ, ν : ℝ`, a list `L`, event times `t`, a
 sampling time `τ`, rates `Θ`, spacings `d` and counts `a`, `likelihood T F t ε θ ν L τ Θ d a`
@@ -1439,7 +1436,7 @@ fitnesses `F`, `ε` with `0 ≤ ε < 1`, `θ, ν : ℝ`, a list `L` of events wi
 `t`, a sampling time `τ`, rates `Θ`, spacings `d` and counts `a` with `0 < ∑ k, a k`:
 `partialLikelihood T F t ε θ ν L τ Θ d a` is at most the product of
 `timeLikelihood Θ fun j => ⌊((1 / Θ j).toNNReal : ℝ)⌋₊`, `rateLikelihood θ ν fun _ => θ` and
-`abundanceLikelihood a fun k => a k / ∑ l, a l`.
+`multinomialReal (∑ k, a k) (fun k => a k / ∑ l, a l) a`.
 
 Source: Skums, Tsyvina and Zelikovsky, Bioinformatics 35 (2019) i398–i407, Eq. (6) and the proof
 of Proposition 1 (derived correction). -/
@@ -1449,7 +1446,7 @@ theorem partialLikelihood_le {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (θ ν
     partialLikelihood T F t ε θ ν L τ Θ d a ≤
       timeLikelihood Θ (fun j => ⌊((1 / Θ j).toNNReal : ℝ)⌋₊) *
         rateLikelihood θ ν (fun _ : Fin n => θ) *
-          abundanceLikelihood a fun k => (a k : ℝ) / ∑ l, (a l : ℝ) := by
+          multinomialReal (∑ k, a k) (fun k => (a k : ℝ) / ∑ l, (a l : ℝ)) a := by
   have hδ : ∀ m, 0 ≤ (Pi.single 0 1 : Fin (n + 1) → ℝ) m := fun m => by
     by_cases hm : m = 0 <;> simp [hm]
   have hy0 := run_nonneg T F t hε0 hε1.le L hδ 0
@@ -1460,7 +1457,7 @@ theorem partialLikelihood_le {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) (θ ν
   rw [partialLikelihood]
   refine mul_le_mul (mul_le_mul (timeLikelihood_le Θ d) (rateLikelihood_le θ ν Θ)
     (rateLikelihood_nonneg θ ν Θ) (timeLikelihood_nonneg _ _))
-    (abundanceLikelihood_le a ha hs0 hs1) (abundanceLikelihood_nonneg a hs0)
+    (multinomialReal_le_div_sum a ha hs0 hs1) (multinomialReal_nonneg hs0 a)
     (mul_nonneg (timeLikelihood_nonneg _ _) (rateLikelihood_nonneg θ ν _))
 
 /-- **Corrected fitness.** For `ε, θ : ℝ`, a mutation tree `T`, a permutation `μ` of the nodes,
