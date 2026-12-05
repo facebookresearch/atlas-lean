@@ -49,6 +49,7 @@ into detail.
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
+- [Genes and Environment](teaching/genes-and-environment.md): an undergraduate course on four observed risks and a graduate course on how their contrasts change with the target population and exposure recording.
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [Taxonomy of disease](teaching/disease-taxonomy.md): undergraduate episode counts, graduate crosswalks and held-out subtype comparisons, with a reuse and gap ledger.
 - [Upper-division seismology and inverse geophysics](teaching/seismology-and-inverse-geophysics.md): follow an elastic wave to an arrival pick and test what two travel times can resolve.
