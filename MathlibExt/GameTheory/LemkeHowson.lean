@@ -42,6 +42,8 @@ bimatrix game is the two-player case of Nash's theorem, proved from Brouwer's th
   game `(A, B)`.
 * `bilinPayoff_eq_left`, `bilinPayoff_eq_right`: the expected payoff as a weighted average of
   pure row or pure column payoffs, respectively.
+* `bilinPayoff_add_const`, `isBimatrixNash_add_const_iff`: a constant shift adds that constant to
+  the expected payoff; shifting each player's matrix separately preserves the equilibria.
 * `isBimatrixNash_iff_forall_pure_deviation_le`: pure deviations suffice to check equilibrium.
 * `bestResponses₁`, `bestResponses₂`, `IsNondegenerate`: pure best responses and
   nondegenerate games.
@@ -1170,10 +1172,20 @@ end Nash
 
 section Shift
 
-private lemma bilinPayoff_add_const (C : M → N → ℝ) (c : ℝ) (x : StdSimplex ℝ M)
+/-- **Expected payoffs under a constant shift.** Adding `c` to every entry of a payoff matrix
+adds `c` to the expected payoff at every pair of mixed strategies. -/
+lemma bilinPayoff_add_const (C : M → N → ℝ) (c : ℝ) (x : StdSimplex ℝ M)
     (y : StdSimplex ℝ N) : bilinPayoff (fun i j => C i j + c) x y = bilinPayoff C x y + c := by
   simp only [bilinPayoff, mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul,
     StdSimplex.total_of_fintype, mul_one, one_mul]
+
+/-- **Constant shifts preserve Nash equilibria.** For real payoff matrices `A`, `B` and reals
+`a`, `b`, a mixed pair is a Nash equilibrium of `(A + a, B + b)` iff it is one of `(A, B)`; the
+two shifts may differ, so `(A + c, -(A + c))` and `(A, -A)` have the same equilibria. -/
+theorem isBimatrixNash_add_const_iff (A B : M → N → ℝ) (a b : ℝ) (x : StdSimplex ℝ M)
+    (y : StdSimplex ℝ N) :
+    IsBimatrixNash (fun i j => A i j + a) (fun i j => B i j + b) x y ↔ IsBimatrixNash A B x y := by
+  simp only [IsBimatrixNash, bilinPayoff_add_const, add_le_add_iff_right]
 
 private lemma bestResponses₁_add_const (A : M → N → ℝ) (c : ℝ) (y : StdSimplex ℝ N) :
     bestResponses₁ (fun i j => A i j + c) y = bestResponses₁ A y := by
@@ -1221,7 +1233,7 @@ theorem odd_ncard_isBimatrixNash [Nonempty M] [Nonempty N] (A B : M → N → �
   have hset : {p : StdSimplex ℝ M × StdSimplex ℝ N | IsBimatrixNash A B p.1 p.2} =
       {p | IsBimatrixNash (fun i j => A i j + c) (fun i j => B i j + c) p.1 p.2} := by
     ext p
-    simp only [Set.mem_ofPred_eq, IsBimatrixNash, bilinPayoff_add_const, add_le_add_iff_right]
+    simp only [Set.mem_ofPred_eq, isBimatrixNash_add_const_iff]
   rw [hset]
   refine odd_ncard_of_pos _ _ hA hB ⟨fun x => ?_, fun y => ?_⟩
   · rw [bestResponses₂_add_const]
@@ -1230,4 +1242,3 @@ theorem odd_ncard_isBimatrixNash [Nonempty M] [Nonempty N] (A B : M → N → �
     exact h.2 y
 
 end MathlibExt.GameTheory.LemkeHowsonWanted
-
