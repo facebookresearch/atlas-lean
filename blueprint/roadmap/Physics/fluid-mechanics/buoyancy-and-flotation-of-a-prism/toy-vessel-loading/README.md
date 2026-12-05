@@ -9,6 +9,10 @@ Why can a toy ferry sit at the same waterline after its cargo is moved, yet have
 **Read the drawing as a curve.** Mark drafts of 3 and 4 cm on your end view. The corresponding volumes are 2.4 and 3.2 liters. Which part of the drawing makes that graph a straight line? Would a hull that widens with height have the same graph?
 
 - [Displaced volume as a function of draft](displacement-volume-curve.md)
+- [Draft lookup in a table of horizontal bands](band-table-draft-lookup.md)
+- [When the band lookup inverts displaced volume](band-table-inverse-correctness.md)
+
+Sketch the two bands from the lookup example and mark the waterline for 2400 cm³. Check it by adding the immersed volume in each band. What should the lookup report if the target exceeds the volume at the top?
 
 **Separate forces from moments.** Draw weight downward through the center of gravity and buoyancy upward through the center of the displaced water. On a second sketch replace a longitudinal strip of hull by a beam: downward cargo loads and upward water loads act at different places. Balancing their totals is not a calculation of the strip's bending stress. For the distinction between end forces, moments and deformation, see [the beam-element example](../../../elasticity-and-structures/beams-and-columns/end-forces-and-energy-of-a-hermite-beam-element.md). For force **and** torque balance, see OpenStax, *University Physics* vol. 1, [§12.1](https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium).
 
