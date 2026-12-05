@@ -62,7 +62,13 @@ sign of `S - S*`; `g(I) / I` is nonincreasing on `(0, ∞)`, which gives (4.5) a
 `g(I) ≤ g'(0) I`; the partial derivatives `∂V/∂S = 1 - h(S*) / h(S)` and
 `∂V/∂I = B (1 - g(I*) / g(I))` of the Lyapunov function (4.4) increase strictly, so `Q*` is its
 only extremum; and the equilibrium equations (4.3) have exactly one solution with `I* > 0` when
-`R₀ > 1` and none when `R₀ ≤ 1`.
+`R₀ > 1` and none when `R₀ ≤ 1`. Not all of these are proved here. Proved here and in
+`MathlibExt.Analysis.ODE.LyapunovIntegral` are: `h` and `g` are positive on `(0, ∞)`
+(`Incidence.h_pos`, `Incidence.g_pos`); `g(I) ≤ g'(0) I` (`Incidence.g_le_slopeAtZero_mul`); the
+integral terms of (4.4) decrease strictly below their base point and increase strictly above it
+(`lyapunovIntegral_strictAntiOn`, `lyapunovIntegral_strictMonoOn`); and, for the SIR model, (4.3)
+has no solution with `I* > 0` when `R₀ ≤ 1` (`sir_eq_of_field_eq_zero`). The sign of
+`h(S) - h(S*)` is the strict monotonicity of `h` itself.
 
 The incidence functions are only constrained on `[0, ∞)`, so the models are considered on the
 closed nonnegative orthant, and `GloballyStable` quantifies over the solutions that stay in a
