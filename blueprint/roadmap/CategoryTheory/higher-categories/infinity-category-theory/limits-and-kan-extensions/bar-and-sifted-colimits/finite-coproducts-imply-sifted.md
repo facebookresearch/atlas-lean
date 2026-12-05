@@ -17,4 +17,5 @@ The initial object makes J nonempty. For x,y∈J, the comma category of maps (x,
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 5.5.8.1 and Theorem 4.1.3.1; explicit coproduct-comma derivation of the sifted diagonal criterion.
+- Jacob Lurie, [*Higher Topos Theory*, corrected author edition of 2 August 2012](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Annals of Mathematics Studies 170, Princeton University Press (2009), Definition 5.5.8.1 and Theorem 4.1.3.1 (cofinality by the undercategories).
+- Jacob Lurie, [*Derived Algebraic Geometry IX: Closed Immersions*](https://www.math.ias.edu/~lurie/papers/DAG-IX.pdf), Remark 2.4, p. 10: every nonempty infinity-category with binary coproducts is sifted, by the cited published cofinality theorem.

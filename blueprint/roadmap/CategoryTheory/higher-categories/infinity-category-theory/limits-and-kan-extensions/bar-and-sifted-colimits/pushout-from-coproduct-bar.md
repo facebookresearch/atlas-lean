@@ -14,4 +14,4 @@ For each target T, mapping out of the bar gives the cosimplicial replacement of 
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma 2.7, p12, including the displayed span-resolution proof.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 2.7, p. 12, including the displayed span-resolution proof.

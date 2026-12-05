@@ -16,4 +16,4 @@ Both suspended cofibers identify with cofib(f) by the split-map formula. Apply t
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque425(2021), DOI10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Proof of Lemma15.11(1), using Lemma15.10; stability is essential.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Proof of Lemma 15.11(1), using Lemma 15.10; stability is essential.

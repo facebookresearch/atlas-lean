@@ -12,4 +12,4 @@ Paste the cofiber pushout squares for s and f. The cofiber of the composite f∘
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque425(2021), DOI10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma15.10, full pushout proof, current author-copy p86.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 15.10, full pushout proof, p. 86.

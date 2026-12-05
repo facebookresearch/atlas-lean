@@ -20,5 +20,5 @@ The flag equivalence transports every S face and degeneracy to the stated cofibe
 
 ## Sources
 
-- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark4.44, pp538–539, the unique simplicial representable Seq inherited from Construction4.14.
+- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark 4.44, pp. 538–539, the unique simplicial representable Seq inherited from Construction 4.14.
 - Andrew Blumberg, David Gepner and Gonçalo Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [source edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), Definitions7.1 and7.5, pp789–791, ordinal restrictions and their cofiber-diagram coherence.

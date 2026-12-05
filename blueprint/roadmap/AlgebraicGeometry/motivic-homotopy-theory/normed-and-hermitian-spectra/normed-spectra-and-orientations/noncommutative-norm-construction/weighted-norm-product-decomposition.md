@@ -16,4 +16,4 @@ Check after a finite étale splitting cover. The tensor products split according
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma15.14 and full proof, pp87–88.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 15.14 and full proof, pp. 87–88.

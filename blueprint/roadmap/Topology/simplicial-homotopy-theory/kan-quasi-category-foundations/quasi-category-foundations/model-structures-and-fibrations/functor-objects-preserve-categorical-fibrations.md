@@ -17,4 +17,4 @@ A lifting problem against a categorical trivial cofibration i for Fun(K,p) is, b
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 2.2.5.1, Corollary 2.2.5.4 and Corollary 2.4.6.5; explicit exponential-adjunction derivation of the categorical lifting assertion.
+- Jacob Lurie, [*Higher Topos Theory*, corrected author edition of 2 August 2012](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Annals of Mathematics Studies 170, Princeton University Press (2009), Theorem 2.2.5.1(C), (W) and Corollary 2.2.5.4, p. 92. Product with any simplicial set preserves the categorical trivial cofibrations; by the simplicial exponential adjunction, its right adjoint preserves the categorical fibrations.

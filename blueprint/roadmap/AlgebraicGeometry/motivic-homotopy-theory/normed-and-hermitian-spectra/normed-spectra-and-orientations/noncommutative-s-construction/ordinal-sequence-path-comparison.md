@@ -18,5 +18,5 @@ An R-linear functor out of the compact ordinal module category is exactly the co
 
 ## Sources
 
-- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction4.14, pp499–500, equation(4.18); Remark4.44, pp538–539, complete representable simplicial sequence.
+- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction 4.14, pp. 499–500, equation (4.18); Remark 4.44, pp. 538–539, complete representable simplicial sequence.
 - Andrew Blumberg, David Gepner and Gonçalo Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [source edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), Lemma7.3, p790, flag equivalence; Definition7.1, p789, full cofiber diagrams.

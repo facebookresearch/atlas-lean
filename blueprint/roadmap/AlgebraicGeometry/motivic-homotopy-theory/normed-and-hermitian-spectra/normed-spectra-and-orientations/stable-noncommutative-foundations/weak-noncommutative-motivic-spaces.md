@@ -13,4 +13,4 @@ Localize at the finite-product, excision-fiber and affine-line maps. The source 
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque425(2021), DOI10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Section15.2, definitions of P_wexc,H_nc^w and monoidal compatibility citing RobaloProp3.19.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Section 15.2, definitions of P_wexc,H_nc^w and monoidal compatibility citing RobaloProp3.19.

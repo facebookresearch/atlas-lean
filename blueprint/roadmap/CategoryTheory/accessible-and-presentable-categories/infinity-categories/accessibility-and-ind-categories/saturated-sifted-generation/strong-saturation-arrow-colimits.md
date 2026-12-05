@@ -13,4 +13,4 @@ A pushout of f:A→B along A→C is the coproduct f⊔_(id_A)id_C in the arrow c
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma 2.9, p13, complete proof.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 2.9, p. 13, complete proof.

@@ -21,4 +21,4 @@ Finite étale descent reduces to a split cover. Express each weighted quotient a
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Proposition 15.16, p89, square (15.19) and the displayed Cat_R^St cartesian square immediately following it; Lemmas 15.14–15.15.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Proposition 15.16, p. 89, square (15.19) and the displayed Cat_R^St cartesian square immediately following it; Lemmas 15.14–15.15.

@@ -23,5 +23,5 @@ For sufficiency, choose the right adjoint of F_e and its counit ε_y:F_e(G_e y)�
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), LemmaD.3(1), pp114–115, citing the dual of Higher Algebra Proposition 7.3.2.6. The intrinsic fibres are categorical pullbacks; the checked simplicial presentation uses locally cocartesian categorical fibrations.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma D.3(1), pp. 114–115, citing the dual of Higher Algebra Proposition 7.3.2.6. The intrinsic fibres are categorical pullbacks; the checked simplicial presentation uses locally cocartesian categorical fibrations.
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary 2.4.6.5; Propositions2.4.4.2–2.4.4.3 and5.2.4.2; Proposition 3.1.2.1(2) for pointwise natural equivalences. Actual coherent mapping-fibre and representability proof inputs.

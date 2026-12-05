@@ -13,5 +13,5 @@ Use the representable right module T(−,x), tensor it pointwise with V, and act
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, Proceedings of ICM Madrid2006, VolumeII, 151–190 — [source edition](https://webusers.imj-prg.fr/~bernhard.keller/publ/dgcat.pdf), §3.1, pp4–5, right DG modules and enriched Yoneda formula(1).
-- Bertrand Toën, The homotopy theory of dg-categories and derived Morita theory, Inventiones mathematicae167(2007), 615–667, DOI10.1007/s00222-006-0025-y — [source edition](https://arxiv.org/pdf/math/0408337v7), §3, pp11–12, representable modules and enriched functor/module model; use T^op for conventional right modules.
+- Bernhard Keller, On differential graded categories, Proceedings of ICM Madrid 2006, Volume II, 151–190; locators in the [author copy dated 26 February 2006](https://webusers.imj-prg.fr/~bernhard.keller/publ/dgcat.pdf), §3.1, pp. 4–5, right DG modules and enriched Yoneda formula(1).
+- Bertrand Toën, The homotopy theory of dg-categories and derived Morita theory, Inventiones mathematicae 167 (2007), 615–667, DOI 10.1007/s00222-006-0025-y; locators in the [arXiv:math/0408337v7 edition, 19 October 2006](https://arxiv.org/pdf/math/0408337v7), §3, pp. 11–12, representable modules and enriched functor/module model; use T^op for conventional right modules.

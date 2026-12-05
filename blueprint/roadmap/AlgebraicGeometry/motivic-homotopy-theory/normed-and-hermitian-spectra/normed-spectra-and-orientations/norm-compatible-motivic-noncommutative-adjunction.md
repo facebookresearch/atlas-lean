@@ -28,4 +28,4 @@ the cocartesian fibrations of these stable categories.
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §15.2: Proposition 15.16, equation (15.21) and construction immediately before Theorem 15.22.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021); locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.2: Proposition 15.16, equation (15.21) and construction immediately before Theorem 15.22.

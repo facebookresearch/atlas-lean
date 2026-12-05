@@ -16,4 +16,4 @@ Localize the presheaf category at the maps ∅→r_0 and r_X⊔r_Y→r_(X⊔Y). 
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §2.1, p11, definition of P_Σ(C) and L_Σ.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §2.1, p. 11, definition of P_Σ(C) and L_Σ.

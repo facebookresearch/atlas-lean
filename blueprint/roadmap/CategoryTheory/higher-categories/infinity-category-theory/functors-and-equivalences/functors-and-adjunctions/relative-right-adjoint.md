@@ -12,4 +12,4 @@ The counit and its triangle identities are the ordinary adjunction data, togethe
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Appendix D, p114, definition (D.1) and Remark D.2.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Appendix D, p. 114, definition (D.1) and Remark D.2.

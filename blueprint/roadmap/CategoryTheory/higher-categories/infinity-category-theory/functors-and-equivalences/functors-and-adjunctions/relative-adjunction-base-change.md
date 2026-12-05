@@ -18,5 +18,5 @@ Rectify the counit over E. Right mapping spaces in a strict pullback are pullbac
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Appendix D, p114, paragraph immediately before Lemma D.3: relative right adjoints are fibrewise, with the cited base-change criterion.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 2.4.4.1 and its right-mapping-space finite-limit model; explicit homotopy-pullback derivation of the adjunction comparison.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Appendix D, p. 114, paragraph immediately before Lemma D.3: relative right adjoints are fibrewise, with the cited base-change criterion.
+- Jacob Lurie, [*Higher Algebra*, author edition of 18 September 2017](https://www.math.ias.edu/~lurie/papers/HA.pdf), Remark 7.3.2.4 and Proposition 7.3.2.5, pp. 1290–1291: base change along any functor for categorical-fibration presentations, including restriction to each fibre.

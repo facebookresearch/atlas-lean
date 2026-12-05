@@ -21,4 +21,4 @@ Contravariant Yoneda turns the projective-line exact sequence into a cofiber seq
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque425(2021), DOI10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma15.11(1), pp86–87; Remark15.12 corrects the unsuspended claim.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 15.11(1), pp. 86–87; Remark 15.12 corrects the unsuspended claim.

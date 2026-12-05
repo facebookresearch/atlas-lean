@@ -18,4 +18,4 @@ Use the small skeleton of finite-presentation linear categories. Localize at the
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §15.2, pp85–86, P_exc and its compatible Day convolution; §15.1, exact/monogenic excision.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.2, pp. 85–86, P_exc and its compatible Day convolution; §15.1, exact/monogenic excision.

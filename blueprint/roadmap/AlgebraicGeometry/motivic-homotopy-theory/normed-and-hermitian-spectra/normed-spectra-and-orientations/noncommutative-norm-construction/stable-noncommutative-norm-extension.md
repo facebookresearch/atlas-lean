@@ -21,4 +21,4 @@ Use weak-excision-to-excision preservation for the first factorization. The sour
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §15.2, pp89–90, factorization to H_nc^w→H_nc and equation (15.21).
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.2, pp. 89–90, factorization to H_nc^w→H_nc and equation (15.21).

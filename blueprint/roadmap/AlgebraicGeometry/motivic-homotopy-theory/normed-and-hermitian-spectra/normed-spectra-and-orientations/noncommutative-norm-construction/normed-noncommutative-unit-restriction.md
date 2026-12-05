@@ -17,4 +17,4 @@ Apply the relative right-adjoint criterion to the comparison of cocartesian fibr
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Theorem 15.22 proof, p90, relative right adjoint and composition with the unit section; Definition 7.1. The displayed base-change hypothesis isolates the condition supplied by the source unit/KGL identification.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Theorem 15.22 proof, p. 90, relative right adjoint and composition with the unit section; Definition 7.1. The displayed base-change hypothesis isolates the condition supplied by the source unit/KGL identification.

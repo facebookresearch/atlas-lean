@@ -19,4 +19,4 @@ First identify commutative monoids with product-preserving functors on finite-se
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Corollary C.13, p111, hypotheses, all three right Kan descriptions, and proof via Propositions C.1, C.5 and C.11.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Corollary C.13, p. 111, hypotheses, all three right Kan descriptions, and proof via Propositions C.1, C.5 and C.11.

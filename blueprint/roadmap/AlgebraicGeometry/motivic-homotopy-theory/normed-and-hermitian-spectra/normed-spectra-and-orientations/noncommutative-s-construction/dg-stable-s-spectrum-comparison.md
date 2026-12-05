@@ -1,10 +1,6 @@
-# The DG and stable-category S spectra agree
+# The DG and stable-category S-spectrum comparison
 
-For a commutative ring R and a locally cofibrant R-linear DG category T, let Perf(T) be its small stable idempotent-complete derived category and let K^c_dg(T) be the Waldhausen spectrum of perfect cofibrant T-modules. There is a natural equivalence K^c_dg(T)≃K(Perf(T)), with every iterated S level identified through the ordinal/cofiber-diagram model and with compatible one-skeleton spectrum maps.
-
-## Proof sketch
-
-The source comparison identifies the weak-equivalence nerve of the DG S model with the core of the gap/flag model. Iterate its derived Hom/ordinal comparison and use the original interval-arrow projection for each circle insertion. The full homotopical Waldhausen/S-model comparison supplies the equivalence of spectra, not just its zeroth infinite-loop-space formula.
+For a commutative ring $R$ and a locally cofibrant $R$-linear DG category $T$, compare the Waldhausen spectrum of perfect cofibrant $T$-modules with the stable-category $K$-theory spectrum of $\operatorname{Perf}(T)$. The comparison concerns the natural map on every iterated ordinal/cofiber model and its compatibility with the one-skeleton structure maps.
 
 ## Depends on
 
@@ -26,5 +22,5 @@ The source comparison identifies the weak-equivalence nerve of the DG S model wi
 
 ## Sources
 
-- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction4.14, pp499–500, weak-equivalence pairs and equation(4.18); Remark4.44, pp538–539, simplicial representability.
-- Andrew Blumberg, David Gepner and Gonçalo Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [source edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), §7.2, printedpp792–794, full model/rigidification comparison; Theorem7.8 and Corollary7.9.
+- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction 4.14, pp. 499–500, weak-equivalence pairs and equation (4.18); Remark 4.44, pp. 538–539, simplicial representability.
+- Andrew Blumberg, David Gepner and Gonçalo Tabuada, A universal characterization of higher algebraic K-theory, Geometry & Topology 17 (2013), 733–838, DOI 10.2140/gt.2013.17.733 — [source edition](https://msp.org/gt/2013/17-2/gt-v17-n2-p03-s.pdf), §7.2, printedpp792–794, rigidification for Waldhausen categories, Theorem 7.8 and Corollary 7.9. The comparison of the particular DG and ordinal models in every iterated degree is a separate construction.

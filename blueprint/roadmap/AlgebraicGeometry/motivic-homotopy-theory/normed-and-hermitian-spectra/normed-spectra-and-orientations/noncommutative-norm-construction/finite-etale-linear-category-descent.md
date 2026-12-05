@@ -21,4 +21,4 @@ Trace makes finite étale restriction and extension ambidextrous. Apply quasi-co
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemmas 15.5 and 15.6, pp84–85, including finite Čech-stage retraction and functor-category descent.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemmas 15.5 and 15.6, pp. 84–85, including finite Čech-stage retraction and functor-category descent.

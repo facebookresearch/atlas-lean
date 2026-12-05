@@ -24,5 +24,5 @@ Each F∈P_Σ(C) is the colimit of its representable element diagram, and C/F is
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §2.1, p11, free-sifted-completion statement citing HTT Proposition 5.5.8.15.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §2.1, p. 11, free-sifted-completion statement citing HTT Proposition 5.5.8.15.
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemmas 5.1.5.3 and5.3.5.7, Theorem 5.1.5.6, Proposition 5.5.8.10(4) and Proposition 5.5.8.15(1)–(2); explicit category-of-elements/Kan-extension proof of the full sifted restriction equivalence.

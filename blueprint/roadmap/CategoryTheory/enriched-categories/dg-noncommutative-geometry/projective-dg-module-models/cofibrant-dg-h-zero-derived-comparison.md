@@ -19,5 +19,5 @@ Cofibrant replacement represents every derived object. Enriched Hom from a cofib
 
 ## Sources
 
-- Bernhard Keller, On differential graded categories, Proceedings of ICM Madrid2006, VolumeII, 151–190 — [source edition](https://webusers.imj-prg.fr/~bernhard.keller/publ/dgcat.pdf), Proposition3.1(b), equation(3) and the Hom calculation, p6.
-- Bertrand Toën, The homotopy theory of dg-categories and derived Morita theory, Inventiones mathematicae167(2007), 615–667, DOI10.1007/s00222-006-0025-y — [source edition](https://arxiv.org/pdf/math/0408337v7), §3, projective module model and its enriched derived Hom, p12.
+- Bernhard Keller, On differential graded categories, Proceedings of ICM Madrid 2006, Volume II, 151–190; locators in the [author copy dated 26 February 2006](https://webusers.imj-prg.fr/~bernhard.keller/publ/dgcat.pdf), Proposition 3.1(b), equation (3) and the Hom calculation, p. 6.
+- Bertrand Toën, The homotopy theory of dg-categories and derived Morita theory, Inventiones mathematicae 167 (2007), 615–667, DOI 10.1007/s00222-006-0025-y; locators in the [arXiv:math/0408337v7 edition, 19 October 2006](https://arxiv.org/pdf/math/0408337v7), §3, projective module model and its enriched derived Hom, p. 12.

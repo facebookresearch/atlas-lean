@@ -17,4 +17,4 @@ For each X, take the backward-arrow comma category with objects Y∈C_0 and Y→
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Proposition C.18, pp112–113, outgoing-comma inclusion, right adjoint and coinitiality proof.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Proposition C.18, pp. 112–113, outgoing-comma inclusion, right adjoint and coinitiality proof.

@@ -17,4 +17,4 @@ Smooth restriction preserves finite-presentation linear categories, so QCoh of a
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque425(2021), DOI10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma15.1; Section15.2 and construction(15.9), p86 of checked full author copy.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 15.1; Section 15.2 and construction(15.9), p. 86.

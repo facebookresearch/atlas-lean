@@ -19,8 +19,7 @@ forgetful/restriction functor.
 ## Proof depends on
 
 - [The unstable motivic/noncommutative comparison](stable-noncommutative-foundations/unstable-motivic-noncommutative-comparison.md)
-- [Stable noncommutative motives](stable-noncommutative-motives.md)
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [checked edition](https://doi.org/10.24033/ast.1147), §15.2, construction following Remark 15.12 and before Theorem 15.22.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021); locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.2, construction following Remark 15.12 and before Theorem 15.22.

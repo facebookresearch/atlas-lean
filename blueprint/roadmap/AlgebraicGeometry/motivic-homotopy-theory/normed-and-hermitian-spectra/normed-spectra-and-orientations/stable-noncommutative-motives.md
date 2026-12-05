@@ -21,5 +21,5 @@ Pass first to the stable spectral excision presentation. The projective-line loc
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemmas15.10–15.11 and Remark15.12, complete stabilized section/cofiber proof.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021); locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemmas 15.10–15.11 and Remark 15.12, complete stabilized section/cofiber proof.
 - Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Description of the corrected stability error.

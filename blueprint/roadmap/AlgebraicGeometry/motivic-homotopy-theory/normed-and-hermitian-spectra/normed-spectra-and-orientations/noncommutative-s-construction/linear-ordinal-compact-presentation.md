@@ -13,5 +13,5 @@ An R-linear compact-preserving functor out of C_n is determined by n+1 compact t
 
 ## Sources
 
-- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark 4.44, pp538–539, finite-type ordinal objects and their representables.
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §15.1, pp83–84, Cat^fp and the filtered-colimit compact-object argument in Lemma15.2.
+- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark 4.44, pp. 538–539, finite-type ordinal objects and their representables.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.1, pp. 83–84, Cat^fp and the filtered-colimit compact-object argument in Lemma 15.2.

@@ -14,5 +14,5 @@ The right adjoint of U_n is the fully faithful constant-diagram functor. For a m
 
 ## Sources
 
-- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction4.14 and Remark4.44 supply the ordinal model; the exact localization is the module-diagram computation in these models.
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §15.1, p83, exact sequences and their equivalent fiber/localization criterion; Definition(15.3), p84, monogenic excision squares.
+- Marco Robalo, K-theory and the bridge from motives to noncommutative motives, Advances in Mathematics 269 (2015), 399–550, DOI 10.1016/j.aim.2014.10.011 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction 4.14 and Remark 4.44 supply the ordinal model; the exact localization is the module-diagram computation in these models.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.1, p. 83, exact sequences and their equivalent fiber/localization criterion; Definition (15.3), p. 84, monogenic excision squares.

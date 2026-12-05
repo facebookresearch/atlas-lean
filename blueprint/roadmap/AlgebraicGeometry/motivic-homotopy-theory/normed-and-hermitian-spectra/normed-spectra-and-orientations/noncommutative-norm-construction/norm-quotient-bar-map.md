@@ -18,4 +18,4 @@ Use the source simplicial quotient formula. Apply the weighted product decomposi
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Construction(15.18), Proposition15.16 proof pp88–89; Lemma2.7 for the quotient formula.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Construction(15.18), Proposition 15.16 proof pp. 88–89; Lemma 2.7 for the quotient formula.

@@ -18,4 +18,4 @@ Let E′ be the stated closure. First extend closure under f⊔id_X from X∈C_0
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma 2.10, p13, both variable-extension steps in the proof.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 2.10, p. 13, both variable-extension steps in the proof.

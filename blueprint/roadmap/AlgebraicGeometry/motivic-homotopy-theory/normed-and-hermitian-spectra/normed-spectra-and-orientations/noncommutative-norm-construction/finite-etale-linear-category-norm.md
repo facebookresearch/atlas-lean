@@ -18,4 +18,4 @@ Apply the locally split span extension to the finite étale sheaves of linear ca
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), §15.1, p85, construction after Lemma 15.6 using Corollary C.13; preservation of Cat^cg, Cat^ft, Cat^fp.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), §15.1, p. 85, construction after Lemma 15.6 using Corollary C.13; preservation of Cat^cg, Cat^ft, Cat^fp.

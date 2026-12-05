@@ -17,4 +17,4 @@ A map from the proposed coproduct to (e,t) is a map c⊔d→e together with its 
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 5.5.8.8 and Lemma 5.1.5.3; explicit mapping-space derivation for the right-fibration/category-of-elements model.
+- Jacob Lurie, [*Higher Topos Theory*, corrected author edition of 2 August 2012](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Annals of Mathematics Studies 170, Princeton University Press (2009), Definition 5.5.8.8 (the finite-product condition), Proposition 5.1.3.1 (Yoneda), and the right-fibration model of §2.2.1. The displayed coproduct is obtained by taking the matching mapping-space fibres; siftedness uses the cofinal diagonal criterion in Definition 5.5.8.1 and Theorem 4.1.3.1.

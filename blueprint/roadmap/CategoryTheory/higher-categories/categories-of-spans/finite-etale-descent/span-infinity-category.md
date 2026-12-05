@@ -16,4 +16,4 @@ Use the complete Segal space of admissible cartesian diagrams of spans. Its one-
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Appendix C, pp106–107, definition of Span(C,left,right) and its complete Segal space model.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Appendix C, pp. 106–107, definition of Span(C,left,right) and its complete Segal space model.

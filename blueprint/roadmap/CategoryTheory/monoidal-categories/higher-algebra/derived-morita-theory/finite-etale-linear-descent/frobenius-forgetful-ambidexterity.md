@@ -12,4 +12,4 @@ The Frobenius pairing identifies A^∨ with A as a left A-module. Duality gives 
 
 ## Sources
 
-- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147 — [source edition](https://doi.org/10.24033/ast.1147), Lemma 15.4, p84, complete free/cofree and left-module-duality proof.
+- Tom Bachmann and Marc Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021), DOI 10.24033/ast.1147; locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemma 15.4, p. 84, complete free/cofree and left-module-duality proof.
