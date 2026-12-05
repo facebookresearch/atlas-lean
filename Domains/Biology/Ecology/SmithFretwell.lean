@@ -48,6 +48,11 @@ of `f` at `s*`.
   The American Naturalist **108** (1974), 499–506. https://doi.org/10.1086/282929
 * C. C. Smith, *A rare agreement*, This Week's Citation Classic commentary on Smith and
   Fretwell (1974), Current Contents no. 7 (12 February 1990).
+  https://garfield.library.upenn.edu/classics1990/A1990CL56200001.pdf
+
+The text of Smith and Fretwell (1974) is not open access. The docstrings credit it only for the
+model, as its abstract describes it, and Smith (1990) for what that commentary states; the
+formula for `W` is this module's reading of the model, and both theorems are derived here.
 -/
 
 @[expose] public section
@@ -58,14 +63,17 @@ namespace Domains.Biology.Ecology.SmithFretwell
 `parentalFitness R f s = R / s * f s`, where `R / 0 = 0`: the parental fitness
 `W(s) = (R / s) f(s)` with budget `R` and offspring fitness `f`.
 
-Source: Smith and Fretwell (1974). -/
+Source: Smith and Fretwell (1974), for the model relating the energy expended per offspring, the
+fitness of offspring and parental fitness, as its abstract describes it. -/
 noncomputable def parentalFitness (R : ℝ) (f : ℝ → ℝ) (s : ℝ) : ℝ := R / s * f s
 
 /-- **The optimal size does not depend on the budget.** Let `R > 0` and let `f : ℝ → ℝ` be any
 function. A size `s* > 0` maximizes parental fitness
 `W(s) = (R / s) f(s)` over all `s > 0` if and only if it maximizes `f(s) / s` over all `s > 0`.
 
-Source: Smith and Fretwell (1974). -/
+Source: Smith and Fretwell (1974), for the model; Smith (1990) states that for any given
+environmental situation there is one optimal amount of resource for a parent to expend on each
+offspring. Derived here: the equivalence, for any `f`. -/
 theorem isMaxOn_iff_div (R : ℝ) (hR : 0 < R) (f : ℝ → ℝ) (ss : ℝ) (_hss : 0 < ss) :
     (∀ s : ℝ, 0 < s → parentalFitness R f s ≤ parentalFitness R f ss) ↔
       ∀ s : ℝ, 0 < s → f s / s ≤ f ss / ss := by
@@ -76,7 +84,10 @@ theorem isMaxOn_iff_div (R : ℝ) (hR : 0 < R) (f : ℝ → ℝ) (ss : ℝ) (_hs
 `s* > 0` maximizes parental fitness `W(s) = (R / s) f(s)` over all `s > 0`, and `f` is
 differentiable at `s*`, then `f'(s*) = f(s*) / s*`.
 
-Source: Smith and Fretwell (1974). -/
+Source: Smith and Fretwell (1974), for the model; Smith (1990) states that a straight line through
+the origin is tangent to the offspring fitness curve at the optimal effort per offspring. Derived
+here: `f'(s*) = f(s*) / s*` at a maximizer `s* > 0` of `W` over all `s > 0`, for any `f`
+differentiable at `s*`. -/
 theorem deriv_eq_div_of_isMaxOn (R : ℝ) (hR : 0 < R) (f : ℝ → ℝ) (ss : ℝ)
     (hss : 0 < ss) (hmax : ∀ s : ℝ, 0 < s → parentalFitness R f s ≤ parentalFitness R f ss)
     (hf : DifferentiableAt ℝ f ss) :
