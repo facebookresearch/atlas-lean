@@ -21,15 +21,15 @@ continuity on `[0, 1]` is part of the hypothesis here); the source curve-to-law 
 `r(U)/U` at a uniform quantile `U` (`RevenueCurveLaw.valueLaw`). Here the same laws are described
 by their odds: with `S(p) = Pr[r(U)/U ≥ p]` (acceptance at equality) and the left CDF
 `F(p) = 1 - S(p)`, the odds are `Y(p) = F(p) / (1 - F(p)) = 1/S(p) - 1` on `positiveDomain r`
-(where `p > 0` and `S(p) > 0`; outside `positiveDomain r`, `odds r p` uses Lean's total division
-by zero and returns `0` when `S(p) = 0`, which is not an actual odds value). The odds
-characterization is a derived converse not stated in the cited source.
+(where `p > 0` and `S(p) > 0`; where `S(p) = 0`, `odds r p` evaluates to `0` by total division by
+zero rather than representing finite odds). The odds characterization is a derived converse not
+stated in the cited source.
 
 This file proves: if `r` is continuous and concave on `[0, 1]` with `r(0) ≥ 0`, the odds are
 convex, nondecreasing and nonnegative on the prices `p > 0` with `S(p) > 0` (`odds_convexOn`).
 Conversely, nonnegative nondecreasing convex odds on `(0, ū)` with a finite positive top `ū > 0`
-and `Y(0⁺) = 0` come from such a curve with `r(0) = 0` (`Construction.lean`); without those
-conditions the converse fails (see the tests).
+and `Y(0⁺) = 0` come from such a curve with `r(0) = 0` (`Construction.lean`); without the zero
+right-limit `Y(0⁺) = 0`, the converse fails (see the tests).
 
 The proof is the perspective argument: if `p₁ q₁ ≤ r(q₁)` and
 `p₂ q₂ ≤ r(q₂)`, the quantile `q` with `1/q = a/q₁ + b/q₂` sells the price `a p₁ + b p₂`, because
@@ -101,9 +101,9 @@ theorem inv_sellQuantile_le (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn 
   calc 1 / sellQuantile r (a * p₁ + b * p₂) ≤ 1 / q := one_div_le_one_div_of_le hq0 hle
     _ = t := by rw [hq, one_div_one_div]
 
-/-- The odds `Pr[value < p] / Pr[value ≥ p]` of the value law. Meaningful as actual odds on
-`positiveDomain r` where `Pr[value ≥ p] > 0`; when `Pr[value ≥ p] = 0`, Lean's total division by
-zero evaluates `odds r p` to `0`. -/
+/-- The odds `Pr[value < p] / Pr[value ≥ p]` of the value law, meaningful as actual odds on
+`positiveDomain r` where `Pr[value ≥ p] > 0`; where `Pr[value ≥ p] = 0`, total division by zero
+evaluates `odds r p` to `0`. -/
 noncomputable def odds (r : ℝ → ℝ) (p : ℝ) : ℝ :=
   (valueLaw r).real (Iio p) / (valueLaw r).real (Ici p)
 

@@ -72,7 +72,11 @@ lemma le_revenue {q : ℝ}
     _ ≤ r q / q * sellQuantile r (r q / q) :=
         mul_le_mul_of_nonneg_left hle (div_nonneg hrq hq.1.le)
 
-/-- **Monopoly price ↔ maximizing quantile.** -/
+/-- **Monopoly price characterization.** For a continuous concave revenue curve `r` on `[0, 1]`
+with `r(0) ≥ 0` and `r(1) ≥ 0`, a price `v` maximizes `p ↦ revenue r p` over all real prices `p`
+iff its selling quantile `sellQuantile r v` maximizes `r` on `[0, 1]` and
+`r (sellQuantile r v) = v * sellQuantile r v`. Neither right-hand clause alone suffices, and
+maximizing prices need not be unique. -/
 theorem isMonopoly_iff (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1) (v : ℝ) :
     (∀ p, revenue r p ≤ revenue r v) ↔
