@@ -22,7 +22,7 @@ $$
 D(w)=R_1(w)-R_0(w)=(1-w)(r_{01}-r_{00})+w(r_{11}-r_{10})=\frac{1+w}{5}.
 $$
 
-The last equality uses this table only. At $w=1/4$, $R_1=3/8$ and $R_0=1/8$, giving $D=1/4$. At $w=3/4$, $R_1=21/40$ and $R_0=7/40$, giving $D=7/20$. The standardized difference changed by $1/10$ although no conditional risk changed. More generally, for any two target weights the change is their difference times the additive interaction: prove the [target-mix identity](target-mix-and-risk-difference.md). Ordinary exposed and unexposed averages need not use common weights. See Hernán and Robins, [*What If*, §2.3](https://miguelhernan.org/s/hernanrobins_WhatIf_2jan25.pdf).
+The last equality uses this table only. At $w=1/4$, $R_1=3/8$ and $R_0=1/8$, giving $D=1/4$. At $w=3/4$, $R_1=21/40$ and $R_0=7/40$, giving $D=7/20$. The standardized difference changed by $1/10$ although no conditional risk changed. **Derivation exercise.** Apply the [one-target standardization formula](target-mix-and-risk-difference.md) twice. Subtract the two results to show that the change is the difference in target weights times the additive interaction. The linked page works through this two-target consequence in its expansion. Ordinary exposed and unexposed averages need not use common weights. See Hernán and Robins, [*What If*, §2.3](https://miguelhernan.org/s/hernanrobins_WhatIf_2jan25.pdf).
 
 ## 3. Ask whether a causal reading is justified
 
