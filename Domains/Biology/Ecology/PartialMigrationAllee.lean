@@ -155,7 +155,8 @@ and the mean migrant fraction is sent to `(F_φ(x), φ + σ² / (2 R₀(x, φ)) 
 where `F_φ` is the ecological map `ecoMap φ` and `R₀` the net reproductive number, with a quotient
 by `R₀(x, φ) = 0` read as `0`.
 
-Trivedi, Singh and Mohapatra's version: the same map on `ℝ³₊ × [0, 1]`, for `σ² ≥ 0`.
+Trivedi, Singh and Mohapatra's version: the same map on the points of `ℝ³₊ × [0, 1]` where
+`R₀ ≠ 0`, for `σ² ≥ 0`.
 
 Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, system (13)–(14), Lande's
 equation with fitness `ln √R₀`; published in J. Difference Equ. Appl. 30 (2024) 1172–1193 (not
@@ -235,9 +236,8 @@ derivative vanishes at no `z > 0` other than `C₀`, `f_M < 1` on `(0, A)` with 
 `s_M f_M(C₀) > 1`, and `z ↦ z f_M(z)` is nondecreasing on `[0, ∞)`; (H2) `f_N` is continuous on
 `[0, ∞)`, differentiable on `(0, ∞)` and strictly decreasing on `[0, ∞)`, `z ↦ z f_N(z)` is
 nondecreasing on `[0, ∞)`, and `s_N f_N(0) > 1`; (H3) `C₀ < p KN`; and the carrying capacities
-exist: `s_N f_N(KN) = 1` and `s_M f_M(KM) = 1` with `KM > C₀`. Their existence is assumed here,
-as it does not follow from the source's hypotheses; this corrects the source's Remarks 2.1 and 2.3,
-which assert it: for instance `s_N f_N(z) = 2 + 1/(1 + z)` satisfies its (H2) and never equals `1`.
+exist: `s_N f_N(KN) = 1` and `s_M f_M(KM) = 1` with `KM > C₀`. This existence is a hypothesis
+here, correcting the source's Remarks 2.1 and 2.3, which derive it from (H1)–(H2).
 
 Trivedi, Singh and Mohapatra's version: `s_M, s_N ∈ (0, 1]` and `0 < p, q < 1`; (H1)
 `f_M : [0, ∞) → [0, ∞)` is smooth and unimodal, with a unique positive critical point `C₀`, its
@@ -1398,8 +1398,8 @@ nonnegative orthant, and `φ₁ = (1 - s_N f_N(0)) / (s_M f_M(0) - s_N f_N(0))`.
 Trivedi, Singh and Mohapatra's version: (H1)–(H2) as they state them (see `Assumptions`), and
 (H3) for every `φ ∈ (0, 1)`, together with `q s_M < s_N` and `p s_N < s_M`; they take the carrying
 capacities from their Remarks 2.1 and 2.3, which assert that they exist under (H1)–(H2), and read
-stability off the eigenvalues `0, ±√(1 + x₁ Q_φ'(x₁))` of the Jacobian. As `Assumptions` notes,
-the carrying capacities need not exist under (H1)–(H2), so here their existence is a hypothesis.
+stability off the eigenvalues `0, ±√(1 + x₁ Q_φ'(x₁))` of the Jacobian. Here the carrying
+capacities' existence is a hypothesis, correcting those remarks (see `Assumptions`).
 
 Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1: Lemma 2.4 and Theorem 2.10(1)
 (the threshold), Lemma 2.5 and Theorem 2.10(2)–(3) (the stable nonzero fixed points and the
