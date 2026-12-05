@@ -60,28 +60,31 @@ law of dispersions, rates and counts.
 
 ## Main results
 
-* `integral_poissonExposureLik_gammaMeasureOfMoments`: mixing `Poisson(s θ)` over the Gamma law
-  with mean `μ` and variance `φ μ²` gives `NB(1 / φ, μ s)`.
-* `logPosteriorKernel_eq`: **Eq. (4.1).** For `φ > 0`,
-  `log (likelihood · prior density) = dispersionObjective + kernelConstant`, with a constant that
-  does not depend on `φ`; the `- log φ` term is the log-Jacobian of the log-normal prior.
-* `unnormalizedPosterior_eq_withDensity`: the reweighted prior has Lebesgue density
+* `integral_poissonExposureLik_gammaMeasureOfMoments`: for `φ, μ > 0` and `s ≥ 0`, mixing
+  `Poisson(s θ)` over the Gamma law with mean `μ` and variance `φ μ²` gives `NB(1 / φ, μ s)`.
+* `logPosteriorKernel_eq`: **Eq. (4.1).** For `τ² ≠ 0`, `νᵢ ≥ 0` with `yᵢ = 0` whenever `νᵢ = 0`,
+  and `φ > 0`, `log (likelihood · prior density) = dispersionObjective + kernelConstant`, with a
+  constant that does not depend on `φ`; the `- log φ` term is the log-Jacobian of the log-normal
+  prior.
+* `unnormalizedPosterior_eq_withDensity`: for `τ² ≠ 0` the reweighted prior has Lebesgue density
   likelihood times prior density.
-* `isDispersionShrinkageEstimate_iff_posterior_mode`: an estimate is exactly a maximizer of that
-  density, i.e. a posterior mode.
-* `exists_isDispersionShrinkageEstimate`: for `τ² ≠ 0` an estimate exists.
-* `nuHat_eq_zero_imp`, `isDispersionShrinkageEstimate_zero_iff`: a zero plug-in mean forces a zero
-  count, and for `τ² ≠ 0` with all counts and means zero the estimate is unique and is the prior
-  mode `exp (m₀ - τ²)`.
+* `isDispersionShrinkageEstimate_iff_posterior_mode`: for `τ² ≠ 0`, `νᵢ ≥ 0` and `yᵢ = 0`
+  whenever `νᵢ = 0`, an estimate is exactly a maximizer of that density, i.e. a posterior mode.
+* `exists_isDispersionShrinkageEstimate`: for `τ² ≠ 0`, `νᵢ ≥ 0` and `yᵢ = 0` whenever `νᵢ = 0`,
+  an estimate exists.
+* `nuHat_eq_zero_imp`, `isDispersionShrinkageEstimate_zero_iff`: with positive normalizing factors
+  a zero plug-in mean forces a zero count, and for `τ² ≠ 0` with all counts and means zero the
+  estimate is unique and is the prior mode `exp (m₀ - τ²)`.
 * `hasSum_countZ`, `crudeDispersion_population_moment`: `E[countZ s Y] = μ² (φ + 1)` for
-  `Y ~ NB(1 / φ, μ s)`, and the ratio defining `crudeDispersion`, with each `zᵢ` replaced by its
-  expectation and each plug-in mean by the true mean, is `φ`.
+  `Y ~ NB(1 / φ, μ s)` with `φ > 0`, `μ ≥ 0` and `s > 0`; and if each `Yᵢ ~ NB(1 / φ, μ_{k(i)} sᵢ)`
+  with `φ > 0`, `μ_c ≥ 0`, `sᵢ > 0` and `∑ᵢ μ²_{k(i)} ≠ 0`, the ratio defining `crudeDispersion`,
+  with each `zᵢ` replaced by its expectation and each plug-in mean by the true mean, is `φ`.
 * `le_tauSqHat`, `tauSqHat_toNNReal`: `τ̂² ≥ c₀`, and for `c₀ > 0` it is a nonzero prior variance
   in `ℝ≥0`.
-* `waldVarHat_eq_sum_variance`, `waldVarHat_of_unit`: the algebraic identity
-  `σ̂²_k = (1 / n_k²) ∑_{k(j) = k} v_j / s_j²`, with `v_j` the negative binomial second moment minus
-  squared mean at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when every
-  `s_j = 1`; the identity involves no law of the counts.
+* `waldVarHat_eq_sum_variance`, `waldVarHat_of_unit`: for `s_j > 0`, `μ̂ ≥ 0` and `φ̃ > 0`, the
+  algebraic identity `σ̂²_k = (1 / n_k²) ∑_{k(j) = k} v_j / s_j²`, with `v_j` the negative binomial
+  second moment minus squared mean at mean `μ̂ s_j`, and its reduction to `(μ̂ + φ̃ μ̂²) / n_k` when
+  every `s_j = 1`; the identity involves no law of the counts.
 
 ## Scope
 
@@ -161,8 +164,8 @@ def dispersionObjective (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : F
     (log φ - m₀) ^ 2 / (2 * τ2) - log φ
 
 /-- The part of the log posterior kernel that does not depend on `φ`:
-`∑ᵢ (yᵢ log νᵢ - log yᵢ!) - log √(2 π τ²)`, with `Real.log 0 = 0` (so a term with `νᵢ = 0` is
-`0`, as `yᵢ = 0` there under the hypotheses of `logPosteriorKernel_eq`). -/
+`∑ᵢ (yᵢ log νᵢ - log yᵢ!) - log √(2 π τ²)`, with `Real.log 0 = 0`: a term with `νᵢ = 0` is
+`-log yᵢ!`, which is `0` when `yᵢ = 0`, and at `τ² = 0` the last term is `0`. -/
 def kernelConstant (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ) : ℝ :=
   ∑ i, (y i * log (ν i) - log ((y i).factorial : ℝ)) - log √(2 * π * τ2)
 
@@ -346,9 +349,7 @@ private lemma dispersionObjective_exp (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n �
   simp only [dispersionObjective, log_exp, exp_neg]
 
 /-- **A posterior mode exists.** For `τ² ≠ 0`, nonnegative means `νᵢ` with `yᵢ = 0` whenever
-`νᵢ = 0`, `dispersionObjective` attains its maximum over the positive dispersions. Each likelihood
-factor is at most `1`, so the log-normal penalty, which tends to `-∞` at both ends of `(0, ∞)`,
-makes the objective coercive in `log φ`. -/
+`νᵢ = 0`, `dispersionObjective` attains its maximum over the positive dispersions. -/
 theorem exists_isDispersionShrinkageEstimate (m₀ : ℝ) {τ2 : ℝ≥0} (hτ : τ2 ≠ 0)
     {y : Fin n → ℕ} {ν : Fin n → ℝ} (hν : ∀ i, 0 ≤ ν i) (hy : ∀ i, ν i = 0 → y i = 0) :
     ∃ φ, IsDispersionShrinkageEstimate m₀ τ2 y ν φ := by

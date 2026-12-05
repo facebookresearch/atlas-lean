@@ -36,10 +36,10 @@ the mean and `v` the variance of `log X`, not of `X`.
   Gaussian moment generating function at `1`.
 * `ProbabilityTheory.logNormalMeasure_eq_withDensity`: for `v ≠ 0` the law has density
   `logNormalPDF μ v` with respect to Lebesgue measure, by the change of variables `x = exp y`.
-* `ProbabilityTheory.log_logNormalPDFReal`: for `x > 0`,
+* `ProbabilityTheory.log_logNormalPDFReal`: for `v ≠ 0` and `x > 0`,
   `log f(x) = -(log x - μ)² / (2 v) - log x - log √(2 π v)`; the term `-log x` is the log-Jacobian.
 * `ProbabilityTheory.logNormalPDFReal_le_mode`, `ProbabilityTheory.logNormalPDFReal_eq_mode_iff`:
-  the density is maximal exactly at its mode `exp (μ - v)`, not at the median `exp μ`.
+  for `v ≠ 0` the density is maximal exactly at its mode `exp (μ - v)`, not at the median `exp μ`.
 -/
 
 open MeasureTheory Set Real
@@ -147,9 +147,7 @@ theorem measurable_logNormalPDF (μ : ℝ) (v : ℝ≥0) : Measurable (logNormal
   (measurable_logNormalPDFReal μ v).ennreal_ofReal
 
 /-- **The log-normal law has density `logNormalPDF μ v` with respect to Lebesgue measure**
-(`volume` on `ℝ`) for `v ≠ 0`. The pushforward of
-`N(μ, v)` along `exp` is computed by the change of variables `x = exp y`, whose Jacobian
-`exp y` cancels the factor `1 / x` of the density. -/
+(`volume` on `ℝ`) for `v ≠ 0`. -/
 theorem logNormalMeasure_eq_withDensity (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     logNormalMeasure μ v = volume.withDensity (logNormalPDF μ v) := by
   ext s hs
