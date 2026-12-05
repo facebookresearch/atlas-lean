@@ -77,9 +77,30 @@ example {r : ℝ} (hr0 : 0 ≤ r) (hr : r ≤ 1 / 2) :
     (r := r) hr0 (by push_cast; linarith)
   rwa [show ((1 / 2 : ℚ) : ℝ) = 1 / 2 by norm_num] at this
 
+/-! ## Outside the certified interval -/
+
+private theorem pi_halfOne : Measure.pi halfOne = Measure.dirac ![1, 1 / 2] := by
+  refine Measure.pi_eq fun s hs => ?_
+  rw [Measure.dirac_apply' _ (MeasurableSet.univ_pi hs), Fin.prod_univ_two]
+  simp only [halfOne, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+    Measure.dirac_apply' _ (hs 0), Measure.dirac_apply' _ (hs 1)]
+  by_cases h0 : ((1 : ℚ) : ℝ) ∈ s 0 <;> by_cases h1 : ((1 / 2 : ℚ) : ℝ) ∈ s 1 <;>
+    simp_all [Set.indicator, Fin.forall_fin_two]
+
+-- The reserve `1 > 1 / 2` lies outside `[0, K / den] = [0, 1 / 2]`. It sells to the bidder of
+-- value `1` at price `1`, so it earns `1`, more than the certified bound `1 / 2`.
+private theorem halfOne_receipt_one : ∫ b, reserveReceipt 1 b ∂Measure.pi halfOne = 1 := by
+  rw [pi_halfOne, integral_dirac, reserveReceipt_finTwo]
+  norm_num
+
+-- Rejected: the certified bound does not extend to the reserve `1`.
+example : ¬ (∫ b, reserveReceipt 1 b ∂Measure.pi halfOne ≤ 1 / 2) := by
+  rw [halfOne_receipt_one]; norm_num
+
 /-! ## Canonical triangular laws at a point -/
 
--- `TRI(v, r)` with `v = 2`, `r = 1`: below the top it is `t / (t + r)`, from the top on `1`.
+-- `triLaw θ` with top value `v = 2` and scale `r = 1`, so its atom at `2` has mass
+-- `r / (v + r) = 1 / 3`: below the top the CDF is `t / (t + r)`, from the top on `1`.
 private noncomputable def θ : TriParam := ⟨2, 1, by norm_num, by norm_num⟩
 
 example : (triLaw θ).real (Iic 1) = 1 / 2 := by
