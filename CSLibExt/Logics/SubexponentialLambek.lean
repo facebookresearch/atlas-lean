@@ -9,15 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Finite.Defs
-public import Mathlib.Order.UpperLower.Basic
+public import Mathlib.Order.Defs.PartialOrder
+public import Mathlib.Order.Defs.Unbundled
 
 /-!
 # The Lambek calculus with subexponentials
 
 The cut-free calculus `SMALC` has ordered, possibly empty antecedents and a family of labeled
-modalities. The signature determines which labels admit weakening, either direction of non-local
-contraction, and exchange. Promotion can use only marked assumptions whose labels dominate the
-conclusion label.
+modalities. The structural permissions determine which labels admit weakening, either direction
+of non-local contraction, and exchange. Promotion can use only marked assumptions whose labels
+dominate the conclusion label. The calculus `SMALC_Σ` of a signature `S` is
+`Derivable S.toPermissions`.
 
 Source: M. Kanovich, S. Kuznetsov, V. Nigam and A. Scedrov, *Subexponentials in non-commutative
 linear logic*, §2, pp. 3–5 of arXiv:1709.03607v1, DOI: 10.1017/S0960129518000117.
@@ -27,15 +29,21 @@ linear logic*, §2, pp. 3–5 of arXiv:1709.03607v1, DOI: 10.1017/S0960129518000
 
 namespace Cslib.SubexponentialLambek
 
-/-- Structural permissions on a finite preordered set of labels. Non-local contraction together
-with weakening suffices for exchange, hence the inclusion among the three upper sets. -/
-structure Signature (I : Type*) [Preorder I] [Finite I] where
+/-- Structural permissions on a finite preordered set of labels: the upper sets of labels that
+admit weakening, non-local contraction and exchange. -/
+structure Permissions (I : Type*) [Preorder I] [Finite I] where
   weakening : Set I
   contraction : Set I
   exchange : Set I
   weakening_upper : IsUpperSet weakening
   contraction_upper : IsUpperSet contraction
   exchange_upper : IsUpperSet exchange
+
+/-- A subexponential signature: structural permissions on a finite preordered set of labels in
+which every label that admits weakening and contraction also admits exchange. Non-local
+contraction together with weakening suffices for exchange, hence the inclusion among the three
+upper sets. -/
+structure Signature (I : Type*) [Preorder I] [Finite I] extends Permissions I where
   inter_subset : weakening ∩ contraction ⊆ exchange
 
 /-- Multiplicative-additive types with left and right division and a subexponential per label. -/
@@ -52,13 +60,14 @@ inductive Formula (I Atom : Type*) where
 
 variable {I Atom : Type*} [Preorder I] [Finite I]
 
+omit [Preorder I] [Finite I] in
 /-- Attach the labels in a list of labeled assumptions, preserving their order. -/
 def marked (Γ : List (I × Formula I Atom)) : List (Formula I Atom) :=
   Γ.map fun (s, A) ↦ .bang s A
 
 /-- Derivability without cut in the ordered multiplicative-additive Lambek calculus. Weakening,
 contraction and exchange below always test the label of the formula being acted on. -/
-inductive Derivable (S : Signature I) : List (Formula I Atom) → Formula I Atom → Prop where
+inductive Derivable (S : Permissions I) : List (Formula I Atom) → Formula I Atom → Prop where
   | ax (A) : Derivable S [A] A
   | prodL {Γ₁ Γ₂ A B C} : Derivable S (Γ₁ ++ A :: B :: Γ₂) C →
       Derivable S (Γ₁ ++ .prod A B :: Γ₂) C
@@ -94,9 +103,11 @@ inductive Derivable (S : Signature I) : List (Formula I Atom) → Formula I Atom
   | exchangeRight {Γ₁ Γ₂ Δ s A C} : s ∈ S.exchange →
       Derivable S (Γ₁ ++ .bang s A :: Δ ++ Γ₂) C → Derivable S (Γ₁ ++ Δ ++ .bang s A :: Γ₂) C
 
-/-- Copy the marked formula on the far side of `Δ`, then keep that copy by non-local
-contraction. This derives rightward exchange without using either exchange rule. -/
-theorem Derivable.exchangeRight_of_weaken_contract {S : Signature I} {s : I}
+/-- **Weakening and contraction give rightward exchange.** If the label `s` admits weakening and
+contraction, then any derivation of `Γ₁, !ˢA, Δ, Γ₂ ⇒ C` gives a derivation of
+`Γ₁, Δ, !ˢA, Γ₂ ⇒ C`, whatever labels admit exchange. The proof adds one weakening and one
+non-local contraction; it adds no exchange step. -/
+theorem Derivable.exchangeRight_of_weaken_contract {S : Permissions I} {s : I}
     {A C : Formula I Atom} {Γ₁ Γ₂ Δ : List (Formula I Atom)}
     (hw : s ∈ S.weakening) (hc : s ∈ S.contraction)
     (d : Derivable S (Γ₁ ++ .bang s A :: Δ ++ Γ₂) C) :
