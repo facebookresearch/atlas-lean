@@ -8,11 +8,12 @@ $\mu_i$, so the pairwise coalescence time at a random genomic position is a mixt
 
 $$R(t) = \Pr(T_2 \ge t) = \sum_{i=1}^K a_i e^{-\mu_i t}.$$
 
-**Proposition.** The [IICR](iicr-of-a-pairwise-coalescence-time.md) of $T_2$ is
+**Proposition.** The [IICR](iicr-of-a-pairwise-coalescence-time.md) of $T_2$, computed with the continuous density $f(t) = \sum_{i=1}^K a_i \mu_i e^{-\mu_i t}$ (the source's Equation 1), is
 
 $$\mathrm{IICR}(t) = \frac{\sum_{i=1}^K a_i e^{-\mu_i t}}{\sum_{i=1}^K a_i \mu_i e^{-\mu_i t}},$$
 
 and, whenever at least two distinct $\lambda_i$ have positive weight, it has the following shape:
+
 1. $\mathrm{IICR}$ is strictly increasing on $[0, \infty)$ (backward in time);
 2. $\mathrm{IICR}(0) = \bigl(\sum_i a_i/\lambda_i\bigr)^{-1}$, the $a$-weighted harmonic mean of the $\lambda_i$;
 3. $\lim_{t\to\infty} \mathrm{IICR}(t) = \max_i \lambda_i$, regardless of the weight of the largest class.
@@ -35,7 +36,7 @@ Write $\mathrm{IICR}(t)^{-1} = \sum_i \mu_i w_i(t)$ with weights $w_i(t) = a_i e
 probability of class $i$ given $T_2 \ge t$. Its derivative is $-\operatorname{Var}_{w(t)}(\mu) < 0$ when two classes with distinct
 $\mu_i$ have positive weight, so the hazard decreases and the IICR increases. At $t = 0$ the weights are $a_i$, and as $t \to \infty$
 they concentrate on the class with the smallest $\mu_i$, i.e. the largest $\lambda_i$. This is the classical fact that a mixture of
-exponentials has decreasing failure rate. (Boitard et al. 2022, Methods: model description and Equations 1–4; the monotonicity is stated after Equation 2.)
+exponentials has decreasing failure rate. (Boitard et al. 2022, Methods: model description and Equations 1–4. After Equation 2 the source states that this IICR is always increasing and refers to its Text S1 for the proof.)
 
 ## Sources
 
