@@ -13,6 +13,7 @@ public import MathlibExt.CategoryTheory.Abelian.RightDerived.ExactPrecomposition
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedCoefficientConnecting
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.DeltaFunctor
 public import MathlibExt.CategoryTheory.Abelian.DeltaFunctor.Precomposition
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.DeltaPrecomposition
 
 /-!
 # Right-derived connecting maps under homology-preserving source change
@@ -169,7 +170,7 @@ connecting-map squares form a morphism from the delta-functor of `U ⋙ L` to th
 delta-functor of `L` precomposed with `U`. -/
 def rightDerivedPrecompDeltaHomOfPreservesHomology :
     (U ⋙ L).rightDerivedDeltaFunctor ⟶
-      CohomologicalDeltaFunctor.precompose U (RightDerived.precompShortExact U)
+      CohomologicalDeltaFunctor.precompose U (CategoryTheory.Functor.RightDerived.precompShortExact U)
         L.rightDerivedDeltaFunctor :=
   CohomologicalDeltaFunctor.homMk C A
     (fun n => rightDerivedPrecompHomOfPreservesHomology U L n)
