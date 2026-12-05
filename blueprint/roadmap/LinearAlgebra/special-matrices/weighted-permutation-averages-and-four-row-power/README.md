@@ -18,7 +18,6 @@
 - [Total Variation](total-variation.md)
 - [Total Variation def](total-variation-def.md)
 - [Uniform total Variation](uniform-total-variation.md)
-- [Average](average.md)
 - [Average def](average-def.md)
 - [Average eq zero of zero row](average-eq-zero-of-zero-row.md)
 - [Uniform average eq permanent div](uniform-average-eq-permanent-div.md)
