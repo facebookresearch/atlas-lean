@@ -21,4 +21,5 @@ For $r=1$ the internal sequence is empty and there is one term, not an empty sum
 
 ## Sources
 
-- [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), §6.1, equations (26)–(29), for a fixed succession of round maps.
+- [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), §6.1, (26)–(29) for fixed rounds; §§6.2–6.3, (30)–(31) for signed trail contributions.
+- [Joan Daemen, *Cipher and Hash Function Design*](https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf), §5.5.1, “Fixed key”, (5.53)–(5.56), gives the matrix product and trail sum in open text.

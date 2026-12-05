@@ -22,3 +22,4 @@ The coefficients are signed and normalized by the size of each map's *own domain
 ## Sources
 
 - [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), equations (15)–(16), transposed to input-mask-first indexing.
+- [Joan Daemen, *Cipher and Hash Function Design*](https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf), §5.4.2 (correlation matrix of a composite mapping).

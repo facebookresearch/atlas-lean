@@ -7,11 +7,10 @@
 
 ## Binary component analysis
 
-The first four entries concern ordered differences; the others concern signed parities at fixed masks. The algorithms start from a complete finite lookup table.
+The first three entries concern ordered differences; the others concern signed parities at fixed masks. The algorithms start from a complete finite lookup table.
 
 - [Differential uniformity of a binary map](differential-uniformity.md)
 - [Counting one difference row by a table scan](difference-row-scan.md)
-- [Prefix counts in a difference-row scan](difference-row-scan-prefix.md)
 - [Fibers of the cube difference in characteristic two](cube-difference-fibers.md)
 - [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
 - [Butterfly algorithm for one component Walsh column](component-walsh-butterflies.md)

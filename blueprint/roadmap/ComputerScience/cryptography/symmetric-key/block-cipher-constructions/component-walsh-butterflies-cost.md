@@ -2,13 +2,13 @@
 
 The butterfly stages use exactly $n2^n$ integer additions and subtractions in total, independent of the values of the S-box or the chosen output mask.
 
-For $n,m\ge1$ and any legal input to the component Walsh algorithm, count exactly one operation for each execution of $P+Q$ and one for each execution of $P-Q$, including operations with zero. With one completed transform, the ordered pair (additions, subtractions) is
+For $n,m\ge1$, fix a lookup table $s:\mathbb F_2^n\to\mathbb F_2^m$ and an output mask $v\in\mathbb F_2^m$. Start the count after initializing the column of signs. Run the literal butterfly stages without shortcuts; charge one unit for each integer addition or subtraction, including operations with zero. Then
 
 $$
-\bigl(n2^{n-1},\;n2^{n-1}\bigr).
+\text{total arithmetic cost of the stages}=n2^n.
 $$
 
-This is the literal staged algorithm without shortcuts, for one mask. The counter excludes input reads, the computation of the initial parity signs, indexing, allocation and memory traffic. It is not a bound on bit complexity for arbitrary integer arithmetic.
+This is one combined count for one mask. It excludes reading the input, forming the initial signs, indexing, allocation and memory traffic. It is not a bit-complexity bound.
 
 ## Depends on
 
