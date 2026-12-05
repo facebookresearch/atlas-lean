@@ -184,8 +184,8 @@ nonnegative entries with `∑ᵢ xᵢ(0) = 1`, satisfies `x(t) → u / ∑ᵢ u�
 
 Source: derived here from `IsSupportIrreducible.tendsto_normalize` through the substitution
 `z = e^{∫₀ᵗ φ} x`, `φ = ∑ₖ (xᵀ W)ₖ`, which solves `z' = zᵀ W`; for Eigen's quasispecies matrix
-this convergence is J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math.
-Biol. 80 (2018) 1689–1712, Proposition 2.1. -/
+this convergence is J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*,
+arXiv:1704.07280v1 (2017), Proposition 2.1. -/
 theorem IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub [Nonempty ι]
     (hirr : IsSupportIrreducible W) (hW : ∀ i j, i ≠ j → 0 ≤ W i j) {r : ℝ} {u : ι → ℝ}
     (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) {x : ℝ → ι → ℝ}
@@ -240,8 +240,8 @@ as `n → ∞`.
 
 Source: derived here from `MathlibExt.Probability.FiniteMarkovChainConvergence.tendsto_pow_apply`,
 applied to the stochastic matrix `P i j = W i j vⱼ / (r vᵢ)` built from a positive `v` with
-`W v = r v`; J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2, states it for the deterministic Moran model of quasispecies. -/
+`W v = r v`; J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, states it for the deterministic Moran model of quasispecies. -/
 theorem tendsto_of_eq_inv_sum_smul_vecMul [Nonempty ι] (hW : ∀ i j, 0 < W i j)
     {r : ℝ} {u : ι → ℝ} (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) {x : ℕ → ι → ℝ}
     (hx : ∀ n, x (n + 1) = (∑ k, (x n ᵥ* W) k)⁻¹ • (x n ᵥ* W)) (hx0 : ∀ i, 0 ≤ x 0 i)
