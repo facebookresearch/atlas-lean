@@ -66,7 +66,7 @@ noncomputable abbrev centering (τ : Type*) [Fintype τ] [DecidableEq τ] :
     Matrix τ τ ℝ :=
   Matrix.centering τ
 
-/-- Centering eliminates individual (constant) effects. -/
+/-- For a nonempty set of periods, centering eliminates individual (constant) effects. -/
 theorem centering_mulVec_const {τ : Type*} [Fintype τ] [DecidableEq τ]
     [Nonempty τ] (a : ℝ) : centering τ *ᵥ (fun _ => a) = 0 := by
   have hcard : (Fintype.card τ : ℝ) ≠ 0 := by
@@ -238,7 +238,9 @@ private theorem sum_mulVec {ι k l : Type*} [Fintype l]
     (∑ i ∈ s, M i) *ᵥ v = ∑ i ∈ s, M i *ᵥ v := by
   apply Matrix.sum_mulVec
 
-/-- Within estimator equals truth plus noise term when Gram is a unit. -/
+/-- In the model `y_i = X_i β + c_i 1 + u_i` with a nonempty set of periods, if the within Gram
+matrix is invertible, then
+`withinEstimator X y N ω = β + (withinGram X N ω)⁻¹ *ᵥ withinScore X u N ω`. -/
 theorem withinEstimator_eq_add {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     [Nonempty τ] [Fintype k] [DecidableEq k]
     {X : ℕ → Ω → Matrix τ k ℝ} {y : ℕ → Ω → τ → ℝ} {c : ℕ → Ω → ℝ}
@@ -609,7 +611,10 @@ theorem tendsto_withinEstimator {τ k Ω : Type*} [Fintype τ] [DecidableEq τ]
     simpa [add_zero] using hlim0
   exact Tendsto.congr' hev_est2 hlim_add
 
-/-- Strict exogeneity in moment form gives the estimating equation. -/
+/-- Strict exogeneity in moment form gives the estimating equation: if every product
+`X_0 r j * u_0 s` is integrable with integral zero, then `∫ (Q X_0)ᵀ (Q u_0) ∂P = 0` for the
+time-demeaning matrix `Q = centering τ`: the first cluster's term of the within score has
+integral zero. -/
 theorem integral_withinScore_eq_zero_of_uncorrelated {τ k Ω : Type*}
     [Fintype τ] [DecidableEq τ] [MeasurableSpace Ω] {P : Measure Ω}
     {X : ℕ → Ω → Matrix τ k ℝ} {u : ℕ → Ω → τ → ℝ}
@@ -700,10 +705,9 @@ theorem integral_withinScore_eq_zero_of_uncorrelated {τ k Ω : Type*}
   intro s _
   rw [hzero t s j, mul_zero]
 
-/-- Conditional strict exogeneity gives the uncorrelated moment form.
-
-Conditioning on `X_i` alone suffices: the source condition
-`E[u_it | X_i, z_i, c_i] = 0` implies it by the tower property. -/
+/-- Conditional strict exogeneity gives the uncorrelated moment form: under a finite measure, if
+`X_0` is measurable, `u_0 s` and `X_0 r j * u_0 s` are integrable, and
+`E[u_0 s | X_0] = 0` a.e., then `E[X_0 r j * u_0 s] = 0`. -/
 theorem integral_mul_eq_zero_of_condExp {τ k Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsFiniteMeasure P]
     {X : ℕ → Ω → Matrix τ k ℝ} {u : ℕ → Ω → τ → ℝ} {r s : τ} {j : k}

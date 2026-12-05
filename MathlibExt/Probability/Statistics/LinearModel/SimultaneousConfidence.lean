@@ -54,11 +54,12 @@ private theorem scheffe_aemeasurable_model {m k : Type*} [Fintype m] [Fintype k]
   exact hφ.comp_aemeasurable hε.aemeasurable
 
 /-- **Simultaneous Scheffe coverage by inverting the `F` test**: under the exact-`F`-law
-hypotheses, for a cutoff `c` whose central `F(q, n-p)` mass on `[0, c]` reaches `1 - α`,
+hypotheses (`Xᵀ X` and `C (Xᵀ X)⁻¹ Cᵀ` invertible, `q = card r > 0`, `p < n`, `σ > 0` and
+standard Gaussian scaled errors `σ⁻¹ ε`), for `α ∈ [0, 1]` and a cutoff `c` whose central
+`F(q, n-p)` mass on `[0, c]` reaches `1 - α`,
 the non-rejected contrast set covers the true contrast with probability at least `1 - α`.
-The level input is the `F` law at the fiber hypothesis; only the cutoff mass is assumed, and
-the rejection sets are measurable by `measurable_fStatistic`. This is simultaneous coverage,
-not Scheffe's lemma on `L1` convergence (which lives in `MathlibExt/MeasureTheory/Function`). -/
+The cutoff `c` need not be the `(1 - α)`-quantile. This is simultaneous coverage, not Scheffe's
+lemma on `L1` convergence. -/
 theorem scheffe_coverage {m k r : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] [Fintype r] [DecidableEq r]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Matrix m k ℝ} {C : Matrix r k ℝ}

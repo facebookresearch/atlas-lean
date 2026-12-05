@@ -58,8 +58,9 @@ theorem level_iff_coverage {Θ X T : Type*} [MeasurableSpace X]
   rw [show {x | τ θ ∈ confSetOfTests R x} = (R (τ θ))ᶜ from rfl, probReal_compl_eq_one_sub (hR _)]
   constructor <;> intro h <;> linarith
 
-/-- **Inverting valid p-values.** If `p t` is a measurable p-value for the null `τ θ = t`, valid
-at the true estimand under every `P θ`, the inverted confidence set has coverage `1 - α`. -/
+/-- **Inverting valid p-values.** Let `α ∈ [0, 1]`. If `p t` is a measurable p-value for the null
+`τ θ = t`, valid at the true estimand under every `P θ`, the inverted confidence set has coverage
+at least `1 - α`. -/
 theorem coverage_of_isValidPValue {Θ X T : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) [∀ θ, IsProbabilityMeasure (P θ)] (τ : Θ → T) (p : T → X → ℝ)
     (hp : ∀ t, Measurable (p t)) (hvalid : ∀ θ, IsValidPValue (P θ) (p (τ θ)))
@@ -103,9 +104,10 @@ theorem coverage_of_subset_ae_budget {Θ X T : Type*} [MeasurableSpace X]
   have hbadθ := hbad θ
   linarith
 
-/-- **Projected point-test coverage (probability coverage).** A set-valued map containing
-the non-rejected estimand image inherits the `1 - α` probability lower bound through the
-measurable complement and larger-set probability finiteness. -/
+/-- **Projected point-test coverage (probability coverage).** Let `α ∈ [0, 1]`, and let the
+rejection regions `R θ` be measurable with level `α`: `P θ (R θ) ≤ α` for every `θ`. A set-valued
+map `C` containing the non-rejected estimand image, whose coverage events `{x | τ θ ∈ C x}` are
+measurable, has coverage at least `1 - α` under every `P θ`. -/
 theorem coverage_of_projected_pointTests
     {Θ X T : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) [∀ θ, IsProbabilityMeasure (P θ)]

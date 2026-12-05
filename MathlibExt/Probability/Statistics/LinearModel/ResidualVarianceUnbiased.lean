@@ -71,8 +71,8 @@ theorem integral_dotProduct {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   simp only [Matrix.trace, Matrix.diag_apply]
   ring
 
-/-- **Second moments from covariance + mean zero**: if
-`cov[ε i, ε j] = if i = j then σ² else 0` and `E[ε i] = 0` for all `i`, then
+/-- **Second moments from covariance + mean zero**: on a probability space, if every `ε i` is
+square integrable, `cov[ε i, ε j] = if i = j then σ² else 0` and `E[ε i] = 0` for all `i`, then
 `∫ ε_i ε_j = if i = j then σ² else 0`. -/
 theorem second_moment_of_cov {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m : Type*} [DecidableEq m] {ε : Ω → m → ℝ}
@@ -86,8 +86,10 @@ theorem second_moment_of_cov {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   simp only [mul_zero, sub_zero] at h
   exact h
 
-/-- **Expected residual quadratic form**: `E[εᵀ M ε / (n − k)] = σ²` for the
-residual-maker matrix `M`, since `tr M = n − k`. -/
+/-- **Expected residual quadratic form**: on a probability space, let `Xᵀ X` be invertible with
+`k < n`, and let the errors `ε i` be square integrable with mean zero and covariance
+`cov[ε i, ε j] = if i = j then σ² else 0`. Then `E[εᵀ M ε / (n − k)] = σ²` for the
+residual-maker matrix `M`. -/
 theorem integral_residualQuadraticForm_div {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] {X : Matrix m k ℝ} (hX : IsUnit (Xᵀ * X))
@@ -109,8 +111,10 @@ theorem integral_residualQuadraticForm_div {Ω : Type*} [MeasurableSpace Ω] {μ
   rw [integral_div, hQ]
   exact mul_div_cancel_right₀ (σ ^ 2) hne
 
-/-- **RSS/(n−k) is unbiased for σ²**: the residual sum of squares divided by `n − k`
-has expectation `σ²` under the frozen model. No Gaussianity is assumed. -/
+/-- **RSS/(n−k) is unbiased for σ²**: on a probability space, in `y = X β + ε` with `Xᵀ X`
+invertible and `k < n`, and errors `ε i` that are square integrable with mean zero and covariance
+`cov[ε i, ε j] = if i = j then σ² else 0`, the residual sum of squares divided by `n − k` has
+expectation `σ²`. No Gaussianity is assumed. -/
 theorem integral_rss_div {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] {X : Matrix m k ℝ} (hX : IsUnit (Xᵀ * X))

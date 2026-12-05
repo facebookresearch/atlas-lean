@@ -60,11 +60,10 @@ noncomputable def confSeqOfEProcess {Θ X : Type*} (E : Θ → ℕ → X → ℝ
     (x : X) : Set Θ :=
   {t : Θ | E t n x < 1 / α}
 
-/-- **Anytime-valid coverage by e-process inversion.** Each null `t` carries a probability
-law, a nonnegative test supermartingale with initial mean at most 1 (hypotheses `hsup`,
-`hnonneg`, `hE0`). By Ville's maximal
-inequality applied to each null process, the inverted sets trap `t` at all times
-simultaneously with probability at least `1 - α`. -/
+/-- **Anytime-valid coverage by e-process inversion.** Let `0 < α < 1`. Each null `t` carries a
+probability law, a nonnegative test supermartingale with initial mean at most 1 (hypotheses
+`hsup`, `hnonneg`, `hE0`). Then the inverted sets trap `t` at all times simultaneously with
+probability at least `1 - α`. -/
 theorem anytime_coverage_of_eProcess
     {Θ X : Type*} {m0 : MeasurableSpace X} {μ : Θ → Measure X}
     [∀ θ, IsProbabilityMeasure (μ θ)]
@@ -567,13 +566,13 @@ theorem bernoulli_null_lr_eProcess
       _ = 1 := hZ0mean
   exact ⟨hsup, hnonneg, hmean⟩
 
-/-- **Explicit Bernoulli anytime-valid confidence sequence, self-contained.** For fixed
-reference `p0 ∈ (0,1)`, every interior null `θ` with iid Bernoulli(`θ.val`) data carries
-coverage `≥ 1 - α` through the inverted family. The family e-process property is derived
-internally by exact application of `bernoulli_null_lr_eProcess`, then composed through
-the sibling `anytime_coverage_of_eProcess` on the interior subtype (no `hE`/`hville`
-premises, no duplicated Ville/inversion machinery). The conclusion is a confidence
-sequence over the interior subtype, not a claimed real-line interval. -/
+/-- **Explicit Bernoulli anytime-valid confidence sequence.** Fix a reference `p0 ∈ (0,1)` and
+`0 < α < 1`, and for `θ' ∈ (0,1)` let
+`Λₙ(θ') = ∏_{i ≤ n} bernoulliLik p0 (X i) / bernoulliLik θ' (X i)` be the likelihood ratio of
+`p0` against `θ'` (`bernoulliNullLR`). For every interior null `θ` with iid Bernoulli(`θ.val`)
+data, given by strongly measurable observations `X i`, with probability at least `1 - α`, for
+every `n`, `θ ∈ {θ' : Λₙ(θ') < 1/α}`. The conclusion is a confidence sequence over the interior
+subtype, not a claimed real-line interval. -/
 theorem bernoulli_anytime_coverage
     {Ω : Type u} {m0 : MeasurableSpace Ω} {X : ℕ → Ω → ℕ} {p0 : ℝ}
     (hp0 : p0 ∈ Set.Ioo (0 : ℝ) 1)
