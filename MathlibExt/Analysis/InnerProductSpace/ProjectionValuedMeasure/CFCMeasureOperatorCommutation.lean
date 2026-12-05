@@ -39,7 +39,7 @@ complex Hilbert space and `T : H →L[ℂ] H` a normal operator, so `T* T=T T*`.
 `K=σ_ℂ(T)` with its Borel measurable structure. Let `μ_(g,h)` be the regular complex
 measure on `K` characterized by `∫ f dμ_(g,h)=⟨h,f(T)g⟩` for `f ∈ C(K,ℂ)`. For measurable
 `s ⊆ K`, let `P_s` be the bounded coefficient operator with `⟨h,P_s g⟩=μ_(g,h)(s)`, and
-set `P_s=0` for nonmeasurable `s`. for every set `s ⊆ K` and `f ∈ C(K,ℂ)`, `P_s
+set `P_s=0` for nonmeasurable `s`. For every set `s ⊆ K` and `f ∈ C(K,ℂ)`, `P_s
 f(T)=f(T)P_s`, equivalently `Commute (normalCFCCoefficientOperator T hT s) (cfcHom hT f)`. -/
 theorem normalCFCCoefficientOperator_commute_cfc (T : H →L[ℂ] H) (hT : IsStarNormal T)
     (s : Set (spectrum ℂ T)) (f : C(spectrum ℂ T, ℂ)) :

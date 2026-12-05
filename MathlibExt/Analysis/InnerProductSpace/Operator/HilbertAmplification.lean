@@ -206,7 +206,7 @@ def binaryEmbedding (b : HilbertBasis ι 𝕜 H) (e : (Fin 2 × ι) ≃ ι)
 omit [CompleteSpace H] in
 /-- **Basis value of a binary Hilbert embedding.** Let `𝕜` be real or complex, `H` a normed
 inner-product `𝕜`-space with Hilbert basis `b : HilbertBasis ι 𝕜 H`, and `e : (Fin 2 × ι)
-≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. for `i ∈ Fin 2` and `j
+≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. For `i ∈ Fin 2` and `j
 ∈ ι`, `binaryEmbedding b e i (b_j)=b_(e(i,j))`. -/
 @[simp]
 theorem binaryEmbedding_basis (b : HilbertBasis ι 𝕜 H)
@@ -232,7 +232,7 @@ private theorem basis_map_ext (b : HilbertBasis ι 𝕜 H) {A B : H →L[𝕜] H
 
 /-- **Binary adjoint selects its coordinate block.** Let `𝕜` be real or complex, `H` a normed
 inner-product `𝕜`-space with Hilbert basis `b : HilbertBasis ι 𝕜 H`, and `e : (Fin 2 × ι)
-≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. for `i,j ∈ Fin 2` and
+≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. For `i,j ∈ Fin 2` and
 `m ∈ ι`, `U_i* b_(e(j,m))` equals `b_m` when `i=j` and zero otherwise. -/
 theorem binaryEmbedding_adjoint_basis (b : HilbertBasis ι 𝕜 H)
     (e : (Fin 2 × ι) ≃ ι) (i j : Fin 2) (m : ι) :
@@ -322,7 +322,7 @@ theorem finiteFamily_relations (b : HilbertBasis ι 𝕜 H)
 normed inner-product `𝕜`-space with Hilbert basis `b : HilbertBasis ι 𝕜 H`, and `e : (Fin
 2 × ι) ≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. For `N : ℕ+`,
 form `S_N` from the singleton family `[I]` by repeatedly replacing its last operator `V`
-with `V U_0,V U_1` until the family has `N` operators. for `i ∈ Fin N`, `finiteEmbedding b
+with `V U_0,V U_1` until the family has `N` operators. For `i ∈ Fin N`, `finiteEmbedding b
 e N i : H →ₗᵢ[𝕜] H` is the linear isometry with underlying bounded operator `S_N(i)`. -/
 def finiteEmbedding (b : HilbertBasis ι 𝕜 H) (e : (Fin 2 × ι) ≃ ι)
     (N : ℕ+) (i : Fin N) : H →ₗᵢ[𝕜] H where
@@ -337,7 +337,7 @@ def finiteEmbedding (b : HilbertBasis ι 𝕜 H) (e : (Fin 2 × ι) ≃ ι)
 inner-product `𝕜`-space with Hilbert basis `b : HilbertBasis ι 𝕜 H`, and `e : (Fin 2 × ι)
 ≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. For `N : ℕ+`, form
 `S_N` from the singleton family `[I]` by repeatedly replacing its last operator `V` with
-`V U_0,V U_1` until the family has `N` operators. for `i ∈ Fin N` and `x ∈ H`,
+`V U_0,V U_1` until the family has `N` operators. For `i ∈ Fin N` and `x ∈ H`,
 `finiteEmbedding b e N i x=S_N(i)x`. -/
 theorem finiteEmbedding_apply (b : HilbertBasis ι 𝕜 H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+) (i : Fin N) (x : H) :
@@ -348,7 +348,7 @@ theorem finiteEmbedding_apply (b : HilbertBasis ι 𝕜 H)
 normed inner-product `𝕜`-space with Hilbert basis `b : HilbertBasis ι 𝕜 H`, and `e : (Fin
 2 × ι) ≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. For `N : ℕ+`,
 form `S_N` from the singleton family `[I]` by repeatedly replacing its last operator `V`
-with `V U_0,V U_1` until the family has `N` operators. the isometries `finiteEmbedding b e
+with `V U_0,V U_1` until the family has `N` operators. The isometries `finiteEmbedding b e
 N i` have pairwise orthogonal ranges whose Hilbert sum is all of `H`. -/
 theorem finiteFamily_isHilbertSum (b : HilbertBasis ι 𝕜 H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+) :
@@ -394,7 +394,7 @@ def finiteAmplification (b : HilbertBasis ι 𝕜 H) (e : (Fin 2 × ι) ≃ ι) 
 normed inner-product `𝕜`-space with Hilbert basis `b : HilbertBasis ι 𝕜 H`, and `e : (Fin
 2 × ι) ≃ ι` an index bijection. Put `U_i b_j=b_(e(i,j))` for `i : Fin 2`. For `N : ℕ+`,
 form `S_N` from the singleton family `[I]` by repeatedly replacing its last operator `V`
-with `V U_0,V U_1` until the family has `N` operators. for `x ∈ H^N` with its two-norm,
+with `V U_0,V U_1` until the family has `N` operators. For `x ∈ H^N` with its two-norm,
 `finiteAmplification b e N x=Σ_i∈Fin N S_N(i)(x_i)`. -/
 theorem finiteAmplification_apply (b : HilbertBasis ι 𝕜 H)
     (e : (Fin 2 × ι) ≃ ι) (N : ℕ+) (x : PiLp 2 (fun _ : Fin N => H)) :

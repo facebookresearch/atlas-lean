@@ -67,6 +67,15 @@ Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, abstract and
 public def IsRieselNumber (k : ℕ) : Prop :=
   Odd k ∧ ∀ n : ℕ, 1 ≤ n → ¬ (k * 2 ^ n - 1).Prime
 
+/-- **Proper divisors certify Riesel numbers.** An odd natural number $k$ is a Riesel number
+if, for every $n \ge 1$, the number $k \cdot 2^n - 1$ has a proper divisor at least $2$. -/
+public theorem isRieselNumber_of_proper_divisors {k : ℕ} (hk : Odd k)
+    (hdiv : ∀ n : ℕ, 1 ≤ n → ∃ d : ℕ, 2 ≤ d ∧ d < k * 2 ^ n - 1 ∧ d ∣ k * 2 ^ n - 1) :
+    IsRieselNumber k := by
+  refine ⟨hk, fun n hn => ?_⟩
+  obtain ⟨d, hd, hlt, hdvd⟩ := hdiv n hn
+  exact Nat.not_prime_of_dvd_of_lt hdvd hd hlt
+
 /-- **$1$ is not a Sierpiński number.** The number $1$ is not a Sierpiński number, since
 $1 \cdot 2 + 1 = 3$ is prime.
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OlympicGamesNumerationFloorGreedyBronzeCompanionSumMul.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b883de5c8acb23504e0bddad33658465130dde8472c7138acd968d1f51f613d", "rationale": "This module received the Formal-Math-derived exists_bronze_companion_representation statement and docstring from WantedExt/NumberTheory/OlympicGamesNumerationWanted.lean. Its proof reuses the existing block weights and greedy digit construction. Also: Document the four bronze weights and use shared greedy digits and Mathlib's place bound."}
+  ]
+}

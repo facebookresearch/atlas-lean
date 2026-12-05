@@ -38,13 +38,25 @@ section CommSemiring
 
 variable {R : Type u} [CommSemiring R]
 
-private theorem kronecker_one_project (A : Matrix i j R) (x : j × d → R) (a : d) :
+/-- **Column projection for tensoring a matrix with an identity.**
+
+Let R be a commutative semiring, i an arbitrary row index set, and j,d finite index sets
+with decidable equality on d. For A:Matrix i j R, x:j×d→R and a∈d, put x_a(k)=x(k,a).
+The a-column of (A⊗I_d)x is A x_a, so [(A⊗I_d)x](k,a)=(A x_a)(k).
+-/
+theorem kronecker_one_project (A : Matrix i j R) (x : j × d → R) (a : d) :
     (fun k : i => ((A ⊗ₖ (1 : Matrix d d R)) *ᵥ x) (k, a)) =
       A *ᵥ (fun k : j => x (k, a)) := by
   ext k
   simp [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
 
-private theorem kronecker_one_insert (A : Matrix i j R) (a : d) (x : j → R) :
+/-- **Column insertion for tensoring a matrix with an identity.**
+
+Let R be a commutative semiring, i an arbitrary row index set, and j,d finite index sets
+with decidable equality on d. For a∈d, let ι_a insert a vector into column a, with all
+other columns zero. For A:Matrix i j R and x:j→R, (A⊗I_d)ι_a(x)=ι_a(Ax).
+-/
+theorem kronecker_one_insert (A : Matrix i j R) (a : d) (x : j → R) :
     (A ⊗ₖ (1 : Matrix d d R)) *ᵥ LinearMap.columnInsert a x =
       LinearMap.columnInsert a (A *ᵥ x) := by
   ext ⟨k, b⟩

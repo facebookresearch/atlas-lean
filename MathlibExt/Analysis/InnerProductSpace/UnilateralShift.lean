@@ -177,7 +177,7 @@ noncomputable def unilateralShift :
 omit hG in
 /-- **Zero initial coordinate of the unilateral shift.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`.
-for every `x ∈ L`, `(unilateralShift x)_0=0`. -/
+For every `x ∈ L`, `(unilateralShift x)_0=0`. -/
 @[simp]
 theorem unilateralShift_apply_zero (x : lp (fun _ : ℕ ↦ G) 2) :
     unilateralShift (𝕜 := 𝕜) x 0 = 0 := by
@@ -189,7 +189,7 @@ theorem unilateralShift_apply_zero (x : lp (fun _ : ℕ ↦ G) 2) :
 omit hG in
 /-- **Successor coordinate of the unilateral shift.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`.
-for `x ∈ L` and `n : ℕ`, `(unilateralShift x)_(n+1)=x_n`. -/
+For `x ∈ L` and `n : ℕ`, `(unilateralShift x)_(n+1)=x_n`. -/
 @[simp]
 theorem unilateralShift_apply_succ (x : lp (fun _ : ℕ ↦ G) 2) (n : ℕ) :
     unilateralShift (𝕜 := 𝕜) x (n + 1) = x n := by
@@ -201,7 +201,7 @@ theorem unilateralShift_apply_succ (x : lp (fun _ : ℕ ↦ G) 2) (n : ℕ) :
 omit hG in
 /-- **Unilateral shift of a scalar-multiplicity singleton.** Let `𝕜` be real or complex and
 `G` a normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write
-`Sx=(0,x_0,x_1,…)`. for `n : ℕ` and `g ∈ G`, `S(single_n g)=single_(n+1) g`. -/
+`Sx=(0,x_0,x_1,…)`. For `n : ℕ` and `g ∈ G`, `S(single_n g)=single_(n+1) g`. -/
 @[simp]
 theorem unilateralShift_single (n : ℕ) (g : G) :
     unilateralShift (𝕜 := 𝕜) (lp.single (E := fun _ : ℕ ↦ G) 2 n g) =
@@ -224,7 +224,7 @@ theorem unilateralShift_single (n : ℕ) (g : G) :
 
 omit hG in
 /-- **Norm preservation of the unilateral shift.** Let `𝕜` be real or complex and `G` a normed
-inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`. for every
+inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`. For every
 `x ∈ L`, `‖Sx‖₂=‖x‖₂`. -/
 theorem unilateralShift_norm (x : lp (fun _ : ℕ ↦ G) 2) :
     ‖unilateralShift (𝕜 := 𝕜) x‖ = ‖x‖ := by
@@ -243,7 +243,7 @@ theorem unilateralShift_isometry :
 
 omit hG in
 /-- **Injectivity of the unilateral shift.** Let `𝕜` be real or complex and `G` a normed
-inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`. the
+inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`. The
 bounded shift `S : L → L` is injective, including the zero-multiplicity case. -/
 theorem unilateralShift_injective :
     Function.Injective (unilateralShift (𝕜 := 𝕜) (G := G)) :=
@@ -252,7 +252,7 @@ theorem unilateralShift_injective :
 /-- **Closed range of the complete-multiplicity unilateral shift.** Let `𝕜` be real or complex
 and `G` a normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write
 `Sx=(0,x_0,x_1,…)`. Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and
-`P=I-SB`. the range of `S` is norm-closed in `L`. -/
+`P=I-SB`. The range of `S` is norm-closed in `L`. -/
 theorem unilateralShift_isClosed_range :
     IsClosed (Set.range (unilateralShift (𝕜 := 𝕜) (G := G))) :=
   (unilateralShift_isometry (𝕜 := 𝕜) (G := G)).isClosedEmbedding.isClosed_range
@@ -260,7 +260,7 @@ theorem unilateralShift_isClosed_range :
 omit hG in
 /-- **Nonsurjectivity for nonzero unilateral multiplicity.** Let `𝕜` be real or complex and
 `G` a normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write
-`Sx=(0,x_0,x_1,…)`. if `G` is nontrivial, `S : L → L` is not surjective because every
+`Sx=(0,x_0,x_1,…)`. If `G` is nontrivial, `S : L → L` is not surjective because every
 shifted vector has zeroth coordinate zero. -/
 theorem unilateralShift_not_surjective [Nontrivial G] :
     ¬ Function.Surjective (unilateralShift (𝕜 := 𝕜) (G := G)) := by
@@ -281,7 +281,7 @@ noncomputable abbrev backwardShift :
 
 /-- **Coordinate formula of the backward shift.** Let `𝕜` be real or complex and `G` a normed
 inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`. Assume
-`G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. for `x ∈ L` and `n : ℕ`,
+`G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. For `x ∈ L` and `n : ℕ`,
 `backwardShift x n=x_(n+1)`. -/
 @[simp]
 theorem backwardShift_apply (x : lp (fun _ : ℕ ↦ G) 2) (n : ℕ) :
@@ -304,7 +304,7 @@ theorem backwardShift_apply (x : lp (fun _ : ℕ ↦ G) 2) (n : ℕ) :
 
 /-- **Backward shift kills the initial singleton.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`.
-Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. for `g ∈ G`,
+Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. For `g ∈ G`,
 `B(single_0 g)=0`. -/
 @[simp]
 theorem backwardShift_single_zero (g : G) :
@@ -319,7 +319,7 @@ theorem backwardShift_single_zero (g : G) :
 
 /-- **Backward shift of a successor singleton.** Let `𝕜` be real or complex and `G` a normed
 inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`. Assume
-`G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. for `n : ℕ`, `g ∈ G`,
+`G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. For `n : ℕ`, `g ∈ G`,
 `B(single_(n+1) g)=single_n g`. -/
 @[simp]
 theorem backwardShift_single_succ (n : ℕ) (g : G) :
@@ -374,7 +374,7 @@ noncomputable def unilateralShiftDefectProjection :
 /-- **Initial coordinate retained by the defect projection.** Let `𝕜` be real or complex and
 `G` a normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write
 `Sx=(0,x_0,x_1,…)`. Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and
-`P=I-SB`. for `x ∈ L`, `(Px)_0=x_0`. -/
+`P=I-SB`. For `x ∈ L`, `(Px)_0=x_0`. -/
 @[simp]
 theorem unilateralShiftDefectProjection_apply_zero
     (x : lp (fun _ : ℕ ↦ G) 2) :
@@ -384,7 +384,7 @@ theorem unilateralShiftDefectProjection_apply_zero
 /-- **Successor coordinates killed by the defect projection.** Let `𝕜` be real or complex and
 `G` a normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write
 `Sx=(0,x_0,x_1,…)`. Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and
-`P=I-SB`. for `x ∈ L` and `n : ℕ`, `(Px)_(n+1)=0`. -/
+`P=I-SB`. For `x ∈ L` and `n : ℕ`, `(Px)_(n+1)=0`. -/
 @[simp]
 theorem unilateralShiftDefectProjection_apply_succ
     (x : lp (fun _ : ℕ ↦ G) 2) (n : ℕ) :
@@ -404,7 +404,7 @@ theorem unilateralShift_comp_backwardShift :
 
 /-- **Range of the zeroth-coordinate defect projection.** Let `𝕜` be real or complex and `G` a
 normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write `Sx=(0,x_0,x_1,…)`.
-Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. for `x ∈ L`,
+Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and `P=I-SB`. For `x ∈ L`,
 `x∈range P` exactly when `x_(n+1)=0` for every `n : ℕ`. -/
 theorem mem_unilateralShiftDefectProjection_range_iff
     (x : lp (fun _ : ℕ ↦ G) 2) :
@@ -519,7 +519,7 @@ private theorem unilateralShiftDefectProjection_eq_single_comp_eval :
 /-- **Compact initial defect for finite-dimensional multiplicity.** Let `𝕜` be real or complex
 and `G` a normed inner-product `𝕜`-space. On `L=lp (fun _ : ℕ => G) 2`, write
 `Sx=(0,x_0,x_1,…)`. Assume `G` is complete, and put `B=S*`, `(Bx)_n=x_(n+1)`, and
-`P=I-SB`. if `G` is finite-dimensional over `𝕜`, the operator `P` is compact. -/
+`P=I-SB`. If `G` is finite-dimensional over `𝕜`, the operator `P` is compact. -/
 theorem unilateralShiftDefectProjection_isCompact [FiniteDimensional 𝕜 G] :
     IsCompactOperator
       (unilateralShiftDefectProjection (𝕜 := 𝕜) (G := G)) := by

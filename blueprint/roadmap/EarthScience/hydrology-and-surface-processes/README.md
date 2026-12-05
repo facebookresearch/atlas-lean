@@ -12,6 +12,7 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Reservoir storage capacity by the sequent-peak method](part-01/reservoir-storage-capacity-by-the-sequent-peak-m/README.md)
 - [Green–Ampt infiltration](part-01/green-ampt-infiltration/README.md)
 - [Latent heat flux and evaporation](part-01/latent-heat-flux-and-evaporation/README.md)
+- [Glaciology: from snow layers to glacier-wide surface balance](part-01/glaciology/README.md)
 - [Manning's equation](part-01/manning-s-equation/README.md)
 - [Specific energy and critical depth in open channels](part-01/specific-energy-and-critical-depth-in-open-chann/README.md)
 - [Gradually varied flow profiles](part-01/gradually-varied-flow-profiles/README.md)

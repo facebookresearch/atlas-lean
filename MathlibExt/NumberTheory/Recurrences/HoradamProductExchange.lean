@@ -122,4 +122,45 @@ public theorem horadam_product_exchange_identity
         by simpa only [sub_add_cancel] using ih.1⟩
   exact sub_eq_zero.mp (hzero k).1
 
+/-!
+## Companion Lucas multiplier
+
+If $Q \ne 0$, let $W$ and $V$ satisfy the real Horadam recurrence at every integer index,
+with $V_0 = 2$ and $V_1 = P$. The product exchange identity and one recurrence step for $W$
+then give the companion Lucas multiplier formula, without hypotheses on the roots.
+
+## References
+
+* Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences
+  27 (2024), Article 24.6.2, pp. 1–57, Proposition 48, equation (185) (p. 52), and
+  Proposition 49, equation (203) (p. 55).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
+* F. T. Howard, *The Sum of the Squares of Two Generalized Fibonacci Numbers*, The Fibonacci
+  Quarterly 41 (2003), pp. 80–84, Theorem 3.1 (p. 82), cited by Adegoke for equation (203).
+  https://www.fq.math.ca/Scanned/41-1/howard.pdf
+-/
+
+/-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
+with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$
+for every integer $j$, and let $V \colon \mathbb{Z} \to \mathbb{R}$ (the companion Lucas sequence)
+satisfy the same recurrence with $V_0 = 2$ and $V_1 = P$. Then for all integers $k$, $r$,
+$$V_r W_{k+1} - Q V_{r-1} W_k = W_{k+r+1} - Q W_{k+r-1}.$$
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 49
+(`jis-2024-24.6.2-prop-49`). -/
+public theorem horadam_companion_lucas_mul_identity
+    (V W : ℤ → ℝ) (P Q : ℝ) (hQ : Q ≠ 0)
+    (hV : ∀ j : ℤ, V (j + 2) = P * V (j + 1) - Q * V j) (hV0 : V 0 = 2) (hV1 : V 1 = P)
+    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j) (k r : ℤ) :
+    V r * W (k + 1) - Q * V (r - 1) * W k = W (k + r + 1) - Q * W (k + r - 1) := by
+  -- Exchange the roles of the two sequences to expose the companion seeds on the right.
+  have h := horadam_product_exchange_identity V W P Q hQ hV hW (k + 1) (r - 1)
+  simp only [sub_add_cancel, add_sub_cancel_right, hV0, hV1,
+    show r - 1 + (k + 1) = k + r by omega] at h
+  have hstep : W (k + r + 1) = P * W (k + r) - Q * W (k + r - 1) := by
+    simpa only [show k + r - 1 + 2 = k + r + 1 by omega, sub_add_cancel] using hW (k + r - 1)
+  rw [hstep]
+  convert h using 1 <;> ring
+
 end MetaMathlibExt

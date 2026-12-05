@@ -30,7 +30,11 @@ Av₀ = 0 and Avᵢ₊₁ = Cvᵢ for i < k. For p(X) = ∑ᵢ₌₀ᵏ (−X)^i
 ## References
 
 Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam, *Non-commutative Edmonds' problem and
-matrix semi-invariants*, Fact 2.2 and Algorithm 2, lines 19–25.
+matrix semi-invariants*, arXiv:1508.00690v2, Fact 2.2 and Algorithm 2, lines 19–25.
+
+IQS credits the two-dimensional matrix-space criterion in Fact 2.2 to G. Ivanyos,
+M. Karpinski, Y. Qiao and M. Santha, *Generalized Wong sequences and their applications to
+Edmonds' problems*, J. Comput. Syst. Sci. 81 (2015), 1373–1386, Fact 11.
 -/
 
 @[expose] public section
@@ -109,12 +113,14 @@ theorem pencilChainPolynomial_spec (A C : Matrix n n R)
     rw [C_mulVec, h0]
     funext i
     simp
-  have hs' : ∀ i : Fin k, A.map Polynomial.C *ᵥ v' i.succ = C.map Polynomial.C *ᵥ v' i.castSucc := by
+  have hs' : ∀ i : Fin k, A.map Polynomial.C *ᵥ v' i.succ = C.map Polynomial.C *ᵥ v' i.castSucc :=
+    by
     intro i
     rw [C_mulVec, C_mulVec, hstep i]
   have h := weightedChainVector_spec (A.map Polynomial.C) (C.map Polynomial.C)
     (Polynomial.X : R[X]) k v' h0' hs'
-  change (A.map Polynomial.C + (Polynomial.X : R[X]) • C.map Polynomial.C) *ᵥ pencilChainPolynomial v =
+  change (A.map Polynomial.C + (Polynomial.X : R[X]) • C.map Polynomial.C) *ᵥ
+    pencilChainPolynomial v =
     ((Polynomial.X : R[X]) * (-(Polynomial.X : R[X])) ^ k) •
       (C.map Polynomial.C *ᵥ v' (Fin.last k)) at h
   rw [C_mulVec] at h
@@ -183,7 +189,8 @@ theorem natDegree_det_X_add_C_le_of_last_column_zero (r : ℕ)
         (((Polynomial.X : R[X]) • A.map Polynomial.C + B.map Polynomial.C).submatrix
           i.succAbove (Fin.last r).succAbove).det.natDegree := Polynomial.natDegree_mul_le
     _ = (((Polynomial.X : R[X]) • A.map Polynomial.C + B.map Polynomial.C).submatrix
-          i.succAbove (Fin.last r).succAbove).det.natDegree := by rw [Polynomial.natDegree_C, zero_add]
+          i.succAbove (Fin.last r).succAbove).det.natDegree := by rw [Polynomial.natDegree_C,
+            zero_add]
     _ ≤ r := by
       have hsub : ((Polynomial.X : R[X]) • A.map Polynomial.C + B.map Polynomial.C).submatrix
           i.succAbove (Fin.last r).succAbove =
@@ -191,7 +198,8 @@ theorem natDegree_det_X_add_C_le_of_last_column_zero (r : ℕ)
           (B.submatrix i.succAbove (Fin.last r).succAbove).map Polynomial.C := rfl
       rw [hsub]
       simpa only [Fintype.card_fin] using Polynomial.natDegree_det_X_add_C_le
-        (A.submatrix i.succAbove (Fin.last r).succAbove) (B.submatrix i.succAbove (Fin.last r).succAbove)
+        (A.submatrix i.succAbove (Fin.last r).succAbove) (B.submatrix i.succAbove (Fin.last
+          r).succAbove)
 
 end Polynomial
 
@@ -204,7 +212,8 @@ variable {K : Type u} [Field K] {n : Type v} [Fintype n] [DecidableEq n]
 private theorem normalForm_bottom_nonzero (A V U : Matrix n n K) (r s : ℕ)
     (e : n ≃ Fin r ⊕ Fin s) (hV : IsUnit V)
     (hN : V * A * U =
-      (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) K) 0 0 (0 : Matrix (Fin s) (Fin s) K)).submatrix e e)
+      (Matrix.fromBlocks (1 : Matrix (Fin r) (Fin r) K) 0 0 (0 : Matrix (Fin s) (Fin s)
+        K)).submatrix e e)
     (y : n → K) (hy : y ∉ A.mulVecLin.range) :
     ∃ j : Fin s, (V *ᵥ y) (e.symm (Sum.inr j)) ≠ 0 := by
   classical
@@ -279,7 +288,8 @@ private theorem exists_affine_image_minor (A C : Matrix n n K) (y : n → K)
       Fin (A.rank + 1) → (n → K)) b) (row a)
   have hlead (i : Fin A.rank) : V *ᵥ (A *ᵥ u i) =
       (fun x : n => (Matrix.fromBlocks (1 : Matrix (Fin A.rank) (Fin A.rank) K) 0 0
-        (0 : Matrix (Fin (Fintype.card n - A.rank)) (Fin (Fintype.card n - A.rank)) K)).submatrix e e
+        (0 : Matrix (Fin (Fintype.card n - A.rank)) (Fin (Fintype.card n - A.rank)) K)).submatrix
+          e e
           x (e.symm (Sum.inl i))) := by
     dsimp only [u]
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hN, Matrix.mulVec_single_one]
@@ -316,7 +326,7 @@ private theorem exists_affine_image_minor (A C : Matrix n n K) (y : n → K)
   exact ⟨V, u, row, P, Q, hr, hQdet, hPlast, hformula⟩
 
 omit [DecidableEq n] in
-/-- **A higher-rank pencil at a prescribed scalar.**
+/-- **A higher-rank pencil at a scalar from a prescribed set.**
 
 Let K be a field, N finite, A,C ∈ Mat(N,N;K), and v₀,…,vₖ ∈ K^N with Av₀ = 0 and Avᵢ₊₁ = Cvᵢ
 for i < k. Suppose Cvₖ ∉ im A. For any finite set S ⊆ K with |S| > |N|, there exists t ∈ S

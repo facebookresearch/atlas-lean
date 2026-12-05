@@ -6,5 +6,5 @@ Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` o
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. Let `H` be a complete complex Hilbert space, `U_R : T
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
-R` its Hilbert amplification. the linear map of `U_H` is `tensorToLp R ∘
+R` its Hilbert amplification. The linear map of `U_H` is `tensorToLp R ∘
 Completion(U_R⊗I_H)`.

@@ -10,7 +10,7 @@ Constraint networks, their constraint graphs and ordering widths, strong k-consi
 - [Forests have ordinary width at most one](constraint-width-le-one-of-is-acyclic.md)
 - [Partial solution](is-partial-solution.md)
 - [k-consistency](kconsistent.md)
-- [Strong k-consistency](strongly-kconsistent.md)
+- [Strong k-consistency of a binary CSP](strongly-kconsistent.md)
 - [Node consistency](node-consistent.md)
 - [Backtrack-free ordering](backtrack-free.md)
 - [Parent of a variable in an ordering](order-parent.md)

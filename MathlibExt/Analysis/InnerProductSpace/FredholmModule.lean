@@ -54,13 +54,13 @@ structure Data (A : Type uA) (H : Type uH)
   /-- **Star representation of a Hilbert-space cycle.** Let `A` be an algebraic nonunital
   complex star algebra with compatible scalar multiplication and involution, and `H` a
   complete complex Hilbert space. No norm, completeness or C-star condition is imposed on
-  `A`. the representation field is the nonunital complex star homomorphism `π : A →⋆ₙₐ[ℂ]
+  `A`. The representation field is the nonunital complex star homomorphism `π : A →⋆ₙₐ[ℂ]
   B(H)`. -/
   representation : A →⋆ₙₐ[ℂ] (H →L[ℂ] H)
   /-- **Bounded cycle operator of a Hilbert-space module.** Let `A` be an algebraic nonunital
   complex star algebra with compatible scalar multiplication and involution, and `H` a
   complete complex Hilbert space. No norm, completeness or C-star condition is imposed on
-  `A`. the operator field is `F : H →L[ℂ] H`, with no self-adjointness or involution
+  `A`. The operator field is `F : H →L[ℂ] H`, with no self-adjointness or involution
   equation in the underlying data record. -/
   operator : H →L[ℂ] H
 
@@ -138,7 +138,7 @@ structure Module (A : Type uA) (H : Type uH)
 nonunital complex star algebra with compatible scalar multiplication and involution, and
 `H` a complete complex Hilbert space. No norm, completeness or C-star condition is imposed
 on `A`. Let `π : A →⋆ₙₐ[ℂ] B(H)` and `F ∈ B(H)` be the representation and cycle operator.
-if `[F,π(a)]`, `(F²-I)π(a)` and `(F-F*)π(a)` are compact for every `a`, `Data.toModule`
+If `[F,π(a)]`, `(F²-I)π(a)` and `(F-F*)π(a)` are compact for every `a`, `Data.toModule`
 bundles those properties with the same representation and operator. -/
 def Data.toModule (M : Data A H) (hM : M.IsRightFredholm) : Module A H where
   toData := M
@@ -149,7 +149,7 @@ def Data.toModule (M : Data A H) (hM : M.IsRightFredholm) : Module A H where
 /-- **Right-localized defining properties of a bundled module.** Let `A` be an algebraic
 nonunital complex star algebra with compatible scalar multiplication and involution, and
 `H` a complete complex Hilbert space. No norm, completeness or C-star condition is imposed
-on `A`. for a bundled Fredholm module `(π,F)`, `[F,π(a)]`, `(F²-I)π(a)` and `(F-F*)π(a)`
+on `A`. For a bundled Fredholm module `(π,F)`, `[F,π(a)]`, `(F²-I)π(a)` and `(F-F*)π(a)`
 are compact for every `a ∈ A`. -/
 theorem Module.isRightFredholm (M : Module A H) : M.toData.IsRightFredholm :=
   ⟨M.commutator_compact, M.square_compact_right, M.adjoint_compact_right⟩
@@ -267,7 +267,7 @@ theorem Data.isRightFredholm_iff_isLeftFredholm (M : Data A H) :
 
 /-- **Left-localized compact square defect.** Let `A` be an algebraic nonunital complex star
 algebra with compatible scalar multiplication and involution, and `H` a complete complex
-Hilbert space. No norm, completeness or C-star condition is imposed on `A`. for a Fredholm
+Hilbert space. No norm, completeness or C-star condition is imposed on `A`. For a Fredholm
 module `(π,F)` and `a ∈ A`, `π(a)(F²-I_H)` is compact. -/
 theorem Module.square_compact_left (M : Module A H) (a : A) :
     IsCompactOperator (M.toData.representation a * M.toData.squareDefect) :=
@@ -275,7 +275,7 @@ theorem Module.square_compact_left (M : Module A H) (a : A) :
 
 /-- **Left-localized compact adjoint defect.** Let `A` be an algebraic nonunital complex star
 algebra with compatible scalar multiplication and involution, and `H` a complete complex
-Hilbert space. No norm, completeness or C-star condition is imposed on `A`. for a Fredholm
+Hilbert space. No norm, completeness or C-star condition is imposed on `A`. For a Fredholm
 module `(π,F)` and `a ∈ A`, `π(a)(F-F*)` is compact. -/
 theorem Module.adjoint_compact_left (M : Module A H) (a : A) :
     IsCompactOperator (M.toData.representation a * M.toData.adjointDefect) :=
@@ -284,7 +284,7 @@ theorem Module.adjoint_compact_left (M : Module A H) (a : A) :
 /-- **Left-localized Fredholm properties of the module.** Let `A` be an algebraic nonunital
 complex star algebra with compatible scalar multiplication and involution, and `H` a
 complete complex Hilbert space. No norm, completeness or C-star condition is imposed on
-`A`. for a bundled Fredholm module `(π,F)`, the three operators `[F,π(a)]`, `π(a)(F²-I)`
+`A`. For a bundled Fredholm module `(π,F)`, the three operators `[F,π(a)]`, `π(a)(F²-I)`
 and `π(a)(F-F*)` are compact for every `a ∈ A`. -/
 theorem Module.isLeftFredholm (M : Module A H) : M.toData.IsLeftFredholm :=
   M.toData.isRightFredholm_iff_isLeftFredholm.mp M.isRightFredholm
@@ -307,7 +307,7 @@ structure NormalizedOdd (A : Type uA) (H : Type uH)
 /-- **Unnormalized module of a normalized odd cycle.** Let `A` be an algebraic nonunital
 complex star algebra with compatible scalar multiplication and involution, and `H` a
 complete complex Hilbert space. No norm, completeness or C-star condition is imposed on
-`A`. a normalized odd module `(π,F)` gives a Fredholm module with unchanged `π,F`; its
+`A`. A normalized odd module `(π,F)` gives a Fredholm module with unchanged `π,F`; its
 square and adjoint defects vanish because `F²=I_H` and `F*=F`. -/
 def NormalizedOdd.toModule (M : NormalizedOdd A H) : Module A H where
   toData := M.toData
@@ -324,7 +324,7 @@ def NormalizedOdd.toModule (M : NormalizedOdd A H) : Module A H where
 /-- **Normalized even Hilbert-space Fredholm module.** Let `A` be an algebraic nonunital
 complex star algebra with compatible scalar multiplication and involution, and `H` a
 complete complex Hilbert space. No norm, completeness or C-star condition is imposed on
-`A`. a normalized odd cycle `(π,F)` is equipped with `Γ ∈ B(H)` satisfying `Γ*=Γ`,
+`A`. A normalized odd cycle `(π,F)` is equipped with `Γ ∈ B(H)` satisfying `Γ*=Γ`,
 `Γ²=I_H`, `Γπ(a)=π(a)Γ` for all `a`, and `ΓF=-FΓ`. The coefficient algebra is ungraded. -/
 structure NormalizedEven (A : Type uA) (H : Type uH)
     [NonUnitalRing A] [_root_.Module ℂ A]
@@ -335,7 +335,7 @@ structure NormalizedEven (A : Type uA) (H : Type uH)
   /-- **Self-adjoint grading of a normalized even cycle.** Let `A` be an algebraic nonunital
   complex star algebra with compatible scalar multiplication and involution, and `H` a
   complete complex Hilbert space. No norm, completeness or C-star condition is imposed on
-  `A`. the grading is a bounded `Γ ∈ B(H)` with `Γ*=Γ`, `Γ²=I_H`, commuting with the
+  `A`. The grading is a bounded `Γ ∈ B(H)` with `Γ*=Γ`, `Γ²=I_H`, commuting with the
   representation and anticommuting with the cycle operator. -/
   grading : H →L[ℂ] H
   grading_selfAdjoint : star grading = grading

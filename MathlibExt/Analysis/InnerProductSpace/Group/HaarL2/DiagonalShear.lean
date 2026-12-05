@@ -147,7 +147,7 @@ omit [CompleteSpace H] [μ.Regular] in
 /-- **Forward L² shear as measure-preserving inverse pullback.** Let `G` be a Hausdorff
 locally compact abelian topological group with Borel structure and Haar measure `μ`. Put
 `R=radonProd μ μ` on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed
-inner-product space, possibly incomplete, and `E=Lp H 2 R`. the forward isometry sends `ξ`
+inner-product space, possibly incomplete, and `E=Lp H 2 R`. The forward isometry sends `ξ`
 to `Lp.compMeasurePreserving S⁻¹ ξ`, without a completeness assumption on `H`. -/
 theorem diagonalShearIsometry_apply (ξ : Lp H 2 (Measure.radonProd μ μ)) :
     diagonalShearIsometry (H := H) μ ξ =
@@ -158,7 +158,7 @@ omit [CompleteSpace H] [μ.Regular] in
 /-- **Inverse L² shear as forward-coordinate pullback.** Let `G` be a Hausdorff locally
 compact abelian topological group with Borel structure and Haar measure `μ`. Put
 `R=radonProd μ μ` on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed
-inner-product space, possibly incomplete, and `E=Lp H 2 R`. the inverse isometry sends `ξ`
+inner-product space, possibly incomplete, and `E=Lp H 2 R`. The inverse isometry sends `ξ`
 to `Lp.compMeasurePreserving S ξ`. -/
 theorem diagonalShearIsometry_symm_apply (ξ : Lp H 2 (Measure.radonProd μ μ)) :
     (diagonalShearIsometry (H := H) μ).symm ξ =
@@ -169,7 +169,7 @@ omit [CompleteSpace H] [μ.Regular] in
 /-- **Almost-everywhere forward shear coordinates.** Let `G` be a Hausdorff locally compact
 abelian topological group with Borel structure and Haar measure `μ`. Put `R=radonProd μ μ`
 on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed inner-product
-space, possibly incomplete, and `E=Lp H 2 R`. for `ξ∈E`, `(diagonalShearIsometry μ
+space, possibly incomplete, and `E=Lp H 2 R`. For `ξ∈E`, `(diagonalShearIsometry μ
 ξ)(s,t)=ξ(st,t)` for `R`-almost every `(s,t)`. -/
 theorem diagonalShearIsometry_ae_eq (ξ : Lp H 2 (Measure.radonProd μ μ)) :
     diagonalShearIsometry (H := H) μ ξ =ᵐ[Measure.radonProd μ μ]
@@ -183,7 +183,7 @@ omit [CompleteSpace H] [μ.Regular] in
 /-- **Almost-everywhere inverse shear coordinates.** Let `G` be a Hausdorff locally compact
 abelian topological group with Borel structure and Haar measure `μ`. Put `R=radonProd μ μ`
 on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed inner-product
-space, possibly incomplete, and `E=Lp H 2 R`. for `ξ∈E`, `((diagonalShearIsometry μ).symm
+space, possibly incomplete, and `E=Lp H 2 R`. For `ξ∈E`, `((diagonalShearIsometry μ).symm
 ξ)(s,t)=ξ(st⁻¹,t)` almost everywhere. -/
 theorem diagonalShearIsometry_symm_ae_eq (ξ : Lp H 2 (Measure.radonProd μ μ)) :
     (diagonalShearIsometry (H := H) μ).symm ξ =ᵐ[Measure.radonProd μ μ]
@@ -197,7 +197,7 @@ omit [CompleteSpace H] [μ.Regular] in
 /-- **L² shear agrees with compact-support inverse pullback.** Let `G` be a Hausdorff locally
 compact abelian topological group with Borel structure and Haar measure `μ`. Put
 `R=radonProd μ μ` on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed
-inner-product space, possibly incomplete, and `E=Lp H 2 R`. for `f∈C_c(G×G,H)` and its
+inner-product space, possibly incomplete, and `E=Lp H 2 R`. For `f∈C_c(G×G,H)` and its
 inclusion `i_R`, `diagonalShearIsometry μ (i_R f)=i_R((s,t) ↦ f(st,t))`. -/
 theorem diagonalShearIsometry_apply_compactSupport (f : C_c(G × G, H)) :
     diagonalShearIsometry (H := H) μ
@@ -220,7 +220,7 @@ theorem diagonalShearIsometry_apply_compactSupport (f : C_c(G × G, H)) :
 /-- **Bounded Hilbert unitary of the Haar-square shear.** Let `G` be a Hausdorff locally
 compact abelian topological group with Borel structure and Haar measure `μ`. Put
 `R=radonProd μ μ` on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed
-inner-product space, possibly incomplete, and `E=Lp H 2 R`. assume `H` is complete.
+inner-product space, possibly incomplete, and `E=Lp H 2 R`. Assume `H` is complete.
 `diagonalShearUnitary μ∈U(B(E))` has forward value the inverse-shear L² isometry. -/
 def diagonalShearUnitary :
     unitary (Lp H 2 (Measure.radonProd μ μ) →L[ℂ] Lp H 2 (Measure.radonProd μ μ)) :=
@@ -230,7 +230,7 @@ omit [μ.Regular] in
 /-- **Bounded operator of the Haar-square shear unitary.** Let `G` be a Hausdorff locally
 compact abelian topological group with Borel structure and Haar measure `μ`. Put
 `R=radonProd μ μ` on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed
-inner-product space, possibly incomplete, and `E=Lp H 2 R`. assume `H` is complete. The
+inner-product space, possibly incomplete, and `E=Lp H 2 R`. Assume `H` is complete. The
 operator underlying `diagonalShearUnitary μ` equals the continuous linear map of
 `diagonalShearIsometry μ`. -/
 @[simp]
@@ -244,7 +244,7 @@ omit [μ.Regular] in
 /-- **Almost-everywhere coordinates of the bounded shear unitary.** Let `G` be a Hausdorff
 locally compact abelian topological group with Borel structure and Haar measure `μ`. Put
 `R=radonProd μ μ` on the Borel square and `S(s,t)=(st⁻¹,t)`. Let `H` be a complex normed
-inner-product space, possibly incomplete, and `E=Lp H 2 R`. assume `H` is complete. For
+inner-product space, possibly incomplete, and `E=Lp H 2 R`. Assume `H` is complete. For
 `ξ∈E`, the unitary acts almost everywhere by `(s,t) ↦ ξ(st,t)`. -/
 theorem diagonalShearUnitary_ae_eq (ξ : Lp H 2 (Measure.radonProd μ μ)) :
     (diagonalShearUnitary (H := H) μ :

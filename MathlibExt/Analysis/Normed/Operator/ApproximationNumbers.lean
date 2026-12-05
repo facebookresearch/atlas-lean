@@ -52,7 +52,7 @@ def approximationErrorSet (T : E →L[𝕜] F) (n : ℕ) : Set ℝ :=
 
 /-- **Witness for a finite-rank approximation error.** Let `𝕜` be a nontrivially normed field
 and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf
-{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. a real
+{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. A real
 `r` belongs to `approximationErrorSet T n` exactly when there is bounded `R` with cardinal
 range dimension at most `n` and `r=‖T-R‖`. -/
 @[simp] theorem mem_approximationErrorSet (T : E →L[𝕜] F) (n : ℕ) (r : ℝ) :
@@ -61,7 +61,7 @@ range dimension at most `n` and `r=‖T-R‖`. -/
 
 /-- **Zero approximant gives the operator norm error.** Let `𝕜` be a nontrivially normed field
 and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf
-{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. for
+{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. For
 every `n`, `‖T‖∈approximationErrorSet T n`, witnessed by `R=0`. -/
 theorem norm_mem_approximationErrorSet (T : E →L[𝕜] F) (n : ℕ) :
     ‖T‖ ∈ approximationErrorSet T n := by
@@ -70,7 +70,7 @@ theorem norm_mem_approximationErrorSet (T : E →L[𝕜] F) (n : ℕ) :
 
 /-- **Nonempty set of finite-rank errors.** Let `𝕜` be a nontrivially normed field and `E,F`
 normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf {‖T-R‖ : R :
-E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. for every `n`,
+E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. For every `n`,
 `approximationErrorSet T n` is nonempty, containing `‖T‖`. -/
 theorem approximationErrorSet_nonempty (T : E →L[𝕜] F) (n : ℕ) :
     (approximationErrorSet T n).Nonempty :=
@@ -78,7 +78,7 @@ theorem approximationErrorSet_nonempty (T : E →L[𝕜] F) (n : ℕ) :
 
 /-- **Nonnegativity of every approximation error.** Let `𝕜` be a nontrivially normed field and
 `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf {‖T-R‖
-: R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. if
+: R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. If
 `r∈approximationErrorSet T n`, then `0≤r`. -/
 theorem approximationErrorSet_nonneg (T : E →L[𝕜] F) (n : ℕ)
     {r : ℝ} (h : r ∈ approximationErrorSet T n) : 0 ≤ r := by
@@ -88,7 +88,7 @@ theorem approximationErrorSet_nonneg (T : E →L[𝕜] F) (n : ℕ)
 /-- **Lower bound for the approximation error infimum.** Let `𝕜` be a nontrivially normed
 field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set
 `a_n(T)=inf {‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n :
-ℕ`. the set `approximationErrorSet T n` is bounded below by zero. -/
+ℕ`. The set `approximationErrorSet T n` is bounded below by zero. -/
 theorem approximationErrorSet_bddBelow (T : E →L[𝕜] F) (n : ℕ) :
     BddBelow (approximationErrorSet T n) :=
   ⟨0, fun _ h => approximationErrorSet_nonneg T n h⟩
@@ -120,7 +120,7 @@ theorem approximationNumber_le_norm (T : E →L[𝕜] F) (n : ℕ) :
 /-- **Approximation number bounded by an admissible error.** Let `𝕜` be a nontrivially normed
 field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set
 `a_n(T)=inf {‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n :
-ℕ`. if a bounded `R : E → F` has cardinal range dimension at most `n`, then
+ℕ`. If a bounded `R : E → F` has cardinal range dimension at most `n`, then
 `a_n(T)≤‖T-R‖`. -/
 theorem approximationNumber_le_norm_sub (T : E →L[𝕜] F) (n : ℕ)
     (R : E →L[𝕜] F) (hR : R.toLinearMap.rank ≤ (n : Cardinal)) :
@@ -129,7 +129,7 @@ theorem approximationNumber_le_norm_sub (T : E →L[𝕜] F) (n : ℕ)
 
 /-- **Larger rank allowance enlarges the error set.** Let `𝕜` be a nontrivially normed field
 and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf
-{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. if
+{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. If
 `n≤m`, `approximationErrorSet T n ⊆ approximationErrorSet T m`. -/
 theorem approximationErrorSet_mono (T : E →L[𝕜] F) {n m : ℕ} (h : n ≤ m) :
     approximationErrorSet T n ⊆ approximationErrorSet T m := by
@@ -139,7 +139,7 @@ theorem approximationErrorSet_mono (T : E →L[𝕜] F) {n m : ℕ} (h : n ≤ m
 /-- **Approximation numbers decrease with the allowed rank.** Let `𝕜` be a nontrivially normed
 field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set
 `a_n(T)=inf {‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n :
-ℕ`. the function `n ↦ a_n(T)` is antitone: `n≤m` implies `a_m(T)≤a_n(T)`. -/
+ℕ`. The function `n ↦ a_n(T)` is antitone: `n≤m` implies `a_m(T)≤a_n(T)`. -/
 theorem approximationNumber_antitone (T : E →L[𝕜] F) : Antitone (approximationNumber T) := by
   intro n m h
   apply le_csInf (approximationErrorSet_nonempty T n)
@@ -172,7 +172,7 @@ field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜]
 /-- **Vanishing approximation number for a rank-bounded operator.** Let `𝕜` be a nontrivially
 normed field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set
 `a_n(T)=inf {‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n :
-ℕ`. if `dim_𝕜(range T)≤n` as a cardinal inequality, then `a_n(T)=0`. -/
+ℕ`. If `dim_𝕜(range T)≤n` as a cardinal inequality, then `a_n(T)=0`. -/
 theorem approximationNumber_eq_zero_of_rank_le (T : E →L[𝕜] F) (n : ℕ)
     (hT : T.toLinearMap.rank ≤ (n : Cardinal)) : approximationNumber T n = 0 := by
   apply le_antisymm _ (approximationNumber_nonneg T n)
@@ -189,7 +189,7 @@ every `n : ℕ`. -/
 
 /-- **One-sided stability of an approximation number.** Let `𝕜` be a nontrivially normed field
 and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set `a_n(T)=inf
-{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. for
+{‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n : ℕ`. For
 bounded `S : E → F`, `a_n(T)≤a_n(S)+‖T-S‖`. -/
 theorem approximationNumber_le_add_norm_sub (T S : E →L[𝕜] F) (n : ℕ) :
     approximationNumber T n ≤ approximationNumber S n + ‖T - S‖ := by
@@ -205,7 +205,7 @@ theorem approximationNumber_le_add_norm_sub (T S : E →L[𝕜] F) (n : ℕ) :
 /-- **Lipschitz bound for finite-rank approximation numbers.** Let `𝕜` be a nontrivially
 normed field and `E,F` normed `𝕜`-spaces, possibly incomplete. For `T : E →L[𝕜] F`, set
 `a_n(T)=inf {‖T-R‖ : R : E →L[𝕜] F, dim_𝕜(range R)≤n}`, using cardinal dimension and `n :
-ℕ`. for bounded `S : E → F`, `|a_n(T)-a_n(S)|≤‖T-S‖`. -/
+ℕ`. For bounded `S : E → F`, `|a_n(T)-a_n(S)|≤‖T-S‖`. -/
 theorem abs_approximationNumber_sub_le_norm (T S : E →L[𝕜] F) (n : ℕ) :
     |approximationNumber T n - approximationNumber S n| ≤ ‖T - S‖ := by
   have h₁ := approximationNumber_le_add_norm_sub T S n

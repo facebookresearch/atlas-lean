@@ -53,7 +53,7 @@ omit [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 /-- **Joint continuity of the inverse-action coefficient field.** Let `G` be a group with a
 topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra,
 and `α` a normal action with norm-continuous inverse predual orbits. Assume `G` is a
-topological group. for `x∈M`, the map `(s,ξ) ↦ (α_(s⁻¹)(x) : B(H))ξ` is continuous from
+topological group. For `x∈M`, the map `(s,ξ) ↦ (α_(s⁻¹)(x) : B(H))ξ` is continuous from
 `G×H` to `H`. Local compactness and a measure are not required. -/
 theorem continuous_regularCoefficientField (α : NormalAction G M) (x : M) :
     Continuous fun p : G × H => (α p.1⁻¹ x : H →L[ℂ] H) p.2 :=
@@ -63,7 +63,7 @@ theorem continuous_regularCoefficientField (α : NormalAction G M) (x : M) :
 omit [IsTopologicalGroup G] [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 /-- **Uniform coefficient norm of a normal automorphism orbit.** Let `G` be a group with a
 topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra,
-and `α` a normal action with norm-continuous inverse predual orbits. for `x∈M` and `s∈G`,
+and `α` a normal action with norm-continuous inverse predual orbits. For `x∈M` and `s∈G`,
 `‖(α_(s⁻¹)(x) : B(H))‖≤‖x‖`. Continuity of group operations is not needed for this bound. -/
 theorem regularCoefficientField_norm_le (α : NormalAction G M) (x : M) (s : G) :
     ‖(α s⁻¹ x : H →L[ℂ] H)‖ ≤ ‖x‖ := by
@@ -74,7 +74,7 @@ omit [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 /-- **Inverse-action coefficient on compact-support vectors.** Let `G` be a group with a
 topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra,
 and `α` a normal action with norm-continuous inverse predual orbits. Assume `G` is a
-topological group. for `x∈M`, `regularCoefficientCompactSupport α x : C_c(G,H) →ₗ[ℂ]
+topological group. For `x∈M`, `regularCoefficientCompactSupport α x : C_c(G,H) →ₗ[ℂ]
 C_c(G,H)` sends `f(s)` to `α_(s⁻¹)(x)f(s)`. No measure or local compactness is required
 here. -/
 def regularCoefficientCompactSupport (α : NormalAction G M) (x : M) :
@@ -86,7 +86,7 @@ omit [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 /-- **Pointwise compact-support regular coefficient formula.** Let `G` be a group with a
 topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra,
 and `α` a normal action with norm-continuous inverse predual orbits. Assume `G` is a
-topological group. for `x∈M`, `f∈C_c(G,H)` and `s∈G`, `regularCoefficientCompactSupport α
+topological group. For `x∈M`, `f∈C_c(G,H)` and `s∈G`, `regularCoefficientCompactSupport α
 x f s=α_(s⁻¹)(x)f(s)`. -/
 @[simp]
 theorem regularCoefficientCompactSupport_apply (α : NormalAction G M) (x : M)
@@ -101,7 +101,7 @@ omit [LocallyCompactSpace G] in
 topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra,
 and `α` a normal action with norm-continuous inverse predual orbits. Assume `G` is a
 topological group. Give `G` its Borel structure and let `μ` be a regular measure. Write
-`i_μ : C_c(G,H) → Lp H 2 μ` for the compact-support inclusion. for `x∈M` and `f∈C_c(G,H)`,
+`i_μ : C_c(G,H) → Lp H 2 μ` for the compact-support inclusion. For `x∈M` and `f∈C_c(G,H)`,
 `‖i_μ(regularCoefficientCompactSupport α x f)‖≤‖x‖‖i_μ(f)‖`. Local compactness is not
 assumed in this estimate. -/
 theorem regularCoefficientCompactSupport_l2Bound (α : NormalAction G M) (x : M)
@@ -116,7 +116,7 @@ omit [LocallyCompactSpace G] in
 group with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von
 Neumann algebra, and `α` a normal action with norm-continuous inverse predual orbits.
 Assume `G` is a topological group. Give `G` its Borel structure and let `μ` be a regular
-measure. Write `i_μ : C_c(G,H) → Lp H 2 μ` for the compact-support inclusion. let `C_μ` be
+measure. Write `i_μ : C_c(G,H) → Lp H 2 μ` for the compact-support inclusion. Let `C_μ` be
 the completion of `C_c(G,H)` after quotienting by the zero L²-seminorm vectors.
 `regularCoefficientSourceMap μ α x : C_μ →L[ℂ] Lp H 2 μ` sends the dense image of `f` to
 `i_μ(s ↦ α_(s⁻¹)(x)f(s))`. -/
@@ -130,7 +130,7 @@ omit [LocallyCompactSpace G] in
 topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neumann algebra,
 and `α` a normal action with norm-continuous inverse predual orbits. Assume `G` is a
 topological group. Give `G` its Borel structure and let `μ` be a regular measure. Write
-`i_μ : C_c(G,H) → Lp H 2 μ` for the compact-support inclusion. for `C_μ` the separated L²
+`i_μ : C_c(G,H) → Lp H 2 μ` for the compact-support inclusion. For `C_μ` the separated L²
 completion and its inclusion `j_μ`, `regularCoefficientSourceMap μ α x (j_μ
 f)=i_μ(regularCoefficientCompactSupport α x f)`. -/
 theorem regularCoefficientSourceMap_apply (α : NormalAction G M) (x : M) (f : C_c(G, H)) :
@@ -158,7 +158,7 @@ group with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concre
 Neumann algebra, and `α` a normal action with norm-continuous inverse predual orbits.
 Assume `G` is a topological group. Assume `G` is locally compact with its Borel measurable
 structure, and `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦
-α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. for `f∈C_c(G,H)`, `P_x(i_μ f)=i_μ(s ↦
+α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. For `f∈C_c(G,H)`, `P_x(i_μ f)=i_μ(s ↦
 α_(s⁻¹)(x)f(s))`, where `i_μ` is the L² inclusion.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -175,7 +175,7 @@ group with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concre
 Neumann algebra, and `α` a normal action with norm-continuous inverse predual orbits.
 Assume `G` is a topological group. Assume `G` is locally compact with its Borel measurable
 structure, and `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦
-α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. for `x∈M` and `ξ∈L`, `regularCoefficient
+α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. For `x∈M` and `ξ∈L`, `regularCoefficient
 μ α x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
@@ -190,7 +190,7 @@ topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von Neuman
 and `α` a normal action with norm-continuous inverse predual orbits. Assume `G` is a
 topological group. Assume `G` is locally compact with its Borel measurable structure, and
 `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`. Haar
-invariance is not assumed. for `x∈M` and `ξ∈L`, `‖P_xξ‖≤‖x‖‖ξ‖`.
+invariance is not assumed. For `x∈M` and `ξ∈L`, `‖P_xξ‖≤‖x‖‖ξ‖`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point
 evaluation of an L² class. Operator identities are equalities of bounded operators. -/
@@ -204,7 +204,7 @@ group with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concre
 Neumann algebra, and `α` a normal action with norm-continuous inverse predual orbits.
 Assume `G` is a topological group. Assume `G` is locally compact with its Borel measurable
 structure, and `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦
-α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. let `C_μ` be the separated L² completion
+α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. Let `C_μ` be the separated L² completion
 of `C_c(G,H)` and `J : C_μ ≃ₗᵢ[ℂ] L` its L² identification. Then
 `regularCoefficientOriginal μ α x=J⁻¹ P_x J`.
 
@@ -221,7 +221,7 @@ a group with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a conc
 Neumann algebra, and `α` a normal action with norm-continuous inverse predual orbits.
 Assume `G` is a topological group. Assume `G` is locally compact with its Borel measurable
 structure, and `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦
-α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. for `C_μ` the separated L² completion
+α_(s⁻¹)(x)ξ(s))`. Haar invariance is not assumed. For `C_μ` the separated L² completion
 with dense map `j_μ`, `regularCoefficientOriginal μ α x (j_μ
 f)=j_μ(regularCoefficientCompactSupport α x f)` for `f∈C_c(G,H)`.
 

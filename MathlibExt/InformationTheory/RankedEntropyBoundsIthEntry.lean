@@ -167,6 +167,14 @@ private theorem sum_negMulLog_le_of_antitone {m : ℕ} {t : Fin (m + 1) → ℝ}
   rw [e, hL]
   linarith
 
+/-- If `0 ≤ a` and `a * (x - y) = 0`, then `a * f x = a * f y` for every function `f`: either
+`a = 0`, or `a > 0` and `x = y`. -/
+private theorem mul_apply_eq_of_mul_sub_eq_zero (f : ℝ → ℝ) {a x y : ℝ} (ha : 0 ≤ a)
+    (h : a * (x - y) = 0) : a * f x = a * f y := by
+  rcases ha.eq_or_lt with rfl | ha'
+  · simp
+  · rw [sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_left ha'.ne')]
+
 /-- Moving mass between two blocks: if `0 ≤ β ≤ v ≤ u ≤ α` and `k * α + m * β = k * u + m * v`
 with `0 ≤ k` and `0 ≤ m`, then `k * h α + m * h β ≤ k * h u + m * h v`, as the slopes of the
 concave `h` decrease. -/
@@ -175,26 +183,12 @@ private theorem two_blocks_le {k m α β u v : ℝ} (hk : 0 ≤ k) (hm : 0 ≤ m
     k * negMulLog α + m * negMulLog β ≤ k * negMulLog u + m * negMulLog v := by
   have hD : k * (α - u) = m * (v - β) := by linear_combination hsum
   rcases huα.eq_or_lt with rfl | hlt
-  · have : m * negMulLog β = m * negMulLog v := by
-      rcases hm.eq_or_lt with rfl | hm'
-      · simp
-      · have : v = β := by
-          have h0 : m * (v - β) = 0 := by rw [← hD]; ring
-          rcases mul_eq_zero.1 h0 with h | h
-          · exact absurd h hm'.ne'
-          · linarith
-        rw [this]
+  · have : m * negMulLog v = m * negMulLog β :=
+      mul_apply_eq_of_mul_sub_eq_zero negMulLog hm (by rw [← hD]; ring)
     linarith
   rcases hβv.eq_or_lt with rfl | hlt'
-  · have : k * negMulLog α = k * negMulLog u := by
-      rcases hk.eq_or_lt with rfl | hk'
-      · simp
-      · have : α = u := by
-          have h0 : k * (α - u) = 0 := by rw [hD]; ring
-          rcases mul_eq_zero.1 h0 with h | h
-          · exact absurd h hk'.ne'
-          · linarith
-        rw [this]
+  · have : k * negMulLog α = k * negMulLog u :=
+      mul_apply_eq_of_mul_sub_eq_zero negMulLog hk (by rw [hD]; ring)
     linarith
   have hαu : 0 < α - u := by linarith
   have hvβ : 0 < v - β := by linarith

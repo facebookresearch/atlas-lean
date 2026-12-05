@@ -105,7 +105,7 @@ complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
 span in the continuous dual `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`,
 induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆
-M` and `U* M U ⊆ M`. for `x ∈ M`, the bounded operator underlying
+M` and `U* M U ⊆ M`. For `x ∈ M`, the bounded operator underlying
 `unitaryConjugationStarAlgEquiv M U x` is `U x U*`. -/
 @[simp]
 theorem unitaryConjugationStarAlgEquiv_apply (x : M) :
@@ -118,7 +118,7 @@ complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
 span in the continuous dual `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`,
 induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆
-M` and `U* M U ⊆ M`. for `x ∈ M`, its inverse star equivalence has bounded-operator value
+M` and `U* M U ⊆ M`. For `x ∈ M`, its inverse star equivalence has bounded-operator value
 `U* x U`. -/
 theorem unitaryConjugationStarAlgEquiv_symm_apply (x : M) :
     ((unitaryConjugationStarAlgEquiv M U hU hUstar).symm x : H →L[ℂ] H) =
@@ -129,7 +129,7 @@ theorem unitaryConjugationStarAlgEquiv_symm_apply (x : M) :
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆ M` and `U* M U ⊆ M`. for `ξ,η ∈
+M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆ M` and `U* M U ⊆ M`. For `ξ,η ∈
 H` and `x ∈ M`, `⟨ξ,(U x U*)η⟩=⟨U*ξ,x(U*η)⟩`, so pullback sends `ω_(ξ,η)` to
 `ω_(U*ξ,U*η)`. -/
 theorem unitaryConjugation_vectorFunctional (ξ η : H) (x : M) :
@@ -202,7 +202,7 @@ def unitaryConjugationNormalEquiv : NormalStarAlgEquiv M M := by
 and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector
 functionals. Let `M_*` be their norm-closed complex span in the continuous dual `M*`.
 Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let
-`U ∈ B(H)` be unitary and assume both `U M U* ⊆ M` and `U* M U ⊆ M`. for `x ∈ M`,
+`U ∈ B(H)` be unitary and assume both `U M U* ⊆ M` and `U* M U ⊆ M`. For `x ∈ M`,
 `unitaryConjugationNormalEquiv M U x` has operator value `U x U*`. -/
 @[simp]
 theorem unitaryConjugationNormalEquiv_apply (x : M) :
@@ -214,7 +214,7 @@ theorem unitaryConjugationNormalEquiv_apply (x : M) :
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆ M` and `U* M U ⊆ M`. for `x ∈
+M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆ M` and `U* M U ⊆ M`. For `x ∈
 M`, `(unitaryConjugationNormalEquiv M U).symm x` has operator value `U* x U`. -/
 theorem unitaryConjugationNormalEquiv_symm_apply (x : M) :
     ((unitaryConjugationNormalEquiv M U hU hUstar).symm x : H →L[ℂ] H) =
@@ -227,7 +227,7 @@ complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
 span in the continuous dual `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`,
 induced by `x ↦ φ(x)` for `φ ∈ M_*`. Let `U ∈ B(H)` be unitary and assume both `U M U* ⊆
-M` and `U* M U ⊆ M`. the image of the operator set `M` under `x ↦ U x U*` equals `M`. -/
+M` and `U* M U ⊆ M`. The image of the operator set `M` under `x ↦ U x U*` equals `M`. -/
 theorem unitaryConjugationStarAlgEquiv_image :
     (fun T : H →L[ℂ] H => (U : H →L[ℂ] H) * T * (star U : H →L[ℂ] H)) ''
       (M : Set (H →L[ℂ] H)) = (M : Set (H →L[ℂ] H)) := by
@@ -274,7 +274,7 @@ def unitaryConjugationNormalEquivOfEq
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. Let `U ∈ B(H)` be unitary with `U M U*=M`. for `x ∈ M`,
+M_*`. Let `U ∈ B(H)` be unitary with `U M U*=M`. For `x ∈ M`,
 `unitaryConjugationNormalEquivOfEq M U x` has bounded-operator value `U x U*`. -/
 @[simp]
 theorem unitaryConjugationNormalEquivOfEq_apply

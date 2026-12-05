@@ -193,7 +193,7 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `Z=Completion(Completion(H⊗Lp ℂ 2 μ)⊗Lp ℂ 2 ν)`. Let `U_μ=tensorToLpRight μ`,
 `C=Completion(U_μ⊗I)`, `K` be completed tensor commutation, `M` the mixed Radon unitary
 for the reversed factors `(ν,μ)`, and `S` coordinate swap from the reversed Radon L²
-space. Put `V=S∘M∘K∘C`. for `ξ∈H`, `f∈Lp ℂ 2 μ`, `g∈Lp ℂ 2 ν`, `V((ξ⊗f)⊗g)` is the
+space. Put `V=S∘M∘K∘C`. For `ξ∈H`, `f∈Lp ℂ 2 μ`, `g∈Lp ℂ 2 ν`, `V((ξ⊗f)⊗g)` is the
 coordinate swap of the reversed Hilbert-amplified Radon image of `(g⊗f)⊗ξ`. -/
 theorem radonProductHFirstTensorUnitary_tmul (ξ : H) (f : Lp ℂ 2 μ) (g : Lp ℂ 2 ν) :
     radonProductHFirstTensorUnitary (H := H) μ ν
@@ -217,7 +217,7 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 `Z=Completion(Completion(H⊗Lp ℂ 2 μ)⊗Lp ℂ 2 ν)`. Let `U_μ=tensorToLpRight μ`,
 `C=Completion(U_μ⊗I)`, `K` be completed tensor commutation, `M` the mixed Radon unitary
 for the reversed factors `(ν,μ)`, and `S` coordinate swap from the reversed Radon L²
-space. Put `V=S∘M∘K∘C`. for compact-support scalar `f,g` and `ξ∈H`, `V((ξ⊗i_μ f)⊗i_ν
+space. Put `V=S∘M∘K∘C`. For compact-support scalar `f,g` and `ξ∈H`, `V((ξ⊗i_μ f)⊗i_ν
 g)(x,y)=f(x)g(y) • ξ` for `R`-almost every `(x,y)`. -/
 theorem radonProductHFirstTensorUnitary_compact_tmul_ae
     (ξ : H) (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
@@ -251,7 +251,7 @@ be locally compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R
 `Z=Completion(Completion(H⊗Lp ℂ 2 μ)⊗Lp ℂ 2 ν)`. Let `U_μ=tensorToLpRight μ`,
 `C=Completion(U_μ⊗I)`, `K` be completed tensor commutation, `M` the mixed Radon unitary
 for the reversed factors `(ν,μ)`, and `S` coordinate swap from the reversed Radon L²
-space. Put `V=S∘M∘K∘C`. the map into `CompletionCore(H,R)` is `J_R⁻¹∘V`, where `J_R` is
+space. Put `V=S∘M∘K∘C`. The map into `CompletionCore(H,R)` is `J_R⁻¹∘V`, where `J_R` is
 the product compact-support L² completion comparison. -/
 def radonProductHFirstCompletionUnitary :
     Completion ((Completion (H ⊗[ℂ] (Lp ℂ 2 μ))) ⊗[ℂ] (Lp ℂ 2 ν)) ≃ₗᵢ[ℂ]
@@ -267,7 +267,7 @@ on `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Complet
 `Z=Completion(Completion(H⊗Lp ℂ 2 μ)⊗Lp ℂ 2 ν)`. Let `U_μ=tensorToLpRight μ`,
 `C=Completion(U_μ⊗I)`, `K` be completed tensor commutation, `M` the mixed Radon unitary
 for the reversed factors `(ν,μ)`, and `S` coordinate swap from the reversed Radon L²
-space. Put `V=S∘M∘K∘C`. for `z∈Z`, applying `J_R` to `radonProductHFirstCompletionUnitary
+space. Put `V=S∘M∘K∘C`. For `z∈Z`, applying `J_R` to `radonProductHFirstCompletionUnitary
 μ ν z` yields `V(z)`. -/
 theorem radonProductHFirstCompletionUnitary_toLp
     (z : Completion ((Completion (H ⊗[ℂ] (Lp ℂ 2 μ))) ⊗[ℂ] (Lp ℂ 2 ν))) :

@@ -31,8 +31,9 @@ descends to P(S) with at least its scaled deficiency.
 ## References
 
 Gábor Ivanyos, Youming Qiao and K. V. Subrahmanyam, *Non-commutative Edmonds' problem and
-matrix semi-invariants*, §5.1, Propositions 5.1 and 5.2; and *Constructive noncommutative rank
-computation in deterministic polynomial time over fields of arbitrary characteristics*, §2.
+matrix semi-invariants*, arXiv:1508.00690v2, §5.1, Propositions 5.1 and 5.2; and their
+*Constructive noncommutative rank computation in deterministic polynomial time over fields of
+arbitrary characteristics*, arXiv:1512.03531v3, §2.
 -/
 
 @[expose] public section
@@ -536,7 +537,8 @@ theorem kroneckerBlowup_shrunkSpace_descent (B : Submodule K (Matrix i j K))
       Module.finrank K W * Fintype.card d := by
     rw [kroneckerBlowup_image, Submodule.finrank_columnAmplification]
   have hdim : Module.finrank K S ≤ Module.finrank K U * Fintype.card d := by
-    exact (Submodule.finrank_mono (Submodule.le_columnAmplification_projectedColumnSpace S)).trans_eq
+    exact (Submodule.finrank_mono (Submodule.le_columnAmplification_projectedColumnSpace
+      S)).trans_eq
       (Submodule.finrank_columnAmplification U)
   have hmul := hS.trans hdim
   rw [himage] at hmul

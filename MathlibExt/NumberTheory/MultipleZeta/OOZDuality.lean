@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Choose.Sum
@@ -30,7 +31,8 @@ change of basis.
 The OOZ-to-Bradley–Zhao map is a bijection on the rational linear combinations of
 indices that are empty or have first entry at least two and all remaining entries
 positive. On each such word it is the identity plus a combination of admissible
-words of strictly smaller weight (the sum of the entries). The OOZ-to-SZ map $V$ is
+words of strictly smaller weight (the sum of the entries). On the same indices,
+OOZ evaluation agrees with Bradley–Zhao evaluation after this map. The OOZ-to-SZ map $V$ is
 likewise a bijection on rational linear combinations of indices that are empty or
 have first entry at least one, with zero entries allowed after the first. On each
 such index it is the identity plus a combination of admissible indices of strictly
@@ -51,9 +53,8 @@ Moving the letters across the pairing reverses the word and exchanges `p` and `y
 
 * Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
   pp. 1–41, Theorems 4 and 5 (SZ generating series and SZ duality), and Proposition 12(i)–(ii),
-  p. 23 (the bijectivity of the maps $U$ and $V$, and the evaluation identity
-  $\zeta_q^{\mathrm{OOZ}} = \zeta_q^{\mathrm{SZ}} \circ V$ on indices that are empty or start
-  with a positive entry).
+  p. 23 (the bijectivity of $U$ and $V$, and their evaluation identities with Bradley–Zhao
+  and Schlesinger–Zudilin qMZVs, respectively). <https://math.colgate.edu/~integers/y6/y6.pdf>
 * Kurusch Ebrahimi-Fard, Dominique Manchon, and Johannes Singer, *Duality and
   (q-)multiple zeta values*, Advances in Mathematics 298 (2016), pp. 254–285,
   Proposition 5.7(1) and (3), https://doi.org/10.1016/j.aim.2016.04.015.
@@ -63,6 +64,8 @@ Moving the letters across the pairing reverses the word and exchanges `p` and `y
   q-Analogs of Multiple Zeta Values via Rota–Baxter Algebras*, in *Periods in Quantum
   Field Theory and Arithmetic*, Springer Proceedings in Mathematics & Statistics 314
   (2020), pp. 259–292, Theorem 8.3 (SZ duality).
+* The Bradley–Zhao conversion adapts the Schlesinger–Zudilin proofs `eval_tail` and
+  `conversion` in this module.
 -/
 
 open PowerSeries
@@ -167,6 +170,10 @@ public noncomputable def oozQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
   | [], _ => 1
   | k :: ks, M => ∑ m ∈ Finset.Ioo 0 M, ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m
 
+/-- **Empty partial OOZ sum.** The partial OOZ sum at the empty index is $1$ for every cutoff
+`M`. -/
+public theorem oozQMZVPartial_nil (M : ℕ) : oozQMZVPartial [] M = 1 := rfl
+
 /-- **Ohno–Okuda–Zudilin q-multiple zeta values.** For an index $(k_1, \dots, k_r)$ of natural
 numbers with $r \ge 1$, the (extended) Ohno–Okuda–Zudilin qMZV is the formal power series in $q$
 over $\mathbb{Q}$
@@ -182,6 +189,15 @@ public noncomputable def oozQMZV : List ℕ → ℚ⟦X⟧
   | [] => 1
   | k :: ks => PowerSeries.mk fun N =>
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1), X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m)
+
+/-- **Coefficients of a nonempty OOZ-qMZV.** The degree-`N` coefficient at `k :: w` is the
+coefficient of the same degree in the sum over `0 < m ≤ N` of $q^m/(1-q^m)^k$ times the partial
+OOZ sum for `w` at cutoff `m`. -/
+public theorem coeff_oozQMZV_cons (N k : ℕ) (w : List ℕ) :
+    coeff N (oozQMZV (k :: w)) =
+      coeff N (∑ m ∈ Finset.Ioo 0 (N + 1),
+        X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial w m) := by
+  simp only [oozQMZV, coeff_mk]
 
 /-- **The OOZ-qMZV of the empty index.** The Ohno–Okuda–Zudilin qMZV of the empty index is $1$:
 $\zeta_q^{\mathrm{OOZ}}(\varnothing) = 1$.
@@ -199,7 +215,7 @@ Article A6, Definition of OOZ-qMZVs. -/
 public theorem coeff_zero_oozQMZV_cons (k : ℕ) (ks : List ℕ) :
     coeff 0 (oozQMZV (k :: ks)) = 0 := by
   have h : Finset.Ioo 0 1 = ∅ := by decide
-  simp [oozQMZV, h]
+  simp [coeff_oozQMZV_cons, h]
 
 /-- **Block indices for Schlesinger–Zudilin qMZVs.** For a list of pairs of natural numbers
 $(k_1, d_1), \dots, (k_r, d_r)$, the block index is the index
@@ -497,20 +513,23 @@ private lemma binomial_head (b m : ℕ) (hm : 0 < m) :
   unfold geom
   ring
 
-private lemma eval_cons (n M : ℕ) (t : List ℕ →₀ ℚ) :
-    Finsupp.linearCombination ℚ ((fun w => szQMZVPartial w M) ∘ List.cons n) t =
-      ∑ m ∈ Ioo 0 M, geom m ^ n *
-        Finsupp.linearCombination ℚ (fun w => szQMZVPartial w m) t := by
-  simp only [Finsupp.linearCombination_apply, Finsupp.sum, Function.comp_apply, szQMZVPartial,
-    smul_sum, mul_sum, mul_smul_comm, geom]
+private lemma eval_cons {S : List ℕ → ℕ → ℚ⟦X⟧} {W : ℕ → ℕ → ℚ⟦X⟧}
+    (hS : ∀ n w M, S (n :: w) M = ∑ m ∈ Ioo 0 M, W n m * S w m)
+    (n M : ℕ) (t : List ℕ →₀ ℚ) :
+    Finsupp.linearCombination ℚ ((fun w => S w M) ∘ List.cons n) t =
+      ∑ m ∈ Ioo 0 M, W n m * Finsupp.linearCombination ℚ (fun w => S w m) t := by
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, Function.comp_apply, hS,
+    smul_sum, mul_sum, mul_smul_comm]
   rw [sum_comm]
 
-private lemma eval_blocks (s : Finset ℕ) (c : ℕ → ℚ) (t : List ℕ →₀ ℚ) (M : ℕ) :
-    Finsupp.linearCombination ℚ (fun w => szQMZVPartial w M)
+private lemma eval_blocks {S : List ℕ → ℕ → ℚ⟦X⟧} {W : ℕ → ℕ → ℚ⟦X⟧}
+    (hS : ∀ n w M, S (n :: w) M = ∑ m ∈ Ioo 0 M, W n m * S w m)
+    (s : Finset ℕ) (c : ℕ → ℚ) (t : List ℕ →₀ ℚ) (M : ℕ) :
+    Finsupp.linearCombination ℚ (fun w => S w M)
         (∑ n ∈ s, c n • t.mapDomain (List.cons n)) =
-      ∑ m ∈ Ioo 0 M, (∑ n ∈ s, c n • geom m ^ n) *
-        Finsupp.linearCombination ℚ (fun w => szQMZVPartial w m) t := by
-  simp only [map_sum, map_smul, Finsupp.linearCombination_mapDomain, eval_cons,
+      ∑ m ∈ Ioo 0 M, (∑ n ∈ s, c n • W n m) *
+        Finsupp.linearCombination ℚ (fun w => S w m) t := by
+  simp only [map_sum, map_smul, Finsupp.linearCombination_mapDomain, eval_cons hS,
     smul_sum, sum_mul, smul_mul_assoc]
   rw [sum_comm]
 
@@ -520,7 +539,7 @@ private lemma eval_tail (ks : List ℕ) (M : ℕ) :
   induction ks generalizing M with
   | nil => simp [oozToSZTail, szQMZVPartial, oozQMZVPartial]
   | cons b ks ih =>
-    rw [oozToSZTail, eval_blocks, oozQMZVPartial]
+    rw [oozToSZTail, eval_blocks szQMZVPartial_cons, oozQMZVPartial]
     apply sum_congr rfl
     intro m hm
     rw [binomial_tail b m (mem_Ioo.mp hm).1, ih]
@@ -538,7 +557,7 @@ private lemma conversion (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
         coeff N (Finsupp.linearCombination ℚ szQMZV z) =
           coeff N (Finsupp.linearCombination ℚ (fun w => szQMZVPartial w (N + 1)) z) := by
       simp [Finsupp.linearCombination_apply, Finsupp.sum, szQMZV]
-    rw [h, oozQMZV, coeff_mk, oozToSZ, eval_blocks]
+    rw [h, oozQMZV, coeff_mk, oozToSZ, eval_blocks szQMZVPartial_cons]
     congr 1
     apply sum_congr rfl
     intro m hm
@@ -760,6 +779,99 @@ public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
   simp [oozToBZ, oozToBZTail]
 
 end
+
+private noncomputable abbrev bzPartial (w : List ℕ) (M : ℕ) : ℚ⟦X⟧ :=
+  qMZVPartial (w.map fun k => (k, Polynomial.X ^ (k - 1))) M
+
+private noncomputable abbrev bzWeight (n m : ℕ) : ℚ⟦X⟧ :=
+  ((X : ℚ⟦X⟧) ^ m) ^ (n - 1) * ((1 - X ^ m)⁻¹) ^ n
+
+private lemma bzPartial_cons (n : ℕ) (w : List ℕ) (M : ℕ) :
+    bzPartial (n :: w) M = ∑ m ∈ Finset.Ioo 0 M, bzWeight n m * bzPartial w m := by
+  simp only [bzPartial, List.map_cons, qMZVPartial_cons, bzWeight, map_pow, Polynomial.aeval_X]
+
+/- Shifting the BZ letter by `i` multiplies its weight by `geom m ^ i`. Thus both the head
+and tail transformations use the existing binomial expansion with a different base letter. -/
+private lemma binomial_bz (lo b m : ℕ) (hlo : 1 ≤ lo) (hm : 0 < m) :
+    ∑ n ∈ Finset.Icc lo (lo + b), (b.choose (n - lo) : ℚ) • bzWeight n m =
+      ((X : ℚ⟦X⟧) ^ m) ^ (lo - 1) * ((1 - X ^ m)⁻¹) ^ (lo + b) := by
+  have hW (i : ℕ) : bzWeight (lo + i) m = geom m ^ i * bzWeight lo m := by
+    have he : lo + i - 1 = i + (lo - 1) := by omega
+    simp only [bzWeight, he, pow_add, geom, mul_pow]
+    ring
+  have hs : Finset.Ico lo (lo + b + 1) = Finset.Icc lo (lo + b) :=
+    Finset.Ico_succ_right_eq_Icc lo (lo + b)
+  rw [← hs, Finset.sum_Ico_eq_sum_range, show lo + b + 1 - lo = b + 1 by omega]
+  simp_rw [Nat.add_sub_cancel_left, hW, ← smul_mul_assoc]
+  rw [← Finset.sum_mul, binomial_tail b m hm]
+  simp only [bzWeight, pow_add]
+  ring
+
+private lemma eval_bz_tail (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (M : ℕ) :
+    Finsupp.linearCombination ℚ (fun v => bzPartial v M) (oozToBZTail w) =
+      oozQMZVPartial w M := by
+  induction w generalizing M with
+  | nil => simp [oozToBZTail, oozQMZVPartial_nil, bzPartial, qMZVPartial_nil]
+  | cons a w ih =>
+    obtain ⟨b, rfl⟩ : ∃ b, a = 1 + b := ⟨a - 1, by have := hw a (by simp); omega⟩
+    rw [oozToBZTail, eval_blocks bzPartial_cons, oozQMZVPartial]
+    apply Finset.sum_congr rfl
+    intro m hm
+    rw [Nat.add_sub_cancel_left, binomial_bz 1 b m (by decide) (Finset.mem_Ioo.mp hm).1,
+      ih (fun a ha => hw a (List.mem_cons_of_mem _ ha))]
+    simp
+
+private lemma coeff_bz_evaluation (k : List ℕ) (N : ℕ) :
+    coeff N ((oozToBZ k).sum fun w c => c • bzQMZV w) =
+      coeff N (Finsupp.linearCombination ℚ (fun w => bzPartial w (N + 1)) (oozToBZ k)) := by
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul]
+  apply Finset.sum_congr rfl
+  intro w hw
+  congr 1
+  apply coeff_bzQMZV_eq_coeff_partial _ ?_ (Nat.lt_succ_self N)
+  cases w with
+  | nil => simp
+  | cons n w =>
+    intro j hj
+    have he : n = j := by simpa using hj
+    subst j
+    have hn := Finsupp.mem_support_iff.mp hw
+    cases k with
+    | nil => simp [oozToBZ_nil] at hn
+    | cons a k =>
+      rw [oozToBZ_cons_apply] at hn
+      by_cases h : n ∈ Finset.Icc 2 a
+      · exact (Finset.mem_Icc.mp h).1
+      · simp [h] at hn
+
+/-- **OOZ-qMZVs of admissible indices via BZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and
+$\zeta_q^{\mathrm{BZ}}$ for the Ohno–Okuda–Zudilin and Bradley–Zhao qMZVs. Let
+$k = (k_1, \dots, k_r)$ be an index of natural numbers with all $k_i \ge 1$ and, when $r \ge 1$,
+$k_1 \ge 2$ (the empty index is allowed). Write the image of $k$ under the map $U$ from OOZ to BZ
+indices as a $\mathbb{Q}$-linear combination $U(k) = \sum_w c_w \, w$ of indices. Then
+$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{BZ}}(w)$.
+
+On admissible indices $\zeta_q^{\mathrm{OOZ}}$ is the restricted OOZ-qMZV
+$\zeta_q^{\mathrm{OBZ}}$ of the source.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 12 (i) (`integers-2024-A6-prop-12`). -/
+public theorem oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a ∈ k, 1 ≤ a)
+    (hk₁ : ∀ a ∈ k.head?, 2 ≤ a) :
+    oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w := by
+  ext N
+  rw [coeff_bz_evaluation]
+  cases k with
+  | nil => simp [oozQMZV_nil, oozToBZ_nil, bzPartial, qMZVPartial_nil]
+  | cons a w =>
+    obtain ⟨b, rfl⟩ : ∃ b, a = 2 + b := ⟨a - 2, by have := hk₁ a (by simp); omega⟩
+    rw [coeff_oozQMZV_cons, oozToBZ, eval_blocks bzPartial_cons]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro m hm
+    rw [Nat.add_sub_cancel_left, binomial_bz 2 b m (by decide) (Finset.mem_Ioo.mp hm).1,
+      eval_bz_tail w (fun a ha => hk a (List.mem_cons_of_mem _ ha))]
+    simp
 
 private lemma binomial_cons_triangular (minEntry lo b : ℕ) (w : List ℕ)
     (f g : List ℕ →₀ ℚ) (hlo : minEntry ≤ lo) (hb : lo ≤ b) (hdiag : f w = 1)

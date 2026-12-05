@@ -31,30 +31,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Signed triangular sum of $s_m$ and distinct partitions.** Let $m \ge 1$ and $n$ be natural
-numbers. Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in
-partitions of $k$, $q(k)$ for the number of partitions of $k$ into distinct parts, and
-$\tilde q(\ell)$ for $q(\ell/2)$ when $\ell$ is even and for $0$ when $\ell$ is odd. Then
-$$
-\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{k(k+1)/2} s_m\bigl(n - k(k+1)/2\bigr)
-= \sum_{j \ge 0,\ mj \le n} j\, \tilde q(n - mj).
-$$
-
-The paper says $m \ge 0$; the theorem assumes $m \ge 1$, since for $m = 0$ the condition
-$mj \le n$ no longer bounds $j$ in the paper's sum.
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 7 (`integers-2024-A15-thm-7`). -/
-public theorem_wanted sumDistinctPartsMultAtLeast_triangular_eq_distinct_half (m n : ℕ)
-    (hm : 0 < m) :
-    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ (k * (k + 1) / 2) * (sumDistinctPartsMultAtLeast m (n - k * (k + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j ≤ n),
-          (j : ℤ) *
-            if Even (n - m * j) then ((Nat.Partition.distincts ((n - m * j) / 2)).card : ℤ)
-            else 0
-
 /-- **Different parts in a residue class and partitions of nonnegative rank.** Let $m$, $r$ and
 $n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
 partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per

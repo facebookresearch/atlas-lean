@@ -41,7 +41,7 @@ universe u
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- **Bounded evaluation after right multiplication.** Let `H` be a complete complex Hilbert
-space and `M ⊆ B(H)` a concrete von Neumann algebra. for any `p∈M`, `ξ∈H`,
+space and `M ⊆ B(H)` a concrete von Neumann algebra. For any `p∈M`, `ξ∈H`,
 `localizedOperatorEvaluation M p ξ : M →L[ℂ] H` sends `a` to `(ap)ξ`; `p` need not be a
 projection. -/
 def localizedOperatorEvaluation (M : VonNeumannAlgebra H) (p : M) (ξ : H) : M →L[ℂ] H := by
@@ -70,7 +70,7 @@ def localizedOperatorEvaluation (M : VonNeumannAlgebra H) (p : M) (ξ : H) : M �
   exact A.mkContinuous (‖p‖ * ‖ξ‖) hbound
 
 /-- **Bounded right-localized functional.** Let `H` be a complete complex Hilbert space and `M
-⊆ B(H)` a concrete von Neumann algebra. for any `ψ∈M*` and `p∈M`,
+⊆ B(H)` a concrete von Neumann algebra. For any `ψ∈M*` and `p∈M`,
 `localizedFunctionalLinearMap M ψ p : M →L[ℂ] ℂ` is `a ↦ ψ(ap)`, without positivity
 assumptions. -/
 def localizedFunctionalLinearMap (M : VonNeumannAlgebra H) (ψ : StrongDual ℂ M) (p : M) :
@@ -80,7 +80,7 @@ def localizedFunctionalLinearMap (M : VonNeumannAlgebra H) (ψ : StrongDual ℂ 
 /-- **Local vector domination gives an evaluation-kernel inclusion.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a
 positive bounded complex-linear functional for the spectral orders. Let `p ∈ M` be a star
-projection and `ξ ∈ H` satisfy `Re ψ(b)≤Re ⟨ξ,bξ⟩` for every positive `b≤p`. if `(ap)ξ=0`,
+projection and `ξ ∈ H` satisfy `Re ψ(b)≤Re ⟨ξ,bξ⟩` for every positive `b≤p`. If `(ap)ξ=0`,
 then `ψ(ap)=0` for `a∈M`; equivalently the kernel of `a ↦ (ap)ξ` is contained in the
 kernel of `a ↦ ψ(ap)`. -/
 theorem localizedOperatorEvaluation_ker_le (M : VonNeumannAlgebra H) :

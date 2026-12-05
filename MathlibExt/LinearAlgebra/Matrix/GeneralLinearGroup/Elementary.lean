@@ -13,6 +13,7 @@ module
 
 public import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.Stabilization
 public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.ElementaryRowOperations
 
 /-!
 # Elementary transvections over arbitrary rings
@@ -65,6 +66,15 @@ lemma elementary_mul_same (i j : n) (hij : i ≠ j) (a b : R) :
 @[simp]
 lemma elementary_inv (i j : n) (hij : i ≠ j) (a : R) :
     (elementary i j hij a)⁻¹ = elementary i j hij (-a) := by
+  apply Units.ext
+  rfl
+
+
+/-- Over a commutative ring, the elementary unit agrees with Mathlib's transvection.
+The noncommutative-ring construction retains the same identity-plus-single-entry matrix. -/
+theorem elementary_eq_transvection {R₀ : Type*} [CommRing R₀]
+    (i j : n) (hij : i ≠ j) (a : R₀) :
+    elementary i j hij a = Matrix.GeneralLinearGroup.transvection i j hij a := by
   apply Units.ext
   rfl
 

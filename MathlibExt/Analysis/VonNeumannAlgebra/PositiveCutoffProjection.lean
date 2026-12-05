@@ -133,7 +133,7 @@ theorem positiveCutoffProjection_threshold (M : VonNeumannAlgebra H)
 
 /-- **Nonzero cutoff above a violated scalar bound.** Let `H` be a complete complex Hilbert
 space and `M ⊆ B(H)` a concrete von Neumann algebra. For positive `a∈M` and `r : ℝ`, put
-`p_r(a)=s((a-rI)⁺)`, the support of the positive part. if `a` is not at most `rI` in the
+`p_r(a)=s((a-rI)⁺)`, the support of the positive part. If `a` is not at most `rI` in the
 spectral order, then `p_r(a)≠0`. -/
 theorem positiveCutoffProjection_ne_zero_of_not_le (M : VonNeumannAlgebra H)
     (a : PositiveElement M) (r : ℝ)
@@ -156,7 +156,7 @@ theorem positiveCutoffProjection_ne_zero_of_not_le (M : VonNeumannAlgebra H)
 
 /-- **Nonzero positive operator has a nonzero positive-threshold cutoff.** Let `H` be a
 complete complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. For positive
-`a∈M` and `r : ℝ`, put `p_r(a)=s((a-rI)⁺)`, the support of the positive part. if `a≠0`,
+`a∈M` and `r : ℝ`, put `p_r(a)=s((a-rI)⁺)`, the support of the positive part. If `a≠0`,
 there exists `t>0` with `p_t(a)≠0`. -/
 theorem exists_positiveCutoffProjection_nonzero (M : VonNeumannAlgebra H)
     (a : PositiveElement M) (hne : (a : M) ≠ 0) :

@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassas
 public import MathlibExt.Combinatorics.Enumerative.BishopsArshonReindex
+public import MathlibExt.Combinatorics.Enumerative.AnassasBelowDiagonal
 
 /-!
 # Counting nonattacking placements of bishops and anassas
@@ -48,25 +49,6 @@ open Finset
 /-! Theorem 1.2 (`jis-2025-25.8.6-thm-2`) is not stated: see the audit table. -/
 
 /-! ## The bishop -/
-
-/-- **Extended Stirling formula for bishops on white squares.** For all natural numbers $m$ and
-$k$, the number $R_W(m, k)$ of placements of $k$ nonattacking bishops on the white squares (those
-$(i, j)$ with $i + j$ even) of the $m \times m$ board $[1, m]^2$ satisfies
-
-$$
-R_W(m, k) = \sum_{j=0}^{k} \binom{\lceil m/2 \rceil}{j} S(m - j, m - k),
-$$
-
-where $S(a, b)$ is Knuth's extended Stirling number of the second kind for integers $a, b$: the
-Stirling number of the second kind when $a, b \ge 0$, the unsigned Stirling number of the first
-kind with arguments $-b, -a$ when $a, b < 0$, and $0$ otherwise.
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 4 (`jis-2025-25.8.6-thm-4`). -/
-public theorem_wanted bishopsWhite_eq_sum (m k : ℕ) :
-    bishopsWhite m k =
-      ∑ j ∈ range (k + 1), ((m + 1) / 2).choose j * extStirlingSecond ((m : ℤ) - j) ((m : ℤ) - k)
-
 
 /-- **Santos's expansion of a product of binomial coefficients.** For natural numbers $p$, $q$
 and complex numbers $x$, $z$,
@@ -135,23 +117,6 @@ public theorem_wanted bishopsSquare_eq_quasi (m k : ℕ) :
             bishopColorQuasiCoeff (k - j) (d - i) ((m % 2 : ℕ) : ℂ)) * (m : ℂ) ^ d
 
 /-! ## The anassa -/
-
-/-- **Sum formula for anassas below the diagonal.** Let $A(m, k, p)$ be the number of
-nonattacking placements of $k$ anassas on the square board $\{1, \dots, m\}^2$ with exactly $p$
-of them strictly below the main diagonal, and let ${n \brace j}$ be Knuth's extended Stirling
-numbers of the second kind. For natural numbers $m$, $k$, $p$ with $p \le k$,
-$$A(m, k, p) = \sum_{j=0}^{p} (m-k+j)_j \binom{k-p-1}{j} \binom{k-j}{k-p}
-{m+1 \brace m-k+j+1}$$
-in the integers, where $(x)_j = x(x-1)\cdots(x-j+1)$ is the falling factorial and
-$\binom{k-p-1}{j}$ is the generalized binomial coefficient, so that $\binom{-1}{j} = (-1)^j$.
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 11 (`jis-2025-25.8.6-thm-11`). -/
-public theorem_wanted anassasBelow_eq_sum (m k p : ℕ) (hp : p ≤ k) :
-    (anassasBelow m k p : ℤ) =
-      ∑ j ∈ range (p + 1),
-        (∏ t ∈ range j, ((m : ℤ) - k + j - t)) * Ring.choose ((k : ℤ) - p - 1) j *
-          ((k - j).choose (k - p) : ℤ) * extStirlingSecond (m + 1 : ℕ) ((m : ℤ) - k + j + 1)
 
 /-- **Total number of nonattacking anassas on the square board.** For natural numbers $m$ and
 $k$ and each $p$, let $A_S(m, k, p)$ be the number of nonattacking placements of $k$ anassas on

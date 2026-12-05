@@ -40,6 +40,7 @@ variable (R : Type u) [CommRing R]
 variable (M : Type v) [AddCommGroup M] [Module R M]
 
 local notation "E" => ExteriorAlgebra R M
+local notation "ε" => (algebraMapInv : E →ₐ[R] R)
 
 /-- The actual degree-two reduced coproduct has the alternating middle term. -/
 theorem primitiveEquation_ι_mul_ι (x y : M) :
@@ -269,7 +270,7 @@ theorem primitive_degree_zero (a : ⋀[R]^0 M)
     (ha : Coalgebra.IsSkewPrimitiveElem R (1 : E) (1 : E) (a : E)) : a = 0 := by
   apply (exteriorPower.zeroEquiv R M).injective
   have h := ha.counit_eq_zero
-  change augmentation R M (a : E) = 0 at h
+  change ε (a : E) = 0 at h
   rw [augmentation_degree_zero] at h
   simpa only [map_zero] using h
 

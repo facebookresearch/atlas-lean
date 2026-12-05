@@ -45,7 +45,7 @@ Neumann algebras on complete complex Hilbert spaces. Their normal-functional Ban
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Let `B=f.predualPullback : N_* → M_*`,
-`B(φ)=φ∘f`, and `B*(F)=F∘B`. if `y ∈ N` satisfies `φ(y)=0` for every `φ ∈ N_*` with
+`B(φ)=φ∘f`, and `B*(F)=F∘B`. If `y ∈ N` satisfies `φ(y)=0` for every `φ ∈ N_*` with
 `B(φ)=0`, then there exists `x ∈ M` with `f(x)=y`. -/
 theorem exists_preimage_of_predual_kernel (f : NormalStarAlgHom M N)
     (hf : Function.Injective f) (y : N)
@@ -88,7 +88,7 @@ Neumann algebras on complete complex Hilbert spaces. Their normal-functional Ban
 `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak topologies
 are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star homomorphism that is
 ultraweakly continuous. Assume `f` is injective. Let `B=f.predualPullback : N_* → M_*`,
-`B(φ)=φ∘f`, and `B*(F)=F∘B`. for `y ∈ N`, `y∈range f` if and only if `φ(y)=0` whenever `φ
+`B(φ)=φ∘f`, and `B*(F)=F∘B`. For `y ∈ N`, `y∈range f` if and only if `φ(y)=0` whenever `φ
 ∈ N_*` and `B(φ)=0`. -/
 theorem mem_range_iff_predual_kernel (f : NormalStarAlgHom M N)
     (hf : Function.Injective f) (y : N) :

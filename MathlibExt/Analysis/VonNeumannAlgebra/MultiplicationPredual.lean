@@ -43,14 +43,14 @@ universe uH
 variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- **Bounded dual pullback of fixed left multiplication.** Let `H` be a complete complex
-Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. for `a ∈ M`,
+Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. For `a ∈ M`,
 `normalFunctionalLeftPullback M a : M* →L[ℂ] M*` sends `ψ` to `x ↦ ψ(ax)`. -/
 def normalFunctionalLeftPullback (M : VonNeumannAlgebra H) (a : M) :
     StrongDual ℂ M →L[ℂ] StrongDual ℂ M :=
   (ContinuousLinearMap.compL ℂ M M ℂ).flip (ContinuousLinearMap.mul ℂ M a)
 
 /-- **Value of fixed-left functional pullback.** Let `H` be a complete complex Hilbert space
-and `M ⊆ B(H)` a concrete von Neumann algebra. for `a,x ∈ M` and `ψ ∈ M*`,
+and `M ⊆ B(H)` a concrete von Neumann algebra. For `a,x ∈ M` and `ψ ∈ M*`,
 `normalFunctionalLeftPullback M a ψ x=ψ(a*x)`. -/
 theorem normalFunctionalLeftPullback_apply (M : VonNeumannAlgebra H) (a : M)
     (ψ : StrongDual ℂ M) (x : M) : normalFunctionalLeftPullback M a ψ x = ψ (a * x) :=
@@ -58,7 +58,7 @@ theorem normalFunctionalLeftPullback_apply (M : VonNeumannAlgebra H) (a : M)
 
 /-- **Adjoint shift of a vector coefficient under left multiplication.** Let `H` be a complete
 complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
-`ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. for `a ∈ M` and `ξ,η ∈ H`,
+`ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. For `a ∈ M` and `ξ,η ∈ H`,
 `normalFunctionalLeftPullback M a (ω_(ξ,η))=ω_(a*ξ,η)`. -/
 theorem normalFunctionalLeftPullback_vectorFunctional (M : VonNeumannAlgebra H) (a : M)
     (ξ η : H) :
@@ -75,7 +75,7 @@ theorem normalFunctionalLeftPullback_vectorFunctional (M : VonNeumannAlgebra H) 
 /-- **Normal-functional space invariant under left-multiplication pullback.** Let `H` be a
 complete complex Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write
 `ω_(ξ,η)(x)=⟨ξ,xη⟩` for its vector functionals. Let `M_*` be their norm-closed complex
-span in the continuous dual `M*`. for `a ∈ M` and `ψ ∈ M_*`, `normalFunctionalLeftPullback
+span in the continuous dual `M*`. For `a ∈ M` and `ψ ∈ M_*`, `normalFunctionalLeftPullback
 M a ψ∈M_*`. -/
 theorem normalFunctionalLeftPullback_mem (M : VonNeumannAlgebra H) (a : M)
     (ψ : StrongDual ℂ M) (hψ : ψ ∈ normalFunctionalSpace M) :
@@ -98,7 +98,7 @@ theorem normalFunctionalLeftPullback_mem (M : VonNeumannAlgebra H) (a : M)
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Write `ω_(ξ,η)(x)=⟨ξ,xη⟩` for
 its vector functionals. Let `M_*` be their norm-closed complex span in the continuous dual
 `M*`. Equip `M` with the ultraweak topology `σ(M,M_*)`, induced by `x ↦ φ(x)` for `φ ∈
-M_*`. for every fixed `a ∈ M`, `x ↦ a*x` is continuous on `M` with its ultraweak topology. -/
+M_*`. For every fixed `a ∈ M`, `x ↦ a*x` is continuous on `M` with its ultraweak topology. -/
 theorem ultraweak_left_mul_continuous (M : VonNeumannAlgebra H) (a : M) :
     Continuous (fun x : Ultraweak M => (ultraweakLinearEquiv M).symm (a * ultraweakLinearEquiv M x)) := by
   apply (ultraweak_continuous_iff M).2

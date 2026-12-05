@@ -52,7 +52,7 @@ variable {K : Type w} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [Complete
 
 /-- **Unitary transport of a projection-valued measure.** Let `X` be a measurable space and
 `H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. for a complete complex Hilbert space `K` and unitary `U : H ≃ₗᵢ[ℂ]
+countably additive PVM. For a complete complex Hilbert space `K` and unitary `U : H ≃ₗᵢ[ℂ]
 K`, `unitaryTransport U E` is the PVM `s ↦ U E(s) U⁻¹` on `K`. -/
 noncomputable def unitaryTransport (U : H ≃ₗᵢ[ℂ] K) (E : ProjectionValuedMeasure X H) :
     ProjectionValuedMeasure X K where
@@ -84,7 +84,7 @@ theorem unitaryTransport_apply (U : H ≃ₗᵢ[ℂ] K) (E : ProjectionValuedMea
 
 /-- **Range of a unitarily transported spectral projection.** Let `X` be a measurable space
 and `H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a
-strongly countably additive PVM. for a unitary `U : H ≃ₗᵢ[ℂ] K` between complete complex
+strongly countably additive PVM. For a unitary `U : H ≃ₗᵢ[ℂ] K` between complete complex
 Hilbert spaces and any set `s`, `range((unitaryTransport U E)(s))=U(range E(s))`. -/
 theorem range_unitaryTransport (U : H ≃ₗᵢ[ℂ] K) (E : ProjectionValuedMeasure X H)
     (s : Set X) :
@@ -112,7 +112,7 @@ variable {G : Type z} [NormedAddCommGroup G] [InnerProductSpace ℂ G] [Complete
 
 /-- **Composition of unitary PVM transports.** Let `X` be a measurable space and `H` a
 complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. for unitaries `U : H ≃ K` and `V : K ≃ G` between complete complex
+countably additive PVM. For unitaries `U : H ≃ K` and `V : K ≃ G` between complete complex
 Hilbert spaces, transporting first by `U` then by `V` equals transport by `V∘U`. -/
 theorem unitaryTransport_trans (U : H ≃ₗᵢ[ℂ] K) (V : K ≃ₗᵢ[ℂ] G)
     (E : ProjectionValuedMeasure X H) :
@@ -259,7 +259,7 @@ theorem directSum_apply (E : ∀ i, ProjectionValuedMeasure X (F i))
 
 /-- **Inflation of a PVM on a Hilbert sequence sum.** Let `X` be a measurable space and `H` a
 complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. for any index type `ι`, `inflate ι E` is the PVM on `lp (fun _ : ι
+countably additive PVM. For any index type `ι`, `inflate ι E` is the PVM on `lp (fun _ : ι
 => H) 2` acting coordinatewise by `(inflate ι E)(s)f_i=E(s)f_i`. -/
 noncomputable def inflate (ι : Type z) (E : ProjectionValuedMeasure X H) :
     ProjectionValuedMeasure X (lp (fun _ : ι ↦ H) 2) :=

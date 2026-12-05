@@ -15,11 +15,11 @@
 
 ## Additional APIs
 
-- [Fixed-homomorphism postcomposition of an asymptotic family](postcomp-2.md)
-- [Pair of matching asymptotic homotopies](pair-family.md)
-- [Constant asymptotic homotopy](refl-2.md)
-- [Reversal of an asymptotic homotopy](symm-2.md)
-- [Concatenation of matching asymptotic homotopies](trans-2.md)
-- [Setoid of asymptotic homotopy](homotopy-setoid.md)
-- [Asymptotic homotopy classes](homotopy-classes.md)
-- [Class of an asymptotic morphism](mk-class.md)
+- [Fixed-homomorphism postcomposition of an asymptotic family](../../operator-algebras/norm-estimates-stability-and-cohomology/postcomp-2.md)
+- [Pair of matching asymptotic homotopies](../../operator-algebras/norm-estimates-stability-and-cohomology/pair-family.md)
+- [Constant asymptotic homotopy](../../operator-algebras/norm-estimates-stability-and-cohomology/refl.md)
+- [Reversal of an asymptotic homotopy](../../operator-algebras/norm-estimates-stability-and-cohomology/symm.md)
+- [Concatenation of matching asymptotic homotopies](../../operator-algebras/norm-estimates-stability-and-cohomology/trans.md)
+- [Setoid of asymptotic homotopy](../../operator-algebras/norm-estimates-stability-and-cohomology/homotopy-setoid-2.md)
+- [Asymptotic homotopy classes](../../operator-algebras/norm-estimates-stability-and-cohomology/homotopy-classes-2.md)
+- [Class of an asymptotic morphism](../../operator-algebras/norm-estimates-stability-and-cohomology/mk-class.md)

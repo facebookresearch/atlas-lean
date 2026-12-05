@@ -10,9 +10,6 @@ $a_1 x_1^2 + \dots + a_n x_n^2$.
 
 - [Hasse–Minkowski theorem for diagonal forms over $\mathbb{Q}$](exists-diagonal-eq-zero-iff-forall-local.md)
 - [Hasse–Minkowski theorem for representations by diagonal forms over $\mathbb{Q}$](exists-diagonal-eq-iff-forall-local.md)
-- [Hasse–Minkowski theorem for zeros of rational quadratic forms](exists-quadratic-eq-zero-iff-forall-loca.md)
-- [Hasse–Minkowski theorem for representations of rationals](exists-quadratic-eq-iff-forall-local.md)
-- [Hasse–Minkowski theorem for diagonal binary forms over $\mathbb{Q}$](exists-binary-eq-zero-of-forall-local.md)
 - [Hasse–Minkowski theorem for diagonal quaternary forms over `ℚ`](exists-quaternary-eq-zero-of-forall-loca.md)
 - [Square classes in a completion of `ℚ` are open](is-open-square-class.md)
 - [Hasse–Minkowski in rank `n ≥ 5` from ranks `n - 2` and `n - 1`](exists-diagonal-eq-zero-of-rank-ge-five.md)
@@ -20,5 +17,5 @@ $a_1 x_1^2 + \dots + a_n x_n^2$.
 - [A rational number in prescribed square classes at finitely many places](exists-mem-square-class.md)
 - [Hasse–Minkowski theorem for representations of rationals](hasse-minkowski-for-representations.md)
 - [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md)
-- [Hasse–Minkowski theorem for binary forms](binary-case.md)
+- [Hasse–Minkowski theorem for diagonal binary forms over $\mathbb{Q}$](binary-case.md)
 - [Hasse–Minkowski theorem in rank at least five, from the two ranks below](inductive-step-rank-five.md)

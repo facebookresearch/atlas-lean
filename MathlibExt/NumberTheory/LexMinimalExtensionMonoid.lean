@@ -702,12 +702,18 @@ public theorem IsLexMinimalExtensionOf.of_add {η₁ η₂ : ℕ → ℕ} {k : �
     IsLexMinimalExtensionOf η₁ k ∧ IsLexMinimalExtensionOf η₂ k :=
   ⟨h.left_of_add h₁ h₂, left_of_add (add_comm η₁ η₂ ▸ h) h₂ h₁⟩
 
--- A nonzero lex-minimal extension must have positive mass on its determining prefix.
-private theorem IsLexMinimalExtensionOf.mem_closure_lexMinimalAtoms {η : ℕ → ℕ} {k : ℕ}
-    (hη : IsLexMinimalExtensionOf η k) (hk : 0 < k) :
-    η ∈ AddSubmonoid.closure {x | IsAtomicBinomidIndex x ∧ IsLexMinimalExtension x} := by
+/-- A lex-minimal extension of a length-$k$ prefix is a finite sum of atomic binomid indices
+that are themselves lex-minimal extensions of length-$k$ prefixes.
+
+Source: Caalim and Tanaka, *Generalized Binomial Coefficients and the Monoid of
+Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113,
+proof of Proposition 5. -/
+public theorem IsLexMinimalExtensionOf.mem_closure_atomicExtensions {η : ℕ → ℕ} {k : ℕ}
+    (hη : IsLexMinimalExtensionOf η k) :
+    η ∈ AddSubmonoid.closure {x | IsAtomicBinomidIndex x ∧ IsLexMinimalExtensionOf x k} := by
   classical
   let S (x : ℕ → ℕ) := ∑ i ∈ Finset.range k, x i
+  -- A zero prefix sum determines the zero extension, even when the prefix is empty.
   have hpos {x : ℕ → ℕ} (hx : IsLexMinimalExtensionOf x k) (hne : x ≠ 0) : 0 < S x := by
     by_contra! hz
     apply hne (hx.eq_of_prefix_eq (isLexMinimalExtensionOf_zero k) ?_)
@@ -722,8 +728,7 @@ private theorem IsLexMinimalExtensionOf.mem_closure_lexMinimalAtoms {η : ℕ �
     · rw [hzero]
       exact AddSubmonoid.zero_mem _
     by_cases hatom : IsAtomicBinomidIndex η
-    · apply AddSubmonoid.subset_closure
-      exact ⟨hatom, isLexMinimalExtension_iff_exists_pos.mpr ⟨k, hk, hη⟩⟩
+    · exact AddSubmonoid.subset_closure ⟨hatom, hη⟩
     rw [IsAtomicBinomidIndex, and_iff_right hη.isBinomidIndex, and_iff_right hzero] at hatom
     push Not at hatom
     obtain ⟨y, z, hy, hz, rfl, hy₀, hz₀⟩ := hatom
@@ -769,8 +774,10 @@ public theorem isAddMonoidBasis_lexMinimalExtensions_iff (B : Set (ℕ → ℕ))
         (isLexMinimalExtension_iff_exists_pos.mp hz).choose_spec.2.isBinomidIndex heq
   have hgen : ∀ x ∈ L, x ∈ AddSubmonoid.closure A := by
     intro x hx
-    obtain ⟨k, hk, hmin⟩ := isLexMinimalExtension_iff_exists_pos.mp hx
-    exact hmin.mem_closure_lexMinimalAtoms hk
+    obtain ⟨k, hmin⟩ := (show IsLexMinimalExtension x from hx)
+    have hsubset : {y | IsAtomicBinomidIndex y ∧ IsLexMinimalExtensionOf y k} ⊆ A :=
+      fun _ hy => ⟨hy.1, k, hy.2⟩
+    exact AddSubmonoid.closure_mono hsubset hmin.mem_closure_atomicExtensions
   rw [← hAtoms] at hgen
   change IsAddMonoidBasis (L : Set (ℕ → ℕ)) B ↔ B = A
   rw [isAddMonoidBasis_iff_eq_atoms L hgen, hAtoms]

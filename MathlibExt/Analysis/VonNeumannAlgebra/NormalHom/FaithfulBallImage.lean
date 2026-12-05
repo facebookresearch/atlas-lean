@@ -43,7 +43,7 @@ variable {M : VonNeumannAlgebra H} {N : VonNeumannAlgebra K}
 von Neumann algebras on complete complex Hilbert spaces. Their normal-functional Banach
 spaces `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak
 topologies are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star
-homomorphism that is ultraweakly continuous. Assume `f` is injective. for every `r : ℝ`,
+homomorphism that is ultraweakly continuous. Assume `f` is injective. For every `r : ℝ`,
 `f({x ∈ M : ‖x‖≤r})=range(f)∩{y ∈ N : ‖y‖≤r}`, as subsets of ultraweak `N`. -/
 theorem ultraweak_ball_image_eq_range_inter (f : NormalStarAlgHom M N)
     (hf : Function.Injective f) (r : ℝ) :
@@ -71,7 +71,7 @@ theorem ultraweak_ball_image_eq_range_inter (f : NormalStarAlgHom M N)
 von Neumann algebras on complete complex Hilbert spaces. Their normal-functional Banach
 spaces `M_*,N_*` are the norm-closed spans of vector functionals, and their ultraweak
 topologies are `σ(M,M_*)`, `σ(N,N_*)`. Let `f : M → N` be a unital complex star
-homomorphism that is ultraweakly continuous. Assume `f` is injective. for every `r : ℝ`,
+homomorphism that is ultraweakly continuous. Assume `f` is injective. For every `r : ℝ`,
 `range(f)∩{y ∈ N : ‖y‖≤r}` is compact in `σ(N,N_*)`. -/
 theorem ultraweak_range_inter_ball_isCompact (f : NormalStarAlgHom M N)
     (hf : Function.Injective f) (r : ℝ) :

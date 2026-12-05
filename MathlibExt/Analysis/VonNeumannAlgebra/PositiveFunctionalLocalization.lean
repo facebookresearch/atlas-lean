@@ -44,7 +44,7 @@ universe u
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 /-- **Local comparison bounds a positive Gram corner.** Let `H` be a complete complex Hilbert
-space and `M ⊆ B(H)` a concrete von Neumann algebra. let `ψ∈M*`, `p∈M` a star projection
+space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ∈M*`, `p∈M` a star projection
 and `ξ∈H` satisfy `Re ψ(b)≤Re ⟨ξ,bξ⟩` for all `0≤b≤p`. Then for every `a∈M`, `Re
 ψ((ap)*ap)≤‖apξ‖²`. Positivity of `ψ` is not required for this first estimate. -/
 theorem positiveCompression_re_le_of_local_vector_comparison (M : VonNeumannAlgebra H)
@@ -100,7 +100,7 @@ theorem positiveCompression_re_le_of_local_vector_comparison (M : VonNeumannAlge
 /-- **Vector bound for a positive localized functional.** Let `H` be a complete complex
 Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `ψ : M → ℂ` be a positive
 bounded complex-linear functional for the spectral orders. Let `p ∈ M` be a star
-projection and `ξ ∈ H` satisfy `Re ψ(b)≤Re ⟨ξ,bξ⟩` for every positive `b≤p`. for every
+projection and `ξ ∈ H` satisfy `Re ψ(b)≤Re ⟨ξ,bξ⟩` for every positive `b≤p`. For every
 `a∈M`, `|ψ(ap)|²≤|ψ(1)|*‖apξ‖²`. -/
 theorem localizedPositiveFunctional_norm_sq_le_vector (M : VonNeumannAlgebra H) :
     letI : PartialOrder M := CStarAlgebra.spectralOrder M

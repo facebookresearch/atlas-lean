@@ -130,7 +130,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "a34123fc036d9bbca15c75f11a749ae38794bac4802864e0d2fcd73c22c37909",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "395929e31e2f5192d7059ae02998d293f2a523d6ec872caf61ba5d2b64542029"
     },
@@ -139,18 +139,9 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "ac6931dfa7b583481fb9e55d7569e34a03aa43b2d1080af1b1f56102ba486efd",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. eligible is isCardinalForSmallObjectArgument_of_presentable_sources (imported from SmallGenerator) instead of a copy of its proof.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "a255b3772b14b9235f8d926d445e13ee824bdc4e279b4bd354a8d9d5760cd863"
-    },
-    {
-      "path": "MathlibExt/AlgebraicTopology/ModelCategory/HomotopyCategory.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "d142882833bc6dd9477733e7a725d86386e7d1e9ae66a83339c9665420a03150",
-      "rationale": "Keep the general localization detection theorem. Prove its fibration case using Mathlib's FundamentalLemma and a covering homotopy to obtain a strict section, then use weak-equivalence stability under retracts. Use Mathlib's localization and quotient APIs directly instead of publishing aliases and convenience wrappers.",
-      "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
-      "upstream_sha256": "f022081a994922cf181f3b94452574459361480cee070f7e423902f0b3281626"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/ModelCategory/IsFibrant.lean",
@@ -220,7 +211,7 @@
       "backport": "not-needed",
       "disposition": "diverged",
       "published_sha256": "f5675445ea9fe6ac290dff3f5b978bea19e0d9330a476180be21e0c6babf1533",
-      "rationale": "Use Mathlib's fibrant resolution and canonical localization directly, with the general saturation theorem for weak equivalences. Detect invertibility via the split-epimorphic monomorphism furnished by the lift. Include both directions of the Joyal\u2013Tierney criterion and omit duplicate accessors and Brown wrappers.",
+      "rationale": "Use Mathlib's fibrant resolution and canonical localization directly, with the general saturation theorem for weak equivalences. Detect invertibility via the split-epimorphic monomorphism furnished by the lift. Include both directions of the Joyal–Tierney criterion and omit duplicate accessors and Brown wrappers.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "1f2be3b4966e1c2c29cdd162360d3b8e9a97862fa482d98f0859302ea9712cf6"
     },
@@ -238,7 +229,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "7d0a3c5025533215f9c587ab46f8a48b61f79aa4f97bce9352761c3a5433b34c",
-      "rationale": "Add isCardinalForSmallObjectArgument_of_presentable_sources (a small family with \u03c7-presentable sources in a \u03c7-locally presentable category is eligible at \u03c7) and use it in hasSmallObjectArgument_of_isSmall instead of the inline copy of that proof. The module documentation says that strictMap_rlp_eq_inverseImage_rlp lives in the publicly imported PushoutProduct instead of calling it re-exported, and mentions the new eligibility lemma.",
+      "rationale": "Add isCardinalForSmallObjectArgument_of_presentable_sources (a small family with χ-presentable sources in a χ-locally presentable category is eligible at χ) and use it in hasSmallObjectArgument_of_isSmall instead of the inline copy of that proof. The module documentation says that strictMap_rlp_eq_inverseImage_rlp lives in the publicly imported PushoutProduct instead of calling it re-exported, and mentions the new eligibility lemma.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "aaa778556ea63bb7a8ccfbf04a12b4e77d189c8fe67515b29fbd7f545f9a7e7f"
     },
@@ -453,8 +444,8 @@
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "1a685d1cf001ef998716cf07fd04f6ca7c00fc81f3b794025d2735cfdcb0074c",
-      "rationale": "Defines `backInclusion` and `backFace` as Mathlib's iterated faces `SimplexCategory.\u03b4\u2080Iter p` and `X.\u03b4\u2080Iter p`, which are the same maps, and says so in the docstrings. The statements and proofs are otherwise unchanged.",
+      "published_sha256": "553bf8dc880307ffebe60358cd7d565567babded7f45227ce4b79eb872860bf4",
+      "rationale": "Defines `backInclusion` and `backFace` as Mathlib's iterated faces `SimplexCategory.δ₀Iter p` and `X.δ₀Iter p`, which are the same maps, and says so in the docstrings. Add public Mono instances for the front and back inclusions, using the simplex injectivity criterion and the canonical delta-zero-iteration instance, and retain the original Apache-2.0 copyright and license header.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "e1eab6ef1b244268889f9edc7877a89855964aa4ac6337422c36e9cce8490191"
     },
@@ -472,20 +463,11 @@
       "upstream_sha256": "4fa73076e501344c48df632beda53253d33cc674c13825b26e9d069aa94a5389"
     },
     {
-      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Coherence.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "97f89e930f77a8ca04453ea67c3250437c034617f277835f835ae7fe55fff5ff",
-      "rationale": "Drops `backInclusion_zero_left` and `backFace_zero_left`, which are Mathlib's `SimplexCategory.\u03b4\u2080Iter_zero` and `SimplicialObject.\u03b4\u2080Iter_zero`; the remaining proofs about back faces unfold `backInclusion` to `\u03b4\u2080Iter`. The statements and proofs are otherwise unchanged.",
-      "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
-      "upstream_sha256": "30123d22d0986b0c51383acae788072cb28f40e58b41b4517584bce5da96f06b"
-    },
-    {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/AlexanderWhitney/Crossover.lean",
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "8e389eb1af00ddedf34f419e07a8557769ba027dd5748eb59899aa46f34dd9b0",
-      "rationale": "Drops `backInclusion_zero_crossover` and `backFace_zero_crossover`, which are Mathlib's `SimplexCategory.\u03b4\u2080Iter_succ'` and `SimplicialObject.\u03b4\u2080Iter_succ'`. The statements and proofs are otherwise unchanged.",
+      "rationale": "Drops `backInclusion_zero_crossover` and `backFace_zero_crossover`, which are Mathlib's `SimplexCategory.δ₀Iter_succ'` and `SimplicialObject.δ₀Iter_succ'`. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "31cb0e8340b96d14c5e2faa7d4f3b101da9f97ad55fbb19dfc1c2528101146ea"
     },
@@ -494,7 +476,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "9824095ff16712b273e2e345a6dfe903f971348681109086138177610def9ffe",
-      "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. Uses Mathlib's lemmas for the iterated face `\u03b4\u2080Iter` (`\u03b4\u2080Iter_succ'`, `\u03b4_\u03b4\u2080Iter`, `\u03b4_\u03b4\u2080Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
+      "rationale": "Runs a tactic directly where `all_goals` acts on only one goal, as the unused-tactic linter of Mathlib v4.36.0 requires. Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "77a07232558d45dd2cb113972d96a01d06463097b1f79fa4f5684397a81022f0"
     },
@@ -503,7 +485,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "058a829d2ba30f571a6b270f2c0ff21c120a99af965417a7ff76f06392e56f68",
-      "rationale": "Drops `backInclusion_comp_delta`, `backInclusion_succ_left`, `backFace_comp_delta` and `delta_comp_backFace`, which are Mathlib's `SimplexCategory.\u03b4\u2080Iter_\u03b4'`, `SimplexCategory.\u03b4\u2080Iter_\u03b4`, `SimplicialObject.\u03b4_\u03b4\u2080Iter'` and `SimplicialObject.\u03b4_\u03b4\u2080Iter`. The statements and proofs are otherwise unchanged.",
+      "rationale": "Drops `backInclusion_comp_delta`, `backInclusion_succ_left`, `backFace_comp_delta` and `delta_comp_backFace`, which are Mathlib's `SimplexCategory.δ₀Iter_δ'`, `SimplexCategory.δ₀Iter_δ`, `SimplicialObject.δ_δ₀Iter'` and `SimplicialObject.δ_δ₀Iter`. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "c317db16ccf2a77ce619151432c36290df02c5e2e197c0e66a5e084afd0c28c5"
     },
@@ -512,7 +494,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "cd8d9ce08a6b0117e1d48c2040b8739afb96f78fc761b2ee06cefaddbc7d74ed",
-      "rationale": "Select the complete Alexander\u2013Whitney descriptor comparison module, with all existing front/back face, summand restriction and complementary-degree transports retained. The current Lean file is unchanged by this review repair; its earlier mathematical-docstring and native API adaptations remain recorded by the diverged disposition.",
+      "rationale": "Select the complete Alexander–Whitney descriptor comparison module, with all existing front/back face, summand restriction and complementary-degree transports retained. The current Lean file is unchanged by this review repair; its earlier mathematical-docstring and native API adaptations remain recorded by the diverged disposition.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "6f4a9a919f3298df4252af8384919f7721ddb311ea47e5e8a17bfbb635d035ca"
     },
@@ -554,7 +536,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "23eeeab1208eba3dae0f9cad37393c6d54e980dd0b3dff982f5a7b9b5103e404",
-      "rationale": "Assumes finite coproducts instead of countable coproducts: in total degree `n` only the finitely many bidegrees `(p, q)` with `p + q = n` occur. Uses Mathlib's lemmas for the iterated face `\u03b4\u2080Iter` (`\u03b4\u2080Iter_succ'`, `\u03b4_\u03b4\u2080Iter`, `\u03b4_\u03b4\u2080Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
+      "rationale": "Assumes finite coproducts instead of countable coproducts: in total degree `n` only the finitely many bidegrees `(p, q)` with `p + q = n` occur. Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "74985ce19d6b62aadfe4ba4584c2b43d1b28cf258b46cb6097ea0c8997ccd252"
     },
@@ -581,7 +563,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "0ed9bb7e4e09cffbfc07b031f08e1078e39517164d0df4dcb12b3c1cb167a917",
-      "rationale": "Uses Mathlib's lemmas for the iterated face `\u03b4\u2080Iter` (`\u03b4\u2080Iter_succ'`, `\u03b4_\u03b4\u2080Iter`, `\u03b4_\u03b4\u2080Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
+      "rationale": "Uses Mathlib's lemmas for the iterated face `δ₀Iter` (`δ₀Iter_succ'`, `δ_δ₀Iter`, `δ_δ₀Iter'`) where the back-face lemmas this batch drops were used. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "bfc2e1f2da8ed9949d22be542bdb8a992efdda27a7152e6dd41f1335e89feab3"
     },
@@ -599,7 +581,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "b3e3fd05675ac402dc187abb9a007f892bd4cc0d69f0a85979d5103107c0bf65",
-      "rationale": "Assumes finite coproducts instead of countable coproducts for the total complex: an instance records that only finitely many bidegrees `(p, q)` have `p + q = n`, and another gives the total complex of a double complex over `\u2115 \u00d7 \u2115` in a category with finite coproducts. The statements and proofs are otherwise unchanged.",
+      "rationale": "Assumes finite coproducts instead of countable coproducts for the total complex: an instance records that only finitely many bidegrees `(p, q)` have `p + q = n`, and another gives the total complex of a double complex over `ℕ × ℕ` in a category with finite coproducts. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "fd34d96eb387b8e4c4747d20fc1f3d69a3023009d635a19bb5bd316870a74d5d"
     },
@@ -679,6 +661,24 @@
       "upstream_sha256": "5c6ffc76141f737e5bbf845ce5f026e049f626a8b19c0df65e9151eaffd8f1bf"
     },
     {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CofaceComparison.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a9701848c0e9eee17b47a2ce608d3e49e15119d97bed3ec28a47eaddd33bf7ce",
+      "rationale": "Use the Atlas header and standalone mathematical documentation for generic coface comparisons, naturality on monomorphisms and alternating-complex maps. Keep the category/preadditive core imports narrow. Remove the two private inclusion-Mono proofs in favor of AlexanderWhitney public instances. Relocate the existing awPair_cofaceComparison theorem to CosimplicialCupAssociativity and the existing AddCommGrp pairHomology_cofaceComparison section to the new CofaceComparisonHomology module, preserving qualified names and section proof bodies. The new specialization path is an extraction of this original MathlibExt source, not a fabricated same-path upstream origin.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "1c122b7bc981f7e6c2f54523c06c82064c22b66e6f1310d055477589b6586c00"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CofacePrecomposition.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d6715b13703958b3484825f4b90f116cd096e908ef75cb749a8b300b800d7998",
+      "rationale": "Use the Atlas header and standalone mathematical documentation. Remove the duplicate public complexPrecompositionIso wrapper; the transport comparison uses the inverse component of native Functor.mapHomologicalComplexCompIso on the inverse underlying comparison, followed by the mapped coface comparison. Replace its wrapper-dependent proof with degreewise alternating-complex and natural-isomorphism component reductions and typed coefficient congruences. Rename alternatingFunctorComm to alternatingFunctor_comm, migrate its actual use, and remove three unused simp arguments. Public names and proof text change, while the additive functors, transport maps, independent category universes and every endpoint remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "f15f2d04c38e6490634f070b275218197ff4a45c9256db61a0ff35956f004827"
+    },
+    {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/ConstantSourcePrism.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -686,6 +686,15 @@
       "rationale": "Preserve the edge-to-simplicial-homotopy construction with its actual f-to-g endpoint orientation. Rewrite mathematical documentation for Atlas and replace deprecated conditional aliases. Close four face and degeneracy laws with explicit identity-composition proof terms, remove the dead middle-face tactic and unused simp argument, and generate the native h-field simp API.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "c4570fe820bce704387e925fc95bd45cdd5cb4164208e5131a918ba0b27e729c"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CosimplicialCupAssociativity.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "68e2a75c8f0bdf6dc6ed65d60f5b6642126d8754ac8e524f3576906dca163ff7",
+      "rationale": "Use the Atlas header and standalone mathematical documentation for cosimplicial front/back pairings and associativity. Derive pairing_naturality_mono from the maintained generic CofaceComparison.naturality_mono instead of repeating its induction. Replace private front/back Mono proofs with the public AlexanderWhitney instances. Move the existing awPair_cofaceComparison theorem from the same recorded upstream CofaceComparison source into this owner, preserving its qualified name, captured monoidal instance and mathematical behavior. Keep all pairing maps, signs, universes and the associativity statement unchanged. Use a valid local let-record literal for the canonical CofaceComparison construction; keep its maps, coface compatibility and naturality proof unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "614252ee7784bda96ef4c1f8be67da6554050c0c84ee794b3f1ebb79953bc48d"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CosimplicialHomInputEquivalence.lean",
@@ -804,14 +813,14 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "3c5d1e1642de761b0222db81534a5073e3ccb0e45947bbd34d97f2bc3cfedb7b",
-      "rationale": "Move and prove the projected shuffle\u2013Alexander\u2013Whitney bidegree identity from WantedExt/Topology/ProjectedShuffleRetractionWanted.lean, preserving the declaration name, statement, and docstring."
+      "rationale": "Move and prove the projected shuffle–Alexander–Whitney bidegree identity from WantedExt/Topology/ProjectedShuffleRetractionWanted.lean, preserving the declaration name, statement, and docstring."
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ProjectedStrictRetractionReduction.lean",
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "26672b3dc8bdd0d5af20a0ef0920143517ae994015f5b1401219399f7140176f",
-      "rationale": "Expand the cutwise hypothesis in the proved reductions and record the unproved bidegree statement separately in WantedExt. The exact projectors, shuffle and Alexander\u2013Whitney maps are unchanged.",
+      "rationale": "Expand the cutwise hypothesis in the proved reductions and record the unproved bidegree statement separately in WantedExt. The exact projectors, shuffle and Alexander–Whitney maps are unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "0d373ac09c3e2f5838e3bd1e89a3b167f3958223fc639b133311bbce83c39f3f"
     },
@@ -967,7 +976,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "f72a131c3dda35018da6a1e8b901935283fc027b028de9ec5d32ee0a2ef92b88",
-      "rationale": "Expand the term hypotheses in the proved reductions and record the unproved vanishing, distinguished and pointwise statements in WantedExt. The exact projectors, shuffle and Alexander\u2013Whitney maps are unchanged.",
+      "rationale": "Expand the term hypotheses in the proved reductions and record the unproved vanishing, distinguished and pointwise statements in WantedExt. The exact projectors, shuffle and Alexander–Whitney maps are unchanged.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "1001e3278234f691e94b33ca2caaf2a49e15a83a3f89e4bc026ddbd0d10062f2"
     },
@@ -991,15 +1000,6 @@
       "disposition": "identical",
       "published_sha256": "a8edc659c55188e46425183e8b2450aeb034dd735e32802834d3606804ba51bd",
       "upstream_sha256": "438a765e554b64d7739ae849c2f7bb7b62784d65770553ba85aa3c2f2a20d4bb"
-    },
-    {
-      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/FromData.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "5cffcecdcc64a00e4357625b01ace1681bd4113946327910a90fe1d19d7b06a9",
-      "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "8bead1bc49d107ff1e53841ae17a7646cf4dc438b528b25c7492780e3231c1d2"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/HomOfComponents.lean",
@@ -1086,20 +1086,11 @@
       "upstream_sha256": "eb2c870b9f45d92ff433d2c9e445d8703da6163f87f1aff804661f1cabace15e"
     },
     {
-      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/ReedyCofreeMatchingLifting.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "1c1f7fefce29d455401c01a01d4ac1768d0196b5214380e740f7bfe8b307b7ea",
-      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Assumes finite limits instead of `HasLimitsOfSize.{0, 0}`: the hom-sets of `SimplexCategory\u1d52\u1d56` are finite, so the products defining the cofree simplicial objects are finite. The statements and proofs are otherwise unchanged.",
-      "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
-      "upstream_sha256": "0e7cc9b5def91299d0b27c10ea46833f802fa354576e5e206185dee9a6688592"
-    },
-    {
       "path": "MathlibExt/AlgebraicTopology/SimplicialObject/ReedyComponentCofibrations.lean",
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "d63fb6d53022543301a3f19d8429cc9322793ee00c77887f76894f6ca839cbeb",
-      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Drops the hypothesis `HasLimitsOfSize.{0, 0}`: a model category has finite limits and the hom-sets of `SimplexCategory\u1d52\u1d56` are finite, so evaluation at a simplex has its right adjoint. The statements and proofs are otherwise unchanged.",
+      "rationale": "Uses the Lean module system (`module`, `public import` and `@[expose] public section`), so that module files can import it. Wraps lines longer than 100 characters, which the Mathlib style linters that ATLAS enables report as warnings, so that the file builds with warnings as errors; only line breaks and indentation change. Drops the hypothesis `HasLimitsOfSize.{0, 0}`: a model category has finite limits and the hom-sets of `SimplexCategoryᵒᵖ` are finite, so evaluation at a simplex has its right adjoint. The statements and proofs are otherwise unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "2f1c92420d3fcd38da65f63b3e166b8c958aa87f5fc6de06688c58c1efa541e3"
     },
@@ -1285,7 +1276,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "05300bc289a297c9aa195b7be8fcbe1c09594a01c7ede603d0668f27c5c78b82",
-      "rationale": "ATLAS header and mathematical documentation describe component-label fibers of the zeroth vertex, their internal edge-connectedness and the colimiting cofan of inclusion legs. Existing pointwise bijection and component proofs are unchanged, and attribution to Jo\u00ebl Riou's topcat-model-category development is retained.",
+      "rationale": "ATLAS header and mathematical documentation describe component-label fibers of the zeroth vertex, their internal edge-connectedness and the colimiting cofan of inclusion legs. Existing pointwise bijection and component proofs are unchanged, and attribution to Joël Riou's topcat-model-category development is retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "fae2263ae64e68f8b81521873722cf7c3d7b5fe0ed173f1d91f57808fea681da"
     },
@@ -1303,7 +1294,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "10a1430f86866335bd95e1baa0bbbfeb48cee5ac2aa318a0755d6267c5a4d618",
-      "rationale": "ATLAS split source: PR8353 at dc4e8f9e3d1768b17c94b2d2a3d8a719fe7780f3, followed by the small source split at cc000f6507b937683615742a44ad458ea33cc586. The recorded per-file upstream origin and fingerprint are retained. Finite families of dimension-varying simplex generators. Remove the duplicate finiteness theorem for one generated simplex and use pinned Mathlib\u2019s existing ofSimplex finite instance together with finite_iSup_iff. The family statement, arbitrary ambient universe and finite-index hypothesis remain. New importing-client coverage is added separately; Native verification of this follow-up is pending.",
+      "rationale": "ATLAS split source: PR8353 at dc4e8f9e3d1768b17c94b2d2a3d8a719fe7780f3, followed by the small source split at cc000f6507b937683615742a44ad458ea33cc586. The recorded per-file upstream origin and fingerprint are retained. Finite families of dimension-varying simplex generators. Remove the duplicate finiteness theorem for one generated simplex and use pinned Mathlib’s existing ofSimplex finite instance together with finite_iSup_iff. The family statement, arbitrary ambient universe and finite-index hypothesis remain. New importing-client coverage is added separately; Native verification of this follow-up is pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "fb94081b635ee69f18e1d4d52cf8939fa156d0d0a0fb2e77599600b556004a2a"
     },
@@ -2107,16 +2098,25 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "0e5754adefa298406bc13eb54f79a463cdcd4ac2adc996dd0e3b93833bdacb89",
-      "rationale": "Retain the single simplex membership/range criterion from Mathlib PR42435 with Jo\u00ebl Riou's copyright, authorship and Apache 2.0 notice. The other seven declarations use pinned Mathlib directly. The banner distinguishes the historical v4.34.1 pin from the present v4.36.0 pin, and BACKPORTS records the exact source commit/blob, retained native proof and removal condition; the retained statement and proof are unchanged.",
+      "rationale": "Retain the single simplex membership/range criterion from Mathlib PR42435 with Joël Riou's copyright, authorship and Apache 2.0 notice. The other seven declarations use pinned Mathlib directly. The banner distinguishes the historical v4.34.1 pin from the present v4.36.0 pin, and BACKPORTS records the exact source commit/blob, retained native proof and removal condition; the retained statement and proof are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "2bc61e518f1d0c75d7587bf11e759102a3055afe7819ffdcbd0a449a3d76797d"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/Realization/Boundary.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "a7a9bf45abd13cdd35d01662a7b562343d21bf59e0f5409d8141d8fce25a6a39",
+      "rationale": "Relative to the recorded immutable body of MathlibExt/AlgebraicTopology/TopologicalSpace/SimplicialRealization/PointSet/RealizationBoundaryZeroCoordinate.lean at 9a495da20622876d4a72852b4de7e0921e976bc0: Relocate into SSet realization, preserve all natural dimensions and universes, and factor positive-dimensional faces through native boundary.ι and ι_ι; dimension zero remains vacuous. The historical source fingerprint is kept; the published hash records these adapted bytes.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "90832d81c169f742f6b140fd6998b8992c851b98edd7b4283df76ab4d008607c"
     },
     {
       "path": "MathlibExt/AlgebraicTopology/SimplicialSet/RealizationStdSimplex.lean",
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "750f580a87d9fe0ce4504015c9aef38a022292f33662d2ea59c90a14e17a6268",
-      "rationale": "ATLAS header and mathematical documentation describe the TopCat isomorphism induced by SimplexCategory.toTopHomeo, its naturality and open barycenter-complement preimage. The identical toTopMap alias is removed and the naturality statement uses SimplexCategory.toTop\u2080.map directly; the realization isomorphism, native coordinate proof and topological conclusion are preserved.",
+      "rationale": "ATLAS header and mathematical documentation describe the TopCat isomorphism induced by SimplexCategory.toTopHomeo, its naturality and open barycenter-complement preimage. The identical toTopMap alias is removed and the naturality statement uses SimplexCategory.toTop₀.map directly; the realization isomorphism, native coordinate proof and topological conclusion are preserved.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "abdf7d5dea8eecfd57ddb20472f7cfb3f279a759cb5a61cb2c4f0225f7e873c6"
     },
@@ -2143,7 +2143,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "e8cae75bbd29b1d3764faf91927fb77472fd36d65fbd0ffe7511b7784cb4ad80",
-      "rationale": "ATLAS split source: PR8353 at dc4e8f9e3d1768b17c94b2d2a3d8a719fe7780f3, followed by the small source split at cc000f6507b937683615742a44ad458ea33cc586. The recorded per-file upstream origin and fingerprint are retained. Retain the groupFaces map and its horn-compatibility law. Remove the duplicate Kan proof and public theorem; import the existing canonical kanComplex_comp_forget_grpCat instance from MathlibExt.CategoryTheory.DGSourceMore.SimplicialGroupKan. Moore\u2019s construction and its source attribution are credited; the explicit hornFiller and face law remain available through the correction modules. New importing-client coverage is added separately; Native verification of this follow-up is pending.",
+      "rationale": "ATLAS split source: PR8353 at dc4e8f9e3d1768b17c94b2d2a3d8a719fe7780f3, followed by the small source split at cc000f6507b937683615742a44ad458ea33cc586. The recorded per-file upstream origin and fingerprint are retained. Retain the groupFaces map and its horn-compatibility law. Remove the duplicate Kan proof and public theorem; import the existing canonical kanComplex_comp_forget_grpCat instance from MathlibExt.CategoryTheory.DGSourceMore.SimplicialGroupKan. Moore’s construction and its source attribution are credited; the explicit hornFiller and face law remain available through the correction modules. New importing-client coverage is added separately; Native verification of this follow-up is pending.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "52fb3f65852cbbcd72fa17e54b80e4421fe8e6bcadc0abbeee27ad44a1e04b68"
     },
@@ -2152,7 +2152,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "fff16d10d46784e9c0826dbd9376d4267da11b51a4a8607c2111f48024b72d09",
-      "rationale": "ATLAS split source: PR8353 at dc4e8f9e3d1768b17c94b2d2a3d8a719fe7780f3, followed by the small source split at cc000f6507b937683615742a44ad458ea33cc586. The recorded per-file upstream origin and fingerprint are retained. Lower-face errors and the increasing correction pass for arbitrary, possibly noncommutative, simplicial groups. Keep the exact inverse/multiplication order, pass definitions and face statements. Replace removed wrapper calls with native group-homomorphism and face-degeneracy laws, and state that a single lower correction acts at a non-last face j.castSucc. New importing-client coverage is added separately; Native verification of this follow-up is pending. Type multiplication in the native forgotten degree-group carrier when applying congrArg\u2082, resolving mixed inferred carrier types while retaining the ordered noncommutative correction x*\u03c3((\u03b4x)\u207b\u00b9*h). This is a source repair for the completed compiler diagnostics; hosted Native verification of the new head is pending. Also: docstring-only clarifications for issue 13585 from the review notes of PR11299; statements, proofs and APIs are unchanged.",
+      "rationale": "ATLAS split source: PR8353 at dc4e8f9e3d1768b17c94b2d2a3d8a719fe7780f3, followed by the small source split at cc000f6507b937683615742a44ad458ea33cc586. The recorded per-file upstream origin and fingerprint are retained. Lower-face errors and the increasing correction pass for arbitrary, possibly noncommutative, simplicial groups. Keep the exact inverse/multiplication order, pass definitions and face statements. Replace removed wrapper calls with native group-homomorphism and face-degeneracy laws, and state that a single lower correction acts at a non-last face j.castSucc. New importing-client coverage is added separately; Native verification of this follow-up is pending. Type multiplication in the native forgotten degree-group carrier when applying congrArg₂, resolving mixed inferred carrier types while retaining the ordered noncommutative correction x*σ((δx)⁻¹*h). This is a source repair for the completed compiler diagnostics; hosted Native verification of the new head is pending. Also: docstring-only clarifications for issue 13585 from the review notes of PR11299; statements, proofs and APIs are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ec28a1449a77781bf8c92e7f5bd103849e3ce9d2e91a2c7d2250ed8ff1aaf97d"
     },

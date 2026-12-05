@@ -8,5 +8,5 @@ Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
 ≃ₗᵢ[ℂ] Lp ℂ 2 R` the scalar Radon tensor unitary, and `U_H : Completion(T⊗H) ≃ₗᵢ[ℂ] Lp H 2
 R` its Hilbert amplification. Let `U_ν : Completion(Lp ℂ 2 ν⊗H) ≃ₗᵢ[ℂ] Lp H 2 ν` be the
 one-measure tensor unitary and `C` the isometric comparison from `Completion(Lp ℂ 2 μ⊗Lp H
-2 ν)` to `Completion(T⊗H)`. the underlying linear map is `U_H∘L∘A_s∘R_s∘G_s`, where the
+2 ν)` to `Completion(T⊗H)`. The underlying linear map is `U_H∘L∘A_s∘R_s∘G_s`, where the
 four maps compose to `C` by inverse vector-L² congruence and completed rebracketing.

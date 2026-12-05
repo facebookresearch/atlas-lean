@@ -56,7 +56,7 @@ omit [LocallyCompactSpace X] [LocallyCompactSpace Y] in
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. the representative `K(f⊠g)` obtained from the L²-valued
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. The representative `K(f⊠g)` obtained from the L²-valued
 sections equals the completed tensor `i_μ f⊗i_ν g`. -/
 theorem compactProductTensorRepresentative_mulProd (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
     compactProductTensorRepresentative μ ν (CompactlySupportedContinuousMap.mulProd f g) =
@@ -93,7 +93,7 @@ def radonProductTensorInverseEmbedding :
 compact Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for `F∈C_c(X×Y,ℂ)`, `radonProductTensorInverseEmbedding μ
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For `F∈C_c(X×Y,ℂ)`, `radonProductTensorInverseEmbedding μ
 ν (i_R F)=K(F)`, where `K(F)` is the factor-tensor representative of its L²-valued
 sections. -/
 @[simp]
@@ -106,7 +106,7 @@ theorem radonProductTensorInverseEmbedding_apply_cc (F : C_c(X × Y, ℂ)) :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for `z∈T`, `radonProductTensorInverseEmbedding μ ν
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For `z∈T`, `radonProductTensorInverseEmbedding μ ν
 (radonProductTensorEmbedding μ ν z)=z`. -/
 theorem radonProductTensorInverseEmbedding_embedding
     (z : UniformSpace.Completion ((Lp ℂ 2 μ) ⊗[ℂ] (Lp ℂ 2 ν))) :
@@ -146,7 +146,7 @@ theorem surjective_radonProductTensorEmbedding :
 Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on `borel(X×Y)`,
 `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)`,
 `A(z)` for the algebraic factor tensor inclusion into `T`, and `F(f⊗g)=i_R((x,y) ↦
-f(x)g(y))`. the range of `radonProductTensorEmbedding μ ν` is norm-dense in `Lp ℂ 2 R`. -/
+f(x)g(y))`. The range of `radonProductTensorEmbedding μ ν` is norm-dense in `Lp ℂ 2 R`. -/
 theorem denseRange_radonProductTensorEmbedding : DenseRange (radonProductTensorEmbedding μ ν) :=
   (surjective_radonProductTensorEmbedding μ ν).denseRange
 

@@ -44,7 +44,7 @@ def coalgMap (f : M →ₗ[R] N) : ExteriorAlgebra R M →ₗc[R] ExteriorAlgebr
   counit_comp := by
     apply LinearMap.ext
     intro a
-    exact augmentation_map R M f a
+    exact algebraMapInv_map R M f a
   map_comp_comul := by
     apply LinearMap.ext
     intro a

@@ -46,7 +46,7 @@ Hilbert space and `M ⊆ B(H)` a concrete von Neumann algebra. Let `φ : M₊ �
 extended positive weight: additive, homogeneous for finite nonnegative real scalars, and
 zero at zero. Put `n_φ={x : φ(x* x)<∞}`, and let `Λ : n_φ → H_φ` be the dense GNS map into
 the weight Hilbert completion. Its representation `π` satisfies `π(a)Λ(x)=Λ(a*x)`. Assume
-`φ` preserves least upper bounds of nonempty norm-bounded directed positive sets. for
+`φ` preserves least upper bounds of nonempty norm-bounded directed positive sets. For
 arbitrary `g,h ∈ H_φ`, `representationCoefficient π g h ∈ M_*`, with value `a ↦
 ⟨h,π(a)g⟩`. -/
 theorem normalWeightGNSCoefficient_mem (M : VonNeumannAlgebra H) (φ : Weight M)

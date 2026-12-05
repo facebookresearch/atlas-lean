@@ -38,7 +38,7 @@ open scoped Simplicial DayFunctor
 
 /-- This is the actual complete native spectrum Hom space, including all higher simplices. -/
 abbrev nativeFunctionSpace (E F : SymmetricSpectrum) : SSet.{0} :=
-  (level ((Mod.internalHom E).obj F) 0).right
+  (level ((Mod.internalHomFromSource E).obj F) 0).right
 
 /-- Insert the original Day-convolution summand into the native balanced spectrum tensor. -/
 def levelTensorInsertion (E F : SymmetricSpectrum) (p q : ℕ) :
@@ -52,11 +52,11 @@ def leftLevelUnit (E : SymmetricSpectrum) (q : ℕ) : level E (0 + q) ⟶ level 
 
 /-- All-level function evaluation is the original native closed counit on this tensor summand. -/
 def functionEvaluation (E F : SymmetricSpectrum) (q : ℕ) :
-    level ((Mod.internalHom E).obj F) 0 ⊗ level E q ⟶ level F q :=
-  levelTensorInsertion ((Mod.internalHom E).obj F) E 0 q ≫
-    leftLevelUnit (((Mod.internalHom E).obj F) ⊗ E) q ≫
+    level ((Mod.internalHomFromSource E).obj F) 0 ⊗ level E q ⟶ level F q :=
+  levelTensorInsertion ((Mod.internalHomFromSource E).obj F) E 0 q ≫
+    leftLevelUnit (((Mod.internalHomFromSource E).obj F) ⊗ E) q ≫
     (SymmetricSpectrum.evaluation q).map
-      ((β_ ((Mod.internalHom E).obj F) E).hom ≫ (ihom.ev E).app F)
+      ((β_ ((Mod.internalHomFromSource E).obj F) E).hom ≫ (ihom.ev E).app F)
 
 /-- The action on every original higher parameter simplex is this exact counit evaluation. -/
 def evaluatedSimplex (E F : SymmetricSpectrum) (q : ℕ) (n : SimplexCategoryᵒᵖ)

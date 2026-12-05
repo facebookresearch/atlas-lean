@@ -5,7 +5,7 @@ with a topology, `H` a complete complex Hilbert space, `M⊆B(H)` a concrete von
 algebra, and `α` a normal action with norm-continuous inverse predual orbits. Assume `G`
 is a topological group. Assume `G` is locally compact with its Borel measurable structure,
 and `μ` is a regular measure. On `L=Lp H 2 μ`, put `P_x ξ =ᵐ[μ] (s ↦ α_(s⁻¹)(x)ξ(s))`.
-Haar invariance is not assumed. for `x∈M`, `f,g∈C_c(G,H)` and their L² inclusion `i_μ`,
+Haar invariance is not assumed. For `x∈M`, `f,g∈C_c(G,H)` and their L² inclusion `i_μ`,
 `⟨P_x(i_μ f),i_μ g⟩=⟨i_μ f,P_(x*)(i_μ g)⟩`.
 
 Here `=ᵐ[μ]` denotes equality of measurable representatives μ-almost everywhere, not point

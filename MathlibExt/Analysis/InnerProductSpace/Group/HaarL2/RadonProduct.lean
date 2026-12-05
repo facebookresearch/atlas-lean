@@ -250,7 +250,7 @@ theorem compactSupportProduct_apply (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
 Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on `borel(X×Y)`,
 `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)`,
 `A(z)` for the algebraic factor tensor inclusion into `T`, and `F(f⊗g)=i_R((x,y) ↦
-f(x)g(y))`. for compact-support `f,g`, `compactSupportProduct μ ν f g` has representative
+f(x)g(y))`. For compact-support `f,g`, `compactSupportProduct μ ν f g` has representative
 `(x,y) ↦ f(x)g(y)` almost everywhere for `R`. -/
 theorem compactSupportProduct_ae_eq (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
     compactSupportProduct μ ν f g =ᵐ[Measure.radonProd μ ν] fun z => f z.1 * g z.2 :=
@@ -272,7 +272,7 @@ theorem norm_compactSupportProduct_sq (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for compact-support `f,f',g,g'`,
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For compact-support `f,f',g,g'`,
 `⟨i_R(f⊠g),i_R(f'⊠g')⟩=⟨i_μ f,i_μ f'⟩⟨i_ν g,i_ν g'⟩`. -/
 theorem compactSupportProduct_inner
     (f f' : C_c(X, ℂ)) (g g' : C_c(Y, ℂ)) :
@@ -335,7 +335,7 @@ theorem compactSupportTensorToLp_tmul (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for compact-support `f,g`, `F(f⊗g)(x,y)=f(x)g(y)` for
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For compact-support `f,g`, `F(f⊗g)(x,y)=f(x)g(y)` for
 `R`-almost every `(x,y)`. -/
 theorem compactSupportTensorToLp_tmul_ae (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
     compactSupportTensorToLp μ ν (f ⊗ₜ[ℂ] g) =ᵐ[Measure.radonProd μ ν] fun z => f z.1 * g z.2 := by
@@ -346,7 +346,7 @@ theorem compactSupportTensorToLp_tmul_ae (f : C_c(X, ℂ)) (g : C_c(Y, ℂ)) :
 Hausdorff Borel spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on
 `borel(X×Y)`, `i_μ,i_ν,i_R` for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ]
 Lp ℂ 2 ν)`, `A(z)` for the algebraic factor tensor inclusion into `T`, and
-`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for algebraic compact-support tensors `z,w`,
+`F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For algebraic compact-support tensors `z,w`,
 `⟨F(z),F(w)⟩=⟨A(z),A(w)⟩`. -/
 theorem compactSupportTensorToLp_inner (z w : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
     inner ℂ (compactSupportTensorToLp μ ν z) (compactSupportTensorToLp μ ν w) =
@@ -364,7 +364,7 @@ theorem compactSupportTensorToLp_inner (z w : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) 
 /-- **Norm of the algebraic Radon tensor lift.** Let `X,Y` be locally compact Hausdorff Borel
 spaces and `μ,ν` regular measures. Write `R=radonProd μ ν` on `borel(X×Y)`, `i_μ,i_ν,i_R`
 for compact-support L² inclusions, `T=Completion(Lp ℂ 2 μ ⊗[ℂ] Lp ℂ 2 ν)`, `A(z)` for the
-algebraic factor tensor inclusion into `T`, and `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. for every
+algebraic factor tensor inclusion into `T`, and `F(f⊗g)=i_R((x,y) ↦ f(x)g(y))`. For every
 algebraic compact-support tensor `z`, `‖F(z)‖=‖A(z)‖`. -/
 theorem norm_compactSupportTensorToLp (z : C_c(X, ℂ) ⊗[ℂ] C_c(Y, ℂ)) :
     ‖compactSupportTensorToLp μ ν z‖ = ‖compactSupportFactorTensor μ ν z‖ := by

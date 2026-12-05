@@ -261,38 +261,34 @@ def copyDFA : DFA (Bool ⊕ Bool) (Fin 4) where
   start := 0
   accept := {2}
 
+/-- Every letter leads from state `2` or from state `3` to the dead state `3`. -/
+private theorem copy_step_sink (q : Fin 4) (hq : q = 2 ∨ q = 3) (i : CopyAlphabet) :
+    copyDFA.step q i = 3 := by
+  rcases hq with rfl | rfl <;> rcases i with _ | (_ | _) <;> rfl
+
 private theorem copy_dead (w : List CopyAlphabet) : copyDFA.evalFrom 3 w = 3 := by
   induction w with
   | nil => rfl
   | cons i w ih =>
-    rw [DFA.evalFrom_cons]
-    have h : copyDFA.step 3 i = 3 := by
-      rcases i with _ | b
-      · rfl
-      · cases b <;> rfl
-    rw [h, ih]
+    rw [DFA.evalFrom_cons, copy_step_sink 3 (.inr rfl), ih]
+
+/-- No word leads from the dead state `3` to the accepting state `2`. -/
+private theorem copy_dead_ne (w : List CopyAlphabet) : copyDFA.evalFrom 3 w ≠ 2 := by
+  rw [copy_dead]
+  decide
 
 private theorem copy_done (w : List CopyAlphabet) : copyDFA.evalFrom 2 w = 2 ↔ w = [] := by
   cases w with
   | nil => simp
   | cons i w =>
-    rw [DFA.evalFrom_cons]
-    have h : copyDFA.step 2 i = 3 := by
-      rcases i with _ | b
-      · rfl
-      · cases b <;> rfl
-    rw [h, copy_dead]
-    simp
+    rw [DFA.evalFrom_cons, copy_step_sink 2 (.inl rfl)]
+    exact iff_of_false (copy_dead_ne w) (List.cons_ne_nil i w)
 
 private theorem copy_middle (w : List CopyAlphabet) : copyDFA.evalFrom 1 w = 2 ↔
     ∃ v : List Bool, w = v.map Sum.inl ++ [.inr true] := by
   induction w with
   | nil =>
-    constructor
-    · intro h
-      exact ((by decide : (1 : Fin 4) ≠ 2) h).elim
-    · rintro ⟨v, h⟩
-      cases v <;> simp at h
+    exact iff_of_false (by decide) (by rintro ⟨v, h⟩; cases v <;> simp at h)
   | cons i w ih =>
     rw [DFA.evalFrom_cons]
     rcases i with a | b
@@ -307,11 +303,7 @@ private theorem copy_middle (w : List CopyAlphabet) : copyDFA.evalFrom 1 w = 2 �
         | cons b v => exact ⟨v, (List.cons.inj h).2⟩
     · cases b
       · change copyDFA.evalFrom 3 w = 2 ↔ _
-        rw [copy_dead]
-        constructor
-        · intro h
-          exact ((by decide : (3 : Fin 4) ≠ 2) h).elim
-        · rintro ⟨(_ | v), h⟩ <;> cases h
+        exact iff_of_false (copy_dead_ne w) (by rintro ⟨(_ | v), h⟩ <;> cases h)
       · change copyDFA.evalFrom 2 w = 2 ↔ _
         rw [copy_done]
         constructor
@@ -329,31 +321,17 @@ private theorem copyDFA_accepts (w : List CopyAlphabet) : w ∈ copyDFA.accepts 
   change copyDFA.evalFrom 0 w = 2 ↔ _
   cases w with
   | nil =>
-    constructor
-    · intro h
-      exact ((by decide : (0 : Fin 4) ≠ 2) h).elim
-    · rintro ⟨v, h⟩
-      cases h
+    exact iff_of_false (by decide) (by rintro ⟨v, h⟩; cases h)
   | cons i w =>
     rw [DFA.evalFrom_cons]
     rcases i with a | b
     · change copyDFA.evalFrom 3 w = 2 ↔ _
-      rw [copy_dead]
-      constructor
-      · intro h
-        exact ((by decide : (3 : Fin 4) ≠ 2) h).elim
-      · rintro ⟨v, h⟩
-        cases h
+      exact iff_of_false (copy_dead_ne w) (by rintro ⟨v, h⟩; cases h)
     · cases b
       · change copyDFA.evalFrom 1 w = 2 ↔ _
         simp only [copy_middle, copySpelling, List.cons.injEq, true_and]
       · change copyDFA.evalFrom 3 w = 2 ↔ _
-        rw [copy_dead]
-        constructor
-        · intro h
-          exact ((by decide : (3 : Fin 4) ≠ 2) h).elim
-        · rintro ⟨v, h⟩
-          cases h
+        exact iff_of_false (copy_dead_ne w) (by rintro ⟨v, h⟩; cases h)
 
 /-- The four copy-system tables fix all letters `inl a`. The `inr false` label erases
 `inr true`, the `inr true` label replaces `inr false` by two `inr true` markers, and a

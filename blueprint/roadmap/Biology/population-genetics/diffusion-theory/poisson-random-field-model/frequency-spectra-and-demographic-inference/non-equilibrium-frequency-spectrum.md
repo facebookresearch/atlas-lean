@@ -9,7 +9,7 @@ $$\lim_{x \downarrow 0}xf(x, t) = \theta\rho(t)$$
 ## Depends on
 
 - [ODE characterization of the Poisson random field density](../eq-prf-density-of-forward.md)
-- [Expected site frequency spectrum under variable population size](../../../../coalescent-theory/site-frequency-spectrum-under-variable-populatio/variable-sfs.md)
+- [Expected site frequency spectrum under variable population size](../../../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/variable-sfs.md)
 
 ## Expansion
 

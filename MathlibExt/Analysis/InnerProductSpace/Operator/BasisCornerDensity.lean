@@ -44,7 +44,7 @@ variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- **Initial matrix coefficients give the projection sandwich.** Let `H` be a complex normed
 inner-product space with a Hilbert basis `b : HilbertBasis ℕ ℂ H`; this basis implies
-completeness. for `N : ℕ` and bounded `T` on `H`, put `X_ij=⟨b_i,Tb_j⟩` for `i,j<N`. Then
+completeness. For `N : ℕ` and bounded `T` on `H`, put `X_ij=⟨b_i,Tb_j⟩` for `i,j<N`. Then
 the finite corner of `X` is `P_N T P_N`, where `P_N` projects onto the first `N` basis
 vectors. This holds at `N=0` and without compactness of `T`. -/
 theorem compactCorner_coefficients
@@ -118,7 +118,7 @@ theorem compactCorner_coefficients
 
 /-- **Norm density of positive basis matrix corners.** Let `H` be a complex normed
 inner-product space with a Hilbert basis `b : HilbertBasis ℕ ℂ H`; this basis implies
-completeness. let `Φ_n : M_(n+1)(ℂ) → K(H)` be the compact corner of the first `n+1` basis
+completeness. Let `Φ_n : M_(n+1)(ℂ) → K(H)` be the compact corner of the first `n+1` basis
 vectors. Then `⋃n range Φ_n` is dense in `K(H)` for the operator norm. -/
 theorem dense_iUnion_range_compactCorner
     (b : HilbertBasis ℕ ℂ H) :

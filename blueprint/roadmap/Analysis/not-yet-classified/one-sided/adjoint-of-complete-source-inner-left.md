@@ -2,5 +2,5 @@
 
 Let `𝕜` be real or complex
 (`RCLike`), `E` a complete normed inner-product `𝕜`-space and `F` a normed inner-product
-`𝕜`-space, possibly incomplete. for bounded `T : E → F`, `x ∈ E` and `y ∈ F`,
+`𝕜`-space, possibly incomplete. For bounded `T : E → F`, `x ∈ E` and `y ∈ F`,
 `⟨adjointOfCompleteSource T y,x⟩=⟨y,Tx⟩`.
