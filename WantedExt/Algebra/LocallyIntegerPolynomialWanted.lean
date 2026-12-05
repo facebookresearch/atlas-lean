@@ -23,6 +23,8 @@ public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomialRestriction
 public import MathlibExt.Algebra.Polynomial.LowDegreeInterpolant
 public import MathlibExt.Data.Nat.ProgressionIntersection
 public import MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
+public import MathlibExt.Algebra.LocallyIntegerPolynomialDensityOne
+public import MathlibExt.Algebra.LocallyIntegerPolynomialLipIUnionIff
 
 /-!
 # Locally integer polynomial functions
@@ -85,23 +87,6 @@ public theorem_wanted lip_continuation_two_points (X : Finset ℤ) (a b : ℤ) (
       (insert b ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1})).domRestrict g ∈
         lipSubring (insert b ((X : Set ℤ) ∪ {x | Int.gcd (x - a) (a - b) = 1}))
 
-/-- **Locally integer polynomial functions on a union of sets.** For $S \subseteq \mathbb{Z}$, write
-$\mathrm{LIP}(S)$ for the ring of locally integer polynomial functions $S \to \mathbb{Z}$. Let
-$(V_i)_{i \in I}$ be a family of subsets of $\mathbb{Z}$ with union $U = \bigcup_{i \in I} V_i$.
-Suppose that for all $i, j \in I$, not necessarily distinct, and all $a_1 \in V_i$ and
-$a_2 \in V_j$ with $a_1 \ne a_2$, the set $V_i \cap V_j$ contains infinitely many elements of
-$\{a_1 + (a_2 - a_1) n : n \in \mathbb{Z}\}$. Then for every $f : \mathbb{Z} \to \mathbb{Z}$, the
-restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$ if and only if, for every $i \in I$, the
-restriction of $f$ to $V_i$ lies in $\mathrm{LIP}(V_i)$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Theorem 9 (`integers-2025-A41-thm-9`). -/
-public theorem_wanted lip_iUnion_iff {ι : Type*} (V : ι → Set ℤ) (f : ℤ → ℤ)
-    (hV : ∀ i j, ∀ a₁ ∈ V i, ∀ a₂ ∈ V j, a₁ ≠ a₂ →
-      (V i ∩ V j ∩ {x | ∃ n : ℤ, x = a₁ + (a₂ - a₁) * n}).Infinite) :
-    (⋃ i, V i).domRestrict f ∈ lipSubring (⋃ i, V i) ↔
-      ∀ i, (V i).domRestrict f ∈ lipSubring (V i)
-
 /-- **Locally integer polynomial functions on cofinite sets of positive integers.** Let
 $\mathbb{N}^+ = \{n \in \mathbb{Z} : n > 0\}$, let $U \subseteq \mathbb{N}^+$ with
 $\mathbb{N}^+ \setminus U$ finite, let $f : \mathbb{Z} \to \mathbb{Z}$, and for
@@ -140,29 +125,6 @@ public theorem_wanted lip_sheaf_densityOne_nat (U : Set ℤ) (hUS : U ⊆ {n | 0
     (f : ℤ → ℤ) :
     (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧
       Tendsto (fun x : ℕ => ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1) ∧
-      W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
-
-/-- **Locally integer polynomial functions on density one subsets of the integers.** Say that
-$S \subseteq \mathbb{Z}$ has density one if $\#(S \cap [-x, x]) / (2x + 1) \to 1$ as the natural
-number $x$ tends to infinity, and write $\mathrm{LIP}(S)$ for the ring of locally integer
-polynomial (LIP) functions $S \to \mathbb{Z}$. Let $U \subseteq \mathbb{Z}$ have density one and
-let $f : \mathbb{Z} \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$
-if and only if every $a \in U$ lies in some $W \subseteq U$ of density one such that the
-restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the density one topology on $\mathbb{Z}$ the nonempty open sets are the sets of density one,
-so this says that a function which is LIP on an open neighbourhood of each point of a nonempty
-open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem_wanted lip_sheaf_densityOne_int (U : Set ℤ)
-    (hU : Tendsto (fun x : ℕ => ((U ∩ Set.Icc (-(x : ℤ)) x).ncard : ℝ) / (2 * x + 1)) atTop
-      (𝓝 1))
-    (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧
-      Tendsto (fun x : ℕ => ((W ∩ Set.Icc (-(x : ℤ)) x).ncard : ℝ) / (2 * x + 1)) atTop
-        (𝓝 1) ∧
       W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
 
 /-- **Locally integer polynomial functions on cofinite sets of primes.** Let $P$ be the set of

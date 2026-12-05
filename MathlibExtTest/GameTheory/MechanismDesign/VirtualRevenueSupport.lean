@@ -116,17 +116,56 @@ theorem hP : Integrable P δ3 := integrable_dirac (by simp)
 
 theorem revenue : ∫ t, P t ∂δ3 = 3 := by rw [integral_δ3]; simp [P]
 
-/-- The carrier version on this mechanism, and the value of its bound: tight. -/
+private theorem carrier_full : δ3 ({3} : Set ℝ)ᶜ = 0 := by
+  rw [Measure.dirac_apply' _ (measurableSet_singleton 3).compl]; simp [Set.indicator]
+
+private theorem alloc_mem_carrier : ∀ t ∈ ({3} : Set ℝ), Q t ∈ Icc (0 : ℝ) 1 :=
+  fun _ _ => by simp [Q]
+
+private theorem ir_carrier : ∀ t ∈ ({3} : Set ℝ), 0 ≤ truthfulUtility Q P t :=
+  fun t ht => by rw [ht]; simp [truthfulUtility, Q, P]
+
+/-- The uncapped bound uses the quantile allocation, not the allocation evaluated at the quantile
+price. Here its right side is exactly `3`. -/
+example : (∫ t, P t ∂δ3) ≤ limitAtZero (revenueCurve δ3) * topAlloc δ3 Q +
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * quantileAlloc δ3 Q q ∧
+    limitAtZero (revenueCurve δ3) * topAlloc δ3 Q +
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * quantileAlloc δ3 Q q = 3 := by
+  refine ⟨integral_payment_le_virtualRevenue_support δ3_Iio_zero isRegular_δ3 carrier_full hIC
+    alloc_mem_carrier ir_carrier hP, ?_⟩
+  have hx := quantileAlloc_ae_eq δ3_Iio_zero (Q := Q) (P := fun _ => 0)
+    (fun _ _ _ _ _ => by simp [truthfulUtility, Q]) (fun _ _ => by simp [Q])
+  have heq : (∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * quantileAlloc δ3 Q q) =
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) :=
+    integral_congr_ae (by filter_upwards [hx] with q hq; rw [hq])
+  rw [heq, limitAtZero_δ3, zero_mul, zero_add]
+  simpa only [limitAtZero_δ3, zero_mul, zero_add] using virtualRevenue_δ3 (Q := Q) rfl
+
+/-- The bound with a cap, evaluated at the quantile's price, is also tight. -/
 example : ∫ t, P t ∂δ3 ≤ limitAtZero (revenueCurve δ3) * 1 +
       ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) ∧
     ∫ t, P t ∂δ3 = limitAtZero (revenueCurve δ3) * 1 +
       ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q) := by
-  have hS : δ3 ({3} : Set ℝ)ᶜ = 0 := by
-    rw [Measure.dirac_apply' _ (measurableSet_singleton 3).compl]; simp [Set.indicator]
-  refine ⟨integral_payment_le_virtualRevenue_support_of_le δ3_Iio_zero isRegular_δ3 hS hIC
-    (fun t _ => by simp [Q]) (fun t ht => by rw [ht]; simp [truthfulUtility, Q, P]) hP
+  refine ⟨integral_payment_le_virtualRevenue_support_of_le δ3_Iio_zero isRegular_δ3 carrier_full hIC
+    alloc_mem_carrier ir_carrier hP
     zero_le_one (fun t _ => le_of_eq rfl), ?_⟩
   rw [revenue, virtualRevenue_δ3 rfl]
+
+/-! ### Boundary: individual rationality on the carrier
+
+Charging `4` at every report keeps the carrier pair `(3, 3)` truthful but gives type `3` the
+utility `-1`. The revenue `4` exceeds the value `3` of the right side, so for this law and
+allocation the bound fails once individual rationality on the carrier fails. -/
+
+noncomputable def P4 (_ : ℝ) : ℝ := 4
+
+example : (∀ s ∈ ({3} : Set ℝ), ∀ t ∈ ({3} : Set ℝ), t * Q s - P4 s ≤ truthfulUtility Q P4 t) ∧
+    ¬ (0 ≤ truthfulUtility Q P4 3) ∧
+    ¬ (∫ t, P4 t ∂δ3 ≤ limitAtZero (revenueCurve δ3) * 1 +
+      ∫ q in Ioc (0 : ℝ) 1, rightSlope (revenueCurve δ3) q * Q (quantilePrice δ3 q)) := by
+  refine ⟨by rintro s rfl t rfl; simp [truthfulUtility], by norm_num [truthfulUtility, Q, P4], ?_⟩
+  rw [integral_δ3, virtualRevenue_δ3 rfl]
+  norm_num [P4]
 
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_payment_le_virtualRevenue_support_of_le' depends on axioms: [propext, Classical.choice, Quot.sound]
