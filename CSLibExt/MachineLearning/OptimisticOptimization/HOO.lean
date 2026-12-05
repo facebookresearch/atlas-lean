@@ -170,6 +170,48 @@ theorem isDesc_root (b : Node 2) : IsDesc Node.root b := by
   simp only [Node.root, Nat.sub_zero]
   exact Nat.div_eq_of_lt b.2.isLt
 
+/-! ### Ancestors of a node -/
+
+/- Two ancestors of a node with the same depth are equal. -/
+theorem eq_of_isDesc_of_isDesc {a a' b : Node 2} (ha : IsDesc a b) (ha' : IsDesc a' b)
+    (h : a.1 = a'.1) : a = a' := by
+  rw [IsDesc, isDescendant_iff_div] at ha ha'
+  rw [Node.ext_iff']
+  refine ⟨h, ?_⟩
+  rw [← ha.2, ← ha'.2, h]
+
+/- Of two ancestors of a node, the shallower one is an ancestor of the other. -/
+theorem isDesc_of_isDesc_of_isDesc {a a' b : Node 2} (ha : IsDesc a b) (ha' : IsDesc a' b)
+    (h : a.1 ≤ a'.1) : IsDesc a a' := by
+  rw [IsDesc, isDescendant_iff_div] at ha ha' ⊢
+  refine ⟨h, ?_⟩
+  rw [← ha'.2, Nat.div_div_eq_div_mul, ← pow_add, ← ha.2]
+  congr 2
+  have := ha'.1
+  omega
+
+theorem isDesc_antisymm {a b : Node 2} (hab : IsDesc a b) (hba : IsDesc b a) : a = b :=
+  eq_of_isDesc_of_isDesc hab (isDesc_refl b)
+    (le_antisymm (depth_le_of_isDesc hab) (depth_le_of_isDesc hba))
+
+/- A descendant of a node other than the node itself descends from one of its children. -/
+theorem exists_child_isDesc {a b : Node 2} (h : IsDesc a b) (hne : a ≠ b) :
+    ∃ k : Fin 2, IsDesc (a.child k) b := by
+  rcases TreeOfCoverings.isDescendant_iff.1 h with e | e | e
+  · exact absurd e.symm hne
+  · refine ⟨0, ?_⟩
+    have : a.child 0 = ⟨a.1 + 1, ⟨2 * a.2, TreeOfCoverings.two_mul_lt a.2⟩⟩ := by
+      rw [Node.ext_iff']
+      simp [Node.child]
+    rw [this]
+    exact e
+  · refine ⟨1, ?_⟩
+    have : a.child 1 = ⟨a.1 + 1, ⟨2 * a.2 + 1, TreeOfCoverings.two_mul_add_one_lt a.2⟩⟩ := by
+      rw [Node.ext_iff']
+      simp [Node.child]
+    rw [this]
+    exact e
+
 /-! ### Plays, average rewards, U-values and B-values -/
 
 variable {n : ℕ}
@@ -350,6 +392,87 @@ theorem bValue_le_nextChild (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (u : N
   rw [bValue_of_mem u ha]
   exact (min_le_right _ _).trans (max_le_nextChild τ (bValue S u) a)
 
+/-! ### The path of a descent -/
+
+section Descent
+
+variable (τ : Node 2 → Fin 2) (S : Finset (Node 2)) (B : Node 2 → EReal)
+
+/- The descent from a node ends at a descendant of the node. -/
+theorem isDesc_descend (p : Node 2) : IsDesc p (descend τ S B p) := by
+  fun_induction descend τ S B p with
+  | case1 p hp ih =>
+    obtain ⟨k, hk⟩ := exists_nextChild_eq τ B p
+    refine isDesc_trans ?_ ih
+    rw [hk]
+    exact isDesc_child p k
+  | case2 p hp => exact isDesc_refl p
+
+variable {τ S B}
+
+/- A proper descendant `q` of `p` above the end of the descent from the next child of `p`
+descends from that next child. -/
+theorem isDesc_nextChild_of_isDesc {p q : Node 2} (hpq : IsDesc p q) (hne : p ≠ q)
+    (hq : IsDesc q (descend τ S B (nextChild τ B p))) : IsDesc (nextChild τ B p) q := by
+  obtain ⟨k, hk⟩ := exists_child_isDesc hpq hne
+  have e : p.child k = nextChild τ B p :=
+    eq_of_isDesc_of_isDesc (isDesc_trans hk hq) (isDesc_descend τ S B _)
+      (by rw [fst_nextChild, Node.fst_child])
+  rw [← e]
+  exact hk
+
+variable (τ S B)
+
+/- Every node of the path of the descent from `p`, other than its end, is in `S`. -/
+theorem mem_of_isDesc_descend (p : Node 2) :
+    ∀ q, IsDesc p q → IsDesc q (descend τ S B p) → q ≠ descend τ S B p → q ∈ S := by
+  fun_induction descend τ S B p with
+  | case1 p hp ih =>
+    intro q hpq hqb hne
+    by_cases hqp : p = q
+    · exact hqp ▸ hp
+    · exact ih q (isDesc_nextChild_of_isDesc hpq hqp hqb) hqb hne
+  | case2 p hp =>
+    intro q hpq hqb hne
+    exact absurd (isDesc_antisymm hqb hpq) hne
+
+/- The descent from `p` moves, from each node `q ∈ S` of its path, to the next child of `q`. -/
+theorem isDesc_nextChild_descend (p : Node 2) :
+    ∀ q, IsDesc p q → IsDesc q (descend τ S B p) → q ∈ S →
+      IsDesc (nextChild τ B q) (descend τ S B p) := by
+  fun_induction descend τ S B p with
+  | case1 p hp ih =>
+    intro q hpq hqb hq
+    by_cases hqp : p = q
+    · subst hqp
+      exact isDesc_descend τ S B _
+    · exact ih q (isDesc_nextChild_of_isDesc hpq hqp hqb) hqb hq
+  | case2 p hp =>
+    intro q hpq hqb hq
+    exact absurd (isDesc_antisymm hpq hqb ▸ hq) hp
+
+/- The B-values do not decrease along the path of the descent that follows them. -/
+theorem bValue_le_of_isDesc_descend (u : Node 2 → EReal) (p : Node 2) :
+    ∀ q q', IsDesc p q → IsDesc q q' → IsDesc q' (descend τ S (bValue S u) p) →
+      bValue S u q ≤ bValue S u q' := by
+  fun_induction descend τ S (bValue S u) p with
+  | case1 p hp ih =>
+    intro q q' hpq hqq' hq'
+    by_cases hqp : p = q
+    · subst hqp
+      by_cases hq'p : p = q'
+      · exact hq'p ▸ le_rfl
+      · exact (bValue_le_nextChild τ S u hp).trans
+          (ih _ q' (isDesc_refl _) (isDesc_nextChild_of_isDesc hqq' hq'p hq') hq')
+    · exact ih q q' (isDesc_nextChild_of_isDesc hpq hqp (isDesc_trans hqq' hq')) hqq' hq'
+  | case2 p hp =>
+    intro q q' hpq hqq' hq'
+    have e1 : p = q' := isDesc_antisymm (isDesc_trans hpq hqq') hq'
+    subst e1
+    exact (isDesc_antisymm hpq hqq') ▸ le_rfl
+
+end Descent
+
 /-! ### The nodes played by HOO -/
 
 /- The set `𝒯_n` of the nodes played in the first `n` rounds, with the root. -/
@@ -511,6 +634,46 @@ theorem hooBValue_le_nextChild (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin
     (ha : a ∈ tree (nodes ν₁ ρ τ y)) :
     hooBValue ν₁ ρ τ y a ≤ hooBValue ν₁ ρ τ y (nextChild τ (hooBValue ν₁ ρ τ y) a) :=
   bValue_le_nextChild τ _ _ ha
+
+/- The node played in round `r + 1` has depth at most `r + 1`. -/
+theorem fst_hooNode_le (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (r : ℕ) (y : Fin r → ℝ) :
+    (hooNode ν₁ ρ τ r y).1 ≤ r + 1 := by
+  induction r using Nat.strong_induction_on with
+  | _ r ih =>
+    obtain ⟨p, hp, k, hk⟩ := hooNode_eq_child ν₁ ρ τ r y
+    rw [hk, Node.fst_child]
+    rcases mem_tree.1 hp with rfl | ⟨s, rfl⟩
+    · simp [Node.root]
+    · have := ih s s.isLt (Fin.take s s.isLt.le y)
+      change (hooNode ν₁ ρ τ s (Fin.take s s.isLt.le y)).1 + 1 ≤ r + 1
+      omega
+
+/- The set of the nodes played, with the root, contains the ancestors of its nodes. -/
+theorem mem_tree_of_isDesc (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin n → ℝ) {d : Node 2}
+    (hd : d ∈ tree (nodes ν₁ ρ τ y)) {a : Node 2} (had : IsDesc a d) :
+    a ∈ tree (nodes ν₁ ρ τ y) := by
+  induction hm : d.1 using Nat.strong_induction_on generalizing d with
+  | _ m ih =>
+    by_cases had' : a = d
+    · exact had' ▸ hd
+    have hlt : a.1 < d.1 := lt_of_le_of_ne (depth_le_of_isDesc had)
+      (fun e ↦ had' (eq_of_isDesc_of_isDesc had (isDesc_refl d) e))
+    have hroot : d ≠ Node.root := by
+      rintro rfl
+      simp [Node.root] at hlt
+    obtain ⟨p, hp, k, rfl⟩ := exists_parent_mem_tree ν₁ ρ τ y hd hroot
+    have hap : IsDesc a p := isDesc_of_isDesc_of_isDesc had (isDesc_child p k)
+      (by rw [Node.fst_child] at hlt; omega)
+    exact ih p.1 (by rw [← hm, Node.fst_child]; omega) hp hap rfl
+
+/- A node with a play below it is in the set of the nodes played, with the root. -/
+theorem mem_tree_of_count_ne_zero (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2) (y : Fin n → ℝ) {a : Node 2}
+    (h : count (nodes ν₁ ρ τ y) a ≠ 0) : a ∈ tree (nodes ν₁ ρ τ y) := by
+  obtain ⟨r, hr⟩ : ∃ r, IsDesc a (nodes ν₁ ρ τ y r) := by
+    by_contra hc
+    push Not at hc
+    exact h (by simp [count, hc])
+  exact mem_tree_of_isDesc ν₁ ρ τ y (mem_tree.2 (Or.inr ⟨r, rfl⟩)) hr
 
 /-! ### Measurability -/
 
