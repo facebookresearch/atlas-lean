@@ -412,7 +412,10 @@ theorem abs_susceptible_deriv_le (hinc : Incidence h g) (hμ : 0 < μ) {S G B C 
 
 end Susceptible
 
-/-! ### The SIR model -/
+/-! ### The SIR model
+
+The comments in this section assume the standing hypotheses `Incidence h g`, `μ > 0` and `δ ≥ 0`;
+each lemma takes those it uses as arguments. -/
 
 section SIR
 
@@ -1630,12 +1633,13 @@ for solutions in the closed nonnegative quadrant and attracts every such solutio
 Source: Korobeinikov and Maini (2005), Lemma 3.3, for the existence and uniqueness of the endemic
 equilibrium of the SIRS model (3.1), of which (4.1) is the case `α = 0`, `N = 1`, and Theorem 4.1,
 whose proof of (i) for the SIR model computes the derivative of the Lyapunov function (4.4), with
-`C = 0` and `B = 1`, along (4.1), shows it nonpositive for `S, I > a` through (4.5) and the
-monotonicity of `h`, and concludes by the asymptotic stability theorem. Derived here: the proof of
-existence and uniqueness, from the strict decrease of `h(1 - c I) g(I) / I` with `c = (δ + μ) / μ`
-in place of the source's implicit function argument, and the convergence argument, which replaces
-the asymptotic stability theorem by a dissipation estimate and handles solutions starting at
-`S = 0`, where (4.4) need not be defined. -/
+`C = 0` and `B = 1`, along (4.1), shows it nonpositive for `S, I > a`, with `a` the small positive
+lower limit of the integrals in (4.4), through (4.5) and the monotonicity of `h`, and concludes by
+the asymptotic stability theorem. Derived here: the proof of existence and uniqueness, from the
+strict decrease of `h(1 - c I) g(I) / I` with `c = (δ + μ) / μ` in place of the source's implicit
+function argument, and the convergence argument, which replaces the asymptotic stability theorem by
+a dissipation estimate and handles solutions starting at `S = 0`, where (4.4) need not be defined.
+-/
 theorem sir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : 1 < sirR0 h g μ δ) :
     ∃ e : ℝ × ℝ, 0 < e.1 ∧ 0 < e.2 ∧ sirField h g μ δ e = 0 ∧
