@@ -1,13 +1,43 @@
 # Type(B) eigenvalues obey a two-sided shifted exponential estimate
 
-Let c,C≥0 and a real-normalized form-holomorphic eigenbranch satisfy lambda+c≥0 and |lambda_prime|≤C(lambda+c) on a neighborhood of a real closed interval [s,t]. For any a,b∈[s,t], e^(−C|b−a|)(lambda(a)+c)≤lambda(b)+c≤e^(C|b−a|)(lambda(a)+c), and |lambda(b)−lambda(a)|≤(lambda(a)+c)(e^(C|b−a|)−1). If C=0 the branch is constant on the comparison interval [s,t]. In particular the preceding uniform form-energy constants yield these bounds for every such branch in J.
+Let $[s,t]\subset U\cap\mathbb R$ be a closed interval and let $q_z$ and $A(z)$ be a
+type (a)/type (B) pair on a nonzero complex Hilbert space $H$ on an open set
+$U\subset\mathbb C$. Assume $q_x$ is Hermitian for real $x$ near $[s,t]$. Let $Q_0$ be
+the complete form space at a reference point of $[s,t]$. On an open complex
+neighborhood $V\subset U$ of $[s,t]$, assume $\lambda:V\to\mathbb C$ and
+$\phi:V\to Q_0$ are holomorphic, with $\phi(z)\in D(A(z))$ and
+$A(z)\phi(z)=\lambda(z)\phi(z)$ for all $z\in V$. For each $x\in[s,t]$ suppose
+$\|\phi(x)\|_H=1$ and $\lambda(x)$ is an isolated eigenvalue of finite multiplicity.
+
+Let $c,C\ge 0$. Assume $\lambda(x)+c\ge 0$ and
+$|\lambda'(x)|\le C(\lambda(x)+c)$ for $x\in[s,t]$. For all $a,b\in[s,t]$,
+
+$$
+e^{-C|b-a|}(\lambda(a)+c)\le \lambda(b)+c\le e^{C|b-a|}(\lambda(a)+c),
+\qquad
+|\lambda(b)-\lambda(a)|\le(\lambda(a)+c)(e^{C|b-a|}-1).
+$$
+
+If $C=0$, then $\lambda$ is constant on $[s,t]$. In particular, when $[s,t]\subseteq J$
+for a compact interval $J\subset U\cap\mathbb R$ on which the form-energy control
+applies (with $q_x$ Hermitian for real $x$ near $J$), its constants supply the two
+inequalities on $[s,t]$, even if $[s,t]$ meets one or both endpoints of $J$.
 
 ## Proof sketch
 
-Put w=lambda+c≥0. Integrate w_prime≤Cw from a to b when a≤b; affine translation to [0,b−a] and the existing integral Gronwall theorem give w(b)≤e^(C(b−a))w(a). Apply the same argument to the reflected path when b≤a. Applying this upper bound with a,b interchanged gives the lower bound. If w(b)≥w(a), the difference is bounded by w(a)(e^d−1); otherwise use the lower bound and 1−e^(−d)≤e^d−1 for d=C|b−a|≥0. This proves the absolute difference estimate without integrating an exponential or dividing by C. For C=0 the two bounds make w constant.
+On $[s,t]$, $\lambda$ is real and continuously differentiable. Put $w=\lambda+c\ge 0$.
+For $a\le b$, integrate $w'\le Cw$ from $a$ to each $x\in[a,b]$ and apply integral
+Gronwall after translating the interval to get $w(b)\le e^{C(b-a)}w(a)$. For $b\le a$,
+apply the same argument to the reflected path $r\mapsto w(a-r)$, using $-w'\le Cw$.
+Exchanging $a$ and $b$ gives the lower bound. If $w(b)\ge w(a)$, subtract $w(a)$
+from the upper bound; otherwise use the lower bound and $1-e^{-d}\le e^d-1$ for
+$d=C|b-a|\ge 0$. Both bounds remain valid for $C=0$ without division by $C$.
 
 ## Depends on
 
+- [Associated operator families of type(B)](../form-holomorphic-families/holomorphic-operator-family-type-b.md)
+- [Closedness is completeness of the form space](../sectorial-form-foundations/closed-sectorial-form-hilbert-space.md)
+- [A compact real parameter interval admits uniform shifted form-energy control](compact-parameter-form-energy-control.md)
 - [Type(B) form-holomorphic eigenbranches satisfy a uniform relative growth bound](type-b-relative-eigenvalue-growth.md)
 
 ## Proof depends on
@@ -19,4 +49,4 @@ Put w=lambda+c≥0. Integrate w_prime≤Cw from a to b when a≤b; affine transl
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [checked source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Theorem4.21 and (4.55), printed p.408; the printed formula assumes a positive denominator b_prime.
+- Tosio Kato, *Perturbation Theory for Linear Operators*, corrected second edition (1980), Classics in Mathematics, Springer, 1995 — [online edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Theorem 4.21 and (4.54)–(4.57), pp. 407–408. The reference-point display (4.55) assumes a positive derivative-bound constant; the two-point bounds, including $C=0$, follow from the differential inequality on the comparison interval.
