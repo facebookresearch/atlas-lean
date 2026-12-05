@@ -47,7 +47,7 @@ notation on a linear program.
 
 ## References
 
-S. Boyd and L. Vandenberghe, *Convex Optimization* (Cambridge University Press, 2004), §4.3.1,
+S. Boyd and L. Vandenberghe, *Convex Optimization* (Cambridge University Press, 2004), §4.3,
 “Converting LPs to standard form”, pp. 147–148, after (4.29): write each free coordinate as the
 difference of two nonnegative coordinates. The book also adds slack variables for equality form;
 `splitFree` retains inequalities. In the reverse direction, `feasible_eq_stacked` simply writes
