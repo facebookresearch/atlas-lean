@@ -26,7 +26,7 @@ example {D : ℤ} (hD : IsFundamentalDiscriminant D) {g α β α' β' : ℕ → 
       HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (hC1 : ∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ (b ⍟ b) n)
-    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = (nu D (p ^ i) : ℝ))
+    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = b 1 * (nu D (p ^ i) : ℝ))
     (hinert : kroneckerSym D p = -1) {s : ℂ} (hs : 1 / 2 < s.re) :
     eulerFactor α β α' β' p s = 1 :=
   (eulerFactor_shape_of_kroneckerSym hD hg hprod hC2 hC1 hp hb).1 hinert s hs
@@ -38,7 +38,7 @@ example {D : ℤ} (hD : IsFundamentalDiscriminant D) {g α β α' β' : ℕ → 
       HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (hC1 : ∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ (b ⍟ b) n)
-    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = (nu D (p ^ i) : ℝ))
+    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = b 1 * (nu D (p ^ i) : ℝ))
     (hram : kroneckerSym D p = 0) :
     ∃ u v : ℂ, ‖u‖ ≤ √p ∧ ‖v‖ ≤ √p ∧ ∀ s : ℂ, 1 / 2 < s.re →
       eulerFactor α β α' β' p s = (1 + u * (p : ℂ) ^ (-s)) * (1 + v * (p : ℂ) ^ (-s)) := by

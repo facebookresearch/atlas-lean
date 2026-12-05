@@ -21,10 +21,10 @@ Oesterlé's factors `G_p(s)` under conditions (C1) and (C2). Then for `Re s > 1/
   prime `p` ramified in `K`.
 
 Condition (C1) is used in the form `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l`, for a sequence `b` whose
-values at the powers of `p` are those of `ν_D = |μ| ⋆ χ_D`
-(`MetaMathlibExt.AbsMoebiusKronecker.nu`); for `D ≠ 1` these are the Dirichlet coefficients of
-`ζ_K(s)/ζ(2s)` (not proved here). Then the coefficients of `G` at `p^k` vanish for `k ≥ 1` (inert
-`p`) and `k ≥ 3` (ramified `p`). They are the coefficients of `G_p`
+values at the powers of `p` are proportional to those of `ν_D = |μ| ⋆ χ_D`
+(`MetaMathlibExt.AbsMoebiusKronecker.nu`): `b(p^i) = b_1 ν_D(p^i)` for every `i`. This hypothesis
+is not proved here for the reduced-form coefficients. Then the coefficients of `G` at `p^k` vanish
+for `k ≥ 1` (inert `p`) and `k ≥ 3` (ramified `p`). They are the coefficients of `G_p`
 (`MetaMathlibExt.OesterleFundamentalIdentity.lSeries_coeff_prime_pow_eq`), which determine its
 shape (`MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_eq_of_eulerFactorCoeff_eq_zero`).
 
@@ -47,9 +47,10 @@ and `χ_D(n) = (D/n)` the Kronecker symbol. Let `G(s) = ∑ g_n n^{-s}` converge
 `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` (`eulerFactor`).
 Assume `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` (Oesterlé's condition (C2)) and
 `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l` (Oesterlé's condition (C1)). Let `p` be a prime at whose
-powers `b` agrees with `ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`); for `D ≠ 1` these are the
-Dirichlet coefficients of `ζ_K(s)/ζ(2s)` for `K = ℚ(√D)` (not proved here). Then for `Re s > 1/2`:
-* if `p` is inert in `K` (`χ_D(p) = -1`), then `G_p(s) = 1`;
+powers `b` is proportional to `ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`):
+`b(p^i) = b_1 ν_D(p^i)` for every `i`; this hypothesis is not proved here for the reduced-form
+coefficients. Then for `Re s > 1/2`:
+* if `p` is inert in `K = ℚ(√D)` (`χ_D(p) = -1`), then `G_p(s) = 1`;
 * if `p` is ramified in `K` (`χ_D(p) = 0`), then there are `u` and `v`, each one of `α_p`, `β_p` or
   `0` (so `|u|, |v| ≤ √p`), with `G_p(s) = (1 + u p^{-s})(1 + v p^{-s})` for every `s` with
   `Re s > 1/2`.
@@ -64,7 +65,7 @@ theorem eulerFactor_shape_of_kroneckerSym {D : ℤ} (hD : IsFundamentalDiscrimin
       HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (hC1 : ∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ (b ⍟ b) n)
-    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = (nu D (p ^ i) : ℝ)) :
+    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = b 1 * (nu D (p ^ i) : ℝ)) :
     (kroneckerSym D p = -1 → ∀ s : ℂ, 1 / 2 < s.re → eulerFactor α β α' β' p s = 1) ∧
       (kroneckerSym D p = 0 → ∃ u v : ℂ, (u = α p ∨ u = β p ∨ u = 0) ∧
         (v = α p ∨ v = β p ∨ v = 0) ∧ ∀ s : ℂ, 1 / 2 < s.re →
