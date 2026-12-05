@@ -76,7 +76,7 @@ variable {P : Measure Ω} {ℱ : Filtration ℝ mΩ} {X : ℝ → Ω → Config 
 The single-particle drift is bounded by `L + 2 B K + B K`. -/
 theorem integrable_generator {f : ℕ × E → ℝ} {B K L : ℝ}
     (hB : ∀ s x, (b s x : ℝ) + d s x ≤ B) (hf : ∀ p, |f p| ≤ K)
-    (hA : ∀ s k x, |A s (fun y => f (k,y)) x| ≤ L)
+    (hA : ∀ s k x, |A s (fun y => f (k, y)) x| ≤ L)
     (hN : Integrable (fun z : Ω × ℝ => ((X z.2 z.1).card : ℝ)) (P.prod (volume.restrict (Ioc 0 T))))
     (hm : AEStronglyMeasurable (fun z : Ω × ℝ => generator (A z.2) (b z.2) (d z.2) (sumAtoms f)
       (X z.2 z.1)) (P.prod (volume.restrict (Ioc 0 T)))) :
@@ -89,7 +89,8 @@ theorem integrable_generator {f : ℕ × E → ℝ} {B K L : ℝ}
     have hB₀ : 0 ≤ B := by linarith
     unfold drift
     rw [sub_eq_add_neg]
-    refine (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans (add_le_add (hA s p.1 p.2) ?_)) ?_)
+    refine (abs_add_le _ _).trans
+      (add_le_add ((abs_add_le _ _).trans (add_le_add (hA s p.1 p.2) ?_)) ?_)
     · rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * (b s p.2 : ℝ))]
       exact mul_le_mul (by linarith) (hf _) (abs_nonneg _) (by positivity)
     · rw [abs_neg, abs_mul, abs_of_nonneg (add_nonneg hb₀ hd₀)]
@@ -143,18 +144,20 @@ theorem DynkinTest.zero_balance {θ : E → ℝ}
 /-- Interior generation: the resident test and incoming test are integrated against their
 respective intensities. Slice integrability allows splitting the signed expectation. -/
 theorem DynkinTest.succ_balance (m : ℕ) {θ : E → ℝ}
-    (h : DynkinTest P ℱ X A b d T (sumAtoms (atGen (m+1) θ))) (hT : 0 ≤ T)
+    (h : DynkinTest P ℱ X A b d T (sumAtoms (atGen (m + 1) θ))) (hT : 0 ≤ T)
     (hA : ∀ s, A s (fun _ => 0) = fun _ => 0)
     (hi : ∀ s ∈ Ioc 0 T,
-      Integrable (fun ω => sumAtoms (atGen (m+1) (fun x => A s θ x - ((b s x : ℝ) + d s x) * θ x))
-        (X s ω)) P ∧ Integrable (fun ω => sumAtoms (atGen m (fun x => 2 * (b s x : ℝ) * θ x)) (X s ω)) P) :
-    moment P (X T) (atGen (m+1) θ) = moment P (X 0) (atGen (m+1) θ) + ∫ s in Ioc 0 T,
-      (moment P (X s) (atGen (m+1) (fun x => A s θ x - ((b s x : ℝ) + d s x) * θ x)) +
+      Integrable (fun ω => sumAtoms
+        (atGen (m + 1) (fun x => A s θ x - ((b s x : ℝ) + d s x) * θ x)) (X s ω)) P ∧
+      Integrable (fun ω => sumAtoms (atGen m (fun x => 2 * (b s x : ℝ) * θ x)) (X s ω)) P) :
+    moment P (X T) (atGen (m + 1) θ) = moment P (X 0) (atGen (m + 1) θ) + ∫ s in Ioc 0 T,
+      (moment P (X s) (atGen (m + 1) (fun x => A s θ x - ((b s x : ℝ) + d s x) * θ x)) +
       moment P (X s) (atGen m (fun x => 2 * (b s x : ℝ) * θ x))) := by
   rw [h.weak_balance hT]
   apply congrArg (_ + ·)
   apply integral_congr_ae
-  filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioc : MeasurableSet (Ioc 0 T))] with s hs
+  filter_upwards [ae_restrict_mem (μ := volume)
+    (measurableSet_Ioc : MeasurableSet (Ioc 0 T))] with s hs
   have e := funext (drift_succ (A s) (hA s) (b s) (d s) m θ)
   simp only [moment, e, sumAtoms_add, integral_add (hi s hs).1 (hi s hs).2]
 
