@@ -12,3 +12,4 @@ The statements below develop duality and compactness.
 ## Further constructions and comparisons
 
 - [Compact Lie dualizing spectra and norms](compact-lie-dualizing-norms/README.md)
+- [Finite spectra are the compact spectra](finite-spectrum-compactness.md)
