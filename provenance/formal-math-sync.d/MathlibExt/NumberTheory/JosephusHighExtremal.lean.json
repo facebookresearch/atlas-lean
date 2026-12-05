@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/JosephusHighExtremal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d73f5e26ca1feebef544ff530363e28242eb401bde627caebe21c49f9ecd4e6", "rationale": "Move the extremal-point definitions and the linear growth theorem from WantedExt/NumberTheory/JosephusWanted.lean after proving the theorem, preserving their names, statements, and definitions. The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/JosephusWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add a module docstring describing the linear growth theorem. Also: Move and prove the next high extremal point theorem using linear growth, a single wrap-around, and Euclidean division. Also: Prove Corollary 11 equations (17) and (18) by locating the first wrap-around, and expose the extremal-point criteria used by the proofs and tests. Also: share the quotient-borrow calculation and reuse the linear-step bound at a low extremal point."}
+  ]
+}
