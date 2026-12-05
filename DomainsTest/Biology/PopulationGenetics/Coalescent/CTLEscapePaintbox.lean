@@ -13,7 +13,7 @@ public import Domains.Biology.PopulationGenetics.Coalescent.CTLEscapePaintbox
 /-!
 # Tests for paintbox coalescence of HIV lineages under symmetric CTL attack
 
-The linear escape graph, the death rates `k_i = 1 + (e - i) Δk` and the survival probability
+The linear escape graph, the death rates `k_i = 1 + (e - i) Δk` and the Bernoulli parameter
 `2 Δk / k_i` are evaluated at small parameters. The sweep weight `Γ^{(0)}` for `e = 2`, `Δk = 1` is
 `0` with probability `1 / 3` and its law has total mass `1`. The paintbox product for `e = 3` is
 `Ξ_{A,1} Ξ_{A,0}` in this order, and for `e = 1` it is the identity matrix.

@@ -53,11 +53,11 @@ and dies at rate `k_i` (`cellRates`). Between these events the number of infecte
 and `h` solves its differential equation explicitly (`targetFlow`, `hasDerivAt_targetFlow`).
 
 The process starts from the source's initial state (2.13): `h(0) = 1 / γ` and `⌊E (γ - 1)⌋`
-cells of class `𝓔_0`, the equilibrium of the escape-free dynamics (`initialState_equilibrium`),
-`⌊μ E⌋` cells of class `𝓔_1`, and no cells of higher classes (`initialState`). The source writes
-the `𝓔_1` value as `e_v(0) = μ E`. In its scaled variables that is `μ E²` cells, more than the
-`E (γ - 1)` cells of `𝓔_0` once `μ E → ∞`, while the sentence before it counts `O(μ E)` cells of
-each `𝓔_1` variant; we read it as `μ E` cells (a derived correction).
+cells of class `𝓔_0`, from the attack-free (pre-attack) equilibrium with densities `1 / γ` and
+`γ - 1` (`initialState_equilibrium`), `⌊μ E⌋` cells of class `𝓔_1`, and no cells of higher classes
+(`initialState`). The source writes the `𝓔_1` value as `e_v(0) = μ E`. In its scaled variables that
+is `μ E²` cells, more than the `E (γ - 1)` cells of `𝓔_0` once `μ E → ∞`, while the sentence before
+it counts `O(μ E)` cells of each `𝓔_1` variant; we read it as `μ E` cells (a derived correction).
 
 A `State` records `h` and the list of infected cells, each with its class and the index of its
 ancestor at time `0`, so that common ancestry at time `0` is equality of these indices. The jump
@@ -80,9 +80,12 @@ The weight `Γ^{(i)} = e^{2 W₁} W₂ B(2 Δk / k_i)` has `W₁, W₂` exponent
 independent Bernoulli factor (`sweepWeightLaw`). The source does not define `k_i`; we take the
 death rate `deathRate e Δk i` of the class `𝓔_i`, which dominates while the escape mutants of class
 `𝓔_{i+2}` arise (derived). Then the success probability `survivalProb e Δk i = 2 Δk / k_i` is
-`1 - k_{i+2} / k_i`, the survival probability of a birth–death process with birth rate `k_i` and
-death rate `k_{i+2}` (`survivalProb_eq`), and it lies in `[0, 1]` for `i + 2 ≤ e`
-(`survivalProb_mem_Icc`).
+`1 - k_{i+2} / k_i` (`survivalProb_eq`), and it lies in `[0, 1]` for `i + 2 ≤ e`
+(`survivalProb_mem_Icc`). For `Δk > 0` this is the survival probability `1 - d / b` of a linear
+birth–death process with birth rate `b = k_i` and death rate `d = k_{i+2}`
+(`MathlibExt.Probability.InhomogeneousLinearBirthDeath.survivalProb_const`); that a new escape
+mutant follows such a process while `𝓔_i` dominates is the source's argument (§3.1 and §5.1), not
+proved here.
 
 The paintbox `Ξ_{A,i}` (`sweepPaintbox`) paints with `K` colours, `K` Poisson of mean `A`, whose
 weights are independent copies of `Γ^{(i)}`, and merges the blocks of each colour
@@ -132,7 +135,8 @@ theorem card_linearVariant {e i : ℕ} (hi : i ≤ e) :
   rw [h, card_map, card_univ, Fintype.card_fin]
 
 /-- For `i ≤ e` (`hi`) and `i' ≤ e` (`hi'`), `linearVariant e i = linearVariant e i'` if and
-only if `i = i'`: the linear escape graph has one variant in each class `𝓔_0, …, 𝓔_e`.
+only if `i = i'`. Together with `card_linearVariant`, which puts `linearVariant e i` in the class
+`𝓔_i`, this shows that the linear escape graph has one variant in each class `𝓔_0, …, 𝓔_e`.
 Source: Leviyang (2012), arXiv:1108.0686v1, §2.1 and §2.3. -/
 theorem linearVariant_inj {e i i' : ℕ} (hi : i ≤ e) (hi' : i' ≤ e) :
     linearVariant e i = linearVariant e i' ↔ i = i' :=
@@ -192,13 +196,15 @@ private theorem deathRate_eq_add {e i : ℕ} (Δk : ℝ) (hi : i + 2 ≤ e) :
   push_cast
   ring
 
-/-- **The Bernoulli parameter is a survival probability.** For `Δk ≥ 0` (`hΔk`) and
-`i + 2 ≤ e` (`hi`), `survivalProb e Δk i = 1 - deathRate e Δk (i + 2) / deathRate e Δk i`: the
-probability `1 - d / b` that a birth–death process with birth rate `b = k_i` and death rate
-`d = k_{i+2}` started from one individual never dies out. While the class `𝓔_i` dominates, infected
-cells give birth at the rate `γ h ≈ k_i` that balances their deaths, and a newly spawned escape
-mutant of class `𝓔_{i+2}` dies at rate `k_{i+2}` (derived from Leviyang 2012, §3.1).
-Source: Leviyang (2012), arXiv:1108.0686v1, Eqs. (2.11) and (3.14) and §3.1. -/
+/-- **The Bernoulli parameter as `1 - k_{i+2} / k_i`.** For `Δk ≥ 0` (`hΔk`) and `i + 2 ≤ e`
+(`hi`), `survivalProb e Δk i = 1 - deathRate e Δk (i + 2) / deathRate e Δk i`, that is
+`2 Δk / k_i = 1 - k_{i+2} / k_i` with `k_i = deathRate e Δk i`. (Context, not proved here: for
+`Δk > 0` this is the survival probability `1 - d / b` of a linear birth–death process with
+`b = k_i` and `d = k_{i+2}`, compare
+`MathlibExt.Probability.InhomogeneousLinearBirthDeath.survivalProb_const`; the source's §3.1 and
+§5.1 explain why these rates apply to a new escape mutant of class `𝓔_{i+2}` while `𝓔_i`
+dominates.)
+Source: Leviyang (2012), arXiv:1108.0686v1, Eqs. (2.11) and (3.14), §3.1 and §5.1. -/
 theorem survivalProb_eq {e i : ℕ} {Δk : ℝ} (hΔk : 0 ≤ Δk) (hi : i + 2 ≤ e) :
     survivalProb e Δk i = 1 - deathRate e Δk (i + 2) / deathRate e Δk i := by
   have h0 : deathRate e Δk i ≠ 0 := (lt_of_lt_of_le one_pos (one_le_deathRate e hΔk i)).ne'
@@ -382,10 +388,11 @@ structure State where
   time `0`. -/
   cells : List (ℕ × ℕ)
 
-/-- **The target-cell density between events**: the solution
-`h(s) = 1 / (1 + c) + (h₀ - 1 / (1 + c)) e^{-g (1 + c) s}`, with `h(0) = h₀`, of
+/-- **The target-cell density between events**: a solution
+`h(s) = 1 / (1 + c) + (h₀ - 1 / (1 + c)) e^{-g (1 + c) s}`, with `h(0) = h₀` (`targetFlow_zero`), of
 `dh/ds = g (1 - h - c h)`, the target-cell equation of the system (2.12) while the total scaled
-number `c = ∑_v e_v` of infected cells stays fixed (`hasDerivAt_targetFlow`).
+number `c = ∑_v e_v` of infected cells stays fixed (`hasDerivAt_targetFlow`); its uniqueness is not
+proved here.
 Source: Leviyang (2012), arXiv:1108.0686v1, Eq. (2.12). -/
 noncomputable def targetFlow (g c h₀ s : ℝ) : ℝ :=
   (1 + c)⁻¹ + (h₀ - (1 + c)⁻¹) * Real.exp (-(g * (1 + c) * s))
@@ -502,10 +509,12 @@ noncomputable def initialState (P : Params) (E : ℕ) (μ : ℝ) : State :=
     (List.range (if 1 ≤ P.e then ⌊μ * E⌋₊ else 0)).map
       (fun r => (1, ⌊(E : ℝ) * (P.γ - 1)⌋₊ + r))⟩
 
-/-- **The initial state is the escape-free equilibrium.** For every `E` and `μ` and for `γ ≠ 0`
-(`hγ`), the initial density `h₀ = 1 / γ` and the scaled number `γ - 1` of `𝓔_0` cells satisfy
-`g (1 - h₀ - (γ - 1) h₀) = 0` and `γ h₀ = 1` (a cell's infection rate equals its death rate `1`
-without CTL attack), and `(1 - h₀) / h₀ = γ - 1`.
+/-- **The initial density `1 / γ` and the density `γ - 1` are the attack-free equilibrium.** For
+every `E` and `μ` and for `γ ≠ 0` (`hγ`), the initial target-cell density `h₀ = 1 / γ` and the
+scaled density `γ - 1` of class `𝓔_0` before the floor (the initial state has `⌊E (γ - 1)⌋` such
+cells, besides its `⌊μ E⌋` cells of class `𝓔_1`) satisfy `g (1 - h₀ - (γ - 1) h₀) = 0` and
+`γ h₀ = 1`, so that a cell's infection rate equals its death rate `1` without CTL attack, and
+`(1 - h₀) / h₀ = γ - 1`: the attack-free (pre-attack) equilibrium of the source's (2.5).
 Source: Leviyang (2012), arXiv:1108.0686v1, Eqs. (2.5) and (2.13). -/
 theorem initialState_equilibrium (P : Params) (E : ℕ) (μ : ℝ) (hγ : P.γ ≠ 0) :
     P.g * (1 - (initialState P E μ).h - (P.γ - 1) * (initialState P E μ).h) = 0 ∧
