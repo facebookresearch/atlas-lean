@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.IrrationalStepProgressions
-import MathlibExt.Combinatorics.Additive.RealProgressionFinsetFacts
+import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapCoprimeDen
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -43,33 +43,6 @@ not an integer. For `x = 1` the proof uses shifts `0` and `2` instead of `0` and
 namespace MetaMathlibExt
 
 open scoped Pointwise
-
-private theorem not_isMSTDSet_of_extra_differences (n : ℕ) (J E : Finset ℝ)
-    (hE : E ⊆ (realIntervalSet n ∪ J) - (realIntervalSet n ∪ J))
-    (hdisj : Disjoint ((realIntervalSet n ∪ J) - realIntervalSet n) E)
-    (hcard : (J + J).card ≤ E.card) : ¬ IsMSTDSet (realIntervalSet n ∪ J) := by
-  let I := realIntervalSet n
-  let A := I ∪ J
-  have hI : I ⊆ A := Finset.subset_union_left
-  have hJ : J ⊆ A := Finset.subset_union_right
-  have hsum : A + A = (A + I) ∪ (J + J) := by
-    have hJI : I + J ⊆ A + I := by
-      rw [add_comm I J]
-      exact Finset.add_subset_add hJ (by simp)
-    have hAJ : A + J = (I + J) ∪ (J + J) := Finset.union_add
-    change A + (I ∪ J) = _
-    rw [Finset.add_union, hAJ, ← Finset.union_assoc, Finset.union_eq_left.mpr hJI]
-  have hupper := Finset.card_union_le (A + I) (J + J)
-  have hAI : (A + I).card = (A - I).card := card_add_realIntervalSet_eq_card_sub A n
-  rw [hAI] at hupper
-  have hsub : (A - I) ∪ E ⊆ A - A := Finset.union_subset
-    (Finset.sub_subset_sub (fun _ h => h) hI) hE
-  have hlower := Finset.card_le_card hsub
-  have hdisj' : Disjoint (A - I) E := hdisj
-  rw [Finset.card_union_of_disjoint hdisj'] at hlower
-  change ¬ (A - A).card < (A + A).card
-  rw [hsum]
-  omega
 
 private noncomputable def shiftedDiffs (c x d : ℝ) (lo m : ℕ) : Finset ℝ :=
   (Finset.Icc lo m).image fun i : ℕ => c - (x + i * d)
