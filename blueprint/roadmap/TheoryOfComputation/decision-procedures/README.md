@@ -3,6 +3,7 @@
 Algorithms deciding questions about finite automata, regular expressions and context-free grammars given as data: emptiness, membership, universality, equivalence, and computable grammar reduction, together with the encodings of automata and grammars they operate on; and satisfiability of string constraints (word equations with regular membership and length bounds).
 
 - [A reading path through automated reasoning](automated-reasoning-reading-path.md)
+- [Word equations and string constraints: a course with worked problems](word-equations-course.md)
 - [Encodings of context-free grammars](encodings-of-context-free-grammars/README.md)
 - [First-order theory purification](first-order-theory-purification/README.md)
 - [Primitive recursive list operations](primitive-recursive-list-operations/README.md)
