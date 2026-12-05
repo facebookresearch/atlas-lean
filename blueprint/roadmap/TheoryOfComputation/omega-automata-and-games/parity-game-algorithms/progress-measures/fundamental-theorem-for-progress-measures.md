@@ -1,18 +1,18 @@
 # Fundamental theorem for progress measures
 
-Let $\mathcal{G}$ be a finite [parity game](../parity-games/parity-game.md) and $v$ a vertex. Eve wins from $v$ if and only if there are a tree $t$ of some height $h$, with all priorities of $\mathcal{G}$ in $\{1, \dots, 2h\}$, and a
+Let $\mathcal{G}$ be a finite [parity game](../../parity-games/parity-game.md) and $v$ a vertex. Eve wins from $v$ if and only if there are a tree $t$ of some height $h$, with all priorities of $\mathcal{G}$ in $\{1, \dots, 2h\}$, and a
 [progress measure](ordered-trees-and-progress-measures.md) $\mu : V \to Y_t \cup \{\top\}$ with $\mu(v) \ne \top$. The proof first treats one-player parity
 graphs, where a graph satisfies parity from $v$ (every cycle reachable from $v$ has even maximal priority) exactly when some progress
 measure is not $\top$ at $v$, and then applies this to the graph left by a positional winning strategy.
 
 ## Depends on
 
-- [Parity game](../parity-games/parity-game.md)
+- [Parity game](../../parity-games/parity-game.md)
 - [Ordered trees and progress measures](ordered-trees-and-progress-measures.md)
 
 ## Proof depends on
 
-- [Finite parity games are positionally determined](../parity-games/finite-parity-games-are-positionally-determined.md)
+- [Finite parity games are positionally determined](../../parity-games/finite-parity-games-are-positionally-determined.md)
 
 ## Sources
 

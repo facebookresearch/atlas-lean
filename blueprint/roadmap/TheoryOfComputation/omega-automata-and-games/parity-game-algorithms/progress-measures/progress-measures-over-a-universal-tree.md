@@ -1,15 +1,15 @@
 # Progress measures over a universal tree characterize the winner
 
-Let $\mathcal{G}$ be a [parity game](../parity-games/parity-game.md) with $n$ vertices and priorities in $\{1, \dots, d\}$, with $d$ even (pad an odd maximal priority by an unused even one), $v$ a vertex and $T$ an
-$(n, d/2)$-[universal tree](universal-trees.md). Eve wins from $v$ if and only if there is a [progress measure](ordered-trees-and-progress-measures.md)
+Let $\mathcal{G}$ be a [parity game](../../parity-games/parity-game.md) with $n$ vertices and priorities in $\{1, \dots, d\}$, with $d$ even (pad an odd maximal priority by an unused even one), $v$ a vertex and $T$ an
+$(n, d/2)$-[universal tree](../ordered-and-universal-trees/universal-trees.md). Eve wins from $v$ if and only if there is a [progress measure](ordered-trees-and-progress-measures.md)
 $\mu : V \to Y_T \cup \{\top\}$ with $\mu(v) \ne \top$. A single tree therefore serves for all games of the given size, and the least progress measure
 over $T$, computed by value iteration, decides the winner everywhere.
 
 ## Depends on
 
-- [Parity game](../parity-games/parity-game.md)
+- [Parity game](../../parity-games/parity-game.md)
 - [Ordered trees and progress measures](ordered-trees-and-progress-measures.md)
-- [Universal trees](universal-trees.md)
+- [Universal trees](../ordered-and-universal-trees/universal-trees.md)
 
 ## Proof depends on
 
