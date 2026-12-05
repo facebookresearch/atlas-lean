@@ -11,3 +11,6 @@ Closed operator graph families, relative perturbations, sectorial form represent
 ## Further statements
 
 - [Riesz projections and eigenvalue variation](riesz-projections-and-eigenvalue-variation/README.md)
+- [Unitary projection transport and Hermitian cluster reduction](unitary-transport-and-rellich-crossings/README.md)
+- [Rellich eigenvalue crossings and graph-domain variation](rellich-eigenvalue-crossings/README.md)
+- [Analytic projection evolution](analytic-projection-evolution/README.md)

@@ -9,3 +9,7 @@
 - [The rectangle integral of `ψ(s) / (s - c)²`](boundary-integral-of-bounds-mul-inv-sub.md)
 - [Indented Path Integral](indented-path-integral.md)
 - [Shifting a vertical line to an indented path](integral-vertical-eq-indented-path-integ.md)
+
+## Further statements
+
+- [A holomorphic function on a disk has a complex primitive](holomorphic-function-has-primitive-on-disc.md)
