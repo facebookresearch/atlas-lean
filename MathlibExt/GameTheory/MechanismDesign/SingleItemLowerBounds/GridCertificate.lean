@@ -19,9 +19,9 @@ public import Mathlib.Data.Rat.Cast.Order
 /-! # A computable certificate for reserve revenue
 
 `reserveRevenue_le_of_grid` bounds the revenue of the second-price auction with anonymous
-reserve at every reserve from probability bounds at the grid points `m / den`. When the value
-laws have rational CDFs at those points, the bounds and the cell inequalities can be computed
-exactly in `ℚ`. This file provides that computation and its soundness:
+reserve `r` for every `r` in `[0, K / den]`, from probability bounds at the grid points `m / den`.
+When the value laws have rational CDFs at those points, the bounds and the cell inequalities can
+be computed exactly in `ℚ`. This file provides that computation and its soundness:
 
 * `secondTail g`: one minus the probability that at most one value exceeds the grid point,
   computed from the CDF values `g i`;
@@ -30,12 +30,20 @@ exactly in `ℚ`. This file provides that computation and its soundness:
   against `A`;
 * `reserveRevenue_le_of_gridCheck`: if the check returns `true` (which the kernel can decide
   with `decide +kernel`), the reserve revenue is at most `A` at every reserve `0 ≤ r ≤ K / den`.
+  It assumes `den > 0`, `K > 0`, at least one bidder, independent values (the product of
+  probability laws `μ i`), the closed CDF values `g m i = Pr[vᵢ ≤ m / den]` and the strict ones
+  `l k i = Pr[vᵢ < k / den]` at the grid points below `K`, and an almost-sure bound
+  `K / den` on the second-highest value (not on the highest). Reserves above `K / den` are not
+  covered: for point masses at `1` and `1/2` the check passes with `A = 1/2` on `[0, 1/2]`, while
+  the reserve `1` earns `1`.
 
 Instances only state their CDFs at the grid points as rational functions; no table of
 constants is stored. The sale probability is `anonymousSaleProbability_eq` and the tail of the
 second-highest value is `pi_lt_secondHighestBid_eq`, both evaluated exactly. Closed forms for
 the laws used here are `triLaw_real_Iic_cast`, `triLaw_real_Iio_cast` (`triLaw`),
-`triangularInfLaw_real_Iic_cast` and `dirac_real_Iic_cast`.
+`triangularInfLaw_real_Iic_cast` and `dirac_real_Iic_cast`. A `TriParam` has top value `v` and
+scale `r`, not atom mass: the source's triangular law with top value `v` and atom mass `q` at `v`
+is `triLaw` with scale `r = v q / (1 - q)`, whose atom has mass `q = r / (v + r)`.
 -/
 
 open Set MeasureTheory
@@ -92,10 +100,12 @@ def gridCheck {n : ℕ} (den K : ℕ) (A : ℚ) (g l : ℕ → Fin n → ℚ) : 
 
 variable {n : ℕ} [Nonempty (Fin n)]
 
-/-- **A passing certificate bounds the reserve revenue.** If the CDFs of the laws at the grid
-points `m / den` are the rational values `g m i` and `l m i`, the second-highest value is
-almost surely at most `K / den`, and `gridCheck den K A g l = true`, then every reserve
-`0 ≤ r ≤ K / den` earns at most `A`. -/
+/-- **A passing certificate bounds the reserve revenue on `[0, K / den]`.** Let `den > 0`,
+`K > 0`, and let `μ i` be probability laws of `n ≥ 1` independent values. If, at the grid points
+below `K`, the closed CDF values are `Pr[vᵢ ≤ m / den] = g m i` and the strict ones are
+`Pr[vᵢ < k / den] = l k i`, the second-highest value (not the highest) is almost surely at most
+`K / den`, and `gridCheck den K A g l = true`, then every reserve `0 ≤ r ≤ K / den` earns at most
+`A`. Nothing is claimed for reserves above `K / den`. -/
 theorem reserveRevenue_le_of_gridCheck (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {den K : ℕ} (hden : 0 < den) (hK : 0 < K) {A : ℚ}
     {g l : ℕ → Fin n → ℚ}
@@ -150,7 +160,7 @@ theorem reserveRevenue_le_of_gridCheck (μ : Fin n → Measure ℝ)
 
 /-! ## Rational CDFs of the laws used by the instances -/
 
-/-- The canonical triangular law's CDF at a nonnegative point. -/
+/-- The CDF of `triLaw θ` (top value `θ.v`, scale `θ.r`) at a nonnegative point. -/
 theorem triLaw_real_Iic_eq (θ : TriParam) {x : ℝ} (hx : 0 ≤ x) :
     (triLaw θ).real (Iic x) = if θ.v ≤ x then 1 else x / (x + θ.r) := by
   rw [measureReal_def, triLaw_Iic, triCDFFun]
@@ -158,7 +168,7 @@ theorem triLaw_real_Iic_eq (θ : TriParam) {x : ℝ} (hx : 0 ≤ x) :
   · simp
   · rw [ENNReal.toReal_ofReal (triG_nonneg θ.r_pos _), triG, max_eq_left hx]
 
-/-- The canonical triangular law's strict CDF at a nonnegative point. -/
+/-- The strict CDF of `triLaw θ` (top value `θ.v`, scale `θ.r`) at a nonnegative point. -/
 theorem triLaw_real_Iio_eq (θ : TriParam) {x : ℝ} (hx : 0 ≤ x) :
     (triLaw θ).real (Iio x) = if θ.v < x then 1 else x / (x + θ.r) := by
   rw [measureReal_def, triLaw_Iio]
