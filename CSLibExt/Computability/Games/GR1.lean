@@ -15,9 +15,9 @@ public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Basic.Finite.Prod
-import MathlibExt.Order.FixedPoints.WellFoundedGT
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Order.OrderIsoNat
+import MathlibExt.Order.FixedPoints.WellFoundedGT
 
 /-!
 # GR(1) games
@@ -61,9 +61,9 @@ play would be lost.
 
 ## References
 
-* R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-  designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Sections 2.3, 3.1
-  and 3.2.
+* R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1) designs",
+  *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors' preprint
+  of 25 May 2011 (the version read): Sections 2.3, 3.1 and 3.2.
 -/
 
 @[expose] public section
@@ -88,7 +88,8 @@ finitely many output variables over finite domains, and includes the winning con
 game structure; here $X$ and $Y$ are any sets, and the winning condition is given separately.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 2.3. -/
 structure GameStructure (X Y : Type u) where
   /-- The initial constraint `θe` on inputs. -/
   θe : Set X
@@ -111,7 +112,8 @@ finite game structure, that is, sets of its states; here the states form any set
 and $q_j$ are any sets of states.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 3.2. -/
 def GR1Holds {σ : Type*} {m n : ℕ} (p : Fin m → Set σ) (q : Fin n → Set σ) (π : ℕ → σ) : Prop :=
   (∀ i, ∃ᶠ k in atTop, π k ∈ p i) → ∀ j, ∃ᶠ k in atTop, π k ∈ q j
 
@@ -192,8 +194,9 @@ output $y$ allowed by $\rho_s$ at $s$ after $x$ with $(x, y) \in S$.
 The source defines this operator for finite game structures; here the game structure may be any.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.1 (the
-operator written there as a diamond inside a circle). -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 3.1 (the operator written there as a diamond
+inside a circle). -/
 def cpre (S : Set (X × Y)) : Set (X × Y) :=
   {s | ∀ x, G.ρe s x → ∃ y, G.ρs s x y ∧ (x, y) ∈ S}
 
@@ -211,7 +214,8 @@ The source defines strategies for finite game structures, with any memory domain
 structure may be any.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 2.3. -/
 structure Strategy (M : Type u) where
   /-- The initial memory value. -/
   init : M
@@ -243,7 +247,8 @@ satisfying $\theta_e$ and $\theta_s$, and in which each state is a successor of 
 winning region $W_s$ is defined through the plays from each state $s$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 2.3. -/
 def IsInfinitePlay (s : X × Y) (π : ℕ → X × Y) : Prop :=
   π 0 = s ∧ ∃ μ : ℕ → M, μ 0 = f.init ∧ ∀ i, f.Moves μ π i
 
@@ -264,7 +269,8 @@ where $(x', y')$ is a successor of $s$ when $x'$ is allowed at $s$ and $y'$ is a
 after $x'$; its winning region $W_s$ is defined through the plays from each state $s$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 2.3. -/
 def IsFinitePlay (s : X × Y) (k : ℕ) (π : ℕ → X × Y) : Prop :=
   π 0 = s ∧ ∃ μ : ℕ → M, μ 0 = f.init ∧ (∀ i < k, f.Moves μ π i) ∧
     ((∀ x, ¬ G.ρe (π k) x) ∨ ∃ x, G.ρe (π k) x ∧ f.move (μ k) (π k) x = none)
@@ -278,10 +284,12 @@ $f$-compliant play from $s$ is won by the system: every finite one ends at a sta
 is allowed, and every infinite one satisfies the GR(1) condition.
 
 In the source, the game structure is finite and its winning condition is a formula of linear
-temporal logic, here the GR(1) formula with Boolean formulas for the $p_i$ and $q_j$.
+temporal logic; in its GR(1) games, that formula is the GR(1) formula with Boolean formulas for
+the $p_i$ and $q_j$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Sections 2.3 and 3.2. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Sections 2.3 and 3.2. -/
 def WinsFrom (s : X × Y) : Prop :=
   (∀ k π, f.IsFinitePlay s k π → ∀ x, ¬ G.ρe (π k) x) ∧
     ∀ π, f.IsInfinitePlay s π → GR1Holds p q π
@@ -299,8 +307,8 @@ constraints $\theta_e$ and $\theta_s$ play no role here.
 The source defines this set for finite game structures.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3 (the set
-written there as $W_s$). -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 2.3 (the set written there as $W_s$). -/
 def winningRegion : Set (X × Y) :=
   {s | ∃ (M : Type u) (f : G.Strategy M), f.WinsFrom p q s}
 
@@ -340,11 +348,11 @@ from the empty set and from the set of all states, which there are the least and
 points.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. Its
-Equation (3) is the vector form, with variables $Z_1, \dots, Z_n$ and
-$q_j \cap \mathrm{Cpre}(Z_{j \oplus 1})$ in place of $q_j \cap \mathrm{Cpre}(Z)$; the form with a
-single variable $Z$ is the translation that its footnote 5 gives, and its Figure 1 iterates a
-single set variable $Z$. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 3.2. Its Equation (3) is the vector form, with
+variables $Z_1, \dots, Z_n$ and $q_j \cap \mathrm{Cpre}(Z_{j \oplus 1})$ in place of
+$q_j \cap \mathrm{Cpre}(Z)$; the form with a single variable $Z$ is the translation that its
+footnote 5 gives, and its Figure 1 iterates a single set variable $Z$. -/
 def gr1Fixpoint : Set (X × Y) :=
   OrderHom.gfp (G.outerStep p q)
 
@@ -983,11 +991,12 @@ it is finite and no input is allowed at its last state, or infinite and satisfie
 condition.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2, Lemma 2,
-which the source cites from Y. Kesten, N. Piterman and A. Pnueli, "Bridging the gap between fair
-simulation and trace inclusion", *Information and Computation* 200(1):36–61, 2005, and states for
-the vector form of Equation (3); the form with a single variable $Z$ is the translation that its
-footnote 5 gives, and its Figure 1 iterates a single set variable $Z$. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
+preprint of 25 May 2011 (the version read): Section 3.2, Lemma 2, which the source cites from Y.
+Kesten, N. Piterman and A. Pnueli, "Bridging the gap between fair simulation and trace inclusion",
+*Information and Computation* 200(1):36–61, 2005, and states for the vector form of Equation (3);
+the form with a single variable $Z$ is the translation that its footnote 5 gives, and its Figure 1
+iterates a single set variable $Z$. -/
 theorem winningRegion_eq_gr1Fixpoint [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n) :
     G.winningRegion p q = G.gr1Fixpoint p q := by
   refine (OrderHom.le_gfp _ (G.winningRegion_subset_outerStep p q hm)).antisymm ?_
