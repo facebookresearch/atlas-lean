@@ -21,7 +21,9 @@ $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
 
 ## Proof depends on
 
-- [Structure of the rings of periods](../period-rings/README.md), for Sen's theory of $C$-representations: the Sen operator $\Theta$ and Theorem 4.40 of Fontaine–Ouyang, from which Corollary 4.41 (a $C$-representation is trivial exactly when $\Theta = 0$) follows, and Sen's Proposition 4.43 ($\Theta = 0$ exactly when $\rho(I_K)$ is finite), which together give the statement (Fontaine–Ouyang, Proposition 4.44)
+- [Sen's operator of a C-representation](../period-rings/sen-theory/sen-operator.md), for the Sen operator $\Theta$ of $C \otimes_{\mathbb{Q}_p} V$
+- [Kernel of Sen's operator and C-admissibility](../period-rings/sen-theory/kernel-of-the-sen-operator.md), for Fontaine–Ouyang's Theorem 4.40 and Corollary 4.41: $V$ is $C$-admissible exactly when the Sen operator of $C \otimes_{\mathbb{Q}_p} V$ is $0$
+- [Sen's operator vanishes exactly when inertia acts through a finite quotient](../period-rings/sen-theory/sen-operator-and-finiteness-of-inertia.md), for Sen's Proposition 4.43 ($\Theta = 0$ exactly when $\rho(I_K)$ is finite), which together with Corollary 4.41 gives the statement (Fontaine–Ouyang, Proposition 4.44)
 
 ## Sources
 
