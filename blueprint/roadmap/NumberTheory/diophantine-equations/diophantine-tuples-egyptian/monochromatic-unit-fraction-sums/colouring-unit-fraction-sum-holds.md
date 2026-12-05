@@ -7,4 +7,4 @@ This resolves [Erdős Problem 46 (monochromatic Egyptian fractions for one)](col
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #46, https://www.erdosproblems.com/46.
-- E. S. Croot III, On a coloring conjecture about unit fractions, Ann. of Math. (2) (2003), 545–556.
+- E. S. Croot III, On a coloring conjecture about unit fractions, Ann. of Math. (2) 157 (2003), 545–556.

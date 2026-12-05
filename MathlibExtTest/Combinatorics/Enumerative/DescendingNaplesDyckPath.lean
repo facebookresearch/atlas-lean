@@ -57,6 +57,13 @@ example : Nat.card {f : {f : Fin 3 → Fin 3 // IsParkingFunction 3 f ∧ Antito
     Nat.card_eq_fintype_card, Fintype.card_subtype]
   decide +kernel
 
+-- Count paths with a prescribed peak in the interior of a four-car lot.
+example : Nat.card {f : {f : Fin 4 → Fin 4 // IsParkingFunction 4 f ∧ Antitone f} //
+    f.1 1 = 1 ∧ ∀ k < 1, 1 < f.1 k} = 4 := by
+  rw [Nat.card_congr (decreasingParkingFirstPreferenceEquivPeak (1 : Fin 4) 1),
+    Nat.card_eq_fintype_card, Fintype.card_subtype]
+  decide +kernel
+
 -- The three weakly decreasing parking preferences containing spot 1.
 example : (Finset.univ.filter fun f : Fin 3 → Fin 3 =>
     IsParkingFunction 3 f ∧ Antitone f ∧ ∃ i, f i = 1) =

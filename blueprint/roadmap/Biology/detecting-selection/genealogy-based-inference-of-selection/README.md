@@ -8,3 +8,7 @@ Likelihood inference of a selection coefficient and of the allele-frequency traj
 - [Phylogenetic convergence test](phylogenetic-convergence-test/README.md)
 - [Selection scan against an ancestral admixture model](selection-scan-against-an-ancestral-admixture-model/README.md)
 - [Soft sweeps from recurrent mutation](soft-sweeps-from-recurrent-mutation/README.md)
+- [Half](half.md)
+- [Read Success](read-success.md)
+- [Read Count Law](read-count-law.md)
+- [Observed Law](observed-law.md)

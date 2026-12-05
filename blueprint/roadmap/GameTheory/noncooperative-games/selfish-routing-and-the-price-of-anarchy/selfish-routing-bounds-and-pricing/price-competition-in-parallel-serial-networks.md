@@ -8,7 +8,8 @@ On each path, serial providers jointly over-price relative to a single owner; at
 
 ## Depends on
 
-- [Priced Wardrop equilibrium with reservation utility](priced-wardrop-equilibrium-with-reservation-utility.md)
+- [Priced Wardrop equilibrium with reservation utility](../is-priced-wardrop.md)
+- [Social surplus of a parallel-link flow](../priced-social-surplus.md)
 
 ## Proof depends on
 

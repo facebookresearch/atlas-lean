@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/AlmostPrimeIndex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "739d28cce434782636c341b50709c65d617d94ae4cfb3c1b92ae29831fda1f71", "rationale": "Move the index set definition and its two membership descriptions from WantedExt/NumberTheory/AlmostPrimeIndexWanted.lean when proving the iterated reciprocal-sum limit. The moved declarations retain their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/AlmostPrimeIndexWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `summable_inv_almostPrimeIndexSet` from WantedExt/NumberTheory/AlmostPrimeIndexWanted.lean when proved, with the same names and statements. Prove the convergence of reciprocal sums over almost prime index sets with at least two positive factor counts, reusing the growth and condensation lemmas of this module. Also: Use the public finite-filter characterization when evaluating the count at an enumeration point. Also: Prove exponential decay for the triple index sum using fixed-index growth and uniform dyadic counts."}
+  ]
+}
