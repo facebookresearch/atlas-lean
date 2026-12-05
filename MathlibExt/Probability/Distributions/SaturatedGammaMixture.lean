@@ -108,8 +108,8 @@ private theorem endpointMass_balance {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   field_simp [hg, hD, Real.exp_ne_zero]
   ring
 
-/-- For positive shape `a` and endpoint `b`, the continuous component has moment of order `m`
-given by `lowerGamma (a + m) b / (lowerGamma a b * b ^ m)`. -/
+/-- The ratio `lowerGamma (a + m) b / (lowerGamma a b * b ^ m)` used in the mixture
+moment formula. -/
 @[expose] public noncomputable def continuousMoment (a b : ℝ) (m : ℕ) : ℝ :=
   lowerGamma (a + m) b / (lowerGamma a b * b ^ m)
 
