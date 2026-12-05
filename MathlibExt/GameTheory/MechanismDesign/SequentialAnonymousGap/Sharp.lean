@@ -37,6 +37,9 @@ open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (neg_log_le_inv Q_pos)
+
 /-! ### Choice of the grid -/
 
 lemma excess_add_survProd : ∀ l : List (ℝ × ℝ),
@@ -98,9 +101,9 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
                         positivity
   set C1 := M + Q a / a + 1 / (a - 1) with hC1def
   have hC1 : 0 < C1 := by
-    have := Qgap_pos ha1
+    have := Q_pos ha1
     have : 0 < 1 / (a - 1) := by apply div_pos one_pos; linarith
-    have : 0 ≤ Q a / a := div_nonneg (Qgap_pos ha1).le (by linarith)
+    have : 0 ≤ Q a / a := div_nonneg (Q_pos ha1).le (by linarith)
     linarith
   set dmax := min (a - 1) (e / (16 * C1)) with hdmax
   have hdmax0 : 0 < dmax := lt_min (by linarith) (by positivity)
@@ -127,7 +130,7 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
     have hb1 : 1 < b := by linarith
     have h1 : Rgap b / b = -log (1 - (b ^ 2)⁻¹) := by unfold Rgap; field_simp
     rw [h1]
-    refine (neg_log_one_sub_inv_sq_le hb1).trans ?_
+    refine (neg_log_le_inv hb1).trans ?_
     have hb3 : b ≤ b ^ 2 - 1 := by nlinarith
     calc 1 / (b ^ 2 - 1) ≤ 1 / b := one_div_le_one_div_of_le (by linarith) hb3
       _ ≤ 1 / (64 / e) := one_div_le_one_div_of_le (by positivity) hbe
@@ -143,7 +146,7 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
     rw [this, e1]; linarith
   have hs0 : 0 ≤ s := by
     have := (Rgap_pos (by linarith : (1 : ℝ) < b))
-    have := (Qgap_pos ha1)
+    have := (Q_pos ha1)
     rw [hs]; positivity
   have ht1 : 0 ≤ 1 - δ / (a - 1) := by rw [sub_nonneg, div_le_one (by linarith)]; exact hδ1
   have hθlo : 1 - e / 8 ≤ gridTheta a b δ := by
