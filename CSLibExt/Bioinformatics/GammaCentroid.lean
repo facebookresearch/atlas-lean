@@ -63,10 +63,13 @@ of admissible predictions, and `π` gives weights to the binary vectors: a poste
      `0 < γ ≤ 1`, the consensus estimator lies in `𝒴` and is a `γ`-centroid estimator, the only one
      when no `p_i` equals `1 / (γ + 1)` (Corollary 1 of the source, with uniqueness).
 
-The components hold more generally, and are stated so below: items 0 and 1 for all real weights
-`π`, item 1 whenever `α₂ + α₃ > 0`, items 2 and 3 for weights with total weight `1` and
-`γ > -1` (item 3 needs nonnegative weights and `γ ≤ 1` only for the consensus estimator to lie in
-`exclusionSpace F`, `consensus_mem_exclusionSpace`, where it takes `0 ≤ γ ≤ 1`).
+The component theorems below hold more generally: items 0 and 1 for all real weights `π`, item 1
+whenever `α₂ + α₃ > 0`; the formula of item 2 for real weights of total weight `1`, and its other
+two clauses for such weights and `γ > -1`; in item 3, the consensus estimator is a `γ`-centroid
+estimator over every `𝒴` that contains it, the only one when no `p_i` equals `1 / (γ + 1)`, for
+real weights of total weight `1` and `γ > -1` (`isGammaCentroidEstimator_consensus`,
+`eq_consensus_of_isGammaCentroidEstimator`), and it lies in `exclusionSpace F` for nonnegative
+weights of total weight `1` supported there and `0 ≤ γ ≤ 1` (`consensus_mem_exclusionSpace`).
 
 ## References
 
@@ -188,8 +191,8 @@ when the truth is `θ`, and let `𝒴` be a set of binary vectors, the admissibl
 vector `y` is a maximum expected gain estimator if `y ∈ 𝒴` and `y` maximizes the weighted gain
 `z ↦ ∑_θ π(θ) G(θ, z)` over `𝒴`: `∑_θ π(θ) G(θ, z) ≤ ∑_θ π(θ) G(θ, y)` for every `z ∈ 𝒴`. When
 `π` is a probability distribution (nonnegative weights with total weight `1`), such as a posterior
-distribution `p(θ | D)`, the weighted gain is the expected gain `E_{θ ∼ π}[G(θ, z)]`. Several
-binary vectors may maximize it, and none does when `𝒴` is empty.
+distribution `p(θ | D)`, the weighted gain is the expected gain `E_{θ ∼ π}[G(θ, z)]`. The
+definition does not require the maximizer to be unique.
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450, Definition 3. -/
@@ -204,7 +207,7 @@ number. A binary vector `y` is a γ-centroid estimator if it is a maximum expect
 `G_γ(θ, y) = γ · TP(θ, y) + TN(θ, y) = ∑_i (γ [θ i = 1] [y i = 1] + [θ i = 0] [y i = 0])`,
 where `TP(θ, y)` is the number of coordinates `i` with `θ i = y i = 1` and `TN(θ, y)` the number
 with `θ i = y i = 0`: `y ∈ 𝒴` and `y` maximizes `z ↦ ∑_θ π(θ) G_γ(θ, z)` over `𝒴`. The definition
-accepts every real `γ`; the source takes `γ ≥ 0`, and `γ = 1` gives the centroid estimator.
+accepts every real `γ`; the source takes `γ ≥ 0` and calls the case `γ = 1` the centroid estimator.
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450, Definitions 4, 5 and 7. -/
