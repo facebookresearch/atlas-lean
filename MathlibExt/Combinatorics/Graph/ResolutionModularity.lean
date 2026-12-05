@@ -115,7 +115,7 @@ theorem score_const [DecidableEq L] (G : Network V) (γ : {q : ℚ // 0 < q}) (a
       simp [score]
     _ = (G.mass - γ.val / G.mass * G.mass * G.mass) / G.mass :=
       congrArg (fun z : ℚ => z / G.mass) (rectangle_excess G γ univ univ)
-    _ = 1 - γ.val := by field_simp [hD] <;> ring
+    _ = 1 - γ.val := by field_simp [hD]
 
 /-- The singleton partition retains the diagonal weights, not just the null penalty. -/
 theorem score_singletons [DecidableEq V] (G : Network V) (γ : {q : ℚ // 0 < q}) :
