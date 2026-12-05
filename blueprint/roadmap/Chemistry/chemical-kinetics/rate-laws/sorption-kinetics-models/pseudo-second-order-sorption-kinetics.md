@@ -1,8 +1,8 @@
 # Pseudo-second-order sorption kinetics
 
-The pseudo-second-order (Ho–McKay) uptake is $q_t = k_2q_e^2t/(1 + k_2q_et)$, the curve from $q_0 = 0$ that grows at the imposed rate $k_2(q_e - q_t)^2$.
+The pseudo-second-order uptake is $q_t = k_2q_e^2t/(1 + k_2q_et)$, the curve from $q_0 = 0$ that grows at the imposed rate $k_2(q_e - q_t)^2$.
 
-The Ho–McKay uptake is the function
+The pseudo-second-order uptake is the function
 
 $$
 q_t = \frac{k_2q_e^2t}{1 + k_2q_et},

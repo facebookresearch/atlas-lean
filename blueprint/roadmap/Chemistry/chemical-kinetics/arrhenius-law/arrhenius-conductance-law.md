@@ -17,7 +17,7 @@ on the window.
 
 ## Remarks
 
-Use the same conductance unit (for example, S) for $G$ and $G_0$, kelvins for $T$, and the same energy unit for $E_a$ and $k_B T$. The ratio $G/G_0$ is dimensionless. In the following coordinate identities, $\ln G$ and $\ln G_0$ abbreviate logarithms of their numerical values in that common conductance unit; the unit cancels in the log ratio. The fit has these conditional consequences:
+Use the same conductance unit (for example, S) for $G$ and $G_0$, kelvins for $T$, and the same energy unit for $E_a$ and $k_B T$. The ratio $G/G_0$ is dimensionless. In the following coordinate identities, $\ln G$ and $\ln G_0$ abbreviate logarithms of their numerical values in that common conductance unit; the unit cancels in the log ratio. The following are properties of the formula. Statements about readings apply only on the window where the readings agree with it:
 
 - for $G_0 > 0$ it is [positive](arrhenius-conductance-pos.md) and its logarithm is
   [affine in $1/T$](log-arrhenius-conductance.md), $\ln G = \ln G_0 - (E_a/k_B)(1/T)$;
@@ -29,6 +29,7 @@ Use the same conductance unit (for example, S) for $G$ and $G_0$, kelvins for $T
 - for $G_0, k_B > 0$, on positive temperatures the conductance [increases strictly with $T$ when $E_a > 0$](arrhenius-conductance-strict-mono-on.md),
   is [constant when $E_a = 0$](arrhenius-conductance-zero-energy.md) and
   [decreases strictly when $E_a < 0$](arrhenius-conductance-strict-anti-on.md);
+- if $0<T_1\le T_2$ and $G_0,E_a,k_B>0$, any readings agreeing with the formula throughout $[T_1,T_2]$ [increase strictly on that interval](strict-mono-on-of-eq-on.md). Agreement on the window says nothing about readings outside it;
 - a fixed geometric factor [rescales the prefactor](scale-arrhenius-conductance.md), so a conductivity version
   $\sigma = \sigma_0\exp(-E_a/k_BT)$ for fixed sample geometry has the same activation energy;
 - on a window $[T_1, T_2]$ with $0 < T_1 < T_2$, two channels with positive prefactors, a common $k_B > 0$ and
