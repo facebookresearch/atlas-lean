@@ -18,16 +18,17 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 public import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
+public import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
 
 /-!
 # In the Prisoner's Dilemma X can fix any score of Y
 
-This module defines Y's payoffs `payoffY` and proves that for `T > R > P > S` and every
-`σ ∈ [P, R]` there is a memory-one strategy fixing Y's long-run score at `σ`
-(`exists_strategy_fixing_score`). Memory-one strategies `IsStrategy`, Y's view `yView`, the
-Markov matrix `markovMatrix`, stationary distributions `IsStationary`, the columns `pTilde`
-and `qTilde` and the Press–Dyson determinant `pdDet` come from
-`Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet`.
+This module proves that for `T > R > P > S` and every `σ ∈ [P, R]` there is a memory-one
+strategy fixing Y's long-run score at `σ` (`exists_strategy_fixing_score`). Y's payoffs
+`payoffY` come from `Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore`.
+Memory-one strategies `IsStrategy`, Y's view `yView`, the Markov matrix `markovMatrix`,
+stationary distributions `IsStationary`, the columns `pTilde` and `qTilde` and the Press–Dyson
+determinant `pdDet` come from `Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet`.
 
 Sources: W. H. Press and F. J. Dyson, "Iterated Prisoner's Dilemma contains strategies that
 dominate any evolutionary opponent", Proc. Natl. Acad. Sci. USA 109 (2012) 10409–10413,
@@ -39,10 +40,6 @@ dominate any evolutionary opponent", Proc. Natl. Acad. Sci. USA 109 (2012) 10409
 namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 open Matrix Set
-
-/-- Y's stage payoffs `S_Y = (R, T, S, P)` over `cc, cd, dc, dd` (seen from X). -/
-def payoffY (R S T P : ℝ) : Fin 4 → ℝ :=
-  ![R, T, S, P]
 
 private theorem markov_sum (p q : Fin 4 → ℝ) (s : Fin 4) :
     markovMatrix p q s 0 + markovMatrix p q s 1 = p s := by
