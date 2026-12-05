@@ -1,7 +1,7 @@
 # Pushforward of a parametrized spectrum
 
 For p:B→*, the pushforward p_!:Sp_B→Sp is colim_B and is left adjoint to the
-constant-local-system pullback p^*. Its right adjoint is p_*=lim_B. For a general map of
+constant-local-system pullback p^*:Sp→Sp_B. The pullback p^* has right adjoint p_*=lim_B:Sp_B→Sp. Thus p_!⊣p^*⊣p_*. For a general map of
 spaces the corresponding functors are homotopy left/right Kan extension and pullback.
 
 ## Depends on

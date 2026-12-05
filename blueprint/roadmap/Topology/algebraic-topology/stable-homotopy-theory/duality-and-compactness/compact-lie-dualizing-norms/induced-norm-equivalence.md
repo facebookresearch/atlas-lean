@@ -33,6 +33,18 @@ of the generalized Tate construction on all induced objects.
 
 - [Spanier–Whitehead duality for finite spectra](../spanier-whitehead-duality.md)
 - [The smash–function-spectrum adjunction](../../spectrum-models-and-adjunctions/smash-function-adjunction.md)
+- [The equivariant logarithm duality pairing of a compact Lie group](regular-group-log-pairing.md)
+- [Stable homotopy groups](../../stable-homotopy-groups.md)
+
+## An assembly proof through compact generators
+
+Work in $\mathrm{Sp}_U$ and put $\mathcal C=\operatorname{Fun}(BG,\mathrm{Sp}_U)$. Let $s:*\to BG$ be the basepoint and write the assembly norm as $N:F\to p_*$, where $F(X)=p_!(D_{BG}\wedge X)$. By Nikolaus–Scholze, Theorem I.4.1(i), $s_!\mathbb S$ is compact in $\mathcal C$. Parts (ii)–(v) identify $F$ as a colimit-preserving functor and give vanishing of the Tate cofiber on compact objects.
+
+The two-sided logarithm pairing and finite-spectrum duality give a coherent natural equivalence $p_*s_!(W)\simeq S_G^{\mathrm{Ad}}\wedge W$. Thus $p_*s_!$ preserves colimits, independently of any identification of this equivalence with the norm. The source $Fs_!$ also preserves colimits. The cofiber of $Ns_!$ is therefore exact and colimit preserving, and vanishes on $\mathbb S$ since $s_!\mathbb S$ is compact in $\mathcal C$.
+
+The shifted spheres generate $\mathrm{Sp}_U$ under stable $U$-small colimits: this is the point case of the generator argument in the proof of Theorem I.4.1(i), where maps out of the shifted sphere compute the stable homotopy groups that detect equivalences. Exactness gives vanishing on all shifts of $\mathbb S$, and colimit preservation gives vanishing on every $W$. Consequently the assembly norm on $s_!W$ is an equivalence for arbitrary $W$, including unbounded spectra.
+
+Compactness here is in the whole local-system category rather than pointwise. The chosen-model comparison needs the derived spectral action, coinduction, the two-sided tangential-duality equivalence, and compatibility with the assembly norm.
 
 ## Expansion
 
@@ -47,3 +59,5 @@ on all induced spectra.
 
 - J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen 319 (2001), 421–456 — [published source](https://doi.org/10.1007/s002080100147), Corollary10.2 and proof, pp449–450.
 - T. Nikolaus and P. Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published source](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i)–(vi) and the following identification of $s_!$ with induction, pp. 235–236.
+
+For generation by the shifted spheres, specialize the first paragraph of the proof of Theorem I.4.1 (p. 237) to the point.
