@@ -95,11 +95,12 @@ only in safe position).
 Background from the source, not asserted by this declaration: every member, with its normal and
 safe arguments read together as ordinary arguments, is polynomial-time (Bellantoni–Cook,
 Theorem 4.2), and every polynomial-time function is a member with all of its arguments normal
-(Theorem 3.3). So the polynomial-time functions are exactly the members with no safe arguments;
-a polynomial-time function need not be a member at every split of its arguments into normal and
-safe ones (by Lemma 4.1 the output length of a member exceeds its maximum safe input length by at
-most a polynomial in its normal input lengths, so squaring has no member with one safe and no
-normal argument).
+(Theorem 3.3). So the polynomial-time functions are exactly the members with no safe arguments.
+
+Derived from Lemma 4.1, not stated in the source: a polynomial-time function need not be a member
+at every split of its arguments into normal and safe ones. By Lemma 4.1 the output length of a
+member with one safe and no normal argument exceeds its input length by at most a constant, while
+`y²` has at least `2|y| - 1` bits, so squaring has no member with one safe and no normal argument.
 
 Sources: S. Bellantoni and S. Cook, "A new recursion-theoretic characterization of the
 polytime functions", Comput. Complexity 2 (1992) 97–110, doi:10.1007/BF01201998
