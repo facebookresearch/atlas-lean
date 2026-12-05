@@ -76,7 +76,7 @@ their Theorems 42, 43 and 2.
 ## Implementation notes
 
 `potential`, `drift` and `extinctionProbFrom` are undocumented parts of the model. A vertex with
-no neighbour contributes `0` to the potential, by Lean's convention `1 / 0 = 0`; on a connected
+no neighbour contributes `0` to the potential, with 1/0 read as 0; on a connected
 graph this happens only on the graph with one vertex, where the single mutant has fixed already.
 
 The expected change of a function of the mutant set is the sum of
@@ -149,7 +149,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-! ### The potential, the drift and the extinction probability -/
 
--- `φ(S) = ∑_{v ∈ S} 1 / deg v`, with Lean's convention `1 / 0 = 0` for a vertex with no
+-- `φ(S) = ∑_{v ∈ S} 1 / deg v`, with 1/0 read as 0 for a vertex with no
 -- neighbour.
 noncomputable def potential (S : Finset V) : ℝ :=
   ∑ v ∈ S, ((G.degree v : ℕ) : ℝ)⁻¹
@@ -241,8 +241,8 @@ theorem sum_transitionMatrix_mul_sub [Nonempty V] {a b : V → ℝ} (ha : ∀ v,
 /-- **Expected one-step change of the degree potential in the birth-death Moran process.** Let
 `G` be a finite simple graph on a nonempty vertex set `V` of `n` vertices, and let mutants have
 fitness `r > 0` and residents fitness `1`. For a mutant set `S`, let `φ(S) = ∑_{v ∈ S} 1 / deg v`
-(`potential G S`, with `1 / 0 = 0`), and let `Dr(S, V \ S)` (`drift G S (univ \ S)`) be the sum of
-`1 / (deg x · deg y)` over the ordered pairs of adjacent vertices `x ∈ S` and `y ∉ S`. Then, for
+(`potential G S`, with 1/0 read as 0), and let `Dr(S, V \ S)` (`drift G S (univ \ S)`) be the sum
+of `1 / (deg x · deg y)` over the ordered pairs of adjacent vertices `x ∈ S` and `y ∉ S`. Then, for
 the transition matrix `P = BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1)`, the
 expected change of `φ` in one step from `S` is
 `∑_T P(S, T) φ(T) - φ(S) = (r - 1) / (n + (r - 1) |S|) · Dr(S, V \ S)`, where
@@ -250,9 +250,9 @@ expected change of `φ` in one step from `S` is
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process
 and algorithmic consequences", Random Structures Algorithms 56 (2020) 597–647, arXiv:1804.02293v4,
-Definitions 6 and 7 and the proof of Lemma 8, for `r > 1` on connected graphs with at least two
-vertices; the identity for `0 < r ≤ 1` and on every graph with a nonempty vertex set is derived
-here. -/
+Definitions 6 and 7 and the proof of Lemma 8. The source's version: the same identity for
+`r > 1` on a connected graph with at least two vertices. The identity for `0 < r ≤ 1` and on
+every graph with a nonempty vertex set is derived here. -/
 theorem sum_transitionMatrix_mul_potential [Nonempty V] {r : ℝ} (hr : 0 < r) (S : Finset V) :
     ∑ T, transitionMatrix G (fun _ => r) (fun _ => 1) S T * potential G T - potential G S =
       (r - 1) / (Fintype.card V + (r - 1) * #S) * drift G S (univ \ S) := by
@@ -276,16 +276,16 @@ theorem sum_transitionMatrix_mul_potential [Nonempty V] {r : ℝ} (hr : 0 < r) (
 /-- **Drift of the degree potential in the birth-death Moran process for `r ≥ 1`.** Let `G` be a
 finite simple graph on a nonempty vertex set `V` of `n` vertices, and let mutants have fitness
 `r ≥ 1` and residents fitness `1`. For a mutant set `S`, let `φ(S) = ∑_{v ∈ S} 1 / deg v`
-(`potential G S`, with `1 / 0 = 0`), and let `Dr(S, V \ S)` (`drift G S (univ \ S)`) be the sum of
-`1 / (deg x · deg y)` over the ordered pairs of adjacent vertices `x ∈ S` and `y ∉ S`. Then, for
+(`potential G S`, with 1/0 read as 0), and let `Dr(S, V \ S)` (`drift G S (univ \ S)`) be the sum
+of `1 / (deg x · deg y)` over the ordered pairs of adjacent vertices `x ∈ S` and `y ∉ S`. Then, for
 the transition matrix `P = BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1)`, the
 expected change of `φ` in one step from `S` is at least `(r - 1) / (r n)` times the drift:
 `(r - 1) / (r n) · Dr(S, V \ S) ≤ ∑_T P(S, T) φ(T) - φ(S)`.
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process
 and algorithmic consequences", Random Structures Algorithms 56 (2020) 597–647, arXiv:1804.02293v4,
-Lemma 8, for `r > 1` on connected graphs with at least two vertices; the statement for `r ≥ 1` on
-every graph with a nonempty vertex set is derived here. -/
+Lemma 8. The source's version: the same bound for `r > 1` on a connected graph with at least two
+vertices. The statement for `r ≥ 1` on every graph with a nonempty vertex set is derived here. -/
 theorem sub_one_div_mul_drift_le [Nonempty V] {r : ℝ} (hr : 1 ≤ r) (S : Finset V) :
     (r - 1) / (r * Fintype.card V) * drift G S (univ \ S) ≤
       ∑ T, transitionMatrix G (fun _ => r) (fun _ => 1) S T * potential G T - potential G S := by
@@ -479,7 +479,8 @@ single mutant placed at a uniformly random vertex fixes with probability at leas
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process
 and algorithmic consequences", Random Structures Algorithms 56 (2020) 597–647, arXiv:1804.02293v4,
-Section 1.4, for `r > 1`; the case `r = 1` is `fixationProb_one`. -/
+Section 1.4. The source's version: the same bound for `r > 1`. The case `r = 1` is
+`fixationProb_one`. -/
 theorem inv_card_le_fixationProb (hG : G.Connected) {r : ℝ} (hr : 1 ≤ r) :
     1 / Fintype.card V ≤ fixationProb G (fun _ => r) (fun _ => 1) := by
   have : Nonempty V := hG.nonempty
@@ -507,7 +508,8 @@ single mutant placed at a uniformly random vertex fixes with probability at most
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process
 and algorithmic consequences", Random Structures Algorithms 56 (2020) 597–647, arXiv:1804.02293v4,
-Section 1.4, for `r < 1`; the case `r = 1` is `fixationProb_one`. -/
+Section 1.4. The source's version: the same bound for `r < 1`. The case `r = 1` is
+`fixationProb_one`. -/
 theorem fixationProb_le_inv_card (hG : G.Connected) {r : ℝ} (hr0 : 0 < r) (hr : r ≤ 1) :
     fixationProb G (fun _ => r) (fun _ => 1) ≤ 1 / Fintype.card V := by
   have : Nonempty V := hG.nonempty
@@ -599,7 +601,7 @@ For a finite simple graph `G` on a vertex set `V` of `n` vertices and `r > 0`, w
 the probability that a mutant of fitness `r` placed at `v`, among residents of fitness `1`, takes
 over `V`; and, for a mutant set `S`, write `extinctionProbFrom G (fun _ => r) (fun _ => 1) S` for
 the limit as `m → ∞` of the probability that no mutant is left after `m` steps from `S`.
-Logarithms are natural, and the vertex sets range over the types of one universe. Suppose that
+Logarithms are natural. Suppose that
 
 1. for every `0 < r' < 1` there are `C > 0` and `N ∈ ℕ` such that, for every connected `G` with
    `n ≥ N` and every mutant set `S` with `|S| ≤ 1`, the mutants of fitness `r'` started from `S`
