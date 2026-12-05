@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import CSLibExt.Algorithms.Lean.MDP.MarkovRewardProcess
 import Domains.Biology.Ecology.TwoStateStochasticGame
 import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 import Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
@@ -27,7 +28,9 @@ import Mathlib.Tactic.Ring
   stationary distributions, so the excluded transition vector cannot be allowed.
 * With `q = 0` the second state is absorbing alone, and the stationary distribution is still
   unique.
-* For `δ = 0` the discounted occupation vector is the first round's distribution.
+* For `δ = 0` the discounted occupation vector is the first round's distribution, and from a point
+  mass at an outcome it is the discounted state visitation `visitation` of CSLibExt's Markov
+  reward processes.
 * With `q ≡ 1` the outcomes in `s₁` follow the four-state chain `markovMatrix` of the iterated
   prisoner's dilemma, and for no-information strategies the actions follow it in every state;
   with `b₁ = b₂ = b` the payoff is the donation-game payoff of the action marginal.
@@ -35,7 +38,7 @@ import Mathlib.Tactic.Ring
 
 namespace DomainsTest.Biology.Ecology.TwoStateStochasticGame
 
-open Matrix Set Domains.Biology.Ecology.TwoStateStochasticGame
+open Filter Matrix Set Topology Domains.Biology.Ecology.TwoStateStochasticGame
 open WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 /- From `(s₂, C, D)` to `(s₁, D, C)`: `x = q²_CD`, player 1 defects in `s₁` after `CD`
@@ -125,6 +128,21 @@ example : (stochasticMatrix tsgZero_mem_Icc tsgHalf_mem_Icc tsgHalf_mem_Icc).IsS
 example (v₀ : Fin 8 → ℝ) (q : Fin 6 → ℝ) (p p' : Fin 8 → ℝ) :
     discountedVector 0 v₀ q p p' = v₀ := by
   simp [discountedVector]
+
+/- From a point mass at the outcome `ω₀`, the discounted occupation vector is the discounted state
+visitation `(1 - δ) ∑ₜ δᵗ (M ^ t) ω₀ ω` of CSLibExt's Markov reward processes. -/
+example {q : Fin 6 → ℝ} {p p' : Fin 8 → ℝ} (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
+    (hp : ∀ k, p k ∈ Icc (0 : ℝ) 1) (hp' : ∀ k, p' k ∈ Icc (0 : ℝ) 1) {δ : ℝ} (hδ₀ : 0 ≤ δ)
+    (hδ₁ : δ < 1) (ω₀ ω : Fin 8) :
+    discountedVector δ (Pi.single ω₀ 1) q p p' ω =
+      Cslib.Algorithms.Lean.MarkovDecision.Simplex.visitation
+        (transitionMatrix_mem_rowStochastic hq hp hp') hδ₀ hδ₁ ω₀ ω := by
+  have h := ((stationary_and_discounted_payoffs 0 0 0 hq hp hp').2.2 δ hδ₀ hδ₁
+    (Pi.single ω₀ 1)).1
+  refine tendsto_nhds_unique (((Pi.hasSum.1 h) ω).tendsto_sum_nat.congr fun n => ?_)
+    (Cslib.Algorithms.Lean.MarkovDecision.Simplex.tendsto_visitation
+      (transitionMatrix_mem_rowStochastic hq hp hp') hδ₀ hδ₁ ω₀ ω)
+  simp [Finset.mul_sum, smul_pow]
 
 /- With `q ≡ 1`, the outcomes in `s₁` follow the iterated prisoner's dilemma chain of the
 restrictions of `p` and `p'` to `s₁`, and no outcome of `s₂` follows any outcome. -/
