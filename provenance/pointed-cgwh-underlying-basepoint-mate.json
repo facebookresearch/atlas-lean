@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointMate.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointMateClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19564",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "G. M. Kelly and R. Street, Review of the elements of 2-categories, Lecture Notes in Mathematics 420, Section 2.2.",
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses Mathlib's mates correspondence for the two underlying free pointed space adjunctions.",
+  "proof_scope": "For pointed CGWH spaces: the left square relating the actual and iterated/horn underlying free pointed space left adjoints through the underlying enriched comparison, with identity components; the right comparison with identity components, whose naturality is the agreement of the two inverse equivalences on maps; the right comparison as the mate of the left square under the two adjunctions; the unit and counit mate equations. No enriched adjunction is asserted.",
+  "validation": "One production module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on #19564 with the four preceding transport and adjunction patches. Ten declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
