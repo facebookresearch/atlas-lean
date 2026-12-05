@@ -18,7 +18,9 @@ Each type $\theta_i$ considers deviating to $c^*_i(\theta_i, \varphi_{-i})$ for 
 
 ## Depends on
 
-- [Bayesian cost game with independent finite types](bayesian-cost-game-with-independent-finite-types.md)
+- [Bayesian cost game with independent finite types](../independent-bayesian-cost-game.md)
+- [Ex-post social cost](../social-cost.md)
+- [Pure Bayes–Nash equilibrium](../is-pure-bayes-nash.md)
 - [Smooth game](../../no-regret-dynamics/is-smooth.md)
 
 ## Proof depends on
