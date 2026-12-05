@@ -13,11 +13,12 @@ public import Domains.Biology.ComputationalBiology.TreeDietSeparation
 /-!
 # Tree-diets and valid colorings
 
-Let `T` be a rooted tree of bags (`RootedBagTree`) whose bags containing each vertex are
-connected (`IsConnectedOccurrences`). Marchand, Ponty and Bulteau show that their coloring
-formulation describes the tree-diets of `T` exactly (Proposition 1): keeping the green occurrences
-of a valid coloring (`IsValidColoring`, the rules (R1)–(R4)) gives a tree-diet, and every tree-diet
-arises in this way, so `d`-tree-diets and `d`-diet-valid colorings lose the same sets of edges.
+Marchand, Ponty and Bulteau show that their coloring formulation describes the tree-diets of a
+tree-decomposition exactly (Proposition 1). Here the rooted tree of bags `T` (`RootedBagTree`)
+only needs its bags containing each vertex to be connected (`IsConnectedOccurrences`): keeping the
+green occurrences of a valid coloring of `T` (`IsValidColoring`, the rules (R1)–(R4)) gives a
+tree-diet of `T`, and every tree-diet of `T` arises in this way, so for every graph `G` the
+`d`-tree-diets and the `d`-diet-valid colorings of `T` lose the same sets of edges of `G`.
 
 ## Main results
 
@@ -37,14 +38,15 @@ tree-diet (`IsValidColoring.isTreeDiet_greenBag`), as its green occurrences are 
 The valid coloring built from a tree-diet `b` follows the source. A vertex `v` is green at the
 nodes `i` with `v ∈ b i`. If `b` keeps some occurrence of `v`, then `v` is orange on the path from
 its top occurrence in `T` down to its top occurrence in `b`, the latter excluded, and red at its
-other occurrences. If `b` keeps no occurrence of `v`, the source colors every occurrence of `v`
-red, which (R1) forbids at the top occurrence; here `v` is then orange on the path from its top
-occurrence down to its occurrence at the largest node, which has no child containing `v`, and red
-at its other occurrences. Both cases are one rule: `v` is orange at a node `i` with `v ∉ b i`
-exactly when a target node `τ v` lies in the subtree of `i`, where `τ v` is a node with
-`v ∈ b (τ v)` if there is one, and otherwise the largest node whose bag contains `v`. The rules
-(R1)–(R4) then follow from the connectedness of the occurrences of `v` in `T` and in `b`: every
-bag on the tree path between two bags containing `v` contains `v`.
+other occurrences. If `b` keeps no occurrence of `v`, the source's construction colors every
+occurrence of `v` red, which (R1) forbids at the top occurrence; here `v` is then orange on the
+path from its top occurrence down to its occurrence at the node with the largest number, whose
+children (numbered after it) do not contain `v`, and red at its other occurrences. Both cases are
+one rule: `v` is orange at a node `i` with `v ∉ b i` exactly when a target node `τ v` lies in the
+subtree of `i`, where `τ v` is a node with `v ∈ b (τ v)` if there is one, and otherwise the node
+with the largest number whose bag contains `v`. The rules (R1)–(R4) then follow from the
+connectedness of the occurrences of `v` in `T` and in `b`: every bag on the tree path between two
+bags containing `v` contains `v`.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
@@ -179,8 +181,8 @@ variable [DecidableEq V] {T : RootedBagTree V}
 whose bags containing each vertex are connected, and let `b` be a tree-diet of `T`. Then there is
 a valid coloring `col` of `T` whose green part is `b`: `greenBag col i = b i` at every node `i`.
 
-Marchand, Ponty and Bulteau build such a coloring from a `d`-tree-diet of a tree-decomposition of
-a graph `G`, as a valid coloring losing the same edges of `G`.
+Marchand, Ponty and Bulteau state this for a `d`-tree-diet of a tree-decomposition of a graph
+`G`, in the form of a valid coloring losing the same edges of `G`.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
@@ -189,8 +191,8 @@ tree-diet). -/
 theorem IsTreeDiet.exists_isValidColoring_greenBag_eq (hT : T.IsConnectedOccurrences)
     {b : Fin (T.n + 1) → Finset V} (hb : T.IsTreeDiet b) :
     ∃ col, T.IsValidColoring col ∧ T.greenBag col = b := by
-  -- A target node for each vertex: a node keeping it if there is one, and otherwise the largest
-  -- node whose bag contains it.
+  -- A target node for each vertex: a node keeping it if there is one, and otherwise the node with
+  -- the largest number whose bag contains it.
   have hτ : ∀ v : V, ∃ t : Fin (T.n + 1), ((∃ k, v ∈ T.bag k) → v ∈ T.bag t) ∧
       ((∃ k, v ∈ b k) → v ∈ b t) ∧ ((∀ k, v ∉ b k) → ∀ j, v ∈ T.bag j → j ≤ t) := by
     intro v
@@ -225,15 +227,17 @@ theorem IsTreeDiet.exists_isValidColoring_greenBag_eq (hT : T.IsConnectedOccurre
     by_cases hvb : v ∈ b j
     · exact Or.inl ((hg j v).2 hvb)
     · exact Or.inr ((ho j v).2 ⟨hvb, hT.mem_subtree_of_mem (hτbag v ⟨j, hv⟩) hv htop⟩)
-  · -- (R2): below a kept occurrence of `v`, `τ v` is kept, so `v` is kept on the way to it.
+  · -- (R2): if the parent of `j` keeps `v`, so does `τ v`, and `j` keeps `v` when `τ v` lies in
+    -- its subtree; so `v` is green or red at `j`.
     intro _ v _ _ hgp
     rw [hg] at hgp
     by_cases hvb : v ∈ b j
     · exact Or.inl ((hg j v).2 hvb)
     · refine Or.inr ((hr j v).2 ⟨hvb, fun hτj => hvb ?_⟩)
       exact hb.2.mem_of_mem_subtree (hτb v ⟨_, hgp⟩) hgp hτj (T.mem_subtree_parent j)
-  · -- (R3): below an occurrence of `v` that is red, `τ v` is outside the subtree, and a kept
-    -- occurrence with a parent that does not keep `v` would have `τ v` in its subtree.
+  · -- (R3): if `v` is red at the parent of `j`, then `τ v` lies outside the parent's subtree,
+    -- hence outside that of `j`; and if `j` kept `v` while its parent does not, `τ v` would lie in
+    -- the subtree of `j`.
     intro _ v _ _ hrp
     obtain ⟨hvbp, hτp⟩ := (hr _ v).1 hrp
     refine (hr j v).2 ⟨fun hvb => hτp ?_, fun hτj => hτp ?_⟩
