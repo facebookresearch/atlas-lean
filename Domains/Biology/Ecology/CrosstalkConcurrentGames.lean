@@ -31,14 +31,14 @@ previous co-player at time `t`. In a steady state the source takes `z i` to be
 For real weights with `w i j = w j i ≥ 0` and `w i i = 0`, the theorem
 `crosstalk_stationary_cooperation` states that the steady states are exactly the solutions of the
 inhomogeneous linear system of the source's Eq. (2), one equation for each ordered pair `i ≠ j`
-with `w i j > 0` (`SolvesCrosstalkSystem`), that the states of pairs with `w i j = 0` never
-change and never enter that system, and that the system has `N (N - 1)` equations exactly when
-`w i j > 0` for all `i ≠ j`.
+with `w i j > 0` (`SolvesCrosstalkSystem`), that the entries `y i j` with `w i j = 0` never
+change under the recursion and never enter that system, and that the system has `N (N - 1)`
+equations exactly when `w i j > 0` for all `i ≠ j`.
 
 ## Main definitions
 
 * `averageState w y i`: the average of player `i`'s states `y i k` with weights `w i k`, as
-  Mathlib's center of mass `Finset.univ.centerMass (w i) (y i)`.
+  Mathlib's center of mass `Finset.univ.centerMass (w i) (y i)` (`0` when `∑ l, w i l = 0`).
 * `crosstalkStep w γ p q y z`: one step of the crosstalk recursion, the source's Eq. (1).
 * `SolvesCrosstalkSystem w γ p q y`: the states `y` solve the linear system of the source's
   Eq. (2), for the ordered pairs `i ≠ j` with `w i j > 0`.
@@ -49,10 +49,6 @@ change and never enter that system, and that the system has `N (N - 1)` equation
   a state is a steady state of the recursion exactly when it solves the linear system; the
   recursion leaves `y i j` unchanged when `w i j = 0`; changing such entries changes neither
   property; and the system has `N (N - 1)` equations exactly when `w i j > 0` for all `i ≠ j`.
-
-Supporting public results: `averageState_eq_sum` (the source's form of the average state),
-`crosstalkStep_eq_self_iff` (the fixed-point equation of one entry), `crosstalkStep_of_eq_zero`,
-`averageState_congr` and `solvesCrosstalkSystem_congr`.
 
 ## Implementation notes
 
@@ -66,6 +62,11 @@ All parameters are real, and the main theorem assumes only `w i j = w j i ≥ 0`
 neither `∑_{i<j} w i j = 1`, nor `∑ l, w i l > 0`, nor `p i, q i, γ ∈ [0, 1]`. For such weights,
 whenever an average state `averageState w y j` enters an equation of the system, `w i j > 0` for
 some `i`, so `∑ l, w j l ≥ w j i > 0` and the average is a genuine weighted average.
+
+Supporting public results: `averageState_eq_sum` (the source's form of the average state),
+`crosstalkStep_eq_self_iff` (the fixed-point equation of one entry), `crosstalkStep_of_eq_zero`,
+`averageState_congr` (from Mathlib's `Finset.centerMass_congr_fun`) and
+`solvesCrosstalkSystem_congr`.
 
 ## References
 
@@ -101,9 +102,9 @@ noncomputable def averageState (w y : Fin N → Fin N → ℝ) (i : Fin N) : ℝ
   univ.centerMass (w i) (y i)
 
 /-- **Crosstalk recursion for the states of concurrent repeated games.** For real weights `w i j`,
-a real crosstalk rate `γ`, real numbers `p i` and `q i` (the reactive strategy of player `i`),
-real states `y i j` and real previous co-player states `z i` of `N` players, the next state of
-player `i` towards player `j` is
+a real crosstalk rate `γ`, real numbers `p i` and `q i` (the parameters of player `i`'s reactive
+strategy), real states `y i j` and real previous co-player states `z i` of `N` players, the next
+state of player `i` towards player `j` is
 `(1 - w i j) y i j + w i j c i j`, where
 `c i j = (1 - γ) (y j i p i + (1 - y j i) q i) + γ (z j p i + (1 - z j) q i)`.
 
@@ -121,8 +122,8 @@ def crosstalkStep (w : Fin N → Fin N → ℝ) (γ : ℝ) (p q : Fin N → ℝ)
     γ * w i j * (z j * p i + (1 - z j) * q i)
 
 /-- **Linear system of the crosstalk model.** For real weights `w i j`, a real crosstalk rate `γ`
-and real numbers `p i` and `q i` (the reactive strategy of player `i`) of `N` players, real states
-`y i j` solve the linear system of the crosstalk model when
+and real numbers `p i` and `q i` (the parameters of player `i`'s reactive strategy) of `N`
+players, real states `y i j` solve the linear system of the crosstalk model when
 `y i j - (1 - γ) (p i - q i) y j i - γ (p i - q i) ȳ j = q i`
 for every ordered pair `i ≠ j` with `w i j > 0`, where `ȳ j = averageState w y j`. There is one
 equation for each such pair, and none for `i = j` or for a pair with `w i j ≤ 0`.
@@ -162,19 +163,16 @@ theorem crosstalkStep_eq_self_iff (y : Fin N → Fin N → ℝ) (z : Fin N → �
   rw [← sub_eq_zero, h, mul_eq_zero, sub_eq_zero]
   exact or_congr_right eq_comm
 
-/- If `w i j = 0`, the recursion leaves the state of `i` towards `j` unchanged. -/
+/- If `w i j = 0`, the recursion leaves the entry `y i j` unchanged. -/
 theorem crosstalkStep_of_eq_zero {i j : Fin N} (hij : w i j = 0) (y : Fin N → Fin N → ℝ)
     (z : Fin N → ℝ) : crosstalkStep w γ p q y z i j = y i j :=
   (crosstalkStep_eq_self_iff y z i j).2 (Or.inl hij)
 
-/- The average state of player `i` depends only on the states `y i k` with `w i k ≠ 0`. -/
+/- The average state of player `i` depends only on the states `y i k` with `w i k ≠ 0`, by
+Mathlib's `Finset.centerMass_congr_fun`. -/
 theorem averageState_congr {y y' : Fin N → Fin N → ℝ} {i : Fin N}
-    (h : ∀ k, w i k ≠ 0 → y i k = y' i k) : averageState w y i = averageState w y' i := by
-  rw [averageState_eq_sum, averageState_eq_sum]
-  refine sum_congr rfl fun k _ => ?_
-  by_cases hk : w i k = 0
-  · simp [hk]
-  · rw [h k hk]
+    (h : ∀ k, w i k ≠ 0 → y i k = y' i k) : averageState w y i = averageState w y' i :=
+  centerMass_congr_fun fun k _ hk => h k hk
 
 /- For symmetric weights, the linear system depends only on the states `y i j` with
 `w i j ≠ 0`. -/
@@ -204,7 +202,7 @@ recursion `crosstalkStep` with each previous co-player state `z i` equal to the 
 2. if `w i j = 0`, the recursion leaves `y i j` unchanged, whatever the states `y` and the
    previous co-player states `z`;
 3. two states that agree at every pair with `w i j ≠ 0` are both steady states or neither: every
-   value of a state `y i j` with `w i j = 0` is stationary;
+   value of an entry `y i j` with `w i j = 0` is stationary;
 4. two such states both solve the linear system or neither: such `y i j` never enter it;
 5. the number of ordered pairs `i ≠ j` with `w i j > 0`, which is the number of equations of the
    system, is `N (N - 1)` exactly when `w i j > 0` for all `i ≠ j`.
