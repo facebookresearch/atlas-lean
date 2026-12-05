@@ -4,17 +4,20 @@ For a simplicial complex or simplicial set K, integration of compatible rational
 
 ## Proof sketch
 
-Polynomial forms on a simplex have cohomology Q in degree zero and admit compatible extensions from faces. Induction over simplices and the relative cohomology exact sequences compare forms with simplicial cochains; integration induces the normalized cohomology isomorphism. The multiplicative comparison agrees with cup product in cohomology.
+For every simplicial set, polynomial forms and unrestricted simplicial cochains embed by their units into the common simplex cochain-algebra system Ω⊗C. Boundary extension and the full global-section comparison show that both embeddings are quasi-isomorphisms. Integration gives a cochain retraction of the cochain embedding, so its induced cohomology map is the composition of the two algebra isomorphisms. Integration itself is generally not an algebra morphism. The characteristic-simplex comparison identifies simplicial and ordinary cohomology of |K| by the actual natural map, preserving the product. The ordered-complex comparison gives the same result for every simplicial complex.
 
 ## Depends on
 
-- [Sullivan’s polynomial differential forms](sullivan-polynomial-forms.md)
-- [Geometric realization of a simplicial set](../../../simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/classical-space-models/geometric-realization.md)
+- [Sullivan’s polynomial forms](sullivan-polynomial-forms.md)
+- [Geometric realization](../../../simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/classical-space-models/geometric-realization.md)
 
 ## Proof depends on
 
-- [The homology sequence of a pair with coefficients](../../homology-cohomology/singular-homology/homology-exact-sequences/homology-les-pair-coefficients.md)
+- [The full simplicial de Rham comparison](sullivan-model-constructions/polynomial-forms-and-realization/tensor-and-comparison/all-simplicial-polynomial-de-rham.md)
+- [The cohomology of simplicial realization](sullivan-model-constructions/polynomial-forms-and-realization/tensor-and-comparison/simplicial-realization-cochain-comparison.md)
+- [Ordered-complex form and realization comparison](sullivan-model-constructions/polynomial-forms-and-realization/geometric-comparison/ordered-complex-form-realization-comparison.md)
 
 ## Sources
 
-- Dennis Sullivan, Infinitesimal computations in topology, Publications Mathématiques de l’IHÉS 47 (1977), 269–331 — [source edition](https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf), §7, simplicial differential forms and the polynomial de Rham comparison, pp. 297–300.
+- Dennis Sullivan, *Infinitesimal computations in topology*, IHÉS 47 (1977), 269–331 — [published source](https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf), §§7–8, pp296–303.
+- Stephen Halperin, *Lectures on minimal models*, Mémoires de la SMF (N.S.) 9–10 (1983) — [published source](https://smf.emath.fr/system/files/filepdf/MSMF_1983_2_9-10__1_0_0.pdf), §§12.19–12.42, 13.1–13.12 and Theorem14.18, pp153–186.

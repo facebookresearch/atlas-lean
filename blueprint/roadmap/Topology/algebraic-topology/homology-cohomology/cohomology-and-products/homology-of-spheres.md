@@ -12,7 +12,7 @@ Use the CW structure with one vertex and one n-cell when n≥1, or the two verti
 
 ## Proof depends on
 
-- [Cellular chains compute singular homology](../cellular-homology.md)
+- [Cellular chains compute singular homology](../cellular-homology-with-coefficients/cellular-homology.md)
 
 ## Sources
 

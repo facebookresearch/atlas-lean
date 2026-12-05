@@ -14,7 +14,6 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Excision in relative singular homology](excision.md)
 - [The singular homology Mayer–Vietoris sequence](mayer-vietoris.md)
 - [The cellular chain complex of a CW complex](cellular-chain-complex.md)
-- [Cellular chains compute singular homology](cellular-homology.md)
 - [The cup product in singular cohomology](cup-product.md)
 - [Graded commutativity of the cup product](cup-product-graded-commutativity.md)
 - [Local cross products of integral cohomology generators](local-cohomology-product-of-generators.md)
@@ -31,3 +30,5 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 
 
 - [Cohomology and products](cohomology-and-products/README.md)
+
+- [Cellular homology with coefficients](cellular-homology-with-coefficients/README.md)
