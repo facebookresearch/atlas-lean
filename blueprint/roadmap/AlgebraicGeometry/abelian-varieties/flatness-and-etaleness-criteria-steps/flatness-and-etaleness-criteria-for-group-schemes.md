@@ -69,11 +69,19 @@ Its other inputs are listed under Expansion.
 A good expansion has a page for the relative clause of item 2: for a flat morphism $f \colon X \to
 Y$ over $S$ of schemes locally of finite presentation over $S$, that $f$ is étale at a point $x$ of
 a fibre $X_s$ if and only if $f_s \colon X_s \to Y_s$ is, cited to a source that states this form.
+The Stacks project, version of 14 July 2026, commit
+[`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac),
+Morphisms, Lemma 29.37.17, Tag 0476, states it for every base change: if $f$ is flat and locally of
+finite presentation, the open set of points where a base change of $f$ is étale is the inverse image
+of the open set of points where $f$ is étale; $f_s$ is the base change of $f$ along $Y_s \to Y$.
 It also has pages for the general forms of the last two sentences of item 3: for a
 homomorphism $f \colon G \to H$ of smooth group schemes of finite type over a field $k$, that $f$ is
-étale if and only if $df_e$ is an isomorphism, from the criterion for étaleness at a $k$-rational
-point through the map on tangent spaces (the Stacks project, Varieties, Section 33.16, Tag 0B28)
-and translations after base change to an algebraic closure; and, for morphisms
+étale if and only if $df_e$ is an isomorphism, from translations after base change to an algebraic
+closure and, under flatness, from two criteria at a point: a morphism is étale at a point if and
+only if it is flat and G-unramified there (Morphisms, Lemma 29.37.16, Tag 02GV), and a morphism of
+schemes locally of finite type over a base is unramified at a point $x$ with
+$\kappa(f(x)) = \kappa(x)$ if and only if its map of tangent spaces at $x$ is injective (Varieties,
+Lemma 33.16.8, Tag 0B2G); and, for morphisms
 $\alpha, \beta \colon G \to H$ of $k$-schemes preserving the identity, that
 $d(\alpha \beta)_e = d\alpha_e + d\beta_e$, through the decomposition
 $T_{(e, e)}(H \times_k H) = T_e H \oplus T_e H$ (Lemma 33.16.7, Tag 0BEB), on which the
