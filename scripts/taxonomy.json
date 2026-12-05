@@ -22791,6 +22791,7 @@
   "WantedExt/Biology/StatisticalGenetics/HendersonInverseWanted": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "WantedExt/Biology/StatisticalGenetics/PearsonAitkenLawleySelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/StatisticalGenetics/PopulationAttributableFractionWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
+  "WantedExt/Biology/TreeChildNetworkGrowthWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/Ecology/BoundaryESSStabilityWanted": {"to": "Biology/population-dynamics", "title": "Stability of boundary evolutionarily stable strategies"},
   "WantedExt/Biology/Ecology/CohenBetHedgingWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
