@@ -14,9 +14,13 @@ import Domains.Biology.Dynamics.AlleeFearCompetition
 `dynamics_equilibria_bifurcations`.
 
 * The source's parameters `a = 1/10`, `b = 3/10`, `p = 1/5`, `q = 3/5`, `c = 3/10` (its Fig. 3(a)):
-  `Δ > 0` and `2 A₁ + A₂ > 0`, so there are exactly two interior equilibria.
-* For the same `a`, `c`, `p`, the critical fear coefficient is `q⋆ = 3129/2632` (the source's
-  `q = 1.188829787` of Fig. 3(f)); at `q = 2 > q⋆` there is no interior equilibrium.
+  `Δ > 0` and `2 A₁ + A₂ > 0`, so there are exactly two interior equilibria, the smaller a saddle
+  and the larger a stable node.
+* For the same `a`, `c`, `p`, the critical fear coefficient is `q⋆ = 447/376` (the source's
+  `q = 1.188829787` of Fig. 3(f)); at `q = q⋆` there is exactly one interior equilibrium, and at
+  `q = 2 > q⋆` there is none.
+* `c = 3 > 1 + 1 / q = 8/3` (with `a = 1/10`, `p = 1/5`, `q = 3/5`), outside the source's range
+  `c ≤ 1 + 1 / q`: still `Δ > 0` and exactly one interior equilibrium, a saddle.
 * `c = 1`, `a = 9/10`, `p = 1/5` (so `a + p ≥ 1`): no interior equilibrium, for every `b, q > 0`.
 * `c = 13/10 > 1`: the equilibrium `(1, 0)` is a stable node; `c = 3/10 < 1`: a saddle.
 * Positivity and the bound `x ≤ max (x 0) 1` for a forward solution with positive data, and the
@@ -41,14 +45,62 @@ example : (interiorEquilibria (1 / 10) (3 / 10) (3 / 10) (1 / 5) (3 / 5)).ncard 
   intro h
   exact hlt.ne (Prod.mk.inj h).1
 
+/-- At the parameters of Fig. 3(a) the smaller interior equilibrium is a saddle and the larger a
+stable node. -/
+example :
+    linearType (jacobian (1 / 10) (3 / 10) (3 / 10) (1 / 5) (3 / 5)
+        (rootLow (1 / 10) (3 / 10) (1 / 5) (3 / 5))
+        (1 - 3 / 10 * rootLow (1 / 10) (3 / 10) (1 / 5) (3 / 5))).trace
+      (jacobian (1 / 10) (3 / 10) (3 / 10) (1 / 5) (3 / 5)
+        (rootLow (1 / 10) (3 / 10) (1 / 5) (3 / 5))
+        (1 - 3 / 10 * rootLow (1 / 10) (3 / 10) (1 / 5) (3 / 5))).det = .saddle ∧
+    linearType (jacobian (1 / 10) (3 / 10) (3 / 10) (1 / 5) (3 / 5)
+        (rootHigh (1 / 10) (3 / 10) (1 / 5) (3 / 5))
+        (1 - 3 / 10 * rootHigh (1 / 10) (3 / 10) (1 / 5) (3 / 5))).trace
+      (jacobian (1 / 10) (3 / 10) (3 / 10) (1 / 5) (3 / 5)
+        (rootHigh (1 / 10) (3 / 10) (1 / 5) (3 / 5))
+        (1 - 3 / 10 * rootHigh (1 / 10) (3 / 10) (1 / 5) (3 / 5))).det = .stableNode := by
+  obtain ⟨-, -, h3, -, h4, -⟩ := dynamics_equilibria_bifurcations (a := 1 / 10) (b := 3 / 10)
+    (p := 1 / 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hΔ : 0 < disc (1 / 10) (3 / 10) (1 / 5) (3 / 5) := by
+    norm_num [disc, discrim, quadA, quadB, quadC]
+  obtain ⟨-, hset⟩ := (h3 (3 / 10) (3 / 5) (by norm_num) (by norm_num)).1 hΔ
+    (by norm_num [quadA, quadB]) (by norm_num)
+  have hint := ((h4 (3 / 10) (3 / 5) (by norm_num) (by norm_num)).2.2.2.2.2.2.2)
+  constructor
+  · exact (hint _ (by rw [hset]; exact mem_insert _ _)).1 rfl hΔ
+  · exact (hint _ (by rw [hset]; exact mem_insert_of_mem _ rfl)).2.1 rfl hΔ
+
 /-- The critical fear coefficient for `a = 1/10`, `c = 3/10`, `p = 1/5`. -/
-example : qStar (1 / 10) (3 / 10) (1 / 5) = 3129 / 2632 := by norm_num [qStar]
+example : qStar (1 / 10) (3 / 10) (1 / 5) = 447 / 376 := by norm_num [qStar]
+
+/-- At `q = q⋆` (Fig. 3(f)) the two interior equilibria have merged into one. -/
+example : (interiorEquilibria (1 / 10) (3 / 10) (3 / 10) (1 / 5) (447 / 376)).ncard = 1 := by
+  obtain ⟨-, -, -, -, -, -, h6⟩ := dynamics_equilibria_bifurcations (a := 1 / 10) (b := 3 / 10)
+    (p := 1 / 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact (h6 (3 / 10) (by norm_num) (by norm_num)).2.2.2.1 (447 / 376) (by norm_num)
+    (by norm_num [qStar]) (by norm_num [quadA, quadB])
 
 /-- Past `q⋆` there is no interior equilibrium. -/
 example : interiorEquilibria (1 / 10) (3 / 10) (3 / 10) (1 / 5) 2 = ∅ := by
   obtain ⟨-, -, -, -, -, -, h6⟩ := dynamics_equilibria_bifurcations (a := 1 / 10) (b := 3 / 10)
     (p := 1 / 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  exact (h6 (3 / 10) (by norm_num) (by norm_num)).2.2.2.2.1 2 (by norm_num) (by norm_num [qStar])
+  exact (h6 (3 / 10) (by norm_num) (by norm_num)).2.2.2.2.2.1 2 (by norm_num)
+    (by norm_num [qStar])
+
+/-- For `c = 3 > 1 + 1 / q = 8/3`, outside the source's range `c ≤ 1 + 1 / q`, there is still
+exactly one interior equilibrium, and it is a saddle. -/
+example : (interiorEquilibria (1 / 10) (3 / 10) 3 (1 / 5) (3 / 5)).ncard = 1 ∧
+    linearType (jacobian (1 / 10) (3 / 10) 3 (1 / 5) (3 / 5) (rootLow (1 / 10) 3 (1 / 5) (3 / 5))
+        (1 - 3 * rootLow (1 / 10) 3 (1 / 5) (3 / 5))).trace
+      (jacobian (1 / 10) (3 / 10) 3 (1 / 5) (3 / 5) (rootLow (1 / 10) 3 (1 / 5) (3 / 5))
+        (1 - 3 * rootLow (1 / 10) 3 (1 / 5) (3 / 5))).det = .saddle := by
+  obtain ⟨-, -, h3, -, h4, -⟩ := dynamics_equilibria_bifurcations (a := 1 / 10) (b := 3 / 10)
+    (p := 1 / 5) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hΔ, hset⟩ := (h3 3 (3 / 5) (by norm_num) (by norm_num)).2.2 (by norm_num) (by norm_num)
+  refine ⟨by rw [hset, ncard_singleton], ?_⟩
+  exact ((h4 3 (3 / 5) (by norm_num) (by norm_num)).2.2.2.2.2.2.2 _
+    (by rw [hset]; exact mem_singleton _)).1 rfl hΔ
 
 /-- At `c = 1` with `a + p ≥ 1` there is no interior equilibrium. -/
 example (b q : ℝ) (hb : 0 < b) (hq : 0 < q) : interiorEquilibria (9 / 10) b 1 (1 / 5) q = ∅ := by

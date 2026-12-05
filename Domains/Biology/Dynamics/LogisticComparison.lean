@@ -40,7 +40,7 @@ after the one-sided derivatives are extended to two-sided ones with
 
 * S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a Lotka–Volterra
   competition model with both Allee and fear effects*, International Journal of Biomathematics 17
-  (2023), 2350077; arXiv:2303.04919, Lemma 2.2 (the `lim sup` bound for the logistic
+  (2024), no. 8, 2350077; arXiv:2303.04919 v1, Lemma 2.2 (the `lim sup` bound for the logistic
   differential inequality, used there for the proof of Proposition 2.3).
 -/
 
@@ -55,11 +55,11 @@ with `y 0 = y₀`, where at every `t ≥ 0` the function `y` has derivative `y' 
 and `y' t ≤ r (y t) (1 - y t / K)`. Then `y t ≤ logistic r K y₀ t` for every `t ≥ 0`: `y` stays
 below the solution of the logistic equation `x' = r x (1 - x / K)` with `x 0 = y₀`.
 
-Source: derived here, by comparison with the explicit solution. The source's own version is the
-consequence it yields with `tendsto_logistic_atTop`: Lemma 2.2 of S. Chen, F. Chen, V. Srivastava
-and R. D. Parshad, International Journal of Biomathematics 17 (2023), 2350077
-(arXiv:2303.04919), states that `x' ≤ x (a - b x)` with `a, b > 0` and `x(0) > 0` gives
-`lim sup x ≤ a / b`. -/
+Source: derived here, by comparison with the explicit solution. The source's own version is what
+this gives together with the convergence of the logistic solution to `K` for `r > 0`: Lemma 2.2 of
+S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics 17
+(2024), no. 8, 2350077 (numbering as in arXiv:2303.04919 v1), states that `x' ≤ x (a - b x)` with
+`a, b > 0` and `x(0) > 0` gives `lim sup x ≤ a / b`. -/
 theorem le_logistic_of_hasDerivWithinAt {r K y₀ : ℝ} (hr : 0 ≤ r) (hK : 0 < K) (hy₀ : 0 < y₀)
     {y y' : ℝ → ℝ} (hy : ∀ t, 0 ≤ t → HasDerivWithinAt y (y' t) (Ici 0) t)
     (hle : ∀ t, 0 ≤ t → y' t ≤ r * y t * (1 - y t / K)) (h0 : y 0 = y₀) :
