@@ -2250,6 +2250,7 @@
   "WantedExt/Probability/SymmetricGroupRandomWalkShared": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
+  "WantedExt/TheoryOfComputation/BalancedSeparatorTreewidthWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space, tree evaluation and treewidth"},
   "WantedExt/TheoryOfComputation/BinaryGrammarTerminationWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Probabilistic context-free grammars"},
   "WantedExt/TheoryOfComputation/BlumUnion": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "The McCreight–Meyer union theorem"},
   "WantedExt/TheoryOfComputation/BuchiArithmeticDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of Büchi arithmetic"},
