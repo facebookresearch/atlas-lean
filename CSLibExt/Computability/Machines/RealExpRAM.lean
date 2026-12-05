@@ -17,6 +17,11 @@ A finite program acts on real-valued registers, with natural literals, indirect 
 access and branches. A dispatch costs one unit, including `exp` and `halt`. Division uses
 Lean's total real division; indirect addresses must be nonnegative integers. These are
 arithmetic costs, not bit complexity or the cost of approximating a real number.
+
+Blum–Shub–Smale machines (`BSS.Machine` in `CSLibExt.Computability.Machines.BlumShubSmale`)
+have no exponential, and they address the real tape only directly or through separate integer
+index registers, never through a real value. This model has `exp` and reads addresses from
+real words.
 -/
 
 @[expose] public section
@@ -25,8 +30,9 @@ namespace Cslib.Computability.RealExpRAM
 
 /-- Instructions of a unit-cost arithmetic RAM. Operand fields are register addresses;
 indirect reads and writes copy one word or reject a nonintegral or negative address. There
-is no floor instruction returning a rounded real. Branch destinations are
-instruction offsets. `literal` loads a natural number, never a real oracle or function. -/
+is no floor instruction returning a rounded real. Branch destinations are absolute
+instruction indices: `branchLE a b yes no` continues at `yes` if word `a` is at most word `b`,
+else at `no`. `literal` loads a natural number, never a real oracle or function. -/
 inductive Instruction where
   | literal (dst k : ℕ)
   | read (dst addr : ℕ)
