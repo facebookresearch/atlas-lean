@@ -230,22 +230,28 @@ theorem _root_.Matrix.GSVD.contract_angles {K H J I : Type*} [Fintype K] [Fintyp
 /-- Third-order arrays indexed by one row and two matched coordinates. -/
 abbrev Array₃ (K X Y : Type*) := K → X → Y → ℝ
 
-/-- Row-preserving unfolding: `K` rows and `X × Y` columns. -/
+/-- Row-preserving unfolding with `K` rows and `X × Y` columns: entry $(k,(x,y))$ is
+$D_{k,x,y}$. -/
 def rowMode {K X Y : Type*} (D : Array₃ K X Y) : Matrix K (X × Y) ℝ :=
   Matrix.of fun k p => D k p.1 p.2
 
-/-- First column-mode unfolding: `(K × Y)` rows and `X` columns. -/
+/-- First column-mode unfolding with `K × Y` rows and `X` columns: entry $((k,y),x)$ is
+$D_{k,x,y}$. -/
 def xMode {K X Y : Type*} (D : Array₃ K X Y) : Matrix (K × Y) X ℝ :=
   Matrix.of fun p x => D p.1 x p.2
 
-/-- Second column-mode unfolding: `(K × X)` rows and `Y` columns. -/
+/-- Second column-mode unfolding with `K × X` rows and `Y` columns: entry $((k,x),y)$ is
+$D_{k,x,y}$. -/
 def yMode {K X Y : Type*} (D : Array₃ K X Y) : Matrix (K × X) Y ℝ :=
   Matrix.of fun p y => D p.1 p.2 y
 
 /-- Factor data for third-order arrays `A` and `B`: matrix GSVDs `row` of
 `(rowMode A, rowMode B)`, `x` of `(xMode A, xMode B)` and `y` of `(yMode A, yMode B)`, whose
 columns are indexed by `X × Y`, `X` and `Y`, respectively. The row frames $U_i$ come from `row`;
-the common right bases $V_x,V_y$ come from `x` and `y`. No core or reconstruction hypothesis is
+the common right bases $V_x,V_y$ come from `x` and `y`. Thus
+$\mathrm{rowMode}(A)=U_1\operatorname{diag}(\sigma_1)V^T$ and
+$\mathrm{rowMode}(B)=U_2\operatorname{diag}(\sigma_2)V^T$ with the data of `row`, and likewise for
+`x` and `y` with right factors $V_x$ and $V_y$. No core or reconstruction hypothesis is
 supplied. -/
 structure Pair {K H X Y : Type*} [Fintype K] [Fintype H] [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] (A : Array₃ K X Y) (B : Array₃ H X Y) where
@@ -522,11 +528,12 @@ variable {K H : Type*} [Fintype K] [Fintype H]
 variable {A : Matrix K ((j : I) → Fin (d j)) ℝ} {B : Matrix H ((j : I) → Fin (d j)) ℝ}
 
 /-- The coordinate change on all matched indices: `modeProduct` of the matrices $V_i^{-T}$,
-where $V_i$ is the right factor of `g.col i`. -/
+with entry $\prod_i V_i^{-T}(a_i,b_i)$ at $(a,b)$, where $V_i$ is the right factor of
+`g.col i`. -/
 def MultiPair.analysis (g : MultiPair A B) := modeProduct fun i => (g.col i).right.invᵀ
 
-/-- The primal synthesis factor: `modeProduct` of the matrices $V_i^T$, where $V_i$ is the
-right factor of `g.col i`. -/
+/-- The primal synthesis factor: `modeProduct` of the matrices $V_i^T$, with entry
+$\prod_i V_i^T(a_i,b_i)$ at $(a,b)$, where $V_i$ is the right factor of `g.col i`. -/
 def MultiPair.synthesis (g : MultiPair A B) := modeProduct fun i => (g.col i).right.valᵀ
 
 /-- In every finite order `g.analysis * g.synthesis = 1`: the mode product of the matrices
@@ -620,8 +627,10 @@ def singleRow (L : Type*) (n : ℕ) :
 variable {A : Matrix K (Fin n) ℝ} {B : Matrix H (Fin n) ℝ}
 
 /-- Choose compatible factors for a pair of second-order tensors. The sole matched-mode GSVD
-and the row GSVD are both transported from the *same* matrix GSVD. An arbitrary `MultiPair`
-need not make this choice, in particular in a repeated-ratio block. -/
+and the row GSVD are both transported from the *same* matrix GSVD: each has the frames
+$U_i$, weights $\sigma_i$ and right factor $V$ of `g`, with columns relabeled by
+$a\mapsto a(\ast)$ in the row GSVD and rows by $(k,r)\mapsto k$ in the matched-mode GSVD. An
+arbitrary `MultiPair` need not make this choice, in particular in a repeated-ratio block. -/
 def _root_.Matrix.GSVD.toMultiPair (g : Matrix.GSVD A B) :
     MultiPair (d := fun _ : Unit => n) (singleMode A) (singleMode B) where
   row := pullPair g (Equiv.refl K) (Equiv.refl H) (Equiv.funUnique Unit (Fin n))
@@ -629,8 +638,9 @@ def _root_.Matrix.GSVD.toMultiPair (g : Matrix.GSVD A B) :
     cases i
     exact pullPair g (singleRow K n) (singleRow H n) (Equiv.refl (Fin n))
 
-/-- For compatible one-mode factors the analysis map is the inverse transpose of the
-row GSVD's own right factor, after reindexing its one-component tuples. -/
+/-- For compatible one-mode factors the analysis map is $V^{-T}$, where $V$ is the right
+factor of the row GSVD `g.toMultiPair.row`, that is, the right factor of `g` after reindexing
+its one-component tuples. -/
 theorem _root_.Matrix.GSVD.toMultiPair_analysis (g : Matrix.GSVD A B) :
     g.toMultiPair.analysis = g.toMultiPair.row.right.invᵀ := by
   ext i j
@@ -660,13 +670,14 @@ section TwoMatchedModes
 
 variable {d : Fin 2 → ℕ}
 
-/-- The tuple `p` represents the pair `(p 0, p 1)`: mode zero is the first matched
-coordinate and mode one is the second. -/
+/-- The array as a matrix over tuples: entry $(k,p)$ is $A_{k,p_0,p_1}$, so the tuple $p$
+represents the pair $(p_0,p_1)$; mode zero is the first matched coordinate and mode one is the
+second. -/
 def twoMode {K : Type*} (A : Array₃ K (Fin (d 0)) (Fin (d 1))) :
     Matrix K ((i : Fin 2) → Fin (d i)) ℝ := of fun k p => A k (p 0) (p 1)
 
-/-- In a two-mode unfolding along `i`, the tuple of remaining coordinates is exactly its
-coordinate at the other mode `j`. -/
+/-- In a two-mode unfolding along `i`, the tuple $z$ of remaining coordinates is determined by
+its coordinate at the other mode `j`: the equivalence sends $z$ to $z_j$. -/
 def otherIndex (d : Fin 2 → ℕ) (i j : Fin 2) (h : j ≠ i) :
     ((z : {l : Fin 2 // l ≠ i}) → Fin (d z.1)) ≃ Fin (d j) := by
   letI : Unique {l : Fin 2 // l ≠ i} :=
@@ -676,8 +687,10 @@ def otherIndex (d : Fin 2 → ℕ) (i j : Fin 2) (h : j ≠ i) :
 variable {K H : Type*} [Fintype K] [Fintype H]
 variable {A : Array₃ K (Fin (d 0)) (Fin (d 1))} {B : Array₃ H (Fin (d 0)) (Fin (d 1))}
 
-/-- Reindex all three GSVDs of a third-order pair into `MultiPair`. Its row columns are
-ordered `(p 0,p 1)`; the rows in its matched modes are `(k,p 1)` and `(k,p 0)`. -/
+/-- Reindex all three GSVDs of a third-order pair into `MultiPair`: the row GSVD is `g.row`
+with columns relabeled by $p\mapsto(p_0,p_1)$, and the GSVDs of modes 0 and 1 are `g.x` and
+`g.y` with rows relabeled by $(k,r)\mapsto(k,r_1)$ and $(k,r)\mapsto(k,r_0)$. Frames, weights
+and right factors keep their entries under these relabelings. -/
 def Pair.toMultiPair (g : Pair A B) : MultiPair (twoMode (d := d) A) (twoMode B) where
   row := pullPair g.row (.refl K) (.refl H) (piFinTwoEquiv fun i => Fin (d i))
   col
@@ -687,7 +700,9 @@ def Pair.toMultiPair (g : Pair A B) : MultiPair (twoMode (d := d) A) (twoMode B)
         ((Equiv.refl H).prodCongr (otherIndex d 1 0 (by decide))) (.refl _)
 
 /-- Read a two-mode tuple GSVD back as the row, first-column and second-column GSVDs of
-`A` and `B`. In particular existence of a `MultiPair` supplies an actual third-order `Pair`. -/
+`A` and `B`, by the inverse relabelings of `Pair.toMultiPair`: `row` is `g.row` with columns
+$(x,y)$ read as the tuple $p$ with $p_0=x$, $p_1=y$, and `x`, `y` come from `g.col 0` and
+`g.col 1`. In particular existence of a `MultiPair` supplies an actual third-order `Pair`. -/
 def MultiPair.toPair (g : MultiPair (twoMode (d := d) A) (twoMode B)) : Pair A B where
   row := pullPair g.row (.refl K) (.refl H) (piFinTwoEquiv fun i => Fin (d i)).symm
   x := pullPair (g.col 0) ((Equiv.refl K).prodCongr (otherIndex d 0 1 (by decide)).symm)
@@ -702,16 +717,18 @@ theorem nonempty_pair_iff_multiPair : Nonempty (Pair A B) ↔
     Nonempty (MultiPair (twoMode (d := d) A) (twoMode B)) :=
   ⟨Nonempty.map Pair.toMultiPair, Nonempty.map MultiPair.toPair⟩
 
-/-- Entry `(a,p)` of the product over two matched modes is the Kronecker entry in order
-`(a 0,a 1),(p 0,p 1)`, with mode zero the outer index. -/
+/-- Over two matched modes,
+$F_0(a_0,p_0)F_1(a_1,p_1)=(F_0\otimes F_1)((a_0,a_1),(p_0,p_1))$: entry $(a,p)$ of the product
+is the Kronecker entry with mode zero the outer index. -/
 theorem modeProduct_two (F : (i : Fin 2) → Matrix (Fin (d i)) (Fin (d i)) ℝ) :
     modeProduct F = ((F 0) ⊗ₖ (F 1)).submatrix (piFinTwoEquiv fun i => Fin (d i))
       (piFinTwoEquiv fun i => Fin (d i)) := by
   ext a p
   exact Fin.prod_univ_two (fun i => F i (a i) (p i))
 
-/-- The tuple analysis map is precisely the pair analysis map with both indices relabeled:
-its entries are the products of the two inverse-transpose entries, not the primal entries. -/
+/-- The tuple analysis map $G$ is the pair analysis map with both indices relabeled:
+$G(a,p)=(V_x^{-T}\otimes V_y^{-T})((a_0,a_1),(p_0,p_1))$ for the right factors $V_x,V_y$ of
+`g.x` and `g.y`, products of inverse-transpose entries, not of the primal entries. -/
 theorem Pair.toMultiPair_analysis (g : Pair A B) :
     g.toMultiPair.analysis = (analysisMap g.x.right g.y.right).submatrix
       (piFinTwoEquiv fun i => Fin (d i)) (piFinTwoEquiv fun i => Fin (d i)) := by
