@@ -17,4 +17,5 @@
 - [The one-form of a framing](framing-one-form.md)
 - [The affine connection induced by a framing](framing-induced-connection.md)
 - [Infinitesimal integrability of an affine connection](affine-integrability.md)
-- [Canonical affine combinations in a manifold](canonical-manifold-affine-combination.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).

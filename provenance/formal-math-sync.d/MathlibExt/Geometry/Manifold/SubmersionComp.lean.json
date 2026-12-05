@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Manifold/SubmersionComp.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "43b592ddd6f1577b4072b78a723e412e1f65058a01fce5a1bfc31c02a8584191", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b0f432d73a8701f60ed92ea31bfc9992b377ce2b39f107f69cebedaac32e23e7"}
+  ]
+}
