@@ -24,21 +24,24 @@ integral is the expected revenue. The two benchmarks are suprema of these integr
 * `anonymousReserveBenchmark μ` (AR): over common reserves `ρ ≥ 0`;
 * `personalizedReserveBenchmark μ`: over reserve vectors `r ≥ 0`.
 
-Both are `iSup`s in `ℝ`, which are junk (`0`) on unbounded families. When values are almost
-surely nonnegative and each coordinate is integrable, every revenue is between `0` and
-the sum of the coordinate integrals. Thus the families are bounded, and the benchmarks are
-their least upper bounds
-(`isLUB_anonymousReserveBenchmark`, `isLUB_personalizedReserveBenchmark`). No density,
-regularity, independence or bounded support is assumed for these statements.
+Both are `iSup`s in `ℝ`, which are junk (`0`) on families that are not bounded above; nothing
+makes them finite by itself. A single bidder whose value is `4 ^ k` with probability `2 ^ (-k)`
+(`k ≥ 1`) has an unbounded revenue family: the reserve `4 ^ k` earns at least `2 ^ k`. When
+`μ`-almost every bid profile is nonnegative and every coordinate is `μ`-integrable, every revenue
+is between `0` and the sum of the coordinate integrals. Thus the families are bounded, and the
+benchmarks are their least upper bounds
+(`isLUB_anonymousReserveBenchmark`, `isLUB_personalizedReserveBenchmark`). All results in
+the section `Bounded` assume these two moment conditions; no density, regularity, independence or
+bounded support is assumed.
 
 ## Comparisons
 
 * `anonymousReserveBenchmark_le_personalized`: AR ≤ personalized, by exact simulation: the
   anonymous reserve `ρ` *is* the personalized reserve vector `fun _ => ρ`.
 * `integral_anonymousReceipt_le_anonymousReserveBenchmark`, `iSup_anonymousReceipt_le`:
-  every anonymous posted price `p ∈ ℝ` earns at most AR. This is a revenue dominance,
-  profile by profile for `p ≥ 0` (`anonymousReceipt_le_sum_anonymousReserve_pay`), not a
-  simulation: the posted-price winner and payment differ from the reserve auction's.
+  under the two moment conditions, every anonymous posted price `p ∈ ℝ` earns at most AR. This
+  is a revenue dominance, profile by profile (`anonymousReceipt_le_sum_anonymousReserve_pay`),
+  not a simulation: the posted-price winner and payment differ from the reserve auction's.
 
 ## Bridges
 
@@ -46,10 +49,11 @@ regularity, independence or bounded support is assumed for these statements.
   `sum_anonymousReserve_pay_eq_reserveReceipt`: for `ρ ≥ 0` the anonymous eager auction has the
   allocation, payments and receipt of `SingleItemPricing.reserveAllocation`,
   `reservePayment`, `reserveReceipt`, at every bid profile.
-* `anonymousReceipt_eq_ite`: `SingleItemPricing.anonymousReceipt` as an explicit `if`.
-* `anonymousReserveBenchmark_eq_iSup_reserveReceipt`: AR is the supremum of the integrated
-  `reserveReceipt` over *all* real reserves (a nonpositive reserve is no reserve for nonnegative
-  values).
+* `anonymousReceipt_eq_ite`: the posted-price receipt `SingleItemPricing.anonymousReceipt p b`
+  is `p` if some bid reaches `p`, and `0` otherwise.
+* `anonymousReserveBenchmark_eq_iSup_reserveReceipt`: under the two moment conditions, AR is the
+  supremum of the integrated `reserveReceipt` over *all* real reserves (for almost surely
+  nonnegative bids a nonpositive reserve earns what reserve `0` earns).
 
 ## References
 
@@ -68,37 +72,42 @@ variable {n : ℕ} [Nonempty (Fin n)]
 
 /-! ### Bridges to the reserve-price and posted-price rules -/
 
-/-- For a reserve `ρ ≥ 0`, the anonymous eager auction allocates as `reserveAllocation ρ`. -/
+/-- For a reserve `ρ ≥ 0`, the anonymous eager auction allocates as `reserveAllocation ρ` at
+every bid profile. -/
 theorem anonymousReserve_alloc_eq_reserveAllocation {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     (anonymousReserve n ρ).alloc b = reserveAllocation ρ b :=
   (eagerReserve_const_alloc_eq_lazy hρ b).trans rfl
 
-/-- For a reserve `ρ ≥ 0`, the anonymous eager auction charges as `reservePayment ρ`. -/
+/-- For a reserve `ρ ≥ 0`, the anonymous eager auction charges as `reservePayment ρ` at every
+bid profile. -/
 theorem anonymousReserve_pay_eq_reservePayment {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     (anonymousReserve n ρ).pay b = reservePayment ρ b :=
   (eagerReserve_const_pay_eq_lazy hρ b).trans rfl
 
-/-- For a reserve `ρ ≥ 0`, the anonymous eager auction's receipt is `reserveReceipt ρ`. -/
+/-- For a reserve `ρ ≥ 0`, the anonymous eager auction's receipt, the sum of its payments, is
+`reserveReceipt ρ` at every bid profile. -/
 theorem sum_anonymousReserve_pay_eq_reserveReceipt {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     ∑ i, (anonymousReserve n ρ).pay b i = reserveReceipt ρ b := by
   rw [anonymousReserve_pay_eq_reservePayment hρ]
   rfl
 
 omit [Nonempty (Fin n)] in
-/-- The posted-price receipt as an explicit `if`. -/
+/-- The receipt of posting the common price `p` at bids `b` is `p` if some bid reaches `p`, and
+`0` otherwise. -/
 theorem anonymousReceipt_eq_ite (p : ℝ) (b : Fin n → ℝ) :
     anonymousReceipt p b = if ∃ i, p ≤ b i then p else 0 := by
   by_cases h : ∃ i, p ≤ b i <;> simp [anonymousReceipt, h]
 
-/-- **Posted price below reserve auction, profile by profile.** For `p ≥ 0`, posting the
-common price `p` collects at most what the second-price auction with anonymous reserve `p`
-collects. -/
+/-- **Posted price below reserve auction, profile by profile.** For every real `p` and every bid
+profile, posting the common price `p` collects at most what the eager second-price auction with
+anonymous reserve `p` collects. -/
 theorem anonymousReceipt_le_sum_anonymousReserve_pay {p : ℝ} (b : Fin n → ℝ) :
     anonymousReceipt p b ≤ ∑ i, (anonymousReserve n p).pay b i := by
   rw [anonymousReceipt_eq_ite]
   exact anonymousReserve_revenue_ge b
 
-/-- The same comparison against `reserveReceipt`. -/
+/-- For a price `p ≥ 0` and every bid profile `b`, the receipt of posting the common price `p`
+is at most `reserveReceipt p b`, the receipt of the second-price auction with reserve `p`. -/
 theorem anonymousReceipt_le_reserveReceipt {p : ℝ} (hp : 0 ≤ p) (b : Fin n → ℝ) :
     anonymousReceipt p b ≤ reserveReceipt p b := by
   rw [← sum_anonymousReserve_pay_eq_reserveReceipt hp]
@@ -117,7 +126,8 @@ theorem eagerReserveRevenue_nonneg {r : Fin n → ℝ} (hr : 0 ≤ r) :
     0 ≤ eagerReserveRevenue μ r :=
   integral_nonneg fun t => revenue_nonneg hr t
 
-/-- With nonnegative values, the receipt is at most the sum of the values. -/
+/-- For a nonnegative reserve vector and a nonnegative bid profile, the eager auction's receipt
+is at most the sum of the bids. -/
 theorem sum_eagerReserve_pay_le_sum {r : Fin n → ℝ} (hr : 0 ≤ r) {t : Fin n → ℝ}
     (ht : ∀ i, 0 ≤ t i) : ∑ i, (eagerReserve n r).pay t i ≤ ∑ i, t i :=
   Finset.sum_le_sum fun i _ => (eagerReserve_pay_mem hr t i).2.trans (max_le le_rfl (ht i))
@@ -131,8 +141,9 @@ theorem integrable_sum_eagerReserve_pay {r : Fin n → ℝ} (hr : 0 ≤ r)
   rw [Real.norm_eq_abs, abs_of_nonneg (revenue_nonneg hr t)]
   exact sum_eagerReserve_pay_le_sum hr ht
 
-/-- **Revenue bound.** With nonnegative integrable values, every eager auction earns at most the
-integral of the sum of the values. -/
+/-- **Revenue bound.** For a nonnegative reserve vector, if `μ`-almost every bid profile is
+nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, the integrated revenue of the eager
+auction is at most the sum of the coordinate integrals. -/
 theorem eagerReserveRevenue_le {r : Fin n → ℝ} (hr : 0 ≤ r) (hnn : ∀ᵐ t ∂μ, ∀ i, 0 ≤ t i)
     (hint : ∀ i, Integrable (fun t : Fin n → ℝ => t i) μ) :
     eagerReserveRevenue μ r ≤ ∑ i, ∫ t, t i ∂μ := by
@@ -142,7 +153,10 @@ theorem eagerReserveRevenue_le {r : Fin n → ℝ} (hr : 0 ≤ r) (hnn : ∀ᵐ 
   filter_upwards [hnn] with t ht
   exact sum_eagerReserve_pay_le_sum hr ht
 
-/-- The integral of `reserveReceipt` at a nonpositive reserve is its integral at reserve `0`. -/
+/-- If `μ`-almost every bid profile is nonnegative, the integral of `reserveReceipt` at a
+nonpositive reserve is the integrated revenue of the eager auction with reserve `0`. Without the
+sign condition this fails: for the point mass at the bid profile `(-1, -1)`, the reserve `-1`
+collects `-1`, while the reserve `0` sells nothing. -/
 theorem integral_reserveReceipt_of_nonpos (hnn : ∀ᵐ t ∂μ, ∀ i, 0 ≤ t i) {r : ℝ} (hr : r ≤ 0) :
     ∫ t, reserveReceipt r t ∂μ = eagerReserveRevenue μ (fun _ => 0) := by
   unfold eagerReserveRevenue
@@ -161,14 +175,17 @@ theorem integral_reserveReceipt_eq {r : ℝ} (hr : 0 ≤ r) :
 /-! ### Benchmarks -/
 
 /-- **Anonymous-reserve benchmark (AR).** The supremum over common reserves `ρ ≥ 0` of the
-integrated revenue of the second-price auction with anonymous reserve `ρ`. Under a probability
-law with nonnegative, integrable coordinates this is the least upper bound of expected revenues. -/
+integrated revenue of the second-price auction with anonymous reserve `ρ`, as a real `iSup`: it is
+`0` by convention when these revenues are not bounded above. If `μ`-almost every bid profile is
+nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, it is their least upper bound
+(`isLUB_anonymousReserveBenchmark`). -/
 noncomputable def anonymousReserveBenchmark (μ : Measure (Fin n → ℝ)) : ℝ :=
   ⨆ ρ : {ρ : ℝ // 0 ≤ ρ}, eagerReserveRevenue μ (fun _ => (ρ : ℝ))
 
 /-- **Personalized-reserve benchmark.** The supremum over reserve vectors `r ≥ 0` of the integrated
-revenue of the eager auction. Under a probability law with nonnegative, integrable coordinates
-this is the least upper bound of expected revenues. -/
+revenue of the eager auction, as a real `iSup`: it is `0` by convention when these revenues are not
+bounded above. If `μ`-almost every bid profile is nonnegative and every coordinate `t ↦ t i` is
+`μ`-integrable, it is their least upper bound (`isLUB_personalizedReserveBenchmark`). -/
 noncomputable def personalizedReserveBenchmark (μ : Measure (Fin n → ℝ)) : ℝ :=
   ⨆ r : {r : Fin n → ℝ // 0 ≤ r}, eagerReserveRevenue μ r
 
@@ -189,13 +206,15 @@ theorem bddAbove_personalizedReserveRevenue :
     rintro _ ⟨r, rfl⟩
     exact eagerReserveRevenue_le r.2 hnn hint⟩
 
-/-- **AR is the least upper bound** of the anonymous-reserve revenues. -/
+/-- **AR is the least upper bound** of the anonymous-reserve revenues, if `μ`-almost every bid
+profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/
 theorem isLUB_anonymousReserveBenchmark :
     IsLUB (range fun ρ : {ρ : ℝ // 0 ≤ ρ} => eagerReserveRevenue μ (fun _ => (ρ : ℝ)))
       (anonymousReserveBenchmark μ) :=
   isLUB_ciSup (bddAbove_anonymousReserveRevenue hnn hint)
 
-/-- **The personalized benchmark is the least upper bound** of the personalized revenues. -/
+/-- **The personalized benchmark is the least upper bound** of the personalized revenues, if
+`μ`-almost every bid profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/
 theorem isLUB_personalizedReserveBenchmark :
     IsLUB (range fun r : {r : Fin n → ℝ // 0 ≤ r} => eagerReserveRevenue μ r)
       (personalizedReserveBenchmark μ) :=
@@ -221,16 +240,20 @@ theorem personalizedReserveBenchmark_le_sum :
     personalizedReserveBenchmark μ ≤ ∑ i, ∫ t, t i ∂μ :=
   ciSup_le fun r => eagerReserveRevenue_le r.2 hnn hint
 
-/-- **AR ≤ personalized reserves, by exact simulation.** Each anonymous reserve auction is the
-personalized one with a constant reserve vector. -/
+/-- **AR ≤ personalized reserves, by exact simulation.** If `μ`-almost every bid profile is
+nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, the anonymous-reserve benchmark is at
+most the personalized-reserve benchmark: each anonymous reserve auction is the personalized one with
+a constant reserve vector. -/
 theorem anonymousReserveBenchmark_le_personalized :
     anonymousReserveBenchmark μ ≤ personalizedReserveBenchmark μ :=
   ciSup_le fun ρ => le_personalizedReserveBenchmark hnn hint (r := fun _ => (ρ : ℝ))
     (fun _ => ρ.2)
 
-/-- **Every anonymous posted price earns at most AR.** For `p ≥ 0` this integrates the
-profilewise dominance `anonymousReceipt_le_sum_anonymousReserve_pay`; for `p < 0` the receipt
-is nonpositive. -/
+/-- **Every anonymous posted price earns at most AR.** If `μ`-almost every bid profile is
+nonnegative and every coordinate `t ↦ t i` is `μ`-integrable, the integrated receipt of every real
+posted price `p` is at most the anonymous-reserve benchmark. For `p ≥ 0` this integrates the
+profilewise dominance `anonymousReceipt_le_sum_anonymousReserve_pay`; for `p < 0` the receipt is
+nonpositive. -/
 theorem integral_anonymousReceipt_le_anonymousReserveBenchmark (p : ℝ) :
     ∫ v, anonymousReceipt p v ∂μ ≤ anonymousReserveBenchmark μ := by
   rcases le_or_gt 0 p with hp | hp
@@ -245,13 +268,17 @@ theorem integral_anonymousReceipt_le_anonymousReserveBenchmark (p : ℝ) :
     rw [anonymousReceipt_eq_ite]
     split <;> linarith
 
-/-- **AP ≤ AR**, for the supremum over all real anonymous posted prices. -/
+/-- **AP ≤ AR.** If `μ`-almost every bid profile is nonnegative and every coordinate `t ↦ t i` is
+`μ`-integrable, the supremum over all real posted prices of the integrated posted-price receipt is
+at most the anonymous-reserve benchmark. -/
 theorem iSup_anonymousReceipt_le :
     (⨆ p : ℝ, ∫ v, anonymousReceipt p v ∂μ) ≤ anonymousReserveBenchmark μ :=
   ciSup_le fun p => integral_anonymousReceipt_le_anonymousReserveBenchmark hnn hint p
 
-/-- **AR over all real reserves.** AR equals the supremum of the integral of `reserveReceipt` over
-every real reserve: nonpositive reserves only repeat the revenue of reserve `0`. -/
+/-- **AR over all real reserves.** If `μ`-almost every bid profile is nonnegative and every
+coordinate `t ↦ t i` is `μ`-integrable, AR equals the supremum of the integral of `reserveReceipt`
+over every real reserve: for almost surely nonnegative bids a nonpositive reserve earns what reserve
+`0` earns (`integral_reserveReceipt_of_nonpos`). -/
 theorem anonymousReserveBenchmark_eq_iSup_reserveReceipt :
     anonymousReserveBenchmark μ = ⨆ r : ℝ, ∫ t, reserveReceipt r t ∂μ := by
   have hle : ∀ r : ℝ, ∫ t, reserveReceipt r t ∂μ ≤ anonymousReserveBenchmark μ := by
