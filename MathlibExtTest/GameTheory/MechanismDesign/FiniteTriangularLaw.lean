@@ -17,15 +17,17 @@ import Mathlib.Tactic.NormNum
 Exercises:
 1. Nondegenerate triangular law `TRI(4, q = 1/2)`: zero limit at zero, exact right slopes
    (`4` below `1/2`, `-4` above `1/2`) and top quantile price `4`.
-2. On `TRI(4, 1/2)`: the top atom (`P[V ≥ 4] = P[V = 4] = 1/2`, `P[V > 4] = 0`), and the
+2. The breakpoint at a law with `q ≠ 1/2`: for `TRI(1, 3/4)` (`θ.v = 1`, `θ.r = 3`) the slope at
+   `5/8` is `1`, not `-3`, and at `7/8` it is `-3`.
+3. On `TRI(4, 1/2)`: the top atom (`P[V ≥ 4] = P[V = 4] = 1/2`, `P[V > 4] = 0`), and the
    posted price `4`, whose expected payment `2` equals the bound `4 * (1/2) * Q 4 = 2` of both the
    carrier and the almost-everywhere forms.
-3. Membership of `TRI(4, 1/2)`, `Measure.dirac 3` and `Measure.dirac 0` via
+4. Membership of `TRI(4, 1/2)`, `Measure.dirac 3` and `Measure.dirac 0` via
    `isFiniteTriangularLaw_iff`.
-4. `Measure.dirac 0`: the bound `0` for every carrier mechanism, a subsidy of `1` with expected
+5. `Measure.dirac 0`: the bound `0` for every carrier mechanism, a subsidy of `1` with expected
    payment `-1` that meets the hypotheses, and a charge of `1` that violates individual
    rationality.
-5. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]`.
+6. `#guard_msgs` axiom checks confirming `[propext, Classical.choice, Quot.sound]`.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.FiniteTriangularLaw
@@ -49,6 +51,31 @@ theorem tri4_revenue_curve_calculus :
   · exact rightSlope_revenueCurve_triLaw_lt θ4 (by norm_num) (by rw [hq]; norm_num)
   · exact rightSlope_revenueCurve_triLaw_gt θ4 (by rw [hq]; norm_num) (by norm_num)
   · exact quantilePrice_triLaw_of_le θ4 (by norm_num) (by rw [hq]; norm_num)
+
+private def θ13 : TriParam := ⟨1, 3, by norm_num, by norm_num⟩
+
+/-- At `TRI(1, 3/4)` the breakpoint is `q = 3 / (1 + 3) = 3/4`, not `1/2`: the slope is `θ.v = 1`
+at `5/8 ∈ (1/2, 3/4)` and `-θ.r = -3` at `7/8`, and the quantile price at `5/8` is the top value. -/
+theorem tri13_breakpoint :
+    rightSlope (revenueCurve (triLaw θ13)) (5 / 8) = 1 ∧
+      rightSlope (revenueCurve (triLaw θ13)) (7 / 8) = -3 ∧
+      quantilePrice (triLaw θ13) (5 / 8) = 1 := by
+  have hq : θ13.r / (θ13.v + θ13.r) = 3 / 4 := by norm_num [θ13]
+  refine ⟨?_, ?_, ?_⟩
+  · exact rightSlope_revenueCurve_triLaw_lt θ13 (by norm_num) (by rw [hq]; norm_num)
+  · exact rightSlope_revenueCurve_triLaw_gt θ13 (by rw [hq]; norm_num) (by norm_num)
+  · exact quantilePrice_triLaw_of_le θ13 (by norm_num) (by rw [hq]; norm_num)
+
+/-- The breakpoint `3/4` is the probability mass of the top value, not just an algebraic ratio. -/
+example : (triLaw θ13).real {1} = 3 / 4 := by
+  calc
+    (triLaw θ13).real {1} = θ13.r / (θ13.v + θ13.r) :=
+      (IsFiniteTriangularLawWith.tri θ13).real_singleton_top
+    _ = 3 / 4 := by norm_num [θ13]
+
+/-- A breakpoint at `1/2` would give the slope `-3` at `5/8`; it is `1`. -/
+example : rightSlope (revenueCurve (triLaw θ13)) (5 / 8) ≠ -3 := by
+  rw [tri13_breakpoint.1]; norm_num
 
 /-- `TRI(4, 1/2)` and the point masses `Measure.dirac 3` and `Measure.dirac 0` satisfy
 `IsFiniteTriangularLaw`, via `isFiniteTriangularLaw_iff`. -/

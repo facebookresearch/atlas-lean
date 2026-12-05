@@ -48,9 +48,13 @@ are excluded from this class.
   incentive compatibility only for types and reports in a carrier `S` (on `S × S`), with
   `Q ∈ [0, 1]` and individual rationality on `S`; the almost-everywhere form asks, at almost every
   type, for incentive compatibility against every report `s ≥ 0`. Here `Q v` is the allocation at
-  the top value `v`, not the sale probability `∫ t, Q t ∂μ`. These are payment bounds for one buyer
-  and any such mechanism, the single-buyer step of the proof of Lemma 1; they are not Lemma 1's
-  multi-buyer revenue identity or a revenue ratio.
+  the top value `v`, not the sale probability `∫ t, Q t ∂μ`. For one buyer, Jin, Lu, Tang and Xiao
+  obtain the optimal revenue `v q`, attained by the price `v`, from the virtual values of a
+  triangular law (Appendix B, proof of Lemma 1); they do not state the allocation-dependent
+  payment bound `v q Q(v)` for an arbitrary mechanism. The theorems here give that bound
+  under the stated hypotheses. They are not Lemma 1's multi-buyer revenue
+  identity or a revenue ratio, and for the point masses (`q = 1`, including `v = 0`) the bound is
+  proved directly.
 -/
 
 @[expose] public section
@@ -152,6 +156,7 @@ theorem acceptProb_top {μ : Measure ℝ} {v q : ℝ}
   | dirac _ =>
     rw [acceptProb_dirac, ite_eq_left le_rfl]
 
+-- The measure-facing form of `acceptProb_top`, used by `real_singleton_top` and by importers.
 theorem real_Ici_top {μ : Measure ℝ} {v q : ℝ}
     (h : IsFiniteTriangularLawWith μ v q) : μ.real (Ici v) = q :=
   h.acceptProb_top
@@ -236,7 +241,8 @@ theorem limitAtZero_revenueCurve_triLaw (θ : TriParam) :
     exact (revenueCurve_triLaw_of_le θ hu.1 hu.2.le).symm
   exact tendsto_nhds_unique hlim1 hlim2
 
-/-- On `(0, q)` the right slope of `triLaw θ`'s revenue curve is identically `θ.v`. -/
+/-- Let `q = θ.r / (θ.v + θ.r)` be the probability mass at the top value `θ.v`. On the open
+interval `(0, q)` the right slope of `triLaw θ`'s revenue curve is identically `θ.v`. -/
 theorem rightSlope_revenueCurve_triLaw_lt (θ : TriParam) {u : ℝ} (hu0 : 0 < u)
     (huq : u < θ.r / (θ.v + θ.r)) : rightSlope (revenueCurve (triLaw θ)) u = θ.v := by
   unfold rightSlope
@@ -248,7 +254,8 @@ theorem rightSlope_revenueCurve_triLaw_lt (θ : TriParam) {u : ℝ} (hu0 : 0 < u
   have h := hderiv.congr_of_eventuallyEq heq (revenueCurve_triLaw_of_le θ hu0 huq.le)
   exact h.derivWithin (uniqueDiffWithinAt_Ioi u)
 
-/-- On `(q, 1)` the right slope of `triLaw θ`'s revenue curve is identically `-θ.r`. -/
+/-- Let `q = θ.r / (θ.v + θ.r)` be the probability mass at the top value `θ.v`. On the open
+interval `(q, 1)` the right slope of `triLaw θ`'s revenue curve is identically `-θ.r`. -/
 theorem rightSlope_revenueCurve_triLaw_gt (θ : TriParam) {u : ℝ}
     (huq : θ.r / (θ.v + θ.r) < u) (hu1 : u < 1) :
     rightSlope (revenueCurve (triLaw θ)) u = -θ.r := by
@@ -282,8 +289,11 @@ reports outside `S` are not constrained. Then the expected payment is at most `�
 value, not the sale probability.
 
 Source: Jin, Lu, Tang and Xiao, “Tight revenue gaps among simple mechanisms”, *SIAM J. Comput.*
-49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, the single-buyer step of the proof of Lemma
-1: only the top value has a nonnegative virtual value. -/
+49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, proof of Lemma 1. For `v > 0` and
+`0 < q < 1`, a value in `(0, v)` has virtual value `-v q / (1 - q)` and the top atom has virtual
+value `v`. For one buyer the paper obtains optimal revenue `v q`, attained by posting `v`. Here
+that virtual-value calculation gives the allocation-dependent payment bound `v q Q(v)`; the paper
+does not state this bound for arbitrary mechanisms. -/
 theorem integral_payment_le_top_triLaw_support (θ : TriParam) {S : Set ℝ}
     (hS : triLaw θ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
@@ -374,8 +384,12 @@ integrable under `μ`. Types and reports outside `S` are not constrained. Then t
 is at most `v * q * Q v`, where `Q v` is the allocation at the top value, not the sale probability.
 
 Source: Jin, Lu, Tang and Xiao, “Tight revenue gaps among simple mechanisms”, *SIAM J. Comput.*
-49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, the single-buyer step of the proof of Lemma
-1: only the top value has a nonnegative virtual value. -/
+49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, proof of Lemma 1. For `v > 0` and
+`0 < q < 1`, a value in `(0, v)` has virtual value `-v q / (1 - q)` and the top atom has virtual
+value `v`. For one buyer the paper obtains optimal revenue `v q`, attained by posting `v`. Here
+that virtual-value calculation gives the allocation-dependent payment bound `v q Q(v)`; the paper
+does not state this bound for arbitrary mechanisms. For `q = 1`, individual rationality at the
+deterministic value `v` gives the bound directly, including at `v = 0`. -/
 theorem integral_payment_le_top_of_isFiniteTriangularLawWith_support {μ : Measure ℝ} {v q : ℝ}
     (h : IsFiniteTriangularLawWith μ v q) {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
@@ -404,8 +418,12 @@ and is individually rational, with payment `P` integrable under `μ`. Then the e
 most `v * q * Q v`, where `Q v` is the allocation at the top value, not the sale probability.
 
 Source: Jin, Lu, Tang and Xiao, “Tight revenue gaps among simple mechanisms”, *SIAM J. Comput.*
-49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, the single-buyer step of the proof of Lemma
-1: only the top value has a nonnegative virtual value. -/
+49(5) (2020), 927–958; arXiv:1804.00480v2, Appendix B, proof of Lemma 1. For `v > 0` and
+`0 < q < 1`, a value in `(0, v)` has virtual value `-v q / (1 - q)` and the top atom has virtual
+value `v`. For one buyer the paper obtains optimal revenue `v q`, attained by posting `v`. Here
+that virtual-value calculation gives the allocation-dependent payment bound `v q Q(v)`; the paper
+does not state this bound for arbitrary mechanisms. For `q = 1`, individual rationality at the
+deterministic value `v` gives the bound directly, including at `v = 0`. -/
 theorem integral_payment_le_top_of_isFiniteTriangularLawWith_ae {μ : Measure ℝ} {v q : ℝ}
     (h : IsFiniteTriangularLawWith μ v q) {Q P : ℝ → ℝ}
     (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)
