@@ -74,9 +74,9 @@ theorem iClusterModel_entry {T d q n : ℕ} (m : Model T d q) (t : Fin T) (i : {
   exact (he.comp (hobs.comp hj)).map_eq
 
 open ProbabilityTheory Matrix
-/-- **Covariance of latent and observed
-entries.** Under the joint output law, the covariance between latent coordinate `k` of column `j`
-and feature `i` of column `j'` is the loading `Wᵢₖ` when `j = j'` and zero otherwise. -/
+/-- **Covariance of latent and observed entries.** Under the joint output law, the covariance
+between latent coordinate `k` of column `j` and feature `i` of column `j'` is the loading `Wᵢₖ`
+when `j = j'` and zero otherwise. -/
 theorem iClusterModel_latent_observed_covariance {T d q n : ℕ} (m : Model T d q)
     (k : Fin q) (t : Fin T) (i : {i // m.view i = t}) (j j' : Fin n) :
     cov[fun p => p.1 k j, fun p => p.2 t i j'; iClusterModel m n] =
