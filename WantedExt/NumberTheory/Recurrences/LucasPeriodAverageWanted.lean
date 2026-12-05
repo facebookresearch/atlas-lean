@@ -32,6 +32,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageSignedGeometric
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeDvdDiscr
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -44,6 +45,8 @@ omitted as recorded in the source audit). The theorem `degenerate_secondOrder_su
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
+The theorem `lucasUPeriod_prime_dvd_discr` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeDvdDiscr`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -385,31 +388,6 @@ public theorem_wanted lucasUPeriod_of_q_eq_one (params : LucasSequenceParams)
     ∀ ℓ i : ℕ, ℓ.Prime → ℓ ≠ 2 → 1 ≤ i → m = ℓ ^ i →
       Even (lucasURestrictedPeriod params m) →
         lucasUPeriod params m = 2 * lucasURestrictedPeriod params m
-
-/-- **Primes dividing the discriminant when $Q = \pm 1$.** Let $U = U(P, Q)$ be a Lucas sequence
-and let $\ell$ be a prime dividing its discriminant $D = P^2 - 4Q$. Write $\pi_U(m)$ and
-$\rho_U(m)$ for the least period and the least restricted period of $U$ modulo $m$. If $Q = -1$,
-then $\ell = 2$ or $\ell \equiv 1 \pmod 4$. If $Q = 1$, then $P \equiv 2 \pmod \ell$ or
-$P \equiv -2 \pmod \ell$; moreover, if $\ell > 2$ and $P \equiv 2 \pmod \ell$, then
-$\pi_U(\ell^i) = \rho_U(\ell^i)$ for every $i \ge 1$, and if $\ell > 2$ and
-$P \equiv -2 \pmod \ell$, then $\pi_U(\ell^i) = 2 \rho_U(\ell^i)$ for every $i \ge 1$.
-
-In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q$. The
-restriction to $\ell > 2$ in the case $P \equiv 2 \pmod \ell$ is needed: for $(P, Q) = (4, 1)$
-one has $D = 12$ and $P \equiv 2 \pmod 2$, but $\pi_U(4) = 4$ and $\rho_U(4) = 2$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 3.2
-(`integers-2024-A36-thm-3-2`). -/
-public theorem_wanted lucasUPeriod_prime_dvd_discr (params : LucasSequenceParams) (ℓ : ℕ)
-    (hℓ : ℓ.Prime) (hD : (ℓ : ℤ) ∣ params.p ^ 2 - 4 * params.q) :
-    (params.q = -1 → ℓ = 2 ∨ ℓ % 4 = 1) ∧
-    (params.q = 1 →
-      (params.p ≡ 2 [ZMOD ℓ] ∨ params.p ≡ -2 [ZMOD ℓ]) ∧
-      (params.p ≡ 2 [ZMOD ℓ] → 2 < ℓ → ∀ i, 1 ≤ i →
-        lucasUPeriod params (ℓ ^ i) = lucasURestrictedPeriod params (ℓ ^ i)) ∧
-      (params.p ≡ -2 [ZMOD ℓ] → 2 < ℓ → ∀ i, 1 ≤ i →
-        lucasUPeriod params (ℓ ^ i) = 2 * lucasURestrictedPeriod params (ℓ ^ i)))
 
 /-- **Prime-power divisibility of Lucas sums.** Let $U$ be the Lucas sequence $U_0 = 0$,
 $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $(P, Q)$ nondegenerate. Let $\ell$ be an odd prime
