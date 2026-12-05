@@ -12,8 +12,10 @@ import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinThreeReser
 
 /-! # Checks for the best anonymous reserve revenue in the three-buyer instance
 
-The benchmark is exactly `1` and both finite tops attain it. Above every top the second-highest
-tail is `0` while the revenue is `r / (r + 1)`: positive, increasing to `1`, never equal to it.
+The benchmark is exactly `1` and both finite tops attain it. Strictly above every finite top the
+second-highest tail is `0` while the expected receipt is `r / (r + 1)`: positive, increasing to
+`1`, never equal to it. The point-mass top is a root of the reserve equation chosen in a bracket;
+its uniqueness is not used.
 -/
 
 open MeasureTheory Set
@@ -47,6 +49,40 @@ example : anonymousReserveRevenue jinThreeLaws 999 = ENNReal.ofReal (999 / 1000)
     norm_num
   · rw [jinThree_anonymousReserveBenchmark_eq, ENNReal.ofReal_one]
     exact jinThree_anonymousReserveRevenue_lt_one (by norm_num)
+
+-- Global maximum versus tail limit: the same value `1` is attained at both finite tops and by no
+-- reserve strictly above them.
+example : anonymousReserveRevenue jinThreeLaws (15699 / 10000) =
+      anonymousReserveBenchmark jinThreeLaws ∧
+    anonymousReserveRevenue jinThreeLaws jinThreeV₂ = anonymousReserveBenchmark jinThreeLaws ∧
+    ∀ r, 15699 / 10000 < r →
+      anonymousReserveRevenue jinThreeLaws r ≠ anonymousReserveBenchmark jinThreeLaws := by
+  rw [jinThree_anonymousReserveBenchmark_eq, ENNReal.ofReal_one]
+  exact ⟨jinThree_anonymousReserveRevenue_v₁, jinThree_anonymousReserveRevenue_v₂,
+    fun r hr => (jinThree_anonymousReserveRevenue_lt_one hr).ne⟩
+
+-- The tail limit is approached: for every `ε > 0` some reserve above the tops earns more than
+-- `1 - ε`.
+example {ε : ℝ} (hε : 0 < ε) : ∃ r, 15699 / 10000 < r ∧
+    ENNReal.ofReal (1 - ε) < anonymousReserveRevenue jinThreeLaws r := by
+  have hinv : 0 < 1 / ε := by positivity
+  have hmul : ε * (1 / ε) = 1 := by field_simp
+  refine ⟨1 / ε + 2, by linarith, ?_⟩
+  rw [jinThree_anonymousReserveRevenue_of_gt_top (by linarith),
+    ENNReal.ofReal_lt_ofReal_iff (div_pos (by linarith) (by linarith)),
+    lt_div_iff₀ (by linarith)]
+  nlinarith
+
+-- The point-mass top is a root of the reserve equation in the bracket `(0.83985, 0.83995)`.
+example : jinThreeV₂ ∈ Ioo (16797 / 20000 : ℝ) (16799 / 20000) ∧ jinThreeRootFun jinThreeV₂ = 1 :=
+  ⟨jinThreeV₂_mem, exists_jinThreeRoot.choose_spec.2⟩
+
+-- The shifted law above the tops: the reserve `3` earns `3/4` in expectation, not `1`.
+example : anonymousReserveRevenue jinThreeLaws 3 = ENNReal.ofReal (3 / 4) ∧
+    anonymousReserveRevenue jinThreeLaws 3 < 1 := by
+  refine ⟨?_, jinThree_anonymousReserveRevenue_lt_one (by norm_num)⟩
+  rw [jinThree_anonymousReserveRevenue_of_gt_top (by norm_num)]
+  norm_num
 
 /-! ## Axioms -/
 
