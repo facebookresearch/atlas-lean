@@ -17,3 +17,8 @@ Adjunctions between model categories whose left adjoint preserves cofibrations a
 - [Right Quillen functors preserve fibrant objects](preserves-fibrant-objects-2.md)
 - [Left Quillen functors preserve weak equivalences between cofibrant objects](map-weak-equivalence-of-cofibrant.md)
 - [Right Quillen functors preserve weak equivalences between fibrant objects](map-weak-equivalence-of-fibrant.md)
+
+## Further constructions and comparisons
+
+- [Mapping out of a cofibrant object is right Quillen](cofibrant-simplicial-mapping-right-quillen.md)
+- [Simplicial enrichment of a topological model](topological-model-simplicial-enrichment.md)

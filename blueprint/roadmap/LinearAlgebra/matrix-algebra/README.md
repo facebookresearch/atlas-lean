@@ -18,3 +18,7 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [Tensor contractions and Kronecker products](tensor-contractions-and-kronecker-products/README.md)
 - [The second Wong sequence and shrunk subspaces](the-second-wong-sequence-and-shrunk-subspaces/README.md)
 - [Rank-one coefficient matrices](rank-one-coefficient-matrices/README.md)
+
+## Definitions
+
+- [Conjugate transpose of a matrix](conjugate-transpose.md)

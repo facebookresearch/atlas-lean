@@ -21,3 +21,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Theta transformation of a Gaussian sum with a linear term](gaussian-sum-with-linear-term-transformation.md)
 - [Exponential characters are continuous](exp-char-continuous.md)
 - [Poisson summation formula in Euclidean space](tsum-eq-tsum-fourier-euclidean-space.md)
+
+## Definitions
+
+- [Fourier coefficient on the circle](fourier-coefficient-on-the-circle.md)

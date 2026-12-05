@@ -18,3 +18,8 @@ The statements below develop stable limits and exactness.
 - [Adams operations on topological K zero](topological-k-adams-operations.md)
 - [Exterior-power operations on topological K zero](topological-k-exterior-powers.md)
 - [The spectral Lie operad of identity derivatives](spectral-lie-operad.md)
+
+- [Diagram models and cell arguments](diagram-models-and-cell-arguments/README.md)
+- [Module categories and bar constructions](module-categories-and-bar-constructions/README.md)
+- [Spectrum models and presentability](spectrum-models-and-presentability/README.md)
+- [Stable limits and telescopes](stable-limits-and-telescopes/README.md)
