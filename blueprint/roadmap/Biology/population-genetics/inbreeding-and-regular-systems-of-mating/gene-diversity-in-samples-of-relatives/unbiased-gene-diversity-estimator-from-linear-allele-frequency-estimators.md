@@ -10,7 +10,7 @@ so $\mathbb{E}\big[1 - \sum_{i=1}^I \breve p_i^{\,2}\big] = (1 - \rho_2) H$. Hen
 
 ## Special cases
 
-For sample-proportion weights this gives the unbiasedness of $\tilde H$ when $\bar\Phi_2<1$. For the minimum-variance weights it gives the unbiasedness of $\tilde H_{\mathrm{BLUE}}$ when $K$ is positive definite, the weights lie in $[0,1]$ and $\kappa_2<1$. Minimizing $\rho_2$ minimizes $\operatorname{Var}(\breve p_i)=\rho_2\,p_i(1-p_i)$, the variance of the estimated allele frequency.
+For sample-proportion weights this gives the unbiasedness of $\tilde H$ when $\bar\Phi_2<1$. For the minimum-variance weights it gives the unbiasedness of $\tilde H_{\mathrm{BLUE}}$ when $K$ is positive definite, the weights lie in $[0,1]$ and $\kappa_2<1$.
 
 ## Depends on
 
