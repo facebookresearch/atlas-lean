@@ -10,6 +10,7 @@ module
 public import MathlibExt.Algebra.Homology.CochainComplex.KInjectiveDescent
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
+public import Mathlib.CategoryTheory.Abelian.Injective.Extend
 
 /-!
 # Exact functors and actual injective models
