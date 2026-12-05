@@ -18,10 +18,6 @@ equivalently $\pi_{ij} = \bar\alpha_i + \bar\beta_j$ for some $\bar\alpha_i, \ba
 
 3. (Bernoulli firing times.) For independent Bernoulli firing processes on $\{1,2,\dots\}$ with success probabilities $\alpha_i, \beta_j \in [0,1]$ ($\alpha_i + \beta_j > 0$), the law of $Q(\cdot)$ depends only on $\pi_{ij} = p_{ij}(\alpha_i + \beta_j - \alpha_i\beta_j) \in (0,1]$, and the species is panmictic if and only if the **Bernoulli fine balance** condition $(1-\pi_{ij})(1-\pi_{i'j'}) = (1-\pi_{ij'})(1-\pi_{i'j})$ holds. For $k = 2$ it is heterogamous, panmictic or homogamous according as $(1-\pi_{11})(1-\pi_{22})$ is $>$, $=$ or $<$ $(1-\pi_{12})(1-\pi_{21})$.
 
-## Depends on
-
-- [Complete positive assortative mating with equal genotype-class contribution](../complete-positive-assortative-mating-by-genotype.md)
-
 ## Expansion
 
 Item 1 is a strong induction on $n$: the pairs formed at the first firing round are a uniformly random partial matching of the animals that fired, and the remaining singles start a fresh instance of the model. For Poisson firing times, $Q(\cdot)$ is a multidimensional pure birth chain with rates $\pi_{ij}(x_i - m_{i\cdot})(y_j - m_{\cdot j})/(n - m_{\mathrm{tot}})$, which depend on $(p_{ij}, \alpha_i, \beta_j)$ only through $\pi_{ij}$. If $\pi_{ij} = \bar\alpha_i + \bar\beta_j$, one may replace the model by one with definite mating and firing rates $\bar\alpha_i, \bar\beta_j$ without changing the law of $Q$, and item 1 applies. Conversely, the population with $n = 2$ and one animal of each type forces $\pi_{11} + \pi_{22} = \pi_{12} + \pi_{21}$ through the first-step recursion. For $k = 2$ with $\pi_{11} + \pi_{22} < \pi_{12} + \pi_{21}$ the chain is equivalent to one with definite mating for mixed pairs only, which favors mixed pairs. The Bernoulli case is the discrete-time analogue: fine balance makes $1 - \pi_{ij}$ factor as $(1-\bar\alpha_i)(1-\bar\beta_j)$.
