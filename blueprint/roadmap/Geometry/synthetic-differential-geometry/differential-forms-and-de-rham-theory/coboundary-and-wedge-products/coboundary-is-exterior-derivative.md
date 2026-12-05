@@ -20,6 +20,9 @@ where $\widehat{d\omega}$ is the cubical form corresponding to the simplicial co
 
 ## Proof depends on
 
+- [Whiskers and simplices in an open subset of a coordinate space](../combinatorial-differential-forms/coordinates-of-whiskers-and-simplices.md)
+- [Taylor expansion of maps into Kock–Lawvere vector spaces](../../synthetic-calculus-and-integration/differentials-and-the-chain-rule/taylor-expansion-in-kl-vector-spaces.md)
+
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
