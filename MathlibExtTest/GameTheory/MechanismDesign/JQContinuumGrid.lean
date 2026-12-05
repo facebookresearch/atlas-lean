@@ -27,13 +27,45 @@ example : contGridVirtualCDF 1 0 2 = 1 := by
     norm_num [contGridPrice] at hprice
   rw [contGridVirtualCDF, ha, Finset.prod_empty]
 
+private lemma exp_R_two : Real.exp (R 2) = 16 / 9 := by
+  unfold R
+  rw [two_mul, Real.exp_add, Real.exp_log (by norm_num)]
+  norm_num
+
+private lemma active_one_zero : contGridActive 1 0 (3 / 2) = {0} := by
+  ext k
+  have hv : contGridLast 0 = 0 := rfl
+  simp only [contGridActive, hv, Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
+  constructor
+  · intro h
+    exact Nat.lt_one_iff.mp h.1
+  · rintro rfl
+    norm_num [contGridPrice]
+
 -- Below the atom at 2, the highest-cell increment is R(2) - R(∞) = R(2).
 example : contGridVirtualCDF 1 0 (3 / 2) = 18 / 25 := by
-  have hR : Real.exp (R 2) = 16 / 9 := by
-    unfold R
-    rw [two_mul, Real.exp_add, Real.exp_log (by norm_num)]
-    norm_num
-  have ha : contGridActive 1 0 (3 / 2) = {0} := by
+  rw [contGridVirtualCDF, active_one_zero, Finset.prod_singleton]
+  norm_num [contGridPrice, contGridIncrement, contGridLast, triangularMonopolyQuantile, exp_R_two]
+
+-- The log sum at the same point is `log(1 + (16/9 - 1)/2) = log(25/18)`, matching
+-- `18/25 = exp(-log(25/18))`.
+example : contGridLog 1 0 (3 / 2) = Real.log (25 / 18) := by
+  rw [contGridLog, active_one_zero, Finset.sum_singleton]
+  norm_num [contGridPrice, contGridIncrement, contGridLast, triangularLogTerm, exp_R_two]
+
+example : contGridLast 1 + 1 = 4 := by decide
+
+private lemma R_third : R (1 / 3) = -Real.log 2 := by
+  have h8 : ((1 / 3 : ℝ) ^ 2 / ((1 / 3) ^ 2 - 1)) = -(2 ^ 3)⁻¹ := by norm_num
+  unfold R
+  rw [h8, Real.log_neg_eq_log, Real.log_inv, Real.log_pow]
+  push_cast
+  ring
+
+-- Outside `γ ≥ 1` the product need not be a probability: for `γ = -2/3` and `n = 0` the price is
+-- `1/3`, the increment is `R(1/3) = -log 2`, the quantile is `3`, and the product at `0` is `-2`.
+example : contGridVirtualCDF (-2 / 3) 0 0 = -2 := by
+  have ha : contGridActive (-2 / 3) 0 0 = {0} := by
     ext k
     have hv : contGridLast 0 = 0 := rfl
     simp only [contGridActive, hv, Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
@@ -42,10 +74,13 @@ example : contGridVirtualCDF 1 0 (3 / 2) = 18 / 25 := by
       exact Nat.lt_one_iff.mp h.1
     · rintro rfl
       norm_num [contGridPrice]
-  rw [contGridVirtualCDF, ha, Finset.prod_singleton]
-  norm_num [contGridPrice, contGridIncrement, contGridLast, triangularMonopolyQuantile, hR]
-
-example : contGridLast 1 + 1 = 4 := by decide
+  have hp : contGridPrice (-2 / 3) 0 0 = 1 / 3 := by norm_num [contGridPrice]
+  have hi : contGridIncrement (-2 / 3) 0 0 = -Real.log 2 := by
+    rw [contGridIncrement, hp, R_third]
+    simp [contGridLast]
+  rw [contGridVirtualCDF, ha, Finset.prod_singleton, hp, hi, triangularMonopolyQuantile,
+    Real.exp_neg, Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
+  norm_num
 
 -- At mesh size 2 the four grid prices are 5/2, 3, 7/2 and 4; equality at 3 is inactive.
 example : contGridActive 2 1 3 = {2, 3} := by
