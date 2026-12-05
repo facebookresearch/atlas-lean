@@ -2285,6 +2285,7 @@
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
   "WantedExt/TheoryOfComputation/SetCoverSmallPartitionGadgetWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
+  "WantedExt/TheoryOfComputation/SubshiftForbiddenPatternsWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
   "WantedExt/Physics/ReynoldsLubricationWanted": {"to": "Physics/fluid-mechanics", "title": "Thin-film lubrication"},
