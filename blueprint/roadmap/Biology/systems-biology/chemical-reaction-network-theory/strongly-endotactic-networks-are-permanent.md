@@ -1,6 +1,6 @@
 # Global attractor conjecture for strongly endotactic complex-balanced systems
 
-Gopalkrishnan, Miller and Shiu (2014) prove that every strongly endotactic reaction network, with mass-action kinetics and rate constants allowed to vary in a compact subset of $(0, \infty)$, is permanent (Theorem 1.1); this is stated in [strongly endotactic networks are permanent](../../not-yet-classified/strongly-endotactic-permanence/is-permanent-of-is-strongly-endotactic.md), together with its consequence for [weakly reversible networks with one linkage class](../../not-yet-classified/strongly-endotactic-permanence/is-permanent-of-is-weakly-reversible-of.md) (Theorem 1.3). The statement here is what remains. Since permanence implies the global attractor conjecture for complex-balanced systems, the conjecture holds for strongly endotactic complex-balanced systems (Theorem 1.2): each positive [complex-balanced](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) equilibrium attracts every positive trajectory in its compatibility class. Weakly reversible networks with a single linkage class are strongly endotactic (their Corollary 3.20), so the conjecture holds for complex-balanced systems on weakly reversible networks with exactly one linkage class by Theorem 1.2.
+Gopalkrishnan, Miller and Shiu (2014) prove that every strongly endotactic reaction network, with mass-action kinetics and rate constants allowed to vary in a compact subset of $(0, \infty)$, is permanent (Theorem 1.1); this is stated in [strongly endotactic networks are permanent](persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md), together with its consequence for [weakly reversible networks with one linkage class](persistence-of-mass-action-systems/strongly-endotactic-permanence/is-permanent-of-is-weakly-reversible-of.md) (Theorem 1.3). The statement here is what remains. Since permanence implies the global attractor conjecture for complex-balanced systems, the conjecture holds for strongly endotactic complex-balanced systems (Theorem 1.2): each positive [complex-balanced](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) equilibrium attracts every positive trajectory in its compatibility class. Weakly reversible networks with a single linkage class are strongly endotactic (their Corollary 3.20), so the conjecture holds for complex-balanced systems on weakly reversible networks with exactly one linkage class by Theorem 1.2.
 
 ## Depends on
 
@@ -8,11 +8,11 @@ Gopalkrishnan, Miller and Shiu (2014) prove that every strongly endotactic react
 - [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [Number of linkage classes of a reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/num-linkage-classes.md)
 - [Stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
-- [Is Strongly Endotactic](../../not-yet-classified/strongly-endotactic-permanence/is-strongly-endotactic.md)
+- [Is Strongly Endotactic](persistence-of-mass-action-systems/strongly-endotactic-permanence/is-strongly-endotactic.md)
 
 ## Proof depends on
 
-- [Strongly endotactic networks are permanent](../../not-yet-classified/strongly-endotactic-permanence/is-permanent-of-is-strongly-endotactic.md)
+- [Strongly endotactic networks are permanent](persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)
 - [Pseudo-Helmholtz function along positive mass-action solutions](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/has-deriv-at-pseudo-helmholtz.md)
 
 ## Expansion

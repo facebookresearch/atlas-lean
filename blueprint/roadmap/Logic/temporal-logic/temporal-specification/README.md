@@ -23,7 +23,6 @@
 - [Model checking hyperlogics with pushdown automata is undecidable](model-checking-hyperlogics-with-pushdown-automata.md)
 - [Model checking HyperMTL with a quantifier alternation is undecidable](model-checking-hypermtl-with-a-quantifier.md)
 - [Temporal team logics](temporal-team-logics/README.md)
-- [Kripke structure with initial states](kripke-structure.md)
 - [Totality](serial-iff.md)
 - [Infinite paths](omega-run-iff.md)
 - [Symbolic Kripke structure](of-formulas.md)
