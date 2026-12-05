@@ -69,20 +69,6 @@ lemma shk_edges_subset_openSub (G : SimpleGraph V) (ω ω' : ConfigSpace (Sym2 V
     rw [SimpleGraph.mem_edgeSet]
     exact ⟨hGadj, by rw [hagree s(a, b) he]; exact hopen⟩
 
-lemma shk_occursOn_connEvent_of_walk (G : SimpleGraph V) (ω : ConfigSpace (Sym2 V))
-    (S : Set V) (u x : V) (huS : u ∈ S) (hxS : x ∈ S)
-    (p : (openSub G ω).Walk u x) (hsupp : ∀ z ∈ p.support, z ∈ S) :
-    OccursOn (connEvent G S u {x}) {e : Sym2 V | e ∈ p.edges} ω := by
-  intro ω' hagree
-  refine ⟨huS, x, hxS, rfl, ?_⟩
-  unfold ConnWithin
-  set htrans := p.transfer (openSub G ω') (shk_edges_subset_openSub G ω ω' p hagree) with htdef
-  have hsupp' : ∀ z ∈ htrans.support, z ∈ S := by
-    intro z hz
-    rw [htdef, SimpleGraph.Walk.support_transfer] at hz
-    exact hsupp z hz
-  exact ⟨(htrans.induce S hsupp').copy rfl rfl⟩
-
 lemma shk_occursOn_connToSet_of_walk (G : SimpleGraph V) (ω : ConfigSpace (Sym2 V))
     (A : Set V) (y b : V) (B : Set V) (hyA : y ∈ A) (hbA : b ∈ A) (hbB : b ∈ B)
     (p : (openSub G ω).Walk y b) (hsupp : ∀ z ∈ p.support, z ∈ A) :
@@ -96,6 +82,12 @@ lemma shk_occursOn_connToSet_of_walk (G : SimpleGraph V) (ω : ConfigSpace (Sym2
     rw [htdef, SimpleGraph.Walk.support_transfer] at hz
     exact hsupp z hz
   exact ⟨(htrans.induce A hsupp').copy rfl rfl⟩
+
+lemma shk_occursOn_connEvent_of_walk (G : SimpleGraph V) (ω : ConfigSpace (Sym2 V))
+    (S : Set V) (u x : V) (huS : u ∈ S) (hxS : x ∈ S)
+    (p : (openSub G ω).Walk u x) (hsupp : ∀ z ∈ p.support, z ∈ S) :
+    OccursOn (connEvent G S u {x}) {e : Sym2 V | e ∈ p.edges} ω :=
+  shk_occursOn_connToSet_of_walk G ω S u x {x} huS hxS (Set.mem_singleton x) p hsupp
 
 lemma shk_occursOn_edgeOpenEvent (x y : V) (ω : ConfigSpace (Sym2 V))
     (hopen : ω s(x, y) = true) :
