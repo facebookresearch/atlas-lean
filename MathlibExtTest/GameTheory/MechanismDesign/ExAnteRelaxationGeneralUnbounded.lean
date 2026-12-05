@@ -17,17 +17,21 @@ import Mathlib.Tactic.NormNum
 
 /-! # The general-law ex ante bounds on an unbounded law and an atomic auction
 
-`ProbabilityTheory.paretoMeasure 1 1` is the equal-revenue law: unbounded, with tail
-`P(V ≥ c) = 1 / c` for `c ≥ 1` and no finite mean (`not_integrable_id_pareto`). Every price
-`c ≥ 1` earns `1`, so the constant curve `1` lies above all feasible posted prices.
+`ProbabilityTheory.paretoMeasure 1 1` is the equal-revenue law: it has the Lebesgue density
+`1 / x²` on `[1, ∞)` (and `0` below `1`), the tail `P(V ≥ c) = 1 / c` for `c ≥ 1`, unbounded
+support and no finite mean (`not_integrable_id_pareto`). Every price `c ≥ 1` earns `1`, so the
+constant curve `1` lies above all feasible posted prices.
 
 * The single-agent bound applies to the posted price `2` on this law and holds with equality:
   the price earns `1 = R (∫ Q)`.
 * The auction bound applies to a sequential posted-price auction for two bidders: bidder `0`,
   with the two-atom law `(δ₀ + δ₂) / 2`, is offered `2` first and buys at equality; if bidder `0`
-  declines, the equal-revenue bidder `1` is offered `2`. Neither law has a density and the
-  interim allocation of bidder `1` depends on bidder `0`'s value. The auction earns `3 / 2`, and
-  the bound gives at most `2`.
+  declines, the equal-revenue bidder `1` is offered `2`. Only bidder `0`'s law is atomic; bidder
+  `1`'s law has a density but no finite mean. Ex post, bidder `1`'s allocation at its own report
+  `2` depends on bidder `0`'s realized report: it wins against the report `0` and loses against
+  the report `2`. Its interim allocation, averaged over bidder `0`'s law, is `1 / 2` at every
+  report at least `2` and `0` below; it depends on that law, not on a realized value. The auction
+  earns `3 / 2`, and the bound gives at most `2`.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.ExAnteRelaxationGeneralUnbounded
@@ -284,10 +288,59 @@ example : ∫ t, ∑ i, 2 * spmAlloc t i ∂(Measure.pi ν) = 3 / 2 := by
   rw [atoms_apply measurableSet_Ici, atoms_apply measurableSet_Iio, par_real_Ici (by norm_num)]
   norm_num
 
--- The interim allocation of bidder `1` is `1 / 2` at prices at or above `2`: it depends on
+-- The interim allocation of bidder `1` is `1 / 2` at reports at or above `2`: it depends on
 -- bidder `0`'s atomic law, which declines with probability `1 / 2`.
 example : interimAlloc (Measure.pi ν) spmAlloc 1 2 = 1 / 2 := by
   rw [interimAlloc_spm]
   simp [ppAlloc]
+
+-- Below the threshold report `2` bidder `1` never wins.
+example : interimAlloc (Measure.pi ν) spmAlloc 1 1 = 0 := by
+  rw [interimAlloc_spm]
+  simp [ppAlloc]
+
+-- Ex post, bidder `1`'s allocation at its own report `2` depends on bidder `0`'s realized report.
+example : spmAlloc ![0, 2] 1 = 1 ∧ spmAlloc ![2, 2] 1 = 0 := by
+  simp [spmAlloc]
+
+/-! ### The equal-revenue law has a density but no finite mean -/
+
+-- The law is Lebesgue measure with the density `paretoPDF 1 1`: `1 / x²` on `[1, ∞)`, `0` below.
+example : paretoMeasure 1 1 = volume.withDensity (paretoPDF 1 1) := rfl
+
+example : paretoPDFReal 1 1 2 = 1 / 4 ∧ paretoPDFReal 1 1 (1 / 2) = 0 := by
+  refine ⟨by rw [paretoPDFReal_eq (by norm_num)]; norm_num [Real.rpow_neg, Real.rpow_two], ?_⟩
+  simp [paretoPDFReal]
+  norm_num
+
+-- The tail at a real price, and the absence of a finite mean.
+example : par.real (Ici 4) = 1 / 4 := by rw [par_real_Ici (by norm_num)]; norm_num
+
+example : ¬ Integrable (fun x : ℝ => x) (paretoMeasure 1 1) := not_integrable_id_pareto
+
+/-! ### Interim allocation under another law for bidder `0` -/
+
+/-- Bidder `0` now has the point mass at `0`, which always declines the price `2`. -/
+private noncomputable abbrev ν' : Fin 2 → Measure ℝ := ![Measure.dirac 0, par]
+
+private instance instν' (i : Fin 2) : IsProbabilityMeasure (ν' i) := by
+  fin_cases i
+  · show IsProbabilityMeasure (Measure.dirac (0 : ℝ)); infer_instance
+  · show IsProbabilityMeasure par; infer_instance
+
+-- Same rule, same report `2` for bidder `1`, different law of bidder `0`: the interim allocation
+-- is `1`, not `1 / 2`.
+example : interimAlloc (Measure.pi ν') spmAlloc 1 2 = 1 := by
+  unfold interimAlloc
+  simp only [spmAlloc, Matrix.cons_val_one, Matrix.cons_val_zero,
+    Function.update_self, Function.update_of_ne (show (0 : Fin 2) ≠ 1 by decide), le_refl,
+    and_true]
+  have : (fun t : Fin 2 → ℝ => if t 0 < 2 then (1 : ℝ) else 0) =
+      (Function.eval 0 ⁻¹' Iio 2).indicator 1 := by
+    funext t; simp [Set.indicator]
+  rw [this, integral_indicator_one (measurableSet_Iio.preimage (measurable_pi_apply 0)),
+    measureReal_def, (measurePreserving_eval ν' 0).measure_preimage
+      measurableSet_Iio.nullMeasurableSet, ← measureReal_def]
+  simp [ν', measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
 
 end MathlibExtTest.GameTheory.MechanismDesign.ExAnteRelaxationGeneralUnbounded
