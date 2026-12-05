@@ -46,8 +46,8 @@ law of dispersions, rates and counts.
 * `nbLikelihood y ν φ = ∏ᵢ negBinomialReal φ⁻¹ νᵢ yᵢ`.
 * `logPosteriorKernel m₀ τ² y ν φ = Real.log (nbLikelihood y ν φ * logNormalPDFReal m₀ τ² φ)`.
 * `dispersionObjective m₀ τ² y ν φ`: the right side of Eq. (4.1) without its constant,
-  `∑ᵢ [log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) + yᵢ log φ]
-  - (log φ - m₀)² / (2 τ²) - log φ`.
+  `∑ᵢ [log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) + yᵢ log φ] -`
+  `(log φ - m₀)² / (2 τ²) - log φ`.
 * `unnormalizedPosterior m₀ τ² y ν`: `(logNormalMeasure m₀ τ²).withDensity` of
   `ENNReal.ofReal ∘ nbLikelihood y ν`.
 * `groupMeanHat`, `nuHat`: the plug-in means `μ̂_{g,k} = (1 / n_k) ∑_{k(i) = k} yᵢ / sᵢ` and
@@ -154,8 +154,8 @@ def logPosteriorKernel (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fi
   log (nbLikelihood y ν φ * logNormalPDFReal m₀ τ2 φ)
 
 /-- The right side of Eq. (4.1) of Wu, Wang and Wu (2013) without its constant:
-`∑ᵢ [log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) + yᵢ log φ]
-- (log φ - m₀)² / (2 τ²) - log φ`, with `Real.log` and `Real.Gamma`. It is meant for `φ > 0` and
+`∑ᵢ [log Γ(yᵢ + 1/φ) - log Γ(1/φ) - (yᵢ + 1/φ) log(1 + νᵢ φ) + yᵢ log φ] -`
+`(log φ - m₀)² / (2 τ²) - log φ`, with `Real.log` and `Real.Gamma`. It is meant for `φ > 0` and
 `τ² ≠ 0`; at `τ² = 0` the convention `x / 0 = 0` drops the quadratic penalty, and at `φ ≤ 0`
 the terms take Lean's values (`Real.log x = Real.log |x|`). -/
 def dispersionObjective (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ) (φ : ℝ) : ℝ :=
