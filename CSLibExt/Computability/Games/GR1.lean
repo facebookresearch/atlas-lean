@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import MathlibExt.Order.FixedPoints.WellFoundedGT
@@ -110,6 +111,11 @@ private theorem exists_mem_iterate_of_mem_lfp [Finite α] (f : Set α →o Set �
     (h : a ∈ f.lfp) : ∃ k, a ∈ f^[k] ∅ := by
   obtain ⟨_, k, hk⟩ := OrderHom.lfp_eq_iSup_iterate_of_wellFoundedGT f
   exact ⟨k, by rw [show (∅ : Set α) = ⊥ from rfl, hk]; exact h⟩
+
+private theorem gfp_subset_iterate_univ (f : Set α →o Set α) (k : ℕ) : f.gfp ⊆ f^[k] Set.univ := by
+  induction k with
+  | zero => exact Set.subset_univ _
+  | succ k ih => rw [Function.iterate_succ_apply']; exact f.gfp_le_map ih
 
 private theorem exists_notMem_iterate_of_notMem_gfp [Finite α] (f : Set α →o Set α) {a : α}
     (h : a ∉ f.gfp) : ∃ k, a ∉ f^[k] Set.univ := by
@@ -409,6 +415,17 @@ theorem WinsFrom.withInit {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : �
         · exact Or.inr (hmoves (i - k))
     have := (hf.2 _ hplay).of_add k
     simpa [Nat.add_comm, glue_add] using this
+
+/-- Each state along a history of a winning strategy lies in the controllable predecessor of
+the winning region. -/
+theorem WinsFrom.mem_cpre_winningRegion {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ}
+    {π : ℕ → X × Y} {μ : ℕ → M} (h : f.Reaches s k π μ) :
+    π k ∈ G.Cpre (G.winningRegion p q) := by
+  intro x hx
+  obtain ⟨m', y, hmove⟩ := hf.exists_move h hx
+  have hw := hf.withInit (h.snoc hx hmove)
+  simp only [Function.update_self] at hw
+  exact ⟨y, f.legal hx hmove, M, _, hw⟩
 
 end Strategy
 
@@ -730,6 +747,207 @@ private theorem winsFrom_gr1Strategy [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 
       rwa [Nat.add_sub_cancel' (by omega)]
 
 end Soundness
+
+/-! ## Completeness: the winning region lies in the nested fixpoint -/
+
+section Completeness
+
+open Classical in
+-- The rank of a state outside `νX`: the least `k` with the state outside the `k`-th iterate of
+-- the operator from the set of all states.
+private noncomputable def erank (h : Set (X × Y) →o Set (X × Y)) (t : X × Y) : ℕ :=
+  if hk : ∃ k, t ∉ h^[k] Set.univ then Nat.find hk else 0
+
+-- Outside `νX. (B ∪ (Pᶜ ∩ Cpre X))` and outside `P`, the environment has an input after which
+-- every allowed output stays outside and lowers the rank.
+private theorem erank_step [Finite X] [Finite Y] {B P : Set (X × Y)} {t : X × Y}
+    (ht : t ∉ OrderHom.gfp (G.innerStep B P)) (htP : t ∉ P) :
+    ∃ x, G.ρe t x ∧ ∀ y, G.ρs t x y → (x, y) ∉ OrderHom.gfp (G.innerStep B P) ∧
+      erank (G.innerStep B P) (x, y) < erank (G.innerStep B P) t := by
+  classical
+  have hk := exists_notMem_iterate_of_notMem_gfp _ ht
+  have hk0 : Nat.find hk ≠ 0 := by
+    intro h0
+    have := Nat.find_spec hk
+    rw [h0] at this
+    exact this (Set.mem_univ t)
+  obtain ⟨k1, hk1⟩ := Nat.exists_eq_add_one_of_ne_zero hk0
+  have hnot := Nat.find_spec hk
+  rw [hk1, Function.iterate_succ_apply'] at hnot
+  have hnc : t ∉ G.Cpre ((G.innerStep B P)^[k1] Set.univ) := fun hc => hnot (Or.inr ⟨htP, hc⟩)
+  simp only [Cpre, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hnc
+  obtain ⟨x, hx, hall⟩ := hnc
+  refine ⟨x, hx, fun y hy => ⟨fun hmem => hall y hy (gfp_subset_iterate_univ _ k1 hmem), ?_⟩⟩
+  have hk' : ∃ k, (x, y) ∉ (G.innerStep B P)^[k] Set.univ := ⟨k1, hall y hy⟩
+  have hle : erank (G.innerStep B P) (x, y) ≤ k1 := by
+    rw [erank, dite_eq_left hk']
+    exact Nat.find_min' hk' (hall y hy)
+  have heq : erank (G.innerStep B P) t = k1 + 1 := by
+    rw [erank, dite_eq_left hk, hk1]
+  omega
+
+/-- The winning region is a post-fixed point of the outer operator: from each state of the
+winning region and for each guarantee `j`, the state lies in the least fixed point `μY` built
+from the winning region. -/
+theorem winningRegion_subset_outerStep [Finite X] [Finite Y] (hm : 0 < m) :
+    G.winningRegion p q ⊆ G.outerStep p q (G.winningRegion p q) := by
+  classical
+  intro s ⟨M, f, hf⟩
+  refine Set.mem_iInter.2 fun j => ?_
+  by_contra hs
+  set W := G.winningRegion p q
+  set L := OrderHom.lfp (G.middleStep p q W j) with hLdef
+  set h : Fin m → (Set (X × Y) →o Set (X × Y)) := fun i =>
+    G.innerStep (q j ∩ G.Cpre W ∪ G.Cpre L) (p i) with hhdef
+  have hNL : ∀ i, OrderHom.gfp (h i) ⊆ L := fun i t ht => by
+    rw [hLdef, ← OrderHom.map_lfp]
+    exact Set.mem_iUnion.2 ⟨i, ht⟩
+  have hB : ∀ i t, t ∉ OrderHom.gfp (h i) → t ∉ q j ∩ G.Cpre W ∧ t ∉ G.Cpre L := by
+    intro i t ht
+    rw [← OrderHom.map_gfp] at ht
+    exact ⟨fun h1 => ht (Or.inl (Or.inl h1)), fun h1 => ht (Or.inl (Or.inr h1))⟩
+  let ph : ℕ → Fin m := fun c => ⟨c % m, Nat.mod_lt c hm⟩
+  let Inv : (X × Y) × M × ℕ → Prop := fun c =>
+    (∃ k π μ, f.Reaches s k π μ ∧ π k = c.1 ∧ μ k = c.2.1) ∧ c.1 ∉ OrderHom.gfp (h (ph c.2.2))
+  let Rel : (X × Y) × M × ℕ → (X × Y) × M × ℕ → Prop := fun c c' =>
+    G.ρe c.1 c'.1.1 ∧ f.move c.2.1 c.1 c'.1.1 = some (c'.2.1, c'.1.2) ∧
+      ((c'.2.2 = c.2.2 + 1 ∧ c.1 ∈ p (ph c.2.2)) ∨
+        (c'.2.2 = c.2.2 ∧ erank (h (ph c.2.2)) c'.1 < erank (h (ph c.2.2)) c.1))
+  have hstep : ∀ c, Inv c → ∃ c', Inv c' ∧ Rel c c' := by
+    rintro ⟨t, mem, cnt⟩ ⟨⟨k, π, μ, hr, hπk, hμk⟩, ht⟩
+    change π k = t at hπk
+    change μ k = mem at hμk
+    change t ∉ OrderHom.gfp (h (ph cnt)) at ht
+    by_cases htp : t ∈ p (ph cnt)
+    · have hnc := (hB _ t ht).2
+      simp only [Cpre, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hnc
+      obtain ⟨x, hx, hall⟩ := hnc
+      have hx' : G.ρe (π k) x := by rw [hπk]; exact hx
+      obtain ⟨m', y, hmove⟩ := hf.exists_move hr hx'
+      have hmove' : f.move mem t x = some (m', y) := by rw [← hπk, ← hμk]; exact hmove
+      have hy := f.legal hx hmove'
+      refine ⟨((x, y), m', cnt + 1), ⟨⟨k + 1, _, _, hr.snoc hx' hmove, ?_, ?_⟩, ?_⟩, hx, hmove',
+        Or.inl ⟨rfl, htp⟩⟩
+      · simp
+      · simp
+      · exact fun hmem => hall y hy (hNL _ hmem)
+    · obtain ⟨x, hx, hall⟩ := G.erank_step ht htp
+      have hx' : G.ρe (π k) x := by rw [hπk]; exact hx
+      obtain ⟨m', y, hmove⟩ := hf.exists_move hr hx'
+      have hmove' : f.move mem t x = some (m', y) := by rw [← hπk, ← hμk]; exact hmove
+      have hy := f.legal hx hmove'
+      refine ⟨((x, y), m', cnt), ⟨⟨k + 1, _, _, hr.snoc hx' hmove, ?_, ?_⟩, (hall y hy).1⟩, hx,
+        hmove', Or.inr ⟨rfl, (hall y hy).2⟩⟩
+      · simp
+      · simp
+  choose! F hF using hstep
+  have hInv0 : Inv (s, f.init, 0) :=
+    ⟨⟨0, _, _, Strategy.Reaches.zero s, rfl, rfl⟩, fun hmem => hs (hNL _ hmem)⟩
+  let seq : ℕ → (X × Y) × M × ℕ := fun k => F^[k] (s, f.init, 0)
+  have hseqInv : ∀ k, Inv (seq k) := by
+    intro k
+    induction k with
+    | zero => exact hInv0
+    | succ k ih =>
+      simp only [seq, Function.iterate_succ_apply']
+      exact (hF _ ih).1
+  have hseqRel : ∀ k, Rel (seq k) (seq (k + 1)) := fun k => by
+    simp only [seq, Function.iterate_succ_apply']
+    exact (hF _ (hseqInv k)).2
+  have hplay : f.IsInfinitePlay s fun k => (seq k).1 :=
+    ⟨rfl, fun k => (seq k).2.1, rfl, fun k => ⟨(hseqRel k).1, (hseqRel k).2.1⟩⟩
+  have hgr := hf.2 _ hplay
+  have hnq : ∀ k, (seq k).1 ∉ q j := by
+    intro k hq
+    obtain ⟨⟨k', π, μ, hr, hπ, _⟩, ht⟩ := hseqInv k
+    have hc := hf.mem_cpre_winningRegion hr
+    rw [hπ] at hc
+    exact (hB _ _ ht).1 ⟨hq, hc⟩
+  set cnt : ℕ → ℕ := fun k => (seq k).2.2 with hcntdef
+  have hcnt : ∀ k, cnt (k + 1) = cnt k ∨ cnt (k + 1) = cnt k + 1 := fun k => by
+    rcases (hseqRel k).2.2 with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact Or.inr h1
+    · exact Or.inl h1
+  have hunb : ∀ N, ∃ k, N < cnt k := by
+    by_contra hb
+    push Not at hb
+    obtain ⟨N, hN⟩ := hb
+    have hanti : Antitone fun l => N - cnt l :=
+      antitone_nat_of_succ_le fun l => by rcases hcnt l with h | h <;> omega
+    obtain ⟨K, hK⟩ := WellFoundedLT.antitone_chain_condition hanti
+    have hconst : ∀ l, K ≤ l → cnt l = cnt K := fun l hl => by
+      have h1 := hK l hl
+      have h2 := hN l
+      have h3 := hN K
+      omega
+    have hdec : ∀ l, erank (h (ph (cnt K))) (seq (K + (l + 1))).1 <
+        erank (h (ph (cnt K))) (seq (K + l)).1 := by
+      intro l
+      rcases (hseqRel (K + l)).2.2 with ⟨h1, _⟩ | ⟨_, h2⟩
+      · have h3 := hconst (K + l + 1) (by omega)
+        have h4 := hconst (K + l) (by omega)
+        simp only [hcntdef] at h3 h4
+        omega
+      · have h4 := hconst (K + l) (by omega)
+        simp only [hcntdef] at h4
+        rw [h4] at h2
+        exact h2
+    have hbound : ∀ l, erank (h (ph (cnt K))) (seq (K + l)).1 + l ≤
+        erank (h (ph (cnt K))) (seq K).1 := by
+      intro l
+      induction l with
+      | zero => simp
+      | succ l ih =>
+        have := hdec l
+        omega
+    have := hbound (erank (h (ph (cnt K))) (seq K).1 + 1)
+    omega
+  have hpinf : ∀ i, ∃ᶠ k in atTop, (seq k).1 ∈ p i := by
+    intro i
+    rw [frequently_atTop]
+    intro K
+    obtain ⟨l, hKl, hcl, hcl1⟩ := exists_increment hcnt hunb (K := K) (v := m * cnt K + i)
+      ((Nat.le_mul_of_pos_left _ hm).trans (Nat.le_add_right _ _))
+    refine ⟨l, hKl, ?_⟩
+    rcases (hseqRel l).2.2 with ⟨_, h2⟩ | ⟨h1, _⟩
+    · have hph : ph (seq l).2.2 = i := by
+        ext
+        simp only [hcntdef] at hcl
+        simp [ph, hcl, Nat.mod_eq_of_lt i.2]
+      rw [hph] at h2
+      exact h2
+    · exfalso
+      simp only [hcntdef] at hcl hcl1
+      omega
+  have hq := hgr hpinf j
+  rw [frequently_atTop] at hq
+  obtain ⟨k, _, hk⟩ := hq 0
+  exact hnq k hk
+
+end Completeness
+
+/-! ## The winning region -/
+
+/-- **The GR(1) winning region is the nested fixpoint.** Let $G$ be a game structure with finitely
+many input valuations and finitely many output valuations, and let $p_1, \dots, p_m$ and
+$q_1, \dots, q_n$ be sets of states with $m, n \ge 1$. The set of states from which the system has
+a winning strategy for the GR(1) condition
+$\bigwedge_{i=1}^{m} \mathbf{GF}\, p_i \to \bigwedge_{j=1}^{n} \mathbf{GF}\, q_j$ equals
+$$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap
+\mathrm{Cpre}(Z)) \cup \mathrm{Cpre}(Y) \cup (p_i^{c} \cap \mathrm{Cpre}(X))\bigr),$$
+where $\mathrm{Cpre}$ is the controllable predecessor. Here a play is won by the system when it is
+finite and no input is allowed at its last state, or infinite and satisfies the GR(1) condition.
+
+Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2, Lemma 2
+(stated there for Equation (3); its Figure 1 iterates a single set variable $Z$). -/
+theorem winningRegion_eq_gr1Fixpoint [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n) :
+    G.winningRegion p q = G.gr1Fixpoint p q := by
+  refine (OrderHom.le_gfp _ (G.winningRegion_subset_outerStep p q hm)).antisymm ?_
+  intro s hs
+  have hZ : G.gr1Fixpoint p q ⊆ G.outerStep p q (G.gr1Fixpoint p q) :=
+    (OrderHom.map_gfp (G.outerStep p q)).symm.le
+  exact ⟨_, _, G.winsFrom_gr1Strategy p q hm hn hZ hs⟩
 
 end GameStructure
 
