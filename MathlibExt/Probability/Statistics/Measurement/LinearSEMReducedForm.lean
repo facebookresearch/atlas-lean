@@ -31,8 +31,10 @@ structural equation model `y = B y + Γ x + ζ` with `1 - B` invertible, where t
 vector `x` and the disturbance `ζ` are square-integrable with `Cov(x, ζ) = 0`, the reduced form
 is `y = (1 - B)⁻¹ (Γ x + ζ)` and the covariance matrix of `y` is
 `Cov(y) = (1 - B)⁻¹ (Γ Φ Γᵀ + Ψ) (1 - B)⁻ᵀ` with `Φ = Cov(x)` and `Ψ = Cov(ζ)`. Centering of
-`x` and `ζ` and measurability are not needed. The identity is algebraic and carries no causal
-interpretation by itself. This pairs `reducedForm_of_structural` and `covariance_structural`.
+`x` and `ζ` is not needed, and no separate measurability assumptions are needed: square
+integrability already makes each coordinate almost everywhere strongly measurable. The identity
+is algebraic and carries no causal interpretation by itself. This pairs `reducedForm_of_structural`
+and `covariance_structural`.
 
 Source: K. Vehkalahti, *The matrices of SEM: a few words (and formulas)* (course
 notes, Structural equation models), University of Helsinki, 2013, Section 'The
