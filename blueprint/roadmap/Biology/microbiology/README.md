@@ -6,6 +6,7 @@ stationary and death phases. Continuous culture in a chemostat is treated in [Ch
 
 - [Microbial growth](microbial-growth/README.md)
 - [Microbial genomics: observing another sample](microbial-genomics/README.md)
+- [Multi-resource and variable-quota chemostats](multi-resource-chemostats/README.md)
 
 ## Further mathematical reading
 
