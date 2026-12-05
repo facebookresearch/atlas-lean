@@ -106,51 +106,54 @@ namespace Params
 
 variable (P : Params)
 
-/-- **Invasion fitness of a mutant host.** The per-capita growth rate
-`f₁(y₁; x₁, x₂) = b(y₁) - β(y₁ - x₂) I* - m(S* + I*)` of a rare mutant host with resistance
-`y₁` in the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, x₂))`, with
+/-- **Invasion fitness of a mutant host in the host–pathogen model.** The per-capita growth rate
+`f₁(y₁; x₁, x₂) = b(y₁) - β(y₁ - x₂) I* - m(S* + I*)` of a rare mutant host with resistance `y₁` in
+the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, x₂))`, with
 `m(N) = m₀ + m₁ N`.
 
 Source: Yang, Ma and Zu (2022), equation (5). -/
 noncomputable def hostFitness (y₁ x₁ x₂ : ℝ) : ℝ :=
   P.b y₁ - P.β (y₁ - x₂) * P.endemicI x₁ x₂ - P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)
 
-/-- **Invasion fitness of a mutant pathogen.** The per-capita growth rate
-`f₂(y₂; x₁, x₂) = β(x₁ - y₂) S* - α(y₂) - m(S* + I*)` of a rare mutant pathogen with virulence
-`y₂` in the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, x₂))`, with
+/-- **Invasion fitness of a mutant pathogen in the host–pathogen model.** The per-capita growth rate
+`f₂(y₂; x₁, x₂) = β(x₁ - y₂) S* - α(y₂) - m(S* + I*)` of a rare mutant pathogen with virulence `y₂`
+in the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, x₂))`, with
 `m(N) = m₀ + m₁ N`.
 
 Source: Yang, Ma and Zu (2022), equation (6). -/
 noncomputable def pathogenFitness (y₂ x₁ x₂ : ℝ) : ℝ :=
   P.β (x₁ - y₂) * P.endemicS x₁ x₂ - P.α y₂ - P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)
 
-/-- **Selection gradient on host resistance.** `g₁(x₁, x₂) = ∂f₁/∂y₁` at `y₁ = x₁`: the
-`fitnessGradient` of the host invasion fitness, the pathogen trait `x₂` held fixed (a derivative
-that does not exist is read as `0`).
+/-- **Selection gradient on host resistance in the host–pathogen model.** `g₁(x₁, x₂) = ∂f₁/∂y₁` at
+`y₁ = x₁`: the `fitnessGradient` of the host invasion fitness, the pathogen trait `x₂` held fixed (a
+derivative that does not exist is read as `0`).
 
 Source: Yang, Ma and Zu (2022), equation (7). -/
 noncomputable def hostGradient (x₁ x₂ : ℝ) : ℝ :=
   fitnessGradient (fun x y => P.hostFitness y x x₂) x₁
 
-/-- **Selection gradient on pathogen virulence.** `g₂(x₁, x₂) = ∂f₂/∂y₂` at `y₂ = x₂`: the
-`fitnessGradient` of the pathogen invasion fitness, the host trait `x₁` held fixed (a derivative
-that does not exist is read as `0`).
+/-- **Selection gradient on pathogen virulence in the host–pathogen model.** `g₂(x₁, x₂) = ∂f₂/∂y₂`
+at `y₂ = x₂`: the `fitnessGradient` of the pathogen invasion fitness, the host trait `x₁` held fixed
+(a derivative that does not exist is read as `0`).
 
 Source: Yang, Ma and Zu (2022), equation (7). -/
 noncomputable def pathogenGradient (x₁ x₂ : ℝ) : ℝ :=
   fitnessGradient (fun x y => P.pathogenFitness y x₁ x) x₂
 
 /-- **Canonical equation of host–pathogen coevolution.** The vector field
-`(½ μ₁ σ₁² S* g₁, ½ μ₂ σ₂² I* g₂)` at the traits `x = (x₁, x₂)`, with mutation probabilities
-`μ₁, μ₂` and mutational variances `σ₁², σ₂²`.
+`(½ μ₁ σ₁² S* g₁, ½ μ₂ σ₂² I* g₂)` at the traits `x = (x₁, x₂)`, for real parameters
+`μ₁, σ₁, μ₂, σ₂`.
+
+Yang, Ma and Zu's version: `μᵢ` is the probability that a birth is a mutant and `σᵢ²` the
+variance of the mutational effect, for the host (`i = 1`) and the pathogen (`i = 2`).
 
 Source: Yang, Ma and Zu (2022), equations (8)–(9). -/
 noncomputable def canonicalField (μ₁ σ₁ μ₂ σ₂ : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![1 / 2 * μ₁ * σ₁ ^ 2 * P.endemicS (x 0) (x 1) * P.hostGradient (x 0) (x 1),
     1 / 2 * μ₂ * σ₂ ^ 2 * P.endemicI (x 0) (x 1) * P.pathogenGradient (x 0) (x 1)]
 
-/-- **Jacobian of the canonical equation.** The matrix of the Fréchet derivative of
-`Params.canonicalField` at the traits `x` (the zero matrix where the field is not
+/-- **Jacobian of the canonical equation of host–pathogen coevolution.** The matrix of the Fréchet
+derivative of `Params.canonicalField` at the traits `x` (the zero matrix where the field is not
 differentiable).
 
 Source: Yang, Ma and Zu (2022), §3.1.1. -/
@@ -190,8 +193,8 @@ theorem hasDerivAt_pathogenFitness {y : ℝ} (hα : DifferentiableAt ℝ P.α y)
     (P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂))
   exact this.congr_deriv (by ring)
 
-/-- The selection gradients: `g₁ = b'(x₁) - β'(x₁ - x₂) I*` and `g₂ = -β'(x₁ - x₂) S* - α'(x₂)`,
-where the derivatives exist. -/
+-- The selection gradients: `g₁ = b'(x₁) - β'(x₁ - x₂) I*` and `g₂ = -β'(x₁ - x₂) S* - α'(x₂)`,
+-- where the derivatives exist.
 theorem hostGradient_eq (hb : DifferentiableAt ℝ P.b x₁)
     (hβ : DifferentiableAt ℝ P.β (x₁ - x₂)) :
     P.hostGradient x₁ x₂ = deriv P.b x₁ - deriv P.β (x₁ - x₂) * P.endemicI x₁ x₂ :=
@@ -572,11 +575,11 @@ private theorem pathogen_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁)
       exact pathogenFitness_self hx.ne')
     hg₂
 
-/-- **Continuously stable strategy of host–pathogen coevolution.** Let `b`, `α` and `β` be
-twice continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `β(x₁ - x₂) > 0`, and let
-`(x₁, x₂)` be a singular strategy, `g₁ = g₂ = 0`. If the Jacobian `J` of the canonical
-equation there has `det J > 0` and `tr J < 0`, and `b''(x₁) - β''(x₁ - x₂) I* < 0` and
-`β''(x₁ - x₂) S* - α''(x₂) < 0`, then:
+/-- **Continuously stable strategy of host–pathogen coevolution.** Let `b`, `α` and `β` be twice
+continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `β(x₁ - x₂) > 0`, and let `(x₁, x₂)`
+be a singular strategy, `g₁ = g₂ = 0`. If the Jacobian `J` of the canonical equation there has
+`det J > 0` and `tr J < 0`, and `b''(x₁) - β''(x₁ - x₂) I* < 0` and `β''(x₁ - x₂) S* - α''(x₂) < 0`,
+then:
 
 * `J` is Hurwitz (the singular strategy is convergence stable);
 * there are `δ, C, κ > 0` such that from every initial trait vector within `δ` of `(x₁, x₂)`
@@ -615,19 +618,18 @@ theorem continuouslyStable (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt �
   exact ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y h0 h => k₁ y h0 (h.trans_le (min_le_left _ _)),
     fun y h0 h => k₂ y h0 (h.trans_le (min_le_right _ _))⟩
 
-/-- **Evolutionary branching of host resistance.** Let `b`, `α` and `β` be twice continuously
-differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `β(x₁ - x₂) > 0`, and let `(x₁, x₂)` be a
-singular strategy, `g₁ = g₂ = 0`, at which the Jacobian `J` of the canonical equation has
-`det J > 0` and `tr J < 0`. Suppose the host fitness is locally convex in its own trait,
-`∂²f₁/∂y₁² = b''(x₁) - β''(x₁ - x₂) I* > 0`, with the mutual-invasibility inequality
-`∂²f₁/∂x₁² > -∂²f₁/∂y₁²` (the resident and mutant second derivatives of
-`(x, y) ↦ f₁(y; x, x₂)` at `(x₁, x₁)`, `sxx` and `syy`), and the pathogen fitness is locally
-concave in its own trait, `β''(x₁ - x₂) S* - α''(x₂) < 0`. Then `J` is Hurwitz, the canonical
-equation converges to `(x₁, x₂)` from nearby as in `Params.continuouslyStable`, and there is
-`δ > 0` such that every mutant host with `0 < |y₁ - x₁| < δ` invades,
-`f₁(y₁; x₁, x₂) > 0`; for `0 < e < δ` the host strategies `x₁ - e` and `x₁ + e` invade each
-other, `f₁(x₁ + e; x₁ - e, x₂) > 0` and `f₁(x₁ - e; x₁ + e, x₂) > 0`; and no mutant pathogen
-with `0 < |y₂ - x₂| < δ` invades, `f₂(y₂; x₁, x₂) < 0`.
+/-- **Evolutionary branching of host resistance in host–pathogen coevolution.** Let `b`, `α` and `β`
+be twice continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `β(x₁ - x₂) > 0`, and let
+`(x₁, x₂)` be a singular strategy, `g₁ = g₂ = 0`, at which the Jacobian `J` of the canonical
+equation has `det J > 0` and `tr J < 0`. Suppose the host fitness is locally convex in its own
+trait, `∂²f₁/∂y₁² = b''(x₁) - β''(x₁ - x₂) I* > 0`, with the mutual-invasibility inequality
+`∂²f₁/∂x₁² > -∂²f₁/∂y₁²` (the resident and mutant second derivatives of `(x, y) ↦ f₁(y; x, x₂)` at
+`(x₁, x₁)`, `sxx` and `syy`), and the pathogen fitness is locally concave in its own trait,
+`β''(x₁ - x₂) S* - α''(x₂) < 0`. Then `J` is Hurwitz, the canonical equation converges to `(x₁, x₂)`
+from nearby as in `Params.continuouslyStable`, and there is `δ > 0` such that every mutant host with
+`0 < |y₁ - x₁| < δ` invades, `f₁(y₁; x₁, x₂) > 0`; for `0 < e < δ` the host strategies `x₁ - e` and
+`x₁ + e` invade each other, `f₁(x₁ + e; x₁ - e, x₂) > 0` and `f₁(x₁ - e; x₁ + e, x₂) > 0`; and no
+mutant pathogen with `0 < |y₂ - x₂| < δ` invades, `f₂(y₂; x₁, x₂) < 0`.
 
 Yang, Ma and Zu's version (Theorem 2 (I)): under conditions (15), (16) and the second
 condition of (11), with `det J > 0`, `tr J < 0`, positive rates and `R₀ > 1`, evolutionary
@@ -666,19 +668,19 @@ theorem hostBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P
     fun y h0 h => k₂ y h0 (h.trans_le ((min_le_right _ _).trans (min_le_left _ _)))⟩
   exact k₃ e he (h.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
 
-/-- **Evolutionary branching of pathogen virulence.** Let `b`, `α` and `β` be twice
-continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `β(x₁ - x₂) > 0`, and let
-`(x₁, x₂)` be a singular strategy, `g₁ = g₂ = 0`, at which the Jacobian `J` of the canonical
-equation has `det J > 0` and `tr J < 0`. Suppose the pathogen fitness is locally convex in its
-own trait, `∂²f₂/∂y₂² = β''(x₁ - x₂) S* - α''(x₂) > 0`, with the mutual-invasibility inequality
-`∂²f₂/∂x₂² > -∂²f₂/∂y₂²` (the resident and mutant second derivatives of
-`(x, y) ↦ f₂(y; x₁, x)` at `(x₂, x₂)`, `sxx` and `syy`), and the host fitness is locally concave
-in its own trait, `b''(x₁) - β''(x₁ - x₂) I* < 0`. Then `J` is Hurwitz, the canonical equation
-converges to `(x₁, x₂)` from nearby as in `Params.continuouslyStable`, and there is `δ > 0`
-such that every mutant pathogen with `0 < |y₂ - x₂| < δ` invades, `f₂(y₂; x₁, x₂) > 0`; for
-`0 < e < δ` the pathogen strategies `x₂ - e` and `x₂ + e` invade each other,
-`f₂(x₂ + e; x₁, x₂ - e) > 0` and `f₂(x₂ - e; x₁, x₂ + e) > 0`; and no mutant host with
-`0 < |y₁ - x₁| < δ` invades, `f₁(y₁; x₁, x₂) < 0`.
+/-- **Evolutionary branching of pathogen virulence in host–pathogen coevolution.** Let `b`, `α` and
+`β` be twice continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `β(x₁ - x₂) > 0`, and
+let `(x₁, x₂)` be a singular strategy, `g₁ = g₂ = 0`, at which the Jacobian `J` of the canonical
+equation has `det J > 0` and `tr J < 0`. Suppose the pathogen fitness is locally convex in its own
+trait, `∂²f₂/∂y₂² = β''(x₁ - x₂) S* - α''(x₂) > 0`, with the mutual-invasibility inequality
+`∂²f₂/∂x₂² > -∂²f₂/∂y₂²` (the resident and mutant second derivatives of `(x, y) ↦ f₂(y; x₁, x)` at
+`(x₂, x₂)`, `sxx` and `syy`), and the host fitness is locally concave in its own trait,
+`b''(x₁) - β''(x₁ - x₂) I* < 0`. Then `J` is Hurwitz, the canonical equation converges to `(x₁, x₂)`
+from nearby as in `Params.continuouslyStable`, and there is `δ > 0` such that every mutant pathogen
+with `0 < |y₂ - x₂| < δ` invades, `f₂(y₂; x₁, x₂) > 0`; for `0 < e < δ` the pathogen strategies
+`x₂ - e` and `x₂ + e` invade each other, `f₂(x₂ + e; x₁, x₂ - e) > 0` and
+`f₂(x₂ - e; x₁, x₂ + e) > 0`; and no mutant host with `0 < |y₁ - x₁| < δ` invades,
+`f₁(y₁; x₁, x₂) < 0`.
 
 Yang, Ma and Zu's version (Theorem 2 (II)): under conditions (17), (18) and the first
 condition of (11), with `det J > 0`, `tr J < 0`, positive rates and `R₀ > 1`, evolutionary
