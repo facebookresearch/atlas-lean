@@ -35,3 +35,21 @@ example {N : ℕ} [NeZero N] {k : ℤ} (f : ModularForm (Gamma1 N) k) (v : ZMod 
 example {N : ℕ} [NeZero N] {k : ℤ} (f : ModularForm (Gamma1 N) k) (h : cuspConstFun f = 0) :
     ∃ g : CuspForm (Gamma1 N) k, ⇑g = ⇑f :=
   exists_cuspForm_of_cuspConstFun_eq_zero f h
+
+-- At a pair that is no bottom row the value is `0`: modulo `4`, `(2, 2)` is not the bottom row of
+-- an element of `SL(2, ℤ)`, since its determinant would be even.
+example {k : ℤ} (f : ModularForm (Gamma1 4) k) : cuspConstFun f (2, 2) = 0 := by
+  refine cuspConstFun_of_not_exists f ?_
+  rintro ⟨σ, hσ⟩
+  simp only [Prod.mk.injEq] at hσ
+  obtain ⟨hc, hd⟩ := hσ
+  have hdet : (σ 0 0 * σ 1 1 - σ 0 1 * σ 1 0 : ℤ) = 1 := by
+    rw [← Matrix.det_fin_two]
+    exact σ.det_coe
+  have h4 := congrArg (Int.cast : ℤ → ZMod 4) hdet
+  push_cast at h4
+  rw [hc, hd] at h4
+  generalize ((σ 0 0 : ℤ) : ZMod 4) = a at h4
+  generalize ((σ 0 1 : ℤ) : ZMod 4) = b at h4
+  revert a b
+  decide
