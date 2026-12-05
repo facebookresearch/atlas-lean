@@ -19,9 +19,9 @@ import Mathlib.Tactic.NormNum
 /-! # Checks for the uniqueness of replicator solutions
 
 For the matrix game `A = [[1, 1], [0, 0]]`, the replicator equation on the simplex reads
-`x₀' = x₀ (1 - x₀)`, and `x(t) = (eᵗ / (1 + eᵗ), 1 / (1 + eᵗ))` solves it on all of `ℝ`. By
-`IsSolution.eq_of_initial`, every solution on `[0, ∞)` starting at `(1/2, 1/2)` is this one at every
-time `t ≥ 0`.
+`x₀' = x₀ (1 - x₀)`, and `x(t) = (eᵗ / (1 + eᵗ), 1 / (1 + eᵗ))` solves it on `[0, ∞)`. By
+`Domains.Biology.Dynamics.Replicator.eq_of_initial`, every solution on `[0, ∞)` starting at
+`(1/2, 1/2)` is this one at every time `t ≥ 0`.
 -/
 
 open Matrix
@@ -50,7 +50,8 @@ private lemma isSolution_logistic :
 example (x : ℝ → Fin 2 → ℝ) (hx : Replicator.IsSolution (fun z => !![(1 : ℝ), 1; 0, 0] *ᵥ z) x)
     (hx0 : x 0 = ![1 / 2, 1 / 2]) (t : ℝ) (ht : 0 ≤ t) :
     x t = ![Real.exp t / (1 + Real.exp t), 1 / (1 + Real.exp t)] :=
-  hx.eq_of_initial (Replicator.contDiff_mulVec_fitness _) isSolution_logistic
+  Domains.Biology.Dynamics.Replicator.eq_of_initial
+    (Domains.Biology.Dynamics.Replicator.contDiff_mulVec_fitness _) hx isSolution_logistic
     (by rw [hx0]; ext i; fin_cases i <;> norm_num) ht
 
 end DomainsTest.Biology.Dynamics.ReplicatorUniqueness
