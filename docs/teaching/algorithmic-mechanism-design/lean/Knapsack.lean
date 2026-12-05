@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Approximation.KnapsackGreedyAuction
+import all Mathlib.Data.List.Sort
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 

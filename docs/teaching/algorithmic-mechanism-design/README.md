@@ -62,7 +62,7 @@ To build the imports of all ten solution files and check each file, including th
 
 ```sh
 course=docs/teaching/algorithmic-mechanism-design/lean
-awk '$1 == "import" {print $2} $2 == "import" {print $3}' "$course"/*.lean | sort -u | xargs lake build || exit 1
+awk '$1 == "import" || $2 == "import" {print $NF}' "$course"/*.lean | sort -u | xargs lake build || exit 1
 for file in "$course"/*.lean; do
   lake env lean -DwarningAsError=true "$file" || exit 1
 done
