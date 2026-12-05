@@ -49,6 +49,14 @@ example : value ({0, 1} : Finset (Fin 3)) 5 =
 example : value ({0} : Finset (Fin 3)) 5 {0} ≠ value {0, 1} 5 {0} := by
   rw [value_of_subset le_rfl, value_of_not_subset (by decide)]; norm_num
 
+/-- A negative scalar is returned for an award containing the whole decoded request; merely
+meeting that request returns zero. -/
+example : value ({0, 1} : Finset (Fin 3)) (-3) {0, 1, 2} = -3 ∧
+    value ({0, 1} : Finset (Fin 3)) (-3) {0, 2} = 0 := by
+  rw [value_eq_ofBits]
+  simp only [bitsBundle_bundleBits]
+  exact ⟨ite_eq_left (by decide), ite_eq_right (by decide)⟩
+
 /-- Same bundle, different scalars: separated at the bundle itself. -/
 example : value ({0, 1} : Finset (Fin 3)) 5 {0, 1} ≠ value {0, 1} 7 {0, 1} := by
   rw [value_of_subset le_rfl, value_of_subset le_rfl]; norm_num
@@ -62,7 +70,17 @@ example : value ({0} : Finset (Fin 3)) 0 = value {1, 2} 0 := by
 example : value ({0} : Finset (Fin 3)) 0 {1} = 0 ∧ ¬ ({0} : Finset (Fin 3)) ⊆ {1} :=
   ⟨by simp [value], by decide⟩
 
-/-- Finitely many goods, uncountably many types once scalars range over a continuum. -/
+/-- With zero goods the only bundle is empty, so the table has one entry and no nonempty row. -/
+example : Fintype.card (Finset (Fin 0)) = 1 ∧
+    (Finset.univ.filter fun S : Finset (Fin 0) => S.Nonempty).card = 0 := by decide
+
+/-- Even for real scalars, a finite binary code exists with zero goods: there is no nonempty
+request to encode. -/
+example : ∃ enc : {p : Finset (Fin 0) × ℝ // p.1.Nonempty} → List Bool,
+    Function.Injective enc :=
+  ⟨fun _ => [], fun x _ _ => Fin.elim0 x.property.choose⟩
+
+/-- Even with one good, allowing infinite bit streams as scalars gives uncountably many reports. -/
 example : ¬ Countable {p : Finset (Fin 1) × (ℕ → Bool) // p.1.Nonempty} :=
   not_countable_types_bitStream
 
