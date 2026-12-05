@@ -41,6 +41,9 @@ noncomputable def growthRate (ε m T : ℝ) : ℝ :=
               4 * Real.exp (T * √(1 + m ^ 2)) ^ 2 + m ^ 2)) /
         (2 * (1 + m ^ 2) * Real.exp (T * √(1 + m ^ 2)) ^ 2)) - (m + ε)
 
+noncomputable def leastInflatingDispersal (ε T : ℝ) : ℝ :=
+  sInf {m : ℝ | 0 < m ∧ 0 < growthRate ε m T}
+
 /-! ### The closed form through `arsinh` -/
 
 private lemma omega_pos (m : ℝ) : 0 < √(1 + m ^ 2) := Real.sqrt_pos.2 (by positivity)
@@ -1140,5 +1143,206 @@ private lemma exists_threshold {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {m : �
         mul_nonpos_of_nonneg_of_nonpos (div_pos hTstar_pos hT).le hle
       linarith
     exact div_pos this hT
+
+/-! ### The exponentially small dispersal threshold -/
+
+private lemma tendsto_mul_exp_neg {c : ℝ} (hc : 0 < c) :
+    Tendsto (fun T => T * Real.exp (-(c * T))) atTop (𝓝 0) := by
+  have h := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
+    (tendsto_id.const_mul_atTop hc)
+  have h2 := h.const_mul c⁻¹
+  rw [mul_zero] at h2
+  refine h2.congr fun T => ?_
+  simp only [Function.comp_apply, id, pow_one]
+  field_simp
+
+private lemma sqrt_one_add_sq_le {m : ℝ} (hm : 0 ≤ m) : √(1 + m ^ 2) ≤ 1 + m :=
+  (Real.sqrt_le_left (by positivity)).2 (by nlinarith)
+
+private lemma eventually_growthRate_pos {ε : ℝ} (hε1 : ε < 1) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ T in atTop, 0 < growthRate ε ((1 + δ) * Real.exp (-((1 - ε) * T))) T := by
+  have hc : 0 < 1 - ε := by linarith
+  have hE0 : Tendsto (fun T => Real.exp (-((1 - ε) * T))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc)
+  have hm0 : Tendsto (fun T => (1 + δ) * Real.exp (-((1 - ε) * T))) atTop (𝓝 0) := by
+    simpa using hE0.const_mul (1 + δ)
+  have hmT : Tendsto (fun T => (1 + δ) * Real.exp (-((1 - ε) * T)) * T) atTop (𝓝 0) := by
+    have := (tendsto_mul_exp_neg hc).const_mul (1 + δ)
+    rw [mul_zero] at this
+    refine this.congr fun T => ?_
+    ring
+  have hlog1 : Tendsto (fun T => Real.log (1 - Real.exp (-(2 * T)))) atTop (𝓝 0) := by
+    have h := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop two_pos)
+    have h2 := ((tendsto_const_nhds (x := (1 : ℝ))).sub h).log (by norm_num)
+    simpa using h2
+  have hlog2 : Tendsto (fun T => Real.log (1 + (1 + δ) * Real.exp (-((1 - ε) * T)))) atTop
+      (𝓝 0) := by
+    have h2 := ((tendsto_const_nhds (x := (1 : ℝ))).add hm0).log (by norm_num)
+    simpa using h2
+  have hφ : Tendsto (fun T => Real.log (1 + δ) + Real.log (1 - Real.exp (-(2 * T))) -
+      Real.log (1 + (1 + δ) * Real.exp (-((1 - ε) * T))) -
+        (1 + δ) * Real.exp (-((1 - ε) * T)) * T) atTop (𝓝 (Real.log (1 + δ))) := by
+    simpa using ((tendsto_const_nhds.add hlog1).sub hlog2).sub hmT
+  filter_upwards [hφ.eventually (lt_mem_nhds (Real.log_pos (by linarith))),
+    eventually_gt_atTop 0] with T hφT hT
+  set m := (1 + δ) * Real.exp (-((1 - ε) * T)) with hm_def
+  have hm : 0 < m := by positivity
+  have hω := omega_pos m
+  have hω1 := one_le_omega m
+  have hωm := sqrt_one_add_sq_le hm.le
+  have hsinh : Real.sinh T ≤ Real.sinh (√(1 + m ^ 2) * T) :=
+    Real.sinh_le_sinh.2 (le_mul_of_one_le_left hT.le hω1)
+  have h2sinh : 2 * Real.sinh T = Real.exp T * (1 - Real.exp (-(2 * T))) := by
+    rw [Real.sinh_eq, mul_sub, ← Real.exp_add]
+    ring_nf
+  have hexp2 : Real.exp (-(2 * T)) < 1 := Real.exp_lt_one_iff.2 (by linarith)
+  have hμpos : 0 < mu m T := by
+    unfold mu
+    have : 0 < Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_pos_iff.2 (by positivity)
+    positivity
+  -- `2 μ ≥ m eᵀ (1 - e^{-2T}) / (1 + m)`
+  have hlow2μ : m * (Real.exp T * (1 - Real.exp (-(2 * T)))) / (1 + m) ≤ 2 * mu m T := by
+    unfold mu
+    rw [div_le_iff₀ (by positivity)]
+    have h1 : m * (Real.exp T * (1 - Real.exp (-(2 * T)))) ≤
+        m * (2 * Real.sinh (√(1 + m ^ 2) * T)) := by
+      rw [← h2sinh]
+      exact mul_le_mul_of_nonneg_left (by linarith) hm.le
+    have h2 : 2 * (m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)) * (1 + m) ≥
+        2 * (m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)) * √(1 + m ^ 2) := by
+      have : 0 ≤ m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2) := (mu_nonneg hm.le hT.le)
+      nlinarith
+    have h3 : 2 * (m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)) * √(1 + m ^ 2) =
+        m * (2 * Real.sinh (√(1 + m ^ 2) * T)) := by
+      field_simp
+    linarith
+  have hlog : Real.log m + T + Real.log (1 - Real.exp (-(2 * T))) - Real.log (1 + m) ≤
+      Real.arsinh (mu m T) := by
+    refine le_trans ?_ (log_two_mul_le_arsinh hμpos)
+    refine le_trans (le_of_eq ?_) (Real.log_le_log (by positivity) hlow2μ)
+    rw [Real.log_div (by positivity) (by positivity), Real.log_mul hm.ne' (by positivity),
+      Real.log_mul (Real.exp_pos _).ne' (by linarith), Real.log_exp]
+    ring
+  have hlogm : Real.log m = Real.log (1 + δ) - (1 - ε) * T := by
+    rw [hm_def, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  rw [growthRate_eq_arsinh, sub_pos, lt_div_iff₀ hT]
+  rw [hlogm] at hlog
+  linarith
+
+private lemma eventually_growthRate_neg {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {δ : ℝ} (hδ : 0 < δ)
+    (hδ1 : δ < 1) :
+    ∀ᶠ T in atTop, ∀ m, 0 < m → m ≤ (1 - δ) * Real.exp (-((1 - ε) * T)) →
+      growthRate ε m T < 0 := by
+  have hc : 0 < 1 - ε := by linarith
+  set M : ℝ → ℝ := fun T => (1 - δ) * Real.exp (-((1 - ε) * T)) with hM_def
+  have hMnn : ∀ T, 0 ≤ M T := fun T => by positivity
+  -- `(√(1 + M²) - 1) T → 0`
+  have hMT : Tendsto (fun T => M T * T) atTop (𝓝 0) := by
+    have := (tendsto_mul_exp_neg hc).const_mul (1 - δ)
+    rw [mul_zero] at this
+    refine this.congr fun T => ?_
+    simp only [hM_def]
+    ring
+  have hω1 : Tendsto (fun T => (√(1 + M T ^ 2) - 1) * T) atTop (𝓝 0) := by
+    have hM1 : ∀ᶠ T in atTop, M T ≤ 1 := by
+      filter_upwards [eventually_ge_atTop 0] with T hT
+      have : Real.exp (-((1 - ε) * T)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+      simp only [hM_def]
+      nlinarith
+    refine squeeze_zero' ?_ ?_ hMT
+    · filter_upwards [eventually_ge_atTop 0] with T hT
+      exact mul_nonneg (by linarith [one_le_omega (M T)]) hT
+    · filter_upwards [eventually_ge_atTop 0, hM1] with T hT hM1
+      have h1 : √(1 + M T ^ 2) ≤ 1 + M T ^ 2 :=
+        (Real.sqrt_le_left (by positivity)).2 (by nlinarith [sq_nonneg (M T)])
+      have h2 : M T ^ 2 ≤ M T := by nlinarith [hMnn T]
+      nlinarith
+  have hψ : Tendsto (fun T => (1 - δ) * Real.exp ((√(1 + M T ^ 2) - 1) * T) +
+      Real.exp (-(ε * T))) atTop (𝓝 (1 - δ)) := by
+    have h1 := (hω1.rexp).const_mul (1 - δ)
+    have h2 := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hε)
+    simpa using h1.add h2
+  filter_upwards [hψ.eventually (gt_mem_nhds (by linarith : 1 - δ < 1)),
+    eventually_gt_atTop 0] with T hψT hT m hm hmM
+  have hω := omega_pos m
+  have hωM : √(1 + m ^ 2) ≤ √(1 + M T ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+  -- `2 μ ≤ M e^{ω_M T}`
+  have h2μ : 2 * mu m T ≤ M T * Real.exp (√(1 + M T ^ 2) * T) := by
+    unfold mu
+    have hs : 2 * Real.sinh (√(1 + m ^ 2) * T) ≤ Real.exp (√(1 + m ^ 2) * T) := by
+      rw [Real.sinh_eq]
+      linarith [Real.exp_pos (-(√(1 + m ^ 2) * T))]
+    have hS : 0 ≤ Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_nonneg_iff.2 (by positivity)
+    have hdiv : m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2) ≤
+        m * Real.sinh (√(1 + m ^ 2) * T) := div_le_self (by positivity) (one_le_omega m)
+    have he : Real.exp (√(1 + m ^ 2) * T) ≤ Real.exp (√(1 + M T ^ 2) * T) :=
+      Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hωM hT.le)
+    calc 2 * (m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2))
+        ≤ m * (2 * Real.sinh (√(1 + m ^ 2) * T)) := by linarith
+      _ ≤ m * Real.exp (√(1 + m ^ 2) * T) := mul_le_mul_of_nonneg_left hs hm.le
+      _ ≤ M T * Real.exp (√(1 + M T ^ 2) * T) :=
+          mul_le_mul hmM he (Real.exp_pos _).le (hMnn T)
+  have hkey : M T * Real.exp (√(1 + M T ^ 2) * T) + 1 ≤ Real.exp (ε * T) := by
+    have heq : M T * Real.exp (√(1 + M T ^ 2) * T) + 1 =
+        ((1 - δ) * Real.exp ((√(1 + M T ^ 2) - 1) * T) + Real.exp (-(ε * T))) *
+          Real.exp (ε * T) := by
+      simp only [hM_def]
+      rw [add_mul, mul_assoc, ← Real.exp_add, mul_assoc, ← Real.exp_add, ← Real.exp_add]
+      have : -(ε * T) + ε * T = 0 := by ring
+      rw [this, Real.exp_zero]
+      ring_nf
+    rw [heq]
+    calc _ ≤ 1 * Real.exp (ε * T) :=
+          mul_le_mul_of_nonneg_right hψT.le (Real.exp_pos _).le
+      _ = Real.exp (ε * T) := one_mul _
+  have harsinh : Real.arsinh (mu m T) ≤ ε * T := by
+    refine (arsinh_le_log (mu_nonneg hm.le hT.le)).trans ?_
+    rw [← Real.log_exp (ε * T)]
+    exact Real.log_le_log (by nlinarith [mu_nonneg hm.le hT.le]) (by linarith)
+  rw [growthRate_eq_arsinh]
+  have : Real.arsinh (mu m T) / T ≤ ε := (div_le_iff₀ hT).2 (by linarith)
+  linarith
+
+private lemma isEquivalent_leastInflatingDispersal {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
+    Asymptotics.IsEquivalent atTop (leastInflatingDispersal ε)
+      (fun T => Real.exp (-((1 - ε) * T))) := by
+  apply Asymptotics.isEquivalent_of_tendsto_one
+  have hupper : ∀ δ, 0 < δ → ∀ᶠ T in atTop,
+      leastInflatingDispersal ε T ≤ (1 + δ) * Real.exp (-((1 - ε) * T)) := by
+    intro δ hδ
+    filter_upwards [eventually_growthRate_pos hε1 hδ] with T hT
+    exact csInf_le ⟨0, fun m hm => hm.1.le⟩ ⟨by positivity, hT⟩
+  have hlower : ∀ δ, 0 < δ → δ < 1 → ∀ᶠ T in atTop,
+      (1 - δ) * Real.exp (-((1 - ε) * T)) ≤ leastInflatingDispersal ε T := by
+    intro δ hδ hδ1
+    filter_upwards [eventually_growthRate_pos hε1 (zero_lt_one : (0 : ℝ) < 1),
+      eventually_growthRate_neg hε hε1 hδ hδ1] with T hpos hneg
+    refine le_csInf ⟨_, ⟨by positivity, hpos⟩⟩ fun m hm => ?_
+    by_contra hlt
+    rw [not_le] at hlt
+    exact lt_asymm (hneg m hm.1 hlt.le) hm.2
+  rw [tendsto_order]
+  constructor
+  · intro a ha
+    set δ := min (1 / 2) ((1 - a) / 2) with hδ_def
+    have hδ : 0 < δ := lt_min (by norm_num) (by linarith)
+    have hδ1 : δ < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
+    have haδ : a < 1 - δ := by
+      have := min_le_right (1 / 2 : ℝ) ((1 - a) / 2)
+      linarith
+    filter_upwards [hlower δ hδ hδ1] with T hT
+    rw [Pi.div_apply, lt_div_iff₀ (Real.exp_pos _)]
+    calc a * Real.exp (-((1 - ε) * T)) < (1 - δ) * Real.exp (-((1 - ε) * T)) :=
+          mul_lt_mul_of_pos_right haδ (Real.exp_pos _)
+      _ ≤ _ := hT
+  · intro b hb
+    set δ := (b - 1) / 2 with hδ_def
+    have hδ : 0 < δ := by linarith
+    filter_upwards [hupper δ hδ] with T hT
+    rw [Pi.div_apply, div_lt_iff₀ (Real.exp_pos _)]
+    calc leastInflatingDispersal ε T ≤ (1 + δ) * Real.exp (-((1 - ε) * T)) := hT
+      _ < b * Real.exp (-((1 - ε) * T)) :=
+          mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
 
 end Domains.Biology.Ecology.TwoPatchPeriodicInflation
