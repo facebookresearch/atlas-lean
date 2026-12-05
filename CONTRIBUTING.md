@@ -37,9 +37,10 @@ to help:
   (to bring in from Tau Ceti).
 - **Improve the tools and the agent skills.** Pull requests to `scripts/`, the
   workflows, [`AGENTS.md`](AGENTS.md) and the skills in `.agents/skills/`
-  follow the steps below. A maintainer approves a change to `.github/`,
-  `REVIEWING.md`, `AGENTS.md`, `.agents/` or `.claude/` before it is queued:
-  these files steer CI, the automated reviews and the agents that work here.
+  follow the steps below. A code owner (`.github/CODEOWNERS`) approves a
+  change to `.github/`, the scripts the required checks run, `CONTRIBUTING.md`,
+  `REVIEWING.md`, `AGENTS.md`, `.agents/`, `.claude/` or `.autoform/`: these
+  files steer CI, the automated reviews and the agents that work here.
   Agent-facing skills for work specific to ATLAS go in `.agents/skills/`.
   Human-facing skills, which people install with AutoformBot and call by name,
   such as `/autoform:setup`, go in
@@ -49,7 +50,9 @@ to help:
   [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
   [`dependencies/index.json`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json):
   the ready tasks, and every node of the dependency explorer with its status
-  and its relations. Both are public; their formats can still change.
+  and its relations. Both are public; their formats can still change. The
+  explorer's scope and chapter files, which the index's `data_url` values
+  name, are gzipped (`.json.gz`).
 
 ## Picking a task
 
@@ -316,7 +319,10 @@ under [Maintaining articles](docs/BLUEPRINT.md#maintaining-articles). It is
   Write it as a plain line of the description, as the `Graph:` line is: the
   batch reads only the lines that GitHub shows as plain text, none in a code
   block, a list, a quotation or a comment. A topic is one line of at most 160
-  characters with none of ``<>[]{}|`\@#`` and no address (`://`). Give a line
+  characters with none of ``<>[]{}|`\@#`` and no address (`://`). Its folder is
+  its title's slug cut at 48 characters, unless a placement of that topic in
+  `scripts/taxonomy.json` names a folder that exists right in the field with
+  `"folder"`, as an editor's graph pull request may for a longer title. Give a line
   to each new module that takes no placed module's declarations when you know
   its field, and always to a module in a folder that is no subject, one that
   neither the taxonomy nor `generate_wiki.LIBRARIES` maps to one: it gets no
@@ -531,17 +537,18 @@ whose links `check the graph` checks and whose markers and entries
 `graph sync` reports, and a graph-sync batch, which
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
 what `main` merged ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).
-Neither needs an issue, or a code owner's approval unless GitHub requires one;
-Codex still reviews them, and a batch's reviewer runs `verify` on its exact
-head from an up-to-date checkout of `main`, never from the batch's own branch.
+Neither needs an issue, but both need a code owner's approval, as every change
+to a code-owned path does; Codex still reviews them, and a batch's reviewer
+runs `verify` on its exact head from an up-to-date checkout of `main`, never
+from the batch's own branch.
 Unlinking a page's own declaration with no successor is not one of them.
 When a graph PR's only wiki changes are what `scripts/sync_wiki.py
 declarations` writes for its own declarations, as the `graph sync` check
-reports, it needs no issue for them, and they need no code owner's approval
-unless GitHub requires one; Codex still reviews them. Any other code-owned file
-the pull request changes, the sync's own code included, still needs a code
-owner's approval. Any other wiki change, a new place in `scripts/taxonomy.json`
-included, makes it a graph PR in full.
+reports, it needs no issue for them, but they need a code owner's approval, as
+every change to a code-owned path does; Codex still reviews them. Any other
+code-owned file the pull request changes, the sync's own code included, still
+needs a code owner's approval. Any other wiki change, a new place in
+`scripts/taxonomy.json` included, makes it a graph PR in full.
 
 - **Keep it under 3,000 changed files and name its issue** (`Closes #…` or
   `Part of #…`); a pull request whose only wiki changes are the sync's, as
@@ -550,8 +557,8 @@ included, makes it a graph PR in full.
   not also review proofs.
 - **Leave what the tools own alone** ([What the tools
   own](docs/BLUEPRINT.md#what-the-tools-own)).
-- **A code owner approves it** (`.github/CODEOWNERS`), except the wiki files
-  the sync writes, as above, **and Codex reviews it:**
+- **A code owner approves it** (`.github/CODEOWNERS`) after its last push (a
+  new push dismisses earlier approvals), **and Codex reviews it:**
   a maintainer comments `@codex` in the PR conversation to request it
   (automatic reviews are disabled while the review budget is out); on a fork
   PR outside `codex.yml`'s trusted list the review stays advisory. While
@@ -568,6 +575,12 @@ queued ahead of it, and adds it to `main` as a merge commit only if the required
 checks pass on that combined tree (**Only merge non-failing pull requests**), so
 each commit the queue adds to `main`'s first-parent history has passed them on
 its own tree.
+
+Once the repository's **Allow auto-merge** setting is on, the Auto-merge
+workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
+into `main` that is not a draft, so that it joins the queue as soon as it has
+its approvals and its required checks pass. A PR that must not merge yet
+carries a change request or stays a draft.
 
 To queue a standalone PR, use one of:
 
@@ -693,7 +706,10 @@ group before it merges:
   the base has its row is `check the cards`'s.
 - `source-diagnostics` (Source diagnostics).
 - `guard` (Bump guard): the Lean and Mathlib pin check. On a merge group it
-  checks a pin change again against the queue's base.
+  checks a pin change again against the queue's base. It also checks that the
+  author of the PR, and on a merge group of every PR in it, has signed the CLA:
+  the CLA app's `CLA Signed` label, or a successful `Meta CLA Check` of that
+  app on the head merged.
 
 The three workflows that report these five checks are configured for
 `pull_request` and `merge_group`, without branch or path filters. If a PR has a merge conflict, resolve it before expecting
@@ -753,6 +769,9 @@ In order to accept your pull request, we need you to submit a CLA. You only need
 to do this once to work on any of Meta's open source projects.
 
 Complete your CLA here: <https://code.facebook.com/cla>
+
+The required check `guard` fails until the CLA app has marked your pull request
+as signed; its label then runs the check again.
 
 ## Issues
 We use GitHub issues to track public bugs and the work listed under

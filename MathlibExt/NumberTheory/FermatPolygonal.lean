@@ -121,6 +121,20 @@ private theorem fermatPoly_twice_triangular (n : ℕ) :
     rw [h]
     simp
 
+/-- If `x ^ 2 + y ^ 2 + z ^ 2 = N` with `N % 8 = 3`, then `x`, `y` and `z` are all odd. -/
+private theorem fermatPoly_odd_of_three_sq_mod_eight {x y z N : ℕ}
+    (h : x ^ 2 + y ^ 2 + z ^ 2 = N) (hN : N % 8 = 3) : Odd x ∧ Odd y ∧ Odd z := by
+  have hsumMod : (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 = 3 := by
+    calc
+      (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 =
+          (x ^ 2 + y ^ 2 + z ^ 2) % 8 := by simp [Nat.add_mod]
+      _ = N % 8 := congrArg (· % 8) h
+      _ = 3 := hN
+  obtain ⟨hx, hy, hz⟩ := fermatPoly_three_sq_mod_eight hsumMod
+  exact ⟨(fermatPoly_odd_iff_sq_mod_eight_eq_one x).mpr hx,
+    (fermatPoly_odd_iff_sq_mod_eight_eq_one y).mpr hy,
+    (fermatPoly_odd_iff_sq_mod_eight_eq_one z).mpr hz⟩
+
 @[expose] public section
 
 /-- **Gauss's Eureka theorem.** Every natural number $n$ is a sum of three triangular numbers:
@@ -135,16 +149,7 @@ theorem exists_eq_add_add_triangular (n : ℕ) :
   obtain ⟨x, y, z, hxyz⟩ :=
     Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven (8 * n + 3)
       (fermatPoly_not_exceptional_of_mod_eight_eq_three hmod)
-  have hsumMod : (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 = 3 := by
-    calc
-      (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 =
-          (x ^ 2 + y ^ 2 + z ^ 2) % 8 := by simp [Nat.add_mod]
-      _ = (8 * n + 3) % 8 := congrArg (· % 8) hxyz
-      _ = 3 := hmod
-  have hmods := fermatPoly_three_sq_mod_eight hsumMod
-  have hxodd := (fermatPoly_odd_iff_sq_mod_eight_eq_one x).mpr hmods.1
-  have hyodd := (fermatPoly_odd_iff_sq_mod_eight_eq_one y).mpr hmods.2.1
-  have hzodd := (fermatPoly_odd_iff_sq_mod_eight_eq_one z).mpr hmods.2.2
+  obtain ⟨hxodd, hyodd, hzodd⟩ := fermatPoly_odd_of_three_sq_mod_eight hxyz hmod
   obtain ⟨a, rfl⟩ := hxodd
   obtain ⟨b, rfl⟩ := hyodd
   obtain ⟨c, rfl⟩ := hzodd
@@ -243,16 +248,7 @@ theorem exists_sum_four_sq_eq_and_sum_eq_of_odd {a b : ℕ}
     Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven d
       (fermatPoly_not_exceptional_of_mod_eight_eq_three hdMod)
   obtain ⟨x, y, z, hzy, hyx, hxyz⟩ := fermatPoly_order_three_squares hxyz₀
-  have hsumMod : (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 = 3 := by
-    calc
-      (x ^ 2 % 8 + y ^ 2 % 8 + z ^ 2 % 8) % 8 =
-          (x ^ 2 + y ^ 2 + z ^ 2) % 8 := by simp [Nat.add_mod]
-      _ = d % 8 := congrArg (· % 8) hxyz
-      _ = 3 := hdMod
-  have hmods := fermatPoly_three_sq_mod_eight hsumMod
-  have hx : Odd x := (fermatPoly_odd_iff_sq_mod_eight_eq_one x).mpr hmods.1
-  have hy : Odd y := (fermatPoly_odd_iff_sq_mod_eight_eq_one y).mpr hmods.2.1
-  have hz : Odd z := (fermatPoly_odd_iff_sq_mod_eight_eq_one z).mpr hmods.2.2
+  obtain ⟨hx, hy, hz⟩ := fermatPoly_odd_of_three_sq_mod_eight hxyz hdMod
   have hsumSq := fermatPoly_sum_three_sq_le x y z
   have hsumLt : x + y + z < b + 4 := by
     have hsqLt : (x + y + z) ^ 2 < (b + 4) ^ 2 := by
@@ -1042,22 +1038,15 @@ private theorem fermatPolyRoutePairB_sound {m n q rho : ℕ} (hm : 34 ≤ m) (hr
 private theorem fermatPolyRoutePairB_high_sound {m n q rho : ℕ} (hm : 34 ≤ m)
     (hrho : rho < m) (hrho34 : 34 ≤ rho) (hn : n = m * q + rho)
     (h : fermatPolyRoutePairB q 34 = true) : fermatPolyRoute m n := by
-  rw [fermatPolyRoutePairB, List.any_eq_true] at h
+  -- A candidate `b < 34` that works for remainder `34` also works for `rho ≥ 34`.
+  apply fermatPolyRoutePairB_sound hm hrho hn
+  rw [fermatPolyRoutePairB, List.any_eq_true] at h ⊢
   obtain ⟨j, hjmem, h⟩ := h
-  let b := 2 * j + 1
-  change fermatPolyRoutePairAtB q 34 b = true at h
-  simp only [fermatPolyRoutePairAtB, decide_eq_true_eq] at h
   have hj : j < 17 := fermatPolyRouteCandidates_lt hjmem
-  have hblt : b < 34 := by simp [b]; omega
-  have hb : b % 2 = 1 := by simp [b]
-  rcases h with ⟨hb34, hlo, hhi⟩ | ⟨hb36, hq, hlo, hhi⟩
-  · obtain ⟨hlo, hhi⟩ := fermatPoly_route_ineqs hlo hhi
-    refine ⟨q, b, rho - b, hb, ?_, ?_, hlo, hhi⟩
-    · have hb1 : 1 ≤ b := by
-        have hbmod := Nat.mod_lt b (by norm_num : 0 < 2)
-        omega
-      omega
-    · omega
+  refine ⟨j, hjmem, ?_⟩
+  simp only [fermatPolyRoutePairAtB, decide_eq_true_eq] at h ⊢
+  rcases h with ⟨hb34, hlo, hhi⟩ | ⟨hb36, -⟩
+  · exact Or.inl ⟨by omega, hlo, hhi⟩
   · omega
 
 private def fermatPolyFamPairB (q rho : ℕ) : Bool :=
