@@ -106,7 +106,10 @@ private theorem coeff_log_pow_zero_succ (k : ℕ) :
   simp
 
 -- Coefficients of powers of `log` via signed Stirling numbers of the first kind.
-private theorem coeff_log_pow (n k : ℕ) :
+/-- **Coefficients of powers of the formal logarithm.** For natural numbers $n$ and $k$, the
+coefficient of $X^n$ in $\log(1+X)^k$ over $\mathbb{Q}$ is $s(n,k)k!/n!$, where $s(n,k)$ is
+the signed Stirling number of the first kind. -/
+public theorem coeff_log_pow (n k : ℕ) :
     coeff n ((log ℚ) ^ k)
       = (signedStirlingFirst n k : ℚ) * (k.factorial : ℚ) / (n.factorial : ℚ) := by
   induction k generalizing n with

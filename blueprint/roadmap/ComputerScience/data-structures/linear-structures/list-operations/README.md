@@ -1,5 +1,6 @@
 # List operations
 
+- [List operations](lookup-eq-some-of-mem-of-nodup.md)
 - [List positions agree with values of an increasing map](idx-of-lt-iff.md)
 - [Pairwise relations on list products in lexicographic order](product-lex.md)
 - [Start position of a chunk in a split list](get-d-split-lengths.md)

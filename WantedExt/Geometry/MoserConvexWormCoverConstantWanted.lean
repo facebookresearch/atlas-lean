@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.MoserWormCover
 public import MathlibExt.Geometry.MoserWormCover.HalfDisk
 public import MathlibExt.Geometry.MoserWormCover.HalfSemidisk
+public import MathlibExt.Geometry.MoserWormCover.MinimalConvexCover
 public import MathlibExt.Geometry.MoserWormCover.UpperBoundPiOverFour
 
 /-!
@@ -22,7 +23,7 @@ Wetzel's sector covers unit arcs (2021); Fässler and Orponen,
 Curve packing and modulus estimates (2018).
 
 The completed geometry is imported from its canonical upstream implementation.
-The 17 remaining literature propositions have corresponding proof requests.
+The remaining literature propositions have corresponding proof requests.
 Two conditional witness corollaries stay with their source claims.
 There is no source-supplied exact-value conjecture. The PWW2007 polygonal-testing
 companion remains an explicit partial-scope gap.
@@ -138,23 +139,6 @@ adaptation.
 -/
 def lowerBoundKhandhawitPagonakisSriswasdi2013 : Prop :=
   (232239 : ℝ) / 1000000 ≤ convexWormCoverConstant
-
-/-- **The minimal-convex-cover claim.** Call a nonempty convex set $\Omega \subseteq \mathbb{C}$ a
-convex universal cover if every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length
-exactly $1$ can be moved into $\Omega$ by some rotation followed by a translation, and let the
-convex worm cover constant be the infimum of the areas (Lebesgue measures) of all convex
-universal covers, which is a finite real number. This is the proposition that some convex
-universal cover has area equal to the convex worm cover constant.
-
-Attainment of the minimum is a claim to be proved; it is not built into the definition of the
-constant.
-
-Source:
-Optimization Problems, constant 13a (frozen 2c1968cd); source-specific interval-arc adaptation.
--/
-def minimalConvexCoverExists : Prop :=
-  ∃ Ω : Set ℂ, IsConvexUniversalCover Ω ∧
-    volume Ω = ENNReal.ofReal convexWormCoverConstant
 
 /-- **The Norwood–Poole cover claim.** Call a nonempty set $\Omega \subseteq \mathbb{C}$ a
 universal cover if every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$
@@ -338,17 +322,6 @@ Source: Optimization Problems, constant 13a, closed claim
 -/
 theorem_wanted lowerBoundKhandhawitPagonakisSriswasdi2013_holds :
     lowerBoundKhandhawitPagonakisSriswasdi2013
-
-/-- **A minimal convex cover for unit arcs exists.** Call a nonempty convex set
-$\Omega \subseteq \mathbb{C}$ a convex universal cover if every continuous curve
-$\gamma : [0, 1] \to \mathbb{C}$ of length exactly $1$ can be moved into $\Omega$ by some rotation
-followed by a translation, and let the convex worm cover constant be the infimum of the areas
-(Lebesgue measures) of all convex universal covers, which is a finite real number. Then some
-convex universal cover has area equal to the convex worm cover constant.
-
-Source: Optimization Problems, constant 13a, closed claim `minimalConvexCoverExists`.
--/
-theorem_wanted minimalConvexCoverExists_holds : minimalConvexCoverExists
 
 /-- **Norwood–Poole universal cover for unit arcs.** There is a nonempty set
 $\Omega \subseteq \mathbb{C}$ of area (Lebesgue outer measure) at most $0.260437$ such that every

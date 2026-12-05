@@ -247,6 +247,13 @@ noncomputable def ivp2_ambientTiltLogZ (q : ℝ) (t : ℝ) : ℝ :=
   (1 / (G.edgeFinset.card : ℝ)) * Real.log (fkZ G (fsc_logistic t) q)
     + Real.log (1 + Real.exp t)
 
+/-- For `0 < q`, the cluster weights `q ^ k(ω)` are nonnegative and at least one of them is
+positive. -/
+private lemma ivp2_fkWeights_pos (q : ℝ) (hq : 0 < q) :
+    (∀ ω : ConfigSpace (Sym2 V), 0 ≤ q ^ numClusters G ω)
+      ∧ ∃ ω : ConfigSpace (Sym2 V), 0 < q ^ numClusters G ω :=
+  ⟨fun _ => pow_nonneg hq.le _, ⟨Classical.arbitrary _, pow_pos hq _⟩⟩
+
 lemma ivp2_ambientTiltLogZ_eq_Kcgf (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFinset.card)
     (t : ℝ) :
     ivp2_ambientTiltLogZ G q t
@@ -255,8 +262,7 @@ lemma ivp2_ambientTiltLogZ_eq_Kcgf (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFinset
   unfold ivp2_ambientTiltLogZ ivp2_Kcgf
   set w : ConfigSpace (Sym2 V) → ℝ := fun ω => q ^ numClusters G ω with hw
   set a : ConfigSpace (Sym2 V) → ℝ := fun ω => (openCount G ω : ℝ) with ha
-  have hwnn : ∀ ω, 0 ≤ w ω := fun ω => pow_nonneg hq.le _
-  have hwpos : ∃ ω, 0 < w ω := ⟨Classical.arbitrary _, pow_pos hq _⟩
+  obtain ⟨hwnn, hwpos⟩ := ivp2_fkWeights_pos G q hq
   have hSpos : 0 < ivp2_Ssum w a t := ivp2_Ssum_pos w a hwnn hwpos t
   have hEpos : (0:ℝ) < 1 + Real.exp t := by positivity
   have hElt : (0:ℝ) < (1 + Real.exp t) ^ G.edgeFinset.card := by positivity
@@ -270,18 +276,10 @@ lemma ivp2_ambientTiltLogZ_eq_Kcgf (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFinset
 /-- The finite-volume ambient tilted log normalizer is convex in `t`. -/
 lemma ivp2_ambientTiltLogZ_convexOn (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFinset.card) :
     ConvexOn ℝ univ (ivp2_ambientTiltLogZ G q) := by
-  set w : ConfigSpace (Sym2 V) → ℝ := fun ω => q ^ numClusters G ω with hw
-  set a : ConfigSpace (Sym2 V) → ℝ := fun ω => (openCount G ω : ℝ) with ha
-  have hwnn : ∀ ω, 0 ≤ w ω := fun ω => pow_nonneg hq.le _
-  have hwpos : ∃ ω, 0 < w ω := ⟨Classical.arbitrary _, pow_pos hq _⟩
-  have hconv : ConvexOn ℝ univ (ivp2_Kcgf w a) := ivp2_Kcgf_convexOn w a hwnn hwpos
-  have hsmul : ConvexOn ℝ univ (fun t => (1 / (G.edgeFinset.card : ℝ)) * ivp2_Kcgf w a t) := by
-    have hc : (0:ℝ) ≤ 1 / (G.edgeFinset.card : ℝ) := by positivity
-    exact hconv.smul hc
-  have heq : ivp2_ambientTiltLogZ G q
-      = fun t => (1 / (G.edgeFinset.card : ℝ)) * ivp2_Kcgf w a t := by
-    funext t; exact ivp2_ambientTiltLogZ_eq_Kcgf G q hq hE t
-  rw [heq]; exact hsmul
+  obtain ⟨hwnn, hwpos⟩ := ivp2_fkWeights_pos G q hq
+  have hc : (0:ℝ) ≤ 1 / (G.edgeFinset.card : ℝ) := by positivity
+  rw [funext (ivp2_ambientTiltLogZ_eq_Kcgf G q hq hE)]
+  exact (ivp2_Kcgf_convexOn _ _ hwnn hwpos).smul hc
 
 /-!
 
@@ -329,22 +327,17 @@ lemma ivp2_ambientTiltLogZ_hasDerivAt (q : ℝ) (hq : 0 < q) (hE : 0 < G.edgeFin
       ((1 / (G.edgeFinset.card : ℝ))
         * (ivp2_S1 (fun ω => q ^ numClusters G ω) (fun ω => (openCount G ω : ℝ)) t
             / ivp2_Ssum (fun ω => q ^ numClusters G ω) (fun ω => (openCount G ω : ℝ)) t)) t := by
-  set w : ConfigSpace (Sym2 V) → ℝ := fun ω => q ^ numClusters G ω with hw
-  set a : ConfigSpace (Sym2 V) → ℝ := fun ω => (openCount G ω : ℝ) with ha
-  have hwnn : ∀ ω, 0 ≤ w ω := fun ω => pow_nonneg hq.le _
-  have hwpos : ∃ ω, 0 < w ω := ⟨Classical.arbitrary _, pow_pos hq _⟩
-  have heq : ivp2_ambientTiltLogZ G q
-      = fun t => (1 / (G.edgeFinset.card : ℝ)) * ivp2_Kcgf w a t := by
-    funext t; exact ivp2_ambientTiltLogZ_eq_Kcgf G q hq hE t
-  rw [heq]
-  exact (ivp2_Kcgf_hasDerivAt w a hwnn hwpos t).const_mul _
+  obtain ⟨hwnn, hwpos⟩ := ivp2_fkWeights_pos G q hq
+  rw [funext (ivp2_ambientTiltLogZ_eq_Kcgf G q hq hE)]
+  exact (ivp2_Kcgf_hasDerivAt _ _ hwnn hwpos t).const_mul _
 
 lemma ivp2_cgfMean_eq_openCount_expect (q : ℝ) (hq : 0 < q) (t : ℝ) :
     fkExpect G (fsc_logistic t) q (fun ω => (openCount G ω : ℝ))
       = ivp2_S1 (fun ω => q ^ numClusters G ω) (fun ω => (openCount G ω : ℝ)) t
           / ivp2_Ssum (fun ω => q ^ numClusters G ω) (fun ω => (openCount G ω : ℝ)) t := by
+  obtain ⟨hwnn, hwpos⟩ := ivp2_fkWeights_pos G q hq
   have hSpos : (0:ℝ) < ivp2_Ssum (fun ω => q ^ numClusters G ω) (fun ω => (openCount G ω : ℝ)) t :=
-    ivp2_Ssum_pos _ _ (fun ω => pow_nonneg hq.le _) ⟨Classical.arbitrary _, pow_pos hq _⟩ t
+    ivp2_Ssum_pos _ _ hwnn hwpos t
   unfold ivp2_Ssum at hSpos
   have hEpos : (0:ℝ) < (1 + Real.exp t) ^ G.edgeFinset.card := by positivity
   unfold fkExpect ivp2_S1 ivp2_Ssum fkProb

@@ -16,14 +16,6 @@ $$E_{\mathrm{dip}}(r) = -\nabla\phi_{\mathrm{dip}}(r) = \frac{1}{4\pi\epsilon_0}
 
 For fixed $d$, the difference $\phi_d - \phi_{\mathrm{dip}}$ is $O(q_d d^3/|r|^4)$ as $|r| \to \infty$: the quadrupole term vanishes because $\phi_d$ is odd under $e \mapsto -e$. The convergence is not uniform near the origin, where $\phi_{\mathrm{dip}}$ is singular.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Taylor-expand $a \mapsto |r - a|^{-1}$ at $a = 0$ for $|a| < |r|$: the first-order term is $a \cdot r/|r|^3$ and the expansion of the odd part has only odd orders, so $|r - a|^{-1} - |r + a|^{-1} = 2 a \cdot r/|r|^3 + O(|a|^3/|r|^4)$. Take $a = (d/2)e$ and multiply by $q_d = |p|/d$. The field follows by differentiating $p \cdot r/|r|^3$; its axial and transverse components are the source's two field formulas.
