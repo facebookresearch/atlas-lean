@@ -68,6 +68,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **SATOGAERI is NP-complete.** Source: Kanehiro and Takenaga (2015). -/
 public theorem_wanted satogaeri_npComplete :
     satogaeriDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧

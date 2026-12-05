@@ -61,6 +61,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **SOLITAIRE CHESS is NP-complete.** Source: Maßberg (2015). -/
 public theorem_wanted solitaireChess_npComplete :
     solitaireChessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧

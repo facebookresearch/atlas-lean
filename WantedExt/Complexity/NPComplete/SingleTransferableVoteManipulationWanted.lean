@@ -59,6 +59,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **SINGLE TRANSFERABLE VOTE MANIPULATION is NP-complete.** Source: Bartholdi and Orlin
 (1991), Theorem 1. -/
 public theorem_wanted singleTransferableVoteManipulation_npComplete :

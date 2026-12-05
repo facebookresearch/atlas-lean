@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Convex/StdSimplex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a7ecfae965485088b5f39b5764acf2a480cfdf27e5fe8d31a8236ce9c7bee521", "rationale": "Upstream single-line author comment replaced by the Meta header plus an attribution notice crediting Tsutomu Okano (@toskua) for the principal content and Meta Muse for introducing the file. The body differs from upstream at the pin only by a proof-only refactor that proves the repeated map weight positivity and support argument once in the private lemma `weights_map_pos_of_mem_range` (quality pass); no statement or docstring changes.", "upstream_sha256": "4bca3de2888625af65f9c086e28641fb5fb854d8858377083a1d16560ed28586"}
+  ]
+}

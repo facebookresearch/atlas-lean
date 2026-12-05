@@ -83,6 +83,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **SURAROMU is NP-complete.** Source: Kanehiro and Takenaga (2015). -/
 public theorem_wanted suraromu_npComplete :
     suraromuDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧

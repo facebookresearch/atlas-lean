@@ -13,7 +13,7 @@ Conventions: as in the source, a $2l$-complex is a complex of dimension at most 
 ## Depends on
 
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
-- [Polyhedral subdivisions](../../algebraic-topology/adapting-families-of-maps-to-open-covers/subdivision.md)
+- [Polyhedral subdivisions](../../algebraic-topology/homotopy-theory/adapting-families-of-maps-to-open-covers/subdivision.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

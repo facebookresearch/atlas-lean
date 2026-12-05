@@ -45,9 +45,10 @@ def infinitePrimeSetSmoothGapsTendToInfinity : Prop :=
     Tendsto (fun i => Nat.nth (IsSmoothOver P) (i + 1) - Nat.nth (IsSmoothOver P) i) atTop atTop
 
 /--
-Resolved true: Tijdeman proved that for every `ε > 0` there is an infinite set of primes `P` for
-which `aᵢ₊₁ - aᵢ ≫ aᵢ^{1 - ε}`; erdosproblems.com/240 lists the problem as proved. Source: T. F.
-Bloom, Erdős Problems, Problem #240, https://www.erdosproblems.com/240 (status PROVED); resolution:
+Resolved true: Tijdeman proved that there is an infinite set of primes `P` with `aᵢ₊₁ - aᵢ → ∞`;
+erdosproblems.com/240 lists the problem as proved. His Theorem 7 gives more, not proved here: for
+every `ε > 0` some such `P` has `aᵢ₊₁ - aᵢ ≫ aᵢ^{1 - ε}`. Source: T. F. Bloom, Erdős Problems,
+Problem #240, https://www.erdosproblems.com/240 (status PROVED); resolution:
 R. Tijdeman, On integers with many small prime factors, Compositio Math. 26 (1973), 319-330,
 erdosproblems.com/240: Tijdeman proved that for every ε > 0 there is an infinite set of primes P
 with a_{i+1} - a_i ≫ a_i^{1-ε}, http://www.numdam.org/item/CM_1973__26_3_319_0/.

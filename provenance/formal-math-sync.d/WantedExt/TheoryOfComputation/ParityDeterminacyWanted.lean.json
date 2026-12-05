@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/TheoryOfComputation/ParityDeterminacyWanted.lean", "disposition": "retired", "line_fingerprint": ["1aae3a177b59", "1ba857f2f7ff", "21f29224bb65", "22712d9a333f", "26bc53632236", "30eea1ff73d2", "318ffdcfd544", "38ef1f9abecf", "3dff840b8298", "48cff576fe14", "50586eb1dc64", "617ee2e13e7f", "6db1e68a575f", "97b3c89e5fe5", "a9a9f41d5ae6", "ae11a5c06604", "b3f979a94649", "bc1d81099ba8", "c645590d19d6", "cb2babb8c275", "d6d996e31367", "e071d7e7516a", "e0889eef856e", "ed54384b15e3", "f13a809d7ea1", "f28184b95557", "fffb81d52439"], "published_sha256": "9942a9541a7d12e7c502f4d288eea9135aa1e0b6081019e5c6436b207d20e5c4", "upstream_sha256": "6d9c19a1e0472e10828e7391ac8a6adda74de743c751df3b77c513d213c5176c"}
+  ]
+}
