@@ -80,7 +80,7 @@ example : ∃ N : ℕ, 0 < N ∧
     Summable (fun k => ‖toLp 2 (u k)‖ ^ 2) ∧
       (19 / 10 : ℝ) * Real.sqrt (∑' k, ‖toLp 2 (u k)‖ ^ 2) <
         Real.sqrt (∑' k, ‖toLp 2 (halfPoleSystem.dtOutput u 0 k)‖ ^ 2) := by
-  obtain ⟨N, hN, hu, hratio⟩ := halfPole_unitBlock_exceeds (g := 19 / 10) (by norm_num)
+  obtain ⟨N, hN, hu, hratio⟩ := half_pole_unitBlock_exceeds (g := 19 / 10) (by norm_num)
     (by norm_num)
   refine ⟨N, hN, hu.summable, ?_⟩
   rw [hu.tsum_eq]
@@ -115,7 +115,7 @@ example (u : ℓ²(ℕ, EuclideanSpace ℝ F)) :
     ∃ y : ℓ²(ℕ, EuclideanSpace ℝ F),
       (∀ k, ofLp (y k) = halfPoleSystem.dtOutput (fun j => ofLp (u j)) 0 k) ∧
         ‖y‖ ≤ 2 * ‖u‖ := by
-  exact discrete_time_hilbert_gain (.ofNat 2) (by norm_num) halfPole_certificate u
+  exact discrete_time_hilbert_gain (.ofNat 2) (by norm_num) half_pole_certificate u
 
 -- With no input coordinates, every zero-state finite-horizon output has zero energy.
 -- The general projection infers both the realization and the gain from the certificate.
