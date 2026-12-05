@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.SmallEtaleStructureSheaf
 public import MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
 public import MathlibExt.AlgebraicGeometry.NativeIdentityComplexesStack
 public import MathlibExt.AlgebraicGeometry.DerivedNativeComplexTruncation
@@ -52,11 +53,6 @@ open MathlibExt.AlgebraicGeometry.SimplicialDerivedModels
 open scoped Simplicial
 
 universe u
-
-/-- For every scheme $X$, the presheaf of rings on the small étale site of $X$ that sends an étale
-$X$-scheme $U$ to its ring of global sections $\Gamma(U, \mathcal{O}_U)$
-(`etaleStructurePresheaf`) is a sheaf for the étale topology (`EtaleStructureSource`). -/
-theorem_wanted classical_etale_structure_source (X : Scheme.{u}) : EtaleStructureSource X
 
 /-- Assemble actual ringed inverse images and their native total left derivations. -/
 def_wanted classical_etale_pullback_system
