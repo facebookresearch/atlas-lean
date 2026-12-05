@@ -158,7 +158,17 @@ theorem inBall_of_le {p q : Peg} {kind : MoveKind} {k : ℕ} (hpq : p ≤ q)
   have hem : StrictMono e := fun _ _ hij => he _ _ hij
   have h := sorts_restrict kind (fun i j => decide (q.perm i < q.perm j)) e k
     (fun i j => decide (i < j)) q.mark p.mark hs hq
-  simpa only [hem.lt_iff_lt, hv] using h
+  have targetCmp (i j : Fin p.size) :
+      decide (q.perm (e i) < q.perm (e j)) = decide (p.perm i < p.perm j) := by
+    by_cases hij : p.perm i < p.perm j
+    · simp [hij, (hv i j).mpr hij]
+    · simp [hij, mt (hv i j).mp hij]
+  have positionCmp (i j : Fin p.size) : decide (e i < e j) = decide (i < j) := by
+    by_cases hij : i < j
+    · simp [hij, he i j hij]
+    · simp [hij, mt hem.lt_iff_lt.mp hij]
+  unfold Peg.InBall
+  simpa only [targetCmp, positionCmp] using h
 
 /-- **Ordinary reversal balls are permutation classes.** Deleting entries and standardizing
 cannot take a permutation out of its interval- or prefix-reversal ball. -/
