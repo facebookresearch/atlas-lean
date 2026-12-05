@@ -2,7 +2,7 @@
 
 APAL, GAL and CAL extend multi-agent epistemic logic with operators that quantify over public announcements: $\Box\varphi$ (after every announcement), $[G]\varphi$ (after every joint announcement of what the agents in $G$ know) and $[\langle G\rangle]\varphi$ (whatever $G$ announces, the other agents can respond so that $\varphi$ is true).
 
-**Language.** Fix a finite set $A$ of agents and a countable set $P$ of atoms. Epistemic logic EL has formulas $\varphi ::= p \mid \neg\varphi \mid (\varphi \wedge \varphi) \mid K_a\varphi$ with $p \in P$, $a \in A$. For $G \subseteq A$, $\mathrm{EL}^G$ is the set of formulas $\bigwedge_{a \in G} K_a \varphi_a$ with each $\varphi_a \in \mathrm{EL}$. The logics add to EL, respectively,
+**Language.** Fix a set $A$ of agents and a set $P$ of atoms (the sources take $A$ finite and $P$ countable). Epistemic logic EL has formulas $\varphi ::= p \mid \neg\varphi \mid (\varphi \wedge \varphi) \mid K_a\varphi$ with $p \in P$, $a \in A$. For $G \subseteq A$, $\mathrm{EL}^G$ is the set of formulas $\bigwedge_{a \in G} K_a \varphi_a$ with each $\varphi_a \in \mathrm{EL}$. The logics add to EL, respectively,
 
 - APAL: public announcements $[\psi]\varphi$ and arbitrary announcements $\Box\varphi$;
 - GAL: public announcements and group announcements $[G]\varphi$ for $G \subseteq A$;
@@ -26,11 +26,6 @@ where $M^\psi$ is the restriction of $M$ to the worlds satisfying $\psi$ and $\l
 ## Expansion
 
 Public announcement logic, with $[\psi]$ alone, is no more expressive than EL and so decidable. The quantifiers make the logics more expressive: in APAL, $\Box\varphi$ ranges over all epistemic formulas, which lets a formula force structure up to $n$-bisimilarity for every $n$; in GAL the announcing agents can only remove worlds they can distinguish from the actual one; in CAL there is an alternation between the coalition's announcement and the response of the others, in the style of game logics and ATL.
-
-Statement prerequisites:
-
-- [Epistemic models](model.md)
-- [Epistemic formulas](formula.md)
 
 ## Sources
 
