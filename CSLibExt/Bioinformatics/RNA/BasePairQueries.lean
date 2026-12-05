@@ -63,7 +63,8 @@ variable {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
 /-- **Base-pair query.** For a sequence $s$ with complementarity relation `pair` and minimum
 hairpin size $m$, and for positions $i$ and $j$, the bit query $X_{i,j}$ on the secondary
 structures of $s$ asks whether $(i, j)$ is a base pair of the structure: $X_{i,j}(P)$ is `true`
-(the answer $1$) when $(i, j) \in P$, and `false` (the answer $0$) otherwise.
+(the answer $1$) when $(i, j) \in P$, and `false` (the answer $0$) otherwise. Li and Reidys define
+$X_{i,j}$ on a structure ensemble for a base pair $(i, j)$ of positions of the sequence.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 2.3. -/
@@ -165,11 +166,16 @@ the entropy reduction (`entropyReduction`). Then:
 2. (entropy reduction) for all $i, j$,
    $H(\Omega \mid X_{i,j}) = (1 - p_{i,j}) H(\Omega_0^{i,j}) + p_{i,j} H(\Omega_1^{i,j})$ and
    $R(\Omega, X_{i,j}) = H(X_{i,j}) = -p_{i,j} \log_2 p_{i,j} - (1 - p_{i,j}) \log_2 (1 - p_{i,j})$,
-   with $0 \log_2 0 = 0$;
+   with $0 \log_2 0$ read as $0$;
 3. (maximum-entropy query) if the pair $(i_0, j_0)$ maximizes $H(X_{i,j})$ over all pairs of
    positions, then for all $i, j$, with
    $D_{i,j} = \lvert \mathbb P(\Omega_0^{i,j}) - \mathbb P(\Omega_1^{i,j}) \rvert$, we have
    $D_{i_0,j_0} \le D_{i,j}$ and $R(\Omega, X_{i_0,j_0}) \ge R(\Omega, X_{i,j})$.
+
+Li and Reidys state Propositions 2 and 3 for a structure ensemble of a sequence (a Boltzmann
+ensemble or a sample of it) and its base pairs, and Proposition 1 for a sample of structures with
+structural entropy $0 \le E \le 1$, giving $f(1) = 0.5$, $f(0.469) \approx 0.9$ and
+$f(0.286) \approx 0.95$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Sections 2.2 and 2.3 (structure ensemble, base-pair
