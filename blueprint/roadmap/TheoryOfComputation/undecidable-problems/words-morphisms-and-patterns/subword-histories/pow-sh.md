@@ -1,8 +1,7 @@
 # Pow SH
 
 Power `∏^e SH`: the `e`-fold product of a history with itself, with
-`∏^0 SH = λ`, again a history. Its value is `|w|_SH ^ e`
-(`extended_subwordHistory_eval`).
+`∏^0 SH = λ`, again a history: `∏^(e+1) SH = SH × ∏^e SH`.
 
 ## Sources
 
