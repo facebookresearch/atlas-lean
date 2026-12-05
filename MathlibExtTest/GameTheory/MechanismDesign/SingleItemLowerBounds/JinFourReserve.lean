@@ -13,6 +13,7 @@ import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinFourReserv
 namespace MathlibExtTest.GameTheory.MechanismDesign.SingleItemLowerBounds.JinFourReserve
 
 open Set MeasureTheory
+open scoped ENNReal
 open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
@@ -83,6 +84,122 @@ example : ¬ anonymousReserveBenchmark jinFourLaws ≤ ENNReal.ofReal 1 := by
   have h1 := jinFour_one_lt_reserveBenchmark.1.trans h
   rw [ENNReal.ofReal_le_ofReal_iff (by norm_num)] at h1
   norm_num at h1
+
+/-! ## Where the tail formulas hold -/
+
+private theorem second_expand (g : Fin 4 → ℝ) :
+    ∏ i, g i + ∑ i, (1 - g i) * ∏ j ∈ Finset.univ.erase i, g j =
+      g 0 * g 1 * g 2 * g 3 + (1 - g 0) * (g 1 * g 2 * g 3) + (1 - g 1) * (g 0 * g 2 * g 3) +
+        (1 - g 2) * (g 0 * g 1 * g 3) + (1 - g 3) * (g 0 * g 1 * g 2) := by
+  have e0 : (Finset.univ.erase (0 : Fin 4)) = {1, 2, 3} := by decide
+  have e1 : (Finset.univ.erase (1 : Fin 4)) = {0, 2, 3} := by decide
+  have e2 : (Finset.univ.erase (2 : Fin 4)) = {0, 1, 3} := by decide
+  have e3 : (Finset.univ.erase (3 : Fin 4)) = {0, 1, 2} := by decide
+  rw [Fin.prod_univ_four, Fin.sum_univ_four, e0, e1, e2, e3]
+  simp only [Finset.prod_insert (by decide : (1 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (2 : Fin 4) ∉ ({3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (0 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (0 : Fin 4) ∉ ({1, 3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (1 : Fin 4) ∉ ({3} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
+    Finset.prod_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))),
+    Finset.prod_singleton]
+  ring
+
+/-- The actual tail at `t = 1/2`, below `v₃`: the last buyer, of value `v₃ > 1/2`, always exceeds
+`t`, so the second-highest value exceeds `t` exactly when one of buyers `0`, `1`, `2` does. -/
+private theorem secondTail_half :
+    Measure.pi jinFourLaws {b | (1 / 2 : ℝ) < secondHighestBid b} =
+      ENNReal.ofReal (1 - 1 / 2 / (1 / 2 + 1) * (1 / 2 / (1 / 2 + 1688063 / 2213125)) *
+        (1 / 2 / (1 / 2 + 297693 / 193100))) := by
+  have g0 : (jinFourLaws 0 (Iic (1 / 2 : ℝ))).toReal = 1 / 2 / (1 / 2 + 1) := by
+    change triangularInfLaw.real (Iic _) = _
+    exact triangularInfLaw_real_Iic (by norm_num)
+  have g1 : (jinFourLaws 1 (Iic (1 / 2 : ℝ))).toReal = 1 / 2 / (1 / 2 + 1688063 / 2213125) := by
+    change (triLaw jinFourθ₁).real (Iic _) = _
+    rw [triLaw_real_Iic_eq _ (by norm_num), ite_eq_right (by simp only [jinFourθ₁]; norm_num)]
+    rfl
+  have g2 : (jinFourLaws 2 (Iic (1 / 2 : ℝ))).toReal = 1 / 2 / (1 / 2 + 297693 / 193100) := by
+    change (triLaw jinFourθ₂).real (Iic _) = _
+    rw [triLaw_real_Iic_eq _ (by norm_num), ite_eq_right (by simp only [jinFourθ₂]; norm_num)]
+    rfl
+  have g3 : (jinFourLaws 3 (Iic (1 / 2 : ℝ))).toReal = 0 := by
+    change (Measure.dirac (7231 / 10000 : ℝ)).real (Iic _) = _
+    simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iic]
+    norm_num
+  rw [pi_lt_secondHighestBid_eq jinFourLaws (by norm_num),
+    second_expand fun i => (jinFourLaws i (Iic (1 / 2 : ℝ))).toReal, g0, g1, g2, g3]
+  congr 1
+  ring
+
+-- Below `v₃` the low formula is not the tail: at `t = 1/2` the tail is
+-- `1 - F₀ F₁ F₂ ≈ 0.968`, while `jinFourLow (1/2) ≈ 0.754` counts two of buyers `0`, `1`, `2`.
+example : Measure.pi jinFourLaws {b | (1 / 2 : ℝ) < secondHighestBid b} ≠
+    ENNReal.ofReal (jinFourLow (1 / 2)) := by
+  rw [secondTail_half, Ne, ENNReal.ofReal_eq_ofReal_iff (by norm_num)
+    (jinFourLow_pos (by norm_num)).le, jinFourLow_eq (by norm_num)]
+  norm_num
+
+-- At `t = v₂` the low formula is not the tail either: the tail there is `jinFourMid v₂`
+-- (`jinFour_secondTail_mid` includes `t = v₂`), and `jinFourLow v₂ ≠ jinFourMid v₂`.
+example : Measure.pi jinFourLaws {b | (97 / 100 : ℝ) < secondHighestBid b} ≠
+    ENNReal.ofReal (jinFourLow (97 / 100)) := by
+  rw [jinFour_secondTail_mid le_rfl (by norm_num), Ne, ENNReal.ofReal_eq_ofReal_iff
+    (jinFourMid_pos (by norm_num)).le (jinFourLow_pos (by norm_num)).le,
+    jinFourLow_eq (by norm_num)]
+  norm_num [jinFourMid]
+
+-- At `t = v₁` the middle formula is not the tail: the tail is `0`, the formula is positive.
+example : Measure.pi jinFourLaws {b | (1157 / 625 : ℝ) < secondHighestBid b} = 0 ∧
+    ENNReal.ofReal (jinFourMid (1157 / 625)) ≠ 0 := by
+  refine ⟨jinFour_secondTail_high le_rfl, ?_⟩
+  rw [Ne, ENNReal.ofReal_eq_zero, not_le]
+  exact jinFourMid_pos (by norm_num)
+
+/-! ## Inclusive and strict sale at the reserve `v₃` -/
+
+-- The last buyer's value is exactly `v₃`, so the reserve `v₃` sells with probability `1` when a
+-- tie buys (the term `r P(H ≥ r)` of the proof of Lemma 7) ...
+example : Measure.pi jinFourLaws {b | (7231 / 10000 : ℝ) ≤ highestBid b} = 1 := by
+  rw [pi_le_highestBid_eq_ofReal jinFourLaws (by norm_num), Fin.prod_univ_four]
+  have c3 : (jinFourLaws 3).real (Iio (7231 / 10000)) = 0 := by
+    change (Measure.dirac (7231 / 10000 : ℝ)).real (Iio _) = _
+    simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+  rw [c3, mul_zero, sub_zero, ENNReal.ofReal_one]
+
+-- ... but the highest value exceeds `v₃` strictly (the printed term `r (1 - D₁(r))`) with
+-- probability `1 - F₀ F₁ F₂ < 1`, since buyers `0`, `1`, `2` can all be at most `v₃`.
+example : Measure.pi jinFourLaws {b | (7231 / 10000 : ℝ) < highestBid b} < 1 := by
+  have hset : {b : Fin 4 → ℝ | (7231 / 10000 : ℝ) < highestBid b} =
+      (Set.pi univ fun _ => Iic (7231 / 10000 : ℝ))ᶜ := by
+    ext b
+    simp only [mem_ofPred_eq, mem_compl_iff, mem_pi, mem_univ, true_implies, mem_Iic, not_forall,
+      not_le]
+    exact MathlibExt.Probability.OrderStatistics.lt_highestBid_iff (by norm_num)
+  rw [hset, prob_compl_eq_one_sub (MeasurableSet.univ_pi fun _ => measurableSet_Iic),
+    Measure.pi_pi]
+  refine ENNReal.sub_lt_self ENNReal.one_ne_top one_ne_zero ?_
+  rw [Fin.prod_univ_four]
+  have h0 : (jinFourLaws 0 (Iic (7231 / 10000 : ℝ))).toReal =
+      7231 / 10000 / (7231 / 10000 + 1) := by
+    change triangularInfLaw.real (Iic _) = _
+    exact triangularInfLaw_real_Iic (by norm_num)
+  have h1 : (jinFourLaws 1 (Iic (7231 / 10000 : ℝ))).toReal =
+      7231 / 10000 / (7231 / 10000 + 1688063 / 2213125) := by
+    change (triLaw jinFourθ₁).real (Iic _) = _
+    rw [triLaw_real_Iic_eq _ (by norm_num), ite_eq_right (by simp only [jinFourθ₁]; norm_num)]
+    rfl
+  have h2 : (jinFourLaws 2 (Iic (7231 / 10000 : ℝ))).toReal =
+      7231 / 10000 / (7231 / 10000 + 297693 / 193100) := by
+    change (triLaw jinFourθ₂).real (Iic _) = _
+    rw [triLaw_real_Iic_eq _ (by norm_num), ite_eq_right (by simp only [jinFourθ₂]; norm_num)]
+    rfl
+  have ne : ∀ {x : ℝ≥0∞} {y : ℝ}, x.toReal = y → y ≠ 0 → x ≠ 0 := fun hx hy h => by
+    rw [h, ENNReal.toReal_zero] at hx; exact hy hx.symm
+  refine mul_ne_zero (mul_ne_zero (mul_ne_zero (ne h0 (by norm_num)) (ne h1 (by norm_num)))
+    (ne h2 (by norm_num))) ?_
+  change (Measure.dirac (7231 / 10000 : ℝ)) (Iic _) ≠ 0
+  simp [Measure.dirac_apply' _ measurableSet_Iic]
 
 /-! ## Axioms -/
 
