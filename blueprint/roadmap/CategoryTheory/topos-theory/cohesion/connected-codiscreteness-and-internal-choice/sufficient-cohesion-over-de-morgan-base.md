@@ -22,6 +22,13 @@ claim that sufficient cohesion and CC are equivalent over every base.
 
 - [Sufficient cohesion and connectedness of the truth-value object](../categories-of-cohesion/sufficient-cohesion-of-a-topos.md)
 
+## Related result
+
+- [Lawvere's full-cohesion criterion with injective two](../categories-of-cohesion/sufficient-cohesion-with-injective-two.md).
+  It gives the same codiscrete-two criterion under full cohesion and injectivity of $2$;
+  the present source uses a pre-cohesive De Morgan base and explicitly dispenses with
+  Continuity in that proof.
+
 ## Sources
 
 - F. W. Lawvere and M. Menni, *Internal choice holds in the discrete part of any cohesive

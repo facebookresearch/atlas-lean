@@ -16,7 +16,7 @@ Continuity assumption is included in the definition.
 
 ## Depends on
 
-- [Pre-cohesive adjoint string](pre-cohesive-adjoint-string.md)
+- [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
 - [Exponential comparison](../../../monoidal-categories/cartesian-closed-functors/exponential-comparison.md)
 
 ## Proof depends on

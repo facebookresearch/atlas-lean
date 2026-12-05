@@ -14,6 +14,7 @@ constant presheaves, direct image is global sections and the pieces functor is c
 
 - [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
 - [Geometric morphism](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/geometric-morphism.md)
+- [Idempotent-complete category](../../../constructions-of-categories/idempotent-completion/idempotent-complete-category.md)
 
 ## Proof depends on
 

@@ -15,7 +15,8 @@ base is stably pre-cohesive.
 
 ## Proof depends on
 
-- [Stable pre-cohesion and pullbacks over discrete bases](stable-pre-cohesion-characterizations.md)
+- [A pre-cohesive morphism is stable exactly when it is locally connected](codiscreteness-refinements/pre-cohesive-stable-iff-locally-connected.md)
+- [Every essential geometric morphism to Set is locally connected](../../geometric-morphisms/connectedness-properties-of-geometric-morphisms/essential-to-set-is-locally-connected.md)
 
 ## Sources
 

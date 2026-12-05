@@ -11,6 +11,7 @@ codiscreteness criteria. Weak, De Morgan, stable and Set hypotheses are kept dis
 - [Stable codiscreteness is monicity of the fibering counit](stable-cc-counit-criterion.md)
 - [Explicit CC implies CC](explicit-implies-connected-codiscreteness.md)
 - [The Nullstellensatz identifies CC and ECC](nullstellensatz-cc-iff-ecc.md)
+- [Epicity of the pieces unit is preserved by discrete slicing](slice-nullstellensatz.md)
 - [Sufficient cohesion is CC over a De Morgan base](de-morgan-sufficient-cohesion-iff-cc.md)
 - [Three cohesion conditions over a stably pre-cohesive De Morgan base](stable-de-morgan-cohesion-conditions.md)
 - [Three cohesion conditions for a pre-cohesive Set-topos](set-cohesion-conditions.md)

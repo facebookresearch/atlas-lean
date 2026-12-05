@@ -20,6 +20,8 @@ The condition on pullbacks is restricted to discrete bases, not all pullbacks.
 - [Stable units and products for a connected essential morphism](../stable-pre-cohesion-characterizations.md)
 - [Slice adjoint string of a local essential morphism](local-essential-slice-adjoint-string.md)
 - [Codiscrete fiberings](../codiscrete-fibering.md)
+- [Epicity of the pieces unit is preserved by discrete slicing](slice-nullstellensatz.md)
+- [Epicity of the canonical transformation and the reflection unit](../../../../adjunctions-and-kan-extensions/points-to-pieces-transformations/epic-canonical-map-and-unit.md)
 
 ## Sources
 

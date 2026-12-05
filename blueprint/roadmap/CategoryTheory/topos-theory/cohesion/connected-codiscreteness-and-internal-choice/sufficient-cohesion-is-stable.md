@@ -21,7 +21,6 @@ No Continuity or De Morgan hypothesis is required.
 ## Proof depends on
 
 - [Sufficient cohesion and connectedness of the truth-value object](../categories-of-cohesion/sufficient-cohesion-of-a-topos.md)
-- [Stable pre-cohesion and pullbacks over discrete bases](stable-pre-cohesion-characterizations.md)
 
 ## Sources
 

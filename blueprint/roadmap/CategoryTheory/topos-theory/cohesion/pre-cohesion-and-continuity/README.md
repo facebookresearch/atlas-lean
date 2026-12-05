@@ -5,7 +5,6 @@ characterisations of pre-cohesive geometric morphisms over sets.
 
 ## Statements
 
-- [Pre-cohesive adjoint string](pre-cohesive-adjoint-string.md)
 - [Continuity](continuity-axiom.md)
 - [Epi-continuity](epi-continuity.md)
 - [Mono-continuity](mono-continuity.md)
@@ -19,6 +18,6 @@ characterisations of pre-cohesive geometric morphisms over sets.
 
 ## Background
 
-- [Pre-cohesive geometric morphism](../categories-of-cohesion/pre-cohesive-category.md)
-- [Quality type of a pre-cohesive morphism](../categories-of-cohesion/quality-type.md)
+- [Pre-cohesive category](../categories-of-cohesion/pre-cohesive-category.md)
+- [Quality type of a pre-cohesive structure](../categories-of-cohesion/quality-type.md)
 - [Sufficient cohesion and quality type](../categories-of-cohesion/sufficiently-cohesive-quality-type.md)

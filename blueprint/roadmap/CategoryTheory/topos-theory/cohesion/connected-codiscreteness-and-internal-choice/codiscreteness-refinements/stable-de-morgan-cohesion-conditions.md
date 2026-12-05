@@ -18,6 +18,7 @@ The stable-pre-cohesion and De Morgan hypotheses are retained. Continuity is not
 
 - [Sufficient cohesion is connected codiscreteness over a De Morgan base](de-morgan-sufficient-cohesion-iff-cc.md)
 - [Sufficient cohesion is stable under slicing](../sufficient-cohesion-is-stable.md)
+- [Slices of a De Morgan topos are De Morgan](../base-logic/de-morgan-slices.md)
 
 ## Sources
 

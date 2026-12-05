@@ -29,6 +29,7 @@ Continuity axiom.
 ## Proof depends on
 
 - [Bounded PLC characterization](../punctual-local-connectedness/punctual-local-connectedness-characterized.md)
+- [Site characterisation of punctual local connectedness](../../geometric-morphisms/site-characterisations-of-connectedness/punctual-local-connectedness-sites.md)
 - [Locally connected, hyperconnected and local implies SLC](../punctual-local-connectedness/local-hyperconnected-implies-stably-locally-connected.md)
 
 ## Sources
