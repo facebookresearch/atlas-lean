@@ -1,0 +1,1068 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Ecology.MoranGameGraphShapes
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import MathlibExt.Analysis.Integration.UniformMeshRiemannSums
+import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Weak selection and large population size in the Moran game (draft)
+-/
+
+@[expose] public section
+
+open Filter Finset Real
+open scoped Topology
+
+namespace Domains.Biology.Ecology.MoranGameOrderOfLimits
+
+open Domains.Biology.Ecology.MoranGameGraphShapes
+open MathlibExt.Probability.BirthDeathChain
+open MathlibExt.Analysis.Integration
+
+variable {a b c d : ℝ}
+
+/-! ### Products of fitness ratios -/
+
+-- The product `t_k = ∏_{i<k} f_B(i+1) / f_A(i+1)` of the game `!![a, b; c, d]` with fitness
+-- equal to payoff (selection parameter `1` of `MoranGameGraphShapes.fitA` and `fitB`).
+private noncomputable def tp (N : ℕ) (a b c d : ℝ) (k : ℕ) : ℝ :=
+  ∏ i ∈ range k, fitB N c d 1 (i + 1) / fitA N a b 1 (i + 1)
+
+private theorem tp_zero (N : ℕ) (a b c d : ℝ) : tp N a b c d 0 = 1 := by simp [tp]
+
+private theorem tp_succ (N : ℕ) (a b c d : ℝ) (k : ℕ) :
+    tp N a b c d (k + 1) = tp N a b c d k * (fitB N c d 1 (k + 1) / fitA N a b 1 (k + 1)) := by
+  rw [tp, tp, prod_range_succ]
+
+private theorem cast_sub_one {N : ℕ} (hN : 1 ≤ N) : ((N - 1 : ℕ) : ℝ) = (N : ℝ) - 1 := by
+  rw [Nat.cast_sub hN, Nat.cast_one]
+
+-- For `N ≥ 2`, the fitnesses with selection parameter `1` are affine in the state.
+private theorem fitA_one_eq {N : ℕ} (hN : 2 ≤ N) (a b : ℝ) (j : ℕ) :
+    fitA N a b 1 j = b + ((j : ℝ) - 1) / ((N : ℝ) - 1) * (a - b) := by
+  have hN' : (N : ℝ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  unfold fitA
+  field_simp
+  ring
+
+private theorem fitB_one_eq {N : ℕ} (hN : 2 ≤ N) (c d : ℝ) (j : ℕ) :
+    fitB N c d 1 j = d + (j : ℝ) / ((N : ℝ) - 1) * (c - d) := by
+  have hN' : (N : ℝ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
+    linarith
+  unfold fitB
+  field_simp
+  ring
+
+-- For positive payoffs and `N ≥ 2`, the products `t_k` with `k ≤ N - 1` are positive.
+private theorem tp_pos {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) : 0 < tp N a b c d k := by
+  unfold tp
+  refine prod_pos fun i hi => div_pos ?_ ?_
+  · exact fitB_pos hN hc hd zero_le_one le_rfl (by rw [mem_range] at hi; omega)
+  · exact fitA_pos hN ha hb zero_le_one le_rfl (by omega) (by rw [mem_range] at hi; omega)
+
+-- Each `t_k` with `k < N` is at most `∑_{j<N} t_j`, which is positive.
+private theorem tp_le_sum {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {k : ℕ} (hk : k < N) : tp N a b c d k ≤ ∑ j ∈ range N, tp N a b c d j :=
+  single_le_sum (f := fun j => tp N a b c d j)
+    (fun j hj => (tp_pos hN ha hb hc hd (by rw [mem_range] at hj; omega)).le) (mem_range.2 hk)
+
+private theorem sum_tp_pos {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) : 0 < ∑ j ∈ range N, tp N a b c d j :=
+  sum_pos (fun k hk => tp_pos hN ha hb hc hd (by rw [mem_range] at hk; omega))
+    ⟨0, mem_range.2 (by omega)⟩
+
+-- Reindexing `∑_{j=1}^{M} F j = ∑_{i<M} F (i + 1)`, and the product version.
+private theorem sum_Icc_one {β : Type*} [AddCommMonoid β] (F : ℕ → β) (M : ℕ) :
+    ∑ j ∈ Icc 1 M, F j = ∑ i ∈ range M, F (i + 1) := by
+  rw [← Finset.Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  exact sum_congr rfl fun i _ => by rw [add_comm]
+
+private theorem prod_Icc_one {β : Type*} [CommMonoid β] (F : ℕ → β) (M : ℕ) :
+    ∏ j ∈ Icc 1 M, F j = ∏ i ∈ range M, F (i + 1) := by
+  rw [← Finset.Ico_add_one_right_eq_Icc, prod_Ico_eq_prod_range, Nat.add_sub_cancel]
+  exact prod_congr rfl fun i _ => by rw [add_comm]
+
+-- `ρ_A = (∑_{k<N} t_k)⁻¹` for `N ≥ 2` and positive payoffs.
+private theorem fixation_one_eq_inv {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b)
+    (hc : 0 < c) (hd : 0 < d) :
+    fixation N a b c d 1 1 = (∑ k ∈ range N, tp N a b c d k)⁻¹ := by
+  rw [fixation_one_eq hN ha hb hc hd zero_le_one le_rfl]
+  congr 1
+  obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
+  rw [sum_range_succ', Nat.add_sub_cancel, tp_zero, add_comm, sum_Icc_one]
+  congr 1
+  refine sum_congr rfl fun i _ => ?_
+  rw [prod_Icc_one]
+  unfold tp
+  refine prod_congr rfl fun j _ => ?_
+  rw [ratio, inv_div]
+
+-- `ρ_B = t_{N-1} ρ_A` for `N ≥ 2` and positive payoffs.
+private theorem one_sub_fixation_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b)
+    (hc : 0 < c) (hd : 0 < d) :
+    1 - fixation N a b c d 1 (N - 1) = tp N a b c d (N - 1) * fixation N a b c d 1 1 := by
+  have hlast := fixation_last hN ha hb hc hd zero_le_one le_rfl
+  have hsub := fixation_succ_sub (N := N) (a := a) (b := b) (c := c) (d := d) (w := 1) (N - 1)
+  rw [Nat.sub_add_cancel (by omega : 1 ≤ N), hlast] at hsub
+  rw [hsub, rho_eq_prod hN ha hb hc hd zero_le_one le_rfl (by omega), prod_Icc_one]
+  unfold fixation
+  rw [scale_one, div_eq_mul_one_div]
+  congr 1
+  unfold tp
+  refine prod_congr rfl fun j _ => ?_
+  rw [ratio, inv_div]
+
+/-! ### Riemann sums of the logarithms of the fitness profiles -/
+
+-- `p + x (q - p) > 0` on `[0, 1]` for `p, q > 0`.
+private theorem affine_pos {p q x : ℝ} (hp : 0 < p) (hq : 0 < q)
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) : 0 < p + x * (q - p) := by
+  obtain ⟨hx0, hx1⟩ := hx
+  rcases eq_or_lt_of_le hx0 with h | h
+  · subst h
+    simpa using hp
+  · nlinarith [mul_pos h hq, mul_nonneg (sub_nonneg.2 hx1) hp.le]
+
+private theorem continuousOn_log_affine {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
+    ContinuousOn (fun x => log (p + x * (q - p))) (Set.Icc 0 1) :=
+  ContinuousOn.log (by fun_prop) fun _ hx => (affine_pos hp hq hx).ne'
+
+private theorem intervalIntegrable_log_affine {p q y : ℝ} (hp : 0 < p) (hq : 0 < q)
+    (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
+    IntervalIntegrable (fun x => log (p + x * (q - p))) MeasureTheory.volume 0 y :=
+  ((continuousOn_log_affine hp hq).mono (by
+    rw [Set.uIcc_of_le hy0]
+    exact Set.Icc_subset_Icc le_rfl hy1)).intervalIntegrable
+
+private theorem log_affine_monotoneOn {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (h : p ≤ q) :
+    MonotoneOn (fun x => log (p + x * (q - p))) (Set.Icc 0 1) := fun x hx _ _ hxy =>
+  log_le_log (affine_pos hp hq hx) (by nlinarith)
+
+private theorem log_affine_antitoneOn {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (h : q ≤ p) :
+    AntitoneOn (fun x => log (p + x * (q - p))) (Set.Icc 0 1) := fun _ _ y hy hxy =>
+  log_le_log (affine_pos hp hq hy) (by nlinarith)
+
+-- For `p, q > 0`, `1 ≤ M` and `k ≤ M`, both Riemann sums of `g x = log (p + x (q - p))` on the
+-- mesh `1 / M` over `[0, k / M]` lie within `|log q - log p|` of `M ∫_0^{k/M} g`.
+private theorem abs_riemann_log_affine_le {p q : ℝ} (hp : 0 < p) (hq : 0 < q) {M k : ℕ}
+    (hM : 0 < M) (hk : k ≤ M) :
+    |∑ i ∈ range k, log (p + ((i : ℝ) + 1) / M * (q - p)) -
+        M * ∫ x in (0 : ℝ)..k / M, log (p + x * (q - p))| ≤ |log q - log p| ∧
+      |∑ i ∈ range k, log (p + (i : ℝ) / M * (q - p)) -
+        M * ∫ x in (0 : ℝ)..k / M, log (p + x * (q - p))| ≤ |log q - log p| := by
+  set g : ℝ → ℝ := fun x => log (p + x * (q - p)) with hg
+  have hMpos : (0 : ℝ) < M := by exact_mod_cast hM
+  have hkM : (k : ℝ) / M ≤ 1 := by
+    rw [div_le_one hMpos]
+    exact_mod_cast hk
+  have hk0 : (0 : ℝ) ≤ k / M := by positivity
+  have hsub : Set.Icc (0 : ℝ) (0 + k * (M : ℝ)⁻¹) ⊆ Set.Icc 0 1 := by
+    rw [zero_add, ← div_eq_mul_inv]
+    exact Set.Icc_subset_Icc le_rfl hkM
+  have hR : ∑ i ∈ range k, log (p + ((i : ℝ) + 1) / M * (q - p)) =
+      ∑ i ∈ range k, g (0 + ((i : ℝ) + 1) * (M : ℝ)⁻¹) := by
+    refine sum_congr rfl fun i _ => ?_
+    simp only [hg, zero_add, div_eq_mul_inv]
+  have hL : ∑ i ∈ range k, log (p + (i : ℝ) / M * (q - p)) =
+      ∑ i ∈ range k, g (0 + (i : ℝ) * (M : ℝ)⁻¹) := by
+    refine sum_congr rfl fun i _ => ?_
+    simp only [hg, zero_add, div_eq_mul_inv]
+  have hI : ∫ x in (0 : ℝ)..k / M, log (p + x * (q - p)) =
+      ∫ x in (0 : ℝ)..0 + k * (M : ℝ)⁻¹, g x := by
+    simp only [hg, zero_add, div_eq_mul_inv]
+  have htel : ∑ i ∈ range k, g (0 + ((i : ℝ) + 1) * (M : ℝ)⁻¹) -
+      ∑ i ∈ range k, g (0 + (i : ℝ) * (M : ℝ)⁻¹) = g (k / M) - g 0 := by
+    rw [← sum_sub_distrib]
+    have := sum_range_sub (fun i : ℕ => g ((i : ℝ) * (M : ℝ)⁻¹)) k
+    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_mul] at this
+    simp only [zero_add]
+    rw [this, div_eq_mul_inv]
+  rw [hR, hL, hI]
+  set R := ∑ i ∈ range k, g (0 + ((i : ℝ) + 1) * (M : ℝ)⁻¹)
+  set L := ∑ i ∈ range k, g (0 + (i : ℝ) * (M : ℝ)⁻¹)
+  set J := ∫ x in (0 : ℝ)..0 + k * (M : ℝ)⁻¹, g x
+  have hg0 : g 0 = log p := by simp [hg]
+  have hg1 : g 1 = log q := by simp [hg]
+  have hmem0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hmem1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hmemk : (k : ℝ) / M ∈ Set.Icc (0 : ℝ) 1 := ⟨hk0, hkM⟩
+  have hscale : ∀ {X Y : ℝ}, X * (M : ℝ)⁻¹ ≤ Y → X ≤ M * Y := fun {X Y} h => by
+    have := mul_le_mul_of_nonneg_left h hMpos.le
+    rwa [mul_comm X, ← mul_assoc, mul_inv_cancel₀ hMpos.ne', one_mul] at this
+  have hscale' : ∀ {X Y : ℝ}, Y ≤ X * (M : ℝ)⁻¹ → M * Y ≤ X := fun {X Y} h => by
+    have := mul_le_mul_of_nonneg_left h hMpos.le
+    rwa [mul_comm X, ← mul_assoc, mul_inv_cancel₀ hMpos.ne', one_mul] at this
+  rcases le_total p q with hpq | hqp
+  · have hmono := log_affine_monotoneOn hp hq hpq
+    obtain ⟨h1, h2⟩ := sum_mul_le_integral_le_sum_mul_of_monotoneOn (inv_pos.2 hMpos)
+      (hmono.mono hsub)
+    have h1' := hscale h1
+    have h2' := hscale' h2
+    have hk1 : g (k / M) ≤ g 1 := hmono hmemk hmem1 hkM
+    have hk2 : g 0 ≤ g (k / M) := hmono hmem0 hmemk hk0
+    have hlog : log p ≤ log q := log_le_log hp hpq
+    rw [abs_of_nonneg (sub_nonneg.2 hlog)]
+    constructor <;> rw [abs_le] <;> constructor <;> linarith
+  · have hanti := log_affine_antitoneOn hp hq hqp
+    obtain ⟨h1, h2⟩ := sum_mul_le_integral_le_sum_mul_of_antitoneOn (inv_pos.2 hMpos)
+      (hanti.mono hsub)
+    have h1' := hscale h1
+    have h2' := hscale' h2
+    have hk1 : g 1 ≤ g (k / M) := hanti hmemk hmem1 hkM
+    have hk2 : g (k / M) ≤ g 0 := hanti hmem0 hmemk hk0
+    have hlog : log q ≤ log p := log_le_log hq hqp
+    rw [abs_of_nonpos (sub_nonpos.2 hlog)]
+    constructor <;> rw [abs_le] <;> constructor <;> linarith
+
+-- The log-ratio profile `ℓ x = log (d + x (c - d)) - log (b + x (a - b))` and its primitive
+-- `G y = ∫_0^y ℓ`.
+private noncomputable def ell (a b c d x : ℝ) : ℝ :=
+  log (d + x * (c - d)) - log (b + x * (a - b))
+
+private noncomputable def G (a b c d y : ℝ) : ℝ := ∫ x in (0 : ℝ)..y, ell a b c d x
+
+-- `log t_k` is a right Riemann sum of `log φ_B` minus a left Riemann sum of `log φ_A`.
+private theorem log_tp_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) :
+    log (tp N a b c d k) =
+      ∑ i ∈ range k, log (d + ((i : ℝ) + 1) / ((N - 1 : ℕ) : ℝ) * (c - d)) -
+        ∑ i ∈ range k, log (b + (i : ℝ) / ((N - 1 : ℕ) : ℝ) * (a - b)) := by
+  have hfB : ∀ i ∈ range k, 0 < fitB N c d 1 (i + 1) := fun i hi =>
+    fitB_pos hN hc hd zero_le_one le_rfl (by rw [mem_range] at hi; omega)
+  have hfA : ∀ i ∈ range k, 0 < fitA N a b 1 (i + 1) := fun i hi =>
+    fitA_pos hN ha hb zero_le_one le_rfl (by omega) (by rw [mem_range] at hi; omega)
+  unfold tp
+  rw [log_prod (fun i hi => (div_pos (hfB i hi) (hfA i hi)).ne'), ← sum_sub_distrib]
+  refine sum_congr rfl fun i hi => ?_
+  rw [log_div (hfB i hi).ne' (hfA i hi).ne', fitB_one_eq hN, fitA_one_eq hN,
+    cast_sub_one (by omega)]
+  push_cast
+  ring_nf
+
+-- **Riemann-sum bound.** `|log t_k - M G (k / M)| ≤ |log c - log d| + |log a - log b|` for
+-- `M = N - 1 ≥ 1`, positive payoffs and `k ≤ M`.
+private theorem abs_log_tp_sub_le {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) :
+    |log (tp N a b c d k) - ((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ))| ≤
+      |log c - log d| + |log a - log b| := by
+  have hM : 0 < N - 1 := by omega
+  obtain ⟨hB1, -⟩ := abs_riemann_log_affine_le hd hc hM hk
+  obtain ⟨-, hA2⟩ := abs_riemann_log_affine_le hb ha hM hk
+  have hMpos : (0 : ℝ) < ((N - 1 : ℕ) : ℝ) := by exact_mod_cast hM
+  have hy0 : (0 : ℝ) ≤ k / ((N - 1 : ℕ) : ℝ) := by positivity
+  have hy1 : (k : ℝ) / ((N - 1 : ℕ) : ℝ) ≤ 1 := by
+    rw [div_le_one hMpos]
+    exact_mod_cast hk
+  have hG : G a b c d (k / ((N - 1 : ℕ) : ℝ)) =
+      (∫ x in (0 : ℝ)..k / ((N - 1 : ℕ) : ℝ), log (d + x * (c - d))) -
+        ∫ x in (0 : ℝ)..k / ((N - 1 : ℕ) : ℝ), log (b + x * (a - b)) :=
+    intervalIntegral.integral_sub (intervalIntegrable_log_affine hd hc hy0 hy1)
+      (intervalIntegrable_log_affine hb ha hy0 hy1)
+  rw [log_tp_eq hN ha hb hc hd hk, hG]
+  calc _ = |(∑ i ∈ range k, log (d + ((i : ℝ) + 1) / ((N - 1 : ℕ) : ℝ) * (c - d)) -
+          ((N - 1 : ℕ) : ℝ) * ∫ x in (0 : ℝ)..k / ((N - 1 : ℕ) : ℝ), log (d + x * (c - d))) -
+        (∑ i ∈ range k, log (b + (i : ℝ) / ((N - 1 : ℕ) : ℝ) * (a - b)) -
+          ((N - 1 : ℕ) : ℝ) * ∫ x in (0 : ℝ)..k / ((N - 1 : ℕ) : ℝ), log (b + x * (a - b)))| := by
+        congr 1
+        ring
+    _ ≤ _ := (abs_sub _ _).trans (add_le_add hB1 hA2)
+
+-- The two exponential bounds on `t_k` that the Riemann-sum bound gives.
+private theorem tp_le_exp {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) :
+    tp N a b c d k ≤ exp (((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ)) +
+      (|log c - log d| + |log a - log b|)) := by
+  have h := (abs_le.1 (abs_log_tp_sub_le hN ha hb hc hd hk)).2
+  rw [← exp_log (tp_pos hN ha hb hc hd hk)]
+  exact exp_le_exp.2 (by linarith)
+
+private theorem exp_le_tp {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) :
+    exp (((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ)) -
+      (|log c - log d| + |log a - log b|)) ≤ tp N a b c d k := by
+  have h := (abs_le.1 (abs_log_tp_sub_le hN ha hb hc hd hk)).1
+  rw [← exp_log (tp_pos hN ha hb hc hd hk)]
+  exact exp_le_exp.2 (by linarith)
+
+/-! ### The log-ratio profile and its primitive -/
+
+private theorem continuousOn_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
+    ContinuousOn (ell a b c d) (Set.Icc 0 1) :=
+  (continuousOn_log_affine hd hc).sub (continuousOn_log_affine hb ha)
+
+private theorem intervalIntegrable_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+    IntervalIntegrable (ell a b c d) MeasureTheory.volume x y :=
+  ((continuousOn_ell ha hb hc hd).mono (Set.uIcc_subset_Icc hx hy)).intervalIntegrable
+
+private theorem G_zero : G a b c d 0 = 0 := by simp [G]
+
+-- `G y - G x = ∫_x^y ℓ` on `[0, 1]`.
+private theorem G_sub_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) {x y : ℝ}
+    (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+    G a b c d y - G a b c d x = ∫ t in x..y, ell a b c d t := by
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  exact intervalIntegral.integral_interval_sub_left (intervalIntegrable_ell ha hb hc hd h0 hy)
+    (intervalIntegrable_ell ha hb hc hd h0 hx)
+
+-- The page's integral `I` is `G 1`.
+private theorem integral_log_div_eq_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
+    ∫ x in (0 : ℝ)..1, log ((d + x * (c - d)) / (b + x * (a - b))) = G a b c d 1 := by
+  unfold G
+  refine intervalIntegral.integral_congr fun x hx => ?_
+  rw [Set.uIcc_of_le zero_le_one] at hx
+  simp only [ell]
+  exact log_div (affine_pos hd hc hx).ne' (affine_pos hb ha hx).ne'
+
+private theorem ell_zero : ell a b c d 0 = log d - log b := by simp [ell]
+
+private theorem ell_one : ell a b c d 1 = log c - log a := by simp [ell]
+
+-- `ℓ` is monotone when `a d ≤ b c` and antitone when `b c ≤ a d`, strictly if strictly.
+private theorem ell_le_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d ≤ b * c) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
+    (hxy : x ≤ y) : ell a b c d x ≤ ell a b c d y := by
+  have hBx := affine_pos hd hc hx
+  have hBy := affine_pos hd hc hy
+  have hAx := affine_pos hb ha hx
+  have hAy := affine_pos hb ha hy
+  have key : (d + x * (c - d)) * (b + y * (a - b)) ≤ (d + y * (c - d)) * (b + x * (a - b)) := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hxy) (sub_nonneg.2 h)]
+  have := log_le_log (mul_pos hBx hAy) key
+  rw [log_mul hBx.ne' hAy.ne', log_mul hBy.ne' hAx.ne'] at this
+  simp only [ell]
+  linarith
+
+private theorem ell_lt_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d < b * c) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
+    (hxy : x < y) : ell a b c d x < ell a b c d y := by
+  have hBx := affine_pos hd hc hx
+  have hBy := affine_pos hd hc hy
+  have hAx := affine_pos hb ha hx
+  have hAy := affine_pos hb ha hy
+  have key : (d + x * (c - d)) * (b + y * (a - b)) < (d + y * (c - d)) * (b + x * (a - b)) := by
+    nlinarith [mul_pos (sub_pos.2 hxy) (sub_pos.2 h)]
+  have := log_lt_log (mul_pos hBx hAy) key
+  rw [log_mul hBx.ne' hAy.ne', log_mul hBy.ne' hAx.ne'] at this
+  simp only [ell]
+  linarith
+
+private theorem ell_le_ell_of_anti (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : b * c ≤ a * d) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
+    (hxy : x ≤ y) : ell a b c d y ≤ ell a b c d x := by
+  have hBx := affine_pos hd hc hx
+  have hBy := affine_pos hd hc hy
+  have hAx := affine_pos hb ha hx
+  have hAy := affine_pos hb ha hy
+  have key : (d + y * (c - d)) * (b + x * (a - b)) ≤ (d + x * (c - d)) * (b + y * (a - b)) := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hxy) (sub_nonneg.2 h)]
+  have := log_le_log (mul_pos hBy hAx) key
+  rw [log_mul hBx.ne' hAy.ne', log_mul hBy.ne' hAx.ne'] at this
+  simp only [ell]
+  linarith
+
+private theorem ell_lt_ell_of_anti (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : b * c < a * d) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
+    (hxy : x < y) : ell a b c d y < ell a b c d x := by
+  have hBx := affine_pos hd hc hx
+  have hBy := affine_pos hd hc hy
+  have hAx := affine_pos hb ha hx
+  have hAy := affine_pos hb ha hy
+  have key : (d + y * (c - d)) * (b + x * (a - b)) < (d + x * (c - d)) * (b + y * (a - b)) := by
+    nlinarith [mul_pos (sub_pos.2 hxy) (sub_pos.2 h)]
+  have := log_lt_log (mul_pos hBy hAx) key
+  rw [log_mul hBx.ne' hAy.ne', log_mul hBy.ne' hAx.ne'] at this
+  simp only [ell]
+  linarith
+
+private theorem ell_monotoneOn (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d ≤ b * c) : MonotoneOn (ell a b c d) (Set.Icc 0 1) :=
+  fun _ hx _ hy hxy => ell_le_ell ha hb hc hd h hx hy hxy
+
+-- Chord bounds for the primitive of a monotone `ℓ`.
+private theorem G_le_mul_G_one (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d ≤ b * c) {y : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+    G a b c d y ≤ y * G a b c d 1 := by
+  have := mul_integral_le_mul_integral_of_monotoneOn (ell_monotoneOn ha hb hc hd h) hy.1 hy.2
+  simp only [sub_zero, one_mul] at this
+  exact this
+
+private theorem G_le_two_mul_G_half (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d ≤ b * c) {y : ℝ} (hy0 : 0 ≤ y) (hy1 : y ≤ 1 / 2) :
+    G a b c d y ≤ 2 * y * G a b c d (1 / 2) := by
+  have hmono : MonotoneOn (ell a b c d) (Set.Icc 0 (1 / 2)) :=
+    (ell_monotoneOn ha hb hc hd h).mono (Set.Icc_subset_Icc le_rfl (by norm_num))
+  have := mul_integral_le_mul_integral_of_monotoneOn hmono hy0 hy1
+  simp only [sub_zero] at this
+  unfold G
+  nlinarith
+
+private theorem G_le_two_mul_one_sub (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d ≤ b * c) (hG1 : G a b c d 1 = 0) {y : ℝ} (hy0 : 1 / 2 ≤ y) (hy1 : y ≤ 1) :
+    G a b c d y ≤ 2 * (1 - y) * G a b c d (1 / 2) := by
+  have hmono : MonotoneOn (ell a b c d) (Set.Icc (1 / 2) 1) :=
+    (ell_monotoneOn ha hb hc hd h).mono (Set.Icc_subset_Icc (by norm_num) le_rfl)
+  have := mul_integral_le_mul_integral_of_monotoneOn hmono hy0 hy1
+  have hhalf : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have hyI : y ∈ Set.Icc (0 : ℝ) 1 := ⟨by linarith, hy1⟩
+  have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  rw [← G_sub_G ha hb hc hd hhalf hyI, ← G_sub_G ha hb hc hd hhalf h1, hG1] at this
+  nlinarith
+
+-- Bounds for the primitive of an antitone `ℓ`.
+private theorem G_sub_G_le_of_anti (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : b * c ≤ a * d) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
+    (hxy : x ≤ y) : G a b c d y - G a b c d x ≤ (y - x) * ell a b c d x := by
+  rw [G_sub_G ha hb hc hd hx hy]
+  have := intervalIntegral.integral_mono_on hxy (intervalIntegrable_ell ha hb hc hd hx hy)
+    intervalIntegrable_const (fun t ht => ell_le_ell_of_anti ha hb hc hd h hx
+      ⟨hx.1.trans ht.1, ht.2.trans hy.2⟩ ht.1)
+  simpa [intervalIntegral.integral_const, smul_eq_mul] using this
+
+private theorem mul_ell_le_G_of_anti (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : b * c ≤ a * d) {y : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+    y * ell a b c d y ≤ G a b c d y := by
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have := intervalIntegral.integral_mono_on hy.1 intervalIntegrable_const
+    (intervalIntegrable_ell ha hb hc hd h0 hy) (fun t ht => ell_le_ell_of_anti ha hb hc hd h
+      ⟨ht.1, ht.2.trans hy.2⟩ hy ht.2)
+  simpa [G, intervalIntegral.integral_const, smul_eq_mul] using this
+
+/-! ### Limits of the fitness ratios -/
+
+private theorem tendsto_natCast_sub_one : Tendsto (fun N : ℕ => (N : ℝ) - 1) atTop atTop := by
+  simpa [sub_eq_add_neg] using
+    tendsto_natCast_atTop_atTop.atTop_add (tendsto_const_nhds (x := (-1 : ℝ)))
+
+private theorem tendsto_div_natCast_sub_one (r : ℝ) :
+    Tendsto (fun N : ℕ => r / ((N : ℝ) - 1)) atTop (𝓝 0) :=
+  tendsto_const_nhds.div_atTop tendsto_natCast_sub_one
+
+-- For fixed `j`, `f_B(j) / f_A(j) → d / b` as `N → ∞`.
+private theorem tendsto_ratio_start (hb : b ≠ 0) (j : ℕ) :
+    Tendsto (fun N : ℕ => fitB N c d 1 j / fitA N a b 1 j) atTop (𝓝 (d / b)) := by
+  have hB : Tendsto (fun N : ℕ => d + (j : ℝ) / ((N : ℝ) - 1) * (c - d)) atTop (𝓝 d) := by
+    simpa using tendsto_const_nhds.add ((tendsto_div_natCast_sub_one j).mul_const (c - d))
+  have hA : Tendsto (fun N : ℕ => b + ((j : ℝ) - 1) / ((N : ℝ) - 1) * (a - b)) atTop
+      (𝓝 b) := by
+    simpa using tendsto_const_nhds.add
+      ((tendsto_div_natCast_sub_one ((j : ℝ) - 1)).mul_const (a - b))
+  refine (hB.div hA hb).congr' ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  simp only [Pi.div_apply]
+  rw [fitB_one_eq hN, fitA_one_eq hN]
+
+-- For fixed `k`, `t_k → (d / b) ^ k` as `N → ∞`.
+private theorem tendsto_tp (hb : b ≠ 0) (k : ℕ) :
+    Tendsto (fun N => tp N a b c d k) atTop (𝓝 ((d / b) ^ k)) := by
+  have := tendsto_finsetProd (range k)
+    (fun i _ => tendsto_ratio_start (a := a) (c := c) (d := d) hb (i + 1))
+  simp only [prod_const, card_range] at this
+  exact this
+
+-- For fixed `i`, `f_A(N-1-i) / f_B(N-1-i) → a / c` as `N → ∞`.
+private theorem tendsto_ratio_end (hc : c ≠ 0) (i : ℕ) :
+    Tendsto (fun N : ℕ => fitA N a b 1 (N - 1 - i) / fitB N c d 1 (N - 1 - i)) atTop
+      (𝓝 (a / c)) := by
+  have hB : Tendsto (fun N : ℕ => d + (1 - (i : ℝ) / ((N : ℝ) - 1)) * (c - d)) atTop
+      (𝓝 c) := by
+    have := tendsto_const_nhds (x := d).add
+      ((tendsto_const_nhds (x := (1 : ℝ)).sub (tendsto_div_natCast_sub_one i)).mul_const (c - d))
+    rwa [sub_zero, one_mul, add_sub_cancel] at this
+  have hA : Tendsto (fun N : ℕ => b + (1 - ((i : ℝ) + 1) / ((N : ℝ) - 1)) * (a - b)) atTop
+      (𝓝 a) := by
+    have := tendsto_const_nhds (x := b).add
+      ((tendsto_const_nhds (x := (1 : ℝ)).sub
+        (tendsto_div_natCast_sub_one ((i : ℝ) + 1))).mul_const (a - b))
+    rwa [sub_zero, one_mul, add_sub_cancel] at this
+  refine (hA.div hB hc).congr' ?_
+  filter_upwards [eventually_ge_atTop (i + 2)] with N hN
+  have hN2 : 2 ≤ N := by omega
+  have hNr : (N : ℝ) - 1 ≠ 0 := by
+    have : (2 : ℝ) ≤ N := by exact_mod_cast hN2
+    linarith
+  have hcast : ((N - 1 - i : ℕ) : ℝ) = (N : ℝ) - 1 - i := by
+    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_one]
+  have e1 : ((N : ℝ) - 1 - i - 1) / ((N : ℝ) - 1) = 1 - ((i : ℝ) + 1) / ((N : ℝ) - 1) := by
+    field_simp
+    ring
+  have e2 : ((N : ℝ) - 1 - i) / ((N : ℝ) - 1) = 1 - (i : ℝ) / ((N : ℝ) - 1) := by
+    field_simp
+  simp only [Pi.div_apply]
+  rw [fitA_one_eq hN2, fitB_one_eq hN2, hcast, e1, e2]
+
+-- The products `u_l = ∏_{i<l} f_A(N-1-i) / f_B(N-1-i)`, with `t_{N-1-l} = t_{N-1} u_l`.
+private noncomputable def up' (N : ℕ) (a b c d : ℝ) (l : ℕ) : ℝ :=
+  ∏ i ∈ range l, fitA N a b 1 (N - 1 - i) / fitB N c d 1 (N - 1 - i)
+
+private theorem tendsto_up' (hc : c ≠ 0) (l : ℕ) :
+    Tendsto (fun N => up' N a b c d l) atTop (𝓝 ((a / c) ^ l)) := by
+  have := tendsto_finsetProd (range l)
+    (fun i _ => tendsto_ratio_end (a := a) (b := b) (d := d) hc i)
+  simp only [prod_const, card_range] at this
+  exact this
+
+private theorem tp_sub_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) {l : ℕ} (hl : l ≤ N - 1) :
+    tp N a b c d (N - 1 - l) = tp N a b c d (N - 1) * up' N a b c d l := by
+  induction l with
+  | zero => simp [up']
+  | succ l ih =>
+    have hfB : 0 < fitB N c d 1 (N - 1 - l) := fitB_pos hN hc hd zero_le_one le_rfl (by omega)
+    have hfA : 0 < fitA N a b 1 (N - 1 - l) :=
+      fitA_pos hN ha hb zero_le_one le_rfl (by omega) (by omega)
+    have hstep := tp_succ N a b c d (N - 1 - (l + 1))
+    rw [show N - 1 - (l + 1) + 1 = N - 1 - l by omega, ih (by omega)] at hstep
+    rw [up', prod_range_succ, ← up']
+    field_simp at hstep ⊢
+    linear_combination -hstep
+
+/-! ### Dominated convergence of truncated sums -/
+
+-- If `F N k → g k` for every `k`, `|F N k| ≤ C r^k` for all large `N` and all `k < n N` with
+-- `0 ≤ r < 1`, and `n N → ∞`, then `∑_{k < n N} F N k → ∑' k, g k`.
+private theorem tendsto_sum_range_of_le_geometric {F : ℕ → ℕ → ℝ} {g : ℕ → ℝ} {n : ℕ → ℕ}
+    {C r : ℝ} (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1) (hn : Tendsto n atTop atTop)
+    (hF : ∀ k, Tendsto (fun N => F N k) atTop (𝓝 (g k)))
+    (hb : ∀ᶠ N in atTop, ∀ k < n N, |F N k| ≤ C * r ^ k) :
+    Tendsto (fun N => ∑ k ∈ range (n N), F N k) atTop (𝓝 (∑' k, g k)) := by
+  have hsum : Summable fun k : ℕ => C * r ^ k :=
+    (summable_geometric_of_lt_one hr0 hr1).mul_left C
+  have key := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
+    (f := fun N k => if k < n N then F N k else 0) (g := g) hsum (fun k => by
+      refine (hF k).congr' ?_
+      filter_upwards [hn.eventually_gt_atTop k] with N hN
+      simp [hN]) (by
+      filter_upwards [hb] with N hN k
+      split_ifs with hk
+      · rw [Real.norm_eq_abs]
+        exact hN k hk
+      · simp only [norm_zero]
+        positivity)
+  refine key.congr fun N => ?_
+  rw [tsum_eq_sum (s := range (n N)) (fun k hk => by
+    rw [mem_range] at hk
+    simp [hk])]
+  exact sum_congr rfl fun k hk => by simp [mem_range.1 hk]
+
+/-! ### The large-population limit of `ρ_A` -/
+
+-- The constant of the Riemann-sum bound.
+private noncomputable def C₀ (a b c d : ℝ) : ℝ := |log c - log d| + |log a - log b|
+
+private theorem C₀_nonneg : 0 ≤ C₀ a b c d := by unfold C₀; positivity
+
+private theorem natCast_sub_one_pos {N : ℕ} (hN : 2 ≤ N) : (0 : ℝ) < ((N - 1 : ℕ) : ℝ) := by
+  exact_mod_cast (show 0 < N - 1 by omega)
+
+private theorem div_mem_Icc {N k : ℕ} (hN : 2 ≤ N) (hk : k ≤ N - 1) :
+    (k : ℝ) / ((N - 1 : ℕ) : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
+  ⟨by positivity, by rw [div_le_one (natCast_sub_one_pos hN)]; exact_mod_cast hk⟩
+
+-- `M G (k / M) ≤ -δ k` from `G y ≤ -δ y`.
+private theorem mul_G_le {N k : ℕ} (hN : 2 ≤ N) (hk : k ≤ N - 1) {δ : ℝ}
+    (hG : G a b c d (k / ((N - 1 : ℕ) : ℝ)) ≤ -δ * (k / ((N - 1 : ℕ) : ℝ))) :
+    ((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ)) ≤ -δ * k := by
+  have hM := natCast_sub_one_pos hN
+  calc _ ≤ ((N - 1 : ℕ) : ℝ) * (-δ * (k / ((N - 1 : ℕ) : ℝ))) :=
+        mul_le_mul_of_nonneg_left hG hM.le
+    _ = -δ * k := by field_simp
+
+-- For `b ≤ d`, `∑_{k<N} t_k → ∞`.
+private theorem tendsto_sum_tp_atTop_of_le (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hbd : b ≤ d) : Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop atTop := by
+  rw [tendsto_atTop]
+  intro B
+  obtain ⟨K, hK⟩ := exists_nat_gt B
+  have hlim : Tendsto (fun N => ∑ k ∈ range (K + 1), tp N a b c d k) atTop
+      (𝓝 (∑ k ∈ range (K + 1), (d / b) ^ k)) :=
+    tendsto_finsetSum _ fun k _ => tendsto_tp hb.ne' k
+  have hge : (K : ℝ) + 1 ≤ ∑ k ∈ range (K + 1), (d / b) ^ k := by
+    have h1 : 1 ≤ d / b := by rw [le_div_iff₀ hb]; linarith
+    calc (K : ℝ) + 1 = ∑ _k ∈ range (K + 1), (1 : ℝ) := by simp
+      _ ≤ _ := sum_le_sum fun k _ => one_le_pow₀ h1
+  filter_upwards [hlim.eventually (lt_mem_nhds (show B < ∑ k ∈ range (K + 1), (d / b) ^ k by
+    linarith)), eventually_ge_atTop (K + 2)] with N hN hNK
+  refine hN.le.trans ?_
+  exact sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (by omega)) fun k hk _ =>
+    (tp_pos (by omega) ha hb hc hd (by rw [mem_range] at hk; omega)).le
+
+-- `t_{N-1} ≥ exp (M G 1 - C₀)` and `t_{N-1} ≤ exp (M G 1 + C₀)`.
+private theorem exp_le_tp_last {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) :
+    exp (((N - 1 : ℕ) : ℝ) * G a b c d 1 - C₀ a b c d) ≤ tp N a b c d (N - 1) := by
+  have := exp_le_tp hN ha hb hc hd (le_refl (N - 1))
+  rwa [div_self (natCast_sub_one_pos hN).ne'] at this
+
+private theorem tp_last_le_exp {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) :
+    tp N a b c d (N - 1) ≤ exp (((N - 1 : ℕ) : ℝ) * G a b c d 1 + C₀ a b c d) := by
+  have := tp_le_exp hN ha hb hc hd (le_refl (N - 1))
+  rwa [div_self (natCast_sub_one_pos hN).ne'] at this
+
+private theorem tendsto_natCast_sub_one' : Tendsto (fun N : ℕ => ((N - 1 : ℕ) : ℝ)) atTop atTop :=
+  tendsto_natCast_atTop_atTop.comp (tendsto_sub_atTop_nat 1)
+
+-- For `G 1 > 0`, `t_{N-1} → ∞`.
+private theorem tendsto_tp_last_atTop (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hI : 0 < G a b c d 1) : Tendsto (fun N => tp N a b c d (N - 1)) atTop atTop := by
+  have hlin : Tendsto (fun N : ℕ => ((N - 1 : ℕ) : ℝ) * G a b c d 1 - C₀ a b c d) atTop
+      atTop := by
+    simpa [sub_eq_add_neg] using (tendsto_natCast_sub_one'.atTop_mul_const hI).atTop_add
+      (tendsto_const_nhds (x := -C₀ a b c d))
+  refine tendsto_atTop_mono' atTop ?_ (tendsto_exp_atTop.comp hlin)
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  exact exp_le_tp_last hN ha hb hc hd
+
+-- For `G 1 < 0`, `t_{N-1} → 0`.
+private theorem tendsto_tp_last_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hI : G a b c d 1 < 0) : Tendsto (fun N => tp N a b c d (N - 1)) atTop (𝓝 0) := by
+  have hlin : Tendsto (fun N : ℕ => ((N - 1 : ℕ) : ℝ) * G a b c d 1 + C₀ a b c d) atTop
+      atBot := by
+    exact (tendsto_natCast_sub_one'.atTop_mul_const_of_neg hI).atBot_add tendsto_const_nhds
+  refine squeeze_zero' ?_ ?_ (tendsto_exp_atBot.comp hlin)
+  · filter_upwards [eventually_ge_atTop 2] with N hN
+    exact (tp_pos hN ha hb hc hd le_rfl).le
+  · filter_upwards [eventually_ge_atTop 2] with N hN
+    exact tp_last_le_exp hN ha hb hc hd
+
+-- For `d < b` and `G 1 < 0`, `∑_{k<N} t_k → b / (b - d)`.
+private theorem tendsto_sum_tp_of_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hbd : d < b) (hI : G a b c d 1 < 0) :
+    Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop (𝓝 (b / (b - d))) := by
+  obtain ⟨δ, hδ, hGδ⟩ : ∃ δ > 0, ∀ y ∈ Set.Icc (0 : ℝ) 1, G a b c d y ≤ -δ * y := by
+    rcases le_total (a * d) (b * c) with h | h
+    · refine ⟨-G a b c d 1, by linarith, fun y hy => ?_⟩
+      have := G_le_mul_G_one ha hb hc hd h hy
+      linarith
+    · refine ⟨log b - log d, by linarith [log_lt_log hd hbd], fun y hy => ?_⟩
+      have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+      have := G_sub_G_le_of_anti ha hb hc hd h h0 hy hy.1
+      rw [G_zero, sub_zero, sub_zero, ell_zero] at this
+      linarith
+  have hdb : d / b < 1 := (div_lt_one hb).2 hbd
+  have hg : ∑' k, (d / b) ^ k = b / (b - d) := by
+    rw [tsum_geometric_of_lt_one (by positivity) hdb]
+    have : b - d ≠ 0 := by linarith
+    field_simp
+  rw [← hg]
+  refine tendsto_sum_range_of_le_geometric (C := exp (C₀ a b c d)) (r := exp (-δ))
+    (exp_pos _).le (exp_pos _).le (exp_lt_one_iff.2 (by linarith)) tendsto_id
+    (fun k => tendsto_tp hb.ne' k) ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN k hk
+  have hk' : k ≤ N - 1 := by omega
+  rw [abs_of_pos (tp_pos hN ha hb hc hd hk')]
+  refine (tp_le_exp hN ha hb hc hd hk').trans ?_
+  rw [← exp_nat_mul, ← exp_add]
+  apply exp_le_exp.2
+  have := mul_G_le hN hk' (hGδ _ (div_mem_Icc hN hk'))
+  rw [C₀] at *
+  nlinarith
+
+-- For `a d < b c` and `G 1 = 0`, `G (1/2) < 0`.
+private theorem G_half_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (h : a * d < b * c) (hG1 : G a b c d 1 = 0) : G a b c d (1 / 2) < 0 := by
+  have hhalf : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hsplit := G_sub_G ha hb hc hd hhalf h1
+  have hshift : ∫ t in (1 / 2 : ℝ)..1, ell a b c d t =
+      ∫ t in (0 : ℝ)..1 / 2, ell a b c d (t + 1 / 2) := by
+    rw [intervalIntegral.integral_comp_add_right]
+    norm_num
+  have hlt : ∫ t in (0 : ℝ)..1 / 2, ell a b c d t <
+      ∫ t in (0 : ℝ)..1 / 2, ell a b c d (t + 1 / 2) := by
+    apply intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt (by norm_num)
+    · exact (continuousOn_ell ha hb hc hd).mono (Set.Icc_subset_Icc le_rfl (by norm_num))
+    · exact (continuousOn_ell ha hb hc hd).comp (continuous_id.add continuous_const).continuousOn
+        (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+    · intro t ht
+      exact (ell_lt_ell ha hb hc hd h ⟨by linarith [ht.1], by linarith [ht.2]⟩
+        ⟨by linarith [ht.1], by linarith [ht.2]⟩ (by linarith)).le
+    · exact ⟨0, ⟨le_rfl, by norm_num⟩, ell_lt_ell ha hb hc hd h ⟨le_rfl, by norm_num⟩
+        ⟨by norm_num, by norm_num⟩ (by norm_num)⟩
+  have hG : G a b c d (1 / 2) = ∫ t in (0 : ℝ)..1 / 2, ell a b c d t := rfl
+  rw [hshift, hG1] at hsplit
+  linarith
+
+private theorem contDiffOn_log_affine {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
+    ContDiffOn ℝ 2 (fun x => log (p + x * (q - p))) (Set.Icc 0 1) :=
+  ((contDiff_const.add (contDiff_id.mul contDiff_const)).contDiffOn).log
+    fun _ hx => (affine_pos hp hq hx).ne'
+
+-- **Endpoint correction.** `log t_{N-1} - M G 1 → (log c - log d + log a - log b) / 2`.
+private theorem tendsto_log_tp_last (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
+    Tendsto (fun N : ℕ => log (tp N a b c d (N - 1)) - ((N - 1 : ℕ) : ℝ) * G a b c d 1) atTop
+      (𝓝 ((log c - log d + (log a - log b)) / 2)) := by
+  have hB := (tendsto_sum_sub_mul_integral_of_contDiffOn (contDiffOn_log_affine hd hc)).comp
+    (tendsto_sub_atTop_nat 1)
+  have hA := (tendsto_sum_sub_mul_integral_of_contDiffOn (contDiffOn_log_affine hb ha)).comp
+    (tendsto_sub_atTop_nat 1)
+  have hlim := (hB.sub hA).add_const (log a - log b)
+  have hval : (log (d + 1 * (c - d)) - log (d + 0 * (c - d))) / 2 -
+      (log (b + 1 * (a - b)) - log (b + 0 * (a - b))) / 2 + (log a - log b) =
+      (log c - log d + (log a - log b)) / 2 := by
+    simp only [one_mul, zero_mul, add_zero, add_sub_cancel]
+    ring
+  rw [hval] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  simp only [Function.comp]
+  rw [log_tp_eq hN ha hb hc hd le_rfl]
+  have hG1 : G a b c d 1 = (∫ x in (0 : ℝ)..1, log (d + x * (c - d))) -
+      ∫ x in (0 : ℝ)..1, log (b + x * (a - b)) :=
+    intervalIntegral.integral_sub (intervalIntegrable_log_affine hd hc zero_le_one le_rfl)
+      (intervalIntegrable_log_affine hb ha zero_le_one le_rfl)
+  have hM := natCast_sub_one_pos hN
+  have htel : ∑ i ∈ range (N - 1), log (b + ((i : ℝ) + 1) / ((N - 1 : ℕ) : ℝ) * (a - b)) -
+      ∑ i ∈ range (N - 1), log (b + (i : ℝ) / ((N - 1 : ℕ) : ℝ) * (a - b)) = log a - log b := by
+    rw [← sum_sub_distrib]
+    have := sum_range_sub (fun i : ℕ => log (b + (i : ℝ) / ((N - 1 : ℕ) : ℝ) * (a - b))) (N - 1)
+    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_div, zero_mul, add_zero] at this
+    rw [this, div_self hM.ne', one_mul, add_sub_cancel]
+  rw [hG1]
+  linear_combination -htel
+
+-- For `G 1 = 0`, `t_{N-1} → √(a c / (b d))`.
+private theorem tendsto_tp_last_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hG1 : G a b c d 1 = 0) :
+    Tendsto (fun N => tp N a b c d (N - 1)) atTop (𝓝 (√(a * c / (b * d)))) := by
+  have h := tendsto_log_tp_last ha hb hc hd
+  simp only [hG1, mul_zero, sub_zero] at h
+  have hexp := (continuous_exp.tendsto _).comp h
+  have hval : exp ((log c - log d + (log a - log b)) / 2) = √(a * c / (b * d)) := by
+    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by positivity),
+      log_div (by positivity) (by positivity), log_mul ha.ne' hc.ne', log_mul hb.ne' hd.ne']
+    congr 1
+    ring
+  rw [hval] at hexp
+  refine hexp.congr' ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  simp only [Function.comp]
+  exact exp_log (tp_pos hN ha hb hc hd le_rfl)
+
+-- Splitting `∑_{k<N} t_k` at `N / 2` and reflecting the upper half.
+private theorem sum_tp_split {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) :
+    ∑ k ∈ range N, tp N a b c d k = ∑ k ∈ range (N / 2), tp N a b c d k +
+      tp N a b c d (N - 1) * ∑ l ∈ range (N - N / 2), up' N a b c d l := by
+  rw [← sum_range_add_sum_Ico _ (Nat.div_le_self N 2), sum_Ico_eq_sum_range, mul_sum]
+  congr 1
+  rw [← sum_range_reflect]
+  refine sum_congr rfl fun l hl => ?_
+  rw [mem_range] at hl
+  rw [show N / 2 + (N - N / 2 - 1 - l) = N - 1 - l by omega]
+  exact tp_sub_eq hN ha hb hc hd (by omega)
+
+-- Geometric domination of the two halves when `G 1 = 0` and `ℓ` is monotone.
+private theorem tp_le_geom_half {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (h : a * d ≤ b * c) {k : ℕ} (hk : k < N / 2) :
+    tp N a b c d k ≤ exp (C₀ a b c d) * exp (2 * G a b c d (1 / 2)) ^ k := by
+  have hk' : k ≤ N - 1 := by omega
+  have hM := natCast_sub_one_pos hN
+  have hy := div_mem_Icc hN hk'
+  have hy2 : (k : ℝ) / ((N - 1 : ℕ) : ℝ) ≤ 1 / 2 := by
+    rw [div_le_iff₀ hM]
+    have : (2 * k : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by exact_mod_cast (show 2 * k ≤ N - 1 by omega)
+    linarith
+  have hG := G_le_two_mul_G_half ha hb hc hd h hy.1 hy2
+  refine (tp_le_exp hN ha hb hc hd hk').trans ?_
+  rw [← exp_nat_mul, ← exp_add]
+  apply exp_le_exp.2
+  have : ((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ)) ≤ k * (2 * G a b c d (1 / 2)) := by
+    calc _ ≤ ((N - 1 : ℕ) : ℝ) * (2 * (k / ((N - 1 : ℕ) : ℝ)) * G a b c d (1 / 2)) :=
+          mul_le_mul_of_nonneg_left hG hM.le
+      _ = k * (2 * G a b c d (1 / 2)) := by field_simp
+  rw [C₀] at *
+  linarith
+
+private theorem up'_le_geom {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (h : a * d ≤ b * c) (hG1 : G a b c d 1 = 0) {l : ℕ} (hl : l < N - N / 2) :
+    up' N a b c d l ≤ exp (2 * C₀ a b c d) * exp (2 * G a b c d (1 / 2)) ^ l := by
+  have hl' : l ≤ N - 1 := by omega
+  have hk' : N - 1 - l ≤ N - 1 := by omega
+  have hM := natCast_sub_one_pos hN
+  have hlast := tp_pos hN ha hb hc hd (le_refl (N - 1))
+  have hrel := tp_sub_eq hN ha hb hc hd hl'
+  have hup : up' N a b c d l = tp N a b c d (N - 1 - l) / tp N a b c d (N - 1) := by
+    rw [hrel]
+    field_simp
+  have hcast : ((N - 1 - l : ℕ) : ℝ) = ((N - 1 : ℕ) : ℝ) - l := by
+    rw [Nat.cast_sub (by omega)]
+  have hy := div_mem_Icc hN hk'
+  have hy2 : 1 / 2 ≤ ((N - 1 - l : ℕ) : ℝ) / ((N - 1 : ℕ) : ℝ) := by
+    rw [le_div_iff₀ hM, hcast]
+    have : (2 * l : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by
+      exact_mod_cast (show 2 * l ≤ N - 1 by omega)
+    linarith
+  have hG := G_le_two_mul_one_sub ha hb hc hd h hG1 hy2 hy.2
+  have hnum := tp_le_exp hN ha hb hc hd hk'
+  have hden := exp_le_tp_last hN ha hb hc hd
+  rw [hG1, mul_zero, zero_sub] at hden
+  rw [hup, div_le_iff₀ hlast]
+  refine hnum.trans ?_
+  calc exp (((N - 1 : ℕ) : ℝ) * G a b c d (((N - 1 - l : ℕ) : ℝ) / ((N - 1 : ℕ) : ℝ)) +
+        C₀ a b c d)
+      ≤ exp (2 * C₀ a b c d) * exp (2 * G a b c d (1 / 2)) ^ l * exp (-C₀ a b c d) := by
+        rw [← exp_nat_mul, ← exp_add, ← exp_add]
+        apply exp_le_exp.2
+        have : ((N - 1 : ℕ) : ℝ) * G a b c d (((N - 1 - l : ℕ) : ℝ) / ((N - 1 : ℕ) : ℝ)) ≤
+            l * (2 * G a b c d (1 / 2)) := by
+          calc _ ≤ ((N - 1 : ℕ) : ℝ) * (2 * (1 - ((N - 1 - l : ℕ) : ℝ) / ((N - 1 : ℕ) : ℝ)) *
+                G a b c d (1 / 2)) := mul_le_mul_of_nonneg_left hG hM.le
+            _ = l * (2 * G a b c d (1 / 2)) := by
+                rw [hcast]
+                field_simp
+                ring
+        linarith
+    _ ≤ _ := mul_le_mul_of_nonneg_left hden (by positivity)
+
+-- For `d < b`, `a < c` and `G 1 = 0`, `∑_{k<N} t_k → b / (b - d) + √(a c / (b d)) c / (c - a)`.
+private theorem tendsto_sum_tp_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hbd : d < b) (hac : a < c) (hG1 : G a b c d 1 = 0) :
+    Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop
+      (𝓝 (b / (b - d) + √(a * c / (b * d)) * (c / (c - a)))) := by
+  have h : a * d < b * c := by nlinarith
+  have hG2 := G_half_neg ha hb hc hd h hG1
+  have hr1 : exp (2 * G a b c d (1 / 2)) < 1 := exp_lt_one_iff.2 (by linarith)
+  have hdb : d / b < 1 := (div_lt_one hb).2 hbd
+  have hac' : a / c < 1 := (div_lt_one hc).2 hac
+  have hg1 : ∑' k, (d / b) ^ k = b / (b - d) := by
+    rw [tsum_geometric_of_lt_one (by positivity) hdb]
+    have : b - d ≠ 0 := by linarith
+    field_simp
+  have hg2 : ∑' l, (a / c) ^ l = c / (c - a) := by
+    rw [tsum_geometric_of_lt_one (by positivity) hac']
+    have : c - a ≠ 0 := by linarith
+    field_simp
+  have hfirst : Tendsto (fun N => ∑ k ∈ range (N / 2), tp N a b c d k) atTop
+      (𝓝 (b / (b - d))) := by
+    rw [← hg1]
+    refine tendsto_sum_range_of_le_geometric (C := exp (C₀ a b c d))
+      (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le (exp_pos _).le hr1
+      (Nat.tendsto_div_const_atTop two_ne_zero) (fun k => tendsto_tp hb.ne' k) ?_
+    filter_upwards [eventually_ge_atTop 2] with N hN k hk
+    rw [abs_of_pos (tp_pos hN ha hb hc hd (by omega))]
+    exact tp_le_geom_half hN ha hb hc hd h.le hk
+  have hsecond : Tendsto (fun N => ∑ l ∈ range (N - N / 2), up' N a b c d l) atTop
+      (𝓝 (c / (c - a))) := by
+    rw [← hg2]
+    have hn : Tendsto (fun N : ℕ => N - N / 2) atTop atTop :=
+      tendsto_atTop_mono (fun N => by omega) (Nat.tendsto_div_const_atTop two_ne_zero)
+    refine tendsto_sum_range_of_le_geometric (C := exp (2 * C₀ a b c d))
+      (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le (exp_pos _).le hr1 hn
+      (fun l => tendsto_up' hc.ne' l) ?_
+    filter_upwards [eventually_ge_atTop 2] with N hN l hl
+    have hpos : 0 < up' N a b c d l := by
+      unfold up'
+      refine prod_pos fun i hi => div_pos ?_ ?_
+      · exact fitA_pos hN ha hb zero_le_one le_rfl (by rw [mem_range] at hi; omega) (by omega)
+      · exact fitB_pos hN hc hd zero_le_one le_rfl (by omega)
+    rw [abs_of_pos hpos]
+    exact up'_le_geom hN ha hb hc hd h.le hG1 hl
+  have hlast := tendsto_tp_last_of_eq_zero ha hb hc hd hG1
+  refine (hfirst.add (hlast.mul hsecond)).congr' ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  rw [sum_tp_split hN ha hb hc hd]
+
+-- For `d < b` and `c ≤ a`, `G 1 < 0`.
+private theorem G_one_neg_of_le (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hbd : d < b) (hca : c ≤ a) : G a b c d 1 < 0 := by
+  have hneg : ∀ x ∈ Set.Ioo (0 : ℝ) 1, 0 < -ell a b c d x := by
+    intro x hx
+    have hxI : x ∈ Set.Icc (0 : ℝ) 1 := Set.Ioo_subset_Icc_self hx
+    have hlt : d + x * (c - d) < b + x * (a - b) := by
+      nlinarith [mul_pos (sub_pos.2 hbd) (sub_pos.2 hx.2), mul_nonneg hx.1.le (sub_nonneg.2 hca)]
+    have := log_lt_log (affine_pos hd hc hxI) hlt
+    simp only [ell]
+    linarith
+  have := intervalIntegral.intervalIntegral_pos_of_pos_on
+    ((intervalIntegrable_ell ha hb hc hd ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩).neg)
+    hneg zero_lt_one
+  simp only [Pi.neg_apply, intervalIntegral.integral_neg] at this
+  unfold G
+  linarith
+
+-- `ρ_A → L⁻¹` when `∑_{k<N} t_k → L ≠ 0`, and `ρ_A → 0` when `∑_{k<N} t_k → ∞`.
+private theorem tendsto_fixation_of_sum {L : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hL : L ≠ 0)
+    (h : Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop (𝓝 L)) :
+    Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 L⁻¹) := by
+  refine (h.inv₀ hL).congr' ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  rw [fixation_one_eq_inv hN ha hb hc hd]
+
+private theorem tendsto_fixation_of_sum_atTop (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (h : Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop atTop) :
+    Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 0) := by
+  refine h.inv_tendsto_atTop.congr' ?_
+  filter_upwards [eventually_ge_atTop 2] with N hN
+  rw [Pi.inv_apply, fixation_one_eq_inv hN ha hb hc hd]
+
+-- **Large-population limit of `ρ_A`**, with `G 1` in place of the page's integral `I`.
+private theorem largePopulation_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
+    ((b ≤ d ∨ (d < b ∧ a < c ∧ 0 < G a b c d 1)) →
+      Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 0)) ∧
+    (d < b → a < c → G a b c d 1 = 0 →
+      Tendsto (fun N => fixation N a b c d 1 1) atTop
+        (𝓝 ((b - d) * (c - a) / (b * (c - a) + c * (b - d) * √(a * c / (b * d)))))) ∧
+    (d < b → (c ≤ a ∨ G a b c d 1 < 0) →
+      Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 ((b - d) / b))) := by
+  refine ⟨fun h => ?_, fun hbd hac hG1 => ?_, fun hbd h => ?_⟩
+  · rcases h with hbd | ⟨-, -, hI⟩
+    · exact tendsto_fixation_of_sum_atTop ha hb hc hd (tendsto_sum_tp_atTop_of_le ha hb hc hd hbd)
+    · refine tendsto_fixation_of_sum_atTop ha hb hc hd (tendsto_atTop_mono' atTop ?_
+        (tendsto_tp_last_atTop ha hb hc hd hI))
+      filter_upwards [eventually_ge_atTop 2] with N hN
+      exact tp_le_sum hN ha hb hc hd (by omega)
+  · have hlim := tendsto_sum_tp_of_eq_zero ha hb hc hd hbd hac hG1
+    have hpos : 0 < b / (b - d) + √(a * c / (b * d)) * (c / (c - a)) := by
+      have h1 : 0 < b - d := by linarith
+      have h2 : 0 < c - a := by linarith
+      positivity
+    have := tendsto_fixation_of_sum ha hb hc hd hpos.ne' hlim
+    convert this using 2
+    have h1 : b - d ≠ 0 := by linarith
+    have h2 : c - a ≠ 0 := by linarith
+    field_simp
+  · have hI : G a b c d 1 < 0 := h.elim (G_one_neg_of_le ha hb hc hd hbd) id
+    have hlim := tendsto_sum_tp_of_neg ha hb hc hd hbd hI
+    have := tendsto_fixation_of_sum ha hb hc hd (by
+      have : 0 < b - d := by linarith
+      positivity) hlim
+    rwa [inv_div] at this
+
+/-! ### Comparison with `1 / N` and between `ρ_A` and `ρ_B` for large `N` -/
+
+-- Exponential growth beats linear growth.
+private theorem eventually_lt_exp {α : ℝ} (hα : 0 < α) (β : ℝ) :
+    ∀ᶠ N : ℕ in atTop, (N : ℝ) < exp (α * ((N : ℝ) - 1) - β) := by
+  have h := (tendsto_exp_mul_div_rpow_atTop 1 α hα).comp tendsto_natCast_atTop_atTop
+  filter_upwards [h.eventually_gt_atTop (exp (α + β)), eventually_gt_atTop 0] with N hN hN0
+  simp only [Function.comp, rpow_one] at hN
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN0
+  rw [lt_div_iff₀ hNpos] at hN
+  have he : exp (α * ((N : ℝ) - 1) - β) = exp (α * N) * exp (-(α + β)) := by
+    rw [← exp_add]
+    ring_nf
+  rw [he]
+  calc (N : ℝ) = exp (α + β) * N * exp (-(α + β)) := by
+        rw [mul_comm (exp _) _, mul_assoc, ← exp_add, add_neg_cancel, exp_zero, mul_one]
+    _ < exp (α * N) * exp (-(α + β)) := mul_lt_mul_of_pos_right hN (exp_pos _)
+
+-- `ρ_A < 1 / N` as soon as `∑_{k<N} t_k > N`, and `1 / N < ρ_A` as soon as it is `< N`.
+private theorem fixation_lt_inv_of_lt {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (h : (N : ℝ) < ∑ k ∈ range N, tp N a b c d k) :
+    fixation N a b c d 1 1 < 1 / (N : ℝ) := by
+  rw [fixation_one_eq_inv hN ha hb hc hd, one_div]
+  have h2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  exact inv_strictAnti₀ (by linarith) h
+
+private theorem inv_lt_fixation_of_lt {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (h : ∑ k ∈ range N, tp N a b c d k < N) :
+    1 / (N : ℝ) < fixation N a b c d 1 1 := by
+  rw [fixation_one_eq_inv hN ha hb hc hd, one_div]
+  exact inv_strictAnti₀ (sum_tp_pos hN ha hb hc hd) h
+
+-- If `G y₀ ≥ α y₀`-type growth holds along `k = ⌊y₀ M⌋`, then `∑_{k<N} t_k > N` eventually:
+-- here, for `G 1 > 0`.
+private theorem eventually_lt_sum_of_G_one_pos (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) (hI : 0 < G a b c d 1) :
+    ∀ᶠ N : ℕ in atTop, (N : ℝ) < ∑ k ∈ range N, tp N a b c d k := by
+  filter_upwards [eventually_lt_exp hI (C₀ a b c d), eventually_ge_atTop 2] with N hN hN2
+  refine hN.trans_le ?_
+  have := exp_le_tp_last hN2 ha hb hc hd
+  rw [cast_sub_one (by omega), mul_comm] at this
+  exact this.trans (tp_le_sum hN2 ha hb hc hd (by omega))
+
+-- For `b < d`, `∑_{k<N} t_k > N` eventually.
+private theorem eventually_lt_sum_of_lt (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hbd : b < d) : ∀ᶠ N : ℕ in atTop, (N : ℝ) < ∑ k ∈ range N, tp N a b c d k := by
+  have hell0 : 0 < ell a b c d 0 := by rw [ell_zero]; linarith [log_lt_log hb hbd]
+  rcases le_or_gt (a * d) (b * c) with h | h
+  · -- `ℓ ≥ ℓ 0 > 0`, so `G 1 > 0`
+    refine eventually_lt_sum_of_G_one_pos ha hb hc hd ?_
+    have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+    have := intervalIntegral.integral_mono_on zero_le_one intervalIntegrable_const
+      (intervalIntegrable_ell ha hb hc hd h0 ⟨zero_le_one, le_rfl⟩)
+      (fun t ht => ell_le_ell ha hb hc hd h h0 ht ht.1)
+    simp only [intervalIntegral.integral_const, sub_zero, one_smul] at this
+    unfold G
+    linarith
+  · -- `ℓ` is antitone: use the point `y₀` where `ℓ y₀ > 0`
+    set K := |a - b - c + d| + 1 with hK
+    have hKpos : 0 < K := by positivity
+    set y₀ := min 1 ((d - b) / (2 * K)) with hy₀
+    have hy₀pos : 0 < y₀ := lt_min one_pos (div_pos (by linarith) (by positivity))
+    have hy₀1 : y₀ ≤ 1 := min_le_left _ _
+    have hy₀I : y₀ ∈ Set.Icc (0 : ℝ) 1 := ⟨hy₀pos.le, hy₀1⟩
+    have hell : 0 < ell a b c d y₀ := by
+      have hle : y₀ * (a - b - c + d) ≤ y₀ * K := by
+        apply mul_le_mul_of_nonneg_left _ hy₀pos.le
+        linarith [le_abs_self (a - b - c + d)]
+      have hyK : y₀ * K ≤ (d - b) / 2 := by
+        have := min_le_right 1 ((d - b) / (2 * K))
+        calc y₀ * K ≤ (d - b) / (2 * K) * K := mul_le_mul_of_nonneg_right this hKpos.le
+          _ = (d - b) / 2 := by field_simp
+      have hlt : b + y₀ * (a - b) < d + y₀ * (c - d) := by nlinarith
+      have := log_lt_log (affine_pos hb ha hy₀I) hlt
+      simp only [ell]
+      linarith
+    set α := y₀ * ell a b c d y₀ with hα
+    have hαpos : 0 < α := mul_pos hy₀pos hell
+    filter_upwards [eventually_lt_exp hαpos (ell a b c d y₀ + C₀ a b c d),
+      eventually_ge_atTop 2] with N hN hN2
+    refine hN.trans_le ?_
+    set M : ℝ := ((N - 1 : ℕ) : ℝ) with hM
+    have hMpos : 0 < M := natCast_sub_one_pos hN2
+    set k := ⌊y₀ * M⌋₊ with hk
+    have hkle : (k : ℝ) ≤ y₀ * M := Nat.floor_le (by positivity)
+    have hkgt : y₀ * M - 1 < k := by
+      have := Nat.lt_floor_add_one (y₀ * M)
+      linarith
+    have hkN : k ≤ N - 1 := by
+      have : (k : ℝ) ≤ ((N - 1 : ℕ) : ℝ) := by nlinarith
+      exact_mod_cast this
+    have hyk : (k : ℝ) / M ≤ y₀ := by rw [div_le_iff₀ hMpos]; linarith
+    have hykI := div_mem_Icc hN2 hkN
+    have hG : (k : ℝ) / M * ell a b c d y₀ ≤ G a b c d (k / M) := by
+      have h1 := mul_ell_le_G_of_anti ha hb hc hd h.le hykI
+      have h2 : ell a b c d y₀ ≤ ell a b c d (k / M) :=
+        ell_le_ell_of_anti ha hb hc hd h.le hykI hy₀I hyk
+      nlinarith [hykI.1]
+    have hMG : (k : ℝ) * ell a b c d y₀ ≤ M * G a b c d (k / M) := by
+      have := mul_le_mul_of_nonneg_left hG hMpos.le
+      calc (k : ℝ) * ell a b c d y₀ = M * ((k : ℝ) / M * ell a b c d y₀) := by field_simp
+        _ ≤ _ := this
+    have htk := exp_le_tp hN2 ha hb hc hd hkN
+    have hcast := cast_sub_one (show 1 ≤ N by omega)
+    calc exp (α * ((N : ℝ) - 1) - (ell a b c d y₀ + C₀ a b c d))
+        ≤ exp (M * G a b c d (k / M) - C₀ a b c d) := by
+          apply exp_le_exp.2
+          rw [← hcast, ← hM]
+          nlinarith
+      _ ≤ tp N a b c d k := htk
+      _ ≤ _ := tp_le_sum hN2 ha hb hc hd (by omega)
+
+#exit
