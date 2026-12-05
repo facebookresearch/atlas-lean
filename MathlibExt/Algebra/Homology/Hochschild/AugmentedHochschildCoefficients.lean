@@ -40,7 +40,7 @@ open RationalProperShuffle.AugmentedAlgebra
 
 attribute [local instance] coefficientModule coefficientCommutes coefficientTower
 
-variable (k : Type u) [CommRing k] [Algebra ℚ k] (B : CommAlgCat.{max u v} k)
+variable (k : Type u) [CommRing k] (B : CommAlgCat.{max u v} k)
   (M : Type w) [AddCommGroup M] [Module k M] [Module B M]
   [SMulCommClass k B M] [IsScalarTower k B M]
 
@@ -99,7 +99,6 @@ def functor : Over B ⥤ ChainComplex (ModuleCat.{max u v w} k) ℕ where
       LinearMap.id_apply]
     rfl
 
-omit [Algebra ℚ k] in
 /-- The integral tensor formula for an augmented coefficient map.
 
 For `f : P → Q` over `B`, the degree-`q` map sends `m ⊗ ⊗ᵢ aᵢ` to `m ⊗ ⊗ᵢ f(aᵢ)`. This formula
@@ -131,7 +130,6 @@ def toTerminal (P : Over B) : P ⟶ terminalAlgebra k B :=
     change P.hom ≫ 𝟙 B = P.hom
     exact Category.comp_id P.hom)
 
-omit [Algebra ℚ k] in
 /-- The terminal naturality equation for augmented coefficients.
 
 For `f : P → Q` over `B`, composing `f` with the terminal map of `Q` equals the terminal map
@@ -174,7 +172,6 @@ def simplicialAugmentation
         (terminalComplex k B M) :=
   Functor.whiskerLeft (Over.lift P.left P.hom) (augmentationNat k B M)
 
-omit [Algebra ℚ k] in
 /-- The integral tensor formula for a module-coefficient simplicial operator.
 
 A simplicial algebra operator acts on every Hochschild tail factor and retains the coefficient
@@ -186,7 +183,6 @@ theorem simplicialDiagram_map_tprod
       m ⊗ₜ[k] PiTensorProduct.tprod k (fun r => ((P.left.map f).hom (a r))) :=
   map_tprod k B M ((Over.lift P.left P.hom).map f) q m a
 
-omit [Algebra ℚ k] in
 /-- The integral tensor formula for a module-coefficient simplicial augmentation.
 
 In degree `i`, the augmentation retains `m ∈ M` and applies `P_i → B` to each Hochschild tail
