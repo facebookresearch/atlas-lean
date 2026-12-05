@@ -1,10 +1,14 @@
-# Amplitude and peak timing from harmonic seasonal regression
+# Seasonal component of harmonic seasonal regression
 
-Let $y(t)$ be a weekly incidence series (for instance, influenza-positive specimens standardized by the number tested), $t$ the week index, and $\omega = 2\pi/52.18$ the annual angular frequency in radians per week. Fit by least squares
+Let $y(t)$ be a weekly incidence series (for instance, influenza-positive specimens standardized by the number tested), $t$ the week index, and $\omega = 2\pi/52.17$ the annual angular frequency in radians per week. Fit by least squares
 
 $$y(t) \;=\; a + b\cos(\omega t) + c\sin(\omega t) + d\cos(2\omega t) + e\sin(2\omega t) + \varepsilon(t).$$
 
-Then the seasonal component equals
+Its seasonal component is the function $t \mapsto b\cos(\omega t) + c\sin(\omega t) + d\cos(2\omega t) + e\sin(2\omega t)$.
+
+## Remarks
+
+The seasonal component equals
 
 $$A_1\cos(\omega t - \varphi_1) + A_2\cos(2\omega t - \varphi_2), \qquad A_1 = \sqrt{b^2 + c^2},\quad A_2 = \sqrt{d^2 + e^2},$$
 
