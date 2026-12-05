@@ -46,6 +46,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (hc : ∀ a b : ι, i.f a ≫ h₁.hom a b = h₀.hom a b ≫ i'.f b)
 
 include h₀ hc in
+@[expose]
 private def cokernelHomotopyHom (a b : ι) :
     (cokernel i).X a ⟶ (cokernel i').X b := by
   let F := CokernelCofork.ofπ (cokernel.π i) (cokernel.condition i)
@@ -62,8 +63,10 @@ private def cokernelHomotopyHom (a b : ι) :
 private theorem cokernelHomotopyHom_projection (a b : ι) :
     (cokernel.π i).f a ≫ cokernelHomotopyHom i i' h₀ h₁ hc a b =
       h₁.hom a b ≫ (cokernel.π i').f b := by
-  dsimp only [cokernelHomotopyHom]
-  exact IsColimit.fac _ _ WalkingParallelPair.one
+  let F := CokernelCofork.ofπ (cokernel.π i) (cokernel.condition i)
+  let hF := CokernelCofork.mapIsColimit F (cokernelIsCokernel i) (eval C c a)
+  change (eval C c a).map (cokernel.π i) ≫ hF.desc _ = _
+  exact hF.fac _ WalkingParallelPair.one
 
 private theorem cokernelMap_projection_component
     (a : ι) :
@@ -76,14 +79,20 @@ private theorem cokernelMap_projection_component
 private theorem cokernelHomotopyHom_dNext (a : ι) :
     (cokernel.π i).f a ≫ dNext a (cokernelHomotopyHom i i' h₀ h₁ hc) =
       dNext a h₁.hom ≫ (cokernel.π i').f a := by
-  dsimp only [dNext, AddMonoidHom.mk'_apply]
+  change (cokernel.π i).f a ≫
+      ((cokernel i).d a (c.next a) ≫
+        cokernelHomotopyHom i i' h₀ h₁ hc (c.next a) a) =
+    (B.d a (c.next a) ≫ h₁.hom (c.next a) a) ≫ (cokernel.π i').f a
   rw [← Category.assoc, ← (cokernel.π i).comm a (c.next a),
     Category.assoc, cokernelHomotopyHom_projection, Category.assoc]
 
 private theorem cokernelHomotopyHom_prevD (a : ι) :
     (cokernel.π i).f a ≫ prevD a (cokernelHomotopyHom i i' h₀ h₁ hc) =
       prevD a h₁.hom ≫ (cokernel.π i').f a := by
-  dsimp only [prevD, AddMonoidHom.mk'_apply]
+  change (cokernel.π i).f a ≫
+      (cokernelHomotopyHom i i' h₀ h₁ hc a (c.prev a) ≫
+        (cokernel i').d (c.prev a) a) =
+    (h₁.hom a (c.prev a) ≫ B'.d (c.prev a) a) ≫ (cokernel.π i').f a
   rw [← Category.assoc, cokernelHomotopyHom_projection, Category.assoc,
     ← (cokernel.π i').comm (c.prev a) a, ← Category.assoc]
 

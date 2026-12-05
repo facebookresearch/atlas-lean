@@ -39,6 +39,24 @@ universe u v
 
 namespace HomologicalComplex
 
+/-- Relation reflection for this same native opposite embedding is the
+native opposite transport of the existing integer-embedding structure. -/
+instance resolutionTailEmbedding_opIsRelIff (p : ℤ) :
+    (ComplexShape.embeddingUpIntGE p).op.IsRelIff := by
+  letI : (ComplexShape.embeddingUpIntGE p).IsRelIff :=
+    ComplexShape.instIsRelIffNatIntEmbeddingUpIntGE p
+  exact ComplexShape.Embedding.instIsRelIffOp (e := ComplexShape.embeddingUpIntGE p)
+
+/-- The actual opposite of the native lower integer embedding carries the
+native upper-truncation structure. The explicit native transport avoids
+inferring the source embedding through the opposite-shape expression. -/
+instance resolutionTailEmbedding_opIsTruncLE (p : ℤ) :
+    (ComplexShape.embeddingUpIntGE p).op.IsTruncLE := by
+  letI : (ComplexShape.embeddingUpIntGE p).IsTruncGE :=
+    ComplexShape.instIsTruncGENatIntEmbeddingUpIntGE p
+  exact ComplexShape.Embedding.instIsTruncLEOpOfIsTruncGE
+    (e := ComplexShape.embeddingUpIntGE p)
+
 /-- The native objectwise inclusion retracts the native projection to a
 stupid truncation, even when that inclusion is not a chain map. -/
 theorem stupidTruncSection_retraction {C : Type u} [Category.{v} C] [Abelian C]
@@ -272,7 +290,7 @@ theorem epi_totalMap_of_epi_components
     (φ : K ⟶ L) (hφ : ∀ i j, Epi ((φ.f i).f j)) : Epi (total.map φ c₁₂) := by
   apply HomologicalComplex.epi_of_epi_f
   intro n
-  apply epi_of_cancel_zero
+  apply Preadditive.epi_of_cancel_zero
   intro T f hf
   apply total.hom_ext c₁₂
   intro i j hij
@@ -360,7 +378,7 @@ theorem dualResolutionTailMap_inclusion
       total.map (K.resolutionTailProjection b) (ComplexShape.down ℤ) := by
     rw [← total.map_comp, resolutionTailProjection_map]
   simpa only [dualResolutionTailMap, dualResolutionTailInclusion,
-    op_comp, Functor.map_comp] using
+    CategoryTheory.op_comp, Functor.map_comp] using
     congrArg (fun f => (HomologicalComplex.unopFunctor D (ComplexShape.down ℤ)).map f.op) h
 
 instance dualResolutionTailMap_mono
@@ -473,7 +491,7 @@ theorem dualResolutionTailDegree_hom_ext
       change Epi (((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE p).op).f r)
       infer_instance
     apply (cancel_epi (((K.resolutionTailProjection p).f q).f r)).1
-    simpa only [dualResolutionTailDegreeProjection, op_comp, Quiver.Hom.op_unop,
+    simpa only [dualResolutionTailDegreeProjection, CategoryTheory.op_comp, Quiver.Hom.op_unop,
       Category.assoc] using congrArg Quiver.Hom.op (hfg q r h)
   exact congrArg Quiver.Hom.unop hop
 
@@ -513,7 +531,8 @@ def dualResolutionTailDegreeFanIsLimit
     else 0
   let lift (s : Fan (K.dualResolutionTailDegreeRowFamily p n)) :
       s.pt ⟶ (K.dualResolutionTail p).X n :=
-    ((K.resolutionTail p).totalDesc (μ s)).unop
+    (((K.resolutionTail p).totalDesc (μ s) :
+      ((K.resolutionTail p).total (ComplexShape.down ℤ)).X n ⟶ Opposite.op s.pt)).unop
   have hfac (s : Fan (K.dualResolutionTailDegreeRowFamily p n)) (m : ℕ) :
       lift s ≫ K.dualResolutionTailDegreeProjection
         p (n - (p + (m : ℤ))) (p + (m : ℤ)) n (by omega) =
