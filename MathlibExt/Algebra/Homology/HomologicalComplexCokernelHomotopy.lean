@@ -45,15 +45,17 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (h₀ : Homotopy f₀ g₀) (h₁ : Homotopy f₁ g₁)
   (hc : ∀ a b : ι, i.f a ≫ h₁.hom a b = h₀.hom a b ≫ i'.f b)
 
+include h₀ hc in
 private def cokernelHomotopyHom (a b : ι) :
     (cokernel i).X a ⟶ (cokernel i').X b := by
   let F := CokernelCofork.ofπ (cokernel.π i) (cokernel.condition i)
   let hF := CokernelCofork.mapIsColimit F (cokernelIsCokernel i) (eval C c a)
   exact hF.desc (CokernelCofork.ofπ
     (h₁.hom a b ≫ (cokernel.π i').f b) (by
+      change i.f a ≫ h₁.hom a b ≫ (cokernel.π i').f b = 0
       rw [← Category.assoc, hc, Category.assoc]
       have hz := congrArg (fun f => f.f b) (cokernel.condition i')
-      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f, comp_zero] using
         congrArg (fun f => h₀.hom a b ≫ f) hz))
 
 @[reassoc]
@@ -97,7 +99,7 @@ def cokernelMapHomotopy :
   comm a := by
     apply (cancel_epi ((cokernel.π i).f a)).1
     rw [cokernelMap_projection_component i i' hf a, h₁.comm a]
-    simp only [add_comp, comp_add]
+    simp only [Preadditive.add_comp, Preadditive.comp_add]
     rw [cokernelHomotopyHom_dNext, cokernelHomotopyHom_prevD,
       cokernelMap_projection_component i i' hg a]
 

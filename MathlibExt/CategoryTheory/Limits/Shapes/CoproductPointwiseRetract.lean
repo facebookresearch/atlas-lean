@@ -56,7 +56,8 @@ theorem hasCoproduct_of_pointwiseRetract (F G : I → C)
             simp only [Category.assoc]
       _ = r j ≫ (i j ≫ (r j ≫ g j)) := by rw [Sigma.ι_desc]
       _ = r j ≫ g j := by rw [← Category.assoc (i j), hr, Category.id_comp]
-      _ = Sigma.ι F j ≫ Sigma.desc (fun j => r j ≫ g j) := (Sigma.ι_desc _ j).symm
+      _ = Sigma.ι F j ≫ Sigma.desc (fun j => r j ≫ g j) :=
+        (Sigma.ι_comp_desc (fun j => r j ≫ g j) j).symm
   have hPP : P ≫ P = P := by
     simpa only [P] using stable (∐ F) (fun j => i j ≫ Sigma.ι F j)
   obtain ⟨Y, m, q, hmq, hqm⟩ := IsIdempotentComplete.idempotents_split (∐ F) P hPP
@@ -95,7 +96,7 @@ theorem hasCoproduct_of_pointwiseRetract (F G : I → C)
         _ = r j ≫ ((i j ≫ Sigma.ι F j ≫ q) ≫ u) := by simp only [Category.assoc]
         _ = r j ≫ s.ι.app ⟨j⟩ := by rw [hj]
         _ = Sigma.ι F j ≫ Sigma.desc (fun j => r j ≫ s.ι.app ⟨j⟩) :=
-              (Sigma.ι_desc _ j).symm
+              (Sigma.ι_comp_desc (fun j => r j ≫ s.ι.app ⟨j⟩) j).symm
     calc
       u = (m ≫ q) ≫ u := by rw [hmq, Category.id_comp]
       _ = m ≫ (q ≫ u) := Category.assoc _ _ _

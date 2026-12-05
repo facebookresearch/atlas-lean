@@ -14,6 +14,7 @@ module
 
 public import MathlibExt.Algebra.Homology.TotalHomotopy
 public import MathlibExt.Algebra.Homology.TensorSignsDownInt
+public import MathlibExt.Algebra.Homology.TotalComplexSymmetryDownInt
 
 /-!
 # Naturality of the native signed total-homotopy components
@@ -61,7 +62,7 @@ private theorem totalHomotopy₁Hom_naturality
             L'.ιTotalOrZero (ComplexShape.down ℤ) (r + 1) q m) := by
       rw [ιTotal_map_assoc,
         ιTotal_totalHomotopy₁Hom h' (ComplexShape.down ℤ)
-          (r + 1) r q n m hn rfl,
+          (r + 1) r q n m hn (by simp),
         Linear.comp_units_smul]
     _ = ComplexShape.ε₁ (ComplexShape.down ℤ) (ComplexShape.down ℤ)
         (ComplexShape.down ℤ) (r + 1, q) •
@@ -72,7 +73,7 @@ private theorem totalHomotopy₁Hom_naturality
         totalHomotopy₁Hom h (ComplexShape.down ℤ) n m ≫
           (total.map b (ComplexShape.down ℤ)).f m := by
       rw [ιTotal_totalHomotopy₁Hom_assoc h (ComplexShape.down ℤ)
-        (r + 1) r q n m hn rfl, Linear.units_smul_comp,
+        (r + 1) r q n m hn (by simp), Linear.units_smul_comp,
         Category.assoc, ιTotalOrZero_map]
 
 private theorem totalFlipIso_inv_naturality (a : K ⟶ K') :
