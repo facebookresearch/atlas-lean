@@ -10,6 +10,10 @@ $$
 
 Both $zF\phi$ and $RT$ have units J/mol. In the physical interpretation $R,T,F>0$. As a total function of real numerical inputs the definition takes division by zero to give zero: if $RT=0$, the exponent is zero and $a=1$. This convention is not a measurement at absolute zero.
 
+## Remarks
+
+For positive activity $a$, DeVoe’s Eq. (11.8.1) reads $\tilde\mu=\mu^\circ+RT\ln a+zF\phi$ in this page’s notation. When $R,T>0$, solving for $a$ gives the exponential above; the convention at $RT=0$ does not follow from that equation.
+
 ## Related results
 
 - [Uniqueness among positive activities](exists-unique-activity.md)
