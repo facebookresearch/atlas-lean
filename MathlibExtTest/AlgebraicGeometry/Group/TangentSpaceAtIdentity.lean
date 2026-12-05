@@ -22,17 +22,24 @@ attribute [local instance] Scheme.stalkAlgebra
 
 /-- The Lie algebra of a group scheme smooth of relative dimension `d` has dimension `d`. -/
 example {k : Type} [Field k] (G : Over (Spec (.of k))) [GrpObj G] (d : ℕ)
-    [SmoothOfRelativeDimension d G.hom] : Module.finrank k (GrpObj.lie G) = d :=
+    [SmoothOfRelativeDimension d G.hom] : Module.rank k (GrpObj.lie G) = d :=
   (GrpObj.tangentSpaceAtIdentity_properties G).2.2.2 d
 
-/-- The identity morphism preserves the identity. -/
-example {k : Type} [Field k] (G : Over (Spec (.of k))) [GrpObj G] :
-    ∃ h : (𝟙 G : G ⟶ G).left (Scheme.pointOfSection η[G]) = Scheme.pointOfSection η[G],
-      ((Scheme.tangentSpaceCongr h).toLinearMap ∘ₗ
-          Scheme.Hom.differential (𝟙 G) (Scheme.pointOfSection η[G]) :
-          GrpObj.lie G →ₗ[k] GrpObj.lie G) =
-        (Scheme.tangentSpaceCongr h).toLinearMap ∘ₗ
-          (Scheme.Hom.cotangentMap (𝟙 G) (Scheme.pointOfSection η[G])).dualMap :=
-  (GrpObj.tangentSpaceAtIdentity_properties G).2.2.1 G (𝟙 G) (Category.comp_id _)
+/-- The differential of the identity morphism acts on dual-number points as the identity. -/
+example {k : Type} [Field k] (G : Over (Spec (.of k))) [GrpObj G] (v : GrpObj.lie G) :
+    (Scheme.tangentSpaceEquivDualNumberPoints η[G]
+        (Scheme.tangentSpaceCongr (Category.comp_id _)
+          (Scheme.Hom.differential (𝟙 G) η[G] v))).1 =
+      (Scheme.tangentSpaceEquivDualNumberPoints η[G] v).1 ≫ (𝟙 G : G ⟶ G).left :=
+  (GrpObj.tangentSpaceAtIdentity_properties G).2.2.1 G (𝟙 G) (Category.comp_id _) v
+
+/-- The point of a tangent vector at the identity is the spectrum of an algebra map whose
+`ε`-coefficients are the values of the vector. -/
+example {k : Type} [Field k] (G : Over (Spec (.of k))) [GrpObj G] (v : GrpObj.lie G)
+    (m : IsLocalRing.maximalIdeal (G.left.presheaf.stalk (Scheme.pointOfSection η[G]))) :
+    ∃ φ : G.left.presheaf.stalk (Scheme.pointOfSection η[G]) →ₐ[k] DualNumber k,
+      (φ m).snd = v ((IsLocalRing.maximalIdeal _).toCotangent m) := by
+  obtain ⟨φ, hφ, -⟩ := (GrpObj.tangentSpaceAtIdentity_properties G).2.1 v
+  exact ⟨φ, hφ m⟩
 
 end TangentSpaceAtIdentityTest
