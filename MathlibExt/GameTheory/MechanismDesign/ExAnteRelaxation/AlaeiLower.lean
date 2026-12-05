@@ -49,25 +49,26 @@ describe have atoms, so they are not instances of the regular densities of `Reve
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Real Set Finset
+open AnonymousPricingConstant (R RDeriv hasDerivAt_R' strictAntiOn_R R_pos tendsto_R_atTop)
 
 /-! ### Analytic estimates -/
 
 theorem alaeiV_sub_eq_integral {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
-    alaeiV a - alaeiV b = ∫ v in a..b, -alaeiDeriv v := by
+    R a - R b = ∫ v in a..b, -RDeriv v := by
   have hsub : ∀ x ∈ uIcc a b, 1 < x := fun x hx => by
     rw [uIcc_of_le hab] at hx; exact lt_of_lt_of_le ha hx.1
-  have hint : IntervalIntegrable alaeiDeriv MeasureTheory.volume a b :=
+  have hint : IntervalIntegrable RDeriv MeasureTheory.volume a b :=
     ContinuousOn.intervalIntegrable fun x hx =>
       (continuousAt_alaeiDeriv (hsub x hx)).continuousWithinAt
   rw [intervalIntegral.integral_neg,
-    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => hasDerivAt_alaeiV (hsub x hx)) hint]
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => hasDerivAt_R' (hsub x hx)) hint]
   ring
 
 /-- **Increments of `V` against increments of `Q`.** For reals `1 < a ≤ b`,
-`alaeiV a - alaeiV b ≤ b * (alaeiQ a - alaeiQ b)`: on `[a, b]`,
+`R a - R b ≤ b * (alaeiQ a - alaeiQ b)`: on `[a, b]`,
 `-V'(v) = v · (-V'(v)/v) ≤ b · (-V'(v)/v)`. -/
 theorem alaeiV_sub_le_mul_alaeiQ_sub {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
-    alaeiV a - alaeiV b ≤ b * (alaeiQ a - alaeiQ b) := by
+    R a - R b ≤ b * (alaeiQ a - alaeiQ b) := by
   rw [alaeiV_sub_eq_integral ha hab, alaeiQ_sub ha hab, ← intervalIntegral.integral_const_mul]
   have hsub : ∀ x ∈ uIcc a b, 1 < x := fun x hx => by
     rw [uIcc_of_le hab] at hx; exact lt_of_lt_of_le ha hx.1
@@ -76,16 +77,16 @@ theorem alaeiV_sub_le_mul_alaeiQ_sub {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
       (continuousAt_alaeiDeriv (hsub x hx)).neg.continuousWithinAt
   · exact (intervalIntegrable_alaeiDensity ha (lt_of_lt_of_le ha hab)).const_mul b
   · have hx1 : 1 < x := lt_of_lt_of_le ha hx.1
-    have e : -alaeiDeriv x = x * alaeiDensity x := by
+    have e : -RDeriv x = x * alaeiDensity x := by
       unfold alaeiDensity; field_simp
     rw [e]
     exact mul_le_mul_of_nonneg_right hx.2 (alaeiDensity_pos hx1).le
 
 /-- **A Lipschitz bound for `V`.** For reals `1 < a ≤ b`,
-`alaeiV a - alaeiV b ≤ (b - a) * (2 / (a ^ 2 - 1))`, since
+`R a - R b ≤ (b - a) * (2 / (a ^ 2 - 1))`, since
 `-V'(v) ≤ 2 / (v² - 1) ≤ 2 / (a² - 1)` on `[a, b]`. -/
 theorem alaeiV_sub_le_lip {a b : ℝ} (ha : 1 < a) (hab : a ≤ b) :
-    alaeiV a - alaeiV b ≤ (b - a) * (2 / (a ^ 2 - 1)) := by
+    R a - R b ≤ (b - a) * (2 / (a ^ 2 - 1)) := by
   rw [alaeiV_sub_eq_integral ha hab]
   have hsub : ∀ x ∈ uIcc a b, 1 < x := fun x hx => by
     rw [uIcc_of_le hab] at hx; exact lt_of_lt_of_le ha hx.1
@@ -176,12 +177,12 @@ makes every point `U`; `GridParams` excludes it. Here `us` is the level price `u
 noncomputable def gridPoint (k : ℕ) : ℝ := U - k * ((U - us) / m)
 
 /-- **The base revenue of grid bidder `k`.** For reals `U`, `us` and naturals `m`, `k`,
-`gridBase U us m k = exp (alaeiV (u (k+1)) - alaeiV (u k)) - 1`, with `u = gridPoint U us m`. It is
+`gridBase U us m k = exp (R (u (k+1)) - R (u k)) - 1`, with `u = gridPoint U us m`. It is
 the revenue `v̄ₖ q̄ₖ` given by the canonical equation (P5.1) of the source at the value `u (k+1)`
 after the value `u k`; under `GridParams` and `k < m` it lies in `[0, 2ζ]`
 (`GridParams.base_mem`). -/
 noncomputable def gridBase (k : ℕ) : ℝ :=
-  exp (alaeiV (gridPoint U us m (k + 1)) - alaeiV (gridPoint U us m k)) - 1
+  exp (R (gridPoint U us m (k + 1)) - R (gridPoint U us m k)) - 1
 
 /-- **Values of the grid instance.** The `m + 1` values `gridValue U us δ m : Fin (m + 1) → ℝ`:
 the top bidder `0` has value `1/δ - 1`, and bidder `k + 1` (for `k < m`) has the grid value
@@ -271,14 +272,14 @@ theorem GridParams.one_lt_point {k : ℕ} (hk : k ≤ m) : 1 < gridPoint U us m 
   lt_of_lt_of_le H.one_lt_us (H.point_ge hk)
 
 /-- **Level increments of the grid.** Under `GridParams`, for `k < m`, the level increment
-`ΔSₖ = alaeiV (u (k+1)) - alaeiV (u k)` lies in `[0, ζ]`. -/
+`ΔSₖ = R (u (k+1)) - R (u k)` lies in `[0, ζ]`. -/
 theorem GridParams.incr_mem {k : ℕ} (hk : k < m) :
-    0 ≤ alaeiV (gridPoint U us m (k + 1)) - alaeiV (gridPoint U us m k) ∧
-      alaeiV (gridPoint U us m (k + 1)) - alaeiV (gridPoint U us m k) ≤ ζ := by
+    0 ≤ R (gridPoint U us m (k + 1)) - R (gridPoint U us m k) ∧
+      R (gridPoint U us m (k + 1)) - R (gridPoint U us m k) ≤ ζ := by
   have h1 := H.one_lt_point (show k + 1 ≤ m by omega)
   have hle : gridPoint U us m (k + 1) ≤ gridPoint U us m k := by
     rw [GridParams.point_succ]; linarith [H.h_pos]
-  refine ⟨sub_nonneg.2 (strictAntiOn_alaeiV.antitoneOn h1 (lt_of_lt_of_le h1 hle) hle), ?_⟩
+  refine ⟨sub_nonneg.2 (strictAntiOn_R.antitoneOn h1 (lt_of_lt_of_le h1 hle) hle), ?_⟩
   refine (alaeiV_sub_le_lip h1 hle).trans ?_
   have hdiff : gridPoint U us m k - gridPoint U us m (k + 1) = (U - us) / m := by
     rw [GridParams.point_succ]; ring
@@ -292,15 +293,15 @@ theorem GridParams.base_mem {k : ℕ} (hk : k < m) :
     0 ≤ gridBase U us m k ∧ gridBase U us m k ≤ 2 * ζ := by
   obtain ⟨h0, h1⟩ := H.incr_mem hk
   unfold gridBase
-  refine ⟨by linarith [add_one_le_exp (alaeiV (gridPoint U us m (k + 1)) -
-    alaeiV (gridPoint U us m k))], ?_⟩
+  refine ⟨by linarith [add_one_le_exp (R (gridPoint U us m (k + 1)) -
+    R (gridPoint U us m k))], ?_⟩
   have := exp_sub_one_le_add_sq h0 (by linarith [H.ζ_le])
   nlinarith [H.ζ_le, H.ζ_pos]
 
 omit H in
 theorem GridParams.log_base {k : ℕ} :
     log (1 + gridBase U us m k) =
-      alaeiV (gridPoint U us m (k + 1)) - alaeiV (gridPoint U us m k) := by
+      R (gridPoint U us m (k + 1)) - R (gridPoint U us m k) := by
   unfold gridBase; rw [add_sub_cancel, log_exp]
 
 theorem GridParams.top_ge_U : U ≤ 1 / δ - 1 := by
@@ -349,14 +350,14 @@ theorem GridParams.grid_rev (k : Fin m) :
 /-- **One grid term of the price constraint.** Under `GridParams`, for `k < m` and a price
 `p > 1`, write `u = u (k+1)` and `q = θ ρₖ / u` for the value and capacity of grid bidder `k + 1`.
 Then `log (1 + (if p ≤ u then u q / (p (1 - q)) else 0))` is at most
-`(alaeiV u - alaeiV (u k)) / p` if `p ≤ u`, and at most `0` otherwise. -/
+`(R u - R (u k)) / p` if `p ≤ u`, and at most `0` otherwise. -/
 theorem GridParams.grid_term_le (k : Fin m) {p : ℝ} (hp : 1 < p) :
     log (1 + (if p ≤ gridPoint U us m (k.val + 1) then
       gridPoint U us m (k.val + 1) * ((1 - 2 * ζ) ^ 2 * gridBase U us m k.val /
         gridPoint U us m (k.val + 1)) / (p * (1 - (1 - 2 * ζ) ^ 2 * gridBase U us m k.val /
           gridPoint U us m (k.val + 1))) else 0)) ≤
       if p ≤ gridPoint U us m (k.val + 1) then
-        (alaeiV (gridPoint U us m (k.val + 1)) - alaeiV (gridPoint U us m k.val)) / p else 0 := by
+        (R (gridPoint U us m (k.val + 1)) - R (gridPoint U us m k.val)) / p else 0 := by
   split_ifs with hact
   · rw [H.grid_rev k]
     set ρk := gridBase U us m k.val
@@ -399,28 +400,28 @@ theorem GridParams.point_succ_lt_U (j : ℕ) : gridPoint U us m (j + 1) < U := b
 
 /-- **The active grid levels telescope.** Under `GridParams`, let `p > 1` be either at least `U`
 or one of the grid values `u (i+1)` with `i < m`. Then
-`∑_{j < m} (if p ≤ u (j+1) then alaeiV (u (j+1)) - alaeiV (u j) else 0) ≤ alaeiV p`. -/
+`∑_{j < m} (if p ≤ u (j+1) then R (u (j+1)) - R (u j) else 0) ≤ R p`. -/
 theorem GridParams.grid_levels_le {p : ℝ} (hp : 1 < p)
     (hcase : U ≤ p ∨ ∃ i, i < m ∧ p = gridPoint U us m (i + 1)) :
     ∑ j : Fin m, (if p ≤ gridPoint U us m (j.val + 1) then
-      alaeiV (gridPoint U us m (j.val + 1)) - alaeiV (gridPoint U us m j.val) else 0) ≤
-        alaeiV p := by
+      R (gridPoint U us m (j.val + 1)) - R (gridPoint U us m j.val) else 0) ≤
+        R p := by
   rw [Fin.sum_univ_eq_sum_range (fun j => if p ≤ gridPoint U us m (j + 1) then
-    alaeiV (gridPoint U us m (j + 1)) - alaeiV (gridPoint U us m j) else 0) m]
+    R (gridPoint U us m (j + 1)) - R (gridPoint U us m j) else 0) m]
   rcases hcase with hpU | ⟨i, him, rfl⟩
   · have : ∀ j ∈ range m, (if p ≤ gridPoint U us m (j + 1) then
-        alaeiV (gridPoint U us m (j + 1)) - alaeiV (gridPoint U us m j) else 0) = 0 :=
+        R (gridPoint U us m (j + 1)) - R (gridPoint U us m j) else 0) = 0 :=
       fun j _ => by simp only [not_le.2 (lt_of_lt_of_le (H.point_succ_lt_U j) hpU), ↓reduceIte]
     rw [sum_congr rfl this, sum_const_zero]
-    exact (alaeiV_pos hp).le
+    exact (R_pos hp).le
   · have hfilter : (range m).filter
         (fun j => gridPoint U us m (i + 1) ≤ gridPoint U us m (j + 1)) = range (i + 1) := by
       ext j
       simp only [Finset.mem_filter, Finset.mem_range, H.point_lt_iff]
       omega
     rw [← sum_filter, hfilter,
-      sum_range_sub (fun j => alaeiV (gridPoint U us m j)), GridParams.point_zero]
-    linarith [alaeiV_pos (show 1 < U from lt_trans H.one_lt_us H.us_lt_U)]
+      sum_range_sub (fun j => R (gridPoint U us m j)), GridParams.point_zero]
+    linarith [R_pos (show 1 < U from lt_trans H.one_lt_us H.us_lt_U)]
 
 /-- **Feasibility of the grid instance for (P3).** Under `GridParams`, for every price `p > 0`,
 `triPriceRev (gridValue U us δ m) (gridCap U us δ ζ m) p ≤ 1`: the exact constraint (P3.1), with
@@ -472,15 +473,15 @@ theorem GridParams.feasible : ∀ p, 0 < p →
       gridValue U us δ m j.succ * gridCap U us δ ζ m j.succ /
         (p' * (1 - gridCap U us δ ζ m j.succ)) else 0)) ≤
       (∑ j : Fin m, (if p' ≤ gridPoint U us m (j.val + 1) then
-        alaeiV (gridPoint U us m (j.val + 1)) - alaeiV (gridPoint U us m j.val) else 0)) / p' := by
+        R (gridPoint U us m (j.val + 1)) - R (gridPoint U us m j.val) else 0)) / p' := by
     rw [Finset.sum_div]
     refine Finset.sum_le_sum fun j _ => ?_
     simp only [gridValue, gridCap, Fin.cons_succ]
     refine (H.grid_term_le j hp1).trans (le_of_eq ?_)
     split_ifs <;> simp
   have hlev := H.grid_levels_le hp1 hgrid
-  have hVp : alaeiV p' / p' = log (p' ^ 2 / (p' ^ 2 - 1)) := by
-    rw [alaeiV_apply]; field_simp
+  have hVp : R p' / p' = log (p' ^ 2 / (p' ^ 2 - 1)) := by
+    rw [R]; field_simp
   have h1 := div_le_div_of_nonneg_right hlev hp0.le
   rw [hVp, ← log_div_sub_log_one_add hp1] at h1
   linarith
@@ -507,7 +508,7 @@ theorem GridParams.capacity : ∑ i, gridCap U us δ ζ m i ≤ 1 := by
     have hle : a ≤ b := by rw [hab]; linarith [H.h_pos]
     have hθ : (1 - 2 * ζ) ^ 2 ≤ 1 := by nlinarith
     -- `ρ ≤ (1 + ζ) ΔS`
-    have hρ : gridBase U us m j.val ≤ (1 + ζ) * (alaeiV a - alaeiV b) := by
+    have hρ : gridBase U us m j.val ≤ (1 + ζ) * (R a - R b) := by
       have := exp_sub_one_le_add_sq hd0 (by linarith)
       unfold gridBase
       nlinarith
@@ -536,17 +537,17 @@ theorem GridParams.capacity : ∑ i, gridCap U us δ ζ m i ≤ 1 := by
   nlinarith [sq_nonneg (1 + ζ)]
 
 /-- **Ex ante revenue of the grid instance.** Under `GridParams`,
-`1 - δ + (1 - 2ζ)² (alaeiV us - alaeiV U) ≤ ∑ᵢ gridValue U us δ m i * gridCap U us δ ζ m i`.
+`1 - δ + (1 - 2ζ)² (R us - R U) ≤ ∑ᵢ gridValue U us δ m i * gridCap U us δ ζ m i`.
 The right side is the objective `∑ v̄ q̄` of (P3), the ex ante revenue (6) of the triangular
 instance. -/
 theorem GridParams.revenue :
-    1 - δ + (1 - 2 * ζ) ^ 2 * (alaeiV us - alaeiV U) ≤
+    1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) ≤
       ∑ i, gridValue U us δ m i * gridCap U us δ ζ m i := by
   rw [Fin.sum_univ_succ]
   simp only [gridValue, gridCap, Fin.cons_zero, Fin.cons_succ]
   rw [H.top_rev]
-  have hrev : ∀ j : Fin m, (1 - 2 * ζ) ^ 2 * (alaeiV (gridPoint U us m (j.val + 1)) -
-      alaeiV (gridPoint U us m j.val)) ≤ gridPoint U us m (j.val + 1) *
+  have hrev : ∀ j : Fin m, (1 - 2 * ζ) ^ 2 * (R (gridPoint U us m (j.val + 1)) -
+      R (gridPoint U us m j.val)) ≤ gridPoint U us m (j.val + 1) *
         ((1 - 2 * ζ) ^ 2 * gridBase U us m j.val / gridPoint U us m (j.val + 1)) := by
     intro j
     rw [H.grid_rev j]
@@ -557,8 +558,8 @@ theorem GridParams.revenue :
     linarith
   have hsum := Finset.sum_le_sum fun j (_ : j ∈ Finset.univ) => hrev j
   rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range (fun j =>
-    alaeiV (gridPoint U us m (j + 1)) - alaeiV (gridPoint U us m j)) m,
-    sum_range_sub (fun j => alaeiV (gridPoint U us m j)), GridParams.point_zero, H.point_m] at hsum
+    R (gridPoint U us m (j + 1)) - R (gridPoint U us m j)) m,
+    sum_range_sub (fun j => R (gridPoint U us m j)), GridParams.point_zero, H.point_m] at hsum
   linarith
 
 end GridFacts
@@ -579,15 +580,15 @@ theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
   set ps := alaeiThreshold
   have hps := one_lt_alaeiThreshold
   -- a level price `u* > p*` with `V u* ≥ V p* - ε/4`
-  have hcont : ContinuousAt alaeiV ps := (hasDerivAt_alaeiV hps).continuousAt
+  have hcont : ContinuousAt R ps := (hasDerivAt_R' hps).continuousAt
   obtain ⟨η, hη, hηV⟩ := Metric.continuousAt_iff.1 hcont (ε / 4) (by positivity)
   set us := ps + η / 2
   have hus : 1 < us := by simp only [us]; linarith
-  have hVus : alaeiV ps - ε / 4 ≤ alaeiV us := by
+  have hVus : R ps - ε / 4 ≤ R us := by
     have := hηV (x := us) (by
       simp only [us, Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hη)]; linarith)
     rw [Real.dist_eq] at this
-    linarith [neg_abs_le (alaeiV us - alaeiV ps)]
+    linarith [neg_abs_le (R us - R ps)]
   set κ := 1 - alaeiQ us
   have hκ : 0 < κ := by
     have := strictAntiOn_alaeiQ hps hus (show ps < us by simp only [us]; linarith)
@@ -595,13 +596,13 @@ theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
     simp only [κ]; linarith
   -- a top price `U` with `V U ≤ ε/4`
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1
-    (tendsto_alaeiV.eventually (Iio_mem_nhds (show (0 : ℝ) < ε / 4 by positivity)))
+    (tendsto_R_atTop.eventually (Iio_mem_nhds (show (0 : ℝ) < ε / 4 by positivity)))
   set U := max (us + 1) N
   have hU : us < U := lt_of_lt_of_le (by linarith) (le_max_left _ _)
-  have hVU : alaeiV U ≤ ε / 4 := (hN U (le_max_right _ _)).le
+  have hVU : R U ≤ ε / 4 := (hN U (le_max_right _ _)).le
   -- the remaining parameters
   set B := us / (us ^ 2 - 1)
-  have hB : alaeiV us ≤ B := alaeiV_le hus
+  have hB : R us ≤ B := alaeiV_le hus
   have hB0 : 0 < B := div_pos (by linarith) (sq_sub_one_pos hus)
   set ζ := min (min (κ / 9) (ε / (16 * (B + 1)))) (1 / 4)
   have hζ0 : 0 < ζ := lt_min (lt_min (by positivity) (by positivity)) (by norm_num)
@@ -639,13 +640,13 @@ theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
     fun i => (H.cap_mem i).1, H.capacity, H.feasible, ?_⟩
   refine le_trans ?_ H.revenue
   -- `1 - δ + θ (V u* - V U) ≥ ρ - ε`
-  have hX0 : 0 ≤ alaeiV us - alaeiV U :=
-    sub_nonneg.2 (strictAntiOn_alaeiV.antitoneOn hus (lt_trans hus hU) hU.le)
+  have hX0 : 0 ≤ R us - R U :=
+    sub_nonneg.2 (strictAntiOn_R.antitoneOn hus (lt_trans hus hU) hU.le)
   have hθ : 1 - 4 * ζ ≤ (1 - 2 * ζ) ^ 2 := by nlinarith
   have hζB : 4 * ζ * B ≤ ε / 4 := by
     rw [le_div_iff₀ (by positivity)] at hζε
     nlinarith
-  have hXB : alaeiV us - alaeiV U ≤ B := by linarith [(alaeiV_pos (lt_trans hus hU)).le]
+  have hXB : R us - R U ≤ B := by linarith [(R_pos (lt_trans hus hU)).le]
   unfold alaeiRho
   nlinarith [mul_le_mul_of_nonneg_right hθ hX0, mul_le_mul_of_nonneg_left hXB hζ0.le]
 
