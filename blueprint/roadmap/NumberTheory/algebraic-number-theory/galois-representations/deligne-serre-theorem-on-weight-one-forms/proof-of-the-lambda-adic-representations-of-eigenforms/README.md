@@ -7,7 +7,6 @@ primitive forms, and in the second it is the direct sum of two characters.
 
 - [Eigenforms are cuspidal or Eisenstein](eigenforms-are-cuspidal-or-eisenstein.md)
 - [λ-adic representations attached to cuspidal eigenforms of weight at least two](lambda-adic-representations-of-cuspidal-eigenforms.md)
-- [The representation of a sum of two characters](representation-of-a-sum-of-two-characters.md)
 - [An arithmetic Frobenius element raises roots of unity of order prime to p to the p-th power](arithmetic-frobenius-on-roots-of-unity.md)
 - [λ-adic representations attached to eigenforms of weight at least two](lambda-adic-representations-of-eigenforms-of-weight-at-least-two.md)
 
