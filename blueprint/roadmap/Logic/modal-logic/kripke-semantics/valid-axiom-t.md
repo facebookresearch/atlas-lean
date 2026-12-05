@@ -8,4 +8,4 @@ More precisely, let $F=(W,R)$ be a frame with $Rww$ for every $w\in W$. Choose a
 
 ## Sources
 
-- Open Logic Project, [*Frame Definability*](https://builds.openlogicproject.org/content/normal-modal-logic/frame-definability/frame-definability.pdf), Theorem frd.1, row T, and the one-world example following it.
+- Open Logic Project, [*Frame Definability*](https://builds.openlogicproject.org/content/normal-modal-logic/frame-definability/frame-definability.pdf), revision 17052d6 (2026), §frd.1 and Theorem frd.1, row T, with the one-world example following it.

@@ -6,4 +6,4 @@ Thus the frame can stay fixed while the valuation changes. For example, on the f
 
 ## Sources
 
-- Eric Pacuit, [*Frame Definability*](https://ml.pacuit.org/phil478-handouts/frame-def-handout.pdf), Definitions 1 and 2 (2023).
+- Eric Pacuit, [*Frame Definability*](https://ml.pacuit.org/phil478-handouts/frame-def-handout.pdf), Definition 1 (2023).

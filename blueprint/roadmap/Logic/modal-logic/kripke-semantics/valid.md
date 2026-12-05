@@ -6,4 +6,4 @@ This differs from validity on the **frame** $(W,R)$, which requires global valid
 
 ## Sources
 
-- Open Logic Project, [*Frame Definability*](https://builds.openlogicproject.org/content/normal-modal-logic/frame-definability/frame-definability.pdf), Definition frd.4 (validity on a frame) and Theorem frd.1 (truth in a model).
+- Open Logic Project, [*Syntax and Semantics*](https://builds.openlogicproject.org/content/normal-modal-logic/syntax-and-semantics/syntax-and-semantics.pdf), Definition syn.8 (truth in a model); [*Frame Definability*](https://builds.openlogicproject.org/content/normal-modal-logic/frame-definability/frame-definability.pdf), Definition frd.4 (validity on a frame). Both chapters: revision 17052d6 (2026).
