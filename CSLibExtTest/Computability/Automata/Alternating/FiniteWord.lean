@@ -19,11 +19,11 @@ private def machine (f : PositiveFormula Bool) (final : Set Bool) : AlternatingF
   ⟨false, final, fun _ _ => f⟩
 
 private theorem epsilonFinal : [] ∈ (machine (.const false) {false}).language :=
-  ((finiteWordModel Bool Unit).emptyWord _).mpr rfl
+  ((machine (.const false) {false}).mem_language_iff []).mpr rfl
 
 private theorem epsilonNonfinal : [] ∉ (machine (.const true) {true}).language := by
   intro h
-  exact Bool.noConfusion (((finiteWordModel Bool Unit).emptyWord _).mp h : false = true)
+  exact Bool.noConfusion (((machine (.const true) {true}).mem_language_iff []).mp h : false = true)
 
 private theorem falseHasNoRun (w : List Unit) :
     IsEmpty ((machine (.const false) Set.univ).Run false (() :: w)) := by
@@ -34,12 +34,19 @@ private theorem falseHasNoRun (w : List Unit) :
 
 private theorem trueStopsBeforeEnd (w : List Unit) :
     ∃ r : (machine (.const true) ∅).Run false (() :: w), r.depth = 0 ∧ r.Accepting :=
-  ((machine (.const true) ∅).stop_iff false () w).mpr rfl
+  ((machine (.const true) ∅).exists_depth_eq_zero_accepting_iff false () w).mpr rfl
 
 private theorem compoundStopsWithoutFinals (w : List Unit) :
     ∃ r : (machine (.or (.var true) (.const true)) ∅).Run false (() :: w),
       r.depth = 0 ∧ r.Accepting :=
-  ((machine _ ∅).stop_iff false () w).mpr (.inr rfl)
+  ((machine _ ∅).exists_depth_eq_zero_accepting_iff false () w).mpr (.inr rfl)
+
+/-- The translation numbers each state by `index` and produces a negation-free formula. -/
+private theorem toBooleanFormulaExample :
+    ((PositiveFormula.var false).and (.const true)).toBooleanFormula
+        (fun b : Bool => if b then (0 : Fin 2) else 1) =
+      .and (.input 1) (.const true) :=
+  rfl
 
 private def both := PositiveFormula.and (.var false) (.var true)
 private def either := PositiveFormula.or (.var false) (.var true)
@@ -79,8 +86,8 @@ private theorem emptyStartRejects (w : List Bool) : w ∉ (ofNFA (switchNFA ∅)
   exact h
 
 private theorem multipleStartEpsilon : [] ∈ (ofNFA (switchNFA Set.univ)).language := by
-  apply ((finiteWordModel (Option Bool) Bool).emptyWord _).mpr
-  exact (ofNFA_start_final _).mpr ⟨true, Set.mem_univ _, rfl⟩
+  apply ((ofNFA (switchNFA Set.univ)).mem_language_iff []).mpr
+  exact (ofNFA_start_mem_final _).mpr ⟨true, Set.mem_univ _, rfl⟩
 
 private theorem nonfinalStartEpsilon : [] ∉ (ofNFA (switchNFA {false})).language := by
   rw [language_ofNFA, NFA.accepts_eq_acceptsFrom_start, NFA.nil_mem_acceptsFrom]
@@ -99,11 +106,8 @@ private theorem noSuccessorRejects : [false] ∉ (ofNFA (switchNFA Set.univ)).la
 
 private theorem canCombineWithBounds (w : List Bool) (hw : w ∈ (switchNFA Set.univ).accepts) :
     ∃ r : (ofNFA (switchNFA Set.univ)).Run none w, r.Accepting ∧ r.depth ≤ w.length := by
-  let old := finiteWordModel Bool Bool
-  let new := finiteWordModel (Option Bool) Bool
-  have lang := old.nfa (switchNFA Set.univ)
-  rw [← lang] at hw
-  obtain ⟨r, hr⟩ := (new.witness (ofNFA (switchNFA Set.univ)) w).mp hw
-  exact ⟨r, hr, (new.bounds r).2⟩
+  rw [← language_ofNFA] at hw
+  obtain ⟨r, hr⟩ := hw
+  exact ⟨r, hr, r.depth_le⟩
 
 end AlternatingFiniteTest
