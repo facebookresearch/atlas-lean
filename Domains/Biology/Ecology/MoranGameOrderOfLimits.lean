@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import MathlibExt.Analysis.Integration.UniformMeshRiemannSums
 import Mathlib.Analysis.Normed.Group.Tannery
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -2006,5 +2007,259 @@ private theorem holdsWN_rhoB_lt_iff (a b c d : ℝ) :
       refine hpos N hN ?_
       rw [hX0, mul_zero]
       linarith
+
+/-! ### The sign of `I` under weak selection -/
+
+private theorem abs_log_one_add_sub_le {y : ℝ} (hy : |y| ≤ 1 / 2) :
+    |log (1 + y) - y| ≤ 2 * y ^ 2 := by
+  have h := abs_log_sub_add_sum_range_le (x := -y) (by rw [abs_neg]; linarith) 1
+  simp only [sum_range_one, zero_add, pow_one, Nat.cast_zero, div_one, sub_neg_eq_add,
+    abs_neg] at h
+  have h1 : |y| ^ 2 / (1 - |y|) ≤ 2 * y ^ 2 := by
+    rw [div_le_iff₀ (by linarith), sq_abs]
+    nlinarith [sq_nonneg y, abs_nonneg y]
+  calc |log (1 + y) - y| = |-y + log (1 + y)| := by ring_nf
+    _ ≤ _ := h.trans h1
+
+private theorem abs_affine_le {p q x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
+    |p + x * (q - p)| ≤ |p| + |q| := by
+  have e : p + x * (q - p) = (1 - x) * p + x * q := by ring
+  rw [e]
+  calc |(1 - x) * p + x * q| ≤ |(1 - x) * p| + |x * q| := abs_add_le _ _
+    _ = (1 - x) * |p| + x * |q| := by
+        rw [abs_mul, abs_mul, abs_of_nonneg (by linarith [hx.2]), abs_of_nonneg hx.1]
+    _ ≤ |p| + |q| := by nlinarith [abs_nonneg p, abs_nonneg q, hx.1, hx.2]
+
+-- The weak-selection integrand: `ℓ_w(x) = log (1 + w φ_B(x)) - log (1 + w φ_A(x))`.
+private theorem ell_weak (a b c d w x : ℝ) :
+    ell (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) x =
+      log (1 + w * (d + x * (c - d))) - log (1 + w * (b + x * (a - b))) := by
+  simp only [ell]
+  ring_nf
+
+-- `|I(w) - w (c + d - a - b) / 2| ≤ 4 (w K)²` with `K = |a| + |b| + |c| + |d|`, for small `w > 0`.
+private theorem abs_G_weak_sub_le (a b c d : ℝ) {w : ℝ} (hw0 : 0 < w)
+    (hw1 : w * (|a| + |b| + |c| + |d|) ≤ 1 / 2) :
+    |G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 - w * ((c + d - a - b) / 2)| ≤
+      4 * (w * (|a| + |b| + |c| + |d|)) ^ 2 := by
+  set K := |a| + |b| + |c| + |d| with hK
+  have hpos : ∀ x : ℝ, |x| ≤ |a| + |b| + |c| + |d| → 0 < 1 + w * x := fun x hx => by
+    have : |w * x| ≤ 1 / 2 := by
+      rw [abs_mul, abs_of_pos hw0]
+      nlinarith
+    linarith [neg_abs_le (w * x)]
+  have hpa := hpos a (by linarith [abs_nonneg b, abs_nonneg c, abs_nonneg d])
+  have hpb := hpos b (by linarith [abs_nonneg a, abs_nonneg c, abs_nonneg d])
+  have hpc := hpos c (by linarith [abs_nonneg a, abs_nonneg b, abs_nonneg d])
+  have hpd := hpos d (by linarith [abs_nonneg a, abs_nonneg b, abs_nonneg c])
+  have hlin : ∫ x in (0 : ℝ)..1, (w * (d + x * (c - d)) - w * (b + x * (a - b))) =
+      w * ((c + d - a - b) / 2) := by
+    have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) 1, HasDerivAt
+        (fun x : ℝ => w * (d - b) * x + w * (c - d - a + b) * x ^ 2 / 2)
+        (w * (d + x * (c - d)) - w * (b + x * (a - b))) x := by
+      intro x _
+      have h1 : HasDerivAt (fun x : ℝ => w * (d - b) * x) (w * (d - b)) x := by
+        simpa using (hasDerivAt_id x).const_mul (w * (d - b))
+      have h2 : HasDerivAt (fun x : ℝ => w * (c - d - a + b) * x ^ 2 / 2)
+          (w * (c - d - a + b) * x) x := by
+        have := ((hasDerivAt_pow 2 x).const_mul (w * (c - d - a + b))).div_const 2
+        convert this using 1
+        simp only [Nat.cast_ofNat]
+        ring
+      exact (h1.add h2).congr_deriv (by ring)
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+      ((by fun_prop : Continuous fun x : ℝ =>
+        w * (d + x * (c - d)) - w * (b + x * (a - b))).intervalIntegrable 0 1)]
+    ring
+  have hint : IntervalIntegrable (ell (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d))
+      MeasureTheory.volume 0 1 :=
+    intervalIntegrable_ell hpa hpb hpc hpd ⟨le_rfl, zero_le_one⟩ ⟨zero_le_one, le_rfl⟩
+  have hdiff : G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 - w * ((c + d - a - b) / 2) =
+      ∫ x in (0 : ℝ)..1, (ell (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) x -
+        (w * (d + x * (c - d)) - w * (b + x * (a - b)))) := by
+    rw [intervalIntegral.integral_sub hint ((by fun_prop : Continuous fun x : ℝ =>
+      w * (d + x * (c - d)) - w * (b + x * (a - b))).intervalIntegrable 0 1), hlin]
+    rfl
+  rw [hdiff]
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1)
+    (C := 4 * (w * K) ^ 2)
+    (f := fun x => ell (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) x -
+      (w * (d + x * (c - d)) - w * (b + x * (a - b)))) (fun x hx => by
+      rw [Set.uIoc_of_le zero_le_one] at hx
+      have hxI : x ∈ Set.Icc (0 : ℝ) 1 := Set.Ioc_subset_Icc_self hx
+      have hB := abs_affine_le (p := d) (q := c) hxI
+      have hA := abs_affine_le (p := b) (q := a) hxI
+      have hBw : |w * (d + x * (c - d))| ≤ w * K := by
+        rw [abs_mul, abs_of_pos hw0]
+        exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg a, abs_nonneg b]) hw0.le
+      have hAw : |w * (b + x * (a - b))| ≤ w * K := by
+        rw [abs_mul, abs_of_pos hw0]
+        exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg c, abs_nonneg d]) hw0.le
+      have h1 := abs_log_one_add_sub_le (hBw.trans hw1)
+      have h2 := abs_log_one_add_sub_le (hAw.trans hw1)
+      have hB2 : (w * (d + x * (c - d))) ^ 2 ≤ (w * K) ^ 2 := by
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) hBw 2
+      have hA2 : (w * (b + x * (a - b))) ^ 2 ≤ (w * K) ^ 2 := by
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) hAw 2
+      rw [Real.norm_eq_abs, ell_weak]
+      calc |log (1 + w * (d + x * (c - d))) - log (1 + w * (b + x * (a - b))) -
+            (w * (d + x * (c - d)) - w * (b + x * (a - b)))|
+          = |(log (1 + w * (d + x * (c - d))) - w * (d + x * (c - d))) -
+              (log (1 + w * (b + x * (a - b))) - w * (b + x * (a - b)))| := by ring_nf
+        _ ≤ |log (1 + w * (d + x * (c - d))) - w * (d + x * (c - d))| +
+              |log (1 + w * (b + x * (a - b))) - w * (b + x * (a - b))| := abs_sub _ _
+        _ ≤ 4 * (w * K) ^ 2 := by linarith)
+  simpa using hbound
+
+-- For `a + b < c + d` (resp. `c + d < a + b`), `I(w) > 0` (resp. `< 0`) for small `w > 0`.
+private theorem eventually_G_weak_pos (a b c d : ℝ) (h : a + b < c + d) :
+    ∀ᶠ w in 𝓝[>] (0 : ℝ), 0 < G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 := by
+  set K := |a| + |b| + |c| + |d| with hK
+  have hK0 : 0 ≤ K := by positivity
+  set sgap := c + d - a - b with hs
+  have hs0 : 0 < sgap := by linarith
+  refine (nhdsGT_basis (0 : ℝ)).eventually_iff.2
+    ⟨min (1 / (2 * (K + 1))) (sgap / (16 * (K + 1) ^ 2)),
+      lt_min (by positivity) (by positivity), fun w hw => ?_⟩
+  have hw0 : 0 < w := hw.1
+  have hw1 : w < 1 / (2 * (K + 1)) := hw.2.trans_le (min_le_left _ _)
+  have hw2 : w < sgap / (16 * (K + 1) ^ 2) := hw.2.trans_le (min_le_right _ _)
+  have hwK : w * K ≤ 1 / 2 := by
+    rw [lt_div_iff₀ (by positivity)] at hw1
+    nlinarith
+  have hb := abs_G_weak_sub_le a b c d hw0 hwK
+  have hsq : 4 * (w * K) ^ 2 < w * (sgap / 2) := by
+    rw [lt_div_iff₀ (by positivity)] at hw2
+    have hK2 : K ^ 2 ≤ (K + 1) ^ 2 := by nlinarith
+    have h1 : (w * K) ^ 2 ≤ w * (w * (K + 1) ^ 2) := by
+      calc (w * K) ^ 2 = w ^ 2 * K ^ 2 := by ring
+        _ ≤ w ^ 2 * (K + 1) ^ 2 := mul_le_mul_of_nonneg_left hK2 (sq_nonneg w)
+        _ = w * (w * (K + 1) ^ 2) := by ring
+    have h2 := mul_lt_mul_of_pos_left hw2 hw0
+    nlinarith
+  have := (abs_le.1 hb).1
+  linarith
+
+private theorem eventually_G_weak_neg (a b c d : ℝ) (h : c + d < a + b) :
+    ∀ᶠ w in 𝓝[>] (0 : ℝ), G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 < 0 := by
+  set K := |a| + |b| + |c| + |d| with hK
+  have hK0 : 0 ≤ K := by positivity
+  set sgap := a + b - c - d with hs
+  have hs0 : 0 < sgap := by linarith
+  refine (nhdsGT_basis (0 : ℝ)).eventually_iff.2
+    ⟨min (1 / (2 * (K + 1))) (sgap / (16 * (K + 1) ^ 2)),
+      lt_min (by positivity) (by positivity), fun w hw => ?_⟩
+  have hw0 : 0 < w := hw.1
+  have hw1 : w < 1 / (2 * (K + 1)) := hw.2.trans_le (min_le_left _ _)
+  have hw2 : w < sgap / (16 * (K + 1) ^ 2) := hw.2.trans_le (min_le_right _ _)
+  have hwK : w * K ≤ 1 / 2 := by
+    rw [lt_div_iff₀ (by positivity)] at hw1
+    nlinarith
+  have hb := abs_G_weak_sub_le a b c d hw0 hwK
+  have hsq : 4 * (w * K) ^ 2 < w * (sgap / 2) := by
+    rw [lt_div_iff₀ (by positivity)] at hw2
+    have hK2 : K ^ 2 ≤ (K + 1) ^ 2 := by nlinarith
+    have h1 : (w * K) ^ 2 ≤ w * (w * (K + 1) ^ 2) := by
+      calc (w * K) ^ 2 = w ^ 2 * K ^ 2 := by ring
+        _ ≤ w ^ 2 * (K + 1) ^ 2 := mul_le_mul_of_nonneg_left hK2 (sq_nonneg w)
+        _ = w * (w * (K + 1) ^ 2) := by ring
+    have h2 := mul_lt_mul_of_pos_left hw2 hw0
+    nlinarith
+  have := (abs_le.1 hb).2
+  linarith
+
+-- For positive payoffs with `a + b = c + d`, `I` has the sign of `(a - b)² - (c - d)²`.
+private theorem G_one_sign_of_add_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+    (hsum : a + b = c + d) :
+    ((c - d) ^ 2 < (a - b) ^ 2 → 0 < G a b c d 1) ∧
+      ((a - b) ^ 2 < (c - d) ^ 2 → G a b c d 1 < 0) ∧
+      ((a - b) ^ 2 = (c - d) ^ 2 → G a b c d 1 = 0) := by
+  have hflip : ∀ x ∈ Set.Icc (0 : ℝ) 1, 1 - x ∈ Set.Icc (0 : ℝ) 1 := fun x hx =>
+    ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  -- symmetrization of `∫_0^1 log φ`
+  have hsym : ∀ p q : ℝ, 0 < p → 0 < q →
+      2 * ∫ x in (0 : ℝ)..1, log (p + x * (q - p)) =
+        ∫ x in (0 : ℝ)..1, log ((p + x * (q - p)) * (p + (1 - x) * (q - p))) := by
+    intro p q hp hq
+    have hrefl : ∫ x in (0 : ℝ)..1, log (p + (1 - x) * (q - p)) =
+        ∫ x in (0 : ℝ)..1, log (p + x * (q - p)) := by
+      have := intervalIntegral.integral_comp_sub_left (fun x => log (p + x * (q - p)))
+        (a := 0) (b := 1) 1
+      simpa using this
+    have hcont2 : ContinuousOn (fun x => log (p + (1 - x) * (q - p))) (Set.uIcc 0 1) := by
+      rw [Set.uIcc_of_le zero_le_one]
+      exact ContinuousOn.log (by fun_prop) fun x hx => (affine_pos hp hq (hflip x hx)).ne'
+    have h1 : ∫ x in (0 : ℝ)..1, log ((p + x * (q - p)) * (p + (1 - x) * (q - p))) =
+        ∫ x in (0 : ℝ)..1, (log (p + x * (q - p)) + log (p + (1 - x) * (q - p))) :=
+      intervalIntegral.integral_congr fun x hx => by
+        rw [Set.uIcc_of_le zero_le_one] at hx
+        exact log_mul (affine_pos hp hq hx).ne' (affine_pos hp hq (hflip x hx)).ne'
+    rw [h1, intervalIntegral.integral_add (intervalIntegrable_log_affine hp hq zero_le_one le_rfl)
+      hcont2.intervalIntegrable, hrefl]
+    ring
+  have hG : 2 * G a b c d 1 =
+      ∫ x in (0 : ℝ)..1, (log ((d + x * (c - d)) * (d + (1 - x) * (c - d))) -
+        log ((b + x * (a - b)) * (b + (1 - x) * (a - b)))) := by
+    have hsplit : G a b c d 1 = (∫ x in (0 : ℝ)..1, log (d + x * (c - d))) -
+        ∫ x in (0 : ℝ)..1, log (b + x * (a - b)) :=
+      intervalIntegral.integral_sub (intervalIntegrable_log_affine hd hc zero_le_one le_rfl)
+        (intervalIntegrable_log_affine hb ha zero_le_one le_rfl)
+    have hcB : ContinuousOn (fun x => log ((d + x * (c - d)) * (d + (1 - x) * (c - d))))
+        (Set.uIcc 0 1) := by
+      rw [Set.uIcc_of_le zero_le_one]
+      exact ContinuousOn.log (by fun_prop) fun x hx =>
+        (mul_pos (affine_pos hd hc hx) (affine_pos hd hc (hflip x hx))).ne'
+    have hcA : ContinuousOn (fun x => log ((b + x * (a - b)) * (b + (1 - x) * (a - b))))
+        (Set.uIcc 0 1) := by
+      rw [Set.uIcc_of_le zero_le_one]
+      exact ContinuousOn.log (by fun_prop) fun x hx =>
+        (mul_pos (affine_pos hb ha hx) (affine_pos hb ha (hflip x hx))).ne'
+    rw [hsplit, intervalIntegral.integral_sub hcB.intervalIntegrable hcA.intervalIntegrable,
+      ← hsym d c hd hc, ← hsym b a hb ha]
+    ring
+  -- the pointwise comparison
+  have hdiff : ∀ x : ℝ, (d + x * (c - d)) * (d + (1 - x) * (c - d)) -
+      (b + x * (a - b)) * (b + (1 - x) * (a - b)) =
+        ((a - b) ^ 2 - (c - d) ^ 2) * (x - 1 / 2) ^ 2 := by
+    intro x
+    have hd' : d = a + b - c := by linarith
+    subst hd'
+    ring
+  have hposA : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < (b + x * (a - b)) * (b + (1 - x) * (a - b)) :=
+    fun x hx => mul_pos (affine_pos hb ha hx) (affine_pos hb ha (hflip x hx))
+  have hposB : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < (d + x * (c - d)) * (d + (1 - x) * (c - d)) :=
+    fun x hx => mul_pos (affine_pos hd hc hx) (affine_pos hd hc (hflip x hx))
+  have hcA : ContinuousOn (fun x => log ((b + x * (a - b)) * (b + (1 - x) * (a - b))))
+      (Set.Icc 0 1) := ContinuousOn.log (by fun_prop) fun x hx => (hposA x hx).ne'
+  have hcB : ContinuousOn (fun x => log ((d + x * (c - d)) * (d + (1 - x) * (c - d))))
+      (Set.Icc 0 1) := ContinuousOn.log (by fun_prop) fun x hx => (hposB x hx).ne'
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hcA' : ContinuousOn (fun x => log ((b + x * (a - b)) * (b + (1 - x) * (a - b))))
+      (Set.uIcc 0 1) := by rw [Set.uIcc_of_le zero_le_one]; exact hcA
+  have hcB' : ContinuousOn (fun x => log ((d + x * (c - d)) * (d + (1 - x) * (c - d))))
+      (Set.uIcc 0 1) := by rw [Set.uIcc_of_le zero_le_one]; exact hcB
+  rw [intervalIntegral.integral_sub hcB'.intervalIntegrable hcA'.intervalIntegrable] at hG
+  refine ⟨fun hlt => ?_, fun hlt => ?_, fun heq => ?_⟩
+  · have := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+      zero_lt_one hcA hcB
+      (fun x hx => log_le_log (hposA x (Set.Ioc_subset_Icc_self hx))
+        (by nlinarith [hdiff x, sq_nonneg (x - 1 / 2)]))
+      ⟨0, h0, log_lt_log (hposA 0 h0) (by nlinarith [hdiff 0])⟩
+    linarith
+  · have := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+      zero_lt_one hcB hcA
+      (fun x hx => log_le_log (hposB x (Set.Ioc_subset_Icc_self hx))
+        (by nlinarith [hdiff x, sq_nonneg (x - 1 / 2)]))
+      ⟨0, h0, log_lt_log (hposB 0 h0) (by nlinarith [hdiff 0])⟩
+    linarith
+  · have hzero : ∫ x in (0 : ℝ)..1, log ((d + x * (c - d)) * (d + (1 - x) * (c - d))) =
+        ∫ x in (0 : ℝ)..1, log ((b + x * (a - b)) * (b + (1 - x) * (a - b))) :=
+      intervalIntegral.integral_congr fun x _ => by
+        have := hdiff x
+        rw [heq, sub_self, zero_mul, sub_eq_zero] at this
+        simp only [this]
+    linarith
 
 #exit
