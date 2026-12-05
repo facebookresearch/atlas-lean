@@ -74,7 +74,11 @@ private theorem centered_deriv {f : ℝ → ℝ} (hf : AEStronglyMeasurable f) (
 /-- For an almost everywhere strongly measurable datum of at most exponential
 growth, at any heat time `t > 0` the spatial derivative is the signed time-one
 Gaussian first moment of `y ↦ f (x - sqrt t * y)` with prefactor
-`-1 / (2 * sqrt t)`. -/
+`-1 / (2 * sqrt t)`.
+[Nolen, Theorem 2.3.1](https://math.stanford.edu/~ryzhik/STANFORD/STANF227-10/notes227-09.pdf)
+proves positive-time smoothness of the heat convolution for continuous,
+exponentially bounded data. This first-derivative formula also applies
+to discontinuous, almost everywhere strongly measurable data with that growth bound. -/
 theorem heatSolution_deriv_rescaled_of_exp_growth {f : ℝ → ℝ}
     (hf : AEStronglyMeasurable f) (hg : HasExpGrowth f)
     {t : ℝ} (ht : 0 < t) (x : ℝ) :

@@ -16,10 +16,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # First spatial smoothing of heat-kernel Duhamel integrals
 
-Continuous forcing with uniform exponential spatial growth acquires one spatial
-derivative after Duhamel integration. A square-root change of time variable
-cancels the integrable first-kernel-derivative singularity. No derivative of the
-forcing is assumed.
+For positive viscosity, continuous forcing with uniform exponential spatial
+growth acquires one spatial derivative after Duhamel integration. A square-root
+change of time variable cancels the integrable first-kernel-derivative
+singularity. No derivative of the forcing is assumed.
 
 The Duhamel construction is the one in James Nolen, *Partial Differential
 Equations and Diffusion Processes*, §2.4, formula (4.42),
@@ -121,8 +121,10 @@ private theorem sqrt_time_mem {T t r : ℝ} (ht : t ∈ Icc 0 T) (hr : r ∈ Icc
 /-- For forcing jointly continuous and uniformly exponentially bounded on
 `[0, T] × ℝ`, and `0 ≤ t ≤ T`, the substitution `s = t(1 - r²)` rewrites the
 Duhamel integral over `0 ≤ r ≤ 1` with weight `2tr` and heat time `νtr²`.
-The identity holds for any real `ν`, with the stationary extension at nonpositive
-heat times. -/
+Formula (4.42) in [Nolen, §2.4](https://math.stanford.edu/~ryzhik/STANFORD/STANF227-10/notes227-09.pdf)
+integrates the forcing convolved with the unit-diffusivity heat kernel at elapsed
+time `t - s > 0`. The substitution here allows any real `ν` by using the identity
+operator at nonpositive heat times. -/
 theorem heatDuhamel_sqrt_rescaled {f : ℝ → ℝ → ℝ} {T t : ℝ}
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
     (hg : HeatWholeLine.HasExpGrowthOnStrip f T) (ν : ℝ) (ht : t ∈ Icc 0 T) (x : ℝ) :
@@ -176,7 +178,11 @@ private theorem moment_integrand_continuousOn {f : ℝ → ℝ → ℝ} {T t : �
 exponentially bounded on `[0, T] × ℝ`. For `0 ≤ t ≤ T`, the actual spatial
 derivative of the Duhamel integral exists at every spatial point. Its rescaled
 formula uses the signed first moment of the time-one Gaussian, integrated over
-`0 ≤ r ≤ 1`, with prefactor `-sqrt t / sqrt ν`. -/
+`0 ≤ r ≤ 1`, with prefactor `-sqrt t / sqrt ν`.
+[Nolen, Theorem 2.4.1](https://math.stanford.edu/~ryzhik/STANFORD/STANF227-10/notes227-09.pdf)
+assumes two continuous spatial derivatives of the forcing for a classical PDE solution.
+For the first spatial derivative here, joint continuity and the stated growth
+bound suffice. -/
 theorem heatDuhamel_hasDerivAt_space_of_continuous {f : ℝ → ℝ → ℝ} {ν T t : ℝ}
     (hν : 0 < ν) (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
     (hg : HeatWholeLine.HasExpGrowthOnStrip f T) (ht : t ∈ Icc 0 T) (x : ℝ) :
@@ -273,7 +279,11 @@ theorem heatDuhamel_hasDerivAt_space_of_continuous {f : ℝ → ℝ → ℝ} {ν
 /-- For `ν > 0` and `T ≥ 0`, suppose the forcing is jointly continuous and
 uniformly exponentially bounded on `[0, T] × ℝ`. The actual spatial derivative
 of its Duhamel integral is jointly continuous on that strip, including its zero
-initial trace. -/
+initial trace.
+[Nolen, Theorem 2.4.1](https://math.stanford.edu/~ryzhik/STANFORD/STANF227-10/notes227-09.pdf)
+uses two continuous spatial derivatives of the forcing for classical regularity.
+Here joint continuity and the strip growth bound suffice for continuity of
+one spatial derivative through time zero. -/
 theorem heatDuhamel_deriv_continuousOn_of_continuous {f : ℝ → ℝ → ℝ} {ν T : ℝ}
     (hν : 0 < ν) (hT : 0 ≤ T)
     (hf : ContinuousOn (Function.uncurry f) (Icc 0 T ×ˢ univ))
