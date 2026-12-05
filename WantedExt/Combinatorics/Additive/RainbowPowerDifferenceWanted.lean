@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceNegation
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifference
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceCycles
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceShift
+public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceRainbowNumberPowDiffOfEven
 
 /-! # Rainbow-free colorings for `x - y = z ^ k`
 
@@ -81,28 +82,6 @@ public theorem_wanted rainbowFree_powDiff_iff
       (∀ a : ZMod p, c a = c 0 → a = 0) ∧
         (∀ a b : ZMod p, (∃ m n : ℕ, a ^ k ^ m = b ^ k ^ n) → c a = c b) ∧
         ∀ a : ZMod p, c (-a) = c a
-
-/-- **Rainbow number of the power-difference equation modulo a prime, even exponent.** Let $p$ be
-a prime and $k$ an even natural number. A coloring of $\mathbb{Z}/p\mathbb{Z}$ with $r$ colors is
-exact if it uses every color, and a solution of $x - y = z^k$ in $\mathbb{Z}/p\mathbb{Z}$ is
-rainbow if $x$, $y$ and $z$ receive pairwise distinct colors. Then the least $r \ge 3$ such that
-every exact coloring of $\mathbb{Z}/p\mathbb{Z}$ with $r$ colors has a rainbow solution of
-$x - y = z^k$ is $3$ if every prime factor of $p - 1$ divides $k$, and $4$ otherwise.
-
-The bound $r \ge 3$ is part of the definition: a rainbow solution needs three colors, and for
-$r = 0$ the condition would hold vacuously, as $\mathbb{Z}/p\mathbb{Z}$ has no coloring with no
-colors.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 7
-(`integers-2024-A105-thm-7`). -/
-public theorem_wanted rainbowNumber_powDiff_of_even (p k : ℕ) [Fact p.Prime] (hk : Even k) :
-    ((∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) →
-      sInf {r : ℕ | 3 ≤ r ∧ ∀ c : ZMod p → Fin r, Function.Surjective c →
-        ∃ x y z : ZMod p, x - y = z ^ k ∧ c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z} = 3) ∧
-    (¬ (∀ q : ℕ, q.Prime → q ∣ p - 1 → q ∣ k) →
-      sInf {r : ℕ | 3 ≤ r ∧ ∀ c : ZMod p → Fin r, Function.Surjective c →
-        ∃ x y z : ZMod p, x - y = z ^ k ∧ c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z} = 4)
 
 /-- **Coprime numbers of a non-dominant color cannot both have the $A$-property.** Let $k$ be a
 natural number, let $n_0 \ge 2$ be an integer, and let $c$ be a coloring of the positive
