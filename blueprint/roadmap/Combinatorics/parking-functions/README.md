@@ -21,3 +21,13 @@ Parking functions and their variants (partial, weakly increasing, k-Naples, mete
 - [Analysis of linear probing](../../ComputerScience/data-structures/hashing/analysis-of-linear-probing/README.md):
   linear probing without overflow is parking, and Knuth's 1963 count of non-overflow hash
   sequences is Pollak's count.
+
+- [Last spot of a two-car 1-metered parking function](is-metered-parking-function-one-two-last.md)
+
+- [Upper-tail characterization of parking functions](is-parking-function-iff-card-filter-ge.md)
+
+- [Parking thresholds after prepending a preference](is-partial-parking-function-cons-iff.md)
+
+- [Lucky set from a certified parking assignment](stirling-lucky-set-of-greedy-assignment.md)
+
+- [Metered parking outcomes](metered-parking-outcomes/README.md)

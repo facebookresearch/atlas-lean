@@ -1,6 +1,8 @@
 # Compact Support Ind Sheaves
 
 - [Ordinary Support](ordinary-support.md)
+- [Compact support](is-compact-supported-iff.md)
+- [Support in a closed set](ordinary-support-subset-iff.md)
 - [Ind Sheaf](ind-sheaf.md)
 - [Compact Sheaf Source](compact-sheaf-source.md)
 - [Compact To Ind](compact-to-ind.md)

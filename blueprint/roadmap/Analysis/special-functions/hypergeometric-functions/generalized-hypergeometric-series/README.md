@@ -1,5 +1,16 @@
 # Generalized hypergeometric series
 
+- [Clausen's relation for $_2F_1(1/4, 3/4; 1)$](clausen-relation.md)
+- [Gauss's summation theorem](g-eq.md)
+- [Cusp constant](tendsto-cusp-ordinary-hypergeometric.md)
+- [Legendre's relation](legendre-relation-ordinary-hypergeometri.md)
+- [Kummer's confluent hypergeometric function](confluent-hypergeometric.md)
+- [Kummer's function at the origin](confluent-hypergeometric-zero.md)
+- [Kummer's function as a generalized hypergeometric value](of-real-confluent-hypergeometric.md)
+- [Convergence of Kummer's series](has-sum-confluent-hypergeometric.md)
+- [Euler's integral representation of Kummer's function](integral-exp-mul-rpow-mul-one-sub-rpow.md)
+- [Positivity of Kummer's function](confluent-hypergeometric-pos.md)
+- [Kummer's transformation](confluent-hypergeometric-eq-exp-mul-neg.md)
 - [Generalized hypergeometric coefficient](generalized-hypergeometric-coefficient.md)
 - [Generalized hypergeometric series](generalized-hypergeometric-series.md)
 - [Admissible lower parameters](lower-parameters-admissible.md)

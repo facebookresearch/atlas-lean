@@ -2,6 +2,22 @@
 
 The decision problem STRONG EDGE COLORING belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [STRONG EDGE COLORING belongs to NP](strong-edge-coloring-mem-np.md), and [SAT reduces to STRONG EDGE COLORING](sat-dec-poly-many-one-red-strong-edge-co.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [STRONG EDGE COLORING as a decision problem](strong-edge-coloring-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [STRONG EDGE COLORING belongs to NP](strong-edge-coloring-mem-np.md)
+- [SAT reduces to STRONG EDGE COLORING](sat-dec-poly-many-one-red-strong-edge-co.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. Mahdian, "On the computational complexity of strong edge coloring", Discrete Applied Mathematics 118 (2002), 239-248, doi:10.1016/S0166-218X(01)00237-2.
