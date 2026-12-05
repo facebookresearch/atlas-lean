@@ -8,7 +8,7 @@ Expected costs and $\bar\Phi$ are both affine in each player's mixed strategy, s
 
 ## Depends on
 
-- [Ordinal, generalized ordinal and weighted potentials](ordinal-generalized-ordinal-and-weighted-potentials.md)
+- [Weighted potential](../is-weighted-potential.md)
 - [Mixed Nash equilibrium](../../nash-s-theorem/is-mixed-nash.md)
 
 ## Sources
