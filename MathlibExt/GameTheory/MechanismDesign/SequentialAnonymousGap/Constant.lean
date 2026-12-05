@@ -34,9 +34,11 @@ Facts about `Q` and `integrand` alone are not restated here: use `AnonymousPrici
 `half_neg_log_le_Q`, `continuousOn_Q`, `strictAntiOn_Q`, `tendsto_Q_atTop`, `tendsto_Q_one`,
 `continuousOn_integrand`, `integrableOn_integrand` and `neg_log_le_inv` directly.
 
-The formulas are total functions on `ℝ`. Only the interval `(1, ∞)` carries the paper's meaning:
-at `x = 1` the convention `log 0 = 0` gives `Rgap 1 = 0` although `Rgap x → ∞` as `x → 1⁺`, and
-`Rgap` is not differentiable there.
+The source uses these functions at prices `p > 1`. The formulas here are total functions on `ℝ`,
+with real division and logarithm: division by zero gives `0`, `log 0 = 0`, and `log x = ln |x|`
+for `x ≠ 0`. At `x = 1` this gives `Rgap 1 = 0` although `Rgap x → ∞` as `x → 1⁺`, and `Rgap` is
+not differentiable at `1`. The pricing statements below are for `x > 1`; at other real points the
+expressions are just real functions (for instance `Rgap` is odd and `dRgap` even), not prices.
 -/
 
 open MeasureTheory Set Filter Real Topology
@@ -67,13 +69,16 @@ noncomputable def dRgap (x : ℝ) : ℝ := -log (1 - (x ^ 2)⁻¹) - 2 / (x ^ 2 
 
 section Bridge
 
-/-- **`Rgap` is the library's `R`.** `-x log(1 - x⁻²) = x log(x²/(x² - 1))` at every real `x`,
-including `x = 0` and `x² = 1`, where both sides are `0` under `log 0 = 0` and `1/0 = 0`.
+/-- **`Rgap` is the library's `R`.** `-x log(1 - x⁻²) = x log(x²/(x² - 1))` at every real `x`.
+This is an identity of total real expressions, with division by zero giving `0`, `log 0 = 0` and
+`log x = ln |x|` for `x ≠ 0`: at `x = 0` and `x² = 1` both sides are `0`, and for `0 < |x| < 1`
+both logarithms are of negative numbers.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-arXiv:1804.00480v2, Fact 1, writes `R(p) = -p ln(1 - p⁻²)`; Y. Jin, P. Lu, Q. Qi,
-Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous pricing", arXiv:1811.00763,
-Program (P1), writes the same function as `p ln(p²/(p² - 1))`. -/
+arXiv:1804.00480v2, Fact 1, writes `R(p) = -p ln(1 - p⁻²)` and uses it for `p ∈ (1, ∞)`;
+Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous pricing",
+arXiv:1811.00763, Program (P1), constraint (C2), writes the same function as
+`p ln(p²/(p² - 1))` for `p ∈ (1, ∞)`. The extension to all real `x` is not in either source. -/
 theorem Rgap_eq_R : Rgap = AnonymousPricingConstant.R := by
   funext x
   by_cases hx : x = 0
@@ -83,10 +88,14 @@ theorem Rgap_eq_R : Rgap = AnonymousPricingConstant.R := by
     simp only [Rgap, AnonymousPricingConstant.R, h, Real.log_inv]; ring
 
 /-- **`dRgap` is the library's `RDeriv`.** `-log(1 - x⁻²) - 2/(x² - 1) =
-log(x²/(x² - 1)) - 2/(x² - 1)` at every real `x`, including `x = 0`, where both are `2`.
+log(x²/(x² - 1)) - 2/(x² - 1)` at every real `x`. This is an identity of total real expressions,
+with division by zero giving `0`, `log 0 = 0` and `log x = ln |x|` for `x ≠ 0`: at `x = 0` both
+sides are `2`, and at `x² = 1` both are `0`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-arXiv:1804.00480v2, Fact 1, part 1 (Appendix A.1). -/
+arXiv:1804.00480v2, Fact 1, part 1 (Appendix A.1): `R'(p) = p Q'(p) < 0` for `p ∈ (1, ∞)`. The
+source states the derivative only on that interval; the all-real identity of the two expressions
+is not in the source. -/
 theorem dRgap_eq_RDeriv : dRgap = AnonymousPricingConstant.RDeriv := by
   funext x
   by_cases hx : x = 0
@@ -113,7 +122,9 @@ lemma one_sub_inv_sq_pos {x : ℝ} (hx : 1 < x) : 0 < 1 - (x ^ 2)⁻¹ := by
 used for the limit of `R` at `∞`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-arXiv:1804.00480v2, Fact 1, part 2 (Appendix A.1, claim (c): `ln(1 + x) ≤ x`). -/
+arXiv:1804.00480v2, Fact 1, part 2 (Appendix A.1, claim (c): `ln(1 + x) ≤ x` for `x ≥ 0`). With
+`x = u/(1 - u)` the source's claim gives this bound for `0 ≤ u < 1`; the statement here holds for
+every `u < 1`. -/
 lemma neg_log_one_sub_le {u : ℝ} (hu1 : u < 1) : -log (1 - u) ≤ u / (1 - u) := by
   have h := Real.log_le_sub_one_of_pos (show 0 < 1 / (1 - u) by
     apply div_pos one_pos; linarith)

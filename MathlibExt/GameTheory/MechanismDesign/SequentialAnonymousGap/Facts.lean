@@ -17,8 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 # Facts 2 and 3 and the potential
 
 Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Appendix A.2, A.3 and C.5,
-for the functions `R = Rgap` and `Q` of `SequentialAnonymousGap.Constant`. All statements are weak
-inequalities, as in the source, and all are analytic estimates about `R` and `Q`: no pricing
+for the functions `R = Rgap` and `Q` of `SequentialAnonymousGap.Constant`. Facts 2 and 3 are weak
+inequalities. The results are analytic estimates about `R` and `Q`: no pricing
 mechanism, revenue or benchmark appears in this file.
 
 * Fact 2 (`fact_two`): for `1 < x ≤ y`, `(1 - 1/x)(e^{R x - R y} - 1) ≤ (R x - R y) - (Q x - Q y)`;
@@ -27,7 +27,7 @@ mechanism, revenue or benchmark appears in this file.
   writes them with the convention `R(∞) = Q(∞) = 0`; here they are limits, not values of `Rgap`
   and `Q` at a real point.
 
-The potential `Φ(y) = (y - 1)(1 - e^{-Q y}) + ∫_{(y, ∞)} (1 - e^{-Q})` (`potential`) is the
+For `y > 1`, `Φ(y) = (y - 1)(1 - e^{-Q y}) + ∫_{(y, ∞)} (1 - e^{-Q})` (`potential`) is the
 integrated-by-parts form of the source's improper Riemann–Stieltjes integral
 `∫_y^∞ (t - 1) d(e^{-Q t}) = ∫_y^∞ (t - 1)(-Q'(t)) e^{-Q t} dt`; that identity is not proved here,
 and the estimates of Lemma 4 are stated for `Φ` directly (`step_le_potential`,
@@ -71,8 +71,11 @@ end Monotone
 section Auxiliary
 
 /-- **The auxiliary function of Fact 2 is monotone.** For `x > 1`, `t ↦ (1 - 1/t) e^{R(t)}` is
-monotone on `[x, ∞)`. Its logarithm is the source's `g(t) = ln(1 - t⁻¹) - t ln(1 - t⁻²)`, whose
-derivative `-ln(1 - t⁻²) - 1/(t(t + 1))` is nonnegative.
+monotone on `[x, ∞)`.
+
+Remark, from the source's proof and not part of this statement: the logarithm of this function is
+the source's `g(t) = ln(1 - t⁻¹) - t ln(1 - t⁻²)`, and the source shows
+`g'(t) = -ln(1 - t⁻²) - 1/(t(t + 1)) ≥ 0`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 arXiv:1804.00480v2, Appendix A.2 (proof of Fact 2). -/
@@ -110,8 +113,11 @@ lemma monotoneOn_kfun {x : ℝ} (hx : 1 < x) :
     rw [e]; positivity
 
 /-- **The auxiliary function of Fact 3 is monotone.** For `x > 1`, `t ↦ t e^{Q(t) - R(t)}` is
-monotone on `[x, ∞)`: its derivative is `e^{Q - R}(1 + (t - 1)(-R'(t))) ≥ 0`. This is the
-source's `h`.
+monotone on `[x, ∞)`.
+
+Remark, from the source's proof and not part of this statement: this is the source's
+`h(t) = t e^{Q(t) - R(t)}`, and the source shows
+`h'(t) = e^{Q(t) - R(t)}(1 + (t - 1)(-R'(t))) ≥ 0`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 arXiv:1804.00480v2, Appendix A.3 (proof of Fact 3). -/
@@ -286,14 +292,25 @@ lemma gapIntegrand_le {t : ℝ} (ht : 2 ≤ t) : integrand t ≤ 2 * t ^ (-2 : �
     nlinarith
   linarith
 
-/-- **The potential.** `Φ(y) = (y - 1)(1 - e^{-Q(y)}) + ∫_{(y, ∞)} (1 - e^{-Q(t)}) dt`. For
-`y > 1` it is the integration-by-parts form of the source's `∫_y^∞ (t - 1) d(e^{-Q(t)})`, the
-expected excess `E[(W - 1) 1{W > y}]` of the continuum's virtual welfare `W` with
-`Pr[W ≤ t] = e^{-Q(t)}`; the identity with the Stieltjes integral is not proved here. It is a total
-function; for `y ≤ 1` it has no meaning in the source.
+/-- **The potential.** `Φ(y) = (y - 1)(1 - e^{-Q(y)}) + ∫_{(y, ∞)} (1 - e^{-Q(t)}) dt`, a total
+function of `y`. For `y > 1` it is the integration-by-parts form of the source's
+`∫_y^∞ (t - 1) d(e^{-Q(t)})`; that identity with the Stieltjes integral is not proved here.
+
+For the spectral instance with lowest price `vₙ > 1`, the virtual welfare `W` has distribution
+function `e^{-Q(t)}` for `t ≥ vₙ`, with the remaining mass `e^{-Q(vₙ)}` at `W = 1`. For
+`y ≥ vₙ`, `Φ(y)` represents `E[(W - 1) 1{W > y}]`, and `Φ(vₙ)` represents `E[(W - 1)₊]`.
+For `1 ≤ y < vₙ`, both the CDF and this truncated expectation are constant, unlike their
+analytic continuations on `(1, vₙ)`. If the lowest price is `1`, the endpoint CDF is given by
+the right limit `0` of `e^{-Q(t)}`, not by evaluating the total real expression at `1`.
+
+At `y = 1` the factor `y - 1` vanishes, so `Φ(1) = ∫_{(1, ∞)} (1 - e^{-Q}) = C* - 2` whatever the
+value of the total function `Q` at `1`. This is the full integral of the source's final upper
+bound, which writes it as `∫_1^∞ (x - 1)(-Q'(x)) e^{-Q(x)} dx`; that form has no boundary term
+at `1` in the limit, since `0 ≤ (x - 1)(1 - e^{-Q(x)}) ≤ x - 1` for `x > 1`. It is not the
+spectral expectation of an instance with `vₙ > 1`.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-arXiv:1804.00480v2, Section 3.2 (the spectral instance and Lemma 4). -/
+arXiv:1804.00480v2, Section 3.2 (the spectral instance after Lemma 4, and the final upper bound). -/
 noncomputable def potential (y : ℝ) : ℝ :=
   (y - 1) * integrand y + ∫ t in Ioi y, integrand t
 
@@ -315,8 +332,9 @@ lemma potential_sub {y' y : ℝ} (hy' : 1 < y') (hyy : y' ≤ y) :
   linarith
 
 /-- **The potential is at most `C* - 2`.** For `y > 1`, `Φ(y) ≤ ∫_{(1, ∞)} (1 - e^{-Q})`, which is
-`cStar - 2`. The source's step `∫_{vₙ}^∞ ≤ ∫_1^∞` (as `vₙ ≥ 1`) in the final display of the upper
-bound; here it uses that `Q` decreases, so `1 - e^{-Q}` is at least its value at `y` on `(1, y]`.
+`cStar - 2`. This is the source's step `∫_{vₙ}^∞ ≤ ∫_1^∞` (as `vₙ ≥ 1`) in the final display of
+the upper bound; the proof uses that `Q` decreases, so `1 - e^{-Q}` is at least its value at `y`
+on `(1, y]`. At `y = 1` equality holds, as the factor `y - 1` vanishes.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 arXiv:1804.00480v2, Section 3.2, the display after Lemma 4. -/
