@@ -9,11 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import Mathlib.Analysis.Matrix.Normed
 
 /-! Tests for Hurwitz matrices and nonsingular M-matrices: positive scalar matrices are
 nonsingular M-matrices (non-vacuity witness), their inverses are nonnegative, a matrix with a
-positive off-diagonal entry is not a Z-matrix, and the Collatz–Wielandt bound for a
-permutation matrix. -/
+positive off-diagonal entry is not a Z-matrix, the Neumann series of `(1 / 2) • 1` and of a
+nilpotent matrix of norm `2`, and the Collatz–Wielandt bound for a permutation matrix. -/
 
 open Matrix
 
@@ -61,6 +62,65 @@ example (i j : Fin 2) : 0 ≤ (1 - (0 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹ i j :=
   rw [Matrix.map_zero _ (map_zero _), spectralRadius, quasispectrum_eq_spectrum_union_zero,
     spectrum.zero_eq]
   simp
+
+/-- **Neumann series.** `(1 / 2) • 1` has spectral radius `1 / 2 < 1`, so `∑ n, ((1 / 2) • 1)ⁿ`
+converges to `(1 - (1 / 2) • 1)⁻¹ = 2 • 1`. -/
+example : HasSum (fun n : ℕ => ((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) ^ n)
+    ((2 : ℝ) • 1) := by
+  have hρ : spectralRadius ℂ (((1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).map
+      (algebraMap ℝ ℂ)) < 1 := by
+    rw [spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum_smul_one, iSup_union,
+      iSup_singleton, iSup_singleton, nnNorm_zero, ENNReal.coe_zero, max_eq_left zero_le]
+    have : ‖((1 / 2 : ℝ) : ℂ)‖₊ = 1 / 2 := by
+      ext
+      simp
+    rw [this]
+    norm_num
+  have hinv : (1 - (1 / 2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ))⁻¹ = (2 : ℝ) • 1 := by
+    refine inv_eq_right_inv ?_
+    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.one_mul, smul_smul]
+    norm_num [two_smul]
+  rw [← hinv]
+  exact hasSum_pow_of_spectralRadius_lt_one hρ
+
+/-- The nilpotent matrix `!![0, 2; 0, 0]` has spectral radius `0`: its only complex eigenvalue
+is `0`. -/
+private theorem spectralRadius_nilpotent :
+    spectralRadius ℂ ((!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ).map (algebraMap ℝ ℂ)) = 0 := by
+  have hspec : ∀ x ∈ spectrum ℂ ((!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ).map
+      (algebraMap ℝ ℂ)), x = 0 := by
+    intro x hx
+    by_contra h0
+    apply hx
+    have hx2 : algebraMap ℂ (Matrix (Fin 2) (Fin 2) ℂ) x -
+        (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ).map (algebraMap ℝ ℂ) = !![x, -2; 0, x] := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [algebraMap_matrix_apply]
+    rw [spectrum.mem_resolventSet_iff, hx2, isUnit_iff_isUnit_det, isUnit_iff_ne_zero,
+      det_fin_two_of]
+    simpa using h0
+  refine le_antisymm (iSup₂_le fun k hk => ?_) zero_le
+  rw [quasispectrum_eq_spectrum_union_zero] at hk
+  rcases hk with hk | hk
+  · simp [hspec k hk]
+  · simp [Set.mem_singleton_iff.1 hk]
+
+open scoped Matrix.Norms.Operator in
+/-- **Spectral radius, not norm.** `K = !![0, 2; 0, 0]` has spectral radius `0 < 1`, so its
+Neumann series converges, to `(1 - K)⁻¹ = 1 + K`, although `‖K‖ ≥ 2` in the induced infinity
+operator norm (the maximum absolute row sum): the geometric-series results that need `‖K‖ < 1`
+do not apply to it in that norm. -/
+example : HasSum (fun n : ℕ => (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) ^ n)
+      (1 + !![0, 2; 0, 0]) ∧
+    2 ≤ ‖(!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ)‖ := by
+  have hinv : (1 - (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ))⁻¹ = 1 + !![0, 2; 0, 0] := by
+    refine inv_eq_right_inv ?_
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
+  have hnorm := Matrix.norm_apply_le_linfty_opNorm (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) 0 1
+  refine ⟨?_, by simpa using hnorm⟩
+  rw [← hinv]
+  exact hasSum_pow_of_spectralRadius_lt_one (by rw [spectralRadius_nilpotent]; exact zero_lt_one)
 
 /-- **Collatz–Wielandt.** The swap matrix fixes `(1, 1)`, so its spectral radius is `≥ 1`. -/
 example : ENNReal.ofReal 1 ≤

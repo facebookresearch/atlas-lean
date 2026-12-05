@@ -16,6 +16,7 @@ Journal on Computing 11 (1982), 676-686, doi:10.1137/0211056.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
@@ -57,15 +58,20 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `gridGraphHamiltonianCircuitDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `gridGraphHamiltonianCircuitDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
 /-- An instance: the points of `V`, each a pair of integer coordinates, each coordinate an
-integer `a - b` given as the pair `(a, b)`. -/
+integer `a - b` given as the pair `(a, b)`. The raw type is any list of such pairs: a site may be
+listed more than once, also through different pairs for the same integer (`(1, 0)` and `(2, 1)`
+both give `1`); `WellFormed` asks the listed sites to be pairwise distinct, so that the list
+enumerates the set `V`. -/
 abbrev GridGraphHamiltonianCircuitInstance := List ((ℕ × ℕ) × (ℕ × ℕ))
 
 /-- The site of `ℤ²` encoded by a pair of coordinate pairs. -/
@@ -81,15 +87,19 @@ instance (x y : StatMech.Lattice.Site 2) :
 def WellFormed (i : GridGraphHamiltonianCircuitInstance) : Prop :=
   (i.map site).Nodup
 
-/-- The edges of the grid graph: the pairs `(u, v)` with `u < v < |V|` whose sites are adjacent
-in the infinite grid `hypercubicLattice 2`. -/
+/-- The edges of the grid graph: the pairs `(u, v)` of list positions with `u < v` below the length
+of the list (`|V|` under `WellFormed`) whose sites are adjacent in the infinite grid
+`hypercubicLattice 2`. -/
 def gridEdges (i : GridGraphHamiltonianCircuitInstance) : List (ℕ × ℕ) :=
   (List.range i.length).flatMap fun u =>
     ((List.range i.length).filter fun v =>
       decide (u < v ∧ (StatMech.Lattice.hypercubicLattice 2).Adj (site (i.getD u ((0, 0), (0, 0))))
         (site (i.getD v ((0, 0), (0, 0)))))).map fun v => (u, v)
 
-/-- The grid graph as a HAMILTONIAN CIRCUIT instance: `|V|` vertices and the grid edges. -/
+/-- The grid graph as a HAMILTONIAN CIRCUIT instance: one vertex per entry of the list and the
+grid edges. The vertex count is the length of the list, so a repeated site counts once per
+occurrence (its copies are distinct vertices, not adjacent to each other); under `WellFormed`
+the count is `|V|`. -/
 def toHamiltonianInstance (i : GridGraphHamiltonianCircuitInstance) :
     HamiltonianCycleUndirectedInstance :=
   (i.length, gridEdges i)
@@ -103,12 +113,17 @@ noncomputable def gridGraphHamiltonianCircuitDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT IN GRID GRAPHS is NP-complete.** Source: Itai, Papadimitriou and
-Szwarcfiter (1982). -/
-public theorem_wanted gridGraphHamiltonianCircuit_npComplete :
-    gridGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L gridGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT IN GRID GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted gridGraphHamiltonianCircuit_mem_NP :
+    gridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT IN GRID GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Itai, Papadimitriou and Szwarcfiter (1982). -/
+public theorem_wanted satDec_polyManyOneRed_gridGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec gridGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianCircuit

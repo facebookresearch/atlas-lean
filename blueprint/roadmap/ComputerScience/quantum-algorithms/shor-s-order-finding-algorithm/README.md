@@ -4,9 +4,14 @@ Shor's algorithm finds the multiplicative order $r$ of $x$ modulo $n$. It prepar
 
 - [Uniqueness of the fraction recovered in Shor's algorithm](eq-of-abs-sub-le-of-lt.md)
 - [Continued fractions recover the fraction in Shor's algorithm](exists-convergent-eq-of-abs-sub-le.md)
+- [Shor's state before the Fourier transform](period-state.md)
+- [Shor's state after the Fourier transform](transformed-state.md)
+- [Probability of a measurement outcome](outcome-prob.md)
+- [Reduced amplitude of an outcome](reduced-amp.md)
 
 ## Related topics
 
 - [Shor's reduction of factoring to order finding](../shor-s-reduction-of-factoring-to-order-finding/README.md): the order found here gives a factor of $n$ by the $\gcd(x^{r/2} - 1, n)$ step.
 - [Continued fractions and expansions of reals](../../../NumberTheory/continued-fractions-expansions/README.md): the convergents that the post-processing searches.
 - [Quantum Fourier transform](../../../QuantumInformation/quantum-operations/quantum-fourier-transform/README.md): the unitary $A_q$ applied before the measurement.
+- [Fourier transforms, block encodings and error budgets](fourier-transforms-block-encodings-and-error-budgets/README.md)

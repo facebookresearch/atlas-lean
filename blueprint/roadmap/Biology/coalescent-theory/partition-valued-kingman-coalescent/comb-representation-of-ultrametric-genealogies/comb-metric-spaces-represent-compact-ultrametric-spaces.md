@@ -22,12 +22,12 @@ In genealogical terms, an ultrametric space is the set of leaves of a dated tree
 
 ## Depends on
 
-- [Ultrametric on taxa](../../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/is-ultrametric.md)
+- [Ultrametric on taxa](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric.md)
 - [Kingman's coalescent on the natural numbers](../kingman-coalescent-on-n-as-a-time-indexed-cadlag.md)
 
 ## Proof depends on
 
-- [Ultrametrics are dated tree metrics](../../../phylogenetics/splits-compatibility-ultrametrics-and-upgma/is-ultrametric-iff-is-dated-tree-metric.md)
+- [Ultrametrics are dated tree metrics](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric-iff-is-dated-tree-metric.md)
 
 ## Expansion
 

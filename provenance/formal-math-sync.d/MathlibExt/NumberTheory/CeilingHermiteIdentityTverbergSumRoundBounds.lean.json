@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CeilingHermiteIdentityTverbergSumRoundBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f1711c3dd86391b4001f2b8f73a6243f10ec62a28b4ba7fbf9bc8c4315e4bdd3", "rationale": "Move the statement and docstring of tverbergSum_roundDown_bounds from WantedExt/NumberTheory/CeilingHermiteIdentityWanted.lean and prove the bounds by reflection and periodicity. Also: Prove the two-coordinate half-up partial-sum bound and its sharpness. Also: Move and prove tverbergTailSum_roundDown_two_bounds by reflection and the complementary half-up prefix."}
+  ]
+}
