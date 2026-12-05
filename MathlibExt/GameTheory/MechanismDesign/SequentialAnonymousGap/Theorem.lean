@@ -16,9 +16,12 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Upper
 # Theorem 1, upper bound: `SPM ≤ C* · AP`
 
 Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Theorem 1 (upper-bound
-part). For independent regular buyers (raw concavity of each revenue curve on `(0, 1]`), any
-sequential posted-price mechanism (any duplicate-free order and nonnegative prices) earns at
-most `C* = 2 + ∫₁^∞ (1 - e^{-Q})` times any bound on the anonymous-price revenue.
+part). For independent regular buyers (raw concavity of each revenue curve on `(0, 1]`), the
+revenue formula `seqRevenue` of any sequential posted-price mechanism (any duplicate-free order
+and nonnegative prices) is at most `C* = 2 + ∫₁^∞ (1 - e^{-Q})` times any bound on the anonymous
+revenue formula over nonnegative prices. The identity of these formulas with the expected
+receipts of the library mechanisms is proved in a later companion module on the library
+benchmarks.
 -/
 
 open MeasureTheory Set Filter Real Topology
@@ -38,7 +41,7 @@ lemma one_sub_inv_sq_le_of_equalRevenue {x P : ℝ} (hx : 1 < x)
   linarith
 
 /-- **Theorem 1, upper bound, triangular form.** A finite list of triangular buyers whose
-anonymous revenue is at most `1` at every positive price has sequential revenue at most `C*`,
+anonymous revenue is at most `1` at every positive price has `seqRevenueList` at most `C*`,
 whatever the order. -/
 theorem triangular_seqRevenue_le {L : List (ℝ × ℝ)} (hL : Valid L)
     (hfeas : ∀ x, 0 < x → triAP L x ≤ 1) : seqRevenueList L ≤ cStar := by
@@ -81,8 +84,9 @@ theorem triangular_seqRevenue_le_mul {L : List (ℝ × ℝ)} (hL : Valid L) {A :
   rw [seqRevenueList_scale hA, div_le_iff₀ hA] at h
   exact h
 
-/-- **Theorem 1, upper bound.** For independent regular buyers, every sequential posted-price
-mechanism earns at most `C*` times any upper bound `A` on the anonymous-price revenue. -/
+/-- **Theorem 1, upper bound.** For independent regular buyers, the revenue formula `seqRevenue`
+of every sequential posted-price mechanism (duplicate-free order, nonnegative prices) is at most
+`C*` times any upper bound `A` on `anonymousRevenue` at nonnegative prices. -/
 theorem seqRevenue_le_sharpConstant_mul {ι : Type*} [Fintype ι] {μ : ι → Measure ℝ}
     (hμ : ∀ i, IsRegularLaw (μ i)) {order : List ι} (hnd : order.Nodup) {price : ι → ℝ}
     (hp : ∀ i, 0 ≤ price i) {A : ℝ} (hA : 0 ≤ A)

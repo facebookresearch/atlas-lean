@@ -18,8 +18,10 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Reduc
 Laws of nonnegative values built as images of the uniform law on `(0, 1]`:
 
 * `equalRevenueLaw`: the value `u⁻¹ - 1`, with `Pr[b ≥ p] = 1 / (1 + p)` for `p ≥ 0`. This is
-  the law written `TRI(∞)` by Jin, Lu, Tang and Xiao; it is a genuine probability law with
-  unbounded support, no value is infinite.
+  the limiting triangular law written `TRI(∞)` by Jin, Lu, Tang and Xiao, the limit of
+  `TRI(N, 1/N)`; it is a genuine probability law with unbounded support, no value is infinite.
+  Despite the name it is not the classical equal-revenue (Pareto) law on `[1, ∞)`: it earns
+  `p / (1 + p) < 1` at every nonnegative price `p`.
 * `cappedLaw c v`: the value `min v (c (u⁻¹ - 1))`, with `Pr[b ≥ p] = c / (c + p)` on `(0, v]`.
   For `0 < v`, `0 < q < 1` and `c = vq/(1-q)` it is the triangular law `TRI(v, q)` of Alaei
   et al. (2019); `triLaw v q` is this formula, totalized arbitrarily outside that range.
@@ -40,7 +42,8 @@ instance : IsProbabilityMeasure unitLaw := by
   constructor
   simp [unitLaw, Real.volume_Ioc]
 
-/-- The equal-revenue law: value `u⁻¹ - 1` for `u` uniform on `(0, 1]`. -/
+/-- The limiting triangular law `TRI(∞)`: value `u⁻¹ - 1` for `u` uniform on `(0, 1]`, with CDF
+`x ↦ x / (x + 1)` on `[0, ∞)`. -/
 noncomputable def equalRevenueLaw : Measure ℝ := unitLaw.map fun u => u⁻¹ - 1
 
 /-- The capped law: value `min v (c (u⁻¹ - 1))` for `u` uniform on `(0, 1]`. -/

@@ -27,8 +27,9 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Trian
 
 For independent regular buyers of one item, the supremum of the ratio between the revenue of
 the best sequential posted-price mechanism and the best anonymous price is
-`C* = 2 + ∫₁^∞ (1 - e^{-Q(x)}) dx ≈ 2.62`.
-See `isLUB_sequentialAnonymousRatios`, and `isLUB_benchmarkRatios` in `Canonical.lean` for the
-library benchmarks. Source: Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*,
-SIAM J. Comput., author version arXiv:1804.00480v2, §3.
+`C* = 2 + ∫₁^∞ (1 - e^{-Q(x)}) dx ≈ 2.62`. Here `isLUB_sequentialAnonymousRatios` states this
+for the revenue formulas `seqRevenue` and `anonymousRevenue`; a later companion module on the
+library benchmarks states it for the expected receipts of the library mechanisms
+(`isLUB_benchmarkRatios`). Source: Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple
+mechanisms*, SIAM J. Comput., author version arXiv:1804.00480v2, §3.
 -/
