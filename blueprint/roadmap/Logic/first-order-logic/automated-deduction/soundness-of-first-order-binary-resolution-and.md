@@ -5,11 +5,11 @@ Let $C_1 \vee L_1$ and $C_2 \vee \neg L_2$ be first-order clauses with no variab
 ## Depends on
 
 - [Most general unifier](../first-order-unification/is-mgu.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Proof depends on
 
-- [Unification returns a most general unifier](../first-order-unification/is-mgu-unify.md)
+None.
 
 ## Sources
 
