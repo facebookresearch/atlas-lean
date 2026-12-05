@@ -28,13 +28,15 @@ open Set
 
 namespace MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
 
-/-- The paper's potential of a left CDF at a positive price. -/
+/-- The potential `log(1 + p (1 - F(p)) / F(p))` of a left CDF `F` at a price `p`, from Lemma 5 of
+Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763. Lean's `x / 0 = 0` makes it `0` where `F(p) = 0`. -/
 noncomputable def pricingPotential (F : ℝ → ℝ) (p : ℝ) : ℝ :=
   Real.log (1 + p * ((1 - F p) / F p))
 
-/-- The normalized affine high-quantile segment makes potential constant up to the
-monopoly price. `r (1 - F p) = p * (1 - F p)` is the CDF/quantile correspondence at the
-price considered; `q` is the monopoly quantile. -/
+/-- If `F(p) > 0`, the quantile `1 - F(p)` lies in `[q, 1]`, `r(1 - F(p)) = p (1 - F(p))`, and
+`r(z) = (v q / (1 - q)) (1 - z)` on `[q, 1]`, then the potential at `p` is
+`log(1 + v q / (1 - q))`. In Lemma 5 this is the constant part below the monopoly price, where
+`q` is the monopoly quantile and the normalized curve is the affine segment of Lemma 2.2. -/
 theorem pricingPotential_eq_of_affine_segment {F r : ℝ → ℝ} {v q p : ℝ}
     (hF : 0 < F p) (hqp : q ≤ 1 - F p)
     (hqr : r (1 - F p) = p * (1 - F p))
@@ -45,9 +47,10 @@ theorem pricingPotential_eq_of_affine_segment {F r : ℝ → ℝ} {v q p : ℝ}
   unfold pricingPotential
   rw [← mul_div_assoc, (div_eq_iff hF.ne').2 hr]
 
-/-- Lemma 5 upper segment, in quantile coordinates. `S` can be `[v,u]` or `[v,∞)`;
-strict increase of the CDF on `S` and the increasing left branch of the normalized
-revenue curve imply strict decrease of the potential. -/
+/-- Let `v > 0`, `S ⊆ [v, ∞)`, `q < 1`, `F` strictly increasing on `S`, and `r` nondecreasing on
+`[0, q]`. If, at every `p ∈ S`, the quantile `1 - F(p)` lies in `[0, q]` and
+`r(1 - F(p)) = p (1 - F(p))`, then the potential is strictly decreasing on `S`. In Lemma 5, `S`
+is `[v, u]` or `[v, ∞)`. -/
 theorem strictAntiOn_pricingPotential_of_monotone_segment {F r : ℝ → ℝ} {S : Set ℝ}
     {v q : ℝ} (hv : 0 < v) (hq : q < 1) (hS : S ⊆ Ici v)
     (hF : StrictMonoOn F S) (hquant : ∀ p ∈ S, 1 - F p ∈ Icc 0 q)
