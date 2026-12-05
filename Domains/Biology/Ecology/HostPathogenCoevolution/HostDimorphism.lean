@@ -74,9 +74,9 @@ namespace Params
 
 variable (P : Params)
 
-/-- **Endemic density of the first host strain.** In the two-host model with host resistances
-`x₁₁`, `x₁₂` and pathogen virulence `x₂`, the density `S₁* = d₁ / (m₁ (β₁ - β₂)²)` with
-`d₁ = m₁ (b₂ + α) (β₁ - β₂) - (b₂ - m₀) β₁ β₂ + (b₁ - m₀) β₂²`, where `bᵢ = b(x₁ᵢ)`,
+/-- **Endemic density of the first host strain in the two-host model.** In the two-host model with
+host resistances `x₁₁`, `x₁₂` and pathogen virulence `x₂`, the density `S₁* = d₁ / (m₁ (β₁ - β₂)²)`
+with `d₁ = m₁ (b₂ + α) (β₁ - β₂) - (b₂ - m₀) β₁ β₂ + (b₁ - m₀) β₂²`, where `bᵢ = b(x₁ᵢ)`,
 `βᵢ = β(x₁ᵢ - x₂)` and `α = α(x₂)`, with a quotient by `0` read as `0`.
 
 Yang, Ma and Zu's version: the same formula, under condition (20).
@@ -88,9 +88,9 @@ noncomputable def twoHostS₁ (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
       (P.b x₁₁ - P.m₀) * P.β (x₁₂ - x₂) ^ 2) /
     (P.m₁ * (P.β (x₁₁ - x₂) - P.β (x₁₂ - x₂)) ^ 2)
 
-/-- **Endemic density of the second host strain.** In the two-host model with host resistances
-`x₁₁`, `x₁₂` and pathogen virulence `x₂`, the density `S₂* = d₂ / (m₁ (β₁ - β₂)²)` with
-`d₂ = -m₁ (b₁ + α) (β₁ - β₂) - (b₁ - m₀) β₁ β₂ + (b₂ - m₀) β₁²`, where `bᵢ = b(x₁ᵢ)`,
+/-- **Endemic density of the second host strain in the two-host model.** In the two-host model with
+host resistances `x₁₁`, `x₁₂` and pathogen virulence `x₂`, the density `S₂* = d₂ / (m₁ (β₁ - β₂)²)`
+with `d₂ = -m₁ (b₁ + α) (β₁ - β₂) - (b₁ - m₀) β₁ β₂ + (b₂ - m₀) β₁²`, where `bᵢ = b(x₁ᵢ)`,
 `βᵢ = β(x₁ᵢ - x₂)` and `α = α(x₂)`, with a quotient by `0` read as `0`.
 
 Yang, Ma and Zu's version: the same formula, under condition (20).
@@ -102,8 +102,8 @@ noncomputable def twoHostS₂ (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
       (P.b x₁₂ - P.m₀) * P.β (x₁₁ - x₂) ^ 2) /
     (P.m₁ * (P.β (x₁₁ - x₂) - P.β (x₁₂ - x₂)) ^ 2)
 
-/-- **Endemic infected density of the two-host model.** In the two-host model with host
-resistances `x₁₁`, `x₁₂` and pathogen virulence `x₂`, the density
+/-- **Endemic infected density of the two-host model.** In the two-host model with host resistances
+`x₁₁`, `x₁₂` and pathogen virulence `x₂`, the density
 `I* = (b(x₁₁) - b(x₁₂)) / (β(x₁₁ - x₂) - β(x₁₂ - x₂))`, with a quotient by `0` read as `0`.
 
 Yang, Ma and Zu's version: the same formula, under condition (20).
@@ -114,18 +114,17 @@ noncomputable def twoHostI (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
 
 /-- **Invasion fitness of a mutant host in the two-host community.** The per-capita growth rate
 `h₁(y₁; x₁₁, x₁₂, x₂) = b(y₁) - β(y₁ - x₂) I* - m(S₁* + S₂* + I*)` of a rare mutant host with
-resistance `y₁` in the resident two-host community at `(S₁*, S₂*, I*)`, with
-`m(N) = m₀ + m₁ N`.
+resistance `y₁` in the resident two-host community at `(S₁*, S₂*, I*)`, with `m(N) = m₀ + m₁ N`.
 
 Source: Yang, Ma and Zu (2022), equation (22). -/
 noncomputable def twoHostHostFitness (y₁ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   P.b y₁ - P.β (y₁ - x₂) * P.twoHostI x₁₁ x₁₂ x₂ -
     P.mortality (P.twoHostS₁ x₁₁ x₁₂ x₂ + P.twoHostS₂ x₁₁ x₁₂ x₂ + P.twoHostI x₁₁ x₁₂ x₂)
 
-/-- **Invasion fitness of a mutant pathogen in the two-host community.** The per-capita growth
-rate `h₂(y₂; x₁₁, x₁₂, x₂) = β(x₁₁ - y₂) S₁* + β(x₁₂ - y₂) S₂* - α(y₂) - m(S₁* + S₂* + I*)` of a
-rare mutant pathogen with virulence `y₂` in the resident two-host community at
-`(S₁*, S₂*, I*)`, with `m(N) = m₀ + m₁ N`.
+/-- **Invasion fitness of a mutant pathogen in the two-host community.** The per-capita growth rate
+`h₂(y₂; x₁₁, x₁₂, x₂) = β(x₁₁ - y₂) S₁* + β(x₁₂ - y₂) S₂* - α(y₂) - m(S₁* + S₂* + I*)` of a rare
+mutant pathogen with virulence `y₂` in the resident two-host community at `(S₁*, S₂*, I*)`, with
+`m(N) = m₀ + m₁ N`.
 
 Source: Yang, Ma and Zu (2022), equation (23). -/
 noncomputable def twoHostPathogenFitness (y₂ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
@@ -133,10 +132,13 @@ noncomputable def twoHostPathogenFitness (y₂ x₁₁ x₁₂ x₂ : ℝ) : ℝ
     P.mortality (P.twoHostS₁ x₁₁ x₁₂ x₂ + P.twoHostS₂ x₁₁ x₁₂ x₂ + P.twoHostI x₁₁ x₁₂ x₂)
 
 /-- **Canonical equation of the two-host community.** The vector field
-`(½ μ₀ σ₀² S₁* g₁₁, ½ μ₁ σ₁² S₂* g₁₂, ½ μ₂ σ₂² I* g₂)` at the traits `x = (x₁₁, x₁₂, x₂)`, with
-mutation probabilities `μᵢ`, mutational variances `σᵢ²` and selection gradients
-`g₁ᵢ = ∂h₁/∂y₁` at `y₁ = x₁ᵢ` and `g₂ = ∂h₂/∂y₂` at `y₂ = x₂` (a derivative that does not exist
-is read as `0`).
+`(½ μ₀ σ₀² S₁* g₁₁, ½ μ₁ σ₁² S₂* g₁₂, ½ μ₂ σ₂² I* g₂)` at the traits `x = (x₁₁, x₁₂, x₂)`, for real
+parameters `μ = (μ₀, μ₁, μ₂)` and `σ = (σ₀, σ₁, σ₂)`, with the selection gradients `g₁ᵢ = ∂h₁/∂y₁`
+at `y₁ = x₁ᵢ` and `g₂ = ∂h₂/∂y₂` at `y₂ = x₂` (a derivative that does not exist is read as `0`).
+
+Yang, Ma and Zu's version: `μ₀, μ₁, μ₂` are the probabilities `μ₁₁, μ₁₂, μ₂` that a birth is a
+mutant and `σ₀², σ₁², σ₂²` the variances `σ₁₁², σ₁₂², σ₂²` of the mutational effects, for the
+two host strains and the pathogen.
 
 Source: Yang, Ma and Zu (2022), equations (24)–(25). -/
 noncomputable def twoHostCanonicalField (μ σ : Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
@@ -147,9 +149,9 @@ noncomputable def twoHostCanonicalField (μ σ : Fin 3 → ℝ) (x : Fin 3 → �
     1 / 2 * μ 2 * σ 2 ^ 2 * P.twoHostI (x 0) (x 1) (x 2) *
       deriv (fun y => P.twoHostPathogenFitness y (x 0) (x 1) (x 2)) (x 2)]
 
-/-- **Jacobian of the canonical equation of the two-host community.** The matrix of the
-Fréchet derivative of `Params.twoHostCanonicalField` at the traits `x` (the zero matrix where
-the field is not differentiable).
+/-- **Jacobian of the canonical equation of the two-host community.** The matrix of the Fréchet
+derivative of `Params.twoHostCanonicalField` at the traits `x` (the zero matrix where the field is
+not differentiable).
 
 Source: Yang, Ma and Zu (2022), §3.4. -/
 noncomputable def twoHostCanonicalJacobian (μ σ : Fin 3 → ℝ) (x : Fin 3 → ℝ) :
@@ -419,13 +421,13 @@ private theorem neg_near_of_deriv_deriv_neg {f : ℝ → ℝ} {x : ℝ} (hc : Co
   have := hball (by rwa [Real.dist_eq]) (by simpa using hne)
   rwa [h0] at this
 
-/-- **Continuously stable strategy after host branching.** Let `m₀, m₁ > 0`, let `b` be twice
+/-- **Continuously stable strategy of the two-host community.** Let `m₀, m₁ > 0`, let `b` be twice
 continuously differentiable near `x₁₁` and `x₁₂`, `α` near `x₂` and `β` near `x₁₁ - x₂` and
-`x₁₂ - x₂`, with `β(x₁₁ - x₂) ≠ β(x₁₂ - x₂)`, and let `(x₁₁, x₁₂, x₂)` be a singular strategy of
-the canonical equation of the two-host community, `g₁₁ = g₁₂ = g₂ = 0`. If it is convergence
-stable, the Jacobian `J` of the canonical equation there being Hurwitz, and
-`b''(x₁ᵢ) - β''(x₁ᵢ - x₂) I* < 0` for `i = 1, 2` and
-`β''(x₁₁ - x₂) S₁* + β''(x₁₂ - x₂) S₂* - α''(x₂) < 0`, then it is continuously stable:
+`x₁₂ - x₂`, with `β(x₁₁ - x₂) ≠ β(x₁₂ - x₂)`, and let `(x₁₁, x₁₂, x₂)` be a singular strategy of the
+canonical equation of the two-host community, `g₁₁ = g₁₂ = g₂ = 0`. If it is convergence stable, the
+Jacobian `J` of the canonical equation there being Hurwitz, and `b''(x₁ᵢ) - β''(x₁ᵢ - x₂) I* < 0`
+for `i = 1, 2` and `β''(x₁₁ - x₂) S₁* + β''(x₁₂ - x₂) S₂* - α''(x₂) < 0`, then it is continuously
+stable:
 
 * there are `δ, C, κ > 0` such that from every initial trait vector within `δ` of
   `(x₁₁, x₁₂, x₂)` the canonical equation has a solution on `[0, ∞)`, and every such solution

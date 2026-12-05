@@ -1206,11 +1206,11 @@ namespace Params
 variable (P : Params)
 
 /-- **Solutions of the two-host model.** Host strains with resistances `x₁₁` and `x₁₂` and
-susceptible densities `S₁`, `S₂`, and one pathogen with virulence `x₂` and infected density
-`I`, with `N = S₁ + S₂ + I` and `m(N) = m₀ + m₁ N`, satisfy
-`S₁' = b(x₁₁) S₁ - β(x₁₁ - x₂) S₁ I - m(N) S₁`, `S₂' = b(x₁₂) S₂ - β(x₁₂ - x₂) S₂ I - m(N) S₂`
-and `I' = β(x₁₁ - x₂) S₁ I + β(x₁₂ - x₂) S₂ I - α(x₂) I - m(N) I` at every `t ≥ 0`; the
-derivative at `t = 0` is two-sided.
+susceptible densities `S₁`, `S₂`, and one pathogen with virulence `x₂` and infected density `I`,
+with `N = S₁ + S₂ + I` and `m(N) = m₀ + m₁ N`, satisfy
+`S₁' = b(x₁₁) S₁ - β(x₁₁ - x₂) S₁ I - m(N) S₁`, `S₂' = b(x₁₂) S₂ - β(x₁₂ - x₂) S₂ I - m(N) S₂` and
+`I' = β(x₁₁ - x₂) S₁ I + β(x₁₂ - x₂) S₂ I - α(x₂) I - m(N) I` at every `t ≥ 0`; the derivative at
+`t = 0` is two-sided.
 
 Source: Yang, Ma and Zu (2022), models (19) and (35). -/
 structure IsSolutionTwoHosts (x₁₁ x₁₂ x₂ : ℝ) (S₁ S₂ I : ℝ → ℝ) : Prop where
@@ -1235,11 +1235,11 @@ private theorem IsSolutionTwoHosts.isSol {x₁₁ x₁₂ x₂ : ℝ} {S₁ S₂
 
 /-- **Global stability of the two-host endemic equilibrium.** Let `m₀, m₁ > 0`, and at host
 resistances `x₁₁, x₁₂` and pathogen virulence `x₂` let `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0` with
-`β(x₁₁ - x₂) ≠ β(x₁₂ - x₂)`. If `(S₁*, S₂*, I*)` is an
-equilibrium of the two-host model with `S₁*, S₂*, I* > 0`, then it is Lyapunov stable relative to
-the open positive orthant (for every `ε > 0` there is `δ > 0` such that every solution with
-`S₁(0), S₂(0), I(0) > 0` within distance `δ` of it stays within distance `ε` of it for all
-`t ≥ 0`, in the maximum norm), and every solution with `S₁(0), S₂(0), I(0) > 0` converges to it.
+`β(x₁₁ - x₂) ≠ β(x₁₂ - x₂)`. If `(S₁*, S₂*, I*)` is an equilibrium of the two-host model with
+`S₁*, S₂*, I* > 0`, then it is Lyapunov stable relative to the open positive orthant (for every
+`ε > 0` there is `δ > 0` such that every solution with `S₁(0), S₂(0), I(0) > 0` within distance `δ`
+of it stays within distance `ε` of it for all `t ≥ 0`, in the maximum norm), and every solution with
+`S₁(0), S₂(0), I(0) > 0` converges to it.
 
 Yang, Ma and Zu's version (Proposition 3): under condition (20), which makes the equilibrium
 (21) positive, it is globally asymptotically stable, for positive rates.
@@ -1315,13 +1315,13 @@ theorem mutantHost_globallyAsymptoticallyStable {x₁ y₁ x₂ : ℝ} (hb : 0 <
     fun S₁ S₂ I h hS₁0 hS₂0 hI0 =>
       boundary_tendsto h.isSol hm₁ ha hc e₂ e₃ hf' hS₁0 hS₂0 hI0 hβ.ne'⟩
 
-/-- **Invasion implies substitution for host mutants.** Let `m₀, m₁ > 0`, let `b`, `α` and `β`
-be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with `b(x₁), α(x₂), β(x₁ - x₂) > 0`
-and `R₀(x₁, x₂) > 1`, and let the resident host resistance `x₁` not be singular,
-`g₁(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant host with `0 < |y₁ - x₁| < δ`
-that can invade, `f₁(y₁; x₁, x₂) > 0`, replaces the resident: `R₀(y₁, x₂) > 1`, the resident
-cannot invade the mutant's community, `f₁(x₁; y₁, x₂) < 0`, and in the two-host model with
-strains `x₁` and `y₁` the mutant-only equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov
+/-- **Invasion implies substitution for host mutants in the host–pathogen model.** Let `m₀, m₁ > 0`,
+let `b`, `α` and `β` be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with
+`b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident host resistance `x₁` not
+be singular, `g₁(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant host with
+`0 < |y₁ - x₁| < δ` that can invade, `f₁(y₁; x₁, x₂) > 0`, replaces the resident: `R₀(y₁, x₂) > 1`,
+the resident cannot invade the mutant's community, `f₁(x₁; y₁, x₂) < 0`, and in the two-host model
+with strains `x₁` and `y₁` the mutant-only equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov
 stable relative to `{S₁ ≥ 0, S₂ > 0, I > 0}` and attracts every solution with `S₁(0) ≥ 0`,
 `S₂(0) > 0` and `I(0) > 0`.
 
@@ -1376,13 +1376,12 @@ theorem hostInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x
     exact absurd hprod (not_lt.2 this)
   exact ⟨hRy, hf, mutantHost_globallyAsymptoticallyStable hby hα0 hβy hRy hf⟩
 
-/-- **Solutions of the two-pathogen model.** One host with resistance `x₁` and susceptible
-density `S`, and pathogen strains with virulences `x₂₁` and `x₂₂` and infected densities `I₁`,
-`I₂`, with `N = S + I₁ + I₂` and `m(N) = m₀ + m₁ N`, satisfy
+/-- **Solutions of the two-pathogen model.** One host with resistance `x₁` and susceptible density
+`S`, and pathogen strains with virulences `x₂₁` and `x₂₂` and infected densities `I₁`, `I₂`, with
+`N = S + I₁ + I₂` and `m(N) = m₀ + m₁ N`, satisfy
 `S' = b(x₁) S - β(x₁ - x₂₁) S I₁ - β(x₁ - x₂₂) S I₂ - m(N) S`,
-`I₁' = β(x₁ - x₂₁) S I₁ - α(x₂₁) I₁ - m(N) I₁` and
-`I₂' = β(x₁ - x₂₂) S I₂ - α(x₂₂) I₂ - m(N) I₂` at every `t ≥ 0`; the derivative at `t = 0` is
-two-sided.
+`I₁' = β(x₁ - x₂₁) S I₁ - α(x₂₁) I₁ - m(N) I₁` and `I₂' = β(x₁ - x₂₂) S I₂ - α(x₂₂) I₂ - m(N) I₂` at
+every `t ≥ 0`; the derivative at `t = 0` is two-sided.
 
 Source: Yang, Ma and Zu (2022), models (27) and (37). -/
 structure IsSolutionTwoPathogens (x₁ x₂₁ x₂₂ : ℝ) (S I₁ I₂ : ℝ → ℝ) : Prop where
@@ -1438,15 +1437,15 @@ theorem mutantPathogen_globallyAsymptoticallyStable {x₁ x₂ y₂ : ℝ} (hb :
     fun S I₁ I₂ h hS0 hI₁0 hI₂0 =>
       boundaryP_tendsto h.isSolP hm₁ ha hc eS e₂ hf' hS0 hI₁0 hI₂0 hβ.ne'⟩
 
-/-- **Invasion implies substitution for pathogen mutants.** Let `m₀, m₁ > 0`, let `b`, `α` and
-`β` be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with
-`b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident pathogen virulence
-`x₂` not be singular, `g₂(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant pathogen
-with `0 < |y₂ - x₂| < δ` that can invade, `f₂(y₂; x₁, x₂) > 0`, replaces the resident:
-`R₀(x₁, y₂) > 1`, the resident cannot invade the mutant's community, `f₂(x₂; x₁, y₂) < 0`, and
-in the two-pathogen model with strains `x₂` and `y₂` the mutant-only equilibrium
-`(S*(x₁, y₂), 0, I*(x₁, y₂))` is Lyapunov stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}` and
-attracts every solution with `S(0) > 0`, `I₁(0) ≥ 0` and `I₂(0) > 0`.
+/-- **Invasion implies substitution for pathogen mutants in the host–pathogen model.** Let
+`m₀, m₁ > 0`, let `b`, `α` and `β` be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`,
+with `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident pathogen virulence
+`x₂` not be singular, `g₂(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant pathogen with
+`0 < |y₂ - x₂| < δ` that can invade, `f₂(y₂; x₁, x₂) > 0`, replaces the resident: `R₀(x₁, y₂) > 1`,
+the resident cannot invade the mutant's community, `f₂(x₂; x₁, y₂) < 0`, and in the two-pathogen
+model with strains `x₂` and `y₂` the mutant-only equilibrium `(S*(x₁, y₂), 0, I*(x₁, y₂))` is
+Lyapunov stable relative to `{S > 0, I₁ ≥ 0, I₂ > 0}` and attracts every solution with `S(0) > 0`,
+`I₁(0) ≥ 0` and `I₂(0) > 0`.
 
 Yang, Ma and Zu's version (the remark after Proposition 2): the successful invasion of a mutant
 pathogen results in a trait substitution, as for host mutants.
