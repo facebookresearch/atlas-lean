@@ -1,22 +1,24 @@
 # Per-token perplexity on held-out text
 
-Perplexity is the inverse geometric mean probability that a language model assigns to the tokens it actually has to predict. Fix the tokenizer, vocabulary, sentence boundaries and scoring positions before comparing models.
+Per-token perplexity measures how much probability a fixed predictor assigns to the tokens it had to predict. Its unit is one scored token, not one sentence.
 
-Let $N>0$ be the number of scored positions. At position $i$, the model gives a distribution $q_i$ on the finite vocabulary using only the available prefix under a fixed boundary convention. For example, score each sentence from a fresh start context, or retain the preceding text as context across sentence boundaries. Write $w_i$ for the observed token and $L=\prod_{i=1}^N q_i(w_i)$. For $L>0$, the per-token perplexity is
+Fix a nonempty finite prediction vocabulary $V$ and a predictor $q$ assigning a probability distribution on $V$ to each prefix in $V^*$. Fix a nonempty ordered sample $D=((c_i,w_i))_{i=1}^N$: $c_i$ is the prefix supplied **before** predicting $w_i\in V$. With the [cross-entropy loss in bits](cross-entropy-loss.md) $H(q,D)\in[0,\infty]$, define
 
 $$
-\operatorname{PPL}=L^{-1/N}=2^{-\frac1N\sum_{i=1}^N\log_2 q_i(w_i)}.
+\operatorname{PPL}(q,D)=2^{H(q,D)}\quad\text{in }[1,\infty],\qquad 2^{+\infty}=+\infty.
 $$
 
-If any observed token has probability zero, the perplexity is infinite. An empty scoring set has no per-token score. An end symbol contributes one factor and one position **if** it is predicted; a start symbol supplied only as context contributes neither.
+There is no per-token score for $N=0$: such samples are outside the domain. A scored stop token belongs to $V$ and contributes one observation. A start marker used only as context is not a scored token; it can be represented by the empty prefix. Fix the tokenizer, the scored positions and whether context resets at each sentence boundary before constructing $D$.
 
-## Reading a score
+## From a token probability to a score
 
-On a two-token vocabulary, a model that always predicts each token with probability $1/2$ has perplexity $2$ on any nonempty test string. This does not mean it makes two tagging errors, or even that it predicts tags. Only the probabilities of the observed tokens enter the score. A position for a word and three positions for its subwords are different denominators; their per-token scores are not directly comparable.
+Write $L=\prod_{i=1}^N q(w_i\mid c_i)$. If every observed probability is positive, [cross-entropy via likelihood](cross-entropy-loss-eq-neg-logb-prod.md) gives $\operatorname{PPL}(q,D)=L^{-1/N}$. If any observed probability is zero, the [loss is infinite](cross-entropy-loss-eq-top-iff.md) and so is perplexity. This convention never requires taking a real logarithm at zero.
+
+A predictor assigning equal probability to each of two tokens has perplexity $2$, regardless of the nonempty test string. This is not a tagging error count. A word and its three subwords also give different denominators: a per-word score and a per-subword score are not directly comparable.
 
 ## Depends on
 
-- [Cross-entropy loss](cross-entropy-loss.md), applied to pairs consisting of a prefix and its next token.
+- [Cross-entropy loss](cross-entropy-loss.md), with prefixes as inputs and observed tokens as labels.
 
 ## Proof depends on
 
@@ -24,5 +26,5 @@ None (definition).
 
 ## Sources
 
-- Michael Collins, [*Language Modeling*, §§1.2.1–1.2.2 and 1.3.3](https://www.cs.columbia.edu/~mcollins/lm-spring2013.pdf): fixed length versus a predicted stop symbol; the held-out corpus score in bits and its uniform-model interpretation.
-- Daniel Jurafsky and James H. Martin, [*Speech and Language Processing*, January 2026 draft, §3.3, equations (3.14)–(3.15)](https://web.stanford.edu/~jurafsky/slp3/old_jan26/3.pdf): the length-normalized inverse probability and the need to compare the same prediction units.
+- Michael Collins, [*Language Modeling*, §§1.2.1–1.2.2 and 1.3.3](https://www.cs.columbia.edu/~mcollins/lm-spring2013.pdf): sequence and stop conventions, the test corpus and the base-two definition.
+- Daniel Jurafsky and James H. Martin, [*Speech and Language Processing*, January 2026 draft, §3.3, equations (3.14)–(3.15)](https://web.stanford.edu/~jurafsky/slp3/old_jan26/3.pdf): normalized inverse probability and comparison on common prediction units.
