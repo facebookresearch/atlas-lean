@@ -17,10 +17,12 @@ Authors: Winston Yin, Frank Koppens
 The adapted portion is the statement of `not_forall_exists_convs_eq_of_abs_sub_le` and its
 docstring, which AxQM states, without proof, as `Real.not_forall_exists_convs_eq_of_abs_sub_le`.
 Changes made: the theorem is renamed into this file's namespace; its docstring keeps AxQM's
-title and first paragraph, and the rest is rewritten: it names the continued fraction the
-statement reads, gives a counterexample, Mathlib's strict form and the source's own version of
-the theorem, and ends with a `Source:` paragraph; the proof is new. The attribution notices of
-AxQM's NOTICE file that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+title and first paragraph, rewords the opening clause of AxQM's second paragraph (dropping
+"literally" and writing "Nielsen and Chuang" for "Nielsen & Chuang"), and replaces the rest of
+it: it names the continued fraction the statement reads, gives a counterexample, Mathlib's strict
+form and the source's own version of the theorem, and ends with a `Source:` paragraph; the proof
+is new. The attribution notices of AxQM's NOTICE file that pertain to this statement are
+reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -63,22 +65,23 @@ private theorem convergent_three_halves (n : ℕ) :
 /-- **Sharpness of Legendre's Theorem.** The strict inequality cannot be relaxed to `≤`: it is
 *not* true that every rational `q` with `|ξ - q| ≤ 1 / (2 * q.den ^ 2)` is a convergent of `ξ`.
 
-This is *Nielsen & Chuang* Theorem 5.1 read literally, with its non-strict hypothesis `≤`, and
-with the convergents of the continued fraction that the continued fractions algorithm computes
-for `ξ`, `GenContFract.of ξ`. For instance, `ξ = 3 / 2 = [1; 2]` and `q = 2` attain equality,
+This is Nielsen and Chuang's Theorem 5.1 read with its non-strict hypothesis `≤` and with the
+convergents of the continued fraction that the continued fractions algorithm computes for `ξ`,
+`GenContFract.of ξ`. For instance, `ξ = 3 / 2 = [1; 2]` and `q = 2` attain equality,
 `|3 / 2 - 2| = 1 / 2 = 1 / (2 * 1 ^ 2)`, but the convergents of `3 / 2` are `1` and `3 / 2`;
 `2` is a convergent of the other expansion `3 / 2 = [1; 1, 1]`. With the strict inequality the
 statement holds for every real `ξ`: that is Legendre's theorem, `Real.exists_convs_eq_rat` in
 Mathlib (`Real.exists_rat_eq_convergent` for `Real.convergent`).
 
-Nielsen and Chuang state Theorem 5.1 for rational `x`: if `p / q` is a rational number with
-`|p / q - x| ≤ 1 / (2 * q ^ 2)`, then `p / q` is a convergent of the continued fraction for `x`.
-The example above has `x = 3 / 2` rational, so this version fails too when the continued fraction
-for `x` is the one the continued fractions algorithm computes.
+Nielsen and Chuang state Theorem 5.1 with the non-strict hypothesis: if `s / r` is a rational
+number with `|s / r - φ| ≤ 1 / (2 * r ^ 2)`, then `s / r` is a convergent of the continued
+fraction for `φ`, and so can be computed with the continued fractions algorithm. The example
+above (`φ = 3 / 2`, `s / r = 2`) makes this version fail when the continued fraction for `φ` is
+the one that algorithm computes.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Theorem 5.1; formalized by Axiomatic AI as
-`Real.not_forall_exists_convs_eq_of_abs_sub_le` in
+University Press, Theorem 5.1, for the non-strict statement; its failure is stated, without
+proof, by Axiomatic AI as `Real.not_forall_exists_convs_eq_of_abs_sub_le` in
 `AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean` (Axiomatic-AI/AxQM,
 branch `independent`, 2ccf167; difficulty band small).
 -/
