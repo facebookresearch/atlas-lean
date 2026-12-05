@@ -1640,4 +1640,130 @@ private theorem tendsto_sum_of_tendsto_coord {ℓ : ℕ → ℕ} {X : ℕ → �
           nlinarith
         linarith
 
+/-- **Convergence of the trajectories of the deterministic Moran model in the long-genome
+limit.** Let `κ ≥ 2`, `a ≥ 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`. Let
+`ℓₙ → ∞` and `qₙ ∈ (0, 1)` with `qₙ → 0` and `ℓₙ qₙ → a`. For every `n` let `xₙ : ℕ → ℝ^{ℓₙ+1}`
+satisfy `xₙ,ₖ(m + 1) = ∑ᵢ xₙ,ᵢ(m) f(i) M(i, k) / ∑ᵢ xₙ,ᵢ(m) f(i)` for all `m` and `k`, where `M`
+is the class mutation matrix with parameters `κ`, `ℓₙ`, `qₙ`, with `xₙ(0)` having nonnegative
+entries summing to one; write `xₙ,ₖ(m) = 0` for `k > ℓₙ`. Let `y : ℕ → ℕ → ℝ` satisfy
+`yₖ(m + 1) = ∑_{i=0}^{k} yᵢ(m) f(i) e^{-a} a^{k-i} / (k-i)! / ∑_{i ≥ 0} yᵢ(m) f(i)` for all `m`
+and `k`, with `y(0)` having nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every
+`k`, then `xₙ,ₖ(m) → yₖ(m)` for every `m` and `k`.
+
+Dalmau (2018) states this, by analogy with Theorem 3.2, for `a > 0` and fitnesses with a strict
+maximum at `0`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Section 2 (the models (DM) and (DM∞)) and the sentence after Theorem 3.3. -/
+theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 < q n ∧ q n < 1)
+    (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
+    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {x : ∀ n, ℕ → Fin (ℓ n + 1) → ℝ}
+    (hx : ∀ n m k, x n (m + 1) k =
+      (∑ i, x n m i * f i * mutationMatrix κ (ℓ n) (q n) i k) / ∑ i, x n m i * f i)
+    (hx0 : ∀ n i, 0 ≤ x n 0 i) (hx1 : ∀ n, ∑ i, x n 0 i = 1) {y : ℕ → ℕ → ℝ}
+    (hy : ∀ m k, y (m + 1) k = (∑ i ∈ Finset.range (k + 1), y m i * f i *
+      (Real.exp (-a) * a ^ (k - i) / (k - i).factorial)) / ∑' i, y m i * f i)
+    (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : HasSum (y 0) 1)
+    (hinit : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then x n 0 ⟨k, h⟩ else 0) atTop
+      (𝓝 (y 0 k))) (m k : ℕ) :
+    Tendsto (fun n => if h : k < ℓ n + 1 then x n m ⟨k, h⟩ else 0) atTop (𝓝 (y m k)) := by
+  classical
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  have hq' : ∀ n, 0 ≤ q n ∧ q n ≤ 1 := fun n => ⟨(hq n).1.le, (hq n).2.le⟩
+  have hM0 : ∀ n (i k : Fin (ℓ n + 1)), 0 ≤ mutationMatrix κ (ℓ n) (q n) i k := fun n i k =>
+    mutationWeight_nonneg hκ (hq n).1.le (hq n).2.le i k
+  -- the finite iterates stay in the simplex
+  have hxs : ∀ n m, (∀ i, 0 ≤ x n m i) ∧ ∑ i, x n m i = 1 := by
+    intro n m
+    induction m with
+    | zero => exact ⟨hx0 n, hx1 n⟩
+    | succ m ih =>
+      obtain ⟨h0, h1⟩ := ih
+      have hpos : 0 < ∑ i, x n m i * f i := by
+        obtain ⟨i, hi⟩ : ∃ i, x n m i ≠ 0 := by
+          by_contra h
+          push Not at h
+          simp [h] at h1
+        exact Finset.sum_pos' (fun j _ => mul_nonneg (h0 j) (hf0 j).le)
+          ⟨i, Finset.mem_univ _, mul_pos (lt_of_le_of_ne (h0 i) (Ne.symm hi)) (hf0 i)⟩
+      refine ⟨fun k => ?_, ?_⟩
+      · rw [hx n m k]
+        exact div_nonneg (Finset.sum_nonneg fun i _ =>
+          mul_nonneg (mul_nonneg (h0 i) (hf0 i).le) (hM0 n i k)) hpos.le
+      · simp only [hx n m, ← Finset.sum_div]
+        rw [div_eq_one_iff_eq hpos.ne', Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [← Finset.mul_sum, sum_mutationMatrix, mul_one]
+  -- the infinite iterates stay probability vectors
+  have hys : ∀ m, (∀ k, 0 ≤ y m k) ∧ HasSum (y m) 1 := by
+    intro m
+    induction m with
+    | zero => exact ⟨hy0, hy1⟩
+    | succ m ih =>
+      obtain ⟨h0, h1⟩ := ih
+      have hyf := summable_norm_mul_of_abs_le h1.summable h0 hB
+      have hpos : 0 < ∑' i, y m i * f i := by
+        obtain ⟨i, hi⟩ : ∃ i, y m i ≠ 0 := by
+          by_contra h
+          push Not at h
+          have : HasSum (y m) 0 := by
+            rw [show y m = 0 from funext h]
+            exact hasSum_zero
+          exact one_ne_zero (h1.unique this)
+        exact hyf.of_norm.tsum_pos (fun j => mul_nonneg (h0 j) (hf0 j).le) i
+          (mul_pos (lt_of_le_of_ne (h0 i) (Ne.symm hi)) (hf0 i))
+      refine ⟨fun k => ?_, ?_⟩
+      · rw [hy m k]
+        exact div_nonneg (Finset.sum_nonneg fun i _ => mul_nonneg (mul_nonneg (h0 i)
+          (hf0 i).le) (by positivity)) hpos.le
+      · have h2 := (hasSum_conv_poisson hyf a).div_const (∑' i, y m i * f i)
+        rw [div_self hpos.ne'] at h2
+        refine h2.congr_fun fun k => ?_
+        rw [hy m k]
+  -- induction on the generation
+  induction m generalizing k with
+  | zero => exact hinit k
+  | succ m ih =>
+    set X : ℕ → ℕ → ℝ := fun n k => if h : k < ℓ n + 1 then x n m ⟨k, h⟩ else 0 with hX
+    have hX0 : ∀ n i, 0 ≤ X n i := fun n i => by
+      simp only [hX]
+      split_ifs
+      · exact (hxs n m).1 _
+      · exact le_rfl
+    have hfin : ∀ n (g : ℕ → ℝ), ∑ i, x n m i * g i =
+        ∑ i ∈ Finset.range (ℓ n + 1), X n i * g i := by
+      intro n g
+      rw [← Fin.sum_univ_eq_sum_range (fun i => X n i * g i)]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [hX, dite_eq_left i.isLt, Fin.eta]
+    have hX1 : ∀ n, ∑ i ∈ Finset.range (ℓ n + 1), X n i = 1 := fun n => by
+      have := hfin n (fun _ => 1)
+      simp only [mul_one] at this
+      rw [← this, (hxs n m).2]
+    have hnum := tendsto_sum_mutationWeight hκ ha hB hq' hℓ hq0 hℓq hX0 (fun n => (hX1 n).le)
+      ih k
+    have hden := tendsto_sum_of_tendsto_coord hB hX0 hX1 hℓ (hys m).1 (hys m).2 ih
+    have hpos : ∑' i, y m i * f i ≠ 0 := by
+      have hyf := summable_norm_mul_of_abs_le (hys m).2.summable (hys m).1 hB
+      obtain ⟨i, hi⟩ : ∃ i, y m i ≠ 0 := by
+        by_contra h
+        push Not at h
+        have : HasSum (y m) 0 := by
+          rw [show y m = 0 from funext h]
+          exact hasSum_zero
+        exact one_ne_zero ((hys m).2.unique this)
+      exact (hyf.of_norm.tsum_pos (fun j => mul_nonneg ((hys m).1 j) (hf0 j).le) i
+        (mul_pos (lt_of_le_of_ne ((hys m).1 i) (Ne.symm hi)) (hf0 i))).ne'
+    have hlimit := hnum.div hden hpos
+    rw [hy m k]
+    refine hlimit.congr' ?_
+    filter_upwards [hℓ.eventually_ge_atTop k] with n hn
+    have hk : k < ℓ n + 1 := by omega
+    rw [Pi.div_apply, dite_eq_left hk, hx n m ⟨k, hk⟩, hfin n f]
+    simp only [mutationMatrix_eq_weight]
+    congr 1
+    rw [← hfin n (fun i => f i * mutationWeight κ (ℓ n) (q n) i k)]
+    exact Finset.sum_congr rfl fun i _ => by ring
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
