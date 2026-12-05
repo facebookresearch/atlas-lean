@@ -15,7 +15,6 @@ inequality and Parseval's formula.
 - [Bost's lower bound for the height by Autissier's invariant](bost-lower-bound-by-the-invariant-i.md)
 - [Lower bound for Autissier's invariant](lower-bound-for-the-invariant-i.md)
 - [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md)
-- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Mean square distance to the integer lattice](mean-square-distance-to-the-integer-lattice.md)
 - [Monotonicity and mean logarithm of the periodized Gaussian](periodized-gaussian-monotonicity-and-mean-logarithm.md)
