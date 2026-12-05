@@ -1,0 +1,3 @@
+# Final configurations
+
+`a(pc) = ⊥`.
