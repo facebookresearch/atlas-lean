@@ -61,7 +61,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.NumberlinkWithObstacles
 
 open ZigZagNumberlink (ZigZagNumberlinkInstance rows cols Grid square)
 
-/-- An instance: the board (as in `ZigZagNumberlinkDefs`) and a list of natural pairs, read
+/-- An instance: the board (as in `ZigZagNumberlinkWanted`) and a list of natural pairs, read
 as the obstacle squares `(row, column)`. The list may repeat a square or name a square off the
 board or one with a terminal; a well-formed board and distinct obstacles on terminal-free
 squares of the board belong to `WellFormed`. -/
