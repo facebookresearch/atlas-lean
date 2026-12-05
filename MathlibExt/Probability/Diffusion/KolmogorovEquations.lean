@@ -74,7 +74,7 @@ variable {n : ℕ}
 /-- **Product rule for partial derivatives.** If `f` and `g` are differentiable at `x`, then
 `∂ᵢ(f g)(x) = ∂ᵢf(x) g(x) + f(x) ∂ᵢg(x)`.
 
-Source: derived here from Mathlib's product rule `fderiv_mul`. -/
+Source: derived here from Mathlib's product rule for Fréchet derivatives. -/
 theorem pderiv_mul {f g : (Fin n → ℝ) → ℝ} {x : Fin n → ℝ} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) (i : Fin n) :
     pderiv i (fun y => f y * g y) x = pderiv i f x * g x + f x * pderiv i g x := by
@@ -179,7 +179,7 @@ theorem integral_mul_pderiv_eq_neg {f g : (Fin n → ℝ) → ℝ} (hf : ContDif
 /-- **Weak form of the Fokker–Planck operator.** For a test function `ψ` of class `C²` with
 compact support, a density `p` of class `C²` and a drift `b` of class `C¹`,
 `∫ ψ · fokkerPlanckOp D b p = ∫ (D Δψ + ⟨b, ∇ψ⟩) p`, where `Δψ = div ∇ψ`: the Fokker–Planck
-operator is the formal adjoint of the generator `D Δ + ⟨b, ∇⟩` of `dX = b dt + √(2D) dW`.
+operator is the formal adjoint of `ψ ↦ D Δψ + ⟨b, ∇ψ⟩`.
 
 Source: derived here by integrating by parts twice (`integral_mul_pderiv_eq_neg`); compare the
 weak formulation of the Fokker–Planck equation in Cardaliaguet, *Notes on Mean Field Games*
