@@ -7,4 +7,7 @@ Largest or smallest families of finite sets under intersection, union or contain
 - [Hypergraph colouring, matchings and covers](hypergraph-colouring-matching/README.md)
 - [Uniform hypergraphs](uniform-hypergraphs/README.md)
 - [Loomis–Whitney and Brascamp–Lieb inequalities](loomis-whitney-and-brascamp-lieb-inequalities/README.md)
+- [Ordered copies and edits of square binary matrices](ordered-copies-and-edits-of-square-binary-matric/README.md)
 - [The VC dimension is at most the size of the ground set](vc-dim-le-card.md)
+- [Failure of polynomial removal for an explicit ordered binary matrix](ordered-binary-matrix-polynomial-removal-failure.md)
+- [Spread Families, Robust Sunflowers and Encoding Proofs](spread-families-and-robust-sunflowers/README.md)

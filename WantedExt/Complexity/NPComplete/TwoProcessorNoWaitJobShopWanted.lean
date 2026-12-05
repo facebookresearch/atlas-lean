@@ -20,10 +20,11 @@ Operations Research 4 (1979), 448-457, doi:10.1287/moor.4.4.448.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.JobShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 
@@ -39,7 +40,7 @@ and a deadline `D ∈ ℤ⁺`.
 QUESTION: is there a job-shop schedule for `J` that meets the overall deadline and has no wait
 in process, i.e. `σ(t_{k+1}[j]) = σ(t_k[j]) + l(t_k[j])` for all `j ∈ J` and `1 ≤ k < n_j`?
 
-This is the "no-wait" version of JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingWanted`) with
+This is the "no-wait" version of JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) with
 `m = 2`, which Garey and Johnson record in the comment to [SS16]: the no-wait condition of
 [SS16], `σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`, applied to consecutive tasks of a job. In the
 Brucker-Knust notation it is `J2|no-wait|C_max` (the deadline `D` bounds the makespan). The
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: the parent's (`0 < m`, `1 ≤ n_j`, processors in
@@ -95,12 +94,18 @@ noncomputable def twoProcessorNoWaitJobShopDec :
   | some i => decide (WellFormed i ∧ TwoProcessorNoWaitJobShopFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR NO-WAIT JOB-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson
-(1979), [SS16], comment, with [SS18]; Sahni and Cho (1979). -/
-public theorem_wanted twoProcessorNoWaitJobShop_npComplete :
-    twoProcessorNoWaitJobShopDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorNoWaitJobShopDec
+/-- **TWO-PROCESSOR NO-WAIT JOB-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorNoWaitJobShop_mem_NP :
+    twoProcessorNoWaitJobShopDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR NO-WAIT JOB-SHOP SCHEDULING.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS16], comment, with [SS18];
+Sahni and Cho (1979). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorNoWaitJobShop :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorNoWaitJobShopDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorNoWaitJobShop

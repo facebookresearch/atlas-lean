@@ -78,14 +78,10 @@ Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 3. -/
 public theorem slowANim_one_two_three_isP_iff (p : Fin 3 → ℕ) (hp : Monotone p) :
     SpragueGrundy.IsP (slowANimGame 3 {1, 2}) p ↔ (∀ i, Even (p i)) ∨ ∀ i, Odd (p i) := by
   let G := slowANimGame 3 {1, 2}
-  have hP : IsPPositionSet (fun x y => y ∈ G.moves x) {x | SpragueGrundy.IsP G x} := by
-    refine ⟨fun x y hx hy => (SpragueGrundy.isP_iff G x).1 hx y hy, ?_⟩
-    intro x hx
-    change ¬ SpragueGrundy.IsP G x at hx
-    rw [SpragueGrundy.isP_iff] at hx
-    simpa only [Set.mem_ofPred_eq, not_forall, exists_prop, not_not] using hx
+  have hP := slowANimIsP_one_two_isPPositionSet 3
   have hu : IsPPositionSet (fun x y => y ∈ G.moves x) uniformPositions :=
     ⟨fun _ _ => move_from_uniform, move_to_uniform⟩
+  refine (slowANimIsP_iff (p := p)).symm.trans ?_
   exact Set.ext_iff.mp (hP.eq (SpragueGrundy.wfRel G) hu) p
 
 end MetaMathlibExt

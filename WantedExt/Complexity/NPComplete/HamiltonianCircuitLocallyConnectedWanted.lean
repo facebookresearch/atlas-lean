@@ -19,12 +19,13 @@ locally connected graphs with bounded vertex degree", Discrete Applied Mathemati
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -49,7 +50,7 @@ circuit exactly when `G` has a Hamiltonian path ([GT39]); a graph with one verte
 Hamiltonian path and is mapped to a fixed yes-instance instead.
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted` ([GT37]: a simple graph on
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
 `Fin n`, `n > 0`, given by an edge list). The restriction adds that every neighbourhood induces a
 connected graph: `G.induce (G.neighborSet v)` is `SimpleGraph.Connected`, as in
 `LocallyConnectedHamiltonianCircuitWanted`. Mathlib's `Connected` includes nonemptiness, so a
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is
@@ -84,12 +83,18 @@ noncomputable def hamiltonianCircuitLocallyConnectedDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on locally connected graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT37]; Gordon, Orlovich, Potts and Strusevich (2011). -/
-public theorem_wanted hamiltonianCircuitLocallyConnected_npComplete :
-    hamiltonianCircuitLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitLocallyConnectedDec
+/-- **HAMILTONIAN CIRCUIT on locally connected graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitLocallyConnected_mem_NP :
+    hamiltonianCircuitLocallyConnectedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on locally connected graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Gordon, Orlovich, Potts
+and Strusevich (2011). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnected
