@@ -32,13 +32,15 @@ proves those two statements.
   - inequality (27): `1 - Fᵢ ≤ (β - (1 + r₀)) fᵢ`.
 
   Then `r₀ > 1/√3`: these give `H(r₀, β) ≥ 0`, which `jqH_neg` rules out for `r₀ ≤ 1/√3`.
-* `exists_one_lt_receipt_of_le_inv_sqrt_three` (the claim in the proof of Lemma 12): if
+* `exists_one_lt_receipt_of_le_inv_sqrt_three` (a scalar form of a step of Lemma 12): if
   `0 ≤ r₀ ≤ 1/√3`, `aᵢ > 1 + r₀`, `rᵢ > 0` and `r₀ + ∑ rᵢ = 1`, then every sufficiently large
   price `p` exceeds every `aᵢ + rᵢ` and has `p (1 - p/(p + r₀) ∏ (1 - rᵢ/(p - aᵢ))) > 1`. The
   proof follows the source's function `G_AP(t)`, with `t = 1/p`: `G_AP(0) = G_AP'(0) = 0` and
   `G_AP''(0) > 0`.
 
-The derivation of these hypotheses from value laws is not part of this file.
+Both theorems use real numbers satisfying the displayed hypotheses. They do not require those
+numbers to arise from value laws, where the `Fᵢ` are distribution values and the `rᵢ` are
+revenue-curve intercepts.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.JQAux
@@ -70,7 +72,10 @@ private theorem jqH_nonneg_of_critical {ι : Type*} [Fintype ι] {β r₀ : ℝ}
 `∑ ln (F i) = ln (1 - 1/β) + ln (1 + r₀/β)`, `∑ f i / F i = 1/(β - 1) + 1/(β + r₀) - 2/β` and
 `1 - F i ≤ (β - (1 + r₀)) f i` for every `i`, then `1/√3 < r₀`. These are items (c) and (d) and
 inequality (27) in the proof of Lemma 11 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763
-(Appendix C.4), which ends in this contradiction. -/
+(Appendix C.4), which ends in this contradiction. There they hold at the finite tight price `β`
+of a critical instance, summed over the bidders with `Fᵢ(β) < 1`, with `F i = Fᵢ(β)` a
+distribution value and `f i = fᵢ(β⁺)` a right density. The scalar hypotheses also hold for
+`β = 8`, `r₀ = 2`, `F = 35/32`, `f = -1/128`. -/
 theorem inv_sqrt_three_lt_of_critical {ι : Type*} [Fintype ι] {β r₀ : ℝ} (hβ : 1 < β)
     (hr₀ : 0 ≤ r₀) {F f : ι → ℝ} (hF : ∀ i, 0 < F i)
     (hc : ∑ i, log (F i) = log (1 - 1 / β) + log (1 + r₀ / β))
@@ -295,8 +300,11 @@ private theorem exists_gap_pos (hr₀ : r₀ ∈ Icc 0 (1 / √3)) (ha : ∀ i, 
 
 /-- If `0 ≤ r₀ ≤ 1/√3`, `a i > 1 + r₀`, `r i > 0` and `r₀ + ∑ r i = 1`, then there is `P > 0`
 such that every price `p ≥ P` exceeds every `a i + r i` and has
-`1 < p (1 - p/(p + r₀) ∏ (1 - r i / (p - a i)))`. This is the claim in the proof of Lemma 12 of
-Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763 (Appendix C.5). -/
+`1 < p (1 - p/(p + r₀) ∏ (1 - r i / (p - a i)))`. This generalizes a step in the proof of
+Lemma 12 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763 (Appendix C.5). There `r i` are the
+positive revenue-curve intercepts `rᵢ(0)`, the slopes satisfy `1 + r₀(0) < a i < ∂₊rᵢ(0)`,
+and the displayed expression bounds revenue from posting `p` from below for sufficiently large
+`p`. The scalar theorem requires no revenue curves and no upper slope bound. -/
 theorem exists_one_lt_receipt_of_le_inv_sqrt_three (hr₀ : r₀ ∈ Icc 0 (1 / √3))
     (ha : ∀ i, 1 + r₀ < a i) (hr : ∀ i, 0 < r i)
     (hsum : r₀ + ∑ i, r i = 1) :

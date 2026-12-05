@@ -17,6 +17,8 @@ import Mathlib.Tactic.Linarith
 * **Lemma 11 bound.**
   - One bidder with `β = 8`, `r₀ = 4/5`, `F = 77/80` and `f = 1/160` meets items (c) and (d)
     and inequality (27). The theorem then gives `1/√3 < 4/5`.
+  - Real inputs, not distribution values: `β = 8`, `r₀ = 2`, `F = 35/32` and `f = -1/128` meet
+    all three hypotheses, although `F > 1` and `f < 0`.
   - The statement without inequality (27) is false: `β = 8`, `r₀ = 0`, `F = 7/8` and
     `f = 1/64` meet every other hypothesis, and `1/√3 < 0` fails.
 * **Lemma 12 claim.**
@@ -48,6 +50,26 @@ private lemma inv_sqrt_three_lt_seven_tenths : 1 / √3 < 7 / 10 := by
 example : 1 / √3 < 4 / 5 :=
   inv_sqrt_three_lt_of_critical (ι := Unit) (β := 8) (F := fun _ => 77 / 80)
     (f := fun _ => 1 / 160) (by norm_num) (by norm_num) (fun _ => by norm_num)
+    (by
+      simp only [Finset.univ_unique, Finset.sum_singleton]
+      rw [← Real.log_mul (by norm_num) (by norm_num)]
+      norm_num)
+    (by simp only [Finset.univ_unique, Finset.sum_singleton]; norm_num)
+    (fun _ => by norm_num)
+
+-- Real inputs, not distribution values: `F = 35/32 > 1` is no CDF value and `f = -1/128 < 0` is
+-- no density, yet `β = 8`, `r₀ = 2` meet items (c) and (d) and inequality (27).
+example :
+    log (35 / 32 : ℝ) = log (1 - 1 / 8) + log (1 + 2 / 8) ∧
+      (-1 / 128 : ℝ) / (35 / 32) = 1 / (8 - 1) + 1 / (8 + 2) - 2 / 8 ∧
+      1 - 35 / 32 ≤ (8 - (1 + 2 : ℝ)) * (-1 / 128) ∧ (1 : ℝ) < 35 / 32 ∧ (-1 / 128 : ℝ) < 0 := by
+  refine ⟨?_, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  rw [← Real.log_mul (by norm_num) (by norm_num)]
+  norm_num
+
+example : 1 / √3 < 2 :=
+  inv_sqrt_three_lt_of_critical (ι := Unit) (β := 8) (F := fun _ => 35 / 32)
+    (f := fun _ => -1 / 128) (by norm_num) (by norm_num) (fun _ => by norm_num)
     (by
       simp only [Finset.univ_unique, Finset.sum_singleton]
       rw [← Real.log_mul (by norm_num) (by norm_num)]
