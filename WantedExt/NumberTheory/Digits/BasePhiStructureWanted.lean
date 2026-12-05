@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
 
 /-!
 # The structure of base phi expansions
@@ -189,18 +190,6 @@ public theorem_wanted generalizedBeatty_diff_eq_fibInf (p q r : ℤ) :
     ∀ (a b : ℤ) (v : ℕ → ℤ),
       (∀ n : ℕ, 1 ≤ n → v (n + 1) - v n = if fibInf (n - 1) then b else a) →
         ∃ r' : ℤ, ∀ n : ℕ, 1 ≤ n → v n = generalizedBeatty (a - b) (2 * b - a) r' n
-
-/-- **For $m \ge 2$, no base phi expansion has end block $1\,0^{2m}\,1$.** Let $m \ge 2$, let $N$
-be a natural number and let $S$ be a base phi expansion of $N$, given as the set of positions of
-its digits $1$. Then the digits $d_{2m+1} d_{2m} \cdots d_1 d_0$ at positions $2m+1, \dots, 0$ are
-not $1\,0^{2m}\,1$: it is not the case that $2m+1 \in S$, $0 \in S$ and no $i$ with
-$1 \le i \le 2m$ lies in $S$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 6 (`integers-2024-A24-lem-6`). -/
-public theorem_wanted basePhi_no_end_block_one_zeros_one (m : ℕ) (hm : 2 ≤ m) (N : ℕ)
-    (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
-    ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m) 0 ++ [1])
 
 
 /-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
