@@ -13,15 +13,21 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Upper
 @[expose] public section
 
 /-!
-# Theorem 1, upper bound: `SPM ≤ C* · AP`
+# Theorem 1, upper bound: `SPM ≤ C* · AP` for the revenue formulas
 
-Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Theorem 1 (upper-bound
-part). For independent regular buyers (raw concavity of each revenue curve on `(0, 1]`), the
-revenue formula `seqRevenue` of any sequential posted-price mechanism (any duplicate-free order
-and nonnegative prices) is at most `C* = 2 + ∫₁^∞ (1 - e^{-Q})` times any bound on the anonymous
-revenue formula over nonnegative prices. The identity of these formulas with the expected
-receipts of the library mechanisms is proved in a later companion module on the library
-benchmarks.
+Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms", SODA 2019
+(pp. 209–228) and *SIAM J. Comput.* 49(5) (2020), pp. 927–958; Theorem 1 (upper bound) and
+Sections 3.1–3.2 in the numbering of arXiv:1804.00480v2.
+
+For independent regular buyers (raw concavity of each revenue curve on `(0, 1]`), the revenue
+formula `seqRevenue` of any sequential posted-price mechanism (any duplicate-free order and
+nonnegative prices) is at most `C* = 2 + ∫₁^∞ (1 - e^{-Q})` times any upper bound on the
+anonymous revenue formula over nonnegative prices. The statements are about these formulas.
+
+The upper bound allows one unit for the limiting triangular buyer (`exists_equalRevenue_reduction`)
+and one for the deterministic unit buyer (`seqRevenueList_le_one_add_excess`). These are not
+payments necessarily attained in the original list. The remaining excess is at most `C* - 2`
+(`acc_add_mul_excess_le`).
 -/
 
 open MeasureTheory Set Filter Real Topology
@@ -40,9 +46,16 @@ lemma one_sub_inv_sq_le_of_equalRevenue {x P : ℝ} (hx : 1 < x)
     div_le_iff₀ (by positivity)]
   linarith
 
-/-- **Theorem 1, upper bound, triangular form.** A finite list of triangular buyers whose
-anonymous revenue is at most `1` at every positive price has `seqRevenueList` at most `C*`,
-whatever the order. -/
+/-- **Theorem 1, upper bound, triangular form.** Let `L` be a `Valid` list of pairs `(v, q)`
+(`v ≥ 0`, `0 ≤ q ≤ 1`). If `triAP L x ≤ 1` for all `x > 0`, then `seqRevenueList L ≤ cStar`.
+The formula visits the pairs in list order and offers each top `v` with acceptance weight `q`.
+For a positive triangular top the weight is its mass. When `v = 0`, `Valid` still allows any `q`,
+but an actual nonnegative buyer accepts price zero with probability one. The theorem bounds the
+list formula even for those numerical inputs. The proof sorts by value.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Theorem 1 (upper bound), Sections 3.1–3.2. -/
 theorem triangular_seqRevenue_le {L : List (ℝ × ℝ)} (hL : Valid L)
     (hfeas : ∀ x, 0 < x → triAP L x ≤ 1) : seqRevenueList L ≤ cStar := by
   set L2 := L.insertionSort GeFst
@@ -54,7 +67,7 @@ theorem triangular_seqRevenue_le {L : List (ℝ × ℝ)} (hL : Valid L)
     intro x hx; unfold triAP; rw [← triProd_perm hperm]; exact hfeas x hx
   refine h12.trans ?_
   rcases exists_equalRevenue_reduction hv2 hs2 hf2 with h | ⟨L3, hv3, hs3, h23, hf3⟩
-  · linarith [two_le_sharpConstant]
+  · linarith [AnonymousPricingConstant.two_lt_cStar]
   set L4 := L3.filter Keep
   have h34 := seqRevenueList_le_one_add_excess hv3
   have hv4 : Valid L4 := hv3.of_subset fun b hb => List.mem_of_mem_filter hb
@@ -73,10 +86,17 @@ theorem triangular_seqRevenue_le {L : List (ℝ × ℝ)} (hL : Valid L)
     linarith [one_sub_inv_sq_pos hk.1]
   have hcore := acc_add_mul_excess_le L4 0 0 1 (Or.inl ⟨rfl, rfl, le_rfl⟩) zero_le_one le_rfl hk4
     (constraintsFrom_zero hv4 hs4 hk4 hc4)
-  rw [sharpConstant_eq]
+  rw [cStar]
   linarith
 
-/-- The triangular bound at an arbitrary positive scale. -/
+/-- **Theorem 1, upper bound, triangular form at any scale.** For a `Valid` list `L` and `A > 0`
+with `triAP L x ≤ A` at every price `x ≥ 0`, `seqRevenueList L ≤ cStar · A`. The list formula
+offers each top `v` with weight `q`. At `v = 0` this weight need not equal an actual buyer's
+probability of accepting zero. The proof rescales all values by `1 / A`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Theorem 1 (upper bound); the source normalizes the anonymous revenue to `1`. -/
 theorem triangular_seqRevenue_le_mul {L : List (ℝ × ℝ)} (hL : Valid L) {A : ℝ} (hA : 0 < A)
     (hfeas : ∀ x, 0 ≤ x → triAP L x ≤ A) : seqRevenueList L ≤ cStar * A := by
   have h := triangular_seqRevenue_le (valid_scale hA hL)
@@ -84,15 +104,22 @@ theorem triangular_seqRevenue_le_mul {L : List (ℝ × ℝ)} (hL : Valid L) {A :
   rw [seqRevenueList_scale hA, div_le_iff₀ hA] at h
   exact h
 
-/-- **Theorem 1, upper bound.** For independent regular buyers, the revenue formula `seqRevenue`
-of every sequential posted-price mechanism (duplicate-free order, nonnegative prices) is at most
-`C*` times any upper bound `A` on `anonymousRevenue` at nonnegative prices. -/
-theorem seqRevenue_le_sharpConstant_mul {ι : Type*} [Fintype ι] {μ : ι → Measure ℝ}
+/-- **Theorem 1, upper bound.** Let `μ i` be independent nonnegative value laws whose revenue
+curves are concave on `(0, 1]` (`IsRegularLaw`). Let `order` be duplicate-free
+and let the offered prices be nonnegative. If `anonymousRevenue μ x ≤ A` at
+every price `x ≥ 0`, then `seqRevenue μ order price ≤ cStar · A`. Both sides are the revenue
+formulas of `Basic`. `A ≥ 0` is not assumed: it follows from the hypothesis at `x = 0`, where
+the anonymous revenue formula is `0`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+SODA 2019 and SIAM J. Comput. 49 (2020); arXiv:1804.00480v2,
+Theorem 1 (upper bound). -/
+theorem seqRevenue_le_cStar_mul {ι : Type*} [Fintype ι] {μ : ι → Measure ℝ}
     (hμ : ∀ i, IsRegularLaw (μ i)) {order : List ι} (hnd : order.Nodup) {price : ι → ℝ}
-    (hp : ∀ i, 0 ≤ price i) {A : ℝ} (hA : 0 ≤ A)
-    (hAP : ∀ x, 0 ≤ x → anonymousRevenue μ x ≤ A) :
+    (hp : ∀ i, 0 ≤ price i) {A : ℝ} (hAP : ∀ x, 0 ≤ x → anonymousRevenue μ x ≤ A) :
     seqRevenue μ order price ≤ cStar * A := by
-  have hC : 0 < cStar := by linarith [two_le_sharpConstant]
+  have hA : 0 ≤ A := by simpa [anonymousRevenue] using hAP 0 le_rfl
+  have hC : 0 < cStar := by linarith [AnonymousPricingConstant.two_lt_cStar]
   have hL := valid_toTri (fun i => (hμ i).toIsValueLaw) order hp
   have key : ∀ B, 0 < B → A ≤ B → seqRevenue μ order price ≤ cStar * B := by
     intro B hB hAB

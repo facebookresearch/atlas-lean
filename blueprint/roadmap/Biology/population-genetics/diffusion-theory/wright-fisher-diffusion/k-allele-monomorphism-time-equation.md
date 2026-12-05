@@ -1,6 +1,6 @@
 # The mean time to monomorphism solves the neutral K-allele backward equation
 
-Let $K \ge 2$ and let $L$ be the [generator of the $K$-allele Wright–Fisher diffusion](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md) without mutation or selection,
+Let $K \ge 2$ and let $L$ be the [generator of the $K$-allele Wright–Fisher diffusion](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md) without mutation or selection,
 
 $$L = \frac12 \sum_{i,j=1}^K x_i(\delta_{ij} - x_j)\,\partial_i\partial_j,$$
 
@@ -24,7 +24,7 @@ Ferretti and Ribeca work in generations, in a population of $N$ gene copies, wit
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 
 ## Sources
 

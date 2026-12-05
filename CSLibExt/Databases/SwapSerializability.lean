@@ -916,137 +916,60 @@ private theorem getElem?_forgetStep_relabelFrom (c : Fin n → ℕ) (s : List (A
   have hmap := map_forgetStep_relabelFrom c s
   rw [← List.getElem?_map, hmap, List.getElem?_map]
 
+/-- If two optional actions agree after forgetting identifiers and the first is `some a`, then
+the second is `some b` for an action `b` that agrees with `a` after forgetting identifiers. -/
+private theorem exists_eq_some_of_map_forgetStep_eq {o₁ o₂ : Option (Action n X)}
+    (hmap : o₁.map Action.forgetStep = o₂.map Action.forgetStep) {a : Action n X}
+    (h : o₁ = some a) : ∃ b, o₂ = some b ∧ b.forgetStep = a.forgetStep := by
+  rw [h, Option.map_some] at hmap
+  exact Option.map_eq_some_iff.mp hmap.symm
+
 /-- Relabeled reads and writes come from original ones. -/
 private theorem exists_op_of_getElem?_relabelFrom {c : Fin n → ℕ} {s : List (Action n X)}
     {i : ℕ} {o : Op n X} (h : (relabelFrom c s)[i]? = some (.op o)) :
     ∃ o', s[i]? = some (.op o') ∧ o'.txn = o.txn ∧ o'.access = o.access ∧
       o'.item = o.item := by
-  have hmap := getElem?_forgetStep_relabelFrom c s i
-  rw [h] at hmap
-  simp only [Option.map_some] at hmap
-  have hne : s[i]? ≠ none := by
-    intro hz
-    rw [hz] at hmap
-    simp at hmap
-  obtain ⟨a, hs⟩ := Option.ne_none_iff_exists.mp hne
-  rw [← hs] at hmap
-  simp only [Option.map_some, Option.some.injEq] at hmap
-  cases a with
-  | op o' =>
-    simp only [Action.forgetStep, Action.op.injEq, Op.mk.injEq] at hmap
-    obtain ⟨htxn, -, hacc, hitem⟩ := hmap
-    exact ⟨o', hs.symm, htxn.symm, hacc.symm, hitem.symm⟩
-  | lock t x m =>
-    simp [Action.forgetStep] at hmap
-  | unlock t x =>
-    simp [Action.forgetStep] at hmap
+  obtain ⟨a, hs, ha⟩ :=
+    exists_eq_some_of_map_forgetStep_eq (getElem?_forgetStep_relabelFrom c s i) h
+  cases a <;> simp_all [Action.forgetStep]
 
 /-- Original reads and writes come from relabeled ones. -/
 private theorem exists_op_of_getElem?_relabelFrom' {c : Fin n → ℕ} {s : List (Action n X)}
     {i : ℕ} {o' : Op n X} (h : s[i]? = some (.op o')) :
     ∃ o, (relabelFrom c s)[i]? = some (.op o) ∧ o.txn = o'.txn ∧ o.access = o'.access ∧
       o.item = o'.item := by
+  obtain ⟨b, hs, hb⟩ :=
+    exists_eq_some_of_map_forgetStep_eq (getElem?_forgetStep_relabelFrom c s i).symm h
+  cases b <;> simp_all [Action.forgetStep]
+
+/-- Relabeling keeps every action that is not a read or write in place: for such an action `a`,
+`relabelFrom c s` has `a` at position `i` iff `s` does. -/
+private theorem getElem?_relabelFrom_iff_of_ne_op {c : Fin n → ℕ} {s : List (Action n X)}
+    {i : ℕ} {a : Action n X} (ha : ∀ o, a ≠ .op o) :
+    (relabelFrom c s)[i]? = some a ↔ s[i]? = some a := by
+  have hforget : ∀ b : Action n X, b.forgetStep = a.forgetStep → b = a := by
+    intro b hb
+    cases a <;> cases b <;> simp_all [Action.forgetStep]
   have hmap := getElem?_forgetStep_relabelFrom c s i
-  rw [h] at hmap
-  simp only [Option.map_some] at hmap
-  have hne : (relabelFrom c s)[i]? ≠ none := by
-    intro hz
-    rw [hz] at hmap
-    simp at hmap
-  obtain ⟨b, hs⟩ := Option.ne_none_iff_exists.mp hne
-  rw [← hs] at hmap
-  simp only [Option.map_some, Option.some.injEq] at hmap
-  cases b with
-  | op o =>
-    simp only [Action.forgetStep, Action.op.injEq, Op.mk.injEq] at hmap
-    obtain ⟨htxn, -, hacc, hitem⟩ := hmap
-    exact ⟨o, hs.symm, htxn, hacc, hitem⟩
-  | lock t x m =>
-    simp [Action.forgetStep] at hmap
-  | unlock t x =>
-    simp [Action.forgetStep] at hmap
+  constructor
+  · intro h
+    obtain ⟨b, hs, hb⟩ := exists_eq_some_of_map_forgetStep_eq hmap h
+    rwa [← hforget b hb]
+  · intro h
+    obtain ⟨b, hs, hb⟩ := exists_eq_some_of_map_forgetStep_eq hmap.symm h
+    rwa [← hforget b hb]
 
 /-- Relabeled lock requests are the same requests. -/
 private theorem getElem?_lock_relabelFrom_iff {c : Fin n → ℕ} {s : List (Action n X)}
     {i : ℕ} {t : Fin n} {x : X} {m : LockMode} :
-    (relabelFrom c s)[i]? = some (.lock t x m) ↔ s[i]? = some (.lock t x m) := by
-  have hmap := getElem?_forgetStep_relabelFrom c s i
-  constructor
-  · intro h
-    rw [h] at hmap
-    simp only [Option.map_some] at hmap
-    have hne : s[i]? ≠ none := by
-      intro hz
-      rw [hz] at hmap
-      simp at hmap
-    obtain ⟨a, hs⟩ := Option.ne_none_iff_exists.mp hne
-    rw [← hs] at hmap
-    simp only [Option.map_some, Option.some.injEq] at hmap
-    cases a with
-    | op o => simp [Action.forgetStep] at hmap
-    | lock t' x' m' =>
-      simp only [Action.forgetStep, Action.lock.injEq] at hmap
-      obtain ⟨rfl, rfl, rfl⟩ := hmap
-      exact hs.symm
-    | unlock t' x => simp [Action.forgetStep] at hmap
-  · intro h
-    rw [h] at hmap
-    simp only [Option.map_some] at hmap
-    have hne : (relabelFrom c s)[i]? ≠ none := by
-      intro hz
-      rw [hz] at hmap
-      simp at hmap
-    obtain ⟨b, hs⟩ := Option.ne_none_iff_exists.mp hne
-    rw [← hs] at hmap
-    simp only [Option.map_some, Option.some.injEq] at hmap
-    cases b with
-    | op o => simp [Action.forgetStep] at hmap
-    | lock t' x' m' =>
-      simp only [Action.forgetStep, Action.lock.injEq] at hmap
-      obtain ⟨rfl, rfl, rfl⟩ := hmap
-      exact hs.symm
-    | unlock t x => simp [Action.forgetStep] at hmap
+    (relabelFrom c s)[i]? = some (.lock t x m) ↔ s[i]? = some (.lock t x m) :=
+  getElem?_relabelFrom_iff_of_ne_op (by simp)
 
 /-- Relabeled releases are the same releases. -/
 private theorem getElem?_unlock_relabelFrom_iff {c : Fin n → ℕ} {s : List (Action n X)}
     {i : ℕ} {t : Fin n} {x : X} :
-    (relabelFrom c s)[i]? = some (.unlock t x) ↔ s[i]? = some (.unlock t x) := by
-  have hmap := getElem?_forgetStep_relabelFrom c s i
-  constructor
-  · intro h
-    rw [h] at hmap
-    simp only [Option.map_some] at hmap
-    have hne : s[i]? ≠ none := by
-      intro hz
-      rw [hz] at hmap
-      simp at hmap
-    obtain ⟨a, hs⟩ := Option.ne_none_iff_exists.mp hne
-    rw [← hs] at hmap
-    simp only [Option.map_some, Option.some.injEq] at hmap
-    cases a with
-    | op o => simp [Action.forgetStep] at hmap
-    | lock t x m => simp [Action.forgetStep] at hmap
-    | unlock t' x' =>
-      simp only [Action.forgetStep, Action.unlock.injEq] at hmap
-      obtain ⟨rfl, rfl⟩ := hmap
-      exact hs.symm
-  · intro h
-    rw [h] at hmap
-    simp only [Option.map_some] at hmap
-    have hne : (relabelFrom c s)[i]? ≠ none := by
-      intro hz
-      rw [hz] at hmap
-      simp at hmap
-    obtain ⟨b, hs⟩ := Option.ne_none_iff_exists.mp hne
-    rw [← hs] at hmap
-    simp only [Option.map_some, Option.some.injEq] at hmap
-    cases b with
-    | op o => simp [Action.forgetStep] at hmap
-    | lock t x m => simp [Action.forgetStep] at hmap
-    | unlock t' x' =>
-      simp only [Action.forgetStep, Action.unlock.injEq] at hmap
-      obtain ⟨rfl, rfl⟩ := hmap
-      exact hs.symm
+    (relabelFrom c s)[i]? = some (.unlock t x) ↔ s[i]? = some (.unlock t x) :=
+  getElem?_relabelFrom_iff_of_ne_op (by simp)
 
 /-- Relabeling preserves holding a lock. -/
 private theorem holdsBefore_relabelFrom_iff {c : Fin n → ℕ} {s : List (Action n X)}
