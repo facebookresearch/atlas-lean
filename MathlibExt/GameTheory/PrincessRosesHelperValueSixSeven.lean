@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFive
+import MathlibExt.GameTheory.PrincessRosesHelperRegionL
 import MathlibExt.GameTheory.SpragueGrundyValues
 
 /-!
@@ -24,12 +25,14 @@ The proof applies `equiv_nimHeap_iff_mem_of_forall_mem_iff` with the set `V₆` 
 that Theorem 13 lists for the value six, and then with the set `V₇` of those it lists for the
 value seven. Every triple of `V₆` has parity `[O, O, E]` and every triple of `V₇` has parity
 `[O, O, O]`, while every legal move changes the parity of some coordinate, so no legal move joins
-two triples of `V₆` or two triples of `V₇`. By the criteria for the values zero to five, every
-sorted triple of `R` or `L` has one of those values, a triple of `D` that has none of them has
-parity `[O, O, E]` or `[O, O, O]`, and a triple of `U` that has none of them lies in `V₆`, by
-`princessRosesHelper_five_or_six_of_mem_U`. Hence a sorted triple outside `V₆` of none of the
-values zero to five lies in `D` and has parity `[O, O, O]`, and the move to `[x, y, z - 1]` leads
-into `V₆`; and every sorted triple of none of the values zero to six lies in `V₇`.
+two triples of `V₆` or two triples of `V₇`. Every sorted triple of `R` has one of the values zero
+to five, by the criteria for those values, and so does every sorted triple of `L`, by the
+classification of the values on `L` (`princessRosesHelper_equiv_nimHeap_iff_of_mem_L`). A triple
+of `D` that has none of them has parity `[O, O, E]` or `[O, O, O]`, by the same criteria, and a
+triple of `U` that has none of them lies in `V₆`, by `princessRosesHelper_five_or_six_of_mem_U`.
+Hence a sorted triple outside `V₆` of none of the values zero to five lies in `D` and has parity
+`[O, O, O]`, and the move to `[x, y, z - 1]` leads into `V₆`; and every sorted triple of none of
+the values zero to six lies in `V₇`.
 
 ## Main results
 
@@ -135,36 +138,15 @@ private theorem false_of_mem_R_of_forall_lt_six {x y z : ℕ} (hxy : x ≤ y) (h
     rcases Nat.mod_two_eq_zero_or_one y with hy | hy <;>
     omega
 
--- In `L`, every sorted triple has one of the values zero to five: for odd `y`, `y + 2z - 2x` is
--- odd, which gives it the value two or three, and each parity pattern with `y` even gives it the
--- value zero, one, four or five.
+-- In `L`, every sorted triple has one of the values zero to five, by the classification of the
+-- values on `L` (`princessRosesHelper_equiv_nimHeap_iff_of_mem_L`) and the Sprague–Grundy theorem.
 private theorem false_of_mem_L_of_forall_lt_six {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hL : x + y ≤ z ∧ y ≤ 2 * x)
     (h : ∀ m < 6, ¬ Equiv (princessRosesHelper (x, y, z)) (nimHeap m)) : False := by
-  have h0 := h 0 (by decide)
-  have h1 := h 1 (by decide)
-  have h2 := h 2 (by decide)
-  have h3 := h 3 (by decide)
-  have h4 := h 4 (by decide)
-  have h5 := h 5 (by decide)
-  clear h
-  rw [princessRosesHelper_equiv_nimHeap_zero_iff x y z hxy hyz, Nat.even_iff, Nat.even_iff,
-    Nat.even_iff] at h0
-  rw [princessRosesHelper_equiv_nimHeap_one_iff_of_add_le x y z hxy hyz hL.1, Nat.even_iff,
-    Nat.even_iff, Nat.odd_iff] at h1
-  rw [princessRosesHelper_equiv_nimHeap_two_iff_of_mem_L x y z hxy hyz hL] at h2
-  rw [princessRosesHelper_equiv_nimHeap_three_iff_of_mem_L x y z hxy hyz hL] at h3
-  rw [princessRosesHelper_equiv_nimHeap_four_iff_of_mem_L x y z hxy hyz hL, Nat.odd_iff,
-    Nat.even_iff, Nat.odd_iff] at h4
-  rw [princessRosesHelper_equiv_nimHeap_five_iff_of_mem_L x y z hxy hyz hL, Nat.odd_iff,
-    Nat.even_iff, Nat.even_iff] at h5
-  rcases Nat.mod_two_eq_zero_or_one y with hy | hy
-  · clear h2 h3
-    rcases Nat.mod_two_eq_zero_or_one x with hx | hx <;>
-      rcases Nat.mod_two_eq_zero_or_one z with hz | hz <;>
-      omega
-  · clear h0 h1 h4 h5
-    omega
+  obtain ⟨n, hn⟩ := sprague_grundy (princessRosesHelper (x, y, z))
+  rcases (princessRosesHelper_equiv_nimHeap_iff_of_mem_L x y z n hxy hyz hL).1 hn with
+    ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ <;>
+    exact h _ (by decide) hn
 
 -- In `D`, a sorted triple of none of the values zero to five has `x` and `y` odd: every other
 -- parity pattern gives it one of those values.
