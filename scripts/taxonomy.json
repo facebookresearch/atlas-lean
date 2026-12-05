@@ -22867,6 +22867,7 @@
   "WantedExt/Biology/ComputationalBiology/PatternOccurrenceMomentsWanted": {"to": "Combinatorics/combinatorics-on-words", "title": "String correlations and pattern occurrences"},
   "WantedExt/Biology/ComputationalBiology/PhylogeneticTreeSpaceWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/ComputationalBiology/ProfileVectorsDeBruijnWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "ℓ-gram profile vectors for DNA storage"},
+  "WantedExt/Biology/WilsonCowanStabilityWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
   "WantedExt/Combinatorics/AccessibleSetsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
