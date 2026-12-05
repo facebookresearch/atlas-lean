@@ -21,6 +21,8 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 
 - [Ergodicity of the specular billiard flow in an irrational triangle](ergodicity-of-irrational-triangle-billiards.md)
 
+- [Bifurcations and chaotic attractors](bifurcations-and-chaotic-attractors/README.md)
+
 ## Research directions
 
 - [Finiteness of planar central configurations of six bodies](finiteness-of-six-body-central-configurations.md)
