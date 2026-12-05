@@ -6,11 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
-public import Mathlib.Algebra.DirectSum.Ring
-public import Lean.Elab.Tactic.Omega
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
+import Mathlib.Algebra.DirectSum.Ring
+import Lean.Elab.Tactic.Omega
 
 /-!
 # Graded rings of native self Ext classes
@@ -21,8 +19,6 @@ multiplication first applies the right Ext class, agreeing in degree zero with n
 End multiplication. The Ext carrier universe remains independent of object and Hom
 universes.
 -/
-
-@[expose] public section
 
 noncomputable section
 
@@ -60,13 +56,13 @@ noncomputable instance instGRing (X : C) :
     change GradedMonoid.mk (0 + i)
       (α.comp (mk₀ (𝟙 X)) (add_comm i 0)) = GradedMonoid.mk i α
     simpa only [zero_add] using
-      congrArg (GradedMonoid.mk i) (comp_mk₀_id α)
+      congrArg (GradedMonoid.mk (A := fun n : ℕ => Ext.{w} X X n) i) (comp_mk₀_id α)
   mul_one x := by
     rcases x with ⟨i, α⟩
     change GradedMonoid.mk (i + 0)
       ((mk₀ (𝟙 X)).comp α (add_comm 0 i)) = GradedMonoid.mk i α
     simpa only [add_zero] using
-      congrArg (GradedMonoid.mk i) (mk₀_id_comp α)
+      congrArg (GradedMonoid.mk (A := fun n : ℕ => Ext.{w} X X n) i) (mk₀_id_comp α)
   mul_assoc x y z := by
     rcases x with ⟨i, α⟩
     rcases y with ⟨j, β⟩
@@ -76,7 +72,7 @@ noncomputable instance instGRing (X : C) :
       GradedMonoid.mk (i + (j + k))
         ((γ.comp β (add_comm k j)).comp α (add_comm (j + k) i))
     simpa only [add_assoc] using
-      congrArg (GradedMonoid.mk (i + (j + k)))
+      congrArg (GradedMonoid.mk (A := fun n : ℕ => Ext.{w} X X n) (i + (j + k)))
         (comp_assoc γ β α (add_comm k j) (add_comm j i)
           (show k + j + i = i + (j + k) by omega)).symm
   natCast n := n • mk₀ (𝟙 X)

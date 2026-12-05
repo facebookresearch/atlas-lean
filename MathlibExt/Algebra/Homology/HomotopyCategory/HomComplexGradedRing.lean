@@ -6,11 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexProduct
-public import Mathlib.Algebra.DirectSum.Ring
-public import Lean.Elab.Tactic.Omega
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexProduct
+import Mathlib.Algebra.DirectSum.Ring
+import Lean.Elab.Tactic.Omega
 
 /-!
 # Graded rings of Hom-complex cohomology classes
@@ -20,8 +18,6 @@ the integer-graded family of self cohomology classes. The resulting ring has the
 DirectSum carrier. Multiplication first applies its right argument, as native End
 multiplication does; no multiplication is transported from an Ext chart.
 -/
-
-@[expose] public section
 
 noncomputable section
 
@@ -59,14 +55,14 @@ noncomputable instance instGRing (K : CochainComplex C ℤ) :
       (α.comp (mk (Cocycle.ofHom (𝟙 K))) (add_comm i 0)) =
       GradedMonoid.mk i α
     simpa only [zero_add] using
-      congrArg (GradedMonoid.mk i) (comp_mk_id α)
+      congrArg (GradedMonoid.mk (A := fun n : ℤ => CohomologyClass K K n) i) (comp_mk_id α)
   mul_one x := by
     rcases x with ⟨i, α⟩
     change GradedMonoid.mk (i + 0)
       ((mk (Cocycle.ofHom (𝟙 K))).comp α (add_comm 0 i)) =
       GradedMonoid.mk i α
     simpa only [add_zero] using
-      congrArg (GradedMonoid.mk i) (mk_id_comp α)
+      congrArg (GradedMonoid.mk (A := fun n : ℤ => CohomologyClass K K n) i) (mk_id_comp α)
   mul_assoc x y z := by
     rcases x with ⟨i, α⟩
     rcases y with ⟨j, β⟩
@@ -76,7 +72,7 @@ noncomputable instance instGRing (K : CochainComplex C ℤ) :
       GradedMonoid.mk (i + (j + k))
         ((γ.comp β (add_comm k j)).comp α (add_comm (j + k) i))
     simpa only [add_assoc] using
-      congrArg (GradedMonoid.mk (i + (j + k)))
+      congrArg (GradedMonoid.mk (A := fun n : ℤ => CohomologyClass K K n) (i + (j + k)))
         (comp_assoc γ β α (add_comm k j) (add_comm j i)
           (show k + j + i = i + (j + k) by omega)).symm
   natCast n := n • mk (Cocycle.ofHom (𝟙 K))

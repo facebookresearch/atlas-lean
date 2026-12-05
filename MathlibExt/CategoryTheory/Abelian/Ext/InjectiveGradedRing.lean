@@ -6,11 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.CategoryTheory.Abelian.Ext.GradedRing
-public import MathlibExt.Algebra.Homology.HomotopyCategory.InjectiveGradedRing
-public import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProduct
+import MathlibExt.CategoryTheory.Abelian.Ext.GradedRing
+import MathlibExt.Algebra.Homology.HomotopyCategory.InjectiveGradedRing
+import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProduct
 
 /-!
 # An actual graded-ring comparison for a supplied injective resolution
@@ -26,8 +24,6 @@ The inverse uses the actual vanishing of negative self cohomology classes of the
 supplied native injective resolution. Ext carrier and raw Hom universes stay separate.
 -/
 
-@[expose] public section
-
 noncomputable section
 
 universe u v w
@@ -41,7 +37,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C] {X : C}
 
 private noncomputable def endComponentAddEquiv (I : InjectiveResolution X) (n : ℕ) :
     Ext.{w} X X n ≃+ CohomologyClass I.cochainComplex I.cochainComplex (n : ℤ) :=
-  I.extEquivCohomologyClass.trans
+  I.extAddEquivCohomologyClass.trans
     (CohomologyClass.precompAddEquivOfQuasiIso (L := I.cochainComplex) I.ι' (n : ℤ)).symm
 
 private theorem endComponentAddEquiv_comp (I : InjectiveResolution X)
@@ -61,7 +57,7 @@ private theorem endComponentAddEquiv_comp (I : InjectiveResolution X)
     cohomologyClassProduct I I (I.extEquivCohomologyClass α)
       (I.extEquivCohomologyClass β) (show (a : ℤ) + (b : ℤ) = c by omega)
   apply I.extEquivCohomologyClass.symm.injective
-  simpa only [AddEquiv.symm_apply_apply] using
+  simpa only [Equiv.symm_apply_apply] using
     (cohomologyClassProduct_ext I I (I.extEquivCohomologyClass α)
       (I.extEquivCohomologyClass β) h).symm
 

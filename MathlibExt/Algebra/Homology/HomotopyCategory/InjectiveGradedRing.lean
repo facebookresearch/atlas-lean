@@ -6,12 +6,10 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexGradedRing
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Mathlib.CategoryTheory.Abelian.Injective.Extend
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexGradedRing
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
+import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+import Mathlib.CategoryTheory.Abelian.Injective.Extend
 
 /-!
 # Negative grades for supplied injective resolutions
@@ -22,8 +20,6 @@ the actual singleton source vanish. K-injective locality then proves that negati
 self cohomology classes vanish, without an Ext-size hypothesis or an assumed output
 vanishing law.
 -/
-
-@[expose] public section
 
 noncomputable section
 
