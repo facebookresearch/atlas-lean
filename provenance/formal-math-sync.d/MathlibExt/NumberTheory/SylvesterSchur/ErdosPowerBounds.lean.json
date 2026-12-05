@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SylvesterSchur/ErdosPowerBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b97dcb36130089ff52b22a144b22c07ee88a40a19e4b5e847eeb5c74cea6247e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "a744961ce3e12106bee47f4fb9b8d4e9ff169594", "upstream_sha256": "c91ccd54fcb62c89d573e6d41acca6752434b5a6bd2a05d4e78dd151f7591dfe"}
+  ]
+}

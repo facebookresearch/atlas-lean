@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/SignedEulerProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3b1d1c2b714d1e96ef036e7876a6d7a85e80c2ce20977037f57efc7a83d327ee", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/KTupleRegularPartitionsWanted.lean when the signed Euler product identity was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/KTupleRegularPartitionsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove one_div_f1_f3_two_dissection by applying sign rescaling to the mixed Euler-product dissection."}
+  ]
+}

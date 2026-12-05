@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/Enumerative/WeightedFilePlacementsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d22a8abf87d3238f79359005fcab5524c3dbd6c74dae44e9680a358cc79b89dc", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the completed declarations and the proved weighted file number factorization to MathlibExt and re-export them here. Retire the file-placement block cardinality want now proved in the publicly imported module. Also: Move the proved rookNumber_factorization to MathlibExt/Combinatorics/Enumerative/RookNumberFactorization.lean and re-export it here. Also: Move `sum_filePlacementWeight_block` to MathlibExt/Combinatorics/Enumerative/WeightedFilePlacements.lean and re-export it here. Remove the completed statement about cancellation of the weights over a block. Also: Prove the two-rook block cancellation theorem and re-export it from the original module. Also: Re-export the three proved level-rook factorizations from MathlibExt.", "upstream_sha256": "1e684b544b2428e5f177c1d4135503fcc2ddfa1fa0d5930c3e10a138fd37475d"}
+  ]
+}

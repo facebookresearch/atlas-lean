@@ -54,7 +54,8 @@ framework", arXiv:2508.11570 (2025), Section 2.2.
 
 namespace MetaMathlibExt.Complexity.NPComplete.EntryExit
 
-/-- An instance: the width `w` and the rows of region labels (`h` rows of `w` labels). -/
+/-- An instance: the width `w` and the rows of region labels; row lengths are checked by
+`WellFormed`. -/
 abbrev EntryExitInstance := ℕ × List (List ℕ)
 
 /-- A cell `(row, column)` of the grid. -/
