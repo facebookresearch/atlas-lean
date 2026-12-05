@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomial
-import all MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
+import MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
 
 /-!
 # Gluing locally integer polynomial functions on density-one subsets of the integers
