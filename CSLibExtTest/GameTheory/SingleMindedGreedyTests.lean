@@ -13,10 +13,9 @@ import CSLibExt.GameTheory.SingleMindedGreedy
 /-!
 # Greedy single-minded allocation regressions
 
-Every example runs the actual scan over rational bids and is checked by kernel evaluation.
-Disjoint and overlapping triples, a highest bid that loses, a case where ranking by
-`bid / √|request|` differs from ranking by density `bid / |request|`, ties decided by the fixed
-priority, a first blocking winner and the run without a bidder.
+The allocation examples run the scan over exact rational bids. Other examples check ranking
+keys, occupied goods, first blockers, report changes, and welfare accounting. The packing examples
+relate the same winners to the generic set-packing algorithm, including ties and signed bids.
 -/
 
 open Cslib.GameTheory.SingleMinded
