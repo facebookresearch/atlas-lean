@@ -37,8 +37,13 @@ into detail.
 
 ## Records and guides
 
+- [Graduate contract theory](teaching/contract-theory.md): design outcome-based wages, solve the two-type screening problem, and compute an optimal commission for additive actions. Includes a [worked Lean capstone](teaching/examples/ContractTheoryCapstone.lean) and a [dated research seminar](teaching/contract-theory-frontier.md).
+
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
+- [Sequential-move and repeated games](teaching/sequential-and-repeated-games.md): a fourteen-week course on which threats and promises survive, from backward induction and Kuhn's equivalence to grim trigger and the Nash-reversion folk theorem, with an [exercise dossier](teaching/sequential-and-repeated-games-exercises.md) and [worked solutions](teaching/sequential-and-repeated-games-solutions.md).
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
+- [Social choice and rank aggregation](teaching/social-choice-rank-aggregation.md): compare the axioms and computational cost of voting rules, from two alternatives to a certified three-way majority cycle.
+- [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
 
 - [Exchange Markets and Market Equilibrium](teaching/exchange-markets/README.md): a fourteen-week course with checked exchange and Fisher theorems, boundary exercises and a two-consumer capstone.
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
@@ -52,8 +57,11 @@ into detail.
 - [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
 - [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
 - [Statistical pattern recognition](teaching/statistical-pattern-recognition.md): fit two classifiers for artificial tiles, choose a bin under unequal costs, and evaluate both rules on held-out labels.
+- [Multi-parameter revenue-optimal auctions](teaching/multi-parameter-revenue-optimal-auctions.md): fourteen graduate lessons from joint lotteries to a certified two-item auction.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
 - [Extreme-value distributions](../blueprint/roadmap/Probability/distributions/distribution-functions/extreme-value-distributions/README.md): three undergraduate lessons from an exact sample maximum to a Gumbel limit and threshold exceedances.
 - Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
 - [Bayesian data analysis](teaching/bayesian-data-analysis.md): an upper-division course on predicting two trials, checking their observation model, and sharing information across groups.
+- Clinical decision making: [undergraduate decisions from a two-way table](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/undergraduate.md), [graduate policies and information value](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/graduate.md), and the [formalization guide](teaching/clinical-decision-making.md).
 - [Mathematical methods for economics and computation](teaching/econcs-methods/README.md): fifteen weeks from greedy choice and linear-programming certificates to assignment, rounding and the existence of equilibria, with exact checks and a dated research frontier.
+- [Algorithms for EconCS](teaching/algorithms-for-econcs/README.md): fifteen weeks on approximation, randomization and complexity for allocation and packing problems, keeping guarantees apart from cost bounds, with a Lean client of the reused results.
