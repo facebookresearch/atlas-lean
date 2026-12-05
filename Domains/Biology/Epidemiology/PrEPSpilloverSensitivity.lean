@@ -315,8 +315,11 @@ private theorem eq_of_hasDerivAt_zero {J : Set ℝ} (hJc : J.OrdConnected) {f : 
 /-- **Forward sensitivities.** For a map `θ` (read `θ (t, z)` as the state-and-fraction pair at
 time `t` of the solution started from `z`), an initial state `x₀`, a PrEP fraction `e` and a time
 `t`, the first component of the derivative of `z ↦ θ (t, z)` at `(x₀, e)` in the direction
-`(0, 1)`. By `spillover_equations` it is the derivative in `e` of the state at time `t`, with
-entries `σ_j = ∂S_j/∂ε_k` at `Sum.inr j` and `γ_j = ∂I_j/∂ε_k` at `Sum.inl j`. -/
+`(0, 1)`. For parameters `P` and a group `k`, under the hypotheses of `spillover_equations`
+(among them `P.delta j = 0` for every `j`, `θ` a family of integral curves of `augField P k`
+on a time interval `J` with `θ (0, z) = z`, and `e = P.prep k`), for `t ∈ J` it is the derivative
+in `e` of the state at time `t`: its entries are `σ_j = ∂S_j/∂ε_k` at `Sum.inr j` and
+`γ_j = ∂I_j/∂ε_k` at `Sum.inl j`, where `ε_k` is the PrEP fraction of group `k`. -/
 noncomputable def sensitivity (θ : ℝ × ((G ⊕ G → ℝ) × ℝ) → (G ⊕ G → ℝ) × ℝ)
     (x₀ : G ⊕ G → ℝ) (e t : ℝ) : G ⊕ G → ℝ :=
   (fderiv ℝ (fun z => θ (t, z)) (x₀, e) (0, 1)).1
@@ -479,7 +482,8 @@ between `0` and `T`, `I' E` is interval integrable on `[0, T]`, and `I E 0 = I E
 `∫ t in 0..T, g t` at `E₀`, and that `g T + μ * ∫ t in 0..T, g t ≠ 0`. Then the number needed
 to treat for the cumulative incidence `E ↦ ∫ t in 0..T, (I' E t + μ * I E t)` tends to
 `-T / (g T + μ * ∫ t in 0..T, g t)` as the increment tends to `0` (increments `≠ 0`). Here `g`
-plays the role of `γ^k_j / S_k = ∂I_j/∂E_k`. -/
+plays the role of the source's `γ^k_j / S_k = ∂I_j/∂E_k`, the derivative of the infected number
+`I_j` of group `j` in the number `E_k` of PrEP users of group `k`. -/
 theorem tendsto_nnt_firstOrder {I I' : ℝ → ℝ → ℝ} {g : ℝ → ℝ} {μ T E₀ : ℝ}
     (hI : ∀ E, ∀ t ∈ uIcc 0 T, HasDerivAt (I E) (I' E t) t)
     (hint : ∀ E, IntervalIntegrable (I' E) MeasureTheory.volume 0 T)
@@ -522,8 +526,8 @@ omit [Fintype G] [DecidableEq G] in
 /-- **Proposition 2.3, second formula, with an error bound.** Let `0 ≤ μ`, `0 ≤ T`,
 `|g t| ≤ M` for every `t ∈ (0, T]`, and `μ * T * M < |g T|`. Then
 `|-T / (g T + μ * ∫ t in 0..T, g t) - -T / g T| ≤ μ * T * M / (|g T| - μ * T * M) * |T / g T|`,
-so the first-order number needed to treat equals `-T / g T` up to a relative error of order
-`μ T`. -/
+so the first-order number needed to treat equals `-T / g T` up to the relative error
+`μ * T * M / (|g T| - μ * T * M)`. -/
 theorem abs_nnt_sub_le {g : ℝ → ℝ} {μ T M : ℝ} (hμ : 0 ≤ μ) (hT : 0 ≤ T)
     (hg : ∀ t ∈ Ioc 0 T, |g t| ≤ M) (hsmall : μ * T * M < |g T|) :
     |-T / (g T + μ * ∫ t in (0 : ℝ)..T, g t) - -T / g T| ≤
