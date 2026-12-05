@@ -10,14 +10,26 @@ module
 
 public import MathlibExt.NumberTheory.PadovanSequence
 public import MathlibExt.NumberTheory.ThirdOrderPrimePowers
+public import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.ChineseRemainder
 import Mathlib.Tactic.Ring
 
 /-!
 # Infinitely many Padovan numbers are not sums of two prime powers
 
-The shifted Padovan terms at indices $45752 + 967206240t$ are odd and satisfy
-congruences that rule out a power of two plus any other prime power.
+The shifted Padovan terms at indices $45752 + 967206240t$, for $t \ge 0$, are odd and satisfy
+congruences that rule out a power of two plus any other prime power, including exponent zero.
+The Van der Laan sequence here is exactly the shifted Padovan sequence. Thus the result holds
+starting at the first nonnegative index of the class, and there are infinitely many such indices.
+
+## References
+
+* Daniel Baczkowski and Bruce Keener, *Third-Order Recurrence Sequences with Infinitely Many
+  Terms not Equal to the Sum of Two Prime Powers*, Journal of Integer Sequences 29 (2026),
+  Article 26.2.3, pp. 1–11, Theorem 4 (p. 6) and Theorem 3 (pp. 5–6), especially Table 2 (p. 5).
+  <https://cs.uwaterloo.ca/journals/JIS/VOL29/Baczkowski/bacz2.pdf#page=6>
+  The residue certificate uses that covering and additional congruences to rule out the
+  remaining prime powers directly, rather than the paper's eventual exclusion via S-units.
 -/
 
 namespace MetaMathlibExt
@@ -131,10 +143,26 @@ private theorem exclude_two_pow {q a b : ℕ} (hq : q.Prime)
   let j : Fin period := ⟨b % period, Nat.mod_lt _ hpos⟩
   exact hex j ((hs.of_dvd hmdvd).symm.trans ((ha.of_dvd hmdvd).add (pow_mod_period hcycle b)))
 
-private theorem exclude_sum {n : ℕ} (h2 : n ≡ 1 [MOD 2]) (hmod : n ≡ residue [MOD oddModulus]) :
+end shiftedPadovan_infinite_not_isSumOfTwoPrimePowers
+
+open shiftedPadovan_infinite_not_isSumOfTwoPrimePowers in
+/-- **Residues on the Van der Laan progression.** For every natural $t$, the shifted Padovan term
+at index $45752 + 967206240t$ is odd and is $4384979$ modulo $5592405$. -/
+public theorem shiftedPadovanSequence_progression_modEq (t : ℕ) :
+    shiftedPadovanSequence (45752 + t * 967206240) ≡ 1 [MOD 2] ∧
+    shiftedPadovanSequence (45752 + t * 967206240) ≡ 4384979 [MOD 5592405] :=
+  ⟨progression_modEq t 2 7 1 (by decide) (by decide) (by decide) (by decide),
+    progression_odd_modulus t⟩
+
+open shiftedPadovan_infinite_not_isSumOfTwoPrimePowers in
+/-- **Prime-power obstruction from the Van der Laan residues.** A natural number odd and
+congruent to $4384979$ modulo $5592405$ is not a sum of two prime powers, even allowing exponent
+zero. -/
+public theorem not_isSumOfTwoPrimePowers_of_padovan_residues {n : ℕ}
+    (h2 : n ≡ 1 [MOD 2]) (hmod : n ≡ 4384979 [MOD 5592405]) :
     ¬ IsSumOfTwoPrimePowers (n : ℤ) := by
-  rintro ⟨p, q, a, b, hp, hq, he⟩
-  have heq : n = p ^ a + q ^ b := by exact_mod_cast he
+  intro h
+  obtain ⟨p, q, a, b, hp, hq, heq⟩ := h.exists_nat_eq_add_pow
   subst n
   rcases hp.eq_two_or_odd with rfl | hoddP
   · exact exclude_two_pow hq hmod
@@ -146,8 +174,6 @@ private theorem exclude_sum {n : ℕ} (h2 : n ≡ 1 [MOD 2]) (hmod : n ≡ resid
   have heven := ((hp'.pow a).add (hq'.pow b)).symm.trans h2
   simp only [one_pow] at heven
   exact absurd heven (by decide)
-
-end shiftedPadovan_infinite_not_isSumOfTwoPrimePowers
 
 open shiftedPadovan_infinite_not_isSumOfTwoPrimePowers in
 /-- **Infinitely many Padovan numbers are not sums of two prime powers.** Let $(a_n)_{n \ge 0}$ be
@@ -170,7 +196,27 @@ public theorem shiftedPadovan_infinite_not_isSumOfTwoPrimePowers :
   · intro t s h
     exact Nat.mul_right_cancel (by decide) (Nat.add_left_cancel h)
   · intro t
-    exact exclude_sum (progression_modEq t 2 7 1 (by decide) (by decide) (by decide) (by decide))
-      (progression_odd_modulus t)
+    obtain ⟨h2, hmod⟩ := shiftedPadovanSequence_progression_modEq t
+    exact not_isSumOfTwoPrimePowers_of_padovan_residues h2 hmod
+
+/-- Infinitely many Van der Laan numbers are not a sum of two prime powers; in fact
+`V_k` is not one for every sufficiently large `k ≡ 45752 (mod 967206240)`. The paper
+defines `V_0 = 1`, `V_1 = 0`, `V_2 = 1`, `V_k = V_{k-2} + V_{k-3}`, which is exactly the
+repository's `shiftedPadovanSequence`.
+
+Source: Baczkowski and Keener, *Third-Order Recurrence Sequences with
+Infinitely Many Terms not Equal to the Sum of Two Prime Powers*, Journal
+of Integer Sequences 29 (2026), Article 26.2.3, Theorem 4
+(`jis-2026-26.2.3-thm-4`). -/
+public theorem vanDerLaan_not_isSumOfTwoPrimePowers_of_modEq :
+    Set.Infinite {k : ℕ | ¬ IsSumOfTwoPrimePowers (shiftedPadovanSequence k : ℤ)} ∧
+      ∃ K : ℕ, ∀ k : ℕ, K ≤ k → k ≡ 45752 [MOD 967206240] →
+        ¬ IsSumOfTwoPrimePowers (shiftedPadovanSequence k : ℤ) := by
+  refine ⟨shiftedPadovan_infinite_not_isSumOfTwoPrimePowers, 45752, ?_⟩
+  intro k hk hclass
+  obtain ⟨t, rfl⟩ := (Nat.modEq_iff_exists_eq_add hk).mp hclass.symm
+  obtain ⟨h2, hmod⟩ := shiftedPadovanSequence_progression_modEq t
+  rw [Nat.mul_comm 967206240 t]
+  exact not_isSumOfTwoPrimePowers_of_padovan_residues h2 hmod
 
 end MetaMathlibExt

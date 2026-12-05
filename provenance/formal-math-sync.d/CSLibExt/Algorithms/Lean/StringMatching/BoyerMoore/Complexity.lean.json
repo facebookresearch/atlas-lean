@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/StringMatching/BoyerMoore/Complexity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6215742d3a016fb7e796d246418e1b42e351c38839d740a599b7437fb83b17f2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "cfe3a8ca527e56659bbe5f2194e72a1ca3b0ff5f61e7414471b478496238f106"}
+  ]
+}
