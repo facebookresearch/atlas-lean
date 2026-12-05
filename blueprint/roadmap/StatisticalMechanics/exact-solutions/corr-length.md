@@ -1,3 +1,4 @@
-# Corr Length
+# Correlation length of the Ising chain
 
-The correlation length `-1 / ln |t|`, with `t = tanh(βJ)`.
+`-1 / ln |t|`, with `t = tanh(βJ)` the reduced
+coupling.

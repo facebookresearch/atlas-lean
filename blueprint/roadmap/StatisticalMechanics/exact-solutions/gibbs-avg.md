@@ -1,3 +1,4 @@
-# Gibbs Avg
+# Gibbs average on the periodic Ising chain
 
-Gibbs average `⟨g⟩ = Z_N⁻¹ ∑_σ g(σ) e^{-β H_N(σ)}` of an observable on the chain.
+`⟨g⟩ = Z_N⁻¹ ∑_σ g(σ) e^{-β H_N(σ)}` of an
+observable `g` on the chain.

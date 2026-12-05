@@ -1,3 +1,3 @@
-# Magnetization
+# Magnetization per spin of the Ising chain
 
-Magnetization per spin `m(β, h) = sinh(βh) / √(sinh²(βh) + e^{-4βJ})`.
+`m(β, h) = sinh(βh) / √(sinh²(βh) + e^{-4βJ})`.

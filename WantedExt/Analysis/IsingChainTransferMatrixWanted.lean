@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Set.Operations
 public import Mathlib.Data.ZMod.Basic
@@ -31,66 +31,60 @@ open scoped BigOperators
 
 namespace WantedExt.Analysis.IsingChainTransferMatrixWanted
 
-/-- Numerical value of a single spin: `1` for `true`, `-1` for `false`. -/
-def spinVal (b : Bool) : ℝ := if b then 1 else -1
-
-/-- The `N`-cycle graph on `ZMod N`: `x` is adjacent to `y` when one is the successor of the
-other. The guard `x ≠ y` keeps this a simple graph for every `N`; for `3 ≤ N` the edges are
-exactly the `N` nearest-neighbour bonds of the periodic chain. -/
-def cycleGraph (N : ℕ) : SimpleGraph (ZMod N) where
-  Adj x y := (y = x + 1 ∨ x = y + 1) ∧ x ≠ y
-  symm := ⟨fun {_x _y} h =>
-    ⟨h.1.elim (fun hy => Or.inr hy) (fun hx => Or.inl hx), Ne.symm h.2⟩⟩
-  loopless := ⟨fun {_x} h => h.2 rfl⟩
-
-instance (N : ℕ) : DecidableRel (cycleGraph N).Adj := fun x y =>
-  inferInstanceAs (Decidable ((y = x + 1 ∨ x = y + 1) ∧ x ≠ y))
-
-/-- Energy `H_N(σ) = -J ∑_i σ_i σ_{i+1} - h ∑_i σ_i` of a periodic Ising chain of `N` spins,
-with indices in `ZMod N` so `σ_{N+1} = σ_1`. For `N = 1` the bond term is `-J`, and for
+/-- **Energy of the periodic Ising chain.** The energy
+`H_N(σ) = -J ∑_i σ_i σ_{i+1} - h ∑_i σ_i` of a periodic Ising chain of `N` spins, with indices
+in `ZMod N` so `σ_{N+1} = σ_1`. For `N = 1` the bond term is `-J`, and for
 `N = 2` the bond `σ_1 σ_2` is counted twice. -/
 def chainEnergy (N : ℕ) [NeZero N] (J h : ℝ) (σ : StatMech.ConfigSpace (ZMod N)) : ℝ :=
   -J * ∑ i : ZMod N, StatMech.Ising.spin σ i * StatMech.Ising.spin σ (i + 1) -
     h * ∑ i : ZMod N, StatMech.Ising.spin σ i
 
-/-- Partition function `Z_N = ∑_σ e^{-β H_N(σ)}` of the periodic Ising chain. -/
+/-- **Partition function of the periodic Ising chain.** `Z_N = ∑_σ e^{-β H_N(σ)}` over the
+`2^N` spin configurations of the chain. -/
 noncomputable def chainZ (N : ℕ) [NeZero N] (J β h : ℝ) : ℝ :=
   ∑ σ : StatMech.ConfigSpace (ZMod N), Real.exp (-β * chainEnergy N J h σ)
 
-/-- The symmetric `2 × 2` transfer matrix with
-`T_{s s'} = exp (β J s s' + ½ β h (s + s'))`, indexed by single spins. -/
+/-- **Transfer matrix of the Ising chain.** The symmetric `2 × 2` matrix with
+`T_{s s'} = exp (β J s s' + ½ β h (s + s'))`, indexed by single spins `b, b' : Bool` with values
+`s = StatMech.Ising.spin id b` (`1` for `true`, `-1` for `false`). -/
 noncomputable def transferMatrix (β J h : ℝ) : Matrix Bool Bool ℝ := fun b b' =>
-  Real.exp (β * J * spinVal b * spinVal b' + β * h * (spinVal b + spinVal b') / 2)
+  Real.exp (β * J * StatMech.Ising.spin id b * StatMech.Ising.spin id b' +
+    β * h * (StatMech.Ising.spin id b + StatMech.Ising.spin id b') / 2)
 
-/-- The larger transfer-matrix eigenvalue
+/-- **Larger eigenvalue of the Ising-chain transfer matrix.**
 `λ₊ = e^{βJ} cosh(βh) + √(e^{2βJ} sinh²(βh) + e^{-2βJ})`. -/
 noncomputable def lambdaPlus (β J h : ℝ) : ℝ :=
   Real.exp (β * J) * Real.cosh (β * h) +
     Real.sqrt (Real.exp (2 * β * J) * Real.sinh (β * h) ^ 2 + Real.exp (-2 * β * J))
 
-/-- The smaller transfer-matrix eigenvalue
+/-- **Smaller eigenvalue of the Ising-chain transfer matrix.**
 `λ₋ = e^{βJ} cosh(βh) - √(e^{2βJ} sinh²(βh) + e^{-2βJ})`. -/
 noncomputable def lambdaMinus (β J h : ℝ) : ℝ :=
   Real.exp (β * J) * Real.cosh (β * h) -
     Real.sqrt (Real.exp (2 * β * J) * Real.sinh (β * h) ^ 2 + Real.exp (-2 * β * J))
 
-/-- Free energy per spin `f(β, h) = -β⁻¹ ln λ₊`, as a function of the pair `(β, h)`. -/
+/-- **Free energy per spin of the Ising chain.** `f(β, h) = -β⁻¹ ln λ₊`, as a function of the
+pair `(β, h)`. -/
 noncomputable def freeEnergy (J : ℝ) (p : ℝ × ℝ) : ℝ :=
   -(p.1⁻¹ * Real.log (lambdaPlus p.1 J p.2))
 
-/-- Magnetization per spin `m(β, h) = sinh(βh) / √(sinh²(βh) + e^{-4βJ})`. -/
+/-- **Magnetization per spin of the Ising chain.**
+`m(β, h) = sinh(βh) / √(sinh²(βh) + e^{-4βJ})`. -/
 noncomputable def magnetization (J β h : ℝ) : ℝ :=
   Real.sinh (β * h) / Real.sqrt (Real.sinh (β * h) ^ 2 + Real.exp (-4 * β * J))
 
-/-- Gibbs average `⟨g⟩ = Z_N⁻¹ ∑_σ g(σ) e^{-β H_N(σ)}` of an observable on the chain. -/
+/-- **Gibbs average on the periodic Ising chain.** `⟨g⟩ = Z_N⁻¹ ∑_σ g(σ) e^{-β H_N(σ)}` of an
+observable `g` on the chain. -/
 noncomputable def gibbsAvg (N : ℕ) [NeZero N] (J β h : ℝ)
     (g : StatMech.ConfigSpace (ZMod N) → ℝ) : ℝ :=
   (∑ σ, g σ * Real.exp (-β * chainEnergy N J h σ)) / chainZ N J β h
 
-/-- The reduced coupling `t = tanh(βJ)` governing zero-field correlations. -/
+/-- **Reduced coupling of the Ising chain.** `t = tanh(βJ)`, which governs the zero-field spin
+correlations of the chain. -/
 noncomputable def reducedCoupling (J β : ℝ) : ℝ := Real.tanh (β * J)
 
-/-- The correlation length `-1 / ln |t|`, with `t = tanh(βJ)`. -/
+/-- **Correlation length of the Ising chain.** `-1 / ln |t|`, with `t = tanh(βJ)` the reduced
+coupling. -/
 noncomputable def corrLength (J β : ℝ) : ℝ := -1 / Real.log |Real.tanh (β * J)|
 
 /-- **Transfer-matrix solution of the periodic Ising chain.** For `N ≥ 1` spins on the
@@ -112,7 +106,8 @@ bond term is `-J` for `N = 1` and counts `σ_1 σ_2` twice for `N = 2`) with par
   `N → ∞`; for `J ≠ 0` the correlation length `-1 / ln |t|` (`corrLength`) is positive, hence
   finite, at every `β > 0`.
 * For `3 ≤ N` at unit coupling, `chainEnergy` and `chainZ` agree with
-  `StatMech.Ising.hamiltonian` and `StatMech.Ising.isingZ` on the `N`-cycle graph `cycleGraph`.
+  `StatMech.Ising.hamiltonian` and `StatMech.Ising.isingZ` on Mathlib's `N`-cycle graph
+  `SimpleGraph.cycleGraph N`, whose vertex type `Fin N` is `ZMod N` for `N ≥ 1`.
 
 Sources: M. E. Peskin, "Solution of the 1-Dimensional Ising Model", Physics 212 (Statistical
 Mechanics) lecture notes, Stanford University, Eqs. (10)–(12), (20)–(26) and (32)–(38);
@@ -132,11 +127,11 @@ public theorem_wanted ising_chain_transfer_matrix_solution :
         gibbsAvg N J β 0 (fun σ => StatMech.Ising.spin σ i *
           StatMech.Ising.spin σ (i + (r : ZMod N))) =
           (reducedCoupling J β ^ r + reducedCoupling J β ^ (N - r)) /
-            (1 + reducedCoupling J β ^ N)) ∧
-      (3 ≤ N →
-        (∀ σ : StatMech.ConfigSpace (ZMod N), chainEnergy N 1 h σ =
-          StatMech.Ising.hamiltonian (cycleGraph N) h σ) ∧
-        chainZ N 1 β h = StatMech.Ising.isingZ (cycleGraph N) β h)) ∧
+            (1 + reducedCoupling J β ^ N))) ∧
+    (∀ (n : ℕ) (h β : ℝ),
+      (∀ σ : StatMech.ConfigSpace (Fin (n + 3)), chainEnergy (n + 3) 1 h σ =
+        StatMech.Ising.hamiltonian (SimpleGraph.cycleGraph (n + 3)) h σ) ∧
+      chainZ (n + 3) 1 β h = StatMech.Ising.isingZ (SimpleGraph.cycleGraph (n + 3)) β h) ∧
     (∀ (J h β : ℝ), 0 < β →
       Tendsto (fun n : ℕ => -((β * (n + 1))⁻¹ * Real.log (chainZ (n + 1) J β h)))
         atTop (𝓝 (freeEnergy J (β, h))) ∧
