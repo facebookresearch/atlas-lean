@@ -33,7 +33,8 @@
 - [Expected pairwise diversity of a neutral sample is θ](sum-pairwise-diversity-expected-sfs-neut.md)
 - [The non-equilibrium allele frequency spectrum](tendsto-expected-field.md)
 
-- [The Poisson random field as the stationary limit of immigrating Wright–Fisher diffusions](poisson-random-field-as-the-stationary-limit-of.md)
+- [Stationary field of immigrating Wright–Fisher diffusions](stationary-poisson-random-field.md)
+- [The Poisson random field as the large-population limit of the stationary field](large-population-limit-of-the-stationary-field.md)
 - [Diffusion observables averaged over a distribution of fitness effects](averages-over-a-distribution-of-fitness-effects.md)
 - [Expected joint allele-frequency spectrum and its Poisson likelihood](expected-joint-allele-frequency-spectrum-and-poisson-likelihood.md)
 - [Multi-population diffusion for the joint allele-frequency density](multipopulation-diffusion-with-migration-and-admixture.md)
