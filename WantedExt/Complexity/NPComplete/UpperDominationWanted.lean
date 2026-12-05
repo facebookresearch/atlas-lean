@@ -17,12 +17,13 @@ doi:10.1016/0166-218X(90)90065-K.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Domination
 public import Mathlib.Order.Defs.Unbundled
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -48,7 +49,7 @@ polynomial time. `K ≤ |V|` follows the convention of Garey and Johnson: for `K
 is trivially no.
 
 The instance, the graph and the simple-graph condition are those of
-`WantedExt.Complexity.NPComplete.DominatingSetWanted` ([GT2]: `DominatingSet.DominatingSetInstance`,
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]: `DominatingSet.DominatingSetInstance`,
 a vertex count `n`, vertices `Fin n`, an edge list and the bound `K`; `DominatingSet.Graph`;
 `DominatingSet.WellFormed`); only the question differs. Domination is `SimpleGraph.IsDominating` of
 `MathlibExt.Combinatorics.SimpleGraph.Domination`, and minimality is Mathlib's `Minimal`
@@ -58,11 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n`
@@ -83,12 +82,17 @@ noncomputable def upperDominationDec :
   | some i => decide (WellFormed i ∧ UpperDominationFeasible i)
   | none => false
 
-/-- **UPPER DOMINATION is NP-complete.** Source: Cheston, Fricke, Hedetniemi and Jacobs
-(1990). -/
-public theorem_wanted upperDomination_npComplete :
-    upperDominationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L upperDominationDec
+/-- **UPPER DOMINATION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted upperDomination_mem_NP :
+    upperDominationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UPPER DOMINATION.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Cheston, Fricke, Hedetniemi and Jacobs (1990). -/
+public theorem_wanted satDec_polyManyOneRed_upperDomination :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec upperDominationDec
 
 end MetaMathlibExt.Complexity.NPComplete.UpperDomination

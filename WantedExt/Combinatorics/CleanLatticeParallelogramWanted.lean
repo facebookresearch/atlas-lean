@@ -18,9 +18,11 @@ public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentVectors
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Determinant
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.InteriorPoints
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Lame
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.PairedColumns
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Reflection
+public import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentTriangle
 
 /-!
 # Clean lattice parallelograms
@@ -77,21 +79,6 @@ public theorem_wanted cleanParallelogram_unimodularlyEquivalent_std {u v : ℝ �
     (harea : volume (latticeParallelogram u v) = n) :
     ∃ a : ℕ, 1 ≤ a ∧ a < n ∧ Nat.Coprime a n ∧
       UnimodularlyEquivalent (latticeParallelogram u v) (stdCleanParallelogram a n)
-
-/-- **Interior lattice points of a standard clean parallelogram.** Let $1 \le a < n$ with
-$\gcd(a, n) = 1$, let $P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and
-write $\langle x \rangle = x - \lfloor x \rfloor$ for the fractional part of a real number $x$.
-The lattice points in the interior of $P_{a,n}$ are exactly the points
-$\langle k(n - a)/n \rangle \, (1, 0) + (k/n) \, (a, n)$ for $k = 1, \dots, n - 1$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 3 (`integers-2026-A10-lem-3`). -/
-public theorem_wanted interior_stdCleanParallelogram_latticePoints {a n : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hcop : Nat.Coprime a n) :
-    interior (stdCleanParallelogram a n) ∩ latticePoints =
-      (fun k : ℕ => (Int.fract ((k : ℝ) * (n - a) / n) + (k : ℝ) * a / n, (k : ℝ))) ''
-        Set.Icc 1 (n - 1)
 
 /-- **The point reflection symmetry of $P_{a,n}$.** Let $a$ and $n$ be natural numbers with
 $1 \le a < n$ and $\gcd(a, n) = 1$, let $P_{a,n} \subseteq \mathbb{R}^2$ be the parallelogram
@@ -176,25 +163,6 @@ public theorem_wanted convergentVec_mem_quarters {a n m : ℕ} (ha : 1 ≤ a) (h
       (Odd i → v + (1, 0) ∈ (· + ((1 / 2 : ℝ), 0)) '' P₁ ∧
         S (v + (1, 0)) ∈ (· + ((a : ℝ) / 2, (n : ℝ) / 2)) '' P₁)
 
-/-- **Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$.** Let $1 \le a < n$ be
-integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
-$m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every
-integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with vertices $0$, $v_{i-2}$
-and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the
-interior of $T_i$ contains no lattice point, and every lattice point of $T_i$ other than its
-vertices lies on the segment $[v_{i-2}, v_i]$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 9 (`integers-2026-A10-lem-9`). -/
-public theorem_wanted convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
-    {i : ℕ} (him : i ≤ m) :
-    let v' := convergentVec ((n : ℚ) / a) ((i : ℤ) - 2)
-    let v := convergentVec ((n : ℚ) / a) i
-    ((segment ℝ v' v ∩ latticePoints).ncard : ℚ) = partialQuotient ((n : ℚ) / a) i + 1 ∧
-      interior (convexHull ℝ {0, v', v}) ∩ latticePoints = ∅ ∧
-      (convexHull ℝ {0, v', v} ∩ latticePoints) \ {0, v', v} ⊆ segment ℝ v' v
 
 /-- **Vertices of the interior hull of a standard clean parallelogram.** Let $1 \le a < n$ with
 $\gcd(a, n) = 1$, let $P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and let

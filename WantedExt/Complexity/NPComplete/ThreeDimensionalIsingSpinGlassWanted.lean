@@ -17,6 +17,7 @@ doi:10.1088/0305-4470/15/10/028.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -54,11 +55,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- A site `((x, y), z)` of the cubic lattice. -/
@@ -108,11 +107,17 @@ noncomputable def threeDimensionalIsingSpinGlassDec :
   | some i => decide (WellFormed i ∧ ThreeDimensionalIsingSpinGlassFeasible i)
   | none => false
 
-/-- **3D ISING SPIN GLASS GROUND STATE is NP-complete.** Source: Barahona (1982). -/
-public theorem_wanted threeDimensionalIsingSpinGlass_npComplete :
-    threeDimensionalIsingSpinGlassDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeDimensionalIsingSpinGlassDec
+/-- **3D ISING SPIN GLASS GROUND STATE belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted threeDimensionalIsingSpinGlass_mem_NP :
+    threeDimensionalIsingSpinGlassDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3D ISING SPIN GLASS GROUND STATE.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Barahona (1982). -/
+public theorem_wanted satDec_polyManyOneRed_threeDimensionalIsingSpinGlass :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeDimensionalIsingSpinGlassDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalIsingSpinGlass

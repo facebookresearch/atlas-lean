@@ -21,6 +21,7 @@ doi:10.1051/ro:2001105.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -57,11 +58,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`; numbers are in binary encoding.
 Undecodable bitstrings, and bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the setup time `s`, the jobs as pairs `(p_j, r_j)` of
@@ -118,12 +117,18 @@ noncomputable def serialBatchingReleaseCompletionDec :
   | some i => decide (WellFormed i ∧ SerialBatchingReleaseCompletionFeasible i)
   | none => false
 
-/-- **SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES is NP-complete.**
-Source: Brucker and Knust, class s-batch; Lenstra, Rinnooy Kan and Brucker (1977). -/
-public theorem_wanted serialBatchingReleaseCompletion_npComplete :
-    serialBatchingReleaseCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L serialBatchingReleaseCompletionDec
+/-- **SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted serialBatchingReleaseCompletion_mem_NP :
+    serialBatchingReleaseCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust, class s-batch; Lenstra, Rinnooy Kan and
+Brucker (1977). -/
+public theorem_wanted satDec_polyManyOneRed_serialBatchingReleaseCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec serialBatchingReleaseCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingReleaseCompletion

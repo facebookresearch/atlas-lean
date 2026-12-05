@@ -1,6 +1,10 @@
 # Arithmetic geometry
 
-Rational points and point counts of varieties over number fields and finite fields, including the Mordell conjecture and the Weil conjectures.
+Rational points, zero-cycles and point counts of varieties over number fields and finite fields, including the Mordell conjecture, the Weil conjectures, the Brauer–Manin pairing on zero-cycles and unramified cohomology. The Hasse principle and its failures for rational points are under number theory's arithmetic geometry.
 
 - [Faltings's theorem](faltings-s-theorem/README.md)
+- [Neron model group laws](neron-model-group-laws/README.md)
+- [Neron models](neron-models/README.md)
+- [Neron models under base change](neron-models-under-base-change/README.md)
+- [The scheme theoretic closure of finitely many rational points](is-finite-and-flat-image-of-sections.md)
 - [The Weil conjectures](weil-conjectures.md)

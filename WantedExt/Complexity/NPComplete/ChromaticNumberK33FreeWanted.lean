@@ -21,12 +21,13 @@ subgraphs homeomorphic to K3,3 but may contain ones homeomorphic to K5.").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
 public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
@@ -60,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- `G` has a subgraph homeomorphic to `K₃,₃`: distinct branch vertices `a i`, `b j`
@@ -90,12 +89,18 @@ noncomputable def chromaticNumberK33FreeDec :
   | some i => decide (WellFormed i ∧ GraphColoringFeasible i)
   | none => false
 
-/-- **CHROMATIC NUMBER is NP-complete for `K₃,₃`-free graphs.** Source: Garey and Johnson
-(1979), [GT4]; Johnson, NP-completeness column (1985), Table 1. -/
-public theorem_wanted chromaticNumberK33Free_npComplete :
-    chromaticNumberK33FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chromaticNumberK33FreeDec
+/-- **CHROMATIC NUMBER belongs to NP for `K₃,₃`-free graphs.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted chromaticNumberK33Free_mem_NP :
+    chromaticNumberK33FreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CHROMATIC NUMBER for `K₃,₃`-free graphs.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Johnson, NP-completeness
+column (1985), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_chromaticNumberK33Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chromaticNumberK33FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChromaticNumberK33Free

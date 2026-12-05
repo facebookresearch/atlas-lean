@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Int.Defs
 public import Mathlib.Data.Int.Basic
-import Mathlib.Data.Nat.Fib.Basic
+public import Mathlib.Data.Nat.Fib.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.Recurrences.HoradamGeneralizedCatalanIdentity
@@ -36,6 +36,15 @@ Main results:
 * `genLeonardo_sq_sum_diff` gives the difference and sum of squares at the sum and difference
   indices by specializing the shift identity at two consecutive shifts.
 
+* `genLeonardo_sq_sub_sq`: for `1 ≤ n`,
+  `M_{k,n}^2 - L_{k,n}^2 = 4 L_{k,n-1} L_{k,n+1} + 2k L_{k,n} + k^2`
+  (Kuhapatanakul, Theorem 2.4). Since `M_{k,n} = L_{k,n-1} + L_{k,n+1}` and
+  `L_{k,n} = L_{k,n+1} - L_{k,n-1} - k`, it is a polynomial identity.
+
+* `genLeonardo_mul_companion`: for any integer $k$ and any natural number $n$,
+  $L_{k,n} M_{k,n} = (k+1)L_{k,2n+1} - k L_{k,n+3} + k(2k+1)$ (Kuhapatanakul, Theorem 2.2).
+  The identity holds for arbitrary integer parameters, extending the sign range in the source.
+
 Further identities from the paper are stated in `WantedExt.NumberTheory.GenLeonardoWanted`.
 
 ## Proof
@@ -56,7 +65,8 @@ Fibonacci numbers as all three sequences.
 ## References
 
 * Kantaphon Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, The Fibonacci Quarterly 62
-  (2024), no. 3, 201–207, Theorem 2.5, the source of the statement.
+  (2024), no. 3, 201–207, Theorem 2.2 (p. 202, identity (2.8)) and Theorems 2.4 and 2.5 (p. 203).
+  https://www.fq.math.ca/Papers/62-3/kuhapatanakul05292024.pdf
 -/
 
 namespace MetaMathlibExt
@@ -75,6 +85,9 @@ public def genLeonardo (k : ℤ) : ℕ → ℤ
   | 0 => 1
   | 1 => 1
   | n + 2 => genLeonardo k (n + 1) + genLeonardo k n + k
+
+/- Defining value of the generalized Leonardo sequence at index zero. -/
+public theorem genLeonardo_zero (k : ℤ) : genLeonardo k 0 = 1 := rfl
 
 /-- **Generalized Leonardo number of index two.** For every integer $k$, the generalized
 Leonardo number $L_{k,2}$ equals $2 + k$.
@@ -105,15 +118,16 @@ Quarterly (2024). -/
 public theorem genLeonardoCompanion_one (k : ℤ) :
     genLeonardoCompanion k 1 = 3 + k := by
   change genLeonardo k 0 + genLeonardo k 2 = 3 + k
-  have h0 : genLeonardo k 0 = 1 := rfl
-  rw [h0, genLeonardo_two]
+  rw [genLeonardo_zero, genLeonardo_two]
   ring
 
 end
 
-/-- The generalized Leonardo numbers shifted by `k` are `1 + k` times the Fibonacci numbers:
-`L_{k,n} + k = (1 + k) F_{n+1}`. -/
-private theorem genLeonardo_add_eq_mul_fib (k : ℤ) :
+/-- **Generalized Leonardo numbers as multiples of Fibonacci numbers.** For every integer $k$ and
+every natural number $n$, the generalized Leonardo numbers shifted by $k$ are $1 + k$ times the
+Fibonacci numbers: $L_{k,n} + k = (1 + k) F_{n+1}$, where $F_n$ is the $n$-th Fibonacci number
+(`Nat.fib n`). -/
+public theorem genLeonardo_add_eq_mul_fib (k : ℤ) :
     ∀ n : ℕ, genLeonardo k n + k = (1 + k) * Nat.fib (n + 1)
   | 0 => by simp [genLeonardo]
   | 1 => by simp [genLeonardo, Nat.fib_two]
@@ -211,5 +225,56 @@ public theorem genLeonardo_sq_sum_diff (k : ℤ) (m n : ℕ)
     rw [Nat.add_sub_cancel_left, show m + n + (m - n) = 2 * m by omega,
       show m + n - (m - n) = 2 * n by omega, pow_succ, (even_two_mul n).neg_one_pow] at h
     linear_combination h
+
+/-- **Square-difference identity for generalized Leonardo numbers.** For every integer $k$ and
+every natural number $n \ge 1$, the generalized Leonardo numbers $L_{k,n}$ and the dual
+generalized Leonardo numbers $M_{k,n}$ satisfy
+$$M_{k,n}^2 - L_{k,n}^2 = 4 L_{k,n-1} L_{k,n+1} + 2k L_{k,n} + k^2.$$
+
+Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
+Quarterly (2024), Theorem 2.4 (`fq-2024-kuhapatanakul05292024-thm-2.4`). -/
+public theorem genLeonardo_sq_sub_sq (k : ℤ) (n : ℕ) (hn : 1 ≤ n) :
+    genLeonardoCompanion k n ^ 2 - genLeonardo k n ^ 2
+      = 4 * genLeonardo k (n - 1) * genLeonardo k (n + 1)
+        + 2 * k * genLeonardo k n + k ^ 2 := by
+  -- Write `n = m + 1`; then `M_{k,n} = L_{k,m} + L_{k,m+2}` and
+  -- `L_{k,m+2} = L_{k,m+1} + L_{k,m} + k`.
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  have hM : genLeonardoCompanion k (m + 1) = genLeonardo k m + genLeonardo k (m + 2) := rfl
+  have hL : genLeonardo k (m + 2) = genLeonardo k (m + 1) + genLeonardo k m + k := rfl
+  rw [hM, Nat.add_sub_cancel, show m + 1 + 1 = m + 2 by omega, hL]
+  ring
+
+/-- **Product of a generalized Leonardo number and its dual.** Let $k$ be an integer, and let
+$L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized Leonardo
+numbers. For every natural number $n$,
+$$L_{k,n} M_{k,n} = (k+1) L_{k,2n+1} - k L_{k,n+3} + k\,(2k+1).$$
+
+Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
+Quarterly (2024), Theorem 2.2 (`fq-2024-kuhapatanakul05292024-thm-2.2`). -/
+public theorem genLeonardo_mul_companion (k : ℤ) (n : ℕ) :
+    genLeonardo k n * genLeonardoCompanion k n
+      = (k + 1) * genLeonardo k (2 * n + 1) - k * genLeonardo k (n + 3)
+        + k * (2 * k + 1) := by
+  have hrec (m : ℕ) : genLeonardo k (m + 2) = genLeonardo k (m + 1) + genLeonardo k m + k := rfl
+  cases n with
+  | zero =>
+    change 1 * (1 - k) = (k + 1) * 1 - k * genLeonardo k 3 + k * (2 * k + 1)
+    have h₁ : genLeonardo k 1 = 1 := rfl
+    rw [hrec 1, genLeonardo_two, h₁]
+    ring
+  | succ n =>
+    have hM : genLeonardoCompanion k (n + 1) = genLeonardo k n + genLeonardo k (n + 2) := rfl
+    have hL : genLeonardo k (n + 4) =
+        2 * genLeonardo k (n + 1) + (genLeonardo k n + genLeonardo k (n + 2)) + 3 * k := by
+      linear_combination hrec (n + 2) + hrec (n + 1) +
+        hrec n
+    have h := genLeonardo_shift k (n + 1) (n + 2) (n + 2) (by omega) (by omega) (by omega)
+    rw [show n + 1 + (n + 2) = 2 * (n + 1) + 1 by omega,
+      show 2 * (n + 1) + 1 - (n + 2) - 1 = n by omega,
+      Nat.sub_self, show n + 2 - 1 = n + 1 by omega] at h
+    rw [genLeonardo_zero] at h
+    rw [hM]
+    linear_combination h + k * hL
 
 end MetaMathlibExt

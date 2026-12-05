@@ -25,6 +25,9 @@ The initial-time inverse Cole–Hopf profile is identified with the Gaussian hea
 solution by whole-line heat uniqueness. Taking its logarithmic spatial derivative
 then identifies the velocity with the explicit `burgersSolution` construction.
 
+For the original transformation, see [Hopf (1950)](https://doi.org/10.1002/cpa.3160030302)
+and [Cole (1951)](https://doi.org/10.1090/qam/42889).
+
 The finite-strip statements restrict the required velocity bound, but retain the
 whole-half-line continuity and regularity hypotheses. Finite-lifespan localization,
 weak solutions, comparison and stability are not asserted here.
@@ -38,7 +41,11 @@ open MathlibExt.Analysis.PDE.HeatKernel
 
 namespace ColeHopf
 
-/-- The initial-time inverse profile equals the actual heat evolution of its initial data. -/
+/-- Let `ν > 0` and `T ≥ 0`. Suppose `u` is jointly continuous on `[0, ∞) × ℝ`, jointly
+`C²` on `(0, ∞) × ℝ`, solves `u_t + u u_x = ν u_xx` there, and is uniformly bounded on
+`[0, T] × ℝ`. For every spatial anchor, its initial-time normalized inverse Cole–Hopf
+profile equals the Gaussian heat evolution of its initial heat profile at heat time
+`ν * t`, for all `t ∈ [0, T]` and `x ∈ ℝ`. -/
 theorem initialInverseProfile_eq_heatSolution {u : ℝ → ℝ → ℝ} {ν T : ℝ}
     (hν : 0 < ν) (hT : 0 ≤ T)
     (hc : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
@@ -67,7 +74,10 @@ theorem initialInverseProfile_eq_heatSolution {u : ℝ → ℝ → ℝ} {ν T : 
     exact hu.comp (contDiffOn_const.prodMk contDiffOn_id) (fun _ hx => ⟨ht.1, hx⟩)
   exact (initialInverseProfile_contDiff_space hs ν a).contDiffAt
 
-/-- Every bounded classical competitor on a finite strip is the explicit Burgers solution. -/
+/-- Let `ν > 0`. Suppose `u` is jointly continuous on `[0, ∞) × ℝ`, jointly `C²` on
+`(0, ∞) × ℝ`, solves `u_t + u u_x = ν u_xx` there, and is uniformly bounded on
+`[0, T] × ℝ`. For every spatial anchor `a`, `u t x = burgersSolution ν (u 0) a t x`
+for all `t ∈ [0, T]` and `x ∈ ℝ`. -/
 theorem eq_burgersSolution_onStrip {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν)
     (hc : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioi 0 ×ˢ univ))
@@ -88,7 +98,10 @@ theorem eq_burgersSolution_onStrip {u : ℝ → ℝ → ℝ} {ν T : ℝ} (hν :
       heatSolution (initialHeatProfile ν (u 0) a) (ν * t) x)
   rw [he]
 
-/-- Equal initial values determine the same bounded classical solution on a closed strip. -/
+/-- Let `ν > 0`. Suppose `u` and `v` are jointly continuous on `[0, ∞) × ℝ`, jointly
+`C²` on `(0, ∞) × ℝ`, each solves `w_t + w w_x = ν w_xx` there, and each is
+uniformly bounded on `[0, T] × ℝ`. If their initial traces agree at every spatial
+point, then `u t x = v t x` for all `t ∈ [0, T]` and `x ∈ ℝ`. -/
 theorem burgers_eq_onStrip {u v : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < ν)
     (hcu : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
     (hcv : ContinuousOn (Function.uncurry v) (Ici 0 ×ˢ univ))
@@ -105,7 +118,10 @@ theorem burgers_eq_onStrip {u v : ℝ → ℝ → ℝ} {ν T : ℝ} (hν : 0 < �
   rw [eq_burgersSolution_onStrip hν hcu hu hbu hpu 0 t ht x,
     eq_burgersSolution_onStrip hν hcv hv hbv hpv 0 t ht x, funext h0]
 
-/-- Stripwise boundedness suffices for identification at every nonnegative time. -/
+/-- Let `ν > 0`. Suppose `u` is jointly continuous on `[0, ∞) × ℝ`, jointly `C²` on
+`(0, ∞) × ℝ`, solves `u_t + u u_x = ν u_xx` there, and is uniformly bounded on each
+finite strip `[0, T] × ℝ` with a bound allowed to depend on `T`. For every spatial
+anchor `a`, `u t x = burgersSolution ν (u 0) a t x` for all `t ≥ 0` and `x ∈ ℝ`. -/
 theorem eq_burgersSolution {u : ℝ → ℝ → ℝ} {ν : ℝ} (hν : 0 < ν)
     (hc : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (Function.uncurry u) (Ioi 0 ×ˢ univ))
@@ -115,7 +131,11 @@ theorem eq_burgersSolution {u : ℝ → ℝ → ℝ} {ν : ℝ} (hν : 0 < ν)
     (a : ℝ) : ∀ t, 0 ≤ t → ∀ x, u t x = burgersSolution ν (u 0) a t x :=
   fun t ht x => eq_burgersSolution_onStrip hν hc hu (hb t ht) hpde a t ⟨ht, le_rfl⟩ x
 
-/-- Uniqueness on the nonnegative half-line, with bounds allowed to grow with strip length. -/
+/-- Let `ν > 0`. Suppose `u` and `v` are jointly continuous on `[0, ∞) × ℝ`, jointly
+`C²` on `(0, ∞) × ℝ`, each solves `w_t + w w_x = ν w_xx` there, and each is
+uniformly bounded on every finite strip `[0, T] × ℝ` with bounds allowed to depend on
+`T`. If their initial traces agree at every spatial point, then `u t x = v t x` for
+all `t ≥ 0` and `x ∈ ℝ`. -/
 theorem burgers_eq {u v : ℝ → ℝ → ℝ} {ν : ℝ} (hν : 0 < ν)
     (hcu : ContinuousOn (Function.uncurry u) (Ici 0 ×ˢ univ))
     (hcv : ContinuousOn (Function.uncurry v) (Ici 0 ×ˢ univ))

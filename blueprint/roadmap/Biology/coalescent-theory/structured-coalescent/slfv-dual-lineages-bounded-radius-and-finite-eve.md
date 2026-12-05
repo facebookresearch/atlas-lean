@@ -6,7 +6,7 @@ and all affected lineages jump to $z$; if two or more are affected, their blocks
 partition $\pi$ of $\{1, \dots, n\}$ with a location in $\mathbb R^d$ for each block. Distinct blocks may share a location. With $V_d$ the volume of the unit ball and
 $\Lambda_0 = \int V_d r^d\, \zeta(dr, du)$, the events whose ball contains a given point occur at rate $\Lambda_0 < \infty$. So with $k$ blocks the events that can affect some block
 occur at rate at most $k\Lambda_0$, and the process is a well-defined jump-hold process; if $\Lambda_0 = 0$ it is constant. It is the process of [a kernel on a
-Poisson clock](../../../Probability/markov-chains/construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md) at rate $n\Lambda_0$, with the following kernel: pick a label $i \in \{1, \dots, n\}$ uniformly; if $i$ is not the least label of its block, stay put;
+Poisson clock](../../../Probability/markov-chains/construction-of-markov-chains/poissonized-markov-chain-semigroup.md) at rate $n\Lambda_0$, with the following kernel: pick a label $i \in \{1, \dots, n\}$ uniformly; if $i$ is not the least label of its block, stay put;
 otherwise draw $(r, u)$ with law proportional to $V_d r^d\, \zeta(dr, du)$ and a center $x$ uniform in the ball of radius $r$ around the location of $i$'s block, affect each block
 in $B(x, r)$ independently with probability $u$, and keep the event only when $i$'s block is affected and is the lowest-labelled affected block. Each current block is
 thus selected at rate $\Lambda_0$ whatever the number $k \le n$ of blocks, and an event affecting exactly a set $A$ of blocks is generated only through the lowest label of $A$, at its
@@ -21,7 +21,7 @@ norm of the displacement is not Markov there.
 
 ## Depends on
 
-- [A Markov kernel run on a Poisson clock is a pure-jump Markov process](../../../Probability/markov-chains/construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md)
+- [Semigroup and generator of a Markov chain on a Poisson clock](../../../Probability/markov-chains/construction-of-markov-chains/poissonized-markov-chain-semigroup.md)
 
 ## Sources
 
