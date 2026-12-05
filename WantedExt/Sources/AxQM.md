@@ -1,8 +1,8 @@
 # AxQM audit fragment
 
-This file records provenance for every `theorem_wanted` taken from AxQM, Axiomatic AI's
-proof-synthesis benchmark for quantum computing and quantum information
-(github.com/Axiomatic-AI/AxQM, branch `independent`, commit
+This file records provenance for every statement ported from AxQM as a `theorem_wanted`, including
+those since proved. AxQM is Axiomatic AI's proof-synthesis benchmark for quantum computing and
+quantum information (github.com/Axiomatic-AI/AxQM, branch `independent`, commit
 `2ccf167efca86eb5164f1df8cedb72b84626b479`, Apache License 2.0). AxQM states 1019 tasks covering
 479 items (exercises, problems, theorems) of M. A. Nielsen and I. L. Chuang, *Quantum
 Computation and Quantum Information* (Cambridge University Press), on a Lean v4.30.0-rc1 Mathlib
@@ -10,9 +10,10 @@ fork and its own quantum-mechanics library (`QSystem`, `State`, `Evolution`, abo
 declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
-imports nor provable in a few lines from Mathlib, are ported: 12 of them, grouped by Nielsen and
-Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`; the four of Chapter 4 are now
-proved in `MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`. Another 2 are restated on
+imports nor provable in a few lines from Mathlib, are ported: 12 of them. The four of Chapter 4 are
+now proved in `MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`; the other eight are
+wanted, grouped by Nielsen and Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`.
+Another 2 are restated on
 `MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
 check and a faithfulness check against its AxQM statement; they are listed under
 "Restated statements". Each ported

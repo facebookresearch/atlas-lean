@@ -39,15 +39,20 @@ import MathlibExt.Analysis.Normed.Algebra.TrotterProductFormula
 In a complete normed `ℝ`-algebra `𝔸` with `‖1‖ = 1`, the exponential of a sum is the limit of
 powers of products of exponentials: the **Lie product formula**
 `(exp (n⁻¹ • x) * exp (n⁻¹ • y)) ^ n → exp (x + y)` as `n → ∞`, for all `x y : 𝔸`, whether or not
-`x` and `y` commute (Nielsen and Chuang, *Quantum Computation and Quantum Information*,
-Theorem 4.3). One step of a splitting differs from `exp (t • (x + y))` by the errors of Nielsen
-and Chuang, Exercise 4.49, as the real number `t` tends to `0` from either side:
+`x` and `y` commute. One step of a splitting differs from `exp (t • (x + y))` by the following
+errors, as the real number `t` tends to `0` from either side:
 
 * `exp (t • (x + y)) - exp (t • x) * exp (t • y) = O(t²)` for the Lie–Trotter step;
 * `exp (t • (x + y)) - exp ((t / 2) • x) * exp (t • y) * exp ((t / 2) • x) = O(t³)` for the
   symmetric (Strang) step;
 * `exp (t • (x + y)) - exp (t • x) * exp (t • y) * exp (t ^ 2 • (-2⁻¹ • ⁅x, y⁆)) = O(t³)`, the
   second-order Baker–Campbell–Hausdorff formula, where `⁅x, y⁆ = x * y - y * x`.
+
+Nielsen and Chuang, *Quantum Computation and Quantum Information*, state these for operators: the
+limit, as Theorem 4.3, for Hermitian `A` and `B` and real `t`, as
+`lim (e^{iAt/n} e^{iBt/n})ⁿ = e^{i(A+B)t}`; the first two errors, as equations (4.103) and (4.104),
+for Hermitian `A` and `B` and real `Δt`, with `x = i·A` and `y = i·B`; and the third, as equation
+(4.105) of their Exercise 4.49, for operators `A` and `B` and real `Δt`, with `x = A` and `y = B`.
 
 The limit is the real-scalar form of `tendsto_trotter_product`, which scales by `(n : ℚ)⁻¹` in a
 complete normed `ℚ`-algebra with `‖1‖ = 1`; restricting the scalars of `𝔸` from `ℝ` to `ℚ` gives
