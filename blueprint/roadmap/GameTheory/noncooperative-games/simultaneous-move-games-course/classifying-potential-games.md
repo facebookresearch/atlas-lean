@@ -39,7 +39,9 @@ A **unilateral path** is a sequence of profiles in which consecutive profiles fo
 $(a,b)\to(a',b)\to(a',b')\to(a,b')\to(a,b)$, summing the utility changes of $i,j,i,j$, respectively. If $a\ne a'$ and $b\ne b'$, this is the integral of a genuine four-step unilateral path. If either action stays the same, some corners coincide and the sum is zero by cancellation. (Monderer and Shapley, Corollary 2.9.)
 
 *Proof for two players.* Necessity is telescoping. For sufficiency fix $(a_0, b_0)$ and define
+
 $$\Phi(a, b) = \big[u_1(a, b_0) - u_1(a_0, b_0)\big] + \big[u_2(a, b) - u_2(a, b_0)\big],$$
+
 the integral along the path that first moves player 1 to $a$, then player 2 to $b$. For a move of player 2 from $b$ to $b'$ the first bracket is unchanged and the second changes by $u_2(a, b') - u_2(a, b)$, as required. For a move of player 1 from $a$ to $a'$:
 $\Phi(a', b) - \Phi(a, b) = u_1(a', b_0) - u_1(a, b_0) + u_2(a', b) - u_2(a', b_0) - u_2(a, b) + u_2(a, b_0)$.
 The four-cycle $(a, b_0) \to (a', b_0) \to (a', b) \to (a, b) \to (a, b_0)$ has integral
