@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.InformationTheory.InformationMeasures
-public import Mathlib.Topology.Order.IntermediateValue
 
 /-!
 # Entropy reduction of features and bit queries on finite laws
