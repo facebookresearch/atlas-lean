@@ -19,16 +19,17 @@ import Mathlib.Tactic.Linarith
 
 `VirtualValuation` and `VirtualWelfare` prove Myerson's revenue identities (4.10) and (4.12)
 for values with a continuous positive density. This file proves them for a density `f` that is
-only integrable on `[a, b]`, with `∫_a^b f = 1`: it may be discontinuous and unbounded, and the
-lower endpoint `a` may be positive. With `F t = ∫_a^t f`, an incentive-compatible single-parameter
-mechanism `(Q, P)` on `[a, b]` satisfies
+only integrable on `[a, b]`, `a ≤ b`, with `∫_a^b f = 1`: it may be discontinuous and unbounded,
+and the lower endpoint `a` may be positive. With `F t = ∫_a^t f`, an incentive-compatible
+single-parameter mechanism `(Q, P)` on `[a, b]` satisfies
 
 `∫_a^b P f = ∫_a^b (t f(t) - (1 - F t)) Q(t) dt - U(a)`
 
-with no positivity assumption (`integral_payment_mul_density_eq_of_integrable`). When `f ≠ 0`
-almost everywhere, the integrand is `φ Q f` for Myerson's virtual value `φ`, and only the
-almost-everywhere class of `φ` matters (`integral_payment_mul_density_eq_of_ae`). Summing over
-i.i.d. bidders gives (4.12) (`integral_sum_payment_eq_of_integrable`).
+with no positivity assumption (`integral_payment_mul_density_eq_of_integrable`); for a signed
+`f` this is an identity of weighted integrals, and it reads as expected payment for `f ≥ 0`.
+When `f ≠ 0` almost everywhere, the integrand is `φ Q f` for Myerson's virtual value `φ`, and
+only the almost-everywhere class of `φ` matters (`integral_payment_mul_density_eq_of_ae`).
+Summing over i.i.d. bidders gives (4.12) (`integral_sum_payment_eq_of_integrable`).
 
 The continuous case integrates by parts off the countable discontinuity set of `Q`; for an
 integrable density that argument is unavailable, and the proof exchanges the order of integration
@@ -56,8 +57,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleParameter
 
 open Set MeasureTheory Filter
 
-/-- **Integrating a primitive against a density** (Fubini on the triangle `s ≤ t`): for `g`
-and `f` integrable on `(a, b]`, `∫_a^b (∫_a^t g) f(t) dt = ∫_a^b g(s) (∫_s^b f) ds`. -/
+/-- **Integrating a primitive against a density** (Fubini on the triangle `s ≤ t`). Let
+`a ≤ b`. If `g` and `f` are integrable on `(a, b]`, then the oriented interval integrals satisfy
+`∫_a^b (∫_a^t g) f(t) dt = ∫_a^b g(s) (∫_s^b f) ds`. -/
 theorem integral_primitive_mul_eq {a b : ℝ} (hab : a ≤ b) {g f : ℝ → ℝ}
     (hg : IntegrableOn g (Ioc a b)) (hf : IntegrableOn f (Ioc a b)) :
     ∫ t in a..b, (∫ s in a..t, g s) * f t = ∫ s in a..b, g s * ∫ t in s..b, f t := by
@@ -102,7 +104,9 @@ theorem integral_primitive_mul_eq {a b : ℝ} (hab : a ≤ b) {g f : ℝ → ℝ
   exact hswap.symm
 
 
-/-- Bounded measurable times integrable is interval integrable on `[a, b]`. -/
+/-- **Bounded measurable times integrable.** Let `a ≤ b`. If `f` is integrable on `(a, b]` and
+`g` is almost everywhere strongly measurable on `(a, b]` with `‖g t‖ ≤ C` for `t ∈ (a, b]`, then
+`g f` is interval integrable on `[a, b]`. -/
 theorem intervalIntegrable_bdd_mul {a b : ℝ} (hab : a ≤ b) {g f : ℝ → ℝ}
     (hf : IntegrableOn f (Ioc a b)) (hg : AEStronglyMeasurable g (volume.restrict (Ioc a b)))
     {C : ℝ} (hC : ∀ t ∈ Ioc a b, ‖g t‖ ≤ C) :
@@ -110,11 +114,13 @@ theorem intervalIntegrable_bdd_mul {a b : ℝ} (hab : a ≤ b) {g f : ℝ → �
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
   exact Integrable.bdd_mul hf hg (c := C) ((ae_restrict_mem measurableSet_Ioc).mono hC)
 
-/-- **Myerson's revenue identity (4.10) for an integrable density.** Let `f` be integrable on
-`[a, b]` with `∫_a^b f = 1` (no continuity or positivity is assumed) and let `(Q, P)` be
-incentive compatible on `[a, b]`. With `F t = ∫_a^t f`, the expected payment is the expected
-virtual surplus density minus the utility of the lowest type:
-`∫_a^b P f = ∫_a^b (t f(t) - (1 - F t)) Q(t) dt - U a`. Where `f t ≠ 0` the integrand is
+/-- **Myerson's revenue identity (4.10) for an integrable density.** Let `a ≤ b`, let `f` be
+integrable on `[a, b]` with `∫_a^b f = 1` (no continuity or positivity is assumed), and let
+`(Q, P)` be incentive compatible on `[a, b]`. With `F t = ∫_a^t f`, the payment weighted by `f`
+equals `Q` integrated against the virtual-surplus density `t f(t) - (1 - F t)`, minus the
+utility of the lowest type: `∫_a^b P f = ∫_a^b (t f(t) - (1 - F t)) Q(t) dt - U a`. For a
+signed `f` this is an identity of weighted integrals; when moreover `f ≥ 0`, so that `f` is a
+probability density, the left side is the expected payment. Where `f t ≠ 0` the integrand is
 `φ(t) Q(t) f(t)` with Myerson's virtual value `φ` (`virtualValue_mul_density`). -/
 theorem integral_payment_mul_density_eq_of_integrable {Q P f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hfi : IntegrableOn f (Icc a b)) (hf1 : ∫ t in a..b, f t = 1)
@@ -219,8 +225,10 @@ theorem integral_payment_mul_density_eq_of_integrable {Q P f : ℝ → ℝ} {a b
 /-- **The revenue identity with an a.e. virtual value.** Under the hypotheses of
 `integral_payment_mul_density_eq_of_integrable`, if moreover `f ≠ 0` almost everywhere on
 `[a, b]` and `ψ` agrees almost everywhere on `[a, b]` with Myerson's virtual value, then
-`∫_a^b P f = ∫_a^b ψ Q f - U a`. Only the almost-everywhere class of the virtual value
-matters, so `ψ` may be chosen as a nondecreasing representative. -/
+`∫_a^b P f = ∫_a^b ψ Q f - U a` (in particular `a ≤ b`). Only the almost-everywhere class of
+the virtual value matters: if a nondecreasing representative exists, it may be used for `ψ`.
+One need not exist: the density `3/4` on `[0, 1]` and `1/4` on `(1, 2]` has virtual value
+`2t - 4/3` up to `1` and `2t - 2` after it, a drop between sets of positive measure. -/
 theorem integral_payment_mul_density_eq_of_ae {Q P f ψ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hfi : IntegrableOn f (Icc a b)) (hf0 : ∀ᵐ t ∂(volume.restrict (Icc a b)), f t ≠ 0)
     (hf1 : ∫ t in a..b, f t = 1)
@@ -239,12 +247,14 @@ theorem integral_payment_mul_density_eq_of_ae {Q P f ψ : ℝ → ℝ} {a b : �
 /-! ### Independent bidders with a common integrable density -/
 
 /-- The value law with density `f` on `[a, b]`: the value law of `SingleParameter` for one
-bidder. -/
+bidder, that is Lebesgue measure on `[a, b]` with density `max (f t) 0`. It is a probability
+measure under the hypotheses of `isProbabilityMeasure_densityLaw`, not in general: for `a > b`
+it is the zero measure. -/
 noncomputable abbrev densityLaw (f : ℝ → ℝ) (a b : ℝ) : Measure ℝ :=
   valueLaw (fun _ : Unit => f) (fun _ => a) (fun _ => b) ()
 
-/-- The density law is a probability measure when `f ≥ 0` almost everywhere on `[a, b]`, `f`
-is integrable there and `∫_a^b f = 1`. -/
+/-- Let `a ≤ b`. The density law is a probability measure when `f ≥ 0` almost everywhere on
+`[a, b]`, `f` is integrable there and `∫_a^b f = 1`. -/
 theorem isProbabilityMeasure_densityLaw {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hfi : IntegrableOn f (Icc a b)) (hf0 : ∀ᵐ t ∂(volume.restrict (Icc a b)), 0 ≤ f t)
     (hf1 : ∫ t in a..b, f t = 1) : IsProbabilityMeasure (densityLaw f a b) := by
@@ -267,7 +277,9 @@ theorem densityLaw_singleton {f : ℝ → ℝ} {a b : ℝ} (c : ℝ) : densityLa
     nonpos_iff_eq_zero.1 ((Measure.restrict_apply_le _ _).trans_eq Real.volume_singleton)
   exact withDensity_absolutelyContinuous _ _ h0
 
-/-- Integrating against the density law is integrating against the density. -/
+/-- **Integrating against the density law is integrating against the density.** Let `a ≤ b`.
+If `f` is integrable on `[a, b]` and `f ≥ 0` almost everywhere there, then for every real
+integrand `h`, `∫ h ∂(densityLaw f a b) = ∫_a^b h f`. -/
 theorem integral_densityLaw_eq_interval {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hfi : IntegrableOn f (Icc a b)) (hf0 : ∀ᵐ t ∂(volume.restrict (Icc a b)), 0 ≤ f t)
     (h : ℝ → ℝ) : ∫ s, h s ∂(densityLaw f a b) = ∫ s in a..b, h s * f s := by
@@ -283,16 +295,17 @@ theorem integral_densityLaw_eq_interval {f : ℝ → ℝ} {a b : ℝ} (hab : a �
     rw [ENNReal.toReal_ofReal hs, smul_eq_mul, mul_comm]
   rw [integral_congr_ae hae, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
 
-/-- **The virtual value is integrable under the density law.** If `ψ` agrees almost
+/-- **The virtual value is integrable under the density law.** Let `a ≤ b`. If `ψ` agrees almost
 everywhere on `[a, b]` with the virtual value of a density `f` that is integrable on `[a, b]`,
 positive almost everywhere there and integrates to `1`, then `ψ` is integrable under the
-density law: `ψ f = t f - (1 - F)` almost everywhere, and the right side is integrable on
-`[a, b]`. No boundedness of `ψ` is needed; the virtual value may tend to `-∞` at `a`. -/
+density law. No boundedness of `ψ` is needed; the virtual value may tend to `-∞` at `a`. -/
 theorem integrable_of_ae_eq_virtualValue {f ψ : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hfi : IntegrableOn f (Icc a b)) (hf0 : ∀ᵐ t ∂(volume.restrict (Icc a b)), 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1)
     (hψ : ∀ᵐ t ∂(volume.restrict (Icc a b)), ψ t = virtualValue f a b hf1 t) :
     Integrable ψ (densityLaw f a b) := by
+  -- Proof: `ψ f = t f - (1 - F)` almost everywhere on `[a, b]`, and the right side is
+  -- integrable there.
   have hAE : AEMeasurable (fun t => ENNReal.ofReal (f t)) (volume.restrict (Icc a b)) :=
     hfi.aemeasurable.ennreal_ofReal
   have htop : ∀ᵐ s ∂(volume.restrict (Icc a b)), ENNReal.ofReal (f s) < ⊤ :=

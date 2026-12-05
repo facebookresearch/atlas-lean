@@ -37,8 +37,8 @@ support with gaps), and the paper's general model with affiliated signals and co
   density it contains `integral_sum_pay_le_integral_vickreyPrice`
   (`commonLaw_eq_densityLaw`).
 * `integral_vickreyPrice_eq_of_integrable`: with at least two bidders the expected Vickrey price
-  is the expected virtual value of the winner. At a positive lower endpoint the lowest type wins
-  with probability zero, because the value law has no atoms.
+  is the expected virtual value of the winner. Its proof uses that a bidder reporting the lowest
+  value `a` almost surely loses, because the value law has no atoms.
 * `integral_sum_pay_le_integral_sum_mul_of_integrable`: Myerson's revenue bound for the
   admissible class.
 
@@ -62,9 +62,10 @@ variable {f : ℝ → ℝ} {a b : ℝ}
 theorems here apply to it with `a = 0`. -/
 theorem commonLaw_eq_densityLaw (f : ℝ → ℝ) (h : ℝ) : commonLaw f h = densityLaw f 0 h := rfl
 
-/-- **Myerson's revenue bound for an integrable density.** Every admissible mechanism earns
-at most its expected `ψ`-surplus, for any `ψ` equal almost everywhere on `[a, b]` to the
-virtual value. -/
+/-- **Myerson's revenue bound for an integrable density.** Let values be i.i.d. with a density
+`f` that is integrable on `[a, b]`, `a < b`, positive almost everywhere there and integrates to
+`1`, and let `ψ` equal the virtual value almost everywhere on `[a, b]`. Then every admissible
+mechanism with legal reports `[a, b]` earns at most its expected `ψ`-surplus. -/
 theorem integral_sum_pay_le_integral_sum_mul_of_integrable (hab : a < b)
     (hfi : IntegrableOn f (Icc a b)) (hf0 : ∀ᵐ t ∂(volume.restrict (Icc a b)), 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) {ψ : ℝ → ℝ}
@@ -85,11 +86,11 @@ section VickreyRevenue
 
 open QuasilinearMechanism (vickrey)
 
-/-- **Revenue of the Vickrey auction for an integrable density.** With at least two bidders,
-values i.i.d. with an integrable density positive almost everywhere on `[a, b]`, `0 ≤ a < b`,
-the expected Vickrey price is the expected `ψ` of the winner's value, for any `ψ` equal almost
-everywhere to the virtual value. A bidder reporting the lowest value `a` wins
-with probability zero, because the law has no atoms. -/
+/-- **Revenue of the Vickrey auction for an integrable density.** Let there be at least two
+bidders with values i.i.d. with a density `f` that is integrable on `[a, b]`, `0 ≤ a < b`,
+positive almost everywhere there and integrates to `1`, and let `ψ` equal the virtual value
+almost everywhere on `[a, b]`. Then the expected Vickrey price is the expected `ψ` of the
+winner's value. -/
 theorem integral_vickreyPrice_eq_of_integrable (ha : 0 ≤ a) (hab : a < b)
     (hfi : IntegrableOn f (Icc a b)) (hf0 : ∀ᵐ t ∂(volume.restrict (Icc a b)), 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) {ψ : ℝ → ℝ}
@@ -112,7 +113,8 @@ theorem integral_vickreyPrice_eq_of_integrable (ha : 0 ≤ a) (hab : a < b)
   have key := SingleParameter.integral_sum_payment_eq_of_integrable hab hfi hf0 hf1 hψ
     hA.measurable_alloc hA.alloc_mem hA.integrable_pay hA.integrable_pay_update
     hA.isIncentiveCompatibleOn
-  -- the lowest type never wins
+  -- A bidder reporting the lowest value `a` almost surely loses: each opponent's value exceeds
+  -- `a` almost surely, since the law has no atoms. (The all-`a` profile still has a winner.)
   have hlow : ∀ i, ∀ᵐ t ∂μ, (vickrey m).alloc (Function.update t i a) i = 0 ∧
       (vickrey m).pay (Function.update t i a) i = 0 := by
     intro i
