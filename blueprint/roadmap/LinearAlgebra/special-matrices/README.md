@@ -29,7 +29,7 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 
 - [Fourier vanishing for order-six complex Hadamard matrices outside the Tao class](order-six-hadamard-fourier-vanishing.md)
 - [A robust four-row permanent inequality](robust-four-row-permanent.md)
-- [Weighted permutation averages and four-row power means](weighted-four-row-permutation-average.md)
+- [Weighted permutation average](weighted-four-row-permutation-average.md)
 - [The empty Toeplitz–Hessenberg determinant](toeplitz-hessenberg-det-zero.md)
 - [Homogeneous concave self-map of the nonnegative cone](is-concave-homogeneous.md)
 - [Condition C2](satisfies-c2.md)
