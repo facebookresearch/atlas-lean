@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Demography.LifeTable
 public import Domains.Biology.Dynamics.Replicator
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
@@ -35,8 +36,8 @@ import Mathlib.Topology.Order.IntermediateValue
 In a density game (Novak, Chatterjee and Nowak 2013) the payoffs of a matrix game set the
 carrying capacities of logistically growing phenotypes, instead of their reproductive rates.
 With abundances `x_i ≥ 0` of the strategies `i : ι`, total abundance `x_T = ∑_j x_j`,
-frequencies `y_j = x_j / x_T`, growth rates `r_i > 0` and a payoff matrix `A = (a_ij)` with
-`a_ij > 0`, the dynamics is
+frequencies `y_j = x_j / x_T` (`MathlibExt.Biology.Demography.LifeTable.populationShare`), growth
+rates `r_i > 0` and a payoff matrix `A = (a_ij)` with `a_ij > 0`, the dynamics is
 
   `ẋ_i = r_i x_i (1 - x_T / K_i)`,   `K_i = ∑_j a_ij y_j`
 
@@ -85,29 +86,23 @@ open Filter Topology Matrix
 open MathlibExt.Analysis.ODE
 open MathlibExt.Biology.Dynamics.Replicator
   (IsRestPoint meanFitness isRestPoint_iff_eq_meanFitness_on_support)
+open MathlibExt.Biology.Demography.LifeTable (populationShare sum_populationShare)
 
 namespace Domains.Biology.Ecology.DensityGame
 
 variable {ι : Type*} [Fintype ι]
 
--- The total abundance `x_T = ∑ j, x j` of the abundance vector `x`.
-def totalAbundance (x : ι → ℝ) : ℝ :=
-  ∑ j, x j
-
--- The strategy frequencies `y_j = x_j / x_T`; all of them are `0` when `x_T = 0`.
-noncomputable def frequency (x : ι → ℝ) : ι → ℝ :=
-  fun j => x j / totalAbundance x
-
 /-- **Carrying capacities of a density game.** For a payoff matrix `A = (a_ij)` and an abundance
 vector `x : ι → ℝ`, the carrying capacity of strategy `i` is `K_i(x) = ∑_j a_ij y_j`, where
-`y_j = x_j / x_T` and `x_T = ∑_j x_j` (so `K = A *ᵥ y` for `y = frequency x`), with Lean's
-convention `x / 0 = 0` in `y_j`. For nonnegative nonzero `x`, the `y_j` are the strategy
-frequencies and `K_i(x)` is the payoff of strategy `i` against the population.
+`y_j = x_j / ∑_k x_k` (so `K = A *ᵥ y` for `y = populationShare x`, with
+`MathlibExt.Biology.Demography.LifeTable.populationShare`), with Lean's convention `x / 0 = 0` in
+`y_j`. For nonnegative nonzero `x`, the `y_j` are the strategy frequencies and `K_i(x)` is the
+payoff of strategy `i` against the population.
 
 Source: S. Novak, K. Chatterjee and M. A. Nowak, *Density games*, J. Theor. Biol. 334 (2013),
 26–34, Eq. (2b). -/
 noncomputable def carryingCapacity (A : Matrix ι ι ℝ) (x : ι → ℝ) : ι → ℝ :=
-  A *ᵥ frequency x
+  A *ᵥ populationShare x
 
 /-- **Density game.** The vector field of the density game with growth rates `r : ι → ℝ` and
 payoff matrix `A = (a_ij)`: for an abundance vector `x : ι → ℝ`,
@@ -119,25 +114,25 @@ any real inputs, with Lean's convention `x / 0 = 0` for the quotients.
 Source: S. Novak, K. Chatterjee and M. A. Nowak, *Density games*, J. Theor. Biol. 334 (2013),
 26–34, Eqs. (2a)–(2b). -/
 noncomputable def field (r : ι → ℝ) (A : Matrix ι ι ℝ) (x : ι → ℝ) : ι → ℝ :=
-  fun i => r i * x i * (1 - totalAbundance x / carryingCapacity A x i)
+  fun i => r i * x i * (1 - (∑ j, x j) / carryingCapacity A x i)
 
 /-! ### Elementary identities -/
 
 -- `K_i(x) = (A x)_i / x_T` for every `x`.
 theorem carryingCapacity_apply (A : Matrix ι ι ℝ) (x : ι → ℝ) (i : ι) :
-    carryingCapacity A x i = (A *ᵥ x) i / totalAbundance x := by
-  simp only [carryingCapacity, frequency, mulVec, dotProduct, Finset.sum_div, mul_div_assoc]
+    carryingCapacity A x i = (A *ᵥ x) i / ∑ j, x j := by
+  simp only [carryingCapacity, populationShare, mulVec, dotProduct, Finset.sum_div,
+    mul_div_assoc]
 
 -- The field without frequencies, `r_i x_i (1 - x_T² / (A x)_i)`, for every `x`.
 theorem field_apply (r : ι → ℝ) (A : Matrix ι ι ℝ) (x : ι → ℝ) (i : ι) :
-    field r A x i = r i * x i * (1 - totalAbundance x ^ 2 / (A *ᵥ x) i) := by
+    field r A x i = r i * x i * (1 - (∑ j, x j) ^ 2 / (A *ᵥ x) i) := by
   simp only [field, carryingCapacity_apply, div_div_eq_mul_div, sq]
 
 -- A nonnegative nonzero state has positive total abundance.
-theorem totalAbundance_pos {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
-    0 < totalAbundance x := by
-  obtain ⟨j, hj⟩ := Function.ne_iff.1 hx0
-  exact Finset.sum_pos' (fun k _ => hx k) ⟨j, Finset.mem_univ j, lt_of_le_of_ne (hx j) hj.symm⟩
+private theorem sum_pos_of_nonneg_of_ne_zero {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
+    0 < ∑ j, x j :=
+  Fintype.sum_pos (lt_of_le_of_ne hx (Ne.symm hx0))
 
 -- A positive matrix maps a nonnegative nonzero vector to a positive vector.
 private theorem mulVec_pos {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 < A i j) {x : ι → ℝ}
@@ -157,8 +152,8 @@ theorem field_eq_zero_iff_of_ne_zero {r r' : ι → ℝ} (hr : ∀ i, r i ≠ 0)
 -- present strategy has carrying capacity equal to the total abundance.
 theorem field_eq_zero_iff {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 < r i)
     (hA : ∀ i j, 0 < A i j) {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
-    field r A x = 0 ↔ ∀ i, x i ≠ 0 → carryingCapacity A x i = totalAbundance x := by
-  have hT := totalAbundance_pos hx hx0
+    field r A x = 0 ↔ ∀ i, x i ≠ 0 → carryingCapacity A x i = ∑ j, x j := by
+  have hT := sum_pos_of_nonneg_of_ne_zero hx hx0
   have hK : ∀ i, 0 < carryingCapacity A x i := fun i => by
     rw [carryingCapacity_apply]
     exact div_pos (mulVec_pos hA hx hx0 i) hT
@@ -176,28 +171,26 @@ theorem field_eq_zero_iff {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0
     · simp [field, h i hi, div_self hT.ne']
 
 -- The frequencies of a nonnegative nonzero state lie in the simplex.
-theorem frequency_mem_simplex {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
-    (∀ j, 0 ≤ frequency x j) ∧ ∑ j, frequency x j = 1 := by
-  have hT := totalAbundance_pos hx hx0
-  refine ⟨fun j => div_nonneg (hx j) hT.le, ?_⟩
-  simp only [frequency, ← Finset.sum_div]
-  exact div_self hT.ne'
+private theorem populationShare_mem_simplex {x : ι → ℝ} (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
+    (∀ j, 0 ≤ populationShare x j) ∧ ∑ j, populationShare x j = 1 :=
+  ⟨fun j => div_nonneg (hx j) (sum_pos_of_nonneg_of_ne_zero hx hx0).le,
+    sum_populationShare (sum_pos_of_nonneg_of_ne_zero hx hx0).ne'⟩
 
 -- A state is its total abundance times its frequencies (when `x_T ≠ 0`).
-theorem totalAbundance_smul_frequency {x : ι → ℝ} (hT : totalAbundance x ≠ 0) :
-    totalAbundance x • frequency x = x := by
+private theorem sum_smul_populationShare {x : ι → ℝ} (hT : ∑ j, x j ≠ 0) :
+    (∑ j, x j) • populationShare x = x := by
   funext j
-  simp [frequency, mul_div_cancel₀ _ hT]
+  simp [populationShare, mul_div_cancel₀ _ hT]
 
 -- Scaling `y` with `∑ y = 1` by `c` gives total abundance `c`, and frequencies `y` if `c ≠ 0`.
-theorem totalAbundance_smul {y : ι → ℝ} (hy : ∑ j, y j = 1) (c : ℝ) :
-    totalAbundance (c • y) = c := by
-  simp [totalAbundance, ← Finset.mul_sum, hy]
+private theorem sum_smul {y : ι → ℝ} (hy : ∑ j, y j = 1) (c : ℝ) : ∑ j, (c • y) j = c := by
+  simp [← Finset.mul_sum, hy]
 
-theorem frequency_smul {y : ι → ℝ} (hy : ∑ j, y j = 1) {c : ℝ} (hc : c ≠ 0) :
-    frequency (c • y) = y := by
+private theorem populationShare_smul {y : ι → ℝ} (hy : ∑ j, y j = 1) {c : ℝ} (hc : c ≠ 0) :
+    populationShare (c • y) = y := by
   funext j
-  simp [frequency, totalAbundance_smul hy, mul_div_cancel_left₀ _ hc]
+  rw [populationShare, sum_smul hy]
+  simp [mul_div_cancel_left₀ _ hc]
 
 -- If every strategy present in `y` has payoff `c` and `∑ y = 1`, the mean payoff is `c`.
 private theorem meanFitness_eq_of_forall {A : Matrix ι ι ℝ} {y : ι → ℝ} {c : ℝ}
@@ -213,40 +206,38 @@ private theorem meanFitness_eq_of_forall {A : Matrix ι ι ℝ} {y : ι → ℝ}
 
 -- For `r_i > 0` and `a_ij > 0`, the frequency map is a bijection from the non-trivial equilibria
 -- onto the replicator rest points in the simplex.
-theorem bijOn_frequency {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 < r i)
+theorem bijOn_populationShare {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 < r i)
     (hA : ∀ i j, 0 < A i j) :
-    Set.BijOn frequency {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
+    Set.BijOn populationShare {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
       {y | ((∀ j, 0 ≤ y j) ∧ ∑ j, y j = 1) ∧ IsRestPoint (fun z => A *ᵥ z) y} := by
   refine ⟨?_, ?_, ?_⟩
   · -- maps to
     rintro x ⟨hx, hx0, hF⟩
     have hK := (field_eq_zero_iff hr hA hx hx0).1 hF
-    have hT := totalAbundance_pos hx hx0
-    have hsimp := frequency_mem_simplex hx hx0
-    have hpay : ∀ i, frequency x i ≠ 0 → (A *ᵥ frequency x) i = totalAbundance x := by
+    have hsimp := populationShare_mem_simplex hx hx0
+    have hpay : ∀ i, populationShare x i ≠ 0 → (A *ᵥ populationShare x) i = ∑ j, x j := by
       intro i hi
-      have hxi : x i ≠ 0 := fun h => hi (by simp [frequency, h])
+      have hxi : x i ≠ 0 := fun h => hi (by simp [populationShare, h])
       exact hK i hxi
     refine ⟨hsimp, isRestPoint_iff_eq_meanFitness_on_support.2 fun i hi => ?_⟩
     rw [meanFitness_eq_of_forall hpay hsimp.2]
     exact hpay i hi
   · -- injective
     rintro x ⟨hx, hx0, hF⟩ x' ⟨hx', hx0', hF'⟩ hxx'
-    have hT := totalAbundance_pos hx hx0
-    have hT' := totalAbundance_pos hx' hx0'
-    obtain ⟨i, hi⟩ : ∃ i, frequency x i ≠ 0 := by
+    have hT := sum_pos_of_nonneg_of_ne_zero hx hx0
+    have hT' := sum_pos_of_nonneg_of_ne_zero hx' hx0'
+    obtain ⟨i, hi⟩ : ∃ i, populationShare x i ≠ 0 := by
       by_contra h
       push Not at h
-      have := (frequency_mem_simplex hx hx0).2
+      have := (populationShare_mem_simplex hx hx0).2
       simp [h] at this
-    have hxi : x i ≠ 0 := fun h => hi (by simp [frequency, h])
-    have hxi' : x' i ≠ 0 := fun h => hi (by rw [hxx']; simp [frequency, h])
+    have hxi : x i ≠ 0 := fun h => hi (by simp [populationShare, h])
+    have hxi' : x' i ≠ 0 := fun h => hi (by rw [hxx']; simp [populationShare, h])
     have h1 := (field_eq_zero_iff hr hA hx hx0).1 hF i hxi
     have h2 := (field_eq_zero_iff hr hA hx' hx0').1 hF' i hxi'
-    have hTT : totalAbundance x = totalAbundance x' := by
+    have hTT : ∑ j, x j = ∑ j, x' j := by
       rw [← h1, ← h2, carryingCapacity, carryingCapacity, hxx']
-    rw [← totalAbundance_smul_frequency hT.ne', ← totalAbundance_smul_frequency hT'.ne', hTT,
-      hxx']
+    rw [← sum_smul_populationShare hT.ne', ← sum_smul_populationShare hT'.ne', hTT, hxx']
   · -- surjective
     rintro y ⟨⟨hy, hy1⟩, hrest⟩
     have hy0 : y ≠ 0 := by
@@ -257,12 +248,12 @@ theorem bijOn_frequency {r : ι → ℝ} {A : Matrix ι ι ℝ} (hr : ∀ i, 0 <
       obtain ⟨j, hj⟩ := Function.ne_iff.1 hy0
       exact Finset.sum_pos' (fun k _ => mul_nonneg (hy k) (mulVec_pos hA hy hy0 k).le)
         ⟨j, Finset.mem_univ j, mul_pos (lt_of_le_of_ne (hy j) hj.symm) (mulVec_pos hA hy hy0 j)⟩
-    have hfreq := frequency_smul hy1 hc0.ne'
+    have hfreq := populationShare_smul hy1 hc0.ne'
     have hxnn : ∀ j, 0 ≤ (c • y) j := fun j => mul_nonneg hc0.le (hy j)
     have hx0 : c • y ≠ 0 := smul_ne_zero hc0.ne' hy0
     refine ⟨c • y, ⟨hxnn, hx0, (field_eq_zero_iff hr hA hxnn hx0).2 fun i hi => ?_⟩, hfreq⟩
     have hyi : y i ≠ 0 := fun h => hi (by simp [h])
-    rw [carryingCapacity, hfreq, totalAbundance_smul hy1]
+    rw [carryingCapacity, hfreq, sum_smul hy1]
     exact isRestPoint_iff_eq_meanFitness_on_support.1 hrest i hyi
 
 /-! ### The monomorphic equilibria -/
@@ -279,20 +270,20 @@ section Monomorphic
 variable [DecidableEq ι]
 
 -- `x_T(c e_i) = c`.
-theorem totalAbundance_single (i : ι) (c : ℝ) : totalAbundance (Pi.single i c : ι → ℝ) = c := by
-  simp [totalAbundance]
+private theorem sum_single (i : ι) (c : ℝ) : ∑ j, (Pi.single i c : ι → ℝ) j = c := by
+  simp
 
 -- `E_i = a_ii e_i` is an equilibrium when `a_ii ≠ 0`.
 theorem field_single_self {r : ι → ℝ} {A : Matrix ι ι ℝ} {i : ι} (hAii : A i i ≠ 0) :
     field r A (Pi.single i (A i i)) = 0 := by
   funext k
-  rw [field_apply, totalAbundance_single, Pi.zero_apply]
+  rw [field_apply, sum_single, Pi.zero_apply]
   by_cases hk : k = i
   · subst hk
     simp [sq, hAii]
   · simp [hk]
 
--- The Jacobian matrix of the density game at `E_i = a_ii e_i`: row `i` is
+-- The Jacobian matrix of the density game at `E_i = a_ii e_i`, when no `a_ki` vanishes: row `i` is
 -- `l ↦ -r_i (2 - a_il / a_ii)`, and every other row `k` vanishes off the diagonal and has the
 -- diagonal entry `-r_k (a_ii / a_ki - 1)`.
 noncomputable def monomorphicJacobian (r : ι → ℝ) (A : Matrix ι ι ℝ) (i : ι) : Matrix ι ι ℝ :=
@@ -466,7 +457,7 @@ theorem nonneg_of_nonneg_near_single {r : ι → ℝ} {A : Matrix ι ι ℝ} {i 
     have h := hasDerivAt_pi.1 (hx s hs) j
     rw [field_apply] at h
     convert h using 1
-    simp only [hc, totalAbundance]
+    simp only [hc]
     ring
   have hzero := fun s (hs : s ∈ Set.Ici (0 : ℝ)) (hxs : x s j = 0) =>
     MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ici hcont hder hs hxs
@@ -550,7 +541,7 @@ theorem exists_escape_zero [Nonempty ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     have hmv : ∀ j, (A *ᵥ Pi.single k (s t)) j = A j k * s t := fun j => by simp
     rw [hasDerivAt_pi]
     intro j
-    rw [field_apply, totalAbundance_single, hmv]
+    rw [field_apply, sum_single, hmv]
     rcases eq_or_ne j k with rfl | hj
     · simp only [Pi.single_eq_same]
       convert hsd using 1
@@ -589,12 +580,12 @@ with `a_ij > 0`, and consider the density game `ẋ_i = r_i x_i (1 - x_T / K_i)`
 `x_T = ∑_j x_j` and `K_i = ∑_j a_ij x_j / x_T` (`field r A`, defined with Lean's convention
 `x / 0 = 0`; states carry the sup norm).
 
-1. The frequency map `x ↦ x / x_T` (`frequency`) is a bijection from the non-trivial equilibria
-   (`x_j ≥ 0` for all `j`, `x ≠ 0` and `field r A x = 0`) onto the rest points of the replicator
-   equation `ẏ_i = y_i ((A y)_i - ∑_j y_j (A y)_j)` in the simplex (`y_j ≥ 0`, `∑_j y_j = 1`
-   and `IsRestPoint (fun z => A *ᵥ z) y`). At every non-trivial equilibrium each strategy
-   present (`x_i ≠ 0`) has carrying capacity `K_i = x_T`. For any other growth rates `r'_i > 0`,
-   `field r' A x = 0` iff `field r A x = 0`, for every `x`.
+1. The frequency map `x ↦ x / x_T` (`LifeTable.populationShare`) is a bijection from the
+   non-trivial equilibria (`x_j ≥ 0` for all `j`, `x ≠ 0` and `field r A x = 0`) onto the rest
+   points of the replicator equation `ẏ_i = y_i ((A y)_i - ∑_j y_j (A y)_j)` in the simplex
+   (`y_j ≥ 0`, `∑_j y_j = 1` and `IsRestPoint (fun z => A *ᵥ z) y`). At every non-trivial
+   equilibrium each strategy present (`x_i ≠ 0`) has carrying capacity `K_i = x_T`. For any
+   other growth rates `r'_i > 0`, `field r' A x = 0` iff `field r A x = 0`, for every `x`.
 2. If `a_ii > a_ji` for every `j ≠ i`, the monomorphic equilibrium `E_i = a_ii e_i`
    (`Pi.single i (A i i)`) is asymptotically stable: `field r A E_i = 0`; for some `δ > 0`,
    every state within `δ` of `E_i` is the initial state `x 0` of a forward solution `x`
@@ -614,10 +605,10 @@ nonnegative orthant there, the local exponential stability of `E_i` and the esca
 solutions along an axis are derived here. -/
 theorem equilibria_and_stability [Nonempty ι] [DecidableEq ι] {r : ι → ℝ} {A : Matrix ι ι ℝ}
     (hr : ∀ i, 0 < r i) (hA : ∀ i j, 0 < A i j) :
-    (Set.BijOn frequency {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
+    (Set.BijOn populationShare {x | (∀ j, 0 ≤ x j) ∧ x ≠ 0 ∧ field r A x = 0}
         {y | ((∀ j, 0 ≤ y j) ∧ ∑ j, y j = 1) ∧ IsRestPoint (fun z => A *ᵥ z) y} ∧
       (∀ x : ι → ℝ, (∀ j, 0 ≤ x j) → x ≠ 0 → field r A x = 0 →
-        ∀ i, x i ≠ 0 → carryingCapacity A x i = totalAbundance x) ∧
+        ∀ i, x i ≠ 0 → carryingCapacity A x i = ∑ j, x j) ∧
       ∀ r' : ι → ℝ, (∀ i, 0 < r' i) → ∀ x, field r' A x = 0 ↔ field r A x = 0) ∧
     (∀ i, (∀ j, j ≠ i → A j i < A i i) →
       field r A (Pi.single i (A i i)) = 0 ∧
@@ -632,7 +623,7 @@ theorem equilibria_and_stability [Nonempty ι] [DecidableEq ι] {r : ι → ℝ}
     field r A 0 = 0 ∧ ¬ IsLyapunovStable (field r A) 0 ∧
       ∃ ε > 0, ∀ δ > 0, ∃ x : ℝ → ι → ℝ, IsForwardSolution (field r A) x ∧
         (∀ t, 0 ≤ t → ∀ j, 0 ≤ x t j) ∧ ‖x 0‖ < δ ∧ ∃ t, 0 ≤ t ∧ ε ≤ ‖x t‖ :=
-  ⟨⟨bijOn_frequency hr hA, fun _ hx hx0 hF => (field_eq_zero_iff hr hA hx hx0).1 hF,
+  ⟨⟨bijOn_populationShare hr hA, fun _ hx hx0 hF => (field_eq_zero_iff hr hA hx hx0).1 hF,
       fun _ hr' => field_eq_zero_iff_of_ne_zero (fun i => (hr i).ne') (fun i => (hr' i).ne') A⟩,
     fun _ hinv => monomorphic_stability hr hA hinv, field_zero r A,
     not_isLyapunovStable_zero hr hA, exists_escape_zero hr hA⟩

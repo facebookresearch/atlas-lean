@@ -40,6 +40,7 @@ open Filter Matrix Topology
 open Domains.Biology.Ecology.DensityGame
 open MathlibExt.Analysis.ODE
 open MathlibExt.Biology.Dynamics.Replicator (IsRestPoint meanFitness)
+open MathlibExt.Biology.Demography.LifeTable (populationShare)
 
 /-! ### A two-strategy coordination game -/
 
@@ -55,22 +56,19 @@ private theorem hr₂ : ∀ i, 0 < r₂ i := by
   intro i
   fin_cases i <;> norm_num [r₂]
 
--- `(A x)_0 = 3 x_0 + x_1`, `(A x)_1 = 2 x_0 + 4 x_1` and `x_T = x_0 + x_1`.
+-- `(A x)_0 = 3 x_0 + x_1` and `(A x)_1 = 2 x_0 + 4 x_1`.
 private theorem A₂_mulVec (x : Fin 2 → ℝ) :
     (A₂ *ᵥ x) 0 = 3 * x 0 + x 1 ∧ (A₂ *ᵥ x) 1 = 2 * x 0 + 4 * x 1 := by
   constructor <;> simp [A₂, mulVec, dotProduct, Fin.sum_univ_two]
 
-private theorem totalAbundance_two (x : Fin 2 → ℝ) : totalAbundance x = x 0 + x 1 := by
-  simp [totalAbundance, Fin.sum_univ_two]
-
 -- The non-trivial equilibria are exactly `(3, 0)`, `(0, 4)` and `(15/8, 5/8)`.
 example (x : Fin 2 → ℝ) (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
     field r₂ A₂ x = 0 ↔ x = ![3, 0] ∨ x = ![0, 4] ∨ x = ![15 / 8, 5 / 8] := by
-  have hT := totalAbundance_pos hx hx0
-  have hK : ∀ i, carryingCapacity A₂ x i = totalAbundance x ↔
-      (A₂ *ᵥ x) i = (x 0 + x 1) ^ 2 := by
+  have hT : 0 < ∑ j, x j := Fintype.sum_pos (lt_of_le_of_ne hx (Ne.symm hx0))
+  rw [Fin.sum_univ_two] at hT
+  have hK : ∀ i, carryingCapacity A₂ x i = ∑ j, x j ↔ (A₂ *ᵥ x) i = (x 0 + x 1) ^ 2 := by
     intro i
-    rw [carryingCapacity_apply, div_eq_iff hT.ne', totalAbundance_two, sq]
+    rw [carryingCapacity_apply, Fin.sum_univ_two, div_eq_iff hT.ne', sq]
   have hxv : x = ![x 0, x 1] := by
     ext i
     fin_cases i <;> rfl
@@ -120,15 +118,15 @@ example (x : Fin 2 → ℝ) (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) :
 
 -- At the interior equilibrium `(15/8, 5/8)`: `x_T = 5/2`, `K_0 = K_1 = 5/2`, and the
 -- frequencies are `(3/4, 1/4)`.
-example : totalAbundance (![15 / 8, 5 / 8] : Fin 2 → ℝ) = 5 / 2 ∧
+example : ∑ j, (![15 / 8, 5 / 8] : Fin 2 → ℝ) j = 5 / 2 ∧
     carryingCapacity A₂ ![15 / 8, 5 / 8] = ![5 / 2, 5 / 2] ∧
-    frequency (![15 / 8, 5 / 8] : Fin 2 → ℝ) = ![3 / 4, 1 / 4] := by
-  refine ⟨by norm_num [totalAbundance_two], ?_, ?_⟩
+    populationShare (![15 / 8, 5 / 8] : Fin 2 → ℝ) = ![3 / 4, 1 / 4] := by
+  refine ⟨by norm_num [Fin.sum_univ_two], ?_, ?_⟩
   · ext i
-    rw [carryingCapacity_apply, totalAbundance_two]
+    rw [carryingCapacity_apply, Fin.sum_univ_two]
     fin_cases i <;> norm_num [(A₂_mulVec _).1, (A₂_mulVec _).2]
   · ext i
-    simp only [frequency, totalAbundance_two]
+    simp only [populationShare, Fin.sum_univ_two]
     fin_cases i <;> norm_num
 
 -- `(3/4, 1/4)` is a rest point of the replicator equation: both payoffs equal `5/2`.
@@ -141,7 +139,7 @@ example : IsRestPoint (fun z => A₂ *ᵥ z) ![3 / 4, 1 / 4] := by
 example : field ![5, 1 / 2] A₂ ![15 / 8, 5 / 8] = 0 := by
   have hstar : field r₂ A₂ ![15 / 8, 5 / 8] = 0 := by
     funext i
-    rw [field_apply, totalAbundance_two]
+    rw [field_apply, Fin.sum_univ_two]
     fin_cases i <;> norm_num [(A₂_mulVec _).1, (A₂_mulVec _).2]
   refine ((equilibria_and_stability hr₂ hA₂).1.2.2 ![5, 1 / 2] (fun i => ?_) _).2 hstar
   fin_cases i <;> norm_num
@@ -149,14 +147,14 @@ example : field ![5, 1 / 2] A₂ ![15 / 8, 5 / 8] = 0 := by
 -- The theorem recovers the equilibrium from its frequencies: the only non-trivial equilibrium
 -- with frequencies `(3/4, 1/4)` is `(15/8, 5/8)`.
 example (x : Fin 2 → ℝ) (hx : ∀ j, 0 ≤ x j) (hx0 : x ≠ 0) (hF : field r₂ A₂ x = 0)
-    (hy : frequency x = ![3 / 4, 1 / 4]) : x = ![15 / 8, 5 / 8] := by
+    (hy : populationShare x = ![3 / 4, 1 / 4]) : x = ![15 / 8, 5 / 8] := by
   have hstar : field r₂ A₂ ![15 / 8, 5 / 8] = 0 := by
     funext i
-    rw [field_apply, totalAbundance_two]
+    rw [field_apply, Fin.sum_univ_two]
     fin_cases i <;> norm_num [(A₂_mulVec _).1, (A₂_mulVec _).2]
-  have hfreq : frequency (![15 / 8, 5 / 8] : Fin 2 → ℝ) = ![3 / 4, 1 / 4] := by
+  have hfreq : populationShare (![15 / 8, 5 / 8] : Fin 2 → ℝ) = ![3 / 4, 1 / 4] := by
     ext i
-    simp only [frequency, totalAbundance_two]
+    simp only [populationShare, Fin.sum_univ_two]
     fin_cases i <;> norm_num
   have hbij := (equilibria_and_stability hr₂ hA₂).1.1
   refine hbij.injOn ⟨hx, hx0, hF⟩ ⟨fun j => ?_, fun h => ?_, hstar⟩ (hy.trans hfreq.symm)
@@ -255,14 +253,14 @@ private theorem hr₃ : ∀ i, 0 < r₃ i := by
 example : field r₃ A₃ ![2 / 3, 2 / 3, 2 / 3] = 0 := by
   funext i
   rw [field_apply]
-  fin_cases i <;> norm_num [A₃, totalAbundance, mulVec, dotProduct, Fin.sum_univ_three]
+  fin_cases i <;> norm_num [A₃, mulVec, dotProduct, Fin.sum_univ_three]
 
 -- Its frequencies are `(1/3, 1/3, 1/3)`, a rest point of the replicator equation of `A₃`.
-example : frequency (![2 / 3, 2 / 3, 2 / 3] : Fin 3 → ℝ) = ![1 / 3, 1 / 3, 1 / 3] ∧
+example : populationShare (![2 / 3, 2 / 3, 2 / 3] : Fin 3 → ℝ) = ![1 / 3, 1 / 3, 1 / 3] ∧
     IsRestPoint (fun z => A₃ *ᵥ z) ![1 / 3, 1 / 3, 1 / 3] := by
   constructor
   · ext i
-    fin_cases i <;> norm_num [frequency, totalAbundance, Fin.sum_univ_three]
+    fin_cases i <;> norm_num [populationShare, Fin.sum_univ_three]
   · intro i
     fin_cases i <;> norm_num [meanFitness, A₃, mulVec, dotProduct, Fin.sum_univ_three]
 
