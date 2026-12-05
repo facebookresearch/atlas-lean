@@ -92,8 +92,8 @@ theorem contractList_doctor {s : S} {o : StrictTotalOrder (Option C)} :
   obtain ⟨c, -, rfl⟩ := List.mem_map.1 hx
   rfl
 
-/-- A contract report of `s` that chooses from every menu as the strict order `o` turns the
-contract market into the admissions market of the profile in which only `s` reports `o`. -/
+/-- If `s`'s list chooses from every menu as its strict order `o` does, reporting that list gives
+the same doctor-optimal contract set as updating only `s`'s strict order to `o`. -/
 theorem withPref_congr {s : S} {L : List (S × C)}
     {hL : ∀ x ∈ L, (admissionsMarket q sp cp).doctor x = s} {o : StrictTotalOrder (Option C)}
     (hfind : ∀ T : Finset (S × C), (L.find? fun x => decide (x ∈ T)) =

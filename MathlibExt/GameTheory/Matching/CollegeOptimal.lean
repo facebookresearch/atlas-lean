@@ -25,9 +25,9 @@ Source: Gale and Shapley, *College Admissions and the Stability of Marriage* (19
 namespace MathlibExt.GameTheory.Matching.CollegeAdmissions
 open RuralHospitals
 
-/-- Program-proposing on the unit-capacity copies. In its collapsed stable assignment,
-each entry of a college's priority-sorted roster (trailing vacancies included) is weakly
-preferred by the college to the entry in the same position in any stable assignment. -/
+/-- There is a stable assignment in which each college weakly prefers every entry of its
+priority-sorted roster (vacancies included) to the corresponding entry in any stable assignment.
+The proof constructs a witness by collapsing the seat-proposing assignment. -/
 theorem exists_collegeOptimal_stable {S C : Type*} [Fintype S] [Finite C]
     (q : C → ℕ) (sp : MPrefsSingle S C) (cp : WPrefsSingle S C) :
     ∃ u : Assignment S C q, IsStable sp cp u ∧ ∀ v : Assignment S C q,

@@ -52,6 +52,7 @@ open MathlibExt.GameTheory.Matching.CollegeAdmissions
 #print axioms MathlibExt.GameTheory.Matching.HousingMarket.ttcAllocation_mem_strictCore
 #print axioms MathlibExt.GameTheory.Matching.HousingMarket.ttcAllocation_mem_weakCore
 #print axioms orderDAMechanism_truthful
+open MathlibExt.GameTheory.Matching.StableMechanism in
 #print axioms not_exists_all_sizes_stable_strategyproof
 #print axioms MetaMathlibExt.StableMatchingSequences.maxStableMatchingCount_le_factorial
 #print axioms MetaMathlibExt.StableMatchingSequences.maxStableMatchingCount_two

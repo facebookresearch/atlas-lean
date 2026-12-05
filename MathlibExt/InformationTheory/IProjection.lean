@@ -192,10 +192,9 @@ theorem divergence_defect_eq {Q P Ps : α → ℝ} (hQ : ∀ a, 0 < Q a) (hP0 : 
   by_cases h : Ps a = 0
   · simp [h, hsupp a h]
   · have hpos : 0 < Ps a := lt_of_le_of_ne (hPs0 a) (Ne.symm h)
-    rcases (hP0 a).eq_or_lt with h0 | hp
-    · rw [← h0, log_div hpos.ne' (hQ a).ne']; ring
-    · rw [log_div hp.ne' (hQ a).ne', log_div hp.ne' hpos.ne', log_div hpos.ne' (hQ a).ne']
-      ring
+    rw [mul_log_div_eq (hP0 a) (hQ a), mul_log_div_eq (hP0 a) hpos,
+      mul_log_div_eq (hPs0 a) (hQ a)]
+    ring
 
 /-- **I-projection: support and Pythagorean inequality** (Csiszár–Shields, *Information Theory and
 Statistics: A Tutorial*, 2004, Theorem 3.1; finite case of Csiszár, "I-divergence geometry of
@@ -254,19 +253,17 @@ theorem pythagorean_eq_linearFamily {Q : α → ℝ} (hQ : ∀ a, 0 < Q a) {ι :
     ∑ a, P a * log (P a / Q a) =
       ∑ a, P a * log (P a / Ps a) + ∑ a, Ps a * log (Ps a / Q a) := by
   set L := {R : α → ℝ | ((∀ a, 0 ≤ R a) ∧ ∑ a, R a = 1) ∧ ∀ i, ∑ a, R a * f i a = c i}
-  have hconv : Convex ℝ L := by
-    intro x hx y hy s t hs ht hst
-    refine ⟨⟨fun a => ?_, ?_⟩, fun i => ?_⟩
-    · have := hx.1.1 a; have := hy.1.1 a
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; positivity
-    · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-        ← Finset.mul_sum, hx.1.2, hy.1.2, mul_one, hst]
-    · have h : ∑ a, (s * x a + t * y a) * f i a =
-          s * ∑ a, x a * f i a + t * ∑ a, y a * f i a := by
-        rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun a _ => by ring
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      rw [h, hx.2 i, hy.2 i, ← add_mul, hst, one_mul]
+  -- `L` is closed under affine combinations that stay nonnegative
+  have affine_combination_mem : ∀ x ∈ L, ∀ y ∈ L, ∀ s t : ℝ, s + t = 1 →
+      (∀ a, 0 ≤ s * x a + t * y a) → (fun a => s * x a + t * y a) ∈ L := by
+    intro x hx y hy s t hst hnn
+    refine ⟨⟨hnn, ?_⟩, fun i => ?_⟩
+    · simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hx.1.2, hy.1.2, mul_one, hst]
+    · simp only [add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum, hx.2 i, hy.2 i]
+      rw [← add_mul, hst, one_mul]
+  have hconv : Convex ℝ L := fun x hx y hy s t hs ht hst =>
+    affine_combination_mem x hx y hy s t hst fun a => by
+      have := hx.1.1 a; have := hy.1.1 a; positivity
   have hsub : ∀ R ∈ L, (∀ a, 0 ≤ R a) ∧ ∑ a, R a = 1 := fun R hR => hR.1
   refine pythagorean_eq_of_inner hQ hconv hsub hPs hmin (fun R hR => ?_) hP
   -- `P*` is an algebraic inner point: the constraints are affine and `supp R ⊆ supp P*`
@@ -282,15 +279,10 @@ theorem pythagorean_eq_linearFamily {Q : α → ℝ} (hQ : ∀ a, 0 < Q a) {ι :
       exact (tendsto_nhdsWithin_of_tendsto_nhds hcont).eventually (eventually_ge_nhds hpos)
   obtain ⟨ε, hε, hnn⟩ := ((eventually_mem_nhdsWithin (s := Ioi (0 : ℝ)) (a := 0)).and
     (Filter.eventually_all.mpr hev)).exists
-  refine ⟨ε, hε, ⟨⟨hnn, ?_⟩, fun i => ?_⟩⟩
-  · have h : ∑ a, (Ps a + ε * (Ps a - R a)) = ∑ a, Ps a + ε * (∑ a, Ps a - ∑ a, R a) := by
-      rw [Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
-    rw [h, hPs.1.2, hR.1.2, sub_self, mul_zero, add_zero]
-  · have h : ∑ a, (Ps a + ε * (Ps a - R a)) * f i a =
-        ∑ a, Ps a * f i a + ε * (∑ a, Ps a * f i a - ∑ a, R a * f i a) := by
-      rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun a _ => by ring
-    rw [h, hPs.2 i, hR.2 i, sub_self, mul_zero, add_zero]
+  refine ⟨ε, hε, ?_⟩
+  convert affine_combination_mem Ps hPs R hR (1 + ε) (-ε) (by ring)
+    (fun a => by linarith [hnn a]) using 2
+  ring
 
 /-- **Existence of the I-projection on a closed set** (finite-alphabet case of Csiszár,
 "I-divergence geometry of probability distributions and minimization problems", Ann. Probab. 3
