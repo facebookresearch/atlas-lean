@@ -11,6 +11,7 @@ oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria
 - [Alveolar carbon dioxide is inversely proportional to alveolar ventilation](alveolar-ventilation-equation.md)
 - [Alveolar gas equation](alveolar-gas-equation.md)
 - [Oxygen–hemoglobin dissociation curve](oxygen-hemoglobin-dissociation-curve.md)
+- [Blood Oxygen Content](blood-oxygen-content.md)
 - [Oxygen content of blood](oxygen-content-of-blood.md)
 - [Bohr effect](bohr-effect.md)
 - [Mathematical models of respiratory physiology](mathematical-respiratory-physiology/README.md): airway mechanics, acinar transport, diffusion imaging, respiratory rhythms and breathing-control models.
