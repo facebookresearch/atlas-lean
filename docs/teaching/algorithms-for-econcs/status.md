@@ -16,9 +16,12 @@ Audit pin: Atlas main at `39bc79506044a00eb2e6a91913b029a4ea64e956` (Lean 4.36.0
   theorem. The independent [worksheet](check_exercises.py) checks numerical examples; it does
   not prove a statement about complexity classes or an open problem.
 
-The examples are separately runnable Lean files, not importable test-library wrappers. See
-[the commands for running them](unit-5-capstone-and-frontier.md#the-minimal-client). No claim about
-repository CI is inferred from elaborating a file locally.
+The twelve algorithm PRs listed below and the foundations PR have since merged into `main`. The
+labels above describe the historical audit, not patches a reader needs to apply to `main`.
+
+The required `build` job compiles each of the three standalone lessons with
+`lake env lean -DwarningAsError=true` after building the extension libraries. The Python worksheet
+is not a CI step. See [the commands for running them](unit-5-capstone-and-frontier.md#the-minimal-client).
 
 ## Sources: components that compile on the pin
 
