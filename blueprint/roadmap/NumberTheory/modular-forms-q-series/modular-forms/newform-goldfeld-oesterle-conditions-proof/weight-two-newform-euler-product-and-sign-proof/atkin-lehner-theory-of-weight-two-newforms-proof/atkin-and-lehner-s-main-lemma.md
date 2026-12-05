@@ -32,7 +32,7 @@ Carlton's proof (§2, proof of Theorem 1) runs as follows.
 
 ## Proof depends on
 
-- [Old and new subspaces of cusp forms on Γ0(N)](old-and-new-subspaces-of-cusp-forms-on-gamma0.md), for "in particular"
+- [Old Submodule Gamma0](../../../oldforms-and-level-raising/old-submodule-gamma0.md), for "in particular"
 
 ## Sources
 

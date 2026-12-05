@@ -1,6 +1,6 @@
 # Ramanujan–Petersson bound for weight-two newforms
 
-Let $f = \sum_{n \ge 1} a_n q^n$ be a normalized newform of weight $2$ and level $N$: a newform of
+Let $f = \sum_{n \ge 1} a_n q^n$ be a [normalized newform](../../oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$: a newform of
 weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../../hecke-operators/hecke-operator.md) $T_p$ for $p \nmid N$, with $a_1 = 1$. Then $|a_p| \le 2\sqrt p$ for every prime $p \nmid N$.
 
 ## Expansion
@@ -19,6 +19,7 @@ $|p + 1 - \#E(\mathbb{F}_p)| \le 2\sqrt p$ (Darmon, §1.3, p. 6), the
 
 ## Depends on
 
+- [Is Gamma0 Newform](../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
 - [Hecke operator](../../hecke-operators/hecke-operator.md), for the eigenform condition
 
 ## Sources

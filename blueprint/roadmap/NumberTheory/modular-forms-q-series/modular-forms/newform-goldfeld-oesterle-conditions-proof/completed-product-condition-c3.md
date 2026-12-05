@@ -20,7 +20,7 @@ $g \mid_2 W_Q = \varepsilon(g) g$; this page writes the sign with that conventio
 $\varepsilon(f \otimes \chi) = \chi(-N) \varepsilon(f)$ of the [twist](../quadratic-twist-of-newform.md) page also holds, as changing the convention changes both
 signs. By the [functional equation](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md)
 $\Lambda(g, 2 - s) = -\varepsilon(g) \Lambda(g, s)$, for $g = f$ and $g = f \otimes \chi$, and the
-[rapid decay](weight-two-newform-euler-product-and-sign.md) of both in vertical strips, the product is entire, of rapid decay, and satisfies
+[rapid decay](../the-fricke-involution-on-modular-forms-of-level/rapid-decay-in-strips-completed-lfunctio.md) of both in vertical strips (for $f$ on $\Gamma_0(N)$ and $f \otimes \chi$ on $\Gamma_0(N d^2)$), the product is entire, of rapid decay, and satisfies
 $\Lambda(f, 2 - s) \Lambda(f \otimes \chi, 2 - s) = \varepsilon(f) \varepsilon(f \otimes \chi) \Lambda(f, s) \Lambda(f \otimes \chi, s)$, with
 $\varepsilon(f \otimes \chi) = \chi(-N) \varepsilon(f) = \varepsilon(f)$, so that the sign is $\varepsilon(f)^2 = 1$. The zero of order at least $3$
 of $L(f, s)$ at $s = 1$ is one of $\Lambda(f, s)$, as $N^{s/2} (2\pi)^{-s} \Gamma(s)$ does not vanish at $1$, and
@@ -35,7 +35,7 @@ $\Lambda(f \otimes \chi, s)$ is entire.
 
 - [Functional equation of the $L$-function of a newform](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md), for the continuation and functional equation of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$
 - [Fricke eigenvalue of a newform](../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md), for $\varepsilon(f)$ and $\varepsilon(f \otimes \chi)$
-- [Euler product and functional equation of a weight-two newform](weight-two-newform-euler-product-and-sign.md), for the rapid decay of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$ in vertical strips
+- [Rapid decay of `Λ(f, ·)` in vertical strips](../the-fricke-involution-on-modular-forms-of-level/rapid-decay-in-strips-completed-lfunctio.md), for the rapid decay of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$ in vertical strips
 - [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for the level $N d^2$ and the sign $\chi(-N) \varepsilon(f)$ of $f \otimes \chi$
 
 ## Sources

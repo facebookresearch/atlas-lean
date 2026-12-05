@@ -4,7 +4,7 @@ Let $G = \operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$, let $k$ be a fie
 \mathrm{GL}_n(k)$ a continuous representation, for the discrete topology on $k$, with finite image, unramified outside a
 finite set $S$ of primes. Then every element of $\varphi(G)$ is a Frobenius element $F_{\varphi,p}$ for some prime $p
 \notin S$, with $F_{\varphi,p}$ as on [Semisimple Galois representations with the same Frobenius
-polynomials](../semisimple-galois-representations-with-equal-frobenius-polynomials.md). In particular, if the
+polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md). In particular, if the
 coefficients of $\det(1 - F_{\varphi,p} T)$ lie in a subfield $k_0$ of $k$ for every $p \notin S$, then the coefficients
 of $\det(1 - sT)$ lie in $k_0$ for every $s \in \varphi(G)$.
 
@@ -18,7 +18,7 @@ This is the step (6.12.1) of Deligne–Serre: "Le groupe $\varphi(G)$ est fini; 
 
 ## Depends on
 
-- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../semisimple-galois-representations-with-equal-frobenius-polynomials.md), for unramified representations and Frobenius elements
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), for unramified representations and Frobenius elements
 
 ## Proof depends on
 
