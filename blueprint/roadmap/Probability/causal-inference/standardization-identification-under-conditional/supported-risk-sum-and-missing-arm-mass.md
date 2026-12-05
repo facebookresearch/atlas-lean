@@ -26,5 +26,5 @@ None. This is a definition by finite sums.
 
 ## Sources
 
-- S. Khan, M. Saveski and J. Ugander, [*Off-policy Evaluation Beyond Overlap*](https://proceedings.mlr.press/v235/khan24b.html), ICML 2024, §§3–4, equation (1) and “Boundedness assumptions” after equation (2). Specialize their action-specific overlap split to an intervention assigning a fixed arm to everyone, binary response, and finitely many covariate values. The weight of the unsupported part is then $M_t$.
+- S. Khan, M. Saveski and J. Ugander, [*Off-policy Evaluation Beyond Overlap*](https://proceedings.mlr.press/v235/khan24b.html), ICML 2024, §§3–4, equation (1) and the “Boundedness assumptions” paragraph containing equation (2). Specialize their action-specific overlap split to an intervention assigning a fixed arm to everyone, binary response, and finitely many covariate values. The weight of the unsupported part is then $M_t$.
 - P. Ding, [*A First Course in Causal Inference*, public lecture notes](https://arxiv.org/pdf/2305.18793v1), Chapter 10, Theorem 10.1 and the discrete-covariate formulas immediately following it, for the common population weights under overlap.

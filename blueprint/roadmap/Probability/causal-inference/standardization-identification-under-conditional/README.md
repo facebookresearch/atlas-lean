@@ -66,7 +66,7 @@ Let $q=P(Y(1)=1\mid X=1)$. Keep consistency and exchangeability on supported com
 - [Supported risk sum and missing arm mass](supported-risk-sum-and-missing-arm-mass.md)
 - [Sharp risk differences without full overlap](sharp-risk-differences-without-overlap.md)
 
-The first page gives the finite-table calculation; the second characterizes exactly which effects are compatible with its output. With full overlap the interval collapses to the ordinary standardized difference. In the modified example the width is one half because the stratum missing an arm has half the target population's mass.
+The first page gives the finite-table calculation; the second characterizes exactly which effects are compatible with the observed table under consistency and conditional exchangeability. With full overlap the interval collapses to the ordinary standardized difference. In the modified example the width is one half because the stratum missing an arm has half the target population's mass.
 
 ## Sources and further reading
 
