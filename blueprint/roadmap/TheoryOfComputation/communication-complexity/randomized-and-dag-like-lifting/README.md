@@ -1,6 +1,7 @@
 # Randomized and DAG-like Lifting
 
 - [Approximate rank and the log-approximate-rank conjecture](approximate-rank.md)
+- [Approximate rank lower bounds on private-coin and randomized communication](approx-rank-of-private-coins.md)
 - [Composed functions, gadgets and lifting theorems](composed-function-lifting.md)
 - [Conical juntas and their degree](conical-junta.md)
 - [Randomized protocol for greater-than with logarithmic cost](greater-than-protocol.md)
@@ -52,5 +53,3 @@
 - [Göös–Pitassi–Watson: query-to-communication lifting for BPP](gpw-bpp-lifting.md)
 - [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](ggks-dag-lifting.md)
 - [Chattopadhyay–Mande–Sherif: the log-approximate-rank conjecture is false](cms-log-approx-rank.md)
-- [Epsilon-approximate rank of a sign matrix](approx-rank.md)
-- [Public-coin randomized communication complexity with error `ε`](rand-comm-complexity.md)
