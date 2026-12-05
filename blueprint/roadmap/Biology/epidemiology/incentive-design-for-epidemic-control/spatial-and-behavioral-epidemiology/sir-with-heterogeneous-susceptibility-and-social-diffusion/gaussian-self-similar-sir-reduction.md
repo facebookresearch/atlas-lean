@@ -20,13 +20,13 @@ $$\frac{d\bar\beta}{dt} = -\frac{2I}{N}(\bar\beta - \beta_0)^2 - 2\mu_0(\bar\bet
 
 so $(S, \bar\beta, I, R)$ is an SIR model whose transmission rate is depleted by the epidemic (infection removes high-risk susceptibles first), relaxed by the background drift and replenished by social diffusion. With $\beta_1 = 0$ or $\bar\beta(0) = \beta_0$ and $D = 0$ it is the classical SIR model.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 Substituting the ansatz into the PDE and using $\varphi'(A) = -A\varphi(A)$ and $\varphi''(A) = (A^2 - 1)\varphi(A)$, every term becomes $\varphi(A)$ times a polynomial in $A$ with only constant and $A^2$ terms. Setting both coefficients to zero gives the equations for $\lambda$ and $S$; the equation for $I$ follows from $\int\beta(a)\,S(t,a)\,da = S(\beta_0 + \beta_1\lambda^2)$ for the half-normal profile. Differentiating $\bar\beta = \beta_0 + \beta_1\lambda^2$ gives $\dot{\bar\beta} = 2\beta_1\lambda\dot\lambda = -2I\beta_1^2\lambda^4/N - 2\mu_0\beta_1\lambda^2 + 2D\beta_1$.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
