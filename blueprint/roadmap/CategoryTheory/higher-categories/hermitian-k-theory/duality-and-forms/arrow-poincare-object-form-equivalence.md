@@ -18,8 +18,9 @@ In a Poincaré arrow object the component g:w→Dz is invertible. Transport alon
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Exact-arrow category, arrow mapping fibre and exact-sequence rotation / structure comparison.
+1. Express the sharp map of an arrow form as its two components.
+2. Characterize equivalence by their invertibility.
+3. Identify the fibre of the form-to-arrow comparison over the sharp arrow and its contractible space of identifications.
 
 ## Sources
 

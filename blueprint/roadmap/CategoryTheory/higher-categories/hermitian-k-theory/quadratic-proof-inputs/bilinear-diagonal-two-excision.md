@@ -1,10 +1,10 @@
 # The diagonal of a bilinear functor is two-excisive
 
-For separately exact B:C^op×C^op→Sp, the diagonal x↦B(x,x) is reduced and 2-excisive. The statement does not assume a symmetric structure on B.
+For separately exact B:$C^{\mathrm{op}}$×$C^{\mathrm{op}}$→Sp, the diagonal x↦B(x,x) is reduced and 2-excisive. The statement does not assume a symmetric structure on B.
 
 ## Proof sketch
 
-For a strongly exact three-cube X in C^op, filter the total cofibre of B(X_S,X_S) by factoring each diagonal coordinate change through the change of the first input followed by that of the second. Repeated use of the cofibre triangle for a composite yields eight finite filtration quotients indexed by partitions I⊔J={1,2,3}. Each quotient is B of the total cofibres in the I and J coordinates, with the remaining coordinates fixed at the appropriate endpoints. One of I,J has at least two elements; that subcube of X is exact, so its total cofibre is zero. Separate exactness makes every quotient zero. Thus the diagonal three-cube is exact. This is an explicit finite-cube derivation of the published degree-two input.
+For a strongly exact three-cube X in $C^{\mathrm{op}}$, filter the total cofibre of B($X_{S}$,$X_{S}$) by factoring each diagonal coordinate change through the change of the first input followed by that of the second. Repeated use of the cofibre triangle for a composite yields eight finite filtration quotients indexed by partitions I⊔J={1,2,3}. Each quotient is B of the total cofibres in the I and J coordinates, with the remaining coordinates fixed at the appropriate endpoints. One of I,J has at least two elements; that subcube of X is exact, so its total cofibre is zero. Separate exactness makes every quotient zero. Thus the diagonal three-cube is exact. This is an explicit finite-cube derivation of the published degree-two input.
 
 ## Depends on
 
@@ -13,8 +13,9 @@ For a strongly exact three-cube X in C^op, filter the total cofibre of B(X_S,X_S
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Finite stable cube/cofiber calculus supports for direct Goodwillie proofs.
+1. Filter the change of the diagonal of a strongly exact three-cube by its two variable changes.
+2. Use separate exactness and the two-dimensional faces to kill the total cofibre.
+3. Identify the reduction at zero.
 
 ## Sources
 

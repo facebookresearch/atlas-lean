@@ -1,6 +1,6 @@
 # Segal completeness of hermitian Q
 
-For a hermitian (C,Q), the interval-diagram construction with Q_n(F)=lim_{TwAr^r([n])^op}Q(F(i≤j)) is a complete Segal object in Cat_h. Composition is the bicartesian gluing of adjacent interval diagrams. Its equivalence diagrams are exactly the constant, totally degenerate diagrams; this is completeness at the category level.
+For a hermitian (C,Q), the interval-diagram construction with $Q_{n}$(F)=$lim_{TwAr^{r}([n])^{\mathrm{op}}}$Q(F(i≤j)) is a complete Segal object in $Cat_{h}$. Composition is the bicartesian gluing of adjacent interval diagrams. Its equivalence diagrams are exactly the constant, totally degenerate diagrams; this is completeness at the category level.
 
 ## Proof sketch
 
@@ -18,9 +18,9 @@ The adjacent interval zigzags glue by a categorical pushout of their finite inde
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. General hermitian Q interval definition and source localization/refinement theorem.
-3. Precise complete-Segal model and completion realization comparison.
+1. Compute the pushout of the adjacent-interval indexing categories giving the Segal squares.
+2. Identify the space of equivalence spans and its pullback test.
+3. Compare it with the image of the degeneracy of a vertex.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # The universal exact quotient of a quadratic functor
 
-The transformation Q→Λ_Q exhibits the linear-part functor as left adjoint to the full inclusion Fun_ex(C^op,Sp)→Fun_q(C). Thus for every exact E, precomposition gives an equivalence Map(Λ_Q,E)≃Map(Q,E) of mapping spectra.
+The transformation Q→$\Lambda _{Q}$ exhibits the linear-part functor as left adjoint to the full inclusion $Fun_{\mathrm{ex}}$($C^{\mathrm{op}}$,Sp)→$Fun_{q}$(C). Thus for every exact E, precomposition gives an equivalence Map($\Lambda _{Q}$,E)≃Map(Q,E) of mapping spectra.
 
 ## Proof sketch
 
-Its fibre is B_Q^Δ{}_{hC2}. A bilinear diagonal has zero mapping spectrum to an exact functor, by the two-sided diagonal/cross-effect adjunction and the vanishing cross effect of an exact functor. Passing to homotopy orbits preserves that orthogonality. Apply the mapping-spectrum fibre sequence.
+Its fibre is $B_{Q}^{\Delta }${}_{hC2}. A bilinear diagonal has zero mapping spectrum to an exact functor, by the two-sided diagonal/cross-effect adjunction and the vanishing cross effect of an exact functor. Passing to homotopy orbits preserves that orthogonality. Apply the mapping-spectrum fibre sequence.
 
 ## Depends on
 
@@ -17,9 +17,8 @@ Its fibre is B_Q^Δ{}_{hC2}. A bilinear diagonal has zero mapping spectrum to an
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Universal bi-reduction adjunction and biproduct diagonal/sum adjunction.
-3. Three stable degree-two cross-effect criteria.
+1. Use the two-sided diagonal/cross-effect adjunction to show that the bilinear orbit diagonal maps trivially into an exact functor.
+2. Compute the universal mapping space from the linear cofiber.
 
 ## Sources
 

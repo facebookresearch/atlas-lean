@@ -1,6 +1,6 @@
 # Exceptional functoriality of hermitian diagrams
 
-For a cofinal β:J→I between strongly finite categories, restriction β^*:C_I→C_J has a hermitian structure from the equivalence colim_JQ(Fβ)≃colim_IQ(F). On cotensors, right Kan extension β_*:C^J→C^I has the structure Q^J(G)→Q^I(β_*G) obtained from the counit β^*β_*G→G and the coinitiality of β^op. The comma-category limits are finite, so the Kan extension exists for small stable C. Duality preservation requires its separate hypotheses.
+For a cofinal β:J→I between strongly finite categories, restriction β^*:$C_{I}$→$C_{J}$ has a hermitian structure from the equivalence $colim_{JQ}$(Fβ)≃$colim_{IQ}$(F). On cotensors, right Kan extension β_*:$C^{J}$→$C^{I}$ has the structure $Q^{J}$(G)→$Q^{I}$(β_*G) obtained from the counit β^*β_*G→G and the coinitiality of $\beta ^{\mathrm{op}}$. The comma-category limits are finite, so the Kan extension exists for small stable C. Duality preservation requires its separate hypotheses.
 
 ## Construction
 
@@ -15,9 +15,10 @@ Apply cofinality to the tensor formula. For cotensors use the contravariant quad
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
+1. Compute the tensor transformation by cofinality.
+2. Compute the cotensor transformation using the right Kan counit and opposite coinitiality.
+3. Compare their composition and the direct functors for adjoint indexing maps.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2. — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Construction 6.5.14 and Remarks 6.5.15–6.5.18, pp. 138–139.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2. — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Construction 6.5.14 and Example 6.5.15 and Remarks 6.5.16–6.5.18, pp. 138–139.

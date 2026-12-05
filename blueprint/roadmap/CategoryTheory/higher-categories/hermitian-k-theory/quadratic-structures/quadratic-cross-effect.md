@@ -1,6 +1,6 @@
 # The cross effect of a reduced functor
 
-For a reduced Q:C^op→Sp define B_Q(x,y)=fib(Q(x⊕y)→Q(x)⊕Q(y)), with the map induced by the two summand inclusions. This is the bi-reduced replacement of Q applied to the direct-sum functor. In particular Q(x⊕y)≃Q(x)⊕Q(y)⊕B_Q(x,y), naturally in x and y.
+For a reduced Q:$C^{\mathrm{op}}$→Sp define $B_{Q}$(x,y)=fib(Q(x⊕y)→Q(x)⊕Q(y)), with the map induced by the two summand inclusions. This is the bi-reduced replacement of Q applied to the direct-sum functor. In particular Q(x⊕y)≃Q(x)⊕Q(y)⊕$B_{Q}$(x,y), naturally in x and y.
 
 ## Construction
 
@@ -12,7 +12,8 @@ Apply the universal bi-reduction to (x,y)↦Q(x⊕y). The zero-axis values ident
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
+1. Construct the split map from the value of a direct sum to the two axis values.
+2. Identify its kernel with the universal bi-reduced summand and verify its naturality in each input.
 
 ## Sources
 

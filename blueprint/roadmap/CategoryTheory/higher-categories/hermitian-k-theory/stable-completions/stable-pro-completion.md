@@ -1,10 +1,10 @@
 # The pro-completion of a small stable category
 
-For a small stable C define Pro(C)=Ind(C^op)^op, with its fully faithful embedding C→Pro(C). A pro-object is represented by a small cofiltered diagram in C. Its opposite is the corresponding filtered ind-object. Finite limits and colimits of C are retained by this embedding, and Pro(C) is stable.
+For a small stable C define Pro(C)=Ind($C^{\mathrm{op}}$)^op, with its fully faithful embedding C→Pro(C). A pro-object is represented by a small cofiltered diagram in C. Its opposite is the corresponding filtered ind-object. Finite limits and colimits of C are retained by this embedding, and Pro(C) is stable.
 
 ## Construction
 
-Apply the ind-completion to C^op and take opposites. The ind Yoneda embedding retains finite colimits of the stable source; stability identifies these with finite limits. Taking opposites yields the asserted embedding and stable pro-category.
+Apply the ind-completion to $C^{\mathrm{op}}$ and take opposites. The ind Yoneda embedding retains finite colimits of the stable source; stability identifies these with finite limits. Taking opposites yields the asserted embedding and stable pro-category.
 
 ## Depends on
 
@@ -17,8 +17,9 @@ Apply the ind-completion to C^op and take opposites. The ind Yoneda embedding re
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Generic stable Ind=exact spectral presheaves, exact embedding and opposite pro-completeness.
+1. Apply Ind-completion to the opposite stable category.
+2. Identify the opposite filtered presentations with cofiltered pro-diagrams.
+3. Transport stability and the finite exact operations of the Yoneda inclusion.
 
 ## Sources
 

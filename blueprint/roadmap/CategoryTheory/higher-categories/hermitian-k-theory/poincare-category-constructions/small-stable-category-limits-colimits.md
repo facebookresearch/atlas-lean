@@ -1,6 +1,6 @@
 # Limits and colimits of small stable categories
 
-Fix universes U contained in V. Cat_ex(U), the infinity-category of U-small stable categories and exact functors, lives in V and admits all U-small limits and colimits. Its inclusion in Cat_U preserves U-small limits and filtered colimits. General colimits are formed in categories with finite colimits and then universally stabilized. No preservation of arbitrary colimits by that inclusion, or closure under V-small shapes, is asserted.
+Fix universes U contained in V. $Cat_{\mathrm{ex}}$(U), the infinity-category of U-small stable categories and exact functors, lives in V and admits all U-small limits and colimits. Its inclusion in $Cat_{U}$ preserves U-small limits and filtered colimits. General colimits are formed in categories with finite colimits and then universally stabilized. No preservation of arbitrary colimits by that inclusion, or closure under V-small shapes, is asserted.
 
 ## Proof sketch
 
@@ -12,8 +12,9 @@ For limits and filtered colimits use the stable finite-diagram characterization.
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. U-small limits/colimits of Cat_ex(U), finite-colimit category and stable reflection.
+1. Construct limits and filtered colimits using the finite-diagram conditions for stability.
+2. Construct arbitrary small colimits by the stable reflection from categories with finite colimits.
+3. Check the universe bounds and the exact inclusion comparisons.
 
 ## Sources
 

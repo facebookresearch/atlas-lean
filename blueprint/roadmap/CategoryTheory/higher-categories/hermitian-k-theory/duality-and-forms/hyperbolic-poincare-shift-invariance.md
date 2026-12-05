@@ -1,6 +1,6 @@
 # Shift invariance of hyperbolic Poincaré categories
 
-For every small stable C and n∈Z, the functor (x,y)↦(Σ^n x,y) defines an equivalence Hyp(C)≃(C×C^op,Q_hyp[n]). Its hermitian structure is the natural equivalence Map_C^Sp(x,y)≃Σ^nMap_C^Sp(Σ^n x,y).
+For every small stable C and n∈Z, the functor (x,y)↦($\Sigma ^{n}$ x,y) defines an equivalence Hyp(C)≃(C×$C^{\mathrm{op}}$,$Q_{\mathrm{hyp}}$[n]). Its hermitian structure is the natural equivalence $Map_{C}^{Sp}$(x,y)≃$\Sigma ^{nMap}_{C}^{Sp}$($\Sigma ^{n}$ x,y).
 
 ## Proof sketch
 
@@ -14,7 +14,9 @@ Exactness of the mapping spectrum identifies suspension in its first input with 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
+1. Use exactness of the first variable of the mapping spectrum to construct the displayed shift comparison.
+2. Identify its mate with the comparison of exchange dualities.
+3. Compute the inverse by the opposite shift.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Perfect symmetric bilinear functors
 
-A nondegenerate symmetric bilinear B is perfect when ev:id_C→D_BD_B^op is an equivalence. Equivalently its representing D_B:C^op→C is an equivalence: symmetry identifies the adjunction counit with the opposite of the same evaluation. A hermitian structure is Poincaré precisely when its bilinear part is perfect.
+A nondegenerate symmetric bilinear B is perfect when ev:$id_{C}$→$D_{BD}_{B}^{\mathrm{op}}$ is an equivalence. Equivalently its representing $D_{B}$:$C^{\mathrm{op}}$→C is an equivalence: symmetry identifies the adjunction counit with the opposite of the same evaluation. A hermitian structure is Poincaré precisely when its bilinear part is perfect.
 
 ## Construction
 
@@ -13,7 +13,9 @@ In the self-adjoint duality adjunction, an invertible unit implies an invertible
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
+1. Read perfectness as invertibility of the adjunction unit.
+2. Use the symmetric pairing to compare it with the counit.
+3. Prove the resulting characterization by an equivalence of dual categories.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # Poincaré objects preserve limits
 
-Pn:Cat_p→S preserves small limits. In particular it preserves all pullbacks, not merely split Poincaré–Verdier squares, and is therefore an additive space-valued invariant.
+Pn:$Cat_{p}$→S preserves small limits. In particular it preserves all pullbacks, not merely split Poincaré–Verdier squares, and is therefore an additive space-valued invariant.
 
 ## Proof sketch
 
-In the Poincaré limit, an object and a form are the compatible systems of their components, since the quadratic limit is pointwise and Ω^∞ preserves limits. Its sharp map is invertible exactly when its components are, because the limit projections jointly detect equivalences. Taking maximal subgroupoids preserves limits, giving the equivalence of Poincaré-object spaces. Additivity then follows from the defining pullback condition.
+In the Poincaré limit, an object and a form are the compatible systems of their components, since the quadratic limit is pointwise and $\Omega ^{\infty }$ preserves limits. Its sharp map is invertible exactly when its components are, because the limit projections jointly detect equivalences. Taking maximal subgroupoids preserves limits, giving the equivalence of Poincaré-object spaces. Additivity then follows from the defining pullback condition.
 
 ## Depends on
 
@@ -19,8 +19,9 @@ In the Poincaré limit, an object and a form are the compatible systems of their
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
+1. Identify the underlying object and form in the limit as compatible systems.
+2. Show that the resulting sharp map is computed componentwise.
+3. Compare the corresponding cores.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Quadratic structure from a symmetric bilinear functor
 
-For symmetric bilinear B define Q_B^q(x)=B(x,x)_{hC2}. This is a reduced quadratic functor whose symmetric bilinear part canonically identifies with B. Its linear part is zero.
+For symmetric bilinear B define $Q_{B}^{q}$(x)=B(x,x)_{hC2}. This is a reduced quadratic functor whose symmetric bilinear part canonically identifies with B. Its linear part is zero.
 
 ## Construction
 
@@ -21,10 +21,9 @@ The bilinear diagonal is quadratic. Cross effect commutes with homotopy orbits a
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
-3. Universal bi-reduction adjunction and biproduct diagonal/sum adjunction.
-4. Three stable degree-two cross-effect criteria.
+1. Prove quadraticity of the bilinear diagonal and its orbit functor.
+2. Identify the mixed term as induced.
+3. Use its orbits to recover the given bilinear functor and compute the linear part.
 
 ## Sources
 

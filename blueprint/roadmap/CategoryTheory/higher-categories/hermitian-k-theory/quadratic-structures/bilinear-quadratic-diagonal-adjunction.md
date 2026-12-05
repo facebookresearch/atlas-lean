@@ -1,6 +1,6 @@
 # The bilinear–quadratic diagonal adjunction
 
-Diagonal restriction Fun_b(C)→Fun_q(C) is both a left and a right adjoint to the bilinear cross-effect functor Fun_q(C)→Fun_b(C). This is the restriction of the reduced/bi-reduced two-sided adjunction.
+Diagonal restriction $Fun_{b}$(C)→$Fun_{q}$(C) is both a left and a right adjoint to the bilinear cross-effect functor $Fun_{q}$(C)→$Fun_{b}$(C). This is the restriction of the reduced/bi-reduced two-sided adjunction.
 
 ## Proof sketch
 
@@ -19,9 +19,8 @@ The quadratic characterization shows that cross effect takes quadratic functors 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Universal bi-reduction adjunction and biproduct diagonal/sum adjunction.
-3. Three stable degree-two cross-effect criteria.
+1. Show diagonal restriction takes bilinear functors to quadratic functors and cross effect is separately exact on quadratic functors.
+2. Restrict both units and counits of the reduced adjunction to these full subcategories.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # The Kan counit for exact functors from a stable colimit
 
-Suppose C_infinity=colim_{k∈K}C_k in Cat_ex, with maps i_k, and f:C_infinity→D is exact with D cocomplete stable. Then the canonical counit colim_k (i_k)_!(i_k)^*f→f is an equivalence of exact functors.
+Suppose $C_{infinity}$=$colim_{k∈K}$$C_{k}$ in $Cat_{\mathrm{ex}}$, with maps $i_{k}$, and f:$C_{infinity}$→D is exact with D cocomplete stable. Then the canonical counit $colim_{k}$ ($i_{k}$)_!($i_{k}$)^*f→f is an equivalence of exact functors.
 
 ## Proof sketch
 
-Exact restriction gives an equivalence Fun_ex(C_infinity,D)≃lim_k Fun_ex(C_k,D), by the colimit universal property in the closed stable-category setting. Its left adjoint is computed by the displayed Kan-extension colimit. The counit of this adjunction is therefore invertible.
+Exact restriction gives an equivalence $Fun_{\mathrm{ex}}$($C_{infinity}$,D)≃$lim_{k}$ $Fun_{\mathrm{ex}}$($C_{k}$,D), by the colimit universal property in the closed stable-category setting. Its left adjoint is computed by the displayed Kan-extension colimit. The counit of this adjunction is therefore invertible.
 
 ## Depends on
 
@@ -17,9 +17,9 @@ Exact restriction gives an equivalence Fun_ex(C_infinity,D)≃lim_k Fun_ex(C_k,D
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. U-small limits/colimits of Cat_ex(U), finite-colimit category and stable reflection.
-3. Bicartesian-fibration total (co)limits and full exact-functor/Kan adjunction.
+1. Use the colimit universal property to identify the full restriction functor on exact functors and their transformations.
+2. Construct its left adjoint by Kan extensions.
+3. Identify the counit at each diagram stage.
 
 ## Sources
 

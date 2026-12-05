@@ -1,6 +1,6 @@
 # Extending quadratic functors to pro-objects
 
-For quadratic Q:C^op→Sp, left Kan extension along C^op→Pro(C)^op gives a quadratic functor Q_tilde, with Q_tilde({x_α})≃colim_{α∈A^op}Q(x_α) for a cofiltered pro-presentation A. Its bilinear and linear parts are the separately filtered-colimit extensions of B_Q and Λ_Q. The same extension of an exact functor is exact.
+For quadratic Q:$C^{\mathrm{op}}$→Sp, left Kan extension along $C^{\mathrm{op}}$→Pro(C)^op gives a quadratic functor $Q_{tilde}$, with $Q_{tilde}$({$x_{\alpha }$})≃$colim_{\alpha ∈A^{\mathrm{op}}}$Q($x_{\alpha }$) for a cofiltered pro-presentation A. Its bilinear and linear parts are the separately filtered-colimit extensions of $B_{Q}$ and $\Lambda _{Q}$. The same extension of an exact functor is exact.
 
 ## Proof sketch
 
@@ -21,10 +21,9 @@ Yoneda identifies the Kan extension on a pro-object with its filtered colimit of
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Generic stable Ind=exact spectral presheaves, exact embedding and opposite pro-completeness.
-3. Finite bifibration/twisted-arrow formula, cofree-generator cocompactness and pro universal property.
-4. Finite coherent pro-diagram presentations and filtered spectral exactness.
+1. Compute the Kan value on a pro-object from a cofiltered presentation.
+2. Model the finite cube tests by coherent diagrams over a common cofiltered index.
+3. Use finite spectral exactness to compare each cross effect and the linear part.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # Poincaré objects preserve filtered colimits
 
-The functors Fm:Cat_h→S and Pn:Cat_p→S preserve filtered colimits in the fixed ambient universe. The assertion includes the entire spaces of forms and Poincaré equivalences.
+The functors Fm:$Cat_{h}$→S and Pn:$Cat_{p}$→S preserve filtered colimits in the fixed ambient universe. The assertion includes the entire spaces of forms and Poincaré equivalences.
 
 ## Proof sketch
 
-Identify hermitian forms with the core of the classified right fibration. Right fibrations are closed under filtered colimits by their finite horn tests. Ω^∞ and the stable-category inclusion preserve the relevant filtered colimits. The Poincaré subspace is obtained by the pullback testing invertibility of the sharp arrow, using the compact point and walking-arrow indexing categories.
+Identify hermitian forms with the core of the classified right fibration. Right fibrations are closed under filtered colimits by their finite horn tests. $\Omega ^{\infty }$ and the stable-category inclusion preserve the relevant filtered colimits. The Poincaré subspace is obtained by the pullback testing invertibility of the sharp arrow, using the compact point and walking-arrow indexing categories.
 
 ## Depends on
 
@@ -16,8 +16,9 @@ Identify hermitian forms with the core of the classified right fibration. Right 
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Filtered right-fibration/core/form comparison suppliers.
+1. Compare the right fibration of the form functor with the filtered colimit of its stages.
+2. Lift an equivalence of sharp arrows at a finite stage.
+3. Show the core comparison respects the Poincaré locus and its transformations.
 
 ## Sources
 

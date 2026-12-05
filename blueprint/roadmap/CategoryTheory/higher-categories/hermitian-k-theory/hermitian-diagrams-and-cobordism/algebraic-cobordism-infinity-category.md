@@ -1,6 +1,6 @@
 # The algebraic cobordism infinity-category
 
-For additive F:Cat_p→S define Cob_F(C,Q) as the infinity-category associated to the Segal space FQ(C,Q[1]), using its Rezk completion when needed. Cob(C,Q)=Cob_Pn(C,Q), and Cob_boundary(C,Q)=Cob(Met(C,Q[1])). The indexing shift is part of the definition. Realization of Cob_F agrees with realization of its presenting Segal space.
+For additive F:$Cat_{p}$→S define $Cob_{F}$(C,Q) as the infinity-category associated to the Segal space FQ(C,Q[1]), using its Rezk completion when needed. Cob(C,Q)=$Cob_{Pn}$(C,Q), and $Cob_{boundary}$(C,Q)=Cob(Met(C,Q[1])). The indexing shift is part of the definition. Realization of $Cob_{F}$ agrees with realization of its presenting Segal space.
 
 ## Construction
 
@@ -15,8 +15,9 @@ Apply the associated-category/completion construction to the Segal space from Q.
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Precise complete-Segal model and completion realization comparison.
+1. Construct the Segal space from the Q-stages and the reduced additive functor.
+2. Identify its Segal completion and the equivalence on groupoid realizations.
+3. Describe the zero object and the vertex map.
 
 ## Sources
 

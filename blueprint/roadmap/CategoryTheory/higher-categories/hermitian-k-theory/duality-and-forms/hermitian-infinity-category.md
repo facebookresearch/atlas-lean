@@ -1,6 +1,6 @@
 # Hermitian infinity-categories
 
-A hermitian infinity-category is a pair (C,Q), with C small stable and Q:C^op→Sp reduced quadratic. The infinity-category Cat_h is the cartesian Grothendieck construction of C↦Fun_q(C) on Cat_ex^op. Its arrows are exact f:C→C′ together with a transformation η:Q→Q′∘f^op.
+A hermitian infinity-category is a pair (C,Q), with C small stable and Q:$C^{\mathrm{op}}$→Sp reduced quadratic. The infinity-category $Cat_{h}$ is the cartesian Grothendieck construction of C↦$Fun_{q}$(C) on $Cat_{\mathrm{ex}}^{\mathrm{op}}$. Its arrows are exact f:C→C′ together with a transformation η:Q→Q′∘$f^{\mathrm{op}}$.
 
 ## Construction
 
@@ -16,8 +16,9 @@ Restriction along exact functors preserves reduced 2-excisive functors. Unstraig
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Cat_ex, opposite action and cartesian Grothendieck construction / right-fibration naturality and core.
+1. Verify that exact pullback preserves quadraticity.
+2. Construct the cartesian fibration of quadratic structures.
+3. Identify maps over an exact functor via the fibre transformation space and check restriction under composition.
 
 ## Sources
 

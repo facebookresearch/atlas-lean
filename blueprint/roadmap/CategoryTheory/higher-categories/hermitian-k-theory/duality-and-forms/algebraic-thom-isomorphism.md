@@ -21,8 +21,9 @@ The exact-sequence category z→w→x has equivalent projections to its first an
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Exact-arrow category, arrow mapping fibre and exact-sequence rotation / structure comparison.
+1. Identify both arrow projections of the exact-sequence category.
+2. Compare the pulled-back quadratic structures using the exact-sequence square.
+3. Identify the shift and the image of a form in the Poincaré core.
 
 ## Sources
 
