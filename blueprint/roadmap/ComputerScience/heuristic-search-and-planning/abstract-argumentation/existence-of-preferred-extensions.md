@@ -6,7 +6,7 @@ Credulous acceptance is always possible: any admissible position can be enlarged
 
 **Theorem.** Let $\mathrm{AF}$ be an argumentation framework.
 
-1. The admissible sets of $\mathrm{AF}$ form a complete partial order under inclusion (Dung, Theorem 11(1)). Here *directed* means nonempty and containing an upper bound for each pair of its members; *directed-complete* means that every directed family has a least upper bound (Abramsky and Jung, Definitions 2.1.8 and 2.1.13). The least admissible set is $\emptyset$.
+1. The admissible sets of $\mathrm{AF}$ form a complete partial order under inclusion (Dung, Theorem 11(1)): the order is directed-complete and its least element is $\emptyset$. Here *directed* means nonempty and containing an upper bound for each pair of its members; *directed-complete* means that every directed family has a least upper bound (Abramsky and Jung, Definitions 2.1.8 and 2.1.13).
 2. Every admissible set is contained in some preferred extension.
 3. Consequently, since $\emptyset$ is admissible, $\mathrm{AF}$ has at least one preferred extension.
 
@@ -33,6 +33,6 @@ Theorem 11 states completeness; the following argument identifies the supremum. 
 
 ## Sources
 
-- S. Abramsky and A. Jung, “Domain Theory”, in *Handbook of Logic in Computer Science*, vol. 3 (1994), corrected electronic version, pp. 13–14: §2.1.4, Definition 2.1.8 (directed sets, with nonempty chains as examples), and §2.1.5, Definition 2.1.13 (directed-complete partial orders). These definitions specify the order-theoretic terminology; Dung's theorem below concerns admissible sets.
+- S. Abramsky and A. Jung, “Domain Theory”, in *Handbook of Logic in Computer Science*, vol. 3 (1994), corrected electronic version, §2.1.4, Definition 2.1.8 (directed sets, with nonempty chains as examples), and §2.1.5, Definition 2.1.13 (directed-complete partial orders). These definitions specify the order-theoretic terminology; Dung's theorem below concerns admissible sets.
 
 - P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2.1: Lemma 10 (Fundamental Lemma) with proof, Theorem 11 (p. 327), Corollary 12, Definition 13 (stable extension), Lemma 14, Lemma 15 with its counterexample; §2.3: footnote 7 (the program p ← not p, p. 331); §3.1 Theorem 37 (von Neumann–Morgenstern solutions are the stable extensions of (IMP, attacks)) and the discussion of Lucas's game without such a solution; §3.2 Theorem 39 (stable marriage); §4.1 Theorem 43 (Reiter extensions, pp. 340–341).
