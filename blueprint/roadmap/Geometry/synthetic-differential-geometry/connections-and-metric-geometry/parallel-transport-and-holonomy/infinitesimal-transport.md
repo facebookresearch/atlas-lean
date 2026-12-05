@@ -21,6 +21,11 @@ hypothesis is required.
 
 - [Unique bilinear extension of the Christoffel defect](../affine-connections/supporting-results/christoffel-bilinear-extension.md)
 
+## Related background
+
+- [Reverse affine transports are inverse](../affine-connections/supporting-results/affine-transports-are-inverse.md)
+- [Affine connections are linear connections in the tangent bundle](../affine-connections/affine-vs-linear-connections.md)
+
 ## Sources
 
 - A. Kock, “Formal manifolds and synthetic theory of jet bundles”, *Cahiers de Topologie et
