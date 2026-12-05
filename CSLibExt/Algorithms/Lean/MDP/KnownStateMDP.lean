@@ -9,24 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.EpsilonHorizon
-
-import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
+public import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
 
 /-!
 # The known-state MDP
 
-For a Markov decision process `M` with finitely many states `X` and a finite set `S` of states,
-the induced MDP `M.inducedOn S` (written `M_S` below) has the states `Option S`: `some i` for a
-state `i ∈ S` and `none` for one new state `s₀`. It keeps the rewards of `M` at the states of `S`
-and pays `0` at `s₀`; it keeps the transition probabilities of `M` between states of `S`, sends
-the probability of every transition of `M` from `S` to a state outside `S` to `s₀`, and makes
-`s₀` absorbing (Kearns and Singh, Definition 9). `MDP.Stochastic.inducedOn`: it is stochastic
-when `M` is.
+For a Markov decision process `M` with finitely many states `X` and a set `S` of states, the
+induced MDP `M.inducedOn S` (written `M_S` below) has the states `Option S`: `some i` for a state
+`i ∈ S`, and `none` for one new state `s₀`. It keeps the rewards of `M` at the states of `S` and
+pays `0` at `s₀`; it keeps the transition probabilities of `M` between states of `S`, gives the
+transition from `i ∈ S` to `s₀` the total probability of the transitions of `M` from `i` to the
+states outside `S`, and makes `s₀` absorbing (Kearns and Singh, Definition 9). If `M` is
+stochastic, so is `M_S` (`MDP.Stochastic.inducedOn`).
 
-In the E3 algorithm `S` is the set of known states, `knownStates n m`: the states from which
-every action has been executed at least `m` times, where `n i a` counts the executions of `a`
-from `i` (Kearns and Singh, Definition 8). The visit threshold `m` is a parameter here; E3 takes
-it large enough for the estimates at known states to meet the accuracy of the source's Lemma 5.
+In the E3 algorithm, `S` is the set of known states `knownStates n m`: the states from which every
+action has been executed at least `m` times, where `n i a` counts the executions of action `a`
+from state `i` (Kearns and Singh, Definition 8). The visit threshold `m` is a parameter here; E3
+takes it large enough for the empirical estimates at the known states to meet, with high
+probability, the accuracy of the source's Lemma 5.
 
 ## Main definitions
 
@@ -39,16 +39,20 @@ it large enough for the estimates at known states to meet the accuracy of the so
 * `HistoryPolicy.inducedOn_return_le` (Kearns and Singh, Lemma 7): let `M` be stochastic with
   nonnegative rewards, `π` a history-dependent randomized policy of `M`, and `π'` one of `M_S`
   that, after every history that stays in `S`, chooses its action with the law that `π` uses
-  after the same history. Then from every state of `S` and for every horizon `T`, the `T`-step
-  discounted return of `π'` in `M_S` is at most that of `π` in `M` for every discount `γ ≥ 0`,
-  and so is the `T`-step average return.
+  after the same history. Then from every state of `S`, for every horizon `T` and every discount
+  `γ ≥ 0`, the `T`-step discounted return of `π'` in `M_S` is at most that of `π` in `M`, and so
+  is the `T`-step average return, the undiscounted one divided by `T`.
 
-The proof compares the expected rewards at each step. A history of `M_S` that pays a reward
-never visits `s₀`, since `s₀` pays nothing and is absorbing; such a history is a history of `M`
-that stays in `S`, with the same probability and the same reward in both. The histories of `M`
-that leave `S` add nonnegative rewards. Every policy `π` of `M` has such policies `π'`: by
-`HistoryPolicy.comap_agrees`, `π` relabelled along any map from the states of `M_S` to those of
-`M` that sends `some i` to `i`.
+Every policy `π` of `M` has such policies `π'`: `π.comap f`, which plays after a history of `M_S`
+what `π` plays after its image under a map `f` of states with `f (some i) = i`
+(`HistoryPolicy.comap_agrees`). For stationary deterministic policies, as in the source, `σ'` of
+`M_S` and `σ` of `M` qualify when `σ' (some i) = σ i` for every `i ∈ S`
+(`HistoryPolicy.ofStationary_agrees`).
+
+The proof compares the expected rewards at each step. Since `s₀` pays nothing and is absorbing,
+only the histories of `M_S` that stay in `S` contribute to them, and these are the histories of `M`
+that stay in `S`, with the same probabilities and rewards in both. The histories of `M` that leave
+`S` add nonnegative rewards.
 
 ## References
 
@@ -85,9 +89,10 @@ So $M_S$ keeps the transitions of $M$ between states of $S$, sends every other t
 $S$ to $s_0$, and $s_0$ is absorbing. No condition is imposed on $r$ and $P$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Definition 9. Kearns and Singh attach payoffs to states
-$1, \dots, N$, with $r(i, a) = R_M(i)$ the mean of a possibly random payoff, and make the payoffs of
-$M_S$ deterministic, $R_{M_S}(i) = R_M(i)$; rewards here are values, so this is $r_S(i, a)$. -/
+*Machine Learning* 49 (2002), 209–232, Definition 9. Kearns and Singh take the states
+$1, \dots, N$ and attach payoffs to states: their $R_M(i)$, the mean of a possibly random payoff, is
+$r(i, a)$ for every action $a$, and the payoff of $M_S$ at $i \in S$ is deterministic, equal to
+$R_M(i)$. -/
 def MDP.inducedOn [AddCommMonoidWithOne K] (M : MDP X A K) (S : Finset X) :
     MDP (Option S) A K where
   reward o a := match o with
@@ -101,6 +106,7 @@ def MDP.inducedOn [AddCommMonoidWithOne K] (M : MDP X A K) (S : Finset X) :
 
 namespace MDP
 
+-- The rewards and transition probabilities of `M_S`, entry by entry.
 section Values
 
 variable [AddCommMonoidWithOne K] {M : MDP X A K} {S : Finset X} {i j : S} {a : A}
@@ -139,8 +145,8 @@ $a$, then the induced MDP $M_S$ on $S$ and the absorbing state $s_0$ has the sam
 properties: its rows are probability distributions on $S \cup \{s_0\}$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Definitions 1 and 9, which call $M_S$ a Markov decision
-process. -/
+*Machine Learning* 49 (2002), 209–232, Definitions 1 and 9, which define $M_S$ as a Markov
+decision process, with real transition probabilities; the row sums are checked here. -/
 theorem Stochastic.inducedOn [Field K] [LinearOrder K] [IsStrictOrderedRing K] {M : MDP X A K}
     (hM : M.Stochastic) (S : Finset X) : (M.inducedOn S).Stochastic := by
   refine ⟨?_, ?_⟩
@@ -174,9 +180,9 @@ finite set of known states.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
 *Machine Learning* 49 (2002), 209–232, Definition 8. Their E3 algorithm uses one threshold
-$m_{\mathrm{known}}$, chosen large enough for the empirical transition probabilities and payoff
-mean of every known state to meet the accuracy of their Lemma 5; the definition here applies to
-every threshold $m$. -/
+$m_{\mathrm{known}}$, chosen large enough that, with high probability, the empirical transition
+probabilities and payoff mean of every known state meet the accuracy of their Lemma 5; the
+definition here applies to every threshold $m$. -/
 def knownStates (n : X → A → ℕ) (m : ℕ) : Finset X :=
   Finset.univ.filter fun i => ∀ a, m ≤ n i a
 
@@ -270,6 +276,14 @@ theorem comap_agrees {S : Finset X} {available : X → Set A}
   congr 2
   funext i
   exact hf i
+
+-- The stationary deterministic policies `σ'` of `M_S` and `σ` of `M` agree after every history
+-- that stays in `S` when `σ' (some i) = σ i` for every `i ∈ S`.
+theorem ofStationary_agrees {S : Finset X} {σ : X → A} {σ' : Option S → A}
+    (hσ : ∀ i : S, σ' (some i) = σ i) (t : ℕ) (h : History S A t) :
+    (ofStationary σ').actionLaw t (History.mapStates some t h) =
+      (ofStationary σ).actionLaw t (History.mapStates Subtype.val t h) := by
+  simp only [ofStationary_actionLaw, History.last_mapStates, hσ]
 
 /-! ## Returns in the induced MDP -/
 

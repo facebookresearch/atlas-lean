@@ -117,7 +117,7 @@ example : knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 3, 8
 
 /-! ## Two-step returns -/
 
--- The only policy: it plays the one action after every history.
+-- The policy that plays the one action after every history, in the chain and in `M_S`.
 private noncomputable abbrev play : HistoryPolicy (fun _ : Fin 3 => (Set.univ : Set Unit)) :=
   HistoryPolicy.ofStationary fun _ => ()
 
@@ -125,11 +125,11 @@ private noncomputable abbrev playS :
     HistoryPolicy (fun _ : Option known => (Set.univ : Set Unit)) :=
   HistoryPolicy.ofStationary fun _ => ()
 
--- It plays the same action in `M_S` after the histories that stay in `S`.
+-- The two agree after the histories that stay in `S`.
 private theorem play_agrees (t : ℕ) (h : History known Unit t) :
     playS.actionLaw t (History.mapStates some t h) =
       play.actionLaw t (History.mapStates Subtype.val t h) :=
-  rfl
+  HistoryPolicy.ofStationary_agrees (fun _ => rfl) t h
 
 private theorem chain_mass (r₂ : ℝ) (x : Fin 3) (a : Unit) (y : Fin 3) :
     (HistoryPolicy.law (chain r₂) (chain_stochastic r₂) play 0 1
@@ -214,7 +214,19 @@ example : HistoryPolicy.truncatedDiscountedValue (chain (-8)) (chain_stochastic 
   rw [chainS_value, chain_value]
   norm_num
 
-/-! ## Policies relabelled along a map of states -/
+/-! ## Policies of `M` in `M_S` -/
+
+-- A stationary deterministic policy `σ` with two actions, played in `M_S` as `σ` on `S` and as
+-- `σ 2` at `s₀`: the lemma bounds its return in `M_S` by its return in `M`.
+example (M : MDP (Fin 3) Bool ℝ) (hM : M.Stochastic) (hr : ∀ x a, 0 ≤ M.reward x a)
+    (σ : Fin 3 → Bool) (i : known) (T : ℕ) :
+    HistoryPolicy.truncatedDiscountedValue (M.inducedOn known) (hM.inducedOn known)
+        (HistoryPolicy.ofStationary fun o : Option known => o.elim (σ 2) fun j => σ j) (some i)
+        1 T ≤
+      HistoryPolicy.truncatedDiscountedValue M hM (HistoryPolicy.ofStationary σ) i 1 T :=
+  (HistoryPolicy.inducedOn_return_le hr (HistoryPolicy.ofStationary_agrees fun _ => rfl) i T).1 1
+    zero_le_one
+
 
 -- Every policy of the chain, relabelled along the map sending `s₀` to `2`, is a policy of `M_S`
 -- that agrees with it after the histories that stay in `S`.
