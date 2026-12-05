@@ -19,7 +19,7 @@ $\Gamma \le 1$ on $[1, 2]$; this is c), with $c_6 = 4\pi^2 e M^{3/2} \sup(2, \lo
 ## Proof depends on
 
 - [Oesterlé's residue bound (3.4.9)](residue-bound-three-four-nine.md)
-- [Inverse Mellin transforms of a kernel times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
+- [Inverse Mellin transforms of the kernels of (3.4.7)–(3.4.9) times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
 
 ## Sources
 

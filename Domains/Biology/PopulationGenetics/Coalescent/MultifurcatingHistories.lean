@@ -1142,52 +1142,62 @@ private theorem treesOver_leaves [Fintype α] {r : ℕ} :
       rw [(isTreeOver_leaves_iff.2 hH).children_block (mem_leaves.2 ⟨a, rfl⟩), card_empty]
       exact Nat.zero_le _
 
+/-- For a finite type `α` with decidable equality, the sum of `g` of the internal nodes over the
+at-most-`r`-furcating labeled topologies on `α` is the sum of `g` of the non-leaf clusters over the
+at-most-`r`-furcating trees over the leaves. -/
+private theorem sum_atMostFurcatingTopologies_eq_sum_treesOver [Fintype α] (r : ℕ)
+    (g : Finset (Finset α) → ℕ) :
+    ∑ H ∈ atMostFurcatingTopologies α r, g (internalNodes H) =
+      ∑ H ∈ treesOver r (leaves α), g (H \ leaves α) := by
+  rw [← treesOver_leaves]
+  exact sum_congr rfl fun H hH =>
+    congrArg g (sdiff_leaves (isTreeOver_leaves_iff.1 (mem_treesOver.1 hH).1)).symm
+
 private theorem totalLabeledHistories_eq_totalLin (r n : ℕ) :
-    totalLabeledHistories r n = totalLin r (leaves (Fin n)) := by
-  rw [totalLin, treesOver_leaves, totalLabeledHistories]
-  refine sum_congr rfl fun H hH => ?_
-  classical
-  have hH' : IsHierarchy univ H := by
-    simp only [atMostFurcatingTopologies, mem_filter, mem_univ, true_and] at hH
-    exact hH.1
-  rw [sdiff_leaves hH']
-  rfl
+    totalLabeledHistories r n = totalLin r (leaves (Fin n)) :=
+  sum_atMostFurcatingTopologies_eq_sum_treesOver r numLin
 
 private theorem totalTiePermittingHistories_eq_totalTie (r n : ℕ) :
-    totalTiePermittingHistories r n = totalTie r (leaves (Fin n)) := by
-  rw [totalTie, treesOver_leaves, totalTiePermittingHistories]
-  refine sum_congr rfl fun H hH => ?_
-  classical
-  have hH' : IsHierarchy univ H := by
-    simp only [atMostFurcatingTopologies, mem_filter, mem_univ, true_and] at hH
-    exact hH.1
-  rw [sdiff_leaves hH']
-  rfl
+    totalTiePermittingHistories r n = totalTie r (leaves (Fin n)) :=
+  sum_atMostFurcatingTopologies_eq_sum_treesOver r numTie
 
-/-- Over `k` lineages, the number of histories is `A_r(k)`. -/
-private theorem totalLin_eq_totalLabeledHistories (r k : ℕ) :
+/-- **A count over lineages depends only on their number.** Let `T` count over every family of sets
+in any finite type with decidable equality, with `T ∅ = 0` and `T L = 1` over one lineage, and
+over lineages `L` with `2 ≤ #L` let `T L = Φ G #L` for every `G` with `T L' = G #L'` over all
+lineages `L'` of the same type with `#L' < #L`. Then `T L = T (leaves (Fin k))` over every `k` lineages `L`. -/
+private theorem eq_leaves_of_recursion
+    (T : ∀ {β : Type} [Fintype β] [DecidableEq β], Finset (Finset β) → ℕ) (Φ : (ℕ → ℕ) → ℕ → ℕ)
+    (h0 : ∀ {β : Type} [Fintype β] [DecidableEq β], T (∅ : Finset (Finset β)) = 0)
+    (h1 : ∀ {β : Type} [Fintype β] [DecidableEq β] {L : Finset (Finset β)}, IsLineages L →
+      #L = 1 → T L = 1)
+    (hrec : ∀ {β : Type} [Fintype β] [DecidableEq β] {L : Finset (Finset β)}, IsLineages L →
+      2 ≤ #L → ∀ G : ℕ → ℕ,
+        (∀ L' : Finset (Finset β), IsLineages L' → #L' < #L → T L' = G #L') → T L = Φ G #L)
+    (k : ℕ) :
     ∀ {β : Type} [Fintype β] [DecidableEq β] (L : Finset (Finset β)), IsLineages L → #L = k →
-      totalLin r L = totalLabeledHistories r k := by
+      T L = T (leaves (Fin k)) := by
   induction k using Nat.strong_induction_on with
   | _ k ih =>
   intro β _ _ L hL hk
   have hleaves : #(leaves (Fin k)) = k := by rw [card_leaves, Fintype.card_fin]
   rcases Nat.lt_or_ge k 2 with hk2 | hk2
   · obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
-    · rw [card_eq_zero] at hk hleaves
-      rw [totalLabeledHistories_eq_totalLin, hk, hleaves, totalLin, totalLin, treesOver_empty,
-        treesOver_empty, sum_empty, sum_empty]
-    · rw [totalLin_of_card_eq_one hL hk, totalLabeledHistories_eq_totalLin,
-        totalLin_of_card_eq_one isLineages_leaves hleaves]
-  · have hrec : ∀ {γ : Type} [Fintype γ] [DecidableEq γ] (L : Finset (Finset γ)),
-        IsLineages L → #L = k →
-          totalLin r L =
-            ∑ i ∈ Icc 2 (min k r), k.choose i * totalLabeledHistories r (k + 1 - i) := by
-      intro γ _ _ L hL hk
-      rw [totalLin_eq_sum_choose hL (hk ▸ hk2) (totalLabeledHistories r)
-        fun L' hL' h' => ih #L' (hk ▸ h') L' hL' rfl, hk]
-    rw [hrec L hL hk, totalLabeledHistories_eq_totalLin,
-      hrec (leaves (Fin k)) isLineages_leaves hleaves]
+    · rw [card_eq_zero.1 hk, card_eq_zero.1 hleaves, h0, h0]
+    · rw [h1 hL hk, h1 isLineages_leaves hleaves]
+  · rw [hrec hL (hk ▸ hk2) (fun m => T (leaves (Fin m)))
+        fun L' hL' h' => ih #L' (hk ▸ h') L' hL' rfl,
+      hrec isLineages_leaves (by omega) (fun m => T (leaves (Fin m)))
+        fun L' hL' h' => ih #L' (by omega) L' hL' rfl, hk, hleaves]
+
+/-- Over `k` lineages, the number of histories is `A_r(k)`. -/
+private theorem totalLin_eq_totalLabeledHistories (r k : ℕ) :
+    ∀ {β : Type} [Fintype β] [DecidableEq β] (L : Finset (Finset β)), IsLineages L → #L = k →
+      totalLin r L = totalLabeledHistories r k := by
+  simp only [totalLabeledHistories_eq_totalLin]
+  exact eq_leaves_of_recursion (fun L => totalLin r L)
+    (fun A k => ∑ i ∈ Icc 2 (min k r), k.choose i * A (k + 1 - i))
+    (by intros; rw [totalLin, treesOver_empty, sum_empty]) totalLin_of_card_eq_one
+    totalLin_eq_sum_choose k
 
 /-! ### The number of labeled histories -/
 
@@ -1248,29 +1258,14 @@ theorem card_labeledHistories_eq_div {H : Finset (Finset α)} [Fintype α]
 private theorem totalTie_eq_totalTiePermittingHistories (r k : ℕ) :
     ∀ {β : Type} [Fintype β] [DecidableEq β] (L : Finset (Finset β)), IsLineages L → #L = k →
       totalTie r L = totalTiePermittingHistories r k := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-  intro β _ _ L hL hk
-  have hleaves : #(leaves (Fin k)) = k := by rw [card_leaves, Fintype.card_fin]
-  rcases Nat.lt_or_ge k 2 with hk2 | hk2
-  · obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
-    · rw [card_eq_zero] at hk hleaves
-      rw [totalTiePermittingHistories_eq_totalTie, hk, hleaves, totalTie, totalTie,
-        treesOver_empty, treesOver_empty, sum_empty, sum_empty]
-    · rw [totalTie_of_card_eq_one hL hk, totalTiePermittingHistories_eq_totalTie,
-        totalTie_of_card_eq_one isLineages_leaves hleaves]
-  · have hrec : ∀ {γ : Type} [Fintype γ] [DecidableEq γ] (L : Finset (Finset γ)),
-        IsLineages L → #L = k →
-          totalTie r L = ∑ x ∈ (Fintype.piFinset fun _ : Icc 2 r => range (k + 1)) with
-              2 ≤ ∑ j : Icc 2 r, (j : ℕ) * x j ∧ ∑ j : Icc 2 r, (j : ℕ) * x j ≤ k,
-            k ! / ((∏ j : Icc 2 r, ((j : ℕ)! ^ x j * (x j)!)) *
-                (k - ∑ j : Icc 2 r, (j : ℕ) * x j)!) *
-              totalTiePermittingHistories r (k - ∑ j : Icc 2 r, ((j : ℕ) - 1) * x j) := by
-      intro γ _ _ L hL hk
-      rw [totalTie_eq_sum_types hL (hk ▸ hk2) (totalTiePermittingHistories r)
-        fun L' hL' h' => ih #L' (hk ▸ h') L' hL' rfl, hk]
-    rw [hrec L hL hk, totalTiePermittingHistories_eq_totalTie,
-      hrec (leaves (Fin k)) isLineages_leaves hleaves]
+  simp only [totalTiePermittingHistories_eq_totalTie]
+  exact eq_leaves_of_recursion (fun L => totalTie r L)
+    (fun S k => ∑ x ∈ (Fintype.piFinset fun _ : Icc 2 r => range (k + 1)) with
+        2 ≤ ∑ j : Icc 2 r, (j : ℕ) * x j ∧ ∑ j : Icc 2 r, (j : ℕ) * x j ≤ k,
+      k ! / ((∏ j : Icc 2 r, ((j : ℕ)! ^ x j * (x j)!)) * (k - ∑ j : Icc 2 r, (j : ℕ) * x j)!) *
+        S (k - ∑ j : Icc 2 r, ((j : ℕ) - 1) * x j))
+    (by intros; rw [totalTie, treesOver_empty, sum_empty]) totalTie_of_card_eq_one
+    totalTie_eq_sum_types k
 
 /-- **One leaf has one tie-permitting labeled history.** For every $r$, $S_r(1) = 1$. -/
 theorem totalTiePermittingHistories_one (r : ℕ) : totalTiePermittingHistories r 1 = 1 := by
