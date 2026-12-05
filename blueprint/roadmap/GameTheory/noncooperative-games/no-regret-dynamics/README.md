@@ -1,6 +1,6 @@
 # No-regret dynamics
 
-When a game is played repeatedly and every player uses a no-regret learning algorithm, the empirical distribution of play converges to the set of coarse correlated equilibria. Roughgarden's smoothness framework shows that price-of-anarchy bounds proved by a smoothness argument hold for these outcomes too, so the time-averaged social cost of no-regret play is nearly as good as that of any Nash equilibrium. A simple strategy with vanishing regret is unconditional regret matching, which plays each action with probability proportional to the positive part of its average regret; it is Blackwell's approachability strategy for the nonpositive orthant of regret vectors (Hart and Mas-Colell 2000, Theorem B).
+When a game is played repeatedly and every player uses a no-regret learning algorithm, the empirical distribution of play converges to the set of coarse correlated equilibria. Roughgarden's smoothness framework shows that price-of-anarchy bounds proved by a smoothness argument hold for these outcomes too, so the time-averaged social cost of no-regret play is nearly as good as that of any Nash equilibrium. A simple strategy with vanishing regret is unconditional regret matching, which plays each action with probability proportional to the positive part of its average regret; it is Blackwell's approachability strategy for the nonpositive orthant of regret vectors (Hart and Mas-Colell 2000, Theorem B). External and swap regret, the Blum–Mansour reduction of swap regret to external regret with its bound, and the losses a game induces for each player's regret are grouped here as well.
 
 - [Distribution on strategy profiles](is-distribution.md)
 - [Coarse correlated equilibrium](is-coarse-correlated-eq.md)
@@ -14,8 +14,6 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [Extension theorem for coarse correlated equilibria](expected-social-cost-le.md)
 - [Robust price of anarchy for no-regret dynamics](average-social-cost-le.md)
 - [No-swap-regret dynamics converge to correlated equilibria](no-swap-regret-dynamics-converge-to-correlated-equilibria.md)
-- [Price of anarchy and price of stability](remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
-- [Equilibrium classes order the prices of anarchy](equilibrium-classes-order-the-prices-of-anarchy.md)
 - [Learning Dynamics in Games](learning-dynamics-in-games/README.md)
 
 ## Unconditional regret matching
@@ -34,6 +32,19 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [Norm of the negative part](norm-neg-part-le.md)
 - [Regret matching meets Blackwell's condition with equality](inner-pos-part-mixed-payoff-urm.md)
 - [Unconditional regret matching has vanishing expected regret](average-regret-le-of-urm.md)
+
+## Subtopics
+
+- [External and swap regret](external-and-swap-regret/README.md)
+- [Blum-Mansour swap-regret decomposition](blum-mansour-swap-regret-decomposition/README.md)
+- [Blum-Mansour swap-regret bound](blum-mansour-swap-regret-bound/README.md)
+- [Induced losses for regret in games](induced-losses-for-regret-in-games/README.md)
+
+## Hedge dynamics in a finite game
+
+- [Initial Hedge weight](game-dynamics-weight-zero.md)
+- [Probability in a Hedge round](game-dynamics-probability.md)
+- [Hedge weight after one more round](game-dynamics-weight-succ.md)
 
 ## Related topics
 
