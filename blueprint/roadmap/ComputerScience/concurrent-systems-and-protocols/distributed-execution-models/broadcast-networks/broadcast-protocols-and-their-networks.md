@@ -12,14 +12,6 @@ A broadcast protocol is a finite-state machine whose transitions broadcast or re
 
 A protocol is *Wait-Only* if no state has both an outgoing broadcast and an outgoing reception. In these networks every process hears every broadcast. Broadcast protocols were introduced by Emerson and Namjoshi, as the first source recalls (Section 1); Esparza, Finkel and Mayr showed that broadcasts simulate rendezvous and that liveness is undecidable, and coverability is Ackermann-complete (Esparza, Finkel and Mayr; Schmitz and Schnoebelen), as the first source cites them.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The model is a parameterized system: verification questions quantify over the number of processes, so the state space is infinite even though each process is finite-state. Counting how many processes sit in each state encodes rendezvous protocols in a vector addition system with states, but the encoding fails for broadcasts: a broadcast must be received by all processes in a given state, a bulk transfer of a counter value that classical vector addition systems cannot express without transfer arcs. Rendezvous communication can be simulated by broadcasts.
