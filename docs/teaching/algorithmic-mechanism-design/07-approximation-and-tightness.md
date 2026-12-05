@@ -14,7 +14,7 @@ Charge each participating comparator bidder to a winner: itself if it wins, othe
 
 The set-packing library proves this inequality. To apply it to the auction, index bids by positions in the priority list and represent each comparator bidder by its first occurrence. Two accepted positions cannot belong to the same bidder: they would have identical nonempty requests, contradicting disjointness. Both welfare sums therefore survive the change of index, even with repeated bidders. A bidder outside the list has no such position: if two bids for one good are `1` and `100` and only the first bidder participates, the second is feasible alone but is not a valid comparator.
 
-The tight family in Exercise 7.1 is derived here for the fixed tie rule, not taken from the cited upper-bound proof.
+For the tight example, one bidder bids `c = √m` for all `m ≥ 1` goods and has first priority. Each of the other `m` bidders bids `1` for a different singleton. The scores tie: greedy gets `c`, while awarding all the singletons gives the optimum `m`. This family is derived here for the fixed tie rule, not taken from the cited upper-bound proof.
 
 **Library results** (namespace `Cslib.GameTheory.SingleMinded`).
 
