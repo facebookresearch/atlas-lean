@@ -19,8 +19,10 @@ set_option autoImplicit false
 
 namespace Cslib.BellantoniCookWanted
 
-/-- A two-sorted Bellantoni–Cook function with `m` normal arguments (before the
-semicolon) and `n` safe arguments (after it), all natural numbers read in binary. -/
+/-- The ambient type of two-sorted functions with `m` normal arguments (before the semicolon)
+and `n` safe arguments (after it), all natural numbers read in binary: every map from a normal
+tuple and a safe tuple to a natural number, whether or not it belongs to the Bellantoni–Cook
+algebra. -/
 abbrev BCFun (m n : ℕ) := (Fin m → ℕ) → (Fin n → ℕ) → ℕ
 
 /-- The constant `0`, a `0`-ary initial function. -/
@@ -37,17 +39,15 @@ def bcSucc (i : Fin 2) : BCFun 0 1 := fun _ y => 2 * y 0 + i.val
 /-- Predecessor `P(; x) = ⌊x / 2⌋`. -/
 def bcPred : BCFun 0 1 := fun _ y => y 0 / 2
 
-/-- Conditional: `b` if `a` is even, `c` otherwise. -/
+/-- Conditional `cond(; a, b, c)`, with no normal and three safe arguments: `b` if `a` is even,
+`c` otherwise. -/
 def bcCond : BCFun 0 3 := fun _ y => if Even (y 0) then y 1 else y 2
 
-/-- Appending one more safe argument at the end of a safe-argument vector. -/
-def bcSnoc {q : ℕ} (y : Fin q → ℕ) (v : ℕ) : Fin (q + 1) → ℕ :=
-  Fin.append y (fun _ => v)
-
-/-- The defining clauses of the Bellantoni–Cook algebra for a candidate class `C`:
-the five initial functions belong to `C`, and `C` is closed under the two schemes
-(safe composition and safe recursion on notation). Minimality ("smallest") is stated
-separately as `BellantoniCookAlgebra.minimal`. -/
+/-- The defining clauses of the Bellantoni–Cook algebra for a candidate class `C`: the five
+families of initial functions (the constant, the projections at every arity and index, the two
+successors, the predecessor and the conditional) belong to `C`, and `C` is closed under the two
+schemes (safe composition and safe recursion on notation, whose recursive value is appended as
+the last safe argument of the step function). The clauses say nothing about minimality. -/
 def BellantoniCookClauses (C : ∀ (m n : ℕ), Set (BCFun m n)) : Prop :=
   bcZero ∈ C 0 0 ∧
   (∀ (m n : ℕ) (j : Fin (m + n)), bcProj m n j ∈ C m n) ∧
@@ -65,12 +65,14 @@ def BellantoniCookClauses (C : ∀ (m n : ℕ), Set (BCFun m n)) : Prop :=
     (∀ x y, x 0 = 0 → f x y = g (Fin.tail x) y) →
     (∀ x y z i, x 0 = 2 * z + i.val → 0 < x 0 →
       f x y = h i (Fin.cons z (Fin.tail x))
-        (bcSnoc y (f (Fin.cons z (Fin.tail x)) y))) →
+        (Fin.snoc (α := fun _ => ℕ) y (f (Fin.cons z (Fin.tail x)) y))) →
     f ∈ C (p + 1) q)
 
-/-- The Bellantoni–Cook safe-recursion function algebra: the smallest class of
-two-sorted functions containing the initial functions and closed under safe
-composition and safe recursion on notation. -/
+/-- The type of witnesses for the Bellantoni–Cook safe-recursion function algebra: bundles of a
+`carrier` class of two-sorted functions at each normal/safe arity, a proof `closed` that the
+carrier satisfies `BellantoniCookClauses`, and a proof `minimal` that the carrier is contained in
+every class satisfying those clauses. An inhabitant is the smallest class containing the initial
+functions and closed under safe composition and safe recursion on notation. -/
 structure BellantoniCookAlgebra where
   /-- The class: its member functions at each normal/safe arity. -/
   carrier : ∀ (m n : ℕ), Set (BCFun m n)
@@ -88,11 +90,20 @@ successors `Sᵢ(; x) = 2x + i`, the predecessor `P(; x) = ⌊x/2⌋`, and the c
 (`b` if `a` is even, `c` otherwise), and closed under safe composition (normal
 positions filled only by functions with no safe arguments, so a safe argument never
 reaches a normal position) and safe recursion on notation (the recursive value enters
-only in safe position). Bellantoni and Cook showed this algebra is exactly the
-polynomial-time functions.
+only in safe position).
+
+Background from the source, not asserted by this declaration: every member, with its normal and
+safe arguments read together as ordinary arguments, is polynomial-time (Bellantoni–Cook,
+Theorem 4.2), and every polynomial-time function is a member with all of its arguments normal
+(Theorem 3.3). So the polynomial-time functions are exactly the members with no safe arguments;
+a polynomial-time function need not be a member at every split of its arguments into normal and
+safe ones (by Lemma 4.1 the output length of a member exceeds its maximum safe input length by at
+most a polynomial in its normal input lengths, so squaring has no member with one safe and no
+normal argument).
+
 Sources: S. Bellantoni and S. Cook, "A new recursion-theoretic characterization of the
 polytime functions", Comput. Complexity 2 (1992) 97–110, doi:10.1007/BF01201998
-(author-posted copy, §2, Theorems 3.3 and 4.2); A. S. Murawski and C.-H. L. Ong, "On an
+(author-posted copy, §2, Theorems 3.3 and 4.2, Lemma 4.1); A. S. Murawski and C.-H. L. Ong, "On an
 interpretation of safe recursion in light affine logic", Theoret. Comput. Sci. 318 (2004)
 197–223, doi:10.1016/j.tcs.2003.10.017 (§1). -/
 def_wanted bellantoniCook : BellantoniCookAlgebra
