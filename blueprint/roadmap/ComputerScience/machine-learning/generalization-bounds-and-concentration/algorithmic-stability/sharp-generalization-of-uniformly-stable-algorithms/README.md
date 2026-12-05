@@ -7,4 +7,3 @@
 - [High-probability generalization of uniformly stable algorithms with a single logarithmic factor](uniform-stability-sharp-high-probability-bound.md)
 - [The weakly correlated moment bound is sharp up to a logarithm](weakly-correlated-moment-bound-sharpness.md)
 - [Differentially private learners are uniformly stable in expectation](private-learners-are-stable.md)
-- [Sharp high-probability generalization of stochastic gradient descent on smooth convex losses](sgd-sharp-high-probability-generalization.md)

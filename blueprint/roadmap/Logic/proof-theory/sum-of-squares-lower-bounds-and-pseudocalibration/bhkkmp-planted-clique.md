@@ -20,7 +20,7 @@ Define the pseudo-expectation by pseudocalibration with respect to the planted c
 
 - [Graph matrices and their norm bounds](graph-matrices.md)
 - [Pseudocalibration of pseudo-expectations](pseudocalibration.md)
-- [Juhász / Feige–Krauthgamer: degree-2 SoS fails for cliques of size o(sqrt n)](theta-random-graph.md)
+- [Juhász / Feige–Krauthgamer: the Lovász theta function of G(n, 1/2) is of order sqrt n](theta-random-graph.md)
 
 ## Sources
 

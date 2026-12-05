@@ -1,6 +1,6 @@
 # Multi-splay trees
 
-There is an online BST, the *multi-splay tree*, with the same preferred-path structure as tango trees but with each preferred path stored as a splay tree, whose cost on every access sequence $X$ of length $m$ is $O((\mathrm{OPT}(X) + n) \log\log n)$, hence $O(\mathrm{OPT}(X) \log\log n)$ whenever $m = \Omega(n)$, and which simultaneously has $O(\log n)$ amortized and $O(\log^2 n)$ worst-case cost per access.
+There is an online BST, the *multi-splay tree*, with the same preferred-path structure as tango trees but with each preferred path stored as a splay tree, whose cost on every access sequence $X$ of length $m = \Omega(n)$ is $O(\mathrm{OPT}(X) \log\log n)$ (Theorem 4.2, under the source's standing assumption $m = \Omega(n)$ of Section 1.2), and which simultaneously has $O(\log n)$ amortized and $O(\log^2 n)$ worst-case cost per access. Derived here from the proof of Theorem 4.2, Wilber's first bound and the initial potential, not stated by the source: on every access sequence of any length $m$ the cost is $O((\mathrm{OPT}(X) + n) \log\log n)$.
 
 ## Proof sketch
 
@@ -21,4 +21,4 @@ The number of preferred-child switches while serving $X$ is at most $\mathrm{IB}
 
 ## Sources
 
-- Chengwen Chris Wang, Jonathan Derryberry, Daniel Dominic Sleator, "O(log log n)-Competitive Dynamic Binary Search Trees", SODA (2006).
+- Chengwen Chris Wang, Jonathan Derryberry, Daniel Dominic Sleator, "O(log log n)-Competitive Dynamic Binary Search Trees", SODA (2006), Section 1.2 and Theorem 4.2.

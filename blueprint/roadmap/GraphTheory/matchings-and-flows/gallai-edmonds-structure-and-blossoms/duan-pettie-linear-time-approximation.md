@@ -6,7 +6,7 @@ $$
 O\!\left(m \, \varepsilon^{-1} \log \varepsilon^{-1}\right)
 $$
 
-time in a model with unit-cost comparisons and additions of weights. For each fixed $\varepsilon$ this is linear time, bypassing the $\widetilde{O}(m \sqrt{n})$ running time of the classical exact combinatorial algorithms for maximum cardinality and maximum weight matching.
+time. For each fixed $\varepsilon$ this is linear time, bypassing the $\widetilde{O}(m \sqrt{n})$ running time of the classical exact combinatorial algorithms for maximum cardinality and maximum weight matching.
 
 ## Proof sketch
 

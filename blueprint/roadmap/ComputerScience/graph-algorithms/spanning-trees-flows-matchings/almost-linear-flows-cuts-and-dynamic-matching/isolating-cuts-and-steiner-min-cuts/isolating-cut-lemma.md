@@ -2,11 +2,11 @@
 
 Let $G = (V, E, w)$ be an undirected graph with $n$ vertices, $m$ edges and positive integer weights, and let $R \subseteq V$ with $|R| \ge 2$. There is a deterministic algorithm that computes, for every $v \in R$, a minimum $v$-isolating cut $S_v$ using
 
-1. $\lceil \log_2 |R| \rceil$ maximum-flow oracle calls on graphs with at most $n$ vertices and $m$ edges, and
+1. $\lceil \log_2 |R| \rceil$ maximum-flow oracle calls on graphs with $O(n)$ vertices and $O(m)$ edges, and
 2. one further oracle call on a graph $G_v$ for each $v \in R$, where $G_v$ is obtained from $G$ by contracting $V \setminus U_v$ into a single vertex $t_v$, and these graphs satisfy
 
 $$
-\sum_{v \in R} |V(G_v)| \le 2n, \qquad \sum_{v \in R} |E(G_v)| \le 2m,
+\sum_{v \in R} |V(G_v)| = O(n), \qquad \sum_{v \in R} |E(G_v)| \le 2m,
 $$
 
 plus $O(m \log n)$ additional time. Here $S_v$ is any minimizer, the one returned by the oracle; it need not be the inclusion-minimal minimum $v$-isolating cut $S_v^{*}$, since minimizers can tie, as $\{v\}$ and $\{v, a\}$ do on the path $v$-$a$-$t$ with equal weights and $R = \{v, t\}$. Under the assumptions on $\mathrm{MF}$ of the max-flow call model, the total running time is $O(\log |R| \cdot \mathrm{MF}(n, m) + m \log n)$.
@@ -28,5 +28,5 @@ Compute the cuts $X_i$ of the bit-cut construction with one oracle call each and
 
 ## Sources
 
-- Jason Li, Debmalya Panigrahi, "Deterministic Min-cut in Poly-logarithmic Max-flows", FOCS (2020), arXiv:2111.02008.
+- Jason Li, Debmalya Panigrahi, "Deterministic Min-cut in Poly-logarithmic Max-flows", FOCS (2020), arXiv:2111.02008, Theorem 2.2 and its proof.
 - Chandra Chekuri, Kent Quanrud, "Isolating Cuts, (Bi-)Submodularity, and Faster Algorithms for Global Connectivity Problems", ICALP (2021), arXiv:2103.12908.

@@ -6,7 +6,7 @@ $$
 R_{\mathrm{eff}}^{G}(u, v) = R_{\mathrm{eff}}^{\mathrm{SC}(L, T)}(u, v), \qquad x^\top \mathrm{SC}(L, T)\, x = \min_{y \in \mathbb{R}^{N}} (x, y)^\top L\, (x, y) \ \text{ for all } x \in \mathbb{R}^{T}.
 $$
 
-Hence, for $0 < \varepsilon < 1$, a $(1 \pm \varepsilon)$ spectral vertex sparsifier $H$ satisfies $\frac{1}{1+\varepsilon} R_{\mathrm{eff}}^{G}(u, v) \le R_{\mathrm{eff}}^{H}(u, v) \le \frac{1}{1-\varepsilon} R_{\mathrm{eff}}^{G}(u, v)$ for all $u, v \in T$, and the same two factors bound the electrical energy in $H$ of every demand on $T$ with total zero against its energy in $G$.
+Hence, for $0 < \varepsilon < 1$, a $(1 \pm \varepsilon)$ spectral vertex sparsifier $H$ satisfies $\frac{1}{1+\varepsilon} R_{\mathrm{eff}}^{G}(u, v) \le R_{\mathrm{eff}}^{H}(u, v) \le \frac{1}{1-\varepsilon} R_{\mathrm{eff}}^{G}(u, v)$ for all $u, v \in T$, and the same two factors bound the electrical energy in $H$ of every demand on $T$ with total zero against its energy in $G$. These factors correct Durfee, Gao, Goranci and Peng's Lemma 2.5, which prints $(1 - \varepsilon) R_{\mathrm{eff}}^{G}(u, v) \le R_{\mathrm{eff}}^{H}(u, v) \le (1 + \varepsilon) R_{\mathrm{eff}}^{G}(u, v)$; its upper factor fails for $L_H = (1 - \varepsilon)\,\mathrm{SC}(L, T)$, where $R_{\mathrm{eff}}^{H} = R_{\mathrm{eff}}^{G}/(1 - \varepsilon)$, and the lower factor $\frac{1}{1+\varepsilon}$ stated here is stronger than the printed $1 - \varepsilon$.
 
 ## Proof sketch
 
@@ -24,4 +24,4 @@ Eliminating one non-terminal vertex $v$ by Gaussian elimination replaces its sta
 ## Sources
 
 - Rasmus Kyng, Sushant Sachdeva, "Approximate Gaussian Elimination for Laplacians: Fast, Sparse, and Simple", FOCS (2016), arXiv:1605.02353.
-- David Durfee, Yu Gao, Gramoz Goranci, Richard Peng, "Fully Dynamic Spectral Vertex Sparsifiers and Applications", STOC (2019), arXiv:1906.10530.
+- David Durfee, Yu Gao, Gramoz Goranci, Richard Peng, "Fully Dynamic Spectral Vertex Sparsifiers and Applications", STOC (2019), arXiv:1906.10530v1, Fact 2.2 and Lemma 2.5.

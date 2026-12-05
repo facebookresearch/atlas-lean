@@ -1,10 +1,10 @@
 # Key-independent optimality
 
-For an access sequence $X$ of length $m$ on $[n]$ and a uniformly random permutation $\pi$ of $[n]$, let $\pi(X)$ be $X$ with every key relabeled by $\pi$. Then $\mathbb{E}_\pi[\mathrm{OPT}(\pi(X))] = \Theta(\mathrm{WS}(X) + n \log n)$ (Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak, Theorem 11, the quantitative form of Iacono's theorem, whose statement omits the additive $n \log n$); in particular $\mathbb{E}_\pi[\mathrm{OPT}(\pi(X))] = \Theta(\mathrm{WS}(X))$ whenever $m \ge n \log_2 n$. Consequently any BST satisfying the working-set bound, splay trees in particular, is *key-independently optimal*: its cost on $\pi(X)$, in expectation over $\pi$, is within a constant factor of $\mathbb{E}_\pi[\mathrm{OPT}(\pi(X))]$, up to the same additive term.
+For an access sequence $X$ of length $m$ on $[n]$ and a uniformly random permutation $\pi$ of $[n]$, let $\pi(X)$ be $X$ with every key relabeled by $\pi$. Then $\mathbb{E}_\pi[\mathrm{OPT}(\pi(X))] = O(\mathrm{WS}(X) + n \log n)$, and any BST satisfying the working-set bound, splay trees in particular, has cost $O(\mathrm{WS}(X) + n\log n)$ on every $\pi(X)$. Iacono's key-independent optimality theorem asserts the matching lower bound, so that such a BST is within a constant factor of $\mathbb{E}_\pi[\mathrm{OPT}(\pi(X))]$ up to the additive term; that lower bound is not claimed here. It needs at least the hypothesis that $X$ accesses every key of $[n]$: for $X = (1, \dots, 1)$ with $m = n$, $\mathrm{OPT}(\pi(X)) \le 3n$ while $\mathrm{WS}(X) + n\log n \ge n\log n$. Chalermsook, Goswami, Kozma, Mehlhorn and Saranurak (Theorem 11) state the lower bound with the additive $n\log n$, which they note is missing from Iacono's statement.
 
 ## Proof sketch
 
-The upper bound holds since the working-set bound is invariant under relabeling and achieved by splay trees. For the lower bound, fix an access $x_t$ and keep only the last accesses, before time $t$, to the $\omega_t$ keys of its working set; a random relabeling places these keys in uniformly random key order. The funnel of $x_t$ then contains, in expectation, $\Theta(\log(\omega_t + 2))$ keys on each side, which interleave in time $\Omega(\log(\omega_t + 2))$ times, so Wilber's second (funnel) bound has expectation $\Omega(\log(\omega_t + 2))$ per access.
+The working-set bound $\mathrm{WS}(X)$ is invariant under relabeling keys, so $\mathrm{WS}(\pi(X)) = \mathrm{WS}(X)$ for every $\pi$, and splay trees serve $\pi(X)$ at cost $O(\mathrm{WS}(\pi(X)) + n\log n)$ by the working-set theorem; $\mathrm{OPT}(\pi(X))$ is at most this cost, and so is its expectation over $\pi$.
 
 ## Depends on
 
@@ -15,7 +15,6 @@ The upper bound holds since the working-set bound is invariant under relabeling 
 ## Proof depends on
 
 - [Working-set theorem for splay trees](../splay-tree-locality-theorems/working-set-theorem.md)
-- [Wilber's second lower bound](../wilber-and-funnel-lower-bounds/wilber-second-bound.md)
 
 ## Sources
 
