@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Omega
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Composition of Hom-complex cohomology classes
