@@ -45,6 +45,7 @@ namespace AlgorithmicMechanismDesign.Capstone
 open Function Finset
 open scoped List
 open Cslib.GameTheory.SingleMinded
+open MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker
 
 /-! ## Part I: the greedy bundle auction -/
 
