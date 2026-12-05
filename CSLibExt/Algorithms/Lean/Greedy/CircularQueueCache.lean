@@ -46,9 +46,11 @@ structure State (slots : ℕ) where
 
 variable {slots : ℕ}
 
-/-- For one legal operation, return the accessed offset and the next queue state. The tail
-is `head + used` modulo the capacity, so inserting at the last word can be followed by
-inserting at the first word. An underflow or overflow has no legal access. -/
+/-- For one legal operation, return the accessed offset and the next queue state. If
+`used < slots`, an enqueue writes offset `(head + used) % slots` and raises `used` by one. If
+`0 < used`, a dequeue reads offset `head`, moves `head` to `(head + 1) % slots` and lowers `used`
+by one. Otherwise (overflow or underflow) the result is `none`. Since the tail wraps modulo the
+capacity, inserting at the last word can be followed by inserting at the first word. -/
 def step (s : State slots) : Op → Option (Fin slots × State slots)
   | .enqueue =>
     if h : s.used.val < slots then
@@ -63,8 +65,9 @@ def step (s : State slots) : Op → Option (Fin slots × State slots)
       some (s.head, ⟨next, ⟨s.used.val - 1, by have := s.used.isLt; omega⟩⟩)
     else none
 
-/-- Requested word addresses in operation order, starting with the given queue state. One word
-is accessed per successful operation. An illegal operation makes the whole trace undefined. -/
+/-- Requested word addresses in operation order, starting with the queue state `s`: an operation
+whose `step` accesses offset `off` contributes the address `base + off`. The result is `none` if
+any operation is illegal. -/
 def addresses (base : ℕ) (s : State slots) : List Op → Option (List ℕ)
   | [] => some []
   | op :: ops => do
@@ -143,7 +146,8 @@ private theorem misses_when_resident (capacity : ℕ) (blocks : Finset ℕ)
 
 /-- **A queue whose buffer fits in the cache.** If the entire buffer lies in a set of `blocks`
 cache lines that fit simultaneously, a legal sequence incurs at most `blocks.card` cold misses,
-regardless of its length. In particular a buffer spanning two lines fetches at most two lines. -/
+regardless of its length. In particular, when both lines fit (`2 ≤ cache.lineCapacity`), a buffer
+spanning two lines fetches at most two lines. -/
 theorem cacheMisses_le_of_buffer_fits (cache : IdealCache.Config) (blocks : Finset ℕ)
     (hfit : blocks.card ≤ cache.lineCapacity) {base : ℕ} {s : State slots} {ops : List Op}
     {xs : List ℕ} (h : addresses base s ops = some xs)
