@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointOriginalCounit.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointOriginalCounitClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19779",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Reads the derived counit factorization of the chosen derived Quillen adjunction on the underlying categories of the native derived self-enrichments.",
+  "proof_scope": "For pointed CGWH spaces and the original Under.costar ⊣ Under.forget adjunction: at an original pointed space, the derived, actual underlying and iterated/horn underlying Hom bijections send the original counit word (left comparison followed by the projected original counit), or its compared point, to the right comparison; and the actual and iterated/horn underlying counit equations at that space. No enriched adjunction is asserted.",
+  "validation": "The two new files pass focused Lean 4.36 kernel checks and importing tests on the exact round-trip parent. Nine declaration axiom readbacks use standard axioms only. No whole local build."
+}
