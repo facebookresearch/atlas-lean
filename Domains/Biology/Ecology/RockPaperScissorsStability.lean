@@ -384,12 +384,12 @@ theorem hasDerivAt_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
 -- For all real `a`, `b` and `x`, the expression `-V'` of `hasDerivAt_lyapunovFunction` at the
 -- state `x`; for `aᵢ, bᵢ > 0` it is the rate of decrease of `V` along a solution in the positive
 -- orthant.
-private noncomputable def lyapunovRate (a b x : Fin 3 → ℝ) : ℝ :=
+noncomputable def lyapunovRate (a b x : Fin 3 → ℝ) : ℝ :=
   (rpsMatrix a b).det / 2 * (∑ j, x j / lyapunovWeight a b j) *
     ∑ i, (lyapunovPoint a b x i - lyapunovPoint a b (restWeight a b) i) ^ 2
 
 -- For `aᵢ, bᵢ > 0`, the rate is continuous on `S₃`.
-private lemma continuousOn_lyapunovRate (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
+lemma continuousOn_lyapunovRate (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i) :
     ContinuousOn (lyapunovRate a b) {y | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} := by
   have hS : Continuous fun y : Fin 3 → ℝ => ∑ j, y j / lyapunovWeight a b j :=
     continuous_finsetSum _ fun j _ => (continuous_apply j).div_const _
@@ -400,20 +400,37 @@ private lemma continuousOn_lyapunovRate (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b
     (continuousOn_finsetSum _ fun i _ => ?_)
   exact (((continuous_apply i).comp_continuousOn hT).sub continuousOn_const).pow 2
 
--- For `aᵢ, bᵢ > 0` and `det A > 0`, the rate is positive at every point of `S₃` other than
--- `n / ∑ⱼ nⱼ`.
-private lemma lyapunovRate_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
-    (hdet : 0 < (rpsMatrix a b).det) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∑ i, x i = 1)
-    (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) : 0 < lyapunovRate a b x := by
+-- For `aᵢ, bᵢ > 0` and `x ∈ S₃` other than `n / ∑ⱼ nⱼ`, the factor of the rate that does not
+-- involve `det A` is positive: `(∑ⱼ xⱼ / uⱼ) ∑ᵢ (T(x)ᵢ - T(n)ᵢ)² > 0`.
+private lemma sum_div_lyapunovWeight_mul_sum_sq_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+    {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∑ i, x i = 1)
+    (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) :
+    0 < (∑ j, x j / lyapunovWeight a b j) *
+      ∑ i, (lyapunovPoint a b x i - lyapunovPoint a b (restWeight a b) i) ^ 2 := by
   have hS := sum_div_lyapunovWeight_pos_of_mem ha hb hx0 hx1
   obtain ⟨i, hi⟩ : ∃ i, lyapunovPoint a b x i ≠ lyapunovPoint a b (restWeight a b) i := by
     by_contra h
     push Not at h
     exact hne (eq_of_lyapunovPoint_eq ha hb hx1 hS.ne' (funext h))
-  have hQ : 0 < ∑ i, (lyapunovPoint a b x i - lyapunovPoint a b (restWeight a b) i) ^ 2 :=
-    Finset.sum_pos' (fun j _ => sq_nonneg _)
-      ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero (sub_ne_zero.2 hi)⟩
-  exact mul_pos (mul_pos (half_pos hdet) hS) hQ
+  exact mul_pos hS (Finset.sum_pos' (fun j _ => sq_nonneg _)
+    ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero (sub_ne_zero.2 hi)⟩)
+
+-- For `aᵢ, bᵢ > 0` and `det A > 0`, the rate is positive at every point of `S₃` other than
+-- `n / ∑ⱼ nⱼ`.
+private lemma lyapunovRate_pos (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+    (hdet : 0 < (rpsMatrix a b).det) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∑ i, x i = 1)
+    (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) : 0 < lyapunovRate a b x := by
+  rw [lyapunovRate, mul_assoc]
+  exact mul_pos (half_pos hdet) (sum_div_lyapunovWeight_mul_sum_sq_pos ha hb hx0 hx1 hne)
+
+-- For `aᵢ, bᵢ > 0` and `det A < 0`, the rate is negative at every point of `S₃` other than
+-- `n / ∑ⱼ nⱼ`.
+lemma lyapunovRate_neg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+    (hdet : (rpsMatrix a b).det < 0) {x : Fin 3 → ℝ} (hx0 : ∀ i, 0 ≤ x i) (hx1 : ∑ i, x i = 1)
+    (hne : x ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) : lyapunovRate a b x < 0 := by
+  rw [lyapunovRate, mul_assoc]
+  exact mul_neg_of_neg_of_pos (div_neg_of_neg_of_pos hdet two_pos)
+    (sum_div_lyapunovWeight_mul_sum_sq_pos ha hb hx0 hx1 hne)
 
 -- For `aᵢ, bᵢ > 0` and `det A ≥ 0`, the rate is nonnegative on `S₃`.
 private lemma lyapunovRate_nonneg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
@@ -422,6 +439,18 @@ private lemma lyapunovRate_nonneg (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
   mul_nonneg (mul_nonneg (div_nonneg hdet zero_le_two)
     (sum_div_lyapunovWeight_pos_of_mem ha hb hx0 hx1).le) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
 
+-- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, at every time `s ≥ 0` and
+-- for every `c`, `V(x(s)) + c s` has derivative `-lyapunovRate a b (x s) + c`.
+private lemma hasDerivAt_lyapunovFunction_add (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+    {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
+    (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) (c : ℝ) {s : ℝ} (hs : 0 ≤ s) :
+    HasDerivAt (fun s => lyapunovFunction a b (x s) + c * s) (-lyapunovRate a b (x s) + c) s := by
+  have := (hasDerivAt_lyapunovFunction ha hb hx hs (hpos s hs)).fun_add
+    ((hasDerivAt_id' s).const_mul c)
+  convert this using 1
+  simp only [lyapunovRate]
+  ring
+
 -- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, if the rate is at least
 -- `c` at all times `s ≥ 0`, then `V(x(s)) + c s` is nonincreasing on `[0, ∞)`.
 private lemma antitoneOn_lyapunovFunction_add (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
@@ -429,22 +458,32 @@ private lemma antitoneOn_lyapunovFunction_add (ha : ∀ i, 0 < a i) (hb : ∀ i,
     (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) (c : ℝ)
     (hc : ∀ s, 0 ≤ s → c ≤ lyapunovRate a b (x s)) :
     AntitoneOn (fun s => lyapunovFunction a b (x s) + c * s) (Ici 0) := by
-  have hd : ∀ s, 0 ≤ s → HasDerivAt (fun s => lyapunovFunction a b (x s) + c * s)
-      (-lyapunovRate a b (x s) + c) s := fun s hs => by
-    have := (hasDerivAt_lyapunovFunction ha hb hx hs (hpos s hs)).fun_add
-      ((hasDerivAt_id' s).const_mul c)
-    convert this using 1
-    simp only [lyapunovRate]
-    ring
   refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
-    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs => (hd s (interior_subset hs)).hasDerivWithinAt) fun s hs => ?_
+    (fun s hs => (hasDerivAt_lyapunovFunction_add ha hb hx hpos c hs).continuousAt
+      |>.continuousWithinAt)
+    (fun s hs => (hasDerivAt_lyapunovFunction_add ha hb hx hpos c (interior_subset hs))
+      |>.hasDerivWithinAt) fun s hs => ?_
+  have := hc s (interior_subset hs)
+  linarith
+
+-- For `aᵢ, bᵢ > 0`, along a solution in the positive orthant on `[0, ∞)`, if the rate is at most
+-- `c` at all times `s ≥ 0`, then `V(x(s)) + c s` is nondecreasing on `[0, ∞)`.
+lemma monotoneOn_lyapunovFunction_add (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+    {x : ℝ → Fin 3 → ℝ} (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
+    (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) (c : ℝ)
+    (hc : ∀ s, 0 ≤ s → lyapunovRate a b (x s) ≤ c) :
+    MonotoneOn (fun s => lyapunovFunction a b (x s) + c * s) (Ici 0) := by
+  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+    (fun s hs => (hasDerivAt_lyapunovFunction_add ha hb hx hpos c hs).continuousAt
+      |>.continuousWithinAt)
+    (fun s hs => (hasDerivAt_lyapunovFunction_add ha hb hx hpos c (interior_subset hs))
+      |>.hasDerivWithinAt) fun s hs => ?_
   have := hc s (interior_subset hs)
   linarith
 
 -- For `aᵢ, bᵢ > 0` and `det A ≤ 0`, along a solution in the positive orthant on `[0, ∞)`,
 -- `V(x(s))` is nondecreasing on `[0, ∞)`.
-private lemma monotoneOn_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
+lemma monotoneOn_lyapunovFunction (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : (rpsMatrix a b).det ≤ 0) {x : ℝ → Fin 3 → ℝ}
     (hx : Replicator.IsSolution (fun y => rpsMatrix a b *ᵥ y) x)
     (hpos : ∀ s, 0 ≤ s → ∀ i, 0 < x s i) :
