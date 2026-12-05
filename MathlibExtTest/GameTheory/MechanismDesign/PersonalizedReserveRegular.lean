@@ -14,6 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
+import Mathlib.Probability.ProductMeasure
 
 /-! # Clients for reserve auctions under arbitrary regular laws
 
@@ -142,7 +143,7 @@ private lemma h0ER : ∀ i, νER i (Iio 0) = 0 := fun _ => equalRevenue_Iio_zero
 private lemma hregER : ∀ i, IsRegular (νER i) := fun _ => isRegular_equalRevenue
 
 /-- Two equal-revenue bidders (infinite means): both reserve benchmarks are genuine least upper
-bounds of expected revenues, and the real anonymous-reserve benchmark is the canonical one, which
+bounds of expected revenues, and the real anonymous-reserve benchmark is the extended one, which
 is finite. -/
 example : IsLUB (Set.range fun r : {r : Fin 2 → ℝ // 0 ≤ r} =>
       eagerReserveRevenue (Measure.pi νER) r) (personalizedReserveBenchmark (Measure.pi νER)) ∧
@@ -151,14 +152,15 @@ example : IsLUB (Set.range fun r : {r : Fin 2 → ℝ // 0 ≤ r} =>
     SingleItemPricing.anonymousReserveBenchmark νER < ⊤ :=
   ⟨isLUB_personalizedReserveBenchmark_of_isRegular νER h0ER hregER,
     ofReal_anonymousReserveBenchmark_eq_canonical_of_isRegular νER h0ER hregER,
-    canonicalAnonymousReserveBenchmark_lt_top_of_isRegular νER h0ER hregER⟩
+    anonymousReserveBenchmark_lt_top_of_isRegular νER h0ER hregER⟩
 
 /-- **Client.** The eager auction with reserves `(1, 3)` is in the general class, so its revenue
-is at most four times the canonical anonymous-reserve benchmark. -/
+is at most four times the extended anonymous-reserve benchmark. -/
 example : ENNReal.ofReal (eagerReserveRevenue (Measure.pi νER) ![1, 3]) ≤
     4 * SingleItemPricing.anonymousReserveBenchmark νER := by
   have hr : (0 : Fin 2 → ℝ) ≤ ![1, 3] := fun j => by fin_cases j <;> norm_num
-  exact ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular νER h0ER hregER
+  exact ofReal_integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular νER h0ER
+    hregER
     (measurable_eagerReserve_alloc _) eagerReserve_alloc_mem_Icc sum_eagerReserve_alloc_le_one
     (integrable_eagerReserve_pay_of_isRegular νER h0ER hregER hr)
     (fun i b => eagerReserve_isIncentiveCompatibleOn _ hr i 0 b)
@@ -183,7 +185,8 @@ report `s ≥ 0`, so the `…_of_slices` form applies with genuine interim expec
 example : ENNReal.ofReal (eagerReserveRevenue (Measure.pi νER) ![1, 3]) ≤
     4 * SingleItemPricing.anonymousReserveBenchmark νER := by
   have hr : (0 : Fin 2 → ℝ) ≤ ![1, 3] := fun j => by fin_cases j <;> norm_num
-  exact ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular_of_slices νER h0ER hregER
+  exact ofReal_integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular_of_slices νER
+    h0ER hregER
     (measurable_eagerReserve_alloc _) eagerReserve_alloc_mem_Icc sum_eagerReserve_alloc_le_one
     (integrable_eagerReserve_pay_of_isRegular νER h0ER hregER hr)
     (hasIntegrableReportSlices_eagerReserve _ hr)
@@ -379,7 +382,8 @@ example :
     · norm_num
     · exact absurd rfl hj
   unfold eagerReserveRevenue
-  rw [pi_dirac_eq, integral_dirac, sum_eagerReserve_pay_self hv, hw]
+  rw [← Measure.infinitePi_eq_pi, Measure.infinitePi_dirac, integral_dirac,
+    sum_eagerReserve_pay_self hv, hw]
   rfl
 
 /-! ### Axiom guards -/
@@ -421,22 +425,22 @@ info: 'MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.ofReal_anonymou
 #print axioms PersonalizedReserve.ofReal_anonymousReserveBenchmark_eq_canonical_of_isRegular
 
 /--
-info: 'MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.canonicalAnonymousReserveBenchmark_lt_top_of_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms PersonalizedReserve.canonicalAnonymousReserveBenchmark_lt_top_of_isRegular
+#print axioms SingleItemPricing.anonymousReserveBenchmark_lt_top_of_isRegular
 
 /--
-info: 'MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ofReal_integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms PersonalizedReserve.ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular
+#print axioms SingleItemPricing.ofReal_integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular
 
 /--
-info: 'MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.ofReal_integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular_of_slices' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs (whitespace := lax) in
-#print axioms ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular_of_slices
+#print axioms SingleItemPricing.ofReal_integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular_of_slices
 
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve.integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular' depends on axioms: [propext, Classical.choice, Quot.sound]
