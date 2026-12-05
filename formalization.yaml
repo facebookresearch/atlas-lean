@@ -27,7 +27,9 @@ project:
     models from biology, economics and finance, operations research, materials
     science, chemistry, transport and urban planning; WantedExt records
     statements, definitions and instances whose Lean proofs or constructions are
-    still to be written, including established results and open conjectures.
+    still to be written, including established results and open conjectures;
+    FormalizedPapers holds formalizations of published specifications and
+    standards, under their original project paths.
     A blueprint gives statements informal pages, linked to their Lean
     declarations and dependencies. Principal results include Hasse's bound on
     the number of points of an elliptic curve over a finite field; the Anderson
@@ -222,9 +224,10 @@ related_formalizations:
 
 status:
   scope: >-
-    The root Lake package: MathlibExt, CSLibExt, PhyslibExt, Domains and
-    WantedExt, with their test libraries. MathlibExt, CSLibExt, PhyslibExt and
-    Domains hold completed proofs: CI rejects sorry, admit, native_decide and
+    The root Lake package: MathlibExt, CSLibExt, PhyslibExt, Domains,
+    WantedExt and FormalizedPapers, with their test libraries. MathlibExt,
+    CSLibExt, PhyslibExt, Domains and FormalizedPapers hold completed proofs:
+    CI rejects sorry, admit, native_decide and
     custom axioms there, and its axiom audit allows only propext,
     Classical.choice and Quot.sound. WantedExt records requested statements,
     definitions and instances, including established results and open
