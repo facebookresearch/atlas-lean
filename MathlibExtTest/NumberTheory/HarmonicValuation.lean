@@ -41,13 +41,18 @@ open MetaMathlibExt
 /-- The first nine values displayed in the paper. -/
 example : (List.range 9).map weightedBinaryDigitSum =
     [0, 0, 2, 2, 8, 8, 10, 10, 24] := by
+  simp only [List.range_succ, List.range_zero, List.map_append, List.map_singleton]
+  simp (disch := decide) only [weightedBinaryDigitSum_eq_sum_range (K := 4)]
   decide
 
-example : weightedBinaryDigitSum 6 = 10 := by decide
+example : weightedBinaryDigitSum 6 = 10 := by
+  rw [weightedBinaryDigitSum_eq_sum_range (K := 4) (by decide)]
+  decide
 
-/-- Theorem 4 at `n = 3, 4, 5`, checked against `decide`. -/
+/-- Theorem 4 at `n = 3`, checked by computing the sums. -/
 example : weightedBinaryDigitSum 6 = 2 * weightedBinaryDigitSum 3 + 6 ∧
     weightedBinaryDigitSum 7 = weightedBinaryDigitSum 6 := by
+  simp (disch := decide) only [weightedBinaryDigitSum_eq_sum_range (K := 4)]
   decide
 
 example : weightedBinaryDigitSum 8 = 2 * weightedBinaryDigitSum 4 + 8 ∧
@@ -56,6 +61,7 @@ example : weightedBinaryDigitSum 8 = 2 * weightedBinaryDigitSum 4 + 8 ∧
 
 example : weightedBinaryDigitSum 10 = 26 := by
   rw [(weightedBinaryDigitSum_recurrence 5).1]
+  simp (disch := decide) only [weightedBinaryDigitSum_eq_sum_range (K := 4)]
   decide
 
 /-- The sum defining `weightedBinaryDigitSum` may run past `Nat.log 2 n`. -/
@@ -122,7 +128,7 @@ example : padicValRat 2 (11 / 30) = -1 := by
 example : padicValRat 2 (harmonic 8 - harmonic 6) = -3 := by
   rw [show (6 : ℕ) = 8 - 2 ^ 1 from rfl, padicValRat_two_harmonic_sub_pow 1 8
     (by norm_num), Nat.factorization_def _ Nat.prime_two,
-    show (8 / 2 ^ 1 : ℕ) = 2 ^ 2 from rfl, padicValNat.prime_pow]
+    show (8 / 2 ^ 1 : ℕ) = 2 ^ 2 from rfl, Nat.multiplicity_prime_pow]
   rfl
 
 /-- Theorem 6, first branch, at `m = 3`, `n = 7`: here `M = 2`, `j = 1`, and
@@ -162,7 +168,7 @@ example : ((Finset.range 6).filter
 /-- Corollary 2 at `n = 6`: the six valuations sum to `-a(6) = -10`. -/
 example : ∑ m ∈ Finset.range 6, padicValRat 2 (harmonic 6 - harmonic m) =
     -10 := by
-  rw [sum_padicValRat_two_harmonic_sub]
+  rw [sum_padicValRat_two_harmonic_sub, weightedBinaryDigitSum_eq_sum_range (K := 4) (by decide)]
   decide
 
 /-! ### Helper lemmas -/
@@ -195,7 +201,7 @@ example : ((Finset.range 6).filter
   decide
 
 example : ∑ m ∈ Finset.range 6, (Finset.Ioc m 6).sup (padicValNat 2) = 10 := by
-  rw [sum_range_sup_Ioc_padicValNat_two]
+  rw [sum_range_sup_Ioc_padicValNat_two, weightedBinaryDigitSum_eq_sum_range (K := 4) (by decide)]
   decide
 
 example : harmonic 3 < harmonic 4 := harmonic_strictMono (by norm_num)
@@ -205,6 +211,69 @@ example (n : ℕ) : padicValRat 2 (harmonic n - harmonic n) = 0 := by
   rw [padicValRat_two_harmonic_sub n n le_rfl, Finset.Ioc_self,
     Finset.sup_empty]
   rfl
+
+/-! ### Elementary symmetric sums -/
+
+-- In the first case the only logarithm is `log₂ 1 = 0`, and `E₁(2, 2) = 3/2`.
+example : ∑ i ∈ Finset.Icc 1 1, (-(Nat.log 2 2 : ℤ) + Nat.log 2 i) ≤
+    padicValRat 2 (harmonicElemSymm 2 2 1) := by
+  rw [harmonicElemSymm_two_two.1]
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have htwo : multiplicity 2 2 = 1 := by
+    simpa only [pow_one] using Nat.multiplicity_prime_pow (p := 2) 1
+  have hval : padicValRat 2 (3 / 2) = -1 := by
+    rw [show (3 / 2 : ℚ) = (↑(3 : ℕ) : ℚ) / ↑(2 : ℕ) from rfl,
+      padicValRat.div (by norm_num) (by norm_num), padicValRat.of_nat, padicValRat.of_nat,
+      multiplicity_eq_zero_of_not_dvd (show ¬(2 : ℕ) ∣ 3 by decide), htwo]
+    rfl
+  rw [hval]
+  decide
+
+-- For `k = 2` the logarithms are `0, 1`; the two sides of the closed formula are `-1`.
+example : ∑ i ∈ Finset.Icc 1 2, (-(Nat.log 2 2 : ℤ) + Nat.log 2 i) =
+    -(2 * Nat.log 2 2 : ℤ) + ((2 + 1) * Nat.log 2 2 - 2 * (2 ^ Nat.log 2 2 - 1)) := by
+  decide
+
+example : -1 ≤ padicValRat 2 (harmonicElemSymm 2 2 2) := by
+  have h := padicValRat_two_harmonicElemSymm_self_ge 2 2 (by decide) le_rfl
+  exact (by decide : (-1 : ℤ) ≤ ∑ i ∈ Finset.Icc 1 2, (-(Nat.log 2 2 : ℤ) + Nat.log 2 i)).trans h.1
+
+/-! ### Equality in the logarithmic bound -/
+
+-- At the last index of a dyadic block the diagonal Stirling number is `1`.
+example : padicValRat 2 (harmonicElemSymm 3 3 3) =
+    ∑ i ∈ Finset.Icc 1 3, (-(Nat.log 2 3 : ℤ) + Nat.log 2 i) := by
+  rw [(harmonicElemSymm_self_eq_and_padicValRat_ge 3 3 (by decide) le_rfl).1,
+    Nat.stirlingFirst_self]
+  have hval : multiplicity 2 (Nat.factorial 3) = 1 := by
+    rw [multiplicity_factorial (b := 2) (by decide : Nat.log 2 3 < 2)]
+    decide
+  calc
+    padicValRat 2 (1 / (Nat.factorial 3 : ℚ)) = -1 := by
+      rw [padicValRat.div one_ne_zero (by decide), padicValRat.one, padicValRat.of_nat, hval]
+      rfl
+    _ = _ := by decide
+
+-- For `(n, k) = (6, 4)`, the numerator is the sum of the pairwise products of `1, …, 6`,
+-- namely `(21^2 - 91) / 2 = 175`; the valuation of `175 / 720` is `-4`.
+example : padicValRat 2 (harmonicElemSymm 6 6 4) =
+    ∑ i ∈ Finset.Icc 1 4, (-(Nat.log 2 6 : ℤ) + Nat.log 2 i) := by
+  rw [(harmonicElemSymm_self_eq_and_padicValRat_ge 6 4 (by decide) (by decide)).1,
+    show Nat.stirlingFirst (6 + 1) (4 + 1) = 175 by decide]
+  have hval : multiplicity 2 (Nat.factorial 6) = 4 := by
+    rw [multiplicity_factorial (b := 3) (by decide : Nat.log 2 6 < 3)]
+    decide
+  calc
+    padicValRat 2 (175 / (Nat.factorial 6 : ℚ)) = -4 := by
+      rw [padicValRat.div (by norm_num) (by decide),
+        show (175 : ℚ) = ((175 : ℕ) : ℚ) from rfl, padicValRat.of_nat, padicValRat.of_nat,
+        multiplicity_eq_zero_of_not_dvd (by decide : ¬ 2 ∣ (175 : ℕ)), hval]
+      rfl
+    _ = _ := by decide
+
+example : ∃ n, 4 ≤ n ∧ padicValRat 2 (harmonicElemSymm n n 4) =
+    ∑ i ∈ Finset.Icc 1 4, (-(Nat.log 2 n : ℤ) + Nat.log 2 i) :=
+  exists_padicValRat_two_harmonicElemSymm_self_eq 4 (by decide)
 
 /-! ### Axioms -/
 

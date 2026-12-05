@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/OddErasedProductSquareCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0823bef25e0a47f7d7d81eb1dbfbd057f4de368053b5cfc1fef2acccf51ad530", "rationale": "Move `sum_square_erased_oddSet_product_congr` and its docstring from WantedExt/NumberTheory/OddPartFactorialTwoAdicWanted.lean and prove it with its original statement and name."}
+  ]
+}
