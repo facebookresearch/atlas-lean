@@ -8,19 +8,35 @@ so $x = 0$ is always an equilibrium and the others are roots of the quadratic $h
 
 $$s_1 = \frac{-q(1-q)}{1-2q}, \quad s_2 = \frac{q}{q-1}, \quad T_3 = \frac{(q-1)S}{q}, \quad T_{1,2} = \frac{-\big((1-q)qS + q^2 + 2q - 1\big) \mp 2\sqrt{2q^3 - q^2 - (2q^3 - 3q^2 + q)S}}{(1-q)^2}.$$
 
-**Theorem.** Let $T \sim \mathcal{N}(T_0, \sigma^2)$ with $S$ fixed, $T_0$ and $S$ respecting the ordering of the game. Then the probability $p_k$ that the dynamics has exactly $k$ equilibria is:
+**Theorem.** Let $T \sim \mathcal{N}(T_0, \sigma^2)$ with $\sigma > 0$ and $S$ fixed, $T_0$ and $S$ respecting the ordering of the game. Then the probability $p_k$ that the dynamics has exactly $k$ equilibria is:
 - for every game, $p_2 = \frac12 - \frac12\,\mathrm{erf}\!\Big(\frac{T_3 - T_0}{\sigma\sqrt2}\Big)$;
 - for SD and H games, $p_3 = 1 - p_2$ and $p_1 = 0$, and $p_2 \ge \frac12 - \frac12\,\mathrm{erf}\big(-\frac{S + T_0}{\sigma\sqrt2}\big) > \frac12$;
 - for PD and SH games, $p_1 = 1 - p_2 - p_3$ with
 
 $$p_3 = \begin{cases}\frac12\Big[1 + \mathrm{erf}\Big(\frac{T_1 - T_0}{\sigma\sqrt2}\Big)\Big], & S \le s_1,\\[4pt] \frac12\Big[1 + \mathrm{erf}\Big(\frac{T_1 - T_0}{\sigma\sqrt2}\Big) + \mathrm{erf}\Big(\frac{T_3 - T_0}{\sigma\sqrt2}\Big) - \mathrm{erf}\Big(\frac{T_2 - T_0}{\sigma\sqrt2}\Big)\Big], & s_1 < S < s_2,\\[4pt] \frac12\Big[1 + \mathrm{erf}\Big(\frac{T_3 - T_0}{\sigma\sqrt2}\Big)\Big], & S \ge s_2.\end{cases}$$
 
-As a function of the mutation rate $q$, $p_2$ decreases in SD and H games and increases in PD and SH games, with $\lim_{q\to0}p_2 = 1$ for SD and H and $0$ for PD and SH. An analogous classification holds when $S \sim \mathcal{N}(S_0, \sigma^2)$ is random and $T = T_0$ fixed, with thresholds $S_{1,2} = \frac{(q-1)(T_0+1) \mp 2\sqrt{T_0 - 2qT_0}}{q}$; there $p_2$ increases in $q$ in all four games.
+As a function of the mutation rate $q$, $p_2$ decreases in SD and H games and increases in PD and SH games, with $\lim_{q\to0}p_2 = 1$ for SD and H and $0$ for PD and SH.
+
+When instead $S \sim \mathcal{N}(S_0, \sigma^2)$ with $\sigma > 0$ is random and $T = T_0$ is fixed, $T_0$ and $S_0$ respecting the ordering of the game, let
+
+$$S_{1,2} = \frac{(q-1)(T_0+1) \mp 2\sqrt{T_0 - 2qT_0}}{q}, \qquad S_3 = \frac{-qT_0}{1-q}.$$
+
+Then in every game $p_1 = 1 - p_2 - p_3$ and $p_2 = \frac12 - \frac12\,\mathrm{erf}\!\Big(\frac{S_3 - S_0}{\sigma\sqrt2}\Big)$, with
+
+$$p_3 = \begin{cases}\frac12\Big[1 + \mathrm{erf}\Big(\frac{S_1 - S_0}{\sigma\sqrt2}\Big)\Big], & T_0 \ge \frac{(1-q)^2}{1-2q},\\[4pt] \frac12\Big[1 + \mathrm{erf}\Big(\frac{S_1 - S_0}{\sigma\sqrt2}\Big) + \mathrm{erf}\Big(\frac{S_3 - S_0}{\sigma\sqrt2}\Big) - \mathrm{erf}\Big(\frac{S_2 - S_0}{\sigma\sqrt2}\Big)\Big], & T_0 \le \frac{(1-q)^2}{1-2q},\end{cases}$$
+
+both formulas holding at $T_0 = \frac{(1-q)^2}{1-2q}$, where $S_2 = S_3$. As a function of $q$, this $p_2$ is nondecreasing in all four games, and strictly increasing when $T_0 > 0$, that is, in every game except the Harmony game with $T_0 = 0$, where it does not depend on $q$.
 
 ## Proof sketch
 
-Writing $t = x/(1-x)$ turns the interior equilibrium condition into a quadratic in $t \in (0,\infty)$, so the number of equilibria is one more than the number of positive roots, decided by the sign of the discriminant $\Delta$ and of the root sum and product. As functions of $T$ these signs change exactly at $T_1, T_2$ (where $\Delta = 0$) and $T_3$ (where $c = 0$, so a root crosses $x = 0$), which partitions the $T$-axis into intervals with $1$, $2$ or $3$ equilibria; integrating the Gaussian density over them gives the error-function formulas. Without mutation, SH and SD always have an interior equilibrium $S/(S+T-1)$; mutation shifts and can destroy it, which is how uncertainty in payoffs and mutation together control behavioural diversity.
+Writing $t = x/(1-x)$ turns the interior equilibrium condition into a quadratic in $t \in (0,\infty)$, so the number of equilibria is one more than the number of positive roots, decided by the sign of the discriminant $\Delta$ and of the root sum and product. As functions of $T$ these signs change exactly at $T_1, T_2$ (where $\Delta = 0$) and $T_3$ (where $c = 0$, so a root crosses $x = 0$), which partitions the $T$-axis into intervals with $1$, $2$ or $3$ equilibria; integrating the Gaussian density over them gives the error-function formulas. For a random $S$ with $T = T_0$ fixed, the number of equilibria likewise changes only at $S_1$ and $S_2$, where $\Delta = 0$, and at $S_3$, where $c = 0$, and integrating the Gaussian density in $S$ gives the second set of formulas. Without mutation, SH and SD always have an interior equilibrium $S/(S+T-1)$; mutation shifts and can destroy it, which is how uncertainty in payoffs and mutation together control behavioural diversity.
+
+## Remarks
+
+For a random $S$, the source's Lemma 2 states that $p_2$ increases with $q$ in all four games. Its proof computes $\frac{dp_2}{dq} = \frac{1}{\sqrt\pi}e^{-z^2}\frac{T_0}{\sigma\sqrt2\,(1-q)^2}$, where $z = \frac{S_3 - S_0}{\sigma\sqrt2}$, and uses $T_0 > 0$. The Harmony game allows $T_0 = 0$, and then $S_3 = 0$ for every $q$, so $p_2$ does not depend on $q$.
+
+The statement of the source's Theorem 2 writes this $p_2$ as $\frac12 - \frac12\,\mathrm{erf}\big(-\frac{qT_0/(1-q) - S_0}{\sigma\sqrt2}\big)$, with the sign of $S_0$ reversed; the preprint's Section 4.1 derives $\frac12 - \frac12\,\mathrm{erf}\big(\frac{-qT_0/(1-q) - S_0}{\sigma\sqrt2}\big)$ (Eq. (20)), the formula above. The source's formulas write $\eta$ for this $\sigma$, and its Theorem 2 states the two cases of $p_3$ for $T_0 > \frac{(1-q)^2}{1-2q}$ and $T_0 < \frac{(1-q)^2}{1-2q}$; at equality $S_2 = S_3$, so the two formulas agree.
 
 ## Sources
 
-- Luoer Chen, Churou Deng, Manh Hong Duong and The Anh Han, "On the number of equilibria of the replicator-mutator dynamics for noisy social dilemmas", *Chaos, Solitons & Fractals* 180 (2024), 114565, <https://doi.org/10.1016/j.chaos.2024.114565>. Preprint version: arXiv:2303.16558 (2023), model and game parameterization (Section 2), Theorems 1 and 2 (Section 2.3), equilibrium analysis and thresholds (Section 3.1), Lemmas 1 and 2, <https://doi.org/10.48550/arXiv.2303.16558>.
+- Luoer Chen, Churou Deng, Manh Hong Duong and The Anh Han, "On the number of equilibria of the replicator-mutator dynamics for noisy social dilemmas", *Chaos, Solitons & Fractals* 180 (2024), 114565, <https://doi.org/10.1016/j.chaos.2024.114565>. Preprint version: arXiv:2303.16558 (2023), model and game parameterization (Section 2), Theorems 1 and 2 (Section 2.3), equilibrium analysis and thresholds (Section 3.1), the probabilities for a random temptation (Sections 3.2–3.3) and for a random sucker's payoff (Sections 4.1–4.2, Eq. (20)), Lemmas 1 and 2, <https://doi.org/10.48550/arXiv.2303.16558>.
