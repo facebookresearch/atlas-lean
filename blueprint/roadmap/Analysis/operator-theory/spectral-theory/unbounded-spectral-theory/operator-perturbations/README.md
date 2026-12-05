@@ -19,3 +19,5 @@ Closed operator graph families, relative perturbations, sectorial form represent
 - [Rellich eigenvalue crossings](rellich-eigenvalue-crossings/README.md)
 
 - [Analytic projection evolution](analytic-projection-evolution/README.md)
+
+- [Type(B) form variation through crossings](type-b-rellich-and-form-variation/README.md)
