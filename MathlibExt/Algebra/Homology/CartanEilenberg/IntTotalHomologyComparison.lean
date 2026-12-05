@@ -127,14 +127,17 @@ theorem homologyMap_totalMap_eq_totalHomologyComparisonIso
   let H := HomologicalComplex.homologyFunctor C (ComplexShape.down ℤ) n
   let eP := P.totalAugmentationHomologyIso b hA n
   let eQ := Q.totalAugmentationHomologyIso b hA n
-  have h : H.map (HomologicalComplex₂.total.map w (ComplexShape.down ℤ)) ≫
-      eQ.hom = eP.hom := by
+  let t : P.totalComplex ⟶ Q.totalComplex :=
+    HomologicalComplex₂.total.map w (ComplexShape.down ℤ)
+  have h : H.map t ≫ eQ.hom = eP.hom := by
     have hs : colZeroMap w ≫ Q.aug = P.aug ≫ 𝟙 A :=
       hw.trans (Category.comp_id _).symm
-    change H.map (HomologicalComplex₂.total.map w (ComplexShape.down ℤ)) ≫
-      H.map Q.totalAugmentation = H.map P.totalAugmentation
-    rw [← H.map_comp, P.totalAugmentation_naturality Q (𝟙 A) w hs,
-      Category.comp_id]
+    have hn : t ≫ Q.totalAugmentation = P.totalAugmentation :=
+      (P.totalAugmentation_naturality Q (𝟙 A) w hs).trans (Category.comp_id _)
+    change H.map t ≫ H.map Q.totalAugmentation = H.map P.totalAugmentation
+    exact (H.map_comp t Q.totalAugmentation).symm.trans
+      (congrArg (fun f : P.totalComplex ⟶ A => H.map f) hn)
+  change H.map t = (totalHomologyComparisonIso P Q b hA n).hom
   apply (cancel_mono eQ.hom).1
   exact h.trans (P.totalHomologyComparisonIso_hom_augmentation Q b hA n).symm
 
@@ -166,9 +169,13 @@ theorem totalHomologyComparisonIso_naturality
   let eQA := QA.totalAugmentationHomologyIso bA hA n
   let ePB := PB.totalAugmentationHomologyIso bB hB n
   let eQB := QB.totalAugmentationHomologyIso bB hB n
-  let u := H.map (HomologicalComplex₂.total.map w (ComplexShape.down ℤ))
-  let v := H.map (HomologicalComplex₂.total.map z (ComplexShape.down ℤ))
-  let a := H.map f
+  let u : H.obj PA.totalComplex ⟶ H.obj PB.totalComplex :=
+    H.map (show PA.totalComplex ⟶ PB.totalComplex from
+      HomologicalComplex₂.total.map w (ComplexShape.down ℤ))
+  let v : H.obj QA.totalComplex ⟶ H.obj QB.totalComplex :=
+    H.map (show QA.totalComplex ⟶ QB.totalComplex from
+      HomologicalComplex₂.total.map z (ComplexShape.down ℤ))
+  let a : H.obj A ⟶ H.obj B := H.map f
   have hP : u ≫ ePB.hom = ePA.hom ≫ a := by
     change H.map (HomologicalComplex₂.total.map w (ComplexShape.down ℤ)) ≫
         H.map PB.totalAugmentation = H.map PA.totalAugmentation ≫ H.map f
@@ -181,17 +188,14 @@ theorem totalHomologyComparisonIso_naturality
     exact (H.map_comp _ _).symm.trans
       ((H.congr_map (QA.totalAugmentation_naturality QB f z hz)).trans
         (H.map_comp _ _))
+  have hInv : eQA.inv ≫ v = a ≫ eQB.inv := by
+    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id,
+      Iso.inv_hom_id_assoc] using congrArg (fun k => eQA.inv ≫ k ≫ eQB.inv) hQ
   change u ≫ (ePB.hom ≫ eQB.inv) = (ePA.hom ≫ eQA.inv) ≫ v
-  apply (cancel_mono eQB.hom).1
-  calc
-    (u ≫ (ePB.hom ≫ eQB.inv)) ≫ eQB.hom = u ≫ ePB.hom := by
-      simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id]
-    _ = ePA.hom ≫ a := hP
-    _ = ePA.hom ≫ (eQA.inv ≫ (eQA.hom ≫ a)) :=
-      congrArg (fun f => ePA.hom ≫ f) (eQA.inv_hom_id_assoc a).symm
-    _ = ePA.hom ≫ (eQA.inv ≫ (v ≫ eQB.hom)) :=
-      congrArg (fun f => ePA.hom ≫ (eQA.inv ≫ f)) hQ.symm
-    _ = ((ePA.hom ≫ eQA.inv) ≫ v) ≫ eQB.hom := by
-      simp only [Category.assoc]
+  exact (Category.assoc u ePB.hom eQB.inv).symm.trans
+    ((congrArg (fun k => k ≫ eQB.inv) hP).trans
+      ((Category.assoc ePA.hom a eQB.inv).trans
+        ((congrArg (fun k => ePA.hom ≫ k) hInv.symm).trans
+          (Category.assoc ePA.hom eQA.inv v).symm)))
 
 end CategoryTheory.CartanEilenbergResolutionInt

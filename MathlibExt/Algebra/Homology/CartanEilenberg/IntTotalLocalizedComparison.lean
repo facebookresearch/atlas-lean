@@ -74,8 +74,12 @@ theorem localizedTotalComparisonIso_hom_augmentation
     (localizedTotalComparisonIso P Q bP bQ hP hQ).hom ≫
         (Q.localizedTotalAugmentationIso bQ hQ).hom =
       (P.localizedTotalAugmentationIso bP hP).hom := by
-  let eP := P.localizedTotalAugmentationIso bP hP
-  let eQ := Q.localizedTotalAugmentationIso bQ hQ
+  let L := DerivedCategory.Minus.Q C
+  let X := L.obj (originalCochainMinus A bP hP)
+  let eP : L.obj (P.totalCochainMinus bP hP) ≅ X :=
+    P.localizedTotalAugmentationIso bP hP
+  let eQ : L.obj (Q.totalCochainMinus bQ hQ) ≅ X :=
+    Q.localizedTotalAugmentationIso bQ hQ
   change (eP.hom ≫ eQ.inv) ≫ eQ.hom = eP.hom
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
@@ -103,9 +107,14 @@ theorem localizedTotalComparisonIso_trans (P Q R : CartanEilenbergResolutionInt 
         localizedTotalComparisonIso Q R bQ bR hQ hR =
       localizedTotalComparisonIso P R bP bR hP hR := by
   apply Iso.ext
-  let eP := P.localizedTotalAugmentationIso bP hP
-  let eQ := Q.localizedTotalAugmentationIso bQ hQ
-  let eR := R.localizedTotalAugmentationIso bR hR
+  let L := DerivedCategory.Minus.Q C
+  let X := L.obj (originalCochainMinus A bP hP)
+  let eP : L.obj (P.totalCochainMinus bP hP) ≅ X :=
+    P.localizedTotalAugmentationIso bP hP
+  let eQ : L.obj (Q.totalCochainMinus bQ hQ) ≅ X :=
+    Q.localizedTotalAugmentationIso bQ hQ
+  let eR : L.obj (R.totalCochainMinus bR hR) ≅ X :=
+    R.localizedTotalAugmentationIso bR hR
   change (eP.hom ≫ eQ.inv) ≫ (eQ.hom ≫ eR.inv) = eP.hom ≫ eR.inv
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
@@ -130,13 +139,26 @@ theorem localizedTotalMap_eq_localizedTotalComparisonIso
     (hQ : ∀ p : ℤ, p < bQ → IsZero (A.X p)) :
     (DerivedCategory.Minus.Q C).map (P.totalCochainMinusMap Q t bP bQ hP hQ) =
       (localizedTotalComparisonIso P Q bP bQ hP hQ).hom := by
-  let eQ := Q.localizedTotalAugmentationIso bQ hQ
+  let L := DerivedCategory.Minus.Q C
+  let X := originalCochainMinus A bP hP
+  let eP : L.obj (P.totalCochainMinus bP hP) ≅ L.obj X :=
+    P.localizedTotalAugmentationIso bP hP
+  let eQ : L.obj (Q.totalCochainMinus bQ hQ) ≅ L.obj X :=
+    Q.localizedTotalAugmentationIso bQ hQ
+  let a : X ⟶ X := originalCochainMinusMap (𝟙 A) bP bQ hP hQ
+  let m : L.obj (P.totalCochainMinus bP hP) ⟶ L.obj (Q.totalCochainMinus bQ hQ) :=
+    L.map (P.totalCochainMinusMap Q t bP bQ hP hQ)
   have hs : colZeroMap t ≫ Q.aug = P.aug ≫ 𝟙 A :=
     ht.trans (Category.comp_id _).symm
-  have h := P.localizedTotalAugmentationIso_naturality Q (𝟙 A) t hs bP bQ hP hQ
-  rw [originalCochainMinusMap_id, Functor.map_id, Category.comp_id] at h
+  have ha : a = 𝟙 X := originalCochainMinusMap_id bP bQ hP hQ
+  have hmap : L.map a = 𝟙 (L.obj X) := (L.congr_map ha).trans (L.map_id X)
+  have h : m ≫ eQ.hom = eP.hom ≫ L.map a :=
+    P.localizedTotalAugmentationIso_naturality Q (𝟙 A) t hs bP bQ hP hQ
+  have hm : m ≫ eQ.hom = eP.hom :=
+    h.trans ((congrArg (fun f => eP.hom ≫ f) hmap).trans (Category.comp_id _))
+  change m = (localizedTotalComparisonIso P Q bP bQ hP hQ).hom
   apply (cancel_mono eQ.hom).1
-  exact h.trans (P.localizedTotalComparisonIso_hom_augmentation Q bP bQ hP hQ).symm
+  exact hm.trans (P.localizedTotalComparisonIso_hom_augmentation Q bP bQ hP hQ).symm
 
 /-- Actual original maps and two compatible bicomplex maps give the localized
 comparison square, with independent valid bounds for all four CE models. -/
@@ -166,28 +188,33 @@ theorem localizedTotalComparisonIso_naturality
         (DerivedCategory.Minus.Q C).map
           (QA.totalCochainMinusMap QB z bQA bQB hQA hQB) := by
   let L := DerivedCategory.Minus.Q C
-  let ePA := PA.localizedTotalAugmentationIso bPA hPA
-  let eQA := QA.localizedTotalAugmentationIso bQA hQA
-  let ePB := PB.localizedTotalAugmentationIso bPB hPB
-  let eQB := QB.localizedTotalAugmentationIso bQB hQB
-  let a := L.map (originalCochainMinusMap f bPA bPB hPA hPB)
-  let u := L.map (PA.totalCochainMinusMap PB t bPA bPB hPA hPB)
-  let v := L.map (QA.totalCochainMinusMap QB z bQA bQB hQA hQB)
+  let X := L.obj (originalCochainMinus A bPA hPA)
+  let Y := L.obj (originalCochainMinus B bPB hPB)
+  let ePA : L.obj (PA.totalCochainMinus bPA hPA) ≅ X :=
+    PA.localizedTotalAugmentationIso bPA hPA
+  let eQA : L.obj (QA.totalCochainMinus bQA hQA) ≅ X :=
+    QA.localizedTotalAugmentationIso bQA hQA
+  let ePB : L.obj (PB.totalCochainMinus bPB hPB) ≅ Y :=
+    PB.localizedTotalAugmentationIso bPB hPB
+  let eQB : L.obj (QB.totalCochainMinus bQB hQB) ≅ Y :=
+    QB.localizedTotalAugmentationIso bQB hQB
+  let a : X ⟶ Y := L.map (originalCochainMinusMap f bPA bPB hPA hPB)
+  let u : L.obj (PA.totalCochainMinus bPA hPA) ⟶ L.obj (PB.totalCochainMinus bPB hPB) :=
+    L.map (PA.totalCochainMinusMap PB t bPA bPB hPA hPB)
+  let v : L.obj (QA.totalCochainMinus bQA hQA) ⟶ L.obj (QB.totalCochainMinus bQB hQB) :=
+    L.map (QA.totalCochainMinusMap QB z bQA bQB hQA hQB)
   have hP : u ≫ ePB.hom = ePA.hom ≫ a :=
     PA.localizedTotalAugmentationIso_naturality PB f t ht bPA bPB hPA hPB
   have hQ : v ≫ eQB.hom = eQA.hom ≫ a :=
     QA.localizedTotalAugmentationIso_naturality QB f z hz bQA bQB hQA hQB
+  have hInv : eQA.inv ≫ v = a ≫ eQB.inv := by
+    simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id,
+      Iso.inv_hom_id_assoc] using congrArg (fun k => eQA.inv ≫ k ≫ eQB.inv) hQ
   change u ≫ (ePB.hom ≫ eQB.inv) = (ePA.hom ≫ eQA.inv) ≫ v
-  apply (cancel_mono eQB.hom).1
-  calc
-    (u ≫ (ePB.hom ≫ eQB.inv)) ≫ eQB.hom = u ≫ ePB.hom := by
-      simp only [Category.assoc, Iso.inv_hom_id_assoc, Category.comp_id]
-    _ = ePA.hom ≫ a := hP
-    _ = ePA.hom ≫ (eQA.inv ≫ (eQA.hom ≫ a)) :=
-      congrArg (fun k => ePA.hom ≫ k) (eQA.inv_hom_id_assoc a).symm
-    _ = ePA.hom ≫ (eQA.inv ≫ (v ≫ eQB.hom)) :=
-      congrArg (fun k => ePA.hom ≫ (eQA.inv ≫ k)) hQ.symm
-    _ = ((ePA.hom ≫ eQA.inv) ≫ v) ≫ eQB.hom := by
-      simp only [Category.assoc]
+  exact (Category.assoc u ePB.hom eQB.inv).symm.trans
+    ((congrArg (fun k => k ≫ eQB.inv) hP).trans
+      ((Category.assoc ePA.hom a eQB.inv).trans
+        ((congrArg (fun k => ePA.hom ≫ k) hInv.symm).trans
+          (Category.assoc ePA.hom eQA.inv v).symm)))
 
 end CategoryTheory.CartanEilenbergResolutionInt
