@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Dynamics.ReplicatorMutatorSocialDilemma
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
 public import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import MathlibExt.Analysis.ODE.DiscreteDelay
-import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import MathlibExt.Probability.BinomialPoissonLimit
 import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -100,6 +101,8 @@ Grönwall constant does not depend on the number of classes compared.
 
 open Filter Topology
 open scoped Matrix lp
+open Domains.Biology.Dynamics.ReplicatorMutatorSocialDilemma (replicatorMutatorField)
+open MathlibExt.Biology.Dynamics.Replicator (meanFitness)
 
 namespace Domains.Biology.Dynamics.QuasispeciesLongGenome
 
@@ -115,12 +118,6 @@ noncomputable def mutationMatrix (κ ℓ : ℕ) (q : ℝ) : Matrix (Fin (ℓ + 1
       ((i : ℕ).choose b * (q / ((κ : ℝ) - 1)) ^ b * (1 - q / ((κ : ℝ) - 1)) ^ ((i : ℕ) - b)) *
         ((ℓ - i).choose c * q ^ c * (1 - q) ^ (ℓ - i - c))
     else 0
-
-/-- **Eigen's quasispecies vector field.** For fitnesses `f`, a matrix `M` on the classes
-`{0, …, ℓ}` and a vector `x`, the `k`-th entry is `∑ᵢ xᵢ f(i) M(i, k) - xₖ ∑ᵢ xᵢ f(i)`. -/
-def eigenField {ℓ : ℕ} (f : Fin (ℓ + 1) → ℝ) (M : Matrix (Fin (ℓ + 1)) (Fin (ℓ + 1)) ℝ)
-    (x : Fin (ℓ + 1) → ℝ) (k : Fin (ℓ + 1)) : ℝ :=
-  ∑ i, x i * f i * M i k - x k * ∑ i, x i * f i
 
 variable {κ ℓ : ℕ} {q : ℝ}
 
@@ -245,14 +242,14 @@ private theorem sum_vecMul_diagonal_mul {f : Fin (ℓ + 1) → ℝ}
 
 -- When the rows of `M` sum to one, Eigen's field is the normalized linear flow of
 -- `W = diag(f) M`.
-private theorem eigenField_eq_vecMul_sub {f : Fin (ℓ + 1) → ℝ}
+private theorem replicatorMutatorField_eq_vecMul_sub {f : Fin (ℓ + 1) → ℝ}
     {M : Matrix (Fin (ℓ + 1)) (Fin (ℓ + 1)) ℝ} (hM : ∀ i, ∑ k, M i k = 1)
     (x : Fin (ℓ + 1) → ℝ) :
-    eigenField f M x = x ᵥ* (Matrix.diagonal f * M) -
+    replicatorMutatorField (fun _ => f) M x = x ᵥ* (Matrix.diagonal f * M) -
       (∑ k, (x ᵥ* (Matrix.diagonal f * M)) k) • x := by
   rw [sum_vecMul_diagonal_mul hM]
   funext k
-  simp only [eigenField, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.vecMul, dotProduct,
+  simp only [replicatorMutatorField, meanFitness, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.vecMul, dotProduct,
     Matrix.diagonal_mul]
   ring_nf
 
@@ -266,7 +263,8 @@ private theorem exists_perron_fitnessMatrix (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 
     rw [Matrix.diagonal_mul]
     exact mul_pos (hf i) (mutationMatrix_pos hκ hq0 hq1 i k)
   obtain ⟨r, u, -, hu, -, -, huW⟩ :=
-    (MetaMathlibExt.Matrix.isSupportIrreducible_of_pos hWpos).exists_perron
+    (MetaMathlibExt.Matrix.IsSupportIrreducible.of_forall_ne_zero
+      fun i j _ => (hWpos i j).ne').exists_perron
       fun i j _ => (hWpos i j).le
   exact ⟨hWpos, r, u, hu, huW⟩
 
@@ -289,9 +287,9 @@ theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
     (hf : ∀ i, 0 < f i) :
     (∀ i k, 0 < (Matrix.diagonal f * mutationMatrix κ ℓ q) i k) ∧
     ∃ xs : Fin (ℓ + 1) → ℝ,
-      ((∀ i, 0 ≤ xs i) ∧ ∑ i, xs i = 1 ∧ eigenField f (mutationMatrix κ ℓ q) xs = 0) ∧
+      ((∀ i, 0 ≤ xs i) ∧ ∑ i, xs i = 1 ∧ replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) xs = 0) ∧
       (∀ y : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ y i) → ∑ i, y i = 1 →
-        eigenField f (mutationMatrix κ ℓ q) y = 0 → y = xs) ∧
+        replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) y = 0 → y = xs) ∧
       (∀ i, 0 < xs i) ∧
       xs ᵥ* (Matrix.diagonal f * mutationMatrix κ ℓ q) = (∑ i, xs i * f i) • xs ∧
       ((∑ i, xs i * f i : ℝ) : ℂ) ∈
@@ -299,12 +297,13 @@ theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
       (∀ μ ∈ spectrum ℂ ((Matrix.diagonal f * mutationMatrix κ ℓ q).map (algebraMap ℝ ℂ)),
         ‖μ‖ ≤ ∑ i, xs i * f i) ∧
       ∀ x : ℝ → Fin (ℓ + 1) → ℝ,
-        (∀ t, 0 ≤ t → HasDerivAt x (eigenField f (mutationMatrix κ ℓ q) (x t)) t) →
+        (∀ t, 0 ≤ t → HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) (x t)) t) →
         (∀ i, 0 ≤ x 0 i) → ∑ i, x 0 i = 1 → Tendsto x atTop (𝓝 xs) := by
   classical
   set W := Matrix.diagonal f * mutationMatrix κ ℓ q with hW_def
   obtain ⟨hWpos, r, u, hu, huW⟩ := exists_perron_fitnessMatrix hκ hq0 hq1 hf
-  have hirr := MetaMathlibExt.Matrix.isSupportIrreducible_of_pos hWpos
+  have hirr := MetaMathlibExt.Matrix.IsSupportIrreducible.of_forall_ne_zero
+    fun i j _ => (hWpos i j).ne'
   have hMetz : ∀ i j, i ≠ j → 0 ≤ W i j := fun i j _ => (hWpos i j).le
   have hM1 := sum_mutationMatrix κ ℓ q
   have hsu : 0 < ∑ i, u i := Finset.sum_pos (fun i _ => hu i) Finset.univ_nonempty
@@ -319,15 +318,15 @@ theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
     simp [← Finset.mul_sum, hxs1]
   have hphi : ∑ i, xs i * f i = r := by
     rw [← sum_vecMul_diagonal_mul hM1, ← hW_def, hsumW]
-  have hstat : eigenField f (mutationMatrix κ ℓ q) xs = 0 := by
-    rw [eigenField_eq_vecMul_sub hM1, ← hW_def, hsumW, hxsW, sub_self]
+  have hstat : replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) xs = 0 := by
+    rw [replicatorMutatorField_eq_vecMul_sub hM1, ← hW_def, hsumW, hxsW, sub_self]
   have hA : W.IsIrreducible := by
     rw [Matrix.isIrreducible_iff_exists_pow_pos fun i j => (hWpos i j).le]
     exact fun i j => ⟨1, one_pos, by simpa using hWpos i j⟩
   have hspec := MetaMathlibExt.Matrix.norm_le_of_mem_spectrum_of_vecMul_eq_smul hA hu huW
   refine ⟨hWpos, xs, ⟨fun i => (hxs_pos i).le, hxs1, hstat⟩, ?_, hxs_pos, ?_, ?_, ?_, ?_⟩
   · intro y hy0 hy1 hy
-    rw [eigenField_eq_vecMul_sub hM1, sub_eq_zero] at hy
+    rw [replicatorMutatorField_eq_vecMul_sub hM1, sub_eq_zero] at hy
     rw [(hirr.eq_of_vecMul_eq_smul hMetz hu huW hy0 hy1 hy).2]
   · rw [hphi]
     exact hxsW
@@ -337,7 +336,7 @@ theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
     exact hspec.2
   · intro x hx hx0 hx1
     refine hirr.tendsto_of_hasDerivAt_vecMul_sub hMetz hu huW (fun t ht => ?_) hx0 hx1
-    rw [← eigenField_eq_vecMul_sub hM1]
+    rw [← replicatorMutatorField_eq_vecMul_sub hM1]
     exact hx t ht
 
 /-- **Eigen's quasispecies model without mutation.** For `q = 0`, every alphabet size `κ`, every
@@ -350,22 +349,22 @@ Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:17
 `q = 0`. -/
 theorem eigen_q_zero (κ ℓ : ℕ) (f : Fin (ℓ + 1) → ℝ) :
     mutationMatrix κ ℓ 0 = 1 ∧
-    (∀ j, eigenField f (mutationMatrix κ ℓ 0) (Pi.single j 1) = 0) ∧
+    (∀ j, replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (Pi.single j 1) = 0) ∧
     (1 ≤ ℓ → ¬ ∃! x : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 ∧
-      eigenField f (mutationMatrix κ ℓ 0) x = 0) ∧
+      replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) x = 0) ∧
     (1 ≤ ℓ → ¬ ∃ xs : Fin (ℓ + 1) → ℝ, ∀ x : ℝ → Fin (ℓ + 1) → ℝ,
-      (∀ t, 0 ≤ t → HasDerivAt x (eigenField f (mutationMatrix κ ℓ 0) (x t)) t) →
+      (∀ t, 0 ≤ t → HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (x t)) t) →
       (∀ i, 0 ≤ x 0 i) → ∑ i, x 0 i = 1 → Tendsto x atTop (𝓝 xs)) := by
   classical
   have hM := mutationMatrix_zero κ ℓ
-  have hvert : ∀ j, eigenField f (mutationMatrix κ ℓ 0) (Pi.single j 1) = 0 := by
+  have hvert : ∀ j, replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (Pi.single j 1) = 0 := by
     intro j
     funext k
     rw [hM]
     by_cases h : k = j
     · subst h
-      simp [eigenField, Matrix.one_apply, Pi.single_apply]
-    · simp [eigenField, Matrix.one_apply, Pi.single_apply, h]
+      simp [replicatorMutatorField, meanFitness, Matrix.one_apply, Pi.single_apply]
+    · simp [replicatorMutatorField, meanFitness, Matrix.one_apply, Pi.single_apply, h]
   have hsimp : ∀ j : Fin (ℓ + 1), (∀ i, 0 ≤ (Pi.single j (1 : ℝ) : Fin (ℓ + 1) → ℝ) i) ∧
       ∑ i, (Pi.single j (1 : ℝ) : Fin (ℓ + 1) → ℝ) i = 1 := fun j =>
     ⟨fun i => by by_cases h : i = j <;> simp [h], by simp⟩
@@ -395,10 +394,10 @@ Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:17
 point is the same `x*` and attracts its orbits. -/
 theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin (ℓ + 1) → ℝ}
     (hf : ∀ i, 0 < f i) {xs : Fin (ℓ + 1) → ℝ} (hxs0 : ∀ i, 0 ≤ xs i) (hxs1 : ∑ i, xs i = 1)
-    (hxs : eigenField f (mutationMatrix κ ℓ q) xs = 0) :
+    (hxs : replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) xs = 0) :
     (∀ y : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ y i) → ∑ i, y i = 1 →
       ((fun k => (∑ i, y i * f i * mutationMatrix κ ℓ q i k) / ∑ i, y i * f i) = y ↔
-        eigenField f (mutationMatrix κ ℓ q) y = 0)) ∧
+        replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) y = 0)) ∧
     ∀ x : ℕ → Fin (ℓ + 1) → ℝ,
       (∀ n k, x (n + 1) k =
         (∑ i, x n i * f i * mutationMatrix κ ℓ q i k) / ∑ i, x n i * f i) →
@@ -406,7 +405,8 @@ theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
   classical
   set W := Matrix.diagonal f * mutationMatrix κ ℓ q with hW_def
   obtain ⟨hWpos, r, u, hu, huW⟩ := exists_perron_fitnessMatrix hκ hq0 hq1 hf
-  have hirr := MetaMathlibExt.Matrix.isSupportIrreducible_of_pos hWpos
+  have hirr := MetaMathlibExt.Matrix.IsSupportIrreducible.of_forall_ne_zero
+    fun i j _ => (hWpos i j).ne'
   have hMetz : ∀ i j, i ≠ j → 0 ≤ W i j := fun i j _ => (hWpos i j).le
   have hM1 := sum_mutationMatrix κ ℓ q
   have hrow : ∀ (y : Fin (ℓ + 1) → ℝ) k, (y ᵥ* W) k = ∑ i, y i * f i * mutationMatrix κ ℓ q i k :=
@@ -427,12 +427,12 @@ theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
       funext k
       have hk := congrFun h k
       rw [div_eq_iff hp] at hk
-      simp only [eigenField, Pi.zero_apply]
+      simp only [replicatorMutatorField, meanFitness, Pi.zero_apply]
       linarith
     · intro h
       funext k
       have hk := congrFun h k
-      simp only [eigenField, Pi.zero_apply] at hk
+      simp only [replicatorMutatorField, meanFitness, Pi.zero_apply] at hk
       rw [div_eq_iff hp]
       linarith
   · have hxW : ∀ n, x (n + 1) = (∑ k, (x n ᵥ* W) k)⁻¹ • (x n ᵥ* W) := by
@@ -442,7 +442,7 @@ theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
         hrow, div_eq_inv_mul]
     have hlim := MetaMathlibExt.Matrix.tendsto_of_eq_inv_sum_smul_vecMul hWpos hu huW hxW hx0 hx1
     have hxsW : xs ᵥ* W = (∑ i, xs i * f i) • xs := by
-      rw [eigenField_eq_vecMul_sub hM1, sub_eq_zero, sum_vecMul_diagonal_mul hM1] at hxs
+      rw [replicatorMutatorField_eq_vecMul_sub hM1, sub_eq_zero, sum_vecMul_diagonal_mul hM1] at hxs
       rw [hW_def]
       exact hxs
     rwa [← (hirr.eq_of_vecMul_eq_smul hMetz hu huW hxs0 hxs1 hxsW).2] at hlim
@@ -1020,15 +1020,14 @@ theorem isInfiniteSolution_mem_E (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
       (hconv.summable).tsum_sub (hys.mul_right _), hconv.tsum_eq, tsum_mul_right,
       ← pairing_apply hB]
     ring
-  obtain ⟨Φ, -, hΦ⟩ := MetaMathlibExt.Matrix.exists_hasDerivAt_of_continuousOn_Ici hφc
-  have key := MathlibExt.Analysis.ODE.eqOn_Icc_of_hasDerivWithinAt_linear (a := 0) (b := t)
-    (A := Φ) (c := fun s => P (y s)) (k := fun s => P (y s)) (f := fun s => ∑' k, y s k)
-    (g := fun _ => (1 : ℝ)) (fun s hs => (hΦ s hs.1).hasDerivWithinAt)
-    (fun s hs => (hsum s hs.1).hasDerivWithinAt)
-    (fun s _ => by
-      convert hasDerivWithinAt_const s (Set.Icc 0 t) (1 : ℝ) using 1
-      ring) h1
-  exact key ⟨ht, le_rfl⟩
+  -- `1 - ∑ₖ yₖ` solves `d' = -P(y) d` with a coefficient continuous on `[0, ∞)`
+  have hd : ∀ s ∈ Set.Ici (0 : ℝ), HasDerivAt (fun s => 1 - ∑' k, y s k)
+      (-P (y s) * (1 - ∑' k, y s k)) s := fun s hs => by
+    convert (hsum s hs).const_sub 1 using 1
+    ring
+  have h0 := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ici hφc.neg hd
+    (Set.mem_Ici.2 le_rfl) (by simp [h1]) t ht
+  linarith
 
 /-! ### Convergence of the finite stationary points -/
 
@@ -1383,7 +1382,7 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
     (hq : ∀ n, 0 < q n ∧ q n < 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a))
     {xs : ∀ n, Fin (ℓ n + 1) → ℝ} (hxs0 : ∀ n i, 0 ≤ xs n i) (hxs1 : ∀ n, ∑ i, xs n i = 1)
-    (hxs : ∀ n, eigenField (fun i => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0)
+    (hxs : ∀ n, replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0)
     {y : ℕ → ℝ} {φ : ℝ}
     (hy : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0) atTop (𝓝 (y k)))
     (hφ : Tendsto (fun n => ∑ i, xs n i * f i) atTop (𝓝 φ)) :
@@ -1431,7 +1430,7 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
       ∑ i ∈ Finset.range (ℓ n + 1), X n i * (f i * mutationWeight κ (ℓ n) (q n) i k) := by
     intro n k hk
     have h := congrFun (hxs n) ⟨k, hk⟩
-    simp only [eigenField, Pi.zero_apply, mutationMatrix_eq_weight] at h
+    simp only [replicatorMutatorField, meanFitness, Pi.zero_apply, mutationMatrix_eq_weight] at h
     rw [← hfin n (fun i => f i * mutationWeight κ (ℓ n) (q n) i k)]
     have hXk : X n k = xs n ⟨k, hk⟩ := by simp only [hX, dite_eq_left hk]
     rw [hXk]
@@ -1565,7 +1564,7 @@ theorem tendsto_eigen_stationary (hκ : 2 ≤ κ) (ha : 0 < a) (hf0 : ∀ k, 0 <
     (hq : ∀ n, 0 < q n ∧ q n < 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a))
     {xs : ∀ n, Fin (ℓ n + 1) → ℝ} (hxs0 : ∀ n i, 0 ≤ xs n i) (hxs1 : ∀ n, ∑ i, xs n i = 1)
-    (hxs : ∀ n, eigenField (fun i => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0) :
+    (hxs : ∀ n, replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0) :
     (f 0 * Real.exp (-a) < 1 → ∀ k,
       Tendsto (fun n => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0) atTop (𝓝 0)) ∧
     (1 < f 0 * Real.exp (-a) → ∃ ρ : ℕ → ℝ, IsStationaryProb f a ρ ∧ 0 < ρ 0 ∧ ∀ k,
@@ -1845,21 +1844,21 @@ theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
 -- Solutions of Eigen's finite system started in the simplex stay in it.
 private theorem eigen_mem_simplex (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     {f : Fin (ℓ + 1) → ℝ} (hf : ∀ i, 0 ≤ f i) {x : ℝ → Fin (ℓ + 1) → ℝ}
-    (hx : ∀ t, 0 ≤ t → HasDerivAt x (eigenField f (mutationMatrix κ ℓ q) (x t)) t)
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) (x t)) t)
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) {t : ℝ} (ht : 0 ≤ t) :
     (∀ i, 0 ≤ x t i) ∧ ∑ i, x t i = 1 := by
   have hM1 := sum_mutationMatrix κ ℓ q
   refine ⟨fun i => ?_, MetaMathlibExt.Matrix.sum_eq_one_of_hasDerivAt_vecMul_sub
     (W := Matrix.diagonal f * mutationMatrix κ ℓ q)
-    (fun s hs => by rw [← eigenField_eq_vecMul_sub hM1]; exact hx s hs) hx1 ht⟩
-  have hF : LocallyLipschitz (eigenField f (mutationMatrix κ ℓ q)) := by
+    (fun s hs => by rw [← replicatorMutatorField_eq_vecMul_sub hM1]; exact hx s hs) hx1 ht⟩
+  have hF : LocallyLipschitz (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q)) := by
     refine ContDiff.locallyLipschitz (𝕂 := ℝ) ?_
-    unfold eigenField
+    unfold replicatorMutatorField meanFitness
     refine contDiff_pi.2 fun k => ?_
     fun_prop
   refine MetaMathlibExt.orthant_invariant_of_boundary_nonneg hF (fun y hy k hk => ?_)
     (convex_Ici 0) (fun s hs => hx s hs) (Set.mem_Ici.2 le_rfl) hx0 t ht ht i
-  simp only [eigenField, hk, zero_mul, sub_zero]
+  simp only [replicatorMutatorField, meanFitness, hk, zero_mul, sub_zero]
   exact Finset.sum_nonneg fun j _ => mul_nonneg (mul_nonneg (hy j) (hf j))
     (mutationWeight_nonneg hκ hq0 hq1 j k)
 
@@ -2109,7 +2108,7 @@ private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
     (hδ0 : 0 ≤ δ) (hδ : ∀ j ≤ N, ∀ i, j < i → i ≤ ℓ → mutationWeight κ ℓ q i j ≤ δ)
     {x : ℝ → Fin (ℓ + 1) → ℝ}
     (hx : ∀ t, 0 ≤ t →
-      HasDerivAt x (eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t)) t)
+      HasDerivAt x (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t)) t)
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
     (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1) (T : ℝ) :
     ∀ t ∈ Set.Icc 0 T, ∑ j ∈ Finset.range (N + 1),
@@ -2146,14 +2145,14 @@ private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
       funext s
       simp only [hX, dite_eq_left (hjℓ j)]
     have hXjt : X t j = x t ⟨j, hjℓ j⟩ := by simp only [hX, dite_eq_left (hjℓ j)]
-    have hEFj : EF t j = eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩ := by
+    have hEFj : EF t j = replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩ := by
       have h3 : ∑ i : Fin (ℓ + 1), x t i * f i * mutationWeight κ ℓ q i j =
           ∑ i ∈ Finset.range (ℓ + 1), X t i * f i * mutationWeight κ ℓ q i j := by
         simp only [mul_assoc]
         exact hfin t (fun i => f i * mutationWeight κ ℓ q i j)
-      simp only [hEF, eigenField, mutationMatrix_eq_weight, h3, hfin t f, hXjt]
+      simp only [hEF, replicatorMutatorField, meanFitness, mutationMatrix_eq_weight, h3, hfin t f, hXjt]
     have h3 : HasDerivAt (fun s => X s j)
-        (eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩) t := by
+        (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩) t := by
       rw [hXj]
       exact h1
     change HasDerivAt (fun s => X s j - y s j) (EF t j - infiniteField f a (y t) j) t
@@ -2221,7 +2220,7 @@ theorem tendstoUniformlyOn_eigen_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0
     (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {x : ∀ n, ℝ → Fin (ℓ n + 1) → ℝ}
     (hx : ∀ n t, 0 ≤ t →
-      HasDerivAt (x n) (eigenField (fun i => f i) (mutationMatrix κ (ℓ n) (q n)) (x n t)) t)
+      HasDerivAt (x n) (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ (ℓ n) (q n)) (x n t)) t)
     (hx0 : ∀ n i, 0 ≤ x n 0 i) (hx1 : ∀ n, ∑ i, x n 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
     (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1)
     (hinit : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then x n 0 ⟨k, h⟩ else 0) atTop

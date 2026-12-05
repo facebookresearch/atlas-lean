@@ -10,8 +10,9 @@ module
 
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerron
 public import MathlibExt.Probability.FiniteMarkovChainConvergence
-import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
+import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -26,30 +27,27 @@ Its discrete-time counterpart is the map `x ↦ xᵀ W / ∑ₖ (xᵀ W)ₖ`. In
 are Eigen's quasispecies equation and its discrete-time version, with `W` the matrix of fitness
 times mutation probabilities.
 
-The results below concern a matrix `W` whose off-diagonal entries are nonnegative and whose
-off-diagonal support is strongly connected (`MetaMathlibExt.Matrix.IsSupportIrreducible`), with
-a vector `u` of positive entries and a real `r` such that `uᵀ W = r uᵀ`
-(`IsSupportIrreducible.exists_perron` gives them); `u / ∑ᵢ uᵢ` is then the normalized left
-Perron vector.
+Except for `sum_eq_one_of_hasDerivAt_vecMul_sub`, which holds for every real square matrix on a
+finite index type, the results below concern a matrix `W` on a nonempty finite index type whose
+off-diagonal entries are nonnegative and whose off-diagonal support is strongly connected
+(`MetaMathlibExt.Matrix.IsSupportIrreducible`), with a vector `u` of positive entries and a real
+`r` such that `uᵀ W = r uᵀ` (`IsSupportIrreducible.exists_perron` gives them); `u / ∑ᵢ uᵢ` is
+then the normalized left Perron vector.
 
 ## Main results
 
-* `IsSupportIrreducible.transpose`: irreducibility of the support passes to the transpose;
-  `isSupportIrreducible_of_pos`: a matrix with positive entries has irreducible support.
-* `exists_hasDerivAt_of_continuousOn_Ici`: an antiderivative on `[0, ∞)`, used for the
-  integrating factor of the flow.
 * `IsSupportIrreducible.eq_of_vecMul_eq_smul`: a vector with nonnegative entries summing to one
   that is a left eigenvector of `W`, for any eigenvalue `μ`, has `μ = r` and equals `u / ∑ᵢ uᵢ`.
-* `sum_eq_one_of_hasDerivAt_vecMul_sub`: for any real square matrix, the normalized linear flow
-  keeps `∑ᵢ xᵢ = 1`.
+* `sum_eq_one_of_hasDerivAt_vecMul_sub`: for any real square matrix on a finite index type, the
+  normalized linear flow keeps `∑ᵢ xᵢ = 1`.
 * `IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub`: every solution of the normalized
   linear flow started at a vector with nonnegative entries summing to one converges to
   `u / ∑ᵢ uᵢ`.
-* `tendsto_of_eq_inv_sum_smul_vecMul`: for `W` with positive entries, every orbit of the
-  discrete-time map started at such a vector converges to `u / ∑ᵢ uᵢ`.
-* `norm_le_of_mem_spectrum_of_vecMul_eq_smul`: for an irreducible nonnegative `W`, the
-  eigenvalue `r` of the positive left eigenvector `u` bounds the modulus of every complex
-  eigenvalue, so it is the spectral radius (the Perron root).
+* `tendsto_of_eq_inv_sum_smul_vecMul`: for `W` with positive entries on a nonempty finite index
+  type, every orbit of the discrete-time map started at such a vector converges to `u / ∑ᵢ uᵢ`.
+* `norm_le_of_mem_spectrum_of_vecMul_eq_smul`: for an irreducible nonnegative `W` on a nonempty
+  finite index type, the eigenvalue `r` of the positive left eigenvector `u` bounds the modulus
+  of every complex eigenvalue, so it is the spectral radius (the Perron root).
 -/
 
 @[expose] public section
@@ -60,28 +58,6 @@ open scoped Matrix
 namespace MetaMathlibExt.Matrix
 
 variable {ι : Type*} [Fintype ι] {W : Matrix ι ι ℝ}
-
-omit [Fintype ι] in
-/-- **Irreducible support passes to the transpose.** Let `A` be a square matrix, with entries in
-any type with a zero, whose off-diagonal support is strongly connected. Then the off-diagonal
-support of its transpose `Aᵀ` is strongly connected.
-
-Source: derived here (reverse every path). -/
-theorem IsSupportIrreducible.transpose {R : Type*} [Zero R] {A : Matrix ι ι R}
-    (hirr : IsSupportIrreducible A) : IsSupportIrreducible Aᵀ := by
-  intro i j
-  refine Relation.ReflTransGen.mono ?_ i j (Relation.reflTransGen_swap.2 (hirr j i))
-  intro k l hkl
-  exact ⟨Ne.symm hkl.1, hkl.2⟩
-
--- A left and a right eigenvector that pair to a nonzero number have the same eigenvalue.
-private theorem eigenvalue_eq_of_dotProduct_ne_zero {r s : ℝ} {u v : ι → ℝ}
-    (huv : u ⬝ᵥ v ≠ 0) (hWv : W *ᵥ v = s • v) (huW : u ᵥ* W = r • u) : s = r := by
-  have h1 : u ⬝ᵥ (W *ᵥ v) = s * (u ⬝ᵥ v) := by
-    rw [hWv, dotProduct_smul, smul_eq_mul]
-  have h2 : u ⬝ᵥ (W *ᵥ v) = r * (u ⬝ᵥ v) := by
-    rw [Matrix.dotProduct_mulVec, huW, smul_dotProduct, smul_eq_mul]
-  exact mul_right_cancel₀ huv (h1.symm.trans h2)
 
 -- A vector with nonnegative entries summing to one pairs positively with a positive vector.
 private theorem dotProduct_pos_of_sum_eq_one {x v : ι → ℝ} (hx0 : ∀ i, 0 ≤ x i)
@@ -120,23 +96,7 @@ theorem IsSupportIrreducible.eq_of_vecMul_eq_smul [Nonempty ι] (hirr : IsSuppor
     simp [Finset.mul_sum]
   rw [hc, eq_inv_of_mul_eq_one_left hsum]
 
-
 /-! ### The continuous-time flow -/
-
-omit [Fintype ι] in
-/-- **An antiderivative on the nonnegative half-line.** A real function `g` continuous on
-`[0, ∞)` has an antiderivative `G : ℝ → ℝ` with `G 0 = 0` and `G'(t) = g t` (a two-sided
-derivative) at every `t ≥ 0`.
-
-Source: derived here (integrate `s ↦ g (max s 0)`, which is continuous on `ℝ`). -/
-theorem exists_hasDerivAt_of_continuousOn_Ici {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ici 0)) :
-    ∃ G : ℝ → ℝ, G 0 = 0 ∧ ∀ t, 0 ≤ t → HasDerivAt G (g t) t := by
-  set c : ℝ → ℝ := fun s => g (max s 0) with hc_def
-  have hc : Continuous c :=
-    hg.comp_continuous (continuous_id.max continuous_const) fun s => le_max_right s 0
-  refine ⟨fun t => ∫ s in (0 : ℝ)..t, c s, by simp, fun t ht => ?_⟩
-  have h := (hc.integral_hasStrictDerivAt 0 t).hasDerivAt
-  simpa only [hc_def, max_eq_left ht] using h
 
 -- The total `∑ₖ (yᵀ W)ₖ` depends continuously on `y`.
 private theorem continuous_sum_vecMul (W : Matrix ι ι ℝ) :
@@ -144,7 +104,8 @@ private theorem continuous_sum_vecMul (W : Matrix ι ι ℝ) :
   simp only [Matrix.vecMul, dotProduct]
   fun_prop
 
--- Along the flow, the total `∑ₖ (xᵀ W)ₖ` is continuous on `[0, ∞)`.
+-- If `x' = xᵀ W - (∑ₖ (xᵀ W)ₖ) xᵀ` at every `t ≥ 0`, the total `∑ₖ (x(t)ᵀ W)ₖ` is continuous on
+-- `[0, ∞)`.
 private theorem continuousOn_sum_vecMul {x : ℝ → ι → ℝ}
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (x t ᵥ* W - (∑ k, (x t ᵥ* W) k) • x t) t) :
     ContinuousOn (fun s => ∑ k, (x s ᵥ* W) k) (Set.Ici 0) :=
@@ -155,26 +116,23 @@ private theorem continuousOn_sum_vecMul {x : ℝ → ι → ℝ}
 finite index type and let `x : ℝ → (ι → ℝ)` satisfy `x' = xᵀ W - (∑ₖ (xᵀ W)ₖ) xᵀ` at every
 `t ≥ 0`. If `∑ᵢ xᵢ(0) = 1`, then `∑ᵢ xᵢ(t) = 1` for every `t ≥ 0`.
 
-Source: derived here (the total `s = ∑ᵢ xᵢ` solves the linear equation `s' = φ (1 - s)` with
-`φ = ∑ₖ (xᵀ W)ₖ`, and `MathlibExt.Analysis.ODE.eqOn_Icc_of_hasDerivWithinAt_linear` compares it
-with the constant `1`). -/
+Source: derived here (`1 - ∑ᵢ xᵢ` solves the linear equation `d' = -φ d` with the continuous
+coefficient `φ = ∑ₖ (xᵀ W)ₖ`, so `MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul` applies). -/
 theorem sum_eq_one_of_hasDerivAt_vecMul_sub {x : ℝ → ι → ℝ}
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (x t ᵥ* W - (∑ k, (x t ᵥ* W) k) • x t) t)
     (hx1 : ∑ i, x 0 i = 1) {t : ℝ} (ht : 0 ≤ t) : ∑ i, x t i = 1 := by
   set φ : ℝ → ℝ := fun s => ∑ k, (x s ᵥ* W) k with hφ_def
-  obtain ⟨Φ, -, hΦ⟩ := exists_hasDerivAt_of_continuousOn_Ici (continuousOn_sum_vecMul hx)
-  have hsd : ∀ s, 0 ≤ s → HasDerivAt (fun s => ∑ i, x s i) (φ s - φ s * ∑ i, x s i) s := by
+  have hd : ∀ s ∈ Set.Ici (0 : ℝ), HasDerivAt (fun s => 1 - ∑ i, x s i)
+      (-φ s * (1 - ∑ i, x s i)) s := by
     intro s hs0
     have h := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (hasDerivAt_pi.1 (hx s hs0)) i
-    convert h using 1
-    simp [hφ_def, Finset.sum_sub_distrib, Finset.mul_sum]
-  have key := MathlibExt.Analysis.ODE.eqOn_Icc_of_hasDerivWithinAt_linear (a := 0) (b := t)
-    (A := Φ) (c := φ) (k := φ) (f := fun s => ∑ i, x s i) (g := fun _ => (1 : ℝ))
-    (fun s hs => (hΦ s hs.1).hasDerivWithinAt) (fun s hs => (hsd s hs.1).hasDerivWithinAt)
-    (fun s _ => by
-      convert hasDerivWithinAt_const s (Set.Icc 0 t) (1 : ℝ) using 1
-      ring) hx1
-  exact key ⟨ht, le_rfl⟩
+    convert h.const_sub 1 using 1
+    simp only [hφ_def, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_sub_distrib,
+      ← Finset.mul_sum]
+    ring
+  have h0 := MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul isPreconnected_Ici
+    (continuousOn_sum_vecMul hx).neg hd (Set.mem_Ici.2 le_rfl) (by simp [hx1]) t ht
+  linarith
 
 /-- **Convergence of the normalized linear flow.** Let `W` be a real square matrix on a nonempty
 finite index type whose off-diagonal entries are nonnegative and whose off-diagonal support is
@@ -182,10 +140,12 @@ strongly connected, and let `u` have positive entries with `uᵀ W = r uᵀ`. Th
 `x : ℝ → (ι → ℝ)` with `x' = xᵀ W - (∑ₖ (xᵀ W)ₖ) xᵀ` at every `t ≥ 0`, whose initial value has
 nonnegative entries with `∑ᵢ xᵢ(0) = 1`, satisfies `x(t) → u / ∑ᵢ uᵢ` as `t → ∞`.
 
+Dalmau (2017), Proposition 2.1, states this for Eigen's quasispecies matrix `W = diag(f) M`,
+which has positive entries.
+
 Source: derived here from `IsSupportIrreducible.tendsto_normalize` through the substitution
-`z = e^{∫₀ᵗ φ} x`, `φ = ∑ₖ (xᵀ W)ₖ`, which solves `z' = zᵀ W`; for Eigen's quasispecies matrix
-this convergence is J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*,
-arXiv:1704.07280v1 (2017), Proposition 2.1. -/
+`z = e^{∫₀ᵗ φ} x`, `φ = ∑ₖ (xᵀ W)ₖ`, which solves `z' = zᵀ W`; J. Dalmau, *Asymptotic behavior of
+Eigen's quasispecies model*, arXiv:1704.07280v1 (2017), Section 2, Proposition 2.1. -/
 theorem IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub [Nonempty ι]
     (hirr : IsSupportIrreducible W) (hW : ∀ i j, i ≠ j → 0 ≤ W i j) {r : ℝ} {u : ι → ℝ}
     (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) {x : ℝ → ι → ℝ}
@@ -193,7 +153,15 @@ theorem IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub [Nonempty ι]
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) :
     Tendsto x atTop (𝓝 ((∑ i, u i)⁻¹ • u)) := by
   set φ : ℝ → ℝ := fun s => ∑ k, (x s ᵥ* W) k with hφ_def
-  obtain ⟨Φ, hΦ0, hΦ⟩ := exists_hasDerivAt_of_continuousOn_Ici (continuousOn_sum_vecMul hx)
+  -- an antiderivative `Φ` of `φ` on `[0, ∞)`: integrate `s ↦ φ (max s 0)`, which is continuous
+  set c : ℝ → ℝ := fun s => φ (max s 0) with hc_def
+  have hc : Continuous c := (continuousOn_sum_vecMul hx).comp_continuous
+    (continuous_id.max continuous_const) fun s => le_max_right s 0
+  set Φ : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, c s with hΦ_def
+  have hΦ0 : Φ 0 = 0 := by simp [hΦ_def]
+  have hΦ : ∀ t, 0 ≤ t → HasDerivAt Φ (φ t) t := fun t ht => by
+    have h := (hc.integral_hasStrictDerivAt 0 t).hasDerivAt
+    simpa only [hc_def, max_eq_left ht] using h
   set z : ℝ → ι → ℝ := fun s => Real.exp (Φ s) • x s with hz_def
   have hz : ∀ t, 0 ≤ t → HasDerivAt z (Wᵀ *ᵥ z t) t := by
     intro t ht
@@ -220,34 +188,25 @@ theorem IsSupportIrreducible.tendsto_of_hasDerivAt_vecMul_sub [Nonempty ι]
 
 /-! ### The discrete-time map -/
 
-omit [Fintype ι] in
-/-- **Positive matrices have irreducible support.** A real square matrix whose entries are all
-positive has strongly connected off-diagonal support.
-
-Source: derived here (every two distinct indices are joined by an edge). -/
-theorem isSupportIrreducible_of_pos (hW : ∀ i j, 0 < W i j) :
-    IsSupportIrreducible W := by
-  intro i j
-  by_cases h : i = j
-  · exact h ▸ Relation.ReflTransGen.refl
-  · exact Relation.ReflTransGen.single ⟨h, (hW i j).ne'⟩
-
 /-- **Convergence of the normalized linear map.** Let `W` be a real square matrix on a nonempty
 finite index type with positive entries, and let `u` have positive entries with `uᵀ W = r uᵀ`.
 Then every sequence `x : ℕ → (ι → ℝ)` with `x(n + 1) = x(n)ᵀ W / ∑ₖ (x(n)ᵀ W)ₖ` for every `n`,
 whose initial value has nonnegative entries with `∑ᵢ xᵢ(0) = 1`, satisfies `x(n) → u / ∑ᵢ uᵢ`
 as `n → ∞`.
 
+Dalmau (2017), Section 2, states this for the deterministic Moran model of quasispecies, whose
+matrix `W = diag(f) M` has positive entries.
+
 Source: derived here from `MathlibExt.Probability.FiniteMarkovChainConvergence.tendsto_pow_apply`,
 applied to the stochastic matrix `P i j = W i j vⱼ / (r vᵢ)` built from a positive `v` with
 `W v = r v`; J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
-(2017), Section 2, states it for the deterministic Moran model of quasispecies. -/
+(2017), Section 2, the remark after Proposition 2.1. -/
 theorem tendsto_of_eq_inv_sum_smul_vecMul [Nonempty ι] (hW : ∀ i j, 0 < W i j)
     {r : ℝ} {u : ι → ℝ} (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) {x : ℕ → ι → ℝ}
     (hx : ∀ n, x (n + 1) = (∑ k, (x n ᵥ* W) k)⁻¹ • (x n ᵥ* W)) (hx0 : ∀ i, 0 ≤ x 0 i)
     (hx1 : ∑ i, x 0 i = 1) : Tendsto x atTop (𝓝 ((∑ i, u i)⁻¹ • u)) := by
   classical
-  have hirr := isSupportIrreducible_of_pos hW
+  have hirr : IsSupportIrreducible W := .of_forall_ne_zero fun i j _ => (hW i j).ne'
   obtain ⟨s, -, v, -, hv, hWv, -⟩ := hirr.exists_perron fun i j _ => (hW i j).le
   have huv : 0 < u ⬝ᵥ v := Finset.sum_pos (fun i _ => mul_pos (hu i) (hv i)) Finset.univ_nonempty
   have hsr : s = r := eigenvalue_eq_of_dotProduct_ne_zero huv.ne' hWv huW
@@ -380,8 +339,7 @@ square matrix (`Matrix.IsIrreducible`) on a nonempty finite index type, and let 
 positive entries with `uᵀ W = r uᵀ`. Then `r` is a complex eigenvalue of `W` (a point of the
 spectrum of its complexification), and every complex eigenvalue `μ` of `W` has `‖μ‖ ≤ r`.
 
-Source: derived here from `Matrix.IsIrreducible.perron_frobenius` (O. Perron, Math. Ann. 64
-(1907), 248–263; G. Frobenius, S.-Ber. Preuss. Akad. Wiss. Berlin (1912), 456–477). -/
+Source: derived here from `Matrix.IsIrreducible.perron_frobenius`. -/
 theorem norm_le_of_mem_spectrum_of_vecMul_eq_smul [DecidableEq ι] [Nonempty ι]
     (hA : W.IsIrreducible) {r : ℝ} {u : ι → ℝ} (hu : ∀ i, 0 < u i) (huW : u ᵥ* W = r • u) :
     (r : ℂ) ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) ∧
