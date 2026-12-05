@@ -64,70 +64,6 @@ public theorem_wanted monic_perron_formula {F : Type*} [Field F] [Finite F]
           (∑' f : {f : F[X] // f.Monic}, a f * u ^ (f : F[X]).natDegree) /
             (u ^ n * (1 - u)) * u⁻¹
 
-/-- **Dirichlet convolution of completely multiplicative functions at a product.** Let $F$ be a
-field and let $\alpha, \beta : F[T] \to \mathbb{C}$ be completely multiplicative, that is,
-monoid homomorphisms from the multiplicative monoid of $F[T]$ to $\mathbb{C}$. Write
-$\gamma = \alpha * \beta$ for their Dirichlet convolution over monic divisors and $\mu$ for the
-Möbius function. Then for all monic $f, g \in F[T]$,
-$$\gamma(fg) = \sum_{\ell} \mu(\ell) \alpha(\ell) \beta(\ell) \gamma(f/\ell) \gamma(g/\ell),$$
-where $\ell$ runs over the monic common divisors of $f$ and $g$.
-
-Every completely multiplicative function on monic polynomials extends to such a homomorphism (send
-nonzero constants to $1$ and $0$ to $0$), and only values at monic polynomials enter.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 2
-(`integers-2026-A80-lem-2`). -/
-public theorem_wanted monicDirichletConv_mul_of_completelyMultiplicative {F : Type*} [Field F]
-    (α β : F[X] →* ℂ) {f g : F[X]} (hf : f.Monic) (hg : g.Monic) :
-    monicDirichletConv α β (f * g) =
-      ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ f ∧ ℓ ∣ g},
-        (moebius ℓ : ℂ) * α ℓ * β ℓ * monicDirichletConv α β (f /ₘ ℓ) *
-          monicDirichletConv α β (g /ₘ ℓ)
-
-/-- **Möbius sum over the monic divisors of a polynomial over a finite field.** Let $F$ be a finite
-field with $q$ elements and let $\mu$ be the Möbius function of $F[T]$. For every monic
-$f \in F[T]$,
-
-$$\sum_{g \text{ monic},\ g \mid f} \frac{\mu(g)}{q^{\deg g}} =
-\prod_{P \text{ monic irreducible},\ P \mid f} \left(1 - \frac{1}{q^{\deg P}}\right).$$
-
-The right side is $\Phi(f) / q^{\deg f}$, where $\Phi$ is Euler's totient function on $F[T]$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 6
-(`integers-2026-A80-lem-6`); `Φ` as defined after Theorem 3. -/
-public theorem_wanted monic_sum_moebius_div_norm {F : Type*} [Field F] [Fintype F] {f : F[X]}
-    (hf : f.Monic) :
-    ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f},
-        (moebius g : ℝ) / (Fintype.card F : ℝ) ^ g.natDegree =
-      ∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
-        (1 - 1 / (Fintype.card F : ℝ) ^ P.natDegree)
-
-/-- **Degree-weighted Möbius sum over the monic divisors of a polynomial over a finite field.** Let
-$F$ be a finite field with $q$ elements and let $\mu$ be the Möbius function of $F[T]$. For every
-monic $f \in F[T]$,
-
-$$\sum_{g \text{ monic},\ g \mid f} \frac{\mu(g) \deg g}{q^{\deg g}} =
-\prod_{P \mid f} \left(1 - \frac{1}{q^{\deg P}}\right)
-\sum_{P \mid f} \frac{\deg P}{1 - q^{\deg P}},$$
-
-where in the product and in the sum $P$ runs over the monic irreducible divisors of $f$.
-
-The product is $\Phi(f) / q^{\deg f}$, where $\Phi$ is Euler's totient function on $F[T]$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 7
-(`integers-2026-A80-lem-7`); `Φ` as defined after Theorem 3. -/
-public theorem_wanted monic_sum_moebius_mul_natDegree_div_norm {F : Type*} [Field F] [Fintype F]
-    {f : F[X]} (hf : f.Monic) :
-    ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f},
-        (moebius g : ℝ) * g.natDegree / (Fintype.card F : ℝ) ^ g.natDegree =
-      (∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
-          (1 - 1 / (Fintype.card F : ℝ) ^ P.natDegree)) *
-        ∑ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
-          (P.natDegree : ℝ) / (1 - (Fintype.card F : ℝ) ^ P.natDegree)
-
 /-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
 field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
 constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural
@@ -248,32 +184,6 @@ public theorem monicDivisorCount_one_left {F : Type*} [Field F] {f : F[X]} (hf :
   funext i
   obtain rfl := Subsingleton.elim i 0
   simpa using hprod
-
-/-- **Shifted partial sums for completely multiplicative functions.** Let $F$ be a finite field
-and let $\alpha, \beta \colon F[T] \to \mathbb{C}$ be completely multiplicative, that is, monoid
-homomorphisms from the multiplicative monoid of $F[T]$ to $\mathbb{C}$. Write $\mu$ for the Möbius
-function of $F[T]$. For $f \in F[T]$, a natural number $n$ and an integer $k$, write
-$S_f[\alpha, \beta](n)$ and $D[\alpha, \beta](k)$ for the shifted partial sums and the partial
-sums of the Dirichlet convolution of $\alpha$ and $\beta$ over monic divisors, where
-$D[\alpha, \beta](k) = 0$ for $k < 0$. Then for every monic $f \in F[T]$ and every natural number
-$n$,
-$$S_f[\alpha, \beta](n) = \sum_{d \mid f} \alpha(d)\, \beta(f/d) \sum_{\ell \mid d} \mu(\ell)\,
-\beta(\ell)\, D[\alpha, \beta](n - \deg(f \ell)),$$
-where $d$ runs over the monic divisors of $f$, $\ell$ over the monic divisors of $d$, and
-$n - \deg(f \ell)$ is computed in the integers.
-
-The paper states this for every $f \in F[T]$, monic or not; its proof applies Lemma 2, which needs
-$f$ monic.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 3
-(`integers-2026-A80-lem-3`). -/
-public theorem_wanted monicConvShiftedSum_eq_of_completelyMultiplicative {F : Type*} [Field F]
-    [Finite F] (α β : F[X] →* ℂ) {f : F[X]} (hf : f.Monic) (n : ℕ) :
-    monicConvShiftedSum α β f n =
-      ∑ᶠ d ∈ {d : F[X] | d.Monic ∧ d ∣ f}, α d * β (f /ₘ d) *
-        ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ d},
-          (moebius ℓ : ℂ) * β ℓ * monicConvPartialSum α β ((n : ℤ) - (f * ℓ).natDegree)
 
 
 /-- **Divisor-count bound over $\kappa$-th powers of monic polynomials.** Let $F$ be a finite

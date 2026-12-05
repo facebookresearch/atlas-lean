@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/PartialTotalStepHomology.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "cacad24440e71879963cb6322fa6581437e5e64b5fdb3648579b93851067dbde", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "dd834f2d662cb0af3facf915a63bad335b7dc9adfefe575badc55eb106c8b4f0"}
+  ]
+}
