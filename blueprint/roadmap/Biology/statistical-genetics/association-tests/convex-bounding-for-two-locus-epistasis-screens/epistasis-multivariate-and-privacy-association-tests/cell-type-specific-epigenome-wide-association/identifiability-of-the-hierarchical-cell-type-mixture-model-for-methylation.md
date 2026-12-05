@@ -18,17 +18,17 @@ $$\operatorname{rank}\big(J_1 \odot P^{\mathsf T},\ J_{x_1}\odot P^{\mathsf T},\
 
 Then the model is identifiable: $L(\Theta \mid O) = L(\tilde\Theta \mid O)$ for all $O$ implies $\Theta = \tilde\Theta$.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 Equality of the likelihoods for all data forces equality of every marginal normal law of $O_{ji}$, hence of its mean and variance for every $(i,j)$. At an anchor site $r_k$ the mean is exactly $p_{ki}$, so condition (a) pins down every composition vector $P_i$; this removes the rotation ambiguity that makes plain non-negative matrix factorization $O = \mu P$ non-identifiable (with constant compositions, $u_1 p_1 + u_2 p_2$ can be rewritten as $(u_1 + p_2 C)p_1 + (u_2 - p_1 C)p_2$). With $P$ known, the means at each site are linear in $(\mu_j, B_1(j),\dots,B_q(j))$ through the design matrix in the first rank condition, and the variances are linear in $(\sigma^2_{\epsilon j}, \sigma^2_{j1},\dots,\sigma^2_{jK})$ through the squared-composition matrix in the second, so full column rank makes both solutions unique. The second condition formalizes the requirement that cellular compositions vary enough across samples.
+
+Statement prerequisites:
+
+Its statement uses only the notions recalled above.
+
+Proof prerequisites:
+
+Its proof consists of the steps listed under Expansion.
 
 ## Sources
 
