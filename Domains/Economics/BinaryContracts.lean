@@ -20,10 +20,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Linear contracts with binary outcomes
 
-With rewards `0` and `r ≥ 0`, every nonnegative wage schedule, evaluated at any weak
-best response, is weakly dominated by a share of reward in `[0, 1]` evaluated at a
-principal-favorable best response. A bounded share attains the unrestricted optimum
-on a finite nonempty action space. Three outcomes can separate the two classes:
+Suppose there are finitely many actions and exactly two observable outcomes. Failure (outcome `0`)
+has reward zero, and success (outcome `1`) has nonnegative reward. Given a nonnegative wage and
+any weak best response to it, some share in `[0, 1]` earns at least as much for the principal at
+a favorable best response.
+If the action set is nonempty, one share attains the optimum over all nonnegative wages.
+Three outcomes can separate the two classes:
 observably different signals with the same reward can be paid differently by a wage
 schedule but not by a share of reward.
 
@@ -53,20 +55,22 @@ theorem payment_linearWage {A O : Type*} [Fintype O] (M : Model A O) (α : ℝ) 
   simp only [Model.payment, expectedUtility, linearWage, Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ => by ring
 
-/-- In a binary model, the wage spread is multiplied by the probability of success. -/
+/-- With exactly two observable outcomes, outcome `0` denoting failure and `1` success, the
+expected wage at action `a` equals `w 0 + p * (w 1 - w 0)`, where `p` is its success probability. -/
 theorem payment_fin_two {A : Type*} (M : Model A (Fin 2)) (w : Fin 2 → ℝ) (a : A) :
     M.payment w a = w 0 + (M.law a).weights 1 * (w 1 - w 0) := by
   rw [Model.payment, expectedUtility, Fin.sum_univ_two]
   have h := (M.law a).total_fin_two
   nlinarith only [congrArg (fun x : ℝ => w 0 * x) h]
 
-/-- With rewards `0` and `r ≥ 0`, a bounded linear share weakly improves on any
-limited-liability contract at any of its weak best responses. The new response uses
-principal-favorable tie-breaking. No participation premise is needed for the comparison;
-a zero-cost action makes both contracts individually rational at outside utility zero.
+/-- Suppose there are finitely many actions and exactly two observable outcomes: failure (`0`)
+with reward zero and success (`1`) with nonnegative reward. For every limited-liability wage and
+every weak best response to it, some share in `[0, 1]` earns at least as much profit at a
+principal-favorable best response to that share. Neither participation nor a zero-cost action is
+assumed.
 
 Source: *Combinatorial Contracts*, Observation 2.1 and Appendix A; *Algorithmic Contract
-Theory: A Survey*, Proposition 3.9. -/
+Theory: A Survey*, Proposition 3.9 and its proof. -/
 theorem exists_linear_dominating {A : Type*} [Finite A] (M : Model A (Fin 2))
     (h₀ : M.reward 0 = 0) (hr : 0 ≤ M.reward 1) {w : Fin 2 → ℝ} {a : A}
     (hw : Model.LimitedLiability w) (ha : M.BestResponse w a) :
@@ -123,16 +127,15 @@ theorem exists_linear_dominating {A : Type*} [Finite A] (M : Model A (Fin 2))
   simp only [Model.profit, wage, newWage]
   linarith only [hw 0]
 
-/-- On a finite nonempty action space, one bounded share and one favorable response
-jointly maximize profit over bounded shares and all their weak best responses.
-
-The proof takes a maximum over the continuous profit images of the closed IC sets,
-not over the graph of the tie-breaking rule. It does not require enumerating thresholds. -/
+/-- With finite outcomes and a finite nonempty action set, some share in `[0, 1]` and a
+principal-favorable response to it earn at least as much profit as any share in `[0, 1]` paired
+with any of its weak best responses. -/
 theorem exists_optimal_bounded_share {A O : Type*} [Finite A] [Nonempty A] [Fintype O]
     (M : Model A O) :
     ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ a, M.Selected (linearWage M α) a ∧
       ∀ β ∈ Set.Icc (0 : ℝ) 1, ∀ b, M.BestResponse (linearWage M β) b →
         M.profit (linearWage M β) b ≤ M.profit (linearWage M α) a := by
+  -- Each action's IC set is closed. Maximize over their profit images, not over a tie rule.
   let u (a : A) (α : ℝ) := M.agentUtility (linearWage M α) a
   let v (a : A) (α : ℝ) := M.profit (linearWage M α) a
   have hu (a : A) : Continuous (u a) := by
@@ -162,8 +165,11 @@ theorem exists_optimal_bounded_share {A O : Type*} [Finite A] [Nonempty A] [Fint
     hmax (Set.mem_iUnion.mpr ⟨b, β, (mem_feasible b β).mpr ⟨hβ, hb⟩, rfl⟩)
   exact ⟨α, hαI, a, ⟨ha, hle α hαI⟩, hle⟩
 
-/-- A bounded linear share attains the optimum over all nonnegative wage schedules
-in the binary model with one zero reward and one nonnegative reward.
+/-- Suppose there is a finite nonempty action set and exactly two observable outcomes:
+failure (outcome `0`) with reward zero and success (outcome `1`) with nonnegative reward.
+Some share in `[0, 1]` satisfies limited liability and,
+at a principal-favorable best response, earns at least the profit of every nonnegative wage
+schedule at every weak best response to it.
 
 Source: *Algorithmic Contract Theory: A Survey*, Proposition 3.9. -/
 theorem exists_optimal_linear_contract {A : Type*} [Finite A] [Nonempty A]
@@ -183,8 +189,9 @@ theorem exists_optimal_linear_contract {A : Type*} [Finite A] [Nonempty A]
   obtain ⟨β, hβ, c, hc, hle⟩ := exists_linear_dominating M h₀ hr hw hb
   exact hle.trans (hmax β hβ c hc.1)
 
-/-- The cheap action gives reward one with probability `1/2` via the second success signal;
-the costly action gives reward one surely via the first. The costly action costs `1/4`. -/
+/-- The cheap action costs zero and gives failure (outcome `0`) or the second success signal
+(outcome `2`) with probability `1/2` each. The costly action costs `1/4` and gives the first
+success signal (outcome `1`) surely. Failure pays the principal zero and either success pays one. -/
 noncomputable def signalModel : Model Bool (Fin 3) where
   law a :=
     let p : Fin 3 → ℝ := if a then ![0, 1, 0] else ![1 / 2, 0, 1 / 2]
@@ -236,8 +243,9 @@ theorem signal_linear_profit_le {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) {a
     rw [Model.profit, payment_linearWage, signal_gross.2]
     linarith only [hic]
 
-/-- The selective bonus is feasible, selects the costly action, and yields `3/4`,
-strictly above the `1/2` upper bound for every bounded linear share. -/
+/-- The selective bonus satisfies limited liability and favorably selects the costly action.
+Its profit is `3/4`, strictly greater than the profit of every share in `[0, 1]` at any weak
+best response. The numerical upper bound of `1/2` for those shares is `signal_linear_profit_le`. -/
 theorem signal_profit_gap :
     Model.LimitedLiability signalBonus ∧ signalModel.Selected signalBonus true ∧
       signalModel.profit signalBonus true = 3 / 4 ∧
@@ -270,7 +278,9 @@ theorem signal_profit_gap :
     rw [hprofit]
     exact (signal_linear_profit_le hα ha).trans_lt (by norm_num)
 
-/-- The selective bonus also attains the unrestricted optimum in the signal example. -/
+/-- In the signal example, no limited-liability wage at any weak best response earns more
+than the selective bonus at the costly action. Its feasibility, favorable selection, and profit
+of `3/4` are established in `signal_profit_gap`. -/
 theorem signal_profit_le {w : Fin 3 → ℝ} (hw : Model.LimitedLiability w) {a : Bool}
     (ha : signalModel.BestResponse w a) :
     signalModel.profit w a ≤ signalModel.profit signalBonus true := by

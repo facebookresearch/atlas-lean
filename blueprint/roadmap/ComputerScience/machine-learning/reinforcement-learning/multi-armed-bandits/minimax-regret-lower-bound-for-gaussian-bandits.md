@@ -20,6 +20,7 @@ This node states a precise result. A good expansion adds a page for the pending 
 
 - [Divergence decomposition for stochastic bandits](divergence-decomposition-for-stochastic-bandits.md)
 - [Regret decomposition for stochastic bandits](regret-decomposition-for-stochastic-bandits.md)
+- [Kullback–Leibler divergence between real Gaussians](../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/kullback-leibler-divergence-between-real-gaussia/kl-div-gaussian-real.md)
 
 ## Related topics
 

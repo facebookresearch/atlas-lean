@@ -217,12 +217,13 @@ example : Model.LimitedLiability (![0, 3 / 4, 0] : Fin 3 → ℝ) ∧
     simp only [Model.agentUtility, payment_linearWage] at hic
     norm_num [Model.payment, expectedUtility, equalMeanModel, Fin.sum_univ_three] at hic
 
--- The signal-gap model has a zero-cost alternative even though outcomes 1 and 2 pay the
--- principal equally. The respective optimal profits are `3/4` and `1/2`.
+-- The two success signals pay the principal equally. The selective wage pays only on signal 1
+-- and earns 3/4 at the costly action; signal_profit_gap establishes favorable selection.
 example : signalModel.reward 1 = signalModel.reward 2 ∧ signalBonus 2 = 0 ∧
     signalModel.profit signalBonus true = 3 / 4 := by
   exact ⟨rfl, rfl, signal_profit_gap.2.2.1⟩
 
+-- Zero share attains 1/2; signal_linear_profit_le gives the upper bound for every bounded share.
 example : signalModel.Selected (linearWage signalModel 0) false ∧
     signalModel.profit (linearWage signalModel 0) false = 1 / 2 := by
   constructor
@@ -245,5 +246,15 @@ example : signalModel.StrictlyImplements ![0, 3 / 8, 0] true ∧
         Fin.sum_univ_three]
     · contradiction
   · norm_num [Model.profit, Model.payment, expectedUtility, signalModel, Fin.sum_univ_three]
+
+-- Without limited liability or a participation constraint, a negative constant wage beats 3/4.
+example : ¬ Model.LimitedLiability (fun _ : Fin 3 => (-1 : ℝ)) ∧
+    signalModel.BestResponse (fun _ => -1) false ∧
+    signalModel.profit (fun _ => -1) false = 3 / 2 := by
+  refine ⟨fun h => (by norm_num : ¬ (0 : ℝ) ≤ -1) (h 0), ?_, ?_⟩
+  · intro a
+    cases a <;> norm_num [Model.agentUtility, Model.payment_const, signalModel]
+  · rw [Model.profit, Model.payment_const]
+    norm_num [Model.payment, expectedUtility, signalModel, Fin.sum_univ_three]
 
 end DomainsTest.Economics.BinaryContracts
