@@ -153,7 +153,7 @@ private theorem raw_acyclic : raw.Acyclic := by
         intro x _
         have hzero := support j (by omega)
         letI : Subsingleton (raw.X j) := ModuleCat.isZero_iff_subsingleton.mp hzero
-        exact ⟨0, Subsingleton.elim _ _⟩
+        exact ⟨0, Subsingleton.elim (α := raw.X j) _ _⟩
 
 private abbrev K : CochainComplex.Bounded E :=
   CochainComplex.Bounded.of E raw (-1) 1 support
@@ -205,7 +205,7 @@ private theorem projection_lower_positive : projection.f 0 ≫ lowerIso.inv = sn
   calc
     projection.f 0 ≫ lowerIso.inv = (raw.d 0 1 ≫ lowerIso.hom) ≫ lowerIso.inv := by
       rw [CochainComplex.Bounded.TruncationAt.topDiskProjection_f_lower]
-    _ = raw.d 0 1 := by
+    _ = (raw.d 0 1 : P ⟶ N) := by
       simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
     _ = snd := d_zero_one
 
@@ -248,7 +248,7 @@ private abbrev truncation :=
 
 private theorem inl_projection_zero : inl ≫ projection.f 0 = 0 := by
   apply (cancel_mono lowerIso.inv).1
-  erw [Category.assoc, projection_lower_positive, inl_snd_zero, zero_comp]
+  erw [Category.assoc, projection_lower_positive, inl_snd_zero, zero_comp]; rfl
 
 private theorem truncation_cycle_nonzero : ¬ IsZero (truncation.X 0) := by
   let hLimit := CochainComplex.Bounded.TruncationAt.topTruncationTermIsLimit
