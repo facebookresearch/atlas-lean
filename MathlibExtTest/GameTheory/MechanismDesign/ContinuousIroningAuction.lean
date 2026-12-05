@@ -58,7 +58,7 @@ example :
     norm_num [scoreAlloc, scoreWinAlloc, IsScoreWinner, ironedScore, clampValue,
       Fin.forall_fin_two]
 
-/-- **Optimality on the example.** For two uniform bidders, every feasible Bayesian
+/-- **Optimality on the example.** For two independent uniform bidders, every feasible Bayesian
 incentive-compatible, interim individually rational mechanism with integrable payments earns at
 most the ironed auction. -/
 example {p x : (Fin 2 → ℝ) → Fin 2 → ℝ}
@@ -74,8 +74,8 @@ example {p x : (Fin 2 → ℝ) → Fin 2 → ℝ}
 The density is `2` on `[0, 7/24]`, falls linearly to `1/2` on `[7/24, 3/8]`, and is `1/2` on
 `[3/8, 1]`. It is continuous and positive, but its virtual value falls from `1/12` to `-1/4`
 across the kink, so the regular virtual-score rule is not monotone and no payment makes it
-incentive compatible. The ironed value `min (2t - 1/2) 0 + max (2t - 1) 0` pools `[1/4, 1/2]`,
-where the tail inequality is strict, and the ironed auction is optimal. -/
+incentive compatible. The ironed value `min (2t - 1/2) 0 + max (2t - 1) 0` pools `[1/4, 1/2]`;
+the tail inequality is strict exactly on `(1/4, 1/2)`, and the ironed auction is optimal. -/
 
 -- Affine integrands on open intervals suffice: changing an endpoint does not affect the integral.
 private theorem affineIntegral {g : ℝ → ℝ} {a b m c : ℝ} (hab : a ≤ b)
@@ -150,7 +150,9 @@ theorem kinkTotal : ∫ t in (0 : ℝ)..1, kinkDensity t = 1 := by
   rw [kinkCDF zero_le_one]
   norm_num
 
-/-- The tail integral of the virtual value is the revenue of posting the price `v`. -/
+/-- The tail integral of the virtual value, as an identity for every real `v`. For `v ∈ [0, 1]`
+its right-hand side is the revenue of posting the price `v`; outside the support it is not
+(`virtualTail_kink_two`). -/
 theorem virtualTail_kink (v : ℝ) :
     virtualTail kinkDensity (virtualValue kinkDensity 0 1 kinkTotal) v 1 =
       v * (1 - ∫ s in (0 : ℝ)..v, kinkDensity s) := by
@@ -174,6 +176,13 @@ theorem virtualTail_kink (v : ℝ) :
   have h1 : F 1 = 1 := kinkTotal
   simp only [h1]
   ring
+
+/-- **Control: outside the support.** At `v = 2` the right-hand side of `virtualTail_kink` is
+`-1`, while posting the price `2` sells nothing and earns `0`. -/
+theorem virtualTail_kink_two :
+    virtualTail kinkDensity (virtualValue kinkDensity 0 1 kinkTotal) 2 1 = -1 := by
+  rw [virtualTail_kink, kinkCDF (by norm_num)]
+  norm_num
 
 /-- The pooled value, as in the step example. -/
 noncomputable def kinkIroned (t : ℝ) : ℝ := min (2 * t - 1 / 2) 0 + max (2 * t - 1) 0

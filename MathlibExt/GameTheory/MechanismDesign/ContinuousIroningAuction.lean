@@ -20,13 +20,13 @@ Bidders have independent values; bidder `i`'s value has a continuous positive no
 density `f i` on `[0, h i]`, and `bar i` is an ironed virtual value of it
 (`IsIronedVirtualValue`). No regularity is assumed.
 
-* For every feasible Bayesian incentive-compatible mechanism, each bidder's expected virtual
-  surplus `E[φᵢ(tᵢ) pᵢ(t)]` is at most its expected ironed virtual surplus
-  `E[barᵢ(tᵢ) pᵢ(t)]` (`integral_virtualValue_mul_le_ironed`).
+* Under the product of the value laws, for every feasible Bayesian incentive-compatible
+  mechanism, each bidder's expected virtual surplus `E[φᵢ(tᵢ) pᵢ(t)]` is at most its expected
+  ironed virtual surplus `E[barᵢ(tᵢ) pᵢ(t)]` (`integral_virtualValue_mul_le_ironed`).
 * The *ironed auction* is the score auction of `SingleItemOptimalAuction` with the scores
   `barᵢ` of the clamped reports: the highest positive ironed virtual value wins, ties go to the
-  lowest index, and the winner pays Myerson's payment. Its allocation depends on a report only
-  through its ironed value, so it is constant where the ironed value is, and its expected
+  lowest bidder index, and the winner pays Myerson's payment. Its allocation depends on a report
+  only through its ironed value, so it is constant where the ironed value is, and its expected
   revenue equals its expected ironed virtual surplus (`integral_sum_ironedPay_eq`).
 * It earns at least as much as every feasible Bayesian incentive-compatible, interim
   individually rational mechanism with integrable payments
@@ -41,7 +41,7 @@ The ironed virtual values are given, not constructed.
   (`IsIronedVirtualValue`), and `integral_sum_pay_le_ironedPay` is the Theorem of §6 (p. 69),
   proved as there by the integration by parts (6.9), pointwise maximization (6.11), the ironing
   inequality (6.12) and the pooling equality (6.13). Myerson splits ties uniformly; the score
-  auction here breaks them toward the lowest index.
+  auction here breaks them toward the lowest bidder index.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction
@@ -91,48 +91,15 @@ theorem abs_ironedScore_le (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 
 
 /-! ### Marginalization
 
-The marginalization lemmas of `VirtualWelfare` are private to that module; these are their
+The measure-preserving update `measurePreserving_update_pi` of `VirtualWelfare` is public and
+reused here; its two integral consequences are private to that module, and these are their
 analogues for the value laws on `[0, h i]`. -/
-
-private theorem measurePreserving_update_pi'
-    (ν : Fin n → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : Fin n) :
-    MeasurePreserving (fun p : (Fin n → ℝ) × ℝ => update p.1 i p.2)
-      ((Measure.pi ν).prod (ν i)) (Measure.pi ν) := by
-  have hMeas : Measurable (fun p : (Fin n → ℝ) × ℝ => update p.1 i p.2) := measurable_update'
-  refine ⟨hMeas, ?_⟩
-  symm
-  apply Measure.pi_eq
-  intro s hs
-  rw [Measure.map_apply hMeas (MeasurableSet.univ_pi hs)]
-  have hpre : (fun p : (Fin n → ℝ) × ℝ => update p.1 i p.2) ⁻¹' (pi univ s)
-      = pi univ (update s i univ) ×ˢ s i := by
-    ext p
-    simp only [mem_preimage, mem_prod, mem_pi, mem_univ]
-    constructor
-    · intro hp
-      refine ⟨fun j _ => ?_, by simpa [update] using hp i trivial⟩
-      by_cases hj : j = i
-      · simp [update, hj]
-      · simpa [update, hj] using hp j trivial
-    · rintro ⟨h1, h2⟩ j _
-      by_cases hj : j = i
-      · rw [hj]
-        simpa [update] using h2
-      · simpa [update, hj] using h1 j trivial
-  rw [hpre, Measure.prod_prod, Measure.pi_pi]
-  have hprod : (∏ j, ν j (update s i univ j)) = ∏ j ∈ Finset.univ.erase i, ν j (s j) := by
-    rw [← Finset.prod_erase_mul _ _ (a := i) (Finset.mem_univ i)]
-    rw [show update s i univ i = univ by simp [update], measure_univ, mul_one]
-    exact Finset.prod_congr rfl fun j hj => by
-      rw [update_of_ne (Finset.ne_of_mem_erase hj)]
-  rw [hprod]
-  exact Finset.prod_erase_mul _ _ (Finset.mem_univ i)
 
 private theorem integral_eq_integral_integral_update'
     (ν : Fin n → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)] (i : Fin n)
     {g : (Fin n → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
     ∫ t, g t ∂(Measure.pi ν) = ∫ s, (∫ t, g (update t i s) ∂(Measure.pi ν)) ∂(ν i) := by
-  have hmp := measurePreserving_update_pi' ν i
+  have hmp := measurePreserving_update_pi ν i
   have hF : Integrable (fun p : (Fin n → ℝ) × ℝ => g (update p.1 i p.2))
       ((Measure.pi ν).prod (ν i)) := hmp.integrable_comp_of_integrable hg
   have hfm : AEStronglyMeasurable g
@@ -159,7 +126,8 @@ private theorem integral_valueLaw_eq_interval' (i : Fin n) (hh : 0 < h i)
   rw [integral_congr_ae hae, integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hh.le]
 
 /-- **Marginal form of an own-value-weighted allocation.** Under the product of the value laws,
-`E[g(tᵢ) pᵢ(t)] = ∫₀^{hᵢ} g Qᵢ fᵢ`, where `Qᵢ` is bidder `i`'s interim allocation. -/
+if `g(tᵢ) pᵢ(t)` is integrable then `E[g(tᵢ) pᵢ(t)] = ∫₀^{hᵢ} g Qᵢ fᵢ`, where `Qᵢ` is bidder
+`i`'s interim allocation. -/
 theorem integral_mul_eq_interval (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1' : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) {p : (Fin n → ℝ) → Fin n → ℝ} (i : Fin n)
@@ -184,7 +152,8 @@ variable (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
   (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
 
 include hh hfc hfpos in
-/-- The virtual value weighted by a measurable `[0, 1]`-valued allocation is integrable. -/
+/-- Under the product of the value laws, the virtual value weighted by a measurable
+`[0, 1]`-valued allocation is integrable. -/
 theorem integrable_virtualValue_mul {p : (Fin n → ℝ) → Fin n → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : Fin n) :
     Integrable (fun t => virtualValue (f i) 0 (h i) (hf1 i) (t i) * p t i)
@@ -206,8 +175,8 @@ theorem integrable_virtualValue_mul {p : (Fin n → ℝ) → Fin n → ℝ}
   rw [score_of_mem i ht]
 
 include hh hfc hfpos in
-/-- The ironed virtual value weighted by a measurable `[0, 1]`-valued allocation is
-integrable. -/
+/-- Under the product of the value laws, an ironed virtual value weighted by a measurable
+`[0, 1]`-valued allocation is integrable. -/
 theorem integrable_ironed_mul (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 i) (bar i))
     {p : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (i : Fin n) :
@@ -230,9 +199,12 @@ theorem integrable_ironed_mul (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (h
   rw [ironedScore_of_mem i ht]
 
 include hh hfc hfpos in
-/-- **Ironing inequality for several bidders.** For a measurable `[0, 1]`-valued allocation
-whose interim allocation is incentive compatible (hence nondecreasing) on `[0, h i]`, bidder
-`i`'s expected virtual surplus is at most its expected ironed virtual surplus. -/
+/-- **Ironing inequality for several bidders.** Under the product of the bidders' continuous
+positive value densities on `[0, h i]`, with an ironed virtual value `bar i` for each bidder: for a
+measurable `[0, 1]`-valued allocation whose interim allocation is incentive compatible (hence
+nondecreasing) on `[0, h i]`, bidder `i`'s expected virtual surplus is at most its expected ironed
+virtual surplus. Independence identifies each expectation with an integral of the interim
+allocation. -/
 theorem integral_virtualValue_mul_le_ironed
     (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 i) (bar i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -250,8 +222,11 @@ theorem integral_virtualValue_mul_le_ironed
 /-! ### The ironed auction -/
 
 include hh hfc hfpos in
-/-- **Revenue of the ironed auction.** It equals the expected ironed virtual surplus of its
-allocation. -/
+/-- **Revenue of the ironed auction.** Under the product of the bidders' continuous positive value
+densities on `[0, h i]`, with an ironed virtual value `bar i` for each bidder, the ironed auction's
+expected revenue equals the expected ironed virtual surplus of its allocation. Independence is
+needed: for two bidders with the same uniform value the expected revenue is `3/8` but the
+expected ironed virtual surplus is `1/4`. -/
 theorem integral_sum_ironedPay_eq (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 i) (bar i)) :
     ∫ t, ∑ i, scorePay (ironedScore h bar) t i ∂(Measure.pi (valueLaw f (fun _ => 0) h)) =
       ∫ t, ∑ i, bar i (t i) * scoreAlloc (ironedScore h bar) t i
@@ -283,9 +258,10 @@ theorem integral_sum_ironedPay_eq (hbar : ∀ i, IsIronedVirtualValue (f i) (h i
   · simp only [update_of_ne hj]
 
 include hh hfc hfpos in
-/-- **Admissibility of the ironed auction.** The ironed score auction belongs to the benchmark
-class: it is feasible, Bayesian incentive compatible and interim individually rational, with
-integrable payments. -/
+/-- **Admissibility of the ironed auction.** For ironed virtual values `bar`, the ironed score
+auction belongs to the benchmark class `IsFeasibleBICIR`: it is measurable, feasible, Bayesian
+incentive compatible and interim individually rational under the product of the value laws, and
+its payments are integrable both jointly and with any own report in `[0, h i]` fixed. -/
 theorem isFeasibleBICIR_ironedAuction
     (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 i) (bar i)) :
     IsFeasibleBICIR f h (scoreAlloc (ironedScore h bar)) (scorePay (ironedScore h bar)) :=
@@ -295,8 +271,9 @@ theorem isFeasibleBICIR_ironedAuction
 include hh hfc hfpos in
 /-- **Optimality of the ironed auction** (Myerson 1981, §6). For independent values with
 continuous positive densities and ironed virtual values `bar`, the ironed auction earns at least
-as much expected revenue as every feasible Bayesian incentive-compatible, interim individually
-rational mechanism with integrable payments under the same product law. -/
+as much expected revenue as every mechanism in `IsFeasibleBICIR`: measurable, feasible, Bayesian
+incentive compatible and interim individually rational under the same product law, with
+payments integrable both jointly and with any own report in `[0, h i]` fixed. -/
 theorem integral_sum_pay_le_ironedPay
     (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 i) (bar i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hadm : IsFeasibleBICIR f h p x) :
