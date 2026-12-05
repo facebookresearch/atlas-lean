@@ -151,8 +151,9 @@ theorem_wanted psi_le_quadratic (j jbar a : ℝ) (hjbar : jbar ≠ 0) (ha : 0 < 
     psi j jbar a ≤ (j - jbar) ^ 2 / (4 * jbar ^ 2) * (2 * jbar * Real.arsinh (jbar / a))
 
 /-- **Edge entropy production** (Gingrich et al. 2016, after Eq. (12)). In the setting
-`Setting r π` (an ergodic chain and its stationary law `π`), on every edge of positive rate,
-`r(y, z) > 0`, the stationary current and the force satisfy
+`Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary current on every
+edge of positive rate), on every edge of positive rate, `r(y, z) > 0`, the stationary current and
+the force satisfy
 `j^π(y, z) F(y, z) = 2 j^π(y, z) arsinh (j^π(y, z) / a^π(y, z))`: the source's
 `σ^π = 2 j^π arcsinh (j^π / a^π)` for the steady state. `Setting` gives `r(z, y) > 0`
 (`r_symm_pos`) and `π(y), π(z) > 0` (`π_pos`).
@@ -180,8 +181,9 @@ theorem_wanted currentRate_le (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ)
       (meanCurrent r π e.1 e.2 * force r π e.1 e.2) / (4 * meanCurrent r π e.1 e.2 ^ 2))
 
 /-- **Dissipation bounds every generalized current** (Gingrich et al. 2016, Eqs. (4)–(5)). In
-the setting `Setting r π` (an ergodic chain and its stationary law `π`, as in `currentRate_le`),
-for every weight `d` with `j_d^π = ∑_{y<z} d(y, z) j^π(y, z) ≠ 0` and every real `x`,
+the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
+current on every edge of positive rate, as in `currentRate_le`), for every weight `d` with
+`j_d^π = ∑_{y<z} d(y, z) j^π(y, z) ≠ 0` and every real `x`,
 `I(j_d = x) ≤ (x - j_d^π)² Σ^π / (4 (j_d^π)²)` in `[0, ∞]` (the right side is a nonnegative real
 number; in particular every `x` is feasible and `I(j_d = x)` is finite). Eq. (5) is the case
 `d = F`.
@@ -193,8 +195,9 @@ theorem_wanted generalizedRate_le (r : Fin N → Fin N → ℝ) (π : Fin N → 
       entropyRate r π / (4 * generalizedCurrent r d (meanCurrent r π) ^ 2))
 
 /-- **Thermodynamic uncertainty relation, curvature form** (Gingrich et al. 2016, Eq. (8)). In
-the setting `Setting r π` (an ergodic chain and its stationary law `π`), let `d` be a weight with
-`j_d^π ≠ 0` (so every `x` is feasible and the rate `I(j_d = x)` is finite; the real-valued rate
+the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
+current on every edge of positive rate), let `d` be a weight with `j_d^π ≠ 0` (so every `x` is
+feasible and the rate `I(j_d = x)` is finite; the real-valued rate
 function is `x ↦ (I(j_d = x)).toReal`), and suppose
 this real rate function is differentiable near `j_d^π` and its derivative has derivative
 `c = I''(j_d^π) > 0` at `j_d^π`. Then the reciprocal curvature satisfies

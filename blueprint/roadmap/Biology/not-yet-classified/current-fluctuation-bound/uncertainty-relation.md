@@ -1,8 +1,9 @@
 # Thermodynamic uncertainty relation, curvature form
 
 **Thermodynamic uncertainty relation, curvature form** (Gingrich et al. 2016, Eq. (8)). In
-the setting `Setting r π` (an ergodic chain and its stationary law `π`), let `d` be a weight with
-`j_d^π ≠ 0` (so every `x` is feasible and the rate `I(j_d = x)` is finite; the real-valued rate
+the setting `Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary
+current on every edge of positive rate), let `d` be a weight with `j_d^π ≠ 0` (so every `x` is
+feasible and the rate `I(j_d = x)` is finite; the real-valued rate
 function is `x ↦ (I(j_d = x)).toReal`), and suppose
 this real rate function is differentiable near `j_d^π` and its derivative has derivative
 `c = I''(j_d^π) > 0` at `j_d^π`. Then the reciprocal curvature satisfies
