@@ -10,6 +10,8 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.WindingColoring
 
 import Lean.Elab.Tactic.Omega
+-- Provides `FinVec.etaExpand_eq`, used to write a site `x` as `![x 0, x 1]`.
+import Mathlib.Data.Fin.Tuple.Reflection
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring.RingNF
@@ -305,42 +307,30 @@ theorem jce_phi_compat (hres : jce_HorizStepResidue) (E : Finset (Sym2 (Site 2))
   rw [hypercubicLattice_adj, Fin.sum_univ_two] at hab'
   set a0 := a 0 with ha0; set a1 := a 1 with ha1
   set b0 := b 0 with hb0; set b1 := b 1 with hb1
-  have ha : a = ![a0, a1] := by funext i; fin_cases i <;> rfl
-  have hb : b = ![b0, b1] := by funext i; fin_cases i <;> rfl
+  have ha : a = ![a0, a1] := (FinVec.etaExpand_eq a).symm
+  have hb : b = ![b0, b1] := (FinVec.etaExpand_eq b).symm
   rw [Finset.mem_coe]
   rw [ha, hb]
   clear_value a0 a1 b0 b1
   clear ha hb ha0 ha1 hb0 hb1 hab
   by_cases hc0 : a0 = b0
   · subst hc0
+    rw [whc_shared_hstep]
     have hc1 : a1 = b1 + 1 ∨ b1 = a1 + 1 := by omega
     rcases hc1 with h | h
     · subst h
-      have key := jce_phi_topStep E a0 b1
-      rw [show sharedPrimalEdge ![a0, b1 + 1] ![a0, b1] = s(![a0, b1 + 1], ![a0 + 1, b1 + 1]) by
-        rw [show (![a0, b1] : Site 2) = ![a0, (b1 + 1) - 1] by norm_num, sharedPrimalEdge_bottom]
-        unfold faceCorner00 faceCorner10; norm_num]
-      rw [key]; tauto
+      rw [max_eq_left (by omega), jce_phi_topStep E a0 b1]; tauto
     · subst h
-      have key := jce_phi_topStep E a0 a1
-      rw [show sharedPrimalEdge ![a0, a1] ![a0, a1 + 1] = s(![a0, a1 + 1], ![a0 + 1, a1 + 1]) by
-        rw [sharedPrimalEdge_top]; unfold faceCorner01 faceCorner11; norm_num]
-      rw [key]
+      rw [max_eq_right (by omega), jce_phi_topStep E a0 a1]
   · have hc1 : a1 = b1 := by omega
     subst hc1
+    rw [whc_shared_vstep a0 b0 a1 hc0]
     have hc0' : a0 = b0 + 1 ∨ b0 = a0 + 1 := by omega
     rcases hc0' with h | h
     · subst h
-      have key := hres E hcc b0 a1
-      rw [show sharedPrimalEdge ![b0 + 1, a1] ![b0, a1] = s(![b0 + 1, a1], ![b0 + 1, a1 + 1]) by
-        rw [show (![b0, a1] : Site 2) = ![(b0 + 1) - 1, a1] by norm_num, sharedPrimalEdge_left]
-        unfold faceCorner00 faceCorner01; norm_num]
-      rw [key]; tauto
+      rw [max_eq_left (by omega), hres E hcc b0 a1]; tauto
     · subst h
-      have key := hres E hcc a0 a1
-      rw [show sharedPrimalEdge ![a0, a1] ![a0 + 1, a1] = s(![a0 + 1, a1], ![a0 + 1, a1 + 1]) by
-        rw [sharedPrimalEdge_right]; unfold faceCorner10 faceCorner11; norm_num]
-      rw [key]
+      rw [max_eq_right (by omega), hres E hcc a0 a1]
 
 /-- The flip relation of `E`: the primal edge between the faces `a` and `b` is in `E`. -/
 def jce_edgeFlip (E : Finset (Sym2 (Site 2))) (a b : Site 2) : Prop :=
@@ -373,10 +363,10 @@ theorem jce_sharedPrimalEdge_inj {a b c d : Site 2} (hab : (hypercubicLattice 2)
     · rfl
     · exact sharedPrimalEdge_comm_of_adj hab
   · intro h
-    have ha : a = ![a 0, a 1] := by funext i; fin_cases i <;> rfl
-    have hb : b = ![b 0, b 1] := by funext i; fin_cases i <;> rfl
-    have hc : c = ![c 0, c 1] := by funext i; fin_cases i <;> rfl
-    have hd : d = ![d 0, d 1] := by funext i; fin_cases i <;> rfl
+    have ha : a = ![a 0, a 1] := (FinVec.etaExpand_eq a).symm
+    have hb : b = ![b 0, b 1] := (FinVec.etaExpand_eq b).symm
+    have hc : c = ![c 0, c 1] := (FinVec.etaExpand_eq c).symm
+    have hd : d = ![d 0, d 1] := (FinVec.etaExpand_eq d).symm
     have hab' := hab; have hcd' := hcd
     rw [hypercubicLattice_adj, Fin.sum_univ_two] at hab' hcd'
     rw [ha, hb, hc, hd] at h ⊢

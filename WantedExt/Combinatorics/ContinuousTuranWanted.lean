@@ -338,17 +338,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
 
-/-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
-whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be
-the set obtained by deleting the last coordinate of each point of $P$. Then for every real number
-$n$, $\mathrm{opx}(n, P, d + 1) = n \cdot \mathrm{opx}(n, \mathrm{Pr}(P), d)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.6
-(`integers-2024-A1-prop-5-6`). -/
-public theorem_wanted opxD_eq_mul_opxD_init {d : ℕ} (n : ℝ) {P : Set (Fin (d + 1) → ℝ)}
-    (hP : ∃ z, ∀ p ∈ P, p (Fin.last d) = z) :
-    opxD (d + 1) n P = n * opxD d n (Fin.init '' P)
-
 /-- **Rational points of an embedded open planar set.** Let $m$ be a natural number and let
 $P \subseteq \mathbb{R}^2$ be a nonempty open set. Let
 $P' = P \times \{0\}^{m+1} \subseteq \mathbb{R}^{m+3}$, and let $Q_{P'}$ be the set of points of
