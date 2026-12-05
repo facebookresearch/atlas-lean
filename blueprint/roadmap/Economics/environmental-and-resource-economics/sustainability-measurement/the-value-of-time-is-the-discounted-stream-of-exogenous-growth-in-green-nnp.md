@@ -21,7 +21,7 @@ That envelope step is not proved here: (A.2) is a hypothesis.
 
     the integral being the limit of $\int_t^S$. In particular, when $R$ is constant, $Q_t(t) = \int_t^\infty Y_t(s)e^{-R(s - t)}\, ds$.
 
-**Proof.** By the [derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md), $\frac{d}{ds}\int_t^s R = R(s)$, because $R$ is continuous. With the derivative of the exponential (the restriction to $\mathbb{R}$ of [the complex exponential being its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/complex-exponential-derivative.md)) and the chain rule, $\dot D = -RD$. Hence
+**Proof.** By the [derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md), $\frac{d}{ds}\int_t^s R = R(s)$, because $R$ is continuous. With the derivative of the exponential (the restriction to $\mathbb{R}$ of [the complex exponential being its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)) and the chain rule, $\dot D = -RD$. Hence
 
 $$
 \frac{d}{ds}\big[-Q_t(s)D(s)\big] = \big(R(s)Q_t(s) - \dot Q_t(s)\big)D(s) = Y_t(s)D(s),
@@ -38,7 +38,7 @@ This is the source's Proposition 5, equation (23), with the integration of (A.2)
 ## Proof depends on
 
 - [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources
