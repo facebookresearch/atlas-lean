@@ -22,9 +22,11 @@ pedigree by local additions: for each animal `i`, add `D_i⁻¹ cᵢ cᵢᵀ` wi
 `cᵢ = eᵢ - ½ e_s - ½ e_d` (the `+1`, `-1/2`, `+1/4` multiples of `D_i⁻¹` over each
 parent–offspring triple).
 
-Recorded here: the `T D Tᵀ` factorization with positive `D`, for every pedigree with distinct
-known parents that precede their offspring. The local-addition formula for `A⁻¹`, for the same
-pedigrees, is proved in `Domains.Biology.StatisticalGenetics.HendersonInverseInvEqSum`. The
+The `T D Tᵀ` factorization with positive `D`, for every pedigree with distinct known parents
+that precede their offspring, is proved in
+`Domains.Biology.StatisticalGenetics.HendersonInverseEqLdl`. The local-addition formula for
+`A⁻¹`, for the same pedigrees, is proved in
+`Domains.Biology.StatisticalGenetics.HendersonInverseInvEqSum`. The
 algorithmic cost and the computation of the inbreeding coefficients are not formalized.
 
 Sources: C. R. Henderson, "A simple method for computing the inverse of a numerator relationship
@@ -38,6 +40,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Domains.Biology.StatisticalGenetics.HendersonInverseInvEqSum
+public import Domains.Biology.StatisticalGenetics.HendersonInverseEqLdl
 
 @[expose] public section
 
@@ -48,16 +51,6 @@ open Matrix
 namespace Pedigree
 
 variable {n : ℕ} (ped : Pedigree n)
-
-/-- **Henderson's `T D Tᵀ` factorization** (Henderson 1976): if `A` is the numerator
-relationship matrix of a pedigree with parents before offspring, then every Mendelian sampling
-variance `D_i` is positive and `A = (I - P)⁻¹ D ((I - P)⁻¹)ᵀ`.
-
-Source: Henderson (1976). -/
-public theorem_wanted eq_ldl (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) :
-    (∀ i, 0 < ped.mendelianVar A i) ∧
-      A = (1 - ped.parentMatrix)⁻¹ * diagonal (ped.mendelianVar A) *
-        ((1 - ped.parentMatrix)⁻¹)ᵀ
 
 end Pedigree
 
