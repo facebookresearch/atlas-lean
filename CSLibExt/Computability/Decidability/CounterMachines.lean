@@ -172,27 +172,13 @@ theorem mem_counterEval_of_halted {prog : List CounterInstr} {inputs : List ℕ}
     (hhalt : prog.length ≤ (counterExecN prog t (counterInit inputs)).pc)
     (hout : (counterExecN prog t (counterInit inputs)).regs 0 = y) :
     y ∈ counterEval prog inputs := by
-  have hmono : ∀ {a m n : ℕ}, m ≤ n →
-      a ∈ (let s := counterExecN prog m (counterInit inputs)
-        if prog.length ≤ s.pc then some (s.regs 0) else Option.none) →
-      a ∈ (let s := counterExecN prog n (counterInit inputs)
-        if prog.length ≤ s.pc then some (s.regs 0) else Option.none) := by
-    intro a m n hmn ham
-    dsimp only at ham ⊢
-    by_cases hm : prog.length ≤ (counterExecN prog m (counterInit inputs)).pc
-    · rw [ite_eq_left hm] at ham
-      obtain rfl : (counterExecN prog m (counterInit inputs)).regs 0 = a :=
-        Option.some_inj.1 (Option.mem_def.1 ham)
-      rw [ite_eq_left (by
-        rw [counterExecN_eq_of_halted hm hmn]; exact hm)]
-      rw [counterExecN_eq_of_halted hm hmn]
-      exact Option.mem_def.2 rfl
-    · rw [ite_eq_right hm] at ham
-      exact absurd ham (by simp)
-  apply (Nat.rfindOpt_mono hmono).2 ⟨t, ?_⟩
-  dsimp only
-  rw [ite_eq_left hhalt, hout]
-  exact Option.mem_def.2 rfl
+  refine (Nat.rfindOpt_mono ?_).2 ⟨t, ?_⟩
+  · intro a m n hmn ham
+    simp only [Option.mem_def, Option.ite_some_none_eq_some] at ham ⊢
+    obtain ⟨hm, rfl⟩ := ham
+    rw [counterExecN_eq_of_halted hm hmn]
+    exact ⟨hm, rfl⟩
+  · simpa only [Option.mem_def, Option.ite_some_none_eq_some] using And.intro hhalt hout
 
 /-- **Counter-machine decidable predicates.** A predicate $P$ on the natural numbers is
 counter-machine decidable when some counter-machine program computes its characteristic
@@ -212,12 +198,8 @@ theorem mem_counterEval_iff {prog : List CounterInstr} {inputs : List ℕ} {y : 
         (counterExecN prog t (counterInit inputs)).regs 0 = y := by
   refine ⟨fun h ↦ ?_, fun ⟨t, hhalt, hout⟩ ↦ mem_counterEval_of_halted hhalt hout⟩
   obtain ⟨t, ht⟩ := Nat.rfindOpt_spec h
-  dsimp only at ht
-  by_cases hh : prog.length ≤ (counterExecN prog t (counterInit inputs)).pc
-  · rw [ite_eq_left hh] at ht
-    exact ⟨t, hh, Option.some_inj.1 (Option.mem_def.1 ht)⟩
-  · rw [ite_eq_right hh] at ht
-    exact absurd ht (by simp)
+  simp only [Option.mem_def, Option.ite_some_none_eq_some] at ht
+  exact ⟨t, ht⟩
 
 open Classical in
 /-- **Counter-machine decidability by bounded runs**: `P` is counter-machine
