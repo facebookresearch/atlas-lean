@@ -19,5 +19,5 @@ section, strip theory and nonlinear limit cycles are separate nodes.
 
 ## Sources
 
-- T. Theodorsen, General theory of aerodynamic instability and the mechanism of flutter, NACA Report 496, 1935, [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/19930090935): the sign conventions for $h$, the angles and the wind direction on p. 4, $C(k)$ in Hankel functions in the footnote on p. 8, and the total force $P$ and the vertical-force equation of motion, in which $P$ acts in the sense of $h$, on p. 9.
+- T. Theodorsen, General theory of aerodynamic instability and the mechanism of flutter, NACA Report 496, 1935, [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/19930090935): the sign conventions for $h$, the angles and the wind direction on pp. 4–5, $C(k)$ in Hankel functions in the footnote on p. 8, and the total force $P$ and the vertical-force equation of motion, in which $P$ acts in the sense of $h$, on p. 9.
 - T. H. G. Megson, *Aircraft Structures for Engineering Students*, 5th edition, Butterworth-Heinemann, 2012, for elementary aeroelasticity.
