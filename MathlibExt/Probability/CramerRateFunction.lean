@@ -125,17 +125,11 @@ theorem extendedLogMGFVec_const {d : ℕ} (c : EuclideanSpace ℝ (Fin d))
 /-- The nonnegative conversion commutes with extended suprema. -/
 private theorem toENNReal_iSup {ι : Sort*} (f : ι → EReal) :
     (⨆ i, f i).toENNReal = ⨆ i, (f i).toENNReal := by
-  apply le_antisymm
-  · have h : (⨆ i, f i) ≤ ((⨆ i, (f i).toENNReal : ℝ≥0∞) : EReal) := by
-      apply iSup_le
-      intro i
-      have hi : f i ≤ ((f i).toENNReal : EReal) := by
-        rw [EReal.coe_toENNReal_eq_max]
-        exact le_max_right _ _
-      exact hi.trans (EReal.coe_ennreal_le_coe_ennreal_iff.mpr
-        (le_iSup (fun j => (f j).toENNReal) i))
-    simpa using EReal.toENNReal_le_toENNReal h
-  · exact iSup_le fun i => EReal.toENNReal_le_toENNReal (le_iSup f i)
+  have gc : GaloisConnection EReal.toENNReal (fun y : ℝ≥0∞ => (y : EReal)) := by
+    intro x y
+    rw [← EReal.coe_ennreal_le_coe_ennreal_iff, EReal.coe_toENNReal_eq_max, max_le_iff]
+    exact and_iff_right (EReal.coe_ennreal_nonneg y)
+  exact gc.l_iSup
 
 /-- Supporting terms are obtained from the canonical conjugate, not a second transform. -/
 theorem cramerRateFunction_eq_iSup {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fin d))
@@ -152,6 +146,16 @@ theorem le_cramerRateFunction {d : ℕ} (X : Ω → EuclideanSpace ℝ (Fin d))
       cramerRateFunction X μ x :=
   EReal.toENNReal_le_toENNReal MathlibExt.Probability.LegendreTransform.le_legendreTransform
 
+/-- Under a probability measure, at a direction `t` with integrable exponential moment, the
+converted supporting term `(⟪t, x⟫ - extendedLogMGFVec X μ t).toENNReal` is
+`ENNReal.ofReal (⟪t, x⟫ - logMGFVec X μ t)`. -/
+private theorem toENNReal_sub_extendedLogMGFVec_of_integrable {d : ℕ}
+    (X : Ω → EuclideanSpace ℝ (Fin d)) [IsProbabilityMeasure μ] (x : EuclideanSpace ℝ (Fin d))
+    {t : EuclideanSpace ℝ (Fin d)} (hInt : Integrable (fun ω => Real.exp ⟪t, X ω⟫_ℝ) μ) :
+    (((⟪t, x⟫_ℝ : ℝ) : EReal) - extendedLogMGFVec X μ t).toENNReal =
+      ENNReal.ofReal (⟪t, x⟫_ℝ - MathlibExt.Probability.CramerUpperBound.logMGFVec X μ t) := by
+  rw [extendedLogMGFVec_eq_coe_logMGFVec X hInt, ← EReal.coe_sub, EReal.real_coe_toENNReal]
+
 /-- The original real supporting term remains valid at integrable directions. -/
 theorem le_cramerRateFunction_of_integrable {d : ℕ}
     (X : Ω → EuclideanSpace ℝ (Fin d)) [IsProbabilityMeasure μ]
@@ -159,10 +163,8 @@ theorem le_cramerRateFunction_of_integrable {d : ℕ}
     (hInt : Integrable (fun ω => Real.exp ⟪t, X ω⟫_ℝ) μ) :
     ENNReal.ofReal (⟪t, x⟫_ℝ - MathlibExt.Probability.CramerUpperBound.logMGFVec X μ t) ≤
       cramerRateFunction X μ x := by
-  have h := le_cramerRateFunction X μ x t
-  rw [extendedLogMGFVec_eq_coe_logMGFVec X hInt, ← EReal.coe_sub,
-    EReal.real_coe_toENNReal] at h
-  exact h
+  rw [← toENNReal_sub_extendedLogMGFVec_of_integrable X x hInt]
+  exact le_cramerRateFunction X μ x t
 
 /-- Probability makes the canonical conjugate nonnegative via the zero direction. -/
 theorem legendreTransform_extendedLogMGFVec_nonneg {d : ℕ}
@@ -185,12 +187,7 @@ private theorem lowerSemicontinuous_conjugate_toENNReal {d : ℕ}
     (Λ : EuclideanSpace ℝ (Fin d) → EReal) :
     LowerSemicontinuous (fun x =>
       (MathlibExt.Probability.LegendreTransform.legendreTransform Λ x).toENNReal) := by
-  have heq : (fun x =>
-      (MathlibExt.Probability.LegendreTransform.legendreTransform Λ x).toENNReal) =
-      fun x => ⨆ t, (((⟪t, x⟫_ℝ : ℝ) : EReal) - Λ t).toENNReal := by
-    funext x
-    rw [MathlibExt.Probability.LegendreTransform.legendreTransform_eq_iSup, toENNReal_iSup]
-  rw [heq]
+  simp_rw [MathlibExt.Probability.LegendreTransform.legendreTransform_eq_iSup, toENNReal_iSup]
   apply lowerSemicontinuous_iSup
   intro t
   by_cases htop : Λ t = ⊤
@@ -308,10 +305,7 @@ theorem cramerRateFunction_eq_iSup_of_integrable {d : ℕ}
     cramerRateFunction X μ x =
       ⨆ t, ENNReal.ofReal (⟪t, x⟫_ℝ - MathlibExt.Probability.CramerUpperBound.logMGFVec X μ t) := by
   rw [cramerRateFunction_eq_iSup]
-  congr 1
-  funext t
-  rw [extendedLogMGFVec_eq_coe_logMGFVec X (hInt t), ← EReal.coe_sub,
-    EReal.real_coe_toENNReal]
+  exact iSup_congr fun t => toENNReal_sub_extendedLogMGFVec_of_integrable X x (hInt t)
 
 /-- Bounded real values commute with the nonnegative supremum. -/
 private theorem iSup_ofReal_eq_ofReal_iSup {ι : Type*} [Nonempty ι]

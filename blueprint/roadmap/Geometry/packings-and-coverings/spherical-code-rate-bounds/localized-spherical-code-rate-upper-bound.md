@@ -4,7 +4,7 @@ For every $0<s<1$, $R(s)\le L_*^{\rm loc}(s)$, the infimum over all localized in
 
 ## Depends on
 
-- [Spherical code maximum and asymptotic rate](spherical-code-maximum-and-rate.md)
+- [Asymptotic spherical code rate](spherical-code-maximum-and-rate.md)
 - [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md)
 
 ## Proof depends on
