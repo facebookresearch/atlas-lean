@@ -19,9 +19,9 @@ The adapted portion is the statement of
 states, without proof, as `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow`.
 Changes made: AxQM's hypothesis `ε * n ≤ E.card - 2 * (s - 1)` is replaced by `s + ε * n ≤ t`, as
 the docstring explains; the theorem is renamed into this file's namespace; its docstring now says
-what `S`, `E`, `C` and `p` are and which hypotheses the bound needs, gives the exercise's own
-thresholds and ends with a `Source:` paragraph; the proof is new. The attribution notices of AxQM's
-NOTICE file that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+what `S`, `E`, `C` and `p` are and which hypotheses the bound needs, no longer says what the
+exercise states, and ends with a `Source:` paragraph; the proof is new. The attribution notices of
+AxQM's NOTICE file that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -32,14 +32,14 @@ import MathlibExt.Probability.Sampling.WithoutReplacement
 # The random-sampling bound for the BB84 test
 
 Fix a set `S` of `2 * n` bits, of which those in `E ⊆ S` are in error, and take a uniformly random
-`n`-element subset `C ⊆ S` as check bits. Nielsen and Chuang's Exercise 12.27 concerns the
-probability that the check bits show few errors while the other `n` bits `S \ C` hold many. For
-natural numbers `s` and `t` and a real `ε ≥ 0` with `s + ε * n ≤ t`, fewer than `s` errors on `C`
-and more than `t` errors on `S \ C` make the errors on `S \ C` outnumber those on `C` by more than
-`ε * n`. Applied to the indicator of the correct bits, Hoeffding's bound for sampling without
-replacement (`Finset.card_sample_tail_le`) shows that at most a proportion
-`Real.exp (-(ε ^ 2 * n) / 2)` of the `n`-element subsets of `S` do this, which is at most the
-bound `(2 * n + 1) * 2 ^ (-(ε ^ 2 * n) / 4)` that Axiomatic AI states for the exercise.
+`n`-element subset `C ⊆ S` as check bits. For natural numbers `s` and `t` and a real `ε ≥ 0` with
+`s + ε * n ≤ t`, fewer than `s` errors on `C` and more than `t` errors on the other `n` bits
+`S \ C` make the errors on `S \ C` outnumber those on `C` by more than `ε * n`. Applied to the
+indicator of the correct bits, Hoeffding's bound for sampling without replacement
+(`Finset.card_sample_tail_le`) shows that at most a proportion `Real.exp (-(ε ^ 2 * n) / 2)` of the
+`n`-element subsets of `S` do this. That is at most `(2 * n + 1) * 2 ^ (-(ε ^ 2 * n) / 4)`, the
+bound that Axiomatic AI's formalization states, under another hypothesis, for the result it cites
+as Exercise 12.27 of Nielsen and Chuang's *Quantum Computation and Quantum Information*.
 
 ## Main results
 
@@ -57,29 +57,23 @@ variable {α : Type*} [DecidableEq α]
 -- The proof does not use `hs`; it is kept so that the statement stays the one its page states.
 set_option linter.unusedVariables false in
 /-- **Random-sampling error bound for the full BB84 test event** (Nielsen & Chuang, Exercise
-12.27). The exponential bound `p ≤ (2 n + 1) * 2 ^ (-ε² n / 4)` holds for the full event of the
-exercise — *fewer than `s` errors on the check bits `C`* **and** *more than `t` errors on the
-untested rest `S \ C`*. The bits form a set `S` of `2 n` elements, `E ⊆ S` is the set of bits in
-error, the check bits `C` form a uniformly random `n`-element subset of `S`, and `p`, the
-probability of the event, is the number of `n`-element subsets `C ⊆ S` with it divided by
-`(2 n).choose n`; the bound holds for all natural numbers `s ≥ 1` and `t` and every real `ε ≥ 0`
-with `s + ε * n ≤ t`.
+12.27). The exponential bound `p ≤ (2 n + 1) * 2 ^ (-ε² n / 4)` holds for the full test event —
+*fewer than `s` errors on the check bits `C`* **and** *more than `t` errors on the untested rest
+`S \ C`*. The bits form a set `S` of `2 n` elements, `E ⊆ S` is the set of bits in error, the
+check bits `C` form a uniformly random `n`-element subset of `S`, and `p`, the probability of the
+event, is the number of `n`-element subsets `C ⊆ S` with it divided by `(2 n).choose n`; the bound
+holds for all natural numbers `s ≥ 1` and `t` and every real `ε ≥ 0` with `s + ε * n ≤ t`.
 
-Here `(E \ C).card` counts errors on the untested bits `S \ C` (as `E ⊆ S`), which is the
-exercise's count of more than `(δ + ε) n` errors among the remaining `n` bits.
+Here `(E \ C).card` counts errors on the untested bits `S \ C` (as `E ⊆ S`).
 
 Lean variant: the hypothesis `ε * n ≤ E.card - 2 * (s - 1)` of AxQM's statement, a lower bound on
-the total number of errors, is replaced by the exercise's separation `s + ε * n ≤ t` between the
-two thresholds (`δ n` and `(δ + ε) n`). AxQM's hypothesis excludes valid instances of the
-exercise: with `t = s + ε * n` and `E.card = t + 1`, it forces `s ≤ 3`.
-
-Nielsen and Chuang pose the exercise with these thresholds: fewer than `δ n` errors on the `n`
-check bits and more than `(δ + ε) n` errors on the remaining `n` bits, that is, `s = δ n` and
-`t = (δ + ε) n` when these are whole numbers.
+the total number of errors, is replaced by the separation `s + ε * n ≤ t` between the two
+thresholds. AxQM's hypothesis rules out cases that the bound covers: with `t = s + ε * n` and
+`E.card = t + 1`, it forces `s ≤ 3`.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Exercise 12.27; stated by Axiomatic AI, with the hypothesis
-`ε * n ≤ E.card - 2 * (s - 1)` and without proof, as
+University Press, Exercise 12.27, as cited by Axiomatic AI's formalization, which states the bound,
+with the hypothesis `ε * n ≤ E.card - 2 * (s - 1)` and without proof, as
 `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` in
 `AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean` (Axiomatic-AI/AxQM, branch
 `independent`, 2ccf167).
