@@ -20,6 +20,7 @@ Verlag Anton Hain, Meisenheim (1976), 205-216.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -52,11 +53,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance for the fixed bound `q`: the [MP3] well-formedness, and the
@@ -74,12 +73,19 @@ noncomputable def costParametricLinearProgrammingFixedQDec (q : ℚ) :
   | some i => decide (WellFormed q i ∧ CostParametricLinearProgrammingFeasible i)
   | none => false
 
-/-- **COST-PARAMETRIC LINEAR PROGRAMMING is NP-complete for every fixed `q > 0`.** Source: Garey
-and Johnson (1979), [MP3], comment; Jeroslow (1976). -/
-public theorem_wanted costParametricLinearProgrammingFixedQ_npComplete (q : ℚ) (hq : 0 < q) :
-    costParametricLinearProgrammingFixedQDec q ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (costParametricLinearProgrammingFixedQDec q)
+/-- **COST-PARAMETRIC LINEAR PROGRAMMING belongs to NP for every fixed `q > 0`.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted costParametricLinearProgrammingFixedQ_mem_NP (q : ℚ) (hq : 0 < q) :
+    costParametricLinearProgrammingFixedQDec q ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to COST-PARAMETRIC LINEAR PROGRAMMING for every fixed `q > 0`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [MP3], comment; Jeroslow (1976).
+-/
+public theorem_wanted satDec_polyManyOneRed_costParametricLinearProgrammingFixedQ (q : ℚ)
+    (hq : 0 < q) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (costParametricLinearProgrammingFixedQDec q)
 
 end MetaMathlibExt.Complexity.NPComplete.CostParametricLinearProgrammingFixedQ

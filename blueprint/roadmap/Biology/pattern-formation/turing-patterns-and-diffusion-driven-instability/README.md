@@ -76,3 +76,4 @@
 - [Riccati comparison bound for growth of a second-order non-autonomous linear ODE](riccati-comparison-growth-bound.md)
 - [Turing instability conditions on an evolving manifold](turing-conditions-on-evolving-manifolds.md)
 - [Turing instability is not sufficient for a patterned state: bistable examples](turing-instability-insufficient-under-bistability.md)
+- [Turing patterns in bilayer domains](turing-patterns-in-bilayer-domains/README.md)

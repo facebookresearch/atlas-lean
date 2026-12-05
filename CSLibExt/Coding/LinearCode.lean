@@ -87,6 +87,13 @@ def ofGenerator (G : Matrix κ ι F) : LinearCode F ι := LinearMap.range G.vecM
 theorem mem_ofGenerator {G : Matrix κ ι F} {c : ι → F} :
     c ∈ ofGenerator G ↔ ∃ m, encode G m = c := Iff.rfl
 
+/-- **Membership in the span of the generator rows.** Over a field `F`, for a generator matrix
+`G` with finitely many rows, a word belongs to the generated code exactly when it belongs to
+the `F`-linear span of the rows of `G`. The coordinate type need not be finite. -/
+theorem mem_ofGenerator_iff_mem_span_rows {G : Matrix κ ι F} {c : ι → F} :
+    c ∈ ofGenerator G ↔ c ∈ Submodule.span F (Set.range G.row) := by
+  rw [ofGenerator, range_vecMulLinear]
+
 theorem encode_mem_ofGenerator (G : Matrix κ ι F) (m : κ → F) : encode G m ∈ ofGenerator G :=
   ⟨m, rfl⟩
 

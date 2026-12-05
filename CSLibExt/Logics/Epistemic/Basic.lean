@@ -51,6 +51,10 @@ structure Model (World : Type u) (Atom : Type v) (Agent : Type w) where
   /-- There is at least one world. -/
   nonempty_world : Nonempty World
 
+/-- An epistemic model is S5 when every agent's accessibility relation is an equivalence. -/
+def Model.IsS5 {World Atom Agent : Type*} (M : Model World Atom Agent) : Prop :=
+  ∀ a, Equivalence (M.rel a)
+
 /-- **Epistemic formulas.** Given a type of atoms and a type of agents, the formulas of epistemic
 logic are built inductively: every atom $p$ is a formula, falsity $\bot$ is a formula, if $\varphi$
 and $\psi$ are formulas then so is the implication $\varphi \to \psi$, if $\varphi$ is a formula

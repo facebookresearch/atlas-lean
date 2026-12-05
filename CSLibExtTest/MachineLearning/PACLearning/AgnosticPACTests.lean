@@ -16,17 +16,19 @@ public import CSLibExt.MachineLearning.PACLearning.AgnosticFiniteClass
 /-!
 # Agnostic PAC tests
 
-Closed checks for the general-loss agnostic PAC predicates. The Boolean
+Closed and parametric checks for the general-loss agnostic PAC predicates. The Boolean
 `sqLoss` singleton instance is learnable by a constant learner at sample size
 `5` with parameters in `(0, 1)`; the `sqLoss` empty-class benchmark at the
 Dirac law is zero; the zero loss is learner-correct at sample size `0` with
 the closed quarter and half parameters; the identically minus-one loss on the
 tested singleton fails for the Dirac law at sample size `3`, accuracy `1 / 4`,
-and confidence `1 / 2`; a nonintegrable almost-everywhere nonnegative section
-is rejected independently of negativity; the three monotonicity lemmas apply
-to the closed singleton learner; and the Boolean bridge at sample size `5`
-with accuracy and confidence `4 / 5` turns a finite-class PAC learner into a
-general-loss learner at `zeroOneLoss`.
+and confidence `1 / 2`; for a probability law `D` on an arbitrary measurable
+example space, a nonintegrable, almost-everywhere nonnegative section on the
+sole class member rules out a learner over the singleton law family `{D}` at
+sample size `3`, accuracy `1 / 4`, and confidence `1 / 2`; the three
+monotonicity lemmas apply to the closed singleton learner; and the Boolean
+bridge at sample size `5` with accuracy and confidence `4 / 5` turns a
+finite-class PAC learner into a general-loss learner at `zeroOneLoss`.
 -/
 
 namespace CSLibExtTest.MachineLearning.PACLearning.AgnosticPAC
@@ -72,7 +74,8 @@ private theorem sqLoss_nn (D : Measure Bool) : ∀ᵐ z ∂D, 0 ≤ sqLoss true 
   simp only [sqLoss]
   positivity
 
-/-- The singleton benchmark is the single risk. -/
+/-- For a probability law `D` on `Bool`, the `sqLoss` benchmark of `{true}`
+equals the risk of `true`. -/
 private theorem sqLoss_approx (D : Measure Bool) [IsProbabilityMeasure D] :
     approximationError sqLoss D {true} = risk sqLoss D true := by
   simp only [approximationError, Set.image_singleton, csInf_singleton]
@@ -194,10 +197,10 @@ example : ¬ IsAgnosticPACLearnerFor negLoss 3 epsQ delH {()} {Measure.dirac tru
   obtain ⟨z, hz⟩ := hex
   norm_num at hz
 
-/-- Nonintegrability alone refutes the predicate on an arbitrary measurable
-example space: this singleton loss section is almost-everywhere nonnegative
-but not integrable, so the integrability conjunct fails for the singleton
-class and singleton law family. -/
+/-- For a probability law `D` on an arbitrary measurable example space, a
+nonintegrable, almost-everywhere nonnegative section `f` on the sole class
+member rules out a learner over `{D}` at sample size `3`, accuracy `1 / 4`,
+and confidence `1 / 2`, because the integrability conjunct fails. -/
 example (Z : Type*) [MeasurableSpace Z] (D : Measure Z) [IsProbabilityMeasure D]
     (f : Z → ℝ) (_hnn : ∀ᵐ z ∂D, 0 ≤ f z) (hni : ¬ Integrable f D) :
     ¬ IsAgnosticPACLearnerFor (fun _ : Unit => f) 3 epsQ delH {()} {D} := by

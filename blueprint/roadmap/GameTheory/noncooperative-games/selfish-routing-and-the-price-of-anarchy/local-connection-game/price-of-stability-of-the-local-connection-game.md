@@ -9,7 +9,7 @@ Combine the optima and equilibria results; for $1 \le \alpha \le 2$ compare the 
 ## Depends on
 
 - [Local connection (network creation) game](local-connection-network-creation-game.md)
-- [Price of anarchy and price of stability](../../no-regret-dynamics/remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
+- [Price of stability](../../price-of-anarchy/is-price-of-stability.md)
 
 ## Proof depends on
 

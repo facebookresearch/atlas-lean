@@ -1,6 +1,6 @@
 # Reactions of positive propensity give jumps of positive probability
 
-Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with finite sets $S$ of species and
+Let $N$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with finite sets $S$ of species and
 $\rho$ of reactions, $\kappa \in \mathbb{R}^\rho$ with $\kappa_r \ge 0$ for every $r$,
 $\lambda_r$ the [mass-action propensities](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/propensity.md), and
 $u, v \in \mathbb{N}^S$. Suppose that

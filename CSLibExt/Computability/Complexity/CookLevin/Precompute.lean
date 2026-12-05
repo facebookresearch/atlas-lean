@@ -171,6 +171,51 @@ start value) and $b$ (the base), the step budget of the power loop is
 $j \, (p \, (b + 1)^j \, (3 b + 5) + 5) + 1$. -/
 def powB (j p b : ℕ) : ℕ := j * (p * (b + 1) ^ j * (3 * b + 5) + 5) + 1
 
+/-- **One multiply-and-move round.** Let $b, p, q, d, t$ be pairwise distinct counters of a
+counter machine $M$, let $\mu$ assign a label to each stage of a multiplication site, and let
+$\ell_1, \ell_2, \nu$ be labels. Suppose that for every stage $s$ the label $\mu(s)$ runs the
+multiplication site adding $p \cdot b$ to $q$ (index counter $d$, scratch counter $t$, stage
+labels $\mu$, exit label $\ell_1$) at stage $s$, that $\ell_1$ drains $p$ and continues at
+$\ell_2$, and that $\ell_2$ moves $q$ onto $p$ and continues at $\nu$. Let $F$ be counter values
+with $F(q) = F(d) = F(t) = 0$, let $v$ be a flag and $o$ an output. Then $M$ runs in exactly
+$F(p)(2F(b) + 3) + F(p) + 2 + (F(p) + 1) + (F(p)F(b) + 1)$ steps from $\mu(\mathrm{head})$ with
+flag $v$, counters $F$ and output $o$ to $\nu$ with flag false, output $o$, and counters $F$
+except that $p$ holds $F(p) \cdot F(b)$. -/
+private theorem mulMove_run {b p q ad t : C} {mk : MS → Λ} {ldrn lmv next : Λ}
+    (hmul : ∀ s, M (mk s) = mulS p ad b q t mk ldrn s)
+    (hdrn : M ldrn = xfer (.c p) [] ldrn lmv) (hmv : M lmv = xfer (.c q) (tg [p]) lmv next)
+    (hnd : [b, p, q, ad, t].Nodup) (F : C → ℕ) (hq : F q = 0) (had : F ad = 0)
+    (ht : F t = 0) (v : Bool) (o : List Bool) :
+    Run M (F p * (2 * F b + 3) + F p + 2 + (F p + 1) + (F p * F b + 1))
+      ⟨some (mk .head), v, st F o⟩ ⟨some next, false, st (update F p (F p * F b)) o⟩ := by
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+    List.nodup_nil, and_true] at hnd
+  obtain ⟨⟨hbp, hbq, hbad, hbt⟩, ⟨hpq, hpad, hpt⟩, ⟨hqad, hqt⟩, hadt, -⟩ := hnd
+  have r1 := mulS_run hmul
+    (by simp [hpad, Ne.symm hbp, hpq, hpt, Ne.symm hbad, Ne.symm hqad, hadt, hbq, hbt, hqt])
+    F had ht v o
+  set F1 := update F q (F p * F b + F q) with hF1
+  have r2 := drainS hdrn F1 false o
+  set F2 := update F1 p 0 with hF2
+  have r3 := xferS hmv (by simp) (by simpa using Ne.symm hpq) F2 false o
+  have hF1p : F1 p = F p := by rw [hF1, update_of_ne hpq]
+  have hF2q : F2 q = F p * F b := by
+    rw [hF2, update_of_ne (Ne.symm hpq), hF1, update_self, hq, add_zero]
+  have hend : xf F2 q [p] = update F p (F p * F b) := by
+    funext z
+    by_cases h1 : z = p
+    · subst h1
+      simp only [xf, ite_eq_right hpq, List.mem_singleton, ite_true, hF2, update_self, zero_add]
+      exact hF2q
+    rw [update_of_ne h1]
+    by_cases h2 : z = q
+    · subst h2; simp [xf, hq]
+    simp only [xf, ite_eq_right h2, List.mem_singleton, ite_eq_right h1, hF2, hF1,
+      update_of_ne h1, update_of_ne h2]
+  rw [hF1p] at r2
+  rw [hF2q, hend] at r3
+  exact (r1.trans r2).trans r3
+
 /-- **The power loop.** Let $b, k, p, q, a, t$ be pairwise distinct counters of a counter machine
 $M$, let $\mu$ assign a label to each power-loop stage and let $\nu$ be a label. Suppose that for
 every power-loop stage $s$ the label $\mu(s)$ runs the power-loop program for $b, k, p, q, a, t$
@@ -207,58 +252,27 @@ theorem pow_run {b kc p q ad t : C} {mk : PW → Λ} {exit : Λ}
       -- decrement
       have r1 := decS_pos (hp .hd) F hk v o
       set F1 := update F kc j with hF1
-      -- q += p * b
-      have r2 := mulS_run (a := p) (ad := ad) (b := b) (c := q) (t := t)
-        (mk := fun s => mk (.mul s)) (next := mk .drn) (M := M) (fun s => hp (.mul s))
-        (by simp [hpad, (Ne.symm hbp), hpq, hpt, (Ne.symm hbad), (Ne.symm hqad), hadt, hbq, hbt,
-            hqt])
-        F1 (by simp [hF1, (Ne.symm hkad), had]) (by simp [hF1, (Ne.symm hkt), ht]) true o
-      set F2 := update F1 q (F1 p * F1 b + F1 q) with hF2
-      -- drain p
-      have r3 := drainS (hp .drn) F2 false o
-      set F3 := update F2 p 0 with hF3
-      -- move q to p
-      have r4 := xferS (hp .mv) (by simp) (by simpa using (Ne.symm hpq)) F3 false o
-      set F4 := xf F3 q [p] with hF4
       have hF1p : F1 p = F p := by rw [hF1, update_of_ne (Ne.symm hkp)]
       have hF1b : F1 b = F b := by rw [hF1, update_of_ne hbk]
-      have hF1q : F1 q = 0 := by rw [hF1, update_of_ne (Ne.symm hkq), hq]
-      have hF2p : F2 p = F p := by rw [hF2, update_of_ne hpq, hF1p]
-      have hF3q : F3 q = F p * F b := by
-        rw [hF3, update_of_ne (Ne.symm hpq), hF2, update_self, hF1p, hF1b, hF1q, add_zero]
-      have hrest : ∀ z, z ≠ q → z ≠ p → z ≠ kc → F4 z = F z := by
-        intro z h1 h2 h3
-        simp only [hF4, xf, ite_eq_right h1, List.mem_singleton, ite_eq_right h2, hF3, hF2, hF1,
-          update_of_ne h1, update_of_ne h2, update_of_ne h3]
-      have h4p : F4 p = F p * F b := by
-        simp only [hF4, xf, ite_eq_right hpq, List.mem_singleton, ite_true, hF3, update_self,
-            zero_add]
-        exact hF3q
-      have h4k : F4 kc = j := by
-        simp only [hF4, xf, ite_eq_right hkq, List.mem_singleton, ite_eq_right hkp, hF3, hF2, hF1,
-          update_of_ne hkp, update_of_ne hkq, update_self]
-      have h4b : F4 b = F b := hrest b hbq hbp hbk
-      have r5 := ih F4 h4k (by simp [hF4, xf])
-        (by rw [hrest ad (Ne.symm hqad) (Ne.symm hpad) (Ne.symm hkad), had])
-        (by rw [hrest t (Ne.symm hqt) (Ne.symm hpt) (Ne.symm hkt), ht]) false o
+      -- p *= b
+      have r2 := mulMove_run (mk := fun s => mk (.mul s)) (fun s => hp (.mul s)) (hp .drn)
+        (hp .mv) (by simp [hbp, hbq, hbad, hbt, hpq, hpad, hpt, hqad, hqt, hadt]) F1
+        (by rw [hF1, update_of_ne (Ne.symm hkq), hq])
+        (by rw [hF1, update_of_ne (Ne.symm hkad), had])
+        (by rw [hF1, update_of_ne (Ne.symm hkt), ht]) true o
+      rw [hF1p, hF1b] at r2
+      set F4 := update F1 p (F p * F b) with hF4
+      have h4p : F4 p = F p * F b := by rw [hF4, update_self]
+      have h4b : F4 b = F b := by rw [hF4, update_of_ne hbp, hF1b]
+      have r5 := ih F4 (by rw [hF4, update_of_ne hkp, hF1, update_self])
+        (by rw [hF4, update_of_ne (Ne.symm hpq), hF1, update_of_ne (Ne.symm hkq), hq])
+        (by rw [hF4, update_of_ne (Ne.symm hpad), hF1, update_of_ne (Ne.symm hkad), had])
+        (by rw [hF4, update_of_ne (Ne.symm hpt), hF1, update_of_ne (Ne.symm hkt), ht]) false o
       have hend : update (update F4 p (F4 p * F4 b ^ j)) kc 0 =
           update (update F p (F p * F b ^ (j + 1))) kc 0 := by
-        funext z
-        by_cases h1 : z = kc
-        · subst h1; simp
-        rw [update_of_ne h1, update_of_ne h1]
-        by_cases h2 : z = p
-        · subst h2; rw [update_self, update_self, h4p, h4b, pow_succ]; ring
-        rw [update_of_ne h2, update_of_ne h2]
-        by_cases h3 : z = q
-        · subst h3; simp [hF4, xf, hq]
-        exact hrest z h3 h2 h1
+        rw [h4p, h4b, hF4, update_idem, hF1, update_comm hkp, update_idem, pow_succ', mul_assoc]
       rw [hend, h4p, h4b] at r5
-      rw [hF2p] at r3
-      rw [hF3q] at r4
-      rw [hF1p, hF1b] at r2
-      have := ((((r1.le le_rfl).trans (r2.le le_rfl)).trans (r3.le le_rfl)).trans
-        (r4.le le_rfl)).trans r5
+      have := ((r1.le le_rfl).trans (r2.le le_rfl)).trans r5
       refine this.mono ?_
       unfold powB
       have hpw : F p * F b * (F b + 1) ^ j ≤ F p * (F b + 1) ^ (j + 1) := by
@@ -321,39 +335,11 @@ theorem horn_round {b acc q ad t : C} {a : ℕ} {mk : HW → Λ} {next : Λ}
     (ht : F t = 0) (v : Bool) (o : List Bool) :
     Run M (hornStep (F acc) (F b)) ⟨some (mk (.mul .head)), v, st F o⟩
       ⟨some next, false, st (update F acc (F acc * F b + a)) o⟩ := by
-  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
-    List.nodup_nil, and_true] at hnd
-  obtain ⟨⟨hba, hbq, hbad, hbt⟩, ⟨haq, haad, hat⟩, ⟨hqad, hqt⟩, hadt, -⟩ := hnd
-  have r1 := mulS_run (a := acc) (ad := ad) (b := b) (c := q) (t := t)
-    (mk := fun s => mk (.mul s)) (next := mk .drn) (M := M) (fun s => hp (.mul s))
-    (by simp [haad, Ne.symm hba, haq, hat, Ne.symm hbad, Ne.symm hqad, hadt, hbq, hbt, hqt])
-    F had ht v o
-  set F1 := update F q (F acc * F b + F q) with hF1
-  have r2 := drainS (hp .drn) F1 false o
-  set F2 := update F1 acc 0 with hF2
-  have r3 := xferS (hp .mv) (by simp) (by simpa using Ne.symm haq) F2 false o
-  set F3 := xf F2 q [acc] with hF3
-  have r4 := emitS (n := a) (hp .add) F3 false o
-  have hF1a : F1 acc = F acc := by rw [hF1, update_of_ne haq]
-  have hF2q : F2 q = F acc * F b := by
-    rw [hF2, update_of_ne (Ne.symm haq), hF1, update_self, hq, add_zero]
-  have hF3a : F3 acc = F acc * F b := by
-    simp only [hF3, xf, ite_eq_right haq, List.mem_singleton, ite_true, hF2, update_self,
-      zero_add]
-    exact hF2q
-  have hend : update F3 acc (a + F3 acc) = update F acc (F acc * F b + a) := by
-    funext z
-    by_cases h1 : z = acc
-    · subst h1; rw [update_self, update_self, hF3a, add_comm]
-    rw [update_of_ne h1, update_of_ne h1]
-    by_cases h2 : z = q
-    · subst h2; simp [hF3, xf, hq]
-    simp only [hF3, xf, ite_eq_right h2, List.mem_singleton, ite_eq_right h1, hF2, hF1,
-      update_of_ne h1, update_of_ne h2]
-  rw [hend] at r4
-  rw [hF1a] at r2
-  rw [hF2q] at r3
-  exact (r1.trans (r2.trans (r3.trans r4))).of_eq (by unfold hornStep; ring)
+  have r := mulMove_run (mk := fun s => mk (.mul s)) (fun s => hp (.mul s)) (hp .drn) (hp .mv)
+    hnd F hq had ht v o
+  have r4 := emitS (n := a) (hp .add) (update F acc (F acc * F b)) false o
+  rw [update_idem, update_self, add_comm a] at r4
+  exact r.trans r4
 
 /-- **Horner value.** For a list $c_1, \dots, c_\ell$ of natural numbers and natural numbers $b$
 and $A$, the Horner value of $c_1, \dots, c_\ell$ with base $b$ from accumulator $A$ is the number
