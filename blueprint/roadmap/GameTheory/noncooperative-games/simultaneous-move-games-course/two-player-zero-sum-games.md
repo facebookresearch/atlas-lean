@@ -38,7 +38,9 @@ and with the easy inequality all are equal. ∎ Week 10 gives a second proof by 
 ### Saddle points and uniqueness of the value
 
 A pair $(p^\ast, q^\ast)$ is a **saddle point** if for all $p, q$
+
 $$p^{\mathsf T} A q^\ast \le p^{\ast\mathsf T} A q^\ast \le p^{\ast\mathsf T} A q.$$
+
 These are exactly the mixed Nash equilibria of the zero-sum game, and the proof above shows that at any saddle point $p^{\ast\mathsf T} A q^\ast = v(A)$, $p^\ast$ attains the maximin and $q^\ast$ the minimax. Conversely, if $p^\ast$ attains the maximin and $q^\ast$ the minimax, then $v \le p^{\ast\mathsf T} A q^\ast \le v$ and the saddle inequalities follow.
 
 **The value is unique; optimal strategies need not be.** Every saddle point has payoff $v(A)$, a number defined without reference to any particular strategy. Saddle points are interchangeable: if $(p_1, q_1)$ and $(p_2, q_2)$ are saddle points, so is $(p_1, q_2)$. But there can be many of them (exercise B2).
@@ -102,3 +104,9 @@ $A = (3 \ \ -1)$: row has one action, column chooses between two and minimizes. 
 - Lean names: `matrixGame_exists_isSaddlePointOn` and `matrixGame_minimax` (both for `Fin m` by `Fin n` matrices with `0 < m` and `0 < n`), `MathlibExt.GameTheory.ZeroSumOptimal.matrixGame_isMixedNash_of_optimal`. Mathlib's general saddle-point theorem `Sion.exists_isSaddlePointOn` needs compactness, convexity and semicontinuity hypotheses that the finite case satisfies.
 
 - [`matrixGame_exists_isSaddlePointOn`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/ZeroSumMinimax.lean#L71), [`matrixGame_minimax`](https://github.com/facebookresearch/atlas-lean/blob/a27414b51430c88e326728ec5c8e036fcf04d7f8/MathlibExt/GameTheory/ZeroSumMinimax.lean#L120).
+
+- [`matrixGameValue_oneRow`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L107), [`isMinimaxStrategy_oneRow_iff`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L121), [`oneRow_zeroSumPair_not_isBimatrixNash`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/MatrixCertificateExercises.lean#L174).
+
+- [`matrixGameValue_add_const`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/ZeroSumLP.lean#L905), [`isMaximinStrategy_add_const_iff`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/ZeroSumLP.lean#L918), [`isMinimaxStrategy_add_const_iff`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/ZeroSumLP.lean#L926).
+
+- [`isBimatrixNash_add_const_iff`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/LemkeHowson.lean#L1185).
