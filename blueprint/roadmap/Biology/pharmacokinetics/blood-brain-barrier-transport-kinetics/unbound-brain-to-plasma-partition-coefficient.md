@@ -1,27 +1,26 @@
 # Unbound brain-to-plasma partition coefficient
 
-Let $L_F(t)$ be the concentration of free (bioavailable) drug in brain capillary plasma and $L_M(t)$ the concentration of free drug in the brain extravascular space (interstitial and intracellular water, treated as one pool because brain cell membranes have about tenfold the surface area of the barrier). Let $V_p$ and $V_T$ be the plasma and tissue volumes of brain (about $10$ and $700\ \mu$L/g), $K_3$ the influx rate constant from capillary plasma to brain, $K_4$ the efflux rate constant from brain to blood, and $K_{\mathrm{met}}$ the rate constant of drug metabolism in brain. Drug binding to brain tissue proteins is reversible. At steady state,
+The concentration ratio used for the unbound brain-to-plasma partition coefficient compares free drug in the brain extravascular space with free drug in brain-capillary plasma. The source evaluates this ratio at steady state in its compartment model.
 
-$$\frac{L_M}{L_F} \;=\; \frac{K_3 V_p}{(K_4 + K_{\mathrm{met}})\, V_T},$$
+Let $L_F>0$ be the free drug concentration in brain-capillary plasma and $L_M\geq 0$ the free drug concentration in the brain extravascular space, expressed in the same concentration units. The model treats interstitial and intracellular water as one extravascular pool. Define the dimensionless coefficient
 
-independently of tissue binding. With $PS_{\mathrm{influx}} = K_3V_p$ and $PS_{\mathrm{efflux}} = K_4V_T$, and no brain metabolism, the unbound brain-to-plasma partition coefficient is
+$$K_{p,uu}=\frac{L_M}{L_F}.$$
 
-$$K_{p,uu} \;=\; \frac{L_M}{L_F} \;=\; \frac{PS_{\mathrm{influx}}}{PS_{\mathrm{efflux}}} .$$
-
-So $K_{p,uu} = 1$ for symmetric transport (free diffusion of a lipid-soluble drug), $K_{p,uu} < 1$ indicates active efflux, and $K_{p,uu} > 1$ active influx. The influx PS product is measured after intravenous co-injection of the drug and a plasma-volume marker as
-
-$$PS_{\mathrm{influx}} \;=\; \frac{(V_{D,\mathrm{test}} - V_{D,\mathrm{pv}})\, C_p(T)}{\int_0^T C_p(t)\,dt},$$
-
-where $V_{D,\mathrm{test}}$ and $V_{D,\mathrm{pv}}$ are the brain volumes of distribution of the drug and of the marker at time $T$, valid while efflux is negligible.
+Here $L_F$ is the free concentration in the capillary compartment in vivo. It is not the total plasma concentration or, in general, the free concentration measured by equilibrium dialysis in vitro. The coefficient is defined on the stated domain $L_F>0$; no value at zero plasma concentration is specified.
 
 ## Depends on
 
-- [Elimination rate constant](../one-compartment-linear-pharmacokinetics/elim-rate.md)
+None.
 
-## Expansion
+## Proof depends on
 
-Mass balance for the free extravascular pool is $V_T\,\dot L_M = K_3V_pL_F - (K_4 + K_{\mathrm{met}})V_TL_M - (\text{net binding flux})$. At steady state the net binding flux vanishes, because binding equilibrium has no net exchange; setting $\dot L_M = 0$ gives the ratio, and $K_{\mathrm{met}} = 0$ gives $K_{p,uu}$. Tissue binding changes total brain drug but not the free concentration that acts on targets. For the influx measurement, early after injection the brain drug outside the vascular space is $PS_{\mathrm{influx}}\int_0^T C_p\,dt$ per gram. Dividing by the terminal plasma concentration gives $V_{D,\mathrm{test}} - V_{D,\mathrm{pv}}$, after subtracting the drug still inside the brain plasma volume. If this difference is zero, the molecule has not crossed the barrier: a common artefact in claims that intravenously injected antibodies enter the brain. The free capillary concentration $L_F$ can exceed the free fraction measured in vitro when bound drug dissociates faster in the capillary than in equilibrium dialysis, as quantified through the [Renkin–Crone extraction with plasma protein binding](renkin-crone-extraction-with-plasma-protein-binding.md).
+None.
+
+## Related topics
+
+- [Steady-state free-drug partition law](steady-state-free-drug-partition-law.md) relates this coefficient to transport and metabolism in the compartment model.
+- [Intravenous influx PS estimator](intravenous-influx-ps-estimator.md) uses concentration-time and vascular-marker measurements, rather than a steady-state concentration ratio.
 
 ## Sources
 
-- W. M. Pardridge, "A historical review of brain drug delivery", *Pharmaceutics* 14(6) (2022) 1283, Section 11.1 ("Physiologic Model of Free Drug in Brain and Plasma", Equations (2)–(3)) and Section 11.4 (Equation (7)), <https://doi.org/10.3390/pharmaceutics14061283> (PMC9229021).
+- W. M. Pardridge, "A historical review of brain drug delivery", *Pharmaceutics* 14(6) (2022) 1283, Section 11.1, Figure 19 and Equation (3), <https://doi.org/10.3390/pharmaceutics14061283> (PMC9229021).
