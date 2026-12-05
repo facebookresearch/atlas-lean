@@ -5,21 +5,31 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # PARTITION INTO PATHS OF LENGTH 2: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PartitionIntoP3sWanted` use,
+moved here so that their proofs can import them.
+
+An undirected graph. The question is whether the vertices can be partitioned into triples, each
+containing a path on three vertices: two consecutive edges of the triple. The path need not be
+induced: a triangle triple qualifies, using two of its three edges.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), PARTITION INTO PATHS; M.
 E. Dyer and A. M. Frieze, "On the complexity of partitioning graphs into connected subgraphs",
 Discrete Applied Mathematics 10 (1985), 139-153.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

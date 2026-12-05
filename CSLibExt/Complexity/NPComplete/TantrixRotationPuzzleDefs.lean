@@ -5,9 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # TANTRIX ROTATION PUZZLE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.TantrixRotationPuzzleWanted`
+use, moved here so that their proofs can import them.
+
+INSTANCE: a finite set of Tantrix tiles firmly placed at distinct positions of the
+two-dimensional hexagonal coordinate system (the occupied region may have holes).
+QUESTION: is there a rotation of the given tiles such that the colors of the lines of any two
+adjacent tiles match at their joint edge?
+
+Hexagonal coordinates (Holzer and Holzer; Baumeister and Rothe, Figure 3): two distinct points
+`(a, b)` and `(c, d)` of `ℤ²` are neighbors iff `a = c` and `|b - d| = 1`, or `|a - c| = 1` and
+`b = d`, or `a - c = b - d = 1`, or `a - c = b - d = -1`. The hexagons have a horizontal top
+edge; going clockwise from the top, the six edges of the hexagon at `x` face the neighbors
+`x + (1, 1)`, `x + (1, 0)`, `x + (0, -1)`, `x + (-1, -1)`, `x + (-1, 0)` and `x + (0, 1)`.
+Edge `e` and edge `e + 3 (mod 6)` are opposite, so the joint edge of `x` and `x + d` is edge
+`e` of `x` and edge `e + 3` of `x + d`, where `d` is the direction of edge `e`.
+
+Tiles: a Tantrix tile carries three lines of three distinct colors, chosen among red, yellow,
+blue and green (encoded `0`, `1`, `2`, `3`); each line joins two of the six edges, and the four
+tile kinds (Sint, Brid, Chin, Rond) give 56 different tiles. As in Baumeister and Rothe, a tile
+is given by its color sequence: the colors at its six edges, read clockwise. Each color then
+occurs on exactly two edges (the ends of its line), and the color sequence determines the
+lines. The color sequences of the 56 tiles are exactly the sequences in which three distinct
+colors each occur twice, except those whose three lines are all straight (each edge colored
+like the opposite edge), a pattern no Tantrix tile has. Rotating a tile shifts its color
+sequence cyclically. Positions are translated so that both coordinates are nonnegative, which
+changes neither adjacency nor the answer.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Holzer and W. Holzer, "Tantrix rotation puzzles are intractable", Discrete Applied
@@ -17,10 +52,6 @@ are NP-complete via parsimonious reductions", Information and Computation 207 (2
 1119-1139, doi:10.1016/j.ic.2009.03.001 (arXiv:0711.1827), Section 2.2 (the formal definition
 of the problem, following Holzer and Holzer).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

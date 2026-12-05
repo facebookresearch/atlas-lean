@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+/-!
 # PARTITION INTO ISOMORPHIC SUBGRAPHS (induced form): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoInducedIsomorphicSubgraphsWanted` use, moved here so
+that their proofs can import them.
+
+INSTANCE: graphs `G = (V, E)` and `H = (V', E')` with `|V| = q|V'|` for some positive integer
+`q`. QUESTION: can the vertices of `G` be partitioned into `q` disjoint sets `V₁, ..., V_q` such
+that, for `1 ≤ i ≤ q`, the subgraph of `G` induced by `Vᵢ` is isomorphic to `H`?
+
+This is the main entry of Garey and Johnson's [GT12] (p. 193). The variant in the comment to that
+entry, where `G[Vᵢ]` need only contain a spanning subgraph isomorphic to `H` (the `H`-factor
+problem), is stated separately in
+`WantedExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsWanted`. The two differ: the
+triangle `K₃` has a spanning path on three vertices, but is not isomorphic to it.
+
+The partition is a map `P : V → Fin q` with blocks `P⁻¹(k)`; "the subgraph of `G` induced by
+`P⁻¹(k)` is isomorphic to `H`" is a graph isomorphism `H ≃g G[P⁻¹(k)]`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +45,6 @@ D. G. Kirkpatrick and P. Hell, "On the completeness of a generalized matching
 problem", Proceedings of the 10th Annual ACM Symposium on Theory of Computing
 (1978), 240-245, doi:10.1145/800133.804353.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 @[expose] public section
 

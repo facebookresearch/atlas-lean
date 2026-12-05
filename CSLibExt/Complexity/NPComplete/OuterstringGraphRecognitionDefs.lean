@@ -5,9 +5,49 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Topology.ContinuousMap.Defs
+public import Mathlib.Topology.UnitInterval
+
+/-!
 # OUTERSTRING GRAPH RECOGNITION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OuterstringGraphRecognitionWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` an outerstring graph, i.e., the intersection
+graph of a finite family of curves in a closed half-plane, each having exactly one point on the
+boundary of the half-plane, that point being one of its endpoints?
+
+Rok and Walczak (Section 1): "A curve is a homeomorphic image of the real interval `[0, 1]` in the
+plane. We consider finite families `F` of curves in a closed half-plane such that each curve
+`c ∈ F` has exactly one point on the boundary of the half-plane and that point is an endpoint of
+`c`. Such families of curves are called grounded, and their intersection graphs are known as
+outerstring graphs." They note that Kratochvíl's definition (curves in a closed disc with one
+endpoint and no other point on the boundary circle) gives the same class, and record that the
+recognition problem is NP-hard (Kratochvíl, after Middendorf and Pfeiffer) and in NP.
+
+The plane is `ℝ × ℝ` and the half-plane is `{p | 0 ≤ p.2}`, with boundary line `{p | p.2 = 0}`.
+A curve is the image of an injective continuous map `γ : [0, 1] → ℝ × ℝ` (`unitInterval`); since
+`[0, 1]` is compact and the plane is Hausdorff, such a map is a homeomorphism onto its image.
+Reversing the parametrization, the endpoint on the boundary is `γ 0`; every other point of the
+curve lies strictly above the line. The curves of distinct vertices are distinct sets (the family
+is in one-to-one correspondence with `V`), and two distinct vertices are adjacent exactly when
+their curves intersect. The curves are not part of the input.
+
+The graph is simple and given by an edge list on `Fin n`. Isolated vertices do not change the
+answer (a short vertical segment away from all other curves), so the binary vertex count does
+not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Rok and B. Walczak, "Outerstring graphs are χ-bounded", SIAM Journal on Discrete Mathematics
@@ -21,15 +61,6 @@ doi:10.1016/S0022-0000(03)00045-X);
 ISGCI (https://www.graphclasses.org/classes/gc_951.html), class outer-string, problem
 "Recognition": NP-complete, citing Rok and Walczak.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Topology.ContinuousMap.Defs
-public import Mathlib.Topology.UnitInterval
 
 @[expose] public section
 

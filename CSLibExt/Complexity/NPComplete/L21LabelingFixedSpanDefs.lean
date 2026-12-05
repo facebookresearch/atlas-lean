@@ -5,20 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # L(2,1)-LABELING WITH FIXED SPAN: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.L21LabelingFixedSpanWanted`
+use, moved here so that their proofs can import them.
+
+A `λ`-labeling (an `L(2,1)`-labeling with span at most `λ`) of a graph is an assignment of
+labels from `{0, …, λ}` to the vertices such that vertices at distance at most two get different
+labels and adjacent vertices get labels at least two apart (Fiala, Kloks and Kratochvíl 2001).
+For a fixed integer `K ≥ 4`: INSTANCE: a graph `G = (V, E)`. QUESTION: does `G` have a
+`K`-labeling? Fiala, Kloks and Kratochvíl prove this NP-complete for every fixed `K ≥ 4`.
+
+`K` is not part of the instance: it is a parameter of the decision problem
+`l21LabelingFixedSpanDec K`, and the theorem is stated for every `K ≥ 4`. A labeling is a map
+`f : Fin n → Fin (K + 1)`; adjacent vertices `u, v` satisfy `f u + 2 ≤ f v` or `f v + 2 ≤ f u`,
+and two distinct vertices with a common neighbour (distance two) get different labels.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Fiala, T. Kloks and J. Kratochvíl, "Fixed-parameter complexity of λ-labelings", Discrete
 Applied Mathematics 113 (2001), 59-72, doi:10.1016/S0166-218X(00)00387-5.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

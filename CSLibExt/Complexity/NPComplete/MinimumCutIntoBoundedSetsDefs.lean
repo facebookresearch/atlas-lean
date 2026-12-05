@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.Finset.Card
+
+/-!
 # MINIMUM CUT INTO BOUNDED SETS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumCutIntoBoundedSetsWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`, a weight `w(e) ∈ Z⁺` for each `e ∈ E`, specified vertices
+`s, t ∈ V`, a positive integer `B ≤ |V|`, and a positive integer `K`. QUESTION: is there a
+partition of `V` into disjoint sets `V₁` and `V₂` such that `s ∈ V₁`, `t ∈ V₂`, `|V₁| ≤ B`,
+`|V₂| ≤ B`, and such that the sum of the weights of the edges from `E` that have one endpoint in
+`V₁` and one endpoint in `V₂` is no more than `K`?
+
+Vertices are `0, ..., n - 1`; the partition is given by `V₁ ⊆ {0, ..., n - 1}`, with
+`V₂ = {0, ..., n - 1} \ V₁`. Under `WellFormed` the weighted edge list has one entry per edge, so
+each cut edge is counted once. Weights use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +41,6 @@ M. R. Garey, D. S. Johnson, and L. Stockmeyer, "Some simplified NP-complete grap
 problems", Theoretical Computer Science 1 (1976), 237-267,
 doi:10.1016/0304-3975(76)90059-1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import Mathlib.Data.Finset.Card
 
 @[expose] public section
 

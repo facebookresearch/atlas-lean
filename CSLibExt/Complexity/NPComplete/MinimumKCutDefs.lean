@@ -5,18 +5,42 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM k-CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MinimumKCutWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)` with edge weights `w : E → ℕ`, an integer `k` with
+`2 ≤ k ≤ |V|` (part of the input), and a bound `B`. QUESTION: is there a partition of `V` into
+`k` nonempty sets such that the total weight of the edges joining different sets is at most
+`B`?
+
+Goldschmidt and Hochbaum (abstract): "The k-cut problem is to find a partition of an edge
+weighted graph into k nonempty components, such that the total edge weight between components
+is minimum. This problem is NP-complete for an arbitrary k". The decision form bounds that
+weight by `B`. Equivalently, some edge set of weight at most `B` leaves at least `k` connected
+components when removed (weights are nonnegative). The range `2 ≤ k ≤ |V|` is that of the
+problem's entry MINIMUM K-CUT in the Crescenzi-Kann compendium of NP optimization
+problems.
+
+The graph is simple, given by a list of weighted edges `(u, v, w)` on the vertices
+`0, …, n - 1`. A partition into `k` nonempty sets is a map `part` from the vertices onto
+`0, …, k - 1`. Weights use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 O. Goldschmidt and D. S. Hochbaum, "A polynomial algorithm for the k-cut problem for fixed k",
 Mathematics of Operations Research 19 (1994), 24-37, doi:10.1287/moor.19.1.24.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

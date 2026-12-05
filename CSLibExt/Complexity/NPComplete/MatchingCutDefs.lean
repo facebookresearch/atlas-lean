@@ -5,21 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MATCHING CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MatchingCutWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`.
+QUESTION: is `G` decomposable, that is, can its vertices be colored red and blue so that each
+color appears on at least one vertex and each vertex `v` has at most one neighbor with a color
+different from that of `v`?
+
+Equivalently, `G` has a matching cut: a partition of `V` into two nonempty parts (the color
+classes) whose crossing edges are pairwise disjoint, since a vertex with two neighbors on the
+other side would meet two crossing edges. A coloring is a function `Fin n → Bool`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. Chvátal, "Recognizing decomposable graphs", Journal of Graph Theory 8(1) (1984), 51-53,
 doi:10.1002/jgt.3190080106 (recognizing decomposable graphs is NP-complete, already for graphs
 of maximum degree 4).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

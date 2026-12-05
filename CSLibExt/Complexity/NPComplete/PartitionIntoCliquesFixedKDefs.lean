@@ -5,9 +5,39 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+
+/-!
 # PARTITION INTO CLIQUES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoCliquesFixedKWanted` use, moved here so that their
+proofs can import them.
+
+Fix an integer `K ≥ 3`.
+INSTANCE: a graph `G = (V, E)` (with `K ≤ |V|`). QUESTION: can the vertices of `G` be partitioned
+into `k ≤ K` disjoint sets `V₁, V₂, …, V_k` such that, for `1 ≤ i ≤ k`, the subgraph induced by
+`Vᵢ` is a complete graph?
+
+Garey and Johnson [GT15] state PARTITION INTO CLIQUES with `K` in the instance and comment that it
+remains NP-complete for all fixed `K ≥ 3`. A partition of `V` into `k` cliques of `G` is a
+partition into `k` independent sets of the complement of `G`, so the problem for fixed `K` is
+GRAPH K-COLORABILITY of the complement, which is NP-complete for every fixed `K ≥ 3` ([GT4],
+comment).
+
+`K` is fixed, not part of the input: the decision problem is `partitionIntoCliquesFixedKDec k`,
+and the theorem holds for every `k ≥ 3`. The instance, the graph and the question are those of
+`PartitionIntoCliquesDefs`, reused unchanged; the restriction adds to the parent's
+well-formedness (simple edge list, `0 < K ≤ |V|`) that the bound in the instance is the fixed `k`,
+as in `FixedKColorabilityWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,11 +50,6 @@ M. R. Garey, D. S. Johnson and L. Stockmeyer, "Some simplified NP-complete graph
 Theoretical Computer Science 1 (1976), 237-267, doi:10.1016/0304-3975(76)90059-1 (GRAPH
 3-COLORABILITY).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 

@@ -5,9 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
 # MULTI-CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MultiCutWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`, a set `S ⊆ V × V` of source-terminal pairs, a weight function
+`w : E → ℕ`, and a positive integer `K`.
+QUESTION: is there a multi-cut, i.e. a set `E' ⊆ E` such that the removal of `E'` from `E`
+disconnects `sᵢ` from `tᵢ` for every pair `(sᵢ, tᵢ) ∈ S`, of weight `∑_{e ∈ E'} w(e)` at most
+`K`?
+
+The graph is a weighted edge list `(u, v, w)` with at most one edge per unordered vertex pair,
+so the list is a weighted simple graph and a sublist of it is a subset `E' ⊆ E`. Removal is
+Mathlib's `SimpleGraph.deleteEdges` of the edge set of `E'`, and disconnection is the negation
+of `SimpleGraph.Reachable` in the resulting graph. A
+pair `(v, v)` can never be disconnected, so an instance containing one is a no-instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -19,12 +43,6 @@ complexity of multiterminal cuts", SIAM Journal on Computing 23(4) (1994), 864-8
 doi:10.1137/S0097539792225297 (MULTIWAY CUT, the special case in which `S` consists of all
 pairs of `k` terminals, is NP-hard already for `k = 3`).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
 
 @[expose] public section
 

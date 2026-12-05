@@ -5,18 +5,30 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # LINEAR ORDERING (TOURNAMENTS): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.LinearOrderingTournamentWanted` use, moved here so that their
+proofs can import them.
+
+A tournament (for every distinct pair of vertices exactly one direction is an edge) and a bound
+`K`. The question is whether some vertex ordering has at least `K` forward arcs, witnessed by a
+sublist of at least `K` forward edges.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), LINEAR ORDERING; N. Alon,
 "Ranking tournaments" (2006) and the feedback arc set literature.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -5,9 +5,47 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RATIO-CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RatioCutWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`, a capacity function `c : E → ℕ`, `k` commodities, i.e. `k`
+pairs `(s_i, t_i) ∈ V²` with a demand `d_i` for each pair, and a positive integer `K`.
+QUESTION: is there a cut, i.e. a partition of `V` into two disjoint sets `V₁` and `V₂`, whose
+capacity divided by the demand across it,
+`∑_{v₁ ∈ V₁, v₂ ∈ V₂, (v₁, v₂) ∈ E} c(v₁, v₂) / ∑_{i : |{s_i, t_i} ∩ V₁| = 1} d_i`,
+is at most `K`?
+
+This is the decision version of Crescenzi and Kann's MINIMUM RATIO-CUT, whose instance
+is the general (non-uniform) one: "Graph `G = (V, E)`, a capacity function `c : E → N`, and `k`
+commodities, i.e., `k` pairs `(s_i, t_i) ∈ V²` and a demand `d_i` for each pair", with measure
+"the capacity of the cut divided by the demand across the cut"; their comment calls it Sparsest
+Cut and treats "the uniform-demand case" separately. `UniformSparsestCut` is that special case
+(unit capacities, one unit-demand commodity for every pair of vertices); Matula and Shahrokhi
+prove that case NP-hard (Gupta, Talwar and Witmer, Section 1: NP-hard "even for unit capacity
+edges and uniform demands"). An integer bound loses nothing: scaling the capacities by `q` and
+the demands by `p` turns a rational bound `p / q` into `1`. Membership in NP: `V₁` is a
+certificate.
+
+The ratio is defined only when the demand across the cut is positive, so a cut qualifies when
+that demand is positive and the capacity is at most `K` times it (no division); a positive
+demand across the cut also makes both sides nonempty. The vertices are `0, ..., n - 1`, `V₁` is
+a finite set of vertices and `V₂ = V − V₁`, so an edge joins `V₁` to `V₂` iff exactly one of its
+endpoints is in `V₁`. The edges `(u, v, c(e))` form a simple graph (no self-loops, at most one
+edge per unordered pair), so every edge is counted once. The commodities `(s_i, t_i, d_i)` have
+`s_i ≠ t_i`, so `|{s_i, t_i} ∩ V₁| = 1` says that exactly one of `s_i`, `t_i` is in `V₁`.
+Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, MINIMUM RATIO-CUT;
@@ -17,10 +55,6 @@ A. Gupta, K. Talwar and D. Witmer, "Sparsest cut on bounded treewidth graphs: al
 hardness results", STOC 2013, 281-290, doi:10.1145/2488608.2488644 (Section 1, recording the
 result).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import CSLibExt.Complexity.NPComplete.PartitionIntoTrianglesDefs
+
+/-!
 # PARTITION INTO TRIANGLES for planar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoTrianglesPlanarWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a planar graph `G = (V, E)` with `|V| = 3q` for some integer `q`. QUESTION: can the
+vertices of `G` be partitioned into `q` disjoint sets `V₁, ..., V_q`, each containing exactly
+three vertices, such that each `Vᵢ` induces a triangle in `G`?
+
+This is the restriction of PARTITION INTO TRIANGLES ([GT11], `PartitionIntoTrianglesWanted`)
+to planar graphs. The instance type, `PartitionIntoTriangles.Graph` (the edge list as a
+`SimpleGraph (Fin n)`) and `PartitionIntoTriangles.PartitionIntoTrianglesFeasible` (a list of
+vertex triples whose concatenation is a permutation of all vertices, each triple without
+repeats and pairwise adjacent) are the parent's, unchanged. `WellFormed` keeps the parent's
+simple-edge-list condition and adds the restriction (`SimpleGraph.IsPlanar` from
+`MathlibExt.Combinatorics.SimpleGraph.Planarity`, as in `PlanarThreeDimensionalMatchingWanted`)
+and the instance condition `|V| = 3q` (`3 ∣ n`), which the parent leaves to the feasibility
+predicate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +48,6 @@ Journal of Algorithms 11 (1990), 153-184, doi:10.1016/0196-6774(90)90001-U;
 M. E. Dyer and A. M. Frieze, "Planar 3DM is NP-complete", Journal of Algorithms 7 (1986),
 174-184, doi:10.1016/0196-6774(86)90002-7.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import CSLibExt.Complexity.NPComplete.PartitionIntoTrianglesDefs
 
 @[expose] public section
 

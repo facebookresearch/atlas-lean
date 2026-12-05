@@ -5,9 +5,36 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Fintype.Basic
+
+/-!
 # INTEGRITY PRESERVING CUT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IntegrityPreservingCutWanted` use, moved here so that their proofs
+can import them.
+
+INSTANCE: a graph `G = (V, E)` and disjoint subsets `U₁, U₂ ⊆ V`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that, for each
+`i ∈ {1, 2}`, `Uᵢ ⊆ Vᵢ` and the subgraph of `G` induced by `Vᵢ` is connected?
+(Johnson's column, problem [5], citing Luby's unpublished proof, which was not available; van 't
+Hof, Paulusma and Woeginger 2009 study the same problem as 2-DISJOINT CONNECTED SUBGRAPHS and
+prove it NP-complete, even when `|U₁| = 2`.)
+
+The graph is given by its vertex count `n` and a simple edge list, as the `SimpleGraph (Fin n)`
+`Cslib.Complexity.Karp.edgeGraph n es`; `U₁` and `U₂` are lists of vertices. `V₂` is the
+complement of `V₁`; "connected" is Mathlib's `SimpleGraph.Connected` of the induced subgraph,
+which includes being nonempty.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 3 (1982), 182-195,
@@ -16,14 +43,6 @@ private communication; transformation from 3SAT);
 P. van 't Hof, D. Paulusma and G. J. Woeginger, "Partitioning graphs into connected parts",
 Theoretical Computer Science 410 (2009), 4834-4843, doi:10.1016/j.tcs.2009.06.028.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Data.Fintype.Basic
 
 @[expose] public section
 

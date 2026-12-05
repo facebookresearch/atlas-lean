@@ -5,9 +5,45 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.GroupTheory.Perm.Cycle.Factors
+
+/-!
 # PARTITION INTO HAMILTONIAN SUBGRAPHS (undirected, at most K parts): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphsUndirectedBoundedWanted` use,
+moved here so that their proofs can import them.
+
+INSTANCE: an undirected graph `G = (V, E)` and a positive integer `K`. QUESTION: can the
+vertices of `G` be partitioned into `k ≤ K` disjoint sets `V₁, ..., Vₖ` such that each `Vᵢ`
+contains at least three vertices and induces a subgraph of `G` that contains a Hamiltonian
+circuit?
+
+This is the undirected variant of [GT13] (`PartitionIntoHamiltonianSubgraphsWanted`, directed,
+no bound on `k`) with the bound `K` added to the instance, as recorded in the entry's comment;
+without the bound the undirected problem is solvable in polynomial time by matching
+techniques. For `K = 1` and a nonempty graph `G` the question is whether `G` has a Hamiltonian
+circuit; the empty graph is a yes-instance for every `K` (zero blocks).
+
+Such a partition is the same thing as a permutation `σ` of `V` with an edge `{v, σ v}` at every
+vertex `v`, no cycle of length two (`σ (σ v) ≠ v`; `σ v ≠ v` holds because `G` has no loops),
+and at most `K` cycles: given the partition, let `σ v` be the successor of `v` along a
+Hamiltonian circuit of its block, oriented either way; conversely, the blocks are the cycles of
+`σ`, each has at least three vertices, and following `σ` around a cycle is a Hamiltonian circuit
+of the subgraph that cycle induces. Since `σ` fixes no vertex, its cycles are counted by
+Mathlib's `Equiv.Perm.cycleFactorsFinset`, the finset of its cycle factors.
+`PartitionIntoHamiltonianSubgraphsUndirectedBoundedFeasible` states the question in this
+permutation form, as the directed parent does. The graph is a Mathlib `SimpleGraph` given by
+an edge list (`Cslib.Complexity.Karp.edgeGraph`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,13 +55,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in R. E. Miller and J. 
 (eds.), *Complexity of Computer Computations*, Plenum Press (1972), 85-103,
 doi:10.1007/978-1-4684-2001-2_9 (undirected HAMILTONIAN CIRCUIT is NP-complete).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.GroupTheory.Perm.Cycle.Factors
 
 @[expose] public section
 

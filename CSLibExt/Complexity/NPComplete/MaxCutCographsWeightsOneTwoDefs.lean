@@ -5,9 +5,46 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
+
+/-!
 # MAX CUT for cographs with edge weights 1 and 2: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaxCutCographsWeightsOneTwoWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a cograph `G = (V, E)`, a weight `w(e) ∈ {1, 2}` for each edge `e ∈ E`, and a positive
+integer `K`.
+QUESTION: is there a partition of `V` into disjoint sets `V₁` and `V₂` such that the sum of the
+weights of the edges from `E` that have one endpoint in `V₁` and one endpoint in `V₂` is at
+least `K`?
+
+This is MAX CUT ([ND16], whose weights are positive integers) restricted to cographs with every
+weight 1 or 2. Johnson's column records Bodlaender's result that the unweighted problem
+(`MaxCutDefs`) is polynomial for cographs, while this restriction is NP-complete.
+
+The vertices are `0, ..., n - 1`; the weighted edge list holds triples `(u, v, w)`. Its edges
+`(u, v)` form a simple edge list in the sense of `MaxCut.WellFormed` (no repeated edge in either
+orientation, no loop, endpoints in range), which `WellFormed` reuses. A cograph is a graph with no
+induced path on four vertices (Corneil, Lerchs and Stewart Burlingham 1981), as in
+`AchromaticNumberCographsWanted` and `CographEditingWanted`: Mathlib's
+`(SimpleGraph.pathGraph 4).IsIndContained` fails for the graph
+`Cslib.Complexity.Karp.edgeGraph n E`. As in `MaxCutDefs`, the partition is `V₁ = S`,
+`V₂ = V - S`, and the question is witnessed by a sublist of crossing edges of total weight at
+least `K` (weights are positive, so this is the same as the full crossing weight being at
+least `K`). Numbers use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,15 +55,6 @@ the unweighted version, and NP-complete for cographs "if even just weights 1 and
 citing H. L. Bodlaender, "The maximum cut and minimum cut into bounded sets problems of
 cographs", manuscript, June 1987; the manuscript was not available).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 
