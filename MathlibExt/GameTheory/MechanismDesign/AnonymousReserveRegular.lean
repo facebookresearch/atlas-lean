@@ -34,7 +34,7 @@ copies, so each scale is small, and the endpoints are free. The bidders are inde
   grid instance;
 * `ReserveGrid.le_liminf_anonymousReserveBenchmark`: `liminf AR ≥ π²/6 - (a - 1) - 1/b` as the
   number of cells grows. The source's Lemma 8, for its own grid with `a = 1 + ε` and
-  `b = 1 + 1/ε`, states `AR ≥ π²/6 - 3ε` for all large `n`;
+  `b = 1 + 1/ε`, proves that reserve `a` earns at least `π²/6 - 3ε` for all large `n`;
 * `sSup_regularRatios`: over nonempty finite markets of independent nonnegative values, each
   regular in the raw sense `IsRegular`, with `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`.
 
@@ -54,9 +54,10 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ### The function `V(p) = -p log (1 - 1/p)` -/
 
-/-- `V(p) = -p log (1 - 1/p)`. For `p > 1` it bounds the total scale that the grid construction
-places at grid points at or above `p` (`Vg_ceil_le`). It is a budget used by this construction,
-not a bound that every finite market satisfies. -/
+/-- Jin, Lu, Tang and Xiao use `V(p) = -p log (1 - 1/p)` at prices `p > 1`. In the grid
+constructed here it bounds the total scale at grid points at or above `p` (`Vg_ceil_le`), not
+the total scale of an arbitrary market. The definition extends to all real inputs by `1/0 = 0`,
+`log 0 = 0` and `log t = ln |t|` for `t ≠ 0`. -/
 noncomputable def vBudget (p : ℝ) : ℝ := -p * Real.log (1 - p⁻¹)
 
 lemma hasSum_vBudget {p : ℝ} (hp : 1 < p) :
@@ -411,7 +412,7 @@ lemma vBudget_div_eq {p : ℝ} (hp : 1 < p) : vBudget p / p = -Real.log (1 - p�
   unfold vBudget; field_simp
 
 /-- For `x > 1`, with `L = V(x) / x`, `1 - exp (-L) * (1 + L) = tailBound (1 / x)`. The
-hypothesis is needed: at `x = 1/2` Lean's `log (-1) = 0` gives `V(x) = 0`, so the left side is
+hypothesis is needed: at `x = 1/2` the extension has `log (-1) = 0`, so the left side is
 `0`, while `tailBound 2 = 2`. -/
 lemma one_sub_exp_mul_eq {x : ℝ} (hx : 1 < x) :
     1 - Real.exp (-(vBudget x / x)) * (1 + vBudget x / x) = tailBound (1 / x) := by
@@ -530,7 +531,8 @@ lemma eventually_le_highestBid {η : ℝ} (hη : 0 < η) : ∀ᶠ n in atTop,
 /-- **A variant of Lemma 8 of Jin–Lu–Tang–Xiao.** For a grid with `1 < a < b`, the anonymous
 reserve benchmarks of the grid instances satisfy the weak inequality
 `ofReal (π²/6 - (a - 1) - 1/b) ≤ liminf (fun n => AR (lawFin n))`. The source proves, for its
-own grid with `a = 1 + ε` and `b = 1 + 1/ε`, that `AR ≥ π²/6 - 3ε` for all large `n`. -/
+own grid with `a = 1 + ε` and `b = 1 + 1/ε`, that reserve `a` earns at least `π²/6 - 3ε`
+for all large `n`. -/
 theorem le_liminf_anonymousReserveBenchmark :
     ENNReal.ofReal (π ^ 2 / 6 - (g.a - 1) - 1 / g.b) ≤
       liminf (fun n => anonymousReserveBenchmark (g.lawFin n)) atTop := by
