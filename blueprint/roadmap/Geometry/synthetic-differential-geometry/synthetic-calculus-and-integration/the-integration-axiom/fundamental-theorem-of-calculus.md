@@ -2,8 +2,7 @@
 
 Let $\mathcal E$ be a topos and let $R$ be a commutative ring object of $\mathcal E$ satisfying the
 Kock–Lawvere axiom and equipped with a preorder $\leq$ compatible with its ring
-structure, satisfying the integration axiom, with $\mathcal E$
-stably cartesian closed. Then:
+structure, satisfying the integration axiom. Then:
 
 1. for every $h:[0,1]\to R$, $\int_0^1h'(t)\,dt=h(1)-h(0)$;
 2. for $a\leq b$ and $f:[a,b]\to R$, the map $h:[a,b]\to R$, $h(s)=\int_a^sf(t)\,dt$, satisfies
@@ -15,6 +14,8 @@ stably cartesian closed. Then:
 - [Primitives on closed intervals](primitives-on-closed-intervals.md)
 
 ## Proof depends on
+
+- [Rules of differentiation](../../kock-lawvere-axiom/the-kock-lawvere-axiom/rules-of-differentiation.md)
 
 ## Sources
 

@@ -15,9 +15,11 @@ The integrand is defined because $[a,b]$ is convex.
 
 - [The integration axiom](integration-axiom.md)
 - [Closed intervals of the line](closed-interval.md)
-- [Rules of differentiation](../../kock-lawvere-axiom/the-kock-lawvere-axiom/rules-of-differentiation.md)
 
 ## Proof depends on
+
+- [Rules of differentiation](../../kock-lawvere-axiom/the-kock-lawvere-axiom/rules-of-differentiation.md)
+- [The fundamental theorem of calculus](fundamental-theorem-of-calculus.md)
 
 ## Sources
 

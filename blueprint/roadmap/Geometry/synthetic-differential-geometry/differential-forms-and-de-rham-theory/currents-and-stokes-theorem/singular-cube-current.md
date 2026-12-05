@@ -1,8 +1,7 @@
 # The current of a singular cube
 
 Let $\mathcal E$ be a topos and $R$ a commutative ring object satisfying the Kock–Lawvere axiom, with
-a preorder $\leq$ compatible with its ring structure satisfying the integration axiom, with
-$\mathcal E$ stably cartesian closed.
+a preorder $\leq$ compatible with its ring structure satisfying the integration axiom.
 Let $M$ be an object and $f:I^n\to M$ a map, where $I^n=|[0,1]|^n$ carries the rectangle current
 $[0,1]\times\dots\times[0,1]$. The **current of $f$** is the push-forward $f_*(I^n)$, so that
 
