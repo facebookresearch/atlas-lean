@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.RNA.PartitionFunction
+public import CSLibExt.Bioinformatics.RNA.SparseSankoff
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -17,15 +18,16 @@ import Mathlib.Tactic.Linarith
 
 Hofacker, Schuster and Stadler (1998) sum statistics over all secondary structures on `n` points
 with minimum hairpin size `m`: non-crossing sets of base pairs `(i, j)` with at least `m` unpaired
-points strictly inside each pair, every point in at most one pair (Definition 2.1 and
-equation (1)). The structures here are the native ones of
+points strictly inside each pair, every point in at most one pair (Definition 2.1, Section 2.2
+and equation (1)). The structures here are the native ones of
 `Cslib.Bioinformatics.RNA.PartitionFunction.structures` on `n` identical points with every pair
 allowed (0-based positions; `i + m < j` for each pair), whose number is `watermanNumber m n` by
-`card_structures_eq_watermanNumber`.
+`card_structures_eq_watermanNumber`. A point is unpaired in a set `P` of pairs when it lies in no
+pair of `P` (`Cslib.Bioinformatics.RNA.SparseSankoff.Unpaired`).
 
 The two points of a pair of a structure on `n` points are distinct points below `n`, and distinct
-pairs share no point. So for every structure `P` on `n` points, the points below `n` in no pair of
-`P` and twice the number of pairs of `P` add up to `n` (`card_filter_add_two_mul_card`), and
+pairs share no point. So for every structure `P` on `n` points, the unpaired points below `n` and
+twice the number of pairs of `P` add up to `n` (`card_filter_add_two_mul_card`), and
 `unpaired n P = n - 2 |P|` is the number of unpaired points of `P` (`unpaired_eq_card_filter`).
 Summing over all structures gives Remark 4.18, `U_n + 2 P_n = n S_n`, for the numbers `U_n` of
 unpaired points and `P_n` of base pairs summed over all structures on `n` points. As `S_n` is
@@ -38,23 +40,25 @@ of `(U_n / S_n) / n`.
 * `structs m n`: the secondary structures on `n` points with minimum hairpin `m`.
 * `S m n`: their number `S_n`.
 * `total m n f`: the sum `∑_P f(P)` of a statistic `f` over them.
-* `unpaired n P`: `n - 2 |P|`, read as `0` when `2 |P| > n`, which for a structure `P` on `n`
-  points is its number of unpaired points.
+* `unpaired n P`: `n - 2 |P|`, read as `0` when `2 |P| > n`.
 
 ## Main results
 
+* `unpaired_eq_card_filter`: for every structure `P` on `n` points with minimum hairpin `m`,
+  `unpaired n P` is the number of unpaired points of `P`.
 * `total_unpaired_add_two_mul_total_card`: for every minimum hairpin size `m` and every `n`,
   `U_n + 2 P_n = n S_n` (Remark 4.18).
 
-The asymptotics of `S_n` and of the average numbers of components, external points, unpaired
-points and stacks (Corollaries 4.10–4.12, Theorems 4.14, 4.16, 4.17 and 4.19) are recorded in
-`WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted`.
+The same paper's asymptotics of `S_n` and of the average numbers of components, external points,
+unpaired points and stacks (Corollaries 4.11 and 4.12, Theorems 4.14, 4.16, 4.17 and 4.19) concern
+these structures and sums.
 
 ## References
 
 * I. L. Hofacker, P. Schuster and P. F. Stadler, "Combinatorics of RNA secondary structures",
   Discrete Applied Mathematics 88 (1998) 207–237, doi:10.1016/S0166-218X(98)00073-0,
-  Section 2.1 (Definition 2.1 and unpaired points), equation (1), Section 3.2 and Remark 4.18.
+  Section 2.1 (Definition 2.1 and unpaired points), Section 2.2, equation (1), Section 3.2 and
+  Remark 4.18.
 -/
 
 @[expose] public section
@@ -62,33 +66,37 @@ points and stacks (Corollaries 4.10–4.12, Theorems 4.14, 4.16, 4.17 and 4.19) 
 namespace Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
 
 open Cslib.Bioinformatics.RNA.PartitionFunction Filter Topology
+open Cslib.Bioinformatics.RNA.SparseSankoff (Unpaired)
 
-/-- The secondary structures on `n` points with minimum hairpin `m` (every pair allowed).
+/-- **RNA secondary structures on `n` points.** The secondary structures on `n` points with
+minimum hairpin `m` (every pair allowed).
 
-Source: Hofacker, Schuster and Stadler (1998), Definition 2.1 and equation (1). -/
+Source: Hofacker, Schuster and Stadler (1998), Definition 2.1, Section 2.2 (minimum hairpin size
+`m ≥ 0`) and equation (1). -/
 noncomputable def structs (m n : ℕ) : Finset (Finset (ℕ × ℕ)) :=
   structures (fun _ _ : Unit => True) m (List.replicate n ())
 
-/-- `S_n`: the number of secondary structures on `n` points with minimum hairpin `m`.
+/-- **Number of RNA secondary structures.** `S_n`: the number of secondary structures on `n`
+points with minimum hairpin `m`.
 
 Source: Hofacker, Schuster and Stadler (1998), equation (1). -/
 noncomputable def S (m n : ℕ) : ℝ :=
   (structs m n).card
 
-/-- The **sum over structures** of a statistic `f`: `∑_{P} f(P)`. The source forms these sums for
-particular statistics, among them the numbers `U_n` of unpaired points and `P_n` of base pairs
-summed over all structures on `n` points.
+/-- **Sum of a statistic over RNA secondary structures.** The sum over structures of a statistic
+`f`: `∑_{P} f(P)`. The source forms these sums for particular statistics, among them the numbers
+`U_n` of unpaired points and `P_n` of base pairs summed over all structures on `n` points.
 
 Source: Hofacker, Schuster and Stadler (1998), Section 3.2 and Remark 4.18. -/
 noncomputable def total (m n : ℕ) (f : Finset (ℕ × ℕ) → ℕ) : ℝ :=
   ∑ P ∈ structs m n, (f P : ℝ)
 
-/-- `n - 2 |P|`: the number of **unpaired points** of `P` when `P` is a structure on `n` points,
-in which every point lies in at most one pair (`unpaired_eq_card_filter`); for other sets of pairs
-`n - 2 |P|` is read as `0` when `2 |P| > n`. In the source a point of a structure is unpaired when
-it lies in no base pair.
+/-- **Unpaired-point statistic of RNA secondary structures.** For a number `n` of points and a
+finite set `P` of pairs, `unpaired n P` is `n - 2 |P|`, read as `0` when `2 |P| > n`. In the
+source, a point of a secondary structure is unpaired when it lies in no base pair.
 
-Source: Hofacker, Schuster and Stadler (1998), Section 2.1 (unpaired points) and Remark 4.18. -/
+Source: Hofacker, Schuster and Stadler (1998), Section 2.1 (unpaired points), Section 3.2 and
+Remark 4.18. -/
 def unpaired (n : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
   n - 2 * P.card
 
@@ -119,12 +127,12 @@ private theorem card_biUnion_pair {m n : ℕ} {P : Finset (ℕ × ℕ)} (hP : P 
 -- For every structure `P` on `n` points, the points below `n` in no pair of `P` and twice the
 -- number of pairs of `P` add up to `n`.
 theorem card_filter_add_two_mul_card {m n : ℕ} {P : Finset (ℕ × ℕ)} (hP : P ∈ structs m n) :
-    ((Finset.range n).filter fun i => ∀ p ∈ P, p.1 ≠ i ∧ p.2 ≠ i).card + 2 * P.card = n := by
-  have hpaired : ((Finset.range n).filter fun i => ¬ ∀ p ∈ P, p.1 ≠ i ∧ p.2 ≠ i) =
+    ((Finset.range n).filter (Unpaired P)).card + 2 * P.card = n := by
+  have hpaired : ((Finset.range n).filter fun i => ¬ Unpaired P i) =
       P.biUnion fun p => {p.1, p.2} := by
     ext i
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_biUnion, Finset.mem_insert,
-      Finset.mem_singleton, not_forall, not_and_or, not_not, exists_prop]
+      Finset.mem_singleton, Unpaired, not_forall, not_and_or, not_not, exists_prop]
     constructor
     · rintro ⟨-, p, hp, h⟩
       exact ⟨p, hp, by omega⟩
@@ -134,10 +142,16 @@ theorem card_filter_add_two_mul_card {m n : ℕ} {P : Finset (ℕ × ℕ)} (hP :
   rw [← card_biUnion_pair hP, ← hpaired, Finset.card_filter_add_card_filter_not,
     Finset.card_range]
 
--- For every structure `P` on `n` points, `unpaired n P` is the number of points below `n` in no
--- pair of `P`.
+/-- **Unpaired points of an RNA secondary structure.** For every minimum hairpin size `m`, every
+`n` and every secondary structure `P` on `n` points with minimum hairpin `m`, `unpaired n P`, that
+is `n - 2 |P|`, is the number of points `i < n` that lie in no pair of `P`: the unpaired points of
+`P` in the sense of the source.
+
+Source: Hofacker, Schuster and Stadler (1998), Section 2.1 (Definition 2.1 and unpaired points)
+and Section 3.2, whose identity `2 P_n + U_n = n S_n` sums this count over all structures on `n`
+points. -/
 theorem unpaired_eq_card_filter {m n : ℕ} {P : Finset (ℕ × ℕ)} (hP : P ∈ structs m n) :
-    unpaired n P = ((Finset.range n).filter fun i => ∀ p ∈ P, p.1 ≠ i ∧ p.2 ≠ i).card := by
+    unpaired n P = ((Finset.range n).filter (Unpaired P)).card := by
   have := card_filter_add_two_mul_card hP
   rw [unpaired]
   omega
