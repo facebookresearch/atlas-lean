@@ -8,17 +8,22 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.OptimisticOptimization.NearOptimalityPacking
+import CSLibExtTest.MachineLearning.OptimisticOptimization.NoisyEvaluationsTests
 
 /-!
 # Tests for the near-optimality dimension through packing numbers
 
-* On a one-point space, for every Markov kernel, every dissimilarity and every `c ≥ 0`, the packing
-  numbers of `X_{cε}` are `1` and the near-optimality dimension is `0`; the bound
-  `N ≤ ε ^ (-d')` of the dimension then holds for every `d' > 0`.
-* For `c < 0` the sets `X_{cε}` are empty, their packing numbers are `0`, and the dimension is `0`.
+* On a one-point space, for every family of measures on `[0, 1]`, every dissimilarity and every
+  `c ≥ 0`, the packing numbers of `X_{cε}` are `1` and the near-optimality dimension is `0`; the
+  bound `N ≤ ε ^ (-d')` of the dimension then holds for every `d' > 0`.
+* For a family of probability measures and `c < 0`, the sets `X_{cε}` are empty, their packing
+  numbers are `0`, and the dimension is `0`.
+* The two arms of `twoArmLaws`, a family of reward laws on a type with no σ-algebra, both of mean
+  `1/2`: for the zero dissimilarity and `c = 1`, `X_ε` is both arms, its packing numbers are `1`,
+  and the dimension is `0`.
 * Example 3 of the source with `X = [0, 1]`, `f(x) = 1 - x²`, `ℓ(x, y) = (x - y)²` and `c = 1/4`:
-  `X_{cε} = [0, ε ^ (1/2) / 2]` contains no open ball of radius `ε`, so the packing numbers are
-  `0`, and the dimension is `0`, the source's value.
+  for `0 < ε < 1`, `X_{cε} = [0, ε ^ (1/2) / 2]` contains no open ball of radius `ε`, so the
+  packing numbers are `0` for these `ε`, and the dimension is `0`, the source's value.
 -/
 
 namespace CSLibExtTest.MachineLearning.OptimisticOptimization.NearOptimalityPacking
@@ -49,10 +54,10 @@ theorem isPackingNumber_univ_unit (ℓ : Dissimilarity Unit) {ε : ℝ} (hε : 0
   ⟨⟨fun _ ↦ (), fun j k hjk ↦ absurd (Subsingleton.elim j k) hjk, fun _ ↦ subset_univ _⟩,
     fun _ ⟨_, hx⟩ ↦ by simpa using hx.card_le hε⟩
 
-/-- On a one-point space, the near-optimality dimension is `0`, for every kernel, every
-dissimilarity and every `c ≥ 0`. -/
-theorem isNearOptimalityDimension_unit (ν : NoisyEvaluations Unit) (ℓ : Dissimilarity Unit)
-    {c : ℝ} (hc : 0 ≤ c) : ν.IsNearOptimalityDimension ℓ c 0 := by
+/-- On a one-point space, the near-optimality dimension is `0`, for every family of measures,
+every dissimilarity and every `c ≥ 0`. -/
+theorem isPackingNearOptimalityDimension_unit (ν : Unit → Measure I) (ℓ : Dissimilarity Unit)
+    {c : ℝ} (hc : 0 ≤ c) : IsPackingNearOptimalityDimension ν ℓ c 0 := by
   have hbest : bestMeanPayoff ν = meanPayoff ν () := by
     simp [bestMeanPayoff]
   refine ⟨1 / 2, ⟨by norm_num, by norm_num⟩, fun _ ↦ 1, fun ε hε ↦ ?_,
@@ -71,12 +76,13 @@ example (ν : NoisyEvaluations Unit) (ℓ : Dissimilarity Unit) {d' : ℝ} (hd' 
     ∃ εd ∈ Ioo (0 : ℝ) 1, ∀ ε, 0 < ε → ε ≤ εd → ∀ m : ℕ,
       ℓ.IsPackingNumber {x | bestMeanPayoff ν - 1 * ε ≤ meanPayoff ν x} ε m →
         (m : ℝ) ≤ ε ^ (-d') :=
-  (isNearOptimalityDimension_unit ν ℓ zero_le_one).le_rpow_neg (by exact_mod_cast hd')
+  (isPackingNearOptimalityDimension_unit ν ℓ zero_le_one).le_rpow_neg (by exact_mod_cast hd')
 
-/-- For `c < 0`, the near-optimality dimension is `0` on every nonempty space: `X_{cε}` is empty,
-as `f ≤ f* < f* - cε`, so its packing numbers are `0`. -/
-example {X : Type*} [MeasurableSpace X] [Nonempty X] (ν : NoisyEvaluations X)
-    (ℓ : Dissimilarity X) {c : ℝ} (hc : c < 0) : ν.IsNearOptimalityDimension ℓ c 0 := by
+/-- For a family of probability measures and `c < 0`, the near-optimality dimension is `0` on
+every nonempty set: `X_{cε}` is empty, as `f ≤ f* < f* - cε`, so its packing numbers are `0`. -/
+theorem isPackingNearOptimalityDimension_of_neg {X : Type*} [Nonempty X] (ν : X → Measure I)
+    [∀ x, IsProbabilityMeasure (ν x)] (ℓ : Dissimilarity X) {c : ℝ} (hc : c < 0) :
+    IsPackingNearOptimalityDimension ν ℓ c 0 := by
   refine ⟨1 / 2, ⟨by norm_num, by norm_num⟩, fun _ ↦ 0,
     fun ε hε ↦ isPackingNumber_zero fun x hx ↦ ?_,
     (max_zero_limsup_of_le_one fun _ ↦ zero_le_one).symm⟩
@@ -145,13 +151,45 @@ theorem not_ball_subset_example3 {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (x :
   change (3 * r / 4) ^ 2 ≤ ε / 4 at this
   nlinarith
 
-/-- In Example 3 with `c = 1/4`, the packing numbers are `0`, and the near-optimality dimension is
-`0`, the source's value. -/
-example : example3.IsNearOptimalityDimension sqDist (1 / 4) 0 :=
+/-- In Example 3 with `c = 1/4`, the packing numbers are `0` for `0 < ε < 1`, and the
+near-optimality dimension is `0`, the source's value. -/
+example : IsPackingNearOptimalityDimension example3 sqDist (1 / 4) 0 :=
   ⟨1 / 2, ⟨by norm_num, by norm_num⟩, fun _ ↦ 0,
     fun _ hε ↦ isPackingNumber_zero (not_ball_subset_example3 hε.1 (by linarith [hε.2])),
     (max_zero_limsup_of_le_one fun _ ↦ zero_le_one).symm⟩
 
-#print axioms IsNearOptimalityDimension.le_rpow_neg
+/-! ### A family of reward laws on two arms with no σ-algebra -/
+
+/-- If every value of `ℓ` is below `ε`, the packing number of the whole of a nonempty space is
+`1`: a point gives a packing, and any two open balls of radius `ε` share every point. -/
+theorem isPackingNumber_univ_of_forall_lt {X : Type*} [Nonempty X] {ℓ : Dissimilarity X} {ε : ℝ}
+    (h : ∀ x y, ℓ x y < ε) : ℓ.IsPackingNumber univ ε 1 := by
+  refine ⟨⟨fun _ ↦ Classical.arbitrary X, fun j k hjk ↦ absurd (Subsingleton.elim j k) hjk,
+    fun _ ↦ subset_univ _⟩, fun m ⟨x, hx⟩ ↦ ?_⟩
+  by_contra hm
+  have h01 : (⟨0, by omega⟩ : Fin m) ≠ ⟨1, by omega⟩ := by simp
+  have hd := hx.1 h01
+  rw [Function.onFun, Set.disjoint_left] at hd
+  exact hd (ℓ.mem_ball.2 (h _ (x ⟨0, by omega⟩))) (ℓ.mem_ball.2 (h _ _))
+
+/-- The zero dissimilarity on two arms. -/
+def zeroDissimilarityTwoArms : Dissimilarity TwoArms :=
+  ⟨fun _ _ ↦ 0, fun _ _ ↦ le_rfl, fun _ ↦ rfl⟩
+
+/-- For the two arms of `twoArmLaws`, both of mean `1/2`, the zero dissimilarity and `c = 1`, the
+packing numbers of `X_ε`, both arms, are `1`, and the near-optimality dimension is `0`. -/
+example : IsPackingNearOptimalityDimension twoArmLaws zeroDissimilarityTwoArms 1 0 := by
+  have hbest : bestMeanPayoff twoArmLaws = 1 / 2 := by
+    simp [bestMeanPayoff, meanPayoff_twoArmLaws]
+  refine ⟨1 / 2, ⟨by norm_num, by norm_num⟩, fun _ ↦ 1, fun ε hε ↦ ?_,
+    (max_zero_limsup_of_le_one fun _ ↦ le_rfl).symm⟩
+  have hset : {x | bestMeanPayoff twoArmLaws - 1 * ε ≤ meanPayoff twoArmLaws x} = univ := by
+    ext x
+    simp only [mem_ofPred_eq, mem_univ, iff_true, hbest, meanPayoff_twoArmLaws]
+    linarith [hε.1]
+  rw [hset]
+  exact isPackingNumber_univ_of_forall_lt fun _ _ ↦ hε.1
+
+#print axioms IsPackingNearOptimalityDimension.le_rpow_neg
 
 end CSLibExtTest.MachineLearning.OptimisticOptimization.NearOptimalityPacking
