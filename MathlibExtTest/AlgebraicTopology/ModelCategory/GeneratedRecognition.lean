@@ -23,25 +23,32 @@ variable {C : Type u} [Category.{v} C] (I J W : MorphismProperty C)
   (hW : W.HasTwoOutOfThreeProperty) (hF : I.rlp = J.rlp ⊓ W)
   (hJ : J.rlp.llp ≤ W)
 
-example : (SmithModelStructureData.ofGenerators I J W hW hF hJ).J = J := rfl
+example : (GeneratedRecognition.ofGenerators I J W hW hF hJ).J = J := rfl
+
+example : (GeneratedRecognition.ofGenerators I J W hW hF hJ).givenI =
+    functorialFactorizationData I.rlp.llp I.rlp := rfl
+
+example : (GeneratedRecognition.ofGenerators I J W hW hF hJ).givenK =
+    functorialFactorizationData J.rlp.llp J.rlp := rfl
 
 example : J.rlp.llp = I.rlp.llp ⊓ W :=
-  (SmithModelStructureData.ofGenerators I J W hW hF hJ).trivialCofibrations_eq
+  (GeneratedRecognition.ofGenerators I J W hW hF hJ).trivialCofibrations_eq
 
 example : J.rlp = (I.rlp.llp ⊓ W).rlp :=
-  (SmithModelStructureData.ofGenerators I J W hW hF hJ).fibrations_eq
+  (GeneratedRecognition.ofGenerators I J W hW hF hJ).fibrations_eq
 
 example : MorphismProperty.IsWeakFactorizationSystem I.rlp.llp I.rlp :=
-  (SmithModelStructureData.ofGenerators I J W hW hF hJ).cofibration_wfs
+  (GeneratedRecognition.ofGenerators I J W hW hF hJ).cofibration_wfs
 
 example : MorphismProperty.IsWeakFactorizationSystem J.rlp.llp J.rlp :=
-  (SmithModelStructureData.ofGenerators I J W hW hF hJ).trivialCofibration_wfs
+  (GeneratedRecognition.ofGenerators I J W hW hF hJ).trivialCofibration_wfs
 
 example [CategoryWithCofibrations C] [CategoryWithFibrations C]
     [CategoryWithWeakEquivalences C] [HasFiniteLimits C] [HasFiniteColimits C]
     (hCof : cofibrations C = I.rlp.llp) (hFib : fibrations C = J.rlp)
     (hWeak : weakEquivalences C = W) : ModelCategory C :=
-  (SmithModelStructureData.ofGenerators I J W hW hF hJ).modelCategory
+  GeneratedRecognition.modelCategoryOnClasses
+    (GeneratedRecognition.ofGenerators I J W hW hF hJ)
     hW hCof hFib hWeak
 
 end

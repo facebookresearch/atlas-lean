@@ -82,11 +82,11 @@ noncomputable def modelCategory :
     ⟨modelFibrations.{u, v}⟩
   letI : CategoryWithWeakEquivalences CGWH.{u, v} :=
     ⟨weakHomotopyEquivalences.{u, v}⟩
-  let d : HomotopicalAlgebra.SmithModelStructureData.{v}
+  let d : HomotopicalAlgebra.OriginalGeneratedModel.RecognitionData
       (C := CGWH.{u, v})
       realizedBoundaryInclusions.{u, v}
       weakHomotopyEquivalences.{u, v} :=
-    HomotopicalAlgebra.SmithModelStructureData.ofGenerators
+    HomotopicalAlgebra.GeneratedRecognition.ofGenerators
       realizedBoundaryInclusions.{u, v}
       realizedHornInclusions.{u, v}
       weakHomotopyEquivalences.{u, v}
@@ -96,7 +96,7 @@ noncomputable def modelCategory :
         infer_instance)
       generatedTrivialFibrationEq
       generatedHornAcyclic
-  exact d.modelCategory
+  exact HomotopicalAlgebra.GeneratedRecognition.modelCategoryOnClasses d
     (by
       unfold weakHomotopyEquivalences
       unfold CompactlyGenerated.weakHomotopyEquivalences
