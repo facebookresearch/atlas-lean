@@ -37,7 +37,8 @@ abbrev PluralityConstructiveControlAddingCandidatesInstance :=
   ℕ × List ℕ × ℕ × List (List ℕ) × ℕ
 
 /-- Well-formedness of an instance: the registered candidates are candidates, `p` is registered,
-and every voter's list contains every candidate exactly once. -/
+and every voter's list is a permutation of `0, …, m - 1` (`List.Perm` of `List.range m`): it
+lists every candidate exactly once and no other label. -/
 def WellFormed (i : PluralityConstructiveControlAddingCandidatesInstance) : Prop :=
   (∀ c ∈ i.2.1, c < i.1) ∧ i.2.2.1 ∈ i.2.1 ∧ ∀ l ∈ i.2.2.2.1, l.Perm (List.range i.1)
 

@@ -1,9 +1,11 @@
-# Resolution of singularities in characteristic zero
+# Resolution of singularities
 
 Principalization of ideal sheaves and resolution of singularities in characteristic zero, after
 Kollár's lecture: order reduction for marked ideals, principalization, principalization relative to
 a simple normal crossing divisor (Bierstone–Milman), resolution of quasi-projective varieties, and
 the functorial resolution of schemes of finite type with its embedding and descent lemmas.
+Explicit resolutions of particular singularities over any commutative ring, such as that of the
+crossing $xy = t^e$, are here too.
 
 - [Blow-ups along smooth centres and total transforms](blow-ups-along-smooth-centres.md)
 - [Embeddings and descent for blow-up sequence functors](embedding-and-descent-for-blow-up-sequence-functors.md)
@@ -12,3 +14,4 @@ the functorial resolution of schemes of finite type with its embedding and desce
 - [Principalization relative to a simple normal crossing divisor](principalization-relative-to-a-simple-normal-crossing-divisor.md)
 - [Resolution of singularities of quasi-projective varieties](resolution-of-singularities-of-quasi-projective-varieties.md)
 - [Functorial resolution of schemes of finite type in characteristic zero](functorial-resolution-of-schemes-of-finite-type.md)
+- [Resolution of the crossing xy = t^e](crossing-resolution-proper/README.md)

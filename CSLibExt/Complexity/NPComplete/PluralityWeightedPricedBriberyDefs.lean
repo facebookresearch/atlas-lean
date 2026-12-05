@@ -39,13 +39,15 @@ def weightedScore (i : PluralityWeightedPricedBriberyInstance) (P : Voter i → 
     ℕ :=
   ∑ v, if (P v).head? = some a then (i.2.2.1.get v).2.1 else 0
 
-/-- Well-formedness of an instance: `p` is a candidate, and every voter's preference list
-contains every candidate exactly once. -/
+/-- Well-formedness of an instance: `p` is a candidate, and every voter's preference list is a
+permutation of `0, …, m - 1` (`List.Perm` of `List.range m`): it lists every candidate exactly
+once and no other label. -/
 def WellFormed (i : PluralityWeightedPricedBriberyInstance) : Prop :=
   i.2.1 < i.1 ∧ ∀ v ∈ i.2.2.1, v.1.Perm (List.range i.1)
 
 /-- Some set `B` of voters of total price at most `k` can be bribed to cast preference lists
-`P` (arbitrary for `B`, unchanged outside `B`) under which `p` has maximum weighted plurality
+`P` (any permutation of the candidates for `B`, unchanged outside `B`) under which `p` has
+maximum weighted plurality
 score. -/
 def PluralityWeightedPricedBriberyFeasible (i : PluralityWeightedPricedBriberyInstance) : Prop :=
   ∃ B : Finset (Voter i), ∑ v ∈ B, (i.2.2.1.get v).2.2 ≤ i.2.2.2 ∧

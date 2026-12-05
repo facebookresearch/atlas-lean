@@ -27,9 +27,9 @@ public import Mathlib.Data.Fintype.Basic
 
 namespace MetaMathlibExt.Complexity.NPComplete.PlanarThreeIndexAssignment
 
-/-- An instance: the size `n`, the cost array as a list of `n³` integers, the cost `c_{ijk}`
-at position `(i * n + j) * n + k`, and the bound `B`. Each integer is a pair `(p, q)` of
-natural numbers standing for `p - q`. -/
+/-- An instance: the size `n`, the cost array as a list of integers (`n³` of them in a
+well-formed instance), the cost `c_{ijk}` at position `(i * n + j) * n + k`, and the bound `B`.
+Each integer is a pair `(p, q)` of natural numbers standing for `p - q`. -/
 abbrev PlanarThreeIndexAssignmentInstance := ℕ × List (ℕ × ℕ) × (ℕ × ℕ)
 
 /-- Well-formedness of an instance: `n ≥ 1` and the cost list has exactly `n³` entries. -/

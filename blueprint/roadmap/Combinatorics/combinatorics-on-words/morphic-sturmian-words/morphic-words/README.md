@@ -1,10 +1,18 @@
 # Morphic words
 
 - [Extension of a letter map to finite words](morph-extend.md)
+- [The image of the empty word](morph-extend-nil.md)
+- [The image of a one-letter word](morph-extend-singleton.md)
 - [Iterates of a letter map](morph-iterate.md)
+- [The zeroth letter-map iterate](morph-iterate-zero.md)
+- [One further step of a letter-map iterate](morph-iterate-succ.md)
+- [Applying the first step of a letter-map iterate](morph-iterate-succ-right.md)
+- [Composition of letter-map iterates](morph-iterate-add.md)
+- [Iterated letter maps preserve prefixes](morph-iterate-prefix.md)
 - [Extended letter maps preserve concatenation](morph-extend-append.md)
 - [Length of iterates of a uniform letter map](morph-iterate-length-of-uniform.md)
 - [Non-erasing letter maps](is-non-erasing.md)
+- [Non-erasing letter maps send letters to nonempty words](is-non-erasing-iff.md)
 - [Prolongable letter maps](is-prefix-preserving.md)
 - [Infinite word as the limit of iterates](is-omega-limit.md)
 - [Pure morphic words](is-pure-morphic.md)

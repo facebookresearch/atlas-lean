@@ -37,9 +37,10 @@ winner?
 
 In weighted plurality a candidate's score is the total weight of the voters who rank it first,
 and the winners are the candidates of maximum score (the nonunique-winner model, the source's
-default). Candidates are `0, …, m - 1`; each preference list contains every candidate exactly
-once, most preferred first; voters are the list positions `Fin n`. Binary encoding of all
-numbers (Faliszewski, Hemaspaandra and Hemaspaandra give a pseudo-polynomial algorithm).
+default). Candidates are `0, …, m - 1`; each preference list is a permutation of them (every
+candidate exactly once and no other label), most preferred first; voters are the list positions
+`Fin n`. Binary encoding of all numbers (Faliszewski, Hemaspaandra and Hemaspaandra give a
+pseudo-polynomial algorithm).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

@@ -9,7 +9,7 @@ A good expansion of this node links each notion it is built from: representation
 ## Depends on
 
 - [Closed submodule of a module equipped with a topology](../../../Topology/topological-modules/closed-linear-subspace.md)
-- [C*-algebra, not necessarily with an identity element](../cstar-algebra.md)
+- [C*-algebra, not necessarily with an identity element](../cstar-foundations/cstar-algebra.md)
 
 ## Sources
 
