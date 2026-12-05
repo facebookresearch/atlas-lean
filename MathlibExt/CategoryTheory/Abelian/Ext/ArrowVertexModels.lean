@@ -32,6 +32,7 @@ Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComposableArrows
+open scoped ZeroObject
 
 universe u v
 
@@ -66,25 +67,28 @@ abbrev evalSource : Diagrams C ⥤ C := (evaluation (Fin 2) C).obj 0
 abbrev evalTarget : Diagrams C ⥤ C := (evaluation (Fin 2) C).obj 1
 
 instance : (source C).Additive where
-  map_add f g := by
+  map_add {X Y f g} := by
     apply ComposableArrows.hom_ext₁ <;> simp [source]
 
 instance : (target C).Additive where
-  map_add f g := by
+  map_add {X Y f g} := by
     apply ComposableArrows.hom_ext₁ <;> simp [target]
 
 /-- Evaluation at the source is left adjoint to the source-vertex diagram. -/
 def evalSourceAdjunction : evalSource C ⊣ source C :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun A B =>
-        { toFun := fun f => ComposableArrows.homMk₁ f 0 (by simp [source])
+        { toFun := fun f => ComposableArrows.homMk₁ f 0 (by
+            change A.map' 0 1 ≫ (0 : A.obj' 1 ⟶ 0) = f ≫ (0 : B ⟶ 0)
+            simp)
           invFun := fun f => f.app 0
           left_inv := by intro f; rfl
           right_inv := by
             intro f
             apply ComposableArrows.hom_ext₁
             · rfl
-            · exact (Limits.isZero_zero C).eq_of_tgt _ _ }
+            · change (0 : A.obj' 1 ⟶ 0) = f.app 1
+              exact (Limits.isZero_zero C).eq_of_tgt _ _ }
       homEquiv_naturality_left_symm := by
         intro A A' B f g
         rfl
@@ -92,7 +96,8 @@ def evalSourceAdjunction : evalSource C ⊣ source C :=
         intro A B B' f g
         apply ComposableArrows.hom_ext₁
         · rfl
-        · exact (Limits.isZero_zero C).eq_of_tgt _ _ }
+        · change (0 : A.obj' 1 ⟶ 0) = (0 : A.obj' 1 ⟶ 0) ≫ (0 : 0 ⟶ 0)
+          simp }
 
 /-- Evaluation at the target is left adjoint to the diagonal diagram. -/
 def evalTargetAdjunction : evalTarget C ⊣ diagonal C :=
@@ -104,8 +109,10 @@ def evalTargetAdjunction : evalTarget C ⊣ diagonal C :=
           right_inv := by
             intro f
             apply ComposableArrows.hom_ext₁
-            · have h := f.naturality (homOfLE (show (0 : Fin 2) ≤ 1 by decide))
-              simpa only [Functor.const_obj_map, Category.comp_id] using h
+            · change A.map' 0 1 ≫ f.app 1 = f.app 0
+              have h := f.naturality (homOfLE (show (0 : Fin 2) ≤ 1 by decide))
+              change A.map' 0 1 ≫ f.app 1 = f.app 0 ≫ 𝟙 B at h
+              exact h.trans (Category.comp_id _)
             · rfl }
       homEquiv_naturality_left_symm := by
         intro A A' B f g
@@ -132,11 +139,15 @@ private instance : PreservesColimitsOfSize.{w', w} (zeroFunctor C) where
                uniq := fun _ _ _ => (Limits.isZero_zero C).eq_of_src _ _ }⟩ } }
 
 private def sourceEvalSourceIso : source C ⋙ evalSource C ≅ 𝟭 C :=
-  NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
+  NatIso.ofComponents (fun _ => Iso.refl _) (by
+    intro A B f
+    change f ≫ 𝟙 B = 𝟙 A ≫ f
+    simp)
 
 private def sourceEvalTargetIso : source C ⋙ evalTarget C ≅ zeroFunctor C :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by
     intro A B f
+    change (0 : (0 : C) ⟶ 0) ≫ 𝟙 (0 : C) = 𝟙 (0 : C) ≫ 𝟙 (0 : C)
     exact (Limits.isZero_zero C).eq_of_src _ _)
 
 instance source_preservesColimits : PreservesColimitsOfSize.{w', w} (source C) := by
@@ -149,13 +160,13 @@ instance source_preservesColimits : PreservesColimitsOfSize.{w', w} (source C) :
 /-- The target-vertex inclusion into the identity diagram. -/
 def inclusion : target C ⟶ diagonal C where
   app B := ComposableArrows.homMk₁ 0 (𝟙 B) (by simp [target])
-  naturality f := by
+  naturality {A B} f := by
     apply ComposableArrows.hom_ext₁ <;> simp [target]
 
 /-- The identity diagram projects to the source vertex. -/
 def projection : diagonal C ⟶ source C where
   app B := ComposableArrows.homMk₁ (𝟙 B) 0 (by simp [source])
-  naturality f := by
+  naturality {A B} f := by
     apply ComposableArrows.hom_ext₁ <;> simp [source]
 
 @[reassoc]
@@ -173,9 +184,10 @@ private theorem sourceComponent_eq_zero {B : C} {X : Diagrams C}
     (hf : f ≫ (projection C).app B = 0) : f.app 0 = 0 := by
   have h := NatTrans.congr_app hf 0
   change f.app 0 ≫ 𝟙 B = 0 at h
-  simpa only [Category.comp_id] using h
+  exact (Category.comp_id _).symm.trans h
 
-private def kernelLift {B : C} {X : Diagrams C}
+/-- The actual lift of a map annihilated by the vertex projection to its kernel vertex. -/
+def kernelLift {B : C} {X : Diagrams C}
     (f : X ⟶ (diagonal C).obj B)
     (hf : f ≫ (projection C).app B = 0) : X ⟶ (target C).obj B :=
   ComposableArrows.homMk₁ 0 (f.app 1) (by
@@ -184,7 +196,8 @@ private def kernelLift {B : C} {X : Diagrams C}
     simpa only [Category.comp_id, sourceComponent_eq_zero C f hf,
       zero_comp] using h)
 
-private theorem kernelLift_fac {B : C} {X : Diagrams C}
+/-- The vertex-kernel lift factors the original map through the actual inclusion. -/
+theorem kernelLift_fac {B : C} {X : Diagrams C}
     (f : X ⟶ (diagonal C).obj B)
     (hf : f ≫ (projection C).app B = 0) :
     kernelLift C f hf ≫ (inclusion C).app B = f := by
@@ -194,7 +207,8 @@ private theorem kernelLift_fac {B : C} {X : Diagrams C}
   · change f.app 1 ≫ 𝟙 B = f.app 1
     exact Category.comp_id _
 
-private theorem kernelLift_unique {B : C} {X : Diagrams C}
+/-- The actual vertex-kernel lift is unique among maps with the same inclusion composite. -/
+theorem kernelLift_unique {B : C} {X : Diagrams C}
     (f : X ⟶ (diagonal C).obj B)
     (hf : f ≫ (projection C).app B = 0)
     (g : X ⟶ (target C).obj B) (hg : g ≫ (inclusion C).app B = f) :
@@ -215,13 +229,14 @@ theorem sequence_shortExact (B : C) : (sequence C B).ShortExact where
   exact := (sequence C B).exact_of_f_is_kernel (sequenceKernel C B)
   mono_f := mono_of_isLimit_fork (sequenceKernel C B)
   epi_g := by
-    apply NatTrans.epi_of_epi_app
-    intro i
-    fin_cases i
-    · change Epi (𝟙 B)
-      infer_instance
-    · change Epi (0 : B ⟶ 0)
-      infer_instance
+    haveI : ∀ i : Fin 2, Epi ((sequence C B).g.app i) := by
+      intro i
+      fin_cases i
+      · change Epi (𝟙 B)
+        infer_instance
+      · change Epi (0 : B ⟶ 0)
+        infer_instance
+    exact NatTrans.epi_of_epi_app _
 
 /-- The actual coefficient map between the two vertex sequences. -/
 def sequenceMap {B B' : C} (f : B ⟶ B') : sequence C B ⟶ sequence C B' where

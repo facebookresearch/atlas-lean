@@ -46,7 +46,7 @@ private theorem enoughInjectivesOfResolutions : EnoughInjectives C where
   presentation X := by
     let J := injectiveResolution X
     refine ⟨{ J := J.cocomplex.X 0, injective := J.injective 0, f := J.ι.f 0, mono := ?_ }⟩
-    infer_instance
+    exact mono_of_isLimit_fork J.isLimitKernelFork
 
 private theorem cast_mem_end_annihilator {X : C} {m : ℕ} (hX : IsKilledBy X m) :
     (m : ℤ) ∈ Module.annihilator ℤ (X ⟶ X) := by
@@ -63,16 +63,20 @@ example {X Y : C} {m n : ℕ} (hX : IsKilledBy X m) (hY : IsKilledBy Y n) (q : �
   let J := injectiveResolution Y
   let e := DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv X J q
   have hAnn := Abelian.Ext.end_annihilators_sup_le (R := ℤ) X Y q
+  let extModule : Module ℤ (Abelian.Ext.{v} X Y q) :=
+    Abelian.Ext.instModule (R := ℤ) (X := X) (Y := Y) (n := q)
   have hm : ∀ z : Abelian.Ext.{v} X Y q, m • z = 0 := by
     intro z
-    have hz := Module.mem_annihilator.mp
-      (hAnn (le_sup_left (cast_mem_end_annihilator hX))) z
-    simpa only [Nat.cast_smul_eq_nsmul] using hz
+    have hmem : (m : ℤ) ∈ @Module.annihilator _ _ _ _ extModule :=
+      hAnn (Ideal.mem_sup_left (cast_mem_end_annihilator hX))
+    have hz := (@Module.mem_annihilator _ _ _ _ extModule).mp hmem z
+    exact (@Nat.cast_smul_eq_nsmul _ _ _ _ extModule m z).symm.trans hz
   have hn : ∀ z : Abelian.Ext.{v} X Y q, n • z = 0 := by
     intro z
-    have hz := Module.mem_annihilator.mp
-      (hAnn (le_sup_right (cast_mem_end_annihilator hY))) z
-    simpa only [Nat.cast_smul_eq_nsmul] using hz
+    have hmem : (n : ℤ) ∈ @Module.annihilator _ _ _ _ extModule :=
+      hAnn (Ideal.mem_sup_right (cast_mem_end_annihilator hY))
+    have hz := (@Module.mem_annihilator _ _ _ _ extModule).mp hmem z
+    exact (@Nat.cast_smul_eq_nsmul _ _ _ _ extModule n z).symm.trans hz
   change Nat.gcd m n • (𝟙 ((F.rightDerived q).obj Y)) = 0
   apply AddCommGrpCat.ext
   intro z

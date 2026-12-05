@@ -137,15 +137,16 @@ private instance vertexDiagrams_enoughInjectives : EnoughInjectives VertexDiagra
     refine ⟨{ J := (diagonal Base).obj J₁ ⊞ (source Base).obj J₀
               f := biprod.lift a b
               mono := ?_ }⟩
-    apply NatTrans.mono_of_mono_app
-    intro i
-    fin_cases i
-    · have h := NatTrans.congr_app (biprod.lift_snd a b) 0
-      simp only [NatTrans.comp_app] at h
-      exact mono_of_mono_fac h
-    · have h := NatTrans.congr_app (biprod.lift_fst a b) 1
-      simp only [NatTrans.comp_app] at h
-      exact mono_of_mono_fac h
+    haveI : ∀ i : Fin 2, Mono ((biprod.lift a b).app i) := by
+      intro i
+      fin_cases i
+      · have h := NatTrans.congr_app (biprod.lift_snd a b) 0
+        simp only [NatTrans.comp_app] at h
+        exact mono_of_mono_fac h
+      · have h := NatTrans.congr_app (biprod.lift_fst a b) 1
+        simp only [NatTrans.comp_app] at h
+        exact mono_of_mono_fac h
+    exact NatTrans.mono_of_mono_app _
 
 def polynomialX : End P := .of (ModuleCat.ofHom (LinearMap.mulLeft ℚ Polynomial.X))
 def polynomialXMinusOne : End P :=
@@ -206,13 +207,14 @@ private theorem XMinusOne_ne_zero : (Polynomial.X - 1 : ℚ[X]) ≠ 0 := by
   norm_num at hc
 
 private instance multiplicationXMinusOne_mono : Mono multiplicationXMinusOne := by
-  apply NatTrans.mono_of_mono_app
-  intro z
-  change Mono polynomialXMinusOne.asHom
-  apply (ModuleCat.mono_iff_injective _).mpr
-  intro p q h
-  change (Polynomial.X - 1) * p = (Polynomial.X - 1) * q at h
-  exact mul_left_cancel₀ XMinusOne_ne_zero h
+  haveI : ∀ z : Index, Mono (multiplicationXMinusOne.app z) := by
+    intro z
+    change Mono polynomialXMinusOne.asHom
+    apply (ModuleCat.mono_iff_injective _).mpr
+    intro p q h
+    change (Polynomial.X - 1) * p = (Polynomial.X - 1) * q at h
+    exact mul_left_cancel₀ XMinusOne_ne_zero h
+  exact NatTrans.mono_of_mono_app _
 
 theorem evaluation_raw_unit : evaluationAtOne (1 : P) = 1 := by
   change Polynomial.aeval (1 : ℚ) 1 = 1

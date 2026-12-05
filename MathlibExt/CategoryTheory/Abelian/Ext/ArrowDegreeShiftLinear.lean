@@ -31,6 +31,7 @@ Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComposableArrows Abelian
+open scoped ZeroObject
 
 universe u v e e' t
 

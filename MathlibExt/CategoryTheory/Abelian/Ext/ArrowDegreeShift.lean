@@ -34,6 +34,7 @@ Place: CategoryTheory/homological-algebra/resolutions-and-derived-functors |
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Abelian
+open scoped ZeroObject
 
 universe u v e e'
 
@@ -74,15 +75,15 @@ theorem connecting_injective (A B : C) (n : ℕ) :
   intro x y hxy
   have hzero : connecting A B n (x - y) = 0 := by
     rw [map_sub, hxy, sub_self]
-  obtain ⟨z, hz⟩ := Ext.covariant_sequence_exact₃ ((source C).obj A)
-    (sequence_shortExact C B) (x - y) rfl hzero
+  obtain ⟨z, hz⟩ := Ext.covariant_sequence_exact₃
+    (sequence_shortExact C B) (X := (source C).obj A) (x - y) rfl hzero
   rw [diagonalExt_eq_zero A B n z, Ext.zero_comp] at hz
   exact sub_eq_zero.mp hz.symm
 
 theorem connecting_surjective (A B : C) (n : ℕ) :
     Function.Surjective (connecting A B n) := by
   intro z
-  exact Ext.covariant_sequence_exact₁ ((source C).obj A) (sequence_shortExact C B) z
+  exact Ext.covariant_sequence_exact₁ (sequence_shortExact C B) (X := (source C).obj A) z
     (diagonalExt_eq_zero A B (n + 1)
       (z.comp (Ext.mk₀ ((inclusion C).app B)) (add_zero (n + 1)))) rfl
 

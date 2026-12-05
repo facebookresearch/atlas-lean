@@ -138,12 +138,17 @@ private theorem noncoprimeClass_ne_zero : noncoprimeClass ≠ 0 := by
   change row22_shortExact.extClass = 0 at hzero
   obtain ⟨x, hx⟩ := Abelian.Ext.covariant_sequence_exact₃ row22_shortExact
     (X := Two) (Abelian.Ext.mk₀ (𝟙 Two)) (n₁ := 1) rfl
-    (by simpa only [Abelian.Ext.mk₀_id_comp] using hzero)
-  obtain ⟨s, rfl⟩ := Abelian.Ext.addEquiv₀.symm.surjective x
+    ((Abelian.Ext.mk₀_id_comp row22_shortExact.extClass).trans hzero)
+  let s := Abelian.Ext.addEquiv₀ x
+  have hsClass : Abelian.Ext.mk₀ s = x := Abelian.Ext.mk₀_addEquiv₀_apply x
   have hs : s ≫ quotient22 = 𝟙 Two := by
-    apply Abelian.Ext.addEquiv₀.symm.injective
-    change Abelian.Ext.mk₀ (s ≫ quotient22) = Abelian.Ext.mk₀ (𝟙 Two)
-    simpa only [Abelian.Ext.mk₀_comp_mk₀] using hx
+    apply (Abelian.Ext.mk₀_bijective Two Two).injective
+    calc
+      Abelian.Ext.mk₀ (s ≫ quotient22) =
+          (Abelian.Ext.mk₀ s).comp (Abelian.Ext.mk₀ quotient22) (add_zero 0) :=
+        (Abelian.Ext.mk₀_comp_mk₀ s quotient22).symm
+      _ = x.comp (Abelian.Ext.mk₀ row22.g) (add_zero 0) := by rw [hsClass]; rfl
+      _ = Abelian.Ext.mk₀ (𝟙 Two) := hx
   exact quotient22_no_section s hs
 
 private def inclusion23Add : ZMod 3 →+ ZMod 6 :=
@@ -200,14 +205,12 @@ private theorem quotient23_coe (k : ℤ) :
 private def row23 : ShortComplex C := ShortComplex.mk inclusion23 quotient23 (by
   ext x
   change quotient23.hom (inclusion23.hom x) = (0 : ZMod 2)
-  fin_cases x
-  · exact (congrArg quotient23.hom inclusion23.hom.map_zero).trans quotient23.hom.map_zero
-  · rw [inclusion23_one, show (2 : ZMod 6) = ((2 : ℤ) : ZMod 6) from rfl,
-      quotient23_coe]
+  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective x
+  have hk : (k : ZMod 3) = k • (1 : ZMod 3) := by simp
+  have hq2 : quotient23.hom (2 : ZMod 6) = (0 : ZMod 2) := by
+    rw [show (2 : ZMod 6) = ((2 : ℤ) : ZMod 6) from rfl, quotient23_coe]
     decide
-  · rw [inclusion23_two, show (4 : ZMod 6) = ((4 : ℤ) : ZMod 6) from rfl,
-      quotient23_coe]
-    decide)
+  rw [hk, map_zsmul, map_zsmul, inclusion23_one, hq2, smul_zero])
 
 private theorem row23_shortExact : row23.ShortExact where
   exact := by
@@ -253,11 +256,11 @@ private theorem I₃_le : I₃ ≤ Module.annihilator ℤ (Three ⟶ Three) :=
   span_nat_le_end_annihilator three_killed
 
 private theorem endpoint_ideals_coprime : I₂ ⊔ I₃ = ⊤ := by
-  apply Ideal.eq_top_iff_one.mpr
+  apply (Ideal.eq_top_iff_one (I₂ ⊔ I₃)).mpr
   have h2 : (2 : ℤ) ∈ I₂ ⊔ I₃ :=
-    le_sup_left (Ideal.subset_span (by simp only [Set.mem_singleton_iff]))
+    Ideal.mem_sup_left (Ideal.subset_span (by simp only [Set.mem_singleton_iff]))
   have h3 : (3 : ℤ) ∈ I₂ ⊔ I₃ :=
-    le_sup_right (Ideal.subset_span (by simp only [Set.mem_singleton_iff]))
+    Ideal.mem_sup_right (Ideal.subset_span (by simp only [Set.mem_singleton_iff]))
   have h1 := (I₂ ⊔ I₃).sub_mem h3 h2
   norm_num at h1
   exact h1
@@ -273,9 +276,12 @@ example : (I₂ ⊔ I₂) ≠ ⊤ := by
 example : (2 : ℕ) • noncoprimeClass = 0 := by
   have h2 : (2 : ℤ) ∈ Module.annihilator ℤ (Two ⟶ Two) :=
     I₂_le (Ideal.subset_span (by simp only [Set.mem_singleton_iff]))
-  have hExt := Abelian.Ext.end_annihilators_sup_le (R := ℤ) Two Two 1 (le_sup_left h2)
-  have hx := Module.mem_annihilator.mp hExt noncoprimeClass
-  simpa only [two_smul, two_nsmul] using hx
+  let extModule : Module ℤ (Abelian.Ext.{0} Two Two 1) :=
+    Abelian.Ext.instModule (R := ℤ) (X := Two) (Y := Two) (n := 1)
+  have hExt : (2 : ℤ) ∈ @Module.annihilator _ _ _ _ extModule :=
+    Abelian.Ext.end_annihilators_sup_le (R := ℤ) Two Two 1 (Ideal.mem_sup_left h2)
+  have hx := (@Module.mem_annihilator _ _ _ _ extModule).mp hExt noncoprimeClass
+  exact (@Nat.cast_smul_eq_nsmul _ _ _ _ extModule 2 noncoprimeClass).symm.trans hx
 
 example : coprimeClass = 0 := by
   haveI : Subsingleton (Abelian.Ext.{0} Two Three 1) :=
