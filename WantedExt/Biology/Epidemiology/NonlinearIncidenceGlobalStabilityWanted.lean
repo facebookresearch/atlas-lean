@@ -38,9 +38,8 @@ existence and uniqueness of the endemic equilibrium are part of the statement.
 
 `Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability` defines the incidence hypotheses,
 the slope `g'(0)`, the two vector fields, the two reproduction numbers and the notion of global
-stability used below, and proves the disease-free case of the SIR model
-(`sir_diseaseFree_globallyStable`). Recorded here: the endemic case of the SIR model and both cases
-of the SEIR model.
+stability used below, and proves both cases of the SIR model (`sir_diseaseFree_globallyStable`,
+`sir_endemic_globallyStable`). Recorded here: both cases of the SEIR model.
 
 The bilinear SEIR model with vital dynamics, `h(S) = β S / N` and `g(I) = I`, is proved in
 `Domains.Biology.Epidemiology.SEIRGlobalStability`.
@@ -59,8 +58,8 @@ public import Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability
 namespace WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted
 
 open Filter Topology
-open Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability (Incidence seirField sirField
-  seirR0 sirR0 GloballyStable)
+open Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability (Incidence seirField seirR0
+  GloballyStable)
 
 /-- **Korobeinikov–Maini theorem, endemic case, SEIR.** Theorem 4.1(i) of Korobeinikov and Maini
 (2005), under the adapted incidence hypotheses `Incidence` in place of (2.1)–(2.3). With `μ > 0`,
@@ -90,20 +89,5 @@ theorem_wanted seir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ θ : �
         e = (1, 0, 0)) ∧
       GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
         {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} (1, 0, 0)
-
-/-- **Korobeinikov–Maini theorem, endemic case, SIR.** Theorem 4.1(i) of Korobeinikov and Maini
-(2005), with `B = 1`, under the adapted incidence hypotheses `Incidence` in place of
-(2.1)–(2.3). With `μ > 0`, `δ ≥ 0` and `R₀ > 1`, there is a unique equilibrium of (4.1) in the
-nonnegative quadrant with `I > 0`; both its coordinates are positive, and it is Lyapunov stable
-for solutions in the closed nonnegative quadrant and attracts every such solution with
-`I(0) > 0`.
-
-Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
-theorem_wanted sir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
-    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : 1 < sirR0 h g μ δ) :
-    ∃ e : ℝ × ℝ, 0 < e.1 ∧ 0 < e.2 ∧ sirField h g μ δ e = 0 ∧
-      (∀ e' : ℝ × ℝ, 0 ≤ e'.1 → 0 < e'.2 → sirField h g μ δ e' = 0 → e' = e) ∧
-      GloballyStable (sirField h g μ δ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2}
-        {x | 0 ≤ x.1 ∧ 0 < x.2} e
 
 end WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted
