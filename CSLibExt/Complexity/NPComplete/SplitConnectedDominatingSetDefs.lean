@@ -6,8 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Domination
+
+/-!
 # CONNECTED DOMINATING SET ON SPLIT GRAPHS: definitions
+
+INSTANCE: a split graph `G = (V, E)`, that is, a graph whose vertex set can be partitioned into
+a clique and an independent set, and a positive integer `K`. QUESTION: is there a dominating
+set `V' ⊆ V` with `|V'| ≤ K` such that the induced subgraph `G[V']` is connected?
+
+The split condition is part of the instance class, so it is a conjunct of `WellFormed`: some
+vertex set `C` is a clique (`SimpleGraph.IsClique`) whose complement is an independent set
+(`SimpleGraph.IsIndepSet`). Domination is the shared `SimpleGraph.IsDominating`, and
+connectivity of `G[V']` is Mathlib's `SimpleGraph.Connected` of `G.induce V'`, which also makes
+`V'` nonempty.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 K. White, M. Farber and W. Pulleyblank, "Steiner trees, connected domination and strongly
@@ -17,13 +39,6 @@ Steiner tree and domination", Journal of Combinatorial Optimization 47 (2024), n
 article 8, doi:10.1007/s10878-024-01105-1 (arXiv:2210.02288, Section 3, "Application 4:
 Domination and its variants").
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Domination
 
 @[expose] public section
 

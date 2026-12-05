@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.VertexCover
+
+/-!
 # VERTEX COVER on planar graphs of maximum degree 3: definitions
+
+INSTANCE: a planar graph `G = (V, E)` with no vertex degree exceeding `3`, and a positive integer
+`K ≤ |V|`.
+QUESTION: is there a vertex cover of size `K` or less for `G`, i.e., a subset `V' ⊆ V` with
+`|V'| ≤ K` such that for each edge `{u, v} ∈ E` at least one of `u` and `v` belongs to `V'`?
+
+The vertex cover is Mathlib's `SimpleGraph.IsVertexCover` of a `Finset` coerced to a set;
+planarity is the repository's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing,
+which by Fáry's theorem exists exactly for planar graphs) and the degree bound uses Mathlib's
+`SimpleGraph.degree`. The graph is given, as in the sibling modules, by a vertex count `n`
+(vertices `Fin n`) and a simple edge list.
+
+Membership in NP: the certificate is `V'`; degrees are checked directly and planarity in linear
+time (Hopcroft and Tarjan, J. ACM 21 (1974), 549-568). Hardness: `V'` is a vertex cover exactly
+when `V - V'` is an independent set, so `(G, K) ↦ (G, |V| - K)` exchanges the two problems on
+the same graph ([GT1], comment), and INDEPENDENT SET is NP-complete on cubic planar graphs
+([GT20], comment; Mohar, Theorem 4.1(a): "The minimum vertex cover and the maximum independent
+set problem are NP-hard also when restricted to 2-connected cubic planar graphs"). Cubic planar
+graphs have maximum degree `3`, so those reductions land in this class.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -22,15 +55,6 @@ Journal on Applied Mathematics 32(4) (1977), 826-834, doi:10.1137/0132071;
 B. Mohar, "Face covers and the genus problem for apex graphs", Journal of Combinatorial Theory,
 Series B 82(1) (2001), 102-117, doi:10.1006/jctb.2000.2026, Theorem 4.1(a).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.VertexCover
 
 @[expose] public section
 

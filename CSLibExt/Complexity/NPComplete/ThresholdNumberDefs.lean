@@ -6,8 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Basic.Real.Basic
+
+/-!
 # THRESHOLD NUMBER: definitions
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |E|`. QUESTION: are there `k ≤ K`
+subsets `E₁, ..., Eₖ` of `E`, with union `E`, such that each graph `(V, Eᵢ)` is a threshold
+graph?
+
+A graph on `n` vertices is a threshold graph (Chvátal and Hammer) if there are real numbers
+`a₁, ..., aₙ` and `b` such that the zero-one solutions of `∑ aᵢ xᵢ ≤ b` are the characteristic
+vectors of the cliques of the graph (`IsThresholdGraph`; the vertex sets `S` play the role of
+the zero-one vectors). Each `(V, Eᵢ)` is a graph `H j` on all of `V` with `H j ≤ G`; the union of
+the edge sets is `E` when every edge of `G` is an edge of some `H j`. Empty `Eᵢ` are harmless
+because the bound is `k ≤ K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,14 +44,6 @@ M. Yannakakis, "The complexity of the partial order dimension problem", SIAM
 Journal on Algebraic and Discrete Methods 3 (1982), 351-358,
 doi:10.1137/0603036 (NP-complete for every fixed `K ≥ 3`).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import Mathlib.Data.Real.Basic
 
 @[expose] public section
 

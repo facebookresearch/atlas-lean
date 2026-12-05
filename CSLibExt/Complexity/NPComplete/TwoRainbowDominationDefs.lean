@@ -6,19 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# 2-RAINBOW DOMINATION: definitions
-
-Source:
-B. Brešar and T. Kraner Šumenjak, "On the 2-rainbow domination in graphs", Discrete Applied
-Mathematics 155(17) (2007), 2394-2400, doi:10.1016/j.dam.2007.07.018.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# 2-RAINBOW DOMINATION: definitions
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` and a non-negative integer `K`.
+QUESTION: is there a 2-rainbow dominating function of weight at most `K`, that is, a function
+`f : V → 𝒫({1, 2})` such that every vertex `v` with `f(v) = ∅` has neighbors whose labels
+together cover `{1, 2}`, and `∑_{v ∈ V} |f(v)| ≤ K`?
+
+Brešar and Kraner Šumenjak (2007) prove that deciding whether a graph has a 2-rainbow
+dominating function of a given weight is NP-complete, even for bipartite or chordal graphs.
+
+The two colors are `Fin 2`, vertices are `Fin n`, and the graph is
+`Cslib.Complexity.Karp.edgeGraph n E`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+B. Brešar and T. Kraner Šumenjak, "On the 2-rainbow domination in graphs", Discrete Applied
+Mathematics 155(17) (2007), 2394-2400, doi:10.1016/j.dam.2007.07.018.
+-/
 
 @[expose] public section
 

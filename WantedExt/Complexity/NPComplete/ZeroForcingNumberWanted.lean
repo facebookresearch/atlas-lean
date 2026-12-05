@@ -49,7 +49,7 @@ set). `Forced G S` is that least set, as an inductive predicate.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph (`GraphColoring.Graph`,
 the edge-list graph on `Fin n`) and the simple-edge-list condition (`GraphColoring.WellFormed`)
-are reused from `GraphColoringWanted`; the simple-edge-list condition is the whole
+are reused from `GraphColoringDefs`; the simple-edge-list condition is the whole
 well-formedness. `K` ranges over all natural numbers, as the nonnegative
 integer `k` in Fallat, Meagher and Yang's Corollary 3.4: `K = 0` is a yes-instance exactly for
 the graph with no vertices, and `K ≥ |V|` is always a yes-instance (`S = V`).

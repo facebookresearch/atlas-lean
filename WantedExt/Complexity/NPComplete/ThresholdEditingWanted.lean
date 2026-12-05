@@ -34,7 +34,7 @@ into a threshold graph by adding and deleting at most `K` edges?
 The edited graph is a graph `H` on the same vertex set `V`; the edits are the edges in exactly
 one of `G` and `H`, the symmetric difference of the edge sets, so the question is whether some
 threshold graph `H` on `V` has `|E(G) ∆ E(H)| ≤ K`. "Threshold graph" is the Chvátal-Hammer
-definition shared with `WantedExt.Complexity.NPComplete.ThresholdNumberWanted`
+definition of `CSLibExt.Complexity.NPComplete.ThresholdNumberDefs`
 (`ThresholdNumber.IsThresholdGraph`: real weights `a` and a bound `b` such that a vertex set is a
 clique exactly when its weight is at most `b`).
 

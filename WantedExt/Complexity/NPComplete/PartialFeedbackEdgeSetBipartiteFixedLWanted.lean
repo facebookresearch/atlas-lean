@@ -36,7 +36,7 @@ from every circuit of length `L` or less in `G`?
 
 Garey and Johnson's comment on [GT9]: "Remains NP-complete for any fixed L ≥ 3 and for
 bipartite graphs (with fixed L ≥ 4)." This is the restriction of PARTIAL FEEDBACK EDGE SET
-(`WantedExt.Complexity.NPComplete.PartialFeedbackEdgeSetWanted`) to bipartite graphs, with `L`
+(`CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetDefs`) to bipartite graphs, with `L`
 no longer part of the instance. The instance is the graph and `K`; `withBound i L` appends the
 fixed `L` to obtain an instance of that problem, whose `WellFormed` (including the source's
 `L ≤ |V|`) and `PartialFeedbackEdgeSetFeasible` are reused unchanged, and `WellFormed` here adds
