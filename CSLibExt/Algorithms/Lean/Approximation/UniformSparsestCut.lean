@@ -6,6 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/UniformSparsestCut.lean` in openai/math,
+revision `3344da59991ed94f9ba711217b29c1d760badfa6` (the definitions `Capacity`, `pairSum`,
+`cutRatio`, `OPT`, `NegativeType`, `Feasible` and `glValue`).
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+-/
+
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic

@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/UniformSparsestCut.lean` in openai/math,
+revision `3344da59991ed94f9ba711217b29c1d760badfa6` (the statement `mainGap`).
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+-/
+
 module
 
 public import Batteries.Util.ProofWanted
@@ -17,12 +27,14 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Goemans–Linial gap for uniform sparsest cut
 
-The Goemans–Linial semidefinite relaxation of uniform sparsest cut has an
-integrality gap that grows at least as fast as `√(log n) / (log log n)³` along a
-sequence of instances: the integral optimum over that of the relaxation, with unit demands
-on every unordered pair and squared Euclidean distances satisfying the triangle
-inequalities, is eventually at least `c * √(log n) / (log log n)³` for one
-absolute `c > 0`.
+This module states, as a wanted target that no refereed source proves, the claim of
+*Near-square-root logarithmic integrality gaps for uniform sparsest cut* that the
+Goemans–Linial semidefinite relaxation of uniform sparsest cut has an integrality gap that
+grows at least as fast as `√(log n) / (log log n)³` along a sequence of instances: the
+integral optimum over that of the relaxation, with unit demands on every unordered pair and
+squared Euclidean distances satisfying the triangle inequalities, is eventually at least
+`c * √(log n) / (log log n)³` for one absolute `c > 0`. The statement records that claim; it
+is not presented here as a settled result.
 -/
 
 @[expose] public section
