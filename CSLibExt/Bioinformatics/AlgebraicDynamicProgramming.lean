@@ -302,10 +302,14 @@ theorem evals_eq_map (ts : List (Tree S.Sym A)) : alg.evals ts = ts.map alg.eval
   | cons t ts ih => simp [evals, ih]
 
 /-- **Bellman's principle (algebraic dynamic programming).** An evaluation algebra satisfies
-Bellman's principle if, for every function symbol `f`, all terminal arguments `ws` and all answer
-lists `z₁, …, z_k`, as many as `f` has terminal and answer arguments, `h [f(ws, x₁, …, x_k) | x₁ ←
-z₁, …, x_k ← z_k] = h [f(ws, x₁, …, x_k) | x₁ ← h z₁, …, x_k ← h z_k]`, and `h (z ++ z') = h (h z ++
-h z')` for all answer lists `z` and `z'`. The comprehension runs over `x₁` outermost (`cart`); the
+Bellman's principle if, for every function symbol `f`, every list `ws` of terminal arguments and
+every list `[z₁, …, z_k]` of answer lists, with as many entries as `f` has terminal and answer
+arguments respectively,
+
+`h [f(ws, x₁, …, x_k) | x₁ ← z₁, …, x_k ← z_k] = h [f(ws, x₁, …, x_k) | x₁ ← h z₁, …, x_k ← h z_k]`,
+
+and if `h (z ++ z') = h (h z ++ h z')` for all answer lists `z` and `z'`. Here `++` is list
+concatenation, `←` list membership, and the comprehension runs over `x₁` outermost (`cart`); the
 terminal arguments are fixed, as they are not answers.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
@@ -437,14 +441,16 @@ def candidates : ℕ → G.V → List A → List (Tree S.Sym A)
         (G.matchArgs (candidates n) p.items ys).map fun r => .node p.sym r.1 r.2
       else []
 
-/-- **Yield parser applying the objective at every step (algebraic dynamic programming).** `G.solve
-alg n v u` is the list of answers that the yield parser computes for the nonterminal `v` and the
-word `u` with recursion depth `n`. For depth `n + 1` it concatenates, over the productions `v →
-f(σ₁, …, σₖ) with P` in order and over the cuts of `u` into `k` consecutive pieces (shortest first
-piece first) on which `P` holds, the lists `[interp f ws xs | xs ← cart zs]`, where `ws` are the
-pieces of the terminal items, each of which must be accepted, and `zs` the answer lists `G.solve alg
-n vᵢ yᵢ` of the nonterminal items `vᵢ` and their pieces `yᵢ`; then it applies the objective `h` to
-the concatenation. For depth `0` it is `h []`.
+/-- **Yield parser applying the objective at every step (algebraic dynamic programming).**
+`G.solve alg n v u` is the list of answers that the yield parser computes for the nonterminal `v`
+and the word `u` with recursion depth `n`. For depth `n + 1` it goes through the productions
+`v → f(σ₁, …, σₖ) with P` in order and, for each, through the cuts of `u` into `k` consecutive
+pieces `y₁, …, yₖ`, shortest first piece first, on which `P` holds and whose terminal items accept
+their pieces. For such a cut, with `ws` the pieces of the terminal items and `v₁, …, v_j` the
+nonterminal items with pieces `y'₁, …, y'_j`, it lists
+`[interp f ws [x₁, …, x_j] | x₁ ← G.solve alg n v₁ y'₁, …, x_j ← G.solve alg n v_j y'_j]`.
+It concatenates these lists and applies the objective `h` to the result. For depth `0` it is
+`h []`.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, paragraph after Definition 2. -/
@@ -1052,12 +1058,12 @@ def IsSolution (P : Problem.{u, v, w, x} A) (w : List A) (y : List P.Ans) : Prop
   ∃ l : List (Tree P.sig.Sym A), l.Nodup ∧ (∀ t, t ∈ l ↔ t ∈ P.grammar.searchSpace w) ∧
     y = P.alg.h (l.map P.alg.eval)
 
-/-- **The yield parser solves ADP problems that satisfy Bellman's principle.** Let the grammar be
-productive (in every derived tree, each subtree at the root has a shorter yield than the tree) and
-unambiguous (the productions of each nonterminal have distinct root symbols), and let the algebra
-satisfy Bellman's principle. Then for every word `w`, `G.solve alg (|w| + 1) G.start w` solves the
-instance `w`: it is `h [ε(t₁), …, ε(t_r)]` for the trees `t₁, …, t_r` of the search space, each
-listed once, in the order of the candidate list.
+/-- **The yield parser solves ADP problems that satisfy Bellman's principle.** Let `P` be an ADP
+problem whose grammar `G` is productive (in every derived tree, each subtree at the root has a
+shorter yield than the tree) and unambiguous (the productions of each nonterminal have distinct root
+symbols), and whose algebra `alg` satisfies Bellman's principle. Then for every word `w`,
+`G.solve alg (|w| + 1) G.start w` solves the instance `w`: it is `h [ε(t₁), …, ε(t_r)]` for the
+trees `t₁, …, t_r` of the search space, each listed once, in the order of the candidate list.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, paragraph after Definition 2, where it is stated
