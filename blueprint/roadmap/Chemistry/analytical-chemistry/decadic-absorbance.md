@@ -24,8 +24,8 @@ Here $\lg$ is the base-ten logarithm, $\ln$ the natural logarithm, and both powe
 
 ## Remarks
 
-The absorbance is computed exactly from measured powers; it says nothing about how the absorbance depends on the amount
-of absorber. That dependence is a model, the [Beer–Lambert law](../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md). In practice the absorbance is
+The definition uses internal absorptance alone. It does not prescribe how absorbance depends on the amount of absorber.
+The [Beer–Lambert law](../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md) models that dependence. In practice the absorbance is
 measured as the logarithm of the ratio of the power transmitted through a reference cell holding the solvent only to
 that transmitted through the sample cell, and it has an absolute meaning only after corrections for reflections,
 scattering and luminescence.
