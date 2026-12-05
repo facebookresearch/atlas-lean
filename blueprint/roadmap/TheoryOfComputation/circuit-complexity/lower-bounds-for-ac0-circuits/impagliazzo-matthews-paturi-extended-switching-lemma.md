@@ -13,14 +13,10 @@ Let $p\le 1/13$ with $pn$ an integer, and let $\rho$ be a restriction chosen uni
 
 The proof follows Beame's encoding proof of Razborov's version of the switching lemma. A restriction $\rho$ together with the first $s$ steps of a long path is encoded by a restriction leaving $s$ fewer variables unset, which sets each path variable so that its clause stays unsatisfied, plus, for each path variable, its index in its clause, a three-valued flag saying whether it is the last variable its formula contributes, the last its clause contributes, or neither, and its value on the path. Decoding recovers the clauses one by one, as the first clause not yet satisfied. Counting the encodings against the restrictions with $pn$ unset variables gives at most $\big(12pk/(1-p)\big)^s\le(13pk)^s$. Item 2 follows from item 1 by a union bound over the nonempty subsequences of formulas that contribute to the path, since a path of the tree of the sequence is a path of the tree of the subsequence of its contributing formulas.
 
-## Depends on
+Statement prerequisites:
 
 - [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
 - [Restriction of a CNF formula by a literal](../../../Logic/propositional-logic/conjunctive-normal-form/restrict-2.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
