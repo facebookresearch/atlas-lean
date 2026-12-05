@@ -50,18 +50,22 @@ into detail.
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
 - [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
 
+- [Genes and Environment](teaching/genes-and-environment.md): an undergraduate course on four observed risks and a graduate course on how their contrasts change with the target population and exposure recording.
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
+- [Taxonomy of disease](teaching/disease-taxonomy.md): undergraduate episode counts, graduate crosswalks and held-out subtype comparisons, with a reuse and gap ledger.
 - [Upper-division seismology and inverse geophysics](teaching/seismology-and-inverse-geophysics.md): follow an elastic wave to an arrival pick and test what two travel times can resolve.
 - [provenance/](provenance/): where moved or reused code came from.
 - [teaching/](teaching/): teaching examples, and reading guides that map
   courses, books and papers to the graph.
 - [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
 - [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
+- Biomedical prediction across sites: [undergraduate audit](teaching/biomedical-prediction/undergraduate.md) and [graduate transfer and validation](teaching/biomedical-prediction/graduate.md) share an invented two-institution table. See the [reuse and gap ledger](teaching/biomedical-prediction/README.md).
 - [Statistical pattern recognition](teaching/statistical-pattern-recognition.md): fit two classifiers for artificial tiles, choose a bin under unequal costs, and evaluate both rules on held-out labels.
 - [Multi-parameter revenue-optimal auctions](teaching/multi-parameter-revenue-optimal-auctions.md): fourteen graduate lessons from joint lotteries to a certified two-item auction.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
 - [Extreme-value distributions](../blueprint/roadmap/Probability/distributions/distribution-functions/extreme-value-distributions/README.md): three undergraduate lessons from an exact sample maximum to a Gumbel limit and threshold exceedances.
 - Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
+- [Graduate combinatorial auctions](teaching/combinatorial-auctions-graduate.md): bundle demand, optimal allocations, item prices and VCG payments, with a [worked problem set](teaching/combinatorial-auctions-graduate-exercises.md).
 - [Bayesian data analysis](teaching/bayesian-data-analysis.md): an upper-division course on predicting two trials, checking their observation model, and sharing information across groups.
 - Clinical decision making: [undergraduate decisions from a two-way table](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/undergraduate.md), [graduate policies and information value](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/graduate.md), and the [formalization guide](teaching/clinical-decision-making.md).
 - [Mathematical methods for economics and computation](teaching/econcs-methods/README.md): fifteen weeks from greedy choice and linear-programming certificates to assignment, rounding and the existence of equilibria, with exact checks and a dated research frontier.
