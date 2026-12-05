@@ -1554,4 +1554,90 @@ theorem tendsto_eigen_stationary (hκ : 2 ≤ κ) (ha : 0 < a) (hf0 : ∀ k, 0 <
     have := hy k
     rwa [hyρ] at this
 
+/-! ### Convergence of the trajectories of the deterministic Moran model -/
+
+-- Scheffé's lemma for sequences: if nonnegative `Xₙ` with `∑_{i ≤ ℓₙ} Xₙ,ᵢ = 1` converge
+-- coordinatewise to a probability vector `y`, then `∑_{i ≤ ℓₙ} Xₙ,ᵢ gᵢ → ∑ yᵢ gᵢ` for bounded `g`.
+private theorem tendsto_sum_of_tendsto_coord {ℓ : ℕ → ℕ} {X : ℕ → ℕ → ℝ} {y g : ℕ → ℝ} {B : ℝ}
+    (hg : ∀ i, |g i| ≤ B) (hX0 : ∀ n i, 0 ≤ X n i)
+    (hX1 : ∀ n, ∑ i ∈ Finset.range (ℓ n + 1), X n i = 1) (hℓ : Tendsto ℓ atTop atTop)
+    (hy0 : ∀ i, 0 ≤ y i) (hy1 : HasSum y 1)
+    (hX : ∀ i, Tendsto (fun n => X n i) atTop (𝓝 (y i))) :
+    Tendsto (fun n => ∑ i ∈ Finset.range (ℓ n + 1), X n i * g i) atTop
+      (𝓝 (∑' i, y i * g i)) := by
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hg 0)
+  have hyg : Summable fun i => y i * g i :=
+    Summable.of_norm <| (hy1.summable.mul_right B).of_nonneg_of_le (fun _ => norm_nonneg _)
+      fun i => by
+        rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hy0 i), Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_left (hg i) (hy0 i)
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  set δ : ℝ := ε / (4 * B + 4) with hδ
+  have hδ0 : 0 < δ := div_pos hε (by positivity)
+  obtain ⟨N, hN⟩ := eventually_atTop.1 ((tendsto_sum_nat_add y).eventually (ge_mem_nhds hδ0))
+  have htail : ∑' j, y (j + N) ≤ δ := hN N le_rfl
+  have hsplit : ∑ i ∈ Finset.range N, y i + ∑' j, y (j + N) = 1 := by
+    rw [hy1.summable.sum_add_tsum_nat_add N, hy1.tsum_eq]
+  have hsplitg : ∑ i ∈ Finset.range N, y i * g i + ∑' j, y (j + N) * g (j + N) =
+      ∑' i, y i * g i := hyg.sum_add_tsum_nat_add N
+  have htailg : |∑' j, y (j + N) * g (j + N)| ≤ B * δ := by
+    have hs : Summable fun j => y (j + N) := (summable_nat_add_iff N).2 hy1.summable
+    calc |∑' j, y (j + N) * g (j + N)| ≤ ∑' j, B * y (j + N) := by
+          rw [← Real.norm_eq_abs]
+          refine (norm_tsum_le_tsum_norm ?_).trans ?_
+          · exact ((summable_nat_add_iff N).2 hyg).norm
+          · refine ((summable_nat_add_iff N).2 hyg).norm.tsum_le_tsum (fun j => ?_)
+              (hs.mul_left B)
+            rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hy0 _), mul_comm]
+            exact mul_le_mul_of_nonneg_right (hg _) (hy0 _)
+      _ = B * ∑' j, y (j + N) := tsum_mul_left
+      _ ≤ B * δ := mul_le_mul_of_nonneg_left htail hB0
+  -- eventually the first `N` coordinates are close
+  have h1 : Tendsto (fun n => ∑ i ∈ Finset.range N, X n i) atTop
+      (𝓝 (∑ i ∈ Finset.range N, y i)) := tendsto_finsetSum _ fun i _ => hX i
+  have h2 : Tendsto (fun n => ∑ i ∈ Finset.range N, X n i * g i) atTop
+      (𝓝 (∑ i ∈ Finset.range N, y i * g i)) :=
+    tendsto_finsetSum _ fun i _ => (hX i).mul_const _
+  obtain ⟨n1, hn1⟩ := Metric.tendsto_atTop.1 h1 δ hδ0
+  obtain ⟨n2, hn2⟩ := Metric.tendsto_atTop.1 h2 δ hδ0
+  obtain ⟨n3, hn3⟩ := eventually_atTop.1 (hℓ.eventually_ge_atTop N)
+  refine ⟨max n1 (max n2 n3), fun n hn => ?_⟩
+  have hn1' := hn1 n (le_of_max_le_left hn)
+  have hn2' := hn2 n (le_of_max_le_left (le_of_max_le_right hn))
+  have hn3' := hn3 n (le_of_max_le_right (le_of_max_le_right hn))
+  rw [Real.dist_eq] at hn1' hn2' ⊢
+  have hNle : N ≤ ℓ n + 1 := by omega
+  have hX1' := hX1 n
+  rw [← Finset.sum_range_add_sum_Ico _ hNle] at hX1'
+  rw [← Finset.sum_range_add_sum_Ico _ hNle, ← hsplitg]
+  have hIco : |∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i| ≤ B * (2 * δ) := by
+    calc |∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i|
+        ≤ ∑ i ∈ Finset.Ico N (ℓ n + 1), |X n i * g i| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i ∈ Finset.Ico N (ℓ n + 1), B * X n i := Finset.sum_le_sum fun i _ => by
+          rw [abs_mul, abs_of_nonneg (hX0 n i), mul_comm]
+          exact mul_le_mul_of_nonneg_right (hg i) (hX0 n i)
+      _ = B * ∑ i ∈ Finset.Ico N (ℓ n + 1), X n i := by rw [Finset.mul_sum]
+      _ ≤ B * (2 * δ) := by
+          refine mul_le_mul_of_nonneg_left ?_ hB0
+          have := (abs_lt.1 hn1').1
+          linarith
+  calc |∑ i ∈ Finset.range N, X n i * g i + ∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i -
+        (∑ i ∈ Finset.range N, y i * g i + ∑' j, y (j + N) * g (j + N))|
+      ≤ |∑ i ∈ Finset.range N, X n i * g i - ∑ i ∈ Finset.range N, y i * g i| +
+          |∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i| + |∑' j, y (j + N) * g (j + N)| := by
+        have := abs_add_three (∑ i ∈ Finset.range N, X n i * g i -
+          ∑ i ∈ Finset.range N, y i * g i) (∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i)
+          (-∑' j, y (j + N) * g (j + N))
+        rw [abs_neg] at this
+        convert this using 2
+        ring
+    _ < δ + B * (2 * δ) + B * δ := by linarith
+    _ ≤ ε := by
+        have h4 : (0 : ℝ) < 4 * B + 4 := by positivity
+        have h5 : δ * (1 + 3 * B) ≤ ε := by
+          rw [hδ, div_mul_eq_mul_div, div_le_iff₀ h4]
+          nlinarith
+        linarith
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
