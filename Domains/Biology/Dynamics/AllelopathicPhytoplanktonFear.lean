@@ -123,7 +123,8 @@ conditions for the saddle-node bifurcation; here the theorem gives the equilibri
 (`MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros`).
 
 Not stated here: the global existence, uniqueness and regularity of solutions of the diffusive
-model from nonnegative bounded initial data (the source's Lemmas 3–6 and Theorem 11), which
+model from nonnegative bounded initial data (the source's Lemmas 5 and 6 for its system (32),
+obtained from its Lemmas 3 and 4 and Theorem 11 for the general system (30)), which
 `WantedExt.Biology.Dynamics.AllelopathicPhytoplanktonFearWanted` states; the nonhyperbolic
 cases `k = k*` and `c = 1`, the table of positive equilibria and the transcritical and pitchfork
 bifurcations of the source's Sections 3, 4 and 6; and its results for a spatially varying fear
@@ -190,7 +191,8 @@ a b c k m S P` says: `P` is Lyapunov stable for `field a b c k m` (`IsLyapunovSt
 `ε > 0` there is `δ > 0` such that every forward solution with `‖γ 0 - P‖ < δ` has `‖γ t - P‖ < ε`
 for all `t ≥ 0`, in the maximum norm), and every forward solution with `γ 0 ∈ S` converges to `P`.
 
-The source's Theorem 7 calls its positive equilibrium globally stable, without a definition.
+The source's Theorem 7, for its system (6) with positive parameters, `0 < c < 1` and
+`0 < k < k*`, calls its positive equilibrium globally stable, without a definition.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Theorem 7. -/
@@ -204,7 +206,8 @@ def IsGloballyAsymptoticallyStableOn (a b c k m : ℝ) (S : Set (Fin 2 → ℝ))
 solution with `x(0), y(0) > 0` satisfies, for every `ε > 0`, eventually
 `m₀ - ε ≤ x(t), y(t) ≤ M₀ + ε`.
 
-The source's Definition 2.1 asks for `m₀ ≤ lim inf ≤ lim sup ≤ M₀` for both coordinates, with
+The source's Definition 2.1, for its system (6) with positive parameters, asks for
+`m₀ ≤ lim inf ≤ lim sup ≤ M₀` for both coordinates of every solution with `x(0), y(0) > 0`, with
 `m₀, M₀ > 0` independent of the solution.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
@@ -219,8 +222,8 @@ def IsPermanent (a b c k m : ℝ) : Prop :=
 `mSN c k E = (-E² k² + 2 E c k - 2 E k + c - 1) / (E² (E² k² + 2 E k + 1))`, with `x / 0` read as
 `0`.
 
-The source writes `m_SN` in its Section 6.3, under `m > m₁`, `c > 1` and `0 < k < k*`, for the
-abscissa `E` of a positive equilibrium.
+The source writes `m_SN` in its Section 6.3, for its system (6) with positive parameters, under
+`m > m₁`, `c > 1` and `0 < k < k*`, for the abscissa `E` of a positive equilibrium.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Section 6.3. -/
@@ -232,8 +235,8 @@ def mSN (c k E : ℝ) : ℝ :=
 `(E⁴ k² - 2 E³ k² + 2 E³ k + 3 E² c k + E² k² - 4 E² k - 2 E c k + E² + 2 E c + 2 E k - 2 E - c + 1)
 / (c E² (E² k² + 2 E k + 1))`, with `x / 0` read as `0`.
 
-The source writes `a₁` in its Section 6.3, under `m > m₁`, `c > 1` and `0 < k < k*`, for the
-abscissa `E` of a positive equilibrium.
+The source writes `a₁` in its Section 6.3, for its system (6) with positive parameters, under
+`m > m₁`, `c > 1` and `0 < k < k*`, for the abscissa `E` of a positive equilibrium.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Section 6.3. -/
@@ -255,10 +258,10 @@ with zero derivative of `u` and `v` in the direction `∇ρ` on the boundary `�
 `Δ` is the Laplacian and `1 / 0` is read as `0`; and at every `t > 0` and `x ∈ ∂Ω` the derivatives
 of `u(t, ·)` and `v(t, ·)` within `Ω̄` at `x`, applied to `∇ρ(x)`, are `0`.
 
-The source's system (32) has the parameters of system (6), a fear function `k(x) ≥ 0` subject to
-(33), the outward normal derivative on `∂Ω` and constant initial data; the diffusion coefficients
-are positive in its Lemma 3, and its Lemma 6 calls a solution classical when
-`(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`.
+The source's system (32) has the positive parameters of system (6), a fear function `k(x) ≥ 0`
+subject to (33), the outward normal derivative on `∂Ω` and constant initial data; the diffusion
+coefficients are positive in its Lemma 3, for the general system (30), and its Lemma 6 calls a
+solution of (32) classical when `(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Section 8, system (32), conditions (33) and Lemmas 3 and 6. -/
@@ -1498,8 +1501,9 @@ Theorem 1 (positivity), Theorem 2 (boundedness) and Theorem 3 (permanence for `0
 `0 < c < 1`), whose proofs give the eventual bounds ((8)–(11)); Theorem 4 (item 2); Theorem 5 and
 Table 1 (item 3); Theorem 6 (no limit cycle in the open positive quadrant, by the Bendixson–Dulac
 criterion with `B = 1 / (x y)`, whose proof excludes periodic solutions); Theorem 7 (global
-stability of `E₂*`); Theorem 10, as above; and Theorem 12 (for constant initial data `c, d > 0`,
-the dynamics of the reaction–diffusion system and of its kinetic system are equivalent). Derived
+stability of `E₂*`); Theorem 10, as above; and Theorem 12 (for the reaction–diffusion system (30)
+with constant initial data `c, d > 0`, its dynamics and those of its kinetic system are
+equivalent). Derived
 here: the existence of forward solutions, the bounds `max (x(0), 1)` and `max (y(0), 1)`, the
 uniqueness of `(a₁, m_SN)`, the inequalities `c > 1`, `c > c_E` and `m_SN > 1 - a₁ c - k`, and the
 direction of the fold. -/

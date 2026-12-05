@@ -22,8 +22,9 @@ with homogeneous Neumann conditions,
   `u_t = d₁ Δu + b u (1 - u - c v)`,  `v_t = d₂ Δv + v (1 / (1 + k u) - v - a u - m u v)`,
 
 has global classical solutions from nonnegative bounded initial data, and they are unique. Chen,
-Chen, Srivastava and Parshad state this for their system (32) from the classical theory of
-reaction–diffusion systems (their Lemmas 3–6 and Theorem 11). With uniqueness, the spatially
+Chen, Srivastava and Parshad obtain this for their system (32) in their Section 8, as Lemmas 5 and
+6, by applying the classical results they recall for the general reaction–diffusion system (30):
+Lemmas 3 and 4 and Theorem 11, which also give the uniqueness. With uniqueness, the spatially
 homogeneous solutions that `dynamics_stability_saddleNode` (item 6) builds from the forward
 solutions of the kinetic system with positive parameters, `x(0) > 0` and `y(0) ≥ 0` would be the
 solutions from constant initial data (not proved here). The proof needs parabolic regularity and
@@ -53,14 +54,17 @@ of the diffusive model with zero derivative in the direction `∇ρ` on `∂Ω`
 `∫_Ω |u(t, x) - u₀(x)| dx → 0` and `∫_Ω |v(t, x) - v₀(x)| dx → 0` as `t → 0⁺`. Every classical
 solution `(u', v')` with the same three properties equals `(u, v)` at every `t > 0` and `x ∈ Ω`.
 
-The source states this for its system (32), whose fear function `k(x)` may vary in space, with
-`dᵢ > 0` as in its Lemma 3: Lemma 3 and Theorem 11 give a unique classical solution up to a
-maximal time, at which the `L^∞` norm blows up if that time is finite, and Lemma 4 global strong
-solutions; Lemma 5 gives nonnegativity, and Lemma 6 classical solutions,
-`(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`, for `(u₀, v₀) ∈ L^∞(Ω)`.
+The source's Lemmas 3 and 4 and Theorem 11 are stated for the general reaction–diffusion system
+(30), with `dᵢ > 0`: a unique classical solution up to a maximal time, at which the `L^∞` norm
+blows up if that time is finite, and global strong solutions. Its Section 8 applies them to its
+system (32), whose fear function `k(x)` may vary in space, as Lemma 5 (nonnegativity) and Lemma 6
+(classical solutions, `(u, v) ∈ C¹(0, T; C²(Ω))` for every `T`, for `(u₀, v₀) ∈ L^∞(Ω)`). The
+reading of the initial condition in `L¹`, and the class in which uniqueness is stated (classical
+solutions that are nonnegative and bounded on each `(0, T]`), are choices made here.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
-Section 8, Lemmas 3–6 and Theorem 11. -/
+Section 8: Lemmas 3 and 4 and Theorem 11, for system (30), applied to system (32) as Lemmas 5
+and 6. -/
 public theorem_wanted diffusive_global_classical {n : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin n))}
     {ρ : EuclideanSpace ℝ (Fin n) → ℝ} (hΩ : IsSmoothBoundedDomain Ω) (hρ : ContDiff ℝ ∞ ρ)
     (hΩρ : Ω = {x | ρ x < 0}) (hρ0 : ∀ x, ρ x = 0 → fderiv ℝ ρ x ≠ 0)

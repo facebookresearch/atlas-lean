@@ -29,9 +29,9 @@ Let `F₀, B : ℝ → ℝ` be `C²`, and let `c` be a double zero of `F₀`: `F
 (saddle-node) as `μ` crosses `0`: two simple zeros, one on each side of `c` and with derivatives
 of opposite signs, for `μ F₀''(c) B(c) > 0`, the double zero `c` alone at `μ = 0`, and none for
 `μ F₀''(c) B(c) < 0`. For the equation `ẋ = F₀(x) - μ B(x)` these are the equilibria of the
-one-dimensional saddle-node bifurcation (Kuznetsov, section "One-dimensional Case"), whose
-normal form `ẏ = β ± y²` has two equilibria, one stable and one unstable, on one side of `β = 0`
-and none on the other.
+one-dimensional saddle-node bifurcation (Kuznetsov, section "One-dimensional Case"), whose normal
+form `ẏ = β + σ y²`, with `σ = ±1` the sign of the second derivative in `x` at the bifurcation
+point, has two equilibria, one stable and one unstable, for `σ β < 0` and none for `σ β > 0`.
 
 ## Main results
 
@@ -277,9 +277,9 @@ and `η > 0` such that `c` is the only zero of `F₀` in `(c - δ, c + δ)` and,
 `μ F₀''(c) B(c) > 0`; none if `μ F₀''(c) B(c) < 0`.
 
 Kuznetsov's version: for `ẋ = f(x, α)` with `f` smooth, `f(0, 0) = 0`, `f_x(0, 0) = 0`,
-`f_xx(0, 0) ≠ 0` and `f_α(0, 0) ≠ 0`, the system is locally topologically equivalent near the
-origin to `ẏ = β ± y²`, which has two equilibria, one stable and one unstable, on one side of
-`β = 0` and none on the other.
+`a(0) = f_xx(0, 0) / 2 ≠ 0` and `f_α(0, 0) ≠ 0`, the system is locally topologically equivalent
+near the origin to `ẏ = β + σ y²` with `σ = sign a(0) = ±1`, which has two equilibria, one stable
+and one unstable, for `σ β < 0` and none for `σ β > 0`.
 
 Source: Yu. A. Kuznetsov, *Saddle-node bifurcation*, Scholarpedia 1(10):1859 (2006), section
 "One-dimensional Case". The form here, for `C²` functions `F₀ - μ B` on an explicit interval, and
