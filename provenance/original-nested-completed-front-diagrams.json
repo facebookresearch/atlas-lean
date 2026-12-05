@@ -1,0 +1,12 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopComparison.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedCompletedFrontDiagrams.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedCompletedFrontDiagramsClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20610",
+  "source_credit": "Original normalization and nested completed front records.",
+  "validation": "Two focused Lean 4.36 producers, importing client and six standard-only axiom readbacks."
+}
