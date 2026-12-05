@@ -39,7 +39,8 @@ private theorem isProbabilityMeasure_unitUniform :
   constructor
   simp [Real.volume_Icc]
 
-/-- The revenue at a common offer `p ∈ [0,1]` to two independent `U[0,1]` buyers. -/
+/-- For two independent `U[0,1]` buyers, the expected revenue of the common posted price
+`p ∈ [0,1]` is `p * (1 - p ^ 2)`. -/
 theorem uniformTwo_anonymousRevenue {p : ℝ} (hp : p ∈ Icc 0 1) :
     (∫ v, anonymousReceipt p v ∂Measure.pi
       (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1))) = p * (1 - p ^ 2) := by
@@ -52,7 +53,8 @@ theorem uniformTwo_anonymousRevenue {p : ℝ} (hp : p ∈ Icc 0 1) :
     · exact fun h => ⟨h.2, h.1, h.2.le.trans hp.2⟩
   simp [measureReal_restrict_apply measurableSet_Iio, he, Real.volume_real_Ico_of_le hp.1]
 
-/-- A price above the support earns zero from the two independent uniform buyers. -/
+/-- For two independent `U[0,1]` buyers, a common posted price `p > 1`, above the support of the
+values, has expected revenue `0`. -/
 theorem uniformTwo_anonymousRevenue_of_one_lt {p : ℝ} (hp : 1 < p) :
     (∫ v, anonymousReceipt p v ∂Measure.pi
       (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1))) = 0 := by
@@ -65,7 +67,8 @@ theorem uniformTwo_anonymousRevenue_of_one_lt {p : ℝ} (hp : 1 < p) :
   rw [expectedAnonymousRevenue_eq]
   simp [hmass]
 
-/-- At the common offer `1 / √3` the two independent uniform buyers yield `2 / (3 * √3)`. -/
+/-- For two independent `U[0,1]` buyers, the common posted price `1 / √3` has expected revenue
+`2 / (3 * √3)`. -/
 theorem uniformTwo_anonymousRevenue_at_optimal_price :
     (∫ v, anonymousReceipt (1 / √3) v ∂Measure.pi
       (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1))) = 2 / (3 * √3) := by
@@ -75,8 +78,9 @@ theorem uniformTwo_anonymousRevenue_at_optimal_price :
   field_simp
   nlinarith
 
-/-- For two independent uniform buyers, the maximum over nonnegative common offers is
-attained at `1 / √3`. The displayed value and the maximizing price are exact. -/
+/-- For two independent `U[0,1]` buyers, the greatest expected revenue over nonnegative common
+posted prices is `2 / (3 * √3)`; `uniformTwo_anonymousRevenue_at_optimal_price` shows that the
+price `1 / √3` attains it. -/
 theorem uniformTwo_anonymousRevenue_isGreatest :
     IsGreatest ((fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi
       (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1))) '' Ici 0) (2 / (3 * √3)) := by

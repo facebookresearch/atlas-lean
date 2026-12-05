@@ -830,11 +830,18 @@ private theorem fwd_forall2 (g k : ℕ) (D : List ℕ)
     rw [hL1, hL2, hS2, hT2, hS1, hT1]
     exact ⟨hlow, hhigh⟩
 
-private theorem fwd_pivot_even (g k : ℕ) (D : List ℕ)
-    (heven : Even D.length) :
-    ∃ r, (nodesOf g k D).getLast? = some (r, r) := by
-  have h2m := Nat.two_mul_div_two_of_even heven
+/-- The last node of `nodesOf g k D` is `(c[D.length - D.length / 2], c[D.length / 2])`,
+where `c = carriesOf g k D`. -/
+private theorem nodesOf_getLast (g k : ℕ) (D : List ℕ) :
+    (nodesOf g k D).getLast? = some
+      ((carriesOf g k D)[D.length - D.length / 2]'(by
+          have hcl := carriesOf_length g k D
+          omega),
+        (carriesOf g k D)[D.length / 2]'(by
+          have hcl := carriesOf_length g k D
+          omega)) := by
   have hnod := nodesOf_length g k D
+  have hcl := carriesOf_length g k D
   have hne : nodesOf g k D ≠ [] :=
     List.ne_nil_of_length_pos (by rw [hnod]; omega)
   have hlast := List.getLast?_eq_getLast_of_ne_nil hne
@@ -853,19 +860,19 @@ private theorem fwd_pivot_even (g k : ℕ) (D : List ℕ)
     (i := D.length / 2)
     (h := by
       rw [List.length_reverse]
-      have hcl := carriesOf_length g k D
       omega)
-  have hcl := carriesOf_length g k D
   have hidx2 : (carriesOf g k D).length - 1 - D.length / 2
-      = D.length / 2 := by omega
+      = D.length - D.length / 2 := by omega
   simp only [hidx2] at hrev
-  have hnod_eq : (nodesOf g k D)[D.length / 2]'(by
-      rw [hnod]
-      omega)
-      = ((carriesOf g k D)[D.length / 2]'(by omega),
-        (carriesOf g k D)[D.length / 2]'(by omega)) := by
-    rw [hnod_m, hrev]
-  rw [hlast, hget, hidx, hnod_eq]
+  rw [hlast, hget, hidx, hnod_m, hrev]
+
+private theorem fwd_pivot_even (g k : ℕ) (D : List ℕ)
+    (heven : Even D.length) :
+    ∃ r, (nodesOf g k D).getLast? = some (r, r) := by
+  have h2m := Nat.two_mul_div_two_of_even heven
+  have hidx : D.length - D.length / 2 = D.length / 2 := by omega
+  rw [nodesOf_getLast]
+  simp only [hidx]
   exact ⟨_, rfl⟩
 
 private theorem fwd_pivot_odd (g k : ℕ) (D : List ℕ)
@@ -877,31 +884,7 @@ private theorem fwd_pivot_odd (g k : ℕ) (D : List ℕ)
           k * middle + s = middle + r * g) ∧
         (D.drop (D.length / 2)).head? = some middle := by
   have hodd_eq := Nat.div_two_mul_two_add_one_of_odd hodd
-  have hnod := nodesOf_length g k D
-  have hne : nodesOf g k D ≠ [] :=
-    List.ne_nil_of_length_pos (by rw [hnod]; omega)
-  have hlast := List.getLast?_eq_getLast_of_ne_nil hne
-  have hget := List.getLast_eq_getElem hne
-  have hlen1 : (nodesOf g k D).length - 1
-      = D.length / 2 := by
-    rw [hnod]
-    omega
-  have hidx : (nodesOf g k D)[(nodesOf g k D).length - 1]'
-      (by omega) = (nodesOf g k D)[D.length / 2]'
-      (by rw [hnod]; omega) := by
-    simp only [hlen1]
-  have hm : D.length / 2 < D.length / 2 + 1 := by omega
-  have hnod_m := nodesOf_get g k D (D.length / 2) hm
-  have hrev := List.getElem_reverse (l := carriesOf g k D)
-    (i := D.length / 2)
-    (h := by
-      rw [List.length_reverse]
-      have hcl := carriesOf_length g k D
-      omega)
   have hcl := carriesOf_length g k D
-  have hidx2 : (carriesOf g k D).length - 1 - D.length / 2
-      = D.length / 2 + 1 := by omega
-  simp only [hidx2] at hrev
   have hmD : D.length / 2 < D.length := by omega
   have hmid_lt : D[D.length / 2]'hmD < g :=
     hdig _ (List.getElem_mem hmD)
@@ -918,16 +901,12 @@ private theorem fwd_pivot_odd (g k : ℕ) (D : List ℕ)
       = D.length / 2 := by omega
   simp only [hmid_idx] at hrev_mid
   simp only [hrev_mid] at hstep
-  have hnod_eq : (nodesOf g k D)[D.length / 2]'(by
-      rw [hnod]
-      omega)
-      = ((carriesOf g k D)[D.length / 2 + 1]'(by omega),
-        (carriesOf g k D)[D.length / 2]'(by omega)) := by
-    rw [hnod_m, hrev]
+  have hidx : D.length - D.length / 2 = D.length / 2 + 1 := by omega
   have hlast_eq : (nodesOf g k D).getLast?
       = some ((carriesOf g k D)[D.length / 2 + 1]'(by omega),
         (carriesOf g k D)[D.length / 2]'(by omega)) := by
-    rw [hlast, hget, hidx, hnod_eq]
+    rw [nodesOf_getLast]
+    simp only [hidx]
   refine ⟨_, _, _, hlast_eq, hmid_lt, ⟨hstep, hstep⟩, hdrop⟩
 
 private theorem chain_singleton (g k x y c0 c1 : ℕ)
@@ -1221,6 +1200,83 @@ private theorem reconOdd_length_odd (L : List (ℕ × ℕ))
   have hlen := reconOdd_length L mid
   exact ⟨L.length, by rw [hlen]; ring⟩
 
+/-- Let `N` be a path labelled by `L`: `N.length = L.length + 1` and each label of `L` satisfies
+the two transition equations with its pair of consecutive nodes of `N`. Suppose that `N` starts
+at `(0, 0)` and ends at `(r, s)`, that `M` is a middle block with a carry chain of `M` into `M`
+whose carries `s :: cm` end with `r`, and that `L` is nonempty (`hexL` gives its first label,
+whose two entries are nonzero). Then the low chain, the middle block and the high chain
+glue to a carry chain of `L.map Prod.snd ++ M ++ (L.map Prod.fst).reverse` into
+`L.map Prod.fst ++ M ++ (L.map Prod.snd).reverse`. Its carries are
+`N.map Prod.snd ++ cm ++ hrest`, where `(N.map Prod.fst).reverse = r :: hrest`. They begin and
+end with `0`, and `N.map Prod.snd ++ cm` ends with `r`. -/
+private theorem path_carry_chain (g k : ℕ) (L N : List (ℕ × ℕ))
+    (M cm : List ℕ) (r s : ℕ)
+    (hlen : N.length = L.length + 1)
+    (hhead : N.head? = some (0, 0))
+    (hforall : List.Forall₂
+      (fun label endpoints =>
+        k * label.2 + endpoints.1.2 = label.1 + endpoints.2.2 * g ∧
+        k * label.1 + endpoints.2.1 = label.2 + endpoints.1.1 * g)
+      L (N.zip N.tail))
+    (hpiv_last : N.getLast? = some (r, s))
+    (hmid : IsCarryChain g k M M (s :: cm))
+    (hcm : (s :: cm).getLast? = some r)
+    (hexL : ∃ first rest,
+      L = first :: rest ∧ first.1 ≠ 0 ∧ first.2 ≠ 0) :
+    ∃ hrest t, (N.map Prod.fst).reverse = r :: hrest ∧
+      (N.map Prod.snd ++ cm).getLast? = some r ∧
+      IsCarryChain g k (L.map Prod.snd ++ M ++ (L.map Prod.fst).reverse)
+        (L.map Prod.fst ++ M ++ (L.map Prod.snd).reverse)
+        (N.map Prod.snd ++ cm ++ hrest) ∧
+      N.map Prod.snd ++ cm ++ hrest = 0 :: t ∧
+      (N.map Prod.snd ++ cm ++ hrest).getLast? = some 0 := by
+  have hlow := low_chain_of_path g k L N hlen hforall
+  have hhigh := high_chain_of_path g k L N hlen hforall
+  have hlast_low : (N.map Prod.snd).getLast? = some s := by
+    rw [List.getLast?_map, hpiv_last]
+    rfl
+  have hlow_mid := chain_append g k (L.map Prod.snd)
+    (L.map Prod.fst) (N.map Prod.snd) hlow M M s cm hmid hlast_low
+  have hlast_mid : (N.map Prod.snd ++ cm).getLast? = some r := by
+    rw [List.getLast?_append, hlast_low, Option.or_some,
+      ← List.getLast?_cons]
+    exact hcm
+  have hhead_high : ((N.map Prod.fst).reverse).head?
+      = some r := by
+    rw [List.head?_reverse, List.getLast?_map, hpiv_last]
+    rfl
+  obtain ⟨hrest, hhigh_cons⟩ :=
+    List.head?_eq_some_iff.mp hhead_high
+  have hhigh_rw : IsCarryChain g k
+      ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
+      (r :: hrest) := hhigh_cons ▸ hhigh
+  have hfull := chain_append g k (L.map Prod.snd ++ M)
+    (L.map Prod.fst ++ M) (N.map Prod.snd ++ cm) hlow_mid
+    ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
+    r hrest hhigh_rw hlast_mid
+  have hLpos : 0 < L.length := by
+    obtain ⟨fl, rest, hL, _, _⟩ := hexL
+    rw [hL]
+    simp only [List.length_cons, Nat.zero_lt_succ]
+  have hrest_ne : hrest ≠ [] := by
+    have hlen_hr : (r :: hrest).length = L.length + 1 := by
+      rw [← hhigh_cons, List.length_reverse, List.length_map, hlen]
+    simp only [List.length_cons] at hlen_hr
+    exact List.ne_nil_of_length_pos (by omega)
+  have hlast_high : (r :: hrest).getLast? = some 0 := by
+    rw [← hhigh_cons, List.getLast?_reverse, List.head?_map, hhead]
+    rfl
+  have hfull_last : (N.map Prod.snd ++ cm ++ hrest).getLast?
+      = some 0 := by
+    rw [List.getLast?_append_of_ne_nil _ hrest_ne,
+      ← List.getLast?_cons_of_ne_nil hrest_ne]
+    exact hlast_high
+  obtain ⟨Nrest, hN⟩ := List.head?_eq_some_iff.mp hhead
+  refine ⟨hrest, Nrest.map Prod.snd ++ cm ++ hrest, hhigh_cons,
+    hlast_mid, hfull, ?_, hfull_last⟩
+  rw [hN]
+  rfl
+
 private theorem bwd_even_balance (g k : ℕ)
     (L N : List (ℕ × ℕ))
     (hlen : N.length = L.length + 1)
@@ -1237,72 +1293,13 @@ private theorem bwd_even_balance (g k : ℕ)
       = ((reconEven L).reverse).foldl
         (fun v d => v * g + d) 0 := by
   obtain ⟨r, hpiv⟩ := hpivot
-  have hlow := low_chain_of_path g k L N hlen hforall
-  have hhigh := high_chain_of_path g k L N hlen hforall
-  have hlast_low : (N.map Prod.snd).getLast? = some r := by
-    rw [List.getLast?_map, hpiv]
-    rfl
-  have hhead_high : ((N.map Prod.fst).reverse).head?
-      = some r := by
-    rw [List.head?_reverse, List.getLast?_map, hpiv]
-    rfl
-  obtain ⟨hrest, hhigh_cons⟩ :=
-    List.head?_eq_some_iff.mp hhead_high
-  have hLpos : 0 < L.length := by
-    obtain ⟨fl, rest, hL, _, _⟩ := hexL
-    rw [hL]
-    simp only [List.length_cons, Nat.zero_lt_succ]
-  have hhigh_len : ((N.map Prod.fst).reverse).length
-      = L.length + 1 := by
-    rw [List.length_reverse, List.length_map, hlen]
-  have hrest_ne : hrest ≠ [] := by
-    have hlen_hr : hrest.length + 1
-        = ((N.map Prod.fst).reverse).length := by
-      rw [hhigh_cons]
-      simp only [List.length_cons]
-    rw [hhigh_len] at hlen_hr
-    exact List.ne_nil_of_length_pos (by omega)
-  have hhigh_rw : IsCarryChain g k
-      ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
-      (r :: hrest) := hhigh_cons ▸ hhigh
-  have hfull := chain_append g k (L.map Prod.snd)
-    (L.map Prod.fst) (N.map Prod.snd) hlow
-    ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
-    r hrest hhigh_rw hlast_low
-  have hhead_low : (N.map Prod.snd).head? = some 0 := by
-    rw [List.head?_map, hhead]
-    rfl
-  obtain ⟨cs1rest, hcs1⟩ :=
-    List.head?_eq_some_iff.mp hhead_low
-  have hfull_cs : (N.map Prod.snd) ++ hrest
-      = 0 :: (cs1rest ++ hrest) := by
-    rw [hcs1, List.cons_append]
-  have hlast_high : ((N.map Prod.fst).reverse).getLast?
-      = some 0 := by
-    rw [List.getLast?_reverse, List.head?_map, hhead]
-    rfl
-  have hrest_last : hrest.getLast? = some 0 := by
-    have h1 : ((N.map Prod.fst).reverse).getLast?
-        = hrest.getLast? := by
-      rw [hhigh_cons]
-      exact List.getLast?_cons_of_ne_nil hrest_ne
-    rw [hlast_high] at h1
-    exact h1.symm
-  have hfull_last : ((N.map Prod.snd) ++ hrest).getLast?
-      = some 0 := by
-    rw [List.getLast?_append_of_ne_nil _ hrest_ne]
-    exact hrest_last
-  have hbal := chain_balance g k ((L.map Prod.snd)
-      ++ (L.map Prod.fst).reverse)
-    ((L.map Prod.fst) ++ (L.map Prod.snd).reverse)
-    ((N.map Prod.snd) ++ hrest) hfull 0 hfull_last 0
-    (cs1rest ++ hrest) hfull_cs
-  have hxs_eq : (L.map Prod.snd) ++ (L.map Prod.fst).reverse
-      = (reconEven L).reverse := by
-    rw [reconEven_reverse L]
-  have hys_eq : (L.map Prod.fst) ++ (L.map Prod.snd).reverse
-      = reconEven L := rfl
-  rw [hxs_eq, hys_eq] at hbal
+  obtain ⟨hrest, t, -, -, hfull, hfull_cs, hfull_last⟩ :=
+    path_carry_chain g k L N [] [] r r hlen hhead hforall hpiv
+      (IsCarryChain.nil r) rfl hexL
+  simp only [List.append_nil] at hfull hfull_cs hfull_last
+  rw [← reconEven_reverse L] at hfull
+  have hbal := chain_balance g k (reconEven L).reverse (reconEven L)
+    ((N.map Prod.snd) ++ hrest) hfull 0 hfull_last 0 t hfull_cs
   have hbal_simple : k * Nat.ofDigits g (reconEven L).reverse
       = Nat.ofDigits g (reconEven L) := by
     simp only [Nat.add_zero, Nat.zero_mul] at hbal
@@ -1328,85 +1325,13 @@ private theorem bwd_odd_balance (g k : ℕ)
     k * (reconOdd L mid).foldl (fun v d => v * g + d) 0
       = ((reconOdd L mid).reverse).foldl
         (fun v d => v * g + d) 0 := by
-  have hlow := low_chain_of_path g k L N hlen hforall
-  have hhigh := high_chain_of_path g k L N hlen hforall
-  have hmid_chain := chain_singleton g k mid mid s r hpiv_mid
-  have hlast_low : (N.map Prod.snd).getLast? = some s := by
-    rw [List.getLast?_map, hpiv_last]
-    rfl
-  have hlow_mid := chain_append g k (L.map Prod.snd)
-    (L.map Prod.fst) (N.map Prod.snd) hlow [mid] [mid]
-    s [r] hmid_chain hlast_low
-  have hhead_high : ((N.map Prod.fst).reverse).head?
-      = some r := by
-    rw [List.head?_reverse, List.getLast?_map, hpiv_last]
-    rfl
-  obtain ⟨hrest, hhigh_cons⟩ :=
-    List.head?_eq_some_iff.mp hhead_high
-  have hLpos : 0 < L.length := by
-    obtain ⟨fl, rest, hL, _, _⟩ := hexL
-    rw [hL]
-    simp only [List.length_cons, Nat.zero_lt_succ]
-  have hhigh_len : ((N.map Prod.fst).reverse).length
-      = L.length + 1 := by
-    rw [List.length_reverse, List.length_map, hlen]
-  have hrest_ne : hrest ≠ [] := by
-    have hlen_hr : hrest.length + 1
-        = ((N.map Prod.fst).reverse).length := by
-      rw [hhigh_cons]
-      simp only [List.length_cons]
-    rw [hhigh_len] at hlen_hr
-    exact List.ne_nil_of_length_pos (by omega)
-  have hhigh_rw : IsCarryChain g k
-      ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
-      (r :: hrest) := hhigh_cons ▸ hhigh
-  have hlast_mid : ((N.map Prod.snd) ++ [r]).getLast?
-      = some r := by
-    rw [List.getLast?_append_of_ne_nil _ (by simp)]
-    simp only [List.getLast?_singleton]
-  have hfull := chain_append g k ((L.map Prod.snd) ++ [mid])
-    ((L.map Prod.fst) ++ [mid]) ((N.map Prod.snd) ++ [r])
-    hlow_mid ((L.map Prod.fst).reverse)
-    ((L.map Prod.snd).reverse) r hrest hhigh_rw hlast_mid
-  have hhead_low : (N.map Prod.snd).head? = some 0 := by
-    rw [List.head?_map, hhead]
-    rfl
-  obtain ⟨cs1rest, hcs1⟩ :=
-    List.head?_eq_some_iff.mp hhead_low
-  have hfull_cs : ((N.map Prod.snd) ++ [r]) ++ hrest
-      = 0 :: ((cs1rest ++ [r]) ++ hrest) := by
-    rw [hcs1, List.cons_append, List.cons_append,
-      List.append_assoc]
-  have hlast_high : ((N.map Prod.fst).reverse).getLast?
-      = some 0 := by
-    rw [List.getLast?_reverse, List.head?_map, hhead]
-    rfl
-  have hrest_last : hrest.getLast? = some 0 := by
-    have h1 : ((N.map Prod.fst).reverse).getLast?
-        = hrest.getLast? := by
-      rw [hhigh_cons]
-      exact List.getLast?_cons_of_ne_nil hrest_ne
-    rw [hlast_high] at h1
-    exact h1.symm
-  have hfull_last : (((N.map Prod.snd) ++ [r]) ++ hrest).getLast?
-      = some 0 := by
-    rw [List.getLast?_append_of_ne_nil _ hrest_ne]
-    exact hrest_last
-  have hbal := chain_balance g k (((L.map Prod.snd) ++ [mid])
-      ++ (L.map Prod.fst).reverse)
-    (((L.map Prod.fst) ++ [mid]) ++ (L.map Prod.snd).reverse)
-    (((N.map Prod.snd) ++ [r]) ++ hrest) hfull 0 hfull_last
-    0 ((cs1rest ++ [r]) ++ hrest) hfull_cs
-  have hxs_eq : ((L.map Prod.snd) ++ [mid])
-      ++ (L.map Prod.fst).reverse
-      = (reconOdd L mid).reverse := by
-    rw [reconOdd_reverse L mid, List.append_assoc]
-  have hys_eq : ((L.map Prod.fst) ++ [mid])
-      ++ (L.map Prod.snd).reverse
-      = reconOdd L mid := by
-    unfold reconOdd
-    rw [List.append_assoc]
-  rw [hxs_eq, hys_eq] at hbal
+  obtain ⟨hrest, t, -, -, hfull, hfull_cs, hfull_last⟩ :=
+    path_carry_chain g k L N [mid] [r] r s hlen hhead hforall hpiv_last
+      (chain_singleton g k mid mid s r hpiv_mid) rfl hexL
+  rw [← reconOdd_reverse L mid] at hfull
+  have hbal := chain_balance g k (reconOdd L mid).reverse
+    (reconOdd L mid) (((N.map Prod.snd) ++ [r]) ++ hrest) hfull 0
+    hfull_last 0 t hfull_cs
   have hbal_simple : k * Nat.ofDigits g (reconOdd L mid).reverse
       = Nat.ofDigits g (reconOdd L mid) := by
     simp only [Nat.add_zero, Nat.zero_mul] at hbal
@@ -1574,24 +1499,11 @@ private theorem nodesOf_reconEven (g k : ℕ) (hg : 0 < g)
     (hdigL : ∀ l ∈ L, l.1 < g ∧ l.2 < g) :
     nodesOf g k (reconEven L) = N := by
   obtain ⟨r, hpiv⟩ := hpivot
-  have hlow := low_chain_of_path g k L N hlen hforall
-  have hhigh := high_chain_of_path g k L N hlen hforall
-  have hlast_low : (N.map Prod.snd).getLast? = some r := by
-    rw [List.getLast?_map, hpiv]
-    rfl
-  have hhead_high : ((N.map Prod.fst).reverse).head?
-      = some r := by
-    rw [List.head?_reverse, List.getLast?_map, hpiv]
-    rfl
-  obtain ⟨hrest, hhigh_cons⟩ :=
-    List.head?_eq_some_iff.mp hhead_high
-  have hhigh_rw : IsCarryChain g k
-      ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
-      (r :: hrest) := hhigh_cons ▸ hhigh
-  have hfull := chain_append g k (L.map Prod.snd)
-    (L.map Prod.fst) (N.map Prod.snd) hlow
-    ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
-    r hrest hhigh_rw hlast_low
+  obtain ⟨hrest, t, hhigh_cons, hlast_low, hpath_rw, hC0_path, -⟩ :=
+    path_carry_chain g k L N [] [] r r hlen hhead hforall hpiv
+      (IsCarryChain.nil r) rfl hexL
+  simp only [List.append_nil] at hlast_low hpath_rw hC0_path
+  rw [← reconEven_reverse L] at hpath_rw
   have hDdig : ∀ d ∈ reconEven L, d < g :=
     reconEven_mem_lt g L hdigL
   have hDbal := bwd_even_balance g k L N hlen hhead
@@ -1600,32 +1512,12 @@ private theorem nodesOf_reconEven (g k : ℕ) (hg : 0 < g)
     hDdig hDbal
   obtain ⟨hdig_eq, hlast_canon, hall_canon, hchain_canon⟩ :=
     hcanon
-  have hxs_eq : (L.map Prod.snd) ++ (L.map Prod.fst).reverse
-      = (reconEven L).reverse := by
-    rw [reconEven_reverse L]
-  have hys_eq : (L.map Prod.fst) ++ (L.map Prod.snd).reverse
-      = reconEven L := rfl
-  have hpath_rw : IsCarryChain g k (reconEven L).reverse
-      (reconEven L) ((N.map Prod.snd) ++ hrest) := by
-    have h1 : IsCarryChain g k (reconEven L).reverse
-        ((L.map Prod.fst) ++ (L.map Prod.snd).reverse)
-        ((N.map Prod.snd) ++ hrest) := hxs_eq ▸ hfull
-    exact hys_eq ▸ h1
   obtain ⟨t1, hC0_canon⟩ := carriesOf_form g k (reconEven L)
-  have hhead_low : (N.map Prod.snd).head? = some 0 := by
-    rw [List.head?_map, hhead]
-    rfl
-  obtain ⟨cs1rest, hcs1⟩ :=
-    List.head?_eq_some_iff.mp hhead_low
-  have hC0_path : (N.map Prod.snd) ++ hrest
-      = 0 :: (cs1rest ++ hrest) := by
-    rw [hcs1, List.cons_append]
   have hCeq : carriesOf g k (reconEven L)
       = (N.map Prod.snd) ++ hrest :=
     chain_unique g hg k (reconEven L).reverse (reconEven L)
       (carriesOf g k (reconEven L)) hchain_canon
-      ((N.map Prod.snd) ++ hrest) hpath_rw 0 t1
-      (cs1rest ++ hrest) hC0_canon hC0_path
+      ((N.map Prod.snd) ++ hrest) hpath_rw 0 t1 t hC0_canon hC0_path
   have hdiv : (reconEven L).length / 2 = L.length := by
     rw [reconEven_length]
     omega
@@ -1667,32 +1559,10 @@ private theorem nodesOf_reconOdd (g k : ℕ) (hg : 0 < g)
       L = first :: rest ∧ first.1 ≠ 0 ∧ first.2 ≠ 0)
     (hdigL : ∀ l ∈ L, l.1 < g ∧ l.2 < g) :
     nodesOf g k (reconOdd L mid) = N := by
-  have hlow := low_chain_of_path g k L N hlen hforall
-  have hhigh := high_chain_of_path g k L N hlen hforall
-  have hmid_chain := chain_singleton g k mid mid s r hpiv_mid
-  have hlast_low : (N.map Prod.snd).getLast? = some s := by
-    rw [List.getLast?_map, hpiv_last]
-    rfl
-  have hlow_mid := chain_append g k (L.map Prod.snd)
-    (L.map Prod.fst) (N.map Prod.snd) hlow [mid] [mid]
-    s [r] hmid_chain hlast_low
-  have hhead_high : ((N.map Prod.fst).reverse).head?
-      = some r := by
-    rw [List.head?_reverse, List.getLast?_map, hpiv_last]
-    rfl
-  obtain ⟨hrest, hhigh_cons⟩ :=
-    List.head?_eq_some_iff.mp hhead_high
-  have hhigh_rw : IsCarryChain g k
-      ((L.map Prod.fst).reverse) ((L.map Prod.snd).reverse)
-      (r :: hrest) := hhigh_cons ▸ hhigh
-  have hlast_mid : ((N.map Prod.snd) ++ [r]).getLast?
-      = some r := by
-    rw [List.getLast?_append_of_ne_nil _ (by simp)]
-    simp only [List.getLast?_singleton]
-  have hfull := chain_append g k ((L.map Prod.snd) ++ [mid])
-    ((L.map Prod.fst) ++ [mid]) ((N.map Prod.snd) ++ [r])
-    hlow_mid ((L.map Prod.fst).reverse)
-    ((L.map Prod.snd).reverse) r hrest hhigh_rw hlast_mid
+  obtain ⟨hrest, t, hhigh_cons, -, hpath_rw, hC0_path, -⟩ :=
+    path_carry_chain g k L N [mid] [r] r s hlen hhead hforall hpiv_last
+      (chain_singleton g k mid mid s r hpiv_mid) rfl hexL
+  rw [← reconOdd_reverse L mid] at hpath_rw
   have hDdig : ∀ d ∈ reconOdd L mid, d < g :=
     reconOdd_mem_lt g L mid hmid_lt hdigL
   have hDbal := bwd_odd_balance g k L N mid r s hlen hhead
@@ -1701,40 +1571,13 @@ private theorem nodesOf_reconOdd (g k : ℕ) (hg : 0 < g)
     hDdig hDbal
   obtain ⟨hdig_eq, hlast_canon, hall_canon, hchain_canon⟩ :=
     hcanon
-  have hxs_eq : ((L.map Prod.snd) ++ [mid])
-      ++ (L.map Prod.fst).reverse
-      = (reconOdd L mid).reverse := by
-    rw [reconOdd_reverse L mid, List.append_assoc]
-  have hys_eq : ((L.map Prod.fst) ++ [mid])
-      ++ (L.map Prod.snd).reverse
-      = reconOdd L mid := by
-    unfold reconOdd
-    rw [List.append_assoc]
-  have hpath_rw : IsCarryChain g k (reconOdd L mid).reverse
-      (reconOdd L mid) (((N.map Prod.snd) ++ [r]) ++ hrest) := by
-    have h1 : IsCarryChain g k (reconOdd L mid).reverse
-        (((L.map Prod.fst) ++ [mid])
-          ++ (L.map Prod.snd).reverse)
-        (((N.map Prod.snd) ++ [r]) ++ hrest) :=
-      hxs_eq ▸ hfull
-    exact hys_eq ▸ h1
   obtain ⟨t1, hC0_canon⟩ := carriesOf_form g k (reconOdd L mid)
-  have hhead_low : (N.map Prod.snd).head? = some 0 := by
-    rw [List.head?_map, hhead]
-    rfl
-  obtain ⟨cs1rest, hcs1⟩ :=
-    List.head?_eq_some_iff.mp hhead_low
-  have hC0_path : ((N.map Prod.snd) ++ [r]) ++ hrest
-      = 0 :: ((cs1rest ++ [r]) ++ hrest) := by
-    rw [hcs1, List.cons_append, List.cons_append,
-      List.append_assoc]
   have hCeq : carriesOf g k (reconOdd L mid)
       = ((N.map Prod.snd) ++ [r]) ++ hrest :=
     chain_unique g hg k (reconOdd L mid).reverse
       (reconOdd L mid) (carriesOf g k (reconOdd L mid))
       hchain_canon (((N.map Prod.snd) ++ [r]) ++ hrest)
-      hpath_rw 0 t1 ((cs1rest ++ [r]) ++ hrest)
-      hC0_canon hC0_path
+      hpath_rw 0 t1 t hC0_canon hC0_path
   have hdiv : (reconOdd L mid).length / 2 = L.length := by
     rw [reconOdd_length]
     omega
