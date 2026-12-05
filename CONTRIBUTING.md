@@ -353,6 +353,14 @@ under [Maintaining articles](docs/BLUEPRINT.md#maintaining-articles). It is
   in a graph pull request, or open a
   [page-problem issue](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml).
   The batch records the new digest.
+- **A docstring's math** shows on its page as the site's Markdown renders it.
+  Inside a list item, don't start a continuation line with `+` or `-`, which
+  Markdown reads as a nested item that splits the `$…$` span and stops the
+  next batch; end the previous line with the operator.
+  You may run `python3 scripts/check_docstring_math.py`, an optional,
+  report-only check that no CI job runs: it renders the pages of the docstrings
+  your branch adds or changes as the batch does and names each math delimiter
+  that does not pair.
 
 ### Public references
 
