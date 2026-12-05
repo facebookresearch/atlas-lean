@@ -19,12 +19,14 @@ import Mathlib.Tactic.Linarith
   theorem gives every tail on `[1, 3]`.
 * **The bound `Dk' ≤ 1` cannot be dropped.** With `Dk' = 100` and every other hypothesis as
   above, the tail from `1` is negative, since `exp (-Q 3) ≤ 1` and `exp (-Q 2) > 3/4`.
-* **No update.** With `Dk' = Dk` every tail is zero, as an equality that rewrites a goal, and a
-  different `Dk'` at the same threshold gives a nonzero tail.
+* **No update.** With `Dk' = Dk` every tail is zero, as an equality that rewrites a goal. An
+  unchanged threshold alone does not guarantee equality: a different `Dk'` at the same threshold
+  gives a nonzero tail. Pointwise agreement is sufficient, not necessary: changing `Dk'` at one
+  point leaves the tail zero.
 * **A nonvacuous lower region.** An analytic instance with `φu = 3/2`, so `y = 1` lies below
   `φu`: `Dk = 1`, `Dk' = 0`, served by `p = φ' = 2`, `Fp = 1/8` and the closed-form update. The
-  same instance is checked through the lowered-potential form, with the potential equality
-  derived from the closed form by `pricingPotential_sub_iff`.
+  same instance is checked through the lowered-potential form, with the potential equality for
+  the value-CDF values `Fp` and `Fp'` derived from the closed form by `pricingPotential_sub_iff`.
 * **The lower-region bound `Dk' ≤ Fp'` cannot be dropped.** A step `Dk'` (`100` up to `3/2`)
   keeps the other `Dk'` hypotheses, violates that bound, and makes the tail from `1` negative.
 -/
@@ -79,14 +81,29 @@ example (Dk : ℝ → ℝ) (c : ℝ) :
   rw [integral_update_tail_eq_zero_of_eqOn (Dk := Dk) (Dk' := Dk) (fun _ _ => rfl) 1
     ⟨le_rfl, by norm_num⟩, zero_add]
 
-/-- Equality needs the two functions to agree: with `Dk = 1` and `Dk' = 1/2` at the same
-threshold `3`, the tail from `1` is `exp (-Q 3) ≠ 0`. -/
+/-- An unchanged threshold alone does not guarantee equality: with `Dk = 1` and `Dk' = 1/2` at
+the same threshold `3`, the tail from `1` is `exp (-Q 3) ≠ 0`. -/
 example : ∫ x in (1 : ℝ)..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
       (fun _ => (1 / 2 : ℝ)) x * Real.exp (-Q 3)) = Real.exp (-Q 3) ∧
     Real.exp (-Q 3) ≠ 0 := by
   refine ⟨?_, (Real.exp_pos _).ne'⟩
   rw [intervalIntegral.integral_const, smul_eq_mul]
   ring
+
+/-- Pointwise agreement is sufficient, not necessary: `Dk' = 1` except `Dk' 2 = 0` differs from
+`Dk = 1` at `2`, yet the tail from `1` is still zero. -/
+example : ∫ x in (1 : ℝ)..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
+      Function.update (fun _ => (1 : ℝ)) 2 0 x * Real.exp (-Q 3)) = 0 ∧
+    Function.update (fun _ => (1 : ℝ)) 2 0 2 ≠ (fun _ => (1 : ℝ)) 2 := by
+  refine ⟨?_, by simp⟩
+  have h : ∫ x in (1 : ℝ)..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
+      Function.update (fun _ => (1 : ℝ)) 2 0 x * Real.exp (-Q 3)) =
+      ∫ _x in (1 : ℝ)..3, (0 : ℝ) := by
+    refine intervalIntegral.integral_congr_ae ?_
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton (2 : ℝ))] with x hx _
+    have hx2 : x ≠ 2 := hx
+    rw [Function.update_of_ne hx2, sub_self]
+  rw [h, intervalIntegral.integral_zero]
 
 /-! ### A nonvacuous lower region
 
@@ -186,7 +203,7 @@ example : (1 : ℝ) ∈ Ico 1 (3 / 2) ∧
 
 /-! ### The lowered-potential form on the same lower region -/
 
-/-- The closed-form update at `p = 2`, `Fp = 1/8`. -/
+/-- The closed-form update of the value-CDF value at `p = 2`, `Fp = 1/8`. -/
 private noncomputable def Fq : ℝ :=
   2 * (1 / 8) / (2 * Real.exp (-(R 2 - R 3)) + (2 - 1) * (1 / 8) * (1 - Real.exp (-(R 2 - R 3))))
 

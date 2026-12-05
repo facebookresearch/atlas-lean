@@ -18,10 +18,12 @@ import Mathlib.Tactic.Ring
 /-! # Nonnegative upper tails after a potential update (Lemma 21 of Jin, Lu, Qi, Tang and Xiao)
 
 In an iteration of Algorithm 2 (SUBROUTINE) of Jin, Lu, Qi, Tang and Xiao, *Tight approximation
-ratio of anonymous pricing* (arXiv:1811.00763v1, §5.5), the virtual-value CDF `D_k` of buyer `k`
-is replaced by `D̄_k`, its potential is lowered by `D = R(γ') - R(γ)` and the threshold moves from
-`γ` down to `γ'`. Lemma 21 states that every upper-tail integral of the signed difference is
-nonnegative, with both integrals running to the pre-update threshold `γ`:
+ratio of anonymous pricing* (arXiv:1811.00763v1, §5.5), the potential of buyer `k`'s value CDF
+`F_k` is lowered by `D = R(γ') - R(γ)`, giving `F̄_k` (equation (3):
+`Ψ(p, F̄_k(p)) = Ψ(p, F_k(p)) - D` for `0 < p ≤ ū_k`), and the threshold moves from `γ` down to
+`γ'`. The buyer's virtual-value CDF `D_k` becomes `D̄_k` accordingly. Lemma 21 states that every
+upper-tail integral of the signed difference of the virtual-value CDFs is nonnegative, with both
+integrals running to the pre-update threshold `γ`:
 
   `0 ≤ ∫_y^γ (D_k(x) exp (-Q γ) - D̄_k(x) exp (-Q γ')) dx` for `y ∈ [1, γ]`.
 
@@ -30,8 +32,9 @@ The paper proves Lemma 21 in Appendix I, using Lemma 22, which it proves in Appe
 `integral_update_tail_nonneg` proves this for arbitrary functions `Dk`, `Dk'` from the facts the
 paper's proof uses, taken as hypotheses: monotonicity and integrability of `Dk`, the bound
 `Dk' ≤ 1` above `φu`, the integral bounds of Main Lemma 4, the potential bound at the top `u'`
-of the support, and, for each `y` below `φu`, a price `p` with the update formula and the
-nonnegativity of the left side of inequality (8). The paper's inequality (8) (Lemma 22) bounds
+of the support, and, for each `y` below `φu`, a price `p` with values `F` and `F'` standing for
+`F_k(p)` and `F̄_k(p)`, related by the update, and the nonnegativity of the left side of
+inequality (8). The paper's inequality (8) (Lemma 22) bounds
 that left side below by a positive step-size term; Appendix I uses only its consequence that the
 left side is nonnegative, inequality (42), and that is what is assumed here. The two analyses of
 the proof are the cases `y ≥ φu` and `y < φu`. `integral_update_tail_nonneg_of_pricingPotential`
@@ -303,14 +306,15 @@ private theorem lower_point {Dk Dk' : ℝ → ℝ} {γ γ' D y p φ' Fp Fp' : �
 
 /-- **Nonnegative upper tails after a potential update.**
 Let `1 < u' ≤ γ' < γ`, `R γ' = R γ + D`, `1 ≤ φu ≤ u'`, and `0 < Fu ≤ 1`.
-Assume `Ψ(u', Fu) ≤ D`, where `Ψ(p, f) = log (1 + p (1 - f) / f)` is
-`pricingPotential (fun _ => f) p` (`pricingPotential_eq_log`). Let the real functions `Dk` and
-`Dk'` be integrable on `(1, γ]`. Suppose `Dk` is nondecreasing on `[φu, γ]`, `Dk' ≤ 1` on
-`(φu, γ)`, and `∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
+Assume `Ψ(u', Fu) ≤ D`, where `Ψ(p, f) = log (1 + p (1 - f) / f)` (`pricingPotential_eq_log`).
+Let the real functions `Dk` and `Dk'` be integrable on `(1, γ]`. Suppose `Dk` is nondecreasing
+on `[φu, γ]`, `Dk' ≤ 1` on `(φu, γ)`, and `∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
 
 For each `y ∈ [1, φu)`, suppose there are `1 < p ≤ γ'`, `y ≤ φ' ≤ γ`, and values `F, F'` with
-`0 < F ≤ 1` and `F' = p F / (p exp (-D) + (p - 1) F (1 - exp (-D)))`.
-Assume the following four bounds at those values:
+`0 < F ≤ 1` and `F' = p F / (p exp (-D) + (p - 1) F (1 - exp (-D)))`; in the paper `F` and
+`F'` are the values `F_k(p)` and `F̄_k(p)` of the buyer's value CDFs, and the formula is the
+update rule (3) solved for `F̄_k(p)` on its source range `0 < p ≤ ū_k`. Assume the following
+four bounds at those values:
 
 * `(γ - y) - (p - y)(1 - F) ≤ ∫_y^γ Dk(x) dx`;
 * `Dk'(x) ≤ F'` for `y < x < φ'`;
@@ -361,10 +365,9 @@ theorem integral_update_tail_nonneg {Dk Dk' : ℝ → ℝ} {γ γ' D u' φu Fu :
 
 /-- **Nonnegative upper tails from a pointwise decrease in potential.**
 Let `1 < u' ≤ γ' < γ`, `R γ' = R γ + D`, `1 ≤ φu ≤ u'`, and `0 < Fu ≤ 1`.
-Assume `Ψ(u', Fu) ≤ D`, where `Ψ(p, f) = log (1 + p (1 - f) / f)` is
-`pricingPotential (fun _ => f) p` (`pricingPotential_eq_log`). Let the real functions `Dk` and
-`Dk'` be integrable on `(1, γ]`. Suppose `Dk` is nondecreasing on `[φu, γ]`, `Dk' ≤ 1` on
-`(φu, γ)`, and `∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
+Assume `Ψ(u', Fu) ≤ D`, where `Ψ(p, f) = log (1 + p (1 - f) / f)` (`pricingPotential_eq_log`).
+Let the real functions `Dk` and `Dk'` be integrable on `(1, γ]`. Suppose `Dk` is nondecreasing
+on `[φu, γ]`, `Dk' ≤ 1` on `(φu, γ)`, and `∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
 
 For each `y ∈ [1, φu)`, suppose there are `1 < p ≤ γ'`, `y ≤ φ' ≤ γ`, and values `F, F'` with
 `0 < F ≤ 1`, `0 < F' ≤ 1`, and a potential decrease `Ψ(p, F') = Ψ(p, F) - D`.
@@ -376,8 +379,11 @@ Assume the following four bounds at those values:
 * `(p - 1)(F' - F)/(exp (Q γ' - Q γ) - 1) ≤ γ - (F + p(1 - F))`, the nonnegativity of the
   left side of the paper's inequality (8), as used in its (42), not the positive margin of (8).
 
-Then, for each `y ∈ [1, γ]`, `0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ')) dx`. The
-potential decrease is the paper's update rule `Ψ(p, D̄_k) = Ψ(p, D_k) - Δ_k` at the price `p`.
+Then, for each `y ∈ [1, γ]`, `0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ')) dx`. In the
+paper `F` and `F'` are the values `F_k(p)` and `F̄_k(p)` of the buyer's value CDFs, and the
+potential decrease is its update rule (3), `Ψ(p, F̄_k(p)) = Ψ(p, F_k(p)) - Δ_k` for
+`0 < p ≤ ū_k`. Lemma 21 integrates the virtual-value CDFs `D_k` and `D̄_k`; the pointwise
+bounds above constrain those CDFs but are not the potential update.
 
 In §5.5, Lemma 21, Jin, Lu, Qi, Tang and Xiao show that for the pre- and post-update
 virtual-value CDFs `D_k` and `D̄_k` of buyer `k`,
