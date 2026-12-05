@@ -30,6 +30,9 @@ open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (neg_log_le_inv Q_pos strictAntiOn_Q continuousOn_integrand integrableOn_integrand)
+
 /-! ### Comparison inequalities -/
 
 /-- `(R v - R u) / u ≤ Q v - Q u` for `1 < v ≤ u`. -/
@@ -91,7 +94,7 @@ lemma Q_sub_le_lipschitz {a v u : ℝ} (ha : 1 < a) (hav : a ≤ v) (hvu : v ≤
       exact (hasDerivAt_Qgap (lt_of_lt_of_le ha ht)).add ((hasDerivAt_id t).const_mul M)
     · intro t ht
       have ht1 : 1 < t := lt_of_lt_of_le ha ht.le
-      have hb := neg_log_one_sub_inv_sq_le ht1
+      have hb := neg_log_le_inv ht1
       have ht2 : 0 < t ^ 2 - 1 := by nlinarith
       have ha2 : 0 < a ^ 2 - 1 := by nlinarith
       have h1 : -dRgap t ≤ 3 / (t ^ 2 - 1) := by
@@ -134,11 +137,11 @@ theorem potential_sub_le {v u : ℝ} (hv : 1 < v) (hvu : v ≤ u) :
       have hint : HasDerivAt (fun w => ∫ t in v..w, integrand t) (integrand z) z := by
         apply intervalIntegral.integral_hasDerivAt_right
         · apply ContinuousOn.intervalIntegrable
-          refine continuousOn_gapIntegrand.mono fun t ht => ?_
+          refine continuousOn_integrand.mono fun t ht => ?_
           rw [uIcc_of_le hz] at ht
           exact lt_of_lt_of_le hv ht.1
-        · exact continuousOn_gapIntegrand.stronglyMeasurableAtFilter isOpen_Ioi z hz1
-        · exact continuousOn_gapIntegrand.continuousAt (Ioi_mem_nhds hz1)
+        · exact continuousOn_integrand.stronglyMeasurableAtFilter isOpen_Ioi z hz1
+        · exact continuousOn_integrand.continuousAt (Ioi_mem_nhds hz1)
       have := (((hasDerivAt_Qgap hz1).neg.exp).mul
         (((hasDerivAt_const z (Rgap v)).sub (hasDerivAt_Rgap hz1)).sub
           ((hasDerivAt_const z (Q v)).sub (hasDerivAt_Qgap hz1)))).sub
@@ -182,7 +185,7 @@ lemma integral_Ioi_two_mul_rpow {b : ℝ} (hb : 0 < b) :
 lemma integral_Ioi_gapIntegrand_le {b : ℝ} (hb : 2 ≤ b) :
     ∫ t in Ioi b, integrand t ≤ 2 / b := by
   rw [← integral_Ioi_two_mul_rpow (by linarith)]
-  apply setIntegral_mono_on (integrableOn_gapIntegrand.mono_set (Ioi_subset_Ioi (by linarith)))
+  apply setIntegral_mono_on (integrableOn_integrand.mono_set (Ioi_subset_Ioi (by linarith)))
     ((integrableOn_Ioi_rpow_of_lt (by norm_num) (by linarith)).const_mul 2) measurableSet_Ioi
   intro t ht
   exact gapIntegrand_le (le_of_lt (lt_of_le_of_lt hb ht))
@@ -204,7 +207,7 @@ lemma potential_le_four_div {b : ℝ} (hb : 2 ≤ b) : potential b ≤ 4 / b := 
 
 lemma gapIntegral_le_potential_add {a : ℝ} (ha : 1 < a) :
     gapIntegral ≤ potential a + (a - 1) := by
-  have hsplit := intervalIntegral.integral_Ioi_sub_Ioi integrableOn_gapIntegrand ha.le
+  have hsplit := intervalIntegral.integral_Ioi_sub_Ioi integrableOn_integrand ha.le
   have h1 : ∫ t in (1 : ℝ)..a, integrand t ≤ a - 1 := by
     have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 1) (b := a) (C := 1)
       (f := integrand) (fun t ht => by
@@ -407,7 +410,7 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
   have hvq : (v - 1) * q = (1 - 1 / v) * Δ * (1 - q) := by
     rw [h1q, hqdef]; field_simp
   -- `Δ / v ≤ (1 + δ/a) (Q v - Q u)`
-  have hQvu : 0 ≤ Q v - Q u := sub_nonneg.2 (strictAntiOn_Qgap.antitoneOn hv1 hu1 hvu)
+  have hQvu : 0 ≤ Q v - Q u := sub_nonneg.2 (strictAntiOn_Q.antitoneOn hv1 hu1 hvu)
   have hΔv : Δ / v ≤ (1 + δ / a) * (Q v - Q u) := by
     have h := R_sub_le_mul_Q_sub hv1 hvu
     rw [div_le_iff₀ hv0]
@@ -418,7 +421,7 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
       nlinarith
     nlinarith
   have hexpq : exp (-(Δ / v)) ≤ 1 - q := by rw [h1q]; exact div_add_ge_exp hv0 hΔ
-  have hQb : 0 ≤ Q b := (Qgap_pos hb1).le
+  have hQb : 0 ≤ Q b := (Q_pos hb1).le
   set ρ := 1 + δ / a with hρ
   have hρ1 : 1 ≤ ρ := by rw [hρ]; linarith [div_nonneg hδ.le (by linarith : (0 : ℝ) ≤ a)]
   have hP0 : 0 ≤ P := le_trans (by positivity) hP
@@ -442,8 +445,8 @@ lemma grid_step {a b δ : ℝ} (hC : GridConstants a b δ) {u acc P : ℝ} (hua 
   have hL := Q_sub_le_lipschitz ha hua hvu
   have huv : u - v = δ := by rw [hvdef]; ring
   rw [huv] at hL
-  have hQa : Q v ≤ Q a := strictAntiOn_Qgap.antitoneOn ha hv1 hua
-  have hQv0 : 0 ≤ Q v := (Qgap_pos hv1).le
+  have hQa : Q v ≤ Q a := strictAntiOn_Q.antitoneOn ha hv1 hua
+  have hQv0 : 0 ≤ Q v := (Q_pos hv1).le
   have hκP : κ * exp (-Q u) ≤ P * (1 - q) := by
     refine le_trans ?_ hP'
     rw [hκ, ← exp_add, ← exp_add]
