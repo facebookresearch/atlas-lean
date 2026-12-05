@@ -87,6 +87,14 @@ example : Tendsto (fun u : ℝ => u • (1 - (1 - u) • swapChain)⁻¹) (𝓝[
   tendsto_smul_inv_one_sub_smul_nhdsGT_zero swapChain_mem (π := fun _ => 1 / 2)
     fun w _ hw1 hw => swapChain_stationary w hw1 hw
 
+/-- For `0 < u ≤ 1` the Abel resolvent of the swap chain maps the point mass at `0` to a
+probability vector. -/
+example {u : ℝ} (hu0 : 0 < u) (hu1 : u ≤ 1) :
+    (∀ j, 0 ≤ (Pi.single (0 : Fin 2) (1 : ℝ) ᵥ* (u • (1 - (1 - u) • swapChain)⁻¹)) j) ∧
+      ∑ j, (Pi.single (0 : Fin 2) (1 : ℝ) ᵥ* (u • (1 - (1 - u) • swapChain)⁻¹)) j = 1 :=
+  vecMul_smul_inv_one_sub_smul_nonneg_and_sum_eq_one swapChain_mem hu0 hu1
+    (fun i => by by_cases h : i = 0 <;> simp [h]) (by simp)
+
 /-- Without reachability the stationary distribution need not be unique: both point masses are
 stationary for the identity chain on two states. -/
 example : ¬ ∃! π : Fin 2 → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧
