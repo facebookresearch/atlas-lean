@@ -30,7 +30,8 @@ for all natural numbers `n` and `r`, `∑_{i=0}^n C(n,i) L_{k,3i+r} = 2^n L_{k,2
 `∑_{i=0}^n C(n,i) M_{k,4i+r} = 3^n M_{k,2n+r} + 2k (3^n - 2^n)`.
 
 This module proves `genLeonardo_binomial_steps`. The proof writes both sequences in terms of
-Fibonacci numbers (`L_{k,n} + k = (1 + k) F_{n+1}`) and proves the resulting Fibonacci binomial
+Fibonacci numbers (`L_{k,n} + k = (1 + k) F_{n+1}`, `genLeonardo_add_eq_mul_fib` from
+`MathlibExt.NumberTheory.GenLeonardo`) and proves the resulting Fibonacci binomial
 identities by induction on `n`.
 
 ## References
@@ -47,32 +48,8 @@ namespace MetaMathlibExt
 private lemma binomial_split (f : ℕ → ℤ) (n : ℕ) :
     ∑ i ∈ Finset.range (n + 2), (Nat.choose (n + 1) i : ℤ) * f i
       = ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * f i
-        + ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * f (i + 1) := by
-  have hLHS : ∑ i ∈ Finset.range (n + 2), (Nat.choose (n + 1) i : ℤ) * f i
-      = ∑ k ∈ Finset.range (n + 1), (Nat.choose (n + 1) (k + 1) : ℤ) * f (k + 1)
-        + (Nat.choose (n + 1) 0 : ℤ) * f 0 := by
-    have h := Finset.sum_range_succ' (fun k => (Nat.choose (n + 1) k : ℤ) * f k) (n + 1)
-    simpa [show n + 1 + 1 = n + 2 by omega] using h
-  rw [hLHS]
-  have hsplit : ∀ k ∈ Finset.range (n + 1),
-      (Nat.choose (n + 1) (k + 1) : ℤ) * f (k + 1)
-        = (Nat.choose n k : ℤ) * f (k + 1) + (Nat.choose n (k + 1) : ℤ) * f (k + 1) := by
-    intro k _
-    rw [Nat.choose_succ_succ, Nat.cast_add, add_mul]
-  rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
-  rw [Nat.choose_zero_right, Nat.cast_one, one_mul]
-  have hRHS1 : ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * f i
-      = ∑ k ∈ Finset.range n, (Nat.choose n (k + 1) : ℤ) * f (k + 1) + f 0 := by
-    have h := Finset.sum_range_succ' (fun k => (Nat.choose n k : ℤ) * f k) n
-    rw [h, Nat.choose_zero_right, Nat.cast_one, one_mul]
-  have htail : ∑ k ∈ Finset.range (n + 1), (Nat.choose n (k + 1) : ℤ) * f (k + 1)
-      = ∑ k ∈ Finset.range n, (Nat.choose n (k + 1) : ℤ) * f (k + 1) := by
-    rw [Finset.sum_range_succ]
-    have hz : (Nat.choose n (n + 1) : ℤ) * f (n + 1) = 0 := by
-      rw [Nat.choose_eq_zero_of_lt (by omega : n < n + 1), Nat.cast_zero, zero_mul]
-    rw [hz, add_zero]
-  rw [htail, hRHS1]
-  ring
+        + ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * f (i + 1) :=
+  Finset.sum_choose_succ_mul (fun i _ => f i) n
 
 /-- Fibonacci three-step relation `F_m + F_{m+3} = 2 F_{m+2}`, over `ℤ`. -/
 private lemma fib_three_add (m : ℕ) :
@@ -157,20 +134,6 @@ private lemma fib_binom_four (n : ℕ) : ∀ r : ℕ,
     rw [e2]
     rw [pow_succ]
     linear_combination (3 ^ n) * hfib
-
-/-- The generalized Leonardo numbers shifted by `k` are `1 + k` times the Fibonacci numbers:
-`L_{k,n} + k = (1 + k) F_{n+1}`. -/
-private theorem genLeonardo_add_eq_mul_fib (k : ℤ) :
-    ∀ n : ℕ, genLeonardo k n + k = (1 + k) * Nat.fib (n + 1)
-  | 0 => by simp [genLeonardo]
-  | 1 => by simp [genLeonardo, Nat.fib_two]
-  | n + 2 => by
-    have h0 := genLeonardo_add_eq_mul_fib k n
-    have h1 := genLeonardo_add_eq_mul_fib k (n + 1)
-    have hF : (Nat.fib (n + 3) : ℤ) = Nat.fib (n + 1) + Nat.fib (n + 2) := by
-      exact_mod_cast Nat.fib_add_two
-    rw [genLeonardo, hF]
-    linear_combination h0 + h1
 
 /-- Each `L_{k,i}` is `(1 + k) F_{i+1} - k`. -/
 private lemma genLeonardo_eq (k : ℤ) (i : ℕ) :
