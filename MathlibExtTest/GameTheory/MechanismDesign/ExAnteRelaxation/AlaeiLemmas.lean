@@ -16,22 +16,23 @@ import Mathlib.Tactic.NormNum
 open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 open Real Set Filter Topology
+open AnonymousPricingConstant (R RDeriv)
 
 -- One unit of capacity fixes a unique interior threshold.
 example : 1 < alaeiThreshold ∧ alaeiThreshold < 2 ∧ alaeiQ alaeiThreshold = 1 :=
   ⟨one_lt_alaeiThreshold, alaeiThreshold_lt_two, alaeiQ_alaeiThreshold⟩
 example {p : ℝ} (hp : 1 < p) (h : alaeiQ p = 1) : p = alaeiThreshold := eq_alaeiThreshold hp h
 example : 2 ≤ alaeiRho := two_le_alaeiRho
-example : alaeiV 2 - alaeiQ 2 ≥ 0 := alaeiV_sub_alaeiQ_nonneg (by norm_num)
+example : R 2 - alaeiQ 2 ≥ 0 := alaeiV_sub_alaeiQ_nonneg (by norm_num)
 
 /-! ### Values at an interior price -/
 
-example : alaeiV 2 = 2 * log (4 / 3) := by rw [alaeiV_apply]; norm_num
+example : R 2 = 2 * log (4 / 3) := by rw [R]; norm_num
 
-example : alaeiDeriv 2 = log (4 / 3) - 2 / 3 := by rw [alaeiDeriv_apply]; norm_num
+example : RDeriv 2 = log (4 / 3) - 2 / 3 := by rw [RDeriv]; norm_num
 
 example : alaeiDensity 2 = -(log (4 / 3) - 2 / 3) / 2 := by
-  rw [alaeiDensity, alaeiDeriv_apply]; norm_num
+  rw [alaeiDensity, RDeriv]; norm_num
 
 example : 0 ≤ alaeiW 2 3 := alaeiW_nonneg (by norm_num) (by norm_num)
 
@@ -85,10 +86,45 @@ example : AnonymousPricingConstant.Q 1 = -(π ^ 2 / 12) ∧
 -- The source's `Q(1) = ∞` is the limit from the right.
 example : Tendsto alaeiQ (𝓝[>] 1) atTop := tendsto_alaeiQ_nhdsGT_one
 
-example : alaeiV 1 = 0 := by simp [alaeiV_apply]
+example : R 1 = 0 := by simp [R]
 
 -- The derivative formula at `0` is `2`, a value of the formula only.
-example : alaeiDeriv 0 = 2 := by rw [alaeiDeriv_apply]; norm_num
+example : RDeriv 0 = 2 := by rw [RDeriv]; norm_num
+
+-- Division by zero gives zero: the density and the identity `-alaeiDensity p = RDeriv p / p` are
+-- both `0` at `p = 0`, and the coefficient `(p - 1)/p` of `alaeiW` vanishes at `p = 0`.
+example : alaeiDensity 0 = 0 ∧ RDeriv 0 / 0 = 0 := by simp [alaeiDensity]
+example (x : ℝ) : alaeiW 0 x = R 0 - alaeiQ 0 - R x + alaeiQ x := by simp [alaeiW]
+
+-- The logarithm of a negative number is that of its absolute value: at `1/2` the argument of the
+-- logarithm in `R` is `-1/3`, and `R (1/2) = (log (1/3)) / 2`.
+example : R (1 / 2) = log (1 / 3) / 2 := by
+  rw [R, show ((1 / 2 : ℝ) ^ 2 / ((1 / 2) ^ 2 - 1)) = -(1 / 3) by norm_num, log_neg_eq_log]
+  ring
+
+/-! ### The parallel functions are gone
+
+The source's `V` and its derivative formula are the canonical `AnonymousPricingConstant.R` and
+`AnonymousPricingConstant.RDeriv`; this library exports no second name for them. -/
+
+/-- error: Unknown identifier `ExAnteRelaxation.alaeiV` -/
+#guard_msgs in
+#check ExAnteRelaxation.alaeiV
+
+/-- error: Unknown identifier `ExAnteRelaxation.alaeiDeriv` -/
+#guard_msgs in
+#check ExAnteRelaxation.alaeiDeriv
+
+/-- error: Unknown identifier `ExAnteRelaxation.alaeiV_eq_R` -/
+#guard_msgs in
+#check ExAnteRelaxation.alaeiV_eq_R
+
+-- The capacity is not an alias of the series: it is a different function on `(-∞, 1]`.
+example : alaeiQ ≠ AnonymousPricingConstant.Q := fun h => by
+  have h1 := congrFun h 1
+  rw [alaeiQ_of_le_one le_rfl, AnonymousPricingConstant.Q, one_pow, inv_one, sub_self, log_zero,
+    li2PowerSeries_one] at h1
+  nlinarith [pi_pos]
 
 /-! ### The price hypotheses are needed -/
 
@@ -102,14 +138,14 @@ private theorem log_three_lt : log 3 < 8 / 3 := by
   linarith
 
 -- `Q' = V'/p` fails at `p = 1/2`: there `Q` is `0` nearby, but `V'(1/2) / (1/2) ≠ 0`.
-example : ¬ HasDerivAt alaeiQ (alaeiDeriv (1 / 2) / (1 / 2)) (1 / 2) := by
+example : ¬ HasDerivAt alaeiQ (RDeriv (1 / 2) / (1 / 2)) (1 / 2) := by
   intro h
   have h0 : HasDerivAt alaeiQ 0 (1 / 2) := by
     refine (hasDerivAt_const (1 / 2 : ℝ) (0 : ℝ)).congr_of_eventuallyEq ?_
     filter_upwards [Iio_mem_nhds (show (1 / 2 : ℝ) < 1 by norm_num)] with x hx
     exact alaeiQ_of_le_one hx.le
-  have hval : alaeiDeriv (1 / 2) = 8 / 3 - log 3 := by
-    rw [alaeiDeriv_apply, log_neg_third]; norm_num; ring
+  have hval : RDeriv (1 / 2) = 8 / 3 - log 3 := by
+    rw [RDeriv, log_neg_third]; norm_num; ring
   have := h.unique h0
   rw [hval] at this
   have := log_three_lt
@@ -122,16 +158,16 @@ example : alaeiQ (1 / 2) ≤ 1 ∧ ¬ alaeiThreshold ≤ 1 / 2 := by
   linarith [one_lt_alaeiThreshold]
 
 -- The exponential form of Lemma 3.5 fails for the reversed prices `(3, 2)`.
-example : ¬ ((3 - 1) / 3 * exp (alaeiV 3 - alaeiV 2) ≤ ((2 : ℝ) - 1) / 2) := by
-  have h3 : alaeiV 3 = log ((9 / 8) ^ 3) := by rw [alaeiV_apply, log_pow]; norm_num
-  have h2 : alaeiV 2 = log ((4 / 3) ^ 2) := by rw [alaeiV_apply, log_pow]; norm_num
+example : ¬ ((3 - 1) / 3 * exp (R 3 - R 2) ≤ ((2 : ℝ) - 1) / 2) := by
+  have h3 : R 3 = log ((9 / 8) ^ 3) := by rw [R, log_pow]; norm_num
+  have h2 : R 2 = log ((4 / 3) ^ 2) := by rw [R, log_pow]; norm_num
   rw [h3, h2, exp_sub, exp_log (by norm_num), exp_log (by norm_num)]
   norm_num
 
 -- The limit form of Lemma 3.6 fails at `p = 1/2`.
 example :
-    alaeiV (1 / 2) - alaeiQ (1 / 2) - (1 / 2 - 1) / (1 / 2) * (exp (alaeiV (1 / 2)) - 1) < 0 := by
-  have hV : alaeiV (1 / 2) = -(log 3 / 2) := by rw [alaeiV_apply, log_neg_third]; ring
+    R (1 / 2) - alaeiQ (1 / 2) - (1 / 2 - 1) / (1 / 2) * (exp (R (1 / 2)) - 1) < 0 := by
+  have hV : R (1 / 2) = -(log 3 / 2) := by rw [R, log_neg_third]; ring
   rw [alaeiQ_of_le_one (by norm_num), hV]
   have hneg : -(log 3 / 2) < 0 := by linarith [log_three_pos]
   have := Real.exp_lt_one_iff.2 hneg
