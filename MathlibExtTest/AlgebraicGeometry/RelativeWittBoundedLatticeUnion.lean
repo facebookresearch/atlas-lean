@@ -21,7 +21,6 @@ open MathlibExt.AlgebraicGeometry.RelativeWittLoopTests
 open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
 open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 open MathlibExt.LinearAlgebra.LocalizedLattices (IsBoundedBy)
-open WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry (boundedLatticeUnion)
 
 variable {p : ℕ} [Fact p.Prime] {k : Type} [Field k] {B : Type} [CommRing B]
   [Algebra (WittVector p k) B] {pi : B} {n : ℕ} (D : ScalarExtension p k B pi n)
