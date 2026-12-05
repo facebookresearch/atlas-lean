@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesMeasuresIntegralIrwinMeasureSucc.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9775b431b1f85f752fc8e8a87ed0dbaebc7e120095d5936935a8d83e090dae9d", "rationale": "Move and prove `integral_irwinMeasure_zero` from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean, preserving its statement and docstring and reusing the positive-index digit decomposition helpers. Also: Move and prove `irwinMeasure_interval_convergence` from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean using total mass and the existing digit decomposition. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
