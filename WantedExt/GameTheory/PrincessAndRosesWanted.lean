@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.PrincessRosesTwoPiles
 public import MathlibExt.GameTheory.PrincessRosesHelper
 public import MathlibExt.GameTheory.PrincessRosesHelperValueOne
@@ -31,20 +30,26 @@ public import MathlibExt.GameTheory.PrincessRosesFivePiles
 /-!
 # Sprague–Grundy values for Friedman's 4-pile Princess and the Roses paper
 
-Statement-only targets from the paper, stated over
-`MetaMathlibExt.SpragueGrundy.ImpartialGame`. The Sprague–Grundy value of `G` is the
-paper's definition: the `n` with `G` equivalent to the Nim heap `*n` (Theorem 3, proved in
-MathlibExt as `SpragueGrundy.sprague_grundy`). The criterion that two impartial games are
-equivalent if and only if their game sum is a P-position is proved in
-`MathlibExt.GameTheory.SpragueGrundy` as
-`impartialGame_equiv_iff_isP_gameSum`. The game `{ G with start := q }` is the option
-of `G` reached by moving to `q`.
+The statements of Friedman's paper collected in this module are proved in `MathlibExt`.
+Importing this module imports the modules that prove them, so they keep their names for its
+importers: the general Sprague–Grundy facts the paper quotes (`MathlibExt.GameTheory.SpragueGrundy`
+and `MathlibExt.GameTheory.SpragueGrundyZero`); the Sprague–Grundy values of the Princess and the
+Roses game (P&R) on two and three piles and Lim's description of its P-positions on five piles
+(`MathlibExt.GameTheory.PrincessRosesTwoPiles`, `…ThreePiles` and `…FivePiles`); the results that
+reduce P&R on four piles to simplified P&R and to the three-coordinate P&R Helper game
+(`MathlibExt.GameTheory.PrincessAndRosesSimplification` and
+`MathlibExt.GameTheory.PrincessRosesHelper`); and Theorem 13, the Sprague–Grundy values of P&R
+Helper (`MathlibExt.GameTheory.PrincessRosesHelper`, `…PrincessRosesHelperValueOne` to
+`…PrincessRosesHelperValueSixSeven`, and `…PrincessRosesHelperRegionL`, `…RegionR` and
+`…RegionD`). They are stated over `MetaMathlibExt.SpragueGrundy.ImpartialGame`, and the
+Sprague–Grundy value of `G` is the paper's definition: the `n` with `G` equivalent to the Nim heap
+`*n` (Theorem 3, proved in MathlibExt as `SpragueGrundy.sprague_grundy`).
 
-Section 1 quotes general Sprague–Grundy facts. Sections 2–3 study the Princess and the Roses
-game (P&R: remove one object from one pile, or one object from each of two piles; this is
-Slow`A`-Nim `SN(k, {1, 2})` from `WantedExt.Combinatorics.SlowANimWanted`), its
-"simplified P&R" restriction on four sorted piles, and the three-coordinate "P&R Helper"
-game whose Sprague–Grundy values Theorem 13 classifies.
+The module itself proves four small facts about these games: which positions are the options of
+a P&R position (P&R removes one object from one pile, or one object from each of two piles; it is
+Slow`A`-Nim `SN(k, {1, 2})` from `WantedExt.Combinatorics.SlowANimWanted`), that `(1, 1)` moves
+to `(0, 0)` in two-pile P&R, a terminal position of simplified P&R, and the options of two small
+P&R Helper positions.
 -/
 namespace MetaMathlibExt
 
@@ -134,11 +139,6 @@ public theorem princessRosesHelperMoves_small :
     princessRosesHelperMoves (0, 0, 0) = ∅ ∧
       princessRosesHelperMoves (1, 1, 1) = {(0, 0, 0), (0, 1, 1)} := by
   decide
-
-/-! ### Theorem 13: Sprague–Grundy values of P&R Helper
-
-The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
-`R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
 
 end
 
