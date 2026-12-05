@@ -91,7 +91,7 @@ $$
 
 Divide the count by $2^n$ for a **uniform input**. Every row sums to $2^n$; the zero row puts all its mass at zero. For $a\ne0$, the two distinct inputs $x,x+a$ always occur together, so entries are even. Differential uniformity is $\max_{a\ne0,b}d_S(a,b)$; attaining two is called *almost perfect nonlinear* (APN). For comparison, at two distinct inputs to a uniform random function the output difference is uniform. For a uniform permutation on $n$ bits it is uniform over the **nonzero** differences. These are averages over random maps, not prescriptions for every row of one fixed box.
 
-**Specification route.** Start with [differential uniformity](symmetric-key/block-cipher-constructions/differential-uniformity.md). To compute the counts, use the [row scan](symmetric-key/block-cipher-constructions/difference-row-scan.md); its [prefix invariant](symmetric-key/block-cipher-constructions/difference-row-scan-prefix.md) specifies the result after any number of inputs.
+**Specification route.** Start with [differential uniformity](symmetric-key/block-cipher-constructions/differential-uniformity.md). The [row scan](symmetric-key/block-cipher-constructions/difference-row-scan.md) specifies how to compute one complete histogram, including its zero bins. The [normalized transition](symmetric-key/neural-differential-cryptanalysis/differential-transition-probability.md) divides each count by the number of inputs.
 
 A mask asks a different question: how often does input parity $u\cdot x$ agree with output parity $v\cdot S(x)$? For fixed $v\ne0$, the unnormalized Walsh coefficient, signed correlation and signed bias are
 

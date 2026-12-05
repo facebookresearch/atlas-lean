@@ -21,5 +21,6 @@ None.
 
 ## Sources
 
-- [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), equations (15)–(16) use the transposed (output-first) indexing convention; see also the definition of a correlation matrix in the same paper.
+- [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), Definition 1 and §4 (signed correlation and the matrix, indexed output-mask first).
+- [Joan Daemen, *Cipher and Hash Function Design*](https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf), §5.4.2 (open treatment of the matrix convention).
 - [Claude Carlet, *Boolean Functions for Cryptography and Coding Theory*](https://www.math.univ-paris13.fr/~carlet/book-fcts-Bool-vect-crypt-codes.pdf), §2.3 (unnormalized transform) and §3.4 (components of an S-box).
