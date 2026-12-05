@@ -584,14 +584,15 @@ map `p_n : P₂,n → P₃,n` the right biproduct projection. -/
 with projective right term, so its native splitting identifies the middle
 term with the endpoint biproduct. Coordinates are earned from these data. -/
 noncomputable def spec (H : HorseshoeData hS P₁ P₃) : H.Spec := by
-  let s (n : ℕ) :
-      ((ShortComplex.mk H.i H.p H.zero).map
-        (HomologicalComplex.eval C (ComplexShape.down ℕ) n)).Splitting := by
-    let R := (ShortComplex.mk H.i H.p H.zero).map
-      (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
-    have hR : R.ShortExact :=
-      H.shortExact.map_of_exact (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
-    have : Projective R.X₃ := by
+  let R (n : ℕ) : ShortComplex C :=
+    ShortComplex.mk (H.i.f n) (H.p.f n) (by
+      simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+        HomologicalComplex.congr_hom H.zero n)
+  let s (n : ℕ) : (R n).Splitting := by
+    have hR : (R n).ShortExact := by
+      simpa only [R, ShortComplex.map, HomologicalComplex.eval] using
+        H.shortExact.map_of_exact (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
+    have : Projective (R n).X₃ := by
       change Projective (P₃.complex.X n)
       infer_instance
     exact hR.splittingOfProjective
@@ -602,23 +603,25 @@ noncomputable def spec (H : HorseshoeData hS P₁ P₃) : H.Spec := by
   · intro n
     change H.i.f n ≫ biprod.lift (s n).r (H.p.f n) = biprod.inl
     apply biprod.hom_ext
-    · simpa only [Category.assoc, biprod.lift_fst, biprod.inl_fst] using (s n).f_r
-    · simpa only [Category.assoc, biprod.lift_snd, biprod.inl_snd,
+    · simpa only [R, Category.assoc, biprod.lift_fst, biprod.inl_fst] using (s n).f_r
+    · simpa only [R, Category.assoc, biprod.lift_snd, biprod.inl_snd,
         HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
         HomologicalComplex.congr_hom H.zero n
   · intro n
     change biprod.desc (H.i.f n) (s n).s ≫ H.p.f n = biprod.snd
     apply biprod.hom_ext'
-    · simpa only [← Category.assoc, biprod.inl_desc, biprod.inl_snd,
+    · simpa only [R, ← Category.assoc, biprod.inl_desc, biprod.inl_snd,
         HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
         HomologicalComplex.congr_hom H.zero n
-    · simpa only [← Category.assoc, biprod.inr_desc, biprod.inr_snd] using (s n).s_g
+    · simpa only [R, ← Category.assoc, biprod.inr_desc, biprod.inr_snd] using (s n).s_g
 
 /-- Endpoint coordinates exist for any horseshoe with its stated projective
 endpoint resolutions and short exact row. -/
 theorem nonempty_spec (H : HorseshoeData hS P₁ P₃) : Nonempty H.Spec := ⟨H.spec⟩
 
 namespace Spec
+
+variable {hS P₁ P₃}
 
 /-- In any endpoint coordinates, the middle differential has the two
 endpoint differentials on its diagonal and zero left-to-right corner.
@@ -660,7 +663,7 @@ theorem middle_d {H : HorseshoeData hS P₁ P₃} (sH : H.Spec) (n : ℕ) :
     simpa only [Category.assoc, biprod.inl_snd, comp_zero] using
       (congrArg (fun k => k ≫ biprod.snd) hrow).symm
   have e22 : P₃.complex.d (n + 1) n = biprod.inr ≫ M ≫ biprod.snd := by
-    simpa only [Category.assoc, biprod.inr_snd, Category.id_comp] using
+    simpa only [← Category.assoc, biprod.inr_snd, Category.id_comp] using
       (congrArg (fun k => biprod.inr ≫ k) hcolumn).symm
   change M = Biprod.ofComponents (P₁.complex.d (n + 1) n) 0
     (biprod.inr ≫ M ≫ biprod.fst) (P₃.complex.d (n + 1) n)
