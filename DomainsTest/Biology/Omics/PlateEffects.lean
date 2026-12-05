@@ -17,15 +17,19 @@ public import MathlibExt.Probability.Distributions.NegativeBinomialMeasure
 * An explicit plate-effect model with two plates of two cells: plate effects `1/2` or `3/2` with
   probability `1/2` each (mean `1`, variance `1/4`), cell biases `1`, and counts equal to their
   conditional means `δ_k θ_j c`. It satisfies every hypothesis of `IsPlateEffectModel`, and in it
-  * two cells of one plate have covariance `c² / 4` and are not independent, while the two plate
-    sums are independent (genuine replicates);
+  * two cells of one plate have covariance `c² / 4` and, for `c ≠ 0`, are not independent, while
+    the two plate sums are independent (genuine replicates);
   * every cell has variance `c² / 4`, and the mean of the four cells has variance `c² / 8`, twice
     the value `c² / 16` for independent cells (pseudo-replication);
   * every conditional variance given the full effects is `0`, yet the plate sum has variance at
     least `c²`: conditional and unconditional variance differ.
-* Independent negative binomial counts with mean `a` and size `1 / φ` have variance `a + φ a²`,
-  the mean–variance relation `condCV2_sum_count_of_negBinomial` assumes, and a sum of `n` of them
-  has variance `n a + n φ a²`.
+* A second model with constant effects `1`, the trivial conditioning σ-algebra and counts
+  `c + ε_j` with independent noise `ε_j = ±1` of mean `0`. It satisfies every hypothesis of
+  `IsPlateEffectModel` with `v = 0`, every count has conditional variance `1` given the effects,
+  and the plate sum of two cells has conditional variance `2` (`condVar_sum_count`).
+* For `a ≥ 0` and `φ > 0`, independent negative binomial counts with mean `a` and size `1 / φ`
+  have variance `a + φ a²`, the mean–variance relation `condCV2_sum_count_of_negBinomial` assumes,
+  and a sum of `n` of them has variance `n a + n φ a²`.
 * Expectations of logarithms are not ratios of means: for independent counts equal to `1` or `3`
   with probability `1/2` each, the mean of a pair is distributed with the same mean `2` as one
   count, but its expected logarithm differs.
@@ -269,10 +273,112 @@ example (c : ℝ) :
     simp at this
     nlinarith [this]
 
+/-! ### A model with nonzero conditional variance -/
+
+/-- Indices of the second model: the effects, then one noise term per cell. -/
+abbrev Idx₂ : Type := Idx ⊕ Fin 2 × Fin 2
+
+/-- Laws of the second model: every effect is `1`, and the noise of each cell is `-1` or `1` with
+probability `1/2` each. -/
+noncomputable def law₂ : Idx₂ → Measure ℝ :=
+  Sum.elim (fun _ ↦ Measure.dirac 1) fun _ ↦ twoPoint (-1) 1
+
+instance (i : Idx₂) : IsProbabilityMeasure (law₂ i) := by
+  cases i <;> simp only [law₂, Sum.elim_inl, Sum.elim_inr] <;> infer_instance
+
+/-- Independent coordinates. -/
+noncomputable abbrev P₂ : Measure (Idx₂ → ℝ) := Measure.pi law₂
+
+/-- Counts `c + ε_j`, with the centered noise `ε_j` of cell `j`. -/
+def Y₂ (c : ℝ) (j : Fin 2 × Fin 2) (ω : Idx₂ → ℝ) : ℝ := c + ω (Sum.inr j)
+
+theorem memLp_eval₂ (i : Idx₂) : MemLp (fun ω : Idx₂ → ℝ ↦ ω i) 2 P₂ := by
+  have h : MemLp id 2 (law₂ i) := by
+    cases i
+    · exact memLp_dirac (by simp)
+    · exact memLp_id_twoPoint _ _
+  exact h.comp_measurePreserving (measurePreserving_eval law₂ i)
+
+theorem integral_noise_fun (j : Fin 2 × Fin 2) {g : ℝ → ℝ} (hg : Measurable g) :
+    ∫ ω, g (ω (Sum.inr j)) ∂P₂ = (g (-1) + g 1) / 2 := by
+  rw [show (∫ ω, g (ω (Sum.inr j)) ∂P₂) = ∫ x, g x ∂(P₂.map fun ω ↦ ω (Sum.inr j)) from
+      (integral_map (measurable_pi_apply _).aemeasurable hg.aestronglyMeasurable).symm,
+    (measurePreserving_eval law₂ (Sum.inr j)).map_eq]
+  simp only [law₂, Sum.elim_inr]
+  exact integral_twoPoint _ _ g
+
+theorem integral_Y₂ (c : ℝ) (j : Fin 2 × Fin 2) : ∫ ω, Y₂ c j ω ∂P₂ = c := by
+  unfold Y₂
+  have h := integral_noise_fun j measurable_id
+  simp only [id] at h
+  rw [integral_add (integrable_const c) ((memLp_eval₂ _).integrable one_le_two), h]
+  simp
+
+/-- With constant effects `1`, the trivial conditioning σ-algebra and centered noise, the counts
+`c + ε_j` satisfy every hypothesis of the plate-effect model, with `v = 0`. Given the effects, a
+count keeps its noise. -/
+theorem isPlateEffectModel₂ (c : ℝ) :
+    IsPlateEffectModel ⊥ P₂ Prod.fst (fun _ _ ↦ (1 : ℝ)) (fun _ _ ↦ (1 : ℝ)) (Y₂ c) c 0 where
+  le := bot_le
+  stronglyMeasurable_plateEffect _ := stronglyMeasurable_const
+  stronglyMeasurable_cellBias _ := stronglyMeasurable_const
+  iIndepFun_effects := by
+    have h := ((iIndepFun_pi (μ := law₂) (X := fun _ ↦ id) fun _ ↦ aemeasurable_id).precomp
+      Sum.inl_injective).comp (fun _ (_ : ℝ) ↦ (1 : ℝ)) fun _ ↦ measurable_const
+    convert h using 1
+    funext i ω
+    cases i <;> rfl
+  plateEffect_pos _ := ae_of_all _ fun _ ↦ one_pos
+  cellBias_pos _ := ae_of_all _ fun _ ↦ one_pos
+  memLp_plateEffect _ := memLp_const 1
+  integral_plateEffect _ := by simp
+  variance_plateEffect _ := by
+    rw [variance_eq_sub (memLp_const 1)]
+    simp
+  memLp_cellBias _ := memLp_const 1
+  integral_cellBias _ := by simp
+  memLp_count j := (memLp_const c).add (memLp_eval₂ (Sum.inr j))
+  condExp_count j := by
+    rw [condExp_bot]
+    exact Eventually.of_forall fun _ ↦ by simp [integral_Y₂]
+  condExp_mul_count j j' hj := by
+    rw [condExp_bot, condExp_bot, condExp_bot]
+    have hind := (iIndepFun_pi (μ := law₂) (X := fun _ ↦ id) fun _ ↦ aemeasurable_id).indepFun
+      (fun e ↦ hj (Sum.inr_injective e) : (Sum.inr j : Idx₂) ≠ Sum.inr j')
+    have hY := hind.comp (measurable_const_add c) (measurable_const_add c)
+    refine Eventually.of_forall fun _ ↦ ?_
+    exact hY.integral_mul_eq_mul_integral
+      ((measurable_const_add c).comp (measurable_pi_apply _)).aestronglyMeasurable
+      ((measurable_const_add c).comp (measurable_pi_apply _)).aestronglyMeasurable
+
+/-- In the second model every count has conditional variance `1` given the effects. -/
+theorem condVar_Y₂ (c : ℝ) (j : Fin 2 × Fin 2) :
+    Var[Y₂ c j; P₂ | ⊥] = fun _ ↦ 1 := by
+  rw [condVar_bot (X := Y₂ c j)
+    ((measurable_const_add c).comp (measurable_pi_apply (Sum.inr j))).aemeasurable]
+  funext
+  unfold Y₂
+  rw [variance_const_add (measurable_pi_apply _).aestronglyMeasurable,
+    variance_eq_sub (memLp_eval₂ _)]
+  simp only [Pi.pow_apply]
+  have h1 := integral_noise_fun j (measurable_id.pow_const 2)
+  have h2 := integral_noise_fun j measurable_id
+  simp only [id] at h1 h2
+  rw [h1, h2]
+  norm_num
+
+/-- The plate sum of plate `0` has conditional variance `2` given the effects, the sum of the
+conditional variances of its two cells (`condVar_sum_count`). -/
+example (c : ℝ) :
+    Var[plateSum Prod.fst (Y₂ c) 0; P₂ | ⊥] =ᵐ[P₂] fun _ ↦ 2 := by
+  filter_upwards [(isPlateEffectModel₂ c).condVar_sum_count (plateCells Prod.fst 0)] with ω h
+  rw [show plateSum Prod.fst (Y₂ c) 0 = fun ω ↦ ∑ j ∈ plateCells Prod.fst 0, Y₂ c j ω from rfl, h]
+  simp [condVar_Y₂, plateCells_zero]
+
 /-! ### Negative binomial counts -/
 
-/-- The negative binomial law with mean `a` and size `1 / φ` has the mean–variance relation
-`Var = a + φ a²`. -/
+/-- For `a ≥ 0` and `φ > 0`, the negative binomial law with mean `a` and size `1 / φ` has the
+mean–variance relation `Var = a + φ a²`. -/
 theorem variance_negBinomialMeasure {a φ : ℝ} (ha : 0 ≤ a) (hφ : 0 < φ) :
     MemLp (fun k : ℕ ↦ (k : ℝ)) 2 (negBinomialMeasure φ⁻¹ a) ∧
       ∫ k, (k : ℝ) ∂negBinomialMeasure φ⁻¹ a = a ∧
@@ -289,8 +395,8 @@ theorem variance_negBinomialMeasure {a φ : ℝ} (ha : 0 ≤ a) (hφ : 0 < φ) :
   rw [hint2, div_inv_eq_mul]
   ring
 
-/-- A sum of `n` independent negative binomial counts of mean `a` and size `1 / φ` has variance
-`n a + n φ a²`, so its squared coefficient of variation is `1 / (n a) + φ / n`. -/
+/-- For `a ≥ 0` and `φ > 0`, a sum of `n` independent negative binomial counts of mean `a` and
+size `1 / φ` has variance `n a + n φ a²`. -/
 example {n : ℕ} {a φ : ℝ} (ha : 0 ≤ a) (hφ : 0 < φ) :
     Var[fun ω : Fin n → ℕ ↦ ∑ j, (ω j : ℝ); Measure.pi fun _ ↦ negBinomialMeasure φ⁻¹ a]
       = n * a + n * φ * a ^ 2 := by
