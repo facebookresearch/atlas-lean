@@ -31,3 +31,4 @@ Arithmetic varieties over the integers or over rings of integers, with hermitian
 
 - [Arithmetic volumes](arithmetic-volumes/README.md)
 - [Covolume bound for the families of characters](covolume-bound-for-character-families.md)
+- [Adelic metrics and heights](adelic-metrics-and-heights/README.md)

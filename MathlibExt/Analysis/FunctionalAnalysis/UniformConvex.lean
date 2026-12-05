@@ -146,6 +146,20 @@ theorem strictConvexSpace_iff_uniformConvexSpace_of_finiteDimensional
   ⟨fun _ => uniformConvexSpace_of_finiteDimensional_strictConvexSpace,
     fun _ => inferInstance⟩
 
+/-- In a real normed space, if `K` is convex and `p, q ∈ K`, then for any point `x`, twice the
+distance from `x` to `K` is at most `‖(p - x) + (q - x)‖`. -/
+private lemma two_mul_infDist_le_norm_add_sub {K : Set E} (hK : Convex ℝ K) {x p q : E}
+    (hp : p ∈ K) (hq : q ∈ K) : 2 * infDist x K ≤ ‖(p - x) + (q - x)‖ := by
+  have hmidK : (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q ∈ K :=
+    hK hp hq (by norm_num) (by norm_num) (by norm_num)
+  have hle : infDist x K ≤ dist x ((1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q) :=
+    infDist_le_dist_of_mem hmidK
+  have heq : (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • q - x = (1 / 2 : ℝ) • ((p - x) + (q - x)) := by
+    module
+  rw [dist_eq_norm, norm_sub_rev, heq, norm_smul,
+    Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 1 / 2)] at hle
+  linarith
+
 section MinimizingSequence
 
 variable [CompleteSpace E] [UniformConvexSpace E]
@@ -308,16 +322,7 @@ theorem exists_tendsto_of_minimizingSequence {K : Set E} (hKconv : Convex ℝ K)
               have hpos : 0 < d * δ' := mul_pos hdpos hδ'pos
               linarith
       -- But the midpoint lies in `K`, so `‖a + b‖ ≥ 2 * d`.
-      have hmidK : (1 / 2 : ℝ) • u m + (1 / 2 : ℝ) • u n ∈ K :=
-        hKconv (hu m) (hu n) (by norm_num) (by norm_num) (by norm_num)
-      have hmid_ge : 2 * d ≤ ‖a + b‖ := by
-        have hle : d ≤ dist x ((1 / 2 : ℝ) • u m + (1 / 2 : ℝ) • u n) :=
-          infDist_le_dist_of_mem hmidK
-        have heq : (1 / 2 : ℝ) • u m + (1 / 2 : ℝ) • u n - x
-            = (1 / 2 : ℝ) • (a + b) := by rw [hadef, hbdef]; module
-        rw [dist_eq_norm, norm_sub_rev, heq, norm_smul,
-          Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 1/2)] at hle
-        linarith
+      have hmid_ge : 2 * d ≤ ‖a + b‖ := two_mul_infDist_le_norm_add_sub hKconv (hu m) (hu n)
       exact absurd (hmid.trans_le hmid_ge) (by linarith)
     obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete hcauchy
     have hyK : y ∈ K := hKclosed.mem_of_tendsto hy (Filter.Eventually.of_forall hu)
@@ -342,7 +347,7 @@ theorem exists_unique_nearestPoint_of_minimizingSequence_of_finiteDimensional
     ∃! y, y ∈ K ∧ ‖y - x‖ = infDist x K := by
   have : UniformConvexSpace E :=
     uniformConvexSpace_of_finiteDimensional_strictConvexSpace
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨y, hyK, hynorm, _⟩ := exists_tendsto_of_minimizingSequence hKconv hKclosed u hu hmin
   refine ⟨y, ⟨hyK, hynorm⟩, ?_⟩
   intro z ⟨hzK, hznorm⟩
@@ -361,18 +366,8 @@ theorem exists_unique_nearestPoint_of_minimizingSequence_of_finiteDimensional
   · have hdpos : 0 < infDist x K := lt_of_le_of_ne' infDist_nonneg hd0
     set a := y - x with hadef
     set b := z - x with hbdef
-    have hmidK : (1 / 2 : ℝ) • y + (1 / 2 : ℝ) • z ∈ K :=
-      hKconv hyK hzK (by norm_num) (by norm_num) (by norm_num)
-    have hmid_ge : infDist x K ≤ ‖(1 / 2 : ℝ) • (a + b)‖ := by
-      have hle : infDist x K ≤ dist x ((1 / 2 : ℝ) • y + (1 / 2 : ℝ) • z) :=
-        infDist_le_dist_of_mem hmidK
-      have heq : (1 / 2 : ℝ) • y + (1 / 2 : ℝ) • z - x
-          = (1 / 2 : ℝ) • (a + b) := by rw [hadef, hbdef]; module
-      rw [dist_eq_norm, norm_sub_rev, heq] at hle
-      exact hle
+    have hmid_ge : 2 * infDist x K ≤ ‖a + b‖ := two_mul_infDist_le_norm_add_sub hKconv hyK hzK
     have hsum : ‖a + b‖ = ‖a‖ + ‖b‖ := by
-      have h1 : ‖(1 / 2 : ℝ) • (a + b)‖ = (1 / 2) * ‖a + b‖ := by
-        rw [norm_smul, Real.norm_of_nonneg (by norm_num : (0:ℝ) ≤ 1 / 2)]
       have h2 : ‖a + b‖ ≤ ‖a‖ + ‖b‖ := norm_add_le _ _
       linarith
     have hab : a = b :=
@@ -390,7 +385,7 @@ theorem exists_unique_tendsto_of_minimizingSequence_of_finiteDimensional
     ∃! y, y ∈ K ∧ ‖y - x‖ = infDist x K ∧ Tendsto u atTop (𝓝 y) := by
   have : UniformConvexSpace E :=
     uniformConvexSpace_of_finiteDimensional_strictConvexSpace
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   obtain ⟨y, hyK, hynorm, hy⟩ :=
     exists_tendsto_of_minimizingSequence hKconv hKclosed u hu hmin
   obtain ⟨_, _, huniq⟩ :=
