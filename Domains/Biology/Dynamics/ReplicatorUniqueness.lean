@@ -25,13 +25,15 @@ This applies to matrix games, whose fitness `y ↦ A y` is linear (`contDiff_mul
 
 ## Main results
 
-* `IsSolution.eq_of_initial`: uniqueness of solutions on `[0, ∞)` with a given initial state.
+* `IsSolution.eq_of_initial`: for a continuously differentiable fitness `f`, two solutions of the
+  replicator equation of `f` on `[0, ∞)` with the same initial state agree at every `t ≥ 0`.
 
 ## Implementation notes
 
-The replicator field `y ↦ (y_i (f_i(y) - f̄(y)))_i` is continuously differentiable, hence locally
-Lipschitz, and a solution is an integral curve of it on `[0, ∞)`, so the forward uniqueness of
-`MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn` applies.
+For a continuously differentiable `f`, the replicator field `y ↦ (y_i (f_i(y) - f̄(y)))_i` is
+continuously differentiable too, hence locally Lipschitz, and a solution is an integral curve of it
+on `[0, ∞)`, so the forward uniqueness of `MathlibExt.Analysis.ODE.eqOn_Ici_of_isIntegralCurveOn`
+applies.
 -/
 
 @[expose] public section

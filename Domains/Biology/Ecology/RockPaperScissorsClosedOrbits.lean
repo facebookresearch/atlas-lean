@@ -42,8 +42,8 @@ For `aᵢ, bᵢ > 0`, the gradient of the function `V = lyapunovFunction a b` of
 `(y - z) ⬝ᵥ ∇V(y) > 0` at every interior point `y ≠ z` of `S₃`, so `V` increases strictly along each
 ray from `z`. For `det A = 0`, `V` is constant along interior solutions
 (`hasDerivAt_lyapunovFunction`), so a solution starting at an interior point `x(0) ≠ z` stays on the
-level set `{V = V(x(0))}` of `S₃`, which is compact and avoids the boundary of `S₃` and `z`. There
-the field `F` of the equation is tangent to the level set (`F(y) ⬝ᵥ ∇V(y) = 0`, from
+level set of `V` through `x(0)` in the interior of `S₃`, which is compact and avoids `z`. There the
+replicator field `F` (`replicatorField A`) is tangent to the level set (`F(y) ⬝ᵥ ∇V(y) = 0`, from
 `hasDerivAt_lyapunovFunction` along the solution through `y`) and nonzero (`z` is the only interior
 rest point), while `y - z` is not tangent to it; so the cross product of `y - z` and `F(y)` in the
 plane of `S₃` is nonzero there, and by compactness bounded away from `0`. Hence `x(t) - z` turns at
@@ -68,6 +68,7 @@ namespace Domains.Biology.Ecology.RockPaperScissors
 
 open Matrix Set
 open MathlibExt.Biology.Dynamics
+open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted (replicatorField replicatorField_apply)
 
 variable {a b : Fin 3 → ℝ}
 
@@ -193,17 +194,12 @@ private lemma sub_dotProduct_lyapunovGradient_pos (ha : ∀ i, 0 < a i) (hb : �
   · change y 2 = z 2
     linear_combination (-y 2) * hz1 + z 2 * hy1 + e02 + e12
 
--- For all real `a`, `b` and `y`, the replicator field `yᵢ ((A y)ᵢ - yᵀ A y)` of
--- `A = rpsMatrix a b`.
-private noncomputable def rpsField (a b y : Fin 3 → ℝ) : Fin 3 → ℝ :=
-  fun i => y i * ((rpsMatrix a b *ᵥ y) i -
-    Replicator.meanFitness (fun z => rpsMatrix a b *ᵥ z) y)
-
--- For `aᵢ, bᵢ > 0` and `det A = 0`, the field is tangent to the level sets of `V` at every interior
--- point `y` of `S₃`: `F(y) ⬝ᵥ ∇V(y) = 0`.
-private lemma rpsField_dotProduct_lyapunovGradient (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
-    (hdet : (rpsMatrix a b).det = 0) {y : Fin 3 → ℝ} (hy : ∀ i, 0 < y i) (hy1 : ∑ i, y i = 1) :
-    rpsField a b y ⬝ᵥ lyapunovGradient a b y = 0 := by
+-- For `aᵢ, bᵢ > 0` and `det A = 0`, the replicator field `F = replicatorField A`, with
+-- `F(y)ᵢ = yᵢ ((A y)ᵢ - yᵀ A y)`, is tangent to the level sets of `V` at every interior point `y`
+-- of `S₃`: `F(y) ⬝ᵥ ∇V(y) = 0`.
+private lemma replicatorField_dotProduct_lyapunovGradient (ha : ∀ i, 0 < a i)
+    (hb : ∀ i, 0 < b i) (hdet : (rpsMatrix a b).det = 0) {y : Fin 3 → ℝ} (hy : ∀ i, 0 < y i)
+    (hy1 : ∑ i, y i = 1) : replicatorField (rpsMatrix a b) y ⬝ᵥ lyapunovGradient a b y = 0 := by
   obtain ⟨x, hx0, hx⟩ :=
     Replicator.exists_isSolution_mulVec (rpsMatrix a b) ⟨fun i => (hy i).le, hy1⟩
   subst hx0
@@ -213,27 +209,29 @@ private lemma rpsField_dotProduct_lyapunovGradient (ha : ∀ i, 0 < a i) (hb : �
   rw [hdet]
   ring
 
--- For `aᵢ, bᵢ > 0` and `det A = 0`, at every interior point `y ≠ z` of `S₃` the field is not
--- parallel to `y - z`: the cross product of `(y₀ - z₀, y₁ - z₁)` and `(F(y)₀, F(y)₁)` is nonzero.
+-- For `aᵢ, bᵢ > 0` and `det A = 0`, at every interior point `y ≠ z` of `S₃` the replicator field
+-- `F = replicatorField A` is not parallel to `y - z`: the cross product of `(y₀ - z₀, y₁ - z₁)`
+-- and `(F(y)₀, F(y)₁)` is nonzero.
 private lemma cross_ne_zero (ha : ∀ i, 0 < a i) (hb : ∀ i, 0 < b i)
     (hdet : (rpsMatrix a b).det = 0) {y : Fin 3 → ℝ} (hy : ∀ i, 0 < y i) (hy1 : ∑ i, y i = 1)
     (hne : y ≠ fun i => restWeight a b i / ∑ j, restWeight a b j) :
-    (y 0 - restWeight a b 0 / ∑ j, restWeight a b j) * rpsField a b y 1 -
-      (y 1 - restWeight a b 1 / ∑ j, restWeight a b j) * rpsField a b y 0 ≠ 0 := by
+    (y 0 - restWeight a b 0 / ∑ j, restWeight a b j) * replicatorField (rpsMatrix a b) y 1 -
+      (y 1 - restWeight a b 1 / ∑ j, restWeight a b j) * replicatorField (rpsMatrix a b) y 0 ≠
+        0 := by
   have hn := restWeight_pos ha hb
   have hs : 0 < ∑ j, restWeight a b j := Finset.sum_pos (fun j _ => hn j) Finset.univ_nonempty
   have hz1 : ∑ i, restWeight a b i / ∑ j, restWeight a b j = 1 := by
     simp only [← Finset.sum_div, div_self hs.ne']
-  have hG := rpsField_dotProduct_lyapunovGradient ha hb hdet hy hy1
+  have hG := replicatorField_dotProduct_lyapunovGradient ha hb hdet hy hy1
   have hGp := sub_dotProduct_lyapunovGradient_pos ha hb hy hy1 hne
   set N := ∑ j, restWeight a b j with hN_def
   set z : Fin 3 → ℝ := fun i => restWeight a b i / N with hz_def
   -- The field is tangent to `S₃`: `∑ F(y)ᵢ = 0`.
-  have hF1 : ∑ i, rpsField a b y i = 0 := by
-    simp only [rpsField, Replicator.meanFitness, mul_sub, Finset.sum_sub_distrib,
-      ← Finset.sum_mul, hy1, one_mul, sub_self]
+  have hF1 : ∑ i, replicatorField (rpsMatrix a b) y i = 0 := by
+    simp only [replicatorField_apply, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hy1,
+      one_mul, dotProduct, sub_self]
   intro hC
-  set v := rpsField a b y with hv_def
+  set v := replicatorField (rpsMatrix a b) y with hv_def
   set g := lyapunovGradient a b y
   simp only [dotProduct, Fin.sum_univ_three, Pi.sub_apply] at hG hGp
   simp only [Fin.sum_univ_three] at hF1 hy1 hz1
@@ -436,7 +434,9 @@ theorem periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
     have := hV t ht
     rw [h, hVz] at this
     linarith
-  -- The level set `K = {V = c}` of `S₃` is compact, away from the boundary and from `z`.
+  -- The points of the interior of `S₃` with `V = c` have every coordinate at least `δ`; they lie in
+  -- the compact set `K` of points of `S₃` with every coordinate at least `δ` and `V = c`, which
+  -- avoids `z`.
   obtain ⟨δ, hδ, hδy⟩ := exists_pos_le_of_lyapunovFunction_le ha hb c
   set K : Set (Fin 3 → ℝ) := {y | (∀ i, 0 ≤ y i) ∧ ∑ i, y i = 1} ∩
     ({y | ∀ i, δ ≤ y i} ∩ lyapunovFunction a b ⁻¹' {c}) with hK_def
@@ -451,11 +451,12 @@ theorem periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
     ⟨⟨fun i => (hpos t ht i).le, hsum t ht⟩, hδy (x t) (hpos t ht) (hsum t ht) (hV t ht).le,
       hV t ht⟩
   -- On `K`, the cross product `C` of `y - z` and the field `F(y)` is bounded away from `0`.
-  have hFc : Continuous (rpsField a b) := continuous_pi fun i => by
-    simp only [rpsField, Replicator.meanFitness, Matrix.mulVec, dotProduct]
+  have hFc : Continuous (replicatorField (rpsMatrix a b)) := continuous_pi fun i => by
+    simp only [replicatorField_apply, Matrix.mulVec, dotProduct]
     fun_prop
   set C : (Fin 3 → ℝ) → ℝ := fun y =>
-    (y 0 - z 0) * rpsField a b y 1 - (y 1 - z 1) * rpsField a b y 0 with hC_def
+    (y 0 - z 0) * replicatorField (rpsMatrix a b) y 1 -
+      (y 1 - z 1) * replicatorField (rpsMatrix a b) y 0 with hC_def
   have hCc : Continuous C := by
     simp only [hC_def]
     fun_prop
@@ -470,7 +471,8 @@ theorem periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
   set q : ℝ → ℂ := fun t => ((x t 0 - z 0 : ℝ) : ℂ) + ((x t 1 - z 1 : ℝ) : ℂ) * Complex.I
     with hq_def
   set q' : ℝ → ℂ := fun t =>
-    ((rpsField a b (x t) 0 : ℝ) : ℂ) + ((rpsField a b (x t) 1 : ℝ) : ℂ) * Complex.I with hq'_def
+    ((replicatorField (rpsMatrix a b) (x t) 0 : ℝ) : ℂ) +
+      ((replicatorField (rpsMatrix a b) (x t) 1 : ℝ) : ℂ) * Complex.I with hq'_def
   have hqd : ∀ t, 0 ≤ t → HasDerivAt q (q' t) t := fun t ht =>
     (((hx.hasDerivAt 0 t ht).sub_const (z 0)).ofReal_comp).add
       ((((hx.hasDerivAt 1 t ht).sub_const (z 1)).ofReal_comp).mul_const Complex.I)
@@ -518,8 +520,8 @@ theorem periodic_of_det_eq_zero (a b : Fin 3 → ℝ) (ha : ∀ i, 0 < a i)
     have hCm : m ≤ |C (x t)| := hmK (x t) (hxK t ht)
     rw [him, abs_div, abs_of_pos hNpos, le_div_iff₀ hNpos]
     nlinarith
-  obtain ⟨T, hT, r, hr, hqT⟩ :=
-    MathlibExt.Analysis.ODE.exists_pos_mul_eq_of_le_abs_im_div hqd hq'c hq0 (half_pos hm) hspeed
+  obtain ⟨T, hT, -, r, hr, hqT⟩ := MathlibExt.Analysis.ODE.exists_pos_mul_eq_of_le_abs_im_div
+    (fun t ht => (hqd t ht).hasDerivWithinAt) hq'c (half_pos hm) hspeed
   -- So `x(T) = z + r (x(0) - z)`, and `V(x(T)) = V(x(0))` forces `r = 1`.
   have hT0 : x T 0 - z 0 = r * (x 0 0 - z 0) := by
     simpa [hq_def] using congrArg Complex.re hqT
