@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHOrdinaryPointChoice.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHOrdinaryPointChoiceClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19433",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Theorem 4.3.2.",
+    "G. M. Kelly, Basic Concepts of Enriched Category Theory, Sections 1.3 and 1.6."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the replacement-choice enriched comparison and its inverse.",
+  "proof_scope": "For pointed CGWH spaces: the ordinary Hom to derived enriched point bijection of the actual replacement pair, its composite with the replacement-choice enriched functor as the ordinary point map of the iterated/horn pair (hence bijective), the inverse enriched functor carrying iterated/horn points back to actual points, the round trip identity, and the points of original pointed maps for both pairs.",
+  "validation": "One production module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on the merge of #19433, #18593 and #19505 with the closed derived structure and derived point API patches. Sixteen declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}

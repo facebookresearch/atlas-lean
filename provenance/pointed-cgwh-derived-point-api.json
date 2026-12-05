@@ -1,0 +1,22 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHDerivedHomTransport.lean",
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHOrdinaryPointAdequacy.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHDerivedHomTransportClient.lean",
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHOrdinaryPointAdequacyClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19433",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Theorem 4.3.2.",
+    "G. M. Kelly, Basic Concepts of Enriched Category Theory, Sections 1.3 and 1.6."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the closed derived smash structure and the localized point-representation criterion.",
+  "proof_scope": "For pointed CGWH spaces: the isomorphism from the derived based mapping object to the derived self-enriched Hom for any replacement records, with coordinate components; the S⁰-Hom equivalence via the derived right unitor and derived tensor-Hom adjunction, its curry form and its transported value on original maps. For the actual replacements: the adjunct of the chosen enriched unit under the derived smash/based-Hom adjunction is the derived right unitor, it has the literal Q/R unit word in original coordinates, and every ordinary point map is bijective.",
+  "validation": "Two production modules and two importing clients pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on the merge of #19433, #18593 and #19505 with the closed derived structure patch. Twenty-one declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
