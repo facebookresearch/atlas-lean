@@ -40,11 +40,13 @@ namespace CochainComplex
 
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
 
-private def translatedCyclesIso (J : CochainComplex C ℤ) (b : ℤ) :
+/-- Degree-zero cycles of the signed shift are the original degree-`b` cycles. -/
+def translatedCyclesIso (J : CochainComplex C ℤ) (b : ℤ) :
     (J⟦b⟧).cycles 0 ≅ J.cycles b := by
   simpa only [zero_add] using shiftCyclesIso J b 0
 
-private lemma translated_exact_positive (J : CochainComplex C ℤ) (b : ℤ)
+/-- Exactness above `b` transports to strictly positive degrees of the signed shift. -/
+lemma translated_exact_positive (J : CochainComplex C ℤ) (b : ℤ)
     (hExact : ∀ q : ℤ, b < q → J.ExactAt q) (q : ℤ) (hq : 0 < q) :
     (J⟦b⟧).ExactAt q := by
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
@@ -87,10 +89,7 @@ lemma injectiveResolutionOfExactAbove_ι_f_zero_comp (J : CochainComplex C ℤ)
         (J.shiftFunctorObjXIso b 0 b (by simp)).hom = J.iCycles b := by
   letI : ∀ q : ℤ, Injective ((J⟦b⟧).X q) := fun q =>
     inferInstanceAs (Injective (J.X (q + b)))
-  change (((single₀ C).map (translatedCyclesIso J b).inv ≫
-    (injectiveResolutionOfExactPositiveDegrees (J⟦b⟧)
-      (translated_exact_positive J b hExact)).ι).f 0) ≫
-      (J.shiftFunctorObjXIso b 0 b (by simp)).hom = J.iCycles b
+  dsimp only [injectiveResolutionOfExactAbove]
   simp only [HomologicalComplex.comp_f, single₀_map_f_zero,
     injectiveResolutionOfExactPositiveDegrees_ι_f_zero]
   simpa [translatedCyclesIso, shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq] using
@@ -104,7 +103,8 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
   (F : C ⥤ D) [F.Additive]
 
-private def mapTranslatedTailHomologyIso (J : CochainComplex C ℤ) (b : ℤ) (k : ℕ) :
+/-- Image cohomology of the signed nonnegative tail is original image cohomology. -/
+def mapTranslatedTailHomologyIso (J : CochainComplex C ℤ) (b : ℤ) (k : ℕ) :
     ((F.mapHomologicalComplex (.up ℕ)).obj
       ((J⟦b⟧).restriction ComplexShape.embeddingUpNat)).homology (k + 1) ≅
         ((F.mapHomologicalComplex (.up ℤ)).obj J).homology (b + ((k + 1 : ℕ) : ℤ)) :=

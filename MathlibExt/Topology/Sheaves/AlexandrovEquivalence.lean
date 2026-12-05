@@ -45,7 +45,8 @@ instance principals_full : (principals X).Full where
 
 instance principals_coverDense :
     (principals X).leftOp.IsCoverDense (Opens.grothendieckTopology X) := by
-  apply (TopCat.Opens.coverDense_iff_isBasis _).2
+  apply (TopCat.Opens.coverDense_iff_isBasis
+    (X := TopCat.of X) ((principals X).leftOp)).2
   have h : Set.range (principals X).leftOp.obj =
       Set.range (principalOpen : X → Opens X) := by
     ext U
@@ -113,10 +114,14 @@ def globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
       F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op
     naturality := by
       intro x y f
-      dsimp
-      rw [Category.id_comp, ← F.obj.map_comp]
-      congr 1
-      exact Subsingleton.elim _ _
+      let ρx : op (⊤ : Opens X) ⟶ (principals X).obj x :=
+        (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op
+      let ρy : op (⊤ : Opens X) ⟶ (principals X).obj y :=
+        (homOfLE (show principalOpen y ≤ (⊤ : Opens X) from le_top)).op
+      have hρ : ρx ≫ (principals X).map f = ρy := Subsingleton.elim _ _
+      exact (Category.id_comp (F.obj.map ρy)).trans
+        ((congrArg (fun a : op (⊤ : Opens X) ⟶ (principals X).obj y ↦ F.obj.map a)
+          hρ).symm.trans (F.obj.map_comp ρx ((principals X).map f)))
   }
 
 /-- Global sections are the limit of the principal-open diagram of any sheaf.
@@ -126,7 +131,7 @@ def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
   let B := (principals X).leftOp
   let restrictCone (s : Cone (principals X ⋙ F.obj)) :
       B.op ⋙ (Functor.const ((Opens X)ᵒᵖ)).obj s.pt ⟶ B.op ⋙ F.obj :=
-    whiskerLeft (unopUnop X) s.π
+    Functor.whiskerLeft (unopUnop X) s.π
   let extend (s : Cone (principals X ⋙ F.obj)) :
       (Functor.const ((Opens X)ᵒᵖ)).obj s.pt ⟶ F.obj :=
     Functor.IsCoverDense.restrictHomEquivHom (G := B) (ℱ' := F) (restrictCone s)
@@ -146,7 +151,7 @@ def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
     uniq := ?_
   }
   · intro s x
-    have he : whiskerLeft B.op (extend s) = restrictCone s :=
+    have he : Functor.whiskerLeft B.op (extend s) = restrictCone s :=
       Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)
     change (extend s).app (op ⊤) ≫
       F.obj.map (homOfLE (show principalOpen x ≤ (⊤ : Opens X) from le_top)).op = _
@@ -157,12 +162,12 @@ def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
       _ = s.π.app x := congr_app he (op (op x))
   · intro s m hm
     let φ := fromTop s.pt m
-    have hφ : whiskerLeft B.op φ = restrictCone s := by
+    have hφ : Functor.whiskerLeft B.op φ = restrictCone s := by
       ext x
       exact hm x.unop.unop
     have he : φ = extend s := by
       apply (Functor.IsCoverDense.restrictHomEquivHom (G := B) (ℱ' := F)).symm.injective
-      change whiskerLeft B.op φ = whiskerLeft B.op (extend s)
+      change Functor.whiskerLeft B.op φ = Functor.whiskerLeft B.op (extend s)
       exact hφ.trans
         (Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)).symm
     have ht := congr_app he (op ⊤)
@@ -190,7 +195,7 @@ def globalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
   NatIso.ofComponents (fun F => globalSectionsIsoLimit F) (by
     intro F G f
     change f.hom.app (op ⊤) ≫ (globalSectionsIsoLimit G).hom =
-      (globalSectionsIsoLimit F).hom ≫ limMap (whiskerLeft (principals X) f.hom)
+      (globalSectionsIsoLimit F).hom ≫ limMap (Functor.whiskerLeft (principals X) f.hom)
     apply limit.hom_ext
     intro x
     calc
@@ -212,9 +217,9 @@ def diagramGlobalSectionsNatIsoLimit [HasLimitsOfSize.{v, v} C] :
     (sheafDiagramEquivalence X C).inverse ⋙
       (TopCat.Sheaf.forget C (TopCat.of X) ⋙
         (evaluation ((Opens X)ᵒᵖ) C).obj (op ⊤)) ≅ lim :=
-  isoWhiskerLeft _ (globalSectionsNatIsoLimit X C) ≪≫
+  Functor.isoWhiskerLeft _ (globalSectionsNatIsoLimit X C) ≪≫
     (Functor.associator _ _ _).symm ≪≫
-    isoWhiskerRight (sheafDiagramEquivalence X C).counitIso lim ≪≫ lim.leftUnitor
+    Functor.isoWhiskerRight (sheafDiagramEquivalence X C).counitIso lim ≪≫ lim.leftUnitor
 
 variable (P : Type v) [Preorder P] (C)
 
