@@ -1,0 +1,21 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointOriginalCounitNaturality.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointOriginalCounitNaturalityClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19779",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the naturality of the chosen derived comparisons and of the original counit.",
+  "proof_scope": "For pointed CGWH spaces and the original Under.costar ⊣ Under.forget adjunction: for an original pointed map g, naturality of the original counit word and of the right comparison; the derived Hom bijection sends the word followed by π g to the right comparison followed by the derived underlying space of π g and to the projected underlying map followed by the right comparison, with the source-side form; the actual underlying and, through the exact comparison, the iterated/horn underlying readbacks on g. No enriched invariance or enriched adjunction is asserted.",
+  "validation": "The two new files pass focused Lean 4.36 kernel checks and importing tests on the original-counit draft over the exact round-trip parent. Seven declaration axiom readbacks use standard axioms only. No whole local build."
+}
