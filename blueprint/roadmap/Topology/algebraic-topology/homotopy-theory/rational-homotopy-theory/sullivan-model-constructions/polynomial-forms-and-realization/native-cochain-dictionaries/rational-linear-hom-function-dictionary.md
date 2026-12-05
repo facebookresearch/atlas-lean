@@ -1,15 +1,14 @@
 # Rational linear Hom cochains are all simplex functions
 
-Apply the existing rational-linear Hom cochain functor to C_*(K;Q) with coefficient Q. Its degree-p module identifies naturally and Q-linearly with Map(K_p,Q) by evaluation on eσ. Under this isomorphism the differential is δf(σ)=Σi(−1)^i f(δiσ), and chain-map precomposition is ordinary simplicial pullback.
+Consider rational-linear Hom cochains from $C_*(K;\mathbb Q)$ to the coefficient $\mathbb Q$. Its degree-p module identifies naturally and Q-linearly with Map(K_p,Q) by evaluation on eσ. Under this isomorphism the differential is δf(σ)=Σi(−1)^i f(δiσ), and chain-map precomposition is ordinary simplicial pullback.
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. A rational-linear map from the coproduct of copies of Q is specified by its value on the basis vector 1 in every summand; an arbitrary function gives its inverse by finite linear extension. The native Hom differential is precomposition with the native chain differential. Evaluating that composite on a generator gives the alternating-face formula. This compares the Module(Q)-valued linear Hom object, not an unrelated Ab-valued complex or normalized model.
+A rational-linear map out of the direct sum is determined by its values on the simplex basis. An arbitrary function extends by finite linear combinations. Evaluating precomposition with the chain differential on a basis vector gives the alternating-face coboundary; reindexing along a simplicial map gives pullback of functions.
 
 ## Depends on
 
 - [The native free rational simplex object](free-rational-simplex-object-dictionary.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Proof depends on
 

@@ -1,14 +1,10 @@
 # The chain homotopy equivalence to normalized simplicial chains
 
-For arbitrary C,R,K as above there are native maps p:C_*(K;R)→N*(K;R) and i:N*(K;R)→C_*(K;R), with pi=id, ip=P∞ and a chain homotopy from P∞ to the identity. They give the specified chain homotopy equivalence.
+Let $K$ be a simplicial set, $C$ a preadditive category with coproducts indexed by types in the simplex universe, and $R$ an object of $C$. There are maps p:C_*(K;R)→N*(K;R) and i:N*(K;R)→C_*(K;R), with pi=id, ip=P∞ and a chain homotopy from P∞ to the identity. They give the specified chain homotopy equivalence.
 
 ## Proof sketch
 
-Use SSet.homotopyEquivNormalizedChainComplex. Its forward and inverse maps are the exact toNormalizedChainComplex and fromNormalizedChainComplex maps. The splitting and Dold–Kan projection provide the homotopy; no new normalization proof or narrower coefficient variant is substituted.
-
-## Depends on
-
-- [Normalized simplicial chains with arbitrary coefficients](normalized-simplicial-chain-complex.md)
+The splitting gives projection $p$ and inclusion $i$. Their composite on normalized chains is the identity. Their composite on the alternating-face complex is the Dold–Kan projector $P_∞$, chain homotopic to the identity.
 
 ## Sources
 

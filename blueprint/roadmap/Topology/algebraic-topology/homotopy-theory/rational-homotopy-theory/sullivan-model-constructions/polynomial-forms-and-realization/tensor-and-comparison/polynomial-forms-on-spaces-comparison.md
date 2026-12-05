@@ -4,7 +4,7 @@ For every topological space X, integration of A_PL(Sing X) induces a natural iso
 
 ## Proof sketch
 
-Apply the all-simplicial comparison to Sing X. Identify C(Sing X;Q) with unrestricted ordinary singular cochains, preserving the positive face differential and the usual front-back product. The subspace gives a subsimplicial set and the relative kernel comparison. Reuse the admitted positive Hom and singular-simplex dictionaries rather than declare an unrelated cochain model.
+Apply the simplicial comparison to $\operatorname{Sing}X$. Functions on its $p$-simplices are singular $p$-cochains, with the same face coboundary and front–back product. The singular simplices in a subspace form a simplicial subset, and the relative comparison applies to the corresponding restriction kernels.
 
 ## Depends on
 

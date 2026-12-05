@@ -4,12 +4,11 @@ For arbitrary K, let FK be the simplicial rational-module object obtained by whi
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. Unfold the exact coefficient copower and simplicial whiskering in SSet.chainComplexFunctor. Its coproduct universal property supplies the basis maps. The native simplicial chain definition is obtained by applying the alternating-face complex functor to this same object. Keep the ambient module universe large enough for K; no restriction to a finite or universe-zero simplex set is introduced.
+In degree $n$, the coproduct of copies of $\mathbb Q$ on the simplices has basis $e_\sigma$. A simplex operator acts by $e_\sigma\mapsto e_{\alpha^*\sigma}$, so the simplicial identities can be checked on the basis. The alternating-face complex has the usual simplicial-chain groups and differential on those generators.
 
 ## Depends on
 
 - [The simplicial-chain bifunctor with arbitrary coefficients](../../../../../../simplicial-homotopy-theory/simplicial-chain-models/simplicial-chain-complex-functor.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Sources
 

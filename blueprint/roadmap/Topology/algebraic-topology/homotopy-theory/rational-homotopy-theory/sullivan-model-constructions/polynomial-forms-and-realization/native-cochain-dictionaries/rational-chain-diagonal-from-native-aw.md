@@ -4,12 +4,11 @@ Define ΔK:C_*(K;Q)→C_*(K;Q)⊗C_*(K;Q) as AFMC(dK) followed by AW(FK,FK). For
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. The first arrow is the alternating-face functor applied to the specified simplicial diagonal. Compose it with the exact native AW chain map, whose degree-n formula is the finite antidiagonal sum of front/back faces. The free-simplex generator formula of dK gives the displayed component. Rational modules satisfy the native preadditive, monoidal-preadditive and finite-coproduct hypotheses; the natural-index tensor total in each degree is finite.
+The alternating-face complex of the simplicial diagonal sends a simplex generator to its diagonal tensor. The Alexander–Whitney map then contributes a front–back term for each $p+q=n$, giving the displayed component. The sum in each total degree is finite.
 
 ## Depends on
 
 - [The simplicial diagonal of the free rational simplex object](free-simplex-diagonal.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Proof depends on
 

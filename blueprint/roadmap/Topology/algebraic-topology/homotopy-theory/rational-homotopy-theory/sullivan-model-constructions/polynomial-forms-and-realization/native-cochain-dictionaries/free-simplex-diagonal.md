@@ -4,12 +4,11 @@ There is a specified rational-linear simplicial map dK:FK→FK⊗FK with dK(eσ)
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. In each degree define the two maps by the coproduct universal property and Q-linearity. For every simplex operator, both composites on eσ give e_{α*σ}⊗e_{α*σ}, respectively 1, so the component maps are simplicial. The coefficient is the tensor unit Q in rational modules; an arbitrary coefficient object has no such diagonal without additional comonoid data.
+Extend the diagonal and counit linearly from the simplex basis. For a simplex operator $\alpha$, either composite on the diagonal sends $e_\sigma$ to $e_{\alpha^*\sigma}\otimes e_{\alpha^*\sigma}$, and either composite on the counit sends it to $1$.
 
 ## Depends on
 
 - [The native free rational simplex object](free-rational-simplex-object-dictionary.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Sources
 

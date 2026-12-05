@@ -4,13 +4,12 @@ The chain diagonal ΔK is coassociative through the chain tensor associator. Its
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. Use the actual chain diagonal already computed on each simplex basis. The two iterated maps are the same finite sum over a+b+c=n of front-a, middle-b and back-c faces, through the tensor associator; the native AW coassociativity/naturality equations identify these components. The counit sends each degree-zero vertex basis to 1 and all positive degrees to zero. It is a chain map because the two endpoint values of an edge boundary cancel. In (epsilon⊗id)Delta only the (0,n) summand survives, giving the original simplex through the left unitor; in (id⊗epsilon)Delta only (n,0) survives. This is also the public AFMC oplax comultiplication and its public zero-degree counit component. No strong monoidal assertion or private counit declaration credit is used.
+Both iterated diagonals give the same sum over $a+b+c=n$ of the front, middle and back faces, through the tensor associator. A simplicial map commutes with the face restrictions. The vertices in an edge boundary both go to $1$ with opposite signs, so the counit is a chain map. The left and right counit composites retain just the $(0,n)$ and $(n,0)$ terms respectively, giving the simplex under the corresponding unitor.
 
 ## Depends on
 
 - [The actual rational chain diagonal feeding Alexander–Whitney](rational-chain-diagonal-from-native-aw.md)
 - [Coassociativity and counitality of the free simplex diagonal](free-simplex-comonoid-laws.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Proof depends on
 

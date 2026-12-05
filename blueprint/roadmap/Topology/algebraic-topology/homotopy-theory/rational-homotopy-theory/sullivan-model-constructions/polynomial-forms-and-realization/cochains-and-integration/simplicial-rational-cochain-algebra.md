@@ -4,7 +4,7 @@ For arbitrary K put C^p(K;Q)=Map(K_p,Q), using all simplices. The positive cobou
 
 ## Proof sketch
 
-This is Halperin’s associative simplicial cochain-algebra model. Its underlying positive Hom cochain object must reuse the admitted generic Hom constructors and the unrestricted simplex-function dictionary. It is not a normalized-cochain or a graded-commutative cochain object.
+A rational-linear functional on the free module on $K_p$ is a function $K_p\to\mathbb Q$. Precomposition with the alternating face boundary gives the coboundary. The cuts at vertex $p$ give the product on all simplices, including degenerate ones. This product is associative; graded commutativity is not asserted at the cochain level.
 
 ## Depends on
 

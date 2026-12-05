@@ -19,5 +19,5 @@ Compare the long exact sequences of the pairs K^n,K^(n−1) and their realized C
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press (2002) — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1 simplicial/singular comparison and Theorem2.35; AppendixA PropositionA.1 p520 for compact images.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press (2002) — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §2.1, Theorem 2.27, pp. 128–130, for characteristic simplices of Δ-complexes; §2.2, Lemma 2.34 and Theorem 2.35, pp. 137–140, for the CW skeletal argument; Appendix A, Proposition A.1, p. 520, for compact images in finite subcomplexes.
 - Dennis Sullivan, Infinitesimal computations in topology, Publications Mathématiques de l’IHÉS 47 (1977), 269–331 — [source edition](https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf), §7, Theorem7.1 and semisimplicial realization example, pp296–299.

@@ -4,7 +4,7 @@ For preadditive categories V and W, an additive functor F:V→W, any complex sha
 
 ## Proof sketch
 
-Reuse the exact native CategoryTheory.Functor.mapHomotopyEquiv. Apply the additive functor to every homotopy component. Additivity preserves the sums in dH+Hd; functoriality preserves the compositions and identity. This is documentation/reuse of the existing all-shapes native construction, not another Lean declaration or a coefficient-only interface clone.
+Apply $F$ to each component of the given homotopies. Additivity preserves the sums in $dH+Hd$, and functoriality preserves composites and identities. The resulting homotopies exhibit the two images as homotopy inverses.
 
 ## Sources
 

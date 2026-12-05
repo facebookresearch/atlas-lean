@@ -4,7 +4,7 @@ Let C be a preadditive category with coproducts indexed by the universe of simpl
 
 ## Proof sketch
 
-Use the exact SSet.chainComplexFunctor: apply the coproduct-constant functor to K, then take its alternating-face complex. The native construction retains arbitrary C and arbitrary coefficient objects; no abelian-category, finite-dimensional or rational specialization replaces its statement.
+Form the simplicial object of coproducts of $R$ on the simplices of $K$, then take the alternating-face complex. Each face reindexes the coproduct summands. Maps of coefficient objects act on each summand; simplicial maps reindex the summands.
 
 ## Sources
 

@@ -1,14 +1,10 @@
 # Normalized simplicial chains with arbitrary coefficients
 
-For the same C,R,K, the normalized chain complex N*(K;R) has degree-n object the coproduct of copies of R indexed by nondegenerate n-simplices. Its differential is the alternating face sum with degenerate faces contributing zero.
+Let $K$ be a simplicial set, $C$ a preadditive category with coproducts indexed by types in the simplex universe, and $R$ an object of $C$. The normalized chain complex N*(K;R) has degree-n object the coproduct of copies of R indexed by nondegenerate n-simplices. Its differential is the alternating face sum with degenerate faces contributing zero.
 
 ## Proof sketch
 
-Reuse SSet.normalizedChainComplex and its nondegenerate cofan. The formula follows from the native normalized-generator differential and the native zero equation for degenerate generators.
-
-## Depends on
-
-- [The simplicial-chain bifunctor with arbitrary coefficients](simplicial-chain-complex-functor.md)
+The simplicial splitting gives the coproduct presentation on nondegenerate simplices. The differential on a generator is the alternating sum of its faces, with a degenerate face contributing zero.
 
 ## Sources
 

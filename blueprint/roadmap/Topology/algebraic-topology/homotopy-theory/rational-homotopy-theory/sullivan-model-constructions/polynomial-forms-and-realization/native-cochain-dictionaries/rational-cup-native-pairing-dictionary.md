@@ -1,17 +1,16 @@
 # The native rational graded pairing is the front-back cochain product
 
-Feed the actual chain map ΔK and coefficient multiplication Q⊗Q→Q into the existing rational-linear Yoneda graded pairing. Under the rational Hom/function dictionary, its (p,q)-component is exactly f(front_p σ)g(back_q σ). Its Leibniz, associativity and unit equations therefore give the ordinary front-back cochain algebra on all simplex functions.
+Consider the rational-linear Yoneda graded pairing for $\Delta_K$ and multiplication $\mathbb Q\otimes\mathbb Q\to\mathbb Q$. Under the rational Hom/function dictionary, its (p,q)-component is exactly f(front_p σ)g(back_q σ). Its Leibniz, associativity and unit equations therefore give the ordinary front-back cochain algebra on all simplex functions.
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. The pairing selects the (p,q)-summand of ΔK, then applies the two cochains and rational multiplication. The chain-diagonal component computes its value on every simplex basis. The generic native pairing supplies the Koszul Leibniz equation only after this actual chain map is supplied. The chain-comonoid equations give associativity and the zero-degree counit gives the constant unit. The function comparison preserves each degree and Q-scalar structure.
+Select the $(p,q)$-component of $\Delta_K$, evaluate the two cochains, and multiply in $\mathbb Q$. On each simplex this gives the stated front–back value. The chain-map equation gives the signed Leibniz rule, coassociativity gives associativity, and the counit gives the constant unit.
 
 ## Depends on
 
 - [The actual rational chain diagonal feeding Alexander–Whitney](rational-chain-diagonal-from-native-aw.md)
 - [The specified rational chain diagonal is coassociative and counital](rational-chain-diagonal-comonoid.md)
 - [Rational linear Hom cochains are all simplex functions](rational-linear-hom-function-dictionary.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Proof depends on
 

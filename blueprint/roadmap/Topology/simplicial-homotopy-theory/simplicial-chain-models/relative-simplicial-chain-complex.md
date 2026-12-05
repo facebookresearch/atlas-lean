@@ -4,11 +4,7 @@ For a monomorphism L→K of simplicial sets and arbitrary coefficient object R i
 
 ## Proof sketch
 
-Reuse SSetPair.chainComplexFunctor, defined as the cokernel of the left-to-right natural transformation. Degreewise coproducts split over simplices in L and their complement, supplying the native monomorphism and cokernel. Retain its whole generic source type; abelian hypotheses enter only the homology statements.
-
-## Depends on
-
-- [The simplicial-chain bifunctor with arbitrary coefficients](simplicial-chain-complex-functor.md)
+In each degree the monomorphism identifies the simplices of $L$ with a subset of the simplices of $K$. The corresponding summands give a split inclusion whose cokernel is the coproduct on the complement. The degreewise cokernels form the cokernel complex, with its induced maps.
 
 ## Sources
 

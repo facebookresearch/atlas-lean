@@ -4,12 +4,11 @@ The specified dK,cK make FK a comonoid in simplicial rational modules. They are 
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. Evaluate on every simplex basis vector. The iterated images are the same ordered triple eσ⊗eσ⊗eσ, and a counit removes the corresponding factor by multiplication by 1. Reindexing a simplex basis proves naturality. Equality on the basis determines each rational-linear component.
+Both iterated diagonals send $e_\sigma$ to $e_\sigma\otimes e_\sigma\otimes e_\sigma$ under the associator. Applying either counit removes one factor by multiplication by $1$. A simplicial map reindexes the same basis formulas.
 
 ## Depends on
 
 - [The simplicial diagonal of the free rational simplex object](free-simplex-diagonal.md)
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
 
 ## Sources
 

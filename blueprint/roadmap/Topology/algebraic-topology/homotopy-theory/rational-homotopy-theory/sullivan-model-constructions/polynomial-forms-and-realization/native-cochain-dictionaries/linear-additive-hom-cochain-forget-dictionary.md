@@ -1,16 +1,12 @@
 # The exact bridge from linear Hom to additive Hom cochains
 
-For a nonnegative chain complex of rational modules and coefficient Q, forgetting the scalar structure of the existing linear Hom cochain complex gives the existing generic Hom cochain complex in additive groups, with C=Module(Q). The isomorphism is identity on the underlying Q-linear morphisms in every degree. This forgetful passage preserves kernels, images, quotients and cohomology and reflects quasi-isomorphisms of rational-linear cochain maps.
+For a nonnegative chain complex of rational modules and coefficient $\mathbb Q$, forgetting scalars in rational-linear Hom cochains gives additive-group-valued Hom cochains in the same source category. The isomorphism is identity on the underlying Q-linear morphisms in every degree. This forgetful passage preserves kernels, images, quotients and cohomology and reflects quasi-isomorphisms of rational-linear cochain maps.
 
 ## Proof sketch
 
-Make the common-U lifted-rational choice in the coefficient/function dictionary; the native object and scalar below are Q_U, then transported to Q. Both native functors use the same source morphism groups and the same positive precomposition differential; only the target category differs. Componentwise identity gives the cochain isomorphism after forgetting Q-scalars. The kernel, image and quotient of a Q-linear differential have their usual underlying additive groups, giving the exact cohomology comparison. An underlying additive-group isomorphism of a Q-linear map is a Q-linear isomorphism because its inverse respects the scalar equation. Do not invoke fully faithfulness of a different source-category forgetting functor.
+Both complexes use the same rational-linear maps in each degree and the same precomposition differential. The identity in each degree gives the cochain isomorphism after forgetting scalars. The kernels, images and quotients of rational-linear maps have the corresponding underlying additive groups. The inverse of a bijective rational-linear map is rational-linear, so the forgetful functor reflects quasi-isomorphisms.
 
 ## Depends on
-
-- [A common-universe rational cochain dictionary](lifted-rational-function-cochain-dictionary.md)
-
-## Proof depends on
 
 - [Linear Hom Cochain Complex Functor](../../../../../../../Algebra/not-yet-classified/linear-hom-cochain-complex/linear-hom-cochain-complex-functor.md)
 - [Hom Cochain Complex Functor](../../../../../../../CategoryTheory/homological-algebra/cochain-pairings-and-coefficient-comparisons/contravariant-hom-cochains-of-natural-index-chai/hom-cochain-complex-functor.md)

@@ -4,7 +4,7 @@ The coboundary on C^*(K;Q) satisfies δ²=0.
 
 ## Proof sketch
 
-Identify the function cochains with the exact fixed-coefficient Hom cochain functor of the native simplicial chain complex, using the coproduct universal property. The native differential on generator inclusions gives the stated alternating-face formula. Its square-zero equation is the native complex equation, transported by this degreewise dictionary; no second generic complex-square-zero theorem is declared.
+In the double alternating face sum for $\delta^2$, the terms deleting the same pair of vertices agree by the face identities and have opposite signs. They cancel in pairs on every simplex.
 
 ## Depends on
 

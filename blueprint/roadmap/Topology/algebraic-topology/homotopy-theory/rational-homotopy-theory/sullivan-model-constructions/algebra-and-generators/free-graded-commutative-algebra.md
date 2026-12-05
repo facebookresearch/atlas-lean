@@ -15,4 +15,4 @@ The same monomial construction allows a nonnegative graded space $V$ with $V^0\n
 ## Sources
 
 - Dennis Sullivan, Infinitesimal computations in topology, Publications Mathématiques de l’IHÉS 47 (1977), 269–331. — [source edition](https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf), §2, free connected algebras and footnote 7, pp. 278–279; notation explained in the examples on p. 289.
-- Dennis Sullivan, Infinitesimal computations in topology, Publications Mathématiques de l’IHÉS 47 (1977), 269–331 — [source edition](https://www.numdam.org/item/PMIHES_1977__47__269_0.pdf), Proposition3.2 and proof, pp283–284: cylinder suspension coordinates have degree one less, including degree-zero polynomial coordinates for degree-one source generators.
+- Stephen Halperin, *Lectures on minimal models*, Mémoires de la SMF (N.S.) 9–10 (1983), 1–261 — [source edition](https://smf.emath.fr/system/files/filepdf/MSMF_1983_2_9-10__1_0_0.pdf), Chapter 0, pp. 9–10, and Definition 1.1, p. 13, for the graded sign conventions and the free graded-commutative algebra, exterior in odd degrees and symmetric in even degrees, including degree zero.
