@@ -719,7 +719,7 @@ Let `T > 0` and let `C₀` be such that, with `P₁` the probability measures `�
    (18) `∫ (G(x, ν₁) - G(x, ν₂)) d(ν₁ - ν₂)(x) ≥ 0` for `ν₁, ν₂ ∈ P₁`.
 
 If `(u₁, m₁)` and `(u₂, m₂)` are classical solutions of the mean field game system with data
-`F, G, m₀` on `[0, T]` (`IsMFGClassicalSolution`, with measures `μ₁ t`, `μ₂ t`), and for each
+`F, G, m₀` on `[0, T]` (`IsMFGClassicalSolution`, with measures `μ₁(t)`, `μ₂(t)`), and for each
 `k = 1, 2` there is `B` with `|u_k(x, t)| ≤ B` for `0 ≤ t ≤ T` and `‖Du_k(x, t)‖ ≤ B` for
 `0 < t < T`, then `u₁(x, t) = u₂(x, t)` and `m₁(x, t) = m₂(x, t)` for all `x` and `0 ≤ t ≤ T`.
 Norms on `ℝᵈ` are the sup norm `‖x‖ = maxᵢ |xᵢ|`.
@@ -731,10 +731,10 @@ his statement does not make.
 Source: P. Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013, proof of
 Theorem 3.6 (pp. 14–15): the duality argument, which opens with the remark that any map of class
 `C²` may be used as a test function for `m`, "by regularizing and truncating" it with cut-off
-functions `φ_ε(t) ψ_R(x)`. Derived here: the truncation, with smooth cutoffs `φ_R` whose first and
-second derivatives are bounded by `C / R` and `C / R²`, whose error terms the bounds on `u` and
-`Du` make `O(1/R)`; and the last step `u₁ = u₂`, from a maximum principle, where the source says
-only that `u₁` and `u₂` "solve the same equation" (p. 15). -/
+functions `φ_ε(t) ψ_R(x)`. Derived here: the truncation with smooth cutoffs `φ_R`, whose first and
+second derivatives are bounded by `C / R` and `C / R²`, so that the bounds on `u` and `Du` make
+its error terms `O(1/R)`; and the last step `u₁ = u₂`, from a maximum principle, where the source
+says only that `u₁` and `u₂` "solve the same equation" (p. 15). -/
 theorem isMFGClassicalSolution_unique
     (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d → ℝ) → ℝ) (m₀ : (Fin d → ℝ) → ℝ)
     {T : ℝ} (hT : 0 < T) (C₀ : ℝ)
