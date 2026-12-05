@@ -20,17 +20,17 @@ This chain is a modelling approximation, not the exact law of the founder origin
 
 The **look-ahead objective** $f_{\mathrm{LAS}}(x, y, r, T-t)$ (selection $x$, mating $y$) is the expected maximum GEBV in generation $T$; it is approximated by sampling gametes from this chain, pairing them into individuals, scoring each by additive marker effects, and taking the largest.
 
-## Depends on
-
-- [Haldane's map function](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 The first meiosis inside a mated pair contributes the factors $(1-r)^2$, $r(1-r)$ and $r/2$: staying on the same parental haplotype, switching haplotype within the same parent, or switching to the mate. These two meioses (the pair's meiosis in generation $t$ and its progeny's meiosis in generation $t+1$) are the only ones when $T - t = 2$. Thereafter the chromosome is reshuffled among the $S$ lineages; a junction between loci $l$ and $l+1$ survives the remaining $T-t-2$ meioses unbroken with probability $(1-r_l)^{T-t-2}$, and, in the model, a break lands on one of the $S-2$ founders outside the pair with probability $(S-2)/S$, giving $R_l$; both $r_l$ and $R_l$ belong to the interval between loci $l$ and $l+1$ (the source's Eq. 12 writes $r_{l+1}, R_{l+1}$, which is undefined at $l = L-1$). The rows sum to one: $(1-R)\big[(1-r)^2 + r(1-r) + r\big] + R = 1$. Because $f_{\mathrm{LAS}}$ rewards the best terminal individual rather than the mean, it keeps diverse parents in the program and adapts to the deadline $T$.
+
+Statement prerequisites:
+
+- [Haldane's map function](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
+
+Proof prerequisites:
+
+Its proof consists of the steps listed under Expansion.
 
 ## Sources
 
