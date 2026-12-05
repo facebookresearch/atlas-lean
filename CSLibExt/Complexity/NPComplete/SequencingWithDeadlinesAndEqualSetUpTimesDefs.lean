@@ -6,8 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimesDefs
+
+/-!
 # SEQUENCING WITH DEADLINES AND SET-UP TIMES with equal set-up times: definitions
+
+The restriction of SEQUENCING WITH DEADLINES AND SET-UP TIMES to instances in which all set-up
+times `l(c)`, `c ∈ C`, are equal. The instance type, the base well-formedness, the one-processor
+schedule and the question are those of `SequencingWithDeadlinesAndSetUpTimesWanted`, reused
+unchanged; this module adds only the restriction to `WellFormed`. Binary encoding of all
+numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +32,6 @@ AND SET-UP TIMES (comment: remains NP-complete even if all set-up times are equa
 J. Bruno and P. Downey, "Complexity of task sequencing with deadlines, set-up times and
 changeover costs", SIAM Journal on Computing 7 (1978), 393-404, doi:10.1137/0207031.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimesDefs
 
 @[expose] public section
 

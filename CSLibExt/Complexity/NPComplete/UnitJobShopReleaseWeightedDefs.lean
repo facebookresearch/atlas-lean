@@ -6,9 +6,45 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+
+/-!
 # J2|p_ij=1;r_j|Σw_jC_j (two-machine unit-time job shop with release dates, total weighted
 completion time): definitions
+
+INSTANCE: two machines `M₁, M₂` in a job shop and jobs `j`, each a chain of `nⱼ ≥ 1` operations
+`O_{j1}, …, O_{jnⱼ}` of unit length; operation `O_{jk}` is processed on a given machine
+`μ_{jk}`, consecutive operations of a job use different machines, and `O_{j,k+1}` cannot start
+before `O_{jk}` is completed; each machine processes at most one operation at a time; job `j` has a
+release date `rⱼ ∈ ℤ₀⁺` and cannot start before it, and a weight `wⱼ ∈ ℤ₀⁺`;
+and a bound `K`.
+QUESTION: is there a feasible schedule with the total weighted completion time `Σⱼ wⱼ Cⱼ` at most
+`K`, where `Cⱼ` is the completion time
+of job `j` (of its last operation)?
+
+This is JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) with `m = 2` processors, every
+task of length `1`, release dates added (on the first task of each job), and the deadline replaced
+by a bound on the total weighted completion time `Σⱼ wⱼ Cⱼ`. The instance pairs the
+parent's instance `(m, tasks per job as (l(t), p(t)), K)` (its last component is the bound `K`)
+with one pair `(rⱼ, wⱼ)` per job. `WellFormed` asks for `m = 2`, every job nonempty with every task
+of
+length `1` on processor `1` or `2`, consecutive tasks of a job on different processors, and one
+pair per job; all numbers, `K` included, may be `0`. The schedule conditions are the parent's
+(`JobShopScheduling.Task`, `taskLength`, `taskProcessor`): on each processor tasks get distinct
+start times and a task starting after another starts no earlier than that one ends (for unit
+tasks: at most one operation at a time), and each task of a job starts no earlier than the
+previous task of the job ends; `C j` is the end of the last task of job `j`. Operations are
+listed one by one, so the instance size counts every operation (Timkovsky's results used here
+are NP-hardness in the strong sense). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. G. Timkovsky, "Is a unit-time job shop not easier than identical parallel machines?",
@@ -16,12 +52,6 @@ Discrete Applied Mathematics 85 (1998), 149-162, doi:10.1016/S0166-218X(98)00032
 recorded in P. Brucker and S. Knust, "Complexity results for scheduling problems", table
 "Job-shop problems without preemption" (minimal NP-hard in the strong sense).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 

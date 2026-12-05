@@ -29,9 +29,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorTaskSizeWeightedComplet
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorTaskSizeWeightedCompletion
 
-open TwoProcessorTaskSizeTotalCompletion (TwoProcessorTaskSizeTotalCompletionInstance
-  FitsOnTwoProcessors)
-
 /-!
 # TWO-PROCESSOR TASKS, TOTAL WEIGHTED COMPLETION TIME `P2|size_i|Σw_iC_i` is NP-complete
 

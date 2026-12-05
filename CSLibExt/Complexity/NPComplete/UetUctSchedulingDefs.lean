@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Relation
+
+/-!
 # UET-UCT SCHEDULING (UNIT COMMUNICATION DELAYS): definitions
+
+INSTANCE: `m` identical parallel processors, `n` tasks with unit processing times, an acyclic
+directed graph `G` on the tasks (an arc `j → k` whenever task `k` needs data from task `j`),
+and a bound `d`. QUESTION: is there a schedule of length (makespan) at most `d`, i.e. an
+allocation of each task to a time slot of unit length on a processor such that each processor
+executes at most one task at a time, and for every arc `j → k` task `k` starts no earlier than
+the completion of `j`, plus a communication delay of one time unit when `j` and `k` are
+executed on different processors?
+
+This is `P|prec,c=1,p_j=1|C_max` with `m` part of the input, as defined by Hoogeveen, Lenstra
+and Veltman (1994): with start times `S_j` and completion times `C_j = S_j + 1`, an arc
+`j → k` requires `S_k ≥ C_j` if `j` and `k` share a processor and `S_k ≥ C_j + 1` otherwise,
+and the makespan is `max_j C_j`. Rayward-Smith (1987) established NP-hardness; Hoogeveen,
+Lenstra and Veltman prove the question NP-complete already for `d = 4`. The constraint is
+imposed on the arcs of `G`; on the rest of its transitive closure it follows, since every
+task has unit length (a path `j → k → k'` already gives `S_k' ≥ C_j + 1`). Processors are
+`Fin m`, tasks `Fin n`. The tasks are listed explicitly, one processing time per task, each
+required to be `1` (the convention of `PrecedenceConstrainedSchedulingWanted`, which lists unit
+task lengths), so the input length grows with the number of tasks. Binary encoding of all
+numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. J. Rayward-Smith, "UET scheduling with unit interprocessor communication delays", Discrete
@@ -19,11 +49,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS9] PRECEDENCE CONSTRAINED
 SCHEDULING (the problem without communication delays).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

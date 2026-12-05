@@ -27,8 +27,6 @@ public import CSLibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTi
 
 namespace MetaMathlibExt.Complexity.NPComplete.WeightedCompletionTimeWithReleaseTimes
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-
 /-!
 # SEQUENCING WITH RELEASE TIMES TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete
 

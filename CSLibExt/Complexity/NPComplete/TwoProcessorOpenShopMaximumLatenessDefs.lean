@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLatenessDefs
+
+/-!
 # OPEN SHOP O2||Lmax: definitions
+
+INSTANCE: jobs `J₁, …, Jₙ` in a two-machine open shop, job `Jⱼ` consisting of an operation on
+machine `M₁` with processing time `pⱼ₁` and an operation on machine `M₂` with processing time
+`pⱼ₂`, which may be processed in either order but not at the same time; each machine processes
+at most one operation at a time; a due date `dⱼ` for each job; and an integer bound `y`; all
+processing times and due dates are nonnegative integers. QUESTION: is there a schedule whose
+maximum lateness `L_max = maxⱼ (Cⱼ - dⱼ)` is at most `y`, `Cⱼ` being the completion time of
+`Jⱼ` (of its last operation)?
+
+This is Brucker and Knust's `O2||L_max`. Lawler, Lenstra, and Rinnooy Kan (1981, with their
+1982 erratum on the proof in §3) show the nonpreemptive problem NP-hard; Brucker and Knust
+classify it as NP-hard in the strong sense, citing both. It differs from the
+flow shop `F2||L_max` (`TwoProcessorFlowShopMaximumLatenessWanted`) only in the order of a job's
+two operations, which is free here. The instance type (each job listed as the triple
+`(pⱼ₁, pⱼ₂, dⱼ)`, the bound `y` as a pair `(y⁺, y⁻)` of naturals standing for `y⁺ - y⁻`), the
+accessors `time₁`, `time₂`, `dueDate` and the well-formedness (every instance) are reused from
+that module. A schedule is given by the starting times `s₁ⱼ`, `s₂ⱼ ∈ ℤ₀⁺` of the two operations
+of job `j`. Non-overlap of two operations (on one machine, or of one job) is read, as in that
+module, as `s + p ≤ s'` or `s' + p' ≤ s`. `Cⱼ - dⱼ ≤ y` for the later of the two completions is
+stated for both operations of `j`, over `ℕ` as `s + p + y⁻ ≤ dⱼ + y⁺`. Jobs are `Fin n`. Binary
+encoding of all numbers. Membership in NP is the certificate argument: the `2n` starting times
+(each below `dⱼ + y⁺` for its job `j`) are checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 E. L. Lawler, J. K. Lenstra, and A. H. G. Rinnooy Kan, "Minimizing maximum lateness in a
@@ -18,11 +50,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 table "Open-shop problems without preemption" (`O2||L_max`, minimal NP-hard in the strong sense,
 credited to Lawler, Lenstra, and Rinnooy Kan 1981, 1982).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLatenessDefs
 
 @[expose] public section
 

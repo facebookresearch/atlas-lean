@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # TWO-PROCESSOR MULTIPROCESSOR-TASK SCHEDULING TO MINIMIZE MAXIMUM LATENESS: definitions
+
+This is `P2|fixᵢ|L_max` (Brucker: `MPT2||L_max`), multiprocessor tasks with prespecified
+processor allocations on two processors.
+
+INSTANCE: two processors `M₁, M₂`, each processing at most one task at a time; tasks `1, …, n`,
+task `i` with a processing time `pᵢ ∈ ℤ⁺`, a prespecified nonempty set `fixᵢ ⊆ {M₁, M₂}` of
+processors, all of which it requires simultaneously during an uninterrupted period of length
+`pᵢ` (so two tasks whose sets intersect cannot overlap in time), and a due date `dᵢ`; and an
+integer `y`. QUESTION: is there a schedule whose maximum lateness `L_max = maxᵢ (Cᵢ - dᵢ)` is
+at most `y`, `Cᵢ` being the completion time of task `i`?
+
+Brucker's Table 11.2 lists `MPT2||L_max` as NP-hard in the strong sense, citing Hoogeveen, van
+de Velde and Veltman. They prove `P2|fixⱼ, rⱼ|C_max` NP-hard in the strong sense (Theorem 2.8),
+and the two problems are equivalent by reversing time: a schedule `s` of makespan at most `C`
+respecting release dates `rᵢ` gives the schedule `C - (s i + pᵢ)`, which completes every task
+`i` by the due date `dᵢ = C - rᵢ`, and conversely.
+
+Processors are `0, 1`; the tasks are listed as triples `(pᵢ, fixᵢ, dᵢ)`, the processor set as
+a list without repetitions, and the tasks are `Fin n` for `n` listed tasks. A schedule gives
+each task a start time `s i ∈ ℤ₀⁺`, with `Cᵢ = s i + pᵢ`; two different tasks with a common
+processor occupy disjoint intervals (one finishes no later than the other starts), as in
+`WantedExt.Complexity.NPComplete.ThreeDedicatedProcessorSchedulingWanted`. Integral start
+times lose no generality, since the data are integers. Due dates are natural numbers (adding a
+constant to every due date and subtracting it from `y` changes nothing). The bound `y` is an
+integer, encoded as a pair `(y⁺, y⁻)` of naturals representing `y⁺ - y⁻`, as in
+`WantedExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLatenessWanted`; `Cᵢ - dᵢ ≤ y` is
+stated over `ℕ` as `Cᵢ + y⁻ ≤ dᵢ + y⁺`, so start times at most `maxᵢ dᵢ + y⁺` form a
+certificate of polynomial size. There is at least one task, so that `L_max` is defined. Binary
+encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. A. Hoogeveen, S. L. van de Velde and B. Veltman, "Complexity of scheduling multiprocessor
@@ -16,10 +54,6 @@ doi:10.1016/0166-218X(94)90012-4, Theorem 2.8 (`P2|fixⱼ, rⱼ|C_max`);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 11.2 (`MPT2||L_max`,
 NP-hard in the strong sense, Hoogeveen et al.).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,18 +6,27 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SINGLE-MACHINE SCHEDULING WITH RELEASE TIMES AND DEADLINES: definitions
+
+Jobs with processing times, release times, and deadlines, on a single nonpreemptive machine.
+The question is whether there are start times with each job starting at or after its release,
+completing by its deadline, and no two jobs overlapping.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine scheduling
 problems", Annals of Discrete Mathematics 1 (1977), 343-362 (strong NP-hardness of
 nonpreemptive 1|r_j|L_max; feasibility is L_max <= 0).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

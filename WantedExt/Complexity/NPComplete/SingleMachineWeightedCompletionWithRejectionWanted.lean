@@ -26,8 +26,6 @@ public import CSLibExt.Complexity.NPComplete.SingleMachineWeightedCompletionWith
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleMachineWeightedCompletionWithRejection
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-
 /-!
 # SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) is NP-complete
 

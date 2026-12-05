@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # SEQUENCING TO MINIMIZE MAXIMUM CUMULATIVE COST: definitions
+
+INSTANCE: a set `T` of tasks, a partial order `<` on `T`, a "cost" `c(t) ∈ ℤ` for each `t ∈ T`
+(if `c(t) < 0`, it can be viewed as a "profit"), and a constant `K ∈ ℤ`.
+QUESTION: is there a one-processor schedule `σ` for `T` that obeys the precedence constraints
+and which has the property that, for every task `t ∈ T`, the sum of the costs for all tasks `t'`
+with `σ(t') ≤ σ(t)` is at most `K`?
+
+Garey and Johnson credit the NP-completeness to Abdel-Wahab's 1976 thesis (a transformation from
+REGISTER SUFFICIENCY) and note that it remains NP-complete when every cost is in `{-1, 0, 1}`;
+Abdel-Wahab and Kameda (abstract) restate it: "It is known that this problem is in general
+NP-complete." Membership in NP: the order of the tasks is a certificate.
+
+The tasks carry no lengths, so a one-processor schedule (Garey and Johnson's [SS1] notion, a
+one-to-one `σ : T → ℤ₀⁺`) is here only an order of the tasks: a one-to-one `σ : T → ℕ`, obeying
+the precedence constraints when `t < t'` implies `σ(t) < σ(t')`; the question depends only on the
+order. The tasks are `Fin n`, one per listed cost. Integers (the costs and `K`) are given as pairs
+`(p, q)` of natural numbers standing for `p - q`, as in `ZeroOneILPWanted`. The partial order is
+given by the list of its pairs `(t, t')` with `t < t'`, required to be a strict order (Mathlib's
+`IsStrictOrder`). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,13 +50,6 @@ H. M. Abdel-Wahab and T. Kameda, "Scheduling to minimize maximum cumulative cost
 series-parallel precedence constraints", Operations Research 26 (1978), 141-158,
 doi:10.1287/opre.26.1.141.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

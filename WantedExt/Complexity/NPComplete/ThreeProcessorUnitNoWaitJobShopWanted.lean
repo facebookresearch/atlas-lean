@@ -33,8 +33,6 @@ public import CSLibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShopDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorUnitNoWaitJobShop
 
-open JobShopScheduling (JobShopSchedulingInstance taskLength taskProcessor)
-
 /-!
 # THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING (J3|p_ij=1;no-wait|Cmax) is NP-complete
 

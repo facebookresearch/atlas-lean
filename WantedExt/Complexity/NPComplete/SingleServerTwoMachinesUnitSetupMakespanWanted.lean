@@ -31,10 +31,6 @@ public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMak
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMakespan
 
-open MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespan
-  (SingleServerTwoMachinesEqualSetupMakespanInstance
-    SingleServerTwoMachinesEqualSetupMakespanFeasible)
-
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan, is NP-complete
 

@@ -32,8 +32,6 @@ public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitRelea
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseLateness
 
-open RobotFlowShopThreeMachinesWeightedTardiness (IsRobotSchedule)
-
 /-!
 # ROBOT FLOW SHOP, MAXIMUM LATENESS WITH RELEASE DATES `F3;R1|p_ij=1;t_ik;r_i|L_max`
 

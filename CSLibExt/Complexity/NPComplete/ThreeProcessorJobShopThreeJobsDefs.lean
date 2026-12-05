@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+
+/-!
 # THREE-PROCESSOR JOB-SHOP SCHEDULING with three jobs (J3|n=3|Cmax): definitions
+
+INSTANCE: a set `J` of `|J| = 3` jobs, each job `j ∈ J` consisting of an ordered collection of
+tasks `t_k[j]`, `1 ≤ k ≤ n_j`, for each such task `t` a length `l(t) ∈ ℤ₀⁺` and a processor
+`p(t) ∈ {1, 2, 3}`, where `p(t_k[j]) ≠ p(t_{k+1}[j])` for all `j ∈ J` and `1 ≤ k < n_j`, and a
+deadline `D ∈ ℤ⁺`. QUESTION: is there a job-shop schedule for `J` on the `m = 3` processors
+that meets the overall deadline `D`, i.e. whose makespan `max_j C_j` is at most `D`?
+
+This is `J3|n=3|C_max` in the Brucker-Knust classification: the restriction of JOB-SHOP
+SCHEDULING (`CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs`) to instances with `m = 3`
+processors and exactly three jobs. The number `n_j` of tasks of a job is not bounded. The
+instance type, its `WellFormed` and `JobShopSchedulingFeasible` are reused unchanged; the
+restriction is added to well-formedness. Lengths and the deadline use the canonical binary
+encoding; Sotskov and Shakhlevich prove NP-hardness in the ordinary sense.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +42,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*,
 http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry `J3|n=3|C_max`
 (minimal NP-hard in the ordinary sense, citing Sotskov and Shakhlevich 1995).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 

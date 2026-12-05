@@ -32,9 +32,6 @@ public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitRelea
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseCompletion
 
-open RobotFlowShopThreeMachinesWeightedTardiness
-  (RobotFlowShopThreeMachinesWeightedTardinessInstance Job IsRobotSchedule)
-
 /-!
 # ROBOT FLOW SHOP, TOTAL COMPLETION TIME WITH RELEASE DATES `F3;R1|p_ij=1;t_ik;r_i|ΣC_i`
 

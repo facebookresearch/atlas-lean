@@ -6,8 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SchedulingWithIndividualDeadlinesDefs
+
+/-!
 # SCHEDULING WITH INDIVIDUAL DEADLINES for out-tree precedence: definitions
+
+INSTANCE: a set `T` of tasks, each having length `l(t) = 1`, a number `m ∈ ℤ⁺` of processors, a
+partial order `<` on `T` that is an "out-tree" partial order (no task has more than one
+immediate predecessor), and for each task `t ∈ T` a deadline `d(t) ∈ ℤ⁺`. QUESTION: is there an
+`m`-processor schedule `σ` for `T` that obeys the precedence constraints and meets all the
+deadlines, i.e., `σ(t) + l(t) ≤ d(t)` for all `t ∈ T`?
+
+This is the restriction of SCHEDULING WITH INDIVIDUAL DEADLINES
+(`WantedExt.Complexity.NPComplete.SchedulingWithIndividualDeadlinesWanted`) to out-tree partial
+orders. The instance type, the precedence relation, the parent well-formedness condition and the
+question are that module's
+(`SchedulingWithIndividualDeadlines.SchedulingWithIndividualDeadlinesInstance`,
+`SchedulingWithIndividualDeadlines.Prec`, `SchedulingWithIndividualDeadlines.WellFormed`,
+`SchedulingWithIndividualDeadlines.SchedulingWithIndividualDeadlinesFeasible`); the restriction
+is added to `WellFormed`. The out-tree condition is the source's parenthetical definition: `t` is
+an immediate predecessor of `t'` when `t < t'` and no task `c` has `t < c < t'`, and every task
+has at most one immediate predecessor. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +45,6 @@ P. Brucker, M. R. Garey and D. S. Johnson, "Scheduling equal-length tasks under 
 precedence constraints to minimize maximum lateness", Mathematics of Operations Research 2
 (1977), 275-284, doi:10.1287/moor.2.3.275.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SchedulingWithIndividualDeadlinesDefs
 
 @[expose] public section
 

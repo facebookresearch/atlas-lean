@@ -29,8 +29,6 @@ public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerEqualProcessi
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerEqualProcessingMakespan
 
-open TwoMachineSingleServerUnitWeightedTardiness (IsSingleServerSchedule)
-
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
 

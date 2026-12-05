@@ -29,8 +29,6 @@ public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeTardyTasksDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeTardyTasks
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-
 /-!
 # SEQUENCING TO MINIMIZE TARDY TASKS is NP-complete
 

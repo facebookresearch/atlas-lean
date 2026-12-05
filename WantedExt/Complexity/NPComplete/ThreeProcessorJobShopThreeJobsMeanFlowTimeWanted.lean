@@ -30,8 +30,6 @@ public import CSLibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsMeanF
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopThreeJobsMeanFlowTime
 
-open JobShopScheduling (JobShopSchedulingInstance)
-
 /-!
 # THREE-PROCESSOR JOB-SHOP MEAN FLOW TIME with three jobs (J3|n=3|ΣC_i) is NP-complete
 

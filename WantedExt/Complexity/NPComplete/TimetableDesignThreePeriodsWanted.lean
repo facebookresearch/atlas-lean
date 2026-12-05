@@ -29,8 +29,6 @@ public import CSLibExt.Complexity.NPComplete.TimetableDesignThreePeriodsDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.TimetableDesignThreePeriods
 
-open MetaMathlibExt.Complexity.NPComplete.TimetableDesign
-
 /-!
 # TIMETABLE DESIGN with three work periods is NP-complete
 

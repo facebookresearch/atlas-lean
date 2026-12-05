@@ -32,8 +32,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTimeDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTime
 
-open JobShopScheduling (JobShopSchedulingInstance taskLength taskProcessor)
-
 /-!
 # TWO-PROCESSOR JOB-SHOP MEAN FLOW TIME (J2||ΣC_i) is NP-complete
 

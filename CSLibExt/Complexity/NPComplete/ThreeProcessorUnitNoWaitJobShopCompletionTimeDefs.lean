@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+
+/-!
 # THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME: definitions
+
+INSTANCE: `m = 3` processors, a set `J` of jobs, each job `j ∈ J` consisting of an ordered
+collection of tasks `t_k[j]`, `1 ≤ k ≤ n_j`, each of length `l(t) = 1` and with a processor
+`p(t) ∈ {1, 2, 3}`, where `p(t_k[j]) ≠ p(t_{k+1}[j])`, and a bound `K ∈ ℤ⁺`. QUESTION: is there a
+job-shop schedule for `J` in which every task of a job starts exactly when the previous task of
+that job finishes (no wait), and whose total completion time `∑_{j ∈ J} C_j` is at most `K`,
+`C_j` being the time the last task of `j` finishes?
+
+This is `J3|pᵢⱼ = 1; no-wait|∑ Cᵢ`: JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) with
+`m = 3`, unit task lengths, the no-wait condition, and the deadline replaced by a bound `K` on the
+total completion time (Sriskandarajah and Ladet's `n/3/J, no-wait, pᵢⱼ = 1/F`, `F` the total
+flow time, which with all jobs available at time `0` is `∑ Cᵢ`). The instance type
+`JobShopScheduling.JobShopSchedulingInstance`, `JobShopScheduling.WellFormed` (which includes
+`n_j ≥ 1`), the tasks and their lengths and processors are the parent's; the last component of
+the instance is the bound `K ∈ ℤ⁺` in place of the deadline `D ∈ ℤ⁺`. The schedule conditions
+are the parent's (one-to-one start times on each processor, one task at a time on each
+processor), the parent's job-order condition `σ(t_{k+1}[j]) ≥ σ(t_k[j]) + l(t_k[j])` strengthened
+to equality (no wait), and the parent's deadline condition replaced by the bound on `∑ C_j`,
+where `C j` is pinned to the finishing time of the last task of `j` (every job has a task,
+`n_j ≥ 1`). Unit lengths are a well-formedness condition. Task positions are numbered from `0`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 C. Sriskandarajah and P. Ladet, "Some no-wait shops scheduling problems: complexity aspect",
@@ -20,12 +51,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS18] JOB-SHOP SCHEDULING (the
 parent problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 

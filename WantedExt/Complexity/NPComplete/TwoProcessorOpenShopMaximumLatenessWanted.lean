@@ -29,9 +29,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorOpenShopMaximumLateness
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopMaximumLateness
 
-open TwoProcessorFlowShopMaximumLateness
-  (TwoProcessorFlowShopMaximumLatenessInstance Job time₁ time₂ dueDate WellFormed)
-
 /-!
 # OPEN SHOP O2||Lmax is NP-complete
 

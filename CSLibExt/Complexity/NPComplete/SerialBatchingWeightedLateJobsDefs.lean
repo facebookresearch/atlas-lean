@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.SerialBatchingWeightedCompletionDefs
+
+/-!
 # SERIAL-BATCHING WEIGHTED NUMBER OF LATE JOBS (1|s-batch|Σw_iU_i): definitions
+
+INSTANCE: jobs `1, …, n` with processing times `p_j`, due dates `d_j` and weights `w_j` (natural
+numbers), a positive setup time `s`, and a bound `K`.
+QUESTION: is there a serial-batching schedule on one machine in which the total weight of the
+late jobs, the jobs `j` with `C_j > d_j`, is at most `K`, where `C_j` is the completion time of
+job `j`?
+
+Serial batching is as in `SerialBatchingWeightedCompletionWanted` (`1|s-batch|∑ w_i C_i`): the
+jobs are partitioned into batches processed one after another; the setup time `s` precedes
+every batch; the jobs of a batch are processed consecutively and all complete when the batch
+completes. The instance is that module's instance (setup time `s`, pairs `(p_j, w_j)`, bound
+`K`) together with the list of due dates, one per job; its batch schedules `IsBatchSchedule`,
+job completion times `completion`, weights `weight` and well-formedness (`s > 0`) are reused.
+
+Brucker and Kovalyov (1996) study exactly this problem and state that it "is NP-hard even if
+all due dates are equal"; Brucker and Knust's classification (class `bat_s`) lists it as
+minimal NP-hard in the ordinary sense, citing Brucker and Kovalyov (1996) and Karp (1972), whose
+SEQUENCING problem is `1||∑ w_j U_j`. Numbers are in binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and M. Y. Kovalyov, "Single machine batch scheduling to minimize the weighted number
@@ -16,12 +45,6 @@ doi:10.1007/BF01303431;
 R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Computer
 Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.SerialBatchingWeightedCompletionDefs
 
 @[expose] public section
 

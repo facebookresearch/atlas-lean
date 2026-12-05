@@ -6,9 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
+
+/-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness (`P2;S1|s_i=1|Lmax`):
 definitions
+
+INSTANCE: `m = 2` identical parallel machines, each processing at most one job at a time; jobs
+`1, …, n` (`n ≥ 1`), job `i` with a processing time `p_i ∈ ℤ₀⁺` and a due date `d_i ∈ ℤ₀⁺`; and
+an integer bound `K`. Each job is processed on one machine, without interruption. Immediately
+before its processing, job `i` must be loaded (set up) on its machine, which takes the setup time
+`s_i = 1`; during the setup both the machine and the server are occupied, and all setups are
+done by a single server, which handles at most one job at a time. QUESTION: is there a feasible
+schedule whose maximum lateness `max_i (C_i - d_i)` is at most `K`, where `C_i` is the
+completion time of job `i`?
+
+This is `P2;S1|s_i=1|L_max` in the notation of Hall et al. and the Brucker-Knust
+classification. Jobs are listed one per entry as `(p_i, d_i)`; jobs are `Fin n`. A schedule is a
+`SingleServerTwoMachinesEqualSetupMakespan.IsSingleServerSchedule` on two machines with setup
+time `1` for every job: job `j` is set up on machine `μ j` during `[t j, t j + 1)` and processed
+there until `C_j = t j + 1 + p_j`. Start times are natural numbers as in that module (rounding
+all start times down keeps a schedule feasible and increases no completion time). There is at
+least one job, since `max_i (C_i - d_i)` is undefined for an empty job set. The bound is an
+integer, encoded as a pair `(K⁺, K⁻)` representing `K⁺ - K⁻` as in `ZeroOneILPWanted`, and
+`C_j - d_j ≤ K⁺ - K⁻` is stated over `ℕ` as `C_j + K⁻ ≤ d_j + K⁺`. Nonnegative due dates lose no
+generality: replacing every `d_i` by `d_i + c` and `K` by `K - c` changes no answer. Membership
+in NP is the certificate argument: the machine and the setup start time (at most
+`max_j d_j + K⁺`) of every job, checked pairwise in polynomial time. Binary encoding of all
+numbers; the source proves NP-hardness in the strong sense, which this statement does not record.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 N. G. Hall, C. N. Potts and C. Sriskandarajah, "Parallel machine scheduling with a common
@@ -18,11 +51,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 class "Parallel machine problems with a single server" (`P2;S1|s_i=1|L_max`, minimal NP-hard
 in the strong sense, citing Hall et al. 2000).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
 
 @[expose] public section
 

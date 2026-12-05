@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # TWO-PROCESSOR TASKS, TOTAL COMPLETION TIME `P2|size_i|ΣC_i`: definitions
+
+INSTANCE: two identical processors, each executing at most one task at a time; `n` tasks, task
+`i` with a processing time `p_i ∈ ℤ₀⁺` and a size `size_i ∈ {1, 2}` (the task uses `size_i`
+processors, any of them, simultaneously during its whole uninterrupted processing); and a bound
+`K`. QUESTION: is there a schedule with total completion time `∑_i C_i ≤ K`, where `C_i` is the
+completion time of task `i`?
+
+Lee and Cai study two processors where some tasks are processed by one processor and the others
+by both processors simultaneously. They prove the total weighted completion time problem
+NP-hard in the strong sense and the unweighted problem `P2|size_i|ΣC_i` NP-hard; Jansen and
+Kahler record both results and that strong NP-hardness of the unweighted problem is open. The
+Brucker-Knust tables record `P2|size_i|ΣC_i` as minimal NP-hard, credited to Lee and Cai.
+
+Tasks are listed one per entry as `(p_i, size_i)`; tasks are `Fin n`. A schedule is given by
+start times, so `C_i = s_i + p_i`; processors are not named: start times admit an assignment of
+processors, each task keeping its processors throughout its processing, exactly when at every
+time the sizes of the running tasks sum to at most `2` (replacing each task by `size_i` copies
+of its interval gives an interval graph, whose chromatic number is its largest clique). Start
+times are natural numbers: rounding all start times down keeps the capacity (two tasks that do
+not overlap still do not, and pairwise overlapping intervals share a point) and does not
+increase the total completion time. Membership in NP is the certificate argument: in a
+yes-instance every start time is at most `K`, and the `n` start times are checked in polynomial
+time (the running set changes only at the `2n` start and completion times). Numbers use the
+binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 C.-Y. Lee and X. Cai, "Scheduling one and two-processor tasks on two parallel processors",
@@ -22,11 +56,6 @@ parallel identical machines", Lecture Notes in Computer Science, Springer, 192-2
 doi:10.1007/978-3-031-23101-8_13 (records that Lee and Cai proved `P2|size|ΣC_j` NP-hard and
 that its strong NP-hardness is open).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 

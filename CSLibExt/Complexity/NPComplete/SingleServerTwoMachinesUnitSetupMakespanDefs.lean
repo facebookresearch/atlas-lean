@@ -6,9 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
+
+/-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, makespan (`P2;S1|s_i=1|Cmax`):
 definitions
+
+INSTANCE: `m = 2` identical parallel machines, each processing at most one job at a time; jobs
+`1, …, n`, job `i` with a processing time `p_i ∈ ℤ₀⁺`; and a bound `K`. Each job is processed on
+one machine, without interruption. Immediately before its processing, job `i` must be loaded
+(set up) on its machine, which takes the setup time `s_i = 1`; during the setup both the machine
+and the server are occupied, and all setups are done by a single server, which handles at most
+one job at a time. QUESTION: is there a feasible schedule whose makespan `max_i C_i` is at most
+`K`, where `C_i` is the completion time of job `i`?
+
+This is `P2;S1|s_i=1|C_max` in the notation of Kravchenko and Werner, Hall et al. and the
+Brucker-Knust classification, the restriction of `P2;S1|s_i=s|C_max`
+(`SingleServerTwoMachinesEqualSetupMakespanWanted`) to the setup time `s = 1`. The instance
+`(s, p, K)` (jobs listed one per entry by their processing times), the parent well-formedness
+condition and the question (a `SingleServerTwoMachinesEqualSetupMakespan.IsSingleServerSchedule`
+on two machines completing every job by `K`) are that module's; the restriction `s = 1` is added
+to `WellFormed`. Binary encoding of all numbers: Kravchenko and Werner prove NP-hardness and
+give a pseudo-polynomial algorithm, so the problem is NP-complete in the ordinary sense.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. A. Kravchenko and F. Werner, "Parallel machine scheduling problems with a single server",
@@ -20,11 +47,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 class "Parallel machine problems with a single server" (`P2;S1|s_i=1|C_max`, NP-hard and
 maximal pseudo-polynomially solvable, citing Hall et al. 2000 and Kravchenko and Werner 1997).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanDefs
 
 @[expose] public section
 
