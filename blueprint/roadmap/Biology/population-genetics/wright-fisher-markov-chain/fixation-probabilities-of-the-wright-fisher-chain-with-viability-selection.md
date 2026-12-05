@@ -14,9 +14,10 @@ where $\bar w = p^2w_{AA} + 2p(1 - p)w_{Aa} + (1 - p)^2w_{aa}$ and $0^0 = 1$. Th
 $j = 2n_1 + n_2$, so that the probability of $j$ copies in the next generation, given $i$ copies in the present
 one, is
 
-$$P(j \mid i) = \sum_{k = \max(0,\, j - N)}^{\lfloor j/2 \rfloor} P_i(k,\ j - 2k,\ N - j + k), \qquad 0 \le i, j \le 2N.$$
+$$P(j \mid i) = \sum_{k = 0}^{j/2} P_i(k,\ j - 2k,\ N - j + k), \qquad 0 \le i, j \le 2N,$$
 
-The matrix with entries $P(j \mid i)$ in row $i$ and column $j$ is a
+where $k$ runs over the integers from $0$ to $j/2$, and a term with a negative argument, which no choice of $N$
+adults gives, is $0$ (a reading the page adds). The matrix with entries $P(j \mid i)$ in row $i$ and column $j$ is a
 [stochastic matrix](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
 on $\{0, 1, \dots, 2N\}$, the transition matrix of a
 [Markov chain](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md) for the number of
@@ -35,17 +36,30 @@ $x_0 = 0$ and $x_{2N} = 1$, have exactly one solution, $x_i = u_i$.
 - [Stochastic matrix](../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
 - [Finite-state Markov chain with a given transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
 
+## Proof depends on
+
+- [Geometric tail and finite mean of the absorption time](../../../Probability/markov-chains/finite-markov-chains/geometric-tail-of-the-absorption-time.md)
+- [Dirichlet equation for absorption probabilities](../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md)
+
 ## Proof sketch
 
-Derived here, except where Grinstead and Snell are cited. By the derived facts in the expansion below, every
-state $0 < i < 2N$ moves to the absorbing state $2N$ in one step with positive probability, so the chain is an
-absorbing chain (Grinstead and Snell, Definition 11.1), and the states $0 < i < 2N$ are its transient states.
-Write $Q$ for the restriction of the matrix to them and $r_i = P(2N \mid i)$. The absorption probabilities in $2N$
-are $(I - Q)^{-1}r$ (Theorem 11.6), where $I - Q$ is invertible (Theorem 11.4); so they satisfy
-$u = Qu + r$, which, with $u_0 = 0$ and $u_{2N} = 1$, is the system of the statement at $0 < i < 2N$, and they
-are its only solution. Conditioning on the first generation gives the same equations (Exercise 34 of Section
-11.2). At $i = 0$ and $i = 2N$ the equations hold because those states are absorbing, and $u_0 = 0$,
-$u_{2N} = 1$ because the chain started at an absorbing state stays there.
+Derived here, except where Grinstead and Snell or the linked pages are cited. Let $Z = \{0, 2N\}$, the set
+called $A$ on the linked pages; it is closed because both of its states are absorbing. Let
+$T$ be the first time at which the chain is in $Z$. By the derived facts in the expansion below, every state
+$0 < i < 2N$ moves to $2N$ in one step with positive probability, so $T$ is finite with positive probability
+from every state outside $Z$, and hence almost surely from every state, by the page "Geometric tail and finite
+mean of the absorption time". Since both states of $Z$ are absorbing, the allele $A$ is eventually fixed exactly
+when $X_T = 2N$, so $u_i$ is the probability that the first state visited in $Z$ is $2N$. With $B = \{2N\}$, the
+page "Dirichlet equation for absorption probabilities" gives that $u$ is the
+unique function on $\{0, 1, \dots, 2N\}$ with $u_i = \sum_j P(j \mid i)\,u_j$ for $0 < i < 2N$, $u_0 = 0$ and
+$u_{2N} = 1$, which is the uniqueness of the statement. At $i = 0$ and $i = 2N$ the equations hold because those
+states are absorbing.
+
+Grinstead and Snell give the same for absorbing chains (Definition 11.1), whose transient states here are
+$0 < i < 2N$: with $Q$ the restriction of the matrix to them and $r_i = P(2N \mid i)$, the absorption
+probabilities in $2N$ are $(I - Q)^{-1}r$ (Theorem 11.6), where $I - Q$ is invertible (Theorem 11.4), so they
+are the only solution of $u = Qu + r$; conditioning on the first generation gives the same equations
+(Exercise 34 of Section 11.2).
 
 ## Remarks
 
@@ -77,6 +91,8 @@ The following are derived here, not stated in the sources.
   exactly one $j$, namely $j = 2n_1 + n_2$, and the three post-selection genotype frequencies sum to $1$, so the
   multinomial theorem applies. For $i = 0$ the post-selection frequencies are $(0, 0, 1)$, so $n_3 = N$ and
   $j = 0$; for $i = 2N$ they are $(1, 0, 0)$, so $j = 2N$.
+- In (VII-72) the terms with $k < j - N$ have a negative third argument, so the sum runs over
+  $\max(0, j - N) \le k \le \lfloor j/2 \rfloor$.
 - (VII-71) needs $\bar w > 0$, which at $i = 0$ and $i = 2N$ means $w_{aa} > 0$ and $w_{AA} > 0$; for
   $0 < i < 2N$, $\bar w \ge p^2w_{AA} > 0$. In the source's example with $w_{AA} = w_{aa} = 0$, $\bar w = 0$ at
   $i = 0$ and $i = 2N$.
