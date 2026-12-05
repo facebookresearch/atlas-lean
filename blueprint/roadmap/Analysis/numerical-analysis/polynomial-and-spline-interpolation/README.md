@@ -5,6 +5,8 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 ## Divided differences
 
 - [Divided differences](divided-differences.md)
+- [Zeroth divided difference](divided-differences-zero.md)
+- [First divided difference](divided-differences-one.md)
 - [Explicit formula for divided differences](explicit-formula-for-divided-differences.md)
 - [Coefficient of index m − 1 of a polynomial of degree below m from its values at m distinct nodes](coefficient-of-a-polynomial-from-its-values.md): the Mathlib identity behind the explicit formula
 - [Newton form of the interpolating polynomial](newton-form-of-the-interpolating-polynomial.md)
@@ -26,6 +28,14 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 - [Natural cubic spline](natural-cubic-spline.md)
 - [Existence and uniqueness of the natural cubic spline](existence-and-uniqueness-of-the-natural-cubic-spline.md)
 - [The natural cubic spline minimizes curvature](minimal-curvature-of-the-natural-cubic-spline.md)
+
+## Recursion for divided differences
+
+- [Divided Difference Table](divided-difference-table.md)
+
+## Natural cubic splines
+
+- [Piecewise criterion for a natural cubic spline](is-natural-cubic-spline-iff.md)
 
 ## Related topics
 

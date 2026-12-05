@@ -22,6 +22,7 @@ unbounded capacity; J. K. Lenstra and A. H. G. Rinnooy Kan, Networks 6 (1976), 2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -56,11 +57,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), the edge list (an entry `(u, v, c, d)` is
@@ -110,12 +109,18 @@ noncomputable def capacitatedArcRoutingDec :
   | some i => decide (WellFormed i ∧ CapacitatedArcRoutingFeasible i)
   | none => false
 
-/-- **CAPACITATED ARC ROUTING is NP-complete.** Source: Golden and Wong (1981); van Bevern,
-Hartung, Nichterlein, and Sorge (2014); Garey and Johnson (1979), [ND27] (special case). -/
-public theorem_wanted capacitatedArcRouting_npComplete :
-    capacitatedArcRoutingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L capacitatedArcRoutingDec
+/-- **CAPACITATED ARC ROUTING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted capacitatedArcRouting_mem_NP :
+    capacitatedArcRoutingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CAPACITATED ARC ROUTING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Golden and Wong (1981); van Bevern, Hartung, Nichterlein,
+and Sorge (2014); Garey and Johnson (1979), [ND27] (special case). -/
+public theorem_wanted satDec_polyManyOneRed_capacitatedArcRouting :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec capacitatedArcRoutingDec
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedArcRouting

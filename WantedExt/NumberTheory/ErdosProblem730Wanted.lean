@@ -31,7 +31,7 @@ def conjecture : Prop :=
         (p ∣ Nat.choose (2 * nm.1) nm.1 ↔ p ∣ Nat.choose (2 * nm.2) nm.2) }
 
 /--
-Resolved true: Resolved true: erdosproblems.com/730 records the problem as solved by a proof
+Resolved true: erdosproblems.com/730 records the problem as solved by a proof
 generated with GPT Pro (prompted by L. Price) and accepted by the site: for all x there are >>
 x^{1/2} values n <= x with C(2n,n) and C(2n+2,n+1) having the same prime divisors, so infinitely
 many pairs (n, n+1) exist. Source: T. F. Bloom, Erdős Problem #730, erdosproblems.com (live

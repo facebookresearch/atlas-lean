@@ -98,6 +98,21 @@ theorem vars_gen_subset_ftv (Γ : Ctx B) (τ : Ty B) : (gen Γ τ).vars ⊆ Γ.f
   rw [vars_gen, Finset.mem_filter] at hz
   exact hz.2
 
+/-- If every free type variable of the scheme $\sigma$ and every free type variable of $\Gamma$ is
+below $n$, then every free type variable of the context $(x : \sigma) :: \Gamma$ is below $n$. -/
+private theorem Ctx.ftv_cons_below {x : String} {σ : Scheme B} {Γ : Ctx B} {n : ℕ}
+    (hσ : ∀ z ∈ σ.vars, z < n) (hΓ : ∀ z ∈ Γ.ftv, z < n) :
+    ∀ z ∈ Ctx.ftv ((x, σ) :: Γ), z < n :=
+  fun z hz ↦ Finset.forall_mem_union.mpr ⟨hσ, hΓ⟩ z (Ctx.ftv_cons_subset x σ Γ hz)
+
+/-- If every free type variable of $\Gamma$ is below $n$, then every free type variable of the
+context $(x : n) :: \Gamma$, binding $x$ to the type variable $n$, is below $n + 1$. -/
+private theorem Ctx.ftv_cons_var_below {x : String} {Γ : Ctx B} {n : ℕ}
+    (hΓ : ∀ z ∈ Γ.ftv, z < n) : ∀ z ∈ Ctx.ftv ((x, toScheme (Term.var n)) :: Γ), z < n + 1 := by
+  refine Ctx.ftv_cons_below (fun z hz ↦ ?_) (fun z hz ↦ lt_of_lt_of_le (hΓ z hz) (Nat.le_succ _))
+  simp only [vars_toScheme, Term.vars, Finset.mem_singleton] at hz
+  omega
+
 variable [DecidableEq B]
 
 /-! ### Freshness invariants of W -/
@@ -132,13 +147,7 @@ theorem W_fresh {e : Expr} :
     obtain ⟨⟨s₀, τ₀, n₀⟩, h₀, he⟩ := Option.map_eq_some_iff.mp h
     simp only [Prod.mk.injEq] at he
     obtain ⟨rfl, rfl, rfl⟩ := he
-    have hΓ' : ∀ z ∈ Ctx.ftv ((x, toScheme (Term.var n)) :: Γ), z < n + 1 := by
-      intro z hz
-      rcases Finset.mem_union.mp (Ctx.ftv_cons_subset _ _ _ hz) with hz | hz
-      · simp only [vars_toScheme, Term.vars, Finset.mem_singleton] at hz
-        omega
-      · exact lt_of_lt_of_le (hΓ z hz) (Nat.le_succ _)
-    obtain ⟨hle, hτ, hs⟩ := ih hΓ' h₀
+    obtain ⟨hle, hτ, hs⟩ := ih (Ctx.ftv_cons_var_below hΓ) h₀
     refine ⟨by omega, fun z hz ↦ ?_, fun y hy ↦ hs y (by omega)⟩
     simp only [Term.vars, Finset.mem_union, subst_var] at hz
     rcases hz with hz | hz
@@ -182,11 +191,8 @@ theorem W_fresh {e : Expr} :
     obtain ⟨rfl, rfl, rfl⟩ := he
     obtain ⟨hle₁, hτ₁, hs₁⟩ := ih₁ hΓ h₁
     have hΓ₁ := Ctx.ftv_subst_below hΓ hs₁
-    have hΓ' : ∀ z ∈ Ctx.ftv ((x, gen (Γ.subst s₁) τ₁) :: Γ.subst s₁), z < n₁ := by
-      intro z hz
-      rcases Finset.mem_union.mp (Ctx.ftv_cons_subset _ _ _ hz) with hz | hz
-      · exact hΓ₁ z (vars_gen_subset_ftv _ _ hz)
-      · exact hΓ₁ z hz
+    have hΓ' : ∀ z ∈ Ctx.ftv ((x, gen (Γ.subst s₁) τ₁) :: Γ.subst s₁), z < n₁ :=
+      Ctx.ftv_cons_below (fun z hz ↦ hΓ₁ z (vars_gen_subset_ftv _ _ hz)) hΓ₁
     obtain ⟨hle₂, hτ₂, hs₂⟩ := ih₂ hΓ' h₂
     exact ⟨by omega, hτ₂, fun y hy ↦ (hs₁ y hy).subst hs₂⟩
 
@@ -274,12 +280,6 @@ theorem W_complete {e : Expr} :
     intro Γ n u τ' hΓ h
     obtain ⟨τ₁', τ₂', rfl, hb⟩ := hasType_lam_iff.mp h
     let u' : Subst B := fun z ↦ if z = n then τ₁' else u z
-    have hΓ' : ∀ z ∈ Ctx.ftv ((x, toScheme (Term.var n)) :: Γ), z < n + 1 := by
-      intro z hz
-      rcases Finset.mem_union.mp (Ctx.ftv_cons_subset _ _ _ hz) with hz | hz
-      · simp only [vars_toScheme, Term.vars, Finset.mem_singleton] at hz
-        omega
-      · exact lt_of_lt_of_le (hΓ z hz) (Nat.le_succ _)
     have hctx : HasType (Ctx.subst u' ((x, toScheme (Term.var n)) :: Γ)) e τ₂' := by
       show HasType ((x, (toScheme (Term.var n)).substTy u') :: Γ.subst u') e τ₂'
       rw [← toScheme_subst, subst_var]
@@ -288,7 +288,7 @@ theorem W_complete {e : Expr} :
       refine hb.mono ((Ctx.MoreGeneral.of_lookup_eq fun y ↦ ?_).cons x
         (Scheme.MoreGeneral.refl _))
       exact Ctx.lookup_subst_congr (fun z hz ↦ by simp [u', show z ≠ n from (hΓ z hz).ne]) y
-    obtain ⟨s, τ, n', r, hW, hsr, hτ⟩ := ih hΓ' hctx
+    obtain ⟨s, τ, n', r, hW, hsr, hτ⟩ := ih (Ctx.ftv_cons_var_below hΓ) hctx
     refine ⟨s, node ((Term.var n).subst s) τ, n', r, by rw [W, hW]; rfl, fun y hy ↦ ?_, ?_⟩
     · have := hsr y (by omega)
       simpa [u', hy.ne] using this
@@ -334,11 +334,8 @@ theorem W_complete {e : Expr} :
     obtain ⟨s₁, τ₁, n₁, r₁, hW₁, hsr₁, hτ₁⟩ := ih₁ hΓ h₁
     obtain ⟨hle₁, hτ₁b, hs₁b⟩ := W_fresh hΓ hW₁
     have hΓ₁ := Ctx.ftv_subst_below hΓ hs₁b
-    have hΓ' : ∀ z ∈ Ctx.ftv ((x, gen (Γ.subst s₁) τ₁) :: Γ.subst s₁), z < n₁ := by
-      intro z hz
-      rcases Finset.mem_union.mp (Ctx.ftv_cons_subset _ _ _ hz) with hz | hz
-      · exact hΓ₁ z (vars_gen_subset_ftv _ _ hz)
-      · exact hΓ₁ z hz
+    have hΓ' : ∀ z ∈ Ctx.ftv ((x, gen (Γ.subst s₁) τ₁) :: Γ.subst s₁), z < n₁ :=
+      Ctx.ftv_cons_below (fun z hz ↦ hΓ₁ z (vars_gen_subset_ftv _ _ hz)) hΓ₁
     have hagree := Ctx.lookup_subst_eq_of_agree hΓ hsr₁
     have h₂' : HasType (Ctx.subst r₁ ((x, gen (Γ.subst s₁) τ₁) :: Γ.subst s₁)) e₂ τ' := by
       show HasType ((x, (gen (Γ.subst s₁) τ₁).substTy r₁) :: (Γ.subst s₁).subst r₁) e₂ τ'

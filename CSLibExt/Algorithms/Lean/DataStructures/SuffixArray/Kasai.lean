@@ -181,7 +181,7 @@ private theorem resets_le_one {n : ℕ} {sa : List ℕ} (hsa : sa.Perm (List.ran
   rw [hrep, List.nodup_replicate] at hnodup
   exact hnodup
 
-/-- **Kasai's algorithm runs in linear time.** Let $\alpha$ be a type with decidable equality,
+/-- **Kasai's algorithm has cost at most $4n$.** Let $\alpha$ be a type with decidable equality,
 $s$ a list of length $n$ over $\alpha$, and $sa$ any permutation of $0, 1, \dots, n - 1$ (for a
 linearly ordered $\alpha$, the suffix array of $s$ is one). Then Kasai's algorithm on $s$ and $sa$
 has cost at most $4n$, where the cost counts one unit for each position visited and one unit for

@@ -21,13 +21,15 @@ import Mathlib.Tactic.Primality
 We prove that the discriminants of the truncated logarithmic polynomials of degrees
 `3 * q`, `5 * q`, and `7 * q` are nonsquares for every prime `q`. For $q$ prime, $m<q$
 and $mq$ odd, nonvanishing of the reduced resultant also rules out a square discriminant
-in degree $mq$.
+in degree $mq$. Equation (6), `discr_truncatedLog_mul_lcm`, gives the discriminant in terms of
+the resultant product for $n>0$. For even $n$ and a prime $p$ with $p<n<2p$,
+`not_isSquare_discr_truncatedLog_of_even` rules out a rational square discriminant.
 
 ## References
 
 * John Cullinan and Rylan Gajek-Leonard, *On the Discriminants of Truncated Logarithmic
-  Polynomials*, INTEGERS 25 (2025), Article A39, pp. 1–12, Section 1, Equation (5),
-  Proposition 2, and the modular reductions in the proofs of Theorems 4 and 5.
+  Polynomials*, INTEGERS 25 (2025), Article A39, pp. 1–12, Section 1, Equations (5)–(6),
+  Propositions 1–2, and the modular reductions in the proofs of Theorems 4 and 5.
 -/
 
 namespace MetaMathlibExt
@@ -110,6 +112,25 @@ Logarithmic Polynomials*, INTEGERS 25 (2025), Article A39, Equation (5). -/
 public noncomputable def truncatedLogResultantProduct (n : ℕ) : ℤ :=
   resultant (∑ k ∈ Finset.range n, (X : ℤ[X]) ^ k) (scaledTruncatedLogPolynomial n)
 
+/-- **Coefficients of a truncated logarithmic polynomial.** For natural numbers $n,j$, the
+coefficient of $X^j$ in $F_n$ is $1$ at $j=0$, $1/j$ for $1≤j≤n$, and $0$ for $j>n$. -/
+public lemma coeff_truncatedLogPolynomial (n j : ℕ) :
+    (truncatedLogPolynomial n).coeff j =
+      if j = 0 then 1 else if j ≤ n then (j : ℚ)⁻¹ else 0 := by
+  classical
+  by_cases h0 : j = 0
+  · subst j
+    simp [truncatedLogPolynomial, coeff_X_pow, mul_ite, Finset.mem_Icc]
+  · have hj : 1 ≤ j := by omega
+    simp only [truncatedLogPolynomial, coeff_add, coeff_one, h0, ↓reduceIte, zero_add,
+      finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_Icc, hj, true_and]
+
+/-- **Nonvanishing of the truncated-log least common multiple.** For every natural number $n$,
+the least common multiple of the integers from $1$ through $n$ is nonzero. -/
+public lemma truncatedLogLcm_ne_zero (n : ℕ) : truncatedLogLcm n ≠ 0 :=
+  Nat.lcmUpto_ne_zero n
+
 namespace not_isSquare_discr_truncatedLog_three_five_seven_mul
 
 private noncomputable def geomPoly {R : Type*} [Semiring R] (n : ℕ) : R[X] :=
@@ -127,36 +148,21 @@ private lemma geomPoly_degree {R : Type*} [Semiring R] [Nontrivial R] {n : ℕ} 
       simp [geomPoly_coeff, show ¬j < n by omega]
   · simp [geomPoly_coeff, show n - 1 < n by omega]
 
-private lemma trunc_coeff (n j : ℕ) :
-    (truncatedLogPolynomial n).coeff j =
-      if j = 0 then 1 else if j ≤ n then (j : ℚ)⁻¹ else 0 := by
-  classical
-  by_cases h0 : j = 0
-  · subst j
-    simp [truncatedLogPolynomial, coeff_X_pow, mul_ite, Finset.mem_Icc]
-  · have hj : 1 ≤ j := by omega
-    simp only [truncatedLogPolynomial, coeff_add, coeff_one, h0, ↓reduceIte, zero_add,
-      finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq, Finset.mem_Icc, hj, true_and]
-
 private lemma trunc_degree {n : ℕ} (hn : 0 < n) :
     (truncatedLogPolynomial n).natDegree = n := by
   apply natDegree_eq_of_le_of_coeff_ne_zero
   · exact natDegree_le_iff_coeff_eq_zero.mpr fun j hj => by
-      simp [trunc_coeff, show j ≠ 0 by omega, hj.not_ge]
-  · simp [trunc_coeff, hn.ne']
+      simp [coeff_truncatedLogPolynomial, show j ≠ 0 by omega, hj.not_ge]
+  · simp [coeff_truncatedLogPolynomial, hn.ne']
 
 private lemma trunc_derivative (n : ℕ) : (truncatedLogPolynomial n).derivative = geomPoly n := by
   ext j
-  rw [coeff_derivative, trunc_coeff, geomPoly_coeff]
+  rw [coeff_derivative, coeff_truncatedLogPolynomial, geomPoly_coeff]
   have hj : (j + 1 : ℕ) ≠ 0 := by omega
   simp only [hj, ↓reduceIte]
   by_cases h : j < n
   · simp [h, Nat.succ_le_of_lt h, show (j : ℚ) + 1 ≠ 0 by positivity]
   · simp [h, show ¬j + 1 ≤ n by omega]
-
-private lemma lcm_ne_zero (n : ℕ) : truncatedLogLcm n ≠ 0 :=
-  Nat.lcmUpto_ne_zero n
 
 private lemma geomPoly_map {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (n : ℕ) :
     (geomPoly n).map f = geomPoly n := by
@@ -167,18 +173,25 @@ private lemma scaled_degree {n : ℕ} (hn : 0 < n) :
   have hinj : Function.Injective (Int.castRingHom ℚ) := Int.cast_injective
   rw [← natDegree_map_eq_of_injective hinj,
     map_scaledTruncatedLogPolynomial, natDegree_C_mul, trunc_degree hn]
-  exact_mod_cast lcm_ne_zero n
+  exact_mod_cast truncatedLogLcm_ne_zero n
 
 private noncomputable def signedProduct (n : ℕ) : ℤ :=
   (-1) ^ (n * (n - 1) / 2) * n * truncatedLogResultantProduct n
 
-private lemma discr_mul_lcm {n : ℕ} (hn : 0 < n) :
+end not_isSquare_discr_truncatedLog_three_five_seven_mul
+
+open not_isSquare_discr_truncatedLog_three_five_seven_mul in
+/-- **Discriminant in terms of the truncated-log resultant.** For $n>0$, multiplying the
+rational discriminant of $F_n$ by $L_n^{n-1}$ gives $(-1)^{n(n-1)/2}n\mathcal{P}_n$,
+where $L_n$ is the least common multiple of $1,\dots,n$ and $\mathcal{P}_n$ is the
+resultant product. -/
+public lemma discr_truncatedLog_mul_lcm {n : ℕ} (hn : 0 < n) :
     (truncatedLogPolynomial n).discr * (truncatedLogLcm n : ℚ) ^ (n - 1) =
-      (signedProduct n : ℚ) := by
+      (-1 : ℚ) ^ (n * (n - 1) / 2) * (n : ℚ) * (truncatedLogResultantProduct n : ℚ) := by
   have hd : 0 < (truncatedLogPolynomial n).natDegree := by rwa [trunc_degree hn]
   have hres := resultant_deriv (natDegree_pos_iff_degree_pos.mp hd)
   rw [resultant_comm, trunc_derivative, leadingCoeff, trunc_degree hn,
-    trunc_coeff, ite_eq_right hn.ne', ite_eq_left le_rfl] at hres
+    coeff_truncatedLogPolynomial, ite_eq_right hn.ne', ite_eq_left le_rfl] at hres
   have hpar : Even (n * (n - 1)) := by
     obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' n
     · exact hk ▸ Even.mul_right (even_two_mul k) _
@@ -193,8 +206,7 @@ private lemma discr_mul_lcm {n : ℕ} (hn : 0 < n) :
     rw [geomPoly_degree hn, scaled_degree hn]
     change Int.castRingHom ℚ (resultant _ _ _ _) = _
     rw [← resultant_map_map, geomPoly_map, map_scaledTruncatedLogPolynomial, resultant_C_mul_right]
-  rw [signedProduct, Int.cast_mul, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
-    Int.cast_natCast, hprod, hres]
+  rw [hprod, hres]
   have hs : (-1 : ℚ) ^ (n * (n - 1) / 2) * (-1) ^ (n * (n - 1) / 2) = 1 := by
     rw [← mul_pow]; simp
   have hnQ : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -207,11 +219,16 @@ private lemma discr_mul_lcm {n : ℕ} (hn : 0 < n) :
             ((truncatedLogPolynomial n).discr * (truncatedLogLcm n : ℚ) ^ (n - 1)) := by ring
         _ = _ := by simp [hs, hnQ]
 
+namespace not_isSquare_discr_truncatedLog_three_five_seven_mul
+
 private lemma square_signedProduct {n : ℕ} (hn : Odd n)
     (h : IsSquare (truncatedLogPolynomial n).discr) : IsSquare (signedProduct n) := by
   obtain ⟨k, hk⟩ := hn
   have he : n - 1 = k + k := by omega
-  rw [← Rat.isSquare_intCast_iff, ← discr_mul_lcm (by omega), he, pow_add]
+  rw [← Rat.isSquare_intCast_iff]
+  simp only [signedProduct, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
+    Int.cast_natCast]
+  rw [← discr_truncatedLog_mul_lcm (by omega), he, pow_add]
   exact h.mul ⟨_, rfl⟩
 
 private noncomputable def reducedPoly (p m : ℕ) (withConstant : Bool) : (ZMod p)[X] :=
@@ -249,7 +266,7 @@ private lemma lcm_quotient_ne_zero {p e n : ℕ} [Fact p.Prime]
   have hd : p ^ e ∣ truncatedLogLcm n := lcm_dvd hdpos hlo
   have hn : n ≠ 0 := (hdpos.trans_le hlo).ne' 
   rw [ne_eq, ZMod.natCast_eq_zero_iff, Nat.dvd_div_iff_mul_dvd hd, ← pow_succ,
-    hp.pow_dvd_iff_le_factorization (lcm_ne_zero n)]
+    hp.pow_dvd_iff_le_factorization (truncatedLogLcm_ne_zero n)]
   change ¬e + 1 ≤ (Nat.lcmUpto n).factorization p
   rw [Nat.factorization_lcmUpto n hp, (Nat.log_eq_iff (Or.inr ⟨hp.one_lt, hn⟩)).2 ⟨hlo, hhi⟩]
   omega
@@ -384,7 +401,10 @@ private lemma square_lcm_signedProduct {n : ℕ} (hn : 0 < n) (he : Even n)
     (h : IsSquare (truncatedLogPolynomial n).discr) :
     IsSquare ((truncatedLogLcm n : ℤ) * signedProduct n) := by
   obtain ⟨k, hk⟩ := he
-  rw [← Rat.isSquare_intCast_iff, Int.cast_mul, ← discr_mul_lcm hn, Int.cast_natCast]
+  rw [← Rat.isSquare_intCast_iff]
+  simp only [signedProduct, Int.cast_mul, Int.cast_pow, Int.cast_neg, Int.cast_one,
+    Int.cast_natCast]
+  rw [← discr_truncatedLog_mul_lcm hn]
   have hexp : (n - 1) + 1 = k + k := by omega
   have hpow : (truncatedLogLcm n : ℚ) *
       ((truncatedLogPolynomial n).discr * (truncatedLogLcm n : ℚ) ^ (n - 1)) =
@@ -477,11 +497,19 @@ private lemma nonsquare_of_odd_monomial {p e n : ℕ} [Fact p.Prime] (he : e ≠
   apply odd_mod_obstruction hodd hlo hhi
   rwa [reducedPoly_monomial he hlo hhalf, resultant_geom_X hn, heven.neg_one_pow, one_pow, mul_one]
 
-private lemma nonsquare_of_even_monomial {p n : ℕ} [Fact p.Prime] (he : Even n)
-    (hlo : p ≤ n) (hhalf : n < 2 * p) (hnp : (n : ZMod p) ≠ 0) :
-    ¬ IsSquare (truncatedLogPolynomial n).discr := by
+end not_isSquare_discr_truncatedLog_three_five_seven_mul
+
+open not_isSquare_discr_truncatedLog_three_five_seven_mul in
+/-- **Nonsquare discriminant in even degree from a prime in the upper half.** If $n$ is even
+and $p$ is a prime with $p<n<2p$, then the discriminant of $F_n$ is not a square in $\mathbb{Q}$. -/
+public lemma not_isSquare_discr_truncatedLog_of_even {p n : ℕ} (hp : p.Prime) (he : Even n)
+    (hlt : p < n) (hhalf : n < 2 * p) : ¬ IsSquare (truncatedLogPolynomial n).discr := by
   intro h
-  have hp : p.Prime := Fact.out
+  have : Fact p.Prime := ⟨hp⟩
+  have hnp : (n : ZMod p) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff, ← Nat.dvd_sub_iff_left hlt.le (dvd_refl p)]
+    exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
+  have hlo := hlt.le
   have hhi : n < p ^ (1 + 1) := by
     rw [show 1 + 1 = 2 by decide, pow_two]
     exact hhalf.trans_le (Nat.mul_le_mul_right _ hp.two_le)
@@ -502,6 +530,8 @@ private lemma nonsquare_of_even_monomial {p n : ℕ} [Fact p.Prime] (he : Even n
   apply not_square_prime_mul hz
   rw [← mul_assoc, ← hL]
   exact square_lcm_signedProduct (hp.pos.trans_le hlo) he h
+
+namespace not_isSquare_discr_truncatedLog_three_five_seven_mul
 
 private lemma not_square_of_euler {p : ℕ} [Fact p.Prime] {x : ZMod p}
     (hp : Odd p) (hx : x ^ ((p - 1) / 2) ≠ 0) (h1 : x ^ ((p - 1) / 2) ≠ 1) :
@@ -531,6 +561,26 @@ private lemma integralLog_map {p m : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp : m <
     Int.cast_natCast]
   simp [reducedPoly, mul_add]
 
+/-- Let `p` be prime and `0 < m < p` with `m * p` odd. If the resultant of
+`∑_{j < m p} X ^ j` and `∑_{j = 1}^{m} j⁻¹ X ^ j` is nonzero in `ZMod p`, then the
+discriminant of `F_{m p}` is not a square. -/
+private lemma nonsquare_of_reduced_resultant {p m : ℕ} [Fact p.Prime] (hm : 0 < m)
+    (hmp : m < p) (hodd : Odd (m * p))
+    (hr : resultant (geomPoly (m * p) : (ZMod p)[X]) (reducedPoly p m false) ≠ 0) :
+    ¬ IsSquare (truncatedLogPolynomial (m * p)).discr := by
+  have hp : p.Prime := Fact.out
+  have hlo : p ^ 1 ≤ m * p := by
+    simpa [pow_one] using Nat.mul_le_mul_right p hm
+  have hhi : m * p < p ^ (1 + 1) := by
+    simpa [pow_two] using Nat.mul_lt_mul_of_pos_right hmp hp.pos
+  have hmz : (m : ZMod p) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff]
+    exact fun h => hmp.not_ge (Nat.le_of_dvd hm h)
+  apply nonsquare_of_odd_mul hodd hmz
+  rw [mod_resultant hlo hhi, pow_one p, Nat.mul_div_cancel _ hp.pos]
+  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
+    (pow_ne_zero _ hr)
+
 -- The certificate tests the derivative roots modulo p all at once.
 private lemma nonsquare_of_bezout {p m k : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp : m < p)
     (hodd : Odd (m * p)) (hk : (k : ZMod p) ≠ 0)
@@ -538,10 +588,6 @@ private lemma nonsquare_of_bezout {p m k : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp
     ¬ IsSquare (truncatedLogPolynomial (m * p)).discr := by
   have hp : p.Prime := Fact.out
   have hn : 0 < m * p := Nat.mul_pos hm hp.pos
-  have hlo : p ^ 1 ≤ m * p := by
-    simpa [pow_one] using Nat.mul_le_mul_right p hm
-  have hhi : m * p < p ^ (1 + 1) := by
-    simpa [pow_two] using Nat.mul_lt_mul_of_pos_right hmp hp.pos
   let g := reducedPoly p m false
   have hG : IsCoprime ((X : (ZMod p)[X]) ^ m - 1) g := by
     have hc := congrArg (Polynomial.map (Int.castRingHom (ZMod p))) hab
@@ -565,13 +611,7 @@ private lemma nonsquare_of_bezout {p m k : ℕ} [Fact p.Prime] (hm : 0 < m) (hmp
   have hc := (hG.pow_left).of_isCoprime_of_dvd_left hdiv
   have hr : resultant (geomPoly (m * p) : (ZMod p)[X]) g ≠ 0 :=
     fun h => (resultant_eq_zero_iff.mp h).2 hc
-  have hmz : (m : ZMod p) ≠ 0 := by
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]
-    exact fun h => hmp.not_ge (Nat.le_of_dvd hm h)
-  apply nonsquare_of_odd_mul hodd hmz
-  rw [mod_resultant hlo hhi, pow_one p, Nat.mul_div_cancel _ hp.pos]
-  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
-    (pow_ne_zero _ hr)
+  exact nonsquare_of_reduced_resultant hm hmp hodd hr
 
 private lemma sum_Icc_eq_range {M : Type*} [AddCommMonoid M] (f : ℕ → M) (n : ℕ) :
     ∑ i ∈ Finset.Icc 1 n, f i = ∑ j ∈ Finset.range n, f (j + 1) := by
@@ -670,16 +710,16 @@ private lemma nonsquare_forty_nine : ¬ IsSquare (truncatedLogPolynomial 49).dis
   exact not_square_of_euler (by decide) (by decide) (by decide)
 
 private lemma nonsquare_six : ¬ IsSquare (truncatedLogPolynomial 6).discr := by
-  let _ : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact nonsquare_of_even_monomial (p := 5) (by decide) (by decide) (by decide) (by decide)
+  exact not_isSquare_discr_truncatedLog_of_even (p := 5)
+    (by norm_num) (by decide) (by decide) (by decide)
 
 private lemma nonsquare_ten : ¬ IsSquare (truncatedLogPolynomial 10).discr := by
-  let _ : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  exact nonsquare_of_even_monomial (p := 7) (by decide) (by decide) (by decide) (by decide)
+  exact not_isSquare_discr_truncatedLog_of_even (p := 7)
+    (by norm_num) (by decide) (by decide) (by decide)
 
 private lemma nonsquare_fourteen : ¬ IsSquare (truncatedLogPolynomial 14).discr := by
-  let _ : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  exact nonsquare_of_even_monomial (p := 11) (by decide) (by decide) (by decide) (by decide)
+  exact not_isSquare_discr_truncatedLog_of_even (p := 11)
+    (by norm_num) (by decide) (by decide) (by decide)
 
 private lemma nonsquare_fifteen : ¬ IsSquare (truncatedLogPolynomial 15).discr := by
   let _ : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -836,21 +876,9 @@ public lemma not_isSquare_discr_truncatedLog_mul_prime_of_resultant_ne_zero {m q
     ¬ IsSquare (truncatedLogPolynomial (m * q)).discr := by
   have : Fact q.Prime := ⟨hq⟩
   have hm : 1 ≤ m := Nat.one_le_iff_ne_zero.mpr fun h => by simp [h] at hodd
-  have hlo : q ^ 1 ≤ m * q := by
-    rw [pow_one]
-    exact Nat.le_mul_of_pos_left q hm
-  have hhi : m * q < q ^ (1 + 1) := by
-    rw [pow_two]
-    exact Nat.mul_lt_mul_of_pos_right hmq hq.pos
-  have hmz : (m : ZMod q) ≠ 0 := by
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]
-    exact fun h => hmq.not_ge (Nat.le_of_dvd hm h)
-  have hg : reducedPoly q m (1 == 0) = ∑ j ∈ Finset.Icc 1 m, C ((j : ZMod q)⁻¹) * X ^ j := by
+  have hg : reducedPoly q m false = ∑ j ∈ Finset.Icc 1 m, C ((j : ZMod q)⁻¹) * X ^ j := by
     simp [reducedPoly]
-  apply nonsquare_of_odd_mul hodd hmz
-  rw [mod_resultant hlo hhi, pow_one, Nat.mul_div_cancel _ hq.pos, hg]
-  exact mul_ne_zero (pow_ne_zero _ (by simpa using lcm_quotient_ne_zero hlo hhi))
-    (pow_ne_zero _ hres)
+  exact nonsquare_of_reduced_resultant hm hmq hodd (hg ▸ hres)
 
 /-- **Nonsquare discriminants of $F_{3q}$, $F_{5q}$ and $F_{7q}$.** Let
 $F_n(x) = 1 + x + x^2/2 + \cdots + x^n/n$ be the truncated logarithmic polynomial. For every

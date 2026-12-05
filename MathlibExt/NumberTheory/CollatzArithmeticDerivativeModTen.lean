@@ -17,13 +17,14 @@ If `p`, `q`, `r`, and `s` are primes satisfying `2 * (r + s) = p + q` and
 `2 * (r * s) = 3 * (p * q) + 1`, the two prime factors of each semiprime are congruent to
 `1` and `9` modulo `10`, in either order. The proof lifts the factor residues modulo `5` from
 `MetaMathlibExt.IsCompatibleSemiprimePair.mod_five` by observing that neither residue allows
-a factor to be the prime `2`.
+a factor to be the prime `2`. In particular, all four factors are odd (Lemma 9), since
+both possible residues modulo `10` are odd.
 
 ## References
 
 * Zachary P. Bradshaw, *On a Family of Solutions to Arithmetic Differential Equations
   Involving the Collatz Map*, *Journal of Integer Sequences* 28 (2025), Article 25.1.8,
-  pp. 1–21, Propositions 12 and 13 (p. 11), and Table 1 (p. 6).
+  pp. 1–21, Lemma 9 (pp. 9–10), Propositions 12 and 13 (p. 11), and Table 1 (p. 6).
   <https://cs.uwaterloo.ca/journals/JIS/VOL28/Bradshaw/bradshaw3.html>
 * The proof uses `IsCompatibleSemiprimePair.mod_five` from
   `MathlibExt.NumberTheory.CollatzArithmeticDerivativeModFive`. The concrete test follows
@@ -57,5 +58,19 @@ public theorem IsCompatibleSemiprimePair.mod_ten {p q r s : ℕ}
   obtain ⟨hpq, hrs⟩ := h.mod_five
   obtain ⟨hp, hq, hr, hs, -, -⟩ := h
   exact ⟨liftPair hp hq hpq, liftPair hr hs hrs⟩
+
+/-- **Compatible semiprimes have odd prime factors.** Let $p, q, r, s$ be primes with
+$2(r + s) = p + q$ and $2rs = 3pq + 1$, so that the semiprimes $pq$ and $rs$ are compatible.
+Then $p$, $q$, $r$ and $s$ are all odd.
+
+Source: Zachary P. Bradshaw, *On a Family of Solutions to Arithmetic Differential Equations
+Involving the Collatz Map*, Journal of Integer Sequences 28 (2025), Article 25.1.8, Lemma 9
+(`jis-2025-25.1.8-lem-9`). -/
+public theorem IsCompatibleSemiprimePair.odd {p q r s : ℕ}
+    (h : IsCompatibleSemiprimePair p q r s) :
+    Odd p ∧ Odd q ∧ Odd r ∧ Odd s := by
+  obtain ⟨hpq, hrs⟩ := h.mod_ten
+  simp only [Nat.odd_iff]
+  exact ⟨by omega, by omega, by omega, by omega⟩
 
 end MetaMathlibExt
