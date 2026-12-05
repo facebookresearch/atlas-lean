@@ -89,7 +89,7 @@ component at `U` is the unit of the lax monoidal functor `restrictScalarsAt φ U
 
 /-- The tensorator of the lax monoidal structure on restriction of scalars along `ringCatHom φ`;
 its component at `U` is the tensorator of the lax monoidal functor `restrictScalarsAt φ U`, which
-sends `m ⊗ₜ n` to `m ⊗ₜ n`. -/
+sends `m ⊗ₜ[S.obj U] n` to `m ⊗ₜ[R.obj U] n`. -/
 @[expose] public noncomputable def restrictScalarsμ
     (M N : PresheafOfModules.{u} (R ⋙ forget₂ _ _)) :
     (restrictScalars (ringCatHom φ)).obj M ⊗ (restrictScalars (ringCatHom φ)).obj N ⟶
