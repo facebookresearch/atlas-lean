@@ -14,6 +14,7 @@ import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Probability.MarkovChain.PermutationTupleKernel
@@ -22,15 +23,17 @@ import MathlibExt.Probability.MarkovMixing
 /-!
 # XOR lemma for statistical distance
 
-Let `p₀` and `p₁` be probability mass functions on a finite type with measurable singletons.
-At every point `x` of `Fin (n + 1) → α`, the masses of the two XOR laws `xorLaw p₀ p₁ n false`
-and `xorLaw p₀ p₁ n true`, as real numbers, differ by `2⁻ⁿ ∏ᵢ (p₀ (x i) - p₁ (x i))`. Summing
-absolute values, the total variation distance between their induced measures is the total
-variation distance between `p₀` and `p₁` raised to the power `n + 1`, the number of coordinates.
+Let `p₀` and `p₁` be probability mass functions on a finite type `α`. At every point `x` of
+`Fin (n + 1) → α`, the masses of the two XOR laws `xorLaw p₀ p₁ n false` and
+`xorLaw p₀ p₁ n true`, as real numbers, differ by `2⁻ⁿ ∏ᵢ (p₀ (x i) - p₁ (x i))`. When the
+singletons of `α` are measurable, summing absolute values shows that the total variation distance
+between the induced measures of the two XOR laws is the total variation distance between `p₀`
+and `p₁` raised to the power `n + 1`, the number of coordinates.
 
 ## Main results
 
-* `totalVariationDist_xorLaw`: the mass identity, and
+* `totalVariationDist_xorLaw`: for a finite type `α` with measurable singletons, the mass
+  identity and
   `totalVariationDist (xorLaw p₀ p₁ n false).toMeasure (xorLaw p₀ p₁ n true).toMeasure =
   totalVariationDist p₀.toMeasure p₁.toMeasure ^ (n + 1)`.
 
@@ -40,9 +43,10 @@ The product `∏ᵢ (-1) ^ bᵢ` of the signs of a selector `b` is the sign of i
 piling-up module proves the same identity for its own XOR of bits, which `MathlibExt` cannot
 import. Expanding `∏ᵢ (p₀ (x i) - p₁ (x i))` over all selectors (`Fintype.prod_sum`) and
 splitting the sum by parity (`Fintype.sum_fiberwise`) gives the mass identity from
-`xorLaw_apply`. Both total variation distances are half the `ℓ¹` distances of the masses
-(`PermutationTupleKernel.totalVariationDist_toMeasure_eq_tvDist`), and the sum over all `x` of
-`∏ᵢ |p₀ (x i) - p₁ (x i)|` is `(∑ₐ |p₀ a - p₁ a|) ^ (n + 1)` (`Fintype.sum_pow`).
+`xorLaw_apply`. With measurable singletons, both total variation distances are half the `ℓ¹`
+distances of the masses (`PermutationTupleKernel.totalVariationDist_toMeasure_eq_tvDist`), and
+the sum over all `x` of `∏ᵢ |p₀ (x i) - p₁ (x i)|` is `(∑ₐ |p₀ a - p₁ a|) ^ (n + 1)`
+(`Fintype.sum_pow`).
 
 ## References
 
@@ -51,9 +55,6 @@ splitting the sum by parity (`Fintype.sum_fiberwise`) gives the mass identity fr
 -/
 
 public section
-
-open scoped BigOperators ENNReal
-open MeasureTheory
 
 namespace MathlibExt.Probability.XorConstruction
 
@@ -123,10 +124,10 @@ private theorem toReal_xorLaw_sub (p₀ p₁ : PMF α) (n : ℕ) (x : Fin (n + 1
 /-- **Total variation distance between the two XOR laws.** Let $X$ be a finite set in which
 every singleton is measurable, so that every subset of $X$ is an event, and let $p_0, p_1$ be
 probability mass functions on $X$. For $n \in \mathbb{N}$ and $k = n + 1$, and for each parity
-$c \in \{0, 1\}$, let $\mathrm{XOR}_k(p_0, p_1; c)$ be the law on $X^k$ of the XOR construction:
-a selector $b \in \{0, 1\}^k$ is drawn uniformly among those with $b_1 \oplus \dots \oplus b_k = c$
-(parity $0$ is false and parity $1$ is true), and then each $x_i$ is drawn from $p_{b_i}$
-independently. For every $x \in X^k$ the two masses differ by
+$c \in \{0, 1\}$ (that is, false or true), let $\mathrm{XOR}_k(p_0, p_1; c)$ be the law on $X^k$
+of the XOR construction: a selector $b \in \{0, 1\}^k$ is drawn uniformly among those with
+$b_1 \oplus \dots \oplus b_k = c$, and then each $x_i$ is drawn from $p_{b_i}$ independently.
+For every $x \in X^k$ the two masses differ by
 
 $$
 \mathrm{XOR}_k(p_0, p_1; 0)(x) - \mathrm{XOR}_k(p_0, p_1; 1)(x) =
