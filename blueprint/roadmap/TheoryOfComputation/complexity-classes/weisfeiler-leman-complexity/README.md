@@ -1,5 +1,19 @@
-# Complexity of Weisfeiler-Leman equivalence and identification
+# Weisfeiler–Leman complexity
 
-- [EXPTIME-completeness of variable-dimension WL equivalence on connected subcubic graphs](subcubic-wl-equivalence-exptime-complete.md)
-- [EXPTIME-completeness of unrestricted variable-dimension WL equivalence](variable-dimension-wl-equivalence-exptime-complete.md)
-- [EXPTIME-completeness of Weisfeiler–Leman identification dimension](wl-graph-identification-exptime-complete.md)
+- [Is variable-dimension WL equivalence on connected subcubic graphs EXPTIME-complete?](subcubic-wl-equivalence-exptime-complete.md)
+- [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-complete.md)
+- [Is the Weisfeiler–Leman identification dimension EXPTIME-complete?](wl-graph-identification-exptime-complete.md)
+- [Finite simple graphs on `Fin n`](graph.md)
+- [Tuple colors of `k`-dimensional Weisfeiler–Leman refinement](tuple-color.md)
+- [`k`-dimensional Weisfeiler–Leman tuple coloring](tuple-color-2.md)
+- [Tuple histogram](tuple-histogram.md)
+- [Weisfeiler–Leman equivalence](equivalent.md)
+- [Identification](identifies.md)
+- [Weisfeiler–Leman identification dimension](wldim.md)
+- [Binary value](binary-value.md)
+- [Adjacency word](matrix-word.md)
+- [Input encoding](input-word.md)
+- [The identification-dimension language](dimension-language.md)
+- [Length of the adjacency word](length-matrix-word.md)
+- [Decoding an input word](order-eq-and-bits-eq-of-input-word-eq.md)
+- [A dimension suffix beginning with `0` is rejected](input-word-not-mem-dimension-language-of.md)

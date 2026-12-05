@@ -51,4 +51,7 @@
 - [Four-state Busy Beaver score value](busy-beaver-ones-four-wanted.md)
 - [Five-state Busy Beaver shift value](busy-beaver-steps-five-wanted.md)
 - [Five-state Busy Beaver score value](busy-beaver-ones-five-wanted.md)
+- [Running one Busy Beaver machine after another](running-one-machine-after-another.md)
+- [A block of ones on the blank tape](a-block-of-ones-on-the-blank-tape.md)
+- [Busy Beaver machines compute every computable function in unary](busy-beaver-machines-compute-computable-functions.md)
 - [The busy beaver function dominates every computable function](the-busy-beaver-function-dominates-every.md)
