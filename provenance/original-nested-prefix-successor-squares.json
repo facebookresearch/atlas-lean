@@ -1,0 +1,13 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Limits/OriginalSuccessorReindexing.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalClosedPrefixSuccessorChart.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedPrefixSuccessorSquares.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedPrependedPrefixSuccessorSquaresClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20680",
+  "source_credit": "Uses the original closed-order charts and completed nested cellular stages.",
+  "validation": "Three scoped Lean 4.36 producers, one semantic importer, and six standard-only declaration readbacks."
+}
