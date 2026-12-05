@@ -21,8 +21,9 @@ import Mathlib.Tactic.Linarith
 
 /-! # Value and demand queries on bundle valuations
 
-Access models for a valuation `v : Bundle m → V` over `m` goods (Nisan et al., *Algorithmic Game
-Theory*, 2007, §11.5.1). A deterministic adaptive algorithm with *value-query* access is a
+Access models for a valuation `v : Bundle m → V` over `m` goods (Blumrosen and Nisan,
+“Combinatorial Auctions”, in *Algorithmic Game Theory*, 2007, §11.5.1).
+A deterministic adaptive algorithm with *value-query* access is a
 program `A : Cslib.FreeM (ValueQuery m V) α`: each node asks `ValueQuery.value S` and the
 continuation receives the answer `v S` (`valueOracle v`), so later questions may depend on
 earlier answers. `Cslib.FreeM.eval (valueOracle v) A` is the output and
@@ -33,9 +34,9 @@ A *demand query* at a price vector `p` returns a bundle maximizing the quasiline
 selection from the argmax (`IsDemandOracle`), and the argmax is `demandSet`; nothing here
 depends on a tie policy.
 
-A succinct description is a different input from an oracle: a single-minded type `(T, v)`
-computes both answers directly, the value from `SingleMinded.value T v` and the demand from
-`singleMindedDemand` (`isDemand_singleMindedDemand`, nonnegative prices).
+A succinct description is a different input from an oracle. `SingleMinded.value T v` gives the
+value of an award. For a nonempty request `T` at nonnegative item prices, `singleMindedDemand`
+returns a utility maximizer (`isDemand_singleMindedDemand`); it need not do so at signed prices.
 
 ## Main results
 
@@ -237,12 +238,13 @@ theorem countQueries_exhaustive (v : Bundle m → V) (p : Fin m → V) :
 
 /-! ### Succinct single-minded descriptions -/
 
-/-- The demanded bundle of a single-minded type `(T, v)` at prices `p`: the request if its price
-is at most the scalar, else nothing. -/
+/-- Choose the request `T` if the sum of its item prices is at most `v`, and `∅` otherwise.
+The rule is defined even at signed prices; it does not always maximize utility there. -/
 noncomputable def singleMindedDemand (T : Bundle m) (v : ℝ) (p : Fin m → ℝ) : Bundle m := by
   classical exact if ∑ i ∈ T, p i ≤ v then T else ∅
 
-/-- The succinct description answers a demand query at nonnegative prices directly. -/
+/-- For a nonempty single-minded request `T` and nonnegative item prices, `singleMindedDemand`
+returns a utility maximizer for `SingleMinded.value T v`. Other bundles may tie. -/
 theorem isDemand_singleMindedDemand {T : Bundle m} (hT : T.Nonempty) (v : ℝ) {p : Fin m → ℝ}
     (hp : ∀ i, 0 ≤ p i) : IsDemand (SingleMinded.value T v) p (singleMindedDemand T v p) := by
   have hle : ∀ A, utility (SingleMinded.value T v) p A ≤ max 0 (v - ∑ i ∈ T, p i) := by
