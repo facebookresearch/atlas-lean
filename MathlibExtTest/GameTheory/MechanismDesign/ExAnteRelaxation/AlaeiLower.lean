@@ -13,6 +13,7 @@ import Mathlib.Tactic.NormNum
 
 open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
+open AnonymousPricingConstant (R)
 
 -- Sharpness is quantified over finite feasible instances, not a bidder at infinity.
 example : IsLeast {c | IsTriangularAPBound c} alaeiRho := isLeast_alaeiRho
@@ -54,6 +55,6 @@ example {U us δ ζ : ℝ} : ¬ GridParams U us δ ζ 0 := fun H => lt_irrefl 0 
 example {U us δ ζ : ℝ} {m : ℕ} (H : GridParams U us δ ζ m) :
     (∀ p, 0 < p → triPriceRev (gridValue U us δ m) (gridCap U us δ ζ m) p ≤ 1) ∧
       ∑ i, gridCap U us δ ζ m i ≤ 1 ∧
-      1 - δ + (1 - 2 * ζ) ^ 2 * (alaeiV us - alaeiV U) ≤
+      1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) ≤
         ∑ i, gridValue U us δ m i * gridCap U us δ ζ m i :=
   ⟨H.feasible, H.capacity, H.revenue⟩
