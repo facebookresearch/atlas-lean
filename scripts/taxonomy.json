@@ -22817,6 +22817,7 @@
   "WantedExt/Biology/StatisticalGenetics/HendersonInverseWanted": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "WantedExt/Biology/StatisticalGenetics/PearsonAitkenLawleySelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/StatisticalGenetics/PopulationAttributableFractionWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
+  "WantedExt/Biology/StatisticalGenetics/SimpleMedianMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/SuprathresholdOrnsteinUhlenbeckWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/Ecology/BoundaryESSStabilityWanted": {"to": "Biology/population-dynamics", "title": "Stability of boundary evolutionarily stable strategies"},
