@@ -10,6 +10,6 @@ module
 
 import MathlibExt.RepresentationTheory.FiniteOrderTraceTwo
 
-/-- An involution over `ℚ` with trace `2` is the identity. -/
+/-- A `2 × 2` involution over `ℚ` with trace `2` is the identity. -/
 example {M : Matrix (Fin 2) (Fin 2) ℚ} (hM : M ^ 2 = 1) (htr : M.trace = 2) : M = 1 :=
   Matrix.eq_one_of_pow_eq_one_of_trace_eq_two (by norm_num) hM htr
