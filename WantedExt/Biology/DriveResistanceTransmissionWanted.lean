@@ -64,14 +64,19 @@ noncomputable def transmittedGametes (c : ℝ) (δ : Fin 3 → ℝ)
   ∑ z, Z z * gameteOutput c δ z g
 
 /-- Transmission identities for a drive locus with a resistance modifier in an infinite
-diploid population. Wild-type frequency falls by the heterozygote-weighted distortion.
-Resistance frequency changes by the distortion in resistance heterozygotes times the
-linkage and cis/trans imbalance, independently of distortion in resistance homozygotes.
-Under random union of gametes the imbalance is twice the linkage disequilibrium; a
-resistance-frequency change requires linkage, disequilibrium, and positive distortion
-in resistance heterozygotes. Complete dominant resistance leaves resistance frequency
-unchanged. The average distortion uses total division, with value zero when there are
-no drive heterozygotes.
+diploid population. `Z` gives the frequencies (nonnegative, summing to one) of ordered
+diploids at meiosis, `c` is the recombination fraction, `0 ≤ c ≤ 1/2`, and `δ j`, with
+`0 ≤ δ j ≤ 1/2`, is the segregation distortion of drive heterozygotes carrying `j` copies of
+`R` (`j = 0, 1, 2` for `rr, Rr, RR`). Let `x` be the haplotype law before transmission, with
+allele frequencies `p_a` and `p_R`, and `p_a*`, `p_R*` the frequencies after transmission.
+Then `Zcis + Ztr = Z₁₁`; `p_a* = p_a - δ̄ H`, with `H = Z₁₀ + Z₁₁ + Z₁₂` and
+`δ̄ = (δ₀ Z₁₀ + δ₁ Z₁₁ + δ₂ Z₁₂) / H` (total division: `δ̄ = 0` when `H = 0`); and
+`p_R* = p_R + 2 δ₁ (1/2 - c) (Zcis - Ztr)`. So `p_R* ≠ p_R` forces `c < 1/2`, `Zcis ≠ Ztr`
+and `δ₁ > 0`; `p_R*` is the same for every admissible distortion with the same `δ₁`; and
+complete dominant resistance, `δ₁ = δ₂ = 0`, gives `p_R* = p_R`. If `Z` is the random union
+of `x`, then `Zcis = 2 x_ar x_AR`, `Ztr = 2 x_aR x_Ar`, `Zcis - Ztr = 2D` for the linkage
+disequilibrium `D` of `x`, `p_R* = p_R + 4 δ₁ (1/2 - c) D`, and `p_R* ≠ p_R` forces
+`c < 1/2`, `D ≠ 0` and `δ₁ > 0`.
 
 Source: R. Gomulkiewicz, M. L. Thies and J. J. Bull, "Evading resistance to gene drives",
 Genetics (2021), iyaa040, Appendix "Effects of transmission", equations (10)–(14), and
