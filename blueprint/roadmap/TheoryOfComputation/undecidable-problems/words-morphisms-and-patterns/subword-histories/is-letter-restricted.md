@@ -1,7 +1,7 @@
-# Is Letter Restricted
+# Letter-restricted subword histories
 
-A subword history is letter-restricted if each of its monomials is a
-single letter of `T` or `λ`.
+A subword history is
+letter-restricted if each of its monomials is a single letter of `T` or `λ`.
 
 ## Sources
 
