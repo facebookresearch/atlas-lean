@@ -23,12 +23,13 @@ This node is still to be broken down. A good expansion states and links:
   [the comparison of the Weil pairing with Cartier duality](weil-pairing-and-cartier-duality.md) (its item 2); then 1
   follows from the vanishing of $\bar c_v$ outside the finite set $T$ of the places of bad reduction, those above the primes dividing $m$, the archimedean places and
   the places where the global cochains ramify or take non-unit values, for unramified choices, as on the construction page,
-  where the choice of $Q_v$ in $A(K_v^{\mathrm{un}})$ uses the surjectivity of multiplication by $m$ on $A(K_v^{\mathrm{un}})$,
-  by four steps with $\mathcal{A}$ the Néron model of $A$ over the ring of integers $R$ of $K_v$, $R^{\mathrm{un}}$ its
-  integral closure in $K_v^{\mathrm{un}}$ and $k^s$ a separable closure of the residue field: (1) the reduction map
-  $\mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s)$ is surjective and $\mathcal{A}(R^{\mathrm{un}}) = A(K_v^{\mathrm{un}})$;
-  (2) multiplication by $m$ on the abelian variety $\mathcal{A}_0$ is an isogeny, hence surjective on $\mathcal{A}_0(k^s)$;
-  (3) the kernel of the reduction map is uniquely $m$-divisible; (4) the snake lemma. No source cited here states step 3.
+  where the choice of $Q_v$ in $A(K_v^{\mathrm{un}})$ uses the surjectivity of multiplication by $m$ on $A(K_v^{\mathrm{un}})$:
+  a point $c \in A(K_v^{\mathrm{un}})$ lies in $A(L)$ for a finite unramified extension $L = K_v(\zeta_n)$ of $K_v$ with $n$
+  prime to the residue characteristic, $L$ is the completion $K'_w$ of $K' = K(\zeta_n)$ at a place $w$ above $v$, at which
+  $A_{K'}$ has good reduction and which does not divide $m$, and clause 2 of
+  [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md) for
+  $A_{K'}$, $w$ and $c$ makes $L(m^{-1}c)/L$, hence $L(m^{-1}c)/K_v$, unramified, so every $Q$ with $mQ = c$ lies in
+  $A(K_v^{\mathrm{un}})$;
 - the choice of $\bar\varepsilon$, fixed up to a global $2$-cocycle $z$, which changes the sum by
   $-\sum_v \mathrm{inv}_v(z_v) = 0$;
 - the choice of $\sigma$, fixed up to a cochain $s$ with values in $A[m]$: take $\bar\varepsilon + s \vee \tau'$, and
@@ -51,9 +52,7 @@ This node is still to be broken down. A good expansion states and links:
 - [The Weil pairing and the Cartier duality of A[m] and its dual](weil-pairing-and-cartier-duality.md), for the orthogonality of Kummer images in the local choices (its item 2)
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](bilinearity-of-the-weil-pairing.md), for the coboundary formula of $\vee$
 - [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/reduction-lemma-for-isogenies.md), for the Kummer sequences
-- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md), for the unramified choices outside $T$: $A[m] \subseteq A(K_v^{\mathrm{un}})$ and $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$
-- [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model in the unramified choice of $Q_v$ (steps 1 and 3)
-- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ as a surjective map on the closed fibre in the unramified choice of $Q_v$ (step 2; its item 2)
+- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md), for the unramified choices outside $T$: $A[m] \subseteq A(K_v^{\mathrm{un}})$ and $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$, and the surjectivity of multiplication by $m$ on $A(K_v^{\mathrm{un}})$ from its clause 2
 
 ## Sources
 
@@ -63,9 +62,4 @@ This node is still to be broken down. A good expansion states and links:
   independence of the choice of $\beta_v$ one uses the local triviality of $a'$, which has not been used so far".
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, proof of Proposition 6.9, p. 79 ("It is not too difficult to check that the pairing is independent of the
-  choices made"); Chapter I, proof of Proposition 3.8, p. 47 ("Because $\mathcal{A}$ is smooth over $R$, Hensel's lemma
-  implies that the reduction map $\mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s)$ is surjective", and "Moreover
-  $\mathcal{A}(R^{\mathrm{un}}) = A(K^{\mathrm{un}})$"), for step 1 of the choice of $Q_v$.
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.0 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>:
-  Chapter I, the definition of an isogeny, p. 32, and Theorem 7.2, p. 33 ("Then $n_A \colon A \to A$ is an isogeny of
-  degree $n^{2g}$"), for step 2 of the choice of $Q_v$.
+  choices made").
