@@ -37,6 +37,7 @@ into detail.
 
 ## Records and guides
 
+- [Taxonomy of disease](teaching/disease-taxonomy.md): undergraduate episode counts, graduate crosswalks and held-out subtype comparisons, with a reuse and gap ledger.
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
 - [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
