@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.IntersectionPatternWanted
+public import CSLibExt.Complexity.NPComplete.IntersectionPatternDiagonalThreeDefs
 
 @[expose] public section
 
@@ -62,19 +60,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the matrix is square and every diagonal entry is `3`. -/
-def WellFormed (A : IntersectionPatternInstance) : Prop :=
-  IntersectionPattern.WellFormed A ∧ ∀ i : Fin A.length, (A.getD i []).getD i 0 = 3
-
-open Classical in
-/-- INTERSECTION PATTERN with all diagonal entries 3 as a decision problem over bitstrings. -/
-noncomputable def intersectionPatternDiagonalThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IntersectionPatternInstance) x with
-  | some A => decide (WellFormed A ∧ IntersectionPatternFeasible A)
-  | none => false
 
 /-- **INTERSECTION PATTERN with all diagonal entries 3 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
