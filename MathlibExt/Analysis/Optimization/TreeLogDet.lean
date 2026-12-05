@@ -99,7 +99,9 @@ theorem LeafData.max_score_iff [Fintype ι] [DecidableEq ι] (D : LeafData ι)
 /-- Squared Frobenius distance, summing the squares of all entry differences. -/
 def sqDist [Fintype ι] (M N : Matrix ι ι ℝ) : ℝ := ∑ i, ∑ j, (M i j - N i j) ^ 2
 
-private def edgeCost [Fintype ι] (F : V → Matrix ι ι ℝ) : Sym2 V → ℝ :=
+/-- Squared matrix distance between the endpoints of an unordered pair. Swapping the
+endpoints does not change the cost. -/
+def edgeCost [Fintype ι] (F : V → Matrix ι ι ℝ) : Sym2 V → ℝ :=
   Sym2.lift ⟨fun a b => sqDist (F a) (F b), fun a b => by
     unfold sqDist
     exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring⟩
@@ -111,7 +113,10 @@ def edgeEnergy [Fintype V] [Fintype ι] (G : SimpleGraph V) [DecidableRel G.Adj]
 /-- On a graph with just the edge `{a,b}`, the energy is one squared distance, not twice it. -/
 theorem edgeEnergy_single_edge [Fintype V] [Fintype ι] (G : SimpleGraph V) [DecidableRel G.Adj]
     {a b : V} (he : G.edgeFinset = {s(a, b)}) (F : V → Matrix ι ι ℝ) :
-    edgeEnergy G F = sqDist (F a) (F b) := by simp [edgeEnergy, he, edgeCost]
+    edgeEnergy G F = sqDist (F a) (F b) := by
+  calc
+    edgeEnergy G F = edgeCost F s(a, b) := by rw [edgeEnergy, he, sum_singleton]
+    _ = sqDist (F a) (F b) := rfl
 
 /-- Assemble boundary and interior values on their disjoint index sets. -/
 def assemble [DecidableEq V] (L : Finset V) (A : L → Matrix ι ι ℝ)
@@ -147,7 +152,10 @@ theorem fixedLeaves_iff_minimizes (hG : G.IsTree) (hL : L.Nonempty) (D : L → L
   · intro h Z
     obtain ⟨M, hM, _⟩ := dir.1
     let Y : InteriorField L ι := fun u => ⟨M u, dir.2.2.1 M hM u⟩
-    exact ((cmp Y).1 (h Y)).trans (hM Z)
+    have hXM : E (fun u => (X u).val) ≤ E M := (cmp Y).1 (h Y)
+    have hMZ : E M ≤ E Z := by
+      simpa only [E, edgeEnergy, edgeCost, sqDist, assemble] using hM Z
+    exact hXM.trans hMZ
   · exact fun h Y => (cmp Y).2 (h fun u => (Y u).val)
 
 /-- With the interior `X` fixed, the value is a constant plus separate functions of the leaves.
@@ -198,11 +206,21 @@ theorem fixedInterior_eq_sum (D : L → LeafData ι) (κ : {r : ℝ // 0 < r}) (
       simp [parentEdge, edgeCost, F, assemble, l.property, (p l).property]
   have hsplit : edgeEnergy G F = (∑ e ∈ G.edgeFinset \ P, edgeCost F e) +
       ∑ e ∈ P, edgeCost F e := by
-    unfold edgeEnergy
-    conv_lhs => rw [← sdiff_union_of_subset hsub]
-    exact sum_union Finset.disjoint_sdiff.symm
+    have hdisj : Disjoint (G.edgeFinset \ P) P := by
+      apply Finset.disjoint_left.mpr
+      intro e he hP
+      exact (mem_sdiff.mp he).2 hP
+    have hcover : (G.edgeFinset \ P) ∪ P = G.edgeFinset := sdiff_union_of_subset hsub
+    calc
+      edgeEnergy G F = ∑ e ∈ (G.edgeFinset \ P) ∪ P, edgeCost F e := by rw [hcover, edgeEnergy]
+      _ = _ := Finset.sum_union hdisj
+  have hconst : (∑ e ∈ G.edgeFinset \ P, edgeCost F e) = ∑ e ∈ G.edgeFinset \ P, edgeCost Z e :=
+    sum_congr rfl hrest
+  have hleaf : (∑ l, ((D l).score (A l) - κ.val * sqDist (A l).val (X (p l)).val)) =
+      (∑ l, (D l).score (A l)) - κ.val * ∑ l, sqDist (A l).val (X (p l)).val := by
+    simp only [sum_sub_distrib, mul_sum]
   change (∑ l, (D l).score (A l)) - κ.val * edgeEnergy G F = _
-  rw [hsplit, sum_congr rfl hrest, hpend, sum_sub_distrib, ← mul_sum]
+  rw [hsplit, hconst, hpend, hleaf]
   ring
 
 end
