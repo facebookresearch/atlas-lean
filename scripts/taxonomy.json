@@ -22703,6 +22703,7 @@
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
+  "WantedExt/Biology/LaplacianScoreEigenscoreWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Spectral gene scores on cell graphs"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/AncientSizeChangeWanted": {"to": "Biology/coalescent-theory/site-frequency-spectrum", "title": "Site frequency spectrum under variable population size"},
   "WantedExt/Biology/PopulationGenetics/Coalescent/BolthausenSznitmanLengthsWanted": {"to": "Biology/coalescent-theory/multiple-merger-coalescents", "title": "Branch lengths of the Bolthausen–Sznitman coalescent", "folder": "branch-lengths-of-the-bolthausen-sznitman-coalescent"},
