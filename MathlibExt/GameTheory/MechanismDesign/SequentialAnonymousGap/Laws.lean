@@ -186,9 +186,9 @@ theorem isRegularLaw_cappedLaw {c v : ℝ} (hc : 0 < c) (hv : 0 < v) :
   isProb := inferInstance
   nonneg := by
     have h := acceptProb_cappedLaw_of_nonpos hc hv.le (le_refl (0 : ℝ))
-    have h2 := refuseProb_eq (μ := cappedLaw c v) 0
+    have h2 := SingleItemPricing.real_Iio_eq_one_sub_acceptProb (μ := cappedLaw c v) 0
     rw [h, sub_self] at h2
-    rw [refuseProb, measureReal_eq_zero_iff] at h2
+    rw [measureReal_eq_zero_iff] at h2
     exact h2
   concave := by
     refine (concaveOn_min_affine v c c).congr fun u hu => ?_
@@ -221,9 +221,9 @@ theorem isRegularLaw_equalRevenueLaw : IsRegularLaw equalRevenueLaw where
   isProb := inferInstance
   nonneg := by
     have h := acceptProb_equalRevenueLaw_of_nonpos (le_refl (0 : ℝ))
-    have h2 := refuseProb_eq (μ := equalRevenueLaw) 0
+    have h2 := SingleItemPricing.real_Iio_eq_one_sub_acceptProb (μ := equalRevenueLaw) 0
     rw [h, sub_self] at h2
-    rw [refuseProb, measureReal_eq_zero_iff] at h2
+    rw [measureReal_eq_zero_iff] at h2
     exact h2
   concave := by
     have hlin : ConcaveOn ℝ (Ioc 0 1) fun u : ℝ => 1 - u := by
@@ -268,7 +268,7 @@ theorem isRegularLaw_dirac_one : IsRegularLaw (Measure.dirac (1 : ℝ)) where
 theorem refuseProb_triLaw {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1) (p : ℝ) :
     refuseProb (triLaw v q) p = triRefuse v q p := by
   have hc : 0 < v * q / (1 - q) := div_pos (by positivity) (by linarith)
-  rw [refuseProb_eq, triLaw]
+  rw [refuseProb, SingleItemPricing.real_Iio_eq_one_sub_acceptProb, triLaw]
   unfold triRefuse
   split_ifs with h1 h2
   · rw [acceptProb_cappedLaw_of_nonpos hc hv.le h1]; ring
@@ -293,11 +293,12 @@ theorem isRegularLaw_triLaw {v q : ℝ} (hv : 0 < v) (hq0 : 0 < q) (hq1 : q < 1)
 
 theorem refuseProb_equalRevenueLaw {p : ℝ} (hp : 0 < p) :
     refuseProb equalRevenueLaw p = p / (p + 1) := by
-  rw [refuseProb_eq, acceptProb_equalRevenueLaw hp]
+  rw [refuseProb, SingleItemPricing.real_Iio_eq_one_sub_acceptProb, acceptProb_equalRevenueLaw hp]
   field_simp; ring
 
 theorem refuseProb_dirac_one {p : ℝ} (hp : 1 < p) : refuseProb (Measure.dirac (1 : ℝ)) p = 1 := by
-  have := refuseProb_eq (μ := Measure.dirac (1 : ℝ)) p
+  unfold refuseProb
+  have := SingleItemPricing.real_Iio_eq_one_sub_acceptProb (μ := Measure.dirac (1 : ℝ)) p
   rw [acceptProb_dirac_one, ite_eq_right (by linarith)] at this
   linarith
 
