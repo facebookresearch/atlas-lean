@@ -18,10 +18,11 @@ The hardness of installability needs both conflicts and alternatives in dependen
 ## Depends on
 
 - [Package repositories, healthy installations and installability](healthy-installation-and-installability.md)
+- [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 
-- [Correctness of the SCC-based 2-SAT procedure](../../../Logic/propositional-logic/2-satisfiability/decide2-sat-eq-true-iff.md)
+- [2-SAT is in P](../../../TheoryOfComputation/polynomial-time-problems/2-satisfiability/two-sat-in-p.md)
 - [Package repositories, healthy installations and installability](healthy-installation-and-installability.md)
 
 ## Sources

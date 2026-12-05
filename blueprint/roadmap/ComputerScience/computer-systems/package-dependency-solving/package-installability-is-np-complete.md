@@ -27,11 +27,11 @@ is healthy and contains $f$: each $c_i$ has a true literal, and no literal and i
 ## Depends on
 
 - [Package repositories, healthy installations and installability](healthy-installation-and-installability.md)
-- [3SAT is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-complete decision problems](../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
-- [3SAT is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md)
+- [3SAT is NP-hard](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
 - [Package repositories, healthy installations and installability](healthy-installation-and-installability.md)
 
 ## Sources

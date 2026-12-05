@@ -1,4 +1,4 @@
-# Distributive, algebraic and holistic aggregate functions
+# Distributive aggregate functions
 
 Whether a cube can be computed from its core GROUP BY, rather than from the base data for each of its $2^N$ group-bys, depends on the aggregate function. Gray and coauthors sort aggregates into three classes by how much information about a sub-aggregate is needed to combine sub-aggregates.
 
@@ -12,7 +12,7 @@ Whether a cube can be computed from its core GROUP BY, rather than from the base
 
 **Examples.** COUNT, MIN, MAX and SUM are distributive: add the partial counts, and use MIN, MAX or SUM respectively on the other partial results.
 
-**Algebraic example: AVG.** For non-empty bags of rational numbers, summarize each bag by two numbers: its sum and its count. The average of the union is
+**Contrast: AVG needs the sum and the count.** For non-empty bags of rational numbers, summarize each bag by two numbers: its sum and its count. The average of the union is
 
 $$
 \mathrm{AVG}(X_1\uplus\cdots\uplus X_J)
@@ -30,8 +30,10 @@ Gray and coauthors call an aggregate *algebraic* when subgroups can be summarize
 Hence a cube of a distributive aggregate can be computed from the core by aggregating away one dimension at a time; for $F = G$ this is the source's rule
 
 $$
-\mathrm{CUBE}(\mathrm{ALL}, x_2, \ldots, x_N) = F(\{\mathrm{CUBE}(i, x_2, \ldots, x_N) : i\}).
+\mathrm{CUBE}(\mathrm{ALL}, x_2, \ldots, x_N) = F(\{\!\{\mathrm{CUBE}(i, x_2, \ldots, x_N) : i\}\!\}).
 $$
+
+Here $i$ ranges over the observed groups. Each group contributes one occurrence of its subtotal: if two distinct groups each sum to 7, the combined SUM is 14, not 7.
 
 For AVG, the intermediate state of a bag $A$ is $s(A)=(\mathrm{SUM}(A),|A|)\in\mathbb Q\times\mathbb N$. Merge states by $(x,n)\oplus(y,m)=(x+y,n+m)$. Then $s(A\uplus B)=s(A)\oplus s(B)$; associativity and commutativity follow componentwise. The empty partial state $(0,0)$ is an identity for merging, **not** an average. Finalize $(x,n)$ as $x/n$ only when $n>0$, as it is for an observed group. For the groups $[0,0,0]$ and $[4]$, the merged state $(4,4)$ gives $1$; averaging the group averages gives $2$.
 
@@ -45,4 +47,4 @@ For AVG, the intermediate state of a bag $A$ is $s(A)=(\mathrm{SUM}(A),|A|)\in\m
 
 ## Sources
 
-- Jim Gray, Surajit Chaudhuri, Adam Bosworth, Andrew Layman, Don Reichart, Murali Venkatrao, Frank Pellow and Hamid Pirahesh, "Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals", *Data Mining and Knowledge Discovery* 1(1):29–53, 1997, [source text](https://doi.org/10.1023/A:1009726021843); read in the Microsoft Research technical report version MSR-TR-97-32, [source text](https://arxiv.org/abs/cs/0701155): Section 5, "Computing Cubes and Roll-ups": the distributive / algebraic / holistic trichotomy with the defining equations $F(\{X_{ij}\}) = G(\{F(\{X_{ij} : i\}) : j\})$ and $F(\{X_{ij}\}) = H(\{G(\{X_{ij} : i\}) : j\})$, the examples COUNT, MIN, MAX, SUM, Average, standard deviation, MaxN, MinN, center_of_mass, Median, MostFrequent and Rank, and the computation of super-aggregates of distributive and algebraic functions from the core, printed technical report pp. 10–11 (PDF pp. 13–14).
+- Jim Gray, Surajit Chaudhuri, Adam Bosworth, Andrew Layman, Don Reichart, Murali Venkatrao, Frank Pellow and Hamid Pirahesh, "Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals", *Data Mining and Knowledge Discovery* 1(1):29–53, 1997, [source text](https://doi.org/10.1023/A:1009726021843); read in the Microsoft Research technical report version MSR-TR-97-32, [source text](https://arxiv.org/abs/cs/0701155): Section 5, "Computing Cubes and Roll-ups": the distributive / algebraic / holistic trichotomy with its equations for combining subgroup results and subgroup summaries, the examples COUNT, MIN, MAX, SUM, Average, standard deviation, MaxN, MinN, center_of_mass, Median, MostFrequent and Rank, and the computation of super-aggregates of distributive and algebraic functions from the core, printed technical report pp. 10–11 (PDF pp. 13–14).
