@@ -19,7 +19,7 @@ stability of the equilibrium, hence its Lyapunov stability
 `Domains.Biology.Ecology.AdditionalFoodCoexistence`. What is missing is the global attraction.
 The Poincaré–Bendixson theorem is in the library, but the nonexistence of periodic orbits up to the
 threshold is not. `rosenzweigMacArthur_reduction` derives the global attraction, for every `ξ` and
-up to `γ ≤ 1 + α ξ + 2 x*`, from case (ii) of Cheng's theorem for the Rosenzweig–MacArthur model,
+up to `γ ≤ 1 + α ξ + 2 x*`, from case (ii) as listed by Cheng for the Rosenzweig–MacArthur model,
 the wanted theorem `Params.tendsto_coexistenceEq` of
 `WantedExt.Biology.Ecology.RosenzweigMacArthurWanted`.
 
@@ -52,7 +52,10 @@ initial data: it is Lyapunov stable, and every solution on `[0, ∞)` with `x(0)
 
 The source's version: Verma, Banerjee and Parshad state the conclusion for `α > 0` (additional
 food of quality `1 / α`) under `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` alone (Corollary 1), without
-assuming `δ̂ > 0` or that a positive equilibrium exists.
+assuming `δ̂ > 0` or that a positive equilibrium exists. That version fails without `δ̂ > 0`: when
+`δ̂ < 0` and `δ < β`, every solution with positive initial densities has `y(t) → ∞` (part 1 of
+`Domains.Biology.Ecology.AdditionalFoodPredatorPest.infiniteTime_blowUp`); for instance `γ = 1/2`,
+`β = 1`, `δ = 1/2`, `α = 1/2` and `ξ = 2` give `δ̂ = -1/2` and the threshold `2/3 > γ`.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, Mathematical Methods in the Applied Sciences 49
 (2026), 14697–14743, arXiv:2310.17003v2, Section 2.3, Theorem 3 with `q₁ = 0`, and Section 2.4,
