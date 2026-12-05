@@ -46,7 +46,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.OneRegisterCodeGenerationSharedLe
 
 open CodeGenerationOnAOneRegisterMachine (Graph)
 
-/-- An instance, as in `CodeGenerationOnAOneRegisterMachineDefs`: vertex count, arc list, bound
+/-- An instance, as in `CodeGenerationOnAOneRegisterMachineWanted`: vertex count, arc list, bound
 `K`. -/
 abbrev OneRegisterCodeGenerationSharedLeafArcsInstance :=
   CodeGenerationOnAOneRegisterMachine.CodeGenerationOnAOneRegisterMachineInstance
@@ -60,7 +60,7 @@ def WellFormed (i : OneRegisterCodeGenerationSharedLeafArcsInstance) : Prop :=
         ∀ w, ¬ (Graph i).Adj u w
 
 /-- A program of at most `K` instructions computing all roots, exactly as in
-`CodeGenerationOnAOneRegisterMachineDefs`. -/
+`CodeGenerationOnAOneRegisterMachineWanted`. -/
 def OneRegisterCodeGenerationSharedLeafArcsFeasible
     (i : OneRegisterCodeGenerationSharedLeafArcsInstance) : Prop :=
   CodeGenerationOnAOneRegisterMachine.CodeGenerationOnAOneRegisterMachineFeasible i

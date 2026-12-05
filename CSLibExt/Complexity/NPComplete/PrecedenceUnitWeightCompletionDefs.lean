@@ -49,7 +49,7 @@ doi:10.1016/S0167-5060(08)70323-6.
 
 namespace MetaMathlibExt.Complexity.NPComplete.PrecedenceUnitWeightCompletion
 
-/-- An instance, as in `PrecedenceWeightedCompletionDefs`: the jobs (processing time `l(t)`,
+/-- An instance, as in `PrecedenceWeightedCompletionWanted`: the jobs (processing time `l(t)`,
 weight `w(t)`), the precedence pairs, and the bound `K`. -/
 abbrev PrecedenceUnitWeightCompletionInstance :=
   PrecedenceWeightedCompletion.PrecedenceWeightedCompletionInstance
@@ -60,7 +60,7 @@ def WellFormed (i : PrecedenceUnitWeightCompletionInstance) : Prop :=
   PrecedenceWeightedCompletion.WellFormed i ∧ (∀ j ∈ i.1, 0 < j.1 ∧ j.2 = 1) ∧ 0 < i.2.2
 
 /-- A precedence-respecting ordering of weighted completion sum at most `K`, exactly as in
-`PrecedenceWeightedCompletionDefs`. -/
+`PrecedenceWeightedCompletionWanted`. -/
 def PrecedenceUnitWeightCompletionFeasible (i : PrecedenceUnitWeightCompletionInstance) :
     Prop :=
   PrecedenceWeightedCompletion.PrecedenceWeightedCompletionFeasible i
