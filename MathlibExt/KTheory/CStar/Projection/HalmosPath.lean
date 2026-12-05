@@ -1127,7 +1127,7 @@ theorem exists_whiteheadPath
     have hstar : star (blockDiagonal W (star W)) = blockDiagonal (star W) W := by
       simpa only [← CStarMatrix.star_eq_conjTranspose, star_star] using
         (blockDiagonal_conjTranspose W (star W))
-    rw [hC0, star_mul, hstar, star_star, hstarEmb, key, hmid]
+    rw [hC0, star_mul, hstar, hstarEmb, key, hmid]
   · have hσunit := unitary_scalarPartMatrix (hUunit 0)
     rwa [hσ0] at hσunit
 

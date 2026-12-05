@@ -94,8 +94,8 @@ def blockSum (U V : Generator A) : Generator A :=
       · rw [CStarMatrix.star_eq_conjTranspose,
           CStarKTheory.blockDiagonal_conjTranspose,
           ← CStarMatrix.star_eq_conjTranspose, ← CStarMatrix.star_eq_conjTranspose,
-          CStarKTheory.blockDiagonal_mul, Unitary.coe_mul_star_self,
-          Unitary.coe_mul_star_self, blockDiagonal_one]⟩⟩
+          CStarKTheory.blockDiagonal_mul, Unitary.mul_star_self_of_mem U.2.prop,
+          Unitary.mul_star_self_of_mem V.2.prop, blockDiagonal_one]⟩⟩
 
 /-- **Free abelian group on finite unitaries.** `FreeGroup A=FreeAbelianGroup(Generator A)`. -/
 abbrev FreeGroup (A : Type uA) [CStarAlgebra A] : Type uA :=
@@ -148,7 +148,7 @@ theorem classOf_path {n : ℕ} (U V : unitary (CStarMatrix (Fin n) (Fin n) A))
     classOf (⟨n, U⟩ : Generator A) = classOf (⟨n, V⟩ : Generator A) := by
   have hz := relator_zero _ (Relator.path U V h)
   have hs : classOf (⟨n, U⟩ : Generator A) - classOf (⟨n, V⟩ : Generator A) = 0 := by
-    simpa only [map_sub] using hz
+    simpa only [classOf, map_sub] using hz
   exact sub_eq_zero.mp hs
 
 /-- **Identity relation.** `[identity n]=0` for every finite size. -/
@@ -160,7 +160,7 @@ theorem classOf_blockSum (U V : Generator A) :
     classOf (blockSum U V) = classOf U + classOf V := by
   have hz := relator_zero _ (Relator.blockSum U V)
   have hs : classOf (blockSum U V) - classOf U - classOf V = 0 := by
-    simpa only [map_sub] using hz
+    simpa only [classOf, map_sub] using hz
   rw [sub_sub] at hs
   exact sub_eq_zero.mp hs
 
@@ -177,7 +177,8 @@ def lift (f : Generator A → G)
     (hBlockSum : ∀ U V : Generator A, f (blockSum U V) = f U + f V) :
     Group A →+ G :=
   QuotientAddGroup.lift (relationSubgroup (A := A)) (FreeAbelianGroup.lift f) (by
-    apply AddSubgroup.closure_le.mpr
+    change AddSubgroup.closure {r : FreeGroup A | Relator A r} ≤ (FreeAbelianGroup.lift f).ker
+    apply (AddSubgroup.closure_le _).mpr
     intro r hr
     change FreeAbelianGroup.lift f r = 0
     cases hr with
@@ -205,10 +206,10 @@ finite unitary generator, then `f=g`.
 -/
 theorem hom_ext (f g : Group A →+ G) (h : ∀ U : Generator A, f (classOf U) = g (classOf U)) :
     f = g := by
-  apply QuotientAddGroup.monoidHom_ext
+  apply QuotientAddGroup.addMonoidHom_ext (relationSubgroup (A := A))
   apply FreeAbelianGroup.lift_ext
   intro U
-  exact h U
+  simpa only [classOf, quotientMap, AddMonoidHom.comp_apply] using h U
 
 /-- **Uniqueness of the additive lift.** If `φ(classOf U)=f U` for every finite unitary generator,
 then `φ=lift f hPath hIdentity hBlockSum`.
