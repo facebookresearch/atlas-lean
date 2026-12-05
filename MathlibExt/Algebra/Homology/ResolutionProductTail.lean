@@ -59,35 +59,60 @@ instance resolutionTailEmbedding_opIsTruncLE (p : ℤ) :
   exact ComplexShape.Embedding.instIsTruncLEOpOfIsTruncGE
     (e := ComplexShape.embeddingUpIntGE p)
 
+/-- The native shifted opposite embedding, transported through the
+native equality of the opposite up shape with the down shape. -/
+def resolutionTailEmbedding (p : ℤ) :
+    ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) :=
+  Eq.mp (congrArg
+    (fun c : ComplexShape ℤ => ((ComplexShape.up ℕ).symm).Embedding c)
+    (show (ComplexShape.up ℤ).symm = ComplexShape.down ℤ from rfl))
+      (ComplexShape.embeddingUpIntGE p).op
+
+/-- The typed view is the same native embedding, with no change to its data. -/
+theorem resolutionTailEmbedding_eq_op (p : ℤ) :
+    resolutionTailEmbedding p =
+      (show ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) from
+        (ComplexShape.embeddingUpIntGE p).op) := rfl
+
+@[simp]
+lemma resolutionTailEmbedding_f (p : ℤ) (n : ℕ) :
+    (resolutionTailEmbedding p).f n = p + (n : ℤ) := rfl
+
+instance resolutionTailEmbedding_isRelIff (p : ℤ) :
+    (resolutionTailEmbedding p).IsRelIff := resolutionTailEmbedding_opIsRelIff p
+
+instance resolutionTailEmbedding_isTruncLE (p : ℤ) :
+    (resolutionTailEmbedding p).IsTruncLE := resolutionTailEmbedding_opIsTruncLE p
+
 /-- The native resolution truncation projection is epic in each chain degree. -/
 instance resolutionStupidTruncProjection_f_epi
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a p : ℤ) :
-    Epi ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p) :=
+    Epi ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p) :=
   HomologicalComplex.instEpiFπStupidTrunc (K := K)
     (e := (show ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) from
-      (ComplexShape.embeddingUpIntGE a).op)) p
+      (HomologicalComplex.resolutionTailEmbedding a))) p
 
 /-- The same native projection is an epimorphism of chain complexes. -/
 instance resolutionStupidTruncProjection_epi
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a : ℤ) :
-    Epi (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op) :=
+    Epi (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)) :=
   HomologicalComplex.instEpiπStupidTrunc (K := K)
     (e := (show ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) from
-      (ComplexShape.embeddingUpIntGE a).op))
+      (HomologicalComplex.resolutionTailEmbedding a)))
 
 /-- In an actual retained chain degree, the native projection and its
 objectwise section also compose to the original identity. -/
 theorem resolutionStupidTruncf_projection_section
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a : ℤ) (m : ℕ) :
-    K.πStupidTruncf (ComplexShape.embeddingUpIntGE a).op
-        ((ComplexShape.embeddingUpIntGE a).op.f m) ≫
-      K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op
-        ((ComplexShape.embeddingUpIntGE a).op.f m) = 𝟙 _ := by
+    K.πStupidTruncf (HomologicalComplex.resolutionTailEmbedding a)
+        ((HomologicalComplex.resolutionTailEmbedding a).f m) ≫
+      K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a)
+        ((HomologicalComplex.resolutionTailEmbedding a).f m) = 𝟙 _ := by
   let e : ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) :=
-    (ComplexShape.embeddingUpIntGE a).op
+    (HomologicalComplex.resolutionTailEmbedding a)
   change K.πStupidTruncf e (e.f m) ≫ K.ιStupidTruncf e (e.f m) = 𝟙 _
   exact (congrArg₂
     (fun (f : K.X (e.f m) ⟶ (K.stupidTrunc e).X (e.f m))
@@ -111,63 +136,63 @@ theorem stupidTruncSection_retraction {C : Type u} [Category.{v} C] [Abelian C]
 original complex followed by the later projection factors the earlier projection. -/
 theorem stupidTruncProjection_cut_factor {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a b : ℤ) (hab : a ≤ b) (p : ℤ) :
-    ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p) ≫
-        (K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op p ≫
-          ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p)) =
-      (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p := by
+    ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p) ≫
+        (K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a) p ≫
+          ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p)) =
+      (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p := by
   by_cases ha : a ≤ p
   · obtain ⟨k, rfl⟩ := Int.le.dest ha
-    change K.πStupidTruncf (ComplexShape.embeddingUpIntGE a).op
-        ((ComplexShape.embeddingUpIntGE a).op.f k) ≫
-      (K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op
-        ((ComplexShape.embeddingUpIntGE a).op.f k) ≫ _) = _
+    change K.πStupidTruncf (HomologicalComplex.resolutionTailEmbedding a)
+        ((HomologicalComplex.resolutionTailEmbedding a).f k) ≫
+      (K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a)
+        ((HomologicalComplex.resolutionTailEmbedding a).f k) ≫ _) = _
     have hπι := resolutionStupidTruncf_projection_section K a k
     exact (Category.assoc
-      (K.πStupidTruncf (ComplexShape.embeddingUpIntGE a).op
-        ((ComplexShape.embeddingUpIntGE a).op.f k))
-      (K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op
-        ((ComplexShape.embeddingUpIntGE a).op.f k))
-      ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f (a + (k : ℤ)))).symm.trans
+      (K.πStupidTruncf (HomologicalComplex.resolutionTailEmbedding a)
+        ((HomologicalComplex.resolutionTailEmbedding a).f k))
+      (K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a)
+        ((HomologicalComplex.resolutionTailEmbedding a).f k))
+      ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f (a + (k : ℤ)))).symm.trans
         ((congrArg (fun f => f ≫
-          (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f (a + (k : ℤ))) hπι).trans
+          (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f (a + (k : ℤ))) hπι).trans
             (Category.id_comp _))
-  · exact (K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntGE b).op p (fun k hk => by
+  · exact (K.isZero_stupidTrunc_X (HomologicalComplex.resolutionTailEmbedding b) p (fun k hk => by
       change b + (k : ℤ) = p at hk
       omega)).eq_of_tgt _ _
 
 /-- The actual chain-map quotient between two nested integer resolution tails. -/
 def resolutionStupidTruncCut {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a b : ℤ) (hab : a ≤ b) :
-    K.stupidTrunc (ComplexShape.embeddingUpIntGE a).op ⟶
-      K.stupidTrunc (ComplexShape.embeddingUpIntGE b).op where
-  f p := K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op p ≫
-    (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p
+    K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ⟶
+      K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding b) where
+  f p := K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a) p ≫
+    (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p
   comm' p p' h := by
-    apply (cancel_epi ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p)).1
+    apply (cancel_epi ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p)).1
     symm
     calc
-      (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫
-          ((K.stupidTrunc (ComplexShape.embeddingUpIntGE a).op).d p p' ≫
-            (K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op p' ≫
-              (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p')) =
-        ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫
-          (K.stupidTrunc (ComplexShape.embeddingUpIntGE a).op).d p p') ≫ _ :=
+      (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p ≫
+          ((K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).d p p' ≫
+            (K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a) p' ≫
+              (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p')) =
+        ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p ≫
+          (K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).d p p') ≫ _ :=
             (Category.assoc _ _ _).symm
-      _ = (K.d p p' ≫ (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p') ≫ _ := by
-            rw [(K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).comm]
+      _ = (K.d p p' ≫ (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p') ≫ _ := by
+            rw [(K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).comm]
       _ = K.d p p' ≫
-          ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p' ≫ _) :=
+          ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p' ≫ _) :=
             Category.assoc _ _ _
-      _ = K.d p p' ≫ (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p' := by
+      _ = K.d p p' ≫ (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p' := by
             rw [stupidTruncProjection_cut_factor K a b hab p']
-      _ = (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p ≫
-          (K.stupidTrunc (ComplexShape.embeddingUpIntGE b).op).d p p' :=
-            ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).comm p p').symm
-      _ = ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫ _) ≫
-          (K.stupidTrunc (ComplexShape.embeddingUpIntGE b).op).d p p' := by
+      _ = (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p ≫
+          (K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).d p p' :=
+            ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).comm p p').symm
+      _ = ((K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p ≫ _) ≫
+          (K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).d p p' := by
             rw [stupidTruncProjection_cut_factor K a b hab p]
-      _ = (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫
-          (_ ≫ (K.stupidTrunc (ComplexShape.embeddingUpIntGE b).op).d p p') :=
+      _ = (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p ≫
+          (_ ≫ (K.stupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).d p p') :=
             Category.assoc _ _ _
 
 /-- The nested-tail quotient preserves the actual original truncation projections. -/
@@ -175,14 +200,14 @@ def resolutionStupidTruncCut {C : Type u} [Category.{v} C] [Abelian C]
 theorem πStupidTrunc_resolutionStupidTruncCut
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a b : ℤ) (hab : a ≤ b) :
-    K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
+    K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
         K.resolutionStupidTruncCut a b hab =
-      K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op := by
+      K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b) := by
   ext p
-  change (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫
-      (K.ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op p ≫
-        (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p) =
-    (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p
+  change (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p ≫
+      (K.ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a) p ≫
+        (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p) =
+    (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)).f p
   exact stupidTruncProjection_cut_factor K a b hab p
 
 instance resolutionStupidTruncCut_f_epi
@@ -203,7 +228,7 @@ instance resolutionStupidTruncCut_epi
 theorem resolutionStupidTruncCut_refl
     {C : Type u} [Category.{v} C] [Abelian C] (K : ChainComplex C ℤ) (a : ℤ) :
     K.resolutionStupidTruncCut a a le_rfl = 𝟙 _ := by
-  apply (cancel_epi (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op)).1
+  apply (cancel_epi (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a))).1
   rw [πStupidTrunc_resolutionStupidTruncCut, Category.comp_id]
 
 /-- Successive cuts compose to the same direct quotient, with the actual projections. -/
@@ -213,7 +238,7 @@ theorem resolutionStupidTruncCut_comp
     (a b c : ℤ) (hab : a ≤ b) (hbc : b ≤ c) :
     K.resolutionStupidTruncCut a b hab ≫ K.resolutionStupidTruncCut b c hbc =
       K.resolutionStupidTruncCut a c (hab.trans hbc) := by
-  apply (cancel_epi (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op)).1
+  apply (cancel_epi (K.πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a))).1
   rw [← Category.assoc, πStupidTrunc_resolutionStupidTruncCut,
     πStupidTrunc_resolutionStupidTruncCut, πStupidTrunc_resolutionStupidTruncCut]
 
@@ -228,21 +253,21 @@ least `a`, using the native shifted integer embedding. -/
 def resolutionTail (K : HomologicalComplex₂ C (ComplexShape.down ℤ)
     (ComplexShape.down ℤ)) (a : ℤ) :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
-  ((((ComplexShape.embeddingUpIntGE a).op.restrictionFunctor C) ⋙
-    ((ComplexShape.embeddingUpIntGE a).op.extendFunctor C)).mapHomologicalComplex
+  ((((HomologicalComplex.resolutionTailEmbedding a).restrictionFunctor C) ⋙
+    ((HomologicalComplex.resolutionTailEmbedding a).extendFunctor C)).mapHomologicalComplex
       (ComplexShape.down ℤ)).obj K
 
 /-- The actual quotient to the second-coordinate resolution tail. -/
 def resolutionTailProjection (K : HomologicalComplex₂ C (ComplexShape.down ℤ)
     (ComplexShape.down ℤ)) (a : ℤ) : K ⟶ K.resolutionTail a where
-  f q := (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op
+  f q := (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)
   comm' q q' h := by
-    change (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
-        HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE a).op =
-      K.d q q' ≫ (K.X q').πStupidTrunc (ComplexShape.embeddingUpIntGE a).op
+    change (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
+        HomologicalComplex.stupidTruncMap (K.d q q') (HomologicalComplex.resolutionTailEmbedding a) =
+      K.d q q' ≫ (K.X q').πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)
     exact HomologicalComplex.πStupidTrunc_naturality (K.d q q')
       (show ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) from
-        (ComplexShape.embeddingUpIntGE a).op)
+        (HomologicalComplex.resolutionTailEmbedding a))
 
 /-- The actual projection to an integer resolution tail is epic as a
 morphism of bicomplexes. -/
@@ -251,7 +276,7 @@ instance resolutionTailProjection_epi
     Epi (K.resolutionTailProjection a) := by
   apply HomologicalComplex.epi_of_epi_f
   intro q
-  change Epi ((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op)
+  change Epi ((K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a))
   infer_instance
 
 /-- The actual quotient between two nested resolution-tail bicomplexes. -/
@@ -260,29 +285,29 @@ def resolutionTailMap
     (a b : ℤ) (hab : a ≤ b) : K.resolutionTail a ⟶ K.resolutionTail b where
   f q := (K.X q).resolutionStupidTruncCut a b hab
   comm' q q' h := by
-    apply (cancel_epi ((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op)).1
+    apply (cancel_epi ((K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a))).1
     symm
-    change (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
-        (HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE a).op ≫
+    change (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
+        (HomologicalComplex.stupidTruncMap (K.d q q') (HomologicalComplex.resolutionTailEmbedding a) ≫
           (K.X q').resolutionStupidTruncCut a b hab) =
-      (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
+      (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
         ((K.X q).resolutionStupidTruncCut a b hab ≫
-          HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE b).op)
+          HomologicalComplex.stupidTruncMap (K.d q q') (HomologicalComplex.resolutionTailEmbedding b))
     calc
-      _ = ((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
-          HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE a).op) ≫
+      _ = ((K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
+          HomologicalComplex.stupidTruncMap (K.d q q') (HomologicalComplex.resolutionTailEmbedding a)) ≫
             (K.X q').resolutionStupidTruncCut a b hab := (Category.assoc _ _ _).symm
-      _ = (K.d q q' ≫ (K.X q').πStupidTrunc (ComplexShape.embeddingUpIntGE a).op) ≫
+      _ = (K.d q q' ≫ (K.X q').πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)) ≫
           (K.X q').resolutionStupidTruncCut a b hab := by
             rw [HomologicalComplex.πStupidTrunc_naturality]
-      _ = K.d q q' ≫ (K.X q').πStupidTrunc (ComplexShape.embeddingUpIntGE b).op := by
+      _ = K.d q q' ≫ (K.X q').πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b) := by
             rw [Category.assoc, HomologicalComplex.πStupidTrunc_resolutionStupidTruncCut]
-      _ = (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE b).op ≫
-          HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE b).op :=
+      _ = (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b) ≫
+          HomologicalComplex.stupidTruncMap (K.d q q') (HomologicalComplex.resolutionTailEmbedding b) :=
             (HomologicalComplex.πStupidTrunc_naturality (K.d q q') _).symm
-      _ = ((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
+      _ = ((K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
           (K.X q).resolutionStupidTruncCut a b hab) ≫
-            HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE b).op := by
+            HomologicalComplex.stupidTruncMap (K.d q q') (HomologicalComplex.resolutionTailEmbedding b) := by
             rw [HomologicalComplex.πStupidTrunc_resolutionStupidTruncCut]
       _ = _ := Category.assoc _ _ _
 
@@ -294,9 +319,9 @@ theorem resolutionTailProjection_map
     K.resolutionTailProjection a ≫ K.resolutionTailMap a b hab = K.resolutionTailProjection b := by
   apply HomologicalComplex.Hom.ext
   funext q
-  change (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
+  change (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a) ≫
       (K.X q).resolutionStupidTruncCut a b hab =
-    (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE b).op
+    (K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding b)
   exact HomologicalComplex.πStupidTrunc_resolutionStupidTruncCut (K.X q) a b hab
 
 instance resolutionTailMap_epi
@@ -333,8 +358,8 @@ theorem hasTotal_resolutionTail (K : HomologicalComplex₂ C (ComplexShape.down 
     (ComplexShape.π (ComplexShape.down ℤ) (ComplexShape.down ℤ) (ComplexShape.down ℤ)) n
   letI : HasCoproduct F := inferInstance
   exact hasCoproduct_of_pointwiseRetract F G
-    (fun x => (K.X x.1.1).ιStupidTruncf (ComplexShape.embeddingUpIntGE a).op x.1.2)
-    (fun x => (K.X x.1.1).πStupidTruncf (ComplexShape.embeddingUpIntGE a).op x.1.2)
+    (fun x => (K.X x.1.1).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding a) x.1.2)
+    (fun x => (K.X x.1.1).πStupidTruncf (HomologicalComplex.resolutionTailEmbedding a) x.1.2)
     (fun x => HomologicalComplex.stupidTruncSection_retraction _ _ _)
 
 /-- A morphism whose components are epimorphisms remains an epimorphism
@@ -371,7 +396,7 @@ theorem epi_totalResolutionTailProjection
   letI := K.hasTotal_resolutionTail a
   apply epi_totalMap_of_epi_components
   intro q p
-  change Epi (((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p)
+  change Epi (((K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding a)).f p)
   infer_instance
 
 variable {D : Type u} [Category.{v} D] [Abelian D]
@@ -507,7 +532,7 @@ theorem dualResolutionTailDegreeProjection_eq_zero
     K.dualResolutionTailDegreeProjection p q r n h = 0 := by
   letI := K.hasTotal_resolutionTail p
   have hz : IsZero (((K.resolutionTail p).X q).X r) :=
-    (K.X q).isZero_stupidTrunc_X (ComplexShape.embeddingUpIntGE p).op r (by
+    (K.X q).isZero_stupidTrunc_X (HomologicalComplex.resolutionTailEmbedding p) r (by
       intro m hm
       change p + (m : ℤ) = r at hm
       omega)
@@ -552,7 +577,7 @@ theorem dualResolutionTailDegree_hom_ext
     apply total.hom_ext (ComplexShape.down ℤ)
     intro q r h
     letI : Epi (((K.resolutionTailProjection p).f q).f r) := by
-      change Epi (((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE p).op).f r)
+      change Epi (((K.X q).πStupidTrunc (HomologicalComplex.resolutionTailEmbedding p)).f r)
       infer_instance
     apply (cancel_epi (((K.resolutionTailProjection p).f q).f r)).1
     have hop := congrArg Quiver.Hom.op (hfg q r h)
@@ -598,7 +623,7 @@ def dualResolutionTailDegreeFanIsLimit
       let e := (K.X q).XIsoOfEq (show r = p + (m : ℤ) by dsimp only [m]; omega) ≪≫
         (HomologicalComplex.eval Dᵒᵖ (ComplexShape.down ℤ) (p + (m : ℤ))).mapIso
           (K.XIsoOfEq (show q = n - (p + (m : ℤ)) by dsimp only [m]; omega))
-      (K.X q).ιStupidTruncf (ComplexShape.embeddingUpIntGE p).op r ≫
+      (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫
         e.hom ≫ (s.π.app (Discrete.mk m)).op
     else 0
   let lift (s : Fan (K.dualResolutionTailDegreeRowFamily p n)) :
@@ -614,11 +639,11 @@ def dualResolutionTailDegreeFanIsLimit
     have hr : p ≤ r := by dsimp only [r]; omega
     have hm : (r - p).toNat = m := by dsimp only [r]; omega
     have hπι : ((K.resolutionTailProjection p).f q).f r ≫
-        (K.X q).ιStupidTruncf (ComplexShape.embeddingUpIntGE p).op r = 𝟙 _ := by
-      change (K.X q).πStupidTruncf (ComplexShape.embeddingUpIntGE p).op
-          ((ComplexShape.embeddingUpIntGE p).op.f m) ≫
-        (K.X q).ιStupidTruncf (ComplexShape.embeddingUpIntGE p).op
-          ((ComplexShape.embeddingUpIntGE p).op.f m) = 𝟙 _
+        (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r = 𝟙 _ := by
+      change (K.X q).πStupidTruncf (HomologicalComplex.resolutionTailEmbedding p)
+          ((HomologicalComplex.resolutionTailEmbedding p).f m) ≫
+        (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p)
+          ((HomologicalComplex.resolutionTailEmbedding p).f m) = 𝟙 _
       exact HomologicalComplex.resolutionStupidTruncf_projection_section (K.X q) p m
     have hqr : q + r = n := by dsimp only [q, r]; omega
     have hdesc :
@@ -632,13 +657,13 @@ def dualResolutionTailDegreeFanIsLimit
       have hNat : (p + (m : ℤ) - p).toNat = m := by omega
       simp only [hNat]
       change ((K.resolutionTailProjection p).f q).f r ≫
-          (K.X q).ιStupidTruncf (ComplexShape.embeddingUpIntGE p).op r ≫
+          (K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r ≫
             ((𝟙 ((K.X q).X r) ≫ 𝟙 ((K.X q).X r)) ≫
               (s.π.app (Discrete.mk m)).op) = (s.π.app (Discrete.mk m)).op
       rw [Category.id_comp (𝟙 ((K.X q).X r)),
         Category.id_comp ((s.π.app (Discrete.mk m)).op)]
       exact (Category.assoc (((K.resolutionTailProjection p).f q).f r)
-        ((K.X q).ιStupidTruncf (ComplexShape.embeddingUpIntGE p).op r)
+        ((K.X q).ιStupidTruncf (HomologicalComplex.resolutionTailEmbedding p) r)
         ((s.π.app (Discrete.mk m)).op)).symm.trans
           ((congrArg (fun f => f ≫ (s.π.app (Discrete.mk m)).op) hπι).trans
             (Category.id_comp _))
