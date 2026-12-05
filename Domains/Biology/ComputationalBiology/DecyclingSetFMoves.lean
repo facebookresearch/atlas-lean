@@ -58,7 +58,7 @@ sketching method that selects the words of `M`).
 * `fMove_comm` (Lemma 1): two valid F-moves at different words of a minimum decycling set stay
   valid after each other and commute.
 * `remainingPathLength_fMove_le`, `remainingPathLength_le_fMove`,
-  `remainingPathLength_rfMove_le`, `remainingPathLength_le_rfMove` (Proposition 3): on a decycling
+  `remainingPathLength_rfMove_le`, `remainingPathLength_le_rfMove` (Proposition 7): on a decycling
   set an F-move or RF-move changes the remaining path length by at most one. The first of these
   also bounds the increase by an I-move, and `remainingPathLength_le_fMove_of_ncard_le` gives
   $\ell(M) \le (r + 1)\ell(fM) + r$ when the move adds at most $r$ right companions, so
@@ -144,15 +144,16 @@ companions in `M` are exchanged for the matching right companions.
 
 Source: G. Marçais, D. DeBlasio and C. Kingsford, *Sketching methods with small window guarantee
 using minimum decycling sets*, arXiv:2311.03592v1 (2023), Section 4.2 (I-moves $f|m$, which
-exclude the F-move and the RF-move, so that a homopolymer `f` has $2^{\sigma - 1} - 2$ of them),
-and Supplementary Material Section 2, Figure 4 c) (the pebble picture). -/
+exclude the F-move and the RF-move), and Supplementary Material Section 2, Figure 4 c) (the pebble
+picture). -/
 def IsValidIMove (f : Fin k → Fin σ) (M : Set (Fin (k + 1) → Fin σ)) : Prop :=
   (∀ a, (Fin.cons a f : Fin (k + 1) → Fin σ) ∈ M ∨ (Fin.snoc f a : Fin (k + 1) → Fin σ) ∈ M) ∧
     ¬ leftCompanions f ⊆ M ∧ ¬ rightCompanions f ⊆ M
 
 /-- **Remaining path length.** For a set `M` of words `Fin k → Fin σ`, the remaining path length is
 the supremum in `ℕ` of the numbers `l` such that some walk of `l` vertices of the de Bruijn graph
-avoids `M`, that is `¬ HitsWalks M l`.
+avoids `M`, that is `¬ HitsWalks M l`. When these numbers are unbounded, as for a set that is not
+decycling, `sSup` on `ℕ` gives `0`.
 
 Source: G. Marçais, D. DeBlasio and C. Kingsford, *Sketching methods with small window guarantee
 using minimum decycling sets*, arXiv:2311.03592v1 (2023), Section 5.2 (the length of the longest
@@ -991,7 +992,7 @@ private theorem arc_castSucc_succ {n : ℕ} {v : Fin (n + 1) → Fin k → Fin �
     (hv : IsDeBruijnWalk v) (i : Fin n) : DeBruijnAdj (v i.castSucc) (v i.succ) :=
   hv i (by omega)
 
-/-! ### Proposition 3: effect of a move on the remaining path length -/
+/-! ### Proposition 7: effect of a move on the remaining path length -/
 
 /-- **An F-move raises the remaining path length by at most one.** For a decycling set `M` of
 words `Fin (k + 1) → Fin σ` (`IsDecyclingSet M`) and any word `f : Fin k → Fin σ`,
