@@ -19,7 +19,7 @@ public import Mathlib.CategoryTheory.Sites.LocallyBijective
 Let `X` be a scheme and `M` a type. On the small étale site of `X`:
 
 * `AlgebraicGeometry.Scheme.Etale.locallyConstantSheaf`: the presheaf `U ↦ LocallyConstant U M` of
-  locally constant `M`-valued functions is a sheaf. Through main's
+  locally constant `M`-valued functions is a sheaf. Through
   `AlgebraicGeometry.Scheme.constantHomEquiv`, it is the functor of points `U ↦ Hom_X(U, ∐_M X)`
   of the constant `X`-scheme on `M` (`AlgebraicGeometry.Scheme.Etale.locallyConstantPresheafIso`),
   which is a sheaf because the small étale site is subcanonical. Unlike
@@ -35,7 +35,7 @@ Let `X` be a scheme and `M` a type. On the small étale site of `X`:
 * `AlgebraicGeometry.Scheme.Etale.constantSheafIsoLocallyConstantModule`: the same for sheaves of
   `R`-modules in universe `u + 1`, where an `R`-module `M` gives the sheaf
   `AlgebraicGeometry.Scheme.Etale.locallyConstantModuleSheaf`. For `X : Scheme.{0}` and
-  `R = ULift ℤ`, these are sheaves in main's étale coefficient category `Coefficients X`.
+  `R = ULift ℤ`, these are sheaves in the étale coefficient category `Coefficients X`.
 -/
 
 @[expose] public section
@@ -127,7 +127,7 @@ lemma constantHomEquiv_symm_comap {T T' : Over X} (g : T ⟶ T') (t : LocallyCon
   rfl
 
 /-- The presheaf of locally constant `M`-valued functions is the functor of points
-`U ↦ Hom_X(U, ∐_M X)` of the constant `X`-scheme on `M`, through main's `constantHomEquiv`. -/
+`U ↦ Hom_X(U, ∐_M X)` of the constant `X`-scheme on `M`, through `constantHomEquiv`. -/
 noncomputable def locallyConstantPresheafIso :
     locallyConstantPresheaf X M ≅ (Etale.forget X).op ⋙ yoneda.obj (constant X M) :=
   NatIso.ofComponents (fun U ↦ (constantHomEquiv X M ((Etale.forget X).obj U.unop)).symm.toIso)
@@ -185,7 +185,7 @@ section Module
 variable (X) (R : Type (u + 1)) [Ring R] (M : Type u) [AddCommGroup M] [Module R M]
 
 /-- The presheaf of `R`-modules `U ↦ LocallyConstant U M` on the small étale site of `X`, lifted
-to universe `u + 1`, the universe of main's étale coefficients. -/
+to universe `u + 1`, the universe of `Coefficients`. -/
 @[simps]
 def locallyConstantModulePresheaf : X.Etaleᵒᵖ ⥤ ModuleCat.{u + 1} R where
   obj U := ModuleCat.of R (ULift.{u + 1} (LocallyConstant U.unop.left M))
@@ -242,8 +242,8 @@ instance :
 
 /-- **The constant sheaf of `R`-modules on the small étale site is the sheaf of locally constant
 functions**: the sheafification of the constant presheaf on `M` (lifted to universe `u + 1`) is
-`U ↦ LocallyConstant U M`. For `X : Scheme.{0}` and `R = ULift ℤ` these are sheaves in main's
-`Coefficients X`. -/
+`U ↦ LocallyConstant U M`. For `X : Scheme.{0}` and `R = ULift ℤ` these are sheaves in the étale
+coefficient category `Coefficients X`. -/
 noncomputable def constantSheafIsoLocallyConstantModule :
     (constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} R)).obj
         (ModuleCat.of R (ULift.{u + 1} M)) ≅ locallyConstantModuleSheaf X R M :=
