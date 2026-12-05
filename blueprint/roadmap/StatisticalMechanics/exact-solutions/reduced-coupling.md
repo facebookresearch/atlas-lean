@@ -1,3 +1,4 @@
-# Reduced Coupling
+# Reduced coupling of the Ising chain
 
-The reduced coupling `t = tanh(βJ)` governing zero-field correlations.
+`t = tanh(βJ)`, which governs the zero-field spin
+correlations of the chain.
