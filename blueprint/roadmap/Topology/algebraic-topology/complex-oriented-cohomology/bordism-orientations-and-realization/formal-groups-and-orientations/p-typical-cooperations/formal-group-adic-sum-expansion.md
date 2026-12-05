@@ -12,13 +12,13 @@ defined coefficientwise: only finitely many indices affect each degree.
 
 ## Proof sketch
 
-Take $c_1=[x]a(x)$. If the coefficients below degree $m$ have been chosen,
-subtract their finite $F$-sum from $a$ using the formal inverse of $F$.
-The coefficient of $x^m$ of the remaining series is $c_m$. Adding
-$c_mx^m$ removes that coefficient, since $F(u,v)=u+v$ modulo terms of
-total degree at least two. Induction constructs the sequence. The same
-successive coefficient removal proves uniqueness. All operations are
-integral; no integer denominators occur.
+Take $c_1=[x]a(x)$. If the finite $F$-sum $s_{m-1}$ of the chosen terms
+agrees with $a$ modulo $x^m$, set $c_m=[x^m](a-s_{m-1})$ using ordinary
+series subtraction. Every term of $F(u,v)-u-v$ contains both $u$ and $v$,
+since $F(u,0)=u$ and $F(0,v)=v$. Thus $F(s_{m-1},c_mx^m)$ agrees with
+$s_{m-1}+c_mx^m$ modulo $x^{m+1}$, making it agree with $a$ through
+degree $m$. Induction constructs the sum coefficientwise and forces
+each $c_m$. This uses no division or formal-group inverse.
 
 A zero-constant series with unit linear coefficient defines an isomorphism
 to the law obtained by transporting $F$ along its compositional inverse,

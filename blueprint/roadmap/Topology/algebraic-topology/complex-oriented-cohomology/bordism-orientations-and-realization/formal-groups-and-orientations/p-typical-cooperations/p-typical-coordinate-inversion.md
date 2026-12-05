@@ -28,7 +28,6 @@ are interchanged because reversal interchanges those laws.
 ## Proof depends on
 
 - [The source-law criterion for a p-typical coordinate change](p-typical-coordinate-characterization.md)
-- [Composition in source-law sum coordinates](p-typical-coordinate-composition.md)
 
 ## Sources
 

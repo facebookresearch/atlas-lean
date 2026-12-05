@@ -18,4 +18,4 @@ series, and reversal uses the compositional inverse.
 
 ## Sources
 
-- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., AMS Chelsea, 2004, The strict-isomorphism groupoid paragraph preceding Theorem A2.1.27, p. 350.
+- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., AMS Chelsea, 2004, Definition A2.1.14, p. 346, for matched pairs; the paragraph before Lemma A2.1.26, p. 349, for the $p$-typical restriction; and the groupoid paragraph before Theorem A2.1.27, p. 350.

@@ -12,8 +12,10 @@ Then the inverse of $f_2\circ f_1$ is
 $$\sum_{i,j\geq0}^{F}a_i b_j^{p^i}x^{p^{i+j}}.$$
 
 Consequently, for maps $\rho_1,\rho_2:A\to R$ satisfying
-$\rho_1\eta_R=\rho_2\eta_L$, these are the coordinate formulas for
-the composition operation on represented pairs. This rule, for every $R$ and every such compatible pair of maps, uniquely
+$\rho_1\eta_R=\rho_2\eta_L$, the composite’s coordinates are the unique
+source-law sum coordinates of the displayed double $F$-sum. Grouping
+the summands of each degree as an ordinary sum does not in general compute
+those coordinates. This rule, for every $R$ and every such compatible pair of maps, uniquely
 specifies the represented cooperation composition. All sums above are
 formal series in $x$.
 

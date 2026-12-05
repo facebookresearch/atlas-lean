@@ -38,6 +38,7 @@ definition, so it also applies to coefficient rings with $p$-torsion.
 - [Commutativity of a formal group law](../../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 - [p-typical formal group laws](../../../p-typical-formal-groups.md)
 - [Isomorphism of formal group laws](../../../../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
+- [Strict isomorphisms of formal group laws](../../../formal-group-isomorphisms.md)
 
 ## Proof depends on
 
