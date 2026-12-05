@@ -10,10 +10,13 @@ module
 
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Rat.Defs
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingSequences
+import Mathlib.Combinatorics.Derangements.Finite
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.GroupTheory.Perm.Fin
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Counting Latin stable-matching profiles by soulmate pairs
@@ -21,6 +24,20 @@ import Mathlib.GroupTheory.Perm.Fin
 The first column of a Latin men's profile assigns each woman exactly one man who ranks her
 first. A soulmate pair occurs exactly when she also ranks that man first. After choosing the
 set of women who do so, the other first choices and the tails of all women's lists are independent.
+
+When both sides are Latin, their first columns are permutations. A woman has a soulmate exactly
+when composing her first choice with the man's first choice fixes her. Relabeling symbols makes
+the number of Latin completions independent of the first column; outside the fixed set, the
+relative permutation is a derangement. At order zero the only profile is empty.
+
+## References
+
+* Matvey Borodin, Aidan Duncan, Boyan Litchev, Jiahe Liu, Veronika Moroz, Matthew Qian,
+  Rohith Raghavan, Garima Rastogi, Michael Voigt, and Tanya Khovanova,
+  [*Sequences of the Stable Matching Problem*][borodin2024], *Journal of Integer Sequences*
+  27 (2024), Article 24.2.2, pp. 1–24, §4.2, Theorems 8 (p. 14) and 9 (pp. 15–16).
+
+[borodin2024]: https://cs.uwaterloo.ca/journals/JIS/VOL27/Khovanova/khova32.pdf
 -/
 
 set_option autoImplicit false
@@ -196,5 +213,197 @@ public theorem men_latin_soulmate_profiles_card (n k : ℕ) :
       ← Nat.card_eq_fintype_card, Nat.add_sub_cancel]
     change latinSquareCount (n + 1) * _ = _
     simp only [Nat.mul_assoc]
+
+/-- **Counting mutual first choices when the men's lists are Latin.** In a preference profile
+of positive order with distinct entries in each column of the men's lists, count the women whose
+first choice ranks them first. -/
+public theorem soulmatePairCount_eq_card_of_latin_men {n : ℕ} (P : PreferenceProfile (n + 1))
+    (hM : ∀ r : Fin (n + 1), Function.Injective fun i => P.1 i r) :
+    soulmatePairCount P = (univ.filter fun j => P.1 (P.2 j 0) 0 = j).card := by
+  rw [soulmatePairCount_eq_card (M := ⟨P.1, hM⟩) P.2]
+  congr 1
+  ext j
+  simp only [matchingWomen, mem_filter, mem_univ, true_and, Equiv.eq_symm_apply]
+  rfl
+
+-- Postcomposing the rows relabels the symbols without changing column injectivity.
+private def relabelRows {n : ℕ} (e : Equiv.Perm (Fin (n + 1))) (M : LatinRows (n + 1)) :
+    LatinRows (n + 1) :=
+  ⟨fun i => (M.1 i).trans e, fun r => e.injective.comp (M.2 r)⟩
+
+private abbrev NormalizedRows (n : ℕ) :=
+  {M : LatinRows (n + 1) // ∀ i, M.1 i 0 = i}
+
+private noncomputable def latinRowsEquiv (n : ℕ) :
+    LatinRows (n + 1) ≃ Equiv.Perm (Fin (n + 1)) × NormalizedRows n where
+  toFun M := ⟨firstColumn M, relabelRows (firstColumn M).symm M,
+    fun i => (firstColumn M).symm_apply_apply i⟩
+  invFun x := relabelRows x.1 x.2.1
+  left_inv M := by
+    apply Subtype.ext
+    funext i
+    apply Equiv.ext
+    intro r
+    exact (firstColumn M).apply_symm_apply (M.1 i r)
+  right_inv := by
+    rintro ⟨e, M, hM⟩
+    have he : firstColumn (relabelRows e M) = e := by
+      apply Equiv.ext
+      intro i
+      exact congrArg e (hM i)
+    apply Prod.ext he
+    apply Subtype.ext
+    apply Subtype.ext
+    funext i
+    apply Equiv.ext
+    intro r
+    change (firstColumn (relabelRows e M)).symm (e (M.1 i r)) = M.1 i r
+    rw [he, Equiv.symm_apply_apply]
+
+-- The column order is arbitrary; the normalized rows are independent of it.
+private theorem latinRows_card (n : ℕ) :
+    Nat.card (LatinRows (n + 1)) = latinSquareCount (n + 1) := by
+  classical
+  let : Fintype (LatinRows (n + 1)) := Fintype.ofFinite _
+  -- Compare the two counts of profiles in which every woman ranks her soulmate first.
+  have h := men_latin_soulmate_profiles_card (n + 1) (n + 1)
+  rw [Nat.card_congr (profilesEquiv _ _), Nat.card_sigma] at h
+  have hf : Nat.card (LatinRows (n + 1)) * n.factorial ^ (n + 1) =
+      latinSquareCount (n + 1) * n.factorial ^ (n + 1) := by
+    simpa only [womenRows_card, choose_self, tsub_self, pow_zero, one_mul, mul_one, sum_const,
+      Finset.card_univ, nsmul_eq_mul, Nat.cast_id, ← Nat.card_eq_fintype_card,
+      Nat.add_sub_cancel] using h
+  exact Nat.eq_of_mul_eq_mul_right (pow_pos (factorial_pos _) _) hf
+
+private theorem normalizedRows_card (n : ℕ) :
+    (n + 1).factorial * Nat.card (NormalizedRows n) = latinSquareCount (n + 1) := by
+  simpa only [Nat.card_congr (latinRowsEquiv n), Nat.card_prod, Nat.card_perm, Nat.card_fin]
+    using latinRows_card n
+
+private abbrev FixedPerms (m k : ℕ) :=
+  {σ : Equiv.Perm (Fin m) // (univ.filter fun j => σ j = j).card = k}
+
+private theorem fixedPerms_card (m k : ℕ) :
+    Nat.card (FixedPerms m k) = m.choose k * numDerangements (m - k) := by
+  classical
+  let S := {s : Finset (Fin m) // s.card = k}
+  let fixed (σ : Equiv.Perm (Fin m)) : Finset (Fin m) := univ.filter fun j => σ j = j
+  let chooseFixed (σ : FixedPerms m k) : S := ⟨fixed σ.1, σ.2⟩
+  have fiber (s : S) : Nat.card {σ // chooseFixed σ = s} = numDerangements (m - k) := by
+    let e : {σ // chooseFixed σ = s} ≃ derangements (↥(s.1ᶜ)) :=
+      calc
+        {σ // chooseFixed σ = s} ≃ {σ : FixedPerms m k // fixed σ.1 = s.1} :=
+          Equiv.subtypeEquivRight fun σ => Subtype.ext_iff
+        _ ≃ {σ : Equiv.Perm (Fin m) // fixed σ = s.1} :=
+          (Equiv.subtypeSubtypeEquivSubtypeInter (fun σ => (fixed σ).card = k)
+            (fun σ => fixed σ = s.1)).trans (Equiv.subtypeEquivRight fun σ =>
+              ⟨And.right, fun h => ⟨by rw [h, s.2], h⟩⟩)
+        _ ≃ derangements (↥(s.1ᶜ)) :=
+          (Equiv.subtypeEquivRight (fun σ => by
+            simp only [Finset.ext_iff, fixed, mem_filter, mem_univ, true_and,
+              mem_compl, not_not, Function.mem_fixedPoints, Function.IsFixedPt, iff_comm])).trans
+            (derangements.subtypeEquiv (· ∈ s.1ᶜ)).symm
+    rw [Nat.card_congr e, Nat.card_eq_fintype_card, card_derangements_eq_numDerangements]
+    simp [s.2]
+  rw [Nat.card_congr (Equiv.sigmaFiberEquiv chooseFixed).symm, Nat.card_sigma]
+  simp only [fiber, sum_const, Finset.card_univ, nsmul_eq_mul, Nat.cast_id, S,
+    Fintype.card_finset_len, Fintype.card_fin]
+
+-- The relative permutation sends a woman to her favorite man's first choice.
+private theorem latinWomen_card {n : ℕ} (M : LatinRows (n + 1)) (k : ℕ) :
+    Nat.card {W : LatinRows (n + 1) // soulmatePairCount (M.1, W.1) = k} =
+      ((n + 1).choose k * numDerangements (n + 1 - k)) * Nat.card (NormalizedRows n) := by
+  let e := (latinRowsEquiv n).trans (Equiv.prodCongr (Equiv.mulLeft (firstColumn M))
+    (Equiv.refl (NormalizedRows n)))
+  let split : {W : LatinRows (n + 1) // soulmatePairCount (M.1, W.1) = k} ≃
+      FixedPerms (n + 1) k × NormalizedRows n :=
+    (e.subtypeEquiv
+      (q := fun x => (univ.filter fun j => x.1 j = j).card = k) (fun W => by
+        rw [soulmatePairCount_eq_card_of_latin_men _ M.2]
+        rfl)).trans (Equiv.prodSubtypeFstEquivSubtypeProd
+          (p := fun σ : Equiv.Perm (Fin (n + 1)) => (univ.filter fun j => σ j = j).card = k))
+  rw [Nat.card_congr split, Nat.card_prod, fixedPerms_card]
+
+private def bothLatinProfilesEquiv (n k : ℕ) :
+    {P : PreferenceProfile n // (∀ r : Fin n, Function.Injective fun i => P.1 i r) ∧
+        (∀ r : Fin n, Function.Injective fun j => P.2 j r) ∧ soulmatePairCount P = k} ≃
+      Σ M : LatinRows n, {W : LatinRows n // soulmatePairCount (M.1, W.1) = k} where
+  toFun P := ⟨⟨P.1.1, P.2.1⟩, ⟨P.1.2, P.2.2.1⟩, P.2.2.2⟩
+  invFun x := ⟨(x.1.1, x.2.1.1), x.1.2, x.2.1.2, x.2.2⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private theorem numDerangements_rat_sum (m : ℕ) :
+    (numDerangements m : ℚ) = ∑ i ∈ range (m + 1), (-1 : ℚ) ^ i * (m ! : ℚ) / (i ! : ℚ) := by
+  have h := congrArg (fun x : ℤ => (x : ℚ)) (numDerangements_sum m)
+  push_cast at h
+  rw [h]
+  refine sum_congr rfl fun i hi => ?_
+  have hle : i ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hi)
+  rw [mul_div_assoc]
+  congr 1
+  have hf := factorial_mul_ascFactorial i (m - i)
+  rw [Nat.add_sub_of_le hle] at hf
+  rw [eq_div_iff (by exact_mod_cast (factorial_ne_zero i)), mul_comm]
+  exact_mod_cast hf
+
+/-- **Mutually Latin profiles with $k$ soulmate pairs.** Let $n$ and $k$ be natural numbers and
+let $L_n$ be the number of Latin squares of order $n$. Call the men's preferences of a preference
+profile for $n$ men and $n$ women Latin when, for every position $r$, distinct men rank distinct
+women at position $r$, and likewise for the women's preferences. The number of preference
+profiles whose men's and women's preferences are both Latin and that have exactly $k$ soulmate
+pairs is
+$$\frac{L_n^2}{n!} \binom{n}{k} \sum_{i=0}^{n-k} \frac{(-1)^i (n-k)!}{i!}.$$
+When $k > n$ the binomial coefficient vanishes and both sides are $0$.
+
+Source: Borodin et al., *Sequences of the Stable Matching Problem*, Journal of
+Integer Sequences 27 (2024), Article 24.2.2, Theorem 9
+(`jis-2024-24.2.2-thm-9`). -/
+public theorem mutually_latin_soulmate_profiles_card (n k : ℕ) :
+    (Nat.card {P : PreferenceProfile n //
+        (∀ r : Fin n, Function.Injective fun i => P.1 i r) ∧
+          (∀ r : Fin n, Function.Injective fun j => P.2 j r) ∧ soulmatePairCount P = k} : ℚ) =
+      (latinSquareCount n : ℚ) ^ 2 / (n ! : ℚ) * (n.choose k : ℚ) *
+        ∑ i ∈ range (n - k + 1), (-1 : ℚ) ^ i * ((n - k)! : ℚ) / (i ! : ℚ) := by
+  classical
+  by_cases hk : n < k
+  · have : IsEmpty {P : PreferenceProfile n //
+          (∀ r : Fin n, Function.Injective fun i => P.1 i r) ∧
+          (∀ r : Fin n, Function.Injective fun j => P.2 j r) ∧ soulmatePairCount P = k} :=
+      ⟨fun P => (not_le_of_gt hk) (P.2.2.2 ▸ soulmatePairCount_le P.1)⟩
+    simp [Nat.choose_eq_zero_of_lt hk]
+  cases n with
+  | zero =>
+    have : k = 0 := by omega
+    subst k
+    have h : Nat.card {P : PreferenceProfile 0 //
+        (∀ r : Fin 0, Function.Injective fun i => P.1 i r) ∧
+        (∀ r : Fin 0, Function.Injective fun j => P.2 j r) ∧ soulmatePairCount P = 0} = 1 := by
+      rw [Nat.card_eq_one_iff_unique]
+      refine ⟨⟨fun a b => Subtype.ext (Prod.ext (funext fun i => i.elim0)
+        (funext fun j => j.elim0))⟩, ?_⟩
+      let P : PreferenceProfile 0 := (fun i => i.elim0, fun j => j.elim0)
+      exact ⟨⟨P, fun r => r.elim0, fun r => r.elim0,
+        Nat.eq_zero_of_le_zero (soulmatePairCount_le P)⟩⟩
+    rw [h, latinSquareCount_zero]
+    simp
+  | succ n =>
+    let : Fintype (LatinRows (n + 1)) := Fintype.ofFinite _
+    rw [Nat.card_congr (bothLatinProfilesEquiv _ _), Nat.card_sigma]
+    simp only [latinWomen_card, sum_const, Finset.card_univ, nsmul_eq_mul,
+      ← Nat.card_eq_fintype_card, latinRows_card]
+    push_cast
+    rw [← numDerangements_rat_sum]
+    have hn : ((n + 1)! : ℚ) ≠ 0 := by exact_mod_cast (factorial_ne_zero (n + 1))
+    have hnorm : ((n + 1)! : ℚ) * (Nat.card (NormalizedRows n) : ℚ) = latinSquareCount (n + 1) :=
+      by exact_mod_cast normalizedRows_card n
+    calc
+      _ = ((latinSquareCount (n + 1) : ℚ) * (Nat.card (NormalizedRows n) : ℚ)) *
+          ((n + 1).choose k : ℚ) * numDerangements (n + 1 - k) := by ring
+      _ = _ := by
+        rw [show (Nat.card (NormalizedRows n) : ℚ) = latinSquareCount (n + 1) / ((n + 1)! : ℚ) by
+          apply (eq_div_iff hn).mpr
+          rw [mul_comm, hnorm]]
+        ring
 
 end MetaMathlibExt.StableMatchingSequences

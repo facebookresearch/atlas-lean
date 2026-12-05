@@ -23,3 +23,11 @@
 ## The tame character of an inertia group
 
 - [Tame character of the inertia group at a maximal ideal](exists-monoid-hom-inertia-residue-field.md)
+- [The tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory.md)
+- [Compatibility of the tame character in towers](tame-character-in-towers.md)
+
+## The different through the ramification groups
+
+- [Antitone one sub inv card upper Ramification Group](antitone-one-sub-inv-card-upper-ramifica.md)
+- [Integrable On one sub inv card upper Ramification Group](integrable-on-one-sub-inv-card-upper-ram.md)
+- [The different through the ramification groups](different-ramification-properties-of-sep.md)

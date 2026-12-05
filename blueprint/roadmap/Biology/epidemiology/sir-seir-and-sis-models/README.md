@@ -5,6 +5,7 @@ The classical deterministic SIR, SEIR and SIS compartmental models and their mul
 - [Kermack–McKendrick SIR model](kermack-mckendrick-sir-model/README.md)
 - [Global behaviour of the SIR model](global-behaviour-of-the-sir-model/README.md)
 - [SEIR epidemic model](seir-epidemic-model/README.md)
+- [SIR model with a fixed-duration lockdown](sir-model-with-a-fixed-duration-lockdown/README.md)
 - [Global stability of the SEIR model](global-stability-of-the-seir-model/README.md)
 - [SIS epidemic model](sis-epidemic-model/README.md)
 - [SIS model with leaky vaccination](sis-model-with-leaky-vaccination/README.md)
@@ -23,3 +24,4 @@ The classical deterministic SIR, SEIR and SIS compartmental models and their mul
 - [Periodic solutions of the seasonally forced SIR model](periodic-solutions-of-the-seasonally-forced-sir-model/README.md)
 - [SIR model with logistic susceptibles and constant vaccination](sir-model-with-logistic-susceptibles-and-constant-vaccination/README.md)
 - [SIRS with immune boosting and delays](sirs-with-immune-boosting-and-delays/README.md)
+- [Compartmental models, interventions and reproduction numbers](compartmental-models-and-reproduction-numbers/README.md)

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RepetendTable/ShiftedSignBalance.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "843a316202423413b82127afd6f1561a4133c999cbf57701e06d9b2a5de0260c", "rationale": "Move and prove sign_balance_shifted_linear_residues from WantedExt/NumberTheory/RepetendTableWanted.lean, preserving its statement and docstring."}
+  ]
+}
