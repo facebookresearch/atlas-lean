@@ -272,12 +272,18 @@ example : IsDecyclingSet (∅ : Set (Fin 2 → Fin 0)) ∧
     ¬ ∃ f : Fin 1 → Fin 0, rightCompanions f ⊆ ∅ :=
   ⟨fun _ c _ => (c 0 0).elim0, fun ⟨f, _⟩ => (f 0).elim0⟩
 
-/-- A minimum decycling set never holds both rotations `01` and `10`. -/
-example : ¬ ((![0, 1] : Fin 2 → Fin 2) ∈ {x : Fin 2 → Fin 2 | x ≠ ![1, 0]} ∧
-    (![1, 0] : Fin 2 → Fin 2) ∈ {x : Fin 2 → Fin 2 | x ≠ ![1, 0]}) := by
-  decide
+/-- A minimum decycling set of binary words of length two never holds both rotations `01` and
+`10`. -/
+example (M : Set (Fin 2 → Fin 2)) (hM : IsMinimumDecyclingSet M) :
+    ¬ ((![0, 1] : Fin 2 → Fin 2) ∈ M ∧ (![1, 0] : Fin 2 → Fin 2) ∈ M) := by
+  rintro ⟨h01, h10⟩
+  have hrot : (![0, 1] : Fin 2 → Fin 2) ∈ tupleRotationOrbit (![1, 0] : Fin 2 → Fin 2) := by
+    have h := snoc_mem_tupleRotationOrbit_cons (![0] : Fin 1 → Fin 2) 1
+    rwa [show (Fin.snoc ![0] 1 : Fin 2 → Fin 2) = ![0, 1] by decide,
+      show (Fin.cons 1 ![0] : Fin 2 → Fin 2) = ![1, 0] by decide] at h
+  exact absurd (IsMinimumDecyclingSet.eq_of_mem_tupleRotationOrbit hM h10 h01 hrot) (by decide)
 
-/-- The rotations of `01` in `{00, 01, 11}` reduce to `01`. -/
+/-- Exactly one rotation of `01` lies in `{00, 01, 11}`. -/
 example : ∃! y, y ∈ tupleRotationOrbit (![0, 1] : Fin 2 → Fin 2) ∧
     y ∈ {x : Fin 2 → Fin 2 | x ≠ ![1, 0]} :=
   IsMinimumDecyclingSet.existsUnique_mem_tupleRotationOrbit isMinimumDecyclingSet_ne_10 _
@@ -314,9 +320,13 @@ example : rfMove ![0] (fMove ![0] (Set.univ : Set (Fin 2 → Fin 2))) ≠ Set.un
   revert this
   decide
 
-/-- The F-move and the RF-move preserve minimality here: both results are minimum. -/
-example : IsMinimumDecyclingSet (rfMove ![0] {x : Fin 2 → Fin 2 | x ≠ ![1, 0]}) :=
-  IsMinimumDecyclingSet.rfMove isMinimumDecyclingSet_ne_10 (by rintro x ⟨a, rfl⟩; revert a; decide)
+/-- The F-move at `1` and the RF-move at `0` preserve minimality here: both results are
+minimum. -/
+example : IsMinimumDecyclingSet (fMove ![1] {x : Fin 2 → Fin 2 | x ≠ ![1, 0]}) ∧
+    IsMinimumDecyclingSet (rfMove ![0] {x : Fin 2 → Fin 2 | x ≠ ![1, 0]}) :=
+  ⟨IsMinimumDecyclingSet.fMove isMinimumDecyclingSet_ne_10 leftCompanions_one_subset,
+    IsMinimumDecyclingSet.rfMove isMinimumDecyclingSet_ne_10
+      (by rintro x ⟨a, rfl⟩; revert a; decide)⟩
 
 /-- The I-move preservation theorem applies to every valid I-move of a minimum decycling set. -/
 example (M : Set (Fin 3 → Fin 2)) (hM : IsMinimumDecyclingSet M) (h : IsValidIMove ![0, 1] M) :
@@ -397,11 +407,40 @@ theorem remainingPathLength_ne_10 :
   unfold remainingPathLength
   rw [h, csSup_Iic]
 
+/- The walks of the de Bruijn graph that meet `{00, 10, 11}` are exactly those with at least two
+vertices: the longest walk avoiding it is the single word `01`. -/
+theorem hitsWalks_ne_01_iff (l : ℕ) :
+    HitsWalks {x : Fin 2 → Fin 2 | x ≠ ![0, 1]} l ↔ 2 ≤ l := by
+  constructor
+  · intro h
+    by_contra hl
+    push Not at hl
+    obtain ⟨i, hi⟩ := h (fun _ => ![0, 1]) fun i hi => by omega
+    exact hi rfl
+  · intro hl v hv
+    by_contra hno
+    push Not at hno
+    simp only [Set.mem_ofPred_eq, not_not] at hno
+    have := hv 0 (by omega)
+    rw [hno ⟨0, by omega⟩, hno ⟨0 + 1, by omega⟩] at this
+    revert this
+    unfold IsDeBruijnArc
+    decide
+
+/-- The remaining path length of the other minimum decycling set `{00, 10, 11}` is `1` as well. -/
+example : remainingPathLength {x : Fin 2 → Fin 2 | x ≠ ![0, 1]} = 1 := by
+  have h : {l | ¬ HitsWalks {x : Fin 2 → Fin 2 | x ≠ ![0, 1]} l} = Set.Iic 1 := by
+    ext l
+    simp only [Set.mem_ofPred_eq, hitsWalks_ne_01_iff, Set.mem_Iic]
+    omega
+  unfold remainingPathLength
+  rw [h, csSup_Iic]
+
 /-- The window guarantee of `{00, 01, 11}`: windows of `w` words meet it exactly when
 `1 < w`. -/
-example (w : ℕ) : HitsWalks {x : Fin 2 → Fin 2 | x ≠ ![1, 0]} w ↔
-    remainingPathLength {x : Fin 2 → Fin 2 | x ≠ ![1, 0]} < w :=
-  IsDecyclingSet.hitsWalks_iff_remainingPathLength_lt isMinimumDecyclingSet_ne_10.1
+example (w : ℕ) : HitsWalks {x : Fin 2 → Fin 2 | x ≠ ![1, 0]} w ↔ 1 < w := by
+  rw [IsDecyclingSet.hitsWalks_iff_remainingPathLength_lt isMinimumDecyclingSet_ne_10.1,
+    remainingPathLength_ne_10]
 
 /-- The F-move at `0` raises the remaining path length of all four words by exactly one, so the
 bound of `remainingPathLength_fMove_le` is attained. -/
