@@ -4,6 +4,9 @@ Adjoint functors, units and counits, mates, reflective subcategories and adjoint
 
 - [Right adjoints preserve limits](right-adjoints-preserve-limits.md)
 - [Adjunction between functors](adjunction.md)
+- [Adjoint triple](adjoint-triple.md)
+- [Adjoint quadruple](adjoint-quadruple.md)
+- [Points-to-pieces transformations](points-to-pieces-transformations/README.md)
 
 - [Adjunctions and Kan extensions: a curriculum guide](curriculum/README.md)
 - [Adjoint triples and quadruples](adjoint-triples-and-quadruples/README.md)
