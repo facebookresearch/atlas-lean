@@ -10,3 +10,4 @@ fields under the injectivity hypothesis on directional derivatives.
 - [Directional derivatives along combinations and brackets of vector fields](directional-derivatives-of-brackets.md)
 - [Derivations of an algebra object form a Lie module](derivations-form-a-lie-module.md)
 - [Vector fields form a Lie algebra](vector-fields-form-a-lie-algebra.md)
+- [The affine pentagon characterization of the Lie bracket](affine-pentagon-characterization.md)

@@ -107,3 +107,6 @@
 - [Dual Composite Evaluation](dual-composite-evaluation.md)
 - [Dual Composite Evaluation points](dual-composite-evaluation-points.md)
 - [Evaluation Points inverse dual Iso](evaluation-points-inverse-dual-iso.md)
+- [Tensor products of internal modules](internal-tensor-product.md)
+- [Function objects as internal modules](function-module.md)
+- [Pointwise modules of internal linear maps](pointwise-linear-hom-module.md)

@@ -1,6 +1,5 @@
 # Group objects
 
-- [Group objects in a cartesian monoidal category](group-object.md)
 - [Of Mono](of-mono.md)
 - [Is Mon Hom of Mono](is-mon-hom-of-mono.md)
 - [Hom Kernel](hom-kernel.md)
@@ -49,3 +48,7 @@
 - [Curry' one](curry-one.md)
 - [Curry' inv](curry-inv.md)
 - [Curry' inv mul](curry-inv-mul.md)
+- [Group objects in a cartesian monoidal category](group-object.md)
+- [Units of internal monoid objects](internal-units.md)
+- [Internal automorphism objects](internal-automorphism-object.md)
+- [Internal crossed modules](internal-crossed-module.md)
