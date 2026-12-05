@@ -468,7 +468,7 @@ When choice comes from a strict ranking of feasible sets, IRC is automatic. When
 
 **Checked problem.** Compare the choices, not just their sizes. [`Substitutes`](../../MathlibExt/GameTheory/Matching/Contracts/Basic.lean#L218) means rejection is monotone, as proved by [`substitutes_iff_rejectH_mono`](../../MathlibExt/GameTheory/Matching/Contracts/Basic.lean#L363). [`card_responsiveChoice`](../../MathlibExt/GameTheory/Matching/ResponsiveChoice.lean#L67), [`responsiveChoice_irc`](../../MathlibExt/GameTheory/Matching/ResponsiveChoice.lean#L116) and [`responsiveChoice_lad`](../../MathlibExt/GameTheory/Matching/ResponsiveChoice.lean#L108) establish the responsive rules. [`chosen_not_monotone`](../../MathlibExtTest/GameTheory/Matching/ResponsiveChoice.lean#L55) refutes ordinary monotonicity.
 
-**Sources.** Hatfield and Milgrom (2005), §I, pp. 916–918, and §III.A, p. 922 (aggregate demand); Aygün and Sönmez (2013), pp. 2050–51.
+**Sources.** Hatfield and Milgrom (2005), §I, pp. 916–918, and §III, p. 923 (definition of aggregate demand); Aygün and Sönmez (2013), pp. 2050–51.
 
 ### Exercises
 
