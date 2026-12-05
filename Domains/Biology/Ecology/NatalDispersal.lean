@@ -130,10 +130,10 @@ functions, and write `g i x = patchFitness s f m i x = s i x * f i x / m i x`.
 Here `field d s f m u = 0` says that `u` is an equilibrium of
 `Δu_i = s_i(u_i) ∑_j d_ij f_j(u_j) u_j - m_i(u_i) u_i`, both in continuous time
 (`Δu_i = du_i/dt`) and in discrete time (`Δu_i = u_i(t + 1) - u_i(t)`). In item 2,
-`g i (u i) = 1` forces `m i (u i) ≠ 0`, as `patchFitness` takes `a / 0 = 0`. Item 1 assumes none
-of the source's nonnegativity, irreducibility or primitivity of `d`, continuity or monotonicity of
-`s`, `f` and `m`, positivity of `f`, or assumptions (A3) and (A4); item 2 assumes none of them,
-and not that every patch is a source (`g i 0 > 1`).
+`g i (u i) = 1` forces `m i (u i) ≠ 0`, as `patchFitness` takes `a / 0 = 0`. Item 1 does not
+assume the source's nonnegativity, irreducibility or primitivity of `d`, continuity or monotonicity
+of `s`, `f` and `m`, positivity of `f`, or its assumptions (A3) and (A4). Item 2 assumes nothing
+beyond `g i (u i) = 1`, in particular not that every patch is a source (`g i 0 > 1`).
 
 Source: Cantrell, Cosner, Lou and Schreiber, arXiv:1608.08314v2, Theorem 1 (item 1, under their
 assumptions (A1)–(A4)) and Lemma 3.1 (item 2, when `g i 0 > 1` for every `i`). -/
