@@ -1,13 +1,15 @@
 # Decidability of ALC concept satisfiability
 
-It is decidable whether an ALC concept is satisfiable with respect to the empty TBox, in the sense of [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md); by the reduction of subsumption to unsatisfiability, subsumption between ALC concepts without a TBox is decidable as well.
+It is decidable whether an ALC concept is satisfiable with respect to the empty TBox, in the sense of [concept satisfiability](../alc-description-logic/concept-satisfiable.md); by the reduction of subsumption to unsatisfiability, subsumption between ALC concepts without a TBox is decidable as well.
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept Satisfiable](../alc-description-logic/concept-satisfiable.md)
+- [Is Subsumed By](../alc-description-logic/is-subsumed-by.md)
 
 ## Proof depends on
 
+- [Is Subsumed By iff not satisfiable](../alc-description-logic/is-subsumed-by-iff-not-satisfiable.md)
 - [Correctness of the ALC tableau algorithm](correctness-of-the-alc-tableau-algorithm.md)
 
 ## Sources
