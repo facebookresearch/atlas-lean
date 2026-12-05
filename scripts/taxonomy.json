@@ -1550,6 +1550,7 @@
   "MathlibExt/GameTheory/MixedStrategyDominance": {"to": "GameTheory/noncooperative-games", "title": "Nash's theorem"},
   "MathlibExt/GameTheory/MulticastCostSharing": {"to": "GameTheory/cooperative-games", "title": "Multicast Cost Sharing"},
   "MathlibExt/GameTheory/SocialChoice/ApprovalCommittee": {"to": "GameTheory/social-choice", "title": "Approval-based committee elections"},
+  "MathlibExt/GameTheory/SocialChoice/ApprovalCommitteeResolute": {"to": "GameTheory/social-choice", "title": "Computational social choice"},
   "MathlibExt/Probability/AdjPattern": {"to": "Probability/foundations", "title": "Independent events and random variables"},
   "MathlibExt/Probability/BernoulliProductTail": {"to": "Probability/concentration-inequalities", "title": "Tail bounds for heterogeneous Bernoulli products"},
   "MathlibExt/Probability/BhattacharyyaCoeff": {"to": "Probability/convergence-of-measures", "title": "Total variation and couplings on finite spaces"},
