@@ -25,6 +25,11 @@ The induced maps preserve identity and composition of coefficient maps.
 Zero coefficient maps induce zero maps. Identity projections are preserved
 when the coefficient map preserves the unit. Coefficient universes are
 independent throughout.
+
+## References
+
+M. Rørdam, F. Larsen and N. Laustsen,
+*An Introduction to K-Theory for C*-Algebras*.
 -/
 
 @[expose] public section

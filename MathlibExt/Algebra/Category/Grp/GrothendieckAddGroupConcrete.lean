@@ -19,10 +19,19 @@ a difference of canonical generators. Two such generators agree exactly when
 adding a common monoid element makes their representatives equal. The
 canonical generator map is injective exactly when the monoid is cancellative.
 
-An injective cofinal monoid map induces an injective completion map. Group
-completion also preserves binary products, with explicit coordinate maps and
+A monoid map `f:M→N` is cofinal when every `n:N` admits `n':N` and
+`m:M` with `f m=n+n'`. An injective cofinal map induces an injective
+completion map. Group completion also preserves binary products, with explicit coordinate maps and
 an inverse. These constructions allow arbitrary monoids and independent
 universes; cancellation is required only in its stated characterization.
+
+
+Write `Groth(M)=GrothendieckAddGroup M` and `of:M→+Groth(M)` for the
+canonical generator map.
+
+## References
+
+C. Weibel, *The K-book: An Introduction to Algebraic K-theory*, Chapter II.
 -/
 
 @[expose] public section
@@ -35,7 +44,9 @@ universe u v uM uN
 
 namespace Algebra.GrothendieckAddGroup
 
-/-- **The canonical completion map of an injective cofinal monoid map is injective.** -/
+/-- **Injectivity for a cofinal map.** Let `f:M→+N` be injective and cofinal: for every `n:N`, there
+are `n':N` and `m:M` with `f m=n+n'`. Then `GrothendieckAddGroup.map f` is injective.
+-/
 theorem map_injective_of_cofinal
     {M : Type uM} {N : Type uN} [AddCommMonoid M] [AddCommMonoid N]
     (f : M →+ N) (hf : Function.Injective f)
@@ -70,8 +81,9 @@ theorem map_injective_of_cofinal
 
 variable {M : Type u} [AddCommMonoid M]
 
-/-- **Every element of a Grothendieck additive group is a difference of two canonical
-generators.** -/
+/-- **Difference of generators.** For every `x:Groth(M)`, there exist `a,b:M` with `x=of a-of b`.
+
+-/
 theorem exists_eq_of_sub_of (x : GrothendieckAddGroup M) :
     ∃ a b : M, x = GrothendieckAddGroup.of a - GrothendieckAddGroup.of b := by
   let f := AddLocalization.addMonoidOf (⊤ : AddSubmonoid M)
@@ -81,8 +93,9 @@ theorem exists_eq_of_sub_of (x : GrothendieckAddGroup M) :
   change x + f s.2 = f s.1
   exact f.sec_spec x
 
-/-- **Two canonical generators in a Grothendieck additive group agree exactly when the original
-monoid elements become equal after adding a common element.** -/
+/-- **Equality of generators.** `of a=of b` if and only if there exists `c:M` such that `a+c=b+c`.
+
+-/
 theorem of_eq_of_iff (a b : M) :
     GrothendieckAddGroup.of a = GrothendieckAddGroup.of b ↔
       ∃ c : M, a + c = b + c := by
@@ -99,8 +112,9 @@ theorem of_eq_of_iff (a b : M) :
         ⟨⟨c, AddSubmonoid.mem_top c⟩, by simpa [add_comm] using hc⟩
     exact hfc
 
-/-- **The canonical map into the Grothendieck additive group is injective if and only if the
-source additive commutative monoid is cancellative.** -/
+/-- **Cancellation criterion.** The map `of:M→+Groth(M)` is injective if and only if `M` satisfies
+additive cancellation.
+-/
 theorem of_injective_iff_isCancelAdd :
     Function.Injective (GrothendieckAddGroup.of : M →+ GrothendieckAddGroup M) ↔
       IsCancelAdd M := by
@@ -112,7 +126,7 @@ theorem of_injective_iff_isCancelAdd :
   · intro h
     exact @GrothendieckAddGroup.of_injective M _ h
 
-/-- **Group completion sends the zero additive homomorphism to zero.** -/
+/-- **Zero induced map.** `map(0:M→+N)=0:Groth(M)→+Groth(N)`. -/
 @[simp]
 theorem map_zero {N : Type v} [AddCommMonoid N] :
     map (0 : M →+ N) = (0 : GrothendieckAddGroup M →+ GrothendieckAddGroup N) := by
@@ -125,15 +139,17 @@ section Product
 
 variable {N : Type v} [AddCommMonoid N]
 
-/-- **The canonical additive homomorphism from the group completion of a product to the product
-of the two group completions.** -/
+/-- **Group completion of a product.** The additive map `Groth(M×N)→+Groth(M)×Groth(N)` is the pair
+of maps induced by the coordinate projections; it sends `of(m,n)` to `(of m,of n)`.
+-/
 noncomputable def prodMap :
     GrothendieckAddGroup (M × N) →+
       GrothendieckAddGroup M × GrothendieckAddGroup N :=
   (map (AddMonoidHom.fst M N)).prod (map (AddMonoidHom.snd M N))
 
-/-- **The inverse additive homomorphism for `prodMap`, obtained by adding the maps induced by the
-two canonical inclusions into the product.** -/
+/-- **Inverse product map.** For `x:Groth(M)` and `y:Groth(N)`, `prodMapInv(x,y)=map(inl) x+map(inr)
+y`, where `inl(m)=(m,0)` and `inr(n)=(0,n)`.
+-/
 noncomputable def prodMapInv :
     GrothendieckAddGroup M × GrothendieckAddGroup N →+
       GrothendieckAddGroup (M × N) where
@@ -147,7 +163,7 @@ noncomputable def prodMapInv :
     rw [map_add, map_add]
     ac_rfl
 
-/-- **Generator formula for `prodMap`.** -/
+/-- **Product map on a generator.** `prodMap(of(m,n))=(of m,of n)`. -/
 theorem prodMap_of (m : M) (n : N) :
     prodMap (M := M) (N := N) (GrothendieckAddGroup.of (m, n)) =
       (GrothendieckAddGroup.of m, GrothendieckAddGroup.of n) := by
@@ -159,7 +175,7 @@ theorem prodMap_of (m : M) (n : N) :
     rw [map_of]
     rfl
 
-/-- **Generator formula for `prodMapInv`.** -/
+/-- **Inverse product map on generators.** `prodMapInv(of m,of n)=of(m,n)`. -/
 theorem prodMapInv_of_of (m : M) (n : N) :
     prodMapInv (M := M) (N := N)
         (GrothendieckAddGroup.of m, GrothendieckAddGroup.of n) =
@@ -201,7 +217,7 @@ private theorem map_snd_inr (x : GrothendieckAddGroup N) :
   rw [AddMonoidHom.snd_comp_inr, map_id] at h
   exact (DFunLike.congr_fun h x).symm
 
-/-- **`prodMapInv` is a left inverse to `prodMap`.** -/
+/-- **Left inverse of the product map.** For every `x:Groth(M×N)`, `prodMapInv(prodMap x)=x`. -/
 @[simp]
 theorem prodMapInv_prodMap (x : GrothendieckAddGroup (M × N)) :
     prodMapInv (M := M) (N := N) (prodMap (M := M) (N := N) x) = x := by
@@ -215,7 +231,9 @@ theorem prodMapInv_prodMap (x : GrothendieckAddGroup (M × N)) :
       AddMonoidHom.id_apply]
   exact DFunLike.congr_fun h x
 
-/-- **`prodMapInv` is a right inverse to `prodMap`.** -/
+/-- **Right inverse of the product map.** For every `x:Groth(M)×Groth(N)`, `prodMap(prodMapInv
+x)=x`.
+-/
 @[simp]
 theorem prodMap_prodMapInv
     (x : GrothendieckAddGroup M × GrothendieckAddGroup N) :
@@ -231,7 +249,9 @@ theorem prodMap_prodMapInv
           (map (AddMonoidHom.inl M N) x + map (AddMonoidHom.inr M N) y) = y
     rw [map_add, map_snd_inl, map_snd_inr, zero_add]
 
-/-- **Grothendieck additive-group completion preserves binary products.** -/
+/-- **Product equivalence for group completion.** The additive equivalence
+`Groth(M×N)≃+Groth(M)×Groth(N)` has forward map `prodMap` and inverse `prodMapInv`.
+-/
 noncomputable def prodEquiv :
     GrothendieckAddGroup (M × N) ≃+
       GrothendieckAddGroup M × GrothendieckAddGroup N where
@@ -241,22 +261,22 @@ noncomputable def prodEquiv :
   right_inv := prodMap_prodMapInv
   map_add' := map_add (prodMap (M := M) (N := N))
 
-/-- **The product equivalence sends the class of `(m, n)` to the pair of classes of `m` and
-`n`.** -/
+/-- **Product equivalence on a generator.** `prodEquiv(of(m,n))=(of m,of n)`. -/
 theorem prodEquiv_of (m : M) (n : N) :
     prodEquiv (M := M) (N := N) (GrothendieckAddGroup.of (m, n)) =
       (GrothendieckAddGroup.of m, GrothendieckAddGroup.of n) :=
   prodMap_of m n
 
-/-- **The inverse product equivalence sends a pair of canonical generators to the canonical
-generator of the pair.** -/
+/-- **Inverse product equivalence on generators.** `prodEquiv.symm(of m,of n)=of(m,n)`. -/
 theorem prodEquiv_symm_of_of (m : M) (n : N) :
     (prodEquiv (M := M) (N := N)).symm
         (GrothendieckAddGroup.of m, GrothendieckAddGroup.of n) =
       GrothendieckAddGroup.of (m, n) :=
   prodMapInv_of_of m n
 
-/-- **The product map on canonical localization generators, in simp-normal form.** -/
+/-- **Product map on a localization generator.** `prodMap(AddLocalization.addMonoidOf ⊤ (m,n))=(of
+m,of n)`.
+-/
 @[simp]
 theorem prodMap_addMonoidOf (m : M) (n : N) :
     prodMap (M := M) (N := N)
@@ -264,7 +284,9 @@ theorem prodMap_addMonoidOf (m : M) (n : N) :
       (GrothendieckAddGroup.of m, GrothendieckAddGroup.of n) :=
   prodMap_of m n
 
-/-- **The inverse product map on canonical localization generators, in simp-normal form.** -/
+/-- **Inverse product map on localization generators.** `prodMapInv(AddLocalization.addMonoidOf ⊤
+m,AddLocalization.addMonoidOf ⊤ n)=of(m,n)`.
+-/
 @[simp]
 theorem prodMapInv_addMonoidOf_addMonoidOf (m : M) (n : N) :
     prodMapInv (M := M) (N := N)
@@ -273,7 +295,9 @@ theorem prodMapInv_addMonoidOf_addMonoidOf (m : M) (n : N) :
       GrothendieckAddGroup.of (m, n) :=
   prodMapInv_of_of m n
 
-/-- **The product equivalence on canonical localization generators, in simp-normal form.** -/
+/-- **Product equivalence on a localization generator.** `prodEquiv(AddLocalization.addMonoidOf ⊤
+(m,n))=(of m,of n)`.
+-/
 @[simp]
 theorem prodEquiv_addMonoidOf (m : M) (n : N) :
     prodEquiv (M := M) (N := N)
@@ -281,8 +305,9 @@ theorem prodEquiv_addMonoidOf (m : M) (n : N) :
       (GrothendieckAddGroup.of m, GrothendieckAddGroup.of n) :=
   prodEquiv_of m n
 
-/-- **The inverse product equivalence on canonical localization generators, in simp-normal
-form.** -/
+/-- **Inverse product equivalence on localization generators.**
+`prodEquiv.symm(AddLocalization.addMonoidOf ⊤ m,AddLocalization.addMonoidOf ⊤ n)=of(m,n)`.
+-/
 @[simp]
 theorem prodEquiv_symm_addMonoidOf_addMonoidOf (m : M) (n : N) :
     (prodEquiv (M := M) (N := N)).symm

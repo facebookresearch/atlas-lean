@@ -11,7 +11,7 @@ Author: @toskua
 -/
 module
 
-public import MathlibExt.KTheory.CStar.K0.Basic
+public import MathlibExt.KTheory.CStar.K00.Basic
 public import MathlibExt.KTheory.CStar.Projection.Functoriality
 
 /-!
@@ -24,6 +24,11 @@ generator, the map is entrywise application of the coefficient homomorphism.
 The maps respect identity, composition, addition and subtraction. A zero
 coefficient map induces the zero group map. Input and target coefficient
 universes are independent.
+
+## References
+
+M. Rørdam, F. Larsen and N. Laustsen,
+*An Introduction to K-Theory for C*-Algebras*.
 -/
 
 @[expose] public section
@@ -36,19 +41,21 @@ noncomputable section
 
 universe u v w
 
-namespace ProjectionK0
+namespace ProjectionK00
 
-/-- **The additive map on projection `K0` induced by a nonunital complex star-algebra
-homomorphism.** -/
+/-- **The additive map on projection Grothendieck group induced by a nonunital complex star-algebra
+homomorphism.**
+-/
 noncomputable def map
     {A : Type u} {B : Type v}
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B]
-    (phi : A →⋆ₙₐ[ℂ] B) : ProjectionK0 A →+ ProjectionK0 B :=
+    (phi : A →⋆ₙₐ[ℂ] B) : ProjectionK00 A →+ ProjectionK00 B :=
   Algebra.GrothendieckAddGroup.map (ProjectionV.map phi)
 
 /-- **The induced map sends a positive Grothendieck generator to the generator of its image
-projection class.** -/
+projection class.**
+-/
 @[simp]
 theorem map_of
     {A : Type u} {B : Type v}
@@ -70,61 +77,67 @@ theorem map_mk
     of (ProjectionV.mk (MatrixProjection.map phi p))
   rw [map_of, ProjectionV.map_mk]
 
-/-- **Zero under the projection-group map.** Every induced additive map on projection
-Grothendieck groups preserves zero. -/
+/-- **Zero under the projection-group map.** Every induced additive map on projection Grothendieck
+groups preserves zero.
+-/
 @[simp]
 theorem map_zero
     {A : Type u} {B : Type v}
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B]
     (phi : A →⋆ₙₐ[ℂ] B) :
-    map phi (0 : ProjectionK0 A) = 0 :=
+    map phi (0 : ProjectionK00 A) = 0 :=
   (map phi).map_zero
 
 /-- **Addition under the projection-group map.** The induced map preserves addition of
-Grothendieck-group classes. -/
+Grothendieck-group classes.
+-/
 @[simp]
 theorem map_add
     {A : Type u} {B : Type v}
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B]
-    (phi : A →⋆ₙₐ[ℂ] B) (x y : ProjectionK0 A) :
+    (phi : A →⋆ₙₐ[ℂ] B) (x y : ProjectionK00 A) :
     map phi (x + y) = map phi x + map phi y :=
   (map phi).map_add x y
 
 /-- **Subtraction under the projection-group map.** The induced additive group map preserves
-differences of classes. -/
+differences of classes.
+-/
 @[simp]
 theorem map_sub
     {A : Type u} {B : Type v}
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B]
-    (phi : A →⋆ₙₐ[ℂ] B) (x y : ProjectionK0 A) :
+    (phi : A →⋆ₙₐ[ℂ] B) (x y : ProjectionK00 A) :
     map phi (x - y) = map phi x - map phi y :=
   _root_.map_sub (map phi) x y
 
-/-- **The zero coefficient homomorphism induces the zero map on projection `K0`.** -/
+/-- **The zero coefficient homomorphism induces the zero map on projection Grothendieck group.** -/
 @[simp]
 theorem map_zeroHom
     (A : Type u) (B : Type v)
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B] :
-    map (0 : A →⋆ₙₐ[ℂ] B) = (0 : ProjectionK0 A →+ ProjectionK0 B) := by
+    map (0 : A →⋆ₙₐ[ℂ] B) = (0 : ProjectionK00 A →+ ProjectionK00 B) := by
   apply hom_ext
   intro p
   change map (0 : A →⋆ₙₐ[ℂ] B) (mk p) = 0
   rw [map_mk, MatrixProjection.map_zeroHom, mk_zero]
 
-/-- **Identity on the projection group.** The identity coefficient homomorphism induces the
-identity additive map on the Grothendieck group. -/
+/-- **Identity on the projection group.** The identity coefficient homomorphism induces the identity
+additive map on the Grothendieck group.
+-/
 @[simp]
 theorem map_id (A : Type u) [NonUnitalRing A] [StarRing A] [Module ℂ A] :
-    map (NonUnitalStarAlgHom.id ℂ A) = AddMonoidHom.id (ProjectionK0 A) := by
+    map (NonUnitalStarAlgHom.id ℂ A) = AddMonoidHom.id (ProjectionK00 A) := by
   change Algebra.GrothendieckAddGroup.map
       (ProjectionV.map (NonUnitalStarAlgHom.id ℂ A)) = _
   rw [ProjectionV.map_id, Algebra.GrothendieckAddGroup.map_id]
 
-/-- **Projection `K0` maps respect forward composition, across three independent universes.** -/
+/-- **Projection Grothendieck-group maps respect forward composition, across three independent
+universes.**
+-/
 theorem map_comp
     {A : Type u} {B : Type v} {C : Type w}
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
@@ -139,7 +152,8 @@ theorem map_comp
   rw [ProjectionV.map_comp, Algebra.GrothendieckAddGroup.map_comp]
 
 /-- **If two composable coefficient homomorphisms have zero composite, their induced maps on
-projection `K0` have zero composite.** -/
+projection Grothendieck group have zero composite.**
+-/
 theorem map_comp_eq_zero_of_comp_eq_zero
     {A : Type u} {B : Type v} {C : Type w}
     [NonUnitalRing A] [StarRing A] [Module ℂ A]
@@ -150,7 +164,7 @@ theorem map_comp_eq_zero_of_comp_eq_zero
     (map psi).comp (map phi) = 0 := by
   rw [← map_comp, h, map_zeroHom]
 
-end ProjectionK0
+end ProjectionK00
 
 end
 

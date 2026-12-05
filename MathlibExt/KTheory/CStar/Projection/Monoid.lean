@@ -24,6 +24,11 @@ Functions on finite projections that respect the equivalence descend to the
 quotient. Functions that also respect zero and block sum give additive maps
 from the monoid. The coefficient ring may be nonunital or zero, and no
 cancellation property is assumed.
+
+## References
+
+M. Rørdam, F. Larsen and N. Laustsen,
+*An Introduction to K-Theory for C*-Algebras*.
 -/
 
 @[expose] public section
