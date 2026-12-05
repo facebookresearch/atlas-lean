@@ -59,8 +59,8 @@ theorem lotteryUtility_saleLottery (v w : saleTypes) :
     lotteryUtility saleLottery v w = typeValue v * typeValue w := by
   classical
   have h0 : (v : Fin 2 → ℝ) 0 = 0 := v.2.1
-  simp [lotteryUtility, expectedValue, saleLottery, typeValue, Fin.sum_univ_two,
-    Finsupp.single_apply, h0]
+  change (∑ a, v.val a * (saleLottery w).weights a) = _
+  simp [saleLottery, typeValue, Fin.sum_univ_two, Finsupp.single_apply, h0]
 
 /-- The gain of the step `w → v` is `v (v - w)`. -/
 theorem gain_sale (w v : saleTypes) :

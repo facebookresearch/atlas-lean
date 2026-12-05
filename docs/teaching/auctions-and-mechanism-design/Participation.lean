@@ -125,4 +125,24 @@ example : interimUtility corrPrior (corrUtility (-1 / 2)) 0 true (fun _ ↦ ()) 
   simp only [interimUtility, sum_filter, exAnteUtility, sum_four]
   norm_num [corrPrior, corrUtility]
 
+variable {ι O : Type*} {Θ : ι → Type*} [Fintype ι] [DecidableEq ι]
+  [∀ i, Fintype (Θ i)] [∀ i, DecidableEq (Θ i)]
+
+/-- Ex-ante incentive compatibility against complete reporting plans is equivalent to the
+conditional incentive inequalities when every own type has strictly positive marginal mass.
+The common denominator is the mass of the true type, not that of the alternative report. -/
+theorem exAnteIC_iff_conditionalIC (p : (∀ j, Θ j) → ℝ) (hp : ∀ θ, 0 ≤ p θ)
+    (h1 : ∑ θ, p θ = 1) (u : ι → (∀ j, Θ j) → O → ℝ) (f : (∀ j, Θ j) → O)
+    (hpos : ∀ i (t : Θ i), 0 < ∑ θ : (∀ j, Θ j) with θ i = t, p θ) :
+    IsExAnteIncentiveCompatible p hp h1 u f ↔ ∀ i (t r : Θ i),
+      interimUtility p u i t (fun θ ↦ f (Function.update θ i r)) /
+          (∑ θ : (∀ j, Θ j) with θ i = t, p θ) ≤
+        interimUtility p u i t f / (∑ θ : (∀ j, Θ j) with θ i = t, p θ) := by
+  rw [isExAnteIncentiveCompatible_iff]
+  constructor
+  · intro h i t r
+    exact (div_le_div_iff_of_pos_right (hpos i t)).2 (h i t r)
+  · intro h i t r
+    exact (div_le_div_iff_of_pos_right (hpos i t)).1 (h i t r)
+
 end AtlasTeaching.Auctions.Participation

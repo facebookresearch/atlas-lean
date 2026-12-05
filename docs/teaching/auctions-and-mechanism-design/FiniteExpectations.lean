@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.GameTheory.MechanismDesign.RochetLottery
 import Mathlib.Data.Fin.Tuple.Reflection
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.NormNum
-
 /-! # Check the conditioning law and the cost of repeating a type
 
 The first example uses the actual joint mass table. The second evaluates the two orientations
@@ -36,10 +36,10 @@ private noncomputable def prob (v : Fin 3) : ℝ := ![0,1/2,1] v
 -- Types value only the sale alternative. The two coordinates are the probabilities of
 -- no sale and sale, so the gross utility below is expected value before subtracting a price.
 private noncomputable def gross (v w : Fin 3) : ℝ :=
-  expectedValue (![0, (v.val : ℝ)] : Fin 2 → ℝ) ![1 - prob w, prob w]
+  dotProduct (![0, (v.val : ℝ)] : Fin 2 → ℝ) ![1 - prob w, prob w]
 
 private lemma gross_eq (v w : Fin 3) : gross v w = (v.val : ℝ) * prob w := by
-  simp [gross, expectedValue, Fin.sum_univ_two]
+  simp [gross, dotProduct, Fin.sum_univ_two]
 
 -- All three-types cycles up to rotation (two orientations) and the three unordered pairs.
 example : walkGain gross ![(0 : Fin 3),1,2,0] = 3/2 ∧
@@ -74,8 +74,8 @@ deterministic outcome, even when its report `w` differs from `x`. -/
 theorem sliceUtility_eq (f : (∀ j, V j) → A) (i : ι) (v : ∀ j, V j) (x w : V i) :
     lotteryUtility (sliceLottery f i v) x w = x.val (f (Function.update v i w)) := by
   classical
-  simp [lotteryUtility, expectedValue, sliceLottery, Convexity.StdSimplex.single,
-    Finsupp.single_apply, mul_ite]
+  change (∑ a, x.val a * (sliceLottery f i v w).weights a) = _
+  simp [sliceLottery, Convexity.StdSimplex.single, Finsupp.single_apply, mul_ite]
 
 /-- Applying the one-agent price theorem to *every* fixed-opponents slice is equivalent
 to the existence of one payment rule that implements the deterministic social choice rule

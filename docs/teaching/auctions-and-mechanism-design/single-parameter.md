@@ -29,7 +29,9 @@ Myerson's (4.3): [`SingleParameter.eq_of_abs_sub_le_mul`](../../../blueprint/roa
 
 **Step 5: the converse.** If $Q$ is monotone and the envelope formula holds, then for $s\le t$, $U(t)-U(s)=\int_s^tQ\ge(t-s)Q(s)$, and for $t<s$, $U(s)-U(t)=\int_t^sQ\le(s-t)Q(s)$; both rearrange to Step 1.
 
-**Theorem 6.1** (Myerson's lemma). *$(Q,P)$ is incentive compatible on $[a,b]$ if and only if $Q$ is nondecreasing on $[a,b]$ and $U(t)=U(a)+\int_a^tQ$ for every $t\in[a,b]$.* Library: [`SingleParameter.isIncentiveCompatibleOn_iff`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/is-incentive-compatible-on-iff.md).
+**Theorem 6.1** (Myerson's lemma). *$(Q,P)$ is incentive compatible on $[a,b]$ if and only if $Q$ is nondecreasing on $[a,b]$ and $U(t)=U(a)+\int_a^tQ$ for every $t\in[a,b]$.*
+
+**In Lean.** In the library: [`SingleParameter.isIncentiveCompatibleOn_iff`](https://github.com/facebookresearch/atlas-lean/blob/c0bc7bac03a9c919dfb96f0fa473ed872171b95e/MathlibExt/GameTheory/MechanismDesign/SingleParameter.lean#L219) (the theorem).
 
 **Consequences.**
 
@@ -40,7 +42,7 @@ Myerson's (4.3): [`SingleParameter.eq_of_abs_sub_le_mul`](../../../blueprint/roa
 
 **Boundary cases.** (i) Replacing $P$ by $P+k$ leaves every incentive inequality unchanged, since both sides drop by $k$, but changes $U(a)$ by $-k$ and the seller's revenue by $+k$. Truthfulness alone never determines revenue. (ii) For a threshold allocation $Q=\mathbf 1[\,\cdot\ge c\,]$, setting $Q(c)=0$ instead of $1$ is also monotone and gives the same payments except at $c$, where the agent is indifferent; the tie at the threshold is not determined by incentive compatibility.
 
-**Formal anchors.** Statement pages [Critical bid of a binary monotone allocation rule](../../../blueprint/roadmap/GameTheory/mechanism-design/single-parameter-auctions/critical-bid-of-a-binary-monotone-allocation-rule.md) and [Critical-bid mechanisms are truthful and coincide with Myerson payments](../../../blueprint/roadmap/GameTheory/mechanism-design/single-parameter-auctions/critical-bid-mechanisms-are-truthful-and-coincide-with-myerson-payments.md).
+**Formal anchors.** [`SingleParameter.isIncentiveCompatibleOn_iff`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/is-incentive-compatible-on-iff.md). Statement pages [Critical bid of a binary monotone allocation rule](../../../blueprint/roadmap/GameTheory/mechanism-design/single-parameter-auctions/critical-bid-of-a-binary-monotone-allocation-rule.md) and [Critical-bid mechanisms are truthful and coincide with Myerson payments](../../../blueprint/roadmap/GameTheory/mechanism-design/single-parameter-auctions/critical-bid-mechanisms-are-truthful-and-coincide-with-myerson-payments.md).
 
 **Exercises.** [6.1 Integrating a step](problem-sets.md#exercise-61-integrating-a-threshold-step), [6.2 The critical bid](problem-sets.md#exercise-62-recovering-the-critical-bid), [6.3 Translation and the tie](problem-sets.md#exercise-63-boundary-translation-and-the-tie-at-the-threshold).
 
@@ -57,6 +59,8 @@ $$Q_i(s)=\int p_i(s,t_{-i})\,dF_{-i}(t_{-i}),\qquad P_i(s)=\int x_i(s,t_{-i})\,d
 Myerson's (4.1). The library writes them as integrals over the whole profile law with coordinate $i$ overwritten by $s$ ([`SingleParameter.interimAlloc`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/interim-alloc.md), [`SingleParameter.interimPayment`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/interim-payment.md)). For a product law the overwritten factor has mass one and integrates out. A payment slice that is not integrable has Bochner integral $0$, which is why the theorems below assume integrability of **each legal own-report slice** $t\mapsto x_i(s,t_{-i})$, $s\in[a_i,b_i]$, as well as joint integrability. The mechanism is Bayesian incentive compatible when each $(Q_i,P_i)$ is incentive compatible on $[a_i,b_i]$ in the sense of Lesson 6.
 
 **Theorem 7.1** (revenue equivalence, interim form). *Two Bayesian incentive-compatible mechanisms on the same product law, with measurable allocations in $[0,1]$, payments integrable jointly and on every legal own-report slice, equal interim allocations $Q_i$ for every bidder, and equal lowest-type utilities $U_i(a_i)$, have the same interim payments and the same expected revenue.*
+
+**In Lean.** In the library at revision `0a095cb` of `main`, merged after the revision these pages otherwise pin: [`SingleParameter.integral_sum_payment_eq_of_interimAlloc_eqOn`](https://github.com/facebookresearch/atlas-lean/blob/0a095cb7689848504cdd619b1b15f201b9578796/MathlibExt/GameTheory/MechanismDesign/InterimRevenueEquivalence.lean#L180) (the same expected revenue, for continuous positive densities); [`SingleParameter.payment_eqOn_of_allocation_eqOn`](https://github.com/facebookresearch/atlas-lean/blob/0a095cb7689848504cdd619b1b15f201b9578796/MathlibExt/GameTheory/MechanismDesign/InterimRevenueEquivalence.lean#L99) (the same interim payments).
 
 *Proof idea.* (1) By the payment formula of Lesson 6, $P_i(s)=sQ_i(s)-\int_{a_i}^sQ_i-U_i(a_i)$, so equal $Q_i$ and $U_i(a_i)$ give equal $P_i$ on $[a_i,b_i]$. (2) Expected payment of bidder $i$ equals $\int P_i\,dF_i$. Write $\mu=F_i\otimes\mu_{-i}$. The map that replaces coordinate $i$ of a profile by an independent draw $s\sim F_i$ sends $\mu\otimes F_i$ to $\mu$, because the coordinates are independent, so $\int x_i\,d\mu=\int\!\big(\int x_i(s,t_{-i})\,d\mu_{-i}(t_{-i})\big)\,dF_i(s)$ by Fubini, which joint integrability allows; the inner integral is $P_i(s)$. Joint integrability gives this identity. Slice integrability at every legal report makes each $P_i(s)$ a genuine expected payment, so the incentive constraints, which quantify over every report, are about real payments. (3) Sum over bidders. Nothing in the argument compares the two ex-post allocations; they may differ at every profile.
 
@@ -85,11 +89,15 @@ Library: [`ProbabilityTheory.measureReal_orderStatistic_le`](https://github.com/
 
 **Theorem 8.1** (first price). *With $n\ge2$ bidders and values independent and uniform on $[0,1]$, $\beta(t)=\frac{n-1}{n}t$ is a symmetric Bayes–Nash equilibrium among all nonnegative bids.*
 
+**In Lean.** In the library at revision `ed29dbe` of `main`, merged after the revision these pages otherwise pin: [`firstPrice_bayesNash_uniform`](https://github.com/facebookresearch/atlas-lean/blob/ed29dbebfd9a72134bbe052665848f6a5653e7cb/MathlibExt/GameTheory/MechanismDesign/AuctionFormats.lean#L489) (the theorem, against every nonnegative deviation).
+
 *Proof.* Suppose the others bid $\beta$; their bids are atomless and lie in $[0,\frac{n-1}{n}]$, so ties have probability zero. A bid $b\in[0,\frac{n-1}{n}]$ wins with probability $\Pr[\max_{j\ne i}t_j< \frac{n}{n-1}b]=(\frac{nb}{n-1})^{n-1}$; a bid above $\frac{n-1}{n}$ wins with probability one. On the first range the utility is $(t-b)(\frac{nb}{n-1})^{n-1}$; its derivative in $b$ is proportional to $b^{n-2}\big((n-1)(t-b)-b\big)$, positive below $b=\frac{n-1}{n}t$ and negative above, so the maximum on that range is at $\beta(t)$, with utility $t^n/n$. On the second range the utility is $t-b<t-\frac{n-1}{n}$, and $g(t)=t^n/n-t+\frac{n-1}{n}$ satisfies $g(1)=0$ and $g'(t)=t^{n-1}-1\le0$, so $g\ge0$ on $[0,1]$: no bid above the equilibrium range beats $\beta(t)$. The bid $0$ wins with probability zero.
 
 The [`QuasilinearMechanism.firstPrice_not_isDSIC`](https://github.com/facebookresearch/atlas-lean/blob/c0bc7bac03a9c919dfb96f0fa473ed872171b95e/MathlibExt/GameTheory/MechanismDesign/QuasilinearMechanism.lean#L457) result shows that truthful bidding is not dominant; it says nothing about equilibrium. The equilibrium itself is the statement page [Bayes–Nash equilibrium of the first-price auction with uniform values](../../../blueprint/roadmap/GameTheory/mechanism-design/single-parameter-auctions/bayes-nash-equilibrium-of-the-first-price-auction-with-uniform-values.md).
 
 **Theorem 8.2** (all pay). *Under the same assumptions, $\beta_{AP}(t)=\frac{n-1}{n}t^n$ is a symmetric Bayes–Nash equilibrium of the auction in which every bidder pays its bid and the highest bid wins.*
+
+**In Lean.** In the library at revision `ed29dbe` of `main`, merged after the revision these pages otherwise pin: [`allPay_bayesNash_uniform`](https://github.com/facebookresearch/atlas-lean/blob/ed29dbebfd9a72134bbe052665848f6a5653e7cb/MathlibExt/GameTheory/MechanismDesign/AuctionFormats.lean#L552) (the theorem).
 
 *Proof.* A bid $b\in[0,\frac{n-1}{n}]$ equals $\beta_{AP}(s)$ for $s=(\frac{nb}{n-1})^{1/n}$ and wins with probability $s^{n-1}$, so the utility is $ts^{n-1}-\frac{n-1}{n}s^n$, whose derivative in $s$ is $(n-1)s^{n-2}(t-s)$: the maximum is at $s=t$, with utility $t^n/n$. Bids above $\frac{n-1}{n}$ win surely and cost more than the bid $\frac{n-1}{n}$, which already wins surely.
 
