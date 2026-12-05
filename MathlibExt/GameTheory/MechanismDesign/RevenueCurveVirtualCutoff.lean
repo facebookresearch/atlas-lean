@@ -48,7 +48,10 @@ namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 variable {r : ℝ → ℝ}
 
 /-- **Virtual quantile below the cutoff `1`.** Let `r` be concave on `[0, 1]` with maximizer `q`
-there. If `∂₊r(u) ≥ 1` for `0 < u < q`, then `virtualQuantile r x = q` for every `x ∈ (0, 1]`. -/
+there. If `∂₊r(u) ≥ 1` for `0 < u < q`, then `virtualQuantile r x = q` for every `x ∈ (0, 1]`.
+In Jin, Lu, Qi, Tang and Xiao (arXiv:1811.00763, §5.5, equation (6)) this is the case of a
+feasible regular buyer with monopoly quantile `q_i`: its upper-tail virtual mass at every
+`p ∈ (0, 1]` is `q_i`. Only the closed endpoint `p = 1` is covered, not the right limit at `1`. -/
 theorem virtualQuantile_eq_of_le_one (hr : ConcaveOn ℝ (Icc 0 1) r) {q : ℝ}
     (hq : q ∈ Icc (0 : ℝ) 1) (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r q)
     (hC1 : ∀ u ∈ Ioo 0 q, 1 ≤ rightSlope r u) {x : ℝ} (hx : x ∈ Ioc (0 : ℝ) 1) :
@@ -72,7 +75,9 @@ theorem virtualQuantile_eq_of_le_one (hr : ConcaveOn ℝ (Icc 0 1) r) {q : ℝ}
   · exact hx.2.trans (hC1 u ⟨lt_of_le_of_lt (le_max_right c 0) hu1, hu2⟩)
 
 /-- **Virtual quantile above every virtual value.** If `∂₊r(u) ≤ γ` for `0 < u < 1`, then
-`virtualQuantile r x = 0` for every `x > γ`. -/
+`virtualQuantile r x = 0` for every `x > γ`. In Jin, Lu, Qi, Tang and Xiao (arXiv:1811.00763,
+§5.5, Lemma 20 and Analysis II) this is `D_k(p) = 1` above the support bound `γ`; here any upper
+bound on the interior right slopes suffices, and concavity is not assumed. -/
 theorem virtualQuantile_eq_zero {γ x : ℝ} (htop : ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope r u ≤ γ)
     (hx : γ < x) : virtualQuantile r x = 0 := by
   have : virtualSet r x = ∅ := by
@@ -83,7 +88,10 @@ theorem virtualQuantile_eq_zero {γ x : ℝ} (htop : ∀ u ∈ Ioo (0 : ℝ) 1, 
 
 /-- **The virtual CDF below the cutoff `1`.** Let `r` be concave on `[0, 1]` with maximizer `q`
 there. If `∂₊r(u) ≥ 1` for `0 < u < q`, then `Pr[Φ < x] = 1 - q` for every `x ∈ (0, 1]`, where
-`Φ` has law `virtualLaw r`. -/
+`Φ` has law `virtualLaw r`. This is equation (6) of Jin, Lu, Qi, Tang and Xiao
+(arXiv:1811.00763, §5.5), `D_i(p) = 1 - q_i` for `0 < p ≤ 1`, for a feasible regular buyer with
+monopoly quantile `q_i`. The paper also writes this as the right limit `D_i(1⁺)`; that is not
+claimed here, since an atom of `Φ` at `1` changes `D` just above `1`. -/
 theorem virtualLaw_real_Iio_eq_of_le_one (hr : ConcaveOn ℝ (Icc 0 1) r) {q : ℝ}
     (hq : q ∈ Icc (0 : ℝ) 1) (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r q)
     (hC1 : ∀ u ∈ Ioo 0 q, 1 ≤ rightSlope r u) {x : ℝ} (hx : x ∈ Ioc (0 : ℝ) 1) :
@@ -93,7 +101,12 @@ theorem virtualLaw_real_Iio_eq_of_le_one (hr : ConcaveOn ℝ (Icc 0 1) r) {q : �
 /-- **The virtual CDF integrated from `1` to `γ`.** Let `r` be continuous and concave on
 `[0, 1]` with `r(0) = 0` and maximizer `q`, and let `r(q) = v q`. If `∂₊r(u) ≥ 1` for `0 < u < q`,
 `1 ≤ γ` and `∂₊r(u) ≤ γ` for `0 < u < 1`, then `x ↦ Pr[Φ < x]` is integrable on `(1, γ]` and
-`∫₁^γ Pr[Φ < x] dx = γ - 1 + q - v q`, where `Φ` has law `virtualLaw r`. -/
+`∫₁^γ Pr[Φ < x] dx = γ - 1 + q - v q`, where `Φ` has law `virtualLaw r`. In Analysis II of the
+proof of Lemma 20 of Jin, Lu, Qi, Tang and Xiao (arXiv:1811.00763, §5.5) this is
+`∫₁^{γ_k} D_k(x) dx = γ_k - 1 + q_k - v_k q_k` for a buyer with monopoly price `v_k` and
+quantile `q_k` and the algorithm's cutoff `γ_k`. Here `v` need only satisfy `r(q) = v q`, so it
+need not be a price when `q = 0`, and `γ` need only be an upper bound, at least `1`, on the
+interior right slopes. -/
 theorem integral_virtualLaw_real_Iio_eq (hr : ConcaveOn ℝ (Icc 0 1) r)
     (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0) {q v γ : ℝ} (hq : q ∈ Icc (0 : ℝ) 1)
     (hmax : ∀ x ∈ Icc (0 : ℝ) 1, r x ≤ r q) (hrv : r q = v * q)
