@@ -27,41 +27,33 @@ variable (V : Type u) [Quiver.{v} V] (z : V)
 /-- The SAME original generating cover quiver in both full native inverse functors. -/
 private local instance coverQuiverForEquivalence : Quiver.{v} (CoverVertex V z) := coverQuiver V z
 
+/-- The inverse image under the full faithful forward functor of a comma arrow `h : a ⟶ b`,
+conjugated by the object identifications `eqToHom`. -/
+private def commaToCoverPathsMap {a b : PositiveCoverComma V z} (h : a ⟶ b) :
+    @Quiver.Hom (Paths (CoverVertex V z)) _ (commaToCoverVertex V z a)
+      (commaToCoverVertex V z b) :=
+  (coverPathsToComma V z).preimage
+    (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ h ≫
+      eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm)
+
+/-- The forward functor sends `commaToCoverPathsMap V z h` back to the comma arrow `h`,
+conjugated by the object identifications `eqToHom`. -/
+private lemma map_commaToCoverPathsMap {a b : PositiveCoverComma V z} (h : a ⟶ b) :
+    (coverPathsToComma V z).map (commaToCoverPathsMap V z h) =
+      eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ h ≫
+        eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm :=
+  (coverPathsToComma V z).map_preimage _
+
 /-- The full native inverse comma functor retains its SAME individual original targets and paths. -/
 def commaToCoverPaths : PositiveCoverComma V z ⥤ Paths (CoverVertex V z) where
   obj a := (commaToCoverVertex V z a : Paths (CoverVertex V z))
-  map {a b} h := (coverPathsToComma V z).preimage
-    (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ h ≫
-      eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm)
+  map h := commaToCoverPathsMap V z h
   map_id a := by
     apply (coverPathsToComma V z).map_injective
-    have hp := (coverPathsToComma V z).map_preimage
-      (X := (commaToCoverVertex V z a : Paths (CoverVertex V z)))
-      (Y := (commaToCoverVertex V z a : Paths (CoverVertex V z)))
-      (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ 𝟙 a ≫
-        eqToHom (coverVertexToComma_commaToCoverVertex V z a).symm)
-    have hid : eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ 𝟙 a ≫
-        eqToHom (coverVertexToComma_commaToCoverVertex V z a).symm =
-          𝟙 (coverVertexToComma V z (commaToCoverVertex V z a)) := by
-      rw [Category.id_comp, eqToHom_trans, eqToHom_refl]
-    exact hp.trans (hid.trans ((coverPathsToComma V z).map_id _).symm)
+    rw [map_commaToCoverPathsMap, Category.id_comp, eqToHom_trans, eqToHom_refl]
+    exact ((coverPathsToComma V z).map_id _).symm
   map_comp {a b c} f g := by
     apply (coverPathsToComma V z).map_injective
-    have hp := (coverPathsToComma V z).map_preimage
-      (X := (commaToCoverVertex V z a : Paths (CoverVertex V z)))
-      (Y := (commaToCoverVertex V z c : Paths (CoverVertex V z)))
-      (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ (f ≫ g) ≫
-        eqToHom (coverVertexToComma_commaToCoverVertex V z c).symm)
-    have hf := (coverPathsToComma V z).map_preimage
-      (X := (commaToCoverVertex V z a : Paths (CoverVertex V z)))
-      (Y := (commaToCoverVertex V z b : Paths (CoverVertex V z)))
-      (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ f ≫
-        eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm)
-    have hg := (coverPathsToComma V z).map_preimage
-      (X := (commaToCoverVertex V z b : Paths (CoverVertex V z)))
-      (Y := (commaToCoverVertex V z c : Paths (CoverVertex V z)))
-      (eqToHom (coverVertexToComma_commaToCoverVertex V z b) ≫ g ≫
-        eqToHom (coverVertexToComma_commaToCoverVertex V z c).symm)
     have hc : (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ f ≫
         eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm) ≫
       (eqToHom (coverVertexToComma_commaToCoverVertex V z b) ≫ g ≫
@@ -69,8 +61,9 @@ def commaToCoverPaths : PositiveCoverComma V z ⥤ Paths (CoverVertex V z) where
       eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ (f ≫ g) ≫
         eqToHom (coverVertexToComma_commaToCoverVertex V z c).symm := by
       simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-    exact hp.trans (hc.symm.trans
-      ((congrArg₂ (fun f g => f ≫ g) hf hg).symm.trans
+    exact (map_commaToCoverPathsMap V z (f ≫ g)).trans (hc.symm.trans
+      ((congrArg₂ (fun f g => f ≫ g) (map_commaToCoverPathsMap V z f)
+        (map_commaToCoverPathsMap V z g)).symm.trans
         ((coverPathsToComma V z).map_comp _ _).symm))
 
 /-- Every original native inverse comma object is the SAME complete original target/path vertex. -/
@@ -90,12 +83,7 @@ theorem coverPathsToComma_comp_inverse : coverPathsToComma V z ⋙ commaToCoverP
       coverVertexToComma_commaToCoverVertex V z (coverVertexToComma V z a) =
         congrArg (coverVertexToComma V z) (commaToCoverVertex_coverVertexToComma V z a) :=
     fun a => Subsingleton.elim _ _
-  have hp := (coverPathsToComma V z).map_preimage
-    (X := ((coverPathsToComma V z ⋙ commaToCoverPaths V z).obj a))
-    (Y := ((coverPathsToComma V z ⋙ commaToCoverPaths V z).obj b))
-    (eqToHom (coverVertexToComma_commaToCoverVertex V z ((coverPathsToComma V z).obj a)) ≫
-      (coverPathsToComma V z).map p ≫
-      eqToHom (coverVertexToComma_commaToCoverVertex V z ((coverPathsToComma V z).obj b)).symm)
+  have hp := map_commaToCoverPathsMap V z ((coverPathsToComma V z).map p)
   apply (conj_eqToHom_iff_heq (C := Paths (CoverVertex V z)) _ _ (ho a) (ho b)).mp
   apply (coverPathsToComma V z).map_injective
   have ht := (coverPathsToComma V z).map_comp (eqToHom (ho a)) (p ≫ eqToHom (ho b).symm)
@@ -121,9 +109,7 @@ theorem commaToCoverPaths_comp_forward : commaToCoverPaths V z ⋙ coverPathsToC
   refine CategoryTheory.Functor.hext ho ?_
   intro a b h
   apply (conj_eqToHom_iff_heq (C := PositiveCoverComma V z) _ _ (ho a) (ho b)).mp
-  exact (coverPathsToComma V z).map_preimage
-    (X := (commaToCoverVertex V z a : Paths (CoverVertex V z)))
-    (Y := (commaToCoverVertex V z b : Paths (CoverVertex V z))) _
+  exact map_commaToCoverPathsMap V z h
 
 /-- The SAME complete original positive path category is equivalent to its actual native
 completion comma. -/
@@ -150,9 +136,7 @@ lemma positiveCoverEquivalence_forward_path {a b : CoverVertex V z}
 lemma positiveCoverEquivalence_inverse_path {a b : PositiveCoverComma V z} (h : a ⟶ b) :
     (coverProjection V z).mapPath ((commaToCoverPaths V z).map h) = h.right := by
   have hm := (coverPathsToComma_map_right V z ((commaToCoverPaths V z).map h)).symm
-  have he := (coverPathsToComma V z).map_preimage
-    (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ h ≫
-      eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm)
+  have he := map_commaToCoverPathsMap V z h
   have hp := congrArg (fun h => h.right) he
   have ht : (eqToHom (coverVertexToComma_commaToCoverVertex V z a) ≫ h ≫
       eqToHom (coverVertexToComma_commaToCoverVertex V z b).symm).right = h.right := by
