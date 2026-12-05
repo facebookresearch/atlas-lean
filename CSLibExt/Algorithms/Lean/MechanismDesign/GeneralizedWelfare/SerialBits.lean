@@ -30,11 +30,14 @@ It validates its input:
   header declares;
 * `decodeT_time_le`: at most `|w| + 2` ticks on every string `w`.
 
-The structural size `inputBits` and the code length are linearly related in the declared shape
-(`inputBits_le_length`, `length_le_inputBits`).
+In the declared shape, the structural size `S = inputBits` and the code length `|w|` satisfy
+`S ≤ |w| ≤ 8 S` (`inputBits_le_length`, `length_le_inputBits`). Outside the declared shape
+either inequality can fail: empty table rows add to `S` but emit no bits, and increasing a
+declared dimension alone lengthens the header. Neither inequality characterizes the shape.
 
 `decideBitsT` decodes and then runs `serialDecideT`, answering `false` on a string that is not
-a code. On every string it answers `true` exactly when the decoded data pass `samdDecideG`
+a code. On every string `w` it answers `true` exactly when `w` is the code of well-formed data in
+the shape its header declares and `samdDecideG` of those data is `true`
 (`decideBitsT_eq_true_iff`). The decoder checks the shape and denominators, not the signs or sum
 of the prior weights. With nonnegative weights, `samdDecideG_eq_true_iff` identifies this test
 with the generalized-welfare promise and the existence of a nonmanipulable mechanism reaching
@@ -83,7 +86,7 @@ theorem decAllT_consumes : Consumes decAllT :=
   seqT_consumes decUnaryT_consumes fun _ => seqT_consumes decUnaryT_consumes fun _ =>
     seqT_consumes (decBodyT_consumes _ _) fun _ => retD_consumes _
 
-/-- The decoder is linear on every input. -/
+/-- **Linear decoding.** On every string `w` the decoder takes at most `|w| + 2` ticks. -/
 theorem decodeT_time_le (w : List Bool) : (decodeT w).time ≤ w.length + 2 := by
   have := (decAllT_consumes w).1
   simp only [decodeT, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
@@ -187,7 +190,8 @@ theorem dims_le_inputBits (hS : I.Shape n m) : n + 1 ≤ I.inputBits ∧ m + 1 �
     have : tableBits I.g = listBits r + 1 + tableBits t := by rw [hrt, tableBits_cons]
     rw [SInstance.inputBits]; omega
 
-/-- The structural size is at most the code length. -/
+/-- In the declared shape, the structural size is at most the code length. Off the shape this
+can fail: empty utility rows beyond the declared count raise `inputBits` but emit no bits. -/
 theorem inputBits_le_length (hS : I.Shape n m) :
     I.inputBits ≤ (encodeInstance I n m).length := by
   obtain ⟨-, -, -, hur, hgr⟩ := hS
@@ -198,7 +202,8 @@ theorem inputBits_le_length (hS : I.Shape n m) :
   simp only [SInstance.inputBits, encodeInstance, List.length_append, encUnary_length]
   omega
 
-/-- The code length is at most eight times the structural size. -/
+/-- In the declared shape, the code length is at most eight times the structural size. Off the
+shape this can fail: a larger declared dimension lengthens the unary header alone. -/
 theorem length_le_inputBits (hS : I.Shape n m) :
     (encodeInstance I n m).length ≤ 8 * I.inputBits := by
   obtain ⟨hn, hm⟩ := dims_le_inputBits hS
@@ -225,7 +230,9 @@ theorem decideBitsT_encode (hS : I.Shape n m) (hW : I.WellFormed) :
   simp only [decideBitsT, TimeM.ret_bind, decodeT_encode hS hW]
   exact serialDecideT_ret hW
 
-/-- **Decision correctness on every string.** -/
+/-- **Decision correctness on every string.** The answer is `true` exactly when `w` is the code
+of an instance with positive denominators in the shape `n`, `m` its header declares, for which
+`samdDecideG` is `true`. -/
 theorem decideBitsT_eq_true_iff (w : List Bool) :
     (decideBitsT w).ret = true ↔ ∃ I n m, w = encodeInstance I n m ∧ I.Shape n m ∧
       I.WellFormed ∧ samdDecideG (I.toGInstance n m) 0 = true := by
@@ -242,7 +249,8 @@ theorem decideBitsT_eq_true_iff (w : List Bool) :
     rw [decideBitsT_encode hS hW]
     exact h
 
-/-- **Cost on every string**, in terms of its length. -/
+/-- **Cost on every string.** On every string `w`, accepted or not, the decision takes at most
+`3001 (|w| + 2)^5` ticks. -/
 theorem decideBitsT_time_le (w : List Bool) :
     (decideBitsT w).time ≤ 3001 * (w.length + 2) ^ 5 := by
   have hd := decodeT_time_le w

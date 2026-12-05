@@ -23,6 +23,7 @@ After this unit you can:
 A **mixed strategy** of player $i$ is a vector $\sigma_i = (\sigma_i(a))_{a \in A_i}$ with $\sigma_i(a) \ge 0$ and $\sum_a \sigma_i(a) = 1$; the set of them is the simplex $\Delta(A_i)$. It is nonempty exactly because $A_i$ is nonempty: on an empty set every vector sums to 0. The **point mass** $\delta_a$ puts weight 1 on $a$.
 
 A **mixed profile** $\sigma = (\sigma_i)_{i \in N}$ makes the players choose independently. The probability of the pure profile $s$ is the **product weight**
+
 $$P_\sigma(s) = \prod_{i \in N} \sigma_i(s_i).$$
 
 **Normalization.** $\sum_s P_\sigma(s) = \prod_i \sum_{a \in A_i} \sigma_i(a) = 1$, by expanding the product of sums (distributivity over finite index sets). Each weight is a product of nonnegative numbers, so $P_\sigma$ is a probability distribution on pure profiles.
@@ -40,6 +41,7 @@ The **expected payoff** of player $i$ is $U_i(\sigma) = \sum_s P_\sigma(s)\, u_i
 For an action $a \in A_i$ write $U_i(a, \sigma_{-i})$ for the expected payoff when $i$ plays $a$ for sure and the others play $\sigma_{-i}$.
 
 **Theorem.** For every mixed profile $\sigma$, player $i$ and mixture $\tau \in \Delta(A_i)$,
+
 $$U_i(\tau, \sigma_{-i}) = \sum_{a \in A_i} \tau(a)\, U_i(a, \sigma_{-i}).$$
 
 *Proof.* Split each pure profile as $s = (a, s_{-i})$. Then $P_{(\tau, \sigma_{-i})}(s) = \tau(a) \prod_{j \ne i} \sigma_j(s_j)$, so
@@ -103,3 +105,7 @@ By linearity: $U(T, q) = 2q = \tfrac43$ and $U(B, q) = 1 - q = \tfrac13$, so $U 
 - [Expected payoff](../nash-s-theorem/expected-payoff.md), [expected payoff at a pure profile](../expected-payoff-single.md), [negating expected payoffs](../nash-s-theorem/expected-payoff-neg.md), and [expected payoff of a mixed deviation](../mixed-equilibrium-support-condition/expected-payoff-update-eq-sum.md).
 - [Product distribution of mixed strategies](../correlated-equilibria/product-dist.md) and [the product distribution is a distribution](../correlated-equilibria/is-distribution-product-dist.md).
 - Lean names: `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff`, `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_single`, `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_update_eq_sum`, `MathlibExt.GameTheory.MixedNashExistence.expectedPayoff_neg`, `MathlibExt.GameTheory.CorrelatedEquilibrium.productDist`, `MathlibExt.GameTheory.CorrelatedEquilibrium.isDistribution_productDist`.
+
+- [`indep_mass_TL`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/IndependentMixtures.lean#L69), [`pd_expectedPayoff_indep`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/IndependentMixtures.lean#L74), [`corrBelief_diag_ne_fair_product`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/IndependentMixtures.lean#L133).
+
+- [`profileMeasure_real_singleton`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/MixedPayoffProductMeasure.lean#L136), [`profileMeasure_map_eval`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/MixedPayoffProductMeasure.lean#L143), [`expectedPayoff_eq_integral_pi`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/MixedPayoffProductMeasure.lean#L151).
