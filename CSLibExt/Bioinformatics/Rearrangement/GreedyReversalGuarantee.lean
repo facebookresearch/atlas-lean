@@ -49,13 +49,12 @@ doi:10.1007/BF01188586, Theorem 1 and Corollary 1.
 
 The proof uses the breakpoint count minus one when a decreasing strip exists. A neutral reversal
 creates such a strip; the one-breakpoint tie rule preserves the credit when needed; losing it on a
-two-breakpoint improvement still decreases the potential. The original declaration names are kept
-so the former wanted module can re-export this API without changing existing links or callers.
+two-breakpoint improvement still decreases the potential.
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.ComputationalBiology.GreedyReversalWanted
+namespace Cslib.Bioinformatics.Rearrangement.GreedyReversal
 
 open Cslib.Bioinformatics.Rearrangement.SortingByReversals
 
@@ -1103,4 +1102,4 @@ theorem greedyRun_length_le_and_sorts (n : ℕ) {π : List ℤ} (hπ : UValid n 
       ∃ rs, GreedyRun n π rs ∧ applyAll π rs = identity n :=
   ⟨fun _ hr => Nat.le_trans (greedyRun_bound hr hπ) (potential_le n π), greedyRun_sorts n π hπ⟩
 
-end WantedExt.Biology.ComputationalBiology.GreedyReversalWanted
+end Cslib.Bioinformatics.Rearrangement.GreedyReversal
