@@ -3,16 +3,18 @@
 Work in a ringed topos.
 
 Given a local flow with $(1,0_M(x))\in U$ for all $x$, define
-$$D_S=\{t\in TM:(1,t)\in U\},\qquad \exp_S(t)=p_M\phi(1,t).$$
+
+$$
+D_S=\{t\in TM:(1,t)\in U\},\qquad \exp_S(t)=p_M\phi(1,t).
+$$
+
 This is the time-one construction on its actual domain, not a map on all of $TM$.
 Openness, homogeneous evaluation and short-vector domain membership are separate results.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [Local flows of Lawvere sprays](local-lawvere-flow.md) — `af_699efb6a6cc065884c75ab72`
-- [Tangent bundle M^D](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-bundle.md) — `af_71bc491daaa635f4b9d9f914`
+- [Local flows of Lawvere sprays](local-lawvere-flow.md)
+- [Tangent bundle M^D](../../../microlinearity-and-tangent-bundles/tangent-bundles/tangent-bundle.md)
 
 ## Proof depends on
 

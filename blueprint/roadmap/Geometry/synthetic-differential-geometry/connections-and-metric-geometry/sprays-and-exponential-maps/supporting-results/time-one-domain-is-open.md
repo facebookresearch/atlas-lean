@@ -6,12 +6,10 @@ For a local flow with $(1,0_M(x))\in U$, the domain $D_S$ is Penon open
 in $TM$ and contains the zero section. It is the pullback of $U$ along
 $t\mapsto(1,t)$; the logical-open condition is stable under such pullback.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [The time-one exponential of a supplied local flow](../definitions/time-one-exponential.md) — `af_588579560b364c692e33248d`
-- [Penon-open subobjects](../definitions/penon-open-subobject.md) — `af_ba867ba14ef3f188abd7e2fe`
+- [The time-one exponential of a supplied local flow](../definitions/time-one-exponential.md)
+- [Penon-open subobjects](../definitions/penon-open-subobject.md)
 
 ## Proof depends on
 
