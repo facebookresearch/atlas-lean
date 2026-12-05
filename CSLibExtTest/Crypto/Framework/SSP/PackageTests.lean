@@ -13,14 +13,17 @@ import CSLibExt.Crypto.Framework.SSP.Package
 /-!
 # Tests for the packages of state-separating proofs
 
-Small packages whose compositions are computed: a counter and its sessions, a real and an ideal
-random function on `Fin 2` told apart with advantage `1/2`, and a key package shared by two
-oracles, or not, with an instance of the interchange law.
+Small packages whose compositions are computed: a counter, its sessions, the identity package in
+front of it and indexed sessions of the identity package in front of its sessions, with an
+instance of the identity rule; a real and an ideal random function on `Fin 2` told apart with
+advantage `1/2`; and a key package shared by two oracles, or not, with an instance of the
+interchange law.
 -/
 
 namespace Cslib.Crypto.FrameworkTests.SSPPackageTests
 
 open Cslib.Crypto.Framework Cslib.Crypto.Framework.SSP Cslib.Probability.PMF
+open CSLibExt.Privacy.Fingerprinting (pmfIID pmfIID_pure)
 
 /-! ### Computation steps -/
 
@@ -59,7 +62,7 @@ private theorem simulate_pure' {P Q : PFunctor.{0, 0}} {α : Type}
     (f : (a : P.A) → (WithSample uniformFinFamily Q).FreeM (P.B a)) (x : α) :
     simulate f (pure x : (WithSample uniformFinFamily P).FreeM α) = pure x := rfl
 
-/-! ### A counter and its sessions -/
+/-! ### A counter, its sessions and identity packages -/
 
 -- One oracle, `inc ()`: it returns the count and increments it.
 private noncomputable abbrev counter : Game uniformFinFamily (OracleSig Unit ℕ) where
@@ -91,9 +94,64 @@ private def twiceThenOther : OracleComp (Fin 2 × Unit) ℕ Bool :=
 example : ((Adversary.ofOracleComp twiceThenOther).comp (Package.sessions 2 counter)).outcome =
     PMF.pure true := by
   rw [Package.outcome_ofOracleComp]
-  change (Package.iidInit (PMF.pure 0) 2).bind _ = _
-  rw [Package.iidInit_pure, PMF.pure_bind]
+  change (pmfIID (PMF.pure 0) 2).bind _ = _
+  rw [pmfIID_pure, PMF.pure_bind]
   simp only [twiceThenOther, runState_liftBind, runState_pure, sessions_counter_oracle,
+    PMF.pure_bind, PMF.pure_map]
+  simp
+
+-- The identity package forwards each call: `identity ◦ counter` counts as the counter does.
+private theorem identity_counter_oracle
+    (st : (Package.identity (OracleSig Unit ℕ) ◦ counter).State) :
+    (Package.identity _ ◦ counter).oracle st () = PMF.pure (st.2, st.1, st.2 + 1) := by
+  obtain ⟨u, n⟩ := st
+  rw [Package.oracle_comp]
+  simp only [Package.identity, Package.stateless]
+  rw [runProbabilisticOracle_map, runProbabilisticOracle_queryThen, counter_oracle, PMF.pure_bind,
+    runProbabilisticOracle_pure, PMF.pure_map, PMF.pure_map]
+  rfl
+
+example : ((Adversary.ofOracleComp twice).comp (Package.identity _ ◦ counter)).outcome =
+    PMF.pure true := by
+  rw [Package.outcome_ofOracleComp]
+  change ((PMF.pure PUnit.unit).bind fun u => (PMF.pure 0).map fun n => (u, n)).bind _ = _
+  rw [PMF.pure_bind, PMF.pure_map, PMF.pure_bind]
+  simp only [twice, runState_liftBind, runState_pure, identity_counter_oracle, PMF.pure_bind,
+    PMF.pure_map]
+  rfl
+
+-- The identity rule gives the outcome against the counter alone.
+example : ((Adversary.ofOracleComp twice).comp (Package.identity _ ◦ counter)).outcome =
+    ((Adversary.ofOracleComp twice).comp counter).outcome :=
+  ((Package.CodeEquiv.refl _).comp (Package.identity_comp counter)).outcome_eq
+
+-- Two sessions of the identity package with indexed imports, in front of two counters: session
+-- `i` of the identity forwards its call to counter `i`.
+private theorem indexed_counters_oracle
+    (st : (Package.sessionsIndexed 2 (Package.identity (OracleSig Unit ℕ)) ◦
+      Package.sessions 2 counter).State) (i : Fin 2) :
+    Package.oracle (E := OracleSig (Fin 2 × Unit) ℕ)
+        (Package.sessionsIndexed 2 (Package.identity (OracleSig Unit ℕ)) ◦
+          Package.sessions 2 counter) st (i, ()) =
+      PMF.pure (st.2 i, Function.update st.1 i PUnit.unit,
+        Function.update st.2 i (st.2 i + 1)) := by
+  obtain ⟨u, s⟩ := st
+  rw [Package.oracle_comp]
+  simp only [Package.sessionsIndexed, Package.identity, Package.stateless]
+  rw [runProbabilisticOracle_map, simulate_map, simulate_queryThen_pure',
+    runProbabilisticOracle_map, runProbabilisticOracle_queryThen, sessions_counter_oracle,
+    PMF.pure_bind, runProbabilisticOracle_pure, PMF.pure_map, PMF.pure_map, PMF.pure_map]
+  rfl
+
+example : ((Adversary.ofOracleComp twiceThenOther).comp
+      (Package.sessionsIndexed 2 (Package.identity (OracleSig Unit ℕ)) ◦
+        Package.sessions 2 counter)).outcome =
+    PMF.pure true := by
+  rw [Package.outcome_ofOracleComp]
+  change ((pmfIID (PMF.pure PUnit.unit) 2).bind fun u =>
+    (pmfIID (PMF.pure 0) 2).map fun s => (u, s)).bind _ = _
+  rw [pmfIID_pure, pmfIID_pure, PMF.pure_bind, PMF.pure_map, PMF.pure_bind]
+  simp only [twiceThenOther, runState_liftBind, runState_pure, indexed_counters_oracle,
     PMF.pure_bind, PMF.pure_map]
   simp
 
@@ -181,9 +239,9 @@ private inductive KeyQ
 
 private abbrev KeySig : PFunctor.{0, 0} := OracleSig KeyQ (Fin 2)
 
--- Brzuska et al.'s key package with one-bit keys: GEN draws the key and SET sets it, each only while
--- no key is set, and GET returns the key. A call that their assertions forbid returns `0` and
--- changes nothing.
+-- Brzuska et al.'s key package with one-bit keys: GEN draws the key and SET sets it, each only
+-- while no key is set, and GET returns the key. A call that their assertions forbid returns `0`
+-- and changes nothing.
 private noncomputable abbrev key : Game uniformFinFamily KeySig where
   State := Option (Fin 2)
   init := PMF.pure none
@@ -219,7 +277,7 @@ private theorem otp_oracle_gen (s : PUnit × PUnit) : otp.oracle (s, none) (Sum.
     (uniformOfFintype (Fin 2)).bind fun k => PMF.pure ((0 : Fin 2), s, some k) := by
   rw [Package.oracle_comp]
   simp only [Package.par, Package.stateless]
-  rw [Package.runProbabilisticOracle_freeMMap, Package.runProbabilisticOracle_freeMMap,
+  rw [runProbabilisticOracle_map, runProbabilisticOracle_map,
     runProbabilisticOracle_queryThen, key_oracle_gen]
   simp only [PMF.bind_bind, PMF.pure_bind, runProbabilisticOracle_pure, PMF.map_bind,
     PMF.pure_map]
@@ -229,7 +287,7 @@ private theorem otp_oracle_enc (s : PUnit × PUnit) (k m : Fin 2) :
     otp.oracle (s, some k) (Sum.inr m) = PMF.pure ((m + k : Fin 2), s, some k) := by
   rw [Package.oracle_comp]
   simp only [Package.par, Package.stateless]
-  rw [Package.runProbabilisticOracle_freeMMap, Package.runProbabilisticOracle_freeMMap,
+  rw [runProbabilisticOracle_map, runProbabilisticOracle_map,
     runProbabilisticOracle_queryThen, key_oracle_get]
   simp only [PMF.pure_bind, runProbabilisticOracle_pure, PMF.pure_map]
   rfl
@@ -272,7 +330,7 @@ private theorem genKey_oracle (u : PUnit) : (genFwd ◦ key).oracle (u, none) ()
     (uniformOfFintype (Fin 2)).bind fun k => PMF.pure ((0 : Fin 2), u, some k) := by
   rw [Package.oracle_comp]
   simp only [Package.stateless]
-  rw [Package.runProbabilisticOracle_freeMMap, runProbabilisticOracle_queryThen, key_oracle_gen]
+  rw [runProbabilisticOracle_map, runProbabilisticOracle_queryThen, key_oracle_gen]
   simp only [PMF.bind_bind, PMF.pure_bind, runProbabilisticOracle_pure, PMF.map_bind,
     PMF.pure_map]
   rfl
@@ -281,7 +339,7 @@ private theorem encKey_oracle (u : PUnit) (s : Option (Fin 2)) (m : Fin 2) :
     (enc ◦ key).oracle (u, s) m = PMF.pure ((m + s.getD 0 : Fin 2), u, s) := by
   rw [Package.oracle_comp]
   simp only [Package.stateless]
-  rw [Package.runProbabilisticOracle_freeMMap, runProbabilisticOracle_queryThen, key_oracle_get]
+  rw [runProbabilisticOracle_map, runProbabilisticOracle_queryThen, key_oracle_get]
   simp only [PMF.pure_bind, runProbabilisticOracle_pure, PMF.pure_map]
   rfl
 
@@ -325,8 +383,8 @@ private theorem otpInterchanged_oracle_gen (u : PUnit × PUnit) (t : Option (Fin
       (uniformOfFintype (Fin 2)).bind fun k => PMF.pure ((0 : Fin 2), u, (some k, t)) := by
   rw [Package.oracle_comp, parSum_code_inl]
   simp only [Package.stateless]
-  rw [Package.simulate_map, simulate_queryThen_pure', Package.runProbabilisticOracle_freeMMap,
-    Package.runProbabilisticOracle_freeMMap, runProbabilisticOracle_queryThen,
+  rw [simulate_map, simulate_queryThen_pure', runProbabilisticOracle_map,
+    runProbabilisticOracle_map, runProbabilisticOracle_queryThen,
     Package.oracle_par_inl, key_oracle_gen]
   simp only [PMF.map_bind, PMF.bind_bind, PMF.pure_bind, PMF.pure_map, runProbabilisticOracle_pure]
   rfl
@@ -336,8 +394,8 @@ private theorem otpInterchanged_oracle_enc (u : PUnit × PUnit) (s t : Option (F
       PMF.pure ((m + t.getD 0 : Fin 2), u, (s, t)) := by
   rw [Package.oracle_comp, parSum_code_inr]
   simp only [Package.stateless]
-  rw [Package.simulate_map, Package.runProbabilisticOracle_freeMMap,
-    Package.runProbabilisticOracle_freeMMap, simulate_queryThen', runProbabilisticOracle_bind,
+  rw [simulate_map, runProbabilisticOracle_map,
+    runProbabilisticOracle_map, simulate_queryThen', runProbabilisticOracle_bind,
     runProbabilisticOracle_queryThen, Package.oracle_par_inr, key_oracle_get]
   simp only [PMF.pure_bind, PMF.pure_map, runProbabilisticOracle_pure, simulate_pure']
   rfl
