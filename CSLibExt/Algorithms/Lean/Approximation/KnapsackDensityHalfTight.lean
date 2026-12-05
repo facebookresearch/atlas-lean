@@ -69,7 +69,7 @@ theorem totalValue_le_of_value_eq_weight (items : List Item)
 density $1$. -/
 def tightItems (n : Nat) : List Item := [⟨n + 1, n + 1⟩, ⟨n, n⟩, ⟨n, n⟩]
 
-/-- **Positive weights of the tight family.** -/
+/-- For `n ≥ 1`, every item in `tightItems n` has strictly positive weight. -/
 theorem tightItems_pos {n : Nat} (hn : 1 ≤ n) : ∀ x ∈ tightItems n, 0 < x.weight := by
   simp only [tightItems, List.mem_cons, List.not_mem_nil, or_false]
   rintro x (rfl | rfl | rfl) <;> simp <;> omega
