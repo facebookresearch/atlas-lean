@@ -5,6 +5,7 @@
 - [Number of terms in a residue class](residue-count.md)
 - [Uniform distribution of a sequence modulo m](is-uniformly-distributed-mod.md)
 - [Regular recurrences modulo p](is-regular-mod.md)
+- [Irregularity in `ZMod`](not-is-regular-mod-iff-cast-det-eq-zero.md)
 - [Period length of a constant sequence](recurrence-period-mod-const.md)
 - [Restricted period of a constant sequence](recurrence-restricted-period-mod-const.md)
 - [Uniform distribution of subsequences of recurrences](uniformly-distributed-subsequence-residu.md)

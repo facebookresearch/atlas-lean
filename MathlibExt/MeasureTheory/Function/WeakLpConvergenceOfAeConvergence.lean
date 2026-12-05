@@ -116,38 +116,32 @@ theorem tendsto_integral_mul_of_ae_tendsto_of_eLpNorm_bounded
                 (hfnLp n).aestronglyMeasurable.restrict hg.aestronglyMeasurable.restrict
                 (.of_forall fun x => by rw [nnNorm_mul, one_mul]))
       _ ≤ M * eLpNorm g q (μ.restrict s) := mul_le_mul' hfns le_rfl
-  have hcut (ε : ENNReal) (hε : 0 < ε) : ∃ δ > 0, M * δ ≤ ε := by
-    let C := M + 1
-    have hCfin : C ≠ ⊤ := ENNReal.add_ne_top.mpr ⟨hM.ne, ENNReal.one_ne_top⟩
-    have hC0 : C ≠ 0 := by simp [C]
-    have hMC : M ≤ C := by
-      change M ≤ M + 1
-      simpa only [add_zero] using add_le_add_right (show (0 : ENNReal) ≤ 1 from bot_le) M
-    refine ⟨ε / C, ENNReal.div_pos hε.ne' hCfin, ?_⟩
+  -- Given the common finite Lᵖ bound `M` and `ε > 0`, one `δ > 0` works for every `n` and every
+  -- measurable `s`: if the indicator of `g` on `s` has Lᑫ norm at most `δ`, then the restricted
+  -- L¹ norm of the product `F n` on `s` is at most `ε`.
+  have hprodSmallOnSet (ε : ENNReal) (hε : 0 < ε) : ∃ δ > 0, ∀ (n : ℕ) (s : Set ℝ),
+      MeasurableSet s → eLpNorm (s.indicator g) q μ ≤ δ → eLpNorm (F n) 1 (μ.restrict s) ≤ ε := by
+    obtain ⟨δ, hδ, hscale⟩ := ENNReal.exists_nnreal_pos_mul_lt hM.ne hε.ne'
+    rw [mul_comm] at hscale
+    refine ⟨(δ : ENNReal), ENNReal.coe_pos.2 hδ, fun n s hs hgs => ?_⟩
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet] at hgs
     calc
-      M * (ε / C) ≤ C * (ε / C) := mul_le_mul' hMC le_rfl
-      _ = ε := by
-        rw [div_eq_mul_inv, mul_left_comm C ε, ENNReal.mul_inv_cancel hC0 hCfin, mul_one]
+      eLpNorm (F n) 1 (μ.restrict s) ≤ M * (δ : ENNReal) :=
+        (hprod n s).trans (mul_le_mul' le_rfl hgs)
+      _ ≤ ε := hscale.le
   have hUI : UnifIntegrable F 1 μ := by
     refine unifIntegrable_iff'.mpr fun ε hε => ?_
-    obtain ⟨δ, hδ, hscale⟩ := hcut ε hε
-    obtain ⟨η, hη, hsmall⟩ := hg.eLpNorm_indicator_le hq_one hq_fin hδ
-    refine ⟨η, hη, fun n s hs hμs => ?_⟩
-    have hgs : eLpNorm g q (μ.restrict s) ≤ δ := by
-      rw [← eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet]
-      exact hsmall s hs.nullMeasurableSet hμs
-    exact (hprod n s).trans ((mul_le_mul' le_rfl hgs).trans hscale)
+    obtain ⟨δ, hδ, hFsmall⟩ := hprodSmallOnSet ε hε
+    obtain ⟨η, hη, hgsmall⟩ := hg.eLpNorm_indicator_le hq_one hq_fin hδ
+    exact ⟨η, hη, fun n s hs hμs => hFsmall n s hs (hgsmall s hs.nullMeasurableSet hμs)⟩
   -- On the whole line the products must also be small outside a common finite-measure set.
   have hUT : UnifTight F 1 μ := by
     intro ε hε
-    obtain ⟨δ, hδ, hscale⟩ := hcut ε hε
+    obtain ⟨δ, hδ, hFsmall⟩ := hprodSmallOnSet ε hε
     obtain ⟨s, hs, hμs, htail⟩ := hg.exists_eLpNorm_indicator_compl_lt hq_fin hδ.ne'
     refine ⟨s, hμs.ne, fun n => ?_⟩
-    have hgs : eLpNorm g q (μ.restrict sᶜ) ≤ δ := by
-      rw [← eLpNorm_indicator_eq_eLpNorm_restrict hs.compl.nullMeasurableSet]
-      exact htail.le
     rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.compl.nullMeasurableSet]
-    exact (hprod n sᶜ).trans ((mul_le_mul' le_rfl hgs).trans hscale)
+    exact hFsmall n sᶜ hs.compl htail.le
   have hlim : ∀ᵐ x ∂μ, Tendsto (fun n => F n x) atTop (𝓝 (G x)) := by
     filter_upwards [hae] with x hx
     exact hx.mul_const (g x)
