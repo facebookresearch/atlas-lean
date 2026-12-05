@@ -13,4 +13,10 @@ Physical quantities and their dimensions in the International System of Quantiti
 - [Noise and phase-sensitive detection](noise-and-phase-sensitive-detection/README.md)
 - [Radiation counting and detector response](radiation-counting-and-detector-response/README.md)
 - [Spectral and diffraction observables](spectral-and-diffraction-observables/README.md)
+- [Occupational hygiene: measuring a worker's shift](occupational-hygiene/README.md)
 - [Colorimetry](colorimetry/README.md)
+- [Radiation metrology](radiation-metrology/README.md)
+
+## Reading guide
+
+- [Biomedical measurement: what does a sampled trace identify?](biomedical-measurement-reading-guide.md)

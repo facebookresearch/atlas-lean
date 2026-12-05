@@ -27,7 +27,8 @@ Translating a planar pattern preserves its continuous Turán number, and enlargi
 can only increase it. For a single point, both the saturation function and the continuous Turán
 number vanish.
 The volume gained by enlarging the ambient cube bounds the increase in the supremum of volumes
-of open sets avoiding a fixed pattern.
+of open sets avoiding a fixed pattern. For every dimension and every fixed pattern, the
+continuous Turán number is continuous in the side length on $(0, \infty)$.
 
 Two or three copies of a plus sign stacked along the third axis have continuous Turán numbers of
 order $n^{5/2}$ and $n^{8/3}$ in $[0, n]^3$. The upper bounds count pairs (or triples) of heights
@@ -45,7 +46,8 @@ section of an avoiding set to that of the union of two open rectangles attaining
 ## References
 
 * Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, pp. 1–37,
-  Lemmas 2.8 and 2.9 (pp. 7–8), Theorem 4.1 (p. 15), and Theorem 4.2 (pp. 15–16).
+  Lemmas 2.8 and 2.9 (pp. 7–8), Theorems 4.1 and 4.2 (pp. 15–16),
+  Lemmas 5.2 and 5.3 (p. 24), and Proposition 5.4 (p. 25).
   <https://math.colgate.edu/~integers/y1/y1.pdf>
 -/
 
@@ -312,6 +314,27 @@ public def ContainsPatternD {d : ℕ} (S P : Set (Fin d → ℝ)) : Prop :=
     (∀ i, ∀ p ∈ P, ∀ q ∈ P, q i < p i → p i - q i ≤ f i (p i) - f i (q i)) ∧
     ∀ p ∈ P, (fun i => f i (p i)) ∈ S
 
+/-- **Higher-dimensional containment via monotone coordinate displacements.** A set `S` in
+`Fin d → ℝ` contains a pattern `P` when coordinate maps send `P` into `S` without decreasing
+coordinate gaps, equivalently when their displacements are nondecreasing on the coordinate
+projections of `P`. -/
+public theorem containsPatternD_iff_monotoneOn {d : ℕ} {S P : Set (Fin d → ℝ)} :
+    ContainsPatternD S P ↔
+      ∃ f : Fin d → ℝ → ℝ, (∀ i, MonotoneOn (fun x => f i x - x) ((fun p => p i) '' P)) ∧
+        Set.MapsTo (fun p i => f i (p i)) P S := by
+  constructor
+  · rintro ⟨f, hgap, hS⟩
+    refine ⟨f, ?_, fun p hp => hS p hp⟩
+    rintro i _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
+    rcases hpq.lt_or_eq with hlt | heq
+    · linarith [hgap i q hq p hp hlt]
+    · rw [heq]
+  · rintro ⟨f, hf, hS⟩
+    refine ⟨f, ?_, fun p hp => hS hp⟩
+    intro i p hp q hq hqp
+    linarith [hf i (Set.mem_image_of_mem (fun z => z i) hq)
+      (Set.mem_image_of_mem (fun z => z i) hp) hqp.le]
+
 /-- **Every set in $\mathbb{R}^d$ contains the empty pattern.** For every natural number $d$ and
 every set $S \subseteq \mathbb{R}^d$, $S$ contains the empty set $\emptyset \subseteq \mathbb{R}^d$
 in the sense of containment of point sets in $\mathbb{R}^d$.
@@ -365,6 +388,21 @@ public theorem volumeReal_le_opxD {d : ℕ} {n : ℝ} {S P : Set (Fin d → ℝ)
   rintro _ ⟨T, ⟨_, hT, _⟩, rfl⟩
   exact measureReal_mono hT isCompact_Icc.measure_ne_top
 
+/-- **Upper bounds on the higher-dimensional continuous Turán number.** For an ambient cube of
+side length `n`, a pattern `P` in `Fin d → ℝ`, and a nonnegative bound `a`, `opxD d n P ≤ a`
+exactly when all open subsets of the cube avoiding `P` have volume at most `a`. -/
+public theorem opxD_le_iff {d : ℕ} {n a : ℝ} {P : Set (Fin d → ℝ)} (ha : 0 ≤ a) :
+    opxD d n P ≤ a ↔
+      ∀ ⦃S : Set (Fin d → ℝ)⦄, IsOpen S → S ⊆ Icc 0 (fun _ => n) →
+        (¬ ContainsPatternD S P) → volume.real S ≤ a := by
+  constructor
+  · intro h S hS hSn hP
+    exact (volumeReal_le_opxD hS hSn hP).trans h
+  · intro h
+    apply Real.sSup_le _ ha
+    rintro _ ⟨S, ⟨hS, hSn, hP⟩, rfl⟩
+    exact h hS hSn hP
+
 /-- **Higher-dimensional continuous Turán numbers are monotone under containment.** Let
 $P, Q \subseteq \mathbb{R}^d$. If $Q$ contains $P$, then
 $\mathrm{opx}(n, P, d) \le \mathrm{opx}(n, Q, d)$ for every real number $n$.
@@ -385,6 +423,85 @@ public theorem opxD_mono_of_containsPatternD {d : ℕ} (n : ℝ) {P Q : Set (Fin
   have hlt' := sub_pos.mp ((sub_pos.mpr hlt).trans_le hgap)
   exact hgap.trans (hg i _ (hfQ p hp) _ (hfQ q hq) hlt')
 
+/-- **Higher-dimensional continuous Turán numbers are monotone in the side length.** For every
+set $P \subseteq \mathbb{R}^d$ and all real numbers $m \le n$,
+$\mathrm{opx}(m, P, d) \le \mathrm{opx}(n, P, d)$.
+
+The source defines $\mathrm{opx}(n, P, d)$ only for positive side lengths $n$; under the definition
+used here, the inequality also holds when either side length is nonpositive.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.2
+(`integers-2024-A1-lem-5-2`). -/
+public theorem opxD_mono_left {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ} (hmn : m ≤ n) :
+    opxD d m P ≤ opxD d n P := by
+  have hboxes : Icc (0 : Fin d → ℝ) (fun _ => m) ⊆ Icc 0 (fun _ => n) :=
+    Icc_subset_Icc_right (fun _ => hmn)
+  apply Real.sSup_le _ (opxD_nonneg d n P)
+  rintro _ ⟨S, ⟨hS, hSm, hfree⟩, rfl⟩
+  refine le_csSup ?_ ⟨S, ⟨hS, hSm.trans hboxes, hfree⟩, rfl⟩
+  refine ⟨volume.real (Icc (0 : Fin d → ℝ) (fun _ => n)), ?_⟩
+  rintro _ ⟨T, ⟨_, hTn, _⟩, rfl⟩
+  exact measureReal_mono hTn isCompact_Icc.measure_ne_top
+
+-- Truncating a competitor to the open inner cube loses at most the shell volume.
+private theorem opxD_bounds {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ}
+    (hm : 0 < m) (hmn : m ≤ n) :
+    opxD d m P ≤ opxD d n P ∧ opxD d n P ≤ opxD d m P + (n ^ d - m ^ d) := by
+  have hboxes : Icc (0 : Fin d → ℝ) (fun _ => m) ⊆ Icc 0 (fun _ => n) :=
+    Icc_subset_Icc_right (fun _ => hmn)
+  refine ⟨opxD_mono_left P hmn, ?_⟩
+  -- Cutting an open competitor down to the open inner cube preserves pattern avoidance.
+  -- The discarded part lies in the shell between the two cubes.
+  let U := univ.pi fun _ : Fin d => Ioo 0 m
+  let B := Icc (0 : Fin d → ℝ) (fun _ => n)
+  have hU : IsOpen U := isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo
+  have hUn : U ⊆ Icc (0 : Fin d → ℝ) (fun _ => m) := fun x hx =>
+    ⟨fun i => (hx i (mem_univ i)).1.le, fun i => (hx i (mem_univ i)).2.le⟩
+  have hB : volume B ≠ ⊤ := isCompact_Icc.measure_ne_top
+  have hUV : volume.real U = m ^ d := by
+    simpa [U, Measure.real] using
+      (Real.volume_pi_Ioo_toReal (a := fun _ : Fin d => 0) (b := fun _ => m) (fun _ => hm.le))
+  have hBV : volume.real B = n ^ d := by
+    simpa [B, Measure.real] using
+      (Real.volume_Icc_pi_toReal (a := (0 : Fin d → ℝ)) (b := fun _ => n)
+        (fun _ => hm.le.trans hmn))
+  have hshell : volume.real (B \ U) = n ^ d - m ^ d := by
+    rw [measureReal_sdiff (hUn.trans hboxes) hU.measurableSet hB, hUV, hBV]
+  have hbound : opxD d n P ≤ opxD d m P + volume.real (B \ U) := by
+    apply (opxD_le_iff (add_nonneg (opxD_nonneg ..) measureReal_nonneg)).2
+    intro S hS hSB hP
+    have hinner : volume.real (S ∩ U) ≤ opxD d m P := by
+      apply volumeReal_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
+      rintro ⟨f, hf, himg⟩
+      exact hP ⟨f, hf, fun p hp => (himg p hp).1⟩
+    have houter : volume.real (S \ U) ≤ volume.real (B \ U) :=
+      measureReal_mono (sdiff_subset_sdiff_left hSB) (measure_ne_top_of_subset sdiff_subset hB)
+    exact (measureReal_inter_add_sdiff hU.measurableSet (measure_ne_top_of_subset hSB hB)).ge.trans
+      (add_le_add hinner houter)
+  simpa only [hshell] using hbound
+
+/-- **Continuity of the d-dimensional continuous Turán number.** For every natural number $d$
+and every $P \subseteq \mathbb{R}^d$, the $d$-dimensional continuous Turán number
+$\mathrm{opx}(n, P, d)$ is a continuous function of $n$ on $(0, \infty)$.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Proposition 5.4
+(`integers-2024-A1-prop-5-4`). -/
+public theorem opxD_continuousOn {d : ℕ} (P : Set (Fin d → ℝ)) :
+    ContinuousOn (fun n => opxD d n P) (Set.Ioi 0) := by
+  have hdist (m n : ℝ) (hm : 0 < m) (hn : 0 < n) :
+      dist (opxD d m P) (opxD d n P) ≤ dist (m ^ d) (n ^ d) := by
+    wlog hmn : m ≤ n generalizing m n
+    · rw [dist_comm (opxD d m P), dist_comm (m ^ d)]
+      exact this n m hn hm (le_of_not_ge hmn)
+    obtain ⟨hmono, hbound⟩ := opxD_bounds P hm hmn
+    rw [Real.dist_eq, Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr hmono),
+      abs_of_nonpos (sub_nonpos.mpr (pow_le_pow_left₀ hm.le hmn _))]
+    linarith
+  refine Metric.continuousOn_iff.mpr fun n hn ε hε => ?_
+  obtain ⟨δ, hδ, hpow⟩ :=
+    Metric.continuousAt_iff.mp ((continuous_id.pow d).continuousAt (x := n)) ε hε
+  exact ⟨δ, hδ, fun m hm hmn => (hdist m n hm hn).trans_lt (hpow hmn)⟩
+
 /-- **Increment bound for the d-dimensional continuous Turán number.** Let $d \ge 2$ be a
 natural number, let $P \subseteq \mathbb{R}^d$, and let $n, \varepsilon$ be real numbers with
 $n > 0$ and $0 < \varepsilon < n$. Then the $d$-dimensional continuous Turán number
@@ -402,42 +519,8 @@ public theorem opxD_add_lt {d : ℕ} (hd : 2 ≤ d) (P : Set (Fin d → ℝ)) {n
     opxD d n P ≤ opxD d (n + ε) P ∧
       opxD d (n + ε) P < opxD d n P + d * (2 * n) ^ (d - 1) * ε := by
   have hnm : n ≤ n + ε := le_add_of_nonneg_right hε.le
-  have hboxes : Icc (0 : Fin d → ℝ) (fun _ => n) ⊆ Icc 0 (fun _ => n + ε) :=
-    Icc_subset_Icc_right (fun _ => hnm)
-  constructor
-  · apply Real.sSup_le _ (opxD_nonneg ..)
-    rintro _ ⟨S, ⟨hS, hSn, hP⟩, rfl⟩
-    exact volumeReal_le_opxD hS (hSn.trans hboxes) hP
-  -- Cutting an open competitor down to the open inner cube preserves pattern avoidance.
-  -- The discarded part lies in the shell between the two cubes.
-  let U := univ.pi fun _ : Fin d => Ioo 0 n
-  let B := Icc (0 : Fin d → ℝ) (fun _ => n + ε)
-  have hU : IsOpen U := isOpen_set_pi finite_univ fun _ _ => isOpen_Ioo
-  have hUn : U ⊆ Icc (0 : Fin d → ℝ) (fun _ => n) := fun x hx =>
-    ⟨fun i => (hx i (mem_univ i)).1.le, fun i => (hx i (mem_univ i)).2.le⟩
-  have hB : volume B ≠ ⊤ := isCompact_Icc.measure_ne_top
-  have hUV : volume.real U = n ^ d := by
-    simpa [U, Measure.real] using
-      (Real.volume_pi_Ioo_toReal (a := fun _ : Fin d => 0) (b := fun _ => n) (fun _ => hn.le))
-  have hBV : volume.real B = (n + ε) ^ d := by
-    simpa [B, Measure.real] using
-      (Real.volume_Icc_pi_toReal (a := (0 : Fin d → ℝ)) (b := fun _ => n + ε)
-        (fun _ => hn.le.trans hnm))
-  have hshell : volume.real (B \ U) = (n + ε) ^ d - n ^ d := by
-    rw [measureReal_sdiff (hUn.trans hboxes) hU.measurableSet hB, hUV, hBV]
-  have hbound : opxD d (n + ε) P ≤ opxD d n P + volume.real (B \ U) := by
-    apply Real.sSup_le _ (add_nonneg (opxD_nonneg ..) measureReal_nonneg)
-    rintro _ ⟨S, ⟨hS, hSB, hP⟩, rfl⟩
-    have hinner : volume.real (S ∩ U) ≤ opxD d n P := by
-      apply volumeReal_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
-      rintro ⟨f, hf, himg⟩
-      exact hP ⟨f, hf, fun p hp => (himg p hp).1⟩
-    have houter : volume.real (S \ U) ≤ volume.real (B \ U) :=
-      measureReal_mono (sdiff_subset_sdiff_left hSB) (measure_ne_top_of_subset sdiff_subset hB)
-    exact (measureReal_inter_add_sdiff hU.measurableSet (measure_ne_top_of_subset hSB hB)).ge.trans
-      (add_le_add hinner houter)
-  rw [hshell] at hbound
-  apply hbound.trans_lt (add_lt_add_right ?_ _)
+  obtain ⟨hmono, hbound⟩ := opxD_bounds P hn hnm
+  refine ⟨hmono, hbound.trans_lt (add_lt_add_right ?_ _)⟩
   have hpow := (le_abs_self _).trans (abs_pow_sub_pow_le (n + ε) n d)
   rw [add_sub_cancel_left, abs_of_pos hε, abs_of_pos (add_pos hn hε), abs_of_pos hn,
     max_eq_left hnm] at hpow
