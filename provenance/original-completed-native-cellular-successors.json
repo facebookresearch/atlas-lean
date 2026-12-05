@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularAttachmentRootChange.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CompletedComparisonContinuity.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CompletedComparisonStepTransport.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CompletedNativeStageAttachment.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/FixedLabelAttachmentComplement.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/FixedLabelAttachmentFrontBlock.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/NativeAttachCellsCompletedComparison.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/CompletedComparisonOrderTransportClient.lean",
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/CompletedNativeStageAttachmentClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19742",
+  "source_credit": "Original Formal-Math model-category formalization contributors. Existing attribution and copyright retained.",
+  "adaptation": "Receive the original completed-successor transports and complementary cellular attachments in the Atlas module system and pinned Mathlib. These paths are absent from the official Formal-Math sync pin.",
+  "proof_scope": "Literal completed successor arrow, native complementary occurrence embedding and original cell maps, plus the full strict-prefix colimit for the same completed diagram. Not a whole subcomplex front.",
+  "validation": "Seven production modules and two importing clients checked with pinned Lean 4.36. Fifteen standard-only declaration axiom readbacks."
+}
