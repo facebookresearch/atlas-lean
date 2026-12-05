@@ -24,6 +24,7 @@ parent problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoMachineOpenShopReleaseDatesDefs
 
@@ -50,7 +51,7 @@ It is OPEN-SHOP SCHEDULING ([SS14], `OpenShopSchedulingWanted`) with `m = 2` pro
 deadline `D` read as the makespan bound `K` (every task ends by `D` iff the makespan is at most
 `D`), and release dates added. The instance type and its well-formedness (`m = 2`, two tasks per
 job, one release date per job; all data, `K` included, may be `0`) are those of the flow shop
-`F2|r_j|C_max` (`TwoMachineFlowShopReleaseDatesWanted`), which pairs the [SS14]/[SS15] instance
+`F2|r_j|C_max` (`TwoMachineFlowShopReleaseDatesDefs`), which pairs the [SS14]/[SS15] instance
 `(m, task lengths per job, D)` with the list of release dates. The schedule conditions are that
 module's, with its processor-order condition replaced by the open-shop condition: every task
 ends by `D`, two tasks on one processor do not overlap, the two tasks of a job do not overlap
@@ -63,19 +64,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **OPEN SHOP O2|r_i|Cmax is NP-complete.** Source: Lawler, Lenstra, and Rinnooy Kan (1981;
-erratum 1982); Brucker and Knust's classification (`O2|r_i|C_max`, strongly NP-hard). -/
-public theorem_wanted twoMachineOpenShopReleaseDates_npComplete :
-    twoMachineOpenShopReleaseDatesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineOpenShopReleaseDatesDec
+/-- **OPEN SHOP O2|r_i|Cmax belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted twoMachineOpenShopReleaseDates_mem_NP :
+    twoMachineOpenShopReleaseDatesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP O2|r_i|Cmax.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Lawler, Lenstra, and Rinnooy Kan (1981; erratum 1982);
+Brucker and Knust's classification (`O2|r_i|C_max`, strongly NP-hard). -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineOpenShopReleaseDates :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineOpenShopReleaseDatesDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopReleaseDates

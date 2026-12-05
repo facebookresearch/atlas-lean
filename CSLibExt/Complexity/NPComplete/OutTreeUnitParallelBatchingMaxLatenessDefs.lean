@@ -6,8 +6,62 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessDefs
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopOutTreeMaxLatenessDefs
+
+/-!
 # PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.OutTreeUnitParallelBatchingMaxLatenessWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: `n` jobs, each with unit processing time `p_i = 1` and a due date `d_i ∈ ℤ`, to be
+processed in batches on a single machine; a batch capacity `b ∈ ℤ⁺` with `b < n`; a precedence
+relation on the jobs that is an out-tree (out-forest: every job has at most one immediate
+predecessor), where `i` preceding `j` means that `j` cannot start before `i` is completed; and a
+bound `K ∈ ℤ`. QUESTION: is there a feasible schedule whose maximum lateness `max_i (C_i - d_i)`
+is at most `K`, where `C_i` is the completion time of job `i`?
+
+Parallel batching (Brucker et al. 1998; Brucker and Knust): the jobs are processed on a single
+machine in batches of at most `b` jobs, one batch after another; all jobs of a batch start and
+complete at the same time, and the processing time of a batch is the largest processing time of
+its jobs, here `1`. A schedule is given by the start time `σ(t)` of the batch of each job `t`: the
+jobs with the same start time form one batch, which occupies `[σ(t), σ(t) + 1)`, so batches with
+different integral start times do not overlap, and a batch holds at most `b` jobs; `C_t =
+σ(t) + 1`. For a fixed sequence of batches the earliest start times are integral and no later
+than any other start times, so integral start times lose no generality (the same schedule model
+as `ChainsUnitParallelBatchingLateJobsWanted`). The bounded case `b < n` is part of the instance
+class.
+
+With unit processing times such a schedule is exactly a schedule of the unit jobs on `b`
+identical parallel machines, so the problem is `P|outtree;p_i=1|L_max` with `m = b < n`; Brucker
+and Knust list it as minimal NP-hard in the strong sense on that basis ("Parallel machine
+problem"). Brucker, Garey and Johnson prove `P|outtree;p_i=1|L_max` NP-complete (their abstract:
+for equal-length tasks on `m` identical processors under out-tree precedence constraints,
+minimizing the maximum lateness "is NP-complete"); `L_max ≤ K` holds iff every job meets the
+deadline `d_i + K`, the form stated in `SchedulingWithIndividualDeadlinesOutTreeWanted`. The
+restriction `m < n` keeps the hardness: when `m ≥ n`, starting every job as early as the
+precedence constraints allow is feasible and minimizes every completion time at once.
+
+The jobs are `Fin n`, one per listed due date; the precedence relation is given by a list of arcs,
+which must name jobs and form an acyclic digraph (`Prec` and `PrecWellFormed` of
+`UnitFlowShopPrecedenceMakespanDefs`), job `i` preceding job `k` when `k` is reachable from `i`
+along arcs; the out-tree condition uses `ImmediatePredecessor` of
+`MultiprocessorTaskFlowShopTreeLatenessDefs` on the same arcs. Due dates and the bound are
+integers, each encoded as a pair `(a, b)` standing for `a - b` (`toInt` of
+`UnitFlowShopOutTreeMaxLatenessDefs`). Membership in NP: the batch start times are a
+certificate; removing a time slot in which no batch runs keeps every constraint and increases no
+completion time, so some optimal schedule has all start times below `n`. Binary encoding of all
+numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, M. R. Garey and D. S. Johnson, "Scheduling equal-length tasks under treelike
@@ -20,12 +74,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, class "Pa
 problems" (`1|outtree;p_i=1;p-batch;b<n|L_max`, minimal NP-hard in the strong sense, by
 reduction from the parallel machine problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessDefs
-public import CSLibExt.Complexity.NPComplete.UnitFlowShopOutTreeMaxLatenessDefs
 
 @[expose] public section
 

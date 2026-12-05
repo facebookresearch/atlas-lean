@@ -22,6 +22,7 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespanDefs
 
@@ -51,7 +52,7 @@ The MPT flow shop, its stage machine sets, unit-time schedules and job precedenc
 `MultiprocessorTaskFlowShopPrecedenceMakespanWanted` (`FMPT|prec; p_ij = 1|C_max`), and the tree
 condition `IsTreePrecedence` (an intree or an outtree, checked on the immediate predecessors of
 the precedence relation, so forests are included and arcs implied by transitivity may be listed
-or omitted) is that of `MultiprocessorTaskFlowShopTreeLatenessWanted`
+or omitted) is that of `MultiprocessorTaskFlowShopTreeLatenessDefs`
 (`FMPT|tree; p_ij = 1|L_max`); all are reused here. The release dates bound the start of every
 operation of the job (equivalently of its first operation, by the stage order). Binary encoding
 of all numbers.
@@ -64,19 +65,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`FMPT|tree; r_i; p_ij = 1|C_max` is NP-complete.** Source: Brucker and Knust (1999);
-Brucker and Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskFlowShopTreeReleaseMakespan_npComplete :
-    multiprocessorTaskFlowShopTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskFlowShopTreeReleaseMakespanDec
+/-- **`FMPT|tree; r_i; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskFlowShopTreeReleaseMakespan_mem_NP :
+    multiprocessorTaskFlowShopTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `FMPT|tree; r_i; p_ij = 1|C_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust, *Complexity
+results for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskFlowShopTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskFlowShopTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespan

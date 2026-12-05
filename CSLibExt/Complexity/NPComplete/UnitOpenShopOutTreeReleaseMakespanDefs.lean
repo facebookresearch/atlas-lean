@@ -6,8 +6,49 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopOutTreeMaxLatenessDefs
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
+
+/-!
 # OPEN SHOP O|p_ij=1;outtree;r_i|Cmax: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.UnitOpenShopOutTreeReleaseMakespanWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a number `m ≥ 1` of machines `M_1, …, M_m` in an open shop, `n` jobs, each job `j`
+consisting of `m` operations `O_j1, …, O_jm` with processing times `p_jk = 1`, where `O_jk` is
+processed on `M_k` and the operations of a job may be processed in any order, but no two of them
+at the same time; an out-tree precedence relation on the jobs (out-forest: each job has at most
+one immediate predecessor; if `i` precedes `j`, then no operation of `j` starts before every
+operation of `i` is completed); a release date `r_j ∈ ℕ` for each job `j` (no operation of `j`
+starts before `r_j`); and a bound `K`. Each machine processes at most one operation at a time.
+QUESTION: is there a schedule whose makespan `max_j C_j` is at most `K`, where `C_j` is the
+completion time of job `j` (of its last operation)?
+
+Each job is listed with its processing times `(p_j1, …, p_jm)`, all equal to `1`, and its
+release date; jobs are `Fin n` for `n` listed jobs and the precedence relation is given by its
+arcs `(i, j)`. Well-formedness is that of the unit-time flow shop with out-tree precedence
+(`UnitFlowShopOutTreeMaxLatenessDefs`: `m ≥ 1`, `m` unit operations per job, acyclic arcs
+naming jobs, each job with at most one immediate predecessor), applied to the jobs with their
+release dates set aside (that well-formedness reads neither the due dates of its own instances
+nor its bound), together with a nonempty job list (the makespan `max_j C_j` is a maximum over
+the jobs). The schedule is the open-shop schedule `IsUnitOpenShopSchedule` of
+`UnitOpenShopOutTreeMaxLatenessDefs` (integer start times `σ k j` of operation `O_jk`; with
+unit lengths and integer data, rounding start times down keeps every constraint). Numbers use
+the binary encoding.
+
+Brucker and Knust classify the problem as NP-hard in the strong sense, crediting Timkovsky.
+Membership in NP is the certificate argument: the `n · m` start times of a schedule, each below
+`K`, are checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, classification tables
@@ -17,12 +58,6 @@ V. G. Timkovsky, "Identical parallel machines vs. unit-time shops and preemption
 scheduling complexity", European Journal of Operational Research 149(2) (2003), 355-376,
 doi:10.1016/S0377-2217(02)00767-1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UnitFlowShopOutTreeMaxLatenessDefs
-public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
 
 @[expose] public section
 

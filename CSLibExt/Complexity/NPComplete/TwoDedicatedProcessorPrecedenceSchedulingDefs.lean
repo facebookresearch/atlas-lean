@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs
+
+/-!
 # PRECEDENCE CONSTRAINED SCHEDULING on 2 dedicated processors: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoDedicatedProcessorPrecedenceSchedulingWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`ForestDedicatedProcessorPrecedenceSchedulingDefs` builds on them.
+
+INSTANCE: a set `T` of tasks, each having length `l(t) = 1`, `m = 2` processors, a partial order
+`<` on `T`, a deadline `D ∈ ℤ⁺`, and for each task `t ∈ T` a specified processor `p(t)`.
+QUESTION: is there an `m`-processor schedule `σ` for `T` that meets the overall deadline `D`,
+obeys the precedence constraints, i.e., `t < t'` implies `σ(t') ≥ σ(t) + l(t) = σ(t) + 1`, and
+executes each task `t` only on its processor `p(t)`?
+
+This is PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingDefs`) with
+dedicated processors, the variant of the entry's comment, for `m = 2` and `<` arbitrary. The
+instance extends the parent's (task lengths, `m`, the pairs `(t, t')` with `t < t'`, `D`) by the
+list of the processors `p(t) ∈ {0, …, m - 1}` of the tasks, one per task. The parent's
+well-formedness (unit lengths, `m > 0`, the pairs name tasks and form a strict partial order,
+`D > 0`), its tasks, lengths, precedence relation and the set `running` of tasks running at a
+time are reused. A task executed only on `p(t)` occupies that processor during
+`[σ(t), σ(t) + l(t))`, and a processor executes one task at a time, so two different tasks with
+the same processor run in disjoint intervals; this implies the parent's bound of `m` tasks
+running at a time, which is kept as stated there. `DedicatedWellFormed` and
+`DedicatedProcessorsFeasible` state the problem for any `m`; `WellFormed` fixes `m = 2`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +52,6 @@ forest, but can be solved in polynomial time for `m` arbitrary if `<` is a 'cycl
 Computer Science Department, Washington State University (1976) (not available to this
 formalization).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs
 
 @[expose] public section
 

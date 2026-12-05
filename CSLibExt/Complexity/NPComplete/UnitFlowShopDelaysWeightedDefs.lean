@@ -6,9 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# F2|p_ij=1;t_j|Σw_jC_j (two-machine unit-time flow shop with transportation delays, total weighted
-completion time): definitions
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+
+/-!
+# `F2|p_ij=1;t_j|Σw_jC_j`: definitions
+
+Two-machine unit-time flow shop with transportation delays, total weighted completion time.
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnitFlowShopDelaysWeightedWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`. `UnitOpenShopDelaysWeightedDefs` builds on
+them.
+
+INSTANCE: two machines `M₁, M₂` in a flow shop and jobs `j`, each consisting of an operation on
+`M₁` followed by an operation on `M₂`, every operation of unit length (`pᵢⱼ = 1`), each machine
+processing at most one operation at a time; a transportation delay `tⱼ ∈ ℤ₀⁺` per job: the
+operation on `M₂` cannot start before `tⱼ` time units have elapsed after the operation on `M₁`
+is completed (delays use no machine, and any number of jobs may be in transit at once); a weight
+`wⱼ ∈ ℤ₀⁺` per job; and a bound `K`.
+QUESTION: is there a feasible schedule with total weighted completion time `Σⱼ wⱼ Cⱼ ≤ K`, where
+`Cⱼ` is the completion time of job `j` (of its operation on `M₂`)?
+
+A schedule is given by integer start times `s₁ⱼ` on `M₁` and `s₂ⱼ` on `M₂`; unit operations on
+one machine do not overlap (`s j + 1 ≤ s k` or `s k + 1 ≤ s j` for distinct jobs `j, k`), the
+delay condition is `s₁ⱼ + 1 + tⱼ ≤ s₂ⱼ`, and `Cⱼ = s₂ⱼ + 1`. Every decoded instance is well
+formed. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, T. C. E. Cheng, S. Knust and N. V. Shakhlevich, "Complexity results for flow-shop
@@ -17,11 +47,6 @@ and open-shop scheduling problems with transportation delays", Annals of Operati
 S. Knust, "Complexity results for scheduling problems", table "Flow-shop problems with
 transportation delays" (minimal NP-hard `F2|p_ij=1;t_i|Σw_iC_i`, Brucker et al. 2004).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 

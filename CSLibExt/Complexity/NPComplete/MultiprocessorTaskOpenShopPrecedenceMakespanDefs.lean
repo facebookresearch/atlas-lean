@@ -6,8 +6,64 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Order.Interval.Finset.Nat
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanDefs
+
+/-!
 # MPT OPEN SHOP WITH PRECEDENCE AND UNIT TIMES (OMPT|prec; p_ij = 1|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`MultiprocessorTaskOpenShopChainsTardinessDefs`, `MultiprocessorTaskOpenShopReleaseLateJobsDefs`,
+`MultiprocessorTaskOpenShopThreeMachinesDefs`, `MultiprocessorTaskOpenShopTreeLatenessDefs`,
+`MultiprocessorTaskOpenShopTreeReleaseMakespanDefs`,
+`MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessDefs` and
+`MultiprocessorTaskOpenShopTwoMachinesTotalCompletionDefs` build on them.
+
+INSTANCE: machines `M_1, …, M_m`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
+stages and machine sets `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `1, …, n`, each
+consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij = 1`, where `O_ij`
+requires every machine of `μ_j` during its processing and the operations of a job may be
+processed in any order, but no two of them at the same time; a precedence relation `→` on the
+jobs given by an acyclic digraph; and a bound `K`. Operations requiring a common machine cannot
+be processed simultaneously. QUESTION: is there a feasible schedule with makespan
+`max_i C_i ≤ K`, where `C_i` is the completion time of job `i` (that of its last operation)?
+
+The MPT model is Brucker's (*Scheduling Algorithms*, 4th ed., Chapter 11): every task `O_ij` has
+a processing time `p_ij` and a processor set `μ_ij`, all of whose processors it occupies while it
+is processed, and tasks needing a common processor cannot run at the same time. The flow shop
+with MPT (`FMPT`, `MultiprocessorTaskFlowShopPrecedenceMakespanDefs`) gives every job the same
+`r` tasks (stages) with stage-dependent processor sets `μ_ij = μ_j`, processed in stage order;
+in the open shop with MPT (`OMPT`) the tasks of a job may be processed in an arbitrary order.
+Precedence (`prec`, Section 1.3): `i → k` means that job `i` must be completed before job `k`
+starts. The classical open shop `O|p_ij = 1; prec|C_max` is the case `r = m`, `μ_j = {M_j}`;
+Brucker and Knust list `OMPT|prec; p_ij = 1|C_max` as strongly NP-hard with Timkovsky's
+attribution for that classical case (Timkovsky's paper was not available to this formalization).
+
+The instance and its well-formedness are those of the MPT flow shop `FMPT|prec; p_ij = 1|C_max`
+(`MultiprocessorTaskFlowShopPrecedenceMakespanDefs`): the number `m` of machines, the stage
+machine sets (at least one stage, machine indices below `m`, pairwise different sets compared as
+`Finset`s), the jobs, each listed with its processing times `(p_i1, …, p_ir)`, all equal to `1`,
+the arcs `(i, k)` of an acyclic precedence digraph (arcs implied by transitivity may be listed or
+omitted), and `K`; so are the arc relation `Prec` and the completion time `completionTime` (the
+latest completion of a job's operations). Only the schedule differs: operation `(i, s)` gets a
+start time `σ i s` and occupies the half-open interval `[σ i s, σ i s + p_is)` on every machine
+of `μ_s`, with no stage order (`IsMPTOpenShopSchedule`). A machine set may be empty, as
+`μ_j ⊆ {M_1, …, M_m}` allows; operations of such a stage conflict only with the other operations
+of their job. With integer data, integer start times lose no generality. Binary encoding of all
+numbers (the problem is NP-complete in the strong sense). `IsMPTOpenShopSchedule` takes
+arbitrary processing times, and `IsMPTOpenShopPrecedenceSchedule` takes the instance data as
+arguments, so that the other MPT open-shop problems of Brucker and Knust's class can state their
+questions with them.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 4th ed., Springer (2004), Chapter 11 (shop problems with
@@ -20,12 +76,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 tasks", which lists `OMPT|prec; p_ij = 1|C_max` as minimal NP-hard in the strong sense with the
 attribution to Timkovsky (2003).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Interval.Finset.Nat
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

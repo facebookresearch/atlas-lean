@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
+
+/-!
 # FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.F3UnitChainsWeightedCompletionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`O2UnitChainsNoWaitWeightedCompletionDefs`, `O3UnitChainsNoWaitWeightedCompletionDefs` and
+`O3UnitChainsWeightedCompletionDefs` build on them.
+
+There are three machines `M₁, M₂, M₃` in a flow shop and `n` jobs. Each job `i` consists of three
+operations `O_i1, O_i2, O_i3` with unit processing times (`p_ij = 1`); `O_ij` is processed on
+`M_j`, and `O_i,j+1` cannot start before `O_ij` is completed. Each machine processes at most one
+operation at a time. The jobs are subject to precedence constraints forming chains (every job
+has at most one immediate predecessor and at most one immediate successor): if `i` precedes `j`,
+then `j` cannot start before `i` is completed. `C_i` is the completion time of the last operation
+of job `i`. Each job has a weight `w_i`. Given an integer `K`, the question is whether some
+feasible schedule has total weighted completion time `Σw_iC_i ≤ K`.
+
+The chain conditions and the schedule predicate are those of `F3UnitChainsLateJobsDefs`
+(`F3|p_ij=1;chains|ΣU_i`). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. S. Tanaev, Y. N. Sotskov and V. A. Strusevich, *Scheduling Theory. Multi-Stage Systems*,
@@ -18,12 +47,6 @@ without preemption" (University of Osnabrück,
 http://www2.informatik.uni-osnabrueck.de/knust/class/), problem `F3|p_ij=1;chains|Σw_iC_i`,
 credited to Tanaev et al. (1994).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
 
 @[expose] public section
 

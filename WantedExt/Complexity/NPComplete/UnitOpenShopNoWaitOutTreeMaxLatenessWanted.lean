@@ -47,10 +47,10 @@ lateness `max_j (C_j - d_j)` is at most `K`, where `C_j` is the completion time 
 its last operation)?
 
 The instance and its well-formedness are those of the unit-time flow shop with out-tree
-precedence and due dates (`UnitFlowShopOutTreeMaxLatenessWanted`: `m ≥ 1`, each job listed with
+precedence and due dates (`UnitFlowShopOutTreeMaxLatenessDefs`: `m ≥ 1`, each job listed with
 its `m` unit processing times and its due date, acyclic precedence arcs generating an out-tree
 relation, integers as pairs `(a, b)` standing for `a - b`); the schedule is the open-shop
-schedule `IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessWanted` (integer start times
+schedule `IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessDefs` (integer start times
 `σ k j` of operation `O_jk`). A job's `m` unit operations start at distinct integer times, so the
 job waits between none of them exactly when they occupy the `m` consecutive unit slots starting at
 some time `s`: `s ≤ σ k j < s + m` for every machine `k`. Numbers use the binary encoding.

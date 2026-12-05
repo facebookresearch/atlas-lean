@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
+
+/-!
 # MPM FLOW SHOP, OUT-TREE, MAXIMUM LATENESS (FMPM|outtree; p_ij = 1|L_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`MultipurposeOpenShopOutTreeLatenessDefs` builds on them.
+
+INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets
+`μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with processing times `p_ij = 1` and with a due date `d_i ∈ ℤ`; a
+precedence relation `→` on the jobs that is an out-tree (each job has at most one immediate
+predecessor); and a bound `K ∈ ℤ`. QUESTION: is there a feasible schedule in which the maximum
+lateness `max_i (C_i - d_i)` is at most `K`?
+
+The MPM flow-shop model, its schedules and precedence constraints are those of
+`FMPM|prec; p_ij = 1|C_max`
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
+Brucker's model: `StagesWellFormed`, `Prec`, `PrecedenceWellFormed`, `IsPrecedenceSchedule`,
+`completionTime`, reused here). Out-trees follow Brucker (Section 5.2): "intrees (outtrees) which
+are precedence constraints with the property that each `IS(i)` (`IP(i)`) contains at the most
+one job", where `IP(i)` is the set of immediate predecessors of `i`. The precedence relation is
+given by the list of its pairs, required to be a strict partial order; `j` is an immediate
+predecessor of `k` when `j → k` and no job `c` has `j → c → k`. The lateness of job `i` is
+`C_i - d_i` (Brucker, Section 1.5: "`L_i := C_i − d_i` lateness"; `L_max` is the maximum
+lateness). The due dates and the bound are integers, each encoded as a pair of naturals
+`(positive part, negative part)` as in `ZeroOneILPWanted`; `L_max ≤ K` is stated as
+`C_i - d_i ≤ K` for every job `i`; `WellFormed` requires `n ≥ 1`, since a maximum over no jobs
+is undefined. The jobs are `Fin n` for `n` listed due dates. Binary encoding of all numbers (the
+problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007): Sections 1.2, 1.3, 1.5 and 5.2
@@ -21,11 +59,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 machines", which lists `FMPM|outtree; p_ij = 1|L_max` as strongly NP-hard with the attribution
 to Brucker, Garey and Johnson (1977).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

@@ -6,8 +6,47 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysDefs
+
+/-!
 # FLOW SHOP WITH TRANSPORTATION DELAYS F2|p_ij=1;t_i;r_i|ΣC_i: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`RobotFlowShopUnitReleaseTotalCompletionDefs` and `UnitOpenShopTransportationDelaysReleaseTimesDefs`
+build on them.
+
+INSTANCE: `n` jobs, each consisting of two unit-time operations, the first on machine `M₁` and
+the second on machine `M₂`; for each job `j` a release date `r_j ∈ ℤ₀⁺` and a transportation
+delay `t_j ∈ ℤ₀⁺`; a bound `K`. Each machine processes at most one operation at a time; job `j`
+cannot start before `r_j`; the second operation of job `j` cannot start until `t_j` time units
+after the completion of its first operation (the delay uses no machine, and any number of jobs
+can be in transit at once). QUESTION: is there a schedule whose total completion time
+`∑_j C_j` is at most `K`, where `C_j` is the completion time of job `j`'s second operation?
+
+In the three-field notation this is `F2|p_ij=1; t_i; r_i|∑ C_i`. Brucker and Knust's
+classification lists it as minimal strongly NP-hard, citing Brucker, Cheng, Knust and
+Shakhlevich (2004), whose survey of flow-shop and open-shop problems with transportation delays
+derives new complexity results.
+
+A schedule is the one of `UnitFlowShopTransportationDelaysDefs` (`F2|p_ij=1; t_i|C_max`):
+`IsUnitFlowShopSchedule` with the job delays, i.e. each machine runs a one-processor schedule of
+its unit operations and job `j`'s second operation starts at least `t_j` after its first
+completes; here job `j`'s first operation also starts no earlier than `r_j`. Start times are
+natural numbers: with integer data, shifting every operation of a feasible schedule as early as
+its machine order and release dates allow gives an integral schedule with no later completion
+times, so this does not change the answer. The jobs are `Fin n`, one per listed pair
+`(r_j, t_j)`. Binary encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, T. C. E. Cheng, S. Knust and N. V. Shakhlevich, "Complexity results for flow-shop
@@ -17,12 +56,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, online cl
 class `f_tra` (flow-shop problems with transportation delays), Universität Osnabrück (last
 update 2006).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysDefs
 
 @[expose] public section
 

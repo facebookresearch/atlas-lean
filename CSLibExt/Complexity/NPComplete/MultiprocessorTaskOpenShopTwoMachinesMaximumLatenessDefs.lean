@@ -6,8 +6,58 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesMaximumLatenessDefs
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanDefs
+
+/-!
 # MPT OPEN SHOP WITH TWO PROCESSORS, MAXIMUM LATENESS (OMPT2||L_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesMaximumLatenessWanted` use,
+moved here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: two processors `M_1, M_2`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
+stages and processor sets `μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `1, …, n` with
+`n ≥ 1`, each consisting of `r` tasks `O_i1, …, O_ir` with processing times `p_ij ∈ ℤ₀⁺`, where
+`O_ij` requires every processor of `μ_j` during its processing; a due date `d_i ∈ ℤ₀⁺` for each
+job `i`; and a bound `y ∈ ℤ`. Tasks requiring a common processor cannot be processed
+simultaneously, and no two tasks of the same job can be processed simultaneously; the tasks of a
+job may be processed in any order. QUESTION: is there a feasible schedule with maximum lateness
+`max_i (C_i - d_i) ≤ y`, where `C_i` is the completion time of job `i` (that of its last task)?
+
+The instance shape and its accessors (`Job`, `Stage`, `processingTime`) are those of
+`OMPM2||L_max` (`MultipurposeOpenShopTwoMachinesMaximumLatenessDefs`): the stage processor
+sets, one list of `r` processing times per job, the due dates (job `j` has the `j`-th listed due
+date), and `y` as a pair `(y⁺, y⁻)` with `y = y⁺ - y⁻`, so `C_j - d_j ≤ y` reads
+`C_j + y⁻ ≤ d_j + y⁺`. Its well-formedness is that module's without the condition that every
+machine set be nonempty, which belongs to the multipurpose-machine model (an MPM operation runs
+on one machine of its set); an MPT processor set may be empty, as `μ_j ⊆ {M_1, M_2}` allows, and
+tasks of such a stage conflict only with the other tasks of their job. `StagesWellFormed` (at
+least one stage, processor indices below `2`, pairwise different sets compared as `Finset`s) and
+`completionTime` are those of `MultipurposeFlowShopPrecedenceMakespanDefs`. The MPT open-shop
+schedule `IsMPTOpenShopSchedule` (task `(i, s)` gets a start time `σ i s` and occupies the
+half-open interval `[σ i s, σ i s + p_is)` on every processor of `μ_s`; two different tasks of
+the same job, or two different tasks whose processor sets share a processor, occupy disjoint
+intervals) is that of `OMPT|prec; p_ij = 1|C_max`
+(`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`), after Brucker's MPT model (*Scheduling
+Algorithms*, 5th ed., Chapter 11: "open shop problems with MPT are defined as flow shop problems
+with MPT but without precedence constraints between tasks. However, no pair of tasks of the same
+job can be processed simultaneously").
+
+The two-machine open shop `O2||L_max` of Lawler, Lenstra, and Rinnooy Kan (1981, with their 1982
+erratum) is the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`; Brucker and Knust record
+`OMPT2||L_max` as minimal NP-hard in the strong sense with that attribution. NP membership: in a
+yes-instance every start time of a job `j` is at most `d_j + y⁺`, so start times are a
+certificate of polynomial size in the binary input, checked in polynomial time. With integer
+data, integer start times lose no generality. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*,
@@ -21,12 +71,6 @@ doi:10.1287/moor.7.4.635 (the two-machine open shop, the case `μ_j = {M_j}`);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 11 (the MPT open-shop
 model).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesMaximumLatenessDefs
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanDefs
 
 @[expose] public section
 

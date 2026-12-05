@@ -55,7 +55,7 @@ start times, so integral start times lose no generality. The bounded case `b < n
 part of the instance class.
 
 The instance data are those of `P|intree;r_i;p_i=1|C_max`
-(`ParallelMachinesInTreeReleaseMakespanWanted`), reused unchanged: the job lengths (all `1`), a
+(`ParallelMachinesInTreeReleaseMakespanDefs`), reused unchanged: the job lengths (all `1`), a
 number read here as the batch capacity `b` (that module's number `m` of machines), the listed
 pairs `(t, t')` with `t` preceding `t'` (a strict partial order whose immediate-predecessor
 relation is an in-tree), the bound `K` (positive), and one release date per job. Its question is

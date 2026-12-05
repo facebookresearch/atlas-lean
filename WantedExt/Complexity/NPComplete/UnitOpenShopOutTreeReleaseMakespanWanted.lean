@@ -45,12 +45,12 @@ completion time of job `j` (of its last operation)?
 Each job is listed with its processing times `(p_j1, …, p_jm)`, all equal to `1`, and its
 release date; jobs are `Fin n` for `n` listed jobs and the precedence relation is given by its
 arcs `(i, j)`. Well-formedness is that of the unit-time flow shop with out-tree precedence
-(`UnitFlowShopOutTreeMaxLatenessWanted`: `m ≥ 1`, `m` unit operations per job, acyclic arcs
+(`UnitFlowShopOutTreeMaxLatenessDefs`: `m ≥ 1`, `m` unit operations per job, acyclic arcs
 naming jobs, each job with at most one immediate predecessor), applied to the jobs with their
 release dates set aside (that well-formedness reads neither the due dates of its own instances
 nor its bound), together with a nonempty job list (the makespan `max_j C_j` is a maximum over
 the jobs). The schedule is the open-shop schedule `IsUnitOpenShopSchedule` of
-`UnitOpenShopOutTreeMaxLatenessWanted` (integer start times `σ k j` of operation `O_jk`; with
+`UnitOpenShopOutTreeMaxLatenessDefs` (integer start times `σ k j` of operation `O_jk`; with
 unit lengths and integer data, rounding start times down keeps every constraint). Numbers use
 the binary encoding.
 

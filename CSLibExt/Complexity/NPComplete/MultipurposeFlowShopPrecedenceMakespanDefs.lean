@@ -6,8 +6,72 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Dedup
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Defs.Unbundled
+public import Mathlib.Order.Interval.Finset.Nat
+
+/-!
 # MPM FLOW SHOP WITH PRECEDENCE AND UNIT TIMES (FMPM|prec; p_ij = 1|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`JobShopFixedJobsWeightedTardinessDefs`, `MPMFlowShopTwoMachinesUnitChainsLateJobsDefs`,
+`MPMFlowShopTwoMachinesUnitChainsTotalTardinessDefs`,
+`MPMFlowShopTwoMachinesUnitChainsWeightedCompletionDefs`,
+`MPTFlowShopTwoMachinesUnitChainsLateJobsDefs`,
+`MPTFlowShopTwoMachinesUnitChainsTotalTardinessDefs`,
+`MPTFlowShopTwoMachinesUnitChainsWeightedCompletionDefs`,
+`MultiprocessorTaskFlowShopPrecedenceMakespanDefs`, `MultipurposeFlowShopInTreeReleaseMakespanDefs`,
+`MultipurposeFlowShopOutTreeLatenessDefs`, `MultipurposeFlowShopPrecedenceTotalCompletionTimeDefs`,
+`MultipurposeFlowShopThreeJobsDefs`, `MultipurposeOpenShopPrecedenceMakespanDefs`,
+`O3UnitChainsLateJobsDefs`, `O3UnitChainsTotalTardinessDefs` and
+`O3UnitChainsWeightedCompletionDefs` build on them.
+
+INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets
+`μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with processing times `p_ij = 1`; a precedence relation `→` on the
+jobs given by an acyclic digraph; and a bound `K`. QUESTION: is there a feasible schedule with
+makespan `max_i C_i ≤ K`?
+
+The MPM flow shop is Brucker's (*Scheduling Algorithms*, Chapter 10): "each job `J_i` has
+exactly `r` operations `O_ij` (`j = 1, …, r`) and there is the same machine set `μ_j` associated
+with the `j`-th operation of each job. `r` is called the number of stages of the problem.
+Furthermore, all machine sets are assumed to be different", and "for `j = 2, …, r`, `O_ij` cannot
+start before `O_i,j-1` is completed"; `O_ij` "has to be processed by one machine in the set
+`μ_ij`". A schedule is feasible if no two time intervals overlap on the same machine (Section
+1.2). Precedence (Section 1.3): `(i, k) ∈ A` "iff `J_i` must be completed before `J_k` starts",
+for an arbitrary acyclic digraph `G = (V, A)` (`prec`). The completion time `C_i` of job `i` is
+that of its last operation.
+
+Encoding. Machines are `Fin m`, stages `Fin r`, jobs `Fin n`. The machine sets are lists of
+machine indices; "pairwise different" compares them as sets (`List.toFinset`). Operation
+`(i, s)` gets a start time `σ i s` and a machine `a i s ∈ μ_s`, and occupies the half-open
+interval `[σ i s, σ i s + p_is)`. The precedence relation is given by the list of its pairs
+`(i, k)` with `i → k`, required to be a strict partial order (Mathlib's `IsStrictOrder`); since a
+job completes after it starts, the constraints of an acyclic digraph and of its transitive
+closure are satisfied by the same schedules, so giving the closure loses nothing. The jobs are
+listed explicitly, one list `[p_i1, …, p_ir]` of processing times per job, each required to be
+`1` (the convention of `PrecedenceConstrainedSchedulingWanted`, which lists unit task lengths), so
+the input length grows with the number of jobs. Every stage machine set must be nonempty: an
+operation "has to be processed by one machine in the set" (Brucker, Chapter 10). With integer
+data, integer start times lose no generality. Binary encoding of all numbers (the problem is
+NP-complete in the strong sense).
+
+`StagesWellFormed`, `IsMPMFlowShopSchedule` and `completionTime` take arbitrary processing
+times, and `Prec`, `PrecedenceWellFormed` and `IsPrecedenceSchedule` take the instance data as
+arguments, so that the other MPM flow-shop problems of Brucker and Knust's class can state their
+questions with them.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007): Section 1.3 (precedence
@@ -20,15 +84,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 machines", which lists `FMPM|prec; p_ij = 1|C_max` as strongly NP-hard with the attribution to
 Ullman (1975).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Dedup
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Order.Defs.Unbundled
-public import Mathlib.Order.Interval.Finset.Nat
 
 @[expose] public section
 

@@ -20,6 +20,7 @@ doi:10.1016/S0377-2217(02)00767-1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespanDefs
 
@@ -44,7 +45,7 @@ machine processes at most one operation at a time. QUESTION: is there a schedule
 operation)?
 
 The instance and its well-formedness are those of the unit-time flow shop with precedence
-constraints (`UnitFlowShopPrecedenceMakespanWanted`): `m ≥ 1`, each job listed with its
+constraints (`UnitFlowShopPrecedenceMakespanDefs`): `m ≥ 1`, each job listed with its
 processing times `(p_j1, …, p_jm)`, all equal to `1` (`UnitJobs`), and precedence arcs `(i, j)`
 that name jobs and generate an acyclic relation (`PrecWellFormed`). Machines are `Fin m` and jobs
 `Fin n` for `n` listed jobs. Only the schedule differs: in an open shop the operations of a job
@@ -52,7 +53,7 @@ have no prescribed order. A schedule gives each operation an integer start time:
 lengths and integer data, rounding the start times of any schedule down keeps every constraint,
 and two unit operations overlap exactly when they start together. The schedule predicate is
 `UnitOpenShopOutTreeMaxLateness.IsUnitOpenShopSchedule`, reused from
-`UnitOpenShopOutTreeMaxLatenessWanted`. Numbers use the binary encoding.
+`UnitOpenShopOutTreeMaxLatenessDefs`. Numbers use the binary encoding.
 
 Brucker and Knust classify the problem as NP-hard in the strong sense, crediting Timkovsky.
 Membership in NP is the certificate argument: the `n · m` start times of a schedule, each below
@@ -62,20 +63,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **OPEN SHOP O|p_ij=1;prec|Cmax is NP-complete.** Source: Brucker and Knust's classification
-(strongly NP-hard), citing Timkovsky (2003); membership in NP is the certificate argument in the
-module docstring. -/
-public theorem_wanted unitOpenShopPrecedenceMakespan_npComplete :
-    unitOpenShopPrecedenceMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitOpenShopPrecedenceMakespanDec
+/-- **OPEN SHOP O|p_ij=1;prec|Cmax belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted unitOpenShopPrecedenceMakespan_mem_NP :
+    unitOpenShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPEN SHOP O|p_ij=1;prec|Cmax.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Timkovsky (2003); membership in NP is the certificate argument in the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_unitOpenShopPrecedenceMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitOpenShopPrecedenceMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespan

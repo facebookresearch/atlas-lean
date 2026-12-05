@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanDefs
+
+/-!
 # MULTIPROCESSOR TASKS `P2|intree;p_i=1;size_i|ΣC_i`: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.TwoProcessorUnitTaskSizeInTreeCompletionWanted` uses, moved here
+from that module so that its proof can import them from `CSLibExt`.
+`TwoProcessorUnitTaskSizeOutTreeCompletionDefs` builds on them.
+
+INSTANCE: two identical processors, each executing at most one task at a time; `n` tasks, each
+with unit processing time (`p_i = 1`) and a size `size_i ∈ {1, 2}` (the task uses `size_i`
+processors, any of them, simultaneously); an in-tree precedence relation on the tasks (in-forest:
+each task has at most one immediate successor), where `i` preceding `j` means that `j` cannot
+start before `i` is completed; and a bound `K`. QUESTION: is there a schedule whose total
+completion time `ΣC_i` is at most `K`, where `C_i` is the completion time of task `i`?
+
+Zinder and Do's abstract states that for unit execution time multiprocessor tasks on two parallel
+machines "the problem with the criterion of total completion time turns out to be NP-hard in the
+strong sense even for in-trees".
+
+Tasks are listed one per entry by their sizes; tasks are `Fin n`. Precedence arcs `(i, j)` (task
+`i` precedes task `j`) name tasks and generate an acyclic relation, as in
+`UnitFlowShopPrecedenceMakespanDefs` (`Prec`, `PrecWellFormed`), and every task has at most one
+immediate successor in the generated order. A schedule gives each task an integer start time
+`σ j` (with unit lengths and integer data, rounding start times down keeps every constraint and
+increases no completion time). Processors are not named: the tasks starting at time `t` can be
+given processors exactly when their sizes sum to at most `2`. Deleting a time unit in which no
+task runs, and moving everything after it one unit earlier, keeps a schedule feasible and lowers
+the total completion time, so some optimal schedule has all start times below `n`; membership in
+NP is therefore the certificate argument. Numbers use the binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 Y. Zinder and V. H. Do, "Scheduling unit execution time tasks on two parallel machines with the
@@ -19,12 +57,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `pmpt_nop` (multipr
 parallel processors, without preemption), entry `P2|intree;p_i=1;size_i|ΣC_i` (minimal NP-hard
 in the strong sense, citing Zinder and Do 2005).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

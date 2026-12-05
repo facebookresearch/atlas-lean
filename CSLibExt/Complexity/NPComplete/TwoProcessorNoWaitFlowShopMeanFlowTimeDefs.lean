@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTimeDefs
+public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopSchedulingDefs
+
+/-!
 # TWO-PROCESSOR NO-WAIT FLOW-SHOP MEAN FLOW TIME: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorNoWaitFlowShopMeanFlowTimeWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of `m = 2` tasks `t₁[j], t₂[j]` (with
+`tᵢ[j]` to be executed by processor `i`), a length `l(t) ∈ ℤ₀⁺` for each such task `t`, and a
+bound `K ∈ ℤ⁺`. QUESTION: is there a flow-shop schedule for `J` with the property that, for each
+`j ∈ J`, `σ₂(j) = σ₁(j) + l(t₁[j])`, such that the sum, over all `j ∈ J`, of
+`σ₂(j) + l(t₂[j])` is at most `K`?
+
+This is NO-WAIT FLOW-SHOP MEAN FLOW TIME (Garey and Johnson's comment to [SS16],
+`NoWaitFlowShopMeanFlowTimeDefs`) restricted to instances with exactly two processors
+(`F2|no-wait|∑ Cⱼ`). Garey and Johnson record the problem as open for every fixed `m ≥ 2`;
+Röck (1984) proved the two-processor case NP-hard in the strong sense. The instance type,
+`NoWaitFlowShopScheduling.WellFormed` and
+`NoWaitFlowShopMeanFlowTime.NoWaitFlowShopMeanFlowTimeFeasible` are the parent's, unchanged;
+`WellFormed` adds that the instance's number of processors is `2`. Binary encoding of all
+numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +47,6 @@ the problem is NP-complete in the strong sense for `m` arbitrary, and open for f
 H. Röck, "Some new results in flow shop scheduling", Zeitschrift für Operations Research 28
 (1984), 1-16, doi:10.1007/BF01919082 (`F2|no-wait|∑ Cⱼ` is NP-hard in the strong sense).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTimeDefs
-public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopSchedulingDefs
 
 @[expose] public section
 

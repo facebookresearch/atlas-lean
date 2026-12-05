@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # UNIT-TIME DEDICATED-PROCESSOR SCHEDULING, MAKESPAN (P|fixⱼ, pⱼ = 1|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`TwoProcessorUnitDedicatedChainsMakespanDefs` and `UnitDedicatedProcessorCompletionTimeDefs` build
+on them.
+
+INSTANCE: `m` processors (`m` part of the input), each processing at most one task at a time,
+and tasks `1, …, n`, each with processing time `pⱼ = 1` and a prespecified set `fixⱼ` of
+processors, all of which it requires simultaneously during its processing (so two tasks whose
+sets intersect cannot overlap in time); a positive integer `K`. QUESTION: is there a feasible
+schedule with makespan `max_j Cⱼ ≤ K`, where `Cⱼ` is the completion time of task `j`?
+
+The processors are `0, …, m - 1` and each set `fixⱼ` is a nonempty list of processors without
+repetitions. A schedule gives each task a start time `s j ∈ ℕ` and the completion time
+`Cⱼ = s j + 1`; two different tasks with a common processor are processed in disjoint time
+intervals, as in `ThreeDedicatedProcessorSchedulingWanted` (the problem with three processors
+and arbitrary lengths). Integral start times lose no generality for unit-time tasks without
+release dates. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. A. Hoogeveen, S. L. van de Velde and B. Veltman, "Complexity of scheduling multiprocessor
@@ -18,10 +46,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*,
 http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Multiprocessor task problems with
 dedicated processors", which lists the problem as minimal NP-hard with this attribution.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

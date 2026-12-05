@@ -6,8 +6,55 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanDefs
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsDefs
+
+/-!
 # MPT FLOW SHOP WITH THREE JOBS (FMPT|n = 3|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobsWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: machines `M_1, …, M_m`; an MPT flow shop with `r ≥ 1` stages and nonempty machine sets
+`μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; exactly three jobs `J_1, J_2, J_3`, each
+consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij ∈ ℤ₀⁺`, where `O_ij`
+needs all machines of `μ_j` simultaneously and `O_i,j+1` cannot start before `O_ij` is completed;
+and a bound `K`. Each machine processes at most one operation at a time. QUESTION: is there a
+feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of job `i`
+(that of its last operation)?
+
+The MPT flow shop is Brucker's (*Scheduling Algorithms*, Chapter 11): each job has exactly `r`
+operations, the `j`-th operation of every job requires all machines of the same set `μ_j`, the
+machine sets are different, and the operations of a job are processed in the order of the stages.
+The instance, its base well-formedness and the processing times are those of the MPM flow shop
+with three jobs `FMPM|n = 3|C_max` (`MultipurposeFlowShopThreeJobsDefs`:
+`MultipurposeFlowShopThreeJobs.MultipurposeFlowShopThreeJobsInstance`, the number `m` of machines,
+the stage machine sets `[μ_1, …, μ_r]` as lists of machine indices, one list `[p_i1, …, p_ir]` of
+processing times per job, and `K`; `MultipurposeFlowShopThreeJobs.WellFormed`, at least one stage,
+machine indices below `m`, pairwise different sets, exactly three jobs, one processing time per
+stage; `MultipurposeFlowShopThreeJobs.processingTime`); `WellFormed` adds that every machine set
+is nonempty, as for the tasks of `MultiprocessorTaskJobShopThreeJobsWanted` (a multiprocessor task
+occupies at least one processor). The number of machines `m` and the number of stages `r` are part
+of the instance. The schedule predicate is the MPT flow-shop schedule
+`MultiprocessorTaskFlowShopPrecedenceMakespan.IsMPTFlowShopSchedule`: start times `σ j s`,
+operation `(j, s + 1)` starting no earlier than operation `(j, s)` is completed, and two different
+operations whose machine sets share a machine occupying disjoint intervals
+`[σ j s, σ j s + p_js)`; `C_j` is `MultipurposeFlowShopPrecedenceMakespan.completionTime`, the
+latest completion time of a job's operations. With integer data, integer start times lose no
+generality. Brucker and Knust list the problem as minimal NP-hard in the ordinary sense,
+crediting Krämer (1995), whose full text was not available. Binary encoding of all numbers.
+Membership in NP: the start times are a certificate; removing a time slot in which no operation
+runs keeps every constraint and increases no completion time, so a schedule meeting `K` can be
+taken with all start times below `K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Krämer, *Scheduling Multiprocessor Tasks on Dedicated Processors*, PhD thesis, Universität
@@ -19,12 +66,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 tasks", which lists `FMPT|n = 3|C_max` as minimal NP-hard (in the ordinary sense), citing Krämer
 (1995).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanDefs
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsDefs
 
 @[expose] public section
 

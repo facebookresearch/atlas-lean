@@ -46,7 +46,7 @@ Zinder, Do and Oğuz prove `P2|out-tree, p_j = 1, size_j|ΣC_j` NP-hard (Section
 Brucker-Knust tables record it as strongly NP-hard.
 
 The problem differs from `P2|intree;p_i=1;size_i|ΣC_i`
-(`TwoProcessorUnitTaskSizeInTreeCompletionWanted`) only in the shape of the precedence relation.
+(`TwoProcessorUnitTaskSizeInTreeCompletionDefs`) only in the shape of the precedence relation.
 The instance (task sizes listed one per entry, precedence arcs, `K`), the sizes and arcs condition
 (`SizesPrecWellFormed`: sizes `1` or `2`, arcs naming tasks and generating an acyclic relation),
 and the schedules with their total completion time (`TwoProcessorUnitTaskSizeCompletionFeasible`)

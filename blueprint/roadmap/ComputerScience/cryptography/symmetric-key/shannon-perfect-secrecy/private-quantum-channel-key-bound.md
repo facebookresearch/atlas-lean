@@ -9,6 +9,7 @@ The $2n$ bound: apply the channel to one half of a maximally entangled state of 
 ## Depends on
 
 - [The quantum one-time pad](quantum-one-time-pad.md)
+- [Shannon entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
 
 ## Sources
 

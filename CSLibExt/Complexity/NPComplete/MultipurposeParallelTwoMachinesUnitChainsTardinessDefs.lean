@@ -6,9 +6,54 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING WITH CHAINS AND UNIT TIMES, total tardiness
-(`PMPM2|chains;p_i=1|ΣT_i`): definitions
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespanDefs
+
+/-!
+# TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING WITH CHAINS AND UNIT TIMES, tardiness: definitions
+
+The objective: total tardiness; in three-field notation, `PMPM2|chains;p_i=1|ΣT_i`.
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsTardinessWanted` use,
+moved here from that module so that their proofs can import them from `CSLibExt`.
+
+NP-complete
+
+INSTANCE: `m = 2` identical parallel machines; jobs `1, …, n`, each with processing time
+`pᵢ = 1`, a nonempty set `μᵢ ⊆ {M₁, M₂}` of eligible machines and a due date `dᵢ ∈ ℤ₀⁺`;
+precedence constraints that form a set of chains (every job has at most one immediate
+predecessor and at most one immediate successor), where `i` preceding `j` means that `j` cannot
+start before `i` is completed; and a bound `K ∈ ℤ₀⁺`. QUESTION: is there a schedule, every job on
+one machine of its set, whose total tardiness `Σᵢ max(0, Cᵢ - dᵢ)` is at most `K`, where `Cᵢ` is
+the completion time of job `i`?
+
+This is `PMPM2|chains; p_i=1|ΣT_i` in the Brucker-Knust classification. When every job has the
+machine set `{M₁}`, it is the single-machine problem `1|chains, p_j = 1|ΣT_j`
+(`ChainsUnitTaskTardinessWanted`), which Leung and Young prove NP-hard in the strong sense; the
+Brucker-Knust classification records this entry as minimal NP-hard in the strong sense for that
+reason. The machines, jobs, machine sets and chains are those of `PMPM2|chains; p_i=1|C_max`
+(`MultipurposeParallelTwoMachinesUnitChainsMakespanDefs`): an instance is that module's
+instance (an MPM job-shop instance with `m = 2` in which every job is one unit operation, its
+bound component being `K`, together with the precedence arcs) and the due dates, one per job,
+listed in job order; `WellFormed` is that module's well-formedness (machine sets nonempty and in
+`{1, 2}`, unit single-operation jobs, acyclic arcs naming jobs that form chains) plus one due
+date per job. A schedule is an MPM schedule (`MultiPurposeJobShopThreeJobs.IsMPMJobShopSchedule`)
+obeying the arcs, as in that module. Every job has exactly one operation, so the total tardiness
+is the sum over the operations `t` of `σ t + 1 - d_j` for the job `j` of `t`, where natural
+subtraction gives `max(0, C_j - d_j)`. Integral start times lose no generality, since the data
+are integers; membership in NP holds because removing a time slot in which no job runs keeps a
+schedule feasible and increases no tardiness, so a schedule meeting `K` can be taken with all
+start times below `n`. Binary encoding of all numbers; the source proves NP-hardness in the
+strong sense, which this statement does not record.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Y.-T. Leung and G. H. Young, "Minimizing total tardiness on a single machine with
@@ -20,12 +65,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 class "Multi-purpose machine problems" (`PMPM2|chains; p_i=1|ΣT_i`, minimal NP-hard in the
 strong sense, as a single-machine problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespanDefs
 
 @[expose] public section
 

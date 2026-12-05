@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs
+
+/-!
 # TWO-PROCESSOR NO-WAIT OPEN-SHOP SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorNoWaitOpenShopWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `m = 2` processors, a set `J` of jobs, each job `j ∈ J` consisting of two tasks
+`t₁[j], t₂[j]` (with `tᵢ[j]` to be executed by processor `i`), a length `l(t) ∈ ℤ₀⁺` for each
+such task `t`, and an overall deadline `D ∈ ℤ⁺`.
+QUESTION: is there an open-shop schedule for `J` that meets the deadline and has no wait in
+process, i.e. for each job `j` the two tasks run back to back in one of the two orders:
+`σ₂(j) = σ₁(j) + l(t₁[j])` or `σ₁(j) = σ₂(j) + l(t₂[j])`?
+
+This is the "no-wait" version of OPEN-SHOP SCHEDULING ([SS14], `OpenShopSchedulingDefs`) with
+`m = 2`, which Garey and Johnson record in the comment to [SS16]. The no-wait condition of
+[SS16], `σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`, fixes the processor order `1, 2`; in an open shop each job
+chooses its own order, so the analogous condition is that some order of the job's tasks runs
+without idle time between them, which for two processors is the disjunction above. The instance
+type, `NoWaitFlowShopScheduling.WellFormed` and `NoWaitFlowShopScheduling.IsOpenShopSchedule`
+(one-to-one one-processor schedules [SS1], disjoint task intervals per job, deadline) are the
+parent's, unchanged; `WellFormed` adds `m = 2`. Sahni and Cho prove the two-processor problem
+NP-hard even when no task has length zero; Garey and Johnson record it as NP-complete in the
+strong sense. Membership in NP: the certificate is the start times, each at most `D`.
+Processors are numbered `0, 1` below.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +50,6 @@ SCHEDULING are NP-complete in the strong sense for m = 2 [Sahni and Cho, 1977b]"
 S. Sahni and Y. Cho, "Complexity of scheduling shops with no wait in process", Mathematics of
 Operations Research 4 (1979), 448-457, doi:10.1287/moor.4.4.448.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs
 
 @[expose] public section
 

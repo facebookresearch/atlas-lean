@@ -32,7 +32,7 @@ open MetaMathlibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan
 /-!
 # FLOW SHOP F|p_ij=1;intree;r_i|Cmax is NP-complete
 
-The unit-time flow shop of `UnitFlowShopPrecedenceMakespanWanted` (`m ≥ 1` machines,
+The unit-time flow shop of `UnitFlowShopPrecedenceMakespanDefs` (`m ≥ 1` machines,
 operations `O_j1, …, O_jm` of unit length processed in machine order, each machine processing
 one operation at a time, and job precedence: if `i` precedes `j`, no operation of `j` starts
 before every operation of `i` is completed), with two changes: the precedence relation is an

@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Finset.Lattice.Fold
+public import CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs
+
+/-!
 # NO-WAIT OPEN SHOP O2|no-wait|ΣC_i: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorNoWaitOpenShopTotalCompletionWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: an open shop with two machines `M_1, M_2` and jobs `1, …, n`; job `i` consists of two
+operations `O_i1, O_i2` with processing times `p_i1, p_i2 ∈ ℤ₀⁺`, `O_ij` processed on `M_j`, in
+either order but not at the same time; each machine processes at most one operation at a time;
+no wait: the second operation of a job starts exactly when its first operation is completed; a
+bound `K ∈ ℤ₀⁺`. QUESTION: is there a schedule whose total completion time `Σ_i C_i` is at most
+`K`, where `C_i` is the completion time of job `i` (of its last operation)?
+
+This is Brucker and Knust's `O2|no-wait|ΣC_i`, listed as minimal strongly NP-hard and credited
+to Kubiak, Sriskandarajah and Zaras (1991), and the total-completion-time version of
+TWO-PROCESSOR NO-WAIT OPEN-SHOP SCHEDULING (`TwoProcessorNoWaitOpenShopWanted`), whose makespan
+version is `O2|no-wait|C_max`. The instance is an OPEN-SHOP SCHEDULING instance of
+`OpenShopSchedulingInstance` (the number `m` of machines, the jobs, each listed as the list
+`[p_i1, p_i2]` of its task lengths, and a bound, here `K`). The schedule is
+`NoWaitFlowShopScheduling.IsOpenShopSchedule` (each machine's start times are pairwise distinct
+and a later task starts after an earlier one completes, the tasks of a job occupy disjoint
+intervals, and every task completes by the bound `K`), with the no-wait condition of
+`TwoProcessorNoWaitOpenShopDefs` (one task of each job starts when the job's other task ends).
+The parent's clause that every task completes by `K` follows from `Σ_i C_i ≤ K`, so it does not
+restrict the problem. `C_i` is the largest completion time of a task of job `i`. `WellFormed`
+requires `m = 2` and two tasks per job; unlike the parent's deadline, `K = 0` is allowed. Binary
+encoding of all numbers. Membership in NP: the start times are a certificate, each below `K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 W. Kubiak, C. Sriskandarajah and K. Zaras, "A note on the complexity of openshop scheduling
@@ -18,13 +56,6 @@ S. Knust, *Complexity results for scheduling problems*, class "Open-shop problem
 (University of Osnabrück, http://www.mathematik.uni-osnabrueck.de/research/OR/class/), problem
 `O2|no-wait|ΣC_i`, credited to Kubiak et al. (1991).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Finset.Lattice.Fold
-public import CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs
 
 @[expose] public section
 

@@ -25,6 +25,7 @@ credited to Timkovsky (2003)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopOutTreeLatenessDefs
 
@@ -56,7 +57,7 @@ defined like MPM flow-shop problems (each job has exactly `r` operations, the `j
 every job is processed by a machine of the same set `μ_j`, and the machine sets are different),
 but with no precedence constraints between the operations of a job. The data are those of
 `FMPM|outtree; p_ij = 1|L_max`
-(`WantedExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessWanted`), whose instance,
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopOutTreeLatenessDefs`), whose instance,
 `Job`, `Stage`, `dueDate`, `bound` and well-formedness are reused unchanged: the number `m` of
 machines, the stage machine sets, the due dates (one per job, so the jobs are `Fin n`) and the
 bound as `(positive part, negative part)` pairs, and the pairs `(i, k)` with `i → k`; the machine
@@ -65,7 +66,7 @@ sets), there is at least one job (a maximum over no jobs is undefined), the pair
 partial order on the jobs, and every job has at most one immediate predecessor. That
 well-formedness does not ask for nonempty machine sets; with at least one job an empty set admits
 no schedule, so such instances are no-instances either way. The schedule predicate is
-`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanWanted`
+`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanDefs`
 (`OMPM|prec; p_ij = 1|C_max`): unit operations `(j, s)` with start times `σ j s` and machines
 `a j s ∈ μ_s`, operations of one job and operations on one machine at different times, and, for
 `i → k`, every operation of `k` starting no earlier than `C_i`; `C_j` is
@@ -88,20 +89,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPM|outtree; p_ij = 1|L_max` is NP-complete.** Source: Brucker, Garey and Johnson
-(1977), via the case of one stage `{M_1, …, M_m}`; Timkovsky (2003), as recorded in the
-Brucker-Knust classification; Brucker (2007), Chapter 10 (model). -/
-public theorem_wanted multipurposeOpenShopOutTreeLateness_npComplete :
-    multipurposeOpenShopOutTreeLatenessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopOutTreeLatenessDec
+/-- **`OMPM|outtree; p_ij = 1|L_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopOutTreeLateness_mem_NP :
+    multipurposeOpenShopOutTreeLatenessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM|outtree; p_ij = 1|L_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Garey and Johnson (1977), via the case of one
+stage `{M_1, …, M_m}`; Timkovsky (2003), as recorded in the Brucker-Knust classification; Brucker
+(2007), Chapter 10 (model). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopOutTreeLateness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopOutTreeLatenessDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopOutTreeLateness

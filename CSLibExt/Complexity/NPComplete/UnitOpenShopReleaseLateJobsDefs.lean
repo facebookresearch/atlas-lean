@@ -6,8 +6,45 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Card
+public import CSLibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanDefs
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
+
+/-!
 # OPEN SHOP O|p_ij=1;r_i|ΣU_i: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnitOpenShopReleaseLateJobsWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: an open shop with `m` machines `M_1, …, M_m` (`m` part of the input) and jobs
+`1, …, n`, each consisting of `m` operations of unit length, `O_ij` processed on `M_j`, in any
+order but no two at the same time; each machine processes at most one operation at a time; for
+each job `i` a release date `r_i ∈ ℤ₀⁺` (no operation of `i` starts before `r_i`) and a due date
+`d_i ∈ ℤ₀⁺`; a bound `K`. QUESTION: is there a schedule in which at most `K` jobs are late, a job
+`i` being late when its completion time `C_i` (that of its last operation) exceeds `d_i`?
+
+This is Brucker and Knust's `O|p_ij=1;r_i|ΣU_i`, listed as minimal strongly NP-hard and credited
+to Kravchenko. Each job is listed with its processing times, all `1` (one per machine, so the
+input lists all `n · m` operations, as in `UnitOpenShopOutTreeMaxLatenessDefs`), its release
+date and its due date; `WellFormed` requires `m ≥ 1` and unit jobs
+(`UnitFlowShopPrecedenceMakespan.UnitJobs`). A schedule gives operation `O_jk` the start time
+`σ k j ∈ ℕ` and is `UnitOpenShopOutTreeMaxLateness.IsUnitOpenShopSchedule` with no precedence
+arcs: the operations on one machine, and the operations of one job, start at pairwise different
+times, i.e. do not overlap. Integer start times lose nothing: rounding every start time of a
+feasible schedule down keeps unit operations that did not overlap apart, keeps every operation
+at or after its integer release date, and completes no operation later. Job `j` is late when
+some operation of `j` completes after `d_j`. Binary encoding of all numbers. Membership in NP:
+the `n · m` start times are a certificate (some optimal schedule starts every operation before
+`max_j r_j + n · m`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. A. Kravchenko, "On the complexity of minimizing the number of late jobs in unit time open
@@ -18,13 +55,6 @@ problems without preemption" and "Open-shop problems with transportation delays"
 Osnabrück, http://www.mathematik.uni-osnabrueck.de/research/OR/class/), problem
 `O|p_ij=1;r_i|ΣU_i`, credited to Kravchenko (1999).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import CSLibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespanDefs
-public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
 
 @[expose] public section
 

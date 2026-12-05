@@ -23,6 +23,7 @@ and Krämer (1997).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsDefs
 
@@ -42,7 +43,7 @@ consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij ∈ �
 `K`. QUESTION: is there a feasible schedule with makespan `max_i C_i ≤ K`?
 
 The MPM flow-shop model and its schedules are those of `FMPM|prec; p_ij = 1|C_max`
-(`WantedExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanWanted`, which states
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
 Brucker's model with arbitrary processing times: `StagesWellFormed`, `IsMPMFlowShopSchedule`,
 `completionTime`, reused here): operation `O_ij` runs on one machine of `μ_j`, `O_ij` cannot
 start before `O_i,j-1` is completed, and no two time intervals `[S_ij, S_ij + p_ij)` overlap on
@@ -55,19 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`FMPM|n = 3|C_max` is NP-complete.** Source: Brucker (2007), Chapter 10; Brucker, Jurisch
-and Krämer (1997); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multipurposeFlowShopThreeJobs_npComplete :
-    multipurposeFlowShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeFlowShopThreeJobsDec
+/-- **`FMPM|n = 3|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeFlowShopThreeJobs_mem_NP :
+    multipurposeFlowShopThreeJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `FMPM|n = 3|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2007), Chapter 10; Brucker, Jurisch and Krämer
+(1997); Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeFlowShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeFlowShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobs

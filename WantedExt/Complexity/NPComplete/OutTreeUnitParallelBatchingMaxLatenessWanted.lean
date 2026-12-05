@@ -67,11 +67,11 @@ precedence constraints allow is feasible and minimizes every completion time at 
 
 The jobs are `Fin n`, one per listed due date; the precedence relation is given by a list of arcs,
 which must name jobs and form an acyclic digraph (`Prec` and `PrecWellFormed` of
-`UnitFlowShopPrecedenceMakespanWanted`), job `i` preceding job `k` when `k` is reachable from `i`
+`UnitFlowShopPrecedenceMakespanDefs`), job `i` preceding job `k` when `k` is reachable from `i`
 along arcs; the out-tree condition uses `ImmediatePredecessor` of
-`MultiprocessorTaskFlowShopTreeLatenessWanted` on the same arcs. Due dates and the bound are
+`MultiprocessorTaskFlowShopTreeLatenessDefs` on the same arcs. Due dates and the bound are
 integers, each encoded as a pair `(a, b)` standing for `a - b` (`toInt` of
-`UnitFlowShopOutTreeMaxLatenessWanted`). Membership in NP: the batch start times are a
+`UnitFlowShopOutTreeMaxLatenessDefs`). Membership in NP: the batch start times are a
 certificate; removing a time slot in which no batch runs keeps every constraint and increases no
 completion time, so some optimal schedule has all start times below `n`. Binary encoding of all
 numbers (the problem is NP-complete in the strong sense).

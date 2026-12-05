@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
+
+/-!
 # TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of `m = 2` tasks `t_1[j]`, `t_2[j]`
+(task `t_i[j]` runs on processor `i`), a length `l(t) ∈ ℤ₀⁺` for each such task, and a bound
+`K ∈ ℤ⁺`. QUESTION: is there a flow-shop schedule for `J` such that the sum, over all `j ∈ J`,
+of `σ_m(j) + l(t_m[j])` is at most `K`?
+
+This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopScheduling`) with `m = 2` and the goal
+of meeting the overall deadline replaced by a bound `K` on the sum of the jobs' completion
+times (Garey and Johnson's comment to [SS15]; the mean flow time is that sum divided by `|J|`).
+The instance type `FlowShopScheduling.FlowShopSchedulingInstance`, the task lengths
+`FlowShopScheduling.len` and `FlowShopScheduling.WellFormed` are the parent's; the last
+component of the instance is the bound `K ∈ ℤ⁺` in place of the deadline `D ∈ ℤ⁺`, and
+`WellFormed` adds `m = 2`. The schedule conditions are the parent's (one task at a time on each
+processor, each job's tasks in processor order) with the deadline condition replaced by the
+bound on the sum of the completion times `σ p j + l(t_p[j])` on the last processor `p`
+(`p + 1 = m`), plus the requirement of [SS1] that each one-processor schedule `σ_i` is
+one-to-one: tasks of length `0` count, so without it several zero-length jobs could share a
+start time and lower the sum. Processors are `Fin m` (`i = 0, 1`), jobs `Fin |J|`. Binary
+encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +51,6 @@ problem is NP-complete in the strong sense even if `m = 2`);
 M. R. Garey, D. S. Johnson and R. Sethi, "The complexity of flowshop and jobshop scheduling",
 Mathematics of Operations Research 1 (1976), 117-129, doi:10.1287/moor.1.2.117.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
 
 @[expose] public section
 

@@ -1,6 +1,8 @@
 # Phylogenetic inference and comparison
 
 These articles concern inference of evolutionary trees, networks and recorded cell lineages, and comparison of trees by agreement subtrees and forests, distances and dissimilarities. Their observation and sampling models are separate; reading order does not assert a mathematical dependency.
+## Dating, clocks and tree priors
+## Gene trees, species trees and reconciliation
 
 ## Tree inference
 
@@ -34,3 +36,4 @@ These articles concern inference of evolutionary trees, networks and recorded ce
 
 - [Monte Carlo phylogenetic bootstrap support](phylogenetic-bootstrap-support-definition-and-no.md)
 - [Phylogenetic network identifiability, recombination tests, and tree-space geometry](phylogenetic-network-identifiability-and-geometry/README.md)
+- [Constrained tree merging and skyline models](constrained-tree-merging-and-skyline-models/README.md)

@@ -6,8 +6,45 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+
+/-!
 # FLOW SHOP WITH TRANSPORTATION DELAYS F2|p_ij=1;t_i|Cmax: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`RobotFlowShopUnitWeightedTardinessDefs`, `UnitFlowShopChainsLateJobsDefs`,
+`UnitFlowShopChainsWeightedCompletionDefs`, `UnitFlowShopTransportationDelaysReleaseTimesDefs` and
+`UnitOpenShopTransportationDelaysDefs` build on them.
+
+INSTANCE: `n` jobs, each consisting of two unit-time operations, the first on machine `M₁` and
+the second on machine `M₂`; for each job `j` a delay `t_j ∈ ℤ₀⁺`; a bound `K`. Each machine
+processes at most one operation at a time, and the second operation of job `j` cannot start
+until `t_j` time units after the completion of its first operation (the delay uses no machine,
+and any number of jobs can be in transit at once). QUESTION: is there a schedule whose makespan,
+the largest completion time of an operation, is at most `K`?
+
+This is the decision version of `F2|p_ij=1; l_j|C_max` in Yu, Hoogeveen and Lenstra (2004),
+whose delays `l_j` are minimum time lags between the two operations of a job; Brucker and
+Knust's scheduling classification writes the same problem `F2|p_ij=1; t_i|C_max` (transportation
+delays). Yu, Hoogeveen and Lenstra prove it strongly NP-hard by a reduction from 3-PARTITION.
+
+Start times are natural numbers: with integer delays and unit operations, shifting every
+operation of a feasible schedule as early as its machine order allows gives an integral schedule
+whose completion times are no later, so this does not change the answer. Each machine runs a
+one-processor schedule of its unit-time operations (the repository's `IsOneProcessorSchedule`
+from `SequencingToMinimizeWeightedTardinessDefs`, with every length `1`). The jobs are
+`Fin n`, one per listed delay. Binary encoding of all numbers (the problem is NP-complete in
+the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 W. Yu, H. Hoogeveen and J. K. Lenstra, "Minimizing makespan in a two-machine flow shop with
@@ -16,11 +53,6 @@ doi:10.1023/B:JOSH.0000036858.59787.c2;
 W. Yu, *The two-machine flow shop problem with delays and the one-machine total tardiness
 problem*, PhD thesis, Technische Universiteit Eindhoven (1996).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 

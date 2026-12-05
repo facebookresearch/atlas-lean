@@ -55,15 +55,15 @@ input that is checked in polynomial time.
 
 Encoding. The machine environment, jobs and precedence relation are a PRECEDENCE CONSTRAINED
 SCHEDULING instance (`P|prec; p_i = 1|C_max`, Garey and Johnson [SS9],
-`PrecedenceConstrainedSchedulingWanted`): the processing times (job `t` is the `t`-th entry, all
-`1`, so the jobs are listed one by one), the number `m > 0` of machines, the pairs `(t, t')` with
-`t → t'` in the transitive closure, required to form a strict order, and the bound `K` (that
-module's deadline `D`, which its well-formedness asks to be positive; with `K = 0` only the
-instance without jobs would be a yes-instance). The schedule conditions (`running`: at most `m`
+`PrecedenceConstrainedSchedulingWanted`): the processing times (job `t` is the `t`-th entry,
+required to be `1`, so the jobs are listed one by one), the number `m > 0` of machines, the pairs
+`(t, t')` with `t → t'` in the transitive closure, required to form a strict order, and the bound
+`K` (that module's deadline `D`, which its well-formedness asks to be positive; with `K = 0` only
+the instance without jobs would be a yes-instance). The schedule conditions (`running`: at most `m`
 jobs in process at each time; precedence; completion by `K`) are those of that module, plus the
 release dates, listed one per job. The in-tree condition says that no job has more than one
 immediate successor (`ImmediatePredecessor`, from
-`PrecedenceConstrainedSchedulingOpposingForestsWanted`), as in Garey and Johnson's [SS11]
+`PrecedenceConstrainedSchedulingOpposingForestsDefs`), as in Garey and Johnson's [SS11]
 comment and Brucker, Garey and Johnson (1977); a forest of in-trees is allowed. With integer
 data, integer start times lose no generality. Binary encoding of all numbers (the problem is
 NP-hard in the strong sense).
