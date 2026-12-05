@@ -1,0 +1,12 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/ClosedFirstBlockOrder.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalClosedPrefixDiagram.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalClosedFirstBlockDiagramClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19847",
+  "source_credit": "Original cellular normalization and closed-prefix APIs. The diagram reindexing uses their existing records.",
+  "validation": "Two focused Lean 4.36 producers, one importing client, and five standard-only axiom readbacks."
+}
