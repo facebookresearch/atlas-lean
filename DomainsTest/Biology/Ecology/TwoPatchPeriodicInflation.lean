@@ -57,7 +57,8 @@ example : ∃ x, IsTwoPatchSolution (fun t => switchingSignal 1 t - 1 / 2)
   ((growthRate_and_inflation_thresholds (ε := 1 / 2) (by norm_num) (by norm_num)).1 (1 / 4) 1
     (by norm_num) (by norm_num)).1 (1, 2)
 
--- Without dispersal (`m = 0`), each density decays at the mean rate `-ε`: each patch is a sink.
+-- Without dispersal (`m = 0`), both densities of a solution with positive initial densities decay
+-- at the mean rate `-ε`, here `-1/2`, for every `T > 0`: each patch is a sink.
 example {T : ℝ} (hT : 0 < T) {x : ℝ → ℝ × ℝ}
     (hx : IsTwoPatchSolution (fun t => switchingSignal T t - 1 / 2)
       (fun t => -switchingSignal T t - 1 / 2) 0 x) (h1 : 0 < (x 0).1) (h2 : 0 < (x 0).2) :
@@ -84,19 +85,19 @@ example : ∃ T, 0 < growthRate (1 / 2) (1 / 4) T := by
   obtain ⟨Tstar, -, -, hpos⟩ := hthr (1 / 4) (by norm_num) (by norm_num)
   exact ⟨Tstar + 1, hpos _ (by linarith)⟩
 
--- Very fast switching never produces inflation, whatever the dispersal rate.
+-- Very fast switching never produces inflation, whatever the dispersal rate `m > 0`.
 example : ∃ T₀, 0 < T₀ ∧ ∀ m T, 0 < m → 0 < T → T < T₀ → growthRate (1 / 2) m T < 0 := by
   have spec := growthRate_and_inflation_thresholds (ε := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
   obtain ⟨T₀, hT₀, hfast, -⟩ := spec.2.2.2.2.2.2.2.1
   exact ⟨T₀, hT₀, hfast⟩
 
--- Inflation needs intermediate dispersal: for `T = 1`, small and large `m` give `Δ < 0`.
+-- Inflation needs intermediate dispersal: for `T = 1`, small positive and large `m` give `Δ < 0`.
 example : ∃ m₁ m₂, 0 < m₁ ∧ ∀ m, 0 < m → (m < m₁ ∨ m₂ < m) → growthRate (1 / 2) m 1 < 0 :=
   (growthRate_and_inflation_thresholds (ε := 1 / 2) (by norm_num) (by norm_num)).2.2.2.2.2.2.1 1
     (by norm_num)
 
--- The least inflating dispersal rate is asymptotic to `exp (-T / 2)` for `ε = 1/2`.
-example : Asymptotics.IsEquivalent atTop (leastInflatingDispersal (1 / 2))
+-- The inflation threshold in the dispersal rate is asymptotic to `exp (-T / 2)` for `ε = 1/2`.
+example : Asymptotics.IsEquivalent atTop (dispersalInflationThreshold (1 / 2))
     (fun T => Real.exp (-((1 - 1 / 2) * T))) :=
   (growthRate_and_inflation_thresholds (ε := 1 / 2) (by norm_num) (by norm_num)).2.2.2.2.2.2.2.2
 
