@@ -17,7 +17,7 @@ At zero the CDF is zero for every shape. With negative shape the last branch inc
 
 ## Depends on
 
-- [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
+- [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 
 ## Proof depends on
 

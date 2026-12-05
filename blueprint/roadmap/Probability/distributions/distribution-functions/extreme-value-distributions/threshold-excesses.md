@@ -26,7 +26,7 @@ For the [GEV return-level calculation](gev-return-level.md), the zero-shape bran
 
 ## Depends on
 
-- [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
+- [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 
 ## Proof depends on
 
