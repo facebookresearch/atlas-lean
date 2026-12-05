@@ -11,6 +11,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.PrecompositionNormalization
+public import MathlibExt.CategoryTheory.Abelian.Ext.SourcePrecompositionAugmentedValues
+public import MathlibExt.CategoryTheory.Abelian.Ext.AugmentedValuesChoiceIndependence
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeData
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
@@ -407,5 +409,247 @@ example : targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) ≠
   have hc : comparison 1 Z boundaryTwice = comparison 1 Z boundaryIdentity :=
     target_action_boundaryIdentity.symm.trans h
   exact boundaryTwice_ne_boundaryIdentity (comparison_injective 1 Z hc)
+
+
+/-! The supplied horseshoe endpoint resolution and its actual universe-lifted
+resolution compute these degree-one values in native Ext. -/
+
+private def nativeBoundaryResolution : InjectiveResolution Z := H.res₁
+
+private def mappedNativeBoundaryResolution : InjectiveResolution (T.obj Z) :=
+  T.mapInjectiveResolution nativeBoundaryResolution
+
+private def nativeBoundarySeed (a : (P.rightDerived 1).obj Z) :
+    ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      nativeBoundaryResolution.cocomplex).homology 1 :=
+  (nativeBoundaryResolution.isoRightDerivedObj P 1).hom a
+
+private def nativeBoundaryComputedValue (a : (P.rightDerived 1).obj Z) :
+    Abelian.Ext (T.obj Q) (T.obj Z) 1 :=
+  DerivedCoyoneda.augmentedInjectiveResolutionExtValue (T.obj Q)
+    mappedNativeBoundaryResolution 1
+    ((Functor.rightDerivedPrecompHomologyIsoOfIso T B α 1
+      nativeBoundaryResolution).hom (nativeBoundarySeed a))
+
+private theorem nativeBoundarySeed_comparison (a : (P.rightDerived 1).obj Z) :
+    P.augmentedResolutionToRightDerivedHom nativeBoundaryResolution.cocomplex
+      nativeBoundaryResolution.ι 1 (nativeBoundarySeed a) = a := by
+  let e := nativeBoundaryResolution.isoRightDerivedObj P 1
+  have h := P.augmentedResolutionToRightDerivedHom_eq_of_injectiveTarget
+    nativeBoundaryResolution.cocomplex nativeBoundaryResolution.ι
+    nativeBoundaryResolution (𝟙 nativeBoundaryResolution.cocomplex)
+    (by simp only [Category.comp_id]) 1
+  have hcmp : P.augmentedResolutionToRightDerivedHom nativeBoundaryResolution.cocomplex
+      nativeBoundaryResolution.ι 1 = e.inv := by
+    simpa only [CategoryTheory.Functor.map_id, HomologicalComplex.homologyMap_id,
+      Category.id_comp] using h
+  rw [hcmp]
+  have he := ConcreteCategory.congr_hom e.hom_inv_id a
+  change e.inv (e.hom a) = a at he
+  exact he
+
+private theorem nativeBoundaryComputedValue_eq (a : (P.rightDerived 1).obj Z) :
+    nativeBoundaryComputedValue a =
+      DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+        mappedNativeBoundaryResolution 1 (comparison 1 Z a) := by
+  have h := DerivedCoyoneda.augmentedInjectiveResolutionExtValue_precomposition
+    T (T.obj Q) α nativeBoundaryResolution 1 (nativeBoundarySeed a)
+  rw [nativeBoundarySeed_comparison a] at h
+  change DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+      mappedNativeBoundaryResolution 1 (comparison 1 Z a) =
+    nativeBoundaryComputedValue a at h
+  exact h.symm
+
+private theorem nativeBoundaryComputedValue_injective :
+    Function.Injective nativeBoundaryComputedValue := by
+  intro a b hab
+  apply comparison_injective 1 Z
+  apply (DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+    mappedNativeBoundaryResolution 1).injective
+  exact (nativeBoundaryComputedValue_eq a).symm.trans
+    (hab.trans (nativeBoundaryComputedValue_eq b))
+
+private theorem nativeBoundaryComputedValue_zero : nativeBoundaryComputedValue 0 = 0 := by
+  rw [nativeBoundaryComputedValue_eq, (comparison 1 Z).hom.map_zero]
+  exact (DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+    mappedNativeBoundaryResolution 1).map_zero
+
+example : nativeBoundaryComputedValue boundaryIdentity ≠ 0 := by
+  intro h
+  exact boundaryIdentity_nonzero
+    (nativeBoundaryComputedValue_injective (h.trans nativeBoundaryComputedValue_zero.symm))
+
+example : (3 : ℤ) • nativeBoundaryComputedValue boundaryIdentity = 0 := by
+  rw [nativeBoundaryComputedValue_eq]
+  let e := DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+    mappedNativeBoundaryResolution 1
+  have hc : (3 : ℤ) • comparison 1 Z boundaryIdentity = 0 :=
+    ((comparison 1 Z).hom.map_zsmul boundaryIdentity 3).symm.trans
+      ((congrArg (comparison 1 Z) boundaryIdentity_three_smul_zero).trans
+        (comparison 1 Z).hom.map_zero)
+  exact (e.map_zsmul (comparison 1 Z boundaryIdentity) 3).symm.trans
+    ((congrArg e hc).trans e.map_zero)
+
+example : nativeBoundaryComputedValue (action 1 Z boundaryIdentity) =
+    DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+      mappedNativeBoundaryResolution 1
+      (targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity)) := by
+  rw [nativeBoundaryComputedValue_eq]
+  have h := ConcreteCategory.congr_hom (comparison_coefficient_naturality 1 Z)
+    boundaryIdentity
+  change targetAction 1 (T.obj Z) (comparison 1 Z boundaryIdentity) =
+    comparison 1 Z (action 1 Z boundaryIdentity) at h
+  exact congrArg (DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+    mappedNativeBoundaryResolution 1) h.symm
+
+example : nativeBoundaryComputedValue (action 1 Z boundaryIdentity) ≠ 0 := by
+  intro h
+  have hz := nativeBoundaryComputedValue_injective
+    (h.trans nativeBoundaryComputedValue_zero.symm)
+  exact boundaryTwice_nonzero (action_boundaryIdentity.symm.trans hz)
+
+example : nativeBoundaryComputedValue (action 1 Z boundaryIdentity) ≠
+    nativeBoundaryComputedValue boundaryIdentity := by
+  intro h
+  have hs := nativeBoundaryComputedValue_injective h
+  exact boundaryTwice_ne_boundaryIdentity (action_boundaryIdentity.symm.trans hs)
+
+
+/-! A native negative complex automorphism changes the coaugmentation but
+preserves the underlying resolution complex. Its raw degree-one class is not
+an augmentation-compatible identification of the two computations. -/
+
+private def negativeBoundaryResolution : InjectiveResolution (T.obj Z) :=
+  { mappedNativeBoundaryResolution with
+    ι := mappedNativeBoundaryResolution.ι ≫
+      (-Iso.refl mappedNativeBoundaryResolution.cocomplex).hom
+    quasiIso := by infer_instance }
+
+private def negativeBoundaryLift : InjectiveResolution.Hom
+    mappedNativeBoundaryResolution negativeBoundaryResolution (𝟙 (T.obj Z)) where
+  hom := (-Iso.refl mappedNativeBoundaryResolution.cocomplex).hom
+  ι_f_zero_comp_hom_f_zero := by
+    change (mappedNativeBoundaryResolution.ι ≫
+        (-Iso.refl mappedNativeBoundaryResolution.cocomplex).hom).f 0 =
+      ((CochainComplex.single₀ D).map (𝟙 (T.obj Z)) ≫
+        negativeBoundaryResolution.ι).f 0
+    rw [CategoryTheory.Functor.map_id, Category.id_comp]
+    rfl
+
+private def targetBoundarySeed :
+    ((B.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      mappedNativeBoundaryResolution.cocomplex).homology 1 :=
+  (Functor.rightDerivedPrecompHomologyIsoOfIso T B α 1
+    nativeBoundaryResolution).hom (nativeBoundarySeed boundaryIdentity)
+
+private theorem negativeBoundaryLift_homology :
+    HomologicalComplex.homologyMap
+      ((B.mapHomologicalComplex (ComplexShape.up ℕ)).map negativeBoundaryLift.hom) 1 =
+    -(𝟙 (((B.mapHomologicalComplex (ComplexShape.up ℕ)).obj
+      mappedNativeBoundaryResolution.cocomplex).homology 1)) := by
+  change (HomologicalComplex.homologyFunctor AddCommGrpCat.{1} (ComplexShape.up ℕ) 1).map
+      ((B.mapHomologicalComplex (ComplexShape.up ℕ)).map
+        (-𝟙 mappedNativeBoundaryResolution.cocomplex)) = _
+  rw [CategoryTheory.Functor.map_neg, CategoryTheory.Functor.map_id,
+    CategoryTheory.Functor.map_neg, CategoryTheory.Functor.map_id]
+
+private def negativeBoundaryRawValue : Abelian.Ext (T.obj Q) (T.obj Z) 1 :=
+  DerivedCoyoneda.augmentedInjectiveResolutionExtValue (T.obj Q)
+    negativeBoundaryResolution 1 targetBoundarySeed
+
+private theorem negativeBoundaryRawValue_eq_neg :
+    negativeBoundaryRawValue = -nativeBoundaryComputedValue boundaryIdentity := by
+  have hm : HomologicalComplex.homologyMap
+      ((B.mapHomologicalComplex (ComplexShape.up ℕ)).map negativeBoundaryLift.hom) 1
+      targetBoundarySeed = -targetBoundarySeed := by
+    rw [negativeBoundaryLift_homology]
+    rfl
+  have h := DerivedCoyoneda.augmentedInjectiveResolutionExtValue_naturality
+    (T.obj Q) mappedNativeBoundaryResolution negativeBoundaryResolution 1
+    negativeBoundaryLift targetBoundarySeed
+  rw [hm, Abelian.Ext.comp_mk₀_id] at h
+  have hn : DerivedCoyoneda.augmentedInjectiveResolutionExtValue (T.obj Q)
+      negativeBoundaryResolution 1 (-targetBoundarySeed) = -negativeBoundaryRawValue := by
+    change DerivedCoyoneda.augmentedInjectiveResolutionExtValue (T.obj Q)
+        negativeBoundaryResolution 1 (-targetBoundarySeed) =
+      -DerivedCoyoneda.augmentedInjectiveResolutionExtValue (T.obj Q)
+        negativeBoundaryResolution 1 targetBoundarySeed
+    simp only [DerivedCoyoneda.augmentedInjectiveResolutionExtValue_eq_homologyData]
+    exact (DerivedCoyoneda.homologyDataExt (T.obj Q)
+      negativeBoundaryResolution 1).homologyIso.hom.hom.map_neg targetBoundarySeed
+  have he : -negativeBoundaryRawValue = nativeBoundaryComputedValue boundaryIdentity :=
+    hn.symm.trans h
+  simpa only [neg_neg] using congrArg (fun x => -x) he
+
+private theorem nativeBoundaryComputedValue_neg (a : (P.rightDerived 1).obj Z) :
+    nativeBoundaryComputedValue (-a) = -nativeBoundaryComputedValue a := by
+  simp only [nativeBoundaryComputedValue_eq]
+  rw [(comparison 1 Z).hom.map_neg]
+  exact (DerivedCoyoneda.rightDerivedCoyonedaObjAddEquiv (T.obj Q)
+    mappedNativeBoundaryResolution 1).map_neg (comparison 1 Z a)
+
+private theorem boundaryIdentity_neg_ne : -boundaryIdentity ≠ boundaryIdentity := by
+  intro h
+  have h2 : boundaryIdentity + boundaryIdentity = 0 :=
+    (congrArg (fun x => x + boundaryIdentity) h).symm.trans
+      (neg_add_cancel boundaryIdentity)
+  have h3 : (boundaryIdentity + boundaryIdentity) + boundaryIdentity = 0 := by
+    calc
+      (boundaryIdentity + boundaryIdentity) + boundaryIdentity =
+          ((1 : ℤ) + 1 + 1) • boundaryIdentity := by
+        rw [add_zsmul, add_zsmul, one_zsmul]
+      _ = (3 : ℤ) • boundaryIdentity := rfl
+      _ = 0 := boundaryIdentity_three_smul_zero
+  rw [h2, zero_add] at h3
+  exact boundaryIdentity_nonzero h3
+
+private theorem negativeBoundaryRawValue_ne :
+    negativeBoundaryRawValue ≠ nativeBoundaryComputedValue boundaryIdentity := by
+  intro h
+  have hs : nativeBoundaryComputedValue (-boundaryIdentity) =
+      nativeBoundaryComputedValue boundaryIdentity :=
+    (nativeBoundaryComputedValue_neg boundaryIdentity).trans
+      (negativeBoundaryRawValue_eq_neg.symm.trans h)
+  exact boundaryIdentity_neg_ne (nativeBoundaryComputedValue_injective hs)
+
+example : (InjectiveResolution.cohomologyComparisonIso mappedNativeBoundaryResolution
+    negativeBoundaryResolution B 1).hom targetBoundarySeed = -targetBoundarySeed := by
+  have h := InjectiveResolution.cohomologyComparisonIso_hom_eq_map negativeBoundaryLift B 1
+  change (InjectiveResolution.cohomologyComparisonIso mappedNativeBoundaryResolution
+      negativeBoundaryResolution B 1).hom = HomologicalComplex.homologyMap
+    ((B.mapHomologicalComplex (ComplexShape.up ℕ)).map negativeBoundaryLift.hom) 1 at h
+  rw [h, negativeBoundaryLift_homology]
+  rfl
+
+example : DerivedCoyoneda.augmentedInjectiveResolutionExtValue (T.obj Q)
+    negativeBoundaryResolution 1
+    ((InjectiveResolution.cohomologyComparisonIso mappedNativeBoundaryResolution
+      negativeBoundaryResolution B 1).hom targetBoundarySeed) =
+    nativeBoundaryComputedValue boundaryIdentity :=
+  DerivedCoyoneda.augmentedInjectiveResolutionExtValue_comparison (T.obj Q)
+    mappedNativeBoundaryResolution negativeBoundaryResolution 1 targetBoundarySeed
+
+example : negativeBoundaryRawValue ≠ nativeBoundaryComputedValue boundaryIdentity :=
+  negativeBoundaryRawValue_ne
+
+example : negativeBoundaryRawValue ≠ 0 := by
+  intro h
+  have hs := nativeBoundaryComputedValue_injective
+    ((nativeBoundaryComputedValue_neg boundaryIdentity).trans
+      (negativeBoundaryRawValue_eq_neg.symm.trans
+        (h.trans nativeBoundaryComputedValue_zero.symm)))
+  exact boundaryIdentity_nonzero (by
+    simpa only [neg_neg, neg_zero] using congrArg (fun x => -x) hs)
+
+universe wExt wModel
+
+example [HasExt.{wExt} D] [HasDerivedCategory.{wModel} D] :
+    Abelian.Ext.sizeEquiv.{wModel, 1, wExt, 1, 2} (T.obj Q) (T.obj Z) 1
+        negativeBoundaryRawValue ≠
+      Abelian.Ext.sizeEquiv.{wModel, 1, wExt, 1, 2} (T.obj Q) (T.obj Z) 1
+        (nativeBoundaryComputedValue boundaryIdentity) := by
+  intro h
+  exact negativeBoundaryRawValue_ne
+    ((Abelian.Ext.sizeEquiv.{wModel, 1, wExt, 1, 2} (T.obj Q) (T.obj Z) 1).injective h)
 
 end MathlibExtTest.RightDerivedPrecompositionNonsplitBoundary
