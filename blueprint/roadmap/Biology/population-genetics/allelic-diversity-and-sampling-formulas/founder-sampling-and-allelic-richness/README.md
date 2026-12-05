@@ -16,3 +16,10 @@
 - [Estimators of Shannon genetic diversity](estimators-of-shannon-genetic-diversity/README.md)
 - [Founder events in endogamous groups](founder-events-in-endogamous-groups/README.md)
 - [IBD score for founder events](ibd-score-for-founder-events/README.md)
+
+## IBD score of a founder population
+
+- [Ibd Score](ibd-score.md)
+- [The haplotype pairs counted by the IBD score](card-between-pairs.md)
+- [Expected IBD score](integral-ibd-score.md)
+- [Expected IBD score of exchangeable haplotypes](integral-ibd-score-of-exchangeable.md)

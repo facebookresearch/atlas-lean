@@ -11,11 +11,11 @@ We have $\eta/2>0$, and there are **no** $C>0$ and $n_0\in\mathbb N$ such that e
 ## Proof depends on
 
 - [Explicit sequence lower bound](explicit-power-lower-bound.md)
-- Compare $Cn^{-2+\eta/2}$ to $n^{-2+\eta}$ for arbitrarily large sizes from the lower bound.
+- [Power-law bounds along unbounded sizes](power-law-bounds-along-unbounded-sizes.md)
 
 ## Expansion
 
-Use divergence of $n_j^{\eta/2}$ and choose an index meeting both size thresholds and the strict comparison. It depends on the construction, so it is not a ready wanted task.
+Given the configurations in the sequence lower bound, compare their least triangle areas with $Cn^{-2+\eta/2}$ using $c=1$, $a=-2+\eta/2$, and $b=-2+\eta$. Choose a size in the sequence at least $\max(n_0,3)$ where the strict comparison holds. The construction of those configurations is a separate prerequisite.
 
 ## Sources
 

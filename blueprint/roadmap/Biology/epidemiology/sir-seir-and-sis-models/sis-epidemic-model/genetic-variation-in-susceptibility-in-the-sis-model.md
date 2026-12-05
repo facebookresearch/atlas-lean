@@ -22,6 +22,7 @@ With heterogeneous susceptibility the formula $1 - 1/R_0$ is no longer exact for
 
 - [Endemic equilibrium of the SIS model](is-solution-const-endemic.md)
 - [Basic reproduction number of the SIS model](r0-eq.md)
+- [The infinitesimal model of inheritance](../../../quantitative-genetics/mendelian-segregation-and-the-infinitesimal-mode/infinitesimal-model-definition.md)
 
 ## Expansion
 

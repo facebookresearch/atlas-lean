@@ -9,4 +9,5 @@
 - [Strong Markov property for a.s.-finite stopping times](strong-markov-chain-ae-finite.md)
 - [Strong Markov property for everywhere-finite stopping times](strong-markov-chain.md)
 
-- [Dynkin martingale of a discrete-time Markov chain](dynkin-martingale-of-a-discrete-time-markov-chai.md)
+- [Discrete Dynkin martingale for a bounded observable](martingale-dynkin.md)
+- [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests-for-a-markov-chain.md)
