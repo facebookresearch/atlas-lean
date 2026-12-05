@@ -22,13 +22,16 @@ the expected receipt of the library mechanism `sequentialPostedPrice` is a separ
 `sequentialPostedPriceRevenue_eq_seqRevenue`, of a later companion module on the library
 benchmarks.
 
-* `toTri`: a regular environment, an order and prices give triangular parameters with the same
-  value of the revenue formula and pointwise smaller anonymous revenue (Lemma 2).
+* `toTri`: a regular environment, a duplicate-free order and nonnegative prices give
+  triangular parameters with the same value of the revenue formula and, at every nonnegative
+  common price, anonymous revenue no larger (Lemma 2). The source uses the full optimal order;
+  a duplicate-free sublist is an extension.
 * `seqRevenueList_le_insertionSort`: visiting buyers in decreasing order of `v` gives the
   largest value of the formula (Lemma 1, ordering part, by an exchange argument).
 * `exists_equalRevenue_reduction`: the reduction of Lemma 11, which splits off one unit of the
   formula against the source's limiting triangular law `TRI(∞)` in the anonymous constraint.
-  `TRI(∞)` is the limit of `TRI(N, 1/N)` as `N → ∞`, with CDF `x ↦ x / (x + 1)` on `[0, ∞)`.
+  `TRI(∞)` is the limit of `TRI(N, 1/N)` as `N → ∞`, with CDF `x ↦ x / (1 + x)` for `x ≥ 0`
+  and `0` below.
   It is not the classical equal-revenue (Pareto) law with CDF `1 - 1/x` on `[1, ∞)`: it earns
   `p / (p + 1) < 1` at every finite nonnegative price `p` (a negative price is accepted and
   paid), so its unit is the supremum over nonnegative prices.
@@ -40,11 +43,15 @@ open MeasureTheory Set Filter
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
-/-- Product of triangular refusal probabilities at price `x`. -/
+/-- The product of the formulas `triRefuse v q x` over the list. For parameters `v ≥ 0`,
+`0 ≤ q ≤ 1` (`Valid`, as in Jin, Lu, Tang and Xiao, §2.1–2.2) it is the probability that
+independent triangular buyers all refuse the price `x`. -/
 noncomputable def triProd (L : List (ℝ × ℝ)) (x : ℝ) : ℝ :=
   (L.map fun a => triRefuse a.1 a.2 x).prod
 
-/-- Anonymous revenue of the price `x` against a triangular list. -/
+/-- The anonymous revenue formula `x (1 - triProd L x)`. For a `Valid` list it is the expected
+revenue of the common price `x` against independent triangular buyers; for general real pairs it
+need not be: `triAP [(1, 2)] 1 = 2`. -/
 noncomputable def triAP (L : List (ℝ × ℝ)) (x : ℝ) : ℝ := x * (1 - triProd L x)
 
 /-- Parameters `v ≥ 0` and `q ∈ [0, 1]`. -/
@@ -188,7 +195,9 @@ section Environment
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Triangular parameters `(pᵢ, Pr[bᵢ ≥ pᵢ])` along an order. -/
+/-- The pairs `(pᵢ, μᵢ(Ici pᵢ))` along an order: triangular parameters `(pᵢ, Pr[bᵢ ≥ pᵢ])` when
+the `μ i` are probability laws and the prices are nonnegative (`valid_toTri`). For general
+measures the second entries are the real values of masses, not necessarily probabilities. -/
 noncomputable def toTri (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ) : List (ℝ × ℝ) :=
   order.map fun i => (price i, acceptProb (μ i) (price i))
 
@@ -203,10 +212,15 @@ lemma valid_toTri {μ : ι → Measure ℝ} (hμ : ∀ i, IsValueLaw (μ i)) (or
   simp only [toTri, List.mem_map] at ha
   obtain ⟨i, -, rfl⟩ := ha
   have := (hμ i).isProb
-  exact ⟨hp i, acceptProb_nonneg _ _, acceptProb_le_one _⟩
+  exact ⟨hp i, SingleItemPricing.acceptProb_nonneg _, SingleItemPricing.acceptProb_le_one _⟩
 
-/-- **Lemma 2, anonymous part.** The triangular parameters have pointwise smaller anonymous
-revenue than the regular environment. -/
+/-- **Lemma 2, anonymous part.** For regular value laws, a duplicate-free visit list and
+nonnegative personal prices, at every nonnegative common price `x` the anonymous revenue of the
+triangular parameters is no larger than that of the environment. The client test shows that
+the duplicate-free order and the nonnegative common price cannot be dropped: listing a buyer
+twice, or offering a negative common price, reverses the inequality. The nonnegative personal
+prices are the chosen prices at which `refuseProb_le_triRefuse` applies (it needs `v ≥ 0`);
+the test gives no counterexample without them. -/
 theorem triAP_toTri_le {μ : ι → Measure ℝ} (hμ : ∀ i, IsRegularLaw (μ i)) {order : List ι}
     (hnd : order.Nodup) {price : ι → ℝ} (hp : ∀ i, 0 ≤ price i) {x : ℝ} (hx : 0 ≤ x) :
     triAP (toTri μ order price) x ≤ anonymousRevenue μ x := by
@@ -406,9 +420,16 @@ lemma triProd_le_of_ge {x : ℝ} (hx : 0 < x) :
 
 /-- **Lemma 11 (finite form).** A sorted triangular list with anonymous revenue at most `1`
 either has `seqRevenueList` at most `1`, or one unit of it can be charged to the limiting
-triangular law `TRI(∞)` with CDF `x ↦ x/(x+1)`: there is a sorted list `L'` with
-`seqRevenueList L ≤ 1 + seqRevenueList L'` such that `L'` together with `TRI(∞)` still has
-anonymous revenue at most `1` at every price `x > 0`. -/
+triangular law `TRI(∞)` with CDF `x ↦ x/(1+x)` for `x ≥ 0` and `0` below: there is a sorted list
+`L'` with `seqRevenueList L ≤ 1 + seqRevenueList L'` such that `L'` together with `TRI(∞)` still
+has anonymous revenue at most `1` at every price `x > 0`.
+
+This corrects two points of the proof of Lemma 11 in Appendix C.3 of Jin, Lu, Tang and Xiao.
+Its first revenue comparison is printed in the reverse direction; the argument needs the one
+proved here, in which the objective does not decrease. Its range of prices where only `TRI(∞)`
+counts includes the split buyer's value, where that buyer still accepts because a tie buys;
+here only prices strictly above that value see `TRI(∞)` alone. The client test checks both
+points on the list `[(2, 2/5), (1, 1/2)]`. -/
 theorem exists_equalRevenue_reduction {L : List (ℝ × ℝ)} (hL : Valid L)
     (hs : L.Pairwise GeFst) (hfeas : ∀ x, 0 < x → triAP L x ≤ 1) :
     seqRevenueList L ≤ 1 ∨
