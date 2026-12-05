@@ -39,8 +39,9 @@ inductive Term (s p : ℕ) where
   | times (a b : Term s p)
   | distance (i j : Fin p)
 
-/-- A quantifier-free Boolean matrix. Other connectives and order comparisons are definable
-from negation, conjunction, scalar equality and strict order. -/
+/-- Quantifier-free matrices in `s` scalar and `p` point variables: falsity `bot`, point
+equality `pointEq i j`, scalar equality `scalarEq a b` and strict order `lt a b` of scalar terms,
+negation `neg` and conjunction `conj`. -/
 inductive QF (s p : ℕ) where
   | bot
   | pointEq (i j : Fin p)
@@ -51,7 +52,9 @@ inductive QF (s p : ℕ) where
 
 variable {s p : ℕ} {X : Type*} [MetricSpace X]
 
-/-- Interpret the rational constants in `ℝ` and the distance in the chosen point space. -/
+/-- The value of a scalar term under the scalar assignment `v` and the point assignment `w`:
+`scalar i` is `v i`, `rat q` is `q` as a real number, `neg`, `plus` and `times` are negation,
+addition and multiplication in `ℝ`, and `distance i j` is `dist (w i) (w j)`. -/
 noncomputable def Term.eval (v : Fin s → ℝ) (w : Fin p → X) : Term s p → ℝ
   | .scalar i => v i
   | .rat q => q
@@ -60,7 +63,9 @@ noncomputable def Term.eval (v : Fin s → ℝ) (w : Fin p → X) : Term s p →
   | .times a b => a.eval v w * b.eval v w
   | .distance i j => dist (w i) (w j)
 
-/-- Truth of the matrix at the indicated scalar and point assignments. -/
+/-- Truth of a matrix under the scalar assignment `v` and the point assignment `w`: `bot` is
+false, `pointEq i j` is `w i = w j`, `scalarEq a b` and `lt a b` compare the values of `a` and
+`b` in `ℝ` by `=` and `<`, and `neg` and `conj` are negation and conjunction. -/
 def QF.Realize (v : Fin s → ℝ) (w : Fin p → X) : QF s p → Prop
   | .bot => False
   | .pointEq i j => w i = w j
@@ -78,14 +83,19 @@ structure Sentence where
   up : ℕ
   matrix : QF (es + us) (ep + up)
 
-/-- Realization of the prefix. Existential choices must work for *every* subsequent
-universal assignment; they may not depend on the latter. -/
+/-- The sentence `φ` holds in `X` when there are scalars `x : Fin φ.es → ℝ` and points
+`y : Fin φ.ep → X` such that for all scalars `u : Fin φ.us → ℝ` and points `v : Fin φ.up → X`
+the matrix holds: `∃ x y, ∀ u v, φ.matrix.Realize (Fin.append x u) (Fin.append y v)`. The
+existential choices must work for *every* universal assignment; they may not depend on it. -/
 def Sentence.Holds (φ : Sentence) (X : Type*) [MetricSpace X] : Prop :=
   ∃ (x : Fin φ.es → ℝ) (y : Fin φ.ep → X), ∀ (u : Fin φ.us → ℝ) (v : Fin φ.up → X),
     φ.matrix.Realize (Fin.append x u) (Fin.append y v)
 
-/-- Fixed tagged pairing code for a scalar term. The rational code uses the standard
-encoding of reduced rationals, not an encoding of arbitrary real numbers. -/
+/-- The code of a scalar term is `Nat.pair t c`, with tag `t = 0, …, 5` in constructor order
+and `c` equal to `i` for `scalar i`, `Encodable.encode q` for `rat q` (the standard encoding of
+reduced rationals, not an encoding of arbitrary real numbers), `a.code` for `neg a`,
+`Nat.pair a.code b.code` for `plus a b` and `times a b`, and `Nat.pair i j` for
+`distance i j`. -/
 def Term.code : Term s p → ℕ
   | .scalar i => Nat.pair 0 i
   | .rat q => Nat.pair 1 (Encodable.encode q)
@@ -100,7 +110,9 @@ theorem Term.code_injective : Function.Injective (Term.code (s := s) (p := p)) :
   induction a <;> intro b <;> cases b <;>
     simp [Term.code, Nat.pair_eq_pair, Encodable.encode_inj, Fin.val_inj] <;> grind
 
-/-- Fixed tagged pairing code for the matrix. -/
+/-- The code of a matrix is `Nat.pair t c`, with tag `t = 0, …, 5` in constructor order and `c`
+equal to `0` for `bot`, `Nat.pair i j` for `pointEq i j`, `Nat.pair a.code b.code` for
+`scalarEq a b`, `lt a b` and `conj a b`, and `a.code` for `neg a`. -/
 def QF.code : QF s p → ℕ
   | .bot => Nat.pair 0 0
   | .pointEq i j => Nat.pair 1 (Nat.pair i j)
@@ -109,13 +121,15 @@ def QF.code : QF s p → ℕ
   | .neg a => Nat.pair 4 a.code
   | .conj a b => Nat.pair 5 (Nat.pair a.code b.code)
 
-/-- Matrix codes retain the term syntax as well as every Boolean connective. -/
+/-- Distinct matrices in the same context have distinct codes. -/
 theorem QF.code_injective : Function.Injective (QF.code (s := s) (p := p)) := by
   intro a
   induction a <;> intro b <;> cases b <;>
     simp [QF.code, Nat.pair_eq_pair, Term.code_injective.eq_iff, Fin.val_inj] <;> grind
 
-/-- Sentence codes include four block sizes; neither sort nor quantifier prefix is erased. -/
+/-- The code of a sentence is
+`Nat.pair es (Nat.pair ep (Nat.pair us (Nat.pair up matrix.code)))`: the four block sizes and the
+code of the matrix. -/
 def Sentence.code (φ : Sentence) : ℕ :=
   Nat.pair φ.es (Nat.pair φ.ep (Nat.pair φ.us (Nat.pair φ.up φ.matrix.code)))
 
@@ -140,7 +154,8 @@ def integerLine : Space where
   metric := inferInstance
   nonempty := inferInstance
 
-/-- Validity of the coded sentences in every member of a class of nonempty metric spaces. -/
+/-- The set of codes `φ.code` of the sentences `φ` that hold in every member of the class `K`
+of nonempty metric spaces. -/
 def ValidCodes (K : Set Space) : Set ℕ :=
   Sentence.code '' {φ | ∀ M ∈ K, φ.Holds M.carrier}
 
