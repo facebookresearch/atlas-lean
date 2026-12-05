@@ -22,6 +22,15 @@ incentive compatible on `[0, 3]`: type `5 / 2` gains `1 / 2` by reporting `3`. S
 
 * Off the support the menu utility differs from the flat continuation: at the type `5 / 2` it
   is `1 / 2` (attained by the support option of type `3`), while the flat rules give `0`.
+* Off the support the envelope allocation is the right derivative of the menu utility: at
+  `5 / 2` both are `1`.
+* The least-type lemma gives `IsIncentiveCompatibleOn.utility_nonneg_of_lowest` on an interval.
+* Without individual rationality on the support the subgradient inequality fails: on
+  `S = [1, 2]`, the rules `Q = 1`, `P = 3` are incentive compatible and allocate in `[0, 1]`,
+  but the menu utility is `0` at `1` and `2` while the allocation at `1` is `1`.
+* Without bounded options the menu utility is the real `sSup` convention `0`, not an upper bound:
+  on `S = [1, ∞)` with `Q s = s` and `P s = s - 1`, the menu utility is `1 / 2` at `1 / 2` and
+  `0` at `2`, while the option `2` gives type `2` the utility `3`.
 * Negative control: the carrier hypothesis is needed. For the point mass at `1` and `S = {3}`,
   the constant rules that allocate the item and charge `3` at every report are incentive
   compatible and individually rational on `S`, the buyer's actual type `1` has utility `-2`,
@@ -137,6 +146,97 @@ example : truthfulUtility (envelopeAlloc S Q P) (envelopePay S Q P) (5 / 2) = 1 
     truthfulUtility Q P (5 / 2) = 0 := by
   refine ⟨by rw [truthfulUtility_envelope, menuUtility_five_halves], ?_⟩
   norm_num [truthfulUtility, Q, P]
+
+-- Off the support the envelope allocation is the right derivative of the menu utility: at `5 / 2`
+-- the menu utility is `t - 2` to the right, and the envelope allocation is `1`.
+example : envelopeAlloc S Q P (5 / 2) = 1 := by
+  have hU : ∀ y ∈ Ioi (5 / 2 : ℝ), menuUtility S Q P y = y - 2 := by
+    intro y hy
+    have hy' : (5 / 2 : ℝ) < y := hy
+    refine le_antisymm (menuUtility_le (fun s hs => ?_) (by linarith)) ?_
+    · simp only [S, mem_insert_iff, mem_singleton_iff] at hs
+      rcases hs with rfl | rfl
+      · norm_num [Q, P]
+        linarith
+      · norm_num [Q, P]
+    · have := le_menuUtility hIC hQ (show (3 : ℝ) ∈ S by simp [S]) y
+      norm_num [Q, P] at this
+      linarith
+  have h1 := hasDerivWithinAt_menuUtility hIC hQ (t := 5 / 2) (by norm_num [S])
+  have h2 : HasDerivWithinAt (menuUtility S Q P) 1 (Ioi (5 / 2)) (5 / 2) := by
+    refine ((hasDerivAt_id (5 / 2 : ℝ)).sub_const 2).hasDerivWithinAt.congr
+      (fun y hy => hU y hy) ?_
+    rw [menuUtility_five_halves]
+    norm_num
+  exact (uniqueDiffWithinAt_Ioi (5 / 2 : ℝ)).eq_deriv _ h1 h2
+
+-- On an interval `[a, b]` with least element `a`, the least-type lemma gives the conclusion of
+-- `IsIncentiveCompatibleOn.utility_nonneg_of_lowest` from the same hypotheses.
+example {Q P : ℝ → ℝ} {a b : ℝ} (h : IsIncentiveCompatibleOn Q P a b)
+    (hQ : ∀ t ∈ Icc a b, 0 ≤ Q t) (ha : 0 ≤ truthfulUtility Q P a) {t : ℝ} (ht : t ∈ Icc a b) :
+    0 ≤ truthfulUtility Q P t :=
+  truthfulUtility_nonneg_of_isLeast h hQ (isLeast_Icc (ht.1.trans ht.2)) ha t ht
+
+/-! ### The subgradient inequality needs individual rationality on the support -/
+
+private noncomputable def Q₂ (_ : ℝ) : ℝ := 1
+private noncomputable def P₂ (_ : ℝ) : ℝ := 3
+
+private theorem hIC₂ : ∀ s ∈ Icc (1 : ℝ) 2, ∀ t ∈ Icc (1 : ℝ) 2,
+    t * Q₂ s - P₂ s ≤ truthfulUtility Q₂ P₂ t := by
+  intro s _ t _
+  norm_num [Q₂, P₂, truthfulUtility]
+
+private theorem hQ₂ : ∀ t ∈ Icc (1 : ℝ) 2, Q₂ t ∈ Icc (0 : ℝ) 1 := by
+  intro t _
+  norm_num [Q₂]
+
+private theorem menuUtility₂ {t : ℝ} (ht : t ≤ 2) : menuUtility (Icc 1 2) Q₂ P₂ t = 0 :=
+  le_antisymm (menuUtility_le (fun s _ => by norm_num [Q₂, P₂]; linarith) le_rfl)
+    (menuUtility_nonneg hIC₂ hQ₂ t)
+
+-- On `[1, 2]` the rules `Q = 1`, `P = 3` are incentive compatible with allocations in `[0, 1]`,
+-- but type `1` has utility `-2`, and `menuUtility 1 + (2 - 1) * envelopeAlloc 1 ≤ menuUtility 2`
+-- fails, since it reads `0 + 1 ≤ 0`.
+example : truthfulUtility Q₂ P₂ 1 < 0 ∧
+    ¬ (menuUtility (Icc 1 2) Q₂ P₂ 1 + (2 - 1) * envelopeAlloc (Icc 1 2) Q₂ P₂ 1 ≤
+      menuUtility (Icc 1 2) Q₂ P₂ 2) := by
+  refine ⟨by norm_num [truthfulUtility, Q₂, P₂], ?_⟩
+  rw [menuUtility₂ (by norm_num), menuUtility₂ le_rfl,
+    envelopeAlloc_of_mem (show (1 : ℝ) ∈ Icc 1 2 by norm_num)]
+  norm_num [Q₂]
+
+/-! ### Unbounded options: the menu utility is the `sSup` convention -/
+
+private noncomputable def Q₃ (s : ℝ) : ℝ := s
+private noncomputable def P₃ (s : ℝ) : ℝ := s - 1
+
+-- On `S = [1, ∞)` with `Q s = s` and `P s = s - 1`, type `t` gets `1 + (t - 1) s` from report `s`.
+-- At `t = 1 / 2` the best option is `s = 1`, with utility `1 / 2`.
+example : menuUtility (Ici 1) Q₃ P₃ (1 / 2) = 1 / 2 := by
+  refine le_antisymm (menuUtility_le (fun s hs => ?_) (by norm_num)) ?_
+  · have : (1 : ℝ) ≤ s := hs
+    norm_num [Q₃, P₃]
+    linarith
+  · refine le_csSup ⟨1 / 2, ?_⟩ (mem_insert_of_mem _ ⟨1, le_rfl, by norm_num [Q₃, P₃]⟩)
+    rintro _ (rfl | ⟨s, hs, rfl⟩)
+    · norm_num
+    · have : (1 : ℝ) ≤ s := hs
+      norm_num [Q₃, P₃]
+      linarith
+
+-- At `t = 2` the utilities `1 + s` are unbounded, so the menu utility is `0` and the option `2`,
+-- with utility `3`, exceeds it.
+example : menuUtility (Ici 1) Q₃ P₃ 2 = 0 ∧ ¬ (2 * Q₃ 2 - P₃ 2 ≤ menuUtility (Ici 1) Q₃ P₃ 2) := by
+  have h : menuUtility (Ici 1) Q₃ P₃ 2 = 0 := by
+    refine Real.sSup_of_not_bddAbove ?_
+    rintro ⟨M, hM⟩
+    have := hM (mem_insert_of_mem _ ⟨max 1 M, le_max_left _ _, rfl⟩)
+    norm_num [Q₃, P₃] at this
+    linarith [le_max_right 1 M]
+  refine ⟨h, ?_⟩
+  rw [h]
+  norm_num [Q₃, P₃]
 
 /-! ### Negative control: the support must carry the law -/
 

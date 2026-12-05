@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Convex.Deriv
 public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.GeneralAuction
 
 @[expose] public section
@@ -28,16 +30,20 @@ general give an incentive-compatible mechanism: for values `1` and `3`, selling 
 every type `t ≥ 3` is incentive compatible between the two support types, but type `5 / 2` gains
 `1 / 2` by reporting `3`.
 
-Instead, the menu utility `U t = sup ({0} ∪ {t Q s - P s | s ∈ S})`, the supremum of the
-utilities of the support options and of the null option, is a convex, nondecreasing and
+Instead, take the menu utility `U t = sup ({0} ∪ {t Q s - P s | s ∈ S})`, the supremum of the
+utilities of the support options and of the null option (the real `sSup`, which is `0` for a set
+that is not bounded above). When the options are incentive compatible among the types of `S` and
+`Q ∈ [0, 1]` on `S`, these utilities are bounded above and `U` is a convex, nondecreasing and
 `1`-Lipschitz function of the type; off `S` the supremum need not be attained by any option. On
 `S` it is the truthful utility, by support-restricted incentive compatibility and individual
-rationality. Keeping `(Q, P)` on `S` and choosing off `S` the right derivative of `U` as
-allocation, with payment `t Q̃ t - U t`, gives single-agent interim rules `(Q̃, P̃)` that are
-incentive compatible at every type, with `Q̃ ∈ [0, 1]` and `U 0 ≥ 0`, and equal to `(Q, P)` on
-`S` (`envelopeAlloc`, `envelopePay`, `isIncentiveCompatibleOn_envelope`). These rules are a
-device of the proof, not an auction the seller runs. Since `μ` is carried by `S`, both rules
-agree with the original ones `μ`-almost everywhere, and the general bound transfers:
+rationality. Keep `(Q, P)` on `S`, and off `S` take as allocation `Q̃ t` the infimum of the
+right secant slopes `(U t' - U t) / (t' - t)`, `t' > t`, which under these hypotheses is the
+right derivative of `U` (`hasDerivWithinAt_menuUtility`), with payment `t Q̃ t - U t`. This
+gives single-agent interim rules `(Q̃, P̃)` that are incentive compatible at every type, with
+`Q̃ ∈ [0, 1]` and `U 0 ≥ 0`, and equal to `(Q, P)` on `S` (`envelopeAlloc`, `envelopePay`,
+`isIncentiveCompatibleOn_envelope`). These rules are a device of the proof, not an auction the
+seller runs. Since `μ` is carried by `S`, both rules agree with the original ones `μ`-almost
+everywhere, and the general bound transfers:
 
 `∫ P dμ ≤ R (∫ Q dμ)`   (`integral_payment_le_of_concave_support`),
 
@@ -70,18 +76,26 @@ section Envelope
 
 variable (S : Set ℝ) (Q P : ℝ → ℝ)
 
-/-- **Menu utility.** The supremum of the utilities of type `t` over the options `(Q s, P s)`,
-`s ∈ S`, and the null option; it need not be attained by any option. -/
+/-- **Menu utility.** The supremum of the utilities `t * Q s - P s` of type `t` over the options
+`(Q s, P s)`, `s ∈ S`, and of the utility `0` of the null option; it need not be attained by any
+option. This is the real `sSup`, so it is `0` when these utilities are not bounded above; they
+are bounded above when `Q ∈ [0, 1]` on `S` and the options are incentive compatible among the
+types of `S` (`bddAbove_menu`). -/
 noncomputable def menuUtility (t : ℝ) : ℝ :=
   sSup (insert 0 ((fun s => t * Q s - P s) '' S))
 
 open Classical in
-/-- **Envelope allocation.** `Q` on `S`; off `S`, the right derivative of the menu utility. -/
+/-- **Envelope allocation.** `Q t` for `t ∈ S`; for `t ∉ S`, the infimum of the right secant
+slopes `(menuUtility S Q P t' - menuUtility S Q P t) / (t' - t)` over `t' > t` (the real `sInf`,
+which is `0` if these slopes are not bounded below). When `Q ∈ [0, 1]` on `S` and the options are
+incentive compatible among the types of `S`, it is the right derivative of the menu utility at
+every `t ∉ S` (`hasDerivWithinAt_menuUtility`). -/
 noncomputable def envelopeAlloc (t : ℝ) : ℝ :=
   if t ∈ S then Q t
   else sInf ((fun t' => (menuUtility S Q P t' - menuUtility S Q P t) / (t' - t)) '' Ioi t)
 
-/-- **Envelope payment.** The payment `t Q̃ t - U t` that leaves type `t` its menu utility. -/
+/-- **Envelope payment.** The payment `t * envelopeAlloc S Q P t - menuUtility S Q P t`, which
+leaves type `t` its menu utility. -/
 noncomputable def envelopePay (t : ℝ) : ℝ :=
   t * envelopeAlloc S Q P t - menuUtility S Q P t
 
@@ -120,7 +134,8 @@ theorem menuUtility_le {t c : ℝ} (h : ∀ s ∈ S, t * Q s - P s ≤ c) (hc : 
     · exact h s hs)
 
 /-- **On the support the menu utility is the truthful utility**, under incentive compatibility and
-individual rationality among the types of `S`. Off `S` it can be larger. -/
+individual rationality among the types of `S`, with `Q ∈ [0, 1]` on `S`. Off `S` it can be
+larger. -/
 theorem menuUtility_eq (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t) {t : ℝ} (ht : t ∈ S) :
     menuUtility S Q P t = truthfulUtility Q P t :=
   le_antisymm (menuUtility_le (fun s hs => hIC s hs t ht) (hIR t ht))
@@ -169,7 +184,32 @@ theorem envelopeAlloc_mem (t : ℝ) : envelopeAlloc S Q P t ∈ Icc (0 : ℝ) 1 
     exact ⟨le_csInf ⟨_, hmem⟩ hlow,
       (csInf_le ⟨0, hlow⟩ hmem).trans (slope_mem hIC hQ (lt_add_one t)).2⟩
 
-/-- **The envelope allocation is a subgradient of the menu utility.** -/
+/-- **Off the support the envelope allocation is the right derivative of the menu utility.** If
+`Q ∈ [0, 1]` on `S` and the options are incentive compatible among the types of `S`, then at every
+`t ∉ S` the menu utility has right derivative `envelopeAlloc S Q P t`, the limit of its right
+secant slopes. -/
+theorem hasDerivWithinAt_menuUtility {t : ℝ} (ht : t ∉ S) :
+    HasDerivWithinAt (menuUtility S Q P) (envelopeAlloc S Q P t) (Ioi t) t := by
+  rw [hasDerivWithinAt_iff_tendsto_slope' (lt_irrefl t)]
+  have hsl : (fun t' => (menuUtility S Q P t' - menuUtility S Q P t) / (t' - t)) =
+      slope (menuUtility S Q P) t := by
+    funext t'
+    rw [slope_def_field]
+  have hmono : MonotoneOn (slope (menuUtility S Q P) t) (Ioi t) :=
+    ((convexOn_menuUtility hIC hQ).slope_mono (mem_univ t)).mono
+      fun u hu => ⟨mem_univ u, by simpa using (mem_Ioi.1 hu).ne'⟩
+  have hbdd : BddBelow (slope (menuUtility S Q P) t '' Ioi t) := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨u, hu, rfl⟩
+    rw [← hsl]
+    exact (slope_mem hIC hQ hu).1
+  have h := hmono.tendsto_nhdsGT hbdd
+  simpa only [envelopeAlloc, ht, ite_false, hsl] using h
+
+/-- **The envelope allocation is a subgradient of the menu utility**:
+`menuUtility S Q P t + (t' - t) * envelopeAlloc S Q P t ≤ menuUtility S Q P t'` for all `t, t'`,
+when the options are incentive compatible among the types of `S`, `Q ∈ [0, 1]` on `S`, and the
+truthful utility is nonnegative at every type of `S`. -/
 theorem menuUtility_add_mul_le (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t) (t t' : ℝ) :
     menuUtility S Q P t + (t' - t) * envelopeAlloc S Q P t ≤ menuUtility S Q P t' := by
   by_cases ht : t ∈ S
@@ -222,9 +262,11 @@ theorem envelopePay_of_mem (hIR : ∀ t ∈ S, 0 ≤ truthfulUtility Q P t) {t :
 
 end Envelope
 
-/-- **Individual rationality from a least support type.** Under support-restricted incentive
-compatibility with `Q ≥ 0`, a nonnegative utility at a least element of `S` gives a nonnegative
-utility at every type of `S`. -/
+/-- **Individual rationality from a least support type.** If `(Q, P)` is incentive compatible
+among the reports and types of `S` and `Q ≥ 0` on `S`, a nonnegative utility at a least element
+of `S` gives a nonnegative utility at every type of `S`. For `S = [a, b]` with `a ≤ b` and the
+least element `a`, it gives the conclusion of `IsIncentiveCompatibleOn.utility_nonneg_of_lowest`
+from the same hypotheses. -/
 theorem truthfulUtility_nonneg_of_isLeast {S : Set ℝ} {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
     (hQ : ∀ t ∈ S, 0 ≤ Q t) {m : ℝ} (hm : IsLeast S m) (h : 0 ≤ truthfulUtility Q P m) :
