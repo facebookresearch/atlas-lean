@@ -26,3 +26,5 @@
 - [Common-variance M-step mean](soft-mean.md)
 - [The Gaussian-mixture M-step mean is the common-variance M-step mean](new-mean-eq-soft-mean.md)
 - [The M-step in the zero-variance limit](tendsto-soft-mean.md)
+- [Centroid Partition](centroid-partition.md)
+- [Kmeans Nearest](kmeans-nearest.md)

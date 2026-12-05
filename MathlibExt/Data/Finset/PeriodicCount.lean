@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+`P2M/Sol/S_ModularCurve_CupPairing_exists_isParabolicHom_eq_sub_of_forall_finsum_eq_zero.lean`
+(https://github.com/anthropics/fermats-last-theorem/tree/6e837e75355538c7f80bab5b956861e86c4eacc2).
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits Mathlib and its respective authors, under the same license.
+Adapted portion: `ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic`.
+-/
+
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Prod
 import Mathlib.Tactic.Ring
 
@@ -16,6 +27,8 @@ import Mathlib.Tactic.Ring
 
 These lemmas compare counts below natural-number bounds. The first counts a predicate supported on
 multiples of a positive integer; the second counts a periodic predicate over whole periods.
+A periodic sequence in an additive commutative group sums over whole periods to the
+number of periods times its sum over one period.
 
 ## References
 
@@ -23,6 +36,7 @@ The proofs of `Finset.card_filter_multiples` and `Finset.card_filter_periodic` w
 `MathlibExt.NumberTheory.DivisorsShortIntervalCardUnsolvableSqAddPrimePow`, which used them to count
 residues for Lemma 4 of Patrick Letendre, *Divisors of an Integer in a Short Interval*,
 INTEGERS 26 (2026), Article A115.
+The periodic sum lemma was moved from `MathlibExt.NumberTheory.ModularForms.CupPairing.OrbitSum`.
 -/
 
 namespace Finset
@@ -88,3 +102,27 @@ public theorem card_filter_periodic (n k : ℕ) (hn : 0 < n) (P : ℕ → Prop) 
     _ = _ := by simp
 
 end Finset
+
+namespace ModularCurve.CupPairing.OrbitSum
+
+variable {M : Type*} [AddCommGroup M]
+
+/-- **Sum over whole periods.** For a sequence in an additive commutative group with period `w`,
+the sum of its first `w * m` terms is `m` copies of the sum of its first `w` terms. -/
+public theorem sum_range_mul_of_periodic (F : ℕ → M) (w : ℕ) (hF : ∀ k, F (k + w) = F k) (m : ℕ) :
+    ∑ k ∈ Finset.range (w * m), F k = m • ∑ k ∈ Finset.range w, F k := by
+  have hper : ∀ m k, F (w * m + k) = F k := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      intro k
+      rw [Nat.mul_succ, show w * m + w + k = w * m + (k + w) by ring, ih, hF]
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Nat.mul_succ, Finset.sum_range_add, ih, succ_nsmul]
+    congr 1
+    exact Finset.sum_congr rfl fun k _ => hper m k
+
+end ModularCurve.CupPairing.OrbitSum

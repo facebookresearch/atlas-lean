@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Polynomial/KasselReutenauerSquareDivisibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8db02eac601a61250682d29d300af4b57f216214d90b1682d2009153035799af", "rationale": "Move the statement and docstring of kasselReutenauerPoly_sq_sub_dvd from WantedExt/Algebra/IntertwinedIntegerSequencesWanted.lean, with the citation corrected to published Corollary 4. The proof by signed divisor-pair evaluations, including the conditional factor at one, is new here."}
+  ]
+}
