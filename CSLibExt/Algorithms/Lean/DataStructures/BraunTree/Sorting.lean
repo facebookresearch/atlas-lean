@@ -558,11 +558,15 @@ theorem t_heapify_bound {n : ℕ} {xs : List α} (hn : n ≤ xs.length) :
 
 /-! ### Phase 2, Algorithm A: `mergeHeaps` and `listOfA` -/
 
-/-- `mergeHeaps` for extraction (Algorithm A): mergeHeaps two heaps by comparing
-    roots. Unlike `ReplaceMin.mergeHeaps`, both arguments' elements are kept
-    and the result is a heap whenever both arguments are heaps
-    (`mergeHeaps_heap`), with no `braun` hypothesis; the size and height
-    bounds (`mergeHeaps_size`, `mergeHeaps_height`) need no hypotheses either. -/
+/-- `mergeHeaps` for extraction (Algorithm A): merge two heaps by comparing
+    roots. The result is a heap whenever both arguments are heaps
+    (`mergeHeaps_heap`), and the size, height and multiset bounds
+    (`mergeHeaps_size`, `mergeHeaps_height`, `mset_mergeHeaps_sort`) need
+    no shape hypothesis on the arguments. That is the distinction from
+    `ReplaceMin.heapMerge`, whose multiset theorem (`mset_merge`) is
+    stated for the children of a `braun` node: `heapMerge` also keeps
+    both children's elements (their multisets sum), and it is the
+    enclosing deletion, `delMin2`, that drops the parent root. -/
 def mergeHeaps : Tree α → Tree α → Tree α
   | .Leaf, r => r
   | l, .Leaf => l
@@ -605,7 +609,7 @@ theorem set_mergeHeaps (l r : Tree α) :
       tauto
 
 /-- The multiset of a mergeHeaps is the sum of the multisets. -/
-theorem mset_mergeHeapsHeaps_sort (l r : Tree α) :
+theorem mset_mergeHeaps_sort (l r : Tree α) :
     msetTree (mergeHeaps l r) = msetTree l + msetTree r := by
   induction l, r using mergeHeaps.induct with
   | case1 r => simp [mergeHeaps, msetTree]
@@ -648,7 +652,7 @@ theorem mergeHeaps_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
       refine ⟨?_, ?_, hih, hr⟩
       · intro y hy
         have hy' : y ∈ msetTree (mergeHeaps l₁ r₁) := hy
-        rw [mset_mergeHeapsHeaps_sort] at hy'
+        rw [mset_mergeHeaps_sort] at hy'
         simp only [Multiset.mem_add] at hy'
         rcases hy' with hy1 | hy1
         · exact heap_root_le hl y (by
@@ -676,7 +680,7 @@ theorem mergeHeaps_heap {l r : Tree α} (hl : Heap l) (hr : Heap r) :
         exact le_trans (le_of_lt (lt_of_not_ge hle)) (heap_root_le hl y hy)
       · intro y hy
         have hy' : y ∈ msetTree (mergeHeaps l₂ r₂) := hy
-        rw [mset_mergeHeapsHeaps_sort] at hy'
+        rw [mset_mergeHeaps_sort] at hy'
         simp only [Multiset.mem_add] at hy'
         rcases hy' with hy1 | hy1
         · exact heap_root_le hr y (by
@@ -744,7 +748,7 @@ theorem mset_listOfA : ∀ (t : Tree α), ((listOfA t : List α) : Multiset α) 
             simp only [size] at this ⊢
             omega
           have h1 := ih (size (mergeHeaps l r)) hlt (mergeHeaps l r) rfl
-          rw [mset_mergeHeapsHeaps_sort] at h1
+          rw [mset_mergeHeaps_sort] at h1
           have m1 : msetTree (Tree.Node l a r) = {a} + msetTree l + msetTree r := rfl
           rw [listOfA_node, m1]
           have hcoe : ((a :: listOfA (mergeHeaps l r) : List α) : Multiset α) =
