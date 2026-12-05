@@ -291,8 +291,9 @@ private theorem dup_losUtility {c : ℝ} (hc : 0 ≤ c) :
     simp
   have hp : losPrice dupReq (update dupBid 0 c) dupOrder 0 {0} = c := by
     simpa [update_self] using dup_losPrice (b := update dupBid 0 c) (by simpa using hc)
-  rw [losUtility, allocation_eq_of_mem _ _ _ hw,
-    MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_subset (Finset.Subset.refl _)]
+  rw [losUtility, allocation_eq_of_mem _ _ _ hw]
+  have hsub : ({0} : Finset (Fin 1)) ⊆ dupReq 0 := by decide
+  rw [MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_subset hsub]
   simp only [losPayment, hw, ↓reduceIte]
   rw [show dupReq 0 = {0} from rfl, hp]
 
