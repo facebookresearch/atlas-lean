@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KBoxLongAscentMoments.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bde52f4ef512621ffd2eff81dec0cce543b0601089977e9f1e859eed5a429754", "rationale": "Move the long-ascent moment statement and its docstring from KBoxPathsWanted; prove both counts from the marked functional equations and give the page of the published lemma."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/KBoxLongAscentMoments.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94b7e83abed7841c787bb12060d1742e1564d06ff2935bba689cb4df9dd2cbfc", "rationale": "Move the long-ascent moment statement and its docstring from KBoxPathsWanted; prove both counts from the marked functional equations and give the page of the published lemma. Also: Move and prove Zhang and Zhuang’s second polygonal number formula in the existing long-ascent moment module, specializing the Lagrange–Bürmann coefficient extraction to marker degree two."}
   ]
 }
