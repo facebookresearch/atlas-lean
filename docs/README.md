@@ -37,6 +37,7 @@ into detail.
 
 ## Records and guides
 
+- [Algorithmic mechanism design](teaching/algorithmic-mechanism-design/README.md): a fourteen-week graduate course on truthful allocation, approximation and pricing, with Lean exercises and a two-part auction capstone.
 - [Graduate contract theory](teaching/contract-theory.md): design outcome-based wages, solve the two-type screening problem, and compute an optimal commission for additive actions. Includes a [worked Lean capstone](teaching/examples/ContractTheoryCapstone.lean) and a [dated research seminar](teaching/contract-theory-frontier.md).
 
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
@@ -64,6 +65,7 @@ into detail.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
 - [Extreme-value distributions](../blueprint/roadmap/Probability/distributions/distribution-functions/extreme-value-distributions/README.md): three undergraduate lessons from an exact sample maximum to a Gumbel limit and threshold exceedances.
 - Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
+- [Auctions and mechanism design](teaching/auctions-and-mechanism-design/README.md): a graduate semester from truthful payments and Myerson's lemma to optimal, competitive and multidimensional auctions, with worked solutions and exercises linked to Lean checks.
 - [Graduate combinatorial auctions](teaching/combinatorial-auctions-graduate.md): bundle demand, optimal allocations, item prices and VCG payments, with a [worked problem set](teaching/combinatorial-auctions-graduate-exercises.md).
 - [Bayesian data analysis](teaching/bayesian-data-analysis.md): an upper-division course on predicting two trials, checking their observation model, and sharing information across groups.
 - Clinical decision making: [undergraduate decisions from a two-way table](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/undergraduate.md), [graduate policies and information value](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/graduate.md), and the [formalization guide](teaching/clinical-decision-making.md).
