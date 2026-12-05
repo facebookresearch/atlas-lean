@@ -1,6 +1,6 @@
 # The identification-dimension language
 
-Valid encodings of a nonempty
-graph with a positive binary dimension, most-significant bit first with initial
-bit one, whose identification dimension is at most the encoded dimension. A
-malformed word is rejected.
+The words `inputWord G bits` where `G` has
+positive order, `bits` begins with `1` and denotes a positive number, and
+`WLdim G ≤ binaryValue bits`. Every other word, a malformed one included, is outside the
+language.

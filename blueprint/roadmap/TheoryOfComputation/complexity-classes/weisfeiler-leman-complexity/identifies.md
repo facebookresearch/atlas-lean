@@ -1,5 +1,5 @@
 # Identification
 
-Dimension `k` identifies `G` when every finite simple
-graph with the same all-round histograms is isomorphic to `G`. Comparison
-graphs are unrestricted in order.
+Dimension `k` identifies `G` when every graph `H`, of any order, that
+is `k`-equivalent to `G` is isomorphic to `G`: there is a graph isomorphism
+`G.graph ≃g H.graph`.

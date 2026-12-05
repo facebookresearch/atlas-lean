@@ -1,5 +1,7 @@
-# Higher-dimensional tuple colors
+# Tuple colors of `k`-dimensional Weisfeiler–Leman refinement
 
-Round zero records tuple equalities and
-adjacencies; each later round keeps the old color and takes the multiset of
-joint replacement vectors, one vector per replacement vertex.
+For fixed `k`, the colors
+at round `0` are the pairs of Boolean `k × k` tables, `T₀ = (Fin k → Fin k → Bool) ×
+(Fin k → Fin k → Bool)`, and the colors at round `s + 1` are
+`Tₛ₊₁ = Tₛ × Multiset (Fin k → Tₛ)`. The type has no graph or vertex argument; which of its
+elements a graph realizes is given by `tupleColor`.

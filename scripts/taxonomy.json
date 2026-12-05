@@ -1158,6 +1158,8 @@
   "CSLibExt/Algorithms/Networking/NetworkCalculusConcatenation": {"to": "ComputerScience/computer-systems", "title": "Network calculus"},
   "CSLibExt/Algorithms/Quantum/AdversaryOutputCondition": {"to": "ComputerScience/quantum-algorithms", "title": "Adversary output condition"},
   "CSLibExt/Algorithms/Quantum/QueryOracle": {"to": "ComputerScience/quantum-algorithms", "title": "Quantum query oracle"},
+  "CSLibExt/Computability/OneTapeMachine": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial time on single-tape machines"},
+  "CSLibExt/Computability/WLIdentification": {"to": "TheoryOfComputation/complexity-classes", "title": "Weisfeiler–Leman complexity"},
   "CSLibExt/Databases/BagRelationalAlgebra": {"to": "ComputerScience/databases", "title": "Bags and nulls"},
   "CSLibExt/Foundations/Control/Monad/Free/Handlers": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Effect-handling lambda calculus"},
   "CSLibExt/Languages/ContextualEquivalence": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},

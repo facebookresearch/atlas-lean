@@ -1,3 +1,0 @@
-# Binary languages
-
-**Binary languages.**

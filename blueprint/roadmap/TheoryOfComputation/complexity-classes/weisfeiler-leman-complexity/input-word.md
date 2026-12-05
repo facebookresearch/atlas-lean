@@ -1,4 +1,4 @@
 # Input encoding
 
-A unary order header terminated by zero, followed by the
-full row-major adjacency bits and then the binary dimension.
+`G.order` ones, then a zero, then `matrixWord G`, then the word `bits`
+unchanged; the encoder does not check that `bits` is a canonical binary numeral.
