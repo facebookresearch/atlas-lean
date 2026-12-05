@@ -18,14 +18,6 @@ $$
 
 The line $I = \{[Z] : \pi_{A'} = 0\}$ is the line at infinity. The incidence condition is unchanged by $Z \mapsto \lambda Z$ with $\lambda \in \mathbb{C}^\times$, so it is a relation between points $x \in \mathbb{CM}$ and points $[Z] \in \mathbb{PT}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For fixed $x$ the twistors incident with it form the two-dimensional subspace $V_x = \{(i x \pi, \pi) : \pi \in \mathbb{C}^2\}$; the [Klein correspondence](klein-correspondence.md) describes these subspaces, and [real points and light rays](null-twistors-and-light-rays.md) describes which of them lie in $\mathbb{PN}$. The group $SU(2,2)$ of linear maps of determinant one preserving $\Sigma$ acts on $\mathbb{PT}$ and, through incidence, by conformal transformations of compactified Minkowski space ([conformal compactification](../conformal-infinity-and-cosmology/compactified-minkowski-space.md)). Sources differ in the factor $i$ and in signs in the incidence relation; every page of this topic uses the relation stated here, which is eq. (2.7) of Atiyah, Dunajski and Mason. Some sources also remove the line $I$ from projective twistor space; Atiyah, Dunajski and Mason take $\mathbb{PT} = \mathbb{CP}^3 - \mathbb{CP}^1$, which is $\mathbb{PT} \setminus I$ here.
