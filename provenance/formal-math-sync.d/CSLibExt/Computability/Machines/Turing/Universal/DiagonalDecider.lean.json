@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Machines/Turing/Universal/DiagonalDecider.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b63f2ea69c918ed524f4e21afec5f6f988214ba2d6c9814f6c50f6fe618a96b6", "rationale": "ATLAS-side edit not in formal-math: merge private copies of the same lemma into one shared declaration (#1039). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9a780d48302b6a9757447cbeb3cc312ac6ee7163b9c58baa624b6e6a7b89648f"}
+  ]
+}
