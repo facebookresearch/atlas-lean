@@ -14,7 +14,7 @@ A **relation graph** $R$ on $\Gamma$ has edges for orthologies and non-edges for
 
 ## Depends on
 
-- [Is LCAReconciliation](../../../not-yet-classified/lcareconciliation/is-lcareconciliation.md)
+- [Is LCAReconciliation](../../reconciliation-and-cophylogeny/gene-tree-reconciliation-and-gene-duplication/lcareconciliation/is-lcareconciliation.md)
 
 ## Expansion
 
