@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -18,7 +17,13 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Geometric prices and Bernoulli probability estimates -/
+/-! # Geometric high values and their probabilities
+
+Arithmetic for the two-point example of `DiscreteBernoulliPricing`: bidder `i` has high value
+`2^(i+2)` with probability `2^(-(i+2))`. The probabilities sum to at most `1/2`
+(`sum_geometricMass_le`), and a price `p ≥ 0` times the probability mass of the high values at
+least `p` is at most two (`mul_sum_geometricMass_le_two`).
+-/
 
 @[expose] public section
 
@@ -29,7 +34,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 /-- The high value of bidder `i` in the two-point pricing example. -/
 noncomputable def geometricHigh (i : ℕ) : ℝ := (2 : ℝ) ^ (i + 2)
 
-/-- The probability of the high value; posting that value to this bidder alone earns one. -/
+/-- The probability `2^(-(i+2))` of the high value of bidder `i`. -/
 noncomputable def geometricMass (i : ℕ) : ℝ := (geometricHigh i)⁻¹
 
 lemma geometricHigh_succ (i : ℕ) : geometricHigh (i + 1) = 2 * geometricHigh i := by
@@ -53,7 +58,7 @@ lemma geometricHigh_mul_geometricMass (i : ℕ) : geometricHigh i * geometricMas
 lemma geometricMass_succ (i : ℕ) : geometricMass (i + 1) = geometricMass i / 2 := by
   simp [geometricMass, geometricHigh_succ, div_eq_mul_inv, mul_comm]
 
-/-- The total probability of a high draw, summed over all `n` marginals, is at most one half. -/
+/-- The high-value probabilities of the first `n` bidders sum to at most `1/2`. -/
 lemma sum_geometricMass_le (n : ℕ) : ∑ i : Fin n, geometricMass i ≤ 1 / 2 := by
   rw [Fin.sum_univ_eq_sum_range]
   suffices ∑ i ∈ range n, geometricMass i + 2 * geometricMass n = 1 / 2 by
@@ -62,8 +67,9 @@ lemma sum_geometricMass_le (n : ℕ) : ∑ i : Fin n, geometricMass i ≤ 1 / 2 
   | zero => norm_num [geometricMass, geometricHigh]
   | succ n ih => rw [sum_range_succ, geometricMass_succ]; linarith
 
-/-- Multiplying the geometric upper tail by its cutoff price costs at most two. -/
-lemma mul_sum_geometricMass_ge (n : ℕ) {p : ℝ} (hp : 0 ≤ p) :
+/-- For a price `p ≥ 0`, `p` times the sum of the high-value probabilities of those of the first
+`n` bidders whose high value is at least `p` is at most two. -/
+lemma mul_sum_geometricMass_le_two (n : ℕ) {p : ℝ} (hp : 0 ≤ p) :
     p * (∑ i : Fin n, if p ≤ geometricHigh i then geometricMass i else 0) ≤ 2 := by
   let E (i : ℕ) := min 2 (2 * (p * geometricMass i))
   have En (i : ℕ) : 0 ≤ E i := le_min (by norm_num)
@@ -96,21 +102,5 @@ lemma mul_sum_geometricMass_ge (n : ℕ) {p : ℝ} (hp : 0 ≤ p) :
       | zero => simp
       | succ n ih => rw [sum_range_succ, ih]; ring
     _ ≤ 2 := (sub_le_self _ (En n)).trans (min_le_left _ _)
-
-/-- A union bound in product form, valid including an empty finite index set. -/
-lemma one_sub_sum_le_prod_one_sub {ι : Type*} (s : Finset ι) (a : ι → ℝ)
-    (h : ∀ i ∈ s, a i ∈ Set.Icc (0 : ℝ) 1) :
-    1 - ∑ i ∈ s, a i ≤ ∏ i ∈ s, (1 - a i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    have ha := h i (mem_insert_self i s)
-    have hs : ∀ j ∈ s, a j ∈ Set.Icc (0 : ℝ) 1 := fun j hj => h j (mem_insert_of_mem hj)
-    have hsum : 0 ≤ ∑ j ∈ s, a j := sum_nonneg fun j hj => (hs j hj).1
-    rw [sum_insert hi, prod_insert hi]
-    calc
-      _ ≤ (1 - a i) * (1 - ∑ j ∈ s, a j) := by nlinarith [mul_nonneg ha.1 hsum]
-      _ ≤ _ := mul_le_mul_of_nonneg_left (ih hs) (sub_nonneg.mpr ha.2)
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

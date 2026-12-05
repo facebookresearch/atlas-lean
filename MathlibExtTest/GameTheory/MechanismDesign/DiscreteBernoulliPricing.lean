@@ -31,11 +31,11 @@ example : sequentialPostedPriceBenchmark (geometricBernoulli 0) = 0 := by
 
 -- Acceptance at the lower buyer's atom matters at p = 4.
 example : (∫ b, anonymousReceipt 4 b ∂Measure.pi (geometricBernoulli 2)) = 11 / 8 := by
-  have hb (i : ℕ) := reciprocalBernoulli_real_apply (one_lt_geometricHigh i)
-    (s := Iio (4 : ℝ)) measurableSet_Iio
-  rw [expectedAnonymousRevenue_eq, Fin.prod_univ_two]
-  simp only [geometricBernoulli, hb]
-  norm_num [geometricHigh, Fin.val_zero, Fin.val_one]
+  classical
+  have hb {n : ℕ} (i : Fin n) :=
+    geometricBernoulli_real_apply i (s := Iio (4 : ℝ)) measurableSet_Iio
+  rw [expectedAnonymousRevenue_eq, Fin.prod_univ_two, hb, hb]
+  norm_num [geometricHigh, geometricMass, Fin.val_zero, Fin.val_one]
 
 -- Offer 4 then 8: the second bidder is reached with probability 3/4.
 example : sequentialPostedPriceRevenue (geometricBernoulli 2) 1
@@ -50,12 +50,13 @@ example : sequentialPostedPriceRevenue (geometricBernoulli 2) 1
     ext j
     fin_cases j <;> simp [σ, Equiv.Perm.one_def]
   rw [h0, h1, Finset.prod_empty, Finset.prod_singleton]
-  have hi (i : ℕ) := reciprocalBernoulli_real_apply (one_lt_geometricHigh i)
+  classical
+  have hi {n : ℕ} (i : Fin n) := geometricBernoulli_real_apply i
     (s := Ici (geometricHigh i)) measurableSet_Ici
-  have ho (i : ℕ) := reciprocalBernoulli_real_apply (one_lt_geometricHigh i)
-    (s := Iio (geometricHigh i)) measurableSet_Iio
-  simp only [geometricBernoulli, hi, ho]
-  norm_num [geometricHigh, Fin.val_zero, Fin.val_one]
+  have ho {n : ℕ} (i j : Fin n) := geometricBernoulli_real_apply i
+    (s := Iio (geometricHigh j)) measurableSet_Iio
+  rw [hi, hi, ho]
+  norm_num [geometricHigh, geometricMass, Fin.val_zero, Fin.val_one]
 
 example : (reciprocalBernoulliPrior 4 (by norm_num)).IsRevenueCurve
     (reciprocalBernoulliPolygon 4) ∧
@@ -63,15 +64,3 @@ example : (reciprocalBernoulliPrior 4 (by norm_num)).IsRevenueCurve
     ¬ ConcaveOn ℝ (Set.Icc 0 1) (fun q => q * reciprocalBernoulliUpperQuantile 4 q) :=
   ⟨reciprocalBernoulliPrior_isRevenueCurve (by norm_num), reciprocalBernoulliPolygon_concave 4,
     reciprocalBernoulli_rawRevenue_not_concave (by norm_num)⟩
-
-#print axioms reciprocalBernoulliPrior_mass_eq
-#print axioms reciprocalBernoulliPrior_isRevenueCurve
-#print axioms reciprocalBernoulliPolygon_concave
-#print axioms reciprocalBernoulliUpperQuantile_isGreatest
-#print axioms reciprocalBernoulli_rawRevenue_not_concave
-#print axioms reciprocalBernoulli_not_absolutelyContinuous
-#print axioms geometricBernoulli_polygonal_boundary
-#print axioms geometricBernoulli_anonymousBenchmark_le
-#print axioms geometricBernoulli_sequentialRevenue_ge
-#print axioms exists_geometricBernoulli_highOffer_gt_mul_anonymous
-#print axioms exists_geometricBernoulli_sequentialBenchmark_gt_mul_anonymous
