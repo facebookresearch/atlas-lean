@@ -1040,9 +1040,9 @@ one, and the condition `2 A T D Δ² log T > 1`, which makes the logarithms posi
 suffice: for `A = 2` Bernoulli arms with means `1` (the first arm) and `1 - Δ`, `D = 1`, `T = 2`,
 `2 A T D Δ² log T = e^(10⁻⁶)` and `M = 50`, the expected regret is about `0.35`, while
 `√(324 A T D L) = 0.036`. The step (4.35) of the proof needs `L` bounded below, and the explicit
-bound is stated here under `2 A T D Δ² log T ≥ e`, that is `L ≥ 1`. With it the constants `81` of
-(4.35) and `324` of the theorem hold, the proof taking `48 D L / Δ_a²` instead of `64 D L / Δ_a²` as
-the number of trials after which arm `a` is no longer sampled above `μ_{a₀} - Δ_a / 2`.
+bound is stated here under `2 A T D Δ² log T ≥ e`, which gives `L ≥ 1`. With it the constants `81`
+of (4.35) and `324` of the theorem hold, the proof taking `48 D L / Δ_a²` instead of `64 D L / Δ_a²`
+as the number of trials after which arm `a` is no longer sampled above `μ_{a₀} - Δ_a / 2`.
 
 The second bound has the form `C √(A T log (A T))` of the source's Theorem 1 (p. 6), "the regret
 of the algorithm after T trials in a static A-AFC task is at most C√(AT log(AT)), where C is a
@@ -1050,8 +1050,8 @@ constant", with a constant that depends only on `D`, and it holds for every `T`:
 `2 A T D Δ² log T < e`, the regret is below it, being `0` with a single arm and otherwise at most
 `T` and at most `T D Δ`. The source's model is an `A`-armed Bernoulli bandit, a special case of
 rewards in `[0, 1]`, and it takes `Δ = Δ_2` and `D = Δ_max / Δ_2`; any `Δ` and `D` with
-`Δ ≤ Δ_a ≤ D Δ` will do. The source's algorithm averages `K` sampled weights per arm; only `K = 1`,
-the case of its Theorem 2, is formalized.
+`Δ ≤ Δ_a ≤ D Δ` will do. The source's algorithm averages `K` sampled weights per arm; the theorem
+takes `K = 1`, the case of its Theorem 2.
 
 In Lean, the arms are `Fin A`, the weight `m : Fin M` stands for the source's `m + 1`, and the
 regret is `regret ν P T` under the canonical bandit model, the expected pseudo-regret

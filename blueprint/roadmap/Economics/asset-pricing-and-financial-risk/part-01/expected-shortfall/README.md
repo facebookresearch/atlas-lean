@@ -1,5 +1,6 @@
 # Expected shortfall
 
+- [Joint Chance Constraint](joint-chance-constraint.md)
 - [Law of a loss on a finite sample space](loss-law.md)
 - [Expected shortfall via the Rockafellar–Uryasev formula](expected-shortfall.md)
 - [Expected shortfall as an integral of quantiles](quantile-expected-shortfall.md)

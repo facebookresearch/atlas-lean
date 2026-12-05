@@ -23,6 +23,9 @@ public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
 public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitPrimeMinusTwo
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinSmallLastDigit
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinDigitPrimeMinusTwo
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinRecurrence
 
 namespace MetaMathlibExt
 
@@ -32,24 +35,10 @@ namespace MetaMathlibExt
 -- `GeneralizedMotzkinCentralTrinomial`, publicly imported above.
 -- `centralTrinomial_prime_minus_one_sq` is proved in
 -- `GeneralizedMotzkinModP`, publicly imported above.
+-- `generalizedMotzkin_digit_prime_minus_two` is proved in
+-- `GeneralizedMotzkinDigitPrimeMinusTwo`, publicly imported above.
 
 -- `a005717_zero_density` is proved in `A005717ZeroDensity`, publicly imported above.
-
-/-- **Three-term recurrence for generalized Motzkin numbers.** For integers $a$, $b$ let $M_r$ be
-the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number. Then for
-every natural number $n$,
-$$
-(n + 4) M_{n+2} = b (2n + 5) M_{n+1} - (b^2 - 4a^2)(n + 1) M_n.
-$$
-
-The source states the recurrence for $M_n$ with $n \ge 2$; it is written here at index $n + 2$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Corollary 1. -/
-public theorem_wanted generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
-    (n + 4 : ℤ) * generalizedMotzkin a b (n + 2) =
-      b * (2 * n + 5 : ℤ) * generalizedMotzkin a b (n + 1) -
-        (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n
 
 /-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
 $\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
@@ -115,48 +104,6 @@ public theorem_wanted symmetricConstantTerm_zero_density_formula
         (firstPairs.card : ℝ) / (((p - 1 : ℕ) : ℝ) * (p + 1 : ℝ)) +
         (secondPairs.card : ℝ) /
           (((p - 1 : ℕ) : ℝ) * (p : ℝ) * (p + 1 : ℝ)))
-
-/-- **Generalized Motzkin numbers modulo $p$ with last digit below $p - 2$.** For integers $a$, $b$
-let $T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
-$(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
-Motzkin numbers. Let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and let
-$q$, $n_0$ be natural numbers with $n_0 < p - 2$. If $n = qp + n_0$, then
-$$
-2a^2 M_n \equiv 2a^2 \, T_q \, M_{n_0} \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 5(i). -/
-public theorem_wanted generalizedMotzkin_digit_below_prime_minus_two
-    (a b : ℤ) (p q n₀ n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p]))
-    (hn₀ : n₀ < p - 2) (hn : n = q * p + n₀) :
-    2 * a ^ 2 * generalizedMotzkin a b n ≡
-      2 * a ^ 2 * centralTrinomial a b q * generalizedMotzkin a b n₀
-      [ZMOD p]
-
-/-- **Generalized Motzkin numbers modulo $p$ with last digit $p - 2$.** For integers $a$, $b$ let
-$T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
-$(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
-Motzkin numbers. Let $p > 2$ be a prime with $b^2 - 4a^2 \not\equiv 0 \pmod p$, and let
-$q$, $m$, $k$ be natural numbers with $m < p - 1$. If $n = ((qp + m)p^k + p^k - 1)p + p - 2$, that
-is, $n$ is obtained from $q$ by appending the base-$p$ digits $m$, then $k$ digits $p - 1$, then
-$p - 2$, then
-$$
-2a^2 M_n \equiv T_q \left( b \, T_m \, T_{p-1}^{k+1} - T_{m+1} \right) \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 5(ii). -/
-public theorem_wanted generalizedMotzkin_digit_prime_minus_two
-    (a b : ℤ) (p q m k n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hdisc : ¬(b ^ 2 - 4 * a ^ 2 ≡ 0 [ZMOD p])) (hm : m < p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + (p - 2)) :
-    2 * a ^ 2 * generalizedMotzkin a b n ≡
-      centralTrinomial a b q *
-        (b * centralTrinomial a b m * centralTrinomial a b (p - 1) ^ (k + 1) -
-          centralTrinomial a b (m + 1))
-      [ZMOD p]
 
 /-- **Generalized Motzkin numbers modulo $p$ with last digit $p - 1$.** For integers $a$, $b$ let
 $T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of

@@ -25,6 +25,10 @@ one two-cycle and `(n² - 4) / 4` four-cycles when the sum of the shift coordina
 Otherwise all its cycles have size four. Each cycle is colored from a single tile fixed
 by the corresponding power of the tile permutation `σ`, where `σ ^ 4 = 1`.
 
+For the same hypotheses, swapping coordinates carries each shifted inverse quarter-turn to
+its forward counterpart with the two shift coordinates exchanged and `σ` unchanged. The
+bijection of shifts then gives the same total for the inverse and forward turns.
+
 ## References
 
 * Peter Kagey and William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
@@ -33,7 +37,9 @@ by the corresponding power of the tile permutation `σ`, where `σ ^ 4 = 1`.
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Kagey/kagey6.pdf>
 * The cycle coloring uses `fixedTilingsCongr` from
   `MathlibExt.Combinatorics.Enumerative.SquareGridQuarterTurnOdd` and extends that module's
-  propagation of a seed color along a cycle to arbitrary positive cycle lengths.
+  propagation of a seed color along a cycle to arbitrary positive cycle lengths. The inverse
+  turn reuses that module's `prodComm_cellR3` and the forward torus count; the source gets the
+  equality of the two totals by taking inverses instead (Theorem 39, p. 27).
 -/
 
 open Function
@@ -421,5 +427,31 @@ public theorem squareTorus_r_even {T : Type*} [Fintype T] [DecidableEq T]
   calc
     _ = n * (2 * (n / 2)) * (u + v) := by ring
     _ = _ := by rw [he, ← sq, add_comm u v]
+
+/-- **Fixed tilings of the even square torus under a three-quarter turn.** Let $n$ be an even
+positive integer, $T$ a finite set of tile designs and $\sigma$ a permutation of $T$ with
+$\sigma^4 = 1$, and for $k = 1, 2$ write $t_k$ for the number of designs $d \in T$ with
+$\sigma^k(d) = d$. Let $S$ be the torus shift sum of the three-quarter-turn cell map
+$r^3(x, y) = (y, -1-x)$ on $(\mathbb{Z}/n\mathbb{Z})^2$, that is, the sum over all shifts
+$(a, b) \in (\mathbb{Z}/n\mathbb{Z})^2$ of the number of tilings
+$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(r^3(c + (a, b))) = \sigma(F(c))$ for every cell
+$c$. Then $2S = n^2 \left(|T|^{n^2/4} + |T|^{(n^2-4)/4} \, t_1^2 \, t_2\right)$.
+
+Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 39. -/
+public theorem squareTorus_r3_even {T : Type*} [Fintype T] [DecidableEq T]
+    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hn : Even n) :
+    2 * torusShiftSum n n (cellR3 n) σ =
+      n ^ 2 * (Fintype.card T ^ (n ^ 2 / 4) +
+        Fintype.card T ^ ((n ^ 2 - 4) / 4) *
+          tileFixedCount σ 1 ^ 2 * tileFixedCount σ 2) := by
+  let e := Equiv.prodComm (ZMod n) (ZMod n)
+  have hsum : torusShiftSum n n (cellR3 n) σ = torusShiftSum n n (cellR n) σ := by
+    apply torusShiftSum_congr e
+    intro v
+    exact fixedTilingCount_congr (fixedTilingsCongr e _ _
+      (fun c => prodComm_cellR3 n (c + v)) σ)
+  rw [hsum]
+  exact squareTorus_r_even n σ hσ hn
 
 end MetaMathlibExt

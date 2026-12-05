@@ -1,6 +1,6 @@
 # Polynomial-time geodesics in tree space (Owen–Provan)
 
-The Billera–Holmes–Vogtmann [tree space](../../../not-yet-classified/phylogenetic-tree-space/tree-space.md) $\mathcal T_n$ with its [path-length distance](../../../not-yet-classified/phylogenetic-tree-space/bhv-dist.md) is [CAT(0)](../../../not-yet-classified/phylogenetic-tree-space/tree-space-is-cat0.md), so any two trees $T$, $T'$ are joined by a [unique geodesic](../../../not-yet-classified/phylogenetic-tree-space/tree-space-geodesic-unique.md) (Owen and Provan 2011, Section 2.2, recalling Billera, Holmes and Vogtmann). Owen and Provan give an algorithm that computes this geodesic.
+The Billera–Holmes–Vogtmann [tree space](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space.md) $\mathcal T_n$ with its [path-length distance](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/bhv-dist.md) is [CAT(0)](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md), so any two trees $T$, $T'$ are joined by a [unique geodesic](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-geodesic-unique.md) (Owen and Provan 2011, Section 2.2, recalling Billera, Holmes and Vogtmann). Owen and Provan give an algorithm that computes this geodesic.
 
 Let $E$ and $E'$ be the sets of interior edges of $T$ and $T'$, and suppose first that the trees have no common edges. For an edge set $A$ write $\|A\|$ for the Euclidean norm of the vector of lengths of the edges in $A$. A support $(\mathcal A, \mathcal B)$ consists of partitions $A_1, \dots, A_k$ of $E$ and $B_1, \dots, B_k$ of $E'$ satisfying
 
@@ -11,10 +11,10 @@ Condition (P1) makes the orthants $\mathcal O(B_1 \cup \dots \cup B_i \cup A_{i+
 
 ## Depends on
 
-- [Tree Space](../../../not-yet-classified/phylogenetic-tree-space/tree-space.md)
-- [Bhv Dist](../../../not-yet-classified/phylogenetic-tree-space/bhv-dist.md)
-- [The space of phylogenetic trees is CAT(0)](../../../not-yet-classified/phylogenetic-tree-space/tree-space-is-cat0.md)
-- [Geodesics in tree space are unique](../../../not-yet-classified/phylogenetic-tree-space/tree-space-geodesic-unique.md)
+- [Tree Space](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space.md)
+- [Bhv Dist](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/bhv-dist.md)
+- [The space of phylogenetic trees is CAT(0)](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
+- [Geodesics in tree space are unique](../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-geodesic-unique.md)
 
 ## Expansion
 

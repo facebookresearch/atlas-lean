@@ -5,6 +5,7 @@ Discrete-time Markov chains (construction, path measures, finite-dimensional dis
 - [Canonical paths and multicommodity flow](canonical-paths-and-multicommodity-flow/README.md)
 - [Card shuffling and cutoff](card-shuffling-and-cutoff/README.md)
 - [Chapman–Kolmogorov equations](chapman-kolmogorov-equations/README.md)
+- [Coalescing walks and voter chains](coalescing-walks-and-voter-chains/README.md)
 - [Finite continuous-time Markov chains](finite-continuous-time-markov-chains/README.md)
 - [Finite-dimensional distributions of Markov chains](finite-dimensional-distributions-of-markov-chain/README.md)
 - [Interchange process on the hypercube](interchange-process-on-the-hypercube/README.md)

@@ -115,209 +115,14 @@ theorem mem_suffixTrie_keys [DecidableEq α] (A : Fin R → Fin C → α) (p : L
   unfold suffixTrie
   simp only [RadixTrie.mem_keys_buildFrom, mem_inputs]
 
-private def sites {σ β : Type*} (p : List σ) : RadixTrie σ β → List (List σ × RadixTrie σ β)
-  | t@(.node _ es) => (p, t) :: below p es
-where
-  below (q : List σ) : List (List σ × RadixTrie σ β) → List (List σ × RadixTrie σ β)
-    | [] => []
-    | (s, t) :: es => sites (q ++ s) t ++ below q es
-
-private theorem mem_below {σ β : Type*} {w : List σ × RadixTrie σ β} (p : List σ)
-    (es : List (List σ × RadixTrie σ β)) :
-    w ∈ sites.below p es ↔ ∃ e ∈ es, w ∈ sites (p ++ e.1) e.2 := by
-  induction es with
-  | nil => simp [sites.below]
-  | cons e es ih => rcases e with ⟨l, t⟩; simp [sites.below, ih]
-
-private theorem mem_sites {σ β : Type*} (p : List σ) (v : Option β)
-    (es : List (List σ × RadixTrie σ β)) (w : List σ × RadixTrie σ β) :
-    w ∈ sites p (.node v es) ↔ w = (p, .node v es) ∨ ∃ e ∈ es, w ∈ sites (p ++ e.1) e.2 := by
-  rw [sites, List.mem_cons, mem_below]
-
-private theorem child_entries {σ β : Type*} (es : List (List σ × RadixTrie σ β))
-    (k : List σ) (b : β) :
-    (k, b) ∈ RadixTrie.entries.childEntries es ↔
-      ∃ e ∈ es, ∃ s, (s, b) ∈ e.2.entries ∧ k = e.1 ++ s := by
-  induction es with
-  | nil => simp [RadixTrie.entries.childEntries]
-  | cons e es ih =>
-    rcases e with ⟨l, t⟩
-    simp [RadixTrie.entries.childEntries, ih, eq_comm]
-
-private theorem at_entries {σ β : Type*} (v : Option β) (es : List (List σ × RadixTrie σ β))
-    (k : List σ) (b : β) :
-    (k, b) ∈ (RadixTrie.node v es).entries ↔ (k = [] ∧ v = some b) ∨
-      ∃ e ∈ es, ∃ s, (s, b) ∈ e.2.entries ∧ k = e.1 ++ s := by
-  cases v <;> simp [RadixTrie.entries, child_entries, eq_comm]
-
-private theorem unique_child {σ β : Type*} {es : List (List σ × RadixTrie σ β)}
-    {e f : List σ × RadixTrie σ β} (h : (es.map fun x => x.1.head?).Nodup)
-    (he : e ∈ es) (hf : f ∈ es) (hs : e.1.head? = f.1.head?) : e = f := by
-  exact (List.nodup_map_iff_inj_on (List.Nodup.of_map _ h)).mp h _ he _ hf hs
-
-private theorem edge_iff {σ β : Type*} {v : Option β} {es : List (List σ × RadixTrie σ β)}
-    (ht : (RadixTrie.node v es).Valid) {e : List σ × RadixTrie σ β} (he : e ∈ es)
-    (k : List σ) (b : β) :
-    (e.1 ++ k, b) ∈ (RadixTrie.node v es).entries ↔ (k, b) ∈ e.2.entries := by
-  have hh := ht.nodup_child_heads
-  obtain ⟨hne, _, _, _⟩ := ht
-  rw [at_entries]
-  constructor
-  · rintro (⟨hn, _⟩ | ⟨f, hf, s, hm, eq⟩)
-    · exact (hne e he (List.append_eq_nil_iff.mp hn).1).elim
-    · have hh' := congrArg List.head? eq
-      rw [List.head?_append_of_ne_nil _ (hne _ he), List.head?_append_of_ne_nil _ (hne _ hf)] at hh'
-      obtain rfl := unique_child hh he hf hh'
-      rwa [List.append_cancel_left eq]
-  · intro h
-    exact Or.inr ⟨e, he, k, h, rfl⟩
-
-private theorem inhabited_entries {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
-    (hc : t.RootCompact) : ∃ k b, (k, b) ∈ t.entries := by
-  induction ht with
-  | @node v es _ _ _ compact ih =>
-    rcases v with _ | b
-    · have hlen : 2 ≤ es.length := hc.resolve_left (by simp)
-      obtain ⟨e, he⟩ := List.exists_mem_of_ne_nil (l := es) (by rintro rfl; simp at hlen)
-      obtain ⟨s, b, hb⟩ := ih e he (compact e he)
-      exact ⟨e.1 ++ s, b, (at_entries ..).mpr (Or.inr ⟨e, he, s, hb, rfl⟩)⟩
-    · exact ⟨[], b, (at_entries ..).mpr (Or.inl ⟨rfl, rfl⟩)⟩
-
-private def arity {σ β : Type*} : RadixTrie σ β → Nat
-  | .node _ es => es.length
-
-private def fork {σ β : Type*} (t : RadixTrie σ β) (p : List σ) : Prop :=
-  ∃ a b : σ, a ≠ b ∧ (∃ s v, (p ++ a :: s, v) ∈ t.entries) ∧
-    ∃ z w, (p ++ b :: z, w) ∈ t.entries
-
-private theorem fork_root {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid) :
-    fork t [] ↔ 2 ≤ arity t := by
-  cases ht with
-  | @node v es ne hd hv hc =>
-    change _ ↔ 2 ≤ es.length
-    constructor
-    · rintro ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩
-      rcases (at_entries ..).mp hi with ⟨h, _⟩ | ⟨e, he, x, _, hx⟩
-      · contradiction
-      rcases (at_entries ..).mp hj with ⟨h, _⟩ | ⟨f, hf, y, _, hy⟩
-      · contradiction
-      have ha := congrArg List.head? hx
-      have hb := congrArg List.head? hy
-      simp only [List.nil_append, List.head?_cons, List.head?_append_of_ne_nil _ (ne _ he),
-        List.head?_append_of_ne_nil _ (ne _ hf)] at ha hb
-      rcases es with _ | ⟨g, es⟩
-      · simp at he
-      cases es with
-      | nil =>
-        simp only [List.mem_singleton] at he hf
-        subst e
-        subst f
-        exact (hn (Option.some.inj (ha.trans hb.symm))).elim
-      | cons => simp
-    · intro h
-      obtain ⟨e, f, rest, rfl⟩ : ∃ e f rest, es = e :: f :: rest := by
-        cases es with
-        | nil => simp at h
-        | cons e es => cases es with
-          | nil => simp at h
-          | cons f rest => exact ⟨e, f, rest, rfl⟩
-      have he : e ∈ e :: f :: rest := by simp
-      have hf : f ∈ e :: f :: rest := by simp
-      obtain ⟨s, i, hi⟩ := inhabited_entries (hv _ he) (hc _ he)
-      obtain ⟨z, j, hj⟩ := inhabited_entries (hv _ hf) (hc _ hf)
-      obtain ⟨a, xs, ha⟩ := List.exists_cons_of_ne_nil (ne _ he)
-      obtain ⟨b, ys, hb⟩ := List.exists_cons_of_ne_nil (ne _ hf)
-      have hn : a ≠ b := by
-        rintro rfl
-        exact (List.nodup_cons.mp hd).1 (by simp [ha, hb])
-      exact ⟨a, b, hn, ⟨xs ++ s, i, (at_entries ..).mpr (.inr ⟨e, he, s, hi, by simp [ha]⟩)⟩,
-        ys ++ z, j, (at_entries ..).mpr (.inr ⟨f, hf, z, hj, by simp [hb]⟩)⟩
-
-private theorem fork_edge {σ β : Type*} {v : Option β} {es : List (List σ × RadixTrie σ β)}
-    (ht : (RadixTrie.node v es).Valid) {e : List σ × RadixTrie σ β} (he : e ∈ es) (p : List σ) :
-    fork (.node v es) (e.1 ++ p) ↔ fork e.2 p := by
-  simp only [fork, List.append_assoc, edge_iff ht he]
-
-private theorem fork_descend {σ β : Type*} {v : Option β}
-    {es : List (List σ × RadixTrie σ β)} (ht : (RadixTrie.node v es).Valid)
-    {p : List σ} (hp : p ≠ []) (h : fork (.node v es) p) :
-    ∃ e ∈ es, ∃ q, p = e.1 ++ q ∧ fork e.2 q := by
-  classical
-  obtain ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩ := h
-  obtain ⟨ne, hd, hv, hc⟩ := ht
-  rcases (at_entries ..).mp hi with ⟨h, _⟩ | ⟨e, he, x, _, hx⟩
-  · simp at h
-  rcases (at_entries ..).mp hj with ⟨h, _⟩ | ⟨f, hf, y, _, hy⟩
-  · simp at h
-  have hh := congrArg List.head? hx
-  have hh' := congrArg List.head? hy
-  simp only [List.head?_append_of_ne_nil _ hp, List.head?_append_of_ne_nil _ (ne _ he)] at hh
-  simp only [List.head?_append_of_ne_nil _ hp, List.head?_append_of_ne_nil _ (ne _ hf)] at hh'
-  obtain rfl := unique_child hd he hf (hh.symm.trans hh')
-  have eq := congrArg₂ RadixTrie.commonPrefix hx hy
-  rw [RadixTrie.commonPrefix_append_append, RadixTrie.commonPrefix_cons_cons, ite_eq_right hn,
-    List.append_nil, RadixTrie.commonPrefix_append_append] at eq
-  refine ⟨e, he, _, eq, (fork_edge (v := v) (.node ne hd hv hc) he _).mp ?_⟩
-  rw [← eq]
-  exact ⟨a, b, hn, ⟨s, i, hi⟩, z, j, hj⟩
-
-private theorem site_sound {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
-    {k : List σ} {u : RadixTrie σ β} (p : List σ) (h : (k, u) ∈ sites p t) :
-    ∃ q, k = p ++ q ∧ u.Valid ∧ (q ≠ [] → u.RootCompact) ∧
-      (∀ s b, (q ++ s, b) ∈ t.entries ↔ (s, b) ∈ u.entries) ∧ (2 ≤ arity u → fork t q) := by
-  induction ht generalizing p with
-  | @node v es ne hd hv hc ih =>
-    have ht : (RadixTrie.node v es).Valid := .node ne hd hv hc
-    rcases (mem_sites ..).mp h with eq | ⟨e, he, hm⟩
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq
-      exact ⟨[], by simp, ht, by simp, by simp, (fork_root ht).mpr⟩
-    · obtain ⟨q, eq, hu, comp, ent, br⟩ := ih e he _ hm
-      refine ⟨e.1 ++ q, by simpa [List.append_assoc] using eq, hu, ?_, ?_, ?_⟩
-      · intro _
-        by_cases hq : q = []
-        · subst q
-          have same : u = e.2 := by
-            -- A zero-length path at a child cannot traverse any of its nonempty edges.
-            clear ent br hu comp
-            have no : ∀ {t : RadixTrie σ β} (p : List σ) (k : List σ) (u : RadixTrie σ β),
-                t.Valid → (k, u) ∈ sites p t → p.length ≤ k.length ∧ (k = p → u = t) := by
-              intro t p' k' u' ht'
-              induction ht' generalizing p' with
-              | @node v' es' ne' _ _ _ ih' =>
-                intro hm'
-                rcases (mem_sites ..).mp hm' with eq' | ⟨f, hf, hh⟩
-                · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eq'; simp
-                · have ll := (ih' f hf _ hh).1
-                  have hn := List.length_pos_iff.mpr (ne' f hf)
-                  rw [List.length_append] at ll
-                  constructor <;> (try intro eq'; subst k') <;> omega
-            exact (no _ _ _ (hv e he) hm).2 (by simpa using eq)
-          exact same ▸ hc e he
-        · exact comp hq
-      · intro s b
-        rw [List.append_assoc, edge_iff ht he, ent]
-      · exact fun ha => (fork_edge ht he q).mpr (br ha)
-
-private theorem site_complete {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
-    (p q : List σ) (h : fork t q) : ∃ u, (p ++ q, u) ∈ sites p t ∧ 2 ≤ arity u := by
-  induction ht generalizing p q with
-  | @node v es ne hd hv hc ih =>
-    have ht : (RadixTrie.node v es).Valid := .node ne hd hv hc
-    by_cases eq : q = []
-    · subst q
-      exact ⟨_, (mem_sites ..).mpr (.inl (by simp)), (fork_root ht).mp h⟩
-    · obtain ⟨e, he, s, rfl, hs⟩ := fork_descend ht eq h
-      obtain ⟨u, hu, ha⟩ := ih e he (p ++ e.1) s hs
-      exact ⟨u, (mem_sites ..).mpr (.inr ⟨e, he, by simpa [List.append_assoc] using hu⟩), ha⟩
-
 /-- Path labels of actual nonroot branching nodes, traversing whole compressed edges in the
 row-suffix trie of a finite rectangular matrix. Prefixes inside an edge are not visited. -/
 def branchLabels [DecidableEq α] (A : Fin R → Fin C → α) : Finset (List (Symbol R α)) :=
-  ((sites [] (suffixTrie A)).filterMap fun (p, t) =>
-    if p ≠ [] ∧ 2 ≤ arity t then some p else none).toFinset
+  ((RadixTrie.labeledNodes [] (suffixTrie A)).filterMap fun (p, t) =>
+    if p ≠ [] ∧ 2 ≤ RadixTrie.numChildren t then some p else none).toFinset
 
 private theorem mem_branch [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol R α)) :
-    p ∈ branchLabels A ↔ p ≠ [] ∧ fork (suffixTrie A) p := by
+    p ∈ branchLabels A ↔ p ≠ [] ∧ RadixTrie.IsBranchingPrefix (suffixTrie A) p := by
   have ht : (suffixTrie A).Valid := RadixTrie.Valid.buildFrom _
   simp only [branchLabels, List.mem_toFinset, List.mem_filterMap]
   constructor
@@ -325,11 +130,11 @@ private theorem mem_branch [DecidableEq α] (A : Fin R → Fin C → α) (p : Li
     split at hh
     · rename_i h
       obtain rfl := Option.some.inj hh
-      obtain ⟨s, eq, _, _, _, br⟩ := site_sound ht [] hm
+      obtain ⟨s, eq, _, _, _, br⟩ := ht.exists_of_mem_labeledNodes [] hm
       exact ⟨h.1, eq.symm ▸ br h.2⟩
     · contradiction
   · rintro ⟨hn, h⟩
-    obtain ⟨u, hu, ha⟩ := site_complete ht [] p h
+    obtain ⟨u, hu, ha⟩ := ht.exists_mem_labeledNodes [] p h
     exact ⟨(p, u), hu, by simp [hn, ha]⟩
 
 private def trace (A : Fin R → Fin C → α) (i : Fin R) (l n : Nat) :=
@@ -813,28 +618,32 @@ theorem mem_maximalRectangles_iff [DecidableEq α] (A : Fin R → Fin C → α) 
 /-- An actual endpoint in the built row-suffix trie: the label is the concatenation of the
 whole edges traversed from the root, and the subtree is the one reached there. -/
 def NodeAt [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol R α))
-    (t : RadixTrie (Symbol R α) (Occurrence R C)) : Prop := (p, t) ∈ sites [] (suffixTrie A)
+    (t : RadixTrie (Symbol R α) (Occurrence R C)) : Prop :=
+  (p, t) ∈ RadixTrie.labeledNodes [] (suffixTrie A)
 
 private theorem entry_site {σ β : Type*} (t : RadixTrie σ β) (ht : t.Valid) (p k : List σ)
-    (o : β) (h : (k, o) ∈ t.entries) : ∃ es, (p++k, RadixTrie.node (some o) es) ∈ sites p t := by
+    (o : β) (h : (k, o) ∈ t.entries) :
+    ∃ es, (p++k, RadixTrie.node (some o) es) ∈ RadixTrie.labeledNodes p t := by
   induction ht generalizing p k with
   | @node v es _ _ _ _ ih =>
-    rcases (at_entries ..).mp h with ⟨rfl, rfl⟩ | ⟨e, he, s, hs, rfl⟩
-    · exact ⟨es, (mem_sites ..).mpr (.inl (by simp))⟩
-    · obtain ⟨fs, hf⟩ := ih e he (p++e.1) s hs
-      exact ⟨fs, (mem_sites ..).mpr (.inr ⟨e, he, by simpa [List.append_assoc] using hf⟩)⟩
+    rcases RadixTrie.mem_entries_node_iff.mp h with ⟨rfl, rfl⟩ | ⟨l, c, s, he, hs, rfl⟩
+    · exact ⟨es, (RadixTrie.mem_labeledNodes_node ..).mpr (.inl (by simp))⟩
+    · obtain ⟨fs, hf⟩ := ih (l, c) he (p++l) s hs
+      exact ⟨fs, (RadixTrie.mem_labeledNodes_node ..).mpr
+        (.inr ⟨(l, c), he, by simpa [List.append_assoc] using hf⟩)⟩
 
 private theorem value_leaf [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symbol R α)}
     {o : Occurrence R C} {es} (hp : NodeAt A p (.node (some o) es)) : es = [] := by
-  obtain ⟨q, rfl, hv, _, ent, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] hp
+  obtain ⟨q, rfl, hv, _, ent, _⟩ :=
+    (RadixTrie.Valid.buildFrom (inputs A)).exists_of_mem_labeledNodes [] hp
   obtain ⟨hne, _, valid, compact⟩ := hv
   have key : p = suffixKey A o := (mem_suffixTrie_entries ..).mp (by
-    simpa [suffixTrie] using (ent [] o).mpr ((at_entries ..).mpr (.inl ⟨rfl, rfl⟩)))
+    simpa [suffixTrie] using (ent [] o).mpr (RadixTrie.mem_entries_node_iff.mpr (.inl ⟨rfl, rfl⟩)))
   by_contra h
   obtain ⟨e, he⟩ := List.exists_mem_of_ne_nil es h
-  obtain ⟨s, b, hs⟩ := inhabited_entries (valid e he) (compact e he)
+  obtain ⟨s, b, hs⟩ := (valid e he).exists_mem_entries (compact e he)
   have ext : p ++ (e.1 ++ s) = suffixKey A b := (mem_suffixTrie_entries ..).mp
-    ((ent _ _).mpr ((at_entries ..).mpr (.inr ⟨e, he, s, hs, rfl⟩)))
+    ((ent _ _).mpr (RadixTrie.mem_entries_node_iff.mpr (.inr ⟨e.1, e.2, s, he, hs, rfl⟩)))
   have pref : suffixKey A o <+: suffixKey A b := ⟨_, key ▸ ext⟩
   obtain rfl := (suffixKey_prefix_iff ..).mp pref
   rw [← key] at ext
@@ -849,9 +658,10 @@ theorem leaf_iff [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol
     (o : Occurrence R C) : NodeAt A p (.node (some o) []) ↔ p = suffixKey A o := by
   constructor
   · intro h
-    obtain ⟨q, rfl, _, _, ent, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] h
+    obtain ⟨q, rfl, _, _, ent, _⟩ :=
+      (RadixTrie.Valid.buildFrom (inputs A)).exists_of_mem_labeledNodes [] h
     apply (mem_suffixTrie_entries ..).mp
-    simpa [suffixTrie] using (ent [] o).mpr ((at_entries ..).mpr (.inl ⟨rfl, rfl⟩))
+    simpa [suffixTrie] using (ent [] o).mpr (RadixTrie.mem_entries_node_iff.mpr (.inl ⟨rfl, rfl⟩))
   · intro h
     obtain ⟨es, he⟩ := entry_site _ (RadixTrie.Valid.buildFrom (inputs A)) [] p o
       ((mem_suffixTrie_entries ..).mpr h)
@@ -862,7 +672,8 @@ theorem leaf_iff [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol
 may have a valueless root, which is deliberately excluded. -/
 theorem nonroot_leaf_has_value [DecidableEq α] (A : Fin R → Fin C → α)
     {p : List (Symbol R α)} {v} (hn : p ≠ []) (hs : NodeAt A p (.node v [])) : v ≠ none := by
-  obtain ⟨q, rfl, _, compact, _, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] hs
+  obtain ⟨q, rfl, _, compact, _, _⟩ :=
+    (RadixTrie.Valid.buildFrom (inputs A)).exists_of_mem_labeledNodes [] hs
   exact (compact hn).resolve_right (by change ¬ 2 ≤ 0; decide)
 
 /-- Below an actual endpoint in the constructed trie of a finite matrix, the suffix occurrences
@@ -870,7 +681,8 @@ whose keys begin with its path label are precisely the payloads of entries in it
 theorem mem_leaves_iff_descendant [DecidableEq α] (A : Fin R → Fin C → α)
     {p : List (Symbol R α)} {t} (hp : NodeAt A p t) (o : Occurrence R C) :
     o ∈ leaves A p ↔ ∃ s, (s, o) ∈ t.entries := by
-  obtain ⟨q, rfl, _, _, ent, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] hp
+  obtain ⟨q, rfl, _, _, ent, _⟩ :=
+    (RadixTrie.Valid.buildFrom (inputs A)).exists_of_mem_labeledNodes [] hp
   rw [mem_leaves]
   constructor
   · rintro ⟨s, he⟩
@@ -892,11 +704,12 @@ theorem mem_branchLabels_iff [DecidableEq α] (A : Fin R → Fin C → α) (p : 
   constructor
   · intro hp
     obtain ⟨hn, h⟩ := (mem_branch A p).mp hp
-    obtain ⟨t, hm, ha⟩ := site_complete (RadixTrie.Valid.buildFrom (inputs A)) [] p h
+    obtain ⟨t, hm, ha⟩ := (RadixTrie.Valid.buildFrom (inputs A)).exists_mem_labeledNodes [] p h
     cases t with
     | node v es => exact ⟨hn, v, es, hm, ha⟩
   · rintro ⟨hn, v, es, h, ha⟩
-    obtain ⟨q, rfl, _, _, _, br⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] h
+    obtain ⟨q, rfl, _, _, _, br⟩ :=
+      (RadixTrie.Valid.buildFrom (inputs A)).exists_of_mem_labeledNodes [] h
     exact (mem_branch A _).mpr ⟨hn, br ha⟩
 
 /-- A finite matrix with fewer than two rows or no columns yields no positive-width
@@ -916,7 +729,8 @@ theorem leaf_count [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symb
   have he : leaves A p = (t.entries.map Prod.snd).toFinset := by
     ext o
     simp [mem_leaves_iff_descendant A h]
-  obtain ⟨q, rfl, ht, _, ent, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] h
+  obtain ⟨q, rfl, ht, _, ent, _⟩ :=
+    (RadixTrie.Valid.buildFrom (inputs A)).exists_of_mem_labeledNodes [] h
   have nd : t.entries.Nodup := List.Nodup.of_map Prod.fst ht.keys_nodup
   have hd : (t.entries.map Prod.snd).Nodup := by
     apply nd.map_on
@@ -928,30 +742,31 @@ theorem leaf_count [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symb
   rw [he, List.toFinset_card_of_nodup hd, List.length_map]
 
 private theorem site_unique {σ β : Type*} {t : RadixTrie σ β} (ht : t.Valid)
-    (p k : List σ) (u w : RadixTrie σ β) (hu : (k, u) ∈ sites p t) (hw : (k, w) ∈ sites p t) :
+    (p k : List σ) (u w : RadixTrie σ β) (hu : (k, u) ∈ RadixTrie.labeledNodes p t)
+    (hw : (k, w) ∈ RadixTrie.labeledNodes p t) :
     u = w := by
   induction ht generalizing p with
   | @node v es ne hd hv hc ih =>
-    rcases (mem_sites ..).mp hu with root | ⟨e, he, child⟩ <;>
-      rcases (mem_sites ..).mp hw with root' | ⟨f, hf, child'⟩
+    rcases (RadixTrie.mem_labeledNodes_node ..).mp hu with root | ⟨e, he, child⟩ <;>
+      rcases (RadixTrie.mem_labeledNodes_node ..).mp hw with root' | ⟨f, hf, child'⟩
     · exact (Prod.mk.inj root).2.trans (Prod.mk.inj root').2.symm
-    · obtain ⟨q, eq, _⟩ := site_sound (hv f hf) _ child'
+    · obtain ⟨q, eq, _⟩ := (hv f hf).exists_of_mem_labeledNodes _ child'
       have hl := congrArg List.length (eq.symm.trans (Prod.mk.inj root).1)
       have hn := List.length_pos_iff.mpr (ne _ hf)
       simp only [List.length_append] at hl
       omega
-    · obtain ⟨q, eq, _⟩ := site_sound (hv e he) _ child
+    · obtain ⟨q, eq, _⟩ := (hv e he).exists_of_mem_labeledNodes _ child
       have hl := congrArg List.length (eq.symm.trans (Prod.mk.inj root').1)
       have hn := List.length_pos_iff.mpr (ne _ he)
       simp only [List.length_append] at hl
       omega
-    · obtain ⟨q, eq, _⟩ := site_sound (hv e he) _ child
-      obtain ⟨s, eq', _⟩ := site_sound (hv f hf) _ child'
+    · obtain ⟨q, eq, _⟩ := (hv e he).exists_of_mem_labeledNodes _ child
+      obtain ⟨s, eq', _⟩ := (hv f hf).exists_of_mem_labeledNodes _ child'
       have same := eq.symm.trans eq'
       simp only [List.append_assoc, List.append_cancel_left_eq] at same
       have hh := congrArg List.head? same
       rw [List.head?_append_of_ne_nil _ (ne _ he), List.head?_append_of_ne_nil _ (ne _ hf)] at hh
-      obtain rfl := unique_child hd he hf hh
+      obtain rfl := List.inj_on_of_nodup_map hd he hf hh
       exact ih e he _ child child'
 
 /-- A single whole-edge path label cannot address two different subtrees in the compressed

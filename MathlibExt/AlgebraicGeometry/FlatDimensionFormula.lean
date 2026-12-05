@@ -45,6 +45,16 @@ universe u
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
 
+omit [Flat f] in
+/-- For any morphism `f : X ⟶ Y` and `x : X`, the local ring `𝒪_{X,x} / m_{f x} 𝒪_{X,x}` of the
+fibre over `f x` at `x` is nontrivial, as `m_{f x} 𝒪_{X,x}` is a proper ideal. -/
+private lemma nontrivial_stalk_quotient_map_maximalIdeal (x : X) :
+    Nontrivial (X.presheaf.stalk x ⧸
+      (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom) :=
+  Ideal.Quotient.nontrivial_iff.mpr (IsLocalRing.map_maximalIdeal_lt_top (f.stalkMap x).hom).ne
+
+attribute [local instance] nontrivial_stalk_quotient_map_maximalIdeal
+
 /-- **Dimension formula for flat morphisms.** Let `f : X ⟶ Y` be flat and `x` a point of `X` with
 noetherian local rings at `x` and `f x`. Then
 `dim 𝒪_{X,x} = dim 𝒪_{Y,f x} + dim 𝒪_{X,x} / m_{f x} 𝒪_{X,x}`, where `𝒪_{X,x} / m_{f x} 𝒪_{X,x}`
@@ -67,8 +77,6 @@ theorem ringKrullDim_stalk_eq_add_of_flat (x : X) [IsNoetherianRing (Y.presheaf.
     (maximalIdeal (Y.presheaf.stalk (f x))) (maximalIdeal (X.presheaf.stalk x))
   set I := (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom
   have hI : I ≤ maximalIdeal (X.presheaf.stalk x) := IsLocalRing.map_maximalIdeal_le _
-  have : Nontrivial (X.presheaf.stalk x ⧸ I) :=
-    Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top (maximalIdeal.isMaximal _).ne_top hI)
   have : IsLocalRing (X.presheaf.stalk x ⧸ I) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
   have hq : Ideal.map (Ideal.Quotient.mk ((maximalIdeal (Y.presheaf.stalk (f x))).map
@@ -89,9 +97,6 @@ theorem ringKrullDim_stalk_quotient_eq_zero_iff (x : X) :
         (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom) = 0 ↔
       ∀ y, y ⤳ x → f y = f x → y = x := by
   set I := (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom
-  have hI : I ≤ maximalIdeal (X.presheaf.stalk x) := IsLocalRing.map_maximalIdeal_le _
-  have : Nontrivial (X.presheaf.stalk x ⧸ I) :=
-    Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top (maximalIdeal.isMaximal _).ne_top hI)
   have hinjX := (X.fromSpecStalk x).isEmbedding.injective
   have hinjY := (Y.fromSpecStalk (f x)).isEmbedding.injective
   -- the image of a point `Q` of `Spec 𝒪_{X,x}` lies over `f x` iff `Q` contains `I`
@@ -187,12 +192,15 @@ theorem ringKrullDim_stalk_eq_one_add_of_isDedekindDomain (x : X) (hx : (g x).as
 omit [IsDedekindDomain R] [Flat g] [LocallyOfFiniteType g] in
 private lemma ringKrullDim_stalk_quotient_nonneg (x : X) :
     0 ≤ ringKrullDim (X.presheaf.stalk x ⧸
-      (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) := by
-  have hI := IsLocalRing.map_maximalIdeal_le (g.stalkMap x).hom
-  have : Nontrivial (X.presheaf.stalk x ⧸
       (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) :=
-    Ideal.Quotient.nontrivial_iff.mpr (ne_top_of_le_ne_top (maximalIdeal.isMaximal _).ne_top hI)
-  exact ringKrullDim_nonneg_of_nontrivial
+  ringKrullDim_nonneg_of_nontrivial
+
+/-- A nonnegative `d : WithBot ℕ∞` with `1 + d ≤ 1` is `0`. -/
+private lemma eq_zero_of_nonneg_of_one_add_le_one {d : WithBot ℕ∞} (h0 : 0 ≤ d)
+    (h : 1 + d ≤ 1) : d = 0 := by
+  have h' : d + 1 ≤ 0 + 1 := by rwa [add_comm, zero_add]
+  exact le_antisymm ((WithBot.add_le_add_iff_right' (α := ℕ) (c := 1) WithBot.one_ne_bot
+    (by decide)).mp h') h0
 
 /-- With `g` and `x` as in `ringKrullDim_stalk_eq_one_add_of_isDedekindDomain`, the point `x` has
 codimension `1` (`dim 𝒪_{X,x} = 1`) if and only if it is a generic point of the fibre over `g x`:
@@ -201,14 +209,8 @@ theorem ringKrullDim_stalk_eq_one_iff_of_isDedekindDomain (x : X) (hx : (g x).as
     ringKrullDim (X.presheaf.stalk x) = 1 ↔ ∀ y, y ⤳ x → g y = g x → y = x := by
   rw [← ringKrullDim_stalk_quotient_eq_zero_iff,
     ringKrullDim_stalk_eq_one_add_of_isDedekindDomain g x hx]
-  have h0 := ringKrullDim_stalk_quotient_nonneg g x
-  generalize ringKrullDim (X.presheaf.stalk x ⧸
-    (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) = d at h0 ⊢
-  lift d to ℕ∞ using (ne_bot_of_le_ne_bot WithBot.zero_ne_bot h0)
-  norm_cast
-  induction d using ENat.recTopCoe with
-  | top => simp
-  | coe n => norm_cast; omega
+  exact ⟨fun h ↦ eq_zero_of_nonneg_of_one_add_le_one (ringKrullDim_stalk_quotient_nonneg g x) h.le,
+    fun h ↦ by rw [h, add_zero]⟩
 
 /-- **Codimension-one points over a Dedekind base.** Let `R` be a Dedekind domain and
 `g : X ⟶ Spec R` flat and locally of finite type. A point `x` of codimension at most `1`
@@ -221,14 +223,7 @@ theorem eq_bot_or_of_ringKrullDim_stalk_le_one_of_isDedekindDomain (x : X)
   · exact Or.inl hx
   refine Or.inr ((ringKrullDim_stalk_quotient_eq_zero_iff g x).mp ?_)
   rw [ringKrullDim_stalk_eq_one_add_of_isDedekindDomain g x hx] at h
-  have h0 := ringKrullDim_stalk_quotient_nonneg g x
-  generalize ringKrullDim (X.presheaf.stalk x ⧸
-    (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) = d at h0 h ⊢
-  lift d to ℕ∞ using (ne_bot_of_le_ne_bot WithBot.zero_ne_bot h0)
-  norm_cast at h ⊢
-  induction d using ENat.recTopCoe with
-  | top => simp at h
-  | coe n => norm_cast at h ⊢; omega
+  exact eq_zero_of_nonneg_of_one_add_le_one (ringKrullDim_stalk_quotient_nonneg g x) h
 
 /-- **Codimension-one points over a Dedekind base.** Let `R` be a Dedekind domain and
 `g : X ⟶ Spec R` flat and locally of finite type. For a point `x` over a nonzero prime of `R` (a

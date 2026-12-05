@@ -143,18 +143,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-
-/-- **Upper bound $H(x) < \log x + \gamma + 1/(2x)$.** With $H$ the real extension of the harmonic
-numbers, $\log$ the natural logarithm and $\gamma$ the Euler–Mascheroni constant, every real
-$x \ge 1$ satisfies $H(x) < \log x + \gamma + \frac{1}{2x}$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 6 (`integers-2026-A86-lem-6`).
--/
-public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
-    harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
-
-
 /-- **Lower bound for the derivative $H'(x)$.** With $H$ the real extension of the harmonic numbers
 and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
 $$H'(x) > \frac{H(x) \log H(x)}{x^2}.$$

@@ -12,12 +12,37 @@ import MathlibExt.Combinatorics.Enumerative.EvenOddCompositions
 
 namespace MetaMathlibExt
 
+private theorem composition_univ_eq_of_card {n : ℕ} (s : Finset (Composition n))
+    (hs : s.card = 2 ^ (n - 1)) : Finset.univ = s := by
+  symm
+  apply Finset.eq_of_subset_of_card_le (Finset.subset_univ s)
+  rw [Finset.card_univ, composition_card, hs]
+
+-- These explicit lists exhaust the compositions by the total-count theorem.
+private theorem composition_univ_one : (Finset.univ : Finset (Composition 1)) =
+    {Composition.ones 1} := by
+  exact composition_univ_eq_of_card _ (by decide)
+
+private theorem composition_univ_two : (Finset.univ : Finset (Composition 2)) =
+    {Composition.single 2 (by decide), Composition.ones 2} := by
+  exact composition_univ_eq_of_card _ (by decide)
+
+private theorem composition_univ_three : (Finset.univ : Finset (Composition 3)) =
+    {Composition.single 3 (by decide), ⟨[1, 2], by simp, by decide⟩,
+      ⟨[2, 1], by simp, by decide⟩, Composition.ones 3} := by
+  exact composition_univ_eq_of_card _ (by decide)
+
+private theorem composition_univ_four : (Finset.univ : Finset (Composition 4)) =
+    {Composition.single 4 (by decide), ⟨[1, 3], by simp, by decide⟩,
+      ⟨[2, 2], by simp, by decide⟩, ⟨[3, 1], by simp, by decide⟩,
+      ⟨[1, 1, 2], by simp, by decide⟩, ⟨[1, 2, 1], by simp, by decide⟩,
+      ⟨[2, 1, 1], by simp, by decide⟩, Composition.ones 4} := by
+  exact composition_univ_eq_of_card _ (by decide)
+
 -- A single block of size three contributes the odd sign.
 example : compositionOddMinusEven 3 (· = Composition.single 3 (by decide)) = 1 := by
-  classical
-  rw [compositionOddMinusEven, Fintype.sum_eq_single (Composition.single 3 (by decide))
-    (fun c hc => by simp [hc])]
-  simp
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_three]
+  decide
 
 -- The part after a small part may equal the threshold precisely when it is last.
 example : IsHuangSmallPartPlacement 2 [2, 1, 2] := by
@@ -96,6 +121,47 @@ example : compositionOddMinusEven 9 (fun c =>
     (c.blocks.filter fun a => a < 2).length = 1 ∧ IsHuangSmallPartPlacement 2 c.blocks) = -3 := by
   rw [show 9 = 8 + 2 - 1 by decide,
     compositionOddMinusEven_huang_eq_sum_monomial 2 1 8 (by decide) (by decide)]
+  decide
+
+-- The two compositions [1, 2] and [2, 1] each have even length.
+example : compositionOddMinusEven 3 (fun c =>
+    (c.blocks.filter fun a => a < 2).length = 1) = -2 := by
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_three]
+  decide
+
+-- The only composition of four with all parts at least three is [4].
+example : compositionOddMinusEven 4 (fun c =>
+    (c.blocks.filter fun a => a < 3).length = 0) = 1 := by
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_four]
+  decide
+
+-- Four small parts at total four means four ones; five small parts are impossible.
+example : compositionOddMinusEven 4 (fun c =>
+    (c.blocks.filter fun a => a < 3).length = 4) = -1 := by
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_four]
+  decide
+
+example : compositionOddMinusEven 4 (fun c =>
+    (c.blocks.filter fun a => a < 3).length = 5) = 0 := by
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_four]
+  decide
+
+-- At k = 1, the small-part alphabet is empty.
+example : compositionOddMinusEven 1 (fun c =>
+    (c.blocks.filter fun a => a < 1).length = 0) = 1 := by
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_one]
+  decide
+
+example : compositionOddMinusEven 2 (fun c =>
+    (c.blocks.filter fun a => a < 1).length = 1) = 0 := by
+  rw [compositionOddMinusEven_eq_sum_card_length le_rfl, composition_univ_two]
+  decide
+
+-- Client: the alternating binomial sum agrees with the independent count above.
+example : compositionOddMinusEven 3 (fun c =>
+    (c.blocks.filter fun a => a < 2).length = 1) = -2 := by
+  rw [show 3 = 2 + 2 - 1 by decide,
+    compositionOddMinusEven_parts_lt_eq_sum 2 1 2 (by decide) (by decide)]
   decide
 
 end MetaMathlibExt
