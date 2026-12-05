@@ -171,7 +171,7 @@ because $y \cdot Ax = x \cdot A^{\mathsf T} y$ cancels. For a feasible pair ever
 
 $$y_i (b - Ax)_i = 0 \text{ for every constraint } i, \qquad x_j (A^{\mathsf T} y - c)_j = 0 \text{ for every variable } j.$$
 
-This is complementary slackness (Boyd–Vandenberghe §5.5.2): a resource with a positive price is used up, and a product that is made earns exactly the value of its resources. With strong duality (Boyd–Vandenberghe §5.2.3 and Exercise 5.23), a primal problem that is feasible and bounded has a dual vector that closes the gap.
+This is complementary slackness (Boyd–Vandenberghe §5.5.2): a resource with a positive price is used up, and a product that is made earns exactly the value of its resources. If the primal LP is feasible and its objective is bounded above, a dual vector closes the gap. Boyd–Vandenberghe §5.2.3 gives the general strong-duality criterion; §5.2.4 applies it to LPs, and Exercise 5.23 derives LP duality in inequality form.
 
 *One equal pair versus every optimal pair.* `strong_linear_programming_duality` gives *existence*: some feasible pair $(x_0, y_0)$ has $c \cdot x_0 = b \cdot y_0$. Williamson–Shmoys, Appendix A, Theorem A.2 states it for *every* pair of optimal solutions, and Corollary A.3 states complementary slackness as "feasible solutions obey the conditions if and only if they are optimal". The two forms are equivalent by a sandwich. If $x^*$ is any primal optimum and $y^*$ any dual optimum, then
 
