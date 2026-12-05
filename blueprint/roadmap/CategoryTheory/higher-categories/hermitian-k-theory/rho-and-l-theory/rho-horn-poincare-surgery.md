@@ -18,6 +18,7 @@ Express the reverse face poset as the cone on its boundary. Lift the underlying 
 - [Isotropic objects and Lagrangians](../duality-and-forms/isotropic-and-lagrangian-object.md)
 - [Relative surgery preserves a quotient and a horn](../surgery-segal-and-relative-lifting/relative-surgery-kernel-preservation.md)
 - [Surgery data and Poincare Q1 objects](../algebraic-surgery-and-null-diagrams/surgery-to-poincare-q-one-equivalence.md)
+- [Hermitian lifts across the full simplex boundary](../hermitian-localization-and-boundary-lifts/rho-hermitian-relative-boundary-lift.md)
 
 ## Expansion
 
