@@ -11,10 +11,11 @@ The number $\eta$ is positive. There are sequences $n_j\to\infty$ and $P_j\subse
 ## Proof depends on
 
 - Construct the sequence with the stated determinant separation and prove that its sizes diverge.
+- [Scaling triangle areas by an affine map](affine-map-scales-triangle-area.md)
 
 ## Expansion
 
-Separate the finite configuration construction from the asymptotic divergence. Preserve the explicit exponent instead of replacing it by an existential positive exponent.
+Separate the finite configuration construction from the asymptotic divergence. If a construction starts in other coordinates, use the affine area-scaling lemma to track the determinant factor when placing each configuration in the unit square. Preserve the explicit exponent instead of replacing it by an existential positive exponent.
 
 ## Sources
 
