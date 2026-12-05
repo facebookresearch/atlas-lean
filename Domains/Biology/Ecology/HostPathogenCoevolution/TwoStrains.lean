@@ -14,6 +14,7 @@ import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -92,38 +93,10 @@ open scoped Topology
 
 namespace Domains.Biology.Ecology.HostPathogenCoevolution
 
-open MathlibExt.Biology.Epidemiology.SEIRVital (volterra volterra_nonneg hasDerivAt_volterra
-  le_of_volterra_le le_two_mul_of_volterra_le sq_le_volterra)
+open MathlibExt.Biology.Epidemiology.SEIRVital (volterra volterra_nonneg volterra_eq_zero_iff
+  hasDerivAt_volterra le_of_volterra_le le_two_mul_of_volterra_le sq_le_volterra)
 
 /-! ### Calculus helpers -/
-
--- A bound on a derivative on `[0, ∞)` gives a Lipschitz bound there.
-private theorem abs_sub_le_of_hasDerivAt {u u' : ℝ → ℝ} {L : ℝ}
-    (hd : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hb : ∀ t, 0 ≤ t → |u' t| ≤ L) :
-    ∀ s t, 0 ≤ s → 0 ≤ t → |u t - u s| ≤ L * |t - s| := by
-  intro s t hs ht
-  have := (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le (f := u) (f' := u')
-    (fun x hx => (hd x hx).hasDerivWithinAt)
-    (fun x hx => by simpa [Real.norm_eq_abs] using hb x hx) (mem_Ici.2 hs) (mem_Ici.2 ht)
-  simpa [Real.norm_eq_abs] using this
-
--- A `C¹` function along a curve that stays in a box and is Lipschitz in time is Lipschitz in
--- time.
-private theorem lipschitz_along {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F) {B L : ℝ}
-    {γ : ℝ → ℝ × ℝ × ℝ} (hL : 0 ≤ L)
-    (hγK : ∀ t, 0 ≤ t → γ t ∈ Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B))
-    (hγL : ∀ s t, 0 ≤ s → 0 ≤ t → ‖γ t - γ s‖ ≤ L * |t - s|) :
-    ∃ L', 0 ≤ L' ∧ ∀ s t, 0 ≤ s → 0 ≤ t → |F (γ t) - F (γ s)| ≤ L' * |t - s| := by
-  obtain ⟨K, hK⟩ := hF.contDiffOn.exists_lipschitzOnWith
-    (s := Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B)) one_ne_zero
-    ((convex_Icc 0 B).prod ((convex_Icc 0 B).prod (convex_Icc 0 B)))
-    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))
-  refine ⟨K * L, by positivity, fun s t hs ht => ?_⟩
-  have h1 := hK.dist_le_mul (γ t) (hγK t ht) (γ s) (hγK s hs)
-  rw [Real.dist_eq, dist_eq_norm] at h1
-  calc |F (γ t) - F (γ s)| ≤ K * ‖γ t - γ s‖ := h1
-    _ ≤ K * (L * |t - s|) := by gcongr; exact hγL s t hs ht
-    _ = K * L * |t - s| := by ring
 
 -- A continuous function is bounded on a box `[0, B]³`.
 private theorem exists_bound_on_box {F : ℝ × ℝ × ℝ → ℝ} (hF : Continuous F) (B : ℝ) :
@@ -133,21 +106,27 @@ private theorem exists_bound_on_box {F : ℝ × ℝ × ℝ → ℝ} (hF : Contin
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hF.continuousOn
   exact ⟨C, fun x hx => by simpa [Real.norm_eq_abs] using hC x hx⟩
 
--- A curve with components that are Lipschitz in time is Lipschitz in time (sup norm).
-private theorem norm_sub_le_of_components {u v w : ℝ → ℝ} {L s t : ℝ}
-    (hu : |u t - u s| ≤ L * |t - s|) (hv : |v t - v s| ≤ L * |t - s|)
-    (hw : |w t - w s| ≤ L * |t - s|) :
-    ‖(u t, v t, w t) - (u s, v s, w s)‖ ≤ L * |t - s| := by
-  simp only [Prod.mk_sub_mk, Prod.norm_def, Real.norm_eq_abs]
-  exact max_le hu (max_le hv hw)
-
-private theorem volterra_self {a : ℝ} (ha : 0 < a) : volterra a a = 0 := by
-  simp [volterra, div_self ha.ne']
-
-private theorem continuousAt_volterra {a : ℝ} (ha : 0 < a) : ContinuousAt (volterra a) a := by
-  have hlog : ContinuousAt (fun x => log (x / a)) a :=
-    (continuousAt_id.div_const a).log (by simp [ha.ne'])
-  exact (continuousAt_id.sub continuousAt_const).sub (continuousAt_const.mul hlog)
+-- A `C¹` function of a state that stays in a box `[0, B]³`, with derivatives bounded by `K`, is
+-- Lipschitz in time on `[0, ∞)`.
+private theorem exists_lipschitzOnWith_comp {F : ℝ × ℝ × ℝ → ℝ} (hF : ContDiff ℝ 1 F)
+    {B K : ℝ} (hK : 0 ≤ K) {u v w u' v' w' : ℝ → ℝ}
+    (hu : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hv : ∀ t, 0 ≤ t → HasDerivAt v (v' t) t)
+    (hw : ∀ t, 0 ≤ t → HasDerivAt w (w' t) t)
+    (hd : ∀ t, 0 ≤ t → |u' t| ≤ K ∧ |v' t| ≤ K ∧ |w' t| ≤ K)
+    (hbox : ∀ t, 0 ≤ t → (u t, v t, w t) ∈ Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B)) :
+    ∃ K', LipschitzOnWith K' (fun t => F (u t, v t, w t)) (Ici 0) := by
+  have hγ : LipschitzOnWith (Real.toNNReal K) (fun t => (u t, v t, w t)) (Ici 0) :=
+    (convex_Ici 0).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+      (fun t ht => ((hu t ht).prodMk ((hv t ht).prodMk (hw t ht))).hasDerivWithinAt)
+      fun t ht => by
+        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hK, Prod.norm_def,
+          Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs]
+        exact max_le (hd t ht).1 (max_le (hd t ht).2.1 (hd t ht).2.2)
+  obtain ⟨K₁, hK₁⟩ := hF.contDiffOn.exists_lipschitzOnWith
+    (s := Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B)) one_ne_zero
+    ((convex_Icc 0 B).prod ((convex_Icc 0 B).prod (convex_Icc 0 B)))
+    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))
+  exact ⟨K₁ * Real.toNNReal K, hK₁.comp hγ fun t ht => hbox t ht⟩
 
 /-! ### The two-host system with numerical rates -/
 
@@ -332,10 +311,6 @@ private theorem interior_tendsto_total :
       (-(m₁ * (S₁ t + S₂ t + I t - (a₁ + a₂ + c)) ^ 2)) t := fun t ht =>
     hasDerivAt_lyapI h e₁ e₂ e₃ ha₁.ne' ha₂.ne' hc.ne' ht (hb t ht).1.1.ne'
       (hb t ht).2.1.1.ne' (hmI.trans_le (hb t ht).2.2.1.1).ne'
-  have hNL := abs_sub_le_of_hasDerivAt (L := K + K + K)
-    (fun t ht => ((h.host₁ t ht).add (h.host₂ t ht)).add (h.infected t ht)) fun t ht =>
-    (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
-      (add_le_add (hb t ht).2.2.2.1 (hb t ht).2.2.2.2.1)) (hb t ht).2.2.2.2.2)
   have hlim : Tendsto (fun t => |S₁ t + S₂ t + I t - (a₁ + a₂ + c)|) atTop (𝓝 0) := by
     refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
       (W := lyapI a₁ a₂ c S₁ S₂ I) (t₀ := 0) (M := K + K + K) (m := 0) hWanti
@@ -343,9 +318,12 @@ private theorem interior_tendsto_total :
         (volterra_nonneg ha₂ (hb t ht).2.1.1)) (volterra_nonneg hc
           (hmI.trans_le (hb t ht).2.2.1.1))) (fun t _ => abs_nonneg _) ?_ ?_
     · intro s t hs hst
-      have h1 := hNL s t hs (hs.trans hst)
-      simp only [Pi.add_apply] at h1
-      rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+      have h1 := MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv
+        (M := K + K + K) (fun τ hτ => (((h.host₁ τ hτ).add (h.host₂ τ hτ)).add
+          (h.infected τ hτ)).hasDerivWithinAt) (fun τ hτ => (abs_add_le _ _).trans
+            (add_le_add ((abs_add_le _ _).trans (add_le_add (hb τ hτ).2.2.2.1
+              (hb τ hτ).2.2.2.2.1)) (hb τ hτ).2.2.2.2.2)) hs hst
+      simp only [Pi.add_apply, Real.norm_eq_abs] at h1
       have h2 := abs_sub_abs_le_abs_sub (S₁ t + S₂ t + I t - (a₁ + a₂ + c))
         (S₁ s + S₂ s + I s - (a₁ + a₂ + c))
       have h3 : S₁ t + S₂ t + I t - (a₁ + a₂ + c) - (S₁ s + S₂ s + I s - (a₁ + a₂ + c)) =
@@ -363,34 +341,31 @@ private theorem interior_tendsto_total :
   rw [tendsto_iff_norm_sub_tendsto_zero]
   simpa only [Real.norm_eq_abs] using hlim
 
--- The state stays in a box, `I` stays above a positive constant, and the state is Lipschitz in
--- time.
-private theorem interior_state : ∃ B mI L : ℝ, 0 < mI ∧ 0 ≤ L ∧
-    (∀ t, 0 ≤ t → (S₁ t, S₂ t, I t) ∈ Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B) ∧ mI ≤ I t) ∧
-    ∀ s t, 0 ≤ s → 0 ≤ t → ‖(S₁ t, S₂ t, I t) - (S₁ s, S₂ s, I s)‖ ≤ L * |t - s| := by
+-- The state stays in a box, and `I` stays above a positive constant.
+private theorem interior_state : ∃ B mI : ℝ, 0 < mI ∧
+    ∀ t, 0 ≤ t → (S₁ t, S₂ t, I t) ∈ Icc 0 B ×ˢ (Icc 0 B ×ˢ Icc 0 B) ∧ mI ≤ I t := by
   obtain ⟨B, mI, K, hmI, hK, hb⟩ := interior_bounds h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
-  refine ⟨B, mI, K, hmI, hK, fun t ht => ⟨⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩,
+  exact ⟨B, mI, hmI, fun t ht => ⟨⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩,
     ⟨(hb t ht).2.1.1.le, (hb t ht).2.1.2⟩, ⟨hmI.le.trans (hb t ht).2.2.1.1,
-      (hb t ht).2.2.1.2⟩⟩, (hb t ht).2.2.1.1⟩, fun s t hs ht => ?_⟩
-  exact norm_sub_le_of_components
-    (abs_sub_le_of_hasDerivAt h.host₁ (fun t ht => (hb t ht).2.2.2.1) s t hs ht)
-    (abs_sub_le_of_hasDerivAt h.host₂ (fun t ht => (hb t ht).2.2.2.2.1) s t hs ht)
-    (abs_sub_le_of_hasDerivAt h.infected (fun t ht => (hb t ht).2.2.2.2.2) s t hs ht)
+      (hb t ht).2.2.1.2⟩⟩, (hb t ht).2.2.1.1⟩⟩
 
 -- `N' → 0` (Barbălat's lemma).
 private theorem interior_tendsto_rate : Tendsto (fun t =>
     S₁ t * (b₁ - β₁ * I t - (m₀ + m₁ * (S₁ t + S₂ t + I t))) +
       S₂ t * (b₂ - β₂ * I t - (m₀ + m₁ * (S₁ t + S₂ t + I t))) +
       I t * (β₁ * S₁ t + β₂ * S₂ t - α - (m₀ + m₁ * (S₁ t + S₂ t + I t)))) atTop (𝓝 0) := by
-  obtain ⟨B, mI, L, hmI, hL, hK, hLip⟩ := interior_state h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
-  obtain ⟨L', hL', hlip⟩ := lipschitz_along (F := fun x : ℝ × ℝ × ℝ =>
+  obtain ⟨B, mI, K, hmI, hK, hb⟩ := interior_bounds h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
+  obtain ⟨K', hlip⟩ := exists_lipschitzOnWith_comp (F := fun x : ℝ × ℝ × ℝ =>
     x.1 * (b₁ - β₁ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
       x.2.1 * (b₂ - β₂ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
       x.2.2 * (β₁ * x.1 + β₂ * x.2.1 - α - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))))
-    (by fun_prop) hL (fun t ht => (hK t ht).1) hLip
-  exact MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz
+    (by fun_prop) hK h.host₁ h.host₂ h.infected
+    (fun t ht => ⟨(hb t ht).2.2.2.1, (hb t ht).2.2.2.2.1, (hb t ht).2.2.2.2.2⟩)
+    (fun t ht => ⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩, ⟨(hb t ht).2.1.1.le, (hb t ht).2.1.2⟩,
+      ⟨hmI.le.trans (hb t ht).2.2.1.1, (hb t ht).2.2.1.2⟩⟩)
+  exact MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith
     (interior_tendsto_total h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0)
-    (fun t ht => ((h.host₁ t ht).add (h.host₂ t ht)).add (h.infected t ht)) hL' hlip
+    (fun t ht => ((h.host₁ t ht).add (h.host₂ t ht)).add (h.infected t ht)) hlip
 
 -- `Q = (β₁ S₁ + β₂ S₂) I* - (β₁ S₁* + β₂ S₂*) I → 0`, since `N' = Q - m₁ (N - N*) N`.
 private theorem interior_tendsto_Q : Tendsto (fun t =>
@@ -408,22 +383,25 @@ private theorem interior_tendsto_Q' : Tendsto (fun t =>
         β₂ * (S₂ t * (b₂ - β₂ * I t - (m₀ + m₁ * (S₁ t + S₂ t + I t))))) * c -
       I t * (β₁ * S₁ t + β₂ * S₂ t - α - (m₀ + m₁ * (S₁ t + S₂ t + I t))) *
         (β₁ * a₁ + β₂ * a₂)) atTop (𝓝 0) := by
-  obtain ⟨B, mI, L, hmI, hL, hK, hLip⟩ := interior_state h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
-  obtain ⟨L', hL', hlip⟩ := lipschitz_along (F := fun x : ℝ × ℝ × ℝ =>
+  obtain ⟨B, mI, K, hmI, hK, hb⟩ := interior_bounds h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
+  obtain ⟨K', hlip⟩ := exists_lipschitzOnWith_comp (F := fun x : ℝ × ℝ × ℝ =>
     (β₁ * (x.1 * (b₁ - β₁ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2)))) +
         β₂ * (x.2.1 * (b₂ - β₂ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))))) * c -
       x.2.2 * (β₁ * x.1 + β₂ * x.2.1 - α - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) *
         (β₁ * a₁ + β₂ * a₂))
-    (by fun_prop) hL (fun t ht => (hK t ht).1) hLip
-  refine MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz
-    (interior_tendsto_Q h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0) (fun t ht => ?_) hL' hlip
+    (by fun_prop) hK h.host₁ h.host₂ h.infected
+    (fun t ht => ⟨(hb t ht).2.2.2.1, (hb t ht).2.2.2.2.1, (hb t ht).2.2.2.2.2⟩)
+    (fun t ht => ⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩, ⟨(hb t ht).2.1.1.le, (hb t ht).2.1.2⟩,
+      ⟨hmI.le.trans (hb t ht).2.2.1.1, (hb t ht).2.2.1.2⟩⟩)
+  refine MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith
+    (interior_tendsto_Q h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0) (fun t ht => ?_) hlip
   exact (((((h.host₁ t ht).const_mul β₁).add ((h.host₂ t ht).const_mul β₂)).mul_const c).sub
     ((h.infected t ht).mul_const (β₁ * a₁ + β₂ * a₂)))
 
 -- `I → I*`: `(I - I*) W = R - I* Q'` with `W ≥ (β₁ S₁* + β₂ S₂*)² min I > 0` and `R → 0`.
 private theorem interior_tendsto_I (hP : β₁ * a₁ + β₂ * a₂ ≠ 0) :
     Tendsto I atTop (𝓝 c) := by
-  obtain ⟨B, mI, L, hmI, hL, hK, hLip⟩ := interior_state h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
+  obtain ⟨B, mI, hmI, hK⟩ := interior_state h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
   have hN := interior_tendsto_total h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
   have hQ := interior_tendsto_Q h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
   have hQ' := interior_tendsto_Q' h hm₁ ha₁ ha₂ hc e₁ e₂ e₃ hS₁0 hS₂0 hI0
@@ -552,6 +530,9 @@ private theorem interior_lyapunovStable {a₁ a₂ c : ℝ} (hm₁ : 0 < m₁) (
       0 < S₁ 0 → 0 < S₂ 0 → 0 < I 0 → dist (S₁ 0, S₂ 0, I 0) (a₁, a₂, c) < δ →
       ∀ t, 0 ≤ t → dist (S₁ t, S₂ t, I t) (a₁, a₂, c) < ε := by
   intro ε hε
+  have hcont : ∀ {a : ℝ}, 0 < a → ContinuousAt (volterra a) a := fun {a} ha => by
+    unfold volterra
+    fun_prop (disch := positivity)
   have hMpos : 0 < 2 * (1 + a₁ + a₂ + c) := by positivity
   obtain ⟨η, hηpos, hη1, hηM⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧
       2 * (2 * (1 + a₁ + a₂ + c)) * η ≤ ε ^ 2 / 2 := by
@@ -562,11 +543,11 @@ private theorem interior_lyapunovStable {a₁ a₂ c : ℝ} (hm₁ : 0 < m₁) (
     have e : 2 * (2 * (1 + a₁ + a₂ + c)) * (ε ^ 2 / (4 * (2 * (1 + a₁ + a₂ + c)))) =
         ε ^ 2 / 2 := by field_simp; ring
     linarith
-  obtain ⟨δ₁, hδ₁, k₁⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra ha₁) (η / 3)
+  obtain ⟨δ₁, hδ₁, k₁⟩ := Metric.continuousAt_iff.1 (hcont ha₁) (η / 3)
     (by positivity)
-  obtain ⟨δ₂, hδ₂, k₂⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra ha₂) (η / 3)
+  obtain ⟨δ₂, hδ₂, k₂⟩ := Metric.continuousAt_iff.1 (hcont ha₂) (η / 3)
     (by positivity)
-  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra hc) (η / 3)
+  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (hcont hc) (η / 3)
     (by positivity)
   refine ⟨min δ₁ (min δ₂ δ₃), lt_min hδ₁ (lt_min hδ₂ hδ₃),
     fun S₁ S₂ I h hS₁0 hS₂0 hI0 hd t ht => ?_⟩
@@ -575,9 +556,9 @@ private theorem interior_lyapunovStable {a₁ a₂ c : ℝ} (hm₁ : 0 < m₁) (
   have u₁ := k₁ (d₁.trans_le (min_le_left _ _))
   have u₂ := k₂ (d₂.trans_le ((min_le_right _ _).trans (min_le_left _ _)))
   have u₃ := k₃ (d₃.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
-  rw [volterra_self ha₁, Real.dist_eq, sub_zero] at u₁
-  rw [volterra_self ha₂, Real.dist_eq, sub_zero] at u₂
-  rw [volterra_self hc, Real.dist_eq, sub_zero] at u₃
+  rw [(volterra_eq_zero_iff ha₁ ha₁).2 rfl, Real.dist_eq, sub_zero] at u₁
+  rw [(volterra_eq_zero_iff ha₂ ha₂).2 rfl, Real.dist_eq, sub_zero] at u₂
+  rw [(volterra_eq_zero_iff hc hc).2 rfl, Real.dist_eq, sub_zero] at u₃
   have hV0 : volterra a₁ (S₁ 0) + volterra a₂ (S₂ 0) + volterra c (I 0) < η := by
     have := le_abs_self (volterra a₁ (S₁ 0))
     have := le_abs_self (volterra a₂ (S₂ 0))
@@ -727,14 +708,14 @@ private theorem boundary_tendsto_S₁_total :
       (volterra_nonneg hc (hb t ht).2.2.1.1)
   set f := b₁ - β₁ * c - (m₀ + m₁ * (a₂ + c))
   constructor
-  · have hSL := abs_sub_le_of_hasDerivAt h.host₁ fun t ht => (hb t ht).2.2.2.1
-    have hlim : Tendsto S₁ atTop (𝓝 0) := by
+  · have hlim : Tendsto S₁ atTop (𝓝 0) := by
       refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
         (W := lyapB a₂ c S₁ S₂ I) (t₀ := 0) (M := K) (m := 0) hWanti hW0
         (fun t ht => (hb t ht).1.1) ?_ ?_
       · intro s t hs hst
-        have h1 := hSL s t hs (hs.trans hst)
-        rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+        have h1 := MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv (M := K)
+          (fun τ hτ => (h.host₁ τ hτ).hasDerivWithinAt) (fun τ hτ => (hb τ hτ).2.2.2.1) hs hst
+        rw [Real.norm_eq_abs] at h1
         linarith [le_abs_self (S₁ t - S₁ s)]
       · intro ε hε
         refine ⟨-f * ε, by nlinarith, fun s t hs hst hge => ?_⟩
@@ -745,18 +726,17 @@ private theorem boundary_tendsto_S₁_total :
         have : f * S₁ τ ≤ f * ε := mul_le_mul_of_nonpos_left h1 hf.le
         nlinarith
     exact hlim
-  · have hNL := abs_sub_le_of_hasDerivAt (L := K + K + K)
-      (fun t ht => ((h.host₁ t ht).add (h.host₂ t ht)).add (h.infected t ht)) fun t ht =>
-      (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
-        (add_le_add (hb t ht).2.2.2.1 (hb t ht).2.2.2.2.1)) (hb t ht).2.2.2.2.2)
-    have hlim : Tendsto (fun t => |S₁ t + S₂ t + I t - (a₂ + c)|) atTop (𝓝 0) := by
+  · have hlim : Tendsto (fun t => |S₁ t + S₂ t + I t - (a₂ + c)|) atTop (𝓝 0) := by
       refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
         (W := lyapB a₂ c S₁ S₂ I) (t₀ := 0) (M := K + K + K) (m := 0) hWanti hW0
         (fun t _ => abs_nonneg _) ?_ ?_
       · intro s t hs hst
-        have h1 := hNL s t hs (hs.trans hst)
-        simp only [Pi.add_apply] at h1
-        rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+        have h1 := MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv
+          (M := K + K + K) (fun τ hτ => (((h.host₁ τ hτ).add (h.host₂ τ hτ)).add
+            (h.infected τ hτ)).hasDerivWithinAt) (fun τ hτ => (abs_add_le _ _).trans
+              (add_le_add ((abs_add_le _ _).trans (add_le_add (hb τ hτ).2.2.2.1
+                (hb τ hτ).2.2.2.2.1)) (hb τ hτ).2.2.2.2.2)) hs hst
+        simp only [Pi.add_apply, Real.norm_eq_abs] at h1
         have h2 := abs_sub_abs_le_abs_sub (S₁ t + S₂ t + I t - (a₂ + c))
           (S₁ s + S₂ s + I s - (a₂ + c))
         have h3 : S₁ t + S₂ t + I t - (a₂ + c) - (S₁ s + S₂ s + I s - (a₂ + c)) =
@@ -781,20 +761,16 @@ private theorem boundary_tendsto (hβ₂ : β₂ ≠ 0) :
     Tendsto (fun t => (S₁ t, S₂ t, I t)) atTop (𝓝 (0, a₂, c)) := by
   obtain ⟨B, K, hK, hb⟩ := boundary_bounds h hm₁ ha₂ hc e₂ e₃ hf hS₁0 hS₂0 hI0
   obtain ⟨hS₁, hN⟩ := boundary_tendsto_S₁_total h hm₁ ha₂ hc e₂ e₃ hf hS₁0 hS₂0 hI0
-  have hLip : ∀ s t, 0 ≤ s → 0 ≤ t →
-      ‖(S₁ t, S₂ t, I t) - (S₁ s, S₂ s, I s)‖ ≤ K * |t - s| := fun s t hs ht =>
-    norm_sub_le_of_components
-      (abs_sub_le_of_hasDerivAt h.host₁ (fun t ht => (hb t ht).2.2.2.1) s t hs ht)
-      (abs_sub_le_of_hasDerivAt h.host₂ (fun t ht => (hb t ht).2.2.2.2.1) s t hs ht)
-      (abs_sub_le_of_hasDerivAt h.infected (fun t ht => (hb t ht).2.2.2.2.2) s t hs ht)
-  obtain ⟨L', hL', hlip⟩ := lipschitz_along (F := fun x : ℝ × ℝ × ℝ =>
+  obtain ⟨K', hlip⟩ := exists_lipschitzOnWith_comp (F := fun x : ℝ × ℝ × ℝ =>
     x.1 * (b₁ - β₁ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
       x.2.1 * (b₂ - β₂ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
       x.2.2 * (β₁ * x.1 + β₂ * x.2.1 - α - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))))
-    (B := B) (by fun_prop) hK (fun t ht => ⟨⟨(hb t ht).1.1, (hb t ht).1.2⟩,
-      ⟨(hb t ht).2.1.1.le, (hb t ht).2.1.2⟩, ⟨(hb t ht).2.2.1.1.le, (hb t ht).2.2.1.2⟩⟩) hLip
-  have hΦ := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz hN
-    (fun t ht => ((h.host₁ t ht).add (h.host₂ t ht)).add (h.infected t ht)) hL' hlip
+    (B := B) (by fun_prop) hK h.host₁ h.host₂ h.infected
+    (fun t ht => ⟨(hb t ht).2.2.2.1, (hb t ht).2.2.2.2.1, (hb t ht).2.2.2.2.2⟩)
+    (fun t ht => ⟨⟨(hb t ht).1.1, (hb t ht).1.2⟩, ⟨(hb t ht).2.1.1.le, (hb t ht).2.1.2⟩,
+      ⟨(hb t ht).2.2.1.1.le, (hb t ht).2.2.1.2⟩⟩)
+  have hΦ := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hN
+    (fun t ht => ((h.host₁ t ht).add (h.host₂ t ht)).add (h.infected t ht)) hlip
   have hbα : b₂ + α ≠ 0 := by
     have : b₂ + α = β₂ * (a₂ + c) := by linear_combination e₂ - e₃
     rw [this]
@@ -832,6 +808,9 @@ private theorem boundary_lyapunovStable {a₂ c : ℝ} (hm₁ : 0 < m₁) (ha₂
       0 ≤ S₁ 0 → 0 < S₂ 0 → 0 < I 0 → dist (S₁ 0, S₂ 0, I 0) (0, a₂, c) < δ →
       ∀ t, 0 ≤ t → dist (S₁ t, S₂ t, I t) (0, a₂, c) < ε := by
   intro ε hε
+  have hcont : ∀ {a : ℝ}, 0 < a → ContinuousAt (volterra a) a := fun {a} ha => by
+    unfold volterra
+    fun_prop (disch := positivity)
   have hMpos : 0 < 2 * (1 + a₂ + c) := by positivity
   obtain ⟨η, hηpos, hη1, hηε, hηM⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧ η ≤ ε / 2 ∧
       2 * (2 * (1 + a₂ + c)) * η ≤ ε ^ 2 / 2 := by
@@ -843,9 +822,9 @@ private theorem boundary_lyapunovStable {a₂ c : ℝ} (hm₁ : 0 < m₁) (ha₂
     have e : 2 * (2 * (1 + a₂ + c)) * (ε ^ 2 / (4 * (2 * (1 + a₂ + c)))) = ε ^ 2 / 2 := by
       field_simp; ring
     linarith
-  obtain ⟨δ₂, hδ₂, k₂⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra ha₂) (η / 3)
+  obtain ⟨δ₂, hδ₂, k₂⟩ := Metric.continuousAt_iff.1 (hcont ha₂) (η / 3)
     (by positivity)
-  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra hc) (η / 3)
+  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (hcont hc) (η / 3)
     (by positivity)
   refine ⟨min (η / 3) (min δ₂ δ₃), lt_min (by positivity) (lt_min hδ₂ hδ₃),
     fun S₁ S₂ I h hS₁0 hS₂0 hI0 hd t ht => ?_⟩
@@ -856,8 +835,8 @@ private theorem boundary_lyapunovStable {a₂ c : ℝ} (hm₁ : 0 < m₁) (ha₂
     exact d₁.trans_le (min_le_left _ _)
   have u₂ := k₂ (d₂.trans_le ((min_le_right _ _).trans (min_le_left _ _)))
   have u₃ := k₃ (d₃.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
-  rw [volterra_self ha₂, Real.dist_eq, sub_zero] at u₂
-  rw [volterra_self hc, Real.dist_eq, sub_zero] at u₃
+  rw [(volterra_eq_zero_iff ha₂ ha₂).2 rfl, Real.dist_eq, sub_zero] at u₂
+  rw [(volterra_eq_zero_iff hc hc).2 rfl, Real.dist_eq, sub_zero] at u₃
   have hV0 : S₁ 0 + volterra a₂ (S₂ 0) + volterra c (I 0) < η := by
     have := le_abs_self (volterra a₂ (S₂ 0))
     have := le_abs_self (volterra c (I 0))
@@ -1036,13 +1015,14 @@ private theorem boundaryP_tendsto_I₁_total :
       (volterra_nonneg hc (hb t ht).2.2.1.1)
   set f := β₁ * a - α₁ - (m₀ + m₁ * (a + c))
   constructor
-  · have hIL := abs_sub_le_of_hasDerivAt h.infected₁ fun t ht => (hb t ht).2.2.2.2.1
-    refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
+  · refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
       (W := lyapP a c S I₁ I₂) (t₀ := 0) (M := K) (m := 0) hWanti hW0
       (fun t ht => (hb t ht).2.1.1) ?_ ?_
     · intro s t hs hst
-      have h1 := hIL s t hs (hs.trans hst)
-      rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+      have h1 := MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv (M := K)
+        (fun τ hτ => (h.infected₁ τ hτ).hasDerivWithinAt) (fun τ hτ => (hb τ hτ).2.2.2.2.1) hs
+        hst
+      rw [Real.norm_eq_abs] at h1
       linarith [le_abs_self (I₁ t - I₁ s)]
     · intro ε hε
       refine ⟨-f * ε, by nlinarith, fun s t hs hst hge => ?_⟩
@@ -1052,18 +1032,17 @@ private theorem boundaryP_tendsto_I₁_total :
       have := sq_nonneg (S τ + I₁ τ + I₂ τ - (a + c))
       have : f * I₁ τ ≤ f * ε := mul_le_mul_of_nonpos_left h1 hf.le
       nlinarith
-  · have hNL := abs_sub_le_of_hasDerivAt (L := K + K + K)
-      (fun t ht => ((h.susceptible t ht).add (h.infected₁ t ht)).add (h.infected₂ t ht))
-      fun t ht => (abs_add_le _ _).trans (add_le_add ((abs_add_le _ _).trans
-        (add_le_add (hb t ht).2.2.2.1 (hb t ht).2.2.2.2.1)) (hb t ht).2.2.2.2.2)
-    have hlim : Tendsto (fun t => |S t + I₁ t + I₂ t - (a + c)|) atTop (𝓝 0) := by
+  · have hlim : Tendsto (fun t => |S t + I₁ t + I₂ t - (a + c)|) atTop (𝓝 0) := by
       refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
         (W := lyapP a c S I₁ I₂) (t₀ := 0) (M := K + K + K) (m := 0) hWanti hW0
         (fun t _ => abs_nonneg _) ?_ ?_
       · intro s t hs hst
-        have h1 := hNL s t hs (hs.trans hst)
-        simp only [Pi.add_apply] at h1
-        rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+        have h1 := MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv
+          (M := K + K + K) (fun τ hτ => (((h.susceptible τ hτ).add (h.infected₁ τ hτ)).add
+            (h.infected₂ τ hτ)).hasDerivWithinAt) (fun τ hτ => (abs_add_le _ _).trans
+              (add_le_add ((abs_add_le _ _).trans (add_le_add (hb τ hτ).2.2.2.1
+                (hb τ hτ).2.2.2.2.1)) (hb τ hτ).2.2.2.2.2)) hs hst
+        simp only [Pi.add_apply, Real.norm_eq_abs] at h1
         have h2 := abs_sub_abs_le_abs_sub (S t + I₁ t + I₂ t - (a + c))
           (S s + I₁ s + I₂ s - (a + c))
         have h3 : S t + I₁ t + I₂ t - (a + c) - (S s + I₁ s + I₂ s - (a + c)) =
@@ -1089,20 +1068,16 @@ private theorem boundaryP_tendsto (hβ₂ : β₂ ≠ 0) :
     Tendsto (fun t => (S t, I₁ t, I₂ t)) atTop (𝓝 (a, 0, c)) := by
   obtain ⟨B, K, hK, hb⟩ := boundaryP_bounds h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
   obtain ⟨hI₁, hN⟩ := boundaryP_tendsto_I₁_total h hm₁ ha hc eS e₂ hf hS0 hI₁0 hI₂0
-  have hLip : ∀ s t, 0 ≤ s → 0 ≤ t →
-      ‖(S t, I₁ t, I₂ t) - (S s, I₁ s, I₂ s)‖ ≤ K * |t - s| := fun s t hs ht =>
-    norm_sub_le_of_components
-      (abs_sub_le_of_hasDerivAt h.susceptible (fun t ht => (hb t ht).2.2.2.1) s t hs ht)
-      (abs_sub_le_of_hasDerivAt h.infected₁ (fun t ht => (hb t ht).2.2.2.2.1) s t hs ht)
-      (abs_sub_le_of_hasDerivAt h.infected₂ (fun t ht => (hb t ht).2.2.2.2.2) s t hs ht)
-  obtain ⟨L', hL', hlip⟩ := lipschitz_along (F := fun x : ℝ × ℝ × ℝ =>
+  obtain ⟨K', hlip⟩ := exists_lipschitzOnWith_comp (F := fun x : ℝ × ℝ × ℝ =>
     x.1 * (b - β₁ * x.2.1 - β₂ * x.2.2 - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
       x.2.1 * (β₁ * x.1 - α₁ - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))) +
       x.2.2 * (β₂ * x.1 - α₂ - (m₀ + m₁ * (x.1 + x.2.1 + x.2.2))))
-    (B := B) (by fun_prop) hK (fun t ht => ⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩,
-      ⟨(hb t ht).2.1.1, (hb t ht).2.1.2⟩, ⟨(hb t ht).2.2.1.1.le, (hb t ht).2.2.1.2⟩⟩) hLip
-  have hΦ := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz hN
-    (fun t ht => ((h.susceptible t ht).add (h.infected₁ t ht)).add (h.infected₂ t ht)) hL' hlip
+    (B := B) (by fun_prop) hK h.susceptible h.infected₁ h.infected₂
+    (fun t ht => ⟨(hb t ht).2.2.2.1, (hb t ht).2.2.2.2.1, (hb t ht).2.2.2.2.2⟩)
+    (fun t ht => ⟨⟨(hb t ht).1.1.le, (hb t ht).1.2⟩, ⟨(hb t ht).2.1.1, (hb t ht).2.1.2⟩,
+      ⟨(hb t ht).2.2.1.1.le, (hb t ht).2.2.1.2⟩⟩)
+  have hΦ := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hN
+    (fun t ht => ((h.susceptible t ht).add (h.infected₁ t ht)).add (h.infected₂ t ht)) hlip
   have hbα : b + α₂ ≠ 0 := by
     have : b + α₂ = β₂ * (a + c) := by linear_combination eS - e₂
     rw [this]
@@ -1140,6 +1115,9 @@ private theorem boundaryP_lyapunovStable {a c : ℝ} (hm₁ : 0 < m₁) (ha : 0 
       0 < S 0 → 0 ≤ I₁ 0 → 0 < I₂ 0 → dist (S 0, I₁ 0, I₂ 0) (a, 0, c) < δ →
       ∀ t, 0 ≤ t → dist (S t, I₁ t, I₂ t) (a, 0, c) < ε := by
   intro ε hε
+  have hcont : ∀ {a : ℝ}, 0 < a → ContinuousAt (volterra a) a := fun {a} ha => by
+    unfold volterra
+    fun_prop (disch := positivity)
   have hMpos : 0 < 2 * (1 + a + c) := by positivity
   obtain ⟨η, hηpos, hη1, hηε, hηM⟩ : ∃ η : ℝ, 0 < η ∧ η ≤ 1 ∧ η ≤ ε / 2 ∧
       2 * (2 * (1 + a + c)) * η ≤ ε ^ 2 / 2 := by
@@ -1151,9 +1129,9 @@ private theorem boundaryP_lyapunovStable {a c : ℝ} (hm₁ : 0 < m₁) (ha : 0 
     have e : 2 * (2 * (1 + a + c)) * (ε ^ 2 / (4 * (2 * (1 + a + c)))) = ε ^ 2 / 2 := by
       field_simp; ring
     linarith
-  obtain ⟨δ₁, hδ₁, k₁⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra ha) (η / 3)
+  obtain ⟨δ₁, hδ₁, k₁⟩ := Metric.continuousAt_iff.1 (hcont ha) (η / 3)
     (by positivity)
-  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra hc) (η / 3)
+  obtain ⟨δ₃, hδ₃, k₃⟩ := Metric.continuousAt_iff.1 (hcont hc) (η / 3)
     (by positivity)
   refine ⟨min (η / 3) (min δ₁ δ₃), lt_min (by positivity) (lt_min hδ₁ hδ₃),
     fun S I₁ I₂ h hS0 hI₁0 hI₂0 hd t ht => ?_⟩
@@ -1164,8 +1142,8 @@ private theorem boundaryP_lyapunovStable {a c : ℝ} (hm₁ : 0 < m₁) (ha : 0 
     exact d₂.trans_le (min_le_left _ _)
   have u₁ := k₁ (d₁.trans_le ((min_le_right _ _).trans (min_le_left _ _)))
   have u₃ := k₃ (d₃.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
-  rw [volterra_self ha, Real.dist_eq, sub_zero] at u₁
-  rw [volterra_self hc, Real.dist_eq, sub_zero] at u₃
+  rw [(volterra_eq_zero_iff ha ha).2 rfl, Real.dist_eq, sub_zero] at u₁
+  rw [(volterra_eq_zero_iff hc hc).2 rfl, Real.dist_eq, sub_zero] at u₃
   have hV0 : volterra a (S 0) + I₁ 0 + volterra c (I₂ 0) < η := by
     have := le_abs_self (volterra a (S 0))
     have := le_abs_self (volterra c (I₂ 0))

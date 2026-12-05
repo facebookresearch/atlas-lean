@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.SEIR
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import MathlibExt.Analysis.Control.Barbalat
 import MathlibExt.Analysis.ODE.MaximalSolution
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -637,20 +638,6 @@ private theorem eventually_lt_of_tendsto_of_hasDerivAt {F g h : ℝ → ℝ} {c 
   have := (abs_lt.1 d2).2
   nlinarith
 
-/-- **Barbalat lemma.** If `F` converges and its derivative `g` on `[0, ∞)` is Lipschitz there,
-then `g → 0`. -/
-private theorem tendsto_zero_of_tendsto_of_hasDerivAt {F g : ℝ → ℝ} {c L : ℝ}
-    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t) (hL : 0 ≤ L)
-    (hg : ∀ s t, 0 ≤ s → 0 ≤ t → |g t - g s| ≤ L * |t - s|) : Tendsto g atTop (𝓝 0) := by
-  refine tendsto_order.2 ⟨fun a ha => ?_, fun a ha =>
-    eventually_lt_of_tendsto_of_hasDerivAt hF hd hL hg (fun _ _ => le_rfl) ha⟩
-  have := eventually_lt_of_tendsto_of_hasDerivAt (F := fun t => -F t) (g := fun t => -g t)
-    (h := fun t => -g t) hF.neg (fun t ht => (hd t ht).neg) hL
-    (fun s t hs ht => by rw [show -g t - -g s = -(g t - g s) by ring, abs_neg]; exact hg s t hs ht)
-    (fun _ _ => le_rfl) (neg_pos.2 ha)
-  filter_upwards [this] with t ht
-  linarith
-
 namespace IsSolution
 
 variable {β σ γ μ N : ℝ} {S E I R : ℝ → ℝ}
@@ -889,8 +876,11 @@ theorem tendsto_endemic :
         ((h.hasDerivAt_susceptible t ht).const_mul μ)).congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, hL, hLip⟩ := exists_lipschitz_of_box hb hφ hd
-    have hp0 := tendsto_zero_of_tendsto_of_hasDerivAt hSa h.hasDerivAt_susceptible hL hLip
+    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    have hp0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hSa
+      h.hasDerivAt_susceptible <|
+        LipschitzOnWith.of_dist_le' fun x hx y hy => by
+          simpa only [Real.dist_eq] using hLip y x hy hx
     have hlim := (((tendsto_const_nhds (x := μ * N)).sub (hSa.const_mul μ)).sub hp0).mul_const N
       |>.div (hSa.const_mul β) (by positivity)
     have heq : (μ * N - μ * a - 0) * N / (β * a) = i := by
@@ -913,8 +903,11 @@ theorem tendsto_endemic :
         ((fun p : ℝ × ℝ × ℝ => σ * (β * p.1 * p.2.2 / N - (μ + σ) * p.2.1) -
           (μ + γ) * (σ * p.2.1 - (μ + γ) * p.2.2)) (S t, E t, I t)) t := fun t ht =>
       ((h.hasDerivAt_exposed t ht).const_mul σ).sub ((h.hasDerivAt_infected t ht).const_mul _)
-    obtain ⟨L, hL, hLip⟩ := exists_lipschitz_of_box hb hφ hd
-    have hq0 := tendsto_zero_of_tendsto_of_hasDerivAt hIi h.hasDerivAt_infected hL hLip
+    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    have hq0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hIi
+      h.hasDerivAt_infected <|
+        LipschitzOnWith.of_dist_le' fun x hx y hy => by
+          simpa only [Real.dist_eq] using hLip y x hy hx
     have hlim := (hq0.add (hIi.const_mul (μ + γ))).div_const σ
     have heq : (0 + (μ + γ) * i) / σ = e := by
       rw [zero_add, ← endemic_eq_infected (by positivity)]
@@ -1377,8 +1370,11 @@ theorem tendsto_diseaseFree :
         ((h.hasDerivAt_susceptible t ht).const_mul μ)).congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, hL, hLip⟩ := exists_lipschitz_of_box hb hφ hd
-    have hp0 := tendsto_zero_of_tendsto_of_hasDerivAt hSN h.hasDerivAt_susceptible hL hLip
+    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    have hp0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hSN
+      h.hasDerivAt_susceptible <|
+        LipschitzOnWith.of_dist_le' fun x hx y hy => by
+          simpa only [Real.dist_eq] using hLip y x hy hx
     have hlim := ((tendsto_const_nhds (x := μ * N)).sub (hSN.const_mul μ)).sub hp0
     rw [show μ * N - μ * N - 0 = (0 : ℝ) by ring] at hlim
     exact hlim.congr fun t => by ring
@@ -1421,8 +1417,10 @@ theorem tendsto_diseaseFree :
         σ |>.add (((dE.const_mul σ).sub (dI.const_mul (μ + γ))).const_mul (μ + σ))).congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, hL0, hLip⟩ := exists_lipschitz_of_box hb hφ hd2
-    have hl0 := tendsto_zero_of_tendsto_of_hasDerivAt hL hd hL0 hLip
+    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd2
+    have hl0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hL hd <|
+      LipschitzOnWith.of_dist_le' fun x hx y hy => by
+        simpa only [Real.dist_eq] using hLip y x hy hx
     have hlim := ((hq.const_mul σ).sub hl0).div_const ((μ + σ) * (μ + γ))
     rw [show (σ * 0 - 0) / ((μ + σ) * (μ + γ)) = (0 : ℝ) by ring] at hlim
     refine hlim.congr fun t => ?_
@@ -1438,8 +1436,11 @@ theorem tendsto_diseaseFree :
         ((fun p : ℝ × ℝ × ℝ => σ * (β * p.1 * p.2.2 / N - (μ + σ) * p.2.1) -
           (μ + γ) * (σ * p.2.1 - (μ + γ) * p.2.2)) (S t, E t, I t)) t := fun t ht =>
       ((h.hasDerivAt_exposed t ht).const_mul σ).sub ((h.hasDerivAt_infected t ht).const_mul _)
-    obtain ⟨L, hL, hLip⟩ := exists_lipschitz_of_box hb hφ hd
-    have hq0 := tendsto_zero_of_tendsto_of_hasDerivAt hI0' h.hasDerivAt_infected hL hLip
+    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    have hq0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hI0'
+      h.hasDerivAt_infected <|
+        LipschitzOnWith.of_dist_le' fun x hx y hy => by
+          simpa only [Real.dist_eq] using hLip y x hy hx
     have hlim := (hq0.add (hI0'.const_mul (μ + γ))).div_const σ
     rw [show (0 + (μ + γ) * 0) / σ = (0 : ℝ) by ring] at hlim
     refine hlim.congr fun t => ?_
