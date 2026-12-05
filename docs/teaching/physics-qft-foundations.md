@@ -9,7 +9,7 @@ Start with [the free real scalar field in a box](../../blueprint/roadmap/Physics
 - [Build the field](../../blueprint/roadmap/Physics/quantum-field-theory/free-scalar-field/finite-mode-scalar-field.md). Why does reality pair the classical Fourier coefficients but not identify the annihilators at opposite momenta?
 - [Test it with a probe](../../blueprint/roadmap/Physics/quantum-field-theory/free-scalar-field/projected-equal-time-commutator.md). Predict the reading for a cosine inside the cutoff and the same experiment at an excluded momentum.
 - [Do the energy capstone](../../blueprint/roadmap/Physics/quantum-field-theory/free-scalar-field/energy-of-field-quanta.md). Explain how the second quantum can add five units rather than three; distinguish equal energy from equal state. Then compare a cutoff on momenta with a cutoff on occupation.
-- Return to the [interaction-picture calculation](../../blueprint/roadmap/Physics/quantum-field-theory/free-scalar-field/README.md#from-the-free-hamiltonian-to-perturbative-notation). Keeping terms through second order specifies coefficients, not an error bound at a physical value of the coupling.
+- Compute the [interaction-picture matrix elements](../../blueprint/roadmap/Physics/quantum-field-theory/free-scalar-field/expansion-in-the-coupling/interaction-picture-entries.md), then use them in the [second-order Dyson coefficient](../../blueprint/roadmap/Physics/quantum-field-theory/free-scalar-field/expansion-in-the-coupling/dyson-coefficients.md). Keeping terms through second order specifies coefficients, not an error bound at a physical value of the coupling.
 
 ## What is proved, and what is being modeled?
 
