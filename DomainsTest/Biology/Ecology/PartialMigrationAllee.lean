@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Ecology.PartialMigrationAllee
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 
@@ -195,5 +196,34 @@ example (y : Fin 3 → ℝ) (hy : ∀ i, 0 < y i)
   have := ((Model.extinction_threshold_and_evolutionarily_stable_fraction assumptions).2 hq
     hp).2.2.2.2.1 hH3 y hy (by rwa [essFraction_M₀])
   rwa [essState_M₀] at this
+
+/-- The source's (H2) does not give a resident carrying capacity: with `s_N = 1`, the fertility
+`f_N(z) = 2 + 1/(1 + z)` is positive, has negative derivative, `z f_N(z)` has positive derivative
+and `s_N f_N(0) = 3 > 1` on `[0, ∞)`, yet `s_N f_N(z) ≠ 1` for every `z ≥ 0`. -/
+example (z : ℝ) (hz : 0 ≤ z) :
+    0 < 2 + (1 + z)⁻¹ ∧
+    HasDerivAt (fun w : ℝ => 2 + (1 + w)⁻¹) (-((1 + z) ^ 2)⁻¹) z ∧ -((1 + z) ^ 2)⁻¹ < 0 ∧
+    HasDerivAt (fun w : ℝ => w * (2 + (1 + w)⁻¹)) (2 + ((1 + z) ^ 2)⁻¹) z ∧
+    0 < 2 + ((1 + z) ^ 2)⁻¹ ∧ 1 < 1 * (2 + (1 + (0 : ℝ))⁻¹) ∧ 1 * (2 + (1 + z)⁻¹) ≠ 1 := by
+  have h1 : (0 : ℝ) < 1 + z := by linarith
+  have hinv : 0 < (1 + z)⁻¹ := inv_pos.2 h1
+  have hsq : 0 < ((1 + z) ^ 2)⁻¹ := inv_pos.2 (pow_pos h1 2)
+  -- `w ↦ 2 + (1 + w)⁻¹` is the inverse shifted by `1`, plus `2`
+  have hlin : HasDerivAt (fun w : ℝ => w + 1) 1 z := (hasDerivAt_id z).add_const 1
+  have hinvd := (hasDerivAt_inv (x := z + 1) (by linarith)).comp z hlin
+  have hd : HasDerivAt (fun w : ℝ => 2 + (1 + w)⁻¹) (-((1 + z) ^ 2)⁻¹) z := by
+    have hfun : (fun w : ℝ => 2 + (1 + w)⁻¹) =
+        fun w => ((fun y : ℝ => y⁻¹) ∘ fun w : ℝ => w + 1) w + 2 := by
+      funext w; simp only [Function.comp_apply]; ring
+    rw [hfun]
+    exact HasDerivAt.congr_deriv (HasDerivAt.add_const 2 hinvd) (by ring)
+  have e : (fun w : ℝ => w * (2 + (1 + w)⁻¹)) = id * fun w : ℝ => 2 + (1 + w)⁻¹ := by
+    funext w; simp
+  refine ⟨by positivity, hd, neg_neg_of_pos hsq, ?_, by linarith, by norm_num, by linarith⟩
+  rw [e]
+  convert (hasDerivAt_id z).mul hd using 1
+  simp only [id]
+  field_simp
+  ring
 
 end DomainsTest.Biology.Ecology.PartialMigrationAllee

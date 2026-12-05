@@ -17,18 +17,21 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 The eco-evolutionary (Darwinian) map of the partial migration model of
 `Domains.Biology.Ecology.PartialMigrationAllee` moves the migrant fraction `φ` by Lande's
-equation `φ ↦ φ + σ²/(2 R₀) ∂_v R₀`. That module proves that `(x*(φ*), φ*)` is an equilibrium of
-this map for every `σ²`, that `x*(φ*)` is locally asymptotically stable for the ecological map at
-`φ*`, and that no fraction other than `φ*` is evolutionarily stable. What is recorded here is the
-remaining clause of Trivedi, Singh and Mohapatra's Theorem 3.3: for small `σ² > 0` the
-equilibrium is locally asymptotically stable for the eco-evolutionary map, which makes `φ*`
-evolutionarily stable.
+equation `φ ↦ φ + σ²/(2 R₀) ∂_v R₀`. Under (H1)–(H3) and the existence of carrying capacities
+`x̃_N` and `x̂_M > C₀` (`Model.Assumptions`), with `q x̂_M < x̃_N` and `p x̃_N < x̂_M`, that module
+proves that `(x*(φ*), φ*)` is an equilibrium of this map for every `σ²`, that `x*(φ*)` is locally
+asymptotically stable for the ecological map at `φ*`, and that no fraction other than `φ*` is
+evolutionarily stable. Recorded here is the remaining clause of Trivedi, Singh and Mohapatra's
+Theorem 3.3, under the same hypotheses together with `f_M` and `f_N` continuously differentiable
+on `(0, ∞)` and `f_N'(x̃_N) < 0`: for small `σ² > 0` the equilibrium is locally asymptotically
+stable for the eco-evolutionary map.
 
 ## References
 
 * Y. Trivedi, R. Singh and A. Mohapatra, *The evolutionary stability of partial migration with
   Allee effects*, Journal of Difference Equations and Applications 30 (2024) 1172–1193,
-  doi:10.1080/10236198.2024.2339334; read in its arXiv version, arXiv:2203.00321v1: Theorem 3.3,
+  doi:10.1080/10236198.2024.2339334; read in its arXiv version, arXiv:2203.00321v1, whose
+  numbering is used here (the journal version was not consulted): (H1)–(H3), Theorem 3.3,
   Definition 3.2 and the Appendix.
 -/
 
@@ -38,19 +41,24 @@ open Set MathlibExt.Dynamics.FixedPointStability Domains.Biology.Ecology.Partial
 
 namespace WantedExt.Biology.Ecology.PartialMigrationAlleeWanted
 
-/-- **The eco-evolutionary equilibrium is stable for slow evolution** (Trivedi, Singh and
-Mohapatra 2024, Theorem 3.3). Let the partial migration model `M` satisfy (H1)–(H3)
-(`Model.Assumptions`) with mode `C₀`, Allee threshold `A` and carrying capacities `x̃_N` (`KN`)
-and `x̂_M` (`KM`), let `f_M` and `f_N` be continuously differentiable on `(0, ∞)` with
-`f_N'(x̃_N) < 0`, and let `q x̂_M < x̃_N` and `p x̃_N < x̂_M`. Then there is `σ₀ > 0` such that for
-every `σ²` with `0 < σ² < σ₀` the equilibrium `(x*(φ*), φ*)` (`Model.essState`,
-`Model.essFraction`) is locally asymptotically stable for the eco-evolutionary map
-`Model.darwinianMap σ²`, relative to the nonnegative orthant times `[0, 1]`.
+/-- **Stability of the eco-evolutionary equilibrium of partial migration for slow evolution**
+(Trivedi, Singh and Mohapatra, arXiv:2203.00321v1, Theorem 3.3). Let the partial migration model
+`M` satisfy (H1)–(H3) with mode `C₀`, Allee threshold `A` and carrying capacities `x̃_N` (`KN`)
+and `x̂_M > C₀` (`KM`), as in `Model.Assumptions`, let `f_M` and `f_N` be continuously
+differentiable on `(0, ∞)` with `f_N'(x̃_N) < 0`, and let `q x̂_M < x̃_N` and `p x̃_N < x̂_M`. Then
+there is `σ₀ > 0` such that for every `σ²` with `0 < σ² < σ₀` the equilibrium `(x*(φ*), φ*)`
+(`Model.essState`, `Model.essFraction`) is locally asymptotically stable for the eco-evolutionary
+map `Model.darwinianMap σ²`, relative to the nonnegative orthant times `[0, 1]`.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
-arXiv:2203.00321v1, Theorem 3.3 and the Appendix, which shows that the dominant eigenvalue of the
-Jacobian at `(x*(φ*), φ*)` is real and lies in `(0, 1)` for small `σ² > 0`. The source assumes
-`f_M`, `f_N` smooth and `f_N' < 0` on `[0, ∞)`. -/
+Trivedi, Singh and Mohapatra's version: under (H1)–(H3) as they state them (see
+`Model.Assumptions`), which include `q s_M < s_N`, `p s_N < s_M`, smooth `f_M` and `f_N` with
+`f_N' < 0`, and, for every `φ ∈ (0, 1)`, at most one root of `Q_φ = 1` in `(0, C₀ / d₁(φ))`, and
+with `q x̂_M < x̃_N` and `p x̃_N < x̂_M`, the equilibrium is locally asymptotically stable for small
+positive `σ²`; its Appendix shows that the dominant eigenvalue of the Jacobian at
+`(x*(φ*), φ*)` is real and lies in `(0, 1)`.
+
+Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, Theorem 3.3 and the Appendix;
+published in J. Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
 public theorem_wanted isLocallyAsymptoticallyStableOn_darwinianMap_essState {M : Model}
     {C₀ A KN KM : ℝ} (h : M.Assumptions C₀ A KN KM) (hq : M.q * KM < KN) (hp : M.p * KN < KM)
     (hfM : ContDiffOn ℝ 1 M.fM (Ioi 0)) (hfN : ContDiffOn ℝ 1 M.fN (Ioi 0))
