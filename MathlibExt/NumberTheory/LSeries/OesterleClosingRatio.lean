@@ -15,8 +15,13 @@ public import MathlibExt.NumberTheory.QuadraticForms.OesterleClosingEstimates
 /-!
 # The ratio of Oesterlé's closing constants
 
-There are `λ₀` and `c₇(λ) → 0` such that, for `d ≥ e^{λh}` with `λ ≥ λ₀`, `V ≥ e²`, `α₆ > 0` and
-`α₅/α₆ ≤ 1 + c₇(λ)`, uniformly in `G`, `d` and `h`
+Let `M > 0`, `c₁ ≠ 0` and let `c₂`, `c₃` be constants. There are `λ₀` and `c₇(λ) → 0` such that
+the following holds for every `λ ≥ λ₀`, every fundamental discriminant `-d` with class number `h`
+and `d ≥ e^{λh}`, every `P ⊆ P(d)` (the primes dividing `d` other than the largest one) and all
+`α_p, β_p, α'_p, β'_p` satisfying Oesterlé's condition (C2). With `U = oesterleU d h`,
+`V = (d/4)^{1/h}` and Oesterlé's constants `α₅` and `α₆`: `V ≥ e²`, `α₆ > 0`,
+`α₅/α₆ ≤ 1 + c₇(λ)` and `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`. `λ₀` and `c₇` depend
+only on `M`, `c₁`, `c₂` and `c₃`, not on `d`, `h`, `P` or the `α_p, β_p, α'_p, β'_p`
 (`MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le`).
 -/
 
@@ -369,7 +374,8 @@ any constants (in the application, `c₁`, `c₂`, `c₃` are the constants of t
 `J(U)`, which depend only on `Ψ`, `M` and the path `Δ`). There are
 `λ₀` and a function `c₇` with `c₇(λ) → 0` as `λ → ∞` such that the following holds for every
 `λ ≥ λ₀`. Let `-d` be a fundamental discriminant, `h = h(-d)` its class number, with
-`d ≥ e^{λh}`, let `U = (√d/2)^{1/m}` be Oesterlé's parameter (`oesterleU`), `V = (d/4)^{1/h}`,
+`d ≥ e^{λh}`, let `U = (√d/2)^{1/m}` be Oesterlé's parameter (`oesterleU`), where `m = oesterleM h`
+is the least integer `m ≥ 1` with `m² + m ≥ h/2`, or `3/2` if `h = 4`, let `V = (d/4)^{1/h}`,
 `P(d)` the set of primes dividing `d` other than the largest one, `P ⊆ P(d)`, and let
 `α_p, β_p, α'_p, β'_p` satisfy (C2). With `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`,
 `α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅)(h/√d)`, where `c₄ = M/72`,
