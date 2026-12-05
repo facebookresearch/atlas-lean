@@ -16,19 +16,18 @@ public import Domains.Biology.Ecology.TwoPatchRandomInflation
 # Inflation in the two-patch model with random switching
 
 The two-patch model of `Domains.Biology.Ecology.TwoPatchPeriodicInflation`, with growth rates
-`u(t) - ε` and `-u(t) - ε` and symmetric dispersal rate `m > 0`, is driven here by random
-signals. In the first model the signal `u = ±1` switches after independent durations with a
-common law `μ` on `[0, ∞)` with finite mean and `μ {0} = 0`; in the second, every `T > 0` units
-of time each patch independently draws its growth rate, `1 - ε` with probability
-`pᵢ ∈ (0, 1)` and `-(1 + ε)` otherwise. For `0 < ε < 1`, Benaïm, Lobry, Sari and Strickler
-prove that the growth rate of both densities then exists almost surely, for positive initial
-densities. For the first model they give it as the average `randomSwitchingRate` of their
-equation (42), with the stationary law of the log-ratio `V = (1/2) log (x₁ / x₂)` at the
-starts of the phases with `u = 1`. For the second, with
-`χ = p₁ (1 - p₂) + p₂ (1 - p₁) + p₁ + p₂ - 1 - ε`, there is no inflation for any `m > 0` and
-`T > 0` when `χ < 0`; when `χ > 0` there is `m* > 0` such that every `m ∈ (0, m*)` gives
-inflation for all large `T`; they leave the case `χ = 0` open. These results are stated here as
-wanted. The slow-switching limit of the first model, for `m > 0` (their Proposition 2.13), is
+`u(t) - ε` and `-u(t) - ε` and symmetric dispersal rate `m > 0`, is driven here by random signals.
+In the first model the signal `u = ±1` switches after independent durations with a common law `μ` on
+`[0, ∞)` with finite mean and `μ {0} = 0`; in the second, every `T > 0` units of time each patch
+independently draws its growth rate, `1 - ε` with probability `pᵢ ∈ (0, 1)` and `-(1 + ε)`
+otherwise. For `0 ≤ ε ≤ 1`, Benaïm, Lobry, Sari and Strickler prove that the growth rate of both
+densities then exists almost surely, for positive initial densities. For the first model they give
+it as the average `randomSwitchingRate` of their equation (42), with the stationary law of the
+log-ratio `V = (1/2) log (x₁ / x₂)` at the starts of the phases with `u = 1`. For the second, with
+`χ = p₁ (1 - p₂) + p₂ (1 - p₁) + p₁ + p₂ - 1 - ε`, there is no inflation for any `m > 0` and `T > 0`
+when `χ < 0`; when `χ > 0` there is `m* > 0` such that every `m ∈ (0, m*)` gives inflation for all
+large `T`; they leave the case `χ = 0` open. These results are stated here as wanted, for
+`0 < ε < 1`. The slow-switching limit of the first model, for `m > 0` (their Proposition 2.13), is
 proved in `Domains.Biology.Ecology.TwoPatchRandomInflation`.
 
 ## Main definitions
@@ -44,8 +43,10 @@ proved in `Domains.Biology.Ecology.TwoPatchRandomInflation`.
   on `[0, ∞)` with finite mean and no atom at `0`, the stationary law is unique and the growth
   rate of both densities is almost surely `randomSwitchingRate ε m μ ν`, for positive initial
   densities.
-* `randomChoice_growthRate`: for random choices of the growth rates, the almost sure growth rate
-  exists, and its sign follows that of `χ` as above when `χ ≠ 0`.
+* `randomChoice_growthRate`: for `0 < ε < 1`, `p₁, p₂ ∈ (0, 1)` and random choices of the growth
+  rates, the almost sure growth rate `Λ(m, T)` of both densities exists for all `m, T > 0`, for
+  positive initial densities; when `χ < 0` it is negative for all `m, T > 0`, and when `χ > 0`
+  there is `m* > 0` such that it is positive for every `m ∈ (0, m*)` and all large `T`.
 
 ## References
 

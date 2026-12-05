@@ -24,10 +24,10 @@ import MathlibExt.Analysis.Asymptotics.BoundedDeviationRatio
 
 In the two-patch model of `Domains.Biology.Ecology.TwoPatchPeriodicInflation`, with growth
 rates `u(t) - ε` and `-u(t) - ε` and symmetric dispersal rate `m`, let the signal `u = ±1`
-switch after random durations. For `0 < ε < 1`, `m > 0` and independent durations with a common
+switch after random durations. For `0 ≤ ε ≤ 1`, `m > 0` and independent durations with a common
 law on `[0, ∞)` with finite mean and no atom at `0`, Benaïm, Lobry, Sari and Strickler show that
 both densities then have an almost sure growth rate, for positive initial densities (their
-Proposition 2.12; not proved here, stated as wanted in
+Proposition 2.12; not proved here, stated as wanted for `0 < ε < 1` in
 `WantedExt.Biology.Ecology.TwoPatchRandomInflationWanted`). They express it through the
 log-ratio `V = (1/2) log (x₁ / x₂)`, which for `m ≥ 0` follows `V' = u - m sinh (2V)` along a
 phase with signal `u` (`logRatioFlow`): the rate is the average of `m (cosh (2V) - 1)` over the
@@ -45,8 +45,10 @@ is long enough.
 
 * `logRatioFlow m u s v`: the log-ratio after a time `s` along one phase, from `V = v`.
 * `randomSwitchingRate ε m μ ν`: the average of equation (42), for durations of law `μ` and a
-  log-ratio of law `ν` at the starts of the phases with `u = 1`; it is the source's growth rate
-  when `ν` is the stationary law.
+  log-ratio of law `ν` at the starts of the phases with `u = 1`. For `m > 0`, durations of a law
+  `μ` on `[0, ∞)` with finite mean and `μ {0} = 0`, and `ν` the stationary law, Benaïm, Lobry,
+  Sari and Strickler show that it is the almost sure growth rate (their Proposition 2.12; not
+  proved here).
 
 ## Main results
 
@@ -57,10 +59,10 @@ is long enough.
 ## Implementation notes
 
 For `m > 0` and `u = ±1`, the log-ratio contracts toward the equilibrium `u a`, with
-`a = (1/2) arsinh (1/m)`: `|V(r) - u a| ≤ e^{-2mr} |V(0) - u a|`, since `x ↦ sinh (2x) - 2x` is
-increasing. Hence `∫₀ˢ m (cosh (2V(r)) - 1) dr` differs from `(√(1 + m²) - m) s` by a constant
-that depends only on `m` and on a bound for `|V(0) - u a|`, and both terms of the rate are
-within a constant of `(√(1 + m²) - m) T` under the hypotheses of
+`a = (1/2) arsinh (1/m)`: `|V(r) - u a| ≤ e^{-2mr} |V(0) - u a|` for `r ≥ 0`, since
+`x ↦ sinh (2x) - 2x` is increasing. Hence `∫₀ˢ m (cosh (2V(r)) - 1) dr` differs from
+`(√(1 + m²) - m) s` by a constant that depends only on `m` and on a bound for `|V(0) - u a|`, and
+both terms of the rate are within a constant of `(√(1 + m²) - m) T` under the hypotheses of
 `tendsto_randomSwitchingRate_atTop`.
 
 ## References
@@ -83,10 +85,10 @@ open Domains.Biology.Ecology.TwoPatchPeriodicInflation (phaseFlow hasDerivAt_pha
 `logRatioFlow m u s v = (1/2) log (y₁ / y₂)` for `(y₁, y₂) = phaseFlow 0 m u s (eᵛ, e⁻ᵛ)`, with
 `x / 0` read as `0`, `log x` read as `log |x|` for `x < 0`, and `log 0` read as `0`.
 
-For `m ≥ 0`, `s ≥ 0` and `u = ±1`, this is the coordinate `V` at time `s` of the phase started at
-`U = 0`, `V = v`, in the variables `U = (1/2) log (x₁ x₂)` and `V = (1/2) log (x₁ / x₂)` of
-Benaïm, Lobry, Sari and Strickler (their equation (9)); they write it `φ⁺_s(v)` for `u = 1` and
-`φ⁻_s(v)` for `u = -1`, for `m ≥ 0`.
+Benaïm, Lobry, Sari and Strickler use the variables `U = (1/2) log (x₁ x₂)` and
+`V = (1/2) log (x₁ / x₂)` (their equation (9)) and write, for `m ≥ 0`, `φ⁺_s(v)` and `φ⁻_s(v)`
+for the solutions at time `s ≥ 0` of `V' = 1 - m sinh (2V)` and of `V' = -1 - m sinh (2V)` from
+`V(0) = v` (their equations (18) and (19)).
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Sections 2.2 and 2.3.2. -/
 noncomputable def logRatioFlow (m u s v : ℝ) : ℝ :=
@@ -453,9 +455,10 @@ probability measures `ν_T` on `ℝ` with `ν_T(ℝ \ [-a, a]) = 0`,
 `m < (1 - ε²) / (2ε)` (with `x / 0` read as `0`), then `randomSwitchingRate ε m μ_T ν_T > 0`
 for all large `T`.
 
-Benaïm, Lobry, Sari and Strickler state this for `0 < ε < 1`, for laws `μ_T` on `[0, ∞)` with
-mean `T` and `μ_T {0} = 0`, and for `ν_T` the stationary law of `V∞⁻` of their Lemma 2.11, which
-lies in `[-a, a]` (their Proposition 2.13).
+Benaïm, Lobry, Sari and Strickler state this for `0 ≤ ε ≤ 1` (their model's range, Section
+2.3.1), for laws `μ_T` on `[0, ∞)` with mean `T` and `μ_T {0} = 0`, and for `ν_T` the law of
+`V∞⁻` (Lemma 2.11), the stationary law of Appendix H, which lies in `[-a, a]` (their
+Proposition 2.13).
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Proposition 2.13 and its proof. -/
 theorem tendsto_randomSwitchingRate_atTop {ε m : ℝ} (hm : 0 < m) {μ ν : ℝ → Measure ℝ}
