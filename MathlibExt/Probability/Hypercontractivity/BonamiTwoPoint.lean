@@ -198,6 +198,21 @@ theorem bts_core' {q t : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (ht0 : 0 ≤ t) (h
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - t ^ 2) (by linarith : (0 : ℝ) ≤ 2 - q)]
   linarith
 
+/-- Homogeneity of the two-point `q`-mean: for `0 < q`, `0 ≤ s` and `0 ≤ t ≤ 1`, the factor `s`
+can be pulled out of `((|s(1 + t)|^q + |s(1 - t)|^q) / 2)^(2/q)` as `s²`. -/
+private theorem bts_two_point_homog {q s t : ℝ} (hq0 : 0 < q) (hs : 0 ≤ s) (ht0 : 0 ≤ t)
+    (ht1 : t ≤ 1) :
+    ((|s * (1 + t)| ^ q + |s * (1 - t)| ^ q) / 2) ^ (2 / q)
+      = s ^ 2 * (((1 + t) ^ q + (1 - t) ^ q) / 2) ^ (2 / q) := by
+  have h1t : 0 ≤ 1 - t := by linarith
+  rw [abs_of_nonneg (by positivity : 0 ≤ s * (1 + t)),
+    abs_of_nonneg (by positivity : 0 ≤ s * (1 - t)),
+    Real.mul_rpow hs (by linarith : (0 : ℝ) ≤ 1 + t), Real.mul_rpow hs h1t]
+  have hfac : (s ^ q * (1 + t) ^ q + s ^ q * (1 - t) ^ q) / 2
+      = s ^ q * (((1 + t) ^ q + (1 - t) ^ q) / 2) := by ring
+  rw [hfac, Real.mul_rpow (Real.rpow_nonneg hs q) (by positivity),
+    ← Real.rpow_mul hs, show q * (2 / q) = 2 by field_simp, Real.rpow_two]
+
 theorem bts_nonneg {q a b : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     a ^ 2 + (q - 1) * b ^ 2 ≤ ((|a + b| ^ q + |a - b| ^ q) / 2) ^ (2 / q) := by
   have hq0 : 0 < q := by linarith
@@ -213,20 +228,9 @@ theorem bts_nonneg {q a b : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (ha : 0 ≤ a) 
       have core2 := bts_core hq1 hq2 ht0 ht1
       have e1 : a + b = a * (1 + t) := by rw [ht]; field_simp
       have e2 : a - b = a * (1 - t) := by rw [ht]; field_simp
-      have hab1 : |a + b| = a * (1 + t) := by rw [e1, abs_of_nonneg]; positivity
-      have hab2 : |a - b| = a * (1 - t) := by
-        rw [e2, abs_of_nonneg]
-        have : 0 ≤ 1 - t := by linarith
-        positivity
-      rw [hab1, hab2, Real.mul_rpow ha (by linarith : (0 : ℝ) ≤ 1 + t),
-        Real.mul_rpow ha (by linarith : (0 : ℝ) ≤ 1 - t)]
-      have hfac : (a ^ q * (1 + t) ^ q + a ^ q * (1 - t) ^ q) / 2
-          = a ^ q * (((1 + t) ^ q + (1 - t) ^ q) / 2) := by ring
-      rw [hfac, Real.mul_rpow (Real.rpow_nonneg ha q) (by positivity),
-        ← Real.rpow_mul ha, show q * (2 / q) = 2 by field_simp, Real.rpow_two]
       have hLHS : a ^ 2 + (q - 1) * b ^ 2 = a ^ 2 * (1 + (q - 1) * t ^ 2) := by
         rw [ht]; field_simp
-      rw [hLHS]
+      rw [e1, e2, bts_two_point_homog hq0 ha ht0 ht1, hLHS]
       exact mul_le_mul_of_nonneg_left core2 (sq_nonneg a)
   · rcases eq_or_lt_of_le hb with rfl | hb0
     · have ha0 : a = 0 := le_antisymm (by simpa using hab) ha
@@ -238,21 +242,10 @@ theorem bts_nonneg {q a b : ℝ} (hq1 : 1 ≤ q) (hq2 : q ≤ 2) (ha : 0 ≤ a) 
       have ht1 : t ≤ 1 := by rw [ht, div_le_one hb0]; exact hab
       have core := bts_core' hq1 hq2 ht0 ht1
       have e1 : a + b = b * (1 + t) := by rw [ht]; field_simp; ring
-      have e2 : a - b = b * (1 - t) * (-1) := by rw [ht]; field_simp; ring
-      have hab1 : |a + b| = b * (1 + t) := by rw [e1, abs_of_nonneg]; positivity
-      have hab2 : |a - b| = b * (1 - t) := by
-        rw [e2, abs_mul, abs_neg, abs_one, mul_one, abs_of_nonneg]
-        have : 0 ≤ 1 - t := by linarith
-        positivity
-      rw [hab1, hab2, Real.mul_rpow hb (by linarith : (0 : ℝ) ≤ 1 + t),
-        Real.mul_rpow hb (by linarith : (0 : ℝ) ≤ 1 - t)]
-      have hfac : (b ^ q * (1 + t) ^ q + b ^ q * (1 - t) ^ q) / 2
-          = b ^ q * (((1 + t) ^ q + (1 - t) ^ q) / 2) := by ring
-      rw [hfac, Real.mul_rpow (Real.rpow_nonneg hb q) (by positivity),
-        ← Real.rpow_mul hb, show q * (2 / q) = 2 by field_simp, Real.rpow_two]
+      have e2 : b - a = b * (1 - t) := by rw [ht]; field_simp
       have hLHS : a ^ 2 + (q - 1) * b ^ 2 = b ^ 2 * (t ^ 2 + (q - 1)) := by
         rw [ht]; field_simp
-      rw [hLHS]
+      rw [e1, abs_sub_comm a b, e2, bts_two_point_homog hq0 hb ht0 ht1, hLHS]
       exact mul_le_mul_of_nonneg_left core (sq_nonneg b)
 
 theorem bts_abs_sum_eq (a b q : ℝ) :

@@ -62,12 +62,17 @@ variable {E : Type*}
 
 /-! ## A. Extremality -/
 
+/-- Convex weights are finite: if `a + b = 1` in `ℝ≥0∞`, then neither `a` nor `b` is `⊤`. -/
+private lemma ne_top_of_add_eq_one {a b : ℝ≥0∞} (hab : a + b = 1) : a ≠ ⊤ ∧ b ≠ ⊤ :=
+  ENNReal.add_ne_top.1 (hab ▸ ENNReal.one_ne_top)
+
 lemma gec_convexSummand_eq_on_clopen {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
-    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : μ = a • ν₁ + b • ν₂)
     (h1 : ν₁ ≼c μ) (h2 : ν₂ ≼c μ) :
     μ ≼c ν₁ := by
+  obtain ⟨hat, hbt⟩ := ne_top_of_add_eq_one hab
   intro A hAcl hAu
   set p := μ.real A with hp
   set p₁ := ν₁.real A with hp1
@@ -101,22 +106,23 @@ lemma gec_convexSummand_eq_on_clopen {μ ν₁ ν₂ : Measure (ConfigSpace E)} 
 
 lemma gec_max_extreme [Countable E] {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
-    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : μ = a • ν₁ + b • ν₂)
     (h1 : ν₁ ≼c μ) (h2 : ν₂ ≼c μ) :
     ν₁ = μ ∧ ν₂ = μ := by
-  have hμ1 : μ ≼c ν₁ := gec_convexSummand_eq_on_clopen ha hb hab hat hbt hconv h1 h2
+  have hμ1 : μ ≼c ν₁ := gec_convexSummand_eq_on_clopen ha hb hab hconv h1 h2
   have hμ2 : μ ≼c ν₂ := by
-    refine gec_convexSummand_eq_on_clopen hb ha (by rw [add_comm]; exact hab) hbt hat ?_ h2 h1
+    refine gec_convexSummand_eq_on_clopen hb ha (by rw [add_comm]; exact hab) ?_ h2 h1
     rw [hconv, add_comm]
   exact ⟨gsi_clopen_antisymm h1 hμ1, gsi_clopen_antisymm h2 hμ2⟩
 
 lemma gec_min_extreme [Countable E] {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
-    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : μ = a • ν₁ + b • ν₂)
     (h1 : μ ≼c ν₁) (h2 : μ ≼c ν₂) :
     ν₁ = μ ∧ ν₂ = μ := by
+  obtain ⟨hat, hbt⟩ := ne_top_of_add_eq_one hab
   have key : ∀ (w₁ w₂ : Measure (ConfigSpace E)) (s t : ℝ≥0∞),
       IsProbabilityMeasure w₁ → IsProbabilityMeasure w₂ → 0 < s → 0 < t → s + t = 1 →
       s ≠ ⊤ → t ≠ ⊤ → μ = s • w₁ + t • w₂ → μ ≼c w₁ → μ ≼c w₂ → w₁ ≼c μ := by
@@ -154,7 +160,7 @@ lemma gec_min_extreme [Countable E] {μ ν₁ ν₂ : Measure (ConfigSpace E)} {
 lemma gec_plusState_extreme (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     {ν₁ ν₂ : Measure (ConfigSpace (Site d))} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (h₁ : IsDLRState d β h ν₁) (h₂ : IsDLRState d β h ν₂)
-    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : (plusState d β h : Measure (ConfigSpace (Site d))) = a • ν₁ + b • ν₂) :
     ν₁ = (plusState d β h : Measure (ConfigSpace (Site d)))
       ∧ ν₂ = (plusState d β h : Measure (ConfigSpace (Site d))) := by
@@ -162,12 +168,12 @@ lemma gec_plusState_extreme (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (gsi_infinite_volume_sandwich β h hβ hh ν₁ h₁).2
   have hd2 : ν₂ ≼c (plusState d β h : Measure (ConfigSpace (Site d))) :=
     (gsi_infinite_volume_sandwich β h hβ hh ν₂ h₂).2
-  exact gec_max_extreme ha hb hab hat hbt hconv hd1 hd2
+  exact gec_max_extreme ha hb hab hconv hd1 hd2
 
 lemma gec_minusState_extreme (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     {ν₁ ν₂ : Measure (ConfigSpace (Site d))} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (h₁ : IsDLRState d β h ν₁) (h₂ : IsDLRState d β h ν₂)
-    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : (minusState d β h : Measure (ConfigSpace (Site d))) = a • ν₁ + b • ν₂) :
     ν₁ = (minusState d β h : Measure (ConfigSpace (Site d)))
       ∧ ν₂ = (minusState d β h : Measure (ConfigSpace (Site d))) := by
@@ -175,24 +181,24 @@ lemma gec_minusState_extreme (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     (gsi_infinite_volume_sandwich β h hβ hh ν₁ h₁).1
   have hd2 : (minusState d β h : Measure (ConfigSpace (Site d))) ≼c ν₂ :=
     (gsi_infinite_volume_sandwich β h hβ hh ν₂ h₂).1
-  exact gec_min_extreme ha hb hab hat hbt hconv hd1 hd2
+  exact gec_min_extreme ha hb hab hconv hd1 hd2
 
 lemma gec_plusState_no_proper_split (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     {ν₁ ν₂ : Measure (ConfigSpace (Site d))} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (h₁ : IsDLRState d β h ν₁) (h₂ : IsDLRState d β h ν₂)
-    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : (plusState d β h : Measure (ConfigSpace (Site d))) = a • ν₁ + b • ν₂) :
     ν₁ = ν₂ := by
-  obtain ⟨e1, e2⟩ := gec_plusState_extreme β h hβ hh h₁ h₂ ha hb hab hat hbt hconv
+  obtain ⟨e1, e2⟩ := gec_plusState_extreme β h hβ hh h₁ h₂ ha hb hab hconv
   rw [e1, e2]
 
 lemma gec_minusState_no_proper_split (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     {ν₁ ν₂ : Measure (ConfigSpace (Site d))} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (h₁ : IsDLRState d β h ν₁) (h₂ : IsDLRState d β h ν₂)
-    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) (hat : a ≠ ⊤) (hbt : b ≠ ⊤)
+    {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : (minusState d β h : Measure (ConfigSpace (Site d))) = a • ν₁ + b • ν₂) :
     ν₁ = ν₂ := by
-  obtain ⟨e1, e2⟩ := gec_minusState_extreme β h hβ hh h₁ h₂ ha hb hab hat hbt hconv
+  obtain ⟨e1, e2⟩ := gec_minusState_extreme β h hβ hh h₁ h₂ ha hb hab hconv
   rw [e1, e2]
 
 open StatMech.ConfigSpace
@@ -278,9 +284,9 @@ lemma gec_plusState_isErgodic_of_closure (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 �
       (plusState d β h : Measure (ConfigSpace (Site d))) := by
   refine gec_ergodic_of_noProperSplit hti
     (fun ν => ∃ _ : IsFiniteMeasure ν, IsDLRState d β h ν) ?_ ?_
-  · intro ν₁ ν₂ a b hpν1 hpν2 hD1 hD2 ha hb hab hat hbt hconv
+  · intro ν₁ ν₂ a b hpν1 hpν2 hD1 hD2 ha hb hab _ _ hconv
     obtain ⟨_, hD1'⟩ := hD1; obtain ⟨_, hD2'⟩ := hD2
-    exact gec_plusState_no_proper_split β h hβ hh hD1' hD2' ha hb hab hat hbt hconv
+    exact gec_plusState_no_proper_split β h hβ hh hD1' hD2' ha hb hab hconv
   · intro s hs hinv hs0 hsc0
     have := cond_isProbabilityMeasure hs0
     have := cond_isProbabilityMeasure hsc0
@@ -301,9 +307,9 @@ lemma gec_minusState_isErgodic_of_closure (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 
       (minusState d β h : Measure (ConfigSpace (Site d))) := by
   refine gec_ergodic_of_noProperSplit hti
     (fun ν => ∃ _ : IsFiniteMeasure ν, IsDLRState d β h ν) ?_ ?_
-  · intro ν₁ ν₂ a b hpν1 hpν2 hD1 hD2 ha hb hab hat hbt hconv
+  · intro ν₁ ν₂ a b hpν1 hpν2 hD1 hD2 ha hb hab _ _ hconv
     obtain ⟨_, hD1'⟩ := hD1; obtain ⟨_, hD2'⟩ := hD2
-    exact gec_minusState_no_proper_split β h hβ hh hD1' hD2' ha hb hab hat hbt hconv
+    exact gec_minusState_no_proper_split β h hβ hh hD1' hD2' ha hb hab hconv
   · intro s hs hinv hs0 hsc0
     have := cond_isProbabilityMeasure hs0
     have := cond_isProbabilityMeasure hsc0

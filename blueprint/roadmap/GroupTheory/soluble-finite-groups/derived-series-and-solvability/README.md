@@ -16,3 +16,5 @@ Criteria for solvability: abelian subnormal series, composition factors of finit
 
 - [A group is solvable exactly when a normal subgroup and the quotient by it are solvable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Solvable.lean#L224 "Group.isSolvable_iff_subgroup_quotient")
 - [Symmetric groups on at least five points are not solvable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Solvable.lean#L359 "Equiv.Perm.not_isSolvable")
+
+- [An abelian-factor subnormal series](abelian-subnormal-series.md)
