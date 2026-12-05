@@ -16,13 +16,13 @@ where the loss coefficient $l_i(t)$ collects all terms multiplying $x_i$ and dep
 
 **Thompson-sampling policy.** Each node carries a $\mathrm{Beta}(a_i,b_i)$ belief (initially uniform). Each period: sample $\hat\theta_i \sim \mathrm{Beta}(a_i,b_i)$; substitute into $l_i$ to get $\hat l_i$; solve the deterministic fractional knapsack greedily by sorting nodes by $\hat l_i/C_i$ in increasing order; update caps $\bar x_i(t) = 1 - \sum_{t'=\max\{t - m_i + 1,1\}}^{t}x_i(t')$ with $m_i = \lceil P_i/\sum_jf_{ji}\rceil$; observe Bernoulli($\theta_i$) outcomes at vaccinated nodes and increment $a_i$ on success, $b_i$ on failure.
 
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 Because the one-step objective is linear in $x$ with a single budget constraint and box constraints, the relaxed problem is a fractional knapsack, solved exactly by the ratio greedy rule in $O(|V_k|\log|V_k|)$. Thompson sampling handles the exploration–exploitation trade-off in learning efficiencies, following the Beta–Bernoulli bandit analysis of Agrawal and Goyal. The cap $\bar x_i$ accounts for the turnover of susceptibles by mobility: a node whose inflow is large relative to its population needs repeated vaccination sooner. In the global COVID-19 instance, the policy reduces susceptibles, infections and deaths relative to population-proportional allocation.
+
+Statement prerequisites:
+
+- [Solution of the Kermack–McKendrick SIR system](../../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
