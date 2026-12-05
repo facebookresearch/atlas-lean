@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Ecology.FurstenbergKesten
+import MathlibExt.Dynamics.Ergodic.FurstenbergKesten
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.EReal.Basic
@@ -33,12 +33,17 @@ constant `1 × 1` random matrix:
 On the two-point space `Fin 2` with the mixture measure `μ = (1/2)(dirac 0 + dirac 1)` and
 `T = id` (measure-preserving), for the non-constant `1 × 1` random matrix `X 0 = !![2]`,
 `X 1 = !![3]`: the growth rate is `γ = log 2` at `0` and `γ = log 3` at `1` a.s., hence not
-almost everywhere constant (so `T` is not ergodic). -/
+almost everywhere constant (so `T` is not ergodic).
+
+On the same space with `T` the ergodic swap of the two atoms and the noncommuting factors
+`X 0 = !![1, 0; 0, 0]`, `X 1 = !![0, 1; 0, 0]` (so `X 1 * X 0 = 0` but `X 0 * X 1 = X 1`), the
+orbit product from `0` vanishes from step two on, so `γ = -∞` at both atoms; this checks the
+multiplication order of `orbitProduct`. -/
 
 open Filter Topology MeasureTheory
 open WantedExt.Biology.Ecology.FurstenbergKestenWanted
 
-namespace DomainsTest.Biology.Ecology.FurstenbergKesten
+namespace MathlibExtTest.Dynamics.Ergodic.FurstenbergKesten
 
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
 
@@ -91,7 +96,8 @@ private theorem tendsto_const_two (ω : Fin 1) :
       rw [hcoe] at hzR
       have h2n : (0 : ℝ) < 2 ^ n := pow_pos (by norm_num) n
       linarith
-    have hlog : logNormProduct id (fun _ => !![2]) n ω = ((((n : ℝ) * Real.log 2 : ℝ)) : EReal) := by
+    have hlog :
+        logNormProduct id (fun _ => !![2]) n ω = ((((n : ℝ) * Real.log 2 : ℝ)) : EReal) := by
       unfold logNormProduct
       rw [horb, nnNorm_singleton, ENNReal.log_of_nnreal hne, hcoe, Real.log_pow]
     have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
@@ -349,6 +355,7 @@ example : ∃ γ : Fin 2 → EReal, (∀ᵐ ω ∂muTwo, γ ω = fTwo ω) ∧
 /-- The cyclic permutation of two atoms of equal mass. -/
 private def flipState : Fin 2 → Fin 2 := ![1, 0]
 
+/-- Swapping the two atoms is ergodic for `muTwo`. -/
 private theorem ergodic_flipState : Ergodic flipState muTwo := by
   have hm : Measurable flipState := measurable_of_countable _
   apply Ergodic.of_preimage_eq (⟨hm, ?_⟩ : MeasurePreserving flipState muTwo muTwo)
@@ -377,11 +384,14 @@ private theorem ergodic_flipState : Ergodic flipState muTwo := by
 private def factors : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ :=
   ![!![1, 0; 0, 0], !![0, 1; 0, 0]]
 
+/-- The two-step orbit products of `factors`: `0` from the first atom, `!![0, 1; 0, 0]` from the
+second. -/
 private theorem two_steps : orbitProduct flipState factors 2 0 = 0 ∧
     orbitProduct flipState factors 2 1 = !![(0 : ℝ), 1; 0, 0] := by
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [orbitProduct, flipState, factors, Matrix.mul_apply, Fin.sum_univ_two]
 
+/-- From the first atom, every orbit product of length at least two vanishes. -/
 private theorem zero_tail (k : ℕ) : orbitProduct flipState factors (k + 2) 0 = 0 := by
   induction k with
   | zero => exact two_steps.1
@@ -389,8 +399,9 @@ private theorem zero_tail (k : ℕ) : orbitProduct flipState factors (k + 2) 0 =
     change factors (flipState^[k + 2] 0) * orbitProduct flipState factors (k + 2) 0 = 0
     rw [ih, mul_zero]
 
-/-- On the two-cycle, the noncommuting factors give different two-step products. The zero product
-at the first atom forces growth rate `-∞` there; ergodicity gives the same rate at the other atom. -/
+/-- On the two-cycle, the noncommuting factors give different two-step products. The zero
+product at the first atom forces growth rate `-∞` there; ergodicity gives the same rate at the
+other atom. -/
 example : ∃ γ : Fin 2 → EReal,
     (∀ᵐ ω ∂muTwo, Tendsto (fun n : ℕ => (((n : ℝ)⁻¹ : ℝ) : EReal) *
       logNormProduct flipState factors n ω) atTop (𝓝 (γ ω))) ∧ γ 0 = ⊥ ∧ γ 1 = ⊥ := by
@@ -413,4 +424,4 @@ example : ∃ γ : Fin 2 → EReal,
   obtain ⟨hc0, hc1⟩ := (ae_muTwo_iff MeasurableSet.of_discrete).mp hc
   exact ⟨γ, hconv.mono (fun _ h => h.2), hv, hc1.trans (hc0.symm.trans hv)⟩
 
-end DomainsTest.Biology.Ecology.FurstenbergKesten
+end MathlibExtTest.Dynamics.Ergodic.FurstenbergKesten
