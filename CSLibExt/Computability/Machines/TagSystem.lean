@@ -15,8 +15,9 @@ public import Cslib.Foundations.Relation.RelatesInSteps
 A tag system consumes a fixed positive number of symbols from the front of a finite word.
 Only the first consumed symbol selects the word to append. A cyclic tag system consumes one
 bit and advances through a nonempty list of appendants, using the current appendant on `true`
-(Y) and skipping it on `false` (N). `Cslib.TagSystem.step` gives both rules on their
-respective configurations. A missing transition is distinct from one producing an empty tape.
+(Y) and skipping it on `false` (N). `Cslib.TagSystem.step` and `Cslib.CyclicTagSystem.step` give
+the two rules, and `Cslib.runSteps` replays any partial step function for a fixed number of steps.
+A missing transition is distinct from one producing an empty tape.
 
 Source: M. Cook, *Universality in Elementary Cellular Automata*, Complex Systems **15** (2004),
 [§§2.1–2.2, pp. 4 and 7](https://content.wolfram.com/sites/13/2023/02/15-1-1.pdf).
@@ -26,43 +27,95 @@ Source: M. Cook, *Universality in Elementary Cellular Automata*, Complex Systems
 
 namespace Cslib
 
-/-- A tag machine indexed by its configuration type. For an ordinary machine the configuration
-is just a word over its finite alphabet. For a cyclic machine the first appendant and list of
-remaining appendants specify a nonempty period; its configuration also records the phase. -/
-inductive TagSystem : Type → Type 1 where
-  | ordinary {Γ : Type} [Finite Γ] (p : ℕ) (positive : 0 < p) (table : Γ → List Γ) :
-      TagSystem (List Γ)
-  | cyclic (first : List Bool) (rest : List (List Bool)) :
-      TagSystem (Fin (rest.length + 1) × List Bool)
+/-! ### Replay of a partial step function -/
+
+section Replay
+
+variable {σ : Type*} (f : σ → Option σ)
+
+/-- Execute exactly `n` steps of a partial step function. The result is absent if a step is
+undefined before step `n`. -/
+def runSteps (n : ℕ) (x : σ) : Option σ :=
+  (fun s : Option σ => s.bind f)^[n] (some x)
+
+/-- Extend a run by one step without restarting it from the initial configuration. -/
+theorem runSteps_succ (n : ℕ) (x : σ) :
+    runSteps f (n + 1) x = (runSteps f n x).bind f :=
+  Function.iterate_succ_apply' _ _ _
+
+/-- Splitting finite replay at time `n` neither loses a live configuration nor revives a run
+that already stopped. -/
+theorem runSteps_add (n k : ℕ) (x : σ) :
+    runSteps f (n + k) x = (runSteps f n x).bind (runSteps f k) := by
+  induction k with
+  | zero => cases runSteps f n x <;> rfl
+  | succ k ih =>
+    rw [Nat.add_succ, runSteps_succ, ih]
+    cases runSteps f n x with
+    | none => rfl
+    | some z => exact (runSteps_succ f k z).symm
+
+/-- Executable replay returns exactly the endpoints of CSLib's exact-length step relation. -/
+theorem runSteps_eq_some_iff (n : ℕ) (x y : σ) :
+    runSteps f n x = some y ↔ Relation.RelatesInSteps (fun s t => f s = some t) x y n := by
+  induction n generalizing y with
+  | zero => simp [runSteps]
+  | succ n ih =>
+    rw [Relation.RelatesInSteps.succ_iff, runSteps_succ]
+    simp only [Option.bind_eq_some_iff, ih]
+
+/-- If each successful step deletes `d` and adds `sel x` to the length `len x`, then over a
+successful finite run the final length plus total deletions equals the initial length plus the
+amounts added at the preceding configurations. -/
+theorem length_of_runSteps (len sel : σ → ℕ) (d : ℕ)
+    (hstep : ∀ {x y : σ}, f x = some y → len y + d = len x + sel x) {n : ℕ} {x y : σ}
+    (h : runSteps f n x = some y) :
+    len y + n * d = len x + ∑ i ∈ Finset.range n, (runSteps f i x).elim 0 sel := by
+  induction n generalizing y with
+  | zero =>
+    change some x = some y at h
+    obtain rfl := Option.some.inj h
+    simp
+  | succ n ih =>
+    rw [runSteps_succ, Option.bind_eq_some_iff] at h
+    obtain ⟨z, hz, hy⟩ := h
+    have hprev := ih hz
+    have hlast := hstep hy
+    rw [Nat.succ_mul, Finset.sum_range_succ, hz]
+    simp only [Option.elim_some]
+    omega
+
+end Replay
+
+/-! ### Ordinary tag systems -/
+
+/-- A tag system over a finite alphabet `Γ`: a positive deletion number and, for each symbol, the
+word appended when that symbol is at the front. Its configurations are words over `Γ`. -/
+structure TagSystem (Γ : Type*) [Finite Γ] where
+  /-- The number of symbols deleted from the front of the word at each step. -/
+  deletion : ℕ
+  /-- Each step deletes at least one symbol. -/
+  deletion_pos : 0 < deletion
+  /-- The word appended when a symbol is at the front. -/
+  appendant : Γ → List Γ
 
 namespace TagSystem
 
-/-- Advance one position in a nonempty cycle, wrapping the final position back to zero. -/
-def nextPhase {n : ℕ} (j : Fin (n + 1)) : Fin (n + 1) :=
-  ⟨(j.val + 1) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩
+variable {Γ : Type*} [Finite Γ] (T : TagSystem Γ)
 
-/-- One step of an ordinary or cyclic tag system. An ordinary step deletes exactly `p` original
-symbols and appends the word selected by the first. A cyclic step consumes one bit, appends
-at the current phase only on Y (`true`), and advances the phase on either bit. `none` means
-that not enough symbols remain for a step. -/
-def step : {σ : Type} → TagSystem σ → σ → Option σ
-  | _, @TagSystem.ordinary _ _ p _ table, a :: u =>
-    if p ≤ u.length + 1 then some ((a :: u).drop p ++ table a) else none
-  | _, @TagSystem.ordinary _ _ _ _ _, [] => none
-  | _, .cyclic first rest, (j, b :: u) =>
-    some (nextPhase j, if b then u ++ (first :: rest).get j else u)
-  | _, .cyclic .., (_, []) => none
+/-- One step of a tag system: delete exactly `T.deletion` original symbols and append the word
+selected by the first. `none` means that fewer than `T.deletion` symbols remain. -/
+def step : List Γ → Option (List Γ)
+  | a :: u => if T.deletion ≤ u.length + 1 then some ((a :: u).drop T.deletion ++ T.appendant a)
+      else none
+  | [] => none
 
-section Ordinary
-
-variable {Γ : Type} [Finite Γ] {p : ℕ} (hp : 0 < p) (table : Γ → List Γ)
-
-/-- A successful ordinary step splits the *original* tape into a deleted block of length `p`
+/-- A successful step splits the *original* tape into a deleted block of length `T.deletion`
 and the untouched suffix. Only the head of the block determines what is appended. -/
-theorem step_ordinary_iff {w v : List Γ} :
-    (ordinary p hp table).step w = some v ↔
-      ∃ a middle suffix, w = a :: (middle ++ suffix) ∧ middle.length + 1 = p ∧
-        v = suffix ++ table a := by
+theorem step_eq_some_iff {w v : List Γ} :
+    T.step w = some v ↔
+      ∃ a middle suffix, w = a :: (middle ++ suffix) ∧ middle.length + 1 = T.deletion ∧
+        v = suffix ++ T.appendant a := by
   cases w with
   | nil => simp [step]
   | cons a u =>
@@ -71,166 +124,132 @@ theorem step_ordinary_iff {w v : List Γ} :
       simp only [step] at h
       split at h
       next hlen =>
-        refine ⟨a, u.take (p - 1), u.drop (p - 1), by simp, ?_, ?_⟩
+        refine ⟨a, u.take (T.deletion - 1), u.drop (T.deletion - 1), by simp, ?_, ?_⟩
         · rw [List.length_take, Nat.min_eq_left (by omega)]
+          have := T.deletion_pos
           omega
-        · obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hp)
+        · obtain ⟨q, hq⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt T.deletion_pos)
+          rw [hq] at h ⊢
           simpa using (Option.some.inj h).symm
       next => contradiction
-    · rintro ⟨b, middle, suffix, heq, rfl, rfl⟩
+    · rintro ⟨b, middle, suffix, heq, hlen, rfl⟩
       cases heq
-      simp [step]
+      simp [step, ← hlen]
 
-/-- An ordinary machine is stopped precisely on tapes shorter than its deletion number. -/
-theorem step_ordinary_eq_none_iff (w : List Γ) :
-    (ordinary p hp table).step w = none ↔ w.length < p := by
+/-- A tag system is stopped precisely on tapes shorter than its deletion number. -/
+theorem step_eq_none_iff (w : List Γ) : T.step w = none ↔ w.length < T.deletion := by
   cases w with
-  | nil => simpa [step] using hp
+  | nil => simpa [step] using T.deletion_pos
   | cons a u => simp [step]
 
 /-- The deletion-two rule reads `a`, not `b` or the first symbol left in `u`. -/
-@[simp] theorem step_ordinary_two (table : Γ → List Γ) (a b : Γ) (u : List Γ) :
-    (ordinary 2 (by decide) table).step (a :: b :: u) = some (u ++ table a) := by
-  simp [step]
+@[simp] theorem step_of_deletion_eq_two (h : T.deletion = 2) (a b : Γ) (u : List Γ) :
+    T.step (a :: b :: u) = some (u ++ T.appendant a) := by
+  simp [step, h]
 
-end Ordinary
+/-- Length of the appendant selected by the front symbol; an empty tape selects nothing. Only
+selections made in successful steps count towards a run. -/
+def selectedLength : List Γ → ℕ
+  | a :: _ => (T.appendant a).length
+  | [] => 0
 
-section Cyclic
+/-- Each successful step deletes `T.deletion` symbols of the original tape and adds exactly the
+selected appendant's length. The balance is stated without truncated subtraction. -/
+theorem length_of_step {w v : List Γ} (h : T.step w = some v) :
+    v.length + T.deletion = w.length + T.selectedLength w := by
+  obtain ⟨a, u, s, rfl, hlen, rfl⟩ := (T.step_eq_some_iff).mp h
+  simp [selectedLength, ← hlen]
+  omega
 
-variable (first : List Bool) (rest : List (List Bool)) (j : Fin (rest.length + 1))
+/-- Over a successful run of `n` steps, final length plus `n` deletions equals initial length
+plus the lengths selected at the preceding configurations. -/
+theorem length_of_run {n : ℕ} {w v : List Γ} (h : runSteps T.step n w = some v) :
+    v.length + n * T.deletion = w.length +
+      ∑ i ∈ Finset.range n, (runSteps T.step i w).elim 0 T.selectedLength :=
+  length_of_runSteps T.step List.length T.selectedLength T.deletion T.length_of_step h
+
+end TagSystem
+
+/-! ### Cyclic tag systems -/
+
+/-- A cyclic tag system: a nonempty list of binary appendants, given as its first appendant and
+the list of remaining ones. Its configurations are a phase in `Fin (rest.length + 1)` and a
+binary word. -/
+structure CyclicTagSystem where
+  /-- The appendant used at phase zero. -/
+  first : List Bool
+  /-- The appendants used at the later phases, in order. -/
+  rest : List (List Bool)
+
+namespace CyclicTagSystem
+
+variable (C : CyclicTagSystem)
+
+/-- One step of a cyclic tag system: consume one bit, append the appendant at the current phase
+only on Y (`true`), and advance the phase cyclically on either bit. `none` means that the tape is
+empty. -/
+def step : Fin (C.rest.length + 1) × List Bool → Option (Fin (C.rest.length + 1) × List Bool)
+  | (j, b :: u) => some (j + 1, if b then u ++ (C.first :: C.rest).get j else u)
+  | (_, []) => none
+
+variable (j : Fin (C.rest.length + 1))
 
 /-- A Y appends the word at the current phase, then advances. -/
-@[simp] theorem step_cyclic_yes (u : List Bool) :
-    (cyclic first rest).step (j, true :: u) =
-      some (nextPhase j, u ++ (first :: rest).get j) := rfl
+@[simp] theorem step_yes (u : List Bool) :
+    C.step (j, true :: u) = some (j + 1, u ++ (C.first :: C.rest).get j) := rfl
 
 /-- An N skips even a nonempty appendant, but still advances. -/
-@[simp] theorem step_cyclic_no (u : List Bool) :
-    (cyclic first rest).step (j, false :: u) = some (nextPhase j, u) := rfl
+@[simp] theorem step_no (u : List Bool) : C.step (j, false :: u) = some (j + 1, u) := rfl
 
-/-- The cyclic machine stops exactly when its tape is empty, at any phase. -/
-@[simp] theorem step_cyclic_eq_none_iff (w : List Bool) :
-    (cyclic first rest).step (j, w) = none ↔ w = [] := by
+/-- A cyclic tag system stops exactly when its tape is empty, at any phase. -/
+@[simp] theorem step_eq_none_iff (w : List Bool) : C.step (j, w) = none ↔ w = [] := by
   cases w <;> simp [step]
 
-end Cyclic
-
-/-- Execute exactly `n` steps. The result is absent if the tape runs short before step `n`. -/
-def run {σ : Type} (M : TagSystem σ) (n : ℕ) (x : σ) : Option σ :=
-  (fun s : Option σ => s.bind M.step)^[n] (some x)
-
-/-- Extend a run by one step without restarting it from the initial tape. -/
-theorem run_succ {σ : Type} (M : TagSystem σ) (n : ℕ) (x : σ) :
-    M.run (n + 1) x = (M.run n x).bind M.step :=
-  Function.iterate_succ_apply' _ _ _
-
-/-- Splitting finite replay at time `n` neither loses a live configuration nor revives a run
-that already stopped. -/
-theorem run_add {σ : Type} (M : TagSystem σ) (n k : ℕ) (x : σ) :
-    M.run (n + k) x = (M.run n x).bind (M.run k) := by
-  induction k with
-  | zero => cases M.run n x <;> rfl
-  | succ k ih =>
-    rw [Nat.add_succ, run_succ, ih]
-    cases M.run n x with
-    | none => rfl
-    | some z => exact (M.run_succ k z).symm
-
-/-- Executable replay returns exactly the endpoints of CSLib's exact-length step relation. -/
-theorem run_eq_some_iff {σ : Type} (M : TagSystem σ) (n : ℕ) (x y : σ) :
-    M.run n x = some y ↔ Relation.RelatesInSteps (fun s t => M.step s = some t) x y n := by
-  induction n generalizing y with
-  | zero => simp [run]
-  | succ n ih =>
-    rw [Relation.RelatesInSteps.succ_iff, run_succ]
-    simp only [Option.bind_eq_some_iff, ih]
-
-/-- After `n` successful cyclic steps, the phase is the initial phase plus `n` modulo the
-period. In particular, starting at phase zero schedules appendant `n` modulo the period. -/
-theorem phase_of_run {first : List Bool} {rest : List (List Bool)} {n : ℕ}
-    {x y : Fin (rest.length + 1) × List Bool} (h : (cyclic first rest).run n x = some y) :
-    y.1.val = (x.1.val + n) % (rest.length + 1) := by
+/-- After `n` successful steps, the phase is the initial phase plus `n` modulo the period. In
+particular, starting at phase zero schedules appendant `n` modulo the period. -/
+theorem phase_of_run {n : ℕ} {x y : Fin (C.rest.length + 1) × List Bool}
+    (h : runSteps C.step n x = some y) : y.1.val = (x.1.val + n) % (C.rest.length + 1) := by
   induction n generalizing y with
   | zero =>
     change some x = some y at h
     obtain rfl := Option.some.inj h
     simp [Nat.mod_eq_of_lt x.1.isLt]
   | succ n ih =>
-    rw [run_succ, Option.bind_eq_some_iff] at h
-    obtain ⟨⟨j, w⟩, hj, hy⟩ := h
+    rw [runSteps_succ, Option.bind_eq_some_iff] at h
+    obtain ⟨⟨i, w⟩, hi, hy⟩ := h
     cases w with
     | nil => contradiction
     | cons b u =>
       obtain rfl := (Option.some.inj hy).symm
-      change (j.val + 1) % _ = _
-      have heq : j.val = _ := ih hj
-      rw [heq, Nat.mod_add_mod, Nat.add_assoc]
+      change (i + 1).val = _
+      rw [Fin.val_add, ih hi, Fin.val_one', Nat.add_mod_mod, Nat.mod_add_mod, Nat.add_assoc]
 
-/-- The number of symbols consumed at each successful step. -/
-def deletionNumber {σ : Type} (M : TagSystem σ) : ℕ :=
-  match M with
-  | @TagSystem.ordinary _ _ p _ _ => p
-  | .cyclic .. => 1
+/-- Length of the appendant a step appends: the current appendant on Y, nothing on N or on an
+empty tape. Only selections made in successful steps count towards a run. -/
+def selectedLength : Fin (C.rest.length + 1) × List Bool → ℕ
+  | (j, true :: _) => ((C.first :: C.rest).get j).length
+  | _ => 0
 
-/-- The length of the tape, excluding the cyclic control state. -/
-def tapeLength : {σ : Type} → TagSystem σ → σ → ℕ
-  | _, @TagSystem.ordinary _ _ _ _ _, w => w.length
-  | _, .cyclic .., (_, w) => w.length
-
-/-- Length of the appendant selected by the front symbol and, for a cyclic machine, the phase.
-An empty tape selects nothing. Only selections made in successful steps count towards a run. -/
-def selectedLength : {σ : Type} → TagSystem σ → σ → ℕ
-  | _, @TagSystem.ordinary _ _ _ _ table, a :: _ => (table a).length
-  | _, @TagSystem.ordinary _ _ _ _ _, [] => 0
-  | _, .cyclic first rest, (j, true :: _) => ((first :: rest).get j).length
-  | _, .cyclic .., _ => 0
-
-/-- The next step is undefined exactly when the current tape is too short. -/
-theorem step_eq_none_iff {σ : Type} (M : TagSystem σ) (x : σ) :
-    M.step x = none ↔ M.tapeLength x < M.deletionNumber := by
-  cases M with
-  | ordinary p hp table => exact step_ordinary_eq_none_iff hp table x
-  | cyclic first rest =>
-    rcases x with ⟨j, w⟩
-    simp [tapeLength, deletionNumber]
-
-/-- Each successful step pays the deletion cost out of the original tape, and adds exactly the
-selected appendant's length. The balance is stated without truncated subtraction. -/
-theorem length_of_step {σ : Type} (M : TagSystem σ) {x y : σ} (h : M.step x = some y) :
-    M.tapeLength y + M.deletionNumber = M.tapeLength x + M.selectedLength x := by
-  cases M with
-  | ordinary p hp table =>
-    obtain ⟨a, u, v, rfl, rfl, rfl⟩ := (step_ordinary_iff hp table).mp h
-    simp [tapeLength, deletionNumber, selectedLength]
-    omega
-  | cyclic first rest =>
-    rcases x with ⟨j, w⟩
-    cases w with
-    | nil => contradiction
-    | cons b u =>
-      cases b <;> obtain rfl := (Option.some.inj h).symm
-      all_goals simp [tapeLength, deletionNumber, selectedLength]
-      omega
-
-/-- Over a successful finite run, final length plus total deletions equals initial length plus
-the sum of the lengths selected at the preceding configurations. -/
-theorem length_of_run {σ : Type} (M : TagSystem σ) {n : ℕ} {x y : σ}
-    (h : M.run n x = some y) :
-    M.tapeLength y + n * M.deletionNumber = M.tapeLength x +
-      ∑ i ∈ Finset.range n, (M.run i x).elim 0 M.selectedLength := by
-  induction n generalizing y with
-  | zero =>
-    change some x = some y at h
-    obtain rfl := Option.some.inj h
-    simp
-  | succ n ih =>
-    rw [run_succ, Option.bind_eq_some_iff] at h
-    obtain ⟨z, hz, hy⟩ := h
-    have hprev := ih hz
-    have hlast := M.length_of_step hy
-    rw [Nat.succ_mul, Finset.sum_range_succ, hz]
-    simp only [Option.elim_some]
+/-- Each successful step deletes one bit and adds exactly the selected appendant's length. -/
+theorem length_of_step {x y : Fin (C.rest.length + 1) × List Bool} (h : C.step x = some y) :
+    y.2.length + 1 = x.2.length + C.selectedLength x := by
+  rcases x with ⟨i, w⟩
+  cases w with
+  | nil => contradiction
+  | cons b u =>
+    cases b <;> obtain rfl := (Option.some.inj h).symm
+    all_goals simp [selectedLength]
     omega
 
-end TagSystem
+/-- Over a successful run of `n` steps, final length plus `n` equals initial length plus the
+lengths selected at the preceding configurations. -/
+theorem length_of_run {n : ℕ} {x y : Fin (C.rest.length + 1) × List Bool}
+    (h : runSteps C.step n x = some y) :
+    y.2.length + n = x.2.length +
+      ∑ i ∈ Finset.range n, (runSteps C.step i x).elim 0 C.selectedLength := by
+  have := length_of_runSteps C.step (fun x => x.2.length) C.selectedLength 1 C.length_of_step h
+  rwa [Nat.mul_one] at this
+
+end CyclicTagSystem
+
 end Cslib
