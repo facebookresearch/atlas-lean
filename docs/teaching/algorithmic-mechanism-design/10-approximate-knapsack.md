@@ -6,11 +6,11 @@
 
 **Prerequisites.** Weeks 4 and 9. Declarations: `MathlibExt.GameTheory.MechanismDesign.CriticalBid.dsic`, `myerson_monotone`, `Cslib.Algorithms.Lean.TimeM.Knapsack.Auction.winners`.
 
-**Reading.** CS364A Lecture 4, §2.2, Thm. 2.1, and Exercise 18.
+**Reading.** Mu’alem and Nisan, “Multi Unit Auctions,” Theorem 5: Apx-MUA chooses between a value-ranked greedy allocation and a density-ranked one, with critical-value payments. This lesson uses the variant in CS364A Lecture 4, §2.2, Thm. 2.1 and Exercise 18: stop at the first misfit and compare the prefix with the single highest bidder.
 
 ## Lesson
 
-Weights are public and strictly positive, bids nonnegative. A bidder is in the prefix exactly when it and all higher-priority bidders fit together. If the scan stops at `f`, every feasible set has total bid at most the prefix plus `f`: bidders outside the prefix have density at most `f`'s, and the prefix with `f` overfills the capacity. The singleton safeguard covers `f`. No fractional relaxation or fractional-optimality hypothesis is used. Without individual fit the safeguard can return an infeasible singleton.
+Weights are public and strictly positive, bids nonnegative. A bidder is in the prefix exactly when it and all higher-priority bidders fit together. If the scan stops at `f`, every feasible set has total bid at most the prefix plus `f`: bidders outside the prefix have density at most `f`'s, and the prefix with `f` overfills the capacity. The singleton safeguard covers `f`. No fractional relaxation or fractional-optimality hypothesis is used. Without individual fit the safeguard can return an infeasible singleton. The natural-value solver `KnapsackDensityHalf` filters oversized items before both choices; the auction here does not. A critical bid is an infimum, not necessarily a winning report. With two unit weights, capacity one and bidder `0` bidding `10`, bidder `1` loses at `10` and wins strictly above it.
 
 The external EconCSLib `v0.1.0` statement `KnapsackAuction.integralGreedy_halfApprox_dpOptimal` assumes fractional optimality and bounds a maximum of two values; it is a different theorem, not imported here ([sources](sources.md#external-formal-comparison)).
 
