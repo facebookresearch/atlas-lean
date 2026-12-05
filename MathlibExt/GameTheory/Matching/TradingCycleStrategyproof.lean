@@ -154,8 +154,8 @@ theorem mem_periodicPts_of_agree {α : Type*} {f g : α → α} {i x : α}
   have hgx : g^[n] x = x := (iterate_eq_of_forall_ne hfg hne n).trans hfx
   exact mk_mem_periodicPts hn hgx
 
-/-- Along a cycle of `g` through `i`, starting at `g i`, all other steps follow `f`. If `f` maps
-`R` into itself without increasing `ρ`, then `ρ i ≤ ρ (g i)`. -/
+/-- Suppose `i` has positive period for `g`, `g i ∈ R`, and `g y = f y` for all `y ∈ R` with
+`y ≠ i`. If `f` maps `R` into itself and `ρ (f y) ≤ ρ y` on `R`, then `ρ i ≤ ρ (g i)`. -/
 theorem le_apply_of_isPeriodicPt {α : Type*} {f g : α → α} {R : Set α} {ρ : α → ℕ} {i : α}
     (hfg : ∀ y ∈ R, y ≠ i → g y = f y) (hfR : ∀ y ∈ R, f y ∈ R)
     (hρ : ∀ y ∈ R, ρ (f y) ≤ ρ y) (hgR : g i ∈ R) {m : ℕ} (hm : 0 < m)
@@ -189,8 +189,8 @@ theorem topOwner_congr (M N : HousingMarket A H) (hE : N.endowment = M.endowment
     rw [hE, hx]
     exact M.topOwner_best x hk hne
 
-/-- If two pointing maps on `R` agree away from `i` and `i` is on a cycle of neither, they have
-the same cycle agents. -/
+/-- If `i ∈ R`, the two pointing maps agree away from `i`, and `i` lies on no top trading cycle
+of `R` in either market, the markets have the same top trading cycle agents in `R`. -/
 theorem topCycleAgents_eq_of_agree (M N : HousingMarket A H) {R : Set A} {i : A}
     (hfg : ∀ y, y ≠ i → N.topOwner R y = M.topOwner R y) (hiR : i ∈ R)
     (hM : i ∉ M.topCycleAgents R) (hN : i ∉ N.topCycleAgents R) :
