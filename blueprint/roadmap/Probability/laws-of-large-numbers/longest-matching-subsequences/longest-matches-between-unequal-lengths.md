@@ -10,6 +10,7 @@ The balance condition controls matches that share a block in the shorter word. T
 
 ## Depends on
 
+- [I.i.d. letters from index 1](iidletters.md)
 - [Longest Match](longest-match-shifts/longest-match.md)
 - [Match probability](longest-match-shifts/match-prob.md)
 
@@ -26,10 +27,10 @@ For the upper estimate, the probability of any length-$m$ match is at most $n_1n
 
 $$\mathbb P(Z=0)\le (uvp^m)^{-1} + (u^{-1}+v^{-1})(s_3/p^2)^m.$$
 
-With $m=\lfloor(1-\varepsilon)\log_{1/p}(n_1n_2)\rfloor$ for $0<\varepsilon<1$, the first term decays by a power of $n_2$. For the second term use $s_3=p^x$. Even at equality in the stated balance condition, $2-x\le\kappa(x-3/2)$ implies $(2-x)(1+\kappa)<\kappa$ because $\kappa>0$. If $x=2$ the factor $(s_3/p^2)^m$ equals $1$ and $\kappa>0$ gives decay directly. Polynomial decay dominates the logarithmic block-length factors. The upper bound likewise decays by a power of $n_2$ at $m=\lceil(1+\varepsilon)\log_{1/p}(n_1n_2)\rceil$.
+With $m=\lfloor(1-\varepsilon)\log_{1/p}(n_1n_2)\rfloor$ for $0<\varepsilon<1$, the first term decays by a power of $n_2$. For the second term use $s_3=p^x$. When $x<2$, the stated balance condition gives $2-x\le\kappa(x-3/2)$, hence $(2-x)(1+\kappa)-\kappa\le-\kappa/2<0$. This strict decay holds at the balance endpoint as well. If $x=2$ the factor $(s_3/p^2)^m$ equals $1$ and $\kappa>0$ gives decay directly. Polynomial decay dominates the logarithmic block-length factors. The upper bound likewise decays by a power of $n_2$ at $m=\lceil(1+\varepsilon)\log_{1/p}(n_1n_2)\rceil$.
 
 For almost-sure interpolation, take $0<\kappa_-<\kappa$ close enough that $(2-x)(1+\kappa_-)<\kappa_-$. This is the strict inequality used by the probability bounds, not the stronger balance condition of the statement. If $\kappa<1$, choose $\kappa_+\in(\kappa,1]$ close to $\kappa$; if $\kappa=1$, take $\kappa_+=1$, which is still an upper bracket since $n_1\le n_2$. Along geometric $n_2=\lfloor\gamma^j\rfloor$ with $\gamma>1$, apply the bounds to rectangles with $n_1$ given by the corresponding powers. The failure probabilities are summable. For intervening sizes, monotonicity in each argument brackets the statistic between the lower rectangle at the preceding geometric point and the upper rectangle at the following point. After division by $\log_{1/p}(n_1n_2)$ the exponent brackets contribute only the ratios $(1+\kappa_\pm)/(1+\kappa)$ in the limit. Let the brackets shrink through countably many choices and let $\varepsilon\downarrow0$.
 
 ## Sources
 
-- R. Arratia and M. S. Waterman, *An Erdős–Rényi law with shifts*, Adv. Math. **55** (1985), 13–23, §4, equation (12), p. 22 (unequal lengths and the sufficient balance condition). The displayed definition of $x$ there omits the reciprocal of $s_3$; the reciprocal gives the stated positive range and the identity $s_3=p^x$ used above. <https://doi.org/10.1016/0001-8708(85)90003-9> ([author-hosted copy](https://dornsife.usc.edu/msw/wp-content/uploads/sites/236/2023/09/msw-058.pdf)).
+- R. Arratia and M. S. Waterman, *An Erdős–Rényi law with shifts*, Adv. Math. **55** (1985), 13–23, §4, equation (12), p. 22 (unequal lengths). The balance condition immediately before (12) uses a non-strict inequality for $x<2$, including equality, and a strict $0<\kappa$ when $x=2$. The displayed definition of $x$ there omits the reciprocal of $s_3$; the reciprocal gives the stated positive range and the identity $s_3=p^x$ used above. <https://doi.org/10.1016/0001-8708(85)90003-9> ([author-hosted copy, p. 22](https://dornsife.usc.edu/msw/wp-content/uploads/sites/236/2023/09/msw-058.pdf#page=10)).

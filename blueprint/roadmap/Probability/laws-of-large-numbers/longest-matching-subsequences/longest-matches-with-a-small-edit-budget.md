@@ -8,6 +8,7 @@ For a comparison allowing deletions only, the length is the number of matching l
 
 ## Depends on
 
+- [I.i.d. letters from index 1](iidletters.md)
 - [Longest Match](longest-match-shifts/longest-match.md)
 - [Irreducible stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 - [Collision probabilities for two copies of a finite Markov chain](markov-word-collision-probability.md)
