@@ -1726,4 +1726,285 @@ private theorem eventually_fixation_lt_inv_borderline {N : ℕ} (hN : 3 ≤ N) {
   rw [fixation_weak_eq hN2 hpw, one_div]
   exact inv_strictAnti₀ hNpos (by linarith)
 
+/-! ### Orders of limits -/
+
+/-- **Statement true in the wN limit of weak selection and large population.** A statement
+`S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the wN limit
+when `∃ N₀, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → S N w`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 1. -/
+def HoldsWN (S : ℕ → ℝ → Prop) : Prop :=
+  ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → S N w
+
+/-- **Statement true in the Nw limit of large population and weak selection.** A statement
+`S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the Nw limit
+when `∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → ∃ N₀, ∀ N ≥ N₀, S N w`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 3. -/
+def HoldsNW (S : ℕ → ℝ → Prop) : Prop :=
+  ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → ∃ N₀ : ℕ, ∀ N ≥ N₀, S N w
+
+/-- **Expansion `f ∼ g + o(w)` in the wN limit of weak selection and large population.** For
+`f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
+every `w > 0`, and there is `L : ℕ → ℝ` with `R N w → L N` as `w → 0` through `w > 0` for every
+large enough `N`, and `L N → 0` as `N → ∞`; that is, `lim_{N → ∞} lim_{w → 0⁺} R N w = 0`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 2. -/
+def AsympWN (f g : ℕ → ℝ → ℝ) : Prop :=
+  ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
+    ∃ L : ℕ → ℝ, (∀ᶠ N in atTop, Tendsto (R N) (𝓝[>] 0) (𝓝 (L N))) ∧ Tendsto L atTop (𝓝 0)
+
+/-- **Expansion `f ∼ g + o(w)` in the Nw limit of large population and weak selection.** For
+`f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
+every `w > 0`, and there is `L : ℝ → ℝ` with `R N w → L w` as `N → ∞` for every small enough
+`w > 0`, and `L w → 0` as `w → 0` through `w > 0`; that is,
+`lim_{w → 0⁺} lim_{N → ∞} R N w = 0`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 4. -/
+def AsympNW (f g : ℕ → ℝ → ℝ) : Prop :=
+  ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
+    ∃ L : ℝ → ℝ, (∀ᶠ w in 𝓝[>] 0, Tendsto (fun N => R N w) atTop (𝓝 (L w))) ∧
+      Tendsto L (𝓝[>] 0) (𝓝 0)
+
+private theorem holdsWN_iff (S : ℕ → ℝ → Prop) :
+    HoldsWN S ↔ ∀ᶠ N in atTop, ∀ᶠ w in 𝓝[>] (0 : ℝ), S N w := by
+  unfold HoldsWN
+  rw [eventually_atTop]
+  refine exists_congr fun N₀ => forall₂_congr fun N _ => ?_
+  rw [(nhdsGT_basis (0 : ℝ)).eventually_iff]
+  refine exists_congr fun w₀ => and_congr_right fun _ => ?_
+  exact ⟨fun h w hw => h w hw.1 hw.2, fun h w hw1 hw2 => h ⟨hw1, hw2⟩⟩
+
+private theorem holdsNW_iff (S : ℕ → ℝ → Prop) :
+    HoldsNW S ↔ ∀ᶠ w in 𝓝[>] (0 : ℝ), ∀ᶠ N in atTop, S N w := by
+  unfold HoldsNW
+  rw [(nhdsGT_basis (0 : ℝ)).eventually_iff]
+  refine exists_congr fun w₀ => and_congr_right fun _ => ?_
+  exact ⟨fun h w hw => eventually_atTop.2 (h w hw.1 hw.2),
+    fun h w hw1 hw2 => eventually_atTop.1 (h ⟨hw1, hw2⟩)⟩
+
+private theorem not_holdsWN_of {S : ℕ → ℝ → Prop}
+    (h : ∀ᶠ N in atTop, ∀ᶠ w in 𝓝[>] (0 : ℝ), ¬ S N w) : ¬ HoldsWN S := by
+  rw [holdsWN_iff]
+  intro hS
+  obtain ⟨N, h1, h2⟩ := (hS.and h).exists
+  obtain ⟨w, hw1, hw2⟩ := (h1.and h2).exists
+  exact hw2 hw1
+
+private theorem not_holdsNW_of {S : ℕ → ℝ → Prop}
+    (h : ∀ᶠ w in 𝓝[>] (0 : ℝ), ∀ᶠ N in atTop, ¬ S N w) : ¬ HoldsNW S := by
+  rw [holdsNW_iff]
+  intro hS
+  obtain ⟨w, h1, h2⟩ := (hS.and h).exists
+  obtain ⟨N, hN1, hN2⟩ := (h1.and h2).exists
+  exact hN2 hN1
+
+/-! ### The wN limit -/
+
+-- **Theorem 1 of Sample and Allen.** `ρ_A ∼ 1/N + (w/6)(a + 2b - c - 2d) + o(w)` in the wN
+-- limit, for any real payoffs.
+private theorem asympWN_fixation (a b c d : ℝ) :
+    AsympWN (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+      (fun N w => 1 / N + w / 6 * (a + 2 * b - c - 2 * d)) := by
+  refine ⟨fun N w => (fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 -
+      (1 / (N : ℝ) + w / 6 * (a + 2 * b - c - 2 * d))) / w, fun N w hw => ?_,
+    fun N => -(2 * a + b + c - 4 * d) / 6 / N, ?_, tendsto_const_div_atTop_nhds_zero_nat _⟩
+  · field_simp
+    ring
+  · filter_upwards [eventually_ge_atTop 2] with N hN
+    have hlim := (hasDerivAt_fixation_weak hN a b c d).tendsto_slope_zero_right.sub_const
+      ((a + 2 * b - c - 2 * d) / 6)
+    have hNne : (N : ℝ) ≠ 0 := by positivity
+    have hval : (N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d)) / (6 * N) -
+        (a + 2 * b - c - 2 * d) / 6 = -(2 * a + b + c - 4 * d) / 6 / N := by
+      field_simp
+      ring
+    rw [hval] at hlim
+    refine hlim.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with w hw
+    have hw0 : w ≠ 0 := ne_of_gt hw
+    simp only [zero_add, smul_eq_mul, zero_mul, add_zero]
+    rw [fixation_weak_zero hN]
+    field_simp
+    ring
+
+-- With all four payoffs equal, `ρ_A(N, w) = 1 / N` where `1 + w a > 0`.
+private theorem fixation_weak_const {N : ℕ} (hN : 2 ≤ N) {a w : ℝ} (h : 0 < 1 + w * a) :
+    fixation N (1 + w * a) (1 + w * a) (1 + w * a) (1 + w * ((a + a) / 2)) 1 1 = 1 / (N : ℝ) := by
+  have hh : (a + a) / 2 = a := by ring
+  rw [hh, fixation_weak_eq hN ⟨h, h, h, h⟩]
+  have hw1 : ∀ k, wprod N a a a a w k = 1 := fun k =>
+    prod_eq_one fun i _ => by
+      rw [fitA_one_eq hN, fitB_one_eq hN]
+      simp only [sub_self, mul_zero, add_zero]
+      exact div_self h.ne'
+  simp [hw1]
+
+-- **Theorem 2 of Sample and Allen.** `ρ_A > 1/N` in the wN limit iff `a + 2b > c + 2d`, or
+-- `a + 2b = c + 2d` and `b > c`, for any real payoffs.
+private theorem holdsWN_inv_lt_iff (a b c d : ℝ) :
+    HoldsWN (fun N w => 1 / (N : ℝ) <
+        fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+      (c + 2 * d < a + 2 * b ∨ (a + 2 * b = c + 2 * d ∧ c < b)) := by
+  have hpos : ∀ N : ℕ, 2 ≤ N →
+      0 < N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d) →
+      ∀ᶠ w in 𝓝[>] (0 : ℝ), 1 / (N : ℝ) <
+        fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 := by
+    intro N hN h
+    have hNpos : (0 : ℝ) < N := by positivity
+    have := eventually_lt_of_hasDerivAt_pos (hasDerivAt_fixation_weak hN a b c d)
+      (div_pos h (by positivity))
+    simp only [zero_mul, add_zero, fixation_weak_zero hN] at this
+    exact this
+  have hneg : ∀ N : ℕ, 2 ≤ N →
+      N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d) < 0 →
+      ∀ᶠ w in 𝓝[>] (0 : ℝ), ¬ (1 / (N : ℝ) <
+        fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) := by
+    intro N hN h
+    have hNpos : (0 : ℝ) < N := by positivity
+    have := eventually_lt_of_hasDerivAt_neg (hasDerivAt_fixation_weak hN a b c d)
+      (div_neg_of_neg_of_pos h (by positivity))
+    simp only [zero_mul, add_zero, fixation_weak_zero hN] at this
+    filter_upwards [this] with w hw
+    exact not_lt.2 hw.le
+  constructor
+  · intro h
+    by_contra hnot
+    push Not at hnot
+    obtain ⟨n1, n2⟩ := hnot
+    refine not_holdsWN_of ?_ h
+    rcases n1.lt_or_eq with hlt | heq
+    · have hX : a + 2 * b - c - 2 * d < 0 := by linarith
+      filter_upwards [eventually_ge_atTop 2,
+        (tendsto_natCast_atTop_atTop.atTop_mul_const_of_neg hX).eventually_lt_atBot
+          (2 * a + b + c - 4 * d)] with N hN hNX
+      exact hneg N hN (by linarith)
+    · have hX0 : a + 2 * b - c - 2 * d = 0 := by linarith
+      have hcb : b ≤ c := n2 heq
+      rcases hcb.lt_or_eq with hbc | hbc
+      · filter_upwards [eventually_ge_atTop 2] with N hN
+        refine hneg N hN ?_
+        rw [hX0, mul_zero]
+        linarith
+      · subst hbc
+        have hd : d = (a + b) / 2 := by linarith
+        subst hd
+        rcases eq_or_ne a b with hab | hab
+        · subst hab
+          filter_upwards [eventually_ge_atTop 2] with N hN
+          filter_upwards [eventually_nhdsWithin_of_eventually_nhds
+            (eventually_weak_pos a a a ((a + a) / 2))] with w hw
+          rw [fixation_weak_const hN hw.1]
+          exact lt_irrefl _
+        · filter_upwards [eventually_ge_atTop 3] with N hN
+          filter_upwards [eventually_fixation_lt_inv_borderline hN hab] with w hw
+          exact not_lt.2 hw.le
+  · rintro (h | ⟨h1, h2⟩)
+    · have hX : 0 < a + 2 * b - c - 2 * d := by linarith
+      rw [holdsWN_iff]
+      filter_upwards [eventually_ge_atTop 2,
+        (tendsto_natCast_atTop_atTop.atTop_mul_const hX).eventually_gt_atTop
+          (2 * a + b + c - 4 * d)] with N hN hNX
+      exact hpos N hN (by linarith)
+    · have hX0 : a + 2 * b - c - 2 * d = 0 := by linarith
+      rw [holdsWN_iff]
+      filter_upwards [eventually_ge_atTop 2] with N hN
+      refine hpos N hN ?_
+      rw [hX0, mul_zero]
+      linarith
+
+-- `ρ_B < ρ_A` iff `wprod (N-1) < 1`, where the weak-selection payoffs are positive.
+private theorem rhoB_lt_iff_weak {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
+    (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) :
+    1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+        fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 ↔
+      wprod N a b c d w (N - 1) < 1 := by
+  rw [one_sub_fixation_eq hN h.1 h.2.1 h.2.2.1 h.2.2.2, tp_weak hN]
+  have := fixation_one_pos hN h.1 h.2.1 h.2.2.1 h.2.2.2
+  constructor
+  · intro h'
+    by_contra h''
+    push Not at h''
+    nlinarith
+  · intro h'
+    nlinarith
+
+-- **Theorem 3 of Sample and Allen.** `ρ_A > ρ_B` in the wN limit iff `a + b > c + d`, or
+-- `a + b = c + d` and `b > c`, for any real payoffs.
+private theorem holdsWN_rhoB_lt_iff (a b c d : ℝ) :
+    HoldsWN (fun N w =>
+        1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+      (c + d < a + b ∨ (a + b = c + d ∧ c < b)) := by
+  have hderiv : ∀ N : ℕ, 2 ≤ N → HasDerivAt (fun w => wprod N a b c d w (N - 1))
+      (-(N * (a + b - c - d) - 2 * a + 2 * d) / 2) 0 := fun N hN => by
+    have := hasDerivAt_wprod N a b c d (N - 1)
+    rwa [sum_beta_sub_alpha hN] at this
+  have hpos : ∀ N : ℕ, 2 ≤ N → 0 < N * (a + b - c - d) - 2 * a + 2 * d →
+      ∀ᶠ w in 𝓝[>] (0 : ℝ),
+        1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 := by
+    intro N hN h
+    have := eventually_lt_of_hasDerivAt_neg (hderiv N hN) (by linarith)
+    filter_upwards [this, eventually_nhdsWithin_of_eventually_nhds (eventually_weak_pos a b c d)]
+      with w hw hw'
+    rw [rhoB_lt_iff_weak hN hw']
+    rwa [wprod_zero_w] at hw
+  have hneg : ∀ N : ℕ, 2 ≤ N → N * (a + b - c - d) - 2 * a + 2 * d < 0 →
+      ∀ᶠ w in 𝓝[>] (0 : ℝ), ¬ (1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c)
+        (1 + w * d) 1 (N - 1) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) := by
+    intro N hN h
+    have := eventually_lt_of_hasDerivAt_pos (hderiv N hN) (by linarith)
+    filter_upwards [this, eventually_nhdsWithin_of_eventually_nhds (eventually_weak_pos a b c d)]
+      with w hw hw'
+    rw [rhoB_lt_iff_weak hN hw']
+    rw [wprod_zero_w] at hw
+    exact not_lt.2 hw.le
+  constructor
+  · intro h
+    by_contra hnot
+    push Not at hnot
+    obtain ⟨n1, n2⟩ := hnot
+    refine not_holdsWN_of ?_ h
+    rcases n1.lt_or_eq with hlt | heq
+    · have hX : a + b - c - d < 0 := by linarith
+      filter_upwards [eventually_ge_atTop 2,
+        (tendsto_natCast_atTop_atTop.atTop_mul_const_of_neg hX).eventually_lt_atBot
+          (2 * a - 2 * d)] with N hN hNX
+      exact hneg N hN (by linarith)
+    · have hX0 : a + b - c - d = 0 := by linarith
+      have hcb : b ≤ c := n2 heq
+      rcases hcb.lt_or_eq with hbc | hbc
+      · filter_upwards [eventually_ge_atTop 2] with N hN
+        refine hneg N hN ?_
+        rw [hX0, mul_zero]
+        linarith
+      · -- the symmetric game: `c = b`, `d = a`, and `ρ_B = ρ_A`
+        subst hbc
+        have hd : d = a := by linarith
+        subst d
+        filter_upwards [eventually_ge_atTop 2] with N hN
+        filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_weak_pos a b b a)]
+          with w hw
+        rw [rhoB_lt_iff_weak hN hw, ← tp_weak hN, tp_last_of_symm hN hw.1 hw.2.1]
+        exact lt_irrefl _
+  · rintro (h | ⟨h1, h2⟩)
+    · have hX : 0 < a + b - c - d := by linarith
+      rw [holdsWN_iff]
+      filter_upwards [eventually_ge_atTop 2,
+        (tendsto_natCast_atTop_atTop.atTop_mul_const hX).eventually_gt_atTop
+          (2 * a - 2 * d)] with N hN hNX
+      exact hpos N hN (by linarith)
+    · have hX0 : a + b - c - d = 0 := by linarith
+      rw [holdsWN_iff]
+      filter_upwards [eventually_ge_atTop 2] with N hN
+      refine hpos N hN ?_
+      rw [hX0, mul_zero]
+      linarith
+
 #exit
