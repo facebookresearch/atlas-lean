@@ -152,7 +152,7 @@ theorem exists_minimum [Fintype E] [Finite V] [Fintype K] [DecidableEq K]
     (hne : ∃ f, P (row f)) : ∃ f, P (row f) ∧ ∀ x z, OneHot x → P x →
       Epigraph l r x z → cost l r w f ≤ ∑ e, w e * z e := by
   classical
-  letI : Fintype V := Fintype.ofFinite V
+  let : Fintype V := Fintype.ofFinite V
   let feasible : Finset (V → K) := univ.filter fun f => P (row f)
   have hm (f : V → K) : f ∈ feasible ↔ P (row f) := by simp [feasible]
   obtain ⟨g, hg⟩ := hne

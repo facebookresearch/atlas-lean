@@ -50,7 +50,7 @@ private theorem path_cost (a b : ℝ) (f : Option Bool → Bool) (hs : f none = 
     (ht : f (some true) = true) :
     cost leftEnd rightEnd (weights a b) f = if f (some false) then a else b := by
   cases hm : f (some false) <;>
-    simp [cost, Fintype.sum_bool, leftEnd, rightEnd, weights, separation, hs, ht, hm]
+    simp [cost, leftEnd, rightEnd, weights, separation, hs, ht, hm]
 
 -- On a path with forced opposite terminal labels, the cheaper edge is the unique
 -- place to cut: choosing only the number of crossing edges cannot distinguish the choices.
@@ -74,9 +74,9 @@ example (a b : ℝ) (ha : 0 < a) (hab : a < b) :
       ¬ ∃ g : Unit → Bool, Quotas (fun t => fiberWeight q (charge t)) charge charge (row g) := by
   dsimp only
   refine ⟨?_, ?_, ?_⟩
-  · simp [fiberWeight, Fintype.sum_bool, add_comm]
+  · simp [fiberWeight, add_comm]
   · intro t k
-    cases k <;> simp [row, Fintype.sum_bool, Set.mem_Icc]
+    cases k <;> simp [row]
   · rintro ⟨g, hg⟩
     cases he : g () with
     | false =>
@@ -102,6 +102,6 @@ example (a b : ℝ) :
       (weights a b) (false, true) = a + b := by
   have h₁ : blockPair true false = (false, true) := by decide
   have h₂ : blockPair false true = (false, true) := by decide
-  simp [fiberWeight, Fintype.sum_bool, weights, h₁, h₂, add_comm]
+  simp [fiberWeight, weights, h₁, h₂, add_comm]
 
 end WeightedMultiwayCutTest
