@@ -37,3 +37,12 @@ The statements below develop hermitian k theory.
 - [Poincare Verdier sequences](poincare-verdier-sequences/README.md)
 - [Hermitian diagrams and cobordism](hermitian-diagrams-and-cobordism/README.md)
 - [Exact calculations for quadratic structures](quadratic-proof-inputs/README.md)
+
+## Spectra, norms and classical comparisons
+
+- [Additivity of cobordism realization](hermitian-additivity/README.md)
+- [Delooping additive Hermitian invariants](grothendieck-witt-delooping/README.md)
+- [Internal Hermitian functor categories](functor-categories/README.md)
+- [Hyperbolic norms and bordification](hyperbolic-norm-and-bordification/README.md)
+- [Rho diagrams and L-theory](rho-and-l-theory/README.md)
+- [Classical forms and spectrum comparisons](classical-form-and-spectrum-comparisons/README.md)
