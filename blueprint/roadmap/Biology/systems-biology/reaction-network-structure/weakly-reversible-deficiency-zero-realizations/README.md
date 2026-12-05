@@ -6,3 +6,5 @@ Different reaction networks can generate the same mass-action ODEs. If some real
 - [Laplacian formulation of detailed-balanced reaction networks](laplacian-formulation-of-detailed-balanced-reaction-networks/README.md)
 - [Linearly conjugate reaction networks](linearly-conjugate-reaction-networks/README.md)
 - [Linear programming for complex balanced and detailed balanced realizations of reaction networks](linear-programming-for-complex-and-detailed-balanced-realizations.md)
+- [Complex Detailed Balance](complex-detailed-balance/README.md)
+- [Boros's existence theorem](exists-pos-steady-state-mem-class.md)
