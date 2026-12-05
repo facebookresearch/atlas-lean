@@ -215,7 +215,7 @@ example : logNormalMeasure 0 0 {x | siteSuccessProb x = 1} = 1 := by
 /-! ### The hierarchical model -/
 
 -- With no sites, any finite mixing law gives a model on `(ℝ, ν)` with `X = id`.
-example (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+example (ν : Measure ℝ) [IsFiniteMeasure ν] :
     IsSiteCountModel ν ν id (fun i : Fin 0 => i.elim0) where
   measurable_inverseFitness := measurable_id
   measurable_siteCount := fun i => i.elim0
@@ -340,6 +340,23 @@ example : essentialCalls thresholdRule (1 / 4) (Measure.dirac 2) (Measure.dirac 
   ext g
   fin_cases g <;> norm_num [essentialCalls, thresholdRule, genePValues, lowerTail_dirac_two_zero,
     lowerTail_dirac_one_zero]
+
+-- A p-value equal to the level is called: two sites and no reads give `1/4` in both replicates.
+example : essentialCalls thresholdRule (1 / 4) (Measure.dirac 2) (Measure.dirac 2) ![2] ![0]
+    ![0] = {0} := by
+  ext g
+  fin_cases g
+  norm_num [essentialCalls, thresholdRule, genePValues, lowerTail_dirac_two_zero]
+
+-- Each replicate's law goes with its own read totals: inverse fitness `4` with no reads gives `1/4`
+-- and inverse fitness `2` with one read gives `3/4`, so nothing is called at `1/2`; pairing each
+-- law with the other replicate's totals would give `7/16` and `1/2`, and a call.
+example : essentialCalls thresholdRule (1 / 2) (Measure.dirac 4) (Measure.dirac 2) ![1] ![0]
+    ![1] = ∅ := by
+  ext g
+  fin_cases g
+  norm_num [essentialCalls, thresholdRule, genePValues, lowerTail_dirac_four_zero,
+    lowerTail_dirac_two_one]
 
 -- A gene with one site at inverse fitness `2` has floor `1/2`, so it is never called at `0.05`.
 example (ν₂ : Measure ℝ) (n₁ n₂ : Fin 2 → ℕ) :
