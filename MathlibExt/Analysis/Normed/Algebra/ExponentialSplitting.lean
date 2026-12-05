@@ -89,10 +89,11 @@ Nielsen and Chuang state the theorem for Hermitian operators `A` and `B` and rea
 `lim (e^{iAt/n} e^{iBt/n})ⁿ = e^{i(A+B)t}`; that is the case `x = i t A`, `y = i t B` in the
 operators on their state space, which form a complex, hence real, Banach algebra.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 4.3;
-formalized by Axiomatic AI as `NormedSpace.tendsto_pow_exp_smul_mul_exp_smul` in
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, Theorem 4.3, in the numbering of Axiomatic AI's formalization
+`NormedSpace.tendsto_pow_exp_smul_mul_exp_smul` in
 `AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167; difficulty band small).
+`independent`, 2ccf167; difficulty band small), which cites the book by item and page (p. 207).
 -/
 theorem tendsto_pow_exp_smul_mul_exp_smul (x y : 𝔸) :
     Tendsto (fun n : ℕ => (exp ((n : ℝ)⁻¹ • x) * exp ((n : ℝ)⁻¹ • y)) ^ n) atTop
@@ -152,10 +153,11 @@ This is Nielsen & Chuang, *Quantum Computation and Quantum Information*, Exercis
 (4.103), which they state for Hermitian operators `A` and `B` and real `Δt`: with `x = i·A`,
 `y = i·B` it reads `e^{i(A+B)Δt} = e^{iAΔt} e^{iBΔt} + O(Δt²)`.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Exercise 4.49;
-formalized by Axiomatic AI as `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` in
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, equation (4.103) and Exercise 4.49, in the numbering of Axiomatic AI's
+formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul` in
 `AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167; difficulty band moderate).
+`independent`, 2ccf167; difficulty band moderate), which cites the book by item and page (p. 208).
 -/
 theorem isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul (x y : 𝔸) :
     (fun t : ℝ => exp (t • (x + y)) - exp (t • x) * exp (t • y)) =O[𝓝 0]
@@ -180,11 +182,11 @@ This is Nielsen & Chuang, *Quantum Computation and Quantum Information*, Exercis
 (4.104), which they state for Hermitian operators `A` and `B` and real `Δt`: with `x = i·A`,
 `y = i·B` it reads `e^{i(A+B)Δt} = e^{iAΔt/2} e^{iBΔt} e^{iAΔt/2} + O(Δt³)`.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Exercise 4.49;
-formalized by Axiomatic AI as
-`NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul` in
-`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167; difficulty band moderate).
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, equation (4.104) and Exercise 4.49, in the numbering of Axiomatic AI's
+formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul`
+in `AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
+`independent`, 2ccf167; difficulty band moderate), which cites the book by item and page (p. 208).
 -/
 theorem isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul
     (x y : 𝔸) :
@@ -207,11 +209,11 @@ This is Nielsen & Chuang, *Quantum Computation and Quantum Information*, Exercis
 `e^{(A+B)Δt} = e^{AΔt} e^{BΔt} e^{-½[A,B]Δt²} + O(Δt³)`, the case `x = A`, `y = B`. The exponent
 `t²•(-½•⁅x, y⁆)` of the third factor is `-½[x, y]Δt²`.
 
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Exercise 4.49;
-formalized by Axiomatic AI as
-`NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` in
+Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
+University Press, Exercise 4.49, equation (4.105), in the numbering of Axiomatic AI's
+formalization `NormedSpace.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie` in
 `AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167; difficulty band moderate).
+`independent`, 2ccf167; difficulty band moderate), which cites the book by item and page (p. 208).
 -/
 theorem isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie (x y : 𝔸) :
     (fun t : ℝ => exp (t • (x + y))
