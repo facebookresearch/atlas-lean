@@ -20,6 +20,16 @@ example (s : ℝ) (hs : 1 < s) : primeRatio {2} s ≤ primeRatio {2, 3} s :=
 example (h : ChebotarevDensity) : MetaMathlibExt.FrobeniusFillsImage.ChebotarevFrob :=
   chebotarevFrob_of_chebotarevDensity h
 
+-- Through the Frobenius form, the density form gives an arithmetic Frobenius element above a
+-- prime different from `2` (the predicate at `U = ⊤`, `S = {2}`, `g = 1`).
+example (h : ChebotarevDensity) : ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧
+    ∃ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal ∧
+      𝔭.under ℤ = Ideal.span {(p : ℤ)} ∧
+      ∃ σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ, IsArithFrobAt ℤ σ 𝔭 := by
+  obtain ⟨p, hp, hpS, 𝔭, h𝔭, hunder, σ, hσ, -⟩ :=
+    chebotarevFrob_of_chebotarevDensity h ⊤ (by simp) inferInstance {2} 1
+  exact ⟨p, hp, by simpa using hpS, 𝔭, h𝔭, hunder, σ, hσ⟩
+
 -- The empty set has upper density at most `0`.
 example : UpperDensityLE (∅ : Set ℕ) 0 := by
   intro η' hη'
