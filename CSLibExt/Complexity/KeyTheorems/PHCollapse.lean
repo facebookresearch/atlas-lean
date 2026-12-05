@@ -11,6 +11,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Classes
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.CookLevin.Precompute
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -22,7 +23,7 @@ Bounded existential and universal quantifiers preserve polynomial-time decidabil
 Source:
 S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009 (PH collapses to P if
 P = NP); L. J. Stockmeyer, "The polynomial-time hierarchy", Theoretical Computer Science 3
-(1977), 1-22.
+(1976), 1-22.
 -/
 
 @[expose] public section
@@ -32,88 +33,9 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity Turing Function TM2Program BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 private abbrev Bits := List Bool
-
-private def scan {Q : Type} (step : Q → Bool → Q × Bits) (finish : Q → Bits)
-    (q : Q) : Bits → Bits
-  | [] => finish q
-  | b :: x => (step q b).2 ++ scan step finish (step q b).1 x
-
-private theorem polyScan {Q : Type} [Finite Q]
-    (step : Q → Bool → Q × Bits) (finish : Q → Bits) (q₀ : Q) :
-    IsPolyTime (scan step finish q₀) := by
-  classical
-  let := Fintype.ofFinite Q
-  let prog : Q ⊕ Bool → TM2.Stmt (fun _ : Fin 3 => Bool) (Q ⊕ Bool) Bool
-    | .inl q =>
-      .peek 0 (fun _ o => o.isNone) <| .branch id
-        (emit 1 (finish q) (.inr false))
-        (.pop 0 (fun _ o => o.getD false) <| .branch id
-          (emit 1 (step q true).2 (.inl (step q true).1))
-          (emit 1 (step q false).2 (.inl (step q false).1)))
-    | .inr false => moveB 1 2 some id (.inr false) (.inr true)
-    | .inr true => .halt
-  let comp : Host.Comp := {
-    K := Fin 3, Γ := fun _ => Bool, L := Q ⊕ Bool, prog := prog,
-    ks := [0, 1, 2], ks_nodup := by decide, mem_ks := by decide }
-  let st (x r o : Bits) : Fin 3 → Bits := ![x, r, o]
-  have up0 (x r o l : Bits) : update (st x r o) 0 l = st l r o := by
-    funext k
-    fin_cases k <;> rfl
-  have up1 (x r o l : Bits) : update (st x r o) 1 l = st x l o := by
-    funext k
-    fin_cases k <;> rfl
-  have hr (x : Bits) (q : Q) (v : Bool) (r : Bits) :
-      Run prog (x.length + 1) ⟨some (.inl q), v, st x r []⟩
-        ⟨some (.inr false), true, st [] ((scan step finish q x).reverse ++ r) []⟩ := by
-    induction x generalizing q v r with
-    | nil =>
-      apply Run.single
-      simp [prog, TM2.stepAux, emit, stepAux_pushList, scan, up1, st]
-    | cons b x ih =>
-      have h := ih (step q b).1 b ((step q b).2.reverse ++ r)
-      simp only [scan, List.reverse_append, List.append_assoc]
-      refine Run.head ?_ h
-      cases b <;>
-        simp [TM2.step, prog, TM2.stepAux, emit, stepAux_pushList, up0, up1, st]
-  let B := Finset.univ.sup fun q : Q =>
-    max (finish q).length (max (step q true).2.length (step q false).2.length)
-  have bound (x : Bits) (q : Q) : (scan step finish q x).length ≤ (x.length + 1) * B := by
-    have h (q : Q) : max (finish q).length
-        (max (step q true).2.length (step q false).2.length) ≤ B :=
-      Finset.le_sup (f := fun q : Q =>
-        max (finish q).length (max (step q true).2.length (step q false).2.length))
-        (Finset.mem_univ q)
-    induction x generalizing q with
-    | nil => simpa [scan] using (le_max_left _ _).trans (h q)
-    | cons b x ih =>
-      have hb : (step q b).2.length ≤ B := by cases b <;> have := h q <;> omega
-      have hi := ih (step q b).1
-      simp only [scan, List.length_append, List.length_cons, Nat.succ_mul] at hi ⊢
-      omega
-  apply Host.isPolyTime_reduction (c := comp) (cX := 0) (cO := 2)
-    (gX := id) (start := .inl q₀) (done := .inr true) (Equiv.refl Bool) _
-    ((Polynomial.X + 1) * (Polynomial.C B + 1) + 1) rfl
-  intro x
-  let y := scan step finish q₀ x
-  have h₁ := hr x q₀ false []
-  simp only [List.append_nil] at h₁
-  obtain ⟨v, S, h₂, _, ho, _⟩ := moveB_run (M := prog)
-    (self := Sum.inr false) (next := .inr true) (a := (1 : Fin 3)) (b := 2)
-    (d := some) (g := id) rfl (by decide) y.reverse y.reverse [] true
-    (st [] y.reverse []) (by simp [st]) rfl rfl
-  have hi : update (fun _ : Fin 3 => ([] : Bits)) 0 x = st x [] [] := by
-    funext k
-    fin_cases k <;> rfl
-  refine ⟨v, S, ?_, ?_⟩
-  · change RunLe prog _ ⟨_, _, update _ 0 (x.map id)⟩ _
-    rw [List.map_id, hi]
-    apply (h₁.trans h₂).le
-    have := bound x q₀
-    simp [y, Nat.mul_add] at *
-    omega
-  · simpa [y, st, comp] using ho
 
 private theorem polyConst (y : Bits) : IsPolyTime (fun _ : Bits => y) := by
   let step (_ : Unit) (_ : Bool) : Unit × Bits := ((), [])
@@ -124,66 +46,6 @@ private theorem polyConst (y : Bits) : IsPolyTime (fun _ : Bits => y) := by
     | cons b x ih => simpa [scan, step] using ih
   rw [← he]
   exact polyScan _ _ _
-
-private theorem polyPair {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun x => (f x, g x)) :=
-  ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
-
-private theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {f : Bits → Bits} (hf : IsPolyTime f) {g : α → β}
-    (he : ∀ a, f (bitEncode a) = bitEncode (g a)) : IsPolyTime g := by
-  obtain ⟨m⟩ := Preimage.raw_computable hf
-  refine ⟨{ m with outputsFun := fun a => ?_ }⟩
-  have h := m.outputsFun (bitEncode a)
-  simp only [he] at h
-  exact h
-
-private def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × Bits
-  | none, b => (none, if right then [b] else [])
-  | some false, b => (if b then some true else none, [])
-  | some true, b => (some false, if left then [b] else [])
-
-private def field (left right : Bool) := scan (splitStep left right) (fun _ => []) (some false)
-
-private theorem polyField (left right : Bool) : IsPolyTime (field left right) :=
-  polyScan _ _ _
-
-private theorem field_delimit (left right : Bool) (p r : Bits) :
-    field left right (delimit p ++ r) = (if left then p else []) ++ (if right then r else []) := by
-  have tail : scan (splitStep left right) (fun _ => []) none r = if right then r else [] := by
-    induction r with
-    | nil => cases right <;> rfl
-    | cons b r ih => cases right <;> simp_all [scan, splitStep]
-  induction p with
-  | nil => simpa [field, delimit, scan, splitStep] using tail
-  | cons b p ih =>
-    cases left <;> simp_all [field, delimit, scan, splitStep]
-
-private theorem polyAppend {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
-    IsPolyTime (fun x => f x ++ g x) := by
-  apply (polyPair hf hg).comp (g := fun p : Bits × Bits => p.1 ++ p.2)
-  apply polyEncoded (polyField true true)
-  rintro ⟨x, y⟩
-  change field _ _ (delimit (bitEncode x) ++ bitEncode y) = bitEncode (x ++ y)
-  simp [field_delimit, DenseSAT.Converter.bitEncode_list, DenseSAT.Converter.encSnd]
-
-private theorem polyDelimit : IsPolyTime delimit := by
-  let step (_ : Unit) (b : Bool) : Unit × Bits := ((), [true, b])
-  have h : scan step (fun _ => [false]) () = delimit := by
-    funext x
-    induction x with
-    | nil => rfl
-    | cons b x ih => simp [scan, step, delimit, ih]
-  exact h ▸ polyScan step (fun _ => [false]) ()
-
-private def unframeBits := scan
-  (fun (payload b : Bool) => if payload then (false, [b]) else (b, [])) (fun _ => []) false
-
-private theorem unframeBits_encode (x : Bits) : unframeBits (bitEncode x) = x := by
-  rw [DenseSAT.Converter.bitEncode_list]
-  induction x with
-  | nil => rfl
-  | cons b x ih => simpa [unframeBits, DenseSAT.Converter.encSnd, scan] using ih
 
 private theorem polyFromRaw {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {f : Bits → β} (hf : IsPolyTime f) {g : α → β}
@@ -278,8 +140,8 @@ private theorem polyFrames (i : ℕ) :
 private theorem polyExtend (i : ℕ) : IsPolyTime (extend i) := by
   let a (s : Bits) := unframeBits (field true false s)
   let w (s : Bits) := unframeBits (field false true s)
-  have ha : IsPolyTime a := (polyField _ _).comp (polyScan _ _ _)
-  have hw : IsPolyTime w := (polyField _ _).comp (polyScan _ _ _)
+  have ha : IsPolyTime a := (polyField _ _).comp (polyBlocks _ _ _)
+  have hw : IsPolyTime w := (polyField _ _).comp (polyBlocks _ _ _)
   have hhist : IsPolyTime (fun s => ((history i (a s)).map delimit).flatten) :=
     ((ha.comp (polyField false true)).comp (polyField false true)).comp (polyFrames i)
   have hp : IsPolyTime (fun s => pack (boundWord (a s)) (inputWord (a s))
@@ -472,39 +334,6 @@ private theorem polySize (p : Polynomial ℕ) :
   obtain ⟨h⟩ := tm2ComputableInPolyTime_comp DenseSAT.DecodeBits.computable machine
   exact tm2ComputableInPolyTime_comp h DenseSAT.EncodeBits.computable
 
-private theorem field_length (left right : Bool) (s : Bits) :
-    (field left right s).length ≤ s.length := by
-  have h (q : Option Bool) : (scan (splitStep left right) (fun _ => []) q s).length ≤
-      s.length := by
-    induction s generalizing q with
-    | nil => rfl
-    | cons b s ih =>
-      have hb : ((splitStep left right) q b).2.length ≤ 1 := by
-        cases q with
-        | none => cases right <;> simp [splitStep]
-        | some q => cases q <;> cases left <;> simp [splitStep]
-      have hi := ih (splitStep left right q b).1
-      simp only [scan, List.length_append, List.length_cons]
-      omega
-  exact h _
-
-private def pairRead (s : Bits) : Bits × Bits :=
-  (unframeBits (field true false s), unframeBits (field false true s))
-
-private theorem pairRead_encode (q : Bits × Bits) : pairRead (bitEncode q) = q := by
-  rcases q with ⟨x, w⟩
-  change (unframeBits (field _ _ (delimit (bitEncode x) ++ bitEncode w)),
-    unframeBits (field _ _ (delimit (bitEncode x) ++ bitEncode w))) = _
-  simp [field_delimit, unframeBits_encode]
-
-private theorem polyPairRead : IsPolyTime pairRead :=
-  polyPair ((polyField _ _).comp (polyScan _ _ _)) ((polyField _ _).comp (polyScan _ _ _))
-
-private theorem polyBoolCombine (op : Bool → Bool → Bool) {f g : Bits × Bits → Bool}
-    (hf : IsPolyTime f) (hg : IsPolyTime g) : IsPolyTime (fun q => op (f q) (g q)) :=
-  polyFromRaw (IsPolyTime.combine op (polyPairRead.comp hf) (polyPairRead.comp hg))
-    (fun q => by simp only [Function.comp_apply, pairRead_encode])
-
 private abbrev lengthComp : Host.Comp where
   K := Bool
   Γ _ := Bool
@@ -577,15 +406,16 @@ private theorem polyBoundedExists (h : P = NP) (i : ℕ) {f : Bits → Bool}
       f (extend i (s, w)) = true)) := by
   classical
   let V (q : Bits × Bits) := decide (q.2.length ≤ (boundWord q.1).length) && f (extend i q)
-  have hV : IsPolyTime V := polyBoolCombine Bool.and
+  have hV : IsPolyTime V := polyCombinePair
     (polyBound.map_fst.comp polyLengthLe) ((polyExtend i).comp hf)
+  obtain ⟨q, hq⟩ := IsPolyTime.length_bound polyBound
   have hNP : (fun s => decide (∃ w, w.length ≤ (boundWord s).length ∧
       f (extend i (s, w)) = true)) ∈ NP := by
-    refine ⟨Polynomial.X, V, hV, fun s => ?_⟩
-    simp only [decide_eq_true_eq, Polynomial.eval_X, V, Bool.and_eq_true]
+    refine ⟨q, V, hV, fun s => ?_⟩
+    simp only [decide_eq_true_eq, V, Bool.and_eq_true]
     constructor
     · rintro ⟨w, hw, hfw⟩
-      exact ⟨w, hw.trans (field_length true false s), hw, hfw⟩
+      exact ⟨w, hw.trans (hq s), hw, hfw⟩
     · rintro ⟨w, -, hw, hfw⟩
       exact ⟨w, hw, hfw⟩
   rwa [← h] at hNP
@@ -646,7 +476,7 @@ private theorem polyQuantified (h : P = NP) (R : Bits × List Bits → Bool)
 
 private theorem polyFst {β : Type} [BitstringEncoding β] :
     IsPolyTime (fun q : Bits × β => q.1) := by
-  have hu : IsPolyTime unframeBits := polyScan _ _ _
+  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
   apply polyFromRaw ((polyField true false).comp hu)
   rintro ⟨x, y⟩
   change unframeBits (field _ _ (delimit (bitEncode x) ++ bitEncode y)) = x
@@ -687,7 +517,7 @@ natural numbers $k$, is equal to P.
 
 Source: S. Arora and B. Barak,
 Computational Complexity: A Modern Approach, 2009 (PH collapses to P if P = NP); L. J.
-Stockmeyer, "The polynomial-time hierarchy", Theoretical Computer Science 3 (1977), 1-22. -/
+Stockmeyer, "The polynomial-time hierarchy", Theoretical Computer Science 3 (1976), 1-22. -/
 public theorem ph_collapses :
     MetaMathlibExt.ComplexityTheory.P = MetaMathlibExt.ComplexityTheory.NP →
       PH = MetaMathlibExt.ComplexityTheory.P
