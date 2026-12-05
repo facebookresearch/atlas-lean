@@ -36,7 +36,8 @@ example {ι : Type*} [Fintype ι] (d : Matrix ι ι ℝ) (b μ u : ι → ℝ) (
     field d mlS (mlF b) (mlM μ) u i = (1 - u i) * ∑ j, d i j * b j * u j - μ i * u i :=
   rfl
 
--- Its patch fitness is `b_i (1 - x) / μ_i`, for every real `b`, `μ`, `x`.
+-- Its patch fitness is `b_i (1 - x) / μ_i`, with division by `0` read as `0`, for every real `b`,
+-- `μ`, `x`.
 example {ι : Type*} (b μ : ι → ℝ) (i : ι) (x : ℝ) :
     patchFitness mlS (mlF b) (mlM μ) i x = b i * (1 - x) / μ i := by
   simp only [patchFitness, mlS, mlF, mlM]
