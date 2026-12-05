@@ -23,10 +23,10 @@ vertices in `R` or two vertices in `V − R`, a subset `R ⊆ V`, and a positive
 QUESTION: is there a subtree of `G` that includes all the vertices of `R` and has at most `B`
 edges?
 
-This restricts `WantedExt.Complexity.NPComplete.SteinerTreeBipartiteWanted` (STEINER TREE IN
+This restricts `CSLibExt.Complexity.NPComplete.SteinerTreeBipartiteDefs` (STEINER TREE IN
 GRAPHS with unit weights on bipartite graphs) to the stronger restriction of Garey and Johnson's
 comment: every edge joins a vertex of `R` to a vertex of `V − R`. The instance type and the
-question `SteinerTree.SteinerTreeFeasible` of [ND12] (`SteinerTreeWanted`) are reused unchanged,
+question `SteinerTree.SteinerTreeFeasible` of [ND12] (`SteinerTreeDefs`) are reused unchanged,
 and `WellFormed` extends `SteinerTreeBipartite.WellFormed` (the [ND12] well-formedness, unit
 weights, a bipartite graph, `0 < n`, `0 < B`) with that condition; it makes `R`, `V − R` a
 bipartition, so the bipartite conjunct is implied but kept for the reuse.

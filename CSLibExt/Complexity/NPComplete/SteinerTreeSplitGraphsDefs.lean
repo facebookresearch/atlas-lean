@@ -24,7 +24,7 @@ INSTANCE: a connected split graph `G = (V, E)` (its vertex set partitions into a
 independent set), a terminal set `R ⊆ V`, and an integer `K`. QUESTION: is there a subtree of `G`
 containing every vertex of `R` with at most `K` edges?
 
-This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeWanted`) with unit edge
+This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeDefs`) with unit edge
 weights, restricted to split graphs. White, Farber and Pulleyblank establish its NP-completeness;
 Illuri, Renjith and Sadagopan (abstract) state the problem ("Given a connected graph G and a
 terminal set R ⊆ V(G), Steiner tree asks for a tree that includes all of R with at most r edges")
@@ -33,7 +33,7 @@ NP-complete". A split graph is a graph "which can be partitioned into a clique a
 set" (same abstract): `IsSplitGraph G`, with Mathlib's `SimpleGraph.IsClique` and
 `SimpleGraph.IsIndepSet`.
 
-The instance type and the question are those of `WantedExt.Complexity.NPComplete.SteinerTreeWanted`
+The instance type and the question are those of `CSLibExt.Complexity.NPComplete.SteinerTreeDefs`
 (`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
 and the bound `K`; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
 most `K` connects all terminals). The restriction is added to `WellFormed`: the parent's

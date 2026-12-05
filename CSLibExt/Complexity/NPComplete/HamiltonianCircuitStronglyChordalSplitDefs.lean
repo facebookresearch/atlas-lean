@@ -36,9 +36,9 @@ The instance, its well-formedness and the question are those of
 `CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction conjoins the two class predicates already used for this class by
-`StronglyChordalSplitHamiltonianPathWanted` (HAMILTONIAN PATH on the same class):
+`StronglyChordalSplitHamiltonianPathDefs` (HAMILTONIAN PATH on the same class):
 * the split-graph condition, as `HamiltonianCircuitSplitGraphs.WellFormed` of
-  `HamiltonianCircuitSplitGraphsWanted` (the HAMILTONIAN CIRCUIT instance conditions plus
+  `HamiltonianCircuitSplitGraphsDefs` (the HAMILTONIAN CIRCUIT instance conditions plus
   `DominatingSetSplitGraphs.IsSplitGraph`: a vertex set that is a clique, Mathlib's
   `SimpleGraph.IsClique`, whose complement is independent, `SimpleGraph.IsIndepSet`);
 * strong chordality, `StronglyChordalSplitHamiltonianPath.IsStronglyChordal` (Brandstädt, Le and

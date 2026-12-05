@@ -33,7 +33,7 @@ the non-isolated vertices with the side sizes checked arithmetically is a certif
 
 The instance, the simple-edge-list conditions and the crossing-edge count are those of MAXIMUM
 CUT (`CSLibExt.Complexity.NPComplete.MaxCutDefs`); the question adds `|A| = ⌊|V| / 2⌋` for the
-side `A = S`, the bisection condition of `MinBisectionWanted`. Planarity is the repository's
+side `A = S`, the bisection condition of `MinBisectionDefs`. Planarity is the repository's
 `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
 exactly for planar graphs) of `Cslib.Complexity.Karp.edgeGraph`.
 

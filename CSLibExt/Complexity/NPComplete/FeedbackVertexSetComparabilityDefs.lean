@@ -26,10 +26,10 @@ QUESTION: is there a set `V' ⊆ V` with `|V'| ≤ K` such that `G - V'` is a fo
 
 A comparability graph is a graph with a transitive orientation, i.e. the comparability graph of a
 partial order; this is `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs` (some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
 comparable under `r`). The instance, its well-formedness and the question are those of the
-undirected FEEDBACK VERTEX SET (`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`: a
+undirected FEEDBACK VERTEX SET (`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs`: a
 simple graph on `Fin n` given by an edge list and the bound `K`; the question asks for at most
 `K` vertices whose removal leaves an acyclic induced subgraph, Mathlib's
 `SimpleGraph.IsAcyclic`). The restriction adds that the graph is a comparability graph (ISGCI

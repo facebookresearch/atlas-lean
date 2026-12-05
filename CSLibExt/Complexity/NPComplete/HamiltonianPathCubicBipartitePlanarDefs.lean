@@ -29,7 +29,7 @@ not specified)?
 This is HAMILTONIAN PATH (Garey and Johnson [GT39]) restricted to planar cubic bipartite graphs;
 Munaro (2017) proves it NP-complete there, by a reduction from HAMILTONIAN CYCLE THROUGH A SPECIFIED
 EDGE on the same class. The instance type, the graph, the parent well-formedness condition and the
-question are those of `HamiltonianPathUndirectedWanted` (`HamiltonianPathUndirectedInstance`: vertex
+question are those of `HamiltonianPathUndirectedDefs` (`HamiltonianPathUndirectedInstance`: vertex
 count and edge list on `Fin n`; `Graph`; `HamiltonianPathUndirected.WellFormed`: `0 < n` and a
 simple edge list; `HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible`: a list of all
 vertices without repetition whose consecutive entries are adjacent), reused unchanged; `WellFormed`

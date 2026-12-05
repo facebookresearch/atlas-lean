@@ -27,9 +27,9 @@ QUESTION: is there a one-to-one function `f : V → {1, 2, …, |V|}` such that 
 in Díaz, Penrose, Petit and Serna.)
 
 This is the restriction of MINIMUM CUT LINEAR ARRANGEMENT ([GT44],
-`MinimumCutLinearArrangementWanted`) to grid graphs. The grid graph is given by its finite
-vertex set `V ⊆ ℤ²`, exactly as in `GridGraphHamiltonianCircuitWanted` and
-`DominatingSetGridGraphsWanted`, whose definitions are reused: the points are listed without
+`MinimumCutLinearArrangementDefs`) to grid graphs. The grid graph is given by its finite
+vertex set `V ⊆ ℤ²`, exactly as in `GridGraphHamiltonianCircuitDefs` and
+`DominatingSetGridGraphsDefs`, whose definitions are reused: the points are listed without
 repetition (`GridGraphHamiltonianCircuit.WellFormed`), an integer coordinate is a pair `(a, b)` of
 naturals standing for `a - b`, vertex `u` is the `u`-th point, and the edges are
 `GridGraphHamiltonianCircuit.gridEdges`, the pairs `u < v` whose points are adjacent in

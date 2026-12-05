@@ -23,7 +23,7 @@ QUESTION: is there an interval graph `G = (V, E)` with `E₁ ⊆ E ⊆ E₂`?
 
 `E₁` holds the edges that must be present and `E₂ - E₁` the optional ones. The sandwich graph
 `G` is a `SimpleGraph` `H` on the same vertices with `G₁ ≤ H ≤ G₂`. Interval graphs are
-`IsIntervalGraph` from `WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted`: closed
+`IsIntervalGraph` from `CSLibExt.Complexity.NPComplete.IntervalGraphCompletionDefs`: closed
 real intervals `[l v, r v]`, one per vertex, such that two distinct vertices are adjacent
 exactly when their intervals intersect.
 

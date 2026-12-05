@@ -30,7 +30,7 @@ its attribution. The problem restricts [GT20] INDEPENDENT SET to intersection gr
 squares.
 
 Centers are given in the rational encoding `RatCode` of
-`WantedExt.Complexity.NPComplete.PlanarKMeansWanted` (the positive and negative parts of the
+`CSLibExt.Complexity.NPComplete.PlanarKMeansDefs` (the positive and negative parts of the
 numerator, and the denominator, which must be positive), with value `RatCode.val`. Two closed
 axis-parallel squares of side `1` with centers `p` and `q` intersect exactly when
 `|p.x - q.x| ≤ 1` and `|p.y - q.y| ≤ 1`, i.e. when the `ℓ∞` distance of the centers is at most

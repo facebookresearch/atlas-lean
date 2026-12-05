@@ -22,11 +22,11 @@ can import them.
 INSTANCE: a dually chordal graph `G = (V, E)` and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to dually
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to dually
 chordal graphs: the instance type, graph, well-formedness and question are those of that
 module, and the restriction is added to well-formedness. The class is ISGCI's `gc_185`, with the
 predicate `IndependentSetDuallyChordal.DuallyChordal` from
-`WantedExt.Complexity.NPComplete.IndependentSetDuallyChordalWanted` (the existence of a maximum
+`CSLibExt.Complexity.NPComplete.IndependentSetDuallyChordalDefs` (the existence of a maximum
 neighbourhood ordering, ISGCI's definition: "A vertex `u` in `N[v]` is a maximum neighbour of
 `v` if for all `w` in `N[v]`: `N[w] ⊆ N[u]`. A vertex ordering `v_1 … v_n` is a maximum
 neighbourhood ordering if for each `i < n` `v_i` has a maximum neighbour in `G_i`. A graph is

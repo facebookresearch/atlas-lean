@@ -22,7 +22,7 @@ INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`, a su
 positive integer `K`. QUESTION: is there a subtree of `G` that includes all the vertices of `R`
 and has at most `K` edges?
 
-This is STEINER TREE IN GRAPHS (`WantedExt.Complexity.NPComplete.SteinerTreeWanted`, [ND12]) with
+This is STEINER TREE IN GRAPHS (`CSLibExt.Complexity.NPComplete.SteinerTreeDefs`, [ND12]) with
 unit edge weights, restricted to the class that Johnson's 1985 table calls "K3,3-free" and de
 Figueiredo et al. call K3,3-FREE*: "the class of graphs that contain no subgraphs homeomorphic to
 K3,3; in other words, the class of graphs that do not contain K3,3 as a topological minor". The
@@ -32,7 +32,7 @@ endpoints). The instance, the parent well-formedness condition (simple weighted 
 weights, distinct terminals in range) and the question (a sublist of edges of total weight at most
 `K` connecting all terminals, which with unit weights is a subtree with at most `K` edges) are that
 module's; unit weights, at least one vertex (a tree is nonempty, so the empty graph has no subtree),
-`K > 0` and the restriction are added to `WellFormed`, as in `SteinerTreeBipartiteWanted`. Every
+`K > 0` and the restriction are added to `WellFormed`, as in `SteinerTreeBipartiteDefs`. Every
 planar graph is K3,3-free (Kuratowski), so the class contains the planar graphs on which [ND12]
 records the unit-weight problem NP-complete; de Figueiredo et al. derive the K3,3-free entries from
 the planar ones in this way.

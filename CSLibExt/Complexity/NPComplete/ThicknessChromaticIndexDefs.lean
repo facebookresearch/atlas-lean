@@ -23,7 +23,7 @@ Fix `k`. INSTANCE: a graph `G = (V, E)` of thickness at most `k` and a positive 
 QUESTION: is the chromatic index of `G` at most `K`, i.e., can `E` be partitioned into at most
 `K` sets none of which contains two edges with a common endpoint?
 
-This is CHROMATIC INDEX ([OPEN5], `EdgeColoringWanted`) restricted to graphs of thickness at most
+This is CHROMATIC INDEX ([OPEN5], `EdgeColoringDefs`) restricted to graphs of thickness at most
 `k`. Holyer (1981) proves that deciding whether a cubic graph has chromatic index `3` is
 NP-complete. A graph of maximum degree `3` has thickness at most `2`: by Vizing's theorem its
 edges have a proper coloring with `4` colors, and the union of two color classes has maximum
@@ -34,13 +34,13 @@ which is the theorem below (one decision problem per `k`). Johnson's Table 1 rec
 thickness-`k` entry (`k` fixed) as NP-complete, citing Holyer. Thickness `1` (planar graphs) is
 not claimed.
 
-The instance, its simple-edge-list conditions and the question are those of `EdgeColoringWanted`
+The instance, its simple-edge-list conditions and the question are those of `EdgeColoringDefs`
 (`EdgeColoring.EdgeColoringInstance`: vertex count, edge list, `K`;
 `EdgeColoring.EdgeColoringFeasible`: a color below `K` for every edge, different on any two edges
 that share an endpoint). [OPEN5]'s positive `K` is added to `WellFormed`.
 
 Thickness: a graph has thickness at most `k` when its edges can be partitioned into `k` classes
-each spanning a planar subgraph on all the vertices. This is the question of `GraphThicknessWanted`
+each spanning a planar subgraph on all the vertices. This is the question of `GraphThicknessDefs`
 (GRAPH THICKNESS, Mansfield 1983) for the bound `k`, reused unchanged as
 `GraphThickness.GraphThicknessFeasible (n, E, k)`: a map `f` from the edges to `Fin k` whose classes
 `GraphThickness.edgeClass` each give a graph satisfying the shared planarity predicate

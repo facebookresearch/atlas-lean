@@ -25,7 +25,7 @@ endpoints are not specified)?
 This is HAMILTONIAN PATH on the ISGCI class `gc_1100` (cubic: "every vertex in `G` has degree
 `3`"). The instance, its well-formedness (a simple graph on `Fin n`, `n ≥ 1`, given by an edge list)
 and the question (a list of all vertices, each once, consecutive vertices adjacent) are those of
-`WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted` ([GT39]). The restriction adds
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` ([GT39]). The restriction adds
 Mathlib's `SimpleGraph.IsRegularOfDegree 3`.
 
 Garey and Johnson record HAMILTONIAN PATH as NP-complete for planar, cubic, 3-connected graphs

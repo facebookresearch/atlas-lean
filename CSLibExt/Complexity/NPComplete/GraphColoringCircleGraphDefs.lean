@@ -25,14 +25,14 @@ one per vertex, two vertices adjacent when their chords intersect), and a positi
 QUESTION: is `G` `K`-colorable, i.e., is there a function `f : V → {1, 2, ..., K}` such that
 `f(u) ≠ f(v)` whenever `{u, v} ∈ E`?
 
-This is GRAPH K-COLORABILITY ([GT4], `GraphColoringWanted`) restricted to circle graphs, with
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringDefs`) restricted to circle graphs, with
 `K` part of the input. Garey, Johnson, Miller and Papadimitriou prove that the circle graph
 coloring problem is NP-complete, and Garey and Johnson record the result for arbitrary `K`. The
 problems with `K` fixed are different problems and are not stated here.
 
 The chord model and the circle graph are those of
-`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`, also used by
-`PartitionIntoCliquesCircleGraphWanted`: a chord is given by its two endpoints, natural numbers
+`CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs`, also used by
+`PartitionIntoCliquesCircleGraphDefs`: a chord is given by its two endpoints, natural numbers
 `a < b` naming points in clockwise order on the circle; the endpoints of all chords are
 distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their endpoints
 interleave (`a < c < b < d`, symmetrized by `SimpleGraph.fromRel`), which for distinct endpoints

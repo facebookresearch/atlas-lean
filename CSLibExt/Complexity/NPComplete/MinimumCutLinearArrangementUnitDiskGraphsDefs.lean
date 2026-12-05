@@ -35,14 +35,14 @@ polynomial area, so the resulting points have integer coordinates of polynomial 
 problem stays NP-hard with the points in the instance. A layout is a certificate, so the
 problem is in NP.
 
-The points have rational coordinates in the encoding of `PlanarKMeansWanted` (`RatCode`), and
+The points have rational coordinates in the encoding of `PlanarKMeansDefs` (`RatCode`), and
 the graph of the model is the repository's `UnitDiskDominatingSet.unitDiskGraph` (distinct
-points at Euclidean distance at most `1` are adjacent), as in `MaxCutUnitDiskGraphsWanted`. The
+points at Euclidean distance at most `1` are adjacent), as in `MaxCutUnitDiskGraphsDefs`. The
 instance lists the points, the edges of `G`, and `K`: well-formedness requires positive
 denominators, distinct centers, a well-formed MINIMUM CUT LINEAR ARRANGEMENT instance on the
 vertices `0, ..., |P| - 1` (a simple edge list and `0 < K`), and that this edge list is exactly
 the unit disk graph of the points. The question is that of
-`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementWanted` on `(|P|, E, K)`, reused
+`CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementDefs` on `(|P|, E, K)`, reused
 unchanged.
 
 Encoding: the instance is decoded from a bitstring with the repository's

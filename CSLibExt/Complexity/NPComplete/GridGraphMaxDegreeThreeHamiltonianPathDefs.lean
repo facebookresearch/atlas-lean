@@ -28,11 +28,11 @@ endpoints are not specified)?
 This is HAMILTONIAN PATH on the ISGCI class `gc_1114` (grid graph ∩ maximum degree 3). A grid graph
 is a finite node-induced subgraph of the infinite grid (Itai, Papadimitriou and
 Szwarcfiter). The instance, its well-formedness and the grid graph are those of
-`WantedExt.Complexity.NPComplete.GridGraphHamiltonianCircuitWanted`: the listed points of `ℤ²`,
+`CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs`: the listed points of `ℤ²`,
 pairwise distinct, and `GridGraphHamiltonianCircuit.toHamiltonianInstance`, the graph on the
 points whose edges join points at distance `1` (adjacency in MathlibExt's
 `StatMech.Lattice.hypercubicLattice 2`). The question is HAMILTONIAN PATH
-(`HamiltonianPathUndirectedWanted`, [GT39]) on that graph: its `WellFormed` (at least one
+(`HamiltonianPathUndirectedDefs`, [GT39]) on that graph: its `WellFormed` (at least one
 vertex; the grid edge list is always simple) and `HamiltonianPathUndirectedFeasible` are reused
 unchanged.
 The degree bound is added to well-formedness with Mathlib's `SimpleGraph.degree`.

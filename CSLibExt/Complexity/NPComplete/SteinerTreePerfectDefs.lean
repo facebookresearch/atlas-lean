@@ -21,10 +21,10 @@ use, moved here so that their proofs can import them.
 INSTANCE: a perfect graph `G = (V, E)`, a set `R ⊆ V` of terminals and a positive integer `K`.
 QUESTION: is there a subtree of `G` containing every vertex of `R` and having at most `K` edges?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with unit edge weights, restricted to
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with unit edge weights, restricted to
 perfect graphs. Johnson's 1985 table and its 2022 revision by de Figueiredo, de Melo, Sasaki and
 Silva list the entry as NP-complete, citing Garey and Johnson. Müller and Brandstädt prove the
-unweighted problem NP-complete for chordal bipartite graphs (`SteinerTreeChordalBipartiteWanted`,
+unweighted problem NP-complete for chordal bipartite graphs (`SteinerTreeChordalBipartiteDefs`,
 with the number of vertices of the tree as the bound; a tree with at most `K + 1` vertices has at
 most `K` edges, so the two bounds are interchangeable). Bipartite graphs are perfect (an induced
 subgraph with an edge has chromatic number and clique number 2, one without edges has both equal to
@@ -40,15 +40,15 @@ isolated terminal makes the instance a no-instance unless it is the only termina
 
 The instance (vertex count, weighted edge list, terminals, budget), the parent's
 well-formedness and the question (a sub-list of the edges of total weight at most `K` connecting
-all terminals; a minimal such edge set is a tree) are those of `SteinerTreeWanted`, as in
-`SteinerTreeSplitGraphsWanted`; the restriction adds to `WellFormed` that every edge has weight
+all terminals; a minimal such edge set is a tree) are those of `SteinerTreeDefs`, as in
+`SteinerTreeSplitGraphsDefs`; the restriction adds to `WellFormed` that every edge has weight
 `1`, that the graph `SteinerTree.Graph i i.2.1` is perfect, and `0 < K` (Garey and Johnson's
 "positive integer").
 
 A graph is perfect when every induced subgraph has chromatic number equal to its clique number;
 this is MathlibExt's `MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.IsPerfect` (every
 induced subgraph `G.induce s`, `s : Set V`, has `chromaticNumber = cliqueNum`), as in
-`FeedbackVertexSetPerfectWanted`.
+`FeedbackVertexSetPerfectDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

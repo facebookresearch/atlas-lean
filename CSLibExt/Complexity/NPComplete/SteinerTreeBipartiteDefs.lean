@@ -23,16 +23,16 @@ INSTANCE: a bipartite graph `G = (V, E)`, a subset `R ⊆ V` of terminals, and a
 QUESTION: is there a subtree of `G` that includes all the vertices of `R` and has at most `K`
 edges?
 
-This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeWanted`) with all edge
+This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeDefs`) with all edge
 weights equal, restricted to bipartite graphs. The comment to [ND12] reads: "Remains
 NP-complete if all edge weights are equal, even if G is a bipartite graph having no edges joining
 two vertices in R or two vertices in V−R [Berlekamp, 1976]", a private communication that was
 not available. Müller and Brandstädt prove NP-completeness for the subclass of chordal bipartite
-graphs (title result; `SteinerTreeChordalBipartiteWanted`), which implies the bipartite case.
+graphs (title result; `SteinerTreeChordalBipartiteDefs`), which implies the bipartite case.
 de Figueiredo, de Melo, Sasaki and Silva (Table 1, row BIPARTITE, column ST TREE) list the
 problem as NP-complete, citing Garey and Johnson.
 
-The instance type and the question are those of `WantedExt.Complexity.NPComplete.SteinerTreeWanted`
+The instance type and the question are those of `CSLibExt.Complexity.NPComplete.SteinerTreeDefs`
 (`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
 and the bound `K`; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
 most `K` connects all terminals). The restriction is added to `WellFormed`: the parent's

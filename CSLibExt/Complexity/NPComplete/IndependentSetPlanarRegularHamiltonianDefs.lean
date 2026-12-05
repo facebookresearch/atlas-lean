@@ -31,7 +31,7 @@ decision problem for each `k`. The instance type (vertex count `n`, edge list, b
 graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least
 `K` vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
 INDEPENDENT SET statement on `main`,
-`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
+`CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs`,
 whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
 `WellFormed` here asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance
 class), and the class: planar, the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a

@@ -27,7 +27,7 @@ QUESTION: does `G` have pathwidth at most `K`, i.e. is there a path decompositio
 sequence of bags covering every vertex and edge, the bags containing any one vertex consecutive)
 with every bag of size at most `K + 1`?
 
-This is PATHWIDTH (`PathwidthChordalGraphsWanted`, which states it for chordal graphs) restricted
+This is PATHWIDTH (`PathwidthChordalGraphsDefs`, which states it for chordal graphs) restricted
 to bipartite distance-hereditary graphs. The instance type (vertex count, edge list, bound), the
 graph (`edgeGraph`), path decompositions (`IsPathDecomposition`) and the question
 (`PathwidthChordalGraphsFeasible`, some path decomposition with all bags of size at most `K + 1`)

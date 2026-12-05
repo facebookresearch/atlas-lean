@@ -26,10 +26,10 @@ endpoints are not specified)?
 A bipartite graph `B = (X, Y, E)` is star convex (ISGCI class `gc_1151`) if there is a tree `T`
 on `X` that is a star such that, for every `y ∈ Y`, the neighbourhood of `y` induces a subtree of
 `T`. The class predicate is `FeedbackVertexSetStarConvex.IsStarConvex`
-(`FeedbackVertexSetStarConvexWanted`, which explains its reading of the definition). The instance
+(`FeedbackVertexSetStarConvexDefs`, which explains its reading of the definition). The instance
 type, the graph, the well-formedness (a simple graph on `Fin n`, `n ≥ 1`, given by an edge list)
 and the question (a list of all vertices, each once, consecutive vertices adjacent) are those of
-HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedWanted`); this module adds the class
+HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedDefs`); this module adds the class
 restriction to well-formedness.
 
 Chen, Lei, Liu, Tang, Wang and Xu prove seven problems, Hamiltonian cycle and Hamiltonian path

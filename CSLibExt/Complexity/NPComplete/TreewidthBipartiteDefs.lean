@@ -21,7 +21,7 @@ use, moved here so that their proofs can import them.
 INSTANCE: a bipartite graph `G = (V, E)` and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to bipartite
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to bipartite
 graphs: the instance type, graph, well-formedness and question are those of that module, and
 the restriction is added to well-formedness. ISGCI (class `gc_69`): "A graph is bipartite if its
 vertex set can be partitioned into 2 independent sets." The restriction is Mathlib's

@@ -31,7 +31,7 @@ Lai and Wei (1993, abstract): "The Edge Hamiltonian Path Problem for general gra
 Bertossi to be NP-complete. [...] We show that the problem remains NP-complete even if
 restricted to bipartite graphs." The edge Hamiltonian path problem asks for an ordering of the
 edges of `H` in which consecutive edges share an endpoint, which is a Hamiltonian path of `L(H)`
-(`WantedExt.Complexity.NPComplete.LineGraphHamiltonianPathWanted` states Bertossi's general
+(`CSLibExt.Complexity.NPComplete.LineGraphHamiltonianPathDefs` states Bertossi's general
 case with the root graph as the instance). The ISGCI database lists HAMILTONIAN PATH as
 NP-complete on the class "line graphs of bipartite graphs" (gc_251), citing Lai and Wei. Here
 the instance is the line graph itself, as in the ISGCI class: the instance class is the set of
@@ -40,7 +40,7 @@ time (P. G. H. Lehot, Journal of the ACM 21 (1974), 569-575), so the two formula
 polynomially equivalent.
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted` ([GT39]: a simple graph on
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` ([GT39]: a simple graph on
 `Fin n`, `n > 0`, given by an edge list; a Hamiltonian path is an ordering of all vertices in
 which consecutive vertices are adjacent). The restriction adds that the graph is isomorphic to
 Mathlib's `SimpleGraph.lineGraph` of a graph `H` on some `Fin k` with `H.IsBipartite`

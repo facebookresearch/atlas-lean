@@ -26,7 +26,7 @@ QUESTION: does `G` contain a clique of size `K` or more, i.e. a subset `V' ⊆ V
 This is CLIQUE ([GT19]) restricted to claw-free graphs. Johnson's 1985 table lists this entry as
 apparently open; the 2022 revision of the table by de Figueiredo, de Melo, Sasaki and Silva lists
 it as NP-complete, citing Poljak. Poljak's construction proves INDEPENDENT SET NP-complete on
-triangle-free graphs (`TriangleFreeIndependentSetWanted`): replacing every edge of a graph with
+triangle-free graphs (`TriangleFreeIndependentSetDefs`): replacing every edge of a graph with
 `m` edges by a path of three edges yields a triangle-free graph whose independence number is
 larger by exactly `m`. The complement of a triangle-free graph has no independent set of more
 than 2 vertices, so it is claw-free (a claw has 3 pairwise non-adjacent vertices), and its

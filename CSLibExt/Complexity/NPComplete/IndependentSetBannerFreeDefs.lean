@@ -31,7 +31,7 @@ with the pendant vertex `4` at `2`. The instance type (vertex count `n`, edge li
 the graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at
 least `K` vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the
 edge-list INDEPENDENT SET statement on `main`,
-`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
+`CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs`, whose triangle-free
 restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
 asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class:
 "`P`-free" means no induced subgraph isomorphic to `P`, Mathlib's `SimpleGraph.IsIndContained`

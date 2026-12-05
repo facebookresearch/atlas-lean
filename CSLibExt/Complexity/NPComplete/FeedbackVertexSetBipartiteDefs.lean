@@ -24,7 +24,7 @@ QUESTION: is there a set `V' ⊆ V` with `|V'| ≤ K` such that `G - V'` is a fo
 `V'` meets every cycle of `G`?
 
 The instance, its well-formedness and the question are those of the undirected
-`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted` (a simple graph on `Fin n` given by an
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs` (a simple graph on `Fin n` given by an
 edge list, and the bound `K`; the question asks for at most `K` vertices whose removal leaves an
 acyclic induced subgraph). The restriction adds that the graph is bipartite, as Mathlib's
 `SimpleGraph.IsBipartite` (`Colorable 2`). Brandstädt, Brito, Klein, Nogueira and Protti (2013)

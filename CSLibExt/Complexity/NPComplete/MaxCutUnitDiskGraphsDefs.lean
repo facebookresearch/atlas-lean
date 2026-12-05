@@ -25,7 +25,7 @@ a positive integer `K`. QUESTION: is there a partition of the vertices into two 
 least `K` edges between them? Díaz and Kamiński prove MAX-CUT NP-hard on unit disk graphs;
 membership in NP is immediate (the partition is the certificate).
 
-Points have rational coordinates in the encoding of `PlanarKMeansWanted` (`RatCode`), and the
+Points have rational coordinates in the encoding of `PlanarKMeansDefs` (`RatCode`), and the
 graph of the model is the repository's `UnitDiskDominatingSet.unitDiskGraph` (distinct points at
 Euclidean distance at most `1` are adjacent). The instance lists the points, the edges of `G`,
 and `K`: well-formedness requires positive denominators, distinct centers ("the centers of disks

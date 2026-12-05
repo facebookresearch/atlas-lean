@@ -23,14 +23,14 @@ INSTANCE: a finite simple undirected graph `G = (V, E)` in which every vertex ha
 QUESTION: does `G` have a Hamiltonian path, that is, a simple path through every vertex
 (endpoints not specified)?
 
-This is HAMILTONIAN PATH (`HamiltonianPathUndirectedWanted`, Garey and Johnson [GT39]) restricted
+This is HAMILTONIAN PATH (`HamiltonianPathUndirectedDefs`, Garey and Johnson [GT39]) restricted
 to 4-regular graphs. Picouleau proves that for every fixed `k ≥ 3` deciding whether a `k`-regular
 graph has a Hamiltonian cycle, or a Hamiltonian path, is NP-complete (and, for planar graphs,
 NP-complete for `k = 4` and `k = 5`); `k = 4` is this problem. 4-regularity is Mathlib's
 `SimpleGraph.IsRegularOfDegree 4` (every vertex has degree 4), as in
 `PlanarFourRegularThreeColorabilityWanted`.
 
-The instance, the graph and the question are those of `HamiltonianPathUndirectedWanted`, reused
+The instance, the graph and the question are those of `HamiltonianPathUndirectedDefs`, reused
 unchanged: vertex count and edge list on `Fin n`, with `HamiltonianPathUndirected.WellFormed`
 (at least one vertex, simple edge list), `HamiltonianPathUndirected.Graph` and
 `HamiltonianPathUndirectedFeasible` (a duplicate-free list of all vertices whose consecutive

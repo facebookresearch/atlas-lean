@@ -24,7 +24,7 @@ family of paths in an undirected tree.
 QUESTION: does `G` contain a Hamiltonian path, i.e. a simple path that goes through every vertex
 (endpoints not specified)?
 
-This is the restriction of HAMILTONIAN PATH (`HamiltonianPathUndirectedWanted`) to undirected
+This is the restriction of HAMILTONIAN PATH (`HamiltonianPathUndirectedDefs`) to undirected
 path graphs. The instance type and the question are the parent's
 (`HamiltonianPathUndirected.HamiltonianPathUndirectedInstance`: vertex count and edge list;
 `HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible`: a list of all vertices without

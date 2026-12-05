@@ -37,7 +37,7 @@ The instance, its well-formedness (simple edge list, `0 < K ≤ |V|`) and the qu
 blocks are cliques, Mathlib's `SimpleGraph.IsClique`).
 
 Thickness: a graph has thickness at most `k` when its edges can be partitioned into `k` classes
-each spanning a planar subgraph on all the vertices. This is the question of `GraphThicknessWanted`
+each spanning a planar subgraph on all the vertices. This is the question of `GraphThicknessDefs`
 (GRAPH THICKNESS, Mansfield 1983) for the bound `k`, reused unchanged as
 `GraphThickness.GraphThicknessFeasible (n, E, k)`: a map `f` from the edges to `Fin k` whose classes
 `GraphThickness.edgeClass` each give a graph satisfying the shared planarity predicate

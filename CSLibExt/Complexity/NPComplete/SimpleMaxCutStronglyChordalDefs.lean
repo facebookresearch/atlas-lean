@@ -31,12 +31,12 @@ graphs: interval graphs are directed path graphs, which are strongly chordal (bo
 are stated in Johnson's column).
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
 (`MaxCutDefs`, whose question counts edges), reused as in
-`SimpleMaxCutUndirectedPathGraphsWanted`; the restriction adds to `WellFormed` that
+`SimpleMaxCutUndirectedPathGraphsDefs`; the restriction adds to `WellFormed` that
 `Cslib.Complexity.Karp.edgeGraph` is strongly chordal, and `0 < K`.
 
 "Strongly chordal" is the repository's predicate
 `StronglyChordalSplitHamiltonianPath.IsStronglyChordal` (also used by
-`HamiltonianCircuitStronglyChordalWanted`): no induced cycle of length at least `4` (chordal),
+`HamiltonianCircuitStronglyChordalDefs`): no induced cycle of length at least `4` (chordal),
 and every cycle of even length at least `6` has an odd chord.
 
 Membership in NP: a cut is a polynomial certificate, and strongly chordal graphs are recognized

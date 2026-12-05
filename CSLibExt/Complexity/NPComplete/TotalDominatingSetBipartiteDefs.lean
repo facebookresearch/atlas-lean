@@ -31,13 +31,13 @@ has a total dominating set of size at most `k`. We prove that Total Dominating S
 NP-complete on (i) 2-degenerate planar perfect elimination bipartite graphs of maximum degree
 three". Those graphs are bipartite, so their result gives NP-hardness on bipartite graphs.
 
-This is the restriction of TOTAL DOMINATING SET (`TotalDominatingSetWanted`) to bipartite graphs.
+This is the restriction of TOTAL DOMINATING SET (`TotalDominatingSetDefs`) to bipartite graphs.
 The instance type, the graph, the well-formedness (a simple edge list on `Fin n`) and the question
 are the parent's (`TotalDominatingSet.TotalDominatingSetInstance`, `TotalDominatingSet.Graph`,
 `TotalDominatingSet.WellFormed`, `TotalDominatingSet.TotalDominatingSetFeasible`); `WellFormed` adds
 the bound `0 < K ≤ |V|` of Shalu and Kirubakaran, no isolated vertex (every vertex has a neighbor; a
 graph with an isolated vertex has no total dominating set;
-`TotalDominatingSetUndirectedPathGraphsWanted` adds the same condition), and the class: Mathlib's
+`TotalDominatingSetUndirectedPathGraphsDefs` adds the same condition), and the class: Mathlib's
 `SimpleGraph.IsBipartite` (a proper 2-coloring exists). Without isolated vertices `n ≤ 2|E|`, so the
 binary vertex count does not make the encoding succinct. Membership in NP takes `D` as the
 certificate; bipartiteness is checked in polynomial time.

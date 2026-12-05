@@ -27,7 +27,7 @@ QUESTION: is the cutwidth of `G` at most `K`, i.e. is there a one-to-one functio
 `|{{u, v} ∈ E : f(u) ≤ i < f(v)}| ≤ K`?
 
 This is the restriction of MINIMUM CUT LINEAR ARRANGEMENT ([GT44],
-`MinimumCutLinearArrangementWanted`) to split graphs. The instance type and the question are the
+`MinimumCutLinearArrangementDefs`) to split graphs. The instance type and the question are the
 parent's (`MinimumCutLinearArrangement.MinimumCutLinearArrangementInstance`,
 `MinimumCutLinearArrangement.MinimumCutLinearArrangementFeasible`), and `WellFormed` is the
 parent's (a simple edge list on `0, ..., n - 1` and `0 < K`) plus the restriction. Split graphs

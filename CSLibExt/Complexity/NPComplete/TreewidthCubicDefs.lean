@@ -21,7 +21,7 @@ moved here so that their proofs can import them.
 INSTANCE: a cubic graph `G = (V, E)` (every vertex has degree exactly 3) and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to cubic
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to cubic
 graphs: the instance type, graph, well-formedness and question are those of that module, and
 the restriction `SimpleGraph.IsRegularOfDegree 3` (Mathlib) is added to well-formedness.
 Bodlaender et al. define "a graph `G` is `d`-regular if each vertex has degree `d`" and "`G` is

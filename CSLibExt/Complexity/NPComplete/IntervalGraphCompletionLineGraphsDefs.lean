@@ -24,7 +24,7 @@ QUESTION: is there a superset `E'` containing `E` such that `|E' - E| ≤ K` and
 `G' = (V, E')` is an interval graph?
 
 This is the restriction of [GT35] INTERVAL GRAPH COMPLETION
-(`WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted`) recorded in Garey and
+(`CSLibExt.Complexity.NPComplete.IntervalGraphCompletionDefs`) recorded in Garey and
 Johnson's comment. The instance, its well-formedness and the question are those of the parent:
 a simple graph on `Fin n` given by an edge list, the bound `K`, and an interval supergraph `H`
 of `G` on the same vertices with at most `K` edges not in `G`. As in the parent, `K` is

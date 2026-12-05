@@ -28,11 +28,11 @@ cut); a bisection is a partition into two parts of the same cardinality. The ISG
 used here also admits odd `|V|`, with parts of sizes `⌊|V| / 2⌋` and `⌈|V| / 2⌉`.
 
 The instance and its well-formedness are those of MAX CUT on unit disk graphs
-(`WantedExt.Complexity.NPComplete.MaxCutUnitDiskGraphsWanted`, the same paper), reused
+(`CSLibExt.Complexity.NPComplete.MaxCutUnitDiskGraphsDefs`, the same paper), reused
 unchanged: distinct disk centers with rational coordinates, the edge list of the graph, which
 must be exactly the unit disk graph of the centers, and `0 < K`. The question is the bisection
 question `MaxBisectionPlanar.MaxBisectionFeasible`
-(`WantedExt.Complexity.NPComplete.MaxBisectionPlanarWanted`) on the MAXIMUM CUT instance
+(`CSLibExt.Complexity.NPComplete.MaxBisectionPlanarDefs`) on the MAXIMUM CUT instance
 `(|P|, E, K)` of the graph.
 
 Encoding: the instance is decoded from a bitstring with the repository's

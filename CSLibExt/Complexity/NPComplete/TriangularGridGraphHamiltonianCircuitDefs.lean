@@ -37,7 +37,7 @@ and two vertices of the tiling are joined by a side of a triangle exactly when t
 `(Δa, Δb)` is one of `(±1, 0)`, `(0, ±1)`, `±(1, -1)`.
 
 The instance lists the vertices of `V`, without repetition, in the encoding of the merged
-`GridGraphHamiltonianCircuitWanted`, whose instance type, `site` and well-formedness
+`GridGraphHamiltonianCircuitDefs`, whose instance type, `site` and well-formedness
 `GridGraphHamiltonianCircuit.WellFormed` (pairwise distinct sites) are reused:
 an integer coordinate is a pair `(a, b)` of naturals standing for `a - b`, and `site` gives the
 point of `ℤ²`, here read as the pair `(a, b)` above. Vertex `u` is the `u`-th listed vertex, and

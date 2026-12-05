@@ -28,7 +28,7 @@ not specified)?
 This is HAMILTONIAN PATH (Garey and Johnson [GT39]) restricted to 4-regular planar graphs; Picouleau
 (1994) proves it NP-complete for planar `k`-regular graphs with `k = 4` and `k = 5`. The instance
 type, the graph, the parent well-formedness condition and the question are those of
-`HamiltonianPathUndirectedWanted` (`HamiltonianPathUndirectedInstance`: vertex count and edge list
+`HamiltonianPathUndirectedDefs` (`HamiltonianPathUndirectedInstance`: vertex count and edge list
 on `Fin n`; `Graph`; `HamiltonianPathUndirected.WellFormed`: `0 < n` and a simple edge list;
 `HamiltonianPathUndirected.HamiltonianPathUndirectedFeasible`: a list of all vertices without
 repetition whose consecutive entries are adjacent), reused unchanged; `WellFormed` adds the class

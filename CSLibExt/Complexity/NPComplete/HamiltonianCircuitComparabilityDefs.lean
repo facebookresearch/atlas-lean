@@ -29,9 +29,9 @@ restriction adds that the graph is a comparability graph.
 
 A comparability graph (a transitively orientable graph) is the comparability graph of a partial
 order: `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs` (some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
-comparable under `r`), as in `FeedbackVertexSetComparabilityWanted`.
+comparable under `r`), as in `FeedbackVertexSetComparabilityDefs`.
 
 Garey and Johnson record that HAMILTONIAN CIRCUIT remains NP-complete for bipartite graphs
 (Krishnamoorthy 1975), Johnson's Table 1 (1985) lists it as NP-complete for comparability

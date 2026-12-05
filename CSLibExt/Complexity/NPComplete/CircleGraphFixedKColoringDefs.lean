@@ -25,16 +25,16 @@ one per vertex, two vertices adjacent when their chords intersect).
 QUESTION: is `G` `K`-colorable, i.e., is there a function `f : V → {1, 2, ..., K}` such that
 `f(u) ≠ f(v)` whenever `{u, v} ∈ E`?
 
-This is GRAPH K-COLORABILITY ([GT4], `GraphColoringWanted`) restricted to circle graphs, with
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringDefs`) restricted to circle graphs, with
 the number of colors `K` fixed instead of part of the instance; the version with `K` in the
-instance is `GraphColoringCircleGraphWanted`. Unger (1988) proves the fixed-`K` problem
+instance is `GraphColoringCircleGraphDefs`. Unger (1988) proves the fixed-`K` problem
 NP-complete for every `K ≥ 4`; Bachmann, Rutter and Stumpf (Section 1) record this result with
 that citation, note that the problem is easy for `K ≤ 2`, and argue that the case `K = 3`
 should be considered open.
 
 The chord model and the circle graph are those of
-`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`, also used by
-`GraphColoringCircleGraphWanted`: a chord is given by its two endpoints, natural numbers
+`CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs`, also used by
+`GraphColoringCircleGraphDefs`: a chord is given by its two endpoints, natural numbers
 `a < b` naming points in clockwise order on the circle; the endpoints of all chords are
 distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their endpoints
 interleave, which for distinct endpoints is exactly when they intersect. Every circle graph has

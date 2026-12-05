@@ -22,7 +22,7 @@ INSTANCE: a graph `G = (V, E)` that is locally connected, that is, for every ver
 neighbourhood `N(v)` induces a connected subgraph of `G`, and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`TreewidthWanted`) restricted to ISGCI's class "locally connected" (gc_932:
+This is TREEWIDTH (`TreewidthDefs`) restricted to ISGCI's class "locally connected" (gc_932:
 "A graph G is locally connected iff for every vertex v, the open neighbourhood N(v) of v induces
 a connected graph in G."): the instance type, graph, well-formedness and question
 (`Treewidth.TreewidthFeasible`, a tree decomposition with bags of at most `K + 1` vertices) are
@@ -38,7 +38,7 @@ vertex sees the new vertex, which is adjacent to all its other neighbours), and 
 treewidth by exactly one: a tree decomposition of `H` with the new vertex added to every bag is
 one of the new graph, and restricting a tree decomposition of the new graph to the nodes whose
 bags contain the new vertex, and removing that vertex, gives one of `H` (the same argument as
-in `TreewidthDuallyChordalWanted`). The reduction from TREEWIDTH, whose vertex count is in
+in `TreewidthDuallyChordalDefs`). The reduction from TREEWIDTH, whose vertex count is in
 binary: isolated vertices do not change the treewidth of a graph with an edge (each goes into a
 new one-vertex bag), so an instance `(H, K)` whose graph has no edge (treewidth at most `0`) is
 mapped to a fixed yes-instance, and otherwise the isolated vertices are deleted and the rest

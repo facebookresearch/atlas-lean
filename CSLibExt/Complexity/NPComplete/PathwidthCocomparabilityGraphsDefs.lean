@@ -31,13 +31,13 @@ decomposition (and a transitive orientation of the complement) is a polynomial c
 
 The complement is Mathlib's `Gᶜ`, and comparability graphs are
 `ComparabilityGraphSandwich.IsComparabilityGraph` (some strict partial order makes two vertices
-adjacent exactly when they are comparable), as in `FeedbackVertexSetComparabilityWanted`.
+adjacent exactly when they are comparable), as in `FeedbackVertexSetComparabilityDefs`.
 
 A path decomposition of `G` is a sequence of bags `X 0, …, X (r - 1)` of vertices such that every
 vertex lies in some bag, both ends of every edge lie in a common bag, and the bags containing any
 one vertex are consecutive; the pathwidth of `G` is at most `K` exactly when some path decomposition
 has all bags of size at most `K + 1`. The instance type, the graph, the path decompositions and the
-question are reused from `PathwidthChordalGraphsWanted`
+question are reused from `PathwidthChordalGraphsDefs`
 (`PathwidthChordalGraphs.PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`,
 `PathwidthChordalGraphs.IsPathDecomposition`,
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`, which says only that the pathwidth is at

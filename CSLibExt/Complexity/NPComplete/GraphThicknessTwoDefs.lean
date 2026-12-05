@@ -21,7 +21,7 @@ INSTANCE: a graph `G = (V, E)`. QUESTION: does `G` have thickness two or less, i
 partitioned into two sets `E₁, E₂` such that each subgraph `Gᵢ = (V, Eᵢ)` is planar? Mansfield
 proves this NP-complete, answering Garey and Johnson's open problem.
 
-This is GRAPH THICKNESS (`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) with the bound
+This is GRAPH THICKNESS (`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) with the bound
 fixed at `K = 2` instead of being part of the instance: the question and the well-formedness
 conditions are that module's, applied to the instance `(n, E, 2)` (`withBound`). Planarity is
 the shared MathlibExt predicate `SimpleGraph.IsPlanar` used there.

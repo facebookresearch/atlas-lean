@@ -26,7 +26,7 @@ vertex of `S`, i.e. `G - S` is a forest?
 
 This is FEEDBACK VERTEX SET ([GT7]) on the ISGCI class `gc_1153`. ISGCI lists it as NP-complete
 with reference note 1593 (V. B. Le): the problem is NP-complete on planar graphs of maximum degree
-`4` (`FeedbackVertexSetPlanarMaxDegreeFourWanted`), and subdividing every edge by one new vertex
+`4` (`FeedbackVertexSetPlanarMaxDegreeFourDefs`), and subdividing every edge by one new vertex
 keeps the graph planar with maximum degree `4` and makes it bipartite. The subdivision does not
 change the minimum size of a feedback vertex set: the cycles correspond, and a subdivision vertex
 in a feedback vertex set can be replaced by an endpoint of its edge. Adding a disjoint 4-cycle
@@ -41,9 +41,9 @@ certificate, so the problem is in NP.
 The instance, its graph, the planar maximum-degree-`4` well-formedness (a simple edge list,
 MathlibExt's `SimpleGraph.IsPlanar`, every Mathlib `SimpleGraph.degree` at most `4`) and the
 question (`G - S` acyclic for some `|S| ≤ K`) are those of
-`FeedbackVertexSetPlanarMaxDegreeFourWanted` and `FeedbackVertexSetWanted`; this module adds
+`FeedbackVertexSetPlanarMaxDegreeFourDefs` and `FeedbackVertexSetDefs`; this module adds
 bipartiteness (Mathlib's `SimpleGraph.IsBipartite`) and Garey and Johnson's bound `0 < K ≤ |V|`
-([GT7], as in `FeedbackVertexSetPlanarWanted`) to well-formedness.
+([GT7], as in `FeedbackVertexSetPlanarDefs`) to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

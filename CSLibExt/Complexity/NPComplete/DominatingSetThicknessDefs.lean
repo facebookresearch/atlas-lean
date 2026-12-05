@@ -39,7 +39,7 @@ The instance, the graph and the question are those of
 an edge list, and the bound `K`). The restriction adds `0 < K ≤ |V|` as in [GT2], and that the
 graph has thickness at most `k`: the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) holds for the same vertex count and
 edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).

@@ -33,7 +33,7 @@ condition to `WellFormed`.
 
 A comparability graph is a graph whose edges are exactly the comparable pairs of some partial
 order on its vertices: `ComparabilityGraphSandwich.IsComparabilityGraph` (from COMPARABILITY
-GRAPH SANDWICH, `WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted`), stated with
+GRAPH SANDWICH, `CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs`), stated with
 a strict partial order `r` (Mathlib's `IsStrictOrder`): `u` and `v` are adjacent exactly when
 `r u v` or `r v u`. Orienting each edge `uv` as `u → v` when `r u v` is then a transitive
 orientation of `G`.

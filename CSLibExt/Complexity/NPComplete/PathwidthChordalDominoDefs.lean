@@ -33,7 +33,7 @@ the domino condition bounds by 2 the number (`Set.ncard`) of maximal cliques con
 vertex.
 
 The instance, the graph and the question are those of the merged
-`PathwidthChordalGraphsWanted`, reused unchanged: vertex count, edge list on `Fin n` and bound
+`PathwidthChordalGraphsDefs`, reused unchanged: vertex count, edge list on `Fin n` and bound
 `K` (`PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`), and the question
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`: some path decomposition (bags
 `X 0, …, X (r - 1)` covering every vertex and every edge, each vertex in a contiguous run of
@@ -60,7 +60,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathwidthChordalDomino
 open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
   (PathwidthChordalGraphsInstance Graph)
 
-/-- Well-formedness of an instance: a well-formed instance of `PathwidthChordalGraphsWanted` (a
+/-- Well-formedness of an instance: a well-formed instance of `PathwidthChordalGraphsDefs` (a
 simple edge list, a chordal graph, `0 < K`) in which every vertex lies in at most two maximal
 cliques. -/
 def WellFormed (i : PathwidthChordalGraphsInstance) : Prop :=

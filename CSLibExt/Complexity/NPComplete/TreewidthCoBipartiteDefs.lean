@@ -21,7 +21,7 @@ use, moved here so that their proofs can import them.
 INSTANCE: a co-bipartite graph `G = (V, E)` and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to co-bipartite
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to co-bipartite
 graphs: the instance type, graph, well-formedness and question are those of that module, and
 the restriction is added to well-formedness. Bodlaender et al. (Section 2): "A graph `G` is
 co-bipartite if `V(G) = A ∪ B` with `A` a clique and `B` a clique (that is, the complement of

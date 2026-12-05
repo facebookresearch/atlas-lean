@@ -31,7 +31,7 @@ unchanged.
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), the simple-edge-list condition
 (`GraphColoring.WellFormed`) and the question (`GraphColoring.GraphColoringFeasible`, Mathlib's
-`SimpleGraph.Colorable K`) are those of `GraphColoringWanted`. `WellFormed` adds [GT4]'s
+`SimpleGraph.Colorable K`) are those of `GraphColoringDefs`. `WellFormed` adds [GT4]'s
 `0 < K ≤ |V|` and the class.
 
 Leitert (2012, Theorem 1) proves 4-COLOURABILITY NP-complete for dually chordal graphs: adding a

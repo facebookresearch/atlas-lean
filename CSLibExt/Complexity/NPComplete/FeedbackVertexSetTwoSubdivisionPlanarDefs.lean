@@ -31,9 +31,9 @@ a vertex of `S`, i.e. `G - S` is a forest?
 
 The instance, its graph, its well-formedness (a simple edge list) and the question (`G - S`
 acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`). `WellFormed` adds `0 < K ≤ |V|`
+(`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs`). `WellFormed` adds `0 < K ≤ |V|`
 ([GT7]'s instance class) and the class, with the predicates of
-`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`:
+`CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarDefs`:
 planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by
 Fáry's theorem this is planarity), and `IsTwoSubdivision G` says that `G` is isomorphic to the
 2-subdivision of a simple graph given by a simple edge list.
@@ -57,7 +57,7 @@ Theory of NP-Completeness*, W. H. Freeman (1979), pp. 191-192, problem [GT7] FEE
 SET, comment: "The corresponding problem for undirected graphs is also NP-complete";
 E. Speckenmeyer, "On feedback vertex sets and nonseparating independent sets in cubic graphs",
 Journal of Graph Theory 12(3) (1988), 405-412, doi:10.1002/jgt.3190120311 (as cited by
-`FeedbackVertexSetPlanarMaxDegreeFourWanted`: NP-complete on planar graphs of maximum degree 4);
+`FeedbackVertexSetPlanarMaxDegreeFourDefs`: NP-complete on planar graphs of maximum degree 4);
 ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_675`
 (2-subdivision ∩ planar, https://www.graphclasses.org/classes/gc_675.html), problem Feedback
 vertex set: NP-complete, with its note 1648 (communicated by P. Irzhavsky): the 2-subdivision of

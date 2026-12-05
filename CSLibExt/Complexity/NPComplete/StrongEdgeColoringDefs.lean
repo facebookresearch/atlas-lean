@@ -30,7 +30,7 @@ every path of three edges uses three colours. … we prove the NP-completeness o
 6-edge-colouring … in some subclasses of subcubic triangle-free planar graphs." With `K` part of
 the input the problem contains these fixed-`K` cases.
 
-The instance type and its well-formedness are those of `EdgeColoringWanted`
+The instance type and its well-formedness are those of `EdgeColoringDefs`
 (`EdgeColoring.EdgeColoringInstance`, `EdgeColoring.WellFormed`: a vertex count, a simple edge
 list and `K`), and a coloring is given as there: a list with one color below `K` per listed edge.
 `Near e f` says that the edges `e` and `f` share an endpoint or that some edge of `G` has one

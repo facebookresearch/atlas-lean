@@ -25,13 +25,13 @@ integer `K`.
 QUESTION: is the pathwidth of `G` at most `K`?
 
 This is PATHWIDTH restricted to planar graphs of maximum degree `3`. The instance, the graph and
-the question are those of the merged `PathwidthChordalGraphsWanted`, reused unchanged: vertex
+the question are those of the merged `PathwidthChordalGraphsDefs`, reused unchanged: vertex
 count, edge list on `Fin n` and bound `K` (`PathwidthChordalGraphsInstance`,
 `PathwidthChordalGraphs.Graph`), and the question
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`: some path decomposition
 (`PathwidthChordalGraphs.IsPathDecomposition`) has every bag of size at most `K + 1`. That
 question does not mention chordality. Well-formedness is the parent's simple-edge-list condition
-and `0 < K` (as in `PathwidthWanted`), with the class restriction: planarity as the repository's
+and `0 < K` (as in `PathwidthDefs`), with the class restriction: planarity as the repository's
 `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
 exactly for planar graphs) and the degree bound as Mathlib's `SimpleGraph.degree`.
 

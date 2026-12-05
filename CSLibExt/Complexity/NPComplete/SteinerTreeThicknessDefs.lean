@@ -34,7 +34,7 @@ certificate is the tree together with the partition `E₁, …, E_k`; the tree i
 and each `Gᵢ` by a polynomial-time planarity test.
 
 The instance type and the question are those of
-`WantedExt.Complexity.NPComplete.SteinerTreeWanted` (`SteinerTree.SteinerTreeInstance`: a vertex
+`CSLibExt.Complexity.NPComplete.SteinerTreeDefs` (`SteinerTree.SteinerTreeInstance`: a vertex
 count, weighted edges `(u, v, w)`, the terminals `R` and the bound `B`;
 `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at most `B` connects
 all terminals, and a connecting edge set contains a tree of no greater weight). The restriction
@@ -42,7 +42,7 @@ is added to `WellFormed`: the parent's well-formedness, every edge weight equal 
 has thickness at most `k`, at least one vertex (so that a subtree exists when `R` is empty), and
 `0 < B` as in [ND12]. Thickness at most `k` is the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) for the same vertex count, the edge list
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) for the same vertex count, the edge list
 without weights, and the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).

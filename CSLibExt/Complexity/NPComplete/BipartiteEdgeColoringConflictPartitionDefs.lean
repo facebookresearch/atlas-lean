@@ -34,7 +34,7 @@ the edges and requiring that no two edges in the same subset of the partition be
 same color [Bertossi], a result that holds even if the maximum vertex degree and set cardinality
 are both 3 (if they are both 2, polynomial time solvability returns)."
 
-The graph and `K` are a CHROMATIC INDEX instance of `EdgeColoringWanted`
+The graph and `K` are a CHROMATIC INDEX instance of `EdgeColoringDefs`
 (`EdgeColoring.EdgeColoringInstance`: vertex count `n`, edge list, `K`) with its well-formedness
 `EdgeColoring.WellFormed` (a simple edge list on `Fin n`), and a coloring is given as there: a
 list with one color below `K` per listed edge, distinct on edges at distinct positions that share

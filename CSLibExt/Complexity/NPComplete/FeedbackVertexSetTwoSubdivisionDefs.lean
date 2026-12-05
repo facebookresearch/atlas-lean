@@ -28,9 +28,9 @@ a vertex of `S`, i.e. `G - S` is a forest?
 
 The instance, its graph, its well-formedness (a simple edge list) and the question (`G - S`
 acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`). `WellFormed` adds `0 < K ≤ |V|`
+(`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs`). `WellFormed` adds `0 < K ≤ |V|`
 ([GT7]'s instance class) and the class, with the predicate `IsTwoSubdivision` of
-`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`: `G` is
+`CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementTwoSubdivisionPlanarDefs`: `G` is
 isomorphic to the 2-subdivision of a simple graph given by a simple edge list.
 
 ISGCI's note 1648 gives the reduction from FEEDBACK VERTEX SET, which is NP-complete for

@@ -27,7 +27,7 @@ endpoints are not specified)?
 This is HAMILTONIAN PATH on the ISGCI class `gc_1102` (cubic ∩ planar). The instance, its
 well-formedness (a simple graph on `Fin n`, `n ≥ 1`, given by an edge list)
 and the question (a list of all vertices, each once, consecutive vertices adjacent) are those of
-`WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted` ([GT39]). The
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` ([GT39]). The
 restriction adds Mathlib's `SimpleGraph.IsRegularOfDegree 3` and the repository's
 `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing,
 `MathlibExt.Combinatorics.SimpleGraph.Planarity`; by Fáry's theorem these are the planar

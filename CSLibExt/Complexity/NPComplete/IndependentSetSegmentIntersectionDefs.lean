@@ -35,14 +35,14 @@ from INDEPENDENT SET on planar graphs of maximum degree four, builds the segment
 embedding of linear size (vertices become short horizontal segments, edge pieces become grid
 segments, slightly shortened and shifted), so the segments have integer endpoints of polynomial
 size after scaling; Section 3 of the paper describes SEG representations in exactly this form,
-by the integer coordinates of the endpoints. As in `SegmentIntersectionCliqueWanted`, the graph
+by the integer coordinates of the endpoints. As in `SegmentIntersectionCliqueDefs`, the graph
 is given by its segments: recognizing SEG graphs is NP-hard (Kratochvíl and Nešetřil, Remark),
 and some SEG graphs need exponentially large coordinates. Membership in NP: `K` pairwise
 disjoint segments are a certificate, and whether two segments with integer endpoints meet is
 decided by exact orientation tests.
 
 The instance, the segments, their intersection graph and the well-formedness conditions are
-those of `SegmentIntersectionCliqueWanted`, used as is: `SegmentIntersectionClique.Graph` (the
+those of `SegmentIntersectionCliqueDefs`, used as is: `SegmentIntersectionClique.Graph` (the
 closed segment `SimpleGraph.Segment a b` between the endpoints, so segments that touch at an
 endpoint intersect; one vertex per list entry) and `SegmentIntersectionClique.WellFormed`
 (distinct endpoints, segments pairwise distinct as point sets, `0 < K ≤` the number of

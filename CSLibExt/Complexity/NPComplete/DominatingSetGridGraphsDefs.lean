@@ -27,7 +27,7 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e. a subset `
 
 This is the restriction of DOMINATING SET ([GT2], `DominatingSetDefs`) to grid graphs. The grid
 graph is given by its finite vertex set `V ⊆ ℤ²`, exactly as in
-`GridGraphHamiltonianCircuitWanted`, whose definitions are reused: the points are listed without
+`GridGraphHamiltonianCircuitDefs`, whose definitions are reused: the points are listed without
 repetition (`GridGraphHamiltonianCircuit.WellFormed`), an integer coordinate is a pair `(a, b)` of
 naturals standing for `a - b`, vertex `u` is the `u`-th point, and the edges are
 `GridGraphHamiltonianCircuit.gridEdges`, the pairs `u < v` whose points are adjacent in

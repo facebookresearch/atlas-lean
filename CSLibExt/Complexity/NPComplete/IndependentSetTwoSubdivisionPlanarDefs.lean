@@ -37,10 +37,10 @@ NP-complete, from Poljak.
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of
-`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
+`CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs`, whose triangle-free
 restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
 asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class,
-with the predicates of `MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`: planarity is
+with the predicates of `MinimumCutLinearArrangementTwoSubdivisionPlanarDefs`: planarity is
 MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's theorem
 this is planarity), and `IsTwoSubdivision G` says that `G` is isomorphic to the 2-subdivision of
 a simple graph given by a simple edge list.

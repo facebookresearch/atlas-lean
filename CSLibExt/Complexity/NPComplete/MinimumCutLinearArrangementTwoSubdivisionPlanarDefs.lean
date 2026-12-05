@@ -30,7 +30,7 @@ QUESTION: is the cutwidth of `G` at most `K`, i.e. is there a one-to-one functio
 `|{{u, v} ∈ E : f(u) ≤ i < f(v)}| ≤ K`?
 
 This is the restriction of MINIMUM CUT LINEAR ARRANGEMENT ([GT44],
-`MinimumCutLinearArrangementWanted`) to ISGCI's class 2-subdivision ∩ planar (gc_675). The
+`MinimumCutLinearArrangementDefs`) to ISGCI's class 2-subdivision ∩ planar (gc_675). The
 instance type and the question are the parent's
 (`MinimumCutLinearArrangement.MinimumCutLinearArrangementInstance`,
 `MinimumCutLinearArrangement.MinimumCutLinearArrangementFeasible`), and `WellFormed` is the

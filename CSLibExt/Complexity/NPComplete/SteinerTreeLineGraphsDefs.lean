@@ -22,13 +22,13 @@ INSTANCE: a graph `G = (V, E)` that is an edge (line) graph, a subset `R ⊆ V`,
 integer `K`. QUESTION: is there a subtree of `G` that includes all the vertices of `R` and has at
 most `K` edges?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with all edge weights equal to 1,
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with all edge weights equal to 1,
 restricted to line graphs. Bodlaender et al. prove the unweighted vertex version NP-complete for
 line graphs (Lemma 8) and observe that the unweighted edge and vertex versions are equivalent, a
 tree on `m` vertices having `m - 1` edges (Observation 1). The instance type,
 `SteinerTree.WellFormed` and `SteinerTree.SteinerTreeFeasible` (an edge sublist of total weight at
 most `K` in which the vertices of `R` are pairwise reachable) are the parent's, unchanged.
-`WellFormed` adds unit weights (as in `SteinerTreeSplitGraphsWanted`), the restriction
+`WellFormed` adds unit weights (as in `SteinerTreeSplitGraphsDefs`), the restriction
 `MetaMathlibExt.SimpleGraph.IsLineGraph` (from `MathlibExt.Combinatorics.SimpleGraph.LineGraph`:
 isomorphic to Mathlib's `SimpleGraph.lineGraph` of a graph on some `Fin k`), as in
 `LineGraphHamiltonianCircuitWanted`, the source's `0 < K`, and `0 < n` (with no vertices the

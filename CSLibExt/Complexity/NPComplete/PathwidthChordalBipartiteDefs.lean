@@ -34,7 +34,7 @@ bipartite, so PATHWIDTH stays NP-complete on chordal bipartite graphs (Wikipedia
 records both statements with this citation). Membership in NP is immediate.
 
 The instance, the graph and the question are those of the merged
-`PathwidthChordalGraphsWanted`, reused unchanged: vertex count, edge list on `Fin n` and bound
+`PathwidthChordalGraphsDefs`, reused unchanged: vertex count, edge list on `Fin n` and bound
 `K` (`PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`), and the question
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`: some path decomposition (bags
 `X 0, …, X (r - 1)` covering every vertex and every edge, each vertex in a contiguous run of

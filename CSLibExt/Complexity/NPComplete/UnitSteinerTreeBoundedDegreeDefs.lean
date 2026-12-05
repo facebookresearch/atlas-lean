@@ -23,17 +23,17 @@ Fix `k`. INSTANCE: a graph `G = (V, E)` in which no vertex has degree exceeding 
 `R ⊆ V`, and a positive integer bound `B`. QUESTION: is there a subtree of `G` that includes all
 the vertices of `R` and has at most `B` edges?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with all edge weights equal to `1`
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with all edge weights equal to `1`
 (the unweighted problem of Johnson's Table 1), restricted to degree-`k` graphs. Johnson's Table 1
 records the problem as NP-complete for degree-`k` graphs with `k` fixed, and for grid graphs
 (subgraphs of the two-dimensional rectilinear grid) with reference to Garey and Johnson (1977). A
 grid graph has maximum degree at most `4`, so the problem is NP-complete for every fixed
 `k ≥ 4`, which is the theorem below (one decision problem per `k`). Smaller `k` are not claimed.
 
-The instance type and the question are those of `SteinerTreeWanted`
+The instance type and the question are those of `SteinerTreeDefs`
 (`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
 and the bound `B`; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
-most `B` connects all terminals), as in `SteinerTreeSplitGraphsWanted`. The restriction is added to
+most `B` connects all terminals), as in `SteinerTreeSplitGraphsDefs`. The restriction is added to
 `WellFormed`: the parent's well-formedness, every weight equal to `1`, every vertex of the graph of
 all edges (`SteinerTree.Graph i i.2.1`) of degree at most `k` (Mathlib's `SimpleGraph.degree`, as
 in `SimpleMaxCutDegreeThreeWanted`),

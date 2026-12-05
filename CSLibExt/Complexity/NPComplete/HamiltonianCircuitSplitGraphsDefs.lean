@@ -33,10 +33,10 @@ The instance, its well-formedness and the question are those of
 `CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices), as in
 `ChordalBipartiteHamiltonianCircuitWanted`. The restriction adds the split-graph predicate
-`DominatingSetSplitGraphs.IsSplitGraph` of `DominatingSetSplitGraphsWanted` (a vertex set that is
+`DominatingSetSplitGraphs.IsSplitGraph` of `DominatingSetSplitGraphsDefs` (a vertex set that is
 a clique, Mathlib's `SimpleGraph.IsClique`, whose complement is independent,
 `SimpleGraph.IsIndepSet`; either part may be empty), as in
-`StronglyChordalSplitHamiltonianPathWanted`.
+`StronglyChordalSplitHamiltonianPathDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

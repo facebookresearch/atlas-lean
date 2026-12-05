@@ -34,8 +34,8 @@ and the graph with no vertices is not star convex.
 
 The instance, its graph, its well-formedness (a simple edge list; this module adds `0 < K`, as
 the cited problem has a positive integer bound) and the question (`G - S`
-acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`); this
-module adds the class restriction to well-formedness, as `FeedbackVertexSetBipartiteWanted` does
+acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetDefs`); this
+module adds the class restriction to well-formedness, as `FeedbackVertexSetBipartiteDefs` does
 for bipartite graphs. Jiang, Liu, Ren and Xu prove that a minimum feedback vertex set of a star
 convex bipartite graph is NP-hard to find. Star convex bipartite graphs are recognized in
 polynomial time, and a feedback vertex set is a polynomial certificate, so the restricted

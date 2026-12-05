@@ -23,7 +23,7 @@ INSTANCE: an undirected path graph `G = (V, E)`, that is, the vertex intersectio
 family of paths in an undirected tree, a set `R ⊆ V` of terminals and a positive integer `K`.
 QUESTION: is there a subtree of `G` containing every vertex of `R` and having at most `K` edges?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with unit edge weights, restricted
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with unit edge weights, restricted
 to undirected path graphs. De Figueiredo, de Melo, Sasaki and Silva prove the unweighted problem
 NP-complete for undirected path graphs (Corollary 5, from CONNECTED DOMINATING SET on undirected
 path graphs, their Theorem 4, by the transformation of White, Farber and Pulleyblank, which keeps
@@ -32,14 +32,14 @@ the graph). Their question bounds the number of Steiner vertices `|S|` by `k`; a
 `K = k + |R| - 1`. The instance (vertex count, weighted edge list, terminals, budget), the parent's
 well-formedness and the question (a sub-list of the edges of total weight at most `K` connecting
 all terminals; a minimal such edge set is a tree) are the parent's, as in
-`SteinerTreeSplitGraphsWanted`; the restriction adds to `WellFormed` that every edge has weight
+`SteinerTreeSplitGraphsDefs`; the restriction adds to `WellFormed` that every edge has weight
 `1`, that the graph `SteinerTree.Graph i i.2.1` is an undirected path graph, that it has at least
-one vertex (`0 < n`: the empty graph has no subtree, as in `SteinerTreeChordalBipartiteWanted`), and
+one vertex (`0 < n`: the empty graph has no subtree, as in `SteinerTreeChordalBipartiteDefs`), and
 `0 < K` (the source's "positive integer").
 
 "Undirected path graph" is the repository's predicate
 `DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph` (also used by
-`UndirectedPathGraphHamiltonianCircuitWanted`): for some finite tree `T` (Mathlib's
+`UndirectedPathGraphHamiltonianCircuitDefs`): for some finite tree `T` (Mathlib's
 `SimpleGraph.IsTree`) each vertex `v` has the vertex set `P v` of a path in `T` (a
 `SimpleGraph.Walk` with `IsPath`), and distinct vertices are adjacent exactly when their paths
 share a vertex of `T`.

@@ -31,7 +31,7 @@ et al., Section 2: "Papadimitriou and Vazirani proved that the Hamiltonian cycle
 grids is NP-complete, even when restricted to subcubic grids"). Membership in NP is immediate (the
 circuit is a certificate).
 
-This restricts HAMILTONIAN CIRCUIT IN GRID GRAPHS (`GridGraphHamiltonianCircuitWanted`), whose
+This restricts HAMILTONIAN CIRCUIT IN GRID GRAPHS (`GridGraphHamiltonianCircuitDefs`), whose
 instance, well-formedness and question are reused unchanged: the list of points of `V` (each integer
 coordinate `a - b` given as a pair `(a, b)`), pairwise distinct
 (`GridGraphHamiltonianCircuit.WellFormed`), and the question

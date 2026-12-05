@@ -25,23 +25,23 @@ INSTANCE: a chordal graph `G = (V, E)` (every cycle of length at least `4` has a
 QUESTION: is there a subtree of `G` that includes all the vertices of `R` and has at most `K`
 edges?
 
-This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeWanted`) with all edge
+This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeDefs`) with all edge
 weights equal, restricted to chordal graphs. White, Farber and Pulleyblank prove it NP-complete
 on split graphs (abstract: "establish related NP-completeness results"; the split-graph result is
-recorded by `SteinerTreeSplitGraphsWanted`, which quotes Illuri, Renjith and Sadagopan,
+recorded by `SteinerTreeSplitGraphsDefs`, which quotes Illuri, Renjith and Sadagopan,
 arXiv:1511.01668: "K. White et. al has established that Steiner tree in split graphs is
 NP-complete"). Every split graph is chordal, so the chordal case follows. de Figueiredo,
 de Melo, Sasaki and Silva (Table 1, row CHORDAL, column ST TREE) list the problem as
 NP-complete, citing the entry of Johnson's Table 1 (the 1985 column itself was not available).
 
-The instance type and the question are those of `WantedExt.Complexity.NPComplete.SteinerTreeWanted`
+The instance type and the question are those of `CSLibExt.Complexity.NPComplete.SteinerTreeDefs`
 (`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
 and the bound `K`; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
 most `K` connects all terminals). The restriction is added to `WellFormed`: the parent's
 well-formedness, every edge weight equal to `1`, the graph of all edges
 (`SteinerTree.Graph i i.2.1`) is chordal, at least one vertex (a tree is nonempty, so the empty
 graph has no subtree), and `0 < K` (Garey and Johnson's positive integer bound). Chordality is
-stated as in `PathwidthChordalGraphsWanted` and `DominatingSetChordalGraphsWanted`: no cycle graph
+stated as in `PathwidthChordalGraphsDefs` and `DominatingSetChordalGraphsWanted`: no cycle graph
 `Cₖ` with `k ≥ 4` is an induced subgraph (Mathlib's `SimpleGraph.cycleGraph` and
 `SimpleGraph.IsIndContained`; a cycle has a chord exactly when its vertices do not induce a cycle
 graph). With unit weights the total weight of an edge set is its number of edges, and a

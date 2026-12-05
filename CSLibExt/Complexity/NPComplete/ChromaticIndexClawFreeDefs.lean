@@ -25,7 +25,7 @@ QUESTION: is the chromatic index of `G` at most `K`, i.e. can `E` be partitioned
 matchings (sets of edges no two of which share an endpoint)?
 
 This is CHROMATIC INDEX (Garey and Johnson's open problem [OPEN5], shown NP-complete by Holyer;
-`EdgeColoringWanted`) restricted to claw-free graphs. Johnson's 1985 table lists this entry as
+`EdgeColoringDefs`) restricted to claw-free graphs. Johnson's 1985 table lists this entry as
 apparently open; the 2022 revision of the table by de Figueiredo, de Melo, Sasaki and Silva lists
 it as NP-complete, citing Cai and Ellis, who proved that deciding whether the chromatic index is
 3 is NP-complete for line graphs. Galby, Lima, Paulusma and Ries (Theorem 4) state the result of
@@ -39,7 +39,7 @@ change neither the class nor the answer, so the binary vertex count does not mak
 succinct.
 
 The instance, the simple-edge-list conditions and the question are those of EDGE COLORING
-(`EdgeColoringWanted`: vertex count, edge list on the vertices `0, ..., n - 1`, bound `K`; an
+(`EdgeColoringDefs`: vertex count, edge list on the vertices `0, ..., n - 1`, bound `K`; an
 assignment of colours `0, ..., K - 1` to the listed edges in which edges sharing an endpoint get
 different colours); the restriction adds claw-freeness of `Cslib.Complexity.Karp.edgeGraph` and `0 <
 K` to `WellFormed`. Claw-freeness is MathlibExt's `SimpleGraph.IsClawFree` (from

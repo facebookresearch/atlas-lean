@@ -29,7 +29,7 @@ set if every vertex in V is adjacent to a vertex in D. [...] This paper presents
 algorithm to determine minimum total dominating sets of a tree and shows that for undirected path
 graphs the problem remains NP-complete."
 
-This is the restriction of TOTAL DOMINATING SET (`TotalDominatingSetWanted`) to undirected path
+This is the restriction of TOTAL DOMINATING SET (`TotalDominatingSetDefs`) to undirected path
 graphs. The instance type, the graph, the well-formedness (a simple edge list on `Fin n`) and the
 question are the parent's (`TotalDominatingSet.TotalDominatingSetInstance`,
 `TotalDominatingSet.Graph`, `TotalDominatingSet.WellFormed`,
@@ -37,7 +37,7 @@ question are the parent's (`TotalDominatingSet.TotalDominatingSetInstance`,
 total domination, `0 < K` and no isolated vertex (every vertex has a neighbor; a graph with an
 isolated vertex has no total dominating set), and the class restriction
 `DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph` of
-`WantedExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsWanted`, reused unchanged: a
+`CSLibExt.Complexity.NPComplete.DominatingSetUndirectedPathGraphsDefs`, reused unchanged: a
 finite tree `T` (Mathlib's `SimpleGraph.IsTree`) and, for each vertex `v`, the vertex set `P v` of
 a path in `T` (a `SimpleGraph.Walk` with `IsPath`), such that two distinct vertices are adjacent
 exactly when their paths share a vertex of `T`. Without isolated vertices `n ≤ 2|E|`, although `n`

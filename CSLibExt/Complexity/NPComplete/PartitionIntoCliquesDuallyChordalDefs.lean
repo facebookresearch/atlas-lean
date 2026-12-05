@@ -28,7 +28,7 @@ This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) on the ISGCI
 of `v` if `N[w] ⊆ N[u]` for all `w ∈ N[v]`; a vertex ordering `v₁ … vₙ` is a maximum
 neighbourhood ordering if each `vᵢ` has a maximum neighbour in the subgraph `Gᵢ` induced by
 `vᵢ, …, vₙ`; a graph is dually chordal if it has a maximum neighbourhood ordering. This is
-`IndependentSetDuallyChordal.DuallyChordal` (from `IndependentSetDuallyChordalWanted`), reused
+`IndependentSetDuallyChordal.DuallyChordal` (from `IndependentSetDuallyChordalDefs`), reused
 here.
 
 ISGCI lists Clique cover as NP-complete on dually chordal graphs, with the reduction in its

@@ -23,10 +23,10 @@ INSTANCE: a comparability graph `G = (V, E)` and a positive integer `K`. QUESTIO
 index of `G` at most `K`, i.e. can `E` be partitioned into at most `K` matchings (a proper edge
 coloring with at most `K` colors)?
 
-This is CHROMATIC INDEX (`EdgeColoringWanted`) restricted to comparability graphs. Cai and Ellis
+This is CHROMATIC INDEX (`EdgeColoringDefs`) restricted to comparability graphs. Cai and Ellis
 (1991) prove that deciding whether a comparability graph has chromatic index 3 is NP-complete
 (already for `k`-regular comparability graphs, `k ≥ 3`, stated on `main` as
-`ChromaticIndexRegularComparabilityWanted`), so the problem with `K` in the input is NP-complete
+`ChromaticIndexRegularComparabilityDefs`), so the problem with `K` in the input is NP-complete
 on comparability graphs. The instance type (vertex count, edge list, `K`), the parent's
 well-formedness (a simple edge list) and the question `EdgeColoringFeasible` (a color below `K`
 for every edge, distinct on edges sharing an endpoint) are the parent's; the restriction adds the

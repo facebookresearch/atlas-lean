@@ -29,7 +29,7 @@ Bertossi proves this EDGE HAMILTONIAN PATH problem NP-complete. Lampis, Makino, 
 "has long been known to be NP-complete" (citing Bertossi).
 
 The graph `G` is a HAMILTONIAN PATH (UNDIRECTED) instance of
-`WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted` (vertex count and simple edge
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` (vertex count and simple edge
 list), well formed in that module's sense (`HamiltonianPathUndirected.WellFormed`). Its line graph
 is passed
 to the same module as the instance whose vertices are the edge positions `0, …, |E| - 1` and

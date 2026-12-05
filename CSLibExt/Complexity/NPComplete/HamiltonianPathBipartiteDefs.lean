@@ -25,17 +25,17 @@ QUESTION: does `G` contain a Hamiltonian path?
 Garey and Johnson record that HAMILTONIAN PATH remains NP-complete for bipartite graphs, the
 restriction under which Krishnamoorthy proved HAMILTONIAN CIRCUIT NP-complete. Itai,
 Papadimitriou and Szwarcfiter prove HAMILTONIAN PATH NP-complete for grid graphs (stated on
-`main` as `WantedExt.Complexity.NPComplete.GridGraphHamiltonianPathWanted`), which are
+`main` as `CSLibExt.Complexity.NPComplete.GridGraphHamiltonianPathDefs`), which are
 bipartite, so the bipartite problem is NP-hard; a Hamiltonian path is a polynomial
 certificate.
 
 The instance, the graph and the question are those of HAMILTONIAN PATH
-(`HamiltonianPathUndirectedWanted`), reused unchanged: a vertex count `n` and an edge list on
+(`HamiltonianPathUndirectedDefs`), reused unchanged: a vertex count `n` and an edge list on
 `Fin n`, the parent's well-formedness (`0 < n` and a simple edge list), and the parent's
 question (an ordering of all vertices in which consecutive vertices are adjacent). The
 restriction adds that the graph is bipartite: Mathlib's `SimpleGraph.IsBipartite`
-(`Colorable 2`), as in `FeedbackVertexSetBipartiteWanted` and
-`HamiltonianPathChordalBipartiteWanted`.
+(`Colorable 2`), as in `FeedbackVertexSetBipartiteDefs` and
+`HamiltonianPathChordalBipartiteDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

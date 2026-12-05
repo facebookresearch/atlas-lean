@@ -35,7 +35,7 @@ The instance, the simple-edge-list conditions and the question are those of MAXI
 (`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
 here as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the comparability-graph predicate
 `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs` (some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
 comparable under `r`; Pocai's definition: "u, v ∈ V are adjacent if and only if u ≺ v or
 v ≺ u") applied to `Cslib.Complexity.Karp.edgeGraph`, plus `0 < K` as in [ND16].

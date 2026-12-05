@@ -45,7 +45,7 @@ value, so the restriction compares `s (c u)` with `s (c v)` rather than the indi
 slopes, i.e. non-vertical segments, loses nothing: the class is a union over all slope tuples,
 and a rotation makes any `k` directions non-vertical. The instance (vertex count and edge list),
 the graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and `WellFormed` (a simple edge list)
-are those of `WantedExt.Complexity.NPComplete.KDirGraphRecognitionWanted`.
+are those of `CSLibExt.Complexity.NPComplete.KDirGraphRecognitionDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

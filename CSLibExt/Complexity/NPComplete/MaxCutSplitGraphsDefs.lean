@@ -27,7 +27,7 @@ Jansen show it NP-complete for split graphs (hence for chordal graphs).
 The instance, the simple-edge-list conditions, and the question are those of MAXIMUM CUT
 (`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused here as
 in `SimpleMaxCutDegreeThreeWanted`. The restriction is the repository's split-graph predicate
-`DominatingSetSplitGraphs.IsSplitGraph` (from `DominatingSetSplitGraphsWanted`: some finite set of
+`DominatingSetSplitGraphs.IsSplitGraph` (from `DominatingSetSplitGraphsDefs`: some finite set of
 vertices is a clique and its complement an independent set, with Mathlib's
 `SimpleGraph.IsClique` and `SimpleGraph.IsIndepSet`; either part may be empty) applied to
 `Cslib.Complexity.Karp.edgeGraph`.

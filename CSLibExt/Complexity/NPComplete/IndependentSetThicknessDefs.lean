@@ -34,12 +34,12 @@ independence is checked directly and each `Gᵢ` by a polynomial-time planarity 
 
 The instance (vertex count, edge list, bound `K`), the graph (`Cslib.Complexity.Karp.edgeGraph`)
 and the question (`Graph.IsIndepSet` of a `Finset` of size at least `K`) are those of
-`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, reused as in
-`IndependentSetK14FreeWanted`; its triangle-freeness restriction is not used. The
+`CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs`, reused as in
+`IndependentSetK14FreeDefs`; its triangle-freeness restriction is not used. The
 well-formedness keeps the simple edge list and `0 < K ≤ |V|` of [GT20] and adds that the graph
 has thickness at most `k`: the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
+`CSLibExt.Complexity.NPComplete.GraphThicknessDefs`) holds for the same vertex count and
 edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
 spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).

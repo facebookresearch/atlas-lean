@@ -27,12 +27,12 @@ QUESTION: is there a partition of `V` into two sets with at least `K` edges betw
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one) restricted to undirected path graphs,
 which Bodlaender and Jansen prove NP-complete. The instance, the simple-edge-list conditions and
 the question are those of MAXIMUM CUT (`MaxCutDefs`, whose question counts edges), reused as in
-`MaxCutSplitGraphsWanted`; the restriction adds to `WellFormed` that
+`MaxCutSplitGraphsDefs`; the restriction adds to `WellFormed` that
 `Cslib.Complexity.Karp.edgeGraph` is an undirected path graph, and `0 < K`.
 
 "Undirected path graph" is the repository's predicate
 `DominatingSetUndirectedPathGraphs.IsUndirectedPathGraph` (also used by
-`UndirectedPathGraphHamiltonianCircuitWanted`): for some finite tree `T` (Mathlib's
+`UndirectedPathGraphHamiltonianCircuitDefs`): for some finite tree `T` (Mathlib's
 `SimpleGraph.IsTree`) each vertex `v` has the vertex set `P v` of a path in `T` (a
 `SimpleGraph.Walk` with `IsPath`), and distinct vertices are adjacent exactly when their paths
 share a vertex of `T`.

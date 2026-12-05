@@ -31,7 +31,7 @@ graphs, partitioning the vertex set into the minimum number of subsets each indu
 NP-complete.
 
 The chord model and the circle graph are those of
-`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`: a chord is given by its two
+`CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs`: a chord is given by its two
 endpoints, natural numbers `a < b` naming points in clockwise order on the circle; the endpoints
 of all chords are distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their
 endpoints interleave (`a < c < b < d`, symmetrized by `SimpleGraph.fromRel`), which for distinct

@@ -27,7 +27,7 @@ graph of a partial order: there is a strict partial order `r` on `V` (Mathlib's
 `IsStrictOrder`) such that two vertices are adjacent exactly when they are comparable under
 `r`. The instance, the graphs `G₁` (required edges) and `G₂` (allowed edges) and the
 well-formedness condition are those of INTERVAL GRAPH SANDWICH
-(`WantedExt.Complexity.NPComplete.IntervalGraphSandwichWanted`:
+(`CSLibExt.Complexity.NPComplete.IntervalGraphSandwichDefs`:
 `IntervalGraphSandwich.IntervalGraphSandwichInstance`, `IntervalGraphSandwich.Lower`,
 `IntervalGraphSandwich.Upper`, `IntervalGraphSandwich.WellFormed`); the sandwich graph `G` is a
 `SimpleGraph` `H` on the same vertices with `G₁ ≤ H ≤ G₂`.

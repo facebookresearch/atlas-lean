@@ -22,14 +22,14 @@ INSTANCE: a claw-free graph `G = (V, E)` (no induced `K₁,₃`), a set `R ⊆ V
 positive integer `K`. QUESTION: is there a subtree of `G` containing every vertex of `R` and
 having at most `K` edges?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with unit edge weights, restricted
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with unit edge weights, restricted
 to claw-free graphs. Bodlaender, Brettell, Johnson, Paesani, Paulusma and van Leeuwen prove the
 unweighted problem NP-complete for line graphs (their Lemma 8, with the Steiner-vertex count as
 the bound; in a tree the number of edges is the number of vertices minus one, so the two bounds
 are interchangeable), and line graphs are claw-free. The instance (vertex count, weighted edge
 list, terminals, budget), the parent's well-formedness and the question (a sub-list of the edges
 of total weight at most `K` connecting all terminals; a minimal such edge set is a tree) are the
-parent's, as in `SteinerTreeSplitGraphsWanted`; the restriction adds to `WellFormed` that every
+parent's, as in `SteinerTreeSplitGraphsDefs`; the restriction adds to `WellFormed` that every
 edge has weight `1`, that the graph `SteinerTree.Graph i i.2.1` is claw-free, and `0 < K` (the
 source's "positive integer").
 

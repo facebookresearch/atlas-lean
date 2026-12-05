@@ -24,12 +24,12 @@ integer `K`. QUESTION: is there a bisection of `G`, a partition of `V` into two 
 `⌊|V| / 2⌋` and `⌈|V| / 2⌉`, with at most `K` edges between the two sets?
 
 Díaz and Mertzios prove MIN-BISECTION NP-hard on unit disk graphs. Recognizing unit disk graphs
-is NP-hard, so, as in `WantedExt.Complexity.NPComplete.MaxCutUnitDiskGraphsWanted`, the
+is NP-hard, so, as in `CSLibExt.Complexity.NPComplete.MaxCutUnitDiskGraphsDefs`, the
 instance carries the representation; the instance and its well-formedness are that module's,
 reused unchanged: distinct disk centers with rational coordinates (`RatCode`), a simple edge list
 on the vertices `0, …, |P| - 1` equal to the unit disk graph of the centers, and `K` positive
 (as there; the case `K = 0` is not needed for hardness). The question is MINIMUM BISECTION's
-(`WantedExt.Complexity.NPComplete.MinBisectionWanted`) on `(|P|, E, K)`: a set `S` of
+(`CSLibExt.Complexity.NPComplete.MinBisectionDefs`) on `(|P|, E, K)`: a set `S` of
 `⌊|P| / 2⌋` vertices such that no `K + 1` edges cross between `S` and its complement. That
 module's well-formedness requires `|V|` even; Díaz and Mertzios define a bisection for every
 `|V|` (part sizes `⌊|V| / 2⌋` and `⌈|V| / 2⌉`), so only its question is reused. Membership in

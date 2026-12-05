@@ -31,7 +31,7 @@ vertices are adjacent exactly when their paths share a tree vertex. The variant 
 paths on a rooted tree, from Garey and Johnson's comment, is
 `RootedDirectedPathGraphCompletionWanted`.
 
-As in `IntervalGraphCompletionWanted`, the supergraph `G'` is a `SimpleGraph` `H` on the same
+As in `IntervalGraphCompletionDefs`, the supergraph `G'` is a `SimpleGraph` `H` on the same
 vertices with `G ≤ H`, and `|E' - E|` is the number of edges of `H` that are not edges of `G`
 (`Set.ncard` of the difference of the edge sets).
 

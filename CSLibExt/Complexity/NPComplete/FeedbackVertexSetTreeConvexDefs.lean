@@ -25,7 +25,7 @@ INSTANCE: a tree convex bipartite graph `G = (V, E)` and an integer `K`
 QUESTION: is there a set `S` of at most `K` vertices such that every cycle of `G` contains a
 vertex of `S` (`G - S` is a forest)?
 
-This is FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`, Garey and Johnson [GT7]) restricted to
+This is FEEDBACK VERTEX SET (`FeedbackVertexSetDefs`, Garey and Johnson [GT7]) restricted to
 tree convex bipartite graphs. ISGCI (gc_1150), following Wang et al.: "A bipartite graph
 `B = (X, Y, E)` is tree convex if a tree `T = (X, F)` can be defined, such that for every vertex
 `y ∈ Y`, the neighbourhood of `y` induces a subtree in `T`." Wang et al. prove FEEDBACK VERTEX SET
@@ -40,7 +40,7 @@ complement (Mathlib's `SimpleGraph.IsBipartiteWith`), and a tree `T` on the vert
 neighbours of `y` is connected (`SimpleGraph.Connected` of `SimpleGraph.induce`; a connected
 induced subgraph of a tree is a subtree, and as a tree it is nonempty).
 
-The instance, the graph and the question are those of `FeedbackVertexSetWanted`, reused
+The instance, the graph and the question are those of `FeedbackVertexSetDefs`, reused
 unchanged: vertex count, edge list on `Fin n` and bound `K`, with `FeedbackVertexSet.WellFormed`,
 `FeedbackVertexSet.Graph` and `FeedbackVertexSet.FeedbackVertexSetFeasible` (a vertex set of size
 at most `K` whose complement induces an acyclic graph). The restriction adds tree convexity to

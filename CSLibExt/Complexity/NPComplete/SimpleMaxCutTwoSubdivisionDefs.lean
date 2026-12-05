@@ -28,7 +28,7 @@ QUESTION: is there a partition of `V` into two sets with at least `K` edges betw
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one, [ND16]) restricted to 2-subdivision
 graphs. The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
 (`MaxCutDefs`, whose question counts edges), reused as in `SimpleMaxCutCubicWanted`; the class
-is the predicate `IsTwoSubdivision` of `MinimumCutLinearArrangementTwoSubdivisionPlanarWanted`
+is the predicate `IsTwoSubdivision` of `MinimumCutLinearArrangementTwoSubdivisionPlanarDefs`
 (the graph is isomorphic to the 2-subdivision of a simple graph given by a simple edge list),
 applied to `Cslib.Complexity.Karp.edgeGraph`, and `0 < K` ([ND16]'s positive integer `K`).
 Isolated vertices do not change the answer, so the binary vertex count does not make the problem

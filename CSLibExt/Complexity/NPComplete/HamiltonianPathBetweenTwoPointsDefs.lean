@@ -34,7 +34,7 @@ CIRCUIT NP-complete. This is the undirected problem; the directed one with both 
 given is the proved HAMPATH of `CSLibExt.Computability.Complexity.Karp.HamPath`.
 
 The graph is a vertex count `n` (vertices `Fin n`) with an edge list, as in HAMILTONIAN PATH
-(`HamiltonianPathUndirectedWanted`), whose well-formedness is reused for that part
+(`HamiltonianPathUndirectedDefs`), whose well-formedness is reused for that part
 (`HamiltonianPathUndirected.WellFormed`: `0 < n` and a simple edge list). The two specified
 vertices are below `n`; they need not be distinct (for `u = v` a Hamiltonian path from `u` to
 `u` exists only when `n = 1`). A Hamiltonian path from `u` to `v` is a walk from `u` to `v` in

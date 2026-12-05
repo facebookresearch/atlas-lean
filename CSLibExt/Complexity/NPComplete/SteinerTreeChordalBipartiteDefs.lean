@@ -25,7 +25,7 @@ INSTANCE: a chordal bipartite graph `G = (V, E)` (bipartite, and every cycle of 
 `6` has a chord), a terminal set `R ⊆ V`, and a positive integer `K`. QUESTION: is there a
 subtree of `G` containing every vertex of `R` with at most `K` vertices?
 
-This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeWanted`) with unit edge
+This is STEINER TREE IN GRAPHS (Garey and Johnson [ND12], `SteinerTreeDefs`) with unit edge
 weights, restricted to chordal bipartite graphs, whose NP-completeness Müller and Brandstädt
 prove (title result; the full text was not available). A graph is chordal bipartite when it is
 bipartite and each cycle of length at least `6` has a chord, an edge joining two vertices of the
@@ -33,7 +33,7 @@ cycle that is not an edge of the cycle: `IsChordalBipartite G`, with Mathlib's
 `SimpleGraph.IsBipartite`, `SimpleGraph.Walk.IsCycle` and `SimpleGraph.Walk.IsChord` (exactly
 that notion of chord).
 
-The instance type and the question are those of `WantedExt.Complexity.NPComplete.SteinerTreeWanted`
+The instance type and the question are those of `CSLibExt.Complexity.NPComplete.SteinerTreeDefs`
 (`SteinerTree.SteinerTreeInstance`: a vertex count, weighted edges `(u, v, w)`, the terminals `R`
 and the bound; `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at
 most the bound connects all terminals). The restriction is added to `WellFormed`: the parent's

@@ -26,7 +26,7 @@ QUESTION: is there a dominating set of at most `K` points in the unit disk graph
 point of `D`?
 
 Points are given by their rational coordinates in the encoding of
-`WantedExt.Complexity.NPComplete.PlanarKMeansWanted` (`RatCode`: the positive and negative parts
+`CSLibExt.Complexity.NPComplete.PlanarKMeansDefs` (`RatCode`: the positive and negative parts
 of the numerator, and the denominator) and placed in `EuclideanSpace ℝ (Fin 2)` by its `point`;
 the distance is Mathlib's Euclidean `dist`. `P` is a set, so the points are distinct.
 Domination is `SimpleGraph.IsDominating` from `MathlibExt.Combinatorics.SimpleGraph.Domination`.

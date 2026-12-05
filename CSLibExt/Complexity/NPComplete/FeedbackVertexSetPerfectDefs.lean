@@ -29,7 +29,7 @@ number, `χ(H) = ω(H)`; this is MathlibExt's
 `MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.IsPerfect` (every induced subgraph
 `G.induce s`, `s : Set V`, has `chromaticNumber = cliqueNum`). The instance, its
 well-formedness and the question are those of the undirected FEEDBACK VERTEX SET
-(`WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted`: a simple graph on `Fin n` given by
+(`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDefs`: a simple graph on `Fin n` given by
 an edge list and the bound `K`; the question asks for at most `K` vertices whose removal leaves
 an acyclic induced subgraph, Mathlib's `SimpleGraph.IsAcyclic`). The restriction adds that the
 graph is perfect (ISGCI class `gc_56`).

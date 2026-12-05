@@ -25,13 +25,13 @@ with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`
 
 This is INDEPENDENT SET ([GT20]) on the ISGCI class `gc_864`, with Kratochvíl and Nešetřil's
 definition of 2-DIR. The class is `TwoDirRecognition.IsTwoDir` from
-`WantedExt.Complexity.NPComplete.TwoDirRecognitionWanted` (one non-degenerate horizontal or
+`CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs` (one non-degenerate horizontal or
 vertical segment with integer endpoints per vertex, two distinct vertices adjacent exactly when
 their segments share a point; that module explains why these representations give exactly the
 2-DIR graphs). The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
-INDEPENDENT SET statement `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
+INDEPENDENT SET statement `CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs`,
 whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
 `WellFormed` here asks for the simple edge list of `TwoDirRecognition.WellFormed`, the class, and
 `0 < K ≤ |V|` ([GT20]'s instance class).
@@ -40,7 +40,7 @@ Kratochvíl and Nešetřil's reduction maps a planar graph of maximum degree 4 t
 together with a 2-DIR representation of it, so the problem is NP-hard with the graph given
 without its representation. It is in NP: the vertices incident to no edge (all but at most
 twice the length of the edge list) lie in every maximum independent set and need no listing, so
-a certificate is a 2-DIR representation as in `TwoDirRecognitionWanted` together with an
+a certificate is a 2-DIR representation as in `TwoDirRecognitionDefs` together with an
 independent set of the remaining vertices.
 
 Encoding: the instance is decoded from a bitstring with the repository's

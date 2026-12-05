@@ -29,7 +29,7 @@ circle graphs, as Mihai and Todinca record. Membership in NP: a path decompositi
 model) is a polynomial certificate.
 
 The graph is given by its vertex count and edge list. It is a circle graph when it is isomorphic
-to the circle graph of a chord model in the sense of `DominatingSetCircleGraphWanted`: chords
+to the circle graph of a chord model in the sense of `DominatingSetCircleGraphDefs`: chords
 `(a, b)` with `a < b`, all endpoints distinct, two chords adjacent when their endpoints interleave
 (`DominatingSetCircleGraph.circleGraph`).
 
@@ -37,7 +37,7 @@ A path decomposition of `G` is a sequence of bags `X 0, …, X (r - 1)` of verti
 vertex lies in some bag, both ends of every edge lie in a common bag, and the bags containing any
 one vertex are consecutive; the pathwidth of `G` is at most `K` exactly when some path decomposition
 has all bags of size at most `K + 1`. The instance type, the graph, the path decompositions and the
-question are reused from `PathwidthChordalGraphsWanted`
+question are reused from `PathwidthChordalGraphsDefs`
 (`PathwidthChordalGraphs.PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`,
 `PathwidthChordalGraphs.IsPathDecomposition`,
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`, which says only that the pathwidth is at

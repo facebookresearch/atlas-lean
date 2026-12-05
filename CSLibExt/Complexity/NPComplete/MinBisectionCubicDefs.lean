@@ -24,7 +24,7 @@ even) and a bound `K`.
 QUESTION: is there a partition of `V` into two sets of `|V| / 2` vertices each with at most `K`
 edges joining the two sets?
 
-This is MINIMUM BISECTION (`MinBisectionWanted`; the `B = |V| / 2`, unit-weight case of
+This is MINIMUM BISECTION (`MinBisectionDefs`; the `B = |V| / 2`, unit-weight case of
 [ND17]) restricted to `d`-regular graphs with `d = 3`. Bui, Chaudhuri, Leighton and Sipser
 prove the bisection problem NP-complete for 3-regular graphs; Lichev and Mitsche (Section 1)
 record that finding a minimum bisection "is well known to be NP-complete in general and even
@@ -32,7 +32,7 @@ in the particular case of 3-regular graphs", citing them. Restricting to the sma
 for which hardness is proved gives the strongest statement; hardness on all regular graphs
 follows by inclusion.
 
-The instance type and the question are reused from `MinBisectionWanted` (a simple edge list on
+The instance type and the question are reused from `MinBisectionDefs` (a simple edge list on
 the vertices `0, …, n - 1` with `n` even, and a set `S` of `n / 2` vertices such that no `K + 1`
 listed edges cross between `S` and its complement); only 3-regularity of the graph
 (`Cslib.Complexity.Karp.edgeGraph`, Mathlib's `SimpleGraph.IsRegularOfDegree 3`) is added to

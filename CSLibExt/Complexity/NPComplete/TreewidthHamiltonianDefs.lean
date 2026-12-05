@@ -29,7 +29,7 @@ has treewidth at most `k`"), and "`G` is called Hamiltonian, if there is a cycle
 Proskurowski), outputs a Hamiltonian cycle together with the graph; dropping the cycle gives a
 reduction to the problem stated here, where the cycle is not part of the instance.
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to Hamiltonian
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to Hamiltonian
 graphs: the instance type, graph, well-formedness and question (`Treewidth.TreewidthFeasible`,
 some tree decomposition with all bags of at most `K + 1` vertices) are those of that module, and
 the restriction is added to well-formedness. It asks for a closed walk that is a Hamiltonian

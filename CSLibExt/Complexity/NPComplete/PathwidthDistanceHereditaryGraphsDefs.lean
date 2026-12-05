@@ -34,7 +34,7 @@ A path decomposition of `G` is a sequence of bags `X 0, …, X (r - 1)` of verti
 vertex lies in some bag, both ends of every edge lie in a common bag, and the bags containing any
 one vertex are consecutive; the pathwidth of `G` is at most `K` exactly when some path decomposition
 has all bags of size at most `K + 1`. The instance type, the graph, the path decompositions and the
-question are reused from `PathwidthChordalGraphsWanted`
+question are reused from `PathwidthChordalGraphsDefs`
 (`PathwidthChordalGraphs.PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`,
 `PathwidthChordalGraphs.IsPathDecomposition`,
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`, which says only that the pathwidth is at

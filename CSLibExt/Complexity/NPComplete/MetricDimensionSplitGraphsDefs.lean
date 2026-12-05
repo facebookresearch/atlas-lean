@@ -23,7 +23,7 @@ INSTANCE: a connected split graph `G = (V, E)` and a positive integer `K ≤ |V|
 there a subset `V' ⊆ V` with `|V'| ≤ K` such that for each pair `u, v` of distinct vertices
 there is a vertex `w ∈ V'` with `d(u, w) ≠ d(w, v)`?
 
-This is the restriction of METRIC DIMENSION ([GT61], `MetricDimensionWanted`) to split graphs,
+This is the restriction of METRIC DIMENSION ([GT61], `MetricDimensionDefs`) to split graphs,
 the graphs whose vertex set splits into a clique and an independent set
 (`DominatingSetSplitGraphs.IsSplitGraph`). The instance type and the question are the parent's
 (`MetricDimension.MetricDimensionInstance`, `MetricDimension.MetricDimensionFeasible`, with

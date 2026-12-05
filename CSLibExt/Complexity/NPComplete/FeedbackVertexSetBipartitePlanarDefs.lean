@@ -25,7 +25,7 @@ QUESTION: is there a set `V' ⊆ V` with `|V'| ≤ K` such that `G - V'` is a fo
 `V'` meets every cycle of `G`?
 
 This is FEEDBACK VERTEX SET on bipartite graphs
-(`WantedExt.Complexity.NPComplete.FeedbackVertexSetBipartiteWanted`) restricted to planar graphs
+(`CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartiteDefs`) restricted to planar graphs
 (ISGCI class `bipartite ∩ planar`, `gc_1069`). Its instance (a simple graph on `Fin n` given by an
 edge list, and the bound `K`), its well-formedness `FeedbackVertexSetBipartite.WellFormed` (a
 simple edge list and a bipartite graph, Mathlib's `SimpleGraph.IsBipartite`) and the question

@@ -27,7 +27,7 @@ This is HAMILTONIAN CIRCUIT ([GT37], stated on `main` as
 `gc_1151`: a bipartite graph `B = (X, Y, E)` is star convex if a tree `T = (X, F)` can be
 defined such that `T` is a star and for every vertex `y ∈ Y` the neighbourhood of `y` induces a
 subtree of `T`. The class predicate is `FeedbackVertexSetStarConvex.IsStarConvex` (from
-`FeedbackVertexSetStarConvexWanted`, whose docstring explains the encoding), reused here.
+`FeedbackVertexSetStarConvexDefs`, whose docstring explains the encoding), reused here.
 
 ISGCI lists the problem as NP-complete with reference note 1655 (P. Irzhavsky), which reduces
 HAMILTONIAN PATH on bipartite graphs `G = (X, Y, E)`: if `|X| < |Y|`, adding a vertex `x`
@@ -38,7 +38,7 @@ adjacent to `v`, gives a star convex graph (star centred at `x`) with a Hamilton
 only if `G` has a Hamiltonian path. A graph with one vertex has a Hamiltonian path, while the
 first construction would give the 2-vertex graph `K₂`, which has no Hamiltonian circuit; that
 instance is mapped to the fixed star convex yes-instance `C₄` instead. HAMILTONIAN PATH is
-NP-complete on bipartite graphs (`HamiltonianPathBipartiteWanted`). Membership in NP holds for all
+NP-complete on bipartite graphs (`HamiltonianPathBipartiteDefs`). Membership in NP holds for all
 graphs, and the note shows that star convex graphs are recognized in linear time. A graph with an
 isolated vertex and more than one vertex has no Hamiltonian circuit, so the binary vertex count does
 not make the problem succinct.

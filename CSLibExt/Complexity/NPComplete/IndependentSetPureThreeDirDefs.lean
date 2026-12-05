@@ -32,16 +32,16 @@ representation, so its output graphs lie in the class. The instance here is the 
 ISGCI's problem on class gc_868, and membership in the class is part of `WellFormed`; the
 language is in NP because an independent set is a certificate and recognizing PURE-`k`-DIR
 graphs is in NP for every fixed `k` (Kratochvíl and Matoušek, 1994). The segment-input version
-of INDEPENDENT SET on all segment intersection graphs is `IndependentSetSegmentIntersectionWanted`.
+of INDEPENDENT SET on all segment intersection graphs is `IndependentSetSegmentIntersectionDefs`.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of
-`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
+`CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs`, whose triangle-free
 restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
 asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and that the
 graph is PURE-3-DIR: `PureKDirGraphRecognition.IsPureKDirGraph 3`, the representation of
-`PureKDirGraphRecognitionWanted` (closed non-vertical segments whose slopes lie among 3 reals,
+`PureKDirGraphRecognitionDefs` (closed non-vertical segments whose slopes lie among 3 reals,
 segments of equal slope pairwise disjoint, two distinct vertices adjacent exactly when their
 segments meet).
 

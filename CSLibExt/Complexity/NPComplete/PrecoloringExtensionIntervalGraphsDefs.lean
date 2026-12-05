@@ -24,8 +24,8 @@ INSTANCE: an interval graph `G = (V, E)`, a positive integer `K`, and a partial 
 of a set `W ⊆ V` with colors `1, …, K`.
 QUESTION: can the partial coloring be extended to a proper `K`-coloring of `G`?
 
-This is PRECOLORING EXTENSION (`PrecoloringExtensionWanted`) restricted to interval graphs. The
-instance and the question are those of `PrecoloringExtensionWanted`, reused unchanged: vertex
+This is PRECOLORING EXTENSION (`PrecoloringExtensionDefs`) restricted to interval graphs. The
+instance and the question are those of `PrecoloringExtensionDefs`, reused unchanged: vertex
 count `n`, edge list on `Fin n`, a list `pre` of length `n` with `pre[v] = 0` for an uncolored
 vertex and `pre[v] = j ≥ 1` for a vertex of `W` precolored with color `j`, and the number of
 colors `K`; `PrecoloringExtension.PrecoloringExtensionFeasible` asks for a proper coloring with

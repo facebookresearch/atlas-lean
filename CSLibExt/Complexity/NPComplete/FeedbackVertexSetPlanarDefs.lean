@@ -27,11 +27,11 @@ Planarity is the repository's `SimpleGraph.IsPlanar` (`MathlibExt`: a crossing-f
 straight-line drawing, which by Fáry's theorem exists exactly for planar graphs; ISGCI class
 `gc_43`). The instance, its graph, its well-formedness (a simple edge list) and the question
 (`G - S` acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`FeedbackVertexSetWanted`); this module adds planarity and the bound `0 < K ≤ |V|` of
+(`FeedbackVertexSetDefs`); this module adds planarity and the bound `0 < K ≤ |V|` of
 Garey and Johnson's [GT7] instance to well-formedness.
 
 Speckenmeyer proved the problem NP-complete already on planar graphs of maximum degree `4` (the
-restriction stated in `FeedbackVertexSetPlanarMaxDegreeFourWanted`), a subclass of the planar
+restriction stated in `FeedbackVertexSetPlanarMaxDegreeFourDefs`), a subclass of the planar
 graphs, so the problem on planar graphs is NP-hard. Planarity is checked in polynomial time and
 the deleted set is a certificate, so the problem is in NP.
 

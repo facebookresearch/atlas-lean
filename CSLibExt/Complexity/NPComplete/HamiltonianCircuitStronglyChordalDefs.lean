@@ -34,7 +34,7 @@ The instance, its well-formedness and the question are those of
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices), as in
 `ChordalBipartiteHamiltonianCircuitWanted`. The restriction adds the strong-chordality predicate
 `StronglyChordalSplitHamiltonianPath.IsStronglyChordal` of
-`StronglyChordalSplitHamiltonianPathWanted` (Brandstädt, Le and Spinrad, *Graph Classes: A
+`StronglyChordalSplitHamiltonianPathDefs` (Brandstädt, Le and Spinrad, *Graph Classes: A
 Survey*, Definition 3.4.1: no induced cycle graph `Cₖ` with `k ≥ 4`, and every cycle of even
 length at least `6`, a closed walk with Mathlib's `SimpleGraph.Walk.IsCycle`, has an odd chord).
 

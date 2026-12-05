@@ -30,9 +30,9 @@ and `0 < K ≤ |V|` as in [GT2].
 
 A comparability graph (a transitively orientable graph) is the comparability graph of a partial
 order: `ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
+`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs` (some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
-comparable under `r`), as in `FeedbackVertexSetComparabilityWanted`.
+comparable under `r`), as in `FeedbackVertexSetComparabilityDefs`.
 
 Johnson's Table 1 (1985) lists DOMINATING SET as NP-complete for comparability graphs, and
 de Figueiredo, de Melo, Sasaki and Silva (2022) cite Müller and Brandstädt (1987) for that entry.

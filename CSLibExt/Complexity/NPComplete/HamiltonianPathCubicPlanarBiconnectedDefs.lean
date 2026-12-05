@@ -24,11 +24,11 @@ has degree exactly `3`) and planar.
 QUESTION: does `G` contain a Hamiltonian path, i.e. a simple path through every vertex (the
 endpoints are not specified)?
 
-This is HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedWanted`) on the ISGCI class
+This is HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedDefs`) on the ISGCI class
 "2-connected ∩ cubic ∩ planar" (`gc_1183`). The instance type, the graph and the question (a list
 of all vertices, each once, consecutive vertices adjacent) are HAMILTONIAN PATH's;
 well-formedness is that of HAMILTONIAN PATH on cubic planar graphs
-(`HamiltonianPathCubicPlanarWanted`: a simple graph on `Fin n`, `n ≥ 1`, given by an edge list,
+(`HamiltonianPathCubicPlanarDefs`: a simple graph on `Fin n`, `n ≥ 1`, given by an edge list,
 Mathlib's `SimpleGraph.IsRegularOfDegree 3` and the repository's `SimpleGraph.IsPlanar`), plus
 2-connectivity, the shared MathlibExt predicate `SimpleGraph.IsVertexConnected 2` (more than two
 vertices, and connected after deleting any single vertex), as in

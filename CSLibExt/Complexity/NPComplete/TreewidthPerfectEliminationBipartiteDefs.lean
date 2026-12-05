@@ -22,7 +22,7 @@ their proofs can import them.
 INSTANCE: a perfect elimination bipartite graph `G = (V, E)` and an integer `K`.
 QUESTION: is the treewidth of `G` at most `K`?
 
-This is TREEWIDTH (`WantedExt.Complexity.NPComplete.TreewidthWanted`) restricted to perfect
+This is TREEWIDTH (`CSLibExt.Complexity.NPComplete.TreewidthDefs`) restricted to perfect
 elimination bipartite graphs: the instance type, graph, well-formedness and question are those
 of that module, and the restriction is added to well-formedness. The class is ISGCI's `gc_122`
 (Golumbic and Goss): "An edge `(u,v)` in a bipartite graph `B` is called bisimplicial if
@@ -32,7 +32,7 @@ for a bipartite graph `B = (V,E)` if `B[V ∖ S_k]` has no edges, and each edge 
 bisimplicial in `B[V ∖ S_{i-1}]`. `B` is perfect elimination bipartite if it admits a perfect
 edge elimination ordering." The predicate is
 `FeedbackVertexSetPerfectEliminationBipartite.IsPerfectEliminationBipartite` from
-`WantedExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteWanted` (Mathlib's
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetPerfectEliminationBipartiteDefs` (Mathlib's
 `SimpleGraph.IsBipartite` plus a perfect edge elimination ordering, given as a list of vertex
 pairs), reused unchanged. ISGCI records TREEWIDTH as NP-complete on this class, citing Liu
 (2014).

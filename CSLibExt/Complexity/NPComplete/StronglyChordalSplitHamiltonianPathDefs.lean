@@ -37,18 +37,18 @@ lists HAMILTONIAN PATH as NP-complete on the class "split ∩ strongly chordal" 
 Müller.
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.HamiltonianPathUndirectedWanted` ([GT39]: a simple graph on
+`CSLibExt.Complexity.NPComplete.HamiltonianPathUndirectedDefs` ([GT39]: a simple graph on
 `Fin n`, `n > 0`, given by an edge list; a Hamiltonian path is an ordering of all vertices in
 which consecutive vertices are adjacent). The restriction adds two conjuncts:
 
 * the split-graph predicate `DominatingSetSplitGraphs.IsSplitGraph` of
-  `WantedExt.Complexity.NPComplete.DominatingSetSplitGraphsWanted` (a vertex set `C` that is a
+  `CSLibExt.Complexity.NPComplete.DominatingSetSplitGraphsDefs` (a vertex set `C` that is a
   clique, Mathlib's `SimpleGraph.IsClique`, whose complement is independent,
   `SimpleGraph.IsIndepSet`; either part may be empty);
 * strong chordality, `IsStronglyChordal`, in the form of Brandstädt, Le and Spinrad, *Graph
   Classes: A Survey* (SIAM, 1999), Definition 3.4.1: chordal, and every even cycle of length at
   least `6` has an odd chord. Chordality is stated as in
-  `WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`: no cycle graph `Cₖ` with
+  `CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs`: no cycle graph `Cₖ` with
   `k ≥ 4` is an induced subgraph (Mathlib's `SimpleGraph.cycleGraph` and
   `SimpleGraph.IsIndContained`; a cycle has a chord exactly when its vertices do not induce a
   cycle graph). A cycle is a closed walk `c` with Mathlib's `SimpleGraph.Walk.IsCycle`; its

@@ -33,15 +33,15 @@ one, so the two readings agree for `K ≤ |V|`. The reduction outputs a Hamilton
 with the graph; dropping the cycle gives a reduction to the problem stated here, where the cycle
 is not part of the instance.
 
-This is FEEDBACK VERTEX SET on planar graphs (`FeedbackVertexSetPlanarWanted`) restricted to
+This is FEEDBACK VERTEX SET on planar graphs (`FeedbackVertexSetPlanarDefs`) restricted to
 4-regular Hamiltonian graphs. The instance type (vertex count `n`, edge list, bound `K`), the
 graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (some `Finset` `S` with
 `|S| ≤ K` whose complement induces a subgraph satisfying Mathlib's `SimpleGraph.IsAcyclic`) are
-those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`), and well-formedness is that of the
+those of FEEDBACK VERTEX SET (`FeedbackVertexSetDefs`), and well-formedness is that of the
 planar module (a simple edge list, the shared MathlibExt predicate `SimpleGraph.IsPlanar`, and
 the bound `0 < K ≤ |V|` of Garey and Johnson's [GT7] instance), to which this module adds
 4-regularity, Mathlib's `SimpleGraph.IsRegularOfDegree 4`, and Hamiltonicity, Mathlib's
-`SimpleGraph.IsHamiltonian`, as in `IndependentSetPlanarRegularHamiltonianWanted`. The bound
+`SimpleGraph.IsHamiltonian`, as in `IndependentSetPlanarRegularHamiltonianDefs`. The bound
 changes no answer that matters: `K = 0` asks whether a 4-regular graph is acyclic (never, when
 `n > 0`), and `K ≥ |V|` is always a yes. Mathlib's `IsHamiltonian` holds vacuously for a
 one-vertex graph, which is not 4-regular, so on 4-regular graphs it says exactly that a

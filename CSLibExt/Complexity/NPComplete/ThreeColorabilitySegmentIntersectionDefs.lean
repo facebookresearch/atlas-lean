@@ -24,11 +24,11 @@ coordinates of its two (distinct) endpoints.
 QUESTION: is the intersection graph of the segments (one vertex per segment, two segments adjacent
 when they share a point) `3`-colorable?
 
-This is GRAPH K-COLORABILITY ([GT4], `GraphColoringWanted`) with `K = 3`, restricted to
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringDefs`) with `K = 3`, restricted to
 intersection graphs of straight line segments in the plane, as recorded by Garey and Johnson with
 the attribution to Ehrlich, Even and Tarjan, whose abstract states that "for every k ≥ 3, the
 problem of determining whether an intersection graph of straight line-segments is k-colorable is
-NP-complete". As in `SegmentIntersectionCliqueWanted`, the graph is given by its segments:
+NP-complete". As in `SegmentIntersectionCliqueDefs`, the graph is given by its segments:
 recognizing segment intersection graphs from the graph alone is not known to be in NP. Ossona de
 Mendez gives a reduction from 3-colorability of planar graphs whose output is a family of
 segments in four directions obtained from a grid (T-shape) contact representation, so the
@@ -37,7 +37,7 @@ NP: a colouring is a certificate, and whether two segments with integer endpoint
 by exact orientation tests.
 
 The segments, their point sets and the intersection graph are those of
-`SegmentIntersectionCliqueWanted` (`SegmentIntersectionClique.segPoints`, the closed segment
+`SegmentIntersectionCliqueDefs` (`SegmentIntersectionClique.segPoints`, the closed segment
 between the endpoints, and `SegmentIntersectionClique.Graph`, whose bound component plays no role
 in the graph). Well-formedness is the sibling's without the bound: distinct endpoints, and
 segments pairwise distinct as point sets. `3`-colorability is Mathlib's `SimpleGraph.Colorable`.

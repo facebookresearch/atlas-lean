@@ -30,7 +30,7 @@ NP-complete on bipartite graphs (Wikipedia, "Pathwidth", records both statements
 citation). Membership in NP is immediate (a path decomposition is a certificate).
 
 The instance, the graph and the question are those of the merged
-`PathwidthChordalGraphsWanted`, reused unchanged: vertex count, edge list on `Fin n` and bound
+`PathwidthChordalGraphsDefs`, reused unchanged: vertex count, edge list on `Fin n` and bound
 `K` (`PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`), and the question
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`: some path decomposition (bags
 `X 0, …, X (r - 1)` covering every vertex and every edge, each vertex in a contiguous run of

@@ -42,7 +42,7 @@ Cavallaro as Theorem 3.27; Corollary 3.28), so `4` is where hardness starts.
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), its well-formedness (a simple edge list) and the
 question (some `Finset` `S` with `|S| ≤ K` whose complement induces a subgraph satisfying Mathlib's
-`SimpleGraph.IsAcyclic`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`); this module
+`SimpleGraph.IsAcyclic`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetDefs`); this module
 adds the class to well-formedness: Mathlib's `SimpleGraph.IsRegularOfDegree k`, and a closed walk
 that is a Hamiltonian cycle in Mathlib's sense (`SimpleGraph.Walk.IsHamiltonianCycle`: a cycle
 visiting every vertex exactly once). In particular the graph with no vertices, which is vacuously

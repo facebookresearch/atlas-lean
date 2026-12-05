@@ -25,7 +25,7 @@ INSTANCE: a perfect elimination bipartite graph `G = (V, E)` and an integer `K`
 QUESTION: is there a set `S` of at most `K` vertices such that every cycle of `G` contains a
 vertex of `S` (`G - S` is a forest)?
 
-This is FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`, Garey and Johnson [GT7]) restricted to
+This is FEEDBACK VERTEX SET (`FeedbackVertexSetDefs`, Garey and Johnson [GT7]) restricted to
 perfect elimination bipartite graphs, the class of Golumbic and Goss. ISGCI (gc_122): "An edge
 `(u,v)` in a bipartite graph `B` is called bisimplicial if `N(u) ∪ N(v)` induces a biclique in
 `B`. For an edge ordering `e_1 … e_k` let `S_i` be the set of endpoints of `e_1 … e_i` and
@@ -46,7 +46,7 @@ Definitions, for a graph `G` on a vertex type `V`:
   list is indexed from `0`, so `es[i]` is `e_{i+1}`), and `G[V ∖ S_k]` has no edge;
 * `IsPerfectEliminationBipartite G`: `G` is bipartite and admits such an ordering.
 
-The instance, the graph and the question are those of `FeedbackVertexSetWanted`, reused
+The instance, the graph and the question are those of `FeedbackVertexSetDefs`, reused
 unchanged: vertex count, edge list on `Fin n` and bound `K`, with `FeedbackVertexSet.Graph` and
 `FeedbackVertexSet.FeedbackVertexSetFeasible` (a vertex set of size at most `K` whose complement
 induces an acyclic graph). Well-formedness is `FeedbackVertexSetBipartite.WellFormed` (a simple

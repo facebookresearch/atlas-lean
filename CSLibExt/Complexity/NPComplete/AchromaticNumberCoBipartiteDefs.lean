@@ -26,17 +26,17 @@ QUESTION: does `G` have achromatic number `K` or greater, i.e., is there a parti
 disjoint sets `V₁, V₂, ..., V_k`, `k ≥ K`, such that each `Vᵢ` is an independent set for `G` and,
 for each pair of distinct sets `Vᵢ, Vⱼ`, `Vᵢ ∪ Vⱼ` is not an independent set for `G`?
 
-This is ACHROMATIC NUMBER ([GT5], `AchromaticNumberWanted`) restricted to complements of
+This is ACHROMATIC NUMBER ([GT5], `AchromaticNumberDefs`) restricted to complements of
 bipartite graphs. Yannakakis and Gavril (Corollary 2) prove that the achromatic number problem
 is NP-complete even for complements of bipartite graphs.
 
-The instance and the question are those of `AchromaticNumberWanted`, reused unchanged: vertex
+The instance and the question are those of `AchromaticNumberDefs`, reused unchanged: vertex
 count, edge list on `Fin n` and bound `K`, with `AchromaticNumber.WellFormed` (simple edge list)
 and `AchromaticNumber.AchromaticNumberFeasible` (some `q ≥ K` and a proper coloring with colors
 `0, …, q - 1`, all used, every two of them adjacent somewhere; its color classes are the sets
 `Vᵢ`). The restriction adds to well-formedness that the complement of the graph
 `Cslib.Complexity.Karp.edgeGraph n E` is bipartite (Mathlib's `SimpleGraph.IsBipartite`, as in
-`TreewidthCoBipartiteWanted`), and the bound `0 < K ≤ |V|` of the instance class of [GT5].
+`TreewidthCoBipartiteDefs`), and the bound `0 < K ≤ |V|` of the instance class of [GT5].
 
 The vertex count is a binary number, but the vertex set of a complement of a bipartite graph is
 covered by two cliques, so `|V| ≤ 2 + 2 √|E|` and the edge list is not succinct.

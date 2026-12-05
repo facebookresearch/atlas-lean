@@ -24,14 +24,14 @@ INSTANCE: an interval graph `G = (V, E)` and a positive integer `K`.
 QUESTION: does `G` have a complete proper coloring with at least `K` colors, i.e., is the
 achromatic number of `G` at least `K`?
 
-This is ACHROMATIC NUMBER (`AchromaticNumberWanted`) restricted to interval graphs.
+This is ACHROMATIC NUMBER (`AchromaticNumberDefs`) restricted to interval graphs.
 
 An interval graph is the intersection graph of closed intervals on the real line, the
 repository's `IntervalGraphCompletion.IsIntervalGraph` (from
-`IntervalGraphCompletionWanted`, also used by `IntervalGraphSandwichWanted`). Bodlaender proves
+`IntervalGraphCompletionDefs`, also used by `IntervalGraphSandwichDefs`). Bodlaender proves
 ACHROMATIC NUMBER NP-complete for cographs and for interval graphs.
 
-The instance and the question are those of `AchromaticNumberWanted`, reused unchanged: vertex count,
+The instance and the question are those of `AchromaticNumberDefs`, reused unchanged: vertex count,
 edge list on `Fin n` and bound `K`, with `AchromaticNumber.WellFormed` and
 `AchromaticNumber.AchromaticNumberFeasible` (some `q ≥ K` and a proper coloring with colors
 `0, …, q - 1`, all used, every two of them adjacent somewhere). The restriction adds to

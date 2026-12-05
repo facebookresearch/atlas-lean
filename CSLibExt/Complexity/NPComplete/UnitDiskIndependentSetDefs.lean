@@ -25,7 +25,7 @@ QUESTION: is there a set of at least `K` points of `P`, no two at distance at mo
 an independent set of size at least `K` in the unit disk graph?
 
 Points and the unit disk graph are those of
-`WantedExt.Complexity.NPComplete.UnitDiskDominatingSetWanted` (`unitDiskGraph`: rational points
+`CSLibExt.Complexity.NPComplete.UnitDiskDominatingSetDefs` (`unitDiskGraph`: rational points
 placed in `EuclideanSpace ℝ (Fin 2)`, adjacent when their Euclidean `dist` is at most `1`).
 `P` is a set, so the points are distinct. Independence is Mathlib's `SimpleGraph.IsIndepSet`.
 The bound `K ≤ |P|` follows the instance class of [GT20] INDEPENDENT SET; for `K > |P|` the

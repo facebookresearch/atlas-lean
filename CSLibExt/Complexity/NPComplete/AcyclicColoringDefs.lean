@@ -38,7 +38,7 @@ positive-integer form. An acyclic coloring is the one of
 
 The instance type (vertex count, edge list, `K`), the graph (`Graph`, a simple graph on `Fin n`
 given by an edge list) and the simple-edge-list well-formedness are reused from
-`GraphColoringWanted`; `WellFormed` adds `0 < K`. The vertex count `n` and the bound `K`
+`GraphColoringDefs`; `WellFormed` adds `0 < K`. The vertex count `n` and the bound `K`
 are binary, but isolated vertices can take any color, so a certificate needs colors (each below
 `K`) only for the at most `2|E|` endpoints of edges.
 

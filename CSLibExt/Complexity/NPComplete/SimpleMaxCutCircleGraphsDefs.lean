@@ -40,11 +40,11 @@ order turns its edges into chords, and two chords cross exactly when their endpo
 circle graph and "at most `C` crossings" becomes "a cut of size at least `|E'| - C`".
 
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`MaxCutDefs`, whose question counts edges), reused as in `MaxCutIntervalGraphsWanted`; the
+(`MaxCutDefs`, whose question counts edges), reused as in `MaxCutIntervalGraphsDefs`; the
 restriction adds that `Cslib.Complexity.Karp.edgeGraph` is a circle graph, and `0 < K`, to
 `WellFormed`. Circle graphs are `PathwidthCircleGraphs.IsCircleGraph` (from
-`PathwidthCircleGraphsWanted`): isomorphic to the circle graph of a chord model in the sense of
-`DominatingSetCircleGraphWanted`, chords `(a, b)` with `a < b`, all endpoints distinct, two chords
+`PathwidthCircleGraphsDefs`): isomorphic to the circle graph of a chord model in the sense of
+`DominatingSetCircleGraphDefs`, chords `(a, b)` with `a < b`, all endpoints distinct, two chords
 adjacent when their endpoints interleave.
 
 Membership in NP: a chord model of the graph induced on the non-isolated vertices (at most two per

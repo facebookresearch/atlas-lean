@@ -24,7 +24,7 @@ INSTANCE: a comparability graph `G = (V, E)` with weight `w(e) = 1` for each `e 
 QUESTION: is there a subtree of `G` that includes all the vertices of `R` and such that the sum
 of the weights of the edges in the subtree (its number of edges) is no more than `B`?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with all edge weights equal (the
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with all edge weights equal (the
 unweighted problem of Johnson's Table 1), restricted to comparability graphs. Garey and Johnson
 record that the equal-weight problem remains NP-complete for bipartite graphs (attributed to
 Berlekamp, 1976; the original was not available), Johnson's Table 1 (1985) lists it as
@@ -36,14 +36,14 @@ are exactly the edges. Membership in NP: the certificate is the tree together wi
 orientation of `G`, both checkable in polynomial time.
 
 The instance type and the question are those of
-`WantedExt.Complexity.NPComplete.SteinerTreeWanted` (`SteinerTree.SteinerTreeInstance`: a vertex
+`CSLibExt.Complexity.NPComplete.SteinerTreeDefs` (`SteinerTree.SteinerTreeInstance`: a vertex
 count, weighted edges `(u, v, w)`, the terminals `R` and the bound `B`;
 `SteinerTree.SteinerTreeFeasible`: some sublist of the edges of total weight at most `B` connects
 all terminals, and a connecting edge set contains a tree of no greater weight). The restriction
 is added to `WellFormed`: the parent's well-formedness, every edge weight equal to `1`, the graph
 of all edges (`SteinerTree.Graph i i.2.1`) is a comparability graph
 (`ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted`: some strict partial order `r`
+`CSLibExt.Complexity.NPComplete.ComparabilityGraphSandwichDefs`: some strict partial order `r`
 on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
 comparable under `r`), at least one vertex (so that a subtree exists when `R` is empty), and
 `0 < B` as in [ND12].

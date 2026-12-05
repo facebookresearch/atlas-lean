@@ -24,7 +24,7 @@ INSTANCE: a grid graph `G = (V, E)`, i.e. a subgraph of the two-dimensional rect
 subset `R ⊆ V`, and a positive integer `K`. QUESTION: is there a subtree of `G` that includes
 all the vertices of `R` and has at most `K` edges?
 
-This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeWanted`) with all edge weights equal to 1,
+This is STEINER TREE IN GRAPHS ([ND12], `SteinerTreeDefs`) with all edge weights equal to 1,
 restricted to grid graphs, the entry of Johnson's Table 1 (sixteenth column) for (unweighted)
 STEINER TREE IN GRAPHS on the class "Grid", whose text defines grid graphs as "subgraphs of the
 two-dimensional rectilinear grid". The instance type, `SteinerTree.WellFormed` and
@@ -33,7 +33,7 @@ which all vertices of `R` are pairwise reachable; a subtree with these propertie
 when such a `T` does, by taking a spanning tree of the component of `R`) are the parent's,
 unchanged. `WellFormed` adds:
 
-* unit weights: every edge has weight 1, as in `SteinerTreeSplitGraphsWanted`, so the total
+* unit weights: every edge has weight 1, as in `SteinerTreeSplitGraphsDefs`, so the total
   weight of `T` is its number of edges;
 * the grid restriction: the graph of the instance is isomorphic to a (not necessarily induced)
   subgraph of the grid `ℤ × ℤ`, the box product of two copies of the Hasse graph of `ℤ`

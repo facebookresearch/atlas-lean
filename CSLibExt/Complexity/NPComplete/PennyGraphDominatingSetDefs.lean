@@ -26,7 +26,7 @@ their disks touch, that is, when their distance is exactly `1`.
 QUESTION: is there a dominating set of at most `K` points in the penny graph?
 
 This is the restriction of DOMINATING SET IN UNIT DISK GRAPHS
-(`WantedExt.Complexity.NPComplete.UnitDiskDominatingSetWanted`) to point sets with pairwise
+(`CSLibExt.Complexity.NPComplete.UnitDiskDominatingSetDefs`) to point sets with pairwise
 distances at least `1`. The instance type, `UnitDiskDominatingSet.WellFormed` (positive
 denominators, distinct points, `1 ≤ K ≤ |P|`) and `UnitDiskDominatingSetFeasible` are reused
 unchanged; the separation condition is added to well-formedness. On such a point set the unit

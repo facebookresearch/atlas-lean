@@ -24,7 +24,7 @@ most 2 directions in the plane (one segment per vertex, two distinct vertices ad
 their segments share a point)?
 
 Representation. A segment is a closed segment `segPoints σ` between two distinct points with
-integer coordinates (the encoding of `SegmentIntersectionCliqueWanted`, reused here), and the two
+integer coordinates (the encoding of `SegmentIntersectionCliqueDefs`, reused here), and the two
 directions are the horizontal and the vertical one. Neither restriction changes the class: an
 invertible linear map of the plane sends any two directions to the two coordinate axes and
 preserves segments and their intersections (a single direction is a special case), and two
