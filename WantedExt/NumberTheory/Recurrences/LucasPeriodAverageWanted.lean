@@ -33,6 +33,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageSignedGeometric
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodQuotientDvdAndSeedMemLucasPeriodSet
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -47,6 +48,8 @@ The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
 The theorem `lucasUPeriod_of_q_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
+The theorem `lucasUPeriod_quotient_dvd_and_seed_mem_lucasPeriodSet` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodQuotientDvdAndSeedMemLucasPeriodSet`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -1270,45 +1273,6 @@ public theorem_wanted mem_lucasIndexDivisibleSet_iff_chain (params : LucasSequen
     (∀ q₀ qs, Q₀ q₀ → Chain q₀ qs → ∀ i ≤ qs.length,
       q₀ * (qs.take i).prod ∈ lucasIndexDivisibleSet params) ∧
     (params.p ^ 2 - 4 * params.q = 1 → ∀ n, n ∈ lucasIndexDivisibleSet params ↔ n = 1)
-
-/-- **Period quotients and seeds of $S(U)$.** Let $U = U(P, Q)$ be a nondegenerate Lucas
-sequence with $Q = -1$, or $Q = 1$, or $Q$ odd and $P = -Q - 1$. Write $\pi_U(m)$ and
-$\rho_U(m)$ for the least period and the least restricted period of $U$ modulo $m$, and $S(U)$
-for the set of positive integers $n$ coprime to $Q$ with $\pi_U(n) \mid n$. For every prime
-$p \nmid Q$, $\rho_U(p)$ divides $\pi_U(p)$, and the quotient $\pi_U(p) / \rho_U(p)$ divides $4$
-if $Q = -1$ and divides $2$ if $Q \ne -1$. Moreover, each of the following numbers $s_0$ lies in
-$S(U)$: $s_0 = 1$; $s_0 = 6$ if $P \equiv 3 \pmod 6$ and $Q = -1$, or if $P \equiv \pm 1 \pmod 6$
-and $Q = 1$; $s_0 = 24$ if $P \equiv \pm 1 \pmod 6$ and $Q = -1$; $s_0 = 12$ if
-$P \equiv 3 \pmod 6$ and $Q = 1$; $s_0 = 2$ if $Q$ is odd and $P = -Q - 1$.
-
-In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q$. The
-paper also characterizes $S(U)$ by chains $n_0 = s_0$, $n_i = n_{i-1} s_i 2^{\varepsilon(s_i)}$
-with primes $s_i \mid D U_{n_{i-1}}$, where $D = P^2 - 4Q$ and
-$\varepsilon(s_i) = \max(\nu_2(\pi_U(s_i)) - \nu_2(n_{i-1}), 0)$; that characterization is
-false as printed in both directions and is omitted. For $(P, Q) = (-10, 1)$ only $s_0 = 1$ is
-admissible and $\pi_U(2) = 2$, so $2 \in S(U)$, but the only chain that could end at $2$ has
-$s_1 = 2$, and then $\varepsilon(2) = \nu_2(\pi_U(2)) = 1$ gives $n_1 = 4$. For
-$(P, Q) = (-11, 1)$, where $D = 117$, the chain $s_0 = 1$, $s_1 = 13$,
-$s_2 = 53 \mid U_{13} = 2862615066961$ gives $\varepsilon(53) = \nu_2(26) = 1$ and
-$n_2 = 1378$, while $\pi_U(1378) = 78 \nmid 1378$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 4.3
-(`integers-2024-A36-thm-4-3`). -/
-public theorem_wanted lucasUPeriod_quotient_dvd_and_seed_mem_lucasPeriodSet
-    (params : LucasSequenceParams) (hnd : IsNondegenerateLucasPair params.p params.q)
-    (hcase : params.q = -1 ∨ params.q = 1 ∨ (Odd params.q ∧ params.p = -params.q - 1)) :
-    (∀ p : ℕ, p.Prime → ¬ (p : ℤ) ∣ params.q →
-      lucasURestrictedPeriod params p ∣ lucasUPeriod params p ∧
-      (params.q = -1 → lucasUPeriod params p / lucasURestrictedPeriod params p ∣ 4) ∧
-      (params.q ≠ -1 → lucasUPeriod params p / lucasURestrictedPeriod params p ∣ 2)) ∧
-    (∀ s₀ : ℕ, (s₀ = 1 ∨
-        ((params.p ≡ 3 [ZMOD 6] ∧ params.q = -1 ∨
-            (params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) ∧ params.q = 1) ∧ s₀ = 6) ∨
-        ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) ∧ params.q = -1 ∧ s₀ = 24) ∨
-        (params.p ≡ 3 [ZMOD 6] ∧ params.q = 1 ∧ s₀ = 12) ∨
-        (Odd params.q ∧ params.p = -params.q - 1 ∧ s₀ = 2)) →
-      s₀ ∈ lucasPeriodSet params)
 
 end
 
