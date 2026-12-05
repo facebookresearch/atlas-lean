@@ -19,7 +19,8 @@ Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, §3.1 and 
 C.3. We work with finite lists of triangular parameters `(v, q)`. Revenues in this file are
 values of the list formula `seqRevenueList` (`seqRevenue` in `Basic.lean`); that this formula is
 the expected receipt of the library mechanism `sequentialPostedPrice` is a separate theorem,
-`sequentialPostedPriceRevenue_eq_seqRevenue` in `Canonical.lean`.
+`sequentialPostedPriceRevenue_eq_seqRevenue`, of a later companion module on the library
+benchmarks.
 
 * `toTri`: a regular environment, an order and prices give triangular parameters with the same
   value of the revenue formula and pointwise smaller anonymous revenue (Lemma 2).
@@ -29,7 +30,8 @@ the expected receipt of the library mechanism `sequentialPostedPrice` is a separ
   formula against the source's limiting triangular law `TRI(∞)` in the anonymous constraint.
   `TRI(∞)` is the limit of `TRI(N, 1/N)` as `N → ∞`, with CDF `x ↦ x / (x + 1)` on `[0, ∞)`.
   It is not the classical equal-revenue (Pareto) law with CDF `1 - 1/x` on `[1, ∞)`: it earns
-  `p / (p + 1) < 1` at every finite price `p`, so its unit is a supremum over prices.
+  `p / (p + 1) < 1` at every finite nonnegative price `p` (a negative price is accepted and
+  paid), so its unit is the supremum over nonnegative prices.
 * `seqRevenueList_le_one_add_excess`: the deterministic value `1` that makes the objective
   `1 + ∑ (vᵢ - 1) qᵢ ∏_{j<i} (1 - qⱼ)`.
 -/

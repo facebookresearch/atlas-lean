@@ -25,8 +25,9 @@ accepts a price `p` iff its value is at least `p` (buying at equality).
   buyers of a duplicate-free list in order, each with a personal price; the first buyer who
   accepts pays its price. The formula is `∑ₖ pₖ sₖ ∏_{j<k} (1 - sⱼ)` with `sₖ` the acceptance
   probability. That it equals the expected receipt of the library mechanism
-  `sequentialPostedPrice` under independent laws is derived later, in `Canonical.lean`
-  (`sequentialPostedPriceRevenue_eq_seqRevenue`); this file only uses the formula.
+  `sequentialPostedPrice` under independent probability laws is a separate theorem,
+  `sequentialPostedPriceRevenue_eq_seqRevenue`, of a later companion module on the library
+  benchmarks; this file only uses the formula.
 * `IsRegularLaw`: the revenue curve `u ↦ u * quantilePrice μ u` is concave on `(0, 1]`, where
   `quantilePrice μ u` is the largest price that sells with probability at least `u`.
   This is raw concavity of the pricing curve, with no ironing.
@@ -48,7 +49,8 @@ export MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 /-- Probability that a value drawn from `μ` is below `p`. -/
 noncomputable def refuseProb (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Iio p)
 
-/-- Expected revenue of the common price `p` offered to independent buyers with laws `μ`. -/
+/-- The anonymous revenue formula `p (1 - ∏ᵢ Pr[bᵢ < p])`: the expected revenue of the common
+price `p` when the values are independent with probability laws `μ`. -/
 noncomputable def anonymousRevenue {ι : Type*} [Fintype ι] (μ : ι → Measure ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i, refuseProb (μ i) p)
 
@@ -58,7 +60,8 @@ noncomputable def seqRevenueList : List (ℝ × ℝ) → ℝ
   | [] => 0
   | a :: l => a.1 * a.2 + (1 - a.2) * seqRevenueList l
 
-/-- Expected revenue of a sequential posted-price mechanism visiting `order` with prices `price`. -/
+/-- The revenue formula `seqRevenueList` of a sequential posted-price mechanism visiting `order`
+with prices `price`, at the acceptance probabilities `Pr[bᵢ ≥ priceᵢ]`. -/
 noncomputable def seqRevenue {ι : Type*} (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ) :
     ℝ :=
   seqRevenueList (order.map fun i => (price i, acceptProb (μ i) (price i)))
