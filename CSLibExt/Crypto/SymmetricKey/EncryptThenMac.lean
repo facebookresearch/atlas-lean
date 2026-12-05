@@ -288,6 +288,50 @@ theorem correct_detMac [DecidableEq T] (gen : PMF K) (tagF : K → M → T) :
   simp only [detMac, PMF.support_pure, Set.mem_singleton_iff] at ht
   simp [detMac, ht]
 
+/-- A verifying pair on a queried message repeats the oracle's answer: the tagged transcript
+contains `(m, O m)` exactly for the queried messages `m`. -/
+private theorem mem_map_tag_iff {Msg Digest : Type*} (O : Msg → Digest) (m : Msg)
+    (qs : List Msg) : ((m, O m) ∈ qs.map (fun x => (x, O x))) ↔ m ∈ qs := by
+  rw [List.mem_map]
+  constructor
+  · rintro ⟨x, hx, hxx⟩
+    have hxeq : x = m := congrArg Prod.fst hxx
+    rwa [hxeq] at hx
+  · intro hm
+    exact ⟨m, hm, rfl⟩
+
+/-- For a deterministic tagging oracle, the strong and weak win bits agree: a verifying pair is
+fresh as a pair exactly when its message is fresh. -/
+private theorem strongFresh_iff_weakFresh {Msg Digest : Type*} [DecidableEq Msg]
+    [DecidableEq Digest] (O : Msg → Digest) (out : Msg × Digest) (qs : List Msg) :
+    (decide (out.2 = O out.1) && decide ((out.1, out.2) ∉ qs.map (fun x => (x, O x)))) =
+      (decide (out.2 = O out.1) &&
+        decide (out.1 ∉ (qs.map (fun x => (x, O x))).map Prod.fst)) := by
+  by_cases hv : out.2 = O out.1
+  · have hfst : (Prod.fst ∘ fun x => (x, O x)) = id := rfl
+    simp only [hv, decide_true, Bool.true_and, List.map_map, hfst, List.map_id]
+    congr 1
+    exact propext (not_congr (mem_map_tag_iff O out.1 qs))
+  · simp [hv]
+
+/-- **Strong and weak forgeries agree for a deterministic MAC.** Boneh and Shoup's Attack
+Game 6.1 is the strong experiment; deterministic MACs have unique tags (Section 6.1), so for
+`detMac` the strong and weak forgery experiments are equal, for every key generation: a
+verifying pair on a queried message repeats the oracle's answer. -/
+theorem macStrongGame_detMac {R : Type*} [DecidableEq M] [DecidableEq T] (gen : PMF K)
+    (tagF : K → M → T) (A : Cslib.Crypto.Framework.MACForger M T R) :
+    Cslib.Crypto.Framework.macStrongGame (detMac gen tagF) A =
+      Cslib.Crypto.Framework.macGame (detMac gen tagF) A := by
+  unfold Cslib.Crypto.Framework.macStrongGame Cslib.Crypto.Framework.macGame
+  simp only [detMac_gen, detMac_tag, detMac_verify]
+  congr 1
+  funext k
+  congr 1
+  funext r
+  simp only [evalLog_pure_comp, PMF.pure_map]
+  congr 1
+  exact strongFresh_iff_weakFresh (tagF k) _ _
+
 end Schemes
 
 section EtM

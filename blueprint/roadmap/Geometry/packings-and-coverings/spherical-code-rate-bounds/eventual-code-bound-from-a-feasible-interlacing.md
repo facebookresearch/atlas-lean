@@ -4,7 +4,7 @@ Fix $0<s<1$. For every level $r$, real exponent $B$, and interlacing arrays $(a,
 
 ## Depends on
 
-- [Spherical code maximum and asymptotic rate](spherical-code-maximum-and-rate.md)
+- [Admissible spherical codes](is-spherical-code.md)
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 
 ## Expansion

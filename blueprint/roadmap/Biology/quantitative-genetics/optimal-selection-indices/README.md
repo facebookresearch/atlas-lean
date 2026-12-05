@@ -5,3 +5,4 @@
 - [Sparse selection index for breeding-value prediction](sparse-selection-index.md)
 - [The Smith–Hazel model](smith-hazel/README.md)
 - [The Smith–Hazel selection index](smith-hazel-index/README.md)
+- [Pearson Aitken Lawley Selection](pearson-aitken-lawley-selection/README.md)
