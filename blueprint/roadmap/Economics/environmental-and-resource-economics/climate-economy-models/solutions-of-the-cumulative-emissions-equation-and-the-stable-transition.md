@@ -31,7 +31,7 @@ $$
 
 **Proof.** *Part 1.* $\sqrt{a^2 + 4b} > \sqrt{a^2} = |a|$ because $b > 0$, so $r_1 < 0 < r_2$. Also $r_1 + r_2 = a$ and $r_1 r_2 = (a^2 - (a^2 + 4b))/4 = -b$. So $r_1$ and $r_2$ are the roots of $x^2 - ax - b$, and $r_i^2 = a r_i + b$.
 
-*Part 2, the given functions are solutions.* The [complex exponential is its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/complex-exponential-derivative.md); restricting to the real line and applying the chain rule, $\frac{d}{dt}e^{r_i t} = r_i e^{r_i t}$ for real $r_i$ and $t$. So
+*Part 2, the given functions are solutions.* The [complex exponential is its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md); restricting to the real line and applying the chain rule, $\frac{d}{dt}e^{r_i t} = r_i e^{r_i t}$ for real $r_i$ and $t$. So
 
 $$
 \ddot S - a\dot S - bS + c = \sum_i k_i (r_i^2 - a r_i - b)e^{r_i t} = 0.
@@ -63,7 +63,7 @@ For uniqueness, suppose that $d_1 e^{r_1 t} + d_2 e^{r_2 t} = 0$ for all $t \ge 
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
