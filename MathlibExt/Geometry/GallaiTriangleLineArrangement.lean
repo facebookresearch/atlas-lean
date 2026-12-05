@@ -315,18 +315,12 @@ private theorem no_gallai {d : ℕ} (hd : 0 < d) : ¬ HasGallaiTriangle (arrange
   · exact cycle a c b ha hac ac cb ba
 
 /--
-Resolved false: Füredi and Palásti constructed, for `d ≥ 4` not divisible by `9`, arrangements of
-`d` lines with no point on four lines and no Gallai triangle. Escudero's configurations of `d` lines
-in the plane, any two of which meet and no four of which are concurrent (Lemma 1), have no Gallai
-triangle (Theorem 1), which answers the question negatively for every `d ≥ 4`; erdosproblems.com/209
-lists the problem as disproved. Source: T. F. Bloom, Erdős Problems, Problem #209,
-https://www.erdosproblems.com/209 (status DISPROVED (LEAN)); resolution: Z. Füredi and I. Palásti,
-Arrangements of lines with a large number of triangles, Proc. Amer. Math. Soc. 92 (1984), 561-566 (d
-not divisible by 9); J. García Escudero, Gallai triangles in configurations of lines in the
-projective plane, C. R. Math. Acad. Sci. Paris 354 (2016), 551-554 (all d ≥ 4), Lemma 1 and Theorem
-1: for each d ≥ 4, configurations of d lines in the plane, any two meeting, with no vertex on more
-than three lines and no Gallai triangle; erdosproblems.com/209: false when 9 ∤ d (Füredi-Palásti)
-and for all d ≥ 4 (Escudero), https://doi.org/10.1016/j.crma.2016.03.003.
+For every natural number `d ≥ 4`, there are exactly `d` pairwise nonparallel lines in the real
+plane, with at most three through any point and no Gallai triangle.
+
+Source: J. García Escudero, Gallai triangles in configurations of lines in the projective plane,
+C. R. Math. Acad. Sci. Paris 354 (2016), 551-554, Lemma 1 and Theorem 1,
+https://doi.org/10.1016/j.crma.2016.03.003.
 -/
 theorem lineArrangementHasGallaiTriangle_refuted : ¬ lineArrangementHasGallaiTriangle := by
   classical
