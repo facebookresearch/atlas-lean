@@ -78,23 +78,30 @@ whenever `b₀, c₀ > 0` and every `wᵢ ≠ 0`.
   statements above on the equilibria and on `I`, and, for every `n`-trait model with
   `b₀, c₀ > 0` and every `wᵢ ≠ 0`, the positive definiteness of the index matrix. The normalized
   density and its Fisher information come from `lawOf_exponential_eq_expMeasure` and
-  `fisherInformation_exponential` in `MathlibExt.Probability.Statistics.FisherInformation`.
+  `fisherInformation_exponential` in the module
+  `MathlibExt.Probability.Statistics.FisherInformationExponential`.
 
 ## Conventions
 
-* `∂_θ` is `deriv` and `ln` is `Real.log`; `step` and the other definitions accept arbitrary
-  real parameters, with Lean's conventions (`x / 0 = 0`, `Real.log 0 = 0`, `deriv` is `0` where
-  the function is not differentiable), which do not arise under the hypotheses above.
-* Integrals over `(0, ∞)` are Bochner integrals against Lebesgue measure on `Ioi 0`. The measure
-  with density `f` is `lawOf (volume.restrict (Ioi 0))`, and the Fisher information of a family
-  of densities `p θ` is `fisherInformation`, `∫ (∂_θ p θ x)² / p θ x dx`.
-* Equilibria are counted as distinct pairs `(x, θ)`, with `Set.ncard`.
+* `step` and the other definitions accept arbitrary real parameters. Where a formula is
+  undefined, `x / 0` is read as `0`, `ln y` as `ln |y|` with `ln 0` read as `0`, and a derivative
+  as `0` where the function is not differentiable; under the hypotheses above none of these
+  readings is needed.
+* Integrals over `(0, ∞)` are taken against Lebesgue measure, with the integral of a function
+  that is not integrable read as `0`. The measure with density `f` on `(0, ∞)`, negative values
+  of `f` read as `0`, is `lawOf`, and the Fisher information of a family of densities `p θ` is
+  `fisherInformation`, `∫ (∂_θ p θ x)² / p θ x dx`, with the integrand read as `0` where
+  `p θ x = 0`.
+* Equilibria are counted as distinct pairs `(x, θ)`.
 
 ## References
 
 * E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
   arXiv:2403.05044 (2024), Section 3: system (3.1) and the fixed-point equations (3.2),
   Theorem 3.1, Corollary 3.2, Proposition 3.3, Theorem 3.6, and Appendices A1, A2 and B.
+* The article was published under the same title in *Symmetry* 16 (2024), 1522. Only the
+  preprint was read; the numbering of sections, equations and results used here is the
+  preprint's.
 -/
 
 @[expose] public section
@@ -104,16 +111,16 @@ namespace Domains.Biology.Ecology.DarwinianTraitDynamics
 open MeasureTheory Set Real Matrix
 open MathlibExt.Probability.Statistics.FisherInformation
 
-/-- **Parameters of the Darwinian population model.** The maximal birth rate `b₀`, the width
-`w` of the Gaussian birth-rate profile, the competition coefficient `c₀`, the trait sensitivity
-`κ` of competition, the reference trait `u` and the speed of evolution `σ`, which enters the
-trait update as `σ²`. The fields are arbitrary real numbers; the source takes
-`b₀, w, c₀, κ, σ > 0`.
+/-- **Parameters of the Darwinian population model.** The birth rate `b₀` at the trait `0`
+(the maximal birth rate when `b₀ > 0`), the width `w` of the Gaussian birth-rate profile, the
+competition coefficient `c₀`, the trait sensitivity `κ` of competition, the reference trait `u`
+and the speed of evolution `σ`, which enters the trait update as `σ²`. The fields are arbitrary
+real numbers; the source takes a constant `u` and positive constants `σ, b₀, c₀, κ, w`.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Section 3.1, system (3.1). -/
 structure Model where
-  /-- The maximal birth rate `b₀`, at the optimal trait `0`. -/
+  /-- The birth rate `b₀` at the trait `0` (the maximal birth rate when `b₀ > 0`). -/
   b₀ : ℝ
   /-- The width `w` of the birth-rate profile. -/
   w : ℝ
@@ -131,7 +138,11 @@ namespace Model
 variable (M : Model)
 
 /-- **Birth rate of the Darwinian population model.** The Gaussian profile
-`b(θ) = b₀ exp(-θ² / (2 w²))` of the trait `θ`, with Lean's convention `x / 0 = 0`.
+`b(θ) = b₀ exp(-θ² / (2 w²))` of the trait `θ`, for arbitrary real `b₀` and `w`, with `θ² / 0`
+read as `0` when `w = 0`.
+
+Kwessi's version: `b(θ) = b₀ e^{-θ²/(2w²)}`, for positive constants `b₀` (the initial birth
+rate) and `w` (the standard deviation of the distribution of birth rates).
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Section 3.1, system (3.1). -/
@@ -154,9 +165,13 @@ noncomputable def fitness (x θ : ℝ) : ℝ := M.birthRate θ * exp (-(M.compet
 
 /-- **Map of the Darwinian population model.** The update
 `(x, θ) ↦ (x G(x, θ), θ + σ² ∂_θ ln G(x, θ))` of the density `x` and the mean trait `θ`, where
-`G` is `fitness` and `∂_θ ln G(x, θ)` is `deriv` at `θ` of `θ' ↦ Real.log (G(x, θ'))`.
-Mathlib's conventions apply: `deriv` is `0` where the function is not differentiable, and
-`Real.log y` is the logarithm of `|y|`, with `Real.log 0 = 0`.
+`G` is `fitness` and `∂_θ ln G(x, θ)` is the derivative at `θ` of `θ' ↦ ln G(x, θ')`, for
+arbitrary real parameters: `ln y` is read as `ln |y|`, with `ln 0` read as `0`, and the
+derivative is read as `0` where that function is not differentiable.
+
+Kwessi's version, system (3.1): `x_{t+1} = x_t G(x_t, θ_t, u_t)`,
+`θ_{t+1} = θ_t + σ² g(x_t, θ_t, u_t)`, with `G(x, θ, u) = b(θ) e^{-c_u(θ) x}` and the score
+`g = ∂_θ ln G`, for a constant `u` and positive constants `σ, b₀, c₀, κ, w`.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Section 3.1, system (3.1). -/
@@ -171,16 +186,23 @@ arXiv:2403.05044 (2024), Section 3.1, Proposition 3.3. -/
 def nontrivialEquilibria : Set (ℝ × ℝ) := {p | p.1 ≠ 0 ∧ Function.IsFixedPt M.step p}
 
 /-- **Birth–competition ratio of the Darwinian population model.** The ratio
-`Γ_u(θ) = b(θ) / c_u(θ)`, where `b` is `birthRate` and `c_u` is `competition`, with Lean's
-convention `x / 0 = 0`.
+`Γ_u(θ) = b(θ) / c_u(θ)`, where `b` is `birthRate` and `c_u` is `competition`, for arbitrary
+real parameters, with `x / 0` read as `0`.
+
+Kwessi's version, Theorem 3.1: `Γ_u(θ) = b(θ)/c_u(θ)` for the model (3.1), with a constant `u`
+and positive constants `b₀, c₀, κ, w`.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Theorem 3.1. -/
 noncomputable def birthCompetitionRatio (θ : ℝ) : ℝ := M.birthRate θ / M.competition θ
 
 /-- **Information index of the Darwinian population model.** The index
-`I(θ) = 1 / w² + κ² Γ_u(θ)`, where `Γ_u` is `birthCompetitionRatio`, with Lean's convention
-`1 / 0 = 0`. The source calls this expression the Fisher information of the system.
+`I(θ) = 1 / w² + κ² Γ_u(θ)`, where `Γ_u` is `birthCompetitionRatio`, for arbitrary real
+parameters, with `1 / 0` read as `0`.
+
+Kwessi's version, Theorem 3.1: for the model (3.1), with a constant `u` and positive constants
+`b₀, c₀, κ, w`, the expression `I(θ) = 1/ω² + κ² Γ_u(θ)`, printed with `ω` for `w`, which the
+source calls the Fisher information of the system.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Theorem 3.1. -/
@@ -404,15 +426,21 @@ private lemma informationIndex_max (hw : 0 < M.w) :
 
 end Model
 
-/-- **Parameters of the multi-trait Darwinian population model.** For `n` traits: the maximal
-birth rate `b₀`, the competition coefficient `c₀`, and for each trait `i` the width `w i` of the
-birth-rate profile, the trait sensitivity `κ i` of competition and the reference trait `u i`.
-The fields are arbitrary real numbers.
+/-- **Parameters of the multi-trait Darwinian population model.** For `n` traits: the birth
+rate `b₀` at the trait vector `0` (the maximal birth rate when `b₀ > 0`), the competition
+coefficient `c₀`, and for each trait `i` the width `w i` of the birth-rate profile, the trait
+sensitivity `κ i` of competition and the reference trait `u i`. The fields are arbitrary real
+numbers.
+
+Kwessi's version, Section 3.2: one species with `n` traits `Θ = (θ₁, …, θₙ)` and a vector
+`U = (u₁, …, uₙ)`, with the hypotheses (H1) `b(Θ) = b₀ exp(-∑ᵢ θᵢ²/(2wᵢ²))` is the joint
+distribution of the independent traits `θᵢ`, each with mean `0` and variance `wᵢ²`, and (H2)
+`c_U(Θ) = c₀ exp(-∑ᵢ κᵢ(θᵢ - uᵢ))`.
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Section 3.2, hypotheses H1 and H2. -/
 structure MultiTraitModel (n : ℕ) where
-  /-- The maximal birth rate `b₀`. -/
+  /-- The birth rate `b₀` at the trait vector `0` (the maximal birth rate when `b₀ > 0`). -/
   b₀ : ℝ
   /-- The competition coefficient `c₀`. -/
   c₀ : ℝ
@@ -430,7 +458,9 @@ variable {n : ℕ} (N : MultiTraitModel n)
 /-- **Birth–competition ratio of the multi-trait Darwinian population model.** The ratio
 `Γ_U(Θ) = b(Θ) / c_U(Θ)` at the trait vector `Θ`, with the birth rate
 `b(Θ) = b₀ exp(-∑ᵢ θᵢ² / (2 wᵢ²))` and the competition coefficient
-`c_U(Θ) = c₀ exp(-∑ᵢ κᵢ (θᵢ - uᵢ))`, and Lean's convention `x / 0 = 0`.
+`c_U(Θ) = c₀ exp(-∑ᵢ κᵢ (θᵢ - uᵢ))`, for arbitrary real parameters, with `x / 0` read as `0`.
+
+Kwessi's version, Theorem 3.6: `Γ_U(Θ) = b(Θ)/c_U(Θ)`, with `b` and `c_U` as in (H1) and (H2).
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Section 3.2, hypotheses H1 and H2, and Theorem 3.6. -/
@@ -439,7 +469,12 @@ noncomputable def birthCompetitionRatio (Θ : Fin n → ℝ) : ℝ :=
 
 /-- **Information index matrix of the multi-trait Darwinian population model.** The `n × n`
 matrix `I(Θ) = diag(w₁⁻², …, wₙ⁻²) + Γ_U(Θ) κ κᵀ`, with entries `δᵢⱼ / wᵢ² + Γ_U(Θ) κᵢ κⱼ`,
-where `Γ_U` is `birthCompetitionRatio`, with Lean's convention `1 / 0 = 0`.
+where `Γ_U` is `birthCompetitionRatio`, for arbitrary real parameters, with `1 / 0` read as `0`.
+
+Kwessi's version, Theorem 3.6: under (H1), (H2) and (H3), the last saying that the density of
+`x_t` at `t = 1` is `G(x, Θ, U) = b(Θ) exp(-c_U(Θ) x)`, the matrix with diagonal entries
+`1/wᵢ² + κᵢ² Γ_U(Θ)` and off-diagonal entries `κᵢ κⱼ Γ_U(Θ)`, which the source calls the
+Fisher information matrix of the system (3.7).
 
 Source: E. Kwessi, "Information theory in a Darwinian evolution population dynamics model",
 arXiv:2403.05044 (2024), Theorem 3.6. -/
@@ -469,7 +504,7 @@ and `I` for `birthRate`, `competition`, `fitness`, `birthCompetitionRatio` and
 `(x, θ)` of `step` with `x ≠ 0`. Then:
 
 1. `(x, θ) ∈ E` iff `x ≠ 0`, `G(x, θ) = 1` and `∂_θ ln G(x, θ) = 0`, where, as in `step`,
-   `∂_θ ln G(x, θ)` is `deriv` at `θ` of `θ' ↦ Real.log (G(x, θ'))`.
+   `∂_θ ln G(x, θ)` is the derivative at `θ` of `θ' ↦ ln G(x, θ')`.
 2. If `ξ₁ < 0`, then `E` is empty.
 3. If `ξ₁ = 0`, then `E = {P(-1/κ)}`, which has exactly one element.
 4. If `ξ₁ > 0` and `b₀ ≠ 1`, then `E = {P(θ₊), P(θ₋)}` with `θ₊ ≠ θ₋`, and `E` has exactly two
@@ -483,8 +518,8 @@ and `I` for `birthRate`, `competition`, `fitness`, `birthCompetitionRatio` and
 8. Some `(x, θ) ∈ E` has `x > 0` iff `b₀ > 1`; and if `b₀ > 1`, the elements of `E` with `x > 0`
    form the set `{P(θ₊)}`.
 
-Let `ν` be Lebesgue measure on `(0, ∞)`, against which all integrals below are Bochner
-integrals, and let `q(θ, x) = c_u(θ) exp(-c_u(θ) x)`. Then:
+Let `ν` be Lebesgue measure on `(0, ∞)`, against which the integrals below are taken, and let
+`q(θ, x) = c_u(θ) exp(-c_u(θ) x)`. Then:
 
 9. `Γ_u(θ) = (b₀/c₀) exp(-θ²/(2w²) + κ(θ - u))` for every `θ`.
 10. `I(θ) = 1/w² + κ² c_u(θ) ∫₀^∞ x G(x, θ) dx` for every `θ`.
@@ -495,7 +530,7 @@ integrals, and let `q(θ, x) = c_u(θ) exp(-c_u(θ) x)`. Then:
     family `q` with respect to `ν` (`fisherInformation`) is `κ²` at every `θ`, so no `θ₀` is a
     strict maximizer of it; and `I` is not that Fisher information, as a function of `θ`.
 13. `-∫₀^∞ ∂²_θ ln G(x, θ) · G(x, θ) dx = (1/w² + κ²) Γ_u(θ)` for every `θ`, where `∂²_θ` is
-    `deriv` applied twice in `θ`.
+    the second derivative in `θ`.
 14. `I(θ) ≤ I(w²κ)` for every `θ`, with `I(θ) < I(w²κ)` for every `θ ≠ w²κ`, and
     `I(w²κ) = 1/w² + κ² (b₀/c₀) exp((wκ)²/2 - κu)`.
 15. For every `n` and every `n`-trait model with `b₀ > 0`, `c₀ > 0` and `wᵢ ≠ 0` for every `i`,
