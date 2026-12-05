@@ -176,17 +176,18 @@ f_{\pi,\min} \in \operatorname*{arg\,min}_{f \in \mathcal{F}_{\pi,\varepsilon}} 
 f_{\pi,\max} \in \operatorname*{arg\,max}_{f \in \mathcal{F}_{\pi,\varepsilon}} f(s_0, \pi).
 $$
 
-Every maximizer and every minimizer may be chosen: no tie is broken. The width of the version
-space of $\pi$ is $\Delta f_\pi = f_{\pi,\max} - f_{\pi,\min}$.
+Every maximizer and every minimizer may be chosen: no tie is broken, and the values of the two
+maps at policies outside $\Pi$ play no role. The width of the version space of $\pi$ is
+$\Delta f_\pi = f_{\pi,\max} - f_{\pi,\min}$.
 
 Source: T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal, *Bellman-consistent Pessimism
 for Offline Reinforcement Learning*, Advances in Neural Information Processing Systems 34
 (NeurIPS 2021), arXiv:2106.06926v6, Section 3, Eqs. (3.1) and (3.2) and the definitions of
 $f_{\pi,\min}$, $f_{\pi,\max}$ and $\Delta f_\pi$ after them, which write argmax and argmin and do
 not say how ties are broken or what happens when a version space is empty. The setting of its
-Section 2 has finitely many states, rewards in $[0, R_{\max}]$, $\gamma \in [0, 1)$, functions
-of $\mathcal{F}$ with values in $[0, V_{\max}]$ and data of $n$ independent tuples with
-$r_i = R(s_i, a_i)$. -/
+Section 2 has finitely many states and actions, finite classes $\Pi$ and $\mathcal{F}$, rewards in
+$[0, R_{\max}]$, $\gamma \in [0, 1)$, functions of $\mathcal{F}$ with values in
+$[0, V_{\max}]$ and data of $n$ independent tuples with $r_i = R(s_i, a_i)$. -/
 structure IsBellmanConsistentPessimism [Fintype A] {n : ℕ} (γ : ℝ) (s₀ : S)
     (pols : Finset (StochasticPolicy S A)) (F : Finset (S × A → ℝ)) (hF : F.Nonempty)
     (D : Fin n → S × A × ℝ × S) (ε : ℝ) (πhat : StochasticPolicy S A)
@@ -224,7 +225,7 @@ which define the rule, are attained whenever $\Pi$ and these version spaces are 
 Source: derived here. T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal,
 *Bellman-consistent Pessimism for Offline Reinforcement Learning*, Advances in Neural Information
 Processing Systems 34 (NeurIPS 2021), arXiv:2106.06926v6, define the output by Eq. (3.2) and
-$f_{\pi,\min}$ and $f_{\pi,\max}$ after it (Section 3), as an argmax and argmins over the finite
+$f_{\pi,\min}$ and $f_{\pi,\max}$ after it (Section 3), by argmax and argmin over the finite
 classes of Section 2, without discussing an empty version space. -/
 theorem exists_isBellmanConsistentPessimism_iff :
     (∃ πhat fmin fmax, IsBellmanConsistentPessimism γ s₀ pols F hF D ε πhat fmin fmax) ↔
@@ -320,9 +321,9 @@ let $Q^\pi(s, a) = R(s, a) + \gamma \sum_{s'} P(s' \mid s, a)\, V^\pi(s')$ be it
 let $J(\pi) = V^\pi(s_0)$ be its value at a state $s_0$, its expected discounted return from
 $s_0$: `tendsto_mrpValue` writes $V^\pi$ as the sum of the series
 $\sum_{t \ge 0} \gamma^t (P^\pi)^t r^\pi$, where $P^\pi$ is the transition matrix and $r^\pi$
-the expected reward of $\pi$. Let $\hat\pi$ and the maps
-$\pi \mapsto f_{\pi,\min}$ and $\pi \mapsto f_{\pi,\max}$ form a run of Bellman-consistent
-pessimism (`IsBellmanConsistentPessimism`) with this $\gamma$ and $s_0$, a finite set $\Pi$ of
+the expected reward of $\pi$. Let $\hat\pi$ and the maps $\pi \mapsto f_{\pi,\min}$ and
+$\pi \mapsto f_{\pi,\max}$ form a run of Bellman-consistent pessimism
+(`IsBellmanConsistentPessimism`) with this $\gamma$ and $s_0$, a finite set $\Pi$ of
 stochastic policies, a finite nonempty set $\mathcal{F}$ of functions $S \times A \to \mathbb{R}$,
 a dataset $\mathcal{D}$ of $n$ tuples in $S \times A \times \mathbb{R} \times S$ and a threshold
 $\varepsilon$. If $Q^\pi \in \mathcal{F}_{\pi,\varepsilon}$ for every $\pi \in \Pi$, then for
