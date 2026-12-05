@@ -54,7 +54,7 @@ the deduction of this theorem from them.
 
 ## Proof depends on
 
-- [Chebotarev density theorem](../adeles-class-field-theory/chebotarev-density-theorem.md), for the step from equal traces of Frobenius at almost all primes to isomorphic semisimple representations, with the Brauer–Nesbitt theorem (Deligne–Serre, Lemma 3.2)
+- [Semisimple Galois representations with the same Frobenius polynomials are isomorphic](deligne-serre-theorem-on-weight-one-forms/image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md), Deligne–Serre's Lemme 3.2, for the step from equal traces of Frobenius at almost all primes to isomorphic semisimple representations
 
 Its proof also uses the inputs listed in the expansion note.
 

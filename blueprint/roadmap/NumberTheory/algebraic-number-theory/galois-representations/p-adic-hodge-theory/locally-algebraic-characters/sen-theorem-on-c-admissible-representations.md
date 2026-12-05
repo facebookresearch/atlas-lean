@@ -21,7 +21,7 @@ $1$, for $V = \mathbb{Q}_p(\eta)$, the statement is Tate's, the case of the
 
 ## Proof depends on
 
-- [Structure of the rings of periods](../period-rings/README.md), for Sen's theory of $C$-representations (its item 1): the Sen operator $\Theta$ and Theorem 4.40 of Fontaine–Ouyang, from which Corollary 4.41 (a $C$-representation is trivial exactly when $\Theta = 0$) follows, and Sen's Proposition 4.43 ($\Theta = 0$ exactly when $\rho(I_K)$ is finite), which together give the statement (Fontaine–Ouyang, Proposition 4.44)
+- [Structure of the rings of periods](../period-rings/README.md), for Sen's theory of $C$-representations: the Sen operator $\Theta$ and Theorem 4.40 of Fontaine–Ouyang, from which Corollary 4.41 (a $C$-representation is trivial exactly when $\Theta = 0$) follows, and Sen's Proposition 4.43 ($\Theta = 0$ exactly when $\rho(I_K)$ is finite), which together give the statement (Fontaine–Ouyang, Proposition 4.44)
 
 ## Sources
 
