@@ -21,7 +21,7 @@
 - [Closed form for the male frequency at an X-linked locus](snd-iterate-sub-pbar.md)
 
 - [Stability of the monomorphic states under differential viability selection in the two sexes](stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
-- [Protected polymorphism under opposing additive selection in the two sexes](protected-polymorphism-under-opposing-additive-selection-in-the-two-sexes.md)
+- [Instability of both monomorphic states under opposing additive selection in the two sexes](instability-of-both-monomorphic-states-under-opposing-additive-selection.md)
 
 - [Sex-differential viability selection makes the sexes' allele frequencies differ](sex-differential-viability-selection-dioecy.md)
 
