@@ -126,7 +126,8 @@ lemma W_prodLift_toSheafify :
   exact W_prodLift _ _
 
 /-- The action of `M` on `sheafify Q`, as a map of presheaves of sets: the unique extension of
-`actHom` along `Q × M ⟶ sheafify Q × M` (`prodLift_toSheafify_sheafifyActHom`). -/
+`actHom` followed by the sheafification map along `Q × M ⟶ sheafify Q × M`
+(`prodLift_toSheafify_sheafifyActHom`). -/
 noncomputable def sheafifyActHom :
     FunctorToTypes.prod (sheafify J T.Q) (forgetPresheaf M) ⟶ sheafify J T.Q :=
   ((W_prodLift_toSheafify T) _ (isSheaf_sheafify T)).2 (T.actHom ≫ toSheafify J T.Q) |>.choose
