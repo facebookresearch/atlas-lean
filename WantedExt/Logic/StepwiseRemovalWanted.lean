@@ -44,7 +44,10 @@ and a satisfiability predicate on the indexed formulas (the indexed version of t
 Definition 2.1), uniform in the index type, together with the clauses they satisfy: the usual
 clauses for atoms, falsity, Booleans and possibility, the removal clause of the paper's
 Definition 1.1 evaluating the postcondition in the deletion submodel, the satisfiability
-description, and agreement with Kripke satisfaction on the embedded basic-modal fragment. -/
+description, and agreement with Kripke satisfaction on the embedded basic-modal fragment. The
+paper's own language (Definition 2.1) has a single diamond and no primitive falsity,
+`φ ::= p | ¬φ | (φ ∨ φ) | ◇φ | ⟨-φ⟩φ`, and its removal clause (Definition 1.1) is stated for a
+model `(W, R, V)` with a single relation `R`. -/
 structure MlsrSemantics (Atom : Type w) where
   /-- Satisfaction of MLSR formulas at worlds of relational models. -/
   satisfies : { World : Type u } → { Index : Type v } → RelModel World Index Atom →
