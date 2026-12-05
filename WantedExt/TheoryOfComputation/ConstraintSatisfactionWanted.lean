@@ -62,9 +62,9 @@ def StructWellFormed (X : FinRelStruct) : Prop :=
     ∀ s, s < X.1.length →
       ∀ t ∈ X.2.2.getD s [], t.length = X.1.getD s 0 ∧ ∀ v ∈ t, v < X.2.1
 
-/-- **Well-formed templates.** A template is a well-formed structure whose domain is nonempty. -/
+/-- **Well-formed templates.** A template is a well-formed structure. -/
 def TemplateWellFormed (A : FinRelStruct) : Prop :=
-  StructWellFormed A ∧ 0 < A.2.1
+  StructWellFormed A
 
 /- **Homomorphisms.** A map `f : ℕ → ℕ` is a homomorphism `X → A` when it sends every vertex
 of `X` to a vertex of `A`, both structures share the signature, and the image of every tuple
@@ -92,11 +92,7 @@ noncomputable def cspDec (A : FinRelStruct) :
 
 /-- **Graph targets as single-binary-relation templates.** A target with `m` vertices and edge
 list `F` is the template over the signature `[2]` whose single binary relation lists every
-edge in both orientations, `[u, v]` and `[v, u]`. Fixing the target of the variable-target
-GRAPH HOMOMORPHISM decision problem
-`MetaMathlibExt.Complexity.NPComplete.GraphHomomorphism.graphHomomorphismDec` to such a
-template is graph `H`-colouring; `k`-colouring is the complete graph on `k` vertices read
-this way. The binary relation is symmetric, as in `Cslib.Complexity.Karp.edgeGraph`. -/
+edge in both orientations, `[u, v]` and `[v, u]`. -/
 def graphTemplate (m : ℕ) (F : List (ℕ × ℕ)) : FinRelStruct :=
   ([2], m, [F.flatMap fun e => [[e.1, e.2], [e.2, e.1]]])
 
