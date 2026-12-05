@@ -1,5 +1,6 @@
 # Smooth manifolds with boundary and corners
 
+- [C^n manifolds with corners](is-manifold.md)
 - [Frontier range eq i Union](frontier-range-eq-i-union.md)
 - [Is Corner](is-corner.md)
 - [Of mem maximal Atlas](of-mem-maximal-atlas.md)
