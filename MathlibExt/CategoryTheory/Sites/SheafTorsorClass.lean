@@ -26,8 +26,7 @@ extension class (`CategoryTheory.ShortComplex.ShortExact.extClass`) of the short
   torsor `P^s`, on which `m` acts as `p ↦ p · s(m)`, has class `(s⁻¹)_* [P]`.
 
 The sign convention is that of Mathlib's `extClass`, the one `kummerClass` uses for the Kummer
-sequence. No comparison is made with the Čech description of the class, in which
-the class of `P` is given by the cocycle `m_ij` with `s_i · m_ij = s_j`.
+sequence.
 -/
 
 @[expose] public section
@@ -139,8 +138,7 @@ variable [HasSheafify J (ModuleCat.{max u v} R)]
 /-- The **class of a torsor**: for an `M`-torsor `P`, the extension class in
 `Ext¹(R, M)`, with `R` the constant sheaf, of the short exact sequence `0 → M → E_P → R → 0`
 (`extensionSequence`). The sign convention is that of `ShortComplex.ShortExact.extClass`, as for
-the Kummer class `kummerClass`; no comparison with the Čech cocycle of the Stacks Project,
-Lemma 21.4.3 (Tag 03AJ), is made here. -/
+the Kummer class `kummerClass`. -/
 noncomputable def torsorClass (T : SheafTorsor M) :
     Abelian.Ext.{t} ((constantSheaf J (ModuleCat.{max u v} R)).obj (ModuleCat.of R R)) M 1 :=
   T.extensionSequence_shortExact.extClass
