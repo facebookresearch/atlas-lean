@@ -4,3 +4,5 @@ Deterministic models of predation, competition, resource use and dispersal, and 
 
 - [Ecological interaction models](ecological-interaction-models/README.md)
 - [Stochastic and evolutionary population models](stochastic-and-evolutionary-population-models/README.md)
+- [Marginal Value](marginal-value/README.md)
+- [Smith Fretwell](smith-fretwell/README.md)
