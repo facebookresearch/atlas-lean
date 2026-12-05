@@ -509,10 +509,10 @@ corrected: the source prints `1/b(θ) = c_u'(θ) x` for `b'(θ)/b(θ) = c_u'(θ)
 `θ_*/(2w²)` for `θ_*²/(2w²)` in `x_*` and `√ξ₀` for `√ξ₁`, and cites system (3.7) for (3.1) in
 its first case; item 5 corrects that proposition, which claims two nontrivial fixed points
 whenever `ξ₁ > 0`. Item 10 is Theorem 3.1, which prints `ω` for `w`, with its proof in
-Appendix A1, and item 9 is the formula for `I` in Appendix A2. Corollary 3.2 gives the maximizer
-`w²κ` and the value `I(w²κ)` of item 14. The matrix in item 15 is that of Theorem 3.6. The
-second formula in item 6, items 7, 8 and 11–13, the strict inequality in item 14 and the positive
-definiteness in item 15 are derived here. -/
+Appendix A1, and item 9 is the expression for `Γ_u` inside the formula for `I` in Appendix A2.
+Corollary 3.2 gives the maximizer `w²κ` and the value `I(w²κ)` of item 14. The matrix in item 15
+is that of Theorem 3.6. The second formula in item 6, items 7, 8 and 11–13, the strict inequality
+in item 14 and the positive definiteness in item 15 are derived here. -/
 theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (hw : 0 < M.w)
     (hc₀ : 0 < M.c₀) (hκ : 0 < M.κ) (hσ : M.σ ≠ 0) :
     let ξ₁ := 1 / M.κ ^ 2 + 2 * M.w ^ 2 * Real.log M.b₀

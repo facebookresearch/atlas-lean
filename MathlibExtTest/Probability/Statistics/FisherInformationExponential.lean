@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 * Boundary case: the positive constant rate `3` has Fisher information `0`.
 * The measure with density `e^θ e^{-e^θ x}` on `(0, ∞)` is `expMeasure (e^θ)`, a probability
   measure; so is the one for the positive constant rate `3`; and for the negative constant rate
-  `-1` the measure is `expMeasure (-1)`.
+  `-1` the measure is `expMeasure (-1)` (both are the zero measure).
 -/
 
 open MeasureTheory Set Real
@@ -63,7 +63,8 @@ example (θ : ℝ) :
   rw [lawOf_exponential_eq_expMeasure (fun _ => 3) θ]
   exact ProbabilityTheory.isProbabilityMeasure_expMeasure (by norm_num)
 
--- The identification needs no sign condition: the negative constant rate `-1`.
+-- The identification needs no sign condition: for the negative constant rate `-1` both sides
+-- are the zero measure.
 example (θ : ℝ) :
     lawOf (volume.restrict (Ioi 0)) (fun _ x => -1 * exp (-(-1 * x))) θ =
       ProbabilityTheory.expMeasure (-1) :=
