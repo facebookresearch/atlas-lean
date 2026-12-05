@@ -16,9 +16,11 @@ public import MathlibExt.NumberTheory.NumberField.Completion.AdicCompletionEmbed
 # The complex Galois representation from the representations modulo `ℓ`
 
 Deligne–Serre's §8.6, assembled: from representations `ρ_ℓ` modulo infinitely many primes `ℓ`, of
-bounded image, with Frobenius polynomials the reductions of `1 - a_p T + e_p T²`, the Chebotarev
-density theorem gives a complex representation with finite image, unramified outside `N`, with
-these Frobenius polynomials (`exists_galoisRep_complex`). The lifting step comes from
+bounded image, each unramified outside `Nℓ`, with Frobenius polynomials the reductions of
+`1 - a_p T + e_p T²`, the Chebotarev density theorem gives a complex representation with finite
+image, unramified outside `N`, with these Frobenius polynomials (`exists_galoisRep_complex`). The
+hypothesis that each `ρ_ℓ` is unramified outside `Nℓ` controls the ramification of the result;
+bounded image and compatible Frobenius polynomials do not replace it. The lifting step comes from
 `CompleteLift.exists_lift_of_isAdicComplete` (`finiteGroupRepLift`), and the embedding of the
 completion into `ℂ` from `NumberField.exists_ringHom_adicCompletion_complex`.
 -/
@@ -71,7 +73,10 @@ theorem coe_algebraMap_adicCompletionIntegers {K : Type} [Field K] [NumberField 
   rw [HeightOneSpectrum.algebraMap_adicCompletionIntegers_apply]
   rfl
 
--- The lift of the representation modulo `ℓ`, with values in the completion `K_v` itself.
+-- The lift of the representation modulo `ℓ`, with values in the completion `K_v` itself: a
+-- representation with open kernel, trivial on inertia outside `Nℓ` and with the given Frobenius
+-- polynomials at the primes `p ∤ Nℓ`. The conclusion does not give an integral model reducing to
+-- `ρbar`.
 theorem exists_lift_adicCompletion {K : Type} [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K)) {ℓ : ℕ} [Fact ℓ.Prime] (r : 𝓞 K →+* ZMod ℓ)
     (hker : RingHom.ker r = v.asIdeal) {N : ℕ} (a e : ℕ → 𝓞 K) (ρbar : GQ →* GL (Fin 2) (ZMod ℓ))
@@ -132,7 +137,9 @@ For a weight-one cuspidal eigenform `f` with eigenvalues `a_p` and character `ε
 the `ρ_ℓ` are its representations modulo `ℓ`, of bounded image by Lemme 8.4; this is §8.6 of the
 proof of the page *Galois representation of a weight-one cuspidal eigenform*. The proof lifts `ρ_ℓ`
 over the completion at `v_ℓ` for two large primes `ℓ ≠ ℓ'`, compares the two lifts by Chebotarev's
-theorem to make the first unramified at `ℓ`, and embeds the completion into `ℂ` over `K`.
+theorem, so that when `ℓ ∤ N` comparison with the second lift shows that the first is unramified at
+`ℓ`, and embeds the completion into `ℂ` over `K`. Deligne–Serre instead identify the two lifts by
+their Lemme 3.2.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §§8.5–8.6, pp. 525–526. -/
