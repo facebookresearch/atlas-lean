@@ -36,10 +36,18 @@ evapotranspiration), `RO t s = min (Rp t) (max s 0 / τR)` (runoff) and
 
 The model allows depth above field capacity and states no crop-yield response.
 
-Sources: R. G. Allen, L. S. Pereira, D. Raes and M. Smith, *Crop Evapotranspiration*,
-FAO Irrigation and Drainage Paper 56, 1998, Chapter 8, the soil water stress coefficient
-(Equations 80-81) and the root-zone water balance (Equations 85 and 88),
-`https://www.fao.org/3/x0490e/x0490e0e.htm`. -/
+The model is a continuous-time adaptation of the FAO-56 root-zone water balance: R. G. Allen,
+L. S. Pereira, D. Raes and M. Smith, *Crop Evapotranspiration*, FAO Irrigation and Drainage
+Paper 56, 1998, Chapter 8, the soil water stress coefficient (Equations 80-81) and the root-zone
+water balance (Equations 85 and 88), `https://www.fao.org/3/x0490e/x0490e0e.htm`. FAO-56 keeps a
+daily balance of the root-zone depletion; the capped continuous losses above replace its daily
+steps, and FAO-56 states no existence, uniqueness or invariance result.
+
+Existence on `[0, ∞)` follows from the Picard–Lindelöf theorem with a global Lipschitz constant,
+and forward uniqueness and nonnegativity from the comparison theorem (the field is at least
+`P t + I t ≥ 0` at every depth `s ≤ 0`): G. Teschl, *Ordinary Differential Equations and
+Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012,
+Theorem 1.3 (§1.5), Theorem 2.2 (§2.2) and Corollary 2.6 (§2.3). -/
 public theorem_wanted field_water_budget_capped_losses
     (P I Ep Rp : ℝ → ℝ)
     (hPcont : Continuous P) (hPnn : ∀ t, 0 ≤ P t)
