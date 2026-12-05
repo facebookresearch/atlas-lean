@@ -4,7 +4,7 @@ Let i:hMod_E^ff→hMod_E and j:Mod_E*^ff→Mod_E* be full inclusions. Define
 
 $$\mathbb T_m=\operatorname{Lan}_{\pi_*i}(\pi_*LP_mi).$$
 
-For finite-free N*, choose F with π*F=N*; the canonical value is $\mathbb T_mN_*\cong\pi_*LP_mF$. Put $\mathbb T=\bigoplus_{m\ge0}\mathbb T_m$. The finite-free source is essentially small; the target is the category of twisted parity coefficient modules.
+For finite-free N*, choose F with π*F=N*; the canonical value is $\mathbb T_mN_*\cong\pi_*LP_mF$. The finite-free source is essentially small; the target is the category of twisted parity coefficient modules.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ For finite-free N*, choose F with π*F=N*; the canonical value is $\mathbb T_mN_
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §4.2, p.343 (arXiv v2 §4.4)..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §4.2, p. 343 (arXiv v2 §4.4).

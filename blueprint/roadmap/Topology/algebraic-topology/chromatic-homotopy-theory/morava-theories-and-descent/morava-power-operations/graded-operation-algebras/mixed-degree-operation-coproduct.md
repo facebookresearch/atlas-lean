@@ -10,7 +10,7 @@ The multiplicativity map T(L_i⊗L_j)→T(L_i)⊗T(L_j) sends an additive operat
 
 - [The additive operation ring in degree minus q](graded-additive-operation-ring.md)
 - [Graded additive-operation weights are finite free](graded-operation-weights-finite-free.md)
-- [Two balanced tensor products of bimodules](../../../../../../Algebra/associative-algebras/twisted-bialgebras/right-balanced-bimodule-tensor.md)
+- [Two balanced tensor products of bimodules](../../../../../../Algebra/associative-algebras/hopf-and-monoid-algebras/twisted-bialgebras/right-balanced-bimodule-tensor.md)
 
 ## Proof depends on
 
@@ -19,4 +19,4 @@ The multiplicativity map T(L_i⊗L_j)→T(L_i)⊗T(L_j) sends an additive operat
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.5, p.359 (arXiv v2 Proposition 7.6).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.5, p. 359 (arXiv v2 Proposition 7.6).

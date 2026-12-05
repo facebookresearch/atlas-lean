@@ -1,10 +1,10 @@
 # The canonical Frobenius operation class
 
-The E0-linear dual of the augmentation quotient map σ*:E^0BΣ_p/J→E0/p defines $\bar\sigma\in\Gamma[1]/p\Gamma[1]$. Choose any lift σ∈Γ[1]. The congruence x·σ≡x^p modpB0 uses this normalized Frobenius-class presentation. Different lifts of this same class give the same congruence; the abstract operation presentation is transported by conjugation under an isomorphism of its representing free object.
+The augmentation-quotient map $\sigma^*:E^0B\Sigma_p/J\to E_0/p$, viewed in the base-changed $E_0$-linear dual, defines $\bar\sigma\in\Gamma[1]/p\Gamma[1]$. For any lift $\sigma\in\Gamma[1]$, the congruence $x\cdot\sigma\equiv x^p\pmod{pB_0}$ on a graded $\Gamma$-algebra is determined by this class. Changing the identification of the representing free object transports the class and its action by conjugation.
 
 ## Proof sketch
 
-The transfer quotient is finite free, and its source-linear dual is Gamma[1], so base change to E0/p gives the class. Two lifts differ bypγ, whose action on B changes the value by a multiple ofp. The representation-independent description is the natural Frobenius class; changing an identified presenting object conjugates its endomorphism algebra. This does not assert that arbitrary inner conjugates act identically on an unchanged Gamma-algebra.
+The transfer quotient is finite free, so its linear dual commutes with reduction modulo $p$. The dual before reduction is $\Gamma[1]$. Two lifts differ by $p\gamma$, whose action changes a value by $p(x\cdot\gamma)$. Evaluation in a representable functor is natural in the representing object, giving the asserted transport of the class and action.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ The transfer quotient is finite free, and its source-linear dual is Gamma[1], so
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §10.2 following Proposition 10.3, p. 367; Introduction§1.3, pp. 328–329 (arXiv v2 §10.3).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §10.2 following Proposition 10.3, p. 367; Introduction §1.3, pp. 328–329 (arXiv v2 §10.3).

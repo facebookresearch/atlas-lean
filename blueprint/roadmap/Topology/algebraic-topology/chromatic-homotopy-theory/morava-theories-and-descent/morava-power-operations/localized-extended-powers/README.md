@@ -1,6 +1,6 @@
 # Localized extended powers
 
-Source-scoped constructions and proof inputs for Rezk’s Morava E power operations.
+These results describe the extended-power functors on Morava $E$-modules, their localized monad, and their finiteness and parity properties.
 
 - [Finite freeness of cyclic permutation Thom spectra](cyclic-permutation-thom-finite-freeness.md)
 - [Even parity of localized extended powers on even finite-free input](even-input-extended-power-parity.md)
@@ -15,3 +15,9 @@ Source-scoped constructions and proof inputs for Rezk’s Morava E power operati
 - [Odd parity of the weight-p extended power of one shift](odd-shift-weight-p-parity.md)
 - [The Sylow-subgroup extended-power retract](sylow-extended-power-retract.md)
 - [The unital free E-algebra power functor](unital-free-e-algebra-power-functor.md)
+- [The base-p wreath subgroup has prime-to-p index](base-p-wreath-subgroup-sylow-index.md)
+- [EKMM cell-module models for symmetric powers](ekmm-cell-symmetric-power-comparison.md)
+- [Finite-free cochains and completed homology](finite-free-cochains-completed-homology-duality.md)
+- [The distinguished Morava p-series quotient](morava-p-series-weierstrass-basis.md)
+- [The prime-to-p finite-set transfer splitting](prime-to-p-finite-set-transfer-splitting.md)
+- [K-local duality and coefficient finiteness](k-local-duality-and-coefficient-finiteness.md)

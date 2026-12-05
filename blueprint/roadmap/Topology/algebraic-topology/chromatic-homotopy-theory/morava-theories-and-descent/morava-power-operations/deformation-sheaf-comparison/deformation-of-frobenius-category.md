@@ -4,7 +4,7 @@ Let Def_R have the marked deformations as objects. A morphism f:(G, i, alpha)→
 
 ## Depends on
 
-- [Marked deformations of the finite-height formal group](marked-formal-group-deformation.md)
+- [Change of base for marked formal group deformations](marked-formal-group-deformation.md)
 
 ## Sources
 

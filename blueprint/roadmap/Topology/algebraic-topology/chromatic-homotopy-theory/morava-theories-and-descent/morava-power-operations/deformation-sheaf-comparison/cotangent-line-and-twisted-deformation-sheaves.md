@@ -1,10 +1,10 @@
 # The cotangent line and twisted graded sheaves
 
-Let F_R(G)=O(G), with its augmentation to R, and I its augmentation ideal. The sheaf omega=I/I² is a rank-one symmetric object. Define Sh(Def, Mod)* by the omega-twisted parity tensor, and Sh(Def, Alg)* as its commutative monoid objects. No invertibility ofomega under all isogenies is asserted.
+For a formal group $G/R$, let $I_G\subseteq\mathcal O(G)$ be the augmentation ideal. The lines $\omega_R(G)=I_G/I_G^2$ form a quasi-coherent sheaf on $\operatorname{Def}$ with objectwise tensor symmetry $\omega\otimes\omega\to\omega\otimes\omega$ equal to the identity. Form the $\omega$-twisted parity tensor category $\operatorname{Sh}(\operatorname{Def},\operatorname{Mod})^*$ and its commutative monoid objects $\operatorname{Sh}(\operatorname{Def},\operatorname{Alg})^*$.
 
 ## Proof sketch
 
-A coordinate identifies O(G) with R[[x]], soI/I² is free rank1, and the interchange on its tensor square is identity. Formal-group morphisms induce the needed contravariant function/line maps. Apply the already constructed twisted tensor category; the definition is coordinate-independent even though the local trivialization is not.
+A formal coordinate identifies the augmented first-order neighbourhood with $R\oplus Rx$ and the cotangent line with $Rx$. Formal-group maps preserve the augmentation and induce the contravariant map on lines. The first-order neighbourhood commutes with ordinary scalar extension: in coordinates it is $R[x]/(x^2)$. Thus the line is quasi-coherent using ordinary tensor base change, without identifying ordinary scalar extension of the full function ring with the functions on the base-changed group. The two factors of a local free rank-one line interchange trivially. These constructions are independent of the coordinate.
 
 ## Depends on
 

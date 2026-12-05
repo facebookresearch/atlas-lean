@@ -16,4 +16,4 @@ The balanced tensor quotient by the coefficient object is exactly the relations 
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.7 and §7.2, pp.359–360; Remark 7.6 (arXiv v2 §§7.7–7.9).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.7 and §7.2, pp. 359–360; Remark 7.6 (arXiv v2 §§7.7–7.9).

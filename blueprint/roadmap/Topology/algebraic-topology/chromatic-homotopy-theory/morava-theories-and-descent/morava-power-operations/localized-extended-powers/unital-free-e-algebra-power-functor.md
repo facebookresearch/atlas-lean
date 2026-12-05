@@ -1,15 +1,34 @@
 # The unital free E-algebra power functor
 
-Let E be commutative Morava E-theory and M an E-module. Define P(M)=⋁_(m≥0)P_m(M), with P_m(M)=(M^(∧_E m))_(hΣ_m) and P_0(M)=E. The unit inserts weight1, and multiplication substitutes finite tensor blocks, using the wreath-product permutation action. In the derived commutative E-algebra model this is the free unital commutative E-algebra functor, and P is its monad on the E-module homotopy category.
+Let $E$ be commutative Morava $E$-theory. The free unital commutative
+$E$-algebra on an $E$-module $M$ has underlying derived module
+
+$$P(M)=\bigvee_{m\ge0} (M^{\wedge_E m})_{h\Sigma_m}.$$
+
+The summand at $m=0$ is $E$. On the homotopy category of $E$-modules,
+the unit of the resulting monad inserts weight one, and multiplication
+substitutes finite tensor blocks via the permutation action.
+
+## Construction
+
+In the EKMM category, let the model of $E$ be $q$-cofibrant as a
+commutative $S$-algebra and replace $M$ by a cell module. The free
+commutative $E$-algebra is the wedge of the strict symmetric powers.
+The map from each extended power (homotopy orbits) to the corresponding
+strict symmetric power is a weak equivalence. The monad multiplication
+is induced by the free/forgetful adjunction; on summands it concatenates
+the labelled tensor blocks and passes to the larger permutation group.
 
 ## Depends on
 
 - [Completed extended powers of Morava E-modules](../e-modules-and-completion/completed-e-extended-power.md)
 
-## Expansion
+## Proof depends on
 
-coherent derived commutative E-algebra free functor and its substitution model: source Rezk§3.8 states the EKMM cell-cofibrant identification; exact stable-owner free-CAlg support must be admitted if not already available.
+- [EKMM cell-module models for symmetric powers](ekmm-cell-symmetric-power-comparison.md)
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §3.8, p.337 (arXiv v2 §3.15); EKMM model and BMMSChapter1 cited there..
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, §3.8, p. 337 (arXiv v2 §3.15).
+- A. D. Elmendorf, I. Kriz, M. A. Mandell, and J. P. May, [*Rings, Modules, and Algebras in Stable Homotopy Theory*](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), Mathematical Surveys and Monographs 47, American Mathematical Society, 1997, Chapter II, §4, and Chapter III, Theorem 5.1 and Corollary 5.2, for the free algebra and the cell-module comparison.
+- R. R. Bruner, J. P. May, J. E. McClure, and M. Steinberger, *H∞ ring spectra and their applications*, Lecture Notes in Mathematics 1176, Springer, 1986, Chapter I, for the extended-power operations and their compositions.

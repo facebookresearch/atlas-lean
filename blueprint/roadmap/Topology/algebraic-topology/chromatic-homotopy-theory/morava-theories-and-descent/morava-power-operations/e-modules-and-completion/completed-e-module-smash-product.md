@@ -11,7 +11,7 @@ where $M\wedge_E N$ denotes the derived relative smash product and $L$ the modul
 ## Depends on
 
 - [Complete Morava E-modules](complete-morava-e-module.md)
-- [Relative smash of module spectra](../../../../stable-homotopy-theory/stable-structure/stable-limits-and-exactness/module-spectra.md)
+- [Relative smash product of module spectra](../../../relative-smash-of-module-spectra.md)
 
 ## Sources
 

@@ -14,3 +14,4 @@ Source-scoped constructions and proof inputs for Rezk’s Morava E power operati
 - [Finite freeness of the p-power transfer quotient](morava-e-weight-p-transfer-quotient-finite-free.md)
 - [Transfer quotients vanish outside p-power weights](non-p-power-transfer-quotient-zero.md)
 - [The symmetric-group cohomology transfer quotient](symmetric-group-transfer-quotient.md)
+- [The Morava E-theory Hopf ring of symmetric groups](strickland-symmetric-group-hopf-ring.md)

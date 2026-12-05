@@ -16,4 +16,4 @@ For a suspension of the unit, $[\Sigma^dE,M]_E=\pi_dM$. Finite wedge models give
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 3.6 and proof, p. 336 (arXiv v2 Proposition3.12); Hom extension used in Lemma4.3, p344..
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, Proposition 3.6, p. 336 (arXiv v2 Proposition 3.12); the arbitrary-target Hom comparison is also used in Lemma 4.3, p. 344.

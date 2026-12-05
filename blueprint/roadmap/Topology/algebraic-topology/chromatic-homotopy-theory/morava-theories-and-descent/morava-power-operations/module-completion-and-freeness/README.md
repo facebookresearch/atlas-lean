@@ -1,6 +1,6 @@
 # Module completion and finite freeness
 
-Source-scoped constructions and proof inputs for Rezk’s Morava E power operations.
+These results compare algebraic and spectral completion and describe finite-free and flat Morava $E$-modules.
 
 - [Derived completion on flat or finite modules](derived-completion-flat-and-finite.md)
 - [Derived maximal-ideal completion of coefficient modules](derived-maximal-ideal-completion.md)
@@ -14,3 +14,9 @@ Source-scoped constructions and proof inputs for Rezk’s Morava E power operati
 - [The reflection into L-zero-complete modules](l-zero-complete-module-reflection.md)
 - [The module-completion spectral sequence](module-completion-spectral-sequence.md)
 - [Underlying spectra of module localization](morava-module-localization-underlying-spectrum.md)
+- [K-localization on E(n)-local spectra](finite-type-localization-of-e-n-local-spectra.md)
+- [A free coefficient resolution is realized by an exact cofiber tower](free-coefficient-resolution-cofiber-tower.md)
+- [K-local completion of a free module computes ordinary coefficient completion](free-morava-module-completion-homotopy.md)
+- [Local homology and the Tor-limit sequence](local-homology-comparison.md)
+- [The enriched finite-free slice model](enriched-finite-free-slice-model.md)
+- [Finite-length free resolutions over the Morava coefficient ring](regular-local-coefficient-free-resolution.md)

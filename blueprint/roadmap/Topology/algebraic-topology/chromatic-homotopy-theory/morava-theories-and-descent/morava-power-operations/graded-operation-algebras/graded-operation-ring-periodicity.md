@@ -4,7 +4,7 @@ For every q, r∈Z there are noncanonical isomorphisms of rings $\Gamma^q\cong\G
 
 ## Proof sketch
 
-The periodicity line omega is free rank1 over E0, so a choice of generator gives the coefficient-module isomorphism. Transport the represented functor Hom(L_q, −) along it; conjugation identifies the additive endomorphism rings and their units/composition. No canonical trivialization of omega is inserted.
+The periodicity line $\omega$ is free of rank one over $E_0$, so a choice of generator gives the coefficient-module isomorphism. Transport the represented functor $\operatorname{Hom}(L_q,-)$ along it; conjugation identifies the additive endomorphism rings, including their units and composition.
 
 ## Depends on
 
@@ -13,4 +13,4 @@ The periodicity line omega is free rank1 over E0, so a choice of generator gives
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.1, pp.357–358 (arXiv v2 Proposition 7.2).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.1, pp. 357–358 (arXiv v2 Proposition 7.2).

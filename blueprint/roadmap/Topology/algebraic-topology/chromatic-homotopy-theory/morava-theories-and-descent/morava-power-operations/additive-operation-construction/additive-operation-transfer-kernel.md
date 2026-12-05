@@ -8,7 +8,7 @@ All non-p-power weight kernels vanish. The maps in this kernel are homology tran
 
 ## Proof sketch
 
-The primitive condition tests addition on the two-generator free algebra. The extended-power binomial formula sends a weight-m class under its diagonal to the sum of the proper partition-transfer terms, so the primitive kernel is precisely the displayed transfer kernel. Non-p-power kernels vanish by the preceding transfer result; weight1 gives Γ[0]=E0.
+The primitive condition tests addition on the two-generator free algebra. The extended-power binomial formula sends a weight-$m$ class under its diagonal to the sum of the proper partition-transfer terms, so the primitive kernel is precisely the displayed transfer kernel. Non-$p$-power kernels vanish, and weight $1$ gives $\Gamma[0]=E_0$.
 
 ## Depends on
 
@@ -24,4 +24,4 @@ The primitive condition tests addition on the two-generator free algebra. The ex
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.2, p.355 (arXiv v2 §6.2)..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.2, p. 355 (arXiv v2 §6.2).

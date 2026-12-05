@@ -8,7 +8,7 @@ Here Sym uses graded signs, and the base E0⊗Q need not be a field.
 
 ## Proof sketch
 
-The primitive module is a direct summand before rationalization, so it remains exactly the primitive submodule after rationalization. On a connected weight-graded commutative cocommutative Hopf algebra over a Q-algebra, the convolution logarithm e=Σ_(r≥1)(−1)^(r−1)(id−ηε)^{*r}/r is finite in each weight and projects to primitives; its convolution exponential reconstructs the algebra as the symmetric algebra on those primitives. Apply this weightwise to the free-power Hopf algebra. This proof uses rational denominators, not a field-only Milnor–Moore theorem.
+The primitive equation is the kernel of the reduced coproduct. Flat rationalization preserves this kernel, which identifies the primitives $P$ of $H=T(L_q)\otimes\mathbb Q$ with $(\Gamma^q\otimes_{E_0}L_q)\otimes\mathbb Q$. Here multiplication is given by the fold and coproduct by the additive diagonal. The external weight-zero summand is the coefficient unit. Put $J=\mathrm{id}-\eta\epsilon$ and $e=\log_*(\mathrm{id})=\sum_{r=1}^m(-1)^{r-1}J^{*r}/r$ on weight $m$. The bound follows because a coproduct into more than $m$ factors has a weight-zero factor in each summand. The two maps $h\mapsto h\otimes1$ and $h\mapsto1\otimes h$ commute under convolution and multiply to $\Delta$, so taking logarithms gives $\Delta e(h)=e(h)\otimes1+1\otimes e(h)$. Likewise the commuting maps $x\otimes y\mapsto x\epsilon(y)$ and $x\otimes y\mapsto\epsilon(x)y$ multiply to multiplication; their logarithms give $e(xy)=e(x)\epsilon(y)+\epsilon(x)e(y)$. Moreover $e$ fixes primitives. The convolution exponential of $H\xrightarrow{e}P\to\operatorname{Sym}(P)$ is multiplicative by the binomial identity and this product formula. Composing it with the canonical symmetric-algebra map gives $\exp_*(\log_*(\mathrm{id}))=\mathrm{id}$; the opposite composite fixes the primitive generators. The convolution identities use the Koszul symmetry and are finite in every weight.
 
 ## Depends on
 
@@ -17,13 +17,10 @@ The primitive module is a direct summand before rationalization, so it remains e
 
 ## Proof depends on
 
+- [The weight laws of the power-approximation monad](../algebraic-approximation/power-approximation-weight-laws.md)
 - [The even free-power coefficient Hopf algebra is polynomial](even-generator-free-power-polynomial-algebra.md)
 - [The odd free-power coefficient Hopf algebra is exterior](odd-generator-free-power-exterior-hopf-algebra.md)
 
-## Expansion
-
-connected graded Hopf logarithm/symmetric reconstruction over a Q-algebra: precise source-specific reconstruction route recorded; a field-only Hopf theorem cannot silently supply the E0⊗Q statement.
-
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.3 and its primitive comparison, p.358 (arXiv v2 Proposition 7.4).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.3 and its primitive comparison, p. 358 (arXiv v2 Proposition 7.4).

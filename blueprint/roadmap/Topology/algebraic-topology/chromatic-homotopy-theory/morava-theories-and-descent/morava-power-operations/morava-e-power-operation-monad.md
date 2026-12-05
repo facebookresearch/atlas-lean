@@ -2,9 +2,9 @@
 
 Fix a prime, a perfect field of that characteristic and a formal group of finite positive height, with its commutative Morava E-theory. Rezk’s algebraic approximation on graded coefficient modules is
 
-$$\mathbb T=\bigoplus_{m\ge0}\mathbb T_m,\qquad\mathbb T_m=\operatorname{Lan}_{\pi_*i}(\pi_*LP_mi),$$
+$$\mathbb T=\bigoplus_{m\ge0}\mathbb T_m,$$
 
-where i includes finite-free E-modules in their homotopy category and L is module K(n)-localization. Finite-free generators may lie in either parity, with the omega-twisted tensor convention. The weight functors and natural approximation map are constructed separately; multiplication of localized extended powers supplies the monad structure.
+where the weight functors are defined by extension from finite-free E-modules. Finite-free generators may lie in either parity, with the omega-twisted tensor convention. The weight functors and natural approximation map are constructed separately; multiplication of localized extended powers supplies the monad structure.
 
 ## Depends on
 

@@ -24,10 +24,6 @@ Use the additive free-T-algebra endomorphism product compatible with a right act
 - [The full twisted graded Gamma-module equivalence](graded-operation-algebras/twisted-graded-gamma-module-equivalence.md)
 - [The full graded Gamma action on T-algebras](graded-operation-algebras/full-graded-gamma-action-on-t-algebras.md)
 
-## Expansion
-
-Complete the cited polynomial/bar primitive computation, primitive-suspension isomorphism and free/cofree graded Gamma-algebra adjunctions. Their precise source-support obligations remain attached to the named prerequisites.
-
 ## Sources
 
-- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications11(2)(2009)327–379, §§6–7 and Proposition 7.17–7.18, pp. 354–362, for the full graded construction.
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, §§6–7 and Proposition 7.17–7.18, pp. 354–362, for the full graded construction.

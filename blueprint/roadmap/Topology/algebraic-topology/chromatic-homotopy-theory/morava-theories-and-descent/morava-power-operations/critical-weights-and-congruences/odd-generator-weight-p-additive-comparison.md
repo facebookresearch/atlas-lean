@@ -4,7 +4,7 @@ If q is odd, the canonical additive-operation inclusion $\Gamma[1]\otimes\omega^
 
 ## Proof sketch
 
-Use periodicity to reduce to the odd one-generator case. Its cohomology Thom-transfer quotient is unchanged because the partition transfer target in the relevant degree vanishes by the odd weight-p parity theorem. Finite-free duality identifies that equality with the stated primitive inclusion.
+By periodicity take one odd shift of $E$. On the partition subgroup $\Sigma_i\times\Sigma_{p-i}$, the transfer target is the tensor of the two shifted extended powers of weights $i$ and $p-i$. Both weights are below $p$. If $p$ is odd, one weight is at least two, and its symmetric power on one odd generator vanishes because 2 is a unit and transposition acts by $-1$. At $p=2$ the only partition gives the tensor of two odd shifts, which has even parity, so the target vanishes in the odd degree used to evaluate the operations. This makes the Thom-transfer kernel the entire weight-$p$ group in the required degree. Finite-free duality identifies the resulting map with the displayed primitive inclusion.
 
 ## Depends on
 
@@ -15,6 +15,8 @@ Use periodicity to reduce to the odd one-generator case. Its cohomology Thom-tra
 
 - [Odd parity of the weight-p extended power of one shift](../localized-extended-powers/odd-shift-weight-p-parity.md)
 - [Finite-free module duality and retract closure](../module-completion-and-freeness/finite-free-module-duality-and-retracts.md)
+- [Weights below p are ordinary symmetric powers](sub-p-weight-symmetric-power-comparison.md)
+- [The Thom-transfer kernel in degree minus q](../graded-operation-algebras/graded-operation-transfer-kernel.md)
 
 ## Sources
 

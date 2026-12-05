@@ -4,11 +4,11 @@ For a graded coefficient module N, let u_N be the canonical map from the weight-
 
 $$(\eta(x)\cdot\sigma-\eta(x)^p)/p\quad(x\in N_0), $$
 
-where η embeds N in the free T-algebra. This is an assertion about the image in rationalized weight p, allowing torsion in N.
+where $\eta:N\to T(N)$ is the monad unit. The asserted span is inside the rationalized weight-$p$ module and is valid for arbitrary $N$, including modules with torsion.
 
 ## Proof sketch
 
-Both T_p and ordinary symmetric powers preserve the finite-free presentations. The binomial formula reduces a finite-free input to its single even or odd generators because all cross terms have weights belowp and are ordinary symmetric powers. The even single generator is the pushout, with β equal to the displayed quotient in rationalization; the odd generator is the additive comparison. The same generators descend through filtered colimits and reflexive coequalizers. No ring product or Gamma action is placed on bareN: the formula uses its free T-algebra.
+Both T_p and ordinary symmetric powers preserve the finite-free presentations. The binomial formula reduces a finite-free input to its single even or odd generators because all cross terms have weights below $p$ and are ordinary symmetric powers. The even single generator is the pushout, with β equal to the displayed quotient in rationalization; the odd generator is the additive comparison. The same generators descend through filtered colimits and reflexive coequalizers.
 
 ## Depends on
 

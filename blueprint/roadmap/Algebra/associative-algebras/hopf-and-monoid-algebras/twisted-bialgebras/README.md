@@ -1,6 +1,6 @@
 # Twisted bialgebras
 
-Source-scoped constructions and proof inputs for Rezk’s Morava E power operations.
+Bialgebra structures with separate left and right coefficient actions and their tensor and algebra constructions.
 
 - [An associative algebra under a commutative ring](algebra-under-commutative-ring.md)
 - [The Hom functor of a coefficient bimodule](bimodule-hom-endofunctor.md)
