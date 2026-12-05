@@ -3538,6 +3538,7 @@
   "CSLibExt/Computability/Languages/RegularQuotient": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Closure properties of regular languages"},
   "CSLibExt/Computability/Languages/RegularShuffle": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Closure properties of regular languages"},
   "CSLibExt/Computability/Languages/RegularSubstitution": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Closure properties of regular languages"},
+  "CSLibExt/Computability/Languages/ReplaceAll": {"to": "TheoryOfComputation/decision-procedures", "title": "String constraints and word equations"},
   "CSLibExt/Computability/Languages/RightQuotient": {"to": "TheoryOfComputation/context-free-languages/closure-and-pumping", "title": "Quotients of context-free languages"},
   "CSLibExt/Computability/Languages/Slender": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended Finite Automata"},
   "CSLibExt/Computability/Languages/Substitution": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Closure properties of regular languages"},

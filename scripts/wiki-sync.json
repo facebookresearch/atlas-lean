@@ -46690,8 +46690,6 @@
 "Cslib.RelevantLambek.Derivable.subst": "46b91a89d48a7706",
 "Cslib.RelevantLambek.Formula": "a7ec214c0bc81ec6",
 "Cslib.RelevantLambek.Formula.subst": "a42834be35563645",
-"Cslib.ReplaceAllWanted.IsLeftmostLongestMatch": "55a473f8db47d013",
-"Cslib.ReplaceAllWanted.ReplaceAllSpec": "9f0bfad2a4559f1c",
 "Cslib.ReplaceAllWanted.replaceAll": "197c78de0fb56cef",
 "Cslib.ResourceAlgebra": "b7ca0b2609952703",
 "Cslib.ResourceAlgebra.IsUnit": "1df35f3a82bf9ed8",
