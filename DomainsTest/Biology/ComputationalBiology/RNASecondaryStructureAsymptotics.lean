@@ -18,8 +18,9 @@ public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
   `P_n` of base pairs and of the number `U_n` of unpaired points summed over all structures,
   evaluated from the definitions after `structures_unit_eq`. For `m = 0` the values of `S_n` are
   the Motzkin numbers `1, 1, 2, 4, 9`, for `m = 1` the Stein–Waterman numbers `1, 1, 1, 2, 4`.
-* `unpaired`: on a structure it counts the points in no pair (`unpaired_eq_card_filter`); on a
-  set of pairs that shares a point it does not, and `unpaired_add_two_mul_card` fails there.
+* `unpaired`: on a structure it counts the points in no pair (`unpaired_eq_card_filter`, with
+  `Unpaired`); on a set of pairs that shares a point it does not, and
+  `unpaired_add_two_mul_card` fails there.
 * `total_unpaired_add_two_mul_total_card`: `U_4` computed from `S_4` and `P_4` agrees with the
   enumeration. -/
 
@@ -30,6 +31,7 @@ namespace DomainsTest.Biology.ComputationalBiology.RNASecondaryStructureAsymptot
 open Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
 open Cslib.Bioinformatics.RNA.Nussinov Cslib.Bioinformatics.RNA.PartitionFunction
+open Cslib.Bioinformatics.RNA.SparseSankoff (Unpaired)
 
 /-! ### Structures -/
 
@@ -125,18 +127,16 @@ theorem nested_mem_structs : nested ∈ structs 1 5 := by
   rw [structs, mem_structures]
   decide
 
-example : unpaired 5 nested = 1 ∧
-    ((Finset.range 5).filter fun i => ∀ p ∈ nested, p.1 ≠ i ∧ p.2 ≠ i) = {2} := by
+example : unpaired 5 nested = 1 ∧ (Finset.range 5).filter (Unpaired nested) = {2} := by
   decide
 
-example : unpaired 5 nested =
-    ((Finset.range 5).filter fun i => ∀ p ∈ nested, p.1 ≠ i ∧ p.2 ≠ i).card :=
+example : unpaired 5 nested = ((Finset.range 5).filter (Unpaired nested)).card :=
   unpaired_eq_card_filter nested_mem_structs
 
 /-- Pairs that share a point form no structure. On `4` points `n - 2 |P|` is then `0`, though
 the point `3` is in no pair, and on `3` points `unpaired n P + 2 |P| = 4 ≠ 3`. -/
 example : sharing ∉ structs 0 4 ∧ unpaired 4 sharing = 0 ∧
-    ((Finset.range 4).filter fun i => ∀ p ∈ sharing, p.1 ≠ i ∧ p.2 ≠ i) = {3} := by
+    (Finset.range 4).filter (Unpaired sharing) = {3} := by
   rw [structs, mem_structures]
   decide
 
@@ -161,7 +161,5 @@ example : total 1 4 (unpaired 4) = 10 := by
   rw [S_eq_cast, total_eq_cast _ _ Finset.card, h₁, h₂] at h
   push_cast at h
   linarith
-
-example (m n : ℕ) : 0 < S m n := S_pos m n
 
 end DomainsTest.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
