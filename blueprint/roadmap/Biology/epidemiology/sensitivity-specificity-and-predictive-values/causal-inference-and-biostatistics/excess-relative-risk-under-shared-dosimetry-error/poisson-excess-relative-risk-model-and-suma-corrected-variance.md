@@ -20,14 +20,14 @@ The factor $e^{a_4A_{1,i} + a_5A_{2,i}}$ in $G$ corrects the source, which print
 
 **Computation.** With an $n\times k$ matrix $\mathbf X_1$ of $k$ Monte Carlo dose replicates, the sample covariance of $W = M\mathbf X_1$ equals $M\widehat{\operatorname{Cov}}(X_1\mid Z_1)M^{\mathsf T}$, at cost $\Theta(pnk + p^2k)$ instead of $\Theta(n^2k + p^2n^2)$.
 
-## Depends on
-
-- [Poisson likelihood](../../../../../Probability/hypothesis-testing/monotone-likelihood-ratio/poisson-lik.md)
-- [Fisher information](../../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
-
 ## Expansion
 
 The score is linear in the observed counts, whose conditional mean depends on the true dose; averaging over the dose replicates adds to the Poisson variance a term quadratic in $b_1$ through the dose covariance, which is dense when errors are shared. Wald intervals with this variance ignore that it grows with $b_1$; score-type intervals that plug the null value into the variance can become unbounded, because the test statistic tends to a finite limit as $b_1^* \to \pm\infty$.
+
+Statement prerequisites:
+
+- [Poisson likelihood](../../../../../Probability/hypothesis-testing/monotone-likelihood-ratio/poisson-lik.md)
+- [Fisher information](../../../../../Probability/statistical-estimation/fisher-information-and-the-cram-r-rao-bound/fisher-information.md)
 
 ## Sources
 
