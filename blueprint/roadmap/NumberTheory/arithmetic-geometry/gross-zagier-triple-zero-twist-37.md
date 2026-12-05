@@ -31,7 +31,8 @@ This node is still to be broken down. A good expansion states and links:
   $E(\mathbb{Q}) \otimes \mathbb{Q}$ (their references [17] and [39]), which with the sign $-1$ forces the order of
   vanishing to be at least $3$;
 - the proof that $L'''(E, 1) \ne 0$, which, as Oesterlé's Bourbaki exposé notes for such derivatives (p. 310), can be done
-  by a computation;
+  by a computation; as a proof it is a certified numerical evaluation, with rigorous error bounds for the truncated
+  rapidly convergent series and the special functions in it;
 - the modularity of $E$ and the identification of $L(E, s)$ with $L(f_1, s)$, by exhibiting $E$ as the
   quadratic twist by $-139$ of a curve of conductor $37$ isogenous to $E_0$, and the identification of
   Oesterlé's 1988 minimal equation below with the twist of $E_0$, each with a source or a recorded
