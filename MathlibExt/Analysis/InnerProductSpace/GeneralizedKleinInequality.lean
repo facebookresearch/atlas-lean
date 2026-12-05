@@ -41,8 +41,8 @@ import MathlibExt.Analysis.InnerProductSpace.PeierlsKlein
 # Generalized Klein's inequality
 
 For self-adjoint operators `A` and `B` on a finite-dimensional complex inner product space, a
-function `f : ℝ → ℝ` convex on a set `S` that contains the spectra of `A` and `B`, and a function
-`f' : ℝ → ℝ` that gives the derivative of `f` at each point of the spectrum of `B`,
+function `f : ℝ → ℝ` convex on a convex set `S` that contains the spectra of `A` and `B`, and a
+function `f' : ℝ → ℝ` that gives the derivative of `f` at each point of the spectrum of `B`,
 `tr(f(A) - f(B)) ≥ tr((A - B) f'(B))`, where `f(A)` is `cfc f A`, given by the continuous
 functional calculus: the **generalized Klein inequality** of Nielsen and Chuang, *Quantum
 Computation and Quantum Information* (Cambridge University Press, 2000), Problem 11.1, which they
@@ -119,8 +119,8 @@ private lemma cfc_apply_of_apply_eq_smul {B : E →L[ℂ] E} (hB : IsSelfAdjoint
 
 /-- **Generalized Klein's inequality** (Nielsen–Chuang, Problem 11.1). Let `A` and `B` be
 self-adjoint operators on a finite-dimensional complex inner product space `E`, let `f : ℝ → ℝ`
-be convex on a set `S` that contains the spectra of `A` and `B`, and let `f' : ℝ → ℝ` give the
-derivative of `f` at each point `b` of the spectrum of `B`, `HasDerivAt f (f' b) b`. Then
+be convex on a convex set `S` that contains the spectra of `A` and `B`, and let `f' : ℝ → ℝ` give
+the derivative of `f` at each point `b` of the spectrum of `B`, `HasDerivAt f (f' b) b`. Then
 
 `re tr((cfc f' B) ∘ (A - B)) ≤ re tr(cfc f A) - re tr(cfc f B)`,
 
