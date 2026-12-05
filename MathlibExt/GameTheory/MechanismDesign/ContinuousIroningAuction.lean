@@ -224,9 +224,7 @@ theorem integral_virtualValue_mul_le_ironed
 include hh hfc hfpos in
 /-- **Revenue of the ironed auction.** Under the product of the bidders' continuous positive value
 densities on `[0, h i]`, with an ironed virtual value `bar i` for each bidder, the ironed auction's
-expected revenue equals the expected ironed virtual surplus of its allocation. Independence is
-needed: for two bidders with the same uniform value the expected revenue is `3/8` but the
-expected ironed virtual surplus is `1/4`. -/
+expected revenue equals the expected ironed virtual surplus of its allocation. -/
 theorem integral_sum_ironedPay_eq (hbar : ∀ i, IsIronedVirtualValue (f i) (h i) (hf1 i) (bar i)) :
     ∫ t, ∑ i, scorePay (ironedScore h bar) t i ∂(Measure.pi (valueLaw f (fun _ => 0) h)) =
       ∫ t, ∑ i, bar i (t i) * scoreAlloc (ironedScore h bar) t i

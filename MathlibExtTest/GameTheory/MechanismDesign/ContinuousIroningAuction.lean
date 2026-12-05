@@ -151,7 +151,8 @@ theorem kinkTotal : ∫ t in (0 : ℝ)..1, kinkDensity t = 1 := by
   norm_num
 
 /-- The tail integral of the virtual value, as an identity for every real `v`. For `v ∈ [0, 1]`
-its right-hand side is the revenue of posting the price `v`; outside the support it is not
+its right-hand side is the revenue of posting the price `v`
+(`integral_postedPricePayment_mul_density`); outside the support it is not
 (`virtualTail_kink_two`). -/
 theorem virtualTail_kink (v : ℝ) :
     virtualTail kinkDensity (virtualValue kinkDensity 0 1 kinkTotal) v 1 =
@@ -332,9 +333,10 @@ theorem not_isIncentiveCompatibleOn_regularScore (P : ℝ → ℝ) :
   simp only [virtualValue_kink.1, virtualValue_kink.2] at this
   norm_num at this
 
-/-- **One bidder.** The posted price `1/2`, at the sign change of the ironed value outside the
-pooled interval, earns at least as much as every incentive-compatible, individually rational
-mechanism with allocation probabilities in `[0, 1]`; it earns `1/8`. -/
+/-- **One bidder.** Every incentive-compatible, individually rational mechanism with allocation
+probabilities in `[0, 1]` earns at most `1/8`. The bound is the expected revenue `r (1 - F r)` of
+the posted price `r = 1/2` (`integral_postedPricePayment_mul_density`), the right end of the pooled
+interval, where the ironed value turns positive and the tail gap vanishes. -/
 theorem kink_revenue_le_postedPrice_half {Q P : ℝ → ℝ} (hIC : IsIncentiveCompatibleOn Q P 0 1)
     (hQ : ∀ t ∈ Icc (0 : ℝ) 1, Q t ∈ Icc (0 : ℝ) 1) (hU : 0 ≤ truthfulUtility Q P 0) :
     ∫ t in (0 : ℝ)..1, P t * kinkDensity t ≤ 1 / 8 := by
