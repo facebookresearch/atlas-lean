@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/LocallyIntegerPolynomialCircuitCoeffDen.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eeeb21ab593f85f9cc3d4240417f0bddb82761e1bcff6700b044d7a36f8c0dd4", "rationale": "Move the proved gluing theorem for intersecting natural arithmetic progressions from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean, preserving its name, signature and docstring. Also: Prove lip_sheaf_cofinite_int by gluing cofinite patches over finite interpolation sets."}
+    {"path": "MathlibExt/Algebra/LocallyIntegerPolynomialCircuitCoeffDen.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bbd9ceb0733e2c2298e286d8f3c526b8eb4eb33e89a4637b3362179115f572ef", "rationale": "Move the proved gluing theorem for intersecting natural arithmetic progressions from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean, preserving its name, signature and docstring. Also: Prove lip_sheaf_cofinite_int by gluing cofinite patches over finite interpolation sets. Also: Expose the two-set gluing criterion used for natural progressions, cofinite patches and density-one patches; its statement and proof are unchanged."}
   ]
 }

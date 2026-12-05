@@ -70,11 +70,11 @@ The Dirichlet process (`StickBreakingProcess.IsDirichlet`: proportions i.i.d. `B
 Along the way: `integral_one_sub_sq_betaMeasure_one`, the second moment `E[(1 - x)²]`
 of `Beta(1, α)` (the `E[x²]` case is the general `integral_sq_betaMeasure`).
 
-## Not covered
+## Related results outside this module
 
-The finite-dimensional Dirichlet marginals, Ferguson's posterior conjugacy, the
-Blackwell–MacQueen predictive rule for `n` observations, and the Chinese restaurant law of the
-ties are stated in `WantedExt/Probability/DirichletProcessWanted.lean`.
+For finite measurable partitions with positive `H`-mass in each cell, the Dirichlet marginal
+law is proved by `map_dirichletProcess_partition` in `DirichletProcessMarginals`.
+Ferguson's conjugacy remains wanted in `WantedExt/Probability/DirichletProcessWanted.lean`.
 
 ## Applications
 
@@ -581,9 +581,9 @@ theorem lintegral_G_mul_G [IsProbabilityMeasure μ]
 /-! ### The Dirichlet process -/
 
 /-- **Sethuraman's stick-breaking representation of the Dirichlet process** `DP(α, H)`
-(Sethuraman 1994): the proportions are `Beta(1, α)` with `α > 0`. We take this construction as
-the definition of `DP(α, H)`; Sethuraman's theorem that it has Ferguson's Dirichlet marginals
-is recorded in `WantedExt/Probability/DirichletProcessWanted.lean`. -/
+(Sethuraman 1994): the proportions are `Beta(1, α)` with `α > 0`. For the canonical construction,
+`map_dirichletProcess_partition` in `DirichletProcessMarginals` proves the Dirichlet marginal law
+on finite measurable partitions with positive `H`-mass in each cell. -/
 structure IsDirichlet (α : ℝ) : Prop where
   /-- The concentration parameter is positive. -/
   pos : 0 < α
@@ -931,8 +931,8 @@ theorem StickBreakingProcess.isDirichlet_sethuraman (α : ℝ) (hα : 0 < α) (H
 
 /-- The **Dirichlet process** `DP(α, H)` as a law on `Measure X`, defined as the law of
 Sethuraman's (1994) stick-breaking measure with `Beta(1, α)` proportions and `H` atoms.
-Ferguson's (1973) definition by Dirichlet marginals is the wanted statement
-`map_dirichletProcess_partition`. -/
+`map_dirichletProcess_partition` in `DirichletProcessMarginals` proves Ferguson's (1973)
+Dirichlet marginal law for finite measurable partitions with positive `H`-mass in each cell. -/
 noncomputable def dirichletProcess (α : ℝ) (hα : 0 < α) (H : Measure X)
     [IsProbabilityMeasure H] : Measure (Measure X) :=
   (sethuramanMeasure α hα H).map fun p ↦ stickBreakingMeasure p.1 p.2
