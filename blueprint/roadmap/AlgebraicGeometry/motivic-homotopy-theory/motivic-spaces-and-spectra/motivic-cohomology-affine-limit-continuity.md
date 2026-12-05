@@ -13,4 +13,4 @@ Affine-limit continuity and the right-adjoint presentation give $f_{i0*}f_{i0}*E
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), FormulaC-9 and PropositionC.12(2)–(4); the same stable push-pull/compactness argument is explicit here.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Formula C-9 and Proposition C.12(2)–(4) (stable push-pull and compactness).

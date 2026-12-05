@@ -8,5 +8,5 @@ The degree-zero localization of the Rees algebra is A[I/a]. Its charts glue and 
 
 ## Sources
 
-- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007), 205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), § 1, affine chart construction, equation1.1 and its Rees-Proj identification, author printed pp. 4–5.
-- Grothendieck–Dieudonné, Éléments de géométrie algébrique II, Publications Mathématiques de l’IHÉS 8 (1961), 5–222 — [source edition](https://www.numdam.org/item/PMIHES_1961__8__5_0.pdf), § 8.1, definition8.1.3 and the graded-algebra construction.
+- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society 22(3) (2007), 205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), § 1, affine chart construction, equation 1.1 and its Rees-Proj identification, author printed pp. 4–5.
+- Grothendieck–Dieudonné, Éléments de géométrie algébrique II, Publications Mathématiques de l’IHÉS 8 (1961), 5–222 — [source edition](https://www.numdam.org/item/PMIHES_1961__8__5_0.pdf), § 8.1, definition 8.1.3 and the graded-algebra construction.

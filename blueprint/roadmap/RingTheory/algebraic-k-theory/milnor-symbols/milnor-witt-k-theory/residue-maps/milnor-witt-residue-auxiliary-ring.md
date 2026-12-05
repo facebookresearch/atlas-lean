@@ -4,7 +4,7 @@ For a residue field $\kappa$, let $A=K_*^{MW}(\kappa)[T;\alpha]/(T^2-TB)$ with $
 
 ## Construction
 
-The square-class and commutation identities make alpha an involutive graded automorphism, alpha(B)=B and B a=alpha(a)B. Thus T²−TB is central in the skew polynomial ring. Its monic quadratic relation gives the free rank-two normal form. Multiplication in degree n is(a0+Ta1)(b0+Tb1)=a0b0+T(epsilon^n a0b1+a1b0+B a1b1), so associativity follows from the actual skew-ring quotient.
+The square-class and commutation identities make $\alpha$ an involutive graded automorphism, with $\alpha(B)=B$ and $Ba=\alpha(a)B$. Thus $T^2-TB$ is central in the skew polynomial ring. Its monic quadratic relation gives the free rank-two normal form. Multiplication in degree $n$ is $(a_0+Ta_1)(b_0+Tb_1)=a_0b_0+T(\epsilon^n a_0b_1+a_1b_0+Ba_1b_1)$, so associativity follows from the skew-ring quotient.
 
 ## Depends on
 
@@ -13,5 +13,5 @@ The square-class and commutation identities make alpha an involutive graded auto
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 § 1.1, the published Morel residue theorem and the cited Serre trick/Morel3.16.
-- Déglise, Notes on Milnor–Witt K-theory, arXiv:2305.18609v3 — [source edition](https://arxiv.org/abs/2305.18609v3), Theorem 2.5.2 proof route; use left-T normal form to match the published uniformizer-first residue formula.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2, § 1.1 (the residue theorem and the Serre auxiliary ring; see Morel’s Lemma 3.16 in the published book).
+- Déglise, Notes on Milnor–Witt K-theory, arXiv:2305.18609v3 — [source edition](https://arxiv.org/abs/2305.18609v3), proof of Theorem 2.5.2 (auxiliary-ring construction of the residue).

@@ -1,6 +1,6 @@
 # The double-point formal-group series
 
-Stabilize the coefficients $a_{ij}^{n,m}$ of the bilinear hypersurface under multilinear embeddings and set $F_\omega(u,v)=u+v+\sum_{i,j\ge1}a_{ij}u^iv^j$. The coefficient $a_{ij}$ has degree i+j−1.
+Stabilize the coefficients $a_{ij}^{n,m}$ of the bilinear hypersurface under multilinear embeddings and set $F_\omega(u,v)=u+v+\sum_{i,j\ge1}a_{ij}u^iv^j$. The coefficient $a_{ij}$ has degree $i+j-1$.
 
 ## Construction
 

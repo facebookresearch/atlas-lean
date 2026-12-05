@@ -17,4 +17,4 @@ Apply the extended degeneration relation to $H_{n,m}∼P^{n−1}×P^m+P^n×P^{m�
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition 29 and its complete induction.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [publication DOI](https://doi.org/10.1007/s00222-008-0160-8); [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 7.3, Proposition 7.6 (p. 41), tower expansion and its induction, using Corollaries 7.4–7.5 and Proposition 6.4; § 8, equation (8.1) (p. 42), the graded coefficients for the identity tower on $H_{n,m}$.

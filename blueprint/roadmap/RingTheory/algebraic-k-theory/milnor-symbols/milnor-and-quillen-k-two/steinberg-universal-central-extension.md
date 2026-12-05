@@ -4,7 +4,7 @@ For an associative unital ring $A$, $\operatorname{St}(A)\to E(A)$ is the univer
 
 ## Proof sketch
 
-Each stable elementary generator is a commutator $[e_{it}(a),e_{tj}(1)]$ with a third index $t$, so $E(A)$ is perfect. The recognition theorem reduces universality to central closure of St. In a central extension, introduce a fifth matrix index to construct choice-independent commutator lifts of every elementary generator. The lifts satisfy the Steinberg relations and split the extension. Pass to the stable colimit.
+Each stable elementary generator is a commutator $[e_{it}(a),e_{tj}(1)]$ with a third index $t$, so $E(A)$ is perfect. The recognition theorem reduces universality to central closure of $\operatorname{St}(A)$. In a central extension, introduce a fifth matrix index to construct choice-independent commutator lifts of every elementary generator. The lifts satisfy the Steinberg relations and split the extension. Pass to the stable colimit.
 
 ## Depends on
 

@@ -4,7 +4,7 @@ For an associative unital ring $A$, the Quillen group $\pi_2(BGL(A)^+)$ is canon
 
 ## Proof sketch
 
-The plus-construction homotopy fiber has fundamental group a central extension of E(A) with kernel pi2. Acyclicity makes that extension perfect and centrally closed, so it is universal. Compare with the stable Steinberg universal central extension.
+The plus-construction homotopy fiber has fundamental group a central extension of $E(A)$ with kernel $\pi_2$. Acyclicity makes that extension perfect and centrally closed, so it is universal. Compare with the stable Steinberg universal central extension.
 
 ## Depends on
 

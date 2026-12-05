@@ -1,6 +1,6 @@
 # Top Chern class of a closed point
 
-Let X be smooth quasi-projective of pure dimension d≥1 over a characteristic-zero field, and let x be a closed point. In CH*(X), c_i([O_x])=0 for0<i<d and $c_d([O_x])=(-1)^{d-1}(d-1)![x]$.
+Let X be smooth quasi-projective of pure dimension d≥1 over a characteristic-zero field, and let x be a closed point. In CH*(X), c_i([O_x])=0 for $0<i<d$ and $c_d([O_x])=(-1)^{d-1}(d-1)![x]$.
 
 ## Proof sketch
 
@@ -14,4 +14,4 @@ Apply Riemann–Roch without denominators to the regular closed immersion Spec k
 
 ## Sources
 
-- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik, third series 2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), Theorem 15.3, Lemma 15.3 and Example 15.3.1; the closed-point source is smooth in char0.
+- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik, third series 2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), Theorem 15.3, Lemma 15.3 and Example 15.3.1; the closed-point source is smooth in characteristic 0.

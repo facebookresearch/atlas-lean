@@ -12,4 +12,5 @@ For a nonzero coefficient relation choose a minimal multi-index J. Apply the hyp
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition 20 minimal-index test, with the equivalent hyperplane/Sect/Dim implementation spelled out.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” [*Inventiones mathematicae* 176 (2009), 63–130](https://doi.org/10.1007/s00222-008-0160-8). In the [journal-form author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), Proposition 6.4 (§ 6.4), pp. 31–32, for the minimal-index test in double-point cobordism. The proof above replaces the transverse pullback with hyperplane Chern operators and uses Sect and Dim in geometric type.
+- Levine–Morel, [*Algebraic Cobordism*](https://doi.org/10.1007/3-540-36824-8), Springer Monographs in Mathematics (2007), Definition 2.2.1, pp. 26–27, for the geometric-type axioms, and the proof of Lemma 2.5.5, pp. 44–45, for the repeated hyperplane calculation using Sect and the Chern projection formula.

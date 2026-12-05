@@ -22,4 +22,5 @@ Put $h=1+V$. The identities $V^2=1$ and $Vh=h$ give $q_{2a+e}=ah+e$ for all $a\i
 
 ## Sources
 
-- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=69), Lemma 2.16, proof of the first and second defining relations, pp. 69–70: explicitly $q_m^2[-1]=q_m[-1]$ and $q_m+q_n+(\langle-1\rangle-1)q_mq_n=q_{m+n}$. Lemma 2.14, p. 67, gives the all-integer power formula, and Lemma 2.5, pp. 62–63, gives $\langle a\rangle=1+\eta[a]$ and multiplicativity, so $1+(V-1)q_m=1+\eta[(-1)^m]=V^m$. [Published book](https://doi.org/10.1007/978-3-642-29514-0), Lecture Notes in Mathematics 2052 (2012).
+- Morel, *A¹-Algebraic Topology over a Field* — [author copy](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=69), Lemma 2.16, proof of the first and second defining relations, pp. 69–70: explicitly $q_m^2[-1]=q_m[-1]$ and $q_m+q_n+(\langle-1\rangle-1)q_mq_n=q_{m+n}$. Lemma 2.14, p. 67, gives the all-integer power formula, and Lemma 2.5, pp. 62–63, gives $\langle a\rangle=1+\eta[a]$ and multiplicativity, so $1+(V-1)q_m=1+\eta[(-1)^m]=V^m$.
+- Morel, *A¹-Algebraic Topology over a Field*, Lecture Notes in Mathematics 2052 (2012) — [published book](https://doi.org/10.1007/978-3-642-29514-0).

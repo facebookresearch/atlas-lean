@@ -4,7 +4,7 @@ For odd ell and characteristic-zero k with a chosen primitive ell-th root, a pse
 
 ## Construction
 
-Use the actual finite cover, extending Galois action and the character line of its étale torsor. This numeric-cover construction is distinct from the motivic Hopf eta class.
+Use the finite cover with its extended Galois action and the character line of its étale torsor. The resulting cover invariant is distinct from the motivic Hopf class $\eta$.
 
 ## Sources
 

@@ -12,5 +12,5 @@ Let A=f_*O_X and Z=Spec_Y A. Quasi-compact separatedness makes A quasi-coherent.
 
 ## Sources
 
-- Grothendieck–Dieudonné, Éléments de géométrie algébrique IV, Quatrième partie, Publications Mathématiques de l’IHÉS32 (1967), 5–361 — [source edition](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Proposition 18.12.12, original printed p. 183; its direct affinization/étale-fiber proof, using Corollary18.12.3 and the étale-radicial open-immersion criterion17.9.1.
-- The Stacks Project, checked classical Zariski-main proof aids — [source edition](https://stacks.math.columbia.edu/tag/02LQ), 02LQ Lemmas 37.43.1–2, checked modern alternative using relative normalization.
+- Grothendieck–Dieudonné, Éléments de géométrie algébrique IV, Quatrième partie, Publications Mathématiques de l’IHÉS 32 (1967), 5–361 — [source edition](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Proposition 18.12.12, original printed p. 183; its direct affinization/étale-fiber proof, using Corollary 18.12.3 and the étale-radicial open-immersion criterion 17.9.1.
+- The Stacks Project, Zariski’s main theorem — [source edition](https://stacks.math.columbia.edu/tag/02LQ), 02LQ Lemmas 37.43.1–2, proof by relative normalization.

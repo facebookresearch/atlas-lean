@@ -17,4 +17,4 @@ The free decorated-cycle construction and its closed Dim/Sect/FGL relation syste
 ## Sources
 
 - Levine–Pandharipande, “Algebraic cobordism revisited,” *Inventiones mathematicae* 176 (2009), 63–130 — [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), §§ 1.2–1.3, pp. 9–11 (cycles, relations and operations); §§ 2.3–2.4, Theorem 2.2, and the regrading on p. 15. [Published article](https://doi.org/10.1007/s00222-008-0160-8).
-- Levine–Morel, *Algebraic Cobordism*, Springer Monographs in Mathematics (2007) — [published book](https://doi.org/10.1007/3-540-36824-8), Theorem 2.4.13 (universality), as identified in Levine–Pandharipande, Theorem 2.2 and reference [22].
+- Levine–Morel, *Algebraic Cobordism*, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Theorem 2.4.13 (universality), as identified in Levine–Pandharipande, Theorem 2.2 and reference [22].

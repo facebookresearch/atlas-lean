@@ -4,7 +4,7 @@ On a smooth quasi-projective characteristic-zero Y, let Z be an SNC boundary and
 
 ## Proof sketch
 
-The quotient $L′L^{-1}$ is represented by a Cartier divisor supported on Z; separate its positive and negative parts and reduce to tensoring with an effective boundary divisor A. The formal group law makes c1(L′)−c1(L) a finite operator multiple of c1(O(A)). The SNC divisor class for A is pushed forward from Z. Chern projection formulas preserve this support, including all further decorations.
+The quotient $L'L^{-1}$ is represented by a Cartier divisor supported on Z; separate its positive and negative parts and reduce to tensoring with an effective boundary divisor A. The formal group law makes c1(L′)−c1(L) a finite operator multiple of c1(O(A)). The SNC divisor class for A is pushed forward from Z. Chern projection formulas preserve this support, including all further decorations.
 
 ## Depends on
 

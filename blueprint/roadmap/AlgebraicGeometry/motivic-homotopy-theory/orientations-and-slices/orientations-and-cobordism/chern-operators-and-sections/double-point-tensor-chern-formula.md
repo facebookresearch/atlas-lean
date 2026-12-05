@@ -17,4 +17,4 @@ Use the generator projection formula to reduce to smooth quasi-projective X. Twi
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition 36 and its full difference-series proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [publication DOI](https://doi.org/10.1007/s00222-008-0160-8); [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 9.1, Proposition 9.4 (pp. 46–47), tensor-product formula for arbitrary line bundles and its difference-series proof.

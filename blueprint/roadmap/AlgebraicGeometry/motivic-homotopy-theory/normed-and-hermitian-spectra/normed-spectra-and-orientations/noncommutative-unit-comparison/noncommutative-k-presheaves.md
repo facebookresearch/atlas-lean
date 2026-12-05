@@ -4,7 +4,7 @@ For A in Cat_R^fp, put K^c_R(A)=K(A^omega) and K^S_R(A)=K^nc(A^omega), with the 
 
 ## Construction
 
-Use the actual small compact stable category and the independently constructed S- and nonconnective-cone spectra. In Robalo’s dg model these are the perfect-module K spectra. This fixes the objects before their Nisnevich comparison.
+Apply the $S$-construction and the nonconnective cone construction to the small stable category of compact objects. In Robalo’s dg model these are the $K$-theory spectra of perfect modules.
 
 ## Depends on
 
@@ -14,5 +14,5 @@ Use the actual small compact stable category and the independently constructed S
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), § 4.2 constructions4.13–4.14 and the canonical Kc→KS map.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), § 4.2 constructions 4.13–4.14 and the canonical $K^c\to K^S$ map.
 - Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), § 15.3 nonconnective K in the linear-category presentation.

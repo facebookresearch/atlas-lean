@@ -12,4 +12,4 @@ Pullback of the character line and the Chow projection formula give the morphism
 
 ## Sources
 
-- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [source edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Lemmas 8.23–8.24, Corollary8.24.1 and Theorem 8.25, complete rational-map proof.
+- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [source edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Lemmas 8.23–8.24, Corollary 8.24.1 and Theorem 8.25, complete rational-map proof.

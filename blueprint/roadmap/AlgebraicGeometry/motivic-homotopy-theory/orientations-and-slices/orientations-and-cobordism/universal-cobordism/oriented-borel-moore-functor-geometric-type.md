@@ -4,7 +4,7 @@ Over characteristic-zero k, Sch_k consists of separated finite-type schemes and 
 
 ## Construction
 
-Take exactly LP D1–D4/A1–A8. The identities are smooth-pullback composition, projective/smooth base change, Chern projection and pullback formulas, Chern commutation, external-product compatibility with projective pushforward and smooth pullback, and the external Chern formula. Dim kills more than dim Y Chern operators on1_Y; Sect is the transverse zero-divisor pushforward; FGL evaluates the chosen universal law on1_Y.
+The functorial and product identities are smooth-pullback composition, projective/smooth base change, Chern projection and pullback formulas, Chern commutation, external-product compatibility with projective pushforward and smooth pullback, and the external Chern formula. The dimension axiom kills products of more than $\dim Y$ Chern operators on $1_Y$; the section axiom identifies the Chern class on $1_Y$ with the pushforward of a transverse zero divisor; and the formal group law axiom evaluates the chosen universal law on $1_Y$.
 
 ## Depends on
 

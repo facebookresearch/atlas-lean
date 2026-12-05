@@ -1,6 +1,6 @@
 # Étale localization of a quasi-finite branch
 
-For a finite-type separated morphism X→Y of noetherian schemes and an isolated point x of its fiber over y, an elementary étale neighborhood(Y′,y′)→(Y,y) gives an open-and-closed finite Y′-subscheme V⊂X×Y Y′ whose fiber over y′ is a single point x′ above x, with the same residue field.
+For a finite-type separated morphism X→Y of noetherian schemes and an isolated point x of its fiber over y, an elementary étale neighborhood (Y′,y′)→(Y,y) gives an open-and-closed finite Y′-subscheme V⊂X×Y Y′ whose fiber over y′ is a single point x′ above x, with the same residue field.
 
 ## Proof sketch
 
@@ -12,5 +12,5 @@ On affine neighborhoods use the finite-subalgebra localization from algebraic Za
 
 ## Sources
 
-- Grothendieck–Dieudonné, Éléments de géométrie algébrique IV, Quatrième partie, Publications Mathématiques de l’IHÉS32 (1967), 5–361 — [source edition](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Theorem 18.12.1/Remark 18.12.2 and full henselization/descent proof, original printed p. 181.
-- The Stacks Project, checked classical Zariski-main proof aids — [source edition](https://stacks.math.columbia.edu/tag/02LQ), 00UJ/00UI/00UH, complete finite-subalgebra/coprime-factor/resultant construction;02LK/02LL/02LN for geometric localization.
+- Grothendieck–Dieudonné, Éléments de géométrie algébrique IV, Quatrième partie, Publications Mathématiques de l’IHÉS 32 (1967), 5–361 — [source edition](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Theorem 18.12.1/Remark 18.12.2 and full henselization/descent proof, original printed p. 181.
+- The Stacks Project, Zariski’s main theorem — [source edition](https://stacks.math.columbia.edu/tag/02LQ), 00UJ/00UI/00UH, complete finite-subalgebra/coprime-factor/resultant construction; 02LK/02LL/02LN for geometric localization.

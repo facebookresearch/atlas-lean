@@ -1,10 +1,10 @@
 # Noncommutative Nisnevich-local spaces
 
-For a commutative ring R, let P_Nis^nc(R) be the localization of Fun(Cat_R^fp,Spaces) requiring F(0) contractible and pullback descent for the source monogenic excision squares. Denote its Yoneda-localized functor by j and its localization by l_Nis.
+For a commutative ring R, let $\mathcal P_{\mathrm{Nis}}^{\mathrm{nc}}(R)$ be the localization of $\operatorname{Fun}(\operatorname{Cat}_R^{\mathrm{fp}},\mathrm{Spaces})$ requiring $F(0)$ contractible and pullback descent for the source monogenic excision squares. Denote its Yoneda-localized functor by $j$ and its localization by $l_{\mathrm{Nis}}$.
 
 ## Construction
 
-Use the finite-presentation linear categories and the actual excision/zero relations before imposing affine-line invariance. Day convolution descends through these relations. This is a pointed presentable localization, not a claim of unstable stability.
+Impose excision and the zero relation on the finite-presentation linear categories before imposing affine-line invariance. Day convolution descends through these relations. The localization is pointed and presentable.
 
 ## Depends on
 

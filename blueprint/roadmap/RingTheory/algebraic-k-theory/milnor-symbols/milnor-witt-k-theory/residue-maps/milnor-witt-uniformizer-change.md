@@ -17,5 +17,5 @@ Check both maps on the uniformizer/unit generators. Write $[\pi]=[u^{-1}]+\langl
 
 ## Sources
 
-- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [source edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Printed p. 1047, canonical cotangent-line residue.
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 Lemma 1.1.3 proof, exact uniformizer-change factor; the normal-line convention is converted explicitly.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [source edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), p. 1047, canonical cotangent-line residue.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2, proof of Lemma 1.1.3 (uniformizer-change factor in the normal-line convention).

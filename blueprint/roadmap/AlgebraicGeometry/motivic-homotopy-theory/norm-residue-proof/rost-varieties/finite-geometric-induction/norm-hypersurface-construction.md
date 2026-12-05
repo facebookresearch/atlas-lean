@@ -1,6 +1,6 @@
 # The recursive norm hypersurface
 
-Let ell be an odd prime. For n≥3 and a geometrically irreducible prefix norm variety Y of dimension $\ell^{n-2}-1$, let U be the smooth locus of Sym^ell Y and A the rank-ell finite algebra obtained from $Y\times\operatorname{Sym}^{\ell-1}Y\to\operatorname{Sym}^{\ell}Y$. Define X^o by Norm_A=a_n in V(A), and choose a smooth projective completion in characteristic zero.
+Let $\ell$ be an odd prime. For $n\ge3$ and a geometrically irreducible prefix norm variety $Y$ of dimension $\ell^{n-2}-1$, let $U$ be the smooth locus of $\operatorname{Sym}^\ell Y$ and $A$ the rank-$\ell$ finite algebra obtained from $Y\times\operatorname{Sym}^{\ell-1}Y\to\operatorname{Sym}^{\ell}Y$. Define $X^o$ by $\operatorname{Norm}_A=a_n$ in $V(A)$, and choose a smooth projective completion in characteristic zero.
 
 ## Construction
 

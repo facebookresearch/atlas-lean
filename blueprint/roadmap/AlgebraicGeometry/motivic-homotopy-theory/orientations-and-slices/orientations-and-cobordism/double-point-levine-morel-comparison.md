@@ -18,4 +18,4 @@ The constructed double-point theory and decorated-cycle quotient are both initia
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Theorem 1 and § 13 inverse comparison; the operator and formal-group-law constructions are in §§ 6–12.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [publication DOI](https://doi.org/10.1007/s00222-008-0160-8); [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 0.4, Theorem 1 (p. 4), and § 11.1 (pp. 51–52), the generator-preserving isomorphism and its universal inverse; the Chern operators and formal group law are constructed in §§ 4 and 8–10.

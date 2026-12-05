@@ -1,6 +1,6 @@
 # The positive Bass law
 
-For a connectively Nisnevich-local connective spectral presheaf F, the canonical map F→tau_ge0 U(F) is an equivalence.
+For a connectively Nisnevich-local connective spectral presheaf $F$, the canonical map $F\to\tau_{\ge0}U(F)$ is an equivalence.
 
 ## Proof sketch
 

@@ -4,7 +4,7 @@ Let $D$ be a central simple $F$-algebra of degree $r$ and $X=\operatorname{SB}(D
 
 ## Construction
 
-Restrict the universal subbundle from the Grassmannian. For $D=\operatorname{End}(V)$, the ideal at a line $L\subset V^\vee$ is $V\otimes L$. Thus the bundle is $V\otimes\mathcal O(-1)$ and the left action on its first factor identifies the sheaf of endomorphisms with the matrix algebra. The isomorphism descends along the splitting field. The global statement follows from $H^0(X,\mathcal O_X)=F$, as can be checked on the split projective space by flat base change.
+Restrict the universal subbundle from the Grassmannian. For $D=\operatorname{End}(V)$, the ideal at a line $L\subset V^\vee$ is $V\otimes L$. Thus the bundle is $V\otimes\mathcal O(-1)$ and the left action on its first factor identifies the sheaf of endomorphisms with the matrix algebra. The isomorphism descends along the splitting field. The global statement follows from $H^0(X,\mathcal O_X)=F$, by flat base change to the split projective space.
 
 ## Depends on
 

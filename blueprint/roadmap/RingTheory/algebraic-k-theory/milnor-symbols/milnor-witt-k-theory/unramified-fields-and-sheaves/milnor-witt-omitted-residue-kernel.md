@@ -4,7 +4,7 @@ Let $X$ be a local integral essentially smooth surface over an infinite perfect 
 
 ## Proof sketch
 
-The affine-line-over-DVR complex gives this equality on a geometric presentation. Its étale diagram first shows that the unramified subgroup on y0 lies in the omitted-residue kernel. To prove the reverse inclusion, take a representative as a finite sum of symbols, present its zero/pole divisors together with y0, and lift the symbols modulo M_n(X). Their affine-line residues satisfy the same vanishing conditions, so the affine-line kernel equality kills the class modulo the y0 unramified subgroup. Restriction back proves injectivity of the resulting quotient.
+The affine-line-over-DVR complex gives this equality on a geometric presentation. Its étale diagram first shows that the unramified subgroup on $y_0$ lies in the omitted-residue kernel. To prove the reverse inclusion, take a representative as a finite sum of symbols, present its zero and pole divisors together with $y_0$, and lift the symbols modulo $M_n(X)$. Their affine-line residues satisfy the same vanishing conditions, so the affine-line kernel equality kills the class modulo the $y_0$ unramified subgroup. Restriction back proves injectivity of the resulting quotient.
 
 ## Depends on
 
@@ -18,5 +18,5 @@ The affine-line-over-DVR complex gives this equality on a geometric presentation
 
 ## Sources
 
-- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Lemma 2.29, pp. 81–82, Theorem 2.30 and Lemma 2.31, p. 82.
-  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).
+- Morel, *A¹-Algebraic Topology over a Field* — [author copy](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Lemma 2.29, pp. 81–82, Theorem 2.30 and Lemma 2.31, p. 82.
+- Morel, *A¹-Algebraic Topology over a Field*, Lecture Notes in Mathematics 2052 (2012) — [published book](https://doi.org/10.1007/978-3-642-29514-0).

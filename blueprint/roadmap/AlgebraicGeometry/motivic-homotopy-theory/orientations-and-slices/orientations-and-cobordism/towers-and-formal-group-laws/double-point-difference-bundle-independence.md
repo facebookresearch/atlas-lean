@@ -1,6 +1,6 @@
 # The difference-bundle independence range
 
-Let $Y_{N,M}$ be the total space of O(1,−1) on P^N×P^M. A relation on its pulled-back linear-subspace total spaces forces the coefficient $a_{ij}$ to vanish when0≤i+j≤N and0≤j≤M.
+Let $Y_{N,M}$ be the total space of $\mathcal O(1,-1)$ on $\mathbb P^N\times\mathbb P^M$. A relation on its pulled-back linear-subspace total spaces forces the coefficient $a_{ij}$ to vanish when $0\le i+j\le N$ and $0\le j\le M$.
 
 ## Proof sketch
 

@@ -12,5 +12,6 @@ This parity formula defines the coefficient in all integer degrees, including ne
 
 ## Sources
 
-- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=67), Lemma 2.14, p. 67 (nonnegative sum and negative-integer rule). [Published book](https://doi.org/10.1007/978-3-642-29514-0), Lecture Notes in Mathematics 2052 (2012).
-- Déglise, Notes on Milnor–Witt K-theory, arXiv:2305.18609v3 — [source edition](https://arxiv.org/abs/2305.18609v3), § 2.2.18, quadratic multiplicities.
+- Morel, *A¹-Algebraic Topology over a Field* — [author copy](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=67), Lemma 2.14, p. 67 (nonnegative sum and negative-integer rule).
+- Morel, *A¹-Algebraic Topology over a Field*, Lecture Notes in Mathematics 2052 (2012) — [published book](https://doi.org/10.1007/978-3-642-29514-0).
+- Déglise, Notes on Milnor–Witt K-theory, arXiv:2305.18609v3 — [source edition](https://arxiv.org/abs/2305.18609v3), § 2.2.18 (quadratic multiplicities).
