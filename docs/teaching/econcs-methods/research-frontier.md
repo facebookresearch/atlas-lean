@@ -12,7 +12,7 @@ Part of [Mathematical methods for economics and computation](README.md). **Statu
 - **Output.** An exact optimal solution, or a correct report that the program is infeasible, or a correct report that it is unbounded.
 - **Strongly polynomial.** The number of arithmetic operations ($+, -, \times, /$) and comparisons is bounded by a polynomial in $m$ and $n$ alone, independent of the bit lengths of the data; and every number computed has bit length polynomial in the encoding length of the input.
 
-Dadush, Koh, Natura, Olver and Végh (arXiv:2610.26073v1, 19 October 2026, §1 and §1.1) describe both models: the real-number model of Smale's question and the Turing-model definition above, under which a strongly polynomial algorithm performs $\mathrm{poly}(m, n)$ arithmetic operations and comparisons on numbers of polynomially bounded size, equivalently runs in polynomial time on the real RAM and in polynomial space. They state that finding a strongly polynomial algorithm for linear programming remains an outstanding open question.
+Dadush, Koh, Natura, Olver and Végh ([arXiv:2610.26073v1](https://arxiv.org/html/2610.26073v1), 19 October 2026, §1 and §1.1) describe both models: the real-number model of Smale's question and the Turing-model definition above, under which a strongly polynomial algorithm performs $\mathrm{poly}(m, n)$ arithmetic operations and comparisons on numbers of polynomially bounded size, equivalently runs in polynomial time on the real RAM and in polynomial space. They state that finding a strongly polynomial algorithm for linear programming remains an outstanding open question.
 
 ## What is known, with its exact scope
 
