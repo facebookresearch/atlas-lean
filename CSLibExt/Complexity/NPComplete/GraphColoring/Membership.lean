@@ -132,20 +132,10 @@ theorem allPairs_iff (rs : List Rec) :
   | nil => simp [allPairs]
   | cons r rs ih => simp [allPairs, ih, List.all_eq_true]
 
-theorem pairwise_forall {α : Type} {R : α → α → Prop} (hR : ∀ a b, R a b → R b a) :
-    ∀ {l : List α}, l.Pairwise R → ∀ a ∈ l, ∀ b ∈ l, a ≠ b → R a b
-  | [], _, a, ha, _, _, _ => absurd ha List.not_mem_nil
-  | c :: l, h, a, ha, b, hb, hne => by
-    rw [List.pairwise_cons] at h
-    rcases List.mem_cons.1 ha with ha' | ha' <;> rcases List.mem_cons.1 hb with hb' | hb'
-    · exact absurd (ha'.trans hb'.symm) hne
-    · exact ha' ▸ h.1 b hb'
-    · exact hb' ▸ hR _ _ (h.1 a ha')
-    · exact pairwise_forall hR h.2 a ha' b hb' hne
-
 theorem pairOk_of_mem {rs : List Rec} (h : allPairs rs = true) {r s : Rec} (hr : r ∈ rs)
     (hs : s ∈ rs) (hne : r ≠ s) : pairOk r s = true :=
-  pairwise_forall (fun a b hab => by rwa [pairOk_comm]) ((allPairs_iff rs).1 h) r hr s hs hne
+  haveI : Std.Symm fun a b : Rec => pairOk a b = true := ⟨fun a b hab => by rwa [pairOk_comm]⟩
+  ((allPairs_iff rs).1 h).forall hr hs hne
 
 theorem map_recs (es cs : List (ℕ × ℕ)) (h : es.length = cs.length) :
     (recs es cs).map (fun r => (r.1, r.2.1)) = es := by
@@ -473,7 +463,8 @@ abbrev Stk (K : Type) := ∀ _ : K, List Bool
 
 /-! ### Moving a whole stack -/
 
-/-- Move all of stack `a` onto stack `b`, reversed. -/
+/-- Move all of stack `a` onto stack `b`, reversed, for `a ≠ b`. With `a = b` each step pops a
+bit and pushes it straight back. -/
 abbrev moveAll (a b : K) (self next : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
   moveB a b (fun x => some x) id self next
 
@@ -495,7 +486,7 @@ theorem moveAll_run {self next : Λ} {a b : K} (hp : M self = moveAll a b self n
 
 /-! ### Moving one framed block -/
 
-/-- Move the framed block on top of `a` onto `b`, symbol by symbol. -/
+/-- Move the framed block on top of `a` onto a different stack `b`, symbol by symbol. -/
 def mvBlk (a b : K) (self next : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
   .pop a (fun _ o => o.getD false) <| .push b id <| .branch id
     (.pop a (fun _ o => o.getD false) <| .push b id <| .goto fun _ => self)
@@ -546,7 +537,8 @@ omit [DecidableEq K] in
 theorem Keeps.trans {a ta : K} {S₁ S₂ S₃ : Stk K} (h₁ : Keeps a ta S₁ S₂)
     (h₂ : Keeps a ta S₂ S₃) : Keeps a ta S₁ S₃ := Eq.trans h₂ h₁
 
-/-- Compare the raw stack `h` with the payload of the framed block on top of `u`. -/
+/-- Compare the raw stack `h` with the payload of the framed block on top of `u`, moving the
+bits read onto the scratch stacks `sh` and `su`; its runs are stated for four distinct stacks. -/
 def eqHB (h u sh su : K) (self eqL neL : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
   .peek u (fun _ o => o.isSome) <| .branch id
     (.pop u (fun _ o => o.getD false) <| .push su id <| .branch id
@@ -570,9 +562,9 @@ theorem CmpOut.refl (a b ta tb : K) (B : ℕ) (S : Stk K) : CmpOut a b ta tb B S
   ⟨rfl, rfl, fun _ _ _ _ _ => rfl, by omega⟩
 
 /-- `simp` with the pairwise distinctness `d₁ … d₆` of the four stacks of a comparison. -/
-syntax "dsimp6" "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+local syntax "dsimp6" "[" Lean.Parser.Tactic.simpLemma,* "]" : tactic
 set_option hygiene false in
-macro_rules
+local macro_rules
   | `(tactic| dsimp6 [$ts,*]) => `(tactic| simp [update_apply, d₁, d₂, d₃, d₄, d₅, d₆,
       d₁.symm, d₂.symm, d₃.symm, d₄.symm, d₅.symm, d₆.symm, $ts,*])
 
@@ -656,7 +648,8 @@ theorem eqHB_run {self eqL neL : Λ} {h u sh su : K} (hp : M self = eqHB h u sh 
         have : (b :: p = c :: q) = False := by simp [hbc]
         simpa [this] using hr
 
-/-- Compare two raw stacks. -/
+/-- Compare two raw stacks, moving the bits read onto the scratch stacks `sa` and `sb`; its runs
+are stated for four distinct stacks. -/
 def eqRaw (a b sa sb : K) (self eqL neL : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
   .peek a (fun _ o => o.isSome) <| .branch id
     (.pop a (fun _ o => o.getD false) <| .push sa id <| .branch id
@@ -739,15 +732,19 @@ theorem eqRaw_run {self eqL neL : Λ} {h u sh su : K} (hp : M self = eqRaw h u s
         have : (c :: p = b :: q) = False := by simp [Ne.symm hbc]
         simpa [this] using hr
 
-/-- Least-significant-bit-first comparison: `ltSer f p q` reads `p` and `q` from their first
-bits, keeping in `f` whether the part read so far of `p` is below that of `q`. -/
+/-- Least-significant-bit-first comparison of raw bit lists: `ltSer f p q` reads `p` and `q` from
+their first bits, keeping in `f` whether the part read so far of `p` is below that of `q`; the
+incoming `f` is the answer on a tie. On canonical encodings of `a` and `b` the answer is
+`a < b ∨ (a = b ∧ f = true)` (`ltSer_encodeNat`). On other lists it compares bits, not numbers:
+`ltSer false [] [false]` is `true` although both lists represent zero. -/
 def ltSer : Bool → List Bool → List Bool → Bool
   | f, [], [] => f
   | _, [], _ :: _ => true
   | _, _ :: _, [] => false
   | f, x :: xs, y :: ys => ltSer (if x = y then f else y) xs ys
 
-/-- One round of the serial comparison, with the running answer `f` in the label. -/
+/-- One round of the serial comparison, with the running answer `f` in the label; its runs are
+stated for four distinct stacks. -/
 def ltRaw (a b sa sb : K) (self : Bool → Λ) (done : Bool → Λ) (f : Bool) :
     TM2.Stmt (fun _ : K => Bool) Λ Bool :=
   .peek a (fun _ o => o.isSome) <| .branch id
@@ -812,7 +809,9 @@ theorem ltRaw_run {self done : Bool → Λ} {h u sh su : K}
         simp only [List.length_cons] at *
         omega
 
-/-- Moving the two scratch stacks back after a comparison restores the stacks. -/
+/-- Moving the two scratch stacks back after a comparison restores the stacks, for four distinct
+stacks (`Distinct4 a b ta tb`), a comparison that ended as `CmpOut` says, and scratch stacks `ta`
+and `tb` that were empty before it. -/
 theorem restore_run {r₁ r₂ next : Λ} {a b ta tb : K} (h₁ : M r₁ = moveAll ta a r₁ r₂)
     (h₂ : M r₂ = moveAll tb b r₂ next) (hd : Distinct4 a b ta tb) {B : ℕ} {S S' : Stk K}
     (ho : CmpOut a b ta tb B S S') (ha : S ta = []) (hb : S tb = []) (v : Bool) :
@@ -874,7 +873,8 @@ theorem ltSer_false_encodeNat (a b : ℕ) :
     ltSer false (Computability.encodeNat a) (Computability.encodeNat b) = decide (a < b) := by
   rw [ltSer_encodeNat]; simp
 
-theorem encodeNat_inj {a b : ℕ} : Computability.encodeNat a = Computability.encodeNat b ↔ a = b :=
+private theorem encodeNat_inj {a b : ℕ} :
+    Computability.encodeNat a = Computability.encodeNat b ↔ a = b :=
   ⟨fun h => by simpa using congrArg Computability.decodeNat h, fun h => h ▸ rfl⟩
 
 theorem ite_label {α : Type} (c : Prop) [Decidable c] (f : Bool → α) :
@@ -1113,7 +1113,10 @@ def innerP (r : Rec) : List ℕ → List ℕ → List ℕ → List ℕ → Bool
   | u :: us, v :: vs, a :: as, b :: bs => pairOk r (u, v, a, b) && innerP r us vs as bs
   | _, _, _, _ => true
 
-/-- Every record alone and against every later record; the lists must run out together. -/
+/-- Every record alone and against every later record. It accepts once the first and third
+lists run out together, whatever is left of the second and fourth: `outerP n K [] [0] [] []` is
+`true`. On paired projections, with `us.length = vs.length` and `as.length = bs.length` as the
+verifier passes them, it accepts only when all four lists run out together. -/
 def outerP (n K : ℕ) : List ℕ → List ℕ → List ℕ → List ℕ → Bool
   | [], _, [], _ => true
   | u :: us, v :: vs, a :: as, b :: bs =>
@@ -1191,7 +1194,7 @@ def Regs.stk (r : Regs) : Stk K
   | .TU => r.TU | .TV => r.TV | .TA => r.TA | .TB => r.TB | .Z => r.Z
   | .S1 => [] | .S2 => []
 
-/-- Set one register. -/
+/-- Set a non-scratch register; leave `r` unchanged for `S1` or `S2`. -/
 def Regs.set (r : Regs) : K → List Bool → Regs
   | .N, x => { r with N := x } | .Kc, x => { r with Kc := x }
   | .U, x => { r with U := x } | .V, x => { r with V := x }
@@ -1634,10 +1637,11 @@ open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 
 local notation "e" => Computability.encodeNat
 
-theorem be_cons (u : ℕ) (us : List ℕ) : bitEncode (u :: us) = delimit (e u) ++ bitEncode us := rfl
-theorem be_nil : bitEncode ([] : List ℕ) = [] := rfl
+private theorem be_cons (u : ℕ) (us : List ℕ) :
+    bitEncode (u :: us) = delimit (e u) ++ bitEncode us := rfl
+private theorem be_nil : bitEncode ([] : List ℕ) = [] := rfl
 
-theorem delimit_ne_nil (l : List Bool) : delimit l ≠ [] := by
+private theorem delimit_ne_nil (l : List Bool) : delimit l ≠ [] := by
   cases l <;> simp [delimit]
 
 theorem be_ne_nil {us : List ℕ} (h : us ≠ []) : bitEncode us ≠ [] := by
@@ -1755,11 +1759,6 @@ local notation "e" => Computability.encodeNat
 def wt (us vs as bs : List ℕ) : ℕ :=
   (bitEncode us).length + (bitEncode vs).length + (bitEncode as).length + (bitEncode bs).length
 
-theorem length_le_be (us : List ℕ) : us.length ≤ (bitEncode us).length := by
-  induction us with
-  | nil => simp [be_nil]
-  | cons u us ih => simp [be_cons]; omega
-
 theorem outer_run (n K Q L : ℕ) (hQL : Q ≤ L) :
     ∀ (us vs as bs : List ℕ) (Z : List Bool), us.length = vs.length → as.length = bs.length →
       (∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q) → wt us vs as bs ≤ L → ∀ v,
@@ -1835,7 +1834,8 @@ theorem outer_run (n K Q L : ℕ) (hQL : Q ≤ L) :
             (2 * (e a).length + 1) + (2 * (e b).length + 1) := by
         simp [wt, be_cons]; omega
       have hml : us.length ≤ L := by
-        have := length_le_be us
+        have := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le
+          (MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode us)
         simp only [wt] at hwt hw
         omega
       have hout : outerP n K (u :: us) (v₀ :: vs) (a :: as) (b :: bs) =
@@ -1897,7 +1897,7 @@ theorem enc_le_be {y : ℕ} {us : List ℕ} (h : y ∈ us) : (e y).length ≤ (b
     · omega
     · have := ih h; omega
 
-theorem encodeNat_eq_nil_iff (n : ℕ) : e n = [] ↔ n = 0 := by
+private theorem encodeNat_eq_nil_iff (n : ℕ) : e n = [] ↔ n = 0 := by
   constructor
   · intro h
     by_contra hn
@@ -1926,7 +1926,9 @@ theorem check_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.l
     · have := enc_le_be hy; simp only [hW, wt]; omega
     · have := enc_le_be hy; simp only [hW, wt]; omega
     · have := enc_le_be hy; simp only [hW, wt]; omega
-  have hml : us.length ≤ W := by have := length_le_be us; simp only [hW, wt]; omega
+  have hml : us.length ≤ W := by
+    have := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le
+      (MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode us); simp only [hW, wt]; omega
   have ro := outer_run n K W W le_rfl us vs as bs [] hl₁ hl₂ hq le_rfl
   have hmono : (us.length + 1) * (200 * (W + 1) * (W + 1)) ≤
       (W + 1) * (200 * (W + 1) * (W + 1)) := Nat.mul_le_mul_right _ (by omega)
@@ -2338,7 +2340,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding Cslib.Complexity.FramedCNF
 
-theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (p r : List Bool) :
     bitDecode (α := α × β) (delimit p ++ r) =
       (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by
