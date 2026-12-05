@@ -2,7 +2,9 @@
 
 Shape statistics of rooted bifurcating phylogenetic trees that measure how evenly internal nodes split their descendant leaves: the Colless index, the Sackin index and the total cophenetic index, their extremal values and the trees that attain them.
 
-- [Colless index and its root decomposition](colless-index.md)
+- [Colless index](colless-index.md)
+- [Colless index of two trees joined at the root](colless-index-join.md)
+- [Root decomposition with the larger subtree first](colless-index-join-of-le.md)
 - [Colless Index node](colless-index-node.md)
 - [Colless Index node of le](colless-index-node-of-le.md)
 - [Colless Index relabel](colless-index-relabel.md)
@@ -14,8 +16,6 @@ Shape statistics of rooted bifurcating phylogenetic trees that measure how evenl
 - [All Leaves At Depth iff](all-leaves-at-depth-iff.md)
 - [Zero Colless index](colless-index-eq-zero-iff-2.md)
 - [Colless Index relabel](colless-index-relabel-2.md)
-- [Colless Index join](colless-index-join.md)
-- [Colless Index join of le](colless-index-join-of-le.md)
 - [Minimum Colless index](minimum-colless-index.md)
 - [Characterization of minimal Colless trees](characterization-of-minimal-colless-trees.md)
 - [Minimal Colless trees have minimum Sackin index](minimal-colless-trees-minimize-the-sackin-index.md)

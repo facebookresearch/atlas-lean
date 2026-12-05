@@ -4,7 +4,7 @@ The Debye–Hückel model gives the single-ion activity coefficient of an ion of
 
 For an ion of charge number $z_i$ in a solution of ionic strength $I_m\ge0$ ([molality basis](ionic-strength.md))
 in a solvent of density $\rho_A^*>0$ and relative permittivity $\varepsilon_r>0$ at temperature $T>0$, the
-**Debye–Hückel equation** models the molality-basis [activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md) as
+**Debye–Hückel equation** models the molality-basis [activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md) as
 
 $$\ln\gamma_i=-\frac{A_{\mathrm{DH}}z_i^2\sqrt{I_m}}{1+B_{\mathrm{DH}}a\sqrt{I_m}},$$
 
@@ -28,6 +28,7 @@ Graduate physical chemistry. In electrochemical energy storage the Debye–Hück
 
 - [Ionic strength](ionic-strength.md)
 - [Chemical potential in terms of relative activity](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
+- [Activity determines the molality-basis activity coefficient](../../chemical-thermodynamics/reaction-gibbs-energy-and-equilibrium-constants/activity-eq-iff-molality-activity-coeffi.md)
 - [Debye–Hückel screened potential around an ion](debye-hueckel-screened-potential.md)
 
 ## Proof depends on

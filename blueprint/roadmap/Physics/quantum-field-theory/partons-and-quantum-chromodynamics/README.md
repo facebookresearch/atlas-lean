@@ -10,6 +10,10 @@ The color group $SU(3)$ consists of unitary $3\times3$ complex matrices of deter
 
 Write the gauge potential as $G_\mu=\sum_{a=1}^{8}G_\mu^a T^a$, with Hermitian generators $T^a=\lambda^a/2$ and $\operatorname{tr}(T^a T^b)=\delta^{ab}/2$. There are eight gluon components, not nine: the Hermitian $3\times3$ matrices have nine real parameters and tracelessness removes one. Their color representation is the adjoint: under a **constant** color rotation the matrix transforms as $G_\mu\mapsto U G_\mu U^\dagger$. For a local rotation the potential also has a derivative term; it is the field strength that transforms by conjugation alone.
 
+- [Quadratic Casimir of the quark color representation](color-casimir-fundamental.md)
+- [Singlet and octet color components of a quark–antiquark pair](color-channel-projections.md)
+- [Color factors for quark–antiquark exchange](color-exchange-eigenvalues.md)
+
 ## 2. Where QCD differs from QED
 
 With $D_\mu=\partial_\mu-i g_s G_\mu$, the QCD field strength is

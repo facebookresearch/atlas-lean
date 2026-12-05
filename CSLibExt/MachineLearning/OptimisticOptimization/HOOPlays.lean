@@ -18,11 +18,14 @@ For hierarchical optimistic optimization (HOO) on a tree of coverings whose regi
 geometrically with constants `ν₁`, `ρ` and `ν₂`, with noisy evaluations whose mean-payoff function
 `f` is weakly Lipschitz, a node `(h, i)` whose suboptimality `Δ_{h,i} = f* - sup_{P_{h,i}} f`
 exceeds `ν₁ ρ^h` is played below at most `8 log n / (Δ_{h,i} - ν₁ ρ^h)² + 4` times in expectation
-in the first `n ≥ 1` rounds (Bubeck, Munos, Stoltz and Szepesvári, Lemma 17).
+in the first `n ≥ 1` rounds (Bubeck, Munos, Stoltz and Szepesvári, Lemma 17). The bound is proved
+here for tie-breaking rules given in advance, uniformly in these rules; the source's run, with a
+fair coin at each tie, is treated in `HOORandomTies`.
 
 ## Main statements
 
-* `HOO.integral_count_le`: the bound on the expected number of plays below the node.
+* `HOO.integral_count_le`: the bound on the expected number of plays below the node, for given
+  tie-breaking rules.
 * `HOO.lt_uValue_or_exists_uValue_le`: the source's Lemma 14, a case study on the path of HOO.
 * `HOO.measureReal_uValue_le_le`: the source's Lemma 15, optimal nodes are rarely underestimated.
 * `HOO.measureReal_lt_uValue_le`: a strengthening of the source's Lemma 16, poor nodes are rarely
@@ -60,7 +63,7 @@ namespace HOO
 
 section Plays
 
-variable (ν₁ ρ : ℝ) (τ : Node 2 → Fin 2)
+variable (ν₁ ρ : ℝ) (τ : ℕ → Node 2 → Fin 2)
 
 /-! ### A play below a node needs an overestimated node or an underestimated optimal node -/
 
@@ -125,7 +128,7 @@ theorem lt_uValue_or_exists_uValue_le {t : ℕ} (y : Fin t → ℝ) {a : Node 2}
   set S := tree (nodes ν₁ ρ τ y)
   set u := uValue ν₁ ρ (nodes ν₁ ρ τ y) y
   set B := hooBValue ν₁ ρ τ y
-  have hbe : hooNode ν₁ ρ τ t y = descend τ S B Node.root := hooNode_eq ν₁ ρ τ t y
+  have hbe : hooNode ν₁ ρ τ t y = descend (τ t) S B Node.root := hooNode_eq ν₁ ρ τ t y
   set b := hooNode ν₁ ρ τ t y
   by_cases hU : (c : EReal) < u a
   · exact Or.inl hU
@@ -156,25 +159,25 @@ theorem lt_uValue_or_exists_uValue_le {t : ℕ} (y : Fin t → ℝ) {a : Node 2}
       rwa [show k.pred + 1 = k by omega] at this
   have hka' : o k ≠ a := fun e ↦ ha (by rw [← e, fst_path ho0 hos])
   have hkb : o k ≠ b := fun e ↦ hka' (isDesc_antisymm hka (e ▸ hb))
-  have hkS : o k ∈ S := mem_of_isDesc_descend τ S B Node.root (o k) (isDesc_root _)
+  have hkS : o k ∈ S := mem_of_isDesc_descend (τ t) S B Node.root (o k) (isDesc_root _)
     (hbe ▸ isDesc_trans hka hb) (hbe ▸ hkb)
   -- The descent moves from `o k` to the child of `o k` above `a`.
   obtain ⟨k', hk'⟩ := exists_child_isDesc hka hka'
-  have hnext : (o k).child k' = nextChild τ B (o k) :=
+  have hnext : (o k).child k' = nextChild (τ t) B (o k) :=
     eq_of_isDesc_of_isDesc (hbe ▸ isDesc_trans hk' hb)
-      (isDesc_nextChild_descend τ S B Node.root (o k) (isDesc_root _)
+      (isDesc_nextChild_descend (τ t) S B Node.root (o k) (isDesc_root _)
         (hbe ▸ isDesc_trans hka hb) hkS)
       (by rw [fst_nextChild, Node.fst_child])
-  have h1 : B (o (k + 1)) ≤ B (nextChild τ B (o k)) := by
+  have h1 : B (o (k + 1)) ≤ B (nextChild (τ t) B (o k)) := by
     obtain ⟨k₁, hk₁⟩ := hos k
-    refine le_trans ?_ (max_le_nextChild τ B (o k))
+    refine le_trans ?_ (max_le_nextChild (τ t) B (o k))
     rw [hk₁]
     fin_cases k₁
     · exact le_max_left _ _
     · exact le_max_right _ _
-  have h2 : B (nextChild τ B (o k)) ≤ B a := by
+  have h2 : B (nextChild (τ t) B (o k)) ≤ B a := by
     rw [← hnext]
-    exact bValue_le_of_isDesc_descend τ S u Node.root _ a (isDesc_root _) hk' (hbe ▸ hb)
+    exact bValue_le_of_isDesc_descend (τ t) S u Node.root _ a (isDesc_root _) hk' (hbe ▸ hb)
   have h3 : B a ≤ u a := by
     change bValue S u a ≤ u a
     rw [bValue_of_mem u haS]
@@ -770,11 +773,12 @@ private theorem region_child_union (T : TreeOfCoverings X) (b : Node 2) :
   rw [← T.union_children b.1 b.2]
   exact congrArg₂ (· ∪ ·) (congrArg (T.region (b.1 + 1)) e0) (congrArg (T.region (b.1 + 1)) e1)
 
-/-- **Plays below a suboptimal node by HOO.** Let $(P_{h,i})$ be a tree of coverings of a
-measurable space $\mathcal X$ and $\ell$ a dissimilarity such that the regions shrink
-geometrically with constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff function $f$ of a
-Markov kernel from $\mathcal X$ to $[0, 1]$ be weakly Lipschitz with respect to $\ell$, with
-$f^* = \sup_{\mathcal X} f$. Consider a run of HOO with parameters $\nu_1$ and $\rho$, and let
+/-- **Plays below a suboptimal node by HOO with given tie-breaking rules.** Let $(P_{h,i})$ be a
+tree of coverings of a measurable space $\mathcal X$ and $\ell$ a dissimilarity such that the
+regions shrink geometrically with constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff
+function $f$ of a Markov kernel from $\mathcal X$ to $[0, 1]$ be weakly Lipschitz with respect to
+$\ell$, with $f^* = \sup_{\mathcal X} f$. Consider a run of HOO with parameters $\nu_1$ and
+$\rho$ and with a tie-breaking rule given for each round, and let
 $\Delta_{h,i} = f^* - \sup_{P_{h,i}} f$. For every node $(h, i)$ with
 $\Delta_{h,i} > \nu_1 \rho^h$ and every $n \ge 1$, the expected number of rounds $t \le n$ in
 which HOO plays a descendant of $(h, i)$ satisfies
@@ -788,18 +792,21 @@ The run is the interaction (`interaction`) of the noisy evaluations given by the
 `exists_strategy_kernel_eq_hoo`), for any point kernels `κ` and any tie-breaking rule `τ`, and
 `T_{h,i}(n)` is the number of plays below `(h, i)` (`count`) among the nodes
 `nodes ν₁ ρ τ (rewards η)` that HOO plays in the first `n` rounds of a history `η`. The
-tie-breaking rule chooses a fixed child at each node; the source breaks ties at random, a choice
-its analysis does not depend on, so the statement here covers a special case of the source's
-tie-breaking. As in `ShrinksGeometrically`, $\rho^h$ is the real power `ρ ^ (h : ℝ)`, and `log` is
-the natural logarithm. The source takes $\nu_1 > 0$, $0 < \rho < 1$ and $\nu_2 > 0$; the statement
-holds for all real constants. The space is nonempty, as its regions are. Rounds and indices are
-counted from `0`, as for `hoo`: the source's node $(h, i)$ is the node `(h, i - 1)` of `Node 2`.
+tie-breaking rules are given in advance, a child at each node in each round. The source breaks ties
+with a fair coin at each tie, and its run has another law: in the first round, each child of the
+root has expected count `1/2` in the source's run and `0` or `1` with given rules. The bound for
+the source's run is `integral_count_coinRun_le` (in `HOORandomTies`), which follows from this one,
+as this one holds for all tie-breaking rules. As in `ShrinksGeometrically`, $\rho^h$ is the real
+power `ρ ^ (h : ℝ)`, and `log` is the natural logarithm. The source takes $\nu_1 > 0$,
+$0 < \rho < 1$ and $\nu_2 > 0$; the statement holds for all real constants. The space is
+nonempty, as its regions are. Rounds and indices are counted from `0`, as for `hoo`: the source's
+node $(h, i)$ is the node `(h, i - 1)` of `Node 2`.
 
 The source states: "Under Assumptions A1 and A2, for all suboptimal nodes $(h, i)$ with
 $\Delta_{h,i} > \nu_1 \rho^h$, we have, for all $n \ge 1$,
 $\mathbb E[T_{h,i}(n)] \le \frac{8 \ln n}{(\Delta_{h,i} - \nu_1 \rho^h)^2} + 4$" (Lemma 17,
 p. 1681), and proves it from its Lemmas 14, 15 and 16 (pp. 1678–1681). The proof here departs from
-that proof in three places. The B- and U-values that choose the node of round $t$ are those at the
+that proof as follows. The B- and U-values that choose the node of round $t$ are those at the
 end of round $t - 1$; the source writes them at time $t$, and this is corrected here. The source's
 Lemma 16 bounds the probability that $U_{h,i}(t) > f^*$ and $T_{h,i}(t) > u$, with a union bound
 over the values $u + 1, \dots, t$ of $T_{h,i}(t)$. The values at the end of round $t$ need the
@@ -808,13 +815,15 @@ Lemma 16, with a union bound over $u, \dots, t$, which has at most $t$ terms as 
 bound $t n^{-4}$ is unchanged. For $n = 1$, the source's
 $u = \lceil 8 \ln n / (\Delta_{h,i} - \nu_1 \rho^h)^2 \rceil$ is $0$, outside its Lemma 16, which
 asks $u \ge 1$; the bound holds there as there is at most one play, and this case is treated
-apart.
+apart. The concentration of the rewards below a node is proved by integrating the rewards round by
+round in the construction of the interaction (`lintegral_exp_selectedSum_le_one`), where the source
+uses optional skipping and the Hoeffding–Azuma inequality.
 
 Source: S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine
 Learning Research 12 (2011), 1655–1695, Appendix A.1, Lemma 17 and its proof (pp. 1678–1682). -/
 theorem integral_count_le [Nonempty X] {T : TreeOfCoverings X} {ℓ : Dissimilarity X}
     {ν₁ ρ ν₂ : ℝ} (hT : T.ShrinksGeometrically ℓ ν₁ ρ ν₂) {ν : NoisyEvaluations X}
-    (hf : IsWeaklyLipschitz ν ℓ) (τ : Node 2 → Fin 2) (κ : PointKernels T) {π : Strategy X}
+    (hf : IsWeaklyLipschitz ν ℓ) (τ : ℕ → Node 2 → Fin 2) (κ : PointKernels T) {π : Strategy X}
     (hπ : ∀ t η, π.kernel t η = hoo T ν₁ ρ τ κ t η) {a : Node 2}
     (ha : ν₁ * ρ ^ (a.1 : ℝ) < bestMeanPayoff ν - ⨆ x : T.region a.1 a.2, meanPayoff ν x)
     {n : ℕ} (hn : 1 ≤ n) :

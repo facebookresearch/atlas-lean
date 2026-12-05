@@ -12,10 +12,11 @@ public import MathlibExt.NumberTheory.Digits.ReverseDivisor
 import Mathlib.Data.Nat.Digits.Lemmas
 
 /-!
-# Reverse divisors with quotient four
+# Quotients of decimal reverse divisors
 
-If `n` is positive and its decimal reversal is `4 * n`, the outer digits of `n` are `2` and `8`.
-Then `5 * n` begins with `1`, so its reversal is odd and cannot be divisible by `n`.
+The leading and units digits restrict the quotient to `4` or `9`. If the quotient is `4`,
+`n` has outer digits `2` and `8`. Then `5 * n` begins with `1`, so its reversal is odd and
+cannot be divisible by `n`.
 -/
 
 public section
@@ -49,6 +50,41 @@ private theorem reverse_outer_digits {n k : ℕ} (hlen : (Nat.digits 10 n).lengt
   · have hrev := reverse_div_place (hlen := List.length_reverse.trans hlen)
       (fun d hi => hd d (List.mem_reverse.mp hi))
     simpa only [Nat.reverseDigits, List.reverse_reverse, Nat.ofDigits_digits] using hrev.symm
+
+/-- **Reverse divisors have quotient $4$ or $9$.** If $n$ is a reverse divisor, then the decimal
+reversal of $n$ equals $4n$ or $9n$.
+
+Source: Mohamed Ayad and Rachid Bouchenna, "Which Integer Divides the Reverse of Any of Its
+Multiples?", INTEGERS 25 (2025), A37, Theorem 1 (attributed there to Webster and Williams). -/
+theorem reverseDigits_eq_four_or_nine_mul (n : ℕ) (h : IsReverseDivisor n) :
+    Nat.reverseDigits 10 n = 4 * n ∨ Nat.reverseDigits 10 n = 9 * n := by
+  obtain ⟨hn, q, hq, hrev⟩ := h
+  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero
+    (by simpa [List.length_eq_zero_iff, Nat.digits_eq_nil_iff_eq_zero] using hn.ne' :
+      (Nat.digits 10 n).length ≠ 0)
+  let p := 10 ^ k
+  have hp : 0 < p := Nat.pow_pos (by decide)
+  have ha : 1 ≤ n / p := (Nat.le_div_iff_mul_le hp).mpr (by
+    simpa only [one_mul] using (Nat.lt_digits_length_iff (by decide : 1 < 10) n).mp (by omega :
+      k < (Nat.digits 10 n).length))
+  obtain ⟨hhigh, hlow⟩ := reverse_outer_digits hk
+  rw [hrev] at hhigh hlow
+  change q * n / p = n % 10 at hhigh
+  change q * n % 10 = n / p at hlow
+  -- Multiplying by q puts the new leading digit in [q * a, q * (a + 1)), where a = n / p.
+  have hlo : q * (n / p) ≤ n % 10 := hhigh ▸ Nat.mul_div_le_mul_div_assoc q n p
+  have hhi : n % 10 < q * (n / p + 1) := by
+    rw [← hhigh, Nat.div_lt_iff_lt_mul hp, Nat.mul_assoc, Nat.mul_comm (n / p + 1) p]
+    exact Nat.mul_lt_mul_of_pos_left (Nat.lt_mul_div_succ n hp) (by omega)
+  have hunit : q * (n % 10) % 10 = n / p := (Nat.mul_mod_mod ..).trans hlow
+  have hqle : q ≤ q * (n / p) := by simpa using Nat.mul_le_mul_left q ha
+  have classify : ∀ q a b : Fin 10, 2 ≤ q.val → 1 ≤ a.val → q.val * a.val ≤ b.val →
+      b.val < q.val * (a.val + 1) → q.val * b.val % 10 = a.val → q.val = 4 ∨ q.val = 9 := by
+    decide +kernel
+  obtain h4 | h9 : q = 4 ∨ q = 9 :=
+    classify ⟨q, by omega⟩ ⟨n / p, by omega⟩ ⟨n % 10, by omega⟩ hq ha hlo hhi hunit
+  · exact Or.inl (h4 ▸ hrev)
+  · exact Or.inr (h9 ▸ hrev)
 
 /-- **Reverse divisors with quotient $4$ lack property $P^*$.** If $n > 0$ is a natural number
 whose decimal reversal equals $4n$, then $n$ does not have the property $P^*$.
