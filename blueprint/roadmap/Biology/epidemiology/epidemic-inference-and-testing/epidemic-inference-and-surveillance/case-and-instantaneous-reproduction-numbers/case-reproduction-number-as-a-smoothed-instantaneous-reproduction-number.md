@@ -15,13 +15,13 @@ Define the **case reproduction number** $R_c(t) = \int_0^\infty \beta(t + \tau, 
 
 For incidence reported in bins, with $w_j$ the generation-time mass at lag $j$, item 2 becomes $R_t = I_t / \sum_{j \ge 1} I_{t-j} w_j$ and item 3 becomes $R_{c,t} = \sum_{j \ge 1} w_j R_{t+j} = \sum_{j \ge 1} w_j \, I_{t+j} \big/ \sum_{l \ge 1} I_{t+j-l} w_l$.
 
-## Depends on
-
-- [Reproductive number from growth rate and generation interval](../../../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/reproduction-number.md)
-
 ## Expansion
 
 Integrating $\beta(t,\tau) = \Phi_1(t)w(\tau)$ over $\tau$ gives $\Phi_1(t) = R(t)$, which is item 1; substituting into the renewal equation and solving for $R(t)$ gives item 2. Item 3 is $R_c(t) = \int \beta(t + \tau, \tau)\, d\tau = \int R(t+\tau) w(\tau)\, d\tau$. Under exponential growth item 2 gives $R(t) = e^{rt}/\int e^{r(t-\tau)}w(\tau)\,d\tau$, which is constant, so item 3 returns the same constant. An abrupt drop in transmission at time $t_I$ makes $R(t)$ jump at $t_I$ while $R_c(t)$ declines smoothly before $t_I$, because people infected earlier spend part of their infectious period after it. The estimator of $R_c$ uses future incidence and so is right-censored in real time, while the estimator of $R$ uses only past incidence. The source also shows that heterogeneous, non-inherited natural histories $X \sim f$ leave the renewal equation unchanged once $\beta$ is replaced by its average $\int \beta(X, t, \tau) f(X)\, dX$.
+
+Statement prerequisites:
+
+- [Reproductive number from growth rate and generation interval](../../../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/reproduction-number.md)
 
 ## Sources
 
