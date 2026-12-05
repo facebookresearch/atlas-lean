@@ -22755,6 +22755,7 @@
   "WantedExt/Biology/CancerGenomics/TwoTypeBirthDeathWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/TypeGraphHittingTimeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
+  "WantedExt/Biology/ChemicalMasterMomentBoundsWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/ComputationalBiology/AlignmentScorePhaseTransitionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
   "WantedExt/Biology/ComputationalBiology/CenterStarWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
   "WantedExt/Biology/ComputationalBiology/ChenSteinPoissonApproximationWanted": {"to": "Probability/central-limit-theorems", "title": "Chen–Stein Poisson approximation"},
