@@ -168,6 +168,49 @@ namespace tendsto_sq_mul_fareyStaircase_sub
 
 open Finset Filter
 
+-- Reindex the crossed levels j by their offsets q*j-r from the baseline numerator.
+private theorem card_crossed_levels {q r : ℕ} (hq : 0 < q) (hr : r < q) {y B : ℝ}
+    (hy : 0 ≤ y) (hyB : (q : ℝ) * y ≤ B) :
+    ((Icc 1 ⌊B⌋₊).filter fun l : ℕ => (l : ℝ) ≤ q * y ∧ q ∣ l + r).card =
+      ⌊y + (r : ℝ) / q⌋₊ := by
+  have hq' : (0 : ℝ) < q := by positivity
+  have hB : 0 ≤ B := (by positivity : 0 ≤ (q : ℝ) * y).trans hyB
+  have hY : 0 ≤ y + (r : ℝ) / q := by positivity
+  have hlt (j : ℕ) (hj : 1 ≤ j) : r < q * j := hr.trans_le (Nat.le_mul_of_pos_right _ hj)
+  have hcross (j : ℕ) (hj : 1 ≤ j) :
+      ((q * j - r : ℕ) : ℝ) ≤ q * y ↔ j ≤ ⌊y + (r : ℝ) / q⌋₊ := by
+    rw [Nat.cast_sub (hlt j hj).le, Nat.cast_mul, Nat.le_floor_iff hY,
+      add_comm y, ← sub_le_iff_le_add, le_div_iff₀ hq']
+    constructor <;> intro h <;> nlinarith
+  have hcard : (Icc 1 ⌊y + (r : ℝ) / q⌋₊).card = ⌊y + (r : ℝ) / q⌋₊ := by simp
+  rw [← hcard]
+  symm
+  refine card_bij (fun j _ => q * j - r) ?_ ?_ ?_
+  · intro j hj
+    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
+    have h := (hcross j hj₁).2 hj₂
+    have hjr := hlt j hj₁
+    refine mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, (Nat.le_floor_iff hB).2 (h.trans hyB)⟩,
+      h, ?_⟩
+    rw [Nat.sub_add_cancel (hlt j hj₁).le]
+    exact dvd_mul_right q j
+  · intro i hi j hj he
+    apply Nat.mul_left_cancel hq
+    calc
+      q * i = (q * i - r) + r := (Nat.sub_add_cancel (hlt i (mem_Icc.mp hi).1).le).symm
+      _ = (q * j - r) + r := congrArg (· + r) he
+      _ = q * j := Nat.sub_add_cancel (hlt j (mem_Icc.mp hj).1).le
+  · intro l hl
+    obtain ⟨hl₀, hl₁, j, hj⟩ := mem_filter.mp hl
+    have h : 1 ≤ j := by
+      by_contra! h
+      have hj₀ : j = 0 := by omega
+      have := (mem_Icc.mp hl₀).1
+      simp [hj₀] at hj
+      omega
+    have he : q * j - r = l := by omega
+    exact ⟨j, mem_Icc.mpr ⟨h, (hcross j h).1 (he ▸ hl₁)⟩, he⟩
+
 -- Count the levels crossed by each floor, then sum first over the levels.
 private theorem zoom_eq_sum_blocks {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : 1 ≤ n) :
     fareyZoom n x = ∑ j ∈ Icc 1 ⌊x⌋₊, ∑ k ∈ Icc ⌈(j : ℝ) / x * n⌉₊ n, (1 / k : ℝ) := by
@@ -182,13 +225,11 @@ private theorem zoom_eq_sum_blocks {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : 1 �
       have hy : 0 ≤ y := mul_nonneg (by positivity) hx
       have hyx : y ≤ x := mul_le_of_le_one_left hx <|
         (div_le_one hn').mpr (by exact_mod_cast (mem_Icc.mp hk).2)
-      have levels : (Icc 1 ⌊x⌋₊).filter (fun j : ℕ => (j : ℝ) ≤ y) = Icc 1 ⌊y⌋₊ := by
-        ext j
-        simp only [mem_filter, mem_Icc, ← Nat.le_floor_iff hy]
-        exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, h.2.trans (Nat.floor_mono hyx)⟩, h.2⟩⟩
+      have levels : ((Icc 1 ⌊x⌋₊).filter fun j : ℕ => (j : ℝ) ≤ y).card = ⌊y⌋₊ := by
+        simpa using card_crossed_levels (q := 1) (r := 0) one_pos one_pos hy (by simpa using hyx)
       change (⌊y⌋ : ℝ) / k = ∑ j ∈ Icc 1 ⌊x⌋₊, if (j : ℝ) ≤ y then 1 / (k : ℝ) else 0
-      rw [← sum_filter, levels]
-      simp [← natCast_floor_eq_intCast_floor hy, nsmul_eq_mul, div_eq_mul_inv]
+      rw [← sum_filter, sum_const, nsmul_eq_mul, levels]
+      simp [← natCast_floor_eq_intCast_floor hy, div_eq_mul_inv]
     _ = _ := by
       rw [sum_comm]
       refine sum_congr rfl fun j hj => ?_
@@ -276,49 +317,6 @@ private theorem tendsto_block_of_rates {a b : ℕ → ℕ} {A B : ℝ} (hA : 0 <
     filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
     exact div_div_div_cancel_right₀ (by positivity) _ _
   simpa only [inv_div] using tendsto_block_of_ratio (div_pos hA hB) hab ha' hratio
-
--- Reindex the crossed levels j by their offsets q*j-r from the baseline numerator.
-private theorem card_crossed_levels {q r : ℕ} (hq : 0 < q) (hr : r < q) {y B : ℝ}
-    (hy : 0 ≤ y) (hyB : (q : ℝ) * y ≤ B) :
-    ((Icc 1 ⌊B⌋₊).filter fun l : ℕ => (l : ℝ) ≤ q * y ∧ q ∣ l + r).card =
-      ⌊y + (r : ℝ) / q⌋₊ := by
-  have hq' : (0 : ℝ) < q := by positivity
-  have hB : 0 ≤ B := (by positivity : 0 ≤ (q : ℝ) * y).trans hyB
-  have hY : 0 ≤ y + (r : ℝ) / q := by positivity
-  have hlt (j : ℕ) (hj : 1 ≤ j) : r < q * j := hr.trans_le (Nat.le_mul_of_pos_right _ hj)
-  have hcross (j : ℕ) (hj : 1 ≤ j) :
-      ((q * j - r : ℕ) : ℝ) ≤ q * y ↔ j ≤ ⌊y + (r : ℝ) / q⌋₊ := by
-    rw [Nat.cast_sub (hlt j hj).le, Nat.cast_mul, Nat.le_floor_iff hY,
-      add_comm y, ← sub_le_iff_le_add, le_div_iff₀ hq']
-    constructor <;> intro h <;> nlinarith
-  have hcard : (Icc 1 ⌊y + (r : ℝ) / q⌋₊).card = ⌊y + (r : ℝ) / q⌋₊ := by simp
-  rw [← hcard]
-  symm
-  refine card_bij (fun j _ => q * j - r) ?_ ?_ ?_
-  · intro j hj
-    obtain ⟨hj₁, hj₂⟩ := mem_Icc.mp hj
-    have h := (hcross j hj₁).2 hj₂
-    have hjr := hlt j hj₁
-    refine mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, (Nat.le_floor_iff hB).2 (h.trans hyB)⟩,
-      h, ?_⟩
-    rw [Nat.sub_add_cancel (hlt j hj₁).le]
-    exact dvd_mul_right q j
-  · intro i hi j hj he
-    apply Nat.mul_left_cancel hq
-    calc
-      q * i = (q * i - r) + r := (Nat.sub_add_cancel (hlt i (mem_Icc.mp hi).1).le).symm
-      _ = (q * j - r) + r := congrArg (· + r) he
-      _ = q * j := Nat.sub_add_cancel (hlt j (mem_Icc.mp hj).1).le
-  · intro l hl
-    obtain ⟨hl₀, hl₁, j, hj⟩ := mem_filter.mp hl
-    have h : 1 ≤ j := by
-      by_contra! h
-      have hj₀ : j = 0 := by omega
-      have := (mem_Icc.mp hl₀).1
-      simp [hj₀] at hj
-      omega
-    have he : q * j - r = l := by omega
-    exact ⟨j, mem_Icc.mpr ⟨h, (hcross j h).1 (he ▸ hl₁)⟩, he⟩
 
 -- Expand the increment, remove the integral part of kp/q and interchange the two sums.
 private theorem zoom_sub_eq_crossed_levels {x : ℝ} (hx : 0 ≤ x) {q : ℕ} (hq : 0 < q)

@@ -369,16 +369,6 @@ public theorem_wanted regularCubicOverlinedCount_nine_prime_mod_four (p : ℕ) [
         regularCubicOverlinedCount 9 (8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t +
           (19 * p ^ (2 * δ + 2) - 4) / 3) ≡ 0 [ZMOD 4]
 
-/-- **Congruence modulo 8 for 9-regular cubic partitions with odd parts overlined.** For every
-$n \ge 0$, the number $a_9(4n + 3)$ of $9$-regular cubic partitions of $4n + 3$ with odd parts
-overlined is divisible by $8$.
-
-Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Corollary 4,
-eq. (118) (`integers-2024-A101-cor-4`). -/
-public theorem_wanted regularCubicOverlinedCount_nine_four_mul_add_three (n : ℕ) :
-    (8 : ℤ) ∣ regularCubicOverlinedCount 9 (4 * n + 3)
-
 /-- **Congruences modulo 16 for the regular cubic Euler quotient at $\ell=16$.** Let
 $a_{16}(n)$ be the $n$th coefficient of $f_2 f_{16}^2 f_{64} / (f_1^2 f_4 f_{32})$ in Eq. (2),
 where $f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol

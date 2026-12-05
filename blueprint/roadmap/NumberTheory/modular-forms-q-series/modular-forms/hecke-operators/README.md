@@ -47,3 +47,4 @@
 - [Hecke operators $T_n$ (Shimura's in weight 2, for a group of level $N$)](hecke-t.md)
 - [Hecke T apply](hecke-t-apply.md)
 - [The Hecke operator `T_p` on modular forms of type `(k, ε)`](exists-hecke-t-of-has-nebentypus.md)
+- [The Hecke operator `T_p` on cusp forms with character](has-nebentypus-hecke-t-and-q-coeff.md)

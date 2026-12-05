@@ -4,7 +4,7 @@ Let $H$ be a uniformly random function from $\{0,1\}^*$ to $\{0,1\}$ (a *random 
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../../complexity-classes/total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [Search relations](../../../complexity-classes/total-search-problems/search-rel.md)
 - [BQP](../../../complexity-classes/time-and-space-complexity-classes/bqp.md)
 
 ## Sources

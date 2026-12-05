@@ -3,11 +3,13 @@
 Curvature, tangents and global properties of curves and surfaces in Euclidean space, including knotted curves and inscribed figures. For the coordinate description that also applies to manifolds of higher dimension, see [smooth manifolds and smooth maps](../differential-topology/README.md).
 
 - [Bending of geodesics on convex surfaces](convex-geodesic-bending/README.md)
+- [Contact and support of plane curves](plane-curve-contact-and-support/README.md)
 - [Convex boundaries and inscribed balls](convex-boundaries-and-inscribed-balls/README.md)
 - [Curvature of hypersurfaces](curvature-of-hypersurfaces/README.md)
 - [Curvature and geodesics of surfaces of revolution](surfaces-of-revolution/README.md)
 - [Developable surfaces and straight rulings](developable-surfaces/README.md)
 - [Doubly ruled surfaces](doubly-ruled-surfaces/README.md)
+- [Total bending of traversed curves](total-bending/README.md)
 - [Fáry–Milnor theorem](f-ry-milnor-theorem/README.md)
 - [Tangent plane of a smooth embedded surface](tangent-plane-of-an-embedded-surface.md)
 - [Orienting a smooth surface in three-space](orientation-of-an-embedded-surface.md)
