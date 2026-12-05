@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Interval.Set.Defs
 
 /-!
 # Single-disk external memory
@@ -24,14 +24,18 @@ not already resident. A record is a single opaque value rather than a string of 
 ## References
 
 * A. Aggarwal and J. S. Vitter, *The Input/Output Complexity of Sorting and Related Problems*,
-  Communications of the ACM 31 (1988), §§1–3, especially Definitions 3.1 and 3.2, with `P = 1`.
+  Communications of the ACM 31 (1988), with `P = 1`: the sorting instance of §2, the opening
+  paragraph of §3 (p. 1118) for the unaligned window, and Definition 3.1 for simple I/O. The
+  model does without the aligned tracks of Definition 3.2.
 -/
 
 @[expose] public section
 
-namespace Cslib.Algorithms.ExternalMemory
+namespace Cslib.Algorithms.Lean.ExternalMemory
 
-/-- File, internal memory and block sizes in units of whole records. -/
+/-- File, internal memory and block sizes in units of whole records: a file of `N = records`
+records, `M = memory` internal slots and transfer windows of width `B = block`, with
+`0 < B ≤ M < N`. -/
 structure Config where
   /-- Size of the original file. -/
   records : ℕ
@@ -46,9 +50,9 @@ structure Config where
   /-- The entire file does not fit in memory. -/
   memory_lt : memory < records
 
-/-- The width of the selected set is bounded by the containing window, not by a requirement
-that either endpoint be a multiple of the block size. `disk` and `ram` are partial matchings:
-each transfer lane has a distinct source slot and a distinct destination slot. -/
+/-- A transfer window: a base disk address `base` and `count` lanes, each pairing a distinct
+offset in `Fin B` (the disk address `base + offset`) with a distinct RAM slot. The window need not
+be aligned: `base` is arbitrary, and the lanes may use fewer than `B` offsets, in any order. -/
 structure Window (C : Config) where
   /-- First disk address in the window, counting from zero. -/
   base : ℕ
@@ -63,10 +67,15 @@ structure Window (C : Config) where
 def Window.address {C : Config} (w : Window C) (i : Fin w.count) : ℕ := w.base + w.disk i
 
 theorem Window.address_mem {C : Config} (w : Window C) (i : Fin w.count) :
-    w.base ≤ w.address i ∧ w.address i < w.base + C.block := by
+    w.address i ∈ Set.Ico w.base (w.base + C.block) := by
   have hi := (w.disk i).isLt
   unfold Window.address
-  omega
+  exact ⟨by omega, by omega⟩
+
+/-- Distinct lanes of a window address distinct disk slots. -/
+theorem Window.address_injective {C : Config} (w : Window C) : Function.Injective w.address := by
+  intro i j h
+  exact w.disk.injective (Fin.ext (Nat.add_left_cancel h))
 
 theorem Window.count_le {C : Config} (w : Window C) : w.count ≤ C.block := by
   simpa using Fintype.card_le_of_injective w.disk w.disk.injective
@@ -80,8 +89,9 @@ structure Stores (C : Config) (α : Type*) where
 
 variable {C : Config} {α : Type*}
 
-/-- A free operation within internal memory may discard, rearrange, or duplicate whole
-resident records, but it cannot manufacture a fresh record or inspect the disk. -/
+/-- A free operation within internal memory: the disk is unchanged, and every record in the new
+internal memory was already resident. It may discard, rearrange or duplicate whole resident
+records, but it cannot manufacture a fresh one. -/
 def Internal (s t : Stores C α) : Prop :=
   t.disk = s.disk ∧ ∀ j a, t.ram j = some a → ∃ i, s.ram i = some a
 
@@ -145,8 +155,9 @@ the disk and the whole internal memory are empty. This also represents a desired
 def file (C : Config) (f : Fin C.records → α) : Stores C α :=
   ⟨fun _ => none, fun j => if h : j < C.records then some (f ⟨j, h⟩) else none⟩
 
-/-- Physical routing cost, with the desired order known in advance. This is a cost for the
-permutation problem, *not* the comparison cost of discovering how the keys are ordered. -/
+/-- Some run with exactly `ios` I/Os takes the file `f` to the file `g`. This is the physical
+routing problem, with the desired order known in advance, *not* the comparison problem of
+discovering how the keys are ordered. -/
 def Routes (C : Config) (f g : Fin C.records → α) (ios : ℕ) : Prop := Run ios (file C f) (file C g)
 
 /-- Distinct initial and final orderings cannot be achieved with zero I/Os. -/
@@ -155,4 +166,4 @@ theorem Routes.eq_of_zero {f g : Fin C.records → α} (h : Routes C f g 0) : g 
   have hh := congrFun h.disk_eq_of_zero i.val
   simpa [file, i.isLt] using hh
 
-end Cslib.Algorithms.ExternalMemory
+end Cslib.Algorithms.Lean.ExternalMemory

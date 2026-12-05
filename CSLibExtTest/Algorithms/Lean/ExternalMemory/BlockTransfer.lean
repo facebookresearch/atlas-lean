@@ -14,7 +14,7 @@ import Mathlib.Tactic.FinCases
 
 /-! # Controls for the single-disk block-transfer model -/
 
-namespace Cslib.Algorithms.ExternalMemory.Tests
+namespace Cslib.Algorithms.Lean.ExternalMemory.Tests
 
 private def cfg : Config := ⟨4, 2, 2, by decide, by decide, by decide⟩
 
@@ -114,4 +114,55 @@ example : average cfg (fun _ => 5) = 5 := by
 
 example : worst cfg (fun _ => 5) = 5 := by simp [worst]
 
-end Cslib.Algorithms.ExternalMemory.Tests
+example : sortingScale cfg = 2 * Real.log 3 / Real.log 2 := by
+  unfold sortingScale
+  norm_num [cfg]
+
+/-- Writing the two records of `moved` back through the window is a simple output that restores
+the original file. -/
+private theorem simple_restore : SimpleOutput unaligned moved numbered := by
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro i
+    fin_cases i <;> rfl
+  · intro j hj
+    have h₁ := hj (0 : Fin 2)
+    have h₂ := hj (1 : Fin 2)
+    change 1 ≠ j at h₁
+    change 2 ≠ j at h₂
+    simp [moved, Ne.symm h₁, Ne.symm h₂]
+  · intro i
+    rfl
+  · intro j hj
+    exact False.elim (hj (show Fin 2 from j) rfl)
+  · intro i
+    fin_cases i <;> rfl
+
+example : Run 1 moved numbered := .output unaligned true (.nil _) simple_restore.1
+
+/-- A copying output is not simple: its destinations at addresses 1 and 2 were occupied. -/
+example : ¬ SimpleOutput unaligned copied copied := by
+  intro h
+  have := h.2 (0 : Fin 2)
+  change some (1 : ℕ) = none at this
+  contradiction
+
+/-- Issue one copying input through `unaligned`, then halt. -/
+private def once : Policy cfg (Fin cfg.memory → Option ℕ) := fun log =>
+  if log.length = 1 then some (.input unaligned false) else none
+
+private theorem perform_copy : (Action.input unaligned false).perform numbered = copied := by
+  simp only [Action.perform, copied, Stores.mk.injEq]
+  refine ⟨funext fun j => ?_, funext fun k => ?_⟩
+  · change Fin 2 at j
+    exact (unaligned.ram.injective.extend_apply _ _ j).trans (by fin_cases j <;> rfl)
+  · by_cases hk : ∃ i, unaligned.address i = k
+    · obtain ⟨i, rfl⟩ := hk
+      exact unaligned.address_injective.extend_apply _ _ i
+    · exact Function.extend_apply' _ _ _ hk
+
+/-- The run halts after one I/O, in the state that copies addresses 1 and 2 into memory. -/
+example : execute id once 2 [] numbered = some (1, copied) := by
+  rw [← perform_copy]
+  rfl
+
+end Cslib.Algorithms.Lean.ExternalMemory.Tests
