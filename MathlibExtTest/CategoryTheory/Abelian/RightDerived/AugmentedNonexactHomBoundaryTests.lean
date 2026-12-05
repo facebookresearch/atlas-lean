@@ -66,6 +66,9 @@ private theorem quotientCycleClass_value :
 private theorem degreeOneBoundary_value :
     F.augmentedResolutionToRightDerivedHom H.res₁.cocomplex H.res₁.ι 1
       actualDegreeOneBoundary = rawClass := by
+  haveI : QuasiIso H.res₁.ι := H.res₁.quasiIso
+  haveI : QuasiIso H.res₂.ι := H.res₂.quasiIso
+  haveI : QuasiIso H.res₃.ι := H.res₃.quasiIso
   have h := F.augmentedResolutionToRightDerivedHom_connecting S shortExact H.diagram
     H.res₁.ι H.res₂.ι H.res₃.ι H.lift_f H.lift_g (H.mapped_shortExact F) 0
   have hv := ConcreteCategory.congr_hom h quotientCycleClass
