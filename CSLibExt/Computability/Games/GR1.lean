@@ -259,9 +259,8 @@ memory values $m_0, \dots, m_k$, starting with the initial one, such that for ev
 input of $s_{l+1}$ is allowed at $s_l$ and $f(m_l, s_l, x_{l+1}) = (m_{l+1}, y_{l+1})$, where
 $s_{l+1} = (x_{l+1}, y_{l+1})$, and the play cannot go on at $s_k$: either no input is allowed at
 $s_k$, or the environment chooses an input allowed at $s_k$ that $f$ does not answer at
-$(m_k, s_k)$. So a finite play ends where no input is allowed, or where the environment chooses an
-allowed input that $f$ leaves unanswered, whether or not some output is allowed there. Here $s$ may
-be any state, initial or not: the initial constraints play no role.
+$(m_k, s_k)$, whether or not some output is allowed at $s_k$ after that input. Here $s$ may be any
+state, initial or not: the initial constraints play no role.
 
 In the source, a play is a maximal sequence of states that starts at an initial state, one
 satisfying $\theta_e$ and $\theta_s$, and in which each state is a successor of the one before,
@@ -344,8 +343,7 @@ where $\mathrm{Cpre}$ is the controllable predecessor, $\mu$ and $\nu$ are the l
 fixed points of monotone maps on sets of states, and $p_i^{c}$ is the complement of $p_i$.
 
 In the source, the game structure is finite, and $\mu$ and $\nu$ are the limits of the iterations
-from the empty set and from the set of all states, which there are the least and greatest fixed
-points.
+from the empty set and from the set of all states.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
@@ -994,7 +992,7 @@ Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis 
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, numbering of the authors'
 preprint of 25 May 2011 (the version read): Section 3.2, Lemma 2, which the source cites from Y.
 Kesten, N. Piterman and A. Pnueli, "Bridging the gap between fair simulation and trace inclusion",
-*Information and Computation* 200(1):36–61, 2005, and states for the vector form of Equation (3);
+*Information and Computation* 200(1):35–61, 2005, and states for the vector form of Equation (3);
 the form with a single variable $Z$ is the translation that its footnote 5 gives, and its Figure 1
 iterates a single set variable $Z$. -/
 theorem winningRegion_eq_gr1Fixpoint [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n) :
