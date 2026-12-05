@@ -14,8 +14,8 @@ public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.List.Nodup
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Ring.List
 public import Mathlib.Algebra.Order.Monoid.Canonical.Defs
-public import CSLibExt.Bioinformatics.RNA.Nussinov
 public import Mathlib.Data.Set.Defs
 
 /-!
@@ -36,9 +36,9 @@ values. This file formalizes the source's Definitions 1 and 2.
   items are terminal parsers or nonterminals and whose syntactic predicate `P` tests the pieces
   of the yield; `TreeGrammar.searchSpace G w` is the set `𝒢(w)` of trees derived from the axiom
   with yield `w`.
-* A `Problem` bundles a signature, a tree grammar and an evaluation algebra (Definition 1), and
-  `Problem.IsSolution P w y` says that `y = h[ε(t) | t ∈ 𝒢(w)]`, the objective applied to the
-  values of the trees of `𝒢(w)`, each listed once.
+* An ADP problem is given by a signature, a tree grammar and an evaluation algebra
+  (Definition 1), and `TreeGrammar.IsSolution G alg w y` says that `y = h[ε(t) | t ∈ 𝒢(w)]`, the
+  objective applied to the values of the trees of `𝒢(w)`, each listed once.
 * `EvalAlgebra.SatisfiesBellman` is Bellman's principle (Definition 2).
 * `TreeGrammar.solve` is the yield parser that evaluates candidates bottom-up and applies the
   objective to the list of alternatives of every subproblem.
@@ -47,16 +47,18 @@ values. This file formalizes the source's Definitions 1 and 2.
 
 * `TreeGrammar.solve_eq`: under Bellman's principle, the yield parser that applies the objective
   at every step returns the objective of the values of all the candidates.
-* `Problem.isSolution_solve`: for a productive and unambiguous grammar, under Bellman's principle,
-  the yield parser solves every instance.
-* `EvalAlgebra.satisfiesBellman_of_h_eq_id`, `EvalAlgebra.satisfiesBellman_count` and
-  `EvalAlgebra.satisfiesBellman_maximize`: evaluation algebras with the identity objective
-  (enumeration, pretty-printing), the counting algebra, and maximization algebras whose functions
-  are monotone satisfy Bellman's principle.
-* `TreeGrammar.solve_count`: for a productive and unambiguous grammar, the counting algebra returns
-  the size of the search space.
-* `isSolution_nussinov`: on a grammar for the Nussinov recursion, base-pair maximization solves
-  each instance with the Nussinov value `nussinov pair m w`.
+* `TreeGrammar.isSolution_solve`: if the productions of each nonterminal produce disjoint sets of
+  trees and the depth bounds the heights of the trees of the search space, then under Bellman's
+  principle the yield parser solves the instance. For a productive grammar, in which each subtree
+  at the root of a derived tree has a shorter yield than the tree, the depth `|w| + 1` suffices.
+* `EvalAlgebra.satisfiesBellman_count` and `EvalAlgebra.satisfiesBellman_maximize`: the counting
+  algebra, and maximization algebras whose functions are monotone in their answer arguments,
+  satisfy Bellman's principle; so does every algebra whose objective is the identity, such as an
+  enumeration or a pretty-printing algebra.
+* `TreeGrammar.solve_count`: under the same conditions on the grammar and the depth, the counting
+  algebra returns the size of the search space when it is nonempty, and `[]` when it is empty.
+
+The module `CSLibExt.Bioinformatics.RNA.NussinovADP` applies this to the Nussinov recursion.
 
 ## Implementation notes
 
@@ -64,8 +66,8 @@ Terminal arguments are words, which covers the source's terminal sorts (a single
 word, a region); the grammar's terminal parsers restrict them. Productions have one function symbol
 at the root, with terminal parsers and nonterminals below it, and a syntactic predicate on the
 pieces of the yield. The parsers `TreeGrammar.candidates` and `TreeGrammar.solve` recurse on a
-depth `n`; depth `|w| + 1` suffices for productive grammars. Definition 1's time and space bounds
-are not formalized here.
+depth `n`, and the candidates at depth `n` are the derived trees of height at most `n`
+(`TreeGrammar.mem_candidates_iff`). Definition 1's time and space bounds are not formalized here.
 
 ## References
 
@@ -92,9 +94,9 @@ inductive Slot where
 /-- **Signature over an alphabet (algebraic dynamic programming).** A signature over an input
 alphabet `A` consists of function symbols `Sym`, each with the list `slots f` of the sorts of its
 arguments, in order: an argument is terminal (`Slot.term`), a word over `A`, or an answer
-(`Slot.ans`). For instance, the signature of Nussinov's algorithm has `nil : {ε} → Ans`, `right :
-Ans × A → Ans`, `pair : A × Ans × A → Ans` and `split : Ans × Ans → Ans`; with words as terminal
-arguments, its tree grammar restricts them to the empty word and to single letters.
+(`Slot.ans`). For instance, the signature of Nussinov's algorithm has `nil : {ε} → Ans`,
+`right : Ans × A → Ans`, `pair : A × Ans × A → Ans` and `split : Ans × Ans → Ans`; with words as
+terminal arguments, its tree grammar restricts them to the empty word and to single letters.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, section "Algebraic dynamic programming by example". -/
@@ -185,6 +187,36 @@ theorem yield_node (f : S.Sym) (ws : List (List A)) (ts : List (Tree S.Sym A)) :
 
 end Tree
 
+namespace Tree
+
+variable {Sym : Type v}
+
+mutual
+-- The height of a tree: one more than the largest height of its subtrees.
+def height : Tree Sym A → ℕ
+  | node _ _ ts => heights ts + 1
+-- The largest height of a list of trees, `0` for the empty list.
+def heights : List (Tree Sym A) → ℕ
+  | [] => 0
+  | t :: ts => max (height t) (heights ts)
+end
+
+theorem height_le_iff {f : Sym} {ws : List (List A)} {ts : List (Tree Sym A)} {n : ℕ} :
+    (node f ws ts).height ≤ n + 1 ↔ ∀ t ∈ ts, t.height ≤ n := by
+  have key : ∀ ts : List (Tree Sym A), heights ts ≤ n ↔ ∀ t ∈ ts, t.height ≤ n := by
+    intro ts
+    induction ts with
+    | nil => simp [heights]
+    | cons t ts ih => simp [heights, ih]
+  rw [height, Nat.add_le_add_iff_right]
+  exact key ts
+
+theorem height_pos (t : Tree Sym A) : 0 < t.height := by
+  cases t
+  simp [height]
+
+end Tree
+
 -- The list comprehension `[[x₁, …, x_k] | x₁ ← z₁, …, x_k ← z_k]`, with `x₁` outermost. It has the
 -- elements of `List.sections`, in the order of the comprehension.
 def cart {B : Type w} : List (List B) → List (List B)
@@ -246,11 +278,6 @@ private theorem cart_map_singleton {B : Type x} (bs : List B) :
   | nil => simp [cart]
   | cons b bs ih => simp [cart, ih]
 
-private theorem sum_map_mul (a : ℕ) (l : List ℕ) : (l.map (a * ·)).sum = a * l.sum := by
-  induction l with
-  | nil => simp
-  | cons b l ih => simp [ih, mul_add]
-
 private theorem sum_map_prod_cart (zs : List (List ℕ)) :
     ((cart zs).map List.prod).sum = (zs.map List.sum).prod := by
   induction zs with
@@ -262,7 +289,7 @@ private theorem sum_map_prod_cart (zs : List (List ℕ)) :
     | cons x z ihz =>
       simp only [List.flatMap_cons, List.sum_append, ihz, List.sum_cons, add_mul]
       congr 1
-      rw [← ih, ← sum_map_mul]
+      rw [← ih, ← List.sum_map_mul_left]
       simp [Function.comp_def]
 
 /-- **Evaluation algebra (algebraic dynamic programming).** A `Σ`-evaluation algebra with answer
@@ -365,14 +392,15 @@ structure Production (S : Signature A) (V : Type w) where
   sorts : items.map Item.slot = S.slots sym
 
 /-- **Tree grammar (algebraic dynamic programming).** A tree grammar over a signature has
-nonterminals `V`, an axiom `start` and, for each nonterminal, a list of productions. A production `v
-→ f(σ₁, …, σₙ) with P` has the function symbol `f` at the root; each item `σᵢ` is a terminal parser,
-a Boolean test of a word, where `f` takes a terminal argument, or a nonterminal where it takes an
-answer argument; and the syntactic predicate `P` tests the pieces of the yield, the words of the
-items in order. A tree is derived from `v` (`TreeGrammar.Derives`) when it is `f` applied to words
-that the terminal parsers accept and to trees derived from the nonterminals, with `P` true on the
-pieces. Each production has one function symbol at the root; a deeper tree pattern is written with
-an auxiliary nonterminal for each inner node.
+nonterminals `V`, an axiom `start` and, for each nonterminal, a list of productions. A production
+`v → f(σ₁, …, σₙ) with P` has the function symbol `f` at the root; each item `σᵢ` is a terminal
+parser, a Boolean test of a word, where `f` takes a terminal argument, or a nonterminal where it
+takes an answer argument; and the syntactic predicate `P` tests the pieces of the yield, the words
+of the items in order. A tree is derived from `v` (`TreeGrammar.Derives`) when it is `f` applied to
+words that the terminal parsers accept and to trees derived from the nonterminals, with `P` true on
+the pieces. Each production has one function symbol at the root: a deeper tree pattern is written
+with an auxiliary nonterminal for each inner node, and a production without a function symbol, such
+as `block → strong`, by copies of the productions of its right-hand side.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, section "Search space". -/
@@ -538,9 +566,9 @@ private theorem length_of_termWords {B : Type x} (rec : G.V → List A → B)
 
 /-- **Bellman's principle lets the yield parser apply the objective at every step.** If the
 evaluation algebra satisfies Bellman's principle, then for every recursion depth `n`, nonterminal
-`v` and word `u`, `G.solve alg n v u = h [ε(t) | t ← G.candidates n v u]`, where `G.candidates n v
-u` is the list of trees that the same recursion builds without the objective, with the function
-symbols building nodes instead of being evaluated.
+`v` and word `u`, `G.solve alg n v u = h [ε(t) | t ← G.candidates n v u]`, where
+`G.candidates n v u` is the list of trees that the same recursion builds without the objective, with
+the function symbols building nodes instead of being evaluated.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, paragraph after Definition 2, where it is stated
@@ -899,11 +927,36 @@ theorem productive_of_consuming (hG : G.Consuming) : G.Productive := by
     rw [Tree.yield_node, ← p.sorts, htq.2]
     exact this
 
--- Every derived tree whose yield is shorter than the recursion depth is a candidate.
-theorem mem_candidates_of_derives (hG : G.Productive) {n : ℕ} {v : G.V} {t : Tree S.Sym A}
-    (ht : G.Derives v t) (hn : (t.yield S).length < n) : t ∈ G.candidates n v (t.yield S) := by
+-- Every candidate at depth `n` has height at most `n`.
+theorem height_le_of_mem_candidates {n : ℕ} {v : G.V} {u : List A} {t : Tree S.Sym A}
+    (ht : t ∈ G.candidates n v u) : t.height ≤ n := by
+  induction n generalizing v u t with
+  | zero => simp [candidates] at ht
+  | succ n ih =>
+    simp only [candidates, List.mem_flatMap] at ht
+    obtain ⟨p, hp, ys, hys, ht⟩ := ht
+    by_cases hg : p.guard ys = true
+    swap
+    · simp [hg] at ht
+    simp only [hg, ↓reduceIte] at ht
+    obtain ⟨⟨ws, ts⟩, hr, rfl⟩ := List.mem_map.mp ht
+    rw [matchArgs_eq] at hr
+    cases hw : G.termWords p.items ys with
+    | none => simp [hw] at hr
+    | some ws' =>
+      simp only [hw, Option.map_some, Option.getD_some, List.mem_map, Prod.mk.injEq] at hr
+      obtain ⟨ts', hts, rfl, rfl⟩ := hr
+      rw [mem_cart, G.ntCalls_eq_map, List.forall₂_map_right_iff] at hts
+      rw [Tree.height_le_iff]
+      intro t ht'
+      obtain ⟨q, _, hq⟩ := exists_of_forall₂ hts ht'
+      exact ih hq
+
+-- Every derived tree of height at most `n` is a candidate at depth `n`.
+theorem mem_candidates_of_derives {n : ℕ} {v : G.V} {t : Tree S.Sym A}
+    (ht : G.Derives v t) (hn : t.height ≤ n) : t ∈ G.candidates n v (t.yield S) := by
   induction n generalizing v t with
-  | zero => omega
+  | zero => exact absurd hn (Nat.not_le.mpr (Tree.height_pos t))
   | succ n ih =>
     cases ht with
     | node _ p hp ws ts hargs hguard =>
@@ -921,20 +974,55 @@ theorem mem_candidates_of_derives (hG : G.Productive) {n : ℕ} {v : G.V} {t : T
         refine ⟨ts, ?_, rfl⟩
         rw [mem_cart, G.ntCalls_eq_map, List.forall₂_map_right_iff]
         refine forall₂_imp_mem₂ h2 fun t q ht _ htq => ?_
-        have hlt := hG v p.sym ws ts (.node v p hp ws ts hargs hguard) t ht
         rw [← htq.2]
-        exact ih htq.1 (by omega)
+        exact ih htq.1 (Tree.height_le_iff.mp hn t ht)
 
-
-theorem mem_candidates_iff (hG : G.Productive) {n : ℕ} {v : G.V} {u : List A} (hn : u.length < n)
-    (t : Tree S.Sym A) : t ∈ G.candidates n v u ↔ G.Derives v t ∧ t.yield S = u := by
-  refine ⟨G.derives_of_mem_candidates, fun ⟨hd, hy⟩ => ?_⟩
-  have := G.mem_candidates_of_derives hG hd (n := n) (by rw [hy]; omega)
+-- The candidates at depth `n` are the derived trees with the given yield and height at most `n`.
+theorem mem_candidates_iff {n : ℕ} {v : G.V} {u : List A} (t : Tree S.Sym A) :
+    t ∈ G.candidates n v u ↔ G.Derives v t ∧ t.yield S = u ∧ t.height ≤ n := by
+  refine ⟨fun ht => ⟨(G.derives_of_mem_candidates ht).1, (G.derives_of_mem_candidates ht).2,
+    G.height_le_of_mem_candidates ht⟩, fun ⟨hd, hy, hn⟩ => ?_⟩
+  have := G.mem_candidates_of_derives hd hn
   rwa [hy] at this
 
--- Unambiguity: the productions of each nonterminal have distinct root symbols.
-def Unambiguous : Prop :=
-  ∀ v, ((G.prods v).map Production.sym).Nodup
+-- In a productive grammar, a derived tree has height at most the length of its yield plus one.
+theorem height_le_of_productive (hG : G.Productive) {v : G.V} {t : Tree S.Sym A}
+    (ht : G.Derives v t) : t.height ≤ (t.yield S).length + 1 := by
+  suffices h : ∀ k, ∀ v t, G.Derives v t → (t.yield S).length < k →
+      t.height ≤ (t.yield S).length + 1 from h _ v t ht (Nat.lt_succ_self _)
+  intro k
+  induction k with
+  | zero => intro v t _ h; omega
+  | succ k ih =>
+    intro v t hd hk
+    cases hd with
+    | node _ p hp ws ts hargs hguard =>
+      obtain ⟨-, h2⟩ := G.of_derivesArgs hargs
+      have hlt := hG v p.sym ws ts (.node v p hp ws ts hargs hguard)
+      apply Tree.height_le_iff.mpr
+      intro t' ht'
+      obtain ⟨q, _, hq⟩ := exists_of_forall₂ h2 ht'
+      have h1 := hlt t' ht'
+      have h3 := ih q.1 t' hq.1 (by omega)
+      omega
+
+-- The trees that a production builds from derived arguments.
+def Produces (p : Production S G.V) (t : Tree S.Sym A) : Prop :=
+  ∃ ws ts, t = .node p.sym ws ts ∧ G.DerivesArgs p.items ws ts ∧
+    p.guard (interleave (S.slots p.sym) ws (ts.map (Tree.yield S))) = true
+
+-- The productions of each nonterminal produce pairwise disjoint sets of trees.
+def DisjointProductions : Prop :=
+  ∀ v, (G.prods v).Pairwise fun p q => ∀ t, G.Produces p t → ¬ G.Produces q t
+
+-- Productions with pairwise distinct root symbols produce disjoint sets of trees.
+theorem disjointProductions_of_nodup (h : ∀ v, ((G.prods v).map Production.sym).Nodup) :
+    G.DisjointProductions := by
+  intro v
+  refine (List.pairwise_map.mp (h v)).imp fun {p q} hne t hp hq => ?_
+  obtain ⟨ws, ts, rfl, -⟩ := hp
+  obtain ⟨ws', ts', he, -⟩ := hq
+  exact hne (Tree.node.inj he).1
 
 private theorem nodup_cuts (k : ℕ) (u : List A) : (cuts k u).Nodup := by
   induction k generalizing u with
@@ -972,22 +1060,26 @@ private theorem interleave_of_mem_matchArgs {n : ℕ} {p : Production S G.V} {ys
   rw [map_eq_of_forall₂ hts, ← p.sorts]
   exact G.interleave_termWords hw
 
--- For an unambiguous grammar, the candidates are distinct.
-theorem nodup_candidates (hU : G.Unambiguous) (n : ℕ) (v : G.V) (u : List A) :
+-- When the productions of each nonterminal produce disjoint sets of trees, the candidates are
+-- distinct.
+theorem nodup_candidates (hD : G.DisjointProductions) (n : ℕ) (v : G.V) (u : List A) :
     (G.candidates n v u).Nodup := by
   induction n generalizing v u with
   | zero => simp [candidates]
   | succ n ih =>
-    have hroot : ∀ p ∈ G.prods v, ∀ t ∈ (cuts p.items.length u).flatMap (fun ys =>
+    have hprod : ∀ p ∈ G.prods v, ∀ t ∈ (cuts p.items.length u).flatMap (fun ys =>
         if p.guard ys then (G.matchArgs (G.candidates n) p.items ys).map
           (fun r => Tree.node p.sym r.1 r.2) else []),
-        ∃ ws ts, t = Tree.node p.sym ws ts := by
+        G.Produces p t := by
       intro p _ t ht
       simp only [List.mem_flatMap] at ht
       obtain ⟨ys, _, ht⟩ := ht
-      split_ifs at ht
-      · obtain ⟨r, _, rfl⟩ := List.mem_map.mp ht
-        exact ⟨r.1, r.2, rfl⟩
+      split_ifs at ht with hg
+      · obtain ⟨⟨ws, ts⟩, hr, rfl⟩ := List.mem_map.mp ht
+        obtain ⟨hw, hts⟩ := G.of_mem_matchArgs hr
+        refine ⟨ws, ts, rfl, G.derivesArgs_of hw (hts.imp fun _ _ h => h.1), ?_⟩
+        rw [G.interleave_of_mem_matchArgs hr]
+        exact hg
       · simp at ht
     rw [candidates, List.nodup_flatMap]
     refine ⟨fun p hp => ?_, ?_⟩
@@ -1021,73 +1113,69 @@ theorem nodup_candidates (hU : G.Unambiguous) (n : ℕ) (v : G.V) (u : List A) :
           subst h1 h2
           exact hne (e1.symm.trans e2)
         all_goals simp_all
-    · refine (List.pairwise_map.mp (hU v)).imp_of_mem fun {p p'} hp hp' hne => ?_
+    · refine (hD v).imp_of_mem fun {p p'} hp hp' hpp' => ?_
       intro t ht ht'
-      obtain ⟨ws, ts, rfl⟩ := hroot p hp t ht
-      obtain ⟨ws', ts', he⟩ := hroot p' hp' _ ht'
-      exact hne (Tree.node.inj he).1
+      exact hpp' t (hprod p hp t ht) (hprod p' hp' t ht')
 
 end TreeGrammar
 
-/-- **Algebraic dynamic programming problem.** An ADP problem over an input alphabet `A` is
-specified by a signature `sig` over `A`, a tree grammar `grammar` over `sig` and a `sig`-evaluation
-algebra `alg` with answer values `Ans`. An instance is a word `w` over `A`, and solving it means
-computing `h[ε(t) | t ∈ 𝒢(w)]` (`Problem.IsSolution`).
+namespace TreeGrammar
+
+variable {S : Signature A} (G : TreeGrammar S)
+
+/-- **Solution of an algebraic dynamic programming instance.** An ADP problem is specified by a
+signature `S` over an alphabet `A`, a tree grammar `G` over `S` and an `S`-evaluation algebra `alg`
+(Definition 1); an instance is a word `w` over `A`. A list of answers `y` solves the instance if
+`y = h [ε(t₁), …, ε(t_r)]` for a list `t₁, …, t_r` of the trees of the search space `𝒢(w)`, each
+listed exactly once, in some order. No time or space bound is part of this predicate.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, Definition 1. -/
-structure Problem (A : Type u) where
-  /-- The signature. -/
-  sig : Signature.{u, v} A
-  /-- The tree grammar. -/
-  grammar : TreeGrammar.{u, w, v} sig
-  /-- The answer values. -/
-  Ans : Type x
-  /-- The evaluation algebra. -/
-  alg : EvalAlgebra.{u, x, v} sig Ans
+def IsSolution {Ans : Type x} (alg : EvalAlgebra S Ans) (w : List A) (y : List Ans) : Prop :=
+  ∃ l : List (Tree S.Sym A), l.Nodup ∧ (∀ t, t ∈ l ↔ t ∈ G.searchSpace w) ∧
+    y = alg.h (l.map alg.eval)
 
-namespace Problem
-
-/-- **Solution of an algebraic dynamic programming instance.** A list of answers `y` solves the
-instance `w` if `y = h [ε(t₁), …, ε(t_r)]` for a list `t₁, …, t_r` of the trees of the search space
-`𝒢(w)`, each listed exactly once, in some order. No time or space bound is part of this predicate.
-
-Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
-algebras*, BMC Bioinformatics 6 (2005), 224, Definition 1. -/
-def IsSolution (P : Problem.{u, v, w, x} A) (w : List A) (y : List P.Ans) : Prop :=
-  ∃ l : List (Tree P.sig.Sym A), l.Nodup ∧ (∀ t, t ∈ l ↔ t ∈ P.grammar.searchSpace w) ∧
-    y = P.alg.h (l.map P.alg.eval)
-
-/-- **The yield parser solves ADP problems that satisfy Bellman's principle.** Let `P` be an ADP
-problem whose grammar `G` is productive (in every derived tree, each subtree at the root has a
-shorter yield than the tree) and unambiguous (the productions of each nonterminal have distinct root
-symbols), and whose algebra `alg` satisfies Bellman's principle. Then for every word `w`,
-`G.solve alg (|w| + 1) G.start w` solves the instance `w`: it is `h [ε(t₁), …, ε(t_r)]` for the
-trees `t₁, …, t_r` of the search space, each listed once, in the order of the candidate list.
+/-- **The yield parser solves ADP problems that satisfy Bellman's principle.** Suppose that the
+productions of each nonterminal of `G` produce pairwise disjoint sets of trees (no tree is built by
+two of them from derived arguments), that `alg` satisfies Bellman's principle, and that `n` bounds
+the heights of the trees of the search space `𝒢(w)`, the height of a tree being one more than the
+largest height of its subtrees. Then `G.solve alg n G.start w` solves the instance `w`: it is
+`h [ε(t₁), …, ε(t_r)]` for the trees `t₁, …, t_r` of `𝒢(w)`, each listed once, in the order of the
+candidate list. For a productive grammar, in which each subtree at the root of a derived tree has a
+shorter yield than the tree, `n = |w| + 1` bounds these heights.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
 algebras*, BMC Bioinformatics 6 (2005), 224, paragraph after Definition 2, where it is stated
 without proof; proved here. -/
-theorem isSolution_solve (P : Problem.{u, v, w, x} A) (hG : P.grammar.Productive)
-    (hU : P.grammar.Unambiguous) (hb : P.alg.SatisfiesBellman) (w : List A) :
-    P.IsSolution w (P.grammar.solve P.alg (w.length + 1) P.grammar.start w) := by
-  exact ⟨P.grammar.candidates (w.length + 1) P.grammar.start w,
-    P.grammar.nodup_candidates hU _ _ _, P.grammar.mem_candidates_iff hG (by omega),
-    P.grammar.solve_eq hb _ _ _⟩
+theorem isSolution_solve {Ans : Type x} {alg : EvalAlgebra S Ans} (hD : G.DisjointProductions)
+    (hb : alg.SatisfiesBellman) {w : List A} {n : ℕ}
+    (hn : ∀ t ∈ G.searchSpace w, t.height ≤ n) :
+    G.IsSolution alg w (G.solve alg n G.start w) := by
+  refine ⟨G.candidates n G.start w, G.nodup_candidates hD _ _ _, fun t => ?_,
+    G.solve_eq hb _ _ _⟩
+  rw [G.mem_candidates_iff]
+  exact ⟨fun ⟨hd, hy, _⟩ => ⟨hd, hy⟩, fun h => ⟨h.1, h.2, hn t h⟩⟩
 
-end Problem
+-- For a productive grammar, the depth `|w| + 1` bounds the heights of the trees of `𝒢(w)`.
+theorem height_le_of_mem_searchSpace (hG : G.Productive) {w : List A} {t : Tree S.Sym A}
+    (ht : t ∈ G.searchSpace w) : t.height ≤ w.length + 1 := by
+  have := G.height_le_of_productive hG ht.1
+  rwa [ht.2] at this
+
+-- So for a productive grammar the yield parser solves every instance at depth `|w| + 1`.
+theorem isSolution_solve_of_productive {Ans : Type x} {alg : EvalAlgebra S Ans}
+    (hG : G.Productive) (hD : G.DisjointProductions) (hb : alg.SatisfiesBellman) (w : List A) :
+    G.IsSolution alg w (G.solve alg (w.length + 1) G.start w) :=
+  G.isSolution_solve hD hb fun _ ht => G.height_le_of_mem_searchSpace hG ht
+
+end TreeGrammar
 
 namespace EvalAlgebra
 
 variable {S : Signature A} {Ans : Type w}
 
-/-- **Evaluation algebras with the identity objective satisfy Bellman's principle.** Every
-evaluation algebra whose objective returns its argument, such as an enumeration algebra (answers are
-trees) or a pretty-printing algebra (answers are strings), satisfies Bellman's principle.
-
-Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
-algebras*, BMC Bioinformatics 6 (2005), 224, Figure 5 (algebras `enum` and `pretty`); derived here.
--/
+-- An evaluation algebra whose objective returns its argument, such as an enumeration algebra or a
+-- pretty-printing algebra, satisfies Bellman's principle.
 theorem satisfiesBellman_of_h_eq_id (alg : EvalAlgebra S Ans) (hh : ∀ z, alg.h z = z) :
     alg.SatisfiesBellman := by
   have h : alg.h = id := funext hh
@@ -1132,7 +1220,9 @@ value `1`, and has the objective `h [] = []` and `h z = [z₁ + ⋯ + z_r]` for 
 Over every signature it satisfies Bellman's principle.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
-algebras*, BMC Bioinformatics 6 (2005), 224, Figure 5 (algebra `count`); derived here. -/
+algebras*, BMC Bioinformatics 6 (2005), 224, section "In-depth search space analysis", where the
+counting algebra of Figure 5 is said to satisfy Bellman's principle; proved here for every
+signature. -/
 theorem satisfiesBellman_count : (count S).SatisfiesBellman := by
   refine ⟨fun f ws zs _ _ => ?_, fun z z' => ?_⟩
   · simp only [count]
@@ -1241,14 +1331,16 @@ private theorem max?_append_eq {Ans : Type w} [LinearOrder Ans] (z z' : List Ans
         · exact le_trans (hm2' b hb) (le_max_right _ _)
 
 /-- **Maximization algebras with monotone functions satisfy Bellman's principle.** Let the answers
-form a linear order and the objective return the maximum: `h [] = []` and `h z = [max z]` for `z ≠
-[]`. If every function symbol is interpreted by a function monotone in its answer arguments, `interp
-f ws xs ≤ interp f ws ys` whenever `xs` and `ys` have equal length and `xs ≤ ys` entry by entry,
-then the algebra satisfies Bellman's principle.
+form a linear order and the objective return the maximum: `h [] = []` and `h z = [max z]` for
+`z ≠ []`. If every function symbol is interpreted by a function monotone in its answer arguments,
+`interp f ws xs ≤ interp f ws ys` whenever `xs` and `ys` have equal length and `xs ≤ ys` entry by
+entry, then the algebra satisfies Bellman's principle.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
-algebras*, BMC Bioinformatics 6 (2005), 224, Figure 5 (algebra `bpmax`) and its discussion; derived
-here. -/
+algebras*, BMC Bioinformatics 6 (2005), 224, section "In-depth search space analysis" ("it can be
+easily shown", for the algebra `bpmax` of Figure 5) and the proof of Theorem 1 (for minimization,
+Bellman's principle amounts to monotonicity); proved here for every signature and all monotone
+functions. -/
 theorem satisfiesBellman_maximize {Ans : Type w} [LinearOrder Ans]
     (interp : S.Sym → List (List A) → List Ans → Ans)
     (hmono : ∀ f ws xs ys, List.Forall₂ (· ≤ ·) xs ys → interp f ws xs ≤ interp f ws ys) :
@@ -1278,29 +1370,44 @@ namespace TreeGrammar
 
 variable {S : Signature A}
 
-/-- **The counting algebra returns the size of the search space.** For a productive and unambiguous
-grammar (as in `Problem.isSolution_solve`) and every word `w`, the yield parser with the counting
-algebra returns `[(𝒢(w)).ncard]`, the number of trees of the search space, or `[]` when the search
-space is empty.
+/-- **The counting algebra returns the size of the search space.** Suppose that the productions of
+each nonterminal of `G` produce pairwise disjoint sets of trees (no tree is built by two of them
+from derived arguments) and that `n` bounds the heights of the trees of the search space `𝒢(w)`, the
+height of a tree being one more than the largest height of its subtrees. Then the yield parser at
+depth `n` with the counting algebra (each function symbol the product of its answer arguments;
+objective `h [] = []` and `h z = [z₁ + ⋯ + z_r]` for `z = [z₁, …, z_r] ≠ []`) returns
+`[(𝒢(w)).ncard]`, the number of trees of `𝒢(w)`, when `𝒢(w)` is nonempty, and `[]` when it is empty.
 
 Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
-algebras*, BMC Bioinformatics 6 (2005), 224, discussion of `wuchty98(count, w)`; proved here. -/
-theorem solve_count (G : TreeGrammar S) (hG : G.Productive) (hU : G.Unambiguous) (w : List A) :
-    G.solve (EvalAlgebra.count S) (w.length + 1) G.start w =
+algebras*, BMC Bioinformatics 6 (2005), 224, discussion of `wuchty98(count, w)`, where it is stated
+for that grammar; proved here for every grammar whose productions produce disjoint sets of trees, at
+a depth that bounds the heights of the trees. -/
+theorem solve_count (G : TreeGrammar S) (hD : G.DisjointProductions) {w : List A} {n : ℕ}
+    (hn : ∀ t ∈ G.searchSpace w, t.height ≤ n) :
+    G.solve (EvalAlgebra.count S) n G.start w =
       if G.searchSpace w = ∅ then [] else [(G.searchSpace w).ncard] := by
   classical
-  have hset : G.searchSpace w = ((G.candidates (w.length + 1) G.start w).toFinset : Set _) := by
+  have hset : G.searchSpace w = ((G.candidates n G.start w).toFinset : Set _) := by
     ext t
     rw [List.coe_toFinset]
-    exact (G.mem_candidates_iff hG (by omega) t).symm
+    change t ∈ G.searchSpace w ↔ t ∈ G.candidates n G.start w
+    rw [G.mem_candidates_iff]
+    exact ⟨fun h => ⟨h.1, h.2, hn t h⟩, fun ⟨hd, hy, _⟩ => ⟨hd, hy⟩⟩
   rw [G.solve_eq EvalAlgebra.satisfiesBellman_count, EvalAlgebra.h_count_map, hset,
-    Set.ncard_coe_finset, List.toFinset_card_of_nodup (G.nodup_candidates hU _ _ _)]
-  by_cases hl : G.candidates (w.length + 1) G.start w = []
+    Set.ncard_coe_finset, List.toFinset_card_of_nodup (G.nodup_candidates hD _ _ _)]
+  by_cases hl : G.candidates n G.start w = []
   · simp [hl]
   · obtain ⟨t, ht⟩ := List.exists_mem_of_ne_nil _ hl
-    have hne : ((G.candidates (w.length + 1) G.start w).toFinset : Set (Tree S.Sym A)) ≠ ∅ :=
+    have hne : ((G.candidates n G.start w).toFinset : Set (Tree S.Sym A)) ≠ ∅ :=
       Set.nonempty_iff_ne_empty.mp ⟨t, by simpa using ht⟩
     simp only [hl, hne, ↓reduceIte]
+
+-- For a productive grammar, the depth `|w| + 1` suffices.
+theorem solve_count_of_productive (G : TreeGrammar S) (hG : G.Productive)
+    (hD : G.DisjointProductions) (w : List A) :
+    G.solve (EvalAlgebra.count S) (w.length + 1) G.start w =
+      if G.searchSpace w = ∅ then [] else [(G.searchSpace w).ncard] :=
+  G.solve_count hD fun _ ht => G.height_le_of_mem_searchSpace hG ht
 
 -- The enumeration algebra returns the candidate list.
 theorem solve_enum (G : TreeGrammar S) (n : ℕ) (v : G.V) (u : List A) :
@@ -1315,7 +1422,7 @@ namespace TreeGrammar
 
 variable {S : Signature A}
 
-private theorem mem_alternatives {Ans : Type x} (G : TreeGrammar S) (alg : EvalAlgebra S Ans)
+theorem mem_alternatives {Ans : Type x} (G : TreeGrammar S) (alg : EvalAlgebra S Ans)
     (rec : G.V → List A → List Ans) (v : G.V) (u : List A) (b : Ans) :
     b ∈ (G.prods v).flatMap (fun p => (cuts p.items.length u).flatMap fun ys =>
       if p.guard ys then (G.matchArgs rec p.items ys).map fun r => alg.interp p.sym r.1 r.2
@@ -1345,286 +1452,5 @@ private theorem mem_alternatives {Ans : Type x} (G : TreeGrammar S) (alg : EvalA
     exact ⟨xs, hxs, rfl⟩
 
 end TreeGrammar
-
-/-! ### The Nussinov recursion as an algebraic dynamic programming problem -/
-
--- Function symbols of a grammar for the Nussinov recursion.
-inductive NussinovSym where
-  /-- The empty structure. -/
-  | nil
-  /-- An unpaired first base. -/
-  | skip
-  /-- A first base paired with a later base. -/
-  | pair
-  deriving DecidableEq
-
--- Its signature: `nil : {ε} → Ans`, `skip : A × Ans → Ans`, `pair : A × Ans × A × Ans → Ans`.
-abbrev nussinovSig (B : Type u) : Signature B where
-  Sym := NussinovSym
-  slots
-    | .nil => [.term]
-    | .skip => [.term, .ans]
-    | .pair => [.term, .ans, .term, .ans]
-
--- The terminal parser of one base.
-def single {B : Type u} (y : List B) : Bool := y.length == 1
-
--- The syntactic predicate of `pair`: complementary bases enclosing at least `m` positions.
-def pairGuard {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) :
-    List (List B) → Bool
-  | [[a], y, [b], _] => decide (pair a b) && decide (m ≤ y.length)
-  | _ => false
-
--- The grammar `s → nil(ε) | skip(base, s) | pair(base, s, base, s)`, with `pairGuard` on `pair`.
-def nussinovGrammar {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) :
-    TreeGrammar.{u, 0, 0} (nussinovSig B) where
-  V := Unit
-  start := ()
-  prods _ :=
-    [⟨NussinovSym.nil, [.term List.isEmpty], fun _ => true, rfl⟩,
-     ⟨NussinovSym.skip, [.term single, .nt ()], fun _ => true, rfl⟩,
-     ⟨NussinovSym.pair, [.term single, .nt (), .term single, .nt ()], pairGuard pair m, rfl⟩]
-
--- Base-pair maximization: `nil = 0`, `skip(a, x) = x`, `pair(a, x, b, y) = 1 + x + y`, maximum.
-def bpmax (B : Type u) : EvalAlgebra (nussinovSig B) ℕ :=
-  EvalAlgebra.maximize fun f _ xs =>
-    match f, xs with
-    | NussinovSym.nil, _ => 0
-    | NussinovSym.skip, [x] => x
-    | NussinovSym.pair, [x, y] => 1 + x + y
-    | _, _ => 0
-
-section NussinovProof
-
-open Cslib.Bioinformatics.RNA.Nussinov
-
-private theorem le_listMax' (l : List ℕ) (x : ℕ) (h : x ∈ l) : x ≤ listMax l := by
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-    rcases List.mem_cons.mp h with rfl | h
-    · exact le_max_left _ _
-    · exact le_trans (ih h) (le_max_right _ _)
-
-private theorem listMax_mem' (l : List ℕ) : listMax l = 0 ∨ listMax l ∈ l := by
-  induction l with
-  | nil => exact Or.inl rfl
-  | cons a l ih =>
-    change max a (listMax l) = 0 ∨ max a (listMax l) ∈ a :: l
-    by_cases h : listMax l ≤ a
-    · exact Or.inr (by simp [max_eq_left h])
-    · rw [max_eq_right (by omega)]
-      rcases ih with h | h
-      · exact Or.inl h
-      · exact Or.inr (List.mem_cons_of_mem _ h)
-
-private theorem mem_nussinov_alternatives {B : Type u} (pair : B → B → Prop) [DecidableRel pair]
-    (m n : ℕ) (ih : ∀ u : List B, u.length < n →
-      (nussinovGrammar pair m).solve (bpmax B) n () u = [nussinov pair m u])
-    (u : List B) (hu : u.length < n + 1) (b : ℕ) :
-    b ∈ ((nussinovGrammar pair m).prods ()).flatMap (fun p =>
-      (TreeGrammar.cuts p.items.length u).flatMap fun ys =>
-        if p.guard ys then
-          ((nussinovGrammar pair m).matchArgs ((nussinovGrammar pair m).solve (bpmax B) n)
-            p.items ys).map fun r => (bpmax B).interp p.sym r.1 r.2
-        else []) ↔
-    (u = [] ∧ b = 0) ∨ (∃ a rest, u = a :: rest ∧ b = nussinov pair m rest) ∨
-      (∃ a rest, ∃ k : Fin rest.length, u = a :: rest ∧ m ≤ k.val ∧ pair a rest[k] ∧
-        b = 1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))) := by
-  refine (TreeGrammar.mem_alternatives (nussinovGrammar pair m) (bpmax B)
-    ((nussinovGrammar pair m).solve (bpmax B) n) () u b).trans ?_
-  constructor
-  · rintro ⟨p, hp, ys, hl, hf, hg, ws, hw, xs, hxs, rfl⟩
-    rcases List.mem_cons.mp hp with rfl | hp
-    · obtain ⟨y0, rfl⟩ := List.length_eq_one_iff.mp (hl.trans rfl)
-      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
-      subst hf
-      simp only [TreeGrammar.termWords] at hw
-      by_cases h0 : y0.isEmpty = true
-      · simp only [List.isEmpty_iff] at h0
-        subst h0
-        exact Or.inl ⟨rfl, rfl⟩
-      · simp [h0] at hw
-    rcases List.mem_cons.mp hp with rfl | hp
-    · obtain ⟨y0, y1, rfl⟩ := List.length_eq_two.mp (hl.trans rfl)
-      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
-      subst hf
-      by_cases h0 : single y0 = true
-      · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h0)
-        simp only [TreeGrammar.termWords, h0, ↓reduceIte, Option.map_some,
-          Option.some.injEq] at hw
-        subst hw
-        have hlen : y1.length < n := by simp at hu; omega
-        simp only [TreeGrammar.ntCalls, ih y1 hlen] at hxs
-        simp only [cart, List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil,
-          List.append_nil, List.mem_singleton] at hxs
-        subst hxs
-        exact Or.inr (Or.inl ⟨a, y1, rfl, rfl⟩)
-      · simp [TreeGrammar.termWords, h0] at hw
-    rcases List.mem_cons.mp hp with rfl | hp
-    · have hl4 : ys.length = 4 := hl
-      obtain ⟨y0, y1, y2, y3, rfl⟩ : ∃ y0 y1 y2 y3, ys = [y0, y1, y2, y3] := by
-        rcases ys with _ | ⟨y0, _ | ⟨y1, _ | ⟨y2, _ | ⟨y3, _ | ⟨y4, ys⟩⟩⟩⟩⟩ <;>
-          simp only [List.length_cons, List.length_nil] at hl4 <;> try omega
-        exact ⟨y0, y1, y2, y3, rfl⟩
-      simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hf
-      subst hf
-      by_cases h0 : single y0 = true
-      · by_cases h2 : single y2 = true
-        · obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h0)
-          obtain ⟨c, rfl⟩ := List.length_eq_one_iff.mp (by simpa [single] using h2)
-          simp only [TreeGrammar.termWords, h0, h2, ↓reduceIte, Option.map_some,
-            Option.some.injEq] at hw
-          subst hw
-          simp only [pairGuard, Bool.and_eq_true, decide_eq_true_eq] at hg
-          have hlen1 : y1.length < n := by simp at hu; omega
-          have hlen3 : y3.length < n := by simp at hu; omega
-          simp only [TreeGrammar.ntCalls, ih y1 hlen1, ih y3 hlen3] at hxs
-          simp only [cart, List.flatMap_cons, List.flatMap_nil, List.map_cons, List.map_nil,
-            List.append_nil, List.mem_singleton] at hxs
-          subst hxs
-          refine Or.inr (Or.inr ⟨a, y1 ++ c :: y3, ⟨y1.length, by simp⟩, rfl, hg.2, ?_, ?_⟩)
-          · simpa using hg.1
-          · simp [bpmax, EvalAlgebra.maximize]
-        · simp [TreeGrammar.termWords, h0, h2] at hw
-      · simp [TreeGrammar.termWords, h0] at hw
-    cases hp
-  · rintro (⟨rfl, rfl⟩ | ⟨a, rest, rfl, rfl⟩ | ⟨a, rest, k, rfl, hk, hpk, rfl⟩)
-    · exact ⟨_, List.mem_cons_self .., [[]], rfl, rfl, rfl, [[]], rfl, [], by simp [cart,
-        TreeGrammar.ntCalls], rfl⟩
-    · have hlen : rest.length < n := by simp at hu; omega
-      refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_self ..), [[a], rest], rfl, by simp, rfl,
-        [[a]], by simp [TreeGrammar.termWords, single], [nussinov pair m rest], ?_, rfl⟩
-      simp [TreeGrammar.ntCalls, ih rest hlen, cart]
-    · have hk' := k.isLt
-      have hlen1 : (rest.take k.val).length < n := by simp at hu ⊢; omega
-      have hlen3 : (rest.drop (k.val + 1)).length < n := by simp at hu ⊢; omega
-      refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)),
-        [[a], rest.take k.val, [rest[k]], rest.drop (k.val + 1)], rfl, ?_, ?_,
-        [[a], [rest[k]]], by simp [TreeGrammar.termWords, single],
-        [nussinov pair m (rest.take k.val), nussinov pair m (rest.drop (k.val + 1))], ?_, ?_⟩
-      · simp
-      · have hkl : m ≤ (rest.take k.val).length := by simp; omega
-        simp only [pairGuard, hpk, hkl, decide_true, Bool.and_self]
-      · simp [TreeGrammar.ntCalls, ih _ hlen1, ih _ hlen3, cart]
-      · simp [bpmax, EvalAlgebra.maximize]
-
-private theorem solve_nussinov_lt {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
-    (n : ℕ) : ∀ u : List B, u.length < n →
-      (nussinovGrammar pair m).solve (bpmax B) n () u = [nussinov pair m u] := by
-  induction n with
-  | zero => intro u hu; omega
-  | succ n ih =>
-    intro u hu
-    have hmem := mem_nussinov_alternatives pair m n ih u hu
-    change (List.flatMap _ _).max?.toList = _
-    suffices h : (List.flatMap _ _).max? = some (nussinov pair m u) by
-      rw [h]
-      rfl
-    rw [List.max?_eq_some_iff]
-    refine ⟨(hmem _).mpr ?_, fun b hb => ?_⟩
-    · cases u with
-      | nil => exact Or.inl ⟨rfl, by simp [nussinov]⟩
-      | cons a rest =>
-        rw [nussinov]
-        set M := listMax ((List.finRange rest.length).map fun k =>
-          if m ≤ k.val ∧ pair a rest[k] then
-            1 + nussinov pair m (rest.take k.val) + nussinov pair m (rest.drop (k.val + 1))
-          else 0) with hM
-        by_cases hle : M ≤ nussinov pair m rest
-        · exact Or.inr (Or.inl ⟨a, rest, rfl, by rw [max_eq_left hle]⟩)
-        · rcases listMax_mem' _ with h0 | hin
-          · rw [← hM] at h0
-            omega
-          · rw [← hM] at hin
-            obtain ⟨k, -, hk⟩ := List.mem_map.mp hin
-            by_cases hc : m ≤ k.val ∧ pair a rest[k]
-            · simp only [hc, and_self, ↓reduceIte] at hk
-              refine Or.inr (Or.inr ⟨a, rest, k, rfl, hc.1, hc.2, ?_⟩)
-              rw [max_eq_right (by omega), ← hk]
-            · simp only [hc, ↓reduceIte] at hk
-              omega
-    · rcases (hmem b).mp hb with ⟨rfl, rfl⟩ | ⟨a, rest, rfl, rfl⟩ | ⟨a, rest, k, rfl, hk, hp, rfl⟩
-      · exact Nat.zero_le _
-      · rw [nussinov]
-        exact le_max_left _ _
-      · rw [nussinov]
-        refine le_trans ?_ (le_max_right _ _)
-        apply le_listMax'
-        exact List.mem_map.mpr ⟨k, List.mem_finRange k, by simp only [hk, hp, and_self, ↓reduceIte]⟩
-
--- Base-pair maximization on the grammar of the Nussinov recursion computes the recursion.
-theorem solve_nussinov {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
-    (w : List B) :
-    (nussinovGrammar pair m).solve (bpmax B) (w.length + 1) () w = [nussinov pair m w] :=
-  solve_nussinov_lt pair m _ w (by omega)
-
-theorem nussinovGrammar_consuming {B : Type u} (pair : B → B → Prop) [DecidableRel pair]
-    (m : ℕ) : (nussinovGrammar pair m).Consuming := by
-  intro v p hp hnt
-  rcases List.mem_cons.mp hp with rfl | hp
-  · obtain ⟨w, hw⟩ := hnt
-    rcases List.mem_cons.mp hw with h | h
-    · cases h
-    · cases h
-  rcases List.mem_cons.mp hp with rfl | hp
-  · exact ⟨single, List.mem_cons_self .., rfl⟩
-  rcases List.mem_cons.mp hp with rfl | hp
-  · exact ⟨single, List.mem_cons_self .., rfl⟩
-  cases hp
-
-theorem nussinovGrammar_unambiguous {B : Type u} (pair : B → B → Prop) [DecidableRel pair]
-    (m : ℕ) : (nussinovGrammar pair m).Unambiguous := fun _ => by
-  simp [nussinovGrammar]
-
-theorem satisfiesBellman_bpmax (B : Type u) : (bpmax B).SatisfiesBellman := by
-  apply EvalAlgebra.satisfiesBellman_maximize
-  intro f ws xs ys h
-  cases f with
-  | nil => exact le_rfl
-  | skip =>
-    rcases h with _ | ⟨h1, h⟩
-    · exact le_rfl
-    · rcases h with _ | ⟨h2, h⟩
-      · exact h1
-      · exact le_rfl
-  | pair =>
-    rcases h with _ | ⟨h1, h⟩
-    · exact le_rfl
-    · rcases h with _ | ⟨h2, h⟩
-      · exact le_rfl
-      · rcases h with _ | ⟨h3, h⟩
-        · exact Nat.add_le_add (Nat.add_le_add_left h1 1) h2
-        · exact le_rfl
-
--- The base-pair maximization problem of the grammar of the Nussinov recursion.
-def nussinovProblem {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ) :
-    Problem.{u, 0, 0, 0} B where
-  sig := nussinovSig B
-  grammar := nussinovGrammar pair m
-  Ans := ℕ
-  alg := bpmax B
-
-/-- **Base-pair maximization on the Nussinov grammar computes the Nussinov recursion.** For a
-decidable complementarity relation `pair` and a minimum hairpin size `m`, take the signature `nil :
-{ε} → Ans`, `skip : A × Ans → Ans` and `pair : A × Ans × A × Ans → Ans`, the grammar `s → nil(ε) |
-skip(base, s) | pair(base, s, base, s)`, whose `pair` needs complementary bases around a first `s`
-of at least `m` letters (the first base is unpaired, or paired with a later base, as in the Nussinov
-recursion), and base-pair maximization: `nil = 0`, `skip(a, x) = x`, `pair(a, x, b, y) = 1 + x + y`
-and the objective maximum. Then for every word `w`, the list `[nussinov pair m w]` solves the
-instance `w`: the Nussinov value is the largest value of a tree of the search space.
-
-Source: P. Steffen and R. Giegerich, *Versatile and declarative dynamic programming using pair
-algebras*, BMC Bioinformatics 6 (2005), 224, section "Algebraic dynamic programming by example"
-(base-pair maximization by Nussinov's algorithm); this grammar follows the Nussinov recursion rather
-than the source's grammar `nussinov78`; proved here. -/
-theorem isSolution_nussinov {B : Type u} (pair : B → B → Prop) [DecidableRel pair] (m : ℕ)
-    (w : List B) : (nussinovProblem pair m).IsSolution w ([nussinov pair m w] : List ℕ) := by
-  have h := (nussinovProblem pair m).isSolution_solve
-    ((nussinovGrammar pair m).productive_of_consuming (nussinovGrammar_consuming pair m))
-    (nussinovGrammar_unambiguous pair m) (satisfiesBellman_bpmax B) w
-  exact (solve_nussinov pair m w) ▸ h
-
-end NussinovProof
 
 end Cslib.Bioinformatics.ADP
