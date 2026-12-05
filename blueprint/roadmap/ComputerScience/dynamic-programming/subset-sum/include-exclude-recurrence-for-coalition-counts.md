@@ -24,6 +24,7 @@ Then:
 2. (Truncation.) For every bound $B \in \mathbb{N}$, the entries of $H^{(k)}$ with $x \le B$ are
    determined by the entries of $H^{(k-1)}$ with $x \le B$. Hence the entries $H_i(x, c)$ with
    $x \le B$ are obtained by computing, at every step, only the entries with $x \le B$.
+
 **Examples.** For the weights $4, 2, 1$ processed in this order, the nonzero entries of the final
 table are $(x, c) = (0, 0), (1, 1), (2, 1), (3, 2), (4, 1), (5, 2), (6, 2), (7, 3)$, each equal to $1$.
 For the weights $(1, 1, 1)$ and any player $i$, the two other players have weight $1$, so
