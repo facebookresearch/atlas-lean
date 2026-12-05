@@ -156,7 +156,7 @@ private theorem IsAbsorbing.one_le (hξ : IsAbsorbing N ξ) : 1 ≤ N := by
     exact absurd h1 zero_ne_one
   · exact hN
 
-/-- **The parameters of an absorbing binomial chain lie in `[0, 1]`.** If `ξ` satisfies
+/-- **The parameters of an absorbing binomial chain lie in the unit interval.** If `ξ` satisfies
 `MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `0 ≤ ξ i ≤ 1` at every state `i`.
 
 Source: derived here from the three conditions. -/
