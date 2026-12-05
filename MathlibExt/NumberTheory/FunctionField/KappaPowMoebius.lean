@@ -86,6 +86,19 @@ public theorem kappaPow_of_irreducible {F : Type*} [Field F] (κ : F[X] → ℕ)
   classical
   simp [kappaPow, normalizedFactors_irreducible hP, hm.normalize_eq_self]
 
+/-- **A monic polynomial divides its κ-power.** Over a field, if every monic
+irreducible has a nonzero κ-exponent, then every monic polynomial divides its
+κ-power. -/
+public theorem dvd_kappaPow {F : Type*} [Field F] (κ : F[X] → ℕ)
+    (hκ : ∀ p : F[X], p.Monic → Irreducible p → κ p ≠ 0) {r : F[X]} (hr : r.Monic) :
+    r ∣ kappaPow κ r := by
+  classical
+  have h := Multiset.prod_dvd_prod_of_dvd (S := normalizedFactors r) id (fun p => p ^ κ p)
+    (fun p hp => by
+      obtain ⟨hirr, hm, _⟩ := (Polynomial.mem_normalizedFactors_iff hr.ne_zero).mp hp
+      exact dvd_pow_self _ (hκ p hm hirr))
+  simpa [kappaPow, prod_normalizedFactors_eq hr.ne_zero, hr.normalize_eq_self] using h
+
 namespace abs_sum_moebius_kappaPow_le
 
 variable {F : Type*} [Field F]

@@ -322,11 +322,14 @@ end PolarisedAbelianScheme
 
 variable {a b : ℚ}
 
-/-- A quaternion multiplication structure on a polarised abelian scheme:
-an action of a `ℤ`-submodule `Λ` of `ℍ[ℚ, a, b]` by group endomorphisms
-(no order condition is imposed on `Λ`; `act_one` and `act_mul` apply
-only when `1` and the product lie in `Λ`), with the trace identity on
-tangent spaces, a distinguished level point, and a polarisation that is
+/-- A quaternion multiplication structure on a polarised abelian scheme
+with fibres of dimension `2`: an action of a `ℤ`-submodule `Λ` of
+`ℍ[ℚ, a, b]` by endomorphisms over the base that act by group
+homomorphisms on points and are additive in the element of `Λ` (no order
+condition is imposed on `Λ`; `act_one` and `act_mul` apply only when `1`
+and the product lie in `Λ`), with the trace identity on tangent spaces for
+the elements whose reduced trace is an integer, a distinguished point that
+the elements `β j` carry to the level points, and a polarisation that is
 locally the cube of a canonical polarisation. -/
 structure QMStructure (Λ : Submodule ℤ ℍ[ℚ, a, b]) (star : ↥Λ → ↥Λ)
     (β : Fin (2 * 2) → ↥Λ) {d m : ℕ} {S : Type u} [CommRing S]
@@ -350,7 +353,8 @@ structure QMStructure (Λ : Submodule ℤ ℍ[ℚ, a, b]) (star : ↥Λ → ↥�
     (P : SchemeHomOver t X.f),
     pushPt (act (x + y)) (act_over (x + y)) P =
       X.L.mul t (pushPt (act x) (act_over x) P) (pushPt (act y) (act_over y) P)
-  /-- The trace of the action on tangent spaces is the quaternion trace. -/
+  /-- For `x ∈ Λ` whose reduced trace `x + x̄` is an integer `n`, the action of `x` on tangent
+  spaces has trace `n`. -/
   act_trace : ∀ (k : Type u) [Field k] [IsAlgClosed k] (sk : S →+* k)
     (V : Type u) [AddCommGroup V] [Module k V] [Module.Finite k V]
     (τ : V → SchemeHomOver (tangentBase k sk) X.f),

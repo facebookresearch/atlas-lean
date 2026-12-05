@@ -85,55 +85,38 @@ theorem isStrictLocalMin_of_deriv_deriv_pos {f : ℝ → ℝ} {x₀ : ℝ}
       rw [h0, sign_zero] at hsz
       exact hne hsz.symm
     exact differentiableAt_of_deriv_ne_zero hderiv
+  -- `f` is continuous on the whole ball: at `x₀` by assumption, elsewhere by differentiability.
+  have hcont : ContinuousOn f (Metric.ball x₀ δ) := by
+    intro z hz
+    by_cases hz0 : z = x₀
+    · subst hz0
+      exact hc.continuousWithinAt
+    · exact (hdiff_of_ne z hz0 hz).continuousAt.continuousWithinAt
   show ∀ᶠ x in 𝓝[≠] x₀, f x₀ < f x
   rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff]
   refine ⟨δ, hδ, fun {y} hy hyne => ?_⟩
   simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hyne
   rcases lt_or_gt_of_ne hyne with hlt | hgt
   · -- `y < x₀`: `f` is strictly antitone on `[y, x₀]`, so `f x₀ < f y`.
-    have hdist_le : ∀ z ∈ Set.Icc y x₀, dist z x₀ ≤ dist y x₀ := by
-      intro z hz
-      rw [Real.dist_eq, Real.dist_eq, abs_of_nonpos (by linarith [hz.2] : z - x₀ ≤ 0),
-        abs_of_nonpos (by linarith [hlt] : y - x₀ ≤ 0)]
-      linarith [hz.1]
-    have hcont : ContinuousOn f (Set.Icc y x₀) := by
-      intro z hz
-      by_cases hz0 : z = x₀
-      · subst hz0
-        exact hc.continuousWithinAt
-      · exact (hdiff_of_ne z hz0 (lt_of_le_of_lt (hdist_le z hz) hy)).continuousAt.continuousWithinAt
+    have hsub : Set.Icc y x₀ ⊆ Metric.ball x₀ δ :=
+      (convex_ball x₀ δ).ordConnected.out hy (Metric.mem_ball_self hδ)
     have hanti : StrictAntiOn f (Set.Icc y x₀) := by
-      apply strictAntiOn_of_deriv_neg (convex_Icc y x₀) hcont
+      apply strictAntiOn_of_deriv_neg (convex_Icc y x₀) (hcont.mono hsub)
       intro z hz
       rw [interior_Icc] at hz
-      have hz0 : z ≠ x₀ := ne_of_lt hz.2
-      have hsz :=
-        hsign (lt_of_le_of_lt (hdist_le z (Set.Ioo_subset_Icc_self hz)) hy)
-      have hneg : z - x₀ < 0 := by linarith [hz.2]
-      rw [sign_neg hneg] at hsz
+      have hsz := hsign (hsub (Set.Ioo_subset_Icc_self hz))
+      rw [sign_neg (sub_neg.mpr hz.2)] at hsz
       exact sign_eq_neg_one_iff.mp hsz
     exact hanti (Set.left_mem_Icc.mpr hlt.le) (Set.right_mem_Icc.mpr hlt.le) hlt
   · -- `x₀ < y`: `f` is strictly monotone on `[x₀, y]`, so `f x₀ < f y`.
-    have hdist_le : ∀ z ∈ Set.Icc x₀ y, dist z x₀ ≤ dist y x₀ := by
-      intro z hz
-      rw [Real.dist_eq, Real.dist_eq, abs_of_nonneg (by linarith [hz.1] : 0 ≤ z - x₀),
-        abs_of_nonneg (by linarith [hgt] : 0 ≤ y - x₀)]
-      linarith [hz.2]
-    have hcont : ContinuousOn f (Set.Icc x₀ y) := by
-      intro z hz
-      by_cases hz0 : z = x₀
-      · subst hz0
-        exact hc.continuousWithinAt
-      · exact (hdiff_of_ne z hz0 (lt_of_le_of_lt (hdist_le z hz) hy)).continuousAt.continuousWithinAt
+    have hsub : Set.Icc x₀ y ⊆ Metric.ball x₀ δ :=
+      (convex_ball x₀ δ).ordConnected.out (Metric.mem_ball_self hδ) hy
     have hmono : StrictMonoOn f (Set.Icc x₀ y) := by
-      apply strictMonoOn_of_deriv_pos (convex_Icc x₀ y) hcont
+      apply strictMonoOn_of_deriv_pos (convex_Icc x₀ y) (hcont.mono hsub)
       intro z hz
       rw [interior_Icc] at hz
-      have hz0 : z ≠ x₀ := ne_of_gt hz.1
-      have hsz :=
-        hsign (lt_of_le_of_lt (hdist_le z (Set.Ioo_subset_Icc_self hz)) hy)
-      have hpos : 0 < z - x₀ := by linarith [hz.1]
-      rw [sign_pos hpos] at hsz
+      have hsz := hsign (hsub (Set.Ioo_subset_Icc_self hz))
+      rw [sign_pos (sub_pos.mpr hz.1)] at hsz
       exact sign_eq_one_iff.mp hsz
     exact hmono (Set.left_mem_Icc.mpr hgt.le) (Set.right_mem_Icc.mpr hgt.le) hgt
 

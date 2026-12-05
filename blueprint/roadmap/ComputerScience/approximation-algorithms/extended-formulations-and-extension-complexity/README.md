@@ -1,6 +1,10 @@
 # Extended Formulations and Extension Complexity
 
 - [Extended formulations and extension complexity](extended-formulation.md)
+- [Finite upper bounds on extension complexity](extension-complexity-le-iff.md)
+- [Infinite extension complexity](extension-complexity-eq-top-iff.md)
+- [Slack entry](slack-matrix-apply.md)
+- [Nonnegative slack at feasible points](slack-matrix-nonneg.md)
 - [The correlation polytope](correlation-polytope.md)
 - [Faces and projections do not increase extension complexity](extension-complexity-faces-and-projections.md)
 - [Yannakakis' factorization theorem](yannakakis-factorization-theorem.md)
