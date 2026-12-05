@@ -2500,8 +2500,8 @@
       "path": "MathlibExt/Algebra/Homology/FirstQuadrantSpectralSequenceSupport.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "94587517729fdc4c7bb8bdd06b38ed2a6ea62551c4ea00b39150ff1aeaf130c9",
-      "rationale": "Retains the genuinely new complete-stage monomorphism and component-isomorphism comparisons under preadditive, zero-object and finite-coproduct hypotheses, plus abelian relative-cone homology vanishing for an epic component. The cochain-map proof explicitly computes the native homEquiv subtype projection before cancelling the canonical stage map after homRestrict; no abelian or component-monomorphism premise is added. Duplicate negative-stage, boundary, instance and sequence layers remain replaced by public PartialTotalHasSpectralSequence and PartialTotalNegativeVanishing APIs.",
+      "published_sha256": "369d82ec0975e3dc389e4c9e5ae6a5864abbf27d7b58ee17dd03a83c92c2a6ad",
+      "rationale": "Retains complete-stage mono and component-isomorphism comparisons under the original preadditive, zero-object and finite-coproduct inputs. The extended-map cancellation proof first cancels the actual canonical stage map between plain native homRestrict values, then recovers the original maps with native liftExtend_homRestrict. No Equiv coercion transparency or new mono/abelian premise is needed. Native boundary and sequence layers remain imported; abelian relative-cone vanishing and all original worlds/maps are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "640adb51bbe32d702f34c4675426ecf257a24500b89d36ee93825ccc18cd7f26"
     },
