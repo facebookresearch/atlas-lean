@@ -5,9 +5,41 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # 3-COLORABILITY OF LINE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilityLineGraphsWanted` use, moved here so that their
+proofs can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` that is a line graph. QUESTION: is `G`
+properly 3-colorable, i.e., is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for every edge
+`uv`?
+
+This is GRAPH COLORING (`GraphColoringWanted`, [GT4]) with the bound fixed to `K = 3`, restricted
+to line graphs. A line graph is a graph isomorphic to the line graph `L(H)` of some finite simple
+graph `H`: the vertices of `L(H)` are the edges of `H`, two of them adjacent when they share an
+endpoint. This is the shared MathlibExt predicate `MetaMathlibExt.SimpleGraph.IsLineGraph`, over
+Mathlib's `SimpleGraph.lineGraph` and graph isomorphisms `≃g`. Holyer proves that deciding
+whether a cubic graph `H` has a proper 3-edge-coloring is NP-complete; the proper 3-edge-colorings
+of `H` are exactly the proper 3-colorings of `L(H)`, which is computed from `H` in polynomial time,
+so 3-colorability is NP-hard already on line graphs of cubic graphs. Membership in NP holds for
+all graphs.
+
+The instance type is a vertex count and an edge list; `withThreeColors` pairs it with the bound
+`3` to reuse GRAPH COLORING's graph (`Graph`, a simple graph on `Fin n`), well-formedness
+(simple edge list) and question (`Colorable 3`), as in `ThreeColorabilityDiameterThreeWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 I. Holyer, "The NP-completeness of edge-coloring", SIAM Journal on Computing 10(4) (1981),
@@ -19,12 +51,6 @@ problem), and [OPEN5] CHROMATIC INDEX;
 ISGCI, *Information System on Graph Classes and their Inclusions*, class "line" (gc_249),
 problem 3-Colourability: NP-complete, with the reference to Holyer (1981).
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
