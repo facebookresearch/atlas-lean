@@ -105,15 +105,19 @@ example : knownStates (fun x (_ : Unit) => ![7, 5, 2] x) 0 = Finset.univ := know
 example : knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 3, 8] x) 5 = {0} := by
   decide
 
--- One more execution of `false` from `1` makes it known.
+-- Two more executions of `false` from `1` make it known.
 example : knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 5, 8] x) 5 =
     {0, 1} := by
   decide
 
--- Known states stay known when the counts grow and the threshold drops.
-example : knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 3, 8] x) 6 ⊆
-    knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 5, 8] x) 5 :=
+-- Known states stay known when the counts grow and the threshold drops: here `{0}` and `{0, 1}`.
+example : knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 3, 8] x) 5 ⊆
+    knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 5, 8] x) 4 :=
   knownStates_mono (by norm_num) fun x a => by fin_cases x <;> cases a <;> decide
+
+example : knownStates (fun x (a : Bool) => if a then ![7, 9, 0] x else ![5, 5, 8] x) 4 =
+    {0, 1} := by
+  decide
 
 /-! ## Two-step returns -/
 
@@ -236,5 +240,14 @@ example {available : Fin 3 → Set Unit} (π : HistoryPolicy available) (t : ℕ
         (History.mapStates some t h) =
       π.actionLaw t (History.mapStates Subtype.val t h) :=
   HistoryPolicy.comap_agrees π (fun _ => rfl) t h
+
+-- Every policy of `M_S`, relabelled along the map sending `2` to `s₀`, is a policy of the chain
+-- with which it agrees after the histories that stay in `S`.
+example {available' : Option known → Set Unit} (π' : HistoryPolicy available') (t : ℕ)
+    (h : History known Unit t) :
+    π'.actionLaw t (History.mapStates some t h) =
+      (π'.comap fun x : Fin 3 => if hx : x ∈ known then some ⟨x, hx⟩ else none).actionLaw t
+        (History.mapStates Subtype.val t h) :=
+  HistoryPolicy.agrees_comap π' (fun i => by simp) t h
 
 end Cslib.Algorithms.Lean.MarkovDecision.KnownStateMDPTests
