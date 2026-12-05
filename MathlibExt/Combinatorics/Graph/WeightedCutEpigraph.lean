@@ -79,8 +79,10 @@ def separation [DecidableEq K] (a b : K) : ℝ := if a = b then 0 else 1
 
 /-- Swapping the two endpoints does not affect their separation. -/
 theorem separation_comm [DecidableEq K] (a b : K) : separation a b = separation b a := by
-  unfold separation
-  rw [eq_comm a b]
+  by_cases h : a = b
+  · subst b
+    rfl
+  · simp [separation, h, Ne.symm h]
 
 /-- Any injective renaming of labels preserves separation. -/
 theorem separation_relabel [DecidableEq K] {L : Type*} [DecidableEq L] {g : K → L}
@@ -109,8 +111,9 @@ theorem epigraph_row_iff [DecidableEq K] (l r : E → V) (f : V → K) (z : E �
       exact h.trans (by simpa [separation, he] using hz e)
 
 /-- Reversing endpoints gives the same feasible epigraph for any one-hot matrix. -/
-theorem epigraph_swap_iff [Fintype K] [DecidableEq K] (l r : E → V) {x : V → K → ℝ}
+theorem epigraph_swap_iff [Fintype K] (l r : E → V) {x : V → K → ℝ}
     (hx : OneHot x) (z : E → ℝ) : Epigraph l r x z ↔ Epigraph r l x z := by
+  classical
   obtain ⟨f, rfl⟩ := (oneHot_iff x).mp hx
   simp only [epigraph_row_iff]
   apply forall_congr'
@@ -144,11 +147,12 @@ theorem threshold_iff [Fintype E] [Fintype K] [DecidableEq K] (l r : E → V) {w
 
 /-- A nonempty feasible family on finite vertices and labels attains its minimum. Lifting
 that labeling at its separation vector attains the same minimum in the epigraph formulation. -/
-theorem exists_minimum [Fintype E] [Fintype V] [Fintype K] [DecidableEq K]
+theorem exists_minimum [Fintype E] [Finite V] [Fintype K] [DecidableEq K]
     (l r : E → V) {w : E → ℝ} (hw : ∀ e, 0 ≤ w e) (P : (V → K → ℝ) → Prop)
     (hne : ∃ f, P (row f)) : ∃ f, P (row f) ∧ ∀ x z, OneHot x → P x →
       Epigraph l r x z → cost l r w f ≤ ∑ e, w e * z e := by
   classical
+  letI : Fintype V := Fintype.ofFinite V
   let feasible : Finset (V → K) := univ.filter fun f => P (row f)
   have hm (f : V → K) : f ∈ feasible ↔ P (row f) := by simp [feasible]
   obtain ⟨g, hg⟩ := hne
