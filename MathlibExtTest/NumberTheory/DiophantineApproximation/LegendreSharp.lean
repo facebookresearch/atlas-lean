@@ -23,8 +23,9 @@ open MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
 
 The counterexample `ξ = 3 / 2`, `q = 2` meets the non-strict bound with equality. The continued
 fraction of `3 / 2` is `[1; 2]`, read off `GenContFract.of` here, and its convergents `1` and
-`3 / 2`, computed from that expansion, never equal `2`. For `ξ = 8 / 5 = [1; 1, 1, 2]` the bound
-for `q = 2` is strict, so Legendre's theorem makes `2` a convergent of `8 / 5`; it is the first.
+`3 / 2`, computed from that expansion, never equal `2`; `2` is a convergent of the other expansion
+`3 / 2 = [1; 1, 1]`, built by hand. For `ξ = 8 / 5 = [1; 1, 1, 2]` the bound for `q = 2` is
+strict, so Legendre's theorem makes `2` a convergent of `8 / 5`; it is the first.
 -/
 
 private theorem floor_three_halves : ⌊(3 / 2 : ℝ)⌋ = 1 := by norm_num [Int.floor_eq_iff]
@@ -76,6 +77,31 @@ example : ¬ (|(3 / 2 : ℝ) - ((2 : ℚ) : ℝ)| ≤ 1 / (2 * ((2 : ℚ).den : 
   cases n with
   | zero => norm_num [convs_three_halves_zero] at hn
   | succ n => norm_num [convs_three_halves_succ] at hn
+
+/-- The other expansion `3 / 2 = [1; 1, 1]`, which ends in `1` and so is not the one
+`GenContFract.of` computes. -/
+private noncomputable def otherExpansion : GenContFract ℝ :=
+  ⟨1, Stream'.Seq.ofList [⟨1, 1⟩, ⟨1, 1⟩]⟩
+
+/-- The expansion `[1; 1, 1]` stops after its second partial quotient. -/
+example : otherExpansion.TerminatedAt 2 := rfl
+
+/-- The last convergent of `[1; 1, 1]` is `3 / 2`, so it is an expansion of `3 / 2`. -/
+example : otherExpansion.convs 2 = 3 / 2 := by
+  have h₀ : otherExpansion.s.get? 0 = some ⟨1, 1⟩ := rfl
+  have h₁ : otherExpansion.s.get? 1 = some ⟨1, 1⟩ := rfl
+  rw [conv_eq_num_div_den, nums_recurrence h₁ zeroth_num_eq_h (first_num_eq h₀),
+    dens_recurrence h₁ zeroth_den_eq_one (first_den_eq h₀)]
+  simp [otherExpansion]
+  norm_num
+
+/-- The first convergent of `[1; 1, 1]` is `2`: read with this expansion, `2` is a convergent of
+`3 / 2`. -/
+example : otherExpansion.convs 1 = 2 := by
+  have h₀ : otherExpansion.s.get? 0 = some ⟨1, 1⟩ := rfl
+  rw [conv_eq_num_div_den, first_num_eq h₀, first_den_eq h₀]
+  simp [otherExpansion]
+  norm_num
 
 /-- Contrast: for `ξ = 8 / 5` the bound for `q = 2` is strict. -/
 example : |(8 / 5 : ℝ) - ((2 : ℚ) : ℝ)| < 1 / (2 * ((2 : ℚ).den : ℝ) ^ 2) := by
