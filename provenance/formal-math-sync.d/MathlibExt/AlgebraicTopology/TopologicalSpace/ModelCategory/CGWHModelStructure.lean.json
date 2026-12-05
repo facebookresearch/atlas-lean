@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CGWHModelStructure.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "df2b2ab41a96cf5679869cb161f38308afdd98dd9e715af322732814330b7c83", "rationale": "Use the Atlas recognition constructor with the two literal functorial records at the original realized-generator cardinal, keeping the native classes and opt-in model from the original module and exposing the exact retained records."}
+  ]
+}

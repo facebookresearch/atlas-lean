@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/CompactlyGeneratedModelStructure.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "a9c1c64ad35efca3e6115c6f71cd7b2d57cb3cd8dee1121c9178f2bb6949ed5f", "rationale": "Use the Atlas recognition constructor with the two literal functorial records at the original realized-generator cardinal, keeping the native classes and opt-in model from the original module and exposing the exact retained records."}
+  ]
+}

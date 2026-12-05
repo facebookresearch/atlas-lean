@@ -73,6 +73,24 @@ theorem generatedHornAcyclic :
   intro X Y f hf
   exact TopCat.horn_llp_le_weakHomotopyEquivalences _ hf
 
+/-- Recognition with both original small-object records at the realized-generator cardinal. -/
+noncomputable def recognitionAtOriginalRank :
+    OriginalGeneratedModel.RecognitionData
+      realizedBoundaryInclusions.{u, v} weakHomotopyEquivalences.{u, v} :=
+  OriginalGeneratedModel.recognition
+    realizedBoundaryInclusions.{u, v}
+    realizedHornInclusions.{u, v}
+    weakHomotopyEquivalences.{u, v}
+    (by
+      unfold weakHomotopyEquivalences
+      infer_instance)
+    generatedTrivialFibrationEq
+    generatedHornAcyclic
+    (SmallObject.functorialFactorizationData
+      realizedBoundaryInclusions.{u, v} realizedGeneratorCardinal.{v})
+    (SmallObject.functorialFactorizationData
+      realizedHornInclusions.{u, v} realizedGeneratorCardinal.{v})
+
 /-- The selected boundary-generated model structure on compactly generated
 spaces. -/
 @[instance_reducible]
@@ -88,19 +106,7 @@ noncomputable def modelCategory :
       CompactlyGenerated.{u, v} :=
     CategoryTheory.hasLimits_of_coreflective
       compactlyGeneratedToTop.{u, v}
-  let d : HomotopicalAlgebra.OriginalGeneratedModel.RecognitionData
-      (C := CompactlyGenerated.{u, v})
-      realizedBoundaryInclusions.{u, v}
-      weakHomotopyEquivalences.{u, v} :=
-    HomotopicalAlgebra.GeneratedRecognition.ofGenerators
-      realizedBoundaryInclusions.{u, v}
-      realizedHornInclusions.{u, v}
-      weakHomotopyEquivalences.{u, v}
-      (by
-        unfold weakHomotopyEquivalences
-        infer_instance)
-      generatedTrivialFibrationEq
-      generatedHornAcyclic
+  let d := recognitionAtOriginalRank.{u, v}
   exact HomotopicalAlgebra.GeneratedRecognition.modelCategoryOnClasses d
     (by
       unfold weakHomotopyEquivalences
