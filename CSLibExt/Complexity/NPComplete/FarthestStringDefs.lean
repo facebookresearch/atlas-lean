@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DistinguishingStringSelectionDefs
+
+/-!
 # FARTHEST STRING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.FarthestStringWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 J. K. Lanctot, M. Li, B. Ma, S. Wang, and L. Zhang, "Distinguishing string
@@ -15,11 +24,6 @@ selection problems", Information and Computation 185 (2003), 41-55,
 doi:10.1016/S0890-5401(03)00057-9 (preliminary version: Proc. 10th ACM-SIAM SODA
 (1999)).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DistinguishingStringSelectionDefs
 
 @[expose] public section
 
@@ -43,7 +47,9 @@ def WellFormed (i : FarthestStringInstance) : Prop :=
   DistinguishingStringSelection.WellFormed (toDistinguishing i)
 
 /-- A string `t ∈ Σ^L` at Hamming distance at least `d` from every given string (the question of
-`toDistinguishing i`). -/
+`toDistinguishing i`). Each given string `s` enters as `asWord L s`: it is compared with `t` on
+its first `L` positions, a missing position reading as `0`. In a well-formed instance every given
+string has length `L`, and this is the Hamming distance of the two strings. -/
 def FarthestStringFeasible (i : FarthestStringInstance) : Prop :=
   DistinguishingStringSelectionFeasible (toDistinguishing i)
 

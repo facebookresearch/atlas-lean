@@ -6,20 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PROTEIN FOLDING IN THE 2D HP MODEL: definitions
-
-Source:
-P. Crescenzi, D. Goldman, C. Papadimitriou, A. Piccolboni, and M. Yannakakis, "On the
-complexity of protein folding", Journal of Computational Biology 5 (1998), 423-465,
-doi:10.1089/cmb.1998.5.423.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
 public import Mathlib.Data.Fintype.Prod
+
+/-!
+# PROTEIN FOLDING IN THE 2D HP MODEL: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.HPFoldingWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+P. Crescenzi, D. Goldman, C. Papadimitriou, A. Piccolboni, and M. Yannakakis, "On the
+complexity of protein folding", Journal of Computational Biology 5 (1998), 423-465,
+doi:10.1089/cmb.1998.5.423.
+-/
 
 @[expose] public section
 

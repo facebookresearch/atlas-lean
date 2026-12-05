@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.InformationTheory.Hamming
+
+/-!
 # DISTINGUISHING STRING SELECTION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DistinguishingStringSelectionWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 J. K. Lanctot, M. Li, B. Ma, S. Wang, and L. Zhang, "Distinguishing string
@@ -15,11 +25,6 @@ selection problems", Information and Computation 185 (2003), 41-55,
 doi:10.1016/S0890-5401(03)00057-9 (preliminary version: Proc. 10th ACM-SIAM SODA
 (1999)).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.InformationTheory.Hamming
 
 @[expose] public section
 

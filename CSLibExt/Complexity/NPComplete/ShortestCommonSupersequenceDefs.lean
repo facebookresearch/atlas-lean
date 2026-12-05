@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SHORTEST COMMON SUPERSEQUENCE: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ShortestCommonSupersequenceWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 K.-J. Räihä and E. Ukkonen, "The shortest common supersequence problem over binary alphabet is
@@ -15,10 +24,6 @@ NP-complete", Theoretical Computer Science 16 (1981), 187-198. (D. Maier, "The c
 some problems on subsequences and supersequences", JACM 25 (1978), 322-336, proves SCS only for
 a five-symbol alphabet; the binary case is Räihä-Ukkonen.)
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

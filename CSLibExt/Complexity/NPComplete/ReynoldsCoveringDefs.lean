@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.ContextFree.Encoded
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # REYNOLDS COVERING FOR CONTEXT-FREE GRAMMARS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ReynoldsCoveringWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +26,6 @@ H. B. Hunt III and D. J. Rosenkrantz, "Complexity of grammatical similarity rela
 preliminary report", Proc. Conference on Theoretical Computer Science, University of
 Waterloo (1977), 139-148.
 -/
-module
-
-public import CSLibExt.Computability.Languages.ContextFree.Encoded
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

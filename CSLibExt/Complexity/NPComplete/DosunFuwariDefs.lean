@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# DOSUN-FUWARI: definitions
-
-Source:
-C. Iwamoto and T. Ibusuki, "Dosun-Fuwari is NP-complete", Journal of Information Processing 26
-(2018), 358-361, doi:10.2197/ipsjjip.26.358.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -21,6 +14,17 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Finset.Card
+
+/-!
+# DOSUN-FUWARI: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.DosunFuwariWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+C. Iwamoto and T. Ibusuki, "Dosun-Fuwari is NP-complete", Journal of Information Processing 26
+(2018), 358-361, doi:10.2197/ipsjjip.26.358.
+-/
 
 @[expose] public section
 

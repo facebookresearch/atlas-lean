@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.ContextFree.Encoded
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # QUASI-REAL-TIME LANGUAGE MEMBERSHIP: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.QuasiRealTimeLanguageMembershipWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +28,6 @@ Symposium on Theory of Computing (1973), 10-19, doi:10.1145/800125.804030;
 S. A. Greibach, "The hardest context-free language", SIAM Journal on Computing 2 (1973),
 304-310, doi:10.1137/0202025.
 -/
-module
-
-public import CSLibExt.Computability.Languages.ContextFree.Encoded
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

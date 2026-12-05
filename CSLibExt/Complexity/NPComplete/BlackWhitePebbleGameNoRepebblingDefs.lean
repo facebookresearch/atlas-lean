@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Relation
+
+/-!
 # BLACK-WHITE PEBBLE GAME WITHOUT RE-PEBBLING: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.BlackWhitePebbleGameNoRepebblingWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 4 (1983),
@@ -17,13 +29,6 @@ NP-completeness reigns"), attributed to Lengauer;
 T. Lengauer, "Black-white pebbles and graph separation", Acta Informatica 16 (1981), 465-475,
 doi:10.1007/BF00264496 (cited by Johnson as a 1980 manuscript; full text not available here).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# COUNTRY ROAD: definitions
-
-Source:
-A. Ishibashi, Y. Sato and S. Iwata, "NP-completeness of two pencil puzzles: Yajilin and Country
-Road", Utilitas Mathematica 88 (2012), 237-246;
-H. Tang, "A framework for loop and path puzzle satisfiability NP-hardness results",
-arXiv:2202.02046 (2022), Section 3.7.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -23,6 +14,19 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# COUNTRY ROAD: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CountryRoadWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+A. Ishibashi, Y. Sato and S. Iwata, "NP-completeness of two pencil puzzles: Yajilin and Country
+Road", Utilitas Mathematica 88 (2012), 237-246;
+H. Tang, "A framework for loop and path puzzle satisfiability NP-hardness results",
+arXiv:2202.02046 (2022), Section 3.7.
+-/
 
 @[expose] public section
 

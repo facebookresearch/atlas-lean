@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.InformationTheory.Hamming
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMAX APPROVAL VOTING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MinimaxApprovalVotingWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 R. LeGrand, "Analysis of the minimax procedure", Technical Report WUCSE-2004-67, Department of
@@ -20,11 +29,6 @@ M. Cygan, Ł. Kowalik, A. Socała and K. Sornat, "Approximation and parameterize
 minimax approval voting", Proceedings of the 31st AAAI Conference on Artificial Intelligence
 (AAAI-17), doi:10.1609/aaai.v31i1.10575 (definition of the decision problem).
 -/
-module
-
-public import Mathlib.InformationTheory.Hamming
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

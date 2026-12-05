@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MAGNETS: definitions
-
-Source:
-J. Kölker, "The Magnets puzzle is NP-complete", Journal of Information Processing 20(3)
-(2012), 707-708, doi:10.2197/ipsjjip.20.707 (Section 1, Theorem 1).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -20,6 +13,17 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# MAGNETS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MagnetsWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+J. Kölker, "The Magnets puzzle is NP-complete", Journal of Information Processing 20(3)
+(2012), 707-708, doi:10.2197/ipsjjip.20.707 (Section 1, Theorem 1).
+-/
 
 @[expose] public section
 

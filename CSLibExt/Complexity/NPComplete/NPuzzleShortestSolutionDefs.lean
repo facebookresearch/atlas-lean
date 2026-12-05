@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# (n²−1)-PUZZLE SHORTEST SOLUTION: definitions
-
-Source:
-D. Ratner and M. Warmuth, "The (n²−1)-puzzle and related relocation problems",
-Journal of Symbolic Computation 10(2) (1990), 111-137, doi:10.1016/S0747-7171(08)80001-6;
-E. D. Demaine and M. Rudoy, "A simple proof that the (n²−1)-puzzle is hard",
-Theoretical Computer Science 732 (2018), 80-84, doi:10.1016/j.tcs.2018.04.031 (Problem 1).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,20 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Logic.Equiv.Basic
+
+/-!
+# (n²−1)-PUZZLE SHORTEST SOLUTION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NPuzzleShortestSolutionWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+D. Ratner and M. Warmuth, "The (n²−1)-puzzle and related relocation problems",
+Journal of Symbolic Computation 10(2) (1990), 111-137, doi:10.1016/S0747-7171(08)80001-6;
+E. D. Demaine and M. Rudoy, "A simple proof that the (n²−1)-puzzle is hard",
+Theoretical Computer Science 732 (2018), 80-84, doi:10.1016/j.tcs.2018.04.031 (Problem 1).
+-/
 
 @[expose] public section
 

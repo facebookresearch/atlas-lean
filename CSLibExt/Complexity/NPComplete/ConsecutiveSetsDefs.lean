@@ -6,8 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CONSECUTIVE SETS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ConsecutiveSetsWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,10 +23,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SR18] CONSECUTIVE SET
 L. T. Kou, "Polynomial complete consecutive information retrieval problems", SIAM Journal on
 Computing 6 (1977), 67-75, doi:10.1137/0206004.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

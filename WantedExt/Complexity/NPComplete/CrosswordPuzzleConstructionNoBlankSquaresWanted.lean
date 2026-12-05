@@ -45,8 +45,9 @@ columns: the question asks for an `n × n` array of letters whose rows (left to 
 columns (top to bottom) are words of `W`.
 
 The instance, the matrix encoding, `WellFormed` and the question are those of
-`CrosswordPuzzleConstruction` ([GP14]); this module adds the restriction that every entry of
-`A` is `0` (`false`) to well-formedness.
+`CrosswordPuzzleConstruction` ([GP14]);
+`CSLibExt.Complexity.NPComplete.CrosswordPuzzleConstructionNoBlankSquaresDefs` adds the restriction
+that every entry of `A` is `0` (`false`) to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionDefs
+
+/-!
 # INTERNAL MACRO DATA COMPRESSION with fixed pointer cost h ≥ 2: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCostWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +29,6 @@ Szymanski, 1978]);
 J. A. Storer and T. G. Szymanski, "Data compression via textual substitution", Journal of the
 ACM 29 (1982), 928-951, doi:10.1145/322344.322346.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionDefs
 
 @[expose] public section
 

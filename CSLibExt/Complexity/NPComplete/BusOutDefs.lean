@@ -6,19 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# BUS OUT: definitions
-
-Source:
-T. Ishibashi, R. Yoshinaka and A. Shinohara, "BusOut is NP-complete", arXiv:2505.09165 (2025),
-Section 2 and Theorem 2.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Logic.Relation
+
+/-!
+# BUS OUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BusOutWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+T. Ishibashi, R. Yoshinaka and A. Shinohara, "BusOut is NP-complete", arXiv:2505.09165 (2025),
+Section 2 and Theorem 2.
+-/
 
 @[expose] public section
 

@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Basic.Finite.Defs
+public import CSLibExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceUnaryDefs
+
+/-!
 # FINITE STATE AUTOMATON INEQUIVALENCE for finite languages: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceFiniteWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +30,6 @@ NP-complete for star-free expressions, which denote finite languages, citing L. 
 and A. R. Meyer, "Word problems requiring exponential time (preliminary report)", STOC 1973,
 1-9, doi:10.1145/800125.804029).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Finite.Defs
-public import CSLibExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceUnaryDefs
 
 @[expose] public section
 

@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PATTERN LANGUAGE MEMBERSHIP: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PatternLanguageMembershipWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 D. Angluin, "Finding patterns common to a set of strings", Journal of Computer and System
@@ -18,10 +27,6 @@ both recorded in M. L. Schmid, *The Membership Problem of Pattern Languages and 
 Topics*, PhD thesis, Loughborough University (2012), Theorem 2.7 (the membership problem for
 nonerasing pattern languages is NP-complete for `Σ = {a, b}`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

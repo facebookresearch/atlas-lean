@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import CSLibExt.Complexity.NPComplete.ExternalMacroDataCompressionDefs
+
+/-!
 # EXTERNAL MACRO DATA COMPRESSION with a fixed alphabet and logarithmic pointer cost: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ExternalMacroDataCompressionLogPointerCostWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +31,6 @@ at 3 or greater, and the pointer cost is `⌈h·log|s|⌉`, the problem is also 
 J. A. Storer and T. G. Szymanski, "Data compression via textual substitution", Journal of the
 ACM 29 (1982), 928-951, doi:10.1145/322344.322346.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import CSLibExt.Complexity.NPComplete.ExternalMacroDataCompressionDefs
 
 @[expose] public section
 

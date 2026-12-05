@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KURODOKO (KUROMASU): definitions
-
-Source:
-J. Kölker, "Kurodoko is NP-complete", Journal of Information Processing 20(3) (2012),
-694-706, doi:10.2197/ipsjjip.20.694 (Section 1, Theorems 2 and 3).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -20,6 +13,17 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# KURODOKO (KUROMASU): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KurodokoWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+J. Kölker, "Kurodoko is NP-complete", Journal of Information Processing 20(3) (2012),
+694-706, doi:10.2197/ipsjjip.20.694 (Section 1, Theorems 2 and 3).
+-/
 
 @[expose] public section
 

@@ -6,17 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # NONOGRAM: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NonogramWanted` use, moved
+here unchanged so that their proofs can import them.
 
 Source:
 N. Ueda and T. Nagao, "NP-completeness results for nonogram via parsimonious reductions"
 (1996).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -25,7 +29,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.Nonogram
 /-- **Nonogram instances.** A nonogram instance is a pair $(R, C)$ of finite lists, the row clues
 $R$ and the column clues $C$, where each clue is a finite list of natural numbers. -/
 abbrev NonogramInstance := List (List ℕ) × List (List ℕ)
-
 
 /-- **One step of the run-length computation.** For a Boolean $b$ and a pair $(k, R)$ of a
 natural number $k$ and a finite list $R$ of natural numbers, the step returns $(k + 1, R)$ if $b$
@@ -42,7 +45,6 @@ blocks, in order from left to right; it is empty when $l$ has no true entry. -/
 def Runs (l : List Bool) : List ℕ :=
   let acc := l.foldr RunsStep (0, [])
   if acc.1 = 0 then acc.2 else acc.1 :: acc.2
-
 
 /-- **Feasible nonogram instances.** A nonogram instance with row clues $R_0, \dots, R_{m-1}$ and
 column clues $C_0, \dots, C_{n-1}$ is feasible when there is a picture, a list of $m$ rows of

@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM FRAGMENT REMOVAL: definitions
-
-Source:
-G. Lancia, V. Bafna, S. Istrail, R. Lippert, and R. Schwartz, "SNPs problems, complexity, and
-algorithms", Algorithms - ESA 2001, Lecture Notes in Computer Science 2161, Springer (2001),
-182-193, doi:10.1007/3-540-44676-1_15, Section 1.3 and Theorem 5.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -21,6 +13,19 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import CSLibExt.Complexity.NPComplete.MinimumErrorCorrectionDefs
+
+/-!
+# MINIMUM FRAGMENT REMOVAL: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumFragmentRemovalWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+G. Lancia, V. Bafna, S. Istrail, R. Lippert, and R. Schwartz, "SNPs problems, complexity, and
+algorithms", Algorithms - ESA 2001, Lecture Notes in Computer Science 2161, Springer (2001),
+182-193, doi:10.1007/3-540-44676-1_15, Section 1.3 and Theorem 5.
+-/
 
 @[expose] public section
 

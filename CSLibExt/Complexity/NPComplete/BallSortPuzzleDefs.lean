@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Relation
+
+/-!
 # BALL SORT PUZZLE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BallSortPuzzleWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 T. Ito, J. Kawahara, S. Minato, Y. Otachi, T. Saitoh, A. Suzuki, R. Uehara, T. Uno,
@@ -15,11 +24,6 @@ K. Yamanaka and R. Yoshinaka, "Sorting balls and water: equivalence and computat
 complexity", Theoretical Computer Science 978 (2023), 114158, doi:10.1016/j.tcs.2023.114158,
 Theorem 9 (BSP); arXiv:2202.09495.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

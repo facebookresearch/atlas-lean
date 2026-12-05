@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CIRCULAR CONSECUTIVE SETS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CircularConsecutiveSetsWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,10 +26,6 @@ consecutive block of |Σᵢ| symbols of the string ww (i.e., we allow blocks tha
 the end of w back to its beginning) is also NP-complete [Booth, 1975]");
 K. S. Booth, *PQ-Tree Algorithms*, Ph.D. thesis, University of California, Berkeley (1975).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Computability.DFA
+
+/-!
 # MINIMUM INFERRED FINITE STATE AUTOMATON: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +26,6 @@ FINITE STATE AUTOMATON;
 E. M. Gold, "Complexity of automaton identification from given data",
 Information and Control 37 (1978), 302-320, doi:10.1016/S0019-9958(78)90562-4.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Computability.DFA
 
 @[expose] public section
 

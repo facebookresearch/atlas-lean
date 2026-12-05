@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonDefs
+
+/-!
 # MINIMUM INFERRED FINITE STATE AUTOMATON for nearly complete samples: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonNearlyCompleteWanted` use, moved
+here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +29,6 @@ NP-complete if restricted to instances for which (S ∪ T) ⊆ Σ^(n) and
 D. Angluin, "On the complexity of minimum inference of regular sets", Information
 and Control 39 (1978), 337-350, doi:10.1016/S0019-9958(78)90683-6.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonDefs
 
 @[expose] public section
 

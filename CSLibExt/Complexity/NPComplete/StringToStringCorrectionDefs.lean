@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.List.Chain
+
+/-!
 # STRING-TO-STRING CORRECTION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.StringToStringCorrectionWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +27,6 @@ R. A. Wagner, "On the complexity of the extended string-to-string correction
 problem", Proceedings of the 7th Annual ACM Symposium on Theory of Computing
 (1975), 218-223, doi:10.1145/800116.803771.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.List.Chain
 
 @[expose] public section
 

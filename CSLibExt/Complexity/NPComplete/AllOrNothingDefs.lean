@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# ALL OR NOTHING: definitions
-
-Source:
-P. Eua-anant, P. Apinyanon, T. Jirachaisri, N. Ruangsuksriwong and S. Ruangwises,
-"NP-Completeness Proofs of All or Nothing, Water Walk, and Remembered Length Using the
-T-Metacell Framework", arXiv:2510.21938 (2025), Section 2.1.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +14,18 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# ALL OR NOTHING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.AllOrNothingWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+P. Eua-anant, P. Apinyanon, T. Jirachaisri, N. Ruangsuksriwong and S. Ruangwises,
+"NP-Completeness Proofs of All or Nothing, Water Walk, and Remembered Length Using the
+T-Metacell Framework", arXiv:2510.21938 (2025), Section 2.1.
+-/
 
 @[expose] public section
 

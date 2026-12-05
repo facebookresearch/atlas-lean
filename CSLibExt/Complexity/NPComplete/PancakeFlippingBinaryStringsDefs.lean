@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PancakeFlippingDefs
+
+/-!
 # PREFIX REVERSAL DISTANCE FOR BINARY STRINGS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PancakeFlippingBinaryStringsWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 C. Hurkens, L. van Iersel, J. Keijsper, S. Kelk, L. Stougie and J. Tromp, "Prefix reversals on
@@ -15,11 +25,6 @@ binary and ternary strings", SIAM Journal on Discrete Mathematics 21(3) (2007), 
 doi:10.1137/060664252, Theorem 9 (the decision problem binary-PD is NP-complete, by a reduction
 from 3-PARTITION); preprint arXiv:math/0602456.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PancakeFlippingDefs
 
 @[expose] public section
 

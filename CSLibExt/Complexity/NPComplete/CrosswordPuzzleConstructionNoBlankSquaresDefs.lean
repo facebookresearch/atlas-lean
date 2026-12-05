@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CrosswordPuzzleConstructionDefs
+
+/-!
 # CROSSWORD PUZZLE CONSTRUCTION with no blank squares: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CrosswordPuzzleConstructionNoBlankSquaresWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -16,11 +26,6 @@ comment: "Remains NP-complete even if all entries in A are 0" (the entry's refer
 [Lewis and Papadimitriou, 1978]: H. R. Lewis and C. H. Papadimitriou, "The efficiency of
 algorithms", Scientific American 238(1) (1978), 96-109, doi:10.1038/scientificamerican0178-96).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CrosswordPuzzleConstructionDefs
 
 @[expose] public section
 

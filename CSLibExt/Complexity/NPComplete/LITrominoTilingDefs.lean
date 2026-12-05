@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TILING A POLYGON WITH L- AND I-TROMINOES: definitions
-
-Source:
-T. Horiyama, T. Ito, K. Nakatsuka, A. Suzuki and R. Uehara, "Complexity of tiling a polygon
-with trominoes or bars", Discrete and Computational Geometry 58(3) (2017), 686-704,
-doi:10.1007/s00454-017-9884-9, Theorem 3 (LI-tiling).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -23,6 +15,18 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.List.Perm.Basic
 public import CSLibExt.Complexity.NPComplete.RightTrominoTilingDefs
+
+/-!
+# TILING A POLYGON WITH L- AND I-TROMINOES: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.LITrominoTilingWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+T. Horiyama, T. Ito, K. Nakatsuka, A. Suzuki and R. Uehara, "Complexity of tiling a polygon
+with trominoes or bars", Discrete and Computational Geometry 58(3) (2017), 686-704,
+doi:10.1007/s00454-017-9884-9, Theorem 3 (LI-tiling).
+-/
 
 @[expose] public section
 

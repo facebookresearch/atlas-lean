@@ -6,18 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# DELTOIDAL TRIHEXAGONAL SLITHER LINK: definitions
-
-Source:
-J. Kölker, "Selected Slither Link variants are NP-complete", Journal of Information
-Processing 20(3) (2012), 709-712, doi:10.2197/ipsjjip.20.709, Theorem 4.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
+# DELTOIDAL TRIHEXAGONAL SLITHER LINK: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DeltoidalTrihexagonalSlitherLinkWanted` use, moved here unchanged
+so that their proofs can import them.
+
+Source:
+J. Kölker, "Selected Slither Link variants are NP-complete", Journal of Information
+Processing 20(3) (2012), 709-712, doi:10.2197/ipsjjip.20.709, Theorem 4.
+-/
 
 @[expose] public section
 

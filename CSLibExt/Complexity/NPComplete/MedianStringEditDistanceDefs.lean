@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MEDIAN STRING under the edit distance: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MedianStringEditDistanceWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 C. de la Higuera and F. Casacuberta, "Topology of strings: median string is NP-complete",
@@ -17,11 +27,6 @@ F. Nicolas and E. Rivals, "Hardness results for the center and median string pro
 the weighted and unweighted edit distances", Journal of Discrete Algorithms 3 (2005), 390-415,
 doi:10.1016/j.jda.2004.08.015 (bounded and binary alphabets).
 -/
-module
-
-public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,8 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # REVERSAL MEDIAN: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ReversalMedianWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 A. Caprara, "The reversal median problem", INFORMS Journal on Computing 15 (2003), 93-113,
@@ -16,10 +24,6 @@ the hardness for three genomes is recorded by M. Bader, "The transposition media
 NP-complete", Theoretical Computer Science 412 (2011), 1099-1110,
 doi:10.1016/j.tcs.2010.12.009.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

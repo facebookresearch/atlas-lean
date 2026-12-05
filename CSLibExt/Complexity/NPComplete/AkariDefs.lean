@@ -6,16 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# AKARI (LIGHT UP): definitions
-
-Source:
-Brandon McPhail, "Light Up is NP-complete", unpublished manuscript, 2005.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# AKARI (LIGHT UP): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.AkariWanted` use, moved here
+unchanged so that their proofs can import them.
+
+Source:
+Brandon McPhail, "Light Up is NP-complete", unpublished manuscript, 2005.
+-/
 
 @[expose] public section
 
@@ -25,7 +29,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.Akari
 natural numbers: the entry $0$ is an empty cell, $1$ is a wall, and $2 + k$ is a wall numbered $k$.
 The rows need not have the same length; that is part of well-formedness. -/
 abbrev AkariInstance := List (List ℕ)
-
 
 /-- **Illumination on an Akari board.** Let $B$ be a board, a list of rows of natural numbers, and
 write $B_{r,c}$ for the entry in row $r$ and column $c$, read as $1$ when there is no such entry. A
@@ -37,7 +40,6 @@ def Illuminates (board : List (List ℕ)) (br bc r c : ℕ) : Prop :=
     (board.getD r []).getD cc 1 = 0) ∨
   (bc = c ∧ ∀ rr, (min br r < rr ∧ rr < max br r) →
     (board.getD rr []).getD c 1 = 0)
-
 
 /-- **Well-formed Akari boards.** An Akari board is well formed when every entry is at most $6$
 and all its rows have the same length. -/

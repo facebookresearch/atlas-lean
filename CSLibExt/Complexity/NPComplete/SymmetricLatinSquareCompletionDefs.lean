@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.LatinSquareCompletionDefs
+
+/-!
 # SYMMETRIC LATIN SQUARE COMPLETION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SymmetricLatinSquareCompletionWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 C. J. Colbourn, "Embedding partial Steiner triple systems is NP-complete", Journal of
@@ -15,11 +25,6 @@ Combinatorial Theory, Series A 35 (1983), 100-105, doi:10.1016/0097-3165(83)9003
 "In so doing, it is proved that deciding whether a partial commutative quasigroup can be completed
 to a commutative quasigroup is NP-complete"; the full text was not available to us).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.LatinSquareCompletionDefs
 
 @[expose] public section
 

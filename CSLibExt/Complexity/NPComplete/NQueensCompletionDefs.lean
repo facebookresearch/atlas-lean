@@ -6,19 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Card
+
+/-!
 # N-QUEENS COMPLETION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NQueensCompletionWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 I. P. Gent, C. Jefferson and P. Nightingale, "Complexity of n-Queens Completion",
 Journal of Artificial Intelligence Research 59 (2017), 815-848, doi:10.1613/jair.5512
 (Problem 2; Theorem 37).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
 
 @[expose] public section
 

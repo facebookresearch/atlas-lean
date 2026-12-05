@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# CORRAL (BAG): definitions
-
-Source:
-E. Friedman, "Corral puzzles are NP-complete", manuscript, Stetson University (2002),
-https://erich-friedman.github.io/papers/corral.pdf.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -20,6 +13,17 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# CORRAL (BAG): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CorralWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+E. Friedman, "Corral puzzles are NP-complete", manuscript, Stetson University (2002),
+https://erich-friedman.github.io/papers/corral.pdf.
+-/
 
 @[expose] public section
 

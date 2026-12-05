@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Prod
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RECTANGLE TILING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RectangleTilingWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 S. Khanna, S. Muthukrishnan and M. Paterson, "On approximating rectangle tiling and packing",
@@ -18,12 +28,6 @@ version: Department of Computer Science Research Report CS-RR-339, University of
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, entry MINIMUM
 RECTANGLE TILING.
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Prod
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

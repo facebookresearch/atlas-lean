@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.QuasiRealTimeLanguageMembershipDefs
+
+/-!
 # STRUCTURAL INEQUIVALENCE FOR LINEAR GRAMMARS over a one-letter alphabet: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.StructuralInequivalenceUnaryLinearGrammarsWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +27,6 @@ H. B. Hunt III, D. J. Rosenkrantz and T. G. Szymanski, "On the equivalence, cont
 and covering problems for the regular and context-free languages", Journal of Computer and
 System Sciences 12 (1976), 222-268, doi:10.1016/S0022-0000(76)80038-4.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.QuasiRealTimeLanguageMembershipDefs
 
 @[expose] public section
 

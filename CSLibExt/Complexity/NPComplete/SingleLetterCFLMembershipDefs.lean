@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.QuasiRealTimeLanguageMembershipDefs
+
+/-!
 # SINGLE-LETTER CONTEXT-FREE LANGUAGE MEMBERSHIP: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SingleLetterCFLMembershipWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 4 (1983), 87-100,
@@ -18,11 +28,6 @@ alphabet is Σ₂ᵖ-complete", Proc. 23rd Annual Symposium on Foundations of Co
 (1982), 21-31, doi:10.1109/SFCS.1982.65, and Theoretical Computer Science 33 (1984), 305-326,
 doi:10.1016/0304-3975(84)90092-6.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.QuasiRealTimeLanguageMembershipDefs
 
 @[expose] public section
 

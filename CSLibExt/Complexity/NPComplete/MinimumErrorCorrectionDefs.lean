@@ -6,20 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM ERROR CORRECTION (single individual SNP haplotyping): definitions
-
-Source:
-R. Cilibrasi, L. van Iersel, S. Kelk and J. Tromp, "The complexity of the single individual
-SNP haplotyping problem", Algorithmica 49 (2007), 13-36, doi:10.1007/s00453-007-0029-z,
-arXiv:q-bio/0508012, Section II.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
+
+/-!
+# MINIMUM ERROR CORRECTION (single individual SNP haplotyping): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumErrorCorrectionWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+R. Cilibrasi, L. van Iersel, S. Kelk and J. Tromp, "The complexity of the single individual
+SNP haplotyping problem", Algorithmica 49 (2007), 13-36, doi:10.1007/s00453-007-0029-z,
+arXiv:q-bio/0508012, Section II.
+-/
 
 @[expose] public section
 

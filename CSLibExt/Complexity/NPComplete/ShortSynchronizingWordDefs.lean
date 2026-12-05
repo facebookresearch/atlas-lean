@@ -6,20 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SHORT SYNCHRONIZING WORD: definitions
-
-Source:
-D. Eppstein, "Reset sequences for monotonic automata", SIAM Journal on Computing 19(3) (1990),
-500-510, doi:10.1137/0219033, Theorem 8 (given an automaton and an integer `m`, deciding
-whether the automaton has a reset sequence of length at most `m` is NP-complete).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Cslib.Foundations.Semantics.FLTS.Basic
 public import Mathlib.Data.Fintype.Card
+
+/-!
+# SHORT SYNCHRONIZING WORD: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ShortSynchronizingWordWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+D. Eppstein, "Reset sequences for monotonic automata", SIAM Journal on Computing 19(3) (1990),
+500-510, doi:10.1137/0219033, Theorem 8 (given an automaton and an integer `m`, deciding
+whether the automaton has a reset sequence of length at most `m` is NP-complete).
+-/
 
 @[expose] public section
 

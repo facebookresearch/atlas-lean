@@ -6,16 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINESWEEPER CONSISTENCY: definitions
-
-Source:
-R. Kaye, "Minesweeper is NP-complete" (2000).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# MINESWEEPER CONSISTENCY: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MinesweeperWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+R. Kaye, "Minesweeper is NP-complete" (2000).
+-/
 
 @[expose] public section
 

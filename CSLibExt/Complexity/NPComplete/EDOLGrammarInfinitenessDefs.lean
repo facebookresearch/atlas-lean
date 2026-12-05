@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Basic.Finite.Defs
+public import CSLibExt.Complexity.NPComplete.EDOLGrammarNonEmptinessDefs
+
+/-!
 # EDOL GRAMMAR INFINITENESS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.EDOLGrammarInfinitenessWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,18 +31,10 @@ International Colloquium on Automata, Languages and Programming (ICALP 1977), Le
 in Computer Science 52, Springer (1977), 301-308, doi:10.1007/3-540-08342-1_23;
 journal version: Mathematical Systems Theory 13 (1979), 29-43, doi:10.1007/BF01744286.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Finite.Defs
-public import CSLibExt.Complexity.NPComplete.EDOLGrammarNonEmptinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.EDOLGrammarInfiniteness
-
-
 
 open EDOLGrammarNonEmptiness (EDOLGrammarNonEmptinessInstance LSymbol Step WellFormed)
 

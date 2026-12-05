@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.ContextFree.Encoded
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ReynoldsCoveringDefs
+
+/-!
 # HOMOMORPHIC IMAGE FOR CONTEXT-FREE GRAMMARS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.HomomorphicImageContextFreeGrammarsWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -18,12 +29,6 @@ D. J. Rosenkrantz and H. B. Hunt III, "Testing for grammatical coverings", Theor
 Science 38 (1985), 323-341, doi:10.1016/0304-3975(85)90226-9, Definition 2.7(1) and
 Theorem 3.2(1).
 -/
-module
-
-public import CSLibExt.Computability.Languages.ContextFree.Encoded
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ReynoldsCoveringDefs
 
 @[expose] public section
 

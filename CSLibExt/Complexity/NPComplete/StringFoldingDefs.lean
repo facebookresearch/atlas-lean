@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
+public import CSLibExt.Complexity.NPComplete.HPFoldingDefs
+
+/-!
 # STRING FOLDING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.StringFoldingWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. Paterson and T. Przytycka, "On the complexity of string folding", Discrete Applied
@@ -15,12 +25,6 @@ Mathematics 71 (1996), 217-230, doi:10.1016/S0166-218X(96)00065-0;
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition,
 2000), problem MAXIMUM STRING FOLDING (decision version).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import CSLibExt.Complexity.NPComplete.HPFoldingDefs
 
 @[expose] public section
 

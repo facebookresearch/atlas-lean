@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.DosunFuwariDefs
+
+/-!
 # MAKARO: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MakaroWanted` use, moved
+here unchanged so that their proofs can import them.
 
 Source:
 C. Iwamoto, M. Haruishi and T. Ibusuki, "Computational complexity of Herugolf and Makaro",
@@ -16,11 +25,6 @@ E102-A(9) (2019), 1118-1125, doi:10.1587/transfun.E102.A.1118; conference versio
 "Herugolf and Makaro are NP-complete", 9th International Conference on Fun with Algorithms
 (FUN 2018), LIPIcs 100 (2018), 24:1-24:11, doi:10.4230/LIPIcs.FUN.2018.24.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.DosunFuwariDefs
 
 @[expose] public section
 
@@ -39,7 +43,7 @@ abbrev Cell (i : MakaroInstance) := Fin (DosunFuwari.rows i.1) × Fin (DosunFuwa
 def arrow (i : MakaroInstance) (p : Cell i) : ℕ :=
   (i.2.getD p.1 []).getD p.2 0
 
-/-- Well-formedness of an instance: the board is well formed as in `DosunFuwariWanted`, the
+/-- Well-formedness of an instance: the board is well formed as in `DosunFuwariDefs`, the
 arrow grid has the same shape with every direction below `4`, and room cells carry `0`. -/
 def WellFormed (i : MakaroInstance) : Prop :=
   DosunFuwari.WellFormed i.1 ∧ i.2.length = DosunFuwari.rows i.1 ∧

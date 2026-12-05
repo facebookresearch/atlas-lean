@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.List.Perm.Basic
+
+/-!
 # TILING A REGION WITH RIGHT TROMINOES: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RightTrominoTilingWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 C. Moore and J. M. Robson, "Hard tiling problems with simple tiles", Discrete and
@@ -15,11 +24,6 @@ Computational Geometry 26(4) (2001), 573-590, doi:10.1007/s00454-001-0047-6, Sec
 ("the existence problem is NP-complete for the set of tiles consisting only of the right
 tromino (with rotations allowed)"; arXiv:math/0003039).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.List.Perm.Basic
 
 @[expose] public section
 

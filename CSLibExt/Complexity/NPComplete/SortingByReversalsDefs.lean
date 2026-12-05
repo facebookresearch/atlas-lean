@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.List.Perm.Basic
+
+/-!
 # SORTING BY REVERSALS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SortingByReversalsWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 A. Caprara, "Sorting permutations by reversals and Eulerian cycle decompositions", SIAM
@@ -15,11 +24,6 @@ Journal on Discrete Mathematics 12 (1999), 91-110, doi:10.1137/S089548019731994X
 problem as stated in P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization
 problems*, entry MINIMUM SORTING BY REVERSALS.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.List.Perm.Basic
 
 @[expose] public section
 

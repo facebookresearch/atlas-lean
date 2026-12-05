@@ -6,18 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SORTING BY PREFIX REVERSALS (PANCAKE FLIPPING): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PancakeFlippingWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 L. Bulteau, G. Fertin and I. Rusu, "Pancake flipping is hard", Journal of Computer and System
 Sciences 81(8) (2015), 1556-1574, doi:10.1016/j.jcss.2015.02.003, Theorem 2 (Sorting By
 Prefix Reversals is NP-hard, by a reduction from 3-SAT); preprint arXiv:1111.0434.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

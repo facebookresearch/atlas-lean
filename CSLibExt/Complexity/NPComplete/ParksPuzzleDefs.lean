@@ -6,20 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# (c, r)-TREE PARKS PUZZLE: definitions
-
-Source:
-I. Minevich, G. Cunningham, K. A. Karan and J. V. Gyllinsky, "Parks: A Doubly Infinite Family
-of NP-Complete Puzzles and Generalizations of A002464", arXiv:2411.02251 (2024), Definition 1,
-Section IV and Theorem 2.
--/
 module
 
 public import Mathlib.Data.Finset.Card
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.BattleshipsDefs
+
+/-!
+# (c, r)-TREE PARKS PUZZLE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ParksPuzzleWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+I. Minevich, G. Cunningham, K. A. Karan and J. V. Gyllinsky, "Parks: A Doubly Infinite Family
+of NP-Complete Puzzles and Generalizations of A002464", arXiv:2411.02251 (2024), Definition 1,
+Section IV and Theorem 2.
+-/
 
 @[expose] public section
 

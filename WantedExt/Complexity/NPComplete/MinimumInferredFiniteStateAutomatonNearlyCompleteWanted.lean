@@ -40,8 +40,9 @@ integer `K`, restricted to instances for which `(S ∪ T) ⊆ Σ^(n)` and
 recognizes a language `L ⊆ Σ*` such that `S ⊆ L` and `T ⊆ Σ* - L`?
 
 The instance, its well-formedness and the question are those of
-`MetaMathlibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomaton` ([AL8]); this module
-adds the restriction. `|Σ^(n)| = ∑_{k ≤ n} m^k` for `Σ = Fin m`. Since `S ∪ T ⊆ Σ^(n)`,
+`MetaMathlibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomaton` ([AL8]);
+`CSLibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonNearlyCompleteDefs` adds the
+restriction. `|Σ^(n)| = ∑_{k ≤ n} m^k` for `Σ = Fin m`. Since `S ∪ T ⊆ Σ^(n)`,
 `|Σ^(n) - (S ∪ T)| = |Σ^(n)| - |S ∪ T|`, where `|S ∪ T|` counts distinct strings.
 
 The exponent is a fixed rational `ε = p / q` with `p, q > 0`, and the bound

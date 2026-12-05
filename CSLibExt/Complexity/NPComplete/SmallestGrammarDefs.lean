@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Computability.ContextFreeGrammar
+
+/-!
 # SMALLEST GRAMMAR: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SmallestGrammarWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. Charikar, E. Lehman, D. Liu, R. Panigrahy, M. Prabhakaran, A. Sahai, and A. Shelat, "The
@@ -16,12 +26,6 @@ doi:10.1109/TIT.2005.850116, Sections I, IV-A and V-A;
 J. A. Storer and T. G. Szymanski, "Data compression via textual substitution", Journal of the
 ACM 29 (1982), 928-951, doi:10.1145/322344.322346.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Computability.ContextFreeGrammar
 
 @[expose] public section
 

@@ -6,8 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SQUARE-TILING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SquareTilingWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,10 +25,6 @@ E. D. Demaine and M. L. Demaine, "Jigsaw puzzles, edge matching, and polyomino
 packing: connections and complexity", Graphs and Combinatorics 23 (2007),
 suppl. 1, 195-208, doi:10.1007/s00373-007-0713-4 (records the attribution).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

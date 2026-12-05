@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Card
+public import CSLibExt.Complexity.NPComplete.LatinSquareCompletionDefs
+
+/-!
 # BUILDING PUZZLE (SKYSCRAPERS): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BuildingPuzzleWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 C. Iwamoto and Y. Matsui, "Computational complexity of building puzzles", IEICE Transactions
@@ -17,18 +27,10 @@ problem statement as summarized in K. Haraguchi and R. Tanaka, "The building puz
 hard even in the single lined version", Journal of Information Processing 25 (2017), 730-734,
 doi:10.2197/ipsjjip.25.730.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import CSLibExt.Complexity.NPComplete.LatinSquareCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BuildingPuzzle
-
-
 
 open LatinSquareCompletion
 

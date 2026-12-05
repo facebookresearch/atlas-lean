@@ -6,18 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# BATTLESHIPS: definitions
-
-Source:
-M. Sevenster, "Battleships as decision problem", ICGA Journal 27 (2004), 142-149,
-doi:10.3233/ICG-2004-27303.
--/
 module
 
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# BATTLESHIPS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BattleshipsWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+M. Sevenster, "Battleships as decision problem", ICGA Journal 27 (2004), 142-149,
+doi:10.3233/ICG-2004-27303.
+-/
 
 @[expose] public section
 

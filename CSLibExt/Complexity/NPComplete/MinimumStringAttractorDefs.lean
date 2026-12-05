@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Card
+
+/-!
 # MINIMUM STRING ATTRACTOR: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumStringAttractorWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 D. Kempa and N. Prezza, "At the roots of dictionary compression: string attractors",
@@ -15,11 +25,6 @@ Proceedings of the 50th Annual ACM SIGACT Symposium on Theory of Computing (STOC
 doi:10.1145/3188745.3188814; full version arXiv:1710.10964, Definition 3.1 (string attractor),
 Section 4 (the language `ATTRACTOR`) and Theorem 4.2 (with `k = n`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
 
 @[expose] public section
 

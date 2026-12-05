@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# CHOCO BANANA: definitions
-
-Source:
-C. Iwamoto and T. Tokunaga, "Choco Banana is NP-complete", IEICE Transactions on Fundamentals
-of Electronics, Communications and Computer Sciences E107-A(9) (2024), 1488-1491,
-doi:10.1587/transfun.2023DML0001.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +14,18 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Set.Card
+
+/-!
+# CHOCO BANANA: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ChocoBananaWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+C. Iwamoto and T. Tokunaga, "Choco Banana is NP-complete", IEICE Transactions on Fundamentals
+of Electronics, Communications and Computer Sciences E107-A(9) (2024), 1488-1491,
+doi:10.1587/transfun.2023DML0001.
+-/
 
 @[expose] public section
 

@@ -6,16 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# LATIN SQUARE COMPLETION: definitions
-
-Source:
-C. J. Colbourn, "The complexity of completing partial Latin squares" (1984).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# LATIN SQUARE COMPLETION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.LatinSquareCompletionWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+C. J. Colbourn, "The complexity of completing partial Latin squares" (1984).
+-/
 
 @[expose] public section
 

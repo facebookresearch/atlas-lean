@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.RegularShuffle
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SHUFFLE OF SEVERAL STRINGS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ShuffleOfSeveralStringsWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. K. Warmuth and D. Haussler, "On the complexity of iterated shuffle", Journal of Computer and
@@ -15,11 +25,6 @@ System Sciences 28 (1984), 345-358, doi:10.1016/0022-0000(84)90018-7;
 A. Mansfield, "On the computational complexity of a merge recognition problem", Discrete
 Applied Mathematics 5 (1983), 119-122, doi:10.1016/0166-218X(83)90021-5.
 -/
-module
-
-public import CSLibExt.Computability.Languages.RegularShuffle
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

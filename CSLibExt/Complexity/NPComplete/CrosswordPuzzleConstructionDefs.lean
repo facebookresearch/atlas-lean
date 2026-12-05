@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CROSSWORD PUZZLE CONSTRUCTION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.CrosswordPuzzleConstructionWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,10 +27,6 @@ crossword puzzle manufacturing", Fun with Algorithms (FUN 2012), Lecture Notes i
 Computer Science 7288 (2012), 131-141, doi:10.1007/978-3-642-30347-0_15 (records the
 attribution).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

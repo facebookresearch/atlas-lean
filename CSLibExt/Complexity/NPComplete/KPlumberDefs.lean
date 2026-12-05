@@ -6,18 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KPLUMBER: definitions
-
-Source:
-D. Král', V. Majerech, J. Sgall, T. Tichý and G. Woeginger, "It is tough to be a plumber",
-Theoretical Computer Science 313 (2004), 473-484, doi:10.1016/j.tcs.2002.12.002.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Fin.VecNotation
+
+/-!
+# KPLUMBER: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KPlumberWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+D. Král', V. Majerech, J. Sgall, T. Tichý and G. Woeginger, "It is tough to be a plumber",
+Theoretical Computer Science 313 (2004), 473-484, doi:10.1016/j.tcs.2002.12.002.
+-/
 
 @[expose] public section
 

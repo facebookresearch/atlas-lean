@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Batteries.Data.List.Basic
+public import Mathlib.Logic.Relation
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # EDOL GRAMMAR NON-EMPTINESS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.EDOLGrammarNonEmptinessWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +30,6 @@ International Colloquium on Automata, Languages and Programming (ICALP 1977), Le
 in Computer Science 52, Springer (1977), 301-308, doi:10.1007/3-540-08342-1_23;
 journal version: Mathematical Systems Theory 13 (1979), 29-43, doi:10.1007/BF01744286.
 -/
-module
-
-public import Batteries.Data.List.Basic
-public import Mathlib.Logic.Relation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

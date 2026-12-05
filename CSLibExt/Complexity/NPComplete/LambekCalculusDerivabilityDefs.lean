@@ -6,17 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # LAMBEK CALCULUS DERIVABILITY: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.LambekCalculusDerivabilityWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. Pentus, "Lambek calculus is NP-complete", Theoretical Computer Science 357 (2006), 186-201,
 doi:10.1016/j.tcs.2006.03.018.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

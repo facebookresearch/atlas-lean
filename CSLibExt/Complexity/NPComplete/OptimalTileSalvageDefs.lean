@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Order.Interval.Set.Defs
+public import Mathlib.Data.Set.Prod
+
+/-!
 # OPTIMAL TILE SALVAGE (fixed x × y rectangles): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OptimalTileSalvageWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 F. Berman, D. Johnson, T. Leighton, P. W. Shor and L. Snyder, "Generalized planar matching",
@@ -15,12 +25,6 @@ Journal of Algorithms 11 (1990), 153-184, doi:10.1016/0196-6774(90)90001-U (prep
 T. Leighton, P. Shor and L. Snyder, "Generalized planar matching", MIT technical memorandum,
 April 1985, https://hdl.handle.net/1721.1/149083; Sections 1 and 4, Figures 30-33).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Interval.Set.Defs
-public import Mathlib.Data.Set.Prod
 
 @[expose] public section
 

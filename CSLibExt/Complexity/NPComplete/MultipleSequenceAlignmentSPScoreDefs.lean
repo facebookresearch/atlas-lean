@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Algorithms.Lean.DynamicProgramming.MultipleSequenceAlignment
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MULTIPLE SEQUENCE ALIGNMENT WITH SP-SCORE (unit metric, binary alphabet): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MultipleSequenceAlignmentSPScoreWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 I. Elias, "Settling the intractability of multiple alignment", Journal of Computational
@@ -16,11 +26,6 @@ binary or larger alphabet, in particular the unit metric);
 earlier: L. Wang and T. Jiang, "On the complexity of multiple sequence alignment", Journal of
 Computational Biology 1 (1994), 337-348, doi:10.1089/cmb.1994.1.337 (a non-metric score).
 -/
-module
-
-public import CSLibExt.Algorithms.Lean.DynamicProgramming.MultipleSequenceAlignment
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
