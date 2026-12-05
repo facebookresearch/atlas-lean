@@ -4,7 +4,7 @@ Let \(X\) be a real or complex normed space with norm-separable dual \(X^{*}\). 
 
 ## Proof outline
 
-Scalarize on a countable norming predual family. The real and imaginary parts, when necessary, are bounded uniformly integrable real martingales, so the existing scalar martingale theorem gives common almost-sure limits. Alaoglu cluster points are uniquely determined by those evaluations; norm-separable dual measurability makes the weak-star limit Bochner measurable.
+Scalarize on a countable norming predual family. The real and imaginary parts, when necessary, are bounded uniformly integrable real martingales, so the scalar martingale convergence theorem gives common almost-sure limits. Alaoglu cluster points are uniquely determined by those evaluations; norm-separable dual measurability makes the weak-star limit Bochner measurable.
 
 ## Depends on
 
@@ -24,4 +24,4 @@ Scalarize on a countable norming predual family. The real and imaginary parts, w
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Corollary2.11 and proof
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Corollary 2.11 and proof

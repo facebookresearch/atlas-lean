@@ -1,6 +1,6 @@
-# An integrable function has small L1 indicator norm on small sets
+# An Lp function has small indicator seminorm on small sets
 
-Let \(f\) belong to Bochner \(L^1(\mu;E)\), where \(E\) is a normed additive commutative group and \(\mu\) is any positive measure. For every positive extended nonnegative \(\varepsilon\) there is delta>0 such that every \(\mu\)-null-measurable A with \(\mu(A)\)≤delta satisfies \(\lVert 1_{A} f\rVert_{L}1\)≤\(\varepsilon\).
+Let \(\mu\) be any measure, \(E\) a normed additive commutative group, \(1\le p<\infty\), and \(f\) an \(E\)-valued function that is almost everywhere strongly measurable with finite extended \(L^p\) seminorm. For every \(\varepsilon\in(0,\infty]\) there is \(\delta\in(0,\infty]\) such that every \(\mu\)-null-measurable set \(A\) with \(\mu(A)\le\delta\) satisfies \(\lVert\mathbf 1_A f\rVert_{L^p(\mu)}\le\varepsilon\), with the seminorm valued in \([0,\infty]\).
 
 ## Sources
 

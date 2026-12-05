@@ -1,10 +1,10 @@
 # The vector measure of an Lp functional
 
-Let \(E\) be a real or complex Banach space, \(\mu\) a finite positive measure, 1 ≤ \(p\) < ∞, and \(\Phi\) a continuous linear functional on Bochner \(L^p(\mu;E)\). For measurable A, \(m_\Phi(A)(x)\)=\(\Phi(1_{A} x)\) defines an \(E^{*}\)-valued measure of finite variation, absolutely continuous with respect to \(\mu\), with total variation at most \(\lVert \Phi\rVert\) \(\mu(\Omega)\)^(1/\(p\)). Set its value to zero on nonmeasurable sets.
+Let \(E\) be a real or complex Banach space, \(\mu\) a finite positive measure, \(1\le p<\infty\), and \(\Phi\) a continuous linear functional on Bochner \(L^p(\mu;E)\). On measurable sets, \(m_\Phi(A)(x)=\Phi(\mathbf1_A x)\) defines an \(E^*\)-valued measure of finite variation, absolutely continuous with respect to \(\mu\), with \(\lvert m_\Phi\rvert(\Omega)\le\lVert\Phi\rVert\mu(\Omega)^{1/p}\). Set its value to zero on nonmeasurable sets.
 
 ## Proof outline
 
-Indicator norm bounds give countable additivity and null-set vanishing. On each finite partition choose approximate norming vectors of norm at most one, with signs or unit phases aligning the scalar masses, and combine them into one simple test of \(L^p\) norm at most \(\mu(\Omega)\)^(1/\(p\)).
+The indicator norm formula gives boundedness of \(m_\Phi(A)\), null-set vanishing, and the bound \(\lVert\Phi\rVert\mu(R)^{1/p}\) on the dual norm of the additivity remainder for the tail union \(R\). This bound tends to zero for a disjoint sequence. On a finite partition choose approximately norming unit-ball vectors, multiplying each by a sign or unit phase so its scalar mass is nonnegative real. Putting these vectors on the partition pieces gives a single simple test with \(L^p\) norm at most \(\mu(\Omega)^{1/p}\). Taking the supremum proves the variation estimate.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Indicator norm bounds give countable additivity and null-set vanishing. On each 
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Theorem 2.16 vector-measure deduction from RNP definition
+- M. Florencio, P. J. Paúl and C. Sáez, [*Duals of vectorvalued Köthe function spaces*](https://doi.org/10.1017/S0305004100070845), Math. Proc. Cambridge Philos. Soc. 112 (1992), 165–174, §3, proof of Theorem 1, pp. 167–168, for the indicator construction, the uniform bound on the additivity remainder, and the modulus-one partition test. In the finite-measure \(L^p\) case the indicator norm formula gives the bounds above.

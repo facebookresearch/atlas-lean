@@ -1,6 +1,6 @@
 # The Lp norm of a constant on a measurable set
 
-For a real or complex Banach \(E\), measurable A with \(\mu(A)\) finite, \(x\) in \(E\), and 1 ≤ \(p\) < ∞, the indicator 1_A \(x\) belongs to Bochner \(L^p(\mu;E)\) and has norm \(\lVert x\rVert\) \(\mu(A)\)^(1/\(p\)).
+Let \(E\) be a normed additive commutative group, \(\mu\) a measure, \(A\) a measurable set of finite measure, and \(x\in E\). For \(0<p<\infty\), the \(L^p(\mu;E)\) class of the function equal to \(x\) on \(A\) and zero elsewhere has norm \(\lVert x\rVert\,\mu(A)^{1/p}\), using the real value of \(\mu(A)\).
 
 ## Sources
 

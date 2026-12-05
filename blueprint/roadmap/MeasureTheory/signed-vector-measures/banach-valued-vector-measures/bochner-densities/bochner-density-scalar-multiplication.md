@@ -1,6 +1,6 @@
 # A Bochner density scales its vector measure
 
-Let \(E\) be a real or complex Banach space, \(\mu\) a positive measure, \(f\) an \(E\)-valued function and \(c\) a scalar. With the zero totalization of indefinite integration outside Bochner integrability, \(m_{c f}\)=\(c\) \(m_{f}\), including \(c\)=0.
+Let \(E\) be a normed space over both \(\mathbb R\) and a nontrivially normed field \(K\), with commuting scalar actions. For any measure \(\mu\), function \(f:\Omega\to E\), and scalar \(c\in K\), the totalized density measures satisfy \(m_{c\cdot f}=c\cdot m_f\). No integrability hypothesis is required.
 
 ## Sources
 

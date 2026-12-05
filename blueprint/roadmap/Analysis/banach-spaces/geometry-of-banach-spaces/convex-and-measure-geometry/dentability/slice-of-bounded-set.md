@@ -1,6 +1,6 @@
 # Slices of a bounded set
 
-For nonempty bounded \(C\) in a real Banach space, \(\ell\)∈\(E^{*}\) and alpha>0, \(S(C,l,alpha)\)={\(x\)∈\(C\):\(l(x)\)>\(\sup_{C}\) \(\ell\)-alpha}. In a complex space use Re \(\ell\), or equivalently the underlying real dual.
+For a nonempty bounded subset \(C\) of a real Banach space, \(\ell\in E^*\), and \(\alpha>0\), its slice is \(S(C,\ell,\alpha)=\{x\in C:\ell(x)>\sup_{y\in C}\ell(y)-\alpha\}\). For a complex Banach space use \(\operatorname{Re}\ell\) for a complex-linear functional, or equivalently work with the underlying real dual.
 
 ## Construction
 
@@ -18,4 +18,5 @@ The supremum is finite and the strict threshold makes every slice nonempty.
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Remark 2.2; real/complex convention via continuous-dual realification
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). §2.2, Remark 2.20(v), p. 47, for the open half-space description.
+- M. D. Acosta and J. Becerra Guerrero, [*Slices in the Unit Ball of the Symmetric Tensor Product of a Banach Space*](https://journalofconvexanalysis.com/articles/jca18033/jca18033.pdf#page=4), J. Convex Anal. 18 (2011), §2, p. 516, for the formula with the real part of a functional on a nonempty bounded set. The real-part identification in Fabian et al., *Banach Space Theory* (Springer, 2011), §2.1, p. 55, gives the underlying-real-dual formulation.

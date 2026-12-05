@@ -1,6 +1,6 @@
 # Real semivariation of a vector measure
 
-For a real normed space \(E\), set \(\operatorname{sv}_{m}(A)\)=sup_{\(\ell\) in \(E^{*}\), \(\lVert \ell\rVert\)≤1}\(|l m|\)(A). For a complex Banach space this denotes the same construction on its underlying real space.
+For an \(E\)-valued vector measure \(m\) on a real normed space \(E\), its real semivariation on a measurable set \(A\) is \(\operatorname{sv}_m(A)=\sup_{\ell\in E^*,\ \lVert\ell\rVert\le1}\lvert\ell\circ m\rvert(A)\), where \(\lvert\ell\circ m\rvert\) is the total variation of the scalar measure. For a complex Banach space, take the continuous dual of the underlying real space.
 
 ## Sources
 

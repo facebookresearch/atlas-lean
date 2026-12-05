@@ -1,6 +1,6 @@
 # Variation scales by the scalar modulus
 
-Let \(E\) be a Banach space over \(K\)=\(\mathbb{R}\) or \(\mathbb{C}\), \(m\) an \(E\)-valued vector measure, and \(c\) in \(K\). Then \(|c m|\)=\(|c|\) \(|m|\), including \(c\)=0.
+Let \(K\) be a normed field and \(E\) a normed \(K\)-space. For every \(E\)-valued vector measure \(m\) and every \(c\in K\), \(\lvert c\cdot m\rvert=\lVert c\rVert\cdot\lvert m\rvert\) as measures. The scalar on the right is the nonnegative norm, acting on the variation measure, which need not be finite.
 
 ## Sources
 
