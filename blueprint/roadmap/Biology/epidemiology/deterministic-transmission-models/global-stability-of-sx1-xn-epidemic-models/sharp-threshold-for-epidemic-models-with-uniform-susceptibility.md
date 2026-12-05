@@ -14,7 +14,7 @@ $$\mathcal{R}_0 = \frac{\Pi}{\mu_S}\,\boldsymbol\beta^\top M^{-1}\mathbf{p} > 0 
 
 ## Depends on
 
-- [Solutions of the Kermack-McKendrick SIR model](../../kermack-mckendrick-sir-model/is-solution.md)
+- [Solutions of the Kermack-McKendrick SIR model](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 

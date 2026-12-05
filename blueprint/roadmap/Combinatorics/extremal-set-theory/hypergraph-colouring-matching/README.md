@@ -11,6 +11,7 @@ Property B and hypergraph colouring, Erdős–Faber–Lovász, Kneser hypergraph
 - [Independent sets of set mappings on pairs](independent-sets-of-set-mappings-on-pairs/README.md)
 - [Intersecting families with large cover number](intersecting-families-with-large-cover-number/README.md)
 - [Kneser hypergraphs](kneser-hypergraphs/README.md)
+- [Matchings, vertex covers, and labelled parts of finite hypergraphs](matchings-vertex-covers-and-labelled-parts-of-fi/README.md)
 - [Sets meeting but not containing members of a family](sets-meeting-but-not-containing-members-of-a-fam/README.md)
 - [Strong matchings and covers in hypergraphs](strong-matchings-and-covers-in-hypergraphs/README.md)
 - [Transversal-critical triple systems](transversal-critical-triple-systems/README.md)

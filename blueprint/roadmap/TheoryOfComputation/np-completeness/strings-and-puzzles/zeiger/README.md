@@ -6,8 +6,6 @@
 - [Feasibility of a ZEIGER grid](zeiger-feasible.md)
 - [ZEIGER as a decision problem](zeiger-dec.md)
 - [ZEIGER is NP-complete](zeiger-np-complete.md)
-- [ZEIGER belongs to NP](zeiger-mem-np.md)
-- [SAT reduces to ZEIGER](sat-dec-poly-many-one-red-zeiger.md)
 
 ## Related topics
 

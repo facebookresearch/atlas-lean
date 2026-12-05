@@ -1,7 +1,3 @@
-# Well-formed weighted independent dominating set instances (chordal)
+# Well-formed instances of KERNEL for planar digraphs with degree bounds
 
-A weighted independent dominating set instance $(n, E, w, B)$ is well formed when
-
-- the list $E$ has no repeated entries, and every pair $(a, b)$ in $E$ satisfies $a < n$, $b < n$, $a \ne b$, and $(b, a) \notin E$;
-- the weight list $w$ has exactly $n$ entries;
-- the graph of the instance is chordal: for every $k \ge 4$, the cycle graph $C_k$ is not an induced subgraph of it.
+Well-formedness of an instance of KERNEL for planar digraphs with degree bounds: the parent's (no repeated arcs, endpoints are vertices, no loops); the underlying undirected graph is planar; every vertex has total degree at most `3`, in-degree at most `2` and out-degree at most `2`.
