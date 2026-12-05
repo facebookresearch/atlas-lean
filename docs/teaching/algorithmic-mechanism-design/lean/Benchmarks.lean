@@ -70,8 +70,9 @@ theorem ex13_2_transfer {β : ℝ} {R : (Fin 3 → ℝ) → ℝ} (h : IsPriorFre
   h.isPriorIndependentApprox (benchmark_one_isNormalized 𝓕)
 
 open Cslib Cslib.Query.BundleQuery in
-/-- The demand-query lower bound at `k = 3` (six goods): at least `choose 6 3 - 1 = 19`
-distinct value queries on the base run; at `k = 2`, at least `5`. -/
+/-- If each algorithm returns exact demand for every normalized monotone valuation when items
+cost `2`, the six-good run on `baseVal` queries at least `19` distinct bundles, and the
+four-good run on `baseVal` queries at least `5`. -/
 theorem ex13_2_queries
     (A : FreeM (ValueQuery (2 * 3) ℚ) (Bundle (2 * 3))) (hA : CorrectOn A twoPrices)
     (B : FreeM (ValueQuery (2 * 2) ℚ) (Bundle (2 * 2))) (hB : CorrectOn B twoPrices) :

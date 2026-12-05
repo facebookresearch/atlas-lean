@@ -18,7 +18,7 @@ A value query names a bundle and returns its value. A demand query names item pr
 - `Cslib.Query.BundleQuery.IsDemand`, `Cslib.Query.BundleQuery.demandSet`, `Cslib.Query.BundleQuery.IsDemandOracle`, `Cslib.Query.BundleQuery.IsDemandOracle.mem_demandSet`.
 - `Cslib.Query.BundleQuery.eval_eq_of_agree`: indistinguishability along the transcript.
 - `Cslib.Query.BundleQuery.isDemand_exhaustive`, `Cslib.Query.BundleQuery.countQueries_exhaustive`: querying all `2^m` bundles answers every demand query, with `2^m` queries.
-- `Cslib.Query.BundleQuery.isDemand_singleMindedDemand`: a single-minded description answers demand at nonnegative prices directly.
+- `Cslib.Query.BundleQuery.isDemand_singleMindedDemand`: for a nonempty request `T` at nonnegative item prices, return `T` if its total price is at most the reported value and `∅` otherwise. This gives a utility maximizer, not necessarily the only one. This need not hold at signed prices: for request `{a}` worth `1`, prices `0` for `a` and `−1` for `b` give utility `1` for `{a}` but `2` for `{a, b}`.
 
 ## Exercises
 
