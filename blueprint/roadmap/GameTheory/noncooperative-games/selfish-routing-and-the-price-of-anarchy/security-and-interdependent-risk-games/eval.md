@@ -1,5 +1,5 @@
-# Eval
+# Aggregate effort
 
-A Varian aggregation technology as a function of the effort profile:
-total effort is `∑ i, x i`, weakest link is `min i, x i`, and best shot is
-`max i, x i`. Needs finitely many agents, at least one.
+For a finite nonempty set of agents and an effort profile `x`, the
+aggregate effort is `∑ i, x i` for total effort, `min i, x i` for weakest link and
+`max i, x i` for best shot (Varian, §2).
