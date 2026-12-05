@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousReserveRevenue
+import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveBenchmark
 
 @[expose] public section
 
@@ -16,25 +17,32 @@ public import MathlibExt.GameTheory.MechanismDesign.AnonymousReserveRevenue
 
 For independent value laws, the second-price auction with a common reserve `r ≥ 0` collects
 `reserveReceipt r b`, which is `max r (secondHighestBid b)` when `highestBid b ≥ r` and `0`
-otherwise (`reserveReceipt_eq_ite`). This file turns finitely many bounds on the sale
-probability and on the tail of `secondHighestBid` at the points of a grid into a bound on the
-expected revenue at every reserve, and relates the Bochner integral of the receipt to the
-extended benchmark `anonymousReserveBenchmark` when the second-highest value is almost surely
-bounded.
+otherwise (`reserveReceipt_eq_ite`). Let the second-highest value be almost surely at most the
+last point `a K` of a nondecreasing grid `0 ≤ a 0 ≤ ⋯ ≤ a K`. This file turns bounds on the
+probability that the highest value reaches each grid point and on the probability that the
+second-highest value strictly exceeds it into a bound on the expected revenue at every reserve
+`0 ≤ r ≤ a K`; above the almost sure bound the reserve auction earns what the same posted price
+earns. It also relates the Bochner integral of the receipt to the extended benchmark
+`anonymousReserveBenchmark`.
 
+* `ae_forall_mem_of_ae`: coordinatewise almost sure membership under a product law.
 * `secondHighestBid_le_of_forall_ne`: all bids but one at most `t ≥ 0` force
   `secondHighestBid ≤ t`.
 * `integrable_reserveReceipt_of_secondHighestBid_le`: integrability under an almost sure bound
   on the second-highest value (no finite anonymous-pricing benchmark is assumed).
-* `integral_reserveReceipt_of_secondHighestBid_le`: above that bound the reserve auction earns
-  exactly what the anonymous price `r` earns.
-* `reserveRevenue_le_of_grid`: a discrete layer-cake bound at every reserve `0 ≤ r ≤ a K`.
-* `anonymousReserveBenchmark_le_ofReal`, `ofReal_integral_reserveReceipt_le_benchmark`: the
-  bridge to `anonymousReserveBenchmark`.
+* `integral_reserveReceipt_of_secondHighestBid_le`: for `0 < r` at or above that bound the
+  reserve auction earns `r * (1 - ∏ i, Pr[v_i < r])`, the revenue of the posted price `r`.
+* `max_le_grid_sum`: the discrete layer cake behind the grid bound.
+* `reserveRevenue_le_of_grid`: the grid bound at every reserve `0 ≤ r ≤ a K`.
+* `anonymousReserveBenchmark_le_ofReal`: under the almost sure bound, a real bound on the
+  integrals at all reserves `r ≥ 0` bounds `anonymousReserveBenchmark`. The almost sure bound
+  cannot be dropped: without it the receipt can fail to be integrable, its Bochner integral is
+  then `0`, and the benchmark can be infinite.
+* `ofReal_integral_reserveReceipt_le_benchmark`: every reserve `r ≥ 0` gives a lower bound on
+  `anonymousReserveBenchmark`, with no integrability hypothesis.
 * `anonymousPricingBenchmark_le_anonymousReserveBenchmark`: `AP ≤ AR` for all marginal
   measures, with no integrability or probability hypothesis.
-* `sequentialPostedPriceRevenue_one_eq`: offers in index order, as a product over the earlier
-  bidders.
+* `sequentialPostedPriceRevenue_one_eq`: the revenue formula of offers in index order.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §2 and Lemma 7 of the author version,
@@ -45,14 +53,10 @@ open Set MeasureTheory
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-! ## Products and boxes -/
+/-! ## Product laws -/
 
-/-- The product measure of a box of probability laws, as a real number. -/
-theorem pi_real_box {ι : Type*} [Fintype ι] (μ : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
-    (s : ι → Set ℝ) : (Measure.pi μ).real (univ.pi s) = ∏ i, (μ i).real (s i) := by
-  simp [measureReal_def, Measure.pi_pi, ENNReal.toReal_prod]
-
-/-- Almost every profile lies in a box whose sides each carry full mass. -/
+/-- For probability laws `μ i` and sets `s i`, if `x ∈ s i` for `μ i`-almost every `x`, then
+`b i ∈ s i` for every `i`, for `Measure.pi μ`-almost every profile `b`. -/
 theorem ae_forall_mem_of_ae {ι : Type*} [Fintype ι] (μ : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {s : ι → Set ℝ} (h : ∀ i, ∀ᵐ x ∂μ i, x ∈ s i) :
     ∀ᵐ b ∂Measure.pi μ, ∀ i, b i ∈ s i :=
@@ -71,8 +75,9 @@ theorem secondHighestBid_le_of_forall_ne {ι : Type*} [Fintype ι] {b : ι → �
 
 /-! ## Offers in index order -/
 
-/-- **Revenue of offers in index order** (`sequentialPostedPrice 1 p`): bidder `i` pays
-`p i` when it accepts and every earlier bidder `j < i` declined. -/
+/-- **Revenue of offers in index order.** For probability laws `μ i` and prices `p`, offering
+`p i` to the bidders in index order (the order `σ = 1`) earns
+`∑ i, p i * (Pr[v_i ≥ p i] * ∏_{j < i} Pr[v_j < p j])`. -/
 theorem sequentialPostedPriceRevenue_one_eq {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (p : Fin n → ℝ) :
     sequentialPostedPriceRevenue μ 1 p =
@@ -90,7 +95,8 @@ section Reserve
 
 variable {n : ℕ} [Nonempty (Fin n)]
 
-/-- The reserve auction is integrable when the second-highest value is almost surely bounded. -/
+/-- For probability laws, a reserve `r ≥ 0` and `secondHighestBid ≤ c` almost surely, the
+receipt of the reserve auction is integrable. -/
 theorem integrable_reserveReceipt_of_secondHighestBid_le (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {c : ℝ}
     (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ c) {r : ℝ} (hr : 0 ≤ r) :
@@ -102,9 +108,10 @@ theorem integrable_reserveReceipt_of_secondHighestBid_le (μ : Fin n → Measure
   · exact max_le_max le_rfl hb
   · exact hr.trans (le_max_left _ _)
 
-/-- **Above the range of the second-highest value the reserve auction is a posted price**: if
-`secondHighestBid ≤ c` almost surely and `0 < r` with `c ≤ r`, it earns `r` times the sale
-probability. -/
+/-- **Above the range of the second-highest value the reserve auction is a posted price.** For
+probability laws, if `secondHighestBid ≤ c` almost surely and `0 < r` with `c ≤ r`, the reserve
+auction earns `r * (1 - ∏ i, Pr[v_i < r])`, which is `r` times the probability that some value
+is at least `r`. -/
 theorem integral_reserveReceipt_of_secondHighestBid_le (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {c : ℝ}
     (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ c) {r : ℝ} (hr : 0 < r) (hcr : c ≤ r) :
@@ -117,7 +124,10 @@ theorem integral_reserveReceipt_of_secondHighestBid_le (μ : Fin n → Measure �
   · exact max_eq_left (hb.trans hcr)
   · rfl
 
-/-- **Discrete layer cake.** `max (a k) x` is bounded by `a k` plus the grid steps below `x`. -/
+/-- **Discrete layer cake.** Let `k ≤ K`, let the grid be nondecreasing up to `K`
+(`a m ≤ a (m + 1)` for `m < K`), and let `x ≤ a K`. Then
+`max (a k) x ≤ a k + ∑_{k ≤ m < K} (a (m + 1) - a m) * [a m < x]`, where `[a m < x]` is `1` if
+`a m < x` and `0` otherwise. -/
 theorem max_le_grid_sum (a : ℕ → ℝ) {k K : ℕ} (hkK : k ≤ K)
     (ha : ∀ m, m < K → a m ≤ a (m + 1)) {x : ℝ} (hx : x ≤ a K) :
     max (a k) x ≤ a k + ∑ m ∈ Finset.Ico k K, (a (m + 1) - a m) * (if a m < x then 1 else 0) := by
@@ -147,19 +157,28 @@ theorem max_le_grid_sum (a : ℕ → ℝ) {k K : ℕ} (hkK : k ≤ K)
           (by linarith [le_max_right (a k) (a K)])
       linarith
 
-theorem grid_nonneg (a : ℕ → ℝ) {K : ℕ} (ha0 : 0 ≤ a 0) (ha : ∀ m, m < K → a m ≤ a (m + 1)) :
+/-- A grid that starts at a nonnegative point and is nondecreasing up to `K` is nonnegative up
+to `K`. -/
+private theorem grid_nonneg (a : ℕ → ℝ) {K : ℕ} (ha0 : 0 ≤ a 0)
+    (ha : ∀ m, m < K → a m ≤ a (m + 1)) :
     ∀ m, m ≤ K → 0 ≤ a m := by
   intro m hm
   induction m with
   | zero => exact ha0
   | succ m ih => exact (ih (Nat.le_of_succ_le hm)).trans (ha m hm)
 
-/-- **Uniform reserve-revenue bound from a grid.** Let `0 ≤ a 0 ≤ a 1 ≤ ⋯ ≤ a K` be a grid,
-let `D k` bound the probability that the highest value reaches `a k` (with `1 ≤ D 0`), let
-`C m` bound the probability that the second-highest value exceeds `a m`, and suppose the
-second-highest value is almost surely at most `a K`. If every cell bound
-`a (k + 1) * D k + ∑_{k < m < K} (a (m + 1) - a m) * C m` is at most `A`, then the reserve
-auction earns at most `A` at every reserve `0 ≤ r ≤ a K`. -/
+/-- **Uniform reserve-revenue bound from a grid.** Let the values have probability laws `μ i`,
+let `K > 0` and let `0 ≤ a 0 ≤ a 1 ≤ ⋯ ≤ a K` be a grid. Suppose that
+* the second-highest value is almost surely at most `a K`;
+* `D k` bounds the probability that the highest value is at least `a k`, for `k < K`, and
+  `1 ≤ D 0`;
+* `C m` bounds the probability that the second-highest value is strictly greater than `a m`, for
+  `m < K`;
+* every cell bound `a (k + 1) * D k + ∑_{k < m < K} (a (m + 1) - a m) * C m`, for `k < K`, is at
+  most `A`.
+
+Then the reserve auction earns at most `A` at every reserve `0 ≤ r ≤ a K`. For reserves above
+`a K`, `integral_reserveReceipt_of_secondHighestBid_le` gives the revenue exactly. -/
 theorem reserveRevenue_le_of_grid (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
     (a : ℕ → ℝ) (K : ℕ) (hK : 0 < K) (ha0 : 0 ≤ a 0) (ha : ∀ m, m < K → a m ≤ a (m + 1))
     (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ a K)
@@ -241,8 +260,8 @@ theorem reserveRevenue_le_of_grid (μ : Fin n → Measure ℝ) [∀ i, IsProbabi
 
 /-! ## The extended benchmark -/
 
-/-- With an almost surely bounded second-highest value, the extended reserve revenue is the
-Bochner integral of the receipt, for every reserve `r ≥ 0`. -/
+/-- For probability laws with `secondHighestBid ≤ c` almost surely, the extended reserve revenue
+at every reserve `r ≥ 0` is the Bochner integral of the receipt. -/
 theorem anonymousReserveRevenue_eq_ofReal_integral (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {c : ℝ}
     (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ c) {r : ℝ} (hr : 0 ≤ r) :
@@ -250,8 +269,11 @@ theorem anonymousReserveRevenue_eq_ofReal_integral (μ : Fin n → Measure ℝ)
   (ofReal_integral_eq_lintegral_ofReal (integrable_reserveReceipt_of_secondHighestBid_le μ htop hr)
     (Filter.Eventually.of_forall (reserveReceipt_nonneg hr))).symm
 
-/-- A uniform real bound on the reserve revenue over `r ≥ 0` bounds the anonymous reserve
-benchmark. -/
+/-- For probability laws with `secondHighestBid ≤ c` almost surely, a real bound `A` on the
+integral of the receipt at every reserve `r ≥ 0` bounds the anonymous reserve benchmark by `A`.
+The almost sure bound is needed: for two independent values with `Pr[v > t] = t^(-1/2)` for
+`t ≥ 1`, the receipt is never integrable, so every integral is `0`, while the benchmark is
+infinite. -/
 theorem anonymousReserveBenchmark_le_ofReal (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {c : ℝ}
     (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ c) {A : ℝ}
@@ -261,18 +283,27 @@ theorem anonymousReserveBenchmark_le_ofReal (μ : Fin n → Measure ℝ)
     rw [anonymousReserveRevenue_eq_ofReal_integral μ htop hr]
     exact ENNReal.ofReal_le_ofReal (hA r hr)
 
-/-- The revenue at a reserve `r ≥ 0` is below the anonymous reserve benchmark. -/
-theorem ofReal_integral_reserveReceipt_le_benchmark (μ : Fin n → Measure ℝ)
-    [∀ i, IsProbabilityMeasure (μ i)] {c : ℝ}
-    (htop : ∀ᵐ b ∂Measure.pi μ, secondHighestBid b ≤ c) {r : ℝ} (hr : 0 ≤ r) :
+/-- For every reserve `r ≥ 0` and all marginal measures, the Bochner integral of the receipt is
+at most the anonymous reserve benchmark. No integrability hypothesis is needed: when the receipt
+is not integrable the integral is `0`. -/
+theorem ofReal_integral_reserveReceipt_le_benchmark (μ : Fin n → Measure ℝ) {r : ℝ}
+    (hr : 0 ≤ r) :
     ENNReal.ofReal (∫ b, reserveReceipt r b ∂Measure.pi μ) ≤ anonymousReserveBenchmark μ := by
-  rw [← anonymousReserveRevenue_eq_ofReal_integral μ htop hr]
-  exact anonymousReserveRevenue_le_benchmark μ hr
+  refine le_trans ?_ (anonymousReserveRevenue_le_benchmark μ hr)
+  calc ENNReal.ofReal (∫ b, reserveReceipt r b ∂Measure.pi μ)
+      ≤ ‖∫ b, reserveReceipt r b ∂Measure.pi μ‖ₑ := by
+        rw [Real.eNorm_eq_ofReal_abs]; exact ENNReal.ofReal_le_ofReal (le_abs_self _)
+    _ ≤ ∫⁻ b, ‖reserveReceipt r b‖ₑ ∂Measure.pi μ := eNorm_integral_le_lintegral_eNorm _
+    _ = anonymousReserveRevenue μ r := by
+        unfold anonymousReserveRevenue
+        refine lintegral_congr fun b => ?_
+        rw [Real.eNorm_of_nonneg (reserveReceipt_nonneg hr b)]
 
-/-- **Anonymous pricing earns at most the anonymous reserve**, for all marginal measures: at a
-price `p ≥ 0` the reserve auction with reserve `p` collects at least `p` whenever the price sells,
-and the extended reserve revenue is a lower Lebesgue integral, so no integrability or
-probability hypothesis is needed. -/
+/-- **Anonymous pricing earns at most the anonymous reserve**, for all marginal measures and at
+least one bidder: at a price `p ≥ 0`, the receipt of the posted price is at most that of the
+reserve auction with reserve `p` at every profile
+(`PersonalizedReserve.anonymousReceipt_le_reserveReceipt`), and the extended reserve revenue is a
+lower Lebesgue integral, so no integrability or probability hypothesis is needed. -/
 theorem anonymousPricingBenchmark_le_anonymousReserveBenchmark (μ : Fin n → Measure ℝ) :
     anonymousPricingBenchmark μ ≤ anonymousReserveBenchmark μ := by
   refine (anonymousPricingBenchmark_le_iff μ).mpr fun p hp => ?_
@@ -287,9 +318,7 @@ theorem anonymousPricingBenchmark_le_anonymousReserveBenchmark (μ : Fin n → M
         unfold anonymousReserveRevenue
         refine lintegral_mono fun b => ?_
         rw [Real.eNorm_of_nonneg (hnn b)]
-        refine ENNReal.ofReal_le_ofReal ?_
-        rw [anonymousReceipt_eq_ite hp, reserveReceipt_eq_ite hp]
-        split_ifs <;> simp
+        exact ENNReal.ofReal_le_ofReal (PersonalizedReserve.anonymousReceipt_le_reserveReceipt hp b)
 
 end Reserve
 
