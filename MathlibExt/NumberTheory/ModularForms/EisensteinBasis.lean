@@ -53,16 +53,17 @@ structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
 
 variable {N : ℕ} {ε : DirichletCharacter ℂ N}
 
-/-- **The coefficient sequence of the data `D` in weight `k`.** With `σ(n) = eisCoeff k ψ φ n`, the
-twisted divisor sum `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` (`k - 1` the truncated subtraction of natural
-numbers), it is `n ↦ σ(n/t)`, zero unless `t ∣ n`, when `e2` is false, and `n ↦ σ(n) - t σ(n/t)`,
+/-- **The coefficient sequence of the data `D` in weight `k`.** With
+`σ(n) = EisensteinSeries.sigmaChar (k - 1) ψ φ n`, the twisted divisor sum
+`∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` (`k - 1` the truncated subtraction of natural numbers), it is
+`n ↦ σ(n/t)`, zero unless `t ∣ n`, when `e2` is false, and `n ↦ σ(n) - t σ(n/t)`,
 the second term zero unless `t ∣ n`, when `e2` is true. For suitable data these are the
 coefficients `a_n`, `n ≥ 1`, of `E_k^{ψ,φ}(q^t)` and of `E_k^{ψ,φ}(q) - t E_k^{ψ,φ}(q^t)`; the
 definition does not ask for this. -/
 noncomputable def EisData.coeff (D : EisData N ε) (k n : ℕ) : ℂ :=
-  if D.e2 then eisCoeff k D.ψ D.φ n -
-      D.t * (if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0)
-  else if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0
+  if D.e2 then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ n -
+      D.t * (if D.t ∣ n then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ (n / D.t) else 0)
+  else if D.t ∣ n then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ (n / D.t) else 0
 
 /-- The number `ψ(p) + φ(p) p^{k-1}`, with `k - 1` the truncated subtraction of natural numbers.
 At a prime `p ∤ N` it is the eigenvalue of the Hecke recurrence of `EisData.coeff`
@@ -125,20 +126,20 @@ theorem EisData.isHeckeRec [NeZero N] (D : EisData N ε) (k : ℕ) :
     IsHeckeRec (D.eigenvalue k) (fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1)) N
       (D.coeff k) := by
   have hbase : IsHeckeRec (D.eigenvalue k) (fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1)) N
-      (eisCoeff k D.ψ D.φ) := fun p hp hpN n => by
-    have h := isHeckeRec_eisCoeff (k := k) (ψ := D.ψ) (φ := D.φ) p hp
-      (fun h => hpN ((Nat.Prime.dvd_mul hp).1 h |>.elim (fun h => h.trans D.hu)
-        (fun h => h.trans D.hv))) n
+      (EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ) := fun p hp hpN n => by
+    have h := isHeckeRec_sigmaChar (k := k) (ψ := D.ψ) (φ := D.φ) N p hp hpN n
     dsimp only at h ⊢
     rw [EisData.eigenvalue, D.eps_eq hp hpN]
     linear_combination h
   have hr := isHeckeRec_raise D.ht hbase
   rcases hD : D.e2 with _ | _
-  · have : D.coeff k = fun n => if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0 := by
+  · have : D.coeff k = fun n =>
+        if D.t ∣ n then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ (n / D.t) else 0 := by
       funext n; simp [EisData.coeff, hD]
     rw [this]; exact hr
-  · have : D.coeff k = eisCoeff k D.ψ D.φ +
-        (-(D.t : ℂ)) • fun n => if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0 := by
+  · have : D.coeff k = EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ +
+        (-(D.t : ℂ)) • fun n =>
+          if D.t ∣ n then EisensteinSeries.sigmaChar (k - 1) D.ψ D.φ (n / D.t) else 0 := by
       funext n; simp [EisData.coeff, hD, sub_eq_add_neg]
     rw [this]; exact isHeckeRec_add hbase (isHeckeRec_smul _ hr)
 
