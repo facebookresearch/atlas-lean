@@ -53,8 +53,8 @@ to the coexistence equilibrium `(λ, x*)`.
 
 * `Params.tendsto_preyOnly`: **case (i), predator extinction**. If `m ≤ D₀`, or `m > D₀` and
   `K ≤ λ`, every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to `(K, 0)`.
-* `Params.tendsto_coexistenceEq`: **case (ii), convergence to the coexistence equilibrium below
-  the Hopf threshold**. If
+* `Params.tendsto_coexistenceEq`: **case (ii), convergence to the coexistence equilibrium at or
+  below the Hopf threshold**. If
   `m > D₀` and `λ < K ≤ a + 2λ`, both coordinates of `(λ, x*)` are positive and every solution on
   `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to `(λ, x*)`.
 
@@ -1088,7 +1088,7 @@ theorem IsSolution.hasDerivAt_coexistenceLyapunov (hm : p.D₀ < p.m) {θ : ℝ}
 
 end Coexistence
 
-/-- **Case (ii): convergence to the coexistence equilibrium below the Hopf threshold.** For
+/-- **Case (ii): convergence to the coexistence equilibrium at or below the Hopf threshold.** For
 positive parameters with `m > D₀` and `λ < K ≤ a + 2λ`, the coexistence equilibrium `(λ, x*)` has
 both coordinates positive and every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges
 to it.
