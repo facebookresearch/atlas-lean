@@ -840,11 +840,12 @@ class LeftoverFolderPageTests(unittest.TestCase):
               "transparent": lambda folder: [node_folder(folder, None, True)], "unindexed": lambda folder: []}
 
     def assembled(self, rows: list[dict], sources: tuple[str, ...] = (), entries: list[dict] | None = None,
-                  replacements: dict[str, dict[str, str]] | None = None,
-                  absent: tuple[str, ...] = ()) -> tuple[card_pages.Site, str | None]:
+                  replacements: dict[str, dict[str, str]] | None = None, absent: tuple[str, ...] = (),
+                  blueprint: dict[str, str] | None = None) -> tuple[card_pages.Site, str | None]:
         """What the hook adds, and why it keeps no moved address, on a checkout whose ledger is ``rows``, with the
         receipt of that commit giving ``replacements``, render's index of BASE and ``entries`` but the folders
-        ``absent``, which have no folder page, and the folder pages ``sources`` in the site source."""
+        ``absent``, which have no folder page, the folder pages ``sources`` in the site source, and the folder pages
+        ``blueprint`` in the checkout's roadmap, by folder, with their text."""
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
             git = ["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.com"]
@@ -859,7 +860,9 @@ class LeftoverFolderPageTests(unittest.TestCase):
             files = {"site-src/dependencies/index.json": json.dumps(nodes).encode(),
                      "scripts/card-moves.jsonl": text.encode(), "build/card-moves.json": json.dumps(made).encode(),
                      **{f"blueprint/links/{name}": data for name, data in self.LINKS.items()},
-                     **{f"site-src/roadmap/{folder}/README.md": b"# Left\n" for folder in sources}}
+                     **{f"site-src/roadmap/{folder}/README.md": b"# Left\n" for folder in sources},
+                     **{f"blueprint/roadmap/{folder}/README.md": text.encode()
+                        for folder, text in (blueprint or {}).items()}}
             for path, content in files.items():
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_bytes(content)
@@ -903,6 +906,110 @@ class LeftoverFolderPageTests(unittest.TestCase):
                                  '<script src="../../../../../javascripts/atlas-card-moves.js"></script>')
                 self.assertEqual(RedirectTests.moves(site), {f"{T}/p/x": f"{T}/s/x"})
                 self.assertNotIn(f"roadmap/{T}/p/README.md", site.files)
+
+    UNPUBLISHED = "---\npublished: false\n---\n\n# Left out\n"
+
+    def test_a_folder_render_leaves_out_gets_no_route_from_a_row_below_it(self) -> None:
+        # p is published and holds nothing render publishes; its folder p/u says published: false, so render publishes
+        # no page and no explorer page for it, nor an explorer page for p, which p/u does not make a scope. The row
+        # moving the page p/u/x out to s/x says where x went, not that either had one: p/u gets no notice, no old
+        # explorer page and no explorer rewrite, and p no old explorer page. x keeps its own notice and its explorer
+        # rewrite, which its row records, and an unrelated row, the page a/m moving out of the gone folder a, keeps all
+        # its routes. The control: p/u's folder page gone, p/u is a gone folder and gets its fallback, to p's page.
+        rows = [{"page": f"{T}/p/u/x", "to": f"{T}/s/x", "article_id": af(10)},
+                {"page": f"{T}/a/m", "to": f"{T}/s/y", "article_id": af(11)}]
+        for left_out in (True, False):
+            with self.subTest(left_out=left_out):
+                site, unkept = self.assembled(rows, (f"{T}/p",), [node_folder(f"{T}/p")],
+                                              blueprint={f"{T}/p/u": self.UNPUBLISHED} if left_out else {})
+                self.assertIsNone(unkept)
+                moves = {f"{T}/p/u/x": f"{T}/s/x", f"{T}/a": T, f"{T}/a/m": f"{T}/s/y"}
+                self.assertEqual(RedirectTests.moves(site), moves if left_out else {**moves, f"{T}/p/u": f"{T}/p"})
+                for made in (f"roadmap/{T}/p/u/README.md", f"dependencies/scopes/{T}/p/u.md",
+                             f"dependencies/scopes/{T}/p.md"):
+                    self.assertEqual(made in site.files, not left_out, made)
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/p/u/x.md"]), "../../s/index.html#x")
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/a/README.md"]), "../index.html")
+                self.assertEqual(self.link(site.files[f"dependencies/scopes/{T}/a.md"]),
+                                 "../../../../../roadmap/A/f/t/index.html")
+                self.assertEqual(self.link(site.files[f"roadmap/{T}/a/m.md"]), "../s/index.html#y")
+                self.assertNotIn(f"roadmap/{T}/p/README.md", site.files)
+
+    def test_so_does_a_folder_below_one(self) -> None:
+        # r says published: false, and r/v, which says nothing, is left out with it: the row moving r/v/x out gives
+        # neither a route; x keeps its own.
+        rows = [{"page": f"{T}/r/v/x", "to": f"{T}/s/x", "article_id": af(10)}]
+        site, unkept = self.assembled(rows, blueprint={f"{T}/r": self.UNPUBLISHED, f"{T}/r/v": "# V\n"})
+        self.assertIsNone(unkept)
+        self.assertEqual(RedirectTests.moves(site), {f"{T}/r/v/x": f"{T}/s/x"})
+        self.assertEqual(sorted(site.files), [card_pages.SCRIPT, f"roadmap/{T}/r/v/x.md"])
+
+    def test_a_gone_folder_above_one_keeps_its_fallback(self) -> None:
+        # The review's case: e's folder page is gone, e/s keeps its own, holding nothing render publishes, and e/s/u
+        # says published: false; the only row moves e/s/u/x out. The search for gone folders goes on past e/s/u and
+        # e/s, so e keeps its fallback, to t, with its notice, its old explorer page and its explorer rewrite; e/s/u
+        # gets none of these, and e/s, which e/s/u does not make a scope, no old explorer page.
+        rows = [{"page": f"{T}/e/s/u/x", "to": f"{T}/s/x", "article_id": af(10)}]
+        site, unkept = self.assembled(rows, (f"{T}/e/s",), [node_folder(f"{T}/e/s")], absent=(f"{T}/e",),
+                                      blueprint={f"{T}/e/s/u": self.UNPUBLISHED})
+        self.assertIsNone(unkept)
+        self.assertEqual(RedirectTests.moves(site), {f"{T}/e": T, f"{T}/e/s/u/x": f"{T}/s/x"})
+        self.assertEqual(self.link(site.files[f"roadmap/{T}/e/README.md"]), "../index.html")
+        self.assertEqual(sorted(path for path in site.files if path.startswith("dependencies/scopes/")),
+                         [f"dependencies/scopes/{T}/e.md"])
+        self.assertEqual(sorted(path for path in site.files if path.startswith("roadmap/")),
+                         [f"roadmap/{T}/e/README.md", f"roadmap/{T}/e/s/u/x.md"])
+
+    def test_a_route_a_row_says_is_kept_for_a_folder_left_out_since(self) -> None:
+        # z says published: false now. A folder row moved z/old to s, and a card's retirement names the card's folder
+        # z/c: each row recorded its folder's route when the folder was published, so each keeps it, with its notice,
+        # its old explorer page and its explorer rewrite. z itself, which no row speaks of, gets no fallback from them.
+        rows = [{"folder": f"{T}/z/old", "to": f"{T}/s", "article_id": af(1)},
+                {"card": af(5), "folder": f"{T}/z/c", "replaced_by": af(6)}]
+        site, unkept = self.assembled(rows, replacements={af(6): {"kind": "folder", "node": f"{T}/s"}},
+                                      blueprint={f"{T}/z": self.UNPUBLISHED})
+        self.assertIsNone(unkept)
+        self.assertEqual(RedirectTests.moves(site), {f"{T}/z/old": f"{T}/s", f"{T}/z/c": f"{T}/s"})
+        for folder in (f"{T}/z/old", f"{T}/z/c"):
+            self.assertEqual(self.link(site.files[f"roadmap/{folder}/README.md"]), "../../s/index.html")
+            self.assertIn(f"dependencies/scopes/{folder}.md", site.files)
+        self.assertNotIn(f"roadmap/{T}/z/README.md", site.files)
+        self.assertNotIn(f"dependencies/scopes/{T}/z.md", site.files)
+
+    def test_no_row_leads_into_a_folder_render_leaves_out(self) -> None:
+        # A move into u, which says published: false, and so is no part of render's index: the page row, the folder
+        # row (with a page row below u binding u to a fallback), and a card's retirement replaced by u's folder, each
+        # keep no moved address, as the build would; the same rows into a published u are kept.
+        unpublished = {f"{T}/u": self.UNPUBLISHED}
+        cases = {
+            "page": ([{"page": f"{T}/p/x", "to": f"{T}/u/y", "article_id": af(10)}], None,
+                     f"scripts/card-moves.jsonl: the page {T}/p/x leads to {T}/u/y, which is no published statement"),
+            "folder": ([{"folder": f"{T}/w", "to": f"{T}/u", "article_id": af(2)},
+                        {"page": f"{T}/u/m", "to": f"{T}/s/x", "article_id": af(10)}], None,
+                       f"scripts/card-moves.jsonl: the folder {T}/w leads to {T}/u, which is no published folder"),
+            "card": ([{"card": af(5), "folder": f"{T}/c", "replaced_by": af(6)}],
+                     {af(6): {"kind": "folder", "node": f"{T}/u"}},
+                     f"scripts/card-moves.jsonl: a retired card's replacements end at {af(6)}, whose folder {T}/u the "
+                     "site does not publish"),
+        }
+        for name, (rows, replacements, refusal) in cases.items():
+            with self.subTest(name):
+                site, unkept = self.assembled(rows, replacements=replacements, blueprint=unpublished)
+                self.assertEqual((unkept, site.addresses), (refusal, 0))
+                published = [node_folder(f"{T}/u"), leaf(f"{T}/u/y")]
+                site, unkept = self.assembled(rows, entries=published, replacements=replacements, sources=(f"{T}/u",))
+                self.assertIsNone(unkept)
+
+    def test_the_hook_reads_the_setting_as_autoform_does(self) -> None:
+        # In the frontmatter only, the first valid value, quoted or not, in any case; a comment, a value Autoform does
+        # not accept and anything below the frontmatter are no setting.
+        for text, setting in (("---\npublished: false\n---\n", "false"), ('---\npublished: "No"\n---\n', "no"),
+                              ("---\npublished: 'TRUE'\n---\n", "true"), ("---\n# published: false\n---\n", None),
+                              ("---\npublished: off\npublished: no\n---\n", "no"),
+                              ("---\npublished: false\n", None), ("# Title\n\npublished: false\n", None),
+                              ("---\ntitle: x\n---\npublished: false\n", None)):
+            with self.subTest(text=text):
+                self.assertEqual(card_pages.published_setting(text), setting)
 
     def test_the_same_folder_page_deleted_is_inferred_and_kept(self) -> None:
         # The shape of #10866: p's folder page is gone too, and p leads to its nearest published folder, t.
