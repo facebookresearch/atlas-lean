@@ -3,6 +3,8 @@
 - [Consecutive square-weighted constant of an odd power of two is at most two](weighted-consecutive-constant-square-set.md)
 - [Square-weighted constants of numbers with odd $2$-adic valuation](square-set-constants-odd-two-valuation.md)
 - [Four-term sequences without square-weighted zero-sum subsequences](no-square-weighted-subseq-four-term-patt.md)
+- [A prime divides both roots of a vanishing square-weighted pair](dvd-roots-of-square-pair-sum.md)
+- [Prime-power divisibility for two scaled square pairs](pow-dvd-roots-of-two-scaled-square-pairs.md)
 - [The square-weighted Davenport constant of an odd square is at least five](weighted-davenport-square-set-odd-square.md)
 - [Three unit-square cosets sum to every residue modulo an odd prime power](three-unit-square-cosets-cover.md)
 - [The square-weighted Davenport constant of an even power of an odd prime is at most five](weighted-davenport-square-set-odd-prime.md)

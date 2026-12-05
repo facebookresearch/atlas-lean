@@ -1,6 +1,6 @@
 # Weighted LD amplitude with two diverged references
 
-Let $M$ be a [drift model](../patterson-s-f-statistics/drift-model.md) on an s-finite measure $\mu$, and let $A, B, A', B', A'', B''$ and $u_A, u_B, u_{A'}, u_{B'}$ satisfy the hypotheses of [f4 equals f2 for references branching off the path](f4-eq-f2-of-branch.md). Then for all real $\alpha, r$ and natural numbers $n$, the [weighted LD integral](weighted-ld.md) with references $A', B'$ is
+Let $M$ be a [drift model](../f-statistics/patterson-s-f-statistics/drift-model.md) on an s-finite measure $\mu$, and let $A, B, A', B', A'', B''$ and $u_A, u_B, u_{A'}, u_{B'}$ satisfy the hypotheses of [f4 equals f2 for references branching off the path](f4-eq-f2-of-branch.md). Then for all real $\alpha, r$ and natural numbers $n$, the [weighted LD integral](weighted-ld.md) with references $A', B'$ is
 
 $$W = 2 \alpha (1 - \alpha) (1 - r)^n\, f_2(A'', B'')^2$$
 

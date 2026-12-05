@@ -22,6 +22,9 @@ import Mathlib.Tactic.Ring
 `MetaMathlibExt.repetend_digit_sub_eq` expresses the signed difference of two digits of
 `1 / n` in terms of the remainders before and after their long-division steps.
 
+If $p>3$ is prime and $i>0$, every element $a$ of multiplicative order six in
+$\mathbb{Z}/p^i\mathbb{Z}$ satisfies $a-a^2=1$.
+
 For a prime $p \equiv 1 \pmod 6$ and $i,j \in \mathbb{N}$, let $n = p^i$ and
 let $B < n$ have order $6p^j$ modulo $n$. When $d,e$ are natural numbers congruent to
 $2fp^j,fp^j$ modulo $6p^j$ for $f = \pm 1$, the difference of the two corresponding
@@ -73,7 +76,12 @@ public theorem repetend_digit_sub_eq (n b y m d e : ℕ) (hn : 0 < n) (hb : Nat.
   rw [Int.mul_sub]
   omega
 
-private theorem sub_sq_eq_one_of_orderOf_six {p i : ℕ} (hp : p.Prime) (hpgt : 3 < p)
+/-- **Quadratic identity for an element of order six modulo a prime power.** If $p$ is prime,
+$p>3$, $i>0$, and $a$ has order six in $\mathbb{Z}/p^i\mathbb{Z}$, then $a-a^2=1$.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, proof of Lemma 13 (p. 20). -/
+public theorem sub_sq_eq_one_of_orderOf_eq_six {p i : ℕ} (hp : p.Prime) (hpgt : 3 < p)
     (hi : 0 < i) {a : ZMod (p ^ i)} (ha : orderOf a = 6) : a - a ^ 2 = 1 := by
   let : NeZero (p ^ i) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let ρ := ZMod.castHom (dvd_pow_self p hi.ne') (ZMod p)
@@ -183,7 +191,7 @@ public theorem repetend_digit_sub_mem_zero_n (p i j B d e : ℕ) (f : ℤ) (hp :
     rw [pow_eq_pow_of_modEq hd' hperiod, show 2 * k * p ^ j = (k * p ^ j) * 2 by ring, pow_mul]
   have hrel : (B : ZMod n) ^ e = (B : ZMod n) ^ d + 1 := by
     rw [heD, hdD]
-    linear_combination sub_sq_eq_one_of_orderOf_six hp hpgt hi hA'
+    linear_combination sub_sq_eq_one_of_orderOf_eq_six hp hpgt hi hA'
   -- No wraparound is possible when adding one to the residue of B^d: B^e is a unit.
   have hmod := congrArg ZMod.val hrel
   rw [← Nat.cast_pow, ← Nat.cast_pow, ← Nat.cast_one, ← Nat.cast_add,
