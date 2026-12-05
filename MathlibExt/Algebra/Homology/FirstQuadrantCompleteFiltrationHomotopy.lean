@@ -167,7 +167,6 @@ theorem horizontalFilteredTotalHomotopyHom_ι (k n : ℕ)
   rw [ιTotal_verticalTotalHomotopy_hom_assoc h _ _ _ pq.val.property]
   rw [Linear.units_smul_comp, Category.assoc, ιTotal_totalToPartialTotal,
     dite_eq_left pq.property]
-  rfl
 
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For k,n,m∈ℕ with m≠n+1, the restricted signed homotopy
@@ -206,7 +205,6 @@ theorem horizontalFilteredTotalHomotopyHom_toTotal (k n m : ℕ) :
       rw [Linear.units_smul_comp, Category.assoc, L.partialTotalComponent_comp_partialTotalι]
       rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalι,
         ιTotal_verticalTotalHomotopy_hom]
-      rfl
     simpa only [pq] using hComponent
   · rw [horizontalFilteredTotalHomotopyHom_zero h k n m hnm,
       (verticalTotalHomotopy h).zero n m hnm]
@@ -501,8 +499,7 @@ instance partialTotalEIntFiltrationι_f_mono (i : EInt) (n : ℕ) :
       dsimp only [partialTotalEIntFiltrationι]
       erw [hid, CategoryTheory.Functor.map_id, htop, Category.id_comp]
     rw [hi, HomologicalComplex.id_f]
-    exact { right_cancellation := fun a b h => by
-      simpa only [Category.comp_id] using h }
+    exact ⟨fun a b h => by simpa only [Category.comp_id] using h⟩
 
 /-- Let C be preadditive with a zero object and finite coproducts, K,L bicomplexes of shape (down
 ℕ,down ℕ), f,g:K→L and h a homotopy from flip f to flip g. For i≤j in ℤ∪{⊥,⊤} and n,m∈ℕ, write
@@ -675,7 +672,8 @@ def mapHomotopyOfCompatible
           -(h₀.hom (n + 1) n) ≫ (inl uL).v n (n - 1) (by omega) ≫ a := by
         intro R a
         have hh := mapCompatibleHomotopyHom_inl uK uL h₀ h₁ n (n - 1)
-        simpa only [Category.assoc] using congrArg (fun z => z ≫ a) hh
+        have hIndex : n - 1 + 1 = n := by omega
+        simpa only [hIndex, Category.assoc] using congrArg (fun z => z ≫ a) hh
       simp only [Preadditive.comp_add]
       rw [hInlF, hInlG,
         inl_v_d_assoc uK (n + 1) n ((n + 1) + 1) (by omega) (by omega)]
