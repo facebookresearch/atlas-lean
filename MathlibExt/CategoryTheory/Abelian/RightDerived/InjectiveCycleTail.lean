@@ -42,8 +42,9 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 
 /-- Degree-zero cycles of the signed shift are the original degree-`b` cycles. -/
 def translatedCyclesIso (J : CochainComplex C ℤ) (b : ℤ) :
-    (J⟦b⟧).cycles 0 ≅ J.cycles b := by
-  simpa only [zero_add] using shiftCyclesIso J b 0
+    (J⟦b⟧).cycles 0 ≅ J.cycles b :=
+  cast (congrArg (fun r ↦ (J⟦b⟧).cycles 0 ≅ J.cycles r) (zero_add b))
+    (shiftCyclesIso J b 0)
 
 /-- Exactness above `b` transports to strictly positive degrees of the signed shift. -/
 lemma translated_exact_positive (J : CochainComplex C ℤ) (b : ℤ)
@@ -101,8 +102,10 @@ lemma injectiveResolutionOfExactAbove_ι_f_zero_comp (J : CochainComplex C ℤ)
       (J⟦b⟧).iCycles 0 ≫ 𝟙 (J.X (0 + b)) = J.iCycles (0 + b)
     exact (congrArg (fun a ↦ (shiftCyclesIso J b 0).inv ≫ a)
       (Category.comp_id ((J⟦b⟧).iCycles 0))).trans (shiftCyclesIso_inv_iCycles J b 0)
-  simpa only [translatedCyclesIso, shiftFunctorObjXIso, Category.assoc] using
-    htransport b (zero_add b)
+  change ((translatedCyclesIso J b).inv ≫ (J⟦b⟧).iCycles 0) ≫
+    (J.XIsoOfEq (zero_add b)).hom = J.iCycles b
+  exact (Category.assoc (translatedCyclesIso J b).inv (J⟦b⟧).iCycles 0
+    (J.XIsoOfEq (zero_add b)).hom).trans (htransport b (zero_add b))
 
 end CochainComplex
 

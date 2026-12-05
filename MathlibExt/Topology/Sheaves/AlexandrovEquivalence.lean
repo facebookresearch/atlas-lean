@@ -175,9 +175,14 @@ def isLimit_globalSectionsCone (F : TopCat.Sheaf C (TopCat.of X)) :
       exact hφ.trans
         (Functor.IsCoverDense.sheafHom_restrict_eq (G := B) (restrictCone s)).symm
     have ht := congr_app he (op ⊤)
-    have htop : m ≫ 𝟙 (F.obj.obj (op ⊤)) = (extend s).app (op ⊤) := by
-      simpa [φ, fromTop] using ht
-    exact (Category.comp_id m).symm.trans htop
+    have htop : (fromTop s.pt m).app (op ⊤) = m := by
+      change m ≫ F.obj.map (homOfLE (show (⊤ : Opens X) ≤ ⊤ from le_top)).op = m
+      have hid : (homOfLE (show (⊤ : Opens X) ≤ ⊤ from le_top)).op =
+          𝟙 (op (⊤ : Opens X)) := Subsingleton.elim _ _
+      exact (congrArg (fun a ↦ m ≫ F.obj.map a) hid).trans
+        ((congrArg (fun a ↦ m ≫ a) (F.obj.map_id (op (⊤ : Opens X)))).trans
+          (Category.comp_id m))
+    exact htop.symm.trans ht
 
 /-- The value of a sheaf on the whole space is the limit of its preorder diagram. -/
 def globalSectionsIsoLimit [HasLimitsOfShape X C] (F : TopCat.Sheaf C (TopCat.of X)) :
