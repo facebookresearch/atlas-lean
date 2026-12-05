@@ -222,6 +222,27 @@ private lemma hli_B (ψ S : PowerSeries ℂ)
       intro d _
       rw [smul_eq_mul]
 
+/-- Coefficient of a product `f * g`, when every coefficient of `g` up to `n` is a fixed finite
+linear combination `∑ d ∈ s, c d * coeff k (T d)`: the same combination holds for `f * g`. -/
+private lemma hli_coeff_mul_sum {f g : PowerSeries ℂ} {c : ℕ → ℂ} {T : ℕ → PowerSeries ℂ}
+    {s : Finset ℕ} {n : ℕ}
+    (h : ∀ k ≤ n, PowerSeries.coeff k g = ∑ d ∈ s, c d * PowerSeries.coeff k (T d)) :
+    PowerSeries.coeff n (f * g) = ∑ d ∈ s, c d * PowerSeries.coeff n (f * T d) := by
+  trans ∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
+    ∑ d ∈ s, c d * (PowerSeries.coeff p.1 f * PowerSeries.coeff p.2 (T d))
+  · rw [PowerSeries.coeff_mul]
+    apply Finset.sum_congr rfl
+    intro p hp
+    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
+    rw [h p.2 (by omega), Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro d _
+    ring
+  · rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro d _
+    rw [← Finset.mul_sum, ← PowerSeries.coeff_mul]
+
 -- double sum swap
 private lemma hli_BC (ψ S : PowerSeries ℂ)
     (hψ : PowerSeries.HasSubst ψ) (hψ0 : PowerSeries.constantCoeff ψ = 0)
@@ -229,25 +250,8 @@ private lemma hli_BC (ψ S : PowerSeries ℂ)
     PowerSeries.coeff bc (PowerSeries.subst ψ S * PowerSeries.derivative ψ)
       = ∑ d ∈ Finset.range (N + 1),
         PowerSeries.coeff d S * PowerSeries.coeff bc (ψ ^ d * PowerSeries.derivative ψ) := by
-  trans ∑ q ∈ Finset.HasAntidiagonal.antidiagonal bc,
-    ∑ d ∈ Finset.range (N + 1),
-      PowerSeries.coeff d S * (PowerSeries.coeff q.1 (ψ ^ d) * PowerSeries.coeff q.2
-          (PowerSeries.derivative ψ))
-  · rw [PowerSeries.coeff_mul]
-    apply Finset.sum_congr rfl
-    intro q hq
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hq
-    have hB := hli_B ψ S hψ hψ0 q.1 N (by omega)
-    rw [hB, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro d _
-    ring
-  · rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro d _
-    rw [← Finset.mul_sum]
-    congr 1
-    rw [← PowerSeries.coeff_mul]
+  rw [mul_comm, hli_coeff_mul_sum fun k hk => hli_B ψ S hψ hψ0 k N (by omega)]
+  simp only [mul_comm (PowerSeries.derivative ψ)]
 
 -- outer Fubini
 private lemma hli_M (ψ S : PowerSeries ℂ)
@@ -256,25 +260,8 @@ private lemma hli_M (ψ S : PowerSeries ℂ)
     PowerSeries.coeff N (A * (PowerSeries.subst ψ S * PowerSeries.derivative ψ))
       = ∑ d ∈ Finset.range (N + 1),
         PowerSeries.coeff d S * PowerSeries.coeff N (A * ψ ^ d * PowerSeries.derivative ψ) := by
-  trans ∑ p ∈ Finset.HasAntidiagonal.antidiagonal N,
-    ∑ d ∈ Finset.range (N + 1),
-      PowerSeries.coeff d S * (PowerSeries.coeff p.1 A * PowerSeries.coeff p.2
-          (ψ ^ d * PowerSeries.derivative ψ))
-  · rw [PowerSeries.coeff_mul]
-    apply Finset.sum_congr rfl
-    intro p hp
-    rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-    rw [hli_BC ψ S hψ hψ0 N p.2 (by omega), Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro d _
-    ring
-  · rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro d _
-    rw [← Finset.mul_sum]
-    congr 1
-    rw [show A * ψ ^ d * PowerSeries.derivative ψ = A * (ψ ^ d * PowerSeries.derivative ψ) from
-      mul_assoc _ _ _, ← PowerSeries.coeff_mul]
+  rw [hli_coeff_mul_sum fun k hk => hli_BC ψ S hψ hψ0 N k hk]
+  simp only [mul_assoc]
 
 -- level identity
 private lemma hli_level (g φ ψ Φ : PowerSeries ℂ)
