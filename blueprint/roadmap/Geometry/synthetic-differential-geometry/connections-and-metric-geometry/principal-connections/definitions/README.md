@@ -18,3 +18,5 @@
 - [Submersions of first monads](first-monad-submersion.md)
 - [The open-image principle for submersions](open-image-principle.md)
 - [The horizontal relation of a principal connection](principal-horizontal-relation.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).

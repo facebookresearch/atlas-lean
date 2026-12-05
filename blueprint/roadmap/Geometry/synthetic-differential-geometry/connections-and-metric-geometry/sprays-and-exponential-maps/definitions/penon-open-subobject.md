@@ -3,11 +3,13 @@
 Work internally in a topos.
 
 A subobject $U\subseteq X$ is Penon open if internally
-$$u\in U\ \Longrightarrow\ \forall v\in X,\ v\in U\lor\neg(v=u).$$
+
+$$
+u\in U\ \Longrightarrow\ \forall v\in X,\ v\in U\lor\neg(v=u).
+$$
+
 The negation is logical negation in the topos, not decidable inequality or
 an ordered-ring comparison. No ring, KL or manifold hypothesis is required.
-
-All laws and assertions are uniform in generalized elements and parameters.
 
 ## Depends on
 

@@ -8,3 +8,5 @@
 - [Time-one exponentials satisfy the homogeneous-flow formula](time-one-exponential-homogeneity.md)
 - [Double-negation infinitesimals give short vectors in the time-one domain](short-vectors-in-time-one-domain.md)
 - [A time-one exponential evaluates defined short vectors](time-one-exponential-on-short-vectors.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).

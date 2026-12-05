@@ -8,13 +8,11 @@ Penon openness at $(1,0_M(p_Mt))$ and double-negation equality of
 $(1,dt)$ with that point exclude the negative branch of the open disjunction.
 The extra logical premise is not deduced from KL or microlinearity.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [The time-one exponential of a supplied local flow](../definitions/time-one-exponential.md) — `af_588579560b364c692e33248d`
-- [Penon-open subobjects](../definitions/penon-open-subobject.md) — `af_ba867ba14ef3f188abd7e2fe`
-- [The object D of first-order infinitesimals](../../../kock-lawvere-axiom/the-kock-lawvere-axiom/first-order-infinitesimals.md) — `af_b38d74dccb6e5a8d6b475f62`
+- [The time-one exponential of a supplied local flow](../definitions/time-one-exponential.md)
+- [Penon-open subobjects](../definitions/penon-open-subobject.md)
+- [The object D of first-order infinitesimals](../../../kock-lawvere-axiom/the-kock-lawvere-axiom/first-order-infinitesimals.md)
 
 ## Proof depends on
 

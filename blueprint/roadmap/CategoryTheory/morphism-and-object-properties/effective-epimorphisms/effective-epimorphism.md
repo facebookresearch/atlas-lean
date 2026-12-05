@@ -1,14 +1,12 @@
 # Effective epimorphisms
 
 For a category $\mathcal C$ and $f:Y\to X$, `EffectiveEpi f` means there
-is effective-descent data: for every $e:Y\to W$ that coequalizes every
+is `EffectiveEpiStruct f` data: for every $e:Y\to W$ that coequalizes every
 pair $g_1,g_2:Z\to Y$ coequalized by $f$, the data assign $d:X\to W$
 with $d\circ f=e$, and every such factorization equals $d$.
 Equivalently the class contains a nonempty `EffectiveEpiStruct f` with
 its `desc`, `fac` and `uniq` fields. No finite-limit assumption is imposed
 in this definition.
-
-All laws and assertions are uniform in generalized elements and parameters.
 
 ## Sources
 

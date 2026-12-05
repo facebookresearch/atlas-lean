@@ -3,16 +3,18 @@
 Work in a ringed topos.
 
 If $(a,t)\in U$ and $at\in D_S$, then
-$$\exp_S(at)=p_M\phi(a,t).$$
+
+$$
+\exp_S(at)=p_M\phi(a,t).
+$$
+
 Both domain conditions are retained. The homogeneous-flow law gives
 $\phi(1,at)=a\phi(a,t)$ and scalar reparametrization preserves its basepoint.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [The time-one exponential of a supplied local flow](../definitions/time-one-exponential.md) — `af_588579560b364c692e33248d`
-- [Local flows of Lawvere sprays](../definitions/local-lawvere-flow.md) — `af_699efb6a6cc065884c75ab72`
+- [The time-one exponential of a supplied local flow](../definitions/time-one-exponential.md)
+- [Local flows of Lawvere sprays](../definitions/local-lawvere-flow.md)
 
 ## Proof depends on
 

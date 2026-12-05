@@ -4,17 +4,19 @@ Work in a ringed topos.
 
 An object $M$ has the local exponential existence property when **every**
 Lawvere spray $S$ admits a local flow $(U,\phi)$ for which
-$$(1,0_M(x))\in U\qquad(x\in M).$$
+
+$$
+(1,0_M(x))\in U\qquad(x\in M).
+$$
+
 This quantifies over all sprays and parameters, not just a chosen supplied flow.
 It is an additional local-integration property, not a consequence asserted here
 of microlinearity or scalar integration.
 
-All laws and assertions are uniform in generalized elements and parameters.
-
 ## Depends on
 
-- [Local flows of Lawvere sprays](local-lawvere-flow.md) — `af_699efb6a6cc065884c75ab72`
-- [Lawvere sprays](lawvere-spray.md) — `af_9be427980888e9398091f2cc`
+- [Local flows of Lawvere sprays](local-lawvere-flow.md)
+- [Lawvere sprays](lawvere-spray.md)
 
 ## Proof depends on
 
