@@ -25,12 +25,13 @@ exists. Here we prove attainment:
 1. **Compact finite-dimensional maximum on `S` (`exists_isGreatest_supportRevenue`).** On `↥S`,
    incentive-compatible, individually rational tuples `(alloc, pay)` over item marginals in
    `[0, 1]` (`additiveValue`) with nonnegative payments bounded by `bundleValue` form a nonempty
-   closed subset of a compact finite-dimensional box, so continuous linear expected revenue attains
-   its maximum there; shifting any tuple with negative minimum payment up by `-min pay` preserves
-   incentive compatibility and individual rationality on `S` while weakly raising revenue, so the
-   same maximum holds over arbitrary signed transfers on `S`. (Global zero-extension of an
-   arbitrary on-`S` tuple need not be incentive compatible off `S`, so the support-restricted
-   program is distinct from `MeasurableSellingMechanism`.)
+   closed subset of the compact coordinate box, so the continuous linear `w`-weighted sum of
+   payments (`supportRevenue`, which equals expected revenue when the weights on `S` sum to `1`)
+   attains its maximum on that feasible subset; shifting any tuple with negative minimum payment up
+   by `-min pay` preserves incentive compatibility and individual rationality on `S` while weakly
+   raising `supportRevenue`, so the same maximum holds over all signed transfers on `S`. (Global
+   zero-extension of an arbitrary on-`S` tuple need not be incentive compatible off `S`, so the
+   support-restricted program is distinct from `MeasurableSellingMechanism`.)
 2. **Strictly-paid menu attainment and full-domain composition (`exists_optimal_menu_card_le`,
    `exists_optimal_menu_of_ae_mem`, `exists_optimal_menu_finiteSupport`).** Realizing the finite
    maximizer's nonnegative entries as a seller-favored menu and filtering to strictly positive-price
@@ -147,7 +148,8 @@ marginals in `[0, 1]` (`additiveValue`), allowing signed real transfers `pay : �
   (∀ x y : ↥S, additiveValue x.1 (alloc y) - pay y ≤ additiveValue x.1 (alloc x) - pay x) ∧
     (∀ x : ↥S, 0 ≤ additiveValue x.1 (alloc x) - pay x)
 
-/-- Expected seller revenue of a support tuple `(alloc, pay)` under weights `w` on `S`. -/
+/-- The `w`-weighted sum of payments `∑ x : ↥S, (w x.1 : ℝ) * pay x` of a support tuple on `S`;
+this equals expected seller revenue when the weights on `S` sum to `1`. -/
 @[expose] noncomputable def supportRevenue (S : Finset (Valuation ι)) (w : Valuation ι → ℝ≥0)
     (pay : ↥S → ℝ) : ℝ := by
   classical
@@ -205,10 +207,9 @@ private theorem exists_nonneg_ge_of_isSupportICIR {S : Finset (Valuation ι)}
         linarith [_hlt]
   · exact ⟨pay, h, fun x => (hne ⟨x⟩).elim, fun x => (hne ⟨x⟩).elim⟩
 
-/-- **Compact finite-dimensional attainment on `S` (Proposition F.1, part (i)).** Continuous linear
-`supportRevenue` attains its maximum on the nonempty compact `IsSupportICIR` box with payments in
-`[0, bundleValue]`, and by `exists_nonneg_ge_of_isSupportICIR` that maximum dominates all signed
-`IsSupportICIR` tuples on `S`. -/
+/-- **Support-tuple maximum on `S`.** For any finite carrier `S` and nonnegative weights `w`, some
+`IsSupportICIR` tuple `(alloc, pay)` on `S` with nonnegative payments (`∀ x : ↥S, 0 ≤ pay x`)
+maximizes the weighted sum `supportRevenue S w` over all signed `IsSupportICIR` tuples on `S`. -/
 theorem exists_isGreatest_supportRevenue (S : Finset (Valuation ι)) (w : Valuation ι → ℝ≥0) :
     ∃ (alloc : ↥S → ι → Set.Icc (0 : ℝ) 1) (pay : ↥S → ℝ),
       IsSupportICIR S alloc pay ∧
@@ -397,7 +398,7 @@ theorem paidChosenOffers_price_pos {M : Menu ι} {S : Finset (Valuation ι)} {e 
   exact (Finset.mem_filter.mp he).2.1
 
 /-- Any realized menu whose offer set is `paidChosenOffers M S` charges every `v ∈ S` at least as
-much as `M`, hence earns at least `M.revenue (finiteSupportLaw S w)`. -/
+much as `M`. -/
 theorem price_le_of_offers_eq_paidChosenOffers {M N : Menu ι} {S : Finset (Valuation ι)}
     (hN : N.offers = paidChosenOffers M S) {v : Valuation ι} (hv : v ∈ S) :
     price (M.select v) ≤ price (N.select v) := by
@@ -427,6 +428,8 @@ theorem price_le_of_offers_eq_paidChosenOffers {M N : Menu ι} {S : Finset (Valu
     rw [hz]
     exact zero_le
 
+/-- Any realized menu whose offer set is `paidChosenOffers M S` has `Menu.revenue` under
+`finiteSupportLaw S w` at least that of `M`. -/
 theorem revenue_le_of_offers_eq_paidChosenOffers {M N : Menu ι} {S : Finset (Valuation ι)}
     (w : Valuation ι → ℝ≥0) (hN : N.offers = paidChosenOffers M S) :
     M.revenue (finiteSupportLaw S w) ≤ N.revenue (finiteSupportLaw S w) := by
@@ -434,8 +437,7 @@ theorem revenue_le_of_offers_eq_paidChosenOffers {M N : Menu ι} {S : Finset (Va
   exact Finset.sum_le_sum fun v hv =>
     mul_le_mul_right (price_le_of_offers_eq_paidChosenOffers hN hv) _
 
-/-- Retain all non-outside offers selected by at least one type in `S` (the literal offer set
-`M'` of Frontier Proposition F.1). -/
+/-- Retain all non-outside offers selected by at least one type in `S`. -/
 @[expose] noncomputable def chosenOffers (M : Menu ι) (S : Finset (Valuation ι)) :
     Finset (Offer ι) := by
   classical
@@ -459,9 +461,8 @@ theorem outsideOffer_notMem_chosenOffers (M : Menu ι) (S : Finset (Valuation ι
   intro he
   exact (Finset.mem_filter.mp he).2.1 rfl
 
-/-- Restricting any menu `M` to `chosenOffers M S` preserves both the chosen utility and the
-chosen price of every `v ∈ S` under **every** realized menu `M'` with `M'.offers = chosenOffers M S`
-(because `M` already broke ties by highest price on the superset `M.offers`). -/
+/-- Every realized menu `M'` whose offer set is `chosenOffers M S` gives every `v ∈ S` the same
+chosen utility and chosen price as `M`. -/
 theorem utility_and_price_eq_of_offers_eq_chosenOffers {M M' : Menu ι}
     {S : Finset (Valuation ι)} (hM' : M'.offers = chosenOffers M S)
     {v : Valuation ι} (hv : v ∈ S) :
@@ -510,6 +511,8 @@ theorem utility_and_price_eq_of_offers_eq_chosenOffers {M M' : Menu ι}
       ((hm_choice.2 c hc_av).2 hu_eq.symm)
   exact ⟨hu_eq.trans hc_u, hp_eq.trans hc_p⟩
 
+/-- Every realized menu `M'` whose offer set is `chosenOffers M S` has the same `Menu.revenue`
+under `finiteSupportLaw S w` as `M`. -/
 theorem revenue_eq_of_offers_eq_chosenOffers {M M' : Menu ι} {S : Finset (Valuation ι)}
     (w : Valuation ι → ℝ≥0) (hM' : M'.offers = chosenOffers M S) :
     M'.revenue (finiteSupportLaw S w) = M.revenue (finiteSupportLaw S w) := by
@@ -518,10 +521,11 @@ theorem revenue_eq_of_offers_eq_chosenOffers {M M' : Menu ι} {S : Finset (Valua
   exact Finset.sum_congr rfl fun v hv => by
     rw [(utility_and_price_eq_of_offers_eq_chosenOffers hM' hv).2]
 
-/-- **Optimal menu attainment on `finiteSupportLaw S w` (general weights).** There exists a
-realized menu `M⋆` of at most `S.card` offers, every one with strictly positive price, attaining
-the maximum revenue over all realized menus of any size and over all on-`S` `IsSupportICIR` tuples.
--/
+/-- **Optimal menu attainment on `finiteSupportLaw S w` (general nonnegative weights).** There
+exists a realized menu `M⋆` with at most `S.card` offers, every one of strictly positive price,
+that maximizes `Menu.revenue (finiteSupportLaw S w)` over all realized menus (matching
+`menuRevenue (finiteSupportLaw S w) m` for every `m ≥ S.card`) and whose payment rule maximizes
+the weighted sum `supportRevenue S w` over all signed `IsSupportICIR` tuples on `S`. -/
 theorem exists_optimal_menu_card_le (S : Finset (Valuation ι)) (w : Valuation ι → ℝ≥0) :
     ∃ Mstar : Menu ι,
       Mstar.offers.card ≤ S.card ∧
@@ -579,9 +583,10 @@ theorem exists_optimal_menu_card_le (S : Finset (Valuation ι)) (w : Valuation �
   · rw [hrev_eq]; exact hgreat0
 
 /-- **Optimal menu and full-domain selling-mechanism attainment for any finite measure concentrated
-on `S`.** Combining `exists_optimal_menu_card_le` with `FiniteSupportMenuRevenue` produces a single
-menu `M⋆` of at most `S.card` strictly paid offers that simultaneously attains `IsGreatest` of
-`Menu.revenue μ` over all finite menus and `IsGreatest` of both `positiveRevenue μ` and signed
+on `S`.** For any finite measure `μ` with `∀ᵐ v ∂μ, v ∈ S`, there exists a realized menu `M⋆` with
+at most `S.card` offers, every one of strictly positive price, that maximizes `Menu.revenue μ` over
+all realized menus (matching `menuRevenue μ m` for every `m ≥ S.card`) and whose induced direct
+rule `M⋆.toMeasurableSellingMechanism` maximizes both `positiveRevenue μ` and signed
 `expectedRevenue μ` over all full-domain `MeasurableSellingMechanism (additiveValue)` (including
 mechanisms with subsidies). -/
 theorem exists_optimal_menu_of_ae_mem (μ : Measure (Valuation ι)) [IsFiniteMeasure μ]
@@ -625,15 +630,15 @@ theorem exists_optimal_menu_of_ae_mem (μ : Measure (Valuation ι)) [IsFiniteMea
     exact le_iSup (fun N : MeasurableSellingMechanism (additiveValue (ι := ι)) =>
       N.expectedRevenue μ) N
 
-/-- **Frontier Proposition F.1 (finite-support optimal menu attainment and restriction).**
-For a finite nonempty carrier `S` with strictly positive weights `w` summing to `1` (`μ :=
-finiteSupportLaw S w`), `μ` is a probability measure assigning positive mass to every atom of `S`,
-there exists an optimal menu `M⋆` with at most `S.card` strictly paid entries attaining the
-maximum revenue against all finite menus, all on-`S` `IsSupportICIR` tuples, and all full-domain
-`MeasurableSellingMechanism` rules (including signed transfers), and for **every** optimal menu
-`M`, restricting to its `S`-chosen non-outside offers (`chosenOffers M S`) yields a menu of at
-most `S.card` non-outside entries that preserves utilities on `S` and attains the same optimal
-revenue. -/
+/-- **Optimal menu attainment and chosen-offer restriction on a positive finite support.**
+For a finite carrier `S` with strictly positive weights `w` on `S` summing to `1` (`μ :=
+finiteSupportLaw S w`), `S` is nonempty, `μ` is a probability measure assigning positive mass to
+every atom of `S`, there exists an optimal menu `M⋆` with at most `S.card` strictly paid entries
+attaining the maximum expected revenue against all finite menus, all signed `IsSupportICIR` tuples
+on `S`, and all full-domain `MeasurableSellingMechanism (additiveValue)` rules (including signed
+transfers), and for **every** optimal menu `M`, restricting to its `S`-chosen non-outside offers
+(`chosenOffers M S`) yields a menu of at most `S.card` non-outside entries that preserves utilities
+on `S` and attains the same optimal expected revenue. -/
 theorem exists_optimal_menu_finiteSupport {S : Finset (Valuation ι)}
     {w : Valuation ι → ℝ≥0} (hw_pos : ∀ v ∈ S, 0 < w v) (hw1 : ∑ v ∈ S, w v = 1) :
     let μ := finiteSupportLaw S w

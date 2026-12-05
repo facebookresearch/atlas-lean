@@ -22,9 +22,11 @@ Tests focus on the results not covered by `FiniteSupportMenuRevenue`:
    and full-domain `MeasurableSellingMechanism` rules while `menuRevenue 1 = 1 < 3/2`.
 2. Breaking buyer indifference toward opt-out (`none`) instead of seller-favorably (`IsChoice`)
    drops revenue from `1` to `0`.
-3. A zero-price positive-allocation offer `⟨![1, 0], _, 0⟩ ≠ outsideOffer` selected at `(0, 0)` on
-   `{(0, 0), (0, 1)}` separates `paidChosenOffers` from `chosenOffers` and exercises all five
-   conjuncts of `exists_optimal_menu_finiteSupport`.
+3. On `{(0, 0), (0, 1)}`, an optimal menu selecting the zero-price positive-allocation offer
+   `⟨![1, 0], _, 0⟩ ≠ outsideOffer` at `(0, 0)` separates `paidChosenOffers` from `chosenOffers`:
+   in `exists_optimal_menu_finiteSupport`, the fourth conjunct's strictly paid optimizer `M⋆` must
+   opt out (`none`) at `(0, 0)` and exclude `freeGood0`, whereas the fifth conjunct's `chosenOffers`
+   restriction `M'` retains `freeGood0` (`M⋆.offers ≠ M'.offers`) while preserving revenue `1/2`.
 4. `exists_optimal_menu_of_ae_mem` attains `2H/(H + 1)` simultaneously over `Menu (Fin 2)` and
    full-domain `MeasurableSellingMechanism (additiveValue)` on `twoAxisLaw H` for every `H ≥ 1`.
 -/
@@ -301,6 +303,95 @@ example :
     simp
   exact ⟨Mstar, hcard, hpos, hout, hrev⟩
 
+/-- `exists_isGreatest_supportRevenue` maximizes the `w`-weighted sum directly, and for unnormalized
+weight `w = const 2` on `{v10}` the maximum weighted sum is `2` (twice the payment `1`).
+-/
+example :
+    (∃ qOpt pOpt, IsSupportICIR twoTypes qOpt pOpt ∧ (∀ x : ↥twoTypes, 0 ≤ pOpt x) ∧
+      supportRevenue twoTypes halfWeight pOpt = 3 / 2) ∧
+    (∃ q2 p2, IsSupportICIR ({v10} : Finset (Valuation (Fin 2))) q2 p2 ∧
+      (∀ x : ↥({v10} : Finset (Valuation (Fin 2))), 0 ≤ p2 x) ∧
+      IsGreatest {R : ℝ | ∃ q p, IsSupportICIR ({v10} : Finset (Valuation (Fin 2))) q p ∧
+        R = supportRevenue ({v10} : Finset (Valuation (Fin 2))) (fun _ => 2) p} 2 ∧
+      supportRevenue ({v10} : Finset (Valuation (Fin 2))) (fun _ => 2) p2 = 2) := by
+  classical
+  refine ⟨?_, ?_⟩
+  · obtain ⟨qOpt, pOpt, hicir, hnn, hgreat⟩ := exists_isGreatest_supportRevenue twoTypes halfWeight
+    let qFull : ↥twoTypes → Fin 2 → Set.Icc (0 : ℝ) 1 :=
+      fun x => if x.1 = v11 then allocBoth else allocGood0
+    let pFull : ↥twoTypes → ℝ := fun x => if x.1 = v11 then 2 else 1
+    have hFull : IsSupportICIR twoTypes qFull pFull := by
+      refine ⟨?_, ?_⟩
+      · intro ⟨v, hv⟩ ⟨u, hu⟩
+        rcases Finset.mem_insert.mp hv with rfl | hv'
+        · rcases Finset.mem_insert.mp hu with rfl | hu'
+          · simp [qFull, pFull]
+          · rcases Finset.mem_singleton.mp hu' with rfl
+            simp only [qFull, pFull, v10_ne_v11, ↓reduceIte, additiveValue, allocGood0, allocBoth,
+              unit0, unit1, Fin.sum_univ_two]; norm_num [v10]
+        · rcases Finset.mem_singleton.mp hv' with rfl
+          rcases Finset.mem_insert.mp hu with rfl | hu'
+          · simp only [qFull, pFull, v10_ne_v11, ↓reduceIte, additiveValue, allocGood0, allocBoth,
+              unit0, unit1, Fin.sum_univ_two]; norm_num [v11]
+          · rcases Finset.mem_singleton.mp hu' with rfl; simp [qFull, pFull]
+      · intro ⟨v, hv⟩
+        rcases Finset.mem_insert.mp hv with rfl | hv'
+        · simp only [qFull, pFull, v10_ne_v11, ↓reduceIte, additiveValue, allocGood0, unit0,
+            unit1, Fin.sum_univ_two]; norm_num [v10]
+        · rcases Finset.mem_singleton.mp hv' with rfl
+          simp only [qFull, pFull, ↓reduceIte, additiveValue, allocBoth, unit1, Fin.sum_univ_two]
+          norm_num [v11]
+    have hFull_rev : supportRevenue twoTypes halfWeight pFull = 3 / 2 := by
+      unfold supportRevenue
+      rw [← Finset.attach_eq_univ,
+        Finset.sum_attach twoTypes (fun v => (halfWeight v : ℝ) *
+          (if v = v11 then (2 : ℝ) else 1)),
+        twoTypes, Finset.sum_pair v10_ne_v11]
+      norm_num [halfWeight, v10_ne_v11]
+    have hlb : 3 / 2 ≤ supportRevenue twoTypes halfWeight pOpt :=
+      hFull_rev ▸ hgreat.2 ⟨qFull, pFull, hFull, rfl⟩
+    have hub : supportRevenue twoTypes halfWeight pOpt ≤ 3 / 2 := by
+      unfold supportRevenue
+      have hle : ∑ x : ↥twoTypes, (halfWeight x.1 : ℝ) * pOpt x ≤
+          ∑ x : ↥twoTypes, (halfWeight x.1 : ℝ) * (bundleValue x.1 : ℝ) :=
+        Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left
+          (payment_le_bundleValue_of_isSupportICIR hicir x) (NNReal.coe_nonneg _)
+      have hbv : ∑ x : ↥twoTypes, (halfWeight x.1 : ℝ) * (bundleValue x.1 : ℝ) = 3 / 2 := by
+        rw [← Finset.attach_eq_univ,
+          Finset.sum_attach twoTypes (fun v => (halfWeight v : ℝ) * (bundleValue v : ℝ)),
+          twoTypes, Finset.sum_pair v10_ne_v11]
+        norm_num [halfWeight, bundleValue, v10, v11, Fin.sum_univ_two]
+      linarith
+    exact ⟨qOpt, pOpt, hicir, hnn, le_antisymm hub hlb⟩
+  · let S1 : Finset (Valuation (Fin 2)) := {v10}
+    obtain ⟨q2, p2, hicir2, hnn2, hgreat2⟩ :=
+      exists_isGreatest_supportRevenue S1 (fun _ => 2)
+    let qW : ↥S1 → Fin 2 → Set.Icc (0 : ℝ) 1 := fun _ => allocGood0
+    let pW : ↥S1 → ℝ := fun _ => 1
+    have hW : IsSupportICIR S1 qW pW := by
+      refine ⟨fun _ _ => le_rfl, fun ⟨v, hv⟩ => ?_⟩
+      rcases Finset.mem_singleton.mp hv with rfl
+      simp [additiveValue, qW, pW, allocGood0, unit0, unit1, v10, Fin.sum_univ_two]
+    have hW_rev : supportRevenue S1 (fun _ => 2) pW = 2 := by
+      unfold supportRevenue
+      rw [← Finset.attach_eq_univ]
+      simp [S1, pW]
+    have hlb2 : 2 ≤ supportRevenue S1 (fun _ => 2) p2 :=
+      hW_rev ▸ hgreat2.2 ⟨qW, pW, hW, rfl⟩
+    have hub2 : supportRevenue S1 (fun _ => 2) p2 ≤ 2 := by
+      unfold supportRevenue
+      have hle : ∑ x : ↥S1, ((2 : ℝ≥0) : ℝ) * p2 x ≤
+          ∑ x : ↥S1, ((2 : ℝ≥0) : ℝ) * (bundleValue x.1 : ℝ) :=
+        Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left
+          (payment_le_bundleValue_of_isSupportICIR hicir2 x) (by positivity)
+      have hbv : ∑ x : ↥S1, ((2 : ℝ≥0) : ℝ) * (bundleValue x.1 : ℝ) = 2 := by
+        rw [← Finset.attach_eq_univ,
+          Finset.sum_attach S1 (fun v => ((2 : ℝ≥0) : ℝ) * (bundleValue v : ℝ))]
+        simp [S1, bundleValue, v10, Fin.sum_univ_two]
+      linarith
+    have heq2 : supportRevenue S1 (fun _ => 2) p2 = 2 := le_antisymm hub2 hlb2
+    exact ⟨q2, p2, hicir2, hnn2, heq2 ▸ hgreat2, heq2⟩
+
 /-! ### 2. Buyer-favorable tie-breaking loses revenue (`0 < 1`) -/
 
 private def offerGood0 : Offer (Fin 2) where
@@ -351,7 +442,7 @@ example :
       hsel v11 (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))]
     norm_num [halfWeight, price, offerGood0, ← ENNReal.coe_one]
 
-/-! ### 3. Zero-price non-outside offer: `paidChosenOffers ≠ chosenOffers` and all F.1 conjuncts -/
+/-! ### 3. Strictly paid optimizer vs free non-outside `chosenOffers` optimizer -/
 
 private def w00 : Valuation (Fin 2) := ![0, 0]
 private def w01 : Valuation (Fin 2) := ![0, 1]
@@ -389,17 +480,26 @@ private theorem freeGood0_ne_outsideOffer : freeGood0 ≠ outsideOffer := by
   have ha := congrFun (congrArg Offer.allocation h) 0
   norm_num [freeGood0, outsideOffer] at ha
 
-/-- On `{(0, 0), (0, 1)}`, an optimal menu `M` selecting `freeGood0` (`price = 0`, `≠ outsideOffer`)
-at `(0, 0)` and `good1At1` at `(0, 1)` satisfies `paidChosenOffers M zeroCarrier ≠ chosenOffers M
-zeroCarrier` and `¬ ∀ e ∈ chosenOffers M zeroCarrier, 0 < e.price`; all five conjuncts of
-`exists_optimal_menu_finiteSupport` hold and certify `M'.revenue = ENNReal.ofReal (1 / 2)` directly
+/-- On `{(0, 0), (0, 1)}`, `exists_optimal_menu_finiteSupport` simultaneously yields:
+(i) a strictly paid optimizer `M⋆` (fourth conjunct) that must opt out at `(0, 0)` (`M⋆.select w00 =
+none`) and exclude `freeGood0`, attaining `1/2`, and
+(ii) for an optimal menu `M` selecting `freeGood0` (`price = 0`, `≠ outsideOffer`) at `(0, 0)` and
+`good1At1` at `(0, 1)` (`paidChosenOffers M zeroCarrier ≠ chosenOffers M zeroCarrier`), a
+`chosenOffers` restriction `M'` (fifth conjunct) that retains `freeGood0` (`M⋆.offers ≠ M'.offers`),
+preserves utilities on `zeroCarrier`, and certifies `M'.revenue = ENNReal.ofReal (1 / 2)` directly
 from `M'.revenue = M.revenue`. -/
 example :
     let μ := finiteSupportLaw zeroCarrier zeroWeight
     zeroCarrier.Nonempty ∧
     IsProbabilityMeasure μ ∧
     (∀ v ∈ zeroCarrier, 0 < μ {v}) ∧
-    ∃ (M M' : Menu (Fin 2)),
+    ∃ (Mstar M M' : Menu (Fin 2)),
+      Mstar.offers.card ≤ zeroCarrier.card ∧
+      (∀ e ∈ Mstar.offers, 0 < e.price) ∧
+      Mstar.select w00 = none ∧
+      freeGood0 ∉ Mstar.offers ∧
+      Mstar.revenue μ = ENNReal.ofReal (1 / 2) ∧
+      Mstar.offers ≠ M'.offers ∧
       (∀ N : Menu (Fin 2), N.revenue μ ≤ M.revenue μ) ∧
       paidChosenOffers M zeroCarrier ≠ chosenOffers M zeroCarrier ∧
       ¬ (∀ e ∈ chosenOffers M zeroCarrier, 0 < e.price) ∧
@@ -411,7 +511,7 @@ example :
       (∀ N : Menu (Fin 2), N.revenue μ ≤ M'.revenue μ) := by
   classical
   intro μ
-  obtain ⟨hne, hprob, hpos_atom, _, hrest⟩ :=
+  obtain ⟨hne, hprob, hpos_atom, ⟨Mstar, hMs_card, hMs_pos, hMs_great, _, _, _⟩, hrest⟩ :=
     exists_optimal_menu_finiteSupport zeroWeight_pos zeroWeight_sum
   obtain ⟨B, hB⟩ := exists_menu_with_offers ({freeGood0, good1At1} : Finset (Offer (Fin 2)))
   have hmeas00 : MeasurableSet ({w00} : Set (Valuation (Fin 2))) := MeasurableSet.singleton w00
@@ -514,8 +614,33 @@ example :
     have hp := hall freeGood0 hmem_chosen
     norm_num [freeGood0] at hp
   obtain ⟨M', hM'_off, hM'_card, hM'_out, hM'_util, hM'_rev_eq, hM'_opt⟩ := hrest M hM_opt
-  exact ⟨hne, hprob, hpos_atom, M, M', hM_opt, hne_sets, hnot_all_pos, hM'_off, hM'_card,
-    hM'_out, hM'_util, hM'_rev_eq.trans hM_rev, hM'_opt⟩
+  have hMs_sel00 : Mstar.select w00 = none := by
+    cases hs : Mstar.select w00 with
+    | none => rfl
+    | some e =>
+      exfalso
+      have he_mem : e ∈ Mstar.offers := by
+        have hm := (Mstar.isChoice w00).1
+        rwa [hs] at hm
+      have hp_pos : 0 < e.price := hMs_pos e he_mem
+      have hc := Mstar.isChoice w00
+      rw [hs] at hc
+      have hp_le := price_le_bundleValue_of_isChoice hc
+      have hbw00 : bundleValue w00 = 0 := by simp [bundleValue, w00, Fin.sum_univ_two]
+      rw [hbw00] at hp_le
+      exact (not_lt_of_ge hp_le) hp_pos
+  have hMs_no_free : freeGood0 ∉ Mstar.offers := by
+    intro hm
+    have hp := hMs_pos freeGood0 hm
+    norm_num [freeGood0] at hp
+  have hMs_rev : Mstar.revenue μ = ENNReal.ofReal (1 / 2) :=
+    (le_antisymm (hM_opt Mstar) (hMs_great.2 ⟨M, rfl⟩)).trans hM_rev
+  have hMs_ne_M' : Mstar.offers ≠ M'.offers := by
+    intro heq
+    exact hMs_no_free (heq.symm ▸ hM'_off.symm ▸ hmem_chosen)
+  exact ⟨hne, hprob, hpos_atom, Mstar, M, M', hMs_card, hMs_pos, hMs_sel00, hMs_no_free,
+    hMs_rev, hMs_ne_M', hM_opt, hne_sets, hnot_all_pos, hM'_off, hM'_card, hM'_out,
+    hM'_util, hM'_rev_eq.trans hM_rev, hM'_opt⟩
 
 /-! ### 4. Simultaneous `Menu` and `MeasurableSellingMechanism` attainment on `twoAxisLaw H` -/
 
