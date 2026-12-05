@@ -90,8 +90,17 @@ private def natLabel (i : Bool) : ℕ := if i then 1 else 0
 example : looped.score one (fun i => if natLabel i = 1 then 7 else natLabel i) =
     looped.score one natLabel := by
   have he : fiber natLabel 7 = ∅ := by
-    ext i
-    cases i <;> norm_num [fiber, natLabel]
+    apply Finset.ext
+    intro i
+    constructor
+    · intro hi
+      change i ∈ Finset.univ.filter (fun b : Bool => natLabel b = 7) at hi
+      have hl : natLabel i = 7 := (Finset.mem_filter.mp hi).2
+      cases i with
+      | false => exact ((by decide : (0 : ℕ) ≠ 7) hl).elim
+      | true => exact ((by decide : (1 : ℕ) ≠ 7) hl).elim
+    · intro hi
+      simp at hi
   exact looped.score_merge_zero_volume one natLabel 7 1 (by decide) (by simp [Network.volume, he])
 
 private def isolated : Network Bool where
