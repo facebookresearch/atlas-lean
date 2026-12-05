@@ -105,7 +105,11 @@ theorem jointLaw_spec (hN : 2 ≤ N) (hD : 2 ≤ D) (β : ℝ) (c : Fin D → �
         l1 z.1.val z.2.val = (if 3 ≤ D then 2 else 4) / (N : ℝ) := by
   constructor
   · unfold jointLaw empiricalLaw
-    rw [PMF.map_comp]
+    have hfst : Prod.fst ∘ (fun T : Tree N D => (observation T hN, corrected T hN hD)) =
+        (fun T => observation T hN) := by
+      funext T
+      rfl
+    rw [PMF.map_comp, hfst]
   · intro z hz
     rw [jointLaw, PMF.support_map] at hz
     obtain ⟨T, _, rfl⟩ := hz
