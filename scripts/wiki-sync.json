@@ -165562,6 +165562,8 @@
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.population": "062386b178fb4941",
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.tendsto_coalescence_immigration": "ef3b75b272f31da8",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
+"WantedExt.Biology.MeanShearStressRadiusAdaptationWanted.Model": "60d12a966766dbfa",
+"WantedExt.Biology.MeanShearStressRadiusAdaptationWanted.meanShearStressRadiusAdaptation": "95c0d08eb4c5e01c",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.IsKernel": "c55c2a57d9e691dd",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.bump_condition_and_profile": "7475043b27041fe1",
 "WantedExt.Biology.Neuroscience.AmariBumpWanted.fieldInput": "b714f293086fc1ac",
