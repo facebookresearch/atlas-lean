@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree
 
 /-!
@@ -28,76 +29,77 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.BraunTreeTests
 
 open BraunTree
+open BinaryTree
 
 /-- `insert` into the empty tree. -/
-example : insert 1 (Tree.Leaf : Tree ℕ) =
-    Tree.Node Tree.Leaf 1 Tree.Leaf := by decide
+example : insert 1 (Leaf : BinaryTree ℕ) =
+    Node Leaf 1 Leaf := by decide
 
 /-- `insert` adds one occurrence to the multiset (theorem application). -/
-example : msetTree (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) =
+example : msetTree (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) =
     ({1, 2} : Multiset ℕ) := by
   decide
 
 /-- `insert` preserves `braun` and `Heap` (theorem applications). -/
-example : braun (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) :=
+example : braun (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) :=
   braun_insert 2 (braun_insert 1 trivial)
 
-example : Heap (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) :=
+example : Heap (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) :=
   heap_insert 2 (heap_insert 1 trivial)
 
 /-- `delLeft` removes the leftmost element. -/
-example : delLeft (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) =
-    some (1, Tree.Node Tree.Leaf 2 Tree.Leaf) := by decide
+example : delLeft (Node Leaf 1
+    (Node Leaf 2 Leaf)) =
+    some (1, Node Leaf 2 Leaf) := by decide
 
 /-- `delLeft` on the empty tree is `none`. -/
-example : delLeft (Tree.Leaf : Tree ℕ) = none := by decide
+example : delLeft (Leaf : BinaryTree ℕ) = none := by decide
 
 /-- `getMin` returns the minimum. -/
-example : getMin (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) = some 1 := by
+example : getMin (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) = some 1 := by
   decide
 
 /-- `getMin` on the empty tree is `none`. -/
-example : getMin (Tree.Leaf : Tree ℕ) = none := by decide
+example : getMin (Leaf : BinaryTree ℕ) = none := by decide
 
 /-- `isEmpty` on the empty and non-empty trees. -/
-example : isEmpty (Tree.Leaf : Tree ℕ) = true := by decide
+example : isEmpty (Leaf : BinaryTree ℕ) = true := by decide
 
-example : isEmpty (Tree.Node Tree.Leaf 1 Tree.Leaf) = false := by
+example : isEmpty (Node Leaf 1 Leaf) = false := by
   decide
 
 /-- `siftDown` with a smaller element on top. -/
-example : siftDown (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-    Tree.Leaf =
-    Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-      Tree.Leaf := by
+example : siftDown (Node Leaf 2 Leaf) 1
+    Leaf =
+    Node (Node Leaf 2 Leaf) 1
+      Leaf := by
   simp [siftDown]
 
 /-- `delMin` removes the minimum. -/
-example : delMin (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) =
-    Tree.Node Tree.Leaf 2 Tree.Leaf := by
+example : delMin (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) =
+    Node Leaf 2 Leaf := by
   simp [delMin, delLeft, BraunTree.insert, siftDown]
 
 /-- `delMin` sifts down through two levels. -/
-example : delMin (Tree.Node (Tree.Node (Tree.Node Tree.Leaf 4 Tree.Leaf) 2
-    Tree.Leaf) 1 (Tree.Node Tree.Leaf 3 Tree.Leaf)) =
-    Tree.Node (Tree.Node Tree.Leaf 3 Tree.Leaf) 2
-      (Tree.Node Tree.Leaf 4 Tree.Leaf) := by
+example : delMin (Node (Node (Node Leaf 4 Leaf) 2
+    Leaf) 1 (Node Leaf 3 Leaf)) =
+    Node (Node Leaf 3 Leaf) 2
+      (Node Leaf 4 Leaf) := by
   simp [delMin, delLeft, siftDown]
 
 /-- `delMin` on the empty tree is empty. -/
-example : delMin (Tree.Leaf : Tree ℕ) = Tree.Leaf := by decide
+example : delMin (Leaf : BinaryTree ℕ) = Leaf := by decide
 
 /-- Sizes and heights on a small tree. -/
-example : size (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) = 2 := by decide
+example : numNodes (Node Leaf 1
+    (Node Leaf 2 Leaf)) = 2 := by decide
 
-example : height (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) = 2 := by decide
+example : height (Node Leaf 1
+    (Node Leaf 2 Leaf)) = 2 := by decide
 
 /-- The `msetTree` of a small tree. -/
-example : msetTree (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) = ({1, 2} : Multiset ℕ) := by
+example : msetTree (Node Leaf 1
+    (Node Leaf 2 Leaf)) = ({1, 2} : Multiset ℕ) := by
   decide
 
 end Cslib.Algorithms.Lean.BraunTreeTests

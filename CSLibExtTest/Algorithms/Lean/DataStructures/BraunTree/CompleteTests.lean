@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Complete
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.PriorityQueue
 
@@ -28,32 +29,33 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.BraunTree.CompleteTests
 
 open BraunTree
+open BinaryTree
 open BraunTree.Complete
 
 /-- `minHeight` of a single-node tree and of a chain. -/
-example : minHeight (Tree.Node Tree.Leaf 1 Tree.Leaf) = 1 := by decide
+example : minHeight (Node Leaf 1 Leaf) = 1 := by decide
 
-example : minHeight (Tree.Node (Tree.Node Tree.Leaf 1 Tree.Leaf) 2
-    Tree.Leaf) = 1 := by decide
+example : minHeight (Node (Node Leaf 1 Leaf) 2
+    Leaf) = 1 := by decide
 
 /-- `complete` holds for the empty tree and for a perfect tree. -/
-example : complete (Tree.Leaf : Tree ℕ) := trivial
+example : complete (Leaf : BinaryTree ℕ) := trivial
 
-example : complete (Tree.Node (Tree.Node Tree.Leaf 1 Tree.Leaf) 2
-    (Tree.Node Tree.Leaf 3 Tree.Leaf)) := by
+example : complete (Node (Node Leaf 1 Leaf) 2
+    (Node Leaf 3 Leaf)) := by
   exact complete_node.mpr ⟨by rfl,
     complete_node.mpr ⟨by rfl, trivial, trivial⟩,
     complete_node.mpr ⟨by rfl, trivial, trivial⟩⟩
 
 /-- `acomplete` holds for a Braun tree (via `braun_acomplete`). -/
-example : acomplete (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) :=
+example : acomplete (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) :=
   braun_acomplete (braun_insert 2 (braun_insert 1 trivial))
 
 /-- `height_acomplete` on a small almost-complete tree. -/
-example : height (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) =
-    Nat.clog 2 (size (Tree.Node Tree.Leaf 1
-      (Tree.Node Tree.Leaf 2 Tree.Leaf)) + 1) := by
+example : height (Node Leaf 1
+    (Node Leaf 2 Leaf)) =
+    Nat.clog 2 (numNodes (Node Leaf 1
+      (Node Leaf 2 Leaf)) + 1) := by
   apply height_acomplete
   rw [acomplete_node]
   refine ⟨trivial, ?_, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩
@@ -70,20 +72,20 @@ example : Nat.clog 2 8 = 3 := by decide
 example : Nat.clog 2 100 = 7 := by decide
 
 /-- `acomplete_height_optimal`: almost-complete trees have minimal height. -/
-example : acomplete (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) →
-    size (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) ≤
-      size (Tree.Node Tree.Leaf 1
-        (Tree.Node Tree.Leaf 2 Tree.Leaf)) →
-    height (insert 2 (insert 1 (Tree.Leaf : Tree ℕ))) ≤
-      height (Tree.Node Tree.Leaf 1
-        (Tree.Node Tree.Leaf 2 Tree.Leaf)) :=
+example : acomplete (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) →
+    numNodes (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) ≤
+      numNodes (Node Leaf 1
+        (Node Leaf 2 Leaf)) →
+    height (insert 2 (insert 1 (Leaf : BinaryTree ℕ))) ≤
+      height (Node Leaf 1
+        (Node Leaf 2 Leaf)) :=
   fun h hs => acomplete_height_optimal h hs
 
 /-- `acomplete_minHeight_log` on a small almost-complete tree. -/
-example : minHeight (Tree.Node Tree.Leaf 1
-    (Tree.Node Tree.Leaf 2 Tree.Leaf)) =
-    Nat.log2 (size (Tree.Node Tree.Leaf 1
-      (Tree.Node Tree.Leaf 2 Tree.Leaf)) + 1) := by
+example : minHeight (Node Leaf 1
+    (Node Leaf 2 Leaf)) =
+    Nat.log2 (numNodes (Node Leaf 1
+      (Node Leaf 2 Leaf)) + 1) := by
   apply acomplete_minHeight_log
   rw [acomplete_node]
   refine ⟨trivial, ?_, Or.inr (Or.inr ⟨rfl, rfl⟩)⟩

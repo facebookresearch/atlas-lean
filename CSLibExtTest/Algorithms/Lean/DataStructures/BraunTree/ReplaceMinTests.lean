@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.ReplaceMin
 
 /-!
@@ -26,84 +27,85 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.BraunTree.ReplaceMinTests
 
 open BraunTree
+open BinaryTree
 open BraunTree.ReplaceMin
 
 /-- `replaceMin` replaces the root. -/
-example : replaceMin 0 (Tree.Node Tree.Leaf 2 Tree.Leaf) =
-    Tree.Node Tree.Leaf 0 Tree.Leaf := by
+example : replaceMin 0 (Node Leaf 2 Leaf) =
+    Node Leaf 0 Leaf := by
   simp [replaceMin]
 
 /-- `replaceMin` on a Braun tree is `siftDown` (theorem application). -/
-example : replaceMin 0 (Tree.Node (Tree.Node Tree.Leaf 1 Tree.Leaf) 2
-    Tree.Leaf) =
-    siftDown (Tree.Node Tree.Leaf 1 Tree.Leaf) 0 Tree.Leaf :=
-  replaceMin_siftDown (by simp [braun, size])
+example : replaceMin 0 (Node (Node Leaf 1 Leaf) 2
+    Leaf) =
+    siftDown (Node Leaf 1 Leaf) 0 Leaf :=
+  replaceMin_siftDown (by simp [braun, numNodes])
 
 /-- `heapMerge` of two singleton heaps. -/
-example : heapMerge (Tree.Node Tree.Leaf 1 Tree.Leaf)
-    (Tree.Node Tree.Leaf 2 Tree.Leaf) =
-    Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1 Tree.Leaf := by
+example : heapMerge (Node Leaf 1 Leaf)
+    (Node Leaf 2 Leaf) =
+    Node (Node Leaf 2 Leaf) 1 Leaf := by
   simp [heapMerge]
 
 /-- `heapMerge` with the larger root first (the `a₁ > a₂` branch). -/
-example : heapMerge (Tree.Node Tree.Leaf 2 Tree.Leaf)
-    (Tree.Node Tree.Leaf 1 Tree.Leaf) =
-    Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1 Tree.Leaf := by
+example : heapMerge (Node Leaf 2 Leaf)
+    (Node Leaf 1 Leaf) =
+    Node (Node Leaf 2 Leaf) 1 Leaf := by
   simp [heapMerge, delLeft, replaceMin]
 
 /-- `heapMerge` with the empty tree. -/
-example : heapMerge (Tree.Leaf : Tree ℕ)
-    (Tree.Node Tree.Leaf 2 Tree.Leaf) =
-    Tree.Node Tree.Leaf 2 Tree.Leaf := by
+example : heapMerge (Leaf : BinaryTree ℕ)
+    (Node Leaf 2 Leaf) =
+    Node Leaf 2 Leaf := by
   simp [heapMerge]
 
 /-- `delMin2` removes the minimum. -/
-example : delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-    Tree.Leaf) =
-    Tree.Node Tree.Leaf 2 Tree.Leaf := by
+example : delMin2 (Node (Node Leaf 2 Leaf) 1
+    Leaf) =
+    Node Leaf 2 Leaf := by
   simp [delMin2, heapMerge]
 
 /-- `delMin2` on a taller heap (`heapMerge` recurses). -/
-example : delMin2 (Tree.Node (Tree.Node (Tree.Node Tree.Leaf 4 Tree.Leaf) 2
-    Tree.Leaf) 1 (Tree.Node Tree.Leaf 3 Tree.Leaf)) =
-    Tree.Node (Tree.Node Tree.Leaf 3 Tree.Leaf) 2
-      (Tree.Node Tree.Leaf 4 Tree.Leaf) := by
+example : delMin2 (Node (Node (Node Leaf 4 Leaf) 2
+    Leaf) 1 (Node Leaf 3 Leaf)) =
+    Node (Node Leaf 3 Leaf) 2
+      (Node Leaf 4 Leaf) := by
   simp [delMin2, heapMerge]
 
 /-- `delMin2` preserves `braun` and `Heap`, and removes the minimum
     from the multiset (theorem applications). -/
-example : braun (delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-    Tree.Leaf)) :=
-  braun_delMin2 (by simp [braun, size])
+example : braun (delMin2 (Node (Node Leaf 2 Leaf) 1
+    Leaf)) :=
+  braun_delMin2 (by simp [braun, numNodes])
 
-example : Heap (delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-    Tree.Leaf)) :=
-  heap_delMin2 (by simp [Heap, msetTree]) (by simp [braun, size])
+example : Heap (delMin2 (Node (Node Leaf 2 Leaf) 1
+    Leaf)) :=
+  heap_delMin2 (by simp [Heap, msetTree]) (by simp [braun, numNodes])
 
-example : msetTree (delMin2 (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-    Tree.Leaf)) =
-    msetTree (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-      Tree.Leaf) - {1} :=
-  mset_delMin2 (by simp [braun, size])
+example : msetTree (delMin2 (Node (Node Leaf 2 Leaf) 1
+    Leaf)) =
+    msetTree (Node (Node Leaf 2 Leaf) 1
+      Leaf) - {1} :=
+  mset_delMin2 (by simp [braun, numNodes])
 
 /-- `delLeft` preserves `braun` and removes one element (the two
     projections `delLeft_braun` and `delLeft_size`). -/
-example : braun (Tree.Node Tree.Leaf 1 Tree.Leaf) ∧
-    size (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-      Tree.Leaf) =
-    size (Tree.Node Tree.Leaf 1 Tree.Leaf) + 1 :=
+example : braun (Node Leaf 1 Leaf) ∧
+    numNodes (Node (Node Leaf 2 Leaf) 1
+      Leaf) =
+    numNodes (Node Leaf 1 Leaf) + 1 :=
   ⟨delLeft_braun
-    (by decide : delLeft (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-      Tree.Leaf) =
-      some (2, Tree.Node Tree.Leaf 1 Tree.Leaf))
-    (by simp [braun, size]),
+    (by decide : delLeft (Node (Node Leaf 2 Leaf) 1
+      Leaf) =
+      some (2, Node Leaf 1 Leaf))
+    (by simp [braun, numNodes]),
     delLeft_size
-    (by decide : delLeft (Tree.Node (Tree.Node Tree.Leaf 2 Tree.Leaf) 1
-      Tree.Leaf) =
-      some (2, Tree.Node Tree.Leaf 1 Tree.Leaf))⟩
+    (by decide : delLeft (Node (Node Leaf 2 Leaf) 1
+      Leaf) =
+      some (2, Node Leaf 1 Leaf))⟩
 
 /-- `isEmpty` is the emptiness test: `pq_spec2`'s emptiness field. -/
-example : ∀ (t : Tree ℕ), isEmpty t = true ↔ msetTree t = 0 := by
+example : ∀ (t : BinaryTree ℕ), isEmpty t = true ↔ msetTree t = 0 := by
   obtain ⟨_, _, _, _, _, _, hEmpty⟩ := pq_spec2 (α := ℕ)
   exact hEmpty
 

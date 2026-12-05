@@ -18,6 +18,7 @@ Authors: Tobias Nipkow, Thomas Sewell
 
 module
 
+public import Mathlib.Data.Tree.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.BraunTree.Sorting
 
 /-!
@@ -40,6 +41,7 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.BraunTree.SortingTests
 
 open BraunTree
+open BinaryTree
 open BraunTree.Sorting
 
 /-- Algorithm A sorts `[3, 1, 2]`. -/
@@ -77,16 +79,16 @@ example : msetTree (heapify 3 [5, 1, 4, 2]).1 = ({1, 5, 4} : Multiset ℕ) := by
   simp [heapify, siftDown, msetTree]
 
 /-- Sorting's `mergeHeaps` on two singletons (a concrete computation). -/
-example : mergeHeaps (Tree.Node Tree.Leaf 0 Tree.Leaf)
-    (Tree.Node Tree.Leaf 0 Tree.Leaf) =
-    Tree.Node Tree.Leaf 0
-      (Tree.Node Tree.Leaf 0 Tree.Leaf) := by
+example : mergeHeaps (Node Leaf 0 Leaf)
+    (Node Leaf 0 Leaf) =
+    Node Leaf 0
+      (Node Leaf 0 Leaf) := by
   simp [mergeHeaps]
 
 /-- `mergeHeaps` with the empty tree. -/
-example : mergeHeaps (Tree.Leaf : Tree ℕ)
-    (Tree.Node Tree.Leaf 2 Tree.Leaf) =
-    Tree.Node Tree.Leaf 2 Tree.Leaf := by
+example : mergeHeaps (Leaf : BinaryTree ℕ)
+    (Node Leaf 2 Leaf) =
+    Node Leaf 2 Leaf := by
   simp [mergeHeaps]
 
 /-- The `shuffle100` test input: a permutation of `0..99`. -/

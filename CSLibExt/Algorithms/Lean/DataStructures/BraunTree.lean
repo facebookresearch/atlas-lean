@@ -32,7 +32,7 @@ API is needed.
 
 Module map:
 
-* `BraunTree.Basic` — the `Tree` carrier, `size` / `height` /
+* `BraunTree.Basic` — the `BinaryTree` carrier, `numNodes` / `height` /
   `minHeight`, `braun` / `acomplete` / `complete`, and the height /
   size / logarithm bounds.
 * `BraunTree.Splice` — list interleaving (`List.interleave`) and its cost.
