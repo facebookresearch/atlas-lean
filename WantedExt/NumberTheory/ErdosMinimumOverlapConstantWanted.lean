@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantLowerBoundScher
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundYKLBMWKCZGS2026TTTDiscoverHolds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantLowerBoundS1958Holds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundH2016Holds
+public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundHauglandUnpublished1993Holds
 
 @[expose] public section
 
@@ -111,13 +112,6 @@ universal asymptotic lower bound $c$ satisfies $c \le C_{1b}$.
 Source: Haugland 2016 and the uniform partition clause of Optimization Problems 1b. -/
 public theorem_wanted continuousDiscreteAsymptoticCharacterization_holds :
   continuousDiscreteAsymptoticCharacterization
-
-/-- **Haugland's unpublished 1993 upper bound for the minimum-overlap constant.** The continuous
-Erdős minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.385694$.
-
-Source: Haugland, unpublished 1993, recorded by Optimization Problems 1b. -/
-public theorem_wanted upperBound_Haugland_unpublished_1993_holds :
-  upperBound_Haugland_unpublished_1993
 
 /-- **AlphaEvolve upper bound for the minimum-overlap constant.** The continuous Erdős
 minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.380924$.
