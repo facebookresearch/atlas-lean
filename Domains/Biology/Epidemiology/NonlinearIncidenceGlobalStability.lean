@@ -223,8 +223,10 @@ Supporting public lemmas: `Incidence.h_pos`, `Incidence.g_pos`, `Incidence.h_non
 ## References
 
 * A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious disease
-  models", Math. Med. Biol. 22 (2005) 113–128, conditions (2.1)–(2.4), Eqs. (3.5), (3.7),
-  (4.1)–(4.5), Lemmas 3.3 and 3.8 and Theorem 4.1.
+  models", Math. Med. Biol. 22 (2005) 113–128, the published version, read in the Oxford Research
+  Archive's open copy: conditions (2.1)–(2.4) (pp. 114–115), Eqs. (3.1) (p. 116), (3.5) (p. 117),
+  (3.6) (p. 119), (3.7) (p. 120) and (4.1)–(4.5) (pp. 122–124), Lemmas 3.3 (p. 117) and 3.8
+  (p. 120), and Theorem 4.1 (p. 123) with its proof (pp. 123–126).
 -/
 
 @[expose] public section
@@ -242,7 +244,8 @@ continuous together with its derivatives: `f` vanishes when `S = 0` or `I = 0`, 
 `S, I > 0` it has positive partial derivatives in `S` and in `I` and satisfies `∂²f/∂I² ≤ 0`;
 neither set of conditions implies the other.
 
-Source: Korobeinikov and Maini (2005), Section 2, conditions (2.1)–(2.3). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 2, conditions (2.1)–(2.3), p. 114. -/
 structure Incidence (h g : ℝ → ℝ) : Prop where
   contDiffOn_h : ContDiffOn ℝ 1 h (Set.Ici 0)
   contDiffOn_g : ContDiffOn ℝ 1 g (Set.Ici 0)
@@ -258,8 +261,9 @@ structure Incidence (h g : ℝ → ℝ) : Prop where
 The source's version: the derivative `∂g(0)/∂I` of `g` at `0`, as in its proof of
 Theorem 4.1(ii).
 
-Source: Korobeinikov and Maini (2005), proof of Theorem 4.1(ii), and condition (2.4), which asks
-that `∂f/∂I` be positive and finite. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): proof of Theorem 4.1(ii), p. 126, and condition
+(2.4), p. 115, which asks that `∂f/∂I` be positive and finite. -/
 noncomputable def slopeAtZero (g : ℝ → ℝ) : ℝ :=
   derivWithin g (Set.Ici 0) 0
 
@@ -269,7 +273,8 @@ for all real `S`, `E` and `I`.
 
 The source's version: system (4.2) for the fractions `S, E, I ≥ 0` of a population of size `1`.
 
-Source: Korobeinikov and Maini (2005), Section 4, Eq. (4.2). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, Eq. (4.2), p. 122. -/
 noncomputable def seirField (h g : ℝ → ℝ) (μ δ θ : ℝ) (x : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (μ - h x.1 * g x.2.2 - μ * x.1, h x.1 * g x.2.2 - (θ + μ) * x.2.1,
     θ * x.2.1 - (δ + μ) * x.2.2)
@@ -279,7 +284,8 @@ system (4.1) at `(S, I)`, for all real `S` and `I`.
 
 The source's version: system (4.1) for the fractions `S, I ≥ 0` of a population of size `1`.
 
-Source: Korobeinikov and Maini (2005), Section 4, Eq. (4.1). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, Eq. (4.1), p. 122. -/
 noncomputable def sirField (h g : ℝ → ℝ) (μ δ : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (μ - h x.1 * g x.2 - μ * x.1, h x.1 * g x.2 - (δ + μ) * x.2)
 
@@ -290,7 +296,9 @@ The source's version: `R₀ = θ ∂f(S₀, I₀, N)/∂I / ((θ + μ) (δ + μ)
 incidence `f = h(S) g(I)` at the infection-free state `S₀ = N = 1`, `I₀ = 0` is
 `h(1) g'(0) / (B (δ + μ))`.
 
-Source: Korobeinikov and Maini (2005), Eq. (3.7) and Section 4 (`B = (θ + μ) / θ`). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Eq. (3.7), p. 120, and Section 4, p. 122
+(`B = (θ + μ) / θ`). -/
 noncomputable def seirR0 (h g : ℝ → ℝ) (μ δ θ : ℝ) : ℝ :=
   h 1 * slopeAtZero g / ((θ + μ) / θ * (δ + μ))
 
@@ -300,7 +308,9 @@ noncomputable def seirR0 (h g : ℝ → ℝ) (μ δ θ : ℝ) : ℝ :=
 The source's version: `R₀ = ∂f(S₀, I₀, N)/∂I / (δ + μ)` (3.5), which for the incidence
 `f = h(S) g(I)` at the infection-free state `S₀ = N = 1`, `I₀ = 0` is `h(1) g'(0) / (δ + μ)`.
 
-Source: Korobeinikov and Maini (2005), Eq. (3.5) and Section 4 (`B = 1`). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Eq. (3.5), p. 117, and Section 4, p. 122
+(`B = 1`). -/
 noncomputable def sirR0 (h g : ℝ → ℝ) (μ δ : ℝ) : ℝ :=
   h 1 * slopeAtZero g / (δ + μ)
 
@@ -311,7 +321,8 @@ model: `e` is Lyapunov stable for the solutions of `x' = F x` on `[0, ∞)`
 
 The source's version: global asymptotic stability of an equilibrium in the nonnegative orthant.
 
-Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Theorem 4.1, p. 123. -/
 def GloballyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (F : V → V)
     (D A : Set V) (e : V) : Prop :=
   (∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
@@ -2221,12 +2232,13 @@ Maini (2005), with `B = 1`, under the adapted incidence hypotheses `Incidence` i
 only equilibrium in the closed nonnegative quadrant, and it is Lyapunov stable for and attracts
 every solution in the closed nonnegative quadrant.
 
-Source: Korobeinikov and Maini (2005), Theorem 4.1, whose proof of (ii) for the SIR model, through
-the Lyapunov function `U(S, I) = S - h(1) ∫ dτ / h(τ) + I` and the asymptotic stability theorem,
-is only indicated as the same as for the SEIR model. Derived here: that `(1, 0)` is the only
-equilibrium in the closed quadrant (the source states that there is no positive one), and the
-convergence argument, which replaces the asymptotic stability theorem by a dissipation estimate
-and handles solutions starting at `S = 0`, where `U` need not be defined. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Theorem 4.1 (p. 123), whose proof of (ii) for the
+SIR model, through the Lyapunov function `U(S, I) = S - h(1) ∫ dτ / h(τ) + I` (p. 125) and the
+asymptotic stability theorem, is only indicated as the same as for the SEIR model (p. 126). Derived
+here: that `(1, 0)` is the only equilibrium in the closed quadrant (the source states that there is
+no positive one), and the convergence argument, which replaces the asymptotic stability theorem by a
+dissipation estimate and handles solutions starting at `S = 0`, where `U` need not be defined. -/
 theorem sir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : sirR0 h g μ δ ≤ 1) :
     (∀ e : ℝ × ℝ, 0 ≤ e.1 → 0 ≤ e.2 → sirField h g μ δ e = 0 → e = (1, 0)) ∧
@@ -2241,16 +2253,17 @@ nonnegative quadrant with `I > 0`; both its coordinates are positive, and it is 
 for solutions in the closed nonnegative quadrant and attracts every such solution with
 `I(0) > 0`.
 
-Source: Korobeinikov and Maini (2005), Lemma 3.3, for the existence and uniqueness of the endemic
-equilibrium of the SIRS model (3.1), of which (4.1) is the case `α = 0`, `N = 1`, and Theorem 4.1,
-whose proof of (i) for the SIR model computes the derivative of the Lyapunov function (4.4), with
-`C = 0` and `B = 1`, along (4.1), shows it nonpositive for `S, I > a`, with `a` the small positive
-lower limit of the integrals in (4.4), through (4.5) and the monotonicity of `h`, and concludes by
-the asymptotic stability theorem. Derived here: the proof of existence and uniqueness, from the
-strict decrease of `h(1 - c I) g(I) / I` with `c = (δ + μ) / μ` in place of the source's implicit
-function argument, and the convergence argument, which replaces the asymptotic stability theorem by
-a dissipation estimate and handles solutions starting at `S = 0`, where (4.4) need not be defined.
--/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Lemma 3.3 (p. 117), for the existence and
+uniqueness of the endemic equilibrium of the SIRS model (3.1) (p. 116), of which (4.1) is the case
+`α = 0`, `N = 1`, and Theorem 4.1 (p. 123), whose proof of (i) for the SIR model (p. 125) computes
+the derivative of the Lyapunov function (4.4), with `C = 0` and `B = 1`, along (4.1), shows it
+nonpositive for `S, I > a`, with `a` the small positive lower limit of the integrals in (4.4),
+through (4.5) and the monotonicity of `h`, and concludes by the asymptotic stability theorem.
+Derived here: the proof of existence and uniqueness, from the strict decrease of
+`h(1 - c I) g(I) / I` with `c = (δ + μ) / μ` in place of the source's implicit function argument,
+and the convergence argument, which replaces the asymptotic stability theorem by a dissipation
+estimate and handles solutions starting at `S = 0`, where (4.4) need not be defined. -/
 theorem sir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : 1 < sirR0 h g μ δ) :
     ∃ e : ℝ × ℝ, 0 < e.1 ∧ 0 < e.2 ∧ sirField h g μ δ e = 0 ∧
