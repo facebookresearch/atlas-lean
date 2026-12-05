@@ -26,6 +26,7 @@ At $(0,0),(1,0),(0,1)$ take values $2,4,8$. At unit lag the horizontal bin gives
 ## Depends on
 
 - [Covariance matrix of a random vector](../../../Probability/moments/covariance-matrices/cov-matrix.md)
+- [Positive-definite kernel](../../../Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel.md)
 
 ## Proof depends on
 
