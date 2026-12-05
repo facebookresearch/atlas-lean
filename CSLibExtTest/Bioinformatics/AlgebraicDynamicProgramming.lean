@@ -15,14 +15,15 @@ public meta import CSLibExt.Bioinformatics.AlgebraicDynamicProgramming
 # Algebraic dynamic programming tests
 
 A Nussinov-style grammar (the first base is unpaired, or paired with a later complementary base)
-on `GGCC` with Watson–Crick pairing: its candidate list has exactly the `6` trees of the search
-space, one per secondary structure; base-pair maximization returns `[2]`, counting `[6]`,
+on `GGCC` with Watson–Crick pairing: its candidate list is exactly six trees, one per secondary
+structure, and they lie in the search space; base-pair maximization returns `[2]`, counting `[6]`,
 enumeration the candidate list itself and pretty-printing the six dot-bracket strings. The grammar
 is consuming and unambiguous, so the general theorems apply: the search space has `6` trees, and
-`[2]` solves the base-pair maximization instance. A maximization algebra with an antitone function
-violates Bellman's principle, and on `AGC` its yield parser returns `[0]` while the maximum over the
-candidates is `4`. Nussinov's redundant grammar, with `split` restricted to nonempty parts, gives
-the word `AA` two trees with the same dot-bracket string `..`.
+`[2]` solves the base-pair maximization instance. A maximization algebra with the antitone
+function `skip(a, x) = 5 - x` violates Bellman's principle, and on `AGC` its yield parser returns
+`[4]` while the maximum over the candidates is `5`. Nussinov's redundant grammar, with both parts
+of `split` nonempty, gives the word `AA` exactly two trees, with the same dot-bracket string `..`,
+so counting returns `[2]` for one structure.
 -/
 
 @[expose] public section
@@ -86,10 +87,12 @@ def t1 : Tree NSym Base :=
   .node .skip [[G]] [.node .skip [[G]] [.node .skip [[C]] [.node .skip [[C]] [tnil]]]]
 
 /-- `.().` on `GGCC`. -/
-def t2 : Tree NSym Base := .node .skip [[G]] [.node .pair [[G], [C]] [tnil, .node .skip [[C]] [tnil]]]
+def t2 : Tree NSym Base :=
+  .node .skip [[G]] [.node .pair [[G], [C]] [tnil, .node .skip [[C]] [tnil]]]
 
 /-- `.(.)` on `GGCC`. -/
-def t3 : Tree NSym Base := .node .skip [[G]] [.node .pair [[G], [C]] [.node .skip [[C]] [tnil], tnil]]
+def t3 : Tree NSym Base :=
+  .node .skip [[G]] [.node .pair [[G], [C]] [.node .skip [[C]] [tnil], tnil]]
 
 /-- `(.).` on `GGCC`. -/
 def t4 : Tree NSym Base :=
