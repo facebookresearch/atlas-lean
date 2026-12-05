@@ -10,3 +10,10 @@ Bounds on how often a generic algorithm finds a discrete logarithm, in Nechaev's
 - [Generic discrete-logarithm game](generic-dlog-game.md)
 - [Generic discrete-logarithm bound, uniform encoding](generic-dlog-win-prob-le.md)
 - [Generic discrete-logarithm bound, squared form](generic-dlog-win-prob-le-sq.md)
+
+## Operation counts for prime order
+
+Two consequences of Shoup's theorem in the random-identifier model, for a group of prime order $N$, with the number of black-box calls as the resource:
+
+- [Always-correct deterministic generic discrete logarithms: a call lower bound](deterministic-generic-dlog-operation-count.md)
+- [Bounded-error randomized generic discrete logarithms: a call lower bound](monte-carlo-generic-dlog-operation-count.md)
