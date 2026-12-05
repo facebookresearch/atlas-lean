@@ -16,7 +16,7 @@ and [(3.4.8)](residue-bound-three-four-eight.md) gives $J_2 \le 16\pi h M^{3/2} 
 ## Proof depends on
 
 - [Oesterlé's residue bound (3.4.8)](residue-bound-three-four-eight.md)
-- [Inverse Mellin transforms of a kernel times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
+- [Inverse Mellin transforms of the kernels of (3.4.7)–(3.4.9) times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
 
 ## Sources
 

@@ -1,6 +1,7 @@
 # Evaluation of $J(U)$ by the residue theorem
 
-Let $d \ge 1$, $M$, $\gamma$, $\Psi$, $G = \prod_p G_p$ and, for $U \ge 1$, $G(U, s)$ and $J(U)$ be as in
+Let $-d$ be the discriminant of an imaginary quadratic field, with $d > 4$
+([fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md)), and let $M$, $\gamma$, $\Psi$, $G = \prod_p G_p$ and, for $U \ge 1$, $G(U, s)$ and $J(U)$ be as in
 [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), and fix $\sigma > 3/2$; in particular $\Psi$ extends
 holomorphically to a neighbourhood of the half-plane $\operatorname{Re} s \ge 1$ and $\gamma \Psi$ is of rapid decay at infinity in
 every vertical strip of that half-plane. Suppose moreover, completing Oesterlé's condition (C4), that $\Psi$ has a
@@ -39,6 +40,7 @@ $|d^{s - 1}| \le 1$ on $\Delta$, where $\operatorname{Re} s \le 1$, which gives 
 
 ## Depends on
 
+- [Fundamental imaginary quadratic discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), for $d$
 - [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for the setting, $G(U, s)$ and $J(U)$
 
 ## Proof depends on
@@ -51,4 +53,4 @@ $|d^{s - 1}| \le 1$ on $\Delta$, where $\operatorname{Re} s \le 1$, which gives 
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3, condition (C4) (p. 314), and §3.2, the path $\Delta$ (figure), (3.2.1), $c_1$, $c_2$, $c_3$ and (3.2.2) (p. 315), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3, the setting ($-d$ the discriminant of an imaginary quadratic field, $d > 4$) and condition (C4) (p. 314), and §3.2, the path $\Delta$ (figure), (3.2.1), $c_1$, $c_2$, $c_3$ and (3.2.2) (p. 315), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).

@@ -29,7 +29,7 @@ $J_1 \le \frac{M}{72} \frac{h^2}{\sqrt U} (|y| + 3)^4$, so that $c_4 = M/72$ wor
 ## Proof depends on
 
 - [Oesterlé's residue bound (3.4.7)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/mellin-inv-sq-mul-inv-sub-half-pow-five.md)
-- [Inverse Mellin transforms of a kernel times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
+- [Inverse Mellin transforms of the kernels of (3.4.7)–(3.4.9) times transforms of positive measures](inverse-mellin-kernel-times-transforms.md)
 
 ## Sources
 
