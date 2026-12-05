@@ -17,7 +17,7 @@ public import MathlibExt.NumberTheory.ModularForms.IrreducibilityWeightOne
 
 * `MetaMathlibExt.RankinBoundNebentypus.rankin_bound_of_hasNebentypus`: for a nonzero cuspidal
   Hecke eigenform of type `(k, ε)`, `∑_{p ∤ N} |a_p|² p^{-σ}` converges for `σ > k` and is at most
-  `log (1/(σ - k)) + O(1)` (Deligne–Serre, Proposition 5.1);
+  `log (1/(σ - k)) + O(1)` as `σ` tends to `k` from above (Deligne–Serre, Proposition 5.1);
 * `MetaMathlibExt.RankinBoundNebentypus.rankin511`: the hypothesis `Rankin511` of the
   Théorème 4.1 assembly holds.
 -/
@@ -30,7 +30,8 @@ namespace MetaMathlibExt.RankinBoundNebentypus
 
 variable {N : ℕ} {k : ℤ}
 
-/-- `ε(d)` has absolute value `1` for `γ ∈ Γ₀(N)` with lower right entry `d`. -/
+/-- Let `ε` be a complex Dirichlet character modulo `N`. Then `ε(d)` has absolute value `1` for
+`γ ∈ Γ₀(N)` with lower right entry `d`. -/
 theorem norm_eps_eq_one (ε : DirichletCharacter ℂ N) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
     ‖ε ((γ 1 1 : ℤ) : ZMod N)‖ = 1 := by
   have hc : ((γ 1 0 : ℤ) : ZMod N) = 0 := (Gamma0_mem).1 hγ
@@ -104,7 +105,7 @@ theorem exists_LSeries_one_eq [NeZero N] {x : ℝ} (hx : 1 < x) :
 
 variable [NeZero N]
 
-/-- **The Rankin–Selberg bound.** For a cusp form `g` on `Γ₁(N)` of weight `k ≥ 1` with
+/-- **The Rankin–Selberg bound.** For `N ≥ 1` and a cusp form `g` on `Γ₁(N)` of weight `k ≥ 1` with
 `g ḡ yᵏ` invariant under `Γ₀(N)`, `∑ |c_n|² n^{-σ}` converges for `σ > k` and is at most
 `C/(σ - k)` for `k < σ ≤ k + 1`. -/
 theorem rankinSelberg_bound (hk : 1 ≤ k) (g : CuspForm (Gamma1 N) k)
@@ -209,8 +210,8 @@ The proof is the argument of the remark on the page of this proposition, which n
 primitive forms nor Landau's lemma: the Rankin–Selberg series `∑ |c_n|² n^{-σ}` has at most a
 simple pole at `σ = k` (`RankinGamma1.rankin_convolution_continuation`, for the cusp form on
 `Γ₁(N)` with `|f|² yᵏ` invariant under `Γ₀(N)`), and `RankinPrimeBound.prime_sum_bound` passes
-from it to the primes through the multiplicativity of the coefficients and Rankin's local
-inequality.
+from it to the primes through the relation `c_{mn} = c_m Λ(n)`, for a positive `m` with `c_m ≠ 0`
+and every positive `n` coprime to `N`, with `Λ` multiplicative, and Rankin's local inequality.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Proposition 5.1 and (5.1.1), p. 518, and Démonstration 5.2, pp. 518–519. -/
@@ -242,7 +243,10 @@ theorem rankin_bound_of_hasNebentypus {k : ℕ} (hk : 1 ≤ k) (ε : DirichletCh
   exact RankinPrimeBound.prime_sum_bound hk (b := fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1))
     (c := qCoeff f) ha hb hn₀ hc₀ hsum ⟨C, hC⟩
 
-/-- `Rankin511` holds: Rankin's bound in weight one, with the convergence of its series. -/
+/-- `Rankin511` holds: Rankin's bound in weight one. For a nonzero cusp form `f` of type `(1, ε)` on
+`Γ₀(N)`, for a Dirichlet character `ε` modulo `N`, that is an eigenvector of the `T_p`, `p ∤ N`,
+with eigenvalues `a_p`, the series `∑_{p ∤ N} |a_p|² p^{-s}` converges for every real `s > 1`, and
+there is `C` with `∑_{p ∤ N} |a_p|² p^{-s} ≤ log (1/(s - 1)) + C` for every `s > 1` near `1`. -/
 theorem rankin511 : IrreducibilityWeightOne.Rankin511 := by
   intro N _ ε f hcusp hf0 hfε a ha
   obtain ⟨h1, C, hC⟩ := rankin_bound_of_hasNebentypus (k := 1) le_rfl ε f hcusp hf0 hfε a
