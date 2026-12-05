@@ -38,6 +38,8 @@ terms evaluated by `FirstOrder.Language.Term.realize`.
   Journal of the ACM 27(2):356–364, 1980.
 * D. Kroening and O. Strichman, *Decision Procedures: An Algorithmic Point of View*, 2nd ed.,
   Springer, 2016, Chapter 4.
+* M. Fredrikson, "Deciding uninterpreted functions (and arrays)", lecture notes for 15-414,
+  Carnegie Mellon University, 2023, Section 4.1.
 -/
 
 @[expose] public section
@@ -69,7 +71,9 @@ def subtermSet (E D : Set (L.Term Empty × L.Term Empty)) : Set (L.Term Empty) :
 /-- **Congruence closure on a term set**: the least relation on the ground terms of `S` that
 contains the equations of `E` whose two sides lie in `S`, is reflexive on `S`, symmetric and
 transitive, and relates two applications `f(u₁, …, uₙ)` and `f(v₁, …, vₙ)` of the same symbol
-whose arguments it relates pointwise, when both applications lie in `S`. -/
+whose arguments it relates pointwise, when both applications lie in `S`. Fredrikson, Section 4.1,
+Definition 6 takes a binary relation over `S`, and the algorithm takes the subterms of its input
+for `S`; here `E` may hold pairs outside `S × S`, and the generating relation is `E ∩ (S × S)`. -/
 inductive CongClosureOn (S : Set (L.Term Empty)) (E : Set (L.Term Empty × L.Term Empty)) :
     L.Term Empty → L.Term Empty → Prop where
   /-- An equation of `E` whose two sides lie in `S`. -/
