@@ -32,24 +32,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-
-/-- **Lex-minimal extensions have a nomid coefficient equal to one.** Let $m \ge 1$, let
-$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and let $p$ be a
-prime. Write $f_i = p^{e_i}$ for $i \ge 1$ and, for $1 \le k \le n$, let
-$[n, k]_f = \frac{f_n f_{n-1} \cdots f_{n-k+1}}{f_k f_{k-1} \cdots f_1}$ be the $f$-nomid
-coefficient, the generalized binomial coefficient of $f$. Then for every $n > m$ there is some $k$
-with $1 \le k < n$ and $[n, k]_f = 1$.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Corollary 2
-(`integers-2024-A53-cor-2`). -/
-public theorem_wanted IsLexMinimalExtensionOf.exists_nomid_eq_one {η : ℕ → ℕ} {m : ℕ}
-    (hm : 0 < m) (hη : IsLexMinimalExtensionOf η m) {p : ℕ} (hp : p.Prime) {n : ℕ}
-    (hn : m < n) :
-    ∃ k, 1 ≤ k ∧ k < n ∧
-      generalizedBinomialCoefficient (fun i => p ^ η (i - 1)) k (n - k) = 1
-
 /-- **Lex-minimal extensions satisfy the Average Condition.** Every lex-minimal extension
 satisfies the Average Condition.
 
