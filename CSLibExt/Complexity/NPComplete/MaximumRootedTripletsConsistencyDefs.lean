@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+
+/-!
 # MAXIMUM ROOTED TRIPLETS CONSISTENCY: definitions
+
+INSTANCE: a finite set `X` of species, a set `R` of rooted triplets `ab|c` (three distinct
+species of `X`), and an integer `K`.
+QUESTION: is there a rooted phylogenetic tree with leaf set `X` that is consistent with at least
+`K` triplets of `R`? A tree is consistent with `ab|c` when the lowest common ancestor of `a`
+and `b` is a proper descendant of the lowest common ancestor of `a`, `b` and `c`.
+
+The species are `X = {0, ..., n - 1}` with `n > 0` (there is no rooted tree with an empty leaf
+set). A triplet `ab|c` is the triple `(a, b, c)`, listed with `a < b` since `ab|c` and `ba|c` are
+the same triplet, and no triplet is listed twice, so the list is the set `R`. A tree is given by
+its cluster system: the leaf sets below its vertices. The cluster systems of the rooted trees
+with leaf set `X` are exactly the hierarchies on `X` (`IsHierarchy`), and a tree is consistent
+with `ab|c` iff some cluster contains `a` and `b` but not `c` (`DisplaysTriplet`). Every
+hierarchy is contained in a binary one (`exists_isBinaryHierarchy_superset`), and adding
+clusters keeps every displayed triplet displayed, so the question has the same answer whether
+the tree is required to be binary, as in some of the sources, or not.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Jansson, "On the complexity of inferring rooted evolutionary trees", Electronic Notes in
@@ -17,11 +43,6 @@ Phylogenetic Analysis*, PhD thesis, University of Canterbury (1997);
 B. Y. Wu, "Constructing the maximum consensus tree from rooted triples", Journal of
 Combinatorial Optimization 8 (2004), 29-39, doi:10.1023/B:JOCO.0000021936.04215.68.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 
 @[expose] public section
 

@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on 2-connected cubic planar graphs: definitions
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` that is 2-connected, cubic (every vertex
+has degree 3) and planar. QUESTION: does `G` contain a Hamiltonian circuit?
+
+This is HAMILTONIAN CIRCUIT ([GT37], stated on `main` as
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs`) restricted to the ISGCI class
+"2-connected ∩ cubic ∩ planar". The instance type, the graph, the parent's well-formedness (at
+least one vertex, simple edge list on `Fin n`) and the question (`3 ≤ n` and Mathlib's
+`SimpleGraph.IsHamiltonian`) are the parent's; the restriction adds to `WellFormed` that the graph
+is 2-connected, the shared MathlibExt predicate `SimpleGraph.IsVertexConnected 2` (more than two
+vertices, and connected after deleting any single vertex), cubic, Mathlib's
+`SimpleGraph.IsRegularOfDegree 3`, and planar, the shared MathlibExt predicate
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's theorem this is planarity
+for finite simple graphs). Garey, Johnson and Tarjan prove NP-completeness for planar cubic
+3-connected graphs, a subclass, and note that hardness extends to any larger class; membership in
+NP holds for all graphs. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey, D. S. Johnson and R. E. Tarjan, "The planar Hamiltonian circuit problem is
@@ -23,14 +52,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class
 "2-connected ∩ cubic ∩ planar" (gc_1183), problem Hamiltonian cycle: NP-complete, with the
 reference to Garey, Johnson and Tarjan (1976).
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

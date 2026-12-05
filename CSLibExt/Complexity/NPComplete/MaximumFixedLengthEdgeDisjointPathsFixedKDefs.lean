@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.SimpleGraph.MengerEdge
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsDefs
+
+/-!
 # MAXIMUM FIXED-LENGTH EDGE-DISJOINT PATHS with fixed `K ≥ 4`: definitions
+
+For a fixed constant `K ≥ 4`: given a graph `G = (V, E)`, specified vertices `s` and `t`, and a
+positive integer `J ≤ |V|`, does `G` contain `J` or more mutually edge-disjoint paths from `s` to
+`t`, each involving exactly `K` edges?
+
+This is the edge-disjoint version of MAXIMUM FIXED-LENGTH DISJOINT PATHS
+(`WantedExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsWanted`), with `K` no longer
+part of the instance. The instance is the graph, `s`, `t` and `J`, and `withLength i K` appends
+the fixed `K` to obtain an instance of that problem, whose `Graph` and `WellFormed` (simple edge
+list, `s ≠ t`, `0 < J ≤ |V|`, `0 < K ≤ |V|`) are reused unchanged. Only the question changes:
+mutual edge-disjointness is `IsEdgeDisjointSTPaths` from
+`MathlibExt.Combinatorics.SimpleGraph.MengerEdge` (two distinct paths of the family share no
+edge). Since `s ≠ t`, every path from `s` to `t` has an edge, so an edge-disjoint family of `J`
+paths consists of `J` different paths, and "`J` or more" paths is the same as `J` paths.
+"Involving exactly `K` edges" is `Walk.length = K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -17,12 +43,6 @@ K ≥ 4");
 A. Itai, Y. Perl and Y. Shiloach, "The complexity of finding maximum disjoint paths with length
 constraints", Networks 12(3) (1982), 277-286, doi:10.1002/net.3230120306.
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.MengerEdge
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsDefs
 
 @[expose] public section
 

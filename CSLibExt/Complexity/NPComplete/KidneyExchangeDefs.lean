@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KIDNEY EXCHANGE (perfect cycle cover with cycles of length at most L): definitions
-
-Source:
-D. J. Abraham, A. Blum and T. Sandholm, "Clearing algorithms for barter exchange markets:
-enabling nationwide kidney exchanges", Proceedings of the 8th ACM Conference on Electronic
-Commerce (EC 2007), 295-304, doi:10.1145/1250910.1250954, Theorem 1.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -21,6 +13,34 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Dynamics.PeriodicPts.Defs
 public import Mathlib.Logic.Equiv.Defs
+
+/-!
+# KIDNEY EXCHANGE (perfect cycle cover with cycles of length at most L): definitions
+
+A barter exchange market is a directed graph `G = (V, E)` with one vertex per agent and an
+edge from an agent `vᵢ` to another agent `vⱼ` when `vᵢ` wants the item of `vⱼ`; an exchange is
+a collection of disjoint (directed) cycles. Abraham, Blum and Sandholm (2007), Theorem 1:
+given a graph `G = (V, E)` and an integer `L ≥ 3`, deciding whether `G` admits a perfect cycle
+cover containing cycles of length at most `L` is NP-complete.
+
+A perfect cycle cover, a collection of vertex-disjoint directed cycles that together contain
+every vertex, is the same thing as a permutation `σ` of `V` with an edge `v → σ v` at every
+vertex `v`: given the cover, let `σ v` be the successor of `v` on its cycle; conversely, the
+cycles of `σ` are directed cycles of `G` (there are no loops, so `σ` has no fixed points), and
+they are disjoint and cover `V`. The cycle of `σ` through `v` has length
+`Function.minimalPeriod σ v`, the least `k > 0` with `σ^[k] v = v`.
+`KidneyExchangeFeasible` states the question in this permutation form, as in the sibling
+`PartitionIntoHamiltonianSubgraphsWanted`. The directed graph is Mathlib's `Digraph`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+D. J. Abraham, A. Blum and T. Sandholm, "Clearing algorithms for barter exchange markets:
+enabling nationwide kidney exchanges", Proceedings of the 8th ACM Conference on Electronic
+Commerce (EC 2007), 295-304, doi:10.1145/1250910.1250954, Theorem 1.
+-/
 
 @[expose] public section
 

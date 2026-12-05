@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+
+/-!
 # INDUCED PATH: definitions
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
+`V' ⊆ V` with `|V'| ≥ K` such that the subgraph induced by `V'` is a simple path on `|V'|`
+vertices?
+
+"The subgraph induced by `V'` is a simple path on `|V'|` vertices" is Mathlib's induced
+containment `(SimpleGraph.pathGraph m).IsIndContained G` with `m = |V'|`: an embedding
+`pathGraph m ↪g G` is injective and both preserves and reflects adjacency, so its range `V'` has
+`m` vertices and induces a copy of the path graph on `m` vertices
+(`SimpleGraph.isIndContained_iff_exists_iso_induce`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `inducedPathDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `inducedPathDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +47,6 @@ the 10th Annual ACM Symposium on Theory of Computing (STOC 1978), 253-264,
 doi:10.1145/800133.804355 (Theorem 4, the connected node-deletion problem, for
 the property "is a path").
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 @[expose] public section
 

@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+
+/-!
 # MAXIMUM COMPATIBLE CHARACTER SET for binary characters: definitions
+
+INSTANCE: `n ≥ 2` species described by `m` binary (two-state, unrooted) characters, and an
+integer `K`. QUESTION: is there a set of at least `K` characters that are perfectly compatible
+with one phylogeny, i.e. a set admitting a perfect phylogeny?
+
+For binary characters a set fits one phylogeny iff its members are pairwise compatible, and two
+binary characters are compatible iff they do not show all four gametes `(0,0), (0,1), (1,0),
+(1,1)` on the species (Estabrook, Johnson and McMorris 1976; in this repository
+`Cslib.Bioinformatics.Phylogenetics.Splits.exists_perfectPhylogeny_iff`, which needs at least two
+species, so `WellFormed` requires `n ≥ 2`). The question is stated with the repository's
+`FourGametes`. The species are
+`Fin n`, and the character matrix is given by its columns, one list of `n` states per
+character, so every character is listed explicitly.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 W. H. E. Day and D. Sankoff, "Computational complexity of inferring phylogenies by
@@ -19,11 +42,6 @@ analysis of cladistic character compatibility", Mathematical Biosciences 29 (197
 doi:10.1016/0025-5564(76)90035-3 (binary characters fit one tree iff they are pairwise
 compatible).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 
 @[expose] public section
 

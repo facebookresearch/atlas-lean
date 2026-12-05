@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Operations
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on maximal planar graphs: definitions
+
+INSTANCE: a maximal planar graph `G = (V, E)`, that is, a planar graph to which no edge can be
+added without destroying planarity (a triangulation).
+QUESTION: does `G` contain a Hamiltonian circuit, i.e. a simple cycle through every vertex?
+
+This is HAMILTONIAN CIRCUIT ([GT37], `HamiltonianCycleUndirectedDefs`) restricted to maximal
+planar graphs. The instance, the graph and the question are the parent's
+(`HamiltonianCycleUndirected.HamiltonianCycleUndirectedInstance`,
+`HamiltonianCycleUndirected.Graph`,
+`HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible`: `3 ≤ n` and Mathlib's
+`SimpleGraph.IsHamiltonian`), and `WellFormed` is the parent's (`0 < n` and a simple edge list on
+`Fin n`) plus the restriction. Planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free
+straight-line drawing, which by Fáry's theorem exists exactly for planar graphs). Maximality: for
+any two distinct non-adjacent vertices `u` and `v`, the graph with the edge `uv` added
+(`G ⊔ SimpleGraph.edge u v`) is not planar.
+
+Membership in NP: the circuit is a certificate, and maximal planarity is decidable in polynomial
+time (a planar graph on `n ≥ 3` vertices is maximal planar exactly when it has `3n - 6` edges).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Wigderson, "The complexity of the Hamiltonian circuit problem for maximal planar graphs",
@@ -22,13 +52,6 @@ with applications to VLSI design", SIAM Journal on Algebraic and Discrete Method
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIRCUIT.
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Operations
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

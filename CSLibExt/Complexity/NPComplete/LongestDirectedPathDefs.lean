@@ -6,8 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Algorithms.Lean.Graph.ShortestPath.Dijkstra
+public import Cslib.Foundations.Data.List.IsChainFromTo
+
+/-!
 # LONGEST DIRECTED PATH: definitions
+
+INSTANCE: a directed graph `G = (V, A)`, a length `l(a) ∈ ℤ⁺` for each `a ∈ A`, a positive
+integer `K`, and specified vertices `s, t ∈ V`. QUESTION: is there a simple directed path in
+`G` from `s` to `t` of length `K` or more, i.e., whose arc lengths sum to at least `K`?
+
+This is LONGEST PATH (Garey and Johnson [ND29]) for directed paths in directed graphs. The
+vertices are `Fin n`; the arcs are listed with their lengths (an entry `(u, v, l)` is the arc
+`u → v` of length `l`), with no loops and no two entries for the same ordered pair. The graph is
+a `Cslib.Algorithms.Lean.DirectedAdjacency`. A directed path from `s` to `t` is a
+`List.IsChainFromTo` chain of arcs from `s` to `t` (a nonempty vertex list starting at `s`,
+ending at `t`, each vertex joined to the next by an arc), and it is simple when its vertices
+are distinct. Its length is `DirectedAdjacency.pathWeight` of the arc lengths, the measure of
+CSLib's Dijkstra specification.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +43,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in Complexity of Comput
 Computations (R. E. Miller and J. W. Thatcher, eds.), Plenum Press (1972), 85-103,
 doi:10.1007/978-1-4684-2001-2_9.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Algorithms.Lean.Graph.ShortestPath.Dijkstra
-public import Cslib.Foundations.Data.List.IsChainFromTo
 
 @[expose] public section
 

@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs: definitions
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` that is 3-connected, cubic (every vertex
+has degree 3) and bipartite. QUESTION: does `G` contain a Hamiltonian circuit?
+
+This is HAMILTONIAN CIRCUIT ([GT37], stated on `main` as
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs`) restricted to 3-connected cubic
+bipartite graphs, which Akiyama, Nishizeki and Saito (1980) prove NP-complete. The instance type,
+the graph, the parent's well-formedness (at least one vertex, simple edge list on `Fin n`) and the
+question (`3 ≤ n` and Mathlib's `SimpleGraph.IsHamiltonian`) are the parent's; the restriction adds
+to `WellFormed` that the graph is 3-connected, the shared MathlibExt predicate
+`SimpleGraph.IsVertexConnected 3` (more than three vertices, and connected after deleting any set
+of at most two vertices), cubic, Mathlib's `SimpleGraph.IsRegularOfDegree 3`, and bipartite,
+Mathlib's `SimpleGraph.IsBipartite` (a proper 2-coloring). Membership in NP holds for all graphs,
+and each restriction is decidable in polynomial time; a cubic graph has no isolated vertices, so
+`n ≤ 2|E|` and the binary vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Akiyama, T. Nishizeki and N. Saito, "NP-completeness of the Hamiltonian cycle problem for
@@ -18,14 +46,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT37] HAMILTONIAN CIRCUIT (the parent
 problem).
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

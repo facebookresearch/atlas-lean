@@ -39,7 +39,7 @@ INSTANCE: a graph `G = (V, E)` that is regular of degree 4, and a positive integ
 QUESTION: is there a spanning tree for `G` in which `K` or more vertices have degree 1?
 
 The instance and the question are those of MAXIMUM LEAF SPANNING TREE
-(`WantedExt.Complexity.NPComplete.MaximumLeafSpanningTreeWanted`: a nonempty simple graph on
+(`CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs`: a nonempty simple graph on
 `Fin n` given by an edge list, and the bound `K`; the question asks for `n - 1` distinct edges of
 `G` forming a connected spanning subgraph, hence a spanning tree, together with at least `K`
 vertices each incident with exactly one of its edges). The restriction adds that the graph is

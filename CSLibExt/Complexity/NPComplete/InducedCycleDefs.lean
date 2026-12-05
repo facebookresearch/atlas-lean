@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import CSLibExt.Complexity.NPComplete.InducedPathDefs
+
+/-!
 # INDUCED CYCLE: definitions
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`.
+QUESTION: is there a subset `V' ⊆ V` with `|V'| ≥ K` such that the subgraph induced by `V'` is a
+simple cycle on `|V'|` vertices?
+
+This is the variant of INDUCED PATH (Garey and Johnson [GT23], `InducedPathWanted`) in which
+"simple path" is replaced by "simple cycle"; the comment to [GT23] states that "the same result
+holds", with the reference [Yannakakis, 1978c]. The instance type, the graph and the
+well-formedness (a simple edge list and `0 < K ≤ |V|`) are those of `InducedPathDefs`.
+
+"The subgraph induced by `V'` is a simple cycle on `|V'|` vertices" is Mathlib's induced
+containment `(SimpleGraph.cycleGraph m).IsIndContained G` with `m = |V'|`, as `InducedPathDefs`
+uses `SimpleGraph.pathGraph`: an embedding `cycleGraph m ↪g G` is injective and preserves and
+reflects adjacency, so its range has `m` vertices and induces a copy of `cycleGraph m`. A simple
+cycle has at least three vertices, and `cycleGraph m` is a cycle exactly when `m ≥ 3`
+(`cycleGraph 2` is a single edge), so the question also asks for `m ≥ 3`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `inducedCycleDec` in `Cslib.Complexity.NP`, and a
+polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `inducedCycleDec` from SAT
+(`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +51,6 @@ attributed to M. Yannakakis, "Node- and edge-deletion NP-complete problems", Pro
 10th Annual ACM Symposium on Theory of Computing (STOC 1978), 253-264,
 doi:10.1145/800133.804355.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Complexity.NPComplete.InducedPathDefs
 
 @[expose] public section
 

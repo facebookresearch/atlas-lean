@@ -40,10 +40,10 @@ simple cycle on `|V'|` vertices?
 This is the variant of INDUCED PATH (Garey and Johnson [GT23], `InducedPathWanted`) in which
 "simple path" is replaced by "simple cycle"; the comment to [GT23] states that "the same result
 holds", with the reference [Yannakakis, 1978c]. The instance type, the graph and the
-well-formedness (a simple edge list and `0 < K ≤ |V|`) are those of `InducedPathWanted`.
+well-formedness (a simple edge list and `0 < K ≤ |V|`) are those of `InducedPathDefs`.
 
 "The subgraph induced by `V'` is a simple cycle on `|V'|` vertices" is Mathlib's induced
-containment `(SimpleGraph.cycleGraph m).IsIndContained G` with `m = |V'|`, as `InducedPathWanted`
+containment `(SimpleGraph.cycleGraph m).IsIndContained G` with `m = |V'|`, as `InducedPathDefs`
 uses `SimpleGraph.pathGraph`: an embedding `cycleGraph m ↪g G` is injective and preserves and
 reflects adjacency, so its range has `m` vertices and induces a copy of `cycleGraph m`. A simple
 cycle has at least three vertices, and `cycleGraph m` is a cycle exactly when `m ≥ 3`

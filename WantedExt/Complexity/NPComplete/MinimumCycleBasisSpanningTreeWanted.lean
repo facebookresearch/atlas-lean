@@ -54,7 +54,7 @@ edges `{u, v}` of `G` that are not edges of `T` (each edge once, as `u < v`).
 The instance (vertex count `n`, edge list, bound `B`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), `WellFormed` (simple edge list, `0 < B`) and the
 notion of a spanning tree for `G` (a Mathlib `SimpleGraph.IsTree` on all of `V` with `T ≤ G`)
-are those of `WantedExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeWanted`
+are those of `CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeDefs`
 ([ND3], the source of the transformation).
 
 Encoding: the instance is decoded from a bitstring with the repository's

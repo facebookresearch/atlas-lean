@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INTEGRAL FLOW WITH HOMOLOGOUS ARCS: definitions
+
+INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, a capacity
+`c(a) ∈ ℤ⁺` for each `a ∈ A`, a requirement `R ∈ ℤ⁺`, and a set `H ⊆ A × A` of "homologous"
+pairs of arcs. QUESTION: is there a flow function `f : A → ℤ₀⁺` such that (1) `f(a) ≤ c(a)` for
+all `a ∈ A`, (2) for each `v ∈ V - {s, t}`, flow is conserved at `v`, (3) for all pairs
+`⟨a, a'⟩ ∈ H`, `f(a) = f(a')`, and (4) the net flow into `t` is at least `R`?
+
+The vertices are `0, ..., n - 1`. Each arc is a record `(u, v, c)`: the arc from `u` to `v` with
+capacity `c`; there are no self-loops and no repeated arcs. A homologous pair is a pair
+`((u, v), (u', v'))` of arcs, each given by its endpoints. A flow is a function
+`f : Fin n → Fin n → ℕ` (integral and nonnegative) on ordered pairs. Conditions (1) and (2) are
+`IsFeasibleFlow` from `MathlibExt.Combinatorics.Graph.MaxFlowMinCut` for the arc capacities
+`capacity` (`c(a)` on an arc `a`, `0` on every other ordered pair), so the flow also vanishes
+off the arcs, i.e. it is a function on `A`. Conditions (3) and (4) are stated directly. As in
+the source, `s` and `t` need not be distinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +41,6 @@ HOMOLOGOUS ARCS;
 S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974),
 262-279, doi:10.1137/0203021 (Problem N(iii), Theorem 2.2).
 -/
-module
-
-public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

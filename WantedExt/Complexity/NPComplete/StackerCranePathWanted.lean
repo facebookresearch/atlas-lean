@@ -39,7 +39,7 @@ that includes each directed edge in `A` at least once, traversing such edges onl
 specified direction, and that has total length no more than `B`?
 
 This is the path analogue, without specified endpoints, recorded in the comment of Garey and
-Johnson's [ND26] STACKER-CRANE (`StackerCraneWanted`). The instance type, the list of allowed
+Johnson's [ND26] STACKER-CRANE (`StackerCraneDefs`). The instance type, the list of allowed
 traversals `StackerCrane.moves` and `StackerCrane.WellFormed` are the parent's, unchanged. As
 the parent's cycle is a closed walk, the path is a walk (edges may be repeated, as "at least
 once" requires) that need not return to its start: a list of moves, each traversing a directed

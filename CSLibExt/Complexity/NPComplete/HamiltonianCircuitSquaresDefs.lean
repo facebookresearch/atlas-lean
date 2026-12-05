@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphSquareRootDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT for squares of graphs: definitions
+
+INSTANCE: a graph `G = (V, E)` that is the square of a graph, i.e. `G = H²` for some graph `H`
+on `V` (distinct vertices are adjacent in `H²` when their distance in `H` is `1` or `2`).
+QUESTION: does `G` contain a Hamiltonian circuit?
+
+This is restriction (3) of [GT37] HAMILTONIAN CIRCUIT in Garey and Johnson's comment. The
+instance, its well-formedness and the question are those of
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` (a simple graph on `Fin n`,
+`n > 0`, given by an edge list; a Hamiltonian circuit needs at least three vertices). The
+restriction adds that the graph has a square root,
+`GraphSquareRoot.GraphSquareRootFeasible` of
+`CSLibExt.Complexity.NPComplete.GraphSquareRootDefs`: some `H` on `Fin n` has
+`H.square = G` (MathlibExt's `SimpleGraph.square`).
+
+Underground proves that deciding whether the square of a given graph `H` is Hamiltonian is
+NP-complete; computing `H²` from `H` takes polynomial time and gives an instance of this
+problem. The root `H` is not part of the instance; it and a Hamiltonian circuit together are a
+polynomial-size certificate, so the restriction does not affect membership in NP.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +47,6 @@ P. Underground, "On graphs with Hamiltonian squares", Discrete Mathematics 21 (1
 doi:10.1016/0012-365X(78)90164-4 (deciding whether the square of a given graph is Hamiltonian is
 NP-complete).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphSquareRootDefs
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

@@ -6,8 +6,58 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT for perfect graphs: definitions
+
+INSTANCE: a perfect graph `G = (V, E)`.
+QUESTION: does `G` contain a Hamiltonian circuit?
+
+This is HAMILTONIAN CIRCUIT ([GT37], `HamiltonianCycleUndirectedDefs`) restricted to perfect
+graphs. Johnson's 1985 table and its 2022 revision by de Figueiredo, de Melo, Sasaki and Silva list
+the entry as NP-complete. Akiyama, Nishizeki and Saito prove HAMILTONIAN CIRCUIT NP-complete for
+bipartite graphs (planar, of maximum degree 3: `HamiltonianCircuitPlanarBipartiteSubcubicWanted`).
+Bipartite graphs are perfect (an induced subgraph with an edge has chromatic number and clique
+number 2, one without edges has both equal to 1, or 0 when empty), so that reduction produces
+instances of this class. Membership in NP: a Hamiltonian circuit is a certificate, and whether a
+graph is perfect is decidable in polynomial time: perfect graphs are the Berge graphs (no odd hole
+or odd antihole) by the strong perfect graph theorem of Chudnovsky, Robertson, Seymour and Thomas
+(Annals of Mathematics 164 (2006), 51-229, doi:10.4007/annals.2006.164.51), and Berge graphs are
+recognized in polynomial time by Chudnovsky, Cornuéjols, Liu, Seymour and Vušković ("Recognizing
+Berge graphs", Combinatorica 25 (2005), 143-186, doi:10.1007/s00493-005-0012-8). Adding or removing
+isolated vertices does not change whether a graph is perfect, so the binary vertex count does not
+make the problem succinct (an isolated vertex rules out a Hamiltonian circuit).
+
+The instance, the graph, the parent well-formedness (at least one vertex and a simple edge list)
+and the question are those of HAMILTONIAN CIRCUIT
+(`HamiltonianCycleUndirected.HamiltonianCycleUndirectedInstance`,
+`HamiltonianCycleUndirected.Graph`, `HamiltonianCycleUndirected.WellFormed`,
+`HamiltonianCycleUndirected.HamiltonianCycleUndirectedFeasible`: at least three vertices and
+Mathlib's `SimpleGraph.IsHamiltonian`); the restriction adds to `WellFormed` that the graph is
+perfect.
+
+A graph is perfect when every induced subgraph has chromatic number equal to its clique number;
+this is MathlibExt's `MathlibExt.Combinatorics.SimpleGraph.PerfectGraphWanted.IsPerfect` (every
+induced subgraph `G.induce s`, `s : Set V`, has `chromaticNumber = cliqueNum`), as in
+`FeedbackVertexSetPerfectWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitPerfectDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitPerfectDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +70,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

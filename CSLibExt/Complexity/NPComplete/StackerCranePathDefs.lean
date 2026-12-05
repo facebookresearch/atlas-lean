@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
+
+/-!
 # STACKER-CRANE PATH: definitions
+
+INSTANCE: a mixed graph `G = (V, A, E)` (`A` directed edges, `E` undirected edges), a length
+`l(e) ∈ ℤ₀⁺` for each `e ∈ A ∪ E`, and a bound `B ∈ ℤ⁺`. QUESTION: is there a path in `G`
+that includes each directed edge in `A` at least once, traversing such edges only in the
+specified direction, and that has total length no more than `B`?
+
+This is the path analogue, without specified endpoints, recorded in the comment of Garey and
+Johnson's [ND26] STACKER-CRANE (`StackerCraneDefs`). The instance type, the list of allowed
+traversals `StackerCrane.moves` and `StackerCrane.WellFormed` are the parent's, unchanged. As
+the parent's cycle is a closed walk, the path is a walk (edges may be repeated, as "at least
+once" requires) that need not return to its start: a list of moves, each traversing a directed
+edge from its tail to its head or an undirected edge in either direction, where each move
+starts at the vertex where the previous one ended. Its length is the sum of the lengths of its
+moves, counted with repetition; a walk with no moves stays at one vertex, so the empty graph
+has no path. Numbers use the binary encoding. The comment's variant with
+specified endpoints is a separate problem and is not stated here.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +44,6 @@ G. N. Frederickson, M. S. Hecht, and C. E. Kim, "Approximation algorithms for
 some routing problems", SIAM Journal on Computing 7 (1978), 178-193,
 doi:10.1137/0207017 (the entry's reference for STACKER-CRANE).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
 
 @[expose] public section
 

@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
+
+/-!
 # K-COLORABLE INDUCED SUBGRAPH: definitions
+
+For a fixed positive integer `k`:
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`.
+QUESTION: is there a subset `V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by
+`V'` is `k`-colorable, i.e. has a coloring with at most `k` colors?
+
+This is the decision version of MAXIMUM K-COLORABLE INDUCED SUBGRAPH from the Crescenzi-Kann
+compendium, where `k` is a fixed constant; for `k = 1` it is INDEPENDENT SET. Being
+`k`-colorable holds for arbitrarily large graphs (edgeless graphs), does not hold for all graphs
+(the complete graph on `k + 1` vertices) and is hereditary, so the comment to [GT21] (Lewis and
+Yannakakis) makes the problem NP-hard; `V'` with a coloring is a polynomial certificate.
+
+This is INDUCED SUBGRAPH WITH PROPERTY Π ([GT21], `InducedSubgraphWithPropertyPiWanted`) for
+the property "`k`-colorable", so the instance type, `InducedSubgraphWithPropertyPi.WellFormed`
+(a simple edge list on `Fin n` and `0 < K ≤ |V|`, the bound of [GT21]) and
+`InducedSubgraphWithPropertyPi.InducedSubgraphWithPropertyPiFeasible` (some injective
+`f : Fin m ↪ Fin n` with `m ≥ K` whose induced subgraph `G.comap f` has the property) are
+reused unchanged. `k`-colorability is Mathlib's `SimpleGraph.Colorable k`.
+
+The [GT21] theorem assumes that the property can be tested in polynomial time, which fails for
+`k ≥ 3` unless P = NP; the statement below is unconditional for each `k ≥ 1`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +52,6 @@ doi:10.1016/0022-0000(80)90060-4;
 P. Crescenzi and V. Kann, *A compendium of NP optimization problems*, problem
 MAXIMUM K-COLORABLE INDUCED SUBGRAPH.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
 
 @[expose] public section
 

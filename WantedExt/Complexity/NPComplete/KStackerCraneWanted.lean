@@ -47,7 +47,7 @@ Frederickson, Hecht and Kim) with the cycle required to pass through `s`; when `
 and `s` is the tail of a directed edge, every cycle that traverses all of `A` contains `s`.
 
 The mixed graph, the lengths and the bound `K` are a STACKER-CRANE instance
-(`WantedExt.Complexity.NPComplete.StackerCraneWanted`), reused with its `WellFormed` (simple
+(`CSLibExt.Complexity.NPComplete.StackerCraneDefs`), reused with its `WellFormed` (simple
 directed and undirected edge lists on `0, ..., n - 1`, `0 < K`) and its list of moves (each
 directed edge from its tail to its head, each undirected edge in both directions); the instance
 adds `s < n` and `0 < k` (`k` persons). A cycle is, as there, a closed walk given by a list of

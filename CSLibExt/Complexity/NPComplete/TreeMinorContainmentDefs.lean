@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import CSLibExt.Complexity.NPComplete.GraphMinorTestingDefs
+
+/-!
 # TREE MINOR CONTAINMENT: definitions
+
+INSTANCE: trees `G` and `H`.
+QUESTION: does `G` contain `H` as a minor?
+
+This is GRAPH MINOR TESTING (`GraphMinorTestingWanted`) restricted to instances in which both
+graphs are trees. Gima, Kumabe, Kurita, Okada and Otachi (Section 1): "Even when both `G` and `H`
+are trees, in which case we call the problem Tree Minor Containment, it remains NP-complete
+[Matoušek and Thomas]. Furthermore, it remains NP-complete even if the diameters of both trees
+are constant"; it is solvable in polynomial time when the maximum degree of `H` is bounded or
+when both trees are caterpillars. Johnson's column records the same contrast with SUBGRAPH
+ISOMORPHISM and SUBGRAPH HOMEOMORPHISM, which are polynomial-time solvable on trees.
+
+The instance type (vertex count and edge list of `G`, then of `H`), the graphs `hostGraph` and
+`patternGraph` (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), the parent's well-formedness
+(two simple edge lists) and the question `GraphMinorTestingFeasible` (MathlibExt's
+`MetaMathlibExt.IsMinor`: `H` is obtained from `G`, up to isomorphism, by deleting vertices,
+deleting edges and contracting edges) are the parent's. The restriction adds that both graphs are
+trees, Mathlib's `SimpleGraph.IsTree` (connected and acyclic; in particular nonempty).
+
+Membership in NP: a minor model of `H` in `G` (disjoint connected branch sets) is a certificate,
+and being a tree is checked in polynomial time. A tree on `n` vertices has `n - 1` edges, so the
+binary vertex counts do not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Matoušek and R. Thomas, "On the complexity of finding iso- and other morphisms for partial
@@ -21,12 +54,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 8 (
 doi:10.1016/0196-6774(87)90043-5, Section 1 (MINOR CONTAINMENT "remains NP-complete" when both
 graphs are trees, citing P. D. Seymour and P. W. Shor, private communications (1987)).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import CSLibExt.Complexity.NPComplete.GraphMinorTestingDefs
 
 @[expose] public section
 
