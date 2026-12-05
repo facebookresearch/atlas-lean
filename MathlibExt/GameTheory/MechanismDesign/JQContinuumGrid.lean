@@ -20,9 +20,14 @@ import Mathlib.Tactic.Ring
 /-! # The finite triangular grids defining Cont(γ)
 
 Jin, Lu, Qi, Tang and Xiao, *Tight Approximation Ratio of Anonymous Pricing*,
-arXiv:1811.00763, Definition 1 (§3.2 and Appendix D). We index by `n : ℕ` with paper
-mesh size `n+1`, and reverse the paper's order: `k = 0` is the lowest price.
-The last grid cell ends at infinity, where `R(∞) = 0`.
+arXiv:1811.00763, Definition 1 (§3.2 and Appendix D). We index by `n : ℕ`, with the paper's
+resolution parameter `N = n + 1` (grid spacing `1/N`), and reverse the paper's order: `k = 0` is
+the lowest price. The last grid cell ends at infinity, where `R(∞) = 0`.
+
+The definitions below are total functions of real parameters. They describe triangular buyers,
+probabilities and distribution functions only for `γ ≥ 1` and the grid indices
+`k ≤ contGridLast n`; for a single buyer, the quantile and log formulas need a price `v > 0` and an
+increment `d ≥ 0`.
 -/
 
 @[expose] public section
@@ -37,30 +42,40 @@ def contGridLast (n : ℕ) : ℕ := n * (n + 2)
 /-- The price `γ + (k + 1)/(n + 1)` at grid position `k`, in increasing order. -/
 noncomputable def contGridPrice (γ : ℝ) (n k : ℕ) : ℝ := γ + ((k : ℝ) + 1) / ((n : ℝ) + 1)
 
-/-- The increase in potential from adding this triangular buyer, with zero potential
-at the upper endpoint of the last cell, infinity. -/
+/-- The increment `R(v_k) - R(v_{k+1})` at grid index `k`, with `v_k = contGridPrice γ n k`, and
+`R(v_L) - 0` at the last index `L = contGridLast n`, where the top cell ends at infinity. For
+`γ ≥ 1` these are the positive potential increments of Definition 1 (`contGridIncrement_pos`). -/
 noncomputable def contGridIncrement (γ : ℝ) (n k : ℕ) : ℝ :=
   R (contGridPrice γ n k) - if k < contGridLast n then R (contGridPrice γ n (k + 1)) else 0
 
-/-- Monopoly quantile of the triangular buyer with price `v` and potential increment `d`. -/
+/-- The quantile `(exp d - 1) / (v + (exp d - 1))`. For `v > 0` and `d ≥ 0` it lies in `[0, 1)`
+(`triangularMonopolyQuantile_mem`) and is the monopoly quantile of the triangular buyer with price
+`v` and potential increment `d` (`triangularMonopolyQuantile_potential`). -/
 noncomputable def triangularMonopolyQuantile (v d : ℝ) : ℝ :=
   (Real.exp d - 1) / (v + (Real.exp d - 1))
 
-/-- Buyers whose positive virtual value exceeds `x`, as in Appendix D, Eq. (28). -/
+/-- The grid indices `k ≤ contGridLast n` with `x < contGridPrice γ n k`, the strict condition in
+Eq. (28) of Appendix D. For `γ ≥ 1` these are the buyers whose positive virtual value exceeds `x`.
+-/
 noncomputable def contGridActive (γ : ℝ) (n : ℕ) (x : ℝ) : Finset ℕ :=
   (range (contGridLast n + 1)).filter fun k => x < contGridPrice γ n k
 
-/-- The CDF of the maximum positive virtual value of the finite triangular instance, on
-`x > 1`: buyer `k` contributes its atom `q_k` at value `v_k`, independently of other buyers.
-The nonpositive branch of each triangular curve does not affect this CDF. -/
+/-- The product of `1 - q_k` over the active indices `k`, where
+`q_k = triangularMonopolyQuantile v_k d_k` with `v_k = contGridPrice γ n k` and
+`d_k = contGridIncrement γ n k`. For `γ ≥ 1` and `x > 1` this is the distribution function at `x`
+of the largest virtual value of the finite triangular instance: buyer `k` has the virtual value
+`v_k` with probability `q_k`, independently of the others, and a nonpositive virtual value
+otherwise. For `γ < 1` it need not be a probability. -/
 noncomputable def contGridVirtualCDF (γ : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   ∏ k ∈ contGridActive γ n x,
     (1 - triangularMonopolyQuantile (contGridPrice γ n k) (contGridIncrement γ n k))
 
-/-- Negative log of a triangular buyer's virtual CDF below its positive atom. -/
+/-- The log term `log(1 + (exp d - 1) / v)`. For `v > 0` and `d ≥ 0` it equals `-log(1 - q)` with
+`q = triangularMonopolyQuantile v d` (`one_sub_triangularMonopolyQuantile_eq_exp`). -/
 noncomputable def triangularLogTerm (v d : ℝ) : ℝ := Real.log (1 + (Real.exp d - 1) / v)
 
-/-- The sum of negative log CDF terms of the active grid buyers. -/
+/-- The sum of `triangularLogTerm v_k d_k` over the active indices `k`. For `γ ≥ 1`,
+`contGridVirtualCDF γ n x = exp (-contGridLog γ n x)` (`contGridVirtualCDF_eq_exp`). -/
 noncomputable def contGridLog (γ : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ contGridActive γ n x, triangularLogTerm (contGridPrice γ n k) (contGridIncrement γ n k)
 
@@ -113,7 +128,9 @@ lemma one_sub_triangularMonopolyQuantile_eq_exp {v d : ℝ} (hv : 0 < v) (hd : 0
   field_simp
   ring
 
-/-- The sum of finite log terms really is the negative logarithm of the CDF product. -/
+/-- For `γ ≥ 1` and every real `x`, `contGridVirtualCDF γ n x = exp (-contGridLog γ n x)`. The
+identity holds for all `x`; the product is a distribution function of virtual values on `x > 1`.
+-/
 theorem contGridVirtualCDF_eq_exp {γ : ℝ} (hγ : 1 ≤ γ) (n : ℕ) (x : ℝ) :
     contGridVirtualCDF γ n x = Real.exp (-contGridLog γ n x) := by
   unfold contGridVirtualCDF contGridLog
@@ -121,7 +138,8 @@ theorem contGridVirtualCDF_eq_exp {γ : ℝ} (hγ : 1 ≤ γ) (n : ℕ) (x : ℝ
   exact Finset.prod_congr rfl fun k _ => one_sub_triangularMonopolyQuantile_eq_exp
     (zero_lt_one.trans (contGridPrice_gt hγ n k)) (contGridIncrement_nonneg hγ n k)
 
-/-- First potentially active grid index at price `x` (which may lie above the last buyer). -/
+/-- The first grid index whose price exceeds `max x γ` (`contGridStart_lower`). It is not clamped
+to the last index `contGridLast n`, so it may lie above the grid. -/
 noncomputable def contGridStart (γ : ℝ) (n : ℕ) (x : ℝ) : ℕ :=
   ⌊((n : ℝ) + 1) * max (x - γ) 0⌋₊
 
@@ -180,12 +198,17 @@ lemma contGridActive_eq_Ico (γ : ℝ) (n : ℕ) (x : ℝ) :
       gcongr
     exact (le_max_left x γ).trans_lt ((contGridStart_lower γ n x).trans_le hv)
 
+/-- For `a ≤ b`, `∑_{k ∈ [a, b)} (f k - f (k + 1)) = f a - f b`, the reverse of
+`Finset.sum_Ico_sub`. -/
 lemma sum_Ico_sub_succ (f : ℕ → ℝ) {a b : ℕ} (h : a ≤ b) :
     ∑ k ∈ Finset.Ico a b, (f k - f (k + 1)) = f a - f b := by
-  rw [Finset.sum_Ico_eq_sub _ h, Finset.sum_range_sub', Finset.sum_range_sub']
-  ring
+  have hs : ∑ k ∈ Finset.Ico a b, (f (k + 1) - f k) = f b - f a := Finset.sum_Ico_sub f h
+  rw [← neg_sub (f b) (f a), ← hs, ← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun k _ => (neg_sub _ _).symm
 
-/-- Definition 1's potential budget telescopes exactly, including its top cell at infinity. -/
+/-- For `a ≤ L = contGridLast n`, the increments at the indices `a, …, L`, including the last one
+`R(v_L) - 0`, sum to `R(v_a)`: Definition 1's potential budget telescopes. The bound on `a` is
+needed: for `a > L` the sum is empty, while `R(v_a) > 0` when `γ ≥ 1`. -/
 theorem sum_contGridIncrement_Ico (γ : ℝ) (n a : ℕ) (ha : a ≤ contGridLast n) :
     ∑ k ∈ Finset.Ico a (contGridLast n + 1), contGridIncrement γ n k = R (contGridPrice γ n a) := by
   rw [Finset.sum_Ico_succ_top ha]
@@ -196,8 +219,9 @@ theorem sum_contGridIncrement_Ico (γ : ℝ) (n a : ℕ) (ha : a ≤ contGridLas
       rw [contGridIncrement, ite_eq_left (Finset.mem_Ico.mp hk).2]
   rw [he, contGridIncrement, ite_eq_right (lt_irrefl _), sub_zero, sub_add_cancel]
 
-/-- The potential of a single triangular grid buyer at its monopoly price is its
-specified increment, so the explicit quantile realizes Definition 1's constraint. -/
+/-- For `v > 0` and `d ≥ 0`, with `q = triangularMonopolyQuantile v d`,
+`log(1 + v q / (1 - q)) = d`: the potential of the triangular buyer at its monopoly price is its
+increment `d`. -/
 lemma triangularMonopolyQuantile_potential {v d : ℝ} (hv : 0 < v) (hd : 0 ≤ d) :
     Real.log (1 + v * triangularMonopolyQuantile v d /
       (1 - triangularMonopolyQuantile v d)) = d := by
@@ -215,7 +239,10 @@ lemma triangularMonopolyQuantile_potential {v d : ℝ} (hv : 0 < v) (hd : 0 ≤ 
   have hs : 1 + a = Real.exp d := by dsimp [a]; ring
   rw [hs, Real.log_exp]
 
-/-- Definition 1's prefix potential constraint in increasing-grid coordinates. -/
+/-- For `γ ≥ 1` and `a ≤ L = contGridLast n`, the sum over `k = a, …, L` of
+`log(1 + v_k q_k / (1 - q_k))` equals `R(v_a)`, where `v_k` is the grid price and `q_k` its
+monopoly quantile. This is the prefix potential constraint of Definition 1 in increasing-grid
+coordinates. -/
 theorem sum_triangularMonopolyQuantile_potential_eq_R {γ : ℝ} (hγ : 1 ≤ γ)
     (n a : ℕ) (ha : a ≤ contGridLast n) :
     ∑ k ∈ Finset.Ico a (contGridLast n + 1),
