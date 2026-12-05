@@ -125,13 +125,13 @@ example : pairProb pairB 0 s₃ w 0 1 + pairProb pairB 0 s₃ w 1 2 = 4 / 5 := b
   norm_num
 
 -- The marginal of the posterior at `(0, 1)` is the base-pair probability `3/5`.
-example : marginal (boltzmannPosterior pairB 0 s₃ w)
+example : marginal (structurePosterior pairB 0 s₃ w)
     ((⟨0, by decide⟩ : Fin s₃.length), (⟨1, by decide⟩ : Fin s₃.length)) = 3 / 5 := by
-  rw [marginal_boltzmannPosterior, pairProb_s₃]
+  rw [marginal_structurePosterior, pairProb_s₃]
   norm_num
 
 -- The posterior gives the vector of `{(0, 1)}` the weight `3/5`.
-example : boltzmannPosterior pairB 0 s₃ w (toVector s₃ {(0, 1)}) = 3 / 5 := by
+example : structurePosterior pairB 0 s₃ w (toVector s₃ {(0, 1)}) = 3 / 5 := by
   have hmem : ({(0, 1)} : Finset (ℕ × ℕ)) ∈ structures pairB 0 s₃ := by
     rw [structures_s₃]
     simp
@@ -144,7 +144,7 @@ example : boltzmannPosterior pairB 0 s₃ w (toVector s₃ {(0, 1)}) = 3 / 5 := 
       exact toVector_injOn hP hmem h
     · rintro rfl
       exact ⟨hmem, rfl⟩
-  rw [boltzmannPosterior, hfilt, total_weight, Finset.sum_singleton]
+  rw [structurePosterior, hfilt, total_weight, Finset.sum_singleton]
   norm_num [weight, w]
 
 /-! ### Thresholds `1/2` and `2/3` -/
@@ -181,36 +181,36 @@ theorem pairProb_ne_half (i j : ℕ) (_ : i < s₃.length) (_ : j < s₃.length)
 
 -- `γ = 1`: the vector of `{(0, 1)}` is a `1`-centroid estimator, and `{(0, 1)}` is the only
 -- secondary structure with that property; `∅` and `{(1, 2)}` are not.
-example : IsGammaCentroidEstimator (boltzmannPosterior pairB 0 s₃ w)
+example : IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
     (structureVectors pairB 0 s₃) 1 (toVector s₃ {(0, 1)}) := by
   have h := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
     w_nonneg zero_le_one le_rfl).2.1
   rwa [thresholdStructure_one] at h
 
 theorem eq_of_one {P : Finset (ℕ × ℕ)} (hP : P ∈ structures pairB 0 s₃)
-    (h : IsGammaCentroidEstimator (boltzmannPosterior pairB 0 s₃ w)
+    (h : IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
       (structureVectors pairB 0 s₃) 1 (toVector s₃ P)) : P = {(0, 1)} := by
   have := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
     w_nonneg zero_le_one le_rfl).2.2 pairProb_ne_one P hP h
   rwa [thresholdStructure_one] at this
 
-example : ¬IsGammaCentroidEstimator (boltzmannPosterior pairB 0 s₃ w)
+example : ¬IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
     (structureVectors pairB 0 s₃) 1 (toVector s₃ ∅) := fun h =>
   absurd (eq_of_one (by rw [structures_s₃]; simp) h) (by decide)
 
-example : ¬IsGammaCentroidEstimator (boltzmannPosterior pairB 0 s₃ w)
+example : ¬IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
     (structureVectors pairB 0 s₃) 1 (toVector s₃ {(1, 2)}) := fun h =>
   absurd (eq_of_one (by rw [structures_s₃]; simp) h) (by decide)
 
 -- `γ = 1/2`: the vector of `∅` is a `1/2`-centroid estimator, the only one among the secondary
 -- structures; `{(0, 1)}` is not.
-example : IsGammaCentroidEstimator (boltzmannPosterior pairB 0 s₃ w)
+example : IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
     (structureVectors pairB 0 s₃) (1 / 2) (toVector s₃ ∅) := by
   have h := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
     w_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).2.1
   rwa [thresholdStructure_half] at h
 
-example : ¬IsGammaCentroidEstimator (boltzmannPosterior pairB 0 s₃ w)
+example : ¬IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
     (structureVectors pairB 0 s₃) (1 / 2) (toVector s₃ {(0, 1)}) := by
   intro h
   have := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)

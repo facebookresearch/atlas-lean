@@ -32,16 +32,16 @@ structure that is a γ-centroid estimator, and the only one when no base-pair pr
 
 * `toVector s P`: the binary vector of a set `P` of pairs, over the pairs of positions of `s`;
   `structureVectors pair m s`: the vectors of the secondary structures.
-* `boltzmannPosterior pair m s w`: the weight `weight w P / Z` of the vector of each secondary
+* `structurePosterior pair m s w`: the weight `weight w P / Z` of the vector of each secondary
   structure `P`; for nonnegative weights it is a probability distribution supported on
-  `structureVectors pair m s` (`boltzmannPosterior_nonneg`, `sum_boltzmannPosterior`,
-  `boltzmannPosterior_eq_zero`).
+  `structureVectors pair m s` (`structurePosterior_nonneg`, `sum_structurePosterior`,
+  `structurePosterior_eq_zero`).
 * `thresholdStructure pair m s w t`: the pairs of positions of base-pair probability greater
   than `t`.
 
 ## Main results
 
-* `marginal_boltzmannPosterior`: the marginals of `boltzmannPosterior` are the base-pair
+* `marginal_structurePosterior`: the marginals of `structurePosterior` are the base-pair
   probabilities.
 * `thresholdStructure_isGammaCentroidEstimator`: for nonnegative weights and `0 ≤ γ ≤ 1`, the
   threshold structure at `1 / (γ + 1)` is a secondary structure whose vector is a γ-centroid
@@ -80,7 +80,7 @@ def structureVectors : Set (Fin s.length × Fin s.length → Bool) :=
 -- The posterior on binary vectors of the structure ensemble with weights `w`: a binary vector
 -- gets the weight of the secondary structures it represents, divided by their total weight
 -- `Z = ∑_P weight w P`.
-noncomputable def boltzmannPosterior (w : ℕ → ℕ → ℝ)
+noncomputable def structurePosterior (w : ℕ → ℕ → ℝ)
     (y : Fin s.length × Fin s.length → Bool) : ℝ :=
   (∑ P ∈ structures pair m s with toVector s P = y, weight w P) /
     ∑ P ∈ structures pair m s, weight w P
@@ -98,9 +98,9 @@ private theorem lt_length_of_mem {P : Finset (ℕ × ℕ)} (hP : IsStructure pai
   exact ⟨(List.getElem?_eq_some_iff.mp ha).choose, (List.getElem?_eq_some_iff.mp hb).choose⟩
 
 -- Secondary structures with the same vector are equal.
-theorem toVector_injOn {P Q : Finset (ℕ × ℕ)} (hP : P ∈ structures pair m s)
-    (hQ : Q ∈ structures pair m s) (h : toVector s P = toVector s Q) : P = Q := by
-  rw [mem_structures] at hP hQ
+theorem toVector_injOn : Set.InjOn (toVector s) (structures pair m s : Set (Finset (ℕ × ℕ))) := by
+  intro P hP Q hQ h
+  rw [Finset.mem_coe, mem_structures] at hP hQ
   ext p
   constructor
   · intro hp
@@ -116,20 +116,20 @@ private theorem total_pos {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j) 
   lt_of_lt_of_le one_pos (one_le_sum_weight pair m s w hw)
 
 -- For nonnegative weights the posterior is nonnegative.
-theorem boltzmannPosterior_nonneg {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j)
-    (y : Fin s.length × Fin s.length → Bool) : 0 ≤ boltzmannPosterior pair m s w y :=
+theorem structurePosterior_nonneg {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j)
+    (y : Fin s.length × Fin s.length → Bool) : 0 ≤ structurePosterior pair m s w y :=
   div_nonneg (sum_nonneg fun _ _ => prod_nonneg fun _ _ => hw _ _) (total_pos hw).le
 
 -- For nonnegative weights the posterior has total weight `1`.
-theorem sum_boltzmannPosterior {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j) :
-    ∑ y, boltzmannPosterior pair m s w y = 1 := by
-  simp only [boltzmannPosterior, ← sum_div, sum_fiberwise]
+theorem sum_structurePosterior {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j) :
+    ∑ y, structurePosterior pair m s w y = 1 := by
+  simp only [structurePosterior, ← sum_div, sum_fiberwise]
   exact div_self (total_pos hw).ne'
 
 -- The posterior vanishes off the vectors of secondary structures.
-theorem boltzmannPosterior_eq_zero (w : ℕ → ℕ → ℝ) {y : Fin s.length × Fin s.length → Bool}
-    (hy : y ∉ structureVectors pair m s) : boltzmannPosterior pair m s w y = 0 := by
-  rw [boltzmannPosterior, sum_eq_zero, zero_div]
+theorem structurePosterior_eq_zero (w : ℕ → ℕ → ℝ) {y : Fin s.length × Fin s.length → Bool}
+    (hy : y ∉ structureVectors pair m s) : structurePosterior pair m s w y = 0 := by
+  rw [structurePosterior, sum_eq_zero, zero_div]
   intro P hP
   rw [mem_filter] at hP
   exact absurd ⟨P, hP.1, hP.2⟩ hy
@@ -149,10 +149,10 @@ Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estim
 bioinformatics*, PLoS ONE 6 (2011), e16450, Eq. (7) and Appendix, "Secondary structure
 prediction of an RNA sequence (Problem 2)" (the marginalized probability is the base-pairing
 probability). -/
-theorem marginal_boltzmannPosterior (w : ℕ → ℕ → ℝ) (q : Fin s.length × Fin s.length) :
-    marginal (boltzmannPosterior pair m s w) q = pairProb pair m s w q.1 q.2 := by
+theorem marginal_structurePosterior (w : ℕ → ℕ → ℝ) (q : Fin s.length × Fin s.length) :
+    marginal (structurePosterior pair m s w) q = pairProb pair m s w q.1 q.2 := by
   rw [marginal, pairProb]
-  simp only [boltzmannPosterior, ← sum_div]
+  simp only [structurePosterior, ← sum_div]
   congr 1
   rw [sum_fiberwise_eq_sum_filter]
   refine sum_congr ?_ fun _ _ => rfl
@@ -215,9 +215,9 @@ theorem isStructure_thresholdStructure {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 
 -- posterior.
 theorem toVector_thresholdStructure (w : ℕ → ℕ → ℝ) (γ : ℝ) :
     toVector s (thresholdStructure pair m s w (1 / (γ + 1))) =
-      consensus (boltzmannPosterior pair m s w) γ := by
+      consensus (structurePosterior pair m s w) γ := by
   funext q
-  simp [toVector, thresholdStructure, consensus, marginal_boltzmannPosterior]
+  simp [toVector, thresholdStructure, consensus, marginal_structurePosterior]
 
 /-- **γ-centroid RNA secondary structures by thresholding base-pair probabilities.** Let `s` be a
 sequence, `pair` a complementarity relation, `m` a minimum hairpin size and `w i j ≥ 0` weights
@@ -226,7 +226,7 @@ have probabilities `weight w P / Z`, where `weight w P = ∏_{(i, j) ∈ P} w i 
 `Z = ∑_P weight w P ≥ 1`, so that the pair `(i, j)` has the base-pair probability
 `pairProb pair m s w i j`; represent a set of pairs by its binary vector over the ordered pairs of
 positions of `s`, which is `1` exactly at its pairs, and give each binary vector the probability
-of the secondary structures it represents (`boltzmannPosterior`). Let `0 ≤ γ ≤ 1` and let `T` be
+of the secondary structures it represents (`structurePosterior`). Let `0 ≤ γ ≤ 1` and let `T` be
 the set of ordered pairs `(i, j)` of positions of `s` with base-pair probability greater than
 `1 / (γ + 1)`. Then `T` is a secondary structure; its vector is a γ-centroid estimator
 (`IsGammaCentroidEstimator`) over the vectors of the secondary structures; and if no ordered pair
@@ -239,26 +239,26 @@ sequence (Problem 2)", Property 6, from Corollary 1; the uniqueness clause is de
 theorem thresholdStructure_isGammaCentroidEstimator {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j)
     {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
     IsStructure pair m s (thresholdStructure pair m s w (1 / (γ + 1))) ∧
-      IsGammaCentroidEstimator (boltzmannPosterior pair m s w) (structureVectors pair m s) γ
+      IsGammaCentroidEstimator (structurePosterior pair m s w) (structureVectors pair m s) γ
         (toVector s (thresholdStructure pair m s w (1 / (γ + 1)))) ∧
       ((∀ i j, i < s.length → j < s.length → pairProb pair m s w i j ≠ 1 / (γ + 1)) →
         ∀ P ∈ structures pair m s,
-          IsGammaCentroidEstimator (boltzmannPosterior pair m s w) (structureVectors pair m s) γ
+          IsGammaCentroidEstimator (structurePosterior pair m s w) (structureVectors pair m s) γ
               (toVector s P) →
             P = thresholdStructure pair m s w (1 / (γ + 1))) := by
   have ht : 1 / 2 ≤ 1 / (γ + 1) := one_div_le_one_div_of_le (by linarith) (by linarith)
   have hT := isStructure_thresholdStructure (pair := pair) (m := m) (s := s) hw ht
   have hTmem : thresholdStructure pair m s w (1 / (γ + 1)) ∈ structures pair m s :=
     (mem_structures pair m s _).mpr hT
-  have hc : consensus (boltzmannPosterior pair m s w) γ ∈ structureVectors pair m s :=
+  have hc : consensus (structurePosterior pair m s w) γ ∈ structureVectors pair m s :=
     ⟨_, hTmem, toVector_thresholdStructure w γ⟩
-  have hsum := sum_boltzmannPosterior (pair := pair) (m := m) (s := s) hw
+  have hsum := sum_structurePosterior (pair := pair) (m := m) (s := s) hw
   refine ⟨hT, ?_, fun hne P hP hPc => ?_⟩
   · rw [toVector_thresholdStructure]
     exact isGammaCentroidEstimator_consensus _ hsum (by linarith) hc
   · have hne' (q : Fin s.length × Fin s.length) :
-        marginal (boltzmannPosterior pair m s w) q ≠ 1 / (γ + 1) := by
-      rw [marginal_boltzmannPosterior]
+        marginal (structurePosterior pair m s w) q ≠ 1 / (γ + 1) := by
+      rw [marginal_structurePosterior]
       exact hne _ _ q.1.isLt q.2.isLt
     have h := eq_consensus_of_isGammaCentroidEstimator _ hsum (by linarith) hc hne' hPc
     rw [← toVector_thresholdStructure] at h
