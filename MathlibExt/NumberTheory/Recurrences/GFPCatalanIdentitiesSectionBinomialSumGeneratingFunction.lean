@@ -26,7 +26,7 @@ namespace MetaMathlibExt
 
 open Finset
 
--- The alternating section sum vanishes below the section width.
+-- For `ℓ ≤ N`, the alternating sum vanishes when `s < ℓ`.
 private theorem alternating_section_zero {ℓ s N : ℕ} (hs : s < ℓ) (hℓN : ℓ ≤ N) :
     ∑ i ∈ range (ℓ + 1), (ℓ.choose i : ℤ) * (-1) ^ i * ((N - i).choose s : ℤ) = 0 := by
   induction ℓ generalizing s N with
