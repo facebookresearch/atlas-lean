@@ -4,3 +4,10 @@ A central phase oscillator with frequency adaptation coupled to peripheral oscil
 
 - [Stability of synchronization and winner-take-all equilibria](stability-of-synchronization-and-winner-take-all-equilibria.md)
 - [Frequency capture by the winning oscillator](frequency-capture-by-the-winning-oscillator.md)
+- [Coord](coord.md)
+- [Drive](drive.md)
+- [Field](field.md)
+- [Point](point.md)
+- [Endpoint Slopes](endpoint-slopes.md)
+- [Phase Block](phase-block.md)
+- [Jacobian](jacobian.md)
