@@ -231,6 +231,8 @@ private lemma simplicial_d : (bicomplex.X 1).d 2 1 = 𝟙 V := by
     norm_num [Fin.sum_univ_succ]
   exact congrArg (fun f : K ⟶ K => f.f 1) h
 private lemma boundary_component : i12 ≫ total.d 3 2 = i02 - i11 := by
+  change bicomplex.ιTotal (.down ℕ) 1 2 3 rfl ≫
+    (bicomplex.total (.down ℕ)).d 3 2 = i02 - i11
   rw [HomologicalComplex₂.total_d, Preadditive.comp_add,
     HomologicalComplex₂.ι_D₁, HomologicalComplex₂.ι_D₂]
   rw [bicomplex.d₁_eq (.down ℕ) (show (ComplexShape.down ℕ).Rel 1 0 from rfl) 2 2 rfl,
@@ -247,7 +249,7 @@ private def second : total.X 2 ⟶ V :=
 private lemma i02_first : i02 ≫ first = 𝟙 V := by
   change bicomplex.ιTotal (.down ℕ) 0 2 2 rfl ≫ bicomplex.totalDesc _ = 𝟙 V
   rw [bicomplex.ι_totalDesc]
-  simp
+  simp <;> rfl
 private lemma i11_first : i11 ≫ first = 0 := by
   change bicomplex.ιTotal (.down ℕ) 1 1 2 rfl ≫ bicomplex.totalDesc _ = 0
   rw [bicomplex.ι_totalDesc]
@@ -259,7 +261,7 @@ private lemma i02_second : i02 ≫ second = 0 := by
 private lemma i11_second : i11 ≫ second = 𝟙 V := by
   change bicomplex.ιTotal (.down ℕ) 1 1 2 rfl ≫ bicomplex.totalDesc _ = 𝟙 V
   rw [bicomplex.ι_totalDesc]
-  simp
+  simp <;> rfl
 
 example : (total.d 3 2).hom (i12.hom (1 : k)) =
     i02.hom (1 : k) - i11.hom (1 : k) := by
@@ -311,7 +313,7 @@ private lemma projection_inclusion_zero {D : Type*} [Category* D] [Abelian D]
   have h := congrArg
     (fun f : (alternatingFaceMapComplex D).obj X ⟶ (alternatingFaceMapComplex D).obj X =>
       f.f 0) (DoldKan.PInftyToNormalizedMooreComplex_comp_inclusionOfMooreComplexMap X)
-  simpa only [HomologicalComplex.comp_f, DoldKan.PInfty_f_0] using h
+  convert h using 1 <;> rfl
 
 private lemma normalization_inclusion : E.hom.f 0 ≫ j =
     F.map ((inclusionOfMooreComplexMap Native).f 0) ≫ t.app (op ⦋0⦌) := by
@@ -324,15 +326,38 @@ private lemma normalization_inclusion : E.hom.f 0 ≫ j =
   have hm : (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
       (inclusionOfMooreComplexMap (Native ⋙ F)).f 0 =
         F.map ((inclusionOfMooreComplexMap Native).f 0) := by
-    rw [NormalizedQuotient.mooreCompMapIso_hom_f, Category.assoc,
-      projection_inclusion_zero, Category.comp_id]
-  change (𝟙 _ ≫ (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
-    ((normalizedMooreComplex C).map t).f 0) ≫ j = _
-  rw [Category.id_comp, Category.assoc, hn, ← Category.assoc, hm]
+    have h := congrArg
+      (fun f : (F.mapHomologicalComplex (.down ℕ)).obj
+          ((normalizedMooreComplex (ModuleCat B)).obj Native) ⟶
+          (alternatingFaceMapComplex C).obj (Native ⋙ F) => f.f 0)
+      (NormalizedQuotient.mooreCompMapIso_hom_inclusion F Native)
+    change (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+      (inclusionOfMooreComplexMap (Native ⋙ F)).f 0 =
+        F.map ((inclusionOfMooreComplexMap Native).f 0) ≫ 𝟙 _ at h
+    exact h.trans (Category.comp_id _)
+  calc
+    E.hom.f 0 ≫ j =
+        ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+          ((normalizedMooreComplex C).map t).f 0) ≫ j := by
+      exact congrArg (fun q => q ≫ j)
+        (Category.id_comp
+          ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+            ((normalizedMooreComplex C).map t).f 0))
+    _ = (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+        (((normalizedMooreComplex C).map t).f 0 ≫ j) := Category.assoc _ _ _
+    _ = (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+        ((inclusionOfMooreComplexMap (Native ⋙ F)).f 0 ≫ t.app (op ⦋0⦌)) :=
+      congrArg (fun q => (((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫ q) hn
+    _ = ((((NormalizedQuotient.mooreCompMapIso F).app Native).hom.f 0) ≫
+        (inclusionOfMooreComplexMap (Native ⋙ F)).f 0) ≫ t.app (op ⦋0⦌) :=
+      (Category.assoc _ _ _).symm
+    _ = F.map ((inclusionOfMooreComplexMap Native).f 0) ≫ t.app (op ⦋0⦌) :=
+      congrArg (fun q => q ≫ t.app (op ⦋0⦌)) hm
 
 private lemma normalization_value : j.hom ((E.hom.f 0).hom groundPoint) = targetPoint := by
   have hp : F.map p ≫ F.map ((inclusionOfMooreComplexMap Native).f 0) = 𝟙 _ := by
-    rw [← F.map_comp, projection_inclusion_zero, F.map_id]
+    exact (F.map_comp p ((inclusionOfMooreComplexMap Native).f 0)).symm.trans
+      ((congrArg F.map (projection_inclusion_zero Native)).trans (F.map_id _))
   have h := ConcreteCategory.congr_hom normalization_inclusion groundPoint
   have hv := ConcreteCategory.congr_hom hp raw
   have hd : (t.app (op ⦋0⦌)).hom raw = targetPoint :=
@@ -354,6 +379,8 @@ private lemma class₀_map {K L : ChainComplex C ℕ} (f : K ⟶ L) (x : K.X 0) 
   have hc : K.cycles₀Iso.inv ≫ HomologicalComplex.cyclesMap f 0 =
       f.f 0 ≫ L.cycles₀Iso.inv := by
     apply (cancel_mono L.cycles₀Iso.hom).mp
+    change (K.cycles₀Iso.inv ≫ HomologicalComplex.cyclesMap f 0) ≫ L.iCycles 0 =
+      (f.f 0 ≫ L.cycles₀Iso.inv) ≫ L.iCycles 0
     rw [Category.assoc, HomologicalComplex.cyclesMap_i, ← Category.assoc]
     change (K.cycles₀Iso.inv ≫ K.cycles₀Iso.hom) ≫ f.f 0 =
       (f.f 0 ≫ L.cycles₀Iso.inv) ≫ L.cycles₀Iso.hom
