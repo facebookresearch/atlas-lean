@@ -4,7 +4,7 @@ The statements below develop e theory.
 
 ## Statements
 
-- [Asymptotic morphisms of C-star algebras](asymptotic-morphism.md)
+- [Homotopies of asymptotic morphisms](asymptotic-morphism.md)
 - [Connes–Higson E-theory](connes-higson-e-theory.md)
 - [Excision in E-theory](e-theory-excision.md)
 - [The canonical map from KK to E-theory](kk-to-e-theory.md)

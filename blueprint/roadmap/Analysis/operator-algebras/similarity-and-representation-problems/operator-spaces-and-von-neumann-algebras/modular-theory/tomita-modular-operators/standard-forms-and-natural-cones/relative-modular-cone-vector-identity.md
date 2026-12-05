@@ -21,6 +21,6 @@ the identity.
 
 ## Sources
 
-- Huzihiro Araki, Relative Entropy of States of von Neumann Algebras, Publications of RIMS 11 (1976), 809–833 — [checked edition](https://doi.org/10.2977/prims/1195191148), §2 equation (2.1), printed p.810; publisher PDF visually checked.
+- Huzihiro Araki, Relative Entropy of States of von Neumann Algebras, Publications of RIMS 11 (1976), 809–833 — [checked edition](https://doi.org/10.2977/prims/1195191148), §2 equation (2.1), printed p.810.
 - Uffe Haagerup, The standard form of von Neumann algebras, Mathematica Scandinavica 37 (1975), 271–283 — [checked edition](https://doi.org/10.7146/math.scand.a-11606), Lemma 2.9, p.278.
 - Huzihiro Araki, Relative Entropy for States of von Neumann Algebras II, Publications of RIMS 13 (1977), 173–192 — [checked edition](https://doi.org/10.2977/prims/1195190105), Theorem 2.4(2), pp.175–176; genuine relative-polar formula, not solely a single-vector standard-form theorem.

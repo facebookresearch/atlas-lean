@@ -18,7 +18,8 @@ and block rotations give commutativity.
 
 ## Proof depends on
 
-- [Asymptotic morphisms of C-star algebras](asymptotic-morphism.md)
+- [Asymptotic star morphisms](../../../norm-estimates-stability-and-cohomology/asymptotic-morphism.md)
+- [Homotopies of asymptotic morphisms](asymptotic-morphism.md)
 
 ## Sources
 
