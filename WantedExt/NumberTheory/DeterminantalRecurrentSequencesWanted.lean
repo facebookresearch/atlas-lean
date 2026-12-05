@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo
 public import MathlibExt.NumberTheory.FibonacciPellCompositionSums
+public import MathlibExt.NumberTheory.DeterminantalRecurrentSequencesFibJacobsthalPellCompositionSums
 
 namespace MetaMathlibExt
 
@@ -48,36 +49,6 @@ public theorem_wanted composition_sum_succ_mul_two_zpow (n : ℕ) (hn : 1 ≤ n)
         ((c.blocksFun i : ℚ) + 1) * (2 : ℚ) ^ ((c.blocksFun i : ℤ) - 2) =
       if Odd n then 5 ^ ((n - 1) / 2) * (Nat.fib (n + 1) : ℚ)
       else 5 ^ ((n - 2) / 2) * (lucasNumber (n + 1) : ℚ)
-
-/-- **Composition-sum formulas for $F_{n+3}$, $F_{3n+1}$ and Jacobsthal and Pell numbers.** Let
-$F_k$ be the Fibonacci numbers, $P_k$ the Pell numbers and $J_k$ the Jacobsthal numbers, that is,
-the Lucas sequence $U(1, -2)$, with $J_0 = 0$, $J_1 = 1$ and $J_{k+2} = J_{k+1} + 2 J_k$. For
-every $n \ge 1$, with each sum running over all compositions $(c_1, \dots, c_r)$ of $n$ (tuples
-of positive integers with $c_1 + \dots + c_r = n$),
-$\sum \prod_{i=1}^{r} (-1)^{c_i - 1} (c_i + 2) = F_{n+3}$,
-$\sum \prod_{i=1}^{r} (-1)^{c_i - 1} (4 c_i + 2) = 2 F_{3n+1}$,
-$\sum \prod_{i=1}^{r} (-2)^{c_i - 1} (2 c_i + 3) = J_{n+3}$,
-$\sum \prod_{i=1}^{r} c_i 2^{c_i - 1} = J_{2n}$ and
-$\sum \prod_{i=1}^{r} 4 c_i = 2 P_{2n}$.
-
-Identity (14) of the source is not included.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Corollary 3, equations (13) and
-(15)-(18). -/
-public theorem_wanted fib_jacobsthal_pell_composition_sums (n : ℕ) (hn : 1 ≤ n) :
-    ∑ c : Composition n, ∏ i : Fin c.length,
-        (-1 : ℚ) ^ (c.blocksFun i - 1) * ((c.blocksFun i : ℚ) + 2) = Nat.fib (n + 3) ∧
-      ∑ c : Composition n, ∏ i : Fin c.length,
-        (-1 : ℚ) ^ (c.blocksFun i - 1) * (4 * (c.blocksFun i : ℚ) + 2) =
-          2 * Nat.fib (3 * n + 1) ∧
-      ∑ c : Composition n, ∏ i : Fin c.length,
-        (-2 : ℚ) ^ (c.blocksFun i - 1) * (2 * (c.blocksFun i : ℚ) + 3) =
-          lucasU ⟨1, -2, by decide⟩ (n + 3) ∧
-      ∑ c : Composition n, ∏ i : Fin c.length,
-        (c.blocksFun i : ℚ) * 2 ^ (c.blocksFun i - 1) = lucasU ⟨1, -2, by decide⟩ (2 * n) ∧
-      ∑ c : Composition n, ∏ i : Fin c.length, 4 * (c.blocksFun i : ℚ) =
-          2 * (pellNumber (2 * n) : ℚ)
 
 /-- **Fibonacci subsequences $F_{\ell n + m}$ that are Toeplitz–Hessenberg determinants.** For
 complex numbers $a, b, c, d$ and $n \ge 1$, let $u_n(a, b, c, d)$ be the determinant of the
