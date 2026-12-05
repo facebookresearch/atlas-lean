@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Words.DeBruijnExtension
-import Mathlib.Data.List.Sublists
 
 /-!
 # Tests for extending a de Bruijn sequence to a larger alphabet

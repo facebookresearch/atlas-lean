@@ -50,10 +50,11 @@ the de Bruijn graph on the words of length `m`, and `v` is an Eulerian circuit o
 `α`. The edges that contain the new symbol `s` are split into closed walks, one *petal* at each
 old vertex `u`: the petal starts as the cycle of rotations of the circular word `u s`, and the
 cycle of rotations of each word with at least two new symbols is spliced into a petal at a vertex
-it shares with a word that has one new symbol fewer, by increasing number of new symbols. Each old
-vertex occurs `k` times along `v`; cutting the occurrences into `k ^ m` consecutive sections of
-`k`, Hall's marriage theorem chooses one vertex in each section, each vertex once, and the petal
-of each chosen vertex is spliced into `v` there. Splicing a closed walk keeps the old edges and
+it shares with a word that has one new symbol fewer, by increasing number of new symbols. The
+`k ^ n` positions of `v` are cut into `k ^ m` sections of `k` consecutive positions. An old vertex
+`u` starts the windows `u a` of `v`, at `k` distinct positions, so Hall's marriage theorem chooses
+one vertex starting a window in each section, each vertex once, and the petal of each chosen vertex
+is spliced into `v` right after that occurrence. Splicing a closed walk keeps the old edges and
 the order of the old symbols, so `v` stays a subsequence. Every `n` consecutive symbols of a petal
 contain `s`, and petals spliced in consecutive sections are at most `2k - 1` old symbols apart,
 which gives the bound `n + 2k - 1`.
@@ -77,8 +78,9 @@ variable {α : Type*}
 
 /-- **Cyclic window of a circular word.** For a list `w`, read as a circular word, a position `i`
 and a length `m`, `cyclicWindow w i m` is the list of the `m` symbols of `w` at the positions
-`i, i + 1, …, i + m - 1` taken modulo `w.length`; positions start at `0`. A window longer than
-`w` wraps around `w` more than once, and every window of the empty list is empty.
+`i, i + 1, …, i + m - 1` taken modulo `w.length`; positions start at `0`. A window wraps around
+the end of `w` when it reaches it, and may be longer than `w`; every window of the empty list is
+empty.
 
 Source: V. Becher and L. Cortés, "Extending de Bruijn sequences to larger alphabets",
 *Information Processing Letters* 168 (2021), 106085, Section 1 (consecutive symbols of a
@@ -791,9 +793,6 @@ private theorem absorb {m : ℕ} {P : List.Vector α m → List (Option α)} (hP
   have hx₀rot : x'.rotate b.length = a ++ none :: b := by
     rw [hx'def, List.append_assoc, List.rotate_append_length_eq]
     simp
-  have hcount' : x'.count none = (a ++ none :: b).count none := by
-    rw [← hx₀rot]
-    exact ((List.rotate_perm _ _).count_eq _).symm
   set z := b ++ a with hz
   have hzlen : z.length = m := by simp [z]; omega
   have hzx : x'.take m = z := by
