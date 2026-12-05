@@ -18,9 +18,9 @@ import Mathlib.Tactic.Linarith
 # The factor two of the density half-approximation is tight
 
 `densityHalf` (in `CSLibExt.Algorithms.Lean.Approximation.KnapsackDensityHalf`) returns the
-better of the greedy density prefix and the best feasible singleton, and twice its value bounds
-every feasible value (`densityHalf_approx`). This module shows that no better factor holds for
-this rule.
+better of the greedy density prefix and the best feasible singleton. If every item has positive
+weight, twice the returned value bounds every feasible value (`densityHalf_approx`). This module
+shows that no better factor holds for this rule.
 
 For `n ≥ 1`, capacity `2n` and the items `(n + 1, n + 1), (n, n), (n, n)` (weight, value) in this
 order (`tightItems`), every density is `1`, so the density order is the index order. The prefix
@@ -65,7 +65,8 @@ theorem totalValue_le_of_value_eq_weight (items : List Item)
   rw [hvw]
   exact hchosen
 
-/-- **The tight family.** The items $(n + 1, n + 1), (n, n), (n, n)$, all of density $1$. -/
+/-- **The tight family.** The items $(n + 1, n + 1), (n, n), (n, n)$. For $n ≥ 1$ they all have
+density $1$. -/
 def tightItems (n : Nat) : List Item := [⟨n + 1, n + 1⟩, ⟨n, n⟩, ⟨n, n⟩]
 
 /-- **Positive weights of the tight family.** -/
@@ -100,7 +101,7 @@ theorem densityHalf_tightItems {n : Nat} (hn : 1 ≤ n) :
     rfl
   have hbest : bestSingleton (tightItems n) (2 * n) = {⟨0, by simp [tightItems]⟩} := by
     rw [bestSingleton, hfit]
-    simp [bestOf, tightItems]
+    simp [List.argmax_cons, tightItems]
   have hval : totalValue (tightItems n) {⟨0, by simp [tightItems]⟩} = n + 1 := by
     rw [totalValue, Finset.sum_singleton]
     rfl
