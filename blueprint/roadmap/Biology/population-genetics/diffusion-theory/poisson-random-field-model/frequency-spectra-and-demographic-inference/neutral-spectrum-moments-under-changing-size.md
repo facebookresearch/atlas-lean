@@ -21,11 +21,18 @@ If moreover $\int_0^\infty dt/\rho(t) < \infty$, then the expected total heteroz
 
 ## Proof sketch
 
-For $S = 0$ the moment equations read $\mu_0' = \theta/2 - \mu_0/\rho$ and $\mu_n' = \rho^{-1}\bigl[\binom{n + 1}{2}\mu_{n-1} - \binom{n + 2}{2}\mu_n\bigr]$, a lower triangular linear system; the formulas are its solutions by variation of constants, one equation at a time (Section 5, (36) and (37)). When $I(\infty) < \infty$, the first term of $\mu_0(t)$ stays bounded and $\int_0^t e^{I(s)}\, ds / e^{I(t)}$ is asymptotic to $t$.
+For $S = 0$ the [moment equations](moment-equations-for-the-frequency-spectrum.md) form a lower triangular linear system, which the source solves one equation at a time: (36) for $\mu_0$ and, given $\mu_{n-1}$, (37) for $\mu_n$ (Section 5). It states the asymptotic of $2\mu_0$ in the paragraph after (37), as a conclusion drawn from these equations.
 
 ## Remarks
 
-The source states no condition on $\rho$; continuity makes the moment equations hold at every $t > 0$.
+The source states no condition on $\rho$ or on the initial spectrum; the continuity of $\rho$ and the finiteness of $\mu_n(0)$ are added hypotheses.
+
+## Expansion
+
+Derived on this page, not stated in the source:
+
+- When $\int_0^\infty dt/\rho(t) < \infty$, $I(t)$ increases to a finite limit, so the first term of $\mu_0(t)$ stays bounded and $\int_0^t e^{I(s)}\, ds / e^{I(t)}$ is asymptotic to $t$, which gives $2\mu_0(t)/(\theta t) \to 1$.
+- When $\rho$ is continuous, the integrands of (36) and (37) are continuous, so the $\mu_n$ are continuously differentiable and the moment equations hold at every $t > 0$.
 
 ## Sources
 
