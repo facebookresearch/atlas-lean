@@ -56,7 +56,7 @@ processor and consecutive tasks of a job require different processors. Membershi
 start times are a certificate.
 
 The instance, tasks, well-formedness and schedules are those of
-`UnitMultiprocessorTaskJobShopMakespanWanted` (`JMPT2|p_ij = 1|C_max`): the instance
+`UnitMultiprocessorTaskJobShopMakespanDefs` (`JMPT2|p_ij = 1|C_max`): the instance
 `UnitMultiPurposeJobShopInstance` (the number `m` of processors, the jobs as lists of their tasks,
 each task given by the list of processors it requires, and in the last place the bound `K`), its
 `WellFormed` (`m = 2`, every job has a task, every processor set is nonempty and lies in

@@ -57,7 +57,7 @@ condition on the sets of consecutive tasks of a job. Membership in NP: the start
 certificate.
 
 The instance has the shape of the unit-time multi-purpose job shop of
-`UnitMultiPurposeJobShopMakespanWanted`, which is reused: `UnitMultiPurposeJobShopInstance` (the
+`UnitMultiPurposeJobShopMakespanDefs`, which is reused: `UnitMultiPurposeJobShopInstance` (the
 number `m` of processors, the jobs as lists of their tasks in order, each task given by a list of
 processors numbered `1, …, m`, and the bound `K`), its tasks `Operation`, the listed set
 `eligible i t`, which is here the set `μ_{jk}` of processors the task requires, and

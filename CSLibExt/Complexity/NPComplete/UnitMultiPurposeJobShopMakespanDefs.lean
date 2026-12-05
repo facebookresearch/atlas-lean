@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MULTIPURPOSE-MACHINE JOB SHOP JMPM3|p_ij=1|Cmax: definitions
+
+INSTANCE: `m = 3` machines `M₁, M₂, M₃`; jobs, each a chain of `n_j ≥ 1` unit-time operations
+`O_{j1}, …, O_{jn_j}`, where each operation `O_{jk}` has a nonempty set `μ_{jk}` of eligible
+machines and is processed on exactly one machine of `μ_{jk}`; a bound `K`. Each machine
+processes at most one operation at a time, and `O_{j,k+1}` cannot start before `O_{jk}` is
+completed. QUESTION: is there a schedule whose makespan, the largest completion time of an
+operation, is at most `K`?
+
+This is the job shop with multi-purpose machines (MPM) of Brucker and Knust's classification,
+`JMPM3|p_ij=1|C_max`, which lists it as minimal NP-hard in the strong sense, citing Lenstra and
+Rinnooy Kan (1979). Their result is for the dedicated-machine job shop `J3|p_ij=1|C_max`
+(Garey and Johnson, [SS18], comment: "If in the nonpreemptive case all tasks have the same
+length, the problem is NP-complete for `m = 3`"), which is the special case in which every
+`μ_{jk}` is a single machine and consecutive operations of a job have different machines.
+The multi-purpose problem puts no condition on the eligible sets of consecutive operations;
+with unit-time operations processed one after another, two consecutive operations of a job
+never overlap, so they may use the same machine.
+
+A schedule chooses a machine `μ t ∈ μ_{jk}` and a start time `σ t ∈ ℤ₀⁺` for every operation
+`t`; operations on the same machine have different start times (with unit lengths, this is
+"one operation at a time"). Start times are natural numbers: with unit operations, shifting
+every operation of a feasible schedule as early as its machine order allows gives an integral
+schedule with no later completion times, so this does not change the answer. The number of
+machines is part of the instance, and `WellFormed` fixes it to `3`. Binary encoding of all
+numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,10 +53,6 @@ doi:10.1016/S0167-5060(08)70821-5;
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, online classification,
 class `mpm_shop` (shop problems with multi-purpose machines), Universität Osnabrück.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,8 +6,50 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UnitMultiPurposeJobShopMakespanDefs
+
+/-!
 # MULTIPROCESSOR-TASK JOB SHOP JMPT2|p_ij=1|Cmax: definitions
+
+INSTANCE: `m = 2` processors `M₁, M₂`; jobs, each a chain of `n_j ≥ 1` multiprocessor tasks
+`O_{j1}, …, O_{jn_j}` with unit processing times, where task `O_{jk}` requires simultaneously
+all processors of a given nonempty set `μ_{jk} ⊆ {M₁, M₂}` during its processing; tasks
+requiring a common processor cannot be processed simultaneously, and `O_{j,k+1}` cannot start
+before `O_{jk}` is completed; a bound `K`. QUESTION: is there a schedule whose makespan, the
+largest completion time of a task, is at most `K`?
+
+The multiprocessor-task (MPT) model is Brucker's (*Scheduling Algorithms*, Chapter 11): "Each
+task `i` requires during a processing period `p_i` all processors belonging to a subset
+`µ_i ⊆ {M_1, …, M_m}`. Tasks requiring the same processor cannot be processed simultaneously.
+[...] The multiprocessor task job shop problem is a special case of the general shop problem
+with MPT in which each job consists of a chain of tasks." Brucker's Section 11.2 states:
+"Problem `JMPT2 | p_ij = 1 | C_max` is NP-hard (Brucker & Krämer), contrary to the fact that
+`J2 | p_ij = 1 | C_max` is polynomially solvable"; Brucker and Knust list it as minimal NP-hard
+in the strong sense. With two processors a task requires `{M₁}`, `{M₂}` or both (Brucker's
+Section 11.1: "bi-processor tasks and two types of single-processor tasks"); the model puts no
+condition on the sets of consecutive tasks of a job. Membership in NP: the start times are a
+certificate.
+
+The instance has the shape of the unit-time multi-purpose job shop of
+`UnitMultiPurposeJobShopMakespanDefs`, which is reused: `UnitMultiPurposeJobShopInstance` (the
+number `m` of processors, the jobs as lists of their tasks in order, each task given by a list of
+processors numbered `1, …, m`, and the bound `K`), its tasks `Operation`, the listed set
+`eligible i t`, which is here the set `μ_{jk}` of processors the task requires, and
+`IsMPMInstance` (every job has a task, every set is nonempty, every processor lies in
+`{1, …, m}`). A schedule gives every task `t` a start time `σ t ∈ ℤ₀⁺`, so `t` occupies
+`[σ t, σ t + 1)` on every processor of its set: two different tasks whose sets share a processor
+start at different times, and every task of a job starts after the previous task of the job is
+completed. Natural start times lose no generality: rounding every start time of a feasible
+schedule down keeps it feasible and does not increase completion times. Binary encoding of all
+numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), doi:10.1007/978-3-540-69516-5,
@@ -20,11 +62,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, online cl
 class `mpt_shop` (shop problems with multiprocessor tasks), Universität Osnabrück, which lists
 `JMPT2|p_ij = 1|C_max` as minimal NP-hard in the strong sense, citing Brucker and Krämer (1995).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UnitMultiPurposeJobShopMakespanDefs
 
 @[expose] public section
 
