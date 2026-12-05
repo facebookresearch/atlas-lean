@@ -18,6 +18,7 @@ public import MathlibExt.GameTheory.PrincessRosesHelperValueFour
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFive
 public import MathlibExt.GameTheory.PrincessRosesHelperValueSixSeven
 public import MathlibExt.GameTheory.PrincessRosesHelperRegionL
+public import MathlibExt.GameTheory.PrincessRosesHelperRegionD
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -157,28 +158,6 @@ public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_R (x y z n : 
         (n = 3 ∧ (y + z - x) % 4 = 3) ∨
         (n = 4 ∧ Odd x ∧ (y + z - x) % 4 = 0) ∨
         (n = 5 ∧ Odd x ∧ (y + z - x) % 4 = 2)
-
-/-- **Sprague–Grundy values of P&R Helper on region D.** Let $x \le y \le z$ be natural numbers
-with $z \ge x + y$ and $y > 2x$ (the region $D$). For every natural number $n$, the P&R Helper
-game started at $[x, y, z]$ is equivalent to the Nim heap of size $n$ (that is, has
-Sprague–Grundy value $n$) if and only if $n$ is the number assigned to the parities of
-$(x, y, z)$ as follows: $0$ to (even, even, even), $1$ to (even, even, odd), $2$ to
-(even, odd, odd), $3$ to (even, odd, even), $4$ to (odd, even, odd), $5$ to (odd, even, even),
-$6$ to (odd, odd, even) and $7$ to (odd, odd, odd).
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), region `D`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_iff_of_mem_D (x y z n : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hD : x + y ≤ z ∧ 2 * x < y) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap n) ↔
-      (n = 0 ∧ Even x ∧ Even y ∧ Even z) ∨
-        (n = 1 ∧ Even x ∧ Even y ∧ Odd z) ∨
-        (n = 2 ∧ Even x ∧ Odd y ∧ Odd z) ∨
-        (n = 3 ∧ Even x ∧ Odd y ∧ Even z) ∨
-        (n = 4 ∧ Odd x ∧ Even y ∧ Odd z) ∨
-        (n = 5 ∧ Odd x ∧ Even y ∧ Even z) ∨
-        (n = 6 ∧ Odd x ∧ Odd y ∧ Even z) ∨
-        (n = 7 ∧ Odd x ∧ Odd y ∧ Odd z)
 
 end
 
