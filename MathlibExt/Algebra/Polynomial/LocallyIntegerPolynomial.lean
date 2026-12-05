@@ -15,6 +15,7 @@ import MathlibExt.Algebra.Polynomial.FactorialEvalBound
 import Mathlib.Algebra.Order.Ring.Abs
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Analysis.Polynomial.CauchyBound
 import Mathlib.Data.Int.Interval
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.Tactic.Linarith
@@ -28,7 +29,9 @@ polynomial on every finite subset. Such a function vanishes everywhere if it has
 many zeros. If its absolute value is bounded by $C|x|^d$ at infinitely many inputs, for a real
 constant $C$ and a natural number $d$, it agrees everywhere with an integer polynomial. So does a
 function in $\mathrm{LIP}(\mathbb{Z})$ with $|f(x)| < (2|x| - 1)!/2^{2|x| - 1}$ for all but
-finitely many $x \in \mathbb{Z}$. For any `τ : ℕ → ℝ` tending to infinity,
+finitely many $x \in \mathbb{Z}$. On an infinite set $U \subseteq \mathbb{Z}$, a function in
+$\mathrm{LIP}(U)$ that satisfies a nonzero polynomial equation over $\mathbb{Z}[x]$ agrees on $U$
+with an integer polynomial. For any `τ : ℕ → ℝ` tending to infinity,
 there is a non-polynomial locally integer polynomial function on `ℤ` with
 $|f(x)| < |x|^{\tau(|x|)}$ on an infinite set. Here we use the positive endpoints of the
 successive intervals in the construction as the points with small values.
@@ -36,8 +39,8 @@ successive intervals in the construction as the points with small values.
 ## References
 
 * Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025), Article A41,
-  pp. 1–16, Definition 1, Lemmas 1, 3 and 4, Example 2, and Theorems 2, 3 (pp. 5–6),
-  5, 6 (p. 7), and 7 (p. 8).
+  pp. 1–16, Definition 1, Lemmas 1, 3 and 4, Example 2, Theorems 2, 3 (pp. 5–6),
+  5, 6 (p. 7) and 7 (p. 8), and Corollary 3 (p. 6).
   https://math.colgate.edu/~integers/z41/z41.pdf
 * `MathlibExt.Algebra.Polynomial.LowDegreeInterpolant`, `mem_lifts_of_degree_lt_of_eval_eq`:
   the same monic-remainder argument preserves evaluation at the interpolation nodes.
@@ -45,6 +48,7 @@ successive intervals in the construction as the points with small values.
 -/
 
 open Polynomial
+open scoped NNReal
 
 namespace MetaMathlibExt
 
@@ -346,6 +350,89 @@ public theorem mem_range_polynomialToLIP_of_bound {U : Set ℤ} (C : ℝ) (d : �
     simpa only [polynomialToLIP_apply] using hz
   refine ⟨p, (sub_eq_zero.mp ?_).symm⟩
   exact Subtype.ext (lip_eq_zero_of_infinite_zeros g.property hg)
+
+/-- **$\mathbb{Z}[x]$ is algebraically closed in $\mathrm{LIP}(U)$.** Let $U \subseteq \mathbb{Z}$
+be infinite, and map each $p \in \mathbb{Z}[x]$ to the function $u \mapsto p(u)$ in
+$\mathrm{LIP}(U)$. Let $f \in \mathrm{LIP}(U)$ and let $Q$ be a nonzero polynomial with
+coefficients in $\mathbb{Z}[x]$ such that $Q(f) = 0$ in $\mathrm{LIP}(U)$, where the
+coefficients of $Q$ are mapped into $\mathrm{LIP}(U)$ in this way. Then there is
+$p \in \mathbb{Z}[x]$ with $f(u) = p(u)$ for all $u \in U$.
+
+Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
+Article A41, Corollary 3 (`integers-2025-A41-cor-3`). -/
+public theorem mem_range_polynomialToLIP_of_isAlgebraic {U : Set ℤ} (hU : U.Infinite)
+    (f : lipSubring U) (q : Polynomial ℤ[X]) (hq : q ≠ 0)
+    (hf : q.eval₂ (polynomialToLIP U) f = 0) : f ∈ (polynomialToLIP U).range := by
+  classical
+  -- Uniform degree and coefficient bounds for the integer polynomials making up `q`.
+  let I := Finset.range (q.natDegree + 1)
+  let d := I.sup fun i => (q.coeff i).natDegree
+  let c (i : ℕ) : ℝ := ∑ j ∈ (q.coeff i).support, |((q.coeff i).coeff j : ℝ)|
+  let K : ℝ := ∑ i ∈ I, c i
+  have hc (i : ℕ) : 0 ≤ c i := Finset.sum_nonneg fun _ _ => abs_nonneg _
+  have hK : 0 ≤ K := Finset.sum_nonneg fun i _ => hc i
+  -- Specialize only where the leading coefficient survives and the input has absolute value ≥ 1.
+  let bad : Set ℤ := {x | q.leadingCoeff.IsRoot x} ∪ {0}
+  have hbad : bad.Finite := (finite_setOfPred_isRoot (leadingCoeff_ne_zero.mpr hq)).union
+    (Set.finite_singleton 0)
+  have := hU.to_subtype
+  apply mem_range_polynomialToLIP_of_bound (K + 1) d f
+  refine (Set.infinite_univ.sdiff (hbad.preimage Subtype.val_injective.injOn)).mono ?_
+  intro u hu
+  have hul : q.leadingCoeff.eval (u : ℤ) ≠ 0 := fun hz => hu.2 (Or.inl hz)
+  have hu0 : (u : ℤ) ≠ 0 := fun hz => hu.2 (Or.inr hz)
+  have one_le_abs_cast {z : ℤ} (hz : z ≠ 0) : 1 ≤ |(z : ℝ)| := by
+    exact_mod_cast Int.one_le_abs hz
+  let x : ℝ := |((u : ℤ) : ℝ)|
+  have hx : 1 ≤ x := one_le_abs_cast hu0
+  let e := (Int.castRingHom ℝ).comp (evalRingHom (u : ℤ))
+  let p := q.map e
+  have hlead : e q.leadingCoeff ≠ 0 := by
+    simpa [e] using hul
+  have hpn : p.natDegree = q.natDegree := natDegree_map_of_leadingCoeff_ne_zero e hlead
+  have hpl : p.leadingCoeff = e q.leadingCoeff := leadingCoeff_map_of_leadingCoeff_ne_zero e hlead
+  have hp : p ≠ 0 := leadingCoeff_ne_zero.mp (hpl ▸ hlead)
+  let g := (Int.castRingHom ℝ).comp
+    ((Pi.evalRingHom (fun _ : U => ℤ) u).comp (lipSubring U).subtype)
+  have hcomp : g.comp (polynomialToLIP U) = e := by
+    apply RingHom.ext
+    intro r
+    change ((polynomialToLIP U r).val u : ℝ) = ((r.eval (u : ℤ) : ℤ) : ℝ)
+    rw [polynomialToLIP_apply]
+  have hroot : p.IsRoot (f.val u : ℝ) := by
+    have h := congrArg g hf
+    rw [hom_eval₂, hcomp, map_zero] at h
+    exact (eval_map e _).trans h
+  let B : ℝ≥0 := ⟨K * x ^ d, mul_nonneg hK (pow_nonneg (abs_nonneg _) _)⟩
+  have hsup : (Finset.range p.natDegree).sup (fun i => ‖p.coeff i‖₊) ≤ B := by
+    apply Finset.sup_le
+    intro i hi
+    have hiI : i ∈ I := Finset.mem_range.mpr
+      ((Finset.mem_range.mp hi).trans_le (by rw [hpn]; omega))
+    apply NNReal.coe_le_coe.mp
+    change ‖p.coeff i‖ ≤ K * x ^ d
+    rw [show p.coeff i = e (q.coeff i) from coeff_map e i, Real.norm_eq_abs]
+    change |(((q.coeff i).eval (u : ℤ) : ℤ) : ℝ)| ≤ K * x ^ d
+    have hdeg : (q.coeff i).natDegree ≤ d :=
+      Finset.le_sup (f := fun j => (q.coeff j).natDegree) hiI
+    calc
+      _ ≤ c i * x ^ d := abs_intCast_eval_le (q.coeff i) hdeg hx
+      _ ≤ _ := mul_le_mul_of_nonneg_right (Finset.single_le_sum (fun j _ => hc j) hiI)
+        (pow_nonneg (abs_nonneg _) _)
+  have hden : 1 ≤ ‖p.leadingCoeff‖₊ := by
+    apply NNReal.coe_le_coe.mp
+    change (1 : ℝ) ≤ ‖p.leadingCoeff‖
+    rw [hpl, Real.norm_eq_abs]
+    exact one_le_abs_cast hul
+  have hC : p.cauchyBound ≤ B + 1 := by
+    unfold cauchyBound
+    exact add_le_add ((div_le_self (by positivity) hden).trans hsup) le_rfl
+  have hfu : ‖(f.val u : ℝ)‖ ≤ ((B + 1 : ℝ≥0) : ℝ) :=
+    NNReal.coe_le_coe.mpr ((hroot.norm_lt_cauchyBound hp).le.trans hC)
+  rw [NNReal.coe_add, NNReal.coe_one, Real.norm_eq_abs] at hfu
+  change |(f.val u : ℝ)| ≤ (K + 1) * x ^ d
+  rw [add_mul, one_mul]
+  exact hfu.trans (add_le_add le_rfl (one_le_pow₀ hx))
 
 /-- **$\mathrm{LIP}(\mathbb{Z})$ is closed under the discrete derivative.** If $f$ lies in
 $\mathrm{LIP}(\mathbb{Z})$, the ring of locally integer polynomial functions

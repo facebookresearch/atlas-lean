@@ -39,3 +39,11 @@ example : ¬ ∀ s t : ℝ, 0 ≤ s → 0 ≤ t →
   intro hm
   have h := hm (3 / 4) (3 / 4) (by norm_num) (by norm_num)
   norm_num [Measure.real, Measure.dirac_apply' _ measurableSet_Ioi, Set.indicator] at h
+
+-- The additive-function lemma: a monotone additive `f` with `f 0 = 0` on the half-line is
+-- `f 1 * x` there, so its value at `5 / 2` is fixed by its value at `1`.
+example (f : ℝ → ℝ) (h0 : f 0 = 0) (hmono : MonotoneOn f (Ici 0))
+    (hadd : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → f (x + y) = f x + f y) (h1 : f 1 = 4) :
+    f (5 / 2) = 10 := by
+  rw [eq_mul_of_monotoneOn_of_add f h0 hmono hadd (by norm_num), h1]
+  norm_num

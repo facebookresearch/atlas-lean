@@ -8,7 +8,7 @@ For adaptation from standing variation, Hermisson and Pennings (2005) approximat
 
 ## Depends on
 
-- [Ewens sampling formula](../../../population-genetics/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md)
+- [Ewens sampling formula](../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md)
 - [Law of the number of alleles](../../ewens-watterson-test/num-alleles-prob-eq.md)
 - [Beta-binomial estimation of the beneficial mutation supply from soft sweeps](../../genealogy-based-inference-of-selection/soft-sweeps-from-recurrent-mutation/beta-binomial-estimation-of-the-beneficial-mutation-supply.md)
 
