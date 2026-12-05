@@ -1099,6 +1099,73 @@ class DigestMerges(unittest.TestCase):
         self.assertEqual((found.main, found.batch), ({name: (None, "0123456789abcdef")}, [keys[0]]))
 
 
+class PlacementMerges(unittest.TestCase):
+    """scripts/taxonomy.json merged placement by placement, from the file where the batch was made, the batch's and
+    main's: the batch's own placement edits written onto main's file as make writes them (edit_placements)."""
+    SPOT = {"to": "Algebra/groups", "title": "S"}
+
+    @staticmethod
+    def edit(text: str, entries: dict) -> str:
+        """*text* with the placements *entries* set, None to drop one, as make writes them."""
+        placed = json.loads(text)["placements"]
+        return batch.edit_placements(text, {key: value for key, value in entries.items() if value is not None},
+                                     [key for key in entries if key in placed])
+
+    def merged(self, ours: dict, theirs: dict, base: str = TAXONOMY_TEXT) -> batch.PlacementMerge:
+        return batch.merge_placements(base.encode(), self.edit(base, ours).encode(), self.edit(base, theirs).encode())
+
+    def test_placements_beside_each_other_are_both_kept(self) -> None:
+        # The batch places MathlibExt/Ca and main MathlibExt/Cb, each on the line after MathlibExt/C, which git cannot
+        # merge: the merge has both, and its bytes are main's file with the batch's entry written as make writes it.
+        other = {"to": "Algebra/groups", "title": "T"}
+        found = self.merged({"MathlibExt/Ca": self.SPOT}, {"MathlibExt/Cb": other})
+        main = self.edit(TAXONOMY_TEXT, {"MathlibExt/Cb": other})
+        self.assertEqual(found.data.decode(), self.edit(main, {"MathlibExt/Ca": self.SPOT}))
+        self.assertEqual({key: json.loads(found.data)["placements"][key] for key in ("MathlibExt/Ca", "MathlibExt/Cb")},
+                         {"MathlibExt/Ca": self.SPOT, "MathlibExt/Cb": other})
+        self.assertEqual((found.main, found.batch, found.both),
+                         ({"MathlibExt/Cb": (None, other)}, ["MathlibExt/Ca"], []))
+
+    def test_changes_removals_and_main_elsewhere(self) -> None:
+        # The batch moves MathlibExt/B to another topic and drops MathlibExt/D; main drops MathlibExt/C, places
+        # MathlibExt/E alike with the batch, and edits the file outside its placements, which stays main's.
+        moved = {"to": "Algebra/groups", "title": "Moved"}
+        base = TAXONOMY_TEXT.replace('"fields": []', '"fields": [], "title": "Algebra"')
+        main = self.edit(base, {"MathlibExt/C": None, "MathlibExt/E": self.SPOT}).replace('"Algebra"}', '"Algebra!"}')
+        found = batch.merge_placements(base.encode(), self.edit(base, {"MathlibExt/B": moved, "MathlibExt/D": None,
+                                                                       "MathlibExt/E": self.SPOT}).encode(),
+                                       main.encode())
+        self.assertEqual(found.data.decode(), self.edit(main, {"MathlibExt/B": moved, "MathlibExt/D": None}))
+        self.assertEqual(json.loads(found.data)["subjects"]["Algebra"]["title"], "Algebra!")
+        self.assertEqual((found.main, found.batch, found.both),
+                         ({"MathlibExt/C": ({"to": "Algebra/groups", "title": "C"}, None)},
+                          ["MathlibExt/B", "MathlibExt/D"], ["MathlibExt/E"]))
+
+    def test_a_module_placed_differently_is_refused(self) -> None:
+        other = {"to": "Algebra/groups", "title": "T"}
+        for ours, theirs in (({"MathlibExt/Ca": self.SPOT}, {"MathlibExt/Ca": other}),  # both place it
+                             ({"MathlibExt/D": self.SPOT}, {"MathlibExt/D": other}),  # both move it
+                             ({"MathlibExt/D": None}, {"MathlibExt/D": other}),  # the batch drops it, main moves it
+                             ({"MathlibExt/D": self.SPOT}, {"MathlibExt/D": None})):  # the batch moves, main drops
+            with self.subTest(ours=ours, theirs=theirs), self.assertRaises(batch.BatchError) as raised:
+                self.merged(ours, theirs)
+            module = next(iter(ours))
+            self.assertEqual(str(raised.exception), "the batch and main place 1 module differently in "
+                                                    f"scripts/taxonomy.json: {module}; make a new batch from a fresh "
+                                                    "main")
+
+    def test_a_batch_file_that_is_not_makes_is_refused(self) -> None:
+        # A batch changes nothing but its placements, each written as make writes it: an entry over several lines, or
+        # a change elsewhere in the file, is no batch's.
+        made = self.edit(TAXONOMY_TEXT, {"MathlibExt/Ca": self.SPOT})
+        for bad in (made.replace('"MathlibExt/Ca": {"to"', '"MathlibExt/Ca": {\n    "to"'),
+                    made.replace('"fields": []', '"fields": [], "title": "Algebra"')):
+            with self.subTest(bad=bad), self.assertRaisesRegex(batch.BatchError, re.escape(
+                    "the batch's scripts/taxonomy.json is not the file where it was made with its placement edits "
+                    "written as make writes them; make a new batch")):
+                batch.merge_placements(TAXONOMY_TEXT.encode(), bad.encode(), TAXONOMY_TEXT.encode())
+
+
 class RefreshComments(unittest.TestCase):
     """The comments that name the declarations whose digests a refresh takes from main, and the description that
     points to them past its bound."""
@@ -1147,18 +1214,30 @@ class RefreshComments(unittest.TestCase):
 
     def test_the_description_lists_every_digest_or_points_to_the_comments(self) -> None:
         digests = self.digests(30)
-        text = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, comments=1)
+        spot = {"to": "Algebra/groups", "title": "Group basics"}
+        placements = batch.PlacementMerge(b"", {"MathlibExt/Quotients": (None, spot)}, ["MathlibExt/Units"], [])
+        text = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, placements,
+                                         comments=1)
         self.assertIn("- 30 digests taken from `main`: 20 added, 10 changed, 0 removed;", text)
         self.assertIn(f"Ext.taken_0000: 1111111111111111 -> 2222222222222222\nExt.taken_0001: added {'2' * 16}", text)
-        with patch.object(batch, "BODY_LIMIT", 1500):
+        placed = ("- 1 placements taken from `main`: 1 added, 0 changed, 0 removed; 1 the batch's own, and 0 set alike "
+                  "by both.", "### Placements taken from `main`\n\n```text\nMathlibExt/Quotients: added "
+                  '{"to": "Algebra/groups", "title": "Group basics"}\n```\n')
+        for line in placed:
+            self.assertIn(line, text)
+        with patch.object(batch, "BODY_LIMIT", 2500):
             short = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests,
-                                              comments=3)
+                                              placements, comments=3)
             whole = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests,
-                                              full=True)
+                                              placements, full=True)
         self.assertNotIn("Ext.taken_", short)
+        # The placements main alone changed, a few, are listed in either form.
+        for line in placed:
+            self.assertIn(line, short)
         self.assertIn("30 digests, too many to list here: the 3 comments posted with this refresh name their "
                       f"declarations, and `python3 scripts/graph_batch.py verify {self.REFRESHED}`", short)
-        self.assertLess(len(short.encode()), 1500)
+        self.assertLess(len(short.encode()), 2500)
+        self.assertGreater(len(whole.encode()), 2500)
         self.assertEqual(whole, text)
 
 
@@ -3716,7 +3795,8 @@ class Batches(unittest.TestCase):
         result = self.tool("verify", commit)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"It does not merge cleanly into {main}; merged as refresh would merge it, with "
-                      "scripts/wiki-sync.json merged key by key, it takes 1 docstring digests from main: its pull request "
+                      "scripts/wiki-sync.json merged key by key and scripts/taxonomy.json placement by placement, it "
+                      "takes 1 docstring digests and 0 placements from main: its pull request "
                       f"merges once refreshed (`python3 scripts/graph_batch.py refresh {commit}`). The scoped check from "
                       f"{main} finds nothing that the merge of {commit} into {main} breaks.", result.stdout)
         # refresh commits the merge: the batch its first parent, so that the push fast-forwards the branch, and main its
@@ -3827,6 +3907,112 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn(f"{commit} merges cleanly into", result.stderr)
 
+    def place(self, entries: dict) -> None:
+        """Set the placements *entries* in scripts/taxonomy.json, None to drop one, each on a line as make writes it."""
+        path = self.root / "scripts/taxonomy.json"
+        text = path.read_text()
+        placed = json.loads(text)["placements"]
+        path.write_text(batch.edit_placements(text, {key: value for key, value in entries.items() if value is not None},
+                                              [key for key in entries if key in placed]))
+
+    def shown(self, commit: str, path: str) -> bytes:
+        """The bytes of *path* at *commit*, final line feed included."""
+        return subprocess.run(["git", "-C", str(self.root), "show", f"{commit}:{path}"], check=True,
+                              capture_output=True).stdout
+
+    def batch_edits(self, through: str, commit: str, text: str) -> str:
+        """*text* with the placement edits of the batch *commit*, made on *through*, written as make writes them."""
+        was, made = (json.loads(self.shown(rev, "scripts/taxonomy.json"))["placements"] for rev in (through, commit))
+        own = sorted(key for key in was.keys() | made.keys() if was.get(key) != made.get(key))
+        return batch.edit_placements(text, {key: made[key] for key in own if key in made},
+                                     [key for key in own if key in was])
+
+    def test_a_refresh_merges_placements_main_wrote_beside_the_batchs(self) -> None:
+        # A graph pull request merged after the batch was made places MathlibExt/Algebra/Quotients on the line after
+        # MathlibExt/Algebra/Groups, where the batch's placements go, and writes a digest beside the batch's: git cannot
+        # merge either file, though no module is placed twice.
+        commit, through = self.batch_on_main()
+        quotients = {"to": "Algebra/groups", "title": "Group basics"}
+        main = self.graph_pr(9, lambda: (self.cosets(), self.place({"MathlibExt/Algebra/Quotients": quotients})))
+        self.assertEqual(self.conflicted(main, commit), ["scripts/taxonomy.json", "scripts/wiki-sync.json"])
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("it takes 1 docstring digests and 1 placements from main: its pull request merges once refreshed",
+                      result.stdout)
+        body = self.root.parent / f"{self.root.name}-refresh.md"
+        self.addCleanup(body.unlink, True)
+        refreshed, printed = self.refresh(commit, "--body", str(body))
+        # The merged taxonomy has main's placement and the batch's, byte for byte main's file with the batch's edits
+        # written as make writes them.
+        merged = self.shown(refreshed, "scripts/taxonomy.json")
+        made = json.loads(self.shown(commit, "scripts/taxonomy.json"))["placements"]
+        self.assertEqual(json.loads(merged)["placements"], {**made, "MathlibExt/Algebra/Quotients": quotients})
+        self.assertEqual(merged.decode(), self.batch_edits(through, commit,
+                                                           self.shown(main, "scripts/taxonomy.json").decode()))
+        text = body.read_text()
+        self.assertIn("- 1 placements taken from `main`: 1 added, 0 changed, 0 removed; 4 the batch's own, and 0 set "
+                      "alike by both.", text)
+        self.assertIn('```text\nMathlibExt/Algebra/Quotients: added {"to": "Algebra/groups", "title": "Group basics"}\n'
+                      "```\n", text)
+        self.assertIn("1 docstring digests and 1 placements taken from main", " ".join(
+            self.git("log", "-1", "--format=%B", refreshed).split()))
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.", result.stdout)
+        self.assertIn("MathlibExt/Algebra/Quotients: added", result.stdout)
+
+    def test_a_second_refresh_merges_the_placements_main_wrote_since(self) -> None:
+        # After a first refresh, main places another module beside the batch's placements: the second refresh is the
+        # batch's own merge into the newer main, the same bytes as the head's own merge from the first, and verifies.
+        commit, through = self.batch_on_main()
+        first = self.graph_pr(9, lambda: (self.cosets(), self.place({"MathlibExt/Algebra/Quotients": {
+            "to": "Algebra/groups", "title": "Group basics"}})))
+        refreshed, _ = self.refresh(commit)
+        torsion = {"to": "Algebra/groups", "title": "Group basics"}
+        second = self.merge(10, lambda: self.place({"MathlibExt/Algebra/Torsion": torsion}))
+        self.assertEqual(self.conflicted(second, refreshed), ["scripts/taxonomy.json"])
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"refresh {refreshed}`", result.stdout)
+        again, text = self.refresh(refreshed)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, second])
+        merged = self.shown(again, "scripts/taxonomy.json")
+        self.assertEqual(merged.decode(), self.batch_edits(through, commit,
+                                                           self.shown(second, "scripts/taxonomy.json").decode()))
+        self.assertEqual(merged, batch.merge_placements(*(self.shown(rev, "scripts/taxonomy.json")
+                                                          for rev in (first, refreshed, second))).data)
+        self.assertEqual(json.loads(merged)["placements"]["MathlibExt/Algebra/Torsion"], torsion)
+        self.assertIn("- 2 placements taken from `main`: 2 added", text)
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {second}, after 1 earlier refreshes", result.stdout)
+
+    def test_a_module_placed_differently_on_each_side_stops_a_refresh(self) -> None:
+        # Main places a module the batch places, elsewhere; or changes the entry the batch drops: no refresh. Nor when
+        # main also extends a folder page the batch extends, which git cannot merge.
+        commit, through = self.batch_on_main()
+        elsewhere = {"to": "Algebra/groups", "title": "Group basics"}
+        cases = ((lambda: self.place({"MathlibExt/Algebra/Units": elsewhere}), "MathlibExt/Algebra/Units"),
+                 (lambda: self.place({"WantedExt/Algebra/SylowWanted": elsewhere}), "WantedExt/Algebra/SylowWanted"))
+        for number, (change, module) in enumerate(cases, 10):
+            with self.subTest(module=module):
+                self.git("reset", "-q", "--hard", through)
+                self.merge(number, change)
+                self.assertEqual(self.conflicted("main", commit), ["scripts/taxonomy.json"])
+                for command in ("verify", "refresh"):
+                    result = self.tool(command, commit)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn("the batch and main place 1 module differently in scripts/taxonomy.json: "
+                                  f"{module}; make a new batch from a fresh main", result.stderr)
+        self.git("reset", "-q", "--hard", through)
+        self.merge(12, lambda: (self.place({"MathlibExt/Algebra/Quotients": elsewhere}), self.write(
+            "blueprint/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")))
+        self.assertEqual(self.conflicted("main", commit), ["blueprint/roadmap/Algebra/README.md",
+                                                           "scripts/taxonomy.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, commit)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("git cannot merge blueprint/roadmap/Algebra/README.md; make a new batch", result.stderr)
     def test_verify_refuses_a_refresh_that_is_not_exactly_the_tools(self) -> None:
         commit, _ = self.batch_on_main()
         main = self.graph_pr(9, self.cosets)
