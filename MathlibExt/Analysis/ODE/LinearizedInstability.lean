@@ -43,23 +43,23 @@ the eigenvalue hypothesis of this theorem for every block matrix `[[F - V, 0], [
 
 ## Implementation notes
 
-The proof shifts `A`, solves a Lyapunov equation for an indefinite quadratic form and applies
-Lyapunov's instability criterion. Let `μ` be an eigenvalue of `A` with `Re μ > 0`, and choose
-`γ ∈ (0, Re μ)` different from every `(Re λ + Re λ') / 2` with `λ, λ'` eigenvalues of `A` (a finite
-set). Then no two eigenvalues of `B = A - γ` add up to `0`, so `Bᵀ P + P B = 1` has a symmetric
-solution `P` (`Matrix.exists_transpose_mul_add_mul_eq`), and since `μ - γ` is an eigenvalue of `B`
-with positive real part, `vᵀ P v > 0` for some `v` (`Matrix.exists_dotProduct_mulVec_pos`). For
-`V(x) = (x - x⋆)ᵀ P (x - x⋆)` the derivative along the field is
-`|x - x⋆|² + 2 γ V(x) + 2 (P (x - x⋆))ᵀ r(x)`, where `r(x) = f(x) - A (x - x⋆)` is `o(|x - x⋆|)`, so
-it is at least `2 γ V(x)` near `x⋆`; and `V(x⋆ + s v) > 0` for every `s > 0`. The instability part
-of Lyapunov's criteria (`MathlibExt.Analysis.ODE.LocalLyapunov.lyapunov_criteria`) then gives
-escaping solution segments, with derivatives within `[0, T]`. Each segment is replaced by the
-solution of a globally Lipschitz field that agrees with `f` near `x⋆`
+The proof shifts `A`, solves a Lyapunov equation for a quadratic form with a positive direction and
+applies Lyapunov's instability criterion. Let `μ` be an eigenvalue of `A` with `Re μ > 0`, and
+choose `γ ∈ (0, Re μ)` different from every `(Re λ + Re λ') / 2` with `λ, λ'` eigenvalues of `A` (a
+finite set). Then no two eigenvalues of `B = A - γ` add up to `0`, so `Bᵀ P + P B = 1` has a
+symmetric solution `P` (`Matrix.exists_transpose_mul_add_mul_eq`), and since `μ - γ` is an
+eigenvalue of `B` with positive real part, `vᵀ P v > 0` for some `v`
+(`Matrix.exists_dotProduct_mulVec_pos`). For `V(x) = (x - x⋆)ᵀ P (x - x⋆)` the derivative along the
+field is `(x - x⋆)ᵀ (x - x⋆) + 2 γ V(x) + 2 (P (x - x⋆))ᵀ r(x)`, where `r(x) = f(x) - A (x - x⋆)` is
+`o(‖x - x⋆‖)`; since `‖x - x⋆‖² ≤ (x - x⋆)ᵀ (x - x⋆)` in the sup norm, it is at least `2 γ V(x)`
+near `x⋆`; and `V(x⋆ + s v) > 0` for every `s > 0`. The instability part of Lyapunov's criteria
+(`MathlibExt.Analysis.ODE.LocalLyapunov.lyapunov_criteria`) then gives escaping solution segments,
+with derivatives within `[0, T]`. Each segment is replaced by the solution of a globally Lipschitz
+field that agrees with `f` near `x⋆`
 (`MathlibExt.Analysis.ODE.LinearizedStability.exists_lipschitzWith_eqOn_closedBall`,
-`MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`), which
-agrees with it on `[0, T]` (`ODE_solution_unique_of_mem_Icc_right`) and has two-sided derivatives
-there. The dot product is compared with the sup norm by
-`Matrix.abs_dotProduct_le_card_mul_norm_mul_norm`.
+`MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`), which agrees
+with it on `[0, T]` (`ODE_solution_unique_of_mem_Icc_right`) and has two-sided derivatives there.
+The dot product is compared with the sup norm by `Matrix.abs_dotProduct_le_card_mul_norm_mul_norm`.
 
 The private lemma `norm_sq_le_dotProduct_self` bounds the squared sup norm by the dot product,
 `contDiff_quadratic` and `fderiv_quadratic` give the smoothness and the derivative of `V`, and

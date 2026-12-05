@@ -18,12 +18,13 @@ public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 /-!
 # The Sylvester and Lyapunov matrix equations
 
-Let `B` and `C` be real square matrices whose complexifications have no common eigenvalue. Then
-`B X = X C` forces `X = 0` (Sylvester's theorem), so the Sylvester equation `B X - X C = D` has a
-solution for every `D`. Taking `B = Mᵀ` and `C = -M`: if no two complex eigenvalues of `M` add up
-to `0`, the Lyapunov equation `Mᵀ P + P M = D` has a symmetric solution `P` for every symmetric
-`D`. No stability of `M` is assumed, so `P` need not be definite; but when `Mᵀ P + P M = 1` and `M`
-has an eigenvalue with positive real part, the quadratic form `v ↦ vᵀ P v` takes a positive value.
+Let `B` and `C` be real square matrices of the same size whose complexifications have no common
+eigenvalue. Then `B X = X C` forces `X = 0` (Sylvester's theorem), so the Sylvester equation
+`B X - X C = D` has a solution for every `D`, all four matrices being of that size. Taking `B = Mᵀ`
+and `C = -M`: if no two complex eigenvalues of `M` add up to `0`, the Lyapunov equation
+`Mᵀ P + P M = D` has a symmetric solution `P` for every symmetric `D`. No stability of `M` is
+assumed, so `P` need not be definite; but when `Mᵀ P + P M = 1` and `M` has an eigenvalue with
+positive real part, the quadratic form `v ↦ vᵀ P v` takes a positive value.
 
 ## Main results
 
@@ -84,8 +85,9 @@ theorem aeval_mul_eq_mul_aeval {R : Type*} [CommRing R] {B C X : Matrix ι ι R}
     rw [aeval_monomial, aeval_monomial, mul_assoc, hpow, ← mul_assoc, Algebra.commutes,
       mul_assoc]
 
-/-- **Sylvester's theorem.** Let `B` and `C` be real square matrices whose complexifications have
-no common eigenvalue. If `B X = X C`, then `X = 0`.
+/-- **Sylvester's theorem.** Let `B` and `C` be real square matrices of the same size whose
+complexifications have no common eigenvalue. If `B X = X C` for a square matrix `X` of that size,
+then `X = 0`.
 
 Source: J. J. Sylvester, "Sur l'équation en matrices px = xq", C. R. Acad. Sci. Paris 99 (1884),
 67–71 and 115–116; numbering of *The Collected Mathematical Papers of James Joseph Sylvester*,
@@ -123,8 +125,9 @@ theorem eq_zero_of_mul_eq_mul_of_disjoint {B C X : Matrix ι ι ℝ}
     _root_.map_ne_zero] at huC
   exact isUnit_iff_ne_zero.2 huC
 
-/-- **The Sylvester equation.** Let `B` and `C` be real square matrices whose complexifications
-have no common eigenvalue. Then for every `D` there is an `X` with `B X - X C = D`.
+/-- **The Sylvester equation.** Let `B` and `C` be real square matrices of the same size whose
+complexifications have no common eigenvalue. Then for every square matrix `D` of that size there is
+a square matrix `X` of that size with `B X - X C = D`.
 
 Source: derived here from Sylvester's theorem (`eq_zero_of_mul_eq_mul_of_disjoint`): the linear
 map `X ↦ B X - X C` is injective, hence surjective. -/
@@ -195,8 +198,8 @@ matrices with `P` symmetric and `Mᵀ P + P M = 1`. If `M` has a complex eigenva
 real part, then `vᵀ P v > 0` for some real vector `v`; in particular `P` is not negative
 semidefinite.
 
-Source: derived here. If `w = u + i v` is a complex eigenvector of `M` for the eigenvalue
-`a + i b`, then `uᵀ u + vᵀ v = 2 a (uᵀ P u + vᵀ P v)`. -/
+Source: derived here. The proof uses the identity `uᵀ u + vᵀ v = 2 a (uᵀ P u + vᵀ P v)`, for a
+complex eigenvector `w = u + i v` of `M` with eigenvalue `a + i b`. -/
 theorem exists_dotProduct_mulVec_pos {M P : Matrix ι ι ℝ} (hP : Pᵀ = P)
     (hMP : Mᵀ * P + P * M = 1) {μ : ℂ} (hμ : μ ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)))
     (hre : 0 < μ.re) : ∃ v : ι → ℝ, 0 < v ⬝ᵥ (P *ᵥ v) := by
