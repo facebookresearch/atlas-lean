@@ -81,7 +81,7 @@ theorem field_one (b : List UInt8) (i : Nat) (h : i < b.length) :
 theorem field_eight (b : List UInt8) (i : Nat) (h : i + 8 ≤ b.length) :
     field b i 8 = be32At b i * 2 ^ 32 + be32At b (i + 4) := by
   unfold field be32At
-  rw [show (8 : Nat) = 4 + 4 from rfl, EdenNfs.take_add_eq, beNat_append, List.drop_drop]
+  rw [show (8 : Nat) = 4 + 4 from rfl, List.take_add, beNat_append, List.drop_drop]
   rw [show ((List.drop (i + 4) b).take 4).length = 4 by simp; omega]
 
 /-- Consecutive 32-bit words, written back where they were read, give the octets. -/
@@ -94,7 +94,7 @@ theorem words_roundtrip (b : List UInt8) : ∀ (n i : Nat), i + 4 * n ≤ b.leng
   | succ n ih =>
     intro i h
     rw [List.range'_succ, List.map_cons, List.flatten_cons, ih (i + 4) (by omega),
-      show 4 * (n + 1) = 4 + 4 * n by omega, EdenNfs.take_add_eq, List.drop_drop]
+      show 4 * (n + 1) = 4 + 4 * n by omega, List.take_add, List.drop_drop]
     congr 1
     unfold be32At
     have hl : ((b.drop i).take 4).length = 4 := by simp; omega
@@ -127,7 +127,7 @@ theorem putHeader_readHeader (b : List UInt8) (h : 48 ≤ b.length) (p : Packet)
         ((List.range' 4 11 4).map (fun j => beBytes 4 (be32At b j))).flatten := by
     simp only [Packet.putHeader, Packet.readHeader, List.append_assoc]
     rfl
-  rw [hs, hw, take_four b (by omega), ← EdenNfs.take_add_eq]
+  rw [hs, hw, take_four b (by omega), ← List.take_add]
 
 /-- A parsed packet is its input: header, fields as written back, then the MAC. -/
 theorem unmarshal_reconstruct {b : List UInt8} {p : Packet}
