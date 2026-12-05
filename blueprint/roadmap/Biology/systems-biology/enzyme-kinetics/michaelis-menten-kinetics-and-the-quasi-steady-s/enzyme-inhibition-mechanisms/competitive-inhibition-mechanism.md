@@ -23,22 +23,18 @@ dissociation constant $K_S = k_{-1}/k_1$ and the enzyme–inhibitor dissociation
 $K_I = k_{-3}/k_3$. Here $i$ is the free inhibitor; the total inhibitor is $i + y$. Deleting $I$
 and $EI$ gives back the [Michaelis–Menten system](../is-solution.md) with $k_b = k_{-1}$.
 
-## Depends on
-
-- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Michaelis constant](../michaelis-constant.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The order of species is $(S, I, E, ES, EI, P)$. Reaction $E + S \to ES$ has source complex
 $S + E$ and product complex $ES$, so it contributes $k_1 e s\,(-1, 0, -1, 1, 0, 0)$ to the field;
 the other four reactions are read in the same way. A mechanism specifies elementary steps; it is a
 modelling hypothesis about an enzyme, not something a steady-state rate law can certify.
+
+Statement prerequisites:
+
+- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Michaelis constant](../michaelis-constant.md)
 
 ## Sources
 
