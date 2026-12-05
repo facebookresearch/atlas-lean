@@ -82,7 +82,7 @@ theorem mapped_shortExact (F : C ⥤ D) [F.Additive] :
   let R := (ShortComplex.mk H.i H.p H.zero).map
     (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
   have hR : R.ShortExact :=
-    H.shortExact.map (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
+    H.shortExact.map_of_exact (HomologicalComplex.eval C (ComplexShape.down ℕ) n)
   have : Projective R.X₃ := by
     change Projective (P₃.complex.X n)
     infer_instance
