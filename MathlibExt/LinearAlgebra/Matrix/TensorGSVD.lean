@@ -22,10 +22,24 @@ A pair of arrays shares its column indices, not necessarily its row indices. Eac
 has its own pair of thin left frames and one common right factor. The core is computed from the
 arrays by a change of coordinates; it is not supplied as part of the factorization data.
 
-Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10 (2015),
-article e0121396, Mathematical Method: Tensor GSVD, equations (1)–(6), Theorem 1, and
-“Existence, uniqueness and special cases” (which identifies S1 Corollary A and Theorem A),
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, Tensor GSVD of patient- and
+platform-matched tumor and normal DNA copy-number profiles uncovers chromosome arm-wide patterns of
+tumor-exclusive platform-consistent alterations encoding for cell transformation and predicting
+ovarian cancer survival, PLoS ONE 10(4) (2015), e0121396, Mathematical Method: Tensor GSVD,
+equations (1)–(6) and Theorem 1, and its S1 Appendix, Corollary A and Theorem A,
 <https://doi.org/10.1371/journal.pone.0121396>.
+
+For the matrix GSVD the paper cites its references [5–13], among them [7] C. F. Van Loan,
+Generalizing the singular value decomposition, SIAM J. Numer. Anal. 13 (1976), 76–83,
+<https://doi.org/10.1137/0713009>, and [8] C. C. Paige and M. A. Saunders, Towards a generalized
+singular value decomposition, SIAM J. Numer. Anal. 18 (1981), 398–405,
+<https://doi.org/10.1137/0718026>. For the angular distance it refers to [12] O. Alter,
+P. O. Brown and D. Botstein, Generalized singular value decomposition for comparative analysis of
+genome-scale expression data sets of two different organisms, Proc. Natl. Acad. Sci. USA 100
+(2003), 3351–3356, <https://doi.org/10.1073/pnas.0530258100>, and [13] C. H. Lee, B. O. Alpert,
+P. Sankaranarayanan and O. Alter, GSVD comparison of patient-matched normal and tumor aCGH
+profiles reveals global copy-number alterations predicting glioblastoma multiforme survival,
+PLoS ONE 7 (2012), e30098, <https://doi.org/10.1371/journal.pone.0030098>.
 -/
 
 @[expose] public section
@@ -38,9 +52,21 @@ open scoped Kronecker NNReal
 noncomputable section
 
 /-- A normalized GSVD of a real pair is $A=U_1\operatorname{diag}(\sigma_1)V^T$,
-$B=U_2\operatorname{diag}(\sigma_2)V^T$. Both $U_i^T U_i=I$ and all weights are positive.
-The common $V$ is invertible with unit columns, not necessarily orthogonal. Labels need not
-be sorted; decreasing generalized ratios specify one possible order. -/
+$B=U_2\operatorname{diag}(\sigma_2)V^T$, where $U_i$ is `leftᵢ`, $\sigma_i$ is `σᵢ` and $V$ is
+`right`. Both $U_i^T U_i=I$ and all weights are positive. The common $V$ is invertible with unit
+columns, not necessarily orthogonal. Labels need not be sorted; decreasing generalized ratios
+specify one possible order.
+
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10(4) (2015),
+e0121396, Mathematical Method: Tensor GSVD, “Construction”: equation (2) and the normalization,
+invertibility and positivity conventions stated after equation (3),
+<https://doi.org/10.1371/journal.pone.0121396>.
+
+Sources: C. F. Van Loan, Generalizing the singular value decomposition, SIAM J. Numer. Anal. 13
+(1976), 76–83, <https://doi.org/10.1137/0713009>; C. C. Paige and M. A. Saunders, Towards a
+generalized singular value decomposition, SIAM J. Numer. Anal. 18 (1981), 398–405,
+<https://doi.org/10.1137/0718026> (references [7] and [8] among the references [5–13] that the 2015
+paper cites for the matrix GSVD). -/
 structure _root_.Matrix.GSVD {K H J : Type*} [Fintype K] [Fintype H] [Fintype J] [DecidableEq J]
     (A : Matrix K J ℝ) (B : Matrix H J ℝ) where
   /-- Thin orthonormal frame for the first input. -/
@@ -81,8 +107,9 @@ private theorem rank_factor {K J : Type*} [Fintype K] [Fintype J] [DecidableEq J
   refine le_antisymm U.rank_le_card_width ?_
   simpa only [hU, Matrix.rank_one] using Matrix.rank_mul_le_right Uᵀ U
 
-/-- A normalized positive thin GSVD forces both input matrices to have full column rank;
-the rank condition is a consequence for witnesses, not an extra field of a witness. -/
+/-- If $(A,B)$ has a normalized positive thin GSVD with columns labeled by `J`, then
+$\operatorname{rank}A=\operatorname{rank}B=|J|$; full column rank is a consequence for
+witnesses, not an extra field of a witness. -/
 theorem _root_.Matrix.GSVD.full_rank {K H J : Type*} [Fintype K] [Fintype H] [Fintype J]
     [DecidableEq J]
     {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g : Matrix.GSVD A B) :
@@ -90,7 +117,19 @@ theorem _root_.Matrix.GSVD.full_rank {K H J : Type*} [Fintype K] [Fintype H] [Fi
   ⟨(congrArg Matrix.rank g.decomp₁).trans (rank_factor _ g.gram₁ _ g.pos₁ _),
     (congrArg Matrix.rank g.decomp₂).trans (rank_factor _ g.gram₂ _ g.pos₂ _)⟩
 
-/-- The signed angular coordinate of a finite ratio is $\arctan(r)-\pi/4$ (equation (5)). -/
+/-- The signed angular coordinate of a finite ratio is $\arctan(r)-\pi/4$ (equation (5)).
+
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10(4) (2015),
+e0121396, Mathematical Method: Tensor GSVD, “Interpretation”, equation (5),
+<https://doi.org/10.1371/journal.pone.0121396>.
+
+Sources: O. Alter, P. O. Brown and D. Botstein, Generalized singular value decomposition for
+comparative analysis of genome-scale expression data sets of two different organisms, Proc. Natl.
+Acad. Sci. USA 100 (2003), 3351–3356, <https://doi.org/10.1073/pnas.0530258100>; C. H. Lee, B. O.
+Alpert, P. Sankaranarayanan and O. Alter, GSVD comparison of patient-matched normal and tumor aCGH
+profiles reveals global copy-number alterations predicting glioblastoma multiforme survival, PLoS
+ONE 7 (2012), e30098, <https://doi.org/10.1371/journal.pone.0030098> (references [12, 13], which the
+2015 paper cites for this angular distance). -/
 def ratioAngle (r : ℝ) : ℝ := Real.arctan r - Real.pi / 4
 
 /-- For signed core entries $s,t$, return no angle if $t=0$, and $\arctan(s/t)-\pi/4$ otherwise.
@@ -103,11 +142,12 @@ theorem ratioAngle_mem {r : ℝ} (hr : 0 < r) :
   unfold ratioAngle
   constructor <;> linarith [Real.arctan_pos.mpr hr, Real.arctan_lt_pi_div_two r]
 
-/-- Equal weights are exactly the zero of the centered angle. -/
+/-- For every real $r$, $\arctan(r)-\pi/4=0$ if and only if $r=1$. -/
 theorem ratioAngle_eq_zero_iff (r : ℝ) : ratioAngle r = 0 ↔ r = 1 :=
   sub_eq_zero.trans Real.arctan_eq_pi_div_four
 
-/-- Exchanging two positive weights reverses the sign, not the magnitude. -/
+/-- For $0<r$, $\arctan(r^{-1})-\pi/4=-(\arctan(r)-\pi/4)$: exchanging the two weights
+reverses the sign of the angle, not its magnitude. -/
 theorem ratioAngle_inv {r : ℝ} (hr : 0 < r) : ratioAngle r⁻¹ = -ratioAngle r := by
   unfold ratioAngle
   rw [Real.arctan_inv_of_pos hr]
@@ -118,7 +158,7 @@ weights need not themselves be sine and cosine in the unit-column normalization.
 theorem tan_ratioAngle_add (r : ℝ) : Real.tan (ratioAngle r + Real.pi / 4) = r := by
   simp [ratioAngle]
 
-/-- The upper endpoint is approached as the finite ratio grows without bound. -/
+/-- $\arctan(r)-\pi/4\to\pi/4$ as $r\to\infty$. -/
 theorem ratioAngle_tendsto_atTop : Filter.Tendsto ratioAngle Filter.atTop (nhds (Real.pi / 4)) := by
   have h : Filter.Tendsto Real.arctan Filter.atTop (nhds (Real.pi / 2)) :=
     Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds
@@ -126,7 +166,7 @@ theorem ratioAngle_tendsto_atTop : Filter.Tendsto ratioAngle Filter.atTop (nhds 
   convert h.sub_const (Real.pi / 4) using 2
   ring
 
-/-- The lower endpoint is approached as positive ratios decrease to zero. -/
+/-- $\arctan(r)-\pi/4\to-\pi/4$ as $r\to0^+$. -/
 theorem ratioAngle_tendsto_zero_pos :
     Filter.Tendsto ratioAngle (nhdsWithin 0 (Set.Ioi 0)) (nhds (-(Real.pi / 4))) := by
   have h := (Real.continuous_arctan.continuousAt (x := 0)).tendsto.sub_const (Real.pi / 4)
@@ -140,7 +180,7 @@ def weightAngle (s t : ℝ≥0) : Option ℝ :=
   if t = 0 then (if s = 0 then none else some (Real.pi / 4))
   else some (ratioAngle ((s : ℝ) / t))
 
-/-- The two one-zero cases have opposite endpoint angles. -/
+/-- For $s\ne0$, `weightAngle s 0` returns $\pi/4$ and `weightAngle 0 s` returns $-\pi/4$. -/
 theorem weightAngle_axes {s : ℝ≥0} (hs : s ≠ 0) :
     weightAngle s 0 = some (Real.pi / 4) ∧ weightAngle 0 s = some (-(Real.pi / 4)) := by
   simp [weightAngle, hs, ratioAngle]
@@ -156,8 +196,10 @@ private theorem contract_eq {K J I : Type*} [Fintype K] [Fintype J] [DecidableEq
   rw [contract, hD, ← Matrix.mul_assoc Uᵀ, ← Matrix.mul_assoc Uᵀ, hU, Matrix.one_mul,
     Matrix.mul_assoc]
 
-/-- Both contracted rows are multiples of the same row after *any* common right change of
-coordinates. This is the row-mode comparison in equation (6), independent of tensor order. -/
+/-- For any right coordinate map $T$, $(U_1^TAT)_{ap}=\sigma_{1a}(V^TT)_{ap}$ and
+$(U_2^TBT)_{ap}=\sigma_{2a}(V^TT)_{ap}$, where $U_i$, $\sigma_i$ and $V$ are the data of `g`:
+both contracted rows are multiples of the same row. This is the row-mode comparison in
+equation (6), independent of tensor order. -/
 theorem _root_.Matrix.GSVD.contract_entries {K H J I : Type*} [Fintype K] [Fintype H] [Fintype J]
     [DecidableEq J] {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g : Matrix.GSVD A B)
     (T : Matrix J I ℝ) (a : J) (p : I) :
@@ -167,7 +209,8 @@ theorem _root_.Matrix.GSVD.contract_entries {K H J I : Type*} [Fintype K] [Finty
     Matrix.diagonal_mul, Matrix.diagonal_mul]
   exact ⟨rfl, rfl⟩
 
-/-- For $x=(U_1^T A T)_{ap}$ and $y=(U_2^T B T)_{ap}$, $x=0$ iff $y=0$. If $y\ne0$ then
+/-- For the frames $U_i$ and weights $\sigma_i$ of `g`, let $x=(U_1^T A T)_{ap}$ and
+$y=(U_2^T B T)_{ap}$. Then $x=0$ iff $y=0$. If $y\ne0$ then
 $x/y=\sigma_{1a}/\sigma_{2a}$ and the centered angle is $\arctan(\sigma_{1a}/\sigma_{2a})-\pi/4$;
 otherwise the angle is absent. -/
 theorem _root_.Matrix.GSVD.contract_angles {K H J I : Type*} [Fintype K] [Fintype H] [Fintype J]
@@ -199,9 +242,11 @@ def xMode {K X Y : Type*} (D : Array₃ K X Y) : Matrix (K × Y) X ℝ :=
 def yMode {K X Y : Type*} (D : Array₃ K X Y) : Matrix (K × X) Y ℝ :=
   Matrix.of fun p y => D p.1 p.2 y
 
-/-- The three matrix GSVDs of $(D_1,D_2)$ use unfoldings with columns $(x,y)$, $x$, and $y$,
-respectively. The row frame $U_i$ comes from the first; the common right bases $V_x,V_y$ come
-from the second and third. No core or reconstruction hypothesis is supplied. -/
+/-- Factor data for third-order arrays `A` and `B`: matrix GSVDs `row` of
+`(rowMode A, rowMode B)`, `x` of `(xMode A, xMode B)` and `y` of `(yMode A, yMode B)`, whose
+columns are indexed by `X × Y`, `X` and `Y`, respectively. The row frames $U_i$ come from `row`;
+the common right bases $V_x,V_y$ come from `x` and `y`. No core or reconstruction hypothesis is
+supplied. -/
 structure Pair {K H X Y : Type*} [Fintype K] [Fintype H] [Fintype X] [Fintype Y]
     [DecidableEq X] [DecidableEq Y] (A : Array₃ K X Y) (B : Array₃ H X Y) where
   row : Matrix.GSVD (rowMode A) (rowMode B)
@@ -218,25 +263,33 @@ column basis is assumed orthogonal. -/
 def analysisMap (V : (Matrix X X ℝ)ˣ) (W : (Matrix Y Y ℝ)ˣ) : Matrix (X × Y) (X × Y) ℝ :=
   V.invᵀ ⊗ₖ W.invᵀ
 
-/-- The two column coordinate changes cancel against the primal synthesis factors. -/
+/-- $(V^{-T}\otimes W^{-T})(V^T\otimes W^T)=1$: the two column coordinate changes cancel
+against the primal synthesis factors. -/
 theorem analysisMap_mul_synthesis (V : (Matrix X X ℝ)ˣ) (W : (Matrix Y Y ℝ)ˣ) :
     analysisMap V W * (V.valᵀ ⊗ₖ W.valᵀ) = 1 := by
   rw [analysisMap, ← Matrix.mul_kronecker_mul, ← Matrix.transpose_mul, ← Matrix.transpose_mul]
   simp
 
-/-- The first unfolded core is $R_1=U_1^T D_1(V_x^{-T}\otimes V_y^{-T})$, with $D_1$ the
-row unfolding of the first array (equation (6)). -/
+/-- The first unfolded core is $R_1=U_1^T\,\mathrm{rowMode}(A)\,(V_x^{-T}\otimes V_y^{-T})$,
+where $U_1$ is the first left frame of `g.row` and $V_x,V_y$ are the right factors of `g.x` and
+`g.y` (equation (6)). -/
 def Pair.core₁ (g : Pair A B) : Matrix (X × Y) (X × Y) ℝ :=
   contract g.row.left₁ (rowMode A) (analysisMap g.x.right g.y.right)
 
-/-- The second unfolded core is $R_2=U_2^T D_2(V_x^{-T}\otimes V_y^{-T})$, computed from the
-second input using its own left frame and the same matched-mode bases (equation (6)). -/
+/-- The second unfolded core is $R_2=U_2^T\,\mathrm{rowMode}(B)\,(V_x^{-T}\otimes V_y^{-T})$,
+where $U_2$ is the second left frame of `g.row` and $V_x,V_y$ are the same right factors of `g.x`
+and `g.y` (equation (6)). -/
 def Pair.core₂ (g : Pair A B) : Matrix (X × Y) (X × Y) ℝ :=
   contract g.row.left₂ (rowMode B) (analysisMap g.x.right g.y.right)
 
-/-- At $(a,b,c)$, the entries $R_1,R_2$ vanish together. For $R_2\ne0$ their ratio is
-$R_1/R_2=\sigma_{1a}/\sigma_{2a}$ and their angle is $\arctan(\sigma_{1a}/\sigma_{2a})-\pi/4$.
-At a common zero it is absent (Theorem 1 on its defined domain). -/
+/-- The entries $r_1,r_2$ of `g.core₁` and `g.core₂` at $(a,(b,c))$ vanish together. If
+$r_2\ne0$ then $r_1/r_2=\sigma_{1a}/\sigma_{2a}$, with the weights $\sigma_i$ of `g.row`, and
+their angle is $\arctan(\sigma_{1a}/\sigma_{2a})-\pi/4$. At a common zero the angle is absent
+(Theorem 1 on its defined domain).
+
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10(4) (2015),
+e0121396, Mathematical Method: Tensor GSVD, “Interpretation”, Theorem 1 and equations (5)–(6),
+<https://doi.org/10.1371/journal.pone.0121396>. -/
 theorem Pair.core_angles (g : Pair A B) (a : X × Y) (b : X) (c : Y) :
     (g.core₁ a (b, c) = 0 ↔ g.core₂ a (b, c) = 0) ∧
     (g.core₂ a (b, c) ≠ 0 → g.core₁ a (b, c) / g.core₂ a (b, c) = g.row.σ₁ a / g.row.σ₂ a) ∧
@@ -254,7 +307,8 @@ private theorem contract_bounds {K H J I : Type*} [Fintype K] [Fintype H] [Finty
   have hr := div_pos (g.pos₁ a) (g.pos₂ a)
   exact ⟨hr, abs_lt.mpr (ratioAngle_mem hr)⟩
 
-/-- If $R_2(a,p)\ne0$, the ratio $r=R_1(a,p)/R_2(a,p)$ is positive and
+/-- For the cores $R_1,R_2$ of `g`, if $R_2(a,p)\ne0$, the ratio $r=R_1(a,p)/R_2(a,p)$ is
+positive and
 $|\arctan(r)-\pi/4|<\pi/4$, including when both entries are negative. -/
 theorem Pair.core_angle_bounds (g : Pair A B) (a : X × Y) (p : X × Y) (h : g.core₂ a p ≠ 0) :
     0 < g.core₁ a p / g.core₂ a p ∧
@@ -268,8 +322,10 @@ private theorem recover {K J I : Type*} [Fintype K] [Fintype J] [Fintype I] [Dec
   rw [contract_eq hU hD]
   simpa only [Matrix.mul_assoc, hTS, Matrix.mul_one] using hD
 
-/-- A row-mode decomposition synthesizes both tensors from the computed cores, using the
-primal column factors. No square inverse of the rectangular left frame is needed. -/
+/-- With the computed cores $R_i$ of `g`, the left frames $U_i$ of `g.row` and the right
+factors $V_x,V_y$ of `g.x` and `g.y`, $\mathrm{rowMode}(A)=U_1R_1(V_x^T\otimes V_y^T)$ and
+$\mathrm{rowMode}(B)=U_2R_2(V_x^T\otimes V_y^T)$, the first identity of equation (6). No square
+inverse of the rectangular left frame is needed. -/
 theorem Pair.reconstruct (g : Pair A B) :
     rowMode A = g.row.left₁ * g.core₁ * (g.x.right.valᵀ ⊗ₖ g.y.right.valᵀ) ∧
     rowMode B = g.row.left₂ * g.core₂ * (g.x.right.valᵀ ⊗ₖ g.y.right.valᵀ) :=
@@ -277,7 +333,8 @@ theorem Pair.reconstruct (g : Pair A B) :
     recover g.row.gram₂ g.row.decomp₂ (analysisMap_mul_synthesis _ _)⟩
 
 omit [Fintype K] [DecidableEq X] [DecidableEq Y] in
-/-- Entrywise, synthesis is a sum of outer products, with independent indices in each mode. -/
+/-- Entrywise, $(UR(V^T\otimes W^T))_{k,(x,y)}=\sum_{a,b,c}U_{ka}R_{a,(b,c)}V_{xb}W_{yc}$:
+synthesis is a sum of outer products, with independent indices in each mode. -/
 theorem synthesis_apply (U : Matrix K (X × Y) ℝ) (R : Matrix (X × Y) (X × Y) ℝ)
     (V : Matrix X X ℝ) (W : Matrix Y Y ℝ) (k : K) (x : X) (y : Y) :
     (U * R * (Vᵀ ⊗ₖ Wᵀ)) k (x, y) =
@@ -292,13 +349,14 @@ def significance {I J : Type*} [Fintype I] [Fintype J] (R : Matrix I J ℝ)
     (a : I) (p : J) : ℝ :=
   R a p ^ 2 / (∑ i, ∑ j, R i j ^ 2)
 
-/-- The shares of nonzero total squared mass sum to one. -/
+/-- If $\sum_{i,j}R_{ij}^2\ne0$, then $\sum_{a,p}R_{ap}^2/\sum_{i,j}R_{ij}^2=1$. -/
 theorem sum_significance {I J : Type*} [Fintype I] [Fintype J] (R : Matrix I J ℝ)
     (h : (∑ i, ∑ j, R i j ^ 2) ≠ 0) : ∑ a, ∑ p, significance R a p = 1 := by
   simpa only [significance, div_eq_mul_inv, ← Finset.sum_mul] using div_self h
 
-/-- Using the same right basis on both sides gives $U_i^T D_i V^{-T}=\operatorname{diag}(\sigma_i)$
-for each matrix, not for an independently chosen matched-mode basis. -/
+/-- For the data $U_i$, $\sigma_i$, $V$ of `g`, $U_1^TAV^{-T}=\operatorname{diag}(\sigma_1)$ and
+$U_2^TBV^{-T}=\operatorname{diag}(\sigma_2)$. This uses the right basis of `g` itself, not an
+independently chosen matched-mode basis. -/
 theorem _root_.Matrix.GSVD.orderTwo {K H J : Type*} [Fintype K] [Fintype H] [Fintype J]
     [DecidableEq J]
     {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g : Matrix.GSVD A B) :
@@ -351,8 +409,9 @@ private theorem gram_factor {K J : Type*} [Fintype K] [Fintype J] [DecidableEq J
   simp only [Matrix.mul_assoc, ← Matrix.mul_assoc Uᵀ U, hU, Matrix.one_mul,
     ← Matrix.mul_assoc (diagonal s) (diagonal s), Matrix.diagonal_mul_diagonal, pow_two]
 
-/-- An isotropic reference Gramian forces even the common right basis to be orthonormal.
-Unit column norms remove the remaining diagonal scaling. -/
+/-- If $A^TA=cI$ for some real $c$, the common right basis $V$ of `g` satisfies $V^TV=I$: an
+isotropic Gramian forces it to be orthonormal, and unit column norms remove the remaining
+diagonal scaling. -/
 theorem _root_.Matrix.GSVD.right_gram_of_scalar {K H J : Type*} [Fintype K] [Fintype H] [Fintype J]
     [DecidableEq J] {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g : Matrix.GSVD A B)
     {c : ℝ} (h : Aᵀ * A = c • (1 : Matrix J J ℝ)) : g.right.valᵀ * g.right.val = 1 := by
@@ -385,10 +444,18 @@ private theorem singular_frames {K H J : Type*} [Fintype K] [Fintype H] [Fintype
       hV, Matrix.one_mul, Matrix.diagonal_mul_diagonal, pow_two]
   · rw [gram_factor g.gram₂ g.decomp₂, Matrix.mul_assoc _ g.right.valᵀ, hV, Matrix.mul_one]
 
-/-- Relative to the identity row unfolding, the second decomposition is a thin HOSVD, up to
-ordering, signs and choices within repeated singular subspaces. Its row frame diagonalizes the
-left Gramian; its two orthonormal matched-mode frames diagonalize the right Gramians. Together
-with `Pair.reconstruct` this gives the HOSVD of the original tensor, not just of one unfolding. -/
+/-- Let `rowMode A` be the identity, write $B_{(1)},B_{(x)},B_{(y)}$ for `rowMode B`, `xMode B`
+and `yMode B`, take $U_2,\sigma_2$ from `g.row`, $V_x,\sigma_{2x}$ from `g.x` and $V_y,\sigma_{2y}$
+from `g.y`. Then $V_x^TV_x=I$, $V_y^TV_y=I$,
+$(B_{(1)}B_{(1)}^T)U_2=U_2\operatorname{diag}(\sigma_2^2)$,
+$(B_{(x)}^TB_{(x)})V_x=V_x\operatorname{diag}(\sigma_{2x}^2)$ and
+$(B_{(y)}^TB_{(y)})V_y=V_y\operatorname{diag}(\sigma_{2y}^2)$: the factors of the second
+array are orthonormal singular-vector frames of its three unfoldings. This is the factor part of
+Theorem A, which states that the tensor GSVD then reduces to the HOSVD of the second array;
+`Pair.reconstruct` gives the matching expansion of `rowMode B`.
+
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10(4) (2015),
+e0121396, S1 Appendix, Theorem A, <https://doi.org/10.1371/journal.pone.0121396>. -/
 theorem Pair.identity_hosvd {A : Array₃ (X × Y) X Y} {B : Array₃ H X Y}
     (hI : rowMode A = 1) (g : Pair A B) :
     g.x.right.valᵀ * g.x.right.val = 1 ∧ g.y.right.valᵀ * g.y.right.val = 1 ∧
@@ -419,9 +486,10 @@ def columnMode {K : Type*} (D : Matrix K ((j : I) → Fin (d j)) ℝ) (i : I) :
     Matrix (K × ((j : {j // j ≠ i}) → Fin (d j.1))) (Fin (d i)) ℝ :=
   Matrix.of fun p b => D p.1 ((Equiv.piSplitAt i (fun j => Fin (d j))).symm (b, p.2))
 
-/-- For each finite tuple of matched indices $p$, the row array has entries $D[k,p]$.
-A factor witness gives a matrix GSVD of the two row arrays and, for every $i$, a GSVD of
-their unfoldings $D_i[(k,p_{-i}),p_i]$. It is data, not an existence algorithm. -/
+/-- Factor data for row arrays `A` and `B` whose columns are tuples $p$ of matched indices: a
+matrix GSVD `row` of $(A,B)$ and, for every mode $i$, a GSVD `col i` of `columnMode A i` and
+`columnMode B i`, whose entries are $A[k,p]$ and $B[h,p]$ at $((k,p_{-i}),p_i)$ and
+$((h,p_{-i}),p_i)$. It is data, not an existence algorithm. -/
 structure MultiPair {K H : Type*} [Fintype K] [Fintype H]
     (A : Matrix K ((j : I) → Fin (d j)) ℝ) (B : Matrix H ((j : I) → Fin (d j)) ℝ) where
   row : Matrix.GSVD A B
@@ -453,19 +521,24 @@ private theorem modeProduct_one : modeProduct (fun i => (1 : Matrix (Fin (d i)) 
 variable {K H : Type*} [Fintype K] [Fintype H]
 variable {A : Matrix K ((j : I) → Fin (d j)) ℝ} {B : Matrix H ((j : I) → Fin (d j)) ℝ}
 
-/-- The coordinate change on all matched indices uses the inverse transpose in every mode. -/
+/-- The coordinate change on all matched indices: `modeProduct` of the matrices $V_i^{-T}$,
+where $V_i$ is the right factor of `g.col i`. -/
 def MultiPair.analysis (g : MultiPair A B) := modeProduct fun i => (g.col i).right.invᵀ
 
-/-- Product of the primal synthesis factors, transposed in the row unfolding. -/
+/-- The primal synthesis factor: `modeProduct` of the matrices $V_i^T$, where $V_i$ is the
+right factor of `g.col i`. -/
 def MultiPair.synthesis (g : MultiPair A B) := modeProduct fun i => (g.col i).right.valᵀ
 
-/-- Applying the matched-mode synthesis after analysis cancels in every finite order. -/
+/-- In every finite order `g.analysis * g.synthesis = 1`: the mode product of the matrices
+$V_i^{-T}$ times that of the matrices $V_i^T$ is the identity. -/
 theorem MultiPair.analysis_mul_synthesis (g : MultiPair A B) : g.analysis * g.synthesis = 1 := by
   unfold analysis synthesis
   rw [modeProduct_mul]
   simpa [← Matrix.transpose_mul] using (modeProduct_one (d := d))
 
-/-- Reconstruction in arbitrary finite order, with cores computed by contracting the inputs. -/
+/-- In arbitrary finite order $A=U_1R_1S$ and $B=U_2R_2S$, where $U_i$ are the left frames of
+`g.row`, $R_1=U_1^TAG$ and $R_2=U_2^TBG$ are the cores contracted with $G$ = `g.analysis`, and
+$S$ is `g.synthesis`. -/
 theorem MultiPair.reconstruct (g : MultiPair A B) :
     A = g.row.left₁ * contract g.row.left₁ A g.analysis * g.synthesis ∧
     B = g.row.left₂ * contract g.row.left₂ B g.analysis * g.synthesis :=
@@ -494,8 +567,9 @@ end Modes
 
 section OneMatchedMode
 
-/-- Pull back the two matrices to $A_{k(i),e(j)}$ and $B_{h(i),e(j)}$. The left frames are
-relabeled by $(k,e)$ and $(h,e)$ and the common right factor by $(e,e)$. -/
+/-- Pull back the two matrices to the matrices with entries $A_{k(i),e(j)}$ and $B_{h(i),e(j)}$
+at $(i,j)$. The left frames are relabeled by $(k,e)$ and $(h,e)$ and the common right factor by
+$(e,e)$. -/
 def pullPair {K H J K' H' J' : Type*} [Fintype K] [Fintype H] [Fintype J] [DecidableEq J]
     [Fintype K'] [Fintype H'] [Fintype J'] [DecidableEq J'] {A : Matrix K J ℝ} {B : Matrix H J ℝ}
     (g : Matrix.GSVD A B) (k : K' ≃ K) (h : H' ≃ H) (e : J' ≃ J) :
@@ -564,8 +638,14 @@ theorem _root_.Matrix.GSVD.toMultiPair_analysis (g : Matrix.GSVD A B) :
   rw [Fintype.prod_unique]
   rfl
 
-/-- The two computed cores of the compatible order-two tensor decomposition are precisely
-the two ordinary diagonal matrices, with the one-component tuples as labels. -/
+/-- For the compatible factors `g.toMultiPair` of `singleMode A` and `singleMode B`, the computed
+cores are $R_i=\operatorname{diag}(\sigma_i)$, $i=1,2$, with the weights $\sigma_i$ of `g` and the
+one-component tuples $a$ as labels (diagonal entry $\sigma_i(a(\ast))$). This is the conclusion
+$R_i=\Sigma_i$ of Corollary A, that the tensor GSVD of two second-order tensors reduces to their
+matrix GSVD, for this compatible choice of factors.
+
+Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10(4) (2015),
+e0121396, S1 Appendix, Corollary A, <https://doi.org/10.1371/journal.pone.0121396>. -/
 theorem _root_.Matrix.GSVD.toMultiPair_cores (g : Matrix.GSVD A B) :
     let m := g.toMultiPair
     contract m.row.left₁ (singleMode A) m.analysis = diagonal (fun a => g.σ₁ (a ())) ∧
@@ -615,8 +695,9 @@ def MultiPair.toPair (g : MultiPair (twoMode (d := d) A) (twoMode B)) : Pair A B
   y := pullPair (g.col 1) ((Equiv.refl K).prodCongr (otherIndex d 1 0 (by decide)).symm)
     ((Equiv.refl H).prodCongr (otherIndex d 1 0 (by decide)).symm) (.refl _)
 
-/-- Nonemptiness is independent of representing the matched indices as a pair or as a tuple
-indexed by `Fin 2`. Neither direction assumes existence of a matrix GSVD. -/
+/-- `Pair A B` is nonempty if and only if `MultiPair (twoMode A) (twoMode B)` is: nonemptiness
+is independent of representing the matched indices as a pair or as a tuple indexed by `Fin 2`.
+Neither direction assumes existence of a matrix GSVD. -/
 theorem nonempty_pair_iff_multiPair : Nonempty (Pair A B) ↔
     Nonempty (MultiPair (twoMode (d := d) A) (twoMode B)) :=
   ⟨Nonempty.map Pair.toMultiPair, Nonempty.map MultiPair.toPair⟩
