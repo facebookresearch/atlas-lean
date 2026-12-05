@@ -10,3 +10,5 @@ Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic re
 - [Hamiltonian dynamics and symplectic symmetries](hamiltonian-dynamics-and-symplectic-symmetries/README.md)
 - [Symplectic rigidity and Hofer geometry](symplectic-rigidity-and-hofer-geometry/README.md)
 - [Pseudoholomorphic curves and Gromov–Witten theory](pseudoholomorphic-curves-and-gromov-witten-theory/README.md)
+- [Floer theory and Fukaya categories](floer-theory-and-fukaya-categories/README.md)
+- [Contact topology](contact-topology/README.md)
