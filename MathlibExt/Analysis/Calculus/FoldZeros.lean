@@ -28,7 +28,10 @@ Let `F₀, B : ℝ → ℝ` be `C²`, and let `c` be a double zero of `F₀`: `F
 `F₀''(c) ≠ 0`, with `B c ≠ 0`. Near `c`, the zeros of the family `F₀ - μ B` undergo a fold
 (saddle-node) as `μ` crosses `0`: two simple zeros, one on each side of `c` and with derivatives
 of opposite signs, for `μ F₀''(c) B(c) > 0`, the double zero `c` alone at `μ = 0`, and none for
-`μ F₀''(c) B(c) < 0`.
+`μ F₀''(c) B(c) < 0`. For the equation `ẋ = F₀(x) - μ B(x)` these are the equilibria of the
+one-dimensional saddle-node bifurcation (Kuznetsov, section "One-dimensional Case"), whose
+normal form `ẏ = β ± y²` has two equilibria, one stable and one unstable, on one side of `β = 0`
+and none on the other.
 
 ## Main results
 
@@ -39,7 +42,13 @@ of opposite signs, for `μ F₀''(c) B(c) > 0`, the double zero `c` alone at `μ
 On the interval, `B ≠ 0`, and the zeros of `F₀ - μ B` are the solutions of `F₀ / B = μ`. The
 derivative of `F₀ / B` has the sign of `(F₀' B - F₀ B') B` and that of `c - x` near `c` when
 `F₀''(c) B(c) < 0`, so `F₀ / B` increases to its value `0` at `c` and then decreases. The case
-`F₀''(c) B(c) > 0` follows by replacing `F₀` with `-F₀`. The proofs are derived here.
+`F₀''(c) B(c) > 0` follows by replacing `F₀` with `-F₀`. The form of the statement, for `C²`
+functions on an explicit interval, and the proofs are derived here.
+
+## References
+
+* Yu. A. Kuznetsov, *Saddle-node bifurcation*, Scholarpedia 1(10):1859 (2006),
+  doi:10.4249/scholarpedia.1859, section "One-dimensional Case".
 -/
 
 @[expose] public section
@@ -267,7 +276,14 @@ and `η > 0` such that `c` is the only zero of `F₀` in `(c - δ, c + δ)` and,
 `b ∈ (c, c + δ)`, at which the derivatives of `F₀ - μ B` have opposite signs, if
 `μ F₀''(c) B(c) > 0`; none if `μ F₀''(c) B(c) < 0`.
 
-Source: derived here. -/
+Kuznetsov's version: for `ẋ = f(x, α)` with `f` smooth, `f(0, 0) = 0`, `f_x(0, 0) = 0`,
+`f_xx(0, 0) ≠ 0` and `f_α(0, 0) ≠ 0`, the system is locally topologically equivalent near the
+origin to `ẏ = β ± y²`, which has two equilibria, one stable and one unstable, on one side of
+`β = 0` and none on the other.
+
+Source: Yu. A. Kuznetsov, *Saddle-node bifurcation*, Scholarpedia 1(10):1859 (2006), section
+"One-dimensional Case". The form here, for `C²` functions `F₀ - μ B` on an explicit interval, and
+its proof are derived here. -/
 theorem saddle_node_zeros {F₀ B : ℝ → ℝ} {c δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hF : ContDiff ℝ 2 F₀)
     (hB : ContDiff ℝ 2 B) (h0 : F₀ c = 0) (h1 : deriv F₀ c = 0) (h2 : deriv (deriv F₀) c ≠ 0)
     (hBc : B c ≠ 0) :

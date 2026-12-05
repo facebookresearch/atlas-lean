@@ -1783,7 +1783,7 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
       fun h => hE2.2.2.1 (mul_neg_of_pos_of_neg (mul_pos hp (by linarith))
         (mul_neg_of_pos_of_neg hb (hcp' h))),
       fun x hmem => interior_stability ha hb hc hq hmem⟩
-    · rw [jacobian_one_zero]; exact mem_spectrum_of_triangular (Or.inr rfl) z
-    · rw [jacobian_p_zero]; exact mem_spectrum_of_triangular (Or.inr rfl) z
+    · rw [jacobian_one_zero]; exact mem_spectrum_iff_of_triangular (Or.inr rfl) z
+    · rw [jacobian_p_zero]; exact mem_spectrum_iff_of_triangular (Or.inr rfl) z
 
 end Domains.Biology.Dynamics.AlleeFearCompetition

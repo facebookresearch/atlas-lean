@@ -1624,9 +1624,9 @@ theorem dynamics_stability_saddleNode :
       fun x y hd => hasFDerivAt_field a b c k m x y hd,
       fun z => ?_, ?_, fun z => ?_, fun h => ?_, fun h => ?_, fun z => ?_, fun h => ?_,
       fun h => ?_⟩
-    · rw [mem_spectrum_of_triangular (by rw [jacobian_E₀]; simp), jacobian_E₀]; simp
+    · rw [mem_spectrum_iff_of_triangular (by rw [jacobian_E₀]; simp), jacobian_E₀]; simp
     · rw [jacobian_E₀]; exact hT₀.2.1 hb one_pos
-    · rw [mem_spectrum_of_triangular (by rw [jacobian_E₁]; simp), jacobian_E₁]; simp
+    · rw [mem_spectrum_iff_of_triangular (by rw [jacobian_E₁]; simp), jacobian_E₁]; simp
     · rw [jacobian_E₁]
       refine hT₁.1 (by linarith) ?_
       have : 1 / a < 1 + k := by linarith
@@ -1637,7 +1637,7 @@ theorem dynamics_stability_saddleNode :
       have : 1 + k < 1 / a := by linarith
       rw [lt_div_iff₀ ha] at this
       rw [sub_pos, lt_div_iff₀ hk1]; linarith
-    · rw [mem_spectrum_of_triangular (by rw [jacobian_E₂]; simp), jacobian_E₂]; simp
+    · rw [mem_spectrum_iff_of_triangular (by rw [jacobian_E₂]; simp), jacobian_E₂]; simp
     · rw [jacobian_E₂]
       exact hT₂.1 (mul_neg_of_pos_of_neg hb (by linarith)) (by norm_num)
     · rw [jacobian_E₂]

@@ -45,7 +45,7 @@ models such as `Domains.Biology.Biophysics.FitzHughNagumo`, and relates it to
   `isLinearlyStable_iff_linearType` and `isLinearlyUnstable_of_linearType` relate the classes to
   stability.
 * **Special matrices.** For a triangular `M` (`M 0 1 = 0` or `M 1 0 = 0`),
-  `mem_spectrum_of_triangular` gives the eigenvalues as the diagonal entries and
+  `mem_spectrum_iff_of_triangular` gives the eigenvalues as the diagonal entries and
   `linearType_of_triangular` the type from their signs; for `M 0 1 * M 1 0 ≥ 0` and `M 1 1 < 0`,
   `linearType_of_mul_offDiag_nonneg` gives the type from the sign of `det M`.
 
@@ -330,7 +330,7 @@ with `M 0 1 = 0` or `M 1 0 = 0`, the complex eigenvalues of `M` (the spectrum of
 complexification) are its diagonal entries: `z ∈ ℂ` is one iff `z = M 0 0` or `z = M 1 1`.
 
 Source: derived here. -/
-theorem mem_spectrum_of_triangular {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M 0 1 = 0 ∨ M 1 0 = 0)
+theorem mem_spectrum_iff_of_triangular {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M 0 1 = 0 ∨ M 1 0 = 0)
     (z : ℂ) : z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔ z = (M 0 0 : ℂ) ∨ z = (M 1 1 : ℂ) := by
   rw [mem_spectrum_iff_isCharRoot, IsCharRoot, Matrix.trace_fin_two, Matrix.det_fin_two]
   have hprod : M 0 1 * M 1 0 = 0 := by rcases hM with h | h <;> simp [h]
