@@ -208,23 +208,6 @@ theorem_wanted kingFlatPOPBelowGF_one_eq :
           p ^ 2 * q ^ 2 * u ^ 3 * v ^ 2) * x ^ 5 +
         c (p ^ 3 * q ^ 3 * u ^ 2 * v ^ 2) * x ^ 6
 
-/-- **The generating functions for $P_4$ and $P_1$ differ by a change of variables.** For $k = 1$
-and $k = 4$ let $P_k$ be the flat partially ordered pattern of length $4$ whose $k$-th element lies
-below each of the other three, and let $A_{P_k}(x; p, q, u, v)$ be the generating function of king
-permutations avoiding $P_k$, in which $x$ marks length and $p$, $q$, $u$, $v$ mark ascents,
-descents, left-to-right maxima and right-to-left maxima. Then
-$A_{P_4}(x; p, q, u, v) = A_{P_1}(x; q, p, v, u)$: the series $A_{P_4}$ is obtained from
-$A_{P_1}$ by exchanging $p$ with $q$ and $u$ with $v$ in every coefficient.
-
-Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
-INTEGERS 26 (2026), Article A59, Corollary 1. -/
-theorem_wanted kingFlatPOPBelowGF_three_eq_rename :
-    kingFlatPOPBelowGF 3 =
-      PowerSeries.map (MvPolynomial.rename
-          ⇑(Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4))).toRingHom
-        (kingFlatPOPBelowGF 0)
-
-
 /-- **The king generating function avoiding $Q_2$.** Let $A_{P_2}(x, p, q, u, v)$ be the
 generating function of king permutations avoiding the flat pattern $P_2$ (label $2$ below labels
 $1, 3, 4$), where $x, p, q, u, v$ mark length, ascents, descents, left-to-right maxima and

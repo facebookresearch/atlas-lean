@@ -27,3 +27,4 @@
 - [Kasai's algorithm has cost at most $4n$](construction-time-of-suffix-arrays-lcp-arrays-and-suffix-trees.md)
 - [Suffix-array construction by prefix doubling](prefix-doubling-suffix-array-construction.md)
 - [Suffix-array construction by the DC3 algorithm](dc3-suffix-array-construction.md)
+- [Substring complexity from adjacent suffixes](substring-complexity-from-adjacent-suffixes/README.md)

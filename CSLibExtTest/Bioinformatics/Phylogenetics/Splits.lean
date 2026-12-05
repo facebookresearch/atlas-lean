@@ -19,8 +19,10 @@ no perfect phylogeny; the two binary hierarchies `((1,2),3)` and `((1,3),2)` see
 attained), also computed from another taxon; a triplet that one tree displays and the other does
 not, compatible and incompatible rooted-triplet systems exercising BUILD, and a quartet. On three
 taxa: the discrete metric as a non-vacuity witness for
-`IsUltrametric`, its tree-metric and dated-tree witnesses, and one UPGMA step. Boundary cases:
-average linkage of an empty cluster (a junk `0`) and bootstrap support with no sites.
+`IsUltrametric`, its tree-metric and dated-tree witnesses, and one UPGMA step. On an asymmetric
+matrix on four taxa: the average-linkage update of the rows and of the columns when two clusters
+merge. Boundary cases: average linkage of an empty cluster (a junk `0`), the update with an empty
+cluster, and bootstrap support with no sites.
 -/
 
 @[expose] public section
@@ -220,6 +222,27 @@ example : UpgmaReaches d₀ (insert ({0} ∪ {1}) (((Finset.univ.image ({·})).e
 
 /-- The average linkage of `{0}` and `{1}` is their distance. -/
 example : avgDist d₀ {0} {1} = 1 := by simp [avgDist, d₀]
+
+/-- An asymmetric matrix on four taxa, `d x y = x + 2 y`, on which the weights of the
+average-linkage update show. -/
+def dlin : Fin 4 → Fin 4 → ℝ := fun x y => (x : ℕ) + 2 * (y : ℕ)
+
+/-- Merging `{0, 1}` and `{2}` averages their rows, weighted by their sizes: the average linkage
+from `{0, 1, 2}` to `{3}` is `(2 * (13 / 2) + 1 * 8) / 3 = 7`. -/
+example : avgDist dlin ({0, 1} ∪ {2}) {3} = 7 := by
+  rw [avgDist_union_left dlin {3} (by decide)]
+  norm_num [avgDist, dlin]
+
+/-- Merging `{0, 1}` and `{2}` averages their columns: the average linkage from `{3}` to
+`{0, 1, 2}` is `(2 * 4 + 1 * 7) / 3 = 5`. -/
+example : avgDist dlin {3} ({0, 1} ∪ {2}) = 5 := by
+  rw [avgDist_union_right dlin {3} (by decide)]
+  norm_num [avgDist, dlin]
+
+/-- The update needs no nonempty cluster: here the first cluster is empty. -/
+example (B C : Finset (Fin 3)) :
+    avgDist d₀ (∅ ∪ B) C = (0 * avgDist d₀ ∅ C + B.card * avgDist d₀ B C) / (0 + B.card) := by
+  simpa using avgDist_union_left d₀ C (Finset.disjoint_empty_left B)
 
 /-- Boundary: the average linkage of an empty cluster is a junk `0` (division by zero); UPGMA
 only uses nonempty blocks. -/
