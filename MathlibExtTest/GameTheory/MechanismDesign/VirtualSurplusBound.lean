@@ -464,9 +464,9 @@ theorem revenue_mixPay : ∫ v, ∑ i, mixPay v i ∂(Measure.pi laws) = 3 / 4 :
   rw [← revenue_example, integral_finsetSum _ fun i _ => integrable_mixPay i,
     integral_finsetSum _ fun i _ => integrable_ownPay heights prices i]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_eq_integral_integral_update'
+  rw [integral_eq_integral_integral_update
       laws i (integrable_mixPay i),
-    MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.integral_eq_integral_integral_update'
+    integral_eq_integral_integral_update
       laws i (integrable_ownPay heights prices i)]
   have := congrFun (congrFun interimPayment_mixPay i)
   simp only [interimPayment] at this
@@ -697,6 +697,45 @@ theorem regularity_needed : ¬ IsRegular twoAtom ∧
   rw [revenue_twoAtom, virtualSurplus_twoAtom]
   simp only [Finset.univ_unique, Finset.sum_singleton, limitAtZero_twoAtom]
   norm_num
+
+/-! ### Closed and strict distribution functions
+
+On the two-buyer example the virtual values are `0` and `1/2` at almost every quantile, so the
+virtual laws are the point masses at `0` and `1/2`. At `x = 1/2` the integrand with closed
+distribution functions is `1 - 1 · 1 = 0` and the one with strict distribution functions is
+`1 - 1 · 0 = 1`; `integral_one_sub_prod_virtualCDF_strict` says that the integrals over
+`(0, ∞)` agree all the same. -/
+
+theorem virtualLaw_laws_zero : MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+    (revenueCurve (laws 0)) = Measure.dirac 0 := by
+  have hae : rightSlope (revenueCurve (laws 0)) =ᵐ[quantileLaw] fun _ => (0 : ℝ) := by
+    rw [EventuallyEq, quantileLaw, ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton (1 : ℝ))] with q hq1 hq
+    exact rightSlope_pareto ⟨hq.1, lt_of_le_of_ne hq.2 hq1⟩
+  rw [MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw, Measure.map_congr hae,
+    Measure.map_const, measure_univ, one_smul]
+
+theorem virtualLaw_laws_one : MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+    (revenueCurve (laws 1)) = Measure.dirac (1 / 2) := by
+  have hae : rightSlope (revenueCurve (laws 1)) =ᵐ[quantileLaw] fun _ => (1 / 2 : ℝ) := by
+    rw [EventuallyEq, quantileLaw, ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton (1 : ℝ))] with q hq1 hq
+    exact rightSlope_dirac (1 / 2) ⟨hq.1, lt_of_le_of_ne hq.2 hq1⟩
+  rw [MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw, Measure.map_congr hae,
+    Measure.map_const, measure_univ, one_smul]
+
+example : 1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+      (revenueCurve (laws i))).real (Iic (1 / 2 : ℝ)) = 0 ∧
+    1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+      (revenueCurve (laws i))).real (Iio (1 / 2 : ℝ)) = 1 ∧
+    ∫ x in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+      (revenueCurve (laws i))).real (Iic x)) =
+    ∫ x in Ioi 0, (1 - ∏ i, (MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw.virtualLaw
+      (revenueCurve (laws i))).real (Iio x)) := by
+  refine ⟨?_, ?_, integral_one_sub_prod_virtualCDF_strict⟩ <;>
+  · rw [Fin.prod_univ_two, virtualLaw_laws_zero, virtualLaw_laws_one]
+    simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iic,
+      Measure.dirac_apply' _ measurableSet_Iio, Set.indicator]
 
 /-! ### Axioms -/
 
