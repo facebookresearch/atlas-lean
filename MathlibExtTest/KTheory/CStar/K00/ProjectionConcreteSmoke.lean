@@ -36,20 +36,23 @@ private def inclusion : CStarMatrix (Fin 2) (Fin 1) ℂ := CStarMatrix.ofMatrix 
 
 private theorem inclusion_initial :
     unit.matrix = CStarMatrix.conjTranspose inclusion * inclusion := by
-  apply CStarMatrix.ext
+  change (1 : Matrix (Fin 1) (Fin 1) ℂ) =
+    (Matrix.conjTranspose (!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ)) * !![1; 0]
+  apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [unit, inclusion, MatrixProjection.identity, CStarMatrix.mul_apply,
-      CStarMatrix.conjTranspose_apply, CStarMatrix.ofMatrix_apply, Fin.sum_univ_two]
+    norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two]
 
 private theorem inclusion_final :
     padded.matrix = inclusion * CStarMatrix.conjTranspose inclusion := by
-  apply CStarMatrix.ext
+  change (blockDiagonal (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) 0 :
+      Matrix (Fin 2) (Fin 2) ℂ) =
+    (!![1; 0] : Matrix (Fin 2) (Fin 1) ℂ) * Matrix.conjTranspose !![1; 0]
+  apply Matrix.ext
   intro i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [padded, unit, inclusion, MatrixProjection.blockSum, MatrixProjection.identity,
-      MatrixProjection.zero, blockDiagonal, CStarMatrix.mul_apply,
-      CStarMatrix.conjTranspose_apply, CStarMatrix.ofMatrix_apply]
+    norm_num [blockDiagonal, CStarMatrix.ofMatrix, Matrix.mul_apply,
+      Matrix.conjTranspose_apply]
 
 private theorem rectangular_equivalent :
     MatrixProjection.MurrayVonNeumannEquivalent unit padded :=
@@ -63,26 +66,33 @@ example : unit.size = 1 ∧ padded.size = 2 ∧ unit.size ≠ padded.size ∧
     MatrixProjection.zero]
 
 example : ProjectionK00.mk unit = ProjectionK00.mk padded ∧
-    ∃ r : MatrixProjection ℂ, r.size = 1 ∧ r.matrix 0 0 = 1 ∧
-      MatrixProjection.MurrayVonNeumannEquivalent
+    ∃ r : MatrixProjection ℂ, ∃ i : Fin r.size,
+      r.size = 1 ∧ i.val = 0 ∧ r.matrix i i = 1 ∧
+        MatrixProjection.MurrayVonNeumannEquivalent
         (MatrixProjection.blockSum unit r) (MatrixProjection.blockSum padded r) := by
   have hr := MatrixProjection.blockSum_murrayVonNeumannEquivalent rectangular_equivalent
     (MatrixProjection.murrayVonNeumannEquivalent_refl unit)
   constructor
   · exact (ProjectionK00.mk_eq_mk_iff unit padded).mpr ⟨unit, hr⟩
-  · exact ⟨unit, rfl, rfl, hr⟩
+  · refine ⟨unit, ⟨0, by change 0 < 1; decide⟩, rfl, rfl, ?_, hr⟩
+    change (1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 = 1
+    rfl
 
 private def identities : MatrixProjection ℂ := MatrixProjection.blockSum
   (MatrixProjection.identity ℂ 1) (MatrixProjection.identity ℂ 2)
 
+private def emptyLeft : MatrixProjection ℂ :=
+  MatrixProjection.blockSum (MatrixProjection.identity ℂ 0) unit
+private def emptyLeftIndex : Fin emptyLeft.size := ⟨0, by change 0 < 1; decide⟩
+
 example : MatrixProjection.identity ℂ 0 = MatrixProjection.zero ℂ 0 ∧
     identities.size = 3 ∧ identities = MatrixProjection.identity ℂ 3 ∧
-      (MatrixProjection.blockSum (MatrixProjection.identity ℂ 0) unit).matrix 0 0 = 1 := by
+      emptyLeft.matrix emptyLeftIndex emptyLeftIndex = 1 := by
   refine ⟨MatrixProjection.identity_zero ℂ, rfl, ?_, ?_⟩
   · exact MatrixProjection.blockSum_identity ℂ 1 2
-  · change (MatrixProjection.blockSum (MatrixProjection.identity ℂ 0)
-      (MatrixProjection.identity ℂ 1)).matrix 0 0 = 1
-    rw [MatrixProjection.blockSum_identity] <;> rfl
+  · change (blockDiagonal (1 : CStarMatrix (Fin 0) (Fin 0) ℂ)
+      (1 : CStarMatrix (Fin 1) (Fin 1) ℂ) : Matrix (Fin 1) (Fin 1) ℂ) 0 0 = 1
+    norm_num [blockDiagonal, CStarMatrix.ofMatrix]
 
 private def firstCoefficient : ℂ →⋆ₙₐ[ℂ] (ℂ × ℂ) where
   toFun z := (z, 0)
@@ -92,8 +102,11 @@ private def firstCoefficient : ℂ →⋆ₙₐ[ℂ] (ℂ × ℂ) where
   map_smul' r z := by ext <;> simp
   map_star' z := by ext <;> simp
 
+private def mapped : MatrixProjection (ℂ × ℂ) := MatrixProjection.map firstCoefficient unit
+private def mappedIndex : Fin mapped.size := ⟨0, by change 0 < 1; decide⟩
+
 example : firstCoefficient 1 = (1, 0) ∧ firstCoefficient 1 ≠ 1 ∧
-    (MatrixProjection.map firstCoefficient unit).matrix 0 0 = (1, 0) ∧
+    mapped.matrix mappedIndex mappedIndex = (1, 0) ∧
       ProjectionK00.map firstCoefficient (ProjectionK00.mk unit) =
         ProjectionK00.mk (MatrixProjection.map firstCoefficient unit) := by
   refine ⟨rfl, ?_, rfl, ProjectionK00.map_mk firstCoefficient unit⟩
