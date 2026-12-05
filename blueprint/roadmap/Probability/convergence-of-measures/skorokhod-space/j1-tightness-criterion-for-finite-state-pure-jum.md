@@ -4,9 +4,7 @@ Give the finite set $E$ the discrete metric and $D=D([0,\infty),E)$ the local J1
 
 - at every finite set of times in $T_0$, the joint law of $X^m$ converges to that of $X$;
 - $X$ is stochastically continuous at the times of $T_0$: $P(X_{t-}\ne X_t)=0$ for $t\in T_0$, $t>0$ (at $0$ only right continuity is relevant);
-- for some unbounded $H\subseteq(0,\infty)$ and every $T\in H$,
-  $$\lim_{\delta\downarrow0}\limsup_{m\to\infty}P\bigl(w'_T(X^m,\delta)>0\bigr)=0,$$
-  where $w'_T$ is the [endpoint-aware modulus](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md) of the restriction to $[0,T]$.
+- for some unbounded $H\subseteq(0,\infty)$ and every $T\in H$, $\lim_{\delta\downarrow0}\limsup_{m\to\infty}P\bigl(w'_T(X^m,\delta)>0\bigr)=0,$ where $w'_T$ is the [endpoint-aware modulus](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md) of the restriction to $[0,T]$.
 
 Then $X^m\Rightarrow X$ in $D$. The sampling set $T_0$ may be countable.
 
