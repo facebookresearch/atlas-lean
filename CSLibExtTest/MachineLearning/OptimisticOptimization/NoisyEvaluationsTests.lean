@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.OptimisticOptimization.NoisyEvaluations
+public import CSLibExt.MachineLearning.OptimisticOptimization.NoisyEvaluations
 import Mathlib.Tactic.Finiteness
 
 /-!
@@ -25,6 +25,8 @@ first point is fair, the reward is `1` with probability `1/4` at `false` and `3/
 (and `0` otherwise), and the second point is `true` exactly when the first reward is `1`. The
 interaction over two rounds gives the history `(false, 1, true, 1)` the mass `3/32` and the
 history `(false, 1, false, 1)` the mass `0`.
+
+The fixtures `halfRewards` and `identityRewards` are public so that other test modules can use them.
 -/
 
 namespace CSLibExtTest.MachineLearning.OptimisticOptimization
@@ -33,6 +35,8 @@ open MeasureTheory ProbabilityTheory unitInterval Cslib.MachineLearning.Optimist
 open scoped ENNReal
 
 /-! ## Mean payoff -/
+
+@[expose] public section
 
 /-- Rewards that always equal `1/2`. -/
 noncomputable def halfRewards (X : Type*) [MeasurableSpace X] : NoisyEvaluations X where
@@ -49,6 +53,8 @@ noncomputable def identityRewards : NoisyEvaluations I where
 
 theorem meanPayoff_identityRewards (x : I) : meanPayoff identityRewards x = x := by
   simp [meanPayoff, identityRewards, Kernel.deterministic_apply]
+
+end
 
 /-- The mean payoff `x ↦ x` on `[0, 1]` has best mean payoff `f* = 1`, attained at `1`. -/
 example : bestMeanPayoff identityRewards = 1 := by
