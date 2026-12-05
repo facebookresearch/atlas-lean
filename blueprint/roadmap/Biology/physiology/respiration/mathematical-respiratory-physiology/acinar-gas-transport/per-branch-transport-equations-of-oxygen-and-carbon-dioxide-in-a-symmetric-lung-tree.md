@@ -26,10 +26,6 @@ In the source they are coupled at each bifurcation by a mass balance for the mea
 and the tree is closed by an inlet condition at the trachea, a flux condition at the end of the last acinar generation,
 algebraic exchange laws for $P_{blood}$ and an initial condition; no problem for the whole tree is stated here.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas Transport in a Model of the Human Lung", *Frontiers in Physiology* 10 (2019), 488, <https://doi.org/10.3389/fphys.2019.00488>; published version (open access; PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC6498951/>), Section 2.1 (hypotheses), Section 2.2 (geometry and velocity scalings), Section 2.3 (Equations (1)–(3) and the definitions of $\beta$ and $\alpha$). The bifurcation balance (4), the boundary and initial conditions (Section 2.3.5) and the blood exchange closures (Section 2.4) are the source's coupling of the tree and are not stated here.
