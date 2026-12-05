@@ -17,11 +17,15 @@ public import Mathlib.RingTheory.Localization.FractionRing
 # Eigenvalues of representations of finite groups are roots of unity
 
 An eigenvalue of a matrix `M` with `M ^ n = 1` over a field is an `n`-th root of unity
-(`Matrix.pow_eq_one_of_isRoot_charpoly`). Over a domain in which `X ^ n - 1` has `n` roots, the
-characteristic polynomial of such a matrix is a product of `X - α` over `n`-th roots of unity `α`
+(`Matrix.pow_eq_one_of_isRoot_charpoly`). Over a domain in which `X ^ n - 1` has `n` roots counted
+with multiplicity, for `n > 0`, the characteristic polynomial of such a matrix is a product of
+`X - α` over `n`-th roots of unity `α`, again with multiplicity
 (`Matrix.exists_charpoly_eq_prod_of_pow_eq_one`). For a representation `ρ : H → GL₂(R)` of a finite
-group, `det (1 - ρ(h) T) = (1 - α T)(1 - β T)` with `α`, `β` roots of unity of order dividing `|H|`
-(`Matrix.GeneralLinearGroup.charpolyRev_eq_prod_of_finite`), Deligne–Serre §8.6.
+group over a domain `R` in which `X ^ |H| - 1` has `|H|` roots counted with multiplicity,
+`det (1 - ρ(h) T) = (1 - α T)(1 - β T)` with `α`, `β` roots of unity of order dividing `|H|`
+(`Matrix.GeneralLinearGroup.charpolyRev_eq_prod_of_finite`), Deligne–Serre §8.6. Without that
+hypothesis on `R` the factorization can fail: a rational matrix of order three can have
+`det (1 - M T) = 1 + T + T²`, which does not factor over `ℚ`.
 -/
 
 @[expose] public section
@@ -156,17 +160,19 @@ theorem GeneralLinearGroup.exists_trace_det_eq_of_finite {H : Type*} [Group H] [
     simp
 
 /-- **Eigenvalues of a representation of a finite group are bounded roots of unity.** Let `H` be a
-finite group, `R` a domain in which `X ^ |H| - 1` has `|H|` roots, and `ρ : H → GL₂(R)` a
-homomorphism. Then for every `h ∈ H` there are `|H|`-th roots of unity `α, β ∈ R` with
+finite group, `R` a domain in which `X ^ |H| - 1` has `|H|` roots counted with multiplicity, and
+`ρ : H → GL₂(R)` a homomorphism. Then for every `h ∈ H` there are `|H|`-th roots of unity
+`α, β ∈ R`, possibly equal, with
 $$\det(1 - \rho(h) T) = (1 - \alpha T)(1 - \beta T).$$
-In particular, if `R` contains the `n`-th roots of unity for every `n ≤ A` and `|H| ≤ A`, the
-polynomials `det (1 - ρ(h) T)` lie in the finite set `Y` of the `(1 - α T)(1 - β T)` with `α`, `β`
-roots of unity of order at most `A`.
+The statement does not include the uniform consequence that, for every bound `A ≥ |H|`, these
+polynomials lie in a single finite family depending only on `R` and `A`; that consequence, with the
+trace and the determinant, is `Matrix.exists_det_one_sub_mul_X_factor_of_finite_group` on `main`
+(module `MathlibExt.RepresentationTheory.FiniteGroupRankTwoRootsOfUnity`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526 ("les valeurs propres de l'élément de Frobenius $F_{p,\rho}$ sont
-des racines de l'unité d'ordre ≤ A (puisque l'image de ρ est isomorphe à $G_l$, donc d'ordre ≤ A);
-d'où det (1 - $F_{p,\rho}$ T) ∈ Y"). -/
+7 (1974), 507–530, §8.6, p. 526, the eigenvalue step ("les valeurs propres de l'élément de Frobenius
+$F_{p,\rho}$ sont des racines de l'unité d'ordre ≤ A (puisque l'image de ρ est isomorphe à $G_l$,
+donc d'ordre ≤ A)"). -/
 theorem GeneralLinearGroup.charpolyRev_eq_prod_of_finite {H : Type*} [Group H] [Fintype H]
     (ρ : H →* GL (Fin 2) R)
     (hroots : (X ^ Fintype.card H - 1 : R[X]).roots.card = Fintype.card H) (h : H) :
