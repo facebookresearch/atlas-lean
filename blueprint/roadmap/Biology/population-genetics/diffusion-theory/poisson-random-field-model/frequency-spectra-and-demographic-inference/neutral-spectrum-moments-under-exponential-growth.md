@@ -35,16 +35,22 @@ so $\mu_n = \Phi_n \Phi_{n-1} \cdots \Phi_1 \mu_0$ (Section 6, (40)). The source
 
 $$\Phi_n h_k = \frac{\binom{n + 1}{2}}{a_n - a_k}\, [h_k - h_n] \qquad (k < n),$$
 
-its (42), from which the recursion for $c_{n,k}$ follows by induction on $n$. (Each $h_k$ is the solution of $h_k' = R - a_k e^{-Rt} h_k$ with $h_k(0) = 0$, from which (42) can be checked by differentiation; this check is not in the source.)
+its (42), and hence (43)–(45).
 
 ## Remarks
 
-The first coefficients are $c_{1,0} = \theta/(4R)$, $c_{1,1} = -\theta/(4R)$, $c_{2,0} = 3\theta/(20R)$, $c_{2,1} = -\theta/(4R)$ and $c_{2,2} = \theta/(10R)$.
+In the source's model of recent human history (Section 9), time is measured in units of $2N_0 = 20{,}000$ generations, growth starts at $t = 0$ at the scaled rate $R = 40$, and the present is $t = 0.3$. With the neutral equilibrium spectrum $g(x, 0) = \theta(1 - x)$ at time $0$, (54), the source splits $\mu_0$, half the expected total heterozygosity, into the part from the alleles present at time $0$, which solves $\mu_0' = -e^{-Rt}\mu_0$ from $\theta/2$, (56), and the part from the mutations arising after time $0$, which solves $\mu_0' = \theta/2 - e^{-Rt}\mu_0$ from $0$, (57). At $t = 0.3$ it finds about $0.49\theta$ and $0.15\theta$, and its abstract states that approximately 30% of the expected total heterozygosity of neutral loci is attributable to the mutations that arose since the onset of growth.
 
-In the source's model of recent human history (Section 9), time is measured in units of $2N_0 = 20{,}000$ generations, growth starts at $t = 0$ at the scaled rate $R = 40$, and the present is $t = 0.3$. With the neutral equilibrium spectrum $g(x, 0) = \theta(1 - x)$ at time $0$, the source splits $\mu_0$, half the expected total heterozygosity, into the part from the alleles present at time $0$, which solves $\mu_0' = -e^{-Rt}\mu_0$ from $\theta/2$, and the part from mutations arising after time $0$, which is $\mu_0$ above (its (56) and (57)); at $t = 0.3$ these are about $0.49\theta$ and $0.15\theta$. The "approximately 30%" of the source's abstract agrees with the ratio of the second to the first, $0.15/0.49 \approx 0.31$; the share of the second in the total is $0.15/0.64 \approx 0.23$.
+The source writes $\mu_0 = \frac{1}{2R} h_0$ and $c_{0,0} = \frac{1}{2R}$ after (41) and (43), without the factor $\theta$ of its (39), and gives the range of (44) as "$1 \le i \le n - 1$"; its examples (46) and (47) compute $c_{1,0}$ and $c_{2,0}$ from the recursion with $k = 0$, and their values carry no factor $\theta$ either.
 
-The source writes $\mu_0 = \frac{1}{2R} h_0$ and $c_{0,0} = \frac{1}{2R}$ after (41) and (43), without the factor $\theta$ of its (39), and gives the range of (44) as "$1 \le i \le n - 1$"; its examples (46) and (47), which use $c_{1,0}$ and $c_{2,0}$, apply the recursion for $0 \le k \le n - 1$ with $\theta = 1$.
+## Expansion
+
+Derived on this page, not stated in the source:
+
+- Each $h_k$ is the solution of $h_k' = R - a_k e^{-Rt} h_k$ with $h_k(0) = 0$, from which (42) can be checked by differentiation.
+- With $c_{0,0} = \theta/(2R)$, as (39) requires, the recursion gives $c_{1,0} = \theta/(4R)$, $c_{1,1} = -\theta/(4R)$, $c_{2,0} = 3\theta/(20R)$, $c_{2,1} = -\theta/(4R)$ and $c_{2,2} = \theta/(10R)$, the values of (46) and (47) multiplied by $\theta$.
+- The equation (57) from $0$ is that of $\mu_0$ above with $R = 40$, so the second part of the split is $\mu_0$ above. The source's values give the ratio $0.15/0.49 \approx 0.31$ of the second part to the first, with which the abstract's "approximately 30%" agrees; the share of the second part in the total is $0.15/0.64 \approx 0.23$.
 
 ## Sources
 
-- S. N. Evans, Y. Shvets and M. Slatkin, Non-equilibrium theory of the allele frequency spectrum, *Theor. Popul. Biol.* 71 (2007), 109–119, <https://doi.org/10.1016/j.tpb.2006.06.005>, Section 6, (38)–(47), and Section 9, (54), (56) and (57). Section and equation numbers as in arXiv:q-bio/0604010v2, <https://arxiv.org/abs/q-bio/0604010v2>.
+- S. N. Evans, Y. Shvets and M. Slatkin, Non-equilibrium theory of the allele frequency spectrum, *Theor. Popul. Biol.* 71 (2007), 109–119, <https://doi.org/10.1016/j.tpb.2006.06.005>, abstract, Section 6, (38)–(47), and Section 9, (54), (56) and (57). Section and equation numbers as in arXiv:q-bio/0604010v2, <https://arxiv.org/abs/q-bio/0604010v2>.
