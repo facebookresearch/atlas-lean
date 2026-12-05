@@ -13,18 +13,25 @@ When each agent's private information is one number, incentive compatibility has
 **Model.** An agent with type $t\in[a,b]$, an allocation $Q:\mathbb{R}\to\mathbb{R}$ and a payment $P:\mathbb{R}\to\mathbb{R}$. Reporting $s$ gives utility $tQ(s)-P(s)$; write $U(t)=tQ(t)-P(t)$ for the truthful utility ([`SingleParameter.truthfulUtility`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/truthful-utility.md)). The mechanism is *incentive compatible on $[a,b]$* if $tQ(s)-P(s)\le U(t)$ for **all** $s,t\in[a,b]$ ([`SingleParameter.IsIncentiveCompatibleOn`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/is-incentive-compatible-on.md)). In the Bayesian reading, $Q$ and $P$ are interim quantities (Lesson 7); in the dominant-strategy reading they are a bidder's allocation and payment as functions of its own bid with the others' bids fixed.
 
 **Step 1: rewrite the constraint.** $tQ(s)-P(s) = U(s)+(t-s)Q(s)$, so incentive compatibility is
+
 $$U(s)+(t-s)Q(s)\le U(t)\qquad\text{for all } s,t\in[a,b],$$
+
 Myerson's (4.6): [`SingleParameter.isIncentiveCompatibleOn_iff_utility`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/is-incentive-compatible-on-iff-utility.md), [`SingleParameter.IsIncentiveCompatibleOn.utility_add_mul_le_utility`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/utility-add-mul-le-utility.md).
 
 **Step 2: monotonicity.** Add the inequality for $(s,t)$ to the one for $(t,s)$: the utilities cancel and $(t-s)(Q(t)-Q(s))\ge0$. So $Q$ is nondecreasing on $[a,b]$: [`SingleParameter.IsIncentiveCompatibleOn.allocation_monotoneOn`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/allocation-monotone-on.md).
 
 **Step 3: a sandwich.** For $s\le t$ the same two inequalities give
+
 $$(t-s)\,Q(s)\;\le\;U(t)-U(s)\;\le\;(t-s)\,Q(t).$$
 
 **Step 4: the envelope formula without derivatives.** A monotone $Q$ is integrable and $\int_s^t Q$ lies in the same interval $[(t-s)Q(s),(t-s)Q(t)]$. Put $D(v)=U(v)-\int_a^vQ$. Subtracting the two sandwiches,
+
 $$|D(t)-D(s)|\le (Q(t)-Q(s))(t-s)\qquad(a\le s\le t\le b).$$
+
 Cut $[a,t]$ into $n$ equal pieces and add: the right sides sum to at most $(Q(t)-Q(a))(t-a)/n$, which tends to $0$. Hence $D(t)=D(a)$, that is
+
 $$U(t)=U(a)+\int_a^tQ(x)\,dx\qquad(t\in[a,b]),$$
+
 Myerson's (4.3): [`SingleParameter.eq_of_abs_sub_le_mul`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/eq-of-abs-sub-le-mul.md), [`SingleParameter.IsIncentiveCompatibleOn.envelope_formula`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/envelope-formula.md). No step used a derivative of $Q$ or of $U$; the jumps of $Q$ are harmless because only the sandwich is used.
 
 **Step 5: the converse.** If $Q$ is monotone and the envelope formula holds, then for $s\le t$, $U(t)-U(s)=\int_s^tQ\ge(t-s)Q(s)$, and for $t<s$, $U(s)-U(t)=\int_t^sQ\le(s-t)Q(s)$; both rearrange to Step 1.
@@ -55,7 +62,9 @@ Myerson's (4.3): [`SingleParameter.eq_of_abs_sub_le_mul`](../../../blueprint/roa
 **Model.** Finitely many bidders. Bidder $i$'s value has a density $f_i$ that is continuous and strictly positive on $[a_i,b_i]$, $a_i<b_i$, and integrates to $1$ there ([`SingleParameter.valueLaw`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/value-law.md), [`SingleParameter.isProbabilityMeasure_valueLaw`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/is-probability-measure-value-law.md)). Values are independent: the profile law is the product $\mu=\bigotimes_i F_i$. An ex-post mechanism is an allocation rule $p(t)\in[0,1]^n$ and a payment rule $x(t)\in\mathbb{R}^n$.
 
 **Interim rules.** Bidder $i$'s interim allocation and payment at report $s$ are
+
 $$Q_i(s)=\int p_i(s,t_{-i})\,dF_{-i}(t_{-i}),\qquad P_i(s)=\int x_i(s,t_{-i})\,dF_{-i}(t_{-i}),$$
+
 Myerson's (4.1). The library writes them as integrals over the whole profile law with coordinate $i$ overwritten by $s$ ([`SingleParameter.interimAlloc`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/interim-alloc.md), [`SingleParameter.interimPayment`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/interim-payment.md)). For a product law the overwritten factor has mass one and integrates out. A payment slice that is not integrable has Bochner integral $0$, which is why the theorems below assume integrability of **each legal own-report slice** $t\mapsto x_i(s,t_{-i})$, $s\in[a_i,b_i]$, as well as joint integrability. The mechanism is Bayesian incentive compatible when each $(Q_i,P_i)$ is incentive compatible on $[a_i,b_i]$ in the sense of Lesson 6.
 
 **Theorem 7.1** (revenue equivalence, interim form). *Two Bayesian incentive-compatible mechanisms on the same product law, with measurable allocations in $[0,1]$, payments integrable jointly and on every legal own-report slice, equal interim allocations $Q_i$ for every bidder, and equal lowest-type utilities $U_i(a_i)$, have the same interim payments and the same expected revenue.*
@@ -82,7 +91,9 @@ The library's expected-revenue theorem [`SingleParameter.integral_sum_payment_eq
 **Builds on.** Lessons 5–7, with [`QuasilinearMechanism.vickrey`](https://github.com/facebookresearch/atlas-lean/blob/a936e371532d4bdc94018e04e87989ad23ee0e13/MathlibExt/GameTheory/MechanismDesign/QuasilinearMechanism.lean#L285), [`SingleParameter.IsIncentiveCompatibleOn.payment_formula`](../../../blueprint/roadmap/GameTheory/mechanism-design/myerson-s-lemma-and-revenue-equivalence/payment-formula.md) and [`SingleParameter.integral_sum_payment_eq`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/integral-sum-payment-eq.md). Reading: AGT §9.6.2 (two bidders); Krishna, *Auction Theory*, Chapter 2; Krishna and Morgan (1997) §4, Theorem 2 and equation (11), specialized to independent private values.
 
 **Order statistics.** Let $X_1,\dots,X_n$ be independent with $\Pr[X_j\le x]=p$ for all $j$. The $k$-th smallest is at most $x$ exactly when at least $k$ of the $X_j$ are, so
+
 $$\Pr[X_{(k)}\le x]=\sum_{l=k}^{n}\binom{n}{l}p^l(1-p)^{n-l}.$$
+
 Library: [`ProbabilityTheory.measureReal_orderStatistic_le`](https://github.com/facebookresearch/atlas-lean/blob/a936e371532d4bdc94018e04e87989ad23ee0e13/MathlibExt/Probability/Distributions/BetaOrderStatistic.lean#L127) (stated with a $0$-based index, so $k=i+1$). For uniform values on $[0,1]$, $X_{(k)}$ has the beta law $\mathrm{Beta}(k,n-k+1)$ ([`ProbabilityTheory.hasLaw_orderStatistic_betaMeasure`](https://github.com/facebookresearch/atlas-lean/blob/a936e371532d4bdc94018e04e87989ad23ee0e13/MathlibExt/Probability/Distributions/BetaOrderStatistic.lean#L268)), with mean $k/(n+1)$. At every profile the Vickrey price [`vickreyPrice`](../../../blueprint/roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/vickrey-price.md) is the highest bid among the winner's opponents, which is the second-highest bid, the order statistic $X_{(n-1)}$ (index $n-2$ in the library's $0$-based count). Its law is $\mathrm{Beta}(n-1,2)$, with mean $(n-1)/(n+1)$, so truthful Vickrey revenue is $(n-1)/(n+1)$.
 
 **Deriving the bids.** Suppose a symmetric equilibrium uses an increasing bid function, so the highest value wins. Then $Q(t)=t^{n-1}$, and Lesson 6 with $U(0)=0$ gives the interim payment $P(t)=tQ(t)-\int_0^tQ=t^n-\tfrac{t^n}n=\tfrac{n-1}n\,t^n$. In the all-pay auction every bidder pays its bid, so $\beta_{AP}(t)=P(t)=\tfrac{n-1}n\,t^n$. In the first-price auction only the winner pays, so $\beta_{FP}(t)\,Q(t)=P(t)$ and $\beta_{FP}(t)=\tfrac{n-1}n\,t$. The derivation assumes such an equilibrium exists; Theorems 8.1 and 8.2 check the two candidates against every legal bid.

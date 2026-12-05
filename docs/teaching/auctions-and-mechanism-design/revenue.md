@@ -15,9 +15,13 @@ Lesson 7 showed that expected revenue depends on a mechanism only through its in
 **The benchmark.** Every mechanism with measurable allocations $p(t)$ satisfying $p_i(t)\ge0$ and $\sum_ip_i(t)\le1$ at every profile, payments integrable jointly and on every legal own-report slice, Bayesian incentive compatibility and interim participation $U_i(0)\ge0$. Nothing is assumed about the existence of a revenue-maximizing mechanism in this class: the theorem below exhibits one.
 
 **Step 1: revenue is virtual surplus.** For one bidder with interim pair $(Q,P)$ incentive compatible on $[a,b]$,
+
 $$\int_a^bP\,f=\int_a^b\varphi\,Q\,f-U(a),$$
+
 Myerson's (4.10): [`SingleParameter.integral_payment_mul_density`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/integral-payment-mul-density.md). *Proof idea:* substitute the payment formula of Lesson 6; the term $\int_a^b(\int_a^tQ)f(t)\,dt$ is handled by integrating $G=\int_a^{\cdot}Q$ against $F-1$ by parts, $\int_a^bGf=\int_a^bQ(1-F)$, which is valid off the countable set where the monotone $Q$ jumps. Summing over independent bidders gives (4.12),
+
 $$\mathbb{E}\Big[\sum_ix_i(t)\Big]=\mathbb{E}\Big[\sum_i\varphi_i(t_i)\,p_i(t)\Big]-\sum_iU_i(0),$$
+
 [`SingleParameter.integral_sum_payment_eq`](../../../blueprint/roadmap/GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/integral-sum-payment-eq.md). Read its hypotheses: allocations measurable with $p_i(t)\in[0,1]$ coordinate by coordinate; the identity does not need $\sum_ip_i\le1$, but the optimization does (see the boundary case).
 
 **Step 2: a pointwise bound.** If $p_i\ge0$ and $\sum_ip_i\le1$ then $\sum_i\varphi_ip_i\le\max(0,\max_i\varphi_i)$. With $U_i(0)\ge0$, every benchmark mechanism earns at most $\mathbb{E}[\max(0,\max_i\varphi_i(t_i))]$.
@@ -65,7 +69,9 @@ $$\mathbb{E}\Big[\sum_ix_i(t)\Big]=\mathbb{E}\Big[\sum_i\varphi_i(t_i)\,p_i(t)\B
 *Proof, continuous case.* Integrate by parts with $T$: $\mathbb{E}[(\bar\varphi-\varphi)x]=\int_0^hx\,(-dT)=\big[-xT\big]_0^h+\int_0^hT\,dx=\int_0^hT\,dx$, because $T(0)=T(h)=0$. Since $T\ge0$ and $x$ is nondecreasing, the integral is $\ge0$, and it vanishes exactly when $dx$ puts no mass where $T>0$.
 
 *Proof, finite case (summation by parts).* With $R_j=v_jq_j$, $R_{m+1}=0$, raw slopes $\varphi_j=(R_j-R_{j+1})/(q_j-q_{j+1})$ and masses $q_j-q_{j+1}$,
+
 $$\sum_j(q_j-q_{j+1})\varphi_jx_j=\sum_j(R_j-R_{j+1})x_j=\sum_jR_j(x_j-x_{j-1}),\qquad x_0=0.$$
+
 The same computation with $C_j=C(q_j)$ gives $\sum_jC_j(x_j-x_{j-1})$. The difference is $\sum_j(C_j-R_j)(x_j-x_{j-1})\ge0$, since $C\ge R$ and $x$ is nondecreasing; it vanishes iff $x_j=x_{j-1}$ wherever $C_j>R_j$. At $j=1$ the weight $C_1-R_1$ is $0$ because the majorant touches the curve at the endpoint $q=1$.
 
 **Consequence.** With Myerson payments and normalized lowest-type utility, expected revenue is $\mathbb{E}[\sum_i\varphi_ix_i]\le\mathbb{E}[\sum_i\bar\varphi_ix_i]$, with equality for allocations that are constant on pooled intervals. Maximizing ironed virtual surplus pointwise, with ties broken consistently on equal ironed values, gives a monotone, pooled allocation and hence an optimal auction for irregular laws: the statement page below.
