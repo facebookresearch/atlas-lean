@@ -28,10 +28,10 @@ by the group sizes, is the network Levins system of `Domains.Biology.Ecology.Lev
 with a contact matrix `C ≥ 0` and recovery rates `e > 0` (`LevinsNetwork.field`,
 `LevinsNetwork.IsSolution`) and persistence number `R₀ = ρ(C diag(e)⁻¹)`
 (`LevinsNetwork.persistenceNumber`). Hethcote and Yorke (1984, p. 27) credit Lajmanovich and Yorke
-(1976) with the well-posedness of the model and with its threshold theorem, their Theorem 3.1.
-This module proves the well-posedness, without the continuous dependence on the initial data, and
-the die-out half of Theorem 3.1. The endemic case `R₀ > 1` remains the wanted theorem
-`exists_endemic_of_one_lt_persistenceNumber` of
+(1976) with the well-posedness of the model and with its threshold theorem, Hethcote and Yorke's
+Theorem 3.1. This module proves the well-posedness, without the continuous dependence on the
+initial data, and the die-out half of that theorem. The endemic case `R₀ > 1` remains the wanted
+theorem `exists_endemic_of_one_lt_persistenceNumber` of
 `WantedExt.Biology.Epidemiology.MultigroupSISThresholdWanted`.
 
 ## Main results
