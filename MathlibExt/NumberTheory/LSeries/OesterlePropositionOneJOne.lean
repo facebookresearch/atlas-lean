@@ -49,27 +49,6 @@ open scoped ComplexOrder
 
 namespace OesterlePropositionOneJOne
 
--- `x^z = exp(log x · z)` for `x > 0`.
-private theorem cpow_pos {x : ℝ} (hx : 0 < x) (z : ℂ) :
-    (x : ℂ) ^ z = exp ((Real.log x : ℂ) * z) := by
-  rw [cpow_def_of_ne_zero (ofReal_ne_zero.2 hx.ne'), ofReal_log hx.le]
-
--- `d^{s-1/2} M^{s+1/2} U^{-s} = d^{-1/2} M^{1/2} (U/(dM))^{-s}`.
-private theorem kernel_split {d M U : ℝ} (hd : 0 < d) (hM : 0 < M) (hU : 0 < U) (s : ℂ) :
-    (d : ℂ) ^ (s - 1 / 2) * (M : ℂ) ^ (s + 1 / 2) * (U : ℂ) ^ (-s) =
-      ((d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) : ℝ) : ℂ) * ((U / (d * M) : ℝ) : ℂ) ^ (-s) := by
-  have hy : 0 < U / (d * M) := by positivity
-  have hc : 0 < d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) := by positivity
-  rw [cpow_pos hd, cpow_pos hM, cpow_pos hU, cpow_pos hy, ← exp_add, ← exp_add,
-    show ((d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) : ℝ) : ℂ) =
-      exp ((Real.log (d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ)) : ℂ)) by
-    rw [← ofReal_exp, Real.exp_log hc], ← exp_add]
-  congr 1
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow hd, Real.log_rpow hM,
-    Real.log_div hU.ne' (by positivity), Real.log_mul hd.ne' hM.ne']
-  push_cast
-  ring
-
 -- The Γ measure twice.
 private noncomputable def ν : Fin 2 → Measure ℝ := fun _ => gammaMeasure
 
@@ -95,13 +74,15 @@ number). Then
 $$J_1 = h^2 \int_{\sigma-i\infty}^{\sigma+i\infty} d^{s - 1/2} \gamma(s + \tfrac12) U^{-s} s^2
   (s - \tfrac12)^{-5}\,\frac{ds}{2\pi i} \le c_4 \frac{h^2}{\sqrt U}
   \Bigl(\Bigl|\log\frac{dM}{U}\Bigr| + 3\Bigr)^4, \qquad c_4 = \frac{M}{72}.$$
-Oesterlé prints `c₄ = M/96`, which fails at `dM = U`.
+Oesterlé prints `c₄ = M/96`. The quartic majorant used in this proof has constant coefficient
+about `107.74 > 81 = 3⁴`, so it does not give `M/96` at `dM = U`; it gives `M/72`.
 
 Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤` is the order of
-`ComplexOrder` (so `J₁` is real). `J₁` is the integral (3.4.4) of
-`MetaMathlibExt.dominatingIntegral_le_threeIntegrals`.
+`ComplexOrder` (so `J₁` is real). `J₁` is Oesterlé's integral (3.4.4).
 
-Source: recomputed; it is Oesterlé's Proposition 1 a) with the constant corrected,
+Source: recomputed; it is Oesterlé's Proposition 1 a) with the constant `c₄ = M/72` that this
+proof gives (Oesterlé prints `M/96`; the coefficient bound in his proof fails for the constant term
+of the quartic majorant),
 J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki exposé
 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 and its proof (pp. 317–318). -/
 theorem oesterle_jOne_le (h : ℕ) {d M U : ℝ} (hd : 0 < d) (hM : 0 < M) (hU : 0 < U) {σ : ℝ}
@@ -141,7 +122,10 @@ theorem oesterle_jOne_le (h : ℕ) {d M U : ℝ} (hd : 0 < d) (hM : 0 < M) (hU :
       (((σ : ℂ) + t * I - 1 / 2) ^ 5)⁻¹ = (c : ℂ) * ((y : ℂ) ^ (-((σ : ℂ) + t * I)) •
         ((∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂ν j) * G ((σ : ℂ) + t * I))) := by
     intro t
-    have hk := kernel_split hd hM hU ((σ : ℂ) + t * I)
+    have hk : (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) * (M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) *
+        (U : ℂ) ^ (-((σ : ℂ) + t * I)) = ((d ^ (-(1 / 2 : ℝ)) * M ^ (1 / 2 : ℝ) : ℝ) : ℂ) *
+          ((U / (d * M) : ℝ) : ℂ) ^ (-((σ : ℂ) + t * I)) := by
+      simpa only [div_eq_mul_inv] using cpow_split hd hM hU.le ((σ : ℂ) + t * I)
     rw [Fin.prod_univ_two]
     simp only [ν]
     rw [transform_gammaMeasure (by simp; linarith), smul_eq_mul, hGdef]
