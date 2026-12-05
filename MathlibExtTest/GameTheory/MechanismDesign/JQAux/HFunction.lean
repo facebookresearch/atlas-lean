@@ -18,6 +18,8 @@ import Mathlib.Tactic.Linarith
   at the endpoint `s = 1/√3`.
 * **Controls.** `H(2, 3) = ln (10/9) > 0`, so the restriction on `s` cannot be dropped: at
   `p = 1 + s` the rational term vanishes. `H(0, 1) = 0`, so the strict inequality fails at `p = 1`.
+  Below `p = 1` the definition's conventions `ln x = ln |x|` and `a / 0 = 0` apply:
+  `H(0, 1/2) = 2`, so `H(0, 1/2) < 0` is false.
 * **Use.** A client deriving `H(r₀, β) ≥ 0` from `r₀ ∈ [0, 1/√3]` and `β > 1` reaches a
   contradiction, as the proof of Lemma 11 of Jin, Lu, Qi, Tang and Xiao does. The facts about
   `1/√3` that such a client needs follow from Mathlib. -/
@@ -52,6 +54,13 @@ example : 0 < jqH 2 3 := by
 
 -- At `p = 1` the strict inequality fails: `H(0, 1) = 0`.
 example : jqH 0 1 = 0 := by
+  norm_num [jqH]
+
+-- Below `p = 1`: `ln (1 - 2) = ln |-1| = 0`, so `H(0, 1/2) = (-1/2) (-2 + 2 - 4) = 2`.
+example : jqH 0 (1 / 2) = 2 := by
+  norm_num [jqH]
+
+example : ¬ jqH 0 (1 / 2) < 0 := by
   norm_num [jqH]
 
 /-! ### Use by a client -/
