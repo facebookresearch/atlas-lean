@@ -30,7 +30,11 @@ for $i = 0, 1$.
 
 In safe composition the normal arguments of $h$ are filled only by the functions $g_1, \dots, g_m$, which have no safe arguments, so a safe argument never reaches a normal position. In safe recursion the recursive value $f(z, \tilde x; \tilde y)$ enters $h_i$ in a safe position, so within the step function $h_i$ the recursive value supplied to it can never drive a further recursion. This is what keeps the class inside polynomial time. It does not forbid an independently defined function with no safe arguments, even one defined by recursion, from filling a normal position: $h(g(\tilde x;);)$ is a safe composition whenever $g$ has only normal arguments. The operations the initial functions apply to safe arguments increase the length of the binary representation by at most an additive constant; the length may also decrease arbitrarily, as $\operatorname{cond}(;1,b,0) = 0$ however long $b$ is.
 
-Remark (background from the source, not part of the definition): every member of $\mathrm{BC}$, with its normal and safe arguments read together as ordinary arguments, is polynomial-time (Theorem 4.2), and every polynomial-time function $f(\tilde x)$ is a member as $f(\tilde x;)$, with all arguments normal (Theorem 3.3). So the polynomial-time functions are exactly the members with no safe arguments; a polynomial-time function need not be a member at every split of its arguments into normal and safe ones. For instance, by Lemma 4.1 a member with one safe and no normal argument outputs at most a constant number of bits more than its input has, so squaring is not such a member.
+Remark (background from the source, not part of the definition): every member of $\mathrm{BC}$, with its normal and safe arguments read together as ordinary arguments, is polynomial-time (Theorem 4.2), and every polynomial-time function $f(\tilde x)$ is a member as $f(\tilde x;)$, with all arguments normal (Theorem 3.3). So the polynomial-time functions are exactly the members with no safe arguments.
+
+## Expansion
+
+Derived from Lemma 4.1; the source does not state this. A polynomial-time function need not be a member at every split of its arguments into normal and safe ones. With no normal arguments, Lemma 4.1 gives a constant $c$ with $|f(;y)| \le c + |y|$ for a member $f(;y)$ with one safe argument. Squaring is polynomial-time, but $y^2$ has at least $2|y| - 1$ bits, which is more than $c + |y|$ once $|y| > c + 1$. So squaring is not a member with one safe and no normal argument.
 
 ## Sources
 
