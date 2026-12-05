@@ -17,7 +17,34 @@ import Mathlib.Data.List.TakeDrop
 
 This module defines the q-gram multiset and the transposition/rotation relation on strings.
 For gram length at least two and strings containing a q-gram, equal compositions imply
-that the strings are related by these moves.
+that the strings are related by these moves; conversely, related strings have equal
+compositions and equal lengths.
+
+## Implementation notes
+
+In the de Bruijn multigraph of the q-grams, whose vertices are `(q-1)`-grams and whose edges are
+q-grams, a string `s` of length `n ≥ q` is a walk visiting the vertices `v_0, …, v_m` (`v_i` the
+`(q-1)`-gram at position `i`, `m = n - q + 1`) along its `m` q-gram edges, and two strings have
+the same q-gram multiset exactly when they are Eulerian walks of the same multigraph. The moves
+act on these walks:
+
+* transposition: if `v_a = v_c` and `v_b = v_d` with `a ≤ b ≤ c ≤ d ≤ m`, exchange the sub-walks
+  from `v_a` to `v_b` and from `v_c` to `v_d`;
+* rotation: if the walk is closed (`v_0 = v_m`), restart it at any `v_k`.
+
+The occurrences of the two `(q-1)`-grams may overlap as substrings, and `b = c`, a shared middle
+visit, is allowed. This departs on purpose from the moves as usually written, with disjoint
+occurrences: for `q = 2`, `[3, 0, 1, 0, 2, 0, 4]` reaches `[3, 0, 2, 0, 1, 0, 4]` only through
+transpositions with a shared position, such as `(a, b, c, d) = (1, 3, 3, 5)`.
+
+As strings: with `L = s.drop (q - 1)` the letters added by the successive edges, the transposed
+string is `s.take (q - 1) ++ L[0, a) ++ L[c, d) ++ L[b, c) ++ L[a, b) ++ L[d, m)` and the rotated
+string is `v_k ++ L[k, m) ++ L[0, k)`. Both moves preserve the q-gram multiset, and each is
+undone by a move of the same kind. Both strings must contain a q-gram (length at least `q`):
+all strings shorter than `q` have the empty composition. The q-grams are the native
+`Cslib.Bioinformatics.Assembly.DeBruijn.kmers`; `CSLibExt/Bioinformatics/Assembly/DeBruijn.lean`
+proves that the k-mer walk is Eulerian and that every Eulerian trail spells a string with the
+same k-mer multiset.
 
 Sources: P. A. Pevzner, "DNA physical mapping and alternating Eulerian cycles in colored graphs",
 Algorithmica 13 (1995) 77–105, doi:10.1007/BF01188582; conjecture in E. Ukkonen, "Approximate
@@ -107,25 +134,31 @@ private theorem composition_length {α : Type*} (q : ℕ) (s t : List α)
   simp only [kmers, List.length_map, List.length_range] at he
   omega
 
-private theorem drop_append_left {α : Type*} (s t : List α) (a : ℕ)
-    (ha : a ≤ s.length) : (s ++ t).drop a = s.drop a ++ t := by
-  rw [List.drop_append_of_le_length ha]
+private def state {α : Type*} (v L : List α) : List α := (v ++ L).drop L.length
+
+private theorem state_length {α : Type*} (v L : List α) : (state v L).length = v.length := by
+  simp only [state, List.length_drop, List.length_append]
+  omega
 
 private theorem state_append {α : Type*} (v A B : List α) :
-    (((v ++ A).drop A.length ++ B).drop B.length) =
-      (v ++ (A ++ B)).drop (A ++ B).length := by
-  rw [← drop_append_left (v ++ A) B A.length (by simp), List.drop_drop]
+    state (state v A) B = state v (A ++ B) := by
+  have hd : (v ++ A ++ B).drop A.length = (v ++ A).drop A.length ++ B :=
+    List.drop_append_of_le_length (by simp)
+  simp only [state]
+  rw [← hd, List.drop_drop]
   simp only [List.append_assoc, List.length_append]
 
 private theorem grams_append {α : Type*} (p : ℕ) (v A B : List α) (hv : v.length = p) :
     kmers (p + 1) (v ++ (A ++ B)) =
-      kmers (p + 1) (v ++ A) ++ kmers (p + 1) ((v ++ A).drop A.length ++ B) := by
+      kmers (p + 1) (v ++ A) ++ kmers (p + 1) (state v A ++ B) := by
   have h := kmers_split p (v ++ (A ++ B)) A.length (by simp [hv]; omega)
   have ht : (v ++ (A ++ B)).take (A.length + p) = v ++ A := by
     rw [← List.append_assoc, ← hv, Nat.add_comm A.length v.length]
     simpa only [List.length_append] using (List.take_append_length (l₁ := v ++ A) (l₂ := B))
-  rw [ht, ← List.append_assoc, drop_append_left (v ++ A) B A.length (by simp)] at h
-  simpa only [List.append_assoc] using h
+  have hd : (v ++ A ++ B).drop A.length = (v ++ A).drop A.length ++ B :=
+    List.drop_append_of_le_length (by simp)
+  rw [ht, ← List.append_assoc, hd] at h
+  simpa only [List.append_assoc, state] using h
 
 private theorem backward_closed {V : Type*} (P : V → Prop) (u : V) (W : List V)
     (h : ∀ e ∈ (u :: W).zip W, P e.2 → P e.1)
@@ -206,31 +239,17 @@ private theorem crossing {V : Type*} (S T : List V) (c : ℕ)
       have hbc : b ≤ c := by simp only [List.length_take] at hb; omega
       exact hn b hbc (c + 1) (by omega) hc (by simpa only [List.getElem_take] using hbe)
 
-private def state {α : Type*} (v L : List α) : List α := (v ++ L).drop L.length
-
-private theorem state_length {α : Type*} (v L : List α) : (state v L).length = v.length := by
-  simp only [state, List.length_drop, List.length_append]
-  omega
-
-private theorem state_concat {α : Type*} (v A B : List α) :
-    state v (A ++ B) = state (state v A) B := state_append v A B |>.symm
-
-private theorem grams_concat {α : Type*} (p : ℕ) (v A B : List α) (hv : v.length = p) :
-    kmers (p + 1) (v ++ (A ++ B)) =
-      kmers (p + 1) (v ++ A) ++ kmers (p + 1) (state v A ++ B) :=
-  grams_append p v A B hv
-
 private theorem grams_exchange {α : Type*} (p : ℕ) (u B C D E : List α)
     (hu : u.length = p) (hC : state (state u B) C = u)
     (hD : state u D = state u B) :
     (kmers (p + 1) (u ++ (B ++ (C ++ (D ++ E))))).Perm
       (kmers (p + 1) (u ++ (D ++ (C ++ (B ++ E))))) := by
-  rw [grams_concat p u B (C ++ (D ++ E)) hu,
-    grams_concat p (state u B) C (D ++ E) (by simpa only [state_length] using hu), hC,
-    grams_concat p u D E hu, hD,
-    grams_concat p u D (C ++ (B ++ E)) hu, hD,
-    grams_concat p (state u B) C (B ++ E) (by simpa only [state_length] using hu), hC,
-    grams_concat p u B E hu]
+  rw [grams_append p u B (C ++ (D ++ E)) hu,
+    grams_append p (state u B) C (D ++ E) (by simpa only [state_length] using hu), hC,
+    grams_append p u D E hu, hD,
+    grams_append p u D (C ++ (B ++ E)) hu, hD,
+    grams_append p (state u B) C (B ++ E) (by simpa only [state_length] using hu), hC,
+    grams_append p u B E hu]
   exact (List.perm_append_comm_assoc _ _ _).trans
     (((List.perm_append_comm_assoc _ _ _).append_left _).trans
       (List.perm_append_comm_assoc _ _ _))
@@ -239,8 +258,8 @@ private theorem grams_rotation {α : Type*} (p : ℕ) (u A B : List α)
     (hu : u.length = p) (hclosed : state (state u A) B = u) :
     (kmers (p + 1) (u ++ (A ++ B))).Perm
       (kmers (p + 1) (state u A ++ (B ++ A))) := by
-  rw [grams_concat p u A B hu,
-    grams_concat p (state u A) B A (by simpa only [state_length] using hu), hclosed]
+  rw [grams_append p u A B hu,
+    grams_append p (state u A) B A (by simpa only [state_length] using hu), hclosed]
   exact List.perm_append_comm
 
 private theorem vertex_state {α : Type*} (p : ℕ) (v L : List α) (hv : v.length = p)
@@ -274,8 +293,8 @@ private theorem grams_exchange_prefix {α : Type*} (p : ℕ) (v A B C D E : List
     (hD : state (state v A) D = state (state v A) B) :
     (kmers (p + 1) (v ++ (A ++ (B ++ (C ++ (D ++ E)))))).Perm
       (kmers (p + 1) (v ++ (A ++ (D ++ (C ++ (B ++ E)))))) := by
-  rw [grams_concat p v A (B ++ (C ++ (D ++ E))) hv,
-    grams_concat p v A (D ++ (C ++ (B ++ E))) hv]
+  rw [grams_append p v A (B ++ (C ++ (D ++ E))) hv,
+    grams_append p v A (D ++ (C ++ (B ++ E))) hv]
   exact (grams_exchange p (state v A) B C D E
     (by simpa only [state_length] using hv) hC hD).append_left _
 
@@ -309,13 +328,13 @@ private theorem transpose_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List �
   have hc : state (state (state v A) B) C = state v A := by
     have h := hac.symm
     rw [hvk a (by omega), hvk c (by omega), take_slice L b c hbc,
-      take_slice L a b hab, state_concat, state_concat] at h
+      take_slice L a b hab, ← state_append, ← state_append] at h
     exact h
   have hdc : state (state v A) D = state (state v A) B := by
     have h := hbd.symm
     rw [hvk b (by omega), hvk d hdL, take_slice L c d hcd,
-      take_slice L b c hbc, take_slice L a b hab, state_concat,
-      state_concat, state_concat] at h
+      take_slice L b c hbc, take_slice L a b hab, ← state_append,
+      ← state_append, ← state_append] at h
     change state (state (state (state v A) B) C) D = state (state v A) B at h
     simpa only [hc] using h
   have ho : s = v ++ (A ++ (B ++ (C ++ (D ++ E)))) := by
@@ -343,7 +362,7 @@ private theorem rotate_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List α)
     rw [← List.take_append_drop p s]
     exact vertex_state p v L hv i hi
   have hc : state (state v (L.take k)) (L.drop k) = v := by
-    rw [← state_concat, List.take_append_drop]
+    rw [state_append, List.take_append_drop]
     have h := hclosed.symm
     have hlen : L.length = s.length - (q - 1) := List.length_drop
     rw [← hlen] at h
@@ -387,6 +406,17 @@ private theorem related_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t : List �
   | transp s a b c d hab hbc hcd hd hac hbd =>
     exact transpose_perm q hq s a b c d hab hbc hcd hd hac hbd
   | rot s k hk hclosed => exact rotate_perm q hq s k hk hclosed
+
+/-- Strings related by transpositions and rotations have the same length. -/
+public theorem Related.length_eq {q : ℕ} {s t : List α} (h : Related q s t) :
+    s.length = t.length :=
+  related_length q s t h
+
+/-- For a gram length `q ≥ 2`, strings related by transpositions and rotations have the same
+q-gram multiset. -/
+public theorem Related.qGramMultiset_eq {q : ℕ} (hq : 2 ≤ q) {s t : List α}
+    (h : Related q s t) : qGramMultiset q s = qGramMultiset q t :=
+  Multiset.coe_eq_coe.mpr (related_perm q hq s t h)
 
 private theorem walk_map_fst {V : Type*} (W : List V) :
     (W.zip W.tail).map Prod.fst = W.dropLast := by
@@ -676,5 +706,13 @@ public theorem qgram_composition_related (q : ℕ) (hq : 2 ≤ q)
     (hsame : qGramMultiset q s = qGramMultiset q t) :
     Related q s t := by
   exact composition_related q hq s t hs ht (Multiset.coe_eq_coe.mp hsame)
+
+/-- For a gram length `q ≥ 2` and two strings `s`, `t` of length at least `q` each, `s` and `t`
+have the same q-gram multiset if and only if they are related by a finite sequence of
+transpositions and rotations. -/
+public theorem qGramMultiset_eq_iff_related (q : ℕ) (hq : 2 ≤ q) (s t : List α)
+    (hs : q ≤ s.length) (ht : q ≤ t.length) :
+    qGramMultiset q s = qGramMultiset q t ↔ Related q s t :=
+  ⟨qgram_composition_related q hq s t hs ht, Related.qGramMultiset_eq hq⟩
 
 end WantedExt.Biology.ComputationalBiology.QGramWanted
