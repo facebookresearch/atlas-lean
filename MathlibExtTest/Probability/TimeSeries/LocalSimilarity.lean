@@ -33,7 +33,7 @@ private theorem peak_two (X Y : ℕ → ℝ) :
   have pair (s : Finset (ℕ × ℕ)) (hs : s.Nonempty) (he : s = {(0, 0), (1, 1)}) :
       s.sup' hs f = max (f (0, 0)) (f (1, 1)) := by
     subst s
-    simp [Finset.sup'_insert, sup_eq_max]
+    simp [Finset.sup'_insert]
   exact pair (lagWindow 2 0) ⟨(0, 0), by decide⟩ (by decide)
 
 private noncomputable def alternating (k : ℕ) : ℝ := if k = 0 then 1 else -1
