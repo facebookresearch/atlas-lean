@@ -6,3 +6,7 @@ Milnor K-theory, Steinberg relations, symbols, and comparisons with quadratic fo
 
 - [Norm residue comparisons](norm-residue-comparisons/README.md)
 - [Symbols and relations](symbols-and-relations/README.md)
+
+- [Milnor and Quillen K₂](milnor-and-quillen-k-two/README.md)
+
+- [Milnor–Witt K-theory](milnor-witt-k-theory/README.md)

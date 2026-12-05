@@ -30,3 +30,5 @@ The statements below develop motivic spaces and localization.
 
 - [Finitely presented Nisnevich squares](finitely-presented-nisnevich-square.md)
 - [Nisnevich sheaves and excision on the general smooth site](nisnevich-sheaf-excision-comparison.md)
+
+- [Unramified sheaf foundations](unramified-sheaf-foundations/README.md)
