@@ -11,6 +11,7 @@ public import MathlibExt.CategoryTheory.Abelian.QuotientSubobject
 public import MathlibExt.CategoryTheory.Subobject.MonoInf
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Mathlib.Algebra.Category.ModuleCat.Kernels
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
@@ -37,13 +38,15 @@ private def mult (a : ℤ) : Z ⟶ Z := ModuleCat.ofHom (a • LinearMap.id)
 private def q : Z ⟶ T := ModuleCat.ofHom
   { toFun := fun x => (x : ZMod 12)
     map_add' := Int.cast_add
-    map_smul' := fun a x => (Int.castAddHom (ZMod 12)).map_zsmul x a }
+    map_smul' := fun a x => by
+      simpa only [RingHom.id_apply] using (Int.castAddHom (ZMod 12)).map_zsmul a x }
 
 private instance : Epi q := by
   constructor
   intro A f g h
   apply ModuleCat.hom_ext
   ext z
+  simp only [T, ModuleCat.coe_of] at z
   obtain ⟨x, hx⟩ := ZMod.intCast_surjective z
   have hh := congrArg (fun k : Z ⟶ A => k.hom x) h
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, q, ModuleCat.hom_ofHom, hx] using hh
@@ -98,11 +101,24 @@ private lemma U12_le_boundaries : U 12 ≤ boundaries := by
   have h : LinearMap.range (mult 12).hom ≤ ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := by
     intro z hz
     obtain ⟨x, rfl⟩ := hz
-    have h24 : 24 * x ∈ ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom :=
-      (le_iSup _ (0 : Fin 2)) ⟨x, rfl⟩
-    have h36 : 36 * x ∈ ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom :=
-      (le_iSup _ (1 : Fin 2)) ⟨x, rfl⟩
-    convert (⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom).sub_mem h36 h24 using 1 <;> ring
+    have h24le : LinearMap.range (mult (bi (0 : Fin 2))).hom ≤
+        ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := le_iSup _ 0
+    have h36le : LinearMap.range (mult (bi (1 : Fin 2))).hom ≤
+        ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := le_iSup _ 1
+    have h24 : 24 * x ∈ ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := by
+      apply h24le
+      refine ⟨x, ?_⟩
+      norm_num [bi, mult]
+    have h36 : 36 * x ∈ ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := by
+      apply h36le
+      refine ⟨x, ?_⟩
+      norm_num [bi, mult]
+    have he : (mult 12).hom x = 36 * x - 24 * x := by
+      simp only [mult, ModuleCat.hom_ofHom, LinearMap.smul_apply, LinearMap.id_apply,
+        smul_eq_mul]
+      ring
+    rw [he]
+    exact (⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom).sub_mem h36 h24
   simpa only [U, boundaries, Bs, OrderIso.map_iSup] using
     (ModuleCat.subobjectModule Z).symm.monotone h
 
@@ -115,6 +131,10 @@ private lemma U6_le_cycles : U 6 ≤ cycles := by
   fin_cases i
   · exact U_le 6 2 3 (by norm_num)
   · exact U_le 6 3 2 (by norm_num)
+
+private instance rangeSubtypeMono (a : ℤ) :
+    Mono (ModuleCat.ofHom (LinearMap.range (mult a).hom).subtype) :=
+  ModuleCat.mono_as_hom'_subtype (LinearMap.range (mult a).hom)
 
 /-- The raw unit is lifted into its range using native subtype coordinates. -/
 private def intoU (a : ℤ) : Z ⟶ (U a : C) :=
@@ -221,13 +241,17 @@ example : ¬ kernelSubobject q ≤ Bs 0 ∧ ¬ kernelSubobject q ≤ Bs 1 := by
 
 private abbrev P : C := ModuleCat.of ℤ (ℤ × ℤ)
 private def j : Z ⟶ P := ModuleCat.ofHom
-  { toFun := fun x => (x, 0), map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  { toFun := fun x => (x, 0), map_add' := fun _ _ => rfl,
+    map_smul' := fun a x => by
+      simpa only [RingHom.id_apply, Prod.smul_mk, smul_zero] using
+        (rfl : (a • x, (0 : ℤ)) = (a • x, (0 : ℤ))) }
 private instance : Mono j := by
   constructor
   intro A f g h
   apply ModuleCat.hom_ext
   ext x
-  exact congrArg Prod.fst (congrArg (fun k => k.hom x) h)
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, j, ModuleCat.hom_ofHom] using
+    congrArg Prod.fst (congrArg (fun k => k.hom x) h)
 
 private def monoLift : Z ⟶ ((⨅ i, (Subobject.map j).obj (Zs i) : Subobject P) : C) :=
   rawSix ≫ (Subobject.monoInfImageIso j Zs).hom
@@ -241,8 +265,13 @@ example : ¬ Epi j := by
   intro h
   letI := h
   let snd : P ⟶ Z := ModuleCat.ofHom (LinearMap.snd ℤ ℤ ℤ)
-  have hs : snd = 0 := (cancel_epi j).1 (by ext x; rfl)
+  have hs : snd = 0 := (cancel_epi j).1 (by
+    apply ModuleCat.hom_ext
+    ext x
+    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, j, snd,
+      ModuleCat.hom_ofHom, ModuleCat.hom_zero, LinearMap.zero_apply,
+      LinearMap.snd_apply] using (rfl : (0 : ℤ) = 0))
   have hv := congrArg (fun f : P ⟶ Z => f.hom (0, 1)) hs
-  norm_num at hv
+  norm_num [snd] at hv
 
 end MathlibExtTest.QuotientFamilyInteger

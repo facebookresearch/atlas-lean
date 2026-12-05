@@ -79,9 +79,10 @@ theorem homProductTotalFromRows_v_π (n : ℤ) (w : rowCochainFamily K L n)
     (f := fun q r hq => ((i * r).negOnePow • (w r).v i q (by
       change q + r = i + n at hq
       omega)).op) q r (by change q + r = i + n; exact ht)
-  simpa only [homProductTotalFromRows, Cochain.mk_v, physicalProductTotalπ,
-    physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X,
-    unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop] using congrArg Quiver.Hom.unop hc
+  simp only [homProductTotalFromRows, Cochain.mk_v, physicalProductTotalπ,
+    physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X]
+  have hu := congrArg Quiver.Hom.unop hc
+  simpa only [unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop] using hu
 
 /-- The forward map after the constructed inverse recovers every row coordinate. -/
 theorem homProductTotalToRows_fromRows (n : ℤ) (w : rowCochainFamily K L n) :
@@ -111,9 +112,12 @@ theorem homProductTotalFromRows_toRows (n : ℤ)
     omega
   have h := homProductTotalFromRows_v_π K L n
     (homProductTotalToRows K L n z) i q r hiq
-  simpa only [unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop, physicalProductTotalπ,
-    physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X,
-    homProductTotalToRows, Cochain.mk_v, smul_smul, interchangeSign_sq, one_smul] using h
+  simp only [physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X] at h
+  unfold homProductTotalToRows at h
+  rw [Cochain.mk_v] at h
+  rw [smul_smul, interchangeSign_sq, one_smul] at h
+  simpa only [unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop,
+    physicalProductTotalπ] using h
 
 /-- The cochain-group interchange has constructed inverse maps and is additive. -/
 def homProductTotalCochainEquiv (n : ℤ) :
@@ -208,8 +212,12 @@ theorem physicalProductTotal_d_π (t t' : ℤ) (htt' : t + 1 = t')
     change (1 : ℤˣ) • _ + (ComplexShape.down ℤ).ε q • _ = _
     rw [one_smul, ComplexShape.ε_down_ℤ]
   have hrow : (physicalRow K r).d (q - 1) q = ((K.d q (q - 1)).f r).unop := by
-    simp only [physicalRow, HomologicalComplex.unop_d, HomologicalComplex₂.flip_X_d]
-  simpa only [physicalProductTotal, physicalProductTotalπ, physicalRow, physicalRowStep_f, hrow,
+    simpa only [physicalRow, HomologicalComplex.unop_d, HomologicalComplex₂.flip_X_d] using
+      (rfl : ((K.d q (q - 1)).f r).unop = ((K.d q (q - 1)).f r).unop)
+  rw [hrow, physicalRowStep_f]
+  simp only [physicalProductTotal, physicalProductTotalπ, physicalRow,
+    HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X]
+  simpa only [physicalProductTotal, physicalProductTotalπ, physicalRow,
     HomologicalComplex.unop_X, HomologicalComplex.unop_d,
     HomologicalComplex₂.flip_X_X, HomologicalComplex₂.flip_X_d,
     unop_comp, unop_add, unop_int_unit_smul] using congrArg Quiver.Hom.unop htotal
