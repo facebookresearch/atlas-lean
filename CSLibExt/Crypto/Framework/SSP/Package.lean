@@ -1319,7 +1319,7 @@ algorithm `c` with one oracle, queries in `X`, answers in `Y` and a bit as outpu
 against games with that oracle whose `run` runs `c`, each query of `c` becoming a call of the
 game; the adversary has a single state and draws nothing.
 
-Source: derived here, for the adversaries of C. Brzuska, A. Delignat-Lavaud, C. Fournet,
+Source: derived here; the adversaries are those of C. Brzuska, A. Delignat-Lavaud, C. Fournet,
 K. Kohbrok and M. Kohlweiss, "State Separation for Code-Based Game-Playing Proofs", ASIACRYPT
 2018, Definition 12 (full version, Cryptology ePrint Archive, Paper 2018/306). -/
 noncomputable def Adversary.ofOracleComp {X Y : Type u} (c : OracleComp X Y Bool) :
