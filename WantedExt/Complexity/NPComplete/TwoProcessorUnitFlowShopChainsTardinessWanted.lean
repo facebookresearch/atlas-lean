@@ -20,6 +20,7 @@ credited to Brucker and Knust 1999).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the due dates, job `j` having the `j`-th listed due date `dⱼ`, the arcs
@@ -115,12 +114,18 @@ noncomputable def twoProcessorUnitFlowShopChainsTardinessDec :
   | some i => decide (WellFormed i ∧ TwoProcessorUnitFlowShopChainsTardinessFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR UNIT-TIME FLOW-SHOP TOTAL TARDINESS WITH CHAINS is NP-complete.** Source:
-Brucker and Knust (1999); Brucker and Knust's classification (`F2|pᵢⱼ = 1; chains|∑ Tᵢ`). -/
-public theorem_wanted twoProcessorUnitFlowShopChainsTardiness_npComplete :
-    twoProcessorUnitFlowShopChainsTardinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitFlowShopChainsTardinessDec
+/-- **TWO-PROCESSOR UNIT-TIME FLOW-SHOP TOTAL TARDINESS WITH CHAINS belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitFlowShopChainsTardiness_mem_NP :
+    twoProcessorUnitFlowShopChainsTardinessDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME FLOW-SHOP TOTAL TARDINESS WITH CHAINS.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust's
+classification (`F2|pᵢⱼ = 1; chains|∑ Tᵢ`). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitFlowShopChainsTardiness :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitFlowShopChainsTardinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitFlowShopChainsTardiness

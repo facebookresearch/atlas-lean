@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.HoradamCompositionSumRecurrence
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo
+public import MathlibExt.NumberTheory.FibonacciPellCompositionSums
 
 namespace MetaMathlibExt
 
@@ -33,70 +34,6 @@ open PowerSeries
 `m_n(α)` the multinomial coefficient of `(α_1, …, α_n)`, are written below as sums over
 the compositions of `n` of the product of `a` over the parts, which is the same number. -/
 
-/-- **Trudi's formula as a generating function.** Let $K$ be a field and $a_0, a_1, a_2, \dots$
-a sequence in $K$ with $a_0 \ne 0$. For $n \ge 1$ let $A_n$ be the $n \times n$
-Toeplitz–Hessenberg matrix whose $(i, j)$ entry is $a_{i-j+1}$ if $j \le i + 1$ and $0$
-otherwise. In the ring of formal power series over $K$, let $f(x) = \sum_{n \ge 1} \det(A_n) x^n$,
-$g(x) = \sum_{i \ge 1} a_i x^i$ and $h(x) = a_0^{-1} g(-a_0 x)$. Then $f(x)(1 + h(x)) = -h(x)$,
-that is, $f(x) = -h(x)/(1 + h(x))$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2. -/
-public theorem_wanted toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
-    (a : ℕ → K) (ha0 : a 0 ≠ 0) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then a ((i : ℕ) + 1 - (j : ℕ)) else 0)) *
-      (1 + PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) =
-    -(PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i))
-
-/-- **Generating function of Toeplitz–Hessenberg determinants with entries $(bk + c)d^k$.** Let
-$R$ be a commutative ring and $a, b, c, d \in R$. Put $t_0 = a$ and $t_k = (bk + c) d^k$ for
-$k \ge 1$, and for $n \ge 1$ let $u_n$ be the determinant of the $n \times n$ matrix whose
-$(i, j)$ entry is $t_{i-j+1}$ if $j \le i + 1$ and $0$ otherwise. Then the formal power series
-$u(x) = \sum_{n \ge 1} u_n x^n$ over $R$ satisfies
-$$u(x) \bigl(1 + d(2a - b - c) x + a d^2 (a - c) x^2\bigr) = d x (b + c + a c d x).$$
-Since the second factor on the left has constant term $1$, this says
-$u(x) = dx(b + c + acdx)/(1 + d(2a - b - c)x + ad^2(a - c)x^2)$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 3. -/
-public theorem_wanted toeplitzHessenberg_det_linear_mul_pow_generatingFunction
-    {R : Type*} [CommRing R] (a b c d : R) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then
-            (if (i : ℕ) + 1 - (j : ℕ) = 0 then a
-              else (b * (((i : ℕ) + 1 - (j : ℕ) : ℕ) : R) + c) * d ^ ((i : ℕ) + 1 - (j : ℕ)))
-          else 0)) *
-      (1 + PowerSeries.C (d * (2 * a - b - c)) * X +
-        PowerSeries.C (a * d ^ 2 * (a - c)) * X ^ 2) =
-    PowerSeries.C d * X * (PowerSeries.C (b + c) + PowerSeries.C (a * c * d) * X)
-
-/-- **Composition-sum formulas for $F_{2n}$, $F_{3n-1}$ and $P_{n-1}$.** Let $F_k$ be the
-Fibonacci numbers and $P_k$ the Pell numbers. For every $n \ge 1$, with each sum running over all
-compositions $(c_1, \dots, c_r)$ of $n$ (tuples of positive integers with
-$c_1 + \dots + c_r = n$),
-$F_{2n} = \sum \prod_{i=1}^{r} c_i$,
-$F_{3n-1} = 2^{n-1} \sum \prod_{i=1}^{r} \frac{2 c_i - 1}{2^{c_i - 1}}$ and
-$P_{n-1} = 2^{n-1} \sum \prod_{i=1}^{r} \frac{c_i - 1}{2^{c_i - 1}}$.
-
-In the last sum only compositions with no part equal to $1$ contribute; the source writes it as
-a multinomial sum over $2s_1 + 3s_2 + \dots + n s_{n-1} = n$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Proposition 1. -/
-public theorem_wanted fib_pell_composition_sums (n : ℕ) (hn : 1 ≤ n) :
-    (Nat.fib (2 * n) : ℚ) =
-        ∑ c : Composition n, ∏ i : Fin c.length, (c.blocksFun i : ℚ) ∧
-      (Nat.fib (3 * n - 1) : ℚ) = 2 ^ (n - 1) *
-        ∑ c : Composition n, ∏ i : Fin c.length,
-          (2 * (c.blocksFun i : ℚ) - 1) / 2 ^ (c.blocksFun i - 1) ∧
-      (pellNumber (n - 1) : ℚ) = 2 ^ (n - 1) *
-        ∑ c : Composition n, ∏ i : Fin c.length,
-          ((c.blocksFun i : ℚ) - 1) / 2 ^ (c.blocksFun i - 1)
 
 /-- **A composition sum with weights $(c_i + 1) 2^{c_i - 2}$ in terms of Fibonacci and Lucas
 numbers.** Let $F_k$ be the Fibonacci numbers and $L_k$ the Lucas numbers. For every $n \ge 1$,
@@ -236,27 +173,6 @@ public theorem_wanted oresme_toeplitzHessenberg_det_formulas (n : ℕ) (hn : 1 �
           (((i : ℕ) + 1 - (j : ℕ) : ℕ) : ℚ) / 2 ^ ((i : ℕ) + 1 - (j : ℕ))) else 0) =
       (pellNumber (2 * n) : ℚ) / 2 ^ (3 * n - 1)
 
-/-- **Horadam sequences as composition sums.** Let $p, q, r, s$ be complex numbers with
-$(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, and let $(v_k)_{k \ge 0}$ be the complex sequence
-with $v_0 = p$, $v_1 = q$ and $v_{k+2} = r v_{k+1} + s v_k$ for every $k \ge 0$. Put
-$e = 2ps/(r - q)$. Then for every $n \ge 1$,
-$$v_n = \sum_c \bigl((r - q)/2\bigr)^{n - \ell(c)} \prod_{j \in c} \bigl((q + e) j - e\bigr),$$
-where $c$ runs over the compositions of $n$ (ordered tuples of positive integers with sum $n$),
-$\ell(c)$ is the number of parts of $c$ and the product runs over the parts $j$ of $c$.
-
-In the source this is identity (12), a sum over $\alpha$ with
-$\alpha_1 + 2\alpha_2 + \dots + n\alpha_n = n$ weighted by multinomial coefficients, which is the
-same number.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 1 (`integers-2025-A97-thm-1`). -/
-public theorem_wanted horadam_eq_composition_sum (p q r s : ℂ)
-    (h : (q - r) ^ 2 = 4 * s * (p - 1)) (h0 : 4 * s * (p - 1) ≠ 0) (v : ℕ → ℂ)
-    (hv0 : v 0 = p) (hv1 : v 1 = q) (hv : ∀ k, v (k + 2) = r * v (k + 1) + s * v k)
-    (n : ℕ) (hn : 1 ≤ n) :
-    v n = ∑ c : Composition n, ((r - q) / 2) ^ (n - c.length) *
-      ∏ i : Fin c.length,
-        ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q))
 
 /-- **Multiples of a shifted Gibonacci sequence that are Toeplitz–Hessenberg determinants.** Let
 $y$ and $z$ be non-negative integers, not both zero, and let $(G_k)$ be the Gibonacci sequence
@@ -361,34 +277,6 @@ public theorem_wanted fib_lucas_add_eq_composition_sum (m n : ℕ) (hn : 1 ≤ n
             ((lucasNumber (m + 2) : ℂ) + lucasNumber m + 2 * rho)) ^ (n - c.length) *
           ∏ j : Fin c.length, (rho * (c.blocksFun j : ℂ) + lucasNumber m))
 
-/-- **Gibonacci subsequences $G_{2n+m}$ as composition sums.** Let $y$ and $z$ be non-negative
-integers, not both zero, and let $(G_k)$ be the Gibonacci sequence with $G_0 = y$ and $G_1 = z$.
-Let $m \ge 0$ and $n \ge 1$, and let $F$ be a complex number with
-$F^2 = (-1)^{m+1} (y^2 + yz - z^2)$ such that $m \ge 4$ or $F \ne G_m$. Then
-$$G_{2n+m} = \frac{(G_{m+3} + G_{m+1} + 2F)^{n-1}}{G_{m+2}^{n-2} (F - G_m)^n} \sum_c
-\left(-\frac{(F - G_m)^2}{G_{m+3} + G_{m+1} + 2F}\right)^{n-r} \prod_{i=1}^{r} (F c_i - G_m),$$
-where the sum runs over all compositions $c = (c_1, \dots, c_r)$ of $n$ (tuples of positive
-integers with $c_1 + \dots + c_r = n$) and $r$ is the number of parts of $c$.
-
-This is identity (43) of the source. For $m \le 3$ the condition $F \ne G_m$ excludes exactly
-the source's cases (i) $m = 0$, $z = 2y$, (ii) $m = 1$, $y = z$, (iii) $m = 2$, $y = 0$ and
-(iv) $m = 3$, $z = 0$, each with the positive root, which there equals $G_m$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Corollary 6 (`integers-2025-A97-cor-6`). -/
-public theorem_wanted gibonacci_two_mul_add_eq_composition_sum (y z : ℤ) (hy : 0 ≤ y)
-    (hz : 0 ≤ z) (hyz : y ≠ 0 ∨ z ≠ 0) (m : ℕ) (F : ℂ)
-    (hF : F ^ 2 = (-1) ^ (m + 1) * ((y : ℂ) ^ 2 + y * z - z ^ 2))
-    (hm : 4 ≤ m ∨ F ≠ (gibonacciNumber y z m : ℂ)) (n : ℕ) (hn : 1 ≤ n) :
-    (gibonacciNumber y z (2 * n + m) : ℂ) =
-      ((gibonacciNumber y z (m + 3) : ℂ) + gibonacciNumber y z (m + 1) + 2 * F) ^ (n - 1) /
-        ((gibonacciNumber y z (m + 2) : ℂ) ^ ((n : ℤ) - 2) *
-          (-(gibonacciNumber y z m : ℂ) + F) ^ n) *
-      ∑ c : Composition n,
-        (-(-(gibonacciNumber y z m : ℂ) + F) ^ 2 /
-          ((gibonacciNumber y z (m + 3) : ℂ) + gibonacciNumber y z (m + 1) + 2 * F)) ^
-            (n - c.length) *
-        ∏ i : Fin c.length, (F * (c.blocksFun i : ℂ) - gibonacciNumber y z m)
 
 end
 

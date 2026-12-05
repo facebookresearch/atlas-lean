@@ -1,0 +1,9 @@
+# Biophysics
+
+Physical models of biological molecules and membranes: statistics of polymer chains (freely jointed and worm-like chains), electrostatics of charged membranes in electrolytes (Poisson–Boltzmann) and bending energies and shapes of lipid vesicles (Helfrich).
+
+- [Polymer chain models](polymer-chain-models/README.md)
+- [Membrane electrostatics and mechanics](membrane-electrostatics-and-mechanics/README.md)
+- [Weak Cahn-Hilliard-Darcy tumour models](weak-cahn-hilliard-darcy-tumour-models/README.md)
+- [Diffusion-limited rate](diffusion-limited-rate/README.md)
+- [Biological engineering: transport and optical measurements](biological-engineering/README.md)

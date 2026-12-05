@@ -348,6 +348,59 @@ public theorem half_one_add_sqrt_periodicCF_obstruction_count_of_odd (l : ℕ)
   simp only [Set.mem_ofPred_eq] at hv
   exact absurd (realizable t v) hv
 
+-- At length one the interior block is empty: √2 = [1; 2, 2, ...].
+private theorem sqrt_two_hasPeriodOne (a : ℕ → ℕ) :
+    HasPeriodicCF √((2 : ℕ) : ℝ) 1 a 1 (2 * 1) := by
+  let t := 1 + Real.sqrt 2
+  have hs : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
+  have hsq := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  have ht : 1 < t := by dsimp [t]; linarith
+  have hinv : t⁻¹ = Real.sqrt 2 - 1 := by
+    rw [inv_eq_one_div, div_eq_iff (zero_lt_one.trans ht).ne']
+    dsimp [t]; nlinarith
+  have root := prepend 1 ht
+  have again := prepend 2 ht
+  rw [show (1 : ℕ) + t⁻¹ = Real.sqrt 2 by rw [hinv]; push_cast; ring] at root
+  rw [show (2 : ℕ) + t⁻¹ = t by rw [hinv]; dsimp [t]; ring] at again
+  have digits (k : ℕ) : digit t k = some (2 : ℝ) := by
+    induction k with
+    | zero => exact again.1
+    | succ k ih => exact (again.2 k).trans ih
+  refine ⟨?_, fun n => ?_⟩
+  · simpa [digit] using root.1
+  · change digit (Real.sqrt 2) (n + 1) = _
+    rw [show (n + 1) % 1 = 0 by omega]
+    change digit (Real.sqrt 2) (n + 1) = some (2 : ℝ)
+    exact (root.2 n).trans (digits n)
+
+/-- **Parity criterion for $\sqrt{d}$ with a given symmetric period, odd length.** Let $l$ be odd
+and let $a_1, \dots, a_{l-1}$ be positive integers with $a_i = a_{l-i}$ for $1 \le i \le l - 1$.
+For $0 \le i \le l - 1$ let $q_i = K(a_1, \dots, a_i)$ be the continuant, given by $q_0 = 1$,
+$q_1 = a_1$ and $q_{i+2} = a_{i+2} q_{i+1} + q_i$. Then there are a natural number $d$ that is
+not a perfect square and a natural number $a_0$ with
+$\sqrt{d} = [a_0; \overline{a_1, \dots, a_{l-1}, 2a_0}]$ if and only if $q_{l-1}$ is odd.
+
+The paper fixes $d$ in its preamble; here $d$ and $a_0$ are quantified existentially, as in its
+Proposition 1.
+
+Source: Jun Ho Lee, *Nonexistence of the Continued Fraction of a Quadratic Irrational
+Number with a Given Sequence*, INTEGERS 26 (2026), Article A69, Theorem 1 (i)
+(`integers-2026-A69-thm-1`). -/
+public theorem sqrt_hasPeriodicCF_exists_iff_of_odd (l : ℕ) (hl : Odd l) (a : ℕ → ℕ)
+    (hpos : ∀ i, 1 ≤ i → i < l → 0 < a i)
+    (hsymm : ∀ i, 1 ≤ i → i < l → a i = a (l - i)) :
+    (∃ d a₀ : ℕ, ¬IsSquare d ∧ HasPeriodicCF √(d : ℝ) a₀ a l (2 * a₀)) ↔
+      Odd (convergentDen a (l - 1)) := by
+  rcases (show l = 1 ∨ 3 ≤ l by obtain ⟨m, rfl⟩ := hl; omega) with rfl | hl3
+  · exact ⟨fun _ => odd_one, fun _ => ⟨2, 1, by decide +kernel, sqrt_two_hasPeriodOne a⟩⟩
+  · rw [sqrt_hasPeriodicCF_exists_iff_parity l hl3 a hpos hsymm]
+    refine ⟨?_, Or.inl⟩
+    rintro (h | ⟨heven, hinner, -⟩)
+    · exact h
+    · rcases criterion_of_odd l hl hl3 a hsymm with h | ⟨-, h, -⟩
+      · exact h
+      · exact (Nat.not_even_iff_odd.mpr h hinner).elim
+
 end
 
 end MetaMathlibExt
