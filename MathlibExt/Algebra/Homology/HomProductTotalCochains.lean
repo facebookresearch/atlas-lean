@@ -13,7 +13,7 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Abel
 public import MathlibExt.Algebra.Homology.TensorSignsDownInt
-public import Mathlib.Tactic.Omega
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Cochains into a product total
