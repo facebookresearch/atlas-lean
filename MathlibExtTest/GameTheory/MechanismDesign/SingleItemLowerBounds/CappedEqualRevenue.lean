@@ -74,8 +74,8 @@ example : ∫ b, reserveReceipt 5 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 0
   rw [cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)]
   norm_num [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
 
--- The landed benchmark lower bound places the reserve `1` below the anonymous reserve benchmark,
--- with no almost sure hypothesis.
+-- The landed benchmark lower bound gives the weak inequality `AR(1) ≤` the anonymous reserve
+-- benchmark (they are equal at `H = 4`); it takes `0 ≤ r` but no almost sure bound.
 example : ENNReal.ofReal (∫ b, reserveReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws 4)) ≤
     anonymousReserveBenchmark (cappedEqualRevenueLaws 4) :=
   ofReal_integral_reserveReceipt_le_benchmark (cappedEqualRevenueLaws 4) zero_le_one
@@ -113,6 +113,112 @@ example : ∫ b, anonymousReceipt 5 b ∂Measure.pi (cappedEqualRevenueLaws 4) =
     Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
   rw [cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)]
   simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+/-! ## The bundled guarantees at `H = 4` -/
+
+-- Regularity, DSIC and individual rationality, projected from the instance.
+example : IsRegular (cappedEqualRevenueLaws 4 0) :=
+  (cappedEqualRevenue_instance (by norm_num)).1 0
+
+example : (sequentialPostedPrice 1 (cappedEqualRevenueOffers 4)).IsDSIC :=
+  (cappedEqualRevenue_instance (by norm_num)).2.1
+
+example : (sequentialPostedPrice 1 (cappedEqualRevenueOffers 4)).IsIndividuallyRational :=
+  (cappedEqualRevenue_instance (by norm_num)).2.2.1
+
+-- The greatest anonymous-price revenue bounds a negative price, and the greatest reserve revenue
+-- bounds the reserve `2`.
+example : ∫ b, anonymousReceipt (-3) b ∂Measure.pi (cappedEqualRevenueLaws 4) ≤ 1 :=
+  (cappedEqualRevenue_instance (by norm_num)).2.2.2.2.1.2 ⟨-3, rfl⟩
+
+example : ∫ b, reserveReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) ≤ 1 :=
+  (cappedEqualRevenue_instance (by norm_num)).2.2.2.2.2.2 ⟨2, by norm_num, rfl⟩
+
+-- Both gap inequalities, at the price `2` and the reserve `2`, each of which earns `1`: the
+-- offers' `7 / 4` is at least `7 / 4` times each (with equality).
+example : (2 - 1 / 4 : ℝ) * ∫ b, anonymousReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) ≤
+    7 / 4 := by
+  have h := (cappedEqualRevenue_gap (H := 4) (by norm_num)).1 2
+  rwa [cappedEqualRevenue_four.2] at h
+
+example : (2 - 1 / 4 : ℝ) * ∫ b, reserveReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) ≤
+    7 / 4 := by
+  have h := (cappedEqualRevenue_gap (H := 4) (by norm_num)).2 2 (by norm_num)
+  rwa [cappedEqualRevenue_four.2] at h
+
+/-! ## Caps below `1` and signed prices -/
+
+/-- For a cap `H ≤ 1` the capped value is `H` at every sampled draw, so no mass lies below any
+`p ≤ H`. -/
+private theorem law_real_Iio_eq_zero {H p : ℝ} (hH : H ≤ 1) (hp : p ≤ H) :
+    (cappedEqualRevenueLaw H).real (Iio p) = 0 := by
+  rw [cappedEqualRevenueLaw, map_unitUniform_real (measurable_cappedEqualRevenueValue H)
+    measurableSet_Iio]
+  refine unitUniform_real_of_inter_eq_empty ?_
+    (measurable_cappedEqualRevenueValue H measurableSet_Iio)
+  ext u
+  simp only [mem_inter_iff, mem_preimage, mem_Iio, mem_empty_iff_false, iff_false, not_and]
+  intro hu hu'
+  have h1 : 0 < 1 - u := by linarith [hu'.2]
+  have h2 : 1 ≤ 1 / (1 - u) := by rw [le_div_iff₀ h1]; linarith [hu'.1]
+  have : H ≤ cappedEqualRevenueValue H u := le_min le_rfl (hH.trans h2)
+  linarith
+
+-- At `H = 1 / 2` bidder `0` is worth `1 / 2`: the offers `1 / 2` then `1` earn `1 / 2` (bidder
+-- `0` buys), while the price `1` earns `1` (bidder `1` buys). The ratio is `1 / 2`, so
+-- `2 - 1 / H` (here `0`) is not the offers' ratio below `H = 1`, although the numerical
+-- inequality `2 - 1 / H < 2` still holds.
+example : sequentialPostedPriceRevenue (cappedEqualRevenueLaws (1 / 2)) 1
+    (cappedEqualRevenueOffers (1 / 2)) = 1 / 2 := by
+  rw [sequentialPostedPriceRevenue_one_eq]
+  simp only [Fin.sum_univ_two, Fin.prod_univ_two, cappedEqualRevenueOffers,
+    cappedEqualRevenueLaws, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, lt_self_iff_false, ite_false, Fin.zero_lt_one, ite_true,
+    not_lt_zero, mul_one, one_mul]
+  rw [← compl_Iio, probReal_compl_eq_one_sub measurableSet_Iio,
+    law_real_Iio_eq_zero (by norm_num) le_rfl]
+  simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Ici]
+
+example : ∫ b, anonymousReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws (1 / 2)) = 1 := by
+  rw [expectedAnonymousRevenue_eq]
+  simp only [Fin.prod_univ_two, cappedEqualRevenueLaws, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+  rw [cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)]
+  simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+example : (2 - 1 / (1 / 2) : ℝ) = 0 ∧ (2 - 1 / (1 / 2) : ℝ) < 2 :=
+  ⟨by norm_num, cappedEqualRevenue_ratio_lt_two (by norm_num)⟩
+
+-- The anonymous-price bound below the cap `1` and at a negative price: at `H = 1 / 2` the price
+-- `-3` earns exactly `-3`, within the bound `1`.
+example : ∫ b, anonymousReceipt (-3) b ∂Measure.pi (cappedEqualRevenueLaws (1 / 2)) = -3 := by
+  rw [expectedAnonymousRevenue_eq]
+  simp only [Fin.prod_univ_two, cappedEqualRevenueLaws, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+  rw [law_real_Iio_eq_zero (by norm_num) (by norm_num)]
+  simp
+
+example : ∫ b, anonymousReceipt (-3) b ∂Measure.pi (cappedEqualRevenueLaws (1 / 2)) ≤ 1 :=
+  cappedEqualRevenue_anonymousRevenue_le (1 / 2) (-3)
+
+-- A negative cap: at `H = -1` bidder `0` is worth `-1`, the price `2` sells to no one, and the
+-- price `-3` earns `-3`; both are within the bound.
+example : ∫ b, anonymousReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws (-1)) = 0 := by
+  rw [expectedAnonymousRevenue_eq]
+  simp only [Fin.prod_univ_two, cappedEqualRevenueLaws, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+  rw [cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)]
+  simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+example : ∫ b, anonymousReceipt (-3) b ∂Measure.pi (cappedEqualRevenueLaws (-1)) = -3 := by
+  rw [expectedAnonymousRevenue_eq]
+  simp only [Fin.prod_univ_two, cappedEqualRevenueLaws, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, Fin.isValue]
+  rw [law_real_Iio_eq_zero (by norm_num) (by norm_num)]
+  simp
+
+example : ∫ b, anonymousReceipt (-3) b ∂Measure.pi (cappedEqualRevenueLaws (-1)) ≤ 1 :=
+  cappedEqualRevenue_anonymousRevenue_le (-1) (-3)
 
 /-! ## Regularity is not automatic -/
 
