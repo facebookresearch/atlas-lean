@@ -16,21 +16,20 @@ public import Domains.Biology.ComputationalBiology.TreeDiet
 
 Marchand, Ponty and Bulteau solve Tree-Diet by a three-color dynamic program over a rooted
 tree-decomposition. The definitions are in `Domains.Biology.ComputationalBiology.TreeDiet`,
-which also proves the counting bounds of Theorem 7, and
-`Domains.Biology.ComputationalBiology.TreeDietSeparation` proves the separation lemma (Lemma 1).
-This file states the other three correctness results for a rooted tree of bags `T` whose bags
-containing each vertex are connected:
+which also proves the counting bounds of Theorem 7;
+`Domains.Biology.ComputationalBiology.TreeDietSeparation` proves the separation lemma (Lemma 1)
+and `Domains.Biology.ComputationalBiology.TreeDietRecurrence` the recurrence for the cells
+(Theorem 6). This file states the other two correctness results for a rooted tree of bags `T`
+whose bags containing each vertex are connected:
 
 * Proposition 1: the edge sets lost by `d`-tree-diets are exactly the edge sets left
   unrealizable by `d`-diet-valid colorings;
-* Theorem 6: for a coloring `f` of the bag of `i` with at most `tw' + 1` green vertices, the
-  table cell `c(Xᵢ, f)` equals the right-hand side of the recurrence on the table itself;
 * Theorem 7: when the root's bag is empty, the dynamic program evaluated at the root returns the
   number of edges minus the number of edges lost by a solution of Tree-Diet.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
-doi:10.1186/s13015-022-00213-z, section "FPT algorithm": Proposition 1, Theorems 6 and 7.
+doi:10.1186/s13015-022-00213-z, section "FPT algorithm": Proposition 1 and Theorem 7.
 -/
 
 @[expose] public section
@@ -55,23 +54,6 @@ public theorem_wanted exists_isDTreeDiet_iff_exists_isDietValid (T : RootedBagTr
     (L : Finset (Sym2 V)) :
     (∃ b, T.IsDTreeDiet d b ∧ (T.withBags b).lostEdges G = L) ↔
       ∃ col, T.IsDietValid d col ∧ (T.greenTree col).lostEdges G = L
-
-/-- **Recurrence for the table cells.** Let `T` be a rooted tree of bags whose bags containing
-each vertex are connected, let `G` be a graph on the vertex type, let `tw'` be a natural number,
-let `i` be a node and let `f` be a coloring of the bag of `i` with at most `tw' + 1` green
-vertices. Then the cell `c(Xᵢ, f)` equals the maximum, over the assignment maps `m` of the
-orange vertices of `f`, of the sum over the children `j` of `i` of the maximum, over the
-colorings `f'` of the bag of `j` compatible with `f` and `m`, of `c(Yⱼ, f')` plus the number of
-edges in `count f f'`.
-
-Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
-algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
-doi:10.1186/s13015-022-00213-z, Theorem 6 and its proof. -/
-public theorem_wanted cell_eq_recurrence (T : RootedBagTree V)
-    (hT : T.IsConnectedOccurrences) (G : SimpleGraph V) [DecidableRel G.Adj] (tw' : ℕ)
-    (i : Fin (T.n + 1)) (f : V → Color) (hf : f ∈ bagColorings (T.bag i))
-    (hg : (greens f).card ≤ tw' + 1) :
-    T.cell G tw' i f = T.recurrence G (T.cell G tw') i f
 
 /-- **The dynamic program solves Tree-Diet.** Let `T` be a rooted tree of bags whose bags
 containing each vertex are connected and whose root bag is empty, let `G` be a graph on the
